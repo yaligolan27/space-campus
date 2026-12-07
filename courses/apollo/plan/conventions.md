@@ -178,6 +178,16 @@ API and rules: the skill's `references/simulations.md`. Extra rules here:
   and `api.slider({ …, log: true })` for a range that spans orders of magnitude (`value`, `set()` and `onInput` still speak real units).
 - Code shared by several topic files of one chapter goes in `sims/00-shared.js`: the build concatenates `sims/*.js` in file-name order.
   Expose it on one global object named after the chapter (`window.CH03 = {…}`) and keep every topic file an IIFE.
+- **Course kit (chapters 5 and later): `courses/apollo/shared/10-kit.js`.** Read it before writing simulations and use it instead of
+  rewriting the basics: `var K = window.ApolloKit;`. It holds the shared constants (`K.MU`, `K.RE`, `K.RE_EQ`, `K.T_SID`, `K.J2`, `K.R_GEO`…),
+  orbit maths (`K.period(a)`, `K.rOf(h)` with the GEO rule, `K.vcirc(r)`, `K.vis(r, a)`, `K.kepler(M, e)`, `K.sub(orbit, t)` sub-satellite point,
+  `K.track(...)`, `K.nodeRate(a, e, i)` and `K.apsRate(a, e, i)` in degrees per day, `K.ssoInc(h)`, `K.eclipse(h, beta)`), visibility geometry
+  (`K.lam`, `K.capFrac`, `K.elev`, `K.range`, `K.central`), canvas helpers that handle Hebrew direction and stay readable (`K.text`, `K.tag`,
+  `K.dot`, `K.ring`, `K.line`, `K.arrow`, `K.sat`, `K.earthDisc`, `K.legend`, fonts `K.LABEL`, `K.SMALL`, `K.NUM`, `K.NUMS`, `K.SYM`),
+  number formatting (`K.fmt`, `K.dur`, `K.hm`), `K.narrow()` for a taller canvas on a phone, a logarithmic altitude slider (`K.altSlider`),
+  a flat world map with coastlines (`K.map`, `K.region`) and a 3D globe (`K.globe`). The build adds the kit in front of your sims
+  automatically when they mention `ApolloKit`. Do not edit the kit; a helper you miss goes in your own `sims/00-shared.js` and in `engine-requests.md`.
+  Chapters 3 and 4 show the kit's functions in use (they hold older private copies of the same code).
 - Phones: the page must work at 360 px wide. Wide `table.data` and block formulas scroll inside their own box automatically; keep tables to
   four columns where you can, and never put a fixed pixel width on anything. Controls stack under each other on a phone.
 - Altitudes are measured above the mean radius 6,371 km. One exception: the geostationary altitude is always quoted as 35,786 km
