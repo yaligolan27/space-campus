@@ -64,7 +64,7 @@ def assemble(chapter: Path) -> dict:
     exam.setdefault("minutes", 30)
     exam.setdefault("pass", 0.7)
     review.setdefault("schedule", [3, 7, 14, 30])
-    review.setdefault("sessionSize", 8)
+    review.setdefault("sessionSize", 12)
     pool, items = list(exam.get("pool", [])), list(review.get("items", []))
     for qid, q in questions.items():
         z = q.get("quiz")

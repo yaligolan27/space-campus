@@ -57,7 +57,11 @@ window.Campus = (function () {
       redraw: function () { if (redraw) redraw(); },
       slider: function (o) {
         var id = 'ctl' + (++uid);
-        var input = el('input', { type: 'range', id: id, min: o.min, max: o.max, step: o.step || 'any', value: o.value, dir: 'ltr' });
+        /* log: true spreads a wide range (say 200 to 400,000 km) evenly over the track. value, set() and onInput still speak real units. */
+        var LOG = !!o.log && o.min > 0, K = LOG ? Math.log(o.max / o.min) : 0;
+        function toV(x) { return LOG ? o.min * Math.exp(K * x / 1000) : x; }
+        function fromV(v) { return LOG ? 1000 * Math.log(Math.max(o.min, Math.min(o.max, v)) / o.min) / K : v; }
+        var input = el('input', { type: 'range', id: id, min: LOG ? 0 : o.min, max: LOG ? 1000 : o.max, step: LOG ? 1 : (o.step || 'any'), value: fromV(o.value), dir: 'ltr' });
         var out = el('output', { class: 'ctl-val', for: id });
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
@@ -65,11 +69,25 @@ window.Campus = (function () {
           if (u && HEB.test(u) && !HEB.test(s)) { out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s)); out.appendChild(document.createTextNode((/^[°%]/.test(u) ? '' : ' ') + u)); }
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
         }
-        function fire() { show(+input.value); if (o.onInput) o.onInput(+input.value); if (redraw) redraw(); }
+        function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
+        function fire() { show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
-        show(+input.value);
-        return { get value() { return +input.value; }, set: function (v) { input.value = v; fire(); }, el: input };
+        show(cur());
+        return { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
+      },
+      /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
+      choice: function (o) {
+        var wrap = el('div', { class: 'ctl-choice', role: 'group', 'aria-label': o.label || '' }), now = o.value, btns = [];
+        if (o.label) wrap.appendChild(el('span', { class: 'ctl-name' }, o.label));
+        function paint() { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b._v === now)); }); }
+        (o.options || []).forEach(function (op) {
+          var b = el('button', { class: 'sim-btn', type: 'button' }, op.label); b._v = op.value;
+          b.addEventListener('click', function () { now = op.value; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); });
+          btns.push(b); wrap.appendChild(b);
+        });
+        paint(); controls.appendChild(wrap);
+        return { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
       },
       toggle: function (o) {
         var on = !!o.value, b = el('button', { class: 'sim-btn', type: 'button', 'aria-pressed': String(on) }, o.label);
@@ -104,7 +122,7 @@ window.Campus = (function () {
   }
   var HEB = /[\u0590-\u05FF]/;
   /* Canvas text: label = Hebrew words, num = digits, sym = math symbols (r, v, Δv). */
-  var FONTS = { label: '600 14px "Noto Sans Hebrew", sans-serif', num: '700 18px "Handjet", monospace', sym: 'italic 600 19px "STIX Two Text", "STIX Two Math", serif' };
+  var FONTS = { label: '600 14px "Noto Sans Hebrew", sans-serif', num: '500 18px "Handjet", monospace', sym: 'italic 600 19px "STIX Two Text", "STIX Two Math", serif' };
   var allApis = [];
   /* Canvas text drawn before a web font arrives stays in the fallback font, so redraw everything once the fonts are in. */
   function fontsThenRedraw() {
@@ -485,6 +503,10 @@ window.Campus = (function () {
     try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
     ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); });
     tip = $('#tip');
+    $$('#article table.data, #article math[display="block"]').forEach(function (n) {
+      if (n.parentNode.classList && n.parentNode.classList.contains('x-scroll')) return;
+      var w = el('div', { class: 'x-scroll' + (n.tagName.toLowerCase() === 'math' ? ' x-math' : '') }); n.parentNode.insertBefore(w, n); w.appendChild(n);
+    });
     wireBar(); buildMap(); buildGlossary(); wireTerms(); wireChecks(); wireQuizzes(); wireExam(); wireVideos(); wireNav();
     $$('figure.sim[data-sim]').forEach(function (f) { watch(f, mountSim); });
     $$('a.sim-set[data-sim]').forEach(function (a) {

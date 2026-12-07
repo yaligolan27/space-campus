@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קמפוס חלל</title>
+<meta name="claude:search" content="קמפוס חלל: אתר למידה בעברית עם קורס אפולו על לוויינות וחלל. בוחרים קורס, עוברים בין פרקים במפת שלבים, קוראים הסברים עם סימולציות אינטראקטיביות ועונים על שאלות ומבחנים. עיצוב כהה של שמי לילה עם הדגשות זהב. Space campus, satellite course, interactive lessons.">
 <meta name="claude:search" content="קמפוס חלל: פלטפורמת למידה בעברית. דף הבית עם רשימת הקורסים, ובהם קורס אפולו ללוויינות וחלל: פרקים אינטראקטיביים עם סימולציות, מבחנים וחזרות מרווחות.">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
@@ -109,6 +110,8 @@ details.deep summary{cursor:pointer;font-weight:700;color:var(--b)}
 details.deep[open] summary{margin-bottom:8px}
 .callout{border-inline-start:3px solid var(--you);background:var(--bg2);padding:12px 18px;border-radius:var(--radius);margin:22px 0;box-shadow:inset 0 0 0 1px var(--hair)}
 .callout.honest{border-inline-start-color:var(--d)}
+.callout.book{border-inline-start-color:var(--accent)}
+.callout.book::before{content:"הבדל מספר הקורס";display:block;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.06em}
 .callout.honest::before{content:"יושר לגבי הפישוט";display:block;color:var(--d);font-size:13px;font-weight:700;letter-spacing:.06em}
 .pause{border:1px dashed var(--b);border-radius:var(--radius);padding:14px 18px;margin:24px 0}
 .pause::before{content:"עצור וחשוב";display:block;color:var(--b);font-size:13px;font-weight:700;letter-spacing:.08em}
@@ -124,7 +127,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .ctl{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
 .ctl input[type=range]{flex:1;accent-color:var(--star);min-width:120px}
 .ctl-name{flex:0 0 auto;max-width:46%}
-.ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;text-align:right;unicode-bidi:isolate}
+.ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
 /* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */
 .sim-readout b,.sim-readout span,.sim-readout i{unicode-bidi:plaintext}
 .sim-btn{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--text)}
@@ -177,7 +180,7 @@ table.breakdown td,table.breakdown th{border-bottom:1px solid var(--line);paddin
 .chapter-nav small{display:block;color:var(--muted);font-size:13px}
 .chapter-nav a.next small{color:var(--star)}
 .sources{font-size:15px;color:var(--ink-2)}
-.sources li{margin-bottom:4px}
+.sources li{margin-bottom:4px;unicode-bidi:plaintext;text-align:right}
 .sources span{direction:ltr;unicode-bidi:isolate}
 /* ---------- map ---------- */
 .map-tree ul{list-style:none;margin:0;padding-inline-start:16px}
@@ -218,6 +221,27 @@ table.breakdown td,table.breakdown th{border-bottom:1px solid var(--line);paddin
 .streak{font-family:var(--f-gauge);font-size:26px;font-weight:700;color:var(--b)}
 .demo-row{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media print{.topbar,.panel,#progress,.sim-controls{display:none}body{color:#000}html{background:#fff}body::before,body::after{display:none}}
+
+/* ---- patch 5: phones, choice control, fixed-column text ---- */
+.x-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
+.x-scroll>table.data{margin:0}.x-scroll:not(.x-math){margin:18px 0}
+.ctl-choice{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}
+.ctl-choice .ctl-name{max-width:none;margin-inline-end:4px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate;white-space:pre;display:block;overflow-x:auto;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.6;text-align:left;margin:14px 0}
+@media (max-width:600px){
+  .sim-controls{gap:10px 12px}
+  .ctl{flex:1 1 100%;flex-wrap:wrap;gap:2px 10px}
+  .ctl-name{flex:1 1 100%;max-width:none}
+  .ctl input[type=range]{min-width:0}
+  .ctl-val{min-width:76px}
+  .sim-btn{padding-inline:12px}
+  table.data{font-size:14.5px}table.data th,table.data td{padding:7px 8px}
+}
+@media (max-width:400px){
+  .topbar{padding:8px 10px;gap:8px}
+  .brand{gap:7px}.brand img{height:28px}.brand i{height:20px}
+  .tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}
+}
 
 /* Campus home page and course page. Tokens come from engine/tokens.css. */
 .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 120px}

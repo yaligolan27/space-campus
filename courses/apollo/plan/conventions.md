@@ -29,6 +29,15 @@ on top of it, but nothing in the book's scope for your chapter may silently disa
 - Add what a 2026 reader needs and the book lacks (recent missions, current numbers, modern practice), clearly inside the
   book's structure rather than replacing it.
 
+## 1a. Differences from the book, as the learner sees them
+
+Learners study this course next to the printed book and a frontal course, so a number or definition that differs from the book
+must not look like a mistake of ours. One uniform, neutral device: a short `<div class="callout book">` note, placed right after
+the correct explanation: what the book says, what the accurate statement is, and why (one to three sentences, no judgement of the book).
+Use it only where a learner comparing with the book would be confused: a different number, definition, formula or answer.
+Do not use it for additions, re-ordering or wording. Do not quote the book critically inside running text. Typically 2 to 6 per chapter.
+Every such note also appears in `plan/01-sources.md` under "תיקונים לספר".
+
 ## 2. Unclassified only (בלמ"ס)
 
 Public, officially published sources only. No operational details, capabilities or performance figures of Israeli or
@@ -89,6 +98,8 @@ Exactly as in the skill's `references/chapter-format.md`. Additions available in
 | `<h1 class="chapter-title" id="top">שם קצר <span class="chapter-sub">המשך הכותרת</span></h1>` | the professional title split at its colon: the part before it is the big title, the part after it the smaller second line. `meta.title` keeps the full title with the colon |
 | `<div class="topic-kicker">נושא 2</div>` then `<h2>` (professional name) then `<p class="topic-sub">` (the topic's question) | topic head |
 | `<div class="callout honest">…</div>` | a marked simplification ("יושר לגבי הפישוט" label is added by CSS) |
+| `<div class="callout book">…</div>` | a difference from the course book ("הבדל מספר הקורס" label is added by CSS). See section 1a |
+| `<pre class="mono">…</pre>` | fixed-column left-to-right text such as a TLE line; scrolls sideways on a phone |
 | `<table class="data">` | small tables of real numbers |
 | `<span class="ltr">…</span>` | left-to-right fragment inside Hebrew text |
 | `<p class="next-up">…</p>` | the sentence that closes a topic and opens the next |
@@ -133,8 +144,13 @@ Schema: the skill's `references/chapter-format.md`, with these repo rules.
 - **Ids are stable.** Once a chapter is delivered, question and atom ids are never renamed or reused, because learner progress
   is keyed by them. To drop an item, leave it out of new builds under a new id; do not recycle the old id.
 - Every atom carries `"topic": "tN"` (the platform starts review clocks per topic). Atom ids: short kebab-case English (`fall-miss`, `v-circ`).
-- Open questions (allowed for review stage 3, "explain in your own words") carry `model` plus `"selfCheck": ["key point", "key point", "key point"]`
-  (2 to 3 points the learner grades themselves against). If you cannot name the key points, write an MCQ misconception trap instead.
+- Open questions (allowed for review stage 3, "explain in your own words") carry `model` plus `"selfCheck": ["key point", "key point", "key point"]`:
+  2 to 3 key points phrased as content ("בעיקול יש תאוצה, והיא פונה אל מרכז העיקול"), not as "אמרתי ש…". If you cannot name the key points,
+  write an MCQ misconception trap instead.
+- Review deck formats by stage: stage 1 an MCQ that can be answered from memory before seeing the options (the stem is a complete question);
+  stage 2 application in a new situation (MCQ or numeric); stage 3 an open explanation with `model` + `selfCheck`, or a misconception trap;
+  stage 4 a transfer item that joins two atoms and lists both in `atoms`. Every option of every MCQ has a `why`.
+- Glossary `short` and `long` are plain text (no HTML). Put Latin symbols at the end of a sentence or in the `formula` field.
 - HTML inside JSON strings: use single quotes for attributes (`<span class='ltr'>`), so nothing needs escaping.
 - `videos`: one entry per placeholder, **without `src`**: `{"title": "…", "minutes": 4, "outline": "one sentence on what the video will show"}`.
   Keys: `opening`, `t1`…`tN`, `summary`. Do not write video scripts and do not produce video now: the user decides later.
@@ -158,6 +174,16 @@ API and rules: the skill's `references/simulations.md`. Extra rules here:
   can never reorder the sentence. Never leave a bare `12°` or a bare Latin formula in a Hebrew readout. In article text use `<span class="ltr">`.
   Slider values are handled by the engine: pass `unit` (Hebrew or Latin) and `digits`; do not build the unit into `format`.
 - Slider labels: three words at most (`'גובה המסלול'`). Longer explanations go to the figcaption or the note.
+- More controls: `api.choice({ label, options: [{ value, label }], value, onChange })` for one-of-several (pressed state included; returns `{ value, set(v) }`),
+  and `api.slider({ …, log: true })` for a range that spans orders of magnitude (`value`, `set()` and `onInput` still speak real units).
+- Code shared by several topic files of one chapter goes in `sims/00-shared.js`: the build concatenates `sims/*.js` in file-name order.
+  Expose it on one global object named after the chapter (`window.CH03 = {…}`) and keep every topic file an IIFE.
+- Phones: the page must work at 360 px wide. Wide `table.data` and block formulas scroll inside their own box automatically; keep tables to
+  four columns where you can, and never put a fixed pixel width on anything. Controls stack under each other on a phone.
+- Altitudes are measured above the mean radius 6,371 km. One exception: the geostationary altitude is always quoted as 35,786 km
+  (the standard figure, orbit radius 42,164 km from Earth's centre). A simulation that reaches GEO must compute with r = 42,164 km
+  when it shows 35,786 km, so the period comes out as one sidereal day.
+- A `sim-set` link snaps to the slider's step: make sure every number the text quotes is a value the slider can actually take.
 - Drawing Earth: a filled circle with a soft radial gradient from `C.a` (alpha) is the house style; a thin atmosphere ring is optional.
   State "לא בקנה מידה" in `api.note()` whenever it is not to scale.
 - Every simulation needs at least one control, a readout line in words, and real physics computed from the constants.
