@@ -31,3 +31,9 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/tests/access_test.sql 2>&1 | tee /tmp/access.log
           grep -q "ALL ACCESS TESTS PASSED" /tmp/access.log
+      - name: בדיקות לוח הבקרה (מנהלים בלבד)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/tests/admin_dashboard_test.sql 2>&1 | tee /tmp/dashboard.log
+          grep -q "ALL DASHBOARD TESTS PASSED" /tmp/dashboard.log

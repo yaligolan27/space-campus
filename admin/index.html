@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>לוח בקרה · קמפוס חלל</title>
+<!-- הגופנים של הקמפוס (מגיעים עם קוד האתר). בלעדיהם הדף נופל לגופני המערכת. -->
+<link rel="stylesheet" href="../campus/assets/fonts/fonts.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- מסך כניסה / אין הרשאה / תקלה בחיבור -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <p class="gate-kicker">קמפוס חלל</p>
+    <h1 id="gate-title">לוח בקרה</h1>
+    <p id="gate-text">הכניסה למנהלי המערכת בלבד.</p>
+    <div class="gate-actions" id="gate-actions"></div>
+    <p class="gate-fine" id="gate-fine"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="לוח הבקרה של קמפוס חלל"><b>קמפוס חלל</b><i></i><span>לוח בקרה</span></a>
+    <nav class="tb-group" id="tabs" aria-label="מסכים">
+      <button class="tb-btn" type="button" data-tab="overview" aria-pressed="true">סקירה</button>
+      <button class="tb-btn" type="button" data-tab="learning" aria-pressed="false">למידה</button>
+      <button class="tb-btn" type="button" data-tab="learners" aria-pressed="false">לומדים</button>
+      <button class="tb-btn" type="button" data-tab="health" aria-pressed="false">תקינות <span class="tb-badge" id="health-badge" hidden></span></button>
+    </nav>
+    <span class="tb-spacer"></span>
+    <span class="who" id="who"></span>
+    <button class="btn ghost sm" type="button" id="signout" hidden>יציאה</button>
+  </header>
+
+  <div class="demo-banner" id="demo-banner" hidden>
+    <b>נתוני הדגמה.</b> המספרים והשמות כאן מומצאים, כדי להראות איך הלוח נראה. אחרי החיבור לבאקאנד יוצגו כאן הנתונים האמיתיים.
+  </div>
+
+  <main class="wrap">
+    <div class="filters" id="filters">
+      <span class="filters-l">תקופה</span>
+      <div class="seg" id="range" role="group" aria-label="תקופה">
+        <button type="button" data-days="7" aria-pressed="false">7 ימים</button>
+        <button type="button" data-days="30" aria-pressed="true">30 ימים</button>
+        <button type="button" data-days="90" aria-pressed="false">90 ימים</button>
+      </div>
+      <span class="tb-spacer"></span>
+      <span class="updated" id="updated"></span>
+      <button class="btn ghost sm" type="button" id="refresh">רענון</button>
+    </div>
+
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="vendor/supabase.js"></script>
+<!-- הגדרות החיבור: קודם הקובץ המשותף של האתר (אם קיים), ואז הקובץ המקומי כגיבוי -->
+<script src="../campus/config.js" onerror="void 0"></script>
+<script src="config.js"></script>
+<script src="demo.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
