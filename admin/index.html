@@ -26,12 +26,14 @@
   <header class="topbar">
     <a class="brand" href="./" aria-label="לוח הבקרה של קמפוס חלל"><b>קמפוס חלל</b><i></i><span>לוח בקרה</span></a>
     <nav class="tb-group" id="tabs" aria-label="מסכים">
-      <button class="tb-btn" type="button" data-tab="overview" aria-pressed="true">סקירה</button>
-      <button class="tb-btn" type="button" data-tab="learning" aria-pressed="false">למידה</button>
-      <button class="tb-btn" type="button" data-tab="learners" aria-pressed="false">לומדים</button>
-      <button class="tb-btn" type="button" data-tab="health" aria-pressed="false">תקינות <span class="tb-badge" id="health-badge" hidden></span></button>
+      <a class="tb-btn" href="#overview" data-tab="overview">סקירה</a>
+      <a class="tb-btn" href="#course" data-tab="course">קורס</a>
+      <a class="tb-btn" href="#learners" data-tab="learners">לומדים</a>
+      <a class="tb-btn" href="#health" data-tab="health">תקינות <span class="tb-badge" id="health-badge" hidden></span></a>
     </nav>
     <span class="tb-spacer"></span>
+    <span class="updated" id="updated"></span>
+    <button class="btn ghost sm" type="button" id="refresh">רענון</button>
     <span class="who" id="who"></span>
     <button class="btn ghost sm" type="button" id="signout" hidden>יציאה</button>
   </header>
@@ -41,18 +43,6 @@
   </div>
 
   <main class="wrap">
-    <div class="filters" id="filters">
-      <span class="filters-l">תקופה</span>
-      <div class="seg" id="range" role="group" aria-label="תקופה">
-        <button type="button" data-days="7" aria-pressed="false">7 ימים</button>
-        <button type="button" data-days="30" aria-pressed="true">30 ימים</button>
-        <button type="button" data-days="90" aria-pressed="false">90 ימים</button>
-      </div>
-      <span class="tb-spacer"></span>
-      <span class="updated" id="updated"></span>
-      <button class="btn ghost sm" type="button" id="refresh">רענון</button>
-    </div>
-
     <div id="view"></div>
   </main>
 </div>

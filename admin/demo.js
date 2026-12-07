@@ -1,166 +1,163 @@
-// נתוני הדגמה ללוח הבקרה: מחזיר את אותו מבנה שהפונקציות campus.admin_dashboard ו-campus.admin_health מחזירות,
-// עם נתונים מומצאים. משמש רק במצב הדגמה (?demo בכתובת), כדי לראות את הלוח לפני שיש לומדים אמיתיים.
-window.CAMPUS_DEMO = function (days) {
+// נתוני הדגמה ללוח הבקרה. מחזיר את אותו מבנה שהבאקאנד מחזיר
+// (campus.admin_dashboard, campus.admin_health, campus.admin_user) ואת מבנה הקורס, עם נתונים מומצאים.
+// משמש רק במצב הדגמה (?demo בכתובת), כדי לראות את הלוח לפני שיש לומדים אמיתיים.
+window.CAMPUS_DEMO = function () {
   'use strict';
   var seed = 20261207;
   function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
   function ri(a, b) { return a + Math.floor(rnd() * (b - a + 1)); }
   function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+  function clamp(v) { return Math.round(Math.max(0.35, Math.min(1, v)) * 100) / 100; }
 
-  var DAY = 86400000;
+  var DAY = 86400000, HIST = 40;
   var now = new Date();
   function ymd(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(d); }
-  var first = ['נועה', 'איתי', 'מאיה', 'יונתן', 'שירה', 'עומר', 'תמר', 'דניאל', 'רוני', 'אורי', 'ליאור', 'הילה', 'גיא', 'יעל', 'עידו', 'מיכל', 'אלון', 'נטע', 'רועי', 'עדי', 'טל', 'שחר', 'אביב', 'ענבר'];
-  var last = ['כהן', 'לוי', 'מזרחי', 'פרץ', 'ביטון', 'אברהם', 'פרידמן', 'דהן', 'אזולאי', 'שפירא', 'גולן', 'בן דוד'];
-  var chapters = ['apollo-01', 'apollo-02', 'apollo-03', 'apollo-04', 'apollo-05'];
+  function daysAgo(x) { return new Date(now - x * DAY); }
+  function dowOf(x) { return new Date(ymd(daysAgo(x)) + 'T12:00:00Z').getUTCDay(); }
+
+  // --- מבנה הקורס: כמו courses/apollo/course.json, עם מבחן מסכם לכל חלק ---
+  var titles = ['מכניקה מסלולית: כוחות, כבידה ותנועה במסלול', 'גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים', 'המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות', 'סוגי מסלולים והתאמתם למשימה', 'הפרעות מסלול ותמרונים',
+    'זמן, מערכות צירים והכוונת הלוויין', 'סביבת החלל', 'אופטיקה וחישה אלקטרו-אופטית', 'אותות ותקשורת RF', 'מכ"ם ו-SAR', 'ניווט לווייני ואיכון משדרים', 'עיבוד תמונה ודחיסה', 'תחנת הקרקע ושרשרת המשימה'];
+  var chapters = titles.map(function (t, i) { var nn = ('0' + (i + 1)).slice(-2); return { n: i + 1, id: 'apollo-' + nn, slug: nn, title: t }; });
+  var partDefs = [['p1', 'חלק א · מכניקה ומסלולים', 1, 5, 0], ['p2', 'חלק ב · הלוויין בסביבתו', 6, 7, 0.03], ['p3', 'חלק ג · חישה מרחוק ואותות', 8, 11, -0.1], ['p4', 'חלק ד · מהנתונים אל הקרקע', 12, 13, 0.01]];
+  var courses = {
+    list: [{ id: 'apollo', name: 'אפולו', add: 'לוויינות וחלל' }],
+    byId: { apollo: {
+      id: 'apollo', name: 'אפולו', add: 'לוויינות וחלל', chapters: chapters,
+      parts: partDefs.map(function (p) {
+        return { id: p[0], title: p[1], exam: { id: 'apollo-' + p[0] }, chapters: chapters.filter(function (c) { return c.n >= p[2] && c.n <= p[3]; }).map(function (c) { return c.slug; }) };
+      })
+    } }
+  };
+  var chDiff = { 2: -0.03, 5: -0.04, 9: -0.07, 10: -0.11 };   // פרקים קשים יותר
 
   // --- משתמשים ---
+  var first = ['נועה', 'איתי', 'מאיה', 'יונתן', 'שירה', 'עומר', 'תמר', 'דניאל', 'רוני', 'אורי', 'ליאור', 'הילה', 'גיא', 'יעל', 'עידו', 'מיכל', 'אלון', 'נטע', 'רועי', 'עדי', 'טל', 'שחר', 'אביב', 'ענבר'];
+  var last = ['כהן', 'לוי', 'מזרחי', 'פרץ', 'ביטון', 'אברהם', 'פרידמן', 'דהן', 'אזולאי', 'שפירא', 'גולן', 'בן דוד'];
   var users = [];
   for (var i = 0; i < 46; i++) {
-    var joinedAgo = ri(3, 80);
-    var kind = rnd();   // 0-0.55 קבוע, 0.55-0.8 מזדמן, 0.8-0.93 נשר, השאר לא התחיל
+    var early = i % 2 === 0;
+    var joinedAgo = early ? ri(30, 36) : ri(12, 17);
+    var kind = rnd();     // עד 0.55 לומד קבוע, עד 0.8 מזדמן, עד 0.93 הפסיק, השאר לא התחיל
+    var done = kind < 0.55 ? joinedAgo * 0.38 : kind < 0.8 ? joinedAgo * 0.25 : kind < 0.93 ? (joinedAgo - 10) * 0.3 : 0;
     users.push({
-      id: 'demo-' + i, display_name: pick(first) + ' ' + pick(last), email: 'user' + i + '@example.com',
-      role: 'student', status: 'active', cohort: i % 2 ? 'מחזור ב' : 'מחזור א',
-      joined_at: new Date(now - joinedAgo * DAY).toISOString(), joinedAgo: joinedAgo, kind: kind,
-      skill: 0.62 + rnd() * 0.3, speed: Math.round(kind < 0.55 ? ri(2, 5) : ri(1, 3)), daysActive: {}
+      id: 'demo-' + i, display_name: pick(first) + ' ' + pick(last), email: 'user' + i + '@example.com', role: 'student', status: 'active',
+      cohort: early ? 'מחזור א' : 'מחזור ב', joinedAgo: joinedAgo, kind: kind, skill: 0.66 + rnd() * 0.28,
+      progress: Math.max(0, Math.min(13, Math.floor(done))), extra: kind < 0.93 ? ri(0, 3) : 0, days: {}
     });
   }
-  users.push({ id: 'demo-t1', display_name: 'רס"ן דנה אלון', email: 'dana@example.com', role: 'instructor', status: 'active', cohort: null, joined_at: new Date(now - 85 * DAY).toISOString(), joinedAgo: 85, kind: 2 });
-  users.push({ id: 'demo-a1', display_name: 'מנהל המערכת', email: 'admin@example.com', role: 'admin', status: 'active', cohort: null, joined_at: new Date(now - 90 * DAY).toISOString(), joinedAgo: 90, kind: 2 });
-  users.push({ id: 'demo-p1', display_name: 'אורח חדש', email: 'guest1@example.com', role: 'student', status: 'pending', cohort: null, joined_at: new Date(now - 1 * DAY).toISOString(), joinedAgo: 1, kind: 2 });
-  users.push({ id: 'demo-p2', display_name: 'ניר סלע', email: 'guest2@example.com', role: 'student', status: 'pending', cohort: null, joined_at: new Date(now - 0.2 * DAY).toISOString(), joinedAgo: 0, kind: 2 });
+  [['demo-t1', 'רס"ן דנה אלון', 'dana@example.com', 'instructor', 'active', 38], ['demo-a1', 'מנהל המערכת', 'admin@example.com', 'admin', 'active', 39],
+    ['demo-p1', 'אורח חדש', 'guest1@example.com', 'student', 'pending', 1], ['demo-p2', 'ניר סלע', 'guest2@example.com', 'student', 'pending', 0.2]].forEach(function (x) {
+    users.push({ id: x[0], display_name: x[1], email: x[2], role: x[3], status: x[4], cohort: null, joinedAgo: x[5], kind: 2, skill: 0, progress: 0, extra: 0, days: {} });
+  });
 
   // --- פעילות יומית ---
-  var HIST = 90;
-  var perDay = [];          // אינדקס 0 = היום
-  var hours = {};           // 'dow-hour' -> count
-  var items = {};           // item_id -> {attempts, correct, users:{}}
-  var srcCount = { lesson: 0, quiz: 0, review: 0, mini: 0, exam: 0 };
-  var srcCorrect = { lesson: 0, quiz: 0, review: 0, mini: 0, exam: 0 };
-  var ratings = [0, 0, 0, 0, 0];
-  var hardIds = { 'apollo-02-t3-q7': 0.31, 'apollo-03-t2-q4': 0.42, 'apollo-01-t4-q9': 0.47, 'apollo-04-t1-q2': 0.52 };
+  var perDay = [], hours = {};
   for (var d = HIST - 1; d >= 0; d--) {
-    var date = new Date(now - d * DAY);
-    var dow = new Date(ymd(date) + 'T12:00:00Z').getUTCDay();
-    var weekend = dow === 5 || dow === 6;
-    var rec = { date: ymd(date), active_users: 0, reviews: 0, correct: 0, new_users: 0, quiz_passes: 0 };
+    var dow = dowOf(d), weekend = dow === 5 || dow === 6;
+    var rec = { date: ymd(daysAgo(d)), active_users: 0, reviews: 0, correct: 0, new_users: 0, quiz_passes: 0 };
     users.forEach(function (u) {
       if (Math.round(u.joinedAgo) === d && u.status === 'active') rec.new_users++;
       if (u.kind >= 0.93 || u.joinedAgo < d) return;
-      var p = u.kind < 0.55 ? 0.78 : u.kind < 0.8 ? 0.33 : (d > 12 ? 0.6 : 0.02);
+      var p = u.kind < 0.55 ? 0.8 : u.kind < 0.8 ? 0.35 : (d > 10 ? 0.6 : 0.02);
       if (weekend) p *= 0.3;
       if (d === 0) p *= 0.55;                       // היום עוד לא נגמר
       if (rnd() > p) return;
-      var n = ri(6, 16);
-      u.daysActive[d] = n;
-      rec.active_users++;
-      var baseHour = u.kind < 0.3 ? 7 : 20;
-      for (var k = 0; k < n; k++) {
-        var ch = chapters[Math.min(chapters.length - 1, Math.floor((u.joinedAgo - d) / (22 / u.speed)))];
-        var t = ri(1, 4), q = ri(1, 12);
-        var id = rnd() < 0.09 ? pick(Object.keys(hardIds)) : ch + '-t' + t + '-q' + q;
-        var pc = hardIds[id] || u.skill;
-        var ok = rnd() < pc;
-        var src = rnd() < 0.62 ? 'review' : rnd() < 0.5 ? 'quiz' : rnd() < 0.6 ? 'lesson' : rnd() < 0.8 ? 'mini' : 'exam';
-        rec.reviews++; if (ok) rec.correct++;
-        srcCount[src]++; if (ok) srcCorrect[src]++;
-        if (d < days) {
-          var hr = Math.max(0, Math.min(23, baseHour + ri(-1, 2) + (rnd() < 0.15 ? ri(-8, 4) : 0)));
-          hours[dow + '-' + hr] = (hours[dow + '-' + hr] || 0) + 1;
-          var it = items[id] || (items[id] = { attempts: 0, correct: 0, users: {} });
-          it.attempts++; if (ok) it.correct++; it.users[u.id] = 1;
-          ratings[ok ? (rnd() < 0.55 ? 3 : rnd() < 0.6 ? 4 : 2) : 1]++;
-        }
-      }
-      if (rnd() < 0.16) rec.quiz_passes++;
+      var count = ri(6, 18), ok = 0;
+      for (var k = 0; k < count; k++) if (rnd() < u.skill) ok++;
+      u.days[d] = { n: count, ok: ok };
+      rec.active_users++; rec.reviews += count; rec.correct += ok;
+      if (rnd() < 0.2) rec.quiz_passes++;
+      if (d < 30) { var hr = Math.max(0, Math.min(23, (u.kind < 0.3 ? 7 : 20) + ri(-1, 2))); hours[dow + '-' + hr] = (hours[dow + '-' + hr] || 0) + count; }
     });
     perDay[d] = rec;
   }
-  function sumDays(from, to, f) { var s = 0; for (var x = from; x < to; x++) s += f(perDay[x]); return s; }
-  function activeIn(from, to) { return users.filter(function (u) { for (var x = from; x < to; x++) if (u.daysActive && u.daysActive[x]) return true; return false; }); }
+  function sumDays(from, to, f) { var t = 0; for (var x = from; x < to; x++) t += f(perDay[x]); return t; }
+  function activeIn(from, to) { return users.filter(function (u) { for (var x = from; x < to; x++) if (u.days[x]) return true; return false; }); }
+  function sumUser(u, from, to, key) { var t = 0; for (var x = from; x < to; x++) if (u.days[x]) t += u.days[x][key]; return t; }
+  function streakOf(u) {
+    var cur = 0;
+    for (var x = u.days[0] ? 0 : 1; x < HIST; x++) {
+      if (u.days[x] && u.days[x].n >= 3) cur++;
+      else { var wd = dowOf(x); if (wd !== 5 && wd !== 6) break; }
+    }
+    return cur;
+  }
+
+  // --- מבחנים: מבחן בסוף כל פרק, ומבחן מסכם בסוף כל חלק ---
+  var exams = [];
+  users.forEach(function (u) {
+    function push(id, score, ago) {
+      var best = clamp(score), lastTry = rnd() < 0.25 ? clamp(best - rnd() * 0.12) : best;
+      exams.push({ user_id: u.id, exam_id: id, best: best, score: lastTry, passed: best >= 0.7, day: ymd(daysAgo(ago)), updated_at: daysAgo(ago).toISOString() });
+    }
+    for (var c = 1; c <= u.progress; c++) push(chapters[c - 1].id, u.skill + (chDiff[c] || 0) + (rnd() - 0.5) * 0.16, Math.max(0, u.joinedAgo * (1 - c / (u.progress + 1))));
+    partDefs.forEach(function (p) { if (u.progress >= p[3]) push('apollo-' + p[0], u.skill + p[4] + (rnd() - 0.5) * 0.14, Math.max(0, u.joinedAgo * (1 - p[3] / (u.progress + 1)) - 0.5)); });
+  });
 
   // --- לומדים ---
   var learners = users.map(function (u) {
-    var da = u.daysActive || {};
-    var lastD = null, r7 = 0, r30 = 0;
-    for (var x = 0; x < HIST; x++) { if (da[x]) { if (lastD === null) lastD = x; if (x < 7) r7 += da[x]; if (x < 30) r30 += da[x]; } }
-    var streak = 0, x2 = da[0] ? 0 : 1;
-    for (; x2 < HIST; x2++) {
-      if (da[x2] >= 3) streak++;
-      else { var wd = new Date(ymd(new Date(now - x2 * DAY)) + 'T12:00:00Z').getUTCDay(); if (wd !== 5 && wd !== 6) break; }
-    }
-    var passed = u.kind < 0.93 ? Math.min(20, Math.floor((Object.keys(da).length) / 3.2)) : 0;
+    var lastD = null;
+    for (var x = 0; x < HIST; x++) if (u.days[x]) { lastD = x; break; }
+    var r30 = sumUser(u, 0, 30, 'n'), st = streakOf(u);
+    u.streak = st; u.best = st + ri(0, 6);
+    u.last_active = lastD === null ? null : new Date(now - lastD * DAY - ri(0, 5) * 3600000).toISOString();
     return {
-      id: u.id, display_name: u.display_name, email: u.email, role: u.role, status: u.status, cohort: u.cohort, joined_at: u.joined_at,
-      last_active: lastD === null ? null : new Date(now - lastD * DAY - ri(0, 5) * 3600000).toISOString(),
-      reviews_7d: r7, reviews_30d: r30, accuracy_30d: r30 ? Math.round((u.skill - 0.03 + rnd() * 0.06) * 1000) / 1000 : null,
-      topics_passed: passed, streak_days: streak, longest_streak: Math.max(streak, ri(streak, streak + 9)), today_done: (da[0] || 0) >= 3
+      id: u.id, display_name: u.display_name, email: u.email, role: u.role, status: u.status, cohort: u.cohort, joined_at: daysAgo(u.joinedAgo).toISOString(),
+      last_active: u.last_active, reviews_7d: sumUser(u, 0, 7, 'n'), reviews_30d: r30, accuracy_30d: r30 ? Math.round(sumUser(u, 0, 30, 'ok') / r30 * 1000) / 1000 : null,
+      topics_passed: u.progress * 4 + (u.progress < 13 ? u.extra : 0), streak_days: st, longest_streak: u.best, today_done: !!u.days[0] && u.days[0].n >= 3
     };
   }).sort(function (a, b) { return (b.last_active || '').localeCompare(a.last_active || ''); });
 
-  // --- נושאים ---
-  var topics = [];
-  var students = learners.filter(function (l) { return l.role === 'student' && l.status === 'active'; });
-  chapters.forEach(function (ch, ci) {
-    for (var t = 1; t <= 4; t++) {
-      var idx = ci * 4 + t;
-      var started = students.filter(function (l) { return l.topics_passed + 1 >= idx; }).length;
-      var passed = students.filter(function (l) { return l.topics_passed >= idx; }).length;
-      if (ch === 'apollo-02' && t === 3) passed = Math.round(passed * 0.55);   // צוואר בקבוק מכוון
-      var mastered = Math.round(passed * (0.55 - ci * 0.09));
-      if (!started) continue;
-      topics.push({ course_id: 'apollo', chapter_id: ch, topic_id: ch + '-t' + t, started: started, in_progress: started - passed, passed: passed, mastered: Math.max(0, mastered), avg_best_score: Math.round((88 - ci * 3 - (t === 3 ? 6 : 0) + rnd() * 4) * 10) / 10 });
-    }
-  });
+  var students = users.filter(function (u) { return u.role === 'student' && u.status === 'active'; });
+  var chapterRows = chapters.map(function (c) {
+    var st = students.filter(function (u) { return u.progress >= c.n || (u.progress === c.n - 1 && u.extra > 0); });
+    return { course_id: 'apollo', chapter_id: c.id, started: st.length, topics_passed: st.reduce(function (t, u) { return t + (u.progress >= c.n ? 4 : u.extra); }, 0) };
+  }).filter(function (r) { return r.started; });
 
-  var hard = Object.keys(items).map(function (id) {
-    var it = items[id];
-    return { course_id: 'apollo', topic_id: id.replace(/-q\d+$/, ''), item_id: id, attempts: it.attempts, learners: Object.keys(it.users).length, accuracy: Math.round(it.correct / it.attempts * 1000) / 1000, median_ms: ri(5200, 19000) };
-  }).filter(function (i) { return i.attempts >= 5; }).sort(function (a, b) { return a.accuracy - b.accuracy; }).slice(0, 15);
+  var hard = [['apollo-02-t3-q7', 0.31, 58, 31], ['apollo-10-t2-q4', 0.42, 37, 14], ['apollo-01-t4-q9', 0.47, 66, 35], ['apollo-09-t1-q2', 0.52, 41, 16], ['apollo-05-t2-q6', 0.58, 49, 27], ['apollo-03-t1-q3', 0.61, 72, 38]].map(function (x) {
+    return { course_id: 'apollo', topic_id: x[0].replace(/-q\d+$/, ''), item_id: x[0], accuracy: x[1], attempts: x[2], learners: x[3], median_ms: ri(5200, 19000) };
+  });
 
   var a7 = activeIn(0, 7), ap7 = activeIn(7, 14);
   var rev7 = sumDays(0, 7, function (r) { return r.reviews; }), revp7 = sumDays(7, 14, function (r) { return r.reviews; });
   var dashboard = {
-    generated_at: now.toISOString(), days: days, today: ymd(now),
+    generated_at: now.toISOString(), days: 30, today: ymd(now),
     totals: {
       users: users.length, students: users.filter(function (u) { return u.role === 'student'; }).length, instructors: 1, admins: 1,
       pending: 2, blocked: 0, invites_open: 6, invites_total: 54,
       new_users_7d: users.filter(function (u) { return u.joinedAgo < 7; }).length,
       active_today: perDay[0].active_users, active_7d: a7.length, active_prev_7d: ap7.length,
-      retained_7d: ap7.filter(function (u) { return a7.indexOf(u) >= 0; }).length,
-      active_30d: activeIn(0, 30).length,
+      retained_7d: ap7.filter(function (u) { return a7.indexOf(u) >= 0; }).length, active_30d: activeIn(0, 30).length,
       reviews_total: sumDays(0, HIST, function (r) { return r.reviews; }), reviews_7d: rev7, reviews_prev_7d: revp7,
       accuracy_7d: Math.round(sumDays(0, 7, function (r) { return r.correct; }) / rev7 * 10000) / 10000,
       accuracy_prev_7d: Math.round(sumDays(7, 14, function (r) { return r.correct; }) / revp7 * 10000) / 10000,
       median_response_ms: 8400,
-      topics_passed: learners.reduce(function (s, l) { return s + l.topics_passed; }, 0),
+      topics_passed: learners.reduce(function (t, l) { return t + l.topics_passed; }, 0),
       topics_passed_7d: sumDays(0, 7, function (r) { return r.quiz_passes; })
     },
-    daily: perDay.slice(0, days).reverse(),
+    daily: perDay.slice(0, 30).reverse(),
     hours: Object.keys(hours).map(function (k) { var p = k.split('-'); return { dow: +p[0], hour: +p[1], reviews: hours[k] }; }),
-    sources: Object.keys(srcCount).map(function (s) { return { source: s, reviews: srcCount[s], correct: srcCorrect[s] }; }).sort(function (a, b) { return b.reviews - a.reviews; }),
-    ratings: [1, 2, 3, 4].map(function (r) { return { rating: r, reviews: ratings[r] }; }),
-    topics: topics, hard_items: hard, learners: learners,
-    cohorts: ['מחזור א', 'מחזור ב'].map(function (n) {
-      var m = learners.filter(function (l) { return l.cohort === n; });
-      return { name: n, starts_on: null, members: m.length, active_7d: m.filter(function (l) { return l.reviews_7d > 0; }).length };
-    }),
+    topics: [], chapters: chapterRows, exam_results: exams, hard_items: hard, learners: learners,
     audit: [
-      { at: new Date(now - 0.2 * DAY).toISOString(), action: 'signup_pending', details: { email: 'guest2@example.com' }, actor_name: null, target_name: 'ניר סלע' },
-      { at: new Date(now - 1.1 * DAY).toISOString(), action: 'invite_created', details: { email: 'new.cadet@example.com', role: 'student' }, actor_name: 'מנהל המערכת', target_name: null },
-      { at: new Date(now - 2.4 * DAY).toISOString(), action: 'profile_access_changed', details: { role: ['student', 'instructor'] }, actor_name: 'מנהל המערכת', target_name: 'רס"ן דנה אלון' },
-      { at: new Date(now - 3 * DAY).toISOString(), action: 'invite_accepted', details: { email: 'user12@example.com', role: 'student' }, actor_name: null, target_name: learners[5].display_name }
+      { at: daysAgo(0.2).toISOString(), action: 'signup_pending', details: { email: 'guest2@example.com' }, actor_name: null, target_name: 'ניר סלע' },
+      { at: daysAgo(1.1).toISOString(), action: 'invite_created', details: { email: 'new.cadet@example.com', role: 'student' }, actor_name: 'מנהל המערכת', target_name: null },
+      { at: daysAgo(2.4).toISOString(), action: 'profile_access_changed', details: { role: ['student', 'instructor'] }, actor_name: 'מנהל המערכת', target_name: 'רס"ן דנה אלון' },
+      { at: daysAgo(3).toISOString(), action: 'invite_accepted', details: { email: 'user12@example.com', role: 'student' }, actor_name: null, target_name: learners[5].display_name }
     ]
   };
 
   // --- בריאות ---
   var errDaily = [];
-  for (var e = 13; e >= 0; e--) errDaily.push({ date: ymd(new Date(now - e * DAY)), errors: e === 0 ? 9 : e === 1 ? 4 : ri(0, 3), warnings: ri(0, 4) });
+  for (var e = 13; e >= 0; e--) errDaily.push({ date: ymd(daysAgo(e)), errors: e === 0 ? 9 : e === 1 ? 4 : ri(0, 3), warnings: ri(0, 4) });
   var ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1';
+  var errSync = { level: 'error', source: 'sync', page: '/courses/apollo/03-ground-track-and-passes.html', message: 'סנכרון נכשל: Failed to fetch' };
+  var errPage = { level: 'error', source: 'page', page: '/courses/apollo/02-orbital-elements.html', message: "TypeError: Cannot read properties of undefined (reading 'atoms')" };
+  var errAuth = { level: 'warn', source: 'auth', page: '/index.html', message: 'ההתחברות עם Google בוטלה על ידי המשתמש' };
+  function mix(a, b) { var o = {}; [a, b].forEach(function (x) { Object.keys(x).forEach(function (k) { o[k] = x[k]; }); }); return o; }
   var health = {
     generated_at: now.toISOString(), postgres_version: '17.12',
-    database: { size_bytes: 61 * 1048576, commits: 184220, rollbacks: 41, deadlocks: 0, conflicts: 0, temp_files: 0, stats_reset: new Date(now - 20 * DAY).toISOString() },
+    database: { size_bytes: 61 * 1048576, commits: 184220, rollbacks: 41, deadlocks: 0, conflicts: 0, temp_files: 0, stats_reset: daysAgo(20).toISOString() },
     connections: { total: 11, active: 1, idle_in_transaction: 0, waiting_on_lock: 0, longest_query_seconds: 0, max: 60 },
     tables: [
       { table: 'review_log', rows: dashboard.totals.reviews_total, size_bytes: 9.4 * 1048576 },
@@ -169,14 +166,12 @@ window.CAMPUS_DEMO = function (days) {
       { table: 'client_errors', rows: 58, size_bytes: 98304 },
       { table: 'audit_log', rows: 133, size_bytes: 65536 },
       { table: 'profiles', rows: users.length, size_bytes: 49152 },
-      { table: 'invites', rows: 54, size_bytes: 32768 },
-      { table: 'streak_pauses', rows: 7, size_bytes: 16384 },
-      { table: 'cohorts', rows: 2, size_bytes: 16384 }
+      { table: 'invites', rows: 54, size_bytes: 32768 }
     ],
     migrations: [
-      { version: '20261208090000', name: 'campus_admin_dashboard', applied_at: new Date(now - 2 * DAY).toISOString() },
-      { version: '20261207200000', name: 'campus_access_and_security', applied_at: new Date(now - 3 * DAY).toISOString() },
-      { version: '20261207190000', name: 'campus_init', applied_at: new Date(now - 3 * DAY).toISOString() }
+      { version: '20261208090000', name: 'campus_admin_dashboard', applied_at: daysAgo(2).toISOString() },
+      { version: '20261207200000', name: 'campus_access_and_security', applied_at: daysAgo(3).toISOString() },
+      { version: '20261207190000', name: 'campus_init', applied_at: daysAgo(3).toISOString() }
     ],
     slow_queries: [
       { query: 'select campus.admin_dashboard($1)', calls: 212, mean_ms: 38.2, max_ms: 140.5 },
@@ -186,19 +181,47 @@ window.CAMPUS_DEMO = function (days) {
     errors: {
       last_1h: 2, last_24h: 9, prev_24h: 4, last_7d: 21, users_affected_24h: 5, daily: errDaily,
       groups: [
-        { source: 'sync', level: 'error', message: 'סנכרון נכשל: Failed to fetch', count: 6, users: 4, first_seen: new Date(now - 26 * 3600000).toISOString(), last_seen: new Date(now - 35 * 60000).toISOString(), page: '/site/apollo/03-ground-track-and-passes.html' },
-        { source: 'page', level: 'error', message: "TypeError: Cannot read properties of undefined (reading 'atoms')", count: 5, users: 3, first_seen: new Date(now - 3 * DAY).toISOString(), last_seen: new Date(now - 5 * 3600000).toISOString(), page: '/site/apollo/02-orbital-elements.html' },
-        { source: 'auth', level: 'warn', message: 'ההתחברות עם Google בוטלה על ידי המשתמש', count: 4, users: 4, first_seen: new Date(now - 6 * DAY).toISOString(), last_seen: new Date(now - 30 * 3600000).toISOString(), page: '/site/index.html' }
+        mix(errSync, { count: 6, users: 4, first_seen: daysAgo(1.1).toISOString(), last_seen: new Date(now - 35 * 60000).toISOString() }),
+        mix(errPage, { count: 5, users: 3, first_seen: daysAgo(3).toISOString(), last_seen: new Date(now - 5 * 3600000).toISOString() }),
+        mix(errAuth, { count: 4, users: 4, first_seen: daysAgo(6).toISOString(), last_seen: new Date(now - 30 * 3600000).toISOString() })
       ],
       recent: [
-        { id: 58, created_at: new Date(now - 35 * 60000).toISOString(), level: 'error', source: 'sync', page: '/site/apollo/03-ground-track-and-passes.html', message: 'סנכרון נכשל: Failed to fetch', stack: 'TypeError: Failed to fetch\n    at syncReviews (campus.js:812:19)\n    at flushQueue (campus.js:790:11)', context: { queued: 14, online: false }, user_agent: ua, app_version: '0.4.1', user_name: learners[2].display_name },
-        { id: 57, created_at: new Date(now - 2 * 3600000).toISOString(), level: 'error', source: 'sync', page: '/site/apollo/01-orbital-mechanics.html', message: 'סנכרון נכשל: Failed to fetch', stack: 'TypeError: Failed to fetch\n    at syncReviews (campus.js:812:19)', context: { queued: 3, online: true }, user_agent: ua, app_version: '0.4.1', user_name: learners[7].display_name },
-        { id: 56, created_at: new Date(now - 5 * 3600000).toISOString(), level: 'error', source: 'page', page: '/site/apollo/02-orbital-elements.html', message: "TypeError: Cannot read properties of undefined (reading 'atoms')", stack: "TypeError: Cannot read properties of undefined (reading 'atoms')\n    at buildSession (campus.js:455:31)\n    at startReview (campus.js:431:5)\n    at HTMLButtonElement.<anonymous> (campus.js:120:9)", context: { topic: 'apollo-02-t3' }, user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0 Safari/537.36', app_version: '0.4.1', user_name: learners[4].display_name },
-        { id: 55, created_at: new Date(now - 30 * 3600000).toISOString(), level: 'warn', source: 'auth', page: '/site/index.html', message: 'ההתחברות עם Google בוטלה על ידי המשתמש', stack: null, context: null, user_agent: ua, app_version: '0.4.1', user_name: null }
+        mix(errSync, { id: 58, created_at: new Date(now - 35 * 60000).toISOString(), stack: 'TypeError: Failed to fetch\n    at syncReviews (campus.js:812:19)\n    at flushQueue (campus.js:790:11)', context: { queued: 14, online: false }, user_agent: ua, app_version: '0.4.1', user_name: learners[2].display_name }),
+        mix(errPage, { id: 56, created_at: new Date(now - 5 * 3600000).toISOString(), stack: "TypeError: Cannot read properties of undefined (reading 'atoms')\n    at buildSession (campus.js:455:31)\n    at startReview (campus.js:431:5)", context: { topic: 'apollo-02-t3' }, user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0 Safari/537.36', app_version: '0.4.1', user_name: learners[4].display_name }),
+        mix(errAuth, { id: 55, created_at: new Date(now - 30 * 3600000).toISOString(), stack: null, context: null, user_agent: ua, app_version: '0.4.1', user_name: null })
       ]
     },
-    checks: { users_without_profile: 0, reviews_in_future: 0, passed_without_date: 2, active_without_reviews_14d: 3, late_sync_7d: Math.round(rev7 * 0.04), reviews_7d: rev7 }
+    checks: { users_without_profile: 0, reviews_in_future: 0, passed_without_date: 0, active_without_reviews_14d: 3, late_sync_7d: Math.round(rev7 * 0.04), reviews_7d: rev7 }
   };
 
-  return { dashboard: dashboard, health: health, ping: { rpc_ms: 142, auth_ms: 96, auth_ok: true } };
+  // --- כל הפרטים על משתמש אחד (כמו campus.admin_user) ---
+  function user(id) {
+    var u = users.filter(function (x) { return x.id === id; })[0];
+    if (!u) return null;
+    var daily = [], activeDays = 0, firstD = null;
+    for (var x = 29; x >= 0; x--) { var day = u.days[x]; daily.push({ date: ymd(daysAgo(x)), reviews: day ? day.n : 0, correct: day ? day.ok : 0 }); if (day) activeDays++; }
+    for (var y = HIST - 1; y >= 0; y--) if (u.days[y]) { firstD = y; break; }
+    var total = sumUser(u, 0, HIST, 'n'), r30 = sumUser(u, 0, 30, 'n');
+    var chap = [];
+    for (var c = 1; c <= Math.min(13, u.progress + (u.extra ? 1 : 0)); c++) {
+      var full = c <= u.progress;
+      chap.push({ course_id: 'apollo', chapter_id: chapters[c - 1].id, topics_started: full ? 4 : Math.min(4, u.extra + 1), topics_passed: full ? 4 : u.extra, topics_mastered: full ? 2 : 0, avg_best_score: Math.round(u.skill * 1000) / 10, updated_at: daysAgo(1).toISOString() });
+    }
+    var weak = total > 40 ? hard.slice(0, 3 - Math.round(u.skill * 2 - 1.3)).map(function (it, k) {
+      return { course_id: 'apollo', topic_id: it.topic_id, item_id: it.item_id, attempts: 3 + k, accuracy: [0.25, 0.33, 0.5][k], last_reviewed: daysAgo(k + 1).toISOString() };
+    }) : [];
+    return {
+      generated_at: now.toISOString(),
+      profile: { id: u.id, display_name: u.display_name, email: u.email, avatar_url: null, role: u.role, status: u.status, cohort: u.cohort, joined_at: daysAgo(u.joinedAgo).toISOString(), invited_at: daysAgo(u.joinedAgo + 2).toISOString(), last_sign_in: u.last_active || (u.status === 'pending' ? daysAgo(u.joinedAgo).toISOString() : null) },
+      streak: total ? { current: u.streak, best: u.best, total_days: Object.keys(u.days).length, today_done: !!u.days[0] && u.days[0].n >= 3, today_count: u.days[0] ? u.days[0].n : 0, today: ymd(now) } : null,
+      pause: null,
+      totals: { reviews_total: total, reviews_7d: sumUser(u, 0, 7, 'n'), reviews_30d: r30, accuracy_30d: r30 ? Math.round(sumUser(u, 0, 30, 'ok') / r30 * 1000) / 1000 : null, accuracy_all: total ? Math.round(sumUser(u, 0, HIST, 'ok') / total * 1000) / 1000 : null, active_days_30d: activeDays, first_active: firstD === null ? null : daysAgo(firstD).toISOString(), last_active: u.last_active },
+      daily: daily, chapters: chap,
+      exams: exams.filter(function (x2) { return x2.user_id === id; }),
+      weak_items: weak,
+      errors: u.display_name === learners[2].display_name ? [{ created_at: new Date(now - 35 * 60000).toISOString(), level: 'error', source: 'sync', page: errSync.page, message: errSync.message }] : []
+    };
+  }
+
+  return { dashboard: dashboard, health: health, ping: { rpc_ms: 142, auth_ms: 96, auth_ok: true }, courses: courses, user: user };
 };

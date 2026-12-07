@@ -1,11 +1,12 @@
 -- קמפוס חלל: לוח הבקרה למפתחים (מנהלים בלבד)
 -- המיגרציה הזו רק מוסיפה. היא לא משנה אף טבלה, הרשאה או טריגר קיימים.
---   1. campus.client_errors      יומן תקלות שהאתר מדווח עליהן (הוספה בלבד)
---   2. campus.log_client_error() הדרך היחידה לכתוב ליומן, עם קיצוץ טקסט ובלם הצפה
---   3. campus.admin_dashboard()  כל נתוני השימוש והלמידה, מסוכמים, ב-JSON אחד
---   4. campus.admin_health()     בריאות הבאקאנד: נפח, חיבורים, תקלות, בדיקות שפיות
+--   1. campus.client_errors        יומן תקלות שהאתר מדווח עליהן (הוספה בלבד)
+--   2. campus.log_client_error()   הדרך היחידה לכתוב ליומן, עם קיצוץ טקסט ובלם הצפה
+--   3. campus.admin_exam_results() ציוני המבחנים המסכמים, מתוך מצב הלמידה שהדפדפן מסנכרן
+--   4. campus.admin_dashboard()    כל נתוני השימוש והלמידה, מסוכמים, ב-JSON אחד
+--   5. campus.admin_user()         כל הפרטים על משתמש אחד
+--   6. campus.admin_health()       בריאות הבאקאנד: נפח, חיבורים, תקלות, בדיקות שפיות
 -- פונקציות admin_* בודקות קודם שהקורא הוא מנהל, ורק אז קוראות נתונים.
-
 -- ההרשאה נבדקת עם campus_private.is_admin() (מנהל פעיל) מהמיגרציה הקודמת.
 
 -- ---------------------------------------------------------------
@@ -90,6 +91,57 @@ $$;
 
 revoke execute on function campus.log_client_error(text, text, text, text, jsonb, text, text) from public, anon;
 grant execute on function campus.log_client_error(text, text, text, text, jsonb, text, text) to authenticated, service_role;
+
+-- ---------------------------------------------------------------
+-- ציוני מבחנים מסכמים
+-- מנוע הפרקים שומר תוצאת מבחן במפתח campus:<מזהה המבחן>:exam, עם הערך {score, best, passed, day}
+-- (ציון בין 0 ל-1). המפתחות האלה מסתנכרנים לטבלה campus.user_state, ומשם הם נקראים כאן.
+-- מזהה המבחן הוא מזהה פרק (apollo-01) או מזהה מבחן חלק (apollo-p1). השיוך לחלקים נעשה לפי קובצי הקורס בריפו.
+-- p_user: משתמש אחד, או null לכולם.
+-- ---------------------------------------------------------------
+create or replace function campus.admin_exam_results(p_user uuid default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not campus_private.is_admin() then
+    raise exception 'admin only' using errcode = '42501';
+  end if;
+
+  return (
+    select coalesce(jsonb_agg(to_jsonb(r) order by r.exam_id, r.user_id), '[]'::jsonb)
+    from (
+      select s.user_id,
+             (regexp_match(s.key, '^campus:([^:]+):exam$'))[1] as exam_id,
+             -- ציון בין 0 ל-1. ערך מעל 1 מתפרש כאחוזים, למקרה שהמנוע ישנה את הייצוג.
+             round(least(greatest(case when v.best > 1 then v.best / 100 else v.best end, 0), 1), 4) as best,
+             round(least(greatest(case when v.last > 1 then v.last / 100 else v.last end, 0), 1), 4) as score,
+             coalesce(s.value -> 'passed' = 'true'::jsonb, false) as passed,
+             s.value ->> 'day' as day,
+             s.updated_at
+      from campus.user_state s
+      cross join lateral (
+        select coalesce(
+                 case when jsonb_typeof(s.value -> 'best') = 'number' then (s.value ->> 'best')::numeric end,
+                 case when jsonb_typeof(s.value -> 'score') = 'number' then (s.value ->> 'score')::numeric end) as best,
+               coalesce(
+                 case when jsonb_typeof(s.value -> 'score') = 'number' then (s.value ->> 'score')::numeric end,
+                 case when jsonb_typeof(s.value -> 'best') = 'number' then (s.value ->> 'best')::numeric end) as last
+      ) v
+      where s.key ~ '^campus:[^:]+:exam$'
+        and jsonb_typeof(s.value) = 'object'
+        and v.best is not null
+        and (p_user is null or s.user_id = p_user)
+    ) r
+  );
+end;
+$$;
+
+revoke execute on function campus.admin_exam_results(uuid) from public, anon;
+grant execute on function campus.admin_exam_results(uuid) to authenticated, service_role;
 
 -- ---------------------------------------------------------------
 -- נתוני שימוש ולמידה
@@ -188,20 +240,6 @@ begin
         from campus.review_log where reviewed_at >= v_since group by 1, 2) h
     ),
 
-    'sources', (
-      select coalesce(jsonb_agg(jsonb_build_object('source', source, 'reviews', reviews, 'correct', correct) order by reviews desc), '[]'::jsonb)
-      from (
-        select source, count(*) as reviews, count(*) filter (where correct) as correct
-        from campus.review_log where reviewed_at >= v_since group by 1) s
-    ),
-
-    'ratings', (
-      select coalesce(jsonb_agg(jsonb_build_object('rating', rating, 'reviews', reviews) order by rating), '[]'::jsonb)
-      from (
-        select rating, count(*) as reviews
-        from campus.review_log where reviewed_at >= v_since and rating is not null group by 1) s
-    ),
-
     -- משפך לכל נושא: כמה התחילו, כמה עברו בוחן, כמה שולטים
     'topics', (
       select coalesce(jsonb_agg(to_jsonb(t) order by t.course_id, t.chapter_id, t.topic_id), '[]'::jsonb)
@@ -215,6 +253,21 @@ begin
         from campus.topic_progress group by 1, 2, 3) t
     ),
 
+    -- כמה חניכים התחילו כל פרק (חניכים בלבד, בלי צוות)
+    'chapters', (
+      select coalesce(jsonb_agg(to_jsonb(c) order by c.course_id, c.chapter_id), '[]'::jsonb)
+      from (
+        select t.course_id, t.chapter_id,
+               count(distinct t.user_id) filter (where t.status <> 'not_started') as started,
+               count(*) filter (where t.status in ('quiz_passed', 'mastered')) as topics_passed
+        from campus.topic_progress t
+        join campus.profiles p on p.id = t.user_id and p.role = 'student'
+        group by 1, 2) c
+    ),
+
+    -- ציוני המבחנים המסכמים, שורה לכל משתמש ומבחן
+    'exam_results', campus.admin_exam_results(null),
+
     -- השאלות הקשות: לפחות 5 ניסיונות, מהדיוק הנמוך לגבוה
     'hard_items', (
       select coalesce(jsonb_agg(to_jsonb(i) order by i.accuracy, i.attempts desc), '[]'::jsonb)
@@ -225,7 +278,7 @@ begin
                (percentile_cont(0.5) within group (order by response_ms))::int as median_ms
         from campus.review_log where reviewed_at >= v_since
         group by 1, 2, 3 having count(*) >= 5
-        order by avg(correct::int), count(*) desc limit 15) i
+        order by avg(correct::int), count(*) desc limit 10) i
     ),
 
     -- שורה לכל משתמש. הסטריק מחושב בשרת מהיומן (campus.streak), כמו שהלומד רואה אותו.
@@ -253,18 +306,6 @@ begin
           select case when r.user_id is not null then campus.streak(p.id) end as s) k on true) l
     ),
 
-    'cohorts', (
-      select coalesce(jsonb_agg(to_jsonb(x) order by x.name), '[]'::jsonb)
-      from (
-        select c.name, c.starts_on, count(p.id) as members,
-               count(distinct g.user_id) as active_7d
-        from campus.cohorts c
-        left join campus.profiles p on p.cohort_id = c.id
-        left join (select distinct user_id from campus.review_log where reviewed_at > now() - interval '7 days') g
-               on g.user_id = p.id
-        group by c.id, c.name, c.starts_on) x
-    ),
-
     -- שינויי הרשאות אחרונים (מי, למי, מה)
     'audit', (
       select coalesce(jsonb_agg(to_jsonb(a) order by a.at desc), '[]'::jsonb)
@@ -283,6 +324,116 @@ $$;
 
 revoke execute on function campus.admin_dashboard(integer) from public, anon;
 grant execute on function campus.admin_dashboard(integer) to authenticated, service_role;
+
+-- ---------------------------------------------------------------
+-- כל הפרטים על משתמש אחד
+-- ---------------------------------------------------------------
+create or replace function campus.admin_user(p_user uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_tz    constant text := 'Asia/Jerusalem';
+  v_today date := (now() at time zone v_tz)::date;
+  v_from  date := v_today - 29;
+  v_since timestamptz;
+  v_profile jsonb;
+  v_sign_in timestamptz;
+  v_has_reviews boolean;
+begin
+  if not campus_private.is_admin() then
+    raise exception 'admin only' using errcode = '42501';
+  end if;
+  v_since := v_from::timestamp at time zone v_tz;
+
+  select jsonb_build_object(
+           'id', p.id, 'display_name', p.display_name, 'email', p.email, 'avatar_url', p.avatar_url,
+           'role', p.role, 'status', p.status, 'cohort', c.name, 'joined_at', p.created_at,
+           'invited_at', i.created_at)
+    into v_profile
+  from campus.profiles p
+  left join campus.cohorts c on c.id = p.cohort_id
+  left join campus.invites i on i.email = lower(p.email)
+  where p.id = p_user;
+  if v_profile is null then
+    raise exception 'user not found' using errcode = 'P0002';
+  end if;
+
+  begin
+    execute 'select last_sign_in_at from auth.users where id = $1' into v_sign_in using p_user;
+  exception when others then v_sign_in := null;
+  end;
+
+  select exists (select 1 from campus.review_log r where r.user_id = p_user) into v_has_reviews;
+
+  return jsonb_build_object(
+    'generated_at', now(),
+    'profile', v_profile || jsonb_build_object('last_sign_in', v_sign_in),
+    'streak', case when v_has_reviews then campus.streak(p_user) end,
+    'pause', (
+      select jsonb_build_object('from_date', sp.from_date, 'until_date', sp.until_date, 'reason', sp.reason)
+      from campus.streak_pauses sp
+      where sp.user_id = p_user and v_today between sp.from_date and sp.until_date
+      order by sp.until_date desc limit 1),
+
+    'totals', (
+      select jsonb_build_object(
+        'reviews_total', count(*),
+        'reviews_7d', count(*) filter (where r.reviewed_at > now() - interval '7 days'),
+        'reviews_30d', count(*) filter (where r.reviewed_at >= v_since),
+        'accuracy_30d', round((avg(r.correct::int) filter (where r.reviewed_at >= v_since))::numeric, 3),
+        'accuracy_all', round(avg(r.correct::int)::numeric, 3),
+        'active_days_30d', count(distinct (r.reviewed_at at time zone v_tz)::date) filter (where r.reviewed_at >= v_since),
+        'first_active', min(r.reviewed_at),
+        'last_active', max(r.reviewed_at))
+      from campus.review_log r where r.user_id = p_user),
+
+    'daily', (
+      select jsonb_agg(jsonb_build_object('date', d.day, 'reviews', coalesce(x.reviews, 0), 'correct', coalesce(x.correct, 0)) order by d.day)
+      from (select generate_series(v_from, v_today, interval '1 day')::date as day) d
+      left join (
+        select (r.reviewed_at at time zone v_tz)::date as day, count(*) as reviews, count(*) filter (where r.correct) as correct
+        from campus.review_log r where r.user_id = p_user and r.reviewed_at >= v_since group by 1) x on x.day = d.day),
+
+    -- התקדמות לפי פרק
+    'chapters', (
+      select coalesce(jsonb_agg(to_jsonb(c) order by c.course_id, c.chapter_id), '[]'::jsonb)
+      from (
+        select t.course_id, t.chapter_id,
+               count(*) filter (where t.status <> 'not_started') as topics_started,
+               count(*) filter (where t.status in ('quiz_passed', 'mastered')) as topics_passed,
+               count(*) filter (where t.status = 'mastered') as topics_mastered,
+               round(avg(t.best_score), 1) as avg_best_score,
+               max(t.updated_at) as updated_at
+        from campus.topic_progress t where t.user_id = p_user group by 1, 2) c),
+
+    'exams', campus.admin_exam_results(p_user),
+
+    -- השאלות שהמשתמש טועה בהן הכי הרבה (לפחות 3 ניסיונות)
+    'weak_items', (
+      select coalesce(jsonb_agg(to_jsonb(w) order by w.accuracy, w.attempts desc), '[]'::jsonb)
+      from (
+        select r.course_id, r.topic_id, r.item_id, count(*) as attempts,
+               round(avg(r.correct::int)::numeric, 3) as accuracy, max(r.reviewed_at) as last_reviewed
+        from campus.review_log r where r.user_id = p_user
+        group by 1, 2, 3 having count(*) >= 3 and avg(r.correct::int) < 0.7
+        order by avg(r.correct::int), count(*) desc limit 5) w),
+
+    'errors', (
+      select coalesce(jsonb_agg(to_jsonb(e) order by e.created_at desc), '[]'::jsonb)
+      from (
+        select c.created_at, c.level, c.source, c.page, c.message
+        from campus.client_errors c where c.user_id = p_user
+        order by c.created_at desc limit 5) e)
+  );
+end;
+$$;
+
+revoke execute on function campus.admin_user(uuid) from public, anon;
+grant execute on function campus.admin_user(uuid) to authenticated, service_role;
 
 -- ---------------------------------------------------------------
 -- בריאות הבאקאנד

@@ -39,10 +39,18 @@ insert into campus.review_log (client_event_id, course_id, topic_id, item_id, co
   select gen_random_uuid(), 'apollo', 't1', 'q1', g % 3 <> 0, 4000 + g from generate_series(1, 6) g;
 insert into campus.topic_progress (user_id, course_id, chapter_id, topic_id, status, quiz_passed_at, best_score)
   values ('d0000000-0000-0000-0000-000000000003', 'apollo', 'ch1', 't1', 'quiz_passed', now(), 80);
+insert into campus.user_state (key, value) values
+  ('campus:apollo-01:exam', '{"score":0.6,"best":0.85,"passed":true,"day":"2026-12-07"}'),   -- מבחן פרק
+  ('campus:apollo-p1:exam', '{"score":80,"best":90,"passed":true}'),                          -- מבחן חלק, באחוזים
+  ('campus:apollo-02:exam', '"garbage"'),                                                     -- ערך לא תקין: מתעלמים
+  ('campus:apollo-01:pos', '{"t":"t1"}'),                                                     -- מפתח אחר: מתעלמים
+  ('campus:course:apollo:act', '{"days":{}}');
 select campus.log_client_error('TypeError: x is undefined', 'page', '/site/apollo/ch1.html', 'at f (campus.js:1)', '{"topic":"t1"}');
 select campus.log_client_error(repeat('א', 5000), 'sync');
 select t.ok(t.denied($$select campus.admin_dashboard()$$), 'חניכה לא מקבלת את נתוני לוח הבקרה');
 select t.ok(t.denied($$select campus.admin_health()$$), 'חניכה לא מקבלת את בריאות הבאקאנד');
+select t.ok(t.denied($$select campus.admin_user('d0000000-0000-0000-0000-000000000003')$$), 'חניכה לא מקבלת דף פרטים, גם לא על עצמה');
+select t.ok(t.denied($$select campus.admin_exam_results()$$), 'חניכה לא מקבלת את ציוני המבחנים');
 select t.ok((select count(*) = 0 from campus.client_errors), 'חניכה לא קוראת את יומן התקלות');
 select t.ok(t.denied($$insert into campus.client_errors (message) values ('fake')$$), 'אי אפשר לכתוב ליומן התקלות ישירות');
 select t.ok(t.denied($$update campus.client_errors set message = 'x'$$), 'אי אפשר לשנות את יומן התקלות');
@@ -53,6 +61,7 @@ reset role;
 select t.login('d0000000-0000-0000-0000-000000000002');
 select t.ok(t.denied($$select campus.admin_dashboard()$$), 'מדריך לא מקבל את לוח הבקרה');
 select t.ok(t.denied($$select campus.admin_health()$$), 'מדריך לא מקבל את בריאות הבאקאנד');
+select t.ok(t.denied($$select campus.admin_user('d0000000-0000-0000-0000-000000000003')$$), 'מדריך לא מקבל את דף הפרטים של לוח הבקרה');
 select t.ok((select count(*) = 0 from campus.client_errors), 'מדריך לא קורא את יומן התקלות');
 reset role;
 
@@ -81,6 +90,25 @@ select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'hard_items'
 select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'topics') i where i ->> 'topic_id' = 't1' and (i ->> 'passed')::int = 1) from d), 'משפך הנושאים סופר מעבר בוחן');
 select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'learners') i where i ->> 'display_name' = 'אליס' and (i ->> 'streak_days')::int = 1 and i ->> 'cohort' = 'מחזור לוח בקרה') from d), 'טבלת הלומדים כוללת סטריק ומחזור');
 select t.ok((select jsonb_array_length(j -> 'audit') >= 1 from d), 'שינויי הרשאות אחרונים מוצגים');
+select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'chapters') i where i ->> 'chapter_id' = 'ch1' and (i ->> 'started')::int = 1) from d), 'נספרים החניכים שהתחילו כל פרק');
+
+-- ציוני מבחנים
+select t.ok((select jsonb_array_length(j -> 'exam_results') = 2 from d), 'רק מפתחות של מבחנים עם ערך תקין נספרים כציון');
+select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'exam_results') i where i ->> 'exam_id' = 'apollo-01' and (i ->> 'best')::numeric = 0.85 and (i ->> 'score')::numeric = 0.6 and (i ->> 'passed')::boolean) from d), 'ציון מבחן פרק נקרא נכון');
+select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'exam_results') i where i ->> 'exam_id' = 'apollo-p1' and (i ->> 'best')::numeric = 0.9) from d), 'ציון באחוזים מנורמל ל-0 עד 1');
+
+-- דף פרטים של משתמש
+create temp table u as select campus.admin_user('d0000000-0000-0000-0000-000000000003') as j;
+select t.ok((select j -> 'profile' ->> 'display_name' = 'אליס' and j -> 'profile' ->> 'cohort' = 'מחזור לוח בקרה' and j -> 'profile' ->> 'email' = 'dash-alice@example.com' from u), 'דף הפרטים כולל שם, מייל ומחזור');
+select t.ok((select (j -> 'totals' ->> 'reviews_total')::int = 6 and (j -> 'totals' ->> 'active_days_30d')::int = 1 from u), 'דף הפרטים סופר את הפעילות של המשתמש');
+select t.ok((select (j -> 'streak' ->> 'current')::int = 1 from u), 'דף הפרטים כולל את הרצף');
+select t.ok((select jsonb_array_length(j -> 'daily') = 30 from u), 'פעילות יומית של 30 יום');
+select t.ok((select jsonb_array_length(j -> 'exams') = 2 from u), 'דף הפרטים כולל את ציוני המבחנים של המשתמש');
+select t.ok((select (j -> 'chapters' -> 0 ->> 'topics_passed')::int = 1 from u), 'דף הפרטים כולל התקדמות לפי פרק');
+select t.ok((select j -> 'weak_items' -> 0 ->> 'item_id' = 'q1' from u), 'דף הפרטים מראה את השאלות שהמשתמש טועה בהן');
+select t.ok((select jsonb_array_length(j -> 'errors') = 2 from u), 'דף הפרטים מראה תקלות שהמשתמש נתקל בהן');
+select t.ok((select campus.admin_user('d0000000-0000-0000-0000-000000000004') -> 'streak' = 'null'::jsonb), 'דף פרטים של משתמש בלי פעילות עובד');
+select t.ok(t.denied($$select campus.admin_user('d0000000-0000-0000-0000-0000000000ff')$$), 'משתמש שלא קיים מחזיר שגיאה');
 select t.ok((select (j -> 'errors' ->> 'last_24h')::int = 3 from h), 'התקלות שדווחו נספרות');
 select t.ok((select (j -> 'errors' ->> 'users_affected_24h')::int = 2 from h), 'נספרים המשתמשים שנפגעו');
 select t.ok((select max(char_length(message)) = 1000 from campus.client_errors), 'הודעת תקלה ארוכה מקוצצת');
