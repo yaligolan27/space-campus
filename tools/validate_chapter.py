@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Check a chapter folder for broken links between its parts and for coverage gaps.
+
+Usage: python3 validate_chapter.py <chapter-dir>
+
+Errors mean something on the page will not work (a term with no glossary entry, a map node pointing nowhere,
+a core idea that no question tests). Warnings mean a budget from the method is off (topic too long, too few
+simulations). Exit code is 1 when there are errors.
+"""
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+
+class Scan(HTMLParser):
+    """Collects ids, references and visible text from one content file."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ids, self.terms, self.sims, self.checks = [], [], [], []
+        self.quizzes, self.videos, self.locked, self.sim_links = [], [], [], []
+        self.external, self.text, self.classes = [], [], []
+        self.recap_items, self._in_recap, self._skip = [], 0, 0
+        self.order = []  # (kind, value) in document order, for first-use checks
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = (a.get("class") or "").split()
+        self.classes.extend(cls)
+        if tag in ("script", "style"):
+            self._skip += 1
+        if "id" in a:
+            self.ids.append(a["id"])
+            self.order.append(("id", a["id"]))
+        if "data-term" in a:
+            self.terms.append(a["data-term"])
+            self.order.append(("term", a["data-term"]))
+        if tag == "figure" and "data-sim" in a:
+            self.sims.append(a["data-sim"])
+            if "data-locked-by" in a:
+                self.locked.append(a["data-locked-by"])
+        if tag == "a" and "sim-set" in cls:
+            self.sim_links.append((a.get("data-sim"), a.get("data-state")))
+        if "check" in cls and "data-q" in a:
+            self.checks.append(a["data-q"])
+        if "data-quiz" in a:
+            self.quizzes.append(a["data-quiz"])
+        if "data-video" in a:
+            self.videos.append(a["data-video"])
+        for key in ("src", "poster"):
+            if re.match(r"\s*(https?:)?//", a.get(key) or ""):
+                self.external.append(a[key])
+        if tag == "link" and re.match(r"\s*(https?:)?//", a.get("href") or ""):
+            self.external.append(a["href"])
+        if "recap" in cls:
+            self._in_recap += 1
+            self.recap_items.append(0)
+        elif self._in_recap and tag == "li":
+            self.recap_items[-1] += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self._skip:
+            self._skip -= 1
+        if tag == "div" and self._in_recap:
+            self._in_recap -= 1
+
+    def handle_data(self, data):
+        if not self._skip:
+            self.text.append(data)
+
+    def words(self):
+        return len(re.findall(r"\S+", " ".join(self.text)))
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    ch = Path(sys.argv[1]).resolve()
+    errors, warns = [], []
+    E, W = errors.append, warns.append
+
+    try:
+        data = json.loads((ch / "chapter.json").read_text(encoding="utf-8"))
+    except Exception as ex:  # noqa: BLE001
+        sys.exit(f"chapter.json cannot be read: {ex}")
+
+    meta = data.get("meta", {})
+    for key in ("id", "title", "guiding_question"):
+        if not meta.get(key):
+            E(f"chapter.json: meta.{key} is missing")
+    for key in ("map", "glossary", "questions", "quizzes", "exam", "review", "atoms"):
+        if key not in data:
+            E(f"chapter.json: '{key}' is missing")
+
+    questions = data.get("questions", {})
+    glossary = {g.get("id"): g for g in data.get("glossary", [])}
+    quizzes = data.get("quizzes", {})
+    exam = data.get("exam", {})
+    review = data.get("review", {})
+    schedule = review.get("schedule", [3, 7, 14, 30])
+
+    # ---- scan content ----
+    scans = {}
+    for f in sorted((ch / "content").glob("*.html")):
+        s = Scan()
+        s.feed(f.read_text(encoding="utf-8"))
+        scans[f.name] = s
+    if not scans:
+        E("content/ has no .html files")
+    all_ids = [i for s in scans.values() for i in s.ids]
+    idset = set(all_ids)
+    for i in sorted({i for i in all_ids if all_ids.count(i) > 1}):
+        E(f"content: id '{i}' appears more than once")
+    for name, s in scans.items():
+        for url in s.external:
+            E(f"{name}: loads an external resource ({url}); the page must work with no network")
+
+    # ---- sims ----
+    sims_src = "\n".join(f.read_text(encoding="utf-8") for f in sorted((ch / "sims").glob("*.js"))) if (ch / "sims").exists() else ""
+    sim_defs = set(re.findall(r"Campus\.sim\(\s*['\"]([^'\"]+)['\"]", sims_src))
+    gloss_defs = set(re.findall(r"Campus\.gloss\(\s*['\"]([^'\"]+)['\"]", sims_src))
+    for bad in ("fetch(", "XMLHttpRequest", "importScripts(", "http://", "https://"):
+        if bad in sims_src:
+            E(f"sims: contains '{bad}'; simulations must not make network requests or load libraries")
+    used_sims = [x for s in scans.values() for x in s.sims]
+    for name, s in scans.items():
+        for sim in s.sims:
+            if sim not in sim_defs:
+                E(f"{name}: figure data-sim='{sim}' has no Campus.sim('{sim}', ...) in sims/")
+        for sim, state in s.sim_links:
+            if sim not in used_sims:
+                E(f"{name}: sim-set link points to simulation '{sim}' that is not on the page")
+            try:
+                json.loads(state or "")
+            except Exception:  # noqa: BLE001
+                E(f"{name}: sim-set link for '{sim}' has data-state that is not valid JSON")
+    for sim in sorted(sim_defs - set(used_sims)):
+        W(f"sims: '{sim}' is registered but not placed in the content")
+
+    # ---- map ----
+    def walk(nodes, depth=1):
+        for n in nodes or []:
+            yield n, depth
+            yield from walk(n.get("children"), depth + 1)
+
+    topics = [n.get("id") for n in data.get("map", {}).get("children", [])]
+    for n, depth in walk(data.get("map", {}).get("children")):
+        if n.get("anchor") not in idset:
+            E(f"map: node '{n.get('title')}' points to anchor '{n.get('anchor')}' that is not in the content")
+        summ = n.get("summary", "")
+        if not summ:
+            W(f"map: node '{n.get('title')}' has no summary for the hover box")
+        elif len(summ.split()) > 40:
+            W(f"map: summary of '{n.get('title')}' is {len(summ.split())} words; keep it under 40")
+        if depth > 3:
+            W(f"map: node '{n.get('title')}' is at depth {depth}; the tree should stay within 3 levels")
+    if not 3 <= len(topics) <= 6:
+        W(f"map: {len(topics)} topics; the method aims for 3-6")
+
+    # ---- glossary ----
+    marked = [t for s in scans.values() for t in s.terms]
+    for name, s in scans.items():
+        for t in s.terms:
+            if t not in glossary:
+                E(f"{name}: term '{t}' is marked in the text but has no glossary entry")
+    order = [x for name in sorted(scans, key=lambda n: (n != "opening.html", n == "summary.html", n)) for x in scans[name].order]
+    pos = {}
+    for i, (kind, value) in enumerate(order):
+        pos.setdefault((kind, value), i)
+    for gid, g in glossary.items():
+        for key in ("he", "short", "anchor"):
+            if not g.get(key):
+                E(f"glossary: '{gid}' is missing '{key}'")
+        if g.get("anchor") and g["anchor"] not in idset:
+            E(f"glossary: '{gid}' points to anchor '{g['anchor']}' that is not in the content")
+        if g.get("viz") and g["viz"] not in gloss_defs:
+            E(f"glossary: '{gid}' names visual '{g['viz']}' with no Campus.gloss('{g['viz']}', ...) in sims/")
+        if gid not in marked:
+            W(f"glossary: '{gid}' is never marked in the text")
+        if len((g.get("short") or "").split()) > 30:
+            W(f"glossary: short definition of '{gid}' is over 30 words; it has to fit a hover box")
+        if g.get("type") == "formula" and not g.get("formula"):
+            E(f"glossary: '{gid}' has type 'formula' but no formula")
+        for r in g.get("related", []):
+            if r not in glossary:
+                E(f"glossary: '{gid}' lists related term '{r}' that does not exist")
+
+    # ---- questions ----
+    placed_checks = [q for s in scans.values() for q in s.checks]
+    for qid, q in questions.items():
+        kind = q.get("type", "mcq")
+        for v in [q] + list(q.get("variants", [])):
+            vt = v.get("type", kind)
+            if not v.get("prompt"):
+                E(f"question '{qid}': a variant has no prompt")
+            if vt in ("mcq", "predict"):
+                opts = v.get("options", q.get("options", []))
+                right = [o for o in opts if o.get("correct")]
+                if vt == "mcq":
+                    if len(right) != 1:
+                        E(f"question '{qid}': needs exactly one correct option, found {len(right)}")
+                    if len(opts) < 3:
+                        E(f"question '{qid}': needs at least 3 options")
+                    elif len(opts) != 4:
+                        W(f"question '{qid}': {len(opts)} options; the method uses 4")
+                    for o in opts:
+                        if not o.get("correct") and not o.get("why"):
+                            W(f"question '{qid}': option '{o.get('text', '')[:30]}' has no 'why' feedback")
+                elif len(opts) < 2:
+                    E(f"question '{qid}': a prediction needs at least 2 options")
+            elif vt == "numeric" and "answer" not in v and "answer" not in q:
+                E(f"question '{qid}': numeric question without 'answer'")
+            elif vt == "open" and not (v.get("model") or q.get("model")):
+                E(f"question '{qid}': open question without a model answer")
+        if kind != "predict" and not q.get("explanation"):
+            E(f"question '{qid}': no explanation")
+        if q.get("anchor") and q["anchor"] not in idset:
+            E(f"question '{qid}': anchor '{q['anchor']}' is not in the content")
+        if not q.get("anchor"):
+            W(f"question '{qid}': no anchor, so a wrong answer cannot link back to the explanation")
+        if kind != "predict" and not q.get("atoms"):
+            W(f"question '{qid}': not linked to any knowledge atom")
+
+    for name, s in scans.items():
+        for qid in s.checks:
+            if qid not in questions:
+                E(f"{name}: check '{qid}' is not in chapter.json questions")
+        for qid in s.locked:
+            if qid not in placed_checks:
+                E(f"{name}: a simulation is locked by '{qid}' but that question is not placed as a check")
+        for z in s.quizzes:
+            if z not in quizzes:
+                E(f"{name}: quiz '{z}' is not in chapter.json quizzes")
+        for v in s.videos:
+            if v not in data.get("videos", {}):
+                E(f"{name}: video '{v}' is not in chapter.json videos")
+    for zid, z in quizzes.items():
+        for qid in z.get("questions", []):
+            if qid not in questions:
+                E(f"quiz '{zid}': question '{qid}' does not exist")
+        if not 6 <= len(z.get("questions", [])) <= 8:
+            W(f"quiz '{zid}': {len(z.get('questions', []))} questions; the method uses 6-8")
+    pool = exam.get("pool", [])
+    for qid in pool:
+        if qid not in questions:
+            E(f"exam: question '{qid}' does not exist")
+    if exam and len(pool) < 2 * exam.get("count", 0):
+        W(f"exam: pool has {len(pool)} questions for an exam of {exam.get('count')}; aim for at least twice as many so retakes differ")
+    for qid in review.get("items", []):
+        if qid not in questions:
+            E(f"review: item '{qid}' does not exist")
+        else:
+            st = (questions[qid].get("review") or {}).get("stage")
+            if st not in range(1, len(schedule) + 1):
+                E(f"review: item '{qid}' needs review.stage between 1 and {len(schedule)}")
+
+    # ---- coverage of core atoms ----
+    def atoms_of(ids):
+        return {a for qid in ids if qid in questions for a in questions[qid].get("atoms", [])}
+
+    quiz_atoms = atoms_of(q for z in quizzes.values() for q in z.get("questions", []))
+    exam_atoms = atoms_of(pool)
+    stage_atoms = {}
+    for qid in review.get("items", []):
+        q = questions.get(qid, {})
+        for a in q.get("atoms", []):
+            stage_atoms.setdefault(a, set()).add((q.get("review") or {}).get("stage"))
+    atom_ids = {a.get("id") for a in data.get("atoms", [])}
+    for qid, q in questions.items():
+        for a in q.get("atoms", []):
+            if a not in atom_ids:
+                E(f"question '{qid}': atom '{a}' is not in chapter.json atoms")
+    core = [a for a in data.get("atoms", []) if a.get("core")]
+    for a in core:
+        aid = a["id"]
+        if aid not in quiz_atoms:
+            E(f"coverage: core atom '{aid}' is not tested in any topic quiz")
+        if aid not in exam_atoms:
+            E(f"coverage: core atom '{aid}' is not in the exam pool")
+        missing = set(range(1, len(schedule) + 1)) - stage_atoms.get(aid, set())
+        if missing:
+            E(f"coverage: core atom '{aid}' has no review item for stage(s) {sorted(missing)}")
+    if core and not 8 <= len(core) <= 24:
+        W(f"atoms: {len(core)} core atoms; the method aims for 12-20 per chapter")
+
+    # ---- per-topic budgets ----
+    for name, s in scans.items():
+        if not name.startswith("topic-"):
+            continue
+        w = s.words()
+        if not 900 <= w <= 2300:
+            W(f"{name}: {w} words; the method aims for 1,200-2,000 per topic")
+        if not 3 <= len(s.sims) <= 6:
+            W(f"{name}: {len(s.sims)} simulations; the method aims for 3-6 per topic")
+        n_checks = len([q for q in s.checks if questions.get(q, {}).get("type") != "predict"])
+        if not 2 <= n_checks <= 4:
+            W(f"{name}: {n_checks} understanding checks; the method aims for 2-4 per topic")
+        for part, label in (("recap", "recap"), ("recall", "try-from-memory block"), ("quiz", "topic quiz"), ("video", "summary video")):
+            if part not in s.classes:
+                W(f"{name}: no {label}")
+        for n in s.recap_items:
+            if n != 3:
+                W(f"{name}: recap has {n} points; it should have exactly 3")
+
+    # ---- term used before it is explained ----
+    for gid, g in glossary.items():
+        first_use, explained = pos.get(("term", gid)), pos.get(("id", g.get("anchor")))
+        if first_use is not None and explained is not None and first_use < explained:
+            W(f"glossary: '{gid}' is marked in the text before the section that explains it ('{g.get('anchor')}')")
+
+    print(f"chapter: {meta.get('title', '?')}  |  topics {len(topics)}  questions {len(questions)}  glossary {len(glossary)}  sims {len(sim_defs)}  core atoms {len(core)}")
+    for m in errors:
+        print("ERROR  ", m)
+    for m in warns:
+        print("warning", m)
+    print(f"{len(errors)} errors, {len(warns)} warnings")
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == "__main__":
+    main()
