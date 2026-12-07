@@ -1,0 +1,33 @@
+name: עדכון בסיס הנתונים
+
+# כל מיזוג ל-main שמשנה מיגרציה מריץ אותה על Supabase בענן.
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**", "scripts/db-deploy.sh"]
+  workflow_dispatch:
+
+concurrency:
+  group: db-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: בדיקה שהסוד הוגדר
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::warning::הסוד SUPABASE_DB_URL עוד לא הוגדר בהגדרות הריפו, מדלג."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - name: הרצת מיגרציות
+        if: env.SKIP != '1'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          scripts/db-deploy.sh

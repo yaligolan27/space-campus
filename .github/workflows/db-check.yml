@@ -1,0 +1,27 @@
+name: בדיקת מיגרציות
+
+# בכל PR שמשנה מיגרציה: מריצים את כולן על Postgres נקי כדי לתפוס שגיאות לפני המיזוג.
+on:
+  pull_request:
+    paths: ["supabase/**", "scripts/db-deploy.sh"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: הכנת סביבה דמוית Supabase
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/supabase_stub.sql
+      - name: הרצת כל המיגרציות
+        env:
+          SUPABASE_DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: scripts/db-deploy.sh
