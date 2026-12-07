@@ -221,3 +221,20 @@ validator warnings with a justification each).
 
 End with a short report: what was built (counts), what you could not verify, engine requests, and anything the coordinator
 must decide. Do not paste file contents into the report.
+
+## 11. Part exams
+
+Every part of the course ends with a timed, graded exam (first version; the course team will tune it later against the real course exams).
+
+- Declared in `course.json` on the part: `"exam": { "id": "apollo-p1", "title": "...", "count": 30, "minutes": 45, "pass": 0.7 }`. The ids `apollo-p1` to `apollo-p4` are stable forever.
+- The whole-site build writes one page per part, `site/apollo/exam-<part id>/index.html` (template `campus/exam.html`, code `campus/exam.js`). Nothing is authored for it: it samples from the chapter exam pools (`"exam": true` questions, mcq and numeric), the same number from every built chapter of the part, spread over the chapter's topics.
+- So the quality of a part exam is the quality of the chapter exam pools. Keep at least 40 questions per chapter pool, and keep the 3 to 5 integrative items.
+- The result is stored in the browser under `campus:<exam id>:exam` as `{ score, best, passed, day }`, with `score` and `best` between 0 and 1: the same shape as the chapter exam under `campus:<chapter id>:exam`. The commander dashboard reads both.
+- A part whose chapters are not all built yet shows as a partial version on the course page; a part with no built chapter shows as "soon".
+- Test: `node tools/smoke_exam.js` (runs every open part exam end to end at desktop and phone width, and checks the course page).
+
+## 12. Terms fixed across chapters
+
+- Light periods follow the book (lines 789 to 791) and are defined per series of passes over a site: dark period = every pass of the series is in darkness; light period = at least one pass in daylight; peak light = every pass in daylight. Chapter 3 topic 5 teaches it; later chapters use the same words.
+- Geostationary altitude is always 35,786 km with an orbit radius of 42,164 km (section 7).
+

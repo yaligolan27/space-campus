@@ -8,7 +8,9 @@
   var R0 = R_EARTH + H_ISS;      // km
   var V_CIRC = Math.sqrt(MU / R0);              // km/s, about 7.66
   var H_ATM = 120;               // km, below this the satellite is treated here as re-entering (rough convention)
+  var H_GEO = 35786, R_GEO = 42164;   // km: the standard geostationary altitude (above the equatorial radius) and orbit radius (course rule)
   var TWO_PI = 2 * Math.PI;
+  function radiusOf(hKm) { return hKm === H_GEO ? R_GEO : R_EARTH + hKm; }   // altitude to distance from Earth's centre; GEO is quoted by the standard figure
   var LABEL = '600 14px "Noto Sans Hebrew", sans-serif', NUM = '500 17px "Handjet", monospace', SYM = 'italic 600 19px "STIX Two Text", "STIX Two Math", serif';   // same strings as api.fonts
 
   /* ---- drawing helpers ---- */
@@ -171,7 +173,7 @@
   }
   Campus.sim('t1-ecc', function (host, api) {
     var C = api.colors, cv = api.canvas(0.6);
-    var ecc = api.slider({ label: 'אקסצנטריות', min: 0, max: 0.97, step: 0.005, value: 0.5, digits: 3 });
+    var ecc = api.slider({ label: 'אקסצנטריות', min: 0, max: 0.97, step: 0.001, value: 0.5, digits: 3 });
     var out = api.readout();
     api.note('הגודל a קבוע, ורק האקסצנטריות משתנה. המעגל המקווקו הוא אקסצנטריות אפס, להשוואה. כדור הארץ לא בקנה מידה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
@@ -192,11 +194,11 @@
     var h1 = api.slider({ label: 'גובה פריגיאה', min: 200, max: 36000, step: 1, value: 500, unit: 'ק"מ', digits: 0 });
     var h2 = api.slider({ label: 'גובה אפוגיאה', min: 200, max: 40000, step: 1, value: 39880, unit: 'ק"מ', digits: 0 });
     var out = api.readout();
-    api.note('כדור הארץ והמסלול בקנה מידה. גובה נמדד מעל רדיוס ממוצע של 6,371 ק"מ.');
+    api.note('כדור הארץ והמסלול בקנה מידה. גובה נמדד מעל רדיוס ממוצע של 6,371 ק"מ. חריג: הגובה הגאוסטציונרי, 35,786 ק"מ, הוא רדיוס של 42,164 ק"מ.');
     api.onState(function (s) { if (s.hp != null) h1.set(s.hp); if (s.ha != null) h2.set(s.ha); });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, swapped = h1.value > h2.value;
-      var rp = R_EARTH + Math.min(h1.value, h2.value), ra = R_EARTH + Math.max(h1.value, h2.value);
+      var rp = radiusOf(Math.min(h1.value, h2.value)), ra = radiusOf(Math.max(h1.value, h2.value));
       var a = (rp + ra) / 2, c = (ra - rp) / 2, e = c / a, b = Math.sqrt(rp * ra);
       var k = Math.min((w - 190) / (2 * a), (h - 84) / (2 * b)), cx = w / 2, cy = h / 2, ex = cx + c * k;      // ex: Earth's centre (the focus)
       ctx.clearRect(0, 0, w, h);

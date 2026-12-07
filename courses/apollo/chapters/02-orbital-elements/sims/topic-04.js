@@ -10,6 +10,8 @@
   var H_ATM = 120;               // km, below this a satellite is treated here as re-entering (rough convention)
   var TWO_PI = 2 * Math.PI, DEG = Math.PI / 180;
   var A_MOL = Math.pow(MU * Math.pow(T_SID / 2 / TWO_PI, 2), 1 / 3);   // km, a of an orbit that takes half a sidereal day: 26,562
+  var H_GEO = 35786, R_GEO = 42164;   // km: standard geostationary altitude (above the equatorial radius) and orbit radius (course rule)
+  function altOf(r) { return Math.abs(r - R_GEO) < 15 ? H_GEO : r - R_EARTH; }   // altitude from distance; GEO is quoted by the standard figure
   var E_MOL = 0.74, I_MOL = 63.4;                                      // typical Molniya eccentricity and inclination (degrees)
   var R0_STATE = 8000;           // km, distance of the satellite in the state-vector simulation
   var LABEL = '600 14px "Noto Sans Hebrew", sans-serif', SMALL = '500 13px "Noto Sans Hebrew", sans-serif';
@@ -281,7 +283,7 @@
       if (!circ && !eq && wS.value > 25) tag(ctx, api, view, pos(r2, inc, Om, w / 2), 'ω', C.d, SYM, 11);
       if (!circ && nS.value > 25) tag(ctx, api, view, pos(r3, inc, Om, w + nu / 2), 'ν', C.you, SYM, 11);
       var T = TWO_PI * Math.sqrt(Math.pow(el.a, 3) / MU);
-      out.set('<b>צורה:</b> <span class="c-a">a</span> של <b>' + fmt(el.a) + ' ק"מ</b> ואקסצנטריות <b>' + e.toFixed(2) + '</b>' + (el.capped ? ' (הוגבלה)' : '') + ', כלומר גובה בין <b>' + fmt(el.a * (1 - e) - R_EARTH) + '</b> ל-<b>' + fmt(el.a * (1 + e) - R_EARTH) + ' ק"מ</b> והקפה של <b>' + fmtT(T) + '</b>. ' +
+      out.set('<b>צורה:</b> <span class="c-a">a</span> של <b>' + fmt(el.a) + ' ק"מ</b> ואקסצנטריות <b>' + e.toFixed(2) + '</b>' + (el.capped ? ' (הוגבלה)' : '') + ', כלומר גובה בין <b>' + fmt(altOf(el.a * (1 - e))) + '</b> ל-<b>' + fmt(altOf(el.a * (1 + e))) + ' ק"מ</b> והקפה של <b>' + fmtT(T) + '</b>. ' +
         '<b>מישור:</b> <span class="c-c">i</span> של <b>' + iS.value.toFixed(1) + '°</b>' + (eq ? ', מסלול משווני: אין צומת עולה, ו-<span class="c-b">Ω</span> לא מוגדרת. ' : ' ו-<span class="c-b">Ω</span> של <b>' + OS.value.toFixed(0) + '°</b>. ') +
         '<b>כיוון האליפסה:</b> ' + (circ ? 'המסלול מעגלי ואין לו פריגיאה, ולכן <span class="c-d">ω</span> לא מוגדר. ' :
           eq ? 'אין צומת עולה למדוד ממנו, והפריגיאה פונה <b>' + pDeg.toFixed(0) + '°</b> מהכיוון הקבוע. ' : '<span class="c-d">ω</span> של <b>' + wS.value.toFixed(0) + '°</b>. ') +

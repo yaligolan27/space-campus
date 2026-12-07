@@ -6,6 +6,7 @@
   var R_E = 6371;                 // km, mean radius of the Earth
   var DAY_SID = 86164.0905;       // s, one rotation of the Earth (sidereal day)
   var H_ISS = 420, H_GPS = 20200, H_GEO = 35786;   // km, altitudes above the ground
+  var R_GEO = 42164;              // km, geostationary radius: 35,786 km is quoted above the equatorial radius (conventions, section 7)
   var R0 = R_E + H_ISS;           // km, radius of the space station's orbit
   var VC = Math.sqrt(MU / R0);    // km/s, circular speed at 420 km (7.66)
   var M_STONE = 0.2;              // kg, the stone on the string (illustrative)
@@ -55,6 +56,7 @@
     ctx.save(); ctx.font = F.label; var n = ctx.measureText(label).width; ctx.font = F.num; n += ctx.measureText(widest).width + 14; ctx.restore();
     return Math.max(bw, n);
   }
+  function rOf(hKm) { return hKm === H_GEO ? R_GEO : R_E + hKm; }        // km from the centre of the Earth
   function vCirc(r) { return Math.sqrt(MU / r); }                               // km/s
   function period(r) { return 2 * Math.PI * Math.sqrt(r * r * r / MU); }        // s
   /* a period in words: minutes below two hours, hours and minutes above, days above two days */
@@ -285,7 +287,7 @@
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה אמיתי. הזמן מואץ: סיבוב אחד של כדור הארץ, 23 שעות ו-56 דקות, נמשך כאן 16 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, alt = sc.h(sl.value), r = R_E + alt, k = (Math.min(w, h) / 2 - 18) / (R_E + 45000), xc = w / 2, yc = h / 2, Rp = R_E * k, i, a;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, alt = sc.h(sl.value), r = rOf(alt), k = (Math.min(w, h) / 2 - 18) / (R_E + 45000), xc = w / 2, yc = h / 2, Rp = R_E * k, i, a;
       var T = period(r), v = vCirc(r), laps = DAY_SID / T;
       ctx.clearRect(0, 0, w, h);
       ring(ctx, xc, yc, r * k, C.you + '55', 1.5);
@@ -306,8 +308,8 @@
     }
     api.onDraw(draw);
     api.loop(function (dt) {
-      dt = Math.min(dt, 0.05); var r = R_E + sc.h(sl.value), wE = 2 * Math.PI / DAY_SID, wS = Math.sqrt(MU / (r * r * r));
-      if (Math.abs(period(r) - DAY_SID) < 90) wS = wE;   /* 35,786 km above the mean radius is 22 s short of a sidereal day: keep the pair locked */
+      dt = Math.min(dt, 0.05); var r = rOf(sc.h(sl.value)), wE = 2 * Math.PI / DAY_SID, wS = Math.sqrt(MU / (r * r * r));
+      if (Math.abs(period(r) - DAY_SID) < 90) wS = wE;   /* at r = 42,164 km the period is within a second of a sidereal day: keep the pair locked against drift */
       aE += wE * TS * dt; aS += wS * TS * dt; days += TS * dt / DAY_SID; draw();
     });
   });

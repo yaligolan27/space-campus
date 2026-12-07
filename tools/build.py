@@ -119,6 +119,8 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     href = f"{slug}/index.html"
     review_q = {qid: dict({k: q[qid][k] for k in keep if k in q[qid]}, _href=href) for qid in rv.get("items", []) if qid in q}
     words = sum(words_of(read(f)) for f in content_files)
+    pool = [qid for qid in data.get("exam", {}).get("pool", []) if qid in q and q[qid].get("type") in ("mcq", "numeric")]
+    exam_q = {qid: {k: q[qid][k] for k in keep if k in q[qid] and k != "review"} for qid in pool}
     print(f"  chapter {entry['n']:>2} {slug}: {len(page) // 1024} KB, {words} words, {len(re.findall(r'Campus[.]sim[(]', sims))} sims, {len(q)} questions")
     return {
         "built": True, "href": href, "topics": topics, "words": words,
@@ -127,7 +129,40 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         "questions": review_q,
         "exam": {k: data.get("exam", {}).get(k) for k in ("count", "minutes", "pass")},
         "hasVideo": {k: bool(v.get("src")) for k, v in data.get("videos", {}).items()},
+        "_exam": exam_q,
     }
+
+
+def build_part_exam(course: dict, part: dict, chapters: list, pools: dict) -> dict:
+    """One page per part: site/<course>/exam-<part id>/index.html. Samples from the exam pools of the part's chapters."""
+    cid, x = course["id"], part["exam"]
+    rows, questions = [], {}
+    for c in chapters:
+        if c["slug"] not in part["chapters"]:
+            continue
+        keys = []
+        for qid, q in pools.get(c["slug"], {}).items():
+            key = f"{c['id']}:{qid}"
+            questions[key] = q
+            keys.append(key)
+        rows.append({"id": c["id"], "n": c["n"], "title": c["title"], "built": bool(c.get("built")), "href": f"../{c['slug']}/index.html", "pool": keys})
+    data = {
+        "course": {"id": cid, "name": course["name"]},
+        "part": {"id": part["id"], "title": part["title"], "sub": part.get("sub", "")},
+        "exam": {"id": x["id"], "title": x["title"], "count": x.get("count", 30), "minutes": x.get("minutes", 45), "pass": x.get("pass", 0.7)},
+        "chapters": rows, "questions": questions,
+    }
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
+    page = fill(read(CAMPUS / "exam.html"), {
+        "TITLE": x["title"], "COURSE": course["name"], "COURSE_HREF": "../index.html", "ROOT": "../../", "CSS": css,
+        "DATA": js_json(data), "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "exam.js"),
+    })
+    out = SITE / cid / f"exam-{part['id']}"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    ready = sum(1 for r in rows if r["built"] and r["pool"])
+    print(f"  part exam {x['id']}: {len(questions)} questions in the pool, {ready} of {len(rows)} chapters ready")
+    return {"href": f"exam-{part['id']}/index.html", "ready": ready, "of": len(rows), "pool": len(questions)}
 
 
 def build_course(course: dict, only: str = None):
@@ -140,19 +175,27 @@ def build_course(course: dict, only: str = None):
             sys.exit(f"course.json of '{cid}' has no chapter with slug '{only}'")
         if only not in built:
             sys.exit(f"chapter '{only}' is not ready to build: it needs content/opening.html and data/*.json")
-        build_chapter(course, entry, built)
+        build_chapter(course, entry, built)                       # part exam pages are rebuilt by the whole-site build
         return
     out = SITE / cid
     out.mkdir(parents=True, exist_ok=True)
-    chapters = []
+    chapters, pools = [], {}
     for e in course["chapters"]:
         info = dict(e)
         if e["slug"] in built:
-            info.update(build_chapter(course, e, built))
+            r = build_chapter(course, e, built)
+            pools[e["slug"]] = r.pop("_exam")
+            info.update(r)
         else:
             info.update({"built": False})
         chapters.append(info)
-    cdata = {k: v for k, v in course.items() if k != "chapters"}
+    cdata = {k: v for k, v in course.items() if k not in ("chapters", "parts")}
+    cdata["parts"] = []
+    for part in course.get("parts", []):
+        part = dict(part)
+        if part.get("exam"):
+            part["exam"] = dict(part["exam"], **build_part_exam(course, part, chapters, pools))
+        cdata["parts"].append(part)
     cdata["chapters"] = chapters
     if (ROOT / "courses" / cid / "videos").is_dir():
         (out / "videos").mkdir(exist_ok=True)

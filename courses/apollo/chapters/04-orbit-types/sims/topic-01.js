@@ -8,8 +8,8 @@
   var REF_H = 500, REF_GSD = 0.5;     // km and m: the example camera resolves half a metre from 500 km, looking straight down
   var SCENE_M = 128;                  // m, side of the synthetic scene
   /* Real civil systems on the ruler: [name, altitude km] */
-  var FAR = [['O3b', 8062], ['GPS', 20200], ['Galileo', 23222], ['GEO', 35786]];
-  var NEAR = [['תחנת החלל', 420, -26], ['Starlink', 550, 0], ['Landsat', 705, 0], ['Sentinel-2', 786, 0], ['OneWeb', 1200, 0]];   // third value: label shift in px
+  var FAR = [['O3b', 8000], ['GPS', 20200], ['Galileo', 23222], ['GEO', 35786]];
+  var NEAR = [['תחנת החלל', 420, -26], ['Starlink', 480, 0], ['Landsat', 705, 0], ['Sentinel-2', 786, 0], ['OneWeb', 1200, 0]];   // third value: label shift in px
 
   function className(h) {
     return h < LEO_TOP ? 'מסלול נמוך (LEO)' : Math.abs(h - K.H_GEO) <= 150 ? 'הגובה הגאוסטציונרי (GEO)' : h < K.H_GEO ? 'מסלול בינוני (MEO)' : 'מעל GEO';
@@ -35,7 +35,7 @@
       });
     }
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cy = Math.round(h * 0.44), hs = alt.h, r = K.RE + hs, v = K.vcirc(r), T = K.period(r), i, x;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, cy = Math.round(h * 0.44), hs = alt.h, r = K.rOf(hs), v = K.vcirc(r), T = K.period(r), i, x;
       ctx.clearRect(0, 0, w, h);
       if (!zoom) {
         var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);

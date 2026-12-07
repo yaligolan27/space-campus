@@ -52,7 +52,7 @@
   function stageItems(c, stage) { return c.review.items.filter(function (id) { var q = c.questions[id]; return q && q.review && q.review.stage === stage; }); }
   function buildSession(states) {
     var due = states.filter(function (s) { return s.due; }).sort(function (a, b) { return a.dueSince - b.dueSince; }).slice(0, 2), items = [];
-    due.forEach(function (s) { shuffle(stageItems(s.c, s.due)).slice(0, due.length > 1 ? 6 : (s.c.review.sessionSize || 8)).forEach(function (id) { items.push({ q: s.c.questions[id], c: s.c, stage: s.due }); }); });
+    due.forEach(function (s) { shuffle(stageItems(s.c, s.due)).slice(0, due.length > 1 ? 6 : (s.c.review.sessionSize || 12)).forEach(function (id) { items.push({ q: s.c.questions[id], c: s.c, stage: s.due }); }); });
     return { kind: 'review', parts: due.map(function (s) { return { c: s.c, stage: s.due }; }), items: order(items) };
   }
   function buildMini(states) {
@@ -185,6 +185,16 @@
         }
         box.appendChild(el(s.built ? 'a' : 'div', { class: cls, href: s.built ? c.href : null }, kids));
       });
+      if (part.exam) {                                               /* the graded exam that closes the part */
+        var x = part.exam, res = raw.get('campus:' + x.id + ':exam', null), open = x.ready > 0, xs = el('span', { class: 'st-side' });
+        if (res) xs.appendChild(el('span', { class: 'medal ' + (res.passed ? 'gold' : 'bronze') }, 'ציון ' + Math.round((res.best != null ? res.best : res.score) * 100)));
+        else if (!open) xs.appendChild(el('span', { class: 'tag', style: 'background:var(--panel-3);color:var(--muted)' }, 'בקרוב'));
+        else if (x.ready < x.of) xs.appendChild(el('span', { class: 'tag', style: 'background:var(--panel-3);color:var(--muted)' }, 'גרסה חלקית'));
+        var note = !open ? 'ייפתח כשהפרקים של החלק יעלו' : x.ready < x.of ? 'בינתיים על ' + x.ready + ' מתוך ' + x.of + ' הפרקים של החלק. השאר ייכנסו כשיעלו.' : 'שאלות מכל הפרקים של החלק, מתחלפות בכל ניסיון';
+        box.appendChild(el(open ? 'a' : 'div', { class: 'st exam-st' + (res && res.passed ? ' done' : '') + (open ? '' : ' soon'), href: open ? x.href : null }, [
+          el('span', { class: 'st-n' }, res && res.passed ? '✓' : '★'),
+          el('span', { class: 'st-t' }, [el('b', {}, x.title), el('span', {}, Math.min(x.count, x.pool || x.count) + ' שאלות · ' + x.minutes + ' דקות · ציון עובר ' + Math.round((x.pass || 0.7) * 100)), el('small', {}, note)]), xs]));
+      }
       root.appendChild(box);
     });
     root.appendChild(el('div', { class: 'soon-row' }, [el('span', { class: 'av' }, 'ר'), el('span', {}, [el('small', {}, 'ריקי · בקרוב'), el('b', {}, 'מסבירים לריקי את הקורס'), 'היא שואלת איפה לא הבינה, ואתם רואים מה עוד לא ברור לכם. גם פודקאסט ומצגת לכל נושא יגיעו בהמשך.'])]));

@@ -8,10 +8,14 @@
   "heroCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA",
   "video": { "title": "סרטון פתיחה לקורס", "script": "courses/apollo/videos/opening.script.md" },
   "parts": [
-    { "id": "p1", "title": "חלק א · מכניקה ומסלולים", "sub": "פרקים 1 עד 5", "chapters": ["01-orbital-mechanics", "02-orbital-elements", "03-ground-track-and-passes", "04-orbit-types", "05-perturbations-and-maneuvers"] },
-    { "id": "p2", "title": "חלק ב · הלוויין בסביבתו", "sub": "פרקים 6 ו-7", "chapters": ["06-time-frames-attitude", "07-space-environment"] },
-    { "id": "p3", "title": "חלק ג · חישה מרחוק ואותות", "sub": "פרקים 8 עד 11", "chapters": ["08-optics-and-eo-imaging", "09-signals-and-rf", "10-radar-and-sar", "11-gnss-and-geolocation"] },
-    { "id": "p4", "title": "חלק ד · מהנתונים אל הקרקע", "sub": "פרקים 12 ו-13", "chapters": ["12-image-processing-and-compression", "13-ground-station-and-mission-chain"] }
+    { "id": "p1", "title": "חלק א · מכניקה ומסלולים", "sub": "פרקים 1 עד 5", "chapters": ["01-orbital-mechanics", "02-orbital-elements", "03-ground-track-and-passes", "04-orbit-types", "05-perturbations-and-maneuvers"],
+      "exam": { "id": "apollo-p1", "title": "מבחן מסכם · חלק א", "count": 30, "minutes": 45, "pass": 0.7 } },
+    { "id": "p2", "title": "חלק ב · הלוויין בסביבתו", "sub": "פרקים 6 ו-7", "chapters": ["06-time-frames-attitude", "07-space-environment"],
+      "exam": { "id": "apollo-p2", "title": "מבחן מסכם · חלק ב", "count": 20, "minutes": 30, "pass": 0.7 } },
+    { "id": "p3", "title": "חלק ג · חישה מרחוק ואותות", "sub": "פרקים 8 עד 11", "chapters": ["08-optics-and-eo-imaging", "09-signals-and-rf", "10-radar-and-sar", "11-gnss-and-geolocation"],
+      "exam": { "id": "apollo-p3", "title": "מבחן מסכם · חלק ג", "count": 28, "minutes": 40, "pass": 0.7 } },
+    { "id": "p4", "title": "חלק ד · מהנתונים אל הקרקע", "sub": "פרקים 12 ו-13", "chapters": ["12-image-processing-and-compression", "13-ground-station-and-mission-chain"],
+      "exam": { "id": "apollo-p4", "title": "מבחן מסכם · חלק ד", "count": 20, "minutes": 30, "pass": 0.7 } }
   ],
   "chapters": [
     { "n": 1, "id": "apollo-01", "slug": "01-orbital-mechanics", "wave": 1, "minutes": 100,
@@ -23,7 +27,7 @@
     { "n": 3, "id": "apollo-03", "slug": "03-ground-track-and-passes", "wave": 1, "minutes": 100,
       "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "guiding_question": "מתי הלוויין עובר מעליי, ולכמה זמן?",
       "book": "2.1 מושגים (חליפה, דממה, יעף, יום ולילה לווייני); 2.2.3 המסלול ביחס לקרקע (נדיר, זניט, off-nadir, עקבת קרקע, קווי אורך ורוחב, טווח קשר); 2.3.1 סדרות של חליפות; 2.3.2 תקופות אור וחושך", "book_lines": "598-611, 659-690, 772-791" },
-    { "n": 4, "id": "apollo-04", "slug": "04-orbit-types", "wave": 1, "minutes": 90,
+    { "n": 4, "id": "apollo-04", "slug": "04-orbit-types", "wave": 1, "minutes": 125,
       "title": "סוגי מסלולים והתאמתם למשימה", "guiding_question": "איך בוחרים מסלול למשימה?",
       "book": "2.3.3 גאוסטציונרי; 2.3.4 מולניה; 2.3.5 LEO קוטבי; 2.3.6 הליוסינכרוני; 2.3.7 LEO נטוי וקונסטלציות; 2.3.8 מסלול קפוא ומסלול נעול", "book_lines": "792-847" },
     { "n": 5, "id": "apollo-05", "slug": "05-perturbations-and-maneuvers", "wave": 2, "minutes": 100,

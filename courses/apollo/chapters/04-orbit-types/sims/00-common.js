@@ -43,6 +43,9 @@
 
   /* ---- orbit geometry ---- */
   K.period = function (a) { return TAU * Math.sqrt(a * a * a / K.MU); };                       // s, a = semi-major axis in km
+  /* Orbit radius (km) of a circular orbit at altitude h: mean radius plus altitude, except that the geostationary altitude 35,786 km maps to
+     r = 42,164 km (conventions, section 7), so its period comes out as one sidereal day. */
+  K.rOf = function (h) { return Math.abs(h - K.H_GEO) < 0.5 ? K.R_GEO : K.RE + h; };
   K.vcirc = function (r) { return Math.sqrt(K.MU / r); };                                      // km/s
   K.vis = function (r, a) { return Math.sqrt(K.MU * (2 / r - 1 / a)); };                       // km/s, vis-viva
   /* Earth central angle (rad) from the sub-satellite point to the edge of coverage, for a minimum elevation in degrees. */

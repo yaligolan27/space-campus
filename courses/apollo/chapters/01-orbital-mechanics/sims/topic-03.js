@@ -7,6 +7,7 @@
   var R_E = 6371;                 // km, mean radius of the Earth
   var G0 = 9.80665;               // m/s^2, standard gravity (shown as 9.81)
   var H_ISS = 420, H_GPS = 20200, H_GEO = 35786;   // km, altitudes above the ground
+  var R_GEO = 42164;              // km, geostationary radius: 35,786 km is quoted above the equatorial radius (conventions, section 7)
   var W_GROUND = 785;             // N, weight of an 80 kg person on the ground (as in topic 2)
   var DROP_H = 5;                 // m, height of the drop in the hammer and feather experiment
   var FEATHER_VT = 1;             // m/s, terminal speed of the feather in air (illustrative estimate)
@@ -59,7 +60,8 @@
     ctx.save(); ctx.font = F.label; var n = ctx.measureText(label).width; ctx.font = F.num; n += ctx.measureText(widest).width + 14; ctx.restore();
     return Math.max(bw, n);
   }
-  function gAt(hKm) { return MU / ((R_E + hKm) * (R_E + hKm)) * 1000; }   // m/s^2 at an altitude in km
+  function rOf(hKm) { return hKm === H_GEO ? R_GEO : R_E + hKm; }        // km from the centre of the Earth
+  function gAt(hKm) { return MU / (rOf(hKm) * rOf(hKm)) * 1000; }      // m/s^2 at an altitude in km
   /* a standing person, feet at (x, yFeet) */
   function person(ctx, x, yFeet, hgt, color) {
     ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -193,17 +195,17 @@
         if (w >= 520 || i % 20000 === 0) text(ctx, fmt(i), x0 + i * k, y0 + 15, C.muted, F.num);
       }
       for (i = 0; i < PRE.length; i++) {
-        x = x0 + (R_E + PRE[i]) * k; line(ctx, x, y0 - 5, x, y0 + 22, C.a, 1.5);
+        x = x0 + rOf(PRE[i]) * k; line(ctx, x, y0 - 5, x, y0 + 22, C.a, 1.5);
         text(ctx, NAMES[i], i === 0 ? x + 5 : x, y0 + 32, C.a, F.num, i === 0 ? 'left' : 'center');
       }
       text(ctx, 'מרחק ממרכז כדור הארץ, ק"מ', w - m, y0 + 52, C.muted, F.label, 'right', true);
       /* the satellite, its acceleration and its point on the curve */
-      x = x0 + (R_E + alt) * k; y = y0 - frac * (y0 - yT);
+      x = x0 + rOf(alt) * k; y = y0 - frac * (y0 - yT);
       line(ctx, x, y0, x, y, C.you + '99', 1.5, [3, 3]);
       arrow(ctx, x, y0, x - frac * Rp * 0.8, y0, C.d, 4);
       dot(ctx, x, y0, 6, C.you); dot(ctx, x, y, 5, C.d);
       text(ctx, (frac * 100).toFixed(frac < 0.1 ? 1 : 0) + '%', x > w - 80 ? x - 10 : x + 10, y - 10, C.d, F.num, x > w - 80 ? 'right' : 'left');
-      out.set('בגובה <b>' + fmt(alt) + ' ק"מ</b> המרחק ממרכז כדור הארץ הוא <b>' + fmt(R_E + alt) + ' ק"מ</b>. תאוצת הכובד שם: <b>' + g.toFixed(2) + ' מ\'/ש²</b>, שהם <b>' +
+      out.set('בגובה <b>' + fmt(alt) + ' ק"מ</b> המרחק ממרכז כדור הארץ הוא <b>' + fmt(rOf(alt)) + ' ק"מ</b>. תאוצת הכובד שם: <b>' + g.toFixed(2) + ' מ\'/ש²</b>, שהם <b>' +
         (frac * 100).toFixed(frac < 0.1 ? 1 : 0) + '%</b> מהערך על הקרקע. אדם ששוקל על הקרקע <b>785 N</b> שוקל שם <b>' + fmt(W_GROUND * frac) + ' N</b>.');
     });
   });

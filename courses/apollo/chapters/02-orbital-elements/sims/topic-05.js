@@ -18,6 +18,8 @@
     w: parseFloat(TLE[1].substring(34, 42)), M: parseFloat(TLE[1].substring(43, 51)), n: parseFloat(TLE[1].substring(52, 63)),
     rev: parseInt(TLE[1].substring(63, 68), 10)
   };
+  var H_GEO = 35786, R_GEO = 42164;   // km: standard geostationary altitude (above the equatorial radius) and orbit radius (course rule)
+  function altOf(r) { return Math.abs(r - R_GEO) < 15 ? H_GEO : r - R_EARTH; }   // mean altitude; GEO is quoted by the standard figure
   var A_ISS = R_EARTH + 420;                                       // km, the space station's orbit
   var N_ISS = 86400 / (TWO_PI * Math.sqrt(Math.pow(A_ISS, 3) / MU)); // revolutions per day: 15.5
   var V_ISS = Math.sqrt(MU / A_ISS);                               // km/s: 7.66
@@ -260,7 +262,7 @@
      2. Mean motion: revolutions per day, and what follows from it (period, a, altitude).
      ===================================================================================== */
   var KNOWN = [
-    { n: 1.0027, he: 'כך נע לוויין גאוסטציונרי: הקפה אחת ביממה כוכבית, שקצרה ב-4 דקות מ-1,440.' },
+    { n: 1.0027, he: 'כך נע לוויין גאוסטציונרי: הקפה אחת ביממה כוכבית, שקצרה ב-4 דקות מ-1,440. רדיוס המסלול 42,164 ק"מ, והגובה הגאוסטציונרי המקובל, 35,786 ק"מ, נמדד מעל קו המשווה.' },
     { n: 2.0056, he: 'כך נעים לווייני ה-GPS, וגם לוויינים במסלול מולניה.' },
     { n: EL.n, he: 'זה הערך שכתוב ב-TLE של NOAA 14.' },
     { n: 14.31, he: 'כך נע Sentinel-2.' },
@@ -294,7 +296,7 @@
       seg(ctx, bx + bw * day, by - 5, bx + bw * day, by + bh + 5, C.you, 2.5);
       /* --- readout --- */
       var near = null; KNOWN.forEach(function (s) { if (Math.abs(n - s.n) < 0.0021 * s.n) near = s; });
-      say('<span class="c-a">n</span> של <b>' + n.toFixed(3) + ' הקפות ביממה</b>. הקפה אחת נמשכת 1,440 דקות חלקי n, כלומר <b>' + fmtMin(T) + '</b>. מהחוק השלישי של קפלר מתקבל <span class="c-a">a</span> של <b>' + fmt(a) + ' ק"מ</b>: גובה ממוצע של <b>' + fmt(a - R_EARTH) + ' ק"מ</b>.' + (near ? ' ' + near.he : ''));
+      say('<span class="c-a">n</span> של <b>' + n.toFixed(3) + ' הקפות ביממה</b>. הקפה אחת נמשכת 1,440 דקות חלקי n, כלומר <b>' + fmtMin(T) + '</b>. מהחוק השלישי של קפלר מתקבל <span class="c-a">a</span> של <b>' + fmt(a) + ' ק"מ</b>: גובה ממוצע של <b>' + fmt(altOf(a)) + ' ק"מ</b>.' + (near ? ' ' + near.he : ''));
     }
     api.onDraw(draw);
     api.loop(function (dt) { day = (day + dt / 28) % 1; draw(); });

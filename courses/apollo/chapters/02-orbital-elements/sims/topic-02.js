@@ -9,6 +9,8 @@
   var A_MOL = Math.pow(MU * Math.pow(T_SID / 2 / TWO_PI, 2), 1 / 3);   // km, a of an orbit that takes half a sidereal day: 26,562
   var E_MOL = 1 - (R_EARTH + 500) / A_MOL;                             // Molniya-type orbit with a 500 km perigee: e = 0.741
   var A_ISS = R_EARTH + 420;     // km
+  var H_GEO = 35786, R_GEO = 42164;   // km: standard geostationary altitude (above the equatorial radius) and orbit radius (course rule)
+  function altOf(r) { return Math.abs(r - R_GEO) < 15 ? H_GEO : r - R_EARTH; }   // altitude of a circular orbit; GEO is quoted by the standard figure
   var SATS = [                   // real orbits used as landmarks: a in km
     { he: 'תחנת החלל', a: A_ISS },
     { he: 'Sentinel-2', a: 7164 },
@@ -225,7 +227,7 @@
       dot(ctx, mx, my, 6, C.you);
       /* --- readout --- */
       var p = a / A_ISS, q = T / T_ISS;
-      out.set('חצי ציר ראשי <span class="c-a">a</span> של <b>' + fmt(a) + ' ק"מ</b>, כלומר מסלול מעגלי בגובה <b>' + fmt(a - R_EARTH) + ' ק"מ</b>. זמן מחזור: <b>' + fmtT(T) + '</b>, במהירות <b>' + Math.sqrt(MU / a).toFixed(2) + ' ק"מ/ש</b>. ' +
+      out.set('חצי ציר ראשי <span class="c-a">a</span> של <b>' + fmt(a) + ' ק"מ</b>, כלומר מסלול מעגלי בגובה <b>' + fmt(altOf(a)) + ' ק"מ</b>. זמן מחזור: <b>' + fmtT(T) + '</b>, במהירות <b>' + Math.sqrt(MU / a).toFixed(2) + ' ק"מ/ש</b>. ' +
         (Math.abs(p - 1) < 0.004 ? 'זה המסלול של תחנת החלל.' : 'לעומת תחנת החלל המסלול ' + (p > 1 ? 'גדול' : 'קטן') + ' <b>פי ' + fmt(p > 1 ? p : 1 / p, 2) + '</b>, וההקפה ' + (p > 1 ? 'ארוכה' : 'קצרה') + ' <b>פי ' + fmt(q > 1 ? q : 1 / q, 2) + '</b>: היחס הראשון בחזקת 1.5.'));
     }
     api.onDraw(draw);

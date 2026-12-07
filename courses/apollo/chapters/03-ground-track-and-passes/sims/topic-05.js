@@ -14,24 +14,45 @@
   var MONO = '600 12px "Handjet", monospace';
 
   function nightHalf(ctx, cx, cy, R) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fillStyle = NIGHT; ctx.fill(); ctx.restore(); }
-  /* Local hours of every pass over the station during DAYS days, for a 420 km orbit of the given inclination, and the kind of each day.
-     The orbit plane drifts at the rate set by Earth's oblateness (K.nodeRate). Local time 00:00 of day 0 is t = 0. */
+  /* Local hours of every pass over the station during DAYS days, for a 420 km orbit of the given inclination, grouped into series.
+     The orbit plane drifts at the rate set by Earth's oblateness (K.nodeRate). Local time 00:00 of day 0 is t = 0.
+     The course book defines the three periods by the passes of a series (book section 2.3.2): all of them in the dark (dark period),
+     at least one in daylight (light period), all of them in daylight (peak light). So each series gets a kind, not each day.
+     A series is a run of passes less than 1.6 revolutions apart. Each series is marked northbound and/or southbound by its passes,
+     so the figure can draw the two daily series in two rows (at low inclinations the two merge into one series that fills both rows). */
   var lightMemo = {};
   function lightDays(incDeg) {
     var key = String(incDeg); if (lightMemo[key]) return lightMemo[key];
     var node = K.nodeRate(H_ISS, incDeg), o = { T: K.period(H_ISS), inc: incDeg, lon0: 0, node: node };
-    var list = K.scan(o, STATION_LAT, 0, K.lam(H_ISS, MASK), DAYS * K.T_SOL, 30), days = [], pts = [], n;
-    for (n = 0; n < DAYS; n++) days.push({ all: 0, lit: 0 });
+    var list = K.scan(o, STATION_LAT, 0, K.lam(H_ISS, MASK), DAYS * K.T_SOL, 30), series = [], pts = [];
     list.forEach(function (p) {
-      var tm = (p.t0 + p.t1) / 2, d = Math.floor(tm / K.T_SOL), lt = (tm % K.T_SOL) / 3600, lit = lt >= DAY_START && lt < DAY_END;
-      if (d >= DAYS) return;
-      pts.push({ d: tm / K.T_SOL, lt: lt, lit: lit }); days[d].all++; if (lit) days[d].lit++;
+      var tm = (p.t0 + p.t1) / 2, lt = (tm % K.T_SOL) / 3600, lit = lt >= DAY_START && lt < DAY_END, q, last;
+      if (tm >= DAYS * K.T_SOL) return;
+      q = { d: tm / K.T_SOL, lt: lt, lit: lit, north: K.sub(o, tm + 30)[0] > K.sub(o, tm - 30)[0] };
+      pts.push(q);
+      last = series[series.length - 1];
+      if (last && p.t0 - last.end < 1.6 * o.T) { last.p.push(q); last.end = p.t1; } else series.push({ p: [q], end: p.t1 });
     });
     var cnt = { dark: 0, light: 0, peak: 0 };
-    days.forEach(function (d) { d.kind = !d.all ? 'none' : !d.lit ? 'dark' : d.lit === d.all ? 'peak' : 'light'; if (d.kind !== 'none') cnt[d.kind]++; });
+    series.forEach(function (s) {
+      var nl = 0, nn = 0;
+      s.p.forEach(function (q) { if (q.lit) nl++; if (q.north) nn++; });
+      s.kind = !nl ? 'dark' : nl === s.p.length ? 'peak' : 'light';
+      s.d0 = s.p[0].d; s.north = nn > 0; s.south = nn < s.p.length; cnt[s.kind]++;
+    });
     /* minutes of local time per day by which the passes move: the plane's drift measured against the Sun, at 4 minutes per degree */
-    lightMemo[key] = { pts: pts, days: days, cnt: cnt, rate: (node * K.T_SOL - 360 / K.YEAR) * 4 };
+    lightMemo[key] = { pts: pts, series: series, cnt: cnt, rate: (node * K.T_SOL - 360 / K.YEAR) * 4 };
     return lightMemo[key];
+  }
+  /* Draws the series as cells in two rows (northbound on top), from day d0 until the next series of the same row (at most 1.1 days). */
+  function seriesRows(ctx, C, m, X, y, rh, xEnd) {
+    ['north', 'south'].forEach(function (dir, row) {
+      var ss = m.series.filter(function (s) { return s[dir]; }), n, x0, x1;
+      for (n = 0; n < ss.length; n++) {
+        x0 = X(ss[n].d0); x1 = Math.min(X(n + 1 < ss.length ? ss[n + 1].d0 : DAYS), X(ss[n].d0 + 1.1), xEnd);
+        ctx.fillStyle = kindColor(C, ss[n].kind); ctx.fillRect(x0 + 0.5, y + row * (rh + 2), Math.max(1, x1 - x0 - 1), rh);
+      }
+    });
   }
   function kindColor(C, kind) { return kind === 'dark' ? C.e : kind === 'peak' ? C.b : kind === 'light' ? C.b + '55' : 'rgba(255,255,255,0.06)'; }
 
@@ -47,7 +68,7 @@
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); if (s.th != null) th = s.th * D2R; });
     api.loop(function (dt) { if (run) { th = (th + dt * 2 * Math.PI / 14) % (2 * Math.PI); api.redraw(); } });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, H = alt.h, r = K.RE + H, T = K.period(H), a = Math.asin(K.RE / r), f = a / Math.PI;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, H = alt.h, r = K.rad(H), T = K.period(H), a = Math.asin(K.RE / r), f = a / Math.PI;
       var rk = Math.min(h / 2 - 24, w * 0.3), Rk = rk * K.RE / r, cx = w * 0.47, cy = h / 2, sgn, n, y, x1;
       var px = cx + rk * Math.cos(th), py = cy + rk * Math.sin(th), dark = Math.cos(th) > 0 && Math.abs(rk * Math.sin(th)) < Rk;
       ctx.clearRect(0, 0, w, h);
@@ -92,7 +113,7 @@
     api.onState(function (s) { if (s.beta != null) beta.set(s.beta); if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); });
     api.loop(function (dt) { if (run) { th = (th + dt * 2 * Math.PI / 14) % (2 * Math.PI); api.redraw(); } });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, H = alt.h, r = K.RE + H, T = K.period(H), b = beta.value * D2R, sb = Math.sin(b), cb = Math.cos(b);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, H = alt.h, r = K.rad(H), T = K.period(H), b = beta.value * D2R, sb = Math.sin(b), cb = Math.cos(b);
       var f = K.eclipse(H, beta.value), q = K.RE / r, rk = Math.min(h / 2 - 20, w * 0.44), Rk = rk * q, cx = w / 2, cy = h / 2, N = 240;
       /* a point of the orbit as the Sun sees it. far: on the half that lies beyond the Earth; hid: behind the Earth's disc, so in its shadow */
       function P(t) {
@@ -229,7 +250,7 @@
     var C = api.colors, cv = api.canvas(0.62);
     var inc = api.slider({ label: 'נטיית המסלול', min: 30, max: 110, step: 0.2, value: INC_ISS, unit: '°', digits: 1 });
     var out = api.readout();
-    api.note('תחנה בקו רוחב 32° צפון, מסלול מעגלי בגובה 420 ק"מ, הגבהה מינימלית של 5°. "יום" כאן הוא מ-06:00 עד 18:00 בכל ימות השנה. נדידת מישור המסלול נתונה כאן כעובדה: ההסבר בפרק 5.');
+    api.note('תחנה בקו רוחב 32° צפון, מסלול מעגלי בגובה 420 ק"מ, הגבהה מינימלית של 5°. "יום" כאן הוא מ-06:00 עד 18:00 בכל ימות השנה. כל סדרה צבועה לפי החליפות שבה: השורה העליונה לסדרות שהלוויין עובר בהן בדרכו צפונה, והתחתונה לסדרות בדרכו דרומה. נדידת מישור המסלול נתונה כאן כעובדה: ההסבר בפרק 5.');
     api.onState(function (s) { if (s.i != null) inc.set(s.i); });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, m = lightDays(inc.value), x0 = 50, x1 = w - 40, y0 = 12, yb = h - 74, v, n;
@@ -247,10 +268,11 @@
       K.text(ctx, 'ימים', x0 - 6, yb + 14, C.muted, F.sm, 'right', true);
       m.pts.forEach(function (p) { K.dot(ctx, X(p.d), Y(p.lt), w < 480 ? 1.8 : 2.6, p.lit ? C.b : C.e); });
       K.text(ctx, 'לילה', x1 + 6, Y(21), C.e, F.sm, 'left', true); K.text(ctx, 'יום', x1 + 6, Y(12), C.b, F.sm, 'left', true); K.text(ctx, 'לילה', x1 + 6, Y(3), C.e, F.sm, 'left', true);
-      /* one cell per day: dark period, light period, peak light */
-      var sy = yb + 26, cw = (x1 - x0) / DAYS;
-      for (n = 0; n < DAYS; n++) { ctx.fillStyle = kindColor(C, m.days[n].kind); ctx.fillRect(X(n) + 0.5, sy, Math.max(1, cw - 1), 14); }
-      K.text(ctx, 'תקופה', x0 - 6, sy + 7, C.muted, F.sm, 'right', true);
+      /* one cell per series, in two rows: the series met on the way north, and the series met on the way south */
+      var sy = yb + 25;
+      seriesRows(ctx, C, m, X, sy, 7, x1);
+      K.text(ctx, 'צפונה', x0 - 6, sy + 3, C.muted, F.sm, 'right', true);
+      K.text(ctx, 'דרומה', x0 - 6, sy + 13, C.muted, F.sm, 'right', true);
       var items = [['dark', 'תקופת חושך'], ['light', 'תקופת אור'], ['peak', 'תקופת שיא אור']], lxp = x1, lyp = h - 14;
       ctx.save(); ctx.font = F.sm;
       items.forEach(function (it) {
@@ -263,7 +285,7 @@
       var rate = m.rate, ar = Math.abs(rate), cyc = ar > 0 ? 1440 / ar : Infinity, head;
       if (ar < 0.5) head = 'שעת החליפות <b>כמעט לא נודדת</b>';
       else head = 'החליפות <b>' + (rate < 0 ? 'מקדימות' : 'מאחרות') + ' ב-' + K.fmt(ar, 1) + ' דקות</b> בכל יום · מחזור מלא: <b>' + (cyc > 730 ? 'יותר משנתיים' : K.fmt(cyc, cyc < 100 ? 1 : 0) + ' ימים') + '</b>';
-      out.set(head + ' · באיור: <b>' + m.cnt.dark + '</b> ימי <span class="c-e">חושך</span>, <b>' + m.cnt.peak + '</b> ימי <span class="c-b">שיא אור</span>');
+      out.set(head + ' · באיור: <b>' + m.series.length + '</b> סדרות, מהן <b>' + m.cnt.dark + '</b> ב<span class="c-e">חושך</span> ו-<b>' + m.cnt.peak + '</b> ב<span class="c-b">שיא אור</span>');
     });
   });
 
@@ -333,7 +355,7 @@
       ctx.fillStyle = C.e + '26'; ctx.fillRect(x0, Y(24), x1 - x0, Y(DAY_END) - Y(24)); ctx.fillRect(x0, Y(DAY_START), x1 - x0, Y(0) - Y(DAY_START));
       ctx.fillStyle = C.b + '16'; ctx.fillRect(x0, Y(DAY_END), x1 - x0, Y(DAY_START) - Y(DAY_END));
       m.pts.forEach(function (p) { K.dot(ctx, X(p.d), Y(p.lt), 1.6, p.lit ? C.b : C.e); });
-      for (n = 0; n < DAYS; n++) { ctx.fillStyle = kindColor(C, m.days[n].kind); ctx.fillRect(X(n) + 0.5, yb + 6, Math.max(1, (x1 - x0) / DAYS - 1), 9); }
+      seriesRows(ctx, C, m, X, yb + 5, 5, x1);
       K.line(ctx, X(now), y0, X(now), yb + 15, C.you, 1.5);
       K.text(ctx, DAYS + ' ימים', w / 2, h - 9, C.muted, F.sm, 'center', true);
     }

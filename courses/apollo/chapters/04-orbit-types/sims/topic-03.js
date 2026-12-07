@@ -165,7 +165,7 @@
      4. The one-day cousins, Tundra and QZSS: the figure-of-eight simulation of topic 2 with two presets.
      ===================================================================================== */
   var TUNDRA = { label: 'טונדרה', inc: 63.4, ecc: 0.27, lon: -96, mark: { name: 'שיקגו', lat: 41.9, lon: -87.6 } };   // deg; Sirius-like orbit over North America
-  var QZSS = { label: 'QZSS', inc: 41, ecc: 0.075, lon: 135, mark: { name: 'טוקיו', lat: 35.7, lon: 139.7 } };        // deg; approximate values
+  var QZSS = { label: 'QZSS', inc: 43, ecc: 0.075, lon: 135, mark: { name: 'טוקיו', lat: 35.7, lon: 139.7 } };        // deg; approximate values
   Campus.sim('t3-family', K.fig8({ inc: TUNDRA.inc, ecc: TUNDRA.ecc, lon: TUNDRA.lon, mark: TUNDRA.mark, presets: [TUNDRA, QZSS] }));
 
   /* ---- glossary visuals ---- */

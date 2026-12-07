@@ -29,7 +29,11 @@
   /* ---- orbit and visibility geometry (circular orbit, spherical Earth) ---- */
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
-  K.period = function (h) { var a = K.RE + h; return 2 * Math.PI * Math.sqrt(a * a * a / K.MU); };      // s
+  /* Orbit radius (km) for an altitude above the mean radius. The geostationary altitude is quoted as 35,786 km (above the equatorial radius),
+     so at that altitude the radius is the standard 42,164 km and the period comes out as one sidereal day (conventions, section 7). */
+  K.R_GEO = 42164;
+  K.rad = function (h) { return h === K.H_GEO ? K.R_GEO : K.RE + h; };
+  K.period = function (h) { var a = K.rad(h); return 2 * Math.PI * Math.sqrt(a * a * a / K.MU); };      // s
   K.satT = function (s) { return s.T || K.period(s.h); };
   /* Sub-satellite point [lat, lon] in degrees, t seconds after an ascending equator crossing at longitude o.lon0.
      o: { T (s), inc (deg), lon0 (deg), rot (deg/s, Earth's rotation; default sidereal), node (deg/s, drift of the node; default 0) } */
@@ -40,10 +44,10 @@
     return [lat * R2D, K.wrap(lon)];
   };
   /* Earth central angle (rad) from the sub-satellite point to the edge of coverage, for a minimum elevation in degrees. */
-  K.lam = function (h, elDeg) { var e = (elDeg || 0) * D2R; return Math.acos(K.RE / (K.RE + h) * Math.cos(e)) - e; };
+  K.lam = function (h, elDeg) { var e = (elDeg || 0) * D2R; return Math.acos(K.RE / K.rad(h) * Math.cos(e)) - e; };
   /* Elevation (deg) and slant range (km) of a satellite at altitude h, seen from a point at Earth central angle g (rad) from its sub-satellite point. */
-  K.elev = function (h, g) { return Math.atan2(Math.cos(g) - K.RE / (K.RE + h), Math.sin(g)) * R2D; };
-  K.range = function (h, g) { var r = K.RE + h; return Math.sqrt(K.RE * K.RE + r * r - 2 * K.RE * r * Math.cos(g)); };
+  K.elev = function (h, g) { return Math.atan2(Math.cos(g) - K.RE / K.rad(h), Math.sin(g)) * R2D; };
+  K.range = function (h, g) { var r = K.rad(h); return Math.sqrt(K.RE * K.RE + r * r - 2 * K.RE * r * Math.cos(g)); };
   K.central = function (la1, lo1, la2, lo2) {
     var a = la1 * D2R, b = la2 * D2R;
     return Math.acos(K.clamp(Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos((lo1 - lo2) * D2R), -1, 1));
@@ -77,7 +81,7 @@
   };
   /* Fraction of a circular orbit spent in Earth's shadow (cylindrical shadow), for the angle beta (deg) between the Sun and the orbit plane. */
   K.eclipse = function (h, betaDeg) {
-    var r = K.RE + h, x = Math.sqrt(r * r - K.RE * K.RE) / (r * Math.cos((betaDeg || 0) * D2R));
+    var r = K.rad(h), x = Math.sqrt(r * r - K.RE * K.RE) / (r * Math.cos((betaDeg || 0) * D2R));
     return x >= 1 ? 0 : Math.acos(x) / Math.PI;
   };
 
