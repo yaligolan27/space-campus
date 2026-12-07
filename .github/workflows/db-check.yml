@@ -25,3 +25,9 @@ jobs:
         env:
           SUPABASE_DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: scripts/db-deploy.sh
+      - name: בדיקות הרשאה (מי רואה מה)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/tests/access_test.sql 2>&1 | tee /tmp/access.log
+          grep -q "ALL ACCESS TESTS PASSED" /tmp/access.log
