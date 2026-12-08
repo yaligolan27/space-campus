@@ -35,6 +35,9 @@ def js_json(obj) -> str:
 
 
 def fill(page: str, parts: dict) -> str:
+    if "CSS" in parts:                                             # every page: light-mode overrides last, theme switch before first paint
+        parts = dict(parts, CSS=parts["CSS"] + "\n" + read(ENGINE / "light.css"))
+        page = page.replace("<style>", "<script>\n" + read(ENGINE / "theme.js") + "</script>\n<style>", 1)
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
 
 

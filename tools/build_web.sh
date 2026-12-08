@@ -20,6 +20,7 @@ rm -rf dist
 mkdir -p dist
 cp -R site/. dist/
 cp -R admin dist/admin
+cp engine/theme.js dist/admin/theme.js   # light / dark switch, shared with the learner site
 mkdir -p dist/courses
 cp courses/courses.json dist/courses/
 for f in courses/*/course.json; do

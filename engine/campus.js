@@ -457,7 +457,11 @@ window.Campus = (function () {
 
   function start() {
     try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
-    ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); });
+    // simulations always draw on the night sky (they keep the dark tokens in light mode too), so read the colours from a dark-scoped probe
+    var probe = el('div', { class: 'theme-dark', hidden: '' }); document.body.appendChild(probe);
+    var pcs = getComputedStyle(probe);
+    ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = pcs.getPropertyValue('--' + n).trim(); });
+    probe.remove();
     tip = $('#tip');
     $$('#article table.data, #article math[display="block"]').forEach(function (n) {
       if (n.parentNode.classList && n.parentNode.classList.contains('x-scroll')) return;
