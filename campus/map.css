@@ -126,4 +126,5 @@ a.mp-ch-title:hover{color:var(--star-hot)}
   .mp-soon{padding-inline-start:0}
   .mp-hit{grid-template-columns:1fr;gap:4px}
   .mp-search input{font-size:16px}
+  .mp-kbd{display:none}
 }

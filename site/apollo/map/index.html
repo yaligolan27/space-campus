@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת הקורס · אפולו</title>
+<meta name="claude:search" content="מפת הקורס אפולו: כל הפרקים, הנושאים ותתי-הנושאים במבט אחד, עם חיפוש מהיר של מונחים ונושאים וקישור ישיר לכל חלק בקורס. דף בעברית.">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+/* Space Campus design tokens — taken from the campus design language (night sky, one gold light per screen).
+   Colors that simulations read through api.colors are plain #rrggbb so code may append an alpha byte (C.a + '55'). */
+:root{
+  --sky:#040714; --sky-sunk:#01030b; --sheet:#060a19;
+  --bg:#060a19; --bg2:#0b1223; --panel:#12192c; --panel-3:#1c2539; --line:#27314b;
+  --hair:rgba(255,255,255,.075); --hair-2:rgba(255,255,255,.14); --lip:rgba(255,255,255,.065); --shadow:rgba(0,0,0,.6);
+  --text:#f3f0e7; --ink-2:#b6becc; --muted:#8b96a8;
+  --star:#f4c767; --star-hot:#fdf2d0; --star-deep:#dd9231; --on-star:#231500; --flare:#fe844b; --ice:#a0d3ee;
+  --a:#77c9f3; --b:#ff935c; --c:#67dab2; --d:#f89da8; --e:#c4acf2; --you:#f4c767;   /* fixed roles: A/B/C/D(/E) elements, gold = "you" */
+  --accent:#a0d3ee; --ok:#66dc9e; --bad:#ff7d8e;
+  --radius:16px; --r-lg:22px; --r-xl:28px; --w-article:760px; --w-panel:300px;
+  --f-ui:"Noto Sans Hebrew","Segoe UI","Arial Hebrew",Arial,sans-serif;
+  --f-display:"Karantina","Noto Sans Hebrew","Arial Narrow",sans-serif;
+  --f-gauge:"Handjet","Noto Sans Hebrew",monospace;
+  --f-math:"STIX Two Math","STIX Two Text","Cambria Math",serif;
+  --font:var(--f-ui);
+  --spring:cubic-bezier(.2,.9,.3,1.2);
+}
+*{box-sizing:border-box}
+html{background:var(--sky);scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;color:var(--text);font-family:var(--f-ui);font-size:18px;line-height:1.8;background:transparent;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(120% 70% at 85% -10%,rgba(31,36,84,.9),transparent 60%),radial-gradient(90% 60% at 0% 110%,rgba(9,30,58,.8),transparent 60%),var(--sky)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 31% 62%,#cfe3ff,transparent),radial-gradient(1.5px 1.5px at 47% 9%,#fff,transparent),radial-gradient(1px 1px at 58% 78%,#fff,transparent),radial-gradient(1px 1px at 73% 33%,#ffe9b8,transparent),radial-gradient(1.5px 1.5px at 88% 57%,#fff,transparent),radial-gradient(1px 1px at 5% 85%,#fff,transparent),radial-gradient(1px 1px at 94% 12%,#cfe3ff,transparent),radial-gradient(1px 1px at 66% 94%,#fff,transparent),radial-gradient(1px 1px at 23% 41%,#fff,transparent);
+  background-size:640px 520px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+/* ---------- top bar (shared by every page) ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;gap:12px;align-items:center;padding:10px 20px;background:rgba(6,10,25,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--hair)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none}
+.brand img{height:34px;width:auto;display:block}
+.brand i{width:1px;height:24px;background:var(--hair-2)}
+.brand b{font-family:var(--f-display);font-size:28px;line-height:1;font-weight:700;white-space:nowrap}
+.brand:hover b{color:var(--star-hot)}
+.crumbs{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--muted);margin:0;font-weight:400}
+.crumbs a{color:var(--ink-2);text-decoration:none}.crumbs a:hover{color:var(--star-hot)}
+.crumbs strong{color:var(--text);font-weight:600}
+.tb-group{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--hair);flex:none}
+.tb-btn{border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tb-btn:hover{color:var(--text)}
+.tb-btn[aria-pressed="true"],.tb-btn[aria-current="page"]{background:var(--panel-3);color:var(--text);box-shadow:inset 0 1px 0 var(--lip)}
+/* ---------- buttons, panels, small parts ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 24px;border-radius:999px;font-size:16px;font-weight:700;color:var(--on-star);text-decoration:none;
+  background:linear-gradient(180deg,var(--star-hot) -45%,var(--star) 50%,var(--star-deep) 170%);box-shadow:0 12px 30px -12px rgba(244,199,103,.6),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .28s var(--spring),box-shadow .28s,opacity .2s}
+.btn:hover{box-shadow:0 16px 38px -10px rgba(244,199,103,.75),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.btn.ghost{color:var(--text);background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip)}
+.btn.sm{min-height:36px;padding:0 16px;font-size:14px}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border-radius:var(--r-lg);box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip)}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;background:rgba(244,199,103,.16);color:var(--star)}
+.gauge{font-family:var(--f-gauge);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+/* Chapter page. Tokens and shared parts come from tokens.css, which the build puts in front of this file. */
+#progress{position:fixed;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--star-deep),var(--star));z-index:40;width:0}
+.layout{display:grid;grid-template-columns:var(--w-panel) minmax(0,var(--w-article)) var(--w-panel);gap:28px;justify-content:center;padding:24px 16px 140px}
+.panel{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow:auto;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);border-radius:var(--radius);padding:14px;font-size:15px;line-height:1.6;visibility:hidden;scrollbar-width:thin;scrollbar-color:var(--panel-3) transparent}
+body.gloss-open .panel-gloss,body.map-open .panel-map{visibility:visible}
+.panel h2{font-size:14px;margin:0 0 10px;color:var(--star);font-weight:700;letter-spacing:.04em}
+@media (max-width:1180px){
+  .layout{grid-template-columns:minmax(0,var(--w-article))}
+  .panel{position:fixed;top:58px;bottom:0;width:min(90vw,340px);z-index:25;border-radius:0;max-height:none;display:none;visibility:visible;background:var(--bg2)}
+  .panel-gloss{right:0}.panel-map{left:0}
+  body.gloss-open .panel-gloss,body.map-open .panel-map{display:block}
+  .crumbs{display:none}.topbar{justify-content:space-between}
+}
+@media (max-width:640px){.tb-btn{padding:6px 10px;font-size:13px}.brand b{display:none}.brand-sub{display:none}#btn-pause{display:none}}
+/* ---------- article ---------- */
+.chapter-kicker{color:var(--star);font-weight:700;font-size:15px;letter-spacing:.04em;margin-top:8px}
+#article h1.chapter-title{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,7vw,72px);line-height:.95;margin:4px 0 14px;text-wrap:balance}
+.chapter-title .chapter-sub{display:block;font-size:.46em;line-height:1.25;color:var(--ink-2);font-weight:400;letter-spacing:.01em;margin-top:6px}
+.guiding-q{font-size:23px;line-height:1.5;color:var(--star-hot);margin:0 0 22px;font-weight:600;text-wrap:balance}
+.brief{background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);border-radius:var(--radius);padding:16px 22px;margin:20px 0}
+.brief h4{margin:0 0 6px;color:var(--star);font-size:15px;letter-spacing:.04em}
+.brief ul{margin:8px 0;padding-inline-start:22px}
+.brief .meta{color:var(--muted);font-size:15px}
+section.topic{margin-top:72px;padding-top:14px;border-top:1px solid var(--line)}
+.topic-kicker{color:var(--star);font-size:14px;font-weight:700;letter-spacing:.06em}
+#article h2{font-family:var(--f-display);font-weight:700;font-size:clamp(36px,5vw,50px);line-height:1;margin:6px 0 8px;text-wrap:balance}
+.topic-sub{color:var(--ink-2);margin:0 0 18px;font-size:19px}
+#article h3{font-size:23px;line-height:1.35;margin:44px 0 10px;font-weight:700}
+#article p{margin:0 0 18px}
+#article ul,#article ol{margin:0 0 18px;padding-inline-start:24px}
+#article li{margin-bottom:6px}
+.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%{background:rgba(244,199,103,.28)}100%{background:transparent}}
+.c-a{color:var(--a);font-weight:600}.c-b{color:var(--b);font-weight:600}.c-c{color:var(--c);font-weight:600}.c-d{color:var(--d);font-weight:600}.c-e{color:var(--e);font-weight:600}.c-you{color:var(--you);font-weight:600}
+.term{border-bottom:2px dotted var(--accent);cursor:help}
+.term:hover{color:var(--accent)}
+math{font-family:var(--f-math);font-size:1.15em;direction:ltr}
+.formula{display:block;text-align:center;margin:16px 0;direction:ltr}
+#article math.formula{font-size:1.35em}
+.num,.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+a.sim-set{border-bottom:1px dashed var(--you);color:var(--you);text-decoration:none;cursor:pointer}
+a.sim-set:hover{background:rgba(244,199,103,.12)}
+details.deep{border-inline-start:3px solid var(--b);border-radius:var(--radius);padding:10px 18px;margin:22px 0;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--hair)}
+details.deep summary{cursor:pointer;font-weight:700;color:var(--b)}
+details.deep[open] summary{margin-bottom:8px}
+.callout{border-inline-start:3px solid var(--you);background:var(--bg2);padding:12px 18px;border-radius:var(--radius);margin:22px 0;box-shadow:inset 0 0 0 1px var(--hair)}
+.callout.honest{border-inline-start-color:var(--d)}
+.callout.book{border-inline-start-color:var(--accent)}
+.callout.book::before{content:"הבדל מספר הקורס";display:block;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.06em}
+.callout.honest::before{content:"יושר לגבי הפישוט";display:block;color:var(--d);font-size:13px;font-weight:700;letter-spacing:.06em}
+.pause{border:1px dashed var(--b);border-radius:var(--radius);padding:14px 18px;margin:24px 0}
+.pause::before{content:"עצור וחשוב";display:block;color:var(--b);font-size:13px;font-weight:700;letter-spacing:.08em}
+table.data{border-collapse:collapse;width:100%;margin:18px 0;font-size:16px}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start}
+table.data th{color:var(--muted);font-weight:600;font-size:14px}
+.next-up{color:var(--ink-2);font-style:normal;border-top:1px dashed var(--line);padding-top:16px;margin-top:28px}
+/* ---------- simulations ---------- */
+figure.sim{margin:30px 0;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair-2);border-radius:var(--radius);padding:12px;position:relative}
+figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.6}
+.sim-stage canvas{display:block;border-radius:10px;touch-action:none;max-width:100%}
+.sim-controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:10px}
+.ctl{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
+.ctl input[type=range]{flex:1;accent-color:var(--star);min-width:120px}
+.ctl-name{flex:0 0 auto;max-width:46%}
+.ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
+/* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */
+.sim-readout b,.sim-readout span,.sim-readout i{unicode-bidi:plaintext}
+.sim-btn{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--text)}
+.sim-btn:hover{box-shadow:inset 0 0 0 1px var(--hair-2)}
+.sim-btn[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);color:var(--star-hot)}
+.sim-readout{flex:1 1 100%;font-size:15px;color:var(--text);min-height:1.6em}
+.sim-readout b{color:var(--you)}
+.sim-note{flex:1 1 100%;font-size:13px;color:var(--muted)}
+.sim-note::before{content:"⚠ "}
+.sim-missing{padding:30px;text-align:center;color:var(--bad)}
+figure.sim.locked .sim-stage,figure.sim.locked .sim-controls{filter:blur(7px);pointer-events:none;opacity:.55}
+figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה שמעל";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--you)}
+/* ---------- questions ---------- */
+.q{background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);border-radius:var(--radius);padding:16px 18px;margin:22px 0}
+.q-kicker{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--c)}
+.q.predict .q-kicker{color:var(--you)}
+.q-prompt{font-weight:600;margin:4px 0 12px}
+.q-opts{display:grid;gap:8px}
+.q-opt{text-align:start;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:12px;padding:9px 14px;line-height:1.5;color:var(--text)}
+.q-opt:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--accent)}
+.q-opt.sel,.q-opt.sel:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--star);background:rgba(244,199,103,.16)}
+.q-opt.right{box-shadow:inset 0 0 0 1.5px var(--ok);background:rgba(102,220,158,.12)}
+.q-opt.wrong{box-shadow:inset 0 0 0 1.5px var(--bad);background:rgba(255,125,142,.12)}
+.q-fb{margin-top:12px;font-size:16px;line-height:1.65}
+.q-fb .ok{color:var(--ok);font-weight:700}.q-fb .no{color:var(--bad);font-weight:700}
+.q input[type=number],.q textarea{width:100%;background:var(--sky-sunk);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+.self-check{margin:8px 0 0;padding-inline-start:22px;color:var(--ink-2);font-size:15px}
+.self-check::before{content:"נקודות שצריכות להופיע בתשובה:";display:block;margin-inline-start:-22px;color:var(--muted);font-size:13px}
+.q-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q-row input[type=number]{width:160px}
+.q .btn,.quiz .btn,.exam .btn,.modal-card .btn{min-height:38px;padding:0 20px;font-size:15px}
+.quiz,.exam,.video,.recap,.recall,.capstone{background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);border-radius:var(--radius);padding:18px 20px;margin:28px 0}
+.quiz,.exam{box-shadow:inset 0 0 0 1px rgba(244,199,103,.35),inset 0 1px 0 var(--lip)}
+.quiz h4,.exam h4,.video h4,.recap h4,.recall h4,.capstone h4{margin:0 0 8px;font-size:17px}
+.quiz .q,.exam .q,.modal-card .q{background:var(--bg2)}
+.recap h4{color:var(--accent)}.recall h4{color:var(--b)}.capstone h4{color:var(--star)}
+.recap ol,.recall ol{margin:0;padding-inline-start:22px}
+.score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
+.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
+.badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
+.timer{font-family:var(--f-gauge);font-size:22px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--you);position:sticky;top:60px;background:var(--panel);padding:4px 12px;border-radius:10px;z-index:5;display:inline-block}
+.video video{width:100%;border-radius:10px;background:#000;display:block}
+.video .ph{border:1px dashed var(--hair-2);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
+.video .ph b{display:block;color:var(--ink-2);font-size:16px}
+table.breakdown{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+table.breakdown td,table.breakdown th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start}
+table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
+.chapter-nav{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-top:40px}
+.chapter-nav a{flex:1 1 220px;text-decoration:none;color:var(--text);padding:14px 18px;border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair)}
+.chapter-nav a:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.5)}
+.chapter-nav small{display:block;color:var(--muted);font-size:13px}
+.chapter-nav a.next small{color:var(--star)}
+.sources{font-size:15px;color:var(--ink-2)}
+.sources li{margin-bottom:4px;unicode-bidi:plaintext;text-align:right}
+.sources span{direction:ltr;unicode-bidi:isolate}
+/* ---------- map ---------- */
+.map-tree ul{list-style:none;margin:0;padding-inline-start:16px}
+.map-tree>ul{padding:0}
+.node{display:flex;align-items:flex-start;gap:4px;margin:2px 0}
+.node .tw{color:var(--muted);width:20px;padding:0;line-height:1.6}
+.node a{flex:1;color:var(--ink-2);text-decoration:none;padding:2px 8px;border-radius:8px}
+.node a:hover{background:rgba(160,211,238,.12);color:var(--text)}
+.node.current>a{background:rgba(244,199,103,.14);color:var(--star-hot);font-weight:600}
+.node.done>a::after{content:" ✓";color:var(--ok)}
+.map-tree li.closed>ul{display:none}
+.lvl-1>.node a{font-weight:600;color:var(--text)}
+/* ---------- glossary ---------- */
+.gl-tools{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.gl-tools input{flex:1 1 100%;background:var(--sky-sunk);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:6px 10px;font:inherit}
+.chip{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--ink-2)}
+.chip[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);color:var(--star-hot)}
+.gl-entry{box-shadow:inset 0 0 0 1px var(--hair);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--sky-sunk)}
+.gl-entry.hit{box-shadow:inset 0 0 0 1.5px var(--you),0 0 0 3px rgba(244,199,103,.18)}
+.gl-he{font-weight:700;font-size:16px}.gl-en{color:var(--muted);font-size:13px;direction:ltr;unicode-bidi:isolate}
+.gl-entry p{margin:6px 0}
+.gl-entry .formula{font-size:1.1em;margin:8px 0}
+.gl-syms{font-size:13px;color:var(--muted);margin:4px 0;padding:0;list-style:none}
+.gl-viz .sim-stage canvas{border-radius:8px}
+.gl-viz .ctl{flex-basis:100%;font-size:13px}
+.gl-links{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.gl-links a{cursor:pointer}
+/* ---------- tooltip, modal ---------- */
+#tip{position:absolute;z-index:60;max-width:320px;background:var(--panel-3);box-shadow:inset 0 0 0 1px rgba(160,211,238,.5),0 12px 34px rgba(0,0,0,.55);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.55;display:none;pointer-events:none}
+#tip b{color:var(--you)}#tip .hint{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+#modal{position:fixed;inset:0;z-index:70;background:rgba(1,3,11,.78);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}
+#modal.open{display:flex}
+.modal-card{background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair-2),0 30px 80px rgba(0,0,0,.6);border-radius:var(--r-lg);padding:22px;width:min(680px,100%)}
+.modal-card h3{margin:0 0 6px;font-family:var(--f-display);font-size:34px;line-height:1}
+.path{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:0;list-style:none}
+.path li{box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;padding:8px 12px;font-size:14px;min-width:96px;text-align:center}
+.path li.done{box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)}.path li.due{box-shadow:inset 0 0 0 1.5px var(--you);color:var(--you);font-weight:700}.path li.locked{opacity:.55}
+.streak{font-family:var(--f-gauge);font-size:26px;font-weight:700;color:var(--b)}
+.demo-row{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media print{.topbar,.panel,#progress,.sim-controls{display:none}body{color:#000}html{background:#fff}body::before,body::after{display:none}}
+
+/* ---- patch 5: phones, choice control, fixed-column text ---- */
+.x-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
+.x-scroll>table.data{margin:0}.x-scroll:not(.x-math){margin:18px 0}
+.ctl-choice{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}
+.ctl-choice .ctl-name{max-width:none;margin-inline-end:4px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate;white-space:pre;display:block;overflow-x:auto;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.6;text-align:left;margin:14px 0}
+@media (max-width:600px){
+  .sim-controls{gap:10px 12px}
+  .ctl{flex:1 1 100%;flex-wrap:wrap;gap:2px 10px}
+  .ctl-name{flex:1 1 100%;max-width:none}
+  .ctl input[type=range]{min-width:0}
+  .ctl-val{min-width:76px}
+  .sim-btn{padding-inline:12px}
+  table.data{font-size:14.5px}table.data th,table.data td{padding:7px 8px}
+}
+@media (max-width:400px){
+  .topbar{padding:8px 10px;gap:8px}
+  .brand{gap:7px}.brand img{height:28px}.brand i{height:20px}
+  .tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}
+  .tb-cmap .tb-x{display:none}
+}
+
+.brand-sub{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:2px;white-space:nowrap}
+
+/* Campus home page and course page. Tokens come from engine/tokens.css. */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 120px}
+.page-title{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,7vw,64px);line-height:1;margin:6px 0 22px}
+.saved-note{font-size:13px;color:var(--muted);white-space:nowrap}
+.tb-spacer{flex:1}
+@media (max-width:720px){.saved-note{display:none}.brand b{display:none}}
+/* ---------- welcome gate ---------- */
+.gate{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;background:var(--sky);overflow:hidden}
+.gate.open{display:flex}
+.gate::before{content:"";position:absolute;inset:auto -10% -62% -10%;height:110%;border-radius:50%;background:#01030b center 18%/cover no-repeat;background-image:var(--gate-photo);box-shadow:0 0 0 2px rgba(119,201,243,.35),0 -30px 120px rgba(119,201,243,.25);z-index:0}
+.gate>*{position:relative;z-index:1}
+.gate-crests{display:flex;gap:26px;align-items:center}
+.gate-crests img{height:86px}
+.gate-crests i{width:1px;height:40px;background:var(--hair-2)}
+.gate h1{font-family:var(--f-display);font-weight:700;font-size:clamp(72px,12vw,112px);line-height:.9;margin:0;background:linear-gradient(180deg,var(--star-hot),var(--star) 55%,var(--star-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate-card{padding:26px 40px 28px;width:min(560px,100%);background:rgba(10,17,33,.88);border-radius:var(--r-xl);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.gate-card h2{font-family:var(--f-display);font-size:34px;line-height:1;margin:0 0 14px}
+.gate-card .btn{min-width:220px;min-height:50px}
+.gate-note{width:min(440px,100%);text-align:start;padding:14px 18px;font-size:15px;line-height:1.6;color:var(--ink-2);background:rgba(10,17,33,.82);border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--hair)}
+.gate-note b{display:block;color:var(--star);font-size:14px}
+.gate-credit{position:absolute;inset:auto auto 10px 14px;font-size:12px;color:rgba(255,255,255,.45)}
+/* ---------- course cards ---------- */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,372px));gap:22px}
+.ccard{display:grid;grid-template-rows:auto 1fr;overflow:hidden;text-decoration:none;color:var(--text);border-radius:var(--r-xl);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);transition:transform .28s var(--spring),box-shadow .28s}
+.ccard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(244,199,103,.4),0 30px 60px -34px var(--shadow)}
+.ccard.cur{box-shadow:inset 0 0 0 1.5px var(--star),0 30px 70px -40px var(--shadow)}
+.ccard.locked{opacity:.72}.ccard.locked:hover{transform:none}
+.ccard-img{position:relative;display:block;aspect-ratio:16/8;background:var(--panel-3) center/cover}
+.ccard-img::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(180deg,transparent,rgba(1,3,11,.75))}
+.ccard-img .tag{position:absolute;inset-block-start:12px;inset-inline-start:12px;background:rgba(10,17,33,.8);color:var(--star-hot)}
+.ccard-cr{position:absolute;inset:auto 12px 6px auto;font-size:11px;color:rgba(255,255,255,.6);z-index:1}
+.ccard-b{padding:16px 18px 18px;display:grid;gap:10px;align-content:start}
+.ccard-add{color:var(--star);font-weight:700;font-size:14px}
+.ccard-n{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1}
+.ccard-what{color:var(--ink-2);font-size:15px;line-height:1.55;margin:0}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.dots i.done{background:var(--ok);box-shadow:none}.dots i.cur{background:var(--star);box-shadow:0 0 10px var(--star)}
+.ccard-p{color:var(--muted);font-size:14px}
+.ccard-p b{color:var(--text)}
+.ccard-next{background:var(--sky-sunk);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.5}
+.ccard-next small{display:block;color:var(--muted);font-size:13px}
+.ccard-go{font-weight:700;font-size:15px;color:var(--star-hot)}
+/* ---------- me ---------- */
+.me-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.stat{padding:16px 18px}
+.stat b{display:block;font-family:var(--f-gauge);font-size:44px;line-height:1;color:var(--star-hot)}
+.stat span{color:var(--muted);font-size:14px}
+.me-note{color:var(--muted);font-size:14px}
+/* ---------- course hero ---------- */
+.hero{position:relative;display:grid;gap:12px;padding:30px 30px 26px;border-radius:var(--r-xl);overflow:hidden;isolation:isolate;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair),0 30px 70px -40px var(--shadow);margin-bottom:18px;min-height:250px;align-content:center}
+.hero-photo{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center 40%;opacity:.9}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgba(4,7,20,.96) 0%,rgba(4,7,20,.8) 42%,rgba(4,7,20,.35) 100%)}
+.hero-cr{position:absolute;inset:auto auto 8px 14px;font-size:12px;color:rgba(255,255,255,.45)}
+.hero-add{color:var(--star);font-weight:700;font-size:15px}
+.hero h1{font-family:var(--f-display);font-weight:700;font-size:clamp(56px,9vw,96px);line-height:.9;margin:0}
+.hero-goal{font-size:16px;color:var(--ink-2);max-width:52ch;margin:0}
+.hero-prog{display:flex;align-items:center;gap:12px;max-width:420px}
+.bar{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--star-deep),var(--star))}
+.hero-prog span{font-size:14px;color:var(--ink-2);white-space:nowrap}.hero-prog b{color:var(--text)}
+.hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px}
+.hero-stats div{display:grid}
+.hero-stats b{font-family:var(--f-gauge);font-size:34px;font-weight:700;line-height:1}
+.hero-stats span{font-size:13px;color:var(--muted)}
+/* ---------- resume + today ---------- */
+.resume-c{position:relative;display:flex;align-items:center;gap:16px;padding:14px 22px 14px 16px;text-decoration:none;color:var(--text);margin-bottom:18px;overflow:hidden;transition:box-shadow .28s}
+.resume-c::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--star)}
+.resume-c:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.4),0 20px 50px -30px var(--shadow)}
+.resume-c .rc-t{flex:1;min-width:0}
+.resume-c small{display:block;color:var(--star);font-weight:700;font-size:14px}
+.resume-c .rc-l{font-size:17px}.resume-c .rc-l span{color:var(--ink-2)}
+.rc-go{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-star);background:linear-gradient(180deg,var(--star-hot) -45%,var(--star) 50%,var(--star-deep) 170%);box-shadow:0 10px 26px -8px rgba(244,199,103,.7);font-size:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-bottom:26px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.today{padding:18px 20px}
+.today h3,.cv h3{margin:0 0 8px;font-size:15px;color:var(--star);letter-spacing:.04em}
+.streak-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.flame{font-family:var(--f-gauge);font-size:54px;line-height:1;font-weight:700;color:var(--b)}
+.flame small{font-family:var(--f-ui);font-size:14px;color:var(--muted);font-weight:400;margin-inline-start:6px}
+.week{display:flex;gap:6px;margin-inline-start:auto}
+.week span{width:34px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:13px;color:var(--muted);background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+.week span.on{background:rgba(255,147,92,.2);color:var(--b);font-weight:700;box-shadow:inset 0 0 0 1px var(--b)}
+.week span.now{box-shadow:inset 0 0 0 1.5px var(--star)}
+.week span.rest{opacity:.55}
+.mission{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mission p{flex:1 1 240px;margin:0;font-size:16px}
+.mission p small{display:block;color:var(--muted);font-size:14px}
+.cv{padding:18px 20px}
+.cv video{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:16/9}
+.vwrap{position:relative}
+.vplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;border:0;border-radius:50%;cursor:pointer;background:var(--star);box-shadow:0 0 0 10px rgba(244,199,103,.18),0 0 50px rgba(244,199,103,.55);transition:transform .25s var(--spring)}
+.vplay:hover{transform:scale(1.08)}
+.vplay span{display:block;width:0;height:0;margin:0 auto;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent var(--on-star);transform:translateX(4px)}
+.vplay[hidden]{display:none}
+.vfail{margin:10px 0 0;color:var(--bad);font-size:14px}.vfail a{color:var(--star)}
+.vlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--muted)}.vlink:hover{color:var(--star)}
+.cv .ph{border:1px dashed var(--hair-2);border-radius:12px;padding:34px 20px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
+/* ---------- path of chapters ---------- */
+.part-h{display:flex;align-items:baseline;gap:12px;margin:26px 0 10px}
+.part-h h2{font-family:var(--f-display);font-size:34px;line-height:1;margin:0}
+.part-h span{color:var(--muted);font-size:14px}
+.stations{position:relative;display:grid;gap:8px}
+.stations::before{content:"";position:absolute;inset-block:26px;inset-inline-start:30px;width:2px;background:linear-gradient(180deg,rgba(244,199,103,.5),rgba(244,199,103,.08))}
+.st{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px 12px 16px;border-radius:var(--r-lg);background:linear-gradient(180deg,rgba(18,25,44,.92),rgba(11,18,35,.92));box-shadow:inset 0 0 0 1px var(--hair);text-decoration:none;color:var(--text)}
+a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
+.st.cur{background:linear-gradient(180deg,rgba(58,46,22,.85),rgba(34,28,18,.9));box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.7)}
+.st.soon{opacity:.6}
+.st-n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-gauge);font-size:24px;font-weight:700;background:var(--sky-sunk);box-shadow:inset 0 0 0 2px rgba(244,199,103,.55);color:var(--star-hot);z-index:1}
+.st.done .st-n{background:var(--ok);color:#03130b;box-shadow:none}
+.st-t b{display:block;font-size:19px;line-height:1.3}
+.st-t span{display:block;color:var(--ink-2);font-size:15px}
+.st-t small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.st-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.medal{font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px}
+.medal.bronze{background:rgba(221,146,49,.2);color:#e8a35a}.medal.silver{background:rgba(182,190,204,.2);color:#d5dbe6}.medal.gold{background:rgba(244,199,103,.22);color:var(--star-hot)}
+.mini{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.mini i{font-style:normal;font-size:12px;border-radius:999px;padding:1px 9px;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);white-space:nowrap}
+.mini i.done{color:var(--ok);box-shadow:inset 0 0 0 1px rgba(102,220,158,.6)}
+.mini i.due{color:var(--star-hot);box-shadow:inset 0 0 0 1.5px var(--star);font-weight:700}
+.mini i.late{color:var(--flare);box-shadow:inset 0 0 0 1.5px var(--flare);border-style:dashed;font-weight:700}
+.mini .mem{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-inline-start:auto}
+.mini .mem .bar{width:70px;flex:none;height:5px}
+.mini .mem .bar i{padding:0;box-shadow:none;border-radius:6px;background:linear-gradient(90deg,var(--flare),var(--ok))}
+.soon-row{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:var(--r-lg);border:1.5px dashed var(--hair-2);color:var(--ink-2);margin-top:26px}
+.soon-row b{display:block;color:var(--text)}.soon-row small{color:var(--star);font-weight:700}
+.soon-row .av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--panel-3);font-family:var(--f-display);font-size:26px;color:var(--star-hot);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.5)}
+.demo-row{max-width:1180px}
+.modal-card .sess-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:14px}
+/* ---------- part exams: the station on the course map and the exam page ---------- */
+.st.exam-st{background:linear-gradient(180deg,rgba(40,34,20,.9),rgba(20,20,26,.92));box-shadow:inset 0 0 0 1px rgba(244,199,103,.4)}
+.st.exam-st .st-n{border-radius:12px;font-family:var(--f-ui);font-size:20px}
+.exam-page{max-width:860px}
+.exam-title{font-family:var(--f-display);font-size:clamp(38px,7vw,58px);line-height:1;margin:4px 0 6px}
+.exam-sub{color:var(--ink-2);margin:0 0 6px}
+.part-exam .exam-facts{display:flex;gap:26px;flex-wrap:wrap;margin:2px 0 12px}
+.part-exam .exam-facts b{display:block;font-family:var(--f-gauge);font-size:34px;line-height:1.1;color:var(--star-hot)}
+.part-exam .exam-facts span{color:var(--muted);font-size:14px}
+.exam-chapters{margin:8px 0 14px;padding-inline-start:20px}
+.exam-chapters li{margin:3px 0}.exam-chapters li.soon{color:var(--muted)}
+.exam-last b{font-family:var(--f-gauge);font-size:20px}
+.exam-note{color:var(--muted);font-size:13px;margin:12px 0 0}
+.exam-warn{color:var(--star-hot);min-height:1.4em;margin:8px 0}
+.exam-weak{color:var(--ink-2)}
+.exam-bar{position:sticky;top:58px;z-index:6;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:6px 0;background:linear-gradient(180deg,var(--bg) 70%,transparent)}
+.exam-bar .timer{position:static}
+.exam-bar .timer.low{color:var(--bad)}
+.exam-prog{color:var(--muted);font-size:14px}
+.part-exam .q-kicker{color:var(--muted)}
+.part-exam table.breakdown a{color:inherit}
+@media (max-width:600px){.part-exam .exam-facts{gap:18px}.part-exam .exam-facts b{font-size:28px}.st.exam-st{grid-template-columns:44px minmax(0,1fr)}.st.exam-st .st-side{grid-column:2;align-items:flex-start}}
+/* ---------- footer: build note + staff links ---------- */
+.site-foot{max-width:1180px;margin:-80px auto 0;padding:18px 20px 40px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;border-top:1px solid var(--hair)}
+.site-foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.site-foot a{color:var(--ink-2);text-decoration:none}
+.site-foot a:hover{color:var(--star)}
+/* ---------- gate: bolder entrance (2026-12-08) ---------- */
+.gate{gap:20px}
+.gate::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 38%,rgba(244,199,103,.16),transparent 70%)}
+.gate-crests img{height:104px;filter:drop-shadow(0 6px 22px rgba(0,0,0,.6))}
+.gate-crests i{height:56px}
+.gate h1{font-size:clamp(92px,16vw,168px);filter:drop-shadow(0 0 34px rgba(244,199,103,.4));letter-spacing:.01em}
+.gate-tag{margin:-14px 0 4px;font-size:clamp(17px,2.4vw,22px);color:var(--star-hot);letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.gate-card{padding:30px 44px 26px;width:min(600px,100%);background:rgba(8,13,28,.9);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.55),0 0 0 6px rgba(244,199,103,.06),0 30px 90px -20px rgba(0,0,0,.8),0 0 80px -20px rgba(244,199,103,.35);display:flex;flex-direction:column;align-items:center;gap:14px}
+.gate-card h2{font-size:46px;margin:0}
+.gate-card .btn{min-width:min(300px,100%);min-height:62px;font-size:21px;font-weight:700;animation:gateglow 2.6s ease-in-out infinite}
+.gate-alt{font-size:15px;color:var(--ice);text-decoration:none;border-bottom:1px solid rgba(160,211,238,.35);padding-bottom:1px}
+.gate-alt:hover{color:var(--star-hot);border-color:var(--star)}
+@keyframes gateglow{0%,100%{box-shadow:0 0 0 0 rgba(244,199,103,.5),0 10px 30px -8px rgba(244,199,103,.6)}50%{box-shadow:0 0 0 12px rgba(244,199,103,0),0 10px 40px -4px rgba(244,199,103,.85)}}
+.gate.open>*{animation:gatein .9s var(--spring) both}
+.gate.open>.gate-crests{animation-delay:.05s}.gate.open>h1{animation-delay:.15s}.gate.open>.gate-tag{animation-delay:.3s}.gate.open>.gate-card{animation-delay:.42s}.gate.open>.gate-note{animation-delay:.6s}
+@keyframes gatein{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gate.open>*,.gate-card .btn{animation:none}}
+@media (max-width:560px){.gate-crests img{height:76px}.gate-card{padding:24px 22px 22px}.gate-card h2{font-size:38px}}
+/* ---------- daily review session (campus/review.js) ---------- */
+#modal.sess-open{padding:4vh 12px}
+.rs-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+.rs-x{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}.rs-x:hover{color:var(--text);background:var(--panel-3)}
+.rs-prog{height:6px;border-radius:6px;background:var(--sky-sunk);margin:8px 0 14px;overflow:hidden}
+.rs-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--star-deep),var(--star));border-radius:6px;transition:width .4s var(--spring)}
+.rs-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px}
+.rs-kind{padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;background:rgba(119,201,243,.14);color:var(--a)}
+.rs-kind.s2{background:rgba(103,218,178,.14);color:var(--c)}.rs-kind.s3{background:rgba(196,172,242,.16);color:var(--e)}.rs-kind.s4{background:rgba(244,199,103,.16);color:var(--star)}
+.rs-fill{padding:3px 10px;border-radius:999px;font-size:12px;background:var(--panel-3);color:var(--ink-2)}
+.rs-recall{margin:10px 0 4px;padding:14px 16px;border-radius:12px;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+.rs-recall p{margin:0 0 10px;color:var(--ink-2);font-size:15px}
+.rs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.rs-actions .btn{margin-inline-start:auto}
+.rs-idk{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:6px 0}
+.rs-idk:hover{color:var(--text)}
+.rs-conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.rs-conf[hidden],.rs-actions .btn[hidden]{display:none}
+.rs-done{text-align:center;padding:10px 0 4px}
+.rs-done h3{margin:10px 0 8px}
+.rs-done p{color:var(--ink-2);margin:6px 0}
+.rs-done .rs-small{font-size:14px;color:var(--muted);margin-bottom:16px}
+.flame.big{font-size:78px}
+@media (max-width:560px){.rs-actions .btn{width:100%;margin:0}.modal-card{padding:18px 16px}}
+.modal-card .q-opts[hidden]{display:none}
+/* ---------- course map entry ---------- */
+.map-entry{display:flex;align-items:center;gap:16px;padding:14px 22px 14px 16px;margin:18px 0 0;text-decoration:none;color:var(--text);transition:box-shadow .28s}
+.map-entry:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.4),0 20px 50px -30px var(--shadow)}
+.me-dots{flex:none;position:relative;width:64px;height:44px}
+.me-dots::before{content:"";position:absolute;inset:14px -4px auto -4px;height:40px;border-radius:50%;border-top:1.5px dashed rgba(244,199,103,.45)}
+.me-dots i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--star);box-shadow:0 0 8px rgba(244,199,103,.7)}
+.me-dots i:nth-child(1){right:0;top:20px}.me-dots i:nth-child(2){right:14px;top:10px;width:13px;height:13px}.me-dots i:nth-child(3){right:30px;top:6px}.me-dots i:nth-child(4){right:44px;top:12px;width:12px;height:12px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair-2)}.me-dots i:nth-child(5){right:56px;top:22px;width:8px;height:8px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.me-t{flex:1;min-width:0;display:grid;line-height:1.45}
+.me-t b{font-family:var(--f-display);font-size:28px;line-height:1.05}
+.me-t span{font-size:15px;color:var(--ink-2)}
+
+/* Course map page. Tokens come from engine/tokens.css. */
+.map-page{scroll-padding-top:130px}
+html:has(.map-page){scroll-padding-top:130px}
+.mp{padding-top:22px}
+.mp-head{display:grid;gap:8px;margin-bottom:22px}
+.mp-head h1{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,7vw,66px);line-height:1;margin:0;background:linear-gradient(180deg,var(--star-hot),var(--star) 60%,var(--star-deep));-webkit-background-clip:text;background-clip:text;color:transparent;justify-self:start}
+.mp-lead{margin:0;color:var(--ink-2);font-size:17px;line-height:1.6;max-width:62ch}
+.mp-count{margin:0;color:var(--muted);font-size:14px}
+.mp-count b{color:var(--text);font-family:var(--f-gauge);font-size:17px}
+/* ---------- search ---------- */
+.mp-search{position:relative;margin-top:8px;max-width:720px}
+.mp-search input{width:100%;min-height:56px;padding:0 52px 0 52px;border-radius:999px;border:0;font:inherit;font-size:17px;color:var(--text);background:rgba(10,17,33,.92);box-shadow:inset 0 0 0 1px var(--hair-2),0 18px 50px -30px rgba(244,199,103,.45)}
+.mp-search input::placeholder{color:var(--muted)}
+.mp-search input:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--star),0 18px 50px -24px rgba(244,199,103,.55)}
+.mp-search input::-webkit-search-cancel-button{filter:invert(1) opacity(.5)}
+.mp-glass{position:absolute;inset-inline-start:20px;top:50%;width:16px;height:16px;margin-top:-10px;border:2px solid var(--star);border-radius:50%;pointer-events:none}
+.mp-glass::after{content:"";position:absolute;width:2px;height:8px;background:var(--star);inset-inline-end:-5px;bottom:-7px;transform:rotate(-45deg);border-radius:2px}
+.mp-kbd{position:absolute;inset-inline-end:18px;top:50%;transform:translateY(-50%);font:600 13px var(--f-gauge);color:var(--muted);padding:1px 8px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--hair-2)}
+.mp-search input:focus ~ .mp-kbd{display:none}
+.mp-res{position:absolute;z-index:40;inset-inline:0;top:calc(100% + 8px);max-height:min(62vh,560px);overflow:auto;padding:6px;border-radius:var(--r-lg);background:rgba(10,16,32,.98);box-shadow:inset 0 0 0 1px var(--hair-2),0 40px 80px -30px #000;overscroll-behavior:contain}
+.mp-hit{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:14px;text-decoration:none;color:var(--text)}
+.mp-hit.sel,.mp-hit:hover{background:var(--panel-3)}
+.mp-hit .k{justify-self:start;margin-top:3px;border-radius:999px;padding:0 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.k-c{background:rgba(244,199,103,.18);color:var(--star)}.k-t{background:rgba(119,201,243,.16);color:var(--a)}
+.k-s{background:rgba(103,218,178,.14);color:var(--c)}.k-g{background:rgba(196,172,242,.16);color:var(--e)}
+.h-b{display:grid;gap:2px;line-height:1.45;min-width:0}
+.h-b b{font-size:16px;font-weight:600}
+.h-b span{font-size:14px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.h-b small{font-size:12px;color:var(--muted)}
+.mp-hit mark{background:rgba(244,199,103,.28);color:var(--star-hot);border-radius:3px;padding:0 1px}
+.mp-none{padding:16px;color:var(--muted);font-size:15px}
+/* ---------- constellation overview ---------- */
+.mp-sky{display:grid;grid-template-columns:5fr 2.4fr 4fr 2.4fr;gap:12px;margin-bottom:18px}
+.mp-part{position:relative;padding:14px 14px 16px;border-radius:var(--r-xl);background:radial-gradient(120% 90% at 50% 0%,rgba(31,36,84,.55),transparent 70%),linear-gradient(180deg,rgba(18,25,44,.85),rgba(8,13,28,.9));box-shadow:inset 0 0 0 1px var(--hair);overflow:hidden}
+.mp-part-h{display:grid;gap:0;margin-bottom:10px}
+.mp-part-h b{font-family:var(--f-display);font-size:28px;line-height:1.05;font-weight:700}
+.mp-part-h span{font-size:13px;color:var(--muted)}
+.mp-orbit{position:relative;display:flex;flex-wrap:wrap;justify-content:space-around;gap:10px 6px;padding-top:6px}
+.mp-orbit::before{content:"";position:absolute;inset:28px -20% auto -20%;height:120px;border-radius:50%;border-top:1.5px dashed rgba(244,199,103,.28);pointer-events:none}
+.mp-planet{position:relative;display:grid;justify-items:center;gap:4px;width:104px;text-align:center;text-decoration:none;color:var(--text);padding:4px 2px;border-radius:16px;transition:transform .28s var(--spring)}
+.mp-planet:hover{transform:translateY(-3px)}
+.mp-planet:nth-child(even){margin-top:22px}
+.pl-ball{--p:0%;--s:52px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;padding:3px;
+  background:conic-gradient(var(--ok) var(--p),rgba(255,255,255,.12) 0)}
+.pl-ball>span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1;color:var(--on-star);
+  background:radial-gradient(circle at 35% 30%,var(--star-hot),var(--star) 45%,var(--star-deep) 100%);box-shadow:0 0 22px rgba(244,199,103,.45)}
+.mp-planet.passed .pl-ball>span{background:radial-gradient(circle at 35% 30%,#d8ffe9,var(--ok) 55%,#2e9e66);box-shadow:0 0 22px rgba(102,220,158,.4)}
+.mp-planet.soon .pl-ball{background:none;border:1.5px dashed var(--hair-2)}
+.mp-planet.soon .pl-ball>span{background:var(--panel-3);color:var(--muted);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.mp-planet.here::after{content:"כאן עצרת";position:absolute;top:-6px;inset-inline-end:2px;font-size:11px;font-weight:700;color:var(--on-star);background:var(--star);border-radius:999px;padding:0 7px;line-height:1.6}
+.pl-name{font-size:14px;font-weight:600;line-height:1.3}
+.mp-planet.soon .pl-name{color:var(--ink-2)}
+.pl-meta{font-size:12px;color:var(--muted);line-height:1.2}
+/* ---------- jump bar ---------- */
+.mp-jump{position:sticky;top:57px;z-index:20;display:flex;align-items:center;gap:10px;margin:0 -20px 8px;padding:8px 20px;background:rgba(6,10,25,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--hair)}
+.mp-jump-l{font-size:13px;color:var(--muted);flex:none}
+.mp-jump-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
+.mp-jump-row::-webkit-scrollbar{display:none}
+.mp-jump-row a{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:700 20px/1 var(--f-display);text-decoration:none;color:var(--text);background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.mp-jump-row a.soon{color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
+.mp-jump-row a.on{background:var(--star);color:var(--on-star);box-shadow:0 0 14px rgba(244,199,103,.5)}
+.mp-tgl{flex:none;font-size:14px;font-weight:600;color:var(--ink-2);padding:6px 14px;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.mp-tgl[aria-pressed="true"]{color:var(--on-star);background:var(--star)}
+/* ---------- atlas ---------- */
+.mp-part-sep{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:30px 0 10px}
+.mp-part-sep h2{font-family:var(--f-display);font-size:36px;line-height:1;margin:0}
+.mp-part-sep span{color:var(--muted);font-size:14px}
+.mp-ch{margin-bottom:14px;padding:16px;border-radius:var(--r-xl);background:linear-gradient(180deg,rgba(18,25,44,.9),rgba(10,16,32,.9));box-shadow:inset 0 0 0 1px var(--hair)}
+.mp-ch.soon{background:transparent;box-shadow:inset 0 0 0 1px var(--hair);padding:12px 16px}
+.mp-ch-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mp-ch-n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font:700 26px/1 var(--f-display);color:var(--on-star);background:radial-gradient(circle at 35% 30%,var(--star-hot),var(--star) 45%,var(--star-deep));box-shadow:0 0 18px rgba(244,199,103,.35)}
+.mp-ch.passed .mp-ch-n{background:radial-gradient(circle at 35% 30%,#d8ffe9,var(--ok) 55%,#2e9e66)}
+.mp-ch.soon .mp-ch-n{width:38px;height:38px;font-size:21px;background:var(--panel-3);color:var(--muted);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.mp-ch-t{display:grid;gap:0;line-height:1.35}
+.mp-ch-title{font-size:19px;font-weight:700;color:var(--text);text-decoration:none}
+a.mp-ch-title:hover{color:var(--star-hot)}
+.mp-ch.soon .mp-ch-title{font-size:17px;color:var(--ink-2);font-weight:600}
+.mp-ch-q{font-size:14px;color:var(--muted)}
+.mp-ch-side{display:flex;align-items:center;gap:12px}
+.mp-prog{font-size:13px;color:var(--muted);white-space:nowrap}.mp-prog b{color:var(--text);font-family:var(--f-gauge);font-size:16px}
+.tag.mute{background:var(--panel-3);color:var(--muted)}
+.mp-soon{margin:8px 0 0;padding-inline-start:52px;font-size:14px;line-height:1.6;color:var(--muted)}
+.mp-soon b{color:var(--ink-2);font-weight:600}
+.mp-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.mp-topic{padding:12px 12px 10px;border-radius:var(--r-lg);background:rgba(6,10,25,.55);box-shadow:inset 0 0 0 1px var(--hair)}
+.mp-topic.cur{box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.6)}
+.mp-topic-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;text-decoration:none;color:var(--text);line-height:1.35}
+.mp-topic-h:hover b{color:var(--star-hot)}
+.mp-topic-h b{font-size:16px;font-weight:700;padding-top:3px}
+.tn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 17px/1 var(--f-display);color:var(--star);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.55)}
+.mp-topic.done .tn{color:var(--on-star);background:var(--ok);box-shadow:none;font-size:14px}
+.mp-topic-s{display:none;margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.mp-subs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:1px}
+.mp-subs a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:5px 6px;border-radius:10px;text-decoration:none;color:var(--ink-2);font-size:15px;line-height:1.4}
+.mp-subs a:hover{background:var(--panel-3);color:var(--text)}
+.mp-subs .mp-sn{font:500 14px/1.55 var(--f-gauge);color:var(--muted)}
+.mp-subs .mp-st{display:grid;gap:2px}
+.mp-subs small{display:none;font-size:13px;line-height:1.5;color:var(--muted)}
+.mp-subs li.here a{background:rgba(244,199,103,.1);color:var(--text)}
+.mp-subs .pin{justify-self:start;font-style:normal;font-size:11px;font-weight:700;color:var(--on-star);background:var(--star);border-radius:999px;padding:0 7px;line-height:1.6}
+.mp-sum .mp-topic-s,.mp-sum .mp-subs small{display:block}
+.mp-foot{margin-top:24px;color:var(--muted);font-size:14px;text-align:center}
+/* ---------- responsive ---------- */
+@media (max-width:1000px){.mp-sky{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){
+  .mp-jump{top:55px;margin-inline:-14px;padding-inline:14px}
+  .mp-sky{grid-template-columns:1fr;gap:10px}
+  .mp-part{padding:12px 10px 12px}
+  .mp-part-h{grid-template-columns:auto 1fr;align-items:baseline;gap:10px}
+  .mp-orbit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 2px;padding-top:0}
+  .mp-orbit::before{display:none}
+  .mp-planet{width:auto;gap:2px}
+  .mp-planet:nth-child(even){margin-top:0}
+  .pl-ball{--s:44px!important}
+  .pl-ball>span{font-size:22px}
+  .pl-name{font-size:12px}
+  .pl-meta{display:none}
+  .mp-planet.here::after{top:-8px;inset-inline-end:auto;font-size:10px}
+  .mp-part-h b{font-size:24px}
+  .mp-ch{padding:12px}
+  .mp-ch-h{grid-template-columns:auto minmax(0,1fr);gap:10px}
+  .mp-ch-side{grid-column:1/-1;justify-content:space-between}
+  .mp-ch.soon .mp-ch-side{grid-column:auto}
+  .mp-ch-title{font-size:17px}
+  .mp-topics{grid-template-columns:1fr}
+  .mp-soon{padding-inline-start:0}
+  .mp-hit{grid-template-columns:1fr;gap:4px}
+  .mp-search input{font-size:16px}
+  .mp-kbd{display:none}
+}
+
+</style>
+</head>
+<body class="map-page">
+<header class="topbar">
+  <a class="brand" href="../../index.html" aria-label="אפולו, לכניסה לקורס"><img src="../../assets/img/iaf.png" alt=""><i></i><img src="../../assets/img/space-directorate.png" alt=""><b>אפולו</b><span class="brand-sub">לוויינות וחלל</span></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" href="../index.html">המסלול</a>
+    <a class="tb-btn" href="#" aria-current="page">מפת הקורס</a>
+  </nav>
+</header>
+<main class="wrap mp" id="map"></main>
+<script>window.MAP = {"id": "apollo", "name": "אפולו", "parts": [{"id": "p1", "title": "חלק א · מכניקה ומסלולים", "sub": "פרקים 1 עד 5", "chapters": ["01-orbital-mechanics", "02-orbital-elements", "03-ground-track-and-passes", "04-orbit-types", "05-perturbations-and-maneuvers"]}, {"id": "p2", "title": "חלק ב · הלוויין בסביבתו", "sub": "פרקים 6 ו-7", "chapters": ["06-time-frames-attitude", "07-space-environment"]}, {"id": "p3", "title": "חלק ג · חישה מרחוק ואותות", "sub": "פרקים 8 עד 11", "chapters": ["08-optics-and-eo-imaging", "09-signals-and-rf", "10-radar-and-sar", "11-gnss-and-geolocation"]}, {"id": "p4", "title": "חלק ד · מהנתונים אל הקרקע", "sub": "פרקים 12 ו-13", "chapters": ["12-image-processing-and-compression", "13-ground-station-and-mission-chain"]}], "chapters": [{"id": "apollo-01", "n": 1, "slug": "01-orbital-mechanics", "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "guiding_question": "למה לוויין לא נופל?", "book": "1.1 מבוא מתמטי (גדלים, וקטורים, כלל יד ימין); 1.2 מכניקה (קינמטיקה, כוחות, כבידה ונפילה חופשית, תנועה מעגלית קצובה, תנועת לוויין)", "built": true, "short": "מכניקה מסלולית", "topics": [{"id": "t1", "title": "גדלים פיזיקליים, וקטורים וקינמטיקה", "anchor": "t1", "summary": "השפה לתיאור תנועה: סקלר ווקטור, חיבור וקטורים, מערכת צירים וכלל יד ימין, מהירות ותאוצה. בסוף מתגלה שתחנת החלל מאיצה כל הזמן לעבר כדור הארץ.", "subs": [{"id": "t1-s1", "title": "סקלר ווקטור", "anchor": "t1-s1", "summary": "גודל פיזיקלי שמספר אחד מתאר אותו הוא סקלר. גודל שיש לו גם כיוון הוא וקטור, ומציירים אותו כחץ."}, {"id": "t1-s2", "title": "חיבור וחיסור וקטורים", "anchor": "t1-s2", "summary": "מחברים זנב אל ראש. מחסרים על ידי חיבור הווקטור ההפוך. הגדלים מתחברים כמו מספרים רק כשהחצים על אותו קו."}, {"id": "t1-s3", "title": "מערכת צירים, רכיבים וכלל יד ימין", "anchor": "t1-s3", "summary": "רכיבי הווקטור תלויים במערכת הצירים. כלל יד ימין קובע את הציר השלישי, ואת הצד שאליו פונה מישור המסלול."}, {"id": "t1-s4", "title": "מיקום, העתק ומהירות", "anchor": "t1-s4", "summary": "מהירות היא העתק חלקי זמן: וקטור שמשיק למסלול. מהירות קבועה פירושה תנועה בקו ישר."}, {"id": "t1-s5", "title": "תאוצה: קצב שינוי המהירות", "anchor": "t1-s5", "summary": "תאוצה היא כל שינוי במהירות, גם שינוי כיוון בלבד. תחנת החלל מאיצה ב-8.64 מ'/ש² לעבר מרכז כדור הארץ."}]}, {"id": "t2", "title": "כוחות וחוקי ניוטון", "anchor": "t2", "summary": "מה גורם לתנועה להשתנות: כוח וכוח שקול, שלושת חוקי ניוטון, ארבעת כוחות היסוד, וההבדל בין מסה למשקל. בסוף נשאר חשוד אחד לתאוצה של תחנת החלל.", "subs": [{"id": "t2-s1", "title": "כוח וכוח שקול", "anchor": "t2-s1", "summary": "כוח הוא וקטור שיכול לשנות תנועה. כמה כוחות על אותו גוף מתחברים כווקטורים לכוח שקול אחד, והגוף מגיב רק אליו."}, {"id": "t2-s2", "title": "החוק הראשון של ניוטון: התמדה", "anchor": "t2-s2", "summary": "כשהכוח השקול אפס, המהירות לא משתנה. כוח נדרש כדי לשנות תנועה, לא כדי לקיים אותה. מה שעוצר גופים על הקרקע הוא החיכוך."}, {"id": "t2-s3", "title": "החוק השני של ניוטון: כוח, מסה ותאוצה", "anchor": "t2-s3", "summary": "הכוח השקול שווה למסה כפול התאוצה, והתאוצה בכיוון הכוח. מסה היא מידת ההתמדה של הגוף."}, {"id": "t2-s4", "title": "החוק השלישי של ניוטון: פעולה ותגובה", "anchor": "t2-s4", "summary": "כוחות באים בזוגות שווים והפוכים, שפועלים על שני גופים שונים ולכן אינם מתבטלים. כך מנוע רקטי מאיץ גם בריק."}, {"id": "t2-s5", "title": "כוחות היסוד וכוחות המגע", "anchor": "t2-s5", "summary": "בטבע ארבעה כוחות יסוד. כוחות המגע, כמו נורמל, מתיחות וחיכוך, הם ביטוי של הכוח האלקטרומגנטי. הכבידה חלשה מכולם, ובכל זאת שולטת במסלולים."}, {"id": "t2-s6", "title": "מסה ומשקל", "anchor": "t2-s6", "summary": "מסה היא תכונה של הגוף וקבועה בכל מקום. משקל הוא כוח הכבידה על הגוף, המסה כפול g, ומשתנה ממקום למקום."}]}, {"id": "t3", "title": "כבידה ונפילה חופשית", "anchor": "t3", "summary": "איך הכבידה פועלת: כל הגופים נופלים באותה תאוצה, חוק הכבידה, וכמה מהכבידה נשאר בגובה של לוויין. בסוף מתברר שמסלול הוא נפילה חופשית שמחטיאה את כדור הארץ.", "subs": [{"id": "t3-s1", "title": "תאוצת הכובד", "anchor": "t3-s1", "summary": "בלי אוויר כל הגופים נופלים באותה תאוצה, כבדים וקלים. ליד פני כדור הארץ תאוצת הכובד היא כ-9.81 מ'/ש²."}, {"id": "t3-s2", "title": "חוק הכבידה האוניברסלי", "anchor": "t3-s2", "summary": "כל שני גופים נמשכים בכוח שגדל עם המסות וקטן עם ריבוע המרחק בין המרכזים. מכאן שתאוצת הכובד אינה תלויה במסה של הגוף הנופל."}, {"id": "t3-s3", "title": "הכבידה בגובה לוויין", "anchor": "t3-s3", "summary": "מה שקובע הוא המרחק ממרכז כדור הארץ. בגובה של תחנת החלל נשארים 88% מהכבידה, ובגובה של לווייני התקשורת הרחוקים כ-2%."}, {"id": "t3-s4", "title": "נפילה חופשית וזריקה אופקית", "anchor": "t3-s4", "summary": "נפילה חופשית היא תנועה בהשפעת הכבידה בלבד, בכל כיוון. המהירות האופקית נשמרת, והכבידה משנה רק את המהירות האנכית."}, {"id": "t3-s5", "title": "מנפילה חופשית למסלול", "anchor": "t3-s5", "summary": "התותח של ניוטון: במהירות אופקית גדולה מספיק הקרקע מתעקלת ומתרחקת באותו קצב שבו הגוף נופל. מסלול הוא נפילה שמחטיאה, ולא נדרש בו מנוע."}, {"id": "t3-s6", "title": "חוסר משקל", "anchor": "t3-s6", "summary": "תחושת המשקל היא הכוח שהרצפה מפעילה. בנפילה חופשית משותפת הכוח הזה מתאפס, ולכן האסטרונאוטים מרחפים אף שהכבידה כמעט מלאה."}]}, {"id": "t4", "title": "תנועה מעגלית קצובה ותנועת לוויין", "anchor": "t4", "summary": "מה מעגל דורש ומה הכבידה נותנת: תאוצה צנטריפטלית, המהירות המסלולית וזמן המחזור. לוויין גבוה יותר נע לאט יותר, ובגובה אחד הוא נשאר מעל אותה נקודה.", "subs": [{"id": "t4-s1", "title": "תנועה מעגלית קצובה", "anchor": "t4-s1", "summary": "במעגל המהירות משיקה והתאוצה פונה אל המרכז. בלי כוח אל המרכז הגוף ממשיך בקו ישר לאורך המשיק."}, {"id": "t4-s2", "title": "תאוצה צנטריפטלית וכוח צנטריפטלי", "anchor": "t4-s2", "summary": "התאוצה אל המרכז שווה לריבוע המהירות חלקי הרדיוס. כוח שמאונך למהירות משנה רק את הכיוון שלה, ואצל לוויין זה תפקידה של הכבידה."}, {"id": "t4-s3", "title": "המהירות המסלולית", "anchor": "t4-s3", "summary": "כשהתאוצה שהמעגל דורש שווה לתאוצה שהכבידה נותנת מתקבלת המהירות המסלולית: שורש של GM חלקי r. המסה של הלוויין מצטמצמת."}, {"id": "t4-s4", "title": "זמן המחזור", "anchor": "t4-s4", "summary": "מסלול גבוה יותר הוא איטי יותר וארוך יותר, ולכן זמן המחזור גדל מהר עם הרדיוס: כ-93 דקות לתחנת החלל, כמעט 12 שעות ללווייני GPS."}, {"id": "t4-s5", "title": "לוויינים טבעיים ומלאכותיים", "anchor": "t4-s5", "summary": "לוויין הוא כל גוף שמקיף גוף אחר בהשפעת הכבידה. בגובה 35,786 ק\"מ זמן המחזור שווה לזמן הסיבוב של כדור הארץ: המסלול הגאוסטציונרי."}]}], "gloss": [{"he": "גודל פיזיקלי", "en": "Physical quantity", "short": "דבר שאפשר למדוד או לחשב, ושיש לו יחידת מידה מוסכמת: זמן בשניות, מסה בקילוגרמים, מרחק במטרים.", "anchor": "t1-s1"}, {"he": "סקלר", "en": "Scalar", "short": "גודל פיזיקלי שמספר אחד מתאר אותו עד הסוף, בלי כיוון. זמן, מסה וטמפרטורה הם סקלרים.", "anchor": "t1-s1"}, {"he": "וקטור", "en": "Vector", "short": "גודל פיזיקלי שיש לו גם גודל וגם כיוון במרחב. מציירים אותו כחץ. מיקום, מהירות, תאוצה וכוח הם וקטורים.", "anchor": "t1-s1"}, {"he": "גודל הווקטור", "en": "Magnitude", "short": "אורך החץ: סקלר שאומר 'כמה', בלי 'לאן'. גודל וקטור המיקום הוא מרחק, וגודל וקטור המהירות הוא גודל המהירות.", "anchor": "t1-s1"}, {"he": "חיבור וקטורים", "en": "Vector addition", "short": "מעתיקים את הזנב של וקטור אחד אל הראש של השני, ומותחים חץ מהזנב הראשון אל הראש האחרון.", "anchor": "t1-s2"}, {"he": "חיסור וקטורים", "en": "Vector subtraction", "short": "הופכים את כיוון הווקטור שמחסרים, ומחברים. כך מוצאים שינוי: העתק הוא חיסור מיקומים, ושינוי מהירות הוא חיסור מהירויות.", "anchor": "t1-s2"}, {"he": "מערכת צירים", "en": "Coordinate system", "short": "קבוצה של כיוונים מוסכמים, בדרך כלל שלושה צירים ניצבים x, y ו-z, שביחס אליהם כותבים וקטור במספרים.", "anchor": "t1-s3"}, {"he": "רכיבים", "en": "Components", "short": "המספרים שמתארים וקטור במערכת צירים: כמה ממנו הולך לאורך כל ציר. הם משתנים כשמסובבים את הצירים.", "anchor": "t1-s3"}, {"he": "כלל יד ימין", "en": "Right-hand rule", "short": "מסובבים את אצבעות יד ימין מהווקטור הראשון אל השני, והאגודל מראה את הכיוון השלישי. כך מוגדרת שלשה ימנית.", "anchor": "t1-s3"}, {"he": "נורמל למישור המסלול", "en": "Orbit normal", "short": "וקטור שמאונך למישור המסלול. הצד שאליו הוא מצביע נקבע בכלל יד ימין, מווקטור המיקום אל וקטור המהירות.", "anchor": "t1-s3"}, {"he": "קינמטיקה", "en": "Kinematics", "short": "התחום במכניקה שמתאר תנועה: מיקום, מהירות ותאוצה כפונקציה של הזמן, בלי לשאול מה גורם לתנועה.", "anchor": "t1-s4"}, {"he": "וקטור מיקום", "en": "Position vector", "short": "חץ מנקודת הראשית אל הגוף. אצל לוויין: ממרכז כדור הארץ אל הלוויין. גודלו הוא המרחק ממרכז כדור הארץ.", "anchor": "t1-s4"}, {"he": "העתק", "en": "Displacement", "short": "השינוי במיקום: המיקום החדש פחות הישן. וקטור בקו ישר מנקודת ההתחלה לנקודת הסיום, בלי קשר לדרך שנעשתה.", "anchor": "t1-s4"}, {"he": "מהירות", "en": "Velocity", "short": "קצב שינוי המיקום: העתק חלקי זמן. וקטור שכיוונו כיוון התנועה, משיק למסלול.", "anchor": "t1-s4"}, {"he": "גודל המהירות", "en": "Speed", "short": "הגודל של וקטור המהירות, בלי הכיוון: מה שמראה מד מהירות. אצל תחנת החלל כ-7.66 ק\"מ בשנייה.", "anchor": "t1-s4"}, {"he": "תנועה במהירות קבועה", "en": "Uniform motion", "short": "כשהמהירות קבועה בגודל ובכיוון, הגוף נע בקו ישר ומתקדם אותו העתק בכל שנייה.", "anchor": "t1-s4"}, {"he": "תאוצה", "en": "Acceleration", "short": "קצב שינוי המהירות. וקטור. כל שינוי במהירות הוא תאוצה: האצה, בלימה, וגם שינוי של הכיוון בלבד.", "anchor": "t1-s5"}, {"he": "כוח", "en": "Force", "short": "אינטראקציה בין שני גופים שיכולה לשנות את התנועה של גוף, כלומר לתת לו תאוצה. וקטור, נמדד בניוטון (N).", "anchor": "t2-s1"}, {"he": "הכוח השקול", "en": "Net force", "short": "סכום הווקטורים של כל הכוחות שפועלים על גוף. הגוף מאיץ כאילו פעל עליו רק הכוח הזה.", "anchor": "t2-s1"}, {"he": "התמדה (החוק הראשון של ניוטון)", "en": "Inertia · Newton's first law", "short": "גוף שהכוח השקול עליו אפס שומר על מהירותו: נשאר במנוחה, או ממשיך בקו ישר במהירות קבועה.", "anchor": "t2-s2"}, {"he": "החוק השני של ניוטון", "en": "Newton's second law", "short": "הכוח השקול שווה למסה כפול התאוצה, והתאוצה בכיוון הכוח. אותו כוח מאיץ פחות גוף שהמסה שלו גדולה יותר.", "anchor": "t2-s3"}, {"he": "החוק השלישי של ניוטון", "en": "Newton's third law", "short": "כשגוף אחד מפעיל כוח על גוף שני, השני מפעיל על הראשון כוח שווה בגודלו והפוך בכיוונו. הכוחות פועלים על גופים שונים.", "anchor": "t2-s4"}, {"he": "מסה", "en": "Mass", "short": "מידת ההתמדה של גוף: כמה כוח נדרש כדי לתת לו תאוצה. נמדדת בקילוגרמים, ואינה תלויה במקום שבו הגוף נמצא.", "anchor": "t2-s3"}, {"he": "משקל", "en": "Weight", "short": "כוח הכבידה שפועל על גוף: המסה כפול תאוצת הכובד במקום. נמדד בניוטון, ומשתנה ממקום למקום.", "anchor": "t2-s6"}, {"he": "ארבעת כוחות היסוד", "en": "Fundamental forces", "short": "כבידה, הכוח האלקטרומגנטי, הכוח הגרעיני החזק והכוח הגרעיני החלש. כל כוח מוכר הוא ביטוי של אחד מהם.", "anchor": "t2-s5"}, {"he": "כוחות מגע: נורמלי ומתיחות", "en": "Contact forces: normal force, tension", "short": "כוחות בין גופים שנוגעים זה בזה. הכוח הנורמלי מאונך למשטח; מתיחות היא משיכה של חבל. מקורם בכוח האלקטרומגנטי.", "anchor": "t2-s5"}, {"he": "תאוצת הכובד", "en": "Gravitational acceleration", "short": "התאוצה של גוף בנפילה חופשית. זהה לכל הגופים: כ-9.81 מ'/ש² ליד פני כדור הארץ, וקטנה עם ריבוע המרחק ממרכזו.", "anchor": "t3-s1"}, {"he": "חוק הכבידה האוניברסלי", "en": "Law of universal gravitation", "short": "כל שני גופים נמשכים זה לזה בכוח שגדל עם מכפלת המסות שלהם וקטן עם ריבוע המרחק בין המרכזים.", "anchor": "t3-s2"}, {"he": "חוק הריבוע ההפוך", "en": "Inverse-square law", "short": "תלות שבה גודל קטן עם ריבוע המרחק: במרחק כפול נשאר רבע, ובמרחק משולש נשארת תשיעית.", "anchor": "t3-s2"}, {"he": "נפילה חופשית", "en": "Free fall", "short": "תנועה של גוף שהכוח היחיד שפועל עליו הוא הכבידה. הגוף יכול לנוע גם כלפי מעלה או הצידה.", "anchor": "t3-s4"}, {"he": "מסלול", "en": "Orbit", "short": "הדרך של גוף שמקיף גוף אחר בנפילה חופשית: הוא נופל כל הזמן, ונע הצידה מהר מספיק כדי להחטיא.", "anchor": "t3-s5"}, {"he": "חוסר משקל", "en": "Weightlessness", "short": "המצב של גופים שנופלים יחד בנפילה חופשית: שום דבר לא לוחץ עליהם, והם מרחפים. הכבידה עדיין פועלת.", "anchor": "t3-s6"}, {"he": "תנועה מעגלית קצובה", "en": "Uniform circular motion", "short": "תנועה במעגל בגודל מהירות קבוע. המהירות משיקה למעגל, והתאוצה והכוח השקול פונים אל המרכז.", "anchor": "t4-s1"}, {"he": "תאוצה צנטריפטלית", "en": "Centripetal acceleration", "short": "התאוצה של גוף שנע במעגל. היא פונה אל מרכז המעגל, וגודלה ריבוע המהירות חלקי הרדיוס.", "anchor": "t4-s2"}, {"he": "כוח צנטריפטלי", "en": "Centripetal force", "short": "הכוח השקול שמחזיק גוף בתנועה מעגלית. הוא פונה אל מרכז המעגל. אצל לוויין, הכבידה ממלאת את התפקיד.", "anchor": "t4-s2"}, {"he": "מהירות מסלולית", "en": "Orbital velocity", "short": "המהירות שנדרשת כדי להישאר במסלול מעגלי ברדיוס נתון. היא קטנה ככל שהמסלול גבוה יותר, ואינה תלויה במסה של הלוויין.", "anchor": "t4-s3"}, {"he": "זמן מחזור", "en": "Orbital period", "short": "הזמן שנדרש ללוויין כדי להשלים הקפה אחת. במסלול מעגלי הוא נקבע לפי רדיוס המסלול בלבד, וגדל עם הגובה.", "anchor": "t4-s4"}, {"he": "לוויין", "en": "Satellite", "short": "גוף שמקיף גוף אחר בהשפעת הכבידה. יש לוויינים טבעיים, כמו הירח, ולוויינים מלאכותיים, שבני אדם הכניסו למסלול.", "anchor": "t4-s5"}, {"he": "מסלול גאוסטציונרי", "en": "Geostationary orbit (GEO)", "short": "מסלול מעגלי מעל קו המשווה, בגובה 35,786 ק\"מ. זמן המחזור בו שווה לזמן הסיבוב של כדור הארץ.", "anchor": "t4-s5"}, {"he": "מהירות מילוט", "en": "Escape velocity", "short": "המהירות הקטנה ביותר שבה גוף מתרחק מכוכב לכת בלי לחזור. גדולה פי שורש 2 מהמהירות המסלולית המעגלית באותו מרחק.", "anchor": "t4-s5"}]}, {"id": "apollo-02", "n": 2, "slug": "02-orbital-elements", "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "guiding_question": "איך מתארים מסלול שלם בשישה מספרים?", "book": "2.1 מושגים בסיסיים (הקפה, זמן מחזור); 2.2.1 מעגל ואליפסה; 2.2.2 חוקי קפלר; 2.2.4 צורת המסלול ופרמטרי קפלר; 2.2.5 וקטורים ופרופגטורים (TLE)", "built": true, "short": "גאומטריית מסלולים", "topics": [{"id": "t1", "title": "האליפסה: צורת המסלול", "anchor": "t1", "summary": "מהירות שונה מהמעגלית נותנת אליפסה שכדור הארץ באחד ממוקדיה. שני מספרים, a ו-e, קובעים את צורתה, ומהם נגזרות הפריגיאה והאפוגיאה.", "subs": [{"id": "t1-s1", "title": "ממעגל לאליפסה", "anchor": "t1-s1", "summary": "דחיפה קדימה לא מעלה את הלוויין למעגל גבוה יותר: היא מרימה את הצד הנגדי של המסלול, והלוויין חוזר לנקודת הדחיפה."}, {"id": "t1-s2", "title": "אליפסה ומוקדים, והחוק הראשון של קפלר", "anchor": "t1-s2", "summary": "אליפסה: סכום המרחקים משני מוקדים קבוע. המסלול הוא אליפסה, ומרכז כדור הארץ באחד המוקדים."}, {"id": "t1-s3", "title": "חצי הציר הראשי והאקסצנטריות", "anchor": "t1-s3", "summary": "a קובע את גודל המסלול. e = c/a קובעת כמה המוקד רחוק מהמרכז: 0 מעגל, קרוב ל-1 מוארך מאוד."}, {"id": "t1-s4", "title": "פריגיאה ואפוגיאה", "anchor": "t1-s4", "summary": "הנקודה הקרובה והרחוקה: a(1−e) ו-a(1+e) ממרכז כדור הארץ. גובה מתקבל אחרי שמחסירים את רדיוס כדור הארץ."}]}, {"id": "t2", "title": "חוקי קפלר: התנועה לאורך המסלול", "anchor": "t2", "summary": "שלושה חוקים: המסלול אליפסה, הלוויין מהיר ליד הפריגיאה ואיטי ליד האפוגיאה, וזמן המחזור תלוי רק ב-a.", "subs": [{"id": "t2-s1", "title": "שלושת חוקי קפלר", "anchor": "t2-s1", "summary": "קפלר מצא את החוקים מתצפיות, ב-1609 וב-1619. ניוטון הראה ב-1687 שהם נובעים מהכבידה, ולכן הם נכונים לכל לוויין."}, {"id": "t2-s2", "title": "החוק השני: שטחים שווים בזמנים שווים", "anchor": "t2-s2", "summary": "הקו מכדור הארץ אל הלוויין מכסה שטח שווה בכל פרק זמן שווה. לכן הלוויין מהיר כשהוא קרוב ואיטי כשהוא רחוק."}, {"id": "t2-s3", "title": "המהירות לאורך המסלול", "anchor": "t2-s3", "summary": "בפריגיאה הלוויין מהיר מהמהירות המעגלית שם ולכן מתרחק; באפוגיאה איטי ממנה ולכן נופל חזרה. רוב הזמן עובר ליד האפוגיאה."}, {"id": "t2-s4", "title": "הקפה, זמן מחזור והחוק השלישי", "anchor": "t2-s4", "summary": "ריבוע זמן המחזור פרופורציוני לחזקה השלישית של a. מסלול גדול פי 4 נותן הקפה ארוכה פי 8."}, {"id": "t2-s5", "title": "זמן המחזור תלוי רק ב-a", "anchor": "t2-s5", "summary": "שני מסלולים עם אותו a משלימים הקפה באותו זמן, יהיו עגולים או מוארכים. גם מסת הלוויין לא משנה."}]}, {"id": "t3", "title": "מישור המסלול במרחב", "anchor": "t3", "summary": "שתי זוויות קובעות את מישור המסלול: האינקלינציה i ביחס למשווה, ו-Ω, שמודדת לאן פונה קו הצמתים ביחס לכיוון קבוע בשמיים.", "subs": [{"id": "t3-s1", "title": "מישור המסלול", "anchor": "t3-s1", "summary": "המסלול שוכב במישור אחד שעובר דרך מרכז כדור הארץ, והמישור שומר על כיוונו בחלל."}, {"id": "t3-s2", "title": "אינקלינציה", "anchor": "t3-s2", "summary": "הזווית בין מישור המסלול למישור המשווה, מ-0° עד 180°. מתחת ל-90° המסלול פרוגרדי, מעל 90° רטרוגרדי, ב-90° קוטבי."}, {"id": "t3-s3", "title": "קו הצמתים והצומת העולה", "anchor": "t3-s3", "summary": "אותה אינקלינציה מתאימה לאינסוף מישורים. הצומת העולה, שבו הלוויין חוצה את המשווה צפונה, מסמן לאן המישור פונה."}, {"id": "t3-s4", "title": "Ω: הזווית אל הצומת העולה", "anchor": "t3-s4", "summary": "Ω נמדדת במישור המשווה, מזרחה, מכיוון קבוע בשמיים אל הצומת העולה. לא מגריניץ', כי כדור הארץ מסתובב והמישור לא."}]}, {"id": "t4", "title": "ששת האלמנטים המסלוליים", "anchor": "t4", "summary": "ω מכוון את האליפסה בתוך המישור והאנומליה מציבה את הלוויין עליה. שישה מספרים ותאריך מתארים הכול, והם שקולים למיקום ומהירות.", "subs": [{"id": "t4-s1", "title": "ארגומנט הפריגיאה", "anchor": "t4-s1", "summary": "ω: הזווית במישור המסלול, בכיוון התנועה, מהצומת העולה אל הפריגיאה. היא קובעת מעל איזה חלק של כדור הארץ נמצאת האפוגיאה."}, {"id": "t4-s2", "title": "האנומליה: איפה הלוויין עכשיו", "anchor": "t4-s2", "summary": "אנומליה אמיתית ν היא הזווית מהפריגיאה אל הלוויין. אנומליה ממוצעת M היא החלק מזמן המחזור שעבר, והיא גדלה בקצב קבוע."}, {"id": "t4-s3", "title": "השישה יחד", "anchor": "t4-s3", "summary": "a ו-e לצורה, i ו-Ω למישור, ω לכיוון במישור, והאנומליה למיקום, יחד עם ה-epoch: הרגע שבו המספרים נכונים."}, {"id": "t4-s4", "title": "וקטור מצב: אותו מידע בצורה אחרת", "anchor": "t4-s4", "summary": "מיקום ומהירות ברגע אחד הם שישה מספרים שקובעים את אותו מסלול. אפשר לעבור מהם לאלמנטים ובחזרה."}]}, {"id": "t5", "title": "TLE ופרופגטורים", "anchor": "t5", "summary": "TLE הוא שתי שורות שמכילות את האלמנטים ואת ה-epoch. פרופגטור מקדם אותם בזמן, והשגיאה שלו גדלה ככל שמתרחקים מה-epoch.", "subs": [{"id": "t5-s1", "title": "\"וקטורים\": סטים של אלמנטים", "anchor": "t5-s1", "summary": "קובץ מסלול מכיל שישה אלמנטים (או שקולים להם), epoch ומזהה של הלוויין."}, {"id": "t5-s2", "title": "TLE שדה אחרי שדה", "anchor": "t5-s2", "summary": "שורה 1: זיהוי, epoch ומקדמי גרר. שורה 2: i, Ω, e, ω, M ו-n."}, {"id": "t5-s3", "title": "התנועה הממוצעת", "anchor": "t5-s3", "summary": "ב-TLE אין a. יש n, מספר ההקפות ביממה, וממנו מחלצים את זמן המחזור ואת a בעזרת החוק השלישי."}, {"id": "t5-s4", "title": "פרופגטורים", "anchor": "t5-s4", "summary": "פרופגטור מקדם את האלמנטים בזמן לפי מודל פיזיקלי. הפשוט ביותר מזיז רק את האנומליה; TLE דורש את SGP4."}, {"id": "t5-s5", "title": "שגיאה שגדלה עם הזמן", "anchor": "t5-s5", "summary": "מה שהמודל לא יודע מצטבר, בעיקר לאורך המסלול. TLE טוב לימים ספורים, ולכן מעדכנים אותו כל הזמן."}]}], "gloss": [{"he": "אליפסה", "en": "Ellipse", "short": "עקומה סגורה: כל הנקודות שסכום המרחקים שלהן משתי נקודות קבועות, המוקדים, הוא אותו מספר.", "anchor": "t1-s2"}, {"he": "מוקד", "en": "Focus", "short": "אחת משתי הנקודות הקבועות שמגדירות אליפסה. מרכז כדור הארץ נמצא באחד המוקדים של מסלול הלוויין.", "anchor": "t1-s2"}, {"he": "החוק הראשון של קפלר", "en": "Kepler's first law", "short": "מסלול של לוויין הוא אליפסה, ומרכז כדור הארץ נמצא באחד המוקדים שלה, לא במרכזה.", "anchor": "t1-s2"}, {"he": "חצי הציר הראשי", "en": "Semi-major axis", "short": "a: חצי מאורך האליפסה, מהמרכז עד הקצה הרחוק. קובע את גודל המסלול. נמדד ממרכז כדור הארץ ולא מהקרקע.", "anchor": "t1-s3"}, {"he": "חצי הציר המשני", "en": "Semi-minor axis", "short": "b: חצי מרוחב האליפסה, מהמרכז עד הנקודה הקרובה אליו. נקבע מ-a ומהאקסצנטריות.", "anchor": "t1-s3"}, {"he": "אקסצנטריות", "en": "Eccentricity", "short": "e: מספר בלי יחידות שמתאר את צורת המסלול. 0 הוא מעגל, קרוב ל-1 הוא אליפסה מוארכת מאוד.", "anchor": "t1-s3"}, {"he": "פריגיאה", "en": "Perigee", "short": "הנקודה במסלול שבה הלוויין הכי קרוב לכדור הארץ. שם הוא גם הכי מהיר.", "anchor": "t1-s4"}, {"he": "אפוגיאה", "en": "Apogee", "short": "הנקודה במסלול שבה הלוויין הכי רחוק מכדור הארץ. שם הוא גם הכי איטי.", "anchor": "t1-s4"}, {"he": "החוק השני של קפלר", "en": "Kepler's second law", "short": "הקו מכדור הארץ אל הלוויין מכסה שטחים שווים בזמנים שווים. לכן הלוויין מהיר כשהוא קרוב ואיטי כשהוא רחוק.", "anchor": "t2-s2"}, {"he": "משוואת ויס-ויוה", "en": "Vis-viva equation", "short": "נוסחה למהירות הלוויין בכל נקודה במסלול, מתוך המרחק הנוכחי r וחצי הציר הראשי a.", "anchor": "t2-s3"}, {"he": "פרמטר הכבידה", "en": "Gravitational parameter", "short": "μ: המכפלה של קבוע הכבידה במסת כדור הארץ. מספר אחד שמסכם את עוצמת הכבידה של כדור הארץ.", "anchor": "t2-s3"}, {"he": "הקפה", "en": "Revolution", "short": "סיבוב שלם אחד של הלוויין סביב כדור הארץ, מנקודה במסלול ועד החזרה אליה.", "anchor": "t2-s4"}, {"he": "זמן מחזור", "en": "Orbital period", "short": "T: הזמן שלוקח ללוויין להשלים הקפה אחת. תלוי רק בחצי הציר הראשי a.", "anchor": "t2-s4"}, {"he": "החוק השלישי של קפלר", "en": "Kepler's third law", "short": "ריבוע זמן המחזור פרופורציוני לחזקה השלישית של חצי הציר הראשי. מסלול גדול פי 4, הקפה ארוכה פי 8.", "anchor": "t2-s4"}, {"he": "מישור המסלול", "en": "Orbital plane", "short": "המישור שבו שוכב המסלול כולו. הוא עובר דרך מרכז כדור הארץ ושומר על כיוונו בחלל.", "anchor": "t3-s1"}, {"he": "מישור המשווה", "en": "Equatorial plane", "short": "המישור שמכיל את קו המשווה ומאונך לציר הסיבוב של כדור הארץ. ביחס אליו מודדים את האינקלינציה.", "anchor": "t3-s1"}, {"he": "אינקלינציה (זווית נטייה)", "en": "Inclination", "short": "i: הזווית בין מישור המסלול למישור המשווה, מ-0° עד 180°. קובעת עד איזה קו רוחב המסלול מגיע.", "anchor": "t3-s2"}, {"he": "מסלול פרוגרדי", "en": "Prograde orbit", "short": "מסלול שבו הלוויין נע עם כיוון הסיבוב של כדור הארץ, ממערב למזרח. אינקלינציה קטנה מ-90°.", "anchor": "t3-s2"}, {"he": "מסלול רטרוגרדי", "en": "Retrograde orbit", "short": "מסלול שבו הלוויין נע נגד כיוון הסיבוב של כדור הארץ. אינקלינציה גדולה מ-90°.", "anchor": "t3-s2"}, {"he": "קו הצמתים", "en": "Line of nodes", "short": "קו החיתוך של מישור המסלול עם מישור המשווה. עובר דרך מרכז כדור הארץ ודרך שני הצמתים.", "anchor": "t3-s3"}, {"he": "הצומת העולה", "en": "Ascending node", "short": "הנקודה במסלול שבה הלוויין חוצה את מישור המשווה מדרום לצפון.", "anchor": "t3-s3"}, {"he": "נקודת האביב", "en": "Vernal equinox", "short": "כיוון קבוע בשמיים, במישור המשווה, שממנו מודדים את Ω. לא מסתובב עם כדור הארץ.", "anchor": "t3-s4"}, {"he": "RAAN (הזווית Ω)", "en": "Right Ascension of the Ascending Node", "short": "Ω: הזווית במישור המשווה, מזרחה, מנקודת האביב אל הצומת העולה. קובעת לאן פונה מישור המסלול.", "anchor": "t3-s4"}, {"he": "ארגומנט הפריגיאה", "en": "Argument of perigee", "short": "ω: הזווית במישור המסלול, בכיוון התנועה, מהצומת העולה אל הפריגיאה. קובעת לאן האליפסה פונה בתוך המישור.", "anchor": "t4-s1"}, {"he": "אנומליה אמיתית", "en": "True anomaly", "short": "ν: הזווית במרכז כדור הארץ, בכיוון התנועה, מהפריגיאה אל הלוויין. אומרת איפה הלוויין נמצא על המסלול.", "anchor": "t4-s2"}, {"he": "אנומליה ממוצעת", "en": "Mean anomaly", "short": "M: החלק מזמן המחזור שעבר מאז הפריגיאה, כזווית. שעון שמתקדם בקצב קבוע, 360° בכל הקפה.", "anchor": "t4-s2"}, {"he": "משוואת קפלר", "en": "Kepler's equation", "short": "הקשר בין האנומליה הממוצעת M לבין זווית העזר E, שממנה מקבלים את מקום הלוויין. נפתרת בניחוש ותיקון.", "anchor": "t4-s2"}, {"he": "epoch (זמן הייחוס)", "en": "Epoch", "short": "התאריך והשעה שבהם האלמנטים נכונים. בלי epoch ידוע המסלול, אבל לא איפה הלוויין נמצא עליו.", "anchor": "t4-s2"}, {"he": "האלמנטים המסלוליים (פרמטרי קפלר)", "en": "Orbital elements", "short": "שישה מספרים שמתארים מסלול ואת מקום הלוויין עליו: a, e, i, Ω, ω והאנומליה.", "anchor": "t4-s3"}, {"he": "וקטור מצב", "en": "State vector", "short": "המיקום והמהירות של הלוויין ברגע נתון: שלושה ועוד שלושה מספרים. קובע את אותו מסלול כמו ששת האלמנטים.", "anchor": "t4-s4"}, {"he": "סט אלמנטים (\"וקטור\")", "en": "Element set", "short": "רשומה שמתארת מסלול של עצם אחד: ששת האלמנטים, ה-epoch ומזהה. בספר הקורס היא נקראת \"וקטור\".", "anchor": "t5-s1"}, {"he": "מספר קטלוגי", "en": "Catalog number", "short": "מספר סידורי שניתן לכל עצם במעקב, ונשאר איתו. לתחנת החלל: 25544.", "anchor": "t5-s1"}, {"he": "TLE", "en": "Two-Line Element set", "short": "סט אלמנטים בשתי שורות של 69 תווים. בראשונה זיהוי, epoch וגרר. בשנייה i, Ω, e, ω, M ו-n.", "anchor": "t5-s2"}, {"he": "B* (מקדם הגרר)", "en": "B-star drag term", "short": "מספר ב-TLE שאומר כמה חזק הגרר האטמוספרי משפיע על העצם. הפרופגטור SGP4 משתמש בו.", "anchor": "t5-s2"}, {"he": "OMM", "en": "Orbit Mean-elements Message", "short": "פורמט חדש יותר לסט אלמנטים. אותם מספרים כמו ב-TLE, כל אחד ליד השם שלו, בלי הגבלת ספרות.", "anchor": "t5-s2"}, {"he": "תנועה ממוצעת", "en": "Mean motion", "short": "n: מספר ההקפות שהלוויין משלים ביממה. זמן המחזור בדקות הוא 1,440 חלקי n.", "anchor": "t5-s3"}, {"he": "פרופגטור", "en": "Propagator", "short": "אלגוריתם שמקדם סט אלמנטים בזמן, מה-epoch אל הרגע המבוקש, לפי מודל של הכוחות שפועלים על הלוויין.", "anchor": "t5-s4"}, {"he": "SGP4", "en": "Simplified General Perturbations 4", "short": "הפרופגטור שמתאים ל-TLE. מודל מהיר שכולל את פחיסות כדור הארץ ואת הגרר.", "anchor": "t5-s4"}]}, {"id": "apollo-03", "n": 3, "slug": "03-ground-track-and-passes", "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "guiding_question": "מתי הלוויין עובר מעליי, ולכמה זמן?", "book": "2.1 מושגים (חליפה, דממה, יעף, יום ולילה לווייני); 2.2.3 המסלול ביחס לקרקע (נדיר, זניט, off-nadir, עקבת קרקע, קווי אורך ורוחב, טווח קשר); 2.3.1 סדרות של חליפות; 2.3.2 תקופות אור וחושך", "built": true, "short": "המסלול ביחס לקרקע", "topics": [{"id": "t1", "title": "נדיר, זניט ועקבת הקרקע", "anchor": "t1", "summary": "איפה הלוויין נמצא ביחס לקרקע: הנדיר, הזניט ונקודת תת-הלוויין. הקו שהנקודה הזאת משרטטת הוא עקבת הקרקע, והנטייה קובעת עד איזה קו רוחב היא מגיעה.", "subs": [{"id": "t1-s1", "title": "נדיר, זניט ונקודת תת-הלוויין", "anchor": "t1-s1", "summary": "הנדיר הוא הכיוון מהלוויין ישר למטה, אל מרכז כדור הארץ. הזניט הוא הכיוון מהצופה ישר למעלה. נקודת תת-הלוויין היא המקום שבו הנדיר פוגש את הקרקע."}, {"id": "t1-s2", "title": "קווי אורך ורוחב", "anchor": "t1-s2", "summary": "כל מקום על כדור הארץ מתואר בשני מספרים: קו רוחב, מקו המשווה צפונה או דרומה, וקו אורך, מגריניץ' מזרחה או מערבה."}, {"id": "t1-s3", "title": "עקבת הקרקע", "anchor": "t1-s3", "summary": "עקבת הקרקע היא הקו שנקודת תת-הלוויין משרטטת. מסלול מעגלי נטוי נראה על מפה שטוחה כמו גל, כי המפה פורשת את הכדור."}, {"id": "t1-s4", "title": "הנטייה ותחום קווי הרוחב", "anchor": "t1-s4", "summary": "העקבה מגיעה צפונה ודרומה בדיוק עד קו רוחב ששווה לנטייה. במסלול נסוג, עד 180 פחות הנטייה. רק נטייה של 90 מעלות עוברת מעל הקטבים."}]}, {"id": "t2", "title": "סיבוב כדור הארץ והזזת העקבה", "anchor": "t2", "summary": "המסלול קבוע במרחב וכדור הארץ מסתובב מתחתיו. לכן כל הקפה חוצה את קו המשווה מערבה מקודמתה, בשיעור שתלוי רק בזמן המחזור.", "subs": [{"id": "t2-s1", "title": "כדור הארץ מסתובב מתחת למסלול", "anchor": "t2-s1", "summary": "מישור המסלול כמעט קבוע ביחס לכוכבים, וכדור הארץ מסתובב בתוכו מזרחה. מנקודת המבט של הקרקע, העקבה זזה מערבה מהקפה להקפה."}, {"id": "t2-s2", "title": "גודל ההזזה: זמן המחזור והיממה הכוכבית", "anchor": "t2-s2", "summary": "ההזזה שווה ל-360 מעלות כפול זמן המחזור חלקי היממה הכוכבית, 23 שעות ו-56 דקות. אצל תחנת החלל: כ-23 מעלות, שהן כ-2,600 ק\"מ על קו המשווה."}, {"id": "t2-s3", "title": "הקפות ביממה וצורת העקבה", "anchor": "t2-s3", "summary": "לוויין נמוך משלים 14 עד 16 הקפות ביממה. ככל שהמסלול גבוה, ההקפות מתמעטות וההזזה גדלה, עד לוויין גאוסטציונרי שהעקבה שלו היא נקודה."}]}, {"id": "t3", "title": "תחום הכיסוי וזווית ההגבהה", "anchor": "t3", "summary": "כמה מכדור הארץ הלוויין רואה ברגע נתון, ומאיפה רואים אותו: האופק, תחום הכיסוי, זווית ההגבהה, הטווח ותחום התקשורת של תחנת קרקע.", "subs": [{"id": "t3-s1", "title": "האופק של הלוויין ותחום הכיסוי", "anchor": "t3-s1", "summary": "לוויין רואה רק כיפה שהאופק תוחם. מגובה 420 ק\"מ רדיוס הכיפה כ-2,250 ק\"מ, שהם 3 אחוזים מפני כדור הארץ. גם מגובה גאוסטציונרי רואים רק 42 אחוזים."}, {"id": "t3-s2", "title": "זווית ההגבהה והטווח", "anchor": "t3-s2", "summary": "זווית ההגבהה היא גובה הלוויין מעל האופק של הצופה, מ-0 באופק עד 90 בזניט. הטווח הוא המרחק בקו ישר, והוא גדל מאוד כשהלוויין נמוך באופק."}, {"id": "t3-s3", "title": "זווית הגבהה מינימלית", "anchor": "t3-s3", "summary": "קרוב לאופק הקשר חלש ומוסתר, ולכן תחנה עובדת רק מעל זווית מינימלית, לרוב 5 עד 10 מעלות. הוויתור הזה מקטין מאוד את התחום."}, {"id": "t3-s4", "title": "תחום התקשורת של תחנת קרקע", "anchor": "t3-s4", "summary": "תחנת קרקע רואה את הלוויין רק כשנקודת תת-הלוויין נמצאת בתוך עיגול סביבה. על מפה שטוחה העיגול נמתח ככל שהתחנה קרובה לקוטב."}]}, {"id": "t4", "title": "חליפה, דממה ויעף", "anchor": "t4", "summary": "מתי יש קשר עם הלוויין, לכמה זמן וכמה פעמים ביום: החליפה והדממה, מהלך החליפה, היעף מעל מטרה, וסדרות של חליפות.", "subs": [{"id": "t4-s1", "title": "חליפה ודממה", "anchor": "t4-s1", "summary": "חליפה היא פרק הזמן שבו הלוויין בתחום התקשורת של התחנה. כל השאר הוא דממה. בלוויין נמוך, חליפה נמשכת דקות ודממה נמשכת שעה וחצי או יותר."}, {"id": "t4-s2", "title": "מהלך החליפה: גובה שיא, משך וטווח", "anchor": "t4-s2", "summary": "גובה השיא נקבע לפי מרחק העקבה מהתחנה. חליפה דרך הזניט היא הארוכה ביותר, כעשר דקות. הטווח יורד עד השיא ועולה שוב."}, {"id": "t4-s3", "title": "יעף", "anchor": "t4-s3", "summary": "יעף הוא מעבר של הלוויין מעל מטרה, שבו הוא מבצע את המשימה שלו, למשל צילום. היעף והחליפה קורים בדרך כלל במקומות ובזמנים שונים."}, {"id": "t4-s4", "title": "סדרות של חליפות", "anchor": "t4-s4", "summary": "חליפות מגיעות בסדרות של הקפות עוקבות, ואחריהן דממה ארוכה. מספר החליפות ביממה תלוי בגובה המסלול, בנטייה ובקו הרוחב של התחנה."}]}, {"id": "t5", "title": "יום ולילה לווייני ותקופות אור", "anchor": "t5", "summary": "מתי הלוויין באור השמש ומתי בצל כדור הארץ, מתי הקרקע שמתחתיו מוארת, ואיך שעת החליפות נודדת ויוצרת תקופות אור ותקופות חושך.", "subs": [{"id": "t5-s1", "title": "יום לווייני, לילה לווייני וליקוי", "anchor": "t5-s1", "summary": "בכל הקפה הלוויין עובר באור השמש ואחר כך בצל כדור הארץ. במסלול נמוך, הצל נמשך עד כ-36 דקות מתוך כ-93."}, {"id": "t5-s2", "title": "הליקוי, הגובה וכיוון השמש", "anchor": "t5-s2", "summary": "ככל שהמסלול גבוה, חלק קטן יותר ממנו בצל. הליקוי תלוי גם בזווית שבין השמש למישור המסלול, ויש מסלולים שנשארים באור שבועות."}, {"id": "t5-s3", "title": "תאורת הלוויין ותאורת הקרקע", "anchor": "t5-s3", "summary": "אור על הלוויין ואור על הקרקע שמתחתיו הם שני דברים נפרדים. אחרי השקיעה הקרקע כבר חשוכה והלוויין עדיין מואר, ולכן רואים אותו בעין."}, {"id": "t5-s4", "title": "תקופות אור, חושך ושיא אור", "anchor": "t5-s4", "summary": "השעה המקומית של החליפות נודדת מיום ליום. לכן יש תקופות שבהן היעפים באור ותקופות שבהן הם בחושך, אלא אם המסלול תוכנן לשעה קבועה."}]}], "gloss": [{"he": "נדיר", "en": "Nadir", "short": "הכיוון מהלוויין ישר למטה, אל מרכז כדור הארץ. זה גם הקו הקצר ביותר מהלוויין אל הקרקע.", "anchor": "t1-s1"}, {"he": "זניט", "en": "Zenith", "short": "הכיוון מצופה על הקרקע ישר למעלה, הרחק ממרכז כדור הארץ. לכל צופה זניט משלו.", "anchor": "t1-s1"}, {"he": "נקודת תת-הלוויין", "en": "Sub-satellite point", "short": "הנקודה על פני כדור הארץ שנמצאת בדיוק מתחת ללוויין: המקום שבו הנדיר פוגש את הקרקע.", "anchor": "t1-s1"}, {"he": "זווית מהנדיר", "en": "Off-nadir angle", "short": "הזווית בין הכיוון שאליו הלוויין מסתכל לבין הנדיר. אפס מעלות פירושו הסתכלות ישר למטה.", "anchor": "t1-s1"}, {"he": "קו רוחב", "en": "Latitude", "short": "המרחק הזוויתי של מקום מקו המשווה, צפונה או דרומה: 0° על קו המשווה, 90° בקטבים.", "anchor": "t1-s2"}, {"he": "קו אורך", "en": "Longitude", "short": "המרחק הזוויתי של מקום מקו גריניץ', מזרחה או מערבה, עד 180° לכל צד.", "anchor": "t1-s2"}, {"he": "עקבת קרקע", "en": "Ground track", "short": "הקו שנקודת תת-הלוויין משרטטת על פני כדור הארץ כשהלוויין נע. נקראת גם עקבה קרקעית.", "anchor": "t1-s3"}, {"he": "נטייה", "en": "Inclination", "short": "הזווית בין מישור המסלול למישור קו המשווה. אחד מששת הפרמטרים של המסלול, מסומן i.", "anchor": "t1-s4"}, {"he": "מסלול נסוג", "en": "Retrograde orbit", "short": "מסלול שנטייתו גדולה מ-90°. הלוויין נע בו מערבה, נגד כיוון הסיבוב של כדור הארץ.", "anchor": "t1-s4"}, {"he": "הקפה", "en": "Revolution", "short": "סיבוב שלם אחד של הלוויין במסלול שלו. בסופה הוא חוזר לאותה נקודה בחלל, לא מעל אותה נקודה בקרקע.", "anchor": "t2-s1"}, {"he": "הזזת העקבה מערבה", "en": "Westward shift", "short": "כל הקפה משרטטת עקבת קרקע מערבית לקודמתה, כי כדור הארץ מסתובב מזרחה מתחת למסלול.", "anchor": "t2-s1"}, {"he": "זמן מחזור", "en": "Orbital period", "short": "הזמן שנדרש ללוויין להשלים הקפה אחת, מסומן T. הוא נקבע מגובה המסלול: כ-93 דקות בגובה 420 ק\"מ.", "anchor": "t2-s2"}, {"he": "יממה כוכבית", "en": "Sidereal day", "short": "הזמן שבו כדור הארץ משלים סיבוב אחד ביחס לכוכבים: 23 שעות, 56 דקות ו-4 שניות.", "anchor": "t2-s2"}, {"he": "ההזזה בכל הקפה", "en": "Shift per revolution", "short": "הזווית שכדור הארץ מסתובב בזמן הקפה אחת: 360° כפול זמן המחזור, חלקי היממה הכוכבית.", "anchor": "t2-s2"}, {"he": "נדידת מישור המסלול", "en": "Nodal precession", "short": "מישור המסלול אינו קבוע לגמרי במרחב: הוא מסתובב לאט סביב ציר כדור הארץ. בתחנת החלל, כ-5° ביום מערבה.", "anchor": "t2-s2"}, {"he": "אופק", "en": "Horizon", "short": "הקו שמעבר לו כדור הארץ מסתיר. לצופה על הקרקע: הגבול בין שמיים לקרקע. ללוויין: שפת החלק של כדור הארץ שהוא רואה.", "anchor": "t3-s1"}, {"he": "תחום הכיסוי", "en": "Footprint", "short": "החלק של פני כדור הארץ שהלוויין רואה ברגע נתון: כיפה עגולה סביב נקודת תת-הלוויין, עד האופק שלו.", "anchor": "t3-s1"}, {"he": "רדיוס תחום הכיסוי", "en": "Footprint radius", "short": "הזווית, ממרכז כדור הארץ, בין נקודת תת-הלוויין לאופק של הלוויין. היא תלויה רק בגובה המסלול.", "anchor": "t3-s1"}, {"he": "זווית הגבהה", "en": "Elevation angle", "short": "הזווית שבה צופה רואה את הלוויין מעל האופק שלו: 0° על האופק, 90° בזניט.", "anchor": "t3-s2"}, {"he": "טווח", "en": "Slant range", "short": "המרחק בקו ישר בין הצופה ללוויין. הוא שווה לגובה המסלול כשהלוויין בזניט, וגדל פי כמה כשהוא על האופק.", "anchor": "t3-s2"}, {"he": "זווית הגבהה מינימלית", "en": "Minimum elevation", "short": "זווית ההגבהה הנמוכה ביותר שבה תחנה עובדת מול לוויין, לרוב 5° עד 10°. מתחתיה הקשר לא אמין.", "anchor": "t3-s3"}, {"he": "תחום התקשורת", "en": "Station coverage circle", "short": "העיגול שסביב תחנת קרקע: כשנקודת תת-הלוויין נמצאת בתוכו, התחנה רואה את הלוויין מעל ההגבהה המינימלית.", "anchor": "t3-s4"}, {"he": "חליפה", "en": "Pass", "short": "החלק בהקפה שבו הלוויין נמצא בתחום התקשורת של תחנת הקרקע, ואפשר לתקשר איתו.", "anchor": "t4-s1"}, {"he": "דממה", "en": "Silence (out of contact)", "short": "כל הזמן שבו הלוויין נמצא מחוץ לתחום התקשורת של התחנה, ואין איתו קשר.", "anchor": "t4-s1"}, {"he": "גובה שיא", "en": "Maximum elevation", "short": "זווית ההגבהה הגבוהה ביותר שהלוויין מגיע אליה בחליפה אחת. היא נקבעת מהמרחק בין עקבת הקרקע לתחנה.", "anchor": "t4-s2"}, {"he": "חליפת זניט", "en": "Zenith pass", "short": "חליפה שבה הלוויין עובר בדיוק מעל התחנה, דרך הזניט שלה. זו החליפה הארוכה והקרובה ביותר.", "anchor": "t4-s2"}, {"he": "משך חליפה", "en": "Pass duration", "short": "הזמן שהלוויין נמצא בתחום התקשורת בחליפה אחת. תלוי בזמן המחזור, בגודל התחום ובמרחק העקבה מהתחנה.", "anchor": "t4-s2"}, {"he": "יעף", "en": "Imaging pass", "short": "החלק בהקפה שבו הלוויין עובר ליד המטרה ומצלם אותה. הוא לא חייב לקרות בזמן חליפה.", "anchor": "t4-s3"}, {"he": "סדרת חליפות", "en": "Series of passes", "short": "כמה חליפות בהקפות רצופות מעל אותה תחנה. נוצרת כי העקבה זזה מערבה ונשארת כמה הקפות בתוך תחום התקשורת.", "anchor": "t4-s4"}, {"he": "דממה קצרה ודממה ארוכה", "en": "Short and long silence", "short": "דממה קצרה מפרידה בין חליפות באותה סדרה, כהקפה אחת. דממה ארוכה מפרידה בין סדרות, ונמשכת שעות.", "anchor": "t4-s4"}, {"he": "יום לווייני ולילה לווייני", "en": "Satellite day and night", "short": "יום לווייני הוא החלק בהקפה שבו הלוויין מואר בשמש. לילה לווייני הוא החלק שבו הוא בצל כדור הארץ.", "anchor": "t5-s1"}, {"he": "ליקוי", "en": "Eclipse", "short": "הזמן שבו הלוויין נמצא בצל כדור הארץ ולא מקבל אור שמש. שם נוסף ללילה הלווייני.", "anchor": "t5-s1"}, {"he": "חלק ההקפה שבצל", "en": "Eclipse fraction", "short": "החלק מכל הקפה שהלוויין מבלה בצל כדור הארץ. הוא קטן כשהמסלול גבוה יותר וכשמישור המסלול נוטה אל מול השמש.", "anchor": "t5-s2"}, {"he": "זווית β", "en": "Beta angle", "short": "הזווית בין כיוון השמש למישור המסלול. כשהיא אפס הליקוי ארוך ביותר, וכשהיא גדולה הוא מתקצר ונעלם.", "anchor": "t5-s2"}, {"he": "קו הדמדומים", "en": "Terminator", "short": "הקו על פני כדור הארץ שמפריד בין הצד המואר לצד החשוך. מי שעומד עליו רואה זריחה או שקיעה.", "anchor": "t5-s3"}, {"he": "תקופת חושך", "en": "Dark period", "short": "ימים שבהם כל החליפות בסדרה של הלוויין מעל מקום מסוים קורות בלילה. בסדרה הזאת אין צילום באור נראה.", "anchor": "t5-s4"}, {"he": "תקופת אור", "en": "Light period", "short": "ימים שבהם לפחות חליפה אחת בסדרה של הלוויין מעל מקום מסוים קורית באור יום, ואפשר לצלם אותו באור נראה.", "anchor": "t5-s4"}, {"he": "תקופת שיא אור", "en": "Peak light period", "short": "ימים שבהם כל החליפות בסדרה של הלוויין מעל מקום מסוים קורות באור יום.", "anchor": "t5-s4"}]}, {"id": "apollo-04", "n": 4, "slug": "04-orbit-types", "title": "סוגי מסלולים והתאמתם למשימה", "guiding_question": "איך בוחרים מסלול למשימה?", "book": "2.3.3 גאוסטציונרי; 2.3.4 מולניה; 2.3.5 LEO קוטבי; 2.3.6 הליוסינכרוני; 2.3.7 LEO נטוי וקונסטלציות; 2.3.8 מסלול קפוא ומסלול נעול", "built": true, "short": "סוגי מסלולים והתאמתם למשימה", "topics": [{"id": "t1", "title": "סיווג מסלולים לפי גובה: LEO, MEO, GEO ו-HEO", "anchor": "t1", "summary": "הגובה הוא ההחלטה הראשונה. גבוה רואה יותר ולאורך זמן; נמוך רואה חד יותר, מקבל אות חזק יותר ועונה מהר יותר. מכאן ארבע המשפחות.", "subs": [{"id": "t1-s1", "title": "המשימה קובעת את המסלול", "anchor": "t1-s1", "summary": "ארבע שאלות של כל משימה: מה לראות, באיזה פירוט, כל כמה זמן ומאיפה. לוויין נמוך אחד לא עונה על כולן."}, {"id": "t1-s2", "title": "מה הגובה נותן: שטח כיסוי וזמן", "anchor": "t1-s2", "summary": "מגובה 420 ק\"מ רואים 3% מכדור הארץ, מהגובה הגאוסטציונרי 42%, ולעולם לא חצי. ככל שעולים, ההקפה מתארכת."}, {"id": "t1-s3", "title": "מה הגובה עולה: מרחק", "anchor": "t1-s3", "summary": "מרחק גדול פי עשרה: פרט גס פי עשרה, אות חלש פי מאה, השהיה ארוכה פי עשרה."}, {"id": "t1-s4", "title": "ארבע המשפחות: LEO, MEO, GEO ו-HEO", "anchor": "t1-s4", "summary": "הגבולות המקובלים, מי נמצא איפה, ולמה HEO הוא צורה של מסלול ולא גובה."}]}, {"id": "t2", "title": "מסלול גאוסינכרוני ומסלול גאוסטציונרי", "anchor": "t2", "summary": "זמן מחזור של יממה כוכבית, מסלול מעגלי ונטייה אפס: הלוויין נשאר מעל נקודה אחת על קו המשווה. המחיר: מרחק גדול, וצפון רחוק שכמעט לא נראה.", "subs": [{"id": "t2-s1", "title": "לוויין שמקיף בקצב של כדור הארץ", "anchor": "t2-s1", "summary": "בגובה 35,786 ק\"מ ההקפה נמשכת יממה כוכבית, והלוויין נשאר מעל אותו קו אורך."}, {"id": "t2-s2", "title": "שלושת התנאים, וגאוסינכרוני מול גאוסטציונרי", "anchor": "t2-s2", "summary": "בלי נטייה אפס ובלי מסלול מעגלי הלוויין מצייר ספרה 8 מעל הקרקע. לכן לוויין עומד רק מעל קו המשווה."}, {"id": "t2-s3", "title": "מה רואים מ-GEO, ומה לא", "anchor": "t2-s3", "summary": "42% מכדור הארץ מלוויין אחד. בצפון הרחוק הלוויין צמוד לאופק, ומעבר לקו רוחב 81° הוא נעלם. שלושה לוויינים לא מכסים את הקטבים."}, {"id": "t2-s4", "title": "חגורה אחת לכולם", "anchor": "t2-s4", "summary": "רק מעגל אחד מתאים. ITU מתאם עמדות ותדרים, וכ-580 לוויינים פעילים חולקים אותו."}]}, {"id": "t3", "title": "מסלולים אליפטיים גבוהים: מולניה, טונדרה ו-QZSS", "anchor": "t3", "summary": "אליפסה מוארכת שהאפוגיאה שלה מעל הצפון: הלוויין מתעכב שם שעות, ושלושה לוויינים נותנים כיסוי רציף למקומות ש-GEO לא משרת.", "subs": [{"id": "t3-s1", "title": "להתעכב במקום לעמוד", "anchor": "t3-s1", "summary": "חוק השטחים: לוויין באליפסה מוארכת נע לאט כשהוא רחוק, ולכן מבלה את רוב זמנו ליד האפוגיאה."}, {"id": "t3-s2", "title": "מסלול מולניה", "anchor": "t3-s2", "summary": "12 שעות, 63.4°, אפוגיאה של כ-39,700 ק\"מ מעל הצפון. כל לוויין משרת כשמונה שעות ביממה, ושלושה נותנים כיסוי רציף."}, {"id": "t3-s3", "title": "למה דווקא 63.4°: הנטייה הקריטית", "anchor": "t3-s3", "summary": "רק בנטייה הזאת האפוגיאה נשארת מעל הצפון. בכל נטייה אחרת היא נודדת, ותוך שנים אחדות מגיעה לדרום."}, {"id": "t3-s4", "title": "המחיר, והמשפחה: טונדרה ו-QZSS", "anchor": "t3-s4", "summary": "אנטנות עוקבות, מרחק משתנה וחגורות קרינה. לצידו: מסלולים בני יממה שמציירים 8 מעל אזור אחד."}]}, {"id": "t4", "title": "מסלול קוטבי ומסלול הליוסינכרוני", "anchor": "t4", "summary": "מישור שעובר מעל הקטבים סורק את כל כדור הארץ. מישור שמסתובב במעלה ביום, יחד עם השמש, שומר על שעה מקומית קבועה ועל אותה תאורה.", "subs": [{"id": "t4-s1", "title": "נטייה וכיסוי: המסלול הקוטבי", "anchor": "t4-s1", "summary": "הלוויין מגיע עד קו רוחב ששווה לנטייה שלו. בנטייה של 90° כדור הארץ כולו עובר מתחתיו."}, {"id": "t4-s2", "title": "הבעיה: השעה המקומית נודדת", "anchor": "t4-s2", "summary": "מישור קבוע במרחב פוגש את השמש בזווית שמשתנה: כארבע דקות ביום, 24 שעות בשנה."}, {"id": "t4-s3", "title": "מסלול הליוסינכרוני", "anchor": "t4-s3", "summary": "נטייה של כ-98° מסובבת את המישור מזרחה במעלה ביום, בקצב של השמש. הנטייה המדויקת תלויה בגובה."}, {"id": "t4-s4", "title": "איזו שעה לבחור", "anchor": "t4-s4", "summary": "סביב 10:30 לצילום אופטי. 6:00 או 18:00, מסלול דמדומים, למכ\"ם ולאור שמש כמעט רציף על הלוויין."}]}, {"id": "t5", "title": "מסלול נעול (עקבה חוזרת) ומסלול קפוא", "anchor": "t5", "summary": "מספר שלם של הקפות במספר שלם של ימים נועל את העקבה. פריגיאה שלא נודדת מקפיאה את הגובה. יחד: אותה זווית, אותו אור, אותו גובה.", "subs": [{"id": "t5-s1", "title": "מסלול נעול: העקבה חוזרת על עצמה", "anchor": "t5-s1", "summary": "143 הקפות ב-10 ימים, והעקבה חוזרת לאותו מקום. קילומטר אחד בגובה שובר את הנעילה."}, {"id": "t5-s2", "title": "מרווח העקבות: ביקור תכוף מול רשת צפופה", "anchor": "t5-s2", "summary": "המרווח בקו המשווה הוא היקף כדור הארץ חלקי מספר ההקפות במחזור. מחזור קצר משאיר חורים בין העקבות."}, {"id": "t5-s3", "title": "מסלול קפוא", "anchor": "t5-s3", "summary": "אקסצנטריות של כאלפית ופריגיאה מעל הקוטב הצפוני: הלוויין עובר מעל כל מקום תמיד באותו גובה."}]}, {"id": "t6", "title": "מסלול נטוי, קונסטלציות ובחירת מסלול", "anchor": "t6", "summary": "נטייה שמתאימה לאזור נותנת יותר חליפות. כשלוויין אחד לא מספיק בונים קונסטלציה: מישורים, לוויינים בכל מישור וגובה. לסיום: מהדרישות אל המסלול.", "subs": [{"id": "t6-s1", "title": "מסלול LEO נטוי", "anchor": "t6-s1", "summary": "לוויין מבלה את רוב זמנו סמוך לקו הרוחב המרבי שלו. נטייה מעט מעל קו הרוחב של האתר נותנת הכי הרבה חליפות."}, {"id": "t6-s2", "title": "תקופות אור וחושך, וקונסטלציה ראשונה", "anchor": "t6-s2", "summary": "מישור נטוי נודד ביחס לשמש, ולכן לאתר יש תקופות אור וחושך. שני מישורים משלימים זה את זה."}, {"id": "t6-s3", "title": "קונסטלציה לכיסוי רציף", "anchor": "t6-s3", "summary": "מישורים, לוויינים בכל מישור וגובה: כמה צריך כדי שלא יישאר חור בכיסוי."}, {"id": "t6-s4", "title": "קונסטלציות ב-2026", "anchor": "t6-s4", "summary": "שלושה לוויינים ב-GEO, עשרות ב-MEO, אלפים ב-LEO. מה קונים באלפי לוויינים."}, {"id": "t6-s5", "title": "מהמשימה אל המסלול", "anchor": "t6-s5", "summary": "ארבע השאלות של נושא 1, והפעם עם כל הקטלוג ביד: טבלת החלטה אחת."}]}], "gloss": [{"he": "דרישות משימה", "en": "Mission requirements", "short": "מה שהמשימה צריכה מהלוויין: מה לראות, באיזה פירוט, כל כמה זמן ומאיפה. מהן נגזר המסלול.", "anchor": "t1-s1"}, {"he": "שטח כיסוי", "en": "Footprint", "short": "האזור על פני כדור הארץ שממנו הלוויין נראה מעל האופק ברגע נתון. גדל עם הגובה, אבל תמיד קטן מחצי כדור.", "anchor": "t1-s2"}, {"he": "החלק הנראה מכדור הארץ", "en": "Visible fraction", "short": "החלק משטח כדור הארץ שלוויין בגובה h רואה עד קו האופק: 3% מגובה 420 ק\"מ, 42% מהגובה הגאוסטציונרי.", "anchor": "t1-s3"}, {"he": "השהיה", "en": "Latency", "short": "הזמן שעובר בין שליחת אות לקבלתו. החלק שנובע מהמסלול הוא המרחק חלקי מהירות האור.", "anchor": "t1-s3"}, {"he": "זמן מעוף של אות", "en": "Propagation delay", "short": "הזמן שלוקח לגל רדיו לעבור את המרחק בין הלוויין לתחנה: המרחק חלקי מהירות האור.", "anchor": "t1-s3"}, {"he": "מסלול נמוך", "en": "LEO, Low Earth Orbit", "short": "כל מסלול עד גובה של 2,000 ק\"מ. הקפה של שעה וחצי עד שעתיים. קרוב לקרקע: פירוט, אות חזק והשהיה קצרה.", "anchor": "t1-s4"}, {"he": "מסלול בינוני", "en": "MEO, Medium Earth Orbit", "short": "כל מסלול בין 2,000 ק\"מ לגובה הגאוסטציונרי. כאן נמצאות מערכות הניווט, סביב 20,000 ק\"מ.", "anchor": "t1-s4"}, {"he": "מסלול גאוסטציונרי", "en": "GEO, Geostationary Earth Orbit", "short": "מסלול מעגלי מעל קו המשווה בגובה 35,786 ק\"מ. ההקפה נמשכת יממה כוכבית, ולכן הלוויין נשאר מעל נקודה אחת.", "anchor": "t1-s4"}, {"he": "יממה כוכבית", "en": "Sidereal day", "short": "הזמן שבו כדור הארץ משלים סיבוב אחד ביחס לכוכבים: 23 שעות, 56 דקות ו-4 שניות.", "anchor": "t2-s1"}, {"he": "מסלול גאוסינכרוני", "en": "Geosynchronous orbit", "short": "כל מסלול שזמן המחזור שלו יממה כוכבית. אם הוא נטוי או אליפטי, הלוויין מצייר מעל הקרקע ספרה 8 פעם ביממה.", "anchor": "t2-s2"}, {"he": "זווית הגבהה", "en": "Elevation angle", "short": "הזווית של הלוויין מעל האופק של התחנה: 0° על קו האופק, 90° ישר מעל הראש.", "anchor": "t2-s3"}, {"he": "חגורת GEO", "en": "Geostationary belt", "short": "המעגל היחיד שבו לוויין יכול להיות גאוסטציונרי: 35,786 ק\"מ מעל קו המשווה. משאב מוגבל שכל המדינות חולקות.", "anchor": "t2-s4"}, {"he": "נקודת שמיים", "en": "Orbital slot", "short": "העמדה של לוויין בחגורת GEO: קו האורך שמעליו הוא נמצא, יחד עם התדרים שמותר לו לשדר בהם.", "anchor": "t2-s4"}, {"he": "איגוד הטלקומוניקציה הבין-לאומי", "en": "ITU, International Telecommunication Union", "short": "סוכנות של האו\"ם שמתאמת ורושמת את השימוש בתדרי רדיו ובעמדות של לוויינים, ובמיוחד בחגורת GEO.", "anchor": "t2-s4"}, {"he": "מסלול אליפטי גבוה", "en": "HEO, Highly Elliptical Orbit", "short": "מסלול בצורת אליפסה מוארכת: פריגיאה נמוכה ואפוגיאה גבוהה מאוד. הלוויין מבלה את רוב זמנו ליד האפוגיאה.", "anchor": "t1-s4"}, {"he": "אפוגיאה ופריגיאה", "en": "Apogee, perigee", "short": "האפוגיאה היא הנקודה הרחוקה ביותר מכדור הארץ במסלול אליפטי, והפריגיאה היא הקרובה ביותר. הלוויין נע הכי לאט באפוגיאה והכי מהר בפריגיאה.", "anchor": "t3-s1"}, {"he": "זמן שהייה", "en": "Dwell time", "short": "הזמן שבו לוויין נשאר מעל אזור אחד או נראה ממנו. במסלול אליפטי מוארך הוא ארוך ליד האפוגיאה, כי שם הלוויין נע לאט.", "anchor": "t3-s1"}, {"he": "מסלול מולניה", "en": "Molniya orbit", "short": "מסלול אליפטי גבוה בנטייה של 63.4° ובזמן מחזור של כ-12 שעות. האפוגיאה שלו, בגובה כ-39,700 ק\"מ, נמצאת מעל הצפון.", "anchor": "t3-s2"}, {"he": "נטייה קריטית", "en": "Critical inclination", "short": "נטייה של 63.4°. רק בה האליפסה לא מסתובבת בתוך מישור המסלול, ולכן האפוגיאה נשארת מעל אותו קו רוחב.", "anchor": "t3-s3"}, {"he": "מסלול טונדרה", "en": "Tundra orbit", "short": "מסלול גאוסינכרוני אליפטי בנטייה של 63.4°. הלוויין מצייר 8 לא סימטרי ומבלה כשני שלישים מהיממה מעל אזור אחד בצפון.", "anchor": "t3-s4"}, {"he": "נטייה (אינקלינציה)", "en": "Inclination", "short": "הזווית בין מישור המסלול למישור קו המשווה. היא קובעת עד איזה קו רוחב הלוויין מגיע: בנטייה של 50° הוא נע בין 50° צפון ל-50° דרום.", "anchor": "t4-s1"}, {"he": "מסלול קוטבי", "en": "Polar orbit", "short": "מסלול בנטייה של כ-90°, שעובר מעל שני הקטבים. כדור הארץ מסתובב מתחת למישור, ולכן הלוויין עובר בסופו של דבר מעל כל מקום.", "anchor": "t4-s1"}, {"he": "שעה מקומית", "en": "Local solar time", "short": "השעה לפי מקום השמש בשמי האתר: ב-12:00 השמש בשיא גובהה. היא קובעת את זווית התאורה ואת אורך הצללים בתמונה.", "anchor": "t4-s2"}, {"he": "פרצסיה של מישור המסלול", "en": "Nodal precession", "short": "סיבוב איטי של מישור המסלול סביב ציר כדור הארץ, שנגרם מהפחיסות של כדור הארץ. הקצב תלוי בגובה ובנטייה.", "anchor": "t4-s3"}, {"he": "מסלול הליוסינכרוני", "en": "Sun-synchronous orbit, SSO", "short": "מסלול שהמישור שלו מסתובב מזרחה במעלה ביום, יחד עם השמש. הלוויין חולף מעל כל מקום תמיד באותה שעה מקומית.", "anchor": "t4-s3"}, {"he": "מסלול נסוג", "en": "Retrograde orbit", "short": "מסלול בנטייה גדולה מ-90°: הלוויין נע נגד כיוון הסיבוב של כדור הארץ. מסלול בנטייה קטנה מ-90° נקרא מסלול ישר.", "anchor": "t4-s3"}, {"he": "שעה מקומית בצומת", "en": "LTAN, LTDN", "short": "השעה המקומית שבה לוויין הליוסינכרוני חוצה את קו המשווה. היא מגדירה את התאורה של כל התמונות שלו, למשל 10:30 ב-Sentinel-2.", "anchor": "t4-s4"}, {"he": "מסלול דמדומים", "en": "Dawn-dusk orbit", "short": "מסלול הליוסינכרוני שחוצה את קו המשווה ב-6:00 וב-18:00. הלוויין טס מעל קו האור-חושך, ונמצא באור השמש כמעט כל הזמן.", "anchor": "t4-s4"}, {"he": "מסלול נעול (עקבה חוזרת)", "en": "Repeat ground track", "short": "מסלול שבו הלוויין משלים מספר שלם של הקפות במספר שלם של ימים, ולכן עקבת הקרקע שלו חוזרת בדיוק על עצמה.", "anchor": "t5-s1"}, {"he": "מחזור חזרה", "en": "Repeat cycle", "short": "מספר הימים עד שלוויין במסלול נעול חוזר בדיוק לאותה עקבה: 10 ימים ב-Sentinel-2, 16 ימים ב-Landsat.", "anchor": "t5-s1"}, {"he": "תנאי הנעילה", "en": "Repeat condition", "short": "עקבת הקרקע חוזרת על עצמה כשהלוויין משלים R הקפות שלמות בדיוק ב-D ימים שלמים.", "anchor": "t5-s1"}, {"he": "מרווח עקבות", "en": "Track spacing", "short": "המרחק בקו המשווה בין שתי עקבות סמוכות של מסלול נעול: היקף כדור הארץ חלקי מספר ההקפות במחזור.", "anchor": "t5-s2"}, {"he": "רוחב פס", "en": "Swath width", "short": "רוחב הרצועה על הקרקע שהמצלמה של הלוויין מצלמת בחליפה אחת: 290 ק\"מ ב-Sentinel-2, 185 ק\"מ ב-Landsat.", "anchor": "t5-s2"}, {"he": "זמן ביקור חוזר", "en": "Revisit time", "short": "הזמן בין שתי הזדמנויות לצלם את אותו אתר. הוא יכול להיות קצר ממחזור החזרה, למשל בזכות לוויין נוסף באותו מסלול.", "anchor": "t5-s2"}, {"he": "מסלול קפוא", "en": "Frozen orbit", "short": "מסלול שהאקסצנטריות וכיוון הפריגיאה שלו נבחרו כך שלא ינדדו. הלוויין עובר מעל כל קו רוחב תמיד באותו גובה.", "anchor": "t5-s3"}, {"he": "מסלול נטוי", "en": "Inclined orbit", "short": "מסלול נמוך בנטייה בינונית, שאינו קוטבי ואינו הליוסינכרוני. הוא נותן הרבה חליפות מעל קווי הרוחב שקרובים לנטייה שלו.", "anchor": "t6-s1"}, {"he": "קונסטלציה", "en": "Constellation", "short": "קבוצת לוויינים במסלולים מתואמים שפועלת כמערכת אחת, כדי לתת כיסוי או זמן ביקור חוזר שלוויין אחד לא יכול לתת.", "anchor": "t6-s2"}, {"he": "קונסטלציית ווקר", "en": "Walker constellation", "short": "קונסטלציה סימטרית: כל הלוויינים באותו גובה ובאותה נטייה, המישורים במרווחים שווים, והלוויינים מפוזרים שווה בכל מישור.", "anchor": "t6-s3"}, {"he": "קונסטלציית ענק", "en": "Megaconstellation", "short": "קונסטלציה של מאות עד אלפי לוויינים במסלול נמוך, שנותנת תקשורת בהשהיה קצרה ובאות חזק. הדוגמה הבולטת: Starlink.", "anchor": "t6-s4"}]}, {"id": "apollo-05", "n": 5, "slug": "05-perturbations-and-maneuvers", "title": "הפרעות מסלול ותמרונים", "guiding_question": "למה מסלול לא נשאר כמו שתכננו אותו, ואיך מתקנים אותו?", "book": "2.4.1 הפרעות הנובעות מצורת כדור הארץ (פחיסות, פרצסיה); 2.4.2 גרר; 2.4.3 תיקוני מסלול (העלאת גובה, שינוי נטייה); 2.4.3 שימושים בהפרעות מסלול (הליוסינכרוני, עקבה חוזרת)", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-06", "n": 6, "slug": "06-time-frames-attitude", "title": "זמן, מערכות צירים והכוונת הלוויין", "guiding_question": "איך הלוויין יודע מה השעה, איפה הוא ולאן הוא מסתכל?", "book": "1.6 פורמטי זמן (UT1, TAI, UTC, זמן מקומי, MJD); 1.7.3 סיבוב כדור הארץ ועונות השנה (נקודת האביב); 1.8 מערכות צירים (קרטזית, ECEF, אינרציאלית, RF ו-BF, זוויות אוילר, גלגלי תגובה); זוויות שמש α, β, γ מפרק השאלות", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-07", "n": 7, "slug": "07-space-environment", "title": "סביבת החלל", "guiding_question": "מה מחכה ללוויין שם למעלה?", "book": "1.7.1 סביבת החלל ותופעות מסוכנות ללוויינים (קו קרמן, טמפרטורות, חמצן אטומי, מטאורואידים ופסולת); 1.7.2 קרינה קוסמית (מחזור השמש, חגורות ואן אלן, SAA); 1.3.3 מגנטיות והשדה המגנטי של כדור הארץ", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-08", "n": 8, "slug": "08-optics-and-eo-imaging", "title": "אופטיקה וחישה אלקטרו-אופטית", "guiding_question": "איך מצלמים מגובה 500 קילומטר ורואים מכונית?", "book": "1.4 אופטיקה (גלים, אור, צורת עבודת מצלמה, שבירה, חוק סנל ונפיצה, מראות, עדשות); 3.1 מושגים בחישה מרחוק (מקורות אנרגיה וקרינה, מטע\"ד, רזולוציה); 3.2 סנסור אלקטרו-אופטי (גיאומטריית הצילום, הגלאים)", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-09", "n": 9, "slug": "09-signals-and-rf", "title": "אותות ותקשורת RF", "guiding_question": "איך הופכים מידע לגל רדיו, ובחזרה?", "book": "1.3.1 חשמל; 1.3.2 מעגל חשמלי; 4.1 מבוא לעיבוד אותות (סוגי מידע, אנלוגי ודיגיטלי, רעש); 4.2 עיבוד אותות (הצגה לפי תדרים, פילטרים, קרוס קורלציה); 4.5 מבוא ל-RF (אות אלקטרומגנטי, אפנון)", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-10", "n": 10, "slug": "10-radar-and-sar", "title": "מכ\"ם ו-SAR", "guiding_question": "איך רואים בלילה ודרך עננים?", "book": "3.3 מכ\"ם (בסיס עבודת המכ\"ם, בעיית השידור הרציף, רזולוציה במכ\"ם); 3.4 סנסור ה-SAR (מבוא, אופן פעולה, פענוח תמונת SAR, יכולות מתקדמות)", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-11", "n": 11, "slug": "11-gnss-and-geolocation", "title": "ניווט לווייני ואיכון משדרים", "guiding_question": "איך לוויין אומר לך איפה אתה, ואיך מגלים איפה מי שמשדר?", "book": "3.5 סנסור אלינט (TDOA); 3.6 מערכת ניווט לוויינית (GNSS)", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-12", "n": 12, "slug": "12-image-processing-and-compression", "title": "עיבוד תמונה ודחיסה", "guiding_question": "איך תמונה הופכת למספרים, ואיך מקטינים אותה בלי לאבד אותה?", "book": "4.3 עיבוד תמונות (ייצוג תמונה במחשב); 4.4 דחיסות (דחיסת נתונים, דחיסת תמונות, סוגי דחיסה); 4.4 פעולות על תמונות (התמודדות עם רעש, שיפור הנראות)", "built": false, "short": null, "topics": [], "gloss": []}, {"id": "apollo-13", "n": 13, "slug": "13-ground-station-and-mission-chain", "title": "תחנת הקרקע ושרשרת המשימה", "guiding_question": "מה קורה בין הבקשה לצילום לבין התמונה על המסך?", "book": "5.1 מהי תחנת קרקע; 5.2 תכולות תחנות קרקע (שרידותיות ומבצעיות); 5.3 סוגי תחנות קרקע; 5.4 אנטנות", "built": false, "short": null, "topics": [], "gloss": []}]};</script>
+<script>
+/* Campus chapter engine — map, glossary, tooltips, simulations, questions, quizzes, exam, spaced review.
+   No external dependencies and no network requests, so the page also runs on closed networks.
+   Forked from the space-campus-chapter-builder skill template (assets/template/campus.js). The simulation API is unchanged.
+   Added here: campus theme hooks, course-level state (day counter, activity log for the streak, XP), last-position memory,
+   chapter navigation, video posters/captions, and a small public API so the course page can reuse the question renderer. */
+window.Campus = (function () {
+  'use strict';
+  var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
+  var paused = false, clock = 0, lastTs = 0;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag), k;
+    for (k in (attrs || {})) {
+      if (k === 'html') n.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    }
+    [].concat(kids == null ? [] : kids).forEach(function (c) { n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---------- storage: browser storage can be missing or throw, so everything falls back to memory ---------- */
+  var mem = {};
+  function skey(k) { return 'campus:' + ((DATA.meta && DATA.meta.id) || 'chapter') + ':' + k; }
+  function rawGet(key, d) { try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d; }
+  function rawSet(key, v) { mem[key] = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  var store = { get: function (k, d) { return rawGet(skey(k), d); }, set: function (k, v) { rawSet(skey(k), v); } };
+  /* Course-level state is shared by every chapter of the course and by the course page. */
+  function ckey(k) { return 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':' + k; }
+  var cstore = { get: function (k, d) { return rawGet(ckey(k), d); }, set: function (k, v) { rawSet(ckey(k), v); } };
+  /* pts feed the daily streak (a day counts from 3 points: one finished session, or three answered checks). Only retrieval earns points. */
+  function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
+
+  /* ---------- simulation API ---------- */
+  function makeApi(host) {
+    var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
+    host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
+    var rec = { visible: true, loops: [] }, redraw = null, stateFns = [];
+    live.push(rec);
+    var api = {
+      host: host, colors: colors, fonts: FONTS, rec: rec,
+      /* aspect = height / width. Returns {el, ctx, w, h}; w and h are CSS pixels and stay current after resize. */
+      canvas: function (aspect) {
+        var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0 };
+        stage.appendChild(c);
+        function fit() {
+          var w = stage.clientWidth || 600, h = Math.round(w * (aspect || 0.56)), d = window.devicePixelRatio || 1;
+          c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
+          ctx.setTransform(d, 0, 0, d, 0, 0); info.w = w; info.h = h; if (redraw) redraw();
+        }
+        fit(); window.addEventListener('resize', fit); info.fit = fit; return info;
+      },
+      onDraw: function (fn) { redraw = fn; fn(); },
+      redraw: function () { if (redraw) redraw(); },
+      slider: function (o) {
+        var id = 'ctl' + (++uid);
+        /* log: true spreads a wide range (say 200 to 400,000 km) evenly over the track. value, set() and onInput still speak real units. */
+        var LOG = !!o.log && o.min > 0, K = LOG ? Math.log(o.max / o.min) : 0;
+        function toV(x) { return LOG ? o.min * Math.exp(K * x / 1000) : x; }
+        function fromV(v) { return LOG ? 1000 * Math.log(Math.max(o.min, Math.min(o.max, v)) / o.min) / K : v; }
+        var input = el('input', { type: 'range', id: id, min: LOG ? 0 : o.min, max: LOG ? 1000 : o.max, step: LOG ? 1 : (o.step || 'any'), value: fromV(o.value), dir: 'ltr' });
+        var out = el('output', { class: 'ctl-val', for: id });
+        function show(v) {
+          var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
+          out.textContent = '';
+          if (u && HEB.test(u) && !HEB.test(s)) { out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s)); out.appendChild(document.createTextNode((/^[°%]/.test(u) ? '' : ' ') + u)); }
+          else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
+        }
+        function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
+        function fire() { show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
+        input.addEventListener('input', fire);
+        controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
+        show(cur());
+        return { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
+      },
+      /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
+      choice: function (o) {
+        var wrap = el('div', { class: 'ctl-choice', role: 'group', 'aria-label': o.label || '' }), now = o.value, btns = [];
+        if (o.label) wrap.appendChild(el('span', { class: 'ctl-name' }, o.label));
+        function paint() { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b._v === now)); }); }
+        (o.options || []).forEach(function (op) {
+          var b = el('button', { class: 'sim-btn', type: 'button' }, op.label); b._v = op.value;
+          b.addEventListener('click', function () { now = op.value; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); });
+          btns.push(b); wrap.appendChild(b);
+        });
+        paint(); controls.appendChild(wrap);
+        return { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
+      },
+      toggle: function (o) {
+        var on = !!o.value, b = el('button', { class: 'sim-btn', type: 'button', 'aria-pressed': String(on) }, o.label);
+        b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); });
+        controls.appendChild(b);
+        return { get value() { return on; }, set: function (v) { on = !!v; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); } };
+      },
+      button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { fn(); if (redraw) redraw(); }); controls.appendChild(b); return b; },
+      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { r.innerHTML = html; } }; },
+      note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
+      /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
+      loop: function (fn) { rec.loops.push(fn); },
+      /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas. */
+      drag: function (cv, h) {
+        var active = false;
+        function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        cv.el.addEventListener('pointerdown', function (e) { var p = pos(e); if (!h.start || h.start(p[0], p[1])) { active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); } });
+        cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
+        ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+      },
+      /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
+      onState: function (fn) { stateFns.push(fn); },
+      setState: function (s) { stateFns.forEach(function (f) { f(s); }); if (redraw) redraw(); },
+      /* Orthographic 3D helper. p=[x,y,z] with z up; view={yaw,pitch,scale,cx,cy}. Returns screen x,y and depth d (larger = farther). */
+      project: function (p, v) {
+        var cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+        var x = p[0] * cy - p[1] * sy, y = p[0] * sy + p[1] * cy, z = p[2];
+        return { x: v.cx + v.scale * x, y: v.cy - v.scale * (y * sp + z * cp), d: y * cp - z * sp };
+      }
+    };
+    return api;
+  }
+  var HEB = /[\u0590-\u05FF]/;
+  /* Canvas text: label = Hebrew words, num = digits, sym = math symbols (r, v, Δv). */
+  var FONTS = { label: '600 14px "Noto Sans Hebrew", sans-serif', num: '500 18px "Handjet", monospace', sym: 'italic 600 19px "STIX Two Text", "STIX Two Math", serif' };
+  var allApis = [];
+  /* Canvas text drawn before a web font arrives stays in the fallback font, so redraw everything once the fonts are in. */
+  function fontsThenRedraw() {
+    if (!document.fonts || !document.fonts.load) return;
+    var jobs = [FONTS.label, FONTS.num, FONTS.sym].map(function (f) { return document.fonts.load(f, 'aא1Δ').catch(function () {}); });
+    Promise.all(jobs).then(function () { allApis.forEach(function (a) { try { a.redraw(); } catch (e) {} }); });
+  }
+  function mountInto(host, def, id) {
+    var api = makeApi(host);
+    allApis.push(api);
+    try { def(host, api); } catch (e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
+    return api;
+  }
+  function mountSim(fig) {
+    if (fig._api || fig._tried) return fig._api;
+    fig._tried = true;
+    var id = fig.dataset.sim, def = simDefs[id];
+    if (!def) { fig.insertBefore(el('div', { class: 'sim-missing' }, 'סימולציה חסרה: ' + id), fig.firstChild); return null; }
+    fig._api = simApis[id] = mountInto(fig, def, id);
+    return fig._api;
+  }
+  function watch(node, onShow) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) onShow(e.target); if (e.target._api) e.target._api.rec.visible = e.isIntersecting; }); }, { rootMargin: '250px' });
+    io.observe(node);
+  }
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
+    if (!paused) { clock += dt; live.forEach(function (r) { if (r.visible) r.loops.forEach(function (fn) { fn(dt, clock); }); }); }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- navigation ---------- */
+  function goTo(anchor) {
+    var t = document.getElementById(anchor); if (!t) return;
+    if (window.innerWidth <= 1180) document.body.classList.remove('map-open', 'gloss-open');
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+  }
+  var tip;
+  function showTip(target, html) {
+    tip.innerHTML = html; tip.style.display = 'block';
+    var r = target.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width / 2 - tw / 2));
+    var y = r.top - th - 10; if (y < 60) y = r.bottom + 10;
+    tip.style.left = (x + window.scrollX) + 'px'; tip.style.top = (y + window.scrollY) + 'px';
+  }
+  function hideTip() { tip.style.display = 'none'; }
+  function hover(node, html) {
+    node.addEventListener('mouseenter', function () { showTip(node, typeof html === 'function' ? html() : html); });
+    node.addEventListener('focus', function () { showTip(node, typeof html === 'function' ? html() : html); });
+    node.addEventListener('mouseleave', hideTip); node.addEventListener('blur', hideTip);
+  }
+
+  /* ---------- chapter map ---------- */
+  var mapNodes = [], lastAnchor = null;
+  function buildMap() {
+    var box = $('#map-tree'); if (!box || !DATA.map) return;
+    function branch(items, lvl) {
+      var ul = el('ul');
+      (items || []).forEach(function (n) {
+        var li = el('li', { class: 'lvl-' + lvl + (lvl > 1 ? ' closed' : '') }), kids = n.children && n.children.length;
+        var tw = el('button', { class: 'tw', type: 'button', 'aria-label': 'פתח או סגור' }, kids ? (lvl > 1 ? '◂' : '▾') : '·');
+        var a = el('a', { href: '#' + n.anchor }, n.title);
+        a.addEventListener('click', function (e) { e.preventDefault(); goTo(n.anchor); });
+        if (n.summary) hover(a, '<b>' + n.title + '</b><br>' + n.summary + '<span class="hint">לחיצה מקפיצה להסבר</span>');
+        var row = el('div', { class: 'node' }, [tw, a]);
+        li.appendChild(row);
+        if (kids) { li.appendChild(branch(n.children, lvl + 1)); tw.addEventListener('click', function () { li.classList.toggle('closed'); tw.textContent = li.classList.contains('closed') ? '◂' : '▾'; }); }
+        mapNodes.push({ anchor: n.anchor, row: row, li: li, id: n.id, title: n.title });
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+    box.appendChild(branch(DATA.map.children, 1));
+    markDone();
+    var ticking = false;
+    window.addEventListener('scroll', function () { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; spy(); }); }, { passive: true });
+    spy();
+  }
+  function spy() {
+    var best = null;
+    mapNodes.forEach(function (n) { var t = document.getElementById(n.anchor); if (t && t.getBoundingClientRect().top < 140) best = n; n.row.classList.remove('current'); });
+    if (best) best.row.classList.add('current');
+    if (best && best.anchor !== lastAnchor) { lastAnchor = best.anchor; store.set('pos', { anchor: best.anchor, title: best.title, t: Date.now() }); cstore.set('last', { chapter: DATA.meta && DATA.meta.id, t: Date.now() }); }
+    var h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    var bar = $('#progress'); if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+  }
+  function markDone() { var done = store.get('done', {}); mapNodes.forEach(function (n) { n.row.classList.toggle('done', !!done[n.id]); }); }
+
+  /* ---------- glossary ---------- */
+  var glFilter = 'all';
+  function buildGlossary() {
+    var list = $('#gl-list'); if (!list) return;
+    (DATA.glossary || []).forEach(function (g) {
+      var card = el('div', { class: 'gl-entry', id: 'gl-' + g.id, 'data-type': g.type || 'term' });
+      card.appendChild(el('div', {}, [el('span', { class: 'gl-he' }, g.he), document.createTextNode(' '), el('span', { class: 'gl-en' }, g.en || '')]));
+      card.appendChild(el('p', { html: g.long || g.short || '' }));
+      if (g.formula) card.appendChild(el('div', { class: 'formula', html: g.formula }));
+      if (g.symbols) card.appendChild(el('ul', { class: 'gl-syms' }, g.symbols.map(function (s) { return el('li', { html: s }); })));
+      if (g.viz && glossDefs[g.viz]) {
+        var v = el('div', { class: 'gl-viz' }); card.appendChild(v);
+        watch(v, function (node) { if (!node._api) node._api = mountInto(node, glossDefs[g.viz], g.viz); });
+      }
+      var links = el('div', { class: 'gl-links' });
+      if (g.anchor) links.appendChild(el('a', { onclick: function () { goTo(g.anchor); } }, 'איפה זה מוסבר ←'));
+      (g.related || []).forEach(function (r) { var o = glossById(r); if (o) links.appendChild(el('a', { onclick: function () { openGloss(r); } }, o.he)); });
+      card.appendChild(links); list.appendChild(card);
+    });
+    $('#gl-search').addEventListener('input', filterGloss);
+    $$('.gl-tools .chip').forEach(function (c) { c.addEventListener('click', function () { glFilter = c.dataset.f; $$('.gl-tools .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); filterGloss(); }); });
+  }
+  function glossById(id) { return (DATA.glossary || []).filter(function (g) { return g.id === id; })[0]; }
+  function filterGloss() {
+    var q = $('#gl-search').value.trim().toLowerCase();
+    (DATA.glossary || []).forEach(function (g) {
+      var card = document.getElementById('gl-' + g.id), text = (g.he + ' ' + (g.en || '') + ' ' + (g.short || '')).toLowerCase();
+      var typeOk = glFilter === 'all' || (g.type || 'term') === glFilter;
+      card.style.display = typeOk && (!q || text.indexOf(q) >= 0) ? '' : 'none';
+    });
+  }
+  function openGloss(id) {
+    document.body.classList.add('gloss-open'); syncButtons();
+    $('#gl-search').value = ''; glFilter = 'all'; $$('.gl-tools .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.f === 'all')); }); filterGloss();
+    var card = document.getElementById('gl-' + id); if (!card) return;
+    $$('.gl-entry.hit').forEach(function (c) { c.classList.remove('hit'); });
+    card.classList.add('hit'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function wireTerms() {
+    $$('.term[data-term]').forEach(function (t) {
+      var g = glossById(t.dataset.term); if (!g) return;
+      t.setAttribute('tabindex', '0'); t.setAttribute('role', 'button');
+      hover(t, '<b>' + g.he + '</b>' + (g.en ? ' · <span dir="ltr">' + g.en + '</span>' : '') + '<br>' + (g.short || '') + '<span class="hint">לחיצה פותחת את המונח במילון, עם המחשה</span>');
+      t.addEventListener('click', function () { hideTip(); openGloss(g.id); });
+      t.addEventListener('keydown', function (e) { if (e.key === 'Enter') openGloss(g.id); });
+    });
+  }
+
+  /* ---------- questions ---------- */
+  function pickVariant(q) { if (q.variants && q.variants.length) { var all = [q].concat(q.variants), v = all[Math.floor(Math.random() * all.length)]; var o = {}; for (var k in q) o[k] = q[k]; for (k in v) o[k] = v[k]; return o; } return q; }
+  /* mode 'instant': feedback right away (inline checks, topic quizzes, reviews). mode 'exam': only records the choice.
+     done(correct, detail) fires once the learner has committed an answer. */
+  function renderQuestion(id, mode, done, kicker) {
+    var base = typeof id === 'string' ? (DATA.questions || {})[id] : id;
+    if (!base) return el('div', { class: 'q' }, 'שאלה חסרה: ' + id);
+    var q = pickVariant(base), box = el('div', { class: 'q' + (q.type === 'predict' ? ' predict' : '') });
+    box.appendChild(el('div', { class: 'q-kicker' }, kicker || (q.type === 'predict' ? 'נחש לפני שמנסים' : 'בדיקת הבנה')));
+    box.appendChild(el('div', { class: 'q-prompt', html: q.prompt }));
+    var fb = el('div', { class: 'q-fb', 'aria-live': 'polite' }), answered = false;
+    function finish(correct, why) {
+      answered = true;
+      if (mode !== 'exam') {
+        var back = (!correct && q.anchor && q.type !== 'predict') ? (q._href ? ' <a href="' + q._href + '#' + q.anchor + '">להסבר בפרק ←</a>' : ' <a href="#' + q.anchor + '" data-go="' + q.anchor + '">חזרה להסבר ←</a>') : '';
+        var head = q.type === 'predict' ? '<span class="ok">עכשיו נסה בסימולציה.</span> ' : (correct ? '<span class="ok">נכון.</span> ' : '<span class="no">לא מדויק.</span> ');
+        fb.innerHTML = head + (why || '') + (q.explanation ? ' ' + q.explanation : '') + back;
+        var go = $('[data-go]', fb); if (go) go.addEventListener('click', function (e) { e.preventDefault(); goTo(go.dataset.go); });
+      }
+      if (done) done(correct, q);
+    }
+    if (q.type === 'numeric') {
+      var inp = el('input', { type: 'number', step: 'any', dir: 'ltr', 'aria-label': 'תשובה מספרית' }), go = el('button', { class: 'btn', type: 'button' }, 'בדוק');
+      box.appendChild(el('div', { class: 'q-row' }, [inp, document.createTextNode(q.unit || ''), go]));
+      var check = function () {
+        if (inp.value === '') return; var x = +inp.value, tol = q.tolerance != null ? q.tolerance : Math.abs(q.answer) * 0.05, ok = Math.abs(x - q.answer) <= tol;
+        if (mode === 'exam') { box._value = ok; return; }
+        inp.disabled = go.disabled = true; finish(ok, 'התשובה: ' + q.answer + ' ' + (q.unit || '') + '.');
+      };
+      go.addEventListener('click', check);
+      if (mode === 'exam') { go.remove(); inp.addEventListener('input', check); }
+    } else if (q.type === 'open') {
+      var ta = el('textarea', { rows: 3, placeholder: 'כתוב במילים שלך, ואז השווה לתשובה לדוגמה' }), show = el('button', { class: 'btn ghost', type: 'button' }, 'הצג תשובה לדוגמה');
+      box.appendChild(ta); box.appendChild(el('div', { class: 'q-row', style: 'margin-top:8px' }, [show]));
+      show.addEventListener('click', function () {
+        show.disabled = true; fb.innerHTML = '<b>תשובה לדוגמה:</b> ' + q.model + (q.selfCheck && q.selfCheck.length ? '<ul class="self-check">' + q.selfCheck.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '<div class="q-row" style="margin-top:8px"><span>איך יצא לך?</span></div>';
+        [['ידעתי', true, 'knew'], ['חלקית', false, 'partial'], ['לא ידעתי', false, 'no']].forEach(function (r) { fb.lastChild.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!answered) { answered = true; if (done) done(r[1], q, r[2]); fb.lastChild.innerHTML = 'נרשם: ' + r[0]; } } }, r[0])); });
+      });
+    } else {
+      var opts = el('div', { class: 'q-opts' }), items = q.keepOrder ? q.options : shuffle(q.options);
+      items.forEach(function (o) {
+        var b = el('button', { class: 'q-opt', type: 'button', html: o.text });
+        b.addEventListener('click', function () {
+          if (mode === 'exam') { $$('.q-opt', opts).forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); box._value = !!o.correct; return; }
+          if (answered) return;
+          $$('.q-opt', opts).forEach(function (x, i) { x.disabled = true; if (q.type !== 'predict' && items[i].correct) x.classList.add('right'); });
+          if (q.type === 'predict') b.classList.add('sel'); else if (!o.correct) b.classList.add('wrong');
+          finish(!!o.correct, o.why || '');
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+    }
+    box.appendChild(fb); box._q = q;
+    return box;
+  }
+  function wireChecks() {
+    var answered = store.get('checks', {});
+    $$('.check[data-q]').forEach(function (slot) {
+      var id = slot.dataset.q;
+      slot.appendChild(renderQuestion(id, 'instant', function (ok, q) { if (!answered[id] && q.type !== 'predict') bump(1, ok ? 10 : 5); answered[id] = 1; store.set('checks', answered); unlock(id); }));
+    });
+    $$('figure.sim[data-locked-by]').forEach(function (f) { if (!answered[f.dataset.lockedBy]) f.classList.add('locked'); });
+    function unlock(id) { $$('figure.sim[data-locked-by="' + id + '"]').forEach(function (f) { f.classList.remove('locked'); }); }
+  }
+
+  /* ---------- topic quiz ---------- */
+  function wireQuizzes() {
+    $$('.quiz[data-quiz]').forEach(function (box) {
+      var id = box.dataset.quiz, z = (DATA.quizzes || {})[id]; if (!z) { box.textContent = 'מבחן חסר: ' + id; return; }
+      var pass = z.pass || 0.8;
+      function home() {
+        var best = store.get('quiz:' + id, null); box.innerHTML = '';
+        box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
+        box.appendChild(el('p', {}, z.questions.length + ' שאלות · עובר מ-' + Math.round(pass * 100) + '% · אפשר לחזור כמה פעמים, השאלות מתחלפות' + (best != null ? ' · התוצאה הטובה שלך: ' + Math.round(best * 100) + '%' : '')));
+        box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, best != null ? 'נסה שוב' : 'התחל'));
+      }
+      function run() {
+        var order = shuffle(z.questions), i = 0, right = 0, wrong = [];
+        function step() {
+          box.innerHTML = ''; box.appendChild(el('h4', {}, (z.title || 'מבחן נושא') + ' · שאלה ' + (i + 1) + ' מתוך ' + order.length));
+          var next = el('button', { class: 'btn', type: 'button', disabled: '' }, i + 1 < order.length ? 'הבא' : 'סיום');
+          box.appendChild(renderQuestion(order[i], 'instant', function (ok, q) { if (ok) right++; else wrong.push(q); next.disabled = false; }, 'שאלה ' + (i + 1)));
+          next.addEventListener('click', function () { i++; if (i < order.length) step(); else end(); });
+          box.appendChild(next);
+        }
+        function end() {
+          var s = right / order.length, ok = s >= pass, best = store.get('quiz:' + id, 0);
+          store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, right * 10 + (ok ? 20 : 0));
+          if (ok && z.topic) { var d = store.get('done', {}); d[z.topic] = 1; store.set('done', d); markDone(); }
+          box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
+          box.appendChild(el('div', { class: 'score' }, Math.round(s * 100) + '% '));
+          box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא'));
+          if (wrong.length) { box.appendChild(el('p', {}, 'כדאי לחזור אל:')); var ul = el('ul'); wrong.forEach(function (q) { var a = el('a', { href: '#' + q.anchor, html: q.prompt }); a.addEventListener('click', function (e) { e.preventDefault(); goTo(q.anchor); }); ul.appendChild(el('li', {}, a)); }); box.appendChild(ul); }
+          box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: run }, 'נסה שוב'));
+        }
+        step();
+      }
+      home();
+    });
+  }
+
+  /* ---------- final exam: timed, sampled from a pool, feedback only at the end ---------- */
+  function sample(pool, n) {
+    var by = {}, out = [];
+    shuffle(pool).forEach(function (id) { var t = ((DATA.questions[id] || {}).topic) || '_'; (by[t] = by[t] || []).push(id); });
+    var keys = Object.keys(by);
+    while (out.length < n && keys.some(function (k) { return by[k].length; })) keys.forEach(function (k) { if (out.length < n && by[k].length) out.push(by[k].pop()); });
+    return shuffle(out);
+  }
+  function wireExam() {
+    var box = $('.exam'); var X = DATA.exam; if (!box || !X) return;
+    var pass = X.pass || 0.7;
+    function home() {
+      var last = store.get('exam', null); box.innerHTML = '';
+      box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
+      box.appendChild(el('p', {}, Math.min(X.count, X.pool.length) + ' שאלות · ' + X.minutes + ' דקות · עובר מ-' + Math.round(pass * 100) + '% · המשוב מוצג רק בסוף' + (last ? ' · ציון אחרון: ' + Math.round(last.score * 100) : '')));
+      box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן חוזר (שאלות אחרות)' : 'התחל מבחן'));
+    }
+    function run() {
+      var ids = sample(X.pool, X.count), left = X.minutes * 60, cards = [], over = false;
+      box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
+      var timer = el('div', { class: 'timer', 'aria-live': 'off' }); box.appendChild(timer);
+      ids.forEach(function (id, i) { var c = renderQuestion(id, 'exam', null, 'שאלה ' + (i + 1)); cards.push(c); box.appendChild(c); });
+      var send = el('button', { class: 'btn', type: 'button', onclick: finish }, 'הגש מבחן'); box.appendChild(send);
+      function tick() { if (over) return; timer.textContent = 'זמן שנותר: ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2); if (left-- <= 0) finish(); else setTimeout(tick, 1000); }
+      tick();
+      function finish() {
+        if (over) return; over = true;
+        var right = 0, topics = {}, wrong = [];
+        cards.forEach(function (c) { var q = c._q, t = q.topic || '_'; topics[t] = topics[t] || [0, 0]; topics[t][1]++; if (c._value) { right++; topics[t][0]++; } else wrong.push(q); });
+        var s = right / cards.length, ok = s >= pass;
+        var prev = store.get('exam', null);
+        store.set('exam', { score: s, day: today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
+        bump(3, right * 10 + (ok ? 100 : 0));
+        if (ok && !store.get('rv', null)) store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null });
+        box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
+        box.appendChild(el('div', { class: 'score' }, 'ציון: ' + Math.round(s * 100) + ' '));
+        box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'לא עברת'));
+        var tb = el('table', { class: 'breakdown' }); tb.appendChild(el('tr', {}, [el('th', {}, 'נושא'), el('th', {}, 'נכון')]));
+        Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
+        box.appendChild(tb);
+        if (wrong.length) { box.appendChild(el('p', {}, 'שאלות לחזרה:')); wrong.forEach(function (q) { var d = el('div', { class: 'q' }); d.appendChild(el('div', { class: 'q-prompt', html: q.prompt })); d.appendChild(el('div', { class: 'q-fb', html: (q.explanation || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') })); box.appendChild(d); }); }
+        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף הקורס.'));
+        box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
+      }
+    }
+    home();
+  }
+  function topicTitle(id) { var n = ((DATA.map && DATA.map.children) || []).filter(function (c) { return c.id === id; })[0]; return n ? n.title : id; }
+
+  /* ---------- spaced review (demo of the retention design; the platform owns the real scheduler) ---------- */
+  function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + cstore.get('dayOffset', 0); }
+  function openReview() {                                           /* the daily review lives on the course page (campus/review.js) */
+    var modal = $('#modal'), card = $('.modal-card', modal), R = DATA.review || { schedule: [3, 7, 14, 30] };
+    card.innerHTML = '';
+    card.appendChild(el('h3', {}, 'החזרות היומיות'));
+    card.appendChild(el('p', {}, 'כל רעיון שלמדת חוזר אחרי ' + R.schedule.join(', ') + ' ימים, מיום שעברת את המבחן של הנושא. החזרות של כל הפרקים מתאספות למפגש יומי אחד של כ-12 שאלות, בדף הקורס. רק מפגש שלם נספר ברצף.'));
+    card.appendChild(el('a', { class: 'btn', href: '../index.html' }, 'למפגש של היום בדף הקורס'));
+    card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px;margin-inline-start:8px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
+    modal.classList.add('open');
+  }
+
+  /* ---------- videos ---------- */
+  function wireVideos() {
+    $$('.video[data-video]').forEach(function (box) {
+      var v = (DATA.videos || {})[box.dataset.video] || {};
+      box.appendChild(el('h4', {}, (v.title || 'סרטון') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
+      if (v.src) {
+        var vid = el('video', { controls: '', preload: 'metadata', src: v.src, poster: v.poster || null, playsinline: '' });
+        if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' }));
+        box.appendChild(vid);
+      } else box.appendChild(el('div', { class: 'ph', html: '<b>כאן יופיע הסרטון</b>' + (v.outline ? v.outline + ' ' : '') + 'ההפקה ממתינה לאישור.' }));
+    });
+  }
+
+  /* ---------- top bar ---------- */
+  function syncButtons() {
+    var b = document.body.classList;
+    $('#btn-map').setAttribute('aria-pressed', String(b.contains('map-open')));
+    $('#btn-gloss').setAttribute('aria-pressed', String(b.contains('gloss-open')));
+  }
+  function wireBar() {
+    if (window.innerWidth > 1180) document.body.classList.add('map-open', 'gloss-open');
+    $('#btn-map').addEventListener('click', function () { document.body.classList.toggle('map-open'); syncButtons(); });
+    $('#btn-gloss').addEventListener('click', function () { document.body.classList.toggle('gloss-open'); syncButtons(); });
+    $('#btn-review').addEventListener('click', openReview);
+    var pb = $('#btn-pause');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
+    function label() { pb.textContent = paused ? 'הפעל אנימציות' : 'השהה אנימציות'; pb.setAttribute('aria-pressed', String(paused)); }
+    pb.addEventListener('click', function () { paused = !paused; label(); }); label();
+    $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') e.target.classList.remove('open'); });
+    syncButtons();
+  }
+
+  function start() {
+    try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
+    ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); });
+    tip = $('#tip');
+    $$('#article table.data, #article math[display="block"]').forEach(function (n) {
+      if (n.parentNode.classList && n.parentNode.classList.contains('x-scroll')) return;
+      var w = el('div', { class: 'x-scroll' + (n.tagName.toLowerCase() === 'math' ? ' x-math' : '') }); n.parentNode.insertBefore(w, n); w.appendChild(n);
+    });
+    wireBar(); buildMap(); buildGlossary(); wireTerms(); wireChecks(); wireQuizzes(); wireExam(); wireVideos(); wireNav();
+    $$('figure.sim[data-sim]').forEach(function (f) { watch(f, mountSim); });
+    $$('a.sim-set[data-sim]').forEach(function (a) {
+      a.setAttribute('tabindex', '0'); a.setAttribute('role', 'button');
+      function fire() { var fig = $('figure.sim[data-sim="' + a.dataset.sim + '"]'); if (!fig) return; var api = mountSim(fig); if (api) { try { api.setState(JSON.parse(a.dataset.state)); } catch (e) { console.error('bad data-state on sim-set link', e); } } var r = fig.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight) fig.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      a.addEventListener('click', fire); a.addEventListener('keydown', function (e) { if (e.key === 'Enter') fire(); });
+    });
+    requestAnimationFrame(frame);
+    fontsThenRedraw();
+    if (location.hash.length > 1) setTimeout(function () { goTo(decodeURIComponent(location.hash.slice(1))); }, 300);
+  }
+  /* Links to the course page and to the neighbouring chapters; the site build fills meta.nav. */
+  function wireNav() {
+    var nav = (DATA.meta && DATA.meta.nav) || {}, art = $('#article'); if (!art || !(nav.prev || nav.next || nav.course)) return;
+    var box = el('nav', { class: 'chapter-nav', 'aria-label': 'ניווט בין פרקים' });
+    if (nav.prev) box.appendChild(el('a', { href: nav.prev.href, class: 'prev' }, [el('small', {}, 'הפרק הקודם'), nav.prev.title]));
+    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'מפת הקורס'), nav.course.title]));
+    if (nav.next) box.appendChild(el('a', { href: nav.next.href, class: 'next' }, [el('small', {}, 'הפרק הבא'), nav.next.title]));
+    art.appendChild(box);
+  }
+  /* For pages that are not a chapter (the course page): load data without wiring chapter markup. */
+  function boot(data) { DATA = data || {}; tip = $('#tip'); }
+
+  return {
+    sim: function (id, fn) { simDefs[id] = fn; },
+    gloss: function (id, fn) { glossDefs[id] = fn; },
+    start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }
+  };
+})();
+
+</script>
+<script>
+/* Course map: every part, chapter, topic and sub-topic on one page, with instant search (titles, summaries, glossary terms)
+   and a direct link into the chapter at the right anchor. Progress and "where I stopped" come from the keys the chapter engine writes. */
+(function () {
+  'use strict';
+  var M = window.MAP, raw = Campus.raw;
+  function el(t, a, k) { return Campus.el(t, a, k == null ? k : [].concat(k).filter(function (x) { return x != null; })); }
+  Campus.boot({ meta: { id: 'map-' + M.id, course_id: M.id }, questions: {} });
+  var root = document.getElementById('map');
+  function ch(id, k, d) { return raw.get('campus:' + id + ':' + k, d); }
+  function href(c, anchor) { return '../' + c.slug + '/index.html' + (anchor ? '#' + anchor : ''); }
+  function short(c) { return c.short || String(c.title).split(':')[0]; }
+  var last = Campus.cstore.get('last', null);
+  var byPart = {};
+  (M.parts || []).forEach(function (p, i) { p.chapters.forEach(function (s) { byPart[s] = i; }); });
+
+  /* ---------- progress ---------- */
+  M.chapters.forEach(function (c) {
+    c.done = {}; c.nDone = 0; c.pos = null; c.passed = false;
+    if (!c.built) return;
+    c.done = ch(c.id, 'done', {}) || {};
+    c.nDone = (c.topics || []).filter(function (t) { return c.done[t.id]; }).length;
+    c.pos = ch(c.id, 'pos', null);
+    var ex = ch(c.id, 'exam', null);
+    c.passed = !!ch(c.id, 'rv', null) || !!(ex && ex.passed);
+  });
+  var lastCh = last && M.chapters.filter(function (c) { return c.id === last.chapter && c.built; })[0];
+
+  /* ---------- search index ---------- */
+  function norm(s) {
+    return String(s || '').replace(/<[^>]+>/g, ' ').replace(/[֑-ׇ]/g, '').replace(/["'״׳`’‘”“\-–—_.,:;()?!]/g, ' ')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  var index = [];
+  M.chapters.forEach(function (c) {
+    index.push({ kind: 'פרק', c: c, title: 'פרק ' + c.n + ' · ' + c.title, sub: c.guiding_question || '', href: c.built ? href(c) : null, w: 4 });
+    (c.topics || []).forEach(function (t, i) {
+      index.push({ kind: 'נושא', c: c, title: t.title, sub: t.summary || '', where: 'פרק ' + c.n + ' · נושא ' + (i + 1), href: href(c, t.anchor || t.id), w: 3 });
+      (t.subs || []).forEach(function (s, j) {
+        index.push({ kind: 'תת-נושא', c: c, title: s.title, sub: s.summary || '', where: 'פרק ' + c.n + ' · ' + (i + 1) + '.' + (j + 1) + ' · ' + t.title, href: href(c, s.anchor || s.id), w: 2 });
+      });
+    });
+    (c.gloss || []).forEach(function (g) {
+      index.push({ kind: 'מונח', c: c, title: g.he + (g.en ? ' · ' + g.en : ''), sub: g.short || '', where: 'פרק ' + c.n + ' · מילון', href: href(c, g.anchor), w: 3 });
+    });
+  });
+  index.forEach(function (it) { it.nt = norm(it.title); it.ns = norm(it.sub); });
+
+  function search(q) {
+    var words = norm(q).split(' ').filter(Boolean); if (!words.length) return [];
+    var out = [];
+    index.forEach(function (it) {
+      if (!it.href) return;
+      var score = 0, ok = words.every(function (w) {
+        var a = it.nt.indexOf(w), b = it.ns.indexOf(w);
+        if (a < 0 && b < 0) return false;
+        score += a === 0 ? 6 : a > 0 ? (it.nt.charAt(a - 1) === ' ' ? 5 : 3) : 1;
+        return true;
+      });
+      if (ok) out.push({ it: it, s: score * 10 + it.w });
+    });
+    out.sort(function (x, y) { return y.s - x.s; });
+    return out.slice(0, 40).map(function (o) { return o.it; });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+  function mark(text, q) {                                          /* highlight query words, ignoring niqqud and punctuation differences */
+    var plain = String(text || '').replace(/<[^>]+>/g, ''), words = norm(q).split(' ').filter(Boolean);
+    if (!words.length) return esc(plain);
+    var re = new RegExp('(' + words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    return esc(plain).replace(re, '<mark>$1</mark>');
+  }
+
+  /* ---------- page ---------- */
+  var nBuilt = M.chapters.filter(function (c) { return c.built; }).length;
+  var nTopics = M.chapters.reduce(function (a, c) { return a + (c.topics || []).length; }, 0);
+  var nSubs = M.chapters.reduce(function (a, c) { return a + (c.topics || []).reduce(function (b, t) { return b + (t.subs || []).length; }, 0); }, 0);
+  var nTerms = M.chapters.reduce(function (a, c) { return a + (c.gloss || []).length; }, 0);
+
+  var head = el('section', { class: 'mp-head' }, [
+    el('h1', {}, 'מפת הקורס'),
+    el('p', { class: 'mp-lead' }, 'כל הקורס במבט אחד. רוצים להיזכר במשהו? מחפשים, או לוחצים על פרק ונושא ומגיעים ישר למקום בפרק.'),
+    el('p', { class: 'mp-count' }, [el('b', {}, String(M.chapters.length)), ' פרקים · ', el('b', {}, String(nTopics)), ' נושאים · ', el('b', {}, String(nSubs)), ' תתי-נושאים · ', el('b', {}, String(nTerms)), ' מונחים במילון'])
+  ]);
+  var input = el('input', { type: 'search', id: 'mp-q', placeholder: 'מה רוצים להיזכר? מונח, נושא, גודל…', autocomplete: 'off', enterkeyhint: 'search', 'aria-label': 'חיפוש בקורס', 'aria-controls': 'mp-res', 'aria-expanded': 'false' });
+  var res = el('div', { class: 'mp-res', id: 'mp-res', role: 'listbox', hidden: '' });
+  var sbox = el('div', { class: 'mp-search' }, [el('span', { class: 'mp-glass', 'aria-hidden': 'true' }), input, el('kbd', { class: 'mp-kbd', title: 'לחיצה על / קופצת לחיפוש' }, '/'), res]);
+  head.appendChild(sbox);
+  root.appendChild(head);
+
+  /* constellation overview: one card per part, one planet per chapter */
+  var sky = el('section', { class: 'mp-sky', 'aria-label': 'מבט על: חלקי הקורס והפרקים' });
+  (M.parts || []).forEach(function (p, pi) {
+    var list = M.chapters.filter(function (c) { return p.chapters.indexOf(c.slug) >= 0; });
+    var orbit = el('div', { class: 'mp-orbit' });
+    list.forEach(function (c) {
+      var nT = (c.topics || []).length, pct = nT ? Math.round(100 * c.nDone / nT) : 0;
+      var cls = 'mp-planet' + (c.built ? '' : ' soon') + (c.passed ? ' passed' : '') + (lastCh && lastCh.id === c.id ? ' here' : '');
+      orbit.appendChild(el('a', { class: cls, href: '#ch-' + c.n, title: c.title + (c.built ? '' : ' · בקרוב') }, [
+        el('span', { class: 'pl-ball', style: '--p:' + pct + '%;--s:' + (40 + Math.min(nT, 6) * 4) + 'px' }, el('span', {}, c.passed ? '✓' : String(c.n))),
+        el('span', { class: 'pl-name' }, short(c)),
+        el('span', { class: 'pl-meta' }, c.built ? (nT + ' נושאים' + (c.nDone ? ' · ' + c.nDone + ' הושלמו' : '')) : 'בקרוב')
+      ]));
+    });
+    var parts = String(p.title).split('·');
+    sky.appendChild(el('div', { class: 'mp-part p' + (pi + 1) }, [
+      el('div', { class: 'mp-part-h' }, [el('b', {}, (parts[1] || parts[0]).trim()), el('span', {}, (parts[1] ? parts[0].trim() + ' · ' : '') + (p.sub || ''))]),
+      orbit
+    ]));
+  });
+  root.appendChild(sky);
+
+  /* sticky jump bar + summaries toggle */
+  var showSum = !!Campus.cstore.get('mapSummaries', false);
+  var jump = el('nav', { class: 'mp-jump', 'aria-label': 'קפיצה לפרק' });
+  var jumpRow = el('div', { class: 'mp-jump-row' });
+  M.chapters.forEach(function (c) { jumpRow.appendChild(el('a', { href: '#ch-' + c.n, class: c.built ? '' : 'soon', 'data-n': c.n, title: c.title }, String(c.n))); });
+  var tgl = el('button', { type: 'button', class: 'mp-tgl', 'aria-pressed': String(showSum) }, 'תקצירים');
+  tgl.addEventListener('click', function () { showSum = !showSum; Campus.cstore.set('mapSummaries', showSum); tgl.setAttribute('aria-pressed', String(showSum)); document.body.classList.toggle('mp-sum', showSum); });
+  document.body.classList.toggle('mp-sum', showSum);
+  jump.appendChild(el('span', { class: 'mp-jump-l' }, 'פרק'));
+  jump.appendChild(jumpRow); jump.appendChild(tgl);
+  root.appendChild(jump);
+  function stick() { var tb = document.querySelector('.topbar'); if (tb) { jump.style.top = tb.offsetHeight + 'px'; document.documentElement.style.scrollPaddingTop = (tb.offsetHeight + jump.offsetHeight + 16) + 'px'; } }
+  stick(); window.addEventListener('resize', stick);
+
+  /* atlas: every chapter with its topics and sub-topics */
+  var atlas = el('div', { class: 'mp-atlas' }), curPart = -1;
+  M.chapters.forEach(function (c) {
+    var pi = byPart[c.slug];
+    if (pi != null && pi !== curPart) {
+      curPart = pi; var p = M.parts[pi];
+      atlas.appendChild(el('div', { class: 'mp-part-sep' }, [el('h2', {}, p.title), el('span', {}, p.sub || '')]));
+    }
+    var nT = (c.topics || []).length;
+    var sec = el('section', { class: 'mp-ch' + (c.built ? '' : ' soon') + (c.passed ? ' passed' : ''), id: 'ch-' + c.n, 'data-n': c.n });
+    var side = el('span', { class: 'mp-ch-side' });
+    if (c.built) {
+      side.appendChild(el('span', { class: 'mp-prog', html: '<b>' + c.nDone + '/' + nT + '</b> נושאים' }));
+      side.appendChild(el('a', { class: 'btn sm', href: href(c) }, 'לפרק'));
+    } else side.appendChild(el('span', { class: 'tag mute' }, 'בקרוב'));
+    sec.appendChild(el('header', { class: 'mp-ch-h' }, [
+      el('span', { class: 'mp-ch-n' }, c.passed ? '✓' : String(c.n)),
+      el('span', { class: 'mp-ch-t' }, [el(c.built ? 'a' : 'span', { href: c.built ? href(c) : null, class: 'mp-ch-title' }, c.title), el('span', { class: 'mp-ch-q' }, c.guiding_question || '')]),
+      side
+    ]));
+    if (c.built) {
+      var grid = el('div', { class: 'mp-topics' });
+      (c.topics || []).forEach(function (t, i) {
+        var done = !!c.done[t.id], hereT = c.pos && c.pos.anchor && (c.pos.anchor === t.anchor || (t.subs || []).some(function (s) { return s.anchor === c.pos.anchor; }));
+        var ul = el('ol', { class: 'mp-subs' });
+        (t.subs || []).forEach(function (s, j) {
+          var here = lastCh && lastCh.id === c.id && c.pos && c.pos.anchor === s.anchor;
+          ul.appendChild(el('li', { class: here ? 'here' : '' }, el('a', { href: href(c, s.anchor || s.id) }, [
+            el('span', { class: 'mp-sn' }, (i + 1) + '.' + (j + 1)),
+            el('span', { class: 'mp-st' }, [el('span', {}, s.title), here ? el('em', { class: 'pin' }, 'כאן עצרת') : null, s.summary ? el('small', {}, s.summary) : null])
+          ])));
+        });
+        grid.appendChild(el('article', { class: 'mp-topic' + (done ? ' done' : '') + (hereT ? ' cur' : '') }, [
+          el('a', { class: 'mp-topic-h', href: href(c, t.anchor || t.id) }, [el('span', { class: 'tn' }, done ? '✓' : String(i + 1)), el('b', {}, t.title)]),
+          t.summary ? el('p', { class: 'mp-topic-s' }, t.summary) : null,
+          ul
+        ]));
+      });
+      sec.appendChild(grid);
+    } else {
+      sec.appendChild(el('p', { class: 'mp-soon' }, [el('b', {}, 'מה ייכנס: '), c.book || 'הפרק בכתיבה.']));
+    }
+    atlas.appendChild(sec);
+  });
+  root.appendChild(atlas);
+  root.appendChild(el('p', { class: 'mp-foot' }, 'פרקים חדשים נכנסים למפה מעצמם כשהם עולים. ' + nBuilt + ' מתוך ' + M.chapters.length + ' פרקים פתוחים כרגע.'));
+
+  /* ---------- search behaviour ---------- */
+  var sel = -1, results = [];
+  function render() {
+    var q = input.value; results = search(q); sel = results.length ? 0 : -1; res.innerHTML = '';
+    if (!q.trim()) { res.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+    res.hidden = false; input.setAttribute('aria-expanded', 'true');
+    if (!results.length) { res.appendChild(el('div', { class: 'mp-none' }, 'לא נמצא. אפשר לנסות מילה אחרת, או מונח באנגלית.')); return; }
+    results.forEach(function (it, i) {
+      res.appendChild(el('a', { class: 'mp-hit' + (i === 0 ? ' sel' : ''), href: it.href, role: 'option', 'data-i': i }, [
+        el('span', { class: 'k k-' + ({ 'פרק': 'c', 'נושא': 't', 'תת-נושא': 's', 'מונח': 'g' }[it.kind]) }, it.kind),
+        el('span', { class: 'h-b' }, [el('b', { html: mark(it.title, q) }), it.sub ? el('span', { html: mark(it.sub, q) }) : null, it.where ? el('small', {}, it.where) : null])
+      ]));
+    });
+  }
+  function move(d) {
+    var hits = res.querySelectorAll('.mp-hit'); if (!hits.length) return;
+    sel = (sel + d + hits.length) % hits.length;
+    hits.forEach(function (h, i) { h.classList.toggle('sel', i === sel); });
+    hits[sel].scrollIntoView({ block: 'nearest' });
+  }
+  input.addEventListener('input', render);
+  input.addEventListener('focus', function () { if (input.value.trim()) render(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter' && sel >= 0 && results[sel]) { e.preventDefault(); location.href = results[sel].href; }
+    else if (e.key === 'Escape') { input.value = ''; render(); }
+  });
+  document.addEventListener('click', function (e) { if (!sbox.contains(e.target)) { res.hidden = true; input.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== input && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); input.focus(); input.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  });
+
+  /* ---------- jump bar: highlight the chapter on screen ---------- */
+  var secs = [].slice.call(document.querySelectorAll('.mp-ch')), links = [].slice.call(jumpRow.querySelectorAll('a'));
+  function spy() {
+    var cur = null;
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top < 170) cur = s.getAttribute('data-n'); });
+    links.forEach(function (a) {
+      var on = a.getAttribute('data-n') === cur;
+      if (on && !a.classList.contains('on')) { var r = jumpRow; r.scrollTo({ left: a.offsetLeft - r.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' }); }
+      a.classList.toggle('on', on);
+    });
+  }
+  window.addEventListener('scroll', spy, { passive: true }); spy();
+})();
+
+</script>
+</body>
+</html>
