@@ -6,7 +6,10 @@
   "goal": "להבין איך לוויין נשאר במסלול, מה הוא רואה משם ואיך המידע שלו מגיע לקרקע. הקורס בנוי על ספר הקורס, מעודכן ומורחב.",
   "hero": "assets/img/israel-night-iss.jpg",
   "heroCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA",
-  "video": { "title": "סרטון פתיחה לקורס", "minutes": 3, "src": "videos/opening.mp4", "poster": "videos/opening-poster.jpg", "script": "courses/apollo/videos/opening.script.md" },
+  "video": { "title": "סרטון פתיחה לקורס", "minutes": 5, "src": "videos/opening-en.mp4", "poster": "videos/opening-en-poster.jpg", "script": "courses/apollo/videos/opening.script.md",
+    "versions": [
+      { "lang": "en", "label": "English", "note": "קריינות באנגלית, כתוביות בעברית", "src": "videos/opening-en.mp4", "poster": "videos/opening-en-poster.jpg" },
+      { "lang": "he", "label": "עברית", "note": "קריינות וכתוביות בעברית", "src": "videos/opening-he.mp4", "poster": "videos/opening-he-poster.jpg" } ] },
   "parts": [
     { "id": "p1", "title": "חלק א · מכניקה ומסלולים", "sub": "פרקים 1 עד 5", "chapters": ["01-orbital-mechanics", "02-orbital-elements", "03-ground-track-and-passes", "04-orbit-types", "05-perturbations-and-maneuvers"],
       "exam": { "id": "apollo-p1", "title": "מבחן מסכם · חלק א", "count": 30, "minutes": 45, "pass": 0.7 } },
