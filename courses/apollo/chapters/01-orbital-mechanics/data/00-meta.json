@@ -117,8 +117,27 @@
     },
     "t4": {
       "title": "סיכום נושא 4: תנועה מעגלית ותנועת לוויין",
-      "minutes": 5,
-      "outline": "אבן על חוט, תאוצה אל המרכז, והשוואה בין מה שהמעגל דורש למה שהכבידה נותנת: מכאן המהירות המסלולית, זמן המחזור, ולמה לוויין גבוה יותר נע לאט יותר."
+      "minutes": 3,
+      "outline": "אבן על חוט, תאוצה אל המרכז, והשוואה בין מה שהמעגל דורש למה שהכבידה נותנת: מכאן המהירות המסלולית, זמן המחזור, ולמה לוויין גבוה יותר נע לאט יותר.",
+      "src": "videos/t4-en.mp4",
+      "poster": "videos/t4-en-poster.jpg",
+      "script": "courses/apollo/chapters/01-orbital-mechanics/videos/t4.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t4-en.mp4",
+          "poster": "videos/t4-en-poster.jpg"
+        },
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t4-he.mp4",
+          "poster": "videos/t4-he-poster.jpg"
+        }
+      ]
     },
     "summary": {
       "title": "סיכום הפרק: מהחץ הראשון ועד המסלול",
