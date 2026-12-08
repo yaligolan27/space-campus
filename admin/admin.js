@@ -13,7 +13,7 @@
   var DB_LIMIT = 500 * 1048576;          // מגבלת הנפח בתוכנית החינמית של Supabase
   var REFRESH_MS = 5 * 60 * 1000;
   var PASS = 0.7;                        // ציון המעבר במבחנים, כמו במנוע הפרקים
-  var C = { s1: '#45a8e0', s2: '#ea7636', s3: '#32b789', s4: '#a585e6', err: '#e0607a' };
+  var C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)', err: 'var(--err)' };   // CSS variables, so charts follow light / dark mode
   var TITLES = { overview: 'סקירה', course: 'קורס', learners: 'לומדים', health: 'תקינות' };
 
   var state = {
@@ -127,7 +127,7 @@
       var x = L + slot * i + (slot - bw) / 2, top = y(d.v), base = y(0), r = Math.min(4, bw / 2, base - top);
       var g = s('g', { 'data-tip': d.tip });
       g.appendChild(s('rect', { class: 'hit', x: L + slot * i, y: T, width: slot, height: ih }));
-      if (d.v > 0) g.appendChild(s('path', { class: 'bar', fill: opt.color, d: 'M' + x + ',' + base + 'V' + (top + r) + 'q0,-' + r + ' ' + r + ',-' + r + 'h' + (bw - 2 * r) + 'q' + r + ',0 ' + r + ',' + r + 'V' + base + 'Z' }));
+      if (d.v > 0) g.appendChild(s('path', { class: 'bar', style: 'fill:' + opt.color, d: 'M' + x + ',' + base + 'V' + (top + r) + 'q0,-' + r + ' ' + r + ',-' + r + 'h' + (bw - 2 * r) + 'q' + r + ',0 ' + r + ',' + r + 'V' + base + 'Z' }));
       svg.appendChild(g);
       if ((data.length - 1 - i) % every === 0) svg.appendChild(s('text', { x: L + slot * (i + 0.5), y: H - 6, 'text-anchor': 'middle' }, dShort(d.date)));
     });

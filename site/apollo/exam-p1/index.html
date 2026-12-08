@@ -6,10 +6,48 @@
 <title>מבחן מסכם · חלק א · אפולו</title>
 <meta name="claude:search" content="מבחן מסכם · חלק א בקורס אפולו במערכת הלמידה של קורס אפולו: מבחן מסכם לחלק של הקורס, בזמן מוגבל ועם ציון. השאלות נדגמות מכל פרקי החלק, והמשוב מוצג בסוף. דף בעברית.">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<script>
+/* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
+   Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
+   (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+(function () {
+  var KEY = 'campus:theme', root = document.documentElement;
+  var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  function apply(t) {
+    if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+    var b = document.getElementById('theme-toggle');
+    if (b) {
+      var light = t === 'light';
+      b.innerHTML = light ? MOON : SUN;
+      b.setAttribute('aria-pressed', String(light));
+      b.setAttribute('aria-label', light ? 'מעבר למצב כהה' : 'מעבר למצב בהיר');
+      b.title = light ? 'מצב כהה' : 'מצב בהיר';
+    }
+  }
+  function set(t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); }
+  apply(read());
+  function mount() {
+    var bar = document.querySelector('.topbar');
+    if (!bar || document.getElementById('theme-toggle')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
+    b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
+    bar.appendChild(b);
+    apply(read());
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  window.addEventListener('storage', function (e) { if (e.key === KEY) apply(read()); });
+  window.CampusTheme = { get: function () { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }, set: set };
+})();
+</script>
 <style>
 /* Space Campus design tokens — taken from the campus design language (night sky, one gold light per screen).
    Colors that simulations read through api.colors are plain #rrggbb so code may append an alpha byte (C.a + '55'). */
-:root{
+/* The dark tokens also apply inside the parts that stay night-sky in light mode: simulations, the entry gate, photo heroes (see light.css). */
+:root,.theme-dark,[data-theme] figure.sim,[data-theme] .gl-viz,[data-theme] .gate,[data-theme] .hero{
   --sky:#040714; --sky-sunk:#01030b; --sheet:#060a19;
   --bg:#060a19; --bg2:#0b1223; --panel:#12192c; --panel-3:#1c2539; --line:#27314b;
   --hair:rgba(255,255,255,.075); --hair-2:rgba(255,255,255,.14); --lip:rgba(255,255,255,.065); --shadow:rgba(0,0,0,.6);
@@ -49,6 +87,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .tb-group{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--hair);flex:none}
 .tb-btn{border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .tb-btn:hover{color:var(--text)}
+.tb-cmap{gap:0}
+.tb-theme{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--ink-2);background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair);transition:color .2s,transform .28s var(--spring)}
+.tb-theme:hover{color:var(--star)}.tb-theme:active{transform:scale(.92)}
+@media (max-width:400px){.tb-theme{width:32px;height:32px}}
 .tb-btn[aria-pressed="true"],.tb-btn[aria-current="page"]{background:var(--panel-3);color:var(--text);box-shadow:inset 0 1px 0 var(--lip)}
 /* ---------- buttons, panels, small parts ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 24px;border-radius:999px;font-size:16px;font-weight:700;color:var(--on-star);text-decoration:none;
@@ -455,6 +497,89 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .me-t{flex:1;min-width:0;display:grid;line-height:1.45}
 .me-t b{font-family:var(--f-display);font-size:28px;line-height:1.05}
 .me-t span{font-size:15px;color:var(--ink-2)}
+
+/* ---------- light mode ----------
+   Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
+   deepened so it reads on white. Simulations, the entry gate and photo heroes keep the night-sky tokens (tokens.css),
+   because their drawings are made for a dark sky. The build appends this file after every other stylesheet. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --sky:#f3f0e8; --sky-sunk:#ebe6da; --sheet:#fbf9f4;
+  --bg:#fbf9f4; --bg2:#f5f1e8; --panel:#ffffff; --panel-3:#efeae0; --line:#d8d0c0;
+  --hair:rgba(24,30,58,.11); --hair-2:rgba(24,30,58,.2); --lip:rgba(255,255,255,.8); --shadow:rgba(40,44,70,.22);
+  --text:#151b30; --ink-2:#3b4459; --muted:#5f687b;
+  --star:#9a6200; --star-hot:#7a4a00; --star-deep:#c27a12; --on-star:#ffffff; --flare:#c24e16; --ice:#1f6e9c;
+  --a:#1a6fa3; --b:#c2521a; --c:#0f7a5f; --d:#bf3656; --e:#7046c4; --you:#9a6200;
+  --accent:#1f6e9c; --ok:#1b8049; --bad:#c22f47;
+}
+:root:not([data-theme="light"]){color-scheme:dark}
+[data-theme="light"] figure.sim,[data-theme="light"] .gl-viz,[data-theme="light"] .gate,[data-theme="light"] .hero,[data-theme="light"] .theme-dark{color:var(--text)}
+
+/* page background: soft daylight instead of the night sky and its stars */
+[data-theme="light"] body::before{background:radial-gradient(120% 70% at 85% -10%,rgba(250,224,160,.45),transparent 60%),radial-gradient(90% 60% at 0% 110%,rgba(170,205,230,.35),transparent 60%),var(--sky)}
+[data-theme="light"] body::after{display:none}
+[data-theme="light"] .topbar{background:rgba(251,249,244,.9)}
+
+/* buttons and gold fills keep a bright gold with dark ink */
+[data-theme="light"] .btn:not(.ghost){color:#231500;background:linear-gradient(180deg,#fbe2a2 -45%,#f0bb4f 50%,#d48a22 170%);box-shadow:0 10px 24px -12px rgba(176,110,10,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+[data-theme="light"] .btn.ghost{box-shadow:inset 0 0 0 1px var(--hair-2),inset 0 1px 0 var(--lip)}
+[data-theme="light"] .card,[data-theme="light"] .q,[data-theme="light"] .brief,[data-theme="light"] .quiz,[data-theme="light"] .exam,
+[data-theme="light"] .video,[data-theme="light"] .recap,[data-theme="light"] .recall,[data-theme="light"] .capstone,[data-theme="light"] .panel{box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.06)}
+[data-theme="light"] .tag{background:rgba(154,98,0,.12)}
+[data-theme="light"] #tip{box-shadow:inset 0 0 0 1px rgba(31,110,156,.4),0 12px 34px rgba(40,44,70,.22)}
+[data-theme="light"] #modal{background:rgba(40,44,60,.45)}
+[data-theme="light"] .modal-card{box-shadow:inset 0 0 0 1px var(--hair-2),0 30px 80px rgba(40,44,70,.3)}
+[data-theme="light"] .q-opt.sel,[data-theme="light"] .q-opt.sel:hover:not(:disabled){background:rgba(154,98,0,.1)}
+[data-theme="light"] .q-opt.right{background:rgba(27,128,73,.1)}
+[data-theme="light"] .q-opt.wrong{background:rgba(194,47,71,.08)}
+[data-theme="light"] .badge.pass{background:rgba(27,128,73,.14)}[data-theme="light"] .badge.fail{background:rgba(194,47,71,.12)}
+[data-theme="light"] .node a:hover{background:rgba(31,110,156,.1)}
+[data-theme="light"] .node.current>a{background:rgba(154,98,0,.12)}
+[data-theme="light"] .gl-entry.hit{box-shadow:inset 0 0 0 1.5px var(--you),0 0 0 3px rgba(154,98,0,.15)}
+[data-theme="light"] .ctl input[type=range]{accent-color:#c27a12}
+
+/* course page */
+[data-theme="light"] .bar{background:rgba(24,30,58,.1)}
+[data-theme="light"] .st{background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
+[data-theme="light"] a.st:hover{box-shadow:inset 0 0 0 1px rgba(154,98,0,.5)}
+[data-theme="light"] .st.cur{background:linear-gradient(180deg,#fff6df,#fbecc8);box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.75)}
+[data-theme="light"] .st.exam-st{background:linear-gradient(180deg,#fdf7ea,#f5eedd);box-shadow:inset 0 0 0 1px rgba(154,98,0,.4)}
+[data-theme="light"] .st-n{background:#fff;box-shadow:inset 0 0 0 2px rgba(194,122,18,.6)}
+[data-theme="light"] .st.done .st-n{color:#fff}
+[data-theme="light"] .stations::before{background:linear-gradient(180deg,rgba(194,122,18,.55),rgba(194,122,18,.1))}
+[data-theme="light"] .medal.bronze{background:rgba(180,100,20,.14);color:#94520c}[data-theme="light"] .medal.silver{background:rgba(90,100,120,.14);color:#4a5468}[data-theme="light"] .medal.gold{background:rgba(194,122,18,.18)}
+[data-theme="light"] .mini i.done{box-shadow:inset 0 0 0 1px rgba(27,128,73,.55)}
+[data-theme="light"] .soon-row .av{box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.45)}
+[data-theme="light"] .week span.on{background:rgba(194,82,26,.12)}
+[data-theme="light"] .rs-kind{background:rgba(26,111,163,.12)}[data-theme="light"] .rs-kind.s2{background:rgba(15,122,95,.12)}
+[data-theme="light"] .rs-kind.s3{background:rgba(112,70,196,.12)}[data-theme="light"] .rs-kind.s4{background:rgba(154,98,0,.12)}
+[data-theme="light"] .map-entry:hover,[data-theme="light"] .resume-c:hover,[data-theme="light"] .ccard:hover{box-shadow:inset 0 0 0 1px rgba(154,98,0,.45),0 20px 50px -30px var(--shadow)}
+[data-theme="light"] .me-dots::before{border-top-color:rgba(154,98,0,.45)}
+[data-theme="light"] .me-dots i{background:#e0a235;box-shadow:0 0 8px rgba(194,122,18,.5)}
+
+/* course map page */
+[data-theme="light"] .mp-search input{background:#fff;box-shadow:inset 0 0 0 1px var(--hair-2),0 18px 40px -30px rgba(40,44,70,.4)}
+[data-theme="light"] .mp-search input:focus{box-shadow:inset 0 0 0 1.5px var(--star),0 18px 40px -24px rgba(154,98,0,.4)}
+[data-theme="light"] .mp-res{background:rgba(255,255,255,.99);box-shadow:inset 0 0 0 1px var(--hair-2),0 40px 80px -30px rgba(40,44,70,.4)}
+[data-theme="light"] .k-c{background:rgba(154,98,0,.12)}[data-theme="light"] .k-t{background:rgba(26,111,163,.12)}
+[data-theme="light"] .k-s{background:rgba(15,122,95,.12)}[data-theme="light"] .k-g{background:rgba(112,70,196,.12)}
+[data-theme="light"] .mp-hit mark{background:rgba(240,187,79,.4)}
+[data-theme="light"] .mp-part{background:radial-gradient(120% 90% at 50% 0%,rgba(250,224,160,.35),transparent 70%),linear-gradient(180deg,#ffffff,#f6f2e9)}
+[data-theme="light"] .mp-orbit::before{border-top-color:rgba(154,98,0,.3)}
+[data-theme="light"] .pl-ball{background:conic-gradient(var(--ok) var(--p),rgba(24,30,58,.12) 0)}
+[data-theme="light"] .pl-ball>span,[data-theme="light"] .mp-ch-n{color:#231500;background:radial-gradient(circle at 35% 30%,#fdf2d0,#f4c767 45%,#dd9231 100%);box-shadow:0 0 14px rgba(221,146,49,.35)}
+[data-theme="light"] .mp-planet.passed .pl-ball>span,[data-theme="light"] .mp-ch.passed .mp-ch-n{color:#03130b;background:radial-gradient(circle at 35% 30%,#d8ffe9,#66dc9e 55%,#2e9e66)}
+[data-theme="light"] .mp-planet.soon .pl-ball>span,[data-theme="light"] .mp-ch.soon .mp-ch-n{color:var(--muted);background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair-2)}
+[data-theme="light"] .mp-jump{background:rgba(251,249,244,.9)}
+[data-theme="light"] .mp-jump-row a.on{box-shadow:0 0 10px rgba(154,98,0,.35)}
+[data-theme="light"] .mp-ch{background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
+[data-theme="light"] .mp-ch.soon{background:transparent}
+[data-theme="light"] .mp-topic{background:var(--bg2)}
+[data-theme="light"] .mp-topic.cur{box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.65)}
+[data-theme="light"] .tn{box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.5)}
+[data-theme="light"] .mp-topic.done .tn{color:#fff}
+[data-theme="light"] .mp-subs li.here a{background:rgba(154,98,0,.1)}
+@media print{[data-theme="light"] body::before{display:none}}
 
 </style>
 </head>
@@ -931,7 +1056,11 @@ window.Campus = (function () {
 
   function start() {
     try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
-    ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); });
+    // simulations always draw on the night sky (they keep the dark tokens in light mode too), so read the colours from a dark-scoped probe
+    var probe = el('div', { class: 'theme-dark', hidden: '' }); document.body.appendChild(probe);
+    var pcs = getComputedStyle(probe);
+    ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = pcs.getPropertyValue('--' + n).trim(); });
+    probe.remove();
     tip = $('#tip');
     $$('#article table.data, #article math[display="block"]').forEach(function (n) {
       if (n.parentNode.classList && n.parentNode.classList.contains('x-scroll')) return;
