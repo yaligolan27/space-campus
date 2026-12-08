@@ -40,7 +40,7 @@
     head('מבחן בזמן מוגבל ועם ציון, על כל הפרקים של החלק.');
     var box = el('section', { class: 'exam part-exam' });
     if (!ready.length) {
-      box.appendChild(el('p', {}, 'המבחן ייפתח כשהפרקים של החלק יעלו לקמפוס.'));
+      box.appendChild(el('p', {}, 'המבחן ייפתח כשהפרקים של החלק יעלו.'));
       box.appendChild(el('a', { class: 'btn ghost', href: '../index.html' }, 'חזרה למסלול'));
       root.appendChild(box); return;
     }
@@ -58,7 +58,7 @@
     box.appendChild(ul);
     if (last) box.appendChild(el('p', { class: 'exam-last', html: 'הציון האחרון שלך: <b>' + pct(last.score) + '</b> · הציון הטוב ביותר: <b>' + pct(last.best != null ? last.best : last.score) + '</b>' + (last.passed ? ' <span class="badge pass">עברת</span>' : '') }));
     box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן חוזר (שאלות אחרות)' : 'התחל מבחן'));
-    box.appendChild(el('p', { class: 'exam-note' }, 'גרסה ראשונה של המבחן. הוא מיועד לתרגול בקמפוס, ואינו מחליף את מבחן הקורס.'));
+    box.appendChild(el('p', { class: 'exam-note' }, 'גרסה ראשונה של המבחן. הוא מיועד לתרגול, ואינו מחליף את מבחן הקורס.'));
     root.appendChild(box);
     window.scrollTo(0, 0);
   }
