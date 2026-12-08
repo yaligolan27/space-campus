@@ -21,8 +21,27 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: למה לוויין לא נופל?",
-   "minutes": 4,
-   "outline": "התותח של ניוטון, תחנת החלל שנופלת כבר יותר מ-25 שנה ולא פוגעת, והשאלות שהפרק יענה עליהן."
+   "minutes": 3,
+   "outline": "התותח של ניוטון, תחנת החלל שנופלת כבר יותר מ-25 שנה ולא פוגעת, והשאלות שהפרק יענה עליהן.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/01-orbital-mechanics/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    },
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/opening-he.mp4",
+     "poster": "videos/opening-he-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: וקטורים וקינמטיקה",

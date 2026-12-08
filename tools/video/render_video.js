@@ -1,21 +1,21 @@
-// Opening video, step 2: render every frame in headless Chromium and encode the MP4.
-// node render_video.js <en|he> <work dir> [scale=1.5] [workers=4]
-// Needs <work>/narration.wav from build_timeline.py (same language).
-// Writes <work>/opening-<lang>.mp4 and <work>/opening-<lang>-poster.jpg (title card, no caption).
+// Course videos, step 2: render every frame in headless Chromium and encode the MP4.
+// node render_video.js <en|he> <work dir> [scale=1.5] [workers=4] [--video <name>]   (default video: opening; paths in videos.json)
+// Needs <work>/narration.wav from build_timeline.py (same language and video).
+// Writes <work>/<out>-<lang>.mp4 and <work>/<out>-<lang>-poster.jpg (the poster frame of videos.json, no caption).
 // Encoding: H.264 High@4.1, yuv420p, faststart, AAC 128k: plays in every browser and phone.
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const LANG = process.argv[2], WORK = process.argv[3], SCALE = +(process.argv[4] || 1.5), NW = +(process.argv[5] || 4);
-if (!['en', 'he'].includes(LANG) || !WORK) { console.error('usage: node render_video.js <en|he> <work dir> [scale] [workers]'); process.exit(1); }
-const tl = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../../courses/apollo/videos/opening/timeline.${LANG}.json`), 'utf8'));
-const FONTS = ['600 22px "Noto Sans Hebrew"', '700 22px "Noto Sans Hebrew"', '700 30px "Handjet"', '700 132px "Karantina"'];
+const { videoArgs, openRenderer } = require('./video_cfg');
+const { v: VID, rest: ARGS } = videoArgs(process.argv.slice(2));
+const LANG = ARGS[0], WORK = ARGS[1], SCALE = +(ARGS[2] || 1.5), NW = +(ARGS[3] || 4);
+if (!['en', 'he'].includes(LANG) || !WORK) { console.error('usage: node render_video.js <en|he> <work dir> [scale] [workers] [--video <name>]'); process.exit(1); }
+const tl = JSON.parse(fs.readFileSync(VID.timelineFile(LANG), 'utf8'));
 
 async function openPage(browser) {
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
   page.on('pageerror', (e) => console.error('pageerror:', e.message));
-  await page.goto('file://' + path.resolve(__dirname, 'opening.html'));
-  const info = await page.evaluate(async ([tl, k, fonts]) => { const r = OPENING.init(tl, k); for (const f of fonts) await document.fonts.load(f, 'Aא1'); await document.fonts.ready; return r; }, [tl, SCALE, FONTS]);
+  const info = await openRenderer(page, VID, tl, SCALE);
   return { page, info };
 }
 function encoder(out, fps) {
@@ -36,23 +36,23 @@ const write = (ff, buf) => new Promise((res) => { if (!ff.stdin.write(buf)) ff.s
     const a = w * per, b = Math.min(N, a + per), seg = path.join(WORK, `seg_v${w}.mp4`); segs[w] = seg;
     const ff = encoder(seg, fps), closed = new Promise((res) => ff.on('close', res));
     for (let i = a; i < b; i++) {
-      const url = await page.evaluate((i) => OPENING.frame(i), i);
+      const url = await page.evaluate((i) => (window.VIDEO || window.OPENING).frame(i), i);
       await write(ff, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
       if (++done % 600 === 0) console.log(`${done}/${N} frames, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     }
     ff.stdin.end(); await closed;
   }));
-  // poster: the title card at the end of row m2, without the burned-in caption
-  const m2 = tl.rows.find((r) => r.id === 'm2'), pt = m2.t + m2.d - 0.3;
-  const purl = await first.page.evaluate((t) => { OPENING.draw(t, { captions: false }); return document.getElementById('cv').toDataURL('image/png'); }, pt);
+  // poster: the frame named in videos.json, without the burned-in caption
+  const pt = VID.posterTime(tl);
+  const purl = await first.page.evaluate((t) => { (window.VIDEO || window.OPENING).draw(t, { captions: false }); return document.getElementById('cv').toDataURL('image/png'); }, pt);
   const png = path.join(WORK, 'poster.png'); fs.writeFileSync(png, Buffer.from(purl.split(',')[1], 'base64'));
   await browser.close();
   fs.writeFileSync(path.join(WORK, 'segs.txt'), segs.map((s) => `file '${s}'\n`).join(''));
-  const out = path.join(WORK, `opening-${LANG}.mp4`);
+  const out = path.join(WORK, `${VID.out}-${LANG}.mp4`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(WORK, 'segs.txt'), '-i', path.join(WORK, 'narration.wav'),
     '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-shortest', '-movflags', '+faststart',
-    '-metadata', `title=Apollo · course opening (${LANG === 'he' ? 'Hebrew' : 'English'})`, '-metadata', `language=${LANG === 'he' ? 'heb' : 'eng'}`, out]);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-vf', 'scale=1280:-1', '-q:v', '3', path.join(WORK, `opening-${LANG}-poster.jpg`)]);
+    '-metadata', `title=${VID.title} (${LANG === 'he' ? 'Hebrew' : 'English'})`, '-metadata', `language=${LANG === 'he' ? 'heb' : 'eng'}`, out]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-vf', 'scale=1280:-1', '-q:v', '3', path.join(WORK, `${VID.out}-${LANG}-poster.jpg`)]);
   segs.forEach((s) => fs.unlinkSync(s)); fs.unlinkSync(png);
   console.log(`done in ${((Date.now() - t0) / 1000).toFixed(0)} s -> ${out}`);
 })();

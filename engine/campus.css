@@ -107,6 +107,14 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .video video{width:100%;border-radius:10px;background:#000;display:block}
 .video .ph{border:1px dashed var(--hair-2);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
 .video .ph b{display:block;color:var(--ink-2);font-size:16px}
+/* language switch of a video with several versions (same look as the course page) */
+.vbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px}
+.vlang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--hair-2);border-radius:999px;background:var(--sky-sunk)}
+.vlang button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:5px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.vlang button:hover{color:var(--text)}
+.vlang button[aria-pressed="true"]{background:var(--star);color:var(--on-star)}
+.vlang button:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.vnote{color:var(--muted);font-size:12px}
 table.breakdown{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
 table.breakdown td,table.breakdown th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start}
 table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
