@@ -26,5 +26,12 @@
     "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t2",
     "out": "t2",
     "poster": {"row": "c3", "frac": 0.97}
+  },
+  "ch01_t3": {
+    "title": "Apollo · chapter 1, topic 3 summary: gravity and free fall",
+    "page": "ch01_t3.html",
+    "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t3",
+    "out": "t3",
+    "poster": {"row": "d4", "frac": 0.97}
   }
 }
