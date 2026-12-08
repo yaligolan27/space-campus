@@ -1,5 +1,153 @@
 # סרטון פתיחה לקורס: אפולו · לוויינות וחלל (Apollo course opening video)
 
+גרסה 2 (2026-12-08) · שתי גרסאות: אנגלית 5:17 (קריינות באנגלית, כתוביות בעברית) ועברית 4:48 (קריינות וכתוביות בעברית)
+
+מצב: גרסת ביניים, הדגמה למפקדת הקורס ולא הגרסה הסופית. הסרטון יוקרן בפתיחת הקורס מול כל החניכים. הגרסה הסופית תצטרך ניואנסים, בדיחות, הגדרות מדויקות וחומרים שעוד אין. גרסה 1 (3:14, באנגלית בלבד) מתועדת בהמשך הקובץ, ושורות 1 עד 51 שלה עדיין בשימוש.
+
+## Version 2 (2026-12-08): what changed and why
+
+- Feedback from the course owner (2026-12-08): say clearly who the course is for, and add a Hebrew version for viewers who find English hard. Order: the course as a whole, then the unclassified professional part, then the digital system in brief with the course goals, then what we learn (as in version 1), then the system feature by feature. The vision beyond the course content (schedules, attendance and so on) is left out on purpose.
+- Same day: the system is a standalone system for the Apollo course, not "Space Campus". The video calls it "a digital system, made just for this course" and never names a campus.
+- The site and the repository are public, so no unit number, branch name or base name appears in the narration, on screen or in this file. The classified part of the course is acknowledged in one generic sentence ("A classified part, taught only in the classroom") and nothing about its content is said or shown. An internal final version can add the names.
+- The service-hours benefit ("gmush") gets only a small muted footnote under the third goal, as the owner asked not to focus on it.
+- The study assistant is called Riki, as in the system. The name may change; a rename means re-recording row f6 and changing one word on screen.
+- Version 1 rows 9 and 23 got new lines, rows 15 and 17 were cut (to keep the length), and the old ending (rows 52 and 53) became the feature tour and the end card.
+
+## Structure
+
+| scene | rows | English | Hebrew | on screen |
+|---|---|---|---|---|
+| M · The course | m1 to m8 | 0:01 | 0:01 | Title card (APOLLO, branch course, introduction to space engineering); a cohort of new soldiers starting from zero; "what do you need?" (physics degree and space background crossed out, curiosity checked); the closed base; lectures and a group that becomes a team; the food (five stars); three goals: learn about space, become a team, enjoy the ride |
+| P · Two parts, and the digital system | p1 to p6 | 0:34 | 0:31 | Two panels: classified (redacted lines, a lock, "in class only") and unclassified (engineering foundations); a laptop and a phone with the system's home screen ("made for this course"); the classroom as a gold planet with the system orbiting it; three chips: close gaps, sharpen understanding, your own pace |
+| S1 · What will we learn? | Q0, 1 to 9 | 1:00 | 0:54 | Version 1 scene 1, opened by the question "So, what will we learn?"; row 9 now says the three questions are the heart of the course |
+| S2 · Why it matters | 10 to 23 | 1:29 | 1:19 | Version 1 scene 2 without rows 15 and 17 |
+| S3 · None of this is obvious | 24 to 32 | 2:14 | 1:59 | Version 1 scene 3 |
+| S4 · Road map | 33 to 48 | 2:57 | 2:41 | Version 1 scene 4 (mirrored in Hebrew: parts and chapters read right to left) |
+| S5 · One image | 49 to 51 | 3:51 | 3:28 | Version 1 scene 5 up to row 51 |
+| F · The digital system, feature by feature | f1 to f12 | 4:04 | 3:41 | A feature list beside a laptop. Each row lights its feature and the laptop shows it: home screen; a chapter page; the orbit simulation (raise the orbit from 400 to 2,000 km: period 92.4 to 127.0 min, speed 7.67 to 6.90 km/s); a video; the glossary (typing "apo" finds Apogee); Riki answering "What is inclination?"; the daily review (forgetting curves with reviews on days 3, 7, 14 and 30, "5 min a day", "spaced repetition, based on memory research", a streak toast); progress per part, a topic quiz and a part exam; the course map, progress 6 of 13 and the phone. Then "first version", "in progress" tags on Videos and Riki, and every feature orbiting the classroom |
+| E · End card | e2, e3 | 5:07 | 4:38 | Chapter 1, Orbital mechanics, "Why doesn't a satellite fall?", then APOLLO and a START button |
+
+## Narration and captions (both versions)
+
+The Hebrew text is the Hebrew narration and also the burned-in Hebrew caption in both versions. Times are where each row starts in each version. The source of truth for these lines is `tools/video/opening_script.py`.
+
+| id | en | he | English narration | עברית: קריינות וכתובית |
+|---|---|---|---|---|
+| m1 | 0:01.4 | 0:01.4 | Welcome to Apollo. | ברוכים הבאים לאפולו. |
+| m2 | 0:02.7 | 0:02.9 | This is our branch course: an introduction to space engineering. | זה קורס הענף שלנו: מבוא להנדסת חלל. |
+| m3 | 0:07.1 | 0:06.2 | It was built for new soldiers, starting from zero. | הוא מיועד לחיילים חדשים, שמתחילים מאפס. |
+| m4 | 0:10.4 | 0:09.1 | No physics degree. No space background. Just curiosity. | לא צריך תואר בפיזיקה, ולא רקע בחלל. רק סקרנות. |
+| m5 | 0:14.9 | 0:13.2 | For the coming weeks, a closed base is our home. | בשבועות הקרובים, בסיס סגור הוא הבית שלנו. |
+| m6 | 0:17.9 | 0:16.5 | Days of fascinating lectures, and activities that turn a group into a team. | ימים של הרצאות מרתקות, ופעילויות שהופכות קבוצה לצוות. |
+| m7 | 0:22.9 | 0:20.5 | And yes, the food here really is excellent. | ואגב, האוכל כאן באמת מעולה. |
+| m8 | 0:26.9 | 0:24.2 | The course has three goals: to learn about space, to become a team, and to enjoy the ride. | לקורס יש שלוש מטרות: ללמוד על חלל, להפוך לצוות, וליהנות מהדרך. |
+| p1 | 0:35.0 | 0:31.8 | Apollo has two parts. | לאפולו יש שני חלקים. |
+| p2 | 0:36.9 | 0:33.5 | A classified part, taught only in the classroom. | חלק מסווג, שנלמד רק בכיתה. |
+| p3 | 0:40.3 | 0:36.3 | And an unclassified part: the engineering foundations of space. | וחלק לא מסווג: היסודות ההנדסיים של החלל. |
+| p4 | 0:45.4 | 0:40.2 | For this part, we built a digital system, made just for this course. | בשביל החלק הזה בנינו מערכת דיגיטלית, במיוחד לקורס הזה. |
+| p5 | 0:50.5 | 0:44.6 | It doesn't replace the classroom. It orbits around it. | היא לא מחליפה את הכיתה. היא מקיפה אותה, כמו לוויין. |
+| p6 | 0:54.4 | 0:48.3 | It helps you close gaps, sharpen your understanding, and study at your own pace. | היא עוזרת להשלים פערים, לחדד את ההבנה וללמוד בקצב שלכם. |
+| Q0 | 1:00.5 | 0:53.9 | So, what will we learn? | אז מה לומדים? |
+| 1 | 1:03.2 | 0:55.1 | Look up just after sunset. | הרימו את הראש קצת אחרי השקיעה. |
+| 2 | 1:05.6 | 0:57.4 | Sometimes a bright point glides across the sky. | לפעמים נקודת אור בהירה חוצה את השמיים. |
+| 3 | 1:09.3 | 1:00.5 | It is a space station, as big as a football field. | זאת תחנת חלל, בגודל של מגרש כדורגל. (לקול: זו תחנת חלל, בגודל של מגרש כדורגל.) |
+| 4 | 1:12.8 | 1:03.4 | It flies four hundred kilometers above the ground. | היא טסה בגובה 400 קילומטר מעל הקרקע. (לקול: היא טסה בגובה ארבע מאות קילומטר מעל הקרקע.) |
+| 5 | 1:16.1 | 1:06.8 | No engine is holding it up. | שום מנוע לא מחזיק אותה למעלה. |
+| 6 | 1:17.8 | 1:09.0 | So how does it stay up? | אז איך היא נשארת שם? |
+| 7 | 1:19.9 | 1:10.5 | What can it see from there? | מה אפשר לראות משם? |
+| 8 | 1:21.5 | 1:11.9 | And how does what it sees get back to us? | ואיך מה שהיא רואה מגיע אלינו למטה? |
+| 9 | 1:25.6 | 1:15.8 | These three questions are the heart of the course. | שלוש השאלות האלה הן הלב של הקורס. |
+| 10 | 1:30.5 | 1:20.4 | The station circles the whole planet every ninety minutes. | התחנה מקיפה את כל כדור הארץ בכל 90 דקות. (לקול: התחנה מקיפה את כל כדור הארץ בכל תשעים דקות.) |
+| 11 | 1:34.6 | 1:24.0 | And it is not alone up there. | והיא לא לבד שם למעלה. |
+| 12 | 1:36.7 | 1:25.5 | More than fifteen thousand working satellites circle the Earth right now. | יותר מ-15,000 לוויינים פעילים מקיפים עכשיו את כדור הארץ. (לקול: יותר מחמישה עשר אלף לוויינים פעילים מקיפים עכשיו את כדור הארץ.) |
+| 13 | 1:41.2 | 1:29.9 | You have probably used several of them today. | כנראה השתמשתם היום בכמה מהם. |
+| 14 | 1:43.8 | 1:31.9 | The blue dot on your map comes from navigation satellites. | הנקודה הכחולה במפה שלכם מגיעה מלווייני ניווט. |
+| 16 | 1:48.2 | 1:35.6 | Tomorrow's weather forecast depends on satellites that never stop watching the clouds. | תחזית מזג האוויר של מחר נשענת על לוויינים שצופים בעננים בלי הפסקה. |
+| 18 | 1:54.1 | 1:40.5 | And far from any cable, ships and planes stay connected through space. | ורחוק מכל כבל, אוניות ומטוסים נשארים מחוברים דרך החלל. |
+| 19 | 1:59.1 | 1:45.5 | Behind every one of these satellites, people are at work. | מאחורי כל לוויין כזה עובדים אנשים. |
+| 20 | 2:02.9 | 1:48.5 | Someone chose its orbit. | מישהו בחר לו מסלול. |
+| 21 | 2:04.6 | 1:49.9 | Someone decides where its camera points. | מישהו מחליט לאן המצלמה שלו תביט. |
+| 22 | 2:07.1 | 1:52.5 | Someone waits for its signal on the ground. | מישהו מחכה לאות שלו על הקרקע. |
+| 23 | 2:10.5 | 1:54.8 | In this course, you begin to learn what they know. | בקורס הזה תתחילו ללמוד את מה שהם יודעים. |
+| 24 | 2:15.4 | 1:59.6 | None of this is obvious. | שום דבר מזה לא מובן מאליו. |
+| 25 | 2:17.3 | 2:01.8 | In low orbit, everything moves at about twenty-eight thousand kilometers an hour. | במסלול נמוך הכול נע במהירות של בערך 28,000 קילומטר בשעה. (לקול: במסלול נמוך הכול נע במהירות של בערך עשרים ושמונה אלף קילומטר בשעה.) |
+| 26 | 2:22.6 | 2:07.0 | Yet cameras take sharp pictures, and ground antennas keep track. | ובכל זאת המצלמות מצלמות חד, והאנטנות בקרקע עוקבות. |
+| 27 | 2:27.1 | 2:11.9 | Try two questions before we start. | לפני שמתחילים, נסו לענות על שתי שאלות. |
+| 28 | 2:30.6 | 2:15.0 | One. At the station's height, how strong is Earth's gravity? | אחת. בגובה של התחנה, כמה חזקה הכבידה של כדור הארץ? |
+| 29 | 2:34.5 | 2:19.8 | Zero, half, or almost like on the ground? | אפס, חצי, או כמעט כמו על הקרקע? |
+| 30 | 2:43.2 | 2:27.4 | Two. It is night, and clouds cover the ground. | שתיים. לילה, ועננים מכסים את הקרקע. |
+| 31 | 2:46.7 | 2:30.9 | Can a satellite still take a picture? | האם לוויין עדיין יכול לצלם? |
+| 32 | 2:53.9 | 2:37.3 | Keep your answers. You will test them yourself. | שמרו את התשובות. אתם תבדקו אותן בעצמכם. |
+| 33 | 2:58.2 | 2:41.8 | Here is the road ahead: thirteen chapters, four parts. | זו הדרך שלפנינו: 13 פרקים, בארבעה חלקים. (לקול: זו הדרך שלפנינו: שלושה עשר פרקים, בארבעה חלקים.) |
+| 34 | 3:02.8 | 2:46.3 | Part one: the orbit. | חלק ראשון: המסלול. |
+| 35 | 3:05.0 | 2:48.4 | Why doesn't a satellite fall? | למה לוויין לא נופל? |
+| 36 | 3:07.3 | 2:49.9 | Where will it be in an hour, and when will it pass over you? | איפה הוא יהיה בעוד שעה, ומתי הוא יעבור מעליכם? |
+| 37 | 3:11.2 | 2:53.4 | Which orbit fits which mission, and why do orbits drift? | איזה מסלול מתאים לאיזו משימה, ולמה מסלול לא נשאר במקומו? |
+| 38 | 3:15.7 | 2:57.8 | Part two: the satellite in its surroundings. | חלק שני: הלוויין בסביבתו. |
+| 39 | 3:19.2 | 3:00.4 | How does it know the time, and where it is pointing? | איך הוא יודע מה השעה, ולאן הוא מסתכל? |
+| 40 | 3:22.5 | 3:03.1 | And what is waiting for it up there? | ומה מחכה לו שם למעלה? |
+| 41 | 3:25.0 | 3:04.9 | Part three: what a satellite can sense. | חלק שלישי: מה הלוויין מסוגל לחוש. |
+| 42 | 3:28.3 | 3:08.0 | How do you photograph a car from five hundred kilometers? | איך מצלמים מכונית מגובה 500 קילומטר? (לקול: איך מצלמים מכונית מגובה חמש מאות קילומטר?) |
+| 43 | 3:32.0 | 3:11.0 | How do you see at night, through clouds? | איך רואים בלילה, ודרך עננים? |
+| 44 | 3:34.7 | 3:13.3 | And how does a satellite tell you where you are? | ואיך לוויין אומר לכם איפה אתם? |
+| 45 | 3:37.8 | 3:15.7 | Part four: back to the ground. | חלק רביעי: בחזרה אל הקרקע. |
+| 46 | 3:40.5 | 3:18.4 | How does a picture become numbers? | איך תמונה הופכת למספרים? |
+| 47 | 3:42.7 | 3:20.4 | And what happens between a request and the image on a screen? | ומה קורה בין הבקשה לצילום, לבין התמונה על המסך? |
+| 48 | 3:46.8 | 3:24.0 | Every chapter answers one question, and builds on the one before. | כל פרק עונה על שאלה אחת, וממשיך מהפרק שלפניו. |
+| 49 | 3:52.5 | 3:29.3 | By the end, you will follow one image all the way. | בסוף הקורס תדעו לעקוב אחרי תמונה אחת לאורך כל הדרך. |
+| 50 | 3:56.1 | 3:33.4 | From the orbit, through the satellite and its sensors, down to the ground. | מהמסלול, דרך הלוויין והחיישנים שלו, ועד הקרקע. |
+| 51 | 4:00.8 | 3:37.4 | And you will be able to explain every step. | ותדעו להסביר כל שלב בדרך. |
+| f1 | 4:04.9 | 3:41.4 | And all along the way, our digital system is with you. | ולאורך כל הדרך, המערכת הדיגיטלית שלנו איתכם. |
+| f2 | 4:09.2 | 3:45.7 | Every chapter is written to be read: clear, lively, and full of examples. | כל פרק כתוב כך שבאמת נעים לקרוא אותו: ברור, חי ומלא דוגמאות. |
+| f3 | 4:14.9 | 3:51.1 | Simulations let you see it happen: raise the orbit, and watch the satellite slow down. | סימולציות מראות לכם את זה קורה: מגביהים את המסלול, ורואים את הלוויין מאט. |
+| f4 | 4:21.2 | 3:56.6 | Videos along the way explain the hardest ideas. | סרטונים לאורך הדרך מסבירים את הרעיונות הקשים. |
+| f5 | 4:24.6 | 3:59.9 | A glossary stays by your side, from the first term to the last. | מילון מושגים מלווה אתכם, מהמושג הראשון ועד האחרון. |
+| f6 | 4:28.9 | 4:03.8 | And Riki, your personal study assistant, is there whenever you get stuck. | וריקי, העוזרת האישית שלכם ללמידה, זמינה בכל פעם שנתקעים. |
+| f7 | 4:34.4 | 4:08.9 | Every day, a five-minute review brings back what you learned, just before you would forget it. | בכל יום, חזרה של חמש דקות מרעננת את מה שלמדתם, רגע לפני שהוא נשכח. |
+| f8 | 4:39.8 | 4:14.3 | The timing is based on memory research, and a daily streak keeps you going. | התזמון מבוסס על מחקרי זיכרון, ורצף יומי שומר אתכם בכושר. |
+| f9 | 4:44.7 | 4:18.6 | A quiz after every topic, and an exam after every part, show you exactly where you stand. | בוחן קצר אחרי כל נושא, ומבחן בסוף כל חלק, מראים לכם בדיוק איפה אתם עומדים. |
+| f10 | 4:50.7 | 4:24.3 | And there's more: a course map, progress tracking, and it all works on your phone, too. | ויש עוד: מפת קורס, מעקב התקדמות, והכול עובד גם בטלפון. |
+| f11 | 4:56.2 | 4:29.1 | Some of it is ready, and some is still being built, together with you. | חלק מזה כבר מוכן, וחלק עדיין בבנייה, יחד איתכם. |
+| f12 | 5:00.8 | 4:32.8 | Everything here has one purpose: to support what happens in class. | ולכל זה מטרה אחת: לתמוך במה שקורה בכיתה. |
+| e2 | 5:06.6 | 4:38.3 | It all starts with one question: why doesn't a satellite fall? | הכול מתחיל בשאלה אחת: למה לוויין לא נופל? |
+| e3 | 5:11.5 | 4:42.2 | Welcome to Apollo. Let's begin. | ברוכים הבאים לאפולו. בואו נתחיל. |
+
+## Fact log, version 2 additions
+
+Version 1 facts (rows 1 to 51) are in the version 1 fact log below and still apply.
+
+| id | claim in the video | value used | source 1 | source 2 | date checked | notes |
+|---|---|---|---|---|---|---|
+| g1 | Apollo is a branch course, an introduction to space engineering, for new soldiers with no background; it runs on a closed base, with lectures, team activities and good food; its goals are to learn about space, become a team and enjoy (rows m2 to m8) | qualitative | The course owner, message of 2026-12-08 | `courses/apollo/course.json` (course description) | 2026-12-08 | Internal course facts. The base, branch and unit are not named (public site). |
+| g2 | The course has a classified part taught only in class; the digital system serves the unclassified part (rows p1 to p4) | qualitative | The course owner, message of 2026-12-08 | Project memory: the classified part is out of scope for the system | 2026-12-08 | Nothing about the classified content is said or shown. |
+| g3 | The simulation: at 400 km the period is 92.4 min and the speed 7.67 km/s; at 2,000 km, 127.0 min and 6.90 km/s (row f3) | 92.4 / 127.0 min, 7.67 / 6.90 km/s | Computed: T = 2π √(r³/μ), v = √(μ/r), μ = 398,600.4418 km³/s², r = 6,371 km + altitude (course constants, `plan/conventions.md` section 7) | Chapter 1 simulations use the same constants; NASA and ESA give "about 90 minutes" and 92 minutes for the station at about 400 km (version 1 fact f5) | 2026-12-08 | Higher orbit, slower satellite: the point of row f3. |
+| g4 | Apogee: "The point of the orbit farthest from Earth." (row f5) | definition | Chapter 2 glossary of the course | NASA, Basics of Space Flight, chapter 3 (Gravity & Mechanics), page 4: the highest point of an orbit is the apoapsis, called apogee at Earth. science.nasa.gov/learn/basics-of-space-flight/chapter3-4 | 2026-12-08 | |
+| g5 | Inclination: "The angle between the orbit and the equator." (row f6) | definition | Chapter 2 glossary of the course | NASA Earth Observatory, Catalog of Earth Satellite Orbits ("Inclination is the angle of the orbit in relation to Earth's equator"). science.nasa.gov/earth/earth-observatory/catalog-of-earth-satellite-orbits | 2026-12-08 | Short form; the chapter defines it as the angle between the orbital plane and the equatorial plane. |
+| g6 | Daily review: about five minutes a day, timed by memory research; each idea comes back 3, 7, 14 and 30 days after its topic quiz (rows f7, f8) | 5 min, days 3/7/14/30 | The course's review design (`campus/review.js`, session of 12 questions) | Cepeda, Vul, Rohrer, Wixted and Pashler (2008), Spacing effects in learning, Psychological Science 19(11); Kang (2016), Spaced repetition promotes efficient and effective learning, Policy Insights from the Behavioral and Brain Sciences 3(1) | 2026-12-08 | The curves are an illustration (tagged): recall falls to about 70% before each review. The streak (12 days) and the exam score (88) are examples. |
+| g7 | Features shown are in the system on 2026-12-08 (row f1 to f11) | chapters, simulations, glossary, daily review and streak, topic quizzes, part exams, course map, phone layout | `site/` build of 2026-12-08 | Pull requests 7 (review and streak), 9 (course map) and 1 to 3 (chapters, exams) | 2026-12-08 | Videos (only this one so far) and Riki are tagged "in progress" on screen. |
+
+## Checks done on version 2
+
+- Every narration take was transcribed with speech-to-text (ElevenLabs Scribe) and compared word by word with this script; the timeline builder refuses a take that does not match. One finding: in the Hebrew take of row 3 the voice said "זאת" for "זו", so the caption follows the voice.
+- Hebrew numbers are sent to the voice as words (the `say` field) so that they agree in gender.
+- Every Hebrew caption is under 80 characters and fits two lines.
+- Hebrew version: every word on screen is in Hebrew. Layouts that follow reading order (lists, sequences, the road map, the chain) are mirrored; diagrams and graphs are not (time runs left to right).
+- Small numbers on screen are set in Noto Sans, because the campus number font's dotted zero reads as an 8 at small sizes; big numbers keep the campus number font.
+- No unit, branch or base names, and no "Space Campus", anywhere in the video or in this file.
+
+## Production (version 2, 2026-12-08)
+
+- Output: `courses/apollo/videos/opening-en.mp4` (5:17) and `opening-he.mp4` (4:48), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; posters `opening-en-poster.jpg` and `opening-he-poster.jpg` (the title card, no caption). The course page shows a language switch (English first, Hebrew second) and remembers each learner's choice (`campus:course:apollo:videoLang`), through `video.versions` in `course.json`.
+- English narration: ElevenLabs eleven_v4, voice "Magellan, Deep Documentary Narrator" (CJlEMfhTiz6ruIfdcWB8). Rows 1 to 8, 10 to 14, 16, 18 to 22, 24 to 51 and e2 reuse the version 1 takes word for word; the other rows were recorded on 2026-12-08.
+- Hebrew narration: ElevenLabs eleven_v4, voice "Itamar, Israeli Hebrew Narrator" (l7Q9rbdCC6j3J5dNlOOg).
+- Timing: `opening/timeline.en.json` and `opening/timeline.he.json`, measured from the takes by `tools/video/build_timeline.py`.
+- Pictures: drawn in code (`tools/video/opening.js`); the timeline's language picks every word on screen. No video-model generation. Steps: `tools/video/README.md`.
+- Cost: about 14,000 ElevenLabs credits for the new takes and about 2,300 for the transcription checks.
+
+# Version 1 (2026-12-07): storyboard, narration and fact log
+
+Kept for reference. Rows 1 to 8, 10 to 14, 16, 18 to 22 and 24 to 51 are still used in version 2 as written here. Row 9 and row 23 have new lines, rows 15 and 17 were cut, and rows 52 and 53 were replaced by the feature tour and the end card.
+
 אורך יעד: 3:25 · מילים: 454 · שפה: קריינות en, תוויות en, כתוביות he
 
 מצב: הופק ב-2026-12-08 (`opening.mp4`, 3:14, 1080p). פרטי ההפקה בסוף הקובץ. הסרטון שואל ולא מסביר: הוא מציג את שלוש השאלות של הקורס (איך לוויין נשאר במסלול, מה הוא רואה משם, ואיך המידע מגיע לקרקע), שתי שאלות שהצופה מנחש עליהן בלי לקבל תשובה, ומפה של 13 הפרקים בארבעה חלקים. כל מספר בקריינות ועל המסך מופיע ביומן העובדות בסוף הקובץ, עם שני מקורות ציבוריים.

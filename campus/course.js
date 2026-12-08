@@ -97,21 +97,46 @@
       if (resume) mission.appendChild(el('a', { class: 'btn', href: resume.c.href }, 'ללמוד עכשיו'));
     }
     today.appendChild(mission); two.appendChild(today);
-    var v = C.video || {}, cv = el('section', { class: 'card cv', id: 'video' }, el('h3', {}, (v.title || 'סרטון פתיחה לקורס') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
-    if (v.src) {
-      var vid = el('video', { controls: '', preload: 'metadata', poster: v.poster || null, playsinline: '', 'webkit-playsinline': '' });
-      vid.appendChild(el('source', { src: v.src, type: 'video/mp4' }));
-      if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' }));
+    var v = C.video || {}, vs = v.versions || (v.src ? [{ src: v.src, poster: v.poster, captions: v.captions }] : []);
+    var cv = el('section', { class: 'card cv', id: 'video' }, el('h3', {}, (v.title || 'סרטון פתיחה לקורס') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
+    if (vs.length) {
+      /* one or more language versions; the learner's choice is remembered */
+      var VKEY = 'campus:course:' + C.id + ':videoLang', want = raw.get(VKEY, null), vcur = vs[0];
+      vs.forEach(function (x) { if (x.lang && x.lang === want) vcur = x; });
+      var vid = el('video', { controls: '', preload: 'metadata', poster: vcur.poster || null, playsinline: '', 'webkit-playsinline': '' });
+      var vsrc = el('source', { src: vcur.src, type: 'video/mp4' }); vid.appendChild(vsrc);
+      function setTrack(x) {
+        Array.prototype.slice.call(vid.querySelectorAll('track')).forEach(function (tr) { vid.removeChild(tr); });
+        if (x.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: x.captions, default: '' }));
+      }
+      setTrack(vcur);
       var big = el('button', { class: 'vplay', type: 'button', 'aria-label': 'לנגן את סרטון הפתיחה' }, el('span', {}, ''));
       var vw = el('div', { class: 'vwrap' }, [vid, big]);
-      var fail = el('p', { class: 'vfail', hidden: '' }, ['הסרטון לא נטען בדפדפן הזה. ', el('a', { href: v.src, target: '_blank', rel: 'noopener' }, 'לפתוח אותו ישירות')]);
+      var direct = el('a', { href: vcur.src, target: '_blank', rel: 'noopener' }, 'לפתוח אותו ישירות');
+      var fail = el('p', { class: 'vfail', hidden: '' }, ['הסרטון לא נטען בדפדפן הזה. ', direct]);
+      var vlink = el('a', { class: 'vlink', href: vcur.src, target: '_blank', rel: 'noopener' }, 'לפתוח את הסרטון בחלון נפרד');
       function showFail() { fail.hidden = false; big.hidden = true; }
       big.addEventListener('click', function () { big.hidden = true; var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { big.hidden = false; }); });
       vid.addEventListener('play', function () { big.hidden = true; });
       vid.addEventListener('error', showFail);
-      vid.querySelector('source').addEventListener('error', showFail);
-      cv.appendChild(vw); cv.appendChild(fail);
-      cv.appendChild(el('a', { class: 'vlink', href: v.src, target: '_blank', rel: 'noopener' }, 'לפתוח את הסרטון בחלון נפרד'));
+      vsrc.addEventListener('error', showFail);
+      if (vs.length > 1) {
+        var vseg = el('div', { class: 'vlang', role: 'group', 'aria-label': 'שפת הסרטון' }), vnote = el('small', { class: 'vnote' }, vcur.note || '');
+        vs.forEach(function (x) {
+          var b = el('button', { type: 'button', lang: x.lang || null, 'aria-pressed': x === vcur ? 'true' : 'false' }, x.label || x.lang);
+          b.addEventListener('click', function () {
+            if (x === vcur) return;
+            vcur = x; raw.set(VKEY, x.lang);
+            Array.prototype.forEach.call(vseg.children, function (bb, i) { bb.setAttribute('aria-pressed', vs[i] === vcur ? 'true' : 'false'); });
+            vid.pause(); if (x.poster) vid.setAttribute('poster', x.poster); else vid.removeAttribute('poster');
+            vsrc.setAttribute('src', x.src); setTrack(x); vid.load();
+            direct.href = x.src; vlink.href = x.src; fail.hidden = true; big.hidden = false; vnote.textContent = x.note || '';
+          });
+          vseg.appendChild(b);
+        });
+        cv.appendChild(el('div', { class: 'vbar' }, [vseg, vnote]));
+      }
+      cv.appendChild(vw); cv.appendChild(fail); cv.appendChild(vlink);
     }
     else cv.appendChild(el('div', { class: 'ph' }, 'סרטון הפתיחה בהפקה.'));
     two.appendChild(cv); root.appendChild(two);

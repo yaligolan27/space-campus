@@ -1,0 +1,1044 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 317.112,
+ "rows": [
+  {
+   "id": "M0",
+   "t": 0.0,
+   "d": 1.4,
+   "cap": ""
+  },
+  {
+   "id": "m1",
+   "t": 1.4,
+   "d": 1.334,
+   "cap": "ברוכים הבאים לאפולו.",
+   "say": "Welcome to Apollo.",
+   "voice": [
+    0.12,
+    1.56
+   ],
+   "cues": []
+  },
+  {
+   "id": "m2",
+   "t": 2.734,
+   "d": 4.338,
+   "cap": "זה קורס הענף שלנו: מבוא להנדסת חלל.",
+   "say": "This is our branch course: an introduction to space engineering.",
+   "voice": [
+    0.306,
+    4.466
+   ],
+   "cues": []
+  },
+  {
+   "id": "m3",
+   "t": 7.072,
+   "d": 3.374,
+   "cap": "הוא מיועד לחיילים חדשים, שמתחילים מאפס.",
+   "say": "It was built for new soldiers, starting from zero.",
+   "voice": [
+    0.208,
+    3.568
+   ],
+   "cues": []
+  },
+  {
+   "id": "m4",
+   "t": 10.446,
+   "d": 4.471,
+   "cap": "לא צריך תואר בפיזיקה, ולא רקע בחלל. רק סקרנות.",
+   "say": "No physics degree. No space background. Just curiosity.",
+   "voice": [
+    0.274,
+    4.594
+   ],
+   "cues": [
+    0.274,
+    1.554,
+    3.074
+   ]
+  },
+  {
+   "id": "m5",
+   "t": 14.917,
+   "d": 3.018,
+   "cap": "בשבועות הקרובים, בסיס סגור הוא הבית שלנו.",
+   "say": "For the coming weeks, a closed base is our home.",
+   "voice": [
+    0.203,
+    3.243
+   ],
+   "cues": []
+  },
+  {
+   "id": "m6",
+   "t": 17.935,
+   "d": 4.925,
+   "cap": "ימים של הרצאות מרתקות, ופעילויות שהופכות קבוצה לצוות.",
+   "say": "Days of fascinating lectures, and activities that turn a group into a team.",
+   "voice": [
+    0.385,
+    5.105
+   ],
+   "cues": [
+    0.385,
+    2.185
+   ]
+  },
+  {
+   "id": "m7",
+   "t": 22.86,
+   "d": 4.067,
+   "cap": "ואגב, האוכל כאן באמת מעולה.",
+   "say": "And yes, the food here really is excellent.",
+   "voice": [
+    0.3,
+    3.7
+   ],
+   "cues": []
+  },
+  {
+   "id": "m8",
+   "t": 26.927,
+   "d": 7.263,
+   "cap": "לקורס יש שלוש מטרות: ללמוד על חלל, להפוך לצוות, וליהנות מהדרך.",
+   "say": "The course has three goals: to learn about space, to become a team, and to enjoy the ride.",
+   "voice": [
+    0.213,
+    6.213
+   ],
+   "cues": [
+    2.133,
+    3.493,
+    4.773
+   ]
+  },
+  {
+   "id": "P0",
+   "t": 34.19,
+   "d": 0.8,
+   "cap": ""
+  },
+  {
+   "id": "p1",
+   "t": 34.99,
+   "d": 1.917,
+   "cap": "לאפולו יש שני חלקים.",
+   "say": "Apollo has two parts.",
+   "voice": [
+    0.12,
+    1.72
+   ],
+   "cues": []
+  },
+  {
+   "id": "p2",
+   "t": 36.907,
+   "d": 3.356,
+   "cap": "חלק מסווג, שנלמד רק בכיתה.",
+   "say": "A classified part, taught only in the classroom.",
+   "voice": [
+    0.002,
+    3.242
+   ],
+   "cues": []
+  },
+  {
+   "id": "p3",
+   "t": 40.263,
+   "d": 5.137,
+   "cap": "וחלק לא מסווג: היסודות ההנדסיים של החלל.",
+   "say": "And an unclassified part: the engineering foundations of space.",
+   "voice": [
+    0.207,
+    4.687
+   ],
+   "cues": []
+  },
+  {
+   "id": "p4",
+   "t": 45.4,
+   "d": 5.13,
+   "cap": "בשביל החלק הזה בנינו מערכת דיגיטלית, במיוחד לקורס הזה.",
+   "say": "For this part, we built a digital system, made just for this course.",
+   "voice": [
+    0.12,
+    4.68
+   ],
+   "cues": []
+  },
+  {
+   "id": "p5",
+   "t": 50.53,
+   "d": 3.914,
+   "cap": "היא לא מחליפה את הכיתה. היא מקיפה אותה, כמו לוויין.",
+   "say": "It doesn't replace the classroom. It orbits around it.",
+   "voice": [
+    0.178,
+    3.898
+   ],
+   "cues": [
+    0.178,
+    2.178
+   ]
+  },
+  {
+   "id": "p6",
+   "t": 54.444,
+   "d": 6.074,
+   "cap": "היא עוזרת להשלים פערים, לחדד את ההבנה וללמוד בקצב שלכם.",
+   "say": "It helps you close gaps, sharpen your understanding, and study at your own pace.",
+   "voice": [
+    0.184,
+    5.224
+   ],
+   "cues": [
+    0.744,
+    1.784,
+    3.264
+   ]
+  },
+  {
+   "id": "Q0",
+   "t": 60.518,
+   "d": 2.65,
+   "cap": "אז מה לומדים?",
+   "say": "So, what will we learn?",
+   "voice": [
+    0.12,
+    2.2
+   ],
+   "cues": []
+  },
+  {
+   "id": "1",
+   "t": 63.168,
+   "d": 2.439,
+   "cap": "הרימו את הראש קצת אחרי השקיעה.",
+   "say": "Look up just after sunset.",
+   "voice": [
+    0.12,
+    2.2
+   ],
+   "cues": []
+  },
+  {
+   "id": "2",
+   "t": 65.607,
+   "d": 3.664,
+   "cap": "לפעמים נקודת אור בהירה חוצה את השמיים.",
+   "say": "Sometimes a bright point glides across the sky.",
+   "voice": [
+    0.241,
+    3.601
+   ],
+   "cues": []
+  },
+  {
+   "id": "3",
+   "t": 69.271,
+   "d": 3.527,
+   "cap": "זאת תחנת חלל, בגודל של מגרש כדורגל.",
+   "say": "It is a space station, as big as a football field.",
+   "voice": [
+    0.178,
+    3.698
+   ],
+   "cues": []
+  },
+  {
+   "id": "4",
+   "t": 72.797,
+   "d": 3.278,
+   "cap": "היא טסה בגובה 400 קילומטר מעל הקרקע.",
+   "say": "It flies four hundred kilometers above the ground.",
+   "voice": [
+    0.251,
+    3.451
+   ],
+   "cues": []
+  },
+  {
+   "id": "5",
+   "t": 76.075,
+   "d": 1.759,
+   "cap": "שום מנוע לא מחזיק אותה למעלה.",
+   "say": "No engine is holding it up.",
+   "voice": [
+    0.254,
+    2.014
+   ],
+   "cues": []
+  },
+  {
+   "id": "6",
+   "t": 77.833,
+   "d": 2.095,
+   "cap": "אז איך היא נשארת שם?",
+   "say": "So how does it stay up?",
+   "voice": [
+    0.375,
+    2.255
+   ],
+   "cues": []
+  },
+  {
+   "id": "7",
+   "t": 79.929,
+   "d": 1.592,
+   "cap": "מה אפשר לראות משם?",
+   "say": "What can it see from there?",
+   "voice": [
+    0.24,
+    1.76
+   ],
+   "cues": []
+  },
+  {
+   "id": "8",
+   "t": 81.52,
+   "d": 3.498,
+   "cap": "ואיך מה שהיא רואה מגיע אלינו למטה?",
+   "say": "And how does what it sees get back to us?",
+   "voice": [
+    0.328,
+    3.048
+   ],
+   "cues": []
+  },
+  {
+   "id": "T1",
+   "t": 85.018,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "9",
+   "t": 85.618,
+   "d": 3.93,
+   "cap": "שלוש השאלות האלה הן הלב של הקורס.",
+   "say": "These three questions are the heart of the course.",
+   "voice": [
+    0.3,
+    3.18
+   ],
+   "cues": []
+  },
+  {
+   "id": "T2",
+   "t": 89.548,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "10",
+   "t": 90.548,
+   "d": 4.058,
+   "cap": "התחנה מקיפה את כל כדור הארץ בכל 90 דקות.",
+   "say": "The station circles the whole planet every ninety minutes.",
+   "voice": [
+    0.12,
+    4.04
+   ],
+   "cues": []
+  },
+  {
+   "id": "11",
+   "t": 94.606,
+   "d": 2.095,
+   "cap": "והיא לא לבד שם למעלה.",
+   "say": "And it is not alone up there.",
+   "voice": [
+    0.222,
+    2.102
+   ],
+   "cues": []
+  },
+  {
+   "id": "12",
+   "t": 96.701,
+   "d": 4.533,
+   "cap": "יותר מ-15,000 לוויינים פעילים מקיפים עכשיו את כדור הארץ.",
+   "say": "More than fifteen thousand working satellites circle the Earth right now.",
+   "voice": [
+    0.207,
+    4.687
+   ],
+   "cues": []
+  },
+  {
+   "id": "13",
+   "t": 101.234,
+   "d": 2.55,
+   "cap": "כנראה השתמשתם היום בכמה מהם.",
+   "say": "You have probably used several of them today.",
+   "voice": [
+    0.234,
+    2.714
+   ],
+   "cues": []
+  },
+  {
+   "id": "14",
+   "t": 103.785,
+   "d": 4.374,
+   "cap": "הנקודה הכחולה במפה שלכם מגיעה מלווייני ניווט.",
+   "say": "The blue dot on your map comes from navigation satellites.",
+   "voice": [
+    0.244,
+    3.924
+   ],
+   "cues": []
+  },
+  {
+   "id": "16",
+   "t": 108.158,
+   "d": 5.91,
+   "cap": "תחזית מזג האוויר של מחר נשענת על לוויינים שצופים בעננים בלי הפסקה.",
+   "say": "Tomorrow's weather forecast depends on satellites that never stop watching the clouds.",
+   "voice": [
+    0.3,
+    5.46
+   ],
+   "cues": []
+  },
+  {
+   "id": "18",
+   "t": 114.068,
+   "d": 5.042,
+   "cap": "ורחוק מכל כבל, אוניות ומטוסים נשארים מחוברים דרך החלל.",
+   "say": "And far from any cable, ships and planes stay connected through space.",
+   "voice": [
+    0.3,
+    5.22
+   ],
+   "cues": []
+  },
+  {
+   "id": "19",
+   "t": 119.11,
+   "d": 3.798,
+   "cap": "מאחורי כל לוויין כזה עובדים אנשים.",
+   "say": "Behind every one of these satellites, people are at work.",
+   "voice": [
+    0.378,
+    4.018
+   ],
+   "cues": []
+  },
+  {
+   "id": "20",
+   "t": 122.908,
+   "d": 1.739,
+   "cap": "מישהו בחר לו מסלול.",
+   "say": "Someone chose its orbit.",
+   "voice": [
+    0.301,
+    1.981
+   ],
+   "cues": []
+  },
+  {
+   "id": "21",
+   "t": 124.647,
+   "d": 2.418,
+   "cap": "מישהו מחליט לאן המצלמה שלו תביט.",
+   "say": "Someone decides where its camera points.",
+   "voice": [
+    0.401,
+    2.641
+   ],
+   "cues": []
+  },
+  {
+   "id": "22",
+   "t": 127.066,
+   "d": 3.473,
+   "cap": "מישהו מחכה לאות שלו על הקרקע.",
+   "say": "Someone waits for its signal on the ground.",
+   "voice": [
+    0.303,
+    3.023
+   ],
+   "cues": []
+  },
+  {
+   "id": "23",
+   "t": 130.538,
+   "d": 3.863,
+   "cap": "בקורס הזה תתחילו ללמוד את מה שהם יודעים.",
+   "say": "In this course, you begin to learn what they know.",
+   "voice": [
+    0.213,
+    3.413
+   ],
+   "cues": []
+  },
+  {
+   "id": "T3",
+   "t": 134.401,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "24",
+   "t": 135.401,
+   "d": 1.882,
+   "cap": "שום דבר מזה לא מובן מאליו.",
+   "say": "None of this is obvious.",
+   "voice": [
+    0.12,
+    1.64
+   ],
+   "cues": []
+  },
+  {
+   "id": "25",
+   "t": 137.283,
+   "d": 5.314,
+   "cap": "במסלול נמוך הכול נע במהירות של בערך 28,000 קילומטר בשעה.",
+   "say": "In low orbit, everything moves at about twenty-eight thousand kilometers an hour.",
+   "voice": [
+    0.158,
+    5.038
+   ],
+   "cues": []
+  },
+  {
+   "id": "26",
+   "t": 142.597,
+   "d": 4.463,
+   "cap": "ובכל זאת המצלמות מצלמות חד, והאנטנות בקרקע עוקבות.",
+   "say": "Yet cameras take sharp pictures, and ground antennas keep track.",
+   "voice": [
+    0.204,
+    4.524
+   ],
+   "cues": []
+  },
+  {
+   "id": "27",
+   "t": 147.06,
+   "d": 3.587,
+   "cap": "לפני שמתחילים, נסו לענות על שתי שאלות.",
+   "say": "Try two questions before we start.",
+   "voice": [
+    0.541,
+    3.021
+   ],
+   "cues": []
+  },
+  {
+   "id": "28",
+   "t": 150.647,
+   "d": 3.862,
+   "cap": "אחת. בגובה של התחנה, כמה חזקה הכבידה של כדור הארץ?",
+   "say": "One. At the station's height, how strong is Earth's gravity?",
+   "voice": [
+    -0.406,
+    4.154
+   ],
+   "cues": []
+  },
+  {
+   "id": "29",
+   "t": 154.51,
+   "d": 4.661,
+   "cap": "אפס, חצי, או כמעט כמו על הקרקע?",
+   "say": "Zero, half, or almost like on the ground?",
+   "voice": [
+    0.691,
+    4.211
+   ],
+   "cues": []
+  },
+  {
+   "id": "B1",
+   "t": 159.171,
+   "d": 4.0,
+   "cap": "עצרו וחשבו."
+  },
+  {
+   "id": "30",
+   "t": 163.171,
+   "d": 3.521,
+   "cap": "שתיים. לילה, ועננים מכסים את הקרקע.",
+   "say": "Two. It is night, and clouds cover the ground.",
+   "voice": [
+    0.3,
+    3.74
+   ],
+   "cues": []
+  },
+  {
+   "id": "31",
+   "t": 166.692,
+   "d": 3.229,
+   "cap": "האם לוויין עדיין יכול לצלם?",
+   "say": "Can a satellite still take a picture?",
+   "voice": [
+    0.299,
+    2.779
+   ],
+   "cues": []
+  },
+  {
+   "id": "B2",
+   "t": 169.921,
+   "d": 4.0,
+   "cap": "עצרו וחשבו."
+  },
+  {
+   "id": "32",
+   "t": 173.921,
+   "d": 3.31,
+   "cap": "שמרו את התשובות. אתם תבדקו אותן בעצמכם.",
+   "say": "Keep your answers. You will test them yourself.",
+   "voice": [
+    0.3,
+    2.86
+   ],
+   "cues": []
+  },
+  {
+   "id": "T4",
+   "t": 177.231,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "33",
+   "t": 178.231,
+   "d": 4.561,
+   "cap": "זו הדרך שלפנינו: 13 פרקים, בארבעה חלקים.",
+   "say": "Here is the road ahead: thirteen chapters, four parts.",
+   "voice": [
+    0.12,
+    4.2
+   ],
+   "cues": []
+  },
+  {
+   "id": "34",
+   "t": 182.792,
+   "d": 2.181,
+   "cap": "חלק ראשון: המסלול.",
+   "say": "Part one: the orbit.",
+   "voice": [
+    0.199,
+    1.959
+   ],
+   "cues": []
+  },
+  {
+   "id": "35",
+   "t": 184.973,
+   "d": 2.348,
+   "cap": "למה לוויין לא נופל?",
+   "say": "Why doesn't a satellite fall?",
+   "voice": [
+    0.258,
+    2.098
+   ],
+   "cues": []
+  },
+  {
+   "id": "36",
+   "t": 187.321,
+   "d": 3.847,
+   "cap": "איפה הוא יהיה בעוד שעה, ומתי הוא יעבור מעליכם?",
+   "say": "Where will it be in an hour, and when will it pass over you?",
+   "voice": [
+    0.23,
+    3.79
+   ],
+   "cues": []
+  },
+  {
+   "id": "37",
+   "t": 191.168,
+   "d": 4.581,
+   "cap": "איזה מסלול מתאים לאיזו משימה, ולמה מסלול לא נשאר במקומו?",
+   "say": "Which orbit fits which mission, and why do orbits drift?",
+   "voice": [
+    0.223,
+    4.463
+   ],
+   "cues": []
+  },
+  {
+   "id": "38",
+   "t": 195.749,
+   "d": 3.451,
+   "cap": "חלק שני: הלוויין בסביבתו.",
+   "say": "Part two: the satellite in its surroundings.",
+   "voice": [
+    0.202,
+    3.402
+   ],
+   "cues": []
+  },
+  {
+   "id": "39",
+   "t": 199.2,
+   "d": 3.304,
+   "cap": "איך הוא יודע מה השעה, ולאן הוא מסתכל?",
+   "say": "How does it know the time, and where it is pointing?",
+   "voice": [
+    0.191,
+    3.471
+   ],
+   "cues": []
+  },
+  {
+   "id": "40",
+   "t": 202.505,
+   "d": 2.521,
+   "cap": "ומה מחכה לו שם למעלה?",
+   "say": "And what is waiting for it up there?",
+   "voice": [
+    0.287,
+    2.406
+   ],
+   "cues": []
+  },
+  {
+   "id": "41",
+   "t": 205.026,
+   "d": 3.267,
+   "cap": "חלק שלישי: מה הלוויין מסוגל לחוש.",
+   "say": "Part three: what a satellite can sense.",
+   "voice": [
+    0.205,
+    3.405
+   ],
+   "cues": []
+  },
+  {
+   "id": "42",
+   "t": 208.293,
+   "d": 3.724,
+   "cap": "איך מצלמים מכונית מגובה 500 קילומטר?",
+   "say": "How do you photograph a car from five hundred kilometers?",
+   "voice": [
+    0.218,
+    3.898
+   ],
+   "cues": []
+  },
+  {
+   "id": "43",
+   "t": 212.017,
+   "d": 2.648,
+   "cap": "איך רואים בלילה, ודרך עננים?",
+   "say": "How do you see at night, through clouds?",
+   "voice": [
+    0.254,
+    2.814
+   ],
+   "cues": []
+  },
+  {
+   "id": "44",
+   "t": 214.666,
+   "d": 3.166,
+   "cap": "ואיך לוויין אומר לכם איפה אתם?",
+   "say": "And how does a satellite tell you where you are?",
+   "voice": [
+    0.326,
+    3.046
+   ],
+   "cues": []
+  },
+  {
+   "id": "45",
+   "t": 217.831,
+   "d": 2.619,
+   "cap": "חלק רביעי: בחזרה אל הקרקע.",
+   "say": "Part four: back to the ground.",
+   "voice": [
+    0.2,
+    2.6
+   ],
+   "cues": []
+  },
+  {
+   "id": "46",
+   "t": 220.451,
+   "d": 2.222,
+   "cap": "איך תמונה הופכת למספרים?",
+   "say": "How does a picture become numbers?",
+   "voice": [
+    0.221,
+    2.38
+   ],
+   "cues": []
+  },
+  {
+   "id": "47",
+   "t": 222.672,
+   "d": 4.111,
+   "cap": "ומה קורה בין הבקשה לצילום, לבין התמונה על המסך?",
+   "say": "And what happens between a request and the image on a screen?",
+   "voice": [
+    0.279,
+    4.239
+   ],
+   "cues": []
+  },
+  {
+   "id": "48",
+   "t": 226.783,
+   "d": 4.738,
+   "cap": "כל פרק עונה על שאלה אחת, וממשיך מהפרק שלפניו.",
+   "say": "Every chapter answers one question, and builds on the one before.",
+   "voice": [
+    0.208,
+    4.288
+   ],
+   "cues": []
+  },
+  {
+   "id": "T5",
+   "t": 231.521,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "49",
+   "t": 232.521,
+   "d": 3.604,
+   "cap": "בסוף הקורס תדעו לעקוב אחרי תמונה אחת לאורך כל הדרך.",
+   "say": "By the end, you will follow one image all the way.",
+   "voice": [
+    0.12,
+    3.6
+   ],
+   "cues": []
+  },
+  {
+   "id": "50",
+   "t": 236.125,
+   "d": 4.659,
+   "cap": "מהמסלול, דרך הלוויין והחיישנים שלו, ועד הקרקע.",
+   "say": "From the orbit, through the satellite and its sensors, down to the ground.",
+   "voice": [
+    0.196,
+    4.676
+   ],
+   "cues": []
+  },
+  {
+   "id": "51",
+   "t": 240.783,
+   "d": 3.268,
+   "cap": "ותדעו להסביר כל שלב בדרך.",
+   "say": "And you will be able to explain every step.",
+   "voice": [
+    0.178,
+    2.818
+   ],
+   "cues": []
+  },
+  {
+   "id": "F0",
+   "t": 244.051,
+   "d": 0.8,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 244.851,
+   "d": 4.301,
+   "cap": "ולאורך כל הדרך, המערכת הדיגיטלית שלנו איתכם.",
+   "say": "And all along the way, our digital system is with you.",
+   "voice": [
+    0.291,
+    3.851
+   ],
+   "cues": []
+  },
+  {
+   "id": "f2",
+   "t": 249.152,
+   "d": 5.793,
+   "cap": "כל פרק כתוב כך שבאמת נעים לקרוא אותו: ברור, חי ומלא דוגמאות.",
+   "say": "Every chapter is written to be read: clear, lively, and full of examples.",
+   "voice": [
+    0.255,
+    5.455
+   ],
+   "cues": []
+  },
+  {
+   "id": "f3",
+   "t": 254.945,
+   "d": 6.221,
+   "cap": "סימולציות מראות לכם את זה קורה: מגביהים את המסלול, ורואים את הלוויין מאט.",
+   "say": "Simulations let you see it happen: raise the orbit, and watch the satellite slow down.",
+   "voice": [
+    0.302,
+    5.542
+   ],
+   "cues": [
+    2.662,
+    3.622
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 261.166,
+   "d": 3.448,
+   "cap": "סרטונים לאורך הדרך מסבירים את הרעיונות הקשים.",
+   "say": "Videos along the way explain the hardest ideas.",
+   "voice": [
+    0.301,
+    3.141
+   ],
+   "cues": []
+  },
+  {
+   "id": "f5",
+   "t": 264.613,
+   "d": 4.323,
+   "cap": "מילון מושגים מלווה אתכם, מהמושג הראשון ועד האחרון.",
+   "say": "A glossary stays by your side, from the first term to the last.",
+   "voice": [
+    0.254,
+    4.114
+   ],
+   "cues": []
+  },
+  {
+   "id": "f6",
+   "t": 268.936,
+   "d": 5.426,
+   "cap": "וריקי, העוזרת האישית שלכם ללמידה, זמינה בכל פעם שנתקעים.",
+   "say": "And Riki, your personal study assistant, is there whenever you get stuck.",
+   "voice": [
+    0.231,
+    4.491
+   ],
+   "cues": []
+  },
+  {
+   "id": "f7",
+   "t": 274.362,
+   "d": 5.451,
+   "cap": "בכל יום, חזרה של חמש דקות מרעננת את מה שלמדתם, רגע לפני שהוא נשכח.",
+   "say": "Every day, a five-minute review brings back what you learned, just before you would forget it.",
+   "voice": [
+    0.245,
+    5.245
+   ],
+   "cues": []
+  },
+  {
+   "id": "f8",
+   "t": 279.813,
+   "d": 4.866,
+   "cap": "התזמון מבוסס על מחקרי זיכרון, ורצף יומי שומר אתכם בכושר.",
+   "say": "The timing is based on memory research, and a daily streak keeps you going.",
+   "voice": [
+    0.214,
+    4.594
+   ],
+   "cues": [
+    0.214,
+    2.654
+   ]
+  },
+  {
+   "id": "f9",
+   "t": 284.679,
+   "d": 6.068,
+   "cap": "בוחן קצר אחרי כל נושא, ומבחן בסוף כל חלק, מראים לכם בדיוק איפה אתם עומדים.",
+   "say": "A quiz after every topic, and an exam after every part, show you exactly where you stand.",
+   "voice": [
+    0.228,
+    5.848
+   ],
+   "cues": [
+    0.228,
+    2.128
+   ]
+  },
+  {
+   "id": "f10",
+   "t": 290.748,
+   "d": 5.438,
+   "cap": "ויש עוד: מפת קורס, מעקב התקדמות, והכול עובד גם בטלפון.",
+   "say": "And there's more: a course map, progress tracking, and it all works on your phone, too.",
+   "voice": [
+    0.22,
+    5.18
+   ],
+   "cues": [
+    0.22,
+    1.26,
+    2.26,
+    3.4
+   ]
+  },
+  {
+   "id": "f11",
+   "t": 296.185,
+   "d": 4.601,
+   "cap": "חלק מזה כבר מוכן, וחלק עדיין בבנייה, יחד איתכם.",
+   "say": "Some of it is ready, and some is still being built, together with you.",
+   "voice": [
+    0.322,
+    4.342
+   ],
+   "cues": []
+  },
+  {
+   "id": "f12",
+   "t": 300.786,
+   "d": 5.811,
+   "cap": "ולכל זה מטרה אחת: לתמוך במה שקורה בכיתה.",
+   "say": "Everything here has one purpose: to support what happens in class.",
+   "voice": [
+    0.261,
+    4.561
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 306.597,
+   "d": 4.922,
+   "cap": "הכול מתחיל בשאלה אחת: למה לוויין לא נופל?",
+   "say": "It all starts with one question: why doesn't a satellite fall?",
+   "voice": [
+    0.152,
+    4.472
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 311.519,
+   "d": 3.092,
+   "cap": "ברוכים הבאים לאפולו. בואו נתחיל.",
+   "say": "Welcome to Apollo. Let's begin.",
+   "voice": [
+    0.242,
+    2.642
+   ],
+   "cues": []
+  },
+  {
+   "id": "END",
+   "t": 314.612,
+   "d": 2.5,
+   "cap": ""
+  }
+ ],
+ "voice": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)"
+}
