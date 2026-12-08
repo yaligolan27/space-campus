@@ -388,6 +388,11 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .part-exam .q-kicker{color:var(--muted)}
 .part-exam table.breakdown a{color:inherit}
 @media (max-width:600px){.part-exam .exam-facts{gap:18px}.part-exam .exam-facts b{font-size:28px}.st.exam-st{grid-template-columns:44px minmax(0,1fr)}.st.exam-st .st-side{grid-column:2;align-items:flex-start}}
+/* ---------- footer: build note + staff links ---------- */
+.site-foot{max-width:1180px;margin:-80px auto 0;padding:18px 20px 40px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;border-top:1px solid var(--hair)}
+.site-foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.site-foot a{color:var(--ink-2);text-decoration:none}
+.site-foot a:hover{color:var(--star)}
 
 </style>
 </head>
@@ -421,6 +426,10 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
     <div class="demo-row" id="me-demo"></div>
   </section>
 </main>
+<footer class="site-foot">
+  <span>גרסת עבודה · פרקים חדשים נוספים כאן אוטומטית כשהם מוכנים</span>
+  <nav aria-label="קישורים נוספים"><a href="demos/review/">דמו: חזרה יומית ורצף</a><a href="admin/">לוח בקרה לצוות</a></nav>
+</footer>
 <script type="application/json" id="home-data">
 {"courses": [{"id": "apollo", "name": "אפולו", "add": "לוויינות וחלל", "en": "Apollo", "what": "מהשאלה למה לוויין לא נופל ועד התמונה שמגיעה לתחנת הקרקע: מסלולים, סביבת החלל, חיישנים, עיבוד אותות ותמונה.", "photo": "assets/img/israel-night-iss.jpg", "photoCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA", "href": "apollo/index.html", "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true, "href": "apollo/01-orbital-mechanics/index.html"}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true, "href": "apollo/02-orbital-elements/index.html"}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true, "href": "apollo/03-ground-track-and-passes/index.html"}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true, "href": "apollo/04-orbit-types/index.html"}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": false, "href": "apollo/"}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": false, "href": "apollo/"}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": false, "href": "apollo/"}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": false, "href": "apollo/"}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": false, "href": "apollo/"}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": false, "href": "apollo/"}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": false, "href": "apollo/"}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": false, "href": "apollo/"}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": false, "href": "apollo/"}]}, {"id": "space2", "name": "הכשרת חלל", "add": "מהדורה מדויקת", "en": "Space training", "photo": "assets/img/iss-over-earth.jpg", "photoCredit": "תחנת החלל הבין־לאומית מעל כדור הארץ, 2010 · NASA", "note": "הקורס הזה קיים בגרסה הקודמת של הקמפוס. התוכן שלו עוד לא הועבר לכאן."}]}
 </script>
