@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Build the static Space Campus site into site/.
+
+  python3 tools/build.py                       whole site: home page, every course page, every built chapter
+  python3 tools/build.py --chapter <slug>      one chapter only, e.g. --chapter 01-orbital-mechanics
+                                               (this is what chapter authors run; it touches nothing outside that chapter's output)
+  options: --course <id> (default: apollo)
+
+Everything is plain files with relative links: the site opens from disk (file://), from any static host, and on a closed network.
+"""
+import argparse
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from assemble import assemble  # noqa: E402
+
+SITE = ROOT / "site"
+ENGINE = ROOT / "engine"
+CAMPUS = ROOT / "campus"
+MEDIA = (".mp4", ".webm", ".vtt", ".jpg", ".jpeg", ".png", ".webp", ".mp3")
+
+
+def read(p: Path) -> str:
+    return p.read_text(encoding="utf-8")
+
+
+def js_json(obj) -> str:
+    """JSON that is safe inside an inline <script>."""
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
+def fill(page: str, parts: dict) -> str:
+    return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
+
+
+def ordered_content(content_dir: Path):
+    files = sorted(content_dir.glob("*.html"))
+    first = [f for f in files if f.name == "opening.html"]
+    last = [f for f in files if f.name == "summary.html"]
+    return first + [f for f in files if f not in first + last] + last
+
+
+def is_built(ch: Path) -> bool:
+    return (ch / "content" / "opening.html").exists() and ((ch / "data").is_dir() or (ch / "chapter.json").exists())
+
+
+def copy_assets():
+    dst = SITE / "assets"
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(CAMPUS / "assets", dst)
+
+
+def words_of(html: str) -> int:
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S)
+    return len(re.findall(r"\S+", re.sub(r"<[^>]+>", " ", text)))
+
+
+def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
+    cid, slug = course["id"], entry["slug"]
+    ch = ROOT / "courses" / cid / "chapters" / slug
+    if (ch / "data").is_dir():
+        assemble(ch)
+    data = json.loads(read(ch / "chapter.json"))
+    meta = data.setdefault("meta", {})
+    meta.setdefault("id", entry["id"])
+    meta.setdefault("title", entry["title"])
+    meta.setdefault("guiding_question", entry.get("guiding_question", ""))
+    meta.update({"course": course["name"], "course_id": cid, "n": entry["n"]})
+    by_slug = {e["slug"]: e for e in course["chapters"]}
+    i = built_slugs.index(slug) if slug in built_slugs else -1
+    nav = {"course": {"href": "../index.html", "title": course["name"] + " · כל הפרקים"}}
+    if i > 0:
+        p = by_slug[built_slugs[i - 1]]
+        nav["prev"] = {"href": f"../{p['slug']}/index.html", "title": f"פרק {p['n']} · {p['title']}"}
+    if 0 <= i < len(built_slugs) - 1:
+        n = by_slug[built_slugs[i + 1]]
+        nav["next"] = {"href": f"../{n['slug']}/index.html", "title": f"פרק {n['n']} · {n['title']}"}
+    meta["nav"] = nav
+
+    content_files = ordered_content(ch / "content")
+    content = "\n".join(read(f) for f in content_files)
+    sim_files = sorted((ch / "sims").glob("*.js")) if (ch / "sims").is_dir() else []
+    sims = "\n".join(f"/* {f.name} */\n" + read(f) for f in sim_files)
+    shared = ROOT / "courses" / cid / "shared"
+    if shared.is_dir() and "ApolloKit" in sims:                      # the course kit, only for chapters that use it
+        sims = "\n".join(f"/* shared/{f.name} */\n" + read(f) for f in sorted(shared.glob("*.js"))) + "\n" + sims
+    search = meta.get("search") or (
+        "פרק לימוד אינטראקטיבי בקורס " + course["name"] + ": " + meta["title"] + ". בלוג עם סימולציות, מפת פרק, מילון מונחים ונוסחאות, "
+        "שאלות הבנה, מבחני נושא, מבחן מסכם וחזרות מרווחות. דף בעברית, מימין לשמאל.")
+    page = fill(read(ENGINE / "shell.html"), {
+        "SEARCH": search.replace('"', "&quot;"),
+        "TITLE": meta["title"],
+        "COURSE": course["name"],
+        "COURSE_HREF": "../index.html",
+        "KICKER": f"פרק {entry['n']} · ",
+        "ROOT": "../../",
+        "CSS": read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css"),
+        "CONTENT": content,
+        "DATA": js_json(data),
+        "ENGINE": read(ENGINE / "campus.js"),
+        "SIMS": sims.replace("</script", "<\\/script"),
+    })
+    out = SITE / cid / slug
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    if (ch / "videos").is_dir():
+        (out / "videos").mkdir(exist_ok=True)
+        for f in (ch / "videos").iterdir():
+            if f.suffix.lower() in MEDIA:
+                shutil.copy2(f, out / "videos" / f.name)
+
+    q = data.get("questions", {})
+    rv = data.get("review", {})
+    topics = [{"id": n.get("id"), "title": n.get("title")} for n in data.get("map", {}).get("children", [])]
+    keep = ("type", "prompt", "options", "explanation", "answer", "tolerance", "unit", "model", "anchor", "atoms", "review", "topic", "variants", "keepOrder", "level")
+    href = f"{slug}/index.html"
+    review_q = {qid: dict({k: q[qid][k] for k in keep if k in q[qid]}, _href=href) for qid in rv.get("items", []) if qid in q}
+    words = sum(words_of(read(f)) for f in content_files)
+    pool = [qid for qid in data.get("exam", {}).get("pool", []) if qid in q and q[qid].get("type") in ("mcq", "numeric")]
+    exam_q = {qid: {k: q[qid][k] for k in keep if k in q[qid] and k != "review"} for qid in pool}
+    print(f"  chapter {entry['n']:>2} {slug}: {len(page) // 1024} KB, {words} words, {len(re.findall(r'Campus[.]sim[(]', sims))} sims, {len(q)} questions")
+    return {
+        "built": True, "href": href, "topics": topics, "words": words,
+        "sims": len(re.findall(r"Campus[.]sim[(]", sims)), "nq": len(q),
+        "review": {"schedule": rv.get("schedule", [3, 7, 14, 30]), "sessionSize": rv.get("sessionSize", 8), "items": rv.get("items", [])},
+        "questions": review_q,
+        "exam": {k: data.get("exam", {}).get(k) for k in ("count", "minutes", "pass")},
+        "hasVideo": {k: bool(v.get("src")) for k, v in data.get("videos", {}).items()},
+        "_exam": exam_q,
+    }
+
+
+def build_part_exam(course: dict, part: dict, chapters: list, pools: dict) -> dict:
+    """One page per part: site/<course>/exam-<part id>/index.html. Samples from the exam pools of the part's chapters."""
+    cid, x = course["id"], part["exam"]
+    rows, questions = [], {}
+    for c in chapters:
+        if c["slug"] not in part["chapters"]:
+            continue
+        keys = []
+        for qid, q in pools.get(c["slug"], {}).items():
+            key = f"{c['id']}:{qid}"
+            questions[key] = q
+            keys.append(key)
+        rows.append({"id": c["id"], "n": c["n"], "title": c["title"], "built": bool(c.get("built")), "href": f"../{c['slug']}/index.html", "pool": keys})
+    data = {
+        "course": {"id": cid, "name": course["name"]},
+        "part": {"id": part["id"], "title": part["title"], "sub": part.get("sub", "")},
+        "exam": {"id": x["id"], "title": x["title"], "count": x.get("count", 30), "minutes": x.get("minutes", 45), "pass": x.get("pass", 0.7)},
+        "chapters": rows, "questions": questions,
+    }
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
+    page = fill(read(CAMPUS / "exam.html"), {
+        "TITLE": x["title"], "COURSE": course["name"], "COURSE_HREF": "../index.html", "ROOT": "../../", "CSS": css,
+        "DATA": js_json(data), "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "exam.js"),
+    })
+    out = SITE / cid / f"exam-{part['id']}"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    ready = sum(1 for r in rows if r["built"] and r["pool"])
+    print(f"  part exam {x['id']}: {len(questions)} questions in the pool, {ready} of {len(rows)} chapters ready")
+    return {"href": f"exam-{part['id']}/index.html", "ready": ready, "of": len(rows), "pool": len(questions)}
+
+
+def build_course(course: dict, only: str = None):
+    cid = course["id"]
+    base = ROOT / "courses" / cid / "chapters"
+    built = [e["slug"] for e in course["chapters"] if is_built(base / e["slug"])]
+    if only:
+        entry = next((e for e in course["chapters"] if e["slug"] == only), None)
+        if not entry:
+            sys.exit(f"course.json of '{cid}' has no chapter with slug '{only}'")
+        if only not in built:
+            sys.exit(f"chapter '{only}' is not ready to build: it needs content/opening.html and data/*.json")
+        build_chapter(course, entry, built)                       # part exam pages are rebuilt by the whole-site build
+        return
+    out = SITE / cid
+    out.mkdir(parents=True, exist_ok=True)
+    chapters, pools = [], {}
+    for e in course["chapters"]:
+        info = dict(e)
+        if e["slug"] in built:
+            r = build_chapter(course, e, built)
+            pools[e["slug"]] = r.pop("_exam")
+            info.update(r)
+        else:
+            info.update({"built": False})
+        chapters.append(info)
+    cdata = {k: v for k, v in course.items() if k not in ("chapters", "parts")}
+    cdata["parts"] = []
+    for part in course.get("parts", []):
+        part = dict(part)
+        if part.get("exam"):
+            part["exam"] = dict(part["exam"], **build_part_exam(course, part, chapters, pools))
+        cdata["parts"].append(part)
+    cdata["chapters"] = chapters
+    if (ROOT / "courses" / cid / "videos").is_dir():
+        (out / "videos").mkdir(exist_ok=True)
+        for f in (ROOT / "courses" / cid / "videos").iterdir():
+            if f.suffix.lower() in MEDIA:
+                shutil.copy2(f, out / "videos" / f.name)
+    (out / "course-data.js").write_text("window.COURSE = " + js_json(cdata) + ";\n", encoding="utf-8")
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
+    page = fill(read(CAMPUS / "course.html"), {
+        "TITLE": course["name"], "ROOT": "../", "CSS": css,
+        "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "course.js"),
+    })
+    (out / "index.html").write_text(page, encoding="utf-8")
+    return cdata
+
+
+def build_home(courses: list, cdatas: dict):
+    cards = []
+    for c in courses:
+        card = dict(c)
+        cd = cdatas.get(c["id"])
+        if cd:
+            card["href"] = f"{c['id']}/index.html"
+            card["chapters"] = [{"id": ch["id"], "n": ch["n"], "title": ch["title"], "built": ch["built"], "href": f"{c['id']}/" + ch.get("href", "")} for ch in cd["chapters"]]
+        cards.append(card)
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
+    page = fill(read(CAMPUS / "home.html"), {"ROOT": "", "CSS": css, "DATA": js_json({"courses": cards}), "JS": read(CAMPUS / "home.js")})
+    (SITE / "index.html").write_text(page, encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--chapter")
+    ap.add_argument("--course", default="apollo")
+    a = ap.parse_args()
+    courses = json.loads(read(ROOT / "courses" / "courses.json"))["courses"]
+    if a.chapter:
+        if not (SITE / "assets").exists():
+            copy_assets()
+        build_course(json.loads(read(ROOT / "courses" / a.course / "course.json")), a.chapter)
+        print(f"built site/{a.course}/{a.chapter}/index.html")
+        return
+    SITE.mkdir(exist_ok=True)
+    copy_assets()
+    cdatas = {}
+    for c in courses:
+        cj = ROOT / "courses" / c["id"] / "course.json"
+        if cj.exists():
+            print(f"course {c['id']}")
+            cdatas[c["id"]] = build_course(json.loads(read(cj)))
+    build_home(courses, cdatas)
+    print("built site/index.html")
+
+
+if __name__ == "__main__":
+    main()

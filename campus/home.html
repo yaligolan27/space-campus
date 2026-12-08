@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קמפוס חלל</title>
+<meta name="claude:search" content="קמפוס חלל: אתר למידה בעברית עם קורס אפולו על לוויינות וחלל. בוחרים קורס, עוברים בין פרקים במפת שלבים, קוראים הסברים עם סימולציות אינטראקטיביות ועונים על שאלות ומבחנים. עיצוב כהה של שמי לילה עם הדגשות זהב. Space campus, satellite course, interactive lessons.">
+<meta name="claude:search" content="קמפוס חלל: פלטפורמת למידה בעברית. דף הבית עם רשימת הקורסים, ובהם קורס אפולו ללוויינות וחלל: פרקים אינטראקטיביים עם סימולציות, מבחנים וחזרות מרווחות.">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" style="--gate-photo:url({{ROOT}}assets/img/israel-night-iss.jpg)">
+  <div class="gate-crests"><img src="{{ROOT}}assets/img/iaf.png" alt="חיל האוויר"><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt="מנהלת החלל"></div>
+  <h1>קמפוס חלל</h1>
+  <div class="gate-card"><h2>ברוך הבא</h2><button class="btn" id="gate-go" type="button">לקורסים שלי</button></div>
+  <div class="gate-note"><b>גרסת ניסיון</b>הקורסים כאן נבנו ממקורות פומביים בלבד והם בלתי מסווגים. ההתקדמות, הרצף והחזרות נשמרים בדפדפן הזה בלבד.</div>
+  <span class="gate-credit">קהיר וישראל בלילה, מתחנת החלל · NASA</span>
+</div>
+<header class="topbar">
+  <a class="brand" href="{{ROOT}}index.html" aria-label="קמפוס חלל"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" id="nav-courses" href="#courses" aria-current="page">הקורסים שלי</a>
+    <a class="tb-btn" id="nav-path" href="#">המסלול</a>
+    <a class="tb-btn" id="nav-me" href="#me">אני</a>
+  </nav>
+  <span class="saved-note">נשמר בדפדפן הזה</span>
+</header>
+<main class="wrap">
+  <section id="v-courses">
+    <h1 class="page-title">הקורסים שלי</h1>
+    <div class="cgrid" id="cgrid"></div>
+  </section>
+  <section id="v-me" hidden>
+    <h1 class="page-title">אני</h1>
+    <div class="me-grid" id="me-grid"></div>
+    <p class="me-note">הנתונים נשמרים בדפדפן הזה בלבד. בפלטפורמה המלאה הם יישמרו בחשבון שלך ויהיו זמינים גם למפקד.</p>
+    <div class="demo-row" id="me-demo"></div>
+  </section>
+</main>
+<script type="application/json" id="home-data">
+{{DATA}}
+</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

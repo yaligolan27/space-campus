@@ -1,0 +1,130 @@
+/* Part exam page: a timed, graded exam for one part of a course. The questions are sampled from the exam pools of the part's
+   chapters, the same number from every chapter and spread over its topics, so every attempt is a different exam.
+   The result is stored under campus:<exam id>:exam as { score, best, passed, day } with score and best between 0 and 1:
+   the same shape the chapter exam writes, so the course page and the commander dashboard read both the same way. */
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('exam-data').textContent), X = D.exam;
+  var el = Campus.el, shuffle = Campus.shuffle, raw = Campus.raw;
+  Campus.boot({ meta: { id: X.id, course_id: D.course.id }, questions: D.questions });
+  var root = document.getElementById('exam'), KEY = 'campus:' + X.id + ':exam', pass = X.pass || 0.7;
+  var ready = D.chapters.filter(function (c) { return c.built && c.pool.length; });
+  var poolSize = ready.reduce(function (a, c) { return a + c.pool.length; }, 0), count = Math.min(X.count, poolSize);
+  function pct(x) { return Math.round(x * 100); }
+  function chLabel(c) { return 'פרק ' + c.n + ' · ' + c.title; }
+
+  /* the same number of questions from every chapter; inside a chapter, one topic after another */
+  function sample() {
+    var order = shuffle(ready.slice()), quota = {}, left = count, i = 0, out = [], guard = 0;
+    order.forEach(function (c) { quota[c.id] = 0; });
+    while (left > 0 && guard++ < 10000) { var c = order[i++ % order.length]; if (quota[c.id] < c.pool.length) { quota[c.id]++; left--; } }
+    ready.forEach(function (c) {
+      var by = {}, keys, got = [];
+      shuffle(c.pool).forEach(function (id) { var t = (D.questions[id] || {}).topic || '_'; (by[t] = by[t] || []).push(id); });
+      keys = shuffle(Object.keys(by));
+      while (got.length < quota[c.id] && keys.some(function (k) { return by[k].length; })) keys.forEach(function (k) { if (got.length < quota[c.id] && by[k].length) got.push(by[k].pop()); });
+      out.push({ c: c, ids: shuffle(got) });
+    });
+    return out;                                                    /* in chapter order: the exam follows the course */
+  }
+
+  function head(sub) {
+    root.innerHTML = '';
+    root.appendChild(el('div', { class: 'chapter-kicker' }, D.course.name + ' · ' + D.part.title));
+    root.appendChild(el('h1', { class: 'exam-title' }, X.title));
+    if (sub) root.appendChild(el('p', { class: 'exam-sub' }, sub));
+  }
+
+  function home() {
+    var last = raw.get(KEY, null);
+    head('מבחן בזמן מוגבל ועם ציון, על כל הפרקים של החלק.');
+    var box = el('section', { class: 'exam part-exam' });
+    if (!ready.length) {
+      box.appendChild(el('p', {}, 'המבחן ייפתח כשהפרקים של החלק יעלו לקמפוס.'));
+      box.appendChild(el('a', { class: 'btn ghost', href: '../index.html' }, 'חזרה למסלול'));
+      root.appendChild(box); return;
+    }
+    box.appendChild(el('div', { class: 'exam-facts' }, [
+      el('div', {}, [el('b', {}, String(count)), el('span', {}, 'שאלות')]),
+      el('div', {}, [el('b', {}, String(X.minutes)), el('span', {}, 'דקות')]),
+      el('div', {}, [el('b', {}, String(pct(pass))), el('span', {}, 'ציון עובר')])
+    ]));
+    box.appendChild(el('p', {}, 'השאלות נדגמות מכל פרקי החלק, אותו מספר מכל פרק, ומתחלפות בכל ניסיון. המשוב מוצג רק בסוף: ציון, פירוט לפי פרק, והפניה להסבר של כל שאלה שלא נענתה נכון.'));
+    var ul = el('ul', { class: 'exam-chapters' });
+    D.chapters.forEach(function (c) {
+      if (c.built && c.pool.length) ul.appendChild(el('li', {}, el('a', { href: c.href }, chLabel(c))));
+      else ul.appendChild(el('li', { class: 'soon' }, chLabel(c) + ' · ייכנס למבחן כשהפרק יעלה'));
+    });
+    box.appendChild(ul);
+    if (last) box.appendChild(el('p', { class: 'exam-last', html: 'הציון האחרון שלך: <b>' + pct(last.score) + '</b> · הציון הטוב ביותר: <b>' + pct(last.best != null ? last.best : last.score) + '</b>' + (last.passed ? ' <span class="badge pass">עברת</span>' : '') }));
+    box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן חוזר (שאלות אחרות)' : 'התחל מבחן'));
+    box.appendChild(el('p', { class: 'exam-note' }, 'גרסה ראשונה של המבחן. הוא מיועד לתרגול בקמפוס, ואינו מחליף את מבחן הקורס.'));
+    root.appendChild(box);
+    window.scrollTo(0, 0);
+  }
+
+  function run() {
+    var groups = sample(), cards = [], left = X.minutes * 60, total = left, over = false, armed = false, n = 0;
+    head(null);
+    var bar = el('div', { class: 'exam-bar' }), timer = el('span', { class: 'timer', 'aria-live': 'off' }), prog = el('span', { class: 'exam-prog' });
+    bar.appendChild(timer); bar.appendChild(prog); root.appendChild(bar);
+    var box = el('section', { class: 'exam part-exam' });
+    groups.forEach(function (g) {
+      g.ids.forEach(function (id) { n++; var c = Campus.renderQuestion(D.questions[id], 'exam', null, 'שאלה ' + n + ' · פרק ' + g.c.n); c._c = g.c; cards.push(c); box.appendChild(c); });
+    });
+    var warn = el('p', { class: 'exam-warn', 'aria-live': 'polite' });
+    var send = el('button', { class: 'btn', type: 'button' }, 'הגש מבחן');
+    box.appendChild(warn); box.appendChild(send); root.appendChild(box);
+    function answered() { return cards.filter(function (c) { return c._value !== undefined; }).length; }
+    function sync() { prog.textContent = 'נענו ' + answered() + ' מתוך ' + cards.length; }
+    box.addEventListener('click', function () { setTimeout(sync, 0); }); box.addEventListener('input', sync); sync();
+    send.addEventListener('click', function () {
+      var miss = cards.length - answered();
+      if (miss && !armed) { armed = true; warn.textContent = (miss === 1 ? 'נשארה שאלה אחת' : 'נשארו ' + miss + ' שאלות') + ' בלי תשובה. לחיצה נוספת תגיש את המבחן כמו שהוא.'; send.textContent = 'הגש בכל זאת'; return; }
+      finish();
+    });
+    function tick() {
+      if (over) return;
+      timer.textContent = 'זמן שנותר: ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+      timer.classList.toggle('low', left <= 120);
+      if (left-- <= 0) finish(); else setTimeout(tick, 1000);
+    }
+    tick(); window.scrollTo(0, 0);
+
+    function finish() {
+      if (over) return; over = true;
+      var right = 0, by = {}, wrong = [], used = Math.min(total, total - left);
+      cards.forEach(function (c) { var k = c._c.id; by[k] = by[k] || { c: c._c, r: 0, n: 0 }; by[k].n++; if (c._value) { right++; by[k].r++; } else wrong.push(c); });
+      var s = right / cards.length, ok = s >= pass, prev = raw.get(KEY, null);
+      raw.set(KEY, { score: s, day: Campus.today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
+      Campus.bump(3, right * 10 + (ok ? 150 : 0));
+      head(null);
+      var res = el('section', { class: 'exam part-exam' });
+      res.appendChild(el('div', { class: 'score' }, ['ציון: ' + pct(s) + ' ', el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'לא עברת')]));
+      res.appendChild(el('p', {}, right + ' תשובות נכונות מתוך ' + cards.length + ' · ' + Math.max(1, Math.round(used / 60)) + ' דקות מתוך ' + X.minutes + ' · ציון עובר ' + pct(pass)));
+      var tb = el('table', { class: 'breakdown' }); tb.appendChild(el('tr', {}, [el('th', {}, 'פרק'), el('th', {}, 'נכון')]));
+      var weak = [];
+      ready.forEach(function (c) { var g = by[c.id]; if (!g) return; if (g.r / g.n < 0.6) weak.push(c); tb.appendChild(el('tr', {}, [el('td', {}, el('a', { href: c.href }, chLabel(c))), el('td', {}, g.r + ' מתוך ' + g.n)])); });
+      res.appendChild(tb);
+      if (weak.length) res.appendChild(el('p', { class: 'exam-weak' }, 'כדאי לחזור קודם אל: ' + weak.map(function (c) { return 'פרק ' + c.n; }).join(', ') + '.'));
+      if (wrong.length) {
+        res.appendChild(el('h4', { style: 'margin-top:18px' }, 'שאלות לחזרה'));
+        wrong.forEach(function (c) {
+          var q = c._q, d = el('div', { class: 'q' }), ans = '';
+          if (q.type === 'numeric') ans = 'התשובה: ' + q.answer + ' ' + (q.unit || '') + '. ';
+          else (q.options || []).forEach(function (o) { if (o.correct) ans = 'התשובה: ' + o.text + '. '; });
+          d.appendChild(el('div', { class: 'q-kicker' }, 'פרק ' + c._c.n + (c._value === undefined ? ' · לא נענתה' : '')));
+          d.appendChild(el('div', { class: 'q-prompt', html: q.prompt }));
+          d.appendChild(el('div', { class: 'q-fb', html: ans + (q.explanation || '') + (q.anchor ? ' <a href="' + c._c.href + '#' + q.anchor + '">להסבר בפרק ←</a>' : '') }));
+          res.appendChild(d);
+        });
+      }
+      res.appendChild(el('div', { class: 'q-row', style: 'margin-top:14px' }, [
+        el('button', { class: 'btn', type: 'button', onclick: run }, 'מבחן חוזר (שאלות אחרות)'),
+        el('a', { class: 'btn ghost', href: '../index.html' }, 'חזרה למסלול')
+      ]));
+      root.appendChild(res); window.scrollTo(0, 0);
+    }
+  }
+  home();
+})();
