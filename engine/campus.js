@@ -296,7 +296,7 @@ window.Campus = (function () {
       box.appendChild(ta); box.appendChild(el('div', { class: 'q-row', style: 'margin-top:8px' }, [show]));
       show.addEventListener('click', function () {
         show.disabled = true; fb.innerHTML = '<b>תשובה לדוגמה:</b> ' + q.model + (q.selfCheck && q.selfCheck.length ? '<ul class="self-check">' + q.selfCheck.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '<div class="q-row" style="margin-top:8px"><span>איך יצא לך?</span></div>';
-        [['ידעתי', true], ['חלקית', false], ['לא ידעתי', false]].forEach(function (r) { fb.lastChild.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!answered) { answered = true; if (done) done(r[1], q); fb.lastChild.innerHTML = 'נרשם: ' + r[0]; } } }, r[0])); });
+        [['ידעתי', true, 'knew'], ['חלקית', false, 'partial'], ['לא ידעתי', false, 'no']].forEach(function (r) { fb.lastChild.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!answered) { answered = true; if (done) done(r[1], q, r[2]); fb.lastChild.innerHTML = 'נרשם: ' + r[0]; } } }, r[0])); });
       });
     } else {
       var opts = el('div', { class: 'q-opts' }), items = q.keepOrder ? q.options : shuffle(q.options);
@@ -403,7 +403,7 @@ window.Campus = (function () {
         Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
         box.appendChild(tb);
         if (wrong.length) { box.appendChild(el('p', {}, 'שאלות לחזרה:')); wrong.forEach(function (q) { var d = el('div', { class: 'q' }); d.appendChild(el('div', { class: 'q-prompt', html: q.prompt })); d.appendChild(el('div', { class: 'q-fb', html: (q.explanation || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') })); box.appendChild(d); }); }
-        if (ok) box.appendChild(el('p', {}, 'החזרה הראשונה תיפתח בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים. אפשר לראות את המסלול בכפתור "חזרות", ואת כל החזרות הפתוחות בדף הקורס.'));
+        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף הקורס.'));
         box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
       }
     }
@@ -413,58 +413,14 @@ window.Campus = (function () {
 
   /* ---------- spaced review (demo of the retention design; the platform owns the real scheduler) ---------- */
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + cstore.get('dayOffset', 0); }
-  function openReview() {
-    var R = DATA.review || { schedule: [3, 7, 14, 30], items: [] }, modal = $('#modal'), card = $('.modal-card', modal);
-    function stageOf(id) { return ((DATA.questions[id] || {}).review || {}).stage || 1; }
-    function draw() {
-      var rv = store.get('rv', null), t = today();
-      card.innerHTML = ''; card.appendChild(el('h3', {}, 'מסלול החזרות של הפרק'));
-      card.appendChild(el('p', {}, 'חזרה קצרה במרווחים שהולכים וגדלים שומרת את החומר בזיכרון. כל חזרה היא 3–5 דקות.'));
-      var path = el('ol', { class: 'path' }), due = null;
-      path.appendChild(el('li', { class: rv ? 'done' : 'due' }, rv ? 'למידה ומבחן ✓' : 'למידה ומבחן'));
-      R.schedule.forEach(function (d, i) {
-        var s = i + 1, cls = 'locked', label = 'חזרה ' + s + ' · ' + d + ' ימים';
-        if (rv) { if (rv.done[s]) cls = 'done'; else if (t >= rv.start + d && (s === 1 || rv.done[s - 1])) { cls = 'due'; if (!due) due = s; } else label += ' · נפתח בעוד ' + Math.max(1, rv.start + d - t); }
-        path.appendChild(el('li', { class: cls }, label + (cls === 'done' ? ' ✓' : '')));
-      });
-      path.appendChild(el('li', { class: rv && rv.done[R.schedule.length] ? 'done' : 'locked' }, 'שליטה ★'));
-      card.appendChild(path);
-      if (!rv) card.appendChild(el('p', {}, 'המסלול נפתח אחרי שעוברים את המבחן המסכם.'));
-      else if (due) card.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { session(due); } }, 'התחל חזרה ' + due));
-      else card.appendChild(el('p', {}, 'אין חזרה פתוחה היום.'));
-      var demo = el('div', { class: 'demo-row' }, 'בקרת הדגמה (לא חלק מהמוצר): ');
-      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!store.get('rv', null)) { store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null }); var x = store.get('exam', null) || { score: 1, best: 1, day: today() }; x.passed = true; store.set('exam', x); } draw(); } }, 'סמן שעברתי את המבחן'));
-      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { cstore.set('dayOffset', cstore.get('dayOffset', 0) + 1); draw(); } }, 'קפוץ יום קדימה'));
-      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { store.set('rv', null); draw(); } }, 'אפס חזרות של הפרק'));
-      card.appendChild(demo);
-      card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
-    }
-    function session(stage) {
-      var queue = shuffle(R.items.filter(function (id) { return stageOf(id) === stage; })).slice(0, R.sessionSize || 8), total = queue.length, firstTry = 0, seen = {};
-      function step() {
-        if (!queue.length) return end();
-        var id = queue.shift(); card.innerHTML = '';
-        card.appendChild(el('h3', {}, 'חזרה ' + stage + ' · נשארו ' + (queue.length + 1)));
-        var next = el('button', { class: 'btn', type: 'button', disabled: '' }, 'הבא');
-        card.appendChild(renderQuestion(id, 'instant', function (ok) {
-          if (ok && !seen[id]) firstTry++;
-          seen[id] = 1;
-          if (!ok) queue.splice(Math.min(queue.length, 3), 0, id);   /* successive relearning: a missed item returns in the same session until it is retrieved correctly */
-          next.disabled = false;
-        }, 'שליפה מהזיכרון'));
-        next.addEventListener('click', step); card.appendChild(next);
-      }
-      function end() {
-        var rv = store.get('rv', null), t = today();
-        rv.done[stage] = t; rv.first = rv.first || {}; rv.first[stage] = total ? firstTry / total : 1;
-        rv.streak = (rv.last != null && t - rv.last <= 1) ? rv.streak + (t === rv.last ? 0 : 1) : 1; rv.last = t; store.set('rv', rv); bump(3, firstTry * 10 + 20);
-        card.innerHTML = ''; card.appendChild(el('h3', {}, 'החזרה הושלמה'));
-        card.appendChild(el('p', {}, firstTry + ' מתוך ' + total + ' נשלפו נכון בניסיון הראשון. פריטים שפספסת חזרו עד שנענו נכון.'));
-        card.appendChild(el('button', { class: 'btn', type: 'button', onclick: draw }, 'למסלול החזרות'));
-      }
-      step();
-    }
-    modal.classList.add('open'); draw();
+  function openReview() {                                           /* the daily review lives on the course page (campus/review.js) */
+    var modal = $('#modal'), card = $('.modal-card', modal), R = DATA.review || { schedule: [3, 7, 14, 30] };
+    card.innerHTML = '';
+    card.appendChild(el('h3', {}, 'החזרות היומיות'));
+    card.appendChild(el('p', {}, 'כל רעיון שלמדת חוזר אחרי ' + R.schedule.join(', ') + ' ימים, מיום שעברת את המבחן של הנושא. החזרות של כל הפרקים מתאספות למפגש יומי אחד של כ-12 שאלות, בדף הקורס. רק מפגש שלם נספר ברצף.'));
+    card.appendChild(el('a', { class: 'btn', href: '../index.html' }, 'למפגש של היום בדף הקורס'));
+    card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px;margin-inline-start:8px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
+    modal.classList.add('open');
   }
 
   /* ---------- videos ---------- */

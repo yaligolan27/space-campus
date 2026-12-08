@@ -118,7 +118,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     q = data.get("questions", {})
     rv = data.get("review", {})
     topics = [{"id": n.get("id"), "title": n.get("title")} for n in data.get("map", {}).get("children", [])]
-    keep = ("type", "prompt", "options", "explanation", "answer", "tolerance", "unit", "model", "anchor", "atoms", "review", "topic", "variants", "keepOrder", "level")
+    keep = ("type", "prompt", "options", "explanation", "answer", "tolerance", "unit", "model", "selfCheck", "anchor", "atoms", "review", "topic", "variants", "keepOrder", "level")
     href = f"{slug}/index.html"
     review_q = {qid: dict({k: q[qid][k] for k in keep if k in q[qid]}, _href=href) for qid in rv.get("items", []) if qid in q}
     words = sum(words_of(read(f)) for f in content_files)
@@ -209,7 +209,7 @@ def build_course(course: dict, only: str = None):
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
     page = fill(read(CAMPUS / "course.html"), {
         "TITLE": course["name"], "ROOT": "../", "CSS": css,
-        "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "course.js"),
+        "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "course.js"),
     })
     (out / "index.html").write_text(page, encoding="utf-8")
     return cdata

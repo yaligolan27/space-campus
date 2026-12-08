@@ -20,87 +20,33 @@
     s.topicsDone = (c.topics || []).filter(function (x) { return done[x.id]; }).length;
     s.started = s.topicsDone > 0 || !!s.pos || Object.keys(ch(c.id, 'checks', {})).length > 0;
     s.passed = !!rv || !!(exam && exam.passed);
-    if (rv) {
-      var lastDay = rv.start, nDone = 0, firstSum = 0;
-      sched.forEach(function (d, i) {
-        var n = i + 1, st = 'locked', opens = rv.start + d;
-        if (rv.done[n]) { st = 'done'; nDone++; lastDay = Math.max(lastDay, rv.done[n]); firstSum += (rv.first && rv.first[n] != null ? rv.first[n] : 1); }
-        else if (t >= opens && (n === 1 || rv.done[n - 1])) { st = t - opens >= Math.max(3, d) ? 'late' : 'due'; if (!s.due) { s.due = n; s.late = st === 'late'; s.dueSince = opens; } }
-        s.stages.push({ n: n, d: d, st: st, inDays: Math.max(1, opens - t) });
-      });
-      s.mastery = nDone === sched.length;
-      s.medal = s.mastery && firstSum / sched.length >= 0.8 ? 'gold' : nDone >= 2 ? 'silver' : 'bronze';
-      var half = [5, 10, 20, 45, 120][nDone];                       /* memory fades slower after every spaced retrieval */
-      s.strength = Math.pow(0.5, Math.max(0, t - lastDay) / half);
+    var info = R.chapterInfo(c, SRS), tot = info.total;
+    s.info = info;
+    if (info.open) {
+      s.due = info.due || null;
+      s.stages = [1, 2, 3, 4].map(function (n, i) { var k = info.perStation[i]; return { n: n, d: R.STATIONS[i], st: info.open === tot && k === tot ? 'done' : k ? 'part' : 'locked', k: k, of: tot }; });
+      s.mastery = info.minLvl >= 4;
+      s.medal = s.passed ? (info.minLvl >= 4 ? 'gold' : info.minLvl >= 2 ? 'silver' : 'bronze') : null;
+      s.strength = info.strength;
     }
     return s;
   }
 
-  /* ---------- streak ---------- */
+  /* ---------- streak: a day counts only after its full review session (campus/review.js) ---------- */
+  var R = window.CampusReview, SRS = R.sync(R.load());
   function streak() {
-    var a = Campus.cstore.get('act', { days: {}, xp: 0 }), t = Campus.today(), n = 0, d = t, total = 0, best = 0, run = 0, k;
-    function on(x) { return (a.days[x] || 0) >= 3; }
-    var keys = Object.keys(a.days).map(Number).sort(function (x, y) { return x - y; });
-    keys.forEach(function (x) { if (on(x)) total++; });
-    if (keys.length) for (k = keys[0]; k <= t; k++) { if (on(k)) { run++; best = Math.max(best, run); } else if (wd(k) !== 5 && wd(k) !== 6) run = 0; }
-    if (!on(d)) d--;
-    for (; d > t - 3700; d--) { if (on(d)) n++; else if (wd(d) !== 5 && wd(d) !== 6) break; }
-    return { n: n, best: Math.max(best, n), total: total, today: on(t), pts: a.days[t] || 0, xp: a.xp || 0, days: a.days, t: t };
+    var r = R.streak(SRS), a = Campus.cstore.get('act', { days: {}, xp: 0 });
+    r.xp = a.xp || 0;
+    Campus.cstore.set('streak', { n: r.n, best: r.best, day: r.today ? r.t : r.t - 1 });   /* the home page reads this */
+    return r;
   }
 
-  /* ---------- review sessions ---------- */
-  function stageItems(c, stage) { return c.review.items.filter(function (id) { var q = c.questions[id]; return q && q.review && q.review.stage === stage; }); }
-  function buildSession(states) {
-    var due = states.filter(function (s) { return s.due; }).sort(function (a, b) { return a.dueSince - b.dueSince; }).slice(0, 2), items = [];
-    due.forEach(function (s) { shuffle(stageItems(s.c, s.due)).slice(0, due.length > 1 ? 6 : (s.c.review.sessionSize || 12)).forEach(function (id) { items.push({ q: s.c.questions[id], c: s.c, stage: s.due }); }); });
-    return { kind: 'review', parts: due.map(function (s) { return { c: s.c, stage: s.due }; }), items: order(items) };
-  }
-  function buildMini(states) {
-    var pool = [];
-    states.filter(function (s) { return s.passed; }).forEach(function (s) { var top = s.rv ? Object.keys(s.rv.done).length : 0; s.c.review.items.forEach(function (id) { var q = s.c.questions[id]; if (q && q.review.stage <= Math.max(1, top)) pool.push({ q: q, c: s.c, stage: q.review.stage }); }); });
-    return { kind: 'mini', parts: [], items: shuffle(pool).slice(0, 3) };
-  }
-  function order(items) {                                            /* two easy items first; an integrative item last */
-    items = shuffle(items);
-    items.sort(function (a, b) { return (a.q.level || 2) - (b.q.level || 2); });
-    var head = items.slice(0, 2), rest = shuffle(items.slice(2)), i;
-    for (i = 0; i < rest.length; i++) if ((rest[i].q.atoms || []).length > 1) { rest.push(rest.splice(i, 1)[0]); break; }
-    return head.concat(rest);
-  }
-  function runSession(sess) {
-    var queue = sess.items.slice(), total = queue.length, first = {}, seen = {}, n = 0;
-    function step() {
-      if (!queue.length) return end();
-      var it = queue.shift(), key = it.c.id + ':' + (it.q.prompt || '').slice(0, 40); card.innerHTML = '';
-      card.appendChild(el('div', { class: 'sess-top' }, [el('span', {}, (sess.kind === 'mini' ? 'מפגש מיני' : 'חזרה') + ' · נשארו ' + (queue.length + 1)), el('span', {}, 'פרק ' + it.c.n + ' · ' + it.c.title)]));
-      var next = el('button', { class: 'btn', type: 'button', disabled: '' }, 'הבא');
-      card.appendChild(Campus.renderQuestion(it.q, 'instant', function (ok) {
-        if (!seen[key]) { n++; first[it.c.id] = first[it.c.id] || [0, 0]; first[it.c.id][1]++; if (ok) first[it.c.id][0]++; }
-        seen[key] = 1;
-        if (!ok) queue.splice(Math.min(queue.length, 3), 0, it);   /* successive relearning: a missed item returns until it is retrieved */
-        next.disabled = false;
-      }, 'שליפה מהזיכרון'));
-      next.addEventListener('click', step); card.appendChild(next);
-    }
-    function end() {
-      var t = Campus.today(), right = 0;
-      Object.keys(first).forEach(function (id) { right += first[id][0]; });
-      sess.parts.forEach(function (p) {
-        var rv = ch(p.c.id, 'rv', null); if (!rv) return;
-        rv.done[p.stage] = t; rv.first = rv.first || {}; rv.first[p.stage] = first[p.c.id] ? first[p.c.id][0] / first[p.c.id][1] : 1; rv.last = t; chSet(p.c.id, 'rv', rv);
-      });
-      Campus.bump(3, right * 10 + (sess.kind === 'review' ? 20 : 0));
-      card.innerHTML = ''; card.appendChild(el('h3', {}, sess.kind === 'mini' ? 'המפגש הושלם' : 'החזרה הושלמה'));
-      card.appendChild(el('p', {}, right + ' מתוך ' + total + ' נשלפו נכון בניסיון הראשון. פריטים שפספסת חזרו עד שנענו נכון.'));
-      var st = streak(); card.appendChild(el('div', { class: 'streak' }, 'רצף: ' + st.n + (st.n === 1 ? ' יום' : ' ימים')));
-      card.appendChild(el('button', { class: 'btn', type: 'button', style: 'margin-top:12px', onclick: function () { modal.classList.remove('open'); draw(); } }, 'חזרה למסלול'));
-    }
-    modal.classList.add('open'); step();
-  }
-  modal.addEventListener('click', function (e) { if (e.target === modal) { modal.classList.remove('open'); draw(); } });
+  modal.addEventListener('click', function (e) { if (e.target === modal && !modal.classList.contains('sess-open')) { modal.classList.remove('open'); draw(); } });
+  function redraw() { SRS = R.sync(R.load()); draw(); }
 
   /* ---------- drawing ---------- */
   function draw() {
+    SRS = R.sync(R.load());
     var states = C.chapters.map(state), built = states.filter(function (s) { return s.built; });
     var nPassed = states.filter(function (s) { return s.passed; }).length, st = streak();
     var cur = built.filter(function (s) { return !s.passed; })[0] || null;
@@ -136,21 +82,18 @@
     var two = el('div', { class: 'two' }), today = el('section', { class: 'card today' });
     today.appendChild(el('h3', {}, 'המשימה של היום'));
     var week = el('div', { class: 'week', 'aria-label': 'ימי הלמידה השבוע' }), sun = st.t - wd(st.t), i;
-    for (i = 0; i < 7; i++) { var d = sun + i, on = (st.days[d] || 0) >= 3; week.appendChild(el('span', { class: (on ? 'on ' : '') + (d === st.t ? 'now ' : '') + (i >= 5 ? 'rest' : ''), title: i >= 5 ? 'יום שלא שובר רצף' : '' }, DAYS[i])); }
-    today.appendChild(el('div', { class: 'streak-row' }, [el('div', { class: 'flame' }, [String(st.n), el('small', {}, 'ימי רצף · שיא ' + st.best)]), week]));
-    var mission = el('div', { class: 'mission' }), dueStates = states.filter(function (s) { return s.due; });
-    if (dueStates.length) {
-      var sess = buildSession(states);
-      mission.appendChild(el('p', { html: 'יש חזרה פתוחה: ' + sess.parts.map(function (p) { return 'פרק ' + p.c.n + ' (חזרה ' + p.stage + ')'; }).join(', ') + (dueStates.length > 2 ? ', ועוד ' + (dueStates.length - 2) : '') + '<small>' + sess.items.length + ' שאלות, 3 עד 5 דקות. זה מה ששומר את החומר בזיכרון.</small>' }));
-      mission.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { runSession(sess); } }, 'להתחיל חזרה'));
-    } else if (st.today) {
-      mission.appendChild(el('p', { html: 'היום כבר נספר ברצף.<small>אפשר להמשיך ללמוד, או לחזור מחר.</small>' }));
-    } else if (nPassed) {
-      var mini = buildMini(states);
-      mission.appendChild(el('p', { html: 'אין חזרה פתוחה היום.<small>מפגש מיני של 3 שאלות שומר על הרצף, וגם התקדמות בפרק הבא נספרת.</small>' }));
-      if (mini.items.length) mission.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: function () { runSession(mini); } }, 'מפגש מיני'));
+    for (i = 0; i < 7; i++) { var d = sun + i, on = !!st.days[d]; week.appendChild(el('span', { class: (on ? 'on ' : '') + (d === st.t ? 'now ' : '') + (i >= 5 ? 'rest' : ''), title: i >= 5 ? 'יום שלא שובר רצף' : '' }, DAYS[i])); }
+    today.appendChild(el('div', { class: 'streak-row' }, [el('div', { class: 'flame' }, [String(st.n), el('small', {}, 'ימי רצף · שיא ' + st.best + (st.freezes ? ' · ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') : ''))]), week]));
+    var mission = el('div', { class: 'mission' }), sess = R.build(SRS);
+    if (sess && !st.today) {
+      var mins = Math.max(3, Math.round(sess.entries.length * 0.45));
+      mission.appendChild(el('p', { html: (sess.due ? sess.due + (sess.due === 1 ? ' רעיון מחכה' : ' רעיונות מחכים') + ' לחזרה היום.' : 'אין רעיון שהגיע זמנו, אז היום זה מפגש חיזוק.') + '<small>' + sess.entries.length + ' שאלות, כ-' + mins + ' דקות. רק מפגש שלם נספר ברצף.</small>' }));
+      mission.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { R.run(sess, modal, redraw); } }, 'להתחיל את המפגש'));
+    } else if (sess && st.today) {
+      mission.appendChild(el('p', { html: 'המפגש של היום הושלם והיום נספר ברצף.<small>נתראה מחר. אפשר להמשיך ללמוד את הפרק הבא בינתיים.</small>' }));
+      mission.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: function () { var x = R.build(SRS); if (x) R.run(x, modal, redraw); } }, 'עוד סבב, בשביל הכיף'));
     } else {
-      mission.appendChild(el('p', { html: 'כדי שהיום ייספר ברצף: לענות על 3 שאלות הבנה בפרק, או לסיים מבחן נושא.<small>ימי שישי ושבת לא שוברים רצף. צפייה בלבד לא נספרת, רק שליפה מהזיכרון.</small>' }));
+      mission.appendChild(el('p', { html: 'החזרות מתחילות אחרי שמסיימים את המבחן של הנושא הראשון.<small>מאז, כל רעיון חוזר אחרי 3, 7, 14 ו-30 ימים, והשאלה מעמיקה בכל פעם. ימי שישי ושבת לא שוברים רצף.</small>' }));
       if (resume) mission.appendChild(el('a', { class: 'btn', href: resume.c.href }, 'ללמוד עכשיו'));
     }
     today.appendChild(mission); two.appendChild(today);
@@ -191,8 +134,8 @@
           var mini = el('span', { class: 'mini' });
           mini.appendChild(el('i', { class: s.topicsDone === c.topics.length ? 'done' : '' }, 'נושאים ' + s.topicsDone + '/' + c.topics.length));
           mini.appendChild(el('i', { class: s.passed ? 'done' : '' }, 'מבחן מסכם' + (s.exam && s.exam.best != null ? ' ' + Math.round(s.exam.best * 100) : '')));
-          (s.stages.length ? s.stages : c.review.schedule.map(function (d, k) { return { n: k + 1, d: d, st: 'locked', inDays: null }; })).forEach(function (g) {
-            mini.appendChild(el('i', { class: g.st === 'locked' ? '' : g.st, title: g.st === 'late' ? 'המועד עבר מזמן, הזיכרון נחלש' : '' }, 'חזרה ' + g.n + (g.st === 'done' ? ' ✓' : g.st === 'locked' && s.rv && g.inDays ? ' · בעוד ' + g.inDays + ' ימים' : g.st === 'locked' ? ' · ' + g.d + ' ימים' : ' · פתוחה')));
+          (s.stages.length ? s.stages : R.STATIONS.slice(0, 4).map(function (d, k) { return { n: k + 1, d: d, st: 'locked' }; })).forEach(function (g) {
+            mini.appendChild(el('i', { class: g.st === 'done' ? 'done' : g.st === 'part' ? 'due' : '', title: 'תחנה ' + g.n + ': ' + g.d + ' ימים אחרי מבחן הנושא' }, 'יום ' + g.d + (g.st === 'done' ? ' ✓' : g.k ? ' · ' + g.k + '/' + g.of : '')));
           });
           mini.appendChild(el('i', { class: s.mastery ? 'done' : '' }, 'שליטה ★'));
           if (s.strength != null) mini.appendChild(el('span', { class: 'mem', title: 'חוזק הזיכרון יורד עם הזמן ועולה אחרי חזרה' }, ['חוזק זיכרון', el('span', { class: 'bar' }, el('i', { style: 'width:' + Math.round(s.strength * 100) + '%' }))]));
@@ -216,8 +159,8 @@
 
     /* demo controls */
     var demo = el('div', { class: 'demo-row' }, 'בקרת הדגמה (לא חלק מהמוצר): ');
-    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { Campus.cstore.set('dayOffset', Campus.cstore.get('dayOffset', 0) + 1); draw(); } }, 'קפוץ יום קדימה'));
-    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (cur) { chSet(cur.c.id, 'rv', { start: Campus.today(), done: {}, first: {}, streak: 0, last: null }); chSet(cur.c.id, 'exam', { score: 1, best: 1, day: Campus.today(), passed: true }); Campus.bump(3, 100); draw(); } } }, 'סמן שעברתי את הפרק הנוכחי'));
+    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { Campus.cstore.set('dayOffset', Campus.cstore.get('dayOffset', 0) + 1); redraw(); } }, 'קפוץ יום קדימה'));
+    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (cur) { var dn = ch(cur.c.id, 'done', {}); cur.c.topics.forEach(function (x) { dn[x.id] = 1; }); chSet(cur.c.id, 'done', dn); chSet(cur.c.id, 'exam', { score: 1, best: 1, day: Campus.today(), passed: true }); Campus.bump(3, 100); redraw(); } } }, 'סמן שעברתי את הפרק הנוכחי'));
     demo.appendChild(el('span', {}, 'היום בהדגמה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
     root.appendChild(demo);
   }

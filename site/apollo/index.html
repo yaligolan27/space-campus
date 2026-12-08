@@ -417,6 +417,31 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 @keyframes gatein{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gate.open>*,.gate-card .btn{animation:none}}
 @media (max-width:560px){.gate-crests img{height:76px}.gate-card{padding:24px 22px 22px}.gate-card h2{font-size:38px}}
+/* ---------- daily review session (campus/review.js) ---------- */
+#modal.sess-open{padding:4vh 12px}
+.rs-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+.rs-x{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}.rs-x:hover{color:var(--text);background:var(--panel-3)}
+.rs-prog{height:6px;border-radius:6px;background:var(--sky-sunk);margin:8px 0 14px;overflow:hidden}
+.rs-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--star-deep),var(--star));border-radius:6px;transition:width .4s var(--spring)}
+.rs-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px}
+.rs-kind{padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;background:rgba(119,201,243,.14);color:var(--a)}
+.rs-kind.s2{background:rgba(103,218,178,.14);color:var(--c)}.rs-kind.s3{background:rgba(196,172,242,.16);color:var(--e)}.rs-kind.s4{background:rgba(244,199,103,.16);color:var(--star)}
+.rs-fill{padding:3px 10px;border-radius:999px;font-size:12px;background:var(--panel-3);color:var(--ink-2)}
+.rs-recall{margin:10px 0 4px;padding:14px 16px;border-radius:12px;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+.rs-recall p{margin:0 0 10px;color:var(--ink-2);font-size:15px}
+.rs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.rs-actions .btn{margin-inline-start:auto}
+.rs-idk{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:6px 0}
+.rs-idk:hover{color:var(--text)}
+.rs-conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.rs-conf[hidden],.rs-actions .btn[hidden]{display:none}
+.rs-done{text-align:center;padding:10px 0 4px}
+.rs-done h3{margin:10px 0 8px}
+.rs-done p{color:var(--ink-2);margin:6px 0}
+.rs-done .rs-small{font-size:14px;color:var(--muted);margin-bottom:16px}
+.flame.big{font-size:78px}
+@media (max-width:560px){.rs-actions .btn{width:100%;margin:0}.modal-card{padding:18px 16px}}
+.modal-card .q-opts[hidden]{display:none}
 
 </style>
 </head>
@@ -734,7 +759,7 @@ window.Campus = (function () {
       box.appendChild(ta); box.appendChild(el('div', { class: 'q-row', style: 'margin-top:8px' }, [show]));
       show.addEventListener('click', function () {
         show.disabled = true; fb.innerHTML = '<b>תשובה לדוגמה:</b> ' + q.model + (q.selfCheck && q.selfCheck.length ? '<ul class="self-check">' + q.selfCheck.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '<div class="q-row" style="margin-top:8px"><span>איך יצא לך?</span></div>';
-        [['ידעתי', true], ['חלקית', false], ['לא ידעתי', false]].forEach(function (r) { fb.lastChild.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!answered) { answered = true; if (done) done(r[1], q); fb.lastChild.innerHTML = 'נרשם: ' + r[0]; } } }, r[0])); });
+        [['ידעתי', true, 'knew'], ['חלקית', false, 'partial'], ['לא ידעתי', false, 'no']].forEach(function (r) { fb.lastChild.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!answered) { answered = true; if (done) done(r[1], q, r[2]); fb.lastChild.innerHTML = 'נרשם: ' + r[0]; } } }, r[0])); });
       });
     } else {
       var opts = el('div', { class: 'q-opts' }), items = q.keepOrder ? q.options : shuffle(q.options);
@@ -841,7 +866,7 @@ window.Campus = (function () {
         Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
         box.appendChild(tb);
         if (wrong.length) { box.appendChild(el('p', {}, 'שאלות לחזרה:')); wrong.forEach(function (q) { var d = el('div', { class: 'q' }); d.appendChild(el('div', { class: 'q-prompt', html: q.prompt })); d.appendChild(el('div', { class: 'q-fb', html: (q.explanation || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') })); box.appendChild(d); }); }
-        if (ok) box.appendChild(el('p', {}, 'החזרה הראשונה תיפתח בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים. אפשר לראות את המסלול בכפתור "חזרות", ואת כל החזרות הפתוחות בדף הקורס.'));
+        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף הקורס.'));
         box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
       }
     }
@@ -851,58 +876,14 @@ window.Campus = (function () {
 
   /* ---------- spaced review (demo of the retention design; the platform owns the real scheduler) ---------- */
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + cstore.get('dayOffset', 0); }
-  function openReview() {
-    var R = DATA.review || { schedule: [3, 7, 14, 30], items: [] }, modal = $('#modal'), card = $('.modal-card', modal);
-    function stageOf(id) { return ((DATA.questions[id] || {}).review || {}).stage || 1; }
-    function draw() {
-      var rv = store.get('rv', null), t = today();
-      card.innerHTML = ''; card.appendChild(el('h3', {}, 'מסלול החזרות של הפרק'));
-      card.appendChild(el('p', {}, 'חזרה קצרה במרווחים שהולכים וגדלים שומרת את החומר בזיכרון. כל חזרה היא 3–5 דקות.'));
-      var path = el('ol', { class: 'path' }), due = null;
-      path.appendChild(el('li', { class: rv ? 'done' : 'due' }, rv ? 'למידה ומבחן ✓' : 'למידה ומבחן'));
-      R.schedule.forEach(function (d, i) {
-        var s = i + 1, cls = 'locked', label = 'חזרה ' + s + ' · ' + d + ' ימים';
-        if (rv) { if (rv.done[s]) cls = 'done'; else if (t >= rv.start + d && (s === 1 || rv.done[s - 1])) { cls = 'due'; if (!due) due = s; } else label += ' · נפתח בעוד ' + Math.max(1, rv.start + d - t); }
-        path.appendChild(el('li', { class: cls }, label + (cls === 'done' ? ' ✓' : '')));
-      });
-      path.appendChild(el('li', { class: rv && rv.done[R.schedule.length] ? 'done' : 'locked' }, 'שליטה ★'));
-      card.appendChild(path);
-      if (!rv) card.appendChild(el('p', {}, 'המסלול נפתח אחרי שעוברים את המבחן המסכם.'));
-      else if (due) card.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { session(due); } }, 'התחל חזרה ' + due));
-      else card.appendChild(el('p', {}, 'אין חזרה פתוחה היום.'));
-      var demo = el('div', { class: 'demo-row' }, 'בקרת הדגמה (לא חלק מהמוצר): ');
-      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!store.get('rv', null)) { store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null }); var x = store.get('exam', null) || { score: 1, best: 1, day: today() }; x.passed = true; store.set('exam', x); } draw(); } }, 'סמן שעברתי את המבחן'));
-      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { cstore.set('dayOffset', cstore.get('dayOffset', 0) + 1); draw(); } }, 'קפוץ יום קדימה'));
-      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { store.set('rv', null); draw(); } }, 'אפס חזרות של הפרק'));
-      card.appendChild(demo);
-      card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
-    }
-    function session(stage) {
-      var queue = shuffle(R.items.filter(function (id) { return stageOf(id) === stage; })).slice(0, R.sessionSize || 8), total = queue.length, firstTry = 0, seen = {};
-      function step() {
-        if (!queue.length) return end();
-        var id = queue.shift(); card.innerHTML = '';
-        card.appendChild(el('h3', {}, 'חזרה ' + stage + ' · נשארו ' + (queue.length + 1)));
-        var next = el('button', { class: 'btn', type: 'button', disabled: '' }, 'הבא');
-        card.appendChild(renderQuestion(id, 'instant', function (ok) {
-          if (ok && !seen[id]) firstTry++;
-          seen[id] = 1;
-          if (!ok) queue.splice(Math.min(queue.length, 3), 0, id);   /* successive relearning: a missed item returns in the same session until it is retrieved correctly */
-          next.disabled = false;
-        }, 'שליפה מהזיכרון'));
-        next.addEventListener('click', step); card.appendChild(next);
-      }
-      function end() {
-        var rv = store.get('rv', null), t = today();
-        rv.done[stage] = t; rv.first = rv.first || {}; rv.first[stage] = total ? firstTry / total : 1;
-        rv.streak = (rv.last != null && t - rv.last <= 1) ? rv.streak + (t === rv.last ? 0 : 1) : 1; rv.last = t; store.set('rv', rv); bump(3, firstTry * 10 + 20);
-        card.innerHTML = ''; card.appendChild(el('h3', {}, 'החזרה הושלמה'));
-        card.appendChild(el('p', {}, firstTry + ' מתוך ' + total + ' נשלפו נכון בניסיון הראשון. פריטים שפספסת חזרו עד שנענו נכון.'));
-        card.appendChild(el('button', { class: 'btn', type: 'button', onclick: draw }, 'למסלול החזרות'));
-      }
-      step();
-    }
-    modal.classList.add('open'); draw();
+  function openReview() {                                           /* the daily review lives on the course page (campus/review.js) */
+    var modal = $('#modal'), card = $('.modal-card', modal), R = DATA.review || { schedule: [3, 7, 14, 30] };
+    card.innerHTML = '';
+    card.appendChild(el('h3', {}, 'החזרות היומיות'));
+    card.appendChild(el('p', {}, 'כל רעיון שלמדת חוזר אחרי ' + R.schedule.join(', ') + ' ימים, מיום שעברת את המבחן של הנושא. החזרות של כל הפרקים מתאספות למפגש יומי אחד של כ-12 שאלות, בדף הקורס. רק מפגש שלם נספר ברצף.'));
+    card.appendChild(el('a', { class: 'btn', href: '../index.html' }, 'למפגש של היום בדף הקורס'));
+    card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px;margin-inline-start:8px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
+    modal.classList.add('open');
   }
 
   /* ---------- videos ---------- */
@@ -978,6 +959,210 @@ window.Campus = (function () {
 
 </script>
 <script>
+/* Daily review engine of the course page (stage 4 design, approved by the user on 2026-12-08 after the working demo).
+   - Unit of memory: an atom (one idea). Its clock starts the day its topic quiz is passed.
+   - Ladder counted from that day: 3, 7, 14, 30 days, then 90 and 180 (maintenance).
+   - The question deepens per station: stage 1 recall-then-choose, 2 application / numeric, 3 explanation in words, 4 transfer.
+   - One mixed daily session of about 12 items (up to 20 when much is due), at most 2 explanation items.
+   - After a correct answer: knew / hesitated / guessed. A guess never promotes. A miss brings the idea back tomorrow;
+     two misses in a row drop it one station. A missed item returns once at the end of the session.
+   - The streak counts a day only after the day's full session. Friday and Saturday never break it.
+     Freezes: start with 1, earn 1 per 7 counted days, hold at most 2; a missed weekday uses one.
+   State lives in the browser under campus:course:<course>:srs (the backend sync mirrors keys as they are). */
+(function () {
+  'use strict';
+  var C = window.COURSE, el = Campus.el, shuffle = Campus.shuffle, raw = Campus.raw;
+  var STATIONS = [3, 7, 14, 30, 90, 180], TARGET = 12, CAP = 20, MAX_OPEN = 2;
+  function wd(d) { return ((d + 4) % 7 + 7) % 7; }                 /* 0 = Sunday */
+  function isRest(d) { return wd(d) >= 5; }
+  function load() { var s = Campus.cstore.get('srs', null); if (!s || s.v !== 1) s = { v: 1, atoms: {}, days: {}, log: [] }; return s; }
+  function save(s) { Campus.cstore.set('srs', s); }
+
+  /* ---------- index: atoms and review items per chapter ---------- */
+  var ITEMS = [], BY_ATOM = {}, ATOM = {};
+  C.chapters.forEach(function (c) {
+    if (!c.built) return;
+    (c.review.items || []).forEach(function (id) {
+      var q = c.questions[id]; if (!q || !q.atoms || !q.atoms.length) return;
+      var it = { id: c.id + '/' + id, q: q, c: c, stage: (q.review && q.review.stage) || 1, atoms: q.atoms, topic: q.topic };
+      ITEMS.push(it);
+      q.atoms.forEach(function (a, i) {
+        (BY_ATOM[a] = BY_ATOM[a] || []).push(it);
+        if (i === 0 && !ATOM[a]) ATOM[a] = { id: a, c: c, topic: q.topic };
+      });
+    });
+  });
+
+  /* topics whose quiz was passed open their atoms; the day is recorded the first time we see it */
+  function sync(s) {
+    var t = Campus.today(), changed = false;
+    C.chapters.forEach(function (c) {
+      if (!c.built) return;
+      var done = raw.get('campus:' + c.id + ':done', {});
+      Object.keys(ATOM).forEach(function (a) {
+        var A = ATOM[a]; if (A.c !== c || !done[A.topic] || s.atoms[a]) return;
+        s.atoms[a] = { lvl: 0, learned: t, due: t + STATIONS[0], last: t, fails: 0, seen: 0 }; changed = true;
+      });
+    });
+    if (changed) save(s);
+    return s;
+  }
+
+  /* ---------- streak ---------- */
+  function streak(s) {
+    var t = Campus.today(), keys = Object.keys(s.days).map(Number).sort(function (a, b) { return a - b; });
+    var out = { n: 0, best: 0, freezes: 1, today: !!s.days[t], t: t, days: s.days, frozen: {} };
+    if (!keys.length) return out;
+    var run = 0, earned = 0, d;
+    for (d = keys[0]; d < t; d++) {
+      if (s.days[d]) { run++; earned++; if (earned % 7 === 0) out.freezes = Math.min(2, out.freezes + 1); }
+      else if (!isRest(d)) { if (out.freezes > 0) { out.freezes--; out.frozen[d] = 1; } else run = 0; }
+      out.best = Math.max(out.best, run);
+    }
+    if (s.days[t]) run++;
+    out.n = run; out.best = Math.max(out.best, run);
+    return out;
+  }
+
+  /* ---------- memory estimate (for the map's strength bar) ---------- */
+  function recall(st, t) { var half = [4, 8, 16, 32, 90, 200, 400][Math.min(st.lvl, 6)]; return Math.pow(0.5, Math.max(0, t - st.last) / half); }
+  function chapterInfo(c, s) {
+    var t = Campus.today(), ids = Object.keys(ATOM).filter(function (a) { return ATOM[a].c === c; }), on = ids.filter(function (a) { return s.atoms[a]; });
+    if (!on.length) return { total: ids.length, open: 0 };
+    var lv = on.map(function (a) { return s.atoms[a].lvl; }), minL = Math.min.apply(null, lv);
+    var due = on.filter(function (a) { return s.atoms[a].due <= t; }).length;
+    var str = on.reduce(function (x, a) { return x + recall(s.atoms[a], t); }, 0) / on.length;
+    return { total: ids.length, open: on.length, minLvl: on.length === ids.length ? minL : 0, due: due, strength: str,
+      perStation: [1, 2, 3, 4].map(function (n) { return on.filter(function (a) { return s.atoms[a].lvl >= n; }).length; }) };
+  }
+
+  /* ---------- building today's session ---------- */
+  function pick(a, wantStage, used, openLeft) {
+    var list = (BY_ATOM[a] || []).filter(function (it) { return !used[it.id] && (it.q.type !== 'open' || openLeft > 0); });
+    if (!list.length) return null;
+    var exact = list.filter(function (it) { return it.stage === wantStage; });
+    if (exact.length) return shuffle(exact)[0];
+    list.sort(function (x, y) { return Math.abs(x.stage - wantStage) - Math.abs(y.stage - wantStage) || (y.stage <= wantStage) - (x.stage <= wantStage); });
+    return list[0];
+  }
+  function build(s) {
+    var t = Campus.today(), learned = Object.keys(s.atoms).filter(function (a) { return ATOM[a]; });
+    if (!learned.length) return null;
+    var due = learned.filter(function (a) { return s.atoms[a].due <= t; }).sort(function (x, y) { return s.atoms[x].due - s.atoms[y].due; });
+    var take = due.length <= CAP ? due : due.slice(0, TARGET + 4), used = {}, open = MAX_OPEN, entries = [];
+    take.forEach(function (a) {
+      var st = s.atoms[a], it = pick(a, Math.min(4, st.lvl + 1), used, open); if (!it) return;
+      used[it.id] = 1; if (it.q.type === 'open') open--;
+      entries.push({ it: it, atom: a, kind: 'due' });
+    });
+    if (entries.length < TARGET) {                                  /* fill with the weakest learned ideas: practice that never promotes */
+      var rest = learned.filter(function (a) { return due.indexOf(a) < 0; }).sort(function (x, y) { return recall(s.atoms[x], t) - recall(s.atoms[y], t); });
+      for (var i = 0; i < rest.length && entries.length < TARGET; i++) {
+        var st2 = s.atoms[rest[i]], it2 = pick(rest[i], Math.max(1, st2.lvl), used, open); if (!it2) continue;
+        used[it2.id] = 1; if (it2.q.type === 'open') open--;
+        entries.push({ it: it2, atom: rest[i], kind: 'fill' });
+      }
+    }
+    /* order: two easy items first, explanations spread out, a two-idea item last */
+    entries = shuffle(entries).sort(function (x, y) { return x.it.stage - y.it.stage; });
+    var head = entries.slice(0, 2), tail = shuffle(entries.slice(2));
+    var k; for (k = 0; k < tail.length; k++) if (tail[k].it.atoms.length > 1) { tail.push(tail.splice(k, 1)[0]); break; }
+    return { day: t, entries: head.concat(tail), due: due.length, fill: entries.filter(function (e) { return e.kind === 'fill'; }).length };
+  }
+
+  /* ---------- outcomes ---------- */
+  function sched(st, t, hesitated) {                                /* st.lvl is the station just passed (1..6) */
+    if (st.lvl >= STATIONS.length) { st.due = t + 180; return; }
+    var gap = STATIONS[st.lvl] - STATIONS[st.lvl - 1];
+    st.due = hesitated ? t + Math.ceil(gap / 2) : Math.max(st.learned + STATIONS[st.lvl], t + Math.ceil(gap * 0.6));
+  }
+  function apply(s, e, out, t) {
+    (e.it.atoms.length > 1 && e.kind === 'due' ? e.it.atoms : [e.atom]).forEach(function (a) {
+      var st = s.atoms[a]; if (!st) return;
+      st.seen++; st.last = t;
+      if (out === 'knew' || out === 'hes') {
+        st.fails = 0;
+        if (e.kind === 'due' && st.due <= t) { st.lvl++; sched(st, t, out === 'hes'); }
+      } else {
+        st.fails++; if (st.fails >= 2) { st.lvl = Math.max(0, st.lvl - 1); st.fails = 0; }
+        st.due = t + 1;
+      }
+    });
+  }
+
+  /* ---------- the session screen ---------- */
+  var KIND = { 1: 'נזכרים ובוחרים', 2: 'יישום', 3: 'הסבר במילים', 4: 'חיבור בין רעיונות' };
+  function run(sess, modal, onClose) {
+    var card = modal.querySelector('.modal-card'), s = load(), queue = sess.entries.slice(), total = queue.length, again = [], res = { knew: 0, hes: 0, guess: 0, miss: 0 }, up = 0, idx = 0;
+    function close() { modal.classList.remove('open'); modal.classList.remove('sess-open'); onClose(); }
+    function top(label) {
+      var bar = el('div', { class: 'rs-top' }, [el('span', {}, label), el('button', { class: 'rs-x', type: 'button', 'aria-label': 'לצאת מהמפגש', onclick: close }, '✕')]);
+      return [bar, el('div', { class: 'rs-prog' }, el('i', { style: 'width:' + Math.round(100 * idx / (total + again.length || 1)) + '%' }))];
+    }
+    function step() {
+      var e = queue.shift(), retry = false;
+      if (!e && again.length) { e = again.shift(); retry = true; }
+      if (!e) return end();
+      card.innerHTML = '';
+      top(retry ? 'שוב, לסגור את הפער' : 'שאלה ' + (idx + 1) + ' מתוך ' + total).forEach(function (n) { card.appendChild(n); });
+      var it = e.it, q = it.q;
+      card.appendChild(el('div', { class: 'rs-meta' }, [el('span', { class: 'rs-kind s' + it.stage }, KIND[it.stage] || 'שליפה'), el('span', {}, 'פרק ' + it.c.n + ' · ' + it.c.title), e.kind === 'fill' ? el('span', { class: 'rs-fill', title: 'תרגול שלא משנה את לוח החזרות' }, 'חיזוק') : null].filter(Boolean)));
+      var next = el('button', { class: 'btn', type: 'button', hidden: '' }, 'הבא'), conf = el('div', { class: 'rs-conf', hidden: '' }), settled = false;
+      function settle(out) {
+        if (settled) return; settled = true;
+        if (!retry) { res[out === 'hes' ? 'hes' : out]++; var before = (s.atoms[e.atom] || {}).lvl; apply(s, e, out, sess.day); if ((s.atoms[e.atom] || {}).lvl > before) up++; save(s); }
+        if ((out === 'miss' || out === 'guess') && !retry) again.push(e);
+        conf.hidden = true; next.hidden = false; idx++; next.focus();
+      }
+      var qbox = Campus.renderQuestion(q, 'instant', function (ok, qq, grade) {
+        if (q.type === 'open') return settle(grade === 'partial' ? 'hes' : ok ? 'knew' : 'miss');
+        if (!ok) return settle('miss');
+        if (retry) return settle('knew');
+        conf.hidden = false;
+      }, retry ? 'שליפה חוזרת' : 'שליפה מהזיכרון');
+      card.appendChild(qbox);
+      /* stage 1 MCQ: options stay hidden until the learner has tried to recall */
+      var opts = qbox.querySelector('.q-opts');
+      if (opts && it.stage === 1 && !retry) {
+        opts.hidden = true;
+        var reveal = el('div', { class: 'rs-recall' }, [el('p', {}, 'קודם לנסות להיזכר בראש, בלי אפשרויות. ואז:'), el('button', { class: 'btn ghost', type: 'button', onclick: function () { opts.hidden = false; reveal.remove(); } }, 'חשבתי על תשובה, להציג אפשרויות')]);
+        qbox.insertBefore(reveal, opts);
+      }
+      var idk = el('button', { class: 'rs-idk', type: 'button' }, 'אין לי מושג');
+      idk.addEventListener('click', function () {
+        if (settled) return;
+        qbox.querySelectorAll('button,input,textarea').forEach(function (b) { b.disabled = true; });
+        if (opts) { opts.hidden = false; var r = qbox.querySelector('.rs-recall'); if (r) r.remove(); }
+        var fb = qbox.querySelector('.q-fb'), right = (q.options || []).filter(function (o) { return o.correct; })[0];
+        fb.innerHTML = '<span class="no">בסדר, זה בדיוק הזמן ללמוד.</span> ' + (right ? 'התשובה: ' + right.text + '. ' : q.type === 'numeric' ? 'התשובה: ' + q.answer + ' ' + (q.unit || '') + '. ' : q.model ? '<b>תשובה לדוגמה:</b> ' + q.model + ' ' : '') + (q.explanation || '') + (q.anchor && q._href ? ' <a href="' + q._href + '#' + q.anchor + '">להסבר בפרק ←</a>' : '');
+        idk.remove(); settle('miss');
+      });
+      [['knew', 'ידעתי'], ['hes', 'התלבטתי'], ['guess', 'ניחשתי']].forEach(function (r) { conf.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { settle(r[0]); } }, r[1])); });
+      card.appendChild(el('div', { class: 'rs-actions' }, [idk, conf, next]));
+      conf.insertBefore(el('span', {}, 'כמה בטוח היית?'), conf.firstChild);
+      next.addEventListener('click', step);
+    }
+    function end() {
+      var t = sess.day, first = res.knew + res.hes;
+      s.days[t] = 1; s.log.unshift({ d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60; save(s);
+      var st = streak(s); Campus.cstore.set('streak', { n: st.n, best: st.best, day: t });
+      Campus.bump(3, first * 10 + 20);
+      var tomorrow = Object.keys(s.atoms).filter(function (a) { return s.atoms[a].due <= t + 1; }).length;
+      card.innerHTML = '';
+      card.appendChild(el('div', { class: 'rs-done' }, [
+        el('div', { class: 'flame big' }, [String(st.n), el('small', {}, st.n === 1 ? 'יום ברצף' : 'ימים ברצף')]),
+        el('h3', {}, 'המפגש של היום הושלם'),
+        el('p', {}, first + ' מתוך ' + total + ' נשלפו נכון בפעם הראשונה' + (up ? ', ו-' + up + (up === 1 ? ' רעיון עלה תחנה.' : ' רעיונות עלו תחנה.') : '.')),
+        el('p', { class: 'rs-small' }, (res.miss + res.guess ? 'מה שפספסת או ניחשת יחזור מחר. ' : '') + (tomorrow ? 'מחר מחכים ' + tomorrow + ' רעיונות לחזרה.' : 'מחר יש מפגש חיזוק קצר.') + (st.freezes ? ' יש לך ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') + ' ליום שתפספס.' : '')),
+        el('button', { class: 'btn', type: 'button', onclick: close }, 'חזרה למסלול')
+      ]));
+    }
+    modal.classList.add('open'); modal.classList.add('sess-open'); step();
+  }
+
+  window.CampusReview = { load: load, save: save, sync: sync, build: build, run: run, streak: streak, chapterInfo: chapterInfo, STATIONS: STATIONS, atomCount: function () { return Object.keys(ATOM).length; } };
+})();
+
 /* Course page: hero, resume, daily streak and review sessions across chapters, opening video, and the stage map of all chapters.
    State lives in the browser (same keys the chapter engine writes). This is the reference implementation of the retention design;
    the full platform will own the real scheduler, notifications and commander views. */
@@ -1000,87 +1185,33 @@ window.Campus = (function () {
     s.topicsDone = (c.topics || []).filter(function (x) { return done[x.id]; }).length;
     s.started = s.topicsDone > 0 || !!s.pos || Object.keys(ch(c.id, 'checks', {})).length > 0;
     s.passed = !!rv || !!(exam && exam.passed);
-    if (rv) {
-      var lastDay = rv.start, nDone = 0, firstSum = 0;
-      sched.forEach(function (d, i) {
-        var n = i + 1, st = 'locked', opens = rv.start + d;
-        if (rv.done[n]) { st = 'done'; nDone++; lastDay = Math.max(lastDay, rv.done[n]); firstSum += (rv.first && rv.first[n] != null ? rv.first[n] : 1); }
-        else if (t >= opens && (n === 1 || rv.done[n - 1])) { st = t - opens >= Math.max(3, d) ? 'late' : 'due'; if (!s.due) { s.due = n; s.late = st === 'late'; s.dueSince = opens; } }
-        s.stages.push({ n: n, d: d, st: st, inDays: Math.max(1, opens - t) });
-      });
-      s.mastery = nDone === sched.length;
-      s.medal = s.mastery && firstSum / sched.length >= 0.8 ? 'gold' : nDone >= 2 ? 'silver' : 'bronze';
-      var half = [5, 10, 20, 45, 120][nDone];                       /* memory fades slower after every spaced retrieval */
-      s.strength = Math.pow(0.5, Math.max(0, t - lastDay) / half);
+    var info = R.chapterInfo(c, SRS), tot = info.total;
+    s.info = info;
+    if (info.open) {
+      s.due = info.due || null;
+      s.stages = [1, 2, 3, 4].map(function (n, i) { var k = info.perStation[i]; return { n: n, d: R.STATIONS[i], st: info.open === tot && k === tot ? 'done' : k ? 'part' : 'locked', k: k, of: tot }; });
+      s.mastery = info.minLvl >= 4;
+      s.medal = s.passed ? (info.minLvl >= 4 ? 'gold' : info.minLvl >= 2 ? 'silver' : 'bronze') : null;
+      s.strength = info.strength;
     }
     return s;
   }
 
-  /* ---------- streak ---------- */
+  /* ---------- streak: a day counts only after its full review session (campus/review.js) ---------- */
+  var R = window.CampusReview, SRS = R.sync(R.load());
   function streak() {
-    var a = Campus.cstore.get('act', { days: {}, xp: 0 }), t = Campus.today(), n = 0, d = t, total = 0, best = 0, run = 0, k;
-    function on(x) { return (a.days[x] || 0) >= 3; }
-    var keys = Object.keys(a.days).map(Number).sort(function (x, y) { return x - y; });
-    keys.forEach(function (x) { if (on(x)) total++; });
-    if (keys.length) for (k = keys[0]; k <= t; k++) { if (on(k)) { run++; best = Math.max(best, run); } else if (wd(k) !== 5 && wd(k) !== 6) run = 0; }
-    if (!on(d)) d--;
-    for (; d > t - 3700; d--) { if (on(d)) n++; else if (wd(d) !== 5 && wd(d) !== 6) break; }
-    return { n: n, best: Math.max(best, n), total: total, today: on(t), pts: a.days[t] || 0, xp: a.xp || 0, days: a.days, t: t };
+    var r = R.streak(SRS), a = Campus.cstore.get('act', { days: {}, xp: 0 });
+    r.xp = a.xp || 0;
+    Campus.cstore.set('streak', { n: r.n, best: r.best, day: r.today ? r.t : r.t - 1 });   /* the home page reads this */
+    return r;
   }
 
-  /* ---------- review sessions ---------- */
-  function stageItems(c, stage) { return c.review.items.filter(function (id) { var q = c.questions[id]; return q && q.review && q.review.stage === stage; }); }
-  function buildSession(states) {
-    var due = states.filter(function (s) { return s.due; }).sort(function (a, b) { return a.dueSince - b.dueSince; }).slice(0, 2), items = [];
-    due.forEach(function (s) { shuffle(stageItems(s.c, s.due)).slice(0, due.length > 1 ? 6 : (s.c.review.sessionSize || 12)).forEach(function (id) { items.push({ q: s.c.questions[id], c: s.c, stage: s.due }); }); });
-    return { kind: 'review', parts: due.map(function (s) { return { c: s.c, stage: s.due }; }), items: order(items) };
-  }
-  function buildMini(states) {
-    var pool = [];
-    states.filter(function (s) { return s.passed; }).forEach(function (s) { var top = s.rv ? Object.keys(s.rv.done).length : 0; s.c.review.items.forEach(function (id) { var q = s.c.questions[id]; if (q && q.review.stage <= Math.max(1, top)) pool.push({ q: q, c: s.c, stage: q.review.stage }); }); });
-    return { kind: 'mini', parts: [], items: shuffle(pool).slice(0, 3) };
-  }
-  function order(items) {                                            /* two easy items first; an integrative item last */
-    items = shuffle(items);
-    items.sort(function (a, b) { return (a.q.level || 2) - (b.q.level || 2); });
-    var head = items.slice(0, 2), rest = shuffle(items.slice(2)), i;
-    for (i = 0; i < rest.length; i++) if ((rest[i].q.atoms || []).length > 1) { rest.push(rest.splice(i, 1)[0]); break; }
-    return head.concat(rest);
-  }
-  function runSession(sess) {
-    var queue = sess.items.slice(), total = queue.length, first = {}, seen = {}, n = 0;
-    function step() {
-      if (!queue.length) return end();
-      var it = queue.shift(), key = it.c.id + ':' + (it.q.prompt || '').slice(0, 40); card.innerHTML = '';
-      card.appendChild(el('div', { class: 'sess-top' }, [el('span', {}, (sess.kind === 'mini' ? 'מפגש מיני' : 'חזרה') + ' · נשארו ' + (queue.length + 1)), el('span', {}, 'פרק ' + it.c.n + ' · ' + it.c.title)]));
-      var next = el('button', { class: 'btn', type: 'button', disabled: '' }, 'הבא');
-      card.appendChild(Campus.renderQuestion(it.q, 'instant', function (ok) {
-        if (!seen[key]) { n++; first[it.c.id] = first[it.c.id] || [0, 0]; first[it.c.id][1]++; if (ok) first[it.c.id][0]++; }
-        seen[key] = 1;
-        if (!ok) queue.splice(Math.min(queue.length, 3), 0, it);   /* successive relearning: a missed item returns until it is retrieved */
-        next.disabled = false;
-      }, 'שליפה מהזיכרון'));
-      next.addEventListener('click', step); card.appendChild(next);
-    }
-    function end() {
-      var t = Campus.today(), right = 0;
-      Object.keys(first).forEach(function (id) { right += first[id][0]; });
-      sess.parts.forEach(function (p) {
-        var rv = ch(p.c.id, 'rv', null); if (!rv) return;
-        rv.done[p.stage] = t; rv.first = rv.first || {}; rv.first[p.stage] = first[p.c.id] ? first[p.c.id][0] / first[p.c.id][1] : 1; rv.last = t; chSet(p.c.id, 'rv', rv);
-      });
-      Campus.bump(3, right * 10 + (sess.kind === 'review' ? 20 : 0));
-      card.innerHTML = ''; card.appendChild(el('h3', {}, sess.kind === 'mini' ? 'המפגש הושלם' : 'החזרה הושלמה'));
-      card.appendChild(el('p', {}, right + ' מתוך ' + total + ' נשלפו נכון בניסיון הראשון. פריטים שפספסת חזרו עד שנענו נכון.'));
-      var st = streak(); card.appendChild(el('div', { class: 'streak' }, 'רצף: ' + st.n + (st.n === 1 ? ' יום' : ' ימים')));
-      card.appendChild(el('button', { class: 'btn', type: 'button', style: 'margin-top:12px', onclick: function () { modal.classList.remove('open'); draw(); } }, 'חזרה למסלול'));
-    }
-    modal.classList.add('open'); step();
-  }
-  modal.addEventListener('click', function (e) { if (e.target === modal) { modal.classList.remove('open'); draw(); } });
+  modal.addEventListener('click', function (e) { if (e.target === modal && !modal.classList.contains('sess-open')) { modal.classList.remove('open'); draw(); } });
+  function redraw() { SRS = R.sync(R.load()); draw(); }
 
   /* ---------- drawing ---------- */
   function draw() {
+    SRS = R.sync(R.load());
     var states = C.chapters.map(state), built = states.filter(function (s) { return s.built; });
     var nPassed = states.filter(function (s) { return s.passed; }).length, st = streak();
     var cur = built.filter(function (s) { return !s.passed; })[0] || null;
@@ -1116,21 +1247,18 @@ window.Campus = (function () {
     var two = el('div', { class: 'two' }), today = el('section', { class: 'card today' });
     today.appendChild(el('h3', {}, 'המשימה של היום'));
     var week = el('div', { class: 'week', 'aria-label': 'ימי הלמידה השבוע' }), sun = st.t - wd(st.t), i;
-    for (i = 0; i < 7; i++) { var d = sun + i, on = (st.days[d] || 0) >= 3; week.appendChild(el('span', { class: (on ? 'on ' : '') + (d === st.t ? 'now ' : '') + (i >= 5 ? 'rest' : ''), title: i >= 5 ? 'יום שלא שובר רצף' : '' }, DAYS[i])); }
-    today.appendChild(el('div', { class: 'streak-row' }, [el('div', { class: 'flame' }, [String(st.n), el('small', {}, 'ימי רצף · שיא ' + st.best)]), week]));
-    var mission = el('div', { class: 'mission' }), dueStates = states.filter(function (s) { return s.due; });
-    if (dueStates.length) {
-      var sess = buildSession(states);
-      mission.appendChild(el('p', { html: 'יש חזרה פתוחה: ' + sess.parts.map(function (p) { return 'פרק ' + p.c.n + ' (חזרה ' + p.stage + ')'; }).join(', ') + (dueStates.length > 2 ? ', ועוד ' + (dueStates.length - 2) : '') + '<small>' + sess.items.length + ' שאלות, 3 עד 5 דקות. זה מה ששומר את החומר בזיכרון.</small>' }));
-      mission.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { runSession(sess); } }, 'להתחיל חזרה'));
-    } else if (st.today) {
-      mission.appendChild(el('p', { html: 'היום כבר נספר ברצף.<small>אפשר להמשיך ללמוד, או לחזור מחר.</small>' }));
-    } else if (nPassed) {
-      var mini = buildMini(states);
-      mission.appendChild(el('p', { html: 'אין חזרה פתוחה היום.<small>מפגש מיני של 3 שאלות שומר על הרצף, וגם התקדמות בפרק הבא נספרת.</small>' }));
-      if (mini.items.length) mission.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: function () { runSession(mini); } }, 'מפגש מיני'));
+    for (i = 0; i < 7; i++) { var d = sun + i, on = !!st.days[d]; week.appendChild(el('span', { class: (on ? 'on ' : '') + (d === st.t ? 'now ' : '') + (i >= 5 ? 'rest' : ''), title: i >= 5 ? 'יום שלא שובר רצף' : '' }, DAYS[i])); }
+    today.appendChild(el('div', { class: 'streak-row' }, [el('div', { class: 'flame' }, [String(st.n), el('small', {}, 'ימי רצף · שיא ' + st.best + (st.freezes ? ' · ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') : ''))]), week]));
+    var mission = el('div', { class: 'mission' }), sess = R.build(SRS);
+    if (sess && !st.today) {
+      var mins = Math.max(3, Math.round(sess.entries.length * 0.45));
+      mission.appendChild(el('p', { html: (sess.due ? sess.due + (sess.due === 1 ? ' רעיון מחכה' : ' רעיונות מחכים') + ' לחזרה היום.' : 'אין רעיון שהגיע זמנו, אז היום זה מפגש חיזוק.') + '<small>' + sess.entries.length + ' שאלות, כ-' + mins + ' דקות. רק מפגש שלם נספר ברצף.</small>' }));
+      mission.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { R.run(sess, modal, redraw); } }, 'להתחיל את המפגש'));
+    } else if (sess && st.today) {
+      mission.appendChild(el('p', { html: 'המפגש של היום הושלם והיום נספר ברצף.<small>נתראה מחר. אפשר להמשיך ללמוד את הפרק הבא בינתיים.</small>' }));
+      mission.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: function () { var x = R.build(SRS); if (x) R.run(x, modal, redraw); } }, 'עוד סבב, בשביל הכיף'));
     } else {
-      mission.appendChild(el('p', { html: 'כדי שהיום ייספר ברצף: לענות על 3 שאלות הבנה בפרק, או לסיים מבחן נושא.<small>ימי שישי ושבת לא שוברים רצף. צפייה בלבד לא נספרת, רק שליפה מהזיכרון.</small>' }));
+      mission.appendChild(el('p', { html: 'החזרות מתחילות אחרי שמסיימים את המבחן של הנושא הראשון.<small>מאז, כל רעיון חוזר אחרי 3, 7, 14 ו-30 ימים, והשאלה מעמיקה בכל פעם. ימי שישי ושבת לא שוברים רצף.</small>' }));
       if (resume) mission.appendChild(el('a', { class: 'btn', href: resume.c.href }, 'ללמוד עכשיו'));
     }
     today.appendChild(mission); two.appendChild(today);
@@ -1171,8 +1299,8 @@ window.Campus = (function () {
           var mini = el('span', { class: 'mini' });
           mini.appendChild(el('i', { class: s.topicsDone === c.topics.length ? 'done' : '' }, 'נושאים ' + s.topicsDone + '/' + c.topics.length));
           mini.appendChild(el('i', { class: s.passed ? 'done' : '' }, 'מבחן מסכם' + (s.exam && s.exam.best != null ? ' ' + Math.round(s.exam.best * 100) : '')));
-          (s.stages.length ? s.stages : c.review.schedule.map(function (d, k) { return { n: k + 1, d: d, st: 'locked', inDays: null }; })).forEach(function (g) {
-            mini.appendChild(el('i', { class: g.st === 'locked' ? '' : g.st, title: g.st === 'late' ? 'המועד עבר מזמן, הזיכרון נחלש' : '' }, 'חזרה ' + g.n + (g.st === 'done' ? ' ✓' : g.st === 'locked' && s.rv && g.inDays ? ' · בעוד ' + g.inDays + ' ימים' : g.st === 'locked' ? ' · ' + g.d + ' ימים' : ' · פתוחה')));
+          (s.stages.length ? s.stages : R.STATIONS.slice(0, 4).map(function (d, k) { return { n: k + 1, d: d, st: 'locked' }; })).forEach(function (g) {
+            mini.appendChild(el('i', { class: g.st === 'done' ? 'done' : g.st === 'part' ? 'due' : '', title: 'תחנה ' + g.n + ': ' + g.d + ' ימים אחרי מבחן הנושא' }, 'יום ' + g.d + (g.st === 'done' ? ' ✓' : g.k ? ' · ' + g.k + '/' + g.of : '')));
           });
           mini.appendChild(el('i', { class: s.mastery ? 'done' : '' }, 'שליטה ★'));
           if (s.strength != null) mini.appendChild(el('span', { class: 'mem', title: 'חוזק הזיכרון יורד עם הזמן ועולה אחרי חזרה' }, ['חוזק זיכרון', el('span', { class: 'bar' }, el('i', { style: 'width:' + Math.round(s.strength * 100) + '%' }))]));
@@ -1196,8 +1324,8 @@ window.Campus = (function () {
 
     /* demo controls */
     var demo = el('div', { class: 'demo-row' }, 'בקרת הדגמה (לא חלק מהמוצר): ');
-    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { Campus.cstore.set('dayOffset', Campus.cstore.get('dayOffset', 0) + 1); draw(); } }, 'קפוץ יום קדימה'));
-    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (cur) { chSet(cur.c.id, 'rv', { start: Campus.today(), done: {}, first: {}, streak: 0, last: null }); chSet(cur.c.id, 'exam', { score: 1, best: 1, day: Campus.today(), passed: true }); Campus.bump(3, 100); draw(); } } }, 'סמן שעברתי את הפרק הנוכחי'));
+    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { Campus.cstore.set('dayOffset', Campus.cstore.get('dayOffset', 0) + 1); redraw(); } }, 'קפוץ יום קדימה'));
+    demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (cur) { var dn = ch(cur.c.id, 'done', {}); cur.c.topics.forEach(function (x) { dn[x.id] = 1; }); chSet(cur.c.id, 'done', dn); chSet(cur.c.id, 'exam', { score: 1, best: 1, day: Campus.today(), passed: true }); Campus.bump(3, 100); redraw(); } } }, 'סמן שעברתי את הפרק הנוכחי'));
     demo.appendChild(el('span', {}, 'היום בהדגמה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
     root.appendChild(demo);
   }

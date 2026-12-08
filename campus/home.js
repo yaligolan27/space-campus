@@ -12,12 +12,10 @@
   }
   function passed(id) { var x = get('campus:' + id + ':exam', null); return !!(x && x.passed) || !!get('campus:' + id + ':rv', null); }
   function today(cid) { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + get('campus:course:' + cid + ':dayOffset', 0); }
-  function streak(cid) {
-    var a = get('campus:course:' + cid + ':act', { days: {}, xp: 0 }), t = today(cid), n = 0, d = t, days = 0, k;
-    function on(x) { return (a.days[x] || 0) >= 3; }
-    for (k in a.days) if (on(k)) days++;
-    if (!on(d)) d--;
-    for (; d > t - 3700; d--) { if (on(d)) n++; else { var wd = ((d + 4) % 7 + 7) % 7; if (wd !== 5 && wd !== 6) break; } }
+  function streak(cid) {                                            /* a day counts after the day's full review session (course page) */
+    var a = get('campus:course:' + cid + ':act', { days: {}, xp: 0 }), srs = get('campus:course:' + cid + ':srs', null), saved = get('campus:course:' + cid + ':streak', null), t = today(cid), n = 0, days = 0, d;
+    if (srs && srs.days) days = Object.keys(srs.days).length;
+    if (saved && saved.day <= t) { n = saved.n; for (d = saved.day + 1; d < t; d++) { var w = ((d + 4) % 7 + 7) % 7; if (w !== 5 && w !== 6) { n = 0; break; } } }
     return { streak: n, days: days, xp: a.xp || 0 };
   }
 
