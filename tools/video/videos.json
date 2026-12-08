@@ -1,0 +1,16 @@
+{
+  "opening": {
+    "title": "Apollo · course opening",
+    "page": "opening.html",
+    "timeline": "courses/apollo/videos/opening",
+    "out": "opening",
+    "poster": {"row": "m2", "end": -0.3}
+  },
+  "ch01_opening": {
+    "title": "Apollo · chapter 1 opening: why doesn't a satellite fall?",
+    "page": "ch01_opening.html",
+    "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/opening",
+    "out": "opening",
+    "poster": {"row": "a7", "frac": 0.9}
+  }
+}

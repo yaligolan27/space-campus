@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
-"""Opening video, step 1: measure the narration takes and build the timeline of one language.
+"""Course videos, step 1: measure the narration takes and build the timeline of one language.
 
-  build_timeline.py <lang> <takes dir> [--estimate]
+  build_timeline.py <lang> <takes dir> [--estimate] [--video <name>]
 
-<takes dir>/<lang>/<TAKE>.mp3 and <TAKE>.json for every take named in opening_script.TAKES[lang]
-(<TAKE>.json = {"words": [{"text", "start", "end"}, ...]}, the word timing of the take, as ElevenLabs returns it).
-Writes courses/apollo/videos/opening/timeline.<lang>.json (row start, duration, caption, cue times; read by the renderer)
-and <takes dir>/<lang>/narration.wav (the whole narration track, rows without narration inserted as silence).
+<name> picks the script module <name>_script.py (default: opening, the course opening video).
+<takes dir>/<lang>/<TAKE>.mp3 and <TAKE>.json for every take named in <name>_script.TAKES[lang]
+(<TAKE>.json = {"words": [{"text", "start", "end"}, ...]}, the word timing of the take from a real speech-to-text pass;
+a script may list in STT_SAME the few ways the transcript writes a spoken word differently, such as numbers in digits).
+Writes timeline.<lang>.json into the video's "timeline" folder in videos.json (row start,
+duration, caption, cue times; read by the renderer) and <takes dir>/<lang>/narration.wav (the whole narration track,
+rows without narration inserted as silence).
 With --estimate no audio is needed: durations come from word counts (for drawing before the narration exists).
 
 Every row's words are checked against the script before anything is cut. A row's audio runs from the pause before
 it to the pause after it, so cuts never fall inside a word; rows joined from different takes get a natural pause.
 """
-import json, re, subprocess, sys
+import importlib, json, re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from opening_script import ROWS, TAKES, VOICE, BY_ID, spoken  # noqa: E402
+VIDEO = sys.argv[sys.argv.index("--video") + 1] if "--video" in sys.argv else "opening"
+_m = importlib.import_module(f"{VIDEO}_script")
+ROWS, TAKES, VOICE, BY_ID, spoken = _m.ROWS, _m.TAKES, _m.VOICE, _m.BY_ID, _m.spoken
+SAME = getattr(_m, "STT_SAME", {})          # lang -> [(words the speech-to-text wrote, script words they stand for)]
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "courses/apollo/videos/opening"
+OUT = ROOT / json.load(open(Path(__file__).resolve().parent / "videos.json", encoding="utf-8"))[VIDEO]["timeline"]
 SR = 48000
 RATE = {"en": 0.414, "he": 0.47}          # seconds per word, for --estimate only
 
@@ -27,6 +33,24 @@ RATE = {"en": 0.414, "he": 0.47}          # seconds per word, for --estimate onl
 def norm(w):
     w = re.sub(r"[֑-ׇ]", "", w.lower())             # niqqud and cantillation
     return re.sub(r"[^a-z0-9'א-ת-]", "", w).strip("-'")
+
+
+def same_words(words, lang, name):
+    """Speech-to-text words -> script words, only for the pairs the script lists in STT_SAME (time shared by length)."""
+    pairs = [([norm(x) for x in a.split()], b.split()) for a, b in SAME.get(lang, [])]
+    out, i = [], 0
+    while i < len(words):
+        for a, b in pairs:
+            if [norm(w["text"]) for w in words[i:i + len(a)]] == a:
+                s, e, n, acc = words[i]["start"], words[i + len(a) - 1]["end"], sum(len(x) for x in b), 0
+                for x in b:
+                    t0 = s + (e - s) * acc / n; acc += len(x)
+                    out.append({"text": x, "type": "word", "start": round(t0, 3), "end": round(s + (e - s) * acc / n, 3)})
+                print(f"  {lang} {name}: heard {' '.join(w['text'] for w in words[i:i + len(a)])!r} = script {' '.join(b)!r}")
+                i += len(a); break
+        else:
+            out.append(words[i]); i += 1
+    return out
 
 
 def run(cmd): return subprocess.run(cmd, capture_output=True, text=True, check=True)
@@ -54,7 +78,7 @@ def main():
         for rid in ids:
             if not rid.startswith("x"): row_take[rid] = name
         if estimate: continue
-        words = [w for w in json.load(open(base / f"{name}.json"))["words"] if w.get("type", "word") == "word"]
+        words = same_words([w for w in json.load(open(base / f"{name}.json"))["words"] if w.get("type", "word") == "word"], lang, name)
         wav = base / f"{name}.wav"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(base / f"{name}.mp3"), "-ar", str(SR), "-ac", "1", "-c:a", "pcm_s16le", str(wav)], check=True)
         tk = {"words": words, "sil": silences(wav), "dur": duration(wav), "rows": {}, "order": []}

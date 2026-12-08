@@ -1,0 +1,539 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 204.81,
+ "rows": [
+  {
+   "id": "A0",
+   "t": 0.0,
+   "d": 1.2,
+   "cap": ""
+  },
+  {
+   "id": "a1",
+   "t": 1.2,
+   "d": 2.494,
+   "cap": "שחררו מפתח מהיד, והוא נופל.",
+   "say": "Let go of a key, and it falls.",
+   "voice": [
+    0.12,
+    2.18
+   ],
+   "cues": [
+    1.42
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 3.694,
+   "d": 6.739,
+   "cap": "אבן, תפוח, מטוס שהמנועים שלו כבו: כל מה שלא מחזיקים אותו נופל למטה.",
+   "say": "A stone, an apple, a plane with its engines off: anything that isn't held up falls down.",
+   "voice": [
+    0.206,
+    6.466
+   ],
+   "cues": [
+    0.406,
+    1.286,
+    2.106,
+    4.026
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 10.433,
+   "d": 4.637,
+   "cap": "ובכל זאת, ממש עכשיו, תחנת חלל טסה מעל הראש שלנו.",
+   "say": "And yet, right now, a space station is flying over our heads.",
+   "voice": [
+    0.227,
+    4.347
+   ],
+   "cues": [
+    2.567
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 15.07,
+   "d": 4.54,
+   "cap": "יותר מ-400 טון של מתכת, בגודל של מגרש כדורגל.",
+   "say": "More than four hundred tons of metal, the size of a football field.",
+   "voice": [
+    0.25,
+    4.25
+   ],
+   "cues": [
+    0.77,
+    3.45
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 19.61,
+   "d": 3.819,
+   "cap": "שום מנוע לא מחזיק אותה למעלה, ושום דבר לא תומך בה מלמטה.",
+   "say": "No engine holds it up, and nothing supports it from below.",
+   "voice": [
+    0.29,
+    3.45
+   ],
+   "cues": [
+    0.29,
+    1.99
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 23.43,
+   "d": 5.869,
+   "cap": "היא שם מאז 1998, ומקיפה את כל כדור הארץ בערך בכל שעה וחצי.",
+   "say": "It has been up there since 1998, circling the whole Earth about every hour and a half.",
+   "voice": [
+    0.23,
+    5.53
+   ],
+   "cues": [
+    1.05,
+    2.83
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 29.299,
+   "d": 3.551,
+   "cap": "אז למה היא לא נופלת?",
+   "say": "So why doesn't it fall?",
+   "voice": [
+    0.281,
+    1.701
+   ],
+   "cues": []
+  },
+  {
+   "id": "T1",
+   "t": 32.85,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 33.45,
+   "d": 3.906,
+   "cap": "רוב האנשים יענו: כי בחלל אין כבידה.",
+   "say": "Most people would say: because there's no gravity in space.",
+   "voice": [
+    0.12,
+    3.64
+   ],
+   "cues": [
+    1.68
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 37.356,
+   "d": 1.753,
+   "cap": "זאת טעות.",
+   "say": "That's wrong.",
+   "voice": [
+    0.314,
+    1.134
+   ],
+   "cues": []
+  },
+  {
+   "id": "b3",
+   "t": 39.11,
+   "d": 3.412,
+   "cap": "התחנה טסה בגובה של כ-400 קילומטר.",
+   "say": "The station flies about four hundred kilometers up.",
+   "voice": [
+    0.24,
+    3.2
+   ],
+   "cues": [
+    1.64
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 42.521,
+   "d": 4.399,
+   "cap": "אם כדור הארץ היה כדורסל, זה פחות מסנטימטר מעליו.",
+   "say": "If the Earth were a basketball, that would be less than a centimeter above it.",
+   "voice": [
+    0.269,
+    4.249
+   ],
+   "cues": [
+    1.089,
+    2.549
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 46.92,
+   "d": 5.552,
+   "cap": "כל כך קרוב, שהכבידה שם היא עדיין כמעט 90 אחוז ממה שאתם מרגישים עכשיו.",
+   "say": "So close that gravity up there is still almost ninety percent of what you feel right now.",
+   "voice": [
+    0.39,
+    5.25
+   ],
+   "cues": [
+    1.29,
+    3.19
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 52.472,
+   "d": 6.288,
+   "cap": "הכבידה מושכת את התחנה למטה כל הזמן. אז למה היא לא יורדת?",
+   "say": "Gravity is pulling the station down all the time. So why doesn't it come down?",
+   "voice": [
+    0.298,
+    5.338
+   ],
+   "cues": [
+    3.698
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 58.76,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 59.36,
+   "d": 7.712,
+   "cap": "לפני יותר מ-300 שנה, אייזק ניוטון דמיין תותח על הר גבוה מאוד, מעל האוויר.",
+   "say": "More than three hundred years ago, Isaac Newton imagined a cannon on top of a very high mountain, above the air.",
+   "voice": [
+    0.12,
+    7.36
+   ],
+   "cues": [
+    2.38,
+    3.88
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 67.072,
+   "d": 4.962,
+   "cap": "יורים חלש, והכדור מתעקם למטה ופוגע בקרקע ליד ההר.",
+   "say": "Fire it gently, and the ball curves down and hits the ground near the mountain.",
+   "voice": [
+    0.327,
+    4.708
+   ],
+   "cues": [
+    0.327
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 72.035,
+   "d": 6.615,
+   "cap": "יורים מהר יותר, והוא נוחת רחוק יותר, כי בזמן שהוא נופל, הקרקע מתעקלת ומתרחקת ממנו.",
+   "say": "Fire it faster, and it lands farther away, because while it falls, the ground curves away beneath it.",
+   "voice": [
+    0.285,
+    6.405
+   ],
+   "cues": [
+    0.285,
+    3.165
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 78.65,
+   "d": 5.554,
+   "cap": "יורים מהר מספיק, והקרקע מתעקלת בדיוק בקצב שבו הכדור נופל.",
+   "say": "Fire it fast enough, and the ground curves away exactly as fast as the ball falls.",
+   "voice": [
+    0.29,
+    5.29
+   ],
+   "cues": [
+    0.29
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 84.204,
+   "d": 5.026,
+   "cap": "ליד הקרקע, כל גוף נופל כמעט חמישה מטרים בשנייה הראשונה.",
+   "say": "Near the ground, anything falls almost five meters in its first second.",
+   "voice": [
+    0.256,
+    4.576
+   ],
+   "cues": [
+    1.816
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 89.23,
+   "d": 6.317,
+   "cap": "ולאורך כמעט שמונה קילומטרים, פני כדור הארץ מתעקלים ויורדים באותם חמישה מטרים.",
+   "say": "And over almost eight kilometers, the curved Earth drops away by the same five meters.",
+   "voice": [
+    0.12,
+    6.02
+   ],
+   "cues": [
+    1.26,
+    3.5
+   ]
+  },
+  {
+   "id": "c7",
+   "t": 95.547,
+   "d": 8.093,
+   "cap": "לכן כדור שטס הצידה בכמעט שמונה קילומטרים בשנייה נופל כל הזמן, ואף פעם לא מתקרב לקרקע.",
+   "say": "So a ball flying sideways at almost eight kilometers per second keeps falling, and never gets any closer to the ground.",
+   "voice": [
+    0.323,
+    7.863
+   ],
+   "cues": [
+    4.503,
+    5.803
+   ]
+  },
+  {
+   "id": "c8",
+   "t": 103.641,
+   "d": 5.064,
+   "cap": "הוא מקיף את כל כדור הארץ, וחוזר אל ההר מהצד השני.",
+   "say": "It goes all the way around the Earth, and comes back to the mountain from the other side.",
+   "voice": [
+    0.209,
+    4.789
+   ],
+   "cues": [
+    2.409
+   ]
+  },
+  {
+   "id": "c9",
+   "t": 108.704,
+   "d": 4.72,
+   "cap": "זה מסלול: נפילה שמחטיאה את כדור הארץ, שוב ושוב.",
+   "say": "That's an orbit: a fall that keeps missing the Earth.",
+   "voice": [
+    0.346,
+    3.946
+   ],
+   "cues": [
+    1.066,
+    2.126
+   ]
+  },
+  {
+   "id": "c10",
+   "t": 113.424,
+   "d": 8.196,
+   "cap": "ותחנת החלל היא כדור התותח של ניוטון. היא נופלת מאז 1998, וממשיכה להחטיא.",
+   "say": "And the space station is Newton's cannonball. It has been falling since 1998, and it keeps on missing.",
+   "voice": [
+    0.226,
+    7.146
+   ],
+   "cues": [
+    0.506,
+    3.266
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 121.62,
+   "d": 0.7,
+   "cap": ""
+  },
+  {
+   "id": "d0",
+   "t": 122.32,
+   "d": 5.593,
+   "cap": "התשובה הזאת פותחת שאלות חדשות, והפרק עונה עליהן בארבעה צעדים.",
+   "say": "This answer opens new questions, and this chapter answers them in four steps.",
+   "voice": [
+    0.14,
+    5.18
+   ],
+   "cues": [
+    4.42
+   ]
+  },
+  {
+   "id": "d1",
+   "t": 127.913,
+   "d": 10.679,
+   "cap": "הראשון: שפה לתיאור תנועה. וקטורים, מהירות ותאוצה, ולמה התחנה מאיצה כל הזמן, גם כשגודל המהירות שלה קבוע.",
+   "say": "First, a language for motion: vectors, velocity and acceleration, and why the station accelerates all the time, even when its speed stays the same.",
+   "voice": [
+    0.287,
+    10.347
+   ],
+   "cues": [
+    2.807,
+    3.527,
+    4.347,
+    5.767
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 138.592,
+   "d": 9.571,
+   "cap": "השני: מה משנה תנועה. שלושת חוקי ניוטון. בלי כוח, התחנה הייתה ממשיכה בקו ישר, ולא חוזרת לעולם.",
+   "say": "Second, what changes motion: Newton's three laws. Without a force, the station would fly off in a straight line, and never come back.",
+   "voice": [
+    0.328,
+    9.248
+   ],
+   "cues": [
+    4.648,
+    7.288
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 148.163,
+   "d": 7.432,
+   "cap": "השלישי: כבידה. למה פטיש ונוצה, שהפיל אסטרונאוט של אפולו על הירח, פגעו בקרקע יחד.",
+   "say": "Third, gravity: why a hammer and a feather, dropped on the Moon by an Apollo astronaut, hit the ground together.",
+   "voice": [
+    0.257,
+    7.217
+   ],
+   "cues": [
+    2.517,
+    6.057
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 155.595,
+   "d": 7.055,
+   "cap": "ולמה אסטרונאוטים מרחפים, אף שהכבידה שם כמעט מלאה: הם נופלים יחד עם התחנה.",
+   "say": "And why astronauts float, although gravity up there is almost full: they're falling together with their station.",
+   "voice": [
+    0.225,
+    6.605
+   ],
+   "cues": [
+    1.425,
+    4.885
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 162.65,
+   "d": 8.129,
+   "cap": "הרביעי: תנועה מעגלית. באיזו מהירות לוויין חייב לטוס בכל גובה, וכמה זמן נמשכת הקפה.",
+   "say": "Fourth, circular motion: how fast a satellite must fly at every height, and how long one lap takes.",
+   "voice": [
+    0.14,
+    7.68
+   ],
+   "cues": [
+    2.62,
+    6.06
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 170.779,
+   "d": 3.275,
+   "cap": "ככל שהלוויין גבוה יותר, הוא נע לאט יותר.",
+   "say": "The higher the satellite, the slower it moves.",
+   "voice": [
+    0.271,
+    2.931
+   ],
+   "cues": [
+    1.911
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 174.054,
+   "d": 12.486,
+   "cap": "בגובה 35,786 קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
+   "say": "At 35,786 kilometers above the equator, one lap takes exactly as long as one turn of the Earth, so the satellite stays above the same spot.",
+   "voice": [
+    0.216,
+    11.436
+   ],
+   "cues": [
+    4.896,
+    9.876
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 186.54,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 187.14,
+   "d": 5.486,
+   "cap": "כל מה שצריך זה חשבון של בית ספר. את כל השאר נבנה כאן, צעד אחר צעד.",
+   "say": "All you need is school math. Everything else, we'll build here, step by step.",
+   "voice": [
+    0.12,
+    5.2
+   ],
+   "cues": [
+    2.16
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 192.626,
+   "d": 8.528,
+   "cap": "בסוף הפרק תוכלו להסביר לכל אחד למה לוויין לא נופל, ולחשב באיזו מהירות הוא חייב לטוס.",
+   "say": "By the end of this chapter, you'll be able to explain to anyone why a satellite doesn't fall, and work out how fast it has to fly.",
+   "voice": [
+    0.254,
+    8.174
+   ],
+   "cues": [
+    2.434,
+    6.074
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 201.155,
+   "d": 2.856,
+   "cap": "בואו נתחיל.",
+   "say": "Let's begin.",
+   "voice": [
+    0.226,
+    0.806
+   ],
+   "cues": []
+  },
+  {
+   "id": "END",
+   "t": 204.01,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)"
+}

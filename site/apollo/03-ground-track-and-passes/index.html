@@ -213,6 +213,14 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .video video{width:100%;border-radius:10px;background:#000;display:block}
 .video .ph{border:1px dashed var(--hair-2);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
 .video .ph b{display:block;color:var(--ink-2);font-size:16px}
+/* language switch of a video with several versions (same look as the course page) */
+.vbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px}
+.vlang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--hair-2);border-radius:999px;background:var(--sky-sunk)}
+.vlang button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:5px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.vlang button:hover{color:var(--text)}
+.vlang button[aria-pressed="true"]{background:var(--star);color:var(--on-star)}
+.vlang button:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.vnote{color:var(--muted);font-size:12px}
 table.breakdown{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
 table.breakdown td,table.breakdown th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start}
 table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
@@ -1304,15 +1312,44 @@ window.Campus = (function () {
   }
 
   /* ---------- videos ---------- */
+  /* A video has one source (src) or several language versions (versions: [{lang, label, note, src, poster, captions}]).
+     The learner's language is remembered for the whole course (same key as the course page) and applies to every player. */
   function wireVideos() {
+    var VKEY = 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':videoLang', players = [];
     $$('.video[data-video]').forEach(function (box) {
       var v = (DATA.videos || {})[box.dataset.video] || {};
+      var vs = v.versions || (v.src ? [{ src: v.src, poster: v.poster, captions: v.captions }] : []);
       box.appendChild(el('h4', {}, (v.title || 'סרטון') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
-      if (v.src) {
-        var vid = el('video', { controls: '', preload: 'metadata', src: v.src, poster: v.poster || null, playsinline: '' });
-        if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' }));
-        box.appendChild(vid);
-      } else box.appendChild(el('div', { class: 'ph', html: '<b>כאן יופיע הסרטון</b>' + (v.outline ? v.outline + ' ' : '') + 'ההפקה ממתינה לאישור.' }));
+      if (!vs.length) { box.appendChild(el('div', { class: 'ph', html: '<b>כאן יופיע הסרטון</b>' + (v.outline ? v.outline + ' ' : '') + 'ההפקה ממתינה לאישור.' })); return; }
+      var want = rawGet(VKEY, null), cur = vs[0];
+      vs.forEach(function (x) { if (x.lang && x.lang === want) cur = x; });
+      var vid = el('video', { controls: '', preload: 'metadata', poster: cur.poster || null, playsinline: '', 'webkit-playsinline': '' });
+      var src = el('source', { src: cur.src, type: 'video/mp4' }); vid.appendChild(src);
+      function track(x) {
+        $$('track', vid).forEach(function (t) { vid.removeChild(t); });
+        if (x.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: x.captions, default: '' }));
+      }
+      track(cur);
+      if (vs.length > 1) {
+        var seg = el('div', { class: 'vlang', role: 'group', 'aria-label': 'שפת הסרטון' }), note = el('small', { class: 'vnote' }, cur.note || '');
+        var show = function (lang) {
+          var x = vs.filter(function (y) { return y.lang === lang; })[0];
+          if (!x || x === cur) return;
+          cur = x;
+          Array.prototype.forEach.call(seg.children, function (b, i) { b.setAttribute('aria-pressed', vs[i] === cur ? 'true' : 'false'); });
+          vid.pause(); if (x.poster) vid.setAttribute('poster', x.poster); else vid.removeAttribute('poster');
+          src.setAttribute('src', x.src); track(x); vid.load(); note.textContent = x.note || '';
+        };
+        players.push(show);
+        vs.forEach(function (x) {
+          seg.appendChild(el('button', { type: 'button', lang: x.lang || null, 'aria-pressed': x === cur ? 'true' : 'false', onclick: function () {
+            if (x === cur) return;
+            rawSet(VKEY, x.lang); players.forEach(function (f) { f(x.lang); });
+          } }, x.label || x.lang));
+        });
+        box.appendChild(el('div', { class: 'vbar' }, [seg, note]));
+      }
+      box.appendChild(vid);
     });
   }
 
