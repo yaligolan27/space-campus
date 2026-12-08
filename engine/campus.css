@@ -177,6 +177,7 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
   .topbar{padding:8px 10px;gap:8px}
   .brand{gap:7px}.brand img{height:28px}.brand i{height:20px}
   .tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}
+  .tb-cmap .tb-x{display:none}
 }
 
 .brand-sub{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:2px;white-space:nowrap}

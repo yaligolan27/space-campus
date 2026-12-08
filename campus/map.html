@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת הקורס · {{TITLE}}</title>
+<meta name="claude:search" content="מפת הקורס {{TITLE}}: כל הפרקים, הנושאים ותתי-הנושאים במבט אחד, עם חיפוש מהיר של מונחים ונושאים וקישור ישיר לכל חלק בקורס. דף בעברית.">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body class="map-page">
+<header class="topbar">
+  <a class="brand" href="{{ROOT}}index.html" aria-label="{{TITLE}}, לכניסה לקורס"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>{{TITLE}}</b><span class="brand-sub">לוויינות וחלל</span></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" href="../index.html">המסלול</a>
+    <a class="tb-btn" href="#" aria-current="page">מפת הקורס</a>
+  </nav>
+</header>
+<main class="wrap mp" id="map"></main>
+<script>window.MAP = {{DATA}};</script>
+<script>
+{{ENGINE}}
+</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>
