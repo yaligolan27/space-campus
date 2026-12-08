@@ -133,6 +133,15 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         "exam": {k: data.get("exam", {}).get(k) for k in ("count", "minutes", "pass")},
         "hasVideo": {k: bool(v.get("src")) for k, v in data.get("videos", {}).items()},
         "_exam": exam_q,
+        "_map": {                                                  # for the course map page only (not in course-data.js)
+            "short": data.get("map", {}).get("title"),
+            "topics": [{"id": t.get("id"), "title": t.get("title"), "anchor": t.get("anchor"), "summary": t.get("summary", ""),
+                        "subs": [{"id": s.get("id"), "title": s.get("title"), "anchor": s.get("anchor"), "summary": s.get("summary", "")}
+                                 for s in t.get("children", [])]}
+                       for t in data.get("map", {}).get("children", [])],
+            "gloss": [{"he": g.get("he"), "en": g.get("en"), "short": g.get("short", ""), "anchor": g.get("anchor")}
+                      for g in data.get("glossary", []) if g.get("he") and g.get("anchor")],
+        },
     }
 
 
@@ -182,12 +191,13 @@ def build_course(course: dict, only: str = None):
         return
     out = SITE / cid
     out.mkdir(parents=True, exist_ok=True)
-    chapters, pools = [], {}
+    chapters, pools, maps = [], {}, {}
     for e in course["chapters"]:
         info = dict(e)
         if e["slug"] in built:
             r = build_chapter(course, e, built)
             pools[e["slug"]] = r.pop("_exam")
+            maps[e["slug"]] = r.pop("_map")
             info.update(r)
         else:
             info.update({"built": False})
@@ -212,7 +222,30 @@ def build_course(course: dict, only: str = None):
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "course.js"),
     })
     (out / "index.html").write_text(page, encoding="utf-8")
+    build_map(course, chapters, maps)
     return cdata
+
+
+def build_map(course: dict, chapters: list, maps: dict):
+    """The visual course map: site/<course>/map/index.html. Every chapter, topic and sub-topic, plus a search index of the glossary."""
+    rows = []
+    for c in chapters:
+        m = maps.get(c["slug"], {})
+        rows.append({"id": c["id"], "n": c["n"], "slug": c["slug"], "title": c["title"], "guiding_question": c.get("guiding_question", ""),
+                     "book": c.get("book", ""), "built": bool(c.get("built")), "short": m.get("short"),
+                     "topics": m.get("topics", []), "gloss": m.get("gloss", [])})
+    data = {"id": course["id"], "name": course["name"],
+            "parts": [{"id": p["id"], "title": p["title"], "sub": p.get("sub", ""), "chapters": p["chapters"]} for p in course.get("parts", [])],
+            "chapters": rows}
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "map.css")
+    page = fill(read(CAMPUS / "map.html"), {
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data),
+        "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "map.js"),
+    })
+    out = SITE / course["id"] / "map"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(f"  course map: {sum(len(r['topics']) for r in rows)} topics, {sum(len(r['gloss']) for r in rows)} glossary terms")
 
 
 def build_home(courses: list, cdatas: dict):

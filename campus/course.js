@@ -117,6 +117,12 @@
     two.appendChild(cv); root.appendChild(two);
     if (location.hash === '#video' && !draw.jumped) { draw.jumped = 1; setTimeout(function () { cv.scrollIntoView({ block: 'center' }); }, 60); }
 
+    /* course map entry */
+    root.appendChild(el('a', { class: 'card map-entry', href: 'map/index.html' }, [
+      el('span', { class: 'me-dots', 'aria-hidden': 'true' }, [el('i'), el('i'), el('i'), el('i'), el('i')]),
+      el('span', { class: 'me-t' }, [el('b', {}, 'מפת הקורס'), el('span', {}, 'כל הפרקים, הנושאים ותתי-הנושאים במבט אחד, עם חיפוש. הדרך המהירה להיזכר במשהו.')]),
+      el('span', { class: 'rc-go', 'aria-hidden': 'true' }, '▶')]));
+
     /* path */
     (C.parts || [{ title: '', chapters: C.chapters.map(function (c) { return c.slug; }) }]).forEach(function (part) {
       var list = states.filter(function (s) { return part.chapters.indexOf(s.c.slug) >= 0; }); if (!list.length) return;
