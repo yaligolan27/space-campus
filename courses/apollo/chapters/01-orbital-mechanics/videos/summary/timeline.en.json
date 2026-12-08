@@ -1,0 +1,406 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 169.132,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.007,
+   "cap": "כל הפרק הראשון בסיפור אחד: מהחץ הראשון ועד המסלול.",
+   "say": "All of chapter one, in one story: from the first arrow to the orbit.",
+   "voice": [
+    0.12,
+    4.88
+   ],
+   "cues": [
+    3.32
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 7.007,
+   "d": 4.238,
+   "cap": "פתחנו את הפרק בשאלה: למה תחנת החלל לא נופלת?",
+   "say": "We opened with a question: why doesn't the space station fall?",
+   "voice": [
+    0.233,
+    3.893
+   ],
+   "cues": [
+    2.013
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 11.245,
+   "d": 6.197,
+   "cap": "עכשיו אפשר לענות. היא כן נופלת, כל הזמן. היא פשוט מחטיאה את כדור הארץ, שוב ושוב.",
+   "say": "Now we can answer it. It does fall, all the time. It just keeps missing the Earth.",
+   "voice": [
+    0.315,
+    5.535
+   ],
+   "cues": [
+    1.935,
+    4.735
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 17.442,
+   "d": 2.528,
+   "cap": "הגענו לתשובה בארבעה צעדים.",
+   "say": "Four steps got us here.",
+   "voice": [
+    0.298,
+    1.678
+   ],
+   "cues": [
+    0.298
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 19.97,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 20.57,
+   "d": 5.875,
+   "cap": "צעד ראשון, שפה: וקטורים. חצים שיש להם גודל וכיוון.",
+   "say": "Step one, a language: vectors. Arrows with a size and a direction.",
+   "voice": [
+    0.14,
+    5.64
+   ],
+   "cues": [
+    2.36,
+    4.3,
+    5.04
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 26.445,
+   "d": 4.757,
+   "cap": "גודל המהירות של התחנה לא משתנה, אבל הכיוון שלה מסתובב כל הזמן.",
+   "say": "The station's speed never changes, but its direction keeps turning.",
+   "voice": [
+    0.225,
+    4.505
+   ],
+   "cues": [
+    3.005
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 31.202,
+   "d": 7.478,
+   "cap": "שינוי במהירות הוא תאוצה. לכן התחנה מאיצה כל הזמן, לעבר כדור הארץ.",
+   "say": "A change in velocity is acceleration. So the station accelerates all the time, toward the Earth.",
+   "voice": [
+    0.228,
+    6.728
+   ],
+   "cues": [
+    1.888,
+    5.928
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 38.68,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 39.18,
+   "d": 8.086,
+   "cap": "צעד שני, חוקי ניוטון. תאוצה דורשת כוח. בלי כוח, התחנה הייתה ממשיכה בקו ישר ומתרחקת לחלל.",
+   "say": "Step two, Newton's laws. Acceleration needs a force. Without one, the station would fly off in a straight line.",
+   "voice": [
+    0.3,
+    7.9
+   ],
+   "cues": [
+    2.76,
+    4.92
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 47.266,
+   "d": 4.804,
+   "cap": "אז משהו חייב למשוך אותה אל המרכז, כל הזמן.",
+   "say": "So something must be pulling it toward the center, all the time.",
+   "voice": [
+    0.274,
+    4.054
+   ],
+   "cues": [
+    1.634
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 52.07,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 52.57,
+   "d": 9.055,
+   "cap": "צעד שלישי: הכוח הזה הוא הכבידה. בגובה של התחנה היא עדיין מושכת ב-88 אחוז מהעוצמה שלה על הקרקע.",
+   "say": "Step three: that force is gravity. At the station's height, it still pulls with eighty-eight percent of its strength on the ground.",
+   "voice": [
+    0.16,
+    8.48
+   ],
+   "cues": [
+    2.48,
+    6.14
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 61.625,
+   "d": 9.106,
+   "cap": "התותח של ניוטון הראה מה המשיכה הזאת עושה לגוף שטס הצידה מהר מספיק: הוא נופל בדיוק בקצב שבו הקרקע מתעקלת מתחתיו.",
+   "say": "Newton's cannon showed what this pull does to a body flying sideways fast enough: it falls exactly as fast as the ground curves away beneath it.",
+   "voice": [
+    0.245,
+    8.885
+   ],
+   "cues": [
+    0.685,
+    3.465,
+    5.305,
+    7.285
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 70.731,
+   "d": 3.989,
+   "cap": "ולכן הוא נופל כל הזמן, ואף פעם לא מתקרב.",
+   "say": "So it keeps falling, and never gets any closer.",
+   "voice": [
+    0.259,
+    3.139
+   ],
+   "cues": [
+    1.779
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 74.72,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 75.32,
+   "d": 11.518,
+   "cap": "צעד רביעי: כמה מהר. מה שהמעגל דורש חייב להיות שווה למה שהכבידה נותנת. מכאן קיבלנו את המהירות המסלולית, ואת זמן המחזור, הזמן של הקפה אחת.",
+   "say": "Step four: how fast. What the circle needs must equal what gravity gives. From that came the orbital velocity, and the period, the time of one lap.",
+   "voice": [
+    0.14,
+    11.22
+   ],
+   "cues": [
+    3.54,
+    5.72,
+    7.72,
+    9.22
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 86.838,
+   "d": 6.349,
+   "cap": "במסלול נמוך זה כמעט 8 ק״מ בשנייה, והקפה נמשכת כשעה וחצי.",
+   "say": "In a low orbit, that's almost eight kilometers per second, and a lap takes about an hour and a half.",
+   "voice": [
+    0.222,
+    5.782
+   ],
+   "cues": [
+    2.022,
+    3.982
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 93.187,
+   "d": 6.32,
+   "cap": "ככל שעולים, הכבידה נחלשת, הלוויין נע לאט יותר, וההקפה מתארכת.",
+   "say": "The higher you go, the weaker gravity gets: the satellite moves slower, and a lap takes longer.",
+   "voice": [
+    0.213,
+    6.013
+   ],
+   "cues": [
+    0.353,
+    4.193,
+    5.653
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 99.507,
+   "d": 11.314,
+   "cap": "בגובה 35,786 ק״מ מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב אחד של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
+   "say": "At 35,786 kilometers above the equator, a lap takes exactly as long as one turn of the Earth, so the satellite stays above the same spot.",
+   "voice": [
+    0.213,
+    10.773
+   ],
+   "cues": [
+    4.993,
+    9.353
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 110.821,
+   "d": 9.269,
+   "cap": "והמסה של הלוויין לא משנה דבר: לוויין זעיר ותחנת החלל, באותו גובה, נעים באותה מהירות בדיוק.",
+   "say": "And the satellite's mass changes nothing: a tiny satellite and the space station, at the same height, move at exactly the same speed.",
+   "voice": [
+    0.239,
+    8.319
+   ],
+   "cues": [
+    2.999,
+    6.759
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 120.09,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 120.69,
+   "d": 2.819,
+   "cap": "עכשיו אפשר לתקן שתי טעויות נפוצות.",
+   "say": "Now you can fix two common mistakes.",
+   "voice": [
+    0.12,
+    2.28
+   ],
+   "cues": []
+  },
+  {
+   "id": "f2",
+   "t": 123.509,
+   "d": 6.866,
+   "cap": "אסטרונאוטים לא מרחפים כי אין כבידה. הם מרחפים כי הם נופלים יחד עם התחנה.",
+   "say": "Astronauts don't float because there's no gravity. They float because they're falling together with their station.",
+   "voice": [
+    0.261,
+    6.341
+   ],
+   "cues": [
+    2.241,
+    4.661
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 130.375,
+   "d": 8.625,
+   "cap": "ולוויין לא צריך מנוע כדי להמשיך לנוע. כמעט אין שם אוויר שיאט אותו, ולכן הוא פשוט ממשיך.",
+   "say": "And a satellite needs no engine to keep moving. There's almost no air up there to slow it down, so it simply keeps going.",
+   "voice": [
+    0.275,
+    7.675
+   ],
+   "cues": [
+    2.155,
+    4.515,
+    6.695
+   ]
+  },
+  {
+   "id": "T6",
+   "t": 139.0,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "g1",
+   "t": 139.6,
+   "d": 9.719,
+   "cap": "בדרך הנחנו שלושה דברים: שהמסלול הוא מעגל מושלם, שכדור הארץ הוא כדור אחיד, ושאין שום כוח מלבד הכבידה שלו.",
+   "say": "Along the way we assumed three things: a perfectly circular orbit, a perfectly uniform, round Earth, and no force but its gravity.",
+   "voice": [
+    0.242,
+    9.402
+   ],
+   "cues": [
+    3.682,
+    5.642,
+    7.862
+   ]
+  },
+  {
+   "id": "g2",
+   "t": 149.319,
+   "d": 12.283,
+   "cap": "אף אחת מההנחות האלה לא מדויקת. בפרק 2 נוותר על המעגל ונפגוש את האליפסה, ובפרק 5 נראה מה עושים שאריות האטמוספרה, הפחיסות של כדור הארץ, הירח והשמש.",
+   "say": "None of them is exact. In chapter two we drop the circle and meet the ellipse, and in chapter five we'll see what thin air, the Earth's flattening, the Moon and the Sun do.",
+   "voice": [
+    0.362,
+    11.382
+   ],
+   "cues": [
+    0.362,
+    4.742,
+    6.242,
+    7.602,
+    8.922,
+    9.902
+   ]
+  },
+  {
+   "id": "g3",
+   "t": 161.602,
+   "d": 6.729,
+   "cap": "ועכשיו תורכם: הסבירו את זה לחבר, בלי אף נוסחה.",
+   "say": "Now it's your turn: explain it to a friend, without a single formula.",
+   "voice": [
+    0.239,
+    4.479
+   ],
+   "cues": [
+    1.499,
+    2.899
+   ]
+  },
+  {
+   "id": "END",
+   "t": 168.332,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)"
+}

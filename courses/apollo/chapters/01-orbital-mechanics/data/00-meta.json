@@ -141,8 +141,27 @@
     },
     "summary": {
       "title": "סיכום הפרק: מהחץ הראשון ועד המסלול",
-      "minutes": 5,
-      "outline": "כל השרשרת בחמש דקות: וקטורים, חוקי ניוטון, כבידה, נפילה שמחטיאה, ומהירות מסלולית."
+      "minutes": 3,
+      "outline": "כל השרשרת בשלוש דקות: וקטורים, חוקי ניוטון, כבידה ותנועה מעגלית מתחברים לתשובה אחת. התותח של ניוטון, מהירות מסלולית וזמן מחזור, מסלול נמוך מול מסלול גבוה, שתי טעויות נפוצות, ומה הנחנו בדרך.",
+      "src": "videos/summary-en.mp4",
+      "poster": "videos/summary-en-poster.jpg",
+      "script": "courses/apollo/chapters/01-orbital-mechanics/videos/summary.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/summary-en.mp4",
+          "poster": "videos/summary-en-poster.jpg"
+        },
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/summary-he.mp4",
+          "poster": "videos/summary-he-poster.jpg"
+        }
+      ]
     }
   },
   "exam": {

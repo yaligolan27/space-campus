@@ -40,5 +40,12 @@
     "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t4",
     "out": "t4",
     "poster": {"row": "c4", "frac": 0.95}
+  },
+  "ch01_summary": {
+    "title": "Apollo · chapter 1 summary: from the first arrow to the orbit",
+    "page": "ch01_summary.html",
+    "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/summary",
+    "out": "summary",
+    "poster": {"row": "e1", "frac": 0.95}
   }
 }
