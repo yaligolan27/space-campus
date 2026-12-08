@@ -1,8 +1,9 @@
 name: פרסום האתר ל-GitHub Pages
 
-# כל מיזוג ל-main יבנה את האתר מחדש ויעלה אותו.
-# כרגע רק הפעלה ידנית: ההפעלה האוטומטית תודלק אחרי ש-Pages יופעל בהגדרות הריפו (Source: GitHub Actions).
+# כל מיזוג ל-main בונה את האתר מחדש ומעלה אותו.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
