@@ -10,6 +10,7 @@ always Hebrew.
 | `opening` (default) | `courses/apollo/videos/opening.script.md` | `opening_script.py` | `opening.js` + `opening.html` (self-contained) |
 | `ch01_opening` | `courses/apollo/chapters/01-orbital-mechanics/videos/opening.script.md` | `ch01_opening_script.py` | `ch01_opening.js` + `ch01_opening.html`, on `core.js` + `ch01_kit.js` |
 | `ch01_t1` | `courses/apollo/chapters/01-orbital-mechanics/videos/t1.script.md` | `ch01_t1_script.py` | `ch01_t1.js` + `ch01_t1.html`, on `core.js` + `ch01_kit.js` |
+| `ch01_t2` | `courses/apollo/chapters/01-orbital-mechanics/videos/t2.script.md` | `ch01_t2_script.py` | `ch01_t2.js` + `ch01_t2.html`, on `core.js` + `ch01_kit.js` |
 
 ## Files
 

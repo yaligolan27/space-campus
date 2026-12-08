@@ -70,7 +70,26 @@
   "t2": {
    "title": "סיכום נושא 2: כוחות וחוקי ניוטון",
    "minutes": 4,
-   "outline": "שלושת חוקי ניוטון בשלוש תמונות מהחלל: גשושית שממשיכה לנוע בלי מנוע, מנוע יונים שמאיץ לאט, ורקטה שדוחפת גז לאחור; ובסוף ההבדל בין מסה למשקל."
+   "outline": "כוח וכוח שקול, ושלושת חוקי ניוטון בשלוש תמונות מהחלל: וויאג׳ר 1 שממשיכה לנוע בלי מנוע, מנוע היונים של Dawn שמאיץ לאט, ורקטה שדוחפת גז לאחור; ובסוף ההבדל בין מסה למשקל.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/apollo/chapters/01-orbital-mechanics/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    },
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t2-he.mp4",
+     "poster": "videos/t2-he-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סיכום נושא 3: כבידה ונפילה חופשית",

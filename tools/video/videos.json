@@ -19,5 +19,12 @@
     "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t1",
     "out": "t1",
     "poster": {"row": "b3", "frac": 0.95}
+  },
+  "ch01_t2": {
+    "title": "Apollo · chapter 1, topic 2 summary: forces and Newton's laws",
+    "page": "ch01_t2.html",
+    "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t2",
+    "out": "t2",
+    "poster": {"row": "c3", "frac": 0.97}
   }
 }
