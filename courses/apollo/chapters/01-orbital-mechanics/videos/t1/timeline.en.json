@@ -1,0 +1,480 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 195.93,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.457,
+   "cap": "סיכום קצר של הנושא הראשון: איך מתארים תנועה, עוד לפני ששואלים מה גורם לה.",
+   "say": "A short summary of the first topic: how to describe motion, before asking what causes it.",
+   "voice": [
+    0.12,
+    5.78
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.457,
+   "d": 3.513,
+   "cap": "נניח שלוויין נמצא 400 קילומטר מכם.",
+   "say": "Say a satellite is four hundred kilometers away from you.",
+   "voice": [
+    0.323,
+    3.303
+   ],
+   "cues": [
+    1.523
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 10.969,
+   "d": 3.063,
+   "cap": "איפה הוא? בכל מקום על הטבעת הזאת.",
+   "say": "Where is it? Anywhere on this ring.",
+   "voice": [
+    0.271,
+    2.811
+   ],
+   "cues": [
+    1.411
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 14.033,
+   "d": 6.3,
+   "cap": "הוסיפו כיוון, 60 מעלות מזרחה מהצפון, והטבעת מתכווצת לחץ אחד.",
+   "say": "Add a direction, sixty degrees east of north, and the ring shrinks to a single arrow.",
+   "voice": [
+    0.267,
+    5.607
+   ],
+   "cues": [
+    0.527,
+    3.607
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 20.332,
+   "d": 4.996,
+   "cap": "מספר לבדו הוא סקלר: זמן, מסה, טמפרטורה.",
+   "say": "A number alone is a scalar: a time, a mass, a temperature.",
+   "voice": [
+    0.228,
+    4.668
+   ],
+   "cues": [
+    1.608,
+    2.628,
+    3.448,
+    4.168
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 25.329,
+   "d": 7.352,
+   "cap": "מספר עם כיוון הוא וקטור: מיקום, מהירות, ובהמשך גם תאוצה וכוח.",
+   "say": "A number with a direction is a vector: position, velocity, and later on, acceleration and force.",
+   "voice": [
+    0.231,
+    6.991
+   ],
+   "cues": [
+    2.051,
+    2.891,
+    3.671,
+    5.451
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 32.681,
+   "d": 6.549,
+   "cap": "וקטור מציירים כחץ: האורך שלו מראה את הגודל, והוא מצביע על הכיוון.",
+   "say": "We draw a vector as an arrow: its length shows the size, and it points in the direction.",
+   "voice": [
+    0.239,
+    5.699
+   ],
+   "cues": [
+    2.679,
+    4.539
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 39.23,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 39.83,
+   "d": 6.853,
+   "cap": "מטוס טס צפונה ב-800 קמ״ש, ורוח צד נושבת מזרחה ב-300.",
+   "say": "A plane flies north at eight hundred kilometers per hour, and a crosswind blows east at three hundred.",
+   "voice": [
+    0.12,
+    6.56
+   ],
+   "cues": [
+    1.08,
+    4.14
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 46.683,
+   "d": 7.809,
+   "cap": "כדי לחבר, מציבים את הזנב של חץ אחד בראש של השני. הסכום הוא החץ מהזנב הראשון אל הראש האחרון.",
+   "say": "To add them, put the tail of one arrow at the head of the other. The sum runs from the first tail to the last head.",
+   "voice": [
+    0.227,
+    7.427
+   ],
+   "cues": [
+    1.447,
+    4.687
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 54.492,
+   "d": 5.561,
+   "cap": "854 קמ״ש, בערך 21 מעלות מזרחה מהצפון.",
+   "say": "Eight hundred fifty-four kilometers per hour, about twenty-one degrees east of north.",
+   "voice": [
+    0.238,
+    5.078
+   ],
+   "cues": [
+    2.838
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 60.053,
+   "d": 7.414,
+   "cap": "לא 1,100 ולא 500. אלה מתקבלים רק כשהרוח נושבת בדיוק מאחור, או בדיוק מקדימה.",
+   "say": "Not eleven hundred, and not five hundred. You get those only with the wind straight behind you, or straight ahead.",
+   "voice": [
+    0.317,
+    7.117
+   ],
+   "cues": [
+    0.557,
+    2.277,
+    5.377,
+    6.777
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 67.467,
+   "d": 3.862,
+   "cap": "כדי לחסר וקטור, הופכים את הכיוון שלו ומחברים.",
+   "say": "To subtract a vector, flip it around and add it.",
+   "voice": [
+    0.223,
+    3.263
+   ],
+   "cues": [
+    1.783,
+    2.923
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 71.328,
+   "d": 8.711,
+   "cap": "על מערכת צירים, החץ מתפרק לרכיבים. מסובבים את הצירים, והמספרים משתנים, אבל החץ נשאר אותו חץ.",
+   "say": "On a set of axes, an arrow splits into components. Turn the axes, and the numbers change, but the arrow stays the same.",
+   "voice": [
+    0.221,
+    7.861
+   ],
+   "cues": [
+    2.901,
+    4.062,
+    6.702
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 80.04,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 80.64,
+   "d": 5.38,
+   "cap": "ועכשיו, תנועה. המיקום של לוויין הוא חץ ממרכז כדור הארץ.",
+   "say": "Now, motion. A satellite's position is an arrow from the center of the Earth.",
+   "voice": [
+    0.12,
+    5.2
+   ],
+   "cues": [
+    2.42
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 86.02,
+   "d": 5.707,
+   "cap": "רגע אחר כך הוא כבר התקדם. לשינוי במיקום קוראים העתק.",
+   "say": "A moment later it has moved on. The change in position is called the displacement.",
+   "voice": [
+    0.26,
+    5.42
+   ],
+   "cues": [
+    2.739
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 91.727,
+   "d": 4.255,
+   "cap": "מחלקים את ההעתק בזמן שעבר, ומקבלים את המהירות.",
+   "say": "Divide the displacement by the time it took, and you get the velocity.",
+   "voice": [
+    0.213,
+    3.993
+   ],
+   "cues": [
+    0.213,
+    3.413
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 95.982,
+   "d": 6.603,
+   "cap": "מקצרים את חלון הזמן עוד ועוד, וחץ המהירות נשכב לאורך המסלול, משיק לו.",
+   "say": "Make the time window shorter and shorter, and the velocity arrow lies along the path, tangent to it.",
+   "voice": [
+    0.258,
+    6.038
+   ],
+   "cues": [
+    1.238,
+    5.298
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 102.585,
+   "d": 8.12,
+   "cap": "אצל תחנת החלל זה 7.66 קילומטר בשנייה, בערך 27,600 קמ״ש.",
+   "say": "For the space station, that's seven point six six kilometers per second, about twenty-seven thousand six hundred kilometers per hour.",
+   "voice": [
+    0.215,
+    7.875
+   ],
+   "cues": [
+    1.755,
+    4.695
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 110.705,
+   "d": 4.425,
+   "cap": "מתל אביב לאילת בפחות מ-40 שניות.",
+   "say": "From Tel Aviv to Eilat in less than forty seconds.",
+   "voice": [
+    0.215,
+    3.375
+   ],
+   "cues": [
+    1.115
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 115.13,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 115.73,
+   "d": 6.692,
+   "cap": "תאוצה היא קצב השינוי של המהירות: השינוי במהירות, חלקי הזמן.",
+   "say": "Acceleration is the rate at which velocity changes: the change in velocity, divided by the time.",
+   "voice": [
+    0.12,
+    6.34
+   ],
+   "cues": [
+    5.18
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 122.422,
+   "d": 8.645,
+   "cap": "מכונית שמגיעה מאפס ל-100 קמ״ש בעשר שניות מוסיפה 2.8 מטרים לשנייה, בכל שנייה.",
+   "say": "A car that goes from zero to a hundred kilometers per hour in ten seconds gains two point eight meters per second, every second.",
+   "voice": [
+    0.248,
+    7.968
+   ],
+   "cues": [
+    1.328,
+    5.128
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 131.067,
+   "d": 5.836,
+   "cap": "אבל מהירות היא וקטור, ולכן גם שינוי של כיוון בלבד הוא תאוצה.",
+   "say": "But velocity is a vector, so a change of direction alone is also an acceleration.",
+   "voice": [
+    0.243,
+    5.483
+   ],
+   "cues": [
+    2.923
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 136.903,
+   "d": 6.197,
+   "cap": "קחו שני חיצי מהירות של התחנה, בהפרש של רגע: אותו אורך, בכיוונים שונים.",
+   "say": "Take two velocity arrows of the station, a moment apart: the same length, in different directions.",
+   "voice": [
+    0.247,
+    5.907
+   ],
+   "cues": [
+    0.567,
+    3.987
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 143.1,
+   "d": 5.14,
+   "cap": "מחסרים אותם, והשינוי מצביע בדיוק אל מרכז כדור הארץ.",
+   "say": "Subtract them, and the change points straight at the center of the Earth.",
+   "voice": [
+    0.25,
+    3.95
+   ],
+   "cues": [
+    0.25,
+    1.95
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 148.24,
+   "d": 9.5,
+   "cap": "התחנה מאיצה לעבר כדור הארץ כל הזמן: 8.64 מטר לשנייה בריבוע, כמעט כמו אבן שנופלת.",
+   "say": "The station accelerates toward the Earth all the time: eight point six four meters per second squared, almost as much as a falling stone.",
+   "voice": [
+    0.21,
+    8.45
+   ],
+   "cues": [
+    3.73,
+    6.67
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 157.74,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 158.34,
+   "d": 2.743,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.12,
+    2.32
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 161.083,
+   "d": 8.463,
+   "cap": "סקלר הוא מספר לבדו. וקטור הוא גודל עם כיוון, ומחברים וקטורים זנב אל ראש.",
+   "say": "A scalar is a number alone. A vector is a size with a direction, and vectors add tail to head.",
+   "voice": [
+    0.217,
+    8.077
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 169.546,
+   "d": 6.502,
+   "cap": "מהירות היא קצב השינוי של המיקום, ותאוצה היא קצב השינוי של המהירות.",
+   "say": "Velocity is the rate of change of position, and acceleration is the rate of change of velocity.",
+   "voice": [
+    0.294,
+    6.134
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 176.048,
+   "d": 8.9,
+   "cap": "וגם שינוי של כיוון בלבד הוא תאוצה: גוף שנע במעגל בגודל מהירות קבוע מאיץ כל הזמן אל המרכז.",
+   "say": "And a change of direction alone is an acceleration: anything that moves in a circle at a steady speed accelerates toward the center.",
+   "voice": [
+    0.212,
+    8.072
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 184.947,
+   "d": 10.183,
+   "cap": "אבל תאוצה לא קורית מעצמה. מה מושך את התחנה לעבר כדור הארץ? זה הנושא הבא: כוחות.",
+   "say": "But acceleration doesn't happen by itself. What pulls the station toward the Earth? That's the next topic: forces.",
+   "voice": [
+    0.313,
+    8.133
+   ],
+   "cues": [
+    3.493,
+    6.433
+   ]
+  },
+  {
+   "id": "END",
+   "t": 195.13,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)"
+}

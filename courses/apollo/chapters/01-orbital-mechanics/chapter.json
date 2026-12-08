@@ -45,8 +45,27 @@
   },
   "t1": {
    "title": "סיכום נושא 1: וקטורים וקינמטיקה",
-   "minutes": 4,
-   "outline": "מסקלר לווקטור, חיבור זנב אל ראש, ולמה תחנת החלל מאיצה גם כשגודל המהירות שלה קבוע."
+   "minutes": 3,
+   "outline": "סקלר מול וקטור, חיבור זנב אל ראש וחיסור, מהירות ותאוצה כקצב שינוי, ולמה תחנת החלל מאיצה גם כשגודל המהירות שלה קבוע.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/apollo/chapters/01-orbital-mechanics/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    },
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t1-he.mp4",
+     "poster": "videos/t1-he-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סיכום נושא 2: כוחות וחוקי ניוטון",

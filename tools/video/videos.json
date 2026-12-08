@@ -12,5 +12,12 @@
     "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/opening",
     "out": "opening",
     "poster": {"row": "a7", "frac": 0.9}
+  },
+  "ch01_t1": {
+    "title": "Apollo · chapter 1, topic 1 summary: vectors and kinematics",
+    "page": "ch01_t1.html",
+    "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t1",
+    "out": "t1",
+    "poster": {"row": "b3", "frac": 0.95}
   }
 }
