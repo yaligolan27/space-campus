@@ -8,7 +8,8 @@ always Hebrew.
 | video (`--video`) | script document | script rows | scenes |
 |---|---|---|---|
 | `opening` (default) | `courses/apollo/videos/opening.script.md` | `opening_script.py` | `opening.js` + `opening.html` (self-contained) |
-| `ch01_opening` | `courses/apollo/chapters/01-orbital-mechanics/videos/opening.script.md` | `ch01_opening_script.py` | `ch01_opening.js` + `ch01_opening.html`, on `core.js` |
+| `ch01_opening` | `courses/apollo/chapters/01-orbital-mechanics/videos/opening.script.md` | `ch01_opening_script.py` | `ch01_opening.js` + `ch01_opening.html`, on `core.js` + `ch01_kit.js` |
+| `ch01_t1` | `courses/apollo/chapters/01-orbital-mechanics/videos/t1.script.md` | `ch01_t1_script.py` | `ch01_t1.js` + `ch01_t1.html`, on `core.js` + `ch01_kit.js` |
 
 ## Files
 
@@ -16,6 +17,7 @@ always Hebrew.
 - `<name>_script.py`: the narration rows in both languages (the Hebrew line is also the caption), the cue words, which rows each recorded take holds (`TAKES`), and `STT_SAME`, the few words the speech-to-text check writes differently (numbers in digits, a spelling variant). Change a line here first.
 - `build_timeline.py`: measures the takes of one language and writes `timeline.<lang>.json` (in the video's `timeline` folder) and the narration track.
 - `core.js`: the shared renderer core for new videos (tokens, fonts, Hebrew strings `DICT` and `T()`, mirroring `X()`, timing `S()`/`cue()`, drawing primitives, backdrop, scale tags, captions, `makeVideo`). A video file adds its scenes and its own `DICT` entries and sets `window.VIDEO`. In Hebrew, layouts that follow reading order are mirrored with `X()`; diagrams and graphs are not.
+- `ch01_kit.js`: what the chapter 1 videos share, loaded after `core.js`: the Earth, the station, the course constants, props (key, stone, apple, plane, car, cannon, astronaut), arrows, angle arcs, readouts and chips, a small formula renderer (`formula`, `formulaCard`: fractions, roots, sub- and superscripts, Latin letters in italic) and the cards of the topic summaries (`topicTitle`, `takeaways`, `nextUp`).
 - `video_cfg.js`: reads `videos.json` and opens a video page in Chromium (used by the three tools below).
 - `render_video.js`, `snap.js`, `poster.js`, `sheet.py`: rendering, stills for checking, the poster, contact sheets.
 
@@ -30,7 +32,7 @@ node tools/video/render_video.js en <takes>/en 1.5 4 --video ch01_opening    # 1
 cp <takes>/en/opening-en.mp4 <takes>/en/opening-en-poster.jpg courses/apollo/chapters/01-orbital-mechanics/videos/ && python3 tools/build.py
 ```
 
-Same for `he`. The course page reads its versions from `video.versions` in `courses/apollo/course.json`; a chapter page reads them
+Same for `he`. The build copies the videos into `site/`; those copies are not committed (`.gitignore`), since both deploys run the build. The course page reads its versions from `video.versions` in `courses/apollo/course.json`; a chapter page reads them
 from `videos.<id>.versions` in the chapter's `data/00-meta.json`. Both show a language switch and share the learner's choice
 (`campus:course:<course>:videoLang`).
 

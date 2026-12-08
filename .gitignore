@@ -7,3 +7,6 @@ qa/
 dist/
 .DS_Store
 .vercel
+
+# videos: build.py copies them from courses/ into site/ on every build (and both deploys build), so site/ keeps no copy
+site/**/videos/*.mp4
