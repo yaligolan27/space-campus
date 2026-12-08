@@ -23,8 +23,12 @@
 
   /* gate */
   var gate = document.getElementById('gate');
-  if (!get('campus:gate', 0)) gate.classList.add('open');
-  document.getElementById('gate-go').addEventListener('click', function () { set('campus:gate', 1); gate.classList.remove('open'); });
+  var ss = null; try { ss = window.sessionStorage; } catch (e) {}
+  /* the entrance gate opens once per visit (browser session), or always with ?gate */
+  if (/[?&]gate\b/.test(location.search) || !(ss ? ss.getItem('campus:gate') : get('campus:gate', 0))) gate.classList.add('open');
+  function passGate() { set('campus:gate', 1); try { ss && ss.setItem('campus:gate', '1'); } catch (e) {} }
+  document.getElementById('gate-go').addEventListener('click', function () { passGate(); gate.classList.remove('open'); });
+  var gv = document.getElementById('gate-video'); if (gv) gv.addEventListener('click', passGate);
 
   /* course cards */
   var grid = document.getElementById('cgrid'), current = null;
