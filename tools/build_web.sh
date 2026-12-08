@@ -29,4 +29,7 @@ mkdir -p dist/campus/assets
 cp -R campus/assets/fonts dist/campus/assets/fonts
 mkdir -p dist/demos/review
 cp demos/review/index.html dist/demos/review/index.html
+# Keep search engines out (works on any static host, including GitHub Pages).
+printf "User-agent: *\nDisallow: /\n" > dist/robots.txt
+touch dist/.nojekyll
 echo "dist/ ready: $(find dist -type f | wc -l) files"

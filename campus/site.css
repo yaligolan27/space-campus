@@ -172,3 +172,28 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 @keyframes gatein{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gate.open>*,.gate-card .btn{animation:none}}
 @media (max-width:560px){.gate-crests img{height:76px}.gate-card{padding:24px 22px 22px}.gate-card h2{font-size:38px}}
+/* ---------- daily review session (campus/review.js) ---------- */
+#modal.sess-open{padding:4vh 12px}
+.rs-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+.rs-x{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px}.rs-x:hover{color:var(--text);background:var(--panel-3)}
+.rs-prog{height:6px;border-radius:6px;background:var(--sky-sunk);margin:8px 0 14px;overflow:hidden}
+.rs-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--star-deep),var(--star));border-radius:6px;transition:width .4s var(--spring)}
+.rs-meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:10px}
+.rs-kind{padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;background:rgba(119,201,243,.14);color:var(--a)}
+.rs-kind.s2{background:rgba(103,218,178,.14);color:var(--c)}.rs-kind.s3{background:rgba(196,172,242,.16);color:var(--e)}.rs-kind.s4{background:rgba(244,199,103,.16);color:var(--star)}
+.rs-fill{padding:3px 10px;border-radius:999px;font-size:12px;background:var(--panel-3);color:var(--ink-2)}
+.rs-recall{margin:10px 0 4px;padding:14px 16px;border-radius:12px;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+.rs-recall p{margin:0 0 10px;color:var(--ink-2);font-size:15px}
+.rs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.rs-actions .btn{margin-inline-start:auto}
+.rs-idk{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:6px 0}
+.rs-idk:hover{color:var(--text)}
+.rs-conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.rs-conf[hidden],.rs-actions .btn[hidden]{display:none}
+.rs-done{text-align:center;padding:10px 0 4px}
+.rs-done h3{margin:10px 0 8px}
+.rs-done p{color:var(--ink-2);margin:6px 0}
+.rs-done .rs-small{font-size:14px;color:var(--muted);margin-bottom:16px}
+.flame.big{font-size:78px}
+@media (max-width:560px){.rs-actions .btn{width:100%;margin:0}.modal-card{padding:18px 16px}}
+.modal-card .q-opts[hidden]{display:none}
