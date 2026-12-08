@@ -1,0 +1,482 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 220.85,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.866,
+   "cap": "סיכום קצר של הנושא השני: מה גורם לתנועה להשתנות?",
+   "say": "A short summary of the second topic: what makes motion change?",
+   "voice": [
+    0.12,
+    4.079
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.866,
+   "d": 6.41,
+   "cap": "כוח הוא דחיפה או משיכה של גוף אחד על גוף אחר, והוא יכול לשנות את התנועה שלו.",
+   "say": "A force is a push or a pull of one body on another, and it can change that body's motion.",
+   "voice": [
+    0.234,
+    6.114
+   ],
+   "cues": [
+    1.254,
+    1.994,
+    4.694
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 12.276,
+   "d": 8.688,
+   "cap": "יש לו גודל וכיוון, ולכן הוא וקטור, ומודדים אותו בניוטון. ניוטון אחד הוא בערך תפוח קטן שמונח על כף היד.",
+   "say": "It has a size and a direction, so it's a vector, measured in newtons. One newton is about a small apple on your hand.",
+   "voice": [
+    0.223,
+    7.964
+   ],
+   "cues": [
+    2.903,
+    4.344,
+    7.063
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 20.965,
+   "d": 6.252,
+   "cap": "כשכמה כוחות פועלים על אותו גוף, הוא מגיב רק לסכום שלהם: הכוח השקול.",
+   "say": "When several forces act on one body, it responds only to their sum: the net force.",
+   "voice": [
+    0.235,
+    5.915
+   ],
+   "cues": [
+    0.515,
+    4.375
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 27.217,
+   "d": 6.854,
+   "cap": "שני כוחות של 40 ניוטון יכולים לתת שקול של 80, של 57 או של אפס, לפי הכיוונים.",
+   "say": "Two forces of forty newtons can add up to eighty, fifty-seven, or zero, depending on their directions.",
+   "voice": [
+    0.223,
+    6.343
+   ],
+   "cues": [
+    2.743,
+    3.303,
+    4.483
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 34.071,
+   "d": 4.299,
+   "cap": "כשהשקול אפס, הכוחות מאוזנים.",
+   "say": "With a net force of zero, the forces are balanced.",
+   "voice": [
+    0.229,
+    3.249
+   ],
+   "cues": [
+    2.689
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 38.37,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 38.97,
+   "d": 5.656,
+   "cap": "ומה קורה כשהשקול אפס? הניסיון היומיומי אומר שהגוף נעצר.",
+   "say": "And when the net force is zero? Everyday experience says a body stops.",
+   "voice": [
+    0.12,
+    5.16
+   ],
+   "cues": [
+    2.3
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 44.626,
+   "d": 6.571,
+   "cap": "תנו לדיסקית אותה דחיפה על משטחים חלקים יותר ויותר, והיא מחליקה רחוק יותר בכל פעם.",
+   "say": "Give a puck the same push on smoother and smoother surfaces, and it slides farther each time.",
+   "voice": [
+    0.304,
+    6.284
+   ],
+   "cues": [
+    2.184,
+    5.184
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 51.197,
+   "d": 8.924,
+   "cap": "בלי חיכוך, המהירות שלה לא יורדת. הטיעון של גלילאו: מה שעוצר גוף מחליק הוא כוח, החיכוך.",
+   "say": "With no friction, its speed never drops. Galileo's point: what stops a sliding body is a force, friction.",
+   "voice": [
+    0.213,
+    8.293
+   ],
+   "cues": [
+    0.393,
+    3.513,
+    7.013
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 60.121,
+   "d": 9.3,
+   "cap": "ניוטון קבע זאת כחוק הראשון שלו, חוק ההתמדה: כשהשקול אפס, גוף ממשיך לנוע בקו ישר ובמהירות קבועה.",
+   "say": "Newton made it his first law, the law of inertia: with zero net force, a body keeps moving in a straight line at a constant speed.",
+   "voice": [
+    0.289,
+    8.949
+   ],
+   "cues": [
+    2.949,
+    7.089
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 69.422,
+   "d": 5.2,
+   "cap": "כוח לא נדרש כדי לנוע. הוא נדרש כדי לשנות את התנועה.",
+   "say": "A force isn't needed to keep moving. It's needed to change the motion.",
+   "voice": [
+    0.228,
+    4.348
+   ],
+   "cues": [
+    3.388
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 74.622,
+   "d": 10.154,
+   "cap": "וויאג׳ר 1 שוגרה ב-1977, ויותר מארבעים שנה שום מנוע לא דוחף אותה, אבל היא עדיין טסה במהירות של כ-17 ק״מ בשנייה.",
+   "say": "Voyager 1, launched in 1977, hasn't been pushed by an engine for over forty years, and still flies at about seventeen kilometers per second.",
+   "voice": [
+    0.308,
+    9.888
+   ],
+   "cues": [
+    4.548,
+    7.228
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 84.776,
+   "d": 5.744,
+   "cap": "בנובמבר 2026 היא הגיעה למרחק של יום אור אחד מכדור הארץ.",
+   "say": "In November 2026 it reached one light-day from the Earth.",
+   "voice": [
+    0.214,
+    4.094
+   ],
+   "cues": [
+    2.974
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 90.52,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 91.12,
+   "d": 7.176,
+   "cap": "החוק השני אומר בכמה התנועה משתנה: הכוח השקול שווה למסה כפול התאוצה.",
+   "say": "The second law says how much the motion changes: the net force equals mass times acceleration.",
+   "voice": [
+    0.12,
+    6.64
+   ],
+   "cues": [
+    4.5
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 98.296,
+   "d": 5.216,
+   "cap": "כוח כפול נותן תאוצה כפולה. מסה כפולה, והתאוצה יורדת לחצי.",
+   "say": "Double the force, and the acceleration doubles. Double the mass, and it halves.",
+   "voice": [
+    0.304,
+    4.944
+   ],
+   "cues": [
+    1.604,
+    3.584
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 103.512,
+   "d": 4.44,
+   "cap": "והתאוצה תמיד בכיוון של הכוח השקול.",
+   "say": "And the acceleration always points along the net force.",
+   "voice": [
+    0.228,
+    3.628
+   ],
+   "cues": [
+    2.288
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 107.952,
+   "d": 7.201,
+   "cap": "מנוע היונים של הגשושית Dawn דחף בכוח של 91 אלפיות ניוטון, בערך דף נייר שמונח על כף היד.",
+   "say": "The Dawn probe's ion engine pushed with ninety-one thousandths of a newton, about a sheet of paper resting on your hand.",
+   "voice": [
+    0.248,
+    6.968
+   ],
+   "cues": [
+    2.548,
+    5.248
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 115.153,
+   "d": 9.737,
+   "cap": "על חללית של יותר מטון, זה יותר מארבעה ימים מאפס ל-100 קמ״ש, אבל הוא המשיך לדחוף שנים.",
+   "say": "On a spacecraft of over a ton, that's more than four days from zero to a hundred kilometers per hour, but it kept pushing for years.",
+   "voice": [
+    0.247,
+    8.687
+   ],
+   "cues": [
+    3.107,
+    8.207
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 124.89,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 125.49,
+   "d": 9.852,
+   "cap": "החוק השלישי: כוחות באים בזוגות. אסטרונאוט דוחף תיק כלים, והתיק דוחף אותו בחזרה באותה עוצמה, בכיוון ההפוך.",
+   "say": "The third law: forces come in pairs. An astronaut pushes a tool bag away, and the bag pushes back just as hard, the opposite way.",
+   "voice": [
+    0.12,
+    9.32
+   ],
+   "cues": [
+    3.68,
+    4.26,
+    6.92
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 135.342,
+   "d": 7.584,
+   "cap": "כוחות שווים, תוצאות שונות: התיק הקל עף מהר, והאסטרונאוט הכבד נסחף לאחור לאט.",
+   "say": "Equal forces, different results: the light bag flies off fast, and the heavy astronaut drifts back slowly.",
+   "voice": [
+    0.228,
+    7.368
+   ],
+   "cues": [
+    2.968,
+    5.208
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 142.926,
+   "d": 4.377,
+   "cap": "הם לא מבטלים זה את זה, כי הם פועלים על שני גופים שונים.",
+   "say": "They don't cancel out, because they act on two different bodies.",
+   "voice": [
+    0.204,
+    3.744
+   ],
+   "cues": [
+    2.544
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 147.302,
+   "d": 7.164,
+   "cap": "כך עובד מנוע רקטי: הוא זורק גז לאחור, והגז דוחף אותו קדימה. לכן הוא פועל גם בריק.",
+   "say": "That's how a rocket works: it throws gas backward, and the gas pushes it forward. So it works in a vacuum, too.",
+   "voice": [
+    0.228,
+    6.948
+   ],
+   "cues": [
+    2.308,
+    4.568,
+    6.188
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 154.467,
+   "d": 9.993,
+   "cap": "השלב הראשון של Falcon 9 זורק בכל שנייה יותר משני טונות וחצי של גז, ונדחף בכוח של כ-7.6 מיליון ניוטון.",
+   "say": "A Falcon 9's first stage throws out over two and a half tons of gas a second, and gets pushed with about seven point six million newtons.",
+   "voice": [
+    0.223,
+    8.943
+   ],
+   "cues": [
+    2.883,
+    6.803
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 164.46,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 165.06,
+   "d": 9.581,
+   "cap": "ולבסוף, מסה ומשקל. מסה היא כמות החומר בגוף, ועד כמה קשה לשנות את התנועה שלו: זהה בכל מקום.",
+   "say": "Last, mass and weight. Mass is how much matter a body has, and how hard it is to change its motion: the same everywhere.",
+   "voice": [
+    0.12,
+    9.32
+   ],
+   "cues": [
+    4.18,
+    8.26
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 174.641,
+   "d": 11.093,
+   "cap": "משקל הוא כוח הכבידה שפועל עליו, מסה כפול g: שמונים ק״ג שוקלים 785 ניוטון על כדור הארץ, ו-130 על הירח.",
+   "say": "Weight is the pull of gravity on it, mass times g: eighty kilograms weighs seven hundred eighty-five newtons on the Earth, a hundred thirty on the Moon.",
+   "voice": [
+    0.319,
+    9.959
+   ],
+   "cues": [
+    3.259,
+    4.439,
+    9.679
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 185.734,
+   "d": 2.638,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.246,
+    2.366
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 188.372,
+   "d": 6.118,
+   "cap": "גוף מגיב לכוח השקול, וכשהשקול אפס, המהירות שלו לא משתנה.",
+   "say": "A body responds to the net force, and with zero net force its velocity doesn't change.",
+   "voice": [
+    0.228,
+    5.848
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 194.49,
+   "d": 4.404,
+   "cap": "הכוח השקול הוא מסה כפול תאוצה, בכיוון הכוח.",
+   "say": "The net force is mass times acceleration, along the force.",
+   "voice": [
+    0.27,
+    4.11
+   ],
+   "cues": []
+  },
+  {
+   "id": "e6",
+   "t": 198.894,
+   "d": 8.53,
+   "cap": "כוחות באים בזוגות שווים והפוכים, על שני גופים שונים. והמסה קבועה, אבל המשקל משתנה.",
+   "say": "Forces come in equal and opposite pairs, on two different bodies. And mass stays the same, while weight changes.",
+   "voice": [
+    0.266,
+    7.826
+   ],
+   "cues": []
+  },
+  {
+   "id": "e7",
+   "t": 207.424,
+   "d": 12.626,
+   "cap": "ובחזרה לתחנה: היא מאיצה לעבר כדור הארץ, ולכן פועל עליה כוח שקול, אבל שום דבר לא נוגע בה. מה מושך אותה? זה הנושא הבא: הכבידה.",
+   "say": "Back to the station: it accelerates toward the Earth, so a net force acts on it, yet nothing touches it. What is pulling it? That's the next topic: gravity.",
+   "voice": [
+    0.276,
+    10.576
+   ],
+   "cues": [
+    5.776,
+    7.236,
+    9.016
+   ]
+  },
+  {
+   "id": "END",
+   "t": 220.05,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)"
+}
