@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>קמפוס חלל</title>
-<meta name="claude:search" content="קמפוס חלל: אתר למידה בעברית עם קורס אפולו על לוויינות וחלל. בוחרים קורס, עוברים בין פרקים במפת שלבים, קוראים הסברים עם סימולציות אינטראקטיביות ועונים על שאלות ומבחנים. עיצוב כהה של שמי לילה עם הדגשות זהב. Space campus, satellite course, interactive lessons.">
-<meta name="claude:search" content="קמפוס חלל: פלטפורמת למידה בעברית. דף הבית עם רשימת הקורסים, ובהם קורס אפולו ללוויינות וחלל: פרקים אינטראקטיביים עם סימולציות, מבחנים וחזרות מרווחות.">
+<title>אפולו · לוויינות וחלל</title>
+<meta name="claude:search" content="אפולו: מערכת הלמידה של קורס אפולו ללוויינות וחלל, בעברית. מסלולים, סביבת החלל, חיישנים ותקשורת: פרקים עם סימולציות, מבחנים, חזרות יומיות ורצף. עיצוב כהה של שמי לילה עם הדגשות זהב.">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 /* Space Campus design tokens — taken from the campus design language (night sky, one gold light per screen).
@@ -76,7 +75,7 @@ body.gloss-open .panel-gloss,body.map-open .panel-map{visibility:visible}
   body.gloss-open .panel-gloss,body.map-open .panel-map{display:block}
   .crumbs{display:none}.topbar{justify-content:space-between}
 }
-@media (max-width:640px){.tb-btn{padding:6px 10px;font-size:13px}.brand b{display:none}#btn-pause{display:none}}
+@media (max-width:640px){.tb-btn{padding:6px 10px;font-size:13px}.brand b{display:none}.brand-sub{display:none}#btn-pause{display:none}}
 /* ---------- article ---------- */
 .chapter-kicker{color:var(--star);font-weight:700;font-size:15px;letter-spacing:.04em;margin-top:8px}
 #article h1.chapter-title{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,7vw,72px);line-height:.95;margin:4px 0 14px;text-wrap:balance}
@@ -243,6 +242,8 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
   .brand{gap:7px}.brand img{height:28px}.brand i{height:20px}
   .tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}
 }
+
+.brand-sub{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:2px;white-space:nowrap}
 
 /* Campus home page and course page. Tokens come from engine/tokens.css. */
 .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 120px}
@@ -447,120 +448,26 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 </style>
 </head>
 <body>
-<div class="gate" id="gate" style="--gate-photo:url(assets/img/israel-night-iss.jpg)">
+<div class="gate open" id="gate" style="--gate-photo:url(assets/img/israel-night-iss.jpg)">
   <div class="gate-crests"><img src="assets/img/iaf.png" alt="חיל האוויר"><i></i><img src="assets/img/space-directorate.png" alt="מנהלת החלל"></div>
-  <h1>קמפוס חלל</h1>
-  <p class="gate-tag">לומדים חלל: פרק אחרי פרק, חזרה אחרי חזרה</p>
-  <div class="gate-card"><h2>ברוך הבא</h2><button class="btn" id="gate-go" type="button">כניסה לקמפוס</button><a class="gate-alt" id="gate-video" href="apollo/index.html#video">או לצפות קודם בסרטון הפתיחה של קורס אפולו</a></div>
-  <div class="gate-note"><b>גרסת ניסיון</b>הקורסים כאן נבנו ממקורות פומביים בלבד והם בלתי מסווגים. ההתקדמות, הרצף והחזרות נשמרים בדפדפן הזה בלבד.</div>
+  <h1>אפולו</h1>
+  <p class="gate-tag">לוויינות וחלל · מערכת הלמידה של הקורס</p>
+  <div class="gate-card"><h2>ברוכים הבאים לקורס</h2><a class="btn" id="gate-go" href="apollo/index.html">כניסה לקורס</a><a class="gate-alt" id="gate-video" href="apollo/index.html#video">או לצפות קודם בסרטון הפתיחה</a></div>
+  <div class="gate-note"><b>גרסת ניסיון</b>התוכן כאן מבוסס על ספר הקורס ועל מקורות פומביים, והוא בלתי מסווג. ההתקדמות, הרצף והחזרות נשמרים בדפדפן הזה.</div>
   <span class="gate-credit">קהיר וישראל בלילה, מתחנת החלל · NASA</span>
 </div>
-<header class="topbar">
-  <a class="brand" href="index.html" aria-label="קמפוס חלל"><img src="assets/img/iaf.png" alt=""><i></i><img src="assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
-  <span class="tb-spacer"></span>
-  <nav class="tb-group" aria-label="ניווט ראשי">
-    <a class="tb-btn" id="nav-courses" href="#courses" aria-current="page">הקורסים שלי</a>
-    <a class="tb-btn" id="nav-path" href="#">המסלול</a>
-    <a class="tb-btn" id="nav-me" href="#me">אני</a>
-  </nav>
-  <span class="saved-note">נשמר בדפדפן הזה</span>
-</header>
-<main class="wrap">
-  <section id="v-courses">
-    <h1 class="page-title">הקורסים שלי</h1>
-    <div class="cgrid" id="cgrid"></div>
-  </section>
-  <section id="v-me" hidden>
-    <h1 class="page-title">אני</h1>
-    <div class="me-grid" id="me-grid"></div>
-    <p class="me-note">הנתונים נשמרים בדפדפן הזה בלבד. בפלטפורמה המלאה הם יישמרו בחשבון שלך ויהיו זמינים גם למפקד.</p>
-    <div class="demo-row" id="me-demo"></div>
-  </section>
-</main>
-<footer class="site-foot">
-  <span>גרסת עבודה · פרקים חדשים נוספים כאן אוטומטית כשהם מוכנים</span>
-  <nav aria-label="קישורים נוספים"><a href="demos/review/">דמו: חזרה יומית ורצף</a><a href="admin/">לוח בקרה לצוות</a></nav>
-</footer>
 <script type="application/json" id="home-data">
-{"courses": [{"id": "apollo", "name": "אפולו", "add": "לוויינות וחלל", "en": "Apollo", "what": "מהשאלה למה לוויין לא נופל ועד התמונה שמגיעה לתחנת הקרקע: מסלולים, סביבת החלל, חיישנים, עיבוד אותות ותמונה.", "photo": "assets/img/israel-night-iss.jpg", "photoCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA", "href": "apollo/index.html", "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true, "href": "apollo/01-orbital-mechanics/index.html"}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true, "href": "apollo/02-orbital-elements/index.html"}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true, "href": "apollo/03-ground-track-and-passes/index.html"}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true, "href": "apollo/04-orbit-types/index.html"}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": false, "href": "apollo/"}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": false, "href": "apollo/"}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": false, "href": "apollo/"}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": false, "href": "apollo/"}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": false, "href": "apollo/"}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": false, "href": "apollo/"}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": false, "href": "apollo/"}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": false, "href": "apollo/"}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": false, "href": "apollo/"}]}, {"id": "space2", "name": "הכשרת חלל", "add": "מהדורה מדויקת", "en": "Space training", "photo": "assets/img/iss-over-earth.jpg", "photoCredit": "תחנת החלל הבין־לאומית מעל כדור הארץ, 2010 · NASA", "note": "הקורס הזה קיים בגרסה הקודמת של הקמפוס. התוכן שלו עוד לא הועבר לכאן."}]}
+{"courses": [{"id": "apollo", "name": "אפולו", "add": "לוויינות וחלל", "en": "Apollo", "what": "מהשאלה למה לוויין לא נופל ועד התמונה שמגיעה לתחנת הקרקע: מסלולים, סביבת החלל, חיישנים, עיבוד אותות ותמונה.", "photo": "assets/img/israel-night-iss.jpg", "photoCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA", "href": "apollo/index.html", "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true, "href": "apollo/01-orbital-mechanics/index.html"}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true, "href": "apollo/02-orbital-elements/index.html"}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true, "href": "apollo/03-ground-track-and-passes/index.html"}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true, "href": "apollo/04-orbit-types/index.html"}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": false, "href": "apollo/"}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": false, "href": "apollo/"}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": false, "href": "apollo/"}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": false, "href": "apollo/"}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": false, "href": "apollo/"}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": false, "href": "apollo/"}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": false, "href": "apollo/"}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": false, "href": "apollo/"}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": false, "href": "apollo/"}]}]}
 </script>
 <script>
-/* Campus home page: course cards with live progress read from the browser's storage. No network. */
+/* Entrance of the Apollo course system: the gate, once per visit. After it, straight to the course page.
+   Kept as its own page so later course-wide features (course schedule and calendar, announcements) have a home. */
 (function () {
   'use strict';
-  var DATA = JSON.parse(document.getElementById('home-data').textContent), mem = {};
-  function get(key, d) { try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d; }
-  function set(key, v) { mem[key] = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
-  function el(tag, attrs, kids) {
-    var n = document.createElement(tag), k;
-    for (k in (attrs || {})) { if (k === 'html') n.innerHTML = attrs[k]; else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] != null) n.setAttribute(k, attrs[k]); }
-    [].concat(kids == null ? [] : kids).forEach(function (c) { n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
-    return n;
-  }
-  function passed(id) { var x = get('campus:' + id + ':exam', null); return !!(x && x.passed) || !!get('campus:' + id + ':rv', null); }
-  function today(cid) { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + get('campus:course:' + cid + ':dayOffset', 0); }
-  function streak(cid) {                                            /* a day counts after the day's full review session (course page) */
-    var a = get('campus:course:' + cid + ':act', { days: {}, xp: 0 }), srs = get('campus:course:' + cid + ':srs', null), saved = get('campus:course:' + cid + ':streak', null), t = today(cid), n = 0, days = 0, d;
-    if (srs && srs.days) days = Object.keys(srs.days).length;
-    if (saved && saved.day <= t) { n = saved.n; for (d = saved.day + 1; d < t; d++) { var w = ((d + 4) % 7 + 7) % 7; if (w !== 5 && w !== 6) { n = 0; break; } } }
-    return { streak: n, days: days, xp: a.xp || 0 };
-  }
-
-  /* gate */
-  var gate = document.getElementById('gate');
   var ss = null; try { ss = window.sessionStorage; } catch (e) {}
-  /* the entrance gate opens once per visit (browser session), or always with ?gate */
-  if (/[?&]gate\b/.test(location.search) || !(ss ? ss.getItem('campus:gate') : get('campus:gate', 0))) gate.classList.add('open');
-  function passGate() { set('campus:gate', 1); try { ss && ss.setItem('campus:gate', '1'); } catch (e) {} }
-  document.getElementById('gate-go').addEventListener('click', function () { passGate(); gate.classList.remove('open'); });
-  var gv = document.getElementById('gate-video'); if (gv) gv.addEventListener('click', passGate);
-
-  /* course cards */
-  var grid = document.getElementById('cgrid'), current = null;
-  DATA.courses.forEach(function (c) {
-    var live = !!c.href, chs = c.chapters || [], done = chs.filter(function (h) { return passed(h.id); }).length;
-    var next = chs.filter(function (h) { return h.built && !passed(h.id); })[0];
-    if (live && !current) current = c;
-    var img = el('span', { class: 'ccard-img', style: 'background-image:url(' + c.photo + ')' }, [el('span', { class: 'tag' }, live ? 'עכשיו' : 'בקרוב'), el('span', { class: 'ccard-cr' }, c.photoCredit || '')]);
-    var body = el('span', { class: 'ccard-b' });
-    if (c.add) body.appendChild(el('span', { class: 'ccard-add' }, c.add));
-    body.appendChild(el('span', { class: 'ccard-n' }, c.name));
-    if (c.what) body.appendChild(el('p', { class: 'ccard-what' }, c.what));
-    if (live) {
-      var dots = el('span', { class: 'dots' });
-      chs.forEach(function (h) { dots.appendChild(el('i', { class: passed(h.id) ? 'done' : (next && h.id === next.id ? 'cur' : ''), title: 'פרק ' + h.n })); });
-      body.appendChild(dots);
-      body.appendChild(el('span', { class: 'ccard-p', html: '<b>' + chs.length + '</b> פרקים · <b>' + done + '</b> הושלמו · ' + chs.filter(function (h) { return h.built; }).length + ' זמינים' }));
-      if (next) body.appendChild(el('span', { class: 'ccard-next' }, [el('small', {}, 'הבא'), 'פרק ' + next.n + ': ' + next.title]));
-      body.appendChild(el('span', { class: 'ccard-go' }, done || get('campus:course:' + c.id + ':last', null) ? 'להמשיך ←' : 'להתחיל ←'));
-    } else body.appendChild(el('span', { class: 'ccard-p' }, c.note || 'התוכן של הקורס הזה עוד לא הועבר לכאן.'));
-    grid.appendChild(el(live ? 'a' : 'div', { class: 'ccard' + (live ? ' cur' : ' locked'), href: live ? c.href : null }, [img, body]));
-  });
-  var navPath = document.getElementById('nav-path');
-  if (current) navPath.href = current.href; else navPath.style.display = 'none';
-
-  /* "me" view */
-  function drawMe() {
-    var box = document.getElementById('me-grid'), cid = current ? current.id : 'apollo', s = streak(cid);
-    var done = current ? current.chapters.filter(function (h) { return passed(h.id); }).length : 0;
-    box.innerHTML = '';
-    [[s.streak, 'ימי רצף'], [s.days, 'ימי למידה בסך הכול'], [s.xp, 'נקודות'], [done, 'פרקים שעברת']].forEach(function (r) { box.appendChild(el('div', { class: 'card stat' }, [el('b', {}, String(r[0])), el('span', {}, r[1])])); });
-    var demo = document.getElementById('me-demo'); demo.innerHTML = 'איפוס: ';
-    var armed = false, b = el('button', { class: 'sim-btn', type: 'button', onclick: function () {
-      if (!armed) { armed = true; b.textContent = 'לחיצה נוספת מוחקת את כל ההתקדמות בדפדפן הזה'; return; }
-      try { Object.keys(localStorage).filter(function (k) { return k.indexOf('campus:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
-      location.reload();
-    } }, 'מחיקת ההתקדמות שלי');
-    demo.appendChild(b);
-  }
-  function route() {
-    var me = location.hash === '#me';
-    document.getElementById('v-me').hidden = !me; document.getElementById('v-courses').hidden = me;
-    document.getElementById('nav-me')[me ? 'setAttribute' : 'removeAttribute']('aria-current', 'page');
-    document.getElementById('nav-courses')[me ? 'removeAttribute' : 'setAttribute']('aria-current', 'page');
-    if (me) drawMe();
-  }
-  window.addEventListener('hashchange', route); route();
+  function pass() { try { ss && ss.setItem('apollo:gate', '1'); } catch (e) {} }
+  if (!/[?&]gate\b/.test(location.search) && ss && ss.getItem('apollo:gate')) { location.replace('apollo/index.html' + location.hash); return; }
+  ['gate-go', 'gate-video'].forEach(function (id) { var a = document.getElementById(id); if (a) a.addEventListener('click', pass); });
 })();
 
 </script>

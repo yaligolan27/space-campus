@@ -1,4 +1,4 @@
-// לוח הבקרה למפתחים של קמפוס חלל.
+// לוח הבקרה למפתחים של מערכת קורס אפולו.
 // ארבעה מסכים קצרים: סקירה, קורס, לומדים (עם עמוד לכל חניך), תקינות.
 // הנתונים מגיעים משלוש פונקציות בבאקאנד שעונות רק למנהל פעיל:
 //   campus.admin_dashboard, campus.admin_user, campus.admin_health.
@@ -686,7 +686,7 @@
   function showError(err) {
     var code = err && err.code, msg = (err && err.message) || String(err);
     if (code === '42501' || /admin only|permission denied/i.test(msg))
-      return gate('אין הרשאה', 'החשבון ' + ((state.me && state.me.email) || '') + ' אינו מנהל פעיל בקמפוס. לוח הבקרה פתוח למנהלים בלבד.', signOutBtn('יציאה והחלפת חשבון'));
+      return gate('אין הרשאה', 'החשבון ' + ((state.me && state.me.email) || '') + ' אינו מנהל פעיל במערכת. לוח הבקרה פתוח למנהלים בלבד.', signOutBtn('יציאה והחלפת חשבון'));
     if (code === 'PGRST106' || /schema must be one of/i.test(msg))
       return gate('נדרשת הגדרה', 'הסכמה campus עוד לא נחשפה ל-API של Supabase. צריך להוסיף אותה תחת Project Settings ← Data API ← Exposed schemas.', retryBtn(), msg);
     if (code === 'PGRST202' || /could not find the function/i.test(msg))
