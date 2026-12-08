@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · {{COURSE}} · קמפוס חלל</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="brand" href="{{ROOT}}index.html" aria-label="קמפוס חלל, לדף הבית"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
+  <h1 class="crumbs"><a href="{{COURSE_HREF}}">{{COURSE}}</a> › <strong>{{KICKER}}{{TITLE}}</strong></h1>
+  <div class="tb-group">
+    <button class="tb-btn" id="btn-map" type="button">מפת הפרק</button>
+    <button class="tb-btn" id="btn-gloss" type="button">מילון ונוסחאות</button>
+    <button class="tb-btn" id="btn-review" type="button">חזרות</button>
+    <button class="tb-btn" id="btn-pause" type="button">השהה אנימציות</button>
+  </div>
+</header>
+<div class="layout">
+  <aside class="panel panel-gloss" aria-label="מילון מונחים ונוסחאות">
+    <h2>מילון ונוסחאות</h2>
+    <div class="gl-tools">
+      <input id="gl-search" type="search" placeholder="חיפוש מונח" aria-label="חיפוש במילון">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">הכול</button>
+      <button class="chip" type="button" data-f="term" aria-pressed="false">מונחים</button>
+      <button class="chip" type="button" data-f="formula" aria-pressed="false">נוסחאות</button>
+    </div>
+    <div id="gl-list"></div>
+  </aside>
+  <main id="article">
+{{CONTENT}}
+  </main>
+  <aside class="panel panel-map" aria-label="מפת הפרק">
+    <h2>מפת הפרק</h2>
+    <nav class="map-tree" id="map-tree"></nav>
+  </aside>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="modal-card"></div></div>
+<script type="application/json" id="chapter-data">
+{{DATA}}
+</script>
+<script>
+{{ENGINE}}
+</script>
+<script>
+{{SIMS}}
+</script>
+<script>Campus.start();</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>לוח בקרה · קמפוס חלל</title>
+<!-- הגופנים של הקמפוס (מגיעים עם קוד האתר). בלעדיהם הדף נופל לגופני המערכת. -->
+<link rel="stylesheet" href="../campus/assets/fonts/fonts.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- מסך כניסה / אין הרשאה / תקלה בחיבור -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <p class="gate-kicker">קמפוס חלל</p>
+    <h1 id="gate-title">לוח בקרה</h1>
+    <p id="gate-text">הכניסה למנהלי המערכת בלבד.</p>
+    <div class="gate-actions" id="gate-actions"></div>
+    <p class="gate-fine" id="gate-fine"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="לוח הבקרה של קמפוס חלל"><b>קמפוס חלל</b><i></i><span>לוח בקרה</span></a>
+    <nav class="tb-group" id="tabs" aria-label="מסכים">
+      <a class="tb-btn" href="#overview" data-tab="overview">סקירה</a>
+      <a class="tb-btn" href="#course" data-tab="course">קורס</a>
+      <a class="tb-btn" href="#learners" data-tab="learners">לומדים</a>
+      <a class="tb-btn" href="#health" data-tab="health">תקינות <span class="tb-badge" id="health-badge" hidden></span></a>
+    </nav>
+    <span class="tb-spacer"></span>
+    <span class="updated" id="updated"></span>
+    <button class="btn ghost sm" type="button" id="refresh">רענון</button>
+    <span class="who" id="who"></span>
+    <button class="btn ghost sm" type="button" id="signout" hidden>יציאה</button>
+  </header>
+
+  <div class="demo-banner" id="demo-banner" hidden>
+    <b>נתוני הדגמה.</b> המספרים והשמות כאן מומצאים, כדי להראות איך הלוח נראה. אחרי החיבור לבאקאנד יוצגו כאן הנתונים האמיתיים.
+  </div>
+
+  <main class="wrap">
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="vendor/supabase.js"></script>
+<!-- הגדרות החיבור: קודם הקובץ המשותף של האתר (אם קיים), ואז הקובץ המקומי כגיבוי -->
+<script src="../campus/config.js" onerror="void 0"></script>
+<script src="config.js"></script>
+<script src="demo.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

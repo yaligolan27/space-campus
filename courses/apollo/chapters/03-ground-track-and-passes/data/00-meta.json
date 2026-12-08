@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "id": "apollo-03",
+    "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות",
+    "guiding_question": "מתי הלוויין עובר מעליי, ולכמה זמן?",
+    "version": "1.0",
+    "video_language": { "narration": "en", "labels": "en", "captions": "he" }
+  },
+  "objectives": [
+    "להגדיר נדיר, זניט, נקודת תת-לוויין וזווית off-nadir, ולהבדיל בין ה'למטה' של הלוויין ל'למעלה' של הצופה",
+    "להסביר מהי עקבת קרקע, למה היא נראית כגל על מפה שטוחה, ולקבוע מהנטייה לאילו קווי רוחב הלוויין מגיע",
+    "לחשב בכמה מעלות ובכמה קילומטרים זזה העקבה מערבה בכל הקפה, מזמן המחזור ומהיממה הכוכבית",
+    "להעריך את גודל תחום הכיסוי של לוויין מגובהו, ולהסביר איך זווית הגבהה מינימלית מקטינה אותו",
+    "לתאר חליפה: מה קובע את משכה ואת גובה השיא שלה, ואיך משתנה הטווח לאורכה",
+    "להסביר למה חליפות באות בסדרות, ולחזות איך גובה, נטייה ומיקום התחנה משנים את מספר החליפות ביממה",
+    "להסביר מהם יום ולילה לווייני, איך אורך הליקוי תלוי בגובה ובכיוון השמש, ולהבדיל בין תאורת הלוויין לתאורת הקרקע",
+    "להסביר למה שעת החליפות נודדת מיום ליום, ומהן תקופת חושך, תקופת אור ותקופת שיא אור"
+  ],
+  "sources": [
+    { "id": "s-book", "title": "ספר הקורס, סעיפים 2.1, 2.2.3, 2.3.1, 2.3.2 ופרקי השאלות", "tier": 1, "role": "base" },
+    { "id": "s-const", "title": "קבועים משותפים של הקורס (WGS-84, IERS)", "tier": 1, "role": "facts" },
+    { "id": "s-wertz", "title": "Wertz, Larson: Space Mission Analysis and Design, פרק 5", "tier": 1, "role": "facts" },
+    { "id": "s-vallado", "title": "Vallado: Fundamentals of Astrodynamics and Applications", "tier": 1, "role": "facts" },
+    { "id": "s-sellers", "title": "Sellers: Understanding Space, פרק 5", "tier": 1, "role": "teaching" },
+    { "id": "s-curtis", "title": "Curtis: Orbital Mechanics for Engineering Students, פרק 4", "tier": 1, "role": "facts" },
+    { "id": "s-nasa-eol", "title": "NASA JSC: Space Station Orbit Tutorial", "tier": 1, "role": "teaching" },
+    { "id": "s-nasa-spot", "title": "NASA: Spot the Station, Frequently Asked Questions", "tier": 1, "role": "misconceptions" },
+    { "id": "s-nasa-catalog", "title": "NASA Earth Observatory: Catalog of Earth Satellite Orbits", "tier": 1, "role": "teaching" },
+    { "id": "s-esa-s2", "title": "ESA / Copernicus SentiWiki: S2 Mission", "tier": 1, "role": "facts" },
+    { "id": "s-usgs-l9", "title": "USGS: Landsat 9", "tier": 1, "role": "facts" },
+    { "id": "s-gpsgov", "title": "GPS.gov: Space Segment", "tier": 1, "role": "facts" },
+    { "id": "s-noaa-goes", "title": "NOAA OSPO: GOES Eclipse Schedule", "tier": 1, "role": "facts" },
+    { "id": "s-esa-svalbard", "title": "ESA: KSAT ground station in Svalbard", "tier": 1, "role": "facts" },
+    { "id": "s-esa-beta", "title": "ESA: Bathed in sunlight (2026)", "tier": 1, "role": "facts" },
+    { "id": "s-aws-mask", "title": "AWS Ground Station: site masks", "tier": 2, "role": "facts" },
+    { "id": "s-planetary-geo", "title": "The Planetary Society: Coverage of a geostationary satellite", "tier": 2, "role": "visual" },
+    { "id": "s-ne", "title": "Natural Earth: 1:110m land (נחלת הכלל)", "tier": 2, "role": "visual" }
+  ],
+  "videos": {
+    "opening": { "title": "סרטון פתיחה: מתי הלוויין עובר מעליי?", "minutes": 4, "outline": "נקודת אור חוצה את שמי הערב בארבע דקות ונעלמת; למה היא לא חוזרת באותו מקום אחרי שעה וחצי, ומה צריך לדעת כדי לחזות את המעבר הבא." },
+    "t1": { "title": "סיכום נושא 1: נדיר, זניט ועקבת הקרקע", "minutes": 4, "outline": "מהקו שיורד מהלוויין אל הקרקע ועד הגל שעל המפה: למה מעגל נראה כגל, ואיך הנטייה קובעת את קווי הרוחב." },
+    "t2": { "title": "סיכום נושא 2: סיבוב כדור הארץ והזזת העקבה", "minutes": 4, "outline": "המסלול עומד והקרקע בורחת מזרחה: 23 מעלות מערבה בכל הקפה, 15.5 הקפות ביממה, ומה קורה ב-GPS ובמסלול גאוסטציונרי." },
+    "t3": { "title": "סיכום נושא 3: תחום הכיסוי וזווית ההגבהה", "minutes": 4, "outline": "האופק של הלוויין כעיגול על הקרקע, זווית ההגבהה שרואה הצופה, ולמה חמש עד עשר מעלות מעל האופק משנות כל כך הרבה." },
+    "t4": { "title": "סיכום נושא 4: חליפה, דממה ויעף", "minutes": 5, "outline": "עשר דקות של קשר מתוך תשעים ושלוש, מסלול הלוויין בשמיים, הטווח שמשתנה פי חמישה, וסדרות של חליפות עם דממה ארוכה ביניהן." },
+    "t5": { "title": "סיכום נושא 5: יום ולילה לווייני ותקופות אור", "minutes": 5, "outline": "הצל של כדור הארץ, לילה של 36 דקות בכל הקפה, למה רואים לוויינים רק בדמדומים, ואיך שעת החליפות נודדת לאורך חודשיים." },
+    "summary": { "title": "סיכום הפרק: מהמסלול אל לוח החליפות", "minutes": 5, "outline": "כל השרשרת בחמש דקות: עקבה, הזזה מערבה, עיגול הכיסוי, חליפות וסדרות, ואור וחושך, עד תשובה מלאה לשאלה מתי ולכמה זמן." }
+  },
+  "exam": { "title": "מבחן מסכם: המסלול ביחס לקרקע", "count": 20, "minutes": 30, "pass": 0.7 }
+}

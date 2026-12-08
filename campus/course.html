@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · קמפוס חלל</title>
+<meta name="claude:search" content="דף הקורס {{TITLE}} בקמפוס חלל: מפת שלבים של כל הפרקים, המשך מהמקום שבו עצרת, רצף יומי, חזרות מרווחות וסרטון פתיחה. דף בעברית.">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ROOT}}index.html" aria-label="קמפוס חלל, לדף הבית"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" href="{{ROOT}}index.html">הקורסים שלי</a>
+    <a class="tb-btn" href="#" aria-current="page">המסלול</a>
+    <a class="tb-btn" href="{{ROOT}}index.html#me">אני</a>
+  </nav>
+  <span class="saved-note">נשמר בדפדפן הזה</span>
+</header>
+<main class="wrap" id="course"></main>
+<div id="tip" role="tooltip"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="modal-card"></div></div>
+<script src="course-data.js"></script>
+<script>
+{{ENGINE}}
+</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

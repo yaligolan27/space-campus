@@ -1,0 +1,539 @@
+/* Campus chapter engine — map, glossary, tooltips, simulations, questions, quizzes, exam, spaced review.
+   No external dependencies and no network requests, so the page also runs on closed networks.
+   Forked from the space-campus-chapter-builder skill template (assets/template/campus.js). The simulation API is unchanged.
+   Added here: campus theme hooks, course-level state (day counter, activity log for the streak, XP), last-position memory,
+   chapter navigation, video posters/captions, and a small public API so the course page can reuse the question renderer. */
+window.Campus = (function () {
+  'use strict';
+  var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
+  var paused = false, clock = 0, lastTs = 0;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag), k;
+    for (k in (attrs || {})) {
+      if (k === 'html') n.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    }
+    [].concat(kids == null ? [] : kids).forEach(function (c) { n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---------- storage: browser storage can be missing or throw, so everything falls back to memory ---------- */
+  var mem = {};
+  function skey(k) { return 'campus:' + ((DATA.meta && DATA.meta.id) || 'chapter') + ':' + k; }
+  function rawGet(key, d) { try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d; }
+  function rawSet(key, v) { mem[key] = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  var store = { get: function (k, d) { return rawGet(skey(k), d); }, set: function (k, v) { rawSet(skey(k), v); } };
+  /* Course-level state is shared by every chapter of the course and by the course page. */
+  function ckey(k) { return 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':' + k; }
+  var cstore = { get: function (k, d) { return rawGet(ckey(k), d); }, set: function (k, v) { rawSet(ckey(k), v); } };
+  /* pts feed the daily streak (a day counts from 3 points: one finished session, or three answered checks). Only retrieval earns points. */
+  function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
+
+  /* ---------- simulation API ---------- */
+  function makeApi(host) {
+    var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
+    host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
+    var rec = { visible: true, loops: [] }, redraw = null, stateFns = [];
+    live.push(rec);
+    var api = {
+      host: host, colors: colors, fonts: FONTS, rec: rec,
+      /* aspect = height / width. Returns {el, ctx, w, h}; w and h are CSS pixels and stay current after resize. */
+      canvas: function (aspect) {
+        var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0 };
+        stage.appendChild(c);
+        function fit() {
+          var w = stage.clientWidth || 600, h = Math.round(w * (aspect || 0.56)), d = window.devicePixelRatio || 1;
+          c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
+          ctx.setTransform(d, 0, 0, d, 0, 0); info.w = w; info.h = h; if (redraw) redraw();
+        }
+        fit(); window.addEventListener('resize', fit); info.fit = fit; return info;
+      },
+      onDraw: function (fn) { redraw = fn; fn(); },
+      redraw: function () { if (redraw) redraw(); },
+      slider: function (o) {
+        var id = 'ctl' + (++uid);
+        /* log: true spreads a wide range (say 200 to 400,000 km) evenly over the track. value, set() and onInput still speak real units. */
+        var LOG = !!o.log && o.min > 0, K = LOG ? Math.log(o.max / o.min) : 0;
+        function toV(x) { return LOG ? o.min * Math.exp(K * x / 1000) : x; }
+        function fromV(v) { return LOG ? 1000 * Math.log(Math.max(o.min, Math.min(o.max, v)) / o.min) / K : v; }
+        var input = el('input', { type: 'range', id: id, min: LOG ? 0 : o.min, max: LOG ? 1000 : o.max, step: LOG ? 1 : (o.step || 'any'), value: fromV(o.value), dir: 'ltr' });
+        var out = el('output', { class: 'ctl-val', for: id });
+        function show(v) {
+          var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
+          out.textContent = '';
+          if (u && HEB.test(u) && !HEB.test(s)) { out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s)); out.appendChild(document.createTextNode((/^[°%]/.test(u) ? '' : ' ') + u)); }
+          else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
+        }
+        function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
+        function fire() { show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
+        input.addEventListener('input', fire);
+        controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
+        show(cur());
+        return { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
+      },
+      /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
+      choice: function (o) {
+        var wrap = el('div', { class: 'ctl-choice', role: 'group', 'aria-label': o.label || '' }), now = o.value, btns = [];
+        if (o.label) wrap.appendChild(el('span', { class: 'ctl-name' }, o.label));
+        function paint() { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b._v === now)); }); }
+        (o.options || []).forEach(function (op) {
+          var b = el('button', { class: 'sim-btn', type: 'button' }, op.label); b._v = op.value;
+          b.addEventListener('click', function () { now = op.value; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); });
+          btns.push(b); wrap.appendChild(b);
+        });
+        paint(); controls.appendChild(wrap);
+        return { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
+      },
+      toggle: function (o) {
+        var on = !!o.value, b = el('button', { class: 'sim-btn', type: 'button', 'aria-pressed': String(on) }, o.label);
+        b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); });
+        controls.appendChild(b);
+        return { get value() { return on; }, set: function (v) { on = !!v; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); } };
+      },
+      button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { fn(); if (redraw) redraw(); }); controls.appendChild(b); return b; },
+      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { r.innerHTML = html; } }; },
+      note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
+      /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
+      loop: function (fn) { rec.loops.push(fn); },
+      /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas. */
+      drag: function (cv, h) {
+        var active = false;
+        function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        cv.el.addEventListener('pointerdown', function (e) { var p = pos(e); if (!h.start || h.start(p[0], p[1])) { active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); } });
+        cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
+        ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+      },
+      /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
+      onState: function (fn) { stateFns.push(fn); },
+      setState: function (s) { stateFns.forEach(function (f) { f(s); }); if (redraw) redraw(); },
+      /* Orthographic 3D helper. p=[x,y,z] with z up; view={yaw,pitch,scale,cx,cy}. Returns screen x,y and depth d (larger = farther). */
+      project: function (p, v) {
+        var cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+        var x = p[0] * cy - p[1] * sy, y = p[0] * sy + p[1] * cy, z = p[2];
+        return { x: v.cx + v.scale * x, y: v.cy - v.scale * (y * sp + z * cp), d: y * cp - z * sp };
+      }
+    };
+    return api;
+  }
+  var HEB = /[\u0590-\u05FF]/;
+  /* Canvas text: label = Hebrew words, num = digits, sym = math symbols (r, v, Δv). */
+  var FONTS = { label: '600 14px "Noto Sans Hebrew", sans-serif', num: '500 18px "Handjet", monospace', sym: 'italic 600 19px "STIX Two Text", "STIX Two Math", serif' };
+  var allApis = [];
+  /* Canvas text drawn before a web font arrives stays in the fallback font, so redraw everything once the fonts are in. */
+  function fontsThenRedraw() {
+    if (!document.fonts || !document.fonts.load) return;
+    var jobs = [FONTS.label, FONTS.num, FONTS.sym].map(function (f) { return document.fonts.load(f, 'aא1Δ').catch(function () {}); });
+    Promise.all(jobs).then(function () { allApis.forEach(function (a) { try { a.redraw(); } catch (e) {} }); });
+  }
+  function mountInto(host, def, id) {
+    var api = makeApi(host);
+    allApis.push(api);
+    try { def(host, api); } catch (e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
+    return api;
+  }
+  function mountSim(fig) {
+    if (fig._api || fig._tried) return fig._api;
+    fig._tried = true;
+    var id = fig.dataset.sim, def = simDefs[id];
+    if (!def) { fig.insertBefore(el('div', { class: 'sim-missing' }, 'סימולציה חסרה: ' + id), fig.firstChild); return null; }
+    fig._api = simApis[id] = mountInto(fig, def, id);
+    return fig._api;
+  }
+  function watch(node, onShow) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) onShow(e.target); if (e.target._api) e.target._api.rec.visible = e.isIntersecting; }); }, { rootMargin: '250px' });
+    io.observe(node);
+  }
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
+    if (!paused) { clock += dt; live.forEach(function (r) { if (r.visible) r.loops.forEach(function (fn) { fn(dt, clock); }); }); }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- navigation ---------- */
+  function goTo(anchor) {
+    var t = document.getElementById(anchor); if (!t) return;
+    if (window.innerWidth <= 1180) document.body.classList.remove('map-open', 'gloss-open');
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+  }
+  var tip;
+  function showTip(target, html) {
+    tip.innerHTML = html; tip.style.display = 'block';
+    var r = target.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width / 2 - tw / 2));
+    var y = r.top - th - 10; if (y < 60) y = r.bottom + 10;
+    tip.style.left = (x + window.scrollX) + 'px'; tip.style.top = (y + window.scrollY) + 'px';
+  }
+  function hideTip() { tip.style.display = 'none'; }
+  function hover(node, html) {
+    node.addEventListener('mouseenter', function () { showTip(node, typeof html === 'function' ? html() : html); });
+    node.addEventListener('focus', function () { showTip(node, typeof html === 'function' ? html() : html); });
+    node.addEventListener('mouseleave', hideTip); node.addEventListener('blur', hideTip);
+  }
+
+  /* ---------- chapter map ---------- */
+  var mapNodes = [], lastAnchor = null;
+  function buildMap() {
+    var box = $('#map-tree'); if (!box || !DATA.map) return;
+    function branch(items, lvl) {
+      var ul = el('ul');
+      (items || []).forEach(function (n) {
+        var li = el('li', { class: 'lvl-' + lvl + (lvl > 1 ? ' closed' : '') }), kids = n.children && n.children.length;
+        var tw = el('button', { class: 'tw', type: 'button', 'aria-label': 'פתח או סגור' }, kids ? (lvl > 1 ? '◂' : '▾') : '·');
+        var a = el('a', { href: '#' + n.anchor }, n.title);
+        a.addEventListener('click', function (e) { e.preventDefault(); goTo(n.anchor); });
+        if (n.summary) hover(a, '<b>' + n.title + '</b><br>' + n.summary + '<span class="hint">לחיצה מקפיצה להסבר</span>');
+        var row = el('div', { class: 'node' }, [tw, a]);
+        li.appendChild(row);
+        if (kids) { li.appendChild(branch(n.children, lvl + 1)); tw.addEventListener('click', function () { li.classList.toggle('closed'); tw.textContent = li.classList.contains('closed') ? '◂' : '▾'; }); }
+        mapNodes.push({ anchor: n.anchor, row: row, li: li, id: n.id, title: n.title });
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+    box.appendChild(branch(DATA.map.children, 1));
+    markDone();
+    var ticking = false;
+    window.addEventListener('scroll', function () { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; spy(); }); }, { passive: true });
+    spy();
+  }
+  function spy() {
+    var best = null;
+    mapNodes.forEach(function (n) { var t = document.getElementById(n.anchor); if (t && t.getBoundingClientRect().top < 140) best = n; n.row.classList.remove('current'); });
+    if (best) best.row.classList.add('current');
+    if (best && best.anchor !== lastAnchor) { lastAnchor = best.anchor; store.set('pos', { anchor: best.anchor, title: best.title, t: Date.now() }); cstore.set('last', { chapter: DATA.meta && DATA.meta.id, t: Date.now() }); }
+    var h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    var bar = $('#progress'); if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+  }
+  function markDone() { var done = store.get('done', {}); mapNodes.forEach(function (n) { n.row.classList.toggle('done', !!done[n.id]); }); }
+
+  /* ---------- glossary ---------- */
+  var glFilter = 'all';
+  function buildGlossary() {
+    var list = $('#gl-list'); if (!list) return;
+    (DATA.glossary || []).forEach(function (g) {
+      var card = el('div', { class: 'gl-entry', id: 'gl-' + g.id, 'data-type': g.type || 'term' });
+      card.appendChild(el('div', {}, [el('span', { class: 'gl-he' }, g.he), document.createTextNode(' '), el('span', { class: 'gl-en' }, g.en || '')]));
+      card.appendChild(el('p', { html: g.long || g.short || '' }));
+      if (g.formula) card.appendChild(el('div', { class: 'formula', html: g.formula }));
+      if (g.symbols) card.appendChild(el('ul', { class: 'gl-syms' }, g.symbols.map(function (s) { return el('li', { html: s }); })));
+      if (g.viz && glossDefs[g.viz]) {
+        var v = el('div', { class: 'gl-viz' }); card.appendChild(v);
+        watch(v, function (node) { if (!node._api) node._api = mountInto(node, glossDefs[g.viz], g.viz); });
+      }
+      var links = el('div', { class: 'gl-links' });
+      if (g.anchor) links.appendChild(el('a', { onclick: function () { goTo(g.anchor); } }, 'איפה זה מוסבר ←'));
+      (g.related || []).forEach(function (r) { var o = glossById(r); if (o) links.appendChild(el('a', { onclick: function () { openGloss(r); } }, o.he)); });
+      card.appendChild(links); list.appendChild(card);
+    });
+    $('#gl-search').addEventListener('input', filterGloss);
+    $$('.gl-tools .chip').forEach(function (c) { c.addEventListener('click', function () { glFilter = c.dataset.f; $$('.gl-tools .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); filterGloss(); }); });
+  }
+  function glossById(id) { return (DATA.glossary || []).filter(function (g) { return g.id === id; })[0]; }
+  function filterGloss() {
+    var q = $('#gl-search').value.trim().toLowerCase();
+    (DATA.glossary || []).forEach(function (g) {
+      var card = document.getElementById('gl-' + g.id), text = (g.he + ' ' + (g.en || '') + ' ' + (g.short || '')).toLowerCase();
+      var typeOk = glFilter === 'all' || (g.type || 'term') === glFilter;
+      card.style.display = typeOk && (!q || text.indexOf(q) >= 0) ? '' : 'none';
+    });
+  }
+  function openGloss(id) {
+    document.body.classList.add('gloss-open'); syncButtons();
+    $('#gl-search').value = ''; glFilter = 'all'; $$('.gl-tools .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.f === 'all')); }); filterGloss();
+    var card = document.getElementById('gl-' + id); if (!card) return;
+    $$('.gl-entry.hit').forEach(function (c) { c.classList.remove('hit'); });
+    card.classList.add('hit'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function wireTerms() {
+    $$('.term[data-term]').forEach(function (t) {
+      var g = glossById(t.dataset.term); if (!g) return;
+      t.setAttribute('tabindex', '0'); t.setAttribute('role', 'button');
+      hover(t, '<b>' + g.he + '</b>' + (g.en ? ' · <span dir="ltr">' + g.en + '</span>' : '') + '<br>' + (g.short || '') + '<span class="hint">לחיצה פותחת את המונח במילון, עם המחשה</span>');
+      t.addEventListener('click', function () { hideTip(); openGloss(g.id); });
+      t.addEventListener('keydown', function (e) { if (e.key === 'Enter') openGloss(g.id); });
+    });
+  }
+
+  /* ---------- questions ---------- */
+  function pickVariant(q) { if (q.variants && q.variants.length) { var all = [q].concat(q.variants), v = all[Math.floor(Math.random() * all.length)]; var o = {}; for (var k in q) o[k] = q[k]; for (k in v) o[k] = v[k]; return o; } return q; }
+  /* mode 'instant': feedback right away (inline checks, topic quizzes, reviews). mode 'exam': only records the choice.
+     done(correct, detail) fires once the learner has committed an answer. */
+  function renderQuestion(id, mode, done, kicker) {
+    var base = typeof id === 'string' ? (DATA.questions || {})[id] : id;
+    if (!base) return el('div', { class: 'q' }, 'שאלה חסרה: ' + id);
+    var q = pickVariant(base), box = el('div', { class: 'q' + (q.type === 'predict' ? ' predict' : '') });
+    box.appendChild(el('div', { class: 'q-kicker' }, kicker || (q.type === 'predict' ? 'נחש לפני שמנסים' : 'בדיקת הבנה')));
+    box.appendChild(el('div', { class: 'q-prompt', html: q.prompt }));
+    var fb = el('div', { class: 'q-fb', 'aria-live': 'polite' }), answered = false;
+    function finish(correct, why) {
+      answered = true;
+      if (mode !== 'exam') {
+        var back = (!correct && q.anchor && q.type !== 'predict') ? (q._href ? ' <a href="' + q._href + '#' + q.anchor + '">להסבר בפרק ←</a>' : ' <a href="#' + q.anchor + '" data-go="' + q.anchor + '">חזרה להסבר ←</a>') : '';
+        var head = q.type === 'predict' ? '<span class="ok">עכשיו נסה בסימולציה.</span> ' : (correct ? '<span class="ok">נכון.</span> ' : '<span class="no">לא מדויק.</span> ');
+        fb.innerHTML = head + (why || '') + (q.explanation ? ' ' + q.explanation : '') + back;
+        var go = $('[data-go]', fb); if (go) go.addEventListener('click', function (e) { e.preventDefault(); goTo(go.dataset.go); });
+      }
+      if (done) done(correct, q);
+    }
+    if (q.type === 'numeric') {
+      var inp = el('input', { type: 'number', step: 'any', dir: 'ltr', 'aria-label': 'תשובה מספרית' }), go = el('button', { class: 'btn', type: 'button' }, 'בדוק');
+      box.appendChild(el('div', { class: 'q-row' }, [inp, document.createTextNode(q.unit || ''), go]));
+      var check = function () {
+        if (inp.value === '') return; var x = +inp.value, tol = q.tolerance != null ? q.tolerance : Math.abs(q.answer) * 0.05, ok = Math.abs(x - q.answer) <= tol;
+        if (mode === 'exam') { box._value = ok; return; }
+        inp.disabled = go.disabled = true; finish(ok, 'התשובה: ' + q.answer + ' ' + (q.unit || '') + '.');
+      };
+      go.addEventListener('click', check);
+      if (mode === 'exam') { go.remove(); inp.addEventListener('input', check); }
+    } else if (q.type === 'open') {
+      var ta = el('textarea', { rows: 3, placeholder: 'כתוב במילים שלך, ואז השווה לתשובה לדוגמה' }), show = el('button', { class: 'btn ghost', type: 'button' }, 'הצג תשובה לדוגמה');
+      box.appendChild(ta); box.appendChild(el('div', { class: 'q-row', style: 'margin-top:8px' }, [show]));
+      show.addEventListener('click', function () {
+        show.disabled = true; fb.innerHTML = '<b>תשובה לדוגמה:</b> ' + q.model + (q.selfCheck && q.selfCheck.length ? '<ul class="self-check">' + q.selfCheck.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '<div class="q-row" style="margin-top:8px"><span>איך יצא לך?</span></div>';
+        [['ידעתי', true], ['חלקית', false], ['לא ידעתי', false]].forEach(function (r) { fb.lastChild.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!answered) { answered = true; if (done) done(r[1], q); fb.lastChild.innerHTML = 'נרשם: ' + r[0]; } } }, r[0])); });
+      });
+    } else {
+      var opts = el('div', { class: 'q-opts' }), items = q.keepOrder ? q.options : shuffle(q.options);
+      items.forEach(function (o) {
+        var b = el('button', { class: 'q-opt', type: 'button', html: o.text });
+        b.addEventListener('click', function () {
+          if (mode === 'exam') { $$('.q-opt', opts).forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); box._value = !!o.correct; return; }
+          if (answered) return;
+          $$('.q-opt', opts).forEach(function (x, i) { x.disabled = true; if (q.type !== 'predict' && items[i].correct) x.classList.add('right'); });
+          if (q.type === 'predict') b.classList.add('sel'); else if (!o.correct) b.classList.add('wrong');
+          finish(!!o.correct, o.why || '');
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+    }
+    box.appendChild(fb); box._q = q;
+    return box;
+  }
+  function wireChecks() {
+    var answered = store.get('checks', {});
+    $$('.check[data-q]').forEach(function (slot) {
+      var id = slot.dataset.q;
+      slot.appendChild(renderQuestion(id, 'instant', function (ok, q) { if (!answered[id] && q.type !== 'predict') bump(1, ok ? 10 : 5); answered[id] = 1; store.set('checks', answered); unlock(id); }));
+    });
+    $$('figure.sim[data-locked-by]').forEach(function (f) { if (!answered[f.dataset.lockedBy]) f.classList.add('locked'); });
+    function unlock(id) { $$('figure.sim[data-locked-by="' + id + '"]').forEach(function (f) { f.classList.remove('locked'); }); }
+  }
+
+  /* ---------- topic quiz ---------- */
+  function wireQuizzes() {
+    $$('.quiz[data-quiz]').forEach(function (box) {
+      var id = box.dataset.quiz, z = (DATA.quizzes || {})[id]; if (!z) { box.textContent = 'מבחן חסר: ' + id; return; }
+      var pass = z.pass || 0.8;
+      function home() {
+        var best = store.get('quiz:' + id, null); box.innerHTML = '';
+        box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
+        box.appendChild(el('p', {}, z.questions.length + ' שאלות · עובר מ-' + Math.round(pass * 100) + '% · אפשר לחזור כמה פעמים, השאלות מתחלפות' + (best != null ? ' · התוצאה הטובה שלך: ' + Math.round(best * 100) + '%' : '')));
+        box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, best != null ? 'נסה שוב' : 'התחל'));
+      }
+      function run() {
+        var order = shuffle(z.questions), i = 0, right = 0, wrong = [];
+        function step() {
+          box.innerHTML = ''; box.appendChild(el('h4', {}, (z.title || 'מבחן נושא') + ' · שאלה ' + (i + 1) + ' מתוך ' + order.length));
+          var next = el('button', { class: 'btn', type: 'button', disabled: '' }, i + 1 < order.length ? 'הבא' : 'סיום');
+          box.appendChild(renderQuestion(order[i], 'instant', function (ok, q) { if (ok) right++; else wrong.push(q); next.disabled = false; }, 'שאלה ' + (i + 1)));
+          next.addEventListener('click', function () { i++; if (i < order.length) step(); else end(); });
+          box.appendChild(next);
+        }
+        function end() {
+          var s = right / order.length, ok = s >= pass, best = store.get('quiz:' + id, 0);
+          store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, right * 10 + (ok ? 20 : 0));
+          if (ok && z.topic) { var d = store.get('done', {}); d[z.topic] = 1; store.set('done', d); markDone(); }
+          box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
+          box.appendChild(el('div', { class: 'score' }, Math.round(s * 100) + '% '));
+          box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא'));
+          if (wrong.length) { box.appendChild(el('p', {}, 'כדאי לחזור אל:')); var ul = el('ul'); wrong.forEach(function (q) { var a = el('a', { href: '#' + q.anchor, html: q.prompt }); a.addEventListener('click', function (e) { e.preventDefault(); goTo(q.anchor); }); ul.appendChild(el('li', {}, a)); }); box.appendChild(ul); }
+          box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: run }, 'נסה שוב'));
+        }
+        step();
+      }
+      home();
+    });
+  }
+
+  /* ---------- final exam: timed, sampled from a pool, feedback only at the end ---------- */
+  function sample(pool, n) {
+    var by = {}, out = [];
+    shuffle(pool).forEach(function (id) { var t = ((DATA.questions[id] || {}).topic) || '_'; (by[t] = by[t] || []).push(id); });
+    var keys = Object.keys(by);
+    while (out.length < n && keys.some(function (k) { return by[k].length; })) keys.forEach(function (k) { if (out.length < n && by[k].length) out.push(by[k].pop()); });
+    return shuffle(out);
+  }
+  function wireExam() {
+    var box = $('.exam'); var X = DATA.exam; if (!box || !X) return;
+    var pass = X.pass || 0.7;
+    function home() {
+      var last = store.get('exam', null); box.innerHTML = '';
+      box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
+      box.appendChild(el('p', {}, Math.min(X.count, X.pool.length) + ' שאלות · ' + X.minutes + ' דקות · עובר מ-' + Math.round(pass * 100) + '% · המשוב מוצג רק בסוף' + (last ? ' · ציון אחרון: ' + Math.round(last.score * 100) : '')));
+      box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן חוזר (שאלות אחרות)' : 'התחל מבחן'));
+    }
+    function run() {
+      var ids = sample(X.pool, X.count), left = X.minutes * 60, cards = [], over = false;
+      box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
+      var timer = el('div', { class: 'timer', 'aria-live': 'off' }); box.appendChild(timer);
+      ids.forEach(function (id, i) { var c = renderQuestion(id, 'exam', null, 'שאלה ' + (i + 1)); cards.push(c); box.appendChild(c); });
+      var send = el('button', { class: 'btn', type: 'button', onclick: finish }, 'הגש מבחן'); box.appendChild(send);
+      function tick() { if (over) return; timer.textContent = 'זמן שנותר: ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2); if (left-- <= 0) finish(); else setTimeout(tick, 1000); }
+      tick();
+      function finish() {
+        if (over) return; over = true;
+        var right = 0, topics = {}, wrong = [];
+        cards.forEach(function (c) { var q = c._q, t = q.topic || '_'; topics[t] = topics[t] || [0, 0]; topics[t][1]++; if (c._value) { right++; topics[t][0]++; } else wrong.push(q); });
+        var s = right / cards.length, ok = s >= pass;
+        var prev = store.get('exam', null);
+        store.set('exam', { score: s, day: today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
+        bump(3, right * 10 + (ok ? 100 : 0));
+        if (ok && !store.get('rv', null)) store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null });
+        box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
+        box.appendChild(el('div', { class: 'score' }, 'ציון: ' + Math.round(s * 100) + ' '));
+        box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'לא עברת'));
+        var tb = el('table', { class: 'breakdown' }); tb.appendChild(el('tr', {}, [el('th', {}, 'נושא'), el('th', {}, 'נכון')]));
+        Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
+        box.appendChild(tb);
+        if (wrong.length) { box.appendChild(el('p', {}, 'שאלות לחזרה:')); wrong.forEach(function (q) { var d = el('div', { class: 'q' }); d.appendChild(el('div', { class: 'q-prompt', html: q.prompt })); d.appendChild(el('div', { class: 'q-fb', html: (q.explanation || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') })); box.appendChild(d); }); }
+        if (ok) box.appendChild(el('p', {}, 'החזרה הראשונה תיפתח בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים. אפשר לראות את המסלול בכפתור "חזרות", ואת כל החזרות הפתוחות בדף הקורס.'));
+        box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
+      }
+    }
+    home();
+  }
+  function topicTitle(id) { var n = ((DATA.map && DATA.map.children) || []).filter(function (c) { return c.id === id; })[0]; return n ? n.title : id; }
+
+  /* ---------- spaced review (demo of the retention design; the platform owns the real scheduler) ---------- */
+  function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + cstore.get('dayOffset', 0); }
+  function openReview() {
+    var R = DATA.review || { schedule: [3, 7, 14, 30], items: [] }, modal = $('#modal'), card = $('.modal-card', modal);
+    function stageOf(id) { return ((DATA.questions[id] || {}).review || {}).stage || 1; }
+    function draw() {
+      var rv = store.get('rv', null), t = today();
+      card.innerHTML = ''; card.appendChild(el('h3', {}, 'מסלול החזרות של הפרק'));
+      card.appendChild(el('p', {}, 'חזרה קצרה במרווחים שהולכים וגדלים שומרת את החומר בזיכרון. כל חזרה היא 3–5 דקות.'));
+      var path = el('ol', { class: 'path' }), due = null;
+      path.appendChild(el('li', { class: rv ? 'done' : 'due' }, rv ? 'למידה ומבחן ✓' : 'למידה ומבחן'));
+      R.schedule.forEach(function (d, i) {
+        var s = i + 1, cls = 'locked', label = 'חזרה ' + s + ' · ' + d + ' ימים';
+        if (rv) { if (rv.done[s]) cls = 'done'; else if (t >= rv.start + d && (s === 1 || rv.done[s - 1])) { cls = 'due'; if (!due) due = s; } else label += ' · נפתח בעוד ' + Math.max(1, rv.start + d - t); }
+        path.appendChild(el('li', { class: cls }, label + (cls === 'done' ? ' ✓' : '')));
+      });
+      path.appendChild(el('li', { class: rv && rv.done[R.schedule.length] ? 'done' : 'locked' }, 'שליטה ★'));
+      card.appendChild(path);
+      if (!rv) card.appendChild(el('p', {}, 'המסלול נפתח אחרי שעוברים את המבחן המסכם.'));
+      else if (due) card.appendChild(el('button', { class: 'btn', type: 'button', onclick: function () { session(due); } }, 'התחל חזרה ' + due));
+      else card.appendChild(el('p', {}, 'אין חזרה פתוחה היום.'));
+      var demo = el('div', { class: 'demo-row' }, 'בקרת הדגמה (לא חלק מהמוצר): ');
+      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (!store.get('rv', null)) { store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null }); var x = store.get('exam', null) || { score: 1, best: 1, day: today() }; x.passed = true; store.set('exam', x); } draw(); } }, 'סמן שעברתי את המבחן'));
+      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { cstore.set('dayOffset', cstore.get('dayOffset', 0) + 1); draw(); } }, 'קפוץ יום קדימה'));
+      demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { store.set('rv', null); draw(); } }, 'אפס חזרות של הפרק'));
+      card.appendChild(demo);
+      card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
+    }
+    function session(stage) {
+      var queue = shuffle(R.items.filter(function (id) { return stageOf(id) === stage; })).slice(0, R.sessionSize || 8), total = queue.length, firstTry = 0, seen = {};
+      function step() {
+        if (!queue.length) return end();
+        var id = queue.shift(); card.innerHTML = '';
+        card.appendChild(el('h3', {}, 'חזרה ' + stage + ' · נשארו ' + (queue.length + 1)));
+        var next = el('button', { class: 'btn', type: 'button', disabled: '' }, 'הבא');
+        card.appendChild(renderQuestion(id, 'instant', function (ok) {
+          if (ok && !seen[id]) firstTry++;
+          seen[id] = 1;
+          if (!ok) queue.splice(Math.min(queue.length, 3), 0, id);   /* successive relearning: a missed item returns in the same session until it is retrieved correctly */
+          next.disabled = false;
+        }, 'שליפה מהזיכרון'));
+        next.addEventListener('click', step); card.appendChild(next);
+      }
+      function end() {
+        var rv = store.get('rv', null), t = today();
+        rv.done[stage] = t; rv.first = rv.first || {}; rv.first[stage] = total ? firstTry / total : 1;
+        rv.streak = (rv.last != null && t - rv.last <= 1) ? rv.streak + (t === rv.last ? 0 : 1) : 1; rv.last = t; store.set('rv', rv); bump(3, firstTry * 10 + 20);
+        card.innerHTML = ''; card.appendChild(el('h3', {}, 'החזרה הושלמה'));
+        card.appendChild(el('p', {}, firstTry + ' מתוך ' + total + ' נשלפו נכון בניסיון הראשון. פריטים שפספסת חזרו עד שנענו נכון.'));
+        card.appendChild(el('button', { class: 'btn', type: 'button', onclick: draw }, 'למסלול החזרות'));
+      }
+      step();
+    }
+    modal.classList.add('open'); draw();
+  }
+
+  /* ---------- videos ---------- */
+  function wireVideos() {
+    $$('.video[data-video]').forEach(function (box) {
+      var v = (DATA.videos || {})[box.dataset.video] || {};
+      box.appendChild(el('h4', {}, (v.title || 'סרטון') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
+      if (v.src) {
+        var vid = el('video', { controls: '', preload: 'metadata', src: v.src, poster: v.poster || null, playsinline: '' });
+        if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' }));
+        box.appendChild(vid);
+      } else box.appendChild(el('div', { class: 'ph', html: '<b>כאן יופיע הסרטון</b>' + (v.outline ? v.outline + ' ' : '') + 'ההפקה ממתינה לאישור.' }));
+    });
+  }
+
+  /* ---------- top bar ---------- */
+  function syncButtons() {
+    var b = document.body.classList;
+    $('#btn-map').setAttribute('aria-pressed', String(b.contains('map-open')));
+    $('#btn-gloss').setAttribute('aria-pressed', String(b.contains('gloss-open')));
+  }
+  function wireBar() {
+    if (window.innerWidth > 1180) document.body.classList.add('map-open', 'gloss-open');
+    $('#btn-map').addEventListener('click', function () { document.body.classList.toggle('map-open'); syncButtons(); });
+    $('#btn-gloss').addEventListener('click', function () { document.body.classList.toggle('gloss-open'); syncButtons(); });
+    $('#btn-review').addEventListener('click', openReview);
+    var pb = $('#btn-pause');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
+    function label() { pb.textContent = paused ? 'הפעל אנימציות' : 'השהה אנימציות'; pb.setAttribute('aria-pressed', String(paused)); }
+    pb.addEventListener('click', function () { paused = !paused; label(); }); label();
+    $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') e.target.classList.remove('open'); });
+    syncButtons();
+  }
+
+  function start() {
+    try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
+    ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); });
+    tip = $('#tip');
+    $$('#article table.data, #article math[display="block"]').forEach(function (n) {
+      if (n.parentNode.classList && n.parentNode.classList.contains('x-scroll')) return;
+      var w = el('div', { class: 'x-scroll' + (n.tagName.toLowerCase() === 'math' ? ' x-math' : '') }); n.parentNode.insertBefore(w, n); w.appendChild(n);
+    });
+    wireBar(); buildMap(); buildGlossary(); wireTerms(); wireChecks(); wireQuizzes(); wireExam(); wireVideos(); wireNav();
+    $$('figure.sim[data-sim]').forEach(function (f) { watch(f, mountSim); });
+    $$('a.sim-set[data-sim]').forEach(function (a) {
+      a.setAttribute('tabindex', '0'); a.setAttribute('role', 'button');
+      function fire() { var fig = $('figure.sim[data-sim="' + a.dataset.sim + '"]'); if (!fig) return; var api = mountSim(fig); if (api) { try { api.setState(JSON.parse(a.dataset.state)); } catch (e) { console.error('bad data-state on sim-set link', e); } } var r = fig.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight) fig.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      a.addEventListener('click', fire); a.addEventListener('keydown', function (e) { if (e.key === 'Enter') fire(); });
+    });
+    requestAnimationFrame(frame);
+    fontsThenRedraw();
+    if (location.hash.length > 1) setTimeout(function () { goTo(decodeURIComponent(location.hash.slice(1))); }, 300);
+  }
+  /* Links to the course page and to the neighbouring chapters; the site build fills meta.nav. */
+  function wireNav() {
+    var nav = (DATA.meta && DATA.meta.nav) || {}, art = $('#article'); if (!art || !(nav.prev || nav.next || nav.course)) return;
+    var box = el('nav', { class: 'chapter-nav', 'aria-label': 'ניווט בין פרקים' });
+    if (nav.prev) box.appendChild(el('a', { href: nav.prev.href, class: 'prev' }, [el('small', {}, 'הפרק הקודם'), nav.prev.title]));
+    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'מפת הקורס'), nav.course.title]));
+    if (nav.next) box.appendChild(el('a', { href: nav.next.href, class: 'next' }, [el('small', {}, 'הפרק הבא'), nav.next.title]));
+    art.appendChild(box);
+  }
+  /* For pages that are not a chapter (the course page): load data without wiring chapter markup. */
+  function boot(data) { DATA = data || {}; tip = $('#tip'); }
+
+  return {
+    sim: function (id, fn) { simDefs[id] = fn; },
+    gloss: function (id, fn) { glossDefs[id] = fn; },
+    start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }
+  };
+})();

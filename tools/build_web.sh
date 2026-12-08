@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Assemble the public web root (dist/) for hosting (Vercel builds from this).
+#   site/            learner site (home, course pages, chapters, part exams)  -> /
+#   admin/           developer/admin dashboard                                -> /admin/
+#   courses/*.json   course structure the dashboard reads                     -> /courses/
+#   campus fonts     the dashboard links ../campus/assets/fonts/fonts.css     -> /campus/assets/fonts/
+#   demos/review/    stage-4 daily review + streak demo                       -> /demos/review/
+# Only built files are published: no sources, plans, migrations or docs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Rebuild the learner site from source so every newly finished chapter appears.
+if command -v python3 >/dev/null 2>&1; then
+  python3 tools/build.py || { echo "build.py failed, using the committed site/" >&2; git checkout -- site 2>/dev/null || true; }
+else
+  echo "python3 not found, using the committed site/" >&2
+fi
+
+rm -rf dist
+mkdir -p dist
+cp -R site/. dist/
+cp -R admin dist/admin
+mkdir -p dist/courses
+cp courses/courses.json dist/courses/
+for f in courses/*/course.json; do
+  d="dist/courses/$(basename "$(dirname "$f")")"; mkdir -p "$d"; cp "$f" "$d/"
+done
+mkdir -p dist/campus/assets
+cp -R campus/assets/fonts dist/campus/assets/fonts
+mkdir -p dist/demos/review
+cp demos/review/index.html dist/demos/review/index.html
+echo "dist/ ready: $(find dist -type f | wc -l) files"

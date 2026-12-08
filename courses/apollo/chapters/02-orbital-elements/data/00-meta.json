@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "id": "apollo-02",
+    "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים",
+    "guiding_question": "איך מתארים מסלול שלם בשישה מספרים?",
+    "version": "1.0",
+    "video_language": { "narration": "en", "labels": "en", "captions": "he" }
+  },
+  "objectives": [
+    "להסביר מה קורה למסלול כשהמהירות גדולה או קטנה מהמהירות המעגלית, ולזהות את הפריגיאה ואת האפוגיאה",
+    "לתאר אליפסה בעזרת חצי הציר הראשי והאקסצנטריות, ולחשב מהם את מרחקי הפריגיאה והאפוגיאה ואת הגבהים שלהן",
+    "לנסח את שלושת חוקי קפלר ולהשתמש בהם: איפה הלוויין מהיר ואיפה איטי, ואיך זמן המחזור תלוי בגודל המסלול",
+    "להגדיר אינקלינציה ו-RAAN, להבחין בין מסלול פרוגרדי, רטרוגרדי וקוטבי, ולהסביר למה האינקלינציה לבדה לא קובעת את מישור המסלול",
+    "להגדיר את ארגומנט הפריגיאה ואת האנומליה האמיתית והממוצעת, ולהסביר איזה אלמנט משתנה במהלך הקפה",
+    "למנות את ששת האלמנטים המסלוליים, לומר מה כל אחד קובע, ולהסביר למה הם שקולים למיקום ומהירות ברגע נתון",
+    "לקרוא TLE שדה אחרי שדה, ולחלץ מהתנועה הממוצעת את זמן המחזור ואת גודל המסלול",
+    "להסביר מהו פרופגטור, למה שגיאת התחזית גדלה עם הזמן, ולמה משתמשים ב-TLE טרי"
+  ],
+  "sources": [
+    { "id": "s-book", "title": "ספר הקורס, סעיפים 2.1, 2.2.1, 2.2.2, 2.2.4, 2.2.5", "tier": 0, "role": "base" },
+    { "id": "s-bmw", "title": "Bate, Mueller, White, Fundamentals of Astrodynamics", "tier": 1, "role": "facts" },
+    { "id": "s-vallado", "title": "Vallado, Fundamentals of Astrodynamics and Applications", "tier": 1, "role": "facts" },
+    { "id": "s-sellers", "title": "Sellers, Understanding Space, chapter 5", "tier": 1, "role": "teaching" },
+    { "id": "s-nasa-kepler", "title": "NASA Science, Orbits and Kepler's Laws", "tier": 1, "role": "facts" },
+    { "id": "s-nasa-eo", "title": "NASA Earth Observatory, Catalog of Earth Satellite Orbits", "tier": 1, "role": "teaching" },
+    { "id": "s-nssdc-earth", "title": "NASA NSSDC, Earth Fact Sheet", "tier": 1, "role": "facts" },
+    { "id": "s-nssdc-moon", "title": "NASA NSSDC, Moon Fact Sheet", "tier": 1, "role": "facts" },
+    { "id": "s-celestrak-tle", "title": "CelesTrak, NORAD Two-Line Element Set Format", "tier": 2, "role": "facts" },
+    { "id": "s-celestrak-gp", "title": "CelesTrak, A New Way to Obtain GP Data (aka TLEs)", "tier": 2, "role": "facts" },
+    { "id": "s-str3", "title": "Hoots, Roehrich, Spacetrack Report No. 3; Vallado et al., Revisiting Spacetrack Report #3", "tier": 1, "role": "facts" },
+    { "id": "s-levit", "title": "Levit, Marshall, Improved orbit predictions using two-line elements", "tier": 2, "role": "facts" },
+    { "id": "s-sentiwiki", "title": "Copernicus SentiWiki, S2 Mission", "tier": 1, "role": "facts" },
+    { "id": "s-gpsgov", "title": "GPS.gov, Space Segment", "tier": 1, "role": "facts" },
+    { "id": "s-navipedia", "title": "ESA Navipedia, GPS Space Segment", "tier": 1, "role": "facts" },
+    { "id": "s-nasa-iss", "title": "NASA, International Space Station Frequently Asked Questions", "tier": 1, "role": "facts" },
+    { "id": "s-wmo-noaa14", "title": "WMO OSCAR, Satellite NOAA-14", "tier": 1, "role": "facts" },
+    { "id": "s-yu2010", "title": "Yu, Sahami, Denn, Student Ideas about Kepler's Laws and Planetary Orbital Motions", "tier": 2, "role": "misconceptions" }
+  ],
+  "videos": {
+    "opening": { "title": "סרטון פתיחה: שישה מספרים", "minutes": 4, "outline": "שורת מספרים אחת מתוך TLE, והבטחה: בסוף הפרק כל מספר בה יהפוך לתמונה. מהמעגל של פרק 1 אל האליפסה, אל המישור ואל הלוויין שעליה." },
+    "t1": { "title": "סיכום נושא 1: האליפסה", "minutes": 4, "outline": "דחיפה במסלול מעגלי מותחת אותו לאליפסה; חוט ושני נעצים; a ו-e; פריגיאה ואפוגיאה במספרים של לוויינים אמיתיים." },
+    "t2": { "title": "סיכום נושא 2: חוקי קפלר", "minutes": 4, "outline": "שלושת החוקים על מסלול אחד: שטחים שווים, עשרה קילומטרים בשנייה בפריגיאה מול קילומטר וחצי באפוגיאה, וזמן מחזור שתלוי רק ב-a." },
+    "t3": { "title": "סיכום נושא 3: מישור המסלול", "minutes": 4, "outline": "הדף והשולחן: אינקלינציה, מסלול פרוגרדי ורטרוגרדי, ולמה צריך זווית שנייה שנמדדת מכיוון קבוע בשמיים." },
+    "t4": { "title": "סיכום נושא 4: ששת האלמנטים", "minutes": 5, "outline": "ω מסובבת את האליפסה, האנומליה מציבה את הלוויין, והשישה יחד בונים מסלול שלם. אותו מידע בדיוק כמו מיקום ומהירות." },
+    "t5": { "title": "סיכום נושא 5: TLE ופרופגטורים", "minutes": 4, "outline": "קוראים TLE שדה אחרי שדה, מחלצים את גודל המסלול מהתנועה הממוצעת, ורואים איך תחזית מתיישנת." },
+    "summary": { "title": "סיכום הפרק: מהמספרים אל המסלול", "minutes": 5, "outline": "בונים מסלול אחד משישה מספרים, צעד אחרי צעד: צורה, מישור, כיוון, מיקום. ואז השאלה שפותחת את פרק 3: מה רואים מהקרקע?" }
+  },
+  "exam": { "title": "מבחן מסכם: גאומטריית מסלולים", "count": 20, "minutes": 30, "pass": 0.7 }
+}
