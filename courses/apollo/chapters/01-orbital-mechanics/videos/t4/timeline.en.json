@@ -1,0 +1,423 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 208.09,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.053,
+   "cap": "סיכום קצר של הנושא הרביעי: באיזו מהירות צריך לנוע כדי להישאר במסלול?",
+   "say": "A short summary of the fourth topic: how fast must you move to stay in orbit?",
+   "voice": [
+    0.12,
+    5.3
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.053,
+   "d": 8.571,
+   "cap": "אבן קשורה בחוט מסתובבת על קרח חלק. גודל המהירות שלה קבוע, וגם המרחק שלה מהמרכז.",
+   "say": "Picture a stone on a string, circling on smooth ice. Its speed stays the same, and so does its distance from the center.",
+   "voice": [
+    0.207,
+    8.367
+   ],
+   "cues": [
+    4.767,
+    7.287
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.624,
+   "d": 5.791,
+   "cap": "המהירות שלה משיקה למעגל, והתאוצה שלה פונה אל המרכז.",
+   "say": "Its velocity points along the circle, and its acceleration points to the center.",
+   "voice": [
+    0.216,
+    5.256
+   ],
+   "cues": [
+    0.436,
+    3.136
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 21.415,
+   "d": 8.952,
+   "cap": "חותכים את החוט, והאבן ממשיכה ישר, לאורך המשיק. לא החוצה: בלי כוח, המהירות שלה מפסיקה להשתנות.",
+   "say": "Cut the string, and the stone goes straight, along the tangent. Not outward: with no force, its velocity stops changing.",
+   "voice": [
+    0.225,
+    8.365
+   ],
+   "cues": [
+    0.225,
+    3.425,
+    4.625
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 30.366,
+   "d": 6.763,
+   "cap": "גם במכונית שפונה, שום דבר לא זורק אותך החוצה: הגוף שלך ממשיך ישר, והדלת דוחפת אותך פנימה.",
+   "say": "In a turning car you're not thrown out: your body goes straight, and the door pushes you in.",
+   "voice": [
+    0.233,
+    5.813
+   ],
+   "cues": [
+    0.873,
+    3.672,
+    4.533
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 37.13,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 37.73,
+   "d": 4.152,
+   "cap": "התאוצה אל המרכז היא v²/r.",
+   "say": "The acceleration toward the center is v squared over r.",
+   "voice": [
+    0.12,
+    3.78
+   ],
+   "cues": []
+  },
+  {
+   "id": "b2",
+   "t": 41.882,
+   "d": 7.142,
+   "cap": "מהירות כפולה דורשת תאוצה גדולה פי ארבעה. רדיוס כפול, באותה מהירות, דורש חצי.",
+   "say": "Twice the speed needs four times the acceleration; twice the radius, at the same speed, half.",
+   "voice": [
+    0.248,
+    6.448
+   ],
+   "cues": [
+    1.628,
+    4.007
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 49.024,
+   "d": 5.14,
+   "cap": "מציבים את המהירות והרדיוס של תחנת החלל, ושוב מקבלים 8.64.",
+   "say": "Put in the station's speed and radius, and you get eight point six four again.",
+   "voice": [
+    0.206,
+    4.506
+   ],
+   "cues": [
+    3.246
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 54.164,
+   "d": 7.712,
+   "cap": "הכוח שמאחורי זה אינו סוג חדש של כוח. זה תפקיד: מתיחות של חוט, חיכוך של צמיג, או כבידה.",
+   "say": "The force behind it isn't a new kind of force. It's a job: a string's pull, a tire's grip, or gravity.",
+   "voice": [
+    0.226,
+    7.406
+   ],
+   "cues": [
+    3.526,
+    4.506,
+    5.646,
+    6.926
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 61.876,
+   "d": 7.424,
+   "cap": "הוא מושך תמיד בניצב למהירות, ולכן רק מסובב אותה. גודל המהירות נשאר קבוע.",
+   "say": "It always pulls at right angles to the velocity, so it only turns it. The speed stays the same.",
+   "voice": [
+    0.234,
+    6.474
+   ],
+   "cues": [
+    1.514,
+    5.274
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 69.3,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 69.9,
+   "d": 9.063,
+   "cap": "אצל לוויין, הכוח הזה הוא הכבידה. המעגל דורש v²/r, והכבידה נותנת GM/r².",
+   "say": "For a satellite, that force is gravity. The circle needs v squared over r; gravity gives G M over r squared.",
+   "voice": [
+    0.12,
+    8.8
+   ],
+   "cues": [
+    3.42,
+    6.08
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 78.963,
+   "d": 7.644,
+   "cap": "לאט מדי, והכבידה מעקמת את הדרך יותר מדי: הלוויין יורד. מהר מדי, והוא מתרחק.",
+   "say": "Too slow, and gravity bends the path too much: the satellite drops. Too fast, and it climbs away.",
+   "voice": [
+    0.237,
+    7.097
+   ],
+   "cues": [
+    0.537,
+    4.357,
+    5.577
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 86.607,
+   "d": 7.603,
+   "cap": "רק במהירות אחת הם שווים. זו המהירות המסלולית: שורש של GM חלקי r.",
+   "say": "Only at one speed are they equal. That's the orbital velocity: the square root of G M over r.",
+   "voice": [
+    0.273,
+    7.033
+   ],
+   "cues": [
+    0.913,
+    3.493
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 94.209,
+   "d": 9.191,
+   "cap": "בגובה 420 ק״מ זה 7.66 ק״מ בשנייה, כ-27,600 קמ״ש.",
+   "say": "At four hundred and twenty kilometers, it's seven point six six kilometers per second, about twenty-seven thousand six hundred kilometers per hour.",
+   "voice": [
+    0.211,
+    8.63
+   ],
+   "cues": [
+    2.511,
+    5.711
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 103.4,
+   "d": 7.83,
+   "cap": "המסה של הלוויין לא מופיעה בה: התחנה, ומברג שנשמט מידו של אסטרונאוט, נעים באותו מסלול.",
+   "say": "The satellite's mass isn't in it: the station and a screwdriver an astronaut lets go of fly the same orbit.",
+   "voice": [
+    0.22,
+    6.78
+   ],
+   "cues": [
+    2.56,
+    6.12
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 111.23,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 111.83,
+   "d": 13.809,
+   "cap": "הרדיוס נמצא במכנה, ולכן לוויין גבוה יותר נע לאט יותר. לווייני GPS, בגובה 20,200 ק״מ, נעים ב-3.87 ק״מ בשנייה: כמחצית מהמהירות של התחנה.",
+   "say": "The radius is in the denominator, so a higher satellite moves slower. GPS satellites, at twenty thousand two hundred kilometers, fly at three point eight seven: about half the station's speed.",
+   "voice": [
+    0.12,
+    13.14
+   ],
+   "cues": [
+    2.88,
+    5.24,
+    11.9
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 125.639,
+   "d": 5.458,
+   "cap": "הזמן של הקפה אחת הוא זמן המחזור: היקף המעגל חלקי המהירות.",
+   "say": "The time for one lap is the period: the length of the circle divided by the speed.",
+   "voice": [
+    0.211,
+    5.151
+   ],
+   "cues": [
+    1.911,
+    2.931
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 131.097,
+   "d": 10.599,
+   "cap": "לוויין גבוה מפסיד פעמיים, בדרך ארוכה יותר ובמהירות נמוכה יותר: התחנה מקיפה ב-93 דקות, ולווייני GPS בכמעט 12 שעות.",
+   "say": "A higher satellite loses twice, with a longer path and a slower speed: the station takes ninety-three minutes, GPS almost twelve hours.",
+   "voice": [
+    0.253,
+    10.033
+   ],
+   "cues": [
+    1.753,
+    5.293,
+    7.693
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 141.696,
+   "d": 7.664,
+   "cap": "כלומר כ-15 וחצי הקפות ביממה: הצוות בתחנה רואה כ-16 זריחות בכל יום.",
+   "say": "That's about fifteen and a half laps a day: the station's crew sees about sixteen sunrises every day.",
+   "voice": [
+    0.214,
+    6.614
+   ],
+   "cues": [
+    5.274
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 149.36,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 149.96,
+   "d": 10.827,
+   "cap": "האם יש גובה שבו הקפה אחת נמשכת בדיוק סיבוב אחד של כדור הארץ? רק אחד: 35,786 ק״מ, מעל קו המשווה.",
+   "say": "Is there a height where one lap takes exactly one turn of the Earth? Only one: thirty-five thousand seven hundred eighty-six kilometers, above the equator.",
+   "voice": [
+    0.12,
+    10.22
+   ],
+   "cues": [
+    4.7,
+    9.74
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 160.787,
+   "d": 9.645,
+   "cap": "מהקרקע הוא נראה תלוי במקום, ולכן מכוונים אליו צלחת פעם אחת בלבד. אבל הוא נע ביותר מ-11,000 קמ״ש.",
+   "say": "From the ground it hangs still, so a home dish is aimed at it once. But it moves at over eleven thousand kilometers per hour.",
+   "voice": [
+    0.233,
+    8.473
+   ],
+   "cues": [
+    3.113,
+    5.173
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 170.433,
+   "d": 2.719,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.287,
+    2.387
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 173.152,
+   "d": 7.283,
+   "cap": "בתנועה מעגלית התאוצה, v²/r, פונה אל המרכז, ונדרש כוח שייתן אותה.",
+   "say": "In circular motion the acceleration, v squared over r, points to the center, and a force must provide it.",
+   "voice": [
+    0.228,
+    7.048
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 180.435,
+   "d": 8.482,
+   "cap": "במסלול הכוח הזה הוא הכבידה, ולכן המהירות המסלולית היא שורש של GM חלקי r, בלי קשר למסה של הלוויין.",
+   "say": "In orbit that force is gravity, so the orbital velocity is the square root of G M over r, whatever the satellite's mass.",
+   "voice": [
+    0.225,
+    8.185
+   ],
+   "cues": []
+  },
+  {
+   "id": "e6",
+   "t": 188.917,
+   "d": 8.137,
+   "cap": "לוויין גבוה יותר נע לאט יותר, וזמן המחזור שלו ארוך יותר: כ-90 דקות במסלול נמוך, וכמעט יממה בגובה הגאוסטציונרי.",
+   "say": "A higher satellite moves slower and takes longer: about ninety minutes low, almost a day at geostationary height.",
+   "voice": [
+    0.243,
+    7.443
+   ],
+   "cues": []
+  },
+  {
+   "id": "e7",
+   "t": 197.054,
+   "d": 10.236,
+   "cap": "כל המסלולים כאן היו מעגלים. מהירות מעט שונה נותנת מסלול סגור שאינו מעגל: אליפסה. זה הפרק הבא.",
+   "say": "Every orbit here was a circle. A slightly different speed gives a closed orbit that isn't one: the ellipse. That's the next chapter.",
+   "voice": [
+    0.266,
+    8.186
+   ],
+   "cues": [
+    6.286,
+    7.566
+   ]
+  },
+  {
+   "id": "END",
+   "t": 207.29,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)"
+}

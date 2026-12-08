@@ -33,5 +33,12 @@
     "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t3",
     "out": "t3",
     "poster": {"row": "d4", "frac": 0.97}
+  },
+  "ch01_t4": {
+    "title": "Apollo · chapter 1, topic 4 summary: circular motion and satellite motion",
+    "page": "ch01_t4.html",
+    "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/t4",
+    "out": "t4",
+    "poster": {"row": "c4", "frac": 0.95}
   }
 }
