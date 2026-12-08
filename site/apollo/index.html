@@ -332,7 +332,14 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .mission p{flex:1 1 240px;margin:0;font-size:16px}
 .mission p small{display:block;color:var(--muted);font-size:14px}
 .cv{padding:18px 20px}
-.cv video{width:100%;border-radius:12px;background:#000;display:block}
+.cv video{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:16/9}
+.vwrap{position:relative}
+.vplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;border:0;border-radius:50%;cursor:pointer;background:var(--star);box-shadow:0 0 0 10px rgba(244,199,103,.18),0 0 50px rgba(244,199,103,.55);transition:transform .25s var(--spring)}
+.vplay:hover{transform:scale(1.08)}
+.vplay span{display:block;width:0;height:0;margin:0 auto;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent var(--on-star);transform:translateX(4px)}
+.vplay[hidden]{display:none}
+.vfail{margin:10px 0 0;color:var(--bad);font-size:14px}.vfail a{color:var(--star)}
+.vlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--muted)}.vlink:hover{color:var(--star)}
 .cv .ph{border:1px dashed var(--hair-2);border-radius:12px;padding:34px 20px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
 /* ---------- path of chapters ---------- */
 .part-h{display:flex;align-items:baseline;gap:12px;margin:26px 0 10px}
@@ -392,6 +399,24 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .site-foot nav{display:flex;gap:18px;flex-wrap:wrap}
 .site-foot a{color:var(--ink-2);text-decoration:none}
 .site-foot a:hover{color:var(--star)}
+/* ---------- gate: bolder entrance (2026-12-08) ---------- */
+.gate{gap:20px}
+.gate::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 38%,rgba(244,199,103,.16),transparent 70%)}
+.gate-crests img{height:104px;filter:drop-shadow(0 6px 22px rgba(0,0,0,.6))}
+.gate-crests i{height:56px}
+.gate h1{font-size:clamp(92px,16vw,168px);filter:drop-shadow(0 0 34px rgba(244,199,103,.4));letter-spacing:.01em}
+.gate-tag{margin:-14px 0 4px;font-size:clamp(17px,2.4vw,22px);color:var(--star-hot);letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.gate-card{padding:30px 44px 26px;width:min(600px,100%);background:rgba(8,13,28,.9);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.55),0 0 0 6px rgba(244,199,103,.06),0 30px 90px -20px rgba(0,0,0,.8),0 0 80px -20px rgba(244,199,103,.35);display:flex;flex-direction:column;align-items:center;gap:14px}
+.gate-card h2{font-size:46px;margin:0}
+.gate-card .btn{min-width:min(300px,100%);min-height:62px;font-size:21px;font-weight:700;animation:gateglow 2.6s ease-in-out infinite}
+.gate-alt{font-size:15px;color:var(--ice);text-decoration:none;border-bottom:1px solid rgba(160,211,238,.35);padding-bottom:1px}
+.gate-alt:hover{color:var(--star-hot);border-color:var(--star)}
+@keyframes gateglow{0%,100%{box-shadow:0 0 0 0 rgba(244,199,103,.5),0 10px 30px -8px rgba(244,199,103,.6)}50%{box-shadow:0 0 0 12px rgba(244,199,103,0),0 10px 40px -4px rgba(244,199,103,.85)}}
+.gate.open>*{animation:gatein .9s var(--spring) both}
+.gate.open>.gate-crests{animation-delay:.05s}.gate.open>h1{animation-delay:.15s}.gate.open>.gate-tag{animation-delay:.3s}.gate.open>.gate-card{animation-delay:.42s}.gate.open>.gate-note{animation-delay:.6s}
+@keyframes gatein{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gate.open>*,.gate-card .btn{animation:none}}
+@media (max-width:560px){.gate-crests img{height:76px}.gate-card{padding:24px 22px 22px}.gate-card h2{font-size:38px}}
 
 </style>
 </head>
@@ -1109,10 +1134,25 @@ window.Campus = (function () {
       if (resume) mission.appendChild(el('a', { class: 'btn', href: resume.c.href }, 'ללמוד עכשיו'));
     }
     today.appendChild(mission); two.appendChild(today);
-    var v = C.video || {}, cv = el('section', { class: 'card cv' }, el('h3', {}, (v.title || 'סרטון פתיחה לקורס') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
-    if (v.src) { var vid = el('video', { controls: '', preload: 'metadata', src: v.src, poster: v.poster || null, playsinline: '' }); if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' })); cv.appendChild(vid); }
+    var v = C.video || {}, cv = el('section', { class: 'card cv', id: 'video' }, el('h3', {}, (v.title || 'סרטון פתיחה לקורס') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
+    if (v.src) {
+      var vid = el('video', { controls: '', preload: 'metadata', poster: v.poster || null, playsinline: '', 'webkit-playsinline': '' });
+      vid.appendChild(el('source', { src: v.src, type: 'video/mp4' }));
+      if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' }));
+      var big = el('button', { class: 'vplay', type: 'button', 'aria-label': 'לנגן את סרטון הפתיחה' }, el('span', {}, ''));
+      var vw = el('div', { class: 'vwrap' }, [vid, big]);
+      var fail = el('p', { class: 'vfail', hidden: '' }, ['הסרטון לא נטען בדפדפן הזה. ', el('a', { href: v.src, target: '_blank', rel: 'noopener' }, 'לפתוח אותו ישירות')]);
+      function showFail() { fail.hidden = false; big.hidden = true; }
+      big.addEventListener('click', function () { big.hidden = true; var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { big.hidden = false; }); });
+      vid.addEventListener('play', function () { big.hidden = true; });
+      vid.addEventListener('error', showFail);
+      vid.querySelector('source').addEventListener('error', showFail);
+      cv.appendChild(vw); cv.appendChild(fail);
+      cv.appendChild(el('a', { class: 'vlink', href: v.src, target: '_blank', rel: 'noopener' }, 'לפתוח את הסרטון בחלון נפרד'));
+    }
     else cv.appendChild(el('div', { class: 'ph' }, 'סרטון הפתיחה בהפקה.'));
     two.appendChild(cv); root.appendChild(two);
+    if (location.hash === '#video' && !draw.jumped) { draw.jumped = 1; setTimeout(function () { cv.scrollIntoView({ block: 'center' }); }, 60); }
 
     /* path */
     (C.parts || [{ title: '', chapters: C.chapters.map(function (c) { return c.slug; }) }]).forEach(function (part) {

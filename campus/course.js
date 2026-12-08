@@ -154,10 +154,25 @@
       if (resume) mission.appendChild(el('a', { class: 'btn', href: resume.c.href }, 'ללמוד עכשיו'));
     }
     today.appendChild(mission); two.appendChild(today);
-    var v = C.video || {}, cv = el('section', { class: 'card cv' }, el('h3', {}, (v.title || 'סרטון פתיחה לקורס') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
-    if (v.src) { var vid = el('video', { controls: '', preload: 'metadata', src: v.src, poster: v.poster || null, playsinline: '' }); if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' })); cv.appendChild(vid); }
+    var v = C.video || {}, cv = el('section', { class: 'card cv', id: 'video' }, el('h3', {}, (v.title || 'סרטון פתיחה לקורס') + (v.minutes ? ' · ' + v.minutes + ' דק׳' : '')));
+    if (v.src) {
+      var vid = el('video', { controls: '', preload: 'metadata', poster: v.poster || null, playsinline: '', 'webkit-playsinline': '' });
+      vid.appendChild(el('source', { src: v.src, type: 'video/mp4' }));
+      if (v.captions) vid.appendChild(el('track', { kind: 'captions', srclang: 'he', label: 'עברית', src: v.captions, default: '' }));
+      var big = el('button', { class: 'vplay', type: 'button', 'aria-label': 'לנגן את סרטון הפתיחה' }, el('span', {}, ''));
+      var vw = el('div', { class: 'vwrap' }, [vid, big]);
+      var fail = el('p', { class: 'vfail', hidden: '' }, ['הסרטון לא נטען בדפדפן הזה. ', el('a', { href: v.src, target: '_blank', rel: 'noopener' }, 'לפתוח אותו ישירות')]);
+      function showFail() { fail.hidden = false; big.hidden = true; }
+      big.addEventListener('click', function () { big.hidden = true; var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { big.hidden = false; }); });
+      vid.addEventListener('play', function () { big.hidden = true; });
+      vid.addEventListener('error', showFail);
+      vid.querySelector('source').addEventListener('error', showFail);
+      cv.appendChild(vw); cv.appendChild(fail);
+      cv.appendChild(el('a', { class: 'vlink', href: v.src, target: '_blank', rel: 'noopener' }, 'לפתוח את הסרטון בחלון נפרד'));
+    }
     else cv.appendChild(el('div', { class: 'ph' }, 'סרטון הפתיחה בהפקה.'));
     two.appendChild(cv); root.appendChild(two);
+    if (location.hash === '#video' && !draw.jumped) { draw.jumped = 1; setTimeout(function () { cv.scrollIntoView({ block: 'center' }); }, 60); }
 
     /* path */
     (C.parts || [{ title: '', chapters: C.chapters.map(function (c) { return c.slug; }) }]).forEach(function (part) {
