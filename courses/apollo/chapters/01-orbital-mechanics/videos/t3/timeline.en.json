@@ -1,0 +1,423 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 206.79,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.115,
+   "cap": "סיכום קצר של הנושא השלישי: איך אפשר ליפול בלי להגיע לקרקע?",
+   "say": "A short summary of the third topic: how can you fall without ever reaching the ground?",
+   "voice": [
+    0.12,
+    5.4
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.115,
+   "d": 7.219,
+   "cap": "על הירח ב-1971, האסטרונאוט דיוויד סקוט שחרר פטיש ונוצה באותו רגע.",
+   "say": "On the Moon in 1971, astronaut David Scott dropped a hammer and a feather at the same moment.",
+   "voice": [
+    0.245,
+    6.965
+   ],
+   "cues": [
+    4.285
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 14.334,
+   "d": 6.555,
+   "cap": "בלי אוויר, הם נחתו יחד. על כדור הארץ, הנוצה מפגרת רק בגלל האוויר.",
+   "say": "With no air, they landed together. On the Earth, the feather lags only because of the air.",
+   "voice": [
+    0.226,
+    5.966
+   ],
+   "cues": [
+    1.786,
+    3.146
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 20.889,
+   "d": 8.287,
+   "cap": "בלי אוויר כל הגופים נופלים באותה תאוצה, g: כ-9.81 מ׳/ש².",
+   "say": "Without air, all bodies fall with the same acceleration, g: about nine point eight one meters per second squared.",
+   "voice": [
+    0.251,
+    7.671
+   ],
+   "cues": [
+    4.131,
+    5.151
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 29.176,
+   "d": 9.334,
+   "cap": "למה? הכבידה מושכת את הפטיש הכבד חזק יותר, בדיוק ביחס למסה שלו, ולכן התאוצה שלו יוצאת זהה.",
+   "say": "Why? Gravity pulls the heavier hammer harder, exactly in proportion to its mass, so its acceleration comes out the same.",
+   "voice": [
+    0.264,
+    8.384
+   ],
+   "cues": [
+    3.084,
+    8.104
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 38.51,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 39.11,
+   "d": 7.937,
+   "cap": "ניוטון הלך צעד נוסף: הכוח שמפיל תפוח מחזיק גם את הירח, והוא פועל בין כל שני גופים.",
+   "say": "Newton went further: the force that drops an apple also holds the Moon, and it acts between any two bodies.",
+   "voice": [
+    0.12,
+    7.56
+   ],
+   "cues": [
+    3.12,
+    4.7,
+    6.52
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 47.047,
+   "d": 6.723,
+   "cap": "הכוח גדל עם כל אחת משתי המסות, וקטן עם ריבוע המרחק בין המרכזים.",
+   "say": "The force grows with each of the two masses, and falls with the square of the distance between their centers.",
+   "voice": [
+    0.243,
+    6.343
+   ],
+   "cues": [
+    2.263,
+    4.063
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 53.77,
+   "d": 5.344,
+   "cap": "במרחק כפול נשאר רבע, ובמרחק משולש נשארת תשיעית.",
+   "say": "Twice as far, and a quarter is left. Three times as far, a ninth.",
+   "voice": [
+    0.24,
+    4.7
+   ],
+   "cues": [
+    1.54,
+    2.92
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 59.114,
+   "d": 6.47,
+   "cap": "הקבוע בחוק זעיר, ולכן מרגישים כבידה רק כשאחד הגופים עצום, כמו כדור הארץ.",
+   "say": "Its constant is tiny, so gravity is felt only when one body is huge, like the Earth.",
+   "voice": [
+    0.216,
+    6.116
+   ],
+   "cues": [
+    4.796
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 65.584,
+   "d": 8.975,
+   "cap": "ליד כדור הארץ, המסה של הגוף הנופל מצטמצמת: g תלויה רק במסה של כדור הארץ ובמרחק ממרכזו.",
+   "say": "Near the Earth, the falling body's own mass cancels out: g depends only on the Earth's mass and the distance from its center.",
+   "voice": [
+    0.306,
+    8.025
+   ],
+   "cues": [
+    2.925,
+    5.026
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 74.56,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 75.16,
+   "d": 11.353,
+   "cap": "רבים חושבים שבתחנת החלל אין כבידה. בפועל נשארים שם 88% ממנה: g היא 8.64, התאוצה של התחנה מהנושא הראשון.",
+   "say": "Many think there's no gravity at the space station. In fact, eighty-eight percent of it is left: g is eight point six four, the station's acceleration from the first topic.",
+   "voice": [
+    0.12,
+    10.84
+   ],
+   "cues": [
+    4.2,
+    8.68
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 86.513,
+   "d": 8.379,
+   "cap": "מה שקובע הוא המרחק ממרכז כדור הארץ: על כדור ארץ בגודל של צלחת, התחנה טסה סנטימטר אחד בלבד מעל השפה.",
+   "say": "What counts is the distance from the Earth's center: on a plate-sized Earth, the station flies just one centimeter above the rim.",
+   "voice": [
+    0.247,
+    7.827
+   ],
+   "cues": [
+    2.487,
+    3.587
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 94.892,
+   "d": 10.378,
+   "cap": "גם בגובה 36 אלף ק״מ נשארים כ-2%, ובמרחק של הירח, מספיק כדי להחזיק אותו במסלול. לכבידה אין קצה.",
+   "say": "Even at thirty-six thousand kilometers, about two percent is left, and at the Moon, enough to hold it in orbit. Gravity has no edge.",
+   "voice": [
+    0.248,
+    9.328
+   ],
+   "cues": [
+    0.708,
+    5.148,
+    8.988
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 105.27,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 105.87,
+   "d": 7.479,
+   "cap": "אז למה התחנה לא נופלת? היא נופלת. נפילה חופשית פירושה שהכבידה היא הכוח היחיד.",
+   "say": "So why doesn't the station fall? It does. Free fall means gravity is the only force acting.",
+   "voice": [
+    0.12,
+    6.94
+   ],
+   "cues": [
+    2.66,
+    3.6
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 113.349,
+   "d": 7.61,
+   "cap": "משמיטים כדור אחד ובאותו רגע זורקים כדור שני הצידה: הם נוחתים יחד. המהירות הצידה רק מרחיקה את נקודת הנחיתה.",
+   "say": "Drop one ball as you throw another sideways: they land together. The sideways speed only moves the landing point.",
+   "voice": [
+    0.281,
+    7.301
+   ],
+   "cues": [
+    1.561,
+    3.641,
+    6.141
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 120.959,
+   "d": 8.232,
+   "cap": "ניוטון דמיין תותח על הר גבוה מאוד: ככל שהירייה מהירה יותר, הכדור נוחת רחוק יותר, כי הקרקע מתעקלת ומתרחקת מתחתיו.",
+   "say": "Newton imagined a cannon on a very high mountain: the faster the shot, the farther it lands, as the ground curves away beneath it.",
+   "voice": [
+    0.291,
+    8.051
+   ],
+   "cues": [
+    1.371,
+    3.851,
+    6.811
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 129.191,
+   "d": 11.028,
+   "cap": "במהירות של 7.66 ק״מ בשנייה, הקרקע מתרחקת בדיוק באותו קצב שבו הכדור נופל. הוא ממשיך ליפול, אבל לא נוחת: זה מסלול.",
+   "say": "At seven point six six kilometers per second, the ground curves away just as fast as the ball falls. It keeps falling, but never lands: that's an orbit.",
+   "voice": [
+    0.219,
+    10.479
+   ],
+   "cues": [
+    0.679,
+    6.919,
+    10.099
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 140.219,
+   "d": 6.581,
+   "cap": "ושום מנוע לא דוחף אותו. לוויין צריך מנוע כדי להגיע למסלול, לא כדי להישאר בו.",
+   "say": "And no engine pushes it. A satellite needs an engine to reach orbit, not to stay there.",
+   "voice": [
+    0.231,
+    5.531
+   ],
+   "cues": [
+    2.131
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 146.8,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 147.4,
+   "d": 8.415,
+   "cap": "אז למה האסטרונאוטים מרחפים? בגובה התחנה, אדם של 80 ק״ג עדיין שוקל 691 ניוטון.",
+   "say": "So why do astronauts float? Up there, a person of eighty kilograms still weighs six hundred and ninety-one newtons.",
+   "voice": [
+    0.12,
+    7.9
+   ],
+   "cues": [
+    4.16
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 155.815,
+   "d": 9.792,
+   "cap": "את הכבידה עצמה לא מרגישים, רק את הרצפה שדוחפת אותנו. כשהכבל של מעלית נקרע, הרצפה מפסיקה לדחוף, והמאזניים מראים אפס.",
+   "say": "You never feel gravity itself, only the floor pushing on you. If an elevator's cable snaps, the floor stops pushing, and the scale reads zero.",
+   "voice": [
+    0.245,
+    9.565
+   ],
+   "cues": [
+    3.025,
+    5.485,
+    9.205
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 165.607,
+   "d": 9.633,
+   "cap": "זה חוסר משקל: לא היעדר כבידה, אלא נפילה משותפת. התחנה היא מעלית נופלת שמחטיאה את כדור הארץ שוב ושוב.",
+   "say": "That's weightlessness: not a lack of gravity, but falling together. The station is a falling elevator that keeps missing the Earth.",
+   "voice": [
+    0.373,
+    8.613
+   ],
+   "cues": [
+    0.753,
+    5.173
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 175.24,
+   "d": 2.599,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.24,
+    2.3
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 177.839,
+   "d": 6.92,
+   "cap": "בלי אוויר כל הגופים נופלים באותה תאוצה, והכבידה קטנה עם ריבוע המרחק.",
+   "say": "Without air, all bodies fall with the same acceleration, and gravity falls with the square of the distance.",
+   "voice": [
+    0.241,
+    6.661
+   ],
+   "cues": []
+  },
+  {
+   "id": "e6",
+   "t": 184.759,
+   "d": 5.084,
+   "cap": "הכבידה לא נעלמת בחלל: בגובה התחנה נשארים 88%.",
+   "say": "Gravity doesn't vanish in space: eighty-eight percent is left at the station.",
+   "voice": [
+    0.261,
+    4.821
+   ],
+   "cues": []
+  },
+  {
+   "id": "e7",
+   "t": 189.844,
+   "d": 6.557,
+   "cap": "מסלול הוא נפילה חופשית שמחטיאה את כדור הארץ, וחוסר משקל הוא נפילה משותפת.",
+   "say": "An orbit is a free fall that keeps missing the Earth, and weightlessness is falling together.",
+   "voice": [
+    0.216,
+    5.896
+   ],
+   "cues": []
+  },
+  {
+   "id": "e8",
+   "t": 196.401,
+   "d": 9.589,
+   "cap": "רק מהירות אחת בדיוק נותנת מעגל. מאיפה היא מגיעה, ואיך היא משתנה עם הגובה? זה הנושא הבא.",
+   "say": "Only one exact speed gives a circle. Where does it come from, and how does it change with height? That's the next topic.",
+   "voice": [
+    0.259,
+    7.539
+   ],
+   "cues": [
+    3.299,
+    6.879
+   ]
+  },
+  {
+   "id": "END",
+   "t": 205.99,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)"
+}
