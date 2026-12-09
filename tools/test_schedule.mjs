@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* Tests for the course schedule API (server/schedule-core.mjs, server/schedule-handler.mjs). No network:
-   a local HTTP server plays Google Calendar's iCal feed.   Usage: node tools/test_schedule.mjs */
+   a local HTTP server plays Google Calendar's iCal feed, and a stubbed fetch plays Supabase (sign-in keys + profiles).
+   Usage: node tools/test_schedule.mjs */
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { eventsFromIcs, eventsFromGoogleApi, sampleIcs, wallToUtc, cleanText } from '../server/schedule-core.mjs';
-import { handle } from '../server/schedule-handler.mjs';
+import { handle, accessMode } from '../server/schedule-handler.mjs';
+import { _resetAuthCache } from '../server/supabase-auth.mjs';
 
 let failed = 0, passed = 0;
 async function test(name, fn) {
@@ -119,8 +121,19 @@ await test('no calendar set: the sample, cacheable, marked as sample', async () 
   assert.equal(r.status, 200); assert.equal(r.body.source, 'sample'); assert.equal(r.body.connected, false);
   assert.match(r.cc, /public/); assert.equal(r.cors, '*');
 });
-await test('calendar set but no code and not public: refuses (fails closed)', async () => {
+await test('access mode: google by default, older settings still understood', () => {
+  assert.equal(accessMode({}), 'google');
+  assert.equal(accessMode({ APOLLO_SCHEDULE_CODE: 'x' }), 'code');
+  assert.equal(accessMode({ APOLLO_SCHEDULE_PUBLIC: '1' }), 'public');
+  assert.equal(accessMode({ APOLLO_SCHEDULE_ACCESS: ' Google ', APOLLO_SCHEDULE_CODE: 'x' }), 'google');
+});
+await test('calendar set, nothing else: needs a Google sign-in (fails closed)', async () => {
   const r = await call({ APOLLO_CALENDAR_ICS: FEED_URL });
+  assert.equal(r.status, 401); assert.equal(r.body.need, 'google'); assert.equal(r.body.reason, 'signin');
+  assert.ok(!r.body.events); assert.match(r.cc, /no-store/);
+});
+await test('code mode without a code: refuses', async () => {
+  const r = await call({ APOLLO_CALENDAR_ICS: FEED_URL, APOLLO_SCHEDULE_ACCESS: 'code' });
   assert.equal(r.status, 503); assert.equal(r.body.error, 'setup_incomplete');
 });
 await test('calendar + code: no code -> 401 needCode', async () => {
@@ -189,9 +202,111 @@ await test('feed problems become clear errors', async () => {
 await test('preflight and other methods', async () => {
   const o = await handle(new Request('http://site/api/apollo-schedule', { method: 'OPTIONS' }), {});
   assert.equal(o.status, 204); assert.match(o.headers.get('access-control-allow-headers'), /x-course-code/);
+  assert.match(o.headers.get('access-control-allow-headers'), /authorization/);
   const p = await handle(new Request('http://site/api/apollo-schedule', { method: 'POST' }), {});
   assert.equal(p.status, 405);
 });
+
+console.log('schedule API: Google sign-in');
+{
+  const { generateKeyPairSync, sign: cSign } = await import('node:crypto');
+  const SB = 'https://proj.supabase.co';
+  const mk = () => generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const good = mk(), other = mk();
+  const jwk = { ...good.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'ES256', use: 'sig' };
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = () => Math.floor(Date.now() / 1000);
+  function jwt(claims = {}, { key = good.privateKey, kid = 'k1', alg = 'ES256' } = {}) {
+    const head = b64({ alg, kid, typ: 'JWT' });
+    const body = b64({ iss: SB + '/auth/v1', aud: 'authenticated', role: 'authenticated', sub: 'u-active', email: 'cadet@example.com', exp: now() + 3600, ...claims });
+    const sig = alg === 'none' ? '' : cSign('sha256', Buffer.from(head + '.' + body), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+    return head + '.' + body + '.' + sig;
+  }
+  const STATUS = { 'u-active': 'active', 'u-pending': 'pending', 'u-blocked': 'blocked' };
+  let profileHits = 0, hideSchema = false, lastProfileReq = null;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    if (u === SB + '/auth/v1/.well-known/jwks.json') return new Response(JSON.stringify({ keys: [jwk] }), { status: 200 });
+    if (u.startsWith(SB + '/rest/v1/profiles')) {
+      profileHits++; lastProfileReq = { url: u, headers: opts.headers };
+      if (hideSchema) return new Response(JSON.stringify({ code: 'PGRST106', message: 'Invalid schema: campus' }), { status: 406 });
+      const sub = decodeURIComponent(/id=eq\.([^&]+)/.exec(u)[1]);
+      return new Response(JSON.stringify(STATUS[sub] ? [{ status: STATUS[sub], role: 'student' }] : []), { status: 200 });
+    }
+    return realFetch(url, opts);
+  };
+  const env = { APOLLO_CALENDAR_ICS: FEED_URL + '?g', SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
+  const bearer = t => ({ authorization: 'Bearer ' + t });
+  try {
+    await test('invited account: the real events; the profile is read with the person\'s own token', async () => {
+      _resetAuthCache();
+      const t = jwt();
+      const r = await call(env, bearer(t));
+      assert.equal(r.status, 200); assert.equal(r.body.source, 'calendar'); assert.equal(r.body.access, 'google');
+      assert.match(r.cc, /no-store/);
+      assert.equal(lastProfileReq.headers.Authorization, 'Bearer ' + t);
+      assert.equal(lastProfileReq.headers['Accept-Profile'], 'campus');
+      assert.equal(lastProfileReq.headers.apikey, 'sb_publishable_test');
+    });
+    await test('the answer is kept for a minute: polling does not hit the sign-in service every time', async () => {
+      _resetAuthCache();
+      const t = jwt(), before = profileHits;
+      await call(env, bearer(t)); await call(env, bearer(t)); await call(env, bearer(t));
+      assert.equal(profileHits - before, 1);
+    });
+    await test('signed in but not invited -> 403 not_invited, with the email to show', async () => {
+      const r = await call(env, bearer(jwt({ sub: 'u-pending', email: 'stranger@example.com' })));
+      assert.equal(r.status, 403); assert.equal(r.body.need, 'google'); assert.equal(r.body.reason, 'not_invited');
+      assert.equal(r.body.email, 'stranger@example.com'); assert.ok(!r.body.events);
+    });
+    await test('no profile at all counts as not invited', async () => {
+      const r = await call(env, bearer(jwt({ sub: 'u-nobody' })));
+      assert.equal(r.status, 403); assert.equal(r.body.reason, 'not_invited');
+    });
+    await test('blocked account -> 403 blocked', async () => {
+      const r = await call(env, bearer(jwt({ sub: 'u-blocked' })));
+      assert.equal(r.status, 403); assert.equal(r.body.reason, 'blocked');
+    });
+    await test('expired token -> 401 expired', async () => {
+      const r = await call(env, bearer(jwt({ exp: now() - 5 })));
+      assert.equal(r.status, 401); assert.equal(r.body.reason, 'expired');
+    });
+    await test('forged tokens are refused: other key, alg none, wrong issuer, wrong audience, junk', async () => {
+      const forged = [
+        jwt({}, { key: other.privateKey }),
+        jwt({}, { alg: 'none' }),
+        jwt({}, { alg: 'HS256' }),
+        jwt({ iss: 'https://evil.supabase.co/auth/v1' }),
+        jwt({ aud: 'something-else' }),
+        jwt({ role: 'anon' }),
+        jwt({}, { kid: 'unknown' }),
+        'not.a.token', 'abc',
+      ];
+      for (const t of forged) {
+        const r = await call(env, bearer(t));
+        assert.equal(r.status, 401, t.slice(0, 40)); assert.equal(r.body.reason === 'bad_token' || r.body.reason === 'signin', true);
+        assert.ok(!r.body.events);
+      }
+      const tampered = jwt().split('.'); tampered[1] = b64({ iss: SB + '/auth/v1', aud: 'authenticated', role: 'authenticated', sub: 'u-active', exp: now() + 3600, email: 'x@y' });
+      assert.equal((await call(env, bearer(tampered.join('.')))).status, 401);
+    });
+    await test('a course code does not open google mode', async () => {
+      const r = await call({ ...env, APOLLO_SCHEDULE_ACCESS: 'google', APOLLO_SCHEDULE_CODE: 'abc' }, { 'x-course-code': 'abc' });
+      assert.equal(r.status, 401); assert.equal(r.body.need, 'google');
+    });
+    await test('schema not exposed yet -> 503 backend_schema_hidden (a setup step, not a person problem)', async () => {
+      _resetAuthCache(); hideSchema = true;
+      const r = await call(env, bearer(jwt()));
+      hideSchema = false;
+      assert.equal(r.status, 503); assert.equal(r.body.error, 'backend_schema_hidden');
+    });
+    await test('?sample=1 still answers without signing in', async () => {
+      const r = await call(env, {}, '?sample=1');
+      assert.equal(r.status, 200); assert.equal(r.body.source, 'sample'); assert.equal(r.body.access, 'google');
+    });
+  } finally { globalThis.fetch = realFetch; }
+}
 
 feedServer.close();
 console.log(`\n${passed} passed, ${failed} failed`);

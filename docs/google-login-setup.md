@@ -19,7 +19,14 @@
 1. בלוח הבקרה של הפרויקט: Authentication → Sign In / Providers → Google.
 2. מפעילים (Enable), מדביקים את ה-Client ID ואת ה-Client secret, ושומרים.
 3. באותו מסך, תחת Email: מכבים את "Allow new users to sign up" או את הספק כולו. כך אין סיסמאות במערכת בכלל.
-4. Authentication → URL Configuration: ב-Site URL כותבים את כתובת האתר של הקמפוס (כשתהיה), ומוסיפים אותה גם ל-Redirect URLs.
+4. Authentication → URL Configuration:
+   - Site URL: `https://apollo-course-il.vercel.app`
+   - Redirect URLs: מוסיפים את שלוש הכתובות האלה, כל אחת בשורה משלה:
+     `https://apollo-course-il.vercel.app/**`
+     `https://space-campus.vercel.app/**`
+     `https://yaligolan27.github.io/space-campus/**`
+
+   בלי זה, אחרי הכניסה האדם לא חוזר לדף שממנו נכנס, למשל לוח הזמנים של הקורס (`/apollo-system/schedule/`), שנפתח רק אחרי כניסה.
 
 ## ג. ב-Supabase: חשיפת הסכמה
 
