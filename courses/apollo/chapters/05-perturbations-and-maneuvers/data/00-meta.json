@@ -23,43 +23,139 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: למה מסלול לא נשאר במקומו?",
-   "minutes": 4,
-   "outline": "תחנת החלל מאבדת שני קילומטרים בחודש, מישור המסלול שלה מסתובב חמש מעלות ביום, ולוויין תקשורת שורף דלק רק כדי לעמוד במקום. מי מזיז את המסלולים, וכמה עולה להחזיר אותם."
+   "minutes": 3,
+   "outline": "תחנת החלל מאבדת שני קילומטרים בחודש, מישור המסלול שלה מסתובב חמש מעלות ביום, ולוויין תקשורת שורף דלק רק כדי לעמוד במקום. מי מזיז את המסלולים, וכמה עולה להחזיר אותם.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: פחיסות כדור הארץ ופרצסיה של קו הצמתים",
-   "minutes": 5,
-   "outline": "כדור הארץ כדור ועוד חגורה. המשיכה אל מישור המשווה לא מפילה את המסלול אלא מסובבת אותו, כמו סביבון. הנוסחה של הספר, והמספרים: חמש מעלות ביום לתחנת החלל, אפס למסלול קוטבי."
+   "minutes": 3,
+   "outline": "כדור הארץ כדור ועוד חגורה. המשיכה אל מישור המשווה לא מפילה את המסלול אלא מסובבת אותו, כמו סביבון. הנוסחה של הספר, והמספרים: חמש מעלות ביום לתחנת החלל, אפס למסלול קוטבי.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סיכום נושא 2: סיבוב קו האפסידים והפרעות כבידה נוספות",
-   "minutes": 5,
-   "outline": "האליפסה מסתובבת בתוך המישור שלה, חוץ מבנטייה של 63.4 מעלות. שדה כבידה גבשושי, השמש, הירח ולחץ האור, וגרף אחד שמראה מי שולט בכל גובה."
+   "minutes": 3,
+   "outline": "האליפסה מסתובבת בתוך המישור שלה, חוץ מבנטייה של 63.4 מעלות. שדה כבידה גבשושי, השמש, הירח ולחץ האור, וגרף אחד שמראה מי שולט בכל גובה.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סיכום נושא 3: גרר אטמוספרי ודעיכת מסלול",
-   "minutes": 5,
-   "outline": "כוח זעיר שלא מפסיק לרגע. הצפיפות מול הגובה ומול פעילות השמש, למה המסלול מתעגל והלוויין מאיץ, וכמה זמן לוויין נשאר בכל גובה."
+   "minutes": 3,
+   "outline": "כוח זעיר שלא מפסיק לרגע. הצפיפות מול הגובה ומול פעילות השמש, למה המסלול מתעגל והלוויין מאיץ, וכמה זמן לוויין נשאר בכל גובה.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סיכום נושא 4: תמרונים",
-   "minutes": 5,
-   "outline": "Δv כמטבע. שתי פעימות להעלאת גובה, ומה קורה אחרי אחת בלבד. משולש המהירויות של שינוי נטייה, ולמה מעלה אחת עולה כמו מאות קילומטרים של גובה."
+   "minutes": 3,
+   "outline": "Δv כמטבע. שתי פעימות להעלאת גובה, ומה קורה אחרי אחת בלבד. משולש המהירויות של שינוי נטייה, ולמה מעלה אחת עולה כמו מאות קילומטרים של גובה.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סיכום נושא 5: תחזוקת מסלול וסילוק בסוף החיים",
-   "minutes": 5,
-   "outline": "שיני המסור של תחנת החלל, התיבה של לוויין גאוסטציונרי, תקציב Δv שקובע את אורך החיים, ומה עושים בסוף: למטה תוך חמש או 25 שנים, או למעלה למסלול קבורה."
+   "minutes": 3,
+   "outline": "שיני המסור של תחנת החלל, התיבה של לוויין גאוסטציונרי, תקציב Δv שקובע את אורך החיים, ומה עושים בסוף: למטה תוך חמש או 25 שנים, או למעלה למסלול קבורה.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "t6": {
    "title": "סיכום נושא 6: שימושים בהפרעות מסלול",
-   "minutes": 5,
-   "outline": "אותה פחיסות שמקלקלת מסלולים בונה את המסלול ההליוסינכרוני, את המסלול הנעול ואת המסלול הקפוא. החישוב של הספר, צעד אחרי צעד, וטבלה אחת שמסכמת את כל ההפרעות."
+   "minutes": 3,
+   "outline": "אותה פחיסות שמקלקלת מסלולים בונה את המסלול ההליוסינכרוני, את המסלול הנעול ואת המסלול הקפוא. החישוב של הספר, צעד אחרי צעד, וטבלה אחת שמסכמת את כל ההפרעות.",
+   "src": "videos/t6-en.mp4",
+   "poster": "videos/t6-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t6.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t6-en.mp4",
+     "poster": "videos/t6-en-poster.jpg"
+    }
+   ]
   },
   "summary": {
    "title": "סיכום הפרק: מסלול הוא דבר שמתחזקים",
-   "minutes": 5,
-   "outline": "כל ההפרעות בחמש דקות: מי מסובב, מי מעוות, מי מוריד. מה מתקנים בדלק, מה מנצלים, ואיך נראים חייו של לוויין מהשיגור ועד הפינוי."
+   "minutes": 3,
+   "outline": "כל ההפרעות בחמש דקות: מי מסובב, מי מעוות, מי מוריד. מה מתקנים בדלק, מה מנצלים, ואיך נראים חייו של לוויין מהשיגור ועד הפינוי.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {
