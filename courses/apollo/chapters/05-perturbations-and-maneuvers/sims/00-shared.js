@@ -164,14 +164,24 @@
   };
 
   /* ---- small drawing helpers used by several topic files ---- */
-  /* Axes box for a graph: returns X(v), Y(v) mappers. o: { x0, y0, x1, y1, xmin, xmax, ymin, ymax, xlog, ylog } */
+  /* Axes box for a graph: returns X(v), Y(v) mappers, and their inverses XI(px), YI(px) (clamped to the axes) for handles on the graph.
+     o: { x0, y0, x1, y1, xmin, xmax, ymin, ymax, xlog, ylog } */
   H.plot = function (o) {
     function f(v, lo, hi, lg) { return lg ? Math.log(v / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo); }
+    function g(u, lo, hi, lg) { u = K.clamp(u, 0, 1); return lg ? lo * Math.pow(hi / lo, u) : lo + (hi - lo) * u; }
     return {
       X: function (v) { return o.x0 + K.clamp(f(v, o.xmin, o.xmax, o.xlog), 0, 1) * (o.x1 - o.x0); },
-      Y: function (v) { return o.y1 - K.clamp(f(v, o.ymin, o.ymax, o.ylog), 0, 1) * (o.y1 - o.y0); }
+      Y: function (v) { return o.y1 - K.clamp(f(v, o.ymin, o.ymax, o.ylog), 0, 1) * (o.y1 - o.y0); },
+      XI: function (px) { return g((px - o.x0) / (o.x1 - o.x0), o.xmin, o.xmax, o.xlog); },
+      YI: function (py) { return g((o.y1 - py) / (o.y1 - o.y0), o.ymin, o.ymax, o.ylog); }
     };
   };
+  /* Rounding for values set by dragging on the canvas, the same way the logarithmic sliders round:
+     tidy2 keeps two significant digits (H.logSlider), tidyAlt rounds an altitude like K.altSlider. */
+  H.tidy2 = function (x) { var m = Math.pow(10, Math.floor(Math.log(x) / Math.LN10 + 1e-9) - 1); return Math.round(x / m) * m; };
+  H.tidyAlt = function (x) { return x < 1000 ? Math.round(x / 5) * 5 : x < 10000 ? Math.round(x / 50) * 50 : Math.round(x / 100) * 100; };
+  /* Rounds v to the slider's step and keeps it inside [lo, hi]; the result has no floating-point tail (0.1 + 0.2). */
+  H.step = function (v, st, lo, hi) { var d = Math.max(0, -Math.floor(Math.log(st) / Math.LN10 + 1e-9)); return +K.clamp(Math.round(v / st) * st, lo, hi).toFixed(d + 2); };
   H.frame = function (ctx, o, C) { ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(o.x0 + 0.5, o.y0 + 0.5, o.x1 - o.x0, o.y1 - o.y0); ctx.restore(); };
   H.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;

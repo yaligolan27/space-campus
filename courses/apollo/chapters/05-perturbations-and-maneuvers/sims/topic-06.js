@@ -23,10 +23,25 @@
     var out = api.readout();
     api.note('מסלול מעגלי. קצב הסיבוב של המישור מחושב מנוסחת הספר, עם a שווה לרדיוס המשווה ועוד הגובה. הלוויין מתחיל עם שעת מעבר של 10:30 בקו המשווה. בציור העליון, מבט מעל הקוטב הצפוני: השמש בצד שמאל, לא בקנה מידה.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); if (s.t != null) mon.set(s.t); });
+    function box() { var w = cv.w, h = cv.h; return w < 480 ? { x0: 56, y0: h * 0.36 + 24, x1: w - 14, y1: h - 40, xmin: 0, xmax: 12, ymin: LT0 - 6.5, ymax: LT0 + 6.5 } : { x0: w * 0.34 + 60, y0: 22, x1: w - 14, y1: h - 40, xmin: 0, xmax: 12, ymin: LT0 - 6.5, ymax: LT0 + 6.5 }; }
+    function ltAt(m) { return LT0 + (K.nodeRate(K.RE_EQ + alt.value, 0, inc.value) - K.SUN_RATE) * 4 * MONTH * m / 60; }
+    /* Two handles on the graph: the gold point slides along the line (months), and a point further along the line, at 12 months
+       (at 4 months when the gold point is late in the year), tips the line up or down: the inclination that gives that slope.
+       Near the flat line it snaps onto the sun-synchronous inclination, as the button does. */
+    var mI = 12;
+    var hand = api.grab(cv, [
+      { at: function () { var P = H.plot(box()); return [P.X(mon.value), P.Y(ltAt(mon.value))]; },
+        set: function (x) { mon.set(H.step(H.plot(box()).XI(x), 0.5, 0, 12)); } },
+      { color: C.b, at: function () { var P = H.plot(box()); if (!hand || hand.held !== this) mI = mon.value > 8 ? 4 : 12; return [P.X(mI), P.Y(ltAt(mI))]; },
+        set: function (x, y) {
+          var P = H.plot(box()), rate = (P.YI(y) - LT0) * 60 / (4 * MONTH * mI) + K.SUN_RATE, c = rate / K.nodeRate(K.RE_EQ + alt.value, 0, 0), i = K.ssoInc(alt.value);
+          inc.set(Math.abs(y - P.Y(LT0)) < 4 && i != null ? H.step(i, 0.01, 90, 104) : H.step(Math.acos(K.clamp(c, -1, 1)) * K.R2D, 0.01, 90, 104));
+        } }
+    ], { hint: 'גררו את הנקודה, או את קצה הקו כדי ליישר אותו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, rate = K.nodeRate(K.RE_EQ + alt.value, 0, inc.value), drift = rate - K.SUN_RATE, perMonth = drift * 4 * MONTH, k, pts = [], v;
       var pic = nar ? { x: 0, y: 0, w: w, h: h * 0.36 } : { x: 0, y: 0, w: w * 0.34, h: h };
-      var o = nar ? { x0: 56, y0: h * 0.36 + 24, x1: w - 14, y1: h - 40 } : { x0: w * 0.34 + 60, y0: 22, x1: w - 14, y1: h - 40 };
+      var o = box();
       ctx.clearRect(0, 0, w, h);
       /* the view from above the north pole */
       var cx = pic.x + pic.w * 0.58, cy = pic.y + pic.h / 2, R = Math.min(pic.w, pic.h) * 0.2, L = R * 1.9;
@@ -52,6 +67,7 @@
       ctx.restore();
       if (Math.abs(ltNow - LT0) <= 6.5) { K.dot(ctx, P.X(mon.value), P.Y(ltNow), 6, C.you); K.ring(ctx, P.X(mon.value), P.Y(ltNow), 6, C.text, 1.5); }
       K.legend(ctx, [[C.b, 'מישור המסלול עכשיו'], [C.muted, 'מישור המסלול בהתחלה']], nar ? w - 10 : pic.x + pic.w - 4, 14, C);
+      hand.paint(ctx);
       var head = 'בגובה <b>' + fmt(alt.value) + ' ק"מ</b> ובנטייה של <b>' + fmt(inc.value, 2) + '°</b>, ' + (Math.abs(rate) < 0.0005 ? 'מישור המסלול <b>לא מסתובב</b>. ' : 'מישור המסלול מסתובב <b>' + fmt(Math.abs(rate), 3) + '° ביום ' + (rate >= 0 ? 'מזרחה' : 'מערבה') + '</b>. ');
       if (Math.abs(perMonth) < 0.25) out.set(head + 'זה בדיוק הקצב שבו מתקדמת השמש, <b>0.986° ביום</b>. שעת המעבר נשארת <b>10:30</b> כל השנה: המסלול <b>הליוסינכרוני</b>.');
       else out.set(head + 'השמש מתקדמת <b>0.986° ביום</b> מזרחה, והמישור ' + (drift < 0 ? 'מפגר אחריה' : 'מקדים אותה') + '. שעת המעבר ' + (drift < 0 ? 'מקדימה' : 'מתאחרת') + ' ב-<b>' + fmt(Math.abs(perMonth), Math.abs(perMonth) < 10 ? 1 : 0) + ' דקות בכל חודש</b>. אחרי <b>' + fmt(mon.value, 1) + ' חודשים</b> הלוויין עובר בשעה <b>' + K.hm(ltNow) + '</b> במקום ב-<b>10:30</b>.');
@@ -119,6 +135,14 @@
     api.note('מסלול בגובה ממוצע של 786 ק"מ ובנטייה של 98.6 מעלות, ברגע שהפריגיאה נמצאת מעל הנקודה הצפונית שלו. האליפסה מוגזמת מאוד בציור. שני הקצבים נכונים לרגע הזה; כשהפריגיאה מתרחקת מהצפון הם משתנים, והתנועה המלאה היא המעגל שראית בפרק 4.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
     function rates() { var j3 = J2RATE * E_FROZEN / ecc.value; return { j2: J2RATE, j3: j3, net: j3 - J2RATE }; }   // deg/day; positive net = forward
+    function bars() { var w = cv.w, h = cv.h, nar = w < 480, b = nar ? { x0: 16, x1: w - 16, y: h * 0.56 } : { x0: w * 0.44 + 20, x1: w - 16, y: 46 }; b.unit = (b.x1 - b.x0) / 8; b.max = b.x1 - b.x0 - 64; b.y1 = b.y + (nar ? 46 : 58); return b; }
+    /* The end of the purple bar is a handle: the push of the north-south asymmetry grows as the eccentricity shrinks, so making the bar
+       longer or shorter sets the eccentricity. Where the purple bar matches the orange one it snaps onto the frozen value. */
+    var hand = api.grab(cv, [{ color: C.e, at: function () { var b = bars(); return [b.x1 - Math.min(rates().j3 * b.unit, b.max), b.y1 + 18]; },
+      set: function (x) {
+        var b = bars(), len = K.clamp(b.x1 - x, 2, b.max);
+        ecc.set(Math.abs(len - J2RATE * b.unit) < 5 ? E_FROZEN : H.step(J2RATE * E_FROZEN / (len / b.unit), 0.00005, 0.0004, 0.004));
+      } }], { hint: 'גררו את קצה הפס הסגול' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, r = rates(), frozen = Math.abs(r.net) < 0.02;
       var pic = nar ? { x: 0, y: 44, w: w, h: h * 0.5 - 44 } : { x: 0, y: 0, w: w * 0.44, h: h };
@@ -148,6 +172,7 @@
       });
       K.text(ctx, 'האורך של כל פס: מעלות ביום', bars.x1, y + 3 * (nar ? 46 : 58) - 8, C.muted, K.SMALL, 'right', true);
       if (nar) K.legend(ctx, [[C.b, 'הפחיסות'], [C.e, 'האי-סימטריה בין צפון לדרום']], w - 10, 14, C);
+      hand.paint(ctx);
       if (frozen) out.set('באקסצנטריות של <b>' + fmt(ecc.value, 5) + '</b> שתי ההשפעות שוות: <b>' + fmt(r.j2, 2) + '° ביום</b> כל אחת, בכיוונים מנוגדים. הפריגיאה נשארת מעל הנקודה הצפונית של המסלול. זה <b>מסלול קפוא</b>: ההפרעות לא נעלמו, הן מבטלות זו את זו.');
       else out.set('באקסצנטריות של <b>' + fmt(ecc.value, 5) + '</b> הפחיסות מסובבת את הפריגיאה <b>' + fmt(r.j2, 2) + '° ביום</b> אחורה, והאי-סימטריה בין צפון לדרום דוחפת אותה <b>' + fmt(r.j3, 2) + '° ביום</b> קדימה. נטו: <b>' + fmt(Math.abs(r.net), 2) + '° ביום ' + (r.net > 0 ? 'קדימה' : 'אחורה') + '</b>. הפריגיאה עוזבת את הצפון, והגובה של הלוויין מעל כל מקום מתחיל להשתנות.');
     }
@@ -168,6 +193,9 @@
     var C = api.colors, cv = api.canvas(0.86), on = true;
     var mon = api.slider({ label: 'חודש', min: 0, max: 12, step: 0.5, value: 2, digits: 1 });
     api.toggle({ label: 'הליוסינכרוני', value: true, onChange: function (v) { on = v; } });
+    /* The Earth is a handle: dragging it round the Sun moves the months (one turn is a year, so 12 meets 0). */
+    var hand = api.grab(cv, [{ color: C.a, at: function () { var R = Math.min(cv.w, cv.h) * 0.36, a = TAU * mon.value / 12; return [cv.w / 2 + R * Math.cos(a), cv.h / 2 - R * Math.sin(a)]; },
+      set: function (x, y) { var a = Math.atan2(cv.h / 2 - y, x - cv.w / 2) / TAU * 12; mon.set(H.step((a + 12) % 12, 0.5, 0, 12)); } }], { hint: 'גררו את כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36, a = TAU * mon.value / 12, ex = cx + R * Math.cos(a), ey = cy - R * Math.sin(a), L = R * 0.3, pl = (on ? a : 0) + 0.6;
       ctx.clearRect(0, 0, w, h);
@@ -176,6 +204,7 @@
       K.line(ctx, cx, cy, ex, ey, C.you + '55', 1);
       K.dot(ctx, ex, ey, 7, C.a);
       K.line(ctx, ex - L * Math.cos(pl), ey + L * Math.sin(pl), ex + L * Math.cos(pl), ey - L * Math.sin(pl), C.b, 2.6);
+      hand.paint(ctx);
     });
   });
   /* Frozen orbit: the eccentricity vector circles the frozen point; on the point it stays put. */

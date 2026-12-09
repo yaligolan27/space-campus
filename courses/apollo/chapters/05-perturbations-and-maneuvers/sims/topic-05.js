@@ -60,6 +60,8 @@
     var out = api.readout();
     api.note('מבט מהקרקע אל הלוויין: ימינה מזרח, למעלה צפון. התיבה: עשירית מעלה לכל צד, כ-74 ק"מ. מודל פשוט: הנטייה גדלה בקצב קבוע של 0.85° בשנה (במציאות 0.75° עד 0.95°), הסחיפה לאורך קו המשווה מואצת בקצב קבוע, והשפעת לחץ הקרינה לא מוצגת.');
     api.onState(function (s) { if (s.lon != null) lon.set(s.lon); if (s.t != null) days.set(s.t); if (s.sk != null) tg.set(!!s.sk); });
+    /* Time has no axis in this picture (the satellite swings north and south every day), so dragging sideways anywhere on it moves the days. */
+    api.scrub(cv, days, { per: 120 / Math.max(150, cv.w * 0.8), min: 0, max: 120, hint: 'גררו הצידה כדי להזיז את הזמן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, top = nar ? 50 : 10, a = ewAcc(lon.value), rate = H.GEO_DI / 365.25, T = days.value;
       var half = Math.min((w - 30) / 2, (h - top - 14) / 2 / 0.6), sc = half / 0.5, cx = w / 2, cy = top + (h - top - 14) / 2, pts = [], t, x, y, inc, tc, u, sg = a >= 0 ? 1 : -1, cur = [0, 0];
@@ -124,8 +126,14 @@
       cache[alt] = pts; return pts;
     }
     var TICKS = [[86400, 'יום'], [30.44 * 86400, 'חודש'], [YEAR, 'שנה'], [10 * YEAR, '10 שנים'], [100 * YEAR, '100 שנים'], [1000 * YEAR, '1,000 שנים']];
+    function box() { var nar = cv.w < 480; return { x0: nar ? 72 : 74, y0: nar ? 62 : 14, x1: cv.w - 14, y1: cv.h - 40, xmin: 0, xmax: 320, ymin: 0.5 * 86400, ymax: 5000 * YEAR, ylog: true }; }
+    var memo = { key: null };                       // the stay for the current altitude and burn, computed once
+    function now() { var key = alt + ':' + dv.value; if (memo.key !== key) { var hp = hpFor(alt, dv.value); memo = { key: key, hp: hp, L: stay(alt, hp) }; } return memo; }
+    /* The gold point slides along the curve: dragging it sideways sets the braking burn. */
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()), o = box(); return [P.X(dv.value), P.Y(Math.max(now().L, o.ymin))]; },
+      set: function (x) { dv.set(H.step(H.plot(box()).XI(x), 2, 0, 320)); } }], { hint: 'גררו את הנקודה לאורך העקומה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = { x0: nar ? 72 : 74, y0: nar ? 62 : 14, x1: w - 14, y1: h - 40, xmin: 0, xmax: 320, ymin: 0.5 * 86400, ymax: 5000 * YEAR, ylog: true }, P = H.plot(o), q, pts;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = box(), P = H.plot(o), q, pts;
       ctx.clearRect(0, 0, w, h);
       H.frame(ctx, o, C);
       TICKS.forEach(function (t) { K.line(ctx, o.x0, P.Y(t[0]), o.x1, P.Y(t[0]), 'rgba(255,255,255,0.07)', 1); K.text(ctx, t[1], o.x0 - 6, P.Y(t[0]), C.muted, K.SMALL, 'right', true); });
@@ -137,10 +145,11 @@
       });
       pts = curve().filter(function (p) { return p[1] > 0; }).map(function (p) { return [P.X(p[0]), P.Y(Math.max(p[1], o.ymin))]; });
       H.curve(ctx, pts, C.b, 2.6);
-      var hp = hpFor(alt, dv.value), L = stay(alt, hp), x = P.X(dv.value), y = P.Y(Math.max(L, o.ymin));
+      var N = now(), hp = N.hp, L = N.L, x = P.X(dv.value), y = P.Y(Math.max(L, o.ymin));
       K.line(ctx, x, o.y1, x, y, C.text + '66', 1, [2, 4]);
       K.dot(ctx, x, y, 6, C.you); K.ring(ctx, x, y, 6, C.text, 1.5);
       K.legend(ctx, [[C.b, 'הזמן שנשאר עד הכניסה לאטמוספרה']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y0 + 16, C);
+      hand.paint(ctx);
       var verdict = L <= 5 * YEAR ? 'זה עומד בכלל 5 השנים.' : L <= 25 * YEAR ? 'זה עומד בהנחיית 25 השנים, אבל לא בכלל 5 השנים.' : 'זה לא עומד גם בהנחיית 25 השנים.';
       var fuel = H.propFrac(dv.value, ISP_HYD) * 100;
       if (dv.value === 0) out.set('לוויין שסיים את עבודתו בגובה <b>' + fmt(alt) + ' ק"מ</b> ופשוט כובה. הוא יישאר במסלול <b>' + H.span(L) + '</b>. ' + verdict);
@@ -156,6 +165,7 @@
   Campus.gloss('g-box', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8);
     var days = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 90, step: 1, value: 20, digits: 0 });
+    api.scrub(cv, days, { per: 90 / Math.max(120, cv.w * 0.8), min: 0, max: 90, hint: 'גררו הצידה להזזת הזמן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.42 / 0.25, t, pts = [], inc, x;
       ctx.clearRect(0, 0, w, h);
@@ -169,6 +179,12 @@
   Campus.gloss('g-graveyard', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8);
     var up = api.slider({ label: 'הרמה', min: 0, max: 400, step: 10, value: 300, unit: 'ק"מ', digits: 0 });
+    /* The dashed ring is a handle (anywhere along it): pulling it outward raises the disposal orbit. */
+    function geo() { var R = Math.min(cv.w, cv.h - 30) * 0.36; return { cx: cv.w / 2, cy: cv.h / 2 + 12, R: R, Rg: R * (1 + up.value / 2400) }; }
+    var hand = api.grab(cv, [{ get color() { return up.value >= 240 ? C.d : C.b; },
+      at: function () { var g = geo(); return [g.cx + g.Rg * Math.SQRT1_2, g.cy + g.Rg * Math.SQRT1_2]; },
+      hit: function (x, y) { var g = geo(); return Math.abs(Math.hypot(x - g.cx, y - g.cy) - g.Rg); },
+      set: function (x, y) { var g = geo(); up.set(H.step((Math.hypot(x - g.cx, y - g.cy) / g.R - 1) * 2400, 10, 0, 400)); } }], { hint: 'גררו את הטבעת המקווקוות' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2 + 12, R = Math.min(w, h - 30) * 0.36;
       ctx.clearRect(0, 0, w, h);
@@ -176,6 +192,7 @@
       K.ring(ctx, cx, cy, R, C.c, 2);
       K.ring(ctx, cx, cy, R * (1 + up.value / 2400), up.value >= 240 ? C.d : C.b, 2, [5, 4]);
       K.legend(ctx, [[C.c, 'הטבעת הגאוסטציונרית'], [up.value >= 240 ? C.d : C.b, up.value >= 240 ? 'מסלול קבורה' : 'קרוב מדי לטבעת']], w - 4, 10, C);
+      hand.paint(ctx);
     });
   });
 })();

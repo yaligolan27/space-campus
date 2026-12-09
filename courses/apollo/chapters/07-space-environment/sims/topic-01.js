@@ -34,10 +34,15 @@
     var out = api.readout();
     api.note('הציר האופקי לוגריתמי: כל שנתה היא פי אלף פחות אוויר. עד 80 ק"מ לפי האטמוספרה התקנית, ומעל 100 ק"מ לפי מודל MSISE-90 בפעילות שמש ממוצעת.');
     api.onState(function (s) { if (s.zoom != null) tg.set(s.zoom); if (s.h != null) sl.set(s.h); });
+    /* the satellite on the curve can be dragged up and down: its height is the slider's altitude */
+    var G = null;
+    var hand = api.grab(cv, [{ at: function () { var top = zoom ? 120 : 900; return G && h <= top ? [G.X(X.rho(h, 1) / RHO0), G.Y(h)] : null; },
+      set: function (x, y) { var top = zoom ? 120 : 900, st = zoom ? 1 : 5, v = (G.o.y + G.o.h - y) / G.o.h * top; sl.set(K.clamp(Math.round(v / st) * st, 0, top)); } }],
+      { hint: 'גררו את הלוויין' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, top = zoom ? 120 : 900, xlo = zoom ? 1e-9 : 1e-15, dec = zoom ? 9 : 15;
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: xlo, x1: 3, lx: true, y0: 0, y1: top,
+      G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: xlo, x1: 3, lx: true, y0: 0, y1: top,
         xt: zoom ? [1e-9, 1e-6, 1e-3, 1] : [1e-15, 1e-12, 1e-9, 1e-6, 1e-3, 1], xf: function (v) { var e = Math.round(Math.log10(v)); return e ? X.pow10(e) : '1'; },
         yt: zoom ? [0, 20, 40, 60, 80, 100, 120] : [0, 200, 400, 600, 800], xl: 'צפיפות האוויר, ביחס לגובה פני הים', yl: 'גובה (ק"מ)' });
       /* the air itself: a strip whose opacity follows the logarithm of the density */
@@ -60,6 +65,7 @@
         K.line(ctx, G.X(xlo), py, px, py, C.you + '88', 1.5);
         K.sat(ctx, px, py, C);
       } else K.text(ctx, 'הגובה שבחרת מעל התמונה', w / 2, 14, C.you, K.SMALL, 'center', true);
+      hand.paint(ctx);
       var ratio = RHO0 / X.rho(h, 1), n = X.ncm3(h, 1), ab = X.above(h), below;
       if (ab < 1e-8) below = 'יותר מ-<b>99.999999%</b>';
       else { var d = K.clamp(Math.ceil(-Math.log10(ab)) - 2, 0, 7); below = '<b>' + ((1 - ab) * 100).toFixed(d) + '%</b>'; }
@@ -78,10 +84,19 @@
     var out = api.readout();
     api.note('פישוט: כנף שמקדם העילוי שלה 1 בכל מהירות, ובלי התחממות. עומס כנף הוא משקל המטוס חלקי שטח הכנף: כ-30 לדאון, כ-600 למטוס נוסעים.');
     api.onState(function (s) { if (s.w != null) sw.set(s.w); if (s.h != null) sh.set(s.h); });
+    /* two handles: the point on the wing curve (its altitude), and the green crossing point, which moves with the wing loading */
+    var G = null;
+    function crossAt(load) { var c = crossing(load); return [G.X(c), G.Y(K.vcirc(K.RE + c))]; }
+    var hand = api.grab(cv, [
+      { at: function () { return G ? [G.X(h), G.Y(K.clamp(wingSpeed(h, wl), 0.01, 1000))] : null; },
+        set: function (x) { sh.set(K.clamp(Math.round((x - G.o.x) / G.o.w * 150), 0, 150)); } },
+      { color: C.c, at: function () { return G ? crossAt(wl) : null; },
+        set: function (x, y) { var u = api.nearest(function (q) { return crossAt(20 * Math.pow(50, q)); }, 0, 1, 60, x, y); sw.set(K.clamp(Math.round(20 * Math.pow(50, u) / 10) * 10, 20, 1000)); } }
+    ], { hint: 'גררו את הנקודות' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, hx = crossing(wl), vw = wingSpeed(h, wl), vo = K.vcirc(K.RE + h);
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 44, y: 26, w: w - 58, h: hh - 70, x0: 0, x1: 150, y0: 0.01, y1: 1000, ly: true,
+      G = X.graph(ctx, C, { x: 44, y: 26, w: w - 58, h: hh - 70, x0: 0, x1: 150, y0: 0.01, y1: 1000, ly: true,
         xt: [0, 25, 50, 75, 100, 125, 150], yt: [0.01, 0.1, 1, 10, 100, 1000], yf: function (v) { return v < 1 ? String(v) : fmt(v); },
         xl: 'גובה (ק"מ)', yl: 'מהירות (ק"מ בשנייה)' });
       [[US_LINE, '80'], [FAI_LINE, '100']].forEach(function (p) { K.line(ctx, G.X(p[0]), G.Y(0.01), G.X(p[0]), G.Y(1000), C.muted, 1, [3, 4]); });
@@ -96,6 +111,7 @@
       K.dot(ctx, G.X(hx), G.Y(K.vcirc(K.RE + hx)), 5, C.c);
       K.tag(ctx, fmt(hx) + ' ק"מ', G.X(hx), G.Y(0.01) - 12, C.c, K.SMALL, 'center', true);
       K.sat(ctx, G.X(h), G.Y(K.clamp(vw, 0.01, 1000)), C);
+      hand.paint(ctx);
       var kmh = vw * 3600, sp = '<b>' + (vw < 1 ? fmt(Math.round(kmh / 10) * 10) + ' קמ"ש' : X.num(vw) + ' ק"מ בשנייה') + '</b>';
       out.set('בגובה <b>' + fmt(h) + ' ק"מ</b> הכנף צריכה לטוס ב-' + sp + ' כדי לשאת את המטוס. המהירות המסלולית שם היא <b>' + fmt(vo, 1) + ' ק"מ בשנייה</b>. ' +
         (vw < vo ? 'הכנף עדיין מספיקה: זו תעופה.' : 'הכנף צריכה יותר ממהירות מסלולית. גוף שנע כל כך מהר כבר מקיף את כדור הארץ, והכנף מיותרת.') +
@@ -113,10 +129,19 @@
     var out = api.readout();
     api.note('מודל MSISE-90 לשלוש רמות של פעילות שמש: שקטה, ממוצעת וסוערת מאוד. בין הרמות ההדגמה משלימה בעצמה, וזה קירוב. ביום נתון הצפיפות האמיתית יכולה לסטות מהמודל בעשרות אחוזים.');
     api.onState(function (s) { if (s.act != null) sa.set(s.act); if (s.h != null) sh.set(s.h); });
+    /* two handles: the satellite slides along the curve (altitude), and the right end of the orange curve moves up and down (the Sun's activity) */
+    var G = null, H_END = 870;
+    function endAt(a) { return [G.X(H_END), G.Y(X.rho(H_END, a))]; }
+    var hand = api.grab(cv, [
+      { at: function () { return G ? [G.X(h), G.Y(X.rho(h, act))] : null; },
+        set: function (x) { sh.set(K.clamp(Math.round((150 + (x - G.o.x) / G.o.w * 750) / 10) * 10, 200, 900)); } },
+      { color: C.b, at: function () { return G ? endAt(act) : null; },
+        set: function (x, y) { sa.set(Math.round(api.nearest(endAt, 0, 2, 40, x, y) * 4) / 4); } }
+    ], { hint: 'גררו את הלוויין או את קצה העקומה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, k;
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: 150, x1: 900, y0: 1e-16, y1: 1e-8, ly: true,
+      G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: 150, x1: 900, y0: 1e-16, y1: 1e-8, ly: true,
         xt: [200, 300, 400, 500, 600, 700, 800, 900], yt: [1e-16, 1e-14, 1e-12, 1e-10, 1e-8], yf: function (v) { return X.pow10(Math.round(Math.log10(v))); },
         xl: 'גובה (ק"מ)', yl: 'צפיפות (ק"ג למ"ק)' });
       for (k = 0; k < 3; k++) (function (lev) {
@@ -134,6 +159,7 @@
       var r = X.rho(h, act), px = G.X(h), py = G.Y(r);
       K.line(ctx, px, G.Y(1e-16), px, py, C.you + '88', 1.5);
       K.sat(ctx, px, py, C);
+      hand.paint(ctx);
       var ratio = r / X.rho(h, 0), v = K.vcirc(K.RE + h), met = r * v * 1000 * X.YEAR_S;   // kg of gas swept by one square metre of the front face in a year
       out.set('בגובה <b>' + fmt(h) + ' ק"מ</b>, כשהשמש ' + actWord(act) + ': ' +
         (act === 0 ? 'זו הצפיפות הנמוכה ביותר שהמודל נותן.' : 'הצפיפות גדולה <b>פי ' + times(ratio) + '</b> מאשר בשמש שקטה.') +

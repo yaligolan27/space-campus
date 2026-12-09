@@ -21,10 +21,24 @@
     var out = api.readout();
     api.note('לוויין צילום במסלול מעגלי בגובה 500 ק"מ: נקודת תת-הלוויין נעה על הקרקע ב-7.06 ק"מ בשנייה. התמונה לדוגמה ברוחב 10 ק"מ, עם פיקסל של חצי מטר. החלון העליון מחליף קנה מידה לפי גודל השגיאה; הסרגל התחתון לוגריתמי: כל שנתה היא פי עשרה.');
     api.onState(function (s) { if (s.ms != null) err.set(s.ms); });
+    /* Layout. W0: the window's width is frozen while the image centre is dragged, so the cross stays under the finger. */
+    var W0 = null;
+    function lay() {
+      var w = cv.w, h = cv.h, d = err.value * V_GROUND, W = W0 || 20, x0 = 14, x1 = w - 14, y0 = 12, y1 = h * 0.62, pw = x1 - x0;   // d: m on the ground
+      if (!W0) while (d > 0.6 * W && W < 200000) W *= 10;                                     // m, width of the window
+      return { d: d, W: W, x0: x0, x1: x1, y0: y0, y1: y1, pw: pw, ppm: pw / W, tx: x0 + pw * 0.2, ty: (y0 + y1) / 2, rx0: x0 + 18, rx1: x1 - 18, ry: h - 30 };
+    }
+    function toMs(m) { return K.clamp(+(m / V_GROUND).toPrecision(2), 0.01, 1000); }          // m on the ground -> ms of clock error
+    var hand = api.grab(cv, [
+      { color: C.you, at: function () { var g = lay(); return [g.tx + g.d * g.ppm, g.ty]; },
+        start: function () { W0 = lay().W; }, end: function () { W0 = null; },
+        set: function (x) { var g = lay(); err.set(toMs(K.clamp((x - g.tx) / g.ppm, 0, (g.x1 - 4 - g.tx) / g.ppm))); } },
+      { color: C.you, at: function () { var g = lay(); return [g.rx0 + (Math.log(K.clamp(g.d, 0.01, 10000)) / Math.LN10 + 2) / 6 * (g.rx1 - g.rx0), g.ry]; },
+        set: function (x) { var g = lay(); err.set(toMs(Math.pow(10, K.clamp((x - g.rx0) / (g.rx1 - g.rx0), 0, 1) * 6 - 2))); } }
+    ], { hint: 'גררו את מרכז התמונה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, d = err.value / 1000 * V_GROUND * 1000;            // m on the ground
-      var W = 20; while (d > 0.6 * W && W < 200000) W *= 10;                                    // m, width of the window
-      var x0 = 14, x1 = w - 14, y0 = 12, y1 = h * 0.62, pw = x1 - x0, ppm = pw / W, tx = x0 + pw * 0.2, ty = (y0 + y1) / 2, ax = tx + d * ppm, k;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = lay(), d = g.d, W = g.W;
+      var x0 = g.x0, x1 = g.x1, y0 = g.y0, y1 = g.y1, pw = g.pw, ppm = g.ppm, tx = g.tx, ty = g.ty, ax = tx + d * ppm, k;
       ctx.clearRect(0, 0, w, h);
       ctx.save(); ctx.fillStyle = C.a + '0e'; ctx.fillRect(x0, y0, pw, y1 - y0); ctx.beginPath(); ctx.rect(x0, y0, pw, y1 - y0); ctx.clip();
       K.line(ctx, x0, ty, x1, ty, C.b + '77', 1.5, [6, 5]);                                     // the ground track
@@ -41,7 +55,7 @@
       var bar = W / 4;
       K.line(ctx, x1 - 12 - bar * ppm, y1 - 12, x1 - 12, y1 - 12, C.text, 2); K.tag(ctx, dist(bar), x1 - 12 - bar * ppm / 2, y1 - 26, C.text, K.SMALL, 'center', true);
       /* log ruler: 10 cm to 100 km */
-      var ry = h - 30, rx0 = x0 + 18, rx1 = x1 - 18;
+      var ry = g.ry, rx0 = g.rx0, rx1 = g.rx1;
       function RX(m) { return rx0 + (Math.log(m) / Math.LN10 + 2) / 6 * (rx1 - rx0); }
       K.line(ctx, rx0, ry, rx1, ry, C.muted, 1.5);
       var labs = ['1 ס"מ', '10 ס"מ', '1 מ\'', '10 מ\'', '100 מ\'', '1 ק"מ', '10 ק"מ'];
@@ -49,6 +63,7 @@
       K.dot(ctx, RX(PIXEL), ry, 3.5, C.c); K.text(ctx, 'פיקסל', RX(PIXEL), ry - 15, C.c, K.SMALL, 'center', true);
       K.dot(ctx, RX(FRAME / 2), ry, 3.5, C.d); K.text(ctx, 'חצי תמונה', RX(FRAME / 2), ry - 15, C.d, K.SMALL, 'center', true);
       K.sat(ctx, RX(K.clamp(d, 0.01, 10000)), ry, C, C.you, 5);
+      hand.paint(ctx);
       var word = d < PIXEL ? 'פחות מפיקסל אחד: אי אפשר להבחין בהזזה.' : d < 100 ? 'התמונה מוזזת ב-<b>' + (d < 1.5 * PIXEL ? 'פיקסל אחד' : fmt(d / PIXEL) + ' פיקסלים') + '</b>. המטרה בתמונה, אבל כל מדידה של מקום בתוכה שגויה.' :
         d < FRAME / 2 ? 'המטרה עדיין בתוך התמונה, רחוק מהמרכז.' : 'המטרה <b>מחוץ לתמונה</b>: הלוויין צילם מקום אחר.';
       out.set('שעון שטועה ב-<b>' + (err.value < 999.5 ? fmt(err.value, err.value < 10 ? 2 : 0) + ' אלפיות שנייה' : 'שנייה שלמה') + '</b>: מרכז התמונה נופל <b>' + dist(d) + '</b> מהמטרה, לאורך העקבה. ' + word);
@@ -64,6 +79,10 @@
     var out = api.readout();
     api.note('העודף כאן קבוע. במציאות אורך היממה משתנה מיום ליום ומשנה לשנה, ואי אפשר לחזות אותו יותר מכמה חודשים מראש.');
     api.onState(function (s) { if (s.ms != null) ex.set(s.ms); });
+    /* The end of the line after ten years: dragging it up or down sets the excess that makes it so. */
+    var hand = api.grab(cv, [{ color: C.d, r: 13, at: function () { var y1 = cv.h - 34, s = K.clamp(ex.value * 365.25 / 1000 * YEARS, -4, 12); return [cv.w - 14, y1 - (s + 4) / 16 * (y1 - 14)]; },
+      set: function (x, y) { var y1 = cv.h - 34, s = (y1 - y) / (y1 - 14) * 16 - 4; ex.set(K.clamp(Math.round(s / YEARS / 365.25 * 1000 * 10) / 10, -1, 3)); } }],
+      { hint: 'גררו את קצה הקו למעלה או למטה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, x0 = 44, x1 = w - 14, y0 = 14, y1 = h - 34, e = ex.value, rate = e * 365.25 / 1000, v, n;
       function X(y) { return x0 + y / YEARS * (x1 - x0); } function Y(s) { return y1 - (s + 4) / 16 * (y1 - y0); }
@@ -78,6 +97,7 @@
         if (sv <= 12 && sv >= -4) { K.line(ctx, X(yr), Y(0), X(yr), Y(sv), C.b + '88', 1, [3, 4]); K.dot(ctx, X(yr), Y(sv), 4.5, C.b); }
       }
       var tot = rate * YEARS, leaps = Math.floor(Math.abs(tot) + 1e-9);
+      hand.paint(ctx);
       if (Math.abs(e) < 0.05) out.set('יממה של <b>86,400 שניות</b> בדיוק: שעון כדור הארץ והשעון האטומי נשארים יחד, ואין צורך בתיקון.');
       else out.set('יממה ' + (e > 0 ? 'ארוכה' : 'קצרה') + ' ב-<b>' + fmt(Math.abs(e), 1) + ' אלפיות שנייה</b> מ-86,400 שניות: אחרי שנה השעון האטומי ' + (e > 0 ? 'מקדים את' : 'מפגר אחרי') + ' כדור הארץ ב-<b>' + fmt(Math.abs(rate), 2) + ' שניות</b>, ואחרי עשר שנים ב-<b>' + fmt(Math.abs(tot), 1) + ' שניות</b>. ' +
         (leaps ? 'כדי להצמיד את השעונים צריך <b>' + leaps + '</b> ' + (e > 0 ? 'שניות מעוברות' : 'שניות מעוברות שליליות, דבר שלא נוסה מעולם') + ' (הנקודות הכתומות).' : 'בעשר שנים הפער עדיין קטן משנייה אחת.'));
@@ -108,6 +128,12 @@
     var out = api.readout();
     api.note('הציר האנכי: כמה שניות כל סקאלה מפגרת אחרי TAI. כל מדרגה בקו הכתום היא שנייה מעוברת אמיתית, במועד שבו הוכנסה.');
     api.onState(function (s) { if (s.y != null) year.set(s.y); });
+    /* The year line: picked up anywhere along its height, it slides along the years. */
+    function XY(y) { return 40 + (y - 1970) / 66 * (cv.w - 52); }
+    var hand = api.grab(cv, [{ color: C.you, at: function () { var y = year.value, m = H.mjd(Math.floor(y), 1, 1) + (y % 1) * 365.25; return [XY(y), 14 + H.taiUtc(m) / 42 * (cv.h - 44)]; },
+      hit: function (x, y) { return y < 8 || y > cv.h - 24 ? 1e9 : Math.abs(x - XY(year.value)); },
+      set: function (x) { year.set(K.clamp(Math.round((1970 + (x - 40) / (cv.w - 52) * 66) * 2) / 2, 1972, 2035)); } }],
+      { hint: 'גררו את הקו הצהוב לאורך השנים' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, y = year.value, m = H.mjd(Math.floor(y), 1, 1) + (y % 1) * 365.25, off = H.taiUtc(m);
       ctx.clearRect(0, 0, w, h);
@@ -119,6 +145,7 @@
       K.line(ctx, G.X(y), 14, G.X(y), h - 30, C.you, 1.5);
       K.dot(ctx, G.X(y), G.Y(off), 5.5, C.b); K.ring(ctx, G.X(y), G.Y(off), 5.5, C.text, 1.5);
       if (y >= 1980.02) K.dot(ctx, G.X(y), G.Y(19), 4.5, C.c);
+      hand.paint(ctx);
       var when = (y % 1 ? 'באמצע ' : 'בתחילת ') + Math.floor(y);
       out.set(when + ': <span class=\'c-a\'>TAI</span> מקדים את <span class=\'c-b\'>UTC</span> ב-<b>' + off + ' שניות</b>, אחרי <b>' + (off - 10) + '</b> שניות מעוברות. ' +
         (y < 1980.02 ? 'זמן GPS עוד לא התחיל.' : '<span class=\'c-c\'>זמן GPS</span> מקדים את <span class=\'c-b\'>UTC</span> ב-<b>' + (off - H.TAI_GPS) + ' שניות</b>' + (off === 19 ? ': זה הרגע שבו שעון ה-GPS הופעל, צמוד ל-UTC.' : '.')) +
@@ -135,6 +162,12 @@
     var out = api.readout();
     api.note('המונה המשודר שייך להודעת הניווט הוותיקה של GPS, שעדיין משודרת לצד החדשות. בהודעות החדשות המונה בן 13 סיביות, ומספיק ל-157 שנים.');
     api.onState(function (s) { if (s.mjd != null) day.set(s.mjd); });
+    /* The date line: picked up anywhere along its height, it slides along the years. */
+    function XD(q) { return 46 + (q - M0) / (M1 - M0) * (cv.w - 60); }
+    var hand = api.grab(cv, [{ color: C.you, at: function () { var wk = Math.floor((day.value - M0) / 7); return [XD(day.value), cv.h - 30 - (wk % 1024) / 3600 * (cv.h - 44)]; },
+      hit: function (x, y) { return y < 8 || y > cv.h - 24 ? 1e9 : Math.abs(x - XD(day.value)); },
+      set: function (x) { day.set(K.clamp(Math.round(M0 + (x - 46) / (cv.w - 60) * (M1 - M0)), M0, M1)); } }],
+      { hint: 'גררו את הקו הצהוב לאורך השנים' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, x0 = 46, x1 = w - 14, y0 = 14, y1 = h - 30, m = day.value, days = m - M0, wk = Math.floor(days / 7), k, v;
       function X(q) { return x0 + (q - M0) / (M1 - M0) * (x1 - x0); } function Y(n) { return y1 - n / 3600 * (y1 - y0); }
@@ -155,7 +188,7 @@
         K.text(ctx, 'המונה המשודר', X(M0) + 8, Y(2850), C.d, K.SMALL, 'left', true);
       }
       K.line(ctx, X(m), y0, X(m), y1, C.you, 1.5);
-      K.dot(ctx, X(m), Y(wk), 5, C.c); K.dot(ctx, X(m), Y(wk % 1024), 5, C.d);
+      K.dot(ctx, X(m), Y(wk), 5, C.c); K.dot(ctx, X(m), Y(wk % 1024), 5, C.d); hand.paint(ctx);
       var rolls = Math.floor(wk / 1024), naive = M0 + days % 7168, gu = H.taiUtc(m) - H.TAI_GPS;
       out.set('<b>' + H.dateStr(m) + '</b>: עברו <b>' + fmt(wk) + '</b> שבועות מאז תחילת זמן GPS. המונה של 10 סיביות מראה <b>' + fmt(wk % 1024) + '</b>' +
         (rolls ? ', כי הוא כבר התאפס ' + (rolls === 1 ? 'פעם אחת' : rolls === 2 ? 'פעמיים' : 'שלוש פעמים') + '. מקלט שלא יודע על כך יפרש את התאריך כ-<b>' + H.dateStr(naive) + '</b>.' : ', ועוד לא התאפס.') +
@@ -173,6 +206,11 @@
     var out = api.readout();
     api.note('התאריך והשעה ב-UTC. תאריך יוליאני מוגדר בקפדנות לכל סקאלת זמן בנפרד; ההבדל בין הסקאלות, עשרות שניות, קטן מהספרה האחרונה שמוצגת כאן.');
     api.onState(function (s) { if (s.mjd != null) day.set(s.mjd); if (s.h != null) hour.set(s.h); });
+    /* The marker on the timeline (1850 to 2040) moves the date, within the slider's range; the hour stays. */
+    var TA = H.mjd(1850, 1, 1), TB = H.mjd(2040, 1, 1);
+    var hand = api.grab(cv, [{ color: C.you, at: function () { return [30 + (day.value + hour.value / 24 - TA) / (TB - TA) * (cv.w - 50), cv.h - 34]; },
+      set: function (x) { day.set(K.clamp(Math.round(TA + (x - 30) / (cv.w - 50) * (TB - TA) - hour.value / 24), 51544, 62867)); } }],
+      { hint: 'גררו את הסמן על ציר הזמן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, m = day.value + hour.value / 24, nar = w < 480, rows, k;
       ctx.clearRect(0, 0, w, h);
@@ -192,7 +230,7 @@
       [[0, 'MJD 0, 1858', C.you, 16], [H.MJD_GPS0, 'GPS, 1980', C.muted, 16], [H.MJD_J2000, 'J2000', C.c, -14]].forEach(function (e) {
         K.dot(ctx, X(e[0]), ty, 4.5, e[2]); K.text(ctx, e[1], X(e[0]), ty + e[3], e[2], K.SMALL, e[0] ? 'center' : 'left');
       });
-      K.sat(ctx, X(m), ty, C, C.text, 4);
+      K.sat(ctx, X(m), ty, C, C.text, 4); hand.paint(ctx);
       var c = H.cal(m), d2 = m - H.MJD_J2000;
       out.set('<b>' + c.d + '.' + c.m + '.' + c.y + '</b> בשעה <b>' + K.hm(hour.value) + '</b>: MJD <b>' + fmt(m, 3) + '</b>, כלומר ' + fmt(Math.floor(m)) + ' ימים שלמים מאז 17 בנובמבר 1858 ועוד <b>' + fmt(m % 1, 3) + '</b> של יממה. ' +
         (Math.abs(d2) < 1e-9 ? 'זה בדיוק הרגע <b>J2000</b>.' : 'זה <b>' + fmt(Math.abs(d2), 3) + ' ימים</b> ' + (d2 > 0 ? 'אחרי' : 'לפני') + ' J2000.'));

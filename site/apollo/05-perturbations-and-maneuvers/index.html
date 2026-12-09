@@ -3242,14 +3242,24 @@ window.ApolloKitLand = [
   };
 
   /* ---- small drawing helpers used by several topic files ---- */
-  /* Axes box for a graph: returns X(v), Y(v) mappers. o: { x0, y0, x1, y1, xmin, xmax, ymin, ymax, xlog, ylog } */
+  /* Axes box for a graph: returns X(v), Y(v) mappers, and their inverses XI(px), YI(px) (clamped to the axes) for handles on the graph.
+     o: { x0, y0, x1, y1, xmin, xmax, ymin, ymax, xlog, ylog } */
   H.plot = function (o) {
     function f(v, lo, hi, lg) { return lg ? Math.log(v / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo); }
+    function g(u, lo, hi, lg) { u = K.clamp(u, 0, 1); return lg ? lo * Math.pow(hi / lo, u) : lo + (hi - lo) * u; }
     return {
       X: function (v) { return o.x0 + K.clamp(f(v, o.xmin, o.xmax, o.xlog), 0, 1) * (o.x1 - o.x0); },
-      Y: function (v) { return o.y1 - K.clamp(f(v, o.ymin, o.ymax, o.ylog), 0, 1) * (o.y1 - o.y0); }
+      Y: function (v) { return o.y1 - K.clamp(f(v, o.ymin, o.ymax, o.ylog), 0, 1) * (o.y1 - o.y0); },
+      XI: function (px) { return g((px - o.x0) / (o.x1 - o.x0), o.xmin, o.xmax, o.xlog); },
+      YI: function (py) { return g((o.y1 - py) / (o.y1 - o.y0), o.ymin, o.ymax, o.ylog); }
     };
   };
+  /* Rounding for values set by dragging on the canvas, the same way the logarithmic sliders round:
+     tidy2 keeps two significant digits (H.logSlider), tidyAlt rounds an altitude like K.altSlider. */
+  H.tidy2 = function (x) { var m = Math.pow(10, Math.floor(Math.log(x) / Math.LN10 + 1e-9) - 1); return Math.round(x / m) * m; };
+  H.tidyAlt = function (x) { return x < 1000 ? Math.round(x / 5) * 5 : x < 10000 ? Math.round(x / 50) * 50 : Math.round(x / 100) * 100; };
+  /* Rounds v to the slider's step and keeps it inside [lo, hi]; the result has no floating-point tail (0.1 + 0.2). */
+  H.step = function (v, st, lo, hi) { var d = Math.max(0, -Math.floor(Math.log(st) / Math.LN10 + 1e-9)); return +K.clamp(Math.round(v / st) * st, lo, hi).toFixed(d + 2); };
   H.frame = function (ctx, o, C) { ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(o.x0 + 0.5, o.y0 + 0.5, o.x1 - o.x0, o.y1 - o.y0); ctx.restore(); };
   H.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;
@@ -3309,8 +3319,12 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('מבט מהצד, לא בקנה מידה. החגורה מוגזמת, והחץ הכתום מוגדל פי 700 ביחס לחץ הכחול. המספרים מחושבים לגובה 420 ק"מ.');
     api.onState(function (s) { if (s.lat != null) lat.set(s.lat); });
+    function geo() { var w = cv.w, h = cv.h, R = Math.min(w * 0.2, h * 0.3), ro = R * 1.5; return { R: R, ro: ro, cx: w / 2, cy: w < 480 ? h - ro - 16 : h / 2 }; }
+    /* The satellite is a handle: dragging it round the side view sets the latitude (the right half only, as the slider). */
+    var hand = api.grab(cv, [{ at: function () { var g = geo(), la = lat.value * D2R; return [g.cx + g.ro * Math.cos(la), g.cy - g.ro * Math.sin(la)]; },
+      set: function (x, y) { var g = geo(); lat.set(H.step(Math.atan2(g.cy - y, Math.max(0, x - g.cx)) * R2D, 1, -90, 90)); } }], { hint: 'גררו את הלוויין צפונה או דרומה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, R = Math.min(w * 0.2, h * 0.3), ro = R * 1.5, cx = w / 2, cy = nar ? h - ro - 16 : h / 2, la = lat.value * D2R;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), R = g.R, ro = g.ro, cx = g.cx, cy = g.cy, la = lat.value * D2R;
       ctx.clearRect(0, 0, w, h);
       K.line(ctx, cx - ro - 46, cy, cx + ro + 46, cy, C.muted + '88', 1, [4, 5]);
       K.earthDisc(ctx, cx, cy, R, C);
@@ -3332,6 +3346,7 @@ window.ApolloKitLand = [
       }
       K.sat(ctx, sx, sy, C);
       K.legend(ctx, [[C.a, 'משיכה אל המרכז'], [C.b, 'המשיכה הצידית של החגורה'], [C.you, 'הכבידה בפועל']], w - 10, 16, C);
+      hand.paint(ctx);
       var p = H.bulgePull(K.RE + H_BELT, lat.value), ang = Math.atan(p.side / p.centre) * R2D;
       if (Math.abs(p.side) < 2e-4) out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '°</b> ' + (Math.abs(lat.value) < 45 ? 'הלוויין נמצא במישור המשווה' : 'הלוויין נמצא מעל הקוטב') + ': החגורה מושכת אותו בדיוק לכיוון מרכז כדור הארץ, ואין משיכה צידית.');
       else out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '° ' + (lat.value > 0 ? 'צפון' : 'דרום') + '</b> החגורה מושכת את הלוויין גם הצידה, ' + (lat.value > 0 ? 'דרומה' : 'צפונה') + ', אל מישור המשווה: <b>' + fmt(Math.abs(p.side) * 1000, 1) + ' מ"מ/ש²</b>, לעומת <b>' + fmt(p.centre, 2) + ' מ/ש²</b> אל המרכז. זה אחד חלקי <b>' + fmt(p.centre / Math.abs(p.side), 0) + '</b>, והכבידה סוטה מכיוון המרכז ב-<b>' + fmt(Math.abs(ang), 2) + '°</b> בלבד.');
@@ -3364,10 +3379,17 @@ window.ApolloKitLand = [
         incEnd: Math.acos(hz / Math.sqrt(hx * hx + hy * hy + hz * hz)) * R2D };
       return cache;
     }
+    /* The northernmost point of the orbit is a handle: dragging it over the globe tilts the orbit (api.nearest finds the inclination
+       whose top point lands under the pointer, on the globe of the last frame). */
+    var lastG = null, RHO = r0 / K.RE;
+    function top(G, d) { return G.P(90 - Math.abs(90 - d), d <= 90 ? 90 : -90, RHO); }
+    var hand = api.grab(cv, [{ at: function () { if (!lastG) return null; var p = top(lastG, inc.value); return p.hid ? null : [p.x, p.y]; },
+      set: function (x, y) { if (lastG) inc.set(H.step(api.nearest(function (d) { return top(lastG, d); }, 10, 170, 160, x, y), 0.1, 10, 170)); } }],
+      { hint: 'גררו את המסלול כדי לשנות את הנטייה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, R = Math.min(w * 0.27, h * 0.36), Q = compute(), rho = r0 / K.RE, cx = w / 2, cy = nar ? h - R * rho - 12 : h / 2 + 4, k, p;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, R = Math.min(w * 0.27, h * 0.36), Q = compute(), rho = RHO, cx = w / 2, cy = nar ? h - R * rho - 12 : h / 2 + 4, k, p;
       ctx.clearRect(0, 0, w, h);
-      var G = sky(ctx, cx, cy, R, C, 24, -8, true);
+      var G = lastG = sky(ctx, cx, cy, R, C, 24, -8, true);
       G.path(K.ring3(inc.value, 0, 120), C.muted, 1.2, { rho: rho, back: C.muted + '55', dash: [4, 5] });
       G.path(Q.pts, C.you, 2, { vary: true, back: C.you + '44' });
       for (k = 0; k < Q.nodes.length; k++) {
@@ -3379,6 +3401,7 @@ window.ApolloKitLand = [
       var n = Math.floor((clock * 0.11) % 1 * (Q.pts.length - 1)), s = Q.pts[n]; p = G.P(s[0], s[1], s[2]);
       if (!p.hid) K.sat(ctx, p.x, p.y, C);
       K.legend(ctx, [[C.you, 'המסלול בפועל'], [C.d, 'חציית קו המשווה, צפונה'], [C.b, 'החגורה']], w - 10, 16, C);
+      hand.paint(ctx);
       var real = K.nodeRate(K.RE_EQ + H_KICK, 0, inc.value), perRev = real * K.period(K.RE_EQ + H_KICK) / 86400, dir = Q.shift < 0 ? 'מערבה' : 'מזרחה';
       if (Math.abs(Q.shift) < 0.25) out.set('בנטייה של <b>' + fmt(inc.value, 1) + '°</b> הלוויין חוצה את קו המשווה בכל הקפה באותה נקודה: המישור <b>לא מסתובב</b>. במסלול קוטבי החגורה מושכת את הלוויין באותה מידה משני צדי המישור.');
       else out.set('בנטייה של <b>' + fmt(inc.value, 1) + '°</b> כל חצייה של קו המשווה נופלת <b>' + fmt(Math.abs(Q.shift), 1) + '° ' + dir + '</b> מקודמתה: המישור מסתובב ' + dir + '. הנטייה בסוף ההקפה השלישית: <b>' + fmt(Q.incEnd, 1) + '°</b>, כמעט בלי שינוי. במציאות, בלי ההגזמה: <b>' + fmt(Math.abs(perRev), 2) + '°</b> בהקפה, שהם <b>' + fmt(Math.abs(real), 2) + '° ביום</b>.');
@@ -3397,8 +3420,26 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('מסלול מעגלי. הקצב מחושב מנוסחת הספר, עם a שווה לרדיוס המשווה (6,378 ק"מ) ועוד הגובה. ציר הגובה לוגריתמי.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); });
+    function box() { return { x0: 46, y0: 14, x1: cv.w - 14, y1: cv.h - 40, xmin: 200, xmax: 40000, xlog: true, ymin: -YM, ymax: YM }; }
+    /* Two handles: the gold point slides along the curve (altitude, snapping to the three real satellites), and a point on the
+       orange curve, low down where the curve swings widely, lifts or lowers the whole curve (inclination). */
+    var hc = 1200;
+    function curveAlt() { return alt.h <= 600 ? 1200 : 300; }
+    var hand = api.grab(cv, [
+      { at: function () { var P = H.plot(box()); return [P.X(alt.h), P.Y(K.nodeRate(K.RE_EQ + alt.h, 0, inc.value))]; },
+        set: function (x) {
+          var P = H.plot(box()), v = H.tidyAlt(P.XI(x));
+          SATS.forEach(function (q) { if (Math.abs(x - P.X(q[1])) < 6) v = q[1]; });
+          alt.set(K.clamp(v, 200, 40000));
+        } },
+      { color: C.b, at: function () { var P = H.plot(box()); if (!hand || hand.held !== this) hc = curveAlt(); return [P.X(hc), P.Y(K.nodeRate(K.RE_EQ + hc, 0, inc.value))]; },
+        set: function (x, y) {
+          var P = H.plot(box()), c = P.YI(y) / K.nodeRate(K.RE_EQ + hc, 0, 0);
+          inc.set(Math.abs(y - P.Y(0)) < 4 ? 90 : H.step(Math.acos(K.clamp(c, -1, 1)) * R2D, 0.1, 0, 180));
+        } }
+    ], { hint: 'גררו את הנקודה, או את העקומה למעלה ולמטה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 46, y0: 14, x1: w - 14, y1: h - 40, xmin: 200, xmax: 40000, xlog: true, ymin: -YM, ymax: YM }, P = H.plot(o), v, k, pts, x;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), v, k, pts, x;
       ctx.clearRect(0, 0, w, h);
       H.frame(ctx, o, C);
       for (v = -8; v <= 8; v += 4) { K.line(ctx, o.x0, P.Y(v), o.x1, P.Y(v), v ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.32)', 1); K.text(ctx, (v > 0 ? '+' : '') + v + '°', o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); }
@@ -3426,6 +3467,7 @@ window.ApolloKitLand = [
       var a = K.RE_EQ + alt.h, rate = K.nodeRate(a, 0, inc.value);
       K.line(ctx, P.X(alt.h), o.y0, P.X(alt.h), o.y1, C.text + '55', 1, [2, 4]);
       K.dot(ctx, P.X(alt.h), P.Y(rate), 6, C.you); K.ring(ctx, P.X(alt.h), P.Y(rate), 6, C.text, 1.5);
+      hand.paint(ctx);
       var abs = Math.abs(rate), per = abs > 1e-9 ? 360 / abs : Infinity;
       out.set('בגובה <b>' + fmt(alt.h) + ' ק"מ</b> ובנטייה של <b>' + fmt(inc.value, 1) + '°</b> ' +
         (abs < 0.0005 ? 'מישור המסלול <b>לא מסתובב</b>.' : 'מישור המסלול מסתובב <b>' + fmt(abs, abs < 0.1 ? 3 : 2) + '° ביום ' + (rate > 0 ? 'מזרחה' : 'מערבה') + '</b>: סיבוב שלם ב-<b>' + (per < 800 ? fmt(per, 0) + ' ימים' : fmt(per / 365.25, 1) + ' שנים') + '</b>.' +
@@ -3440,8 +3482,13 @@ window.ApolloKitLand = [
   Campus.gloss('g-oblate', function (host, api) {
     var C = api.colors, cv = api.canvas(0.86);
     var ex = api.slider({ label: 'הגזמה', min: 1, max: 60, step: 1, value: 30, digits: 0, format: function (v) { return 'פי ' + v; } });
+    var FL = (K.RE_EQ - H.RE_POL) / K.RE_EQ;
+    function geo() { var w = cv.w, h = cv.h, top = 46, R = Math.min(w * 0.42, (h - top - 8) / 2); return { R: R, cx: w / 2, cy: top + (h - top) / 2 }; }
+    /* The north pole is a handle: pulling it down flattens the Earth more (the exaggeration slider follows). */
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var g = geo(); return [g.cx, g.cy - g.R * (1 - FL * ex.value)]; },
+      set: function (x, y) { var g = geo(); ex.set(H.step((1 - (g.cy - y) / g.R) / FL, 1, 1, 60)); } }], { hint: 'גררו את הקוטב' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, top = 46, R = Math.min(w * 0.42, (h - top - 8) / 2), cx = w / 2, cy = top + (h - top) / 2, f = (K.RE_EQ - H.RE_POL) / K.RE_EQ * ex.value;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), R = g.R, cx = g.cx, cy = g.cy, f = FL * ex.value;
       ctx.clearRect(0, 0, w, h);
       K.legend(ctx, [[C.b, 'רדיוס המשווה: 6,378 ק"מ'], [C.c, 'רדיוס הקוטב: 6,357 ק"מ']], w - 4, 10, C);
       K.ring(ctx, cx, cy, R, C.muted + '99', 1, [3, 4]);
@@ -3449,6 +3496,7 @@ window.ApolloKitLand = [
       ctx.beginPath(); ctx.ellipse(cx, cy, R, R * (1 - f), 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
       K.line(ctx, cx, cy, cx + R, cy, C.b, 2.5); K.line(ctx, cx, cy, cx, cy - R * (1 - f), C.c, 2.5);
       K.dot(ctx, cx, cy, 2.5, C.text);
+      hand.paint(ctx);
     });
   });
   /* Precession of the line of nodes: the ring keeps its tilt and turns around Earth's axis. */
@@ -3566,9 +3614,19 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('שתי נוסחאות הספר, לאותו גובה ולאותה אקסצנטריות, בכל הנטיות. שים לב שהסקאלה של הציר האנכי מתחלפת עם המסלול. במסלול מעגלי אין פריגיאה של ממש, והקצב הכחול מתאר מה יקרה לאליפסה ברגע שהמסלול יתארך מעט.');
     api.onState(function (s) { if (s.orbit != null && ORBITS[s.orbit]) { orbit = s.orbit; pick.set(s.orbit); } if (s.inc != null) inc.set(s.inc); });
+    function box() { var O = ORBITS[orbit], u = Math.abs(K.nodeRate(O[1], O[2], 0)); return { x0: 50, y0: cv.w < 480 ? 62 : 16, x1: cv.w - 14, y1: cv.h - 40, xmin: 0, xmax: 180, ymin: -1.3 * u, ymax: 2.2 * u }; }
+    /* Both points are handles: dragging either one sideways sets the inclination. Near the dashed lines (63.4°, 90°, 116.6°) it snaps onto them. */
+    function setInc(x) {
+      var P = H.plot(box()), v = H.step(P.XI(x), 0.1, 0, 180);
+      [I_CRIT, 90, 180 - I_CRIT].forEach(function (q) { if (Math.abs(x - P.X(q)) < 6) v = H.step(q, 0.1, 0, 180); });
+      inc.set(v);
+    }
+    function pt(fn) { var O = ORBITS[orbit], P = H.plot(box()); return [P.X(inc.value), P.Y(fn(O[1], O[2], inc.value))]; }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { return pt(K.nodeRate); }, set: setInc }, { color: C.a, at: function () { return pt(K.apsRate); }, set: setInc }],
+      { hint: 'גררו את הנקודות ימינה או שמאלה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, O = ORBITS[orbit], u = Math.abs(K.nodeRate(O[1], O[2], 0));
-      var o = { x0: 50, y0: nar ? 62 : 16, x1: w - 14, y1: h - 40, xmin: 0, xmax: 180, ymin: -1.3 * u, ymax: 2.2 * u }, P = H.plot(o), k, v, pts;
+      var o = box(), P = H.plot(o), k, v, pts;
       var steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 4, 5, 10], st = steps[0];
       for (k = 0; k < steps.length; k++) { st = steps[k]; if (3.5 * u / st <= 7) break; }
       ctx.clearRect(0, 0, w, h);
@@ -3595,6 +3653,7 @@ window.ApolloKitLand = [
       K.dot(ctx, x, P.Y(dn), 5.5, C.b); K.ring(ctx, x, P.Y(dn), 5.5, C.text, 1.5);
       K.dot(ctx, x, P.Y(da), 5.5, C.a); K.ring(ctx, x, P.Y(da), 5.5, C.text, 1.5);
       K.legend(ctx, [[C.b, 'סיבוב מישור המסלול (Ω), מעלות ביום'], [C.a, 'סיבוב האליפסה במישור (ω), מעלות ביום']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y0 + 34, C);
+      hand.paint(ctx);
       var dg = u < 1 ? 3 : 2, zn = Math.abs(dn) < u * 0.004, za = Math.abs(da) < u * 0.006;
       out.set('ב' + O[0] + ', בנטייה של <b>' + fmt(inc.value, 1) + '°</b>: מישור המסלול ' +
         (zn ? '<b>לא מסתובב</b>' : 'מסתובב <b>' + fmt(Math.abs(dn), dg) + '° ביום ' + (dn < 0 ? 'מערבה' : 'מזרחה') + '</b>') + ', והאליפסה ' +
@@ -3627,8 +3686,16 @@ window.ApolloKitLand = [
       if (s.f != null) { act.set(s.f); f = s.f === 'low' ? H.F_LOW : s.f === 'high' ? H.F_HIGH : H.F_MID; }
     });
     var ROWS = [['g', 'הכבידה של כדור הארץ', 'text'], ['j2', 'הפחיסות', 'b'], ['moon', 'הירח', 'e'], ['sun', 'השמש', 'you'], ['srp', 'לחץ קרינת השמש', 'd'], ['drag', 'הגרר', 'c']];
+    function box() { return { x0: 50, y0: cv.w < 480 ? 122 : 70, x1: cv.w - 14, y1: cv.h - 40, xmin: 200, xmax: 40000, xlog: true, ymin: 1e-10, ymax: 30, ylog: true }; }
+    /* The dashed altitude line is a handle along its whole height (the ring sits on the oblateness point): dragging it sideways sets the
+       altitude, and it snaps onto the altitudes the text visits. */
+    var SNAP = [420, 800, 20200, 35786];
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(alt.h), P.Y(accels(alt.h, f).j2)]; },
+      hit: function (x, y) { var o = box(); return y < o.y0 || y > o.y1 ? Infinity : Math.abs(x - H.plot(o).X(alt.h)); },
+      set: function (x) { var P = H.plot(box()), v = H.tidyAlt(P.XI(x)); SNAP.forEach(function (q) { if (Math.abs(x - P.X(q)) < 6) v = q; }); alt.set(K.clamp(v, 200, 40000)); } }],
+      { hint: 'גררו את קו הגובה ימינה או שמאלה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = { x0: 50, y0: nar ? 122 : 70, x1: w - 14, y1: h - 40, xmin: 200, xmax: 40000, xlog: true, ymin: 1e-10, ymax: 30, ylog: true }, P = H.plot(o), k, e, pts, x;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = box(), P = H.plot(o), k, e, pts, x;
       ctx.clearRect(0, 0, w, h);
       H.frame(ctx, o, C);
       for (e = -10; e <= 0; e += 2) { K.line(ctx, o.x0, P.Y(Math.pow(10, e)), o.x1, P.Y(Math.pow(10, e)), 'rgba(255,255,255,0.07)', 1); K.text(ctx, e === 0 ? '1' : pow10(e), o.x0 - 6, P.Y(Math.pow(10, e)), C.muted, K.NUMS, 'right'); }
@@ -3650,6 +3717,7 @@ window.ApolloKitLand = [
       var LEG = ROWS.map(function (row) { return [C[row[2]], row[1]]; });
       if (nar) K.legend(ctx, LEG, w - 10, 14, C);
       else { K.legend(ctx, LEG.slice(0, 3), o.x1 - 10, 14, C); K.legend(ctx, LEG.slice(3), o.x1 - 230, 14, C); }   // above the plot, in two columns, so no curve runs through it
+      hand.paint(ctx);
       var list = ROWS.slice(1).map(function (row) { return [row[1], A[row[0]]]; }).sort(function (p, q) { return q[1] - p[1]; });
       out.set('בגובה <b>' + fmt(alt.h) + ' ק"מ</b> ההפרעה הגדולה ביותר היא <b>' + list[0][0] + '</b>, חלשה מהכבידה פי <b>' + big(A.g / list[0][1]) + '</b>. אחריה, לפי הסדר: ' +
         list.slice(1).map(function (p) { return A.g / p[1] > 1e12 ? p[0] + ' (זניח לגמרי)' : p[0] + ' (פי <b>' + big(A.g / p[1]) + '</b>)'; }).join(', ') + '.');
@@ -3683,8 +3751,16 @@ window.ApolloKitLand = [
   Campus.gloss('g-crit', function (host, api) {
     var C = api.colors, cv = api.canvas(0.6);
     var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.1, value: 63.4, unit: '°', digits: 1 });
+    function box() { return { x0: 14, y0: 26, x1: cv.w - 14, y1: cv.h - 26, xmin: 0, xmax: 180, ymin: -1.6, ymax: 4.4 }; }
+    /* The point slides along the curve (inclination); it snaps onto the two critical inclinations. */
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()), q = Math.sin(inc.value * D2R); return [P.X(inc.value), P.Y(4 - 5 * q * q)]; },
+      set: function (x) {
+        var P = H.plot(box()), v = H.step(P.XI(x), 0.1, 0, 180);
+        [I_CRIT, 180 - I_CRIT].forEach(function (q) { if (Math.abs(x - P.X(q)) < 6) v = H.step(q, 0.1, 0, 180); });
+        inc.set(v);
+      } }], { hint: 'גררו את הנקודה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 14, y0: 26, x1: w - 14, y1: h - 26, xmin: 0, xmax: 180, ymin: -1.6, ymax: 4.4 }, P = H.plot(o), pts = [], k, s, v;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), pts = [], k, s, v;
       ctx.clearRect(0, 0, w, h);
       K.line(ctx, o.x0, P.Y(0), o.x1, P.Y(0), 'rgba(255,255,255,0.35)', 1);
       for (k = 0; k <= 90; k++) { s = Math.sin(k * 2 * D2R); pts.push([P.X(k * 2), P.Y(4 - 5 * s * s)]); }
@@ -3693,12 +3769,16 @@ window.ApolloKitLand = [
       s = Math.sin(inc.value * D2R); v = 4 - 5 * s * s;
       K.dot(ctx, P.X(inc.value), P.Y(v), 6, C.you);
       K.text(ctx, Math.abs(v) < 0.02 ? 'האליפסה לא מסתובבת' : v > 0 ? 'הפריגיאה נעה קדימה' : 'הפריגיאה נעה אחורה', w / 2, 12, Math.abs(v) < 0.02 ? C.d : C.text, K.SMALL, 'center', true);
+      hand.paint(ctx);
     });
   });
   /* Third body: the difference between the Moon's pull on the satellite and its pull on Earth stretches the orbit along the Moon's line. */
   Campus.gloss('g-third', function (host, api) {
     var C = api.colors, cv = api.canvas(0.66);
     var dir = api.slider({ label: 'כיוון הירח', min: 0, max: 360, step: 5, value: 30, unit: '°', digits: 0 });
+    /* The Moon is a handle: drag it round the Earth. */
+    var hand = api.grab(cv, [{ color: C.e, at: function () { var R = Math.min(cv.w, cv.h) * 0.3, m = dir.value * D2R; return [cv.w / 2 + Math.cos(m) * R * 1.62, cv.h / 2 - Math.sin(m) * R * 1.62]; },
+      set: function (x, y) { var a = Math.atan2(cv.h / 2 - y, x - cv.w / 2) * R2D; dir.set(H.step((a + 360) % 360, 5, 0, 360)); } }], { hint: 'גררו את הירח' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.3, m = dir.value * D2R, mx = Math.cos(m), my = -Math.sin(m), k, t, px, py, d, L = R * 0.36;
       ctx.clearRect(0, 0, w, h);
@@ -3711,6 +3791,7 @@ window.ApolloKitLand = [
       }
       K.dot(ctx, cx + mx * R * 1.62, cy + my * R * 1.62, 7, C.e);
       K.text(ctx, 'אל הירח', cx + mx * R * 1.62, cy + my * R * 1.62 + (my > 0 ? -15 : 15), C.e, K.SMALL, 'center', true);
+      hand.paint(ctx);
     });
   });
 })();
@@ -3748,8 +3829,24 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('ערכי ייחוס של תקן החלל האירופי (מודל JB-2006), ממוצע על פני כדור הארץ כולו. מדד הפעילות הוא F10.7, עוצמת קרינת הרדיו של השמש: 65 בשמש שקטה, 140 בפעילות בינונית, 250 בשיא חזק. הציר האנכי לוגריתמי: כל שנתה היא פי 10.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.f != null) act.set(s.f); });
+    function box() { return { x0: 54, y0: cv.w < 480 ? 58 : 14, x1: cv.w - 14, y1: cv.h - 40, xmin: 150, xmax: 900, ymin: 1e-15, ymax: 1e-8, ylog: true }; }
+    /* Two handles: the gold point slides along the curve (altitude), and a point on the orange curve, where the blue band is wide,
+       moves the curve up or down inside the band (solar activity: the value whose density at that altitude lands under the pointer). */
+    var hc = 750;
+    function curveAlt() { return alt.value <= 550 ? 750 : 300; }
+    var hand = api.grab(cv, [
+      { at: function () { var P = H.plot(box()); return [P.X(alt.value), P.Y(H.rho(alt.value, act.value))]; },
+        set: function (x) { alt.set(H.step(H.plot(box()).XI(x), 10, 150, 900)); } },
+      { color: C.b, at: function () { var P = H.plot(box()); if (!hand || hand.held !== this) hc = curveAlt(); return [P.X(hc), P.Y(H.rho(hc, act.value))]; },
+        set: function (x, y) {
+          var r = Math.log(H.plot(box()).YI(y)), lo = H.F_LOW, hi = H.F_HIGH, k, m;
+          if (r <= Math.log(H.rho(hc, lo))) hi = lo; else if (r >= Math.log(H.rho(hc, hi))) lo = hi;
+          else for (k = 0; k < 30; k++) { m = (lo + hi) / 2; if (Math.log(H.rho(hc, m)) < r) lo = m; else hi = m; }
+          act.set(H.step((lo + hi) / 2, 5, H.F_LOW, H.F_HIGH));
+        } }
+    ], { hint: 'גררו את הנקודה, או את העקומה למעלה ולמטה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = { x0: 54, y0: nar ? 58 : 14, x1: w - 14, y1: h - 40, xmin: 150, xmax: 900, ymin: 1e-15, ymax: 1e-8, ylog: true }, P = H.plot(o), e, q, k, pts;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = box(), P = H.plot(o), e, q, k, pts;
       ctx.clearRect(0, 0, w, h);
       H.frame(ctx, o, C);
       for (e = -15; e <= -8; e++) { K.line(ctx, o.x0, P.Y(Math.pow(10, e)), o.x1, P.Y(Math.pow(10, e)), 'rgba(255,255,255,0.07)', 1); if (!nar || e % 2) K.text(ctx, pow10(e), o.x0 - 6, P.Y(Math.pow(10, e)), C.muted, K.NUMS, 'right'); }
@@ -3766,6 +3863,7 @@ window.ApolloKitLand = [
       K.line(ctx, x, o.y1, x, y, C.text + '66', 1, [2, 4]); K.line(ctx, o.x0, y, x, y, C.text + '66', 1, [2, 4]);
       K.dot(ctx, x, y, 6, C.you); K.ring(ctx, x, y, 6, C.text, 1.5);
       K.legend(ctx, [[C.b, 'הצפיפות בפעילות שבחרת'], [C.a + '77', 'הטווח בין שמש שקטה לסוערת']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y0 + 38, C);
+      hand.paint(ctx);
       var lo = H.rho(alt.value, H.F_LOW), hi = H.rho(alt.value, H.F_HIGH);
       out.set('בגובה <b>' + fmt(alt.value) + ' ק"מ</b>, כשמדד הפעילות של השמש הוא <b>' + fmt(act.value) + '</b> (שמש ' + actWord(act.value) + '), צפיפות האוויר היא <b><span dir=\'ltr\'>' + H.sci(rho, 1) + '</span> ק"ג למ"ק</b>: דלילה פי <b>' + big(RHO_SEA / rho) + '</b> מהאוויר שאתה נושם. בין שמש שקטה לשמש סוערת היא גדלה כאן פי <b>' + big(hi / lo) + '</b>. סביב הגובה הזה הצפיפות נחתכת בחצי בכל <b>' + fmt(halving(alt.value, act.value), 0) + ' ק"מ</b>.');
     });
@@ -3793,13 +3891,32 @@ window.ApolloKitLand = [
       var a = p[k - 1], b = p[k], u = b[0] > a[0] ? K.clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0;
       return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
     }
+    /* Layout: the orbit picture (pic, its scale sc and the Earth's centre ex, ey) and the graph box. While the apogee is dragged the
+       scale and the centre stay frozen (hold), so the apogee follows the pointer. */
+    var hold = null;
+    function lay() {
+      var w = cv.w, h = cv.h, nar = w < 480, pic = nar ? { x: 0, y: 0, w: w, h: h * 0.46 } : { x: 0, y: 0, w: w * 0.4, h: h };
+      var a0 = K.RE + (HP_DECAY + apo.value) / 2, c0 = (apo.value - HP_DECAY) / 2, sc = Math.min(pic.w * 0.9 / (2 * a0), pic.h * 0.9 / (2 * a0));
+      return { pic: pic, o: nar ? { x0: 54, y0: h * 0.46 + 46, x1: w - 14, y1: h - 38 } : { x0: w * 0.4 + 56, y0: 46, x1: w - 14, y1: h - 38 },
+        a0: a0, sc: hold ? hold.sc : sc, ex: hold ? hold.ex : pic.x + pic.w / 2 + c0 * sc, ey: pic.y + pic.h / 2 };
+    }
+    function graph(L, Q) { return H.plot({ x0: L.o.x0, y0: L.o.y0, x1: L.o.x1, y1: L.o.y1, xmin: 0, xmax: Q.life, ymin: 0, ymax: apo.value * 1.06 }); }
+    /* Two handles: the time line on the graph (along its whole height), and the apogee of the starting orbit in the picture. */
+    var hand = api.grab(cv, [
+      { at: function () { var L = lay(), Q = path(), t = Q.life * tim.value / 100; return [graph(L, Q).X(t), graph(L, Q).Y(at(Q, t)[1])]; },
+        hit: function (x, y) { var L = lay(), Q = path(); return y < L.o.y0 || y > L.o.y1 || x < L.o.x0 - 12 ? Infinity : Math.abs(x - graph(L, Q).X(Q.life * tim.value / 100)); },
+        set: function (x) { var L = lay(), Q = path(); tim.set(H.step(graph(L, Q).XI(x) / Q.life * 100, 1, 0, 100)); } },
+      { color: C.b, at: function () { var L = lay(); return [L.ex - (K.RE + apo.value) * L.sc, L.ey]; },
+        start: function () { var L = lay(); hold = { sc: L.sc, ex: L.ex }; },
+        set: function (x) { var L = lay(); apo.set(H.step((L.ex - x) / L.sc - K.RE, 50, 300, 3000)); },
+        end: function () { hold = null; api.redraw(); } }
+    ], { hint: 'גררו את קו הזמן, או את האפוגיאה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, Q = path(), t = Q.life * tim.value / 100, now = at(Q, t), k, pts;
-      var pic = nar ? { x: 0, y: 0, w: w, h: h * 0.46 } : { x: 0, y: 0, w: w * 0.4, h: h };
-      var o = nar ? { x0: 54, y0: h * 0.46 + 46, x1: w - 14, y1: h - 38 } : { x0: w * 0.4 + 56, y0: 46, x1: w - 14, y1: h - 38 };
+      var Lo = lay(), pic = Lo.pic, o = Lo.o;
       ctx.clearRect(0, 0, w, h);
       /* the orbit, to scale */
-      var a0 = K.RE + (HP_DECAY + apo.value) / 2, c0 = (apo.value - HP_DECAY) / 2, sc = Math.min(pic.w * 0.9 / (2 * a0), pic.h * 0.9 / (2 * a0)), ex = pic.x + pic.w / 2 + c0 * sc, ey = pic.y + pic.h / 2;
+      var a0 = Lo.a0, sc = Lo.sc, ex = Lo.ex, ey = Lo.ey;
       function ell(hp, ha, color, lw, dash) {
         var a = K.RE + (hp + ha) / 2, c = (ha - hp) / 2, b = Math.sqrt(a * a - c * c);
         ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash);
@@ -3823,6 +3940,7 @@ window.ApolloKitLand = [
       K.line(ctx, P.X(t), G.y0, P.X(t), G.y1, C.text + '77', 1, [2, 4]);
       K.dot(ctx, P.X(t), P.Y(now[1]), 5, C.b); K.dot(ctx, P.X(t), P.Y(now[0]), 5, C.c);
       K.legend(ctx, [[C.b, 'גובה האפוגיאה'], [C.c, 'גובה הפריגיאה']], G.x1 - 8, G.y0 + 14, C);
+      hand.paint(ctx);
       var T0 = K.period(a0), T1 = K.period(K.RE + (now[0] + now[1]) / 2);
       if (tim.value === 0) out.set('נקודת ההתחלה: פריגיאה בגובה <b>' + HP_DECAY + ' ק"מ</b>, אפוגיאה בגובה <b>' + fmt(apo.value) + ' ק"מ</b>, זמן מחזור של <b>' + fmt(T0 / 60, 1) + ' דקות</b>. המסלול הזה יחזיק מעמד <b>' + H.span(Q.life) + '</b>. הזז את הזמן וראה מי יורדת ראשונה.');
       else if (tim.value >= 100) out.set('אחרי <b>' + H.span(Q.life) + '</b> המסלול כבר מעגל נמוך, והלוויין נכנס לאטמוספרה. האפוגיאה ירדה <b>' + fmt(apo.value - now[1]) + ' ק"מ</b>, והפריגיאה <b>' + fmt(HP_DECAY - now[0]) + ' ק"מ</b> בלבד.');
@@ -3842,8 +3960,12 @@ window.ApolloKitLand = [
     api.note('מסלול מעגלי, לוויין שלא מתקן את המסלול, ופעילות שמש קבועה לאורך כל הדרך. במציאות הפעילות עולה ויורדת במחזור של כ-11 שנים, ולכן התחזית האמיתית נמצאת בין הקווים. לוויין טיפוסי: 100 ק"ג לכל מטר רבוע של שטח חתך. קל ורחב: 50. כבד וצפוף: 200.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.b != null && BS[s.b]) bs.set(s.b); if (s.f != null && FS[s.f]) fs.set(s.f); });
     var TICKS = [[DAY, 'יום'], [30.44 * DAY, 'חודש'], [YEAR, 'שנה'], [10 * YEAR, '10 שנים'], [100 * YEAR, '100 שנים'], [1000 * YEAR, '1,000 שנים']];
+    function box() { var nar = cv.w < 480; return { x0: nar ? 72 : 74, y0: nar ? 62 : 14, x1: cv.w - 14, y1: cv.h - 40, xmin: 200, xmax: 1000, ymin: 0.5 * DAY, ymax: 5000 * YEAR, ylog: true }; }
+    /* The gold point slides along the curve: dragging it sideways sets the altitude. */
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(alt.value), P.Y(H.life(alt.value, FS[fk], BS[bk][0]))]; },
+      set: function (x) { alt.set(H.step(H.plot(box()).XI(x), 10, 200, 1000)); } }], { hint: 'גררו את הנקודה לאורך העקומה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, B = BS[bk][0], o = { x0: nar ? 72 : 74, y0: nar ? 62 : 14, x1: w - 14, y1: h - 40, xmin: 200, xmax: 1000, ymin: 0.5 * DAY, ymax: 5000 * YEAR, ylog: true }, P = H.plot(o), q, k, pts;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, B = BS[bk][0], o = box(), P = H.plot(o), q, k, pts;
       ctx.clearRect(0, 0, w, h);
       H.frame(ctx, o, C);
       TICKS.forEach(function (t) { K.line(ctx, o.x0, P.Y(t[0]), o.x1, P.Y(t[0]), 'rgba(255,255,255,0.07)', 1); K.text(ctx, t[1], o.x0 - 6, P.Y(t[0]), C.muted, K.SMALL, 'right', true); });
@@ -3863,6 +3985,7 @@ window.ApolloKitLand = [
       K.line(ctx, x, o.y1, x, y, C.text + '66', 1, [2, 4]);
       K.dot(ctx, x, y, 6, C.you); K.ring(ctx, x, y, 6, C.text, 1.5);
       K.legend(ctx, [[C.b, 'זמן החיים בפעילות שבחרת'], [C.a + '77', 'הטווח בין שמש סוערת לשקטה']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y1 - 36, C);
+      hand.paint(ctx);
       var others = ['low', 'mid', 'high'].filter(function (z) { return z !== fk; });
       out.set(BS[bk][1] + ' שנעזב בגובה <b>' + fmt(alt.value) + ' ק"מ</b>, בשמש ' + actWord(FS[fk]) + ', ייכנס לאטמוספרה בתוך <b>' + H.span(L) + '</b>. בשמש ' + actWord(FS[others[0]]) + ': <b>' + H.span(H.life(alt.value, FS[others[0]], B)) + '</b>. בשמש ' + actWord(FS[others[1]]) + ': <b>' + H.span(H.life(alt.value, FS[others[1]], B)) + '</b>. 50 ק"מ גבוה יותר, באותה שמש: <b>' + H.span(H.life(alt.value + 50, FS[fk], B)) + '</b>.');
     });
@@ -3875,6 +3998,9 @@ window.ApolloKitLand = [
   Campus.gloss('g-drag', function (host, api) {
     var C = api.colors, cv = api.canvas(0.7), t = 0;
     var area = api.slider({ label: 'שטח חתך', min: 1, max: 4, step: 0.5, value: 2, unit: 'מ"ר', digits: 1 });
+    /* The top edge of the plate is a handle: pulling it up makes the plate, and the drag, bigger. */
+    var hand = api.grab(cv, [{ at: function () { return [cv.w / 2, cv.h / 2 + 14 - (9 + area.value * 7)]; },
+      set: function (x, y) { area.set(H.step((cv.h / 2 + 14 - y - 9) / 7, 0.5, 1, 4)); } }], { hint: 'גררו את קצה הלוח' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2 + 14, s = 9 + area.value * 7, k, x, y;
       ctx.clearRect(0, 0, w, h);
@@ -3883,6 +4009,7 @@ window.ApolloKitLand = [
       K.arrow(ctx, cx + 9, cy, cx + 9 + w * 0.3, cy, C.a, 3);
       K.arrow(ctx, cx - 9, cy, cx - 9 - w * 0.07 * area.value, cy, C.b, 3);
       K.legend(ctx, [[C.a, 'המהירות'], [C.b, 'כוח הגרר']], w - 4, 10, C);
+      hand.paint(ctx);
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt; draw(); });
@@ -3906,6 +4033,8 @@ window.ApolloKitLand = [
   Campus.gloss('g-decay', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8), p = null;
     var tim = api.slider({ label: 'זמן שעבר', min: 0, max: 100, step: 1, value: 40, unit: '%', digits: 0 });
+    /* Dragging sideways on the picture moves the time: the whole width is the life of the orbit. */
+    api.scrub(cv, tim, { per: 100 / Math.max(120, cv.w * 0.8), min: 0, max: 100, hint: 'גררו הצידה להזזת הזמן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, k = 1, t, a, b, u, hp, ha;
       if (!p) p = H.decayPath(300, 4000, H.F_MID, B_TYP, 40);
@@ -3960,12 +4089,23 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('משוואת הרקטה, לשלושה מנועים טיפוסיים: דחף סגולי של 220, 320 ו-1,600 שניות. החישוב מניח פעימה קצרה. מנוע חשמלי חסכוני מאוד, אבל הדחף שלו זעיר, ותמרון גדול נמשך איתו שבועות או חודשים. ציר שינוי המהירות לוגריתמי.');
     api.onState(function (s) { if (s.eng != null && ENG[s.eng]) pick.set(s.eng); if (s.dv != null) dv.set(s.dv); });
+    function box() { return { x0: 48, y0: cv.w < 480 ? 112 : 64, x1: cv.w - 14, y1: cv.h - 40, xmin: 0.5, xmax: 10000, xlog: true, ymin: 0, ymax: 1 }; }
+    function bar() { return { x0: 14, x1: cv.w - 14, y: cv.w < 480 ? 66 : 14, h: 24 }; }
+    function setDv(v) { dv.set(K.clamp(H.tidy2(K.clamp(v, 0.5, 10000)), 0.5, 10000)); }
+    /* Two handles: the gold point slides along the curve (velocity change), and the edge of the propellant in the bar above sets the
+       share of propellant, from which the rocket equation gives the velocity change. */
+    var hand = api.grab(cv, [
+      { at: function () { var P = H.plot(box()); return [P.X(dv.value), P.Y(H.propFrac(dv.value, ENG[eng][0]))]; },
+        set: function (x) { setDv(H.plot(box()).XI(x)); } },
+      { get color() { return C[ENG[eng][2]]; }, at: function () { var b = bar(); return [b.x1 - (b.x1 - b.x0) * H.propFrac(dv.value, ENG[eng][0]), b.y + b.h / 2]; },
+        set: function (x) { var b = bar(), f = K.clamp((b.x1 - x) / (b.x1 - b.x0), 0, 0.9999); setDv(-Math.log(1 - f) * ENG[eng][0] * H.G0); } }
+    ], { hint: 'גררו את הנקודה, או את גבול הדלק בפס' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, top = nar ? 112 : 64, o = { x0: 48, y0: top, x1: w - 14, y1: h - 40, xmin: 0.5, xmax: 10000, xlog: true, ymin: 0, ymax: 1 }, P = H.plot(o), k, x, pts, v;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = box(), P = H.plot(o), k, x, pts, v;
       var f = H.propFrac(dv.value, ENG[eng][0]);
       ctx.clearRect(0, 0, w, h);
       /* one tonne at the moment of the burn */
-      var bx0 = 14, bx1 = w - 14, by = nar ? 66 : 14, bh = 24, cut = bx1 - (bx1 - bx0) * f;
+      var B = bar(), bx0 = B.x0, bx1 = B.x1, by = B.y, bh = B.h, cut = bx1 - (bx1 - bx0) * f;
       ctx.save(); ctx.fillStyle = C.a + '88'; ctx.fillRect(bx0, by, cut - bx0, bh); ctx.fillStyle = C[ENG[eng][2]]; ctx.fillRect(cut, by, bx1 - cut, bh);
       ctx.strokeStyle = C.line; ctx.strokeRect(bx0 + 0.5, by + 0.5, bx1 - bx0, bh); ctx.restore();
       K.text(ctx, 'לוויין של טון אחד: כמה ממנו דלק לתמרון הזה', bx1, by + bh + 13, C.muted, K.SMALL, 'right', true);
@@ -3985,6 +4125,7 @@ window.ApolloKitLand = [
       x = P.X(dv.value);
       K.line(ctx, x, o.y0, x, o.y1, C.text + '66', 1, [2, 4]);
       K.dot(ctx, x, P.Y(f), 6, C.you); K.ring(ctx, x, P.Y(f), 6, C.text, 1.5);
+      hand.paint(ctx);
       var other = eng === 'el' ? 'hyd' : 'el', f2 = H.propFrac(dv.value, ENG[other][0]);
       out.set('שינוי מהירות של <b>' + fmt(dv.value, dv.value < 10 ? 1 : 0) + ' מ/ש</b> ב' + ENG[eng][1] + ': <b>' + fmt(f * 100, f < 0.1 ? 1 : 0) + '%</b> מהמסה של הלוויין ברגע התמרון היא דלק, <b>' + fmt(f * 1000, f < 0.01 ? 1 : 0) + ' ק"ג</b> מכל טון. באותו תמרון, ' + ENG[other][1] + ' צורך <b>' + fmt(f2 * 1000, f2 < 0.01 ? 1 : 0) + ' ק"ג</b>.');
     });
@@ -4000,9 +4141,21 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('בקנה מידה. שתי הפעימות מחושבות כרגעיות, ושני המסלולים המעגליים באותו מישור. הלוויין נע בהדמיה מהר מהמציאות, אבל היחס בין המהירויות שלו בנקודות השונות נשמר.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.stage != null) st.set(s.stage); });
+    /* The picture zooms to fit the target orbit. While the target ring is dragged the zoom is frozen (hold), so the ring follows the pointer. */
+    var hold = null;
+    function geo() { var w = cv.w, h = cv.h, top = w < 480 ? 78 : 10; return { cx: w / 2, cy: top + (h - top - 10) / 2, sc: hold || Math.min((w - 20) / 2, (h - top - 10) / 2) / (K.RE + alt.h) }; }
+    var hand = api.grab(cv, [{ color: C.c,
+      at: function () { var g = geo(), r = (K.RE + alt.h) * g.sc; return [g.cx + r * Math.SQRT1_2, g.cy + r * Math.SQRT1_2]; },
+      hit: function (x, y) { var g = geo(); return Math.abs(Math.hypot(x - g.cx, y - g.cy) - (K.RE + alt.h) * g.sc); },
+      start: function () { hold = geo().sc; },
+      set: function (x, y) {
+        var g = geo(), v = H.tidyAlt(Math.hypot(x - g.cx, y - g.cy) / g.sc - K.RE);
+        alt.set(Math.abs(v - K.H_GEO) < 250 ? K.H_GEO : K.clamp(v, 500, 36000));
+      },
+      end: function () { hold = null; draw(); } }], { hint: 'גררו את מסלול היעד פנימה או החוצה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, r2 = K.RE + alt.h, T = H.hohmann(R0, r2), top = nar ? 78 : 10;
-      var sc = Math.min((w - 20) / 2, (h - top - 10) / 2) / r2, cx = w / 2, cy = top + (h - top - 10) / 2, e = (r2 - R0) / (r2 + R0), c = T.at - R0, b = Math.sqrt(T.at * T.at - c * c), p, M, E, per;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, r2 = K.RE + alt.h, T = H.hohmann(R0, r2), g = geo();
+      var sc = g.sc, cx = g.cx, cy = g.cy, e = (r2 - R0) / (r2 + R0), c = T.at - R0, b = Math.sqrt(T.at * T.at - c * c), p, M, E, per;
       ctx.clearRect(0, 0, w, h);
       K.earthDisc(ctx, cx, cy, K.RE * sc, C);
       K.ring(ctx, cx, cy, R0 * sc, C.a, stage === 0 ? 2.4 : 1.4, stage === 0 ? null : [4, 4]);
@@ -4020,6 +4173,7 @@ window.ApolloKitLand = [
       else { per = K.period(T.at) / K.period(R0); M = clock * 0.9 / per; E = K.kepler(M, e); p = [cx + T.at * (Math.cos(E) - e) * sc, cy - b * Math.sin(E) * sc]; }
       K.sat(ctx, p[0], p[1], C);
       K.legend(ctx, [[C.a, 'מסלול ההתחלה, 420 ק"מ'], [C.you, 'מסלול המעבר'], [C.c, 'מסלול היעד'], [C.b, 'פעימת מנוע']], w - 10, 16, C);
+      hand.paint(ctx);
       if (stage === 0) out.set('הלוויין במסלול מעגלי בגובה <b>420 ק"מ</b>, במהירות של <b>' + fmt(T.v1, 2) + ' ק"מ בשנייה</b>. היעד: מסלול מעגלי בגובה <b>' + fmt(alt.h) + ' ק"מ</b>, שבו המהירות היא <b>' + fmt(T.v2, 2) + ' ק"מ בשנייה</b> בלבד. עבור לשלב הבא ותן פעימה.');
       else if (stage === 1) out.set('פעימה אחת בכיוון התנועה: <b>' + fmt(T.dv1 * 1000, 0) + ' מ/ש</b>. הצד הנגדי של המסלול עלה לגובה <b>' + fmt(alt.h) + ' ק"מ</b>, אבל נקודת הפעימה נשארה בגובה <b>420 ק"מ</b>, והלוויין חוזר אליה בכל הקפה. זה עוד לא מסלול מעגלי. בנקודה הגבוהה הוא נע רק ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, לאט מדי בשביל להישאר שם.');
       else out.set('פעימה שנייה בנקודה הגבוהה, <b>' + K.dur(T.time) + '</b> אחרי הראשונה: עוד <b>' + fmt(T.dv2 * 1000, 0) + ' מ/ש</b> בכיוון התנועה. עכשיו גם הצד השני עלה, והמסלול מעגלי בגובה <b>' + fmt(alt.h) + ' ק"מ</b>. המחיר הכולל: <b>' + fmt(T.dv * 1000, 0) + ' מ/ש</b>.');
@@ -4038,10 +4192,14 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('מבט מלמעלה על נקודת התמרון: שני החצים הם המהירות לפני הסיבוב ואחריו, באותו גודל, והחץ הכתום הוא מה שהמנוע צריך להוסיף. האורכים בקנה מידה, ביחס למהירות במסלול נמוך. התמרון מחושב כפעימה אחת שמשנה רק את הכיוון.');
     api.onState(function (s) { if (s.where != null && WHERE[s.where]) wh.set(s.where); if (s.di != null) di.set(s.di); });
+    function geo() { var w = cv.w, h = cv.h, L0 = Math.min(w - 70, h - (w < 480 ? 78 : 14) - 34); return { L0: L0, L: L0 * WHERE[where][0] / V0, ox: (w - L0) / 2, oy: h - 22 }; }
+    /* The head of the green arrow (the velocity after the turn) is a handle: turning it sets the change of inclination. */
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var g = geo(), a = di.value * D2R; return [g.ox + g.L * Math.cos(a), g.oy - g.L * Math.sin(a)]; },
+      set: function (x, y) { var g = geo(); di.set(H.step(Math.atan2(g.oy - y, Math.max(0, x - g.ox)) * K.R2D, 0.5, 0, 90)); } }], { hint: 'גררו את ראש החץ הירוק' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, v = WHERE[where][0], a = di.value * D2R, top = nar ? 78 : 14;
-      var L0 = Math.min(w - 70, h - top - 34), L = L0 * v / V0;
-      var ox = (w - L0) / 2, oy = h - 22, x1 = ox + L, y1 = oy, x2 = ox + L * Math.cos(a), y2 = oy - L * Math.sin(a);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, v = WHERE[where][0], a = di.value * D2R, g = geo();
+      var L0 = g.L0, L = g.L;
+      var ox = g.ox, oy = g.oy, x1 = ox + L, y1 = oy, x2 = ox + L * Math.cos(a), y2 = oy - L * Math.sin(a);
       ctx.clearRect(0, 0, w, h);
       K.line(ctx, ox, oy, ox + L0, oy, C.muted + '55', 1, [2, 5]);
       if (a > 0.02) { ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ox, oy, Math.min(46, L * 0.4), -a, 0); ctx.stroke(); ctx.restore(); K.text(ctx, fmt(di.value, 1) + '°', ox + Math.min(46, L * 0.4) + 6, oy + 14, C.muted, K.NUMS, 'center'); }   // under the 'before' arrow, clear of the 'after' arrow at any angle
@@ -4050,6 +4208,7 @@ window.ApolloKitLand = [
       if (a > 0.004) K.arrow(ctx, x1, y1, x2, y2, C.b, 3.5);
       K.dot(ctx, ox, oy, 4, C.text);
       K.legend(ctx, [[C.a, 'המהירות לפני'], [C.c, 'המהירות אחרי'], [C.b, 'מה שהמנוע מוסיף']], w - 10, 16, C);
+      hand.paint(ctx);
       var dv = H.planeDv(v, di.value) * 1000;
       if (di.value === 0) out.set(WHERE[where][1] + ' המהירות היא <b>' + fmt(v, 2) + ' ק"מ בשנייה</b>. הזז את המחוון כדי לסובב את מישור המסלול.');
       else out.set('סיבוב של <b>' + fmt(di.value, 1) + '°</b> ' + WHERE[where][1] + ', שם המהירות היא <b>' + fmt(v, 2) + ' ק"מ בשנייה</b>, עולה <b>' + fmt(dv, 0) + ' מ/ש</b>: <b>' + fmt(dv / (v * 10), 0) + '%</b> מהמהירות עצמה. במחיר הזה לוויין נמוך יכול להעלות את המסלול שלו מ-420 ק"מ ל-<b>' + fmt(Math.round(climbFor(dv) / 10) * 10) + ' ק"מ</b>.');
@@ -4063,6 +4222,9 @@ window.ApolloKitLand = [
   Campus.gloss('g-dv', function (host, api) {
     var C = api.colors, cv = api.canvas(0.7);
     var dir = api.slider({ label: 'כיוון הפעימה', min: 0, max: 360, step: 5, value: 60, unit: '°', digits: 0 });
+    /* The head of the burn arrow is a handle: turning it round sets the direction of the burn. */
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var x1 = cv.w * 0.62, oy = cv.h / 2 + 20, d = cv.w * 0.21, a = dir.value * D2R; return [x1 + d * Math.cos(a), oy - d * Math.sin(a)]; },
+      set: function (x, y) { var a = Math.atan2(cv.h / 2 + 20 - y, x - cv.w * 0.62) * K.R2D; dir.set(H.step((a + 360) % 360, 5, 0, 360)); } }], { hint: 'גררו את ראש הפעימה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, L = w * 0.5, ox = w * 0.12, oy = h / 2 + 20, a = dir.value * D2R, d = L * 0.42, x1 = ox + L, x2 = x1 + d * Math.cos(a), y2 = oy - d * Math.sin(a);
       ctx.clearRect(0, 0, w, h);
@@ -4070,12 +4232,19 @@ window.ApolloKitLand = [
       K.arrow(ctx, x1, oy, x2, y2, C.b, 3);
       K.arrow(ctx, ox, oy, x2, y2, C.c, 2, [5, 4]);
       K.legend(ctx, [[C.a, 'המהירות לפני'], [C.b, 'הפעימה'], [C.c, 'המהירות אחרי']], w - 4, 10, C);
+      hand.paint(ctx);
     });
   });
   /* Hohmann transfer: half an ellipse that touches both circles. */
   Campus.gloss('g-hohmann', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8);
     var ratio = api.slider({ label: 'יחס הרדיוסים', min: 1.2, max: 5, step: 0.1, value: 2.5, digits: 1, format: function (v) { return 'פי ' + v.toFixed(1); } });
+    /* The inner circle is a handle (anywhere along it): pulling it in or out sets the ratio of the radii. */
+    var hand = api.grab(cv, [{ color: C.a,
+      at: function () { var r1 = Math.min(cv.w, cv.h) * 0.45 / ratio.value; return [cv.w / 2 - r1 * 0.5, cv.h / 2 + r1 * 0.866]; },
+      hit: function (x, y) { return Math.abs(Math.hypot(x - cv.w / 2, y - cv.h / 2) - Math.min(cv.w, cv.h) * 0.45 / ratio.value); },
+      set: function (x, y) { ratio.set(H.step(Math.min(cv.w, cv.h) * 0.45 / Math.max(1, Math.hypot(x - cv.w / 2, y - cv.h / 2)), 0.1, 1.2, 5)); } }],
+      { hint: 'גררו את המסלול הפנימי' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, r2 = Math.min(w, h) * 0.45, r1 = r2 / ratio.value, a = (r1 + r2) / 2, c = a - r1, b = Math.sqrt(a * a - c * c);
       ctx.clearRect(0, 0, w, h);
@@ -4083,22 +4252,30 @@ window.ApolloKitLand = [
       K.ring(ctx, cx, cy, r1, C.a, 1.6); K.ring(ctx, cx, cy, r2, C.c, 1.6);
       ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(cx - c, cy, a, b, 0, Math.PI, TAU); ctx.stroke(); ctx.restore();
       K.dot(ctx, cx + r1, cy, 4.5, C.b); K.dot(ctx, cx - r2, cy, 4.5, C.b);
+      hand.paint(ctx);
     });
   });
   /* Plane change: two rings that share the line of nodes and differ in tilt. */
   Campus.gloss('g-plane', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8);
     var di = api.slider({ label: 'שינוי נטייה', min: 0, max: 60, step: 1, value: 20, unit: '°', digits: 0 });
+    /* The southernmost point of the green ring is a handle: dragging it tilts the ring (api.nearest on the globe of the last frame). */
+    var lastG = null;
+    function low(G, d) { return G.P(-(30 + d), -90, 1.45); }
+    var hand = api.grab(cv, [{ color: C.c, at: function () { if (!lastG) return null; var p = low(lastG, di.value); return p.hid ? null : [p.x, p.y]; },
+      set: function (x, y) { if (lastG) di.set(H.step(api.nearest(function (d) { return low(lastG, d); }, 0, 60, 60, x, y), 1, 0, 60)); } }],
+      { hint: 'גררו את הטבעת הירוקה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.26, rho = 1.45, G, a, b;
       ctx.clearRect(0, 0, w, h);
       K.earthDisc(ctx, cx, cy, R, C);
-      G = K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: -35 }, { bare: true });
+      G = lastG = K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: -35 }, { bare: true });
       a = G.P(0, 0, rho); b = G.P(0, 180, rho);
       K.line(ctx, a.x, a.y, b.x, b.y, C.muted, 1, [3, 4]);
       G.path(K.ring3(30, 0, 90), C.a, 2.2, { rho: rho, back: C.a + '55' });
       G.path(K.ring3(30 + di.value, 0, 90), C.c, 2.2, { rho: rho, back: C.c + '55' });
       K.dot(ctx, a.x, a.y, 4.5, C.b);
+      hand.paint(ctx);
     });
   });
 })();
@@ -4166,6 +4343,8 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('מבט מהקרקע אל הלוויין: ימינה מזרח, למעלה צפון. התיבה: עשירית מעלה לכל צד, כ-74 ק"מ. מודל פשוט: הנטייה גדלה בקצב קבוע של 0.85° בשנה (במציאות 0.75° עד 0.95°), הסחיפה לאורך קו המשווה מואצת בקצב קבוע, והשפעת לחץ הקרינה לא מוצגת.');
     api.onState(function (s) { if (s.lon != null) lon.set(s.lon); if (s.t != null) days.set(s.t); if (s.sk != null) tg.set(!!s.sk); });
+    /* Time has no axis in this picture (the satellite swings north and south every day), so dragging sideways anywhere on it moves the days. */
+    api.scrub(cv, days, { per: 120 / Math.max(150, cv.w * 0.8), min: 0, max: 120, hint: 'גררו הצידה כדי להזיז את הזמן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, top = nar ? 50 : 10, a = ewAcc(lon.value), rate = H.GEO_DI / 365.25, T = days.value;
       var half = Math.min((w - 30) / 2, (h - top - 14) / 2 / 0.6), sc = half / 0.5, cx = w / 2, cy = top + (h - top - 14) / 2, pts = [], t, x, y, inc, tc, u, sg = a >= 0 ? 1 : -1, cur = [0, 0];
@@ -4230,8 +4409,14 @@ window.ApolloKitLand = [
       cache[alt] = pts; return pts;
     }
     var TICKS = [[86400, 'יום'], [30.44 * 86400, 'חודש'], [YEAR, 'שנה'], [10 * YEAR, '10 שנים'], [100 * YEAR, '100 שנים'], [1000 * YEAR, '1,000 שנים']];
+    function box() { var nar = cv.w < 480; return { x0: nar ? 72 : 74, y0: nar ? 62 : 14, x1: cv.w - 14, y1: cv.h - 40, xmin: 0, xmax: 320, ymin: 0.5 * 86400, ymax: 5000 * YEAR, ylog: true }; }
+    var memo = { key: null };                       // the stay for the current altitude and burn, computed once
+    function now() { var key = alt + ':' + dv.value; if (memo.key !== key) { var hp = hpFor(alt, dv.value); memo = { key: key, hp: hp, L: stay(alt, hp) }; } return memo; }
+    /* The gold point slides along the curve: dragging it sideways sets the braking burn. */
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()), o = box(); return [P.X(dv.value), P.Y(Math.max(now().L, o.ymin))]; },
+      set: function (x) { dv.set(H.step(H.plot(box()).XI(x), 2, 0, 320)); } }], { hint: 'גררו את הנקודה לאורך העקומה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = { x0: nar ? 72 : 74, y0: nar ? 62 : 14, x1: w - 14, y1: h - 40, xmin: 0, xmax: 320, ymin: 0.5 * 86400, ymax: 5000 * YEAR, ylog: true }, P = H.plot(o), q, pts;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = box(), P = H.plot(o), q, pts;
       ctx.clearRect(0, 0, w, h);
       H.frame(ctx, o, C);
       TICKS.forEach(function (t) { K.line(ctx, o.x0, P.Y(t[0]), o.x1, P.Y(t[0]), 'rgba(255,255,255,0.07)', 1); K.text(ctx, t[1], o.x0 - 6, P.Y(t[0]), C.muted, K.SMALL, 'right', true); });
@@ -4243,10 +4428,11 @@ window.ApolloKitLand = [
       });
       pts = curve().filter(function (p) { return p[1] > 0; }).map(function (p) { return [P.X(p[0]), P.Y(Math.max(p[1], o.ymin))]; });
       H.curve(ctx, pts, C.b, 2.6);
-      var hp = hpFor(alt, dv.value), L = stay(alt, hp), x = P.X(dv.value), y = P.Y(Math.max(L, o.ymin));
+      var N = now(), hp = N.hp, L = N.L, x = P.X(dv.value), y = P.Y(Math.max(L, o.ymin));
       K.line(ctx, x, o.y1, x, y, C.text + '66', 1, [2, 4]);
       K.dot(ctx, x, y, 6, C.you); K.ring(ctx, x, y, 6, C.text, 1.5);
       K.legend(ctx, [[C.b, 'הזמן שנשאר עד הכניסה לאטמוספרה']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y0 + 16, C);
+      hand.paint(ctx);
       var verdict = L <= 5 * YEAR ? 'זה עומד בכלל 5 השנים.' : L <= 25 * YEAR ? 'זה עומד בהנחיית 25 השנים, אבל לא בכלל 5 השנים.' : 'זה לא עומד גם בהנחיית 25 השנים.';
       var fuel = H.propFrac(dv.value, ISP_HYD) * 100;
       if (dv.value === 0) out.set('לוויין שסיים את עבודתו בגובה <b>' + fmt(alt) + ' ק"מ</b> ופשוט כובה. הוא יישאר במסלול <b>' + H.span(L) + '</b>. ' + verdict);
@@ -4262,6 +4448,7 @@ window.ApolloKitLand = [
   Campus.gloss('g-box', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8);
     var days = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 90, step: 1, value: 20, digits: 0 });
+    api.scrub(cv, days, { per: 90 / Math.max(120, cv.w * 0.8), min: 0, max: 90, hint: 'גררו הצידה להזזת הזמן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.42 / 0.25, t, pts = [], inc, x;
       ctx.clearRect(0, 0, w, h);
@@ -4275,6 +4462,12 @@ window.ApolloKitLand = [
   Campus.gloss('g-graveyard', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8);
     var up = api.slider({ label: 'הרמה', min: 0, max: 400, step: 10, value: 300, unit: 'ק"מ', digits: 0 });
+    /* The dashed ring is a handle (anywhere along it): pulling it outward raises the disposal orbit. */
+    function geo() { var R = Math.min(cv.w, cv.h - 30) * 0.36; return { cx: cv.w / 2, cy: cv.h / 2 + 12, R: R, Rg: R * (1 + up.value / 2400) }; }
+    var hand = api.grab(cv, [{ get color() { return up.value >= 240 ? C.d : C.b; },
+      at: function () { var g = geo(); return [g.cx + g.Rg * Math.SQRT1_2, g.cy + g.Rg * Math.SQRT1_2]; },
+      hit: function (x, y) { var g = geo(); return Math.abs(Math.hypot(x - g.cx, y - g.cy) - g.Rg); },
+      set: function (x, y) { var g = geo(); up.set(H.step((Math.hypot(x - g.cx, y - g.cy) / g.R - 1) * 2400, 10, 0, 400)); } }], { hint: 'גררו את הטבעת המקווקוות' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2 + 12, R = Math.min(w, h - 30) * 0.36;
       ctx.clearRect(0, 0, w, h);
@@ -4282,6 +4475,7 @@ window.ApolloKitLand = [
       K.ring(ctx, cx, cy, R, C.c, 2);
       K.ring(ctx, cx, cy, R * (1 + up.value / 2400), up.value >= 240 ? C.d : C.b, 2, [5, 4]);
       K.legend(ctx, [[C.c, 'הטבעת הגאוסטציונרית'], [up.value >= 240 ? C.d : C.b, up.value >= 240 ? 'מסלול קבורה' : 'קרוב מדי לטבעת']], w - 4, 10, C);
+      hand.paint(ctx);
     });
   });
 })();
@@ -4312,10 +4506,25 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('מסלול מעגלי. קצב הסיבוב של המישור מחושב מנוסחת הספר, עם a שווה לרדיוס המשווה ועוד הגובה. הלוויין מתחיל עם שעת מעבר של 10:30 בקו המשווה. בציור העליון, מבט מעל הקוטב הצפוני: השמש בצד שמאל, לא בקנה מידה.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); if (s.t != null) mon.set(s.t); });
+    function box() { var w = cv.w, h = cv.h; return w < 480 ? { x0: 56, y0: h * 0.36 + 24, x1: w - 14, y1: h - 40, xmin: 0, xmax: 12, ymin: LT0 - 6.5, ymax: LT0 + 6.5 } : { x0: w * 0.34 + 60, y0: 22, x1: w - 14, y1: h - 40, xmin: 0, xmax: 12, ymin: LT0 - 6.5, ymax: LT0 + 6.5 }; }
+    function ltAt(m) { return LT0 + (K.nodeRate(K.RE_EQ + alt.value, 0, inc.value) - K.SUN_RATE) * 4 * MONTH * m / 60; }
+    /* Two handles on the graph: the gold point slides along the line (months), and a point further along the line, at 12 months
+       (at 4 months when the gold point is late in the year), tips the line up or down: the inclination that gives that slope.
+       Near the flat line it snaps onto the sun-synchronous inclination, as the button does. */
+    var mI = 12;
+    var hand = api.grab(cv, [
+      { at: function () { var P = H.plot(box()); return [P.X(mon.value), P.Y(ltAt(mon.value))]; },
+        set: function (x) { mon.set(H.step(H.plot(box()).XI(x), 0.5, 0, 12)); } },
+      { color: C.b, at: function () { var P = H.plot(box()); if (!hand || hand.held !== this) mI = mon.value > 8 ? 4 : 12; return [P.X(mI), P.Y(ltAt(mI))]; },
+        set: function (x, y) {
+          var P = H.plot(box()), rate = (P.YI(y) - LT0) * 60 / (4 * MONTH * mI) + K.SUN_RATE, c = rate / K.nodeRate(K.RE_EQ + alt.value, 0, 0), i = K.ssoInc(alt.value);
+          inc.set(Math.abs(y - P.Y(LT0)) < 4 && i != null ? H.step(i, 0.01, 90, 104) : H.step(Math.acos(K.clamp(c, -1, 1)) * K.R2D, 0.01, 90, 104));
+        } }
+    ], { hint: 'גררו את הנקודה, או את קצה הקו כדי ליישר אותו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, rate = K.nodeRate(K.RE_EQ + alt.value, 0, inc.value), drift = rate - K.SUN_RATE, perMonth = drift * 4 * MONTH, k, pts = [], v;
       var pic = nar ? { x: 0, y: 0, w: w, h: h * 0.36 } : { x: 0, y: 0, w: w * 0.34, h: h };
-      var o = nar ? { x0: 56, y0: h * 0.36 + 24, x1: w - 14, y1: h - 40 } : { x0: w * 0.34 + 60, y0: 22, x1: w - 14, y1: h - 40 };
+      var o = box();
       ctx.clearRect(0, 0, w, h);
       /* the view from above the north pole */
       var cx = pic.x + pic.w * 0.58, cy = pic.y + pic.h / 2, R = Math.min(pic.w, pic.h) * 0.2, L = R * 1.9;
@@ -4341,6 +4550,7 @@ window.ApolloKitLand = [
       ctx.restore();
       if (Math.abs(ltNow - LT0) <= 6.5) { K.dot(ctx, P.X(mon.value), P.Y(ltNow), 6, C.you); K.ring(ctx, P.X(mon.value), P.Y(ltNow), 6, C.text, 1.5); }
       K.legend(ctx, [[C.b, 'מישור המסלול עכשיו'], [C.muted, 'מישור המסלול בהתחלה']], nar ? w - 10 : pic.x + pic.w - 4, 14, C);
+      hand.paint(ctx);
       var head = 'בגובה <b>' + fmt(alt.value) + ' ק"מ</b> ובנטייה של <b>' + fmt(inc.value, 2) + '°</b>, ' + (Math.abs(rate) < 0.0005 ? 'מישור המסלול <b>לא מסתובב</b>. ' : 'מישור המסלול מסתובב <b>' + fmt(Math.abs(rate), 3) + '° ביום ' + (rate >= 0 ? 'מזרחה' : 'מערבה') + '</b>. ');
       if (Math.abs(perMonth) < 0.25) out.set(head + 'זה בדיוק הקצב שבו מתקדמת השמש, <b>0.986° ביום</b>. שעת המעבר נשארת <b>10:30</b> כל השנה: המסלול <b>הליוסינכרוני</b>.');
       else out.set(head + 'השמש מתקדמת <b>0.986° ביום</b> מזרחה, והמישור ' + (drift < 0 ? 'מפגר אחריה' : 'מקדים אותה') + '. שעת המעבר ' + (drift < 0 ? 'מקדימה' : 'מתאחרת') + ' ב-<b>' + fmt(Math.abs(perMonth), Math.abs(perMonth) < 10 ? 1 : 0) + ' דקות בכל חודש</b>. אחרי <b>' + fmt(mon.value, 1) + ' חודשים</b> הלוויין עובר בשעה <b>' + K.hm(ltNow) + '</b> במקום ב-<b>10:30</b>.');
@@ -4408,6 +4618,14 @@ window.ApolloKitLand = [
     api.note('מסלול בגובה ממוצע של 786 ק"מ ובנטייה של 98.6 מעלות, ברגע שהפריגיאה נמצאת מעל הנקודה הצפונית שלו. האליפסה מוגזמת מאוד בציור. שני הקצבים נכונים לרגע הזה; כשהפריגיאה מתרחקת מהצפון הם משתנים, והתנועה המלאה היא המעגל שראית בפרק 4.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
     function rates() { var j3 = J2RATE * E_FROZEN / ecc.value; return { j2: J2RATE, j3: j3, net: j3 - J2RATE }; }   // deg/day; positive net = forward
+    function bars() { var w = cv.w, h = cv.h, nar = w < 480, b = nar ? { x0: 16, x1: w - 16, y: h * 0.56 } : { x0: w * 0.44 + 20, x1: w - 16, y: 46 }; b.unit = (b.x1 - b.x0) / 8; b.max = b.x1 - b.x0 - 64; b.y1 = b.y + (nar ? 46 : 58); return b; }
+    /* The end of the purple bar is a handle: the push of the north-south asymmetry grows as the eccentricity shrinks, so making the bar
+       longer or shorter sets the eccentricity. Where the purple bar matches the orange one it snaps onto the frozen value. */
+    var hand = api.grab(cv, [{ color: C.e, at: function () { var b = bars(); return [b.x1 - Math.min(rates().j3 * b.unit, b.max), b.y1 + 18]; },
+      set: function (x) {
+        var b = bars(), len = K.clamp(b.x1 - x, 2, b.max);
+        ecc.set(Math.abs(len - J2RATE * b.unit) < 5 ? E_FROZEN : H.step(J2RATE * E_FROZEN / (len / b.unit), 0.00005, 0.0004, 0.004));
+      } }], { hint: 'גררו את קצה הפס הסגול' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, r = rates(), frozen = Math.abs(r.net) < 0.02;
       var pic = nar ? { x: 0, y: 44, w: w, h: h * 0.5 - 44 } : { x: 0, y: 0, w: w * 0.44, h: h };
@@ -4437,6 +4655,7 @@ window.ApolloKitLand = [
       });
       K.text(ctx, 'האורך של כל פס: מעלות ביום', bars.x1, y + 3 * (nar ? 46 : 58) - 8, C.muted, K.SMALL, 'right', true);
       if (nar) K.legend(ctx, [[C.b, 'הפחיסות'], [C.e, 'האי-סימטריה בין צפון לדרום']], w - 10, 14, C);
+      hand.paint(ctx);
       if (frozen) out.set('באקסצנטריות של <b>' + fmt(ecc.value, 5) + '</b> שתי ההשפעות שוות: <b>' + fmt(r.j2, 2) + '° ביום</b> כל אחת, בכיוונים מנוגדים. הפריגיאה נשארת מעל הנקודה הצפונית של המסלול. זה <b>מסלול קפוא</b>: ההפרעות לא נעלמו, הן מבטלות זו את זו.');
       else out.set('באקסצנטריות של <b>' + fmt(ecc.value, 5) + '</b> הפחיסות מסובבת את הפריגיאה <b>' + fmt(r.j2, 2) + '° ביום</b> אחורה, והאי-סימטריה בין צפון לדרום דוחפת אותה <b>' + fmt(r.j3, 2) + '° ביום</b> קדימה. נטו: <b>' + fmt(Math.abs(r.net), 2) + '° ביום ' + (r.net > 0 ? 'קדימה' : 'אחורה') + '</b>. הפריגיאה עוזבת את הצפון, והגובה של הלוויין מעל כל מקום מתחיל להשתנות.');
     }
@@ -4457,6 +4676,9 @@ window.ApolloKitLand = [
     var C = api.colors, cv = api.canvas(0.86), on = true;
     var mon = api.slider({ label: 'חודש', min: 0, max: 12, step: 0.5, value: 2, digits: 1 });
     api.toggle({ label: 'הליוסינכרוני', value: true, onChange: function (v) { on = v; } });
+    /* The Earth is a handle: dragging it round the Sun moves the months (one turn is a year, so 12 meets 0). */
+    var hand = api.grab(cv, [{ color: C.a, at: function () { var R = Math.min(cv.w, cv.h) * 0.36, a = TAU * mon.value / 12; return [cv.w / 2 + R * Math.cos(a), cv.h / 2 - R * Math.sin(a)]; },
+      set: function (x, y) { var a = Math.atan2(cv.h / 2 - y, x - cv.w / 2) / TAU * 12; mon.set(H.step((a + 12) % 12, 0.5, 0, 12)); } }], { hint: 'גררו את כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36, a = TAU * mon.value / 12, ex = cx + R * Math.cos(a), ey = cy - R * Math.sin(a), L = R * 0.3, pl = (on ? a : 0) + 0.6;
       ctx.clearRect(0, 0, w, h);
@@ -4465,6 +4687,7 @@ window.ApolloKitLand = [
       K.line(ctx, cx, cy, ex, ey, C.you + '55', 1);
       K.dot(ctx, ex, ey, 7, C.a);
       K.line(ctx, ex - L * Math.cos(pl), ey + L * Math.sin(pl), ex + L * Math.cos(pl), ey - L * Math.sin(pl), C.b, 2.6);
+      hand.paint(ctx);
     });
   });
   /* Frozen orbit: the eccentricity vector circles the frozen point; on the point it stays put. */

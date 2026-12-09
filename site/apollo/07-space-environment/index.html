@@ -3215,10 +3215,15 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('הציר האופקי לוגריתמי: כל שנתה היא פי אלף פחות אוויר. עד 80 ק"מ לפי האטמוספרה התקנית, ומעל 100 ק"מ לפי מודל MSISE-90 בפעילות שמש ממוצעת.');
     api.onState(function (s) { if (s.zoom != null) tg.set(s.zoom); if (s.h != null) sl.set(s.h); });
+    /* the satellite on the curve can be dragged up and down: its height is the slider's altitude */
+    var G = null;
+    var hand = api.grab(cv, [{ at: function () { var top = zoom ? 120 : 900; return G && h <= top ? [G.X(X.rho(h, 1) / RHO0), G.Y(h)] : null; },
+      set: function (x, y) { var top = zoom ? 120 : 900, st = zoom ? 1 : 5, v = (G.o.y + G.o.h - y) / G.o.h * top; sl.set(K.clamp(Math.round(v / st) * st, 0, top)); } }],
+      { hint: 'גררו את הלוויין' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, top = zoom ? 120 : 900, xlo = zoom ? 1e-9 : 1e-15, dec = zoom ? 9 : 15;
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: xlo, x1: 3, lx: true, y0: 0, y1: top,
+      G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: xlo, x1: 3, lx: true, y0: 0, y1: top,
         xt: zoom ? [1e-9, 1e-6, 1e-3, 1] : [1e-15, 1e-12, 1e-9, 1e-6, 1e-3, 1], xf: function (v) { var e = Math.round(Math.log10(v)); return e ? X.pow10(e) : '1'; },
         yt: zoom ? [0, 20, 40, 60, 80, 100, 120] : [0, 200, 400, 600, 800], xl: 'צפיפות האוויר, ביחס לגובה פני הים', yl: 'גובה (ק"מ)' });
       /* the air itself: a strip whose opacity follows the logarithm of the density */
@@ -3241,6 +3246,7 @@ window.ApolloKitLand = [
         K.line(ctx, G.X(xlo), py, px, py, C.you + '88', 1.5);
         K.sat(ctx, px, py, C);
       } else K.text(ctx, 'הגובה שבחרת מעל התמונה', w / 2, 14, C.you, K.SMALL, 'center', true);
+      hand.paint(ctx);
       var ratio = RHO0 / X.rho(h, 1), n = X.ncm3(h, 1), ab = X.above(h), below;
       if (ab < 1e-8) below = 'יותר מ-<b>99.999999%</b>';
       else { var d = K.clamp(Math.ceil(-Math.log10(ab)) - 2, 0, 7); below = '<b>' + ((1 - ab) * 100).toFixed(d) + '%</b>'; }
@@ -3259,10 +3265,19 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('פישוט: כנף שמקדם העילוי שלה 1 בכל מהירות, ובלי התחממות. עומס כנף הוא משקל המטוס חלקי שטח הכנף: כ-30 לדאון, כ-600 למטוס נוסעים.');
     api.onState(function (s) { if (s.w != null) sw.set(s.w); if (s.h != null) sh.set(s.h); });
+    /* two handles: the point on the wing curve (its altitude), and the green crossing point, which moves with the wing loading */
+    var G = null;
+    function crossAt(load) { var c = crossing(load); return [G.X(c), G.Y(K.vcirc(K.RE + c))]; }
+    var hand = api.grab(cv, [
+      { at: function () { return G ? [G.X(h), G.Y(K.clamp(wingSpeed(h, wl), 0.01, 1000))] : null; },
+        set: function (x) { sh.set(K.clamp(Math.round((x - G.o.x) / G.o.w * 150), 0, 150)); } },
+      { color: C.c, at: function () { return G ? crossAt(wl) : null; },
+        set: function (x, y) { var u = api.nearest(function (q) { return crossAt(20 * Math.pow(50, q)); }, 0, 1, 60, x, y); sw.set(K.clamp(Math.round(20 * Math.pow(50, u) / 10) * 10, 20, 1000)); } }
+    ], { hint: 'גררו את הנקודות' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, hx = crossing(wl), vw = wingSpeed(h, wl), vo = K.vcirc(K.RE + h);
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 44, y: 26, w: w - 58, h: hh - 70, x0: 0, x1: 150, y0: 0.01, y1: 1000, ly: true,
+      G = X.graph(ctx, C, { x: 44, y: 26, w: w - 58, h: hh - 70, x0: 0, x1: 150, y0: 0.01, y1: 1000, ly: true,
         xt: [0, 25, 50, 75, 100, 125, 150], yt: [0.01, 0.1, 1, 10, 100, 1000], yf: function (v) { return v < 1 ? String(v) : fmt(v); },
         xl: 'גובה (ק"מ)', yl: 'מהירות (ק"מ בשנייה)' });
       [[US_LINE, '80'], [FAI_LINE, '100']].forEach(function (p) { K.line(ctx, G.X(p[0]), G.Y(0.01), G.X(p[0]), G.Y(1000), C.muted, 1, [3, 4]); });
@@ -3277,6 +3292,7 @@ window.ApolloKitLand = [
       K.dot(ctx, G.X(hx), G.Y(K.vcirc(K.RE + hx)), 5, C.c);
       K.tag(ctx, fmt(hx) + ' ק"מ', G.X(hx), G.Y(0.01) - 12, C.c, K.SMALL, 'center', true);
       K.sat(ctx, G.X(h), G.Y(K.clamp(vw, 0.01, 1000)), C);
+      hand.paint(ctx);
       var kmh = vw * 3600, sp = '<b>' + (vw < 1 ? fmt(Math.round(kmh / 10) * 10) + ' קמ"ש' : X.num(vw) + ' ק"מ בשנייה') + '</b>';
       out.set('בגובה <b>' + fmt(h) + ' ק"מ</b> הכנף צריכה לטוס ב-' + sp + ' כדי לשאת את המטוס. המהירות המסלולית שם היא <b>' + fmt(vo, 1) + ' ק"מ בשנייה</b>. ' +
         (vw < vo ? 'הכנף עדיין מספיקה: זו תעופה.' : 'הכנף צריכה יותר ממהירות מסלולית. גוף שנע כל כך מהר כבר מקיף את כדור הארץ, והכנף מיותרת.') +
@@ -3294,10 +3310,19 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('מודל MSISE-90 לשלוש רמות של פעילות שמש: שקטה, ממוצעת וסוערת מאוד. בין הרמות ההדגמה משלימה בעצמה, וזה קירוב. ביום נתון הצפיפות האמיתית יכולה לסטות מהמודל בעשרות אחוזים.');
     api.onState(function (s) { if (s.act != null) sa.set(s.act); if (s.h != null) sh.set(s.h); });
+    /* two handles: the satellite slides along the curve (altitude), and the right end of the orange curve moves up and down (the Sun's activity) */
+    var G = null, H_END = 870;
+    function endAt(a) { return [G.X(H_END), G.Y(X.rho(H_END, a))]; }
+    var hand = api.grab(cv, [
+      { at: function () { return G ? [G.X(h), G.Y(X.rho(h, act))] : null; },
+        set: function (x) { sh.set(K.clamp(Math.round((150 + (x - G.o.x) / G.o.w * 750) / 10) * 10, 200, 900)); } },
+      { color: C.b, at: function () { return G ? endAt(act) : null; },
+        set: function (x, y) { sa.set(Math.round(api.nearest(endAt, 0, 2, 40, x, y) * 4) / 4); } }
+    ], { hint: 'גררו את הלוויין או את קצה העקומה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, k;
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: 150, x1: 900, y0: 1e-16, y1: 1e-8, ly: true,
+      G = X.graph(ctx, C, { x: 46, y: 26, w: w - 60, h: hh - 70, x0: 150, x1: 900, y0: 1e-16, y1: 1e-8, ly: true,
         xt: [200, 300, 400, 500, 600, 700, 800, 900], yt: [1e-16, 1e-14, 1e-12, 1e-10, 1e-8], yf: function (v) { return X.pow10(Math.round(Math.log10(v))); },
         xl: 'גובה (ק"מ)', yl: 'צפיפות (ק"ג למ"ק)' });
       for (k = 0; k < 3; k++) (function (lev) {
@@ -3315,6 +3340,7 @@ window.ApolloKitLand = [
       var r = X.rho(h, act), px = G.X(h), py = G.Y(r);
       K.line(ctx, px, G.Y(1e-16), px, py, C.you + '88', 1.5);
       K.sat(ctx, px, py, C);
+      hand.paint(ctx);
       var ratio = r / X.rho(h, 0), v = K.vcirc(K.RE + h), met = r * v * 1000 * X.YEAR_S;   // kg of gas swept by one square metre of the front face in a year
       out.set('בגובה <b>' + fmt(h) + ' ק"מ</b>, כשהשמש ' + actWord(act) + ': ' +
         (act === 0 ? 'זו הצפיפות הנמוכה ביותר שהמודל נותן.' : 'הצפיפות גדולה <b>פי ' + times(ratio) + '</b> מאשר בשמש שקטה.') +
@@ -3496,11 +3522,18 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('קוביית אלומיניום של 10 ס"מ בחדר של 20°C. פישוטים: כל הקובייה באותה טמפרטורה, והאוויר לוקח חום בקצב קבוע של 8 ואט למ"ר לכל מעלה של הפרש.');
     api.onState(function (s) { if (s.eps != null) ch.set(s.eps); if (s.t0 != null) st.set(s.t0); });
+    /* the common start of the two curves can be dragged up and down. The temperature axis is held while dragging,
+       so the point stays under the finger; it fits itself to the new value when the finger lets go. */
+    var G = null, hold = null;
+    var hand = api.grab(cv, [{ at: function () { return G ? [G.X(0), G.Y(t0)] : null; },
+      start: function () { hold = G.o.y1; }, end: function () { hold = null; },
+      set: function (x, y) { var v = (G.o.y + G.o.h - y) / G.o.h * G.o.y1; st.set(K.clamp(Math.round(v / 10) * 10, 40, Math.min(200, G.o.y1))); } }],
+      { hint: 'גררו את תחילת העקומות' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, hh = cv.h, MIN = 480, a = M.cool(t0, eps, true, MIN), v = M.cool(t0, eps, false, MIN), top = Math.ceil((t0 + 10) / 50) * 50, yt = [], k;
+      var ctx = cv.ctx, w = cv.w, hh = cv.h, MIN = 480, a = M.cool(t0, eps, true, MIN), v = M.cool(t0, eps, false, MIN), top = hold || Math.ceil((t0 + 10) / 50) * 50, yt = [], k;
       ctx.clearRect(0, 0, w, hh);
       for (k = 0; k <= top; k += 50) yt.push(k);
-      var G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: 0, x1: MIN / 60, y0: 0, y1: top, xt: [0, 1, 2, 3, 4, 5, 6, 7, 8], yt: yt, xl: 'שעות', yl: 'טמפרטורה (מעלות צלזיוס)' });
+      G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: 0, x1: MIN / 60, y0: 0, y1: top, xt: [0, 1, 2, 3, 4, 5, 6, 7, 8], yt: yt, xl: 'שעות', yl: 'טמפרטורה (מעלות צלזיוס)' });
       K.line(ctx, G.X(0), G.Y(20), G.X(MIN / 60), G.Y(20), C.muted, 1, [4, 4]);
       K.text(ctx, 'החדר: 20°C', G.X(MIN / 60) - 4, G.Y(20) + 11, C.muted, K.SMALL, 'right', true);
       G.pts(a.map(function (T, i) { return [i / 60, T - KZ]; }), C.a, 2.5);
@@ -3509,6 +3542,7 @@ window.ApolloKitLand = [
       if (ha != null) K.dot(ctx, G.X(ha / 60), G.Y(mid), 4.5, C.a);
       if (hv != null) K.dot(ctx, G.X(hv / 60), G.Y(mid), 4.5, C.b);
       K.legend(ctx, [[C.a, 'באוויר'], [C.b, 'בריק']], G.X(MIN / 60) - 4, G.Y(top) + 12, C);
+      hand.paint(ctx);
       function dur(m) { return m == null ? 'יותר מ-8 שעות' : m < 90 ? fmt(m) + ' דקות' : X.num(m / 60) + ' שעות'; }
       out.set('גוף ב-' + X.cel(t0) + ', ' + (eps > 0.5 ? 'צבוע שחור' : 'מתכת מבריקה') + '. חצי מהדרך אל טמפרטורת החדר (עד ' + X.cel(mid) + '): באוויר בתוך <b>' + dur(ha) + '</b>, בריק בתוך <b>' + dur(hv) + '</b>.' +
         (ha != null && hv != null ? ' בריק זה לוקח <b>פי ' + X.num(hv / ha) + '</b> יותר זמן.' : ' בריק הגוף כמעט אינו מתקרר.'));
@@ -3525,6 +3559,18 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('לוח אחד שהגב שלו מבודד, רחוק מכדור הארץ. חום נכנס רק מהשמש ויוצא רק בקרינה מהפנים. ערכי הבליעה והפליטה של הציפויים הם ערכים טיפוסיים.');
     api.onState(function (s) { if (s.coat != null) ch.set(s.coat); if (s.ang != null) sa.set(s.ang); });
+    /* the plate turns about its middle: grab it anywhere along its length and tilt it */
+    function plate() { var w = cv.w, hh = cv.h, pw = w - (w < 480 ? 58 : 92); return { px: pw * 0.66, cy: hh * 0.5, L: Math.min(hh * 0.3, 96), th: ang * K.D2R }; }
+    var hand = api.grab(cv, [{ at: function () { var g = plate(); return [g.px - g.L * Math.sin(g.th), g.cy - g.L * Math.cos(g.th)]; },
+      hit: function (x, y) {
+        var g = plate(), ux = -Math.sin(g.th), uy = -Math.cos(g.th), s = K.clamp((x - g.px) * ux + (y - g.cy) * uy, -g.L, g.L);
+        return Math.hypot(x - g.px - s * ux, y - g.cy - s * uy);
+      },
+      set: function (x, y) {
+        var g = plate(), dx = x - g.px, dy = y - g.cy; if (dx * dx + dy * dy < 100) return;
+        var th = dy < 0 ? Math.atan2(-dx, -dy) : Math.atan2(dx, dy);
+        sa.set(K.clamp(Math.round(th / K.D2R / 5) * 5, 0, 85));
+      } }], { hint: 'גררו את הלוח כדי להטות אותו' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, c = COAT[coat], b = M.balance(c, ang), nar = w < 480, k;
       ctx.clearRect(0, 0, w, hh);
@@ -3564,6 +3610,7 @@ window.ApolloKitLand = [
       [-100, 0, 100, 200, 300].forEach(function (v) { K.line(ctx, x0 + 5, Y(v), x0 + 10, Y(v), C.muted, 1); K.text(ctx, (v < 0 ? '−' : '') + Math.abs(v), x0 + 13, Y(v), C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'left'); });
       K.text(ctx, '°C', x0, y0 - 11, C.muted, K.SMALL);
       K.text(ctx, (tc < 0 ? '−' : '') + fmt(Math.abs(Math.round(tc))) + '°', x0 - 10, Y(tc), C.text, K.NUM, 'right');
+      hand.paint(ctx);
       out.set(c.he + ': בולע <b>' + fmt(c.a * 100) + '%</b> מאור השמש, ופולט <b>' + fmt(c.e * 100) + '%</b> ממה שגוף שחור מושלם פולט. בזווית <b>' + ang + '°</b> נבלעים <b>' + fmt(b.q) + ' ואט</b> בכל מטר רבוע. הלוח מתייצב ב-' + X.cel(tc) +
         ': בטמפרטורה הזאת הוא פולט בדיוק <b>' + fmt(b.q) + ' ואט</b>.');
     }
@@ -3611,6 +3658,8 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('דופן שנשמרת ב-20°C. בחוץ: 120°C בשמש או 100°C מתחת לאפס בצל. המודל: כל שכבה מחזירה 95% מקרינת החום, ועוד דליפה קטנה וקבועה דרך תפרים ונקודות מגע, כמו בשמיכה אמיתית.');
     api.onState(function (s) { if (s.hot != null) ch.set(s.hot); if (s.n != null) sn.set(s.n); });
+    /* the layers are lines, not one thing to pick up: a sideways drag on the picture adds or removes them (right = more) */
+    api.scrub(cv, sn, { per: 25 / Math.max(220, cv.w * 0.6), min: 0, max: 25, hint: 'גררו הצידה כדי להוסיף או להוריד שכבות' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, tOut = hot ? T_HOT : T_COLD, q = M.blanket(n, tOut), q0 = M.blanket(0, tOut), nar = w < 480, k;
       ctx.clearRect(0, 0, w, hh);
@@ -3753,13 +3802,23 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('הגרגר הוא כדור אלומיניום. ההדגמה מחשבת אנרגיה בלבד. הנזק בפועל תלוי גם בצורת הגרגר, בזווית הפגיעה ובמה שנמצא מאחורי הדופן.');
     api.onState(function (s) { if (s.d != null) sd.set(s.d); if (s.v != null) sv.set(s.v); });
+    /* the grain's size, to scale with the coin: pw, ph = the panel of the grain and the coin; mmpx = pixels per millimetre */
+    function scene() {
+      var w = cv.w, hh = cv.h, nar = w < 480, pw = nar ? w : w * 0.34, ph = nar ? hh * 0.34 : hh;
+      var mmpx = nar ? Math.min((w * 0.5 - 20) / 100, (ph - 40) / 100) : Math.min((pw - 30) / 130, (ph - 40) / 105);
+      return { nar: nar, pw: pw, ph: ph, mmpx: mmpx, cx: nar ? w * 0.76 : pw * 0.3, cy: ph * 0.5, gx: nar ? w * 0.3 : pw * 0.3 + (9 + 14 + 50) * mmpx };
+    }
+    /* the handle sits just outside the grain's right edge (9 px, so that a tiny grain can still be caught); dragging it sideways resizes the grain */
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var g = scene(); return [g.gx + 9 + d / 2 * g.mmpx, g.cy]; },
+      set: function (x) { var g = scene(); sd.set(K.clamp(Math.round(2 * (x - g.gx - 9) / g.mmpx * 10) / 10, 0.1, 100)); } }],
+      { hint: 'גררו את קצה הגרגר' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, hh = cv.h, E = M.energy(d, v), nar = w < 480;
+      var ctx = cv.ctx, w = cv.w, hh = cv.h, E = M.energy(d, v), sc = scene(), nar = sc.nar;
       ctx.clearRect(0, 0, w, hh);
       /* left: the grain beside a one-shekel coin, same scale */
-      var pw = nar ? w : w * 0.34, ph = nar ? hh * 0.34 : hh, mmpx = nar ? Math.min((w * 0.5 - 20) / 100, (ph - 40) / 100) : Math.min((pw - 30) / 130, (ph - 40) / 105), cx = nar ? w * 0.76 : pw * 0.3, cy = ph * 0.5;
+      var pw = sc.pw, ph = sc.ph, mmpx = sc.mmpx, cx = sc.cx, cy = sc.cy;
       K.ring(ctx, cx, cy, 9 * mmpx, C.muted, 1.5); K.text(ctx, 'מטבע של שקל', cx, cy + 9 * mmpx + 13, C.muted, K.SMALL, 'center', true);
-      var gx = nar ? w * 0.3 : pw * 0.3 + (9 + 14 + 50) * mmpx, gr = Math.max(1.2, d / 2 * mmpx);
+      var gx = sc.gx, gr = Math.max(1.2, d / 2 * mmpx);
       K.dot(ctx, gx, cy, gr, C.b); if (gr < 4) K.ring(ctx, gx, cy, 9, C.b + '66', 1, [2, 3]);
       K.text(ctx, 'הגרגר: ' + sizeTxt(d), gx, cy + Math.max(gr, 9) + 13, C.b, K.SMALL, 'center', true);
       /* right: the energy on a logarithmic ladder */
@@ -3771,6 +3830,7 @@ window.ApolloKitLand = [
       var ey = Y(E), ex = w - 14;
       K.line(ctx, lx, ey, ex, ey, C.you + '99', 1.5, [5, 4]); K.sat(ctx, lx, ey, C);
       K.tag(ctx, enTxt(E), ex, ey - 13 < ly ? ey + 13 : ey - 13, C.you, K.SMALL, 'right', true);
+      hand.paint(ctx);
       out.set('כדור אלומיניום בקוטר <b>' + sizeTxt(d) + '</b> שוקל <b>' + massTxt(M.mass(d)) + '</b>. במהירות של <b>' + v + ' ק"מ בשנייה</b> יש לו אנרגיה של <b>' + enTxt(E) + '</b>: ' + like(E) + '.');
     });
   });
@@ -3784,11 +3844,25 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('הערכות המודל של ESA, נכון לנובמבר 2026. שטח כל ריבוע מתאים למספר העצמים. בין שלוש נקודות המודל (מילימטר, סנטימטר ו-10 ס"מ) ההדגמה משלימה בעצמה.');
     api.onState(function (s) { if (s.d != null) sd.set(s.d); });
+    /* the dashed square's top-right corner can be dragged: a bigger square is a smaller minimum size. Below 1 cm it lives in the
+       main square, from 1 cm up in the enlarged corner, so api.nearest looks for the size whose corner lands under the finger. */
+    function boxes() {
+      var w = cv.w, hh = cv.h, nar = w < 480, S = nar ? Math.min(w - 24, hh * 0.52) : Math.min(hh - 44, w * 0.42), x0 = nar ? (w - S) / 2 : 14, y0 = 26;
+      var S2 = nar ? Math.min(w * 0.42, hh - S - 96) : Math.min(hh * 0.5, w * 0.24);
+      return { S: S, x0: x0, y0: y0, S2: S2, x2: nar ? 14 : x0 + S + 50, y2: nar ? y0 + S + 46 : hh - S2 - 18 };
+    }
+    function corner(dd) {
+      var b = boxes(), N = M.count(dd), s;
+      if (dd < 10) { s = b.S * Math.sqrt(N / POP[0][1]); return [b.x0 + s, b.y0 + b.S - s]; }
+      s = b.S2 * Math.sqrt(N / POP[1][1]); return [b.x2 + s, b.y2 + b.S2 - s];
+    }
+    var hand = api.grab(cv, [{ at: function () { return corner(d); },
+      set: function (x, y) { sd.set(K.clamp(Math.round(Math.pow(10, api.nearest(function (q) { return corner(Math.pow(10, q)); }, 0, 2, 100, x, y))), 1, 100)); } }],
+      { hint: 'גררו את פינת הריבוע המקווקו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, nar = w < 480, N = M.count(d), all = POP[0][1], n1 = POP[1][1], n10 = POP[2][1];
       ctx.clearRect(0, 0, w, hh);
-      var S = nar ? Math.min(w - 24, hh * 0.52) : Math.min(hh - 44, w * 0.42), x0 = nar ? (w - S) / 2 : 14, y0 = 26;
-      var S2 = nar ? Math.min(w * 0.42, hh - S - 96) : Math.min(hh * 0.5, w * 0.24), x2 = nar ? 14 : x0 + S + 50, y2 = nar ? y0 + S + 46 : hh - S2 - 18;
+      var bx = boxes(), S = bx.S, x0 = bx.x0, y0 = bx.y0, S2 = bx.S2, x2 = bx.x2, y2 = bx.y2;
       function sq(x, y, side, n, tot, fill, stroke, lw, dash) {
         var s = side * Math.sqrt(n / tot); ctx.save();
         if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y + side - s, s, s); }
@@ -3809,6 +3883,7 @@ window.ApolloKitLand = [
       K.legend(ctx, [[C.b, 'גדולים מסנטימטר: ' + X.big(n1)], [C.c, 'גדולים מ-10 ס"מ: ' + X.big(n10)], [C.you, 'במעקב: ' + X.big(TRACKED)]], nar ? w - 8 : Math.min(w - 8, tx + 210), ty, C);
       /* the learner's threshold: an outline that shrinks as the size grows */
       if (d < 10) sq(x0, y0, S, N, all, null, C.text, 2.5, [6, 4]); else sq(x2, y2, S2, N, n1, null, C.text, 2.5, [6, 4]);
+      hand.paint(ctx);
       var share = TRACKED / N * 100, cls = d >= 100 ? 'עצם בגודל כזה רואים מהקרקע, ולוויין פעיל יכול להתחמק ממנו.' : d >= 10 ? 'רוב העצמים בגודל הזה אינם במעקב, ושום מגן מעשי אינו עוצר אותם.' : 'אי אפשר לעקוב אחרי גרגרים כאלה. עד סנטימטר בערך, מגן טוב עוצר אותם.';
       out.set('גדולים מ-<b>' + sizeTxt(d) + '</b>: כ-<b>' + X.big(N) + '</b> עצמים. במעקב נמצאים כ-<b>' + X.big(TRACKED) + '</b>, כלומר <b>' + (share >= 1 ? fmt(share) + '%' : share >= 0.1 ? fmt(share, 1) + '%' : 'אחד מכל ' + fmt(X.sig(N / TRACKED, 2))) + '</b>. ' + cls);
     });
@@ -3851,6 +3926,9 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('דחיפה קטנה בכיוון התנועה, במסלול מעגלי בגובה 420 ק"מ. חישוב מקורב של תנועה יחסית. בפועל גם מיקום הרסיס ידוע רק בקירוב, ולכן מחליטים לפי הסיכוי לפגיעה ולא לפי מרחק בלבד.');
     api.onState(function (s) { if (s.dv != null) sv.set(s.dv); if (s.lead != null) sl.set(s.lead); });
+    /* the graph's axes follow the chosen values, so nothing in it sits still to be picked up; a sideways drag moves the warning time
+       (to the right = pushed earlier), like the time axis itself */
+    api.scrub(cv, sl, { per: 48 / Math.max(240, cv.w - 60), min: 0.5, max: 48, hint: 'גררו הצידה כדי לשנות את זמן ההתראה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, T = lead * 3600, end = M.shift(dv / 100, T) / 1000, top = [0.04, 0.1, 0.2, 0.4, 1, 2, 4, 10, 20, 40, 100, 200, 400].filter(function (q) { return q >= end * 1.08; })[0] || 400, k, xt = [], yt = [];
       ctx.clearRect(0, 0, w, hh);
@@ -3989,6 +4067,20 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('המרחק בקנה מידה, אבל השמש וכדור הארץ מוגדלים. הפרוטונים נעים לאורך קו שדה מגנטי מעוקל, ולכן דרכם ארוכה יותר. בפועל ענן פלזמה מאט או מאיץ בדרך, וזמן ההגעה שלו ידוע רק בקירוב של שעות.');
     api.onState(function (s) { if (s.vc != null) sv.set(s.vc); if (s.t != null) st.set(s.t); });
+    /* the logarithmic timeline at the bottom: TX(seconds) -> x, and back */
+    function line() {
+      var w = cv.w, hh = cv.h, nar = w < 480, x0 = nar ? 16 : 40, x1 = w - (nar ? 16 : 40), lo = Math.log(60), hi = Math.log(432000);
+      return { nar: nar, x0: x0, x1: x1, ty: hh - (nar ? 96 : 86), TX: function (s) { return x0 + (Math.log(K.clamp(s, 60, 432000)) - lo) / (hi - lo) * (x1 - x0); },
+        sec: function (x) { return Math.exp(lo + (x - x0) / (x1 - x0) * (hi - lo)); } };
+    }
+    /* two handles on the timeline: the white "now" line (time since the eruption) and the cloud's arrival (its speed) */
+    var hand = api.grab(cv, [
+      { at: function () { var g = line(); return [g.TX(t), g.ty]; },
+        hit: function (x, y) { var g = line(); return y > g.ty - 18 && y < g.ty + (g.nar ? 82 : 64) ? Math.abs(x - g.TX(t)) : 1e9; },
+        set: function (x) { st.set(K.clamp(Math.round(line().sec(x)), 60, 432000)); } },
+      { color: C.b, at: function () { var g = line(); return [g.TX(M.tCloud(vc)), g.ty + 16 + 2 * (g.nar ? 22 : 16)]; },
+        set: function (x) { sv.set(K.clamp(Math.round(X.AU / line().sec(x) / 50) * 50, 400, 3000)); } }
+    ], { hint: 'גררו את קו הזמן או את הענן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, nar = w < 480, sx = nar ? 20 : 34, ex = w - (nar ? 22 : 40), cy = hh * (nar ? 0.3 : 0.36), D = ex - sx;
       ctx.clearRect(0, 0, w, hh);
@@ -4013,7 +4105,7 @@ window.ApolloKitLand = [
       K.earthDisc(ctx, ex, cy, nar ? 7 : 9, C);
       K.text(ctx, 'השמש', sx + 4, cy + (nar ? 30 : 38), C.you, K.SMALL, 'left', true); K.text(ctx, 'כדור הארץ', ex + 12, cy + (nar ? 22 : 26), C.a, K.SMALL, 'right', true);
       /* timeline, logarithmic */
-      var tx0 = nar ? 16 : 40, tx1 = w - (nar ? 16 : 40), ty = hh - (nar ? 96 : 72), lo = Math.log(60), hi = Math.log(432000), TX = function (s) { return tx0 + (Math.log(K.clamp(s, 60, 432000)) - lo) / (hi - lo) * (tx1 - tx0); };
+      var tx0 = nar ? 16 : 40, tx1 = w - (nar ? 16 : 40), ty = hh - (nar ? 96 : 86), lo = Math.log(60), hi = Math.log(432000), TX = function (s) { return tx0 + (Math.log(K.clamp(s, 60, 432000)) - lo) / (hi - lo) * (tx1 - tx0); };
       K.line(ctx, tx0, ty, tx1, ty, C.muted, 1.5);
       [[60, 'דקה'], [600, '10 דקות'], [3600, 'שעה'], [36000, '10 שעות'], [86400, 'יממה'], [432000, '5 ימים']].forEach(function (q) { K.line(ctx, TX(q[0]), ty - 4, TX(q[0]), ty + 4, C.muted, 1.5); if (!(nar && q[0] === 36000)) K.text(ctx, q[1], TX(q[0]), ty - 14, C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'center', true); });
       var rows = [[M.tLight, M.tLight, C.you, 'אור וקרני X'], [M.tProton(P_FAST), M.tProton(P_SLOW), C.d, 'פרוטונים מהירים'], [M.tCloud(vc), M.tCloud(vc), C.b, 'ענן הפלזמה']];
@@ -4024,6 +4116,7 @@ window.ApolloKitLand = [
         K.text(ctx, r[3], right ? xa - 9 : xb + 9, y, r[2], K.SMALL, right ? 'right' : 'left', true);
       });
       K.line(ctx, TX(t), ty - 8, TX(t), ty + (nar ? 76 : 58), C.text, 2);
+      hand.paint(ctx);
       var stat = function (f, name, what) { return f >= 1 ? name + ' ' + what : ''; };
       out.set('<b>' + clock(t) + '</b> אחרי ההתפרצות. ' + (t < M.tLight ? 'דבר עוד לא הגיע, ועל כדור הארץ עוד לא יודעים שהיא קרתה. האור יגיע בעוד <b>' + clock(M.tLight - t) + '</b>.' :
         'האור וקרני ה-X הגיעו אחרי <b>' + clock(M.tLight) + '</b>. ' + (fp1 < 1 ? 'הפרוטונים המהירים עוד בדרך: הראשונים יגיעו <b>' + clock(M.tProton(P_FAST)) + '</b> אחרי ההתפרצות.' :
@@ -4044,10 +4137,17 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('מספר כתמי השמש החודשי של המרכז העולמי SILSO, כפי שמפרסם NOAA, עד נובמבר 2026. הקו המוחלק הוא ממוצע של 13 חודשים. ההמשך המקווקו הוא תחזית של NOAA, ותחזיות כאלה כבר טעו בעבר.');
     api.onState(function (s) { if (s.smooth != null) tg.set(s.smooth); if (s.m != null) sm.set(s.m); });
+    /* the date line can be grabbed anywhere along its height and moved through the years */
+    var G = null;
+    function markY(q) { var v = M.ssn(q), s = M.smooth(q), yv = v != null ? v : s; return yv == null ? 150 : smooth && s != null ? s : yv; }
+    var hand = api.grab(cv, [{ at: function () { return G ? [G.X(tOf(m)), G.Y(markY(m))] : null; },
+      hit: function (x, y) { return G && y > G.o.y - 6 && y < G.o.y + G.o.h + 6 ? Math.abs(x - G.X(tOf(m))) : 1e9; },
+      set: function (x) { sm.set(K.clamp(Math.round((x - G.o.x) / G.o.w * (2031 - X.SSN_Y0) * 12 - 0.5), 0, N)); } }],
+      { hint: 'גררו את הקו לאורך השנים' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, k, t = tOf(m), nar = w < 480;
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: X.SSN_Y0, x1: 2031, y0: 0, y1: 300, xt: nar ? [1990, 2000, 2010, 2020, 2030] : [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030], xf: String, yt: [0, 100, 200, 300], xl: 'שנה', yl: 'מספר כתמי השמש' });
+      G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: X.SSN_Y0, x1: 2031, y0: 0, y1: 300, xt: nar ? [1990, 2000, 2010, 2020, 2030] : [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030], xf: String, yt: [0, 100, 200, 300], xl: 'שנה', yl: 'מספר כתמי השמש' });
       MINIMA.forEach(function (y, i) {
         var nx = i + 1 < MINIMA.length ? MINIMA[i + 1] : 2031;
         if (i % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.fillRect(G.X(y), G.Y(300), G.X(nx) - G.X(y), G.Y(0) - G.Y(300)); }
@@ -4064,6 +4164,7 @@ window.ApolloKitLand = [
       var v = M.ssn(m), s = M.smooth(m), yv = v != null ? v : s;
       K.line(ctx, G.X(t), G.Y(0), G.X(t), G.Y(300), C.you + '88', 1.5);
       if (yv != null) K.sat(ctx, G.X(t), G.Y(smooth && s != null ? s : yv), C);
+      hand.paint(ctx);
       var c = M.cycleOf(t), txt = '<b>' + label(m) + '</b>: ';
       txt += v != null ? 'מספר כתמי השמש החודשי <b>' + fmt(v) + '</b>' + (s != null && m < X.SSN_S.length && X.SSN_S[m] != null ? ', והמוחלק <b>' + fmt(s) + '</b>. ' : '. ') : 'עוד אין מדידה. התחזית: כ-<b>' + fmt(s) + '</b>. ';
       if (c >= 0) {
@@ -4124,6 +4225,19 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('שדה של דיפול טהור: מגנט מוט קטן במרכז כדור הארץ, שנוטה 9.2° מציר הסיבוב (נכון ל-2025). השדה האמיתי סוטה ממנו בעד עשרות אחוזים, ואת הסטייה החשובה ביותר נפגוש בנושא הבא.');
     api.onState(function (s) { if (s.lat != null) sl.set(s.lat); if (s.h != null) sa.set(s.h); });
+    /* the probe can be dragged around the Earth: the direction from the centre, measured from the tilted magnetic equator, is its
+       magnetic latitude. Its distance stays with the altitude slider, because the view zooms with the altitude. */
+    function probe() {
+      var w = cv.w, hh = cv.h, r = (RE_KM + alt) / RE_KM, tilt = X.TILT * K.D2R, lam = lat * K.D2R, re = Math.min(w / 2 - 14, hh / 2 - 14) / Math.max(2.2, r * 1.12);
+      var x = r * Math.cos(lam), y = r * Math.sin(lam);
+      return { cx: w / 2, cy: hh / 2, tilt: tilt, x: w / 2 + (x * Math.cos(tilt) - y * Math.sin(tilt)) * re, y: hh / 2 - (x * Math.sin(tilt) + y * Math.cos(tilt)) * re };
+    }
+    var hand = api.grab(cv, [{ at: function () { var p = probe(); return [p.x, p.y]; },
+      set: function (x, y) {
+        var p = probe(), dx = x - p.cx, dy = p.cy - y; if (dx * dx + dy * dy < 25) return;
+        var xm = dx * Math.cos(p.tilt) + dy * Math.sin(p.tilt), ym = -dx * Math.sin(p.tilt) + dy * Math.cos(p.tilt);
+        sl.set(K.clamp(Math.round(Math.atan2(ym, Math.abs(xm)) / K.D2R / 5) * 5, -90, 90));
+      } }], { hint: 'גררו את הלוויין סביב כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, cx = w / 2, cy = hh / 2, r = (RE_KM + alt) / RE_KM, re = Math.min(w / 2 - 14, hh / 2 - 14) / Math.max(2.2, r * 1.12), tilt = X.TILT * K.D2R, k;
       ctx.clearRect(0, 0, w, hh);
@@ -4142,6 +4256,7 @@ window.ApolloKitLand = [
       var dx = (bx * Math.cos(tilt) - by * Math.sin(tilt)) / bn, dy = (bx * Math.sin(tilt) + by * Math.cos(tilt)) / bn;
       K.arrow(ctx, px - dx * 16, py + dy * 16, px + dx * 18, py - dy * 18, C.d, 3);
       K.sat(ctx, px, py, C, null, 4);
+      hand.paint(ctx);
       var Bv = X.dipole(lat, RE_KM + alt), eq0 = X.B0, L = r / (Math.cos(lam) * Math.cos(lam));
       out.set('קו רוחב מגנטי <b>' + lat + '°</b>, גובה <b>' + fmt(alt) + ' ק"מ</b>: עוצמת השדה <b>' + (Bv >= 1000 ? X.num(Bv / 1000) + ' מיקרו-טסלה' : fmt(Bv) + ' ננו-טסלה') + '</b>, ' +
         (Bv >= eq0 ? '<b>פי ' + X.num(Bv / eq0) + '</b> מהשדה על הקרקע בקו המשווה המגנטי' : Bv / eq0 > 0.095 ? '<b>' + fmt(Bv / eq0 * 100) + '%</b> מהשדה על הקרקע בקו המשווה המגנטי' : 'חלש <b>פי ' + fmt(X.sig(eq0 / Bv, 2)) + '</b> מהשדה על הקרקע בקו המשווה המגנטי') + '. ' +
@@ -4362,10 +4477,24 @@ window.ApolloKitLand = [
     api.note('שדה של מגנט מוט במרכז כדור הארץ, בלי נטייה. התנועה מואטת מאוד, המעגל סביב קו השדה מוגדל כדי שיהיה אפשר לראות אותו, והיחס בין שלוש התנועות אינו בקנה מידה. המספרים בקריאה הם האמיתיים.');
     api.onState(function (s) { if (s.p != null) sp.set(s.p); if (s.L != null) sl.set(s.L); if (s.a != null) sa.set(s.a); reset(); });
     function reset() { ph = 0; trail = []; gone = 0; }
+    /* the two mirror points slide along the field line; where they stand sets the angle to the field line
+       (sin^2 of the angle = cos^6(lat) / sqrt(1 + 3 sin^2(lat)), the same rule M.mirrorLat inverts). Below the top of the
+       atmosphere the line goes on into the Earth, so the points can be pulled down into the loss cone too.
+       The handles win over the drag that turns the picture. */
+    var VW = null;
+    function mp(la) { return api.project(fieldPt(L, la * D2R, lon), VW); }
+    var hand = api.grab(cv, [1, -1].map(function (sg) {
+      return { color: C.b, at: function () { if (!VW) return null; var q = mp(sg * M.mirrorLat(a)); return [q.x, q.y]; },
+        set: function (x, y) {
+          var la = Math.abs(api.nearest(function (d) { return mp(sg * d); }, 0, 89, 90, x, y)), c = Math.cos(la * D2R);
+          sa.set(K.clamp(Math.round(Math.asin(Math.sqrt(Math.min(1, Math.pow(c, 6) / Math.sqrt(1 + 3 * (1 - c * c))))) / D2R), 5, 90));
+        } };
+    }), { hint: 'גררו את נקודות המראה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, part = PART[pk], k, j, lm = M.mirrorLat(a), lost = M.mirrorAlt(a, L) < ATM_KM;
       var ext = Math.max(L, 1.7), S = Math.min((w / 2 - 14) / ext, (hh / 2 - 26) / (0.75 * ext));
       var view = { yaw: (-35 + rot.yaw) * D2R, pitch: (18 + rot.pitch) * D2R, scale: S, cx: w / 2, cy: hh / 2 + 6 };
+      VW = view;
       ctx.clearRect(0, 0, w, hh);
       var latS = Math.acos(Math.sqrt(Math.min(1, (1 + ATM_KM / RE_KM) / L)));      // where the field line meets the top of the atmosphere
       var line = [], shell = [], eq = [], mir1 = [], mir2 = [], rm = L * Math.pow(Math.cos(lm * D2R), 2);
@@ -4392,6 +4521,7 @@ window.ApolloKitLand = [
       if (trail.length) { var q = api.project(trail[trail.length - 1], view); K.sat(ctx, q.x, q.y, C, gone ? C.d : null, 4.5); }
       if (!lost) [lm, -lm].forEach(function (la) { var m = api.project(fieldPt(L, la * D2R, lon), view); K.dot(ctx, m.x, m.y, 4, C.b); });
       K.legend(ctx, [[C.c, 'קו השדה'], [C.b, 'נקודות המראה'], [C.you, 'החלקיק']], w - 8, 14, C);
+      hand.paint(ctx);
       /* words */
       var P = M.periods(part, L, a), hq = (L - 1) * RE_KM, ma = M.mirrorAlt(a, L), lc = M.lossCone(L);
       var head = part.name + ' של <b>' + part.mev + ' MeV</b> על קו שדה שחוצה את קו המשווה בגובה <b>' + fmt(Math.round(hq / 10) * 10) + ' ק"מ</b>, בזווית <b>' + a + '°</b> לקו השדה. ';
@@ -4430,11 +4560,24 @@ window.ApolloKitLand = [
     api.note('מודל להמחשה: המיקום והגובה של החגורות לפי מדידות, והצורה מוחלקת. כל חגורה מוצגת ביחס לשיא שלה, כי אלה חלקיקים שונים. החגורות משתנות עם מזג האוויר בחלל, והחיצונית יכולה להתעצם פי מאה בסערה ולהיעלם אחריה.');
     api.onState(function (s) { if (s.h != null) { sh.set(s.h); h = s.h; } });
     var SATS = [[420, 'תחנת החלל'], [786, 'לוויין תצפית'], [20200, 'GPS'], [35786, 'GEO']];
+    /* two handles for the one altitude: the orbit's ring in the cross-section (grab it anywhere, pull it in or out),
+       and the gold line in the graph below. Altitudes are rounded the way the slider rounds them. */
+    function sect() { var w = cv.w, top = cv.h * 0.58; return { top: top, ey: top / 2 + 4, ex: 14, re: Math.min((w - 24) / 10, (top / 2 - 6) / 3.6) }; }
+    function tidy(x) { x = K.clamp(x, 200, 60000); return x < 1000 ? Math.round(x / 5) * 5 : x < 10000 ? Math.round(x / 50) * 50 : Math.round(x / 100) * 100; }
+    var G = null;
+    var hand = api.grab(cv, [
+      { at: function () { var g = sect(); return [g.ex + (RE_KM + h) / RE_KM * g.re, g.ey]; },
+        hit: function (x, y) { var g = sect(); return y > g.top + 6 ? 1e9 : Math.abs(Math.hypot(x - g.ex, y - g.ey) - (RE_KM + h) / RE_KM * g.re); },
+        set: function (x, y) { var g = sect(); sh.set(tidy((Math.hypot(x - g.ex, y - g.ey) / g.re - 1) * RE_KM)); } },
+      { at: function () { return G ? [G.X(h), G.Y(0.575)] : null; },
+        hit: function (x, y) { return G && y > G.o.y - 8 && y < G.o.y + G.o.h + 4 ? Math.abs(x - G.X(h)) : 1e9; },
+        set: function (x) { sh.set(tidy(200 * Math.pow(300, (x - G.o.x) / G.o.w))); } }
+    ], { hint: 'גררו את המסלול או את הקו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, nar = w < 480, k, j;
       ctx.clearRect(0, 0, w, hh);
       /* top: meridian cross-section, Earth on the left, out to 11 Earth radii */
-      var top = hh * 0.58, ey = top / 2 + 4, ex = 14, re = Math.min((w - ex - 10) / 10, (top / 2 - 6) / 3.6), step = nar ? 4 : 3;
+      var sc = sect(), top = sc.top, ey = sc.ey, ex = sc.ex, re = sc.re, step = nar ? 4 : 3;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, top + 6); ctx.clip();
       for (j = 0; j < top; j += step) for (k = ex; k < w; k += step) {
         var x = (k + step / 2 - ex) / re, y = (ey - j - step / 2) / re, r = Math.sqrt(x * x + y * y);
@@ -4451,7 +4594,7 @@ window.ApolloKitLand = [
       K.sat(ctx, ex + ro * re, ey, C, null, 4);
       K.legend(ctx, [[C.d, 'חגורה פנימית: פרוטונים'], [C.b, 'חגורה חיצונית: אלקטרונים']], w - 6, 12, C);
       /* bottom: intensity against altitude, logarithmic */
-      var G = X.graph(ctx, C, { x: 22, y: top + 24, w: w - 58, h: hh - top - 64, x0: 200, x1: 60000, lx: true, y0: 0, y1: 1.15, xt: [200, 1000, 10000, 60000], xf: function (v) { return fmt(v); }, xl: 'גובה מעל קו המשווה (ק"מ, סולם לוגריתמי)' });
+      G = X.graph(ctx, C, { x: 22, y: top + 24, w: w - 58, h: hh - top - 64, x0: 200, x1: 60000, lx: true, y0: 0, y1: 1.15, xt: [200, 1000, 10000, 60000], xf: function (v) { return fmt(v); }, xl: 'גובה מעל קו המשווה (ק"מ, סולם לוגריתמי)' });
       G.curve(function (v) { return M.inner(1 + v / RE_KM); }, C.d, 2.5, null, 200);
       G.curve(function (v) { return M.outer(1 + v / RE_KM); }, C.b, 2.5, null, 200);
       SATS.forEach(function (s, i) {
@@ -4460,6 +4603,7 @@ window.ApolloKitLand = [
         if (!nar || i !== 1) K.text(ctx, s[1], px + (right ? -3 : 3), G.Y(1.15) - 8 - (i === 1 ? 12 : 0), C.muted, K.SMALL, right ? 'right' : 'left', true);
       });
       K.line(ctx, G.X(h), G.Y(1.15), G.X(h), G.Y(0), C.you, 2);
+      hand.paint(ctx);
       /* words */
       var Lh = 1 + h / RE_KM, vi = M.inner(Lh), vo = M.outer(Lh);
       function where(v) { return v >= 0.6 ? 'בלב' : v >= 0.1 ? 'בתוך' : v >= 0.01 ? 'בשולי' : null; }
@@ -4488,6 +4632,20 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('עוצמת השדה מחושבת ממודל השדה הבין-לאומי IGRF-14 (2025), עד סדר 6. הכלל "החגורה יורדת לכל מקום שבו השדה חלש מ-20,500 ננו-טסלה" הוא קירוב, אבל הוא נותן את המקום ואת הגובה בערך הנכון. המסלול: יממה אחת.');
     api.onState(function (s) { if (s.m != null) sm.set(s.m); if (s.h != null) { sh.set(s.h); h = s.h; } if (s.i != null) si.set(s.i); });
+    /* 2D / 3D switch: the globe opens over the anomaly */
+    var V = window.ApolloView.add(api, cv, { lat0: -15, lon0: -40 });
+    /* colours of the field cells: pink where the inner belt reaches this altitude, orange in eight steps for a weak field */
+    var BELT = C.d + '9e', WEAK = [], lv;
+    for (lv = 0; lv <= 8; lv++) WEAK.push(C.b + ('0' + Math.round(0.42 * lv / 8 * 255).toString(16)).slice(-2));
+    /* handle on the flat map: the first northern turning point of the track. Its latitude is the inclination (180 minus it for a
+       retrograde orbit; a drag stays on the side of 90 it started on). Hidden on the globe. */
+    var box = null, retro = false;
+    function apex() { var o = { a: K.RE + h, e: 0, inc: inc, node: 0, argp: 0, M0: 0 }; return K.sub(o, K.period(o.a) / 4); }
+    var hand = api.grab(cv, [{ off: function () { return V.is3d; },
+      at: function () { if (!box) return null; var p = apex(); return [box.x + (p[1] + 180) / 360 * box.w, box.y + (90 - p[0]) / 180 * box.h]; },
+      start: function () { retro = inc > 90; },
+      set: function (x, y) { var lat = K.clamp(90 - (y - box.y) / box.h * 180, 0, 90); si.set(Math.round((retro ? K.clamp(180 - lat, 90, 98) : lat) * 10) / 10); } }],
+      { hint: 'גררו את קצה המסלול צפונה או דרומה' });
     function grid() {
       var key = model + h, g = cache[key], la, lo, n = model === 'dip' ? 1 : 6;
       if (g) return g;
@@ -4506,16 +4664,18 @@ window.ApolloKitLand = [
       ctx.clearRect(0, 0, w, hh);
       var mw = w - 8, mh = mw / 2, my = 4;
       if (mh > hh - 44) { mh = hh - 44; mw = mh * 2; }
-      var mx = (w - mw) / 2, Mp = K.map(ctx, mx, my, mw, mh, C), g = grid(), cw = mw / 120, ch = mh / 60;
-      ctx.save(); ctx.beginPath(); ctx.rect(mx, my, mw, mh); ctx.clip();
+      var mx = (w - mw) / 2, Mp = V.map(K, ctx, mx, my, mw, mh, C), g = grid(), lev, fill;
+      box = V.is3d ? null : { x: mx, y: my, w: mw, h: mh };
+      /* 3-degree cells: row la spans latitudes 90 - 3 la down to 87 - 3 la, column lo longitudes -180 + 3 lo to -177 + 3 lo */
+      ctx.save();
       for (la = 0; la < 60; la++) for (lo = 0; lo < 120; lo++) {
         var B = g.v[la][lo];
-        if (B < B_BELT) { ctx.fillStyle = C.d; ctx.globalAlpha = 0.62; }
-        else if (B < 30000) { ctx.fillStyle = C.b; ctx.globalAlpha = 0.42 * (30000 - B) / 10000; }
+        if (B < B_BELT) fill = BELT;
+        else if (B < 30000 && (lev = Math.round((30000 - B) / 10000 * 8))) fill = WEAK[lev];
         else continue;
-        ctx.fillRect(mx + lo * cw, my + la * ch, cw + 0.6, ch + 0.6);
+        Mp.cell(87 - la * 3, -180 + lo * 3, 90 - la * 3, -177 + lo * 3, fill);
       }
-      ctx.restore(); ctx.globalAlpha = 1;
+      Mp.flush(); ctx.restore();
       var dk = model + h + '|' + inc;
       if (dk !== dayKey) { day = M.saaDay(h, inc, model === 'dip' ? 1 : 6); dayKey = dk; }
       var k, seg = [];
@@ -4526,8 +4686,10 @@ window.ApolloKitLand = [
       }
       if (seg.length) Mp.track(seg, C.you, 3);
       Mp.dot(g.min[1], g.min[2], 4, '#ffffff');
-      K.legend(ctx, [[C.d, 'החגורה הפנימית מגיעה לגובה הזה'], [C.b, 'שדה חלש']], w - 6, my + mh + 16, C);
-      if (!nar) K.legend(ctx, [[C.you, 'מסלול הלוויין']], w * 0.34, my + mh + 16, C);
+      hand.paint(ctx);
+      /* wide: one row on the right, so the drag hint in the bottom-right corner does not cover a key */
+      if (nar) K.legend(ctx, [[C.d, 'החגורה הפנימית מגיעה לגובה הזה'], [C.b, 'שדה חלש']], w - 6, my + mh + 16, C);
+      else { K.legend(ctx, [[C.d, 'החגורה הפנימית מגיעה לגובה הזה']], w - 6, my + mh + 16, C); K.legend(ctx, [[C.b, 'שדה חלש'], [C.you, 'מסלול הלוויין']], w * 0.34, my + mh + 16, C); }
       /* words */
       var txt = (model === 'dip' ? 'מגנט במרכז' : 'השדה האמיתי') + ', גובה <b>' + fmt(h) + ' ק"מ</b>. השדה החלש ביותר בגובה הזה: <b>' + fmt(Math.round(g.min[0] / 10) * 10) + ' ננו-טסלה</b>';
       txt += model === 'dip' ? ', לאורך כל קו המשווה המגנטי. ' : ', מעל <b>' + fmt(Math.abs(g.min[1])) + '° ' + (g.min[1] < 0 ? 'דרום' : 'צפון') + ', ' + fmt(Math.abs(g.min[2])) + '° ' + (g.min[2] < 0 ? 'מערב' : 'מזרח') + '</b>. ';
@@ -4615,10 +4777,15 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('המינון מאחורי 5 מ"מ לפי מחקר מידול של NASA. מסלולי ה-LEO בגובה 500 ק"מ. השינוי עם העובי הוא מודל מפושט: אלקטרונים נעצרים מהר, ופרוטונים כמעט לא. המחקר מוסיף לכל מסלול 120 rad בשנה מאירועי שמש, גם ב-LEO המשווני, שבו השדה חוסם את רובם. ב-GTO הטבלה של המחקר אינה עקבית, ולכן המספר שם הוא סדר גודל בלבד.');
     api.onState(function (s) { if (s.o != null) so.set(s.o); if (s.t != null) st.set(s.t); });
+    /* the gold point slides along the chosen orbit's curve: its place on the axis is the shield's thickness */
+    var G = null;
+    var hand = api.grab(cv, [{ at: function () { return G ? [G.X(t), G.Y(M.dose(key, t))] : null; },
+      set: function (x) { st.set(K.clamp(Math.round((1 + (x - G.o.x) / G.o.w * 9) * 2) / 2, 1, 10)); } }],
+      { hint: 'גררו את הנקודה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, nar = w < 480;
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 46, y: 26, w: w - (nar ? 60 : 160), h: hh - 72, x0: 1, x1: 10, y0: 10, y1: 3e6, ly: true, xt: [1, 2, 4, 6, 8, 10], yt: [10, 100, 1000, 1e4, 1e5, 1e6], yf: function (v) { return v >= 1e4 ? X.pow10(Math.round(Math.log10(v))) : fmt(v); }, xl: 'עובי האלומיניום (מ"מ)', yl: 'rad בשנה (סולם לוגריתמי)' });
+      G = X.graph(ctx, C, { x: 46, y: 26, w: w - (nar ? 60 : 160), h: hh - 72, x0: 1, x1: 10, y0: 10, y1: 3e6, ly: true, xt: [1, 2, 4, 6, 8, 10], yt: [10, 100, 1000, 1e4, 1e5, 1e6], yf: function (v) { return v >= 1e4 ? X.pow10(Math.round(Math.log10(v))) : fmt(v); }, xl: 'עובי האלומיניום (מ"מ)', yl: 'rad בשנה (סולם לוגריתמי)' });
       [[2000, 'רכיב רגיל, 5 שנים'], [20000, 'רכיב מוקשח, 5 שנים']].forEach(function (r) { G.pts([[1, r[0]], [10, r[0]]], C.muted, 1, [4, 4]); K.text(ctx, r[1], G.X(10) - 4, G.Y(r[0]) + 10, C.muted, K.SMALL, 'right', true); });
       var tags = [];
       Object.keys(DOSE).forEach(function (k) {
@@ -4631,6 +4798,7 @@ window.ApolloKitLand = [
       if (!nar) tags.forEach(function (g) { K.text(ctx, DOSE[g[1]].name, G.X(10) + 6, g[0], g[2] ? C.you : C.muted, K.SMALL, 'left', true); });
       var D = M.dose(key, t);
       K.dot(ctx, G.X(t), G.Y(D), 5, C.you);
+      hand.paint(ctx);
       out.set(DOSE[key].name + ', מאחורי <b>' + X.num(t) + ' מ"מ</b> אלומיניום: כ-<b>' + fmt(X.sig(D, 2)) + ' rad</b> בשנה. רכיב מסחרי רגיל, שעומד בכ-<b>10 krad</b>, יחזיק ' + span(COTS / D * 365.25) + '. רכיב מוקשח, שעומד ב-<b>100 krad</b>, יחזיק ' + span(HARD / D * 365.25) + '. כל מ"ר של מיגון כזה שוקל <b>' + X.num(t * 2.7) + ' ק"ג</b>.');
     });
   });
@@ -4671,15 +4839,16 @@ window.ApolloKitLand = [
     api.onDraw(draw); api.loop(function (dt) { if (!rot.touched) t += dt; draw(); });
   });
   Campus.gloss('g-saa', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.5), g = null;
+    var C = api.colors, cv = api.canvas(0.5), g = null, V = window.ApolloView.add(api, cv, { lat0: -20, lon0: -45 });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, la, lo;
       ctx.clearRect(0, 0, w, hh);
-      var mw = Math.min(w, hh * 2), mx = (w - mw) / 2, Mp = K.map(ctx, mx, 0, mw, mw / 2, C, { plain: true });
+      var mw = Math.min(w, hh * 2), mx = (w - mw) / 2, Mp = V.map(K, ctx, mx, 0, mw, mw / 2, C, { plain: true });
       if (!g) { g = []; for (la = 0; la < 45; la++) { g.push([]); for (lo = 0; lo < 90; lo++) g[la].push(X.field(88 - la * 4, -178 + lo * 4, 420, 6)); } }
-      ctx.save(); ctx.fillStyle = C.d; ctx.globalAlpha = 0.7;
-      for (la = 0; la < 45; la++) for (lo = 0; lo < 90; lo++) if (g[la][lo] < B_BELT) ctx.fillRect(Mp.X(-180 + lo * 4), Mp.Y(90 - la * 4), mw / 90 + 0.5, mw / 180 + 0.5);
-      ctx.restore();
+      /* 4-degree cells around the sampled centres */
+      ctx.save();
+      for (la = 0; la < 45; la++) for (lo = 0; lo < 90; lo++) if (g[la][lo] < B_BELT) Mp.cell(86 - la * 4, -180 + lo * 4, 90 - la * 4, -176 + lo * 4, C.d + 'b3');
+      Mp.flush(); ctx.restore();
     });
   });
   Campus.gloss('g-seu', function (host, api) {
