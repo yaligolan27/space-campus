@@ -241,7 +241,10 @@
     side.appendChild(av);
     side.appendChild(el('div', { class: 'rk-notebook' }, [el('h4', {}, 'המחברת של ריקי'), nb, mode === 'self' ? el('p', { class: 'rk-nb-note' }, 'במצב תרגול ריקי רושמת את מה שכתבתם כמו שהוא.') : null]));
     var chat = el('div', { class: 'rk-chat', 'aria-live': 'polite' });
-    var ta = el('textarea', { id: 'rk-in', rows: '3', placeholder: 'תסבירו לריקי… (Enter שולח, Shift+Enter שורה חדשה)' });
+    /* On a touch keyboard Enter is the only way to start a new line, so there only the button sends. */
+    var touchKeys = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches);
+    var ta = el('textarea', { id: 'rk-in', rows: '3', placeholder: touchKeys ? 'תסבירו לריקי…' : 'תסבירו לריקי… (Enter שולח, Shift+Enter שורה חדשה)' });
+    if (touchKeys) ta.setAttribute('enterkeyhint', 'enter');
     var send = el('button', { class: 'btn', type: 'submit' }, 'שליחה');
     var mic = micButton(ta); S.mic = mic;
     var voice = window.speechSynthesis && hebrewVoice() ? el('button', { class: 'rk-voice', type: 'button', 'aria-pressed': String(!!raw.get('campus:riki:voice', false)), onclick: function () { var v = !raw.get('campus:riki:voice', false); raw.set('campus:riki:voice', v); voice.setAttribute('aria-pressed', String(v)); if (!v) speechSynthesis.cancel(); } }, 'ריקי מדברת') : null;
@@ -271,7 +274,7 @@
     if (mode === 'self') { S.asked.push({ hole: holes[0] ? holes[0].id : null, q: hello }); S.step = 1; }
     rikiSays(hello);
 
-    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : send.click(); } });
+    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !touchKeys && !e.isComposing) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : send.click(); } });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = ta.value.trim(); if (!msg || send.disabled) return;

@@ -354,4 +354,16 @@
     mw = Math.min(w * 0.68, (h - 12) * 2); mh = mw / 2; left = w - mw - 6;
     return { mx: left, my: (h - mh) / 2, mw: mw, mh: mh, gx: left / 2, gy: h / 2, gr: Math.max(20, Math.min(left / 2 - 12, h / 2 - 10)) };
   };
+  /* Titles of the two halves. Side by side: centred above each half. Stacked (a phone): each in its own right corner. */
+  K.duoTitles = function (ctx, d, C, globe, map) {
+    if (d.full) return;
+    if (d.stack) {
+      K.text(ctx, globe, d.mx + d.mw - 4, 13, C.muted, K.F.sm, 'right', true);
+      K.text(ctx, map, d.mx + d.mw - 4, d.my - 11, C.muted, K.F.sm, 'right', true);
+      return;
+    }
+    if (d.my < 20) return;
+    K.text(ctx, globe, d.gx, d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
+    K.text(ctx, map, d.mx + d.mw / 2, d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
+  };
 })();

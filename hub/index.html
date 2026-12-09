@@ -6,6 +6,45 @@
 <meta name="theme-color" content="#0b1022">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="app.css">
+<!-- A change of page on a phone, to and from a course: the same slide the course pages use (engine/mobile.css and
+     engine/feel.js hold the full version). The campus is depth 0: a course is pushed over it, and coming back pops. -->
+<style>
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+  html:active-view-transition-type(push)::view-transition-old(root),html:active-view-transition-type(push)::view-transition-new(root),
+  html:active-view-transition-type(pop)::view-transition-old(root),html:active-view-transition-type(pop)::view-transition-new(root){mix-blend-mode:normal;animation-duration:.46s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+  html:active-view-transition-type(push)::view-transition-old(root){animation-name:vt-step-back}
+  html:active-view-transition-type(push)::view-transition-new(root){animation-name:vt-come-in}
+  html:active-view-transition-type(pop)::view-transition-old(root){animation-name:vt-go-out;z-index:1}
+  html:active-view-transition-type(pop)::view-transition-new(root){animation-name:vt-step-fore}
+}
+@keyframes vt-come-in{from{transform:translateX(-100%)}}
+@keyframes vt-step-back{to{transform:translateX(24%);opacity:.5}}
+@keyframes vt-go-out{to{transform:translateX(-100%)}}
+@keyframes vt-step-fore{from{transform:translateX(24%);opacity:.5}}
+</style>
+<script>
+(function () {
+  var W = window, KEY = 'campus:nav', restored = false;
+  function leave() { try { sessionStorage.setItem(KEY, '0|' + Date.now()); } catch (e) {} }
+  function quiet() {}
+  W.addEventListener('pagehide', leave);
+  W.addEventListener('pageswap', function (e) { leave(); if (e.viewTransition && e.viewTransition.ready) e.viewTransition.ready.then(quiet, quiet); });
+  W.addEventListener('pageshow', function (e) { if (e.persisted) restored = true; });
+  W.addEventListener('pagereveal', function (e) {
+    var vt = e.viewTransition; if (!vt) return;
+    var act = W.navigation && W.navigation.activation, kind = act && act.navigationType;
+    var nav = W.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    /* back and forward are left to the browser, which animates them itself */
+    if (restored || kind === 'traverse' || kind === 'reload' || (!kind && nav && nav.type !== 'navigate')) { restored = false; if (vt.ready) vt.ready.then(quiet, quiet); vt.skipTransition(); return; }
+    var from = 0;
+    try { var p = (sessionStorage.getItem(KEY) || '').split('|'); if (p.length === 2 && Date.now() - p[1] < 20000) from = +p[0]; } catch (err) {}
+    try { vt.types.add(from > 0 ? 'pop' : 'tab'); } catch (err) {}
+    if (vt.ready) vt.ready.then(quiet, quiet);
+  });
+})();
+</script>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>

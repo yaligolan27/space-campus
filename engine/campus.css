@@ -135,7 +135,8 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 /* the glossary's own header: its x shows where the glossary is a drawer or a sheet (not beside the text on wide screens) */
 .panel-gloss .panel-head{position:static;margin:0 0 10px;padding:0;background:none}
 @media (min-width:1181px){.panel-gloss .panel-x{display:none}}
-.tb-ic,.tb-only-m,.sheet-scrim{display:none}
+.tb-ic,.tb-only-m,.tb-pill,.sheet-scrim{display:none}
+a.tb-btn>.tb-lbl{display:contents}   /* the label's wrapper exists for the phone tab bar; elsewhere a course tab lays out its text as before */
 .toc-tab{position:fixed;top:84px;left:18px;z-index:24;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 14px;border-radius:999px;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair-2),0 10px 28px rgba(0,0,0,.45);color:var(--star-hot);font-weight:700;font-size:14.5px;line-height:1.2;cursor:pointer}
 .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 10px 28px rgba(0,0,0,.45)}
 .toc-tab svg{flex:none}

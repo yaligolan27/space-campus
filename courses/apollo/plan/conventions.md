@@ -207,6 +207,16 @@ API and rules: the skill's `references/simulations.md`. Extra rules here:
   an animation the learner should watch (a falling object, a push), and never add a handle for a value the picture does not show.
 - Phones: the page must work at 360 px wide. Wide `table.data` and block formulas scroll inside their own box automatically; keep tables to
   four columns where you can, and never put a fixed pixel width on anything. Controls stack under each other on a phone.
+  The phone layer is `engine/mobile.css` + `engine/feel.js` (section 13); a simulation gets it for free if it follows these rules:
+  - **The canvas on a phone.** Under 520 px the engine makes a wide canvas taller by itself (aspect x1.25, up to 0.8). Draw from
+    `cv.w` and `cv.h` every frame and the picture simply gets more room. Two pictures side by side do not fit a phone: stack them when
+    the canvas is tall (chapter 3 `K.duo` returns `stack: true` when `h > 0.8 w`, and `K.duoAspect()` asks for the tall canvas).
+    Keep a label inside the canvas: when the thing it names is near an edge, put the label on its other side.
+  - **A finger on the canvas.** A swipe up or down over a canvas always scrolls the page. A handle (`api.grab`) takes the finger at
+    once, in any direction. Every other drag (`api.drag`, `api.scrub`, `api.orbit`, the 3D globe) starts only after the finger has
+    moved sideways. So never make "drag up or down on the empty canvas" the only way to change something: give it a handle or a
+    slider. A plain `api.drag` handler still gets a tap as start + move + end.
+  - Nothing may depend on hover. Controls are at least 40 px high on a touch screen (the engine sizes `sim-btn`, chips and sliders).
 - Altitudes are measured above the mean radius 6,371 km. One exception: the geostationary altitude is always quoted as 35,786 km
   (the standard figure, orbit radius 42,164 km from Earth's centre). A simulation that reaches GEO must compute with r = 42,164 km
   when it shows 35,786 km, so the period comes out as one sidereal day.
@@ -265,3 +275,22 @@ Every part of the course ends with a timed, graded exam (first version; the cour
 - Light periods follow the book (lines 789 to 791) and are defined per series of passes over a site: dark period = every pass of the series is in darkness; light period = at least one pass in daylight; peak light = every pass in daylight. Chapter 3 topic 5 teaches it; later chapters use the same words.
 - Geostationary altitude is always 35,786 km with an orbit radius of 42,164 km (section 7).
 
+## 13. The phone version (one site, same address)
+
+There is no separate mobile site. Every page is built with `engine/mobile.css` (after the page's own CSS) and `engine/feel.js`
+(in the head, after `theme.js`); `tools/build.py` adds both, the phone meta tags and `data-depth` on `<html>` in `fill()`.
+
+- Breakpoint: 760 px. Finger sizing hangs on `(pointer:coarse)`, not on width, so a tablet gets it too.
+- The course tabs (`course_tabs()` in build.py, `.tb-group.tb-tabs`) become the bottom bar on a phone. A chapter page has its own
+  bottom bar (contents, glossary, practice, back to the course). A new top-level page gets `{{TABS}}` and the body class `has-tabs`.
+- `data-depth` says how deep a page is (campus 0, course pages 1, a chapter or an exam 2). feel.js uses it to pick the page
+  transition: deeper = the new page slides in over the old one, shallower = it slides back, same depth = a short cross-fade.
+  A new kind of page passes `"DEPTH"` to `fill()` if the default (1 with tabs, 2 without) is wrong.
+- Panels that slide up from the bottom use `Feel.sheet(panel, { cls, scrim, medium, set })`: it follows the finger, can be thrown,
+  and rests half open (`medium`) or fully open. Do not write per-page touch code for a panel.
+- Motion: springs from `Feel.spring` for anything a finger moves; CSS for the rest. Feedback happens on the press, not on release.
+  A right or wrong answer calls `Feel.answer(box, ok)`. `Feel.haptic()` is a short vibration where the browser has one
+  (Android; Safari on iPhone gives web pages none), so it must never be the only signal.
+- Everything has a calm version: `prefers-reduced-motion` (no slides, no springs), `prefers-reduced-transparency` (solid bars),
+  `prefers-contrast: more`. Without feel.js the page still works: the sheets fall back to CSS.
+- Check a change at 360, 390 and 430 px wide, on its side, in light and dark, and at desktop width (which must not change).

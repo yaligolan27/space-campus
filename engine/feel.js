@@ -77,12 +77,12 @@
   var NAV = 'campus:nav', depth = +(root.getAttribute('data-depth') || 1), restored = false;
   function leave() { try { sessionStorage.setItem(NAV, depth + '|' + Date.now()); } catch (e) {} }
   /* html.vt = a page change is in flight: only then do the bars carry their transition names (see engine/mobile.css) */
+  function hush() {}
   function flight(vt) {
     root.classList.add('vt');
     function land() { root.classList.remove('vt'); }
-    function quiet() {}
     /* a page that does not take part (another site, an older page) ends the transition early: that is not an error */
-    if (vt && vt.ready) vt.ready.then(quiet, quiet);
+    if (vt && vt.ready) vt.ready.then(hush, hush);
     if (vt && vt.finished) vt.finished.then(land, land); else land();
   }
   W.addEventListener('pagehide', leave);
@@ -92,7 +92,7 @@
     var vt = e.viewTransition; if (!vt) return;
     var act = W.navigation && W.navigation.activation, kind = act && act.navigationType;
     var nav = W.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    if (restored || kind === 'traverse' || kind === 'reload' || (!kind && nav && nav.type !== 'navigate')) { restored = false; vt.skipTransition(); return; }
+    if (restored || kind === 'traverse' || kind === 'reload' || (!kind && nav && nav.type !== 'navigate')) { restored = false; if (vt.ready) vt.ready.then(hush, hush); vt.skipTransition(); return; }
     var from = depth;
     try { var p = (sessionStorage.getItem(NAV) || '').split('|'); if (p.length === 2 && Date.now() - p[1] < 20000) from = +p[0]; } catch (err) {}
     try { vt.types.add(depth > from ? 'push' : depth < from ? 'pop' : 'tab'); } catch (err) {}

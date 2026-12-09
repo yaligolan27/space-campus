@@ -52,7 +52,7 @@ window.Campus = (function () {
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
         var lastKey = '';
         function fit() {
-          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520;
+          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = window.innerHeight || 800;
           if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }

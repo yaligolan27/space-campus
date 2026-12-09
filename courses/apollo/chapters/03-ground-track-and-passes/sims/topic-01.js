@@ -19,16 +19,7 @@
     return { o: o, pts: pts };
   }
   /* Titles above the two halves of a "globe beside map" figure. */
-  function duoTitles(ctx, d, C) {
-    if (d.stack) {                                       // a phone: the globe above the map; each title in its own right corner
-      K.text(ctx, 'במרחב', d.mx + d.mw - 4, 13, C.muted, F.sm, 'right', true);
-      K.text(ctx, 'על מפה שטוחה', d.mx + d.mw - 4, d.my - 11, C.muted, F.sm, 'right', true);
-      return;
-    }
-    if (d.my < 20) return;
-    K.text(ctx, 'במרחב', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-    K.text(ctx, 'על מפה שטוחה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-  }
+  function duoTitles(ctx, d, C) { K.duoTitles(ctx, d, C, 'במרחב', 'על מפה שטוחה'); }
 
   /* =====================================================================================
      1. Nadir, zenith and the sub-satellite point: a to-scale cut through the Earth

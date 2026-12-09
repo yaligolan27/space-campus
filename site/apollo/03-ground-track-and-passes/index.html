@@ -138,7 +138,14 @@
   var NAV = 'campus:nav', depth = +(root.getAttribute('data-depth') || 1), restored = false;
   function leave() { try { sessionStorage.setItem(NAV, depth + '|' + Date.now()); } catch (e) {} }
   /* html.vt = a page change is in flight: only then do the bars carry their transition names (see engine/mobile.css) */
-  function flight(vt) { root.classList.add('vt'); function land() { root.classList.remove('vt'); } if (vt && vt.finished) vt.finished.then(land, land); }
+  function hush() {}
+  function flight(vt) {
+    root.classList.add('vt');
+    function land() { root.classList.remove('vt'); }
+    /* a page that does not take part (another site, an older page) ends the transition early: that is not an error */
+    if (vt && vt.ready) vt.ready.then(hush, hush);
+    if (vt && vt.finished) vt.finished.then(land, land); else land();
+  }
   W.addEventListener('pagehide', leave);
   W.addEventListener('pageswap', function (e) { leave(); if (e.viewTransition) flight(e.viewTransition); });
   W.addEventListener('pageshow', function (e) { if (e.persisted) { restored = true; root.classList.remove('vt'); } });
@@ -146,7 +153,7 @@
     var vt = e.viewTransition; if (!vt) return;
     var act = W.navigation && W.navigation.activation, kind = act && act.navigationType;
     var nav = W.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    if (restored || kind === 'traverse' || kind === 'reload' || (!kind && nav && nav.type !== 'navigate')) { restored = false; vt.skipTransition(); return; }
+    if (restored || kind === 'traverse' || kind === 'reload' || (!kind && nav && nav.type !== 'navigate')) { restored = false; if (vt.ready) vt.ready.then(hush, hush); vt.skipTransition(); return; }
     var from = depth;
     try { var p = (sessionStorage.getItem(NAV) || '').split('|'); if (p.length === 2 && Date.now() - p[1] < 20000) from = +p[0]; } catch (err) {}
     try { vt.types.add(depth > from ? 'push' : depth < from ? 'pop' : 'tab'); } catch (err) {}
@@ -503,7 +510,8 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 /* the glossary's own header: its x shows where the glossary is a drawer or a sheet (not beside the text on wide screens) */
 .panel-gloss .panel-head{position:static;margin:0 0 10px;padding:0;background:none}
 @media (min-width:1181px){.panel-gloss .panel-x{display:none}}
-.tb-ic,.tb-only-m,.sheet-scrim{display:none}
+.tb-ic,.tb-only-m,.tb-pill,.sheet-scrim{display:none}
+a.tb-btn>.tb-lbl{display:contents}   /* the label's wrapper exists for the phone tab bar; elsewhere a course tab lays out its text as before */
 .toc-tab{position:fixed;top:84px;left:18px;z-index:24;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 14px;border-radius:999px;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair-2),0 10px 28px rgba(0,0,0,.45);color:var(--star-hot);font-weight:700;font-size:14.5px;line-height:1.2;cursor:pointer}
 .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 10px 28px rgba(0,0,0,.45)}
 .toc-tab svg{flex:none}
@@ -734,6 +742,16 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .panel-x{width:40px;height:40px;font-size:24px}
   .rs-x{padding:10px 12px;font-size:20px}
   details.deep summary{padding:6px 0}
+  /* small links and round buttons get a finger's worth of room (about 44px), without moving what is around them */
+  .topbar .brand{padding-block:8px;margin-block:-8px}
+  .today-more,.vlink,.gate-alt,.gate-campus,.ln,.sc-demo{display:inline-flex;align-items:center;min-height:40px}
+  .gate-alt,.gate-campus{border-bottom:0;text-decoration:underline;text-decoration-color:rgba(160,211,238,.4);text-underline-offset:5px}
+  .sc-arrow{width:44px;height:44px}
+  .lg{min-height:38px;padding:6px 14px 6px 12px}
+  .pr-num{width:40px;height:40px}
+  .pr-demo summary{padding:10px 0}
+  /* a text field under 16px makes an iPhone zoom the whole page in when it takes focus */
+  html input[type=search],html input[type=text],html input[type=number],html input[type=time],html input[type=email],html input:not([type]),html textarea,html select{font-size:16px}
   .ctl{min-height:44px}
   /* the slider: a thumb that a finger can take, on a track that shows how far it is (campus.js keeps --fill in step) */
   .ctl input[type=range]{-webkit-appearance:none;appearance:none;height:40px;margin:0;background:transparent}
@@ -749,9 +767,9 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   a.st,.st[href],.riki-cta,.chapter-nav a,.gate-go,.cv,.today a.btn{
     transition:scale .5s cubic-bezier(.3,1.3,.5,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s;
     transition:scale .55s linear(0,.081,.258,.46,.644,.793,.901,.972,1.013,1.033,1.038,1.036,1.029,1.021,1.014,1.008,1.004,1.001,1,.999,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s}
-  .btn:active,.tb-btn:active,.sim-btn:active,.chip:active,.view-btn:active,.vlang button:active,.rs-idk:active,.sc-arrow:active,.lg:active{scale:.955;transition-duration:.09s,.2s,.2s,.2s,.2s}
-  .panel-x:active,.tb-theme:active{scale:.9;transition-duration:.09s,.2s,.2s,.2s,.2s}
-  .q-opt:not(:disabled):active,.toc-map:active,a.st:active,.st[href]:active,.riki-cta:active,.chapter-nav a:active,.gate-go:active{scale:.975;transition-duration:.09s,.2s,.2s,.2s,.2s}
+  .btn:active,.today a.btn:active,.tb-btn:active,.sim-btn:active,.chip:active,.view-btn:active,.vlang button:active,.rs-idk:active,.sc-arrow:active,.lg:active{scale:.955;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
+  .panel-x:active,.tb-theme:active{scale:.9;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
+  .q-opt:not(:disabled):active,.toc-map:active,a.st:active,.st[href]:active,.riki-cta:active,.chapter-nav a:active,.gate-go:active{scale:.975;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
   .btn:disabled,.sim-btn:disabled{scale:1}
   /* the thumb swells a little under the finger */
   .ctl input[type=range]::-webkit-slider-thumb{transition:transform .25s cubic-bezier(.32,.72,0,1)}
@@ -785,6 +803,8 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .lt .tb-title,.lt .crumbs strong{opacity:0;transform:translateY(7px);transition:opacity .22s,transform .4s cubic-bezier(.32,.72,0,1)}
   .lt.lt-in .tb-title,.lt.lt-in .crumbs strong{opacity:1;transform:none}
   .brand{gap:8px}.brand img{height:30px}.brand i{height:20px}.brand b,.brand-sub{display:none}
+  /* Riki's status line: one flowing sentence, not a narrow label beside it */
+  .rk-status{display:block}.rk-status i{display:inline-block;margin-inline-end:8px}
   .topbar .brand img+i,.topbar .brand i+img{display:block}
   .tb-title{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-family:var(--f-display);font-size:27px;line-height:1;font-weight:700;color:var(--text);text-decoration:none;padding-block:6px}
@@ -815,6 +835,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .tb-tabs .tb-btn[aria-current="page"],.tb-tabs .tb-btn[aria-pressed="true"]{color:var(--text)}
   .tb-tabs .tb-btn[aria-pressed="true"]{background:rgba(160,175,215,.14);background:color-mix(in srgb,var(--text) 10%,transparent)}
   /* the highlight of the current tab is an element of its own: when the page changes it slides to the new tab */
+  .tb-tabs .tb-btn .tb-lbl{display:block}
   .tb-pill{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(160,175,215,.14);background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 1px 0 var(--lip)}
   .tb-tabs .tb-btn[aria-current="page"] .tb-ic,.tb-tabs .tb-btn[aria-pressed="true"] .tb-ic{color:var(--star)}
   .tb-tabs .tb-only-d,.tb-tabs .tb-hide-sm,.tb-tabs #btn-pause{display:none}
@@ -926,6 +947,15 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 }
 
 /* a small phone on its side: thin bars, and the top one scrolls away with the page */
+/* ---------- the narrowest phones (under 360px) ---------- */
+/* A top bar that also holds a pair of buttons (the course system: schedule | materials) has no room for two crests. */
+@media (max-width:359px){
+  .topbar{gap:6px;padding-left:max(10px,var(--sal));padding-right:max(10px,var(--sar))}
+  .topbar>.tb-group:not(.tb-tabs){min-width:0}
+  .topbar>.tb-group:not(.tb-tabs) .tb-btn{padding-left:9px;padding-right:9px;font-size:12.5px;min-width:0}
+  .topbar:has(>.tb-group:not(.tb-tabs)) .brand img+i,.topbar:has(>.tb-group:not(.tb-tabs)) .brand i+img{display:none}
+}
+
 @media (max-width:760px) and (max-height:480px){
   :root{--tab-h:50px;--top-h:46px}
   :root .topbar{position:static;min-height:calc(var(--top-h) + var(--sat));padding-block:calc(4px + var(--sat)) 4px}
@@ -967,6 +997,9 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .q-yes .q-fb,.q-no .q-fb{animation:feel-rise .4s .08s cubic-bezier(.32,.72,0,1) both}
 }
 
+/* a change of theme is a short cross-fade, not a flash (engine/theme.js) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+
 /* ---------- a change of page (phones) ---------- */
 /* Pages of the site opt in to cross-document view transitions. The bars are named, so they stay where they are while the
    page under them changes; the highlight of the current tab is named too, so it slides from the old tab to the new one.
@@ -994,8 +1027,6 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 @keyframes vt-step-back{to{transform:translateX(24%);opacity:.5}}
 @keyframes vt-go-out{to{transform:translateX(-100%)}}
 @keyframes vt-step-fore{from{transform:translateX(24%);opacity:.5}}
-/* a change of theme is a short cross-fade, not a flash (engine/theme.js) */
-::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
 
 /* ---------- whoever asked the system for less ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -1578,7 +1609,7 @@ window.Campus = (function () {
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
         var lastKey = '';
         function fit() {
-          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520;
+          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = window.innerHeight || 800;
           if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
@@ -3308,6 +3339,18 @@ window.ApolloKitLand = [
     mw = Math.min(w * 0.68, (h - 12) * 2); mh = mw / 2; left = w - mw - 6;
     return { mx: left, my: (h - mh) / 2, mw: mw, mh: mh, gx: left / 2, gy: h / 2, gr: Math.max(20, Math.min(left / 2 - 12, h / 2 - 10)) };
   };
+  /* Titles of the two halves. Side by side: centred above each half. Stacked (a phone): each in its own right corner. */
+  K.duoTitles = function (ctx, d, C, globe, map) {
+    if (d.full) return;
+    if (d.stack) {
+      K.text(ctx, globe, d.mx + d.mw - 4, 13, C.muted, K.F.sm, 'right', true);
+      K.text(ctx, map, d.mx + d.mw - 4, d.my - 11, C.muted, K.F.sm, 'right', true);
+      return;
+    }
+    if (d.my < 20) return;
+    K.text(ctx, globe, d.gx, d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
+    K.text(ctx, map, d.mx + d.mw / 2, d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
+  };
 })();
 
 /* topic-01.js */
@@ -3332,16 +3375,7 @@ window.ApolloKitLand = [
     return { o: o, pts: pts };
   }
   /* Titles above the two halves of a "globe beside map" figure. */
-  function duoTitles(ctx, d, C) {
-    if (d.stack) {                                       // a phone: the globe above the map; each title in its own right corner
-      K.text(ctx, 'במרחב', d.mx + d.mw - 4, 13, C.muted, F.sm, 'right', true);
-      K.text(ctx, 'על מפה שטוחה', d.mx + d.mw - 4, d.my - 11, C.muted, F.sm, 'right', true);
-      return;
-    }
-    if (d.my < 20) return;
-    K.text(ctx, 'במרחב', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-    K.text(ctx, 'על מפה שטוחה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-  }
+  function duoTitles(ctx, d, C) { K.duoTitles(ctx, d, C, 'במרחב', 'על מפה שטוחה'); }
 
   /* =====================================================================================
      1. Nadir, zenith and the sub-satellite point: a to-scale cut through the Earth
@@ -3674,10 +3708,7 @@ window.ApolloKitLand = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duoV(cv, V), t = time.value * 60, rot = spin ? K.ROT : 0, n = Math.floor(t / T), q;
       var o = { T: T, inc: INC_ISS, lon0: NODE0, rot: rot }, all = trackPts(o, 0, t, 30), cur = trackPts(o, n * T, t, 30), s = K.sub(o, t);
       ctx.clearRect(0, 0, w, h);
-      if (d.my >= 20) {
-        K.text(ctx, 'במרחב: המסלול קבוע', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-        K.text(ctx, 'על המפה: העקבה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-      }
+      K.duoTitles(ctx, d, C, 'במרחב: המסלול קבוע', 'על המפה: העקבה');
       if (!d.full) {
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.track(all, C.b + '77', 2);
@@ -3945,10 +3976,7 @@ window.ApolloKitLand = [
         var G3 = V.globe(ctx, d.gx, d.gy, d.gr, C, { lat0: la, lon0: LON });
         G3.cap(la, LON, lam, C.c + '3c', C.c, 2.5); G3.dot(la, LON, 4.5, C.c);
       } else {
-      if (d.my >= 20) {
-        K.text(ctx, 'על הכדור: עיגול', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-        K.text(ctx, 'על מפה שטוחה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-      }
+      K.duoTitles(ctx, d, C, 'על הכדור: עיגול', 'על מפה שטוחה');
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.cap(la, LON, lam, C.c + '3c', C.c, 2.5);
       M.dot(la, LON, 4.5, C.c); hand.paint(ctx, C.c);

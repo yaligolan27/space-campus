@@ -161,10 +161,7 @@
         var G3 = V.globe(ctx, d.gx, d.gy, d.gr, C, { lat0: la, lon0: LON });
         G3.cap(la, LON, lam, C.c + '3c', C.c, 2.5); G3.dot(la, LON, 4.5, C.c);
       } else {
-      if (d.my >= 20) {
-        K.text(ctx, 'על הכדור: עיגול', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-        K.text(ctx, 'על מפה שטוחה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-      }
+      K.duoTitles(ctx, d, C, 'על הכדור: עיגול', 'על מפה שטוחה');
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.cap(la, LON, lam, C.c + '3c', C.c, 2.5);
       M.dot(la, LON, 4.5, C.c); hand.paint(ctx, C.c);
