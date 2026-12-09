@@ -144,7 +144,7 @@
      4. The same circle on the globe and on the flat map
      ===================================================================================== */
   Campus.sim('t3-map-circle', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.42), LON = 20;
+    var C = api.colors, cv = api.canvas(K.duoAspect()), LON = 20;
     var lat = api.slider({ label: 'קו רוחב התחנה', min: 0, max: 85, step: 1, value: 32, format: ns });
     var sat = satButtons(api, ['iss', 's2', 'gps'], 'iss');
     var out = api.readout();
@@ -161,10 +161,7 @@
         var G3 = V.globe(ctx, d.gx, d.gy, d.gr, C, { lat0: la, lon0: LON });
         G3.cap(la, LON, lam, C.c + '3c', C.c, 2.5); G3.dot(la, LON, 4.5, C.c);
       } else {
-      if (d.my >= 20) {
-        K.text(ctx, 'על הכדור: עיגול', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-        K.text(ctx, 'על מפה שטוחה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-      }
+      K.duoTitles(ctx, d, C, 'על הכדור: עיגול', 'על מפה שטוחה');
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.cap(la, LON, lam, C.c + '3c', C.c, 2.5);
       M.dot(la, LON, 4.5, C.c); hand.paint(ctx, C.c);

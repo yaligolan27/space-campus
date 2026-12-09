@@ -98,17 +98,25 @@
     /* Turning the globe. Listens on the stage in the capture phase, so in 3D the figure's own drag (a point on the map) does not fire. */
     var held = null;
     function turn(dx, dy) { s.yaw = ((s.yaw + dx * 0.5 + 180) % 360 + 360) % 360 - 180; s.pitch = clamp(s.pitch + dy * 0.5, -80, 80); s.touched = true; paint(); api.redraw(); }
+    /* A finger: the page still scrolls up and down over the globe (the canvas is touch-action: pan-y), so the globe starts to
+       turn only once the finger has moved sideways; from then on it turns and tilts freely. Same rule as the engine's drags. */
+    function take(e) { held.wait = false; try { cv.el.setPointerCapture(e.pointerId); } catch (err) {} stage.classList.add('orbit-held'); }
     stage.addEventListener('pointerdown', function (e) {
       if (!s.is3d || e.target !== cv.el) return;
-      e.stopPropagation(); held = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
-      stage.classList.add('orbit-held');
+      e.stopPropagation(); held = { id: e.pointerId, x: e.clientX, y: e.clientY, wait: e.pointerType === 'touch' };
+      if (!held.wait) take(e);
     }, true);
     stage.addEventListener('pointermove', function (e) {
       if (!s.is3d || e.target !== cv.el) return;
       e.stopPropagation();
       if (!held || held.id !== e.pointerId) return;
-      var dx = e.clientX - held.x, dy = e.clientY - held.y; held.x = e.clientX; held.y = e.clientY;
+      var dx = e.clientX - held.x, dy = e.clientY - held.y;
+      if (held.wait) {
+        if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+        if (Math.abs(dy) > Math.abs(dx)) { held = null; return; }     // up or down: the page scrolls
+        take(e);
+      }
+      held.x = e.clientX; held.y = e.clientY;
       if (dx || dy) turn(dx, dy);
     }, true);
     ['pointerup', 'pointercancel'].forEach(function (t) {

@@ -19,11 +19,7 @@
     return { o: o, pts: pts };
   }
   /* Titles above the two halves of a "globe beside map" figure. */
-  function duoTitles(ctx, d, C) {
-    if (d.my < 20) return;
-    K.text(ctx, 'במרחב', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-    K.text(ctx, 'על מפה שטוחה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
-  }
+  function duoTitles(ctx, d, C) { K.duoTitles(ctx, d, C, 'במרחב', 'על מפה שטוחה'); }
 
   /* =====================================================================================
      1. Nadir, zenith and the sub-satellite point: a to-scale cut through the Earth
@@ -91,20 +87,26 @@
      2. Latitude and longitude: one point, on the globe and on the flat map
      ===================================================================================== */
   Campus.sim('t1-latlon', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.42);
+    var C = api.colors, cv = api.canvas(K.duoAspect());
     var lat = api.slider({ label: 'קו רוחב', min: -85, max: 85, step: 1, value: 32, format: ns });
     var lon = api.slider({ label: 'קו אורך', min: -180, max: 180, step: 1, value: 35, format: ew });
     var out = api.readout();
     api.note('קווי החוף סכמטיים. אפשר גם לגרור את הנקודה על המפה, או לעבור ל-3D ולסובב את הכדור.');
     var V = window.ApolloView.add(api, cv, VIEW);
     api.onState(function (s) { if (s.lat != null) lat.set(s.lat); if (s.lon != null) lon.set(s.lon); });
+    function toMap(x, y) {
+      var d = K.duo(cv);
+      lon.set(K.clamp(Math.round((x - d.mx) / d.mw * 360 - 180), -180, 180));
+      lat.set(K.clamp(Math.round(90 - (y - d.my) / d.mh * 180), -85, 85));
+    }
+    /* The point itself is a handle: a finger can take it in any direction (the page does not scroll under it).
+       A press anywhere else on the map still jumps the point there (on a phone: a tap, or a drag that starts sideways). */
+    var hand = api.grab(cv, [{ r: 20, color: C.you, off: function () { return V.is3d; },
+      at: function () { var d = K.duo(cv); return [d.mx + (lon.value + 180) / 360 * d.mw, d.my + (90 - lat.value) / 180 * d.mh]; },
+      set: toMap }]);
     api.drag(cv, {
       start: function (x, y) { var d = K.duo(cv); return x >= d.mx && x <= d.mx + d.mw && y >= d.my && y <= d.my + d.mh; },
-      move: function (x, y) {
-        var d = K.duo(cv);
-        lon.set(K.clamp(Math.round((x - d.mx) / d.mw * 360 - 180), -180, 180));
-        lat.set(K.clamp(Math.round(90 - (y - d.my) / d.mh * 180), -85, 85));
-      }
+      move: toMap
     });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, la = lat.value, lo = lon.value, d = K.duoV(cv, V), p, q;
@@ -121,6 +123,7 @@
         K.tag(ctx, "גריניץ'", M.X(0) + 6, d.my + 13, C.muted, 'left');
       }
       M.dot(la, lo, 9, C.you + '44'); M.dot(la, lo, 5, C.you);
+      hand.paint(ctx);
       }
       var G = K.globe(ctx, d.gx, d.gy, d.gr, C, V.view({ lat0: 12 + la * 0.55, lon0: lo - 25 }));
       p = []; for (q = -180; q <= 180; q += 4) p.push([0, q]);
@@ -142,7 +145,7 @@
      3. A circle in space, a wave on the map (Earth held still)
      ===================================================================================== */
   Campus.sim('t1-circle-wave', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.42), run = false, T = stillTrack(INC_ISS);
+    var C = api.colors, cv = api.canvas(K.duoAspect()), run = false, T = stillTrack(INC_ISS);
     var pos = api.slider({ label: 'מיקום במסלול', min: 0, max: 360, step: 1, value: 60, unit: '°', digits: 0 });
     var step = K.stepper(pos, 45, 360);
     var tg = api.toggle({ label: 'הלוויין נע', value: false, onChange: function (v) { run = v; } });
@@ -185,7 +188,7 @@
      4. The inclination sets how far north and south the track reaches, and which way it runs
      ===================================================================================== */
   Campus.sim('t1-inclination', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.42);
+    var C = api.colors, cv = api.canvas(K.duoAspect());
     var inc = api.slider({ label: 'נטיית המסלול', min: 0, max: 180, step: 0.2, value: INC_ISS, unit: '°', digits: 1 });
     var out = api.readout();
     api.note('העקבה מצוירת כאילו כדור הארץ עומד במקום; את השפעת הסיבוב נוסיף בנושא 2. גובה המסלול מוגזם.');
@@ -218,7 +221,7 @@
       K.head(ctx, b.x, b.y, Math.atan2(b.y - a.y, b.x - a.x), C.text, 8);
       /* Earth's own spin, for comparison: eastwards, which is to the right on the near side of the globe */
       var ay = d.gy - 6 + R * RING + 12;
-      if (ay < h - 6) {
+      if (ay < (d.stack ? d.my - 8 : h - 6)) {
         K.arrow(ctx, d.gx - R * 0.5, ay, d.gx + R * 0.5, ay, C.a, 2.5);
         if (d.gr > 70) K.text(ctx, 'כדור הארץ מסתובב מזרחה', d.gx, ay + 14, C.a, F.sm, 'center', true);
       }

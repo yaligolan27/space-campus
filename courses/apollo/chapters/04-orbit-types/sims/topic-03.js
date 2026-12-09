@@ -108,7 +108,8 @@
       }
       if (st.vis) {
         K.dot(ctx, st.x, st.y, 5, C.you);
-        K.tag(ctx, 'התחנה, 65° צפון', st.x + 22, st.y - 16, C.you, K.SMALL, 'left', true);
+        var tight = st.x > w - 150;                      // a narrow map: no room to the right of the station, so the name goes to its left
+        K.tag(ctx, 'התחנה, 65° צפון', tight ? st.x - 12 : st.x + 22, st.y - 16, C.you, K.SMALL, tight ? 'right' : 'left', true);
       }
       /* 24-hour service bar */
       var by = mh + 16, bh = 14, bw = mw - 20, bx = x0 + 10;
