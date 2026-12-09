@@ -1,0 +1,221 @@
+"""Apollo chapter 3, topic 2 summary video, "The Earth's rotation and the westward shift of the track" (2026-12-09): the
+narration, one row per change on screen. Hebrew only (no English version).
+
+Single source of truth for build_timeline.py (run it with --video ch03_t2; paths in videos.json) and for the script
+document (courses/apollo/chapters/03-ground-track-and-passes/videos/t2.script.md). Row format as in ch03_opening_script.py:
+  he    the narration, which is also the caption (digits and units as the chapter writes them)
+  say   the Hebrew text sent to the voice when it differs from the caption: numbers in words, so that they agree in gender,
+        and niqqud on every word that could be misread (see NIQQUD and MARKED below)
+  dur   fixed duration of a row without narration
+  hold  seconds of silence added after the row's voice, to let a picture land
+  cues  words (or word indices) where the picture changes inside the row; turned into indices below, counted in the text the
+        voice reads, each cue searched after the previous one (written without niqqud)
+TAKES lists which rows each narration take holds, in spoken order.
+Numbers follow topic 2 of the chapter (R = 6,371 km, GM = 398,600.4418 km^3/s^2, sidereal day 86,164.0905 s = 23 h 56 min
+4 s): the station at 420 km, period 92.8 min, shift 360 x 92.8 / 1,436.07 = 23.3 degrees per lap, about 2,600 km on the
+equator (Tel Aviv to Milan is 2,653 km); all low orbits (200 to 2,000 km) shift 22 to 32 degrees; the drift of the
+orbit plane adds about a third of a degree per lap for the station (23.6); 1,440 / 92.8 = 15.5 laps a day; GPS at
+20,200 km: two laps per sidereal day, shift 180 degrees, the track closes every day; geostationary: one lap per
+sidereal day above the equator, the track is one point; Sentinel-2: 143 laps in exactly 10 days.
+"""
+
+ROWS = [
+    # ---- S · Title
+    dict(id="S0", dur=1.0),
+    dict(id="s1", he="סיכום קצר של הנושא השני: למה הלוויין לא חוזר מעל אותו מקום בהקפה הבאה?",
+         say="סיכום קצר של הנושא השני: למה הלוויין לא חוזר מעל אותו מקום בַּהַקָּפָה הבאה?",
+         hold=0.3),
+    # ---- A · The orbit stands still, the ground runs east
+    dict(id="a1", he="מישור המסלול לא מחובר לקרקע. הוא קבוע, כמעט לגמרי, ביחס לכוכבים.", cues=dict(he=["קבוע"])),
+    dict(id="a2", he="מנקודה קבועה בחלל רואים את זה היטב: טבעת המסלול עומדת במקום, והיבשות נעות מתחתיה, מזרחה.",
+         say="מנקודה קבועה בחלל רואים את זה היטב: טבעת המסלול עומדת במקום, וְהַיַּבָּשׁוֹת נעות מתחתיה, מזרחה.",
+         cues=dict(he=["טבעת", "והיבשות"])),
+    dict(id="a3", he="אחרי הקפה אחת הלוויין חזר בדיוק לאותה נקודה בחלל. אבל הקרקע שהייתה שם קודם כבר התרחקה מזרחה.",
+         say="אחרי הַקָּפָה אחת הלוויין חזר בדיוק לאותה נקודה בחלל. אבל הקרקע שהייתה שָׁם קודם כבר התרחקה מזרחה.",
+         cues=dict(he=["חזר", "אבל"])),
+    dict(id="a4", he="מתחתיו נמצאת עכשיו קרקע אחרת, מערבית יותר.", cues=dict(he=["מערבית"]), hold=0.3),
+    dict(id="a5", he="המפה מחוברת לקרקע, ולכן עליה הכול נראה הפוך: היבשות עומדות, והעקבה היא שזזה.",
+         say="הַמַּפָּה מחוברת לקרקע, ולכן עָלֶיהָ הכול נִרְאֶה הפוך: הַיַּבָּשׁוֹת עומדות, וְהָעִקְבָה היא שזזה.",
+         cues=dict(he=["היבשות", "והעקבה"])),
+    dict(id="a6", he="כל הקפה משרטטת עקבה מערבית לקודמת. זו הזזת העקבה מערבה.",
+         say="כל הַקָּפָה משרטטת עִקְבָה מערבית לקודמת. זו הֲזָזַת הָעִקְבָה מערבה.",
+         cues=dict(he=["מערבית", "הזזת"]), hold=0.4),
+    dict(id="a7", he="זה כמו עט שנע הלוך וחזור, תמיד על אותו קו, מעל תקליט מסתובב. על התקליט מצטייר בכל פעם קו חדש.",
+         say="זה כמו עֵט שנע הלוך וחזור, תמיד על אותו קו, מעל תקליט מסתובב. על התקליט מצטייר בכל פעם קו חדש.",
+         cues=dict(he=["עט", "תקליט", "קו"])),
+    dict(id="a8", he="כדור הארץ מסתובב תמיד מזרחה, ולכן העקבה נופלת תמיד מערבה, בכל מסלול.",
+         say="כדור הארץ מסתובב תמיד מזרחה, ולכן הָעִקְבָה נופלת תמיד מערבה, בכל מסלול.",
+         cues=dict(he=["מזרחה", "מערבה"]), hold=0.5),
+    # ---- B · How far: the period and the sidereal day
+    dict(id="T1", dur=0.6),
+    dict(id="b1", he="כמה מערבה? בדיוק כמו הזווית שכדור הארץ הספיק להסתובב בזמן הקפה אחת.",
+         say="כמה מערבה? בדיוק כמו הזווית שכדור הארץ הספיק להסתובב בזמן הַקָּפָה אחת.",
+         cues=dict(he=["הזווית"])),
+    dict(id="b2", he="לכן צריך שני מספרים. הראשון הוא זמן המחזור של הלוויין: בתחנת החלל, 92.8 דקות.",
+         say="לכן צריך שני מספרים. הראשון הוא זמן המחזור של הלוויין: בתחנת החלל, תשעים ושתיים נקודה שמונה דקות.",
+         cues=dict(he=["זמן", "תשעים"])),
+    dict(id="b3", he="השני הוא הזמן של סיבוב אחד של כדור הארץ ביחס לכוכבים: 23 שעות, 56 דקות ו-4 שניות. זו יממה כוכבית.",
+         say="השני הוא הזמן של סיבוב אחד של כדור הארץ ביחס לכוכבים: עשרים ושלוש שעות, חמישים ושש דקות וארבע שניות. זו יממה כוכבית.",
+         cues=dict(he=["עשרים", "יממה"])),
+    dict(id="b4", he="24 שעות הן הזמן עד שהשמש חוזרת לאותו מקום בשמיים. בזמן הזה כדור הארץ מסתובב קצת יותר מסיבוב אחד.",
+         say="עשרים וארבע שעות הן הזמן עד שהשמש חוזרת לאותו מקום בשמיים. בזמן הזה כדור הארץ מסתובב קצת יותר מסיבוב אחד.",
+         cues=dict(he=["שהשמש", "קצת"])),
+    dict(id="b5", he="ההזזה היא החלק של היממה הכוכבית שההקפה תופסת, כפול 360 מעלות.",
+         say="הַהֲזָזָה היא הַחֵלֶק של היממה הכוכבית שֶׁהַהַקָּפָה תופסת, כפול שלוש מאות ושישים מעלות.",
+         cues=dict(he=["החלק", "כפול"]), hold=0.3),
+    dict(id="b6", he="בתחנת החלל: 23.3 מעלות. על קו המשווה אלה כ-2,600 ק״מ, בערך המרחק מתל אביב למילאנו.",
+         say="בתחנת החלל: עשרים ושלוש נקודה שלוש מעלות. על קו המשווה אלה כאלפיים ושש מאות קילומטר, בערך המרחק מתל אביב למילאנו.",
+         cues=dict(he=["עשרים", "כאלפיים", "מתל"]), hold=0.3),
+    dict(id="b7", he="מסלול גבוה יותר, הקפה ארוכה יותר, הזזה גדולה יותר. בכל המסלולים הנמוכים היא בין 22 ל-32 מעלות.",
+         say="מסלול גבוה יותר, הַקָּפָה ארוכה יותר, הֲזָזָה גדולה יותר. בכל המסלולים הנמוכים היא בין עשרים ושתיים לשלושים ושתיים מעלות.",
+         cues=dict(he=["גבוה", "בכל"])),
+    dict(id="b8", he="וגם מישור המסלול עצמו נודד לאט. בתחנת החלל זה מוסיף כשליש מעלה בכל הקפה. נחזור לזה בנושא 5.",
+         say="וגם מישור המסלול עצמו נודד לאט. בתחנת החלל זה מוסיף כשליש מַעֲלָה בכל הַקָּפָה. נחזור לזה בנושא חמש.",
+         cues=dict(he=["נודד", "כשליש"]), hold=0.5),
+    # ---- C · Laps per day, and the shape of the track
+    dict(id="T2", dur=0.6),
+    dict(id="c1", he="וכמה הקפות ביממה? 1,440 דקות חלקי 92.8: 15.5 הקפות. אחרי יממה, העקבה פרושה סביב כל כדור הארץ.",
+         say="וכמה הַקָּפוֹת ביממה? אלף ארבע מאות וארבעים דקות חלקי תשעים ושתיים נקודה שמונה: חמש עשרה וחצי הַקָּפוֹת. אחרי יממה, הָעִקְבָה פְּרוּשָׂה סביב כל כדור הארץ.",
+         cues=dict(he=["אלף", "חמש", "העקבה"])),
+    dict(id="c2", he="למחרת היא נופלת בתוך הרווחים, כי 15.5 אינו מספר שלם. הרשת מצטופפת מיום ליום.",
+         say="למחרת היא נופלת בתוך הרווחים, כי חמש עשרה וחצי אינו מִסְפָּר שלם. הרשת מצטופפת מיום ליום.",
+         cues=dict(he=["בתוך", "הרשת"]), hold=0.3),
+    dict(id="c3", he="לוויין GPS, בגובה 20,200 ק״מ, משלים בדיוק שתי הקפות ביממה כוכבית. ההזזה שלו היא חצי סיבוב, ולכן הוא חוזר על אותה עקבה בכל יום.",
+         say="לוויין ג׳י פי אס, בגובה עשרים אלף ומאתיים קילומטר, משלים בדיוק שתי הַקָּפוֹת ביממה כוכבית. הַהֲזָזָה שלו היא חצי סיבוב, ולכן הוא חוזר על אותה עִקְבָה בכל יום.",
+         cues=dict(he=["לוויין", "שתי", "חצי", "חוזר"])),
+    dict(id="c4", he="לוויין גאוסטציונרי משלים הקפה אחת ביממה כוכבית, מעל קו המשווה. הוא נע בדיוק בקצב של הקרקע, והעקבה שלו היא נקודה אחת.",
+         say="לוויין גֵּאוֹסְטַצְיוֹנָרִי משלים הַקָּפָה אחת ביממה כוכבית, מעל קו המשווה. הוא נע בדיוק בקצב של הקרקע, וְהָעִקְבָה שלו היא נקודה אחת.",
+         cues=dict(he=["לוויין", "בקצב", "נקודה"]), hold=0.3),
+    dict(id="c5", he="והכלל: כשמספר שלם של הקפות נכנס בדיוק במספר שלם של ימים, העקבה חוזרת על עצמה.",
+         say="והכלל: כְּשֶׁמִּסְפָּר שלם של הַקָּפוֹת נכנס בדיוק בְּמִסְפָּר שלם של ימים, הָעִקְבָה חוזרת על עצמה.",
+         cues=dict(he=["הקפות", "ימים", "חוזרת"])),
+    dict(id="c6", he="לוויין הצילום סנטינל 2, למשל, משלים 143 הקפות ב-10 ימים בדיוק.",
+         say="לוויין הצילום סֶנְטִינֶל שתיים, למשל, משלים מאה ארבעים ושלוש הַקָּפוֹת בעשרה ימים בדיוק.",
+         cues=dict(he=["מאה"]), hold=0.5),
+    # ---- D · Three things to take away, and the next topic
+    dict(id="T3", dur=0.6),
+    dict(id="d1", he="שלושה דברים לקחת מהנושא."),
+    dict(id="d2", he="מישור המסלול כמעט קבוע ביחס לכוכבים, וכדור הארץ מסתובב מתחתיו מזרחה. לכן כל הקפה משרטטת עקבה מערבית לקודמת.",
+         say="מישור המסלול כמעט קבוע ביחס לכוכבים, וכדור הארץ מסתובב מתחתיו מזרחה. לכן כל הַקָּפָה משרטטת עִקְבָה מערבית לקודמת."),
+    dict(id="d3", he="ההזזה היא 360 מעלות, כפול זמן המחזור, חלקי היממה הכוכבית. בתחנת החלל: 23.3 מעלות.",
+         say="הַהֲזָזָה היא שלוש מאות ושישים מעלות, כפול זמן המחזור, חלקי היממה הכוכבית. בתחנת החלל: עשרים ושלוש נקודה שלוש מעלות."),
+    dict(id="d4", he="לוויין נמוך משלים 14 עד 16 הקפות ביממה. וכשמספר שלם של הקפות נכנס במספר שלם של ימים, העקבה חוזרת על עצמה.",
+         say="לוויין נמוך משלים ארבע עשרה עד שש עשרה הַקָּפוֹת ביממה. וּכְשֶׁמִּסְפָּר שלם של הַקָּפוֹת נכנס בְּמִסְפָּר שלם של ימים, הָעִקְבָה חוזרת על עצמה.",
+         hold=0.4),
+    dict(id="d5", he="עכשיו ידוע מעל מה הלוויין עובר. אבל כמה רחוק הוא רואה, ומאיזה מרחק רואים אותו? זה הנושא הבא: תחום הכיסוי וזווית ההגבהה.",
+         say="עכשיו ידוע מעל מה הלוויין עובר. אבל כמה רחוק הוא רוֹאֶה, ומאיזה מרחק רואים אותו? זה הנושא הבא: תחום הכיסוי וזווית הַהַגְבָּהָה.",
+         cues=dict(he=["אבל", "הנושא"]), hold=1.6),
+    dict(id="END", dur=0.8),
+]
+
+BY_ID = {r["id"]: r for r in ROWS}
+# NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a wrong reading of a
+# homograph (both readings are spelled the same). Every word with a common second reading, every technical term or
+# loanword that may be misread and every rare form is sent with niqqud in say (never in he, the caption). The letters
+# of a vocalized word are the letters of the caption, so the transcript check and the cue words (which ignore niqqud)
+# still match. MARKED lists every vocalized word with the reading that is meant; listen for each one in the take.
+OLD = {}            # words in a recorded take that the video does not use (rows marked x... in TAKES)
+
+TAKES = {
+    "he": {"A": ["s1", "a1", "a2", "a3", "a4", "a5"],
+           "B": ["a6", "a7", "a8", "b1", "b2"],
+           "C": ["b3", "b4", "b5", "b6"],
+           "D": ["b7", "b8", "c1", "c2"],
+           "E": ["c3", "c4", "c5", "c6"],
+           "F": ["d1", "d2", "d3", "d4", "d5"]},
+}
+
+# How the speech-to-text check writes a few spoken words (numbers in digits or in words, a spelling variant): the words
+# it heard -> the script words they stand for. build_timeline.py accepts only these pairs, and prints every use.
+STT_SAME = {"he": []}
+
+VOICE = {"he": "TBD (the user is choosing the voice)"}
+
+# (row, the word exactly as it is in say, why it is vocalized, the intended reading in Latin letters)
+MARKED = [
+    ("s1", "בַּהַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "ba-hakafa"),
+    ("a2", "וְהַיַּבָּשׁוֹת", "homograph: yabashot (continents) vs yeveshot (dry)", "ve-ha-yabashot"),
+    ("a3", "הַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafa"),
+    ("a3", "שָׁם", "homograph: sham (there) vs shem (name)", "sham"),
+    ("a5", "הַמַּפָּה", "homograph: mapa (map) vs mi-po (from here)", "ha-mapa"),
+    ("a5", "עָלֶיהָ", "homograph: aleha (on it) vs aliya (a rise)", "aleha"),
+    ("a5", "נִרְאֶה", "homograph: nir'e (looks, is seen; visible) vs nir'a (was seen)", "nir'e"),
+    ("a5", "הַיַּבָּשׁוֹת", "homograph: yabashot (continents) vs yeveshot (dry)", "ha-yabashot"),
+    ("a5", "וְהָעִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ve-ha-ikva"),
+    ("a6", "הַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafa"),
+    ("a6", "עִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ikva"),
+    ("a6", "הֲזָזַת", "technical term hazaza (shift): similar letters in a row", "hazazat"),
+    ("a6", "הָעִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ha-ikva"),
+    ("a7", "עֵט", "short word: et (pen)", "et"),
+    ("a8", "הָעִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ha-ikva"),
+    ("b1", "הַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafa"),
+    ("b5", "הַהֲזָזָה", "technical term hazaza (shift): similar letters in a row", "ha-hazaza"),
+    ("b5", "הַחֵלֶק", "homograph: ha-helek (the part) vs he-halak (the smooth one)", "ha-helek"),
+    ("b5", "שֶׁהַהַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "she-ha-hakafa"),
+    ("b7", "הַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafa"),
+    ("b7", "הֲזָזָה", "technical term hazaza (shift): similar letters in a row", "hazaza"),
+    ("b8", "מַעֲלָה", "homograph: ma'ala (degree) vs ma'ale (ascent)", "ma'ala"),
+    ("b8", "הַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafa"),
+    ("c1", "הַקָּפוֹת", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafot"),
+    ("c1", "הָעִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ha-ikva"),
+    ("c1", "פְּרוּשָׂה", "homograph: prusa (spread out, with sin) vs prusha", "prusa"),
+    ("c2", "מִסְפָּר", "homograph: mispar (number) vs mesaper (tells)", "mispar"),
+    ("c3", "הַקָּפוֹת", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafot"),
+    ("c3", "הַהֲזָזָה", "technical term hazaza (shift): similar letters in a row", "ha-hazaza"),
+    ("c3", "עִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ikva"),
+    ("c4", "גֵּאוֹסְטַצְיוֹנָרִי", "long loanword", "geostatsyonari"),
+    ("c4", "הַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafa"),
+    ("c4", "וְהָעִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ve-ha-ikva"),
+    ("c5", "כְּשֶׁמִּסְפָּר", "homograph: mispar (number) vs mesaper (tells)", "kshe-mispar"),
+    ("c5", "הַקָּפוֹת", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafot"),
+    ("c5", "בְּמִסְפָּר", "homograph: mispar (number) vs mesaper (tells)", "be-mispar"),
+    ("c5", "הָעִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ha-ikva"),
+    ("c6", "סֶנְטִינֶל", "proper name Sentinel", "sentinel"),
+    ("c6", "הַקָּפוֹת", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafot"),
+    ("d2", "הַקָּפָה", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafa"),
+    ("d2", "עִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ikva"),
+    ("d3", "הַהֲזָזָה", "technical term hazaza (shift): similar letters in a row", "ha-hazaza"),
+    ("d4", "הַקָּפוֹת", "homograph: hakafa (a lap) vs ha-kafe (the coffee)", "hakafot"),
+    ("d4", "וּכְשֶׁמִּסְפָּר", "homograph: mispar (number) vs mesaper (tells)", "u-khshe-mispar"),
+    ("d4", "בְּמִסְפָּר", "homograph: mispar (number) vs mesaper (tells)", "be-mispar"),
+    ("d4", "הָעִקְבָה", "homograph: ikva (track) vs Aqaba (the city); the Academy form akeva is the alternative reading", "ha-ikva"),
+    ("d5", "רוֹאֶה", "gender homograph (masculine -e / feminine -a)", "ro'e"),
+    ("d5", "הַהַגְבָּהָה", "technical term hagbaha (elevation)", "ha-hagbaha"),
+]
+
+
+def spoken(rid, lang="he"):
+    """The exact text the voice reads for a row (or an unused old row). The video is Hebrew only."""
+    if rid in OLD:
+        o = OLD[rid]
+        return o if isinstance(o, str) else o[lang]
+    r = BY_ID[rid]
+    return r.get("say", r["he"])
+
+
+def take_text(take, lang="he"):
+    return " ".join(spoken(rid, lang) for rid in TAKES[lang][take])
+
+
+def _strip(w):
+    w = "".join(ch for ch in w if not "\u0591" <= ch <= "\u05c7")     # niqqud in say (see NIQQUD above) is not part of the cue word
+    return w.strip(".,:;?!\"'()").replace("־", "-")
+
+
+def _cue_indices():
+    """Cue words -> word indices in the spoken text (each searched after the previous cue)."""
+    for r in ROWS:
+        if "cues" not in r: continue
+        for lang, cs in r["cues"].items():
+            words = [_strip(w) for w in spoken(r["id"], lang).split()]
+            out, k = [], 0
+            for c in cs:
+                if isinstance(c, int): i = c
+                else:
+                    try: i = words.index(c, k)
+                    except ValueError: raise SystemExit(f"row {r['id']} ({lang}): cue word {c!r} not found after word {k} in {words}")
+                out.append(i); k = i + 1
+            r["cues"][lang] = out
+
+
+_cue_indices()
