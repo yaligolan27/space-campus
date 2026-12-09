@@ -14,11 +14,14 @@ var App = (function () {
       else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden' || k === 'open' || k === 'required') { if (attrs[k]) n[k] = true; }
       else n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
     }
-    [].concat(kids == null ? [] : kids).forEach(function (c) {
-      if (c == null || c === false || c === '') return;
-      n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
-    });
+    add(n, kids);
     return n;
+  }
+  /* children may be nodes, text, or lists of them (nested lists are fine); empty values are skipped */
+  function add(n, c) {
+    if (c == null || c === false || c === '') return;
+    if (Array.isArray(c)) { c.forEach(function (x) { add(n, x); }); return; }
+    n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
   }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
 

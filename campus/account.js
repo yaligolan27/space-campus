@@ -40,7 +40,7 @@
   }
 
   function message(title, text) {
-    return h('section', { class: 'card panel' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]);
+    return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]);
   }
   function outRow() {
     var out = h('button', { class: 'btn ghost sm', type: 'button' }, 'יציאה מהחשבון');
@@ -53,7 +53,7 @@
     App.clear(root); root.removeAttribute('aria-busy');
     var again = h('button', { class: 'btn', type: 'button' }, 'לנסות שוב');
     again.addEventListener('click', function () { App.clear(root).appendChild(h('p', { class: 'app-load' }, 'טוען…')); load(true); });
-    root.appendChild(h('section', { class: 'card panel' }, [h('h2', {}, 'החשבון לא נטען'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)), h('div', { class: 'f-actions' }, [again]), h('div', { style: 'margin-top:12px' }, outRow())]));
+    root.appendChild(h('section', { class: 'card pnl' }, [h('h2', {}, 'החשבון לא נטען'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)), h('div', { class: 'f-actions' }, [again]), h('div', { style: 'margin-top:12px' }, outRow())]));
   }
 
   /* ---------- registration + editing my details ---------- */
@@ -96,7 +96,7 @@
   function registerForm() {
     return h('div', {}, [
       h('div', { class: 'app-h' }, [h('div', {}, [h('h1', {}, 'השלמת הרשמה'), h('p', {}, ['נכנסת עם ', h('bdi', {}, ME.email), '. עוד כמה פרטים, פעם אחת, והחשבון מוכן.'])])]),
-      h('section', { class: 'card panel' }, [detailsForm(true)]),
+      h('section', { class: 'card pnl' }, [detailsForm(true)]),
       h('div', { style: 'margin:0 0 16px' }, outRow()),
       privacy(false)
     ]);
@@ -146,7 +146,7 @@
     } else if (!open.length && none) {
       foot = h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'כרגע אין מחזור של הקורס הפרונטלי שפתוח לבקשות הצטרפות.');
     }
-    return h('section', { class: 'card panel' }, [
+    return h('section', { class: 'card pnl' }, [
       h('h2', {}, 'הקורסים שלי'),
       h('p', { class: 'lead' }, none ? 'הקורס הדיגיטלי פתוח לך כבר עכשיו. לקורס הפרונטלי שולחים בקשה, ומפקדי הקורס מאשרים אותה.' : 'כאן רואים את מצב ההצטרפות לקורס הפרונטלי.'),
       list, foot]);
@@ -217,7 +217,7 @@
         }, function (err) { App.formError(err, [fm]); });
       });
     });
-    return h('section', { class: 'card panel', id: 'join' }, [
+    return h('section', { class: 'card pnl', id: 'join' }, [
       h('h2', {}, e ? 'הפרטים שלי בקורס ' + e.cohort : 'בקשת הצטרפות לקורס אפולו הפרונטלי'),
       h('p', { class: 'lead' }, e && e.status === 'approved' ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'הבקשה מגיעה למפקדי הקורס. אחרי האישור נפתחים לך לוח הזמנים, הנוכחות ושאר מערכת הקורס.'),
       f]);
@@ -230,12 +230,12 @@
     if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'admin/index.html' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'לוח הבקרה למפתחים'), h('small', {}, 'מצב המערכת, שימוש ותקלות')]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
-    return h('section', { class: 'card panel' }, [h('h2', {}, 'סגל וניהול'), h('div', { class: 'rows', style: 'margin-top:10px' }, rows)]);
+    return h('section', { class: 'card pnl' }, [h('h2', {}, 'סגל וניהול'), h('div', { class: 'rows', style: 'margin-top:10px' }, rows)]);
   }
 
   function myDetails() {
     var p = ME.profile;
-    if (editing) return h('section', { class: 'card panel' }, [h('h2', {}, 'הפרטים שלי'), h('div', { style: 'margin-top:12px' }, detailsForm(false))]);
+    if (editing) return h('section', { class: 'card pnl' }, [h('h2', {}, 'הפרטים שלי'), h('div', { style: 'margin-top:12px' }, detailsForm(false))]);
     var dl = h('dl', { class: 'kv' }, [h('dt', {}, 'שם מלא'), h('dd', {}, p.full_name || ''), h('dt', {}, 'טלפון'), h('dd', {}, h('bdi', {}, p.phone || ''))]);
     (ME.forms.profile || []).forEach(function (f) {
       var v = (p.org || {})[f.key];
@@ -244,11 +244,11 @@
     dl.appendChild(h('dt', {}, 'חשבון Google')); dl.appendChild(h('dd', {}, h('bdi', {}, ME.email)));
     var b = h('button', { class: 'btn ghost sm', type: 'button' }, 'עריכה');
     b.addEventListener('click', function () { editing = true; draw(); });
-    return h('section', { class: 'card panel' }, [h('div', { class: 'panel-h' }, [h('h2', {}, 'הפרטים שלי'), b]), dl]);
+    return h('section', { class: 'card pnl' }, [h('div', { class: 'pnl-h' }, [h('h2', {}, 'הפרטים שלי'), b]), dl]);
   }
 
   function privacy(signedIn) {
-    return h('details', { class: 'card panel' }, [
+    return h('details', { class: 'card pnl' }, [
       h('summary', { style: 'cursor:pointer;font-weight:700' }, 'מה נשמר עליי, ומי רואה את זה'),
       h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
         h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון, שיוך, וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),

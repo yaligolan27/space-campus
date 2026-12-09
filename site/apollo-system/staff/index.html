@@ -610,6 +610,16 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 /* phones: the gate card is full width and taller than the screen, so the photo credit goes below it instead of over it */
 @media (max-width:700px){.gate-credit{position:static;margin-top:-6px}}
 
+/* attendance + account entries on the course-system home */
+.gate-att{background:rgba(102,220,158,.07);box-shadow:inset 0 0 0 1px rgba(102,220,158,.4)}
+.gate-att:hover{background:rgba(102,220,158,.14);box-shadow:inset 0 0 0 1px rgba(102,220,158,.8)}
+.gate-att .gp-ic{color:var(--ok);background:rgba(102,220,158,.14)}
+.gate-acct{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.gate-acct:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(244,199,103,.6)}
+.gate-acct .gp-ic{color:var(--text);background:rgba(255,255,255,.1)}
+.gate-staff{font-size:14px;color:var(--ink-2);border-bottom-color:rgba(255,255,255,.2)}
+.gate.open>.gate-staff{animation-delay:.78s}
+
 /* Account, attendance and the commanders' system: forms, lists and small parts shared by the three pages.
    Tokens come from engine/tokens.css, the top bar and buttons from engine/campus.css + campus/site.css. */
 .app-page .wrap.app{max-width:760px;padding-bottom:90px}
@@ -618,12 +628,12 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .app-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 18px}
 .app-h h1{font-family:var(--f-display);font-weight:700;font-size:clamp(40px,8vw,56px);line-height:1;margin:0}
 .app-h p{margin:6px 0 0;color:var(--ink-2);font-size:16px;line-height:1.55}
-.panel{padding:20px 22px;margin-bottom:16px}
-.panel>h2{margin:0 0 4px;font-size:21px;line-height:1.3}
-.panel>h2+p,.panel .lead{margin:0 0 14px;color:var(--ink-2);font-size:15.5px;line-height:1.6}
-.panel h3{margin:18px 0 8px;font-size:15px;color:var(--star);letter-spacing:.03em}
-.panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.panel-h h2{margin:0;font-size:21px}
+.pnl{padding:20px 22px;margin-bottom:16px}
+.pnl>h2{margin:0 0 4px;font-size:21px;line-height:1.3}
+.pnl>h2+p,.pnl .lead{margin:0 0 14px;color:var(--ink-2);font-size:15.5px;line-height:1.6}
+.pnl h3{margin:18px 0 8px;font-size:15px;color:var(--star);letter-spacing:.03em}
+.pnl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pnl-h h2{margin:0;font-size:21px}
 .muted{color:var(--muted)}.small{font-size:14px;line-height:1.55}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .link-btn{color:var(--accent);text-decoration:underline;font-size:inherit;padding:0}
@@ -654,7 +664,7 @@ select.in{appearance:none;-webkit-appearance:none;padding-inline-end:38px;backgr
 @media (max-width:480px){.f-actions .btn{flex:1 1 auto}}
 
 /* ---------- chips, key/value, rows ---------- */
-.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 11px;font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap;background:var(--panel-3);color:var(--ink-2)}
+.chip{box-shadow:none;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 11px;font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap;background:var(--panel-3);color:var(--ink-2)}
 .chip.ok{background:rgba(102,220,158,.16);color:var(--ok)}
 .chip.bad{background:rgba(255,125,142,.16);color:var(--bad)}
 .chip.warn{background:rgba(255,147,92,.16);color:var(--b)}
@@ -704,11 +714,11 @@ dialog.dlg p{margin:0 0 14px;color:var(--ink-2);font-size:15.5px;line-height:1.6
 .enr .f-actions{margin:0}
 
 /* ---------- attendance (trainee) ---------- */
-.ci{text-align:center;padding:28px 22px 24px}
-.ci-day{color:var(--muted);font-size:15px;margin:0 0 6px}
-.ci-state{font-family:var(--f-display);font-weight:700;font-size:clamp(40px,9vw,58px);line-height:1;margin:0 0 10px}
-.ci-state.ok{color:var(--ok)}.ci-state.warn{color:var(--b)}.ci-state.bad{color:var(--bad)}
+.ci{text-align:center;padding:28px 22px 24px;margin-bottom:16px}
 .ci p{color:var(--ink-2);font-size:16px;line-height:1.6;margin:0 auto 16px;max-width:44ch}
+.ci p.ci-day{color:var(--muted);font-size:15px;margin:0 0 8px}
+.ci p.ci-state{font-family:var(--f-display);font-weight:700;font-size:clamp(44px,11vw,62px);line-height:1;margin:0 0 12px;color:var(--text)}
+.ci p.ci-state.ok{color:var(--ok)}.ci p.ci-state.warn{color:var(--b)}.ci p.ci-state.bad{color:var(--bad)}
 .ci-btn{width:min(260px,100%);min-height:64px;font-size:22px}
 .ci-btn[aria-busy="true"]{opacity:.7}
 .hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
@@ -797,8 +807,8 @@ table.wk tr:last-child td{border-bottom:0}
 table.ex{border-collapse:collapse;width:100%;font-size:15px}
 table.ex th,table.ex td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--hair)}
 table.ex th{font-size:13px;color:var(--muted);font-weight:600}
-table.ex td.num,table.ex th.num{text-align:center;font-family:var(--f-gauge);font-size:20px}
-table.ex th.num{font-family:var(--f-ui);font-size:13px}
+table.ex td.nc,table.ex th.nc{text-align:center;font-family:var(--f-gauge);font-size:20px}
+table.ex th.nc{font-family:var(--f-ui);font-size:13px}
 .ch-row{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--hair);font-size:14.5px}
 .ch-row:last-child{border-bottom:0}
 .ch-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -830,6 +840,9 @@ table.ex th.num{font-family:var(--f-ui);font-size:13px}
 a.tile:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .days .d:disabled{cursor:default}
 .kv a{color:var(--accent)}
+table.ex td.x,table.ex th.x{white-space:nowrap}
+@media (max-width:560px){table.ex .x{display:none}}
+.u-row .row-t small{white-space:normal;overflow-wrap:anywhere}
 
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
@@ -921,7 +934,7 @@ a.tile:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
   <a class="brand" href="../index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/iaf.png" alt=""><i></i><img src="../../assets/img/space-directorate.png" alt=""><b>אפולו</b></a>
   <span class="tb-spacer"></span>
   <nav class="tb-group" aria-label="ניווט ראשי">
-    <a class="tb-btn" href="#today" aria-current="page"><span class="tb-x">מערכת ה</span>מפקדים</a>
+    <a class="tb-btn" href="#today" aria-current="page"><span class="tb-x">מערכת </span>המפקדים</a>
     <a class="tb-btn" href="../schedule/index.html">לוח<span class="tb-x"> זמנים</span></a>
     <a class="tb-btn" href="../../account/index.html">החשבון<span class="tb-x"> שלי</span></a>
   </nav>
@@ -929,7 +942,7 @@ a.tile:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 <main class="wrap app wide" id="app" aria-busy="true"><p class="app-load">טוען…</p></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/campus-auth.js"></script>
-<script>window.APP = {"exams": {"apollo-01": "פרק 1 · מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "apollo-02": "פרק 2 · גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "apollo-03": "פרק 3 · המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "apollo-04": "פרק 4 · סוגי מסלולים והתאמתם למשימה", "apollo-05": "פרק 5 · הפרעות מסלול ותמרונים", "apollo-06": "פרק 6 · זמן, מערכות צירים והכוונת הלוויין", "apollo-07": "פרק 7 · סביבת החלל", "apollo-08": "פרק 8 · אופטיקה וחישה אלקטרו-אופטית", "apollo-09": "פרק 9 · אותות ותקשורת RF", "apollo-10": "פרק 10 · מכ\"ם ו-SAR", "apollo-11": "פרק 11 · ניווט לווייני ואיכון משדרים", "apollo-12": "פרק 12 · עיבוד תמונה ודחיסה", "apollo-13": "פרק 13 · תחנת הקרקע ושרשרת המשימה", "apollo-p1": "מבחן מסכם · חלק א", "apollo-p2": "מבחן מסכם · חלק ב", "apollo-p3": "מבחן מסכם · חלק ג", "apollo-p4": "מבחן מסכם · חלק ד"}, "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": false}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": false}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": false}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": false}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": false}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": false}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": false}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": false}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": false}], "root": "../../"};</script>
+<script>window.APP = {"exams": {"apollo-01": "פרק 1 · מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "apollo-02": "פרק 2 · גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "apollo-03": "פרק 3 · המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "apollo-04": "פרק 4 · סוגי מסלולים והתאמתם למשימה", "apollo-05": "פרק 5 · הפרעות מסלול ותמרונים", "apollo-06": "פרק 6 · זמן, מערכות צירים והכוונת הלוויין", "apollo-07": "פרק 7 · סביבת החלל", "apollo-08": "פרק 8 · אופטיקה וחישה אלקטרו-אופטית", "apollo-09": "פרק 9 · אותות ותקשורת RF", "apollo-10": "פרק 10 · מכ\"ם ו-SAR", "apollo-11": "פרק 11 · ניווט לווייני ואיכון משדרים", "apollo-12": "פרק 12 · עיבוד תמונה ודחיסה", "apollo-13": "פרק 13 · תחנת הקרקע ושרשרת המשימה", "apollo-p1": "מבחן מסכם · חלק א", "apollo-p2": "מבחן מסכם · חלק ב", "apollo-p3": "מבחן מסכם · חלק ג", "apollo-p4": "מבחן מסכם · חלק ד"}, "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": true}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": true}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": true}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": false}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": false}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": false}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": false}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": false}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": false}], "root": "../../"};</script>
 <script>
 /* Small helpers shared by the account page, the attendance page and the commanders' system.
    Everything on these pages is built from DOM nodes (never from HTML strings with people's text in them). */
@@ -947,11 +960,14 @@ var App = (function () {
       else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden' || k === 'open' || k === 'required') { if (attrs[k]) n[k] = true; }
       else n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
     }
-    [].concat(kids == null ? [] : kids).forEach(function (c) {
-      if (c == null || c === false || c === '') return;
-      n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
-    });
+    add(n, kids);
     return n;
+  }
+  /* children may be nodes, text, or lists of them (nested lists are fine); empty values are skipped */
+  function add(n, c) {
+    if (c == null || c === false || c === '') return;
+    if (Array.isArray(c)) { c.forEach(function (x) { add(n, x); }); return; }
+    n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
   }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
 
@@ -1104,8 +1120,8 @@ var App = (function () {
 (function () {
   'use strict';
   var A = App.A, h = App.h, root = document.getElementById('app'), D = window.APP || {};
-  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, data: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false };
-  var tabsEl = null, view = null, VIEWS = {};
+  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false };
+  var tabsEl = null, view = null, headP = null, headSel = null, VIEWS = {};
   var LS_COHORT = 'campus-staff-cohort', SITE = D.root || '../../';
   var ROLE_T = { admin: 'הרשאה מלאה', lead: 'סגל בכיר · כל המחזור', commander: 'מפקד/ת אישי/ת · החניכים שלי' };
   var ALL = /./, PEOPLE = /^(roster|requests|t:|att:)/;
@@ -1125,14 +1141,14 @@ var App = (function () {
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
   function avg(list) { return list.length ? list.reduce(function (a, b) { return a + b; }, 0) / list.length : null; }
   function chip(text, kind) { return h('span', { class: 'chip' + (kind ? ' ' + kind : '') }, text); }
-  function panel(title, kids, lead) { return h('section', { class: 'card panel' }, [title ? h('h2', {}, title) : null, lead ? h('p', { class: 'lead' }, lead) : null].concat(kids)); }
+  function panel(title, kids, lead) { return h('section', { class: 'card pnl' }, [title ? h('h2', {}, title) : null, lead ? h('p', { class: 'lead' }, lead) : null].concat(kids)); }
   function fr(label, input, help) { return h('div', { class: 'f-row' }, [h('label', {}, label), input, help ? h('div', { class: 'f-help' }, help) : null]); }
   function btn(text, cls, fn) { var b = h('button', { class: cls || 'btn', type: 'button' }, text); b.addEventListener('click', function () { App.run(b, function () { return fn(b); }); }); return b; }
   function link(text, fn, cls) { return btn(text, 'link-btn' + (cls ? ' ' + cls : ''), fn); }
   function examTitle(id) { return (D.exams || {})[id] || id; }
   function dayNum(n) { return /^\d+$/.test(String(n)) ? new Date(+n * 86400000).toISOString().slice(0, 10) : ''; }
   function saveCohort() { try { localStorage.setItem(LS_COHORT, S.cohort); } catch (e) { /* private mode */ } }
-  function cached(name, fn) { return S.data[name] || (S.data[name] = fn().catch(function (e) { delete S.data[name]; throw e; })); }
+  function cached(name, fn) { if (!S.data[name]) { S.at[name] = Date.now(); S.data[name] = fn().catch(function (e) { delete S.data[name]; throw e; }); } return S.data[name]; }
   function drop(re) { Object.keys(S.data).forEach(function (k) { if (re.test(k)) delete S.data[k]; }); }
   var load = {
     roster: function () { return cached('roster', function () { return A.rpc('staff_roster', { p_cohort: S.cohort }); }); },
@@ -1147,6 +1163,16 @@ var App = (function () {
   function again(re, home) {
     drop(re || PEOPLE);
     return (home ? A.rpc('staff_home').then(function (hm) { S.home = hm; }) : Promise.resolve()).then(function () { return route(true); });
+  }
+  /* after a change in the settings: refresh the counters and the header, and leave the open forms as they are */
+  function refreshHome() {
+    return A.rpc('staff_home').then(function (hm) {
+      S.home = hm; drop(ALL);
+      var c = C(); if (!c) return;
+      if (headP) headP.textContent = c.name + ' · ' + ROLE_T[c.role];
+      if (headSel) [].forEach.call(headSel.options, function (o) { var x = hm.cohorts.filter(function (y) { return y.id === o.value; })[0]; if (x) o.textContent = x.name; });
+      paintTabs(false);
+    });
   }
   function cmdSelect(list, cur, none) {
     return h('select', { class: 'in', 'aria-label': 'מפקד/ת אישי/ת' }, [h('option', { value: '' }, none)].concat((list || []).map(function (c) {
@@ -1177,9 +1203,9 @@ var App = (function () {
       btn('כניסה עם חשבון אחר', 'btn ghost sm', function () { return A.signIn({ other: true }); }),
       btn('יציאה מהחשבון', 'btn ghost sm', function () { return A.signOut(); })]);
   }
-  function message(title, text) { return h('section', { class: 'card panel' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]); }
+  function message(title, text) { return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]); }
   function errorCard(e, retry) {
-    return h('section', { class: 'card panel' }, [h('h2', {}, 'הנתונים לא נטענו'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)),
+    return h('section', { class: 'card pnl' }, [h('h2', {}, 'הנתונים לא נטענו'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)),
       h('div', { class: 'f-actions' }, [btn('לנסות שוב', 'btn', retry)])]);
   }
   function boot() {
@@ -1193,7 +1219,7 @@ var App = (function () {
       if (!m.is_admin && !(m.staff || []).length) {
         return gate(message('לסגל הקורס בלבד', 'החשבון ' + m.email + ' לא מוגדר כסגל של הקורס. אם זו טעות, מנהלי הקורס יכולים להוסיף אותך לסגל לפי כתובת המייל הזו.'));
       }
-      return A.rpc('staff_home').then(function (hm) { S.home = hm; pickCohort(); frame(); route(); });
+      return A.rpc('staff_home').then(function (hm) { S.home = hm; S.homeAt = Date.now(); pickCohort(); frame(); route(); });
     }).catch(function (e) { gate(errorCard(e, function () { location.reload(); })); });
   }
   function pickCohort() {
@@ -1212,12 +1238,13 @@ var App = (function () {
         : message('עוד אין מחזור', 'מנהלי הקורס עוד לא פתחו מחזור. כשייפתח, הוא יופיע כאן.'));
       return;
     }
-    var sel = null;
+    var sel = headSel = null;
     if (cs.length > 1) {
-      sel = h('select', { class: 'in', 'aria-label': 'מחזור' }, cs.map(function (x) { return h('option', { value: x.id, selected: x.id === c.id }, x.name); }));
+      sel = headSel = h('select', { class: 'in', 'aria-label': 'מחזור' }, cs.map(function (x) { return h('option', { value: x.id, selected: x.id === c.id }, x.name); }));
       sel.addEventListener('change', function () { S.cohort = sel.value; saveCohort(); S.data = {}; S.day = S.to = null; S.fCmd = ''; frame(); if (/^#t\//.test(location.hash)) location.hash = '#trainees'; else route(); });
     }
-    root.appendChild(h('div', { class: 'st-head' }, [h('div', {}, [h('h1', {}, 'מערכת המפקדים'), h('p', {}, c.name + ' · ' + ROLE_T[c.role])]), sel]));
+    headP = h('p', {}, c.name + ' · ' + ROLE_T[c.role]);
+    root.appendChild(h('div', { class: 'st-head' }, [h('div', {}, [h('h1', {}, 'מערכת המפקדים'), headP]), sel]));
     if (!S.me.profile.registered_at) {
       root.appendChild(h('p', { class: 'note-box', style: 'margin-bottom:14px' }, ['כדי שהחניכים והסגל יראו את השם והטלפון שלך, כדאי ',
         h('a', { href: SITE + 'account/index.html' }, 'להשלים את הפרטים באזור האישי'), '.']));
@@ -1245,6 +1272,10 @@ var App = (function () {
     if (!C()) return Promise.resolve();
     var r = parse(), seq = ++S.seq, p;
     S.tab = r.tab; paintTabs(!soft);
+    /* moving to another screen reads fresh data (what was read in the last few seconds is reused) */
+    if (!soft) Object.keys(S.data).forEach(function (k) { if (Date.now() - (S.at[k] || 0) > 4000) delete S.data[k]; });
+    /* the counters on the tabs (waiting requests, waiting users) follow the database while moving between screens */
+    if (!soft && Date.now() - S.homeAt > 15000) { S.homeAt = Date.now(); A.rpc('staff_home').then(function (hm) { if (C()) { S.home = hm; if (C()) paintTabs(false); } }).catch(function () {}); }
     if (!soft) App.clear(view).appendChild(h('p', { class: 'app-load' }, 'טוען…'));
     try { p = r.id ? traineeView(r.id) : VIEWS[r.tab](); } catch (e) { p = Promise.reject(e); }
     return Promise.resolve(p).then(function (node) {
@@ -1254,11 +1285,17 @@ var App = (function () {
       S.focus = '';
     }, function (e) {
       if (seq !== S.seq) return;
-      console.error(e);
+      if (!(e && e.code === '42501')) console.error(e);
       App.clear(view).appendChild(errorCard(e, function () { S.data = {}; return route(); }));
     });
   }
   window.addEventListener('hashchange', function () { if (S.home && C()) { route(); window.scrollTo(0, 0); } });
+  /* coming back to the page after a while: show the current picture (not on screens that hold forms being edited) */
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (S.home && C() && hiddenAt && Date.now() - hiddenAt > 60000 && /^(today|trainees|attendance|requests)$/.test(S.tab) && !document.querySelector('dialog[open]')) again(ALL, true).catch(function () {});
+  });
 
   /* ================= היום ================= */
   function insights(R, c) {
@@ -1352,9 +1389,9 @@ var App = (function () {
     var rows = keys.sort(function (a, b) { return a === '' ? 1 : b === '' ? -1 : String(names[a]).localeCompare(String(names[b]), 'he'); }).map(function (k) {
       var g = groups[k], here = g.filter(function (t) { return t.today && (t.today.status === 'present' || t.today.status === 'late'); }).length;
       var rd = g.filter(function (t) { return t.summary; }).map(function (t) { return +t.summary.read || 0; });
-      return h('tr', {}, [h('td', {}, names[k] || 'ללא שם'), h('td', { class: 'num' }, g.length), h('td', { class: 'num' }, here), h('td', { class: 'num' }, rd.length ? App.pct(avg(rd)) + '%' : '–')]);
+      return h('tr', {}, [h('td', {}, names[k] || 'ללא שם'), h('td', { class: 'nc' }, g.length), h('td', { class: 'nc' }, here), h('td', { class: 'nc' }, rd.length ? App.pct(avg(rd)) + '%' : '–')]);
     });
-    return h('div', {}, [h('h3', {}, 'לפי מפקד/ת אישי/ת'), h('table', { class: 'ex' }, [h('thead', {}, h('tr', {}, [h('th', {}, 'מפקד/ת'), h('th', { class: 'num' }, 'חניכים'), h('th', { class: 'num' }, 'נוכחים'), h('th', { class: 'num' }, 'קריאה')])), h('tbody', {}, rows)])]);
+    return h('div', {}, [h('h3', {}, 'לפי מפקד/ת אישי/ת'), h('table', { class: 'ex' }, [h('thead', {}, h('tr', {}, [h('th', {}, 'מפקד/ת'), h('th', { class: 'nc' }, 'חניכים'), h('th', { class: 'nc' }, 'נוכחים'), h('th', { class: 'nc' }, 'קריאה')])), h('tbody', {}, rows)])]);
   }
 
   /* ================= חניכים ================= */
@@ -1414,7 +1451,7 @@ var App = (function () {
   function traineeCard(t, R, sen) {
     var ans = t.answers || {}, ok = t.status === 'approved', box = h('div');
     box.appendChild(h('a', { class: 'back', href: ok ? '#trainees' : '#requests' }, ['→ ', ok ? 'לרשימת החניכים' : 'לבקשות']));
-    box.appendChild(h('section', { class: 'card panel' }, [h('div', { class: 'tc-head' }, [
+    box.appendChild(h('section', { class: 'card pnl' }, [h('div', { class: 'tc-head' }, [
       h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
       h('div', {}, [h('h2', {}, t.name || 'ללא שם'), h('div', { class: 'tc-chips' }, [
         ans.team ? chip('צוות ' + ans.team) : null, ans.rank ? chip(ans.rank) : null, ans.age ? chip('גיל ' + ans.age) : null,
@@ -1462,6 +1499,10 @@ var App = (function () {
     }
     return out.reverse();
   }
+  function counts(n, unmarked, tail) {
+    return h('div', { class: 'cnt' }, [chip('נוכחות: ' + (n.present || 0), 'ok'), chip('איחורים: ' + (n.late || 0), n.late ? 'warn' : ''), chip('חיסורים: ' + (n.absent || 0), n.absent ? 'bad' : ''),
+      chip('מוצדקים: ' + (n.excused || 0), n.excused ? 'info' : ''), unmarked == null ? null : chip('בלי סימון: ' + unmarked), tail ? h('span', { class: 'muted small' }, tail) : null]);
+  }
   function sourceText(m) { return m ? (m.source === 'self' ? 'סימון עצמי לפי מיקום' : 'סומן על ידי הסגל') + (m.at ? ' · ' + App.fmtTime(m.at) : '') + (m.note ? ' · ' + m.note : '') : ''; }
   function attPanel(t) {
     var today = t.today_date, by = {}, c = C(), att = t.att || {};
@@ -1478,7 +1519,7 @@ var App = (function () {
     return panel('נוכחות', [
       h('div', { class: 'a-row', style: 'margin-bottom:12px' }, [h('div', { class: 'row-t' }, [h('b', {}, 'היום, ' + App.fmtDay(today)), h('small', {}, cur ? sourceText(cur) : (c && c.attendance.on ? stateText(c.attendance) : 'סימון ידני'))]),
         seg(cur && cur.status, 'd', function (next) { return markDay(t.enrollment_id, today, next); })]),
-      h('div', { class: 'cnt' }, [chip(att.present + ' נוכחות', 'ok'), chip(att.late + ' איחורים', att.late ? 'warn' : ''), chip(att.absent + ' חיסורים', att.absent ? 'bad' : ''), chip(att.excused + ' מוצדקים', att.excused ? 'info' : ''), h('span', { class: 'muted small' }, 'ב-30 הימים האחרונים')]),
+      counts(att, null, 'ב-30 הימים האחרונים'),
       days.length ? strip : null,
       days.length ? h('p', { class: 'f-help', style: 'margin:8px 0 0' }, 'לחיצה על יום פותחת עריכה שלו. אפשר לתקן עד 60 יום אחורה.') : null,
       (t.outside || []).length ? h('div', { class: 'note-box warn', style: 'margin-top:12px' }, [h('b', {}, 'ניסיונות סימון מחוץ לאזור הבסיס'), h('ul', {}, t.outside.slice(0, 8).map(function (o) { return h('li', {}, App.fmtDay(o.day, true) + ', ' + App.fmtTime(o.at)); }))]) : null,
@@ -1487,10 +1528,10 @@ var App = (function () {
   function examsPanel(t) {
     if (!(t.exams || []).length) return panel('מבחנים', [h('div', { class: 'empty' }, 'עוד אין מבחנים שנשמרו בחשבון.')]);
     return panel('מבחנים', [h('div', { class: 'scroll-x', style: 'box-shadow:none' }, h('table', { class: 'ex' }, [
-      h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן'), h('th', { class: 'num' }, 'אחרון'), h('th', { class: 'num' }, 'הטוב ביותר'), h('th', {}, 'מצב'), h('th', {}, 'תאריך')])),
+      h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
       h('tbody', {}, t.exams.map(function (x) {
-        return h('tr', {}, [h('td', {}, examTitle(x.exam_id)), h('td', { class: 'num' }, App.pct(x.score)), h('td', { class: 'num' }, App.pct(x.best)),
-          h('td', {}, chip(x.passed ? 'עבר/ה' : 'עוד לא', x.passed ? 'ok' : 'warn')), h('td', { class: 'muted small' }, App.fmtDay(dayNum(x.day)) || App.fmtStamp(x.updated_at))]);
+        return h('tr', {}, [h('td', {}, examTitle(x.exam_id)), h('td', { class: 'nc' }, App.pct(x.score)), h('td', { class: 'nc' }, App.pct(x.best)),
+          h('td', {}, chip(x.passed ? 'עבר/ה' : 'עוד לא', x.passed ? 'ok' : 'warn')), h('td', { class: 'muted small x' }, App.fmtDay(dayNum(x.day)) || App.fmtStamp(x.updated_at))]);
       }))]))]);
   }
   function progressPanel(t) {
@@ -1577,7 +1618,7 @@ var App = (function () {
   }
   function noteItem(t, n) {
     var today = t.today_date, expired = !!n.until && n.until < today;
-    var range = [n.from ? 'מ-' + App.fmtDay(n.from) : '', n.until ? 'עד ' + App.fmtDay(n.until) : ''].filter(Boolean).join(' ');
+    var range = n.from && n.from === n.until ? 'ליום ' + App.fmtDay(n.from) : [n.from ? 'מ-' + App.fmtDay(n.from) : '', n.until ? 'עד ' + App.fmtDay(n.until) : ''].filter(Boolean).join(' ');
     return h('div', { class: 'note' + (n.archived || expired ? ' old' : '') }, [
       h('div', { class: 'note-h' }, [chip(App.NOTE[n.kind], App.NOTE_CHIP[n.kind]), h('b', {}, n.title), range ? chip(range) : null, expired ? chip('פג תוקף') : null]),
       n.body ? h('p', {}, n.body) : null,
@@ -1615,6 +1656,10 @@ var App = (function () {
       if (!days.length) strip.appendChild(h('span', { class: 'muted small', style: 'flex:1;text-align:center' }, 'אין ימי קורס בשבועיים האלה'));
       strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': 'שבועיים קדימה', disabled: S.to >= today, onclick: function () { S.to = App.addDays(S.to, 14) > today ? today : App.addDays(S.to, 14); S.day = null; route(true); } }, '←'));
       box.appendChild(strip);
+      setTimeout(function () {
+        var on = strip.querySelector('.d[aria-pressed="true"]'); if (!on || !strip.isConnected) return;
+        strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
+      }, 0);
 
       var rows = R.rows.filter(function (x) { return !S.fCmd || (S.fCmd === '-' ? !x.commander_id : x.commander_id === S.fCmd); });
       if (cmds.length) {
@@ -1649,7 +1694,7 @@ var App = (function () {
       });
     }) : null;
     return panel(App.fmtDay(day, true), [
-      h('div', { class: 'cnt' }, [chip(n.present + ' נוכחים', 'ok'), chip(n.late + ' איחורים', n.late ? 'warn' : ''), chip(n.absent + ' חיסורים', n.absent ? 'bad' : ''), chip(n.excused + ' מוצדקים', n.excused ? 'info' : ''), chip(un.length + ' לא סומנו')]),
+      counts(n, un.length),
       list, bulk ? h('div', { class: 'u-acts', style: 'margin-top:12px' }, [bulk]) : null]);
   }
   var LETTER = { present: 'נ', late: 'א', absent: 'ח', excused: 'מ' };
@@ -1701,6 +1746,7 @@ var App = (function () {
     return Promise.all([load.requests(), load.roster()]).then(function (r) {
       var list = r[0], R = r[1], c = C(), open = list.filter(function (e) { return e.status === 'requested'; }), rest = list.filter(function (e) { return e.status !== 'requested'; });
       var box = h('div');
+      if (c.requested !== open.length) { c.requested = open.length; paintTabs(false); }
       box.appendChild(panel('ממתינות להחלטה', [open.length ? h('div', { class: 'rows' }, open.map(function (e) { return reqCard(e, R); }))
         : h('div', { class: 'empty' }, c.accepting ? 'אין בקשות שמחכות. בקשה חדשה תופיע כאן ברגע שתישלח מהאזור האישי.' : 'המחזור סגור כרגע לבקשות חדשות.')],
         'מי שמאושר/ת נכנס/ת לרשימת החניכים, ורואה את לוח הזמנים ואת סימון הנוכחות.'));
@@ -1810,7 +1856,8 @@ var App = (function () {
     var a = c.attendance, radius = inp('number', a.radius_m || 400, { min: 50, max: 5000, step: 50, inputmode: 'numeric', style: 'max-width:150px' });
     var lat = inp('text', '', { inputmode: 'decimal', dir: 'ltr', placeholder: 'קו רוחב', autocomplete: 'off' }), lng = inp('text', '', { inputmode: 'decimal', dir: 'ltr', placeholder: 'קו אורך', autocomplete: 'off' });
     function rad() { var r = Math.round(+radius.value); if (!(r >= 50 && r <= 5000)) { radius.setAttribute('aria-invalid', 'true'); radius.focus(); App.toast('הרדיוס צריך להיות בין 50 ל-5,000 מטר.', 'bad'); return 0; } return r; }
-    function send(la, ln, r) { return A.rpc('admin_set_area', { p_cohort: c.id, p_lat: la, p_lng: ln, p_radius_m: r }).then(function () { lat.value = lng.value = ''; App.toast('אזור הבסיס נקבע.', 'ok'); return again(ALL, true); }); }
+    function redo() { return refreshHome().then(function () { if (node.isConnected && C()) node.replaceWith(areaPanel(C())); }); }
+    function send(la, ln, r) { return A.rpc('admin_set_area', { p_cohort: c.id, p_lat: la, p_lng: ln, p_radius_m: r }).then(function () { lat.value = lng.value = ''; App.toast('אזור הבסיס נקבע.', 'ok'); return redo(); }); }
     var here = btn('לקבוע לפי המיקום שלי עכשיו', 'btn', function () {
       var r = rad(); if (!r) return;
       return getPosition().then(function (pos) {
@@ -1826,16 +1873,17 @@ var App = (function () {
       if (!(la >= -90 && la <= 90) || !(ln >= -180 && ln <= 180) || lat.value.trim() === '' || lng.value.trim() === '') return App.toast('צריך קו רוחב וקו אורך במעלות עשרוניות, למשל 32.1 ו-34.8.', 'bad');
       return send(la, ln, r);
     });
-    return panel('אזור הבסיס', [
+    var node = panel('אזור הבסיס', [
       h('p', { class: 'st-line' }, [a.area_set ? chip('הוגדר · רדיוס ' + a.radius_m + ' מ׳', 'ok') : chip('עוד לא הוגדר', 'bad'), a.area_set && a.area_set_at ? h('span', {}, 'נקבע ' + App.fmtStamp(a.area_set_at)) : null]),
       h('div', { class: 'f' }, [
         fr('רדיוס בדיקה, במטרים', radius, 'חניך/ה נחשב/ת באזור אם המיקום שלו/ה בתוך המעגל הזה סביב הנקודה. 300 עד 600 מטר מתאים לרוב הבסיסים.'),
         h('div', { class: 'f-actions' }, [here, a.area_set ? link('למחוק את האזור', function () {
-          return App.ask({ title: 'למחוק את אזור הבסיס?', text: 'בלי אזור אין סימון עצמי. הסגל ימשיך לסמן ידנית.', ok: 'למחוק' }).then(function (yes) { if (yes) return A.rpc('admin_clear_area', { p_cohort: c.id }).then(function () { App.toast('האזור נמחק.', 'ok'); return again(ALL, true); }); });
+          return App.ask({ title: 'למחוק את אזור הבסיס?', text: 'בלי אזור אין סימון עצמי. הסגל ימשיך לסמן ידנית.', ok: 'למחוק' }).then(function (yes) { if (yes) return A.rpc('admin_clear_area', { p_cohort: c.id }).then(function () { App.toast('האזור נמחק.', 'ok'); return redo(); }); });
         }, 'bad') : null]),
         h('details', {}, [h('summary', { class: 'muted small', style: 'cursor:pointer' }, 'או להזין קואורדינטות ידנית'), h('div', { class: 'f', style: 'margin-top:10px' }, [h('div', { class: 'f-two' }, [lat, lng]), h('div', { class: 'f-actions' }, [manual])])]),
         h('div', { class: 'note-box warn' }, [h('b', {}, 'איך המיקום נשמר: '), 'הנקודה נשמרת בשרת בלבד, באזור שאף מסך לא קורא ממנו. אי אפשר לצפות בה אחר כך, גם לא כמנהל/ת, והיא לא נשמרת בדפדפן. לפני שקובעים מיקום אמיתי של בסיס, כדאי לוודא מול קצין ביטחון המידע שזה מאושר.'])])],
       'הנקודה שלפיה נבדק "אני כאן". נשמרת רק התשובה, בפנים או בחוץ, אף פעם לא המיקום של החניך/ה.');
+    return node;
   }
   var F_TYPES = [['text', 'טקסט קצר'], ['textarea', 'טקסט ארוך'], ['number', 'מספר'], ['select', 'בחירה מרשימה']];
   function formEditor(key, title, lead, defs) {
@@ -1893,7 +1941,7 @@ var App = (function () {
       var saveC = btn('לשמור', 'btn', function () {
         if (name.value.trim().length < 2) { name.setAttribute('aria-invalid', 'true'); return name.focus(); }
         return A.rpc('admin_save_cohort', { p_id: c.id, p: { name: name.value.trim(), starts_on: from.value, ends_on: to.value, accepting: acc.input.checked } })
-          .then(function () { return A.rpc('staff_home'); }).then(function (hm) { S.home = hm; drop(ALL); frame(); App.toast('נשמר.', 'ok'); return route(true); });
+          .then(refreshHome).then(function () { App.toast('המחזור נשמר.', 'ok'); });
       });
       box.appendChild(panel('המחזור', [h('div', { class: 'f' }, [fr('שם המחזור', name), h('div', { class: 'f-two' }, [fr('תאריך התחלה', from), fr('תאריך סיום', to)]), acc.node, h('div', { class: 'f-actions' }, [saveC])])]));
 
@@ -1905,7 +1953,7 @@ var App = (function () {
         var picked = [].filter.call(days.querySelectorAll('input'), function (x) { return x.checked; }).map(function (x) { return +x.value; });
         if (!t1.value || !t2.value) return App.toast('צריך שעת פתיחה ושעת סגירה.', 'bad');
         return A.rpc('admin_save_cohort', { p_id: c.id, p: { attendance_on: on.input.checked, days: picked, from: t1.value, until: t2.value, late_until: t3.value } })
-          .then(function () { App.toast('נשמר.', 'ok'); return again(ALL, true); });
+          .then(refreshHome).then(function () { App.toast('הגדרות הנוכחות נשמרו.', 'ok'); });
       });
       box.appendChild(panel('נוכחות', [h('div', { class: 'f' }, [on.node, fr('ימי הקורס', days),
         h('div', { class: 'f-two' }, [fr('הסימון נפתח ב-', t1), fr('נוכחות בזמן עד', t2)]), fr('אחרי זה נרשם איחור, עד', t3, 'אחרי השעה הזו החלון נסגר, ורק הסגל מסמן. אפשר להשאיר ריק: בלי איחורים.'),
@@ -1914,7 +1962,7 @@ var App = (function () {
 
       /* registration */
       var mode = h('select', { class: 'in' }, [['open', 'פתוחה: כל מי שנכנס עם Google וממלא את הטופס'], ['approval', 'באישור: נרשמים, ומנהל/ת מאשר/ת כל אחד'], ['invite', 'בהזמנה בלבד: רק כתובות שהוזמנו מראש']].map(function (o) { return h('option', { value: o[0], selected: ST.registration_mode === o[0] }, o[1]); }));
-      mode.addEventListener('change', function () { App.run(mode, function () { return A.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: mode.value }).then(function () { App.toast('מצב ההרשמה עודכן.', 'ok'); return again(/^settings$/, true); }); }); });
+      mode.addEventListener('change', function () { App.run(mode, function () { return A.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: mode.value }).then(function () { drop(/^settings$/); App.toast('מצב ההרשמה עודכן.', 'ok'); }); }); });
       box.appendChild(panel('הרשמה לקמפוס', [fr('מי יכול להירשם', mode, 'הרשמה לקמפוס לא נותנת גישה לקורס הפרונטלי. לשם צריך בקשה שהסגל מאשר.')]));
       box.appendChild(formEditor('form:profile', 'טופס ההרשמה לקמפוס', 'השדות שמופיעים אחרי שם וטלפון. שינוי חל על מי שנרשם או מעדכן פרטים מעכשיו.', ST['form:profile']));
       box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף. הסרת שדה לא מוחקת תשובות שכבר ניתנו.', ST['form:enroll']));

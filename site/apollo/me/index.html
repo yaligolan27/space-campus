@@ -610,6 +610,16 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 /* phones: the gate card is full width and taller than the screen, so the photo credit goes below it instead of over it */
 @media (max-width:700px){.gate-credit{position:static;margin-top:-6px}}
 
+/* attendance + account entries on the course-system home */
+.gate-att{background:rgba(102,220,158,.07);box-shadow:inset 0 0 0 1px rgba(102,220,158,.4)}
+.gate-att:hover{background:rgba(102,220,158,.14);box-shadow:inset 0 0 0 1px rgba(102,220,158,.8)}
+.gate-att .gp-ic{color:var(--ok);background:rgba(102,220,158,.14)}
+.gate-acct{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.gate-acct:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(244,199,103,.6)}
+.gate-acct .gp-ic{color:var(--text);background:rgba(255,255,255,.1)}
+.gate-staff{font-size:14px;color:var(--ink-2);border-bottom-color:rgba(255,255,255,.2)}
+.gate.open>.gate-staff{animation-delay:.78s}
+
 /* ---------- progress page ("ההתקדמות שלי", campus/me.js) ----------
    Understanding levels use one gold ordinal ramp (validated: monotone lightness, visible steps, the dimmest step clears 2:1
    against the card surface). Dark mode: dim -> bright. Light mode: its own steps, light -> dark. */
@@ -2547,9 +2557,15 @@ window.Campus = (function () {
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
     root.appendChild(how);
-    root.appendChild(el('div', { class: 'me-foot' }, [VIEW ? null : (window.CampusAuth && CampusAuth.hint()
+    root.appendChild(el('div', { class: 'me-foot' }, [VIEW ? null : (signedIn()
         ? el('p', {}, 'ההתקדמות נשמרת בחשבון שלך בקמפוס ועוברת איתך בין מכשירים. מפקדי הקורס שלך רואים ציונים והתקדמות.')
         : el('p', {}, ['ההתקדמות נשמרת בדפדפן הזה. ', el('a', { href: '../../account/index.html' }, 'כניסה לקמפוס'), ' שומרת אותה בחשבון ומעבירה אותה בין מכשירים.'])), VIEW ? null : exp]));
+  }
+
+  /* Is this browser signed in to the campus? (campus/auth.js loads after this script, so read what it keeps here) */
+  function signedIn() {
+    try { for (var i = 0; i < localStorage.length; i++) if (/^sb-[a-z0-9]+-auth-token$/.test(localStorage.key(i) || '')) return true; } catch (e) { /* private mode */ }
+    return false;
   }
 
   draw();

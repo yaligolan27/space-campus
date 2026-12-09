@@ -98,7 +98,8 @@
           saveMeta(m);
           if (restored && (first || switched)) {
             /* progress arrived from the account after the page was drawn: show it (once) */
-            try { if (!sessionStorage.getItem('campus-sync-reload')) { sessionStorage.setItem('campus-sync-reload', '1'); location.reload(); } } catch (e) { /* ignore */ }
+            /* not on the account pages: they show no progress, and a form may be half filled */
+            try { if (!sessionStorage.getItem('campus-sync-reload') && !document.body.classList.contains('app-page')) { sessionStorage.setItem('campus-sync-reload', '1'); location.reload(); } } catch (e) { /* ignore */ }
           }
         });
       });

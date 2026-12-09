@@ -220,7 +220,7 @@ select t.ok(jsonb_array_length(campus.staff_roster(:c1) -> 'trainees') = 3 and j
 select t.ok(t.state($$select campus.staff_roster('c1000000-0000-0000-0000-000000000002')$$) = '42501', 'סגל בכיר לא רואה חניכים של מחזור אחר');
 select t.ok((select count(*) = 4 from campus.profiles), 'סגל בכיר רואה את הפרופיל שלו ושל חניכי המחזור שלו בלבד');
 select t.ok(t.state($$select campus.admin_users()$$) = '42501' and t.state($$select campus.admin_settings()$$) = '42501'
-            and t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 32, 34.8, 300)$$) = '42501'
+            and t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 2.7183, 3.1416, 300)$$) = '42501'
             and t.state($$select campus.admin_save_cohort('c1000000-0000-0000-0000-000000000001', '{"accepting":false}')$$) = '42501'
             and t.state($$select campus.admin_remove_staff('c1000000-0000-0000-0000-000000000001', t.u('cmda'))$$) = '42501'
             and t.state($$select campus.admin_set_user(t.u('t1'), 'blocked')$$) = '42501', 'סגל בכיר אינו מנהל: לא סגל, לא הגדרות, לא משתמשים');
@@ -324,7 +324,7 @@ update campus.cohorts set attendance_on = false where id = :c1;
 select t.ok(campus_private.checkin_state(:c1) = 'off', 'נוכחות כבויה במחזור');
 
 select t.login(t.u('t1'));
-select t.ok(campus.check_in(32.0, 34.8, 20) ->> 'result' = 'off', 'כשהנוכחות כבויה אין סימון');
+select t.ok(campus.check_in(2.7183, 3.1416, 20) ->> 'result' = 'off', 'כשהנוכחות כבויה אין סימון');
 reset role;
 select t.login(t.u('yahli'));
 select t.ok((campus.admin_save_cohort(:c1, '{"attendance_on":true,"days":[0,1,2,3,4,5,6],"from":"00:00","until":"23:59:59.999","late_until":"","starts_on":"","ends_on":""}') ->> 'ok')::boolean, 'מנהל מפעיל נוכחות וקובע חלון');
@@ -336,60 +336,60 @@ reset role;
 
 -- ===================== נוכחות: סימון עצמי לפי מיקום =====================
 select t.login(t.u('t2'));
-select t.ok(campus.check_in(32.0, 34.8, 20) ->> 'result' = 'consent_required', 'בלי הסכמה לבדיקת מיקום אין סימון עצמי');
+select t.ok(campus.check_in(2.7183, 3.1416, 20) ->> 'result' = 'consent_required', 'בלי הסכמה לבדיקת מיקום אין סימון עצמי');
 select t.ok((campus.set_location_consent(t.e('t2'), true) -> 'enrollments' -> 0 ->> 'location_consent')::boolean, 'החניך נותן הסכמה');
 select t.ok(t.state($$select campus.set_location_consent(t.e('t1'), false)$$) = 'P0002', 'אי אפשר לשנות הסכמה של מישהו אחר');
-select t.ok(campus.check_in(32.0, 34.8, 20) ->> 'result' = 'no_area', 'כל עוד לא הוגדר אזור בסיס אין סימון עצמי');
+select t.ok(campus.check_in(2.7183, 3.1416, 20) ->> 'result' = 'no_area', 'כל עוד לא הוגדר אזור בסיס אין סימון עצמי');
 reset role;
 select t.login(t.u('cmda'));
-select t.ok(t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 32.0, 34.8, 300)$$) = '42501', 'מפקד אישי לא קובע את אזור הבסיס');
+select t.ok(t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 2.7183, 3.1416, 300)$$) = '42501', 'מפקד אישי לא קובע את אזור הבסיס');
 reset role;
 select t.login(t.u('yahli'));
-select t.ok(t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 32.0, 34.8, 10)$$) = '22023', 'רדיוס קטן מדי נדחה');
-select t.ok(t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 132.0, 34.8, 300)$$) = '22023', 'קו רוחב לא אפשרי נדחה');
-select t.ok((campus.admin_set_area(:c1, 32.0, 34.8, 300) ->> 'ok')::boolean, 'מנהל קובע את אזור הבסיס');
+select t.ok(t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 2.7183, 3.1416, 10)$$) = '22023', 'רדיוס קטן מדי נדחה');
+select t.ok(t.state($$select campus.admin_set_area('c1000000-0000-0000-0000-000000000001', 132.0, 3.1416, 300)$$) = '22023', 'קו רוחב לא אפשרי נדחה');
+select t.ok((campus.admin_set_area(:c1, 2.7183, 3.1416, 300) ->> 'ok')::boolean, 'מנהל קובע את אזור הבסיס');
 select t.ok((campus.staff_home() -> 'cohorts' @> '[{"attendance":{"area_set":true,"radius_m":300}}]'::jsonb), 'המערכת יודעת שהוגדר אזור ומה הרדיוס');
-select t.ok(campus.staff_home()::text not like '%34.8%' and campus.staff_team(:c1)::text not like '%34.8%' and campus.admin_settings()::text not like '%34.8%'
-            and campus.staff_roster(:c1)::text not like '%34.8%', 'אף קריאה לא מחזירה את מיקום הבסיס, גם לא למנהל');
+select t.ok(campus.staff_home()::text not like '%3.1416%' and campus.staff_team(:c1)::text not like '%3.1416%' and campus.admin_settings()::text not like '%3.1416%'
+            and campus.staff_roster(:c1)::text not like '%3.1416%', 'אף קריאה לא מחזירה את מיקום הבסיס, גם לא למנהל');
 select t.ok(t.denied($$select * from campus_private.geofences$$), 'גם מנהל לא קורא את טבלת האזור דרך ה-API');
 reset role;
 
 select t.login(t.u('t1'));
 select t.ok(campus.my_attendance() ->> 'state' = 'open' and (campus.my_attendance() ->> 'area_set')::boolean and (campus.my_attendance() ->> 'consent')::boolean
             and campus.my_attendance() -> 'mark' = 'null'::jsonb, 'החניכה רואה שהחלון פתוח ושעוד לא סימנה');
-select t.ok(campus.check_in(31.0, 34.8, 20) ->> 'result' = 'outside', 'סימון מחוץ לאזור הבסיס לא נספר כנוכחות');
-select t.ok(campus.check_in(32.0, 34.8, 900) ->> 'result' = 'low_accuracy', 'מיקום לא מדויק לא מתקבל');
-select t.ok(campus.check_in(32.0, 34.8, null) ->> 'result' = 'low_accuracy', 'מיקום בלי נתון דיוק לא מתקבל');
-select t.ok(t.state($$select campus.check_in(132.0, 34.8, 10)$$) = '22023', 'מיקום לא אפשרי נדחה');
-select t.ok(campus.check_in(32.004, 34.8, 200) ->> 'result' = 'outside', 'דיוק נמוך לא מרחיב את האזור ביותר מ-75 מטר');
-select t.ok(campus.check_in(32.003, 34.8, 50) ->> 'result' = 'marked', 'סימון בתוך האזור (כולל מרווח הדיוק) נרשם כנוכחות');
-select t.ok(campus.check_in(31.0, 34.8, 20) ->> 'result' = 'already', 'אחרי שסומן, אין סימון נוסף באותו יום');
+select t.ok(campus.check_in(1.7183, 3.1416, 20) ->> 'result' = 'outside', 'סימון מחוץ לאזור הבסיס לא נספר כנוכחות');
+select t.ok(campus.check_in(2.7183, 3.1416, 900) ->> 'result' = 'low_accuracy', 'מיקום לא מדויק לא מתקבל');
+select t.ok(campus.check_in(2.7183, 3.1416, null) ->> 'result' = 'low_accuracy', 'מיקום בלי נתון דיוק לא מתקבל');
+select t.ok(t.state($$select campus.check_in(132.0, 3.1416, 10)$$) = '22023', 'מיקום לא אפשרי נדחה');
+select t.ok(campus.check_in(2.7223, 3.1416, 200) ->> 'result' = 'outside', 'דיוק נמוך לא מרחיב את האזור ביותר מ-75 מטר');
+select t.ok(campus.check_in(2.7213, 3.1416, 50) ->> 'result' = 'marked', 'סימון בתוך האזור (כולל מרווח הדיוק) נרשם כנוכחות');
+select t.ok(campus.check_in(1.7183, 3.1416, 20) ->> 'result' = 'already', 'אחרי שסומן, אין סימון נוסף באותו יום');
 select t.ok(campus.my_attendance() -> 'mark' ->> 'status' = 'present' and campus.my_attendance() -> 'mark' ->> 'source' = 'self'
             and (campus.my_attendance() ->> 'tries_today')::int = 5 and jsonb_array_length(campus.my_attendance() -> 'days') = 1, 'החניכה רואה שהיא מסומנת כנוכחת');
-select t.ok(campus.my_attendance()::text not like '%34.8%' and campus.me()::text not like '%34.8%', 'מיקום הבסיס לא מגיע לחניכה');
+select t.ok(campus.my_attendance()::text not like '%3.1416%' and campus.me()::text not like '%3.1416%', 'מיקום הבסיס לא מגיע לחניכה');
 select t.ok(t.denied($$insert into campus.attendance (enrollment_id, day, status, source) values (t.e('t1'), t.today() - 1, 'present', 'self')$$), 'חניכה לא יכולה לכתוב נוכחות ישירות');
 select t.ok(t.denied($$select * from campus.attendance$$) and t.denied($$select * from campus.checkin_attempts$$) and t.denied($$select * from campus_private.geofences$$), 'טבלאות הנוכחות והאזור חסומות לקריאה ישירה');
 reset role;
 select t.ok((select count(*) = 0 from information_schema.columns
               where table_schema = 'campus' and table_name in ('attendance', 'checkin_attempts', 'enrollments', 'profiles')
                 and (column_name ~ '(^|_)(lat|lng|lon|latitude|longitude|location|coords?|position)($|_)') and column_name <> 'location_consent_at'), 'אין אף עמודה ששומרת מיקום של חניך');
-select t.ok((select count(*) = 0 from campus.audit_log where details::text like '%34.8%' or details::text like '%32.0%'), 'גם יומן הביקורת לא מכיל קואורדינטות');
+select t.ok((select count(*) = 0 from campus.audit_log where details::text like '%3.1416%' or details::text like '%2.718%'), 'גם יומן הביקורת לא מכיל קואורדינטות');
 select t.ok((select count(*) = 1 and bool_and(details ->> 'radius_m' = '300') from campus.audit_log where action = 'area_set'), 'קביעת האזור נרשמת ביומן עם הרדיוס בלבד');
 
 -- יותר מדי ניסיונות
 select t.login(t.u('t2'));
-select count(campus.check_in(31.0, 34.8, 10)) from generate_series(1, 12);
-select t.ok(campus.check_in(32.0, 34.8, 10) ->> 'result' = 'too_many', 'אחרי 12 ניסיונות ביום הסימון העצמי ננעל');
+select count(campus.check_in(1.7183, 3.1416, 10)) from generate_series(1, 12);
+select t.ok(campus.check_in(2.7183, 3.1416, 10) ->> 'result' = 'too_many', 'אחרי 12 ניסיונות ביום הסימון העצמי ננעל');
 reset role;
 
 -- איחור וסגירה (החלון הרגיל הסתיים שנייה אחרי חצות)
 update campus.cohorts set checkin_until = '00:00:01', late_until = '23:59:59.999' where id = :c1;
 select t.login(t.u('t3'));
-select t.ok(campus.check_in(32.0, 34.8, 15) ->> 'status' = 'late', 'סימון אחרי שעת ההתייצבות נרשם כאיחור');
+select t.ok(campus.check_in(2.7183, 3.1416, 15) ->> 'status' = 'late', 'סימון אחרי שעת ההתייצבות נרשם כאיחור');
 reset role;
 update campus.cohorts set late_until = null where id = :c1;
 select t.login(t.u('t2'));
-select t.ok(campus.check_in(32.0, 34.8, 15) ->> 'result' = 'closed', 'אחרי סגירת החלון אין סימון עצמי');
+select t.ok(campus.check_in(2.7183, 3.1416, 15) ->> 'result' = 'closed', 'אחרי סגירת החלון אין סימון עצמי');
 reset role;
 
 -- ===================== נוכחות: סימון ידני ולוח הנוכחות =====================
@@ -490,7 +490,7 @@ reset role;
 select t.login(t.u('t2'));
 select t.ok(not (campus.course_access() ->> 'member')::boolean and campus.me() -> 'enrollments' -> 0 ->> 'status' = 'removed', 'חניך שהוצא כבר לא שייך לקורס');
 select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{"team":"אלפא","track":"א"}')$$) = '42501', 'חניך שהוצא לא יכול לבקש שוב בעצמו');
-select t.ok(campus.check_in(32.0, 34.8, 10) ->> 'result' = 'not_enrolled', 'חניך שהוצא לא מסמן נוכחות');
+select t.ok(campus.check_in(2.7183, 3.1416, 10) ->> 'result' = 'not_enrolled', 'חניך שהוצא לא מסמן נוכחות');
 reset role;
 select t.login(t.u('lead'));
 select t.ok((campus.staff_remove(t.e('t2'), null, true) ->> 'ok')::boolean and t.q($$select status = 'approved' from campus.enrollments where id = t.e('t2')$$), 'אפשר להחזיר חניך שהוצא');

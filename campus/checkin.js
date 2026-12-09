@@ -19,7 +19,7 @@
   }
   function btn(label, cls, fn) { var b = h('button', { class: 'btn ' + (cls || ''), type: 'button' }, label); b.addEventListener('click', function () { fn(b); }); return b; }
   function card(title, text, acts) {
-    return h('section', { class: 'card panel' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), acts && acts.length ? h('div', { class: 'f-actions' }, acts) : null]);
+    return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), acts && acts.length ? h('div', { class: 'f-actions' }, acts) : null]);
   }
 
   function draw() {
@@ -88,7 +88,7 @@
         App.run(b, function () { return A.rpc('set_location_consent', { p_enrollment: AT.enrollment_id, p_on: true }).then(function () { AT.consent = true; draw(); }); });
       }));
     } else {
-      state(AT.state === 'late' ? 'הגעת? מסמנים' : 'בוקר טוב');
+      state(AT.state === 'late' ? 'מסמנים, באיחור' : 'מסמנים נוכחות');
       say(AT.state === 'late' ? 'שעת ההתייצבות (' + w.until + ') עברה, ולכן הסימון יירשם כאיחור. אפשר לסמן עד ' + w.late_until + '.' : 'אפשר לסמן עד ' + w.until + (w.late_until ? ', ועם איחור עד ' + w.late_until : '') + '.');
       var b = h('button', { class: 'btn ci-btn', type: 'button' }, 'אני כאן');
       b.addEventListener('click', function () { checkIn(b); });
@@ -118,12 +118,12 @@
       });
       kids.push(h('p', { class: 'small', style: 'margin:12px 0 0' }, off));
     }
-    return h('details', { class: 'card panel' }, kids);
+    return h('details', { class: 'card pnl' }, kids);
   }
 
   function history() {
     var days = AT.days || [];
-    return h('section', { class: 'card panel' }, [
+    return h('section', { class: 'card pnl' }, [
       h('h2', {}, 'הנוכחות שלי'), h('p', { class: 'lead' }, '30 הימים האחרונים.'),
       days.length ? h('div', { class: 'hist', role: 'list' }, days.map(function (d) {
         return h('span', { class: d.status, role: 'listitem', title: App.ATT[d.status] }, [h('i', { 'aria-hidden': 'true' }), App.fmtDay(d.day), h('b', {}, App.ATT[d.status])]);
