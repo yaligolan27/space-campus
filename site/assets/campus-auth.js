@@ -32,10 +32,34 @@
       document.head.appendChild(sc);
     }).then(function () {
       sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      watchErrors(sb);
       return sb;
     });
     ready.catch(function () { ready = null; });
     return ready;
+  }
+
+  /* Faults on the site reach the dashboard's error log (admin/report-errors.js -> campus.log_client_error).
+     Loaded only once a client exists, i.e. for a signed-in browser; a visitor never downloads it. Never blocks the page. */
+  function watchErrors(c) {
+    function go() { try { window.CampusErrors.start(c); } catch (e) { /* reporting must never break a page */ } }
+    if (window.CampusErrors) return go();
+    var sc = document.createElement('script');
+    sc.src = ROOT + 'admin/report-errors.js'; sc.async = true;
+    sc.onload = go;
+    document.head.appendChild(sc);
+  }
+  /* A database call that failed for a reason the person could not have caused (a missing function, a server fault, a timeout)
+     is worth a line in the log. Wrong input and "not allowed" are normal answers and are not reported.
+     Only the function's name and the error code are sent, never the arguments. */
+  function unexpected(e) {
+    var code = String((e && e.code) || '');
+    if (code === '42501' || code === 'PGRST301') return false;
+    return /^(PGRST|42|XX|53|54|57|08|0A|3F|3D)/.test(code);
+  }
+  function noteFailure(fn, e) {
+    if (!window.CampusErrors || !unexpected(e)) return;
+    window.CampusErrors.report('campus.' + fn + ': ' + String((e && e.message) || 'error').slice(0, 300), { source: 'api', context: { fn: fn, code: String(e.code || '') } });
   }
 
   /* The current sign-in, or null. Does not touch the network when this browser never signed in. */
@@ -83,7 +107,7 @@
   /* Calls campus.<fn>(args) as the signed-in person. Rejects with an Error that has .code and a Hebrew .text. */
   function rpc(fn, args) {
     return client().then(function (c) { return c.schema('campus').rpc(fn, args || {}); }).then(function (r) {
-      if (r.error) throw fail(r.error);
+      if (r.error) { noteFailure(fn, r.error); throw fail(r.error); }
       return r.data;
     }, function (e) { throw fail(e); });
   }

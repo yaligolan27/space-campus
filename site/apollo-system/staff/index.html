@@ -1875,8 +1875,10 @@ var App = (function () {
       var n = t.n ? +t.n() || 0 : 0;
       tabsEl.appendChild(h('a', { class: 'tab', href: '#' + t.id, 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n', title: n + ' ממתינים' }, n) : null]));
     });
-    /* admins only: the developers' dashboard (usage, course statistics, health, site errors), a separate page */
-    if (admin()) tabsEl.appendChild(h('a', { class: 'tab', href: SITE + 'admin/index.html' }, 'לוח בקרה'));
+    /* the dashboard is a separate page with the same sign-in. Admins get all of it (usage, course statistics, health, site errors);
+       a lead or a commander gets its course statistics screen only, for the same people they can see here
+       (campus.staff_course_stats). It opens on the cohort chosen here (LS_COHORT). */
+    tabsEl.appendChild(h('a', { class: 'tab', href: SITE + 'admin/index.html' + (admin() ? '' : '#course') }, admin() ? 'לוח בקרה' : 'סטטיסטיקת הקורס'));
     var cur = tabsEl.querySelector('[aria-current]');
     if (show && cur) tabsEl.scrollLeft = cur.offsetLeft - tabsEl.clientWidth + cur.offsetWidth + 60;
   }

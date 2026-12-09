@@ -80,6 +80,8 @@
 | סגל | `staff_home`, `staff_roster`, `staff_requests`, `staff_trainee`, `staff_trainee_state`, `staff_decide`, `staff_assign`, `staff_update_answers`, `staff_remove`, `staff_save_note`, `staff_archive_note`, `staff_mark_attendance`, `staff_attendance`, `staff_team` |
 | מנהל | `admin_set_staff`, `admin_remove_staff`, `admin_save_cohort`, `admin_set_area`, `admin_clear_area`, `admin_users`, `admin_set_user`, `admin_add_admin`, `admin_settings`, `admin_set_setting` |
 
+[לוח הבקרה](admin-dashboard.md) (`/admin/`) מחובר לאותם תפקידים: מנהל רואה את כולו, וסגל בכיר ומפקד אישי רואים בו את סטטיסטיקת הקורס של החניכים שהם רואים כאן (`campus.staff_course_stats`). הלשונית האחרונה במערכת המפקדים מובילה אליו, והוא מקשר חזרה לרשימת החניכים, לבקשות ולמשתמשים.
+
 תפקידים: `profiles.role = 'admin'` הוא מנהל. תפקיד סגל הוא לכל מחזור, בטבלה `course_staff` (`lead` או `commander`). מפקד אישי של חניך: `enrollments.commander_id`. התפקיד הגלובלי `instructor` כבר לא נותן גישה לנתונים של אחרים.
 
 שדות הטפסים הם הגדרה ולא קוד: `form:profile` ו-`form:enroll` בטבלה `settings`, ונערכים במסך ההגדרות. התשובות מנוקות בשרת לפי ההגדרה (רק שדות מוכרים, אורכים מוגבלים).
