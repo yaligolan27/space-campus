@@ -57,7 +57,9 @@
 2. ב-Supabase: **Edge Functions > Secrets > Add secret**: שם `ANTHROPIC_API_KEY`, ערך המפתח. לא בצ'אט, לא בקוד.
 3. זהו. השירות כבר פרוס; תוך דקה העמוד מראה "ריקי מחוברת".
 
-פריסה מחדש אחרי שינוי בקוד השירות: `supabase functions deploy riki --no-verify-jwt` (או דרך Supabase MCP).
+השירות יושב בפרויקט `campus-backend` (`nnwacphiiwauzytzhsgw`), בכתובת `https://nnwacphiiwauzytzhsgw.supabase.co/functions/v1/riki`.
+
+פריסה מחדש אחרי שינוי בקוד השירות: `supabase functions deploy riki --no-verify-jwt`, או דרך Supabase MCP עם שני הקבצים `index.ts` ו-`logic.ts` ו-verify_jwt=false. הפריסה הראשונה בפרויקט (9 בדצמבר 2026) היא קובץ index.ts של שורה אחת שמייבא את `supabase/functions/riki/index.ts` מ-GitHub בגרסה נעולה (commit 5ed5cfd), כך שרץ בדיוק הקוד שבריפו. פריסה רגילה של שני הקבצים מחליפה אותו.
 
 ### סודות והגדרות
 

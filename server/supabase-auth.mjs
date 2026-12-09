@@ -11,8 +11,8 @@
 import { createHash, createPublicKey, verify as cryptoVerify } from 'node:crypto';
 
 export const DEFAULT_BACKEND = {
-  url: 'https://blaeobghxnefgienrvgw.supabase.co',
-  key: 'sb_publishable_6ljLG3UGzg2kwRi16kScWQ_LqT11eWX',
+  url: 'https://nnwacphiiwauzytzhsgw.supabase.co',
+  key: 'sb_publishable_P1YsJIn9BmSV8Zi4d2Zv5w_-0wGLP8R',
 };
 
 const KEYS_TTL_MS = 10 * 60000;

@@ -2,6 +2,8 @@
 
 # הגדרות חד-פעמיות: Google ולוח הבקרה של Supabase
 
+כל הצעדים כאן הם על פרויקט ה-Supabase של הקמפוס: `campus-backend` (`nnwacphiiwauzytzhsgw`). מ-9 בדצמבר 2026 הקמפוס כבר לא יושב בפרויקט `space-campus` הישן, שמשותף עם מערכת ה-OSINT.
+
 את הצעדים האלה רק בעל החשבון יכול לבצע, כי הם כוללים מפתח סודי. הם לוקחים כרבע שעה.
 
 ## א. ב-Google Cloud: יצירת "מפתח התחברות"
@@ -11,7 +13,7 @@
 3. APIs & Services → Credentials → Create Credentials → OAuth client ID.
 4. Application type: Web application.
 5. תחת Authorized redirect URIs מוסיפים בדיוק את הכתובת:
-   `https://blaeobghxnefgienrvgw.supabase.co/auth/v1/callback`
+   `https://nnwacphiiwauzytzhsgw.supabase.co/auth/v1/callback`
 6. לוחצים Create. מופיעים שני ערכים: Client ID ו-Client secret. משאירים את החלון פתוח.
 
 ## ב. ב-Supabase: הפעלת Google
@@ -35,8 +37,9 @@ Project Settings → Data API → Exposed schemas: מוסיפים `campus` וש�
 
 ## ד. ב-GitHub: סוד לפריסה ולגיבוי
 
-1. ב-Supabase לוחצים Connect (למעלה), בוחרים Session pooler ומעתיקים את הכתובת. מחליפים בה את `[YOUR-PASSWORD]` בסיסמת בסיס הנתונים.
-2. ב-GitHub: Settings → Secrets and variables → Actions → New repository secret. שם: `SUPABASE_DB_URL`. ערך: הכתובת.
+1. את סיסמת בסיס הנתונים של הפרויקט `campus-backend` אף אחד לא יודע (Claude פתח אותו). קובעים אחת חדשה: Project Settings → Database → Reset database password, ושומרים אותה אצלכם.
+2. ב-Supabase לוחצים Connect (למעלה), בוחרים Session pooler ומעתיקים את הכתובת. מחליפים בה את `[YOUR-PASSWORD]` בסיסמה.
+3. ב-GitHub: Settings → Secrets and variables → Actions. אם כבר יש סוד בשם `SUPABASE_DB_URL`, מעדכנים אותו לכתובת החדשה (הוא מצביע על הפרויקט הישן). אם אין, New repository secret, שם `SUPABASE_DB_URL`, ערך הכתובת.
 
 מהרגע הזה מיגרציות עולות לבד אחרי מיזוג, והגיבוי השבועי רץ.
 
