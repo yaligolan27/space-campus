@@ -13,6 +13,8 @@
   'use strict';
   var M = window.ME, raw = Campus.raw, R = window.CampusReview || null;
   function el(t, a, k) { return Campus.el(t, a, k == null ? k : [].concat(k).filter(function (x) { return x != null && x !== false && x !== ''; })); }
+  var VIEW = Campus.view;                                            /* a commander looking at a trainee's progress: read only */
+  if (!VIEW && /[?&]view=1(&|$)/.test(location.search)) { location.replace('../../apollo-system/staff/index.html'); return; }
   Campus.boot({ meta: { id: 'me-' + M.id, course_id: M.id }, questions: {} });
   var root = document.getElementById('me'), tip = document.getElementById('tip'), T = Campus.today();
   var DAYS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'], DAYN = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -244,6 +246,13 @@
 
   function draw() {
     root.innerHTML = '';
+    if (VIEW) {
+      var when = VIEW.at ? new Date(VIEW.at) : null;
+      root.appendChild(el('div', { class: 'view-banner', role: 'status' }, [
+        el('span', {}, ['צפייה בהתקדמות של ', el('b', {}, VIEW.name || 'חניך'), ' · קריאה בלבד',
+          when && !isNaN(when) ? el('small', {}, 'סונכרן לאחרונה ב-' + when.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + ' ' + when.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })) : el('small', {}, 'עוד לא סונכרן מהמכשיר של החניך')]),
+        el('a', { class: 'btn ghost sm', href: VIEW.back || '../../apollo-system/staff/index.html' }, 'חזרה למערכת המפקדים')]));
+    }
     var ns = nextStep();
     /* hero */
     var lead = anything
@@ -252,7 +261,7 @@
     root.appendChild(el('section', { class: 'me-hero card' }, [
       el('div', { class: 'me-id' }, [
         el('div', { class: 'ava', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 32"><path d="M16 3 L17.4 14.6 L29 16 L17.4 17.4 L16 29 L14.6 17.4 L3 16 L14.6 14.6 Z"/></svg>' }),
-        el('div', { class: 'me-id-t' }, [el('p', { class: 'eyebrow' }, M.name), el('h1', {}, 'ההתקדמות שלי'), el('p', { class: 'me-lead' }, lead)])
+        el('div', { class: 'me-id-t' }, [el('p', { class: 'eyebrow' }, M.name), el('h1', {}, VIEW ? 'ההתקדמות של ' + (VIEW.name || 'החניך') : 'ההתקדמות שלי'), el('p', { class: 'me-lead' }, lead)])
       ]),
       el('div', { class: 'ring', style: '--p:' + (nTopics ? nPassed / nTopics * 100 : 0), role: 'img', 'aria-label': nPassed + ' מתוך ' + nTopics + ' נושאים עברו' }, [
         el('span', { class: 'rl' }, [el('b', {}, [String(nPassed), el('i', {}, '/' + nTopics)]), el('small', {}, 'נושאים שעברת')])
@@ -511,7 +520,15 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
     root.appendChild(how);
-    root.appendChild(el('div', { class: 'me-foot' }, [el('p', {}, 'ההתקדמות נשמרת בדפדפן הזה בלבד. בהמשך, עם התחברות לחשבון, היא תישמר בחשבון ותעבור איתך בין מכשירים.'), exp]));
+    root.appendChild(el('div', { class: 'me-foot' }, [VIEW ? null : (signedIn()
+        ? el('p', {}, 'ההתקדמות נשמרת בחשבון שלך בקמפוס ועוברת איתך בין מכשירים. מפקדי הקורס שלך רואים ציונים והתקדמות.')
+        : el('p', {}, ['ההתקדמות נשמרת בדפדפן הזה. ', el('a', { href: '../../account/index.html' }, 'כניסה לקמפוס'), ' שומרת אותה בחשבון ומעבירה אותה בין מכשירים.'])), VIEW ? null : exp]));
+  }
+
+  /* Is this browser signed in to the campus? (campus/auth.js loads after this script, so read what it keeps here) */
+  function signedIn() {
+    try { for (var i = 0; i < localStorage.length; i++) if (/^sb-[a-z0-9]+-auth-token$/.test(localStorage.key(i) || '')) return true; } catch (e) { /* private mode */ }
+    return false;
   }
 
   draw();

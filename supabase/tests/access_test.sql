@@ -1,5 +1,5 @@
 -- בדיקות הרשאה: רצות ב-CI אחרי כל המיגרציות. כל כישלון עוצר את הבדיקה עם שגיאה.
--- משתמשים: admin (מוזמן כמנהל), teacher (מדריך), alice + bob (חניכים), eve (לא מוזמנת).
+-- משתמשים: admin (מוזמן כמנהל), teacher (מדריך, ובהמשך סגל בכיר של המחזור), alice + bob (חניכים), eve (לא מוזמנת).
 \set ON_ERROR_STOP 1
 begin;
 
@@ -91,8 +91,16 @@ select t.ok(t.denied($$select campus.streak()$$), 'ממתינה לא מקבלת 
 reset role;
 
 -- ---------- teacher ----------
+-- התפקיד הגלובלי "מדריך" לבדו כבר לא נותן גישה לנתונים של אחרים: צריך תפקיד בסגל של מחזור
 select t.login('a0000000-0000-0000-0000-000000000002');
-select t.ok((select count(*) = 5 from campus.profiles), 'מדריך רואה את כל הפרופילים');
+select t.ok((select count(*) = 1 from campus.profiles), 'מדריך בלי תפקיד בסגל רואה רק את הפרופיל שלו');
+select t.ok((select count(*) = 0 from campus.review_log), 'מדריך בלי תפקיד בסגל לא רואה חזרות של חניכים');
+select t.ok(t.denied($$select campus.streak('a0000000-0000-0000-0000-000000000003')$$), 'מדריך בלי תפקיד בסגל לא רואה סטריק של חניכה');
+reset role;
+insert into campus.course_staff (cohort_id, user_id, role)
+  values ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 'lead');
+select t.login('a0000000-0000-0000-0000-000000000002');
+select t.ok((select count(*) = 3 from campus.profiles), 'סגל בכיר של מחזור רואה את עצמו ואת חניכי המחזור שלו, לא יותר');
 select t.ok((select count(*) = 3 from campus.review_log where user_id = 'a0000000-0000-0000-0000-000000000003'), 'מדריך רואה את החזרות של החניכים');
 select t.ok((campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'current')::int = 1, 'מדריך רואה סטריק של חניכה');
 select t.ok(t.denied($$update campus.profiles set role = 'admin' where id = 'a0000000-0000-0000-0000-000000000002'$$), 'מדריך לא יכול להפוך את עצמו למנהל');

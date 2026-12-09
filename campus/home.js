@@ -3,6 +3,14 @@
    itself is the digital course at /apollo/, which is also the Apollo course inside Space Campus (/). */
 (function () {
   'use strict';
+  /* the account entry greets a signed-in person by first name (the hint campus/auth.js keeps; not a permission) */
+  document.addEventListener('DOMContentLoaded', function () {
+    var hint = window.CampusAuth && window.CampusAuth.hint && window.CampusAuth.hint();
+    var t = document.getElementById('gate-account-t'), s = document.getElementById('gate-account-s');
+    if (!hint || !t || !s) return;
+    t.textContent = hint.n ? 'האזור האישי של ' + hint.n : 'האזור האישי';
+    s.textContent = !hint.r ? 'נשאר להשלים את ההרשמה' : hint.t ? 'הפרטים שלי, הקורסים והנוכחות' : 'הפרטים שלי ובקשה להצטרף לקורס';
+  });
   /* the daily practice entry shows today's state (the same browser state the course pages write) */
   var line = document.getElementById('gate-practice-s'); if (!line) return;
   function get(k) { try { return JSON.parse(localStorage.getItem('campus:course:apollo:' + k)); } catch (e) { return null; } }
