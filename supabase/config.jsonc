@@ -449,6 +449,12 @@
     }
   },
 
+  // Edge Functions. riki (supabase/functions/riki) is called straight from the public site, without a
+  // Supabase login, so the gateway must not demand a JWT; the function checks origin and usage caps itself.
+  "functions": {
+    "riki": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

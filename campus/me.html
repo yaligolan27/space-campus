@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ההתקדמות שלי · {{TITLE}}</title>
+<meta name="claude:search" content="ההתקדמות שלי בקורס {{TITLE}}: אילו נושאים סיימתי, מה כבר קראתי, ציונים במבחנים, רמת ההבנה בכל נושא, חוזק הזיכרון בחזרות, רצף, זמן למידה והישגים. דף בעברית.">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body class="me-page">
+<header class="topbar">
+  <a class="brand" href="{{ROOT}}index.html" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" href="../index.html">המסלול</a>
+    <a class="tb-btn tb-cmap" href="../map/index.html"><span class="tb-x">מפת ה</span>קורס</a>
+    <a class="tb-btn" href="../practice/index.html">תרגול<span class="tb-x"> יומי</span></a>
+    <a class="tb-btn" href="#" aria-current="page" title="ההתקדמות שלי"><span class="tb-long">ההתקדמות שלי</span><span class="tb-short">אני</span></a>
+  </nav>
+  <span class="saved-note">נשמר בדפדפן הזה</span>
+</header>
+<main class="wrap me" id="me"></main>
+<div id="tip" role="tooltip"></div>
+<script>window.ME = {{DATA}};</script>
+<script src="../course-data.js"></script>
+<script>
+{{ENGINE}}
+</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

@@ -207,3 +207,13 @@ body.toc-open .toc-tab{display:none}
 .orbit-hint{position:absolute;bottom:6px;left:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
 .orbit-stage.orbit-used .orbit-hint{opacity:0}
 @media (max-width:1180px){.gl-tools,.panel-head{background:var(--bg2)}}
+/* "Teach Riki" card after each topic quiz (engine wireRiki) */
+.riki-cta{display:flex;align-items:center;gap:14px;margin:-14px 0 28px;padding:12px 16px;border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);text-decoration:none;transition:box-shadow .15s}
+.riki-cta:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.55)}
+.riki-cta:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.riki-face{flex:0 0 46px;inline-size:46px;block-size:46px}
+.riki-face svg{display:block;inline-size:100%;block-size:100%}
+.riki-txt{flex:1;min-inline-size:0;display:flex;flex-direction:column;gap:2px}
+.riki-txt b{color:var(--star);font-size:15.5px}
+.riki-txt small{color:var(--muted);font-size:14px;line-height:1.5}
+.riki-pct{font-family:var(--f-gauge);font-size:24px;font-weight:700}
