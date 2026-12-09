@@ -285,6 +285,22 @@ def build_home(courses: list, cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
+def build_schedule(cdatas: dict):
+    """Course schedule page of the in-person system: site/apollo-system/schedule/index.html.
+    The schedule itself comes live from /api/apollo-schedule (api/apollo-schedule.mjs, which reads the course's Google Calendar)."""
+    cd = cdatas.get("apollo") or {}
+    chapters = [{"n": ch["n"], "title": ch["title"], "built": bool(ch.get("built")),
+                 "href": "../../apollo/" + ch.get("href", "index.html") if ch.get("built") else "../../apollo/index.html"}
+                for ch in cd.get("chapters", [])]
+    data = {"api": "../../api/apollo-schedule", "remoteApi": "https://apollo-course-il.vercel.app/api/apollo-schedule",
+            "reviewHref": "../../apollo/practice/index.html", "chapters": chapters}
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "schedule.css")
+    page = fill(read(CAMPUS / "schedule.html"), {"ROOT": "../../", "CSS": css, "DATA": js_json(data), "JS": read(CAMPUS / "schedule.js")})
+    out = SITE / "apollo-system" / "schedule"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chapter")
@@ -307,6 +323,8 @@ def main():
             cdatas[c["id"]] = build_course(json.loads(read(cj)))
     build_home(courses, cdatas)
     print("built site/apollo-system/index.html")
+    build_schedule(cdatas)
+    print("built site/apollo-system/schedule/index.html")
 
 
 if __name__ == "__main__":

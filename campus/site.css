@@ -242,3 +242,6 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gp-t{display:grid;line-height:1.35}
 .gp-t b{font-size:17px}
 .gp-t small{font-size:13.5px;color:var(--ink-2)}
+.gate-sched{background:rgba(119,201,243,.07);box-shadow:inset 0 0 0 1px rgba(119,201,243,.4)}
+.gate-sched:hover{background:rgba(119,201,243,.14);box-shadow:inset 0 0 0 1px rgba(119,201,243,.8)}
+.gate-sched .gp-ic{color:var(--a);background:rgba(119,201,243,.14)}
