@@ -57,7 +57,8 @@ table.data th{color:var(--muted);font-weight:600;font-size:14px}
 /* ---------- simulations ---------- */
 figure.sim{margin:30px 0;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair-2);border-radius:var(--radius);padding:12px;position:relative}
 figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.6}
-.sim-stage canvas{display:block;border-radius:10px;touch-action:none;max-width:100%}
+/* touch: a finger on the picture still scrolls the page up and down; sideways moves and presses on a handle go to the figure (api.drag in campus.js) */
+.sim-stage canvas{display:block;border-radius:10px;touch-action:pan-y pinch-zoom;max-width:100%;margin-inline:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sim-controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:10px}
 .ctl{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
 .ctl input[type=range]{flex:1;accent-color:var(--star);min-width:120px}
@@ -131,6 +132,11 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .panel-head h2{margin:0}
 .panel-x{width:30px;height:30px;flex:none;border-radius:999px;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
 .panel-x:hover,.panel-x:focus-visible{background:rgba(160,211,238,.12);color:var(--text)}
+/* the glossary's own header: its x shows where the glossary is a drawer or a sheet (not beside the text on wide screens) */
+.panel-gloss .panel-head{position:static;margin:0 0 10px;padding:0;background:none}
+@media (min-width:1181px){.panel-gloss .panel-x{display:none}}
+.tb-ic,.tb-only-m,.tb-pill,.sheet-scrim{display:none}
+a.tb-btn>.tb-lbl{display:contents}   /* the label's wrapper exists for the phone tab bar; elsewhere a course tab lays out its text as before */
 .toc-tab{position:fixed;top:84px;left:18px;z-index:24;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 14px;border-radius:999px;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair-2),0 10px 28px rgba(0,0,0,.45);color:var(--star-hot);font-weight:700;font-size:14.5px;line-height:1.2;cursor:pointer}
 .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 10px 28px rgba(0,0,0,.45)}
 .toc-tab svg{flex:none}
