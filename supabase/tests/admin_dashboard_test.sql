@@ -44,7 +44,9 @@ insert into campus.user_state (key, value) values
   ('campus:apollo-p1:exam', '{"score":80,"best":90,"passed":true}'),                          -- מבחן חלק, באחוזים
   ('campus:apollo-02:exam', '"garbage"'),                                                     -- ערך לא תקין: מתעלמים
   ('campus:apollo-01:pos', '{"t":"t1"}'),                                                     -- מפתח אחר: מתעלמים
-  ('campus:course:apollo:act', '{"days":{}}');
+  ('campus:course:apollo:act', '{"days":{}}'),
+  ('campus:course:apollo:time', jsonb_build_object('days', jsonb_build_object(
+     (((now() at time zone 'Asia/Jerusalem')::date - date '1970-01-01'))::text, 600)));          -- 10 דקות לימוד היום
 select campus.log_client_error('TypeError: x is undefined', 'page', '/site/apollo/ch1.html', 'at f (campus.js:1)', '{"topic":"t1"}');
 select campus.log_client_error(repeat('א', 5000), 'sync');
 select t.ok(t.denied($$select campus.admin_dashboard()$$), 'חניכה לא מקבלת את נתוני לוח הבקרה');
@@ -82,20 +84,18 @@ select t.login('d0000000-0000-0000-0000-000000000001');
 create temp table d as select campus.admin_dashboard(14) as j;
 create temp table h as select campus.admin_health() as j;
 select t.ok((select (j -> 'totals' ->> 'users')::int >= 4 from d), 'מנהל רואה את מספר המשתמשים');
-select t.ok((select (j -> 'totals' ->> 'pending')::int >= 1 from d), 'מנהל רואה מי ממתין לאישור');
-select t.ok((select (j -> 'totals' ->> 'active_today')::int >= 1 and (j -> 'totals' ->> 'reviews_7d')::int >= 6 from d), 'הפעילות של היום נספרת');
+select t.ok((select (j -> 'totals' ->> 'unregistered')::int >= 1 from d), 'מנהל רואה מי נכנס עם Google ועוד לא השלים הרשמה');
+select t.ok((select (j -> 'totals' ->> 'active_today')::int = 1 and (j -> 'totals' ->> 'minutes_7d')::int = 10 from d), 'הפעילות של היום נספרת מתוך זמן הלימוד שבחשבון');
 select t.ok((select jsonb_array_length(j -> 'daily') = 14 from d), 'שורה לכל יום, גם ימים ריקים');
-select t.ok((select (j -> 'daily' -> 13 ->> 'reviews')::int >= 6 from d), 'היום האחרון בסדרה הוא היום');
-select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'hard_items') i where i ->> 'item_id' = 'q1' and (i ->> 'attempts')::int = 6) from d), 'שאלה עם 5 ניסיונות ומעלה מופיעה בשאלות הקשות');
-select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'topics') i where i ->> 'topic_id' = 't1' and (i ->> 'passed')::int = 1) from d), 'משפך הנושאים סופר מעבר בוחן');
-select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'learners') i where i ->> 'display_name' = 'אליס' and (i ->> 'streak_days')::int = 1 and i ->> 'cohort' = 'מחזור לוח בקרה') from d), 'טבלת הלומדים כוללת סטריק ומחזור');
+select t.ok((select (j -> 'daily' -> 13 ->> 'minutes')::int = 10 and (j -> 'daily' -> 13 ->> 'active_users')::int = 1 from d), 'היום האחרון בסדרה הוא היום');
 select t.ok((select jsonb_array_length(j -> 'audit') >= 1 from d), 'שינויי הרשאות אחרונים מוצגים');
-select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'chapters') i where i ->> 'chapter_id' = 'ch1' and (i ->> 'started')::int = 1) from d), 'נספרים החניכים שהתחילו כל פרק');
+select t.ok((select j -> 'learners' is null and j -> 'exam_results' is null from d), 'פרטי החניכים כבר לא חוזרים מכאן: הם מגיעים לפי הרשאה מ-staff_course_stats');
 
 -- ציוני מבחנים
-select t.ok((select jsonb_array_length(j -> 'exam_results') = 2 from d), 'רק מפתחות של מבחנים עם ערך תקין נספרים כציון');
-select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'exam_results') i where i ->> 'exam_id' = 'apollo-01' and (i ->> 'best')::numeric = 0.85 and (i ->> 'score')::numeric = 0.6 and (i ->> 'passed')::boolean) from d), 'ציון מבחן פרק נקרא נכון');
-select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'exam_results') i where i ->> 'exam_id' = 'apollo-p1' and (i ->> 'best')::numeric = 0.9) from d), 'ציון באחוזים מנורמל ל-0 עד 1');
+create temp table x as select campus.admin_exam_results() as j;
+select t.ok((select jsonb_array_length(j) = 2 from x), 'רק מפתחות של מבחנים עם ערך תקין נספרים כציון');
+select t.ok((select exists (select 1 from jsonb_array_elements(j) i where i ->> 'exam_id' = 'apollo-01' and (i ->> 'best')::numeric = 0.85 and (i ->> 'score')::numeric = 0.6 and (i ->> 'passed')::boolean) from x), 'ציון מבחן פרק נקרא נכון');
+select t.ok((select exists (select 1 from jsonb_array_elements(j) i where i ->> 'exam_id' = 'apollo-p1' and (i ->> 'best')::numeric = 0.9) from x), 'ציון באחוזים מנורמל ל-0 עד 1');
 
 -- דף פרטים של משתמש
 create temp table u as select campus.admin_user('d0000000-0000-0000-0000-000000000003') as j;

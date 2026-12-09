@@ -1,0 +1,278 @@
+#!/usr/bin/env node
+/* End-to-end check of the dashboard (/admin/) in a real browser, against a LOCAL database (never the cloud):
+   the shared sign-in, what each role sees (admin, lead, personal commander, trainee, visitor), the links to and from
+   the commanders' system, and that a fault on a site page reaches the dashboard's error log.
+
+   Needs, all local (the same rig as tools/e2e_accounts.mjs):
+     - a fresh database with the migrations + one admin invite
+         psql -d campus_dev -c "insert into campus.invites (email, role) values ('yahli@example.com','admin')"
+     - node tools/dev_backend.mjs --port 8788          (the stand-in for Supabase)
+     - tools/build_web.sh && node tools/dev_server.mjs dist --port 8787
+     - Playwright (not a dependency of this repo; any global install works)
+   Run:  node tools/e2e_dashboard.mjs [--shots <dir>]
+   Every name, phone and score in this file is made up. */
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const WEB = 'http://127.0.0.1:8787', BE = 'http://127.0.0.1:8788', SB = 'https://nnwacphiiwauzytzhsgw.supabase.co';
+const TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
+const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1] : '/tmp/e2e-dash-shots';
+mkdirSync(SHOTS, { recursive: true });
+
+let pass = 0; const fails = [], problems = [];
+function ok(cond, label) { if (cond) pass++; else { fails.push(label); console.log('  ✗ ' + label); } }
+const post = (path, body, headers = {}) => fetch(BE + path, { method: 'POST', headers, body: JSON.stringify(body) }).then((r) => r.json());
+const session = (email, name) => post('/dev/session', { email, name });
+const call = (s, fn, args = {}) => post('/rest/v1/rpc/' + fn, args, { authorization: 'Bearer ' + s.access_token, 'content-profile': 'campus' });
+const rpc = async (s, fn, args = {}) => { const r = await call(s, fn, args); if (r && r.code && r.message) throw new Error(fn + ': ' + r.message); return r; };
+const putState = (s, rows) => post('/rest/v1/user_state', rows.map((r) => ({ user_id: s.user.id, key: r[0], value: r[1] })), { authorization: 'Bearer ' + s.access_token });
+
+async function open(browser, o = {}) {
+  const width = o.width || (o.phone ? 390 : 1280), calls = [];
+  const context = await browser.newContext({ viewport: { width, height: o.phone ? 844 : 900 }, deviceScaleFactor: 2, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', isMobile: !!o.phone, hasTouch: !!o.phone });
+  await context.route(SB + '/**', async (route) => {
+    const req = route.request(), u = new URL(req.url()), headers = {};
+    calls.push(u.pathname);
+    for (const k of ['authorization', 'content-profile', 'accept-profile', 'prefer', 'content-type']) { const v = await req.headerValue(k); if (v) headers[k] = v; }
+    const r = await fetch(BE + u.pathname + u.search, { method: req.method(), headers, body: ['GET', 'HEAD', 'OPTIONS'].includes(req.method()) ? undefined : req.postData() });
+    await route.fulfill({ status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: Buffer.from(await r.arrayBuffer()) });
+  });
+  if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
+  if (o.light) await context.addInitScript(() => { try { localStorage.setItem('campus:theme', 'light'); } catch (e) { /* ignore */ } });
+  const page = await context.newPage(), files = [];
+  page.on('request', (r) => files.push(r.url()));
+  page.on('pageerror', (e) => { if (!/e2e boom/.test(e.message)) problems.push((o.name || 'page') + ' error: ' + e.message); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|e2e boom/.test(m.text())) problems.push((o.name || 'page') + ' console: ' + m.text().slice(0, 200)); });
+  return { context, page, calls, files };
+}
+const shot = async (page, name, full = true) => {
+  if (full) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350); }
+  return page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full });
+};
+async function fits(page, label) {
+  const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
+  ok(d.w <= d.v + 1, `${label}: no sideways scrolling (${d.w} > ${d.v})`);
+}
+const view = (page) => page.locator('#view').innerText();
+const tabs = (page) => page.locator('#tabs [data-tab]:visible').allInnerTexts().then((a) => a.map((t) => t.trim().split(/\s/)[0]));
+const part1 = (page) => page.locator('.card.part .val').first().innerText();
+async function dash(page, hash = '') { await page.goto(WEB + '/admin/' + hash); await page.locator('#view .page-title').waitFor(); await page.waitForFunction(() => !document.getElementById('view').classList.contains('loading')); }
+
+const browser = await chromium.launch();
+try {
+  /* ============ seeding: made-up staff and trainees, through the database functions ============ */
+  console.log('0. seeding (made-up people)');
+  const S = {};
+  S.admin = await session('yahli@example.com', 'יהלי גולן');
+  await rpc(S.admin, 'register', { p_full_name: 'יהלי גולן', p_phone: '0500000001', p_org: { org: 'מנהלת החלל' }, p_accept: true });
+  const home = await rpc(S.admin, 'staff_home'), cohort = home.cohorts[0].id, cohortName = home.cohorts[0].name;
+  for (const [k, email, name, role] of [['lead', 'lead@example.com', 'יעל שחר', 'lead'], ['cmdA', 'cmd.a@example.com', 'רון אברהם', 'commander'], ['cmdB', 'cmd.b@example.com', 'שירה דהן', 'commander']]) {
+    await rpc(S.admin, 'admin_set_staff', { p_cohort: cohort, p_email: email, p_role: role });
+    S[k] = await session(email, name);
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000000' + (10 + Object.keys(S).length), p_org: { org: 'מנהלת החלל' }, p_accept: true });
+  }
+  const dayN = Math.floor(Date.now() / 86400000), today = home.today;
+  /* key, name, commander, part-1 exam, chapter-1 exam, study days {days ago: seconds}, first try on q-t1-c2 */
+  const people = [
+    ['yoav', 'יואב כהן', 'cmdA', 0.9, 0.85, { 0: 1500, 1: 1200 }, 0], ['noa', 'נועה מזרחי', 'cmdA', 0.8, 0.9, { 0: 900, 2: 600 }, 0],
+    ['omer', 'עומר פרץ', 'cmdA', 0.6, 0.7, { 1: 1800 }, 1], ['maya', 'מאיה ביטון', 'cmdA', 0.7, 0.75, { 3: 700 }, null],
+    ['itay', 'איתי אזולאי', 'cmdB', 0.5, 0.55, { 0: 2400, 9: 600 }, 0], ['tal', 'טל שפירא', 'cmdB', 0.85, 0.8, { 9: 1200 }, 0],
+    ['shir', 'שיר אלון', 'cmdB', null, null, { 10: 300 }, null], ['gil', 'גיל רוזן', null, 0.65, 0.6, { 2: 500 }, null]];
+  const sum = (read, last) => ({ v: 1, read, topics: [Math.round(read * 16), 16], ch: { 'apollo-01': { r: Math.min(1, read * 1.6), p: 3, n: 4, q: 0.8 } }, t7: 3000, time: 9000, streak: 2, last, day: last });
+  const stateOf = ([, , , p1, c1, days, first]) => {
+    const rows = [['campus:course:apollo:sum', sum(0.5, today)], ['campus:course:apollo:time', { days: Object.fromEntries(Object.entries(days).map(([ago, sec]) => [dayN - ago, sec])), by: {} }]];
+    if (p1 !== null) rows.push(['campus:apollo-p1:exam', { score: p1, best: p1, passed: p1 >= 0.7, day: dayN - 1 }]);
+    if (c1 !== null) rows.push(['campus:apollo-01:exam', { score: c1, best: c1, passed: c1 >= 0.7, day: dayN - 2 }]);
+    if (first !== null) rows.push(['campus:apollo-01:first', { 'q-t1-c1': 1, 'q-t1-c2': first }]);
+    return rows;
+  };
+  for (const p of people) {
+    const [k, name, cmd] = p;
+    S[k] = await session(k + '@example.com', name);
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.indexOf(p)), p_org: { org: 'חיל האוויר' }, p_accept: true });
+    await rpc(S[k], 'request_enrollment', { p_cohort: cohort, p_answers: { team: 'אלפא', rank: 'סמל', age: 20 }, p_location_consent: false });
+    const req = (await rpc(S.admin, 'staff_requests', { p_cohort: cohort })).find((r) => r.name === name);
+    await rpc(S.admin, 'staff_decide', { p_enrollment: req.enrollment_id, p_approve: true, p_commander: cmd ? S[cmd].user.id : null });
+    await putState(S[k], stateOf(p));
+  }
+  /* a learner without a cohort (studies at home), one who registered and never studied, and one who only signed in */
+  S.adi = await session('adi@example.com', 'עדי נחום');
+  await rpc(S.adi, 'register', { p_full_name: 'עדי נחום', p_phone: '0500000031', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  await putState(S.adi, stateOf(['adi', '', null, 0.95, 0.9, { 0: 1200 }, 0]));
+  S.ben = await session('ben@example.com', 'בן חורי');
+  await rpc(S.ben, 'register', { p_full_name: 'בן חורי', p_phone: '0500000032', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  S.guest = await session('guest@example.com', 'אורח');
+  await rpc(S.yoav, 'log_client_error', { p_message: 'e2e: made-up fault from the seed', p_source: 'page', p_page: '/apollo/' });
+
+  /* ============ 1. a visitor, then the admin through the real sign-in button ============ */
+  console.log('1. visitor and sign-in');
+  const A = await open(browser, { name: 'admin' }), pa = A.page;
+  await pa.goto(WEB + '/admin/');
+  await pa.getByRole('button', { name: /כניסה עם Google/ }).waitFor();
+  ok(/למנהלים ולסגל הקורס בלבד/.test(await pa.locator('#gate').innerText()), 'visitor: only the sign-in card');
+  ok(await pa.locator('#app').isHidden(), 'visitor: nothing of the dashboard is drawn');
+  ok(!A.calls.some((c) => /\/rest\//.test(c)), 'visitor: no data call is made before signing in');
+  await shot(pa, 'dash-00-signin', false);
+  await post('/dev/next-login', { email: 'yahli@example.com', name: 'יהלי גולן' });
+  await pa.getByRole('button', { name: /כניסה עם Google/ }).click();
+  await pa.locator('#view .page-title').waitFor();
+  ok(!/access_token/.test(pa.url()), 'the address is cleaned after returning from Google');
+
+  /* ============ 2. the admin: three screens ============ */
+  console.log('2. admin: overview, course, health');
+  ok((await tabs(pa)).join() === 'סקירה,קורס,תקינות', 'admin: three screens (no separate learners screen)');
+  ok((await pa.locator('#to-staff').getAttribute('href')).endsWith('apollo-system/staff/index.html'), 'top bar links to the commanders\' system');
+  const kp = await pa.locator('.card.kpi').allInnerTexts();
+  ok(kp.length === 4, 'overview: four numbers');
+  ok(/פעילים היום\s*4/.test(kp[0]) && /מתוך 10 לומדים/.test(kp[0]), 'overview: 4 of 10 learners studied today (staff and admins are not counted): ' + kp[0].replace(/\s+/g, ' '));
+  ok(/פעילים השבוע\s*7/.test(kp[1]), 'overview: active this week counts only days with study time: ' + kp[1].replace(/\s+/g, ' '));
+  ok((await pa.locator('.chart svg').count()) === 1, 'overview: one chart');
+  ok((await pa.locator('.chart .hit').count()) === 30, 'overview: the chart covers the last 30 days');
+  const bars = await pa.locator('.chart .bar').count();
+  ok(bars === 6, 'overview: a bar for each of the 6 days someone studied, got ' + bars);
+  await fits(pa, 'overview, 1280');
+  await shot(pa, 'dash-01-overview');
+
+  await pa.locator('#tabs [data-tab=course]').click();
+  await pa.locator('.card.part').first().waitFor();
+  ok((await pa.locator('.seg.scope button').allInnerTexts()).join('|') === 'כל הלומדים|' + cohortName, 'course: the admin chooses between all learners and a cohort');
+  ok(/כל הלומדים המחוברים בקורס.*: 9\./.test(await view(pa)), 'course, all learners: 9 people (8 trainees and 1 who studies without a cohort; someone who never opened the course is not counted)');
+  ok((await pa.locator('.card.part').count()) === 4, 'course: a tile for each of the 4 parts');
+  ok((await part1(pa)) === '74', 'course, all learners: average of the part-1 exam is 74, got ' + (await part1(pa)));
+  ok(/8 נבחנו/.test(await pa.locator('.card.part').first().innerText()), 'course, all learners: 8 took the part-1 exam');
+  const q = pa.locator('.q-cell').first();
+  ok(/לוויין מקיף את כדור הארץ/.test(await q.innerText()), 'course: a hard question shows its wording, not its id');
+  ok(/01-orbital-mechanics\/index\.html#t1-s3$/.test(await q.locator('a').getAttribute('href')), 'course: the question links to its place in the chapter');
+  ok(/17%/.test(await pa.locator('tr', { has: pa.locator('.q-cell') }).first().innerText()), 'course, all learners: 1 of 6 got it on the first try');
+  await fits(pa, 'course, 1280');
+  await shot(pa, 'dash-02-course-all');
+
+  await pa.locator('.seg.scope button', { hasText: cohortName }).click();
+  await pa.getByText('כל חניכי ' + cohortName + ': 8.').waitFor();
+  ok((await part1(pa)) === '71', 'course, cohort: average of the part-1 exam is 71, got ' + (await part1(pa)));
+  const toStaff = pa.locator('.scope-line a');
+  ok(/apollo-system\/staff\/index\.html#trainees$/.test(await toStaff.getAttribute('href')), 'course, cohort: a link to the trainees list in the commanders\' system');
+  await toStaff.click();
+  await pa.locator('.tabs').waitFor();
+  const listed = await pa.getByText('יואב כהן').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+  ok(/#trainees$/.test(pa.url()) && listed, 'the link opens the trainees list, already signed in');
+  const back = pa.locator('.tabs a', { hasText: 'לוח בקרה' });
+  ok(/admin\/index\.html$/.test(await back.getAttribute('href')), 'commanders\' system: an admin has a tab back to the dashboard');
+  await back.click();
+  await pa.locator('#view .page-title').waitFor();
+
+  await pa.goto(WEB + '/admin/#health');
+  await pa.locator('.chk').first().waitFor();
+  ok((await pa.locator('.chk').count()) === 6, 'health: six checks');
+  ok(/התקדמות של 9 לומדים שמורה/.test(await view(pa)), 'health: progress of 9 learners is kept in their accounts');
+  ok(/e2e: made-up fault from the seed/.test(await view(pa)), 'health: a fault reported from the site is listed');
+  await fits(pa, 'health, 1280');
+  await shot(pa, 'dash-03-health');
+
+  /* ============ 3. a fault on a site page reaches the log, through the shared sign-in ============ */
+  console.log('3. site faults reach the dashboard');
+  const V = await open(browser, { name: 'visitor' });
+  await V.page.goto(WEB + '/account/');
+  await V.page.getByRole('button', { name: /כניסה עם Google/ }).waitFor();
+  ok(!V.files.some((u) => /report-errors\.js/.test(u)), 'a visitor does not download the error reporter');
+  await V.context.close();
+  const Y = await open(browser, { name: 'trainee', session: S.yoav }), py = Y.page;
+  await py.goto(WEB + '/account/');
+  await py.getByRole('heading', { name: /שלום, יואב/ }).waitFor();
+  await py.waitForFunction(() => !!window.CampusErrors);
+  await py.evaluate(() => { setTimeout(() => { throw new Error('e2e boom on the account page'); }, 0); });
+  let seen = null;
+  for (let i = 0; i < 20 && !seen; i++) { await py.waitForTimeout(250); seen = ((await rpc(S.admin, 'admin_health')).errors.recent || []).find((e) => /e2e boom/.test(e.message)); }
+  ok(!!seen, 'a code fault on the account page is written to the error log');
+  ok(seen && seen.page === '/account/', 'the log keeps the page, without what follows # (' + (seen && seen.page) + ')');
+  /* a trainee has no dashboard */
+  await py.goto(WEB + '/admin/');
+  await py.getByRole('heading', { name: 'אין הרשאה' }).waitFor();
+  ok(await py.locator('#app').isHidden(), 'trainee: the dashboard is not drawn');
+  ok(!Y.calls.some((c) => /staff_course_stats|admin_/.test(c)), 'trainee: no dashboard data is even asked for');
+  ok((await call(S.yoav, 'staff_course_stats', { p_cohort: cohort })).code === '42501', 'trainee: the database refuses the statistics');
+  ok((await call(S.yoav, 'admin_dashboard')).code === '42501', 'trainee: the database refuses the usage overview');
+  await shot(py, 'dash-04-no-permission', false);
+  await Y.context.close();
+  const G = await open(browser, { name: 'guest', session: S.guest });
+  await G.page.goto(WEB + '/admin/');
+  await G.page.getByRole('heading', { name: 'אין הרשאה' }).waitFor();
+  ok(true, 'a signed-in person who has not registered gets "no permission"');
+  await G.context.close();
+
+  /* ============ 4. the lead: the course screen of the cohort ============ */
+  console.log('4. lead');
+  const L = await open(browser, { name: 'lead', session: S.lead }), pl = L.page;
+  await dash(pl);
+  ok((await tabs(pl)).join() === 'קורס', 'lead: the course screen only');
+  ok(/כל חניכי .*: 8\./.test(await view(pl)), 'lead: the whole cohort, 8 trainees');
+  ok((await part1(pl)) === '71', 'lead: average of the part-1 exam is 71, got ' + (await part1(pl)));
+  ok((await pl.locator('.seg.scope').count()) === 0, 'lead: nothing to choose with one cohort');
+  await pl.goto(WEB + '/admin/#health');
+  await pl.waitForTimeout(300);
+  ok(/חניכי/.test(await view(pl)) && !/בדיקות/.test(await view(pl)), 'lead: the health address shows the course screen');
+  ok(!L.calls.some((c) => /admin_dashboard|admin_health/.test(c)), 'lead: usage and health are not asked for');
+  ok((await call(S.lead, 'admin_health')).code === '42501', 'lead: the database refuses the health data');
+  await L.context.close();
+
+  /* ============ 5. a personal commander: own trainees only ============ */
+  console.log('5. personal commander');
+  const C = await open(browser, { name: 'commander', session: S.cmdA }), pc = C.page;
+  await pc.goto(WEB + '/apollo-system/staff/');
+  await pc.locator('.tabs').waitFor();
+  const stat = pc.locator('.tabs a', { hasText: 'סטטיסטיקת הקורס' });
+  ok(/admin\/index\.html#course$/.test(await stat.getAttribute('href')), 'commanders\' system: a commander has a tab to the course statistics');
+  await stat.click();
+  await pc.locator('.card.part').first().waitFor();
+  ok((await tabs(pc)).join() === 'קורס', 'commander: the course screen only');
+  ok(/מוצגים רק 4 החניכים שהוצמדו אליך/.test(await view(pc)), 'commander: only the 4 trainees assigned to them');
+  ok((await part1(pc)) === '75', 'commander: average of the part-1 exam of own trainees is 75, got ' + (await part1(pc)));
+  ok(/4 נבחנו/.test(await pc.locator('.card.part').first().innerText()), 'commander: 4 took the part-1 exam');
+  ok(/33%/.test(await pc.locator('tr', { has: pc.locator('.q-cell') }).first().innerText()), 'commander: the hard question counts own trainees only (1 of 3)');
+  const body = await pc.locator('body').innerText();
+  ok(!/איתי אזולאי|טל שפירא|גיל רוזן/.test(body), 'commander: no name of another commander\'s trainee on the page');
+  const cs = await rpc(S.cmdA, 'staff_course_stats', { p_cohort: cohort });
+  ok(cs.people.length === 4 && cs.people.every((p) => ['יואב כהן', 'נועה מזרחי', 'עומר פרץ', 'מאיה ביטון'].includes(p.name)), 'commander: the database returns own trainees only');
+  ok((await call(S.cmdA, 'staff_course_stats', {})).code === '42501', 'commander: "all learners" is refused by the database');
+  await fits(pc, 'course as commander, 1280');
+  await shot(pc, 'dash-05-course-commander');
+  await C.context.close();
+  const P = await open(browser, { name: 'commander phone', session: S.cmdA, phone: true }), pp = P.page;
+  await dash(pp);
+  await fits(pp, 'course as commander, 390');
+  await shot(pp, 'dash-06-course-commander-phone');
+  await P.context.close();
+
+  /* ============ 6. phone, light mode, demo ============ */
+  console.log('6. phone, light mode, demo data');
+  const M = await open(browser, { name: 'admin phone', session: S.admin, phone: true }), pm = M.page;
+  for (const t of ['overview', 'course', 'health']) { await dash(pm, '#' + t); await fits(pm, t + ', 390'); }
+  await M.context.close();
+  const W = await open(browser, { name: 'admin light', session: S.admin, light: true }), pw = W.page;
+  await dash(pw);
+  ok((await pw.evaluate(() => document.documentElement.dataset.theme)) === 'light', 'light mode follows the site\'s setting');
+  await shot(pw, 'dash-07-overview-light');
+  await dash(pw, '#course');
+  await shot(pw, 'dash-08-course-light');
+  await W.context.close();
+  const D = await open(browser, { name: 'demo' }), pd = D.page;
+  for (const [role, want] of [['', 'סקירה,קורס,תקינות'], ['=lead', 'קורס'], ['=commander', 'קורס']]) {
+    await pd.goto(WEB + '/admin/?demo' + role);
+    await pd.locator('#view .page-title').waitFor();
+    ok((await tabs(pd)).join() === want, 'demo' + role + ': ' + want);
+    ok(await pd.locator('#demo-banner').isVisible(), 'demo' + role + ': marked as made-up data');
+  }
+  ok(!D.calls.length, 'demo: nothing is asked from the backend');
+  await D.context.close();
+  await A.context.close();
+} catch (e) {
+  fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);
+  console.log(e);
+} finally {
+  await browser.close();
+}
+problems.forEach((p) => console.log('  ! ' + p));
+console.log(`\n${pass} passed, ${fails.length} failed, ${problems.length} page problems. Screenshots: ${SHOTS}`);
+process.exit(fails.length || problems.length ? 1 : 0);

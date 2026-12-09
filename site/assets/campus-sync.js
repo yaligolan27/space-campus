@@ -104,7 +104,12 @@
         });
       });
     }).catch(function (e) {
-      if (e && /state quota|permission denied|not active/.test(String(e.message || ''))) stopped = true;
+      var msg = String((e && e.message) || '');
+      if (/state quota|permission denied|not active/.test(msg)) stopped = true;
+      /* a save that failed for a reason other than "offline" or "this account may not save yet" goes to the dashboard's
+         error log (once per page): otherwise nobody learns that progress is not being kept. Only the error text is sent. */
+      var normal = !msg || /permission denied|not active|Failed to fetch|NetworkError|Load failed|auth_lib|aborted/i.test(msg);
+      if (!normal && window.CampusErrors) window.CampusErrors.report('sync: ' + msg.slice(0, 300), { source: 'sync', level: /state quota/.test(msg) ? 'warn' : 'error', context: { code: String((e && e.code) || '') } });
     }).then(function () { busy = null; });
     return busy;
   }

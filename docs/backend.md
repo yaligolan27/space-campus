@@ -67,7 +67,7 @@
 
 פונקציות ההרשאה (`is_active`, `is_staff`, `is_admin`, `staff_role`, `can_view_user`, `can_view_enrollment`) נמצאות בסכמה `campus_private`, שלא נחשפת ל-API. מיגרציות חדשות יכולות להשתמש בהן בתוך policies.
 
-בדיקות: `supabase/tests/access_test.sql` (49), `command_test.sql` (214), `admin_dashboard_test.sql` (47), `ai_usage_test.sql` (18). כל טבלה חדשה צריכה RLS ובדיקה.
+בדיקות: `supabase/tests/access_test.sql` (49), `command_test.sql` (214), `admin_dashboard_test.sql` (44), `dashboard_scope_test.sql` (52), `ai_usage_test.sql` (18). כל טבלה חדשה צריכה RLS ובדיקה.
 
 ### מה עוד לא נבנה
 - הקפאות סטריק ותיקון רצף תוך 48 שעות.

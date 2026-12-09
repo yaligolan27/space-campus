@@ -18,7 +18,7 @@
   <div class="gate-card">
     <p class="gate-kicker">אפולו · לוויינות וחלל</p>
     <h1 id="gate-title">לוח בקרה</h1>
-    <p id="gate-text">הכניסה למנהלי המערכת בלבד.</p>
+    <p id="gate-text">הכניסה למנהלים ולסגל הקורס בלבד.</p>
     <div class="gate-actions" id="gate-actions"></div>
     <p class="gate-fine" id="gate-fine"></p>
   </div>
@@ -30,9 +30,10 @@
     <nav class="tb-group" id="tabs" aria-label="מסכים">
       <a class="tb-btn" href="#overview" data-tab="overview">סקירה</a>
       <a class="tb-btn" href="#course" data-tab="course">קורס</a>
-      <a class="tb-btn" href="#learners" data-tab="learners">לומדים</a>
       <a class="tb-btn" href="#health" data-tab="health">תקינות <span class="tb-badge" id="health-badge" hidden></span></a>
     </nav>
+    <!-- פרטי החניכים, הנוכחות, הבקשות וההרשאות מנוהלים במערכת המפקדים. הלוח רק מקשר אליה. -->
+    <a class="tb-link" id="to-staff" href="../apollo-system/staff/index.html">מערכת המפקדים</a>
     <span class="tb-spacer"></span>
     <span class="updated" id="updated"></span>
     <button class="btn ghost sm" type="button" id="refresh">רענון</button>
@@ -51,9 +52,9 @@
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script src="vendor/supabase.js"></script>
-<!-- הגדרות החיבור: קודם הקובץ המשותף של האתר (אם קיים), ואז הקובץ המקומי כגיבוי -->
-<script src="../campus/config.js" onerror="void 0"></script>
+<!-- הכניסה וההרשאות: אותו רכיב כמו באזור האישי ובמערכת המפקדים (campus/auth.js), כך שנכנסים פעם אחת לכל האתר.
+     אם הקובץ חסר (הדף נפתח לבד, בלי האתר), הלוח נפתח עם נתוני הדגמה. -->
+<script src="../assets/campus-auth.js" onerror="void 0"></script>
 <script src="config.js"></script>
 <script src="demo.js"></script>
 <script src="admin.js"></script>

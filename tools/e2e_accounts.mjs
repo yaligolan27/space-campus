@@ -324,7 +324,7 @@ try {
   await pc.goto(WEB + '/apollo-system/staff/');
   await pc.locator('.tiles').waitFor();
   ok(/החניכים שלי/.test(await txt(pc)) && !/בקשות ממתינות/.test(await txt(pc)), 'commander: sees "my trainees", not the requests');
-  ok((await pc.locator('.tab').count()) === 3, 'commander: only today, trainees and attendance');
+  ok((await pc.locator('.tab').allInnerTexts()).join() === 'היום,חניכים,נוכחות,סטטיסטיקת הקורס', 'commander: only today, trainees and attendance, and the way to the course statistics');
   await fits(pc, 'staff today, 390');
   await shot(pc, 'phone-08-cmd-today', true);
   await pc.goto(WEB + '/apollo-system/staff/#trainees');
@@ -360,7 +360,7 @@ try {
   const L = await open(browser, { name: 'lead', phone: true, session: S.lead }), pl = L.page;
   await pl.goto(WEB + '/apollo-system/staff/');
   await pl.locator('.tiles').waitFor();
-  ok((await pl.locator('.tab').count()) === 5, 'senior staff: today, trainees, attendance, requests, team');
+  ok((await pl.locator('.tab').count()) === 6 && /סטטיסטיקת הקורס/.test(await pl.locator('.tab').last().innerText()), 'senior staff: today, trainees, attendance, requests, team, and the way to the course statistics');
   await pl.goto(WEB + '/apollo-system/staff/#team');
   await pl.getByRole('heading', { name: 'סגל המחזור' }).waitFor();
   ok((await pl.getByRole('heading', { name: 'הוספת איש/אשת סגל' }).count()) === 0, 'senior staff: sees the team but cannot change it');
