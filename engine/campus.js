@@ -428,7 +428,7 @@ window.Campus = (function () {
         Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
         box.appendChild(tb);
         if (wrong.length) { box.appendChild(el('p', {}, 'שאלות לחזרה:')); wrong.forEach(function (q) { var d = el('div', { class: 'q' }); d.appendChild(el('div', { class: 'q-prompt', html: q.prompt })); d.appendChild(el('div', { class: 'q-fb', html: (q.explanation || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') })); box.appendChild(d); }); }
-        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף הקורס.'));
+        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף התרגול.'));
         box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
       }
     }
@@ -438,15 +438,7 @@ window.Campus = (function () {
 
   /* ---------- spaced review (demo of the retention design; the platform owns the real scheduler) ---------- */
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + cstore.get('dayOffset', 0); }
-  function openReview() {                                           /* the daily review lives on the course page (campus/review.js) */
-    var modal = $('#modal'), card = $('.modal-card', modal), R = DATA.review || { schedule: [3, 7, 14, 30] };
-    card.innerHTML = '';
-    card.appendChild(el('h3', {}, 'החזרות היומיות'));
-    card.appendChild(el('p', {}, 'כל רעיון שלמדת חוזר אחרי ' + R.schedule.join(', ') + ' ימים, מיום שעברת את המבחן של הנושא. החזרות של כל הפרקים מתאספות למפגש יומי אחד של כ-12 שאלות, בדף הקורס. רק מפגש שלם נספר ברצף.'));
-    card.appendChild(el('a', { class: 'btn', href: '../index.html' }, 'למפגש של היום בדף הקורס'));
-    card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px;margin-inline-start:8px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
-    modal.classList.add('open');
-  }
+  function openReview() { location.href = '../practice/index.html'; }   /* the daily review lives on the course's practice page (campus/practice.js) */
 
   /* ---------- videos ---------- */
   /* A video has one source (src) or several language versions (versions: [{lang, label, note, src, poster, captions}]).

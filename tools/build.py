@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the static Space Campus site into site/.
 
-  python3 tools/build.py                       whole site: home page, every course page, every built chapter
+  python3 tools/build.py                       whole site: home page, every course page (with its map and daily practice page), every built chapter
   python3 tools/build.py --chapter <slug>      one chapter only, e.g. --chapter 01-orbital-mechanics
                                                (this is what chapter authors run; it touches nothing outside that chapter's output)
   options: --course <id> (default: apollo)
@@ -226,7 +226,20 @@ def build_course(course: dict, only: str = None):
     })
     (out / "index.html").write_text(page, encoding="utf-8")
     build_map(course, chapters, maps)
+    build_practice(course)
     return cdata
+
+
+def build_practice(course: dict):
+    """The daily practice page: site/<course>/practice/index.html. Reads ../course-data.js and runs campus/review.js (the spaced review)."""
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "practice.css")
+    page = fill(read(CAMPUS / "practice.html"), {
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css,
+        "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "practice.js"),
+    })
+    out = SITE / course["id"] / "practice"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
 
 
 def build_map(course: dict, chapters: list, maps: dict):
