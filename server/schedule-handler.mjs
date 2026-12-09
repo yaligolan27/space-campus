@@ -6,15 +6,21 @@
      APOLLO_CALENDAR_ID +       instead of the iCal address, for changes that show up the same second: the calendar id, and
      GOOGLE_SERVICE_ACCOUNT     the JSON key of a Google service account the calendar is shared with ("See all event details").
      nothing set                a sample schedule (same rhythm as the real course, book topics only), marked as a sample.
-   Who may see it:
-     APOLLO_SCHEDULE_CODE       course code. The page sends it in the x-course-code header; without it only the sample is served.
-     APOLLO_SCHEDULE_PUBLIC=1   no code (only if the calendar holds nothing but unclassified wording).
-     A real calendar with neither set is NOT served (fail closed), so connecting a calendar can never publish it by accident.
+   Who may see it (APOLLO_SCHEDULE_ACCESS):
+     google  (the default)      only people signed in with Google whose account was invited to the course (campus.profiles
+                                status 'active'). The page sends the sign-in token as "Authorization: Bearer ...";
+                                server/supabase-auth.mjs checks it. Optional SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY
+                                (defaults: the campus project, both public values).
+     code                       a course code (APOLLO_SCHEDULE_CODE), sent in the x-course-code header.
+     public                     anyone (only if the calendar holds nothing but unclassified wording).
+     Older settings still work: APOLLO_SCHEDULE_PUBLIC=1 means public, APOLLO_SCHEDULE_CODE alone means code.
+     Nothing about a real calendar is served without passing the gate (fails closed); code mode without a code is refused.
    Optional: APOLLO_COURSE_START=YYYY-MM-DD (a Sunday) and APOLLO_COURSE_WEEKS (default 4) to number the course weeks.
 
    Freshness: the page asks every minute while it is open. Google is read at most every 20 seconds per server instance. */
 import { createHash, createSign, timingSafeEqual } from 'node:crypto';
 import { eventsFromIcs, eventsFromGoogleApi, sampleIcs, sampleCourse, versionOf } from './schedule-core.mjs';
+import { checkMember } from './supabase-auth.mjs';
 
 const UPSTREAM_TTL_MS = 20000;
 const DAY = 86400000;
@@ -24,7 +30,7 @@ const token = { value: '', exp: 0 };
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'x-course-code',
+  'Access-Control-Allow-Headers': 'authorization, x-course-code',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -39,6 +45,14 @@ const digest = s => createHash('sha256').update(String(s).trim().toLowerCase()).
 function codeMatches(given, expected) {
   if (!given || !expected) return false;
   return timingSafeEqual(digest(given), digest(expected));
+}
+
+export function accessMode(env = {}) {
+  const a = String(env.APOLLO_SCHEDULE_ACCESS || '').trim().toLowerCase();
+  if (a === 'google' || a === 'code' || a === 'public') return a;
+  if (env.APOLLO_SCHEDULE_PUBLIC === '1') return 'public';
+  if (env.APOLLO_SCHEDULE_CODE) return 'code';
+  return 'google';
 }
 
 function windowAround(nowMs) { return { from: nowMs - 45 * DAY, to: nowMs + 150 * DAY }; }
@@ -136,27 +150,35 @@ export async function handle(request, env = {}) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { ok: false, error: 'method_not_allowed' });
   const nowMs = Date.now();
   const hasCalendar = !!(env.APOLLO_CALENDAR_ICS || (env.APOLLO_CALENDAR_ID && env.GOOGLE_SERVICE_ACCOUNT));
-  const isPublic = env.APOLLO_SCHEDULE_PUBLIC === '1';
+  const access = accessMode(env);
   const code = env.APOLLO_SCHEDULE_CODE || '';
 
   /* ?sample=1 always answers with the sample (the page's "show the sample" link, and tests). */
   const url = new URL(request.url);
   if (!hasCalendar || url.searchParams.get('sample') === '1') {
-    return json(200, sampleBody(nowMs, { connected: hasCalendar }), 'public, max-age=60, s-maxage=300');
+    return json(200, sampleBody(nowMs, { connected: hasCalendar, access }), 'public, max-age=60, s-maxage=300');
   }
-  if (!isPublic && !code) return json(503, { ok: false, error: 'setup_incomplete' });
-  if (!isPublic) {
+  if (access === 'code') {
+    if (!code) return json(503, { ok: false, error: 'setup_incomplete' });
     const given = request.headers.get('x-course-code');
     if (!codeMatches(given, code)) {
       if (given) await new Promise(r => setTimeout(r, 600));   // slows down guessing
-      return json(401, { ok: false, needCode: true, wrongCode: !!given });
+      return json(401, { ok: false, need: 'code', needCode: true, wrongCode: !!given });
     }
+  } else if (access === 'google') {
+    let who;
+    try { who = await checkMember(request.headers.get('authorization'), env); }
+    catch (err) {
+      console.error('[apollo-schedule] sign-in check', err && err.message);
+      return json(err && err.status === 503 ? 503 : 502, { ok: false, error: (err && err.code) || 'auth_backend_unreachable' });
+    }
+    if (!who.ok) return json(who.status, { ok: false, need: 'google', reason: who.reason, ...(who.email ? { email: who.email } : {}) });
   }
   try {
     const cal = await readCalendar(env, nowMs);
     return json(200, {
       ok: true, source: 'calendar', mode: cal.mode, generatedAt: new Date(nowMs).toISOString(), fetchedAt: cal.fetchedAt,
-      tz: 'Asia/Jerusalem', course: courseFromEnv(env), range: cal.range, events: cal.events, version: versionOf(cal.events),
+      tz: 'Asia/Jerusalem', course: courseFromEnv(env), range: cal.range, events: cal.events, version: versionOf(cal.events), access,
     });
   } catch (err) {
     console.error('[apollo-schedule]', err && err.message);

@@ -357,6 +357,17 @@ def build_home(courses: list, cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
+def backend_config() -> dict:
+    """The campus Supabase project for Google sign-in: address + publishable key (both public by design), read from
+    admin/config.js so there is one place to change them. `lib` = the vendored supabase-js, served from /admin/vendor/."""
+    cfg = read(ROOT / "admin" / "config.js")
+    url = re.search(r"url:\s*'([^']+)'", cfg)
+    key = re.search(r"key:\s*'([^']+)'", cfg)
+    if not (url and key):
+        raise SystemExit("admin/config.js: Supabase url/key not found")
+    return {"url": url.group(1), "key": key.group(1), "lib": "../../admin/vendor/supabase.js"}
+
+
 def build_schedule(cdatas: dict):
     """Course schedule page of the in-person system: site/apollo-system/schedule/index.html.
     The schedule itself comes live from /api/apollo-schedule (api/apollo-schedule.mjs, which reads the course's Google Calendar)."""
@@ -365,7 +376,7 @@ def build_schedule(cdatas: dict):
                  "href": "../../apollo/" + ch.get("href", "index.html") if ch.get("built") else "../../apollo/index.html"}
                 for ch in cd.get("chapters", [])]
     data = {"api": "../../api/apollo-schedule", "remoteApi": "https://apollo-course-il.vercel.app/api/apollo-schedule",
-            "reviewHref": "../../apollo/practice/index.html", "chapters": chapters}
+            "reviewHref": "../../apollo/practice/index.html", "chapters": chapters, "backend": backend_config()}
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "schedule.css")
     page = fill(read(CAMPUS / "schedule.html"), {"ROOT": "../../", "CSS": css, "DATA": js_json(data), "JS": read(CAMPUS / "schedule.js")})
     out = SITE / "apollo-system" / "schedule"

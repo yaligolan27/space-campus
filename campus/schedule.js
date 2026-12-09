@@ -1,7 +1,9 @@
 /* Course schedule page of the Apollo in-person system (/apollo-system/schedule/).
    Reads the schedule from /api/apollo-schedule (which reads the course's Google Calendar), asks again every minute
    while the page is open, and shows: now and next, the course track, the week (grid) or the day (list), and what
-   changed in the calendar since this browser last looked. All times are Israel time, whatever the device's zone. */
+   changed in the calendar since this browser last looked. All times are Israel time, whatever the device's zone.
+   The real schedule opens only to people signed in with a Google account that was invited to the course (the server
+   checks it, see server/supabase-auth.mjs); the sign-in library is loaded only when someone signs in or is signed in. */
 (function () {
   'use strict';
   var D = window.SCHED || {};
@@ -111,7 +113,8 @@
 
   /* ---------- state ---------- */
   var S = {
-    data: null, events: [], fetchedAt: 0, offline: false, error: '', needCode: false, wrongCode: false, forceSample: false,
+    data: null, events: [], fetchedAt: 0, offline: false, error: '', need: '', wrongCode: false, forceSample: false,
+    authReason: '', authEmail: '', googleReady: null,
     view: load(K.view, null), weekStart: null, day: null, hide: load(K.hide, []), diff: null, seenKey: '', lastVersion: '', busy: false
   };
   var narrow = window.matchMedia('(max-width: 819px)');
@@ -131,6 +134,61 @@
     });
   }
 
+  /* ---------- sign-in with Google (Supabase Auth, the same session as the rest of the campus) ---------- */
+  var BK = D.backend || {};
+  var REF = (/^https:\/\/([a-z0-9]+)\.supabase\.co/.exec(BK.url || '') || [])[1] || '';
+  var AUTH = { sb: null, ready: null, session: null };
+  function authWanted() {   /* a stored session, or the page is coming back from Google */
+    if (!BK.url || !BK.lib) return false;
+    if (/[#&](access_token|error_description)=/.test(location.hash) || /[?&]code=/.test(location.search)) return true;
+    try { return !!(REF && localStorage.getItem('sb-' + REF + '-auth-token')); } catch (e) { return false; }
+  }
+  function authClient() {
+    if (AUTH.ready) return AUTH.ready;
+    AUTH.ready = new Promise(function (res, rej) {
+      if (window.supabase && window.supabase.createClient) return res();
+      var sc = document.createElement('script');
+      sc.src = BK.lib; sc.async = true; sc.onload = function () { res(); }; sc.onerror = function () { rej(new Error('auth_lib')); };
+      document.head.appendChild(sc);
+    }).then(function () {
+      AUTH.sb = window.supabase.createClient(BK.url, BK.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      return AUTH.sb;
+    });
+    AUTH.ready.catch(function () { AUTH.ready = null; });
+    return AUTH.ready;
+  }
+  function accessToken() {
+    if (!AUTH.sb && !authWanted()) return Promise.resolve('');
+    return authClient().then(function (sb) { return sb.auth.getSession(); }).then(function (r) {
+      AUTH.session = (r && r.data && r.data.session) || null;
+      if (/#$/.test(location.href)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
+      return AUTH.session ? AUTH.session.access_token : '';
+    }).catch(function () { return ''; });
+  }
+  function signedEmail() { return (AUTH.session && AUTH.session.user && AUTH.session.user.email) || ''; }
+  function signIn(other) {
+    el.status.lastChild.textContent = 'עוברים לכניסה עם Google…';
+    return authClient().then(function (sb) {
+      return (other ? sb.auth.signOut({ scope: 'local' }) : Promise.resolve()).then(function () {
+        return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+      });
+    }).then(function (r) { if (r && r.error) throw r.error; })
+      .catch(function () { toast('הכניסה עם Google לא נפתחה. כדאי לנסות שוב בעוד רגע.'); renderStatus(); });
+  }
+  function signOut() {
+    drop(K.last);
+    var done = function () { location.reload(); };
+    authClient().then(function (sb) { return sb.auth.signOut({ scope: 'local' }); }).then(done, done);
+  }
+  /* Is Google sign-in switched on in the campus project? (a public setting; asked only when the gate shows) */
+  function checkGoogleReady() {
+    if (S.googleReady !== null || !BK.url) return;
+    S.googleReady = 'checking';
+    fetch(BK.url + '/auth/v1/settings', { headers: { apikey: BK.key } }).then(function (r) { return r.json(); }).then(function (b) {
+      S.googleReady = !!(b && b.external && b.external.google);
+    }).catch(function () { S.googleReady = true; }).then(function () { if (S.need === 'google' && !S.data) renderGate(); });
+  }
+
   /* ---------- network ---------- */
   function apiUrls() {
     var list = [D.api];
@@ -140,14 +198,16 @@
   function fetchSchedule(opts) {
     if (S.busy) return Promise.resolve();
     S.busy = true;
+    opts = opts || {};
     var code = load(K.code, '');
     var urls = apiUrls();
     var q = S.forceSample ? '?sample=1' : '';
-    var i = 0;
+    var i = 0, tok = '';
     function attempt() {
       var url = urls[i] + q;
       var headers = {};
       if (code && !S.forceSample) headers['x-course-code'] = code;
+      if (tok && !S.forceSample) headers.Authorization = 'Bearer ' + tok;
       return fetch(url, { headers: headers, cache: 'no-store' }).then(function (r) {
         return r.json().catch(function () { return { ok: false, error: 'bad_answer' }; }).then(function (b) { b._status = r.status; return b; });
       });
@@ -159,14 +219,21 @@
     }
     function done(b) {
       S.busy = false;
-      if (b._status === 401 && b.needCode) {
-        S.needCode = true; S.wrongCode = !!b.wrongCode;
+      var need = b.need || (b.needCode ? 'code' : '');
+      if ((b._status === 401 || b._status === 403) && need) {
+        if (need === 'google' && b.reason === 'expired' && AUTH.sb && !opts.retried) {   /* refresh the sign-in once, then ask again */
+          return AUTH.sb.auth.refreshSession().catch(function () {}).then(function () { return fetchSchedule({ poll: opts.poll, retried: true }); });
+        }
+        S.need = need; S.wrongCode = !!b.wrongCode;
+        S.authReason = b.reason || ''; S.authEmail = b.email || signedEmail();
         if (b.wrongCode) drop(K.code);
-        S.offline = false; S.data = null;
+        drop(K.last);   /* a device that may not see the schedule keeps no copy of it */
+        S.offline = false; S.data = null; S.error = '';
+        if (need === 'google') checkGoogleReady();
         return render();
       }
       if (!b.ok) return failed(new Error(b.error || 'error'), b.error);
-      S.needCode = false; S.wrongCode = false; S.offline = false; S.error = '';
+      S.need = ''; S.wrongCode = false; S.offline = false; S.error = '';
       var changed = S.lastVersion && b.version !== S.lastVersion;
       S.lastVersion = b.version;
       S.data = b; S.fetchedAt = Date.now();
@@ -180,6 +247,7 @@
       S.busy = false;
       var cached = load(K.last, null);
       S.error = code || 'offline';
+      if (SETUP[S.error]) { S.offline = false; S.data = null; return render(); }
       if (!S.data && cached && cached.body && cached.body.events) {
         S.data = cached.body; S.fetchedAt = cached.at; S.events = prep(cached.body); S.lastVersion = cached.body.version;
         computeDiff();
@@ -187,7 +255,7 @@
       S.offline = true;
       render();
     }
-    return attempt().then(done, next);
+    return (S.forceSample ? Promise.resolve('') : accessToken()).then(function (t) { tok = t; return attempt(); }).then(done, next);
   }
 
   /* ---------- changes since the last visit ---------- */
@@ -252,11 +320,14 @@
     el.changes.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
+  /* Answers that mean "the real schedule is still being set up", not "you are offline". */
+  var SETUP = { setup_incomplete: 1, backend_schema_hidden: 1, auth_backend_unreachable: 1 };
+
   /* ---------- render ---------- */
   function render() {
     el.main.setAttribute('aria-busy', 'false');
     renderStatus();
-    if (S.needCode && !S.data) {
+    if ((S.need || SETUP[S.error]) && !S.data) {
       el.gate.hidden = false; el.board.hidden = true; el.hero.hidden = true; el.track.hidden = true; el.changes.hidden = true;
       renderGate();
       return;
@@ -284,10 +355,11 @@
 
   function renderStatus() {
     var cls = 'live', txt;
-    if (S.needCode && !S.data) { cls = 'lock'; txt = 'נדרש קוד קורס'; }
+    if (S.need && !S.data) { cls = 'lock'; txt = S.need === 'google' ? (S.authReason === 'not_invited' || S.authReason === 'blocked' ? 'החשבון הזה לא פתוח ללוח' : 'נדרשת כניסה עם Google') : 'נדרש קוד קורס'; }
+    else if (SETUP[S.error] && !S.data) { cls = 'lock'; txt = 'הלוח האמיתי עוד בהגדרה'; }
     else if (!S.data) { cls = S.offline ? 'off' : ''; txt = S.offline ? 'אין חיבור ליומן' : 'טוען את הלוח…'; }
     else if (S.offline) { cls = 'off'; txt = 'אין חיבור כרגע · מוצג עותק שמור מ־' + hm(S.fetchedAt); }
-    else if (S.data.source === 'sample') { cls = 'sample'; txt = 'לוח לדוגמה · היומן האמיתי עוד לא חובר'; }
+    else if (S.data.source === 'sample') { cls = 'sample'; txt = S.data.connected ? 'לוח לדוגמה' : 'לוח לדוגמה · היומן האמיתי עוד לא חובר'; }
     else txt = 'מחובר ליומן הקורס · עודכן ' + ago(S.fetchedAt);
     el.status.className = 'sc-status ' + cls;
     el.status.lastChild.textContent = txt;
@@ -598,18 +670,22 @@
   function renderFoot() {
     var t = [];
     if (S.data.source === 'sample') {
-      t.push('זה לוח לדוגמה באותו קצב של תכנון הקורס, עם נושאי הספר בלבד. כשיומן הקורס יחובר, הלוח האמיתי יופיע כאן ויתעדכן מעצמו.');
-      if (S.data.connected) t.push('<a href="#" id="sc-real">חזרה ללוח האמיתי</a>');
+      t.push('זה לוח לדוגמה באותו קצב של תכנון הקורס, עם נושאי הספר בלבד.' + (S.data.connected ? '' : ' כשיומן הקורס יחובר, הלוח האמיתי יופיע כאן ויתעדכן מעצמו.'));
+      if (S.data.connected) t.push('<a href="#" id="sc-real">' + (S.data.access === 'google' && !signedEmail() ? 'כניסה עם Google ללוח האמיתי' : 'חזרה ללוח האמיתי') + '</a>');
     } else {
       t.push('הלוח נקרא מיומן הקורס בכל דקה שהעמוד פתוח. שינוי ביומן מופיע כאן תוך דקה, ומסומן עד שלוחצים "ראיתי".');
-      if (load(K.code, '')) t.push('<a href="#" id="sc-forget">יציאה מהלוח במכשיר הזה</a>');
+      if (signedEmail()) t.push('<span class="sc-who">מחובר לחשבון <bdi>' + esc(signedEmail()) + '</bdi> · <a href="#" id="sc-signout">יציאה</a></span>');
+      else if (load(K.code, '')) t.push('<a href="#" id="sc-forget">יציאה מהלוח במכשיר הזה</a>');
     }
     el.foot.innerHTML = t.join(' ');
     var r = $('sc-real'); if (r) r.onclick = function (ev) { ev.preventDefault(); S.forceSample = false; S.data = null; S.weekStart = null; fetchSchedule(); };
     var f = $('sc-forget'); if (f) f.onclick = function (ev) { ev.preventDefault(); drop(K.code); drop(K.last); location.reload(); };
+    var so = $('sc-signout'); if (so) so.onclick = function (ev) { ev.preventDefault(); signOut(); };
   }
 
   function renderGate() {
+    if (SETUP[S.error] && !S.need) return renderSetup();
+    if (S.need === 'google') return renderGoogleGate();
     el.gate.innerHTML = '<h2>לוח הזמנים של הקורס</h2><p>הלוח פתוח לחניכי הקורס. את קוד הקורס מקבלים בכיתה.</p>' +
       '<form id="sc-codeform" autocomplete="off"><label for="sc-code">קוד הקורס</label><div class="row"><input id="sc-code" name="code" type="text" inputmode="text" autocapitalize="off" spellcheck="false" required' + (S.wrongCode ? ' aria-invalid="true" aria-describedby="sc-codeerr"' : '') + '>' +
       '<button class="btn" type="submit">כניסה ללוח</button></div>' + (S.wrongCode ? '<p class="err" id="sc-codeerr">הקוד לא נכון. כדאי לבדוק אותו מול מה שנמסר בכיתה.</p>' : '') + '</form>' +
@@ -624,6 +700,36 @@
     };
     $('sc-sample').onclick = function (ev) { ev.preventDefault(); S.forceSample = true; fetchSchedule(); };
     if (S.wrongCode) $('sc-code').focus();
+  }
+
+  var G_ICON = '<svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+  function renderGoogleGate() {
+    var r = S.authReason, mail = S.authEmail ? '<bdi>' + esc(S.authEmail) + '</bdi>' : 'הזה';
+    var off = S.googleReady === false;
+    var h = '<h2>לוח הזמנים של הקורס</h2>';
+    if (r === 'not_invited') {
+      h += '<p>החשבון ' + mail + ' עוד לא הוזמן לקורס, ולכן הלוח האמיתי סגור בפניו. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו. אם יש לך חשבון אחר שהוזמן, אפשר להיכנס איתו.</p>' +
+        '<div class="row"><button class="btn" type="button" id="sc-gother">' + G_ICON + 'כניסה עם חשבון אחר</button><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
+    } else if (r === 'blocked') {
+      h += '<p>הגישה של החשבון ' + mail + ' לקורס נחסמה. לשאלות אפשר לפנות לצוות הקורס.</p>' +
+        '<div class="row"><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
+    } else {
+      h += '<p>' + (r === 'expired' ? 'פג תוקף הכניסה הקודמת. ' : '') + 'הלוח פתוח לחניכי הקורס. נכנסים עם חשבון Google שהוזמן לקורס, פעם אחת בכל מכשיר.</p>' +
+        '<div class="row"><button class="btn" type="button" id="sc-gin"' + (off ? ' disabled aria-describedby="sc-goff"' : '') + '>' + G_ICON + 'כניסה עם Google</button></div>' +
+        (off ? '<p class="note" id="sc-goff">הכניסה עם Google עוד לא הופעלה במערכת. כשהיא תופעל, הכפתור יעבוד.</p>' : '');
+    }
+    h += '<p class="alt"><a href="#" id="sc-sample">בינתיים, להציג לוח לדוגמה</a></p>';
+    el.gate.innerHTML = h;
+    var b;
+    if ((b = $('sc-gin'))) b.onclick = function () { signIn(false); };
+    if ((b = $('sc-gother'))) b.onclick = function () { signIn(true); };
+    if ((b = $('sc-gout'))) b.onclick = signOut;
+    $('sc-sample').onclick = function (ev) { ev.preventDefault(); S.forceSample = true; fetchSchedule(); };
+  }
+  function renderSetup() {
+    el.gate.innerHTML = '<h2>לוח הזמנים של הקורס</h2><p>החיבור ליומן הקורס עוד בהגדרה, ולכן הלוח האמיתי לא מוצג כרגע. בינתיים אפשר לראות לוח לדוגמה באותו קצב של הקורס.</p>' +
+      '<div class="row"><button class="btn" type="button" id="sc-sample">ללוח לדוגמה</button></div>';
+    $('sc-sample').onclick = function () { S.forceSample = true; fetchSchedule(); };
   }
 
   /* ---------- event details ---------- */
@@ -678,11 +784,20 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
   }
 
+  /* Coming back from Google without a sign-in (cancelled, or the account could not be used). */
+  var gerr = /[#&]error_description=([^&]*)/.exec(location.hash);
+  if (gerr) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+    setTimeout(function () { toast('הכניסה עם Google לא הושלמה. אפשר לנסות שוב.'); }, 300);
+  }
+
   /* ---------- keep it live ---------- */
+  /* While the page waits for a sign-in or a code there is nothing to refresh, and redrawing would wipe what is being typed. */
+  function waiting() { return (S.need || SETUP[S.error]) && !S.data; }
   fetchSchedule();
-  setInterval(function () { if (document.visibilityState === 'visible') fetchSchedule({ poll: true }); }, POLL_MS);
+  setInterval(function () { if (document.visibilityState === 'visible' && !waiting()) fetchSchedule({ poll: true }); }, POLL_MS);
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && Date.now() - S.fetchedAt > 20000) fetchSchedule({ poll: true });
+    if (document.visibilityState === 'visible' && !waiting() && Date.now() - S.fetchedAt > 20000) fetchSchedule({ poll: true });
   });
   window.addEventListener('online', function () { fetchSchedule({ poll: true }); });
   setInterval(function () {   /* move the now line, the countdown and "updated N minutes ago" without asking the server */

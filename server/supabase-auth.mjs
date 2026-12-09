@@ -1,0 +1,128 @@
+/* Who is asking: checks a sign-in with Google (a Supabase access token) and that the account was invited to the course.
+
+   1. The token's signature is checked against the Supabase project's public keys (JWKS), together with its issuer,
+      audience, role and expiry. Only asymmetric keys are accepted (ES256 / RS256), never "none" or a shared secret.
+   2. The account's row in campus.profiles is read with the person's OWN token. Row level security lets a person read
+      only their own row, so this server holds no secret at all. status 'active' = invited; 'pending' = signed in with
+      Google but not invited; 'blocked' = access removed by an admin.
+
+   Results are kept for a minute per token (20 seconds for "not invited", so an invite opens the page quickly).
+   The project address and its publishable key are public by design (the browser uses the same pair). */
+import { createHash, createPublicKey, verify as cryptoVerify } from 'node:crypto';
+
+export const DEFAULT_BACKEND = {
+  url: 'https://blaeobghxnefgienrvgw.supabase.co',
+  key: 'sb_publishable_6ljLG3UGzg2kwRi16kScWQ_LqT11eWX',
+};
+
+const KEYS_TTL_MS = 10 * 60000;
+const OK_TTL_MS = 60000;
+const NOT_INVITED_TTL_MS = 20000;
+const jwks = { url: '', keys: new Map(), at: 0, pending: null };
+const seen = new Map();   // sha256(token) -> { until, result }
+
+const fail = (code, status) => Object.assign(new Error(code), { code, status });
+
+export function backendFrom(env = {}) {
+  const url = String(env.SUPABASE_URL || DEFAULT_BACKEND.url).replace(/\/+$/, '');
+  const key = String(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || DEFAULT_BACKEND.key);
+  return { url, key };
+}
+
+async function loadKeys(be, force) {
+  if (!force && jwks.url === be.url && jwks.keys.size && Date.now() - jwks.at < KEYS_TTL_MS) return jwks.keys;
+  if (jwks.pending) return jwks.pending;
+  jwks.pending = (async () => {
+    const r = await fetch(`${be.url}/auth/v1/.well-known/jwks.json`, { headers: { apikey: be.key }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw fail('auth_backend_unreachable', 502);
+    const body = await r.json();
+    const keys = new Map();
+    for (const k of body.keys || []) {
+      if (!k || !k.kid || (k.alg && !['ES256', 'RS256'].includes(k.alg))) continue;
+      try { keys.set(k.kid, { alg: k.alg || (k.kty === 'EC' ? 'ES256' : 'RS256'), key: createPublicKey({ key: k, format: 'jwk' }) }); } catch { /* skip a key node cannot read */ }
+    }
+    jwks.url = be.url; jwks.keys = keys; jwks.at = Date.now();
+    return keys;
+  })().finally(() => { jwks.pending = null; });
+  return jwks.pending;
+}
+
+/* Returns { sub, email, exp } for a valid token, or throws { code: 'bad_token' | 'expired' }. */
+export async function verifyToken(token, be, nowSec = Math.floor(Date.now() / 1000)) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 3) throw fail('bad_token', 401);
+  let header, claims;
+  try {
+    header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch { throw fail('bad_token', 401); }
+  if (!header || !['ES256', 'RS256'].includes(header.alg) || !header.kid) throw fail('bad_token', 401);
+  let keys = await loadKeys(be, false);
+  if (!keys.has(header.kid) && Date.now() - jwks.at > 60000) keys = await loadKeys(be, true);   // the project rotated its keys
+  const k = keys.get(header.kid);
+  if (!k || k.alg !== header.alg) throw fail('bad_token', 401);
+  const data = Buffer.from(parts[0] + '.' + parts[1]);
+  const sig = Buffer.from(parts[2], 'base64url');
+  const good = header.alg === 'ES256'
+    ? cryptoVerify('sha256', data, { key: k.key, dsaEncoding: 'ieee-p1363' }, sig)
+    : cryptoVerify('sha256', data, k.key, sig);
+  if (!good) throw fail('bad_token', 401);
+  if (claims.iss !== `${be.url}/auth/v1`) throw fail('bad_token', 401);
+  if (![].concat(claims.aud || []).includes('authenticated') || claims.role !== 'authenticated' || !claims.sub) throw fail('bad_token', 401);
+  if (typeof claims.exp !== 'number' || claims.exp <= nowSec) throw fail('expired', 401);
+  return { sub: String(claims.sub), email: String(claims.email || ''), exp: claims.exp };
+}
+
+async function profileOf(token, sub, be) {
+  const r = await fetch(`${be.url}/rest/v1/profiles?select=status,role&id=eq.${encodeURIComponent(sub)}`, {
+    headers: { apikey: be.key, Authorization: `Bearer ${token}`, 'Accept-Profile': 'campus', Accept: 'application/json' },
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!r.ok) {
+    let body = {};
+    try { body = await r.json(); } catch { /* not json */ }
+    if (body && body.code === 'PGRST106') throw fail('backend_schema_hidden', 503);   // schema `campus` not exposed in the Data API yet
+    if (r.status === 401) throw fail('expired', 401);
+    throw fail('auth_backend_unreachable', 502);
+  }
+  const rows = await r.json();
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
+/* The whole check for one request. Never throws for an answer about the person:
+   { ok: true, email, role } or { ok: false, status, reason, email? }. Throws only when the sign-in service itself fails. */
+export async function checkMember(authorization, env = {}) {
+  const m = /^Bearer\s+(\S+)$/i.exec(String(authorization || '').trim());
+  if (!m) return { ok: false, status: 401, reason: 'signin' };
+  const token = m[1];
+  const be = backendFrom(env);
+  const id = createHash('sha256').update(be.url + '|' + token).digest('base64url');
+  const now = Date.now();
+  const hit = seen.get(id);
+  if (hit && hit.until > now) return hit.result;
+
+  let who;
+  try { who = await verifyToken(token, be); }
+  catch (e) {
+    if (e.code === 'bad_token' || e.code === 'expired') return { ok: false, status: 401, reason: e.code };
+    throw e;
+  }
+  let profile;
+  try { profile = await profileOf(token, who.sub, be); }
+  catch (e) {
+    if (e.code === 'expired') return { ok: false, status: 401, reason: 'expired' };
+    throw e;
+  }
+  let result, ttl = OK_TTL_MS;
+  if (profile && profile.status === 'active') result = { ok: true, email: who.email, role: profile.role || 'student' };
+  else if (profile && profile.status === 'blocked') result = { ok: false, status: 403, reason: 'blocked', email: who.email };
+  else { result = { ok: false, status: 403, reason: 'not_invited', email: who.email }; ttl = NOT_INVITED_TTL_MS; }
+
+  if (seen.size > 2000) for (const [k, v] of seen) if (v.until <= now) seen.delete(k);
+  if (seen.size > 2000) seen.clear();
+  seen.set(id, { until: Math.min(now + ttl, who.exp * 1000), result });
+  return result;
+}
+
+/* For tests only. */
+export function _resetAuthCache() { seen.clear(); jwks.url = ''; jwks.keys = new Map(); jwks.at = 0; jwks.pending = null; }
