@@ -2,13 +2,13 @@
 #progress{position:fixed;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--star-deep),var(--star));z-index:40;width:0}
 .layout{display:grid;grid-template-columns:var(--w-panel) minmax(0,var(--w-article)) var(--w-panel);gap:28px;justify-content:center;padding:24px 16px 140px}
 .panel{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow:auto;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);border-radius:var(--radius);padding:14px;font-size:15px;line-height:1.6;visibility:hidden;scrollbar-width:thin;scrollbar-color:var(--panel-3) transparent}
-body.gloss-open .panel-gloss,body.map-open .panel-map{visibility:visible}
+body.gloss-open .panel-gloss,body.toc-open .panel-toc{visibility:visible}
 .panel h2{font-size:14px;margin:0 0 10px;color:var(--star);font-weight:700;letter-spacing:.04em}
 @media (max-width:1180px){
   .layout{grid-template-columns:minmax(0,var(--w-article))}
-  .panel{position:fixed;top:58px;bottom:0;width:min(90vw,340px);z-index:25;border-radius:0;max-height:none;display:none;visibility:visible;background:var(--bg2)}
-  .panel-gloss{right:0}.panel-map{left:0}
-  body.gloss-open .panel-gloss,body.map-open .panel-map{display:block}
+  .panel{position:fixed;top:58px;bottom:0;align-self:normal;width:min(90vw,340px);z-index:25;border-radius:0;max-height:none;display:none;visibility:visible;background:var(--bg2)}
+  .panel-gloss{right:0}.panel-toc{left:0}
+  body.gloss-open .panel-gloss,body.toc-open .panel-toc{display:block}
   .crumbs{display:none}.topbar{justify-content:space-between}
 }
 @media (max-width:640px){.tb-btn{padding:6px 10px;font-size:13px}.brand b{display:none}.brand-sub{display:none}#btn-pause{display:none}}
@@ -126,7 +126,17 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .sources{font-size:15px;color:var(--ink-2)}
 .sources li{margin-bottom:4px;unicode-bidi:plaintext;text-align:right}
 .sources span{direction:ltr;unicode-bidi:isolate}
-/* ---------- map ---------- */
+/* ---------- table of contents (the chapter's own panel; the course map is a separate page) ---------- */
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-14px -14px 8px;padding:10px 14px 8px;position:sticky;top:-14px;z-index:4;background:var(--panel)}
+.panel-head h2{margin:0}
+.panel-x{width:30px;height:30px;flex:none;border-radius:999px;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+.panel-x:hover,.panel-x:focus-visible{background:rgba(160,211,238,.12);color:var(--text)}
+.toc-tab{position:fixed;top:84px;left:18px;z-index:24;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 14px;border-radius:999px;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair-2),0 10px 28px rgba(0,0,0,.45);color:var(--star-hot);font-weight:700;font-size:14.5px;line-height:1.2;cursor:pointer}
+.toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 10px 28px rgba(0,0,0,.45)}
+.toc-tab svg{flex:none}
+body.toc-open .toc-tab{display:none}
+@media (max-width:1180px){.toc-tab{top:auto;bottom:18px;left:14px}body.gloss-open .toc-tab{display:none}}
+@media print{.toc-tab{display:none}}
 .map-tree ul{list-style:none;margin:0;padding-inline-start:16px}
 .map-tree>ul{padding:0}
 .node{display:flex;align-items:flex-start;gap:4px;margin:2px 0}
@@ -196,4 +206,4 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .orbit-stage canvas:focus-visible{outline:2px solid var(--star);outline-offset:2px}
 .orbit-hint{position:absolute;bottom:6px;left:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
 .orbit-stage.orbit-used .orbit-hint{opacity:0}
-@media (max-width:1180px){.gl-tools{background:var(--bg2)}}
+@media (max-width:1180px){.gl-tools,.panel-head{background:var(--bg2)}}

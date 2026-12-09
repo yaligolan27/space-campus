@@ -108,13 +108,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #progress{position:fixed;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--star-deep),var(--star));z-index:40;width:0}
 .layout{display:grid;grid-template-columns:var(--w-panel) minmax(0,var(--w-article)) var(--w-panel);gap:28px;justify-content:center;padding:24px 16px 140px}
 .panel{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 88px);overflow:auto;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);border-radius:var(--radius);padding:14px;font-size:15px;line-height:1.6;visibility:hidden;scrollbar-width:thin;scrollbar-color:var(--panel-3) transparent}
-body.gloss-open .panel-gloss,body.map-open .panel-map{visibility:visible}
+body.gloss-open .panel-gloss,body.toc-open .panel-toc{visibility:visible}
 .panel h2{font-size:14px;margin:0 0 10px;color:var(--star);font-weight:700;letter-spacing:.04em}
 @media (max-width:1180px){
   .layout{grid-template-columns:minmax(0,var(--w-article))}
-  .panel{position:fixed;top:58px;bottom:0;width:min(90vw,340px);z-index:25;border-radius:0;max-height:none;display:none;visibility:visible;background:var(--bg2)}
-  .panel-gloss{right:0}.panel-map{left:0}
-  body.gloss-open .panel-gloss,body.map-open .panel-map{display:block}
+  .panel{position:fixed;top:58px;bottom:0;align-self:normal;width:min(90vw,340px);z-index:25;border-radius:0;max-height:none;display:none;visibility:visible;background:var(--bg2)}
+  .panel-gloss{right:0}.panel-toc{left:0}
+  body.gloss-open .panel-gloss,body.toc-open .panel-toc{display:block}
   .crumbs{display:none}.topbar{justify-content:space-between}
 }
 @media (max-width:640px){.tb-btn{padding:6px 10px;font-size:13px}.brand b{display:none}.brand-sub{display:none}#btn-pause{display:none}}
@@ -232,7 +232,17 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .sources{font-size:15px;color:var(--ink-2)}
 .sources li{margin-bottom:4px;unicode-bidi:plaintext;text-align:right}
 .sources span{direction:ltr;unicode-bidi:isolate}
-/* ---------- map ---------- */
+/* ---------- table of contents (the chapter's own panel; the course map is a separate page) ---------- */
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-14px -14px 8px;padding:10px 14px 8px;position:sticky;top:-14px;z-index:4;background:var(--panel)}
+.panel-head h2{margin:0}
+.panel-x{width:30px;height:30px;flex:none;border-radius:999px;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+.panel-x:hover,.panel-x:focus-visible{background:rgba(160,211,238,.12);color:var(--text)}
+.toc-tab{position:fixed;top:84px;left:18px;z-index:24;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 14px;border-radius:999px;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair-2),0 10px 28px rgba(0,0,0,.45);color:var(--star-hot);font-weight:700;font-size:14.5px;line-height:1.2;cursor:pointer}
+.toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 10px 28px rgba(0,0,0,.45)}
+.toc-tab svg{flex:none}
+body.toc-open .toc-tab{display:none}
+@media (max-width:1180px){.toc-tab{top:auto;bottom:18px;left:14px}body.gloss-open .toc-tab{display:none}}
+@media print{.toc-tab{display:none}}
 .map-tree ul{list-style:none;margin:0;padding-inline-start:16px}
 .map-tree>ul{padding:0}
 .node{display:flex;align-items:flex-start;gap:4px;margin:2px 0}
@@ -302,7 +312,7 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .orbit-stage canvas:focus-visible{outline:2px solid var(--star);outline-offset:2px}
 .orbit-hint{position:absolute;bottom:6px;left:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
 .orbit-stage.orbit-used .orbit-hint{opacity:0}
-@media (max-width:1180px){.gl-tools{background:var(--bg2)}}
+@media (max-width:1180px){.gl-tools,.panel-head{background:var(--bg2)}}
 
 /* Campus home page and course page. Tokens come from engine/tokens.css. */
 .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 120px}
@@ -530,6 +540,27 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-campus:hover{color:var(--star-hot);border-color:var(--star)}
 .gate.open>.gate-campus{animation-delay:.7s}
 .gate{overflow-y:auto;justify-content:safe center}
+/* narrow phones: keep the brand, the three tabs and the theme switch on one line */
+@media (max-width:400px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
+
+/* ---------- daily practice entries: course page card + system home (2026-12-09) ---------- */
+/* room in the course page top bar for the practice link: the opening video is a card on the same page anyway */
+@media (max-width:900px){.saved-note{display:none}}
+@media (max-width:640px){.tb-group .tb-hide-sm{display:none}}
+.today .today-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px}
+.today .today-h h3{margin:0}
+.today-more{font-size:14px;color:var(--ice);text-decoration:none}
+.today-more:hover{color:var(--star-hot)}
+.gate-practice{display:flex;align-items:center;gap:12px;width:100%;max-width:400px;padding:10px 16px;border-radius:16px;text-decoration:none;color:var(--text);text-align:start;background:rgba(255,147,92,.08);box-shadow:inset 0 0 0 1px rgba(255,147,92,.45);transition:box-shadow .2s,background .2s}
+.gate-practice:hover{background:rgba(255,147,92,.15);box-shadow:inset 0 0 0 1px rgba(255,147,92,.85)}
+.gp-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--b);background:rgba(255,147,92,.14)}
+.gp-ic svg{display:block}
+.gp-t{display:grid;line-height:1.35}
+.gp-t b{font-size:17px}
+.gp-t small{font-size:13.5px;color:var(--ink-2)}
+.gate-sched{background:rgba(119,201,243,.07);box-shadow:inset 0 0 0 1px rgba(119,201,243,.4)}
+.gate-sched:hover{background:rgba(119,201,243,.14);box-shadow:inset 0 0 0 1px rgba(119,201,243,.8)}
+.gate-sched .gp-ic{color:var(--a);background:rgba(119,201,243,.14)}
 
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
@@ -613,6 +644,8 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 [data-theme="light"] .mp-topic.done .tn{color:#fff}
 [data-theme="light"] .mp-subs li.here a{background:rgba(154,98,0,.1)}
 @media print{[data-theme="light"] body::before{display:none}}
+[data-theme="light"] .toc-tab{box-shadow:inset 0 0 0 1px var(--hair-2),0 6px 18px rgba(40,44,70,.14)}
+[data-theme="light"] .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 6px 18px rgba(40,44,70,.14)}
 
 </style>
 </head>
@@ -622,8 +655,9 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
   <span class="tb-spacer"></span>
   <nav class="tb-group" aria-label="ניווט ראשי">
     <a class="tb-btn" href="#" aria-current="page">המסלול</a>
-    <a class="tb-btn" href="#video">סרטון הפתיחה</a>
+    <a class="tb-btn tb-hide-sm" href="#video">סרטון<span class="tb-x"> הפתיחה</span></a>
     <a class="tb-btn" href="map/index.html">מפת הקורס</a>
+    <a class="tb-btn" href="practice/index.html">תרגול יומי</a>
   </nav>
   <span class="saved-note">נשמר בדפדפן הזה</span>
 </header>
@@ -816,7 +850,7 @@ window.Campus = (function () {
   /* ---------- navigation ---------- */
   function goTo(anchor) {
     var t = document.getElementById(anchor); if (!t) return;
-    if (window.innerWidth <= 1180) document.body.classList.remove('map-open', 'gloss-open');
+    if (window.innerWidth <= 1180) { document.body.classList.remove('toc-open', 'gloss-open'); syncButtons(); }
     t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
   }
@@ -1062,7 +1096,7 @@ window.Campus = (function () {
         Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
         box.appendChild(tb);
         if (wrong.length) { box.appendChild(el('p', {}, 'שאלות לחזרה:')); wrong.forEach(function (q) { var d = el('div', { class: 'q' }); d.appendChild(el('div', { class: 'q-prompt', html: q.prompt })); d.appendChild(el('div', { class: 'q-fb', html: (q.explanation || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') })); box.appendChild(d); }); }
-        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף הקורס.'));
+        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף התרגול.'));
         box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
       }
     }
@@ -1072,15 +1106,7 @@ window.Campus = (function () {
 
   /* ---------- spaced review (demo of the retention design; the platform owns the real scheduler) ---------- */
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + cstore.get('dayOffset', 0); }
-  function openReview() {                                           /* the daily review lives on the course page (campus/review.js) */
-    var modal = $('#modal'), card = $('.modal-card', modal), R = DATA.review || { schedule: [3, 7, 14, 30] };
-    card.innerHTML = '';
-    card.appendChild(el('h3', {}, 'החזרות היומיות'));
-    card.appendChild(el('p', {}, 'כל רעיון שלמדת חוזר אחרי ' + R.schedule.join(', ') + ' ימים, מיום שעברת את המבחן של הנושא. החזרות של כל הפרקים מתאספות למפגש יומי אחד של כ-12 שאלות, בדף הקורס. רק מפגש שלם נספר ברצף.'));
-    card.appendChild(el('a', { class: 'btn', href: '../index.html' }, 'למפגש של היום בדף הקורס'));
-    card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px;margin-inline-start:8px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
-    modal.classList.add('open');
-  }
+  function openReview() { location.href = '../practice/index.html'; }   /* the daily review lives on the course's practice page (campus/practice.js) */
 
   /* ---------- videos ---------- */
   /* A video has one source (src) or several language versions (versions: [{lang, label, note, src, poster, captions}]).
@@ -1126,14 +1152,26 @@ window.Campus = (function () {
 
   /* ---------- top bar ---------- */
   function syncButtons() {
+    var b = document.body.classList, t = $('#btn-toc'), g = $('#btn-gloss');
+    if (t) t.setAttribute('aria-expanded', String(b.contains('toc-open')));
+    if (g) g.setAttribute('aria-pressed', String(b.contains('gloss-open')));
+  }
+  /* The table of contents belongs to the chapter, so it has no top-bar button: it opens from its own tab (beside the text on
+     wide screens, bottom corner on phones) and closes from its own x. On wide screens it starts open unless the learner closed it. */
+  var TOCKEY = 'campus:toc';
+  function setPanel(cls, on) {
     var b = document.body.classList;
-    $('#btn-map').setAttribute('aria-pressed', String(b.contains('map-open')));
-    $('#btn-gloss').setAttribute('aria-pressed', String(b.contains('gloss-open')));
+    if (on && window.innerWidth <= 1180) b.remove(cls === 'toc-open' ? 'gloss-open' : 'toc-open'); // narrow screens: the two drawers overlap
+    b.toggle(cls, on);
+    if (cls === 'toc-open' && window.innerWidth > 1180) rawSet(TOCKEY, on ? 1 : 0);
+    syncButtons();
   }
   function wireBar() {
-    if (window.innerWidth > 1180) document.body.classList.add('map-open', 'gloss-open');
-    $('#btn-map').addEventListener('click', function () { document.body.classList.toggle('map-open'); syncButtons(); });
-    $('#btn-gloss').addEventListener('click', function () { document.body.classList.toggle('gloss-open'); syncButtons(); });
+    if (window.innerWidth > 1180) { document.body.classList.add('gloss-open'); if (rawGet(TOCKEY, 1)) document.body.classList.add('toc-open'); }
+    $('#btn-toc').addEventListener('click', function () { setPanel('toc-open', true); var f = $('#map-tree .node.current a') || $('#map-tree a'); if (f && window.innerWidth <= 1180) f.focus({ preventScroll: true }); });
+    $('#toc-close').addEventListener('click', function () { setPanel('toc-open', false); $('#btn-toc').focus({ preventScroll: true }); });
+    $('#btn-gloss').addEventListener('click', function () { setPanel('gloss-open', !document.body.classList.contains('gloss-open')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && window.innerWidth <= 1180 && document.body.classList.contains('toc-open') && !$('#modal').classList.contains('open')) setPanel('toc-open', false); });
     $('#btn-review').addEventListener('click', openReview);
     var pb = $('#btn-pause');
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
@@ -1171,7 +1209,7 @@ window.Campus = (function () {
     var nav = (DATA.meta && DATA.meta.nav) || {}, art = $('#article'); if (!art || !(nav.prev || nav.next || nav.course)) return;
     var box = el('nav', { class: 'chapter-nav', 'aria-label': 'ניווט בין פרקים' });
     if (nav.prev) box.appendChild(el('a', { href: nav.prev.href, class: 'prev' }, [el('small', {}, 'הפרק הקודם'), nav.prev.title]));
-    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'מפת הקורס'), nav.course.title]));
+    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'המסלול'), nav.course.title]));
     if (nav.next) box.appendChild(el('a', { href: nav.next.href, class: 'next' }, [el('small', {}, 'הפרק הבא'), nav.next.title]));
     art.appendChild(box);
   }
@@ -1197,7 +1235,9 @@ window.Campus = (function () {
      two misses in a row drop it one station. A missed item returns once at the end of the session.
    - The streak counts a day only after the day's full session. Friday and Saturday never break it.
      Freezes: start with 1, earn 1 per 7 counted days, hold at most 2; a missed weekday uses one.
-   State lives in the browser under campus:course:<course>:srs (the backend sync mirrors keys as they are). */
+   State lives in the browser under campus:course:<course>:srs (the backend sync mirrors keys as they are).
+   A session in progress is kept under campus:course:<course>:sessNow, so it can be resumed later the same day (also from another page).
+   Extra practice of one chapter (the practice page) never moves the schedule and never counts for the streak; its log entries carry x: 1. */
 (function () {
   'use strict';
   var C = window.COURSE, el = Campus.el, shuffle = Campus.shuffle, raw = Campus.raw;
@@ -1208,13 +1248,13 @@ window.Campus = (function () {
   function save(s) { Campus.cstore.set('srs', s); }
 
   /* ---------- index: atoms and review items per chapter ---------- */
-  var ITEMS = [], BY_ATOM = {}, ATOM = {};
+  var ITEMS = [], BY_ATOM = {}, ATOM = {}, BY_ID = {};
   C.chapters.forEach(function (c) {
     if (!c.built) return;
     (c.review.items || []).forEach(function (id) {
       var q = c.questions[id]; if (!q || !q.atoms || !q.atoms.length) return;
       var it = { id: c.id + '/' + id, q: q, c: c, stage: (q.review && q.review.stage) || 1, atoms: q.atoms, topic: q.topic };
-      ITEMS.push(it);
+      ITEMS.push(it); BY_ID[it.id] = it;
       q.atoms.forEach(function (a, i) {
         (BY_ATOM[a] = BY_ATOM[a] || []).push(it);
         if (i === 0 && !ATOM[a]) ATOM[a] = { id: a, c: c, topic: q.topic };
@@ -1259,9 +1299,9 @@ window.Campus = (function () {
     var t = Campus.today(), ids = Object.keys(ATOM).filter(function (a) { return ATOM[a].c === c; }), on = ids.filter(function (a) { return s.atoms[a]; });
     if (!on.length) return { total: ids.length, open: 0 };
     var lv = on.map(function (a) { return s.atoms[a].lvl; }), minL = Math.min.apply(null, lv);
-    var due = on.filter(function (a) { return s.atoms[a].due <= t; }).length;
+    var due = on.filter(function (a) { return s.atoms[a].due <= t; }).length, next = Math.min.apply(null, on.map(function (a) { return s.atoms[a].due; }));
     var str = on.reduce(function (x, a) { return x + recall(s.atoms[a], t); }, 0) / on.length;
-    return { total: ids.length, open: on.length, minLvl: on.length === ids.length ? minL : 0, due: due, strength: str,
+    return { total: ids.length, open: on.length, minLvl: on.length === ids.length ? minL : 0, due: due, next: next, strength: str,
       perStation: [1, 2, 3, 4].map(function (n) { return on.filter(function (a) { return s.atoms[a].lvl >= n; }).length; }) };
   }
 
@@ -1274,7 +1314,14 @@ window.Campus = (function () {
     list.sort(function (x, y) { return Math.abs(x.stage - wantStage) - Math.abs(y.stage - wantStage) || (y.stage <= wantStage) - (x.stage <= wantStage); });
     return list[0];
   }
+  function order(entries) {                                         /* two easy items first, explanations spread out, a two-idea item last */
+    entries = shuffle(entries).sort(function (x, y) { return x.it.stage - y.it.stage; });
+    var head = entries.slice(0, 2), tail = shuffle(entries.slice(2));
+    for (var k = 0; k < tail.length; k++) if (tail[k].it.atoms.length > 1) { tail.push(tail.splice(k, 1)[0]); break; }
+    return head.concat(tail);
+  }
   function build(s) {
+    var sv = saved(); if (sv) return sv;
     var t = Campus.today(), learned = Object.keys(s.atoms).filter(function (a) { return ATOM[a]; });
     if (!learned.length) return null;
     var due = learned.filter(function (a) { return s.atoms[a].due <= t; }).sort(function (x, y) { return s.atoms[x].due - s.atoms[y].due; });
@@ -1292,11 +1339,35 @@ window.Campus = (function () {
         entries.push({ it: it2, atom: rest[i], kind: 'fill' });
       }
     }
-    /* order: two easy items first, explanations spread out, a two-idea item last */
-    entries = shuffle(entries).sort(function (x, y) { return x.it.stage - y.it.stage; });
-    var head = entries.slice(0, 2), tail = shuffle(entries.slice(2));
-    var k; for (k = 0; k < tail.length; k++) if (tail[k].it.atoms.length > 1) { tail.push(tail.splice(k, 1)[0]); break; }
-    return { day: t, entries: head.concat(tail), due: due.length, fill: entries.filter(function (e) { return e.kind === 'fill'; }).length };
+    return { day: t, entries: order(entries), due: due.length, fill: entries.filter(function (e) { return e.kind === 'fill'; }).length };
+  }
+
+  /* extra practice of one chapter: its weakest learned ideas first, about 10 questions, kind 'fill' (never promotes) */
+  function buildExtra(s, cid, n) {
+    var t = Campus.today(), want = n || 10, used = {}, open = 1, entries = [], round;
+    var ids = Object.keys(s.atoms).filter(function (a) { return ATOM[a] && ATOM[a].c.id === cid; })
+      .sort(function (x, y) { return recall(s.atoms[x], t) - recall(s.atoms[y], t); });
+    if (!ids.length) return null;
+    for (round = 0; round < 3 && entries.length < want; round++) {
+      ids.forEach(function (a) {
+        if (entries.length >= want) return;
+        var it = pick(a, Math.max(1, Math.min(4, s.atoms[a].lvl + round)), used, open); if (!it) return;
+        used[it.id] = 1; if (it.q.type === 'open') open--;
+        entries.push({ it: it, atom: a, kind: 'fill' });
+      });
+    }
+    return entries.length ? { day: t, entries: order(entries), due: 0, fill: entries.length, extra: cid } : null;
+  }
+
+  /* ---------- a session in progress (only the daily session is kept) ---------- */
+  function ser(e) { return { id: e.it.id, a: e.atom, k: e.kind }; }
+  function des(list) { return (list || []).map(function (x) { return BY_ID[x.id] ? { it: BY_ID[x.id], atom: x.a, kind: x.k } : null; }).filter(Boolean); }
+  function saved() {
+    var v = Campus.cstore.get('sessNow', null);
+    if (!v || v.day !== Campus.today()) return null;
+    var q = des(v.q), again = des(v.again);
+    if (!q.length && !again.length) return null;
+    return { day: v.day, entries: q, due: v.due || 0, fill: v.fill || 0, resume: { again: again, total: v.total, idx: v.idx, res: v.res, up: v.up } };
   }
 
   /* ---------- outcomes ---------- */
@@ -1321,19 +1392,28 @@ window.Campus = (function () {
 
   /* ---------- the session screen ---------- */
   var KIND = { 1: 'נזכרים ובוחרים', 2: 'יישום', 3: 'הסבר במילים', 4: 'חיבור בין רעיונות' };
-  function run(sess, modal, onClose) {
-    var card = modal.querySelector('.modal-card'), s = load(), queue = sess.entries.slice(), total = queue.length, again = [], res = { knew: 0, hes: 0, guess: 0, miss: 0 }, up = 0, idx = 0;
+  function run(sess, modal, onClose, opts) {
+    opts = opts || {};
+    var extra = !!sess.extra, rs = sess.resume || {}, card = modal.querySelector('.modal-card'), s = load(), queue = sess.entries.slice(), total = rs.total || queue.length,
+      again = (rs.again || []).slice(), res = rs.res || { knew: 0, hes: 0, guess: 0, miss: 0 }, up = rs.up || 0, idx = rs.idx || 0, steps = idx, cur = null;
+    function persist() {                                            /* what is left, including the question on screen if it was not answered yet */
+      if (extra) return;
+      var q = queue.slice(), ag = again.slice();
+      if (cur) (cur.retry ? ag : q).unshift(cur.e);
+      Campus.cstore.set('sessNow', { day: sess.day, q: q.map(ser), again: ag.map(ser), total: total, idx: idx, res: res, up: up, due: sess.due, fill: sess.fill });
+    }
     function close() { modal.classList.remove('open'); modal.classList.remove('sess-open'); onClose(); }
     function top(label) {
       var bar = el('div', { class: 'rs-top' }, [el('span', {}, label), el('button', { class: 'rs-x', type: 'button', 'aria-label': 'לצאת מהמפגש', onclick: close }, '✕')]);
-      return [bar, el('div', { class: 'rs-prog' }, el('i', { style: 'width:' + Math.round(100 * idx / (total + again.length || 1)) + '%' }))];
+      return [bar, el('div', { class: 'rs-prog' }, el('i', { style: 'width:' + Math.min(100, Math.round(100 * steps / (steps + queue.length + again.length + 1))) + '%' }))];
     }
     function step() {
       var e = queue.shift(), retry = false;
       if (!e && again.length) { e = again.shift(); retry = true; }
-      if (!e) return end();
+      if (!e) { cur = null; return end(); }
+      cur = { e: e, retry: retry }; persist();
       card.innerHTML = '';
-      top(retry ? 'שוב, לסגור את הפער' : 'שאלה ' + (idx + 1) + ' מתוך ' + total).forEach(function (n) { card.appendChild(n); });
+      top(retry ? 'שוב, לסגור את הפער' : (extra ? 'תרגול נוסף · ' : '') + 'שאלה ' + (idx + 1) + ' מתוך ' + total).forEach(function (n) { card.appendChild(n); });
       var it = e.it, q = it.q;
       card.appendChild(el('div', { class: 'rs-meta' }, [el('span', { class: 'rs-kind s' + it.stage }, KIND[it.stage] || 'שליפה'), el('span', {}, 'פרק ' + it.c.n + ' · ' + it.c.title), e.kind === 'fill' ? el('span', { class: 'rs-fill', title: 'תרגול שלא משנה את לוח החזרות' }, 'חיזוק') : null].filter(Boolean)));
       var next = el('button', { class: 'btn', type: 'button', hidden: '' }, 'הבא'), conf = el('div', { class: 'rs-conf', hidden: '' }), settled = false;
@@ -1341,7 +1421,8 @@ window.Campus = (function () {
         if (settled) return; settled = true;
         if (!retry) { res[out === 'hes' ? 'hes' : out]++; var before = (s.atoms[e.atom] || {}).lvl; apply(s, e, out, sess.day); if ((s.atoms[e.atom] || {}).lvl > before) up++; save(s); }
         if ((out === 'miss' || out === 'guess') && !retry) again.push(e);
-        conf.hidden = true; next.hidden = false; idx++; next.focus();
+        cur = null; steps++; if (!retry) idx++; persist();
+        conf.hidden = true; next.hidden = false; next.focus();
       }
       var qbox = Campus.renderQuestion(q, 'instant', function (ok, qq, grade) {
         if (q.type === 'open') return settle(grade === 'partial' ? 'hes' : ok ? 'knew' : 'miss');
@@ -1373,7 +1454,9 @@ window.Campus = (function () {
     }
     function end() {
       var t = sess.day, first = res.knew + res.hes;
-      s.days[t] = 1; s.log.unshift({ d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60; save(s);
+      if (extra) return endExtra(first);
+      Campus.cstore.set('sessNow', null);
+      s = load(); s.days[t] = 1; s.log.unshift({ d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60; save(s);
       var st = streak(s); Campus.cstore.set('streak', { n: st.n, best: st.best, day: t });
       Campus.bump(3, first * 10 + 20);
       var tomorrow = Object.keys(s.atoms).filter(function (a) { return s.atoms[a].due <= t + 1; }).length;
@@ -1383,13 +1466,27 @@ window.Campus = (function () {
         el('h3', {}, 'המפגש של היום הושלם'),
         el('p', {}, first + ' מתוך ' + total + ' נשלפו נכון בפעם הראשונה' + (up ? ', ו-' + up + (up === 1 ? ' רעיון עלה תחנה.' : ' רעיונות עלו תחנה.') : '.')),
         el('p', { class: 'rs-small' }, (res.miss + res.guess ? 'מה שפספסת או ניחשת יחזור מחר. ' : '') + (tomorrow ? 'מחר מחכים ' + tomorrow + ' רעיונות לחזרה.' : 'מחר יש מפגש חיזוק קצר.') + (st.freezes ? ' יש לך ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') + ' ליום שתפספס.' : '')),
-        el('button', { class: 'btn', type: 'button', onclick: close }, 'חזרה למסלול')
+        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'חזרה למסלול')
+      ]));
+    }
+    function endExtra(first) {
+      s = load(); s.log.unshift({ d: sess.day, n: total, ok: first, up: 0, x: 1 }); if (s.log.length > 60) s.log.length = 60; save(s);
+      Campus.bump(0, first * 5);
+      var missed = res.miss + res.guess;
+      card.innerHTML = '';
+      card.appendChild(el('div', { class: 'rs-done' }, [
+        el('div', { class: 'rs-score' }, [String(first), el('small', {}, 'מתוך ' + total)]),
+        el('h3', {}, 'התרגול הנוסף הושלם'),
+        el('p', {}, first + ' מתוך ' + total + ' נשלפו נכון בפעם הראשונה.'),
+        el('p', { class: 'rs-small' }, (missed ? (missed === 1 ? 'רעיון אחד שפספסת או ניחשת יחזור' : missed + ' רעיונות שפספסת או ניחשת יחזרו') + ' מחר במפגש היומי. ' : '') + 'תרגול נוסף לא מזיז את לוח החזרות ולא נספר ברצף.'),
+        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'סיום')
       ]));
     }
     modal.classList.add('open'); modal.classList.add('sess-open'); step();
   }
 
-  window.CampusReview = { load: load, save: save, sync: sync, build: build, run: run, streak: streak, chapterInfo: chapterInfo, STATIONS: STATIONS, atomCount: function () { return Object.keys(ATOM).length; } };
+  window.CampusReview = { load: load, save: save, sync: sync, build: build, buildExtra: buildExtra, saved: saved, run: run, streak: streak, chapterInfo: chapterInfo, recall: recall, isRest: isRest,
+    STATIONS: STATIONS, TARGET: TARGET, atomCount: function () { return Object.keys(ATOM).length; }, atomsOf: function (cid) { return Object.keys(ATOM).filter(function (a) { return ATOM[a].c.id === cid; }); } };
 })();
 
 /* Course page: hero, resume, daily streak and review sessions across chapters, opening video, and the stage map of all chapters.
@@ -1474,7 +1571,7 @@ window.Campus = (function () {
 
     /* today + opening video */
     var two = el('div', { class: 'two' }), today = el('section', { class: 'card today' });
-    today.appendChild(el('h3', {}, 'המשימה של היום'));
+    today.appendChild(el('div', { class: 'today-h' }, [el('h3', {}, 'המשימה של היום'), el('a', { class: 'today-more', href: 'practice/index.html' }, 'לדף התרגול היומי ←')]));
     var week = el('div', { class: 'week', 'aria-label': 'ימי הלמידה השבוע' }), sun = st.t - wd(st.t), i;
     for (i = 0; i < 7; i++) { var d = sun + i, on = !!st.days[d]; week.appendChild(el('span', { class: (on ? 'on ' : '') + (d === st.t ? 'now ' : '') + (i >= 5 ? 'rest' : ''), title: i >= 5 ? 'יום שלא שובר רצף' : '' }, DAYS[i])); }
     today.appendChild(el('div', { class: 'streak-row' }, [el('div', { class: 'flame' }, [String(st.n), el('small', {}, 'ימי רצף · שיא ' + st.best + (st.freezes ? ' · ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') : ''))]), week]));
