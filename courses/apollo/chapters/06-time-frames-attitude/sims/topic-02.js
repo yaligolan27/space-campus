@@ -18,10 +18,13 @@
   /* =====================================================================================
      1. A 360-degree turn is not a day: the solar day and the sidereal day.
      ===================================================================================== */
+  function dayOrbit(w, h, stacked) {                       // the orbit view: centre (the Sun) and radius
+    return { ox: stacked ? w / 2 : w * 0.25, oy: stacked ? h * 0.3 : h / 2, Ro: Math.min(stacked ? w * 0.36 : w * 0.19, (stacked ? h * 0.52 : h) / 2 - 26) };
+  }
   function dayScene(ctx, w, h, C, n, o) {
     o = o || {};
-    var th = n * STEP * D2R, stacked = o.stacked, big = !o.small;
-    var ox = stacked ? w / 2 : w * 0.25, oy = stacked ? h * 0.3 : h / 2, Ro = Math.min(stacked ? w * 0.36 : w * 0.19, (stacked ? h * 0.52 : h) / 2 - 26), re = Math.max(7, Ro * 0.1);
+    var th = n * STEP * D2R, stacked = o.stacked, big = !o.small, g = dayOrbit(w, h, stacked);
+    var ox = g.ox, oy = g.oy, Ro = g.Ro, re = Math.max(7, Ro * 0.1);
     var ex = ox + Ro * Math.cos(th), ey = oy - Ro * Math.sin(th);
     /* orbit view */
     K.ring(ctx, ox, oy, Ro, C.line, 1.5, [3, 5]); sunDisc(ctx, ox, oy, Math.max(7, Ro * 0.09), C);
@@ -50,9 +53,16 @@
     var out = api.readout();
     api.note('המסלול מעגלי והציר לא נוטה. במציאות אורך היממה השמשית משתנה לאורך השנה בעד חצי דקה לכל כיוון, ו-24 שעות הן הממוצע.');
     api.onState(function (s) { if (s.n != null) turns.set(s.n); });
+    /* Earth on its orbit: dragging it round sets the number of whole turns that brings it there (no jump back past the start). */
+    var hand = api.grab(cv, [{ at: function () { var g = dayOrbit(cv.w, cv.h, cv.w < 480), th = turns.value * STEP * D2R; return [g.ox + g.Ro * Math.cos(th), g.oy - g.Ro * Math.sin(th)]; },
+      set: function (x, y) {
+        var g = dayOrbit(cv.w, cv.h, cv.w < 480), a = (Math.atan2(g.oy - y, x - g.ox) * R2D + 360) % 360, now = turns.value * STEP;
+        if (a - now > 180) a -= 360; else if (now - a > 180) a += 360;
+        turns.set(K.clamp(Math.round(a / STEP), 0, 366));
+      } }], { hint: 'גררו את כדור הארץ במסלולו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, n = turns.value, ang = n * STEP, gap = ang % 360, sec = gap / 360 * K.T_SOL, days = n * K.T_SID / K.T_SOL;
-      ctx.clearRect(0, 0, w, h); dayScene(ctx, w, h, C, n, { stacked: w < 480 });
+      ctx.clearRect(0, 0, w, h); dayScene(ctx, w, h, C, n, { stacked: w < 480 }); hand.paint(ctx);
       if (!n) { out.set('נקודת ההתחלה: <span class=\'c-c\'>הצופה</span> עומד בדיוק מתחת לשמש, והשעה אצלו 12:00. הכוכב הרחוק נמצא באותו כיוון, הרחק מאחורי השמש.'); return; }
       out.set('אחרי <b>' + n + '</b> ' + (n === 1 ? 'סיבוב שלם' : 'סיבובים שלמים') + ' של 360° <span class=\'c-c\'>הצופה</span> שוב מול אותו כוכב. בינתיים כדור הארץ התקדם <b>' + fmt(ang, ang < 10 ? 2 : 0) + '°</b> סביב השמש, ולכן ' +
         (gap < 0.5 || gap > 359.5 ? 'השמש שוב כמעט בדיוק מעליו.' : 'כדי לחזור אל מתחת לשמש חסרות לו <b>' + fmt(gap, gap < 10 ? 2 : 0) + '°</b> (<span class=\'c-d\'>הקשת הוורודה</span>), שהן <b>' + (sec < 3600 ? minSec(sec) : fmt(sec / 3600, 1) + ' שעות') + '</b> של סיבוב.') +
@@ -111,14 +121,20 @@
     var out = api.readout();
     api.note('המבט הגדול הוא ממישור המסלול, כשהשמש תמיד משמאל וקרניה מקבילות. אורך היום גיאומטרי: בלי האטמוספרה, שמכופפת את האור ומוסיפה כמה דקות בזריחה ובשקיעה.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.lat != null) site.set(s.lat); if (s.spin != null) spin.set(s.spin); });
+    function inset() { var w = cv.w, h = cv.h, nar = w < 480; return { ri: nar ? Math.min(w * 0.24, h * 0.14) : Math.min(h * 0.36, w * 0.14), ix: nar ? w / 2 : w * 0.82, iy: nar ? h * 0.82 : h * 0.5 }; }
+    function earthAt(g, n) { var L = H.sun(H.D2027(n, 12)).L * D2R; return [g.ix - g.ri * Math.cos(L), g.iy + g.ri * Math.sin(L)]; }
+    /* Earth in the small orbit view: dragging it round the Sun sets the date. */
+    var hand = api.grab(cv, [{ at: function () { return earthAt(inset(), day.value); },
+      set: function (x, y) { var g = inset(); day.set(Math.round(api.nearest(function (n) { return earthAt(g, n); }, 1, 365, 182, x, y))); } }],
+      { hint: 'גררו את כדור הארץ' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, sun = H.sun(H.D2027(day.value, 12)), lat = site.value;
       var R = nar ? Math.min(w * 0.27, h * 0.24) : Math.min(h * 0.33, w * 0.17), cx = nar ? w * 0.56 : w * 0.4, cy = nar ? h * 0.36 : h * 0.5;
       ctx.clearRect(0, 0, w, h);
       seasonGlobe(ctx, cx, cy, R, C, sun.L, lat, -rot, { site: 35 });
       K.text(ctx, 'יום', cx - R * 0.95, cy + R + 16, C.you, K.SMALL, 'center', true); K.text(ctx, 'לילה', cx + R * 0.95, cy + R + 16, C.e, K.SMALL, 'center', true);
-      var ri = nar ? Math.min(w * 0.24, h * 0.14) : Math.min(h * 0.36, w * 0.14), ix = nar ? w / 2 : w * 0.82, iy = nar ? h * 0.82 : h * 0.5;
-      orbitInset(ctx, ix, iy, ri, C, sun.L);
+      var g = inset();
+      orbitInset(ctx, g.ix, g.iy, g.ri, C, sun.L); hand.paint(ctx);
       return sun;
     }
     api.onDraw(function () {
@@ -133,9 +149,14 @@
   /* =====================================================================================
      3. The ecliptic meets the equator: the vernal equinox as a direction.
      ===================================================================================== */
+  function skyView(w, h, o) {
+    var rt = o.rot || { yaw: 0, pitch: 0 };
+    return { yaw: ((o.yaw == null ? 62 : o.yaw) + rt.yaw) * D2R, pitch: 0.36 + rt.pitch * D2R, scale: o.R || Math.min(w * 0.4, h * 0.56), cx: o.cx || w / 2, cy: o.cy || h * 0.52 };
+  }
+  function ecl(t) { return [Math.cos(t), Math.sin(t) * Math.cos(EPS), Math.sin(t) * Math.sin(EPS)]; }   // a point of the ecliptic, t = longitude (rad)
   function skyScene(ctx, api, w, h, C, D, o) {
     o = o || {};
-    var R = o.R || Math.min(w * 0.4, h * 0.56), rt = o.rot || { yaw: 0, pitch: 0 }, view = { yaw: ((o.yaw == null ? 62 : o.yaw) + rt.yaw) * D2R, pitch: 0.36 + rt.pitch * D2R, scale: R, cx: o.cx || w / 2, cy: o.cy || h * 0.52 }, k, a, b, t;
+    var view = skyView(w, h, o), R = view.scale, k, a, b, t;
     function P(v) { return api.project(v, view); }
     function ring(f, col, wd) {
       for (k = 0; k < 120; k++) {
@@ -144,7 +165,7 @@
       }
     }
     function eq(t) { return [Math.cos(t), Math.sin(t), 0]; }
-    function ec(t) { return [Math.cos(t), Math.sin(t) * Math.cos(EPS), Math.sin(t) * Math.sin(EPS)]; }
+    var ec = ecl;
     var c = P([0, 0, 0]), np = P([0, 0, 0.74]), sp = P([0, 0, -0.74]), ve = P([1.2, 0, 0]), au = P([-1, 0, 0]);
     K.line(ctx, sp.x, sp.y, np.x, np.y, C.a + '77', 1.5, [4, 4]);
     ring(eq, C.a, 2.5); ring(ec, C.e, 2.5);
@@ -173,9 +194,15 @@
     var out = api.readout();
     api.note('כדור השמיים הוא ציור עזר, ואין לו גודל: הוא מראה רק כיוונים, כפי שהם נראים ממרכז כדור הארץ. השמש עצמה רחוקה כ-150 מיליון ק"מ.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); });
+    /* The Sun on the ecliptic: dragging it along the circle sets the date. A press anywhere else turns the sky. */
+    function sunAt(v, n) { return api.project(ecl(H.sun(H.D2027(n, 12)).L * D2R), v); }
+    var hand = api.grab(cv, [{ at: function () { var q = sunAt(skyView(cv.w, cv.h, { rot: rot }), day.value); return [q.x, q.y]; },
+      set: function (x, y) { var v = skyView(cv.w, cv.h, { rot: rot }); day.set(Math.round(api.nearest(function (n) { return sunAt(v, n); }, 1, 365, 182, x, y))); } }],
+      { hint: 'גררו את השמש לאורך המילקה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h; ctx.clearRect(0, 0, w, h);
       var sun = skyScene(ctx, api, w, h, C, H.D2027(day.value, 12), { rot: rot }), dec = sun.dec, near = Math.abs(dec) < 0.25;
+      hand.paint(ctx);
       out.set('<b>' + H.dayStr(H.MJD_2027 + day.value - 1) + '</b>: השמש עברה <b>' + fmt(sun.L, 0) + '°</b> לאורך <span class=\'c-e\'>המילקה</span>, מאז שחלפה ב<span class=\'c-b\'>נקודת האביב</span>. ' +
         (near ? 'היא נמצאת <b>בדיוק על המשווה השמימי</b>: זה יום שוויון.' : 'היא נמצאת <b>' + fmt(Math.abs(dec), 1) + '°</b> ' + (dec > 0 ? 'מצפון' : 'מדרום') + ' ל<span class=\'c-a\'>משווה השמימי</span>' + (Math.abs(dec) > 23.42 ? ', הרחוק ביותר שאפשר: זה יום היפוך.' : '.')));
     });
@@ -211,9 +238,27 @@
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני. הזווית מחושבת בנוסחה מקורבת, שמדויקת לחלקי מעלה; הנקודה הירוקה היא תל אביב, וחצי הכדור החשוך מצויר כמו ביום שוויון. ההבדל בין UTC ל-UT1, פחות משנייה, אינו נראה כאן.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.h != null) hour.set(s.h); });
+    /* Two handles. The Greenwich line turns with the hour; the Sun's direction moves with the date (about a degree a day). */
+    var RATE_H = 360.98564736629 / 24;                                            // deg per hour of UT: the rate in H.gmst
+    function geo() { return { cx: cv.w * 0.46, cy: cv.h / 2, R: Math.min(cv.w * 0.24, cv.h * 0.3) }; }
+    function sunAt(g, n) { var a = H.sun(H.D2027(n, hour.value)).ra * D2R; return [g.cx + Math.cos(a) * g.R * 1.35, g.cy - Math.sin(a) * g.R * 1.35]; }
+    var hand = api.grab(cv, [
+      { color: C.you, at: function () { return sunAt(geo(), day.value); },
+        set: function (x, y) { var g = geo(); day.set(Math.round(api.nearest(function (n) { return sunAt(g, n); }, 1, 365, 182, x, y))); } },
+      { color: C.d, at: function () { var g = geo(), a = H.gmst(H.D2027(day.value, hour.value)) * D2R; return [g.cx + Math.cos(a) * g.R * 1.32, g.cy - Math.sin(a) * g.R * 1.32]; },
+        hit: function (x, y) {                                                  // anywhere along the outer part of the line
+          var g = geo(), a = H.gmst(H.D2027(day.value, hour.value)) * D2R, u = [Math.cos(a), -Math.sin(a)], t = (x - g.cx) * u[0] + (y - g.cy) * u[1];
+          return t < g.R * 0.5 || t > g.R * 1.45 ? 1e9 : Math.abs((x - g.cx) * u[1] - (y - g.cy) * u[0]);
+        },
+        set: function (x, y) {
+          var g = geo(), phi = Math.atan2(g.cy - y, x - g.cx) * R2D, base = (((phi - H.gmst(H.D2027(day.value, 0))) % 360) + 360) % 360 / RATE_H;
+          var best = base; if (base + 360 / RATE_H <= 24 && Math.abs(base + 360 / RATE_H - hour.value) < Math.abs(base - hour.value)) best = base + 360 / RATE_H;   // past midnight: keep going the same way
+          hour.set(K.clamp(Math.round(best * 4) / 4, 0, 24));
+        } }
+    ], { hint: 'גררו את קו גריניץ\' או את השמש' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h; ctx.clearRect(0, 0, w, h);
-      var r = gmstScene(ctx, w, h, C, H.D2027(day.value, hour.value), { cx: w * 0.46 });
+      var r = gmstScene(ctx, w, h, C, H.D2027(day.value, hour.value), { cx: w * 0.46 }); hand.paint(ctx);
       out.set('<b>' + H.dayStr(H.MJD_2027 + day.value - 1) + '</b> בשעה <b>' + K.hm(hour.value) + '</b>: <span class=\'c-d\'>קו גריניץ\'</span> נמצא <b>' + fmt(r.g, 1) + '°</b> מזרחה מ<span class=\'c-b\'>נקודת האביב</span>. זה הזמן הכוכבי של גריניץ\': <b>' + K.hm(r.g / 15) + '</b> בשעות כוכביות. ' +
         'בתוך שעה אחת של שעון הזווית גדלה ב-<b>15.04°</b>, ובתוך יממה ב-<b>360.99°</b>.');
     });

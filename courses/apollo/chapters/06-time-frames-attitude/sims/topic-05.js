@@ -79,6 +79,12 @@
     var out = api.readout();
     api.note('מסלולים מעגליים, שהמישור שלהם מסתובב רק בגלל הפחיסות של כדור הארץ. למישור של תחנת החלל נבחר כיוון התחלתי שרירותי ב-1 בינואר: צורת הגרף נכונה, והתאריכים של השיאים אינם תחזית. הצל גלילי, בלי חצי-צל.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.orbit != null) orb.set(s.orbit); });
+    /* The date line on the graph: picked up anywhere along its height, it slides through the year. */
+    function box() { var nar = cv.w < 480; return { x0: 40, x1: nar ? cv.w - 12 : cv.w * 0.66, y0: 14, y1: nar ? cv.h * 0.52 : cv.h - 30 }; }
+    var hand = api.grab(cv, [{ color: C.you, at: function () { var g = box(); return [g.x0 + (day.value - 1) / 364 * (g.x1 - g.x0), (g.y0 + g.y1) / 2 - betaOf(ORBITS[orb.value], day.value) / 90 * (g.y1 - g.y0) / 2]; },
+      hit: function (x, y) { var g = box(); return y < g.y0 - 6 || y > g.y1 + 6 ? 1e9 : Math.abs(x - (g.x0 + (day.value - 1) / 364 * (g.x1 - g.x0))); },
+      set: function (x) { var g = box(); day.set(K.clamp(Math.round(1 + (x - g.x0) / (g.x1 - g.x0) * 364), 1, 365)); } }],
+      { hint: 'גררו את הקו לאורך השנה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, o = ORBITS[orb.value], x0 = 40, x1 = nar ? w - 12 : w * 0.66, y0 = 14, y1 = nar ? h * 0.52 : h - 30, n, k, b, lim = Math.asin(K.RE / (K.RE + o.h)) * R2D, first = true;
       function X(d) { return x0 + (d - 1) / 364 * (x1 - x0); } function Y(v) { return (y0 + y1) / 2 - v / 90 * (y1 - y0) / 2; }
@@ -92,7 +98,7 @@
       for (n = 1; n <= 365; n++) { b = betaOf(o, n); if (first) { ctx.moveTo(X(n), Y(b)); first = false; } else ctx.lineTo(X(n), Y(b)); }
       ctx.stroke(); ctx.restore();
       b = betaOf(o, day.value);
-      K.line(ctx, X(day.value), y0, X(day.value), y1, C.you + '99', 1.5); K.dot(ctx, X(day.value), Y(b), 5.5, C.b); K.ring(ctx, X(day.value), Y(b), 5.5, C.text, 1.5);
+      K.line(ctx, X(day.value), y0, X(day.value), y1, C.you + '99', 1.5); K.dot(ctx, X(day.value), Y(b), 5.5, C.b); K.ring(ctx, X(day.value), Y(b), 5.5, C.text, 1.5); hand.paint(ctx);
       var R = nar ? Math.min(w * 0.15, h * 0.09) : Math.min(w * 0.075, h * 0.2);
       betaSide(ctx, nar ? w * 0.42 : w * 0.82, nar ? h * 0.79 : h * 0.52, R, C, b);
       var f = K.eclipse(o.h, b), T = K.period(K.RE + o.h) / 60;
@@ -128,12 +134,24 @@
     var out = api.readout();
     api.note('לוויין בגובה 500 ק"מ שהמטע"ד שלו מביט כל הזמן אל הנדיר, עם פאנלים קבועים לגוף. במבט מעל מישור המסלול השמש מימין; החץ הקטן הוא הצד הרגיש של הפאנל, והקו הירוק הוא המטע"ד. ההספק יחסי לקוסינוס של α, ובליקוי הוא אפס.');
     api.onState(function (s) { if (s.beta != null) beta.set(s.beta); if (s.yaw != null) yaw.set(s.yaw); if (s.u != null) pos.set(s.u); });
+    /* Two handles for the place on the orbit: the satellite in the orbit view, and the marker line on the graph. */
+    function lay() {
+      var w = cv.w, h = cv.h, nar = w < 480;
+      return { x0: 44, x1: nar ? w - 12 : w * 0.6, y0: 14, y1: nar ? h * 0.46 : h - 30, R: nar ? Math.min(w * 0.24, h * 0.16) : Math.min(w * 0.1, h * 0.3), cx: nar ? w * 0.42 : w * 0.79, cy: nar ? h * 0.77 : h * 0.5 };
+    }
+    function snapU(d) { return (Math.round(d / 5) * 5 + 360) % 360; }
+    var hand = api.grab(cv, [
+      { at: function () { var g = lay(), v = pos.value * D2R; return [g.cx + g.R * Math.cos(v), g.cy - g.R * Math.sin(v)]; },
+        set: function (x, y) { var g = lay(); pos.set(snapU(Math.atan2(g.cy - y, x - g.cx) * R2D)); } },
+      { at: function () { var g = lay(), p = attitude('nadir', pos.value, beta.value, yaw.value, H_IMG).power; return [g.x0 + pos.value / 360 * (g.x1 - g.x0), g.y1 - p * (g.y1 - g.y0)]; },
+        hit: function (x, y) { var g = lay(); return y < g.y0 - 6 || y > g.y1 + 6 ? 1e9 : Math.abs(x - (g.x0 + pos.value / 360 * (g.x1 - g.x0))); },
+        set: function (x) { var g = lay(); pos.set(K.clamp(Math.round((x - g.x0) / (g.x1 - g.x0) * 72) * 5, 0, 360)); } }
+    ], { hint: 'גררו את הלוויין או את הקו בגרף' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, b = beta.value, att = function (u) { return attitude('nadir', u, b, yaw.value, H_IMG); }, a = att(pos.value), av = averages(att);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, b = beta.value, att = function (u) { return attitude('nadir', u, b, yaw.value, H_IMG); }, a = att(pos.value), av = averages(att), g = lay();
       ctx.clearRect(0, 0, w, h);
-      powerGraph(ctx, 44, 14, nar ? w - 12 : w * 0.6, nar ? h * 0.46 : h - 30, C, b, H_IMG, att, pos.value, [['power', C.you]]);
-      var R = nar ? Math.min(w * 0.24, h * 0.16) : Math.min(w * 0.1, h * 0.3);
-      orbitView(ctx, nar ? w * 0.42 : w * 0.79, nar ? h * 0.77 : h * 0.5, R, C, b, H_IMG, att, pos.value);
+      powerGraph(ctx, g.x0, g.y0, g.x1, g.y1, C, b, H_IMG, att, pos.value, [['power', C.you]]);
+      orbitView(ctx, g.cx, g.cy, g.R, C, b, H_IMG, att, pos.value); hand.paint(ctx);
       out.set('בנקודה שנבחרה ' + (a.lit ? 'השמש פוגעת בפאנל בזווית <b>α = ' + fmt(a.alpha) + '°</b>' + (a.alpha > 90.5 ? ', כלומר מאחור: <b>אין חשמל</b>.' : a.alpha >= 89.5 ? ', כלומר בדיוק מהצד: <b>אין חשמל</b>.' : ', והוא נותן <b>' + fmt(a.power * 100) + '%</b> מההספק המרבי.') : 'הלוויין <b>בליקוי</b>, ואין חשמל בכל הכוון.') +
         ' בהקפה שלמה, עם <span class=\'c-you\'>β</span> של <b>' + b + '°</b> וסבסוב של <b>' + yaw.value + '°</b>: ההספק הממוצע הוא <b>' + fmt(av.power * 100) + '%</b> מהמרבי' + (av.amin < 179 ? ', והזווית הטובה ביותר היא <b>' + fmt(av.amin) + '°</b>.' : '.'));
     });
@@ -164,6 +182,13 @@
     var out = api.readout();
     api.note('השעה היא שעה מקומית לפי השמש, כמו בפרק 4: ב-12:00 השמש בשיא גובהה. בלי האטמוספרה, שמכופפת את האור ליד האופק, ובלי התיקון הקטן שנקרא משוואת הזמן. הבניין בציור בגובה 10 מטרים.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.h != null) hour.set(s.h); if (s.lat != null) site.set(s.lat); });
+    /* The hour line on the graph: picked up anywhere along its height, it slides through the day. */
+    function box() { var nar = cv.w < 480; return { x0: 44, x1: nar ? cv.w - 12 : cv.w * 0.6, y0: 14, y1: nar ? cv.h * 0.48 : cv.h - 30 }; }
+    function XH(g, q) { return g.x0 + (q - 4) / 16 * (g.x1 - g.x0); }
+    var hand = api.grab(cv, [{ color: C.you, at: function () { var g = box(), gm = Math.min(90, gammaOf(site.value, H.sun(H.D2027(day.value, 12)).dec, hour.value)); return [XH(g, hour.value), g.y0 + gm / 90 * (g.y1 - g.y0)]; },
+      hit: function (x, y) { var g = box(); return y < g.y0 - 6 || y > g.y1 + 6 ? 1e9 : Math.abs(x - XH(g, hour.value)); },
+      set: function (x) { var g = box(); hour.set(K.clamp(Math.round((4 + (x - g.x0) / (g.x1 - g.x0) * 16) * 4) / 4, 4, 20)); } }],
+      { hint: 'גררו את הקו לאורך היום' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, lat = site.value, dec = H.sun(H.D2027(day.value, 12)).dec, x0 = 44, x1 = nar ? w - 12 : w * 0.6, y0 = 14, y1 = nar ? h * 0.48 : h - 30, t, g, k, first = true;
       function X(q) { return x0 + (q - 4) / 16 * (x1 - x0); } function Y(v) { return y0 + v / 90 * (y1 - y0); }
@@ -176,6 +201,7 @@
       ctx.stroke(); ctx.restore();
       g = gammaOf(lat, dec, hour.value);
       K.line(ctx, X(hour.value), y0, X(hour.value), y1, C.text + '88', 1.5); if (g <= 90) K.dot(ctx, X(hour.value), Y(g), 5.5, C.you);
+      hand.paint(ctx);
       var s = nar ? Math.min(w * 0.014, h * 0.011) : Math.min(w * 0.0055, h * 0.016);
       shadowScene(ctx, nar ? w * 0.45 : w * 0.78, nar ? h * 0.93 : h * 0.72, s * 10 / BUILDING, C, Math.min(g, 90));
       var noon = Math.abs(lat - dec), st = SITES.filter(function (q) { return q.value === lat; })[0];

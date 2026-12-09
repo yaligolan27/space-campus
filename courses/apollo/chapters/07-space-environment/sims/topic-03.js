@@ -58,13 +58,23 @@
     var out = api.readout();
     api.note('הגרגר הוא כדור אלומיניום. ההדגמה מחשבת אנרגיה בלבד. הנזק בפועל תלוי גם בצורת הגרגר, בזווית הפגיעה ובמה שנמצא מאחורי הדופן.');
     api.onState(function (s) { if (s.d != null) sd.set(s.d); if (s.v != null) sv.set(s.v); });
+    /* the grain's size, to scale with the coin: pw, ph = the panel of the grain and the coin; mmpx = pixels per millimetre */
+    function scene() {
+      var w = cv.w, hh = cv.h, nar = w < 480, pw = nar ? w : w * 0.34, ph = nar ? hh * 0.34 : hh;
+      var mmpx = nar ? Math.min((w * 0.5 - 20) / 100, (ph - 40) / 100) : Math.min((pw - 30) / 130, (ph - 40) / 105);
+      return { nar: nar, pw: pw, ph: ph, mmpx: mmpx, cx: nar ? w * 0.76 : pw * 0.3, cy: ph * 0.5, gx: nar ? w * 0.3 : pw * 0.3 + (9 + 14 + 50) * mmpx };
+    }
+    /* the handle sits just outside the grain's right edge (9 px, so that a tiny grain can still be caught); dragging it sideways resizes the grain */
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var g = scene(); return [g.gx + 9 + d / 2 * g.mmpx, g.cy]; },
+      set: function (x) { var g = scene(); sd.set(K.clamp(Math.round(2 * (x - g.gx - 9) / g.mmpx * 10) / 10, 0.1, 100)); } }],
+      { hint: 'גררו את קצה הגרגר' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, hh = cv.h, E = M.energy(d, v), nar = w < 480;
+      var ctx = cv.ctx, w = cv.w, hh = cv.h, E = M.energy(d, v), sc = scene(), nar = sc.nar;
       ctx.clearRect(0, 0, w, hh);
       /* left: the grain beside a one-shekel coin, same scale */
-      var pw = nar ? w : w * 0.34, ph = nar ? hh * 0.34 : hh, mmpx = nar ? Math.min((w * 0.5 - 20) / 100, (ph - 40) / 100) : Math.min((pw - 30) / 130, (ph - 40) / 105), cx = nar ? w * 0.76 : pw * 0.3, cy = ph * 0.5;
+      var pw = sc.pw, ph = sc.ph, mmpx = sc.mmpx, cx = sc.cx, cy = sc.cy;
       K.ring(ctx, cx, cy, 9 * mmpx, C.muted, 1.5); K.text(ctx, 'מטבע של שקל', cx, cy + 9 * mmpx + 13, C.muted, K.SMALL, 'center', true);
-      var gx = nar ? w * 0.3 : pw * 0.3 + (9 + 14 + 50) * mmpx, gr = Math.max(1.2, d / 2 * mmpx);
+      var gx = sc.gx, gr = Math.max(1.2, d / 2 * mmpx);
       K.dot(ctx, gx, cy, gr, C.b); if (gr < 4) K.ring(ctx, gx, cy, 9, C.b + '66', 1, [2, 3]);
       K.text(ctx, 'הגרגר: ' + sizeTxt(d), gx, cy + Math.max(gr, 9) + 13, C.b, K.SMALL, 'center', true);
       /* right: the energy on a logarithmic ladder */
@@ -76,6 +86,7 @@
       var ey = Y(E), ex = w - 14;
       K.line(ctx, lx, ey, ex, ey, C.you + '99', 1.5, [5, 4]); K.sat(ctx, lx, ey, C);
       K.tag(ctx, enTxt(E), ex, ey - 13 < ly ? ey + 13 : ey - 13, C.you, K.SMALL, 'right', true);
+      hand.paint(ctx);
       out.set('כדור אלומיניום בקוטר <b>' + sizeTxt(d) + '</b> שוקל <b>' + massTxt(M.mass(d)) + '</b>. במהירות של <b>' + v + ' ק"מ בשנייה</b> יש לו אנרגיה של <b>' + enTxt(E) + '</b>: ' + like(E) + '.');
     });
   });
@@ -89,11 +100,25 @@
     var out = api.readout();
     api.note('הערכות המודל של ESA, נכון לנובמבר 2026. שטח כל ריבוע מתאים למספר העצמים. בין שלוש נקודות המודל (מילימטר, סנטימטר ו-10 ס"מ) ההדגמה משלימה בעצמה.');
     api.onState(function (s) { if (s.d != null) sd.set(s.d); });
+    /* the dashed square's top-right corner can be dragged: a bigger square is a smaller minimum size. Below 1 cm it lives in the
+       main square, from 1 cm up in the enlarged corner, so api.nearest looks for the size whose corner lands under the finger. */
+    function boxes() {
+      var w = cv.w, hh = cv.h, nar = w < 480, S = nar ? Math.min(w - 24, hh * 0.52) : Math.min(hh - 44, w * 0.42), x0 = nar ? (w - S) / 2 : 14, y0 = 26;
+      var S2 = nar ? Math.min(w * 0.42, hh - S - 96) : Math.min(hh * 0.5, w * 0.24);
+      return { S: S, x0: x0, y0: y0, S2: S2, x2: nar ? 14 : x0 + S + 50, y2: nar ? y0 + S + 46 : hh - S2 - 18 };
+    }
+    function corner(dd) {
+      var b = boxes(), N = M.count(dd), s;
+      if (dd < 10) { s = b.S * Math.sqrt(N / POP[0][1]); return [b.x0 + s, b.y0 + b.S - s]; }
+      s = b.S2 * Math.sqrt(N / POP[1][1]); return [b.x2 + s, b.y2 + b.S2 - s];
+    }
+    var hand = api.grab(cv, [{ at: function () { return corner(d); },
+      set: function (x, y) { sd.set(K.clamp(Math.round(Math.pow(10, api.nearest(function (q) { return corner(Math.pow(10, q)); }, 0, 2, 100, x, y))), 1, 100)); } }],
+      { hint: 'גררו את פינת הריבוע המקווקו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, nar = w < 480, N = M.count(d), all = POP[0][1], n1 = POP[1][1], n10 = POP[2][1];
       ctx.clearRect(0, 0, w, hh);
-      var S = nar ? Math.min(w - 24, hh * 0.52) : Math.min(hh - 44, w * 0.42), x0 = nar ? (w - S) / 2 : 14, y0 = 26;
-      var S2 = nar ? Math.min(w * 0.42, hh - S - 96) : Math.min(hh * 0.5, w * 0.24), x2 = nar ? 14 : x0 + S + 50, y2 = nar ? y0 + S + 46 : hh - S2 - 18;
+      var bx = boxes(), S = bx.S, x0 = bx.x0, y0 = bx.y0, S2 = bx.S2, x2 = bx.x2, y2 = bx.y2;
       function sq(x, y, side, n, tot, fill, stroke, lw, dash) {
         var s = side * Math.sqrt(n / tot); ctx.save();
         if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y + side - s, s, s); }
@@ -114,6 +139,7 @@
       K.legend(ctx, [[C.b, 'גדולים מסנטימטר: ' + X.big(n1)], [C.c, 'גדולים מ-10 ס"מ: ' + X.big(n10)], [C.you, 'במעקב: ' + X.big(TRACKED)]], nar ? w - 8 : Math.min(w - 8, tx + 210), ty, C);
       /* the learner's threshold: an outline that shrinks as the size grows */
       if (d < 10) sq(x0, y0, S, N, all, null, C.text, 2.5, [6, 4]); else sq(x2, y2, S2, N, n1, null, C.text, 2.5, [6, 4]);
+      hand.paint(ctx);
       var share = TRACKED / N * 100, cls = d >= 100 ? 'עצם בגודל כזה רואים מהקרקע, ולוויין פעיל יכול להתחמק ממנו.' : d >= 10 ? 'רוב העצמים בגודל הזה אינם במעקב, ושום מגן מעשי אינו עוצר אותם.' : 'אי אפשר לעקוב אחרי גרגרים כאלה. עד סנטימטר בערך, מגן טוב עוצר אותם.';
       out.set('גדולים מ-<b>' + sizeTxt(d) + '</b>: כ-<b>' + X.big(N) + '</b> עצמים. במעקב נמצאים כ-<b>' + X.big(TRACKED) + '</b>, כלומר <b>' + (share >= 1 ? fmt(share) + '%' : share >= 0.1 ? fmt(share, 1) + '%' : 'אחד מכל ' + fmt(X.sig(N / TRACKED, 2))) + '</b>. ' + cls);
     });
@@ -156,6 +182,9 @@
     var out = api.readout();
     api.note('דחיפה קטנה בכיוון התנועה, במסלול מעגלי בגובה 420 ק"מ. חישוב מקורב של תנועה יחסית. בפועל גם מיקום הרסיס ידוע רק בקירוב, ולכן מחליטים לפי הסיכוי לפגיעה ולא לפי מרחק בלבד.');
     api.onState(function (s) { if (s.dv != null) sv.set(s.dv); if (s.lead != null) sl.set(s.lead); });
+    /* the graph's axes follow the chosen values, so nothing in it sits still to be picked up; a sideways drag moves the warning time
+       (to the right = pushed earlier), like the time axis itself */
+    api.scrub(cv, sl, { per: 48 / Math.max(240, cv.w - 60), min: 0.5, max: 48, hint: 'גררו הצידה כדי לשנות את זמן ההתראה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, T = lead * 3600, end = M.shift(dv / 100, T) / 1000, top = [0.04, 0.1, 0.2, 0.4, 1, 2, 4, 10, 20, 40, 100, 200, 400].filter(function (q) { return q >= end * 1.08; })[0] || 400, k, xt = [], yt = [];
       ctx.clearRect(0, 0, w, hh);
