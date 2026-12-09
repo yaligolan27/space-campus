@@ -7,7 +7,9 @@
      two misses in a row drop it one station. A missed item returns once at the end of the session.
    - The streak counts a day only after the day's full session. Friday and Saturday never break it.
      Freezes: start with 1, earn 1 per 7 counted days, hold at most 2; a missed weekday uses one.
-   State lives in the browser under campus:course:<course>:srs (the backend sync mirrors keys as they are). */
+   State lives in the browser under campus:course:<course>:srs (the backend sync mirrors keys as they are).
+   A session in progress is kept under campus:course:<course>:sessNow, so it can be resumed later the same day (also from another page).
+   Extra practice of one chapter (the practice page) never moves the schedule and never counts for the streak; its log entries carry x: 1. */
 (function () {
   'use strict';
   var C = window.COURSE, el = Campus.el, shuffle = Campus.shuffle, raw = Campus.raw;
@@ -18,13 +20,13 @@
   function save(s) { Campus.cstore.set('srs', s); }
 
   /* ---------- index: atoms and review items per chapter ---------- */
-  var ITEMS = [], BY_ATOM = {}, ATOM = {};
+  var ITEMS = [], BY_ATOM = {}, ATOM = {}, BY_ID = {};
   C.chapters.forEach(function (c) {
     if (!c.built) return;
     (c.review.items || []).forEach(function (id) {
       var q = c.questions[id]; if (!q || !q.atoms || !q.atoms.length) return;
       var it = { id: c.id + '/' + id, q: q, c: c, stage: (q.review && q.review.stage) || 1, atoms: q.atoms, topic: q.topic };
-      ITEMS.push(it);
+      ITEMS.push(it); BY_ID[it.id] = it;
       q.atoms.forEach(function (a, i) {
         (BY_ATOM[a] = BY_ATOM[a] || []).push(it);
         if (i === 0 && !ATOM[a]) ATOM[a] = { id: a, c: c, topic: q.topic };
@@ -69,9 +71,9 @@
     var t = Campus.today(), ids = Object.keys(ATOM).filter(function (a) { return ATOM[a].c === c; }), on = ids.filter(function (a) { return s.atoms[a]; });
     if (!on.length) return { total: ids.length, open: 0 };
     var lv = on.map(function (a) { return s.atoms[a].lvl; }), minL = Math.min.apply(null, lv);
-    var due = on.filter(function (a) { return s.atoms[a].due <= t; }).length;
+    var due = on.filter(function (a) { return s.atoms[a].due <= t; }).length, next = Math.min.apply(null, on.map(function (a) { return s.atoms[a].due; }));
     var str = on.reduce(function (x, a) { return x + recall(s.atoms[a], t); }, 0) / on.length;
-    return { total: ids.length, open: on.length, minLvl: on.length === ids.length ? minL : 0, due: due, strength: str,
+    return { total: ids.length, open: on.length, minLvl: on.length === ids.length ? minL : 0, due: due, next: next, strength: str,
       perStation: [1, 2, 3, 4].map(function (n) { return on.filter(function (a) { return s.atoms[a].lvl >= n; }).length; }) };
   }
 
@@ -84,7 +86,14 @@
     list.sort(function (x, y) { return Math.abs(x.stage - wantStage) - Math.abs(y.stage - wantStage) || (y.stage <= wantStage) - (x.stage <= wantStage); });
     return list[0];
   }
+  function order(entries) {                                         /* two easy items first, explanations spread out, a two-idea item last */
+    entries = shuffle(entries).sort(function (x, y) { return x.it.stage - y.it.stage; });
+    var head = entries.slice(0, 2), tail = shuffle(entries.slice(2));
+    for (var k = 0; k < tail.length; k++) if (tail[k].it.atoms.length > 1) { tail.push(tail.splice(k, 1)[0]); break; }
+    return head.concat(tail);
+  }
   function build(s) {
+    var sv = saved(); if (sv) return sv;
     var t = Campus.today(), learned = Object.keys(s.atoms).filter(function (a) { return ATOM[a]; });
     if (!learned.length) return null;
     var due = learned.filter(function (a) { return s.atoms[a].due <= t; }).sort(function (x, y) { return s.atoms[x].due - s.atoms[y].due; });
@@ -102,11 +111,35 @@
         entries.push({ it: it2, atom: rest[i], kind: 'fill' });
       }
     }
-    /* order: two easy items first, explanations spread out, a two-idea item last */
-    entries = shuffle(entries).sort(function (x, y) { return x.it.stage - y.it.stage; });
-    var head = entries.slice(0, 2), tail = shuffle(entries.slice(2));
-    var k; for (k = 0; k < tail.length; k++) if (tail[k].it.atoms.length > 1) { tail.push(tail.splice(k, 1)[0]); break; }
-    return { day: t, entries: head.concat(tail), due: due.length, fill: entries.filter(function (e) { return e.kind === 'fill'; }).length };
+    return { day: t, entries: order(entries), due: due.length, fill: entries.filter(function (e) { return e.kind === 'fill'; }).length };
+  }
+
+  /* extra practice of one chapter: its weakest learned ideas first, about 10 questions, kind 'fill' (never promotes) */
+  function buildExtra(s, cid, n) {
+    var t = Campus.today(), want = n || 10, used = {}, open = 1, entries = [], round;
+    var ids = Object.keys(s.atoms).filter(function (a) { return ATOM[a] && ATOM[a].c.id === cid; })
+      .sort(function (x, y) { return recall(s.atoms[x], t) - recall(s.atoms[y], t); });
+    if (!ids.length) return null;
+    for (round = 0; round < 3 && entries.length < want; round++) {
+      ids.forEach(function (a) {
+        if (entries.length >= want) return;
+        var it = pick(a, Math.max(1, Math.min(4, s.atoms[a].lvl + round)), used, open); if (!it) return;
+        used[it.id] = 1; if (it.q.type === 'open') open--;
+        entries.push({ it: it, atom: a, kind: 'fill' });
+      });
+    }
+    return entries.length ? { day: t, entries: order(entries), due: 0, fill: entries.length, extra: cid } : null;
+  }
+
+  /* ---------- a session in progress (only the daily session is kept) ---------- */
+  function ser(e) { return { id: e.it.id, a: e.atom, k: e.kind }; }
+  function des(list) { return (list || []).map(function (x) { return BY_ID[x.id] ? { it: BY_ID[x.id], atom: x.a, kind: x.k } : null; }).filter(Boolean); }
+  function saved() {
+    var v = Campus.cstore.get('sessNow', null);
+    if (!v || v.day !== Campus.today()) return null;
+    var q = des(v.q), again = des(v.again);
+    if (!q.length && !again.length) return null;
+    return { day: v.day, entries: q, due: v.due || 0, fill: v.fill || 0, resume: { again: again, total: v.total, idx: v.idx, res: v.res, up: v.up } };
   }
 
   /* ---------- outcomes ---------- */
@@ -131,19 +164,28 @@
 
   /* ---------- the session screen ---------- */
   var KIND = { 1: 'נזכרים ובוחרים', 2: 'יישום', 3: 'הסבר במילים', 4: 'חיבור בין רעיונות' };
-  function run(sess, modal, onClose) {
-    var card = modal.querySelector('.modal-card'), s = load(), queue = sess.entries.slice(), total = queue.length, again = [], res = { knew: 0, hes: 0, guess: 0, miss: 0 }, up = 0, idx = 0;
+  function run(sess, modal, onClose, opts) {
+    opts = opts || {};
+    var extra = !!sess.extra, rs = sess.resume || {}, card = modal.querySelector('.modal-card'), s = load(), queue = sess.entries.slice(), total = rs.total || queue.length,
+      again = (rs.again || []).slice(), res = rs.res || { knew: 0, hes: 0, guess: 0, miss: 0 }, up = rs.up || 0, idx = rs.idx || 0, steps = idx, cur = null;
+    function persist() {                                            /* what is left, including the question on screen if it was not answered yet */
+      if (extra) return;
+      var q = queue.slice(), ag = again.slice();
+      if (cur) (cur.retry ? ag : q).unshift(cur.e);
+      Campus.cstore.set('sessNow', { day: sess.day, q: q.map(ser), again: ag.map(ser), total: total, idx: idx, res: res, up: up, due: sess.due, fill: sess.fill });
+    }
     function close() { modal.classList.remove('open'); modal.classList.remove('sess-open'); onClose(); }
     function top(label) {
       var bar = el('div', { class: 'rs-top' }, [el('span', {}, label), el('button', { class: 'rs-x', type: 'button', 'aria-label': 'לצאת מהמפגש', onclick: close }, '✕')]);
-      return [bar, el('div', { class: 'rs-prog' }, el('i', { style: 'width:' + Math.round(100 * idx / (total + again.length || 1)) + '%' }))];
+      return [bar, el('div', { class: 'rs-prog' }, el('i', { style: 'width:' + Math.min(100, Math.round(100 * steps / (steps + queue.length + again.length + 1))) + '%' }))];
     }
     function step() {
       var e = queue.shift(), retry = false;
       if (!e && again.length) { e = again.shift(); retry = true; }
-      if (!e) return end();
+      if (!e) { cur = null; return end(); }
+      cur = { e: e, retry: retry }; persist();
       card.innerHTML = '';
-      top(retry ? 'שוב, לסגור את הפער' : 'שאלה ' + (idx + 1) + ' מתוך ' + total).forEach(function (n) { card.appendChild(n); });
+      top(retry ? 'שוב, לסגור את הפער' : (extra ? 'תרגול נוסף · ' : '') + 'שאלה ' + (idx + 1) + ' מתוך ' + total).forEach(function (n) { card.appendChild(n); });
       var it = e.it, q = it.q;
       card.appendChild(el('div', { class: 'rs-meta' }, [el('span', { class: 'rs-kind s' + it.stage }, KIND[it.stage] || 'שליפה'), el('span', {}, 'פרק ' + it.c.n + ' · ' + it.c.title), e.kind === 'fill' ? el('span', { class: 'rs-fill', title: 'תרגול שלא משנה את לוח החזרות' }, 'חיזוק') : null].filter(Boolean)));
       var next = el('button', { class: 'btn', type: 'button', hidden: '' }, 'הבא'), conf = el('div', { class: 'rs-conf', hidden: '' }), settled = false;
@@ -151,7 +193,8 @@
         if (settled) return; settled = true;
         if (!retry) { res[out === 'hes' ? 'hes' : out]++; var before = (s.atoms[e.atom] || {}).lvl; apply(s, e, out, sess.day); if ((s.atoms[e.atom] || {}).lvl > before) up++; save(s); }
         if ((out === 'miss' || out === 'guess') && !retry) again.push(e);
-        conf.hidden = true; next.hidden = false; idx++; next.focus();
+        cur = null; steps++; if (!retry) idx++; persist();
+        conf.hidden = true; next.hidden = false; next.focus();
       }
       var qbox = Campus.renderQuestion(q, 'instant', function (ok, qq, grade) {
         if (q.type === 'open') return settle(grade === 'partial' ? 'hes' : ok ? 'knew' : 'miss');
@@ -183,7 +226,9 @@
     }
     function end() {
       var t = sess.day, first = res.knew + res.hes;
-      s.days[t] = 1; s.log.unshift({ d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60; save(s);
+      if (extra) return endExtra(first);
+      Campus.cstore.set('sessNow', null);
+      s = load(); s.days[t] = 1; s.log.unshift({ d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60; save(s);
       var st = streak(s); Campus.cstore.set('streak', { n: st.n, best: st.best, day: t });
       Campus.bump(3, first * 10 + 20);
       var tomorrow = Object.keys(s.atoms).filter(function (a) { return s.atoms[a].due <= t + 1; }).length;
@@ -193,11 +238,25 @@
         el('h3', {}, 'המפגש של היום הושלם'),
         el('p', {}, first + ' מתוך ' + total + ' נשלפו נכון בפעם הראשונה' + (up ? ', ו-' + up + (up === 1 ? ' רעיון עלה תחנה.' : ' רעיונות עלו תחנה.') : '.')),
         el('p', { class: 'rs-small' }, (res.miss + res.guess ? 'מה שפספסת או ניחשת יחזור מחר. ' : '') + (tomorrow ? 'מחר מחכים ' + tomorrow + ' רעיונות לחזרה.' : 'מחר יש מפגש חיזוק קצר.') + (st.freezes ? ' יש לך ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') + ' ליום שתפספס.' : '')),
-        el('button', { class: 'btn', type: 'button', onclick: close }, 'חזרה למסלול')
+        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'חזרה למסלול')
+      ]));
+    }
+    function endExtra(first) {
+      s = load(); s.log.unshift({ d: sess.day, n: total, ok: first, up: 0, x: 1 }); if (s.log.length > 60) s.log.length = 60; save(s);
+      Campus.bump(0, first * 5);
+      var missed = res.miss + res.guess;
+      card.innerHTML = '';
+      card.appendChild(el('div', { class: 'rs-done' }, [
+        el('div', { class: 'rs-score' }, [String(first), el('small', {}, 'מתוך ' + total)]),
+        el('h3', {}, 'התרגול הנוסף הושלם'),
+        el('p', {}, first + ' מתוך ' + total + ' נשלפו נכון בפעם הראשונה.'),
+        el('p', { class: 'rs-small' }, (missed ? (missed === 1 ? 'רעיון אחד שפספסת או ניחשת יחזור' : missed + ' רעיונות שפספסת או ניחשת יחזרו') + ' מחר במפגש היומי. ' : '') + 'תרגול נוסף לא מזיז את לוח החזרות ולא נספר ברצף.'),
+        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'סיום')
       ]));
     }
     modal.classList.add('open'); modal.classList.add('sess-open'); step();
   }
 
-  window.CampusReview = { load: load, save: save, sync: sync, build: build, run: run, streak: streak, chapterInfo: chapterInfo, STATIONS: STATIONS, atomCount: function () { return Object.keys(ATOM).length; } };
+  window.CampusReview = { load: load, save: save, sync: sync, build: build, buildExtra: buildExtra, saved: saved, run: run, streak: streak, chapterInfo: chapterInfo, recall: recall, isRest: isRest,
+    STATIONS: STATIONS, TARGET: TARGET, atomCount: function () { return Object.keys(ATOM).length; }, atomsOf: function (cid) { return Object.keys(ATOM).filter(function (a) { return ATOM[a].c.id === cid; }); } };
 })();

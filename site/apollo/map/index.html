@@ -543,6 +543,25 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 /* narrow phones: keep the brand, the three tabs and the theme switch on one line */
 @media (max-width:400px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
 
+/* ---------- daily practice entries: course page card + system home (2026-12-09) ---------- */
+/* room in the course page top bar for the practice link: the opening video is a card on the same page anyway */
+@media (max-width:900px){.saved-note{display:none}}
+@media (max-width:640px){.tb-group .tb-hide-sm{display:none}}
+.today .today-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px}
+.today .today-h h3{margin:0}
+.today-more{font-size:14px;color:var(--ice);text-decoration:none}
+.today-more:hover{color:var(--star-hot)}
+.gate-practice{display:flex;align-items:center;gap:12px;width:100%;max-width:400px;padding:10px 16px;border-radius:16px;text-decoration:none;color:var(--text);text-align:start;background:rgba(255,147,92,.08);box-shadow:inset 0 0 0 1px rgba(255,147,92,.45);transition:box-shadow .2s,background .2s}
+.gate-practice:hover{background:rgba(255,147,92,.15);box-shadow:inset 0 0 0 1px rgba(255,147,92,.85)}
+.gp-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--b);background:rgba(255,147,92,.14)}
+.gp-ic svg{display:block}
+.gp-t{display:grid;line-height:1.35}
+.gp-t b{font-size:17px}
+.gp-t small{font-size:13.5px;color:var(--ink-2)}
+.gate-sched{background:rgba(119,201,243,.07);box-shadow:inset 0 0 0 1px rgba(119,201,243,.4)}
+.gate-sched:hover{background:rgba(119,201,243,.14);box-shadow:inset 0 0 0 1px rgba(119,201,243,.8)}
+.gate-sched .gp-ic{color:var(--a);background:rgba(119,201,243,.14)}
+
 /* Course map page. Tokens come from engine/tokens.css. */
 .mp{padding-top:22px}
 /* ---------- top: title, search, continue ---------- */
@@ -808,6 +827,7 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
   <nav class="tb-group" aria-label="ניווט ראשי">
     <a class="tb-btn" href="../index.html">המסלול</a>
     <a class="tb-btn" href="#" aria-current="page">מפת הקורס</a>
+    <a class="tb-btn" href="../practice/index.html">תרגול יומי</a>
   </nav>
 </header>
 <main class="wrap mp" id="map"></main>
@@ -1243,7 +1263,7 @@ window.Campus = (function () {
         Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
         box.appendChild(tb);
         if (wrong.length) { box.appendChild(el('p', {}, 'שאלות לחזרה:')); wrong.forEach(function (q) { var d = el('div', { class: 'q' }); d.appendChild(el('div', { class: 'q-prompt', html: q.prompt })); d.appendChild(el('div', { class: 'q-fb', html: (q.explanation || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') })); box.appendChild(d); }); }
-        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף הקורס.'));
+        if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף התרגול.'));
         box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
       }
     }
@@ -1253,15 +1273,7 @@ window.Campus = (function () {
 
   /* ---------- spaced review (demo of the retention design; the platform owns the real scheduler) ---------- */
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + cstore.get('dayOffset', 0); }
-  function openReview() {                                           /* the daily review lives on the course page (campus/review.js) */
-    var modal = $('#modal'), card = $('.modal-card', modal), R = DATA.review || { schedule: [3, 7, 14, 30] };
-    card.innerHTML = '';
-    card.appendChild(el('h3', {}, 'החזרות היומיות'));
-    card.appendChild(el('p', {}, 'כל רעיון שלמדת חוזר אחרי ' + R.schedule.join(', ') + ' ימים, מיום שעברת את המבחן של הנושא. החזרות של כל הפרקים מתאספות למפגש יומי אחד של כ-12 שאלות, בדף הקורס. רק מפגש שלם נספר ברצף.'));
-    card.appendChild(el('a', { class: 'btn', href: '../index.html' }, 'למפגש של היום בדף הקורס'));
-    card.appendChild(el('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px;margin-inline-start:8px', onclick: function () { modal.classList.remove('open'); } }, 'סגור'));
-    modal.classList.add('open');
-  }
+  function openReview() { location.href = '../practice/index.html'; }   /* the daily review lives on the course's practice page (campus/practice.js) */
 
   /* ---------- videos ---------- */
   /* A video has one source (src) or several language versions (versions: [{lang, label, note, src, poster, captions}]).
