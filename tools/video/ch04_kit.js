@@ -5,6 +5,10 @@
    Everything draws with the global ctx of core.js, in the 1280 x 720 design space, with the tokens C and fonts F.
    Angles: "math" angles are counter-clockwise from +x with the screen's y pointing down (P = [cx + r cos a, cy - r sin a]).
    Diagrams are never mirrored (east to the right, the Earth of the ruler at the left); reading-order layouts use X() / AL().
+   Two languages (the timeline's lang): every on-screen string is written in English and goes through T(); its Hebrew is in a DICT
+   block (the kit's own below, a video's at the top of its scene file). The helpers that draw a label (tagPad, iconChip, clockChip,
+   runText, idCard, shells, missionTable, ladder, dealScale) apply T() themselves, so a caller may pass the English key (or an
+   already translated string: T() leaves a Hebrew string as it is). Numbers with a unit that changes: unitStr(v, 'km').
    Colours of the chapter (plan.md): LEO and coverage C.c, MEO and a second satellite C.a, GEO ring, orbit ring on a globe and
    ground track C.b, HEO C.e, the followed satellite and the site C.star, the price C.d, the Sun C.flare, frozen C.ice,
    land C.panel with a C.muted coastline.
@@ -58,9 +62,23 @@
    misc                  tagPad (a label on a dark plate) · lensInset (a magnifier circle) · countTo (a number that counts) ·
                          curveArrow (a bowed arrow that grows) · iconChip (a pill with an icon at its reading-order start) ·
                          runText (Hebrew and Latin runs such as '×10' laid out in reading order, each drawn on its own) ·
-                         glide (seconds of motion that slow to a stop: smooth halts of orbiting things) · orbDot (a coloured satellite dot)
+                         glide (seconds of motion that slow to a stop: smooth halts of orbiting things) · orbDot (a coloured satellite dot) ·
+                         unitStr (a number and its unit in the language of the video: unitStr('35,786', 'km') -> '35,786 km' / '35,786 ק״מ')
 */
 'use strict';
+
+/* ================================================================== the kit's strings (English -> Hebrew) */
+Object.assign(DICT, {
+  'gives': 'נותן', 'takes': 'לוקח'
+});
+// a number and its unit in the language of the video; u: 'km' 'km/s' 'km/h' 'min' 'min.' 'h' 'h.' 'days' 'day' 'm' 'cm' 'ms' 'laps' '%' '°'
+const UNIT_HE = { 'km': 'ק״מ', 'km/s': 'ק״מ/ש׳', 'km/h': 'קמ״ש', 'min': 'דקות', 'min.': 'דק׳', 'h': 'שעות', 'h.': 'שע׳', 'days': 'ימים', 'day': 'יום',
+  'm': 'מ׳', 'cm': 'ס״מ', 'ms': 'אלפיות שנייה', 'laps': 'הקפות', 'years': 'שנים', 'year': 'שנה' };
+const UNIT_EN = { 'min.': 'min', 'h.': 'h' };
+function unitStr(v, u) {
+  if (u === '%' || u === '°') return v + u;
+  return HE ? v + ' ' + (UNIT_HE[u] || u) : v + ' ' + (UNIT_EN[u] || u);
+}
 
 /* ================================================================== orbit math (from sims/00-common.js) */
 const K4 = (function () {
@@ -192,7 +210,7 @@ function ch4Prep() {
 
 /* ================================================================== small shared pieces */
 function tagPad(s, x, y, col, font, align, a) {      // a label on a dark plate, for labels over maps and busy drawings
-  font = font || F.UI(18, 600); align = align || 'center';
+  s = T(s); font = font || F.UI(18, 600); align = align || 'center';
   const w = measure(s, font), h = parseInt(fontFor(s, font).match(/(\d+)px/)[1], 10) + 8, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
   grp(a === undefined ? 1 : a, () => { ctx.save(); ctx.fillStyle = rgba(C.sky, 0.78); rrect(x0 - 7, y - h / 2, w + 14, h, 6); ctx.fill(); ctx.restore(); text(s, x, y + 1, col || C.text, font, align); });
   return w + 14;
@@ -221,7 +239,7 @@ function curveArrow(x0, y0, x1, y1, bend, p, col, w, dash) {
 }
 // a pill with a small icon at its reading-order start: icon(x, y) draws it centred on (x, y). anchor 'center' | 'start' (x = the reading-order start edge)
 function iconChip(label, x, y, col, icon, o) {
-  o = o || {};
+  o = o || {}; label = T(label);
   const f = o.font || F.UI(22, 700), tw = measure(label, f), iw = icon ? (o.iconW || 34) : 0, w = tw + iw + 40, h = o.h || 46;
   const x0 = o.anchor === 'start' ? (HE ? x - w : x) : x - w / 2;
   ctx.save(); rrect(x0, y - h / 2, w, h, 999); ctx.fillStyle = hx(C.panel, 'e6'); ctx.fill(); ctx.strokeStyle = o.stroke || C.hair2; ctx.lineWidth = o.stroke ? 1.6 : 1; ctx.stroke(); ctx.restore();
@@ -233,6 +251,7 @@ function iconChip(label, x, y, col, icon, o) {
 // a line made of runs laid out in reading order, each drawn on its own (so '×10' or 'c = 300,000' never reorders inside Hebrew):
 // parts [[s, col, font?], ...]; x the reading-order start (anchor 'start') or the centre ('center'). Returns the width.
 function runText(parts, x, y, font, anchor) {
+  parts = parts.map((p) => [T(p[0]), p[1], p[2]]);
   const gap = measure(' ', font) * 1.1, ws = parts.map((p) => measure(p[0], p[2] || font)), w = ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1);
   let cur = anchor === 'center' ? (HE ? x + w / 2 : x - w / 2) : x;
   parts.forEach((p, i) => { text(p[0], cur, y, p[1] || C.text, p[2] || font, HE ? 'right' : 'left'); cur += (HE ? -1 : 1) * (ws[i] + gap); });
@@ -1065,7 +1084,7 @@ function shells(ruler, list) {
       dot(ruler.cx + rr * Math.cos(a), ruler.cy - rr * Math.sin(a), s.r || 2.4, s.col || C.text);
     }
     ctx.restore();
-    if (s.label) tagPad(s.label, ruler.X(s.km), ruler.cy - (s.ly || 40), s.col || C.text, F.UI(18, 700));
+    if (s.label) tagPad(T(s.label), ruler.X(s.km), ruler.cy - (s.ly || 40), s.col || C.text, F.UI(18, 700));
   }));
 }
 
@@ -1074,13 +1093,13 @@ function shells(ruler, list) {
 function missionTable(o) {
   const cw = o.colW || [330, 300, 330], rh = o.rowH || 64, x0 = o.x, y0 = o.y, tw = cw[0] + cw[1] + cw[2];
   const cx = (c) => { let s = x0; for (let i = 0; i < c; i++) s += cw[i]; return s; };
-  grp(o.headA === undefined ? 1 : o.headA, () => { (o.head || []).forEach((hd, c) => text(hd, X(cx(c) + cw[c] / 2), y0, c === 2 ? C.d : C.muted, F.UI(20, 700))); line(X(x0), y0 + 20, X(x0 + tw), y0 + 20, C.line, 1.5); });
+  grp(o.headA === undefined ? 1 : o.headA, () => { (o.head || []).forEach((hd, c) => text(T(hd), X(cx(c) + cw[c] / 2), y0, c === 2 ? C.d : C.muted, F.UI(20, 700))); line(X(x0), y0 + 20, X(x0 + tw), y0 + 20, C.line, 1.5); });
   (o.rows || []).forEach((r, i) => grp(o.lit ? (o.lit[i] || 0) : 1, () => {
     const y = y0 + 24 + rh * (i + 0.5);
     if (o.priceGlow) grp(o.priceGlow, () => { ctx.save(); ctx.fillStyle = rgba(C.d, 0.14); rrect(RX(cx(2) + 4, cw[2] - 8), y - rh / 2 + 4, cw[2] - 8, rh - 8, 10); ctx.fill(); ctx.restore(); });
-    text(r[0], X(cx(0) + 12), y, C.text, F.UI(22, 600), AL('left'));
-    text(r[1], X(cx(1) + cw[1] / 2), y, r[3] || C.b, F.UI(22, 700));
-    text(r[2], X(cx(2) + 12), y, C.d, F.UI(20, 600), AL('left'));
+    text(T(r[0]), X(cx(0) + 12), y, C.text, F.UI(22, 600), AL('left'));
+    text(T(r[1]), X(cx(1) + cw[1] / 2), y, r[3] || C.b, F.UI(22, 700));
+    text(T(r[2]), X(cx(2) + 12), y, C.d, F.UI(20, 600), AL('left'));
     if (o.glyph) o.glyph(i, X(cx(1) + 24), y);
     line(X(x0), y + rh / 2, X(x0 + tw), y + rh / 2, rgba('#ffffff', 0.07), 1);
   }));
@@ -1098,14 +1117,14 @@ function ladder(o) {
     grp(0.35 + 0.65 * lit, () => {
       if (o.needGlow) grp(o.needGlow, () => { ctx.save(); ctx.fillStyle = rgba(C.c, 0.18); rrect(RX(cN, w * 0.44), y - rh / 2 + 5, w * 0.44, rh - 10, 8); ctx.fill(); ctx.restore(); });
       if (o.priceGlow) grp(o.priceGlow, () => { ctx.save(); ctx.fillStyle = rgba(C.d, 0.18); rrect(RX(cP - 6, w * 0.37), y - rh / 2 + 5, w * 0.37, rh - 10, 8); ctx.fill(); ctx.restore(); });
-      if (r.need) grp(o.need === undefined ? 1 : o.need, () => text(r.need, X(cN + 6), y, C.text, F.UI(o.font || 19, 700), AL('left')));
+      if (r.need) grp(o.need === undefined ? 1 : o.need, () => text(T(r.need), X(cN + 6), y, C.text, F.UI(o.font || 19, 700), AL('left')));
       if (r.glyph) grp(o.glyph === undefined ? 1 : o.glyph, () => orbitGlyph(r.glyph, X(cG), y, rh / 120, o.t || 0));
-      if (r.price) grp(o.price === undefined ? 1 : o.price, () => text(r.price, X(cP), y, C.d, F.UI((o.font || 19) - 2, 600), AL('left')));
+      if (r.price) grp(o.price === undefined ? 1 : o.price, () => text(T(r.price), X(cP), y, C.d, F.UI((o.font || 19) - 2, 600), AL('left')));
     });
   });
   return { rowY: (i) => o.y + o.h - rh * (i + 0.5), rh: rh };
 }
-// o: {s 1, gives 'נותן', costs 'לוקח', givesA 1, costsA 1 (the weights landing, 0..1), tilt 0 (rad, + = the gives pan down), base true, gCol C.c, cCol C.d, text true}
+// o: {s 1, gives 'gives' (T()), costs 'takes' (T()), givesA 1, costsA 1 (the weights landing, 0..1), tilt 0 (rad, + = the gives pan down), base true, gCol C.c, cCol C.d, text true}
 function dealScale(cx, cy, o) {
   o = o || {};
   const s = o.s || 1, tilt = o.tilt || 0, L = 150 * s, sg = HE ? -1 : 1;           // the gives pan sits at the reading-order start
@@ -1124,7 +1143,7 @@ function dealScale(cx, cy, o) {
       const drop = (1 - eo3(clamp(a))) * 120 * s, wy = py - 22 * s - drop;
       grp(clamp(a * 2), () => {
         ctx.save(); ctx.fillStyle = rgba(col, 0.92); rrect(p[0] - 52 * s, wy - 20 * s, 104 * s, 40 * s, 10 * s); ctx.fill(); ctx.restore();
-        if (o.text !== false) text(which === 'gives' ? (o.gives || 'נותן') : (o.costs || 'לוקח'), p[0], wy + 1, C.sky, F.UI(Math.round(22 * s), 800));
+        if (o.text !== false) text(T(which === 'gives' ? (o.gives || 'gives') : (o.costs || 'takes')), p[0], wy + 1, C.sky, F.UI(Math.round(22 * s), 800));
       });
     }
   });
@@ -1198,7 +1217,7 @@ function phoneIcon(x, y, s, o) {            // a phone held in a hand; o {bars 0
   ctx.restore();
 }
 function clockChip(label, x, y, col, frac, anchor) {   // a pill with a small clock face and a label; frac turns the hand (0..1 of a turn)
-  const f = F.UI(20, 700), tw = measure(label, f), w = tw + 62, h = 42, x0 = anchor === 'right' ? x - w : anchor === 'left' ? x : x - w / 2;
+  label = T(label); const f = F.UI(20, 700), tw = measure(label, f), w = tw + 62, h = 42, x0 = anchor === 'right' ? x - w : anchor === 'left' ? x : x - w / 2;
   ctx.save(); rrect(x0, y - h / 2, w, h, 999); ctx.fillStyle = hx(C.panel, 'e6'); ctx.fill(); ctx.strokeStyle = C.hair2; ctx.stroke(); ctx.restore();
   const cxk = HE ? x0 + w - 24 : x0 + 24; circle(cxk, y, 12, col || C.text, 2);
   const a = 2 * Math.PI * (frac || 0) - Math.PI / 2; line(cxk, y, cxk + 8 * Math.cos(a), y + 8 * Math.sin(a), col || C.text, 2); line(cxk, y, cxk, y - 6, col || C.text, 2);
@@ -1222,7 +1241,7 @@ function idCard(x, y, w, h, title, a) {      // an identity card frame with a ti
   grp(a === undefined ? 1 : a, () => {
     card(x, y, w, h, C.line, 'f0');
     ctx.save(); ctx.fillStyle = rgba(C.star, 0.12); rrect(x + 1, y + 1, w - 2, 40, 15); ctx.fill(); ctx.restore();
-    if (title) text(title, HE ? x + w - 22 : x + 22, y + 21, C.star, F.UI(20, 700), HE ? 'right' : 'left');
+    if (title) text(T(title), HE ? x + w - 22 : x + 22, y + 21, C.star, F.UI(20, 700), HE ? 'right' : 'left');
   });
   return { x: x + 20, y: y + 52, w: w - 40, h: h - 64 };
 }

@@ -1,5 +1,7 @@
-/* Apollo chapter 4, topic 1 summary video, "Orbits by altitude" (2026-12-09): the scenes, Hebrew only.
-   Narration rows and cue words: tools/video/ch04_t1_script.py. Timeline: courses/apollo/chapters/04-orbit-types/videos/t1/timeline.he.json.
+/* Apollo chapter 4, topic 1 summary video, "Orbits by altitude" (2026-12-09): the scenes, in English and Hebrew.
+   Narration rows and cue words: tools/video/ch04_t1_script.py. Timeline: courses/apollo/chapters/04-orbit-types/videos/t1/timeline.<lang>.json.
+   Every on-screen string is written in English and goes through T() (the kit's label helpers apply it themselves); its Hebrew
+   is in the DICT block below. Reading-order layouts are mirrored with X() / HE; the ruler, the side views and the globe are not.
    Loaded after core.js, ch01_kit.js, sims/00-land.js and ch04_kit.js.
    Scenes: S title · A the mission's four questions · B the altitude ruler to scale (shell, far ring, periods) · C what altitude
    gives: footprint (3 %, 38 %, 42 %, never half) and time · D what it costs: distance (detail, signal, delay) · E the four
@@ -9,6 +11,28 @@
    0.5 m per pixel at 500 km, about 36 m at 35,786 km; ×10, ×100, ×10; 1.8 ms and 119 ms; GPS 20,200, Galileo 23,222 km;
    420, 786, about 480 km. */
 'use strict';
+Object.assign(DICT, {
+  'altitude?': 'גובה?', 'Mission': 'משימה', 'Mission requirements': 'דרישות המשימה', 'What must it see?': 'מה צריך לראות?',
+  'In how much detail?': 'באיזה פירוט?', 'How often?': 'כל כמה זמן?', 'From where?': 'מאיפה?', 'up to 2,000 km': 'עד 2,000 ק״מ', '4 cm': '4 ס״מ',
+  'under 1 cm': 'פחות מ-1 ס״מ', 'space station': 'תחנת החלל', '35,786 km': '35,786 ק״מ', '67 cm': '67 ס״מ',
+  'space station · 420 km': 'תחנת החלל · 420 ק״מ', '93 min': '93 דקות', 'navigation satellites · 20,200 km': 'לווייני ניווט · 20,200 ק״מ',
+  '11:58 h': '11:58 שעות', '23:56 h': '23:56 שעות', '10 min': '10 דק׳', 'half the globe': 'חצי כדור', 'footprint': 'שטח כיסוי',
+  'always less than half': 'תמיד פחות מחצי', '420 km': '420 ק״מ', 'from the Moon · 384,400 km': 'מהירח · 384,400 ק״מ',
+  'WHAT ALTITUDE GIVES': 'מה הגובה נותן', 'seen from above the satellite': 'מבט מעל הלוויין', 'radius about 2,250 km': 'רדיוס כ-2,250 ק״מ',
+  'AND TIME': 'וגם זמן', "the site's horizon": 'האופק של האתר', 'about 10 min': 'כ-10 דקות', 'from 420 km': 'מ-420 ק״מ', 'hours': 'שעות',
+  'from 20,200 km': 'מ-20,200 ק״מ', 'WHAT ALTITUDE COSTS': 'מה הגובה עולה', 'distance': 'מרחק', 'what the camera sees': 'מה המצלמה רואה',
+  'cars:': 'מכוניות:', 'pixel ≈ 36 m': 'פיקסל ≈ 36 מ׳', 'coarser detail': 'פרטים גסים', 'weaker signal': 'אות חלש', 'longer delay': 'השהיה ארוכה',
+  'km/s': 'ק״מ בשנייה', '1.8 ms': '1.8 אלפיות שנייה', '119 ms': '119 אלפיות שנייה',
+  'LEO · low orbit · up to 2,000 km': 'LEO · מסלול נמוך · עד 2,000 ק״מ',
+  'MEO · medium orbit · 2,000 to 35,786 km': 'MEO · מסלול בינוני · 2,000 עד 35,786 ק״מ',
+  'GEO · geostationary orbit · 35,786 km': 'GEO · מסלול גאוסטציונרי · 35,786 ק״מ', 'HEO · highly elliptical orbit': 'HEO · מסלול אליפטי גבוה',
+  'space station · 420': 'תחנת החלל · 420', 'imaging satellite · 786': 'לוויין צילום · 786', 'internet network · about 480': 'רשת אינטרנט · כ-480',
+  'navigation · 20,200': 'ניווט · 20,200', 'navigation · 23,222': 'ניווט · 23,222', 'Altitude is a deal': 'הגובה הוא עסקה',
+  'coverage and time': 'כיסוי וזמן', 'detail, signal, short delay': 'פירוט, אות, השהיה קצרה', '3% · 42% · less than half': '3% · 42% · פחות מחצי',
+  'detail': 'פרטים', 'signal': 'אות', 'three by altitude, one by shape': 'שלוש לפי גובה, אחת לפי צורה', 'thousands of km': 'אלפי ק״מ',
+  'Geosynchronous and geostationary orbits': 'מסלול גאוסינכרוני ומסלול גאוסטציונרי', 'CHAPTER 4 · TOPIC 1 · SUMMARY': 'פרק 4 · נושא 1 · סיכום',
+  'Orbits by altitude': 'סיווג מסלולים לפי גובה', 'What does altitude buy, and what does it cost?': 'מה קונים בגובה, ומה משלמים עליו?'
+});
 
 const RK = 0.0235, RC = [150, 320], RR = 6371 * RK;        // the ruler: px per km, the Earth's centre, its radius (150 px)
 const XR = (km) => RC[0] + (6371 + km) * RK;             // x on the ruler of an altitude
@@ -86,7 +110,7 @@ function sceneA(t) {
     if (ra > 0) grp(ra, () => {
       const ang = -0.6, A = [ec[0] + 48 * Math.cos(ang), ec[1] - 48 * Math.sin(ang)], B = [ec[0] + (rr - 4) * Math.cos(ang), ec[1] - (rr - 4) * Math.sin(ang)];
       arrow((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, B[0], B[1], C.star, 2.4); arrow((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, A[0], A[1], C.star, 2.4);
-      tagPad('גובה?', B[0] + 36, B[1] + 26, C.star, F.UI(24, 800));
+      tagPad('altitude?', B[0] + 36, B[1] + 26, C.star, F.UI(24, 800));
     });
     // the mission card
     const p = pop(t, cue('a1', 0), 0.45), x0 = RX(130, 420), y0 = 130, w = 420, h = 330, xs = HE ? x0 + w - 28 : x0 + 28;
@@ -94,19 +118,19 @@ function sceneA(t) {
     popAt(p, x0 + w / 2, y0 + h / 2, () => {
       card(x0, y0, w, h, C.line, 'f0');
       const tt = fade(t, cue('a3', 0), 0.4);
-      grp(1 - tt, () => text('משימה', xs, y0 + 36, C.text, F.UI(28, 800), AL('left')));
-      grp(tt, () => text('דרישות המשימה', xs, y0 + 36, C.star, F.UI(28, 800), AL('left')));
+      grp(1 - tt, () => text(T('Mission'), xs, y0 + 36, C.text, F.UI(28, 800), AL('left')));
+      grp(tt, () => text(T('Mission requirements'), xs, y0 + 36, C.star, F.UI(28, 800), AL('left')));
       line(x0 + 20, y0 + 64, x0 + w - 20, y0 + 64, C.line, 1.2);
-      const Q = [['מה צריך לראות?', (x, y) => { earth(x, y, 11); ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 11, -1.2, -0.2); ctx.stroke(); ctx.restore(); }],
-        ['באיזה פירוט?', (x, y) => pixelGlyph(x + 5, y + 5, 0.8)],
-        ['כל כמה זמן?', (x, y) => { circle(x, y, 11, C.text, 2); line(x, y, x, y - 7, C.text, 2); line(x, y, x + 6, y + 3, C.text, 2); }],
-        ['מאיפה?', (x, y) => { const G = globe(x, y, 12, { lat0: 25, lon0: 30, land: 0.8, grid: 0 }); G.band(25, 45, rgba(C.star, 0.6)); }]];
+      const Q = [['What must it see?', (x, y) => { earth(x, y, 11); ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 11, -1.2, -0.2); ctx.stroke(); ctx.restore(); }],
+        ['In how much detail?', (x, y) => pixelGlyph(x + 5, y + 5, 0.8)],
+        ['How often?', (x, y) => { circle(x, y, 11, C.text, 2); line(x, y, x, y - 7, C.text, 2); line(x, y, x + 6, y + 3, C.text, 2); }],
+        ['From where?', (x, y) => { const G = globe(x, y, 12, { lat0: 25, lon0: 30, land: 0.8, grid: 0 }); G.band(25, 45, rgba(C.star, 0.6)); }]];
       Q.forEach(([s, ic], i) => {
         const y = y0 + 108 + 60 * i, la = fade(t, cue('a1', 1) + 0.12 * i, 0.3), f = fade(t, cue('a2', i), 0.35);
         grp(la, () => {
           const bx = HE ? xs - 14 : xs + 14; circle(bx, y, 15, C.star, 2); text(String(i + 1), bx, y + 1, C.star, F.SN(17));
           grp(1 - f, () => line(HE ? xs - 330 : xs + 46, y + 12, HE ? xs - 46 : xs + 330, y + 12, C.muted, 1.4, [5, 5]));
-          grp(f, () => { ic(HE ? xs - 58 : xs + 58, y); text(s, HE ? xs - 84 : xs + 84, y, C.text, F.UI(24, 700), AL('left')); });
+          grp(f, () => { ic(HE ? xs - 58 : xs + 58, y); text(T(s), HE ? xs - 84 : xs + 84, y, C.text, F.UI(24, 700), AL('left')); });
         });
       });
     });
@@ -126,32 +150,32 @@ function sceneB(t) {
     if (br > 0) grp(br, () => {
       const x0 = XR(0), x1 = XR(2000), y = cy + 34;
       line(x0, y, x1, y, C.c, 2.2); line(x0, y - 6, x0, y + 6, C.c, 2.2); line(x1, y - 6, x1, y + 6, C.c, 2.2);
-      numChip('עד 2,000 ק״מ', x1 + 112, y + 34, C.c);
+      numChip(T('up to 2,000 km'), x1 + 112, y + 34, C.c);
     });
     // b2: 4 cm across the shell, under 1 cm for the station
     const dm = fade(t, cue('b2', 2), 0.6) * fadeOut(t, S('b4'), 0.5);
     if (dm > 0) grp(dm, () => {
       const a1 = 58 * D2R, A = [RC[0] + RR * Math.cos(a1), cy - RR * Math.sin(a1)], B = [RC[0] + (RR + 2000 * RK) * Math.cos(a1), cy - (RR + 2000 * RK) * Math.sin(a1)];
-      dim(A[0], A[1], B[0], B[1], 1, null); tagPad('4 ס״מ', B[0] + 40, B[1] - 16, C.c, F.SN(22));
+      dim(A[0], A[1], B[0], B[1], 1, null); tagPad('4 cm', B[0] + 40, B[1] - 16, C.c, F.SN(22));
       const a2 = 28 * D2R, P = [RC[0] + RR * Math.cos(a2), cy - RR * Math.sin(a2)], Q = [RC[0] + (RR + 420 * RK) * Math.cos(a2), cy - (RR + 420 * RK) * Math.sin(a2)];
       line(P[0], P[1], Q[0], Q[1], C.text, 2.5); line(Q[0], Q[1], Q[0] + 60, Q[1] - 18, hx(C.text, '88'), 1.2);
-      tagPad('פחות מ-1 ס״מ', Q[0] + 120, Q[1] - 22, C.text, F.SN(20));
-      grp(0.8, () => text('תחנת החלל', Q[0] + 120, Q[1] + 4, C.muted, F.UI(16, 700)));
+      tagPad('under 1 cm', Q[0] + 120, Q[1] - 22, C.text, F.SN(20));
+      grp(0.8, () => text(T('space station'), Q[0] + 120, Q[1] + 4, C.muted, F.UI(16, 700)));
     });
     // b3: 35,786 km and 67 cm; a gold sweep along the ruler from the ball to the ring
     const g = fade(t, cue('b3', 0) + 0.5, 0.5) * fadeOut(t, S('b4') + 0.2, 0.5);
-    if (g > 0) grp(g, () => { line(XR(H_GEO), cy - 12, XR(H_GEO), cy + 12, C.b, 3); numChip('35,786 ק״מ', XR(H_GEO) - 118, cy - 62, C.b); });
+    if (g > 0) grp(g, () => { line(XR(H_GEO), cy - 12, XR(H_GEO), cy + 12, C.b, 3); numChip(T('35,786 km'), XR(H_GEO) - 118, cy - 62, C.b); });
     const sw = lin(t, cue('b3', 0) + 1.4, cue('b3', 1) - cue('b3', 0) - 1.4), swA = fadeOut(t, cue('b3', 1) + 0.3, 0.5);
     if (sw > 0 && swA > 0) grp(swA, () => { partLine(XR(0), cy, XR(H_GEO), cy, sw, C.star, 3); dot(mixN(XR(0), XR(H_GEO), sw), cy, 5, C.starHot); });
     const d67 = fade(t, cue('b3', 1), 0.6) * fadeOut(t, S('b4'), 0.5);
-    if (d67 > 0) grp(d67, () => { dim(XR(0), cy + 40, XR(H_GEO), cy + 40, smooth(t, cue('b3', 1), 0.8), null); tagPad('67 ס״מ', (XR(0) + XR(H_GEO)) / 2, cy + 40, C.star, F.SN(26)); });
+    if (d67 > 0) grp(d67, () => { dim(XR(0), cy + 40, XR(H_GEO), cy + 40, smooth(t, cue('b3', 1), 0.8), null); tagPad('67 cm', (XR(0) + XR(H_GEO)) / 2, cy + 40, C.star, F.SN(26)); });
     // b4: a gold satellite slides out and stops three times
     b4Stops(t, cy);
   });
 }
-const STOPS = [{ km: 420, lbl: 'תחנת החלל · 420 ק״מ', val: '93 דקות', arc: 4600, rx: 380, ry: 150 },
-  { km: 20200, lbl: 'לווייני ניווט · 20,200 ק״מ', val: '11:58 שעות', arc: 2320, rx: 744, ry: 188 },
-  { km: H_GEO, lbl: '35,786 ק״מ', val: '23:56 שעות', arc: 1840, rx: 1080, ry: 188 }];
+const STOPS = [{ km: 420, lbl: 'space station · 420 km', val: '93 min', arc: 4600, rx: 380, ry: 150 },      // strings: T() when drawn
+  { km: 20200, lbl: 'navigation satellites · 20,200 km', val: '11:58 h', arc: 2320, rx: 744, ry: 188 },
+  { km: H_GEO, lbl: '35,786 km', val: '23:56 h', arc: 1840, rx: 1080, ry: 188 }];
 function b4Stops(t, cy) {
   if (t < S('b4')) return;
   const arr = [cue('b4', 0) - 0.2, cue('b4', 1) - 0.25, cue('b4', 2) - 0.25], dep = [S('b4') + 0.2, cue('b4', 0) + 1.3, cue('b4', 1) + 1.3];
@@ -163,9 +187,9 @@ function b4Stops(t, cy) {
     grp(on, () => {
       ctx.save(); ctx.strokeStyle = C.star; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(RC[0], cy, r, 0, -th * p, true); ctx.stroke(); ctx.restore();
       const e = [RC[0] + r * Math.cos(th * p), cy - r * Math.sin(th * p)]; dot(e[0], e[1], 3, C.starHot);
-      if (p > 0.95) text('10 דק׳', e[0] + 26, e[1] - 4, C.star, F.SN(14));
+      if (p > 0.95) text(T('10 min'), e[0] + 26, e[1] - 4, C.star, F.SN(14));
       const pr = pop(t, arr[i] + 0.25, 0.45);
-      popAt(pr, s.rx, s.ry, () => { line(XR(s.km), cy - 8, s.rx, s.ry + 47, hx(C.star, '77'), 1.2); readout(s.lbl, s.val, s.rx, s.ry, C.star); });
+      popAt(pr, s.rx, s.ry, () => { line(XR(s.km), cy - 8, s.rx, s.ry + 47, hx(C.star, '77'), 1.2); readout(T(s.lbl), T(s.val), s.rx, s.ry, C.star); });
     });
   });
   const sa = fadeOut(t, S('T2'), 0.4);
@@ -188,34 +212,35 @@ function svDist(t) {                                       // c4: off to infinit
 function sceneC(t) {
   const a = Math.min(fade(t, S('c1'), 0.6), fadeOut(t, S('c6'), 0.5));
   if (a <= 0) return;
-  const R = svR(t), dist = svDist(t), cx = SV[0], cy = SV[1];
+  // the satellite of the side view looks away from the globe panel: to the right in Hebrew, to the left in English (the view has no east or west)
+  const R = svR(t), dist = svDist(t), cx = SV[0], cy = SV[1], sd = HE ? 1 : -1, ang = HE ? 0 : Math.PI;
   grp(a, () => {
     kickerLine(t);
     const half = fade(t, cue('c4', 0) + 0.4, 0.5), pulse = 1 + 0.6 * window01(t, cue('c5', 1), cue('c5', 1) + 1.4, 0.3, 0.6);
-    const fp = footprintSide(cx, cy, R, dist, 0, { cap: fade(t, cue('c1', 1), 0.6), lines: 1, sat: dist < W - cx + 20 ? 1 : 0, half: half * pulse, right: fade(t, cue('c4', 0), 0.4), dots: fade(t, cue('c4', 0), 0.4) });
-    if (half > 0) grp(half, () => text('חצי כדור', cx, cy - R - 40, C.muted, F.UI(18, 700)));
+    const fp = footprintSide(cx, cy, R, dist, ang, { cap: fade(t, cue('c1', 1), 0.6), lines: 1, sat: dist < (HE ? W - cx : cx) + 20 ? 1 : 0, half: half * pulse, right: fade(t, cue('c4', 0), 0.4), dots: fade(t, cue('c4', 0), 0.4) });
+    if (half > 0) grp(half, () => text(T('half the globe'), cx, cy - R - 40, C.muted, F.UI(18, 700)));
     // the label of the cap
     const lc = window01(t, cue('c1', 1) + 0.3, S('c3'), 0.4, 0.4);
-    if (lc > 0) grp(lc, () => { const p = [cx + R * 0.94, cy - R * 0.34]; line(p[0], p[1], p[0] + 60, p[1] - 90, hx(C.c, 'aa'), 1.4); tagPad('שטח כיסוי', p[0] + 60, p[1] - 106, C.c, F.UI(22, 800)); });
+    if (lc > 0) grp(lc, () => { const p = [cx + sd * R * 0.94, cy - R * 0.34]; line(p[0], p[1], p[0] + sd * 60, p[1] - 90, hx(C.c, 'aa'), 1.4); tagPad('footprint', p[0] + sd * 60, p[1] - 106, C.c, F.UI(22, 800)); });
     // c5: the Moon at the frame's edge
     const mo = fade(t, cue('c5', 0), 0.5);
-    if (mo > 0) grp(mo, () => { moonIcon(W - 32, cy, 14); });
+    if (mo > 0) grp(mo, () => { moonIcon(HE ? W - 32 : 32, cy, 14); });
     const ch = pop(t, cue('c5', 1), 0.45);
-    popAt(ch, cx, cy + R + 70, () => iconChip('תמיד פחות מחצי', cx, cy + R + 70 > 520 ? 520 : cy + R + 70, C.star, null, { font: F.UI(24, 800), stroke: C.star }));
+    popAt(ch, cx, cy + R + 70, () => iconChip('always less than half', cx, cy + R + 70 > 520 ? 520 : cy + R + 70, C.star, null, { font: F.UI(24, 800), stroke: C.star }));
     // the readout of the percentage
     const h = svAlt(t);
     let lbl = kmLbl(h), pct = Math.round(100 * (1 - 6371 / (6371 + h)) / 2), ra = fade(t, cue('c2', 1), 0.4) * fadeOut(t, cue('c4', 1) - 0.2, 0.3);
-    if (h < 430) lbl = '420 ק״מ';
+    if (h < 430) lbl = T('420 km');
     if (ra > 0) grp(ra, () => readout(lbl, pct + '%', GP[0], 506, C.c, 240));
     const rm = fade(t, cue('c5', 0), 0.4);
-    if (rm > 0) grp(rm, () => readout('מהירח · 384,400 ק״מ', '49%', GP[0], 506, C.c, 280));
+    if (rm > 0) grp(rm, () => readout(T('from the Moon · 384,400 km'), '49%', GP[0], 506, C.c, 280));
     // the globe seen from above the satellite
     globePanel(t);
   });
 }
 function kickerLine(t) {
   const k1 = window01(t, cue('c1', 0), S('c6') + 0.2, 0.4, 0.4);
-  if (k1 > 0) grp(k1, () => kicker('מה הגובה נותן', 640, 64, C.c));
+  if (k1 > 0) grp(k1, () => kicker(T('WHAT ALTITUDE GIVES'), 640, 64, C.c));
 }
 function dest(lat, lon, brg, d) {                          // the point at central angle d (rad) from (lat, lon), bearing brg (deg)
   const p1 = lat * D2R, l1 = lon * D2R, b = brg * D2R;
@@ -228,7 +253,7 @@ function globePanel(t) {
   if (a <= 0) return;
   const h = t > cue('c4', 1) ? mixN(H_GEO, 384400, ease(t, cue('c4', 1), 2.2)) : svAlt(t), lam = Math.acos(6371 / (6371 + h)), deg = lam / D2R;
   grp(a, () => {
-    text('מבט מעל הלוויין', GP[0], 110, C.ink2, F.UI(20, 700));
+    text(T('seen from above the satellite'), GP[0], 110, C.ink2, F.UI(20, 700));
     const G = globe(GP[0], GP[1], 140, { lat0: 32, lon0: 35 });
     const cp = fade(t, cue('c2', 0), 0.6);
     if (cp > 0) grp(cp, () => G.cap(32, 35, deg, rgba(C.c, 0.22), C.c, 2.4));
@@ -236,7 +261,7 @@ function globePanel(t) {
     const dm = window01(t, cue('c2', 0) + 0.5, S('c3') + 0.3, 0.5, 0.4);
     if (dm > 0) {
       const e = dest(32, 35, 200, lam), P0 = G.P(32, 35), P1 = G.P(e[0], e[1]);
-      grp(dm, () => { dim(P0.x, P0.y, P1.x, P1.y, smooth(t, cue('c2', 0) + 0.5, 0.6), null); line((P0.x + P1.x) / 2, (P0.y + P1.y) / 2 + 4, GP[0], GP[1] + 150, hx(C.text, '66'), 1.2); tagPad('רדיוס כ-2,250 ק״מ', GP[0], GP[1] + 164, C.text, F.SN(18)); });
+      grp(dm, () => { dim(P0.x, P0.y, P1.x, P1.y, smooth(t, cue('c2', 0) + 0.5, 0.6), null); line((P0.x + P1.x) / 2, (P0.y + P1.y) / 2 + 4, GP[0], GP[1] + 150, hx(C.text, '66'), 1.2); tagPad('radius about 2,250 km', GP[0], GP[1] + 164, C.text, F.SN(18)); });
     }
   });
 }
@@ -247,13 +272,13 @@ function sceneC6(t) {                                     // to scale: R = 100 p
   const l0 = Math.acos(R / rl), h0 = Math.acos(R / rh), sd = HE ? 1 : -1, P = (r, th) => [c[0] + r * Math.cos(th), c[1] - r * Math.sin(th)];
   const arcP = (r, th0, th1, col, w) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(c[0], c[1], r, -th0, -th1, th1 < th0 ? false : true); ctx.stroke(); ctx.restore(); };
   grp(a, () => {
-    kicker('וגם זמן', 640, 64, C.c);
+    kicker(T('AND TIME'), 640, 64, C.c);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 604); ctx.clip();
     circle(c[0], c[1], rh, rgba(C.a, 0.3), 1.2, [4, 6]);
     earth(c[0], c[1], R);
     ctx.restore();
     line(top[0] - 520, top[1], top[0] + 520, top[1], rgba(C.text, 0.55), 1.6);               // the site's horizon
-    text('האופק של האתר', X(200), top[1] - 16, C.muted, F.UI(17, 700));
+    text(T("the site's horizon"), X(200), top[1] - 16, C.muted, F.UI(17, 700));
     stick(top[0], top[1]);
     // the low satellite: one lap in 1.5 s x 360 / (2 x l0), so it crosses the site's sky in 1.5 s from the cue; dim while below the horizon
     const wl = 2 * l0 / 1.5, thL = Math.PI / 2 + l0 - wl * (t - cue('c6', 1));
@@ -267,11 +292,11 @@ function sceneC6(t) {                                     // to scale: R = 100 p
     { const q = P(rh, thH); if (q[1] < 604) { if (t > t1) orbDot(q[0], q[1], C.a, 6); else dot(q[0], q[1], 4, rgba(C.a, 0.6)); } }
     // the chips
     const p1 = pop(t, cue('c6', 1) + 0.3, 0.4), p2 = pop(t, cue('c6', 2), 0.4), lx = 640 + sd * 200, hx0 = 640 - sd * 360;
-    popAt(p1, lx, 392, () => { line(lx - sd * 60, 400, top[0] + sd * 22, top[1] - 12, hx(C.star, '88'), 1.2); clockChip('כ-10 דקות', lx, 392, C.star, (t - cue('c6', 1)) * 0.4, 'center'); text('מ-420 ק״מ', lx, 428, C.muted, F.SN(16)); });
-    popAt(p2, hx0, 214, () => { clockChip('שעות', hx0, 214, C.a, (t - cue('c6', 2)) * 0.06, 'center'); text('מ-20,200 ק״מ', hx0, 250, C.muted, F.SN(16)); });
+    popAt(p1, lx, 392, () => { line(lx - sd * 60, 400, top[0] + sd * 22, top[1] - 12, hx(C.star, '88'), 1.2); clockChip('about 10 min', lx, 392, C.star, (t - cue('c6', 1)) * 0.4, 'center'); text(T('from 420 km'), lx, 428, C.muted, F.SN(16)); });
+    popAt(p2, hx0, 214, () => { clockChip('hours', hx0, 214, C.a, (t - cue('c6', 2)) * 0.06, 'center'); text(T('from 20,200 km'), hx0, 250, C.muted, F.SN(16)); });
   });
 }
-function kmLbl(km) { return (Math.abs(km - H_GEO) < 20 ? '35,786' : K4.fmt(Math.round(km / 10) * 10)) + ' ק״מ'; }
+function kmLbl(km) { return unitStr(Math.abs(km - H_GEO) < 20 ? '35,786' : K4.fmt(Math.round(km / 10) * 10), 'km'); }
 // the ruler strip during C: a gold mark at the side view's altitude
 function stripMark(t) {
   const a = Math.min(fade(t, S('c1'), 0.5), fadeOut(t, S('c6'), 0.4), fadeOut(t, cue('c4', 1), 0.4));
@@ -282,9 +307,9 @@ function stripMark(t) {
 /* ------------------------------------------------------------------ D: distance */
 function sceneD1(t) {
   const k = window01(t, cue('d1', 1), S('d3'), 0.4, 0.4);
-  if (k > 0) grp(k, () => kicker('מה הגובה עולה', 640, 64, C.d));
+  if (k > 0) grp(k, () => kicker(T('WHAT ALTITUDE COSTS'), 640, 64, C.d));
   const d = window01(t, cue('d1', 2), S('d2') + 0.4, 0.5, 0.4);
-  if (d > 0) grp(d, () => { dim(XR(0), 372, XR(H_GEO), 372, smooth(t, cue('d1', 2), 0.8), null, 0, 0, 'center', F.SN(20), C.d); tagPad('מרחק', (XR(0) + XR(H_GEO)) / 2, 372, C.d, F.UI(26, 800)); });
+  if (d > 0) grp(d, () => { dim(XR(0), 372, XR(H_GEO), 372, smooth(t, cue('d1', 2), 0.8), null, 0, 0, 'center', F.SN(20), C.d); tagPad('distance', (XR(0) + XR(H_GEO)) / 2, 372, C.d, F.UI(26, 800)); });
 }
 function sceneD2(t) {                                     // the camera's picture under the ruler; it coarsens as the satellite climbs
   const a = window01(t, S('d2') + 0.1, S('d3') + 0.4, 0.5, 0.5);
@@ -295,36 +320,36 @@ function sceneD2(t) {                                     // the camera's pictur
     // the camera satellite on the ruler and its line of sight to the picture
     sat(XR(km), 320, 1); line(XR(km), 330, tx + ts / 2, ty - 26, hx(C.star, '55'), 1.2, [4, 5]);
     tagPad(kmLbl(km), XR(km), 282, C.star, F.SN(18));
-    text('מה המצלמה רואה', tx + ts / 2, ty - 14, C.ink2, F.UI(19, 700));
+    text(T('what the camera sees'), tx + ts / 2, ty - 14, C.ink2, F.UI(19, 700));
     sceneTile('lot', tx, ty, ts, { blocks: slide > 0.002 ? blocks : 0 });
     // counting the cars while the picture is sharp
     const cars = lotCars(), n = Math.floor(cars.length * lin(t, cue('d2', 0), 1.6)), ca = fadeOut(t, cue('d2', 0) + 2.2, 0.4);
     if (n > 0 && ca > 0) grp(ca, () => {
       for (let i = 0; i < n; i++) { const c = cars[i], q = ts / 128; circle(tx + (c[0] + c[2] / 2) * q, ty + (c[1] + c[3] / 2) * q, 3, C.star, 1.3); }
-      numChip('מכוניות: ' + n, tx - 24, ty + 60, C.star, 'right');
+      numChip(T('cars:') + ' ' + n, tx - 24, ty + 60, C.star, 'right');
     });
     const pc = pop(t, cue('d2', 1), 0.45);
-    popAt(pc, tx - 24, ty + 136, () => numChip('פיקסל ≈ 36 מ׳', tx - 24, ty + 136, C.d, 'right'));
+    popAt(pc, tx - 24, ty + 136, () => numChip(T('pixel ≈ 36 m'), tx - 24, ty + 136, C.d, 'right'));
   });
 }
 function lawCard(t) {
   const a = Math.max(window01(t, S('d3'), S('d4') + 0.3, 0.5, 0.4), window01(t, S('d5'), S('T4') + 0.3, 0.5, 0.5));
   if (a <= 0) return;
-  const c = CARD, rows = [['פרטים גסים', '×10', 1], ['אות חלש', '×100', 2], ['השהיה ארוכה', '×10', 1]], cs = [cue('d3', 0), cue('d3', 1), cue('d3', 2)];
+  const c = CARD, rows = [['coarser detail', '×10', 1], ['weaker signal', '×100', 2], ['longer delay', '×10', 1]], cs = [cue('d3', 0), cue('d3', 1), cue('d3', 2)];
   grp(a, () => {
     card(c.x, c.y, c.w, c.h, C.line, 'f2');
-    runText([['מרחק', C.text, F.UI(34, 800)], ['×10', C.d, F.SN(34)]], 640, c.y + 46, F.UI(34, 800), 'center');
+    runText([['distance', C.text, F.UI(34, 800)], ['×10', C.d, F.SN(34)]], 640, c.y + 46, F.UI(34, 800), 'center');
     rows.forEach(([lbl, f, lg], i) => {
       const y = c.y + 136 + 96 * i, on = t > S('d5') ? 1 : fade(t, cs[i], 0.4); if (on <= 0) return;
       const comp = i < 2 ? ease(t, cue('d5', 0) + 0.2 * i, 0.8) : 0, hold = i === 2 ? fade(t, cue('d5', 1), 0.4) : 0;
       grp(on, () => {
         runText([[lbl, C.text], [f, C.d, F.SN(26)]], X(c.x + 36), y, F.UI(26, 700), 'start');
-        const px = X(c.x + 330);
+        const px = X(c.x + (HE ? 330 : 352));            // English labels run a little longer
         if (i === 0) { const g = ease(t, cs[0] + 0.1, 0.6), s = 8 + 52 * g; ctx.save(); ctx.fillStyle = rgba(C.d, 0.55); ctx.fillRect(px - s / 2, y - s / 2, s, s); ctx.strokeStyle = C.d; ctx.strokeRect(px - s / 2, y - s / 2, s, s); ctx.restore(); }
         if (i === 1) { const g = ease(t, cs[1] + 0.1, 0.6); for (let q = 0; q < 100; q++) { const gx = px - 40 + (q % 10) * 8, gy = y - 40 + Math.floor(q / 10) * 8; ctx.fillStyle = q === 44 ? C.star : rgba(C.text, 0.12 * g); ctx.fillRect(gx, gy, 7, 7); } }
         if (i === 2) { const g = ease(t, cs[2] + 0.1, 0.6), L = 70 * g, u = ((t - cs[2]) * 0.6) % 1; line(px - 35, y, px - 35 + L, y, C.ink2, 2); if (g > 0.9) dot(px - 35 + L * u, y, 4, C.d); }
         // the bar: its length grows to the factor (log scale); d5 halves the first two
-        const L0 = 170 * lg * ease(t, cs[i] + 0.2, 0.8) * (1 - 0.5 * comp), bx = X(c.x + 410);
+        const L0 = 170 * lg * ease(t, cs[i] + 0.2, 0.8) * (1 - 0.5 * comp), bx = X(c.x + (HE ? 410 : 430));
         ctx.save(); ctx.fillStyle = comp > 0.5 ? rgba(C.c, 0.8) : rgba(C.d, 0.7); rrect(HE ? bx - L0 : bx, y - 11, L0, 22, 6); ctx.fill();
         if (hold > 0) { ctx.strokeStyle = C.d; ctx.lineWidth = 3 * hold; rrect(HE ? bx - L0 - 4 : bx - 4, y - 15, L0 + 8, 30, 8); ctx.stroke(); }
         ctx.restore();
@@ -332,7 +357,7 @@ function lawCard(t) {
       });
     });
     const la = fade(t, cue('d5', 2), 0.5);
-    if (la > 0) grp(la, () => { const y = c.y + c.h - 36; lockIcon(X(c.x + 48), y, 1.1, 0, C.d); runText([['c = 300,000', C.text, F.SN(24)], ['ק״מ בשנייה', C.text]], X(c.x + 76), y, F.UI(24, 700), 'start'); });
+    if (la > 0) grp(la, () => { const y = c.y + c.h - 36; lockIcon(X(c.x + 48), y, 1.1, 0, C.d); runText([['c = 300,000', C.text, F.SN(24)], ['km/s', C.text]], X(c.x + 76), y, F.UI(24, 700), 'start'); });
   });
 }
 function pulses(t) {
@@ -345,13 +370,13 @@ function pulses(t) {
     const pN = Math.min(xN, x0 + v * Math.max(0, t - t0)), pF = Math.min(xF, x0 + v * Math.max(0, t - t0));
     if (t > t0) { dot(pN, yN, 4.5, C.starHot); dot(pF, yF, 4.5, C.starHot); line(Math.max(x0, pF - 40), yF, pF, yF, C.star, 3); }
     const c1 = pop(t, cue('d4', 0), 0.45), c2 = pop(t, cue('d4', 1), 0.45);
-    popAt(c1, 470, 232, () => { line(xN, yN - 6, 430, 252, hx(C.star, '77'), 1.2); numChip('1.8 אלפיות שנייה', 520, 232, C.c); });
-    popAt(c2, xF - 110, 410, () => numChip('119 אלפיות שנייה', xF - 110, 410, C.b));
+    popAt(c1, 470, 232, () => { line(xN, yN - 6, 430, 252, hx(C.star, '77'), 1.2); numChip(T('1.8 ms'), 520, 232, C.c); });
+    popAt(c2, xF - 110, 410, () => numChip(T('119 ms'), xF - 110, 410, C.b));
   });
 }
 
 /* ------------------------------------------------------------------ E: four families, takeaways, next */
-const FAM = [['LEO · מסלול נמוך · עד 2,000 ק״מ', C.c], ['MEO · מסלול בינוני · 2,000 עד 35,786 ק״מ', C.a], ['GEO · מסלול גאוסטציונרי · 35,786 ק״מ', C.b], ['HEO · מסלול אליפטי גבוה', C.e]];
+const FAM = [['LEO · low orbit · up to 2,000 km', C.c], ['MEO · medium orbit · 2,000 to 35,786 km', C.a], ['GEO · geostationary orbit · 35,786 km', C.b], ['HEO · highly elliptical orbit', C.e]];   // T() when drawn
 function legend(t) {
   const a = window01(t, S('e1') + 0.2, S('e6') + 0.3, 0.4, 0.4);
   if (a <= 0) return;
@@ -359,7 +384,7 @@ function legend(t) {
   grp(a, () => FAM.forEach(([s, col], i) => {
     const y = 92 + 36 * i, slot = fade(t, cue('e1', 0) + 0.12 * i, 0.3), on = fade(t, starts[i], 0.4);
     grp(slot, () => { ctx.save(); ctx.fillStyle = rgba(C.panel, 0.85); rrect(HE ? x0 - 470 : x0, y - 15, 470, 30, 8); ctx.fill(); ctx.restore(); });
-    grp(on, () => { dot(HE ? x0 - 16 : x0 + 16, y, 6, col); text(s, HE ? x0 - 32 : x0 + 32, y + 1, col, F.UI(19, 700), AL('left')); });
+    grp(on, () => { dot(HE ? x0 - 16 : x0 + 16, y, 6, col); text(T(s), HE ? x0 - 32 : x0 + 32, y + 1, col, F.UI(19, 700), AL('left')); });
   }));
 }
 function zoomInset(t) {                                    // e2: the first 2,000 km magnified
@@ -370,7 +395,7 @@ function zoomInset(t) {                                    // e2: the first 2,00
     line(XR(0), 330, x0, y - 40, hx(C.c, '55'), 1, [3, 4]); line(XR(2000), 330, x1, y - 40, hx(C.c, '55'), 1, [3, 4]);
     ctx.save(); ctx.fillStyle = rgba(C.c, 0.16); ctx.fillRect(x0, y - 16, x1 - x0, 32); ctx.strokeStyle = hx(C.c, 'aa'); ctx.strokeRect(x0, y - 16, x1 - x0, 32); ctx.restore();
     for (let km = 0; km <= 2000; km += 500) { line(Xk(km), y + 16, Xk(km), y + 24, C.muted, 1.4); text(K4.fmt(km), Xk(km), y + 38, C.muted, F.SN(14)); }
-    [['תחנת החלל · 420', 420, cue('e2', 1), -1, -70], ['לוויין צילום · 786', 786, cue('e2', 2), -1, 90], ['רשת אינטרנט · כ-480', 480, cue('e2', 3), 1, 30]].forEach(([s, km, t0, side, dx]) => {
+    [['space station · 420', 420, cue('e2', 1), -1, -70], ['imaging satellite · 786', 786, cue('e2', 2), -1, 90], ['internet network · about 480', 480, cue('e2', 3), 1, 30]].forEach(([s, km, t0, side, dx]) => {
       const p = fade(t, t0, 0.35); if (p <= 0) return;
       grp(p, () => { line(Xk(km), y - 16, Xk(km), y + 16, C.star, 3); line(Xk(km), y + side * 16, Xk(km) + dx * 0.7, y + side * 38, hx(C.star, '99'), 1.2); tagPad(s, Xk(km) + dx, y + side * 50, C.star, F.UI(17, 700)); });
     });
@@ -387,8 +412,8 @@ function familyMarks(t) {
   // e3: GPS and Galileo ticks
   const nv = window01(t, cue('e3', 1), S('e6') + 0.2, 0.4, 0.4);
   if (nv > 0) grp(nv, () => {
-    line(XR(20200), cy - 10, XR(20200), cy + 10, C.a, 3); tagPad('ניווט · 20,200', XR(20200), cy - 36, C.a, F.UI(18, 700));
-    line(XR(23222), cy - 10, XR(23222), cy + 10, C.a, 3); tagPad('ניווט · 23,222', XR(23222) + 30, cy - 70, C.a, F.UI(18, 700));
+    line(XR(20200), cy - 10, XR(20200), cy + 10, C.a, 3); tagPad('navigation · 20,200', XR(20200), cy - 36, C.a, F.UI(18, 700));
+    line(XR(23222), cy - 10, XR(23222), cy + 10, C.a, 3); tagPad('navigation · 23,222', XR(23222) + 30, cy - 70, C.a, F.UI(18, 700));
   });
   // e4: a bright point runs once along the ring's visible arc
   const u = lin(t, cue('e4', 1) + 0.2, 1.6);
@@ -408,19 +433,19 @@ function familyMarks(t) {
 function takeawayItems() {
   return [
     (x, y) => {
-      const w = itemText('הגובה הוא עסקה', x, y - 22, C.text, 30);
+      const w = itemText('Altitude is a deal', x, y - 22, C.text, 30);
       dealScale(HE ? x - w - 60 : x + w + 60, y - 30, { s: 0.2, text: false, givesA: 1, costsA: 1 });
       const t = TNOW, up = fade(t, cue('e7', 0), 0.4), dn = fade(t, cue('e7', 1), 0.4), f = F.UI(24, 700);
       let cx = x;
-      grp(up, () => { arrow(cx + (HE ? -8 : 8), y + 38, cx + (HE ? -8 : 8), y + 14, C.c, 3); text('כיסוי וזמן', cx + (HE ? -24 : 24), y + 26, C.c, f, AL('left')); });
-      cx = cx + (HE ? -1 : 1) * (measure('כיסוי וזמן', f) + 70);
-      grp(dn, () => { arrow(cx + (HE ? -8 : 8), y + 14, cx + (HE ? -8 : 8), y + 38, C.c, 3); text('פירוט, אות, השהיה קצרה', cx + (HE ? -24 : 24), y + 26, C.c, f, AL('left')); });
+      grp(up, () => { arrow(cx + (HE ? -8 : 8), y + 38, cx + (HE ? -8 : 8), y + 14, C.c, 3); text(T('coverage and time'), cx + (HE ? -24 : 24), y + 26, C.c, f, AL('left')); });
+      cx = cx + (HE ? -1 : 1) * (measure(T('coverage and time'), f) + 70);
+      grp(dn, () => { arrow(cx + (HE ? -8 : 8), y + 14, cx + (HE ? -8 : 8), y + 38, C.c, 3); text(T('detail, signal, short delay'), cx + (HE ? -24 : 24), y + 26, C.c, f, AL('left')); });
     },
     (x, y) => {
       const ex = HE ? x - 34 : x + 34; footprintSide(ex, y, 22, 54, 0, { cap: 1, lines: 0.8, half: 1, sat: 0 });
-      runText([['3% · 42% · פחות מחצי', C.text]], HE ? x - 100 : x + 100, y - 14, F.UI(28, 700), 'start');
+      runText([['3% · 42% · less than half', C.text]], HE ? x - 100 : x + 100, y - 14, F.UI(28, 700), 'start');
       const p = fade(TNOW, cue('e8', 1), 0.4);
-      grp(p, () => runText([['פרטים', C.d], ['×10', C.d, F.SN(24)], ['·', C.muted], ['אות', C.d], ['×100', C.d, F.SN(24)]], HE ? x - 100 : x + 100, y + 30, F.UI(24, 700), 'start'));
+      grp(p, () => runText([['detail', C.d], ['×10', C.d, F.SN(24)], ['·', C.muted], ['signal', C.d], ['×100', C.d, F.SN(24)]], HE ? x - 100 : x + 100, y + 30, F.UI(24, 700), 'start'));
     },
     (x, y) => {
       const L = 300, x0 = HE ? x - L : x, k = L / 40000, Xm = (km) => x0 + km * k, yy = y - 4;
@@ -429,7 +454,7 @@ function takeawayItems() {
       text('LEO', Xm(1000), yy + 30, C.c, F.SN(18)); text('MEO', Xm(17000), yy + 30, C.a, F.SN(18)); text('GEO', Xm(H_GEO), yy + 30, C.b, F.SN(18));
       const p = fade(TNOW, cue('e9', 1), 0.4);
       grp(p, () => { ctx.save(); ctx.strokeStyle = C.e; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(Xm(20000), yy, 165, 34, 0, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); text('HEO', Xm(20000), yy - 48, C.e, F.SN(18)); });
-      runText([['שלוש לפי גובה, אחת לפי צורה', C.text]], HE ? x - L - 40 : x + L + 40, yy, F.UI(24, 700), 'start');
+      runText([['three by altitude, one by shape', C.text]], HE ? x - L - 40 : x + L + 40, yy, F.UI(24, 700), 'start');
     }
   ];
 }
@@ -443,28 +468,28 @@ function sceneE10(t) {
       const x0 = XR(a) + 2, x1 = XR(b) - 2, y = cy + 40 + i * 0;
       line(x0, y, x1, y, col, 2.4); line(x0, y - 8, x0, y + 2, col, 2.4); line(x1, y - 8, x1, y + 2, col, 2.4);
     });
-    tagPad('אלפי ק״מ', XR(18000), cy + 66, C.a, F.UI(20, 800));
-    line(XR(1000), cy + 44, 388, cy + 104, hx(C.c, '99'), 1.2); tagPad('אלפי ק״מ', 400, cy + 120, C.c, F.UI(20, 800));
+    tagPad('thousands of km', XR(18000), cy + 66, C.a, F.UI(20, 800));
+    line(XR(1000), cy + 44, 388, cy + 104, hx(C.c, '99'), 1.2); tagPad('thousands of km', 400, cy + 120, C.c, F.UI(20, 800));
   });
   const one = fade(t, cue('e10', 1), 0.4);
   if (one > 0) grp(one, () => { line(XR(H_GEO), cy - 30, XR(H_GEO), cy + 30, C.b, 4); text('35,786', XR(H_GEO) - 26, cy - 70, C.b, F.NUM(64), 'right'); });
   const q = pop(t, cue('e10', 2), 0.5);
   if (q.on) popAt(q, XR(H_GEO) - 96, 150, () => qMark(XR(H_GEO) - 96, 150, 100, C.star));
-  nextUp(t, cue('e10', 3), 'הנושא הבא', 'מסלול גאוסינכרוני ומסלול גאוסטציונרי', 500);
+  nextUp(t, cue('e10', 3), 'NEXT TOPIC', 'Geosynchronous and geostationary orbits', 500);
 }
 
 /* ------------------------------------------------------------------ the video */
 window.VIDEO = makeVideo({
   init: () => {
     setup();
-    TAGS.push([S('b1') + 0.4, S('c1'), ['הגובה בקנה מידה']]);
-    TAGS.push([S('c1') + 0.3, S('T3'), ['המרחקים בקנה מידה']]);
-    TAGS.push([S('T3') + 0.3, S('e6') + 0.3, ['הגובה בקנה מידה']]);
-    TAGS.push([S('e10') + 0.4, DUR, ['הגובה בקנה מידה']]);
+    TAGS.push([S('b1') + 0.4, S('c1'), ['altitude to scale']]);
+    TAGS.push([S('c1') + 0.3, S('T3'), ['distances to scale']]);
+    TAGS.push([S('T3') + 0.3, S('e6') + 0.3, ['altitude to scale']]);
+    TAGS.push([S('e10') + 0.4, DUR, ['altitude to scale']]);
   },
   scenes: (t) => {
     TNOW = t;
-    topicTitle(t, S('S0'), E('s1'), 'פרק 4 · נושא 1 · סיכום', 'סיווג מסלולים לפי גובה', 'מה קונים בגובה, ומה משלמים עליו?');
+    topicTitle(t, S('S0'), E('s1'), 'CHAPTER 4 · TOPIC 1 · SUMMARY', 'Orbits by altitude', 'What does altitude buy, and what does it cost?');
     sceneA(t);
     ruler(t);
     sceneB(t);

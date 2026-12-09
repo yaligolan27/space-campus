@@ -1,5 +1,7 @@
-/* Apollo chapter 4 opening video, "Orbit types" (2026-12-09): the scenes, Hebrew only.
-   Narration rows and cue words: tools/video/ch04_opening_script.py. Timeline: courses/apollo/chapters/04-orbit-types/videos/opening/timeline.he.json.
+/* Apollo chapter 4 opening video, "Orbit types" (2026-12-09): the scenes, in English and Hebrew.
+   Narration rows and cue words: tools/video/ch04_opening_script.py. Timeline: courses/apollo/chapters/04-orbit-types/videos/opening/timeline.<lang>.json.
+   Every on-screen string is written in English and goes through T() (the kit's label helpers apply it themselves); its Hebrew
+   is in the DICT block below. Reading-order layouts are mirrored with X() / HE (set in setup()); the Earth views are not.
    Loaded after core.js, ch01_kit.js, sims/00-land.js and ch04_kit.js.
    Scenes: S the dish that never moves · A three satellites, three orbits (the Earth from above the pole, to scale) · B the orbit is
    the first decision, raising and lowering, every orbit is a deal · C the ladder of the chapter and its six questions · D what you
@@ -7,6 +9,27 @@
    Numbers (FACTS of docs/ch04_opening.py): 35,786 km; a crossing under ten minutes (the timer stops at 9:30); 786 km and about
    100 minutes; 20,200 km against 420 km, ×48 ≈ 50; 786 km, sun-synchronous, 10:30, a 10-day cycle. */
 'use strict';
+Object.assign(DICT, {
+  'imaging satellite': 'לוויין צילום', 'TV satellite': 'לוויין שידור', 'low orbit': 'מסלול נמוך', 'space station': 'תחנת החלל',
+  'lap: about 100 min': 'הקפה: כ-100 דקות', 'your phone': 'הטלפון שלכם', 'imaging': 'צילום', 'navigation': 'ניווט', 'TV': 'שידור',
+  'no motor': 'בלי מנוע', 'no tracking': 'לא עוקבת', 'broadcast never stops': 'השידור לא נפסק', 'Mission': 'משימה', 'orbit': 'מסלול',
+  'satellite': 'לוויין', 'camera': 'מצלמה', 'ground station': 'תחנת קרקע', 'what it sees': 'מה רואים', 'how much detail': 'באיזה פירוט',
+  'how often': 'כל כמה זמן', 'what light': 'באיזה אור', 'how many satellites': 'כמה לוויינים', 'what it costs': 'כמה זה עולה',
+  'what the camera sees': 'מה המצלמה רואה', 'sees more': 'רואה יותר', 'details are lost': 'הפרטים נעלמים', 'strong signal': 'אות חזק',
+  'the dish loses it': 'הצלחת מאבדת אותו', 'Every orbit is a deal': 'כל מסלול הוא עסקה', 'sharp view': 'רואה חד',
+  'little, and briefly': 'מעט, ולזמן קצר',
+  'What does altitude buy, and what does it cost?': 'מה קונים בגובה, ומה משלמים עליו?',
+  'How do you make a satellite stand still in the sky?': 'איך גורמים ללוויין לעמוד במקום בשמיים?',
+  'How do you serve the far north?': 'איך משרתים את הצפון הרחוק?',
+  'How do you see the whole Earth up close, and always in the same light?': 'איך רואים את כל כדור הארץ מקרוב, ותמיד באותו אור?',
+  'How do you return to exactly the same point?': 'איך חוזרים בדיוק לאותה נקודה?',
+  "And what do you do when one satellite isn't enough?": 'ומה עושים כשלוויין אחד לא מספיק?',
+  'six questions on the way': 'שש שאלות בדרך', '786 km': '786 ק״מ', 'sun-synchronous': 'הליוסינכרוני', '10-day cycle': 'מחזור של 10 ימים',
+  "a line from a satellite's identity card": 'שורה מתעודת הזהות של לוויין', 'What does it give?': 'מה הוא נותן?',
+  'What was given up?': 'על מה ויתרו?', 'Mission: requirements': 'משימה: דרישות', 'Orbit proposal': 'הצעת מסלול',
+  'Chapter 1': 'פרק 1', 'Chapter 2': 'פרק 2', 'Chapter 3': 'פרק 3', 'speed and period': 'מהירות וזמן מחזור', 'ellipse': 'אליפסה',
+  'ground track': 'עקבת קרקע', 'deep dive': 'העמקה', 'FIRST TOPIC': 'הנושא הראשון', 'Orbits by altitude': 'סיווג מסלולים לפי גובה'
+});
 
 /* ------------------------------------------------------------------ the Earth from above the pole, to scale */
 const KE = 26 / 6371;                                   // px per km: Earth r = 26 px, the geostationary ring r = 172 px
@@ -109,7 +132,7 @@ function roof(t, a) {
 function yearChip(t) {                                   // "ten years": 1 .. 10
   const t0 = cue('s1', 1), n = Math.min(10, 1 + Math.floor(9 * lin(t, t0 + 0.2, 3.2)));
   const a = fade(t, t0, 0.4) * fadeOut(t, E('s1') - 0.1, 0.5);
-  grp(a, () => numChip('שנה ' + n, X(170), 372, C.star));
+  grp(a, () => numChip((HE ? 'שנה ' : 'year ') + n, X(170), 372, C.star));
 }
 
 /* ------------------------------------------------------------------ section A: the Earth view */
@@ -187,7 +210,7 @@ function imagingSat(t, c, lA) {
   grp(a, () => orbDot(p[0], p[1], C.c, 5));
   // b4: its label
   const lb = window01(t, S('b4') + 0.4, S('b6'), 0.4, 0.4), q = PP(c, ang, km + 2600);
-  if (lb > 0) tagPad('לוויין צילום', q[0] + 34 * Math.cos(ang), q[1] - 14 * Math.sin(ang), C.c, F.UI(17, 700), 'center', lb);
+  if (lb > 0) tagPad('imaging satellite', q[0] + 34 * Math.cos(ang), q[1] - 14 * Math.sin(ang), C.c, F.UI(17, 700), 'center', lb);
 }
 function broadcastSat(t, c, st, gA) {
   // b6: it drops to the low ring at "נוריד", races at "חולף"
@@ -209,11 +232,11 @@ function broadcastSat(t, c, st, gA) {
   const ch = window01(t, cue('a2', 0), S('a3'), 0.4, 0.4);
   if (ch > 0) {
     const m = PP(c, st, H_GEO * 0.55), n = [Math.cos(st + Math.PI / 2), -Math.sin(st + Math.PI / 2)];
-    grp(ch, () => numChip('35,786 ק״מ', m[0] + n[0] * 92, m[1] + n[1] * 92, C.b));
+    grp(ch, () => numChip(unitStr('35,786', 'km'), m[0] + n[0] * 92, m[1] + n[1] * 92, C.b));
   }
   // b4: its label
   const lb = window01(t, S('b4') + 0.6, cue('b6', 2), 0.4, 0.4), q = PP(c, ang, km + 2600);
-  if (lb > 0) tagPad('לוויין שידור', q[0] + 34 * Math.cos(ang), q[1] - 14 * Math.sin(ang), C.b, F.UI(17, 700), 'center', lb);
+  if (lb > 0) tagPad('TV satellite', q[0] + 34 * Math.cos(ang), q[1] - 14 * Math.sin(ang), C.b, F.UI(17, 700), 'center', lb);
 }
 
 /* the lens on the ground and the low orbit (a4: 786 km; a5: the station's 420 km) */
@@ -230,13 +253,13 @@ function heightLens(t) {
       grp(1 - sw, () => { circle(cx, cy, Rz + 786 * kz, C.c, 2.5); dim(cx - 40, gy, cx - 40, gy - 786 * kz, 1, null); });
       grp(sw, () => { circle(cx, cy, Rz + 420 * kz, C.text, 2, [6, 5]); dim(cx - 40, gy, cx - 40, gy - 420 * kz, 1, null); saticon(cx + 30, gy - 420 * kz, 0.9); });
     }, { from: [c[0] + Math.cos(dir) * 26, c[1] + Math.sin(dir) * 26, 6] });
-    const lab = sw < 0.5 ? '786 ק״מ' : '420 ק״מ', sub = sw < 0.5 ? 'מסלול נמוך' : 'תחנת החלל';
+    const lab = unitStr(sw < 0.5 ? '786' : '420', 'km'), sub = T(sw < 0.5 ? 'low orbit' : 'space station');
     grp(Math.abs(sw - 0.5) * 2, () => { numChip(lab, LENS[0], LENS[1] + LENS_R + 36, sw < 0.5 ? C.c : C.text); text(sub, LENS[0], LENS[1] - LENS_R - 22, C.ink2, F.UI(20, 700)); });
   });
 }
 function a4Chip(t) {
   const a = window01(t, cue('a4', 1), S('a5'), 0.4, 0.4);
-  if (a > 0) grp(a, () => iconChip('הקפה: כ-100 דקות', X(255), 330, C.c, (x, y) => { circle(x, y, 9, C.c, 2); arrow(x + 9, y, x + 9, y - 2, C.c, 2); }));
+  if (a > 0) grp(a, () => iconChip('lap: about 100 min', X(255), 330, C.c, (x, y) => { circle(x, y, 9, C.c, 2); arrow(x + 9, y, x + 9, y - 2, C.c, 2); }));
 }
 function a5Phone(t) {
   const a = window01(t, S('a5') + 0.3, S('a6'), 0.5, 0.5);
@@ -245,23 +268,23 @@ function a5Phone(t) {
   grp(a, () => {
     line(T0[0], T0[1], ph[0], ph[1] - 50, hx(C.star, '88'), 1.4, [4, 5]);
     phoneIcon(ph[0], ph[1], 1.25, { bars: Math.floor(bars), glow: lin(t, cue('a5', 0), 0.8) });
-    text('הטלפון שלכם', ph[0], ph[1] + 88, C.ink2, F.UI(20, 700));
+    text(T('your phone'), ph[0], ph[1] + 88, C.ink2, F.UI(20, 700));
   });
   // "fifty times": the dim to the navigation ring and the ratio
   const d = fade(t, cue('a5', 1), 0.8);
   if (d > 0) {
     const ang = -50 * D2R, A = PP(c, ang, 0), B = PP(c, ang, H_MEO);
     grp(fadeOut(t, S('a6') - 0.4, 0.4), () => {
-      dim(A[0], A[1], B[0], B[1], d, '20,200 ק״מ', (A[0] + B[0]) / 2 + 74, (A[1] + B[1]) / 2 + 22, 'center', F.SN(22), C.a);
+      dim(A[0], A[1], B[0], B[1], d, unitStr('20,200', 'km'), (A[0] + B[0]) / 2 + 74, (A[1] + B[1]) / 2 + 22, 'center', F.SN(22), C.a);
       grp(fade(t, cue('a5', 1) + 0.6, 0.4), () => numChip('×48 ≈ 50', LENS[0], LENS[1] + LENS_R + 96, C.star));
     });
   }
 }
 function a6Chips(t) {
   const a = fadeOut(t, S('T1'), 0.5);
-  [['צילום', C.c], ['ניווט', C.a], ['שידור', C.b]].forEach(([s, col], i) => {
+  [['imaging', C.c], ['navigation', C.a], ['TV', C.b]].forEach(([s, col], i) => {
     const p = pop(t, S('a6') + 0.2 + 0.35 * i, 0.4); if (!p.on) return;
-    const x = X(470 + 170 * i);
+    const x = X(HE ? 470 + 170 * i : 430 + 205 * i);   // English: the longer words need more room
     grp(a, () => popAt(p, x, 76, () => iconChip(s, x, 76, col, (xx, yy) => orbDot(xx, yy, col, 5))));
   });
   // "חוקים": reminders of chapters 1 to 3, ghosted beside the Earth
@@ -285,7 +308,7 @@ function a3Pass(t) {
   grp(a, () => {
     ctx.save(); ctx.strokeStyle = rgba(C.star, 0.45); ctx.lineWidth = 2; ctx.setLineDash([3, 6]); ctx.beginPath();
     for (let k = 0; k <= 60; k++) { const q = P(u * k / 60); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); ctx.restore();
-    if (u < 1 && t >= t0) { const q = P(u); sat(q[0], q[1], 1); tagPad('לוויין צילום', q[0], q[1] + 30, C.star, F.UI(18, 700)); }
+    if (u < 1 && t >= t0) { const q = P(u); sat(q[0], q[1], 1); tagPad('imaging satellite', q[0], q[1] + 30, C.star, F.UI(18, 700)); }
     const sec = Math.round(570 * u), lab = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
     clockChip(lab, 640, 70, C.star, u * 9.5 / 12, 'center');
   });
@@ -297,10 +320,10 @@ function a1Notes(t) {
   const p1 = pop(t, cue('a1', 0), 0.45), p2 = pop(t, cue('a1', 0) + 1.6, 0.45);
   const x1 = D[0] + SIDE * 190, y1 = D[1] - 150, y2 = D[1] - 40;
   grp(a, () => {
-    popAt(p1, x1, y1, () => iconChip('בלי מנוע', x1, y1, C.d, (x, y) => { motorIcon(x, y, 0.8); crossMark(x, y, 1.1, C.d); }));
-    popAt(p2, x1, y2, () => iconChip('לא עוקבת', x1, y2, C.d, (x, y) => { ctx.save(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y + 4, 10, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.restore(); crossMark(x, y, 1.1, C.d); }));
+    popAt(p1, x1, y1, () => iconChip('no motor', x1, y1, C.d, (x, y) => { motorIcon(x, y, 0.8); crossMark(x, y, 1.1, C.d); }));
+    popAt(p2, x1, y2, () => iconChip('no tracking', x1, y2, C.d, (x, y) => { ctx.save(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y + 4, 10, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.restore(); crossMark(x, y, 1.1, C.d); }));
     const p3 = pop(t, cue('a1', 1) + 0.3, 0.45);
-    popAt(p3, x1, y2 + 100, () => iconChip('השידור לא נפסק', x1, y2 + 100, C.b, (x, y) => tvIcon(x, y, 0.7, 1)));
+    popAt(p3, x1, y2 + 100, () => iconChip('broadcast never stops', x1, y2 + 100, C.b, (x, y) => tvIcon(x, y, 0.7, 1)));
   });
 }
 
@@ -311,35 +334,35 @@ function missionCard(t) {
   const x0 = RX(200, 360), y0 = 78, w = 360, h = 250, xs = HE ? x0 + w - 28 : x0 + 28, al = AL('left');
   grp(a, () => {
     card(x0, y0, w, h, C.line, 'f0');
-    text('משימה', xs, y0 + 34, C.star, F.UI(26, 800), al);
+    text(T('Mission'), xs, y0 + 34, C.star, F.UI(26, 800), al);
     line(x0 + 20, y0 + 60, x0 + w - 20, y0 + 60, C.line, 1.2);
     // line 1: the orbit, the first decision
     const f = fade(t, cue('b1', 0), 0.4), y1 = y0 + 96;
     grp(1 - f, () => line(HE ? xs - 210 : xs + 48, y1 + 12, HE ? xs - 48 : xs + 210, y1 + 12, C.muted, 1.5, [5, 5]));
     grp(f, () => {
       const bx = HE ? xs - 14 : xs + 14; dot(bx, y1, 15, C.star); text('1', bx, y1 + 1, C.onStar, F.SN(18));
-      text('מסלול', HE ? xs - 42 : xs + 42, y1, C.text, F.UI(26, 700), al);
+      text(T('orbit'), HE ? xs - 42 : xs + 42, y1, C.text, F.UI(26, 700), al);
     });
-    ['לוויין', 'מצלמה', 'תחנת קרקע'].forEach((s, i) => {
+    ['satellite', 'camera', 'ground station'].forEach((s, i) => {
       const yy = y1 + 46 * (i + 1), la = fade(t, S('b1') + 0.9 + 0.25 * i, 0.4);
-      grp(la * 0.75, () => { lockIcon(HE ? xs - 14 : xs + 14, yy, 0.85, 0, C.muted); text(s, HE ? xs - 42 : xs + 42, yy, C.muted, F.UI(22, 600), al); });
+      grp(la * 0.75, () => { lockIcon(HE ? xs - 14 : xs + 14, yy, 0.85, 0, C.muted); text(T(s), HE ? xs - 42 : xs + 42, yy, C.muted, F.UI(22, 600), al); });
     });
   });
 }
 const B_CHIPS = [
-  ['מה רואים', (x, y) => { earth(x, y, 9); ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 9, -1.1, -0.2); ctx.stroke(); ctx.restore(); }],
-  ['באיזה פירוט', (x, y) => pixelGlyph(x + 4, y + 4, 0.72)],
-  ['כל כמה זמן', (x, y) => { circle(x, y, 10, C.text, 2); line(x, y, x, y - 6, C.text, 2); line(x, y, x + 5, y + 3, C.text, 2); }],
-  ['באיזה אור', (x, y) => sunDisc(x, y, 6)],
-  ['כמה לוויינים', null],
-  ['כמה זה עולה', (x, y) => coinStack(x, y + 9, 0.62, 3)]
+  ['what it sees', (x, y) => { earth(x, y, 9); ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 9, -1.1, -0.2); ctx.stroke(); ctx.restore(); }],
+  ['how much detail', (x, y) => pixelGlyph(x + 4, y + 4, 0.72)],
+  ['how often', (x, y) => { circle(x, y, 10, C.text, 2); line(x, y, x, y - 6, C.text, 2); line(x, y, x + 5, y + 3, C.text, 2); }],
+  ['what light', (x, y) => sunDisc(x, y, 6)],
+  ['how many satellites', null],
+  ['what it costs', (x, y) => coinStack(x, y + 9, 0.62, 3)]
 ];
 function bChips(t) {
   const a = fadeOut(t, S('b4'), 0.5);
   const starts = [cue('b2', 0), cue('b2', 1), cue('b2', 2), cue('b2', 3), cue('b3', 0), cue('b3', 1)];
   B_CHIPS.forEach(([s, icon], i) => {
     const p = pop(t, starts[i], 0.4); if (!p.on) return;
-    const x = X(i % 2 ? 560 : 330), y = 396 + 64 * Math.floor(i / 2);
+    const x = X(i % 2 ? (HE ? 560 : 580) : (HE ? 330 : 300)), y = 396 + 64 * Math.floor(i / 2);
     let ic = icon, o = {};
     if (i === 4) {                                       // one satellite that multiplies to five
       const n = 1 + Math.floor(4.99 * lin(t, starts[4] + 0.3, 1.4));
@@ -364,11 +387,11 @@ function b5Inset(t) {
   if (a <= 0) return;
   const st = [128, 48, 24, 14, 8], k = Math.min(4, Math.floor(lin(t, cue('b5', 2), 1.4) * 5));
   grp(a, () => {
-    text('מה המצלמה רואה', INSET[0], INSET[1] - INSET_S / 2 - 22, C.ink2, F.UI(20, 700));
+    text(T('what the camera sees'), INSET[0], INSET[1] - INSET_S / 2 - 22, C.ink2, F.UI(20, 700));
     sceneTile('lot', INSET[0] - INSET_S / 2, INSET[1] - INSET_S / 2, INSET_S, { blocks: k ? st[k] : 0 });
     const p1 = pop(t, cue('b5', 1), 0.4), p2 = pop(t, cue('b5', 2) + 0.2, 0.4);
-    popAt(p1, INSET[0], 434, () => iconChip('רואה יותר', INSET[0], 434, C.c, (x, y) => checkMark(x, y, 1.1, C.c)));
-    popAt(p2, INSET[0], 494, () => iconChip('הפרטים נעלמים', INSET[0], 494, C.d, (x, y) => crossMark(x, y, 1.1, C.d)));
+    popAt(p1, INSET[0], 434, () => iconChip('sees more', INSET[0], 434, C.c, (x, y) => checkMark(x, y, 1.1, C.c)));
+    popAt(p2, INSET[0], 494, () => iconChip('details are lost', INSET[0], 494, C.d, (x, y) => crossMark(x, y, 1.1, C.d)));
   });
 }
 function b6Inset(t) {
@@ -386,8 +409,8 @@ function b6Inset(t) {
     ctx.restore();
     signalBars(HE ? x0 + 16 : x0 + 200, y0 + 70, 1, bars, lost > 0 ? C.d : C.c);
     const p1 = pop(t, cue('b6', 1), 0.4), p2 = pop(t, cue('b6', 3), 0.4);
-    popAt(p1, INSET[0], 434, () => iconChip('אות חזק', INSET[0], 434, C.c, (x, y) => checkMark(x, y, 1.1, C.c)));
-    popAt(p2, INSET[0], 494, () => iconChip('הצלחת מאבדת אותו', INSET[0], 494, C.d, (x, y) => crossMark(x, y, 1.1, C.d)));
+    popAt(p1, INSET[0], 434, () => iconChip('strong signal', INSET[0], 434, C.c, (x, y) => checkMark(x, y, 1.1, C.c)));
+    popAt(p2, INSET[0], 494, () => iconChip('the dish loses it', INSET[0], 494, C.d, (x, y) => crossMark(x, y, 1.1, C.d)));
   });
 }
 // the balance: b7 full size, from T2 on a small icon in the reading-order end corner; d2 tips it once
@@ -398,12 +421,12 @@ function balance(t) {
   const g = lin(t, cue('b7', 0), 0.6), c = lin(t, cue('b7', 1), 0.6);
   let tilt = 0.16 * eo3(g) * (1 - eo3(c)) + (c > 0 ? 0.05 * Math.sin((t - cue('b7', 1)) * 9) * Math.exp(-(t - cue('b7', 1)) * 3) : 0);
   if (t > cue('d2', 1)) { const u = t - cue('d2', 1); tilt += 0.22 * Math.sin(u * 5) * Math.exp(-u * 2.2); }
-  grp(a, () => dealScale(cx, cy, { s: s, gives: 'נותן', costs: 'לוקח', givesA: g, costsA: c, tilt: tilt, text: s > 0.5 }));
+  grp(a, () => dealScale(cx, cy, { s: s, gives: 'gives', costs: 'takes', givesA: g, costsA: c, tilt: tilt, text: s > 0.5 }));
   // "כל מסלול הוא עסקה"
   const sa = fade(t, cue('b7', 2), 0.5) * fadeOut(t, S('T2'), 0.4);
   if (sa > 0) grp(sa, () => {
-    text('כל מסלול הוא עסקה', 640, 512, C.text, F.DISP(84));
-    const w = measure('כל מסלול הוא עסקה', F.DISP(84)), p = smooth(t, cue('b7', 2) + 0.3, 0.9);
+    text(T('Every orbit is a deal'), 640, 512, C.text, F.DISP(84));
+    const w = measure(T('Every orbit is a deal'), F.DISP(84)), p = smooth(t, cue('b7', 2) + 0.3, 0.9);
     partLine(HE ? 640 + w / 2 : 640 - w / 2, 566, HE ? 640 - w / 2 : 640 + w / 2, 566, p, C.star, 4);
   });
 }
@@ -478,12 +501,12 @@ function c2Detail(t) {
     footprintSide(c[0], c[1], R, rr, ang, { earth: false, sat: 0, lines: 0.8, cap: 1 });
     const p = [c[0] + rr * Math.cos(ang), c[1] - rr * Math.sin(ang)]; sat(p[0], p[1], 1);
     const p1 = pop(t, cue('c2', 1), 0.4), p2 = pop(t, cue('c2', 2), 0.4), cx = X(620);
-    popAt(p1, cx, 112, () => { const ch = iconChip('רואה חד', cx, 112, C.c, (x, y) => checkMark(x, y, 1, C.c)); sceneTile('lot', HE ? ch.x - 72 : ch.x + ch.w + 12, 112 - 30, 60, {}); });
-    popAt(p2, cx, 196, () => iconChip('מעט, ולזמן קצר', cx, 196, C.d, (x, y) => crossMark(x, y, 1, C.d)));
+    popAt(p1, cx, 112, () => { const ch = iconChip('sharp view', cx, 112, C.c, (x, y) => checkMark(x, y, 1, C.c)); sceneTile('lot', HE ? ch.x - 72 : ch.x + ch.w + 12, 112 - 30, 60, {}); });
+    popAt(p2, cx, 196, () => iconChip('little, and briefly', cx, 196, C.d, (x, y) => crossMark(x, y, 1, C.d)));
   });
 }
-const QUESTIONS = ['מה קונים בגובה, ומה משלמים עליו?', 'איך גורמים ללוויין לעמוד במקום בשמיים?', 'איך משרתים את הצפון הרחוק?',
-  'איך רואים את כל כדור הארץ מקרוב, ותמיד באותו אור?', 'איך חוזרים בדיוק לאותה נקודה?', 'ומה עושים כשלוויין אחד לא מספיק?'];
+const QUESTIONS = ['What does altitude buy, and what does it cost?', 'How do you make a satellite stand still in the sky?', 'How do you serve the far north?',
+  'How do you see the whole Earth up close, and always in the same light?', 'How do you return to exactly the same point?', "And what do you do when one satellite isn't enough?"];
 function qStart(i) { return i === 0 ? cue('c4', 0) : S('c' + (4 + i)); }
 function qIndex(t) { if (t < S('c4')) return -1; let k = -1; for (let i = 0; i < 6; i++) if (t >= qStart(i)) k = i; return k; }
 function questions(t) {
@@ -491,22 +514,23 @@ function questions(t) {
   if (a <= 0) return;
   const cur = qIndex(t);
   grp(a, () => {
-    text('שש שאלות בדרך', X(156), 204, C.star, F.UI(28, 800), AL('left'));
+    text(T('six questions on the way'), X(156), 204, C.star, F.UI(28, 800), AL('left'));
     for (let i = 0; i < 6; i++) {
       const y = 256 + 57 * i, on = fade(t, qStart(i), 0.35), bx = X(122);
       dot(bx, y, 17, i <= cur ? C.star : rgba(C.panel3, 0.9)); text(String(i + 1), bx, y + 1, i <= cur ? C.onStar : C.muted, F.SN(19));
-      if (on > 0) grp(on, () => text(QUESTIONS[i], X(156), y, i === cur ? C.text : C.muted, F.UI(26, i === cur ? 700 : 600), AL('left')));
+      if (on > 0) grp(on, () => text(T(QUESTIONS[i]), X(156), y, i === cur ? C.text : C.muted, F.UI(HE ? 26 : 22, i === cur ? 700 : 600), AL('left')));   // English: the longest question needs 22 px
     }
     // the silhouette of the current question, large
     for (let i = 0; i < 6; i++) {
       const w = window01(t, qStart(i), i < 5 ? qStart(i + 1) + 0.25 : S('T3'), 0.4, 0.35);
-      if (w > 0) grp(w, () => { ctx.save(); circle(X(1000), 340, 150, rgba(C.line, 0.9), 1.5); ctx.restore(); orbitGlyph(KINDS[i], X(1000), 340, 2.3, t); });
+      const sx = HE ? X(1000) : 1115, sr = HE ? 150 : 130, sg = HE ? 2.3 : 2.0;   // English: smaller and closer to the edge, clear of the longest question
+      if (w > 0) grp(w, () => { ctx.save(); circle(sx, 340, sr, rgba(C.line, 0.9), 1.5); ctx.restore(); orbitGlyph(KINDS[i], sx, 340, sg, t); });
     }
   });
 }
 
 /* ------------------------------------------------------------------ section D */
-const FIELDS = ['786 ק״מ', 'הליוסינכרוני', '10:30', 'מחזור של 10 ימים'];
+const FIELDS = ['786 km', 'sun-synchronous', '10:30', '10-day cycle'];
 function typed(s, t, t0) { const n = Math.round(s.length * lin(t, t0, 0.5)); return s.slice(0, n); }
 function idLine(t) {
   const a = window01(t, S('d1') + 0.1, cue('d3', 1) + 0.4, 0.5, 0.5);
@@ -514,12 +538,12 @@ function idLine(t) {
   const lift = ease(t, cue('d3', 1), 0.5) * 30;
   grp(a, () => {
     const x0 = 190, y0 = 176 - lift, w = 900, h = 120;
-    text('שורה מתעודת הזהות של לוויין', 640, y0 - 28, C.muted, F.UI(20, 700));
+    text(T("a line from a satellite's identity card"), 640, y0 - 28, C.muted, F.UI(20, 700));
     card(x0, y0, w, h, C.line, 'f0');
-    const cw = [190, 250, 160, 300], times = [cue('d1', 0), cue('d1', 1), cue('d1', 2), cue('d1', 3)];
+    const cw = HE ? [190, 250, 160, 300] : [170, 290, 150, 290], times = [cue('d1', 0), cue('d1', 1), cue('d1', 2), cue('d1', 3)];
     let xx = 0;
     cw.forEach((c, i) => {
-      const cx = X(x0 + xx + c / 2), s = typed(FIELDS[i], t, times[i]);
+      const cx = X(x0 + xx + c / 2), s = typed(T(FIELDS[i]), t, times[i]);
       if (i) line(X(x0 + xx), y0 + 24, X(x0 + xx), y0 + h - 24, C.line, 1.5);
       if (s) text(s, cx, y0 + h / 2, C.ink2, F.UI(32, 700));
       else if (t > S('d1') + 0.5 && Math.floor(t * 2) % 2 === 0 && i === times.findIndex((q) => t < q)) line(cx, y0 + 40, cx, y0 + h - 40, C.ink2, 2);
@@ -538,9 +562,9 @@ function d2Chips(t) {
     const ap = smooth(t, cue('d2', 0), 0.5);
     const tail = mixN(y0, y1 - 14, flip), head = mixN(y1 - 14, y0, flip);
     if (Math.abs(head - tail) > 4) arrowP(cx, tail, cx, head, ap, C.star, 3.2);
-    const p1 = pop(t, cue('d2', 0) + 0.2, 0.4), p2 = pop(t, cue('d2', 1), 0.4), xa = X(500), xb = X(780);
-    popAt(p1, xa, y1 + 26, () => iconChip('מה הוא נותן?', xa, y1 + 26, C.c, null, { font: F.UI(26, 700), h: 54, stroke: C.c }));
-    popAt(p2, xb, y1 + 26, () => iconChip('על מה ויתרו?', xb, y1 + 26, C.d, null, { font: F.UI(26, 700), h: 54, stroke: C.d }));
+    const p1 = pop(t, cue('d2', 0) + 0.2, 0.4), p2 = pop(t, cue('d2', 1), 0.4), xa = X(HE ? 500 : 465), xb = X(HE ? 780 : 815);
+    popAt(p1, xa, y1 + 26, () => iconChip('What does it give?', xa, y1 + 26, C.c, null, { font: F.UI(26, 700), h: 54, stroke: C.c }));
+    popAt(p2, xb, y1 + 26, () => iconChip('What was given up?', xb, y1 + 26, C.d, null, { font: F.UI(26, 700), h: 54, stroke: C.d }));
   });
 }
 function d3Proposal(t) {
@@ -551,7 +575,7 @@ function d3Proposal(t) {
   grp(a, () => {
     card(x0, y0, 300, 150, C.line, 'f0');
     const xs = HE ? x0 + 300 - 24 : x0 + 24;
-    text('משימה: דרישות', xs, y0 + 32, C.star, F.UI(24, 800), AL('left'));
+    text(T('Mission: requirements'), xs, y0 + 32, C.star, F.UI(24, 800), AL('left'));
     for (let k = 0; k < 3; k++) { ctx.save(); ctx.fillStyle = rgba(C.muted, 0.45); rrect(HE ? xs - 230 + 30 * k : xs + 30 * k, y0 + 66 + 26 * k, 230 - 30 * k, 10, 5); ctx.fill(); ctx.restore(); }
     const ap = smooth(t, cue('d3', 1) + 0.6, 0.7), ax0 = HE ? x0 - 14 : x0 + 314, ax1 = HE ? ec[0] + rr + 20 : ec[0] - rr - 20;
     arrowP(ax0, y0 + 75, ax1, ec[1], ap, C.star, 3.2);
@@ -563,7 +587,7 @@ function d3Proposal(t) {
     if (sp > 0) grp(sp, () => {
       const sx = 470, sy = 380 + 40 * (1 - sp), sw = 340, sh = 200;
       ctx.save(); ctx.fillStyle = '#e9e6dc'; rrect(sx, sy, sw, sh, 8); ctx.fill(); ctx.restore();
-      text('הצעת מסלול', 640, sy + 30, C.sky, F.UI(24, 800));
+      text(T('Orbit proposal'), 640, sy + 30, C.sky, F.UI(24, 800));
       for (let k = 0; k < 5; k++) line(sx + 30, sy + 62 + 28 * k, sx + sw - 30, sy + 62 + 28 * k, rgba(C.sky, 0.35), 1.6);
     });
   });
@@ -571,11 +595,11 @@ function d3Proposal(t) {
 function tiles(t) {
   const a = Math.min(fade(t, S('d4') + 0.1, 0.5), fadeOut(t, S('d6'), 0.6));
   if (a <= 0) return;
-  const labs = [['פרק 1', 'מהירות וזמן מחזור'], ['פרק 2', 'אליפסה'], ['פרק 3', 'עקבת קרקע']], cs = [cue('d4', 0), cue('d4', 1), cue('d4', 2)];
+  const labs = [['Chapter 1', 'speed and period'], ['Chapter 2', 'ellipse'], ['Chapter 3', 'ground track']], cs = [cue('d4', 0), cue('d4', 1), cue('d4', 2)];
   const up = 0;
   grp(a, () => labs.forEach(([k, s], i) => {
     const x0 = RX(160 + 330 * i, 300), y0 = 130 - up, cx = x0 + 150, cy = y0 + 132, fr = fade(t, S('d4') + 0.1 + 0.2 * i, 0.4);
-    grp(fr, () => { card(x0, y0, 300, 270, C.line, 'e6'); text(k, cx, y0 + 30, C.a, F.UI(22, 800)); });
+    grp(fr, () => { card(x0, y0, 300, 270, C.line, 'e6'); text(T(k), cx, y0 + 30, C.a, F.UI(22, 800)); });
     const p = pop(t, cs[i], 0.45);
     popAt(p, cx, cy, () => {
       if (i === 0) {
@@ -590,7 +614,7 @@ function tiles(t) {
         M.track(pts.slice(0, Math.max(2, Math.round(121 * clamp((t - cs[2]) / 1.6)))), C.b, 2.4);
       }
     });
-    grp(fade(t, cs[i] + 0.2, 0.4), () => text(s, cx, y0 + 244, C.text, F.UI(22, 700)));
+    grp(fade(t, cs[i] + 0.2, 0.4), () => text(T(s), cx, y0 + 244, C.text, F.UI(22, 700)));
   }));
 }
 function drawer(t) {
@@ -605,7 +629,7 @@ function drawer(t) {
     ctx.restore();
     ctx.save(); ctx.fillStyle = C.panel3; rrect(cx - 150, y, 300, 70, 10); ctx.fill(); ctx.strokeStyle = C.e; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
     line(cx - 34, y + 50, cx + 34, y + 50, C.e, 4);
-    text('העמקה', cx, y + 24, C.e, F.UI(24, 800));
+    text(T('deep dive'), cx, y + 24, C.e, F.UI(24, 800));
   });
 }
 function rulerEnd(t) {
@@ -615,16 +639,16 @@ function rulerEnd(t) {
     const g = ease(t, S('d6') + 0.4, 2.4);
     altRuler({ cx: 60, cy: 300, k: 0.024, maxKm: 40000, grow: g, labelEvery: 10000, tickEvery: 5000 });
   });
-  nextUp(t, S('d6') + 1.2, 'הנושא הראשון', 'סיווג מסלולים לפי גובה', 492);
+  nextUp(t, S('d6') + 1.2, 'FIRST TOPIC', 'Orbits by altitude', 492);
 }
 
 /* ------------------------------------------------------------------ the video */
 window.VIDEO = makeVideo({
   init: () => {
     setup();
-    TAGS.push([S('a2') + 0.6, S('a3'), ['המרחקים בקנה מידה']]);
-    TAGS.push([S('a4') + 0.4, S('b7'), ['המרחקים בקנה מידה']]);
-    TAGS.push([S('d6') + 0.6, DUR, ['הגובה בקנה מידה']]);
+    TAGS.push([S('a2') + 0.6, S('a3'), ['distances to scale']]);
+    TAGS.push([S('a4') + 0.4, S('b7'), ['distances to scale']]);
+    TAGS.push([S('d6') + 0.6, DUR, ['altitude to scale']]);
   },
   scenes: (t) => {
     // S, a1, a3: the roof

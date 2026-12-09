@@ -1,6 +1,7 @@
-/* Apollo chapter 3 opening video, "מתי הלוויין עובר מעליי?" (2026-12-09): the scenes, Hebrew only.
+/* Apollo chapter 3 opening video, "When does the satellite pass over me?" (2026-12-09): the scenes, in English and Hebrew.
    Narration rows and cue words: tools/video/ch03_opening_script.py; storyboard: courses/apollo/chapters/03-ground-track-and-passes/
-   videos/plan.md, section 5.1. Timeline: courses/apollo/chapters/03-ground-track-and-passes/videos/opening/timeline.he.json.
+   videos/plan.md, section 5.1 (English terms: section 8.3). Timeline: courses/apollo/chapters/03-ground-track-and-passes/videos/
+   opening/timeline.<lang>.json.
    Loaded after core.js, ch01_kit.js, the chapter library sims/00-shared.js and ch03_kit.js.
    Scenes: S/A the evening sky looking north-west: a point of light crosses the whole sky (the station: 420 km, 27,600 km/h, a lap
    in an hour and a half) · B it does not come back the same way: a low pass 1:30 later, a grazing one 3:00 later, then hours; the
@@ -10,8 +11,27 @@
    first question.
    The sky is computed with the chapter model (circular orbit, 420 km, 51.6°, rotating spherical Earth) for an observer at 32° N,
    35° E whose first pass goes through the zenith (docs/ch03_opening.py, facts f4 to f9): 10.8 min overhead; 98 min later 10.8° at
-   azimuth 330°; then 1.5°; then 1.8° and 12.3°; then 72.3° about 8 h after the first; the strip shows one day of such passes. */
+   azimuth 330°; then 1.5°; then 1.8° and 12.3°; then 72.3° about 8 h after the first; the strip shows one day of such passes.
+   The sky, the map, the globe and the ground are diagrams (not mirrored); cards, chips, the panels of C, the list of D and the
+   cards of E follow the reading order (X() / RX() / AL()). */
 'use strict';
+Object.assign(DICT, {
+  'space station': 'תחנת החלל', 'height': 'גובה', '≈ 420 km': '≈ 420 ק״מ', 'speed': 'מהירות', '≈ 27,600 km/h': '≈ 27,600 קמ״ש',
+  '≈ 1.5 h': '≈ שעה וחצי', '11° above the horizon': '11° מעל האופק', 'here': 'כאן', 'the other side of the world': 'הצד השני של העולם',
+  'the same orbit': 'אותו מסלול', '15.5 laps a day': '15.5 הקפות ביממה', 'hours of the day': 'שעות היממה', 'up to about 10 min': 'עד כ-10 דקות',
+  'CHAPTER 3 · THE ORBIT RELATIVE TO THE GROUND': 'פרק 3 · המסלול ביחס לקרקע', 'When does the satellite pass over me,': 'מתי הלוויין עובר מעליי,',
+  'and for how long?': 'ולכמה זמן?', 'When does the satellite pass over me, and for how long?': 'מתי הלוויין עובר מעליי, ולכמה זמן?',
+  'curiosity': 'סקרנות', 'work': 'עבודה', 'direct line of sight': 'קו ראייה ישיר', 'commands': 'פקודות', 'pictures': 'תמונות',
+  'a few minutes': 'דקות ספורות', 'when?': 'מתי?', 'Chapter 2: relative to the stars': 'פרק 2: ביחס לכוכבים',
+  'What line does it draw on the ground?': 'איזה קו הלוויין משרטט על הקרקע?', 'Why does the line shift from lap to lap?': 'למה הקו זז מהקפה להקפה?',
+  'How far does it see, and from where is it seen?': 'כמה רחוק הוא רואה, ומאיפה רואים אותו?',
+  'When is there contact, how long, how often?': 'מתי יש קשר, לכמה זמן, וכמה פעמים ביום?',
+  'When is it light? Why does the pass time drift?': 'מתי יש אור, ולמה שעת המעבר נודדת?',
+  'FROM EARLIER CHAPTERS': 'מהפרקים הקודמים', 'Orbital period': 'זמן המחזור', 'Inclination': 'הנטייה', 'equator': 'קו המשווה',
+  'inclination': 'נטייה', 'deep dive': 'העמקה', 'Orbit': 'מסלול', 'Ground station': 'תחנת קרקע', 'Pass table': 'לוח חליפות',
+  'start': 'התחלה', 'end': 'סיום', 'max elevation': 'גובה שיא', 'TOPIC 1': 'נושא 1', 'Nadir, zenith and the ground track': 'נדיר, זניט ועקבת הקרקע'
+});
+const minuteLbl = (m) => HE ? 'דקה ' + m : 'minute ' + m, lapLbl = (n) => HE ? 'הקפה ' + n : 'lap ' + n;
 const OB = orbitOver(HERE[0], HERE[1], 420, INC_ISS);     // OB.at(t): the sub-satellite point t seconds after the overhead moment
 const CLOCK0 = 19.5;                                      // local hour of the overhead moment (an evening pass)
 let PS = [], DAYP = [];                                    // the passes over the observer (t in s from the overhead moment); one day of them
@@ -40,19 +60,19 @@ function firstPass(t, a) {
   const tt = cue('a1', 1) - 0.15;
   grp(fade(t, tt, 0.3) * fadeOut(t, cue('a2', 0) + 0.4, 0.4) * a, () => {
     const m = Math.min(10, Math.floor((q.t - P.t0) / 60) + 1);
-    clockChip('דקה ' + m, q.x - 70, q.y + 62, C.star);
+    clockChip(minuteLbl(m), q.x - 70, q.y + 62, C.star);
   });
 }
 function stationCard(t) {
   const a3 = S('a3'), out = smooth(t, S('a5') - 0.1, 0.6), inn = smooth(t, cue('a3', 0) - 0.2, 0.6);
   if (inn <= 0 || out >= 1) return;
-  const dx = (1 - inn) * 260 + out * 420, x0 = 760 + dx, cx = x0 + 235;
+  const dx = ((1 - inn) * 260 + out * 420) * (HE ? 1 : -1), x0 = RX(50, 470) + dx, cx = x0 + 235;   // on the reading side, sliding in from the edge
   grp(Math.min(inn, 1 - out), () => {
     card(x0, 84, 470, mixN(292, 512, smooth(t, S('a4') - 0.2, 0.6)), C.hair2, 'f0');
     issTop(cx, 146, 1.0, 0);
-    lbl('תחנת החלל', cx, 212, C.text, 30);
-    grp(fade(t, cue('a3', 1) - 0.15, 0.35), () => readout('גובה', '≈ 420 ק״מ', x0 + 372, 300, C.text, 170));
-    grp(fade(t, cue('a3', 2) - 0.15, 0.35), () => readout('מהירות', '≈ 27,600 קמ״ש', x0 + 141, 300, C.text, 262));
+    lbl('space station', cx, 212, C.text, 30);
+    grp(fade(t, cue('a3', 1) - 0.15, 0.35), () => readout(T('height'), T('≈ 420 km'), x0 + (HE ? 372 : 98), 300, C.text, 170));
+    grp(fade(t, cue('a3', 2) - 0.15, 0.35), () => readout(T('speed'), T('≈ 27,600 km/h'), x0 + (HE ? 141 : 329), 300, C.text, 262));
     // a4: one lap and the clock
     const a4 = S('a4'), tc = cue('a4', 0) - 0.1, k = lin(t, a4 + 0.3, tc - a4 - 0.3);
     grp(fade(t, a4 - 0.1, 0.4), () => {
@@ -60,7 +80,7 @@ function stationCard(t) {
       circle(ex, ey, 86, rgba(C.you, 0.55), 1.6); earth(ex, ey, 54);
       const q = polar(ex, ey, 86, 2 * Math.PI * k); sat(q[0], q[1], 1);
       clockFace(x0 + 352, 462, 46, 1.5 * k, k >= 1 ? C.star : C.text);
-      grp(fade(t, tc, 0.3), () => chip('≈ שעה וחצי', x0 + 352, 548, C.star));
+      grp(fade(t, tc, 0.3), () => chip(T('≈ 1.5 h'), x0 + 352, 548, C.star));
     });
   });
 }
@@ -111,7 +131,7 @@ function sceneB(t) {
   lowPass(t, PS[1], cue('b1', 0), E('b1') - 0.3, rgba(C.you, 0.45));
   grp(fade(t, cue('b1', 1), 0.4), () => {
     const P = skyPrep(PS[1]); let m = P.scr[0]; P.scr.forEach((q) => { if (q.y < m.y) m = q; });
-    plate('11° מעל האופק', m.x, m.y - 30, C.you, 19);
+    plate('11° above the horizon', m.x, m.y - 30, C.you, 19);
   });
   // b2: barely over the horizon
   lowPass(t, PS[2], cue('b2', 0) - 0.1, cue('b2', 0) + 1.4, rgba(C.you, 0.7));
@@ -128,7 +148,7 @@ function sceneB(t) {
     skyPath(PS[5], u, { col: rgba(C.you, 0.5) }); const q = skyAt(PS[5], u); sat(q.x, q.y, 1);
   }
   // the clock chip
-  grp(fade(t, S('b1') - 0.1, 0.4), () => clockChip(hm(hrs), 1215, 62, C.star, 'right'));
+  grp(fade(t, S('b1') - 0.1, 0.4), () => clockChip(hm(hrs), X(65), 62, C.star, AL('left')));
 }
 function timeAtHrs(h) {           // when the chip of b3 reaches h hours (inverse of clockValue, by bisection)
   let lo = S('b3'), hi = P5AT();
@@ -154,13 +174,13 @@ function sceneMap(t) {
   // the path behind the dot, in orange at 60 %
   M.track(trackPts(OB.o, t0 * 60, tm * 60, 45), rgba(C.b, 0.6), mixN(3, 2, s));
   const d = G3.sub(OB.o, tm * 60), dx = M.X(d[1]), dy = M.Y(d[0]);
-  pinMark(M.X(HERE[1]), M.Y(HERE[0]), C.c, 'כאן');
+  pinMark(M.X(HERE[1]), M.Y(HERE[0]), C.c, 'here');
   sat(dx, dy, 1);
   [0, 1, 2].forEach((k) => ping(dx, dy, t, cue('b4', k) - 0.05, C.star, 34));
   grp(fade(t, cue('b4', 2), 0.4) * fadeOut(t, b5, 0.4), () => {
     const an = [M.X(HERE[1] - 180), M.Y(-HERE[0])];
     circle(an[0], an[1], 7, rgba(C.c, 0.8), 1.5, [3, 3]);
-    plate('הצד השני של העולם', dx, dy + 40, C.text, 20);
+    plate('the other side of the world', dx, dy + 40, C.text, 20);
   });
   return M;
 }
@@ -172,12 +192,12 @@ function globeRing(t) {           // b5: the same ring, the Earth turning under 
     ringOn(G, INC_ISS, node, RHO_RING, mix(C.you, C.starHot, pulse), 2 + 2 * pulse);
     const u = (t - b5) * 360 / 2.4, s = G3.sub({ T: 360, inc: INC_ISS, lon0: node, rot: 0 }, u);
     satOn(G, s[0], s[1], RHO_RING);
-    grp(fade(t, cue('b5', 0) - 0.1, 0.4), () => lbl('אותו מסלול', gx, 106, C.star, 26));
+    grp(fade(t, cue('b5', 0) - 0.1, 0.4), () => lbl('the same orbit', gx, 106, C.star, 26));
     // the lap counter
     const f0 = cue('b5', 1) - 0.2, k = smooth(t, f0, E('b5') - f0 + 0.2), laps = 15.5 * k;
     grp(fade(t, f0, 0.3), () => {
-      if (k < 0.995) chip('הקפה ' + clamp(Math.ceil(laps), 1, 15), gx, 520, C.text);
-      else grp(fade(t, E('b5') - 0.05, 0.3), () => chip('15.5 הקפות ביממה', gx, 520, C.star));
+      if (k < 0.995) chip(lapLbl(clamp(Math.ceil(laps), 1, 15)), gx, 520, C.text);
+      else grp(fade(t, E('b5') - 0.05, 0.3), () => chip(T('15.5 laps a day'), gx, 520, C.star));
     });
   });
 }
@@ -186,17 +206,17 @@ function dayStripB(t) {
   grp(fade(t, b6 - 0.1, 0.4), () => {
     const lit = DAYP.map((p, i) => fade(t, cue('b6', 0) - 0.1 + i * 0.22, 0.25));
     const D = dayStrip(x, y, w, 32, DAYP, { lit: lit, minW: 6 });
-    text('שעות היממה', x + w / 2, y + 76, C.muted, F.UI(16, 600));
+    text(T('hours of the day'), x + w / 2, y + 76, C.muted, F.UI(16, 600));
     let wi = DAYP[0]; DAYP.forEach((p) => { if (p.t1 - p.t0 > wi.t1 - wi.t0) wi = p; });
     const xm = D.X((wi.t0 + wi.t1) / 2);
-    grp(fade(t, cue('b6', 1) - 0.1, 0.4), () => brace(xm - 16, xm + 16, y - 6, 'עד כ-10 דקות', C.c));
+    grp(fade(t, cue('b6', 1) - 0.1, 0.4), () => brace(xm - 16, xm + 16, y - 6, 'up to about 10 min', C.c));
   });
 }
 function question(t, y0, big) {
   const b7 = S('b7');
-  kicker('פרק 3 · המסלול ביחס לקרקע', 640, y0 - 80, C.a);
-  text('מתי הלוויין עובר מעליי,', 640, y0, C.text, F.DISP(84));
-  grp(fade(t, cue('b7', 0) - 0.1, 0.4), () => text('ולכמה זמן?', 640, y0 + 90, C.text, F.DISP(84)));
+  kicker(T('CHAPTER 3 · THE ORBIT RELATIVE TO THE GROUND'), 640, y0 - 80, C.a);
+  text(T('When does the satellite pass over me,'), 640, y0, C.text, F.DISP(84));
+  grp(fade(t, cue('b7', 0) - 0.1, 0.4), () => text(T('and for how long?'), 640, y0 + 90, C.text, F.DISP(84)));
 }
 function sceneB2(t) {           // b4 to b7
   const b4 = S('b4'), b7 = S('b7');
@@ -225,7 +245,7 @@ function groundFade() {         // the planet of section C sinks into the dark u
   ctx.fillStyle = g; ctx.fillRect(0, 548, W, H - 548);
 }
 function topLine(t) {           // the question, small, at the top of section C
-  grp(fade(t, S('T2') + 0.45, 0.4) * fadeOut(t, S('T3'), 0.4), () => text('מתי הלוויין עובר מעליי, ולכמה זמן?', 640, 40, C.ink2, F.UI(22, 700)));
+  grp(fade(t, S('T2') + 0.45, 0.4) * fadeOut(t, S('T3'), 0.4), () => text(T('When does the satellite pass over me, and for how long?'), 640, 40, C.ink2, F.UI(22, 700)));
 }
 function panels(t) {             // c1: curiosity (first, on the right) and work
   const c1 = S('c1');
@@ -244,7 +264,7 @@ function panels(t) {             // c1: curiosity (first, on the right) and work
     sat(ax, ay, 1);
     stick(cx - 120, hy);
     ctx.restore();
-    grp(fade(t, cue('c1', 0) - 0.15, 0.35), () => lbl('סקרנות', cx, R1.y + R1.h - 40, C.star, 32));
+    grp(fade(t, cue('c1', 0) - 0.15, 0.35), () => lbl('curiosity', cx, R1.y + R1.h - 40, C.star, 32));
   });
   grp(fade(t, cue('c1', 1) - 0.2, 0.5), () => {
     card(R2.x, R2.y, R2.w, R2.h, null, 'e6');
@@ -255,7 +275,7 @@ function panels(t) {             // c1: curiosity (first, on the right) and work
     person(cx - 110, gy - 46, C.ink2);
     ctx.save(); rrect(cx - 175, gy - 100, 60, 40, 5); ctx.fillStyle = C.panel3; ctx.fill(); ctx.strokeStyle = C.c; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
     for (let i = 0; i < 3; i++) line(cx - 165, gy - 88 + i * 9, cx - 165 + 20 + 16 * ((i + Math.floor((t - c1) * 3)) % 2), gy - 88 + i * 9, C.c, 2);
-    lbl('עבודה', cx, R2.y + R2.h - 40, C.c, 32);
+    lbl('work', cx, R2.y + R2.h - 40, C.c, 32);
   });
 }
 function groundScene(t) {
@@ -276,8 +296,8 @@ function groundScene(t) {
   if (vis && t < c5) {
     const col = mix(C.ink2, C.c, glow);
     line(D0[0], D0[1] - 30, S1[0], S1[1], rgba(col, 0.5 + 0.5 * glow), 2 + 2 * glow);
-    grp(fade(t, tl, 0.35) * fadeOut(t, c3 + 0.4, 0.4), () => plate('קו ראייה ישיר', (D0[0] + S1[0]) / 2 + 20, (D0[1] - 30 + S1[1]) / 2, C.c, 20, 'left'));
-    [[cue('c2', 0) - 0.1, C.a, 1, 'פקודות'], [cue('c2', 1) - 0.1, C.b, -1, 'תמונות']].forEach(([t0, col2, dir, nm]) => {
+    grp(fade(t, tl, 0.35) * fadeOut(t, c3 + 0.4, 0.4), () => plate('direct line of sight', (D0[0] + S1[0]) / 2 + 20, (D0[1] - 30 + S1[1]) / 2, C.c, 20, 'left'));
+    [[cue('c2', 0) - 0.1, C.a, 1, 'commands'], [cue('c2', 1) - 0.1, C.b, -1, 'pictures']].forEach(([t0, col2, dir, nm]) => {
       const u = lin(t, t0, 1.6); if (u <= 0) return;
       const f = dir > 0 ? u : 1 - u, px = mixN(D0[0], S1[0], f), py = mixN(D0[1] - 30, S1[1], f);
       if (u < 1) packet(px, py, col2, 1.1);
@@ -296,11 +316,11 @@ function groundScene(t) {
   // the dish follows it while it is up, then stands idle
   const look = vis ? Math.atan2(S1[1] - D0[1], S1[0] - D0[0]) : -Math.PI / 2;
   dish(D0[0], D0[1] + 2, 1.5, look, C.c);
-  grp(fade(t, cue('c3', 0) - 0.1, 0.35) * fadeOut(t, c4 + 0.6, 0.4), () => chip('דקות ספורות', cx, cy - GR.r - 46, C.c));
+  grp(fade(t, cue('c3', 0) - 0.1, 0.35) * fadeOut(t, c4 + 0.6, 0.4), () => chip(T('a few minutes'), cx, cy - GR.r - 46, C.c));
   // c5: a day strip with question marks
   grp(fade(t, c5 + 0.2, 0.5), () => {
     dayStrip(340, 150, 600, 34, [], { q: [2.3 * 3600, 5 * 3600, 9.5 * 3600, 14 * 3600, 19.5 * 3600, 22 * 3600] });
-    text('מתי?', 640, 108, C.star, F.UI(24, 700));
+    text(T('when?'), 640, 108, C.star, F.UI(24, 700));
   });
 }
 function sceneC(t) {
@@ -312,11 +332,11 @@ function sceneC(t) {
 
 /* ------------------------------------------------------------------ D: the five questions */
 const ROWS5 = [
-  'איזה קו הלוויין משרטט על הקרקע?', 'למה הקו זז מהקפה להקפה?', 'כמה רחוק הוא רואה, ומאיפה רואים אותו?',
-  'מתי יש קשר, לכמה זמן, וכמה פעמים ביום?', 'מתי יש אור, ולמה שעת המעבר נודדת?'
+  'What line does it draw on the ground?', 'Why does the line shift from lap to lap?', 'How far does it see, and from where is it seen?',
+  'When is there contact, how long, how often?', 'When is it light? Why does the pass time drift?'
 ];
 const LY = [150, 240, 330, 420, 510];
-const LNX = () => X(250), LTX = () => X(292), LIX = () => X(880);     // the number, the text, the icon (mirrored at draw time)
+const LNX = () => X(HE ? 250 : 170), LTX = () => X(HE ? 292 : 212), LIX = () => X(880);     // the number, the text, the icon (mirrored at draw time; the English questions are longer)
 function waveIcon(x, y, t, t0, t1, shift, col) {       // a small map with a lap drawn from t0 to t1 (a wave)
   const M = { X: (lon) => x - 56 + (lon + 180) / 360 * 112, Y: (lat) => y - (lat / 90) * 26 };
   const st = stillTrack(51.6, shift || 0), p = lin(t, t0, t1 - t0), n = Math.round((st.pts.length - 1) * p);
@@ -367,7 +387,7 @@ function sceneD(t) {
     grp(down, () => G.path(pts, C.b, 2.5, { rho: 1 }));
   }
   ringOn(G, INC_ISS, node, 1.35, C.you, 2.2);
-  grp(fade(t, cue('d0', 0) - 0.1, 0.4) * fadeOut(t, five, 0.3), () => plate('פרק 2: ביחס לכוכבים', gx, gy - gr * 1.35 - 34, C.ink2, 20));
+  grp(fade(t, cue('d0', 0) - 0.1, 0.4) * fadeOut(t, five, 0.3), () => plate('Chapter 2: relative to the stars', gx, gy - gr * 1.35 - 34, C.ink2, 20));
   // the list
   ROWS5.forEach((s, i) => {
     const y = LY[i], ap = fade(t, five + 0.15 + i * 0.1, 0.4), id = 'd' + (i + 1), on = t >= S(id) - 0.1, cur = on && (i === 4 || t < S('d' + (i + 2)) - 0.1);
@@ -375,7 +395,7 @@ function sceneD(t) {
       const nc = cur ? C.star : on ? C.ink2 : C.muted;
       circle(LNX(), y, 24, nc, 2); text(String(i + 1), LNX(), y + 1, nc, F.SN(24));
       grp(fade(t, S(id) - 0.1, 0.4), () => {
-        text(s, LTX(), y + 1, cur ? C.text : C.ink2, F.UI(25, cur ? 700 : 600), AL('left'));
+        text(T(s), LTX(), y + 1, cur ? C.text : C.ink2, F.UI(25, cur ? 700 : 600), AL('left'));
         ICONS[i](LIX(), y, t);
       });
     });
@@ -383,12 +403,12 @@ function sceneD(t) {
 }
 
 /* ------------------------------------------------------------------ E: what is needed, what you will do, the first question */
-function cardTitle(s, x, y, col) { text(s, x, y, col || C.text, F.UI(26, 700)); }
+function cardTitle(s, x, y, col) { text(T(s), x, y, col || C.text, F.UI(26, 700)); }
 function sceneE(t) {
   const e1 = S('e1'), e3 = S('e3'), e4 = S('e4'), e5 = S('e5');
   const e3in = cue('e3', 0) - 0.55;
   if (t < e3in + 0.4) grp(fadeOut(t, e3in, 0.4), () => {
-    grp(fade(t, e1 + 0.1, 0.4), () => kicker('מהפרקים הקודמים', 640, 112, C.a));
+    grp(fade(t, e1 + 0.1, 0.4), () => kicker(T('FROM EARLIER CHAPTERS'), 640, 112, C.a));
     const A = { x: RX(110, 330), y: 170, w: 330, h: 300 }, B = { x: RX(475, 330), y: 170, w: 330, h: 300 }, Cc = { x: RX(840, 300), y: 205, w: 300, h: 230 };
     // "שני דברים": two empty slots wait for them
     [A, B].forEach((R, i) => grp(fade(t, e1 + 0.5 + i * 0.35, 0.4) * fadeOut(t, cue('e1', i) - 0.1, 0.3), () => {
@@ -396,20 +416,20 @@ function sceneE(t) {
       text(String(i + 1), R.x + R.w / 2, R.y + R.h / 2, rgba(C.ink2, 0.6), F.SN(48));
     }));
     grp(fade(t, cue('e1', 0) - 0.15, 0.4), () => {
-      card(A.x, A.y, A.w, A.h, null, 'e6'); cardTitle('זמן המחזור', A.x + A.w / 2, A.y + 40);
+      card(A.x, A.y, A.w, A.h, null, 'e6'); cardTitle('Orbital period', A.x + A.w / 2, A.y + 40);
       const cx = A.x + 110, cy = A.y + 170, k = ((t - cue('e1', 0)) / 3) % 1;
       circle(cx, cy, 70, rgba(C.you, 0.55), 1.6); earth(cx, cy, 36);
       const q = polar(cx, cy, 70, 2 * Math.PI * k); sat(q[0], q[1], 1);
       clockFace(A.x + 250, cy, 40, k, C.text);
     });
     grp(fade(t, cue('e1', 1) - 0.15, 0.4), () => {
-      card(B.x, B.y, B.w, B.h, null, 'e6'); cardTitle('הנטייה', B.x + B.w / 2, B.y + 40);
+      card(B.x, B.y, B.w, B.h, null, 'e6'); cardTitle('Inclination', B.x + B.w / 2, B.y + 40);
       const cx = B.x + B.w / 2, cy = B.y + 175, inc = 0.6 * smooth(t, cue('e1', 1), 0.9);
-      line(cx - 130, cy, cx + 130, cy, C.ink2, 1.5, [5, 5]); text('קו המשווה', cx + 120, cy + 18, C.muted, F.UI(15, 600), 'right');
+      line(cx - 130, cy, cx + 130, cy, C.ink2, 1.5, [5, 5]); text(T('equator'), HE ? cx + 120 : cx - 124, HE ? cy + 18 : cy - 16, C.muted, F.UI(15, 600), HE ? 'right' : 'left');   // English: the longer angle label takes the right
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(-inc); ctx.strokeStyle = C.you; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(0, 0, 120, 26, 0, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
       earth(cx, cy, 34);
       ctx.save(); ctx.strokeStyle = C.star; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 92, -inc, 0); ctx.stroke(); ctx.restore();
-      grp(fade(t, cue('e1', 1) + 0.6, 0.3), () => text('נטייה', cx + 100, cy - 30, C.star, F.UI(18, 700), 'left'));
+      grp(fade(t, cue('e1', 1) + 0.6, 0.3), () => text(T('inclination'), HE ? cx + 100 : B.x + B.w - 14, HE ? cy - 30 : cy + 20, C.star, F.UI(18, 700), HE ? 'left' : 'right'));
     });
     grp(fade(t, S('e2') + 0.1, 0.4), () => {
       card(Cc.x, Cc.y, Cc.w, Cc.h, null, 'e6');
@@ -417,18 +437,18 @@ function sceneE(t) {
       ctx.save(); rrect(bx - 90, by - 50, 180, 90, 8); ctx.fillStyle = C.panel3; ctx.fill(); ctx.strokeStyle = C.a; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
       grp(0.25 + 0.75 * open, () => formula(['T', '=', '2', 'π', ['√', [['/', ['r', '^3'], ['μ']]]]], bx, by, 26, C.text));
       ctx.save(); ctx.translate(bx - 92, by - 50 - 10 * open); ctx.rotate(-0.16 * open); rrect(0, -10, 184, 12, 4); ctx.fillStyle = C.a; ctx.fill(); ctx.restore();
-      lbl('העמקה', bx, Cc.y + 36, C.a, 26);
+      lbl('deep dive', bx, Cc.y + 36, C.a, 26);
     });
   });
   // e3: an orbit and a station lead to a table of passes
   if (t >= e3in && t < e4 + 0.3) grp(fade(t, e3in + 0.1, 0.4) * fadeOut(t, e4 - 0.3, 0.4), () => {
     const O = { x: RX(110, 250), y: 170, w: 250, h: 210 }, D = { x: RX(390, 250), y: 170, w: 250, h: 210 };
     grp(fade(t, e3in + 0.1, 0.4), () => {
-      card(O.x, O.y, O.w, O.h, null, 'e6'); cardTitle('מסלול', O.x + O.w / 2, O.y + 36);
+      card(O.x, O.y, O.w, O.h, null, 'e6'); cardTitle('Orbit', O.x + O.w / 2, O.y + 36);
       const cx = O.x + O.w / 2, cy = O.y + 125, k = (t - e3) / 3;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.5); ctx.strokeStyle = C.you; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, 90, 30, 0, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
       earth(cx, cy, 30); const a = 2 * Math.PI * k, px = 90 * Math.cos(a), py = 30 * Math.sin(a); sat(cx + px * Math.cos(-0.5) - py * Math.sin(-0.5), cy + px * Math.sin(-0.5) + py * Math.cos(-0.5), 1);
-      card(D.x, D.y, D.w, D.h, null, 'e6'); cardTitle('תחנת קרקע', D.x + D.w / 2, D.y + 36);
+      card(D.x, D.y, D.w, D.h, null, 'e6'); cardTitle('Ground station', D.x + D.w / 2, D.y + 36);
       line(D.x + 30, D.y + 170, D.x + D.w - 30, D.y + 170, hx(C.ink2, '66'), 1.4);
       dish(D.x + D.w / 2, D.y + 170, 1.5, -Math.PI / 2 - 0.4, C.c);
       const ya = O.y + O.h + 40, xa = O.x + O.w / 2, xb = D.x + D.w / 2;
@@ -437,11 +457,11 @@ function sceneE(t) {
     });
     grp(fade(t, cue('e3', 1) - 0.15, 0.4), () => {
       const tx = RX(800, 400), ty = 190;
-      softwareWindow(tx, ty, 400, 300, 'לוח חליפות', 1);
+      softwareWindow(tx, ty, 400, 300, 'Pass table', 1);
       ctx.save(); ctx.filter = 'blur(3.5px)';
       passTable(tx + 30, ty + 60, [{ label: '', w: 120 }, { label: '', w: 120 }, { label: '', w: 100 }], [['19:24:08', '19:34:57', '89°'], ['21:02:31', '21:11:20', '11°'], ['22:43:02', '22:47:14', '2°']], smooth(t, cue('e3', 1), 1.0), { rh: 52, size: 24 });
       ctx.restore();
-      text('התחלה', tx + 310, ty + 86, C.muted, F.UI(18, 700)); text('סיום', tx + 190, ty + 86, C.muted, F.UI(18, 700)); text('גובה שיא', tx + 80, ty + 86, C.muted, F.UI(18, 700));
+      ['start', 'end', 'max elevation'].forEach((s, j) => text(T(s), tx + (HE ? [310, 190, 80] : [90, 210, 320])[j], ty + 86, C.muted, F.UI(18, 700)));   // the columns of passTable, in reading order
     });
   });
   // e4: the sky again, the Sun's glow under the horizon
@@ -462,7 +482,7 @@ function sceneE(t) {
     const pu = window01(t, cue('e5', 0) - 0.1, cue('e5', 0) + 1.6, 0.2, 0.5);
     ping(Q.x, Q.y, t, cue('e5', 0) - 0.05, C.star, 40);
     text('?', Q.x, Q.y - 4, mix(C.star, C.starHot, pu), F.DISP(52 + 14 * pu));
-    nextUp(t, cue('e5', 0) + 0.7, 'נושא 1', 'נדיר, זניט ועקבת הקרקע', 482);
+    nextUp(t, cue('e5', 0) + 0.7, 'TOPIC 1', 'Nadir, zenith and the ground track', 482);
   });
 }
 
@@ -474,11 +494,11 @@ const VIDEO = makeVideo({
     // one day of passes on the clock of the observer (0:00 to 24:00 of the evening's date)
     const day = skyPasses(OB.at, HERE[0], HERE[1], 420, -CLOCK0 * 3600, (24 - CLOCK0) * 3600, 20);
     DAYP = day.map((p) => ({ t0: p.t0 + CLOCK0 * 3600, t1: p.t1 + CLOCK0 * 3600 }));
-    TAGS.push([S('a4') - 0.1, S('a5') + 0.2, ['לא בקנה מידה']]);
-    TAGS.push([S('b5') + 0.3, S('b7') - 0.2, ['לא בקנה מידה']]);
-    TAGS.push([S('c2') + 0.2, S('T3'), ['לא בקנה מידה']]);
-    TAGS.push([S('d0') + 0.3, S('T4'), ['לא בקנה מידה']]);
-    TAGS.push([S('e5') + 0.3, DUR, ['לא בקנה מידה']]);
+    TAGS.push([S('a4') - 0.1, S('a5') + 0.2, ['not to scale']]);
+    TAGS.push([S('b5') + 0.3, S('b7') - 0.2, ['not to scale']]);
+    TAGS.push([S('c2') + 0.2, S('T3'), ['not to scale']]);
+    TAGS.push([S('d0') + 0.3, S('T4'), ['not to scale']]);
+    TAGS.push([S('e5') + 0.3, DUR, ['not to scale']]);
   },
   scenes: function (t) {
     if (t < S('b4') + 0.4) grp(fadeOut(t, S('b4') - 0.2, 0.6), () => { if (t < S('T1') + 0.3) sceneA(t); else sceneB(t); });

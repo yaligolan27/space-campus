@@ -3,7 +3,10 @@
 <takes>/<lang>/<TAKE>.mp3 and <TAKE>.words.json (the voice's own word boundaries: the timing of the input text, not a
 check of what was said; the speech-to-text check writes <TAKE>.json).
 
-  record_edge.py <lang> <takes dir> --video <name> [--voice en-US-AndrewNeural] [--rate +0%] [--only A,B]
+  record_edge.py <lang> <takes dir> --video <name> [--voice en-US-AndrewNeural] [--rate +0%] [--only A,B] [--force]
+
+A take that already has its .mp3 and .words.json is kept unless --force. The free service drops some requests
+(close code 1006), so every take is tried up to 8 times, waiting longer each time.
 
 Needs the edge-tts package. Behind a proxy: HTTPS_PROXY is used, and SSL_CERT_FILE must point to its CA bundle.
 """
@@ -37,12 +40,16 @@ async def take(name):
     print(f"{VIDEO} {lang} {name}: {len(text)} chars, {len(words)} words, {words[-1]['end'] if words else 0:.1f} s")
 
 
+FORCE = "--force" in sys.argv
+failed = []
 for name in m.TAKES[lang]:
     if ONLY and name not in ONLY: continue
-    for attempt in range(4):
+    if not FORCE and (out / f"{name}.mp3").exists() and (out / f"{name}.words.json").exists(): continue
+    for attempt in range(8):
         try:
             asyncio.run(take(name)); break
         except Exception as e:
-            print(f"  retry {name}: {e}"); import time; time.sleep(3 * (attempt + 1))
+            print(f"  retry {name}: {str(e)[:80]}"); import time; time.sleep(min(60, 5 * 2 ** attempt))
     else:
-        sys.exit(f"take {name} failed")
+        failed.append(name)
+if failed: sys.exit(f"{VIDEO}: takes {','.join(failed)} failed")

@@ -30,7 +30,7 @@
      stars3(v, R, a, mark) (fixed stars; mark: the vernal-equinox star on +x) · vernal3(v, r0, r1, back, col, a) (the arrow to it)
      quad3(v, pts, fill, stroke, w) · sheetPts(c, U, V, hw, hh) -> 4 corners · spinArrow3(v, r, lon0, span, col, w) (east, front)
    THE SIX-SLOT STRIP AND THE LINE OF DIGITS
-     SIX: [{k: 'a', col, cap: 'גודל'} ...] in the chapter's order (a, e, i, Ω, ω, ν); slotCol(k)
+     SIX: [{k: 'a', cap: 'size'} ...] in the chapter's order (a, e, i, Ω, ω, ν), caps in English (DICT gives the Hebrew); slotCol(k)
      sixSlots(t, cx, y, st, opt) -> boxes: six chips in reading order (from the right), in pairs. st[k] = {s: 'empty' | 'lit' |
      'locked' | 'run', p: pulse 0..1, a: alpha}; opt = {w, h, gap, pairGap, letters (bool), caps (array or bool), a}
      LINE6 (the NOAA 14 line), CAP6 (the capstone line), lineCols() (element colour of each group, as sim t5-tle)
@@ -56,8 +56,24 @@
      axes2(box, xr, yr, xt, yt, xTitle, yTitle) -> {X, Y} · curve2(g, f, x0, x1, col, w, p) · maskIcon(x, y, s) · flagIcon(x, y, s, col)
      flameDir(x, y, ang, s) (core flame, its tip along the canvas angle ang) · spiralPts(cx, cy, r0, r1, th0, turns, n)
      dashedFrame(x, y, w, h, col, a) · bubble(x, y, w, h, tailX, tailY, col, a) (speech bubble) · warmFonts() (call in init)
+     itemTextFit(s, x, y, col, size, maxW): itemText of ch01_kit.js with the font made smaller (down to 18) to fit maxW
+   ENGLISH AND HEBREW (the timeline's lang picks the words; core.js sets HE in init, so nothing here reads HE at load time)
+     Every string the kit draws goes through T(): SIX caps, TLE_F names (field en; he kept), topicTitle2, calLeaf, axes2 titles,
+     label3, the caps given to sixSlots. Callers may pass English (a DICT key) or Hebrew (passed through unchanged).
+     The kit's DICT keys (below) belong to the kit: a scene file must not give one of them another Hebrew text.
+     fmtU(v, d, unit) -> '7.66 km/s' / '7.66 ק״מ/ש׳' (units: km, km/s, min, h, °) · unitW(unit) -> the unit word alone
 */
 'use strict';
+Object.assign(DICT, {
+  'size': 'גודל', 'shape': 'צורה', 'tilt': 'נטייה', 'direction': 'כיוון', 'where the ellipse points': 'לאן האליפסה פונה', 'where the satellite is': 'איפה הלוויין',
+  'catalog number': 'מספר קטלוגי', 'classification': 'סיווג', 'international designator': 'מזהה בין-לאומי', 'epoch': 'זמן הייחוס',
+  'rate of change of n': 'קצב השינוי של n', 'drag term': 'מקדם הגרר', 'element set number': 'מספר הסט', 'inclination': 'אינקלינציה',
+  'eccentricity': 'אקסצנטריות', 'argument of perigee': 'ארגומנט הפריגיאה', 'mean anomaly': 'אנומליה ממוצעת', 'mean motion': 'תנועה ממוצעת',
+  'revolution number': 'מספר ההקפה', 'checksum': 'ספרת ביקורת'
+});
+const UNIT_HE = { 'km': 'ק״מ', 'km/s': 'ק״מ/ש׳', 'min': 'דקות', 'h': 'שעות', '°': '°' };
+function unitW(u) { return HE && UNIT_HE[u] ? UNIT_HE[u] : u; }
+function fmtU(v, d, u) { return fmtN(v, d) + (u === '°' ? '°' : ' ' + unitW(u)); }
 const MU = 398600.4418, R_ISS = RE + H_ISS, V_ISS = Math.sqrt(MU / (RE + H_ISS)), T_SID = 86164.0905, H_ATM = 120;
 const RP_MOL = RE + 500, RA_MOL = RE + 39880, A_MOL = (RP_MOL + RA_MOL) / 2, E_MOL = (RA_MOL - RP_MOL) / (RA_MOL + RP_MOL);
 const TAU = 2 * Math.PI;
@@ -202,7 +218,7 @@ function incArc3(v, i, Om, rNode, rho, back, col, w, p) {   // at the ascending 
 }
 function label3(v, p, s, col, font, push, dy) {
   const q = proj3(p, v), c = proj3([0, 0, 0], v), dx = q.x - c.x, dyy = q.y - c.y, l = Math.hypot(dx, dyy) || 1;
-  text(s, q.x + dx / l * (push || 0) * 1.4, q.y + dyy / l * (push || 0) + (dy || 0), col, font || F.UI(20, 700));
+  text(T(s), q.x + dx / l * (push || 0) * 1.4, q.y + dyy / l * (push || 0) + (dy || 0), col, font || F.UI(20, 700));
 }
 const SKY3 = (() => { const r = prng(2002), o = []; for (let k = 0; k < 18; k++) { const lon = r() * TAU, lat = (r() - 0.5) * 1.6; o.push([Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat), 0.4 + 0.6 * r()]); } return o; })();
 function starShape(x, y, r, col) { ctx.save(); ctx.fillStyle = col; ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.38 : r; k ? ctx.lineTo(x + rr * Math.sin(a), y - rr * Math.cos(a)) : ctx.moveTo(x, y - rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
@@ -228,7 +244,7 @@ function spinArrow3(v, r, lon0, span, col, w) {
 }
 
 /* ------------------------------------------------------------------ the six-slot strip, the line of digits */
-const SIX = [{ k: 'a', cap: 'גודל' }, { k: 'e', cap: 'צורה' }, { k: 'i', cap: 'נטייה' }, { k: 'Ω', cap: 'כיוון' }, { k: 'ω', cap: 'לאן האליפסה פונה' }, { k: 'ν', cap: 'איפה הלוויין' }];
+const SIX = [{ k: 'a', cap: 'size' }, { k: 'e', cap: 'shape' }, { k: 'i', cap: 'tilt' }, { k: 'Ω', cap: 'direction' }, { k: 'ω', cap: 'where the ellipse points' }, { k: 'ν', cap: 'where the satellite is' }];
 function slotCol(k) { return [C.a, C.text, C.c, C.b, C.d, C.you][k]; }
 function lockIcon(x, y, s, col, open) {
   s = s || 1; col = col || C.ink2;
@@ -253,14 +269,17 @@ function sixSlots(t, cx, y, st, opt) {
       ctx.fillStyle = lit ? rgba(col, 0.14 + 0.12 * p) : hx(C.panel, 'cc'); ctx.fill();
       ctx.strokeStyle = lit ? col : hx(C.muted, 'aa'); ctx.lineWidth = lit ? 2 : 1.4; if (!lit) ctx.setLineDash([5, 5]); ctx.stroke(); ctx.restore();
       const capOn = opt.caps === true || (Array.isArray(opt.caps) && opt.caps[k]);
-      const cap = Array.isArray(opt.caps) && typeof opt.caps[k] === 'string' ? opt.caps[k] : SIX[k].cap;
+      const cap = T(Array.isArray(opt.caps) && typeof opt.caps[k] === 'string' ? opt.caps[k] : SIX[k].cap);
       const tc = lit ? col : C.muted;
       if (opt.letters) {
-        text(SIX[k].k, x0 + w / 2, y + (capOn ? -8 : 0), lit ? col : hx(C.muted, 'cc'), 'italic 600 ' + (capOn ? 30 : 34) + 'px "STIX Two Text"');
-        if (capOn) text(cap, x0 + w / 2, y + 19, lit ? C.text : C.muted, F.UI(cap.length > 10 ? 14 : 16, 600));
+        const two = !HE && capOn && measure(cap, F.UI(14, 600)) > w - 12, cl = two ? fitLines(cap, F.UI(14, 600), w - 12) : [cap];
+        text(SIX[k].k, x0 + w / 2, y + (capOn ? (two ? -13 : -8) : 0), lit ? col : hx(C.muted, 'cc'), 'italic 600 ' + (capOn ? (two ? 26 : 30) : 34) + 'px "STIX Two Text"');
+        if (capOn && !two) text(cap, x0 + w / 2, y + 19, lit ? C.text : C.muted, F.UI(HE ? (cap.length > 10 ? 14 : 16) : (measure(cap, F.UI(16, 600)) > w - 12 ? 14 : 16), 600));
+        if (two) cl.forEach((s, j) => text(s, x0 + w / 2, y + 11 + 14 * j, lit ? C.text : C.muted, F.UI(14, 600)));
       } else if (capOn) {
         const f = F.UI(measure(cap, F.UI(20, 700)) > w - 16 ? 16 : 20, 700);
-        text(cap, x0 + w / 2, y + 1, lit ? C.text : tc, f);
+        if (!HE && measure(cap, f) > w - 12) fitLines(cap, F.UI(16, 700), w - 12).forEach((s, j, a2) => text(s, x0 + w / 2, y + 1 + 18 * (j - (a2.length - 1) / 2), lit ? C.text : tc, F.UI(16, 700)));
+        else text(cap, x0 + w / 2, y + 1, lit ? C.text : tc, f);
       }
       if (state === 'locked') lockIcon(x0 + w - 14, y - h / 2 + 12, 0.85, col);
       if (state === 'run') { const ang = (t || 0) * 3; circle(x0 + w - 15, y - h / 2 + 14, 8, col, 1.6); line(x0 + w - 15, y - h / 2 + 14, x0 + w - 15 + 6 * Math.sin(ang), y - h / 2 + 14 - 6 * Math.cos(ang), col, 1.8); }
@@ -303,15 +322,15 @@ function groupBrackets(boxes, ps, cols, dy) {
 /* ------------------------------------------------------------------ the TLE card */
 const TLE2 = ['1 23455U 94089A   97320.90946019  .00000140  00000-0  10191-3 0  2621',
               '2 23455  99.0090 272.6745 0008546 223.1686 136.8816 14.11711747148495'];
-const TLE_F = [   // spans: line (0 or 1), first and last character (0-based), as FIELDS of sims/topic-05.js
-  { id: 'cat', he: 'מספר קטלוגי', col: 'text', spans: [[0, 2, 6], [1, 2, 6]] }, { id: 'cls', he: 'סיווג', col: 'text', spans: [[0, 7, 7]] },
-  { id: 'intl', he: 'מזהה בין-לאומי', col: 'text', spans: [[0, 9, 14]] }, { id: 'epoch', he: 'זמן הייחוס', col: 'you', spans: [[0, 18, 31]] },
-  { id: 'ndot', he: 'קצב השינוי של n', col: 'text', spans: [[0, 33, 42], [0, 44, 51]] }, { id: 'bstar', he: 'מקדם הגרר', col: 'text', spans: [[0, 53, 60]] },
-  { id: 'set', he: 'מספר הסט', col: 'text', spans: [[0, 62, 67]] }, { id: 'inc', he: 'אינקלינציה', col: 'c', spans: [[1, 8, 15]] },
-  { id: 'raan', he: 'Ω', col: 'b', spans: [[1, 17, 24]] }, { id: 'ecc', he: 'אקסצנטריות', col: 'text', spans: [[1, 26, 32]] },
-  { id: 'argp', he: 'ארגומנט הפריגיאה', col: 'd', spans: [[1, 34, 41]] }, { id: 'M', he: 'אנומליה ממוצעת', col: 'e', spans: [[1, 43, 50]] },
-  { id: 'n', he: 'תנועה ממוצעת', col: 'a', spans: [[1, 52, 62]] }, { id: 'rev', he: 'מספר ההקפה', col: 'text', spans: [[1, 63, 67]] },
-  { id: 'chk', he: 'ספרת ביקורת', col: 'text', spans: [[0, 68, 68], [1, 68, 68]] }
+const TLE_F = [   // spans: line (0 or 1), first and last character (0-based), as FIELDS of sims/topic-05.js; en: the name (T() gives he)
+  { id: 'cat', en: 'catalog number', he: 'מספר קטלוגי', col: 'text', spans: [[0, 2, 6], [1, 2, 6]] }, { id: 'cls', en: 'classification', he: 'סיווג', col: 'text', spans: [[0, 7, 7]] },
+  { id: 'intl', en: 'international designator', he: 'מזהה בין-לאומי', col: 'text', spans: [[0, 9, 14]] }, { id: 'epoch', en: 'epoch', he: 'זמן הייחוס', col: 'you', spans: [[0, 18, 31]] },
+  { id: 'ndot', en: 'rate of change of n', he: 'קצב השינוי של n', col: 'text', spans: [[0, 33, 42], [0, 44, 51]] }, { id: 'bstar', en: 'drag term', he: 'מקדם הגרר', col: 'text', spans: [[0, 53, 60]] },
+  { id: 'set', en: 'element set number', he: 'מספר הסט', col: 'text', spans: [[0, 62, 67]] }, { id: 'inc', en: 'inclination', he: 'אינקלינציה', col: 'c', spans: [[1, 8, 15]] },
+  { id: 'raan', en: 'Ω', he: 'Ω', col: 'b', spans: [[1, 17, 24]] }, { id: 'ecc', en: 'eccentricity', he: 'אקסצנטריות', col: 'text', spans: [[1, 26, 32]] },
+  { id: 'argp', en: 'argument of perigee', he: 'ארגומנט הפריגיאה', col: 'd', spans: [[1, 34, 41]] }, { id: 'M', en: 'mean anomaly', he: 'אנומליה ממוצעת', col: 'e', spans: [[1, 43, 50]] },
+  { id: 'n', en: 'mean motion', he: 'תנועה ממוצעת', col: 'a', spans: [[1, 52, 62]] }, { id: 'rev', en: 'revolution number', he: 'מספר ההקפה', col: 'text', spans: [[1, 63, 67]] },
+  { id: 'chk', en: 'checksum', he: 'ספרת ביקורת', col: 'text', spans: [[0, 68, 68], [1, 68, 68]] }
 ];
 function tleF(id) { return TLE_F.find((f) => f.id === id); }
 function tleLayout(cx, y, w, rowH) {
@@ -354,7 +373,7 @@ function tleBox(L, id, col, a, lw) {
 }
 function tleName(L, id, s, col, a, dy) {
   const f = tleF(id); if (!f || a <= 0) return;
-  const r = L.rect(f.spans[0]); grp(a, () => text(s || f.he, r.x + r.w / 2, r.y + r.h + (dy || 18), col || C.text, F.UI(16, 700)));
+  const r = L.rect(f.spans[0]); grp(a, () => text(T(s || f.en), r.x + r.w / 2, r.y + r.h + (dy || 18), col || C.text, F.UI(16, 700)));
 }
 
 /* ------------------------------------------------------------------ formulas with coloured parts */
@@ -399,8 +418,9 @@ function formulaCard2(items, x, y, sz, col, a) {
 /* ------------------------------------------------------------------ the title card of a topic video */
 function topicTitle2(t, t0, t1, kick, title, sub, tSub, motif) {
   grp(window01(t, t0, t1, 0.7, 0.5), () => {
+    kick = T(kick); title = T(title); sub = sub ? T(sub) : sub;
     kicker(kick, 640, 212, C.a);
-    text(title, 640, 296, C.text, F.DISP(title.length > 22 ? 92 : 108));
+    text(title, 640, 296, C.text, F.DISP(HE ? (title.length > 22 ? 92 : 108) : Math.min(108, Math.max(60, Math.floor(108 * 1160 / measure(title, F.DISP(108)))))));
     const p = smooth(t, t0 + 0.5, 1.3), x0 = X(452), x1 = X(828);
     if (p > 0) arrow(x0, 366, x0 + (x1 - x0) * p, 366, C.star, 3);
     if (sub) grp(fade(t, tSub === undefined ? t0 : tSub, 0.6), () => text(sub, 640, 424, C.ink2, F.UI(measure(sub, F.UI(30, 600)) > 1100 ? 26 : 30, 600)));
@@ -476,7 +496,7 @@ function calLeaf(x, y, w, h, s, flip, col) {   // a calendar leaf centred at (x,
   rrect(x - w / 2, y - h / 2, w, h, 10); ctx.fillStyle = mix(C.panel, C.panel3, 0.6); ctx.fill(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.fillStyle = col || C.d; rrect(x - w / 2, y - h / 2, w, h * 0.26, 10); ctx.fill(); ctx.fillRect(x - w / 2, y - h / 2 + h * 0.14, w, h * 0.12);
   dot(x - w * 0.25, y - h / 2 + 2, 4, C.ink2); dot(x + w * 0.25, y - h / 2 + 2, 4, C.ink2);
-  text(s, x, y + h * 0.13, C.text, F.UI(Math.round(h * 0.24), 700));
+  text(T(s), x, y + h * 0.13, C.text, F.UI(Math.round(h * 0.24), 700));
   ctx.restore();
 }
 function lens(x, y, r, a, draw) {
@@ -514,8 +534,8 @@ function axes2(box, xr, yr, xt, yt, xTitle, yTitle) {
   (yt || []).forEach((v) => { line(box.x, Yf(v), box.x + box.w, Yf(v), C.line, 1); text(String(v), box.x - 8, Yf(v), C.muted, F.SN(14), 'right'); });
   (xt || []).forEach((v) => { line(Xf(v), box.y + box.h, Xf(v), box.y + box.h + 4, C.muted, 1.2); text(String(v), Xf(v), box.y + box.h + 16, C.muted, F.SN(14)); });
   line(box.x, box.y, box.x, box.y + box.h, C.muted, 1.4); line(box.x, box.y + box.h, box.x + box.w, box.y + box.h, C.muted, 1.4);
-  if (xTitle) text(xTitle, box.x + box.w / 2, box.y + box.h + 40, C.muted, F.UI(16, 600));
-  if (yTitle) text(yTitle, box.x, box.y - 18, C.muted, F.UI(16, 600), 'left');
+  if (xTitle) text(T(xTitle), box.x + box.w / 2, box.y + box.h + 40, C.muted, F.UI(16, 600));
+  if (yTitle) text(T(yTitle), box.x, box.y - 18, C.muted, F.UI(16, 600), 'left');
   return { X: Xf, Y: Yf };
 }
 function curve2(g, f, x0, x1, col, w, p) {
@@ -549,6 +569,11 @@ function bubble(x, y, w, h, tx, ty, col, a) {
     const bx = Math.max(x + 24, Math.min(x + w - 24, tx)), by = ty > y + h ? y + h : y;
     ctx.fillStyle = C.sky; ctx.beginPath(); ctx.moveTo(bx - 12, by); ctx.lineTo(tx, ty); ctx.lineTo(bx + 12, by); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   });
+}
+function itemTextFit(s, x, y, col, size, maxW) {   // itemText of ch01_kit.js (T(s) in reading order from x), smaller when wider than maxW
+  const str = T(s), f = (z) => F.UI(z, 600); let z = size || 30;
+  while (z > 18 && measure(str, f(z)) > maxW) z -= 1;
+  text(str, x, y, col || C.text, f(z), AL('left')); return measure(str, f(z));
 }
 function warmFonts() {     // the Greek letters and the lighter Handjet are separate font files: touch them once so that they load with the page
   ['italic 600 30px "STIX Two Text"', '400 30px "STIX Two Text"', 'italic 400 30px "STIX Two Text"', '500 20px "Handjet"', '600 20px "Handjet"'].forEach((f) => {

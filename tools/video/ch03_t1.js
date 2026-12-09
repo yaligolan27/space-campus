@@ -1,19 +1,38 @@
-/* Apollo chapter 3, topic 1 summary video, "נדיר, זניט ועקבת הקרקע" (2026-12-09): the scenes, Hebrew only.
+/* Apollo chapter 3, topic 1 summary video, "Nadir, zenith and the ground track" (2026-12-09): the scenes, in English and Hebrew.
    Narration rows and cue words: tools/video/ch03_t1_script.py; storyboard: courses/apollo/chapters/03-ground-track-and-passes/
-   videos/plan.md, section 5.2. Timeline: courses/apollo/chapters/03-ground-track-and-passes/videos/t1/timeline.he.json.
+   videos/plan.md, section 5.2 (English terms: section 8.3). Timeline: courses/apollo/chapters/03-ground-track-and-passes/videos/t1/
+   timeline.<lang>.json.
    Loaded after core.js, ch01_kit.js, the chapter library sims/00-shared.js and ch03_kit.js.
    Scenes: S title · A side view: nadir, sub-satellite point (inset of Cyprus), zenith, the off-nadir angle (786 km, 25°, 372 km)
    · B the address of a point: latitude and longitude, Tel Aviv 32° N 35° E, meridians on the globe and on the flat map
    · C the ground track: one tilted circle on a still globe, unrolled into a wave on the map (poster c3), hill and valley, due
    east at the top · D the inclination sets the band: 51.6° (London on the edge, Oslo outside), 0°, 90°, 120° (180° − 120° = 60°)
    · E three things to take away, the Earth let go, the next topic. Globe on the left and map on the right are diagrams (not
-   mirrored); reading-order layouts (the address card, readouts, the takeaways) use X() / RX(). */
+   mirrored); reading-order layouts (the address card, readouts, the inset, the takeaways) use X() / RX(); in English the side view
+   of A stands on the right of the frame, its readouts on the left. */
 'use strict';
+Object.assign(DICT, {
+  'CHAPTER 3 · TOPIC 1 · SUMMARY': 'פרק 3 · נושא 1 · סיכום', 'Nadir, zenith and the ground track': 'נדיר, זניט ועקבת הקרקע',
+  'Where is the satellite relative to the ground, and what line does it draw on it?': 'איפה הלוויין נמצא ביחס לקרקע, ואיזה קו הוא משרטט עליה?',
+  'off-nadir angle': 'זווית מהנדיר', '372 km': '372 ק״מ', 'nadir': 'נדיר', 'zenith': 'זניט', 'sub-satellite point': 'נקודת תת-הלוויין',
+  'height': 'גובה', '786 km': '786 ק״מ',
+  'address': 'כתובת', 'latitude': 'קו רוחב', 'longitude': 'קו אורך', '32° north': '32° צפון', '35° east': '35° מזרח',
+  'ground track': 'עקבת הקרקע', 'Earth stopped': 'כדור הארץ נעצר', 'Earth turning': 'כדור הארץ מסתובב',
+  'north of the equator': 'צפונה מקו המשווה', 'south of the equator': 'דרומה מקו המשווה', 'northernmost point': 'הנקודה הצפונית ביותר',
+  'due east': 'מזרחה', 'equatorial plane': 'מישור קו המשווה', 'orbital plane': 'מישור המסלול', 'inclination': 'נטייה',
+  'highest latitude = inclination': 'קו הרוחב הגבוה ביותר = הנטייה', 'south': 'דרום',
+  'space station · 51.6°': 'תחנת החלל · 51.6°', 'polar orbit': 'מסלול קוטבי', 'retrograde orbit': 'מסלול נסוג',
+  'nadir: straight down from the satellite': 'נדיר: מהלוויין ישר למטה', 'zenith: straight up from the observer': 'זניט: מהצופה ישר למעלה',
+  'ground track: a tilted circle on the globe': 'עקבת הקרקע: עיגול נטוי על הכדור', 'and a wave on the flat map': 'וגל על המפה השטוחה',
+  'inclination = highest latitude': 'הנטייה = קו הרוחב הגבוה ביותר', 'retrograde orbit: 180° minus the inclination': 'במסלול נסוג: 180° פחות הנטייה',
+  "The Earth's rotation and the shift of the track": 'סיבוב כדור הארץ והזזת העקבה'
+});
 const ST = stillTrack(INC_ISS, -40);                 // the track of section C: northbound over the equator at 40° W, top of the hill at 50° E
-const EA = { cx: 520, cy: 430, R: 170, rs: 300 };    // the side view of A: the Earth and the satellite's distance from the centre (px)
+const EA = { cx: 760, cy: 430, R: 170, rs: 300 };    // the side view of A: the Earth (centre at X(cx)) and the satellite's distance from the centre (px)
 const OFF = 25;                                      // the off-nadir angle of a5 (drawn as is; the tag says not to scale)
 const on = (cx, cy, r, deg) => polar(cx, cy, r, deg * D2R);
 const fmtInc = (v) => Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1);
+const latLbl = (v, ns) => fmtInc(v) + '° ' + T(ns > 0 ? 'north' : 'south');
 function ping(x, y, t, t0, col, r) { const u = lin(t, t0, 0.8); if (u <= 0 || u >= 1) return; circle(x, y, 8 + (r || 30) * u, rgba(col || C.star, 1 - u), 2.5); }
 function plin(t, knots) {
   if (t <= knots[0][0]) return knots[0][1];
@@ -23,7 +42,7 @@ function plin(t, knots) {
 
 /* ------------------------------------------------------------------ S: title */
 function sceneS(t) {
-  topicTitle(t, 0.3, S('a1') - 0.1, 'פרק 3 · נושא 1 · סיכום', 'נדיר, זניט ועקבת הקרקע', 'איפה הלוויין נמצא ביחס לקרקע, ואיזה קו הוא משרטט עליה?');
+  topicTitleFit(t, 0.3, S('a1') - 0.1, 'CHAPTER 3 · TOPIC 1 · SUMMARY', 'Nadir, zenith and the ground track', 'Where is the satellite relative to the ground, and what line does it draw on it?');
   // under the question, one lap of a still track draws from west to east: the line of this topic
   grp(window01(t, S('s1') + 0.8, S('a1') - 0.1, 0.6, 0.5), () => {
     const p = smooth(t, S('s1') + 1.0, DD('s1') - 1.6), N = ST.pts.length - 1, n = Math.round(N * p), x0 = 300, w = 680, y0 = 548, amp = 34;
@@ -48,12 +67,12 @@ function viewAngle(t) {           // the line of view: straight down, swings 25�
   return OFF * smooth(t, cue('a5', 0) - 0.05, 1.3) - (OFF + 20) * smooth(t, S('a7') + 1.5, 1.1);
 }
 function hitPoint(ang) {          // where a line from the satellite, ang degrees off the nadir (+ right), meets the Earth
-  const { cx, cy, R, rs } = EA, ux = Math.sin(ang * D2R), uy = Math.cos(ang * D2R);
+  const { cy, R, rs } = EA, cx = X(EA.cx), ux = Math.sin(ang * D2R), uy = Math.cos(ang * D2R);
   const b = -rs * uy, s = -b - Math.sqrt(Math.max(0, b * b - (rs * rs - R * R)));
   return [cx + ux * s, cy - rs + uy * s];
 }
 function sceneA(t) {
-  const { cx, cy, R, rs } = EA, a1 = S('a1'), a5 = S('a5'), a6 = S('a6'), a7 = S('a7');
+  const { cy, R, rs } = EA, cx = X(EA.cx), a1 = S('a1'), a5 = S('a5'), a6 = S('a6'), a7 = S('a7');
   const th = -24 * (1 - smooth(t, a1 + 0.1, cue('a1', 0) - a1 - 0.4)), SP = on(cx, cy, rs, th);
   // the orbit (its top) and the Earth
   ctx.save(); ctx.strokeStyle = rgba(C.you, 0.35); ctx.lineWidth = 1.6; ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(cx, cy, rs, (-90 - 62) * D2R, (-90 + 62) * D2R); ctx.stroke(); ctx.restore();
@@ -67,7 +86,7 @@ function sceneA(t) {
     const ap = fade(t, cue('a5', 0) + 0.1, 0.3) * fadeOut(t, a7 + 1.3, 0.3);
     grp(ap, () => {
       angleArc(SP[0], SP[1], 62, Math.PI - va * D2R, Math.PI, C.star);
-      plate('זווית מהנדיר', SP[0] + 82, SP[1] + 50, C.star, 20, 'left');
+      plate('off-nadir angle', SP[0] + 82, SP[1] + 50, C.star, 20, 'left');
     });
     grp(fade(t, a7 + 2.4, 0.3), () => { angleArc(SP[0], SP[1], 62, Math.PI, Math.PI - va * D2R, C.star); });
     // a6: the distance along the ground, 372 km
@@ -77,7 +96,7 @@ function sceneA(t) {
       const e0 = on(cx, cy, rr, 0), e1 = on(cx, cy, rr, g1 * k);
       G3.head(ctx, e0[0], e0[1], Math.PI, C.text, 8); if (k > 0.9) G3.head(ctx, e1[0], e1[1], g1 * D2R, C.text, 8);
       line(hp[0], hp[1], e1[0], e1[1], rgba(C.text, 0.5), 1);
-      grp(k, () => { const lp = on(cx, cy, R - 46, 22); plate('372 ק״מ', lp[0], lp[1], C.text, 19); });
+      grp(k, () => { const lp = on(cx, cy, R - 46, 22); plate('372 km', lp[0], lp[1], C.text, 19); });
     });
     // a7: a picture is taken where the view meets the ground, also on the other side
     [[a7 + 0.3, OFF], [a7 + 2.75, -20]].forEach(([t0, ang]) => {
@@ -89,7 +108,7 @@ function sceneA(t) {
   const np = smooth(t, cue('a1', 0) - 0.1, 1.1);
   arrowP(SP[0], SP[1] + 8, cx, cy, np, C.a, 3);
   if (np > 0.95) dot(cx, cy, 4, C.a);
-  grp(fade(t, cue('a1', 1) - 0.1, 0.35) * fadeOut(t, a7 + 1.2, 0.4), () => plate('נדיר', cx - 14, 196, C.a, 22, 'right'));
+  grp(fade(t, cue('a1', 1) - 0.1, 0.35) * fadeOut(t, a7 + 1.2, 0.4), () => plate('nadir', cx - 14, 196, C.a, 22, 'right'));
   // the observers and their zeniths (a3, a4); they leave in a5 (the first stays, dimmed)
   OBS.forEach((f, i) => {
     const [, t0] = f(), ang = obsAngle(t, i);
@@ -102,7 +121,7 @@ function sceneA(t) {
       const ts = i === 0 ? cue('a3', 0) - 0.1 : t0 + 0.1, k = smooth(t, ts, 0.8);
       const A = on(cx, cy, R + 48, ang), B = on(cx, cy, R + 156, ang), al = i === 1 ? smooth(t, cue('a4', 1) + 1.6, 0.6) : 0;
       arrowP(A[0], A[1], B[0], B[1], k, mix(C.c, '#d8fff0', al), 3 + al);
-      if (i === 0) grp(fade(t, cue('a3', 1) - 0.1, 0.35) * fadeOut(t, a5, 0.4), () => plate('זניט', B[0] + 14, B[1] - 4, C.c, 22, 'left'));
+      if (i === 0) grp(fade(t, cue('a3', 1) - 0.1, 0.35) * fadeOut(t, a5, 0.4), () => plate('zenith', B[0] + 14, B[1] - 4, C.c, 22, 'left'));
       if (i === 1) ping(SP[0], SP[1], t, cue('a4', 1) + 2.2, C.c, 34);
     });
   });
@@ -111,19 +130,20 @@ function sceneA(t) {
   const sp = pop(t, cue('a2', 0) - 0.05, 0.4);
   popAt(sp, G0[0], G0[1], () => subDot(G0[0], G0[1]));
   ping(G0[0], G0[1], t, cue('a2', 0) - 0.05, C.star, 26);
-  grp(fade(t, cue('a2', 0) + 0.1, 0.35) * fadeOut(t, a5 + 0.2, 0.4), () => plate('נקודת תת-הלוויין', cx + 22, G0[1] - 26, C.star, 19, 'left'));
+  grp(fade(t, cue('a2', 0) + 0.1, 0.35) * fadeOut(t, a5 + 0.2, 0.4), () => plate('sub-satellite point', cx + 22, G0[1] - 26, C.star, 19, 'left'));
   // a2: the inset of Cyprus, the same gold dot
   const ip = pop(t, cue('a2', 1) - 0.1, 0.45);
-  popAt(ip, 170, 113, () => grp(fadeOut(t, S('a5'), 0.5), () => {
-    const M = worldMap(40, 40, 260, 146, { window: { lon0: 8, lon1: 58, lat0: 20, lat1: 48 }, landA: 1 });
+  const ix0 = RX(980, 260), iy0 = HE ? 40 : 28;      // the inset, on the side away from the readouts (in English, a little higher: the zenith label)
+  popAt(ip, ix0 + 130, iy0 + 73, () => grp(fadeOut(t, S('a5'), 0.5), () => {
+    const M = worldMap(ix0, iy0, 260, 146, { window: { lon0: 8, lon1: 58, lat0: 20, lat1: 48 }, landA: 1 });
     const c = CITY.cyprus, x = M.X(c[1]), y = M.Y(c[0]);
-    subDot(x, y); plate('קפריסין', x, y + 26, C.text, 17);
+    subDot(x, y); plate(c[2], x, y + 26, C.text, 17);
   }));
   // the satellite
   sat(SP[0], SP[1], 1);
   // a6: the readouts, on the reading side
-  grp(fade(t, a6 + 0.3, 0.4) * fadeOut(t, S('T1'), 0.3), () => readout('גובה', '786 ק״מ', X(260), 210, C.text, 210));
-  grp(fade(t, cue('a6', 0) - 0.1, 0.4) * fadeOut(t, a7 + 1.3, 0.3), () => readout('זווית מהנדיר', '25°', X(260), 330, C.star, 210));
+  grp(fade(t, a6 + 0.3, 0.4) * fadeOut(t, S('T1'), 0.3), () => readout(T('height'), T('786 km'), X(260), 210, C.text, 210));
+  grp(fade(t, cue('a6', 0) - 0.1, 0.4) * fadeOut(t, a7 + 1.3, 0.3), () => readout(T('off-nadir angle'), '25°', X(260), 330, C.star, 210));
 }
 
 /* ------------------------------------------------------------------ B: the address of a point */
@@ -154,8 +174,8 @@ function sceneB(t) {
     ctx.restore();
     if (la > 0) G.path(part(meridian(d[1], 0, d[0]), smooth(t, cue('b2', 0) + 0.5, 0.8)), C.a, 4.5);
     if (lo > 0) G.path(part(parallel(0, 0, d[1]), smooth(t, cue('b2', 1) + 0.5, 0.8)), C.c, 4.5);
-    grp(fade(t, cue('b2', 0) + 1.1, 0.4), () => { const q = G.P(d[0] * 0.5, d[1], 1); plate('קו רוחב', q.x + 16, q.y, C.a, 20, 'left'); });
-    grp(fade(t, cue('b2', 1) + 1.1, 0.4), () => { const q = G.P(0, d[1] * 0.5, 1); plate('קו אורך', q.x, q.y + 26, C.c, 20); });
+    grp(fade(t, cue('b2', 0) + 1.1, 0.4), () => { const q = G.P(d[0] * 0.5, d[1], 1); plate('latitude', q.x + 16, q.y, C.a, 20, 'left'); });
+    grp(fade(t, cue('b2', 1) + 1.1, 0.4), () => { const q = G.P(0, d[1] * 0.5, 1); plate('longitude', q.x, q.y + 26, C.c, 20); });
   });
   // the point (Cyprus, then Tel Aviv)
   const q = G.P(d[0], d[1], 1);
@@ -168,8 +188,8 @@ function sceneB(t) {
   if (t < b4 + 0.6) popAt(cp, cx0 + cw / 2, cy0 + 90, () => grp(outB, () => {
     line(HE ? cx0 : cx0 + cw, cy0 + 96, q.x + (HE ? 12 : -12), q.y, rgba(C.star, 0.6), 1.5, [4, 4]);
     card(cx0, cy0, cw, 180, C.hair2, 'f0');
-    lbl('כתובת', cx0 + cw / 2, cy0 + 36, C.text, 26);
-    const rows = [['קו רוחב', C.a, '32° צפון', cue('b2', 0), cue('b3', 0)], ['קו אורך', C.c, '35° מזרח', cue('b2', 1), cue('b3', 1)]];
+    lbl('address', cx0 + cw / 2, cy0 + 36, C.text, 26);
+    const rows = [[T('latitude'), C.a, T('32° north'), cue('b2', 0), cue('b3', 0)], [T('longitude'), C.c, T('35° east'), cue('b2', 1), cue('b3', 1)]];
     rows.forEach(([nm, col, val, tn, tv], i) => {
       const y = cy0 + 92 + i * 52, xr = HE ? cx0 + cw - 24 : cx0 + 24, xv = HE ? cx0 + 24 : cx0 + cw - 24;
       grp(0.35 + 0.65 * fade(t, tn, 0.4), () => text(nm, xr, y, fade(t, tn, 0.4) > 0.5 ? col : C.muted, F.UI(22, 700), AL('left')));
@@ -253,11 +273,11 @@ function sceneC(t) {
   });
   grp(fade(t, cue('c1', 1) - 0.1, 0.4) * fadeOut(t, cue('c2', 1), 0.4), () => {
     const m = G3.sub(ST.o, (uC(cue('c1', 0)) + uC(cue('c1', 1))) / 2), g = G.P(m[0], m[1], 1);
-    plate('עקבת הקרקע', g.x, g.y + 28, C.b, 21);
+    plate('ground track', g.x, g.y + 28, C.b, 21);
   });
   // c2: the Earth is held still
   const pc = pop(t, cue('c2', 0) - 0.05, 0.4);
-  popAt(pc, P.x, 56, () => grp(fadeOut(t, c3 + 0.2, 0.4), () => stateChip('כדור הארץ נעצר', P.x, 56, 'pause')));
+  popAt(pc, P.x, 56, () => grp(fadeOut(t, c3 + 0.2, 0.4), () => stateChip('Earth stopped', P.x, 56, 'pause')));
   // c3: the globe opens into the map (the globe stays); the real map takes over when the copy lands
   const t0 = cue('c3', 0) - 0.05, up = lin(t, t0, 1.5), landed = fade(t, t0 + 1.3, 0.4);
   let M = null;
@@ -271,8 +291,8 @@ function sceneC(t) {
       M.track(ST.pts, C.b, 3);
       if (hN > 0) grp(hN, () => M.track(ptsU(0, 180), C.star, 4.5));
       if (hS > 0) grp(hS, () => M.track(ptsU(180, 360), C.star, 4.5));
-      grp(hN, () => plate('צפונה מקו המשווה', M.X(50), M.Y(INC_ISS) - 26, C.star, 19));
-      grp(hS, () => plate('דרומה מקו המשווה', M.X(-130), M.Y(-INC_ISS) + 26, C.star, 19));
+      grp(hN, () => plate('north of the equator', M.X(50), M.Y(INC_ISS) - 26, C.star, 19));
+      grp(hS, () => plate('south of the equator', M.X(-130), M.Y(-INC_ISS) + 26, C.star, 19));
     });
     // [גל]: three matching points on the circle and on the wave
     const cn = fade(t, cue('c3', 1) - 0.1, 0.3) * fadeOut(t, S('c4') + 0.4, 0.5);
@@ -288,8 +308,8 @@ function sceneC(t) {
       const g = G.P(q[0], q[1], 1); if (g.z >= 0) subDot(g.x, g.y);
       subDot(M.X(q[1]), M.Y(q[0]));
       const top = [M.X(50), M.Y(INC_ISS)];
-      grp(fade(t, cue('c5', 0) + 3.0, 0.4), () => { line(top[0], MAPC.y - 10, top[0], top[1] - 14, rgba(C.star, 0.6), 1.2, [3, 4]); plate('הנקודה הצפונית ביותר', top[0], MAPC.y - 28, C.star, 20); });
-      grp(fade(t, cue('c5', 1) - 0.1, 0.3), () => { arrowP(top[0] + 12, top[1], top[0] + 86, top[1], smooth(t, cue('c5', 1) - 0.1, 0.5), C.text, 3); plate('מזרחה', top[0] + 96, top[1], C.text, 20, 'left'); });
+      grp(fade(t, cue('c5', 0) + 3.0, 0.4), () => { line(top[0], MAPC.y - 10, top[0], top[1] - 14, rgba(C.star, 0.6), 1.2, [3, 4]); plate('northernmost point', top[0], MAPC.y - 28, C.star, 20); });
+      grp(fade(t, cue('c5', 1) - 0.1, 0.3), () => { arrowP(top[0] + 12, top[1], top[0] + 86, top[1], smooth(t, cue('c5', 1) - 0.1, 0.5), C.text, 3); plate('due east', top[0] + 96, top[1], C.text, 20, 'left'); });
     });
   }
 }
@@ -310,13 +330,13 @@ function sideD(t) {               // d1: the two planes seen edge-on
   earth(cx, cy, R);
   line(cx - L * k1, cy, cx + L * k1, cy, C.ink2, 2);
   grp(k2, () => line(cx, cy, cx + L * ux * k2, cy + L * uy * k2, C.you, 2.4));
-  grp(fade(t, S('d1') + 0.6, 0.4), () => lbl('מישור קו המשווה', cx + L, cy + 26, C.ink2, 19, 'right'));
-  grp(fade(t, S('d1') + 1.6, 0.4), () => lbl('מישור המסלול', cx + L * ux + 16, cy + L * uy + 4, C.you, 19, 'left'));
+  grp(fade(t, S('d1') + 0.6, 0.4), () => lbl('equatorial plane', cx + L, cy + 26, C.ink2, 19, 'right'));
+  grp(fade(t, S('d1') + 1.6, 0.4), () => lbl('orbital plane', cx + L * ux + 16, cy + L * uy + 4, C.you, 19, 'left'));
   // the satellite goes round, seen edge-on: back and forth along the line, hidden behind the Earth
   const ph = (t - S('d1')) * 1.1, sx = 290 * Math.cos(ph), depth = Math.sin(ph);
   if (!(Math.abs(sx) < R && depth < 0)) grp(fade(t, S('d1') + 1.6, 0.4), () => sat(cx + sx * ux, cy + sx * uy, 1));
   const ap = smooth(t, cue('d1', 0) - 0.1, 0.8);
-  grp(ap, () => { angleArc(cx, cy, 100, Math.PI / 2, Math.PI / 2 - i, C.star, ap); const q = on(cx, cy, 128, 90 - INC_ISS / 2); plate('נטייה', q[0] + 4, q[1], C.star, 22, 'left'); });
+  grp(ap, () => { angleArc(cx, cy, 100, Math.PI / 2, Math.PI / 2 - i, C.star, ap); const q = on(cx, cy, 128, 90 - INC_ISS / 2); plate('inclination', q[0] + 4, q[1], C.star, 22, 'left'); });
 }
 function mapD(t) {
   const d2 = S('d2'), inc = incD(t), r = reachD(inc), st = stillTrack(Math.min(inc, 179.9), -90);
@@ -340,22 +360,22 @@ function mapD(t) {
   if (lp > 0) {
     const pulse = window01(t, cue('d7', 0) - 0.1, cue('d7', 0) + 1.4, 0.2, 0.5);
     grp(lp, () => { latLine(M, r, null, mix(C.a, C.text, pulse), 'right'); latLine(M, -r, null, mix(C.a, C.text, pulse), 'right'); });
-    const xr = MD.x + MD.w - 10;
-    grp(lp * fadeOut(t, cue('d3', 0) - 0.3, 0.3), () => plate('קו הרוחב הגבוה ביותר = הנטייה', xr, M.Y(r) - 17, C.a, 18, 'right'));
-    grp(fade(t, cue('d3', 0) - 0.1, 0.4) * fadeOut(t, S('d5'), 0.3), () => { plate(fmtInc(r) + '° צפון', xr, M.Y(r) - 17, C.a, 18, 'right'); plate(fmtInc(r) + '° דרום', xr, M.Y(-r) + 17, C.a, 18, 'right'); });
-    grp(fade(t, cue('d7', 0) - 0.1, 0.4), () => { plate(fmtInc(r) + '° צפון', xr, M.Y(r) - 17, C.text, 18, 'right'); plate(fmtInc(r) + '° דרום', xr, M.Y(-r) + 17, C.text, 18, 'right'); });
+    const xr = HE ? MD.x + MD.w - 10 : MD.x + 10, al = AL('left');     // the labels sit at the reading side of the map
+    grp(lp * fadeOut(t, cue('d3', 0) - 0.3, 0.3), () => plate('highest latitude = inclination', xr, M.Y(r) - 17, C.a, 18, al));
+    grp(fade(t, cue('d3', 0) - 0.1, 0.4) * fadeOut(t, S('d5'), 0.3), () => { plate(latLbl(r, 1), xr, M.Y(r) - 17, C.a, 18, al); plate(latLbl(r, -1), xr, M.Y(-r) + 17, C.a, 18, al); });
+    grp(fade(t, cue('d7', 0) - 0.1, 0.4), () => { plate(latLbl(r, 1), xr, M.Y(r) - 17, C.text, 18, al); plate(latLbl(r, -1), xr, M.Y(-r) + 17, C.text, 18, al); });
   }
   // d4: London on the edge, Oslo outside
   grp(fade(t, cue('d4', 0) - 0.1, 0.35) * fadeOut(t, S('d5') + 0.2, 0.4), () => cityDot(M, 'london', 'left'));
   grp(fade(t, cue('d4', 1) - 0.1, 0.35) * fadeOut(t, S('d5') + 0.2, 0.4), () => cityDot(M, 'oslo', 'right'));
   // the inclination chip, on the reading side
   grp(fade(t, S('d3') + 0.2, 0.4), () => {
-    const s = t < S('d5') ? 'תחנת החלל · 51.6°' : 'נטייה · ' + fmtInc(inc) + '°';
+    const s = t < S('d5') ? T('space station · 51.6°') : T('inclination') + ' · ' + fmtInc(inc) + '°';
     chip(s, HE ? MD.x + MD.w - 12 : MD.x + 12, MD.y + 34, C.star, HE ? 'right' : 'left');
   });
   // labels of d5 and d6, low in the middle
-  grp(fade(t, cue('d5', 1) + 1.5, 0.4) * fadeOut(t, S('d6') + 0.3, 0.3), () => plate('מסלול קוטבי', 640, 522, C.text, 22));
-  grp(fade(t, cue('d6', 2) - 0.1, 0.4), () => plate('מסלול נסוג', 640, 522, C.text, 22));
+  grp(fade(t, cue('d5', 1) + 1.5, 0.4) * fadeOut(t, S('d6') + 0.3, 0.3), () => plate('polar orbit', 640, 522, C.text, 22));
+  grp(fade(t, cue('d6', 2) - 0.1, 0.4), () => plate('retrograde orbit', 640, 522, C.text, 22));
   // d7: 180° − 120° = 60°
   grp(fade(t, cue('d7', 0) + 0.1, 0.4), () => formulaCard(['180°', '−', '120°', '=', '60°'], 640, 114, 32, C.text));
 }
@@ -393,9 +413,9 @@ function iconBand(x, y, k) {
 function sceneE(t) {
   const e5 = S('e5');
   const items = [
-    (x, y) => { itemText('נדיר: מהלוויין ישר למטה', x, y - 20, C.text, 30); itemText('זניט: מהצופה ישר למעלה', x, y + 24, C.ink2, 26); iconNadir(X(1130), y, t - S('e2')); },
-    (x, y) => { itemText('עקבת הקרקע: עיגול נטוי על הכדור', x, y - 20, C.text, 30); itemText('וגל על המפה השטוחה', x, y + 24, C.ink2, 26); iconTrack(X(1130), y, t - S('e3')); },
-    (x, y) => { itemText('הנטייה = קו הרוחב הגבוה ביותר', x, y - 20, C.text, 30); itemText('במסלול נסוג: 180° פחות הנטייה', x, y + 24, C.ink2, 26); iconBand(X(1130), y, t - S('e4')); }
+    (x, y) => { itemText('nadir: straight down from the satellite', x, y - 20, C.text, 30); itemText('zenith: straight up from the observer', x, y + 24, C.ink2, 26); iconNadir(X(1130), y, t - S('e2')); },
+    (x, y) => { itemText('ground track: a tilted circle on the globe', x, y - 20, C.text, 30); itemText('and a wave on the flat map', x, y + 24, C.ink2, 26); iconTrack(X(1130), y, t - S('e3')); },
+    (x, y) => { itemText('inclination = highest latitude', x, y - 20, C.text, 30); itemText('retrograde orbit: 180° minus the inclination', x, y + 24, C.ink2, 26); iconBand(X(1130), y, t - S('e4')); }
   ];
   takeaways(t, S('e1') + 0.1, e5 + 0.2, items, [S('e2') + 0.1, S('e3') + 0.1, S('e4') + 0.1]);
   if (t < e5 - 0.2) return;
@@ -409,21 +429,21 @@ function sceneE(t) {
     const u = (t - e5) * 40, ring = { T: 360, inc: INC_ISS, lon0: node, rot: 0 }, s = G3.sub(ring, u);
     satOn(G, s[0], s[1], 1.16);
     const k = cue('e5', 0) - 0.05;
-    if (t < k + 0.2) grp(fadeOut(t, k, 0.3), () => stateChip('כדור הארץ נעצר', 640, 56, 'pause'));
+    if (t < k + 0.2) grp(fadeOut(t, k, 0.3), () => stateChip('Earth stopped', 640, 56, 'pause'));
     const pp = pop(t, k, 0.4);
-    popAt(pp, 640, 56, () => stateChip('כדור הארץ מסתובב', 640, 56, 'play', C.c));
+    popAt(pp, 640, 56, () => stateChip('Earth turning', 640, 56, 'play', C.c));
     grp(fade(t, k + 0.5, 0.4), () => qmark(842, 236, 96));
-    nextUp(t, cue('e5', 1) - 0.1, 'הנושא הבא', 'סיבוב כדור הארץ והזזת העקבה', 486);
+    nextUp(t, cue('e5', 1) - 0.1, 'NEXT TOPIC', "The Earth's rotation and the shift of the track", 486);
   });
 }
 
 /* ------------------------------------------------------------------ timeline of the scenes */
 const VIDEO = makeVideo({
   init: function () {
-    TAGS.push([S('a1') + 0.3, S('T1'), ['לא בקנה מידה']]);
-    TAGS.push([S('c1') + 0.3, cue('c3', 0), ['לא בקנה מידה']]);
-    TAGS.push([S('d1') + 0.3, S('d2') - 0.2, ['לא בקנה מידה']]);
-    TAGS.push([S('e5') + 0.4, DUR, ['לא בקנה מידה']]);
+    TAGS.push([S('a1') + 0.3, S('T1'), ['not to scale']]);
+    TAGS.push([S('c1') + 0.3, cue('c3', 0), ['not to scale']]);
+    TAGS.push([S('d1') + 0.3, S('d2') - 0.2, ['not to scale']]);
+    TAGS.push([S('e5') + 0.4, DUR, ['not to scale']]);
   },
   scenes: function (t) {
     if (t < S('a1') + 0.2) sceneS(t);

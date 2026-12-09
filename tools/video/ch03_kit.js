@@ -1,9 +1,16 @@
-/* Chapter 3 videos (Hebrew only): the shared kit. Loaded after core.js, ch01_kit.js and the chapter library
+/* Chapter 3 videos (English and Hebrew): the shared kit. Loaded after core.js, ch01_kit.js and the chapter library
    courses/apollo/chapters/03-ground-track-and-passes/sims/00-shared.js (window.ApolloCh3, aliased G3 here; never K, which is
    core's render scale), and before a video's scene file (ch03_opening.js, ch03_t1.js ...). Classic script: the scene file sees
    everything declared here. All drawing is in the 1280 x 720 design space of core.js; the caption band takes y = 614 to 702, so
    pictures stay above y = 600. Diagrams (map, globe, sky, side views, time axes) are never mirrored; reading-order layouts use
    X() / RX() / AL(). Colours per concept follow plan.md section 2 (CC below). Angles in degrees unless a name says rad.
+   LANGUAGE: the timeline's lang picks every word on screen. Strings are written in English and passed through T(); their Hebrew
+   is in DICT (the kit's own strings in the block below, a scene's strings in an Object.assign(DICT, {...}) at the top of the
+   scene file; English terms: plan.md section 8.3). Every kit helper that draws a label it is given (lbl, plate, wordFormula,
+   cityDot, latLine, pinMark, lapBar, brace, vbrace, plotFrame, clockChip, lamp, stateChip, softwareWindow, passTable, stepList)
+   passes it through T() itself, so a caller may give the English string or T(English): both come out right (T of a Hebrew string
+   is the string). Never call T(), X() or HE at file load time: the language is set in init. Reading-order helpers lay out from
+   the reading start (wordFormula left to right in English, right to left in Hebrew; stateChip and clockChip put their icon first).
 
    CONSTANTS
      G3            the chapter library (ApolloCh3): G3.sub, G3.lam, G3.elev, G3.range, G3.scan, G3.capPts, G3.map, G3.globe ...
@@ -11,17 +18,18 @@
      KM_DEG        km of ground per degree of a great circle (111.19)
      LAM0, LAM5    Earth central angle (rad) of the station's footprint at 0° and at 5° minimum elevation (2,252 km, 1,761 km)
      HERE          [32, 35]: the observer / ground station of the chapter (32° N, 35° E)
-     CITY          the seven civil places of the chapter: key -> [lat, lon, Hebrew name]
+     CITY          the seven civil places of the chapter: key -> [lat, lon, English name] (T(CITY[key][2]) is the name on screen)
      CC            colour per concept: sat, ring, track, nadir, zenith, station, view, foot, horizon, cmd, image, shadow, day, sun, slant
      RHO_RING      orbit radius of the globe pictures, in Earth radii (not to scale)
    TEXT
-     lbl(s, x, y, col, size, align, weight)      a label in Noto Sans Hebrew (size px, default 22 / 700)
+     lbl(s, x, y, col, size, align, weight)      a label in Noto Sans Hebrew (size px, default 22 / 700); returns its width
      plate(s, x, y, col, size, align)            a label on a dark plate (readable over a map or lines)
-     ltr(s)                                      wraps s in a left-to-right isolate (for "+⅓°" and the like inside Hebrew text)
+     ltr(s)                                      wraps s in a left-to-right isolate (for "+⅓°" and the like inside Hebrew text; use it in DICT values)
      RLM                                         put it after a Latin word that a number follows in Hebrew text ('GPS' + RLM + ' · 20,200 ק״מ'),
-                                                 or the number sticks to the Latin word and the unit ends up beside it
-     wordFormula(items, x, y, sz, col, align)    a formula in Hebrew words, items in reading order (the first on the right): Hebrew words, numbers
-                                                 ('360°'), operators ('=' '×' '÷' '−' '+'), fractions ['/', 'זמן המחזור', 'היממה הכוכבית'];
+                                                 or the number sticks to the Latin word and the unit ends up beside it (in DICT values)
+     wordFormula(items, x, y, sz, col, align)    a formula in words, items in reading order (the first on the left in English, on the right in
+                                                 Hebrew): words (English, through T()), numbers ('360°'), operators ('=' '×' '÷' '−' '+'),
+                                                 fractions ['/', 'orbital period', 'sidereal day'];
                                                  an item may be {v: item, a: alpha, col}; align 'center' | 'right' | 'left'; returns {x, w, up, dn}
                                                  (the width counts every item, so items can appear one by one without the formula moving)
      wordFormulaCard(items, x, y, sz, col, a)    the same, centred on (x, y), on a card; returns {w, h} of the card
@@ -44,7 +52,7 @@
      trackOn(M, o, t0, t1, p, col, w, dash)      the fraction p of a track between two times; returns the last point [lat, lon]
      lapBadge(M, o, n, col, a, lit)              a numbered badge at the n-th northbound equator crossing (n = 0 for the first)
      latBand(M, lat, col, a) · latLine(M, lat, label, col, side, a) · hatchBeyond(M, lat, col, a)   the band ±lat, a dashed parallel, a hatch outside ±lat
-     cityDot(MG, key, side, a, col)              a city dot with its Hebrew label, on a map M or a globe G; side 'left' | 'right'
+     cityDot(MG, key, side, a, col)              a city dot with its name, on a map M or a globe G; side 'left' | 'right' | 'none'
      subDot(x, y, a) · pinMark(x, y, col, label, a)      the sub-satellite point (gold dot, thin ring); a map pin
      arrowHeads(M, pts, col, n, s)               small arrowheads along a track, in its direction of travel
    GLOBE (orthographic, the same coastline)
@@ -87,10 +95,14 @@
      dish(x, y, s, ang, col) · packet(x, y, col, s) · coneOfView(x, y, xa, ya, xb, yb, col, a) · cameraFrame(x, y, s, a, flash)
      targetMark(x, y, s, col) · turntable(cx, cy, r, ang) · pen(x, y, ang, s) · clockChip(label, x, y, col, anchor) · clockFace(x, y, r, f, col)
      battery(x, y, level, s) · thermo(x, y, level, s) · lamp(x, y, on, label) · memoryIcon(x, y, level) · signalBars(x, y, n, s)
-     lockIcon(x, y, s, col) · stateChip(label, x, y, kind) ('pause' | 'play') · qmark(x, y, size, col) · brightStar(x, y, r, a)
+     lockIcon(x, y, s, col) · stateChip(label, x, y, kind, col) ('pause' | 'play', icon first) · qmark(x, y, size, col) · brightStar(x, y, r, a)
    LISTS AND WINDOWS
      stepList(t, o)               numbered rows in reading order, each waiting / on / done (opening D, summary)
      softwareWindow(x, y, w, h, title, a) · passTable(x, y, cols, rows, p, o)
+   CARDS
+     topicTitleFit(t, t0, t1, kick, title, sub)  topicTitle() of ch01_kit.js (same arguments, English strings), but the title is set smaller
+                                                 and the question on two lines when they are too wide (the English ones often are);
+                                                 when both fit it is topicTitle() itself, so the Hebrew card is unchanged
 */
 'use strict';
 const G3 = window.ApolloCh3;
@@ -99,16 +111,22 @@ const KM_DEG = 2 * Math.PI * RE / 360;
 const LAM0 = G3.lam(420, 0), LAM5 = G3.lam(420, 5);
 const HERE = [32, 35];
 const CITY = {
-  telaviv: [32.08, 34.78, 'תל אביב'], rome: [41.90, 12.50, 'רומא'], madrid: [40.42, -3.70, 'מדריד'], milan: [45.46, 9.19, 'מילאנו'],
-  london: [51.51, -0.13, 'לונדון'], oslo: [59.91, 10.75, 'אוסלו'], cyprus: [35.17, 33.36, 'קפריסין']
+  telaviv: [32.08, 34.78, 'Tel Aviv'], rome: [41.90, 12.50, 'Rome'], madrid: [40.42, -3.70, 'Madrid'], milan: [45.46, 9.19, 'Milan'],
+  london: [51.51, -0.13, 'London'], oslo: [59.91, 10.75, 'Oslo'], cyprus: [35.17, 33.36, 'Cyprus']
 };
+Object.assign(DICT, {      // the kit's own strings (a scene file adds its own block)
+  'Tel Aviv': 'תל אביב', 'Rome': 'רומא', 'Madrid': 'מדריד', 'Milan': 'מילאנו', 'London': 'לונדון', 'Oslo': 'אוסלו', 'Cyprus': 'קפריסין',
+  'southwest': 'דרום-מערב', 'west': 'מערב', 'northwest': 'צפון-מערב', 'north': 'צפון', 'northeast': 'צפון-מזרח',
+  'N': 'צ', 'S': 'ד', 'E': 'מז', 'W': 'מע'
+});
 const CC = { sat: C.you, ring: C.you, track: C.b, nadir: C.a, zenith: C.c, station: C.c, view: C.b, foot: C.you, horizon: C.d,
   cmd: C.a, image: C.b, shadow: C.e, day: C.b, sun: C.star, slant: C.text };
 const RHO_RING = 1.16;
 
 /* ------------------------------------------------------------------ text */
-function lbl(s, x, y, col, size, align, weight) { text(s, x, y, col || C.text, F.UI(size || 22, weight || 700), align || 'center'); return measure(s, F.UI(size || 22, weight || 700)); }
+function lbl(s, x, y, col, size, align, weight) { s = T(s); text(s, x, y, col || C.text, F.UI(size || 22, weight || 700), align || 'center'); return measure(s, F.UI(size || 22, weight || 700)); }
 function plate(s, x, y, col, size, align) {
+  s = T(s);
   const f = F.UI(size || 18, 700), w = measure(s, f), h = (size || 18) * 1.5;
   const x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
   ctx.save(); ctx.fillStyle = rgba(C.sky, 0.78); rrect(x0 - 7, y - h / 2, w + 14, h, 6); ctx.fill(); ctx.restore();
@@ -125,7 +143,8 @@ function wfBox(n, sz) {
       line(x + sz * 0.12, y, x + w - sz * 0.12, y, col, Math.max(1.6, sz * 0.05));
     } };
   }
-  const op = /^[=×÷−+≈·]$/.test(n), font = op ? FX_R(sz) : HEB.test(n) ? F.UI(sz, 600) : F.SN(sz), px = op ? sz * 0.32 : sz * 0.06;
+  n = T(n);
+  const op = /^[=×÷−+≈·]$/.test(n), font = op ? FX_R(sz) : /[A-Za-z\u0590-\u05ff]/.test(n) ? F.UI(sz, 600) : F.SN(sz), px = op ? sz * 0.32 : sz * 0.06;
   const w = measure(n, font) + 2 * px;
   return { w: w, up: sz * 0.62, dn: sz * 0.5, draw: (x, y, col) => text(n, x + w / 2, y + (op ? -sz * 0.04 : 0), col, font) };
 }
@@ -293,7 +312,7 @@ function cityDot(MG, key, side, a, col) {
   if (!q.vis) return q;
   grp(a === undefined ? 1 : a, () => {
     dot(q.x, q.y, 4.5, col || C.text); circle(q.x, q.y, 7, rgba(C.sky, 0.8), 1.5);
-    if (side !== 'none') plate(c[2], side === 'left' ? q.x - 12 : q.x + 12, q.y, col || C.text, 17, side === 'left' ? 'right' : 'left');
+    if (side !== 'none') plate(T(c[2]), side === 'left' ? q.x - 12 : q.x + 12, q.y, col || C.text, 17, side === 'left' ? 'right' : 'left');
   });
   return q;
 }
@@ -473,7 +492,7 @@ function skyP(az, el) {             // stereographic, centred on the north-west 
   const x = Math.cos(e) * Math.sin(a), y = Math.sin(e), z = Math.cos(e) * Math.cos(a), k = 1 / (1 + z);
   return [SKY.cx + SKY.f2 * x * k, SKY.cy - SKY.f2 * y * k];
 }
-const COMPASS = [[225, 'דרום-מערב'], [270, 'מערב'], [315, 'צפון-מערב'], [360, 'צפון'], [405, 'צפון-מזרח']];
+const COMPASS = [[225, 'southwest'], [270, 'west'], [315, 'northwest'], [360, 'north'], [405, 'northeast']];
 function skyPanorama(t, o) {
   o = o || {};
   const y = SKY.cy, dusk = o.dusk || 0, glow = o.glow === undefined ? 0.6 : o.glow;
@@ -501,7 +520,7 @@ function skyPanorama(t, o) {
   COMPASS.forEach(([az, nm]) => {
     const p = skyP(az, 0);
     line(p[0], y + 4, p[0], y + 14, C.muted, 1.5);
-    text(nm, p[0], y + 30, C.muted, F.SMALL, 'center');
+    text(T(nm), p[0], y + 30, C.muted, F.SMALL, 'center');
   });
 }
 function skyPrep(P) {
@@ -537,8 +556,8 @@ function skyDome(cx, cy, r, maskDeg, a) {       // from skyDisc in sims/topic-04
     ctx.strokeStyle = C.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
     ctx.restore();
     dot(cx, cy, 3.5, C.c);
-    text('צ', cx, cy - r - 16, C.muted, F.UI(18, 700)); text('ד', cx, cy + r + 16, C.muted, F.UI(18, 700));
-    text('מז', cx + r + 18, cy, C.muted, F.UI(18, 700)); text('מע', cx - r - 18, cy, C.muted, F.UI(18, 700));
+    text(T('N'), cx, cy - r - 16, C.muted, F.UI(18, 700)); text(T('S'), cx, cy + r + 16, C.muted, F.UI(18, 700));
+    text(T('E'), cx + r + 18, cy, C.muted, F.UI(18, 700)); text(T('W'), cx - r - 18, cy, C.muted, F.UI(18, 700));
     text('30°', cx + 5, cy - r * 2 / 3 - 9, C.muted, F.SN(12), 'left'); text('60°', cx + 5, cy - r / 3 - 9, C.muted, F.SN(12), 'left');
   });
 }
@@ -568,8 +587,8 @@ function lapBar(x, y, w, parts, o) {     // parts: [{f0, f1, col, label}] as fra
     parts.forEach((q) => { if (q.f1 > q.f0) { ctx.fillStyle = q.col; ctx.fillRect(x + q.f0 * w, y - h / 2, (q.f1 - q.f0) * w, h); } });
     ctx.restore();
     ctx.save(); rrect(x, y - h / 2, w, h, 6); ctx.strokeStyle = C.hair2; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
-    parts.forEach((q) => { if (q.label && q.f1 > q.f0) text(q.label, x + (q.f0 + q.f1) / 2 * w, y + h / 2 + 18, q.col, F.UI(18, 700)); });
-    if (o.total) text(o.total, x + w / 2, y - h / 2 - 16, C.ink2, F.UI(18, 700));
+    parts.forEach((q) => { if (q.label && q.f1 > q.f0) text(T(q.label), x + (q.f0 + q.f1) / 2 * w, y + h / 2 + 18, q.col, F.UI(18, 700)); });
+    if (o.total) text(T(o.total), x + w / 2, y - h / 2 - 16, C.ink2, F.UI(18, 700));
   });
 }
 function dayStrip(x, y, w, h, passes, o) {    // passes: [{t0, t1}] seconds from 0:00; o: {n (ticks shown), col, a, hours, minW, lit: [0..1 per tick], q (question marks), bg}
@@ -598,7 +617,7 @@ function brace(x0, x1, y, label, col, down, a) {    // a curly brace over the sp
     ctx.save(); ctx.strokeStyle = col || C.text; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
     ctx.moveTo(x0, y); ctx.quadraticCurveTo(x0, y - d, x0 + 8, y - d); ctx.lineTo(m - 8, y - d); ctx.quadraticCurveTo(m, y - d, m, y - 2 * d);
     ctx.quadraticCurveTo(m, y - d, m + 8, y - d); ctx.lineTo(x1 - 8, y - d); ctx.quadraticCurveTo(x1, y - d, x1, y); ctx.stroke(); ctx.restore();
-    if (label) text(label, m, y - 2 * d - 15 * s, col || C.text, F.UI(19, 700));
+    if (label) text(T(label), m, y - 2 * d - 15 * s, col || C.text, F.UI(19, 700));
   });
 }
 function vbrace(x, y0, y1, label, col, side, a) {   // a vertical curly brace at x over y0..y1; its tip and label on the side 'left' (default) or 'right'
@@ -607,7 +626,7 @@ function vbrace(x, y0, y1, label, col, side, a) {   // a vertical curly brace at
     ctx.save(); ctx.strokeStyle = col || C.text; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
     ctx.moveTo(x, y0); ctx.quadraticCurveTo(x + d, y0, x + d, y0 + 8); ctx.lineTo(x + d, m - 8); ctx.quadraticCurveTo(x + d, m, x + 2 * d, m);
     ctx.quadraticCurveTo(x + d, m, x + d, m + 8); ctx.lineTo(x + d, y1 - 8); ctx.quadraticCurveTo(x + d, y1, x, y1); ctx.stroke(); ctx.restore();
-    if (label) text(label, x + 2 * d + 10 * s, m + 1, col || C.text, F.SN(30), s > 0 ? 'left' : 'right');
+    if (label) text(T(label), x + 2 * d + 10 * s, m + 1, col || C.text, F.SN(30), s > 0 ? 'left' : 'right');
   });
 }
 function plotFrame(x, y, w, h, o) {      // o: {x0, x1, y0, y1, xl, yl, xt: [ticks], yt: [ticks], fmtX, fmtY, a}
@@ -616,8 +635,8 @@ function plotFrame(x, y, w, h, o) {      // o: {x0, x1, y0, y1, xl, yl, xt: [tic
     line(x, y + h, x + w, y + h, C.ink2, 1.5); line(x, y, x, y + h, C.ink2, 1.5);
     (o.xt || []).forEach((v) => { line(X(v), y + h, X(v), y + h + 5, C.ink2, 1.2); text(o.fmtX ? o.fmtX(v) : String(v), X(v), y + h + 17, C.muted, F.SN(13)); });
     (o.yt || []).forEach((v) => { line(x - 5, Y(v), x, Y(v), C.ink2, 1.2); line(x, Y(v), x + w, Y(v), 'rgba(255,255,255,0.06)', 1); text(o.fmtY ? o.fmtY(v) : String(v), x - 9, Y(v), C.muted, F.SN(13), 'right'); });
-    if (o.xl) text(o.xl, x + w / 2, y + h + 40, C.ink2, F.UI(17, 700));
-    if (o.yl) text(o.yl, x, y - 18, C.ink2, F.UI(17, 700), 'left');
+    if (o.xl) text(T(o.xl), x + w / 2, y + h + 40, C.ink2, F.UI(17, 700));
+    if (o.yl) text(T(o.yl), x, y - 18, C.ink2, F.UI(17, 700), 'left');
   });
   return { X: X, Y: Y };
 }
@@ -756,7 +775,8 @@ function clockFace(x, y, r, f, col) {    // f = the hand's fraction of a turn (0
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; line(x + Math.sin(a) * r * 0.78, y - Math.cos(a) * r * 0.78, x + Math.sin(a) * r * 0.9, y - Math.cos(a) * r * 0.9, C.muted, 1.4); }
   const a = 2 * Math.PI * f; line(x, y, x + Math.sin(a) * r * 0.72, y - Math.cos(a) * r * 0.72, col || C.text, 3); dot(x, y, 3, col || C.text);
 }
-function clockChip(label, x, y, col, anchor) {   // a pill with a small clock and a label; anchor as chip()
+function clockChip(label, x, y, col, anchor) {   // a pill with a small clock and a label; anchor as chip(); the clock is on the label's reading start
+  label = T(label);
   const f = F.SN(24), tw = measure(label, f), w = tw + 62, h = 44, x0 = anchor === 'right' ? x - w : anchor === 'left' ? x : x - w / 2;
   ctx.save(); rrect(x0, y - h / 2, w, h, 999); ctx.fillStyle = hx(C.panel, 'e6'); ctx.fill(); ctx.strokeStyle = C.hair2; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
   const cxk = HEB.test(label) ? x0 + w - 24 : x0 + 24;
@@ -780,7 +800,7 @@ function lamp(x, y, on, label) {         // on: 0..1
   if (on > 0) { const g = ctx.createRadialGradient(x, y, 0, x, y, 34); g.addColorStop(0, rgba(C.starHot, 0.7 * on)); g.addColorStop(1, rgba(C.star, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 34, 0, 2 * Math.PI); ctx.fill(); }
   dot(x, y, 13, mix(C.panel3, C.starHot, on)); circle(x, y, 13, C.ink2, 2);
   ctx.fillStyle = C.ink2; ctx.fillRect(x - 6, y + 13, 12, 8);
-  if (label) text(label, x, y + 40, mix(C.muted, C.text, on), F.UI(18, 700));
+  if (label) text(T(label), x, y + 40, mix(C.muted, C.text, on), F.UI(18, 700));
 }
 function memoryIcon(x, y, level) {       // a memory chip that fills up
   ctx.save(); rrect(x - 22, y - 16, 44, 32, 4); ctx.fillStyle = C.panel3; ctx.fill(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
@@ -796,20 +816,35 @@ function lockIcon(x, y, s, col) {
   ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.6 * s; ctx.beginPath(); ctx.arc(x, y - 6 * s, 7 * s, Math.PI, 0); ctx.lineTo(x + 7 * s, y); ctx.moveTo(x - 7 * s, y - 6 * s); ctx.lineTo(x - 7 * s, y); ctx.stroke(); ctx.restore();
   ctx.save(); rrect(x - 11 * s, y - 1 * s, 22 * s, 17 * s, 3 * s); ctx.fillStyle = col; ctx.fill(); ctx.restore(); dot(x, y + 7 * s, 2.4 * s, C.sky);
 }
-function stateChip(label, x, y, kind, col) {   // a pill with a pause (two bars) or play (triangle) icon, centred on (x, y)
+function stateChip(label, x, y, kind, col) {   // a pill with a pause (two bars) or play (triangle) icon at its reading start, centred on (x, y)
+  label = T(label);
   const f = F.UI(22, 700), w = measure(label, f) + 72, h = 46, x0 = x - w / 2;
   col = col || C.star;
   ctx.save(); rrect(x0, y - h / 2, w, h, 999); ctx.fillStyle = hx(C.panel, 'e6'); ctx.fill(); ctx.strokeStyle = hx(col, '88'); ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
-  const ix = x0 + w - 28;
+  const ix = HE ? x0 + w - 28 : x0 + 28;
   if (kind === 'play') tri([ix - 7, y - 10], [ix - 7, y + 10], [ix + 10, y], col, null);
   else { ctx.fillStyle = col; ctx.fillRect(ix - 8, y - 10, 6, 20); ctx.fillRect(ix + 2, y - 10, 6, 20); }
-  text(label, x0 + (w - 44) / 2 + 4, y + 1, C.text, f);
+  text(label, HE ? x0 + (w - 44) / 2 + 4 : x0 + 44 + (w - 44) / 2 - 4, y + 1, C.text, f);
 }
 function qmark(x, y, size, col) { text('?', x, y, col || C.star, F.DISP(size || 120)); }
 function brightStar(x, y, r, a) {
   grp(a === undefined ? 1 : a, () => {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4); g.addColorStop(0, rgba(C.starHot, 0.7)); g.addColorStop(1, rgba(C.starHot, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, 2 * Math.PI); ctx.fill();
     star5(x, y, r * 1.6, C.starHot);
+  });
+}
+
+/* ------------------------------------------------------------------ cards */
+function topicTitleFit(t, t0, t1, kick, title, sub) {
+  const tt = T(title), ss = T(sub), tw = measure(tt, F.DISP(108)), sl = fitLines(ss, F.UI(30, 600), 1100);
+  if (tw <= 1120 && sl.length === 1) { topicTitle(t, t0, t1, kick, title, sub); return; }
+  const tf = Math.min(108, Math.floor(108 * 1120 / tw));
+  grp(window01(t, t0, t1, 0.7, 0.5), () => {
+    kicker(T(kick), 640, 232, C.a);
+    text(tt, 640, 316, C.text, F.DISP(tf));
+    const p = smooth(t, t0 + 0.5, 1.3), x0 = X(452), x1 = X(828);
+    if (p > 0) arrow(x0, 386, x0 + (x1 - x0) * p, 386, C.star, 3);
+    sl.forEach((q, i) => text(q, 640, 446 + 40 * i, C.ink2, F.UI(30, 600)));
   });
 }
 
@@ -824,7 +859,7 @@ function stepList(t, o) {
     grp(ap, () => {
       const nc = on ? C.star : done ? C.ok : C.muted;
       circle(o.x, y, rr, nc, 2); text(String(i + 1), o.x, y + 1, nc, F.SN(Math.round(rr * 1.05)));
-      if (it.text) grp(it.textA === undefined ? 1 : it.textA, () => text(it.text, o.tx, y + 1, on ? C.text : done ? C.ink2 : C.muted, F.UI(size, on ? 700 : 600), AL('left')));
+      if (it.text) grp(it.textA === undefined ? 1 : it.textA, () => text(T(it.text), o.tx, y + 1, on ? C.text : done ? C.ink2 : C.muted, F.UI(size, on ? 700 : 600), AL('left')));
       if (done && o.checks !== false) checkMark(o.x + (HE ? -rr - 16 : rr + 16), y - rr + 2, 0.8, C.ok);
       if (it.icon) it.icon(o.ix, y);
     });
@@ -835,7 +870,7 @@ function softwareWindow(x, y, w, h, title, a) {
     card(x, y, w, h, C.hair2, 'f2');
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, 44, [16, 16, 0, 0]); ctx.fillStyle = hx(C.panel3, 'ff'); ctx.fill(); ctx.restore();
     [0, 1, 2].forEach((k) => dot(HE ? x + 24 + k * 20 : x + w - 24 - k * 20, y + 22, 5.5, [C.d, C.star, C.ok][k]));
-    if (title) text(title, HE ? x + w - 24 : x + 24, y + 23, C.text, F.UI(20, 700), HE ? 'right' : 'left');
+    if (title) text(T(title), HE ? x + w - 24 : x + 24, y + 23, C.text, F.UI(20, 700), HE ? 'right' : 'left');
   });
 }
 // cols: [{label, w}] in reading order; rows: [[cell, ...]]; p: rows printed (0..1); o: {rh, hl: (i) => colour or null, size}
@@ -843,7 +878,7 @@ function passTable(x, y, cols, rows, p, o) {
   o = o || {};
   const rh = o.rh || 40, size = o.size || 20, tw = cols.reduce((s, c) => s + c.w, 0), n = rows.length * clamp(p), out = [];
   const cx = (j) => { let s = 0; for (let k = 0; k < j; k++) s += cols[k].w; return HE ? x + tw - s - cols[j].w / 2 : x + s + cols[j].w / 2; };
-  cols.forEach((c, j) => text(c.label, cx(j), y + rh / 2, C.muted, F.UI(18, 700)));
+  cols.forEach((c, j) => text(T(c.label), cx(j), y + rh / 2, C.muted, F.UI(18, 700)));
   line(x, y + rh, x + tw, y + rh, C.hair2, 1);
   rows.forEach((r, i) => {
     const a = clamp(n - i); if (a <= 0) return;
@@ -851,7 +886,7 @@ function passTable(x, y, cols, rows, p, o) {
     grp(a, () => {
       const hl = o.hl ? o.hl(i) : null;
       if (hl) { ctx.save(); ctx.fillStyle = rgba(hl, 0.14); ctx.fillRect(x, yy + 2, tw, rh - 4); ctx.restore(); }
-      r.forEach((s, j) => text(s, cx(j), yy + rh / 2 + 1, C.text, F.SN(size)));
+      r.forEach((s, j) => text(T(s), cx(j), yy + rh / 2 + 1, C.text, F.SN(size)));
     });
     out.push({ x: x, y: yy, w: tw, h: rh });
   });
