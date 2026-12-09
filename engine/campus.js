@@ -216,7 +216,7 @@ window.Campus = (function () {
         var row = el('div', { class: 'node' }, [tw, a]);
         li.appendChild(row);
         if (kids) { li.appendChild(branch(n.children, lvl + 1)); tw.addEventListener('click', function () { li.classList.toggle('closed'); tw.textContent = li.classList.contains('closed') ? '◂' : '▾'; }); }
-        mapNodes.push({ anchor: n.anchor, row: row, li: li, id: n.id, title: n.title });
+        mapNodes.push({ anchor: n.anchor, row: row, li: li, id: n.id, title: n.title, leaf: !kids });
         ul.appendChild(li);
       });
       return ul;
@@ -345,7 +345,7 @@ window.Campus = (function () {
     var answered = store.get('checks', {});
     $$('.check[data-q]').forEach(function (slot) {
       var id = slot.dataset.q;
-      slot.appendChild(renderQuestion(id, 'instant', function (ok, q) { if (!answered[id] && q.type !== 'predict') bump(1, ok ? 10 : 5); answered[id] = 1; store.set('checks', answered); unlock(id); }));
+      slot.appendChild(renderQuestion(id, 'instant', function (ok, q, grade) { if (!answered[id] && q.type !== 'predict') bump(1, ok ? 10 : 5); answered[id] = 1; store.set('checks', answered); firstTry(id, q, ok, grade); unlock(id); }));
     });
     $$('figure.sim[data-locked-by]').forEach(function (f) { if (!answered[f.dataset.lockedBy]) f.classList.add('locked'); });
     function unlock(id) { $$('figure.sim[data-locked-by="' + id + '"]').forEach(function (f) { f.classList.remove('locked'); }); }
@@ -373,7 +373,7 @@ window.Campus = (function () {
         }
         function end() {
           var s = right / order.length, ok = s >= pass, best = store.get('quiz:' + id, 0);
-          store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, right * 10 + (ok ? 20 : 0));
+          store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, right * 10 + (ok ? 20 : 0)); history('quiz:' + id, { d: today(), s: s });
           if (ok && z.topic) { var d = store.get('done', {}); d[z.topic] = 1; store.set('done', d); markDone(); }
           box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
           box.appendChild(el('div', { class: 'score' }, Math.round(s * 100) + '% '));
@@ -419,7 +419,7 @@ window.Campus = (function () {
         var s = right / cards.length, ok = s >= pass;
         var prev = store.get('exam', null);
         store.set('exam', { score: s, day: today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
-        bump(3, right * 10 + (ok ? 100 : 0));
+        bump(3, right * 10 + (ok ? 100 : 0)); history('exam', { d: today(), s: s, t: topics });
         if (ok && !store.get('rv', null)) store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null });
         box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
         box.appendChild(el('div', { class: 'score' }, 'ציון: ' + Math.round(s * 100) + ' '));
@@ -479,7 +479,86 @@ window.Campus = (function () {
         box.appendChild(el('div', { class: 'vbar' }, [seg, note]));
       }
       box.appendChild(vid);
+      watchVideo(vid, box.dataset.video);
     });
+  }
+
+  /* ---------- learner tracking (read by the progress page, campus/me.js) ----------
+     All of it stays in this browser, under keys the backend sync will mirror as they are:
+       campus:course:<course>:time  {days: {day: seconds}, by: {chapter id | 'review' | exam id: seconds}}
+                                    active time only: the tab is visible and the learner did something in the last 2 minutes, or a video plays
+       campus:<chapter>:read        {sub-topic anchor: 0..1}  share of the reading time the sub-topic needs
+                                    (half of its words at 200 words a minute, between 20 seconds and 4 minutes) spent with it in the middle of the screen
+       campus:<chapter>:vid         {video id: 0..1}          furthest point watched
+       campus:<chapter>:first       {question id: 1 | 0.5 | 0} the first answer ever given to an inline check (0.5 = "partly" on an open item)
+       campus:<chapter>:hist        {'quiz:<id>' | 'exam': [{d: day, s: 0..1, t?: {topic: [right, of]}}]}  last 12 attempts, newest last */
+  var study = { bucket: null, last: Date.now(), timer: null, read: null };
+  function poke() { study.last = Date.now(); }
+  function playing() { return $$('video').some(function (v) { return !v.paused && !v.ended && v.readyState > 2; }); }
+  function studying() { return document.visibilityState !== 'hidden' && (Date.now() - study.last < 120000 || playing()); }
+  function setStudy(bucket) {                                       /* pages call this: chapter id while reading, 'review' in a session, null to stop */
+    study.bucket = bucket || null;
+    if (study.timer) return;
+    ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'touchstart', 'input'].forEach(function (e) { window.addEventListener(e, poke, { passive: true }); });
+    study.timer = setInterval(studyTick, 5000);
+  }
+  function studyTick() {
+    if (!study.bucket || !studying()) return;
+    var t = rawGet(ckey('time'), null) || { days: {}, by: {} }, d = today();
+    t.days = t.days || {}; t.by = t.by || {};
+    t.days[d] = (t.days[d] || 0) + 5; t.by[study.bucket] = (t.by[study.bucket] || 0) + 5;
+    rawSet(ckey('time'), t);
+    if (study.read) readTick();
+  }
+  function readSetup() {                                            /* chapter pages: the leaves of the chapter map are the units of reading */
+    var leaves = mapNodes.filter(function (n) { return n.leaf && document.getElementById(n.anchor); });
+    if (!leaves.length) return;
+    var saved = store.get('read', {}) || {};
+    leaves.forEach(function (n) {
+      var head = document.getElementById(n.anchor), words = 0, x = head.nextElementSibling;
+      while (x && !(x.id && mapNodes.some(function (m) { return m.anchor === x.id; }))) { words += (x.textContent.match(/\S+/g) || []).length; x = x.nextElementSibling; }
+      n.need = Math.max(20, Math.min(240, words / 200 * 60 * 0.5));
+      n.secs = (saved[n.anchor] || 0) * n.need;
+    });
+    study.read = leaves;
+  }
+  function readTick() {
+    var vh = window.innerHeight || 800, changed = false, saved = null;
+    study.read.forEach(function (n, i) {
+      if (n.secs >= n.need) return;
+      var head = document.getElementById(n.anchor), top = head.getBoundingClientRect().top, sec = head.closest('section');
+      var nx = mapNodes[mapNodes.indexOf(n) + 1], nxEl = nx && document.getElementById(nx.anchor);
+      var bottom = sec ? sec.getBoundingClientRect().bottom : top + vh;
+      if (nxEl && (!sec || sec.contains(nxEl))) bottom = Math.min(bottom, nxEl.getBoundingClientRect().top);
+      if (top > vh * 0.75 || bottom < vh * 0.25) return;            /* not in the middle band of the screen */
+      n.secs += 5; changed = true;
+      saved = saved || store.get('read', {}) || {};
+      saved[n.anchor] = Math.min(1, Math.round(n.secs / n.need * 100) / 100);
+    });
+    if (changed) store.set('read', saved);
+  }
+  function watchVideo(vid, id) {
+    if (!id) return;
+    var best = (store.get('vid', {}) || {})[id] || 0;
+    function note(force) {
+      if (!vid.duration || !isFinite(vid.duration)) return;
+      var f = Math.min(1, vid.currentTime / vid.duration); if (vid.ended || f > 0.97) f = 1;
+      if (f < best + 0.05 && !(force && f > best)) return;
+      best = f; var all = store.get('vid', {}) || {}; all[id] = Math.round(f * 100) / 100; store.set('vid', all);
+    }
+    vid.addEventListener('timeupdate', function () { note(false); });
+    vid.addEventListener('pause', function () { note(true); });
+    vid.addEventListener('ended', function () { note(true); });
+  }
+  function firstTry(id, q, ok, grade) {
+    if (q.type === 'predict') return;
+    var f = store.get('first', {}) || {}; if (id in f) return;
+    f[id] = grade === 'partial' ? 0.5 : ok ? 1 : 0; store.set('first', f);
+  }
+  function history(key, entry) {
+    var h = store.get('hist', {}) || {}, list = h[key] || [];
+    list.push(entry); if (list.length > 12) list = list.slice(-12);
+    h[key] = list; store.set('hist', h);
   }
 
   /* ---------- top bar ---------- */
@@ -526,6 +605,7 @@ window.Campus = (function () {
       var w = el('div', { class: 'x-scroll' + (n.tagName.toLowerCase() === 'math' ? ' x-math' : '') }); n.parentNode.insertBefore(w, n); w.appendChild(n);
     });
     wireBar(); buildMap(); buildGlossary(); wireTerms(); wireChecks(); wireQuizzes(); wireExam(); wireVideos(); wireNav();
+    readSetup(); setStudy((DATA.meta && DATA.meta.id) || 'chapter');
     $$('figure.sim[data-sim]').forEach(function (f) { watch(f, mountSim); });
     $$('a.sim-set[data-sim]').forEach(function (a) {
       a.setAttribute('tabindex', '0'); a.setAttribute('role', 'button');
@@ -552,6 +632,7 @@ window.Campus = (function () {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
     start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
-    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }
+    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet },
+    study: setStudy
   };
 })();

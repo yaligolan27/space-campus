@@ -388,7 +388,8 @@ body.toc-open .toc-tab{display:none}
 .resume-c .rc-l{font-size:17px}.resume-c .rc-l span{color:var(--ink-2)}
 .rc-go{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-star);background:linear-gradient(180deg,var(--star-hot) -45%,var(--star) 50%,var(--star-deep) 170%);box-shadow:0 10px 26px -8px rgba(244,199,103,.7);font-size:18px}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-bottom:26px}
-@media (max-width:900px){.two{grid-template-columns:1fr}}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:360px){.week{gap:4px}.week span{width:30px}}
 .today{padding:18px 20px}
 .today h3,.cv h3{margin:0 0 8px;font-size:15px;color:var(--star);letter-spacing:.04em}
 .streak-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -540,13 +541,13 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-campus:hover{color:var(--star-hot);border-color:var(--star)}
 .gate.open>.gate-campus{animation-delay:.7s}
 .gate{overflow-y:auto;justify-content:safe center}
-/* narrow phones: keep the brand, the three tabs and the theme switch on one line */
-@media (max-width:400px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
+/* narrow phones: keep the brand, the four tabs and the theme switch on one line (checked from 320px up) */
+@media (max-width:480px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
 
 /* ---------- daily practice entries: course page card + system home (2026-12-09) ---------- */
 /* room in the course page top bar for the practice link: the opening video is a card on the same page anyway */
 @media (max-width:900px){.saved-note{display:none}}
-@media (max-width:640px){.tb-group .tb-hide-sm{display:none}}
+@media (max-width:900px){.tb-group .tb-hide-sm{display:none}}
 .today .today-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px}
 .today .today-h h3{margin:0}
 .today-more{font-size:14px;color:var(--ice);text-decoration:none}
@@ -561,6 +562,19 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-sched{background:rgba(119,201,243,.07);box-shadow:inset 0 0 0 1px rgba(119,201,243,.4)}
 .gate-sched:hover{background:rgba(119,201,243,.14);box-shadow:inset 0 0 0 1px rgba(119,201,243,.8)}
 .gate-sched .gp-ic{color:var(--a);background:rgba(119,201,243,.14)}
+
+/* course page: entry card to the learner's progress page */
+.pg-entry{margin-top:10px}
+.pg-ring{flex:none;width:52px;height:52px;margin-inline:6px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(255,255,255,.1) 0)}
+.pg-ring b{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-family:var(--f-gauge);font-size:15px;line-height:1}
+[data-theme="light"] .pg-ring{background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(24,30,58,.1) 0)}
+/* the progress link in the top bars: "ההתקדמות שלי", "אני" on phones (the name of that screen in the original campus) */
+.tb-short{display:none}
+@media (max-width:980px){.tb-btn .tb-long{display:none}.tb-btn .tb-short{display:inline}}
+@media (max-width:340px){.topbar .brand img+i,.topbar .brand i+img{display:none}}
+.gate-me{background:rgba(244,199,103,.07);box-shadow:inset 0 0 0 1px rgba(244,199,103,.4)}
+.gate-me:hover{background:rgba(244,199,103,.14);box-shadow:inset 0 0 0 1px rgba(244,199,103,.8)}
+.gate-me .gp-ic{color:var(--star);background:rgba(244,199,103,.14)}
 
 /* ---------- course schedule page (/apollo-system/schedule/) ----------
    One gold light: the countdown, today's column and the now line. Session kinds are quiet coloured edges. */
