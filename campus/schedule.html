@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח זמנים · אפולו</title>
+<meta name="claude:search" content="לוח הזמנים של קורס אפולו ללוויינות וחלל: מה קורה עכשיו בכיתה, מה הבא בתור, השבוע והיום, ושינויים מאז הביקור הקודם. מתעדכן מיומן הקורס. דף בעברית.">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body class="sched-page">
+<header class="topbar">
+  <a class="brand" href="../index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>אפולו</b></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" href="#" aria-current="page">לוח זמנים</a>
+    <a class="tb-btn" href="{{ROOT}}apollo/index.html">חומרי הקורס</a>
+  </nav>
+</header>
+<main class="wrap sc" id="sched" aria-busy="true">
+  <div class="sc-head">
+    <h1>לוח הזמנים</h1>
+    <p class="sc-status" id="sc-status" role="status"><i></i><span>טוען את הלוח…</span></p>
+  </div>
+  <div class="sc-track" id="sc-track" hidden></div>
+  <section class="sc-hero" id="sc-hero" aria-label="עכשיו והבא בתור" hidden></section>
+  <section class="sc-changes" id="sc-changes" aria-live="polite" hidden></section>
+  <section class="sc-gate card" id="sc-gate" hidden></section>
+  <section class="sc-board" id="sc-board" hidden>
+    <div class="sc-bar">
+      <div class="sc-nav">
+        <button class="sc-arrow" id="sc-prev" type="button" aria-label="השבוע הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <h2 id="sc-week" aria-live="polite"></h2>
+        <button class="sc-arrow" id="sc-next" type="button" aria-label="השבוע הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="btn ghost sm" id="sc-today" type="button">היום</button>
+      </div>
+      <div class="tb-group sc-views" role="group" aria-label="תצוגה">
+        <button class="tb-btn" type="button" data-view="week" aria-pressed="true">שבוע</button>
+        <button class="tb-btn" type="button" data-view="day" aria-pressed="false">יום</button>
+      </div>
+    </div>
+    <div class="sc-days" id="sc-days" role="tablist" aria-label="ימי השבוע"></div>
+    <div class="sc-view" id="sc-view"></div>
+    <div class="sc-legend" id="sc-legend" aria-label="סוגי מפגשים: לחיצה מסתירה או מציגה"></div>
+  </section>
+  <p class="sc-foot" id="sc-foot"></p>
+</main>
+<dialog class="sc-dlg" id="sc-dlg" aria-labelledby="sc-dlg-title"></dialog>
+<div class="sc-toast" id="sc-toast" role="status" aria-live="polite"></div>
+<script>window.SCHED = {{DATA}};</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>
