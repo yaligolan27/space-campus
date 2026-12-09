@@ -6,6 +6,45 @@
 <meta name="theme-color" content="#0b1022">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="app.css">
+<!-- A change of page on a phone, to and from a course: the same slide the course pages use (engine/mobile.css and
+     engine/feel.js hold the full version). The campus is depth 0: a course is pushed over it, and coming back pops. -->
+<style>
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+  html:active-view-transition-type(push)::view-transition-old(root),html:active-view-transition-type(push)::view-transition-new(root),
+  html:active-view-transition-type(pop)::view-transition-old(root),html:active-view-transition-type(pop)::view-transition-new(root){mix-blend-mode:normal;animation-duration:.46s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+  html:active-view-transition-type(push)::view-transition-old(root){animation-name:vt-step-back}
+  html:active-view-transition-type(push)::view-transition-new(root){animation-name:vt-come-in}
+  html:active-view-transition-type(pop)::view-transition-old(root){animation-name:vt-go-out;z-index:1}
+  html:active-view-transition-type(pop)::view-transition-new(root){animation-name:vt-step-fore}
+}
+@keyframes vt-come-in{from{transform:translateX(-100%)}}
+@keyframes vt-step-back{to{transform:translateX(24%);opacity:.5}}
+@keyframes vt-go-out{to{transform:translateX(-100%)}}
+@keyframes vt-step-fore{from{transform:translateX(24%);opacity:.5}}
+</style>
+<script>
+(function () {
+  var W = window, KEY = 'campus:nav', restored = false;
+  function leave() { try { sessionStorage.setItem(KEY, '0|' + Date.now()); } catch (e) {} }
+  function quiet() {}
+  W.addEventListener('pagehide', leave);
+  W.addEventListener('pageswap', function (e) { leave(); if (e.viewTransition && e.viewTransition.ready) e.viewTransition.ready.then(quiet, quiet); });
+  W.addEventListener('pageshow', function (e) { if (e.persisted) restored = true; });
+  W.addEventListener('pagereveal', function (e) {
+    var vt = e.viewTransition; if (!vt) return;
+    var act = W.navigation && W.navigation.activation, kind = act && act.navigationType;
+    var nav = W.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    /* back and forward are left to the browser, which animates them itself */
+    if (restored || kind === 'traverse' || kind === 'reload' || (!kind && nav && nav.type !== 'navigate')) { restored = false; if (vt.ready) vt.ready.then(quiet, quiet); vt.skipTransition(); return; }
+    var from = 0;
+    try { var p = (sessionStorage.getItem(KEY) || '').split('|'); if (p.length === 2 && Date.now() - p[1] < 20000) from = +p[0]; } catch (err) {}
+    try { vt.types.add(from > 0 ? 'pop' : 'tab'); } catch (err) {}
+    if (vt.ready) vt.ready.then(quiet, quiet);
+  });
+})();
+</script>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
@@ -22,6 +61,7 @@
       <button type="button" data-go="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>אני</button>
       <button type="button" data-go="admin" id="navAdmin" class="nav-admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 3v5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg>ניהול<span class="nav-dot" hidden></span></button>
     </nav>
+    <a class="fb-btn acct-btn" href="../account/index.html" data-acct aria-label="כניסה לקמפוס"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16.5 13.5 12 9 7.5"/><path d="M13.5 12H4"/></svg><span data-acct-t>כניסה</span></a>
     <button type="button" class="fb-btn" id="fbBtn" aria-label="לכתוב לנו משוב"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg><span>משוב</span></button>
     <span class="save-state" id="saveState"></span>
   </header>
@@ -34,5 +74,6 @@
 </div>
 <script>window.CAMPUS_SOLO = true;</script>
 <script src="app.js"></script>
+<script src="../assets/campus-auth.js" defer></script>
 </body>
 </html>

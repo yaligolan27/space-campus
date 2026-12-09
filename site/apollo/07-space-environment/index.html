@@ -1,8 +1,13 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-depth="2">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a19">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="אפולו">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/img/app-icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/img/app-icon-180.png">
 <title>סביבת החלל · אפולו</title>
 <meta name="claude:search" content="פרק לימוד אינטראקטיבי בקורס אפולו: סביבת החלל. בלוג עם סימולציות, מפת פרק, מילון מונחים ונוסחאות, שאלות הבנה, מבחני נושא, מבחן מסכם וחזרות מרווחות. דף בעברית, מימין לשמאל.">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
@@ -18,6 +23,9 @@
   function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+    /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute('content', t === 'light' && (!document.body || document.querySelector('.topbar')) ? '#fbf9f4' : '#060a19');
     var b = document.getElementById('theme-toggle');
     if (b) {
       var light = t === 'light';
@@ -27,11 +35,18 @@
       b.title = light ? 'מצב כהה' : 'מצב בהיר';
     }
   }
-  function set(t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); }
+  /* a change of theme is a short cross-fade where the browser can do one (not an abrupt jump in brightness) */
+  function set(t) {
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !calm) { try { document.startViewTransition(function () { apply(t); }); return; } catch (e) {} }
+    apply(t);
+  }
   apply(read());
   function mount() {
     var bar = document.querySelector('.topbar');
-    if (!bar || document.getElementById('theme-toggle')) return;
+    if (!bar) { apply(read()); return; }
+    if (document.getElementById('theme-toggle')) return;
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
@@ -41,6 +56,260 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
   window.addEventListener('storage', function (e) { if (e.key === KEY) apply(read()); });
   window.CampusTheme = { get: function () { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }, set: set };
+})();
+</script>
+<script>
+/* ============================================================================================
+   The feel of an app on a phone. One small script for every page of the Apollo course and of the
+   course system; the build puts it in <head> right after the theme script (tools/build.py, fill).
+
+   The rules come from Apple's fluid-interface guidance, translated to the web:
+     - answer the finger at once, and keep answering for as long as it is down (no waiting for the end of a gesture);
+     - what the finger drags stays under the finger, 1:1, from the place it was taken;
+     - every motion can be caught in flight and turned around: it always starts from where things are on screen now;
+     - motion is a spring, not a timed clip: a release hands the finger's speed to the spring, and a flick lands
+       where its momentum would carry it, not at the point where the finger left;
+     - an edge gives way softly (rubber band) instead of stopping dead;
+     - things leave the way they came, and bars stay put while pages change under them;
+     - whoever asked the system for less motion gets cross-fades and no springs.
+
+   What is here:
+     Feel.spring    a spring animation: damping ratio + response, starts from a value and a velocity, can be stopped mid-way
+     Feel.sheet     a bottom sheet driven by the finger: detents, rubber band, momentum, velocity hand-off, scrim in step
+     Feel.haptic    a short tick where the browser can give one (Android; Safari on iPhone gives web pages no haptics)
+     Feel.answer    the moment an answer is checked: a tick, and a class the styles animate
+     page changes   the direction of a change of page (deeper, back, sideways) for the styles in engine/mobile.css
+     the bars       the title joins the top bar once the big title has scrolled under it; while reading a chapter the
+                    tab bar slides away on the way down and returns on the way up
+   Everything is progressive: without this script, or on a browser that lacks a piece, pages work as before.
+   ============================================================================================ */
+(function () {
+  'use strict';
+  var W = window, root = document.documentElement;
+  function mq(q) { return !!(W.matchMedia && W.matchMedia(q).matches); }
+  function still() { return mq('(prefers-reduced-motion: reduce)'); }
+  function phone() { return W.innerWidth <= 760; }
+  var COARSE = mq('(pointer: coarse)');
+
+  /* ---------- springs ---------- */
+  /* o = { from, to, velocity (units per second), damping (ratio: 1 = no overshoot, below 1 = bounce), response (seconds),
+     update(value), done() }. Closed-form solution, so a frame that comes late does not change the path.
+     stop() returns { value, velocity }: what a new motion needs in order to continue from exactly here. */
+  function spring(o) {
+    var to = o.to, x0 = o.from - to, v0 = o.velocity || 0, z = o.damping == null ? 1 : o.damping, w = 2 * Math.PI / (o.response || 0.35);
+    var wd = z < 1 ? w * Math.sqrt(1 - z * z) : 0, t0 = 0, raf = 0, live = true, x = o.from, v = v0;
+    function at(t) {
+      var e;
+      if (z < 1) {
+        e = Math.exp(-z * w * t); var c = Math.cos(wd * t), s = Math.sin(wd * t), B = (v0 + z * w * x0) / wd;
+        x = to + e * (x0 * c + B * s); v = e * (v0 * c - (z * w * B + x0 * wd) * s);
+      } else {
+        e = Math.exp(-w * t); var C = v0 + w * x0;
+        x = to + (x0 + C * t) * e; v = (v0 - w * C * t) * e;
+      }
+    }
+    function tick(ts) {
+      if (!live) return;
+      if (!t0) t0 = ts - 16;                                   // the first frame already moves
+      at(Math.min((ts - t0) / 1000, 4));
+      if (Math.abs(x - to) < 0.4 && Math.abs(v) < 10) { live = false; x = to; v = 0; o.update(to); if (o.done) o.done(); return; }
+      o.update(x); raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+    return { stop: function () { live = false; cancelAnimationFrame(raf); return { value: x, velocity: v }; } };
+  }
+  /* Where a flick would come to rest (the scroll-deceleration curve), and how far a pull past an edge is allowed to go. */
+  function project(v, d) { d = d || 0.998; return (v / 1000) * d / (1 - d); }
+  function rubber(over, dim, c) { c = c || 0.55; return (over * dim * c) / (dim + c * Math.abs(over)); }
+
+  /* ---------- haptics ---------- */
+  /* Only where it earns its place: a choice, a sheet settling on a detent, an answer checked. */
+  var PULSE = { tap: 8, select: 10, snap: 12, success: [12, 70, 18], error: [22, 60, 22] };
+  function haptic(kind) { if (!COARSE || !navigator.vibrate) return; try { navigator.vibrate(PULSE[kind] || 8); } catch (e) {} }
+  /* An answer was checked: the box gets .q-yes or .q-no (the styles pop the right option, shake the wrong one). */
+  function answer(box, ok) { if (box && box.classList) box.classList.add(ok ? 'q-yes' : 'q-no'); haptic(ok ? 'success' : 'error'); }
+
+  /* ---------- a change of page ---------- */
+  /* Pages opt in to cross-document view transitions in engine/mobile.css (phones, motion allowed). Here the new page only
+     says which way the change goes, by depth: campus 0, the course and its tabs 1, a chapter, an exam, Riki, the schedule 2.
+     Deeper = push, shallower = pop, same depth = a cross-fade under bars that stay where they are.
+     Back and forward (a swipe from the edge, the back button) are left to the browser: it has its own animation, and a second
+     one on top of it reads as a stutter. */
+  var NAV = 'campus:nav', depth = +(root.getAttribute('data-depth') || 1), restored = false;
+  function leave() { try { sessionStorage.setItem(NAV, depth + '|' + Date.now()); } catch (e) {} }
+  /* html.vt = a page change is in flight: only then do the bars carry their transition names (see engine/mobile.css) */
+  function hush() {}
+  function flight(vt) {
+    root.classList.add('vt');
+    function land() { root.classList.remove('vt'); }
+    /* a page that does not take part (another site, an older page) ends the transition early: that is not an error */
+    if (vt && vt.ready) vt.ready.then(hush, hush);
+    if (vt && vt.finished) vt.finished.then(land, land); else land();
+  }
+  W.addEventListener('pagehide', leave);
+  W.addEventListener('pageswap', function (e) { leave(); if (e.viewTransition) flight(e.viewTransition); });
+  W.addEventListener('pageshow', function (e) { if (e.persisted) { restored = true; root.classList.remove('vt'); } });
+  W.addEventListener('pagereveal', function (e) {
+    var vt = e.viewTransition; if (!vt) return;
+    var act = W.navigation && W.navigation.activation, kind = act && act.navigationType;
+    var nav = W.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    if (restored || kind === 'traverse' || kind === 'reload' || (!kind && nav && nav.type !== 'navigate')) { restored = false; if (vt.ready) vt.ready.then(hush, hush); vt.skipTransition(); return; }
+    var from = depth;
+    try { var p = (sessionStorage.getItem(NAV) || '').split('|'); if (p.length === 2 && Date.now() - p[1] < 20000) from = +p[0]; } catch (err) {}
+    try { vt.types.add(depth > from ? 'push' : depth < from ? 'pop' : 'tab'); } catch (err) {}
+    flight(vt);
+  });
+
+  /* ---------- bottom sheets ---------- */
+  /* sheet(panel, o): o = { cls, scrim, medium, set(on) }.
+     The page keeps saying "open" or "closed" the way it always did, with a class on <body> (o.cls); the sheet watches that
+     class, so every existing way to open or close it works unchanged. o.set(on) is how the sheet tells the page when the
+     finger, not a button, opened or closed it.
+     Position: y = how far the sheet is pushed down from fully open. Detents: large (0), medium (a bit over half the screen,
+     only with o.medium), closed (off the screen). Feel.detent('medium') before opening picks where it rises to. */
+  var next = null, scrims = [];
+  function sheet(panel, o) {
+    var body = document.body, H = 0, y = 0, at = 'closed', anim = null, shown = false, g = null, topAt = 0, me = { level: 0, scrim: o.scrim };
+    scrims.push(me);
+    function on() { return phone() && !still(); }
+    function measure() { H = panel.offsetHeight || Math.round(W.innerHeight * 0.88); }
+    function stops() { var s = { large: 0, closed: H + 28 }, m = H - Math.round(W.innerHeight * 0.56); if (o.medium && m > 110) s.medium = m; return s; }
+    function paint() {
+      panel.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+      me.level = Math.max(0, Math.min(1, 1 - y / (H || 1)));
+      if (o.scrim) { var lv = 0; scrims.forEach(function (s) { if (s.scrim === o.scrim && s.level > lv) lv = s.level; }); o.scrim.style.opacity = lv.toFixed(3); }
+    }
+    function show(v) { shown = v; panel.classList.toggle('sheet-on', v); if (!v) { panel.style.transform = ''; panel.style.overflowY = ''; me.level = 0; } }
+    function go(name, vel) {
+      var s = stops(); if (s[name] == null) name = 'large';
+      var moved = name !== at; at = name;
+      if (anim) anim.stop();
+      var flick = Math.abs(vel || 0) > 320 && name !== 'closed';
+      panel.style.overflowY = name === 'large' ? '' : 'hidden';   // at medium a drag on the content moves the sheet
+      panel.classList.toggle('sheet-medium', name === 'medium');
+      if (o.set && body.classList.contains(o.cls) !== (name !== 'closed')) o.set(name !== 'closed');
+      anim = spring({ from: y, to: s[name], velocity: vel || 0, damping: flick ? 0.8 : 1, response: flick ? 0.32 : 0.38,
+        update: function (v) { y = v; paint(); },
+        done: function () { anim = null; if (name === 'closed') show(false); } });
+      return moved;
+    }
+    /* the page asked: follow the class on <body> */
+    function sync() {
+      var want = body.classList.contains(o.cls);
+      if (!on()) {
+        if (anim) { anim.stop(); anim = null; }
+        if (shown || panel.style.transform) { show(false); if (o.scrim) o.scrim.style.opacity = ''; }
+        at = want ? 'large' : 'closed'; return;
+      }
+      if (want && (at === 'closed' || !shown)) {
+        measure(); if (!shown) { y = stops().closed; show(true); paint(); }
+        var d = next || 'large'; next = null; go(d, 0);
+      } else if (!want && at !== 'closed') go('closed', 0);
+    }
+    new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ['class'] });
+    W.addEventListener('resize', function () {
+      root.classList.toggle('fs', on());
+      if (!on()) return sync();
+      if (shown && !g) { measure(); if (anim) anim.stop(); anim = null; y = stops()[at] != null ? stops()[at] : 0; paint(); }
+    });
+    root.classList.toggle('fs', on());
+
+    /* the finger */
+    function take(py) { if (anim) { anim.stop(); anim = null; } g.mode = 'drag'; g.y0 = py; g.base = y; panel.classList.add('sheet-held'); }
+    function track(py, t) { g.hist.push([t, py]); while (g.hist.length > 2 && t - g.hist[0][0] > 110) g.hist.shift(); }
+    function follow(py) { var ny = g.base + (py - g.y0); if (ny < 0) ny = -rubber(-ny, H); y = ny; paint(); }
+    function release(t) {
+      panel.classList.remove('sheet-held');
+      var h = g.hist, v = 0, a = h[0], b = h[h.length - 1];
+      if (h.length > 1 && b[0] > a[0] && t - b[0] < 90) v = (b[1] - a[1]) / (b[0] - a[0]) * 1000;   // a finger that rested before lifting throws nothing
+      var s = stops(), p = y + project(v), best = 'large', bd = Infinity, k, d;
+      for (k in s) { d = Math.abs(s[k] - p); if (d < bd) { bd = d; best = k; } }
+      if (go(best, v) && best !== 'closed') haptic('snap');
+    }
+    panel.addEventListener('scroll', function () { if (panel.scrollTop <= 0) topAt = Date.now(); }, { passive: true });
+    panel.addEventListener('touchstart', function (e) {
+      if (!on() || !shown || g || e.touches.length > 1) return;
+      var t = e.changedTouches[0], tg = e.target;
+      g = { id: t.identifier, x0: t.clientX, y0: t.clientY, base: y, hist: [], mode: 'wait' };
+      if (e.defaultPrevented || (tg.closest && tg.closest('input,textarea,select'))) { g.mode = 'no'; return; }   // a figure's handle, a slider, a text field
+      if (anim || (tg.closest && tg.closest('.panel-head') && !tg.closest('button,a'))) take(t.clientY);         // caught in flight, or taken by its header
+      track(t.clientY, e.timeStamp);
+    }, { passive: true });
+    panel.addEventListener('touchmove', function (e) {
+      if (!g || g.mode === 'no' || g.mode === 'scroll') return;
+      var t = null, i; for (i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === g.id) t = e.changedTouches[i];
+      if (!t) return;
+      if (g.mode === 'wait') {
+        var dy = t.clientY - g.y0, dx = t.clientX - g.x0;
+        if (!dy && !dx) return;
+        if (Math.abs(dx) > Math.abs(dy)) { g.mode = 'no'; return; }
+        /* fully open: the content scrolls; only a pull down from the very top moves the sheet (and not in the instant a
+           scroll has just hit the top: that is a scroll that overshot, not a wish to close) */
+        if (at === 'large' && !(dy > 0 && panel.scrollTop <= 0 && Date.now() - topAt > 100)) { g.mode = 'scroll'; return; }
+        take(g.y0);
+      }
+      if (e.cancelable) e.preventDefault();
+      track(t.clientY, e.timeStamp); follow(t.clientY);
+    }, { passive: false });
+    function lift(e) {
+      if (!g) return;
+      var i, mine = false; for (i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === g.id) mine = true;
+      if (!mine) return;
+      var was = g.mode; if (was === 'drag') release(e.timeStamp); g = null;
+    }
+    panel.addEventListener('touchend', lift); panel.addEventListener('touchcancel', lift);
+    /* a mouse (a narrow window on a computer): the header drags it */
+    var head = panel.querySelector('.panel-head');
+    if (head) {
+      head.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || !on() || !shown || (e.target.closest && e.target.closest('button,a'))) return;
+        g = { id: -1, hist: [], mode: 'wait' }; take(e.clientY); track(e.clientY, e.timeStamp);
+        try { head.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      head.addEventListener('pointermove', function (e) { if (g && g.id === -1) { track(e.clientY, e.timeStamp); follow(e.clientY); } });
+      ['pointerup', 'pointercancel'].forEach(function (n) { head.addEventListener(n, function (e) { if (g && g.id === -1) { release(e.timeStamp); g = null; } }); });
+    }
+    sync();
+    return { go: go, get at() { return at; } };
+  }
+
+  /* ---------- the bars ---------- */
+  function ready() {
+    var body = document.body;
+    /* :active on a touch screen needs a touch listener somewhere on the page (Safari) */
+    document.addEventListener('touchstart', function () {}, { passive: true });
+    /* a tick when a tab or a segment is chosen */
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('.tb-tabs .tb-btn,.view-btn,.vlang button,.ctl-choice .sim-btn,.chip');
+      if (t) haptic('select');
+    }, true);
+    /* the hairline under the top bar appears only when something has scrolled under it */
+    var scrolled = false;
+    function edge() { var s = W.scrollY > 6; if (s !== scrolled) { scrolled = s; root.classList.toggle('scrolled', s); } }
+    W.addEventListener('scroll', edge, { passive: true }); edge();
+    /* large title: while the page's own big title is on screen the bar does not repeat it */
+    var big = document.querySelector('#article h1.chapter-title, .hero h1, h1.page-title, .page-title');
+    if (big && 'IntersectionObserver' in W) {
+      root.classList.add('lt');
+      new IntersectionObserver(function (es) { root.classList.toggle('lt-in', !es[es.length - 1].isIntersecting); }, { rootMargin: '-56px 0px 0px 0px' }).observe(big);
+    }
+    /* reading a chapter: the tab bar gives its place to the text on the way down, and is back on the way up */
+    if (body.classList.contains('chapter-page')) {
+      var last = W.scrollY, acc = 0, away = false;
+      W.addEventListener('scroll', function () {
+        var yy = W.scrollY, d = yy - last; last = yy;
+        if (!phone()) { if (away) { away = false; root.classList.remove('bars-away'); } return; }
+        if ((d > 0) !== (acc > 0)) acc = 0; acc += d;
+        var max = root.scrollHeight - W.innerHeight, edgeNear = yy < 120 || yy > max - 120;
+        var want = away ? !(acc < -24 || edgeNear) : (acc > 56 && !edgeNear);
+        if (want !== away) { away = want; root.classList.toggle('bars-away', away); }
+      }, { passive: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+
+  W.Feel = { spring: spring, project: project, rubber: rubber, haptic: haptic, answer: answer, sheet: sheet,
+    detent: function (d) { next = d; }, phone: phone, still: still };
 })();
 </script>
 <style>
@@ -163,7 +432,8 @@ table.data th{color:var(--muted);font-weight:600;font-size:14px}
 /* ---------- simulations ---------- */
 figure.sim{margin:30px 0;background:var(--sky-sunk);box-shadow:inset 0 0 0 1px var(--hair-2);border-radius:var(--radius);padding:12px;position:relative}
 figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.6}
-.sim-stage canvas{display:block;border-radius:10px;touch-action:none;max-width:100%}
+/* touch: a finger on the picture still scrolls the page up and down; sideways moves and presses on a handle go to the figure (api.drag in campus.js) */
+.sim-stage canvas{display:block;border-radius:10px;touch-action:pan-y pinch-zoom;max-width:100%;margin-inline:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sim-controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:10px}
 .ctl{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
 .ctl input[type=range]{flex:1;accent-color:var(--star);min-width:120px}
@@ -237,6 +507,11 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .panel-head h2{margin:0}
 .panel-x{width:30px;height:30px;flex:none;border-radius:999px;background:transparent;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
 .panel-x:hover,.panel-x:focus-visible{background:rgba(160,211,238,.12);color:var(--text)}
+/* the glossary's own header: its x shows where the glossary is a drawer or a sheet (not beside the text on wide screens) */
+.panel-gloss .panel-head{position:static;margin:0 0 10px;padding:0;background:none}
+@media (min-width:1181px){.panel-gloss .panel-x{display:none}}
+.tb-ic,.tb-only-m,.tb-pill,.sheet-scrim{display:none}
+a.tb-btn>.tb-lbl{display:contents}   /* the label's wrapper exists for the phone tab bar; elsewhere a course tab lays out its text as before */
 .toc-tab{position:fixed;top:84px;left:18px;z-index:24;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 14px;border-radius:999px;background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair-2),0 10px 28px rgba(0,0,0,.45);color:var(--star-hot);font-weight:700;font-size:14.5px;line-height:1.2;cursor:pointer}
 .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 10px 28px rgba(0,0,0,.45)}
 .toc-tab svg{flex:none}
@@ -425,23 +700,369 @@ body.toc-open .toc-tab{display:none}
 [data-theme="light"] .toc-tab{box-shadow:inset 0 0 0 1px var(--hair-2),0 6px 18px rgba(40,44,70,.14)}
 [data-theme="light"] .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 6px 18px rgba(40,44,70,.14)}
 
+/* ============================================================================================
+   Phones and touch screens: one layer for every page of the Apollo course and of the course system.
+   The build appends this file after all the other styles (tools/build.py, fill), so it has the last word.
+
+   The language is the campus hub's own on phones (hub/app.css): the main navigation sits at the bottom of
+   the screen as a tab bar with icons, drawers come up from the bottom as sheets, controls are sized for a
+   finger, and nothing hides under a notch or a home bar. Same pages, same addresses, same sign-in.
+
+   Two kinds of rules:
+     (pointer:coarse)   a finger instead of a mouse: sizes of things to press, on phones and tablets alike
+     (max-width:760px)  a phone-width page: layout. 760px is the hub's breakpoint too.
+   Colours come from the tokens, so light mode follows by itself; the few exceptions are at the end.
+
+   The feel (with engine/feel.js; the rules are Apple's fluid-interface ones, see that file):
+     a press answers at once and springs back; bars are a translucent material that the page scrolls under;
+     sheets follow the finger (feel.js moves them, the styles here only stand in when it cannot);
+     a change of page slides the way the change goes while the bars stay; motion is off for whoever asked for less.
+   Two curves are used by name in comments: "ios" = cubic-bezier(.32,.72,0,1), the sheet and push curve; "soft spring" =
+   the linear() below, a spring with a 4% overshoot (written out in place: a browser that lacks linear() must be able to
+   fall back to the declaration before it).
+   ============================================================================================ */
+:root{--tab-h:62px;--top-h:52px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,summary,label,input,select,textarea,[role=button],[tabindex]{-webkit-tap-highlight-color:transparent}
+button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:manipulation}
+.tb-title{display:none}
+/* a phone on its side: keep clear of the notch */
+.topbar{padding-left:max(20px,var(--sal));padding-right:max(20px,var(--sar))}
+
+/* ---------- a finger instead of a mouse ---------- */
+@media (pointer:coarse){
+  .tb-btn{min-height:40px}
+  .tb-theme{width:40px;height:40px}
+  .sim-btn{min-height:40px;padding:6px 16px;font-size:15px}
+  .chip{min-height:36px;padding:4px 14px;font-size:14px}
+  .btn.sm{min-height:42px}
+  .vlang button{padding:9px 16px;font-size:14px}
+  .view-btn{padding:10px 13px;font-size:13px;min-width:44px}
+  .panel-x{width:40px;height:40px;font-size:24px}
+  .rs-x{padding:10px 12px;font-size:20px}
+  details.deep summary{padding:6px 0}
+  /* small links and round buttons get a finger's worth of room (about 44px), without moving what is around them */
+  .topbar .brand{padding-block:8px;margin-block:-8px}
+  .today-more,.vlink,.gate-alt,.gate-campus,.ln,.sc-demo{display:inline-flex;align-items:center;min-height:40px}
+  .gate-alt,.gate-campus{border-bottom:0;text-decoration:underline;text-decoration-color:rgba(160,211,238,.4);text-underline-offset:5px}
+  .sc-arrow{width:44px;height:44px}
+  .lg{min-height:38px;padding:6px 14px 6px 12px}
+  .pr-num{width:40px;height:40px}
+  .pr-demo summary{padding:10px 0}
+  /* a text field under 16px makes an iPhone zoom the whole page in when it takes focus */
+  html input[type=search],html input[type=text],html input[type=number],html input[type=time],html input[type=email],html input:not([type]),html textarea,html select{font-size:16px}
+  .ctl{min-height:44px}
+  /* the slider: a thumb that a finger can take, on a track that shows how far it is (campus.js keeps --fill in step) */
+  .ctl input[type=range]{-webkit-appearance:none;appearance:none;height:40px;margin:0;background:transparent}
+  .ctl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--star) var(--fill,0%),rgba(255,255,255,.2) var(--fill,0%))}
+  .ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--star);border:4px solid var(--sky-sunk);box-shadow:0 0 0 1.5px var(--star),0 3px 10px rgba(0,0,0,.5)}
+  .ctl input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(255,255,255,.2)}
+  .ctl input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--star)}
+  .ctl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--star);border:4px solid var(--sky-sunk);box-shadow:0 0 0 1.5px var(--star)}
+  .ctl input[type=range]:focus-visible{outline:none}
+  .ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--star-hot),0 3px 10px rgba(0,0,0,.5)}
+  /* a press answers on the way down (fast, no waiting for the finger to lift) and springs back on release (soft spring) */
+  .btn,.tb-btn,.sim-btn,.chip,.q-opt,.view-btn,.panel-x,.tb-theme,.vlang button,.rs-idk,.sc-arrow,.lg,.toc-map,
+  a.st,.st[href],.riki-cta,.chapter-nav a,.gate-go,.cv,.today a.btn{
+    transition:scale .5s cubic-bezier(.3,1.3,.5,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s;
+    transition:scale .55s linear(0,.081,.258,.46,.644,.793,.901,.972,1.013,1.033,1.038,1.036,1.029,1.021,1.014,1.008,1.004,1.001,1,.999,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s}
+  .btn:active,.today a.btn:active,.tb-btn:active,.sim-btn:active,.chip:active,.view-btn:active,.vlang button:active,.rs-idk:active,.sc-arrow:active,.lg:active{scale:.955;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
+  .panel-x:active,.tb-theme:active{scale:.9;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
+  .q-opt:not(:disabled):active,.toc-map:active,a.st:active,.st[href]:active,.riki-cta:active,.chapter-nav a:active,.gate-go:active{scale:.975;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
+  .btn:disabled,.sim-btn:disabled{scale:1}
+  /* the thumb swells a little under the finger */
+  .ctl input[type=range]::-webkit-slider-thumb{transition:transform .25s cubic-bezier(.32,.72,0,1)}
+  .ctl input[type=range]:active::-webkit-slider-thumb{transform:scale(1.16)}
+  /* small text links get a larger place to press, without moving anything */
+  .today-more,.vlink,.gate-alt,.gate-campus,.gl-links a,.site-foot a{position:relative}
+  .today-more::after,.vlink::after,.gate-alt::after,.gate-campus::after,.gl-links a::after,.site-foot a::after{content:"";position:absolute;inset:-11px -8px}
+}
+
+/* ---------- a phone-width page ---------- */
+@media (max-width:760px){
+  html{scroll-padding-top:calc(var(--top-h) + var(--sat) + 12px)}
+  body{font-size:17px;line-height:1.75}
+
+  /* top bar: where you are. The crests lead to the campus, the title to the course.
+     It is a translucent material: clear while the page is at its top, frosted once something scrolls under it, with a
+     hairline that appears at the same moment (.scrolled comes from feel.js). The material is a layer of its own (::before),
+     not a filter on the bar itself: a filter there would make the bar the frame of reference of the tab bar, which lives
+     inside it in the page and is pinned to the bottom of the screen. */
+  :root .topbar{position:sticky;top:0;gap:10px;justify-content:flex-start;min-height:calc(var(--top-h) + var(--sat));
+    padding:calc(6px + var(--sat)) max(14px,var(--sar)) 6px max(14px,var(--sal));background:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+  .topbar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--bg);opacity:0;transition:opacity .28s}
+  .topbar::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;pointer-events:none;background:var(--hair);opacity:0;transition:opacity .28s}
+  .scrolled .topbar::before,.scrolled .topbar::after,html:not(.lt) .topbar::before{opacity:1}
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    .topbar::before{background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+  }
+  /* large title: while the page's own big title is on screen the bar does not repeat it; it joins the bar when the big one
+     has scrolled under (.lt / .lt-in from feel.js) */
+  .lt .tb-title,.lt .crumbs strong{opacity:0;transform:translateY(7px);transition:opacity .22s,transform .4s cubic-bezier(.32,.72,0,1)}
+  .lt.lt-in .tb-title,.lt.lt-in .crumbs strong{opacity:1;transform:none}
+  .brand{gap:8px}.brand img{height:30px}.brand i{height:20px}.brand b,.brand-sub{display:none}
+  /* Riki's status line: one flowing sentence, not a narrow label beside it */
+  .rk-status{display:block}.rk-status i{display:inline-block;margin-inline-end:8px}
+  .topbar .brand img+i,.topbar .brand i+img{display:block}
+  .tb-title{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:var(--f-display);font-size:27px;line-height:1;font-weight:700;color:var(--text);text-decoration:none;padding-block:6px}
+  .crumbs{display:block;flex:1;min-width:0;font-size:0}
+  .crumbs a{display:none}
+  .crumbs strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:var(--text)}
+  .saved-note{display:none}
+  .tb-theme{width:40px;height:40px;margin-inline-start:auto}
+  /* a top bar that keeps its links (exam, Riki, schedule): one compact group */
+  .tb-group:not(.tb-tabs){padding:3px;gap:2px}
+  .tb-group:not(.tb-tabs) .tb-btn{padding:6px 12px;font-size:13.5px}
+  #progress{top:calc(var(--top-h) + var(--sat) - 3px)}
+
+  /* the main navigation: a tab bar at the bottom of the screen, under the thumb */
+  .tb-tabs{position:fixed;inset:auto 0 0 0;z-index:35;display:flex;align-items:stretch;justify-content:space-around;gap:4px;margin:0;border-radius:0;
+    padding:6px max(8px,var(--sar)) calc(6px + var(--sab)) max(8px,var(--sal));background:var(--bg);box-shadow:0 -1px 0 var(--hair),inset 0 1px 0 var(--lip);
+    transition:transform .5s cubic-bezier(.32,.72,0,1)}
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    .tb-tabs{background:color-mix(in srgb,var(--bg) 76%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+  }
+  /* reading a chapter: on the way down the tab bar gives its place to the text, on the way up it is back (feel.js) */
+  .bars-away .tb-tabs{transform:translateY(calc(100% + 2px))}
+  .tb-tabs .tb-btn{position:relative;isolation:isolate;flex:1 1 0;min-width:0;min-height:50px;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px 4px;border-radius:16px;
+    font-size:12.5px;font-weight:600;line-height:1.15;color:var(--muted);white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tb-tabs .tb-btn .tb-ic{display:block;width:23px;height:23px;flex:none;transition:color .2s}
+  .tb-tabs .tb-btn .tb-x{display:inline}
+  .tb-tabs .tb-btn .tb-w{display:none}
+  .tb-tabs .tb-btn[aria-current="page"],.tb-tabs .tb-btn[aria-pressed="true"]{color:var(--text)}
+  .tb-tabs .tb-btn[aria-pressed="true"]{background:rgba(160,175,215,.14);background:color-mix(in srgb,var(--text) 10%,transparent)}
+  /* the highlight of the current tab is an element of its own: when the page changes it slides to the new tab */
+  .tb-tabs .tb-btn .tb-lbl{display:block}
+  .tb-pill{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(160,175,215,.14);background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 1px 0 var(--lip)}
+  .tb-tabs .tb-btn[aria-current="page"] .tb-ic,.tb-tabs .tb-btn[aria-pressed="true"] .tb-ic{color:var(--star)}
+  .tb-tabs .tb-only-d,.tb-tabs .tb-hide-sm,.tb-tabs #btn-pause{display:none}
+  .tb-tabs .tb-only-m{display:inline-flex}
+
+  /* the page itself: full width, with room for the tab bar and the home bar under it */
+  .wrap{padding:18px max(16px,var(--sar)) calc(var(--sab) + 72px) max(16px,var(--sal))}
+  .has-tabs .wrap{padding-bottom:calc(var(--tab-h) + var(--sab) + 56px)}
+  .layout{gap:0;padding:10px max(16px,var(--sar)) calc(var(--tab-h) + var(--sab) + 72px) max(16px,var(--sal))}
+  .has-tabs .site-foot{margin-top:-36px;padding-bottom:calc(var(--tab-h) + var(--sab) + 22px)}
+
+  /* ---------- chapter: reading ---------- */
+  .chapter-kicker{margin-top:14px}
+  #article h1.chapter-title{font-size:clamp(42px,12.5vw,54px)}
+  .guiding-q{font-size:20.5px}
+  section.topic{margin-top:56px}
+  #article h2{font-size:clamp(33px,9.6vw,42px)}
+  .topic-sub{font-size:17.5px}
+  #article h3{font-size:21.5px;margin-top:38px}
+  .brief{padding:14px 16px}
+  .callout,.pause,details.deep{padding:12px 14px}
+  .chapter-nav{gap:10px}.chapter-nav a{flex:1 1 100%}
+  .riki-cta{padding:12px 14px;gap:12px}
+  .video video{aspect-ratio:16/9}
+
+  /* ---------- chapter: questions ---------- */
+  .q{padding:14px;margin:20px 0}
+  .q-opt{padding:12px 14px;min-height:48px;font-size:16.5px}
+  .q input[type=number],.q textarea{font-size:16px}
+  .q-row input[type=number]{flex:1 1 120px;width:auto;min-width:0;min-height:46px}
+  .q .btn,.quiz .btn,.exam .btn,.modal-card .btn{min-height:46px;font-size:16px;padding:0 22px}
+  .quiz,.exam,.video,.recap,.recall,.capstone{padding:16px 14px;margin:24px 0}
+  .quiz>.btn,.exam>.btn{width:100%}
+  .timer{top:calc(var(--top-h) + var(--sat) + 6px)}
+  .exam-bar{top:calc(var(--top-h) + var(--sat))}
+
+  /* ---------- chapter: simulations ---------- */
+  figure.sim{margin:26px -8px;padding:8px 8px 12px;border-radius:14px}
+  figure.sim figcaption,.sim-controls{padding-inline:4px}
+  .sim-readout{font-size:15.5px;line-height:1.65}
+  .sim-note{font-size:13.5px}
+  /* the "drag me" hints sit under the picture instead of on it, so they never cover a label; once used they dim and stay */
+  .sim-stage .grab-hint,.sim-stage .orbit-hint{position:static;width:fit-content;max-width:100%;margin:8px auto 0;font-size:12.5px;line-height:1.7;background:rgba(255,255,255,.06)}
+  .grab-stage.grab-used .grab-hint:not(.scrub-hint),.scrub-stage.scrub-used .scrub-hint,.orbit-stage.orbit-used .orbit-hint{opacity:.45}
+
+  /* ---------- chapter: table of contents and glossary as sheets from the bottom ---------- */
+  .panel{position:fixed;inset:auto 0 0 0;top:auto;left:0;right:0;width:auto;max-height:none;height:88vh;height:min(88dvh,calc(100dvh - var(--sat) - 44px));z-index:46;
+    display:block;visibility:hidden;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    border-radius:22px 22px 0 0;padding:0 16px calc(22px + var(--sab));background:var(--bg2);font-size:16px;
+    box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(0,0,0,.5);
+    transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s .34s}
+  body.gloss-open .panel-gloss,body.toc-open .panel-toc{display:block;visibility:visible;transform:none;transition:transform .34s cubic-bezier(.2,.85,.25,1)}
+  .sheet-scrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(1,3,11,.62);opacity:0;pointer-events:none;transition:opacity .28s;touch-action:none}
+  body.gloss-open .sheet-scrim,body.toc-open .sheet-scrim{opacity:1;pointer-events:auto}
+  body.gloss-open,body.toc-open{overflow:hidden}
+  /* feel.js is driving (html.fs): it sets the position and the dimming every frame, from the finger or from a spring, so
+     nothing here may animate them. .sheet-on = on screen (also while it is still on its way out). The sheet's colour
+     continues below its bottom edge, so a pull past the top (rubber band) or a bounce never shows a gap under it. */
+  html.fs .panel,html.fs body.gloss-open .panel-gloss,html.fs body.toc-open .panel-toc{transition:none;transform:translate3d(0,110%,0);will-change:transform;
+    box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(0,0,0,.5),0 140px 0 0 var(--bg2)}
+  html.fs body .panel:not(.sheet-on){visibility:hidden}
+  html.fs body .panel.sheet-on{visibility:visible}
+  html.fs .sheet-scrim{transition:none}
+  html.fs .panel.sheet-medium{touch-action:none}
+  .sheet-held{cursor:grabbing}
+  .panel-head,.panel-gloss .panel-head{position:sticky;top:0;z-index:5;margin:0 -16px;padding:20px 16px 8px;background:var(--bg2);touch-action:none;cursor:grab}
+  .panel-head::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--hair-2);transition:width .3s cubic-bezier(.32,.72,0,1),margin .3s cubic-bezier(.32,.72,0,1),background-color .2s}
+  .sheet-held .panel-head::before{width:52px;margin-left:-26px;background:var(--muted)}
+  .panel h2{font-size:17px}
+  .gl-tools{top:60px;margin:0 -16px 12px;padding:4px 16px 12px;background:var(--bg2)}
+  .gl-tools input{font-size:16px;padding:10px 12px;min-height:44px}
+  .gl-entry{padding:12px 14px}
+  .toc-tab{display:none}
+  .toc-map.tb-only-m{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:11px 12px;border-radius:12px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);text-decoration:none;font-size:15px;font-weight:600}
+  .toc-map .tb-ic{display:block;width:20px;height:20px;color:var(--star);flex:none}
+  .map-tree ul{padding-inline-start:14px}
+  .node{margin:1px 0}
+  .node a{padding:9px 10px;font-size:16px;line-height:1.4}
+  .node .tw{width:40px;min-height:40px;font-size:17px}
+
+  /* ---------- a session (the daily practice) takes the whole screen ---------- */
+  #modal,#modal.sess-open{padding:0;align-items:stretch}
+  .modal-card{width:100%;min-height:100%;border-radius:0;box-shadow:none;padding:calc(16px + var(--sat)) max(16px,var(--sar)) calc(26px + var(--sab)) max(16px,var(--sal))}
+  body:has(#modal.open){overflow:hidden}
+  /* it rises from the bottom as a cover and leaves the same way ("ios" curve). display is part of the transition, so the
+     way out is animated too; a browser without @starting-style simply shows and hides it as before. */
+  @media (prefers-reduced-motion:no-preference){
+    #modal{background:transparent;transition:display .42s allow-discrete,overlay .42s allow-discrete}
+    .modal-card{transform:translateY(100%);transition:transform .46s cubic-bezier(.32,.72,0,1)}
+    #modal.open .modal-card{transform:none}
+    @starting-style{#modal.open .modal-card{transform:translateY(100%)}}
+    /* the next question arrives; the end of a session lands with a small bounce (soft spring) */
+    #modal.sess-open .modal-card>.q,#modal.sess-open .modal-card>.rs-meta{animation:feel-rise .42s cubic-bezier(.32,.72,0,1) both}
+    .rs-done .flame.big,.rs-done .rs-score{animation:feel-pop .7s cubic-bezier(.3,1.4,.5,1) both;animation:feel-pop .7s linear(0,.088,.289,.526,.745,.92,1.038,1.103,1.126,1.119,1.096,1.066,1.038,1.014,.998,.988,.984,.985,.987,.991,.995,.998,1,1.001,1) both}
+  }
+
+  /* ---------- course page, map, practice, progress ---------- */
+  .page-title{font-size:44px}
+  .hero{padding:22px 18px 32px;min-height:0;border-radius:22px}
+  .part-h{flex-wrap:wrap;gap:2px 12px;margin:30px 0 12px}
+  .part-h h2{font-size:32px}
+  .st{padding:12px 14px;gap:12px}
+  .st-t b{font-size:17.5px}
+  .today,.cv{padding:16px}
+  .me-t b{font-size:25px}
+
+  /* ---------- the course system's entrance ---------- */
+  .gate{padding:calc(22px + var(--sat)) max(16px,var(--sar)) calc(26px + var(--sab)) max(16px,var(--sal))}
+}
+
+/* a small phone on its side: thin bars, and the top one scrolls away with the page */
+/* ---------- the narrowest phones (under 360px) ---------- */
+/* A top bar that also holds a pair of buttons (the course system: schedule | materials) has no room for two crests. */
+@media (max-width:359px){
+  .topbar{gap:6px;padding-left:max(10px,var(--sal));padding-right:max(10px,var(--sar))}
+  .topbar>.tb-group:not(.tb-tabs){min-width:0}
+  .topbar>.tb-group:not(.tb-tabs) .tb-btn{padding-left:9px;padding-right:9px;font-size:12.5px;min-width:0}
+  .topbar:has(>.tb-group:not(.tb-tabs)) .brand img+i,.topbar:has(>.tb-group:not(.tb-tabs)) .brand i+img{display:none}
+}
+
+@media (max-width:760px) and (max-height:480px){
+  :root{--tab-h:50px;--top-h:46px}
+  :root .topbar{position:static;min-height:calc(var(--top-h) + var(--sat));padding-block:calc(4px + var(--sat)) 4px}
+  .brand img{height:26px}
+  #progress{top:0}
+  .tb-tabs{padding-block:4px calc(4px + var(--sab))}
+  .tb-tabs .tb-btn{flex-direction:row;min-height:42px;gap:7px;font-size:13px}
+  .tb-tabs .tb-btn .tb-ic{width:19px;height:19px}
+  .timer,.exam-bar{top:6px}
+  .panel{height:100vh;height:calc(100dvh - var(--sat))}
+}
+
+/* ---------- light mode: the few places that do not follow the tokens ---------- */
+@media (max-width:760px){
+  [data-theme="light"] .sheet-scrim{background:rgba(40,44,60,.45)}
+  [data-theme="light"] .panel{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28)}
+  [data-theme="light"] .sim-stage .grab-hint,[data-theme="light"] .sim-stage .orbit-hint{background:rgba(255,255,255,.06)}
+}
+@media print{.tb-tabs,.sheet-scrim{display:none}}
+
+/* ---------- small moments, on every screen ---------- */
+/* the 2D / 3D switch: the gold thumb slides from one side to the other instead of jumping (soft spring) */
+.view-toggle{position:absolute;isolation:isolate}
+.view-toggle::before{content:"";position:absolute;z-index:-1;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:999px;background:var(--star);
+  transition:transform .4s cubic-bezier(.3,1.3,.5,1);
+  transition:transform .5s linear(0,.081,.258,.46,.644,.793,.901,.972,1.013,1.033,1.038,1.036,1.029,1.021,1.014,1.008,1.004,1.001,1,.999,1)}
+.view-3d .view-toggle::before{transform:translateX(100%)}
+.view-toggle .view-btn{flex:1 1 0;background:transparent}
+.view-toggle .view-btn[aria-pressed="true"]{background:transparent}
+@keyframes feel-rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes feel-pop{from{opacity:0;transform:scale(.6)}}
+@keyframes feel-yes{0%{transform:scale(1)}38%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes feel-no{0%,100%{transform:translateX(0)}18%{transform:translateX(-9px)}36%{transform:translateX(8px)}54%{transform:translateX(-6px)}72%{transform:translateX(4px)}88%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:no-preference){
+  /* an answer was checked (feel.js marks the question): the right option swells for a moment, a wrong one shakes its
+     head, and the explanation arrives from just below */
+  .q-yes .q-opt.right{animation:feel-yes .5s cubic-bezier(.32,.72,0,1)}
+  .q-no .q-opt.wrong,.q-no .q-row input:disabled{animation:feel-no .44s cubic-bezier(.36,.07,.19,.97)}
+  .q-yes .q-fb,.q-no .q-fb{animation:feel-rise .4s .08s cubic-bezier(.32,.72,0,1) both}
+}
+
+/* a change of theme is a short cross-fade, not a flash (engine/theme.js) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+
+/* ---------- a change of page (phones) ---------- */
+/* Pages of the site opt in to cross-document view transitions. The bars are named, so they stay where they are while the
+   page under them changes; the highlight of the current tab is named too, so it slides from the old tab to the new one.
+   The direction comes from feel.js as a type: push (deeper: the new page comes in from the left, as a pushed page does in a
+   right-to-left app, and the old one steps back to the right and dims), pop (the reverse), tab (a short cross-fade).
+   Back and forward gestures are not animated here: the browser does that itself. */
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  /* the names are worn only while a page change is in flight (html.vt, from feel.js): a named element stops being part of
+     its page's backdrop, so a bar that kept its name would lose the blur of what scrolls under it */
+  html.vt .topbar{view-transition-name:topbar}
+  html.vt .tb-tabs{view-transition-name:tabbar}
+  html.vt .tb-pill{view-transition-name:tabpill}
+  ::view-transition-group(*){animation-duration:.36s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:ease}
+  ::view-transition-group(topbar),::view-transition-group(tabbar),::view-transition-group(tabpill){z-index:3}
+  html:active-view-transition-type(push)::view-transition-old(root),html:active-view-transition-type(push)::view-transition-new(root),
+  html:active-view-transition-type(pop)::view-transition-old(root),html:active-view-transition-type(pop)::view-transition-new(root){mix-blend-mode:normal;animation-duration:.46s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+  html:active-view-transition-type(push)::view-transition-old(root){animation-name:vt-step-back}
+  html:active-view-transition-type(push)::view-transition-new(root){animation-name:vt-come-in}
+  html:active-view-transition-type(pop)::view-transition-old(root){animation-name:vt-go-out;z-index:1}
+  html:active-view-transition-type(pop)::view-transition-new(root){animation-name:vt-step-fore}
+}
+@keyframes vt-come-in{from{transform:translateX(-100%)}}
+@keyframes vt-step-back{to{transform:translateX(24%);opacity:.5}}
+@keyframes vt-go-out{to{transform:translateX(-100%)}}
+@keyframes vt-step-fore{from{transform:translateX(24%);opacity:.5}}
+
+/* ---------- whoever asked the system for less ---------- */
+@media (prefers-reduced-motion:reduce){
+  .tb-tabs,.topbar::before,.topbar::after,.lt .tb-title,.lt .crumbs strong,.view-toggle::before{transition-duration:.01s}
+  .bars-away .tb-tabs{transform:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .topbar::before,.tb-tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  .topbar::before,.tb-tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::after{opacity:1;background:var(--text)}
+  .tb-tabs{box-shadow:0 -1px 0 var(--text)}
+}
+
 </style>
 </head>
-<body>
+<body class="has-tabs chapter-page">
 <div id="progress"></div>
 <header class="topbar">
   <a class="brand" href="../../index.html" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="../../assets/img/iaf.png" alt=""><i></i><img src="../../assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
   <h1 class="crumbs"><a href="../index.html">אפולו</a> › <strong>פרק 7 · סביבת החלל</strong></h1>
-  <div class="tb-group">
-    <a class="tb-btn tb-cmap" href="../map/index.html" title="מפת הקורס: כל הפרקים, הנושאים וחיפוש"><span class="tb-x">מפת ה</span>קורס</a>
-    <button class="tb-btn" id="btn-gloss" type="button">מילון ונוסחאות</button>
-    <button class="tb-btn" id="btn-review" type="button" title="התרגול היומי: המפגש של חזרות מרווחות לכל הקורס">תרגול</button>
+  <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
+       table of contents opens from the first tab, and the last tab leads back to the course. -->
+  <nav class="tb-group tb-tabs" aria-label="ניווט בפרק">
+    <button class="tb-btn tb-only-m" id="btn-toc-m" type="button" aria-controls="toc" aria-expanded="false"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg><span class="tb-lbl">תוכן עניינים</span></button>
+    <a class="tb-btn tb-cmap tb-only-d" href="../map/index.html" title="מפת הקורס: כל הפרקים, הנושאים וחיפוש"><span class="tb-x">מפת ה</span>קורס</a>
+    <button class="tb-btn" id="btn-gloss" type="button" aria-controls="gloss"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h6.5a2 2 0 0 1 2 2V20a2.5 2.5 0 0 0-2.5-2.5H4zM20 5.5h-6.5a2 2 0 0 0-2 2V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg><span class="tb-lbl">מילון<span class="tb-w"> ונוסחאות</span></span></button>
+    <button class="tb-btn" id="btn-review" type="button" title="התרגול היומי: המפגש של חזרות מרווחות לכל הקורס"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="tb-lbl">תרגול</span></button>
+    <a class="tb-btn tb-only-m" href="../index.html"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c4 0 3-6 7-6s3-6 7-6"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="7" r="2.2"/></svg><span class="tb-lbl">המסלול</span></a>
     <button class="tb-btn" id="btn-pause" type="button">השהה אנימציות</button>
-  </div>
+  </nav>
 </header>
 <div class="layout">
-  <aside class="panel panel-gloss" aria-label="מילון מונחים ונוסחאות">
-    <h2>מילון ונוסחאות</h2>
+  <aside class="panel panel-gloss" id="gloss" aria-label="מילון מונחים ונוסחאות">
+    <div class="panel-head"><h2>מילון ונוסחאות</h2><button class="panel-x" id="gloss-close" type="button" aria-label="סגירת המילון" title="סגירה">×</button></div>
     <div class="gl-tools">
       <input id="gl-search" type="search" placeholder="חיפוש מונח" aria-label="חיפוש במילון">
       <button class="chip" type="button" data-f="all" aria-pressed="true">הכול</button>
@@ -939,10 +1560,12 @@ body.toc-open .toc-tab{display:none}
   </main>
   <aside class="panel panel-toc" id="toc" aria-label="תוכן עניינים של הפרק">
     <div class="panel-head"><h2>תוכן עניינים</h2><button class="panel-x" id="toc-close" type="button" aria-label="סגירת תוכן העניינים" title="סגירה">×</button></div>
+    <a class="toc-map tb-only-m" href="../map/index.html"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>מפת הקורס: כל הפרקים והנושאים</span></a>
     <nav class="map-tree" id="map-tree"></nav>
   </aside>
 </div>
 <button class="toc-tab" id="btn-toc" type="button" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="3.5" cy="5" r="1.4" fill="currentColor"/><circle cx="3.5" cy="10" r="1.4" fill="currentColor"/><circle cx="3.5" cy="15" r="1.4" fill="currentColor"/></svg><span>תוכן עניינים</span></button>
+<div class="sheet-scrim" id="sheet-scrim" aria-hidden="true"></div>
 <div id="tip" role="tooltip"></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="modal-card"></div></div>
 <script type="application/json" id="chapter-data">
@@ -976,8 +1599,16 @@ window.Campus = (function () {
   /* ---------- storage: browser storage can be missing or throw, so everything falls back to memory ---------- */
   var mem = {};
   function skey(k) { return 'campus:' + ((DATA.meta && DATA.meta.id) || 'chapter') + ':' + k; }
-  function rawGet(key, d) { try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d; }
-  function rawSet(key, v) { mem[key] = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  /* A commander looking at a trainee's progress (?view=1): the state comes from the commanders' system through sessionStorage,
+     and nothing is read from or written to this browser's own progress. */
+  var VIEW = null;
+  try { if (/[?&]view=1(&|$)/.test(location.search)) VIEW = JSON.parse(sessionStorage.getItem('campus-view') || 'null'); } catch (e) { VIEW = null; }
+  if (VIEW && (!VIEW.state || typeof VIEW.state !== 'object')) VIEW = null;
+  function rawGet(key, d) {
+    if (VIEW) return key in mem ? mem[key] : (key in VIEW.state ? VIEW.state[key] : d);
+    try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d;
+  }
+  function rawSet(key, v) { mem[key] = v; if (VIEW) return; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
   var store = { get: function (k, d) { return rawGet(skey(k), d); }, set: function (k, v) { rawSet(skey(k), v); } };
   /* Course-level state is shared by every chapter of the course and by the course page. */
   function ckey(k) { return 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':' + k; }
@@ -997,8 +1628,18 @@ window.Campus = (function () {
       canvas: function (aspect) {
         var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0 };
         stage.appendChild(c);
+        /* Phones. A wide picture on a narrow screen is very short, while its labels stay the same size, so it gets more height
+           (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
+           picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
+           A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
+        var lastKey = '';
         function fit() {
-          var w = stage.clientWidth || 600, h = Math.round(w * (aspect || 0.56)), d = window.devicePixelRatio || 1;
+          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
+          if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
+          var h = Math.round(w * a), vh = window.innerHeight || 800;
+          if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
+          var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
+          var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
           c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
           ctx.setTransform(d, 0, 0, d, 0, 0); info.w = w; info.h = h; if (redraw) redraw();
         }
@@ -1021,10 +1662,12 @@ window.Campus = (function () {
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
         }
         function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
-        function fire() { show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
+        /* how full the track is, for the finger-sized slider on touch screens (engine/mobile.css draws the track itself) */
+        function fillTrack() { var lo = +input.min, hi = +input.max; input.style.setProperty('--fill', (hi > lo ? (+input.value - lo) / (hi - lo) * 100 : 0).toFixed(1) + '%'); }
+        function fire() { fillTrack(); show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
-        show(cur());
+        show(cur()); fillTrack();
         return { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
       },
       /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
@@ -1054,17 +1697,47 @@ window.Campus = (function () {
       /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas.
          h.low = true: the drag only gets presses that nothing else on this canvas took (rotate or scrub the whole picture,
          while api.grab handles on the same canvas still win, whichever was set up first). */
+      /* Touch screens. A finger that passes over a figure must still scroll the page, so the canvas lets the browser pan up and
+         down (touch-action: pan-y in campus.css) and a drag takes the finger only when it is clearly meant for the figure:
+         - a handle (api.grab) takes it at once, in any direction: the press is claimed on touchstart, before the browser pans;
+         - every other drag (rotate, scrub, a point on a map) starts only once the finger has moved sideways, and is then free
+           in both directions. A finger that moves up or down first scrolls the page and the figure does not change at all;
+         - a tap (down and up in place) is one press at that point: start, move, end. h.tap = false turns that off. */
       drag: function (cv, h) {
-        var active = false;
+        var active = false, wait = null;
         function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        function begin(e, p) {
+          e._simTaken = true; active = true;
+          try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
+          if (h.move) h.move(p[0], p[1]); if (redraw) redraw();
+        }
         function down(e) {
           if (e.target !== cv.el || e._simTaken || (e.button && e.button !== 0)) return;
           var p = pos(e); cv._touch = e.pointerType === 'touch';
-          if (!h.start || h.start(p[0], p[1])) { e._simTaken = true; active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); }
+          if (cv._touch && !h.handle) { wait = { id: e.pointerId, x: p[0], y: p[1] }; return; }
+          if (!h.start || h.start(p[0], p[1])) begin(e, p);
         }
         (h.low ? stage : cv.el).addEventListener('pointerdown', down);
-        cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
-        ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+        cv.el.addEventListener('pointermove', function (e) {
+          if (wait && wait.id === e.pointerId && !active) {
+            var q = pos(e), dx = Math.abs(q[0] - wait.x), dy = Math.abs(q[1] - wait.y);
+            if (dx < 7 && dy < 7) return;
+            var w0 = wait; wait = null;
+            if (dy > dx) return;                                    // up or down: the page scrolls
+            if (!h.start || h.start(w0.x, w0.y)) begin(e, [w0.x, w0.y]);
+          }
+          if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw();
+        });
+        ['pointerup', 'pointercancel'].forEach(function (t) {
+          cv.el.addEventListener(t, function (e) {
+            var w0 = wait; wait = null;
+            if (w0 && t === 'pointerup' && w0.id === e.pointerId && !active && h.tap !== false && (!h.start || h.start(w0.x, w0.y))) {
+              active = true; if (h.move) h.move(w0.x, w0.y);
+            }
+            if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); }
+          });
+        });
+        if (h.handle) cv.el.addEventListener('touchstart', function (e) { if (active && e.cancelable) e.preventDefault(); }, { passive: false });
       },
       /* Things the learner can pick up and move on the canvas. list = [{ at() -> [x, y] or null (where it is now, CSS px),
          set(x, y) (move it: usually calls slider.set so the slider and the readout follow), r (grab radius, default 18),
@@ -1089,8 +1762,9 @@ window.Campus = (function () {
           return best;
         }
         api.drag(cv, {
+          handle: true,
           start: function (x, y) {
-            var hd = pick(x, y, cv._touch ? 12 : 0); if (!hd) return false;
+            var hd = pick(x, y, cv._touch ? 14 : 0); if (!hd) return false;
             ctl.held = hd; ctl.used = true; stage.classList.add('grab-held', 'grab-used');
             var p = hd.at(); hd._dx = hd.hit ? 0 : p[0] - x; hd._dy = hd.hit ? 0 : p[1] - y; if (hd.start) hd.start();
             return true;
@@ -1134,7 +1808,7 @@ window.Campus = (function () {
         stage.classList.add('scrub-stage', ax === 'y' ? 'scrub-y' : 'scrub-x');
         if (o.hint) stage.appendChild(el('div', { class: 'grab-hint scrub-hint', 'aria-hidden': 'true' }, (ax === 'y' ? '↕ ' : '↔ ') + o.hint));
         api.drag(cv, {
-          low: true,
+          low: true, tap: false,
           start: function (x, y) { x0 = x; y0 = y; v0 = sl.value; stage.classList.add('grab-held', 'scrub-used'); return true; },
           move: function (x, y) {
             var v = v0 + ((ax === 'y' ? y - y0 : x - x0) * per);
@@ -1159,7 +1833,7 @@ window.Campus = (function () {
         cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
         function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
         api.drag(cv, {
-          low: true,
+          low: true, tap: false,
           start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
           move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
           end: function () { stage.classList.remove('orbit-held'); }
@@ -1184,6 +1858,10 @@ window.Campus = (function () {
     return api;
   }
   var HEB = /[\u0590-\u05FF]/;
+  /* The kind of screen: a finger (coarse pointer) or a mouse that can hover. Phones and tablets: COARSE and no HOVER. */
+  var MQ = function (q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
+  var COARSE = MQ('(pointer: coarse)'), HOVER = !MQ('(hover: none)');
+  function isPhone() { return window.innerWidth <= 760; }
   /* Canvas text: label = Hebrew words, num = digits, sym = math symbols (r, v, Δv). */
   var FONTS = { label: '600 14px "Noto Sans Hebrew", sans-serif', num: '500 18px "Handjet", monospace', sym: 'italic 600 19px "STIX Two Text", "STIX Two Math", serif' };
   var allApis = [];
@@ -1234,6 +1912,7 @@ window.Campus = (function () {
   }
   function hideTip() { tip.style.display = 'none'; }
   function hover(node, html) {
+    if (!HOVER) return;                                             // touch screens: a tap goes straight to the target, a tip would only cover it
     node.addEventListener('mouseenter', function () { showTip(node, typeof html === 'function' ? html() : html); });
     node.addEventListener('focus', function () { showTip(node, typeof html === 'function' ? html() : html); });
     node.addEventListener('mouseleave', hideTip); node.addEventListener('blur', hideTip);
@@ -1307,11 +1986,19 @@ window.Campus = (function () {
     });
   }
   function openGloss(id) {
+    var was = document.body.classList.contains('gloss-open'), F = window.Feel, sheet = isPhone() && F;
+    /* a phone: a term tapped in the text brings the glossary up half-way, with that term on top, so the text stays in view;
+       pull it up for the whole glossary, flick it down to put it away */
+    if (sheet && !was) F.detent('medium');
     document.body.classList.add('gloss-open'); syncButtons();
     $('#gl-search').value = ''; glFilter = 'all'; $$('.gl-tools .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.f === 'all')); }); filterGloss();
     var card = document.getElementById('gl-' + id); if (!card) return;
     $$('.gl-entry.hit').forEach(function (c) { c.classList.remove('hit'); });
-    card.classList.add('hit'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    card.classList.add('hit');
+    if (sheet) {
+      var pn = $('#gloss'), top = card.offsetTop - (($('.panel-head', pn) || {}).offsetHeight || 0) - (($('.gl-tools', pn) || {}).offsetHeight || 0) - 10;
+      if (was && pn.scrollTo) pn.scrollTo({ top: top, behavior: 'smooth' }); else pn.scrollTop = top;
+    } else card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function wireTerms() {
     $$('.term[data-term]').forEach(function (t) {
@@ -1341,6 +2028,7 @@ window.Campus = (function () {
         var head = q.type === 'predict' ? '<span class="ok">עכשיו נסה בסימולציה.</span> ' : (correct ? '<span class="ok">נכון.</span> ' : '<span class="no">לא מדויק.</span> ');
         fb.innerHTML = head + (why || '') + (q.explanation ? ' ' + q.explanation : '') + back;
         var go = $('[data-go]', fb); if (go) go.addEventListener('click', function (e) { e.preventDefault(); goTo(go.dataset.go); });
+        if (window.Feel && q.type !== 'predict' && q.type !== 'open') window.Feel.answer(box, correct);   // the moment of the answer: a tick, and the styles react
       }
       if (done) done(correct, q);
     }
@@ -1601,8 +2289,9 @@ window.Campus = (function () {
 
   /* ---------- top bar ---------- */
   function syncButtons() {
-    var b = document.body.classList, t = $('#btn-toc'), g = $('#btn-gloss');
+    var b = document.body.classList, t = $('#btn-toc'), tm = $('#btn-toc-m'), g = $('#btn-gloss');
     if (t) t.setAttribute('aria-expanded', String(b.contains('toc-open')));
+    if (tm) { tm.setAttribute('aria-expanded', String(b.contains('toc-open'))); tm.setAttribute('aria-pressed', String(b.contains('toc-open'))); }
     if (g) g.setAttribute('aria-pressed', String(b.contains('gloss-open')));
   }
   /* The table of contents belongs to the chapter, so it has no top-bar button: it opens from its own tab (beside the text on
@@ -1615,12 +2304,35 @@ window.Campus = (function () {
     if (cls === 'toc-open' && window.innerWidth > 1180) rawSet(TOCKEY, on ? 1 : 0);
     syncButtons();
   }
+  /* Phones: the table of contents and the glossary are sheets that come up from the bottom of the screen (engine/mobile.css,
+     engine/feel.js). They open from the tab bar, and close from their x, from a tap on the dimmed page behind them, from Esc,
+     or by dragging or flicking the sheet down. The row of the place being read is brought into view when the contents open. */
+  function showCurrent() {
+    var cur = $('#map-tree .node.current'); if (!cur || !isPhone()) return;
+    for (var li = cur.parentNode; li && li.id !== 'map-tree'; li = li.parentNode) {
+      if (li.classList && li.classList.contains('closed')) { li.classList.toggle('closed', false); var tw = $('.tw', li); if (tw) tw.textContent = '▾'; }
+    }
+    cur.scrollIntoView({ block: 'center' });
+  }
   function wireBar() {
     if (window.innerWidth > 1180) { document.body.classList.add('gloss-open'); if (rawGet(TOCKEY, 1)) document.body.classList.add('toc-open'); }
     $('#btn-toc').addEventListener('click', function () { setPanel('toc-open', true); var f = $('#map-tree .node.current a') || $('#map-tree a'); if (f && window.innerWidth <= 1180) f.focus({ preventScroll: true }); });
-    $('#toc-close').addEventListener('click', function () { setPanel('toc-open', false); $('#btn-toc').focus({ preventScroll: true }); });
+    $('#toc-close').addEventListener('click', function () { setPanel('toc-open', false); var b = isPhone() ? $('#btn-toc-m') : $('#btn-toc'); if (b) b.focus({ preventScroll: true }); });
     $('#btn-gloss').addEventListener('click', function () { setPanel('gloss-open', !document.body.classList.contains('gloss-open')); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && window.innerWidth <= 1180 && document.body.classList.contains('toc-open') && !$('#modal').classList.contains('open')) setPanel('toc-open', false); });
+    var tm = $('#btn-toc-m'), gx = $('#gloss-close'), scrim = $('#sheet-scrim');
+    if (tm) tm.addEventListener('click', function () { var open = !document.body.classList.contains('toc-open'); setPanel('toc-open', open); if (open) showCurrent(); });
+    if (gx) gx.addEventListener('click', function () { setPanel('gloss-open', false); $('#btn-gloss').focus({ preventScroll: true }); });
+    if (scrim) scrim.addEventListener('click', function () { setPanel('toc-open', false); setPanel('gloss-open', false); });
+    /* phones: both panels are sheets the finger can drag, throw and catch (engine/feel.js); the glossary also rests half-way */
+    if (window.Feel) $$('.panel').forEach(function (pn) {
+      var toc = pn.classList.contains('panel-toc'), cls = toc ? 'toc-open' : 'gloss-open';
+      window.Feel.sheet(pn, { cls: cls, scrim: scrim, medium: !toc, set: function (on) { setPanel(cls, on); } });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || window.innerWidth > 1180 || $('#modal').classList.contains('open')) return;
+      if (document.body.classList.contains('toc-open')) setPanel('toc-open', false);
+      else if (isPhone() && document.body.classList.contains('gloss-open')) setPanel('gloss-open', false);
+    });
     $('#btn-review').addEventListener('click', openReview);
     var pb = $('#btn-pause');
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
@@ -1688,7 +2400,7 @@ window.Campus = (function () {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
     start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
-    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet },
+    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
 })();
@@ -2233,17 +2945,25 @@ window.ApolloKitLand = [
     /* Turning the globe. Listens on the stage in the capture phase, so in 3D the figure's own drag (a point on the map) does not fire. */
     var held = null;
     function turn(dx, dy) { s.yaw = ((s.yaw + dx * 0.5 + 180) % 360 + 360) % 360 - 180; s.pitch = clamp(s.pitch + dy * 0.5, -80, 80); s.touched = true; paint(); api.redraw(); }
+    /* A finger: the page still scrolls up and down over the globe (the canvas is touch-action: pan-y), so the globe starts to
+       turn only once the finger has moved sideways; from then on it turns and tilts freely. Same rule as the engine's drags. */
+    function take(e) { held.wait = false; try { cv.el.setPointerCapture(e.pointerId); } catch (err) {} stage.classList.add('orbit-held'); }
     stage.addEventListener('pointerdown', function (e) {
       if (!s.is3d || e.target !== cv.el) return;
-      e.stopPropagation(); held = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
-      stage.classList.add('orbit-held');
+      e.stopPropagation(); held = { id: e.pointerId, x: e.clientX, y: e.clientY, wait: e.pointerType === 'touch' };
+      if (!held.wait) take(e);
     }, true);
     stage.addEventListener('pointermove', function (e) {
       if (!s.is3d || e.target !== cv.el) return;
       e.stopPropagation();
       if (!held || held.id !== e.pointerId) return;
-      var dx = e.clientX - held.x, dy = e.clientY - held.y; held.x = e.clientX; held.y = e.clientY;
+      var dx = e.clientX - held.x, dy = e.clientY - held.y;
+      if (held.wait) {
+        if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+        if (Math.abs(dy) > Math.abs(dx)) { held = null; return; }     // up or down: the page scrolls
+        take(e);
+      }
+      held.x = e.clientX; held.y = e.clientY;
       if (dx || dy) turn(dx, dy);
     }, true);
     ['pointerup', 'pointercancel'].forEach(function (t) {
@@ -4158,5 +4878,7 @@ window.ApolloKitLand = [
 
 </script>
 <script>Campus.start();</script>
+<script src="../../assets/campus-auth.js" defer></script>
+<script src="../../assets/campus-sync.js" defer></script>
 </body>
 </html>

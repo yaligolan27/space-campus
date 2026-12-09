@@ -1,0 +1,178 @@
+/* Keeps a signed-in learner's progress in their campus account (campus.user_state), so that it follows them between
+   devices and so that their commanders can see scores and progress. Published as assets/campus-sync.js.
+
+   For a visitor who never signed in this file does nothing at all: no request, no library, the progress stays in the browser.
+
+   What moves: the same keys the course pages already keep in the browser (campus:<chapter>:<key> and
+   campus:course:<course>:<key>), as they are. What stays on the device: conversations and results with Riki,
+   reminders, and the unfinished session of today. A short summary per course (campus:course:<id>:sum) is written
+   for the commanders' list: share of reading, topics passed, study time and the last day of study.
+
+   Rules for one key: a change made on this device since the last sync goes up; otherwise a newer value in the
+   account comes down. The first time an account meets a browser that already has progress, the account's value
+   wins for keys both sides have, and everything else is merged. A different account on the same browser starts
+   from its own saved progress, never from the previous person's. */
+(function () {
+  'use strict';
+  var A = window.CampusAuth;
+  if (!A || !A.wanted() || window.CampusSync) return;
+  if (/[?&]view=1/.test(location.search)) return;          /* a commander looking at a trainee's page: read only, never synced */
+
+  var COURSES = __CAMPUS_SYNC_COURSES__;
+  var META_KEY = 'campus-sync';                              /* this browser's bookkeeping: {uid, pull, k: {key: [hash, remote time]}} */
+  var SKIP = /^campus:(view$|course:[^:]+:(dayOffset|remindAt|sessNow|riki)$)/;
+  var MAX = 240000, PULL_EVERY = 120000, PUSH_EVERY = 45000;
+  var busy = null, stopped = false, uid = '';
+
+  function hash(s) { var h = 5381, i = s.length; while (i) h = (h * 33) ^ s.charCodeAt(--i); return s.length + ':' + (h >>> 0); }
+  function meta() { try { return JSON.parse(localStorage.getItem(META_KEY)) || {}; } catch (e) { return {}; } }
+  function saveMeta(m) { try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (e) { /* full or private */ } }
+  function parse(s) { try { return JSON.parse(s); } catch (e) { return undefined; } }
+  /* every campus:* entry of this browser that holds JSON: {key: raw string} */
+  function localState() {
+    var out = {}, i, k, v;
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (!k || k.indexOf('campus:') !== 0 || SKIP.test(k)) continue;
+        v = localStorage.getItem(k);
+        if (v == null || v.length > MAX || parse(v) === undefined) continue;
+        out[k] = v;
+      }
+    } catch (e) { /* storage blocked */ }
+    return out;
+  }
+
+  /* ---------- the short summary the commanders' list shows ---------- */
+  function get(k) { return parse(localStorage.getItem(k) || 'null') || null; }
+  function isoDay(n) { return new Date(n * 86400000).toISOString().slice(0, 10); }
+  function summarize() {
+    Object.keys(COURSES).forEach(function (id) {
+      var def = COURSES[id], ch = {}, rSum = 0, rN = 0, pass = 0, topics = 0, seen = false;
+      def.chapters.forEach(function (c) {
+        var read = get('campus:' + c.id + ':read') || {}, done = get('campus:' + c.id + ':done') || {};
+        var r = 0, p = 0, q = [], x;
+        c.s.forEach(function (a) { r += Math.max(0, Math.min(1, +read[a] || 0)); });
+        c.t.forEach(function (t) { if (done[t]) p++; });
+        c.q.forEach(function (z) { x = get('campus:' + c.id + ':quiz:' + z); if (typeof x === 'number') q.push(x); });
+        rSum += r; rN += c.s.length; pass += p; topics += c.t.length;
+        if (r > 0 || p > 0 || q.length) {
+          seen = true;
+          ch[c.id] = { r: c.s.length ? +(r / c.s.length).toFixed(3) : 0, p: p, n: c.t.length,
+                       q: q.length ? +(q.reduce(function (a, b) { return a + b; }, 0) / q.length).toFixed(3) : null };
+        }
+      });
+      var time = get('campus:course:' + id + ':time') || {}, days = time.days || {}, st = get('campus:course:' + id + ':streak') || {};
+      var today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000), t7 = 0, all = 0, last = 0;
+      Object.keys(days).forEach(function (d) {
+        var sec = +days[d] || 0, n = +d;
+        all += sec; if (n > today - 7 && n <= today) t7 += sec; if (sec > 0 && n > last && n <= today) last = n;
+      });
+      if (!seen && !all) return;
+      var sum = { v: 1, read: rN ? +(rSum / rN).toFixed(3) : 0, topics: [pass, topics], ch: ch, t7: Math.round(t7), time: Math.round(all),
+                  streak: +st.n || 0, last: last ? isoDay(last) : null };
+      var key = 'campus:course:' + id + ':sum', old = get(key) || {}, day = isoDay(today);
+      var same = JSON.stringify(Object.assign({}, old, { day: 0 })) === JSON.stringify(Object.assign({}, sum, { day: 0 }));
+      if (!same) { sum.day = day; try { localStorage.setItem(key, JSON.stringify(sum)); } catch (e) { /* full */ } }
+    });
+  }
+
+  /* ---------- one round: up, and (now and then) down ---------- */
+  function round(forcePull) {
+    if (stopped) return Promise.resolve();
+    if (busy) return busy;
+    busy = A.session().then(function (s) {
+      if (!s || !s.user) { stopped = true; return; }
+      uid = s.user.id;
+      var m = meta(), first = !m.uid, switched = !!m.uid && m.uid !== uid;
+      if (switched) {
+        /* another person used this browser: their progress is in their own account. Start clean from this account. */
+        Object.keys(localState()).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+        m = {};
+      }
+      if (!m.uid) m = { uid: uid, pull: 0, k: {} };
+      summarize();
+      var wantPull = forcePull || first || switched || Date.now() - (m.pull || 0) > PULL_EVERY;
+      return (wantPull ? pull(m, first, switched) : Promise.resolve(0)).then(function (restored) {
+        return push(m).then(function () {
+          saveMeta(m);
+          if (restored && (first || switched)) {
+            /* progress arrived from the account after the page was drawn: show it (once) */
+            /* not on the account pages: they show no progress, and a form may be half filled */
+            try { if (!sessionStorage.getItem('campus-sync-reload') && !document.body.classList.contains('app-page')) { sessionStorage.setItem('campus-sync-reload', '1'); location.reload(); } } catch (e) { /* ignore */ }
+          }
+        });
+      });
+    }).catch(function (e) {
+      if (e && /state quota|permission denied|not active/.test(String(e.message || ''))) stopped = true;
+    }).then(function () { busy = null; });
+    return busy;
+  }
+
+  function pull(m, first, switched) {
+    return A.table('user_state').then(function (t) { return t.select('key,updated_at').eq('user_id', uid); }).then(function (r) {
+      if (r.error) throw r.error;
+      var loc = localState(), need = [];
+      (r.data || []).forEach(function (row) {
+        if (row.key.indexOf('campus:') !== 0 || SKIP.test(row.key)) return;
+        var known = m.k[row.key], have = loc[row.key];
+        var changedHere = have != null && known && hash(have) !== known[0];
+        var newer = !known || known[1] !== row.updated_at;
+        if (have == null) need.push(row.key);                                   /* missing on this device: restore */
+        else if (first || switched) { if (!known) need.push(row.key); }          /* first meeting: the account's value wins */
+        else if (newer && !changedHere) need.push(row.key);                      /* changed on another device */
+      });
+      m.pull = Date.now();
+      if (!need.length) return 0;
+      var jobs = [], i;
+      for (i = 0; i < need.length; i += 40) jobs.push(fetchKeys(need.slice(i, i + 40)));
+      return Promise.all(jobs).then(function (parts) {
+        var n = 0;
+        parts.forEach(function (rows) {
+          rows.forEach(function (row) {
+            var raw = JSON.stringify(row.value);
+            try { localStorage.setItem(row.key, raw); } catch (e) { return; }
+            m.k[row.key] = [hash(raw), row.updated_at]; n++;
+          });
+        });
+        return n;
+      });
+    });
+  }
+  function fetchKeys(keys) {
+    return A.table('user_state').then(function (t) { return t.select('key,value,updated_at').eq('user_id', uid).in('key', keys); })
+      .then(function (r) { if (r.error) throw r.error; return r.data || []; });
+  }
+
+  function push(m) {
+    var loc = localState(), rows = [];
+    Object.keys(loc).forEach(function (k) {
+      var h = hash(loc[k]);
+      if (!m.k[k] || m.k[k][0] !== h) rows.push({ user_id: uid, key: k, value: parse(loc[k]), _h: h });
+    });
+    if (!rows.length) return Promise.resolve();
+    var jobs = [], i;
+    for (i = 0; i < rows.length; i += 25) jobs.push(send(rows.slice(i, i + 25), m));
+    return Promise.all(jobs);
+  }
+  function send(part, m) {
+    var body = part.map(function (r) { return { user_id: r.user_id, key: r.key, value: r.value }; });
+    return A.table('user_state').then(function (t) { return t.upsert(body, { onConflict: 'user_id,key' }).select('key,updated_at'); }).then(function (r) {
+      if (r.error) throw r.error;
+      var at = {};
+      (r.data || []).forEach(function (row) { at[row.key] = row.updated_at; });
+      part.forEach(function (row) { m.k[row.key] = [row._h, at[row.key] || (m.k[row.key] || [])[1] || '']; });
+    });
+  }
+
+  window.CampusSync = { flush: function () { return round(false); }, pull: function () { return round(true); } };
+
+  function start() {
+    round(false);
+    setInterval(function () { if (document.visibilityState === 'visible') round(false); }, PUSH_EVERY);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') round(false); });
+    window.addEventListener('pagehide', function () { round(false); });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 600);
+  else window.addEventListener('load', function () { setTimeout(start, 600); });
+})();

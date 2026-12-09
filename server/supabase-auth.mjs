@@ -1,12 +1,14 @@
-/* Who is asking: checks a sign-in with Google (a Supabase access token) and that the account was invited to the course.
+/* Who is asking: checks a sign-in with Google (a Supabase access token) and that the account belongs to the in-person course.
 
    1. The token's signature is checked against the Supabase project's public keys (JWKS), together with its issuer,
       audience, role and expiry. Only asymmetric keys are accepted (ES256 / RS256), never "none" or a shared secret.
-   2. The account's row in campus.profiles is read with the person's OWN token. Row level security lets a person read
-      only their own row, so this server holds no secret at all. status 'active' = invited; 'pending' = signed in with
-      Google but not invited; 'blocked' = access removed by an admin.
+   2. The database function campus.course_access() is called with the person's OWN token, so this server holds no secret
+      at all. It answers { status, member, role }: a member is an approved trainee of the course, someone on its staff,
+      or an admin. Registration to the campus is open to anyone with a Google account, so being registered ('active')
+      is NOT enough to see the course schedule: 'not_member'. 'pending' = signed in, registration not finished:
+      'not_registered'. 'blocked' = access removed by an admin.
 
-   Results are kept for a minute per token (20 seconds for "not invited", so an invite opens the page quickly).
+   Results are kept for a minute per token (20 seconds for a "no", so an approval opens the page quickly).
    The project address and its publishable key are public by design (the browser uses the same pair). */
 import { createHash, createPublicKey, verify as cryptoVerify } from 'node:crypto';
 
@@ -73,20 +75,23 @@ export async function verifyToken(token, be, nowSec = Math.floor(Date.now() / 10
   return { sub: String(claims.sub), email: String(claims.email || ''), exp: claims.exp };
 }
 
-async function profileOf(token, sub, be) {
-  const r = await fetch(`${be.url}/rest/v1/profiles?select=status,role&id=eq.${encodeURIComponent(sub)}`, {
-    headers: { apikey: be.key, Authorization: `Bearer ${token}`, 'Accept-Profile': 'campus', Accept: 'application/json' },
+async function accessOf(token, be, course) {
+  const r = await fetch(`${be.url}/rest/v1/rpc/course_access`, {
+    method: 'POST',
+    headers: { apikey: be.key, Authorization: `Bearer ${token}`, 'Content-Profile': 'campus', 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ p_course: course }),
     signal: AbortSignal.timeout(6000),
   });
   if (!r.ok) {
     let body = {};
     try { body = await r.json(); } catch { /* not json */ }
-    if (body && body.code === 'PGRST106') throw fail('backend_schema_hidden', 503);   // schema `campus` not exposed in the Data API yet
+    // schema `campus` not exposed in the Data API yet, or the function is not deployed yet: a setup step, and the schedule stays closed
+    if (body && (body.code === 'PGRST106' || body.code === 'PGRST202')) throw fail('backend_schema_hidden', 503);
     if (r.status === 401) throw fail('expired', 401);
     throw fail('auth_backend_unreachable', 502);
   }
-  const rows = await r.json();
-  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  const a = await r.json();
+  return a && typeof a === 'object' && !Array.isArray(a) ? a : null;
 }
 
 /* The whole check for one request. Never throws for an answer about the person:
@@ -107,16 +112,19 @@ export async function checkMember(authorization, env = {}) {
     if (e.code === 'bad_token' || e.code === 'expired') return { ok: false, status: 401, reason: e.code };
     throw e;
   }
-  let profile;
-  try { profile = await profileOf(token, who.sub, be); }
+  let access;
+  try { access = await accessOf(token, be, String(env.APOLLO_COURSE_ID || 'apollo')); }
   catch (e) {
     if (e.code === 'expired') return { ok: false, status: 401, reason: 'expired' };
     throw e;
   }
   let result, ttl = OK_TTL_MS;
-  if (profile && profile.status === 'active') result = { ok: true, email: who.email, role: profile.role || 'student' };
-  else if (profile && profile.status === 'blocked') result = { ok: false, status: 403, reason: 'blocked', email: who.email };
-  else { result = { ok: false, status: 403, reason: 'not_invited', email: who.email }; ttl = NOT_INVITED_TTL_MS; }
+  if (access && access.status === 'active' && access.member === true) result = { ok: true, email: who.email, role: access.role || 'trainee' };
+  else if (access && access.status === 'blocked') result = { ok: false, status: 403, reason: 'blocked', email: who.email };
+  else {
+    result = { ok: false, status: 403, reason: access && access.status === 'active' ? 'not_member' : 'not_registered', email: who.email };
+    ttl = NOT_INVITED_TTL_MS;
+  }
 
   if (seen.size > 2000) for (const [k, v] of seen) if (v.until <= now) seen.delete(k);
   if (seen.size > 2000) seen.clear();

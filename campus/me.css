@@ -289,3 +289,7 @@
 @keyframes me-flash-l{0%,30%{background:rgba(154,98,0,.12)}100%{background:transparent}}
 [data-theme="light"] .tt-row.flash{animation-name:me-flash-l}
 @media (prefers-reduced-motion:reduce){.cell,.um-tog .chev{transition:none}.tt-row.flash{animation:none}}
+
+/* a commander looking at a trainee's progress (read only) */
+.view-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:12px 18px;border-radius:var(--radius);background:rgba(119,201,243,.1);box-shadow:inset 0 0 0 1px rgba(119,201,243,.45);font-size:15.5px}
+.view-banner small{display:block;color:var(--muted);font-size:13px}
