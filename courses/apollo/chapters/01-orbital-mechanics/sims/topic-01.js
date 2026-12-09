@@ -47,6 +47,16 @@
     var out = api.readout();
     api.note('מבט מלמעלה על מפה שטוחה. טבעות הרקע במרווחים של 200 ק"מ.');
     api.onState(function (s) { if (s.d != null) dist.set(s.d); if (s.az != null) az.set(s.az); if (s.dir != null) tg.set(s.dir); });
+    function geo() { var k = (Math.min(cv.w, cv.h) / 2 - 22) / 800, r = dist.value * k, a = az.value * Math.PI / 180; return { cx: cv.w / 2, cy: cv.h / 2, k: k, r: r, px: cv.w / 2 + r * Math.sin(a), py: cv.h / 2 - r * Math.cos(a) }; }
+    function moveTo(x, y, withAz) {
+      var g = geo(), dx = x - g.cx, dy = g.cy - y;
+      dist.set(Math.max(100, Math.min(800, Math.round(Math.hypot(dx, dy) / g.k / 10) * 10)));
+      if (withAz) az.set(Math.round((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360) % 360);
+    }
+    var hand = api.grab(cv, [
+      { at: function () { var g = geo(); return withDir ? [g.px, g.py] : null; }, set: function (x, y) { moveTo(x, y, true); } },
+      { at: function () { var g = geo(); return withDir ? null : [g.cx + g.r * 0.7071, g.cy - g.r * 0.7071]; }, hit: function (x, y) { var g = geo(); return Math.abs(Math.hypot(x - g.cx, y - g.cy) - g.r); }, set: function (x, y) { moveTo(x, y, false); } }
+    ], { hint: 'גררו את הטבעת או את התחנה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, k = (Math.min(w, h) / 2 - 22) / 800, i;
       ctx.clearRect(0, 0, w, h);
@@ -66,6 +76,7 @@
         out.set('ידוע רק המרחק: <b>' + fmt(dist.value) + ' ק"מ</b>. התחנה יכולה להיות בכל נקודה על הטבעת הכחולה. מספר אחד הוא סקלר, והוא לא מספיק.');
       }
       dot(ctx, cx, cy, 7, C.you); text(ctx, 'אתה', cx, cy + 18, C.you, LABEL, 'center', true);
+      hand.paint(ctx);
     });
   });
 
@@ -73,7 +84,7 @@
      2. Adding and subtracting vectors (plane and wind). Drag the arrow heads.
      ===================================================================================== */
   Campus.sim('t1-vec-add', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.72), a = [0, 800], b = [300, 0], sub = false, grab = null;
+    var C = api.colors, cv = api.canvas(0.72), a = [0, 800], b = [300, 0], sub = false;
     var tg = api.toggle({ label: 'חיסור: a − b', value: false, onChange: function (v) { sub = v; } });
     api.button('מטוס ורוח צד', function () { a = [0, 800]; b = [300, 0]; });
     var out = api.readout();
@@ -81,19 +92,11 @@
     api.onState(function (s) { if (s.a) a = s.a.slice(); if (s.b) b = s.b.slice(); if (s.sub != null) tg.set(s.sub); });
     function geom() { var k = cv.h / 1500; return { k: k, ox: cv.w / 2, oy: cv.h * 0.86 }; }
     function toPx(v, g) { return [g.ox + v[0] * g.k, g.oy - v[1] * g.k]; }
-    api.drag(cv, {
-      start: function (x, y) {
-        var g = geom(), pa = toPx(a, g), pb = toPx(b, g);
-        var da = Math.hypot(x - pa[0], y - pa[1]), db = Math.hypot(x - pb[0], y - pb[1]);
-        grab = (da < 26 || db < 26) ? (da <= db ? a : b) : null; return !!grab;
-      },
-      move: function (x, y) {
-        if (!grab) return; var g = geom();
-        grab[0] = Math.max(-900, Math.min(900, Math.round((x - g.ox) / g.k / 10) * 10));
-        grab[1] = Math.max(-150, Math.min(1200, Math.round((g.oy - y) / g.k / 10) * 10));
-      },
-      end: function () { grab = null; }
-    });
+    function put(v, x, y) { var g = geom(); v[0] = Math.max(-900, Math.min(900, Math.round((x - g.ox) / g.k / 10) * 10)); v[1] = Math.max(-150, Math.min(1200, Math.round((g.oy - y) / g.k / 10) * 10)); }
+    var hand = api.grab(cv, [
+      { r: 22, at: function () { return toPx(a, geom()); }, set: function (x, y) { put(a, x, y); }, color: C.a },
+      { r: 22, at: function () { return toPx(b, geom()); }, set: function (x, y) { put(b, x, y); }, color: C.b }
+    ], { hint: 'גררו את ראשי החצים' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, g = geom(), i, x, y;
       ctx.clearRect(0, 0, w, h);
@@ -111,6 +114,7 @@
       text(ctx, 'a', pa[0] - 14, pa[1] - 4, C.a, SYM); text(ctx, 'b', pb[0] + 14, pb[1] - 10, C.b, SYM);
       text(ctx, sub ? 'a − b' : 'a + b', pc[0] + 30, pc[1] - 10, C.c, SYM);
       text(ctx, sub ? '−b' : 'b', (pa[0] + pc[0]) / 2 + 16, (pa[1] + pc[1]) / 2 - 12, C.b + 'cc', SYM);
+      hand.paint(ctx);
       var la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]), lc = Math.hypot(c[0], c[1]);
       var ang = lc > 0 ? Math.atan2(c[0], c[1]) * 180 / Math.PI : 0;
       out.set('גודל <span class="c-a">a</span>: <b>' + fmt(la) + '</b> · גודל <span class="c-b">b</span>: <b>' + fmt(lb) + '</b> · גודל <span class="c-c">' + (sub ? 'a − b' : 'a + b') + '</span>: <b>' + fmt(lc) + ' קמ"ש</b>, בכיוון <b>' + fmt(Math.abs(ang)) + '°</b> ' + (Math.abs(ang) < 0.5 ? 'בדיוק צפונה' : ang > 0 ? 'מזרחה מהצפון' : 'מערבה מהצפון') +
@@ -127,6 +131,8 @@
     var out = api.readout();
     api.note('החץ הכחול לא זז. משתנים רק שני המספרים שמתארים אותו.');
     api.onState(function (s) { if (s.rot != null) rot.set(s.rot); });
+    function axisTip(f) { var t = rot.value * Math.PI / 180, L = Math.min(cv.w, cv.h) * 0.52 * f; return [cv.w / 2 + Math.cos(t) * L, cv.h * 0.6 - Math.sin(t) * L]; }
+    var hand = api.grab(cv, [{ at: function () { return axisTip(0.85); }, set: function (x, y) { var d = Math.atan2(cv.h * 0.6 - y, x - cv.w / 2) * 180 / Math.PI; rot.set(Math.max(0, Math.min(90, Math.round(d)))); } }], { hint: 'גררו את ציר x כדי לסובב' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h * 0.6, k = Math.min(w, h) / 1000, t = rot.value * Math.PI / 180;
       ctx.clearRect(0, 0, w, h);
@@ -141,6 +147,7 @@
       ctx.strokeStyle = C.b; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px[0], px[1]); ctx.stroke();
       ctx.strokeStyle = C.c; ctx.beginPath(); ctx.moveTo(px[0], px[1]); ctx.lineTo(pv[0], pv[1]); ctx.stroke(); ctx.restore();
       arrow(ctx, cx, cy, pv[0], pv[1], C.a, 4);
+      hand.paint(ctx, C.b);
       out.set('הרכיבים: <span class="c-b">x = ' + fmt(vx) + '</span>, <span class="c-c">y = ' + fmt(vy) + '</span> · גודל הווקטור: <b>' + fmt(Math.hypot(vx, vy)) + '</b> (לא משתנה).');
     });
   });
@@ -155,6 +162,7 @@
     var out = api.readout();
     api.note('לא בקנה מידה. המסלול מצויר רחוק מכדור הארץ כדי שיראו את החצים.');
     api.onState(function (s) { if (s.rev != null) tg.set(s.rev); if (s.yaw != null) yaw.set(s.yaw); });
+    api.scrub(cv, yaw, { per: 0.6, wrap: [-180, 180], hint: 'גררו לסיבוב המבט' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, S = Math.min(w, h) * 0.33;
       var view = { yaw: yaw.value * Math.PI / 180, pitch: 0.5, scale: S, cx: w / 2, cy: h * 0.64 }, i, p, q;
@@ -190,12 +198,26 @@
     cv.ctx.save(); cv.ctx.strokeStyle = C.muted + '88'; cv.ctx.lineWidth = 1.5; cv.ctx.setLineDash([4, 5]); cv.ctx.beginPath(); cv.ctx.arc(cx, cy, Ro, 0, 7); cv.ctx.stroke(); cv.ctx.restore();
     return { cx: cx, cy: cy, Ro: Ro, at: function (th) { return [cx + Ro * Math.sin(th), cy - Ro * Math.cos(th)]; }, tan: function (th) { return [Math.cos(th), Math.sin(th)]; } };
   }
+  /* The second point on the orbit is a handle: dragging it along the circle sets the time window (slider sl, in minutes). */
+  function arcHandle(api, cv, sl, th0, lo, hi, hint) {
+    function geo() { var w = cv.w, h = cv.h; return { cx: w / 2, cy: h * 0.54, Ro: Math.min(w, h) * 0.36 }; }
+    return api.grab(cv, [{
+      at: function () { var g = geo(), th = th0() + 2 * Math.PI * sl.value * 60 / T_ISS; return [g.cx + g.Ro * Math.sin(th), g.cy - g.Ro * Math.cos(th)]; },
+      set: function (x, y) {
+        var g = geo(), a = Math.atan2(x - g.cx, g.cy - y) - th0();
+        a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        if (a > Math.PI * 1.6) a = 0;                     // dragged back past the first point: stop at the low end
+        sl.set(Math.max(lo, Math.min(hi, a * T_ISS / 120 / Math.PI)));
+      }
+    }], { hint: hint });
+  }
   Campus.sim('t1-velocity', function (host, api) {
     var C = api.colors, cv = api.canvas(0.66);
     var dt = api.slider({ label: 'חלון הזמן Δt', min: 0.5, max: 30, step: 0.5, value: 15, unit: 'דקות', digits: 1 });
     var out = api.readout();
     api.note('הגובה של המסלול מוגזם בציור (במציאות הוא רק 7% מרדיוס כדור הארץ). החישוב נעשה בגובה האמיתי, 420 ק"מ.');
     api.onState(function (s) { if (s.dt != null) dt.set(s.dt); });
+    var hand = arcHandle(api, cv, dt, function () { return -0.5; }, 0.5, 30, 'גררו את הנקודה השנייה');
     api.onDraw(function () {
       var ctx = cv.ctx, g = orbitScene(cv, C), th0 = -0.5, th = 2 * Math.PI * dt.value * 60 / T_ISS;
       var p1 = g.at(th0), p2 = g.at(th0 + th), chord = 2 * R_ISS * Math.sin(th / 2), vavg = chord / (dt.value * 60);
@@ -207,6 +229,7 @@
       dot(ctx, p1[0], p1[1], 6, C.you); dot(ctx, p2[0], p2[1], 5, C.you + '88');
       text(ctx, 'Δr', (p1[0] + p2[0]) / 2 + 4, (p1[1] + p2[1]) / 2 + 16, C.b, SYM);
       text(ctx, 'r₁', (g.cx + p1[0]) / 2 - 12, (g.cy + p1[1]) / 2, C.a, SYM); text(ctx, 'r₂', (g.cx + p2[0]) / 2 + 14, (g.cy + p2[1]) / 2, C.a, SYM);
+      hand.paint(ctx);
       out.set('ב-<b>' + dt.value.toFixed(1) + ' דקות</b> ההעתק <span class="c-b">Δr</span> הוא <b>' + fmt(chord) + ' ק"מ</b>. המהירות הממוצעת <span class="c-c">Δr/Δt</span>: <b>' + vavg.toFixed(2) + ' ק"מ/ש</b>. המהירות הרגעית (החץ המקווקו): ' + V_ISS.toFixed(2) + ' ק"מ/ש.');
     });
   });
@@ -221,6 +244,7 @@
     var out = api.readout();
     api.note('גובה המסלול מוגזם בציור. החצים הכתומים באורך זהה: גודל המהירות קבוע, 7.66 ק"מ/ש.');
     api.onState(function (s) { if (s.dt != null) dt.set(s.dt); });
+    var hand = arcHandle(api, cv, dt, function () { return th0; }, 1, 20, 'גררו את הנקודה השנייה');
     function draw() {
       var ctx = cv.ctx, g = orbitScene(cv, C), th = 2 * Math.PI * dt.value * 60 / T_ISS, L = 64;
       var p1 = g.at(th0), p2 = g.at(th0 + th), t1 = g.tan(th0), t2 = g.tan(th0 + th), pm = g.at(th0 + th / 2);
@@ -240,6 +264,7 @@
       var ux = g.cx - pm[0], uy = g.cy - pm[1], ul = Math.hypot(ux, uy), La = 56 * a / 8.64;
       arrow(ctx, pm[0], pm[1], pm[0] + ux / ul * La, pm[1] + uy / ul * La, C.d, 4);
       text(ctx, 'a', pm[0] + ux / ul * (La + 12), pm[1] + uy / ul * (La + 12), C.d, SYM);
+      hand.paint(ctx);
       out.set('בתוך <b>' + dt.value.toFixed(1) + ' דקות</b> המהירות שינתה כיוון ב-<b>' + fmt(th * 180 / Math.PI) + '°</b>. גודל <span class="c-d">Δv</span>: <b>' + dv.toFixed(2) + ' ק"מ/ש</b>. התאוצה הממוצעת <span class="c-d">a = Δv/Δt</span>: <b>' + a.toFixed(2) + ' מ\'/ש²</b>, וכיוונה אל מרכז כדור הארץ.');
     }
     api.onDraw(draw);

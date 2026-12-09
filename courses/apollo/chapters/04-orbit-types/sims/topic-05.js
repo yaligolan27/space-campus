@@ -108,6 +108,10 @@
     var out = api.readout();
     api.note('קטע של קו המשווה, בין שתי עקבות של אותה יממה, במבט מלמעלה. מסלולים הליוסינכרוניים בגובה של כ-700 עד 900 ק"מ. בקווי רוחב גבוהים העקבות מתקרבות זו לזו, והחורים קטנים.');
     api.onState(function (s) { if (s.days != null) days.set(s.days); if (s.swath != null) sw.set(s.swath); });
+    function gx() { var D = days.value, sp = EQ_KM / familyRevs(D); return { span: sp * D, x0: 24, pw: cv.w - 48, y: (44 + cv.h - 34) / 2 }; }
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var g = gx(); return [g.x0 + sw.h / 2 / g.span * g.pw, g.y]; },
+      set: function (x) { var g = gx(), v = K.clamp(2 * (x - g.x0) / g.pw * g.span, 10, 3000); sw.set(v < 100 ? Math.round(v) : Math.round(v / 5) * 5); } }],
+      { hint: 'גררו את קצה הפס כדי לשנות את הרוחב שלו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, D = days.value, R = familyRevs(D), sp = EQ_KM / R, W = sw.h, span = sp * D, x0 = 24, pw = w - 48, y0 = 44, y1 = h - 34, n, j, x;
       function X(km) { return x0 + km / span * pw; }
@@ -125,7 +129,7 @@
         if (D <= 16) K.text(ctx, dayAt[j] + '', x, y0 - 12, dayAt[j] === 1 ? C.you : C.text, K.NUMS);
       }
       K.text(ctx, 'היום במחזור שבו נטוסה כל עקבה', w / 2, 9, C.muted, K.SMALL, 'center', true);
-      ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, y1 - y0); ctx.restore();
+      ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, y1 - y0); ctx.restore(); hand.paint(ctx, C.c);
       K.line(ctx, x0, y1 + 12, x0 + pw, y1 + 12, C.muted, 1); K.line(ctx, x0, y1 + 8, x0, y1 + 16, C.muted, 1); K.line(ctx, x0 + pw, y1 + 8, x0 + pw, y1 + 16, C.muted, 1);
       K.tag(ctx, fmt(span) + ' ק"מ לאורך קו המשווה', w / 2, y1 + 13, C.muted, K.SMALL, 'center', true);
       K.legend(ctx, W < sp ? [['#2f8a6c', 'פס הצילום'], [C.d + 'aa', 'לא מצולם']] : [[C.c + 'aa', 'פס הצילום']], w - 30, y1 - 26, C);

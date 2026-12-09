@@ -25,6 +25,15 @@
     var out = api.readout();
     api.note('בקנה מידה. הקשת הצהובה היא הדרך שהלוויין עובר ב-10 דקות (במבט המוגדל: בדקה אחת).');
     api.onState(function (s) { if (s.zoom != null) tg.set(s.zoom); if (s.h != null) alt.set(s.h); });
+    function rx() {                                       // where altitude 0 sits on the ruler, and pixels per km, in the current mode
+      var w = cv.w, h = cv.h, cy = Math.round(h * 0.44);
+      if (zoom) { var kz = (w - 70) / 2100; return { x0: 40, k: kz, cy: cy, max: 2080 }; }
+      var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+      return { x0: 18 + 2 * K.RE * k, k: k, cy: cy, max: 40000 };
+    }
+    var hand = api.grab(cv, [{ off: function () { return zoom && alt.h > 2080; }, at: function () { var g = rx(); return [g.x0 + alt.h * g.k, g.cy]; },
+      set: function (x) { var g = rx(), v = K.clamp((x - g.x0) / g.k, 200, g.max); alt.set(v < 2000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100); } }],
+      { hint: 'גררו את הלוויין לאורך הסרגל' });
 
     function ticks(ctx, list, X, cy, levels) {
       list.forEach(function (s, k) {
@@ -60,7 +69,7 @@
         var ang = v * 600 / r;
         ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, -ang, true); ctx.stroke(); ctx.restore();
         K.dot(ctx, cx + r * k * Math.cos(ang * ph), cy - r * k * Math.sin(ang * ph), 3, C.text);
-        K.sat(ctx, X(hs), cy, C);
+        K.sat(ctx, X(hs), cy, C); hand.paint(ctx);
       } else {
         var kz = (w - 70) / 2100, xz = 40, Rz = K.RE * kz, cz = xz - Rz, Xz = function (q) { return xz + q * kz; };
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
@@ -80,7 +89,7 @@
           var az = v * 60 / r;
           ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cz, cy, r * kz, 0, -az, true); ctx.stroke(); ctx.restore();
           K.dot(ctx, cz + r * kz * Math.cos(az * ph), cy - r * kz * Math.sin(az * ph), 3, C.text);
-          K.sat(ctx, Xz(hs), cy, C);
+          K.sat(ctx, Xz(hs), cy, C); hand.paint(ctx);
         } else {
           K.arrow(ctx, w - 60, cy - 30, w - 16, cy - 30, C.you, 3);
           K.text(ctx, 'הלוויין רחוק מכאן: ' + fmt(hs) + ' ק"מ', w - 68, cy - 30, C.you, K.SMALL, 'right', true);
@@ -102,6 +111,10 @@
     var out = api.readout();
     api.note('שני המבטים בקנה מידה. משמאל: כדור הארץ מלמעלה, והלוויין בדיוק מעל מרכז התמונה. מימין: אותו מצב במבט מהצד.');
     api.onState(function (s) { if (s.min10 != null) tg.set(s.min10); if (s.h != null) alt.set(s.h); });
+    function side() { var w = cv.w, h = cv.h, Rg = Math.min(w * 0.25, h / 2 - 12), sx0 = 14 + 2 * Rg + 26, ks = (w - 12 - sx0) / (2 * K.RE + 40400); return { ex: sx0 + K.RE * ks, ey: h * 0.62, ks: ks }; }
+    var hand = api.grab(cv, [{ at: function () { var g = side(); return [g.ex + (K.RE + alt.h) * g.ks, g.ey]; },
+      set: function (x) { var g = side(), v = K.clamp((x - g.ex) / g.ks - K.RE, 200, 40000); alt.set(v < 2000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100); } }],
+      { hint: 'גררו את הלוויין במבט מהצד' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, hs = alt.h, l0 = K.lam(hs, 0), l10 = K.lam(hs, 10), lam = min10 ? l10 : l0;
       var f0 = K.capFrac(hs, 0), f10 = K.capFrac(hs, 10), f = min10 ? f10 : f0;
@@ -129,7 +142,7 @@
       }
       K.line(ctx, px, ey, ex + Rs * cl, ey - Rs * sl, C.c, 1.5); K.line(ctx, px, ey, ex + Rs * cl, ey + Rs * sl, C.c, 1.5);
       ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex, ey, Rs, -lam, lam); ctx.stroke(); ctx.restore();
-      K.sat(ctx, px, ey, C, null, 4);
+      K.sat(ctx, px, ey, C, null, 4); hand.paint(ctx);
       K.text(ctx, fmt(f * 100, 1) + '%', sx0 + sw / 2, h * 0.14, C.c, '700 34px "Handjet", monospace');
       K.text(ctx, 'משטח כדור הארץ נראה מהלוויין', sx0 + sw / 2, h * 0.14 + 28, C.muted, K.SMALL, 'center', true);
       out.set('מגובה <b>' + fmt(hs) + ' ק"מ</b> הלוויין רואה כיפה ברדיוס <b>' + fmt(l0 * K.RE) + ' ק"מ</b> סביב הנקודה שמתחתיו: <b>' + fmt(f0 * 100, 1) + '%</b> משטח כדור הארץ.' +

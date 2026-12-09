@@ -99,6 +99,7 @@
   function spin(api, cv, yawS) {
     var x0 = 0, y0 = 0;
     api.drag(cv, {
+      low: true,                                                   // handles on the picture (api.grab) win
       start: function (x) { x0 = x; y0 = yawS.value; return true; },
       move: function (x) { var v = y0 + (x - x0) * 0.5; v = ((v + 180) % 360 + 360) % 360 - 180; yawS.set(Math.round(v)); }
     });
@@ -157,6 +158,10 @@
     api.note('לא בקנה מידה: המסלול מצויר רחוק מכדור הארץ, כדי שיהיה קל לראות את המישור. גם קצב הסיבוב של כדור הארץ אינו בקנה מידה. אפשר לגרור את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.i != null) inc.set(s.i); if (s.yaw != null) yaw.set(s.yaw); });
     spin(api, cv, yaw);
+    function vw() { return mkView(cv, yaw.value, 0.42, 5.1, 4.75, 0); }
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var q = api.project(pos(1.9, inc.value * DEG, 0, Math.PI / 2), vw()); return [q.x, q.y]; },
+      set: function (x, y) { var v = vw(); inc.set(Math.round(api.nearest(function (d) { return api.project(pos(1.9, d * DEG, 0, Math.PI / 2), v); }, 0, 180, 180, x, y) * 2) / 2); } }],
+      { hint: 'גררו את הנקודה הצפונית של המסלול כדי להטות אותו' });
     function draw() {
       var ctx = cv.ctx, deg = inc.value, view = mkView(cv, yaw.value, 0.42, 5.1, 4.75, 0);
       var o = { R: 1, RO: 1.9, RD: 2.35, L: 2.2, i: deg * DEG, Om: 0, normal: true, sat: TWO_PI * tAnim / 8 };
@@ -173,7 +178,7 @@
       q = [api.project([1.2 * Math.cos(lf + 0.5), 1.2 * Math.sin(lf + 0.5), 0], view), api.project([1.2 * Math.cos(lf + 0.62), 1.2 * Math.sin(lf + 0.62), 0], view)];
       arrow(ctx, q[0].x, q[0].y, q[1].x, q[1].y, C.a, 2.5);                             // direction of the Earth's rotation: eastward
       plane3(ctx, api, C, view, o, false);
-      labels3(ctx, api, C, view, o);
+      labels3(ctx, api, C, view, o); hand.paint(ctx, C.c);
       var head = 'אינקלינציה <span class="c-c">i</span> של <b>' + deg.toFixed(1) + '°</b>: ';
       if (deg < 0.05) say(head + 'מסלול משווני. מישור המסלול מתלכד עם מישור המשווה, והלוויין נע עם כיוון הסיבוב של כדור הארץ.');
       else if (deg > 179.95) say(head + 'מסלול משווני רטרוגרדי. המישור הוא שוב מישור המשווה, אבל הלוויין נע נגד כיוון הסיבוב של כדור הארץ, והנורמל <span class="c-c">h</span> פונה דרומה.');
@@ -197,6 +202,10 @@
     api.note('לא בקנה מידה. האינקלינציה קבועה כאן, 51.6°, כמו של תחנת החלל. הקו המקווקו הוא קו הצמתים. אפשר לגרור את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.Om != null) om.set(s.Om); if (s.yaw != null) yaw.set(s.yaw); if (s.ghosts != null) tg.set(s.ghosts); });
     spin(api, cv, yaw);
+    function vw() { return mkView(cv, yaw.value, 0.5, 5.6, 4.5, 0.1); }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var q = api.project(pos(1.9, I_ISS * DEG, om.value * DEG, 0), vw()); return [q.x, q.y]; },
+      set: function (x, y) { var v = vw(); om.set(Math.round(api.nearest(function (d) { return api.project(pos(1.9, I_ISS * DEG, d * DEG, 0), v); }, 0, 360, 180, x, y)) % 360); } }],
+      { hint: 'גררו את הצומת העולה סביב המשווה' });
     function draw() {
       var ctx = cv.ctx, view = mkView(cv, yaw.value, 0.5, 5.6, 4.5, 0.1), Om = om.value * DEG;
       var o = { R: 1, RO: 1.9, RD: 2.6, ra: 1.42, i: I_ISS * DEG, Om: Om, nodes: true, fixed: true, omArc: true, sat: TWO_PI * tAnim / 8 };
@@ -210,7 +219,7 @@
       }
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
-      labels3(ctx, api, C, view, o);
+      labels3(ctx, api, C, view, o); hand.paint(ctx, C.b);
       say('ה<span class="c-b">צומת העולה</span> נמצא <b>' + om.value.toFixed(0) + '°</b> מזרחה מנקודת האביב, הכיוון הקבוע בשמיים. זו הזווית <span class="c-b">Ω</span>. האינקלינציה נשארה <b>51.6°</b>. מה שמשתנה הוא הכיוון שאליו המישור פונה במרחב.' +
         (ghosts ? ' המסלולים האפורים: אותה אינקלינציה בדיוק, עם <span class="c-b">Ω</span> גדולה ב-<b>90°</b>, ב-<b>180°</b> וב-<b>270°</b>.' : ''));
     }
@@ -261,6 +270,13 @@
     var out = api.readout();
     api.note('לא בקנה מידה. ברגע ההתחלה קו גריניץ\' פונה אל נקודת האביב. מישור המסלול מוצג כאן כקבוע לגמרי; בפועל הוא נסחף לאט, כמה מעלות ביום, ועל כך בפרק 5.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); ts.set(s.t); } });
+    function gw(th) { return api.project([Math.cos(th * DEG) * 2.1, Math.sin(th * DEG) * 2.1, 0], mkView(cv, -12, 0.95, 5.5, 4.7, 0)); }
+    var hand = api.grab(cv, [{ color: C.d, at: function () { var q = gw((RATE * tNow) % 360); return [q.x, q.y]; }, start: function () { if (run) tg.set(false); },
+      set: function (x, y) {
+        var th = api.nearest(gw, 0, 360, 180, x, y), base = Math.floor(RATE * tNow / 360) * 360, t = (base + th) / RATE;
+        if (t - tNow > 12) t -= 360 / RATE; if (tNow - t > 12) t += 360 / RATE;          // keep turning the same way past midnight
+        tNow = Math.max(0, Math.min(24, t)); syncing = true; ts.set(tNow); syncing = false;
+      } }], { hint: 'גררו את קו גריניץ\' כדי לסובב את כדור הארץ' });
     function draw() {
       var ctx = cv.ctx, view = mkView(cv, -12, 0.95, 5.5, 4.7, 0), th = (RATE * tNow) % 360, gap = ((OM - th) % 360 + 360) % 360, q;
       var o = { R: 1, RO: 1.75, RD: 2.5, ra: 1.32, i: I_ISS * DEG, Om: OM * DEG, nodes: true, fixed: true, omArc: true, disc: false, sat: TWO_PI * tNow / T_ISS_H };
@@ -274,6 +290,7 @@
       layer(true); earth3(ctx, api, view, C, 1, th * DEG, true); layer(false);
       labels3(ctx, api, C, view, o);
       q = api.project([g0[0] * 2.45, g0[1] * 2.45, 0], view); text(ctx, 'גריניץ\'', q.x, q.y - 14, C.d, SMALL, 'center', true);
+      hand.paint(ctx, C.d);
       out.set('עברו <b>' + tNow.toFixed(1) + ' שעות</b>, וכדור הארץ הסתובב <b>' + fmt(RATE * tNow, 0) + '°</b>. הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, נשארה <b>' + OM + '°</b>. הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה היא עכשיו <b>' + fmt(gap, 0) + '°</b>, והיא משתנה כל הזמן.');
     }
     api.onDraw(draw);

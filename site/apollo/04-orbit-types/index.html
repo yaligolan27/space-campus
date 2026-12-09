@@ -312,6 +312,16 @@ body.toc-open .toc-tab{display:none}
 .orbit-stage canvas:focus-visible{outline:2px solid var(--star);outline-offset:2px}
 .orbit-hint{position:absolute;bottom:6px;left:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
 .orbit-stage.orbit-used .orbit-hint{opacity:0}
+/* pick-up-and-move handles (api.grab) and drag-to-scrub (api.scrub) */
+.grab-stage,.scrub-stage{position:relative}
+.scrub-stage.scrub-x canvas{cursor:ew-resize}
+.scrub-stage.scrub-y canvas{cursor:ns-resize}
+.grab-stage canvas.grab-over{cursor:grab}
+.grab-stage.grab-held canvas,.scrub-stage.grab-held canvas{cursor:grabbing}
+.grab-hint{position:absolute;bottom:6px;right:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
+.grab-stage .grab-hint~.scrub-hint{bottom:30px}
+.orbit-stage .scrub-hint{bottom:30px;left:8px;right:auto}
+.grab-stage.grab-used .grab-hint:not(.scrub-hint),.scrub-stage.scrub-used .scrub-hint{opacity:0}
 @media (max-width:1180px){.gl-tools,.panel-head{background:var(--bg2)}}
 /* "Teach Riki" card after each topic quiz (engine wireRiki) */
 .riki-cta{display:flex;align-items:center;gap:14px;margin:-14px 0 28px;padding:12px 16px;border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);text-decoration:none;transition:box-shadow .15s}
@@ -1077,13 +1087,99 @@ window.Campus = (function () {
       note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
       /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
       loop: function (fn) { rec.loops.push(fn); },
-      /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas. */
+      /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas.
+         h.low = true: the drag only gets presses that nothing else on this canvas took (rotate or scrub the whole picture,
+         while api.grab handles on the same canvas still win, whichever was set up first). */
       drag: function (cv, h) {
         var active = false;
         function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-        cv.el.addEventListener('pointerdown', function (e) { var p = pos(e); if (!h.start || h.start(p[0], p[1])) { active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); } });
+        function down(e) {
+          if (e.target !== cv.el || e._simTaken || (e.button && e.button !== 0)) return;
+          var p = pos(e); cv._touch = e.pointerType === 'touch';
+          if (!h.start || h.start(p[0], p[1])) { e._simTaken = true; active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); }
+        }
+        (h.low ? stage : cv.el).addEventListener('pointerdown', down);
         cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
         ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+      },
+      /* Things the learner can pick up and move on the canvas. list = [{ at() -> [x, y] or null (where it is now, CSS px),
+         set(x, y) (move it: usually calls slider.set so the slider and the readout follow), r (grab radius, default 18),
+         optional hit(x, y) -> distance (for a handle that is a line or a ring rather than a point), off() -> true to hide it }].
+         o = { hint: 'גררו את הלוויין' } shows a small pill until the first drag. The canvas shows a hand over a handle.
+         Returns { paint(ctx, color) } that draws a soft ring around each handle (call it at the end of the draw),
+         and { held } = the handle being dragged, or null. */
+      grab: function (cv, list, o) {
+        o = o || {};
+        var ctl = { held: null, used: false, hover: null };
+        stage.classList.add('grab-stage');
+        var hint = o.hint ? el('div', { class: 'grab-hint', 'aria-hidden': 'true' }, '✋ ' + o.hint) : null;
+        if (hint) stage.appendChild(hint);
+        function pick(x, y, extra) {
+          var best = null, bd = 1e9;
+          list.forEach(function (hd) {
+            if (hd.off && hd.off()) return;
+            var p = hd.at(); if (!p) return;
+            var d = hd.hit ? hd.hit(x, y) : Math.hypot(x - p[0], y - p[1]), lim = (hd.r || 18) + (extra || 0);
+            if (d < lim && d < bd) { bd = d; best = hd; }
+          });
+          return best;
+        }
+        api.drag(cv, {
+          start: function (x, y) {
+            var hd = pick(x, y, cv._touch ? 12 : 0); if (!hd) return false;
+            ctl.held = hd; ctl.used = true; stage.classList.add('grab-held', 'grab-used');
+            var p = hd.at(); hd._dx = hd.hit ? 0 : p[0] - x; hd._dy = hd.hit ? 0 : p[1] - y; if (hd.start) hd.start();
+            return true;
+          },
+          move: function (x, y) { if (ctl.held) ctl.held.set(x + ctl.held._dx, y + ctl.held._dy); },
+          end: function () { if (ctl.held && ctl.held.end) ctl.held.end(); ctl.held = null; stage.classList.remove('grab-held'); }
+        });
+        cv.el.addEventListener('pointermove', function (e) {
+          if (ctl.held || e.pointerType === 'touch') return;
+          var r = cv.el.getBoundingClientRect(), hd = pick(e.clientX - r.left, e.clientY - r.top);
+          if (hd !== ctl.hover) { ctl.hover = hd; cv.el.classList.toggle('grab-over', !!hd); if (redraw) redraw(); }
+        });
+        cv.el.addEventListener('pointerleave', function () { if (ctl.hover) { ctl.hover = null; cv.el.classList.remove('grab-over'); if (redraw) redraw(); } });
+        ctl.paint = function (ctx, color) {
+          list.forEach(function (hd) {
+            if (hd.off && hd.off()) return;
+            var p = hd.at(); if (!p) return;
+            var on = hd === ctl.held || hd === ctl.hover, r = (hd.r || 18) * (on ? 0.95 : 0.8);
+            ctx.save(); ctx.strokeStyle = hd.color || color || colors.star || '#f4c767'; ctx.lineWidth = on ? 2 : 1.4;
+            ctx.globalAlpha = on ? 0.95 : (ctl.used ? 0.35 : 0.7); ctx.setLineDash(on ? [] : [3, 4]);
+            ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke(); ctx.restore();
+          });
+        };
+        return ctl;
+      },
+      /* For handles on a 3D picture: the value p in [lo, hi] (n steps, then refined) whose screen point fn(p) -> [x, y] or
+         {x, y} lands nearest to (x, y). Lets a handle follow the pointer without inverting the projection by hand. */
+      nearest: function (fn, lo, hi, n, x, y) {
+        function d(p) { var q = fn(p), qx = q.x != null ? q.x : q[0], qy = q.y != null ? q.y : q[1]; return (qx - x) * (qx - x) + (qy - y) * (qy - y); }
+        var best = lo, bd = Infinity, i, p, step = (hi - lo) / (n || 120);
+        for (i = 0; i <= (n || 120); i++) { p = lo + i * step; var v = d(p); if (v < bd) { bd = v; best = p; } }
+        for (i = 0; i < 20; i++) { step /= 2; [best - step, best + step].forEach(function (q) { if (q >= lo && q <= hi) { var v = d(q); if (v < bd) { bd = v; best = q; } } }); }
+        return best;
+      },
+      /* Drag anywhere on the empty part of the canvas to move a slider: sideways (axis 'x', default) or up and down ('y').
+         per = slider units per pixel (negative flips the direction). wrap: [min, max] makes the value go round (angles).
+         The slider is still there and stays in step. */
+      scrub: function (cv, sl, o) {
+        o = o || {};
+        var x0 = 0, y0 = 0, v0 = 0, per = o.per || 1, ax = o.axis || 'x';
+        stage.classList.add('scrub-stage', ax === 'y' ? 'scrub-y' : 'scrub-x');
+        if (o.hint) stage.appendChild(el('div', { class: 'grab-hint scrub-hint', 'aria-hidden': 'true' }, (ax === 'y' ? '↕ ' : '↔ ') + o.hint));
+        api.drag(cv, {
+          low: true,
+          start: function (x, y) { x0 = x; y0 = y; v0 = sl.value; stage.classList.add('grab-held', 'scrub-used'); return true; },
+          move: function (x, y) {
+            var v = v0 + ((ax === 'y' ? y - y0 : x - x0) * per);
+            if (o.wrap) { var a = o.wrap[0], b = o.wrap[1]; v = ((v - a) % (b - a) + (b - a)) % (b - a) + a; }
+            else if (o.min != null || o.max != null) v = Math.max(o.min == null ? -Infinity : o.min, Math.min(o.max == null ? Infinity : o.max, v));
+            sl.set(v);
+          },
+          end: function () { stage.classList.remove('grab-held'); }
+        });
       },
       /* Drag-to-rotate for a 3D picture: horizontal drag turns it, vertical drag tilts it. Returns a live state
          { yaw, pitch } in degrees (offsets the picture adds to its own view), touched (true once the learner has turned it:
@@ -1099,6 +1195,7 @@ window.Campus = (function () {
         cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
         function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
         api.drag(cv, {
+          low: true,
           start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
           move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
           end: function () { stage.classList.remove('orbit-held'); }
@@ -2689,6 +2786,15 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('בקנה מידה. הקשת הצהובה היא הדרך שהלוויין עובר ב-10 דקות (במבט המוגדל: בדקה אחת).');
     api.onState(function (s) { if (s.zoom != null) tg.set(s.zoom); if (s.h != null) alt.set(s.h); });
+    function rx() {                                       // where altitude 0 sits on the ruler, and pixels per km, in the current mode
+      var w = cv.w, h = cv.h, cy = Math.round(h * 0.44);
+      if (zoom) { var kz = (w - 70) / 2100; return { x0: 40, k: kz, cy: cy, max: 2080 }; }
+      var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+      return { x0: 18 + 2 * K.RE * k, k: k, cy: cy, max: 40000 };
+    }
+    var hand = api.grab(cv, [{ off: function () { return zoom && alt.h > 2080; }, at: function () { var g = rx(); return [g.x0 + alt.h * g.k, g.cy]; },
+      set: function (x) { var g = rx(), v = K.clamp((x - g.x0) / g.k, 200, g.max); alt.set(v < 2000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100); } }],
+      { hint: 'גררו את הלוויין לאורך הסרגל' });
 
     function ticks(ctx, list, X, cy, levels) {
       list.forEach(function (s, k) {
@@ -2724,7 +2830,7 @@ window.ApolloCh4Land = [
         var ang = v * 600 / r;
         ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, -ang, true); ctx.stroke(); ctx.restore();
         K.dot(ctx, cx + r * k * Math.cos(ang * ph), cy - r * k * Math.sin(ang * ph), 3, C.text);
-        K.sat(ctx, X(hs), cy, C);
+        K.sat(ctx, X(hs), cy, C); hand.paint(ctx);
       } else {
         var kz = (w - 70) / 2100, xz = 40, Rz = K.RE * kz, cz = xz - Rz, Xz = function (q) { return xz + q * kz; };
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
@@ -2744,7 +2850,7 @@ window.ApolloCh4Land = [
           var az = v * 60 / r;
           ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cz, cy, r * kz, 0, -az, true); ctx.stroke(); ctx.restore();
           K.dot(ctx, cz + r * kz * Math.cos(az * ph), cy - r * kz * Math.sin(az * ph), 3, C.text);
-          K.sat(ctx, Xz(hs), cy, C);
+          K.sat(ctx, Xz(hs), cy, C); hand.paint(ctx);
         } else {
           K.arrow(ctx, w - 60, cy - 30, w - 16, cy - 30, C.you, 3);
           K.text(ctx, 'הלוויין רחוק מכאן: ' + fmt(hs) + ' ק"מ', w - 68, cy - 30, C.you, K.SMALL, 'right', true);
@@ -2766,6 +2872,10 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('שני המבטים בקנה מידה. משמאל: כדור הארץ מלמעלה, והלוויין בדיוק מעל מרכז התמונה. מימין: אותו מצב במבט מהצד.');
     api.onState(function (s) { if (s.min10 != null) tg.set(s.min10); if (s.h != null) alt.set(s.h); });
+    function side() { var w = cv.w, h = cv.h, Rg = Math.min(w * 0.25, h / 2 - 12), sx0 = 14 + 2 * Rg + 26, ks = (w - 12 - sx0) / (2 * K.RE + 40400); return { ex: sx0 + K.RE * ks, ey: h * 0.62, ks: ks }; }
+    var hand = api.grab(cv, [{ at: function () { var g = side(); return [g.ex + (K.RE + alt.h) * g.ks, g.ey]; },
+      set: function (x) { var g = side(), v = K.clamp((x - g.ex) / g.ks - K.RE, 200, 40000); alt.set(v < 2000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100); } }],
+      { hint: 'גררו את הלוויין במבט מהצד' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, hs = alt.h, l0 = K.lam(hs, 0), l10 = K.lam(hs, 10), lam = min10 ? l10 : l0;
       var f0 = K.capFrac(hs, 0), f10 = K.capFrac(hs, 10), f = min10 ? f10 : f0;
@@ -2793,7 +2903,7 @@ window.ApolloCh4Land = [
       }
       K.line(ctx, px, ey, ex + Rs * cl, ey - Rs * sl, C.c, 1.5); K.line(ctx, px, ey, ex + Rs * cl, ey + Rs * sl, C.c, 1.5);
       ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex, ey, Rs, -lam, lam); ctx.stroke(); ctx.restore();
-      K.sat(ctx, px, ey, C, null, 4);
+      K.sat(ctx, px, ey, C, null, 4); hand.paint(ctx);
       K.text(ctx, fmt(f * 100, 1) + '%', sx0 + sw / 2, h * 0.14, C.c, '700 34px "Handjet", monospace');
       K.text(ctx, 'משטח כדור הארץ נראה מהלוויין', sx0 + sw / 2, h * 0.14 + 28, C.muted, K.SMALL, 'center', true);
       out.set('מגובה <b>' + fmt(hs) + ' ק"מ</b> הלוויין רואה כיפה ברדיוס <b>' + fmt(l0 * K.RE) + ' ק"מ</b> סביב הנקודה שמתחתיו: <b>' + fmt(f0 * 100, 1) + '%</b> משטח כדור הארץ.' +
@@ -2943,6 +3053,12 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה. שנייה אחת בהדגמה היא שעתיים. הכוכבים ברקע קבועים במרחב.');
     api.onState(function (s) { if (s.h != null) { alt.set(s.h); if (s.h === K.H_GEO) sat = W_E * th * 3600; } if (s.ground != null) tg.set(s.ground); });
+    function sk() { return (Math.min(cv.w, cv.h) / 2 - 18) / (RQ + 50000); }
+    function vw() { return ground ? W_E * th * 3600 : 0; }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var k = sk(), r = (RQ + alt.value) * k; return [cv.w / 2 + r * Math.cos(sat - vw()), cv.h / 2 - r * Math.sin(sat - vw())]; },
+      hit: function (x, y) { return Math.abs(Math.hypot(x - cv.w / 2, y - cv.h / 2) - (RQ + alt.value) * sk()); },
+      set: function (x, y) { var v = Math.hypot(x - cv.w / 2, y - cv.h / 2) / sk() - RQ; alt.set(Math.abs(v - K.H_GEO) < 120 ? K.H_GEO : K.clamp(Math.round(v / 10) * 10, 20000, 50000)); } }],
+      { hint: 'גררו את המסלול פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, k = (Math.min(w, h) / 2 - 18) / (RQ + 50000);
       var hs = alt.value, r = RQ + hs, T = K.period(r), n = TAU / T, earth = W_E * th * 3600, view = ground ? earth : 0, j;
@@ -2964,7 +3080,7 @@ window.ApolloCh4Land = [
       }
       ctx.restore();
       K.dot(ctx, st[0], st[1], 5, C.you);
-      K.sat(ctx, ps[0], ps[1], C, C.b, 6);
+      K.sat(ctx, ps[0], ps[1], C, C.b, 6); hand.paint(ctx, C.b);
       var lab = P(earth, RQ + 9500), na = earth - view + Math.PI / 2;
       K.text(ctx, 'התחנה', lab[0] + 15 * Math.cos(na), lab[1] - 15 * Math.sin(na), C.you, K.SMALL, 'center', true);
       var d = 360 * (86400 / T - 86400 / K.T_SID);                                    // deg per day relative to the ground, positive = eastward
@@ -3038,6 +3154,9 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('חתך דרך קו האורך של הלוויין, בקנה מידה. התחנה נמצאת באותו קו אורך; מקו אורך אחר הלוויין נראה נמוך עוד יותר. כדור הארץ מקורב לכדור.');
     api.onState(function (s) { if (s.lat != null) lat.set(s.lat); });
+    function eg() { var r = K.RE + K.H_GEO, k = Math.min((cv.w - 46) / (K.RE + r), cv.h * 0.4 / K.RE), R = K.RE * k; return { R: R, cx: 16 + R, cy: cv.h * 0.57 }; }
+    var hand = api.grab(cv, [{ at: function () { var e = eg(), g = lat.value * D2R; return [e.cx + e.R * Math.cos(g), e.cy - e.R * Math.sin(g)]; },
+      set: function (x, y) { var e = eg(); lat.set(K.clamp(Math.round(Math.atan2(e.cy - y, x - e.cx) * R2D * 10) / 10, 0, 90)); } }], { hint: 'גררו את התחנה לאורך כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, g = lat.value * D2R, r = K.RE + K.H_GEO, k = Math.min((w - 46) / (K.RE + r), h * 0.4 / K.RE);
       var R = K.RE * k, cx = 16 + R, cy = h * 0.57, sx = cx + r * k, px = cx + R * Math.cos(g), py = cy - R * Math.sin(g);
@@ -3063,7 +3182,7 @@ window.ApolloCh4Land = [
       if (!up) K.text(ctx, 'מתחת לאופק', px + 84, py - 15, C.d, K.SMALL, 'center', true);
       else if (el > 25) K.text(ctx, fmt(el, 1) + '°', px + 54 * Math.cos(am), py + 54 * Math.sin(am), C.you, K.NUM);
       else K.text(ctx, fmt(el, 1) + '°', px + tx * (L + 26) - ty * 9, py + ty * (L + 26) + tx * 9, C.you, K.NUM);
-      K.dot(ctx, px, py, 5, C.you);
+      K.dot(ctx, px, py, 5, C.you); hand.paint(ctx);
       K.sat(ctx, sx, cy, C, C.b, 6);
       K.text(ctx, 'לוויין גאוסטציונרי', sx + 6, cy + 22, C.b, K.SMALL, 'right', true);
       /* inset: the sky as seen from the station, looking along the meridian */
@@ -3190,6 +3309,9 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('בקנה מידה. זמן המחזור קבוע: 11 שעות ו-58 דקות. המרווח בין נקודה לנקודה הוא חצי שעה. המשולש הצהוב הוא השטח שהקו מכדור הארץ ללוויין כיסה בשעה האחרונה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
+    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 40) / (2 * A_MOL)); }
+    var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), cv.h / 2]; },
+      set: function (x) { ecc.set(K.clamp(Math.round((cv.w / 2 - x) / (A_MOL * dk()) * 1000) / 1000, 0, 0.75)); } }], { hint: 'גררו את כדור הארץ הצידה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 40) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
       var fx = cx - a * e * k;                                                       // Earth's centre (the focus); perigee to the left, apogee to the right
@@ -3208,7 +3330,7 @@ window.ApolloCh4Land = [
       ctx.save(); ctx.fillStyle = C.you + '33'; ctx.beginPath(); ctx.moveTo(fx, cy);
       for (j = 0; j <= 16; j++) { E = K.kepler(TAU * (tm - 3600 * (1 - j / 16)) / T_MOL, e); p = S(ellipsePoint(a, e, E)); ctx.lineTo(p[0], p[1]); }
       ctx.closePath(); ctx.fill(); ctx.restore();
-      K.earthDisc(ctx, fx, cy, K.RE * k, C);
+      K.earthDisc(ctx, fx, cy, K.RE * k, C); hand.paint(ctx);
       var far = 0;
       for (j = 0; j < 24; j++) {
         E = K.kepler(TAU * (j + 0.5) / 24, e); p = S(ellipsePoint(a, e, E));
@@ -3448,6 +3570,10 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, לא בקנה מידה. הקו הכתום הוא מישור של מסלול קוטבי, שנראה מלמעלה כקו. הנקודה היא המקום שבו הלוויין חוצה את קו המשווה. ציר הסיבוב של כדור הארץ מוצג בלי נטייה, והמסלול שלו סביב השמש מעגלי.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.sso != null) sso.set(s.sso); });
+    function D0() { return Math.min(cv.w * 0.36, cv.h * 0.37); }
+    var hand = api.grab(cv, [{ r: 26, at: function () { var lam = TAU * day.value / K.YEAR; return [cv.w / 2 + D0() * Math.cos(lam), cv.h / 2 - D0() * Math.sin(lam)]; },
+      set: function (x, y) { var lam = Math.atan2(cv.h / 2 - y, x - cv.w / 2), d = Math.round(((lam / TAU) % 1 + 1) % 1 * K.YEAR); if (day.value > 300 && d < 60) d = 365; else if (day.value < 60 && d > 300) d = 0; day.set(Math.min(365, d)); } }],
+      { hint: 'גררו את כדור הארץ סביב השמש' });
     function turn(d) { return sso.value ? 360 * d / K.YEAR : 0; }                       // deg, rotation of the plane since day 0
     function localTime(d) { return ((LT0 + (turn(d) - 360 * d / K.YEAR) / 15) % 24 + 24) % 24; }
     function earth(ctx, cx, cy, D, d, r, strong) {
@@ -3468,7 +3594,7 @@ window.ApolloCh4Land = [
       K.dot(ctx, cx, cy, 26, C.you + '22'); K.dot(ctx, cx, cy, 13, C.you);
       K.text(ctx, 'השמש', cx, cy + 38, C.you, K.SMALL, 'center', true);
       for (k = 0; k < 12; k++) earth(ctx, cx, cy, D, k * K.YEAR / 12, 9, false);
-      e = earth(ctx, cx, cy, D, d, 21, true);
+      e = earth(ctx, cx, cy, D, d, 21, true); hand.paint(ctx);
       K.line(ctx, e.x + 24 * Math.cos(e.sun), e.y - 24 * Math.sin(e.sun), cx - 20 * Math.cos(e.sun), cy + 20 * Math.sin(e.sun), C.you + '55', 1, [2, 5]);
       var lt = localTime(d), tx = e.x + 62 * Math.cos(e.nd), ty = e.y - 62 * Math.sin(e.nd);
       K.tag(ctx, K.hm(lt), K.clamp(tx, 30, w - 30), K.clamp(ty, 14, h - 14), C.you, K.NUM);
@@ -3491,6 +3617,10 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('מסלול מעגלי. מוצגת רק ההשפעה של הפחיסות של כדור הארץ, בקירוב מסדר ראשון. המנגנון שמאחורי העקומה הוא הנושא של פרק 5.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); });
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var x0 = 46, pw = cv.w - 14 - x0, y0 = 16, ph = cv.h - 42 - y0, r = K.nodeRate(K.RE_EQ + alt.value, 0, inc.value);
+        return [x0 + inc.value / 180 * pw, (y0 + y0 + ph) / 2 - K.clamp(r, -YMAX, YMAX) / YMAX * ph / 2]; },
+      set: function (x) { var v = (x - 46) / (cv.w - 60) * 180, is = K.ssoInc(alt.value); inc.set(Math.abs(v - is) < 0.6 ? Math.round(is * 100) / 100 : K.clamp(Math.round(v * 10) / 10, 0, 180)); } }],
+      { hint: 'גררו את הנקודה לאורך העקומה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, x0 = 46, x1 = w - 14, y0 = 16, y1 = h - 42, pw = x1 - x0, ph = y1 - y0, a = K.RE_EQ + alt.value, i = inc.value, v, k;
       function X(q) { return x0 + q / 180 * pw; } function Y(q) { return (y0 + y1) / 2 - K.clamp(q, -YMAX, YMAX) / YMAX * ph / 2; }
@@ -3512,7 +3642,7 @@ window.ApolloCh4Land = [
       var rate = K.nodeRate(a, 0, i), is = K.ssoInc(alt.value);
       K.ring(ctx, X(is), Y(K.SUN_RATE), 7, C.you, 2);
       K.line(ctx, X(i), y0, X(i), y1, C.text + '66', 1, [2, 4]);
-      K.dot(ctx, X(i), Y(rate), 6, C.b); K.ring(ctx, X(i), Y(rate), 6, C.text, 1.5);
+      K.dot(ctx, X(i), Y(rate), 6, C.b); K.ring(ctx, X(i), Y(rate), 6, C.text, 1.5); hand.paint(ctx, C.b);
       var east = rate > 0, hit = Math.abs(rate - K.SUN_RATE) < 0.004;
       out.set('בגובה <b>' + fmt(alt.value) + ' ק"מ</b> ובנטייה של <b>' + fmt(i, 2) + '°</b> ' +
         (Math.abs(rate) < 0.004 ? 'מישור המסלול <b>לא מסתובב</b>: הוא קבוע במרחב.' : 'מישור המסלול מסתובב <b>' + fmt(Math.abs(rate), 2) + '° ביום ' + (east ? 'מזרחה' : 'מערבה') + '</b>, סיבוב שלם ב-<b>' + fmt(360 / Math.abs(rate)) + ' ימים</b>.') +
@@ -3553,6 +3683,10 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('מסלול הליוסינכרוני בגובה 786 ק"מ, בקנה מידה. הקטע המקווקו האפור: הלוויין בצל כדור הארץ. גובה השמש והצל מחושבים לרגע החצייה של קו המשווה, ביום השוויון. בשאר השנה המספרים משתנים מעט, כי ציר כדור הארץ נטוי.');
     api.onState(function (s) { if (s.lt != null) lt.set(s.lt); });
+    var lastS = null;
+    function crossAt(v) { var p = lastS.P(0, SUN_VIEW + (v - 12) * 15, 1); return [p.x, p.y]; }
+    var hand = api.grab(cv, [{ color: C.you, at: function () { if (!lastS) return null; var p = lastS.P(0, SUN_VIEW + (lt.value - 12) * 15, 1); return p.z > 0 ? [p.x, p.y] : null; },
+      set: function (x, y) { lt.set(Math.round(api.nearest(crossAt, 6, 18, 96, x, y) * 4) / 4); } }], { hint: 'גררו את נקודת החצייה לאורך קו המשווה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w * 0.26, h * 0.37), cx = w * 0.46, cy = h * 0.52, v = lt.value, k, p;
       ctx.clearRect(0, 0, w, h);
@@ -3563,6 +3697,7 @@ window.ApolloCh4Land = [
       });
       litRing(S, ring, rho, C, 2.5);
       p = S.P(0, cross, 1); if (p.z > 0) { K.dot(ctx, p.x, p.y, 4, C.you); K.ring(ctx, p.x, p.y, 8, C.you, 1.5); }
+      lastS = S; hand.paint(ctx);
       var u = TAU * t / T, i = I_SSO * D2R, la = Math.asin(Math.sin(i) * Math.sin(u)) * R2D, lo = node + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D;
       p = S.P(la, lo, rho); if (!p.hid) K.sat(ctx, p.x, p.y, C, inShadow(la, lo, rho) ? C.muted : C.b, 5);
       /* sunlight arrows, along the screen projection of the direction to the Sun */
@@ -3732,6 +3867,10 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('קטע של קו המשווה, בין שתי עקבות של אותה יממה, במבט מלמעלה. מסלולים הליוסינכרוניים בגובה של כ-700 עד 900 ק"מ. בקווי רוחב גבוהים העקבות מתקרבות זו לזו, והחורים קטנים.');
     api.onState(function (s) { if (s.days != null) days.set(s.days); if (s.swath != null) sw.set(s.swath); });
+    function gx() { var D = days.value, sp = EQ_KM / familyRevs(D); return { span: sp * D, x0: 24, pw: cv.w - 48, y: (44 + cv.h - 34) / 2 }; }
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var g = gx(); return [g.x0 + sw.h / 2 / g.span * g.pw, g.y]; },
+      set: function (x) { var g = gx(), v = K.clamp(2 * (x - g.x0) / g.pw * g.span, 10, 3000); sw.set(v < 100 ? Math.round(v) : Math.round(v / 5) * 5); } }],
+      { hint: 'גררו את קצה הפס כדי לשנות את הרוחב שלו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, D = days.value, R = familyRevs(D), sp = EQ_KM / R, W = sw.h, span = sp * D, x0 = 24, pw = w - 48, y0 = 44, y1 = h - 34, n, j, x;
       function X(km) { return x0 + km / span * pw; }
@@ -3749,7 +3888,7 @@ window.ApolloCh4Land = [
         if (D <= 16) K.text(ctx, dayAt[j] + '', x, y0 - 12, dayAt[j] === 1 ? C.you : C.text, K.NUMS);
       }
       K.text(ctx, 'היום במחזור שבו נטוסה כל עקבה', w / 2, 9, C.muted, K.SMALL, 'center', true);
-      ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, y1 - y0); ctx.restore();
+      ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, y1 - y0); ctx.restore(); hand.paint(ctx, C.c);
       K.line(ctx, x0, y1 + 12, x0 + pw, y1 + 12, C.muted, 1); K.line(ctx, x0, y1 + 8, x0, y1 + 16, C.muted, 1); K.line(ctx, x0 + pw, y1 + 8, x0 + pw, y1 + 16, C.muted, 1);
       K.tag(ctx, fmt(span) + ' ק"מ לאורך קו המשווה', w / 2, y1 + 13, C.muted, K.SMALL, 'center', true);
       K.legend(ctx, W < sp ? [['#2f8a6c', 'פס הצילום'], [C.d + 'aa', 'לא מצולם']] : [[C.c + 'aa', 'פס הצילום']], w - 30, y1 - 26, C);

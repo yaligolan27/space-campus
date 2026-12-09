@@ -20,6 +20,12 @@
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה. שנייה אחת בהדגמה היא שעתיים. הכוכבים ברקע קבועים במרחב.');
     api.onState(function (s) { if (s.h != null) { alt.set(s.h); if (s.h === K.H_GEO) sat = W_E * th * 3600; } if (s.ground != null) tg.set(s.ground); });
+    function sk() { return (Math.min(cv.w, cv.h) / 2 - 18) / (RQ + 50000); }
+    function vw() { return ground ? W_E * th * 3600 : 0; }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var k = sk(), r = (RQ + alt.value) * k; return [cv.w / 2 + r * Math.cos(sat - vw()), cv.h / 2 - r * Math.sin(sat - vw())]; },
+      hit: function (x, y) { return Math.abs(Math.hypot(x - cv.w / 2, y - cv.h / 2) - (RQ + alt.value) * sk()); },
+      set: function (x, y) { var v = Math.hypot(x - cv.w / 2, y - cv.h / 2) / sk() - RQ; alt.set(Math.abs(v - K.H_GEO) < 120 ? K.H_GEO : K.clamp(Math.round(v / 10) * 10, 20000, 50000)); } }],
+      { hint: 'גררו את המסלול פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, k = (Math.min(w, h) / 2 - 18) / (RQ + 50000);
       var hs = alt.value, r = RQ + hs, T = K.period(r), n = TAU / T, earth = W_E * th * 3600, view = ground ? earth : 0, j;
@@ -41,7 +47,7 @@
       }
       ctx.restore();
       K.dot(ctx, st[0], st[1], 5, C.you);
-      K.sat(ctx, ps[0], ps[1], C, C.b, 6);
+      K.sat(ctx, ps[0], ps[1], C, C.b, 6); hand.paint(ctx, C.b);
       var lab = P(earth, RQ + 9500), na = earth - view + Math.PI / 2;
       K.text(ctx, 'התחנה', lab[0] + 15 * Math.cos(na), lab[1] - 15 * Math.sin(na), C.you, K.SMALL, 'center', true);
       var d = 360 * (86400 / T - 86400 / K.T_SID);                                    // deg per day relative to the ground, positive = eastward
@@ -115,6 +121,9 @@
     var out = api.readout();
     api.note('חתך דרך קו האורך של הלוויין, בקנה מידה. התחנה נמצאת באותו קו אורך; מקו אורך אחר הלוויין נראה נמוך עוד יותר. כדור הארץ מקורב לכדור.');
     api.onState(function (s) { if (s.lat != null) lat.set(s.lat); });
+    function eg() { var r = K.RE + K.H_GEO, k = Math.min((cv.w - 46) / (K.RE + r), cv.h * 0.4 / K.RE), R = K.RE * k; return { R: R, cx: 16 + R, cy: cv.h * 0.57 }; }
+    var hand = api.grab(cv, [{ at: function () { var e = eg(), g = lat.value * D2R; return [e.cx + e.R * Math.cos(g), e.cy - e.R * Math.sin(g)]; },
+      set: function (x, y) { var e = eg(); lat.set(K.clamp(Math.round(Math.atan2(e.cy - y, x - e.cx) * R2D * 10) / 10, 0, 90)); } }], { hint: 'גררו את התחנה לאורך כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, g = lat.value * D2R, r = K.RE + K.H_GEO, k = Math.min((w - 46) / (K.RE + r), h * 0.4 / K.RE);
       var R = K.RE * k, cx = 16 + R, cy = h * 0.57, sx = cx + r * k, px = cx + R * Math.cos(g), py = cy - R * Math.sin(g);
@@ -140,7 +149,7 @@
       if (!up) K.text(ctx, 'מתחת לאופק', px + 84, py - 15, C.d, K.SMALL, 'center', true);
       else if (el > 25) K.text(ctx, fmt(el, 1) + '°', px + 54 * Math.cos(am), py + 54 * Math.sin(am), C.you, K.NUM);
       else K.text(ctx, fmt(el, 1) + '°', px + tx * (L + 26) - ty * 9, py + ty * (L + 26) + tx * 9, C.you, K.NUM);
-      K.dot(ctx, px, py, 5, C.you);
+      K.dot(ctx, px, py, 5, C.you); hand.paint(ctx);
       K.sat(ctx, sx, cy, C, C.b, 6);
       K.text(ctx, 'לוויין גאוסטציונרי', sx + 6, cy + 22, C.b, K.SMALL, 'right', true);
       /* inset: the sky as seen from the station, looking along the meridian */

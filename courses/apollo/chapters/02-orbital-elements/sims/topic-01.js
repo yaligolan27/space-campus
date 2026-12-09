@@ -64,6 +64,8 @@
     var out = api.readout();
     api.note('כדור הארץ והמסלול בקנה מידה, והתמונה מתרחקת כשהמסלול גדל. הזמן מואץ: הקפה נמשכת על המסך כשבע שניות. לוויין שיורד מתחת ל-120 ק"מ נחשב כאן כמי שנכנס לאטמוספרה.');
     api.onState(function (s) { if (s.v != null) v.set(s.v); });
+    var bx = 0;                                         // screen x of the burn point, kept by draw()
+    var hand = api.grab(cv, [{ color: C.b, at: function () { return [bx, cv.h / 2 - v.value * 8]; }, set: function (x, y) { var vv = (cv.h / 2 - y) / 8; v.set(Math.abs(vv - V_CIRC) < 0.04 ? 7.66 : Math.max(7.3, Math.min(10.2, Math.round(vv * 100) / 100))); } }], { hint: 'גררו את חץ המהירות למעלה או למטה' });
     function orbit() {
       var vv = v.value, a = 1 / (2 / R0 - vv * vv / MU), other = 2 * a - R0, up = vv >= V_CIRC;
       var rp = Math.min(R0, other), ra = Math.max(R0, other), e = (ra - rp) / (ra + rp), o;
@@ -98,6 +100,7 @@
       var b0 = P(R0, 0), far = P(-o.other, 0);
       ring(ctx, b0[0], b0[1], 8, C.text, 1.5);
       arrow(ctx, b0[0], b0[1], b0[0], b0[1] - o.v * 8, C.b, 3.5); text(ctx, 'v', b0[0] + 12, b0[1] - o.v * 8 + 4, C.b, SYM);
+      bx = b0[0]; hand.paint(ctx);
       if (!o.decay && !o.circ) {
         dot(ctx, far[0], far[1], 5, o.up ? C.e : C.d);
         var outside = far[0] > 110;                       // room for the label left of the orbit; otherwise write it inside
@@ -131,9 +134,15 @@
     api.note('אורך החוט קבוע: 20 ס"מ. אפשר לגרור את העיפרון הצהוב לכל מקום על העקומה.');
     api.onState(function (s) { if (s.d != null) dist.set(s.d); if (s.auto != null) tg.set(s.auto); });
     function geom() { var c = dist.value / 2; return { k: Math.min(cv.w * 0.42, cv.h * 0.44) / A, cx: cv.w / 2, cy: cv.h / 2, c: c, b: Math.sqrt(A * A - c * c) }; }
+    function setFoc(x) { var g = geom(); dist.set(Math.max(0, Math.min(18, Math.round(Math.abs(x - g.cx) / g.k * 2 * 2) / 2))); }
+    var hand = api.grab(cv, [
+      { r: 16, color: C.b, at: function () { var g = geom(); return [g.cx - g.c * g.k, g.cy]; }, set: setFoc },
+      { r: 16, color: C.b, at: function () { var g = geom(); return [g.cx + g.c * g.k, g.cy]; }, set: setFoc }
+    ], { hint: 'גררו את הנעצים או את העיפרון' });
     api.drag(cv, {
+      low: true,
       start: function () { if (auto) tg.set(false); return true; },
-      move: function (x, y) { var g = geom(); ang = Math.atan2((g.cy - y) / g.b, (x - g.cx) / A); }
+      move: function (x, y) { var g = geom(); ang = Math.atan2((g.cy - y) / Math.max(g.b, 0.01), (x - g.cx) / A); }
     });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, g = geom(), k = g.k;
@@ -145,7 +154,7 @@
       text(ctx, d1.toFixed(1), (f1[0] + p[0]) / 2 - 28, (f1[1] + p[1]) / 2 - 12, C.a, NUM);
       text(ctx, d2.toFixed(1), (f2[0] + p[0]) / 2 + 28, (f2[1] + p[1]) / 2 - 12, C.c, NUM);
       dot(ctx, f1[0], f1[1], 6, C.b); dot(ctx, f2[0], f2[1], 6, C.b); ring(ctx, f1[0], f1[1], 10, C.b + '77'); ring(ctx, f2[0], f2[1], 10, C.b + '77');
-      dot(ctx, p[0], p[1], 7, C.you);
+      dot(ctx, p[0], p[1], 7, C.you); hand.paint(ctx);
       out.set('החלק <span class="c-a">הכחול</span>: <b>' + d1.toFixed(1) + ' ס"מ</b> · החלק <span class="c-c">הירוק</span>: <b>' + d2.toFixed(1) + ' ס"מ</b> · יחד: <b>' + (d1 + d2).toFixed(1) + ' ס"מ</b>, בכל נקודה על העקומה.' +
         (g.c === 0 ? ' שני המוקדים באותה נקודה, והתקבל מעגל.' : ''));
     }
@@ -177,10 +186,12 @@
     var out = api.readout();
     api.note('הגודל a קבוע, ורק האקסצנטריות משתנה. המעגל המקווקו הוא אקסצנטריות אפס, להשוואה. כדור הארץ לא בקנה מידה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
+    function AA() { return Math.min(cv.w * 0.4, cv.h * 0.44); }
+    var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 + AA() * ecc.value, cv.h / 2]; }, set: function (x) { ecc.set(Math.max(0, Math.min(0.97, Math.round((x - cv.w / 2) / AA() * 1000) / 1000))); } }], { hint: 'גררו את כדור הארץ הצידה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, A = Math.min(w * 0.4, h * 0.44);
       ctx.clearRect(0, 0, w, h);
-      ellipseParts(ctx, C, w / 2, h / 2, A, e, true);
+      ellipseParts(ctx, C, w / 2, h / 2, A, e, true); hand.paint(ctx);
       var tail = e === 0 ? ' מעגל מושלם: שני המוקדים במרכז.' : e < 0.06 ? ' לעין זה עדיין מעגל.' : e < 0.25 ? ' הצורה כמעט עגולה, אבל כדור הארץ כבר לא במרכז.' : e > 0.9 ? ' מסלול מוארך מאוד.' : '';
       out.set('אקסצנטריות <b>' + e.toFixed(3) + '</b>: המוקד מוזז מהמרכז ב-<b>' + fmt(e * 100, 1) + '%</b> מ-<span class="c-a">a</span>. הרוחב <span class="c-c">2b</span> הוא <b>' + fmt(Math.sqrt(1 - e * e) * 100, 1) + '%</b> מהאורך <span class="c-a">2a</span>.' + tail);
     });

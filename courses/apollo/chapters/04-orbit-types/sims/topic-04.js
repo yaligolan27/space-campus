@@ -63,6 +63,10 @@
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, לא בקנה מידה. הקו הכתום הוא מישור של מסלול קוטבי, שנראה מלמעלה כקו. הנקודה היא המקום שבו הלוויין חוצה את קו המשווה. ציר הסיבוב של כדור הארץ מוצג בלי נטייה, והמסלול שלו סביב השמש מעגלי.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.sso != null) sso.set(s.sso); });
+    function D0() { return Math.min(cv.w * 0.36, cv.h * 0.37); }
+    var hand = api.grab(cv, [{ r: 26, at: function () { var lam = TAU * day.value / K.YEAR; return [cv.w / 2 + D0() * Math.cos(lam), cv.h / 2 - D0() * Math.sin(lam)]; },
+      set: function (x, y) { var lam = Math.atan2(cv.h / 2 - y, x - cv.w / 2), d = Math.round(((lam / TAU) % 1 + 1) % 1 * K.YEAR); if (day.value > 300 && d < 60) d = 365; else if (day.value < 60 && d > 300) d = 0; day.set(Math.min(365, d)); } }],
+      { hint: 'גררו את כדור הארץ סביב השמש' });
     function turn(d) { return sso.value ? 360 * d / K.YEAR : 0; }                       // deg, rotation of the plane since day 0
     function localTime(d) { return ((LT0 + (turn(d) - 360 * d / K.YEAR) / 15) % 24 + 24) % 24; }
     function earth(ctx, cx, cy, D, d, r, strong) {
@@ -83,7 +87,7 @@
       K.dot(ctx, cx, cy, 26, C.you + '22'); K.dot(ctx, cx, cy, 13, C.you);
       K.text(ctx, 'השמש', cx, cy + 38, C.you, K.SMALL, 'center', true);
       for (k = 0; k < 12; k++) earth(ctx, cx, cy, D, k * K.YEAR / 12, 9, false);
-      e = earth(ctx, cx, cy, D, d, 21, true);
+      e = earth(ctx, cx, cy, D, d, 21, true); hand.paint(ctx);
       K.line(ctx, e.x + 24 * Math.cos(e.sun), e.y - 24 * Math.sin(e.sun), cx - 20 * Math.cos(e.sun), cy + 20 * Math.sin(e.sun), C.you + '55', 1, [2, 5]);
       var lt = localTime(d), tx = e.x + 62 * Math.cos(e.nd), ty = e.y - 62 * Math.sin(e.nd);
       K.tag(ctx, K.hm(lt), K.clamp(tx, 30, w - 30), K.clamp(ty, 14, h - 14), C.you, K.NUM);
@@ -106,6 +110,10 @@
     var out = api.readout();
     api.note('מסלול מעגלי. מוצגת רק ההשפעה של הפחיסות של כדור הארץ, בקירוב מסדר ראשון. המנגנון שמאחורי העקומה הוא הנושא של פרק 5.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); });
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var x0 = 46, pw = cv.w - 14 - x0, y0 = 16, ph = cv.h - 42 - y0, r = K.nodeRate(K.RE_EQ + alt.value, 0, inc.value);
+        return [x0 + inc.value / 180 * pw, (y0 + y0 + ph) / 2 - K.clamp(r, -YMAX, YMAX) / YMAX * ph / 2]; },
+      set: function (x) { var v = (x - 46) / (cv.w - 60) * 180, is = K.ssoInc(alt.value); inc.set(Math.abs(v - is) < 0.6 ? Math.round(is * 100) / 100 : K.clamp(Math.round(v * 10) / 10, 0, 180)); } }],
+      { hint: 'גררו את הנקודה לאורך העקומה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, x0 = 46, x1 = w - 14, y0 = 16, y1 = h - 42, pw = x1 - x0, ph = y1 - y0, a = K.RE_EQ + alt.value, i = inc.value, v, k;
       function X(q) { return x0 + q / 180 * pw; } function Y(q) { return (y0 + y1) / 2 - K.clamp(q, -YMAX, YMAX) / YMAX * ph / 2; }
@@ -127,7 +135,7 @@
       var rate = K.nodeRate(a, 0, i), is = K.ssoInc(alt.value);
       K.ring(ctx, X(is), Y(K.SUN_RATE), 7, C.you, 2);
       K.line(ctx, X(i), y0, X(i), y1, C.text + '66', 1, [2, 4]);
-      K.dot(ctx, X(i), Y(rate), 6, C.b); K.ring(ctx, X(i), Y(rate), 6, C.text, 1.5);
+      K.dot(ctx, X(i), Y(rate), 6, C.b); K.ring(ctx, X(i), Y(rate), 6, C.text, 1.5); hand.paint(ctx, C.b);
       var east = rate > 0, hit = Math.abs(rate - K.SUN_RATE) < 0.004;
       out.set('בגובה <b>' + fmt(alt.value) + ' ק"מ</b> ובנטייה של <b>' + fmt(i, 2) + '°</b> ' +
         (Math.abs(rate) < 0.004 ? 'מישור המסלול <b>לא מסתובב</b>: הוא קבוע במרחב.' : 'מישור המסלול מסתובב <b>' + fmt(Math.abs(rate), 2) + '° ביום ' + (east ? 'מזרחה' : 'מערבה') + '</b>, סיבוב שלם ב-<b>' + fmt(360 / Math.abs(rate)) + ' ימים</b>.') +
@@ -168,6 +176,10 @@
     var out = api.readout();
     api.note('מסלול הליוסינכרוני בגובה 786 ק"מ, בקנה מידה. הקטע המקווקו האפור: הלוויין בצל כדור הארץ. גובה השמש והצל מחושבים לרגע החצייה של קו המשווה, ביום השוויון. בשאר השנה המספרים משתנים מעט, כי ציר כדור הארץ נטוי.');
     api.onState(function (s) { if (s.lt != null) lt.set(s.lt); });
+    var lastS = null;
+    function crossAt(v) { var p = lastS.P(0, SUN_VIEW + (v - 12) * 15, 1); return [p.x, p.y]; }
+    var hand = api.grab(cv, [{ color: C.you, at: function () { if (!lastS) return null; var p = lastS.P(0, SUN_VIEW + (lt.value - 12) * 15, 1); return p.z > 0 ? [p.x, p.y] : null; },
+      set: function (x, y) { lt.set(Math.round(api.nearest(crossAt, 6, 18, 96, x, y) * 4) / 4); } }], { hint: 'גררו את נקודת החצייה לאורך קו המשווה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w * 0.26, h * 0.37), cx = w * 0.46, cy = h * 0.52, v = lt.value, k, p;
       ctx.clearRect(0, 0, w, h);
@@ -178,6 +190,7 @@
       });
       litRing(S, ring, rho, C, 2.5);
       p = S.P(0, cross, 1); if (p.z > 0) { K.dot(ctx, p.x, p.y, 4, C.you); K.ring(ctx, p.x, p.y, 8, C.you, 1.5); }
+      lastS = S; hand.paint(ctx);
       var u = TAU * t / T, i = I_SSO * D2R, la = Math.asin(Math.sin(i) * Math.sin(u)) * R2D, lo = node + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D;
       p = S.P(la, lo, rho); if (!p.hid) K.sat(ctx, p.x, p.y, C, inShadow(la, lo, rho) ? C.muted : C.b, 5);
       /* sunlight arrows, along the screen projection of the direction to the Sun */

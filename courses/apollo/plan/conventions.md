@@ -194,6 +194,17 @@ API and rules: the skill's `references/simulations.md`. Extra rules here:
   (or `V.region(...)`) instead of `K.map`. Draw through `M.track`, `M.cap`, `M.dot`, `M.band`, `M.parallel`, `M.cell` (+ `M.flush()`),
   `M.sat(lat, lon, altKm, draw)` and `M.xy(lat, lon)` (check `.vis`); never `M.X`/`M.Y`, which do not exist in 3D. Figures that already
   pair a globe with a map (chapter 3 `K.duoV`) show only the big turnable globe in 3D. Chapters 3 and 4 show it in use.
+- **Direct manipulation (user's rule, 2026-12-09): let the learner move things on the canvas, not only with sliders.** Wherever the
+  slider's value is a thing the picture shows (a satellite's place on its orbit, an altitude, an angle, a focus, a station, a point on a
+  graph), make that thing draggable and keep the slider in step. Use the engine, never per-sim pointer code:
+  `var hand = api.grab(cv, [{ at() -> [x, y], set(x, y), r, color, hit(x, y), off(), start(), end() }], { hint: 'גררו את הלוויין' })`;
+  `set` calls `slider.set(...)` (round to the slider's step), and the draw function ends with `hand.paint(ctx)` (a soft ring that shows
+  what can be picked up). `api.scrub(cv, slider, { per, wrap, min, max, hint })` = drag on the empty canvas moves a slider (view angle, time).
+  On a 3D picture, `api.nearest(p => screenPoint(p), lo, hi, n, x, y)` finds the value whose point lands under the finger, so a handle can
+  follow the pointer without inverting the projection. Drags that turn the whole picture (`api.drag(cv, { low: true, … })`, `api.orbit`)
+  only get presses that no handle took. Freeze the zoom while dragging when the scale depends on the value (see ch1 `t4-two-sats`).
+  On world maps, hide 2D handles in 3D (`off: function () { return V.is3d; }`). Judgment: skip it where it adds nothing or competes with
+  an animation the learner should watch (a falling object, a push), and never add a handle for a value the picture does not show.
 - Phones: the page must work at 360 px wide. Wide `table.data` and block formulas scroll inside their own box automatically; keep tables to
   four columns where you can, and never put a fixed pixel width on anything. Controls stack under each other on a phone.
 - Altitudes are measured above the mean radius 6,371 km. One exception: the geostationary altitude is always quoted as 35,786 km

@@ -20,6 +20,9 @@
     var out = api.readout();
     api.note('בקנה מידה. זמן המחזור קבוע: 11 שעות ו-58 דקות. המרווח בין נקודה לנקודה הוא חצי שעה. המשולש הצהוב הוא השטח שהקו מכדור הארץ ללוויין כיסה בשעה האחרונה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
+    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 40) / (2 * A_MOL)); }
+    var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), cv.h / 2]; },
+      set: function (x) { ecc.set(K.clamp(Math.round((cv.w / 2 - x) / (A_MOL * dk()) * 1000) / 1000, 0, 0.75)); } }], { hint: 'גררו את כדור הארץ הצידה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 40) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
       var fx = cx - a * e * k;                                                       // Earth's centre (the focus); perigee to the left, apogee to the right
@@ -38,7 +41,7 @@
       ctx.save(); ctx.fillStyle = C.you + '33'; ctx.beginPath(); ctx.moveTo(fx, cy);
       for (j = 0; j <= 16; j++) { E = K.kepler(TAU * (tm - 3600 * (1 - j / 16)) / T_MOL, e); p = S(ellipsePoint(a, e, E)); ctx.lineTo(p[0], p[1]); }
       ctx.closePath(); ctx.fill(); ctx.restore();
-      K.earthDisc(ctx, fx, cy, K.RE * k, C);
+      K.earthDisc(ctx, fx, cy, K.RE * k, C); hand.paint(ctx);
       var far = 0;
       for (j = 0; j < 24; j++) {
         E = K.kepler(TAU * (j + 0.5) / 24, e); p = S(ellipsePoint(a, e, E));

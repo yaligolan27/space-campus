@@ -92,6 +92,9 @@
     var out = api.readout();
     api.note('מבט מלמעלה: אבן של 200 גרם מחליקה על משטח קרח חלק, קשורה בחוט לנקודה קבועה. אין חיכוך.');
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
+    function kk() { return Math.min(cv.w, cv.h) * 0.42 / 1.4; }
+    var hand = api.grab(cv, [{ r: 20, off: function () { return !!cut; }, at: function () { var k = kk(); return [cv.w / 2 + r.value * Math.cos(th) * k, cv.h / 2 - r.value * Math.sin(th) * k]; },
+      set: function (x, y) { r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, xc = w / 2, yc = h / 2, k = Math.min(w, h) * 0.42 / 1.4, a = v.value * v.value / r.value, x, y, ux, uy;
       ctx.clearRect(0, 0, w, h);
@@ -105,7 +108,7 @@
         arrow(ctx, sx, sy, sx + ux * v.value * 14, sy - uy * v.value * 14, C.b, 3.5);
         text(ctx, 'v', sx + ux * (v.value * 14 + 12), sy - uy * (v.value * 14 + 12), C.b, F.sym);
         if (a * 2 > 16) text(ctx, 'a', sx - x / r.value * a - ux * 12, sy + y / r.value * a + uy * 12, C.d, F.sym);
-        dot(ctx, sx, sy, 8, C.you);
+        dot(ctx, sx, sy, 8, C.you); hand.paint(ctx);
         out.set('האבן נעה ב-<b>' + v.value.toFixed(1) + ' מ\'/ש</b> במעגל שהרדיוס שלו <b>' + r.value.toFixed(2) + ' מ\'</b>. התאוצה שלה פונה אל המרכז וגודלה <b>' + a.toFixed(1) +
           ' מ\'/ש²</b>. כדי לתת אותה, החוט מושך את האבן בכוח של <b>' + (M_STONE * a).toFixed(1) + ' N</b>.');
       } else {
@@ -134,6 +137,14 @@
     var out = api.readout();
     api.note('כוח בגודל קבוע, שהזווית בינו לבין המהירות נשמרת כל הזמן. המעגל המקווקו הוא המסלול בזווית של 90°. המספרים להמחשה בלבד.');
     api.onState(function (s) { if (s.ang != null) ang.set(s.ang); });
+    function fTip() {
+      var k = Math.min(cv.w / 46, cv.h / 28), bx = cv.w / 2 + st.x * k, by = cv.h / 2 - st.y * k, th = ang.value * Math.PI / 180, ux = Math.cos(st.phi), uy = Math.sin(st.phi);
+      return [bx + (-uy * Math.sin(th) + ux * Math.cos(th)) * 62, by - (ux * Math.sin(th) + uy * Math.cos(th)) * 62, bx, by];
+    }
+    var hand = api.grab(cv, [{ color: C.e, at: function () { return fTip(); }, set: function (x, y) {
+      var p = fTip(), a = Math.atan2(p[3] - y, x - p[2]) - st.phi, d = Math.round(((a * 180 / Math.PI) % 360 + 540) % 360 - 180);
+      if (Math.abs(d - ang.value) > 0) ang.set(Math.max(75, Math.min(105, d)));
+    } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
     reset();
     function step(dt) {
       var th = ang.value * Math.PI / 180, n = 8, i, h = dt / n, dphi;
@@ -155,7 +166,7 @@
       arrow(ctx, bx, by, bx + ux * st.s * 10, by - uy * st.s * 10, C.b, 3.5); text(ctx, 'v', bx + ux * (st.s * 10 + 12), by - uy * (st.s * 10 + 12), C.b, F.sym);
       if (Math.abs(fc) > 3) { arrow(ctx, bx, by, bx + nx * fs, by - ny * fs, C.a, 2.5); arrow(ctx, bx + nx * fs, by - ny * fs, bx + nx * fs + ux * fc, by - ny * fs - uy * fc, C.c, 2.5); }
       arrow(ctx, bx, by, bx + nx * fs + ux * fc, by - ny * fs - uy * fc, C.e, 4); text(ctx, 'F', bx + (nx * fs + ux * fc) * 1.2, by - (ny * fs + uy * fc) * 1.2, C.e, F.sym);
-      dot(ctx, bx, by, 7, C.you);
+      dot(ctx, bx, by, 7, C.you); hand.paint(ctx);
       /* speed gauge */
       var bw = fitBar(ctx, F, Math.min(170, w * 0.3), 'גודל המהירות', '10.0 m/s'), gx = w - 16 - bw;
       text(ctx, 'גודל המהירות', w - 16, 16, C.b, F.label, 'right', true); text(ctx, st.s.toFixed(1) + ' m/s', gx, 16, C.b, F.num, 'left');
@@ -249,8 +260,14 @@
     var out = api.readout();
     api.note('קנה המידה אמיתי, והתצוגה מתרחקת ככל שהלוויין עולה. הזמן מואץ: הקפה של תחנת החלל, 92.8 דקות, נמשכת כאן 6 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });
+    var drag0 = null;                 // the zoom is frozen while dragging, so the ring follows the finger
+    function kOf(r) { return (Math.min(cv.w, cv.h) / 2 - 18) / (Math.max(r, 9000) * 1.06); }
+    var hand = api.grab(cv, [{ at: function () { var r = R_E + sc.h(sl.value), k = drag0 || kOf(r), a = aS + Math.PI / 2; return [cv.w / 2 + Math.cos(a) * r * k, cv.h / 2 - Math.sin(a) * r * k]; },
+      hit: function (x, y) { var r = R_E + sc.h(sl.value); return Math.abs(Math.hypot(x - cv.w / 2, y - cv.h / 2) - r * kOf(r)); },
+      start: function () { drag0 = kOf(R_E + sc.h(sl.value)); }, end: function () { drag0 = null; },
+      set: function (x, y) { sl.set(sc.s(Math.hypot(x - cv.w / 2, y - cv.h / 2) / drag0 - R_E)); } }], { hint: 'גררו את המסלול של הלוויין' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, alt = sc.h(sl.value), r = R_E + alt, k = (Math.min(w, h) / 2 - 18) / (Math.max(r, 9000) * 1.06), xc = w / 2, yc = h / 2;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, alt = sc.h(sl.value), r = R_E + alt, k = drag0 || kOf(r), xc = w / 2, yc = h / 2;
       var vI = VC, vS = vCirc(r);
       ctx.clearRect(0, 0, w, h);
       earth(ctx, xc, yc, R_E * k, C);
@@ -259,7 +276,7 @@
         var x = xc + Math.cos(a) * rad * k, y = yc - Math.sin(a) * rad * k;
         arrow(ctx, x, y, x - Math.sin(a) * v * 6, y - Math.cos(a) * v * 6, C.b, 3); dot(ctx, x, y, 6, color);
       }
-      sat(aS + Math.PI / 2, r, vS, C.you); sat(aI + Math.PI / 2, R0, vI, C.a);
+      sat(aS + Math.PI / 2, r, vS, C.you); sat(aI + Math.PI / 2, R0, vI, C.a); hand.paint(ctx);
       text(ctx, 'תחנת החלל: ' + (aI / (2 * Math.PI)).toFixed(1) + ' הקפות', w - 14, 16, C.a, F.label, 'right', true);
       text(ctx, 'הלוויין: ' + (aS / (2 * Math.PI)).toFixed(1) + ' הקפות', w - 14, 38, C.you, F.label, 'right', true);
       var cmp = alt > H_ISS ? 'הלוויין הגבוה איטי יותר, וגם הדרך שלו ארוכה יותר.' : alt < H_ISS ? 'הלוויין נמוך מהתחנה, ולכן הוא המהיר מבין השניים.' : 'אותו גובה: אותה מהירות ואותו זמן מחזור, בלי קשר למסה.';
@@ -286,6 +303,10 @@
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה אמיתי. הזמן מואץ: סיבוב אחד של כדור הארץ, 23 שעות ו-56 דקות, נמשך כאן 16 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });
+    function kG() { return (Math.min(cv.w, cv.h) / 2 - 18) / (R_E + 45000); }
+    var hand = api.grab(cv, [{ at: function () { var r = rOf(sc.h(sl.value)), k = kG(); return [cv.w / 2 + Math.cos(aS) * r * k, cv.h / 2 - Math.sin(aS) * r * k]; },
+      hit: function (x, y) { return Math.abs(Math.hypot(x - cv.w / 2, y - cv.h / 2) - rOf(sc.h(sl.value)) * kG()); },
+      set: function (x, y) { sl.set(sc.s(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kG() - R_E)); } }], { hint: 'גררו את המסלול פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, alt = sc.h(sl.value), r = rOf(alt), k = (Math.min(w, h) / 2 - 18) / (R_E + 45000), xc = w / 2, yc = h / 2, Rp = R_E * k, i, a;
       var T = period(r), v = vCirc(r), laps = DAY_SID / T;
@@ -299,7 +320,7 @@
       line(ctx, xc + gx * Rp, yc - gy * Rp, xc + gx * r * k, yc - gy * r * k, C.c + '99', 1.5, [4, 5]);
       dot(ctx, xc + gx * Rp, yc - gy * Rp, 4.5, C.c); ring(ctx, xc + gx * r * k, yc - gy * r * k, 9, C.c, 1.5);
       var sx = xc + Math.cos(aS) * r * k, sy = yc - Math.sin(aS) * r * k;
-      arrow(ctx, sx, sy, sx - Math.sin(aS) * v * 7, sy - Math.cos(aS) * v * 7, C.b, 3); dot(ctx, sx, sy, 6, C.you);
+      arrow(ctx, sx, sy, sx - Math.sin(aS) * v * 7, sy - Math.cos(aS) * v * 7, C.b, 3); dot(ctx, sx, sy, 6, C.you); hand.paint(ctx);
       text(ctx, 'סיבובים של כדור הארץ: ' + days.toFixed(1), w - 14, 16, C.c, F.label, 'right', true);
       var base = 'בגובה <b>' + fmt(alt) + ' ק"מ</b> הלוויין נע ב-<b>' + v.toFixed(2) + ' ק"מ/ש\'</b> ומשלים הקפה ב-<b>' + perText(T) + '</b>. ';
       if (Math.abs(T - DAY_SID) < 90) out.set(base + 'זה בדיוק הזמן שבו כדור הארץ משלים סיבוב אחד, ולכן הלוויין נשאר מעל <span class="c-c">אותה נקודה</span> על קו המשווה.');
