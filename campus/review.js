@@ -174,7 +174,7 @@
       if (cur) (cur.retry ? ag : q).unshift(cur.e);
       Campus.cstore.set('sessNow', { day: sess.day, q: q.map(ser), again: ag.map(ser), total: total, idx: idx, res: res, up: up, due: sess.due, fill: sess.fill });
     }
-    function close() { modal.classList.remove('open'); modal.classList.remove('sess-open'); onClose(); }
+    function close() { modal.classList.remove('open'); modal.classList.remove('sess-open'); if (Campus.study) Campus.study(null); onClose(); }
     function top(label) {
       var bar = el('div', { class: 'rs-top' }, [el('span', {}, label), el('button', { class: 'rs-x', type: 'button', 'aria-label': 'לצאת מהמפגש', onclick: close }, '✕')]);
       return [bar, el('div', { class: 'rs-prog' }, el('i', { style: 'width:' + Math.min(100, Math.round(100 * steps / (steps + queue.length + again.length + 1))) + '%' }))];
@@ -254,7 +254,7 @@
         el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'סיום')
       ]));
     }
-    modal.classList.add('open'); modal.classList.add('sess-open'); step();
+    modal.classList.add('open'); modal.classList.add('sess-open'); if (Campus.study) Campus.study('review'); step();
   }
 
   window.CampusReview = { load: load, save: save, sync: sync, build: build, buildExtra: buildExtra, saved: saved, run: run, streak: streak, chapterInfo: chapterInfo, recall: recall, isRest: isRest,
