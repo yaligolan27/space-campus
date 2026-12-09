@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 'summary'
 POSTER = 'the life line of one satellite, from launch to disposal, with the forces that are fought marked below it and the forces that are used marked above it, under the line "an orbit is a state you hold"'
 POSTER_ROW = ('e2', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון סיכום הפרק בפרק 5, בשתי שפות (אנגלית ועברית). עוד לא צויר ועוד לא הוקלט; הגרסה האנגלית תוקלט ראשונה בקול של Microsoft, והעברית בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It answers the chapter's guiding question in one chain: Kepler's orbit is a model; what the model leaves out are perturbations; they do three different things (turn, tilt, lower); every correction is priced in delta-v and paid from a fuel budget; and some perturbations are not corrected but used.",
     'It then tells the same chain as the life of one imaging satellite, from launch to disposal, on one life line: what works for it for free above the line, what it pays for below the line.',
@@ -38,6 +38,10 @@ FACTS = [
     ('f15', 'The task: a small imaging satellite, five years, about 590 km, the same local time (10:30), angle and altitude; write a life plan (rows e3, e4)', 'the chapter product', 'Chapter 5, summary ("התוצר שלך: תוכנית חיים ללוויין"); fact log f50', '', ''),
     ('f16', 'Chapter 6: time, reference frames and attitude; its guiding question (row f3)', 'title and guiding question', 'courses/apollo/course.json (chapter 6)', '', 'Rows f1 and f2 are the video\'s own bridge: the words "forward", "over the north" and "at 10:30" assume a reference frame, a clock and a known attitude.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

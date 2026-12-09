@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't6'
 POSTER = 'a world map covered all green by six planes of eleven satellites, each plane in its own colour (66 satellites)'
 POSTER_ROW = ('c3', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 6 בפרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 6 of chapter 4 in the topic's order: an inclined orbit that favours one region; its drifting local time and the first constellation of two planes; a constellation for continuous coverage; the constellations of 2026; and the way back from the mission to the orbit.",
     "It uses motion: the tracks of one day lean over as the inclination drops from 97° to 45° and twice as many cut the site's circle; day by day the local time of the passes slides into the night, and a second plane fills the gap; on the coverage map one plane paints one strip, more satellites in it only crowd it, and plane after plane closes the holes until six planes of eleven cover everything.",
@@ -35,6 +35,10 @@ FACTS = [
     ('f13', 'Thousands of satellites buy low latency and a strong signal, and cost thousands of launches and a low orbit that keeps getting more crowded (row d3)', 'milliseconds instead of 120 ms', 'Chapter 4, topics 1 and 6', 'Computed: 550 km / c = 1.8 ms one way; GEO 35,786 km / c = 119 ms', ''),
     ('f14', 'Each requirement has an orbit; there is no row for the best orbit; start from the requirements, not from the orbit (rows e1 to e3, f4)', 'the mission-to-orbit table', 'Chapter 4, topic 6 (the table "from the mission to the orbit")', '', "Four of the table's six rows are shown."),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

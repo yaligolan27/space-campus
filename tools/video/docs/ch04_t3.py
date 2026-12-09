@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't3'
 POSTER = 'an orbit seen face-on with its 24 half-hour dots: 18 crowded in the far half, 6 in the near half'
 POSTER_ROW = ('a4', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 3 בפרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 3 of chapter 4 in the topic's order: a satellite cannot stand over the north but it can linger there; Kepler's second law and dwell time; the Molniya recipe and its ground track; the critical inclination; the price; the one-day relatives, Tundra and QZSS.",
     'It uses motion where a still picture cannot show the idea: a circle with 24 half-hour dots is stretched into an ellipse without changing its period, and the dots migrate to the far half (18 against 6); on the map the satellite races across the south and almost stops above latitude 63; an ellipse launched at 50° of inclination turns year after year until its apogee is over the south, and stops turning only at 63.4°.',
@@ -40,6 +40,10 @@ FACTS = [
     ('f17', "QZSS, Japan's regional navigation system, draws such an 8 at a smaller inclination; from Tokyo each satellite is almost overhead for about eight hours (rows e4, f4)", 'about 8 h; inclination about 43°', 'QZSS (Cabinet Office of Japan), "Quasi-Zenith Satellite Orbit (QZO)": an asymmetric figure-8 track, about 13 hours in the northern hemisphere, about eight hours a day at an elevation of 70° or more over Japan (checked 2026-12-09)', 'Chapter 4, topic 3 (inclination about 43°, small eccentricity)', "The inclination is the chapter's figure; the source page checked does not state it."),
     ('f18', 'From 40,000 km you cannot see detail (row f5)', 'apogee about 39,700 km', 'Chapter 4, topic 3 (closing paragraph)', '', 'The teaser of the next topic.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

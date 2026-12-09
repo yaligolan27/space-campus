@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't4'
 POSTER = 'the Earth at twelve places around the Sun, seen from above, the orbit plane at each one turned to keep the same angle to the Sun; the clock reads 10:30'
 POSTER_ROW = ('c1', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 4 בפרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 4 of chapter 4 in the topic's order: inclination decides which latitudes are covered, and only a polar orbit covers everything; the local time of a plane fixed in space drifts; the sun-synchronous orbit and what turns its plane; which hour to choose.",
     'It uses motion: a fixed ring with the Earth turning under it lays stripe beside stripe until the globe is covered; seen from above over a year, a plane that keeps its direction like a compass needle loses the Sun by a degree a day and its clock runs from 10:30 to 4:30 before dawn; the same year again with the plane turning eastward keeps the clock at 10:30.',
@@ -35,6 +35,10 @@ FACTS = [
     ('f13', 'At 6:00 or 18:00 the satellite flies over the line between day and night, the dawn-dusk orbit: the ground is dark but the satellite is in sunlight almost all the time; the orbit of radar satellites (rows d2, d3)', '6:00 / 18:00', 'Chapter 4, topic 4 and its glossary', 'ESA, SentiWiki, "S1 Mission": Sentinel-1 is sun-synchronous with a local time of 18:00 at the ascending node (checked 2026-12-09)', 'The narration names no radar satellite.'),
     ('f14', "Sun-synchronous does not mean always in sunlight: at 10:30 the satellite is in the Earth's shadow for about a third of each lap (row d4)", '34 of 100 minutes', 'Computed for 786 km and a 10:30 orbit at the equinox: 33.8 of 100.6 min', 'Chapter 4, topic 4', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

@@ -944,7 +944,8 @@ Object.assign(DICT, {
 // (x, y) the satellite's front face at the start of the tube; the tube runs len px along dir (+1 right, −1 left: pass HE ? −1 : 1 for reading order).
 // o: {r 30 (tube radius, px; the satellite's cross-section), n 16 (molecules), run 0..1 (how far the satellite has gone along the tube), tube 1 (alpha of the tube),
 //     hits 1 (alpha of the flashes where a molecule meets the front face), face 0 (alpha of the front face outlined in C.star), pulse 0 (0..1: the molecules swell),
-//     label (string under the tube, T()), col C.d (the molecules), s 1.1 (satellite scale), a 1}
+//     label (string under the tube, T()), col C.d (the molecules), s 1.1 (satellite scale), mols 1 (alpha of the molecules), jig (time, s: the molecules
+//     jiggle a little; omitted: still), a 1}
 // Returns {sx, sy} (the satellite's centre now).
 function sweepTube(x, y, len, o) {
   o = o || {};
@@ -959,8 +960,8 @@ function sweepTube(x, y, len, o) {
       if (o.label) text(T(o.label), (x + x1) / 2, y + r + 22, C.ink2, F.UI(18, 600));
     });
     mols.forEach((m) => {
-      const mx = x + dir * len * m[0], my = y + m[1] * r, d = run - m[0];
-      if (d < 0) dot(mx, my, 3.2 + 2 * (o.pulse || 0), col);
+      const k = mols.indexOf(m), mx = x + dir * len * m[0] + (o.jig !== undefined ? 2.2 * Math.sin(2.3 * o.jig + 1.9 * k) : 0), my = y + m[1] * r + (o.jig !== undefined ? 2.2 * Math.cos(2.9 * o.jig + 2.7 * k) : 0), d = run - m[0];
+      if (d < 0) grp(o.mols === undefined ? 1 : o.mols, () => dot(mx, my, 3.2 + 2 * (o.pulse || 0), col));
       else if (d < 0.07) grp((o.hits === undefined ? 1 : o.hits) * (1 - d / 0.07), () => { const g = ctx.createRadialGradient(fx, my, 0, fx, my, 11); g.addColorStop(0, rgba(C.starHot, 0.95)); g.addColorStop(1, rgba(C.star, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, my, 11, 0, 2 * Math.PI); ctx.fill(); });
     });
     saticon(out.sx, y, s, Math.PI / 2);
@@ -972,13 +973,14 @@ function sweepTube(x, y, len, o) {
 /* ================================================================== air density against altitude (topic 3) */
 // Air density (log axis, 10⁻¹⁵ to 10⁻⁸ kg/m³) against altitude (h0 150 .. h1 1,000 km), K5.rho (averaged over the Earth).
 // o: {f K5.F_MID (solar activity of the line), band 0 (alpha of the band from a quiet to a stormy Sun, C.d), upTo 1 (share of the line from the low end), col C.d,
-//     steps 0 (alpha of the halving staircase from 340 km: steps of 45 km, '½' on each), marks [{h, label, col}] (dots on the line), axes 1, a 1, h0, h1}
+//     steps 0 (alpha of the halving staircase from 340 km: steps of 45 km, '½' on each), marks [{h, label, col}] (dots on the line), axes 1, a 1, h0, h1,
+//     boost (h -> factor on the line's density, e.g. a storm; default none)}
 // Returns the plot P with P.rho(h).
 function densityGraph(x, y, w, h, o) {
   o = o || {};
   const h0 = o.h0 || 150, h1 = o.h1 || 1000, f = o.f || K5.F_MID, col = o.col || C.d;
   const P = plotBox(x, y, w, h, { x0: h0, x1: h1, y0: 1e-15, y1: 1e-8, ylog: true });
-  P.rho = (hh) => K5.rho(hh, f);
+  P.rho = (hh) => K5.rho(hh, f) * (o.boost ? o.boost(hh) : 1);
   grp(o.a === undefined ? 1 : o.a, () => {
     grp(o.axes === undefined ? 1 : o.axes, () => {
       P.frame();
@@ -1012,12 +1014,12 @@ function densityGraph(x, y, w, h, o) {
 // The Earth (to scale, k px/km) at (cx, cy) and the orbit now; the perigee points along dir (math angle, default 0: to the right), the satellite moves counter-clockwise.
 // o: {hp, ha (km, the orbit now), hp0, ha0 (the starting orbit, dashed C.muted; omitted: none), dir 0, air 1 (alpha of the air shell, C.d), airKm 300 (its height; drawn
 //     airExag times thicker), airExag 1, sat (mean anomaly from perigee, rad) or null, drag 0 (alpha of the C.d drag arrow, shown only near perigee), flash 0 (alpha of a braking
-//     flash at perigee), col C.star (the orbit now), w 2.4, labels 0 (alpha of 'perigee' / 'apogee')}
+//     flash at perigee), col C.star (the orbit now), w 2.4, labels 0 (alpha of 'perigee' / 'apogee'), hexag 1 (the orbit's heights drawn hexag times higher; the Earth stays to scale)}
 // Returns {pt(M) [x, y], peri, apo, a (km), e}.
 function decayView(cx, cy, k, o) {
   o = o || {};
   const dir = o.dir || 0, ux = Math.cos(dir), uy = -Math.sin(dir), RE0 = K4.RE;
-  const geo = (hp, ha) => { const a = RE0 + (hp + ha) / 2, e = (ha - hp) / (2 * RE0 + hp + ha); return { a: a, e: e, b: a * Math.sqrt(1 - e * e) }; };
+  const hk = o.hexag || 1, geo = (hp, ha) => { hp *= hk; ha *= hk; const a = RE0 + (hp + ha) / 2, e = (ha - hp) / (2 * RE0 + hp + ha); return { a: a, e: e, b: a * Math.sqrt(1 - e * e) }; };
   const ellAt = (g, E) => { const px = g.a * (Math.cos(E) - g.e), py = g.b * Math.sin(E); return [cx + (px * ux + py * uy) * k, cy + (px * uy - py * ux) * k]; };
   const ell = (hp, ha, col, lw, dash) => { const g = geo(hp, ha); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); for (let j = 0; j <= 160; j++) { const p = ellAt(g, 2 * Math.PI * j / 160); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.closePath(); ctx.stroke(); ctx.restore(); };
   const ex = o.airExag || 1, airR = (RE0 + (o.airKm || 300) * ex) * k, er = RE0 * k;
@@ -1152,7 +1154,7 @@ function transferView(cx, cy, k, o) {
 /* ================================================================== the velocity triangle of a plane change (topic 4) */
 // (x, y) the common tail; 'before' along +x (C.a), 'after' turned up by deg (C.a, dashed), the burn (C.c) from the tip of 'before' to the tip of 'after'. A diagram: not mirrored.
 // o: {v 7.66 (km/s), deg 10, L 260 (px for v), before 1, after 1 (0..1 alpha), burn 0..1 (grows from the tip of 'before'), arc 1, labels 1 ('before' / 'after' and 'Δi'),
-//     burnLabel (string drawn beside the burn, T()), burnCol C.c}
+//     burnLabel (string drawn beside the burn, T()), burnCol C.c}. The tail dot shows with 'before' or 'after'; the label 'Δi' fades out below 7°.
 // Returns {tipB, tipA}.
 function velTriangle(x, y, o) {
   o = o || {};
@@ -1161,10 +1163,10 @@ function velTriangle(x, y, o) {
   grp(o.after === undefined ? 1 : o.after, () => {
     arrow(x, y, tipA[0], tipA[1], C.a, 3.2, [9, 6]);
     if (o.labels !== 0) { const m = [x + L * 0.5 * Math.cos(a), y - L * 0.5 * Math.sin(a)]; tagPad('after', m[0] - 26 * Math.sin(a) - 8, m[1] - 26 * Math.cos(a) - 6, C.a, F.UI(17, 700)); }
-    if (o.arc !== 0 && a > 0.004) { const rr = Math.min(70, L * 0.3); ctx.save(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, rr, -a, 0); ctx.stroke(); ctx.restore(); text('Δi', x + rr + 16, y - Math.max(10, rr * Math.sin(a / 2) + 2), C.ink2, FG(17, 600), 'left'); }
+    if (o.arc !== 0 && a > 0.004) { const rr = Math.min(70, L * 0.3); ctx.save(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, rr, -a, 0); ctx.stroke(); ctx.restore(); grp(clamp((a / D2R - 3) / 4), () => text('Δi', x + rr + 16, y - Math.max(10, rr * Math.sin(a / 2) + 2), C.ink2, FG(17, 600), 'left')); }
   });
   if (o.burn) { arrowP(tipB[0], tipB[1], tipA[0], tipA[1], clamp(o.burn), bc, 3.6); if (o.burnLabel) grp(clamp((o.burn - 0.6) * 3), () => tagPad(o.burnLabel, Math.max(tipB[0], tipA[0]) + 14, (tipB[1] + tipA[1]) / 2, bc, F.UI(18, 700), 'left')); }
-  dot(x, y, 4, C.text);
+  grp(Math.max(o.before === undefined ? 1 : o.before, o.after === undefined ? 1 : o.after), () => dot(x, y, 4, C.text));
   return { tipB: tipB, tipA: tipA };
 }
 
@@ -1183,7 +1185,7 @@ function priceLadder(x, y, w, rungs, o) {
       const ya = yk(rungs.length - 1) + gap * 0.62;
       line(x, ya, x + w, ya, C.line, 1.5);
       (lin0 ? [0, d1 / 4, d1 / 2, 3 * d1 / 4, d1] : [1, 10, 100, 1000].filter((v) => v >= d0 && v <= d1)).forEach((v) => { line(Xd(v), ya, Xd(v), ya + 5, C.muted, 1); text(K4.fmt(v), Xd(v), ya + 16, C.muted, F.SN(13)); });
-      text(T('Δv, m/s'), HE ? x : x + w, ya + 16, C.muted, FG(15, 600), HE ? 'left' : 'right');
+      text(T('Δv, m/s'), HE ? x - 14 : x + w, ya + 16, C.muted, FG(15, 600), 'right');   // in Hebrew before the scale's start, clear of the tick '1'
     });
     rungs.forEach((r, k) => grp(r.a === undefined ? 1 : r.a, () => {
       const yy = yk(k), lt = r.lit === undefined ? 1 : r.lit, col = mix(C.muted, r.col || C.c, lt), xe = Xd(r.dv);

@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't5'
 POSTER = "an hour after sunset: the ground under the observer is dark, the edge of the Earth's shadow is 225 km up, and the satellite at 420 km is still in sunlight"
 POSTER_ROW = ('c3', 0.95)     # (row id, fraction of the row): the frame of the poster
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול), והסצנות עוד לא צוירו. משכי הזמן הם הערכה.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 5 of chapter 3: the Earth's shadow and the satellite's own day and night; how the night changes with altitude and with the beta angle; the two different lights (on the satellite and on the ground) and the twilight window; and why the hour of the passes drifts from day to day, which gives the dark period, the light period and the peak light period.",
     'The motion shows the satellite going in and out of the shadow lap after lap, the orbit seen from the Sun opening as the beta angle grows, and the passes sliding earlier day after day on a 60-day plot.',
@@ -43,6 +43,10 @@ FACTS = [
     ('f16', 'At one inclination, about 97 degrees, the plane drifts exactly at the rate of the Sun and the satellite passes over every place at the same local hour: the sun-synchronous orbit (row d5)', '97.08° at 420 km', 'Computed: the J2 drift equals +0.986° a day', 'Chapter 3, topic 5; fact log f32', 'The name and its use belong to chapter 4.'),
     ('f17', 'For the station the night takes up to 39 percent of the lap, less in a high orbit or when the orbit plane leans towards the Sun (row e2)', '38.7% at most', 'Computed, as f3 and f5', 'Chapter 3, topic 5 (the first takeaway)', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

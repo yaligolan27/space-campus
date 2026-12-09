@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't2'
 POSTER = 'three laps of the station on the flat map, each track west of the one before, with the arrow "הזזת העקבה מערבה"'
 POSTER_ROW = ('a6', 0.95)     # (row id, fraction of the row): the frame of the poster
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול), והסצנות עוד לא צוירו. משכי הזמן הם הערכה.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 2 of chapter 3: the orbit plane is almost fixed relative to the stars and the Earth turns east under it, so every lap draws a ground track west of the one before; how far (the period and the sidereal day); how many laps a day; and when a track repeats (GPS, the geostationary orbit, Sentinel-2).',
     'The motion shows the same event from two points of view, which is the heart of the topic: from a fixed point in space the ring stands and the continents move east; on the map the continents stand and the track moves west.',
@@ -38,6 +38,10 @@ FACTS = [
     ('f13', 'When a whole number of laps fits exactly into a whole number of days the track repeats; Sentinel-2 completes 143 laps in exactly 10 days (rows c5, c6, d4)', '143 laps in 10 days', 'ESA SentiWiki, "S2 Mission" (chapter source s-esa-s2); fact log f37', 'Check: 10 x 1,440 / 100.6 min = 143.1', 'The narration says "סנטינל 2"; the screen shows "Sentinel-2".'),
     ('f14', 'A low satellite completes 14 to 16 laps a day (row d4)', '16.3 at 200 km; 14.3 at 800 km', 'Computed: 1,440 / T', 'Chapter 3, topic 2 (the same takeaway)', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

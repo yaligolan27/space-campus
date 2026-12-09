@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't5'
 POSTER = 'a stretch of the equator seen from above: ten numbered tracks, their 290 km swaths touching, the whole strip green'
 POSTER_ROW = ('b3', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 5 בפרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 5 of chapter 4 in the topic's order: the repeat ground track (a whole number of laps in a whole number of days), how fine the lock is, the trade between a short cycle and a dense grid, the revisit time with a second satellite, and the frozen orbit.",
     'It uses motion: day after day a numbered line lands beside the first track, never on it, until the altitude is raised by 16 km and the line of day 10 lands exactly on it; one kilometre more and it slips by 84 km. A stretch of the equator fills with ten swaths that just touch, then with three that leave pink gaps. An exaggerated ellipse turns inside its plane and the altitude over one field waves, then freezes.',
@@ -35,6 +35,10 @@ FACTS = [
     ('f14', 'A frozen orbit: the satellite still moves at 7.5 km/s; the shape and the direction of the ellipse are frozen, so the altitude over each latitude is kept (rows c4, e4)', '7.46 km/s', 'Computed: v = √(μ / 7,157) = 7.46 km/s', 'Chapter 4, topic 5', ''),
     ('f15', 'Sentinel-2: sun-synchronous, repeat and frozen: the same light, the same angle and the same altitude at every visit (row c5)', '786 km; 10:30; 10 days', 'ESA, SentiWiki, "S2 Mission": sun-synchronous, 786 km, 10:30, 10-day cycle (checked 2026-12-09)', 'Chapter 4, topic 5: "sun-synchronous, repeat and frozen"', 'The page checked does not use the word "frozen"; that part rests on the chapter.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

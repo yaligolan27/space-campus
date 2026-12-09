@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't4'
 POSTER = 'one orbit in 3D around the Earth with all six elements drawn on it (a, e, i, Ω, ω, ν) and the six chips lit'
 POSTER_ROW = ('c2', 0.97)
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול) והסרטון עוד לא צויר. החמישי מבין שבעה סרטונים שתוכננו לפרק 2, בעברית בלבד.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 4 of chapter 2 after the learner has read it: the last two numbers, and then all six together. It follows the topic in order: the argument of perigee, which turns the ellipse inside its plane; the true anomaly, which says where the satellite is, and the mean anomaly, a clock; the epoch; the six elements on one picture; and the state vector, the same information as position and velocity.',
     'It ends on the three takeaways of the topic and on the step of topic 5: orbits of tens of thousands of objects are published every day in short text files.',
@@ -36,6 +36,10 @@ FACTS = [
     ('f10', 'The state vector: three numbers for where the satellite is and three for where it is going and how fast (row d2)', 'r and v', 'Chapter 2, topic 4', 'Bate, Mueller, White, chapter 2', ''),
     ('f11', 'The position alone is not enough: from the same point different velocities give different orbits; on screen, from r = 8,000 km: 7.06 km/s a circle, 8.5 an ellipse, 6 a path that meets the ground, 10 an open path (row d3)', 'circular speed 7.06 km/s and escape speed 9.98 km/s at 8,000 km; 8.5 km/s: a = 14,547 km, e = 0.45; 6 km/s: perigee below the ground', 'Computed with vis-viva', 'Chapter 2, topic 4 (sim t4-state); chapter fact log f52, f62', 'The numbers are on screen only.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '5 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

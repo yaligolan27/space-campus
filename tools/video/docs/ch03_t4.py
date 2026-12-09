@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't4'
 POSTER = 'one day over a station at latitude 32: the laps that cross its circle on the map and, below, the 24-hour strip with two series of passes'
 POSTER_ROW = ('d4', 0.95)     # (row id, fraction of the row): the frame of the poster
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול), והסצנות עוד לא צוירו. משכי הזמן הם הערכה.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 4 of chapter 3: pass and silence on one lap; what makes one pass different from another (maximum elevation, duration, range); the imaging run and the three steps of working with an imaging satellite; and series of passes, how many passes a day and what changes the number.',
     "The motion shows the lap from the side with the short green arc of the pass, the path of the satellite across the station's sky, and the track stepping west across the station's circle until it misses it.",
@@ -43,6 +43,10 @@ FACTS = [
     ('f16', 'A station in the far north, at latitude 78, sees the imaging satellite Sentinel-2 on every lap: 14 or 15 passes a day (row d7)', '14 to 15 passes a day', 'Chapter 3, topic 4; fact log f21 and f41', 'ESA, "KSAT ground station in Svalbard" (chapter source s-esa-svalbard)', 'The narration does not name the station.'),
     ('f17', 'In a low orbit a pass lasts up to about ten minutes (row e2)', '10.4 min at 420 km', 'Chapter 3, topic 4 (the same takeaway)', '', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

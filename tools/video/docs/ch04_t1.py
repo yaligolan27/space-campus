@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't1'
 POSTER = 'the altitude ruler to scale with the four families: the green LEO shell, the MEO zone, the orange geostationary ring and the dashed violet HEO ellipse'
 POSTER_ROW = ('e5', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 1 בפרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 1 of chapter 4 after the learner has read it, in the topic's order: the mission sets the orbit (four questions), one altitude ruler to scale, what altitude gives (footprint and time over the area), what it costs (distance: detail, signal strength, delay) and the four families LEO, MEO, GEO and HEO.",
     'It uses motion for what the text cannot show: the satellite sliding out along a ruler that is to scale, the tangent points of the sight lines creeping towards the half-sphere line without reaching it, a picture that coarsens as the satellite climbs, and two radio pulses racing to a low and to a geostationary satellite.',
@@ -35,6 +35,10 @@ FACTS = [
     ('f13', 'MEO: from LEO up to the geostationary altitude, home of the navigation satellites (row e3); GEO: one circle above the equator (row e4); HEO: defined by shape, an ellipse that crosses all the zones twice a lap (row e5)', 'GPS 20,200 km; Galileo 23,222 km (ticks on screen)', 'Chapter 4, topic 1', "GPS.gov, Space Segment (20,200 km, checked 2026-12-09); the chapter's fact log f11 (ESA: Galileo 23,222 km)", 'The HEO ellipse on screen is the Molniya example of the simulation: perigee 600 km, apogee 39,767 km.'),
     ('f14', 'Ticks in the LEO inset: the station 420 km, Sentinel-2 786 km, Starlink about 480 km (row e2)', '420; 786; about 480 km', 'Chapter 4, topic 1 and its simulation t1-ruler', 'Copernicus SentiWiki, S2 Mission: "mean altitude of 786 km" (checked 2026-12-09); the chapter\'s fact log f36 for Starlink', 'Labels only, not narrated.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

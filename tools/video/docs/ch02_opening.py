@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 'opening'
 POSTER = 'the line of six numbers above the question "How do you describe a whole orbit in six numbers?"'
 POSTER_ROW = ('a5', 0.9)
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול) והסרטון עוד לא צויר. הראשון מבין שבעה סרטונים שתוכננו לפרק 2, בעברית בלבד.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It opens chapter 2 before the learner has read anything: a hook and a promise, not a summary. It shows one line of six numbers from a real file (the weather satellite NOAA 14), says what a trained reader sees in it, and asks the guiding question of the chapter: how do you describe a whole orbit in six numbers?',
     'It then walks the road of the chapter as questions only, with no answers: from the circle of chapter 1 to a satellite that moves a little too fast; how the satellite moves along its orbit (Kepler, and a riddle about two orbits of the same length); how the orbit lies in space around a turning Earth; and how a real file is read and why a forecast ages. It ends with the promise that every number in the line becomes a picture, and with the first question of topic 1.',
@@ -33,6 +33,10 @@ FACTS = [
     ('f8', 'What is needed: the previous chapter, school arithmetic and angles in degrees; the chapter has few formulas and can be understood without them (rows e3, e3b)', '', 'Chapter 2, opening ("מה צריך לדעת לפני")', '', ''),
     ('f9', 'In the final exercise the learner gets a line of another satellite and writes an identity card for its orbit (row e2b)', '', 'Chapter 2, summary (the capstone task)', '', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '5 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't1'
 POSTER = 'the ellipse with its two foci, the Earth at one of them, the semi-major axis a, the distance c and the card e = c/a'
 POSTER_ROW = ('c2', 0.97)
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול) והסרטון עוד לא צויר. השני מבין שבעה סרטונים שתוכננו לפרק 2, בעברית בלבד.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 1 of chapter 2 after the learner has read it: what happens to an orbit when the speed is not exactly the circular speed. It follows the topic in order: one push stretches the circle and the orbit stays closed; the ellipse, its foci and Kepler\'s first law; the semi-major axis and the eccentricity; perigee and apogee.',
     'It ends on the three takeaways of the topic and on the question of topic 2: the ellipse is only a line, so where does the satellite move fast on it, and where slowly?',
@@ -37,6 +37,10 @@ FACTS = [
     ('f11', 'Perigee and apogee are the nearest and farthest points; the semi-major axis is the average of the two distances; heights are distances minus 6,371 km (rows d1 to d3)', 'a = (r_p + r_a)/2; R = 6,371 km', 'Chapter 2, topic 1', 'Chapter fact log f6', ''),
     ('f12', 'A Molniya orbit: perigee 500 km up, apogee 39,880 km up (row d4)', 'r_p = 6,871 km, r_a = 46,251 km, a = 26,561 km', 'Chapter 2, topic 1 (marked "typical"); chapter fact log f18', 'Computed: half a sidereal day gives a = 26,562 km; with a 500 km perigee the apogee is 39,880 km', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

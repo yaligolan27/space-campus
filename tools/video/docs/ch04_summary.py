@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 'summary'
 POSTER = 'a ladder of six needs, each rung with its orbit and its price, under the line "every orbit is a deal"'
 POSTER_ROW = ('d4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של פרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It tells the whole chapter as one story, in the order of the chapter's own summary: start from the mission, not from the orbit; then a ladder of six needs, each answered by an orbit and paid for with something else.",
     'It reuses the key moving picture of each topic video on one stage (the cap that grows with altitude, the rigid spoke at the geostationary altitude, the Molniya ellipse with its crowded dots, the globe striped by a polar orbit and the plane that turns with the Sun, the day-10 line that lands on the first track, the shells of the constellations) and files each one as a rung of the ladder, so that the last frame holds the whole catalogue.',
@@ -35,6 +35,10 @@ FACTS = [
     ('f13', "Through the whole chapter we assumed that an orbit stays as planned; the remains of the atmosphere, the pull of the Sun and of the Moon, and the Earth's flattening move it all the time (rows f1, f2)", 'assumption', 'Chapter 4, summary ("we assumed that an orbit stays in place") and topics 3 and 5 (drag, Sun and Moon, flattening)', 'Course plan: chapter 5 covers the flattening, drag and orbit corrections', ''),
     ('f14', 'The next chapter: orbit perturbations and maneuvers; why does an orbit not stay as planned, and how is it corrected? (row f3)', 'chapter 5', 'Course plan (course.json): chapter 5, title and guiding question', '', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

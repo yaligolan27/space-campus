@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't3'
 POSTER = 'the footprint of the station over Tel Aviv on a regional map: Rome on the horizon circle, Madrid beyond it'
 POSTER_ROW = ('a4', 0.95)     # (row id, fraction of the row): the frame of the poster
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול), והסצנות עוד לא צוירו. משכי הזמן הם הערכה.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 3 of chapter 3: the satellite's horizon and its footprint; the elevation angle and the slant range as the observer sees them; the minimum elevation and what it costs; and the same thing drawn around the station, the station's communication range, on the globe and on the flat map.",
     'The motion shows what the numbers alone do not: how close to the ground 420 km is when the Earth is drawn to scale, how fast the elevation falls as the sub-satellite point moves away, and how the same circle stretches on the flat map as the station moves north.',
@@ -40,6 +40,10 @@ FACTS = [
     ('f13', 'If the satellite sees the station, the station sees the satellite; the circle around the station is its communication range, and there is contact exactly when the sub-satellite point is inside it (rows d1, d2)', 'definition', 'Chapter 3, topic 3 and the glossary ("תחום התקשורת")', '', ''),
     ('f14', 'On the globe the range is always a circle; on the flat map it stretches sideways the further the station is from the equator: at latitude 68 it is about three times as wide as it is tall, and at latitude 78 it is smeared across the whole map because the pole is inside it (rows d3, d4)', 'width / height = 2.95 at latitude 68', 'Computed for a radius of 15.84° (420 km, 5°): width in longitude 2 · asin(sin 15.84° / cos 68°) = 93.5°, height 31.7° of latitude; 78° + 15.84° > 90°', 'Chapter 3, topic 3 (the same two latitudes)', 'The chapter names the civil stations in northern Sweden and in Svalbard; the narration gives only the latitudes.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

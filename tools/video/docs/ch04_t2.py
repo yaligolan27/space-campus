@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't2'
 POSTER = 'two panels: geosynchronous (a figure 8 over the map) and geostationary (the 8 shrunk to a point on the equator), with the three conditions'
 POSTER_ROW = ('b6', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 2 בפרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 2 of chapter 4 in the topic's order: the altitude at which a lap takes one sidereal day; a satellite that only seems to stand still; the three conditions and the difference between geosynchronous and geostationary; what is seen from there and why the far north is not; one belt shared by everyone.",
     'It uses motion and two frames of reference: seen from above the pole the satellite overtakes the ground, then less and less as it is raised, until Earth, station and satellite turn as one rigid spoke; the same picture seen from the ground has the satellite hanging still. On the map a point opens into a figure 8 when inclination is added and swings east and west when the orbit is made elliptical.',
@@ -35,6 +35,10 @@ FACTS = [
     ('f13', 'At the end of 2026 about 580 satellites were active in the belt (row d2)', 'about 580', 'J. McDowell, Jonathan\'s Space Pages, "Active satellites by orbit category" (planet4589.org/space/stats/oactive.html), data of 2026 Nov 27: GEO 574 big and 3 small = 577; the category counts every satellite with a period of 23 to 25 hours, at any inclination (checked 2026-12-09)', 'Chapter 4, topic 2 and its fact log f38 (also KeepTrack: 591)', 'The source\'s category is "synchronous", slightly wider than the belt itself; the narration says "about". The belt\'s length on screen: 2π × 42,164 = 265,000 km.'),
     ('f14', 'Each satellite gets a slot: a position above a longitude and the frequencies it may use; the International Telecommunication Union coordinates positions and frequencies (rows d2, d3)', 'ITU', 'ITU, "Satellite regulation: LEO, GEO, WRS" (2023): the ITU allocates "frequencies, and positions (for GEO satellites)" and records them in the Master International Frequency Register (checked 2026-12-09)', 'Chapter 4, topic 2', 'The longitude label and the frequency bars on screen are illustrations.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

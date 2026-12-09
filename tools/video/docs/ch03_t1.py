@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't1'
 POSTER = 'the ground track on a stopped Earth: one tilted circle on the globe and the same circle as a wave on the flat map'
 POSTER_ROW = ('c3', 0.95)     # (row id, fraction of the row): the frame of the poster
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול), והסצנות עוד לא צוירו. משכי הזמן הם הערכה.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 1 of chapter 3 after the learner has read it, in the order of the topic: nadir, sub-satellite point, zenith and off-nadir angle; latitude and longitude and what the flat map does to them; the ground track as a tilted circle on the globe and a wave on the map; the inclination as the highest latitude the track reaches, and retrograde orbits.',
     'The motion carries the two ideas that a still picture explains badly: a circle on the globe becoming a wave when the globe is unrolled, and the band of latitudes widening and narrowing as the inclination changes.',
@@ -37,6 +37,10 @@ FACTS = [
     ('f10', 'At inclination 0 the track is a straight line on the equator; at 90, a polar orbit, it passes over every latitude (row d5)', '0° and 90°', 'Chapter 3, topic 1', '', ''),
     ('f11', 'Above 90° the band narrows again and the satellite moves west, against the rotation of the Earth: a retrograde orbit; at 120° it reaches latitude 60, which is 180 minus the inclination (rows d6, d7, e4)', '180° − 120° = 60°', 'Chapter 3, topic 1 (the simulation state "נטייה 120") and the glossary ("מסלול נסוג")', 'Computed: sin(latitude) = sin(120°) x sin(u), so the highest latitude is 60°', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

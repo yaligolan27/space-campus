@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't5'
 POSTER = "the sawtooth of the space station's altitude over a year, with the reboost arrows and the yearly price (about 15 m/s)"
 POSTER_ROW = ('a3', 0.6)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 5 בפרק 5, בשתי שפות (אנגלית ועברית). עוד לא צויר ועוד לא הוקלט; הגרסה האנגלית תוקלט ראשונה בקול של Microsoft, והעברית בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 5 in the topic's order: keeping a low orbit against drag (the sawtooth); keeping a geostationary satellite in its box against the Sun, the Moon and the equator's shape; the delta-v budget that sets the length of life; and clearing the orbit at the end: down from a low orbit, up to a graveyard orbit from the geostationary ring, passivation everywhere.",
     'It uses motion for the sawtooth (sink, burn, step up, again), for the box (the satellite starts to swing north and south and to drift along the ring) and for the disposal burn (one braking burn lowers only the far side, and drag does the rest).',
@@ -37,6 +37,10 @@ FACTS = [
     ('f15', 'From the geostationary orbit the satellite is raised about 300 km to a graveyard orbit for 11 m/s (row d5)', '10.9 m/s; coming down would cost about 1,500 m/s (1,494)', 'Computed: Hohmann from r = 42,164 km to 42,464 km: 10.9 m/s; lowering the perigee from GEO into the atmosphere: 1,494 m/s', 'Chapter 5, topic 5; fact log f33 (ESA Multimedia, 2008: 300 km, 11 m/s)', ''),
     ('f16', 'Passivation: empty the fuel and the pressure and disconnect the batteries (row d6)', 'definition', 'Chapter 5, topic 5 and glossary (פסיבציה)', '', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

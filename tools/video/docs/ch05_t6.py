@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't6'
 POSTER = 'the orbit plane seen from above the north pole, turning east together with the direction to the Sun, and the local-time graph as one straight line at 10:30 (97.8° at 600 km)'
 POSTER_ROW = ('a4', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 6 בפרק 5, בשתי שפות (אנגלית ועברית). עוד לא צויר ועוד לא הוקלט; הגרסה האנגלית תוקלט ראשונה בקול של Microsoft, והעברית בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 6 in the topic's order: the sun-synchronous orbit as a calculation with the precession formula; the repeat ground track orbit and the correction the precession makes to its altitude; the frozen orbit as two perturbations that cancel; a plane change bought with precession instead of fuel; and the one table that says which perturbations are fought and which are used.",
     'It uses motion for the three balances: the orbit plane turning together with the direction to the Sun while the local-time graph stays flat; the lock altitudes sliding as the inclination changes; and the two pushes on the perigee, one backward and one forward, becoming equal at one eccentricity.',
@@ -40,6 +40,10 @@ FACTS = [
     ('f18', 'A raise costs about 150 m/s; turning the plane 30° with the engine about 3,700 m/s, almost 25 times more; the price is time (row d3)', '152 m/s; 3,670 m/s; ratio 24; the deployment took more than a year and a half', 'Chapter 5, topic 6; fact log f47, f48', "Computed: Hohmann 516 to 800 km: 152 m/s; a 30° turn about the Earth's axis at 72° is a 28.5° plane change: 2 × 7,452 × sin(14.25°) = 3,670 m/s", ''),
     ('f19', 'Drag, the Sun and the Moon are fought with fuel; the oblateness is used; at the end of life drag clears the orbit (row d4)', "the chapter's table", 'Chapter 5, topic 6 ("the full picture")', '', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

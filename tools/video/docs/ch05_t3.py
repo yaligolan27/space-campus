@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't3'
 POSTER = 'the lifetime graph: the curve from two days at 200 km to 300 years at 800 km with the band of the Sun around it, and the bracket "4 months to 5 years" at 400 km'
 POSTER_ROW = ('d3', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 3 בפרק 5, בשתי שפות (אנגלית ועברית). עוד לא צויר ועוד לא הוקלט; הגרסה האנגלית תוקלט ראשונה בקול של Microsoft, והעברית בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 3 in the topic's order: the drag force and its formula; what the air density depends on (altitude, the Sun's cycle and storms, day and night); what drag does to the orbit (it sinks, it becomes rounder, the satellite goes faster); lifetime in orbit; re-entry.",
     'It uses motion for the two results that surprise: braking at perigee lowers the apogee, so an ellipse shrinks from its far side until it is a circle; and the braked satellite laps faster, because it drops to a lower orbit.',
@@ -37,6 +37,10 @@ FACTS = [
     ('f16', 'At about 80 km the satellite breaks up and most of it burns: re-entry (row d5)', 'about 80 km (78; 72 to 84)', 'Chapter 5, topic 3; fact log f24 (NASA ODPO; The Aerospace Corporation; ESA)', '', ''),
     ('f17', 'Large objects are brought down in a controlled re-entry: one large burn aims the debris at an empty area of the South Pacific (row d6)', 'controlled re-entry', 'Chapter 5, topic 3', '', 'The video says "an empty stretch of ocean"; the screen shows the South Pacific.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't2'
 POSTER = 'the Molniya ellipse cut into twelve slices of equal time and equal area, short and wide near perigee, long and narrow near apogee'
 POSTER_ROW = ('b2', 0.97)
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול) והסרטון עוד לא צויר. השלישי מבין שבעה סרטונים שתוכננו לפרק 2, בעברית בלבד.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 2 of chapter 2 after the learner has read it: where the satellite is fast, where it is slow and how long a lap takes. It follows the topic in order: where the three laws come from; the second law as twelve slices of equal time and equal area; the Molniya orbit in numbers; the third law, and two satellites with the same semi-major axis that return at the same moment.',
     'It ends on the three takeaways of the topic and on the step of topic 3: so far the orbit was drawn on a page, and the page lies in space.',
@@ -36,6 +36,10 @@ FACTS = [
     ('f10', 'Two satellites with the same semi-major axis, one on a circle and one on an elongated ellipse, return to the start at the same moment (rows d4, d5)', 'same a, same T', 'Chapter 2, topic 2 (sim t2-same-a)', 'Chapter fact log f27', ''),
     ('f11', 'The period depends only on the semi-major axis, not on the eccentricity and not on the satellite\'s mass (row d6)', '', 'Chapter 2, topic 2', 'Chapter fact log f27, f54', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '5 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

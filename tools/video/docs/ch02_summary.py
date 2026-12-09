@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 'summary'
 POSTER = 'the finished orbit around the Earth under the line of six coloured numbers, with the words "Six groups of digits, and a whole orbit"'
 POSTER_ROW = ('d4', 0.9)
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול) והסרטון עוד לא צויר. האחרון מבין שבעה סרטונים שתוכננו לפרק 2, בעברית בלבד.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It closes chapter 2 with the whole chain in one pass: it goes back to the line of six numbers that opened the chapter and reads it with the four questions of the chapter summary (size and shape, the plane, where the ellipse points, where the satellite is), building the orbit of NOAA 14 on screen one number at a time.',
     'It then says what the line does not hold: it is true for one moment and a propagator moves it forward with a growing error; the whole chapter rests on an ideal model; and the elements do not say directly above which place the satellite passes. It hands the learner the capstone task and ends on the question of chapter 3: when does the satellite pass over me, and for how long?',
@@ -42,6 +42,10 @@ FACTS = [
     ('f15', 'The capstone: a line of another satellite and an identity card for its orbit (row f1)', 'the invented line 2 90001 63.4000 120.0000 7400000 270.0000 180.0000 2.00600000', 'Chapter 2, summary (the capstone task)', 'Chapter fact log f67', 'On screen the line may be shown; its answer is not.'),
     ('f16', 'The elements do not say directly above which place the satellite passes, and when; the question of the next chapter (rows f2 to f4)', '', 'Chapter 2, summary ("זו השאלה של פרק 3")', 'The brief of the chapter 3 videos (the bridge question)', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't1'
 POSTER = 'the globe with the station\'s orbit ring turning west around the Earth\'s axis (a trail of earlier positions), the term "nodal precession", Ω counting down and the inclination locked'
 POSTER_ROW = ('c5', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 1 בפרק 5, בשתי שפות (אנגלית ועברית). עוד לא צויר ועוד לא הוקלט; הגרסה האנגלית תוקלט ראשונה בקול של Microsoft, והעברית בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 1 in the topic's order: the ideal orbit and what a perturbation is; the flattened Earth and the belt model; why the pull toward the equatorial plane turns the plane instead of laying it down; the book's formula and the three things the rate depends on.",
     'It uses motion for the one idea that is hard to see in a still picture: a sideways pull on a fast-turning orbit does not topple it but makes it precess, like a leaning spinning top; the close-up of the equator crossing shows each lap landing a little west of the last.',
@@ -35,6 +35,10 @@ FACTS = [
     ('f13', 'In a very elliptical orbit like Molniya the rate is almost five times larger (row d5)', '(1 − 0.74²)^−2 = 4.89', 'Computed: 1 − 0.5476 = 0.4524; 0.4524^−2 = 4.89', 'Chapter 5, topic 1 ("almost 5")', 'Compared with a circular orbit of the same semi-major axis and inclination.'),
     ('f14', 'The station: a = 6,798 km, i = 51.6° gives 4.95° a day westward, a full turn in 73 days (rows d6, d7)', '4.95° a day; 72.7 days', 'Computed: 2.06474·10¹⁴ × 6,798^−3.5 = 7.97; × cos 51.6° (0.621) = 4.95; 360 / 4.95 = 72.7', 'Chapter 5, topic 1 (worked example)', 'a = 6,378 + 420: the J2 formulas use the equatorial radius.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

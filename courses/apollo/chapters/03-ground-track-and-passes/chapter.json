@@ -133,38 +133,122 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: מתי הלוויין עובר מעליי?",
-   "minutes": 4,
-   "outline": "נקודת אור חוצה את שמי הערב בארבע דקות ונעלמת; למה היא לא חוזרת באותו מקום אחרי שעה וחצי, ומה צריך לדעת כדי לחזות את המעבר הבא."
+   "minutes": 3,
+   "outline": "נקודת אור חוצה את שמי הערב בארבע דקות ונעלמת; למה היא לא חוזרת באותו מקום אחרי שעה וחצי, ומה צריך לדעת כדי לחזות את המעבר הבא.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: נדיר, זניט ועקבת הקרקע",
-   "minutes": 4,
-   "outline": "מהקו שיורד מהלוויין אל הקרקע ועד הגל שעל המפה: למה מעגל נראה כגל, ואיך הנטייה קובעת את קווי הרוחב."
+   "minutes": 3,
+   "outline": "מהקו שיורד מהלוויין אל הקרקע ועד הגל שעל המפה: למה מעגל נראה כגל, ואיך הנטייה קובעת את קווי הרוחב.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סיכום נושא 2: סיבוב כדור הארץ והזזת העקבה",
-   "minutes": 4,
-   "outline": "המסלול עומד והקרקע בורחת מזרחה: 23 מעלות מערבה בכל הקפה, 15.5 הקפות ביממה, ומה קורה ב-GPS ובמסלול גאוסטציונרי."
+   "minutes": 3,
+   "outline": "המסלול עומד והקרקע בורחת מזרחה: 23 מעלות מערבה בכל הקפה, 15.5 הקפות ביממה, ומה קורה ב-GPS ובמסלול גאוסטציונרי.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סיכום נושא 3: תחום הכיסוי וזווית ההגבהה",
    "minutes": 4,
-   "outline": "האופק של הלוויין כעיגול על הקרקע, זווית ההגבהה שרואה הצופה, ולמה חמש עד עשר מעלות מעל האופק משנות כל כך הרבה."
+   "outline": "האופק של הלוויין כעיגול על הקרקע, זווית ההגבהה שרואה הצופה, ולמה חמש עד עשר מעלות מעל האופק משנות כל כך הרבה.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סיכום נושא 4: חליפה, דממה ויעף",
-   "minutes": 5,
-   "outline": "עשר דקות של קשר מתוך תשעים ושלוש, מסלול הלוויין בשמיים, הטווח שמשתנה פי חמישה, וסדרות של חליפות עם דממה ארוכה ביניהן."
+   "minutes": 4,
+   "outline": "עשר דקות של קשר מתוך תשעים ושלוש, מסלול הלוויין בשמיים, הטווח שמשתנה פי חמישה, וסדרות של חליפות עם דממה ארוכה ביניהן.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סיכום נושא 5: יום ולילה לווייני ותקופות אור",
-   "minutes": 5,
-   "outline": "הצל של כדור הארץ, לילה של 36 דקות בכל הקפה, למה רואים לוויינים רק בדמדומים, ואיך שעת החליפות נודדת לאורך חודשיים."
+   "minutes": 4,
+   "outline": "הצל של כדור הארץ, לילה של 36 דקות בכל הקפה, למה רואים לוויינים רק בדמדומים, ואיך שעת החליפות נודדת לאורך חודשיים.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "summary": {
    "title": "סיכום הפרק: מהמסלול אל לוח החליפות",
-   "minutes": 5,
-   "outline": "כל השרשרת בחמש דקות: עקבה, הזזה מערבה, עיגול הכיסוי, חליפות וסדרות, ואור וחושך, עד תשובה מלאה לשאלה מתי ולכמה זמן."
+   "minutes": 3,
+   "outline": "כל השרשרת בחמש דקות: עקבה, הזזה מערבה, עיגול הכיסוי, חליפות וסדרות, ואור וחושך, עד תשובה מלאה לשאלה מתי ולכמה זמן.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {

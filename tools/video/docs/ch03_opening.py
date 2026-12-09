@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 'opening'
 POSTER = 'the evening sky with the trace of the first pass and the guiding question of the chapter'
 POSTER_ROW = ('b7', 0.9)     # (row id, fraction of the row): the frame of the poster
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול), והסצנות עוד לא צוירו. משכי הזמן הם הערכה.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It opens chapter 3 before the learner has read anything: a hook, the guiding question of the chapter, why the question is the daily work of satellite operators, the five questions of the chapter (one per topic, asked and not answered), what the learner needs from chapters 1 and 2 and what the learner will be able to do at the end. The last row asks the first question of topic 1.',
     'The hook is a point of light that crosses the evening sky: the space station. One lap takes about an hour and a half, so it should be back in the same place in the sky after an hour and a half. It is not: the next lap is low in the north-west, the one after it barely clears the horizon, and then hours go by. The three passes are one computed example (facts f4 to f7), so the sky can be drawn from numbers.',
@@ -36,6 +36,10 @@ FACTS = [
     ('f11', 'The previous chapter described the orbit relative to the stars; the five questions of the chapter; the two things needed from before are the period and the inclination (rows d0 to d5, e1, e2)', 'topics 1 to 5 of chapter 3', 'Chapter 3 opening text ("מה צריך לדעת לפני") and data/00-meta.json', '', 'The questions are the topic sub-titles of the chapter in short form.'),
     ('f12', 'The point of light is seen only close to sunset or to sunrise (row e4)', 'twilight window, up to 81 minutes at 420 km', 'Chapter 3, topic 5 (the twilight window)', 'NASA, "Spot the Station: Frequently Asked Questions": the station is visible at dawn and dusk because it reflects the light of the Sun; read on 2026-12-09', 'The opening only asks why; the answer is in topic 5.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 'opening'
 POSTER = 'the three examples side by side (the station sinking 2 km a month, its plane turning 5° a day, the geostationary satellite burning fuel) under the question "Who moves the orbits?"'
 POSTER_ROW = ('c4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הפתיחה בפרק 5, בשתי שפות (אנגלית ועברית). עוד לא צויר ועוד לא הוקלט; הגרסה האנגלית תוקלט ראשונה בקול של Microsoft, והעברית בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It opens with the story the chapter opens with: 49 satellites launched in February 2022 to about 210 km, a storm from the Sun a day later, and 38 of them lost within days although nothing in them failed.',
     "It breaks the picture the course has used so far, an orbit as a rail (six numbers, one ellipse, forever), by naming the three assumptions behind it (a perfect sphere, no air, no Sun and Moon) and what is true instead; it gives three examples with numbers (the station's 70 m a day and 5 degrees a day, the geostationary satellite's yearly fuel) and asks who moves the orbits and what it costs to put them back.",
@@ -27,6 +27,10 @@ FACTS = [
     ('f5', 'The model so far holds only for a perfectly spherical Earth, with no air and no Sun or Moon; in reality the Earth is flattened, the atmosphere reaches the low orbits, and the Moon and the Sun pull (rows b2, b3)', 'equatorial radius 6,378 km against polar 6,357 km (21 km)', 'Chapter 5, opening and topic 1 (definition of an orbital perturbation)', 'Fact log f2', ''),
     ('f6', 'The six questions (rows d3 to d8) and the goals (rows e1 to e4)', "the guiding questions of topics 1 to 6; the chapter's goals", 'Chapter 5, data/00-meta.json (topics) and content/opening.html', '', 'The chapter product (a life plan for one satellite) is the one in content/summary.html.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

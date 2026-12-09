@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't3'
 POSTER = 'the Earth with its equatorial plane, a tilted orbit, the line of nodes, the vernal equinox arrow and the arc of Ω up to the ascending node'
 POSTER_ROW = ('d3', 0.97)
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול) והסרטון עוד לא צויר. הרביעי מבין שבעה סרטונים שתוכננו לפרק 2, בעברית בלבד.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 3 of chapter 2 after the learner has read it: on which page the ellipse is drawn, and where that page faces. It follows the topic in order: the orbital plane passes through the Earth\'s centre and keeps its direction while the Earth turns inside it; the inclination, prograde, polar and retrograde; one inclination fits many planes, so the line of nodes and the ascending node; and the angle Ω, measured from the vernal equinox and not from Greenwich.',
     'It ends on the three takeaways of the topic and on the count: four numbers so far, two to go.',
@@ -37,6 +37,10 @@ FACTS = [
     ('f11', 'A fixed direction among the stars is used instead, called the vernal equinox (row d2)', '', 'Chapter 2, topic 3 (its definition is left to chapter 6)', '', 'The video says no more about it than the chapter does.'),
     ('f12', 'Ω, in short RAAN, is measured in the equatorial plane, eastward, from the vernal equinox to the ascending node (row d3)', '0° to 360°', 'Chapter 2, topic 3', 'Bate, Mueller, White, chapter 2; chapter fact log f30', 'Spoken as "אומגה גדולה" and "ראן".'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '5 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

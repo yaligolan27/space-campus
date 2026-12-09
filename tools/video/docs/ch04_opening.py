@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 'opening'
 POSTER = 'the three orbits to scale around the Earth (low, navigation, geostationary), each with its chip, and the question mark'
 POSTER_ROW = ('a7', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הפתיחה של פרק 4, בעברית בלבד. עוד לא צויר ועוד לא הוקלט; הקול ייבחר על ידי המשתמש.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It opens chapter 4 before the learner has read anything. The hook is the chapter's own: a dish that has pointed at one spot in the sky for ten years, an imaging satellite that crosses the sky in under ten minutes, and navigation signals from fifty times the station's altitude. Three satellites under the same laws, on completely different orbits. Why?",
     "It answers only with the chapter's idea, not with its content: the orbit is the first decision of a mission, and every orbit is a deal (it gives something and takes something else). Two swaps show it in motion: raise the imaging satellite and the details vanish; lower the broadcast satellite and the dish loses it.",
@@ -29,6 +29,10 @@ FACTS = [
     ('f8', 'Lowered, the broadcast satellite gives a strong signal but passes in minutes and the fixed dish loses it (row b6)', 'signal ∝ 1/d²; a low pass lasts minutes', 'Chapter 4, topic 1 (signal a hundred times weaker at ten times the distance; a low satellite passes within about ten minutes)', 'Chapter 4, topic 2 (a fixed dish needs a satellite that stays at one point of the sky)', ''),
     ('f9', 'The line to read at the end: 786 km, sun-synchronous, 10:30, a 10-day repeat cycle (row d1)', 'Sentinel-2', 'Copernicus SentiWiki, S2 Mission: "sun-synchronous orbit at a mean altitude of 786 km", "10:30 (am) Mean Local Solar Time at the descending node", "10-days cycle", 143 orbits (checked 2026-12-09)', 'Chapter 4, opening page and topics 4 and 5', 'The satellite is not named in the opening; topic 5 names it.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '5 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

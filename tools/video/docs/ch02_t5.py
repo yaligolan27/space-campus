@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't5'
 POSTER = 'the two lines of a TLE on a card, with the six fields of the second line in six colours and their names under them'
 POSTER_ROW = ('b4', 0.97)
-STATUS = 'מצב: תסריט ותכנון בלבד (2026-12-09). הקריינות עוד לא הוקלטה (המשתמש בוחר קול) והסרטון עוד לא צויר. השישי מבין שבעה סרטונים שתוכננו לפרק 2, בעברית בלבד.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up topic 5 of chapter 2 after the learner has read it: what the six numbers look like in a real file, and how they are moved forward in time. It follows the topic in order: the element set and its catalogue number; the TLE field by field, on the chapter\'s own example (NOAA 14); the mean motion, and how the period and the semi-major axis come out of it; propagators, SGP4, and the error that grows with the age of the TLE.',
     'It ends on the three takeaways of the topic and sends the learner back to the line that opened the chapter, which the chapter summary reads number by number.',
@@ -40,6 +40,10 @@ FACTS = [
     ('f14', 'A lower orbit is a shorter orbit: every lap ends a little early and the gap adds up from lap to lap (row d6)', '1 km lower: the lap is 1.2 s shorter, 9.4 km along the orbit; 217 laps in two weeks', 'Computed from the third law', 'Chapter 2, topic 5; chapter fact log f63, f64', 'The numbers are not spoken.'),
     ('f15', 'A real TLE of a low satellite is good to about a kilometre at the epoch and the error grows by one to three kilometres a day, so the freshest one is used (row d7)', 'about 1 km; 1 to 3 km a day', 'Levit, Marshall, Improved orbit predictions using two-line elements (2011): 0.8 ± 0.3 km, about 1.5 km a day', 'Chapter 2, topic 5; chapter fact log f49', 'A range: it depends on the orbit and on solar activity.'),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

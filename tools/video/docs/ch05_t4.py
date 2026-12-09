@@ -3,7 +3,7 @@ DATE = '2026-12-09'
 META_ID = 't4'
 POSTER = 'the Hohmann transfer to scale: the 420 km ring, the 4,500 km ring, the half ellipse between them and the two forward burns with their prices (839 and 745 m/s)'
 POSTER_ROW = ('b5', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט ולוח סצנות לסרטון הסיכום של נושא 4 בפרק 5, בשתי שפות (אנגלית ועברית). עוד לא צויר ועוד לא הוקלט; הגרסה האנגלית תוקלט ראשונה בקול של Microsoft, והעברית בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 4 in the topic's order: a burn, the three rules and delta-v as the currency; raising altitude in two burns (the Hohmann transfer); changing inclination at the node and the velocity triangle; what is cheap and what is expensive, opened by the fuel curve (in the topic the rocket equation comes with delta-v; the video moves it next to the price ladder, where the fuel shares are used).",
     'It uses motion for the question the topic opens with: after one forward burn the orbit is an ellipse that returns to the burn point on every lap, and only a second forward burn at apogee, half a lap later, makes the high circle.',
@@ -33,6 +33,10 @@ FACTS = [
     ('f11', 'Ten degrees in low orbit: 1,335 m/s, nearly half the satellite in fuel (row d3)', '46 %', 'Computed: 1 − exp(−1,335 / 2,157) = 46.1 %', 'Chapter 5, topic 4 (table "what is cheap and what is expensive")', 'The dim rungs on screen: 0.56 m/s (0.03 %), 134 m/s (6 %), 206 m/s (9 %).'),
     ('f12', 'Small altitude corrections are cheap; far transfers are left to the launcher; plane changes are avoided (row d4)', 'three conclusions', 'Chapter 5, topic 4', '', ''),
 ]
-CHECKS = []
-TAKES = ''
-COST = ''
+CHECKS = [
+    'Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript\'s own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).',
+    'Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.',
+    'For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).',
+]
+TAKES = '6 English takes, one request each.'
+COST = 'No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.'

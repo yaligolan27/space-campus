@@ -27,7 +27,10 @@ LANGS = [L for L in ('en', 'he') if (ROOT / REG['timeline'] / f'timeline.{L}.jso
 TLF = {L: json.load(open(ROOT / REG['timeline'] / f'timeline.{L}.json', encoding='utf-8')) for L in LANGS}
 TL = {L: {r['id']: r for r in TLF[L]['rows']} for L in LANGS}
 DUR = {L: TLF[L]['duration'] for L in LANGS}
-EST = any('ESTIMATE' in TLF[L].get('voice', '') for L in LANGS)
+ESTL = {L: 'ESTIMATE' in TLF[L].get('voice', '') for L in LANGS}
+EST = all(ESTL.values())                       # nothing recorded yet
+REC = [L for L in LANGS if not ESTL[L]]        # languages already recorded
+EN_FIRST = LANGS == ['en', 'he'] and REC == ['en']   # English recorded, Hebrew planned
 OUT = REG['out']
 REL = REG['timeline'].rsplit('/', 1)[0]
 BOTH = LANGS == ['en', 'he']
@@ -48,7 +51,9 @@ def main():
     A = out.append
     A(f'# {D.TITLE}')
     A('')
-    if BOTH:
+    if EN_FIRST:
+        A(f'גרסה 1 ({D.DATE}) · גרסה באנגלית: {mmss(DUR["en"], False)} (קריינות באנגלית, כתוביות בעברית). הקריינות בעברית תוקלט בהמשך; זמני העברית בטבלאות משוערים לפי מספר המילים.')
+    elif BOTH:
         A(f'גרסה 1 ({D.DATE}) · שתי גרסאות: אנגלית {mmss(DUR["en"], False)} (קריינות באנגלית, כתוביות בעברית) ועברית {mmss(DUR["he"], False)} (קריינות וכתוביות בעברית)')
     else:
         A(f'גרסה 1 ({D.DATE}) · בעברית בלבד: {mmss(DUR["he"], False)} (קריינות וכתוביות בעברית)')
@@ -118,14 +123,20 @@ def main():
     A('')
     A(f'## Production ({D.DATE})')
     A('')
-    if BOTH:
+    if EN_FIRST:
+        A(f'- Output: `{REL}/{OUT}-en.mp4` ({mmss(DUR["en"], False)}), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; poster `{OUT}-en-poster.jpg` ({D.POSTER}, no caption). The chapter page shows it through `videos.{D.META_ID}.versions` in `data/00-meta.json` (one version for now, so no language switch; the Hebrew version is added there when it is recorded).')
+        A(f'- English narration: {m.VOICE["en"]}. Hebrew narration: not recorded yet (the `say` text, with niqqud on the words in `MARKED`, is ready). {D.TAKES}')
+    elif BOTH:
         A(f'- Output: `{REL}/{OUT}-en.mp4` ({mmss(DUR["en"], False)}) and `{OUT}-he.mp4` ({mmss(DUR["he"], False)}), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; posters `{OUT}-en-poster.jpg` and `{OUT}-he-poster.jpg` ({D.POSTER}, no caption). The chapter page shows a language switch (English first, Hebrew second) through `videos.{D.META_ID}.versions` in `data/00-meta.json`; the choice is shared with the other videos of the course (`campus:course:apollo:videoLang`).')
         A(f'- English narration: {m.VOICE["en"]}. Hebrew narration: {m.VOICE["he"]}. {D.TAKES}')
     else:
         A(f'- Output: `{REL}/{OUT}-he.mp4` ({mmss(DUR["he"], False)}), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; poster `{OUT}-he-poster.jpg` ({D.POSTER}, no caption). The chapter page shows it through `videos.{D.META_ID}` in `data/00-meta.json` (one Hebrew version, so no language switch).')
         A(f'- Narration: {m.VOICE["he"]}. {D.TAKES}')
     tl = ' and '.join(f'`{OUT}/timeline.{L}.json`' for L in LANGS)
-    A(f'- Timing: {tl} next to this file, ' + ('estimated from word counts by' if EST else 'measured from the takes by') + f' `tools/video/build_timeline.py --video {NAME}`.')
+    if EN_FIRST:
+        A(f'- Timing: `{OUT}/timeline.en.json` next to this file, measured from the takes by `tools/video/build_timeline.py --video {NAME}`; `{OUT}/timeline.he.json` is still an estimate from word counts.')
+    else:
+        A(f'- Timing: {tl} next to this file, ' + ('estimated from word counts by' if EST else 'measured from the takes by') + f' `tools/video/build_timeline.py --video {NAME}`.')
     js = [s for s in SCRIPTS]
     A(f'- Pictures: drawn in code (' + ', '.join(f'`tools/video/{s}`' for s in js) + '); the timeline\'s language picks every word on screen. No video-model generation. Steps: `tools/video/README.md`.')
     A(f'- Cost: {D.COST}')
