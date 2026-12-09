@@ -33,8 +33,12 @@ async def take(name):
     async for ch in c.stream():
         if ch["type"] == "audio": audio += ch["data"]
         elif ch["type"] == "WordBoundary":
-            s = ch["offset"] / 1e7
-            words.append({"text": ch["text"], "type": "word", "start": round(s, 3), "end": round(s + ch["duration"] / 1e7, 3)})
+            s, d = ch["offset"] / 1e7, ch["duration"] / 1e7
+            parts = ch["text"].split()                  # the service sometimes joins two words ("To close"): split by length
+            n, acc = sum(len(x) for x in parts), 0
+            for x in parts:
+                words.append({"text": x, "type": "word", "start": round(s + d * acc / n, 3), "end": round(s + d * (acc + len(x)) / n, 3)})
+                acc += len(x)
     (out / f"{name}.mp3").write_bytes(bytes(audio))
     (out / f"{name}.words.json").write_text(json.dumps({"words": words}, ensure_ascii=False), encoding="utf-8")
     print(f"{VIDEO} {lang} {name}: {len(text)} chars, {len(words)} words, {words[-1]['end'] if words else 0:.1f} s")

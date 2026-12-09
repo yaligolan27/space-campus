@@ -417,7 +417,7 @@ function columnD(t) {
 function registerCard(t, x0, y0, w, h) {
   card(x0, y0, w, h, null, 'f0');
   text('ITU', x0 + w / 2, y0 + 34, C.b, F.NUM(34));
-  text(T('International Telecommunication Union'), x0 + w / 2, y0 + 70, C.ink2, F.UI(19, 700));
+  text(T('International Telecommunication Union'), x0 + w / 2, y0 + 70, C.ink2, F.UI(HE ? 19 : 17, 700));   // English: the long name at 17 px stays inside the card
   text(T('slot'), HE ? x0 + w - 100 : x0 + 100, y0 + 112, C.muted, F.UI(18, 800)); text(T('frequencies'), HE ? x0 + 110 : x0 + w - 110, y0 + 112, C.muted, F.UI(18, 800));
   line(x0 + 20, y0 + 128, x0 + w - 20, y0 + 128, C.hair2, 1);
   [['13° E', [C.c, C.a, C.e]], ['28° E', [C.flare, C.you, C.ink2]], ['4° W', [C.a, C.c, C.flare]]].forEach(([pos, cols], i) => {

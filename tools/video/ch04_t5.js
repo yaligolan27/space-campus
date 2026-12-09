@@ -32,7 +32,7 @@ Object.assign(DICT, {
   'not to scale': 'לא בקנה מידה', 'exaggerated ×100': 'מוגזם פי 100', 'perigee': 'פריגיאה', 'apogee': 'אפוגיאה', 'full turn': 'סיבוב שלם',
   'field · 32° N': 'שדה · 32° צפון', 'altitude over latitude 32° N': 'הגובה מעל קו רוחב 32° צפון', 'days': 'ימים',
   'eccentricity 0.003 · 26 km': 'אקסצנטריות 0.003 · 26 ק״מ', 'eccentricity': 'אקסצנטריות', 'northernmost point': 'הנקודה הצפונית ביותר',
-  'flattening': 'הפחיסות', 'north-south asymmetry': 'אי-סימטריה צפון-דרום', 'frozen orbit': 'מסלול קפוא', 'shape': 'צורה',
+  'flattening': 'הפחיסות', 'north-south asymmetry': 'אי-סימטריה צפון-דרום', 'THE DEAL': 'העסקה', 'frozen orbit': 'מסלול קפוא', 'shape': 'צורה',
   'orientation': 'כיוון', 'the same altitude, every pass': 'אותו גובה, בכל מעבר',
   'sun-synchronous': 'הליוסינכרוני', 'repeat ground track': 'נעול', 'frozen': 'קפוא', 'the same light': 'אותו אור',
   'the same angle': 'אותה זווית', 'the same altitude': 'אותו גובה',
@@ -248,7 +248,7 @@ function t5Grid(x, y, w, h, o) {
 function t5StripFrame(t, a) {            // labels around the strip
   const S5 = T5S;
   grp(a, () => {
-    text(T('the equator, seen from above'), HE ? S5.x + S5.w : S5.x, S5.y + S5.h + 22, C.muted, F.UI(16, 600), HE ? 'right' : 'left');
+    text(T('the equator, seen from above'), S5.x, S5.y + S5.h + 22, C.muted, F.UI(16, 600), 'left');   // at the west end: the arrow «east» holds the east end in both languages
     arrow(S5.x + S5.w - 70, S5.y + S5.h + 22, S5.x + S5.w, S5.y + S5.h + 22, C.muted, 1.6); text(T('east'), S5.x + S5.w - 80, S5.y + S5.h + 22, C.muted, F.UI(16, 600), 'right');
   });
 }
@@ -343,6 +343,7 @@ function t5Deal(t) {
   if (a <= 0) return;
   const cx = 640, cy = 176, s = 1.15, gA = lin(t, cue('b5', 0), 0.6), cA = lin(t, cue('b5', 1), 0.6);
   grp(a, () => {
+    grp(fade(t, S('b5') + 0.2, 0.4), () => kicker(T('THE DEAL'), cx, 62, C.star));
     dealScale(cx, cy, { s: s, givesA: gA, costsA: cA, gCol: C.ink2, cCol: C.ink2, text: false });
     [[-T5SG, gA, 'short cycle', [['frequent visits', C.c], ['sparse grid', C.d]], 3], [T5SG, cA, 'long cycle', [['dense grid', C.c], ['rare visits', C.d]], 10]].forEach(([side, w, title, chips, days]) => {
       if (w <= 0) return;
@@ -478,11 +479,11 @@ function t5IdCard(t) {
     const rows = [['sun-synchronous', 'the same light', C.b], ['repeat ground track', 'the same angle', C.a], ['frozen', 'the same altitude', C.ice]];
     const glyph = (i, gx, gy) => {
       if (i === 0) sunDisc(gx, gy, 9);
-      else if (i === 1) orbitGlyph('repeat', gx, gy, 0.34, t);
+      else if (i === 1) orbitGlyph('repeat', gx, gy, 0.42, t);
       else { ctx.save(); ctx.strokeStyle = C.ice; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(gx, gy, 17, 11, 0, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); earth(gx + 4, gy, 5); }
     };
     rows.forEach(([k, v, col], i) => {
-      const yy = y + 98 + 70 * i, ka = fade(t, cue('c5', i), 0.35), va = fade(t, cue('c5', 3 + i), 0.35);
+      const yy = y + 98 + 70 * i, ka = Math.max(0.28 * fade(t, S('c5') + 0.5 + 0.3 * i, 0.4), fade(t, cue('c5', i), 0.35)), va = fade(t, cue('c5', 3 + i), 0.35);
       ctx.save(); ctx.fillStyle = rgba(C.panel3, 0.5); rrect(x + 24, yy - 26, w - 48, 52, 10); ctx.fill(); ctx.restore();
       if (ka > 0) grp(ka, () => { glyph(i, X(x + 52), yy); text(T(k), X(x + 84), yy + 1, col, F.UI(27, 800), AL('left')); });
       if (va > 0) grp(va, () => { arrowP(X(x + 370), yy, X(x + 430), yy, smooth(t, cue('c5', 3 + i), 0.3), C.muted, 2.2); text(T(v), X(x + 452), yy + 1, C.c, F.UI(27, 800), AL('left')); });

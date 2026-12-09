@@ -60,7 +60,8 @@ function firstPass(t, a) {
   const tt = cue('a1', 1) - 0.15;
   grp(fade(t, tt, 0.3) * fadeOut(t, cue('a2', 0) + 0.4, 0.4) * a, () => {
     const m = Math.min(10, Math.floor((q.t - P.t0) / 60) + 1);
-    clockChip(minuteLbl(m), q.x - 70, q.y + 62, C.star);
+    if (HE) clockChip(minuteLbl(m), q.x - 70, q.y + 62, C.star);
+    else { const cy = Math.min(q.y + 62, 466); clockChip(minuteLbl(m), q.x - 70 - 1.5 * (q.y + 62 - cy), cy, C.star); }   // the wider English chip stays clear of the compass labels
   });
 }
 function stationCard(t) {

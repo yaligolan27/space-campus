@@ -176,7 +176,7 @@
   {
    "id": "c1",
    "t": 69.002,
-   "d": 9.969,
+   "d": 9.974,
    "cap": "במסלול מולניה, הלוויין עובר בפריגיאה ב-10.05 ק״מ בשנייה. שש שעות אחר כך, באפוגיאה: 1.49 בלבד.",
    "say": "On a Molniya orbit, the satellite passes perigee at ten point zero five kilometers per second. Six hours later, at apogee: only one point four nine.",
    "voice": [
@@ -190,17 +190,17 @@
   },
   {
    "id": "c2",
-   "t": 78.971,
-   "d": 6.086,
+   "t": 78.976,
+   "d": 6.08,
    "cap": "פי 6.7 פחות. בדיוק כמו היחס בין שני המרחקים ממרכז כדור הארץ.",
    "say": "Six point seven times slower. Exactly the ratio between the two distances from the Earth's center.",
    "voice": [
-    0.051,
-    5.476
+    0.046,
+    5.471
    ],
    "cues": [
-    0.051,
-    2.838
+    0.046,
+    2.833
    ]
   },
   {
@@ -378,7 +378,7 @@
   {
    "id": "e4",
    "t": 156.222,
-   "d": 6.596,
+   "d": 6.594,
    "cap": "וזמן המחזור תלוי רק בחצי הציר הראשי: אותו גודל, אותו זמן, בכל צורה.",
    "say": "And the period depends only on the semi-major axis: same size, same time, whatever the shape.",
    "voice": [
@@ -389,18 +389,18 @@
   },
   {
    "id": "e5",
-   "t": 162.818,
-   "d": 9.007,
+   "t": 162.817,
+   "d": 9.008,
    "cap": "עד כאן ציירנו את המסלול על דף. אבל הדף הזה נמצא במרחב. בנושא הבא: מישור המסלול.",
    "say": "So far we've drawn the orbit on a page. But that page is somewhere in space. That's the next topic: the orbital plane.",
    "voice": [
-    0.045,
-    6.957
+    0.046,
+    6.958
    ],
    "cues": [
-    1.72,
-    3.845,
-    5.132
+    1.721,
+    3.846,
+    5.133
    ]
   },
   {

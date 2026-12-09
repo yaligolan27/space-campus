@@ -24,7 +24,7 @@ Object.assign(DICT, {
   'argument of perigee': 'ארגומנט הפריגיאה', 'in the orbital plane, in the direction of motion': 'במישור המסלול, בכיוון התנועה',
   'from the ascending node': 'מהצומת העולה', 'to perigee': 'אל הפריגיאה', 'ascending node': 'צומת עולה', 'perigee': 'פריגיאה',
   'apogee': 'אפוגיאה', 'north': 'צפון', 'MOLNIYA ORBIT': 'מסלול מולניה', 'apogee: the northernmost point': 'האפוגיאה: הנקודה הצפונית ביותר',
-  'TWO OMEGAS': 'שתי אומגות', 'capital omega': 'אומגה גדולה', 'small omega': 'אומגה קטנה', 'in the equatorial plane': 'במישור המשווה',
+  'TWO OMEGAS': 'שתי אומגות', 'capital omega': 'אומגה גדולה', 'small omega': 'אומגה קטנה', 'in the equatorial plane': 'במישור המשווה', 'in the orbital plane': 'במישור המסלול',
   'turns the page': 'מסובבת את הדף', 'turns the drawing on the page': 'מסובבת את הציור שעל הדף',
   'five numbers: a fixed track': 'חמישה מספרים: מסילה קבועה', 'where is the satellite?': 'איפה הלוויין?',
   'true anomaly': 'אנומליה אמיתית', 'mean anomaly': 'אנומליה ממוצעת', 'time since perigee': 'הזמן מאז הפריגיאה',
@@ -43,7 +43,8 @@ const T4CAPS = ['size', 'shape', 'tilt', 'plane direction', 'ellipse direction',
 const T4NAMES = ['semi-major axis', 'eccentricity', 'inclination', 'capital omega', 'argument of perigee', 'anomaly'];
 const t4PX = () => X(410), t4LC = () => X(990), t4SG = () => (HE ? -1 : 1);
 const t4V = { cy: 285, sc: 58, yaw: 185, pitch: 24, eqR: 3.6, sheetR: 3.45 };   // the 3D view of A and C (orbit in Earth radii)
-const t4G = { a: 2.2, e: 0.45, i: 50, Om: 40, w: 55 };                          // the generic orbit (not to scale), degrees
+const t4G = { a: 2.3, e: 0.42, i: 50, Om: 120, w: 55 };                          // the generic orbit (not to scale), degrees
+const t4GC = { a: 3.0, e: 0.35, w: 75, sc: 50, nu: 60, rW: 1.4, rNu: 1.75 };          // C: a larger, more open orbit for the six elements
 const t4MOL = { a: A_MOL / RE, e: E_MOL, i: 63.4, sc: 30, cy: 345 };            // a4: Molniya, to scale with the Earth
 const t4B = { cy: 285, a: 250, e: E_MOL, re: 28 };                               // B: the face-on ellipse, centre X(380), perigee right
 const t4SY = 566;                                                                // the strip
@@ -57,6 +58,7 @@ function t4Lines(s, x, y, col, size, maxW, lh) {     // a centred text, split in
   const f = F.UI(size || 24, 700), L = fitLines(T(s), f, maxW || 320);
   L.forEach((l, k) => text(l, x, y + (k - (L.length - 1) / 2) * (lh || size * 1.3 || 31), col || C.text, f));
 }
+function t4FitSize(s, size, maxW) { let z = size; while (z > 15 && measure(s, F.UI(z, 700)) > maxW) z -= 1; return z; }
 function t4Sym(s, x, y, col, size, align) { text(s, x, y, col, 'italic 600 ' + (size || 30) + 'px "STIX Two Text"', align || 'center'); return measure(s, 'italic 600 ' + (size || 30) + 'px "STIX Two Text"'); }
 function t4SymChip(name, sym, x, y, col, size) {      // a pill: the name, then its symbol, in reading order, centred on x
   const f = F.UI(size || 22, 700), nw = measure(T(name), f), sw = measure(sym, 'italic 600 28px "STIX Two Text"'), w = nw + sw + 50, sg = t4SG();
@@ -117,13 +119,13 @@ function t4Strip(t) {
     st.push({ s: s, p: p });
     caps.push(on ? T(T4CAPS[k]) : false);
   }
-  return sixSlots(t, 640, t4SY, st, { w: 124, h: 60, letters: true, caps: caps, a: A, gap: 10, pairGap: 28 });
+  return sixSlots(t, 640, t4SY, st, { w: 124, h: 66, letters: true, caps: caps, a: A, gap: 10, pairGap: 28 });
 }
 
 /* ------------------------------------------------------------------ the 3D scene of A and C */
 function t4S(t) {                     // the orbit and the view at time t (A, the morph of T1, C)
   const s = { a: t4G.a, e: t4G.e, i: t4G.i, Om: t4G.Om, w: t4G.w, sc: t4V.sc, cx: t4PX(), cy: t4V.cy, yaw: t4V.yaw, pitch: t4V.pitch };
-  if (t >= S('T2') - 0.3) return s;
+  if (t >= S('T2') - 0.3) { s.a = t4GC.a; s.e = t4GC.e; s.w = t4GC.w; s.sc = t4GC.sc; return s; }
   s.w = t4G.w - 100 + 50 * smooth(t, cue('a2', 0) - 0.1, 1.0) + 50 * smooth(t, cue('a2', 0) + 1.4, 1.0);
   const m = smooth(t, S('a4') - 0.25, 1.0) * (1 - smooth(t, S('a5') - 0.25, 1.0));
   s.a = mixN(s.a, t4MOL.a, m); s.e = mixN(s.e, t4MOL.e, m); s.i = mixN(s.i, t4MOL.i, m); s.sc = mixN(s.sc, t4MOL.sc, m); s.cy = mixN(s.cy, t4MOL.cy, m);
@@ -145,7 +147,7 @@ function t4Draw3(s, o) {              // one orbit in 3D with its parts; o holds
   const sheet = sheetPts([0, 0, 0], ax.U, ax.V, t4V.sheetR, t4V.sheetR);
   const rW = o.rW || 1.5, rNu = o.rNu || 1.85;
   const L = (back) => {
-    const dm = back ? 0.4 : 1;
+    const dm = back ? (o.dimBack || 0.4) : 1;
     if (o.eq > 0) grp(o.eq, () => { disc3(v, 0, 0, 1, t4V.eqR, back, rgba(C.a, 0.09)); line3(v, ringPts(t4V.eqR, 0, 0, 96), back, hx(C.a, '66'), 1.2); });
     if (o.vernal > 0) grp(o.vernal * dm, () => vernal3(v, 1.05, t4V.eqR + 0.55, back, C.b));
     if (o.arcOm > 0) grp(dm, () => line3(v, arcPts(1.3, 0, Om * clamp(o.arcOm), 60), back, C.b, 3.2));
@@ -241,10 +243,10 @@ function t4SceneA(t) {
   if (c5 > 0) grp(c5, () => {
     kicker(T('TWO OMEGAS'), lc, 120, C.star);
     const cardW = (y, sym, col, n1, n2, n3, t0) => grp(fade(t, t0 - 0.15, 0.4), () => {
-      const sg = t4SG(), x0 = lc - 175; card(x0, y - 62, 350, 124, col, 'e6');
-      const xs = lc - sg * 135; t4Sym(sym, xs, y - 4, col, 52);
-      const xt = lc - sg * 95; text(T(n1), xt, y - 34, col, F.UI(22, 700), AL('left')); text(T(n2), xt, y - 2, C.ink2, F.UI(18, 600), AL('left'));
-      text(T(n3), xt, y + 32, C.text, F.UI(21, 700), AL('left'));
+      const sg = t4SG(), x0 = lc - 195; card(x0, y - 62, 390, 124, col, 'e6');
+      const xs = lc - sg * 155; t4Sym(sym, xs, y - 4, col, 52);
+      const xt = lc - sg * 115, fz = t4FitSize(T(n3), 21, 290); text(T(n1), xt, y - 34, col, F.UI(22, 700), AL('left')); text(T(n2), xt, y - 2, C.ink2, F.UI(18, 600), AL('left'));
+      text(T(n3), xt, y + 32, C.text, F.UI(fz, 700), AL('left'));
     });
     cardW(222, 'Ω', C.b, 'capital omega', 'in the equatorial plane', 'turns the page', cue('a5', 0));
     cardW(380, 'ω', C.d, 'small omega', 'in the orbital plane', 'turns the drawing on the page', cue('a5', 1));
@@ -282,7 +284,7 @@ function t4SceneB(t) {
     grp(1 - rail, () => ellStroke(o, C.text, 2.4));
     t4Rail(o, rail);
     earth(o.fx, o.fy, t4B.re);
-    dot(Pp[0], Pp[1], 6, C.d); text(T('perigee'), Pp[0] + 2, Pp[1] - 30, C.d, F.UI(19, 700));
+    dot(Pp[0], Pp[1], 6, C.d); text(T('perigee'), Pp[0] + 12, Pp[1] - 24, C.d, F.UI(19, 700), 'left');
     grp(fade(t, cue('b2', 2) - 0.15, 0.4), () => { dot(Pa[0], Pa[1], 6, C.e); text(T('apogee'), Pa[0] + 12, Pa[1] - 26, C.e, F.UI(19, 700), 'left'); });
     // the true anomaly: the gold line and arc
     const nuA = fade(t, cue('b2', 0) - 0.15, 0.4);
@@ -367,14 +369,14 @@ function t4SceneB(t) {
 
 /* ------------------------------------------------------------------ C · all six together; GPS and Molniya */
 function t4SceneC(t) {
-  const s = t4S(t), lc = t4LC(), sg = t4SG(), leave = fadeOut(t, S('c3') - 0.15, 0.5), nuS = 62 * D2R;
+  const s = t4S(t), lc = t4LC(), sg = t4SG(), leave = fadeOut(t, S('c3') - 0.15, 0.5), nuS = t4GC.nu * D2R;
   const o = {
     eq: fade(t, S('T2') - 0.1, 0.5), orbit: fade(t, S('c1') + 0.2, 0.3), draw: smooth(t, S('c1') + 0.2, 0.9),
     axis: fade(t, cue('c1', 0) + 0.2, 0.4), aSeg: smooth(t, cue('c1', 0) + 0.4, 0.6), cSeg: smooth(t, cue('c1', 0) + 0.9, 0.5),
     vernal: fade(t, cue('c2', 0) - 0.15, 0.4), arcOm: smooth(t, cue('c2', 0) - 0.1, 0.7), arcI: smooth(t, cue('c2', 0) + 0.2, 0.7),
     node: fade(t, cue('c2', 0) - 0.15, 0.3), nodeLine: 0.6 * fade(t, cue('c2', 0) - 0.15, 0.4),
     arcW: smooth(t, cue('c2', 1) - 0.1, 0.7), periLine: fade(t, cue('c2', 1) - 0.1, 0.3), peri: fade(t, cue('c2', 1) - 0.1, 0.3),
-    arcNu: smooth(t, cue('c2', 2) - 0.1, 0.7), sat: nuS, satA: fade(t, cue('c2', 2) - 0.1, 0.3)
+    arcNu: smooth(t, cue('c2', 2) - 0.1, 0.7), sat: nuS, satA: fade(t, cue('c2', 2) - 0.1, 0.3), rW: t4GC.rW, rNu: t4GC.rNu, dimBack: 0.65
   };
   grp(leave, () => {
     const g = t4Draw3(s, o), v = g.v;
@@ -382,8 +384,8 @@ function t4SceneC(t) {
     grp(o.cSeg * fade(t, cue('c1', 0) + 1.2, 0.3), () => { const p = t4At(v, [g.Cc[0] / 2, g.Cc[1] / 2, g.Cc[2] / 2]); vlabel('c', p[0], p[1] + 22, C.b, 26); });
     grp(o.arcI * fade(t, cue('c2', 0) + 0.6, 0.3), () => { const p = t4At(v, pos3(rOf(s.a, s.e, -g.w) + 0.25, 0, g.Om, 0.32)); vlabel('i', p[0] + 6, p[1] - 14, C.c, 28); });
     grp(o.arcOm * fade(t, cue('c2', 0) + 0.4, 0.3), () => { const p = t4At(v, [1.62 * Math.cos(g.Om / 2), 1.62 * Math.sin(g.Om / 2), 0]); vlabel('Ω', p[0], p[1] + 4, C.b, 28); });
-    grp(o.arcW * fade(t, cue('c2', 1) + 0.4, 0.3), () => { const p = t4At(v, pos3(1.82, g.i, g.Om, g.w / 2)); vlabel('ω', p[0], p[1], C.d, 28); });
-    grp(o.arcNu * fade(t, cue('c2', 2) + 0.4, 0.3), () => { const p = t4At(v, pos3(2.17, g.i, g.Om, g.w + nuS / 2)); vlabel('ν', p[0], p[1], C.you, 28); });
+    grp(o.arcW * fade(t, cue('c2', 1) + 0.4, 0.3), () => { const p = t4At(v, pos3(t4GC.rW + 0.32, g.i, g.Om, g.w / 2)); vlabel('ω', p[0], p[1], C.d, 28); });
+    grp(o.arcNu * fade(t, cue('c2', 2) + 0.4, 0.3), () => { const p = t4At(v, pos3(t4GC.rNu + 0.32, g.i, g.Om, g.w + nuS / 2)); vlabel('ν', p[0], p[1], C.you, 28); });
     grp(o.vernal, () => { const q = t4At(v, [t4V.eqR + 0.55, 0, 0]); starShape(q[0] - 14, q[1] + 2, 8, C.b); });
     // the column: the title and the six names, lit as they are named
     grp(fade(t, cue('c1', 0) - 0.15, 0.4), () => {
@@ -399,10 +401,10 @@ function t4SceneC(t) {
   if (t >= S('c3') - 0.3) t4C3(t);
 }
 function t4C3(t) {
-  const a0 = fade(t, S('c3') - 0.1, 0.5) * fadeOut(t, S('T3') - 0.1, 0.4), aR = 26560 / RE, sc = 72 / aR, P = 6.5, ts = S('c3') - 0.1;
+  const a0 = fade(t, S('c3') - 0.1, 0.5) * fadeOut(t, S('T3') - 0.1, 0.4), aR = 26560 / RE, sc = 92 / aR, P = 6.5, ts = S('c3') - 0.1;
   if (a0 <= 0) return;
   grp(a0, () => {
-    const xs = [X(330), X(950)], names = ['GPS', 'Molniya'], el = [{ e: 0, i: 55, w: 0 }, { e: E_MOL, i: 63.4, w: 270 }], cys = [252, 282];
+    const xs = [X(330), X(950)], names = ['GPS', 'Molniya'], el = [{ e: 0, i: 55, w: 0 }, { e: E_MOL, i: 63.4, w: 270 }], cys = [240, 262];
     el.forEach((q, k) => {
       const v = view3(xs[k], cys[k], sc, t4V.yaw, t4V.pitch), pts = orbPts(aR, q.e, q.i * D2R, 40 * D2R, q.w * D2R, 200);
       const M = TAU * (t - ts) / P, nu = nuOfE(kepE(M, q.e), q.e), Ps = pos3(rOf(aR, q.e, nu), q.i * D2R, 40 * D2R, q.w * D2R + nu), qs = proj3(Ps, v);
@@ -416,7 +418,7 @@ function t4C3(t) {
     // the table: a, e, i, Ω, ω, ν for each
     const sg = t4SG(), vals = [[t4Km('26,560'), t4Km('26,561')], ['≈ 0', '0.74'], ['55°', '63.4°'], ['', ''], ['', ''], ['', '']];
     for (let k = 0; k < 6; k++) {
-      const y = 352 + k * 34, tk = k === 0 ? cue('c3', 0) : cue('c3', 2) + (k - 1) * 0.3, gl = k === 0 ? t4bump(t, cue('c3', 0) - 0.1, 1.4) : t4bump(t, tk - 0.1, 0.9);
+      const y = 384 + k * 34, tk = k === 0 ? cue('c3', 0) : cue('c3', 2) + (k - 1) * 0.3, gl = k === 0 ? t4bump(t, cue('c3', 0) - 0.1, 1.4) : t4bump(t, tk - 0.1, 0.9);
       grp(fade(t, S('c3') + 0.3 + 0.08 * k, 0.4), () => {
         xs.forEach((x, j) => {
           const w = 196, col = slotCol(k);
@@ -464,12 +466,10 @@ function t4SceneD(t) {
         const p = smooth(t, tp(j), 0.8); if (p <= 0) return;
         const D = t4DPath(vk), col = D.end === 'ground' ? C.d : j === 1 ? C.text : j === 2 ? C.ink2 : C.ink2, dash = D.end === 'open' ? [8, 6] : null;
         polyStroke(D.pts, p, col, 2.2, dash);
-        grp(fade(t, tp(j) + 0.5, 0.3), () => {
+        grp(fade(t, tp(j) + 0.5, 0.3), () => {          // the speed at a point of its path; the names are in the column
           const n = D.pts.length, L = j === 0 ? D.pts[n - 1] : j === 1 ? D.pts[Math.round(n * 0.36)] : j === 2 ? D.pts[Math.round(n * 0.5)] : D.pts[Math.min(n - 1, Math.round(n * 0.62))];
-          const lbl = j === 0 ? T('hits the ground') : j === 1 ? T('circle') : j === 2 ? T('ellipse') : T('open path');
-          const dx = j === 0 ? 14 : j === 1 ? -10 : j === 2 ? 0 : 18, dy = j === 0 ? -16 : j === 1 ? -14 : j === 2 ? 30 : 0;
-          pad(fmtN(vk, vk % 1 ? 2 : 0), L[0] + dx, L[1] + dy, F.SN(18), col, j === 1 ? 'right' : 'left');
-          text(lbl, L[0] + dx, L[1] + dy + 22, col, F.UI(17, 700), j === 1 ? 'right' : 'left');
+          const dx = j === 0 ? -16 : j === 1 ? -12 : j === 2 ? -12 : 14, dy = j === 0 ? -14 : j === 1 ? -12 : j === 2 ? 0 : 0;
+          if (L[1] > 30) pad(fmtN(vk, vk % 1 ? 2 : 0), L[0] + dx, L[1] + dy, F.SN(18), col, j === 3 ? 'left' : 'right');
         });
       });
       // the satellite, its position and its velocity
@@ -489,7 +489,14 @@ function t4SceneD(t) {
     grp(fade(t, S('d2') + 0.1, 0.4) * fadeOut(t, S('d3') - 0.1, 0.4), () => t4Boxes(t, lc, 300, fade(t, cue('d2', 0) - 0.15, 0.3), fade(t, cue('d2', 1) - 0.15, 0.3), smooth(t, cue('d2', 2) - 0.15, 0.5)));
     grp(fade(t, S('d3') + 0.1, 0.4) * fadeOut(t, S('d4') - 0.25, 0.4), () => {
       numChip('r = ' + t4Km('8,000'), lc, 170, C.text);
-      grp(fade(t, cue('d3', 0) - 0.15, 0.4), () => t4Lines('position alone is not enough', lc, 260, C.text, 26, 330));
+      grp(fade(t, cue('d3', 0) - 0.15, 0.4), () => t4Lines('position alone is not enough', lc, 250, C.text, 26, 330));
+      T4V.forEach((vk, j) => grp(fade(t, cue('d3', 1) - 0.1 + j * 0.55 + 0.3, 0.3), () => {   // the legend: speed, then what the path does
+        const y = 330 + j * 40, sg = t4SG(), col = j === 0 ? C.d : j === 1 ? C.text : C.ink2, x0 = lc - sg * 150;
+        if (j === 3) line(x0, y, x0 + sg * 26, y, col, 2.2, [6, 4]); else line(x0, y, x0 + sg * 26, y, col, 2.2);
+        const sv = fmtN(vk, vk % 1 ? 2 : 0) + ' ' + T4KMS(), w = measure(sv, F.SN(19));
+        text(sv, x0 + sg * 38, y, col, F.SN(19), AL('left'));
+        text(T(['hits the ground', 'circle', 'ellipse', 'open path'][j]), x0 + sg * (52 + w), y, col, F.UI(19, 700), AL('left'));
+      }));
     });
     // d4: six elements or position and velocity
     grp(fade(t, S('d4') - 0.05, 0.4), () => t4D4(t));
@@ -519,7 +526,7 @@ function t4D4(t) {
   const sg = t4SG(), xa = X(330), xb = X(950), y = 300;
   grp(fade(t, cue('d4', 0) - 0.15, 0.4), () => {
     text(T('six elements'), xa, 196, C.text, F.UI(28, 700));
-    sixSlots(t, xa, y, [0, 1, 2, 3, 4, 5].map(() => ({ s: 'lit' })), { w: 56, h: 62, letters: true, gap: 6, pairGap: 14 });
+    sixSlots(t, X(xa), y, [0, 1, 2, 3, 4, 5].map(() => ({ s: 'lit' })), { w: 56, h: 62, letters: true, gap: 6, pairGap: 14 });
   });
   grp(fade(t, cue('d4', 1) - 0.15, 0.4), () => {
     text(T('position and velocity'), xb, 196, C.text, F.UI(28, 700));
@@ -568,6 +575,10 @@ function t4SceneE(t) {
       earth(mx + 50, y + 10, 9); arrow(mx + 50, y + 10, mx + 82, y + 10, C.text, 2.2); arrow(mx + 86, y + 6, mx + 88, y - 22, C.b, 2.5); sat(mx + 86, y + 10, 1);
     }
   ];
+  grp(window01(t, S('e1') + 0.4, S('e5') + 0.2, 0.5, 0.5), () => [0, 1, 2].forEach((i) => {   // three quiet number circles wait for their rows
+    const y = 206 + i * 132, cx = X(270), p = fade(t, S('e1') + 0.5 + 0.25 * i, 0.4) * (1 - fade(t, [S('e2'), S('e3'), S('e4')][i], 0.3));
+    grp(p, () => { circle(cx, y, 27, hx(C.muted, '99'), 1.5); text(String(i + 1), cx, y + 2, hx(C.muted, 'cc'), F.NUM(36)); line(X(324), y, X(324) + t4SG() * 560, y, hx(C.muted, '44'), 1.5); });
+  }));
   takeaways(t, S('e1'), S('e5') + 0.2, items, [S('e2'), S('e3'), S('e4')]);
   // e5: a wall of published lines; one of them is opened in the next topic
   const wa = fade(t, cue('e5', 0) - 0.3, 0.6);

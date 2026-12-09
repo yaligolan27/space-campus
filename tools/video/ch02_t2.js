@@ -281,14 +281,14 @@ function sceneC(t) {
   // c4: almost 9 of the 12 hours above 20,000 km
   grp(window01(t, S('c4') + 0.3, S('T3') + 0.1, 0.4, 0.4), () => {
     const o = mainOrb(t), p = o.a * (1 - o.e * o.e) / KM, nu1 = Math.acos(clamp((p / (RE + 20000) - 1) / o.e, -1, 1)), M1 = mOfNu(nu1, o.e);
-    const w = 400, x0 = lc - w / 2, y = 300, xh = (h) => HE ? x0 + w - w * h / T_MOL : x0 + w * h / T_MOL, h1 = M1 / TAU * T_MOL;
-    text(T('one lap: 12 hours'), lc, y - 52, C.ink2, F.UI(20, 700));
+    const w = 400, x0 = lc - w / 2 + (HE ? 0 : 36), y = 300, xh = (h) => HE ? x0 + w - w * h / T_MOL : x0 + w * h / T_MOL, h1 = M1 / TAU * T_MOL;
+    text(T('one lap: 12 hours'), x0 + w / 2, y - 52, C.ink2, F.UI(20, 700));
     ctx.save(); rrect(x0, y - 15, w, 30, 8); ctx.fillStyle = hx(C.panel, 'ee'); ctx.fill(); ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
     const q = eio3(lin(t, cue('c4', 0) - 0.15, 0.8)), hm1 = T_MOL / 2 - (T_MOL / 2 - h1) * q, hm2 = T_MOL / 2 + (T_MOL / 2 - h1) * q;
     if (q > 0) { ctx.save(); ctx.fillStyle = rgba(C.e, 0.6); ctx.fillRect(Math.min(xh(hm1), xh(hm2)), y - 15, Math.abs(xh(hm2) - xh(hm1)), 30); ctx.restore(); }
     for (let k = 1; k < 12; k++) line(xh(k * T_MOL / 12), y - 15, xh(k * T_MOL / 12), y - 9, hx(C.text, '66'), 1.2);
     text('0', xh(0), y + 34, C.muted, F.SN(18)); text('12', xh(T_MOL), y + 34, C.muted, F.SN(18));
-    grp(fade(t, cue('c4', 0) + 0.5, 0.4), () => text(T('almost 9 hours above 20,000 km'), lc, y + 74, C.e, F.UI(22, 700)));
+    grp(fade(t, cue('c4', 0) + 0.5, 0.4), () => text(T('almost 9 hours above 20,000 km'), x0 + w / 2, y + 74, C.e, F.UI(22, 700)));
     const hn = cHours(t) % T_MOL; line(xh(hn), y - 22, xh(hn), y + 22, C.star, 3);
   });
 }

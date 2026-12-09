@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 232.542,
+ "duration": 167.025,
  "rows": [
   {
    "id": "S0",
@@ -14,465 +14,465 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 10.786,
+   "d": 6.892,
    "cap": "צלחת לוויין על הגג של השכנים מכוונת לאותה נקודה בשמיים כבר עשר שנים, ואף אחד לא נוגע בה.",
    "say": "A satellite dish on the neighbors' roof has been aimed at the same point in the sky for ten years, and nobody touches it.",
    "voice": [
-    0.15,
-    10.236
+    0.12,
+    6.283
    ],
    "cues": [
-    5.532,
-    7.602
+    3.32,
+    4.27
    ]
   },
   {
    "id": "a1",
-   "t": 11.986,
-   "d": 6.76,
+   "t": 8.092,
+   "d": 5.477,
    "cap": "אין לה מנוע, והיא לא עוקבת אחרי שום דבר. ובכל זאת, השידור לא נפסק.",
    "say": "It has no motor, and it isn't tracking anything. And yet, the broadcast never stops.",
    "voice": [
-    0.15,
-    6.21
+    0.053,
+    5.166
    ],
    "cues": [
-    1.392,
-    5.118
+    0.54,
+    3.715
    ]
   },
   {
    "id": "a2",
-   "t": 18.746,
-   "d": 7.174,
+   "t": 13.569,
+   "d": 5.888,
    "cap": "הלוויין שלה נמצא כמעט 36,000 ק״מ מעל קו המשווה, ונראה תלוי במקום.",
    "say": "Its satellite is almost thirty-six thousand kilometers above the equator, and seems to hang in place.",
    "voice": [
-    0.15,
-    6.624
+    0.05,
+    5.575
    ],
    "cues": [
-    1.806,
-    5.532
+    1.363,
+    4.713
    ]
   },
   {
    "id": "a3",
-   "t": 25.92,
-   "d": 8.83,
+   "t": 19.458,
+   "d": 6.512,
    "cap": "לוויין צילום, לעומת זאת, לא נשאר לרגע: הוא חוצה את השמיים בפחות מעשר דקות, ונעלם.",
    "say": "An imaging satellite, though, doesn't stay for a moment: it crosses the sky in under ten minutes, and it's gone.",
    "voice": [
-    0.15,
-    8.28
+    0.05,
+    6.062
    ],
    "cues": [
-    4.29,
-    8.016
+    3.362,
+    5.649
    ]
   },
   {
    "id": "a4",
-   "t": 34.75,
-   "d": 9.244,
+   "t": 25.97,
+   "d": 6.384,
    "cap": "הוא טס כמה מאות קילומטרים בלבד מעל הקרקע, ומקיף את כדור הארץ בערך בכל שעה וחצי.",
    "say": "It flies only a few hundred kilometers above the ground, and circles the Earth about once every hour and a half.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    6.07
    ],
    "cues": [
-    2.22,
-    4.704
+    1.345,
+    3.533
    ]
   },
   {
    "id": "a5",
-   "t": 43.994,
-   "d": 8.002,
+   "t": 32.354,
+   "d": 6.262,
    "cap": "ולטלפון שלכם מגיעים ברגע זה אותות מלווייני ניווט, רחוקים פי חמישים מתחנת החלל.",
    "say": "And right now your phone is receiving signals from navigation satellites, fifty times farther than the space station.",
    "voice": [
-    0.15,
-    7.452
+    0.048,
+    5.948
    ],
    "cues": [
-    3.048,
-    4.704
+    1.761,
+    3.948
    ]
   },
   {
    "id": "a6",
-   "t": 51.996,
-   "d": 8.83,
+   "t": 38.616,
+   "d": 6.746,
    "cap": "שלושתם לוויינים. שלושתם מקיפים את אותו כדור הארץ, ומצייתים לאותם חוקים שלמדתם בפרקים הקודמים.",
    "say": "All three are satellites. All three orbit the same Earth, and obey the same laws you learned in earlier chapters.",
    "voice": [
-    0.15,
-    8.28
+    0.049,
+    6.436
    ],
    "cues": [
-    2.634,
-    5.946
+    2.374,
+    4.599
    ]
   },
   {
    "id": "a7",
-   "t": 60.826,
-   "d": 6.932,
+   "t": 45.362,
+   "d": 6.528,
    "cap": "ובכל זאת, המסלולים שלהם שונים לגמרי: בגובה, בצורה ובכיוון. למה?",
    "say": "And yet their orbits are completely different: in altitude, shape and direction. Why?",
    "voice": [
-    0.15,
-    6.382
+    0.053,
+    5.078
    ],
    "cues": [
-    5.118
+    4.728
    ]
   },
   {
    "id": "T1",
-   "t": 67.758,
+   "t": 51.89,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 68.358,
-   "d": 7.588,
+   "t": 52.49,
+   "d": 5.755,
    "cap": "כי מסלול לא בוחרים במקרה. הוא ההחלטה הראשונה בתכנון של כל משימת חלל.",
    "say": "Because an orbit is never chosen by chance. It's the first decision in planning any space mission.",
    "voice": [
-    0.15,
-    7.038
+    0.12,
+    5.445
    ],
    "cues": [
-    4.29
+    3.195
    ]
   },
   {
    "id": "b2",
-   "t": 75.946,
-   "d": 7.174,
+   "t": 58.245,
+   "d": 5.326,
    "cap": "הוא קובע מה הלוויין רואה, באיזה פירוט, כל כמה זמן, ובאיזה אור.",
    "say": "It decides what the satellite sees, in how much detail, how often, and in what light.",
    "voice": [
-    0.15,
-    6.624
+    0.052,
+    5.015
    ],
    "cues": [
-    2.22,
-    3.876,
-    4.704,
-    6.36
+    1.44,
+    2.628,
+    3.478,
+    4.715
    ]
   },
   {
    "id": "b3",
-   "t": 83.12,
-   "d": 5.932,
+   "t": 63.571,
+   "d": 4.141,
    "cap": "והוא קובע גם כמה לוויינים צריך, וכמה כל זה יעלה.",
    "say": "It also decides how many satellites you need, and what it all costs.",
    "voice": [
-    0.15,
-    5.382
+    0.052,
+    3.826
    ],
    "cues": [
-    2.22,
-    5.118
+    1.364,
+    3.251
    ]
   },
   {
    "id": "b4",
-   "t": 89.052,
-   "d": 6.76,
+   "t": 67.712,
+   "d": 4.721,
    "cap": "ואין מסלול אחד שטוב לכול. כדי לראות למה, ננסה להחליף ביניהם.",
    "say": "And no single orbit is good for everything. To see why, let's try swapping them.",
    "voice": [
-    0.15,
-    6.21
+    0.048,
+    4.411
    ],
    "cues": [
-    5.532
+    3.798
    ]
   },
   {
    "id": "b5",
-   "t": 95.812,
-   "d": 8.83,
+   "t": 72.433,
+   "d": 6.394,
    "cap": "נעלה את לוויין הצילום גבוה, כדי שיראה יותר. הוא באמת רואה יותר, אבל הפרטים נעלמים.",
    "say": "Raise the imaging satellite up high, so it sees more. It really does see more, but the details are lost.",
    "voice": [
-    0.15,
-    8.28
+    0.052,
+    6.077
    ],
    "cues": [
-    0.15,
-    4.704,
-    7.188
+    0.052,
+    3.539,
+    5.015
    ]
   },
   {
    "id": "b6",
-   "t": 104.642,
-   "d": 8.83,
+   "t": 78.828,
+   "d": 6.42,
    "cap": "נוריד את לוויין הטלוויזיה קרוב, כדי שהאות יהיה חזק. עכשיו הוא חולף בדקות, והצלחת מאבדת אותו.",
    "say": "Bring the TV satellite down close, for a strong signal. Now it passes in minutes, and the dish loses it.",
    "voice": [
-    0.15,
-    8.28
+    0.046,
+    6.107
    ],
    "cues": [
-    0.15,
-    3.462,
-    5.118,
-    7.602
+    0.046,
+    2.421,
+    3.957,
+    5.57
    ]
   },
   {
    "id": "b7",
-   "t": 113.472,
-   "d": 6.532,
+   "t": 85.247,
+   "d": 5.15,
    "cap": "כל מסלול נותן משהו, ולוקח משהו אחר. כל מסלול הוא עסקה.",
    "say": "Every orbit gives something, and takes something else. Every orbit is a deal.",
    "voice": [
-    0.15,
-    5.982
+    0.051,
+    4.1
    ],
    "cues": [
-    0.978,
-    2.22,
-    5.118
+    0.701,
+    1.625,
+    3.75
    ]
   },
   {
    "id": "T2",
-   "t": 120.004,
+   "t": 90.397,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 120.604,
-   "d": 8.416,
+   "t": 90.997,
+   "d": 5.609,
    "cap": "בפרק הזה נעבור על קטלוג המסלולים, מהנמוך ביותר ועד הרחוק ביותר, אבל לא כרשימה.",
    "say": "This chapter walks through the catalog of orbits, from the lowest to the farthest, but not as a list.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    5.295
    ],
    "cues": [
-    7.602
+    4.882
    ]
   },
   {
    "id": "c2",
-   "t": 129.02,
-   "d": 11.314,
+   "t": 96.606,
+   "d": 8.459,
    "cap": "נתחיל מלוויין נמוך אחד, כמו אלה שפגשתם בפרקים הקודמים. הוא קרוב, ולכן רואה חד. אבל הוא רואה מעט, ולזמן קצר.",
    "say": "We start with one low satellite, like those of the earlier chapters. It's close, so its view is sharp. But it sees little, and only briefly.",
    "voice": [
-    0.15,
-    10.764
+    0.049,
+    8.148
    ],
    "cues": [
-    1.806,
-    7.602,
-    9.258
+    0.886,
+    5.411,
+    6.749
    ]
   },
   {
    "id": "c3",
-   "t": 140.334,
-   "d": 8.416,
+   "t": 105.065,
+   "d": 5.866,
    "cap": "נחפש מסלול שפותר את הבעיה. הפתרון ייצור בעיה חדשה, והיא תוביל למסלול הבא.",
    "say": "We'll find an orbit that solves this. The solution creates a new problem, which leads to the next orbit.",
    "voice": [
-    0.15,
-    7.866
+    0.052,
+    5.552
    ],
    "cues": [
-    2.22,
-    4.704,
-    7.188
+    1.089,
+    3.365,
+    4.89
    ]
   },
   {
    "id": "c4",
-   "t": 148.75,
-   "d": 7.588,
+   "t": 110.932,
+   "d": 5.549,
    "cap": "בדרך נשאל שש שאלות. הראשונה: מה קונים בגובה, ומה משלמים עליו?",
    "say": "On the way, we'll ask six questions. First: what does altitude buy, and what does it cost?",
    "voice": [
-    0.15,
-    7.038
+    0.047,
+    5.235
    ],
    "cues": [
-    3.462
+    3.035
    ]
   },
   {
    "id": "c5",
-   "t": 156.338,
-   "d": 5.104,
+   "t": 116.48,
+   "d": 2.721,
    "cap": "איך גורמים ללוויין לעמוד במקום בשמיים?",
    "say": "How do you make a satellite stand still in the sky?",
    "voice": [
-    0.15,
-    4.554
+    0.049,
+    2.412
    ],
    "cues": []
   },
   {
    "id": "c6",
-   "t": 161.442,
-   "d": 3.448,
+   "t": 119.202,
+   "d": 1.675,
    "cap": "איך משרתים את הצפון הרחוק?",
    "say": "How do you serve the far north?",
    "voice": [
-    0.15,
-    2.898
+    0.053,
+    1.365
    ],
    "cues": []
   },
   {
    "id": "c7",
-   "t": 164.89,
-   "d": 6.76,
+   "t": 120.876,
+   "d": 3.825,
    "cap": "איך רואים את כל כדור הארץ מקרוב, ותמיד באותו אור?",
    "say": "How do you see the whole Earth up close, and always in the same light?",
    "voice": [
-    0.15,
-    6.21
+    0.053,
+    3.515
    ],
    "cues": []
   },
   {
    "id": "c8",
-   "t": 171.65,
-   "d": 4.276,
+   "t": 124.702,
+   "d": 2.633,
    "cap": "איך חוזרים בדיוק לאותה נקודה?",
    "say": "How do you return to exactly the same point?",
    "voice": [
-    0.15,
-    3.726
+    0.052,
+    2.315
    ],
    "cues": []
   },
   {
    "id": "c9",
-   "t": 175.926,
-   "d": 5.19,
+   "t": 127.335,
+   "d": 3.207,
    "cap": "ומה עושים כשלוויין אחד לא מספיק?",
    "say": "And what do you do when one satellite isn't enough?",
    "voice": [
-    0.15,
-    4.64
+    0.044,
+    2.257
    ],
    "cues": []
   },
   {
    "id": "T3",
-   "t": 181.116,
+   "t": 130.542,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 181.716,
-   "d": 10.486,
+   "t": 131.142,
+   "d": 8.774,
    "cap": "בסוף הדרך תדעו לקרוא שורה כזאת: 786 ק״מ, הליוסינכרוני, 10:30, מחזור של 10 ימים.",
    "say": "By the end, you'll be able to read a line like this: seven hundred eighty-six kilometers, sun-synchronous, ten thirty, a cycle of ten days.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    8.458
    ],
    "cues": [
-    5.118,
-    6.774,
-    7.188,
-    8.43
+    3.12,
+    5.283,
+    6.32,
+    7.257
    ]
   },
   {
    "id": "d2",
-   "t": 192.202,
-   "d": 9.244,
+   "t": 139.916,
+   "d": 4.918,
    "cap": "ולהבין ממנה מה הלוויין הזה נועד לעשות, ועל מה המתכננים שלו ויתרו כדי להשיג את זה.",
    "say": "And to tell from it what this satellite is built to do, and what its designers gave up to get there.",
    "voice": [
-    0.15,
-    8.694
+    0.046,
+    4.609
    ],
    "cues": [
-    3.876,
-    6.774
+    1.758,
+    3.734
    ]
   },
   {
    "id": "d3",
-   "t": 201.446,
-   "d": 10.486,
+   "t": 144.834,
+   "d": 6.738,
    "cap": "ותדעו גם ללכת בכיוון ההפוך: לקחת משימה, ולבחור לה מסלול. בסוף הפרק תכתבו הצעת מסלול משלכם.",
    "say": "And you'll go the other way too: take a mission, and choose its orbit. The chapter ends with an orbit proposal of your own.",
    "voice": [
-    0.15,
-    9.936
+    0.053,
+    6.428
    ],
    "cues": [
-    1.806,
-    3.876,
-    8.43
+    0.653,
+    1.978,
+    5.34
    ]
   },
   {
    "id": "d4",
-   "t": 211.932,
-   "d": 7.588,
+   "t": 151.572,
+   "d": 5.477,
    "cap": "הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אליפסה, ועקבת קרקע.",
    "say": "It all rests on what you already know: speed and period, the ellipse, and the ground track.",
    "voice": [
-    0.15,
-    7.038
+    0.052,
+    5.165
    ],
    "cues": [
-    3.462,
-    5.118,
-    6.36
+    2.165,
+    3.552,
+    4.477
    ]
   },
   {
    "id": "d5",
-   "t": 219.52,
-   "d": 7.174,
+   "t": 157.049,
+   "d": 4.749,
    "cap": "כל מה שצריך זה חשבון פשוט. הנוסחאות מחכות בצד, למי שרוצה.",
    "say": "All you need is simple arithmetic. The formulas wait on the side, if you want them.",
    "voice": [
-    0.15,
-    6.624
+    0.051,
+    4.438
    ],
    "cues": [
-    3.048
+    2.25
    ]
   },
   {
    "id": "d6",
-   "t": 226.694,
-   "d": 5.048,
+   "t": 161.797,
+   "d": 4.428,
    "cap": "מתחילים מההחלטה הראשונה: הגובה.",
    "say": "We start with the first decision: altitude.",
    "voice": [
-    0.15,
-    4.498
+    0.053,
+    2.378
    ],
    "cues": []
   },
   {
    "id": "END",
-   "t": 231.742,
+   "t": 166.225,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 253.754,
+ "duration": 194.42,
  "rows": [
   {
    "id": "S0",
@@ -14,399 +14,399 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 10.786,
+   "d": 6.584,
    "cap": "סיכום קצר של הנושא החמישי: כמה דלק צריך כדי להישאר במקום, ומה עושים כשהוא נגמר?",
    "say": "A short summary of the fifth topic: how much fuel does staying in place take, and what do you do when it runs out?",
    "voice": [
-    0.15,
-    10.236
+    0.12,
+    5.97
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 11.786,
-   "d": 11.314,
+   "t": 7.584,
+   "d": 8.683,
    "cap": "לוויין פעיל אינו נמצא במסלול שלו. הוא מוחזק בו: ההפרעות דוחפות אותו החוצה, והוא חוזר בפעימות קטנות. זו תחזוקת מסלול.",
    "say": "An active satellite isn't just in its orbit. It is held there: perturbations push it out, and small burns bring it back. That is station keeping.",
    "voice": [
-    0.15,
-    10.764
+    0.048,
+    8.373
    ],
    "cues": [
-    4.29,
-    7.602,
-    10.5
+    2.911,
+    5.861,
+    7.998
    ]
   },
   {
    "id": "a2",
-   "t": 23.1,
-   "d": 10.9,
+   "t": 16.267,
+   "d": 8.157,
    "cap": "במסלול נמוך האויב הוא הגרר. תחנת החלל מאבדת כ-70 מטר ביום, ופעימה קדימה מחזירה אותה למעלה: הרמת מסלול.",
    "say": "In low orbit the enemy is drag. The space station loses about seventy meters a day, and a forward burn lifts it back: a reboost.",
    "voice": [
-    0.15,
-    10.35
+    0.053,
+    7.841
    ],
    "cues": [
-    2.634,
-    5.118,
-    10.086
+    1.378,
+    3.753,
+    7.241
    ]
   },
   {
    "id": "a3",
-   "t": 34.0,
-   "d": 10.072,
+   "t": 24.425,
+   "d": 8.45,
    "cap": "גרף הגובה שלה נראה כמו שיני מסור: שתיים או שלוש הרמות בשנה, כ-15 מטר בשנייה. בשנת שיא של השמש, 40.",
    "say": "Its altitude graph is a sawtooth: two or three reboosts a year, about fifteen meters per second. In a peak solar year, forty.",
    "voice": [
-    0.15,
-    9.522
+    0.045,
+    8.133
    ],
    "cues": [
-    2.22,
-    5.532,
-    9.258
+    1.32,
+    4.62,
+    7.745
    ]
   },
   {
    "id": "a4",
-   "t": 44.072,
-   "d": 9.644,
+   "t": 32.875,
+   "d": 7.17,
    "cap": "גבוה יותר זה זול יותר: כ-8 מטר בשנייה לשנה בגובה 500 ק״מ, ופחות ממטר אחד בגובה 700.",
    "say": "Higher is cheaper: about eight meters per second a year at five hundred kilometers, and less than one at seven hundred.",
    "voice": [
-    0.15,
-    9.094
+    0.045,
+    6.32
    ],
    "cues": [
-    1.806,
-    6.36
+    1.733,
+    5.057
    ]
   },
   {
    "id": "T1",
-   "t": 53.716,
+   "t": 40.045,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 54.316,
-   "d": 11.728,
+   "t": 40.645,
+   "d": 8.904,
    "cap": "לוויין גאוסטציונרי עומד במקומו רק מפני שמחזיקים אותו. יש לו תיבה בשמיים: עשירית מעלה לכל כיוון, כ-74 ק״מ.",
    "say": "A geostationary satellite stands still only because it is held. It has a box in the sky: a tenth of a degree each way, about seventy-four kilometers.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    8.582
    ],
    "cues": [
-    3.876,
-    5.532,
-    10.5
+    3.22,
+    4.245,
+    7.295
    ]
   },
   {
    "id": "b2",
-   "t": 66.044,
-   "d": 13.384,
+   "t": 49.549,
+   "d": 9.648,
    "cap": "השמש והירח מטים את המישור שלו, כ-0.85° בשנה, והוא מתחיל לעלות ולרדת בשמיים. התיקון: תחזוקת צפון-דרום.",
    "say": "The Sun and the Moon tilt its plane, about zero point eight five degrees a year, and it starts to ride up and down in the sky. The fix: north-south keeping.",
    "voice": [
-    0.15,
-    12.834
+    0.041,
+    9.341
    ],
    "cues": [
-    2.22,
-    8.43,
-    11.742
+    1.166,
+    5.628,
+    7.703
    ]
   },
   {
    "id": "b3",
-   "t": 79.428,
-   "d": 8.83,
+   "t": 59.197,
+   "d": 6.766,
    "cap": "הצורה של קו המשווה סוחפת אותו לאורך הטבעת, אל אחת משתי נקודות יציבות. התיקון: תחזוקת מזרח-מערב.",
    "say": "The shape of the equator drags it along the ring, toward one of two stable points. The fix: east-west keeping.",
    "voice": [
-    0.15,
-    8.28
+    0.055,
+    6.456
    ],
    "cues": [
-    2.22,
-    5.946,
-    7.188
+    1.156,
+    3.418,
+    4.868
    ]
   },
   {
    "id": "b4",
-   "t": 88.258,
-   "d": 12.542,
+   "t": 65.963,
+   "d": 9.539,
    "cap": "המחיר: כ-46 מטר בשנייה לשנה לצפון-דרום, ועד 1.7 למזרח-מערב. כמעט כל הדלק הולך על השמש והירח.",
    "say": "The price: about forty-six meters per second a year north-south, and up to one point seven east-west. Nearly all the fuel goes to the Sun and the Moon.",
    "voice": [
-    0.15,
-    11.992
+    0.052,
+    8.689
    ],
    "cues": [
-    1.392,
-    5.532,
-    8.43
+    1.24,
+    4.464,
+    6.965
    ]
   },
   {
    "id": "T2",
-   "t": 100.8,
+   "t": 75.502,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 101.4,
-   "d": 11.314,
+   "t": 76.102,
+   "d": 8.123,
    "cap": "לוויין משוגר עם כמות דלק קבועה, ואי אפשר לתדלק אותו. הדלק הזה הוא תקציב Δv, וכל תמרון יורד ממנו.",
    "say": "A satellite is launched with a fixed amount of fuel, and can't be refueled. That fuel is its delta-v budget, and every maneuver draws on it.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    7.807
    ],
    "cues": [
-    2.634,
-    8.016,
-    9.258
+    1.495,
+    5.682,
+    6.77
    ]
   },
   {
    "id": "c2",
-   "t": 112.714,
-   "d": 9.244,
+   "t": 84.225,
+   "d": 7.935,
    "cap": "לוויין תקשורת גאוסטציונרי שמתוכנן ל-15 שנה צריך 750 מטר בשנייה רק כדי להישאר בתיבה.",
    "say": "A geostationary communications satellite planned for fifteen years needs seven hundred fifty meters per second just to stay in its box.",
    "voice": [
-    0.15,
-    8.694
+    0.047,
+    7.622
    ],
    "cues": [
-    2.634,
-    3.876
+    2.909,
+    4.085
    ]
   },
   {
    "id": "c3",
-   "t": 121.958,
-   "d": 8.002,
+   "t": 92.16,
+   "d": 6.034,
    "cap": "במנוע הידרזין זה 29% מהמסה שלו. במנוע חשמלי, פחות מ-5%.",
    "say": "With a hydrazine engine that is twenty-nine percent of its mass. With an electric engine, under five percent.",
    "voice": [
-    0.15,
-    7.452
+    0.049,
+    5.724
    ],
    "cues": [
-    2.634,
-    5.532
+    1.437,
+    3.7
    ]
   },
   {
    "id": "c4",
-   "t": 129.96,
-   "d": 10.472,
+   "t": 98.194,
+   "d": 7.466,
    "cap": "כשהדלק נגמר, המשימה נגמרת, גם אם כל המכשירים עובדים. ברוב המשימות הדלק הוא שקובע את הסוף.",
    "say": "When the fuel runs out, the mission ends, even if every instrument works. In most missions it is fuel that sets the end.",
    "voice": [
-    0.15,
-    9.922
+    0.053,
+    6.616
    ],
    "cues": [
-    1.392,
-    4.704,
-    9.258
+    0.64,
+    3.14,
+    6.328
    ]
   },
   {
    "id": "T3",
-   "t": 140.432,
+   "t": 105.66,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 141.032,
-   "d": 10.072,
+   "t": 106.26,
+   "d": 8.76,
    "cap": "לוויין שנגמר לו הדלק לא נעלם. בגובה 800 ק״מ הוא יישאר במסלול מאות שנים, בלי שליטה, ויסכן לוויינים אחרים.",
    "say": "A satellite out of fuel doesn't vanish. At eight hundred kilometers it stays in orbit for centuries, uncontrolled, a danger to other satellites.",
    "voice": [
-    0.15,
-    9.522
+    0.12,
+    8.445
    ],
    "cues": [
-    2.634,
-    6.774,
-    8.016
+    1.683,
+    5.045,
+    6.995
    ]
   },
   {
    "id": "d2",
-   "t": 151.104,
-   "d": 12.142,
+   "t": 115.02,
+   "d": 7.542,
    "cap": "לכן בסוף החיים מפנים את המסלול. במסלול נמוך מספיקה פעימת בלימה אחת שמורידה את הפריגיאה, והגרר עושה את השאר.",
    "say": "So at the end of its life you clear the orbit. In low orbit one braking burn that lowers the perigee is enough, and drag does the rest.",
    "voice": [
-    0.15,
-    11.592
+    0.047,
+    7.235
    ],
    "cues": [
-    3.462,
-    6.36,
-    10.086
+    1.31,
+    3.335,
+    6.123
    ]
   },
   {
    "id": "d3",
-   "t": 163.246,
-   "d": 9.658,
+   "t": 122.562,
+   "d": 7.918,
    "cap": "ההנחיות הבין-לאומיות: לא יותר מ-25 שנים במסלול. הכללים החדשים בארצות הברית ובאירופה: 5 שנים.",
    "say": "The international guidelines: no more than twenty-five years in orbit. The new rules in the United States and in Europe: five years.",
    "voice": [
-    0.15,
-    9.108
+    0.055,
+    7.468
    ],
    "cues": [
-    2.634,
-    8.43
+    2.331,
+    6.756
    ]
   },
   {
    "id": "d4",
-   "t": 172.904,
-   "d": 8.83,
+   "t": 130.48,
+   "d": 6.679,
    "cap": "בגובה 800 ק״מ, פעימה של 116 מטר בשנייה מקצרת 280 שנה לחמש שנים.",
    "say": "At eight hundred kilometers, a burn of a hundred sixteen meters per second turns two hundred eighty years into five.",
    "voice": [
-    0.15,
-    8.28
+    0.12,
+    6.358
    ],
    "cues": [
-    3.876,
-    8.016
+    2.595,
+    5.908
    ]
   },
   {
    "id": "d5",
-   "t": 181.734,
-   "d": 11.728,
+   "t": 137.159,
+   "d": 9.989,
    "cap": "ממסלול גאוסטציונרי אי אפשר לרדת. מעלים את הלוויין כ-300 ק״מ מעל הטבעת, למסלול קבורה, ב-11 מטר בשנייה.",
    "say": "From geostationary orbit you can't come down. You raise the satellite about three hundred kilometers above the ring, to a graveyard orbit, for eleven meters per second.",
    "voice": [
-    0.15,
-    11.178
+    0.041,
+    9.678
    ],
    "cues": [
-    2.634,
-    8.43,
-    9.672
+    2.166,
+    6.741,
+    8.316
    ]
   },
   {
    "id": "d6",
-   "t": 193.462,
-   "d": 10.986,
+   "t": 147.148,
+   "d": 8.977,
    "cap": "ובכל מסלול, הצעד האחרון הוא פסיבציה: מרוקנים את הדלק והלחץ ומנתקים את הסוללות, כדי שהלוויין לא יתפוצץ.",
    "say": "And in every orbit, the last step is passivation: empty the fuel and the pressure and disconnect the batteries, so the satellite can't explode.",
    "voice": [
-    0.15,
-    10.436
+    0.052,
+    8.027
    ],
    "cues": [
-    3.462,
-    3.876,
-    7.602
+    2.114,
+    3.34,
+    5.577
    ]
   },
   {
    "id": "T4",
-   "t": 204.448,
+   "t": 156.125,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 205.048,
-   "d": 12.556,
+   "t": 156.725,
+   "d": 10.471,
    "cap": "שלושה דברים לקחת מהנושא. אחד: כל לוויין פעיל מתקן את המסלול שלו שוב ושוב. למטה נגד הגרר, ובמסלול גאוסטציונרי נגד השמש והירח.",
    "say": "Three things to take away. One: every active satellite corrects its orbit again and again. Down low against drag, and in geostationary orbit against the Sun and the Moon.",
    "voice": [
-    0.15,
-    12.006
+    0.12,
+    10.158
    ],
    "cues": [
-    2.22
+    1.683
    ]
   },
   {
    "id": "e2",
-   "t": 217.604,
-   "d": 6.76,
+   "t": 167.196,
+   "d": 4.974,
    "cap": "שניים: הדלק הוא תקציב Δv סופי, ובדרך כלל הוא שקובע את אורך החיים.",
    "say": "Two: fuel is a finite delta-v budget, and it usually sets the length of life.",
    "voice": [
-    0.15,
-    6.21
+    0.049,
+    4.637
    ],
    "cues": [
-    0.15
+    0.049
    ]
   },
   {
    "id": "e3",
-   "t": 224.364,
-   "d": 14.712,
+   "t": 172.17,
+   "d": 11.146,
    "cap": "שלושה: בסוף החיים מפנים את המסלול. לוויין נמוך מורידים אל האטמוספרה, לוויין גאוסטציונרי מעלים למסלול קבורה, ואת שניהם מנטרלים.",
    "say": "Three: at the end of life you clear the orbit. A low satellite is brought down into the atmosphere, a geostationary one is raised to a graveyard orbit, and both are made safe.",
    "voice": [
-    0.15,
-    14.162
+    0.025,
+    10.337
    ],
    "cues": [
-    0.15
+    0.025
    ]
   },
   {
    "id": "e4",
-   "t": 239.076,
-   "d": 8.002,
+   "t": 183.316,
+   "d": 5.516,
    "cap": "עד כאן ההפרעות היו אויב שנלחמים בו בדלק. אבל את הקצב שלהן אפשר לחשב מראש.",
    "say": "So far perturbations were an enemy you fight with fuel. But their rates can be computed in advance.",
    "voice": [
-    0.15,
-    7.452
+    0.054,
+    5.204
    ],
    "cues": [
-    2.22,
-    6.36
+    1.592,
+    4.066
    ]
   },
   {
    "id": "e5",
-   "t": 247.078,
-   "d": 5.876,
+   "t": 188.831,
+   "d": 4.789,
    "cap": "בנושא הבא: איך גורמים להפרעות לעבוד בשבילנו.",
    "say": "Next topic: how to make perturbations work for you.",
    "voice": [
-    0.15,
-    5.326
+    0.051,
+    2.739
    ],
    "cues": [
-    2.634
+    2.151
    ]
   },
   {
    "id": "END",
-   "t": 252.954,
+   "t": 193.62,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

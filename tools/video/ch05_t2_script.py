@@ -114,7 +114,7 @@ ROWS = [
     dict(id="d4", en="And drag? At eight hundred kilometers the Moon pulls a hundred times harder than the leftover air. Yet only drag brings satellites down.",
          he="והגרר? בגובה 800 ק״מ הירח מושך את הלוויין חזק פי 100 משאריות האוויר. ובכל זאת, רק הגרר מוריד לוויינים.",
          say="וְהַגְּרָר? בגובה שמונה מאות קילומטר הירח מושך את הלוויין חזק פי מאה משאריות האוויר. ובכל זאת, רק הַגְּרָר מוריד לוויינים.",
-         cues=dict(en=["eight", "hundred", "brings"], he=["שמונה", "מאה", "מוריד"])),
+         cues=dict(en=["eight", 10, "brings"], he=["שמונה", "מאה", "מוריד"])),   # en 10: the "hundred" of "a hundred times", not of "eight hundred"
     dict(id="d5", en="The Moon's pull keeps changing direction along the orbit, and mostly cancels. Drag always acts against the motion, and takes energy every lap.",
          he="המשיכה של הירח מחליפה כיוון ביחס למסלול, ורוב ההשפעה שלה מתבטלת. הגרר פועל תמיד נגד התנועה, ולוקח אנרגיה בכל הקפה.",
          say="המשיכה של הירח מחליפה כיוון ביחס למסלול, ורוב ההשפעה שלה מתבטלת. הַגְּרָר פועל תמיד נגד התנועה, ולוקח אנרגיה בכל הַקָּפָה.",

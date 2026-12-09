@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 253.078,
+ "duration": 198.819,
  "rows": [
   {
    "id": "S0",
@@ -14,463 +14,463 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 6.646,
+   "d": 4.171,
    "cap": "סיכום קצר של הנושא השלישי: איך משרתים את הצפון הרחוק?",
    "say": "A short summary of the third topic: how do you serve the far north?",
    "voice": [
-    0.15,
-    6.096
+    0.12,
+    3.558
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 7.646,
-   "d": 7.588,
+   "t": 5.171,
+   "d": 4.663,
    "cap": "אי אפשר להעמיד לוויין מעל הצפון. אבל אפשר לגרום לו להתעכב שם.",
    "say": "You can't make a satellite stand still above the north. But you can make it linger there.",
    "voice": [
-    0.15,
-    7.038
+    0.049,
+    4.349
    ],
    "cues": [
-    3.876,
-    6.36
+    2.299,
+    3.761
    ]
   },
   {
    "id": "a2",
-   "t": 15.234,
-   "d": 9.244,
+   "t": 9.833,
+   "d": 7.659,
    "cap": "החוק השני של קפלר: שטחים שווים בזמנים שווים. קרוב לכדור הארץ הלוויין מהיר, ורחוק ממנו איטי.",
    "say": "Kepler's second law: equal areas in equal times. Close to the Earth the satellite is fast, and far from it, slow.",
    "voice": [
-    0.15,
-    8.694
+    0.049,
+    7.35
    ],
    "cues": [
-    1.806,
-    6.36,
-    8.43
+    1.899,
+    5.175,
+    6.912
    ]
   },
   {
    "id": "a3",
-   "t": 24.478,
-   "d": 9.13,
+   "t": 17.492,
+   "d": 6.868,
    "cap": "במסלול מעגלי של כמעט 12 שעות נסמן את מקום הלוויין כל חצי שעה: 12 נקודות בכל חצי.",
    "say": "On a circular orbit of almost twelve hours, mark the satellite's place every half hour: twelve dots in each half.",
    "voice": [
-    0.15,
-    8.58
+    0.053,
+    6.253
    ],
    "cues": [
-    0.978,
-    3.462,
-    6.774
+    0.328,
+    2.465,
+    5.29
    ]
   },
   {
    "id": "a4",
-   "t": 33.608,
-   "d": 11.714,
+   "t": 24.36,
+   "d": 8.835,
    "cap": "מותחים את המעגל לאליפסה, בלי לשנות את זמן המחזור. הנקודות נודדות אל החצי הרחוק: 18 שם, ורק 6 בקרוב.",
    "say": "Stretch the circle into an ellipse, without changing the period. The dots drift to the far half: eighteen there, and only six in the near one.",
    "voice": [
-    0.15,
-    11.164
+    0.048,
+    7.985
    ],
    "cues": [
-    0.15,
-    5.118,
-    7.188,
-    8.844
+    0.048,
+    4.173,
+    5.698,
+    7.035
    ]
   },
   {
    "id": "T1",
-   "t": 45.322,
+   "t": 33.195,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 45.922,
-   "d": 9.244,
+   "t": 33.795,
+   "d": 5.58,
    "cap": "שני החצאים באותו אורך, אבל בחצי הרחוק הלוויין מבלה כמעט 9 שעות מתוך 12.",
    "say": "The two halves are the same length, but the satellite spends almost nine hours out of twelve in the far half.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    5.27
    ],
    "cues": [
-    2.634,
-    5.118
+    1.245,
+    3.308
    ]
   },
   {
    "id": "b2",
-   "t": 55.166,
-   "d": 9.658,
+   "t": 39.375,
+   "d": 7.219,
    "cap": "בפריגיאה, הנקודה הקרובה, הוא חולף ב-10 ק״מ בשנייה. באפוגיאה הוא זוחל ב-1.5.",
    "say": "At perigee, the closest point, it sweeps by at ten kilometers per second. At apogee it crawls at one and a half.",
    "voice": [
-    0.15,
-    9.108
+    0.052,
+    6.903
    ],
    "cues": [
-    0.564,
-    3.876,
-    5.946,
-    7.602
+    0.265,
+    2.915,
+    5.002,
+    6.002
    ]
   },
   {
    "id": "b3",
-   "t": 64.824,
-   "d": 10.372,
+   "t": 46.594,
+   "d": 7.396,
    "cap": "לזמן שלוויין נשאר מעל אזור אחד קוראים זמן שהייה. מסלול אליפטי גבוה נותן זמן שהייה ארוך ליד האפוגיאה.",
    "say": "The time a satellite stays over one region is called dwell time. A highly elliptical orbit gives a long dwell time near apogee.",
    "voice": [
-    0.15,
-    9.822
+    0.046,
+    6.783
    ],
    "cues": [
-    3.876,
-    5.946,
-    7.602
+    2.383,
+    4.108,
+    5.159
    ]
   },
   {
    "id": "b4",
-   "t": 75.196,
-   "d": 9.244,
+   "t": 53.99,
+   "d": 6.361,
    "cap": "כך בנוי מסלול מולניה: מטים את המסלול ומסובבים את האליפסה, עד שהאפוגיאה מעל הצפון.",
    "say": "That's how a Molniya orbit is built: tilt the orbit and turn the ellipse, until its apogee is over the north.",
    "voice": [
-    0.15,
-    8.694
+    0.05,
+    6.05
    ],
    "cues": [
-    1.392,
-    3.048,
-    4.704,
-    8.43
+    0.488,
+    2.15,
+    3.137,
+    5.663
    ]
   },
   {
    "id": "b5",
-   "t": 84.44,
-   "d": 9.644,
+   "t": 60.351,
+   "d": 6.964,
    "cap": "זמן המחזור: חצי יממה כוכבית. שתי הקפות בכל סיבוב של כדור הארץ, והעקבה חוזרת בכל יום.",
    "say": "The period: half a sidereal day. Two laps for every turn of the Earth, and the ground track repeats every day.",
    "voice": [
-    0.15,
-    9.094
+    0.052,
+    6.114
    ],
    "cues": [
-    0.978,
-    2.634,
-    6.774
+    1.002,
+    2.427,
+    4.589
    ]
   },
   {
    "id": "T2",
-   "t": 94.084,
+   "t": 67.315,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 94.684,
-   "d": 8.83,
+   "t": 67.915,
+   "d": 8.154,
    "cap": "הפריגיאה נמוכה, מעל הדרום. האפוגיאה בגובה של כמעט 40,000 ק״מ, מעט מעל הגובה הגאוסטציונרי.",
    "say": "The perigee is low, over the south. The apogee is at almost forty thousand kilometers, a little above geostationary altitude.",
    "voice": [
-    0.15,
-    8.28
+    0.12,
+    7.845
    ],
    "cues": [
-    0.564,
-    3.462,
-    6.774
+    0.307,
+    2.82,
+    5.62
    ]
   },
   {
    "id": "c2",
-   "t": 103.514,
-   "d": 10.072,
+   "t": 76.069,
+   "d": 9.716,
    "cap": "הלוויין חוצה את הדרום במהירות, מטפס צפונה, וכמעט נעצר מעל קו רוחב 63. ואחרי חצי יממה, שוב, מעל צפון קנדה.",
    "say": "The satellite crosses the south quickly, climbs north, and almost stops above latitude sixty-three. And half a day later, again, above northern Canada.",
    "voice": [
-    0.15,
-    9.522
+    0.054,
+    9.404
    ],
    "cues": [
-    0.978,
-    2.634,
-    4.29,
-    9.258
+    0.741,
+    2.253,
+    3.816,
+    8.904
    ]
   },
   {
    "id": "c3",
-   "t": 113.586,
-   "d": 9.244,
+   "t": 85.785,
+   "d": 6.983,
    "cap": "אבל הוא לא עומד. אחרי כשמונה שעות הוא יורד: צריך שלושה לוויינים, ואנטנות שעוקבות אחריהם.",
    "say": "But it doesn't stand still. After about eight hours it drops away: you need three satellites, and antennas that follow them.",
    "voice": [
-    0.15,
-    8.694
+    0.05,
+    6.675
    ],
    "cues": [
-    4.29,
-    5.946,
-    7.188
+    2.888,
+    4.112,
+    5.55
    ]
   },
   {
    "id": "c4",
-   "t": 122.83,
-   "d": 5.918,
+   "t": 92.768,
+   "d": 6.567,
    "cap": "השימוש: תקשורת, שידורי טלוויזיה, וכיום צילום מזג האוויר באזור הארקטי.",
    "say": "The uses: communications, television broadcasts, and today, weather imaging of the Arctic.",
    "voice": [
-    0.15,
-    5.368
+    0.054,
+    5.717
    ],
    "cues": [
-    0.978,
-    1.392,
-    3.048
+    0.967,
+    2.167,
+    4.479
    ]
   },
   {
    "id": "T3",
-   "t": 128.748,
+   "t": 99.335,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 129.348,
-   "d": 8.002,
+   "t": 99.935,
+   "d": 7.698,
    "cap": "את הגובה ואת הצורה בחר המתכנן. את הנטייה, 63.4°, בחרה הפיזיקה.",
    "say": "The designer chose the altitude and the shape. The inclination, sixty-three point four degrees, was chosen by physics.",
    "voice": [
-    0.15,
-    7.452
+    0.12,
+    7.382
    ],
    "cues": [
-    3.876,
-    7.188
+    3.045,
+    6.807
    ]
   },
   {
    "id": "d2",
-   "t": 137.35,
-   "d": 8.002,
+   "t": 107.633,
+   "d": 6.132,
    "cap": "כדור הארץ פחוס מעט בקטבים, והפחיסות מסובבת לאט כל אליפסה בתוך המישור.",
    "say": "The Earth is slightly flattened at the poles, and that flattening slowly turns every ellipse within its plane.",
    "voice": [
-    0.15,
-    7.452
+    0.047,
+    5.822
    ],
    "cues": [
-    1.806,
-    5.118
+    1.197,
+    3.959
    ]
   },
   {
    "id": "d3",
-   "t": 145.352,
-   "d": 10.072,
+   "t": 113.765,
+   "d": 7.82,
    "cap": "בנטייה של 50° האפוגיאה מגיעה אחרי שנה וחצי אל קו המשווה, ואחרי שלוש שנים אל הדרום.",
    "say": "At an inclination of fifty degrees, the apogee reaches the equator after a year and a half, and after three years, the south.",
    "voice": [
-    0.15,
-    9.522
+    0.053,
+    7.502
    ],
    "cues": [
-    1.806,
-    6.774,
-    8.016
+    1.015,
+    4.69,
+    5.965
    ]
   },
   {
    "id": "d4",
-   "t": 155.424,
-   "d": 8.816,
+   "t": 121.585,
+   "d": 7.432,
    "cap": "רק בנטייה אחת הסיבוב מתאפס: זו הנטייה הקריטית. היא לא תלויה בגובה ולא בצורה.",
    "say": "Only at one inclination does the turning stop: the critical inclination. It depends neither on altitude nor on shape.",
    "voice": [
-    0.15,
-    8.266
+    0.045,
+    6.582
    ],
    "cues": [
-    3.048,
-    3.876,
-    5.118
+    2.033,
+    2.745,
+    4.295
    ]
   },
   {
    "id": "T4",
-   "t": 164.24,
+   "t": 129.017,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 164.84,
-   "d": 8.002,
+   "t": 129.617,
+   "d": 6.983,
    "cap": "ומה המחיר? אנטנה שעוקבת, מרחק שמשתנה כל הזמן, וארבעה מעברים ביממה בחגורות הקרינה.",
    "say": "And the price? A tracking antenna, an ever-changing distance, and four crossings of the radiation belts a day.",
    "voice": [
-    0.15,
-    7.452
+    0.12,
+    6.67
    ],
    "cues": [
-    1.806,
-    3.048,
-    4.29
+    1.458,
+    2.895,
+    4.358
    ]
   },
   {
    "id": "e2",
-   "t": 172.842,
-   "d": 8.002,
+   "t": 136.6,
+   "d": 5.407,
    "cap": "ואם רוצים להתעכב מעל אזור אחד? בוחרים זמן מחזור של יממה כוכבית שלמה: מסלול טונדרה.",
    "say": "And to linger over just one region? Choose a period of a full sidereal day: the Tundra orbit.",
    "voice": [
-    0.15,
-    7.452
+    0.05,
+    5.099
    ],
    "cues": [
-    2.22,
-    5.532,
-    6.774
+    1.037,
+    3.262,
+    4.412
    ]
   },
   {
    "id": "e3",
-   "t": 180.844,
-   "d": 9.244,
+   "t": 142.007,
+   "d": 6.956,
    "cap": "אותה נטייה קריטית, והעקבה היא 8 לא סימטרי: כ-16 שעות ביממה הלוויין בלולאה הצפונית.",
    "say": "The same critical inclination, and the track is an asymmetric figure eight: about sixteen hours a day in the northern loop.",
    "voice": [
-    0.15,
-    8.694
+    0.055,
+    6.643
    ],
    "cues": [
-    0.978,
-    4.29,
-    5.532
+    0.555,
+    3.493,
+    4.63
    ]
   },
   {
    "id": "e4",
-   "t": 190.088,
-   "d": 9.644,
+   "t": 148.963,
+   "d": 8.399,
    "cap": "גם QZSS של יפן מציירת 8 כזה. מטוקיו לוויין נראה כמעט ישר מעל הראש, כשמונה שעות.",
    "say": "Japan's QZSS draws a figure eight like that too. From Tokyo, a satellite stays almost straight overhead for about eight hours.",
    "voice": [
-    0.15,
-    9.094
+    0.049,
+    7.549
    ],
    "cues": [
-    0.15,
-    0.978,
-    4.29,
-    6.774
+    0.049,
+    1.274,
+    3.474,
+    5.962
    ]
   },
   {
    "id": "T5",
-   "t": 199.732,
+   "t": 157.362,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 200.332,
-   "d": 3.862,
+   "t": 157.962,
+   "d": 2.292,
    "cap": "שלושה דברים לקחת מהנושא.",
    "say": "Three things to take away from this topic.",
    "voice": [
-    0.15,
-    3.312
+    0.12,
+    1.982
    ],
    "cues": []
   },
   {
    "id": "f2",
-   "t": 204.194,
-   "d": 9.244,
+   "t": 160.254,
+   "d": 6.411,
    "cap": "לוויין במסלול אליפטי נע לאט כשהוא רחוק, ולכן מבלה את רוב זמנו ליד האפוגיאה.",
    "say": "A satellite in an elliptical orbit moves slowly when it's far away, so it spends most of its time near apogee.",
    "voice": [
-    0.15,
-    8.694
+    0.053,
+    6.103
    ],
    "cues": [
-    3.048,
-    8.43
+    2.191,
+    5.59
    ]
   },
   {
    "id": "f3",
-   "t": 213.438,
-   "d": 10.486,
+   "t": 166.665,
+   "d": 8.215,
    "cap": "מסלול מולניה: חצי יממה כוכבית, ואפוגיאה מעל הצפון. הלוויין מתעכב אבל לא עומד, ולכן צריך שלושה.",
    "say": "The Molniya orbit: half a sidereal day, and an apogee over the north. The satellite lingers but doesn't stand still, so you need three.",
    "voice": [
-    0.15,
-    9.936
+    0.055,
+    7.892
    ],
    "cues": [
-    0.564,
-    6.36,
-    9.672
+    0.229,
+    5.217,
+    7.505
    ]
   },
   {
    "id": "f4",
-   "t": 223.924,
-   "d": 14.612,
+   "t": 174.88,
+   "d": 12.06,
    "cap": "הנטייה הקריטית היא 63.4°: רק בה האליפסה לא מסתובבת, והאפוגיאה נשארת בצפון. טונדרה ו-QZSS: אותו רעיון, עם זמן מחזור של יממה.",
    "say": "The critical inclination is sixty-three point four degrees: only there the ellipse doesn't turn, and the apogee stays in the north. Tundra and QZSS: the same idea, with a period of one day.",
    "voice": [
-    0.15,
-    14.062
+    0.04,
+    11.34
    ],
    "cues": [
-    0.564,
-    7.188,
-    8.844
+    0.227,
+    6.114,
+    7.377
    ]
   },
   {
    "id": "f5",
-   "t": 238.536,
-   "d": 13.742,
+   "t": 186.941,
+   "d": 11.078,
    "cap": "מ-40,000 ק״מ לא רואים פרטים. בנושא הבא חוזרים למטה, אל מסלול נמוך שעובר מעל כל כדור הארץ, ותמיד באותו אור.",
    "say": "From forty thousand kilometers you can't see details. Next, we go back down, to a low orbit that passes over the whole Earth, always in the same light.",
    "voice": [
-    0.15,
-    13.192
+    0.041,
+    9.028
    ],
    "cues": [
-    3.048,
-    5.118,
-    11.328
+    2.091,
+    4.266,
+    8.729
    ]
   },
   {
    "id": "END",
-   "t": 252.278,
+   "t": 198.019,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

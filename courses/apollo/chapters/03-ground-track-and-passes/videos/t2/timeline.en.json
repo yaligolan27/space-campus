@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 275.584,
+ "duration": 209.883,
  "rows": [
   {
    "id": "S0",
@@ -14,435 +14,435 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 9.544,
+   "d": 6.375,
    "cap": "סיכום קצר של הנושא השני: למה הלוויין לא חוזר מעל אותו מקום בהקפה הבאה?",
    "say": "A short summary of the second topic: why doesn't the satellite come back over the same place on its next lap?",
    "voice": [
-    0.15,
-    8.994
+    0.12,
+    5.757
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 10.544,
-   "d": 7.174,
+   "t": 7.375,
+   "d": 6.413,
    "cap": "מישור המסלול לא מחובר לקרקע. הוא קבוע, כמעט לגמרי, ביחס לכוכבים.",
    "say": "The orbital plane isn't attached to the ground. It's fixed, almost completely, relative to the stars.",
    "voice": [
-    0.15,
-    6.624
+    0.045,
+    6.095
    ],
    "cues": [
-    3.876
+    2.97
    ]
   },
   {
    "id": "a2",
-   "t": 17.718,
-   "d": 8.83,
+   "t": 13.788,
+   "d": 6.709,
    "cap": "מנקודה קבועה בחלל רואים את זה היטב: טבעת המסלול עומדת במקום, והיבשות נעות מתחתיה, מזרחה.",
    "say": "From a fixed point in space it's clear: the orbit ring stays put, and the continents slide beneath it, eastward.",
    "voice": [
-    0.15,
-    8.28
+    0.044,
+    6.394
    ],
    "cues": [
-    4.29,
-    6.36
+    2.782,
+    4.119
    ]
   },
   {
    "id": "a3",
-   "t": 26.548,
-   "d": 10.486,
+   "t": 20.497,
+   "d": 7.397,
    "cap": "אחרי הקפה אחת הלוויין חזר בדיוק לאותה נקודה בחלל. אבל הקרקע שהייתה שם קודם כבר התרחקה מזרחה.",
    "say": "After one lap, the satellite is back at exactly the same point in space. But the ground that was there has moved on, eastward.",
    "voice": [
-    0.15,
-    9.936
+    0.048,
+    7.073
    ],
    "cues": [
-    2.634,
-    5.946
+    1.96,
+    4.66
    ]
   },
   {
    "id": "a4",
-   "t": 37.034,
-   "d": 4.162,
+   "t": 27.894,
+   "d": 3.286,
    "cap": "מתחתיו נמצאת עכשיו קרקע אחרת, מערבית יותר.",
    "say": "Below it now is different ground, farther west.",
    "voice": [
-    0.15,
-    3.612
+    0.039,
+    2.676
    ],
    "cues": [
-    2.634
+    2.001
    ]
   },
   {
    "id": "a5",
-   "t": 41.196,
-   "d": 8.83,
+   "t": 31.18,
+   "d": 6.24,
    "cap": "המפה מחוברת לקרקע, ולכן עליה הכול נראה הפוך: היבשות עומדות, והעקבה היא שזזה.",
    "say": "A map is tied to the ground, so it shows the reverse: the continents stand still, and the track moves.",
    "voice": [
-    0.15,
-    8.28
+    0.053,
+    5.79
    ],
    "cues": [
-    5.532,
-    7.602
+    3.402,
+    5.052
    ]
   },
   {
    "id": "a6",
-   "t": 50.026,
-   "d": 6.746,
+   "t": 37.42,
+   "d": 4.824,
    "cap": "כל הקפה משרטטת עקבה מערבית לקודמת. זו הזזת העקבה מערבה.",
    "say": "Each lap draws a track west of the last. That's the track's westward shift.",
    "voice": [
-    0.15,
-    6.196
+    0.12,
+    4.108
    ],
    "cues": [
-    2.22,
-    5.118
+    1.37,
+    3.295
    ]
   },
   {
    "id": "a7",
-   "t": 56.772,
-   "d": 11.314,
+   "t": 42.244,
+   "d": 8.231,
    "cap": "זה כמו עט שנע הלוך וחזור, תמיד על אותו קו, מעל תקליט מסתובב. על התקליט מצטייר בכל פעם קו חדש.",
    "say": "It's like a pen moving back and forth, always along the same line, above a spinning record. On the record, each stroke leaves a new line.",
    "voice": [
-    0.15,
-    10.764
+    0.046,
+    7.921
    ],
    "cues": [
-    1.392,
-    6.774,
-    10.086
+    0.508,
+    4.809,
+    7.346
    ]
   },
   {
    "id": "a8",
-   "t": 68.086,
-   "d": 7.674,
+   "t": 50.476,
+   "d": 5.626,
    "cap": "כדור הארץ מסתובב תמיד מזרחה, ולכן העקבה נופלת תמיד מערבה, בכל מסלול.",
    "say": "The Earth always turns east, so the track always falls to the west, in every orbit.",
    "voice": [
-    0.15,
-    7.124
+    0.052,
+    4.676
    ],
    "cues": [
-    1.806,
-    5.118
+    1.302,
+    3.302
    ]
   },
   {
    "id": "T1",
-   "t": 75.76,
+   "t": 56.102,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 76.36,
-   "d": 5.932,
+   "t": 56.702,
+   "d": 4.423,
    "cap": "כמה מערבה? בדיוק כמו הזווית שכדור הארץ הספיק להסתובב בזמן הקפה אחת.",
    "say": "How far west? By exactly the angle the Earth turns during one lap.",
    "voice": [
-    0.15,
-    5.382
+    0.12,
+    4.108
    ],
    "cues": [
-    2.634
+    2.207
    ]
   },
   {
    "id": "b2",
-   "t": 82.292,
-   "d": 8.83,
+   "t": 61.125,
+   "d": 7.809,
    "cap": "לכן צריך שני מספרים. הראשון הוא זמן המחזור של הלוויין: בתחנת החלל, 92.8 דקות.",
    "say": "So we need two numbers. The first is the satellite's orbital period: for the space station, ninety-two point eight minutes.",
    "voice": [
-    0.15,
-    8.28
+    0.047,
+    7.359
    ],
    "cues": [
-    4.29,
-    6.774
+    3.31,
+    5.897
    ]
   },
   {
    "id": "b3",
-   "t": 91.122,
-   "d": 11.314,
+   "t": 68.934,
+   "d": 8.738,
    "cap": "השני הוא הזמן של סיבוב אחד של כדור הארץ ביחס לכוכבים: 23 שעות, 56 דקות ו-4 שניות. זו יממה כוכבית.",
    "say": "The second is the time of one turn of the Earth relative to the stars: twenty-three hours, fifty-six minutes and four seconds. That's a sidereal day.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    8.42
    ],
    "cues": [
-    6.36,
-    10.086
+    3.757,
+    7.52
    ]
   },
   {
    "id": "b4",
-   "t": 102.436,
-   "d": 11.728,
+   "t": 77.672,
+   "d": 7.629,
    "cap": "24 שעות הן הזמן עד שהשמש חוזרת לאותו מקום בשמיים. בזמן הזה כדור הארץ מסתובב קצת יותר מסיבוב אחד.",
    "say": "Twenty-four hours is the time until the Sun returns to the same place in the sky. In that time, the Earth turns a little more than once.",
    "voice": [
-    0.15,
-    11.178
+    0.044,
+    7.319
    ],
    "cues": [
-    3.048,
-    9.672
+    1.857,
+    6.22
    ]
   },
   {
    "id": "b5",
-   "t": 114.164,
-   "d": 8.302,
+   "t": 85.301,
+   "d": 6.313,
    "cap": "ההזזה היא החלק של היממה הכוכבית שההקפה תופסת, כפול 360 מעלות.",
    "say": "The shift is the fraction of the sidereal day that one lap takes, times three hundred sixty degrees.",
    "voice": [
-    0.15,
-    7.752
+    0.053,
+    5.69
    ],
    "cues": [
-    1.806,
-    5.532
+    0.853,
+    3.803
    ]
   },
   {
    "id": "b6",
-   "t": 122.466,
-   "d": 10.786,
+   "t": 91.614,
+   "d": 9.465,
    "cap": "בתחנת החלל: 23.3 מעלות. על קו המשווה אלה כ-2,600 ק״מ, בערך המרחק מתל אביב למילאנו.",
    "say": "For the space station: twenty-three point three degrees. On the equator, that's about twenty-six hundred kilometers, roughly the distance from Tel Aviv to Milan.",
    "voice": [
-    0.15,
-    10.236
+    0.04,
+    8.715
    ],
    "cues": [
-    1.806,
-    5.532,
-    8.43
+    1.441,
+    4.866,
+    7.64
    ]
   },
   {
    "id": "b7",
-   "t": 133.252,
-   "d": 8.416,
+   "t": 101.079,
+   "d": 7.632,
    "cap": "מסלול גבוה יותר, הקפה ארוכה יותר, הזזה גדולה יותר. בכל המסלולים הנמוכים היא בין 22 ל-32 מעלות.",
    "say": "A higher orbit, a longer lap, a bigger shift. In all low orbits, it's between twenty-two and thirty-two degrees.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    7.32
    ],
    "cues": [
-    0.564,
-    4.29
+    0.283,
+    3.757
    ]
   },
   {
    "id": "b8",
-   "t": 141.668,
-   "d": 12.228,
+   "t": 108.711,
+   "d": 8.65,
    "cap": "וגם מישור המסלול עצמו נודד לאט. בתחנת החלל זה מוסיף כשליש מעלה בכל הקפה. נחזור לזה בנושא 5.",
    "say": "And the orbital plane itself drifts slowly. For the space station that adds about a third of a degree per lap. More on that in topic five.",
    "voice": [
-    0.15,
-    11.678
+    0.05,
+    7.7
    ],
    "cues": [
-    2.22,
-    5.532
+    1.488,
+    4.088
    ]
   },
   {
    "id": "T2",
-   "t": 153.896,
+   "t": 117.361,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 154.496,
-   "d": 13.384,
+   "t": 117.961,
+   "d": 10.365,
    "cap": "וכמה הקפות ביממה? 1,440 דקות חלקי 92.8: 15.5 הקפות. אחרי יממה, העקבה פרושה סביב כל כדור הארץ.",
    "say": "And how many laps a day? Fourteen hundred forty minutes divided by ninety-two point eight: fifteen and a half laps. After a day, the track is spread around the whole Earth.",
    "voice": [
-    0.15,
-    12.834
+    0.12,
+    10.058
    ],
    "cues": [
-    2.634,
-    6.36,
-    10.086
+    1.595,
+    5.282,
+    8.207
    ]
   },
   {
    "id": "c2",
-   "t": 167.88,
-   "d": 10.372,
+   "t": 128.326,
+   "d": 6.805,
    "cap": "למחרת היא נופלת בתוך הרווחים, כי 15.5 אינו מספר שלם. הרשת מצטופפת מיום ליום.",
    "say": "The next day it falls in the gaps, since fifteen and a half isn't a whole number. The net grows denser every day.",
    "voice": [
-    0.15,
-    9.822
+    0.055,
+    6.055
    ],
    "cues": [
-    2.22,
-    7.602
+    1.055,
+    4.73
    ]
   },
   {
    "id": "c3",
-   "t": 178.252,
-   "d": 13.384,
+   "t": 135.131,
+   "d": 10.867,
    "cap": "לוויין GPS, בגובה 20,200 ק״מ, משלים בדיוק שתי הקפות ביממה כוכבית. ההזזה שלו היא חצי סיבוב, ולכן הוא חוזר על אותה עקבה בכל יום.",
    "say": "A GPS satellite, at twenty thousand two hundred kilometers, completes exactly two laps in a sidereal day. Its shift is half a turn, so it repeats the same track every day.",
    "voice": [
-    0.15,
-    12.834
+    0.12,
+    10.557
    ],
    "cues": [
-    0.564,
-    5.118,
-    8.43,
-    10.5
+    0.307,
+    5.27,
+    7.658,
+    8.858
    ]
   },
   {
    "id": "c4",
-   "t": 191.636,
-   "d": 12.028,
+   "t": 145.998,
+   "d": 9.627,
    "cap": "לוויין גאוסטציונרי משלים הקפה אחת ביממה כוכבית, מעל קו המשווה. הוא נע בדיוק בקצב של הקרקע, והעקבה שלו היא נקודה אחת.",
    "say": "A geostationary satellite completes one lap in a sidereal day, above the equator. It keeps exact pace with the ground, and its track is a single point.",
    "voice": [
-    0.15,
-    11.478
+    0.053,
+    9.016
    ],
    "cues": [
-    0.564,
-    6.774,
-    10.5
+    0.228,
+    6.203,
+    8.29
    ]
   },
   {
    "id": "c5",
-   "t": 203.664,
-   "d": 9.244,
+   "t": 155.626,
+   "d": 6.38,
    "cap": "והכלל: כשמספר שלם של הקפות נכנס בדיוק במספר שלם של ימים, העקבה חוזרת על עצמה.",
    "say": "And the rule: when a whole number of laps fits exactly into a whole number of days, the track repeats itself.",
    "voice": [
-    0.15,
-    8.694
+    0.05,
+    6.063
    ],
    "cues": [
-    3.462,
-    6.774,
-    8.016
+    1.837,
+    4.113,
+    5.188
    ]
   },
   {
    "id": "c6",
-   "t": 212.908,
-   "d": 7.674,
+   "t": 162.005,
+   "d": 7.146,
    "cap": "לוויין הצילום סנטינל 2, למשל, משלים 143 הקפות ב-10 ימים בדיוק.",
    "say": "The imaging satellite Sentinel two, for example, completes one hundred forty-three laps in exactly ten days.",
    "voice": [
-    0.15,
-    7.124
+    0.046,
+    6.196
    ],
    "cues": [
-    3.462
+    3.234
    ]
   },
   {
    "id": "T3",
-   "t": 220.582,
+   "t": 169.151,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 221.182,
-   "d": 3.862,
+   "t": 169.751,
+   "d": 2.291,
    "cap": "שלושה דברים לקחת מהנושא.",
    "say": "Three things to take away from this topic.",
    "voice": [
-    0.15,
-    3.312
+    0.12,
+    1.982
    ],
    "cues": []
   },
   {
    "id": "d2",
-   "t": 225.044,
-   "d": 11.728,
+   "t": 172.042,
+   "d": 7.94,
    "cap": "מישור המסלול כמעט קבוע ביחס לכוכבים, וכדור הארץ מסתובב מתחתיו מזרחה. לכן כל הקפה משרטטת עקבה מערבית לקודמת.",
    "say": "The orbital plane is almost fixed relative to the stars, and the Earth turns east beneath it. So each lap draws a track west of the last.",
    "voice": [
-    0.15,
-    11.178
+    0.054,
+    7.629
    ],
    "cues": []
   },
   {
    "id": "d3",
-   "t": 236.772,
-   "d": 10.072,
+   "t": 179.982,
+   "d": 8.983,
    "cap": "ההזזה היא 360 מעלות, כפול זמן המחזור, חלקי היממה הכוכבית. בתחנת החלל: 23.3 מעלות.",
    "say": "The shift is three hundred sixty degrees, times the period, divided by the sidereal day. For the space station: twenty-three point three degrees.",
    "voice": [
-    0.15,
-    9.522
+    0.051,
+    8.664
    ],
    "cues": []
   },
   {
    "id": "d4",
-   "t": 246.844,
-   "d": 12.542,
+   "t": 188.965,
+   "d": 8.943,
    "cap": "לוויין נמוך משלים 14 עד 16 הקפות ביממה. וכשמספר שלם של הקפות נכנס במספר שלם של ימים, העקבה חוזרת על עצמה.",
    "say": "A low satellite completes fourteen to sixteen laps a day. And when a whole number of laps fits into a whole number of days, the track repeats itself.",
    "voice": [
-    0.15,
-    11.992
+    0.044,
+    8.231
    ],
    "cues": []
   },
   {
    "id": "d5",
-   "t": 259.386,
-   "d": 15.398,
+   "t": 197.908,
+   "d": 11.175,
    "cap": "עכשיו ידוע מעל מה הלוויין עובר. אבל כמה רחוק הוא רואה, ומאיזה מרחק רואים אותו? זה הנושא הבא: תחום הכיסוי וזווית ההגבהה.",
    "say": "Now we know what the satellite passes over. But how far does it see, and from how far can you see it? That's the next topic: the footprint and the elevation angle.",
    "voice": [
-    0.15,
-    14.848
+    0.051,
+    9.125
    ],
    "cues": [
-    3.462,
-    10.086
+    2.701,
+    6.225
    ]
   },
   {
    "id": "END",
-   "t": 274.784,
+   "t": 209.083,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

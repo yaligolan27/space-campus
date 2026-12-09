@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 253.856,
+ "duration": 202.782,
  "rows": [
   {
    "id": "S0",
@@ -14,464 +14,464 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 8.302,
+   "d": 5.318,
    "cap": "סיכום קצר של הנושא השני: איך גורמים ללוויין לעמוד במקום בשמיים?",
    "say": "A short summary of the second topic: how do you make a satellite stand still in the sky?",
    "voice": [
-    0.15,
-    7.752
+    0.12,
+    4.708
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 9.302,
-   "d": 7.588,
+   "t": 6.318,
+   "d": 4.872,
    "cap": "מסתכלים על כדור הארץ מעל הקוטב הצפוני. הוא מסתובב, ואיתו תחנת קרקע.",
    "say": "Look at the Earth from above the North Pole. It turns, carrying a ground station with it.",
    "voice": [
-    0.15,
-    7.038
+    0.052,
+    4.552
    ],
    "cues": [
-    4.29,
-    5.532
+    2.477,
+    3.59
    ]
   },
   {
    "id": "a2",
-   "t": 16.89,
-   "d": 11.314,
+   "t": 11.19,
+   "d": 8.891,
    "cap": "לוויין במסלול מעגלי מעל קו המשווה מקיף באותו כיוון. בגובה 20,200 ק״מ הוא מהיר מהתחנה, ועוקף אותה.",
    "say": "A satellite in a circular orbit above the equator goes around the same way. At twenty thousand two hundred kilometers it's faster, and overtakes the station.",
    "voice": [
-    0.15,
-    10.764
+    0.042,
+    8.58
    ],
    "cues": [
-    1.806,
-    6.36,
-    9.672
+    0.93,
+    4.555,
+    7.517
    ]
   },
   {
    "id": "a3",
-   "t": 28.204,
-   "d": 5.932,
+   "t": 20.08,
+   "d": 4.264,
    "cap": "מעלים אותו. ההקפה מתארכת, והוא מקדים פחות ופחות.",
    "say": "Raise it. The lap gets longer, and it pulls ahead less and less.",
    "voice": [
-    0.15,
-    5.382
+    0.052,
+    3.953
    ],
    "cues": [
-    0.15,
-    4.29
+    0.052,
+    3.028
    ]
   },
   {
    "id": "a4",
-   "t": 34.136,
-   "d": 11.614,
+   "t": 24.345,
+   "d": 9.5,
    "cap": "בגובה 35,786 ק״מ הוא לא מקדים ולא מפגר: ההקפה שלו נמשכת בדיוק כמו סיבוב אחד של כדור הארץ.",
    "say": "At thirty-five thousand seven hundred eighty-six kilometers it neither pulls ahead nor falls behind: its lap takes exactly as long as one turn of the Earth.",
    "voice": [
-    0.15,
-    11.064
+    0.05,
+    8.75
    ],
    "cues": [
-    0.564,
-    5.118,
-    7.188
+    0.263,
+    4.513,
+    6.5
    ]
   },
   {
    "id": "a5",
-   "t": 45.75,
-   "d": 5.518,
+   "t": 33.845,
+   "d": 4.236,
    "cap": "מהקרקע הוא נראה תלוי במקום. זה מסלול גאוסטציונרי.",
    "say": "From the ground it seems to hang still. That's a geostationary orbit.",
    "voice": [
-    0.15,
-    4.968
+    0.12,
+    3.92
    ],
    "cues": [
-    2.634,
-    4.29
+    1.245,
+    2.558
    ]
   },
   {
    "id": "a6",
-   "t": 51.268,
-   "d": 10.486,
+   "t": 38.081,
+   "d": 7.473,
    "cap": "אבל הוא לא עומד. הוא נע ב-3.07 ק״מ בשנייה, ורק נראה עומד, כי אנחנו מסתובבים איתו.",
    "say": "But it isn't standing still. It moves at three point zero seven kilometers per second, and only seems still because we turn with it.",
    "voice": [
-    0.15,
-    9.936
+    0.047,
+    7.159
    ],
    "cues": [
-    1.392,
-    3.462,
-    8.844
+    0.559,
+    2.234,
+    6.559
    ]
   },
   {
    "id": "a7",
-   "t": 61.754,
-   "d": 9.244,
+   "t": 45.553,
+   "d": 8.076,
    "cap": "וזמן המחזור אינו 24 שעות, אלא 23 שעות ו-56 דקות: יממה כוכבית, סיבוב אחד ביחס לכוכבים.",
    "say": "And the period isn't twenty-four hours, but twenty-three hours and fifty-six minutes: a sidereal day, one turn relative to the stars.",
    "voice": [
-    0.15,
-    8.694
+    0.05,
+    7.762
    ],
    "cues": [
-    1.806,
-    5.532,
-    8.43
+    0.974,
+    4.975,
+    7.237
    ]
   },
   {
    "id": "a8",
-   "t": 70.998,
-   "d": 7.574,
+   "t": 53.63,
+   "d": 4.797,
    "cap": "ארבע הדקות החסרות נובעות מהתנועה סביב השמש: כמעלה ביום.",
    "say": "The four missing minutes come from our motion around the Sun: about one degree a day.",
    "voice": [
-    0.15,
-    7.024
+    0.047,
+    3.947
    ],
    "cues": [
-    4.29,
-    4.704
+    2.223,
+    2.935
    ]
   },
   {
    "id": "T1",
-   "t": 78.572,
+   "t": 58.427,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 79.172,
-   "d": 8.002,
+   "t": 59.027,
+   "d": 6.617,
    "cap": "יממה כוכבית הכרחית, אבל לא מספיקה. ננסה להזיז את הלוויין צפונה, שיעמוד מעל ישראל.",
    "say": "A sidereal day is necessary, but not enough. Let's try moving the satellite north, to stand above Israel.",
    "voice": [
-    0.15,
-    7.452
+    0.12,
+    6.307
    ],
    "cues": [
-    1.806,
-    5.532,
-    7.188
+    1.282,
+    4.67,
+    5.87
    ]
   },
   {
    "id": "b2",
-   "t": 87.174,
-   "d": 10.9,
+   "t": 65.644,
+   "d": 9.408,
    "cap": "מוסיפים נטייה, והנקודה נפתחת לספרה 8: הלוויין עובר מעל ישראל רק לרגע, יורד אל מעבר לקו המשווה, וחוזר.",
    "say": "Add inclination, and the point opens into a figure eight: the satellite passes over Israel only for a moment, drops beyond the equator, and returns.",
    "voice": [
-    0.15,
-    10.35
+    0.053,
+    9.091
    ],
    "cues": [
-    0.564,
-    6.36,
-    8.016,
-    10.086
+    0.303,
+    5.516,
+    6.715,
+    8.465
    ]
   },
   {
    "id": "b3",
-   "t": 98.074,
-   "d": 10.372,
+   "t": 75.052,
+   "d": 7.759,
    "cap": "מישור המסלול עובר תמיד במרכז כדור הארץ. לכן חצי מהזמן הלוויין מצפון לקו המשווה, וחצי מדרום לו.",
    "say": "The orbital plane always passes through the Earth's center. So the satellite spends half its time north of the equator, and half south.",
    "voice": [
-    0.15,
-    9.822
+    0.045,
+    7.145
    ],
    "cues": [
-    3.462,
-    6.774,
-    9.258
+    2.57,
+    5.057,
+    6.632
    ]
   },
   {
    "id": "b4",
-   "t": 108.446,
-   "d": 9.658,
+   "t": 82.811,
+   "d": 8.289,
    "cap": "גם הצורה חשובה: במסלול אליפטי הלוויין מקדים ליד הפריגיאה ומפגר ליד האפוגיאה, ומתנדנד מזרחה ומערבה.",
    "say": "Shape matters too: in an elliptical orbit the satellite pulls ahead near perigee and falls behind near apogee, swinging east and west.",
    "voice": [
-    0.15,
-    9.108
+    0.048,
+    7.974
    ],
    "cues": [
-    2.22,
-    3.876,
-    5.946,
-    7.602
+    1.686,
+    3.161,
+    4.824,
+    6.661
    ]
   },
   {
    "id": "b5",
-   "t": 118.104,
-   "d": 6.346,
+   "t": 91.1,
+   "d": 5.54,
    "cap": "לכן יש שני שמות. גאוסינכרוני: כל מסלול שזמן המחזור שלו יממה כוכבית.",
    "say": "So there are two names. Geosynchronous: any orbit whose period is one sidereal day.",
    "voice": [
-    0.15,
-    5.796
+    0.047,
+    5.222
    ],
    "cues": [
-    2.22
+    1.572
    ]
   },
   {
    "id": "b6",
-   "t": 124.45,
-   "d": 8.916,
+   "t": 96.639,
+   "d": 9.333,
    "cap": "גאוסטציונרי: ה-8 מתכווץ לנקודה. שלושה תנאים יחד: יממה כוכבית, מסלול מעגלי, ונטייה אפס.",
    "say": "Geostationary: the eight shrinks to a point. Three conditions together: a sidereal day, a circular orbit, and zero inclination.",
    "voice": [
-    0.15,
-    8.366
+    0.045,
+    8.383
    ],
    "cues": [
-    0.15,
-    1.392,
-    4.704,
-    5.946,
-    7.188
+    0.045,
+    1.746,
+    4.746,
+    6.02,
+    7.333
    ]
   },
   {
    "id": "T2",
-   "t": 133.366,
+   "t": 105.972,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 133.966,
-   "d": 9.658,
+   "t": 106.572,
+   "d": 6.45,
    "cap": "מה רואים משם? 42% מכדור הארץ. אבל לא מכל מקום רואים אותו באותה זווית מעל האופק.",
    "say": "What does it see? Forty-two percent of the Earth. But not every place sees it at the same angle above the horizon.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    6.132
    ],
    "cues": [
-    1.806,
-    7.602
+    1.27,
+    4.858
    ]
   },
   {
    "id": "c2",
-   "t": 143.624,
-   "d": 8.002,
+   "t": 113.022,
+   "d": 6.472,
    "cap": "מישראל הוא נראה 53° מעל האופק, גבוה בדרום. לכן הצלחות אצלנו פונות דרומה.",
    "say": "From Israel it's fifty-three degrees above the horizon, high in the south. That's why dishes here face south.",
    "voice": [
-    0.15,
-    7.452
+    0.045,
+    6.158
    ],
    "cues": [
-    1.392,
-    5.946
+    0.895,
+    4.857
    ]
   },
   {
    "id": "c3",
-   "t": 151.626,
-   "d": 9.658,
+   "t": 119.494,
+   "d": 8.5,
    "cap": "מזיזים את התחנה צפונה, והלוויין שוקע אל האופק: 22° בקו רוחב 60, ו-11° בקו רוחב 70.",
    "say": "Move the station north, and the satellite sinks toward the horizon: twenty-two degrees at latitude sixty, and eleven degrees at latitude seventy.",
    "voice": [
-    0.15,
-    9.108
+    0.048,
+    8.186
    ],
    "cues": [
-    1.392,
-    4.704,
-    7.188
+    0.86,
+    3.786,
+    6.286
    ]
   },
   {
    "id": "c4",
-   "t": 161.284,
-   "d": 4.162,
+   "t": 127.994,
+   "d": 3.646,
    "cap": "ומעבר לקו רוחב 81, הוא מתחת לאופק.",
    "say": "And beyond latitude eighty-one, it's below the horizon.",
    "voice": [
-    0.15,
-    3.612
+    0.048,
+    2.985
    ],
    "cues": [
-    1.392
+    1.136
    ]
   },
   {
    "id": "c5",
-   "t": 165.446,
-   "d": 11.3,
+   "t": 131.64,
+   "d": 8.589,
    "cap": "שלושה לוויינים מכסים 98% מכדור הארץ. שתי כיפות סביב הקטבים נשארות בחוץ, ולוויינים נוספים מעל קו המשווה לא יכסו אותן.",
    "say": "Three satellites cover ninety-eight percent of the Earth. Two caps around the poles are left out, and more satellites above the equator won't cover them.",
    "voice": [
-    0.15,
-    10.75
+    0.002,
+    7.739
    ],
    "cues": [
-    0.15,
-    5.118,
-    7.188
+    0.002,
+    3.94,
+    5.339
    ]
   },
   {
    "id": "T3",
-   "t": 176.746,
+   "t": 140.229,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 177.346,
-   "d": 8.416,
+   "t": 140.829,
+   "d": 6.995,
    "cap": "לכל זה יש כתובת אחת: מעגל יחיד מעל קו המשווה, חגורת GEO. כל המדינות חולקות אותו.",
    "say": "All of this has one address: a single circle above the equator, the geostationary belt. Every country shares it.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    6.683
    ],
    "cues": [
-    3.462,
-    5.532
+    2.232,
+    3.945
    ]
   },
   {
    "id": "d2",
-   "t": 185.762,
-   "d": 12.556,
+   "t": 147.824,
+   "d": 10.075,
    "cap": "בסוף 2026 פעלו בו כ-580 לוויינים. כל אחד מקבל נקודת שמיים: עמדה מעל קו אורך מסוים, ותדרים לשדר בהם.",
    "say": "At the end of twenty twenty-six it held about five hundred eighty active satellites. Each gets an orbital slot: a position above one longitude, and frequencies to transmit on.",
    "voice": [
-    0.15,
-    12.006
+    0.05,
+    9.763
    ],
    "cues": [
-    3.462,
-    7.602,
-    9.672,
-    10.5
+    1.787,
+    5.475,
+    7.213,
+    8.162
    ]
   },
   {
    "id": "d3",
-   "t": 198.318,
-   "d": 5.504,
+   "t": 157.899,
+   "d": 5.388,
    "cap": "את העמדות והתדרים מתאם איגוד הטלקומוניקציה הבין-לאומי.",
    "say": "The slots and frequencies are coordinated by the International Telecommunication Union.",
    "voice": [
-    0.15,
-    4.954
+    0.05,
+    4.538
    ],
    "cues": [
-    2.22
+    1.563
    ]
   },
   {
    "id": "T4",
-   "t": 203.822,
+   "t": 163.287,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 204.422,
-   "d": 3.862,
+   "t": 163.887,
+   "d": 2.296,
    "cap": "שלושה דברים לקחת מהנושא.",
    "say": "Three things to take away from this topic.",
    "voice": [
-    0.15,
-    3.312
+    0.12,
+    1.982
    ],
    "cues": []
   },
   {
    "id": "e2",
-   "t": 208.284,
-   "d": 9.244,
+   "t": 166.183,
+   "d": 7.936,
    "cap": "בגובה של כמעט 36,000 ק״מ ההקפה נמשכת יממה כוכבית. הלוויין נע מהר, ורק נראה עומד.",
    "say": "At almost thirty-six thousand kilometers, a lap takes one sidereal day. The satellite moves fast, and only seems to stand still.",
    "voice": [
-    0.15,
-    8.694
+    0.049,
+    7.624
    ],
    "cues": [
-    3.876,
-    5.532
+    3.224,
+    5.124
    ]
   },
   {
    "id": "e3",
-   "t": 217.528,
-   "d": 10.486,
+   "t": 174.119,
+   "d": 10.395,
    "cap": "גאוסינכרוני: זמן מחזור של יממה כוכבית. גאוסטציונרי: גם מעגלי וגם בנטייה אפס, ולכן אפשר לעמוד רק מעל קו המשווה.",
    "say": "Geosynchronous: a period of one sidereal day. Geostationary: also circular and at zero inclination, so a satellite can stand still only above the equator.",
    "voice": [
-    0.15,
-    9.936
+    0.05,
+    10.075
    ],
    "cues": [
-    0.15,
-    3.048,
-    9.672
+    0.05,
+    3.263,
+    9.563
    ]
   },
   {
    "id": "e4",
-   "t": 228.014,
-   "d": 11.714,
+   "t": 184.514,
+   "d": 8.129,
    "cap": "משם רואים 42% מכדור הארץ, אבל ככל שמצפינים הלוויין נמוך יותר בשמיים, ומעבר לקו רוחב 81 הוא לא נראה.",
    "say": "From there it sees forty-two percent of the Earth, but farther north it sits lower in the sky, and beyond latitude eighty-one it's out of sight.",
    "voice": [
-    0.15,
-    11.164
+    0.043,
+    7.418
    ],
    "cues": [
-    1.806,
-    4.704,
-    8.844
+    0.855,
+    3.193,
+    6.181
    ]
   },
   {
    "id": "e5",
-   "t": 239.728,
-   "d": 13.328,
+   "t": 192.643,
+   "d": 9.339,
    "cap": "הצפון הרחוק נשאר בלי שירות. בנושא הבא נוותר על העמידה, ונחפש לוויין שמתעכב שעות מעל הצפון.",
    "say": "The far north gets no service. In the next topic we give up standing still, and look for a satellite that lingers for hours over the north.",
    "voice": [
-    0.15,
-    12.778
+    0.051,
+    7.289
    ],
    "cues": [
-    0.978,
-    4.704,
-    8.844
+    0.464,
+    3.064,
+    5.714
    ]
   },
   {
    "id": "END",
-   "t": 253.056,
+   "t": 201.982,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

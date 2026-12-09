@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 229.788,
+ "duration": 178.965,
  "rows": [
   {
    "id": "S0",
@@ -14,460 +14,460 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 4.576,
+   "d": 2.978,
    "cap": "כל הפרק השני, בשורה אחת של מספרים.",
    "say": "All of chapter two, in one line of numbers.",
    "voice": [
-    0.15,
-    4.026
+    0.12,
+    2.37
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 5.776,
-   "d": 9.244,
+   "t": 4.178,
+   "d": 5.828,
    "cap": "זו השורה שפתחה את הפרק, והשאלה שלו: איך מתארים מסלול שלם בשישה מספרים?",
    "say": "This is the line that opened the chapter, and its question: how do you describe a whole orbit in six numbers?",
    "voice": [
-    0.15,
-    8.694
+    0.054,
+    5.517
    ],
    "cues": [
-    1.392,
-    4.704
+    0.517,
+    3.292
    ]
   },
   {
    "id": "a2",
-   "t": 15.02,
-   "d": 5.932,
+   "t": 10.006,
+   "d": 4.375,
    "cap": "התשובה: שואלים ארבע שאלות, ועונים על כל אחת במספר אחד או בשניים.",
    "say": "The answer: ask four questions, and answer each with one number or two.",
    "voice": [
-    0.15,
-    5.382
+    0.051,
+    4.064
    ],
    "cues": [
-    1.392,
-    3.876
+    1.276,
+    2.989
    ]
   },
   {
    "id": "a2b",
-   "t": 20.952,
-   "d": 7.174,
+   "t": 14.381,
+   "d": 5.175,
    "cap": "מה הגודל והצורה, באיזה מישור, לאן האליפסה פונה, ואיפה הלוויין.",
    "say": "What size and shape, in which plane, where the ellipse points, and where the satellite is.",
    "voice": [
-    0.15,
-    6.624
+    0.051,
+    4.864
    ],
    "cues": [
-    0.564,
-    2.634,
-    3.048,
-    5.118
+    0.276,
+    1.776,
+    2.439,
+    3.839
    ]
   },
   {
    "id": "a3",
-   "t": 28.126,
-   "d": 5.09,
+   "t": 19.555,
+   "d": 3.09,
    "cap": "קוראים את השורה, ובונים ממנה את המסלול.",
    "say": "We read the line, and build the orbit from it.",
    "voice": [
-    0.15,
-    4.54
+    0.052,
+    2.24
    ],
    "cues": [
-    2.22
+    1.24
    ]
   },
   {
    "id": "T1",
-   "t": 33.216,
+   "t": 22.645,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 33.816,
-   "d": 8.83,
+   "t": 23.245,
+   "d": 6.47,
    "cap": "שאלה ראשונה: מה הגודל והצורה? מסלול סגור הוא אליפסה, וכדור הארץ נמצא באחד המוקדים שלה.",
    "say": "First question: what size and shape? A closed orbit is an ellipse, with the Earth at one of its foci.",
    "voice": [
-    0.15,
-    8.28
+    0.12,
+    6.02
    ],
    "cues": [
-    1.392,
-    4.704,
-    6.774
+    1.37,
+    3.771,
+    5.108
    ]
   },
   {
    "id": "b2",
-   "t": 42.646,
-   "d": 9.658,
+   "t": 29.715,
+   "d": 6.757,
    "cap": "הגודל מסתתר במספר האחרון: 14.12 הקפות ביממה. כלומר הקפה אחת ב-102 דקות.",
    "say": "The size hides in the last number: fourteen point one two laps per day. That's one lap in one hundred two minutes.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    6.445
    ],
    "cues": [
-    2.22,
-    5.946
+    1.082,
+    4.395
    ]
   },
   {
    "id": "b3",
-   "t": 52.304,
-   "d": 7.474,
+   "t": 36.472,
+   "d": 7.223,
    "cap": "לפי החוק השלישי של קפלר, זמן המחזור קובע את חצי הציר הראשי: 7,232 ק״מ.",
    "say": "By Kepler's third law, the period sets the semi-major axis: seven thousand two hundred thirty-two kilometers.",
    "voice": [
-    0.15,
-    6.924
+    0.05,
+    6.613
    ],
    "cues": [
-    0.978,
-    4.29
+    0.763,
+    4.101
    ]
   },
   {
    "id": "b4",
-   "t": 59.778,
-   "d": 9.658,
+   "t": 43.696,
+   "d": 8.406,
    "cap": "הצורה: אקסצנטריות קטנה מאלפית. המוקד רחוק מהמרכז רק כ-6 ק״מ, והמסלול כמעט מעגל.",
    "say": "The shape: an eccentricity under one thousandth. The focus is only about six kilometers off-center, and the orbit is almost a circle.",
    "voice": [
-    0.15,
-    9.108
+    0.052,
+    8.089
    ],
    "cues": [
-    1.392,
-    3.462,
-    8.844
+    1.039,
+    3.252,
+    7.627
    ]
   },
   {
    "id": "b5",
-   "t": 69.436,
-   "d": 7.574,
+   "t": 52.102,
+   "d": 6.308,
    "cap": "במסלול מוארך יותר היינו רואים את החוק השני: מהר ליד הפריגיאה, לאט ליד האפוגיאה.",
    "say": "On a more elongated orbit we'd see the second law: fast near perigee, slow near apogee.",
    "voice": [
-    0.15,
-    7.024
+    0.046,
+    5.458
    ],
    "cues": [
-    1.392,
-    4.29,
-    5.532
+    0.495,
+    2.995,
+    4.421
    ]
   },
   {
    "id": "T2",
-   "t": 77.01,
+   "t": 58.41,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 77.61,
-   "d": 7.588,
+   "t": 59.01,
+   "d": 7.346,
    "cap": "שאלה שנייה: באיזה מישור? האינקלינציה כאן 99 מעלות: מסלול כמעט קוטבי, ורטרוגרדי.",
    "say": "Second question: in which plane? The inclination here is ninety-nine degrees: an almost polar orbit, and retrograde.",
    "voice": [
-    0.15,
-    7.038
+    0.12,
+    7.033
    ],
    "cues": [
-    1.806,
-    3.876,
-    5.532
+    1.52,
+    3.308,
+    5.295
    ]
   },
   {
    "id": "c2",
-   "t": 85.198,
-   "d": 7.588,
+   "t": 66.356,
+   "d": 6.684,
    "cap": "אומגה גדולה: הצומת העולה נמצא 272.7 מעלות מזרחה מנקודת האביב.",
    "say": "Capital omega: the ascending node is two hundred seventy-two point seven degrees east of the vernal equinox.",
    "voice": [
-    0.15,
-    7.038
+    0.049,
+    6.374
    ],
    "cues": [
-    1.392,
-    2.634
+    1.486,
+    2.424
    ]
   },
   {
    "id": "c2b",
-   "t": 92.786,
-   "d": 7.174,
+   "t": 73.04,
+   "d": 5.298,
    "cap": "האינקלינציה אומרת כמה המישור נטוי, ואומגה גדולה אומרת לאיזה כיוון.",
    "say": "The inclination says how much the plane is tilted, and capital omega says in which direction.",
    "voice": [
-    0.15,
-    6.624
+    0.052,
+    4.99
    ],
    "cues": [
-    1.392,
-    5.946
+    1.078,
+    4.278
    ]
   },
   {
    "id": "c3",
-   "t": 99.96,
-   "d": 6.746,
+   "t": 78.338,
+   "d": 4.73,
    "cap": "המישור הזה קבוע ביחס לכוכבים, וכדור הארץ מסתובב בתוכו.",
    "say": "This plane is fixed relative to the stars, and the Earth turns inside it.",
    "voice": [
-    0.15,
-    6.196
+    0.055,
+    3.88
    ],
    "cues": [
-    1.392,
-    4.704
+    0.779,
+    2.954
    ]
   },
   {
    "id": "T3",
-   "t": 106.706,
+   "t": 83.068,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 107.306,
-   "d": 10.486,
+   "t": 83.668,
+   "d": 8.741,
    "cap": "שאלה שלישית: לאן האליפסה פונה בתוך המישור? ארגומנט הפריגיאה: 223.2 מעלות אחרי הצומת העולה.",
    "say": "Third question: where does the ellipse point within its plane? The argument of perigee: two hundred twenty-three point two degrees past the ascending node.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    8.42
    ],
    "cues": [
-    0.978,
-    4.704,
-    5.946
+    1.195,
+    3.52,
+    4.97
    ]
   },
   {
    "id": "d2",
-   "t": 117.792,
-   "d": 10.486,
+   "t": 92.409,
+   "d": 9.292,
    "cap": "שאלה רביעית: איפה הלוויין? האנומליה הממוצעת, 136.9 מעלות: עברו 38 אחוזים מזמן המחזור מאז הפריגיאה.",
    "say": "Fourth question: where is the satellite? The mean anomaly, one hundred thirty-six point nine degrees: thirty-eight percent of the period has passed since perigee.",
    "voice": [
-    0.15,
-    9.936
+    0.041,
+    8.979
    ],
    "cues": [
-    0.978,
-    3.048,
-    6.36
+    1.204,
+    2.704,
+    6.279
    ]
   },
   {
    "id": "d2b",
-   "t": 128.278,
-   "d": 11.614,
+   "t": 101.701,
+   "d": 10.164,
    "cap": "223 ועוד 137 הן 360 מעלות: בזמן הייחוס הלוויין היה כמעט בדיוק בצומת העולה, בדרכו צפונה.",
    "say": "Two hundred twenty-three plus one hundred thirty-seven makes three hundred sixty degrees: at the epoch, the satellite was almost exactly at the ascending node, heading north.",
    "voice": [
-    0.15,
-    11.064
+    0.049,
+    9.549
    ],
    "cues": [
-    3.462,
-    9.258
+    2.999,
+    7.712
    ]
   },
   {
    "id": "d3",
-   "t": 139.892,
-   "d": 7.588,
+   "t": 111.865,
+   "d": 4.721,
    "cap": "זה המספר היחיד שמשתנה תוך כדי ההקפה, ולכן יש לו ערך רק יחד עם זמן הייחוס.",
    "say": "It's the only number that changes during a lap, so it means something only with its epoch.",
    "voice": [
-    0.15,
-    7.038
+    0.048,
+    4.411
    ],
    "cues": [
-    0.978,
-    6.774
+    0.398,
+    4.061
    ]
   },
   {
    "id": "d4",
-   "t": 147.48,
-   "d": 4.662,
+   "t": 116.586,
+   "d": 3.372,
    "cap": "שש קבוצות של ספרות, ומסלול שלם.",
    "say": "Six groups of digits, and a whole orbit.",
    "voice": [
-    0.15,
-    4.112
+    0.052,
+    2.264
    ],
    "cues": []
   },
   {
    "id": "d5",
-   "t": 152.142,
-   "d": 6.646,
+   "t": 119.958,
+   "d": 5.38,
    "cap": "ואותו מידע אפשר לכתוב גם כמיקום ומהירות: וקטור מצב.",
    "say": "The same information can also be written as position and velocity: a state vector.",
    "voice": [
-    0.15,
-    6.096
+    0.055,
+    4.63
    ],
    "cues": [
-    3.462,
-    5.118
+    2.205,
+    3.955
    ]
   },
   {
    "id": "T4",
-   "t": 158.788,
+   "t": 125.338,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 159.388,
-   "d": 11.728,
+   "t": 125.938,
+   "d": 8.145,
    "cap": "השורה הזאת היא חלק מ-TLE, והיא נכונה לרגע אחד. כדי לדעת איפה הלוויין ברגע אחר, פרופגטור מקדם אותה בזמן.",
    "say": "This line is part of a TLE, and it's true for one moment. To find the satellite at another moment, a propagator moves it forward in time.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    7.832
    ],
    "cues": [
-    1.392,
-    7.602,
-    8.844
+    0.832,
+    4.895,
+    5.92
    ]
   },
   {
    "id": "e2",
-   "t": 171.116,
-   "d": 7.474,
+   "t": 134.083,
+   "d": 5.7,
    "cap": "אבל השגיאה גדלה עם הזמן, בעיקר לאורך המסלול. לכל TLE יש תאריך תפוגה.",
    "say": "But the error grows with time, mostly along the orbit. Every TLE has an expiration date.",
    "voice": [
-    0.15,
-    6.924
+    0.05,
+    5.088
    ],
    "cues": [
-    0.978,
-    5.946
+    0.338,
+    4.2
    ]
   },
   {
    "id": "e3",
-   "t": 178.59,
-   "d": 9.658,
+   "t": 139.783,
+   "d": 7.187,
    "cap": "כל הפרק נשען על מודל אידאלי: כדור ארץ שהוא כדור מושלם, בלי אטמוספרה, בלי שמש ובלי ירח.",
    "say": "The whole chapter rests on an ideal model: the Earth as a perfect sphere, with no atmosphere, no Sun and no Moon.",
    "voice": [
-    0.15,
-    9.108
+    0.05,
+    6.875
    ],
    "cues": [
-    5.118,
-    6.774,
-    7.602,
-    8.844
+    3.15,
+    4.625,
+    5.663,
+    6.525
    ]
   },
   {
    "id": "e4",
-   "t": 188.248,
-   "d": 9.644,
+   "t": 146.969,
+   "d": 8.376,
    "cap": "במודל הזה חמישה אלמנטים קבועים לנצח. במציאות הם זזים לאט. מה מזיז אותם, נראה בפרק 5.",
    "say": "In this model five elements stay constant forever. In reality they drift slowly. What moves them, we'll see in chapter five.",
    "voice": [
-    0.15,
-    9.094
+    0.051,
+    7.526
    ],
    "cues": [
-    3.048,
-    4.704,
-    8.016
+    2.277,
+    3.977,
+    6.652
    ]
   },
   {
    "id": "T5",
-   "t": 197.892,
+   "t": 155.345,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 198.492,
-   "d": 8.002,
+   "t": 155.945,
+   "d": 6.172,
    "cap": "ועכשיו תורכם. בתרגיל המסכם תקבלו שורה של לוויין אחר, ותכתבו לו תעודת זהות.",
    "say": "Now it's your turn. In the final exercise you'll get another satellite's line, and write its identity card.",
    "voice": [
-    0.15,
-    7.452
+    0.12,
+    5.858
    ],
    "cues": [
-    0.978,
-    5.118,
-    6.774
+    0.483,
+    3.87,
+    5.07
    ]
   },
   {
    "id": "f2",
-   "t": 206.494,
-   "d": 3.862,
+   "t": 162.117,
+   "d": 2.523,
    "cap": "ודבר אחד האלמנטים לא אומרים ישירות.",
    "say": "And one thing the elements don't say directly.",
    "voice": [
-    0.15,
-    3.312
+    0.048,
+    2.211
    ],
    "cues": []
   },
   {
    "id": "f3",
-   "t": 210.356,
-   "d": 9.658,
+   "t": 164.64,
+   "d": 6.652,
    "cap": "המסלול קבוע בחלל, וכדור הארץ מסתובב מתחתיו. אז מעל איזה מקום הלוויין עובר, ומתי?",
    "say": "The orbit is fixed in space, and the Earth turns beneath it. So which place does the satellite pass over, and when?",
    "voice": [
-    0.15,
-    9.108
+    0.05,
+    6.338
    ],
    "cues": [
-    1.392,
-    3.876,
-    5.532
+    0.75,
+    2.4,
+    3.925
    ]
   },
   {
    "id": "f4",
-   "t": 220.014,
-   "d": 8.974,
+   "t": 171.291,
+   "d": 6.874,
    "cap": "מתי הלוויין עובר מעליי, ולכמה זמן? זו השאלה של הפרק הבא.",
    "say": "When does the satellite pass over me, and for how long? That's the next chapter's question.",
    "voice": [
-    0.15,
-    8.424
+    0.049,
+    4.624
    ],
    "cues": []
   },
   {
    "id": "END",
-   "t": 228.988,
+   "t": 178.165,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

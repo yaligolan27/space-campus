@@ -325,7 +325,7 @@ function sceneC(t) {
       a: smooth(t, cue('c1', 0) - 0.1, 0.6), c: smooth(t, cue('c2', 1) - 0.1, 0.5) * (c > 6 ? 1 : 0), labels: fade(t, cue('c1', 0) + 0.3, 0.4)
     });
     earth(o.fx, o.fy, G.er);
-    grp(window01(t, cue('c1', 0) + 0.3, S('c3') + 0.2, 0.4, 0.4), () => text(T('semi-major axis'), Cc[0] - G.a / 2, Cc[1] - 58, C.a, F.UI(22, 700)));
+    grp(window01(t, cue('c1', 0) + 0.3, S('c3') + 0.2, 0.4, 0.4), () => text(T('semi-major axis'), Cc[0] - G.a / 2 + (HE ? 0 : 12), Cc[1] - 58, C.a, F.UI(22, 700)));
     // c3: circle, then long and narrow
     grp(window01(t, cue('c3', 0) - 0.1, cue('c3', 0) + 1.2, 0.2, 0.4), () => text(T('circle'), Cc[0], Cc[1] + 70, C.text, F.UI(26, 700)));
     grp(window01(t, cue('c3', 1) - 0.1, E('c3') + 0.2, 0.3, 0.4), () => text(T('long and narrow'), Cc[0], Cc[1] + b + 34, C.text, F.UI(24, 700)));
@@ -409,7 +409,7 @@ function sceneD(t) {
     arr(Pp, C.d, smooth(t, S('d2') + 0.2, 0.5)); arr(Pa, C.e, smooth(t, S('d2') + 0.5, 0.8));
     grp(fade(t, S('d2') + 0.2, 0.3), () => dot(o.fx, o.fy, 4, C.text));
     // the perigee and the apogee
-    grp(fade(t, cue('d1', 0) - 0.15, 0.3), () => { dot(Pp[0], Pp[1], 7, C.d); text(T('perigee'), Pp[0] + 22, Pp[1] - 62, C.d, F.UI(22, 700)); line(Pp[0] + 4, Pp[1] - 8, Pp[0] + 18, Pp[1] - 46, hx(C.d, 'aa'), 1.3); });
+    grp(fade(t, cue('d1', 0) - 0.15, 0.3), () => { dot(Pp[0], Pp[1], 7, C.d); text(T('perigee'), Pp[0] + (HE ? 22 : 34), Pp[1] - 62, C.d, F.UI(22, 700)); line(Pp[0] + 4, Pp[1] - 8, Pp[0] + 18, Pp[1] - 46, hx(C.d, 'aa'), 1.3); });
     grp(fade(t, cue('d1', 1) - 0.15, 0.3), () => { dot(Pa[0], Pa[1], 7, C.e); text(T('apogee'), Pa[0] + (HE ? -14 : 14), Pa[1] + 44, C.e, F.UI(22, 700), HE ? 'right' : 'left'); });
     // d3 (2): the heights are the parts outside the Earth
     grp(fade(t, cue('d3', 1) + 1.2, 0.4) * fadeOut(t, S('d5') - 0.1, 0.4), () => {

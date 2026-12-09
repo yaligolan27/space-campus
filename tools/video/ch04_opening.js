@@ -575,8 +575,8 @@ function d3Proposal(t) {
   grp(a, () => {
     card(x0, y0, 300, 150, C.line, 'f0');
     const xs = HE ? x0 + 300 - 24 : x0 + 24;
-    text(T('Mission: requirements'), xs, y0 + 32, C.star, F.UI(24, 800), AL('left'));
-    for (let k = 0; k < 3; k++) { ctx.save(); ctx.fillStyle = rgba(C.muted, 0.45); rrect(HE ? xs - 230 + 30 * k : xs + 30 * k, y0 + 66 + 26 * k, 230 - 30 * k, 10, 5); ctx.fill(); ctx.restore(); }
+    text(T('Mission: requirements'), xs, y0 + 32, C.star, F.UI(HE ? 24 : 22, 800), AL('left'));
+    for (let k = 0; k < 3; k++) { ctx.save(); ctx.fillStyle = rgba(C.muted, 0.45); rrect(HE ? xs - 230 + 30 * k : xs, y0 + 66 + 26 * k, 230 - 30 * k, 10, 5); ctx.fill(); ctx.restore(); }
     const ap = smooth(t, cue('d3', 1) + 0.6, 0.7), ax0 = HE ? x0 - 14 : x0 + 314, ax1 = HE ? ec[0] + rr + 20 : ec[0] - rr - 20;
     arrowP(ax0, y0 + 75, ax1, ec[1], ap, C.star, 3.2);
     earth(ec[0], ec[1], 30);
