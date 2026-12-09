@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Assemble the public web root (dist/) for hosting (Vercel builds from this).
-#   site/            learner site (home, course pages, chapters, part exams)  -> /
+#   hub/             Space Campus: the hub of all courses (original campus UI)  -> /  (index.html) + /hub/
+#   site/apollo/     Apollo digital course (the Apollo course inside the campus) -> /apollo/
+#   site/apollo-system/  Apollo in-person course system home                     -> /apollo-system/
 #   admin/           developer/admin dashboard                                -> /admin/
 #   courses/*.json   course structure the dashboard reads                     -> /courses/
 #   campus fonts     the dashboard links ../campus/assets/fonts/fonts.css     -> /campus/assets/fonts/
@@ -19,6 +21,9 @@ fi
 rm -rf dist
 mkdir -p dist
 cp -R site/. dist/
+# Space Campus at the root: index.html at /, its app, packs and media under /hub/ (index.html has <base href="hub/">).
+cp -R hub dist/hub
+mv dist/hub/index.html dist/index.html
 cp -R admin dist/admin
 cp engine/theme.js dist/admin/theme.js   # light / dark switch, shared with the learner site
 mkdir -p dist/courses

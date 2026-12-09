@@ -261,8 +261,15 @@ def build_home(courses: list, cdatas: dict):
             card["chapters"] = [{"id": ch["id"], "n": ch["n"], "title": ch["title"], "built": ch["built"], "href": f"{c['id']}/" + ch.get("href", "")} for ch in cd["chapters"]]
         cards.append(card)
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
-    page = fill(read(CAMPUS / "home.html"), {"ROOT": "", "CSS": css, "DATA": js_json({"courses": cards}), "JS": read(CAMPUS / "home.js")})
-    (SITE / "index.html").write_text(page, encoding="utf-8")
+    # Apollo in-person course system home. The site root (/) is Space Campus (hub/), added by build_web.sh.
+    for c in cards:
+        c["href"] = "../" + c["href"] if c.get("href") else c.get("href")
+        for ch in c.get("chapters", []):
+            ch["href"] = "../" + ch["href"]
+    page = fill(read(CAMPUS / "home.html"), {"ROOT": "../", "CSS": css, "DATA": js_json({"courses": cards}), "JS": read(CAMPUS / "home.js")})
+    out = SITE / "apollo-system"
+    out.mkdir(exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
 
 
 def main():
@@ -286,7 +293,7 @@ def main():
             print(f"course {c['id']}")
             cdatas[c["id"]] = build_course(json.loads(read(cj)))
     build_home(courses, cdatas)
-    print("built site/index.html")
+    print("built site/apollo-system/index.html")
 
 
 if __name__ == "__main__":
