@@ -34,9 +34,27 @@
     var out = api.readout();
     api.note('הסיבובים מבוצעים בסדר סבסוב, עלרוד, גלגול, כל אחד סביב הציר של הגוף במצבו באותו רגע. הציור אינו בקנה מידה; המרחק על הקרקע מחושב מגובה 500 ק"מ לכדור הארץ העגול.');
     api.onState(function (s) { if (s.roll != null) roll.set(s.roll); if (s.pitch != null) pitch.set(s.pitch); if (s.yaw != null) yaw.set(s.yaw); });
+    /* Two handles. The yellow point where the payload looks: moving it on the ground sets roll and pitch (for the current yaw).
+       The tip of the body's X axis: turning it about the payload axis sets yaw. A press anywhere else turns the view. */
+    var P = null, DEPTH = 2.5;
+    function snap(v) { return K.clamp(Math.round(v / 5) * 5, -45, 45); }
+    function xTip(yw) { return P(H.app(H.att(roll.value, pitch.value, yw), [1.3, 0, 0])); }
+    var hand = api.grab(cv, [
+      { color: C.you, at: function () { if (!P) return null; var z = H.app(H.att(roll.value, pitch.value, yaw.value), [0, 0, 1]), q = P([z[0] / z[2] * DEPTH, z[1] / z[2] * DEPTH, DEPTH]); return [q.x, q.y]; },
+        set: function (x, y) {
+          if (!P) return;
+          var o = P([0, 0, DEPTH]), a = P([1, 0, DEPTH]), b = P([0, 1, DEPTH]), ax = a.x - o.x, ay = a.y - o.y, bx = b.x - o.x, by = b.y - o.y, det = ax * by - ay * bx;
+          if (Math.abs(det) < 1e-6) return;                                                      // the ground is seen edge-on
+          var gx = ((x - o.x) * by - (y - o.y) * bx) / det, gy = (ax * (y - o.y) - ay * (x - o.x)) / det;   // the point on the ground under the pointer
+          var v = H.app(H.Rz(-yaw.value), [gx, gy, DEPTH]), n = Math.sqrt(H.dot(v, v));      // the payload axis without the yaw: (sin p cos r, -sin r, cos p cos r)
+          roll.set(snap(Math.asin(K.clamp(-v[1] / n, -1, 1)) * R2D)); pitch.set(snap(Math.atan2(v[0], v[2]) * R2D));
+        } },
+      { color: C.b, at: function () { if (!P) return null; var q = xTip(yaw.value); return [q.x, q.y]; },
+        set: function (x, y) { if (P) yaw.set((Math.round(api.nearest(xTip, 0, 360, 72, x, y) / 5) * 5) % 360); } }
+    ], { hint: 'גררו את הנקודה או את ציר X' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = H.att(roll.value, pitch.value, yaw.value); ctx.clearRect(0, 0, w, h);
-      H.bodyScene(ctx, api, w, h, C, R, { rot: rot });
+      P = H.bodyScene(ctx, api, w, h, C, R, { rot: rot }); hand.paint(ctx);
       var z = H.app(R, [0, 0, 1]), x = H.app(R, [1, 0, 0]), eta = Math.acos(K.clamp(z[2], -1, 1)) * R2D, d = H.offNadir(H_IMG, eta), dir = [];
       if (Math.abs(z[0]) > 0.02) dir.push(z[0] > 0 ? 'קדימה' : 'אחורה'); if (Math.abs(z[1]) > 0.02) dir.push(z[1] > 0 ? 'ימינה' : 'שמאלה');
       var face = Math.abs(x[2]) > 0.8 ? (x[2] > 0 ? 'אל כדור הארץ' : 'אל השמיים') : Math.abs(x[0]) >= Math.abs(x[1]) ? (x[0] > 0 ? 'קדימה, בכיוון התנועה' : 'אחורה') : (x[1] > 0 ? 'ימינה' : 'שמאלה');
@@ -86,14 +104,20 @@
     var out = api.readout();
     api.note('כל חוגה מראה את מה שהחיישן רואה: היכן השמש, או מרכז כדור הארץ, ביחס לציר החיישן. עיגול ריק פירושו שהעצם נמצא מאחורי החיישן. חיישן השמש מותקן על ציר X של הגוף, וחיישן האופק על ציר Z.');
     api.onState(function (s) { if (s.a != null) turn.set(s.a); if (s.second != null) second.set(s.second); });
+    /* The tip of the body's X axis: dragging it round the Sun line turns the satellite. A press anywhere else turns the view. */
+    function proj() { var w = cv.w, h = cv.h, nar = w < 480; return H.proj(api, { scale: nar ? Math.min(w * 0.15, h * 0.11) : Math.min(w * 0.1, h * 0.17), cx: nar ? w * 0.5 : w * 0.33, cy: nar ? h * 0.36 : h * 0.56, rot: rot }); }
+    function xTip(P, a) { return P(H.app(H.rotAxis(SUN, a), [1.3, 0, 0])); }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var q = xTip(proj(), turn.value); return [q.x, q.y]; },
+      set: function (x, y) { var P = proj(); turn.set((Math.round(api.nearest(function (a) { return xTip(P, a); }, 0, 360, 72, x, y) / 5) * 5) % 360); } }],
+      { hint: 'גררו את קצה ציר X' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, a = turn.value, R = H.rotAxis(SUN, a), Rt = H.tr(R), sb = H.app(Rt, SUN), nb = H.app(Rt, [0, 0, 1]);
-      var s = nar ? Math.min(w * 0.15, h * 0.11) : Math.min(w * 0.1, h * 0.17), cx = nar ? w * 0.5 : w * 0.33, cy = nar ? h * 0.36 : h * 0.56, P = H.proj(api, { scale: s, cx: cx, cy: cy, rot: rot }), o = P([0, 0, 0]), e, r;
+      var P = proj(), o = P([0, 0, 0]), e, r;
       ctx.clearRect(0, 0, w, h);
       if (second.value) { e = P([0, 0, 2.3]); K.arrow(ctx, o.x, o.y, e.x, e.y, C.a, 2.5); K.tag(ctx, 'אל כדור הארץ', e.x, e.y + 14, C.a, K.SMALL, 'center', true); }
       e = P([SUN[0] * 2.9, SUN[1] * 2.9, SUN[2] * 2.9]);
       K.line(ctx, o.x, o.y, e.x, e.y, C.you, 2, [6, 4]); K.dot(ctx, e.x, e.y, 16, C.you + '22'); K.dot(ctx, e.x, e.y, 9, C.you);
-      H.satModel(ctx, P, R, C, { viewDir: H.viewDir(null, null, rot) }); H.triad(ctx, P, R, { C: C, len: 1.3, w: 2.5, names: ['X', 'Y', 'Z'] });
+      H.satModel(ctx, P, R, C, { viewDir: H.viewDir(null, null, rot) }); H.triad(ctx, P, R, { C: C, len: 1.3, w: 2.5, names: ['X', 'Y', 'Z'] }); hand.paint(ctx);
       r = nar ? Math.min(w * 0.15, 46) : Math.min(h * 0.19, 56);
       var d1 = nar ? [w * 0.27, h * 0.75] : [w * 0.76, h * 0.26], d2 = nar ? [w * 0.73, h * 0.75] : [w * 0.76, h * 0.72];   // narrow: above the drag hint
       dial(ctx, d1[0], d1[1], r, C, C.you, sb[1], sb[2], sb[0] < 0, 'חיישן השמש');
@@ -113,9 +137,19 @@
     var out = api.readout();
     api.note('הסחיפה כאן קבועה, ועוקב הכוכבים מדויק ל-8 שניות קשת. במציאות הסחיפה משתנה עם הטמפרטורה, והמחשב משערך אותה ומחסר אותה תוך כדי פעולה.');
     api.onState(function (s) { if (s.gap != null) gap.set(s.gap); if (s.gyro != null) gyro.set(s.gyro); });
+    function topOf(peak) { var top = Math.pow(10, Math.ceil(Math.log(Math.max(peak, 0.01)) / Math.LN10)); if (peak < top / 2) top /= 2; if (peak < top / 2.5) top /= 2.5; return top; }
+    /* The first correction (the first tooth's dashed drop): dragging it sideways sets the interval between corrections. */
+    function tooth() {
+      var x0 = 52, x1 = cv.w - 14, y0 = 14, y1 = cv.h - 34, g = gap.value, peak = STAR_ERR + gyro.value / 60 * Math.min(g, T), top = topOf(peak);
+      return { x0: x0, x1: x1, x: x0 + g / T * (x1 - x0), ya: y1 - peak / top * (y1 - y0), yb: y1 - STAR_ERR / top * (y1 - y0) };
+    }
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var q = tooth(); return [q.x, q.ya]; },
+      hit: function (x, y) { var q = tooth(); return Math.abs(x - q.x) + Math.max(0, q.ya - 10 - y, y - q.yb - 10); },
+      set: function (x) { var q = tooth(); gap.set(K.clamp(Math.round((x - q.x0) / (q.x1 - q.x0) * T / 5) * 5, 5, 300)); } }],
+      { hint: 'גררו את התיקון הראשון הצידה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, x0 = 52, x1 = w - 14, y0 = 14, y1 = h - 34, g = gap.value, rate = gyro.value / 60, peak = STAR_ERR + rate * Math.min(g, T), top, t, k, n;
-      top = Math.pow(10, Math.ceil(Math.log(Math.max(peak, 0.01)) / Math.LN10)); if (peak < top / 2) top /= 2; if (peak < top / 2.5) top /= 2.5;
+      top = topOf(peak);
       function X(m) { return x0 + m / T * (x1 - x0); } function Y(v) { return y1 - v / top * (y1 - y0); }
       ctx.clearRect(0, 0, w, h); frame(ctx, x0, y0, x1, y1, C);
       var nd = top.toPrecision(1).replace(/[^1-9]/g, '') === '2' ? 4 : 5;                     // round ticks: 0.1 steps under 0.5, 0.05 steps under 0.2
@@ -131,6 +165,7 @@
         if (b < T || a + g === T) K.line(ctx, X(b), Y(STAR_ERR + rate * (b - a)), X(b), Y(STAR_ERR), C.c + '99', 1.5, [3, 3]);
         K.dot(ctx, X(a), Y(STAR_ERR), 4, C.c);
       }
+      hand.paint(ctx);
       var km = peak * KM_PER_DEG;
       out.set('ג\'ירוסקופ שסוחף <b>' + fmt(gyro.value, gyro.value < 0.01 ? 3 : 2) + '° בשעה</b>, ו<span class=\'c-c\'>תיקון מעוקב הכוכבים</span> כל <b>' + g + ' דקות</b>: ' + '<span class=\'c-d\'>שגיאת ההכוון</span> מגיעה עד <b>' + fmt(peak, peak < 0.1 ? 3 : 2) + '°</b>, שהם <b>' + (km < 1 ? fmt(km * 1000) + ' מטרים' : fmt(km, 1) + ' ק"מ') + '</b> על הקרקע מגובה 500 ק"מ.' +
         (Math.abs(g - 95) < 3 ? ' המרווח הזה הוא בערך הקפה אחת.' : ''));
@@ -159,6 +194,11 @@
     var out = api.readout();
     api.note('ציר אחד, לוויין קשיח, גלגל אחד, בלי חיכוך ובלי הפרעות מבחוץ. מומנט ההתמדה של הלוויין גדול פי 6,000 משל הגלגל. הגלגל מצויר מסתובב לאט פי 200 מהאמת, אחרת לא היה אפשר לראות אותו.');
     api.onState(function (s) { if (s.rpm != null) rpm.set(s.rpm); });
+    /* The end of the wheel's momentum bar: its length is the wheel's speed (up or right = counter-clockwise). */
+    function bar() { var w = cv.w, h = cv.h, nar = w < 480; return nar ? { nar: true, x: w * 0.5, y: h * 0.84 - 9, L: w * 0.36 } : { nar: false, x: w * 0.8 - 12, y: h * 0.5, L: h * 0.36 }; }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var b = bar(), l = b.L * rpm.value / RPM_MAX; return b.nar ? [b.x + l, b.y] : [b.x, b.y - l]; },
+      set: function (x, y) { var b = bar(), f = b.nar ? (x - b.x) / b.L : (b.y - y) / b.L; rpm.set(K.clamp(Math.round(f * RPM_MAX / 500) * 500, -RPM_MAX, RPM_MAX)); } }],
+      { hint: 'גררו את הפס של הגלגל' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, s = nar ? Math.min(w * 0.13, h * 0.17) : Math.min(w * 0.075, h * 0.22), cx = nar ? w * 0.5 : w * 0.36, cy = nar ? h * 0.4 : h * 0.5;
       var hw = I_WHEEL * rpm.value * 2 * Math.PI / 60, bx = nar ? w * 0.5 : w * 0.8, by = nar ? h * 0.84 : h * 0.5, L = (nar ? w * 0.36 : h * 0.36) * hw / H_MAX;
@@ -167,6 +207,7 @@
       /* the two angular momenta: equal and opposite */
       if (nar) { K.line(ctx, bx, by - 22, bx, by + 22, C.muted, 1); if (Math.abs(L) > 1) { K.line(ctx, bx, by - 9, bx + L, by - 9, C.b, 8); K.line(ctx, bx, by + 9, bx - L, by + 9, C.c, 8); } K.text(ctx, 'הגלגל', w - 12, by - 9, C.b, K.SMALL, 'right', true); K.text(ctx, 'הלוויין', w - 12, by + 9, C.c, K.SMALL, 'right', true); }
       else { K.line(ctx, bx - 30, by, bx + 30, by, C.muted, 1); if (Math.abs(L) > 1) { K.line(ctx, bx - 12, by, bx - 12, by - L, C.b, 10); K.line(ctx, bx + 12, by, bx + 12, by + L, C.c, 10); } K.text(ctx, 'הגלגל', bx - 12, by + (L >= 0 ? 14 : -14), C.b, K.SMALL, 'center', true); K.text(ctx, 'הלוויין', bx + 12, by + (L >= 0 ? -14 : 14), C.c, K.SMALL, 'center', true); K.text(ctx, 'תנע זוויתי', bx, h - 14, C.muted, K.SMALL, 'center', true); }
+      hand.paint(ctx);
     }
     api.onDraw(function () {
       draw();
@@ -187,6 +228,23 @@
     var out = api.readout();
     api.note('ההפרעה כאן קבועה בגודלה ובכיוונה. במציאות חלק ממנה מתהפך במהלך ההקפה ומתבטל, ורק החלק הקבוע מצטבר. המוטות המגנטיים מפעילים 300 מיליוניות ניוטון·מטר, כשהגלגל עובר חצי מהמהירות המרבית.');
     api.onState(function (s) { if (s.tq != null) tq.set(s.tq); if (s.dump != null) dump.set(s.dump); });
+    /* The saturation point: dragging it along the saturation line finds the disturbance that saturates the wheel at that hour.
+       Same integration as the drawing below; shown only when the wheel saturates within the 48 hours. */
+    var memo = {};
+    function satAt(q, on) {
+      var key = q + '|' + on; if (key in memo) return memo[key];
+      var up = q * 1e-6 / I_WHEEL * 3600 * 60 / (2 * Math.PI), down = MTQ * 1e-6 / I_WHEEL * 3600 * 60 / (2 * Math.PI), dt = 0.02, r = 0, dm = false, t;
+      for (t = dt; t <= T + 1e-9; t += dt) {
+        if (on) { if (r >= RPM_MAX / 2) dm = true; if (r <= RPM_MAX / 12) dm = false; }
+        r = K.clamp(r + (up - (dm ? down : 0)) * dt, 0, RPM_MAX);
+        if (r >= RPM_MAX) return (memo[key] = t);
+      }
+      return (memo[key] = null);
+    }
+    function satPt(q) { var s = satAt(q, dump.value), x0 = 52, x1 = cv.w - 14, y0 = 14, y1 = cv.h - 34; return [s == null ? 1e5 : x0 + s / T * (x1 - x0), y1 - RPM_MAX / 7000 * (y1 - y0)]; }
+    var hand = api.grab(cv, [{ color: C.d, off: function () { return satAt(tq.value, dump.value) == null; }, at: function () { return satPt(tq.value); },
+      set: function (x, y) { tq.set(K.clamp(Math.round(api.nearest(function (q) { return satPt(Math.round(q / 10) * 10); }, 20, 500, 48, x, y) / 10) * 10, 20, 500)); } }],
+      { hint: 'גררו את נקודת הרוויה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, x0 = 52, x1 = w - 14, y0 = 14, y1 = h - 34, k, v;
       function X(t) { return x0 + t / T * (x1 - x0); } function Y(r) { return y1 - r / 7000 * (y1 - y0); }
@@ -207,6 +265,7 @@
       }
       ctx.stroke(); ctx.restore();
       if (sat != null) { K.dot(ctx, X(sat), Y(RPM_MAX), 5, C.d); K.line(ctx, X(sat), Y(RPM_MAX), X(sat), y1, C.d + '88', 1, [3, 4]); }
+      hand.paint(ctx);
       var hrs = RPM_MAX / up, orbits = hrs * 60 / T_ORB;
       out.set('הפרעה של <b>' + fmt(tq.value) + ' מיליוניות ניוטון·מטר</b> דוחפת את הלוויין בלי הפסקה, ו<span class=\'c-b\'>הגלגל</span> מאיץ כדי לבלום אותה. ' +
         (!dump.value ? 'אחרי <b>' + fmt(hrs, 1) + ' שעות</b>, כ-' + fmt(orbits) + ' הקפות, הוא מגיע ל<span class=\'c-d\'>רוויה</span>: אין לו לאן להאיץ, והלוויין מתחיל להסתובב.' :

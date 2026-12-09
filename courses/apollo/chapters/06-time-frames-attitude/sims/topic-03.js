@@ -23,19 +23,27 @@
      1. A Cartesian frame: the same point gets other numbers when the origin moves or the axes turn.
      ===================================================================================== */
   Campus.sim('t3-origin', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.8 : 0.5), O = [0, 0], geo = null;
+    var C = api.colors, cv = api.canvas(K.narrow() ? 0.8 : 0.5), O = [0, 0];
     var rot = api.slider({ label: 'סיבוב הצירים', min: -90, max: 90, step: 5, value: 0, unit: '°', digits: 0 });
     api.button('איפוס', function () { O = [0, 0]; rot.set(0); });
     var out = api.readout();
-    api.note('גרור את הראשית על המשטח כדי להזיז אותה. הנקודה הצהובה והרשת האפורה קבועות: הן "המציאות", והצירים הם רק הדרך שלנו לתאר אותה.');
+    api.note('גרור את הראשית כדי להזיז אותה, או את ציר X כדי לסובב את הצירים. הנקודה הצהובה והרשת האפורה קבועות: הן "המציאות", והצירים הם רק הדרך שלנו לתאר אותה.');
     api.onState(function (s) { if (s.ox != null) O[0] = s.ox; if (s.oy != null) O[1] = s.oy; if (s.rot != null) rot.set(s.rot); });
-    api.drag(cv, { start: function () { return true; }, move: function (x, y) {
-      if (!geo) return;
-      O = [K.clamp(Math.round((x - geo.x0) / geo.u * 2) / 2 - 3, -2.5, 8), K.clamp(Math.round((geo.y1 - y) / geo.u * 2) / 2 - 1.5, -1, 5.5)];
-    } });
+    function lay() { var w = cv.w, h = cv.h, u = Math.min(w / 12.4, h / 7.6); return { u: u, x0: (w - 12 * u) / 2, y1: h - (h - 7.5 * u) / 2 - 2 }; }
+    function scr(g, p) { return [g.x0 + (p[0] + 3) * g.u, g.y1 - (p[1] + 1.5) * g.u]; }
+    /* Two handles: the origin (snaps to half units), and the X axis (turns the axes in the slider's steps of 5 degrees). */
+    var hand = api.grab(cv, [
+      { r: 20, at: function () { return scr(lay(), O); },
+        set: function (x, y) { var g = lay(); O = [K.clamp(Math.round((x - g.x0) / g.u * 2) / 2 - 3, -2.5, 8), K.clamp(Math.round((g.y1 - y) / g.u * 2) / 2 - 1.5, -1, 5.5)]; } },
+      { color: C.b, at: function () {                                         // the farthest point of the X axis that is still on the canvas
+          var g = lay(), a = rot.value * D2R, t, q;
+          for (t = 5.5; t >= 1.5; t -= 0.25) { q = scr(g, [O[0] + Math.cos(a) * t, O[1] + Math.sin(a) * t]); if (q[0] > 14 && q[0] < cv.w - 14 && q[1] > 14 && q[1] < cv.h - 14) return q; }
+          return q;
+        },
+        set: function (x, y) { var o = scr(lay(), O), d = Math.atan2(o[1] - y, x - o[0]) * R2D; rot.set(K.clamp(Math.round(d / 5) * 5, -90, 90)); } }
+    ], { hint: 'גררו את הראשית או את ציר X' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, u = Math.min(w / 12.4, h / 7.6), x0 = (w - 12 * u) / 2, y1 = h - (h - 7.5 * u) / 2 - 2, a = rot.value * D2R, i, j;
-      geo = { x0: x0, y1: y1, u: u };
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = lay(), u = g.u, x0 = g.x0, y1 = g.y1, a = rot.value * D2R, i, j;
       function X(p) { return x0 + (p[0] + 3) * u; } function Y(p) { return y1 - (p[1] + 1.5) * u; }
       ctx.clearRect(0, 0, w, h);
       for (i = -3; i <= 9; i++) for (j = -1; j <= 6; j++) K.dot(ctx, X([i, 0]), Y([0, j]), 1.3, C.muted + '66');
@@ -56,6 +64,7 @@
       K.dot(ctx, X(O), Y(O), 6, C.text); K.ring(ctx, X(O), Y(O), 10, C.text + '77', 1.5);
       K.tag(ctx, 'הראשית', X(O), Y(O) + 22, C.text, K.SMALL, 'center', true);
       K.sat(ctx, X(P_W), Y(P_W), C, C.you, 6); K.tag(ctx, 'הנקודה', X(P_W), Y(P_W) - 20, C.you, K.SMALL, 'center', true);
+      hand.paint(ctx);
       out.set('במערכת הצירים הזאת, המספרים של <span class=\'c-you\'>הנקודה</span> הם <b>' + H.sgn(px, 1) + '</b> לאורך <span class=\'c-b\'>X</span> ו-<b>' + H.sgn(py, 1) + '</b> לאורך <span class=\'c-c\'>Y</span>. המרחק שלה מהראשית: <b>' + fmt(Math.sqrt(px * px + py * py), 1) + '</b>. ' +
         (O[0] || O[1] ? 'הראשית הוזזה, ולכן גם המרחק ממנה השתנה.' : rot.value ? 'הצירים רק סובבו: המספרים השתנו, והמרחק מהראשית נשאר 5.' : 'זו נקודת ההתחלה.'));
     });
@@ -98,9 +107,25 @@
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה נכון: הטבעת המקווקוות היא הגובה הגאוסטציונרי. בזמן אפס שתי המערכות מתלכדות, והציר השלישי של שתיהן, Z, יוצא מהמסך אליך. אין כאן נקיפה ואין נדידת קטבים.');
     api.onState(function (s) { if (s.t != null) time.set(s.t); if (s.frame != null) frame.set(s.frame); });
+    /* What moves in each view is what can be dragged: the geostationary satellite in the inertial view, the vernal equinox in ECEF.
+       Its angle gives the time; past a full turn the time keeps going the same way. */
+    function geo() { var half = Math.min(cv.w, cv.h) / 2, r = Math.max(14, (half - 12) / (K.R_GEO / K.RE + 0.05)); return { cx: cv.w / 2, cy: cv.h / 2, r: r, rg: r * K.R_GEO / K.RE }; }
+    function toTime(th) {
+      var t = ((th % 360) + 360) % 360 / RATE, full = 360 / RATE;
+      if (t + full <= 24 && Math.abs(t + full - time.value) < Math.abs(t - time.value)) t += full;
+      time.set(K.clamp(Math.round(t * 4) / 4, 0, 24));
+    }
+    var hand = api.grab(cv, [
+      { color: C.you, off: function () { return frame.value === 'ecef'; },
+        at: function () { var g = geo(), a = (time.value * RATE + GEO_LON) * D2R; return [g.cx + Math.cos(a) * g.rg, g.cy - Math.sin(a) * g.rg]; },
+        set: function (x, y) { var g = geo(); toTime(Math.atan2(g.cy - y, x - g.cx) * R2D - GEO_LON); } },
+      { color: C.b, off: function () { return frame.value !== 'ecef'; },
+        at: function () { var g = geo(), a = -time.value * RATE * D2R; return [g.cx + Math.cos(a) * g.r * 4.0, g.cy - Math.sin(a) * g.r * 4.0]; },
+        set: function (x, y) { var g = geo(); toTime(-Math.atan2(g.cy - y, x - g.cx) * R2D); } }
+    ], { hint: 'גררו את הלוויין או את נקודת האביב' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, ecef = frame.value === 'ecef', t = time.value, th = t * RATE, lam, rr = K.RE * Math.cos(SITE.lat * D2R);
-      ctx.clearRect(0, 0, w, h); framesScene(ctx, w, h, C, t, ecef);
+      ctx.clearRect(0, 0, w, h); framesScene(ctx, w, h, C, t, ecef); hand.paint(ctx);
       lam = (SITE.lon + (ecef ? 0 : th)) * D2R;
       var xyz = '<span class=\'ltr\'>(<b>' + H.sgn(rr * Math.cos(lam)) + '</b>, <b>' + H.sgn(rr * Math.sin(lam)) + '</b>, <b>' + H.sgn(K.RE * Math.sin(SITE.lat * D2R)) + '</b>)</span> ק"מ';   // (X, Y, Z), kept left to right
       if (ecef) out.set('אחרי <b>' + fmt(t, 2) + ' שעות</b>, במערכת <span class=\'c-a\'>ECEF</span>: <span class=\'c-c\'>תל אביב</span> וה<span class=\'c-you\'>לוויין הגאוסטציונרי</span> לא זזו כלל. הקואורדינטות של תל אביב נשארו ' + xyz + '. מי שזז הם <span class=\'c-b\'>נקודת האביב</span> ו<span class=\'c-e\'>מישור המסלול הקוטבי</span>: שניהם הסתובבו <b>' + fmt(th, 1) + '°</b> מערבה.');
@@ -139,9 +164,14 @@
     var out = api.readout();
     api.note('מבט מעל מישור המסלול, כשהלוויין נע נגד כיוון השעון. ציר Y, המסומן בעיגול ובתוכו איקס, פונה לתוך המסך. המסלול לדוגמה גבוה, 6,371 ק"מ, כדי שיהיה מקום לחצים; בגובה 500 ק"מ התמונה זהה וצמודה יותר לכדור הארץ.');
     api.onState(function (s) { if (s.u != null) u.set(s.u); if (s.ell != null) ell.set(s.ell); });
+    /* The satellite: its angle seen from the Earth is the position on the orbit. */
+    function geo() { var e = ell.value ? E_DEMO : 0, a = Math.min(cv.w * 0.33, cv.h * 0.33); return { e: e, a: a, cx: cv.w / 2 + e * a, cy: cv.h / 2 }; }
+    var hand = api.grab(cv, [{ at: function () { var g = geo(), v = u.value * D2R, rr = g.a * (1 - g.e * g.e) / (1 + g.e * Math.cos(v)); return [g.cx + rr * Math.cos(v), g.cy - rr * Math.sin(v)]; },
+      set: function (x, y) { var g = geo(); u.set((Math.round(Math.atan2(g.cy - y, x - g.cx) * R2D / 5) * 5 + 360) % 360); } }],
+      { hint: 'גררו את הלוויין לאורך המסלול' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h; ctx.clearRect(0, 0, w, h);
-      var r = lvlhScene(ctx, w, h, C, u.value, ell.value);
+      var r = lvlhScene(ctx, w, h, C, u.value, ell.value); hand.paint(ctx);
       out.set('הלוויין נמצא <b>' + fmt(u.value) + '°</b> מתחילת ההקפה. <span class=\'c-a\'>ציר Z</span> פונה אל מרכז כדור הארץ, ו<span class=\'c-b\'>ציר X</span> ניצב לו, קדימה במישור המסלול. מאז תחילת ההקפה המערכת כולה הסתובבה <b>' + fmt(u.value) + '°</b> ביחס לכוכבים. ' +
         (ell.value ? (Math.abs(r.fpa) < 0.5 ? 'בנקודה הזאת <span class=\'c-you\'>המהירות</span> מתלכדת עם ציר X.' : '<span class=\'c-you\'>המהירות</span> נוטה <b>' + fmt(Math.abs(r.fpa), 1) + '°</b> מציר X, ' + (r.fpa > 0 ? 'כלפי מעלה: הלוויין מטפס.' : 'כלפי מטה: הלוויין יורד.')) : 'במסלול מעגלי ציר X הוא גם כיוון המהירות, לאורך כל ההקפה.'));
     });
@@ -171,9 +201,15 @@
     var out = api.readout();
     api.note('הציור אינו בקנה מידה: הלוויין בגובה 500 ק"מ, והקרקע צוירה קרוב אליו. המרחק על הקרקע מחושב לכדור הארץ העגול. הקו המקווקו על הקרקע הוא העקבה.');
     api.onState(function (s) { if (s.roll != null) roll.set(s.roll); });
+    /* The yellow point on the ground (where the payload looks): dragging it across the track sets the tilt. A press anywhere else turns the view. */
+    var P = null;
+    function look(a) { return P([0, -Math.tan(a * D2R) * 2.5, 2.5]); }                         // the payload axis meets the ground plane (depth 2.5)
+    var hand = api.grab(cv, [{ color: C.you, at: function () { if (!P) return null; var q = look(roll.value); return [q.x, q.y]; },
+      set: function (x, y) { if (P) roll.set(K.clamp(Math.round(api.nearest(look, -45, 45, 90, x, y) / 5) * 5, -45, 45)); } }],
+      { hint: 'גררו את הנקודה הצהובה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, a = roll.value; ctx.clearRect(0, 0, w, h);
-      bodyScene(ctx, api, w, h, C, H.Rx(a), { rot: rot });
+      P = bodyScene(ctx, api, w, h, C, H.Rx(a), { rot: rot }); hand.paint(ctx);
       var d = H.offNadir(H.H_IMG, Math.abs(a));
       out.set(!a ? 'הגוף לא מוטה: <b>מערכת הגוף</b> (חצים מלאים) מתלכדת עם <b>המערכת המסלולית</b> (חצים מקווקווים), והמטע"ד מביט ישר למטה, אל הנדיר.' :
         'הגוף מוטה <b>' + fmt(Math.abs(a)) + '°</b> סביב <span class=\'c-b\'>ציר X</span>. מערכת הגוף (חצים מלאים) הסתובבה איתו; המערכת המסלולית (חצים מקווקווים) נשארה במקומה. המטע"ד, שעל <span class=\'c-a\'>ציר Z</span> של הגוף, מביט עכשיו אל נקודה במרחק <b>' + fmt(d) + ' ק"מ</b> ' + (a > 0 ? 'משמאל' : 'מימין') + ' לעקבה.');

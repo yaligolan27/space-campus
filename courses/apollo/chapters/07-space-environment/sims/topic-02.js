@@ -63,11 +63,18 @@
     var out = api.readout();
     api.note('קוביית אלומיניום של 10 ס"מ בחדר של 20°C. פישוטים: כל הקובייה באותה טמפרטורה, והאוויר לוקח חום בקצב קבוע של 8 ואט למ"ר לכל מעלה של הפרש.');
     api.onState(function (s) { if (s.eps != null) ch.set(s.eps); if (s.t0 != null) st.set(s.t0); });
+    /* the common start of the two curves can be dragged up and down. The temperature axis is held while dragging,
+       so the point stays under the finger; it fits itself to the new value when the finger lets go. */
+    var G = null, hold = null;
+    var hand = api.grab(cv, [{ at: function () { return G ? [G.X(0), G.Y(t0)] : null; },
+      start: function () { hold = G.o.y1; }, end: function () { hold = null; },
+      set: function (x, y) { var v = (G.o.y + G.o.h - y) / G.o.h * G.o.y1; st.set(K.clamp(Math.round(v / 10) * 10, 40, Math.min(200, G.o.y1))); } }],
+      { hint: 'גררו את תחילת העקומות' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, hh = cv.h, MIN = 480, a = M.cool(t0, eps, true, MIN), v = M.cool(t0, eps, false, MIN), top = Math.ceil((t0 + 10) / 50) * 50, yt = [], k;
+      var ctx = cv.ctx, w = cv.w, hh = cv.h, MIN = 480, a = M.cool(t0, eps, true, MIN), v = M.cool(t0, eps, false, MIN), top = hold || Math.ceil((t0 + 10) / 50) * 50, yt = [], k;
       ctx.clearRect(0, 0, w, hh);
       for (k = 0; k <= top; k += 50) yt.push(k);
-      var G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: 0, x1: MIN / 60, y0: 0, y1: top, xt: [0, 1, 2, 3, 4, 5, 6, 7, 8], yt: yt, xl: 'שעות', yl: 'טמפרטורה (מעלות צלזיוס)' });
+      G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: 0, x1: MIN / 60, y0: 0, y1: top, xt: [0, 1, 2, 3, 4, 5, 6, 7, 8], yt: yt, xl: 'שעות', yl: 'טמפרטורה (מעלות צלזיוס)' });
       K.line(ctx, G.X(0), G.Y(20), G.X(MIN / 60), G.Y(20), C.muted, 1, [4, 4]);
       K.text(ctx, 'החדר: 20°C', G.X(MIN / 60) - 4, G.Y(20) + 11, C.muted, K.SMALL, 'right', true);
       G.pts(a.map(function (T, i) { return [i / 60, T - KZ]; }), C.a, 2.5);
@@ -76,6 +83,7 @@
       if (ha != null) K.dot(ctx, G.X(ha / 60), G.Y(mid), 4.5, C.a);
       if (hv != null) K.dot(ctx, G.X(hv / 60), G.Y(mid), 4.5, C.b);
       K.legend(ctx, [[C.a, 'באוויר'], [C.b, 'בריק']], G.X(MIN / 60) - 4, G.Y(top) + 12, C);
+      hand.paint(ctx);
       function dur(m) { return m == null ? 'יותר מ-8 שעות' : m < 90 ? fmt(m) + ' דקות' : X.num(m / 60) + ' שעות'; }
       out.set('גוף ב-' + X.cel(t0) + ', ' + (eps > 0.5 ? 'צבוע שחור' : 'מתכת מבריקה') + '. חצי מהדרך אל טמפרטורת החדר (עד ' + X.cel(mid) + '): באוויר בתוך <b>' + dur(ha) + '</b>, בריק בתוך <b>' + dur(hv) + '</b>.' +
         (ha != null && hv != null ? ' בריק זה לוקח <b>פי ' + X.num(hv / ha) + '</b> יותר זמן.' : ' בריק הגוף כמעט אינו מתקרר.'));
@@ -92,6 +100,18 @@
     var out = api.readout();
     api.note('לוח אחד שהגב שלו מבודד, רחוק מכדור הארץ. חום נכנס רק מהשמש ויוצא רק בקרינה מהפנים. ערכי הבליעה והפליטה של הציפויים הם ערכים טיפוסיים.');
     api.onState(function (s) { if (s.coat != null) ch.set(s.coat); if (s.ang != null) sa.set(s.ang); });
+    /* the plate turns about its middle: grab it anywhere along its length and tilt it */
+    function plate() { var w = cv.w, hh = cv.h, pw = w - (w < 480 ? 58 : 92); return { px: pw * 0.66, cy: hh * 0.5, L: Math.min(hh * 0.3, 96), th: ang * K.D2R }; }
+    var hand = api.grab(cv, [{ at: function () { var g = plate(); return [g.px - g.L * Math.sin(g.th), g.cy - g.L * Math.cos(g.th)]; },
+      hit: function (x, y) {
+        var g = plate(), ux = -Math.sin(g.th), uy = -Math.cos(g.th), s = K.clamp((x - g.px) * ux + (y - g.cy) * uy, -g.L, g.L);
+        return Math.hypot(x - g.px - s * ux, y - g.cy - s * uy);
+      },
+      set: function (x, y) {
+        var g = plate(), dx = x - g.px, dy = y - g.cy; if (dx * dx + dy * dy < 100) return;
+        var th = dy < 0 ? Math.atan2(-dx, -dy) : Math.atan2(dx, dy);
+        sa.set(K.clamp(Math.round(th / K.D2R / 5) * 5, 0, 85));
+      } }], { hint: 'גררו את הלוח כדי להטות אותו' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, c = COAT[coat], b = M.balance(c, ang), nar = w < 480, k;
       ctx.clearRect(0, 0, w, hh);
@@ -131,6 +151,7 @@
       [-100, 0, 100, 200, 300].forEach(function (v) { K.line(ctx, x0 + 5, Y(v), x0 + 10, Y(v), C.muted, 1); K.text(ctx, (v < 0 ? '−' : '') + Math.abs(v), x0 + 13, Y(v), C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'left'); });
       K.text(ctx, '°C', x0, y0 - 11, C.muted, K.SMALL);
       K.text(ctx, (tc < 0 ? '−' : '') + fmt(Math.abs(Math.round(tc))) + '°', x0 - 10, Y(tc), C.text, K.NUM, 'right');
+      hand.paint(ctx);
       out.set(c.he + ': בולע <b>' + fmt(c.a * 100) + '%</b> מאור השמש, ופולט <b>' + fmt(c.e * 100) + '%</b> ממה שגוף שחור מושלם פולט. בזווית <b>' + ang + '°</b> נבלעים <b>' + fmt(b.q) + ' ואט</b> בכל מטר רבוע. הלוח מתייצב ב-' + X.cel(tc) +
         ': בטמפרטורה הזאת הוא פולט בדיוק <b>' + fmt(b.q) + ' ואט</b>.');
     }
@@ -178,6 +199,8 @@
     var out = api.readout();
     api.note('דופן שנשמרת ב-20°C. בחוץ: 120°C בשמש או 100°C מתחת לאפס בצל. המודל: כל שכבה מחזירה 95% מקרינת החום, ועוד דליפה קטנה וקבועה דרך תפרים ונקודות מגע, כמו בשמיכה אמיתית.');
     api.onState(function (s) { if (s.hot != null) ch.set(s.hot); if (s.n != null) sn.set(s.n); });
+    /* the layers are lines, not one thing to pick up: a sideways drag on the picture adds or removes them (right = more) */
+    api.scrub(cv, sn, { per: 25 / Math.max(220, cv.w * 0.6), min: 0, max: 25, hint: 'גררו הצידה כדי להוסיף או להוריד שכבות' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, tOut = hot ? T_HOT : T_COLD, q = M.blanket(n, tOut), q0 = M.blanket(0, tOut), nar = w < 480, k;
       ctx.clearRect(0, 0, w, hh);

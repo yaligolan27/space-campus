@@ -78,6 +78,20 @@
     var out = api.readout();
     api.note('המרחק בקנה מידה, אבל השמש וכדור הארץ מוגדלים. הפרוטונים נעים לאורך קו שדה מגנטי מעוקל, ולכן דרכם ארוכה יותר. בפועל ענן פלזמה מאט או מאיץ בדרך, וזמן ההגעה שלו ידוע רק בקירוב של שעות.');
     api.onState(function (s) { if (s.vc != null) sv.set(s.vc); if (s.t != null) st.set(s.t); });
+    /* the logarithmic timeline at the bottom: TX(seconds) -> x, and back */
+    function line() {
+      var w = cv.w, hh = cv.h, nar = w < 480, x0 = nar ? 16 : 40, x1 = w - (nar ? 16 : 40), lo = Math.log(60), hi = Math.log(432000);
+      return { nar: nar, x0: x0, x1: x1, ty: hh - (nar ? 96 : 86), TX: function (s) { return x0 + (Math.log(K.clamp(s, 60, 432000)) - lo) / (hi - lo) * (x1 - x0); },
+        sec: function (x) { return Math.exp(lo + (x - x0) / (x1 - x0) * (hi - lo)); } };
+    }
+    /* two handles on the timeline: the white "now" line (time since the eruption) and the cloud's arrival (its speed) */
+    var hand = api.grab(cv, [
+      { at: function () { var g = line(); return [g.TX(t), g.ty]; },
+        hit: function (x, y) { var g = line(); return y > g.ty - 18 && y < g.ty + (g.nar ? 82 : 64) ? Math.abs(x - g.TX(t)) : 1e9; },
+        set: function (x) { st.set(K.clamp(Math.round(line().sec(x)), 60, 432000)); } },
+      { color: C.b, at: function () { var g = line(); return [g.TX(M.tCloud(vc)), g.ty + 16 + 2 * (g.nar ? 22 : 16)]; },
+        set: function (x) { sv.set(K.clamp(Math.round(X.AU / line().sec(x) / 50) * 50, 400, 3000)); } }
+    ], { hint: 'גררו את קו הזמן או את הענן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, nar = w < 480, sx = nar ? 20 : 34, ex = w - (nar ? 22 : 40), cy = hh * (nar ? 0.3 : 0.36), D = ex - sx;
       ctx.clearRect(0, 0, w, hh);
@@ -102,7 +116,7 @@
       K.earthDisc(ctx, ex, cy, nar ? 7 : 9, C);
       K.text(ctx, 'השמש', sx + 4, cy + (nar ? 30 : 38), C.you, K.SMALL, 'left', true); K.text(ctx, 'כדור הארץ', ex + 12, cy + (nar ? 22 : 26), C.a, K.SMALL, 'right', true);
       /* timeline, logarithmic */
-      var tx0 = nar ? 16 : 40, tx1 = w - (nar ? 16 : 40), ty = hh - (nar ? 96 : 72), lo = Math.log(60), hi = Math.log(432000), TX = function (s) { return tx0 + (Math.log(K.clamp(s, 60, 432000)) - lo) / (hi - lo) * (tx1 - tx0); };
+      var tx0 = nar ? 16 : 40, tx1 = w - (nar ? 16 : 40), ty = hh - (nar ? 96 : 86), lo = Math.log(60), hi = Math.log(432000), TX = function (s) { return tx0 + (Math.log(K.clamp(s, 60, 432000)) - lo) / (hi - lo) * (tx1 - tx0); };
       K.line(ctx, tx0, ty, tx1, ty, C.muted, 1.5);
       [[60, 'דקה'], [600, '10 דקות'], [3600, 'שעה'], [36000, '10 שעות'], [86400, 'יממה'], [432000, '5 ימים']].forEach(function (q) { K.line(ctx, TX(q[0]), ty - 4, TX(q[0]), ty + 4, C.muted, 1.5); if (!(nar && q[0] === 36000)) K.text(ctx, q[1], TX(q[0]), ty - 14, C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'center', true); });
       var rows = [[M.tLight, M.tLight, C.you, 'אור וקרני X'], [M.tProton(P_FAST), M.tProton(P_SLOW), C.d, 'פרוטונים מהירים'], [M.tCloud(vc), M.tCloud(vc), C.b, 'ענן הפלזמה']];
@@ -113,6 +127,7 @@
         K.text(ctx, r[3], right ? xa - 9 : xb + 9, y, r[2], K.SMALL, right ? 'right' : 'left', true);
       });
       K.line(ctx, TX(t), ty - 8, TX(t), ty + (nar ? 76 : 58), C.text, 2);
+      hand.paint(ctx);
       var stat = function (f, name, what) { return f >= 1 ? name + ' ' + what : ''; };
       out.set('<b>' + clock(t) + '</b> אחרי ההתפרצות. ' + (t < M.tLight ? 'דבר עוד לא הגיע, ועל כדור הארץ עוד לא יודעים שהיא קרתה. האור יגיע בעוד <b>' + clock(M.tLight - t) + '</b>.' :
         'האור וקרני ה-X הגיעו אחרי <b>' + clock(M.tLight) + '</b>. ' + (fp1 < 1 ? 'הפרוטונים המהירים עוד בדרך: הראשונים יגיעו <b>' + clock(M.tProton(P_FAST)) + '</b> אחרי ההתפרצות.' :
@@ -133,10 +148,17 @@
     var out = api.readout();
     api.note('מספר כתמי השמש החודשי של המרכז העולמי SILSO, כפי שמפרסם NOAA, עד נובמבר 2026. הקו המוחלק הוא ממוצע של 13 חודשים. ההמשך המקווקו הוא תחזית של NOAA, ותחזיות כאלה כבר טעו בעבר.');
     api.onState(function (s) { if (s.smooth != null) tg.set(s.smooth); if (s.m != null) sm.set(s.m); });
+    /* the date line can be grabbed anywhere along its height and moved through the years */
+    var G = null;
+    function markY(q) { var v = M.ssn(q), s = M.smooth(q), yv = v != null ? v : s; return yv == null ? 150 : smooth && s != null ? s : yv; }
+    var hand = api.grab(cv, [{ at: function () { return G ? [G.X(tOf(m)), G.Y(markY(m))] : null; },
+      hit: function (x, y) { return G && y > G.o.y - 6 && y < G.o.y + G.o.h + 6 ? Math.abs(x - G.X(tOf(m))) : 1e9; },
+      set: function (x) { sm.set(K.clamp(Math.round((x - G.o.x) / G.o.w * (2031 - X.SSN_Y0) * 12 - 0.5), 0, N)); } }],
+      { hint: 'גררו את הקו לאורך השנים' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, k, t = tOf(m), nar = w < 480;
       ctx.clearRect(0, 0, w, hh);
-      var G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: X.SSN_Y0, x1: 2031, y0: 0, y1: 300, xt: nar ? [1990, 2000, 2010, 2020, 2030] : [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030], xf: String, yt: [0, 100, 200, 300], xl: 'שנה', yl: 'מספר כתמי השמש' });
+      G = X.graph(ctx, C, { x: 40, y: 26, w: w - 54, h: hh - 70, x0: X.SSN_Y0, x1: 2031, y0: 0, y1: 300, xt: nar ? [1990, 2000, 2010, 2020, 2030] : [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030], xf: String, yt: [0, 100, 200, 300], xl: 'שנה', yl: 'מספר כתמי השמש' });
       MINIMA.forEach(function (y, i) {
         var nx = i + 1 < MINIMA.length ? MINIMA[i + 1] : 2031;
         if (i % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.fillRect(G.X(y), G.Y(300), G.X(nx) - G.X(y), G.Y(0) - G.Y(300)); }
@@ -153,6 +175,7 @@
       var v = M.ssn(m), s = M.smooth(m), yv = v != null ? v : s;
       K.line(ctx, G.X(t), G.Y(0), G.X(t), G.Y(300), C.you + '88', 1.5);
       if (yv != null) K.sat(ctx, G.X(t), G.Y(smooth && s != null ? s : yv), C);
+      hand.paint(ctx);
       var c = M.cycleOf(t), txt = '<b>' + label(m) + '</b>: ';
       txt += v != null ? 'מספר כתמי השמש החודשי <b>' + fmt(v) + '</b>' + (s != null && m < X.SSN_S.length && X.SSN_S[m] != null ? ', והמוחלק <b>' + fmt(s) + '</b>. ' : '. ') : 'עוד אין מדידה. התחזית: כ-<b>' + fmt(s) + '</b>. ';
       if (c >= 0) {
@@ -213,6 +236,19 @@
     var out = api.readout();
     api.note('שדה של דיפול טהור: מגנט מוט קטן במרכז כדור הארץ, שנוטה 9.2° מציר הסיבוב (נכון ל-2025). השדה האמיתי סוטה ממנו בעד עשרות אחוזים, ואת הסטייה החשובה ביותר נפגוש בנושא הבא.');
     api.onState(function (s) { if (s.lat != null) sl.set(s.lat); if (s.h != null) sa.set(s.h); });
+    /* the probe can be dragged around the Earth: the direction from the centre, measured from the tilted magnetic equator, is its
+       magnetic latitude. Its distance stays with the altitude slider, because the view zooms with the altitude. */
+    function probe() {
+      var w = cv.w, hh = cv.h, r = (RE_KM + alt) / RE_KM, tilt = X.TILT * K.D2R, lam = lat * K.D2R, re = Math.min(w / 2 - 14, hh / 2 - 14) / Math.max(2.2, r * 1.12);
+      var x = r * Math.cos(lam), y = r * Math.sin(lam);
+      return { cx: w / 2, cy: hh / 2, tilt: tilt, x: w / 2 + (x * Math.cos(tilt) - y * Math.sin(tilt)) * re, y: hh / 2 - (x * Math.sin(tilt) + y * Math.cos(tilt)) * re };
+    }
+    var hand = api.grab(cv, [{ at: function () { var p = probe(); return [p.x, p.y]; },
+      set: function (x, y) {
+        var p = probe(), dx = x - p.cx, dy = p.cy - y; if (dx * dx + dy * dy < 25) return;
+        var xm = dx * Math.cos(p.tilt) + dy * Math.sin(p.tilt), ym = -dx * Math.sin(p.tilt) + dy * Math.cos(p.tilt);
+        sl.set(K.clamp(Math.round(Math.atan2(ym, Math.abs(xm)) / K.D2R / 5) * 5, -90, 90));
+      } }], { hint: 'גררו את הלוויין סביב כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, cx = w / 2, cy = hh / 2, r = (RE_KM + alt) / RE_KM, re = Math.min(w / 2 - 14, hh / 2 - 14) / Math.max(2.2, r * 1.12), tilt = X.TILT * K.D2R, k;
       ctx.clearRect(0, 0, w, hh);
@@ -231,6 +267,7 @@
       var dx = (bx * Math.cos(tilt) - by * Math.sin(tilt)) / bn, dy = (bx * Math.sin(tilt) + by * Math.cos(tilt)) / bn;
       K.arrow(ctx, px - dx * 16, py + dy * 16, px + dx * 18, py - dy * 18, C.d, 3);
       K.sat(ctx, px, py, C, null, 4);
+      hand.paint(ctx);
       var Bv = X.dipole(lat, RE_KM + alt), eq0 = X.B0, L = r / (Math.cos(lam) * Math.cos(lam));
       out.set('קו רוחב מגנטי <b>' + lat + '°</b>, גובה <b>' + fmt(alt) + ' ק"מ</b>: עוצמת השדה <b>' + (Bv >= 1000 ? X.num(Bv / 1000) + ' מיקרו-טסלה' : fmt(Bv) + ' ננו-טסלה') + '</b>, ' +
         (Bv >= eq0 ? '<b>פי ' + X.num(Bv / eq0) + '</b> מהשדה על הקרקע בקו המשווה המגנטי' : Bv / eq0 > 0.095 ? '<b>' + fmt(Bv / eq0 * 100) + '%</b> מהשדה על הקרקע בקו המשווה המגנטי' : 'חלש <b>פי ' + fmt(X.sig(eq0 / Bv, 2)) + '</b> מהשדה על הקרקע בקו המשווה המגנטי') + '. ' +

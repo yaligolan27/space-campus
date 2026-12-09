@@ -29,8 +29,12 @@
     var out = api.readout();
     api.note('מבט מהצד, לא בקנה מידה. החגורה מוגזמת, והחץ הכתום מוגדל פי 700 ביחס לחץ הכחול. המספרים מחושבים לגובה 420 ק"מ.');
     api.onState(function (s) { if (s.lat != null) lat.set(s.lat); });
+    function geo() { var w = cv.w, h = cv.h, R = Math.min(w * 0.2, h * 0.3), ro = R * 1.5; return { R: R, ro: ro, cx: w / 2, cy: w < 480 ? h - ro - 16 : h / 2 }; }
+    /* The satellite is a handle: dragging it round the side view sets the latitude (the right half only, as the slider). */
+    var hand = api.grab(cv, [{ at: function () { var g = geo(), la = lat.value * D2R; return [g.cx + g.ro * Math.cos(la), g.cy - g.ro * Math.sin(la)]; },
+      set: function (x, y) { var g = geo(); lat.set(H.step(Math.atan2(g.cy - y, Math.max(0, x - g.cx)) * R2D, 1, -90, 90)); } }], { hint: 'גררו את הלוויין צפונה או דרומה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, R = Math.min(w * 0.2, h * 0.3), ro = R * 1.5, cx = w / 2, cy = nar ? h - ro - 16 : h / 2, la = lat.value * D2R;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), R = g.R, ro = g.ro, cx = g.cx, cy = g.cy, la = lat.value * D2R;
       ctx.clearRect(0, 0, w, h);
       K.line(ctx, cx - ro - 46, cy, cx + ro + 46, cy, C.muted + '88', 1, [4, 5]);
       K.earthDisc(ctx, cx, cy, R, C);
@@ -52,6 +56,7 @@
       }
       K.sat(ctx, sx, sy, C);
       K.legend(ctx, [[C.a, 'משיכה אל המרכז'], [C.b, 'המשיכה הצידית של החגורה'], [C.you, 'הכבידה בפועל']], w - 10, 16, C);
+      hand.paint(ctx);
       var p = H.bulgePull(K.RE + H_BELT, lat.value), ang = Math.atan(p.side / p.centre) * R2D;
       if (Math.abs(p.side) < 2e-4) out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '°</b> ' + (Math.abs(lat.value) < 45 ? 'הלוויין נמצא במישור המשווה' : 'הלוויין נמצא מעל הקוטב') + ': החגורה מושכת אותו בדיוק לכיוון מרכז כדור הארץ, ואין משיכה צידית.');
       else out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '° ' + (lat.value > 0 ? 'צפון' : 'דרום') + '</b> החגורה מושכת את הלוויין גם הצידה, ' + (lat.value > 0 ? 'דרומה' : 'צפונה') + ', אל מישור המשווה: <b>' + fmt(Math.abs(p.side) * 1000, 1) + ' מ"מ/ש²</b>, לעומת <b>' + fmt(p.centre, 2) + ' מ/ש²</b> אל המרכז. זה אחד חלקי <b>' + fmt(p.centre / Math.abs(p.side), 0) + '</b>, והכבידה סוטה מכיוון המרכז ב-<b>' + fmt(Math.abs(ang), 2) + '°</b> בלבד.');
@@ -84,10 +89,17 @@
         incEnd: Math.acos(hz / Math.sqrt(hx * hx + hy * hy + hz * hz)) * R2D };
       return cache;
     }
+    /* The northernmost point of the orbit is a handle: dragging it over the globe tilts the orbit (api.nearest finds the inclination
+       whose top point lands under the pointer, on the globe of the last frame). */
+    var lastG = null, RHO = r0 / K.RE;
+    function top(G, d) { return G.P(90 - Math.abs(90 - d), d <= 90 ? 90 : -90, RHO); }
+    var hand = api.grab(cv, [{ at: function () { if (!lastG) return null; var p = top(lastG, inc.value); return p.hid ? null : [p.x, p.y]; },
+      set: function (x, y) { if (lastG) inc.set(H.step(api.nearest(function (d) { return top(lastG, d); }, 10, 170, 160, x, y), 0.1, 10, 170)); } }],
+      { hint: 'גררו את המסלול כדי לשנות את הנטייה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, R = Math.min(w * 0.27, h * 0.36), Q = compute(), rho = r0 / K.RE, cx = w / 2, cy = nar ? h - R * rho - 12 : h / 2 + 4, k, p;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, R = Math.min(w * 0.27, h * 0.36), Q = compute(), rho = RHO, cx = w / 2, cy = nar ? h - R * rho - 12 : h / 2 + 4, k, p;
       ctx.clearRect(0, 0, w, h);
-      var G = sky(ctx, cx, cy, R, C, 24, -8, true);
+      var G = lastG = sky(ctx, cx, cy, R, C, 24, -8, true);
       G.path(K.ring3(inc.value, 0, 120), C.muted, 1.2, { rho: rho, back: C.muted + '55', dash: [4, 5] });
       G.path(Q.pts, C.you, 2, { vary: true, back: C.you + '44' });
       for (k = 0; k < Q.nodes.length; k++) {
@@ -99,6 +111,7 @@
       var n = Math.floor((clock * 0.11) % 1 * (Q.pts.length - 1)), s = Q.pts[n]; p = G.P(s[0], s[1], s[2]);
       if (!p.hid) K.sat(ctx, p.x, p.y, C);
       K.legend(ctx, [[C.you, 'המסלול בפועל'], [C.d, 'חציית קו המשווה, צפונה'], [C.b, 'החגורה']], w - 10, 16, C);
+      hand.paint(ctx);
       var real = K.nodeRate(K.RE_EQ + H_KICK, 0, inc.value), perRev = real * K.period(K.RE_EQ + H_KICK) / 86400, dir = Q.shift < 0 ? 'מערבה' : 'מזרחה';
       if (Math.abs(Q.shift) < 0.25) out.set('בנטייה של <b>' + fmt(inc.value, 1) + '°</b> הלוויין חוצה את קו המשווה בכל הקפה באותה נקודה: המישור <b>לא מסתובב</b>. במסלול קוטבי החגורה מושכת את הלוויין באותה מידה משני צדי המישור.');
       else out.set('בנטייה של <b>' + fmt(inc.value, 1) + '°</b> כל חצייה של קו המשווה נופלת <b>' + fmt(Math.abs(Q.shift), 1) + '° ' + dir + '</b> מקודמתה: המישור מסתובב ' + dir + '. הנטייה בסוף ההקפה השלישית: <b>' + fmt(Q.incEnd, 1) + '°</b>, כמעט בלי שינוי. במציאות, בלי ההגזמה: <b>' + fmt(Math.abs(perRev), 2) + '°</b> בהקפה, שהם <b>' + fmt(Math.abs(real), 2) + '° ביום</b>.');
@@ -117,8 +130,26 @@
     var out = api.readout();
     api.note('מסלול מעגלי. הקצב מחושב מנוסחת הספר, עם a שווה לרדיוס המשווה (6,378 ק"מ) ועוד הגובה. ציר הגובה לוגריתמי.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); });
+    function box() { return { x0: 46, y0: 14, x1: cv.w - 14, y1: cv.h - 40, xmin: 200, xmax: 40000, xlog: true, ymin: -YM, ymax: YM }; }
+    /* Two handles: the gold point slides along the curve (altitude, snapping to the three real satellites), and a point on the
+       orange curve, low down where the curve swings widely, lifts or lowers the whole curve (inclination). */
+    var hc = 1200;
+    function curveAlt() { return alt.h <= 600 ? 1200 : 300; }
+    var hand = api.grab(cv, [
+      { at: function () { var P = H.plot(box()); return [P.X(alt.h), P.Y(K.nodeRate(K.RE_EQ + alt.h, 0, inc.value))]; },
+        set: function (x) {
+          var P = H.plot(box()), v = H.tidyAlt(P.XI(x));
+          SATS.forEach(function (q) { if (Math.abs(x - P.X(q[1])) < 6) v = q[1]; });
+          alt.set(K.clamp(v, 200, 40000));
+        } },
+      { color: C.b, at: function () { var P = H.plot(box()); if (!hand || hand.held !== this) hc = curveAlt(); return [P.X(hc), P.Y(K.nodeRate(K.RE_EQ + hc, 0, inc.value))]; },
+        set: function (x, y) {
+          var P = H.plot(box()), c = P.YI(y) / K.nodeRate(K.RE_EQ + hc, 0, 0);
+          inc.set(Math.abs(y - P.Y(0)) < 4 ? 90 : H.step(Math.acos(K.clamp(c, -1, 1)) * R2D, 0.1, 0, 180));
+        } }
+    ], { hint: 'גררו את הנקודה, או את העקומה למעלה ולמטה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 46, y0: 14, x1: w - 14, y1: h - 40, xmin: 200, xmax: 40000, xlog: true, ymin: -YM, ymax: YM }, P = H.plot(o), v, k, pts, x;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), v, k, pts, x;
       ctx.clearRect(0, 0, w, h);
       H.frame(ctx, o, C);
       for (v = -8; v <= 8; v += 4) { K.line(ctx, o.x0, P.Y(v), o.x1, P.Y(v), v ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.32)', 1); K.text(ctx, (v > 0 ? '+' : '') + v + '°', o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); }
@@ -146,6 +177,7 @@
       var a = K.RE_EQ + alt.h, rate = K.nodeRate(a, 0, inc.value);
       K.line(ctx, P.X(alt.h), o.y0, P.X(alt.h), o.y1, C.text + '55', 1, [2, 4]);
       K.dot(ctx, P.X(alt.h), P.Y(rate), 6, C.you); K.ring(ctx, P.X(alt.h), P.Y(rate), 6, C.text, 1.5);
+      hand.paint(ctx);
       var abs = Math.abs(rate), per = abs > 1e-9 ? 360 / abs : Infinity;
       out.set('בגובה <b>' + fmt(alt.h) + ' ק"מ</b> ובנטייה של <b>' + fmt(inc.value, 1) + '°</b> ' +
         (abs < 0.0005 ? 'מישור המסלול <b>לא מסתובב</b>.' : 'מישור המסלול מסתובב <b>' + fmt(abs, abs < 0.1 ? 3 : 2) + '° ביום ' + (rate > 0 ? 'מזרחה' : 'מערבה') + '</b>: סיבוב שלם ב-<b>' + (per < 800 ? fmt(per, 0) + ' ימים' : fmt(per / 365.25, 1) + ' שנים') + '</b>.' +
@@ -160,8 +192,13 @@
   Campus.gloss('g-oblate', function (host, api) {
     var C = api.colors, cv = api.canvas(0.86);
     var ex = api.slider({ label: 'הגזמה', min: 1, max: 60, step: 1, value: 30, digits: 0, format: function (v) { return 'פי ' + v; } });
+    var FL = (K.RE_EQ - H.RE_POL) / K.RE_EQ;
+    function geo() { var w = cv.w, h = cv.h, top = 46, R = Math.min(w * 0.42, (h - top - 8) / 2); return { R: R, cx: w / 2, cy: top + (h - top) / 2 }; }
+    /* The north pole is a handle: pulling it down flattens the Earth more (the exaggeration slider follows). */
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var g = geo(); return [g.cx, g.cy - g.R * (1 - FL * ex.value)]; },
+      set: function (x, y) { var g = geo(); ex.set(H.step((1 - (g.cy - y) / g.R) / FL, 1, 1, 60)); } }], { hint: 'גררו את הקוטב' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, top = 46, R = Math.min(w * 0.42, (h - top - 8) / 2), cx = w / 2, cy = top + (h - top) / 2, f = (K.RE_EQ - H.RE_POL) / K.RE_EQ * ex.value;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), R = g.R, cx = g.cx, cy = g.cy, f = FL * ex.value;
       ctx.clearRect(0, 0, w, h);
       K.legend(ctx, [[C.b, 'רדיוס המשווה: 6,378 ק"מ'], [C.c, 'רדיוס הקוטב: 6,357 ק"מ']], w - 4, 10, C);
       K.ring(ctx, cx, cy, R, C.muted + '99', 1, [3, 4]);
@@ -169,6 +206,7 @@
       ctx.beginPath(); ctx.ellipse(cx, cy, R, R * (1 - f), 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
       K.line(ctx, cx, cy, cx + R, cy, C.b, 2.5); K.line(ctx, cx, cy, cx, cy - R * (1 - f), C.c, 2.5);
       K.dot(ctx, cx, cy, 2.5, C.text);
+      hand.paint(ctx);
     });
   });
   /* Precession of the line of nodes: the ring keeps its tilt and turns around Earth's axis. */
