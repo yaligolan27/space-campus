@@ -244,7 +244,7 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .map-tree li.closed>ul{display:none}
 .lvl-1>.node a{font-weight:600;color:var(--text)}
 /* ---------- glossary ---------- */
-.gl-tools{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.gl-tools{display:flex;gap:6px;margin:0 -14px 10px;padding:8px 14px 10px;flex-wrap:wrap;position:sticky;top:-14px;z-index:4;background:var(--panel);box-shadow:0 1px 0 var(--hair),0 10px 14px -12px rgba(0,0,0,.55)}
 .gl-tools input{flex:1 1 100%;background:var(--sky-sunk);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:6px 10px;font:inherit}
 .chip{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--ink-2)}
 .chip[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);color:var(--star-hot)}
@@ -295,6 +295,14 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 }
 
 .brand-sub{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:2px;white-space:nowrap}
+/* drag-to-rotate 3D pictures (api.orbit) */
+.orbit-stage{position:relative}
+.orbit-stage canvas{cursor:grab}
+.orbit-stage.orbit-held canvas{cursor:grabbing}
+.orbit-stage canvas:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.orbit-hint{position:absolute;bottom:6px;left:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
+.orbit-stage.orbit-used .orbit-hint{opacity:0}
+@media (max-width:1180px){.gl-tools{background:var(--bg2)}}
 
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
@@ -995,6 +1003,31 @@ window.Campus = (function () {
         cv.el.addEventListener('pointerdown', function (e) { var p = pos(e); if (!h.start || h.start(p[0], p[1])) { active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); } });
         cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
         ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+      },
+      /* Drag-to-rotate for a 3D picture: horizontal drag turns it, vertical drag tilts it. Returns a live state
+         { yaw, pitch } in degrees (offsets the picture adds to its own view), touched (true once the learner has turned it:
+         the picture then stops turning by itself). o = { min, max }: bounds of the pitch offset, in degrees.
+         Arrow keys do the same on the focused canvas; a double click puts the view back. */
+      orbit: function (cv, o) {
+        o = o || {};
+        var s = { yaw: 0, pitch: 0, touched: false }, x0 = 0, y0 = 0, a0 = 0, b0 = 0;
+        var lo = o.min == null ? -80 : o.min, hi = o.max == null ? 80 : o.max;
+        var hint = el('div', { class: 'orbit-hint', 'aria-hidden': 'true' }, '↻ גררו לסיבוב');
+        stage.classList.add('orbit-stage'); stage.appendChild(hint);
+        cv.el.setAttribute('tabindex', '0'); cv.el.setAttribute('role', 'img');
+        cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
+        function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
+        api.drag(cv, {
+          start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
+          move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
+          end: function () { stage.classList.remove('orbit-held'); }
+        });
+        cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); if (redraw) redraw(); });
+        cv.el.addEventListener('keydown', function (e) {
+          var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+          if (!d) return; e.preventDefault(); set(s.yaw + d[0], s.pitch + d[1]); if (redraw) redraw();
+        });
+        return s;
       },
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
@@ -2002,18 +2035,18 @@ window.Campus = (function () {
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-latlon', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0;
+    var C = api.colors, cv = api.canvas(0.8), t = 0, rot = api.orbit(cv, { min: -112, max: 68 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, p, q;
       ctx.clearRect(0, 0, w, h);
-      var G = K.globe(ctx, w / 2, h / 2, Math.min(w, h) * 0.42, C, { lat0: 22, lon0: 35 + 55 * Math.sin(t * 0.35) });
+      var G = K.globe(ctx, w / 2, h / 2, Math.min(w, h) * 0.42, C, { lat0: 22 + rot.pitch, lon0: 35 + 55 * Math.sin(t * 0.35) - rot.yaw });
       p = []; for (q = -180; q <= 180; q += 5) p.push([32, q]);
       G.path(p, C.b, 2.5);
       p = []; for (q = -90; q <= 90; q += 5) p.push([q, 35]);
       G.path(p, C.c, 2.5);
       q = G.P(32, 35); if (q.z >= 0) K.dot(ctx, q.x, q.y, 5, C.you);
     }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
+    api.onDraw(draw); api.loop(function (dt) { if (!rot.touched) t += dt; draw(); });
   });
   Campus.gloss('g-track', function (host, api) {
     var C = api.colors, cv = api.canvas(0.52), t = 0, T = K.period(420), o = { T: T, inc: INC_ISS, lon0: -150 };
@@ -2363,11 +2396,11 @@ window.Campus = (function () {
      Glossary visuals
      ===================================================================================== */
   Campus.gloss('g-footprint', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.86), t = 0, o = { T: 360, inc: INC_ISS, lon0: -40, rot: 0 }, LAM = K.lam(786, 0);
+    var C = api.colors, cv = api.canvas(0.86), t = 0, o = { T: 360, inc: INC_ISS, lon0: -40, rot: 0 }, LAM = K.lam(786, 0), rot = api.orbit(cv, { min: -115, max: 65 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, u = 20 + 50 * (1 + Math.sin(t * 0.45)), s = K.sub(o, u);
       ctx.clearRect(0, 0, w, h);
-      var G = K.globe(ctx, w / 2, h * 0.54, Math.min(w, h) * 0.38, C, { lat0: 25, lon0: 15 }), cap = K.capPts(s[0], s[1], LAM, 6), n;
+      var G = K.globe(ctx, w / 2, h * 0.54, Math.min(w, h) * 0.38, C, { lat0: 25 + rot.pitch, lon0: 15 - rot.yaw }), cap = K.capPts(s[0], s[1], LAM, 6), n;
       ctx.save(); ctx.beginPath();
       for (n = 0; n < cap.length; n++) { var p = G.P(cap[n][0], cap[n][1]); if (n) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }
       ctx.closePath(); ctx.fillStyle = C.you + '40'; ctx.fill(); ctx.restore();
@@ -3034,23 +3067,77 @@ window.Campus = (function () {
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
+  /* The visible part of a hemisphere of a sphere drawn at (cx, cy) with radius R. c: unit vector of the hemisphere's centre in the
+     view frame (X right, Y up, Z towards the viewer). Used for the night half of the Earth in the 3D picture of the beta angle. */
+  function hemiView(ctx, cx, cy, R, c, fill) {
+    var n = 96, k, a, B = [], vis = 0, TAU = 2 * Math.PI, EPS = 1e-9;
+    var ref = Math.abs(c[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    var e1 = [c[1] * ref[2] - c[2] * ref[1], c[2] * ref[0] - c[0] * ref[2], c[0] * ref[1] - c[1] * ref[0]];
+    var l1 = Math.sqrt(e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2]); e1 = [e1[0] / l1, e1[1] / l1, e1[2] / l1];
+    var e2 = [c[1] * e1[2] - c[2] * e1[1], c[2] * e1[0] - c[0] * e1[2], c[0] * e1[1] - c[1] * e1[0]];
+    function seen(p) { return p[2] >= -EPS; }
+    for (k = 0; k < n; k++) { a = TAU * k / n; B.push([e1[0] * Math.cos(a) + e2[0] * Math.sin(a), e1[1] * Math.cos(a) + e2[1] * Math.sin(a), e1[2] * Math.cos(a) + e2[2] * Math.sin(a)]); if (seen(B[k])) vis++; }
+    function sx(p) { return cx + R * p[0]; } function sy(p) { return cy - R * p[1]; }
+    function limb(p, q) { var f = p[2] / (p[2] - q[2]), X = p[0] + (q[0] - p[0]) * f, Y = p[1] + (q[1] - p[1]) * f, l = Math.sqrt(X * X + Y * Y) || 1; return [X / l, Y / l, 0]; }
+    ctx.save(); ctx.fillStyle = fill;
+    if (vis === n) {                                   // seen straight on: the boundary is the rim itself
+      if (c[2] > 0) { ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); }
+    } else if (vis > 0) {
+      var s0 = 0; while (!(seen(B[s0]) && !seen(B[(s0 + n - 1) % n]))) s0++;
+      var run = [limb(B[(s0 + n - 1) % n], B[s0])], j = s0;
+      while (seen(B[j % n]) && j < s0 + n) { run.push(B[j % n]); j++; }
+      run.push(limb(B[(j - 1) % n], B[j % n]));
+      var p0 = run[0], p1 = run[run.length - 1], a0 = Math.atan2(p0[1], p0[0]), a1 = Math.atan2(p1[1], p1[0]);
+      var d = ((a0 - a1) % TAU + TAU) % TAU, mid = a1 + d / 2;
+      if (Math.cos(mid) * c[0] + Math.sin(mid) * c[1] < 0) d -= TAU;
+      ctx.beginPath(); for (k = 0; k < run.length; k++) { if (k) ctx.lineTo(sx(run[k]), sy(run[k])); else ctx.moveTo(sx(run[k]), sy(run[k])); }
+      for (k = 1; k <= 48; k++) { a = a1 + d * k / 48; ctx.lineTo(cx + R * Math.cos(a), cy - R * Math.sin(a)); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* Beta angle in 3D. Scene frame: Z points to the Sun, X to the right, and the orbit plane is tilted by beta out of the Sun line.
+     The learner can turn the picture (api.orbit); it starts a little off the Sun line so the depth reads. Shadow: a cylinder behind the Earth. */
   Campus.gloss('g-beta', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0, H = 1200, Q = K.RE / (K.RE + H);
+    var C = api.colors, cv = api.canvas(0.8), t = 0, H = 1200, Q = K.RE / (K.RE + H), YAW0 = 34, PITCH0 = 16;
+    var rot = api.orbit(cv, { min: -88 - PITCH0, max: 88 - PITCH0 });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, rk = Math.min(w, h) / 2 - 14, Rk = rk * Q, cx = w / 2, cy = h / 2, N = 120, n, kind, m, a, c;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, rk = Math.min(w, h) / 2 - 30, Rk = rk * Q, cx = w / 2, cy = h / 2 - 4, N = 120, n, kind, m, a, c;
       var b = (40 - 40 * Math.cos(t * 0.45)) * D2R, sb = Math.sin(b), cb = Math.cos(b), th = t * 0.9;
-      function P(u) { var X = Math.cos(u), s = Math.sin(u), Y = s * sb, far = s * cb < -1e-9; return { x: cx + rk * X, y: cy - rk * Y, far: far, hid: far && X * X + Y * Y < Q * Q }; }
+      var Y = (YAW0 + rot.yaw) * D2R, P = (PITCH0 + rot.pitch) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), cP = Math.cos(P), sP = Math.sin(P);
+      function V(p) { var x1 = p[0] * cY + p[2] * sY, z1 = -p[0] * sY + p[2] * cY; return [x1, p[1] * cP - z1 * sP, z1 * cP + p[1] * sP]; }
+      function O(u) {
+        var s = Math.sin(u), q = [Math.cos(u), s * sb, s * cb], v = V(q), far = v[2] < 0;
+        return { x: cx + rk * v[0], y: cy - rk * v[1], far: far, hid: far && v[0] * v[0] + v[1] * v[1] < Q * Q, shade: q[2] < 0 && q[0] * q[0] + q[1] * q[1] < Q * Q };
+      }
+      var sv = V([0, 0, 1]), sl = Math.hypot(sv[0], sv[1]), ux = sl > 1e-6 ? sv[0] / sl : 0, uy = sl > 1e-6 ? sv[1] / sl : 0;
       ctx.clearRect(0, 0, w, h);
+      /* the Sun's direction: rays come in from the Sun side; the shadow cylinder runs out the other way */
+      /* The Sun is far away: its glyph sits just outside the orbit, along the on-screen direction of the sunlight, with a ray towards the Earth. */
+      var gd = rk + 22, sunAt = { x: Math.max(14, Math.min(w - 14, cx + gd * ux)), y: Math.max(14, Math.min(h - 30, cy - gd * uy)) };
+      function sunGlyph() {
+        if (sl < 0.25) { K.text(ctx, sv[2] > 0 ? 'השמש: מאחורי הצופה' : 'השמש: מאחורי כדור הארץ', w - 8, 14, SUN, F.sm, 'right', true); return; }
+        K.arrow(ctx, sunAt.x - ux * 14, sunAt.y + uy * 14, sunAt.x - ux * 36, sunAt.y + uy * 36, SUN_DIM, 1.6);
+        K.dot(ctx, sunAt.x, sunAt.y, 11, SUN_DIM); K.dot(ctx, sunAt.x, sunAt.y, 5, SUN);
+        K.text(ctx, 'שמש', sunAt.x, sunAt.y + (uy > 0.5 ? 18 : -17), SUN, F.sm, 'center', true);
+      }
+      if (sl > 0.02) {
+        var L = rk * 1.25 * sl;
+        ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath();
+        ctx.moveTo(cx - uy * Rk, cy - ux * Rk); ctx.lineTo(cx - uy * Rk - ux * L, cy - ux * Rk + uy * L);
+        ctx.lineTo(cx + uy * Rk - ux * L, cy + ux * Rk + uy * L); ctx.lineTo(cx + uy * Rk, cy + ux * Rk); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
       for (kind = 0; kind < 3; kind++) {
-        if (kind === 1) K.earthDisc(ctx, cx, cy, Rk, C);
+        if (kind === 1) { K.earthDisc(ctx, cx, cy, Rk, C); hemiView(ctx, cx, cy, Rk, V([0, 0, -1]), NIGHT); }
         for (n = 0; n < N; n++) {
-          m = P((n + 0.5) / N * 2 * Math.PI); c = m.hid ? 1 : m.far ? 0 : 2;
+          m = O((n + 0.5) / N * 2 * Math.PI); c = m.hid ? 1 : m.far ? 0 : 2;
           if (c !== kind || (kind === 1 && n % 2)) continue;
-          a = P(n / N * 2 * Math.PI); m = P((n + 1) / N * 2 * Math.PI);
-          K.line(ctx, a.x, a.y, m.x, m.y, kind === 1 ? C.e : kind ? C.b : C.b + '99', kind ? 2.6 : 1.8);
+          a = O(n / N * 2 * Math.PI); var e = O((n + 1) / N * 2 * Math.PI), col = m.shade ? C.e : C.b;
+          K.line(ctx, a.x, a.y, e.x, e.y, kind === 0 ? col + '99' : kind === 1 ? col + '77' : col, kind === 2 ? 2.6 : 1.8);
         }
       }
-      m = P(th); K.sat(ctx, m.x, m.y, C, m.hid);
+      sunGlyph();
+      m = O(th); K.sat(ctx, m.x, m.y, C, m.hid || m.shade);
       K.text(ctx, 'β = ' + Math.round(b * R2D) + '°', cx, h - 10, C.muted, MONO, 'center');
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });

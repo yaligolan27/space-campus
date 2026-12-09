@@ -285,9 +285,9 @@
      ===================================================================================== */
   function gloss3(flags) {
     return function (host, api) {
-      var C = api.colors, cv = api.canvas(0.74), t = 0;
+      var C = api.colors, cv = api.canvas(0.74), t = 0, vt = 0, rot = api.orbit(cv, { min: -111, max: 59 });
       function draw() {
-        var ctx = cv.ctx, view = mkView(cv, 30 + 25 * Math.sin(t * 0.5), 0.45, 5.9, 4.9, 0.25), k;
+        var ctx = cv.ctx, view = mkView(cv, 30 + 25 * Math.sin(vt * 0.5) + rot.yaw, 0.45 + rot.pitch * DEG, 5.9, 4.9, 0.25), k;
         var o = { R: 1, RO: 1.9, RD: 2.5, L: 2.5, ra: 1.42, i: I_ISS * DEG, Om: 50 * DEG, sat: TWO_PI * t / 8, fixedLabel: false, nodeLabel: false };
         for (k in flags) o[k] = flags[k];
         ctx.clearRect(0, 0, cv.w, cv.h);
@@ -295,7 +295,7 @@
         labels3(ctx, api, C, view, o);
       }
       api.onDraw(draw);
-      api.loop(function (dt) { t += dt; draw(); });
+      api.loop(function (dt) { t += dt; if (!rot.touched) vt += dt; draw(); });
     };
   }
   Campus.gloss('g-incl', gloss3({ normal: true }));

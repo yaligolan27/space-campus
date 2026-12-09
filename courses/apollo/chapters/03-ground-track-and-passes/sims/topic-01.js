@@ -237,18 +237,18 @@
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-latlon', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0;
+    var C = api.colors, cv = api.canvas(0.8), t = 0, rot = api.orbit(cv, { min: -112, max: 68 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, p, q;
       ctx.clearRect(0, 0, w, h);
-      var G = K.globe(ctx, w / 2, h / 2, Math.min(w, h) * 0.42, C, { lat0: 22, lon0: 35 + 55 * Math.sin(t * 0.35) });
+      var G = K.globe(ctx, w / 2, h / 2, Math.min(w, h) * 0.42, C, { lat0: 22 + rot.pitch, lon0: 35 + 55 * Math.sin(t * 0.35) - rot.yaw });
       p = []; for (q = -180; q <= 180; q += 5) p.push([32, q]);
       G.path(p, C.b, 2.5);
       p = []; for (q = -90; q <= 90; q += 5) p.push([q, 35]);
       G.path(p, C.c, 2.5);
       q = G.P(32, 35); if (q.z >= 0) K.dot(ctx, q.x, q.y, 5, C.you);
     }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
+    api.onDraw(draw); api.loop(function (dt) { if (!rot.touched) t += dt; draw(); });
   });
   Campus.gloss('g-track', function (host, api) {
     var C = api.colors, cv = api.canvas(0.52), t = 0, T = K.period(420), o = { T: T, inc: INC_ISS, lon0: -150 };

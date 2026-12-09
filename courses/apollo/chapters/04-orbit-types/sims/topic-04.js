@@ -154,9 +154,10 @@
     }
     flush();
   }
-  function sunScene(ctx, cx, cy, R, C, t, lat0) {
-    K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: -K.ROT * t }, { faint: true });
-    var S = K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: 0 }, { bare: true });
+  function sunScene(ctx, cx, cy, R, C, t, lat0, lon0) {           // lon0: view longitude offset (the dictionary picture can be turned)
+    lon0 = lon0 || 0;
+    K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 - K.ROT * t }, { faint: true });
+    var S = K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 }, { bare: true });
     S.cap(0, SUN_VIEW + 180, 90, 'rgba(0,0,6,0.66)');
     S.cap(0, SUN_VIEW, 90, null, C.you + '66', 1.2);
     return S;
@@ -195,12 +196,12 @@
 
   /* ---- glossary visuals ---- */
   Campus.gloss('g-polar', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, rot = api.orbit(cv, { min: -110, max: 70 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.33, cx = w / 2, cy = h / 2, rho = 1.13, u = t * 0.9, lo = -30 + (Math.cos(u) < 0 ? 180 : 0), la = Math.asin(Math.sin(u)) * R2D;
       ctx.clearRect(0, 0, w, h);
-      K.globe(ctx, cx, cy, R, C, { lat0: 20, lon0: -t * 6 }, { faint: true });
-      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 20, lon0: 0 }, { bare: true });
+      K.globe(ctx, cx, cy, R, C, { lat0: 20 + rot.pitch, lon0: -t * 6 - rot.yaw }, { faint: true });
+      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 20 + rot.pitch, lon0: -rot.yaw }, { bare: true });
       GI.path(K.ring3(90, -30, 90), C.b, 2, { rho: rho, back: C.b + '55' });
       var p = GI.P(la, lo, rho); if (!p.hid) K.sat(ctx, p.x, p.y, C, C.b, 4);
     }
@@ -222,11 +223,11 @@
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-dawn', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, rot = api.orbit(cv, { min: -108, max: 72 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.32, cx = w / 2, cy = h / 2, rho = 1.13, node = SUN_VIEW + 90, u = t * 0.8, i = I_SSO * D2R;
       ctx.clearRect(0, 0, w, h);
-      var S = sunScene(ctx, cx, cy, R, C, t * 400, 18);
+      var S = sunScene(ctx, cx, cy, R, C, t * 400, 18 + rot.pitch, -rot.yaw);
       litRing(S, K.ring3(I_SSO, node, 120), rho, C, 2);
       var la = Math.asin(Math.sin(i) * Math.sin(u)) * R2D, lo = node + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D, p = S.P(la, lo, rho);
       if (!p.hid) K.sat(ctx, p.x, p.y, C, C.b, 4);

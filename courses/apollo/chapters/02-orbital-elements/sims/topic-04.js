@@ -375,9 +375,9 @@
      Glossary visuals
      ===================================================================================== */
   Campus.gloss('g-argp', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.74), t = 0;
+    var C = api.colors, cv = api.canvas(0.74), t = 0, vt = 0, rot = api.orbit(cv, { min: -109, max: 61 });
     function draw() {
-      var ctx = cv.ctx, view = mkView(cv, 35 + 25 * Math.sin(t * 0.5), 0.42, 8.6, 7.2, 0.2), a = 2.3, e = 0.55, inc = 55 * DEG, Om = 20 * DEG, w = 70 * DEG;
+      var ctx = cv.ctx, view = mkView(cv, 35 + 25 * Math.sin(vt * 0.5) + rot.yaw, 0.42 + rot.pitch * DEG, 8.6, 7.2, 0.2), a = 2.3, e = 0.55, inc = 55 * DEG, Om = 20 * DEG, w = 70 * DEG;
       var P = pos(a * (1 - e), inc, Om, w), rAsc = rOf(a, e, -w), rDesc = rOf(a, e, Math.PI - w), nu = nuOfE(kepE(TWO_PI * t / 9, e), e);
       function layer(back) {
         disc3(ctx, api, view, 0, 0, 1, 3, back, C.a + '1c'); line3(ctx, api, view, ringPts(3, 0, 0, 90), back, C.a + '77', 1.2);
@@ -393,7 +393,7 @@
       tag(ctx, api, view, pos(1.45, inc, Om, w / 2), 'ω', C.d, SYM, 11);
     }
     api.onDraw(draw);
-    api.loop(function (dt) { t += dt; draw(); });
+    api.loop(function (dt) { t += dt; if (!rot.touched) vt += dt; draw(); });
   });
 
   Campus.gloss('g-anomaly', function (host, api) {

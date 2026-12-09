@@ -262,15 +262,15 @@
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-triad', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.7), t = 0;
+    var C = api.colors, cv = api.canvas(0.7), t = 0, rot = api.orbit(cv, { min: -148, max: 22 });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, view = { yaw: t * 0.5, pitch: 1.1, scale: Math.min(w, h) * 0.33, cx: w / 2, cy: h * 0.62 };
+      var ctx = cv.ctx, w = cv.w, h = cv.h, view = { yaw: t * 0.5 + rot.yaw * Math.PI / 180, pitch: 1.1 + rot.pitch * Math.PI / 180, scale: Math.min(w, h) * 0.33, cx: w / 2, cy: h * 0.55 };
       var o = api.project([0, 0, 0], view), ax = [[[1, 0, 0], C.a, 'x'], [[0, 1, 0], C.b, 'y'], [[0, 0, 1], C.c, 'z']];
       ctx.clearRect(0, 0, w, h);
       ax.map(function (e) { return { p: api.project(e[0], view), c: e[1], n: e[2] }; }).sort(function (m, n) { return n.p.d - m.p.d; })
         .forEach(function (e) { arrow(ctx, o.x, o.y, e.p.x, e.p.y, e.c, 3.5); text(ctx, e.n, e.p.x + (e.p.x - o.x) * 0.14, e.p.y + (e.p.y - o.y) * 0.14, e.c, SYM); });
     }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
+    api.onDraw(draw); api.loop(function (dt) { if (!rot.touched) t += dt; draw(); });
   });
   Campus.gloss('g-accel-in', function (host, api) {
     var C = api.colors, cv = api.canvas(0.8), th = 0;

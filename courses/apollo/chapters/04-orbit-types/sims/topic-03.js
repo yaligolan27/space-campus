@@ -185,16 +185,17 @@
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-molniya', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0, ring = null;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, ring = null, mix = 0, rot = api.orbit(cv, { min: -102, max: 78 });
     function at(nu) {
       var r = A_MOL * (1 - E_MOL * E_MOL) / (1 + E_MOL * Math.cos(nu)), u = 270 * D2R + nu, i = I_MOL * D2R;
       return [Math.asin(Math.sin(i) * Math.sin(u)) * R2D, 20 + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D, r / K.RE];
     }
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.085, cx = w * 0.5, cy = h * 0.8, j;
+      mix += ((rot.touched ? 1 : 0) - mix) * 0.15;                    // once turned by hand, glide the Earth to the middle so the orbit stays in view
+      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * (0.085 - 0.02 * mix), cx = w * 0.5, cy = h * (0.8 - 0.3 * mix), j;
       if (!ring) { ring = []; for (j = 0; j <= 120; j++) ring.push(at(TAU * j / 120)); }
       ctx.clearRect(0, 0, w, h);
-      var G = K.globe(ctx, cx, cy, R, C, { lat0: 12, lon0: -t * 8 }, { faint: true }), GI = K.globe(ctx, cx, cy, R, C, { lat0: 12, lon0: 0 }, { bare: true });
+      var G = K.globe(ctx, cx, cy, R, C, { lat0: 12 + rot.pitch, lon0: -t * 8 - rot.yaw }, { faint: true }), GI = K.globe(ctx, cx, cy, R, C, { lat0: 12 + rot.pitch, lon0: -rot.yaw }, { bare: true });
       GI.path(ring, C.b, 2, { vary: true, back: C.b + '55' });
       var E = K.kepler(TAU * t / 9, E_MOL), nu = 2 * Math.atan2(Math.sqrt(1 + E_MOL) * Math.sin(E / 2), Math.sqrt(1 - E_MOL) * Math.cos(E / 2)), q = at(nu), p = GI.P(q[0], q[1], q[2]);
       if (!p.hid) K.sat(ctx, p.x, p.y, C, null, 4);

@@ -256,12 +256,12 @@
 
   /* ---- glossary visual ---- */
   Campus.gloss('g-const', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, rot = api.orbit(cv, { min: -112, max: 68 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.3, cx = w / 2, cy = h / 2, rho = 1.22, k, j, u, la, lo, p, i = 60 * D2R;
       ctx.clearRect(0, 0, w, h);
-      K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: -t * 5 }, { faint: true });
-      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: 0 }, { bare: true });
+      K.globe(ctx, cx, cy, R, C, { lat0: 22 + rot.pitch, lon0: -t * 5 - rot.yaw }, { faint: true });
+      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 22 + rot.pitch, lon0: -rot.yaw }, { bare: true });
       for (k = 0; k < 3; k++) {
         GI.path(K.ring3(60, k * 120, 90), C[PLANE_COLORS[k]] + 'aa', 1.5, { rho: rho, back: C[PLANE_COLORS[k]] + '44' });
         for (j = 0; j < 4; j++) {

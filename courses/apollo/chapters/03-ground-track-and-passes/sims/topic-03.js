@@ -165,11 +165,11 @@
      Glossary visuals
      ===================================================================================== */
   Campus.gloss('g-footprint', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.86), t = 0, o = { T: 360, inc: INC_ISS, lon0: -40, rot: 0 }, LAM = K.lam(786, 0);
+    var C = api.colors, cv = api.canvas(0.86), t = 0, o = { T: 360, inc: INC_ISS, lon0: -40, rot: 0 }, LAM = K.lam(786, 0), rot = api.orbit(cv, { min: -115, max: 65 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, u = 20 + 50 * (1 + Math.sin(t * 0.45)), s = K.sub(o, u);
       ctx.clearRect(0, 0, w, h);
-      var G = K.globe(ctx, w / 2, h * 0.54, Math.min(w, h) * 0.38, C, { lat0: 25, lon0: 15 }), cap = K.capPts(s[0], s[1], LAM, 6), n;
+      var G = K.globe(ctx, w / 2, h * 0.54, Math.min(w, h) * 0.38, C, { lat0: 25 + rot.pitch, lon0: 15 - rot.yaw }), cap = K.capPts(s[0], s[1], LAM, 6), n;
       ctx.save(); ctx.beginPath();
       for (n = 0; n < cap.length; n++) { var p = G.P(cap[n][0], cap[n][1]); if (n) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }
       ctx.closePath(); ctx.fillStyle = C.you + '40'; ctx.fill(); ctx.restore();
