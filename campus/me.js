@@ -7,7 +7,8 @@
      0 not started · 1 started (read something, answered a check or tried the quiz) · 2 read (80% of the sub-topics, or every check)
      3 passed the topic quiz · 4 every idea of the topic passed the day-7 review · 5 every idea passed the day-30 review
    Understanding score (0..100): weighted mean of first-try answers to the inline checks (x1), best topic quiz (x2)
-   and the topic's share of the last chapter exam (x2), over whichever of them exist. */
+   and the topic's share of the last chapter exam (x2), and teaching the topic to Riki (her AI-judged score x2, or the
+   learner's own self-check x1 when there is no AI score), over whichever of them exist. */
 (function () {
   'use strict';
   var M = window.ME, raw = Campus.raw, R = window.CampusReview || null;
@@ -55,6 +56,7 @@
     loop: 'M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5',
     down: 'M6 9l6 6 6-6',
     file: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+    riki: 'M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5',
     medal: 'M8 3h8l-2 6h-4zM18 15a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM12 12.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z'
   };
 
@@ -78,6 +80,9 @@
   var SRS = { atoms: {}, days: {}, log: [] }, ST = { n: 0, best: 0, days: {}, t: T, today: false, freezes: 0 }, SESSION = null;
   if (R) { try { SRS = R.sync(R.load()); ST = R.streak(SRS); SESSION = R.build(SRS); } catch (e) { console.error('daily review state', e); } }
   var TIME = Campus.cstore.get('time', null) || {}; TIME.days = TIME.days || {}; TIME.by = TIME.by || {};
+  /* Riki ("learning by teaching", campus/riki.js): {topics: {"<chapter>/<topic>": {best, self, n, proven, gaps}}} */
+  var RIKI = (Campus.cstore.get('riki', null) || {}).topics || {}, RIKI_PAGE = M.riki || null;
+  function rikiHref(c, t) { return RIKI_PAGE ? RIKI_PAGE + '#' + c.id + '/' + t.id : null; }
 
   function topicState(t, i, c, s, st) {
     var x = { t: t, i: i, c: c, s: s };
@@ -99,10 +104,14 @@
     x.minLvl = on.length && on.length === x.atoms.length ? Math.min.apply(null, on.map(function (z) { return z.st.lvl; })) : 0;
     x.strength = on.length ? avg(on.map(function (z) { return recall(z.st); })) : null;
     x.video = t.video ? +(s.vid[t.id] || 0) : null;
+    var rk = RIKI[c.id + '/' + t.id] || null;
+    x.riki = rk && (rk.best != null || rk.self != null) ? { ai: rk.best != null ? +rk.best : null, self: rk.self != null ? +rk.self : null, proven: !!rk.proven, n: +rk.n || 0, gaps: rk.gaps || [] } : null;
     var w = 0, tot = 0; x.why = [];
     if (x.firstOk != null) { w += 1; tot += x.firstOk; x.why.push(['שאלות בטקסט, בניסיון הראשון', x.firstOk]); }
     if (x.quizBest != null) { w += 2; tot += 2 * x.quizBest; x.why.push(['מבחן הנושא, התוצאה הטובה', x.quizBest]); }
     if (x.examPart && x.examPart[1]) { var e = x.examPart[0] / x.examPart[1]; w += 2; tot += 2 * e; x.why.push(['המבחן המסכם האחרון, ' + x.examPart[0] + ' מתוך ' + x.examPart[1], e]); }
+    if (x.riki && x.riki.ai != null) { w += 2; tot += 2 * x.riki.ai; x.why.push(['לימדת את ריקי, הציון הטוב', x.riki.ai]); }
+    else if (x.riki && x.riki.self != null) { w += 1; tot += x.riki.self; x.why.push(['תרגול עצמי עם ריקי', x.riki.self]); }
     x.score = w ? tot / w : null;
     var started = x.readF > 0 || x.answered > 0 || x.quizN > 0;
     var readEnough = (x.subs.length && x.readN / x.subs.length >= 0.8) || (t.checks.length && x.answered === t.checks.length);
@@ -193,6 +202,12 @@
     wrong.slice(0, 3).forEach(function (w) {
       out.push({ p: 4, k: 'שאלה שטעית בה', ic: IC.ask, t: w.k.p, where: 'פרק ' + w.x.c.n + ' · ' + w.x.t.title, d: 'טעית בה בניסיון הראשון. שווה לקרוא שוב את ההסבר לפני מבחן הנושא.', href: href(w.x.c, w.k.a), b: 'להסבר' });
     });
+    var rg = [];
+    TOP.forEach(function (x) { if (x.riki && !x.riki.proven) x.riki.gaps.forEach(function (g) { if (g && g.text && !rg.some(function (o) { return o.g.anchor === g.anchor && o.x === x; })) rg.push({ x: x, g: g }); }); });
+    rg.slice(0, 2).forEach(function (r) {
+      var hole = r.g.kind === 'hole';
+      out.push({ p: 3.5, k: hole ? 'טעות שריקי עוד מחזיקה בה' : 'שאלה שריקי לא ידעה', ic: IC.riki, t: r.g.text, where: 'פרק ' + r.x.c.n + ' · ' + r.x.t.title, d: hole ? 'אחרי ההסבר שלך ריקי עדיין חושבת כך. שווה לקרוא שוב את הסעיף ולנסות ללמד אותה שוב.' : 'ריקי לא ידעה לענות עליה רק ממה שרשמה מההסבר שלך.', href: r.g.anchor ? href(r.x.c, r.g.anchor) : href(r.x.c, r.x.t.anchor), b: 'להסבר' });
+    });
     TOP.forEach(function (x) {
       var miss = x.subs.filter(function (u) { return u.f < 1; });
       if (!miss.length || x.readF === 0) return;                    /* only topics the learner began reading and skipped parts of */
@@ -216,6 +231,7 @@
     { n: '3 ימים ברצף', how: 'שלושה ימי חזרות ברצף', ic: IC.flame, got: ST.best >= 3, prog: [ST.n, 3] },
     { n: 'שבוע ברצף', how: 'שבעה ימי חזרות ברצף', ic: IC.cal, got: ST.best >= 7, prog: [ST.n, 7] },
     { n: 'תחנת 30', how: 'רעיון שעבר את החזרה של יום 30', ic: IC.orbit, got: ON.some(function (z) { return z.st.lvl >= 4; }) },
+    { n: 'מורה לריקי', how: 'ללמד את ריקי נושא עד שהיא עוברת את הבוחן רק ממה שרשמה', ic: IC.riki, got: TOP.some(function (x) { return x.riki && x.riki.proven; }) },
     { n: 'סוגרים חלק', how: 'לעבור את המבחן של חלק בקורס', ic: IC.medal, got: PX.some(function (e) { return e.res && e.res.passed; }) }
   ];
 
@@ -333,14 +349,20 @@
         mem = el('span', { class: 'tt-mem' }, [meter(x.strength, 'mem', 'חוזק זיכרון ' + pct(x.strength) + '%'), el('small', {}, 'חוזק ' + pct(x.strength) + '% · ' + (top ? STATION[top] : 'לפני החזרה הראשונה'))]);
       }
       var score = x.score != null ? el('small', { class: 'tt-score' }, ['ציון הבנה ', el('b', {}, String(pct(x.score)))]) : null;
-      if (score) tipOn(score, function () { return [el('b', {}, 'ציון הבנה ' + pct(x.score))].concat(flat(x.why.map(function (w) { return [el('br'), w[0] + ': ' + pct(w[1])]; }))).concat([el('span', { class: 'hint' }, 'ממוצע משוקלל: המבחנים שווים פי 2 מהשאלות בטקסט')]); });
+      if (score) tipOn(score, function () { return [el('b', {}, 'ציון הבנה ' + pct(x.score))].concat(flat(x.why.map(function (w) { return [el('br'), w[0] + ': ' + pct(w[1])]; }))).concat([el('span', { class: 'hint' }, 'ממוצע משוקלל: המבחנים וריקי שווים פי 2 מהשאלות בטקסט')]); });
+      function rikiLink(x) {
+        var u = rikiHref(c, x.t), r = x.riki;
+        if (!u || (!r && !x.passed)) return null;                   /* Riki is offered once the topic quiz is passed, as in the chapter */
+        var best = r ? (r.ai != null ? r.ai : r.self) : null;
+        return el('a', { class: 'tt-riki' + (r && r.proven ? ' ok' : r ? '' : ' new'), href: u }, [svg(IC.riki), r && r.proven ? 'לימדת את ריקי ✓' : r ? 'ריקי ' + pct(best) + '%' + (r.ai == null ? ' (תרגול עצמי)' : '') : 'ללמד את ריקי']);
+      }
       var row = el('div', { class: 'tt-row', id: 'tr-' + c.id + '-' + x.t.id }, [
         el('span', { class: 'tt-topic' }, [el('a', { href: href(c, x.t.anchor) }, [el('small', {}, 'נושא ' + (x.i + 1)), x.t.title]), x.video != null ? el('small', { class: 'tt-vid' + (x.video >= 1 ? ' done' : '') }, [svg(IC.play), x.video >= 1 ? 'צפית בסרטון הסיכום' : x.video > 0 ? 'צפית ב-' + pct(x.video) + '% מסרטון הסיכום' : 'סרטון סיכום: עוד לא']) : null]),
         el('span', { class: 'tt-cell', 'data-h': 'מה קראתי' }, [dots, el('small', {}, x.readN + ' מתוך ' + x.subs.length + ' תתי-נושאים')]),
         el('span', { class: 'tt-cell', 'data-h': 'שאלות בטקסט' }, x.t.checks.length ? [el('b', {}, x.answered + '/' + x.t.checks.length), el('small', {}, x.firstN ? pct(x.firstOk) + '% נכון בניסיון הראשון' : x.answered ? 'נענו' : 'עוד לא נענו')] : el('small', { class: 'muted' }, 'אין')),
         el('span', { class: 'tt-cell', 'data-h': 'מבחן נושא' }, quiz),
         el('span', { class: 'tt-cell', 'data-h': 'זיכרון' }, mem),
-        el('span', { class: 'tt-cell', 'data-h': 'רמת הבנה' }, [lvlChip(x.lvl), score])
+        el('span', { class: 'tt-cell', 'data-h': 'רמת הבנה' }, [lvlChip(x.lvl), score, rikiLink(x)])
       ]);
       box.appendChild(row);
     });
@@ -477,7 +499,7 @@
         el('li', {}, [el('b', {}, 'קריאה. '), 'תת-נושא נחשב "נקרא" אחרי שהוא היה באמצע המסך מספיק זמן ביחס לאורך שלו (בערך חצי מזמן קריאה רגיל). גלילה מהירה לא נספרת. המדידה התחילה בדצמבר 2026, ומה שנקרא לפני כן לא נספר.']),
         el('li', {}, [el('b', {}, 'זמן למידה. '), 'נספר רק כשהדף פתוח מולך ועשית משהו בשתי הדקות האחרונות, או כשסרטון מתנגן: בפרקים, במבחנים ובמפגשי החזרות.']),
         el('li', {}, [el('b', {}, 'רמת הבנה. '), LEVELS.slice(1).map(function (L) { return L.t + ': ' + L.d; }).join(' ')]),
-        el('li', {}, [el('b', {}, 'ציון הבנה. '), 'ממוצע של התשובה הראשונה לשאלות בתוך הטקסט, התוצאה הטובה במבחן הנושא, וחלק הנושא במבחן המסכם האחרון. שני המבחנים שווים פי 2.']),
+        el('li', {}, [el('b', {}, 'ציון הבנה. '), 'ממוצע של התשובה הראשונה לשאלות בתוך הטקסט, התוצאה הטובה במבחן הנושא, חלק הנושא במבחן המסכם האחרון, והציון כשלימדת את ריקי את הנושא. המבחנים וריקי שווים פי 2 (תרגול עצמי עם ריקי, בלי בדיקת AI, שווה כמו השאלות בטקסט).']),
         el('li', {}, [el('b', {}, 'חוזק זיכרון. '), 'הערכה של הסיכוי לשלוף רעיון היום. הוא יורד עם הזמן ועולה בכל חזרה מוצלחת, ולכן כל תחנה (3, 7, 14, 30 ימים) מחזיקה זמן רב יותר.'])
       ])
     ]);

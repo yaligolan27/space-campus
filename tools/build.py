@@ -323,6 +323,8 @@ def build_me(course: dict, cdata: dict, mes: dict):
         parts.append({"id": p["id"], "title": p["title"], "chapters": p["chapters"],
                       "exam": {"id": x.get("id"), "title": x.get("title"), "pass": x.get("pass", 0.7), "href": x.get("href"), "ready": x.get("ready", 0)} if x else None})
     data = {"id": course["id"], "name": course["name"], "parts": parts, "chapters": rows}
+    if (ROOT / "courses" / course["id"] / "riki.json").exists():
+        data["riki"] = "../riki/index.html"   # results of teaching Riki count in the understanding score (campus/me.js)
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "me.css")
     page = fill(read(CAMPUS / "me.html"), {
         "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data),

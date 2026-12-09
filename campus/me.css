@@ -125,6 +125,12 @@
 .tt-mem{display:grid;gap:5px;width:100%}
 .tt-mem .mtr{max-width:140px}
 .tt-score{cursor:help}
+.tt-riki{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.4;color:var(--ink-2);text-decoration:none;border-radius:6px}
+.tt-riki .ic{width:13px;height:13px}
+.tt-riki:hover{color:var(--star)}
+.tt-riki:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.tt-riki.ok{color:var(--star);font-weight:700}
+.tt-riki.new{color:var(--muted);text-decoration:underline;text-decoration-color:var(--hair-2);text-underline-offset:3px}
 .sub-dots{display:flex;flex-wrap:wrap;gap:1px;margin-inline-start:-3px}
 .sd{width:20px;height:20px;display:grid;place-items:center;border-radius:50%}
 .sd::after{content:"";width:13px;height:13px;border-radius:50%;background:conic-gradient(var(--c) var(--f),transparent 0);box-shadow:inset 0 0 0 1.5px var(--c)}
