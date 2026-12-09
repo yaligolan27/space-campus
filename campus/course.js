@@ -147,6 +147,11 @@
       el('span', { class: 'me-dots', 'aria-hidden': 'true' }, [el('i'), el('i'), el('i'), el('i'), el('i')]),
       el('span', { class: 'me-t' }, [el('b', {}, 'מפת הקורס'), el('span', {}, 'כל הפרקים, הנושאים ותתי-הנושאים במבט אחד, עם חיפוש. הדרך המהירה להיזכר במשהו.')]),
       el('span', { class: 'rc-go', 'aria-hidden': 'true' }, '▶')]));
+    var tAll = built.reduce(function (n, x) { return n + x.c.topics.length; }, 0), tDone = built.reduce(function (n, x) { return n + x.topicsDone; }, 0);
+    root.appendChild(el('a', { class: 'card map-entry pg-entry', href: 'me/index.html' }, [        /* the learner's progress page (campus/me.js) */
+      el('span', { class: 'pg-ring', style: '--p:' + (tAll ? Math.round(100 * tDone / tAll) : 0), 'aria-hidden': 'true' }, el('b', {}, tDone + '/' + tAll)),
+      el('span', { class: 'me-t' }, [el('b', {}, 'ההתקדמות שלי'), el('span', {}, 'מה כבר קראת, אילו נושאים סיימת, ציונים במבחנים ורמת ההבנה בכל נושא.')]),
+      el('span', { class: 'rc-go', 'aria-hidden': 'true' }, '▶')]));
 
     /* teach Riki entry (campus/riki.js): learning by teaching a virtual student */
     if (C.riki) {

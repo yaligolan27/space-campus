@@ -139,6 +139,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         "exam": {k: data.get("exam", {}).get(k) for k in ("count", "minutes", "pass")},
         "hasVideo": {k: bool(v.get("src")) for k, v in data.get("videos", {}).items()},
         "_exam": exam_q,
+        "_me": me_chapter(data, content, rv, q),                    # for the progress page only (not in course-data.js)
         "_map": {                                                  # for the course map page only (not in course-data.js)
             "short": data.get("map", {}).get("title"),
             "topics": [{"id": t.get("id"), "title": t.get("title"), "anchor": t.get("anchor"), "summary": t.get("summary", ""),
@@ -149,6 +150,42 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
                       for g in data.get("glossary", []) if g.get("he") and g.get("anchor")],
         },
     }
+
+
+def plain(html: str, n: int = 170) -> str:
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html or "")).strip()
+    return t if len(t) <= n else t[: n - 1].rsplit(" ", 1)[0] + "…"
+
+
+def me_chapter(data: dict, content: str, rv: dict, q: dict) -> dict:
+    """What the progress page needs to know about one chapter: topics with their sub-topics (units of reading),
+    inline checks, topic quiz and review atoms, plus the chapter's videos and exam."""
+    checks = [i for i in re.findall(r'class="check"[^>]*data-q="([^"]+)"', content) if i in q and q[i].get("type") != "predict"]
+    rv_atoms = []
+    for qid in rv.get("items", []):
+        for a in q.get(qid, {}).get("atoms", []):
+            if a not in rv_atoms:
+                rv_atoms.append(a)
+    atom_text = {a.get("id"): a for a in data.get("atoms", [])}
+    quiz_by_topic = {z.get("topic"): (zid, z) for zid, z in data.get("quizzes", {}).items()}
+    videos = {k: v for k, v in data.get("videos", {}).items() if v.get("src") or v.get("versions")}
+    topics = []
+    for t in data.get("map", {}).get("children", []):
+        tid = t.get("id")
+        zid, z = quiz_by_topic.get(tid, (None, None))
+        subs = t.get("children") or [t]
+        topics.append({
+            "id": tid, "title": t.get("title"), "anchor": t.get("anchor") or tid,
+            "subs": [{"a": x.get("anchor") or x.get("id"), "t": x.get("title")} for x in subs],
+            "checks": [{"id": i, "a": q[i].get("anchor"), "p": plain(q[i].get("prompt"))} for i in checks if q[i].get("topic") == tid],
+            "quiz": {"id": zid, "title": z.get("title"), "pass": z.get("pass", 0.8), "n": len(z.get("questions", []))} if z else None,
+            "atoms": [{"id": a, "x": atom_text.get(a, {}).get("text", ""), "core": bool(atom_text.get(a, {}).get("core"))}
+                      for a in rv_atoms if atom_text.get(a, {}).get("topic") == tid],
+            "video": tid in videos,
+        })
+    x = data.get("exam", {})
+    return {"topics": topics, "videos": [{"id": k, "title": v.get("title", "")} for k, v in videos.items()],
+            "exam": {"title": x.get("title", "מבחן מסכם"), "count": x.get("count"), "pass": x.get("pass", 0.7)} if x else None}
 
 
 def build_part_exam(course: dict, part: dict, chapters: list, pools: dict) -> dict:
@@ -197,13 +234,14 @@ def build_course(course: dict, only: str = None):
         return
     out = SITE / cid
     out.mkdir(parents=True, exist_ok=True)
-    chapters, pools, maps = [], {}, {}
+    chapters, pools, maps, mes = [], {}, {}, {}
     for e in course["chapters"]:
         info = dict(e)
         if e["slug"] in built:
             r = build_chapter(course, e, built)
             pools[e["slug"]] = r.pop("_exam")
             maps[e["slug"]] = r.pop("_map")
+            mes[e["slug"]] = r.pop("_me")
             info.update(r)
         else:
             info.update({"built": False})
@@ -232,6 +270,7 @@ def build_course(course: dict, only: str = None):
     (out / "index.html").write_text(page, encoding="utf-8")
     build_map(course, chapters, maps)
     build_practice(course)
+    build_me(course, cdata, mes)
     build_riki(course, chapters, ROOT, SITE, fill, read, js_json, ENGINE, CAMPUS)   # site/<course>/riki/ (tools/riki.py)
     return cdata
 
@@ -268,6 +307,31 @@ def build_map(course: dict, chapters: list, maps: dict):
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"  course map: {sum(len(r['topics']) for r in rows)} topics, {sum(len(r['gloss']) for r in rows)} glossary terms")
+
+
+def build_me(course: dict, cdata: dict, mes: dict):
+    """The learner's progress page ("ההתקדמות שלי"): site/<course>/me/index.html. It reads the course data (../course-data.js, for the
+    daily review engine) plus this page's own data: the units the chapter engine tracks (sub-topics, checks, quizzes, atoms, videos)."""
+    rows = []
+    for c in cdata["chapters"]:
+        m = mes.get(c["slug"], {})
+        rows.append({"id": c["id"], "n": c["n"], "slug": c["slug"], "title": c["title"], "built": bool(c.get("built")),
+                     "minutes": c.get("minutes"), **m})
+    parts = []
+    for p in cdata.get("parts", []):
+        x = p.get("exam") or {}
+        parts.append({"id": p["id"], "title": p["title"], "chapters": p["chapters"],
+                      "exam": {"id": x.get("id"), "title": x.get("title"), "pass": x.get("pass", 0.7), "href": x.get("href"), "ready": x.get("ready", 0)} if x else None})
+    data = {"id": course["id"], "name": course["name"], "parts": parts, "chapters": rows}
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "me.css")
+    page = fill(read(CAMPUS / "me.html"), {
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data),
+        "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "me.js"),
+    })
+    out = SITE / course["id"] / "me"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(f"  progress page: {sum(len(r.get('topics', [])) for r in rows)} topics, {sum(len(t['checks']) for r in rows for t in r.get('topics', []))} checks tracked")
 
 
 def build_home(courses: list, cdatas: dict):

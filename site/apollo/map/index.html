@@ -398,7 +398,8 @@ body.toc-open .toc-tab{display:none}
 .resume-c .rc-l{font-size:17px}.resume-c .rc-l span{color:var(--ink-2)}
 .rc-go{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-star);background:linear-gradient(180deg,var(--star-hot) -45%,var(--star) 50%,var(--star-deep) 170%);box-shadow:0 10px 26px -8px rgba(244,199,103,.7);font-size:18px}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-bottom:26px}
-@media (max-width:900px){.two{grid-template-columns:1fr}}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:360px){.week{gap:4px}.week span{width:30px}}
 .today{padding:18px 20px}
 .today h3,.cv h3{margin:0 0 8px;font-size:15px;color:var(--star);letter-spacing:.04em}
 .streak-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -550,13 +551,13 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-campus:hover{color:var(--star-hot);border-color:var(--star)}
 .gate.open>.gate-campus{animation-delay:.7s}
 .gate{overflow-y:auto;justify-content:safe center}
-/* narrow phones: keep the brand, the three tabs and the theme switch on one line */
-@media (max-width:400px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
+/* narrow phones: keep the brand, the four tabs and the theme switch on one line (checked from 320px up) */
+@media (max-width:480px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
 
 /* ---------- daily practice entries: course page card + system home (2026-12-09) ---------- */
 /* room in the course page top bar for the practice link: the opening video is a card on the same page anyway */
 @media (max-width:900px){.saved-note{display:none}}
-@media (max-width:640px){.tb-group .tb-hide-sm{display:none}}
+@media (max-width:900px){.tb-group .tb-hide-sm{display:none}}
 .today .today-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px}
 .today .today-h h3{margin:0}
 .today-more{font-size:14px;color:var(--ice);text-decoration:none}
@@ -571,10 +572,25 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-sched{background:rgba(119,201,243,.07);box-shadow:inset 0 0 0 1px rgba(119,201,243,.4)}
 .gate-sched:hover{background:rgba(119,201,243,.14);box-shadow:inset 0 0 0 1px rgba(119,201,243,.8)}
 .gate-sched .gp-ic{color:var(--a);background:rgba(119,201,243,.14)}
+
+/* course page: entry card to the learner's progress page */
+.pg-entry{margin-top:10px}
+.pg-ring{flex:none;width:52px;height:52px;margin-inline:6px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(255,255,255,.1) 0)}
+.pg-ring b{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-family:var(--f-gauge);font-size:15px;line-height:1}
+[data-theme="light"] .pg-ring{background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(24,30,58,.1) 0)}
+/* the progress link in the top bars: "ההתקדמות שלי", "אני" on phones (the name of that screen in the original campus) */
+.tb-short{display:none}
+@media (max-width:980px){.tb-btn .tb-long{display:none}.tb-btn .tb-short{display:inline}}
+@media (max-width:340px){.topbar .brand img+i,.topbar .brand i+img{display:none}}
+.gate-me{background:rgba(244,199,103,.07);box-shadow:inset 0 0 0 1px rgba(244,199,103,.4)}
+.gate-me:hover{background:rgba(244,199,103,.14);box-shadow:inset 0 0 0 1px rgba(244,199,103,.8)}
+.gate-me .gp-ic{color:var(--star);background:rgba(244,199,103,.14)}
 .riki-entry .riki-face{flex:0 0 56px;inline-size:56px;block-size:56px;margin-inline:4px}
-.gate-riki{background:rgba(244,199,103,.07);box-shadow:inset 0 0 0 1px rgba(244,199,103,.4)}
-.gate-riki:hover{background:rgba(244,199,103,.14);box-shadow:inset 0 0 0 1px rgba(244,199,103,.8)}
-.gate-riki .gp-ic{color:var(--star);background:rgba(244,199,103,.14)}
+.gate-riki{background:rgba(196,172,242,.07);box-shadow:inset 0 0 0 1px rgba(196,172,242,.4)}
+.gate-riki:hover{background:rgba(196,172,242,.14);box-shadow:inset 0 0 0 1px rgba(196,172,242,.8)}
+.gate-riki .gp-ic{color:var(--e);background:rgba(196,172,242,.14)}
+/* phones: the gate card is full width and taller than the screen, so the photo credit goes below it instead of over it */
+@media (max-width:700px){.gate-credit{position:static;margin-top:-6px}}
 
 /* Course map page. Tokens come from engine/tokens.css. */
 .map-page{scroll-padding-top:130px}
@@ -800,8 +816,9 @@ a.mp-ch-title:hover{color:var(--star-hot)}
   <span class="tb-spacer"></span>
   <nav class="tb-group" aria-label="ניווט ראשי">
     <a class="tb-btn" href="../index.html">המסלול</a>
-    <a class="tb-btn" href="#" aria-current="page">מפת הקורס</a>
-    <a class="tb-btn" href="../practice/index.html">תרגול יומי</a>
+    <a class="tb-btn tb-cmap" href="#" aria-current="page"><span class="tb-x">מפת ה</span>קורס</a>
+    <a class="tb-btn" href="../practice/index.html">תרגול<span class="tb-x"> יומי</span></a>
+    <a class="tb-btn" href="../me/index.html" title="ההתקדמות שלי"><span class="tb-long">ההתקדמות שלי</span><span class="tb-short">אני</span></a>
   </nav>
 </header>
 <main class="wrap mp" id="map"></main>
@@ -1025,7 +1042,7 @@ window.Campus = (function () {
         var row = el('div', { class: 'node' }, [tw, a]);
         li.appendChild(row);
         if (kids) { li.appendChild(branch(n.children, lvl + 1)); tw.addEventListener('click', function () { li.classList.toggle('closed'); tw.textContent = li.classList.contains('closed') ? '◂' : '▾'; }); }
-        mapNodes.push({ anchor: n.anchor, row: row, li: li, id: n.id, title: n.title });
+        mapNodes.push({ anchor: n.anchor, row: row, li: li, id: n.id, title: n.title, leaf: !kids });
         ul.appendChild(li);
       });
       return ul;
@@ -1154,7 +1171,7 @@ window.Campus = (function () {
     var answered = store.get('checks', {});
     $$('.check[data-q]').forEach(function (slot) {
       var id = slot.dataset.q;
-      slot.appendChild(renderQuestion(id, 'instant', function (ok, q) { if (!answered[id] && q.type !== 'predict') bump(1, ok ? 10 : 5); answered[id] = 1; store.set('checks', answered); unlock(id); }));
+      slot.appendChild(renderQuestion(id, 'instant', function (ok, q, grade) { if (!answered[id] && q.type !== 'predict') bump(1, ok ? 10 : 5); answered[id] = 1; store.set('checks', answered); firstTry(id, q, ok, grade); unlock(id); }));
     });
     $$('figure.sim[data-locked-by]').forEach(function (f) { if (!answered[f.dataset.lockedBy]) f.classList.add('locked'); });
     function unlock(id) { $$('figure.sim[data-locked-by="' + id + '"]').forEach(function (f) { f.classList.remove('locked'); }); }
@@ -1182,7 +1199,7 @@ window.Campus = (function () {
         }
         function end() {
           var s = right / order.length, ok = s >= pass, best = store.get('quiz:' + id, 0);
-          store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, right * 10 + (ok ? 20 : 0));
+          store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, right * 10 + (ok ? 20 : 0)); history('quiz:' + id, { d: today(), s: s });
           if (ok && z.topic) { var d = store.get('done', {}); d[z.topic] = 1; store.set('done', d); markDone(); }
           box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
           box.appendChild(el('div', { class: 'score' }, Math.round(s * 100) + '% '));
@@ -1228,7 +1245,7 @@ window.Campus = (function () {
         var s = right / cards.length, ok = s >= pass;
         var prev = store.get('exam', null);
         store.set('exam', { score: s, day: today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
-        bump(3, right * 10 + (ok ? 100 : 0));
+        bump(3, right * 10 + (ok ? 100 : 0)); history('exam', { d: today(), s: s, t: topics });
         if (ok && !store.get('rv', null)) store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null });
         box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
         box.appendChild(el('div', { class: 'score' }, 'ציון: ' + Math.round(s * 100) + ' '));
@@ -1288,7 +1305,86 @@ window.Campus = (function () {
         box.appendChild(el('div', { class: 'vbar' }, [seg, note]));
       }
       box.appendChild(vid);
+      watchVideo(vid, box.dataset.video);
     });
+  }
+
+  /* ---------- learner tracking (read by the progress page, campus/me.js) ----------
+     All of it stays in this browser, under keys the backend sync will mirror as they are:
+       campus:course:<course>:time  {days: {day: seconds}, by: {chapter id | 'review' | exam id: seconds}}
+                                    active time only: the tab is visible and the learner did something in the last 2 minutes, or a video plays
+       campus:<chapter>:read        {sub-topic anchor: 0..1}  share of the reading time the sub-topic needs
+                                    (half of its words at 200 words a minute, between 20 seconds and 4 minutes) spent with it in the middle of the screen
+       campus:<chapter>:vid         {video id: 0..1}          furthest point watched
+       campus:<chapter>:first       {question id: 1 | 0.5 | 0} the first answer ever given to an inline check (0.5 = "partly" on an open item)
+       campus:<chapter>:hist        {'quiz:<id>' | 'exam': [{d: day, s: 0..1, t?: {topic: [right, of]}}]}  last 12 attempts, newest last */
+  var study = { bucket: null, last: Date.now(), timer: null, read: null };
+  function poke() { study.last = Date.now(); }
+  function playing() { return $$('video').some(function (v) { return !v.paused && !v.ended && v.readyState > 2; }); }
+  function studying() { return document.visibilityState !== 'hidden' && (Date.now() - study.last < 120000 || playing()); }
+  function setStudy(bucket) {                                       /* pages call this: chapter id while reading, 'review' in a session, null to stop */
+    study.bucket = bucket || null;
+    if (study.timer) return;
+    ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'touchstart', 'input'].forEach(function (e) { window.addEventListener(e, poke, { passive: true }); });
+    study.timer = setInterval(studyTick, 5000);
+  }
+  function studyTick() {
+    if (!study.bucket || !studying()) return;
+    var t = rawGet(ckey('time'), null) || { days: {}, by: {} }, d = today();
+    t.days = t.days || {}; t.by = t.by || {};
+    t.days[d] = (t.days[d] || 0) + 5; t.by[study.bucket] = (t.by[study.bucket] || 0) + 5;
+    rawSet(ckey('time'), t);
+    if (study.read) readTick();
+  }
+  function readSetup() {                                            /* chapter pages: the leaves of the chapter map are the units of reading */
+    var leaves = mapNodes.filter(function (n) { return n.leaf && document.getElementById(n.anchor); });
+    if (!leaves.length) return;
+    var saved = store.get('read', {}) || {};
+    leaves.forEach(function (n) {
+      var head = document.getElementById(n.anchor), words = 0, x = head.nextElementSibling;
+      while (x && !(x.id && mapNodes.some(function (m) { return m.anchor === x.id; }))) { words += (x.textContent.match(/\S+/g) || []).length; x = x.nextElementSibling; }
+      n.need = Math.max(20, Math.min(240, words / 200 * 60 * 0.5));
+      n.secs = (saved[n.anchor] || 0) * n.need;
+    });
+    study.read = leaves;
+  }
+  function readTick() {
+    var vh = window.innerHeight || 800, changed = false, saved = null;
+    study.read.forEach(function (n, i) {
+      if (n.secs >= n.need) return;
+      var head = document.getElementById(n.anchor), top = head.getBoundingClientRect().top, sec = head.closest('section');
+      var nx = mapNodes[mapNodes.indexOf(n) + 1], nxEl = nx && document.getElementById(nx.anchor);
+      var bottom = sec ? sec.getBoundingClientRect().bottom : top + vh;
+      if (nxEl && (!sec || sec.contains(nxEl))) bottom = Math.min(bottom, nxEl.getBoundingClientRect().top);
+      if (top > vh * 0.75 || bottom < vh * 0.25) return;            /* not in the middle band of the screen */
+      n.secs += 5; changed = true;
+      saved = saved || store.get('read', {}) || {};
+      saved[n.anchor] = Math.min(1, Math.round(n.secs / n.need * 100) / 100);
+    });
+    if (changed) store.set('read', saved);
+  }
+  function watchVideo(vid, id) {
+    if (!id) return;
+    var best = (store.get('vid', {}) || {})[id] || 0;
+    function note(force) {
+      if (!vid.duration || !isFinite(vid.duration)) return;
+      var f = Math.min(1, vid.currentTime / vid.duration); if (vid.ended || f > 0.97) f = 1;
+      if (f < best + 0.05 && !(force && f > best)) return;
+      best = f; var all = store.get('vid', {}) || {}; all[id] = Math.round(f * 100) / 100; store.set('vid', all);
+    }
+    vid.addEventListener('timeupdate', function () { note(false); });
+    vid.addEventListener('pause', function () { note(true); });
+    vid.addEventListener('ended', function () { note(true); });
+  }
+  function firstTry(id, q, ok, grade) {
+    if (q.type === 'predict') return;
+    var f = store.get('first', {}) || {}; if (id in f) return;
+    f[id] = grade === 'partial' ? 0.5 : ok ? 1 : 0; store.set('first', f);
+  }
+  function history(key, entry) {
+    var h = store.get('hist', {}) || {}, list = h[key] || [];
+    list.push(entry); if (list.length > 12) list = list.slice(-12);
+    h[key] = list; store.set('hist', h);
   }
 
   /* ---------- top bar ---------- */
@@ -1335,6 +1431,7 @@ window.Campus = (function () {
       var w = el('div', { class: 'x-scroll' + (n.tagName.toLowerCase() === 'math' ? ' x-math' : '') }); n.parentNode.insertBefore(w, n); w.appendChild(n);
     });
     wireBar(); buildMap(); buildGlossary(); wireTerms(); wireChecks(); wireQuizzes(); wireExam(); wireVideos(); wireNav();
+    readSetup(); setStudy((DATA.meta && DATA.meta.id) || 'chapter');
     wireRiki();
     $$('figure.sim[data-sim]').forEach(function (f) { watch(f, mountSim); });
     $$('a.sim-set[data-sim]').forEach(function (a) {
@@ -1379,7 +1476,8 @@ window.Campus = (function () {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
     start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
-    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }
+    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet },
+    study: setStudy
   };
 })();
 

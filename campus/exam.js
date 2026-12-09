@@ -65,6 +65,7 @@
 
   function run() {
     var groups = sample(), cards = [], left = X.minutes * 60, total = left, over = false, armed = false, n = 0;
+    if (Campus.study) Campus.study(X.id);                           /* active exam time counts as study time (progress page) */
     head(null);
     var bar = el('div', { class: 'exam-bar' }), timer = el('span', { class: 'timer', 'aria-live': 'off' }), prog = el('span', { class: 'exam-prog' });
     bar.appendChild(timer); bar.appendChild(prog); root.appendChild(bar);
@@ -98,6 +99,9 @@
       var s = right / cards.length, ok = s >= pass, prev = raw.get(KEY, null);
       raw.set(KEY, { score: s, day: Campus.today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
       Campus.bump(3, right * 10 + (ok ? 150 : 0));
+      if (Campus.study) Campus.study(null);
+      var hk = 'campus:' + X.id + ':hist', h = raw.get(hk, {}) || {}, hl = (h.exam || []).concat([{ d: Campus.today(), s: s, c: Object.keys(by).reduce(function (o, k) { o[k] = [by[k].r, by[k].n]; return o; }, {}) }]);
+      h.exam = hl.slice(-12); raw.set(hk, h);                      /* attempt history for the progress page */
       head(null);
       var res = el('section', { class: 'exam part-exam' });
       res.appendChild(el('div', { class: 'score' }, ['ציון: ' + pct(s) + ' ', el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'לא עברת')]));
