@@ -35,10 +35,67 @@ def js_json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
 
+# Icons of the navigation. They show on phones, where the main navigation becomes a tab bar at the bottom of the screen
+# (engine/mobile.css). Same drawing style as the campus hub's own tab bar (hub/index.html).
+def _ic(body: str) -> str:
+    return ('<svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>")
+
+
+ICONS = {
+    "IC_PATH": _ic('<path d="M5 19c4 0 3-6 7-6s3-6 7-6"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="7" r="2.2"/>'),
+    "IC_MAP": _ic('<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>'),
+    "IC_PRACTICE": _ic('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+    "IC_ME": _ic('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>'),
+    "IC_TOC": _ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/>'),
+    "IC_BOOK": _ic('<path d="M4 5.5h6.5a2 2 0 0 1 2 2V20a2.5 2.5 0 0 0-2.5-2.5H4zM20 5.5h-6.5a2 2 0 0 0-2 2V20a2.5 2.5 0 0 1 2.5-2.5H20z"/>'),
+    "IC_CAL": _ic('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+}
+
+VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+# Phones: draw under the notch and the home bar (the page pads itself with env(safe-area-inset-*)), colour the browser's own bars
+# like the page, and give "add to home screen" a proper icon and name. No web-app manifest on purpose: a home-screen shortcut
+# opens in the ordinary browser, so sign-in with Google behaves exactly as it does on a computer.
+PHONE_HEAD = (
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+    '<meta name="theme-color" content="#060a19">\n'
+    '<meta name="format-detection" content="telephone=no">\n'
+    '<meta name="apple-mobile-web-app-title" content="{{APP_NAME}}">\n'
+    '<link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}assets/img/app-icon-192.png">\n'
+    '<link rel="apple-touch-icon" href="{{ROOT}}assets/img/app-icon-180.png">'
+)
+
+
+def course_tabs(active: str, base: str = "", video: bool = False) -> str:
+    """The course's main navigation, the same on the course page, the map, the daily practice and the progress page.
+    Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen, with icons (engine/mobile.css)."""
+    def tab(key, href, icon, label, extra=""):
+        cur = ' aria-current="page"' if key == active else ""
+        pill = '<i class="tb-pill"></i>' if key == active else ""    # the highlight of the current tab: on phones it slides from tab to tab
+        return f'    <a class="tb-btn{extra}" href="{"#" if key == active else base + href}"{cur}>{pill}{ICONS[icon]}<span class="tb-lbl">{label}</span></a>'
+    rows = [tab("path", "index.html", "IC_PATH", "המסלול")]
+    if video:                                                      # the course page links to its own opening video (wide screens only)
+        rows.append('    <a class="tb-btn tb-hide-sm" href="#video">סרטון<span class="tb-x"> הפתיחה</span></a>')
+    rows += [
+        tab("map", "map/index.html", "IC_MAP", '<span class="tb-x">מפת ה</span>קורס', " tb-cmap"),
+        tab("practice", "practice/index.html", "IC_PRACTICE", 'תרגול<span class="tb-x"> יומי</span>'),
+        tab("me", "me/index.html", "IC_ME", '<span class="tb-long">ההתקדמות שלי</span><span class="tb-short">אני</span>'),
+    ]
+    rows[-1] = rows[-1].replace('<a class="tb-btn"', '<a class="tb-btn" title="ההתקדמות שלי"', 1)
+    return '<nav class="tb-group tb-tabs" aria-label="ניווט ראשי">\n' + "\n".join(rows) + "\n  </nav>"
+
+
 def fill(page: str, parts: dict) -> str:
-    if "CSS" in parts:                                             # every page: light-mode overrides last, theme switch before first paint
-        parts = dict(parts, CSS=parts["CSS"] + "\n" + read(ENGINE / "light.css"))
-        page = page.replace("<style>", "<script>\n" + read(ENGINE / "theme.js") + "</script>\n<style>", 1)
+    parts = dict(ICONS, APP_NAME="אפולו", **parts)
+    if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
+        parts["CSS"] = parts["CSS"] + "\n" + read(ENGINE / "light.css") + "\n" + read(ENGINE / "mobile.css")
+        # in <head>, before the page paints: the theme, then the feel of an app on a phone (springs, sheets, page changes)
+        page = page.replace("<style>", "<script>\n" + read(ENGINE / "theme.js") + "</script>\n<script>\n" + read(ENGINE / "feel.js") + "</script>\n<style>", 1)
+        page = page.replace(VIEWPORT, PHONE_HEAD, 1)
+        # how deep the page is in the course (1: the course and its tabs, 2: a chapter, an exam, Riki, the schedule):
+        # a change of page on a phone slides in the direction of the change (engine/feel.js, engine/mobile.css)
+        depth = str(parts.get("DEPTH") or ("1" if "TABS" in parts else "2"))
+        page = page.replace('<html lang="he" dir="rtl">', f'<html lang="he" dir="rtl" data-depth="{depth}">', 1)
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
 
 
@@ -264,7 +321,7 @@ def build_course(course: dict, only: str = None):
     (out / "course-data.js").write_text("window.COURSE = " + js_json(cdata) + ";\n", encoding="utf-8")
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
     page = fill(read(CAMPUS / "course.html"), {
-        "TITLE": course["name"], "ROOT": "../", "CSS": css,
+        "TITLE": course["name"], "ROOT": "../", "CSS": css, "TABS": course_tabs("path", video=True),
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "course.js"),
     })
     (out / "index.html").write_text(page, encoding="utf-8")
@@ -279,7 +336,7 @@ def build_practice(course: dict):
     """The daily practice page: site/<course>/practice/index.html. Reads ../course-data.js and runs campus/review.js (the spaced review)."""
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "practice.css")
     page = fill(read(CAMPUS / "practice.html"), {
-        "TITLE": course["name"], "ROOT": "../../", "CSS": css,
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "TABS": course_tabs("practice", "../"),
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "practice.js"),
     })
     out = SITE / course["id"] / "practice"
@@ -300,7 +357,7 @@ def build_map(course: dict, chapters: list, maps: dict):
             "chapters": rows}
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "map.css")
     page = fill(read(CAMPUS / "map.html"), {
-        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data),
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data), "TABS": course_tabs("map", "../"),
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "map.js"),
     })
     out = SITE / course["id"] / "map"
@@ -327,7 +384,7 @@ def build_me(course: dict, cdata: dict, mes: dict):
         data["riki"] = "../riki/index.html"   # results of teaching Riki count in the understanding score (campus/me.js)
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "me.css")
     page = fill(read(CAMPUS / "me.html"), {
-        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data),
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data), "TABS": course_tabs("me", "../"),
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "me.js"),
     })
     out = SITE / course["id"] / "me"
@@ -351,7 +408,7 @@ def build_home(courses: list, cdatas: dict):
         c["href"] = "../" + c["href"] if c.get("href") else c.get("href")
         for ch in c.get("chapters", []):
             ch["href"] = "../" + ch["href"]
-    page = fill(read(CAMPUS / "home.html"), {"ROOT": "../", "CSS": css, "DATA": js_json({"courses": cards}), "JS": read(CAMPUS / "home.js")})
+    page = fill(read(CAMPUS / "home.html"), {"ROOT": "../", "DEPTH": "1", "CSS": css, "DATA": js_json({"courses": cards}), "JS": read(CAMPUS / "home.js")})
     out = SITE / "apollo-system"
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")

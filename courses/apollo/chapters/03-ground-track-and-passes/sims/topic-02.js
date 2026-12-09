@@ -35,7 +35,7 @@
      1. The orbit stays put in space; the Earth turns underneath it
      ===================================================================================== */
   Campus.sim('t2-rotate', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.42), spin = true, run = false;
+    var C = api.colors, cv = api.canvas(K.duoAspect()), spin = true, run = false;
     var T = K.period(H_ISS), CAM = 10, NODE0 = -30;      // same starting picture as the last figure of topic 1
     var time = api.slider({ label: 'זמן', min: 0, max: 300, step: 1, value: 70, unit: 'דקות', digits: 0 });
     var step = K.stepper(time, 14, 300);

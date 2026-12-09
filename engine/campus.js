@@ -46,8 +46,18 @@ window.Campus = (function () {
       canvas: function (aspect) {
         var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0 };
         stage.appendChild(c);
+        /* Phones. A wide picture on a narrow screen is very short, while its labels stay the same size, so it gets more height
+           (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
+           picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
+           A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
+        var lastKey = '';
         function fit() {
-          var w = stage.clientWidth || 600, h = Math.round(w * (aspect || 0.56)), d = window.devicePixelRatio || 1;
+          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520;
+          if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
+          var h = Math.round(w * a), vh = window.innerHeight || 800;
+          if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
+          var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
+          var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
           c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
           ctx.setTransform(d, 0, 0, d, 0, 0); info.w = w; info.h = h; if (redraw) redraw();
         }
@@ -70,10 +80,12 @@ window.Campus = (function () {
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
         }
         function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
-        function fire() { show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
+        /* how full the track is, for the finger-sized slider on touch screens (engine/mobile.css draws the track itself) */
+        function fillTrack() { var lo = +input.min, hi = +input.max; input.style.setProperty('--fill', (hi > lo ? (+input.value - lo) / (hi - lo) * 100 : 0).toFixed(1) + '%'); }
+        function fire() { fillTrack(); show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
-        show(cur());
+        show(cur()); fillTrack();
         return { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
       },
       /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
@@ -103,17 +115,47 @@ window.Campus = (function () {
       /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas.
          h.low = true: the drag only gets presses that nothing else on this canvas took (rotate or scrub the whole picture,
          while api.grab handles on the same canvas still win, whichever was set up first). */
+      /* Touch screens. A finger that passes over a figure must still scroll the page, so the canvas lets the browser pan up and
+         down (touch-action: pan-y in campus.css) and a drag takes the finger only when it is clearly meant for the figure:
+         - a handle (api.grab) takes it at once, in any direction: the press is claimed on touchstart, before the browser pans;
+         - every other drag (rotate, scrub, a point on a map) starts only once the finger has moved sideways, and is then free
+           in both directions. A finger that moves up or down first scrolls the page and the figure does not change at all;
+         - a tap (down and up in place) is one press at that point: start, move, end. h.tap = false turns that off. */
       drag: function (cv, h) {
-        var active = false;
+        var active = false, wait = null;
         function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        function begin(e, p) {
+          e._simTaken = true; active = true;
+          try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
+          if (h.move) h.move(p[0], p[1]); if (redraw) redraw();
+        }
         function down(e) {
           if (e.target !== cv.el || e._simTaken || (e.button && e.button !== 0)) return;
           var p = pos(e); cv._touch = e.pointerType === 'touch';
-          if (!h.start || h.start(p[0], p[1])) { e._simTaken = true; active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); }
+          if (cv._touch && !h.handle) { wait = { id: e.pointerId, x: p[0], y: p[1] }; return; }
+          if (!h.start || h.start(p[0], p[1])) begin(e, p);
         }
         (h.low ? stage : cv.el).addEventListener('pointerdown', down);
-        cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
-        ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+        cv.el.addEventListener('pointermove', function (e) {
+          if (wait && wait.id === e.pointerId && !active) {
+            var q = pos(e), dx = Math.abs(q[0] - wait.x), dy = Math.abs(q[1] - wait.y);
+            if (dx < 7 && dy < 7) return;
+            var w0 = wait; wait = null;
+            if (dy > dx) return;                                    // up or down: the page scrolls
+            if (!h.start || h.start(w0.x, w0.y)) begin(e, [w0.x, w0.y]);
+          }
+          if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw();
+        });
+        ['pointerup', 'pointercancel'].forEach(function (t) {
+          cv.el.addEventListener(t, function (e) {
+            var w0 = wait; wait = null;
+            if (w0 && t === 'pointerup' && w0.id === e.pointerId && !active && h.tap !== false && (!h.start || h.start(w0.x, w0.y))) {
+              active = true; if (h.move) h.move(w0.x, w0.y);
+            }
+            if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); }
+          });
+        });
+        if (h.handle) cv.el.addEventListener('touchstart', function (e) { if (active && e.cancelable) e.preventDefault(); }, { passive: false });
       },
       /* Things the learner can pick up and move on the canvas. list = [{ at() -> [x, y] or null (where it is now, CSS px),
          set(x, y) (move it: usually calls slider.set so the slider and the readout follow), r (grab radius, default 18),
@@ -138,8 +180,9 @@ window.Campus = (function () {
           return best;
         }
         api.drag(cv, {
+          handle: true,
           start: function (x, y) {
-            var hd = pick(x, y, cv._touch ? 12 : 0); if (!hd) return false;
+            var hd = pick(x, y, cv._touch ? 14 : 0); if (!hd) return false;
             ctl.held = hd; ctl.used = true; stage.classList.add('grab-held', 'grab-used');
             var p = hd.at(); hd._dx = hd.hit ? 0 : p[0] - x; hd._dy = hd.hit ? 0 : p[1] - y; if (hd.start) hd.start();
             return true;
@@ -183,7 +226,7 @@ window.Campus = (function () {
         stage.classList.add('scrub-stage', ax === 'y' ? 'scrub-y' : 'scrub-x');
         if (o.hint) stage.appendChild(el('div', { class: 'grab-hint scrub-hint', 'aria-hidden': 'true' }, (ax === 'y' ? '↕ ' : '↔ ') + o.hint));
         api.drag(cv, {
-          low: true,
+          low: true, tap: false,
           start: function (x, y) { x0 = x; y0 = y; v0 = sl.value; stage.classList.add('grab-held', 'scrub-used'); return true; },
           move: function (x, y) {
             var v = v0 + ((ax === 'y' ? y - y0 : x - x0) * per);
@@ -208,7 +251,7 @@ window.Campus = (function () {
         cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
         function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
         api.drag(cv, {
-          low: true,
+          low: true, tap: false,
           start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
           move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
           end: function () { stage.classList.remove('orbit-held'); }
@@ -233,6 +276,10 @@ window.Campus = (function () {
     return api;
   }
   var HEB = /[\u0590-\u05FF]/;
+  /* The kind of screen: a finger (coarse pointer) or a mouse that can hover. Phones and tablets: COARSE and no HOVER. */
+  var MQ = function (q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
+  var COARSE = MQ('(pointer: coarse)'), HOVER = !MQ('(hover: none)');
+  function isPhone() { return window.innerWidth <= 760; }
   /* Canvas text: label = Hebrew words, num = digits, sym = math symbols (r, v, Δv). */
   var FONTS = { label: '600 14px "Noto Sans Hebrew", sans-serif', num: '500 18px "Handjet", monospace', sym: 'italic 600 19px "STIX Two Text", "STIX Two Math", serif' };
   var allApis = [];
@@ -283,6 +330,7 @@ window.Campus = (function () {
   }
   function hideTip() { tip.style.display = 'none'; }
   function hover(node, html) {
+    if (!HOVER) return;                                             // touch screens: a tap goes straight to the target, a tip would only cover it
     node.addEventListener('mouseenter', function () { showTip(node, typeof html === 'function' ? html() : html); });
     node.addEventListener('focus', function () { showTip(node, typeof html === 'function' ? html() : html); });
     node.addEventListener('mouseleave', hideTip); node.addEventListener('blur', hideTip);
@@ -356,11 +404,19 @@ window.Campus = (function () {
     });
   }
   function openGloss(id) {
+    var was = document.body.classList.contains('gloss-open'), F = window.Feel, sheet = isPhone() && F;
+    /* a phone: a term tapped in the text brings the glossary up half-way, with that term on top, so the text stays in view;
+       pull it up for the whole glossary, flick it down to put it away */
+    if (sheet && !was) F.detent('medium');
     document.body.classList.add('gloss-open'); syncButtons();
     $('#gl-search').value = ''; glFilter = 'all'; $$('.gl-tools .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.f === 'all')); }); filterGloss();
     var card = document.getElementById('gl-' + id); if (!card) return;
     $$('.gl-entry.hit').forEach(function (c) { c.classList.remove('hit'); });
-    card.classList.add('hit'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    card.classList.add('hit');
+    if (sheet) {
+      var pn = $('#gloss'), top = card.offsetTop - (($('.panel-head', pn) || {}).offsetHeight || 0) - (($('.gl-tools', pn) || {}).offsetHeight || 0) - 10;
+      if (was && pn.scrollTo) pn.scrollTo({ top: top, behavior: 'smooth' }); else pn.scrollTop = top;
+    } else card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function wireTerms() {
     $$('.term[data-term]').forEach(function (t) {
@@ -390,6 +446,7 @@ window.Campus = (function () {
         var head = q.type === 'predict' ? '<span class="ok">עכשיו נסה בסימולציה.</span> ' : (correct ? '<span class="ok">נכון.</span> ' : '<span class="no">לא מדויק.</span> ');
         fb.innerHTML = head + (why || '') + (q.explanation ? ' ' + q.explanation : '') + back;
         var go = $('[data-go]', fb); if (go) go.addEventListener('click', function (e) { e.preventDefault(); goTo(go.dataset.go); });
+        if (window.Feel && q.type !== 'predict' && q.type !== 'open') window.Feel.answer(box, correct);   // the moment of the answer: a tick, and the styles react
       }
       if (done) done(correct, q);
     }
@@ -650,8 +707,9 @@ window.Campus = (function () {
 
   /* ---------- top bar ---------- */
   function syncButtons() {
-    var b = document.body.classList, t = $('#btn-toc'), g = $('#btn-gloss');
+    var b = document.body.classList, t = $('#btn-toc'), tm = $('#btn-toc-m'), g = $('#btn-gloss');
     if (t) t.setAttribute('aria-expanded', String(b.contains('toc-open')));
+    if (tm) { tm.setAttribute('aria-expanded', String(b.contains('toc-open'))); tm.setAttribute('aria-pressed', String(b.contains('toc-open'))); }
     if (g) g.setAttribute('aria-pressed', String(b.contains('gloss-open')));
   }
   /* The table of contents belongs to the chapter, so it has no top-bar button: it opens from its own tab (beside the text on
@@ -664,12 +722,35 @@ window.Campus = (function () {
     if (cls === 'toc-open' && window.innerWidth > 1180) rawSet(TOCKEY, on ? 1 : 0);
     syncButtons();
   }
+  /* Phones: the table of contents and the glossary are sheets that come up from the bottom of the screen (engine/mobile.css,
+     engine/feel.js). They open from the tab bar, and close from their x, from a tap on the dimmed page behind them, from Esc,
+     or by dragging or flicking the sheet down. The row of the place being read is brought into view when the contents open. */
+  function showCurrent() {
+    var cur = $('#map-tree .node.current'); if (!cur || !isPhone()) return;
+    for (var li = cur.parentNode; li && li.id !== 'map-tree'; li = li.parentNode) {
+      if (li.classList && li.classList.contains('closed')) { li.classList.toggle('closed', false); var tw = $('.tw', li); if (tw) tw.textContent = '▾'; }
+    }
+    cur.scrollIntoView({ block: 'center' });
+  }
   function wireBar() {
     if (window.innerWidth > 1180) { document.body.classList.add('gloss-open'); if (rawGet(TOCKEY, 1)) document.body.classList.add('toc-open'); }
     $('#btn-toc').addEventListener('click', function () { setPanel('toc-open', true); var f = $('#map-tree .node.current a') || $('#map-tree a'); if (f && window.innerWidth <= 1180) f.focus({ preventScroll: true }); });
-    $('#toc-close').addEventListener('click', function () { setPanel('toc-open', false); $('#btn-toc').focus({ preventScroll: true }); });
+    $('#toc-close').addEventListener('click', function () { setPanel('toc-open', false); var b = isPhone() ? $('#btn-toc-m') : $('#btn-toc'); if (b) b.focus({ preventScroll: true }); });
     $('#btn-gloss').addEventListener('click', function () { setPanel('gloss-open', !document.body.classList.contains('gloss-open')); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && window.innerWidth <= 1180 && document.body.classList.contains('toc-open') && !$('#modal').classList.contains('open')) setPanel('toc-open', false); });
+    var tm = $('#btn-toc-m'), gx = $('#gloss-close'), scrim = $('#sheet-scrim');
+    if (tm) tm.addEventListener('click', function () { var open = !document.body.classList.contains('toc-open'); setPanel('toc-open', open); if (open) showCurrent(); });
+    if (gx) gx.addEventListener('click', function () { setPanel('gloss-open', false); $('#btn-gloss').focus({ preventScroll: true }); });
+    if (scrim) scrim.addEventListener('click', function () { setPanel('toc-open', false); setPanel('gloss-open', false); });
+    /* phones: both panels are sheets the finger can drag, throw and catch (engine/feel.js); the glossary also rests half-way */
+    if (window.Feel) $$('.panel').forEach(function (pn) {
+      var toc = pn.classList.contains('panel-toc'), cls = toc ? 'toc-open' : 'gloss-open';
+      window.Feel.sheet(pn, { cls: cls, scrim: scrim, medium: !toc, set: function (on) { setPanel(cls, on); } });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || window.innerWidth > 1180 || $('#modal').classList.contains('open')) return;
+      if (document.body.classList.contains('toc-open')) setPanel('toc-open', false);
+      else if (isPhone() && document.body.classList.contains('gloss-open')) setPanel('gloss-open', false);
+    });
     $('#btn-review').addEventListener('click', openReview);
     var pb = $('#btn-pause');
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;

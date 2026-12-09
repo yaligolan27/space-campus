@@ -338,11 +338,20 @@
   /* The same figures in 3D (window.ApolloView switch on): the map goes away and the globe fills the canvas, ready to be turned. */
   K.duoV = function (cv, V) {
     if (!V || !V.is3d) return K.duo(cv);
-    return { full: true, mx: 0, my: 0, mw: 0, mh: 0, gx: cv.w / 2, gy: cv.h / 2, gr: Math.max(20, cv.h / 2 - 6) };
+    return { full: true, mx: 0, my: 0, mw: 0, mh: 0, gx: cv.w / 2, gy: cv.h / 2, gr: Math.max(20, Math.min(cv.w, cv.h) / 2 - 6) };
   };
-  /* Layout shared by the "globe beside flat map" figures: globe on the left, 2:1 map on the right. */
+  /* Layout shared by the "globe beside flat map" figures: globe on the left, 2:1 map on the right.
+     On a phone the two do not fit side by side (the globe would be a button and the map a stamp), so the figure asks for a
+     tall canvas (K.duoAspect) and the layout stacks: the globe on top, the map under it across the whole width (stack: true). */
+  K.duoAspect = function () { return (window.innerWidth || 1000) < 560 ? 1.04 : 0.42; };
   K.duo = function (cv) {
-    var w = cv.w, h = cv.h, mw = Math.min(w * 0.68, (h - 12) * 2), mh = mw / 2, left = w - mw - 6;
+    var w = cv.w, h = cv.h, mw, mh, left;
+    if (h > w * 0.8) {
+      mw = w - 4; mh = mw / 2;
+      var my = h - mh - 4, gr = Math.max(20, Math.min(w / 2 - 16, (my - 48) / 2));
+      return { stack: true, mx: 2, my: my, mw: mw, mh: mh, gx: w / 2, gy: 22 + gr, gr: gr };
+    }
+    mw = Math.min(w * 0.68, (h - 12) * 2); mh = mw / 2; left = w - mw - 6;
     return { mx: left, my: (h - mh) / 2, mw: mw, mh: mh, gx: left / 2, gy: h / 2, gr: Math.max(20, Math.min(left / 2 - 12, h / 2 - 10)) };
   };
 })();

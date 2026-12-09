@@ -144,7 +144,7 @@
      4. The same circle on the globe and on the flat map
      ===================================================================================== */
   Campus.sim('t3-map-circle', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.42), LON = 20;
+    var C = api.colors, cv = api.canvas(K.duoAspect()), LON = 20;
     var lat = api.slider({ label: 'קו רוחב התחנה', min: 0, max: 85, step: 1, value: 32, format: ns });
     var sat = satButtons(api, ['iss', 's2', 'gps'], 'iss');
     var out = api.readout();

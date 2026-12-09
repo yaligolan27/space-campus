@@ -1,0 +1,319 @@
+/* ============================================================================================
+   Phones and touch screens: one layer for every page of the Apollo course and of the course system.
+   The build appends this file after all the other styles (tools/build.py, fill), so it has the last word.
+
+   The language is the campus hub's own on phones (hub/app.css): the main navigation sits at the bottom of
+   the screen as a tab bar with icons, drawers come up from the bottom as sheets, controls are sized for a
+   finger, and nothing hides under a notch or a home bar. Same pages, same addresses, same sign-in.
+
+   Two kinds of rules:
+     (pointer:coarse)   a finger instead of a mouse: sizes of things to press, on phones and tablets alike
+     (max-width:760px)  a phone-width page: layout. 760px is the hub's breakpoint too.
+   Colours come from the tokens, so light mode follows by itself; the few exceptions are at the end.
+
+   The feel (with engine/feel.js; the rules are Apple's fluid-interface ones, see that file):
+     a press answers at once and springs back; bars are a translucent material that the page scrolls under;
+     sheets follow the finger (feel.js moves them, the styles here only stand in when it cannot);
+     a change of page slides the way the change goes while the bars stay; motion is off for whoever asked for less.
+   Two curves are used by name in comments: "ios" = cubic-bezier(.32,.72,0,1), the sheet and push curve; "soft spring" =
+   the linear() below, a spring with a 4% overshoot (written out in place: a browser that lacks linear() must be able to
+   fall back to the declaration before it).
+   ============================================================================================ */
+:root{--tab-h:62px;--top-h:52px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,summary,label,input,select,textarea,[role=button],[tabindex]{-webkit-tap-highlight-color:transparent}
+button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:manipulation}
+.tb-title{display:none}
+/* a phone on its side: keep clear of the notch */
+.topbar{padding-left:max(20px,var(--sal));padding-right:max(20px,var(--sar))}
+
+/* ---------- a finger instead of a mouse ---------- */
+@media (pointer:coarse){
+  .tb-btn{min-height:40px}
+  .tb-theme{width:40px;height:40px}
+  .sim-btn{min-height:40px;padding:6px 16px;font-size:15px}
+  .chip{min-height:36px;padding:4px 14px;font-size:14px}
+  .btn.sm{min-height:42px}
+  .vlang button{padding:9px 16px;font-size:14px}
+  .view-btn{padding:10px 13px;font-size:13px;min-width:44px}
+  .panel-x{width:40px;height:40px;font-size:24px}
+  .rs-x{padding:10px 12px;font-size:20px}
+  details.deep summary{padding:6px 0}
+  .ctl{min-height:44px}
+  /* the slider: a thumb that a finger can take, on a track that shows how far it is (campus.js keeps --fill in step) */
+  .ctl input[type=range]{-webkit-appearance:none;appearance:none;height:40px;margin:0;background:transparent}
+  .ctl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--star) var(--fill,0%),rgba(255,255,255,.2) var(--fill,0%))}
+  .ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--star);border:4px solid var(--sky-sunk);box-shadow:0 0 0 1.5px var(--star),0 3px 10px rgba(0,0,0,.5)}
+  .ctl input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(255,255,255,.2)}
+  .ctl input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--star)}
+  .ctl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--star);border:4px solid var(--sky-sunk);box-shadow:0 0 0 1.5px var(--star)}
+  .ctl input[type=range]:focus-visible{outline:none}
+  .ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--star-hot),0 3px 10px rgba(0,0,0,.5)}
+  /* a press answers on the way down (fast, no waiting for the finger to lift) and springs back on release (soft spring) */
+  .btn,.tb-btn,.sim-btn,.chip,.q-opt,.view-btn,.panel-x,.tb-theme,.vlang button,.rs-idk,.sc-arrow,.lg,.toc-map,
+  a.st,.st[href],.riki-cta,.chapter-nav a,.gate-go,.cv,.today a.btn{
+    transition:scale .5s cubic-bezier(.3,1.3,.5,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s;
+    transition:scale .55s linear(0,.081,.258,.46,.644,.793,.901,.972,1.013,1.033,1.038,1.036,1.029,1.021,1.014,1.008,1.004,1.001,1,.999,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s}
+  .btn:active,.tb-btn:active,.sim-btn:active,.chip:active,.view-btn:active,.vlang button:active,.rs-idk:active,.sc-arrow:active,.lg:active{scale:.955;transition-duration:.09s,.2s,.2s,.2s,.2s}
+  .panel-x:active,.tb-theme:active{scale:.9;transition-duration:.09s,.2s,.2s,.2s,.2s}
+  .q-opt:not(:disabled):active,.toc-map:active,a.st:active,.st[href]:active,.riki-cta:active,.chapter-nav a:active,.gate-go:active{scale:.975;transition-duration:.09s,.2s,.2s,.2s,.2s}
+  .btn:disabled,.sim-btn:disabled{scale:1}
+  /* the thumb swells a little under the finger */
+  .ctl input[type=range]::-webkit-slider-thumb{transition:transform .25s cubic-bezier(.32,.72,0,1)}
+  .ctl input[type=range]:active::-webkit-slider-thumb{transform:scale(1.16)}
+  /* small text links get a larger place to press, without moving anything */
+  .today-more,.vlink,.gate-alt,.gate-campus,.gl-links a,.site-foot a{position:relative}
+  .today-more::after,.vlink::after,.gate-alt::after,.gate-campus::after,.gl-links a::after,.site-foot a::after{content:"";position:absolute;inset:-11px -8px}
+}
+
+/* ---------- a phone-width page ---------- */
+@media (max-width:760px){
+  html{scroll-padding-top:calc(var(--top-h) + var(--sat) + 12px)}
+  body{font-size:17px;line-height:1.75}
+
+  /* top bar: where you are. The crests lead to the campus, the title to the course.
+     It is a translucent material: clear while the page is at its top, frosted once something scrolls under it, with a
+     hairline that appears at the same moment (.scrolled comes from feel.js). The material is a layer of its own (::before),
+     not a filter on the bar itself: a filter there would make the bar the frame of reference of the tab bar, which lives
+     inside it in the page and is pinned to the bottom of the screen. */
+  :root .topbar{position:sticky;top:0;gap:10px;justify-content:flex-start;min-height:calc(var(--top-h) + var(--sat));
+    padding:calc(6px + var(--sat)) max(14px,var(--sar)) 6px max(14px,var(--sal));background:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+  .topbar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--bg);opacity:0;transition:opacity .28s}
+  .topbar::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;pointer-events:none;background:var(--hair);opacity:0;transition:opacity .28s}
+  .scrolled .topbar::before,.scrolled .topbar::after,html:not(.lt) .topbar::before{opacity:1}
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    .topbar::before{background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+  }
+  /* large title: while the page's own big title is on screen the bar does not repeat it; it joins the bar when the big one
+     has scrolled under (.lt / .lt-in from feel.js) */
+  .lt .tb-title,.lt .crumbs strong{opacity:0;transform:translateY(7px);transition:opacity .22s,transform .4s cubic-bezier(.32,.72,0,1)}
+  .lt.lt-in .tb-title,.lt.lt-in .crumbs strong{opacity:1;transform:none}
+  .brand{gap:8px}.brand img{height:30px}.brand i{height:20px}.brand b,.brand-sub{display:none}
+  .topbar .brand img+i,.topbar .brand i+img{display:block}
+  .tb-title{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:var(--f-display);font-size:27px;line-height:1;font-weight:700;color:var(--text);text-decoration:none;padding-block:6px}
+  .crumbs{display:block;flex:1;min-width:0;font-size:0}
+  .crumbs a{display:none}
+  .crumbs strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:var(--text)}
+  .saved-note{display:none}
+  .tb-theme{width:40px;height:40px;margin-inline-start:auto}
+  /* a top bar that keeps its links (exam, Riki, schedule): one compact group */
+  .tb-group:not(.tb-tabs){padding:3px;gap:2px}
+  .tb-group:not(.tb-tabs) .tb-btn{padding:6px 12px;font-size:13.5px}
+  #progress{top:calc(var(--top-h) + var(--sat) - 3px)}
+
+  /* the main navigation: a tab bar at the bottom of the screen, under the thumb */
+  .tb-tabs{position:fixed;inset:auto 0 0 0;z-index:35;display:flex;align-items:stretch;justify-content:space-around;gap:4px;margin:0;border-radius:0;
+    padding:6px max(8px,var(--sar)) calc(6px + var(--sab)) max(8px,var(--sal));background:var(--bg);box-shadow:0 -1px 0 var(--hair),inset 0 1px 0 var(--lip);
+    transition:transform .5s cubic-bezier(.32,.72,0,1)}
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    .tb-tabs{background:color-mix(in srgb,var(--bg) 76%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+  }
+  /* reading a chapter: on the way down the tab bar gives its place to the text, on the way up it is back (feel.js) */
+  .bars-away .tb-tabs{transform:translateY(calc(100% + 2px))}
+  .tb-tabs .tb-btn{position:relative;isolation:isolate;flex:1 1 0;min-width:0;min-height:50px;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px 4px;border-radius:16px;
+    font-size:12.5px;font-weight:600;line-height:1.15;color:var(--muted);white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tb-tabs .tb-btn .tb-ic{display:block;width:23px;height:23px;flex:none;transition:color .2s}
+  .tb-tabs .tb-btn .tb-x{display:inline}
+  .tb-tabs .tb-btn .tb-w{display:none}
+  .tb-tabs .tb-btn[aria-current="page"],.tb-tabs .tb-btn[aria-pressed="true"]{color:var(--text)}
+  .tb-tabs .tb-btn[aria-pressed="true"]{background:rgba(160,175,215,.14);background:color-mix(in srgb,var(--text) 10%,transparent)}
+  /* the highlight of the current tab is an element of its own: when the page changes it slides to the new tab */
+  .tb-pill{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(160,175,215,.14);background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 1px 0 var(--lip)}
+  .tb-tabs .tb-btn[aria-current="page"] .tb-ic,.tb-tabs .tb-btn[aria-pressed="true"] .tb-ic{color:var(--star)}
+  .tb-tabs .tb-only-d,.tb-tabs .tb-hide-sm,.tb-tabs #btn-pause{display:none}
+  .tb-tabs .tb-only-m{display:inline-flex}
+
+  /* the page itself: full width, with room for the tab bar and the home bar under it */
+  .wrap{padding:18px max(16px,var(--sar)) calc(var(--sab) + 72px) max(16px,var(--sal))}
+  .has-tabs .wrap{padding-bottom:calc(var(--tab-h) + var(--sab) + 56px)}
+  .layout{gap:0;padding:10px max(16px,var(--sar)) calc(var(--tab-h) + var(--sab) + 72px) max(16px,var(--sal))}
+  .has-tabs .site-foot{margin-top:-36px;padding-bottom:calc(var(--tab-h) + var(--sab) + 22px)}
+
+  /* ---------- chapter: reading ---------- */
+  .chapter-kicker{margin-top:14px}
+  #article h1.chapter-title{font-size:clamp(42px,12.5vw,54px)}
+  .guiding-q{font-size:20.5px}
+  section.topic{margin-top:56px}
+  #article h2{font-size:clamp(33px,9.6vw,42px)}
+  .topic-sub{font-size:17.5px}
+  #article h3{font-size:21.5px;margin-top:38px}
+  .brief{padding:14px 16px}
+  .callout,.pause,details.deep{padding:12px 14px}
+  .chapter-nav{gap:10px}.chapter-nav a{flex:1 1 100%}
+  .riki-cta{padding:12px 14px;gap:12px}
+  .video video{aspect-ratio:16/9}
+
+  /* ---------- chapter: questions ---------- */
+  .q{padding:14px;margin:20px 0}
+  .q-opt{padding:12px 14px;min-height:48px;font-size:16.5px}
+  .q input[type=number],.q textarea{font-size:16px}
+  .q-row input[type=number]{flex:1 1 120px;width:auto;min-width:0;min-height:46px}
+  .q .btn,.quiz .btn,.exam .btn,.modal-card .btn{min-height:46px;font-size:16px;padding:0 22px}
+  .quiz,.exam,.video,.recap,.recall,.capstone{padding:16px 14px;margin:24px 0}
+  .quiz>.btn,.exam>.btn{width:100%}
+  .timer{top:calc(var(--top-h) + var(--sat) + 6px)}
+  .exam-bar{top:calc(var(--top-h) + var(--sat))}
+
+  /* ---------- chapter: simulations ---------- */
+  figure.sim{margin:26px -8px;padding:8px 8px 12px;border-radius:14px}
+  figure.sim figcaption,.sim-controls{padding-inline:4px}
+  .sim-readout{font-size:15.5px;line-height:1.65}
+  .sim-note{font-size:13.5px}
+  /* the "drag me" hints sit under the picture instead of on it, so they never cover a label; once used they dim and stay */
+  .sim-stage .grab-hint,.sim-stage .orbit-hint{position:static;width:fit-content;max-width:100%;margin:8px auto 0;font-size:12.5px;line-height:1.7;background:rgba(255,255,255,.06)}
+  .grab-stage.grab-used .grab-hint:not(.scrub-hint),.scrub-stage.scrub-used .scrub-hint,.orbit-stage.orbit-used .orbit-hint{opacity:.45}
+
+  /* ---------- chapter: table of contents and glossary as sheets from the bottom ---------- */
+  .panel{position:fixed;inset:auto 0 0 0;top:auto;left:0;right:0;width:auto;max-height:none;height:88vh;height:min(88dvh,calc(100dvh - var(--sat) - 44px));z-index:46;
+    display:block;visibility:hidden;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    border-radius:22px 22px 0 0;padding:0 16px calc(22px + var(--sab));background:var(--bg2);font-size:16px;
+    box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(0,0,0,.5);
+    transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s .34s}
+  body.gloss-open .panel-gloss,body.toc-open .panel-toc{display:block;visibility:visible;transform:none;transition:transform .34s cubic-bezier(.2,.85,.25,1)}
+  .sheet-scrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(1,3,11,.62);opacity:0;pointer-events:none;transition:opacity .28s;touch-action:none}
+  body.gloss-open .sheet-scrim,body.toc-open .sheet-scrim{opacity:1;pointer-events:auto}
+  body.gloss-open,body.toc-open{overflow:hidden}
+  /* feel.js is driving (html.fs): it sets the position and the dimming every frame, from the finger or from a spring, so
+     nothing here may animate them. .sheet-on = on screen (also while it is still on its way out). The sheet's colour
+     continues below its bottom edge, so a pull past the top (rubber band) or a bounce never shows a gap under it. */
+  html.fs .panel,html.fs body.gloss-open .panel-gloss,html.fs body.toc-open .panel-toc{transition:none;transform:translate3d(0,110%,0);will-change:transform;
+    box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(0,0,0,.5),0 140px 0 0 var(--bg2)}
+  html.fs body .panel:not(.sheet-on){visibility:hidden}
+  html.fs body .panel.sheet-on{visibility:visible}
+  html.fs .sheet-scrim{transition:none}
+  html.fs .panel.sheet-medium{touch-action:none}
+  .sheet-held{cursor:grabbing}
+  .panel-head,.panel-gloss .panel-head{position:sticky;top:0;z-index:5;margin:0 -16px;padding:20px 16px 8px;background:var(--bg2);touch-action:none;cursor:grab}
+  .panel-head::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--hair-2);transition:width .3s cubic-bezier(.32,.72,0,1),margin .3s cubic-bezier(.32,.72,0,1),background-color .2s}
+  .sheet-held .panel-head::before{width:52px;margin-left:-26px;background:var(--muted)}
+  .panel h2{font-size:17px}
+  .gl-tools{top:60px;margin:0 -16px 12px;padding:4px 16px 12px;background:var(--bg2)}
+  .gl-tools input{font-size:16px;padding:10px 12px;min-height:44px}
+  .gl-entry{padding:12px 14px}
+  .toc-tab{display:none}
+  .toc-map.tb-only-m{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:11px 12px;border-radius:12px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);text-decoration:none;font-size:15px;font-weight:600}
+  .toc-map .tb-ic{display:block;width:20px;height:20px;color:var(--star);flex:none}
+  .map-tree ul{padding-inline-start:14px}
+  .node{margin:1px 0}
+  .node a{padding:9px 10px;font-size:16px;line-height:1.4}
+  .node .tw{width:40px;min-height:40px;font-size:17px}
+
+  /* ---------- a session (the daily practice) takes the whole screen ---------- */
+  #modal,#modal.sess-open{padding:0;align-items:stretch}
+  .modal-card{width:100%;min-height:100%;border-radius:0;box-shadow:none;padding:calc(16px + var(--sat)) max(16px,var(--sar)) calc(26px + var(--sab)) max(16px,var(--sal))}
+  body:has(#modal.open){overflow:hidden}
+  /* it rises from the bottom as a cover and leaves the same way ("ios" curve). display is part of the transition, so the
+     way out is animated too; a browser without @starting-style simply shows and hides it as before. */
+  @media (prefers-reduced-motion:no-preference){
+    #modal{background:transparent;transition:display .42s allow-discrete,overlay .42s allow-discrete}
+    .modal-card{transform:translateY(100%);transition:transform .46s cubic-bezier(.32,.72,0,1)}
+    #modal.open .modal-card{transform:none}
+    @starting-style{#modal.open .modal-card{transform:translateY(100%)}}
+    /* the next question arrives; the end of a session lands with a small bounce (soft spring) */
+    #modal.sess-open .modal-card>.q,#modal.sess-open .modal-card>.rs-meta{animation:feel-rise .42s cubic-bezier(.32,.72,0,1) both}
+    .rs-done .flame.big,.rs-done .rs-score{animation:feel-pop .7s cubic-bezier(.3,1.4,.5,1) both;animation:feel-pop .7s linear(0,.088,.289,.526,.745,.92,1.038,1.103,1.126,1.119,1.096,1.066,1.038,1.014,.998,.988,.984,.985,.987,.991,.995,.998,1,1.001,1) both}
+  }
+
+  /* ---------- course page, map, practice, progress ---------- */
+  .page-title{font-size:44px}
+  .hero{padding:22px 18px 32px;min-height:0;border-radius:22px}
+  .part-h{flex-wrap:wrap;gap:2px 12px;margin:30px 0 12px}
+  .part-h h2{font-size:32px}
+  .st{padding:12px 14px;gap:12px}
+  .st-t b{font-size:17.5px}
+  .today,.cv{padding:16px}
+  .me-t b{font-size:25px}
+
+  /* ---------- the course system's entrance ---------- */
+  .gate{padding:calc(22px + var(--sat)) max(16px,var(--sar)) calc(26px + var(--sab)) max(16px,var(--sal))}
+}
+
+/* a small phone on its side: thin bars, and the top one scrolls away with the page */
+@media (max-width:760px) and (max-height:480px){
+  :root{--tab-h:50px;--top-h:46px}
+  :root .topbar{position:static;min-height:calc(var(--top-h) + var(--sat));padding-block:calc(4px + var(--sat)) 4px}
+  .brand img{height:26px}
+  #progress{top:0}
+  .tb-tabs{padding-block:4px calc(4px + var(--sab))}
+  .tb-tabs .tb-btn{flex-direction:row;min-height:42px;gap:7px;font-size:13px}
+  .tb-tabs .tb-btn .tb-ic{width:19px;height:19px}
+  .timer,.exam-bar{top:6px}
+  .panel{height:100vh;height:calc(100dvh - var(--sat))}
+}
+
+/* ---------- light mode: the few places that do not follow the tokens ---------- */
+@media (max-width:760px){
+  [data-theme="light"] .sheet-scrim{background:rgba(40,44,60,.45)}
+  [data-theme="light"] .panel{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28)}
+  [data-theme="light"] .sim-stage .grab-hint,[data-theme="light"] .sim-stage .orbit-hint{background:rgba(255,255,255,.06)}
+}
+@media print{.tb-tabs,.sheet-scrim{display:none}}
+
+/* ---------- small moments, on every screen ---------- */
+/* the 2D / 3D switch: the gold thumb slides from one side to the other instead of jumping (soft spring) */
+.view-toggle{position:absolute;isolation:isolate}
+.view-toggle::before{content:"";position:absolute;z-index:-1;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:999px;background:var(--star);
+  transition:transform .4s cubic-bezier(.3,1.3,.5,1);
+  transition:transform .5s linear(0,.081,.258,.46,.644,.793,.901,.972,1.013,1.033,1.038,1.036,1.029,1.021,1.014,1.008,1.004,1.001,1,.999,1)}
+.view-3d .view-toggle::before{transform:translateX(100%)}
+.view-toggle .view-btn{flex:1 1 0;background:transparent}
+.view-toggle .view-btn[aria-pressed="true"]{background:transparent}
+@keyframes feel-rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes feel-pop{from{opacity:0;transform:scale(.6)}}
+@keyframes feel-yes{0%{transform:scale(1)}38%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes feel-no{0%,100%{transform:translateX(0)}18%{transform:translateX(-9px)}36%{transform:translateX(8px)}54%{transform:translateX(-6px)}72%{transform:translateX(4px)}88%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:no-preference){
+  /* an answer was checked (feel.js marks the question): the right option swells for a moment, a wrong one shakes its
+     head, and the explanation arrives from just below */
+  .q-yes .q-opt.right{animation:feel-yes .5s cubic-bezier(.32,.72,0,1)}
+  .q-no .q-opt.wrong,.q-no .q-row input:disabled{animation:feel-no .44s cubic-bezier(.36,.07,.19,.97)}
+  .q-yes .q-fb,.q-no .q-fb{animation:feel-rise .4s .08s cubic-bezier(.32,.72,0,1) both}
+}
+
+/* a change of theme is a short cross-fade, not a flash (engine/theme.js) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+
+/* ---------- a change of page (phones) ---------- */
+/* Pages of the site opt in to cross-document view transitions. The bars are named, so they stay where they are while the
+   page under them changes; the highlight of the current tab is named too, so it slides from the old tab to the new one.
+   The direction comes from feel.js as a type: push (deeper: the new page comes in from the left, as a pushed page does in a
+   right-to-left app, and the old one steps back to the right and dims), pop (the reverse), tab (a short cross-fade).
+   Back and forward gestures are not animated here: the browser does that itself. */
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  /* the names are worn only while a page change is in flight (html.vt, from feel.js): a named element stops being part of
+     its page's backdrop, so a bar that kept its name would lose the blur of what scrolls under it */
+  html.vt .topbar{view-transition-name:topbar}
+  html.vt .tb-tabs{view-transition-name:tabbar}
+  html.vt .tb-pill{view-transition-name:tabpill}
+  ::view-transition-group(*){animation-duration:.36s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:ease}
+  ::view-transition-group(topbar),::view-transition-group(tabbar),::view-transition-group(tabpill){z-index:3}
+  html:active-view-transition-type(push)::view-transition-old(root),html:active-view-transition-type(push)::view-transition-new(root),
+  html:active-view-transition-type(pop)::view-transition-old(root),html:active-view-transition-type(pop)::view-transition-new(root){mix-blend-mode:normal;animation-duration:.46s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+  html:active-view-transition-type(push)::view-transition-old(root){animation-name:vt-step-back}
+  html:active-view-transition-type(push)::view-transition-new(root){animation-name:vt-come-in}
+  html:active-view-transition-type(pop)::view-transition-old(root){animation-name:vt-go-out;z-index:1}
+  html:active-view-transition-type(pop)::view-transition-new(root){animation-name:vt-step-fore}
+}
+@keyframes vt-come-in{from{transform:translateX(-100%)}}
+@keyframes vt-step-back{to{transform:translateX(24%);opacity:.5}}
+@keyframes vt-go-out{to{transform:translateX(-100%)}}
+@keyframes vt-step-fore{from{transform:translateX(24%);opacity:.5}}
+
+/* ---------- whoever asked the system for less ---------- */
+@media (prefers-reduced-motion:reduce){
+  .tb-tabs,.topbar::before,.topbar::after,.lt .tb-title,.lt .crumbs strong,.view-toggle::before{transition-duration:.01s}
+  .bars-away .tb-tabs{transform:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .topbar::before,.tb-tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  .topbar::before,.tb-tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::after{opacity:1;background:var(--text)}
+  .tb-tabs{box-shadow:0 -1px 0 var(--text)}
+}
