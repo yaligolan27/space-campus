@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<base href="hub/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>קמפוס חלל</title>
+<meta name="theme-color" content="#0b1022">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div dir="rtl" lang="he" id="app">
+  <header class="top">
+    <button type="button" class="brand" data-home title="לדף הבית" aria-label="קמפוס חלל · לדף הבית">
+      <span class="crests"><img class="crest" src="media/brand/iaf.png" alt="סמל חיל האוויר"><span class="sep" aria-hidden="true"></span><img class="crest crest-mnh" src="media/brand/space-directorate.png" alt="סמל מנהלת החלל"></span>
+      <b>קמפוס חלל</b>
+    </button>
+    <button type="button" class="course-chip" data-go="courses" id="courseChip" aria-label="הקורס הנוכחי. לחיצה פותחת את הקורסים שלי"><span class="faint">הקורס:</span> <b id="courseName">מערכות לוויין</b> <span aria-hidden="true">▾</span></button>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <button type="button" data-go="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h6.5a2 2 0 0 1 2 2V20a2.5 2.5 0 0 0-2.5-2.5H4zM20 5.5h-6.5a2 2 0 0 0-2 2V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg>הקורסים שלי</button>
+      <button type="button" data-go="path" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c4 0 3-6 7-6s3-6 7-6"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="7" r="2.2"/></svg>המסלול</button>
+      <button type="button" data-go="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>אני</button>
+      <button type="button" data-go="admin" id="navAdmin" class="nav-admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 3v5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg>ניהול<span class="nav-dot" hidden></span></button>
+    </nav>
+    <button type="button" class="fb-btn" id="fbBtn" aria-label="לכתוב לנו משוב"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg><span>משוב</span></button>
+    <span class="save-state" id="saveState"></span>
+  </header>
+  <main>
+    <section class="view" id="v-courses" aria-label="הקורסים שלי" hidden></section>
+    <section class="view" id="v-path" aria-label="המסלול"></section>
+    <section class="view" id="v-me" aria-label="אני" hidden></section>
+    <section class="view" id="v-admin" aria-label="ניהול" hidden></section>
+  </main>
+</div>
+<script>window.CAMPUS_SOLO = true;</script>
+<script src="app.js"></script>
+</body>
+</html>

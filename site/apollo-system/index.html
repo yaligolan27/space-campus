@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>אפולו · לוויינות וחלל</title>
-<meta name="claude:search" content="אפולו: מערכת הלמידה של קורס אפולו ללוויינות וחלל, בעברית. מסלולים, סביבת החלל, חיישנים ותקשורת: פרקים עם סימולציות, מבחנים, חזרות יומיות ורצף. עיצוב כהה של שמי לילה עם הדגשות זהב.">
-<link rel="stylesheet" href="assets/fonts/fonts.css">
+<meta name="claude:search" content="אפולו: מערכת הקורס הפרונטלי אפולו ללוויינות וחלל, בעברית. מסלולים, סביבת החלל, חיישנים ותקשורת: פרקים עם סימולציות, מבחנים, חזרות יומיות ורצף. עיצוב כהה של שמי לילה עם הדגשות זהב.">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
@@ -521,6 +521,16 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .me-t b{font-family:var(--f-display);font-size:28px;line-height:1.05}
 .me-t span{font-size:15px;color:var(--ink-2)}
 
+/* ---------- Apollo in-person system home (2026-12-09) ---------- */
+.sys-soon{margin-top:6px;padding-top:14px;border-top:1px solid var(--hair);width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sys-soon-h{font-size:13px;color:var(--ink-3);letter-spacing:.03em}
+.sys-soon ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sys-soon li{font-size:14px;color:var(--ink-2);padding:5px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--hair-2);background:rgba(255,255,255,.03)}
+.gate-campus{font-size:15px;color:var(--ice);text-decoration:none;border-bottom:1px solid rgba(160,211,238,.35);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.gate-campus:hover{color:var(--star-hot);border-color:var(--star)}
+.gate.open>.gate-campus{animation-delay:.7s}
+.gate{overflow-y:auto;justify-content:safe center}
+
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
    deepened so it reads on white. Simulations, the entry gate and photo heroes keep the night-sky tokens (tokens.css),
@@ -607,27 +617,25 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 </style>
 </head>
 <body>
-<div class="gate open" id="gate" style="--gate-photo:url(assets/img/israel-night-iss.jpg)">
-  <div class="gate-crests"><img src="assets/img/iaf.png" alt="חיל האוויר"><i></i><img src="assets/img/space-directorate.png" alt="מנהלת החלל"></div>
+<div class="gate open" id="gate" style="--gate-photo:url(../assets/img/israel-night-iss.jpg)">
+  <div class="gate-crests"><img src="../assets/img/iaf.png" alt="חיל האוויר"><i></i><img src="../assets/img/space-directorate.png" alt="מנהלת החלל"></div>
   <h1>אפולו</h1>
-  <p class="gate-tag">לוויינות וחלל · מערכת הלמידה של הקורס</p>
-  <div class="gate-card"><h2>ברוכים הבאים לקורס</h2><a class="btn" id="gate-go" href="apollo/index.html">כניסה לקורס</a><a class="gate-alt" id="gate-video" href="apollo/index.html#video">או לצפות קודם בסרטון הפתיחה</a></div>
+  <p class="gate-tag">לוויינות וחלל · מערכת הקורס הפרונטלי</p>
+  <div class="gate-card"><h2>ברוכים הבאים לקורס</h2><a class="btn" id="gate-go" href="../apollo/index.html">לחומרי הקורס</a><a class="gate-alt" id="gate-video" href="../apollo/index.html#video">או לצפות קודם בסרטון הפתיחה</a>
+    <div class="sys-soon" aria-label="בקרוב במערכת הקורס"><span class="sys-soon-h">בקרוב כאן</span><ul><li>לוח זמנים ויומן</li><li>סימון נוכחות</li><li>משוב</li><li>מבחנים בכיתה</li></ul></div>
+  </div>
   <div class="gate-note"><b>גרסת ניסיון</b>התוכן כאן מבוסס על ספר הקורס ועל מקורות פומביים, והוא בלתי מסווג. ההתקדמות, הרצף והחזרות נשמרים בדפדפן הזה.</div>
+  <a class="gate-campus" href="../index.html">ללמוד מהבית? הגרסה הדיגיטלית בקמפוס חלל</a>
   <span class="gate-credit">קהיר וישראל בלילה, מתחנת החלל · NASA</span>
 </div>
 <script type="application/json" id="home-data">
-{"courses": [{"id": "apollo", "name": "אפולו", "add": "לוויינות וחלל", "en": "Apollo", "what": "מהשאלה למה לוויין לא נופל ועד התמונה שמגיעה לתחנת הקרקע: מסלולים, סביבת החלל, חיישנים, עיבוד אותות ותמונה.", "photo": "assets/img/israel-night-iss.jpg", "photoCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA", "href": "apollo/index.html", "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true, "href": "apollo/01-orbital-mechanics/index.html"}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true, "href": "apollo/02-orbital-elements/index.html"}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true, "href": "apollo/03-ground-track-and-passes/index.html"}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true, "href": "apollo/04-orbit-types/index.html"}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": false, "href": "apollo/"}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": false, "href": "apollo/"}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": false, "href": "apollo/"}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": false, "href": "apollo/"}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": false, "href": "apollo/"}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": false, "href": "apollo/"}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": false, "href": "apollo/"}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": false, "href": "apollo/"}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": false, "href": "apollo/"}]}]}
+{"courses": [{"id": "apollo", "name": "אפולו", "add": "לוויינות וחלל", "en": "Apollo", "what": "מהשאלה למה לוויין לא נופל ועד התמונה שמגיעה לתחנת הקרקע: מסלולים, סביבת החלל, חיישנים, עיבוד אותות ותמונה.", "photo": "assets/img/israel-night-iss.jpg", "photoCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA", "href": "../apollo/index.html", "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true, "href": "../apollo/01-orbital-mechanics/index.html"}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true, "href": "../apollo/02-orbital-elements/index.html"}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true, "href": "../apollo/03-ground-track-and-passes/index.html"}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true, "href": "../apollo/04-orbit-types/index.html"}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": false, "href": "../apollo/"}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": false, "href": "../apollo/"}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": false, "href": "../apollo/"}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": false, "href": "../apollo/"}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": false, "href": "../apollo/"}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": false, "href": "../apollo/"}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": false, "href": "../apollo/"}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": false, "href": "../apollo/"}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": false, "href": "../apollo/"}]}]}
 </script>
 <script>
-/* Entrance of the Apollo course system: the gate, once per visit. After it, straight to the course page.
-   Kept as its own page so later course-wide features (course schedule and calendar, announcements) have a home. */
-(function () {
-  'use strict';
-  var ss = null; try { ss = window.sessionStorage; } catch (e) {}
-  function pass() { try { ss && ss.setItem('apollo:gate', '1'); } catch (e) {} }
-  if (!/[?&]gate\b/.test(location.search) && ss && ss.getItem('apollo:gate')) { location.replace('apollo/index.html' + location.hash); return; }
-  ['gate-go', 'gate-video'].forEach(function (id) { var a = document.getElementById(id); if (a) a.addEventListener('click', pass); });
-})();
+/* Home of the Apollo in-person course system (/apollo-system/). Course-wide features of the in-person
+   format (schedule and calendar, attendance, feedback, class exams) will live here. The course material
+   itself is the digital course at /apollo/, which is also the Apollo course inside Space Campus (/). */
+(function () { 'use strict'; })();
 
 </script>
 </body>
