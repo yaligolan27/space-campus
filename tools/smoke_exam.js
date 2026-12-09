@@ -50,7 +50,7 @@ const cj = JSON.parse(fs.readFileSync(path.join(root, 'courses', course, 'course
         cards.forEach(c => {
           const q = c._q; per[c._c.n] = (per[c._c.n] || 0) + 1;
           if (q.type === 'numeric') { const i = c.querySelector('input'); i.value = String(q.answer); i.dispatchEvent(new Event('input', { bubbles: true })); }
-          else { const texts = (q.options || []).filter(o => o.correct).map(o => o.text); const b = Array.from(c.querySelectorAll('.q-opt')).find(x => texts.some(t => x.innerHTML === t)) || null; if (b) b.click(); else c.dataset.nokey = '1'; }
+          else { const norm = h => { const d = document.createElement('div'); d.innerHTML = h; return d.innerHTML; }; const texts = (q.options || []).filter(o => o.correct).map(o => norm(o.text)); const b = Array.from(c.querySelectorAll('.q-opt')).find(x => texts.some(t => x.innerHTML === t)) || null; if (b) b.click(); else c.dataset.nokey = '1'; }
         });
         return { n: cards.length, per, nokey: cards.filter(c => c.dataset.nokey).length, timer: (document.querySelector('.timer') || {}).textContent || '', wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
@@ -71,7 +71,8 @@ const cj = JSON.parse(fs.readFileSync(path.join(root, 'courses', course, 'course
       if (res1.wide > 1) errors.push(tag + ': result page scrolls sideways by ' + res1.wide + ' px');
 
       /* run 2: one wrong, one left open */
-      await page.evaluate(() => { Array.from(document.querySelectorAll('.part-exam button.btn')).find(b => b.textContent.includes('מבחן חוזר')).click(); });
+      const again = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.part-exam button.btn')).find(b => b.textContent.includes('מבחן חוזר')); if (b) b.click(); return !!b; });
+      if (!again) { errors.push(tag + ': no retake button on the result page'); await ctx.close(); continue; }
       await page.waitForTimeout(150);
       await page.evaluate(() => {
         const cards = Array.from(document.querySelectorAll('.part-exam .q'));
@@ -79,7 +80,7 @@ const cj = JSON.parse(fs.readFileSync(path.join(root, 'courses', course, 'course
           if (i === 0) return;                                        /* left open */
           const q = c._q;
           if (q.type === 'numeric') { const inp = c.querySelector('input'); inp.value = String(i === 1 ? q.answer * 3 + 7 : q.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); }
-          else { const texts = (q.options || []).filter(o => o.correct).map(o => o.text); const all = Array.from(c.querySelectorAll('.q-opt')); (i === 1 ? all.find(x => !texts.includes(x.innerHTML)) : all.find(x => texts.includes(x.innerHTML))).click(); }
+          else { const norm = h => { const d = document.createElement('div'); d.innerHTML = h; return d.innerHTML; }; const texts = (q.options || []).filter(o => o.correct).map(o => norm(o.text)); const all = Array.from(c.querySelectorAll('.q-opt')); (i === 1 ? all.find(x => !texts.includes(x.innerHTML)) : all.find(x => texts.includes(x.innerHTML))).click(); }
         });
         const b = Array.from(document.querySelectorAll('.part-exam > button.btn')); b[b.length - 1].click();
       });

@@ -147,8 +147,9 @@ function answerOne(n) {
       }
       if (!examRun) errors.push('exam: did not reach a score');
     } else warns.push('no exam block on the page');
-    await page.click('#btn-review'); await page.waitForTimeout(100);
-    if (!(await page.evaluate(() => document.querySelector('#modal').classList.contains('open')))) errors.push('review modal did not open');
+    /* the topbar "תרגול" button leads to the course's daily practice page (built by the whole-site build) */
+    if (!(await page.$('#btn-review'))) errors.push('no practice button in the top bar');
+    else if (!fs.existsSync(path.join(root, 'site', course, 'practice', 'index.html'))) warns.push('practice page not built yet (run the whole-site build)');
   }
   if (!noShots) {
     await page.evaluate(() => { document.querySelector('#modal').classList.remove('open'); window.scrollTo(0, 0); });

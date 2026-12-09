@@ -1,0 +1,194 @@
+{
+ "meta": {
+  "id": "apollo-07",
+  "title": "סביבת החלל",
+  "guiding_question": "מה מחכה ללוויין שם למעלה?",
+  "version": "1.0",
+  "video_language": {
+   "narration": "en",
+   "labels": "en",
+   "captions": "he"
+  }
+ },
+ "objectives": [
+  "להסביר למה אין לחלל גבול חד, מהו קו קרמן, מי קבע אותו ומה גובהו לפי כל מוסכמה",
+  "לתאר מה נשאר מהאטמוספרה בגובה הלוויינים, לחזות איך הצפיפות משתנה עם הגובה ועם פעילות השמש, ולהסביר מהו חמצן אטומרי ומה הוא עושה לחומרים",
+  "להסביר למה לוויין חם בצד אחד וקר בצד אחר, לנסח את מאזן החום בקרינה, ולחזות איך ציפוי, ליקוי ושמיכה תרמית משנים את הטמפרטורה",
+  "להשוות מטאורואידים לזבל חללי, לחשב אנרגיית פגיעה, לנקוב בסדרי הגודל של אוכלוסיית הפסולת נכון ל-2026, ולהסביר את תסמונת קסלר, תמרון התחמקות וכללי הצמצום",
+  "לתאר את השמש כמקור של אור, רוח וחלקיקים, להסביר את מחזור השמש ואיפה מחזור 25 עומד, ולקשור התפרצות להשפעות על לוויין",
+  "לקבוע את כיוון הכוח המגנטי על מטען נע, להסביר למה מטען בשדה מגנטי נע במעגל, ולתאר את השדה המגנטי של כדור הארץ ואת המגנטוספרה",
+  "להסביר איך נוצרות חגורות ואן אלן, איפה הן נמצאות ביחס למסלולים, למה יש אנומליה דרום-אטלנטית, ומהם שלושת מקורות הקרינה בחלל",
+  "לאבחן תקלה לפי סוג הנזק (מינון מצטבר, אירוע בודד, טעינה), ולהתאים לה אמצעי הגנה"
+ ],
+ "sources": [
+  {
+   "id": "s-esa-num",
+   "title": "Space Environment Statistics: Space debris by the numbers (ESA Space Debris Office, נובמבר 2026)",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-esa-ser",
+   "title": "ESA Space Environment Report 2026",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-nasa-odfaq",
+   "title": "NASA Orbital Debris Program Office: Frequently Asked Questions",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-odqn",
+   "title": "NASA Orbital Debris Quarterly News, vol. 30 (2026)",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-fcc",
+   "title": "FCC: Mitigation of Orbital Debris in the New Space Age (five-year rule)",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-swpc-ssn",
+   "title": "NOAA SWPC: Solar Cycle Progression, observed and predicted indices",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-silso",
+   "title": "SILSO, Royal Observatory of Belgium: sunspot number and the maximum of cycle 25",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-swpc-scales",
+   "title": "NOAA Space Weather Scales",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-nws-starlink",
+   "title": "NOAA: geomagnetic storm and the loss of 38 Starlink satellites (2022)",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-nasa-saa",
+   "title": "NASA Goddard: Researchers Track Slowly Splitting 'Dent' in Earth's Magnetic Field",
+   "tier": 1,
+   "role": "teaching"
+  },
+  {
+   "id": "s-esa-swarm",
+   "title": "ESA: Swarm reveals growing weak spot in Earth's magnetic field (2025)",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-igrf",
+   "title": "IAGA: International Geomagnetic Reference Field, 14th generation (2025)",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-nasa-rad",
+   "title": "NASA: Mission Radiation Modeling (annual dose by orbit)",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-lanl-gps",
+   "title": "Los Alamos: Ionizing Doses in Medium Earth Orbits from GPS Particle Measurements",
+   "tier": 2,
+   "role": "facts"
+  },
+  {
+   "id": "s-nasa-ao",
+   "title": "NASA/TM-2003-212484: Atomic Oxygen Effects on Spacecraft Materials",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-msis",
+   "title": "MSISE-90 model tables and U.S. Standard Atmosphere 1976",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-soa-thermal",
+   "title": "NASA State-of-the-Art of Small Spacecraft Technology: Thermal Control",
+   "tier": 1,
+   "role": "teaching"
+  },
+  {
+   "id": "s-gilmore",
+   "title": "Gilmore, Spacecraft Thermal Control Handbook",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-mcdowell",
+   "title": "McDowell, The edge of space: Revisiting the Karman Line (2018)",
+   "tier": 2,
+   "role": "facts"
+  },
+  {
+   "id": "s-smad",
+   "title": "Wertz & Larson, Space Mission Analysis and Design; Sellers, Understanding Space",
+   "tier": 1,
+   "role": "teaching"
+  },
+  {
+   "id": "s-tribble",
+   "title": "Tribble, The Space Environment: Implications for Spacecraft Design",
+   "tier": 1,
+   "role": "misconceptions"
+  }
+ ],
+ "videos": {
+  "opening": {
+   "title": "סרטון פתיחה: מה מחכה ללוויין שם למעלה?",
+   "minutes": 4,
+   "outline": "מבט מחלון תחנת החלל: שקט, שחור וריק. ואז, אחד אחד, מה שהעין לא רואה: שאריות אוויר, שמש בלי מסנן, גרגרים במהירות של קליע כפול עשר, וגשם של חלקיקים טעונים. למה לוויין הוא מכונה שתוכננה נגד כל אלה."
+  },
+  "t1": {
+   "title": "סיכום נושא 1: גבול החלל והאטמוספרה השיורית",
+   "minutes": 4,
+   "outline": "עמוד אוויר שמתדלדל בלי סוף, הרעיון של קרמן והמספרים 100 ו-80, שאריות הגז בגובה הלוויינים שמתנפחות עם השמש, וחמצן אטומרי ששוחק את החזית."
+  },
+  "t2": {
+   "title": "סיכום נושא 2: ריק וטמפרטורות",
+   "minutes": 5,
+   "outline": "כוס תה באוויר ובריק, לוח אחד מול השמש בארבעה ציפויים, הקפה שלמה של אור וצל, ושמיכה תרמית שנבנית שכבה אחרי שכבה."
+  },
+  "t3": {
+   "title": "סיכום נושא 3: מיקרומטאורואידים וזבל חללי",
+   "minutes": 5,
+   "outline": "גרגר של סנטימטר מול לוח אלומיניום, פירמידת הגדלים מ-47,500 עצמים במעקב ועד מאות מיליוני גרגרים, תגובת השרשרת של קסלר, ותמרון של סנטימטר בשנייה שמזיז לוויין בקילומטרים."
+  },
+  "t4": {
+   "title": "סיכום נושא 4: השמש והשדה המגנטי של כדור הארץ",
+   "minutes": 5,
+   "outline": "התפרצות אחת ושלושה גלים שמגיעים בזמנים שונים, שלושים שנה של כתמי שמש עד דצמבר 2026, מטען שמסתובב בשדה מגנטי, והבועה המגנטית של כדור הארץ שנדחסת בסערה."
+  },
+  "t5": {
+   "title": "סיכום נושא 5: קרינה בחלל והשפעתה על לוויינים",
+   "minutes": 6,
+   "outline": "חלקיק לכוד שקופץ בין שתי נקודות מראה, חתך של שתי החגורות עם המסלולים המוכרים, השקע מעל דרום האוקיינוס האטלנטי, ושלושה סוגי נזק עם ההגנה לכל אחד."
+  },
+  "summary": {
+   "title": "סיכום הפרק: הריק איננו ריק",
+   "minutes": 5,
+   "outline": "חוזרים לחלון של תחנת החלל ומוסיפים שכבה אחרי שכבה את כל מה שלמדנו לראות, ואז עולים מ-LEO דרך MEO ל-GEO ורואים איך התמונה משתנה עם הגובה."
+  }
+ },
+ "exam": {
+  "title": "מבחן מסכם: סביבת החלל",
+  "count": 20,
+  "minutes": 30,
+  "pass": 0.7
+ }
+}
