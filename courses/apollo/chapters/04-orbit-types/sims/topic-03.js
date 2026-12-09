@@ -71,7 +71,8 @@
     var COL = [C.b, C.a, C.c, C.e];
     var num = api.slider({ label: 'מספר לוויינים', min: 1, max: 4, step: 1, value: 1, digits: 0 });
     var out = api.readout();
-    api.note('כל הלוויינים על אותה עקבה, במרווחי זמן שווים. הפס התחתון: השעות ביממה שבהן לוויין נראה מהתחנה גבוה מ-40° מעל האופק. שנייה בהדגמה היא שעה וחצי. נדידת המסלול לא מוצגת.');
+    api.note('כל הלוויינים על אותה עקבה, במרווחי זמן שווים. הפס התחתון: השעות ביממה שבהן לוויין נראה מהתחנה גבוה מ-40° מעל האופק. שנייה בהדגמה היא שעה וחצי. נדידת המסלול לא מוצגת. ב-3D הלוויינים מצוירים בגובה שלהם (מוקטן): גבוה ליד האפוגיאה, נמוך ליד הפריגיאה.');
+    var V = window.ApolloView.add(api, cv, { lat0: 45, lon0: 60 });
     api.onState(function (s) { if (s.n != null) num.set(s.n); });
     var ORB = { a: A_MOL, e: E_MOL, inc: I_MOL, node: 0, argp: 270, M0: 180 };          // apogee over 90 E at t = 0, and over 90 W half a day later
     function elevOf(p) { return K.elev(p[2] - K.RE, K.central(p[0], p[1], SITE.lat, SITE.lon)); }
@@ -89,18 +90,23 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, N = num.value, c = compute(N), mw = Math.min(w, (h - 46) * 2), mh = mw / 2, x0 = (w - mw) / 2, j, k, p;
       if (!trk) trk = K.track(ORB, 0, K.T_SID, 480);
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C), td = t % K.T_SID;
+      var M = V.map(K, ctx, x0, 0, mw, mh, C), td = t % K.T_SID;
       M.track(trk, C.text + '66', 1.5);
-      for (k = 0; k < 48; k++) { p = trk[k * 10]; K.dot(ctx, M.X(p[1]), M.Y(p[0]), 2, C.text + 'aa'); }
-      var sx = M.X(SITE.lon), sy = M.Y(SITE.lat);
+      for (k = 0; k < 48; k++) { p = trk[k * 10]; M.dot(p[0], p[1], 2, C.text + 'aa'); }
+      var st = M.xy(SITE.lat, SITE.lon);
       for (j = 0; j < N; j++) {
         p = K.sub(ORB, td - j * K.T_SID / N);
-        var up = elevOf(p) >= EL_MIN, px = M.X(p[1]), py = M.Y(p[0]);
-        if (up) K.line(ctx, sx, sy, px, py, COL[j], 2);
-        K.sat(ctx, px, py, C, COL[j], up ? 6 : 4);
+        (function (col, up) {
+          M.sat(p[0], p[1], p[2] - K.RE, function (px, py, behind) {
+            if (up && st.vis) K.line(ctx, st.x, st.y, px, py, col, 2);
+            K.sat(ctx, px, py, C, behind ? col + '88' : col, up ? 6 : 4);
+          });
+        })(COL[j], elevOf(p) >= EL_MIN);
       }
-      K.dot(ctx, sx, sy, 5, C.you);
-      K.tag(ctx, 'התחנה, 65° צפון', sx + 22, sy - 16, C.you, K.SMALL, 'left', true);
+      if (st.vis) {
+        K.dot(ctx, st.x, st.y, 5, C.you);
+        K.tag(ctx, 'התחנה, 65° צפון', st.x + 22, st.y - 16, C.you, K.SMALL, 'left', true);
+      }
       /* 24-hour service bar */
       var by = mh + 16, bh = 14, bw = mw - 20, bx = x0 + 10;
       ctx.save(); ctx.fillStyle = C.d + '99'; ctx.fillRect(bx, by, bw, bh);

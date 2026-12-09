@@ -94,7 +94,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     sim_files = sorted((ch / "sims").glob("*.js")) if (ch / "sims").is_dir() else []
     sims = "\n".join(f"/* {f.name} */\n" + read(f) for f in sim_files)
     shared = ROOT / "courses" / cid / "shared"
-    if shared.is_dir() and "ApolloKit" in sims:                      # the course kit, only for chapters that use it
+    if shared.is_dir() and ("ApolloKit" in sims or "ApolloView" in sims):   # the course kit (and the 2D/3D map switch), only for chapters that use it
         sims = "\n".join(f"/* shared/{f.name} */\n" + read(f) for f in sorted(shared.glob("*.js"))) + "\n" + sims
     search = meta.get("search") or (
         "פרק לימוד אינטראקטיבי בקורס " + course["name"] + ": " + meta["title"] + ". בלוג עם סימולציות, מפת פרק, מילון מונחים ונוסחאות, "

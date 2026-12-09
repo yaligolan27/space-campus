@@ -44,6 +44,7 @@
     var out = api.readout();
     api.note('מסלול הליוסינכרוני מעגלי; הנטייה מותאמת לגובה. במפה: העקבות של היממה הראשונה ושל היממה השנייה. בסרגל: איפה חוצה הלוויין את קו המשווה בכל יום, ביחס לעקבה הראשונה. מודל מסדר ראשון: במציאות גובה הנעילה שונה בכמה קילומטרים.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); });
+    var V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     function compute() {
       if (key === alt.value) return cache; key = alt.value;
       var S = sso(alt.value), aEff = Math.pow(K.MU * Math.pow(S.Tn / TAU, 2), 1 / 3);   // semi-major axis whose Kepler period equals the nodal period
@@ -57,9 +58,9 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, slim = w < 520, c = compute(), mw = Math.min(w, (h - (slim ? 130 : 92)) * 2), mh = mw / 2, x0 = (w - mw) / 2, k, r, p;
       var LEG = [[C.you, 'ההקפה הראשונה'], [C.a, 'יום 1'], [C.c, 'יום 2']];
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C, { dim: true });
+      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true });
       M.track(c.d2, C.c + '77', 1); M.track(c.d1, C.a + 'bb', 1.2); M.track(c.first, C.you, 2.5);
-      p = K.sub(c.o, (t % 1) * c.S.Tn); K.sat(ctx, M.X(p[1]), M.Y(p[0]), C, C.you, 4);
+      p = K.sub(c.o, (t % 1) * c.S.Tn); M.sat(p[0], p[1], alt.value, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.you + '88' : C.you, 4); });
       if (slim) {                                                                          // a narrow screen: the legend goes under the map, in one row
         var lx = x0 + mw - 2;
         LEG.forEach(function (q) {
@@ -181,7 +182,7 @@
 
   /* ---- glossary visuals ---- */
   Campus.gloss('g-repeat', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), t = 0, trk = null, o = null;
+    var C = api.colors, cv = api.canvas(0.56), t = 0, trk = null, o = null, V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, mw = Math.min(w, h * 2), mh = mw / 2, x0 = (w - mw) / 2, y0 = (h - mh) / 2, p;
       if (!trk) {
@@ -189,9 +190,9 @@
         o = { a: aEff, e: 0, inc: S.inc, node: 20, M0: 0, rot: 360 / K.T_SOL, T: S.Tn }; trk = K.track(o, 0, K.T_SOL, 600);
       }
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, y0, mw, mh, C, { plain: true, dim: true });
+      var M = V.map(K, ctx, x0, y0, mw, mh, C, { plain: true, dim: true });
       M.track(trk, C.b + 'cc', 1.2);
-      p = K.sub(o, (t * 900) % K.T_SOL); K.sat(ctx, M.X(p[1]), M.Y(p[0]), C, C.you, 3.5);
+      p = K.sub(o, (t * 900) % K.T_SOL); M.sat(p[0], p[1], 561, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.you + '88' : C.you, 3.5); });
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });

@@ -335,6 +335,11 @@
     return G;
   };
 
+  /* The same figures in 3D (window.ApolloView switch on): the map goes away and the globe fills the canvas, ready to be turned. */
+  K.duoV = function (cv, V) {
+    if (!V || !V.is3d) return K.duo(cv);
+    return { full: true, mx: 0, my: 0, mw: 0, mh: 0, gx: cv.w / 2, gy: cv.h / 2, gr: Math.max(20, cv.h / 2 - 6) };
+  };
   /* Layout shared by the "globe beside flat map" figures: globe on the left, 2:1 map on the right. */
   K.duo = function (cv) {
     var w = cv.w, h = cv.h, mw = Math.min(w * 0.68, (h - 12) * 2), mh = mw / 2, left = w - mw - 6;

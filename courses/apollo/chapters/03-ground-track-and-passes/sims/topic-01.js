@@ -88,7 +88,8 @@
     var lat = api.slider({ label: 'קו רוחב', min: -85, max: 85, step: 1, value: 32, format: ns });
     var lon = api.slider({ label: 'קו אורך', min: -180, max: 180, step: 1, value: 35, format: ew });
     var out = api.readout();
-    api.note('קווי החוף סכמטיים. אפשר גם לגרור את הנקודה על המפה.');
+    api.note('קווי החוף סכמטיים. אפשר גם לגרור את הנקודה על המפה, או לעבור ל-3D ולסובב את הכדור.');
+    var V = window.ApolloView.add(api, cv, VIEW);
     api.onState(function (s) { if (s.lat != null) lat.set(s.lat); if (s.lon != null) lon.set(s.lon); });
     api.drag(cv, {
       start: function (x, y) { var d = K.duo(cv); return x >= d.mx && x <= d.mx + d.mw && y >= d.my && y <= d.my + d.mh; },
@@ -99,9 +100,10 @@
       }
     });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, la = lat.value, lo = lon.value, d = K.duo(cv), p, q;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, la = lat.value, lo = lon.value, d = K.duoV(cv, V), p, q;
       ctx.clearRect(0, 0, w, h);
       duoTitles(ctx, d, C);
+      if (!d.full) {
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       K.line(ctx, M.X(0), d.my, M.X(0), d.my + d.mh, WHITE, 1, [3, 4]);
       K.line(ctx, d.mx, M.Y(0), d.mx + d.mw, M.Y(0), WHITE, 1, [3, 4]);
@@ -112,7 +114,8 @@
         K.tag(ctx, "גריניץ'", M.X(0) + 6, d.my + 13, C.muted, 'left');
       }
       M.dot(la, lo, 9, C.you + '44'); M.dot(la, lo, 5, C.you);
-      var G = K.globe(ctx, d.gx, d.gy, d.gr, C, { lat0: 12 + la * 0.55, lon0: lo - 25 });
+      }
+      var G = K.globe(ctx, d.gx, d.gy, d.gr, C, V.view({ lat0: 12 + la * 0.55, lon0: lo - 25 }));
       p = []; for (q = -180; q <= 180; q += 4) p.push([0, q]);
       G.path(p, WHITE, 1.2);
       p = []; for (q = -90; q <= 90; q += 4) p.push([q, 0]);
@@ -122,7 +125,7 @@
       p = []; for (q = -90; q <= 90; q += 4) p.push([q, lo]);
       G.path(p, C.c, 2.5);
       q = G.P(la, lo);
-      K.dot(ctx, q.x, q.y, 9, C.you + '44'); K.dot(ctx, q.x, q.y, 5, C.you);
+      if (q.z >= 0) { K.dot(ctx, q.x, q.y, 9, C.you + '44'); K.dot(ctx, q.x, q.y, 5, C.you); }
       out.set('<span class="c-b">קו רוחב</span> <b>' + ns(la) + '</b> · <span class="c-c">קו אורך</span> <b>' + ew(lo) + '</b> · מעלה אחת של קו אורך שווה כאן <b>' +
         K.fmt(KM_PER_DEG * Math.cos(la * D2R)) + ' ק"מ</b> על הקרקע');
     });
@@ -138,14 +141,16 @@
     var tg = api.toggle({ label: 'הלוויין נע', value: false, onChange: function (v) { run = v; } });
     var out = api.readout();
     api.note('כדור הארץ כאן עומד במקום; את הסיבוב שלו נוסיף בנושא 2. גובה המסלול מוגזם כדי שייראה.');
+    var V = window.ApolloView.add(api, cv, VIEW);
     api.onState(function (s) { if (s.run != null) tg.set(s.run); if (s.u != null) pos.set(s.u); });
     api.loop(function (dt) { if (run) step(dt); });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duo(cv), u = pos.value, s = K.sub(T.o, u), done = [], q;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duoV(cv, V), u = pos.value, s = K.sub(T.o, u), done = [], q;
       ctx.clearRect(0, 0, w, h);
       duoTitles(ctx, d, C);
       for (q = 0; q <= u; q += 2) done.push(T.pts[q / 2]);
       done.push(s);
+      if (!d.full) {
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.track(T.pts, C.b + '66', 2);
       M.track(done, C.b, 3.5);
@@ -154,7 +159,8 @@
         K.tag(ctx, ns(-INC_ISS), M.X(-120), M.Y(-INC_ISS) + 13, C.b, 'center');
       }
       M.dot(s[0], s[1], 10, C.you + '40'); M.dot(s[0], s[1], 5, C.you);
-      var G = K.globe(ctx, d.gx, d.gy, d.gr * 0.86, C, VIEW);
+      }
+      var G = K.globe(ctx, d.gx, d.gy, d.gr * 0.86, C, V.view(VIEW));
       G.path(T.pts, C.b + '77', 2);
       G.path(done, C.b, 3);
       G.path(T.pts, WHITE, 1.5, { rho: RING, back: WHITE_DIM });
@@ -176,12 +182,14 @@
     var inc = api.slider({ label: 'נטיית המסלול', min: 0, max: 180, step: 0.2, value: INC_ISS, unit: '°', digits: 1 });
     var out = api.readout();
     api.note('העקבה מצוירת כאילו כדור הארץ עומד במקום; את השפעת הסיבוב נוסיף בנושא 2. גובה המסלול מוגזם.');
+    var V = window.ApolloView.add(api, cv, VIEW);
     api.onState(function (s) { if (s.i != null) inc.set(s.i); });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duo(cv), i = Math.round(inc.value * 10) / 10, T = stillTrack(i);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duoV(cv, V), i = Math.round(inc.value * 10) / 10, T = stillTrack(i);
       var top = i <= 90 ? i : 180 - i, u, a, b;
       ctx.clearRect(0, 0, w, h);
       duoTitles(ctx, d, C);
+      if (!d.full) {
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       ctx.fillStyle = C.b + '1e'; ctx.fillRect(d.mx, M.Y(top), d.mw, M.Y(-top) - M.Y(top));
       K.line(ctx, d.mx, M.Y(top), d.mx + d.mw, M.Y(top), C.b + 'bb', 1.2, [5, 4]);
@@ -195,7 +203,8 @@
         K.tag(ctx, ns(top), d.mx + d.mw - 8, top > 78 ? M.Y(top) + 13 : M.Y(top) - 13, C.b, 'right');
         K.tag(ctx, ns(-top), d.mx + d.mw - 8, top > 78 ? M.Y(-top) - 13 : M.Y(-top) + 13, C.b, 'right');
       }
-      var R = d.gr * 0.86, G = K.globe(ctx, d.gx, d.gy - 6, R, C, VIEW);
+      }
+      var R = d.gr * 0.86, G = K.globe(ctx, d.gx, d.gy - 6, R, C, V.view(VIEW));
       G.path(T.pts, C.b, 2.5);
       G.path(T.pts, WHITE, 1.5, { rho: RING, back: WHITE_DIM });
       a = G.P.apply(null, K.sub(T.o, 22).concat(RING)); b = G.P.apply(null, K.sub(T.o, 30).concat(RING));
@@ -251,11 +260,11 @@
     api.onDraw(draw); api.loop(function (dt) { if (!rot.touched) t += dt; draw(); });
   });
   Campus.gloss('g-track', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.52), t = 0, T = K.period(420), o = { T: T, inc: INC_ISS, lon0: -150 };
+    var C = api.colors, cv = api.canvas(0.52), t = 0, T = K.period(420), o = { T: T, inc: INC_ISS, lon0: -150 }, V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, mw = Math.min(w - 8, (h - 8) * 2), now = (t * 260) % (3 * T), pts = [], q;
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, (w - mw) / 2, (h - mw / 2) / 2, mw, mw / 2, C, { plain: true });
+      var M = V.map(K, ctx, (w - mw) / 2, (h - mw / 2) / 2, mw, mw / 2, C, { plain: true });
       for (q = 0; q <= now; q += 60) pts.push(K.sub(o, q));
       pts.push(K.sub(o, now));
       M.track(pts, C.b, 2);
@@ -264,15 +273,15 @@
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-inc-band', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.52), t = 0;
+    var C = api.colors, cv = api.canvas(0.52), t = 0, V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, mw = Math.min(w - 8, (h - 8) * 2), mx = (w - mw) / 2, my = (h - mw / 2) / 2;
       var i = 60 + 38 * Math.sin(t * 0.4), top = i <= 90 ? i : 180 - i, T = stillTrack(i);
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, mx, my, mw, mw / 2, C, { plain: true });
-      ctx.fillStyle = C.b + '22'; ctx.fillRect(mx, M.Y(top), mw, M.Y(-top) - M.Y(top));
-      K.line(ctx, mx, M.Y(top), mx + mw, M.Y(top), C.b + 'bb', 1, [4, 4]);
-      K.line(ctx, mx, M.Y(-top), mx + mw, M.Y(-top), C.b + 'bb', 1, [4, 4]);
+      var M = V.map(K, ctx, mx, my, mw, mw / 2, C, { plain: true });
+      M.band(-top, top, C.b + '22');
+      M.parallel(top, C.b + 'bb', 1, [4, 4]);
+      M.parallel(-top, C.b + 'bb', 1, [4, 4]);
       M.track(T.pts, C.b, 2);
       K.tag(ctx, 'נטייה ' + Math.round(i) + '°', mx + mw - 6, my + 13, C.b, 'right');
     }

@@ -65,6 +65,7 @@
     (opt.presets || []).forEach(function (q) { api.button(q.label, function () { lon = q.lon; mark = q.mark; inc.set(q.inc); ecc.set(q.ecc); }); });
     var out = api.readout();
     api.note('זמן המחזור קבוע: יממה כוכבית. כשהמסלול אליפטי, האפוגיאה בצפון. כל נקודה על העקבה היא שעה. שנייה אחת בהדגמה היא שעתיים.');
+    var V = window.ApolloView.add(api, cv);
     api.onState(function (s) {
       if (s.preset != null && opt.presets) s = opt.presets[s.preset];
       if (s.mark) mark = s.mark; if (s.lon != null) lon = s.lon; if (s.inc != null) inc.set(s.inc); if (s.ecc != null) ecc.set(s.ecc);
@@ -78,20 +79,21 @@
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, c = compute(), s = h / 150, i, p;
       ctx.clearRect(0, 0, w, h);
-      var Rg = K.region(ctx, 0, 0, w, h, C, { lon0: lon, lat0: 0, scale: s });
+      var Rg = V.region(K, ctx, 0, 0, w, h, C, { lon0: lon, lat0: 0, scale: s }, { lat0: 18, lon0: lon }), q;
       Rg.track(c.pts, C.b, 2.5);
-      for (i = 0; i < 288; i += 12) K.dot(ctx, Rg.X(c.pts[i][1]), Rg.Y(c.pts[i][0]), 2.5, C.text);
+      for (i = 0; i < 288; i += 12) Rg.dot(c.pts[i][0], c.pts[i][1], 2.5, C.text);
       if (mark) {
-        K.dot(ctx, Rg.X(mark.lon), Rg.Y(mark.lat), 5, C.you);
-        K.tag(ctx, mark.name, Rg.X(mark.lon) + 12, Rg.Y(mark.lat) - 14, C.you, K.SMALL, 'left', true);
+        q = Rg.xy(mark.lat, mark.lon);
+        if (q.vis) { K.dot(ctx, q.x, q.y, 5, C.you); K.tag(ctx, mark.name, q.x + 12, q.y - 14, C.you, K.SMALL, 'left', true); }
       }
       if (ecc.value > 0.02 && inc.value > 8) {
-        K.tag(ctx, 'אפוגיאה', Rg.X(lon) - 14, Rg.Y(inc.value) - 2, C.b, K.SMALL, 'right', true);
-        K.tag(ctx, 'פריגיאה', Rg.X(lon) - 14, Rg.Y(-inc.value) + 2, C.b, K.SMALL, 'right', true);
+        q = Rg.xy(inc.value, lon); if (q.vis) K.tag(ctx, 'אפוגיאה', q.x - 14, q.y - 2, C.b, K.SMALL, 'right', true);
+        q = Rg.xy(-inc.value, lon); if (q.vis) K.tag(ctx, 'פריגיאה', q.x - 14, q.y + 2, C.b, K.SMALL, 'right', true);
       }
       p = K.sub(c.o, t % K.T_SID);
-      K.sat(ctx, Rg.X(p[1]), Rg.Y(p[0]), C, C.b, 6);
-      K.text(ctx, 'קו המשווה', Rg.x + Rg.w - 8, Rg.Y(0) - 10, C.muted, K.SMALL, 'right', true);
+      Rg.sat(p[0], p[1], p[2] - K.RE, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.b + '88' : C.b, 6); });
+      if (Rg.is3d) Rg.parallel(0, 'rgba(255,255,255,0.35)', 1, [3, 4]);
+      else K.text(ctx, 'קו המשווה', Rg.x + Rg.w - 8, Rg.Y(0) - 10, C.muted, K.SMALL, 'right', true);
       Rg.end();
       var i0 = inc.value, e0 = ecc.value;
       if (i0 < 0.05 && e0 < 0.0025) out.set('נטייה אפס ומסלול מעגלי: העקבה מתכווצת לנקודה אחת על קו המשווה. זה לוויין <b>גאוסטציונרי</b>.');
@@ -167,6 +169,7 @@
     var tg = api.toggle({ label: 'רק מעל 10°', value: false, onChange: function (v) { min10 = v; } });
     var out = api.readout();
     api.note('הלוויינים במרווחים שווים על קו המשווה, הראשון מעל קו אורך 0°. כיסוי: האזור שממנו לוויין אחד לפחות נראה מעל האופק (או מעל 10°).');
+    var V = window.ApolloView.add(api, cv, { lat0: 30, lon0: 20 });
     api.onState(function (s) { if (s.min10 != null) tg.set(s.min10); if (s.n != null) num.set(s.n); });
     function compute() {
       var kk = num.value + '|' + min10; if (kk === key) return cache; key = kk;
@@ -184,12 +187,12 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, c = compute(), mw = Math.min(w, h * 2), mh = mw / 2, x0 = (w - mw) / 2, y0 = (h - mh) / 2, N = num.value, q, i;
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, y0, mw, mh, C);
+      var M = V.map(K, ctx, x0, y0, mw, mh, C);
       for (q = 0; q < N; q++) M.cap(0, K.wrap(q * 360 / N), c.lam, C.b + '1c', C.b, 1.5);
-      ctx.save(); ctx.fillStyle = C.d + '77'; ctx.beginPath();
-      for (i = 0; i < c.holes.length; i += 2) ctx.rect(M.X(c.holes[i + 1] - 1), M.Y(c.holes[i] + 1), mw / 180 + 0.5, mh / 90 + 0.5);
-      ctx.fill(); ctx.restore();
-      for (q = 0; q < N; q++) K.sat(ctx, M.X(K.wrap(q * 360 / N)), M.Y(0), C, C.b, 5);
+      ctx.save();
+      for (i = 0; i < c.holes.length; i += 2) M.cell(c.holes[i] - 1, c.holes[i + 1] - 1, c.holes[i] + 1, c.holes[i + 1] + 1, C.d + '77');
+      M.flush(); ctx.restore();
+      for (q = 0; q < N; q++) M.sat(0, K.wrap(q * 360 / N), K.H_GEO, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.b + '88' : C.b, 5); });
       var limit = Math.acos(Math.cos(c.lam)) * R2D;
       out.set((N === 1 ? 'לוויין גאוסטציונרי אחד מכסה' : '<b>' + N + ' לוויינים</b> גאוסטציונריים מכסים יחד') + ' <b>' + fmt(c.frac * 100, 1) + '%</b> מכדור הארץ. ' +
         (N >= 3 ? 'כל קווי האורך מכוסים, אבל האזורים הוורודים נשארים בלי כיסוי: מעבר לקו רוחב <b>' + fmt(limit, 0) + '°</b> אף לוויין לא נראה' + (min10 ? ' מעל 10°.' : '.') : 'האזור הוורוד נשאר בלי כיסוי.'));

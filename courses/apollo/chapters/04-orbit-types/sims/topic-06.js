@@ -42,28 +42,32 @@
     api.note('לוויין אחד במסלול מעגלי בגובה 550 ק"מ. חליפה נספרת כשהלוויין גבוה מ-10° מעל האופק של האתר. המספרים הם ממוצע של 60 ימים. העמודות מימין למפה: החלק מהזמן שהלוויין מבלה בכל קו רוחב.');
     api.onState(function (s) { if (s.inc != null) inc.set(s.inc); });
     function current() { var i = inc.value; if (!stat[i]) stat[i] = passStats(i); return stat[i]; }
+    var V = window.ApolloView.add(api, cv, { lat0: 30, lon0: SITE.lon });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value, slim = w < 520, hw = slim ? 64 : 118, mw = Math.min(w - hw - 10, (h - 176) * 2), mh = mw / 2, x0 = Math.max(0, (w - mw - hw - 10) / 2), hx = x0 + mw + 10, k, p;
       var im = Math.max(i <= 90 ? i : 180 - i, 0.01), st = current(), a = K.RE + H_LEO, lam = K.lam(H_LEO, EL_PASS);
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C, { dim: true }), o = { a: a, e: 0, inc: i, node: 10, M0: 0 };
+      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true }), o = { a: a, e: 0, inc: i, node: 10, M0: 0 }, sp;
       if (trkKey !== i) { trk = K.track(o, 0, K.T_SID, 15 * 60); trkKey = i; }
       M.track(trk, C.a + '99', 1.1);
       M.cap(SITE.lat, SITE.lon, lam, C.you + '26', C.you, 1.5);
-      K.dot(ctx, M.X(SITE.lon), M.Y(SITE.lat), 4, C.you);
+      M.dot(SITE.lat, SITE.lon, 4, C.you); sp = M.xy(SITE.lat, SITE.lon);
       p = K.sub(o, t % K.T_SID);
       var seen = K.central(p[0], p[1], SITE.lat, SITE.lon) <= lam;
-      if (seen) K.line(ctx, M.X(SITE.lon), M.Y(SITE.lat), M.X(p[1]), M.Y(p[0]), C.you, 2);
-      K.sat(ctx, M.X(p[1]), M.Y(p[0]), C, C.b, 4.5);
+      M.sat(p[0], p[1], H_LEO, function (x, y, behind) {
+        if (seen && sp.vis) K.line(ctx, sp.x, sp.y, x, y, C.you, 2);
+        K.sat(ctx, x, y, C, behind ? C.b + '88' : C.b, 4.5);
+      });
       /* time spent in each 5-degree band of latitude */
+      function LY(la) { return (90 - la) / 180 * mh; }                                        // the map's latitude scale (also in 3D, for the bars)
       function F(la) { return 0.5 + Math.asin(K.clamp(Math.sin(la * D2R) / Math.sin(im * D2R), -1, 1)) / Math.PI; }
       var fr = [], fmax = 0;
       for (k = -90; k < 90; k += 5) { fr.push(F(k + 5) - F(k)); fmax = Math.max(fmax, fr[fr.length - 1]); }
       for (k = 0; k < 36; k++) if (fr[k] > 0) {
         var la = -90 + k * 5, mine = SITE.lat >= la && SITE.lat < la + 5;
-        ctx.save(); ctx.fillStyle = mine ? C.you : C.b + 'cc'; ctx.fillRect(hx, M.Y(la + 5) + 1, Math.max(2, fr[k] / Math.max(fmax, 0.12) * (hw - 8)), M.Y(la) - M.Y(la + 5) - 2); ctx.restore();
+        ctx.save(); ctx.fillStyle = mine ? C.you : C.b + 'cc'; ctx.fillRect(hx, LY(la + 5) + 1, Math.max(2, fr[k] / Math.max(fmax, 0.12) * (hw - 8)), LY(la) - LY(la + 5) - 2); ctx.restore();
       }
-      K.line(ctx, x0, M.Y(SITE.lat), hx + hw, M.Y(SITE.lat), C.you + '88', 1, [4, 4]);
+      if (!M.is3d) K.line(ctx, x0, LY(SITE.lat), hx + hw, LY(SITE.lat), C.you + '88', 1, [4, 4]); else K.line(ctx, hx - 4, LY(SITE.lat), hx + hw, LY(SITE.lat), C.you + '88', 1, [4, 4]);
       K.text(ctx, 'הזמן בכל קו רוחב', slim ? hx + hw : hx + hw / 2, mh + 12, C.muted, K.SMALL, slim ? 'right' : 'center', true);
       /* passes per day against inclination */
       var gx0 = 46, gx1 = w - 14, gy0 = mh + 38, gy1 = h - 32;
@@ -172,16 +176,19 @@
     var star = api.toggle({ label: 'מישורים קוטביים', value: true });
     var out = api.readout();
     api.note('ירוק: מקומות שרואים עכשיו לפחות לוויין אחד גבוה מ-8° מעל האופק. ורוד: מקומות שלא רואים אף לוויין. מישורים קוטביים: נטייה של 86.4°. כשהמתג כבוי: מישורים בנטייה של 55°, מפוזרים סביב קו המשווה. שנייה בהדגמה היא חמש דקות.');
+    var V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     api.onState(function (s) { if (s.planes != null) planes.set(s.planes); if (s.per != null) per.set(s.per); if (s.h != null) alt.set(s.h); if (s.polar != null) star.set(s.polar); });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, mw = Math.min(w, h * 2), mh = mw / 2, x0 = (w - mw) / 2, P = planes.value, S = per.value, H = alt.h, k, kk = P + '|' + S + '|' + H + '|' + star.value;
       if (kk !== key) { key = kk; sats = walker(P, S, H, star.value); W = worst(P, S, H, star.value); }
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C, { dim: true }), G = cells(), c = coverage(sats, H, t), cw = mw / 60, ch = mh / 30, SH = ['', '2e', '48', '60', '78'];
+      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true }), G = cells(), c = coverage(sats, H, t), SH = ['', '2e', '48', '60', '78'];
       ctx.save();
-      for (k = 0; k < c.n.length; k++) { ctx.fillStyle = c.n[k] ? C.c + SH[Math.min(c.n[k], 4)] : C.d + '70'; ctx.fillRect(M.X(G.lo[k] - 3), M.Y(G.la[k] + 3), cw + 0.5, ch + 0.5); }
-      ctx.restore();
-      for (k = 0; k < sats.length; k++) K.dot(ctx, M.X(c.pos[k][4]), M.Y(c.pos[k][3]), sats.length > 40 ? 2.5 : 3.5, C[PLANE_COLORS[sats[k].plane % 8]]);
+      for (k = 0; k < c.n.length; k++) M.cell(G.la[k] - 3, G.lo[k] - 3, G.la[k] + 3, G.lo[k] + 3, c.n[k] ? C.c + SH[Math.min(c.n[k], 4)] : C.d + '70');
+      M.flush(); ctx.restore();
+      for (k = 0; k < sats.length; k++) (function (col) {
+        M.sat(c.pos[k][3], c.pos[k][4], H, function (x, y, behind) { K.dot(ctx, x, y, sats.length > 40 ? 2.5 : 3.5, behind ? col + '66' : col); });
+      })(C[PLANE_COLORS[sats[k].plane % 8]]);
       var head = '<b>' + (P === 1 ? 'מישור אחד' : P + ' מישורים') + '</b>, <b>' + (S === 1 ? 'לוויין אחד' : S + ' לוויינים') + '</b> ' + (P === 1 ? 'בו' : 'בכל אחד') + ': <b>' + (P * S === 1 ? 'לוויין אחד' : P * S + ' לוויינים') + '</b> בגובה <b>' + fmt(H) + ' ק"מ</b>. כל לוויין רואה <b>' + fmt(K.capFrac(H, EL_NET) * 100, 1) + '%</b> מכדור הארץ. ';
       if (W.frac > 0.9995) out.set(head + 'הכיסוי <b>רציף ומלא</b>: בכל רגע, כל מקום רואה לפחות <b>' + (W.kmin === 1 ? 'לוויין אחד' : W.kmin + ' לוויינים') + '</b>.');
       else out.set(head + 'עכשיו <b>' + fmt(c.frac * 100) + '%</b> מכדור הארץ רואים לוויין, וברגע הגרוע ביותר רק <b>' + fmt(W.frac * 100) + '%</b>. בכיסוי יש חורים.');

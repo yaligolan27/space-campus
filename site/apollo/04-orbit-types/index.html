@@ -323,6 +323,14 @@ body.toc-open .toc-tab{display:none}
 .riki-txt b{color:var(--star);font-size:15.5px}
 .riki-txt small{color:var(--muted);font-size:14px;line-height:1.5}
 .riki-pct{font-family:var(--f-gauge);font-size:24px;font-weight:700}
+/* 2D / 3D switch on map figures (courses/apollo/shared/20-view3d.js) */
+.view-stage{position:relative}
+.view-toggle{position:absolute;top:6px;left:8px;display:flex;gap:0;direction:ltr;background:rgba(4,10,24,.72);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:2px;z-index:2}
+.view-btn{font:700 12px/1 "Noto Sans Hebrew",sans-serif;letter-spacing:.04em;color:var(--ink-2,var(--muted));background:transparent;border:0;border-radius:999px;padding:5px 10px;cursor:pointer;min-width:34px}
+.view-btn:hover{color:var(--text)}
+.view-btn[aria-pressed="true"]{background:var(--star);color:var(--on-star)}
+.view-btn:focus-visible{outline:2px solid var(--star);outline-offset:1px}
+.view-stage:not(.view-3d) .view-hint{display:none}
 
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
@@ -1626,6 +1634,598 @@ window.Campus = (function () {
 
 </script>
 <script>
+/* shared/00-land.js */
+/* Apollo course kit, shared data: a schematic coastline. Natural Earth 1:110m land (public domain), simplified to whole degrees.
+   Flat [lon, lat, lon, lat, ...] rings. Same data as chapters 3 and 4, so the maps of all chapters look alike. */
+window.ApolloKitLand = [
+    [107,77,114,76,109,74,127,74,131,71,132,72,140,71,139,72,140,73,170,69,171,69,170,70,176,70,180,69,180,65,177,65,179,62,174,62,170,60,164,60,162,58,163,58,162,55,157,51,156,57,164,63,160,61,159,62,157,61,154,60,155,59,142,59,135,55,140,54,141,52,138,46,128,40,129,37,129,35,126,34,127,37,125,38,125,40,121,39,122,41,118,39,119,37,122,37,119,35,122,32,122,28,116,23,111,21,110,20,109,22,106,20,109,13,109,12,105,9,105,10,100,13,99,9,103,6,104,1,101,3,100,6,98,8,99,11,97,17,94,16,94,18,91,23,87,21,80,16,80,10,78,8,74,16,73,21,70,21,66,25,57,26,56,27,55,26,52,28,50,30,48,30,52,24,54,24,56,26,57,24,60,22,55,17,43,13,43,17,35,28,35,30,34,28,32,30,37,22,37,19,43,12,45,10,51,12,51,11,48,4,39,-5,41,-15,35,-20,36,-24,33,-26,32,-29,26,-34,18,-34,12,-18,14,-11,12,-5,9,-1,9,4,9,5,6,4,4,6,-2,5,-9,5,-17,12,-18,15,-16,18,-17,22,-6,36,-2,35,10,37,11,37,10,34,19,30,22,33,29,31,34,31,36,37,28,37,26,39,34,42,38,41,42,42,37,45,39,47,35,46,36,45,34,44,32,45,33,46,31,47,28,43,29,41,23,40,24,38,22,36,19,40,20,42,13,46,13,44,18,40,17,40,16,38,15,40,9,44,3,43,-2,37,-5,36,-9,37,-9,43,-1,44,-1,46,-5,49,-2,49,-2,50,1,50,5,53,8,54,9,57,11,58,10,55,11,54,20,54,21,55,22,57,24,57,23,59,29,60,21,61,22,63,25,65,22,66,18,63,17,61,19,60,16,56,13,55,10,59,6,59,5,62,15,68,25,71,28,71,41,67,38,66,33,67,37,64,37,65,40,65,42,66,44,66,43,69,46,68,46,67,54,69,60,68,61,69,61,70,69,68,69,69,67,69,67,71,69,73,73,73,72,71,74,68,71,66,72,66,75,68,73,71,75,73,76,71,76,72,78,72,82,72,81,74,87,74,86,74,87,75,104,78,107,77],
+    [-91,69,-91,68,-89,69,-87,67,-86,70,-83,70,-81,69,-81,68,-86,67,-93,62,-95,59,-92,57,-82,55,-82,53,-80,51,-79,53,-80,55,-77,57,-79,59,-77,60,-78,62,-74,62,-70,61,-69,59,-68,58,-65,60,-62,56,-57,55,-56,52,-60,50,-66,50,-71,47,-65,49,-64,46,-62,46,-61,47,-60,46,-65,44,-66,44,-64,45,-67,45,-71,43,-70,42,-76,39,-76,37,-76,39,-76,36,-81,31,-80,25,-84,30,-94,30,-97,28,-98,22,-96,19,-94,18,-92,19,-90,21,-87,22,-89,16,-83,15,-84,11,-81,9,-80,10,-77,9,-75,11,-72,12,-72,9,-70,12,-68,11,-62,11,-62,10,-57,6,-51,4,-50,0,-45,-2,-45,-3,-40,-3,-36,-5,-35,-7,-39,-13,-41,-22,-48,-25,-49,-29,-54,-34,-58,-34,-57,-37,-59,-39,-62,-39,-63,-41,-65,-41,-63,-43,-67,-46,-66,-48,-69,-51,-68,-52,-71,-54,-75,-52,-76,-49,-74,-47,-76,-47,-73,-42,-74,-43,-74,-37,-71,-32,-70,-20,-71,-17,-76,-15,-81,-6,-80,-3,-81,-1,-77,4,-78,8,-80,9,-81,7,-86,10,-87,13,-104,18,-105,20,-106,23,-115,32,-109,23,-112,25,-115,28,-114,29,-117,33,-121,35,-124,40,-125,48,-123,47,-123,49,-127,51,-134,58,-147,61,-152,59,-151,61,-158,56,-165,54,-158,58,-157,59,-162,59,-162,60,-166,62,-165,63,-161,64,-161,65,-165,64,-168,66,-162,66,-167,68,-157,71,-137,69,-128,70,-109,67,-108,69,-106,69,-101,68,-98,69,-96,67,-94,69,-96,70,-95,72,-91,69],
+    [-59,-64,-62,-65,-62,-66,-66,-68,-62,-71,-61,-74,-71,-77,-77,-77,-74,-78,-78,-79,-58,-83,-29,-80,-30,-79,-36,-79,-36,-78,-18,-75,-16,-74,-15,-73,-7,-71,0,-72,8,-70,11,-71,13,-70,27,-70,34,-69,39,-70,55,-66,61,-68,69,-68,70,-69,68,-70,69,-71,68,-72,70,-72,74,-70,88,-66,96,-67,100,-67,103,-66,106,-67,114,-66,120,-67,135,-66,135,-65,137,-67,145,-67,149,-68,171,-72,164,-76,165,-78,167,-79,162,-79,160,-81,169,-84,180,-85,180,-90,-180,-90,-180,-85,-179,-84,-143,-85,-154,-84,-153,-82,-157,-81,-146,-80,-155,-79,-158,-77,-151,-77,-146,-76,-146,-75,-135,-74,-114,-74,-108,-75,-100,-75,-104,-73,-75,-74,-67,-72,-69,-70,-68,-67,-63,-65,-57,-64,-59,-64],
+    [-27,84,-21,83,-32,82,-12,81,-20,80,-18,80,-20,79,-18,77,-22,77,-20,76,-21,75,-19,74,-24,73,-22,72,-25,72,-22,71,-26,71,-26,70,-22,70,-40,65,-43,63,-43,60,-48,61,-52,64,-54,67,-51,70,-55,70,-54,71,-51,71,-56,72,-55,73,-59,76,-69,76,-71,77,-67,77,-73,78,-66,79,-68,80,-63,82,-45,82,-47,83,-27,84],
+    [144,-14,145,-15,146,-19,153,-26,153,-32,150,-37,146,-39,145,-38,144,-39,141,-38,138,-34,137,-35,138,-33,136,-35,134,-33,131,-31,118,-35,115,-34,116,-32,113,-26,114,-26,113,-24,114,-22,121,-20,126,-14,130,-15,132,-11,136,-12,136,-15,140,-18,143,-11,144,-14],
+    [-87,73,-82,74,-81,72,-78,73,-72,72,-67,69,-69,69,-62,67,-64,65,-68,66,-65,63,-69,64,-66,62,-75,65,-78,64,-78,65,-74,65,-73,68,-79,70,-90,71,-89,73,-86,74,-87,73],
+    [134,-1,135,-3,138,-2,145,-4,151,-11,148,-10,145,-8,143,-9,138,-8,139,-7,138,-5,133,-4,132,-3,134,-2,131,-1,134,-1],
+    [141,37,140,35,136,33,135,35,131,34,132,33,130,31,129,33,133,35,136,36,137,37,139,38,140,41,141,41,141,37],
+    [-3,59,-4,58,-2,58,-3,56,2,53,1,51,-5,50,-3,51,-5,52,-4,52,-5,53,-3,54,-6,57,-5,59,-3,59],
+    [-68,83,-62,83,-77,79,-75,79,-81,76,-89,76,-88,77,-88,78,-85,78,-88,78,-85,79,-87,80,-82,80,-92,82,-68,83],
+    [125,1,120,0,121,-1,123,-1,122,-2,123,-5,121,-5,121,-3,120,-6,119,-5,119,-3,120,1,125,1],
+    [118,2,119,1,118,1,116,-4,110,-3,109,0,110,2,113,3,117,7,119,5,117,3,118,2],
+    [-114,73,-110,73,-108,72,-108,73,-107,73,-101,70,-113,69,-117,70,-112,70,-119,72,-114,73],
+    [50,-14,50,-16,47,-25,44,-25,43,-22,44,-16,48,-15,49,-12,50,-14],
+    [-56,51,-57,50,-53,49,-53,47,-54,48,-55,47,-59,48,-55,52,-56,51],
+    [-15,66,-14,65,-19,63,-23,64,-22,64,-24,65,-22,65,-24,66,-15,66],
+    [175,-36,177,-38,179,-38,175,-42,174,-40,175,-37,173,-35,175,-36],
+    [106,-6,103,-4,95,5,97,5,104,0,103,-1,106,-3,106,-6],
+    [-175,67,-170,66,-173,65,-173,64,-179,66,-180,65,-180,69,-175,67],
+    [-108,76,-106,75,-112,74,-114,75,-112,75,-118,75,-115,76,-108,76],
+    [-68,-71,-69,-72,-71,-73,-75,-72,-72,-71,-70,-69,-68,-71],
+    [-68,-54,-65,-55,-69,-55,-75,-53,-71,-54,-69,-53,-68,-54],
+    [58,71,51,72,56,75,69,77,58,74,55,72,58,71],
+    [173,-41,174,-41,173,-44,169,-47,167,-46,173,-41],
+    [-120,71,-126,72,-124,74,-125,74,-116,73,-120,71],
+    [-87,80,-86,79,-91,78,-97,80,-92,81,-87,80],
+    [-45,-78,-43,-80,-54,-81,-49,-78,-45,-78],
+    [-95,77,-80,75,-90,75,-97,77,-95,77],
+    [18,80,22,79,16,77,10,80,18,80],
+    [100,79,91,80,96,81,100,80,100,79]
+    ];
+
+/* shared/10-kit.js */
+/* Apollo course kit: helpers shared by the simulations of every chapter from chapter 5 on (it started as chapter 4's 00-common.js).
+   The site build puts courses/apollo/shared/*.js in front of a chapter's own sims/*.js when those mention "ApolloKit".
+   Holds: the course constants, orbit and visibility geometry, first-order J2 rates, canvas text helpers, and the flat-map and
+   globe drawing code. Everything hangs on window.ApolloKit; nothing here registers a simulation.
+   Chapter authors: use it as   var K = window.ApolloKit;   and do NOT edit this file. A helper you miss goes in your chapter's
+   own sims/00-shared.js (hang it on your own object, or on a copy: var K = Object.create(window.ApolloKit)), and in engine-requests.md. */
+(function () {
+  'use strict';
+  var K = window.ApolloKit = {};
+
+  /* ---- shared course constants (plan/conventions.md section 7; fact log: plan/01-sources.md) ---- */
+  K.MU = 398600.4418;          // km^3/s^2, Earth's gravitational parameter GM
+  K.RE = 6371;                 // km, mean radius (geometry: footprints, ranges, altitudes of circular orbits)
+  K.RE_EQ = 6378.137;          // km, equatorial radius (J2 formulas, sun-synchronous and repeat-track altitudes)
+  K.T_SID = 86164.0905;        // s, sidereal day
+  K.T_SOL = 86400;             // s, mean solar day
+  K.H_GEO = 35786;             // km, geostationary altitude
+  K.J2 = 1.08263e-3;           // Earth's oblateness coefficient
+  K.YEAR = 365.2422;           // mean solar days in a tropical year
+  K.C_LIGHT = 299792.458;      // km/s
+  K.R_GEO = Math.pow(K.MU * K.T_SID * K.T_SID / (4 * Math.PI * Math.PI), 1 / 3);   // km, about 42,164
+  K.ROT = 360 / K.T_SID;       // deg/s, Earth's rotation rate
+  K.SUN_RATE = 360 / K.YEAR;   // deg/day, mean motion of the Sun along the equator (0.9856)
+  var D2R = K.D2R = Math.PI / 180, R2D = K.R2D = 180 / Math.PI, TAU = 2 * Math.PI;
+
+  /* ---- canvas fonts: same families as api.fonts, plus small variants for dense figures ---- */
+  K.LABEL = '600 14px "Noto Sans Hebrew", sans-serif';
+  K.SMALL = '600 12px "Noto Sans Hebrew", sans-serif';
+  K.NUM = '500 17px "Handjet", monospace';
+  K.NUMS = '600 12px "Noto Sans Hebrew", sans-serif';   // small numerals: the gauge font is hard to read below about 16 px
+  K.SYM = 'italic 600 19px "STIX Two Text", "STIX Two Math", serif';
+
+  /* ---- numbers and words ---- */
+  K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  K.narrow = function () { return (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas
+  K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
+  K.fmt = function (n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
+  K.dur = function (sec) {
+    if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';
+    var m = Math.round(sec / 60), hh = Math.floor(m / 60), mm = m % 60;
+    return hh + ' שעות' + (mm ? ' ו-' + mm + ' דקות' : '');
+  };
+  /* Clock time from hours: 10.5 -> "10:30". */
+  K.hm = function (hours) { var m = Math.round(((hours % 24) + 24) % 24 * 60) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); };
+
+  /* ---- orbit geometry ---- */
+  K.period = function (a) { return TAU * Math.sqrt(a * a * a / K.MU); };                       // s, a = semi-major axis in km
+  /* Orbit radius (km) of a circular orbit at altitude h: mean radius plus altitude, except that the geostationary altitude 35,786 km maps to
+     r = 42,164 km (conventions, section 7), so its period comes out as one sidereal day. */
+  K.rOf = function (h) { return Math.abs(h - K.H_GEO) < 0.5 ? K.R_GEO : K.RE + h; };
+  K.vcirc = function (r) { return Math.sqrt(K.MU / r); };                                      // km/s
+  K.vis = function (r, a) { return Math.sqrt(K.MU * (2 / r - 1 / a)); };                       // km/s, vis-viva
+  /* Earth central angle (rad) from the sub-satellite point to the edge of coverage, for a minimum elevation in degrees. */
+  K.lam = function (h, elDeg) { var e = (elDeg || 0) * D2R; return Math.acos(K.RE / (K.RE + h) * Math.cos(e)) - e; };
+  /* Fraction of Earth's surface inside the coverage cap. */
+  K.capFrac = function (h, elDeg) { return (1 - Math.cos(K.lam(h, elDeg))) / 2; };
+  /* Elevation (deg) and slant range (km) of a satellite at altitude h, seen from a point at Earth central angle g (rad) from its sub-satellite point. */
+  K.elev = function (h, g) { return Math.atan2(Math.cos(g) - K.RE / (K.RE + h), Math.sin(g)) * R2D; };
+  K.range = function (h, g) { var r = K.RE + h; return Math.sqrt(K.RE * K.RE + r * r - 2 * K.RE * r * Math.cos(g)); };
+  K.central = function (la1, lo1, la2, lo2) {
+    var a = la1 * D2R, b = la2 * D2R;
+    return Math.acos(K.clamp(Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos((lo1 - lo2) * D2R), -1, 1));
+  };
+  /* Kepler's equation M = E - e sin E, solved for E (rad) by Newton's method. */
+  K.kepler = function (M, e) {
+    M = M % TAU; if (M > Math.PI) M -= TAU; else if (M < -Math.PI) M += TAU;
+    var E = M + e * Math.sin(M), k, d;
+    for (k = 0; k < 14; k++) { d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-11) break; }
+    return E;
+  };
+  /* Sub-satellite point t seconds after epoch. Returns [lat (deg), lon (deg), r (km), u (rad, argument of latitude)].
+     o: { a (km), e, inc (deg), node (deg, longitude of the ascending node on the rotating Earth at t = 0), argp (deg), M0 (deg),
+          rot (deg/s, Earth's rotation; default sidereal), nodeRate (deg/s, drift of the plane), argpRate (deg/s) } */
+  K.sub = function (o, t) {
+    var n = Math.sqrt(K.MU / (o.a * o.a * o.a)), e = o.e || 0, M = (o.M0 || 0) * D2R + n * t, E = M, nu = M;
+    if (e) { E = K.kepler(M, e); nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)); }
+    var u = ((o.argp || 0) + (o.argpRate || 0) * t) * D2R + nu, i = o.inc * D2R, su = Math.sin(u), cu = Math.cos(u);
+    var lat = Math.asin(K.clamp(Math.sin(i) * su, -1, 1));
+    var lon = (o.node || 0) + Math.atan2(Math.cos(i) * su, cu) * R2D - (o.rot == null ? K.ROT : o.rot) * t + (o.nodeRate || 0) * t;
+    return [lat * R2D, K.wrap(lon), o.a * (1 - e * Math.cos(E)), u];
+  };
+  /* [lat, lon] points of the ground track between t0 and t1 (s), n steps. */
+  K.track = function (o, t0, t1, n) { var p = [], k; for (k = 0; k <= n; k++) p.push(K.sub(o, t0 + (t1 - t0) * k / n)); return p; };
+  /* [lat, lon] points of an orbit ring in a non-rotating frame: inclination and node longitude in degrees. */
+  K.ring3 = function (inc, node, n) {
+    var p = [], k, u, i = inc * D2R;
+    for (k = 0; k <= (n || 90); k++) { u = TAU * k / (n || 90); p.push([Math.asin(K.clamp(Math.sin(i) * Math.sin(u), -1, 1)) * R2D, node + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D]); }
+    return p;
+  };
+
+  /* ---- effects of Earth's oblateness, first order in J2. Chapter 5 explains the mechanism; here the rates are used as given facts. ---- */
+  /* Drift of the orbit plane (node), degrees per day. Negative = westward. */
+  K.nodeRate = function (a, e, incDeg) {
+    var n = Math.sqrt(K.MU / (a * a * a)), p = a * (1 - e * e);
+    return -1.5 * n * K.J2 * Math.pow(K.RE_EQ / p, 2) * Math.cos(incDeg * D2R) * R2D * 86400;
+  };
+  /* Rotation of the ellipse inside its plane (argument of perigee), degrees per day. Zero at 63.4 and 116.6 degrees. */
+  K.apsRate = function (a, e, incDeg) {
+    var n = Math.sqrt(K.MU / (a * a * a)), p = a * (1 - e * e), s = Math.sin(incDeg * D2R);
+    return 0.75 * n * K.J2 * Math.pow(K.RE_EQ / p, 2) * (4 - 5 * s * s) * R2D * 86400;
+  };
+  /* Time between two ascending equator crossings of a circular orbit, seconds. */
+  K.nodalPeriod = function (a, incDeg) {
+    var s = Math.sin(incDeg * D2R);
+    return K.period(a) / (1 + 1.5 * K.J2 * Math.pow(K.RE_EQ / a, 2) * (3 - 4 * s * s));
+  };
+  /* Inclination (deg) that makes a circular orbit at altitude h (above the equatorial radius) sun-synchronous, or null when none exists. */
+  K.ssoInc = function (h) {
+    var a = K.RE_EQ + h, n = Math.sqrt(K.MU / (a * a * a));
+    var c = -(K.SUN_RATE * D2R / 86400) / (1.5 * n * K.J2 * Math.pow(K.RE_EQ / a, 2));
+    return c < -1 ? null : Math.acos(c) * R2D;
+  };
+  /* Fraction of a circular orbit spent in Earth's shadow (cylindrical shadow), for the angle beta (deg) between the Sun and the orbit plane. */
+  K.eclipse = function (h, betaDeg) {
+    var r = K.RE + h, x = Math.sqrt(r * r - K.RE * K.RE) / (r * Math.cos((betaDeg || 0) * D2R));
+    return x >= 1 ? 0 : Math.acos(x) / Math.PI;
+  };
+
+  /* ---- small drawing helpers ---- */
+  K.text = function (ctx, s, x, y, color, font, align, rtl) {
+    ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
+    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
+  };
+  /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
+  K.tag = function (ctx, s, x, y, color, font, align, rtl) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = rtl ? 'rtl' : 'ltr';
+    var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
+    ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.restore();
+    K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
+  };
+  K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
+  K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };
+  K.line = function (ctx, x1, y1, x2, y2, color, w, dash) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  };
+  K.arrow = function (ctx, x1, y1, x2, y2, color, w, dash) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round';
+    if (len < 1) { ctx.restore(); return; }
+    if (dash) ctx.setLineDash(dash);
+    var ux = dx / len, uy = dy / len, head = Math.min(11, len * 0.45);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * head * 0.7, y2 - uy * head * 0.7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * head - uy * head * 0.5, y2 - uy * head + ux * head * 0.5);
+    ctx.lineTo(x2 - ux * head + uy * head * 0.5, y2 - uy * head - ux * head * 0.5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  /* The satellite: a gold dot with a soft halo (C.you is "the thing the learner follows"). */
+  K.sat = function (ctx, x, y, C, color, r) {
+    var c = color || C.you; K.dot(ctx, x, y, (r || 5) * 2, c + '30'); K.dot(ctx, x, y, r || 5, c);
+  };
+  /* House-style Earth: a filled circle with a soft radial gradient. */
+  K.earthDisc = function (ctx, cx, cy, R, C) {
+    var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+    g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
+    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  };
+  /* A legend: rows of [color, words], right-aligned at x (Hebrew reads from the right). Returns the y below the last row. */
+  K.legend = function (ctx, rows, x, y, C, font) {
+    rows.forEach(function (r, k) {
+      var yy = y + k * 19;
+      ctx.save(); ctx.fillStyle = r[0]; ctx.fillRect(x - 12, yy - 5, 12, 10); ctx.restore();
+      K.text(ctx, r[1], x - 18, yy, r[2] || C.muted, font || K.SMALL, 'right', true);
+    });
+    return y + rows.length * 19;
+  };
+
+  /* Logarithmic altitude slider. o: { min, max, value, label, onInput(h) }. Returns { h (getter), set(h) }.
+     A value given through set() or as the start value is kept exactly; dragging rounds to a tidy number. */
+  K.altSlider = function (api, o) {
+    var lo = o.min || 200, hi = o.max || 40000, h = o.value || 420, N = 1000;
+    function toV(x) { return Math.round(N * Math.log(x / lo) / Math.log(hi / lo)); }
+    function toH(v) {
+      var x = lo * Math.pow(hi / lo, v / N);
+      return x < 1000 ? Math.round(x / 5) * 5 : x < 10000 ? Math.round(x / 50) * 50 : Math.round(x / 100) * 100;
+    }
+    var exact = h, exactV = toV(h);
+    function cur(v) { return Math.abs(v - exactV) < 0.5 ? exact : toH(v); }
+    var s = api.slider({ label: o.label || 'גובה', min: 0, max: N, step: 1, value: exactV, unit: 'ק"מ',
+      format: function (v) { return K.fmt(cur(v)); },
+      onInput: function (v) { h = cur(v); if (o.onInput) o.onInput(h); } });
+    return { get h() { return h; }, set: function (x) { exact = x; exactV = toV(x); h = x; s.set(exactV); }, el: s.el };
+  };
+
+  /* ---- coastline and graticule as [lat, lon] polylines, built once on first use ---- */
+  var COAST = null, GRAT = null;
+  function land() { return window.ApolloKitLand || []; }
+  function prep() {
+    if (COAST) return;
+    COAST = []; GRAT = [];
+    var L = land(), i, j, la, lo, p;
+    for (i = 0; i < L.length; i++) {
+      var g = L[i], n = g.length / 2, seg = [];
+      for (j = 0; j <= n; j++) {
+        var a = (j % n) * 2, b = ((j + n - 1) % n) * 2;
+        var seam = j > 0 && ((Math.abs(g[a]) >= 179.5 && Math.abs(g[b]) >= 179.5) || (g[a + 1] <= -89.5 && g[b + 1] <= -89.5));
+        if (seam) { if (seg.length > 1) COAST.push(seg); seg = []; }
+        seg.push([g[a + 1], g[a]]);
+      }
+      if (seg.length > 1) COAST.push(seg);
+    }
+    for (la = -60; la <= 60; la += 30) { p = []; for (lo = -180; lo <= 180; lo += 6) p.push([la, lo]); GRAT.push(p); }
+    for (lo = -180; lo < 180; lo += 30) { p = []; for (la = -84; la <= 84; la += 6) p.push([la, lo]); GRAT.push(p); }
+  }
+
+  /* ---- flat map: equirectangular (longitude and latitude as plain x and y), the whole world in a 2:1 rectangle ---- */
+  K.map = function (ctx, x, y, w, h, C, o) {
+    o = o || {};
+    var M = { x: x, y: y, w: w, h: h }, L = land(), r, k, g, v;
+    M.X = function (lon) { return x + (lon + 180) / 360 * w; };
+    M.Y = function (lat) { return y + (90 - lat) / 180 * h; };
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.fillStyle = C.a + '10'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = C.a + (o.dim ? '1c' : '2c'); ctx.strokeStyle = C.a + (o.dim ? '44' : '6a'); ctx.lineWidth = 1; ctx.lineJoin = 'round';
+    for (r = 0; r < L.length; r++) {
+      g = L[r]; ctx.beginPath();
+      for (k = 0; k < g.length; k += 2) { if (k) ctx.lineTo(M.X(g[k]), M.Y(g[k + 1])); else ctx.moveTo(M.X(g[k]), M.Y(g[k + 1])); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath();
+    for (v = -150; v <= 150; v += 30) { ctx.moveTo(Math.round(M.X(v)) + 0.5, y); ctx.lineTo(Math.round(M.X(v)) + 0.5, y + h); }
+    for (v = -60; v <= 60; v += 30) if (v) { ctx.moveTo(x, Math.round(M.Y(v)) + 0.5); ctx.lineTo(x + w, Math.round(M.Y(v)) + 0.5); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.moveTo(x, Math.round(M.Y(0)) + 0.5); ctx.lineTo(x + w, Math.round(M.Y(0)) + 0.5); ctx.stroke();
+    ctx.restore();
+    ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); ctx.restore();
+    if (!o.plain && w > 300) {
+      for (v = -60; v <= 60; v += 30) K.text(ctx, Math.abs(v) + '°', x + 5, M.Y(v) - 8, C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'left');
+    }
+    /* A line through [lat, lon] points. Crossing the map's left or right edge continues on the other side. */
+    M.track = function (pts, color, width, dash) {
+      if (pts.length < 2) return;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = width || 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(M.X(pts[0][1]), M.Y(pts[0][0]));
+      for (var q = 1; q < pts.length; q++) {
+        var A = pts[q - 1], B = pts[q], d = B[1] - A[1];
+        if (d > 180) d -= 360; else if (d < -180) d += 360;
+        if (Math.abs(d) > 100) { ctx.moveTo(M.X(B[1]), M.Y(B[0])); continue; }                 // a jump across a pole: do not connect
+        var end = A[1] + d;
+        if (end > 180 || end < -180) {                                                         // crosses the edge of the map
+          var edge = end > 180 ? 180 : -180, f = (edge - A[1]) / d, latE = A[0] + (B[0] - A[0]) * f;
+          ctx.lineTo(M.X(edge), M.Y(latE)); ctx.moveTo(M.X(-edge), M.Y(latE));
+        }
+        ctx.lineTo(M.X(B[1]), M.Y(B[0]));
+      }
+      ctx.stroke(); ctx.restore();
+    };
+    /* A circle on the globe (all points within Earth central angle lam of lat0, lon0), as it appears on the flat map. */
+    M.cap = function (lat0, lon0, lam, fill, stroke, lw, dash) {
+      var s0 = Math.sin(lat0 * D2R), c0 = Math.cos(lat0 * D2R), cl = Math.cos(lam), row, la, c, d, a, b;
+      if (fill) {
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = fill;
+        for (row = 0; row < h; row += 2) {
+          la = (90 - (row + 1) / h * 180) * D2R;
+          c = (cl - Math.sin(la) * s0) / (Math.cos(la) * c0 + 1e-9);
+          if (c >= 1) continue;
+          if (c <= -1) { ctx.fillRect(x, y + row, w, 2); continue; }
+          d = Math.acos(c) * R2D; a = lon0 - d; b = lon0 + d;
+          if (a < -180) { ctx.fillRect(M.X(a + 360), y + row, x + w - M.X(a + 360), 2); a = -180; }
+          if (b > 180) { ctx.fillRect(x, y + row, M.X(b - 360) - x, 2); b = 180; }
+          ctx.fillRect(M.X(a), y + row, M.X(b) - M.X(a), 2);
+        }
+        ctx.restore();
+      }
+      if (stroke) {
+        var pts = [], th, lat;
+        for (th = 0; th <= 360; th += 3) {
+          lat = Math.asin(K.clamp(s0 * cl + c0 * Math.sin(lam) * Math.cos(th * D2R), -1, 1));
+          pts.push([lat * R2D, K.wrap(lon0 + Math.atan2(Math.sin(th * D2R) * Math.sin(lam) * c0, cl - s0 * Math.sin(lat)) * R2D)]);
+        }
+        M.track(pts, stroke, lw || 2, dash);
+      }
+    };
+    M.dot = function (lat, lon, r, color) { K.dot(ctx, M.X(lon), M.Y(lat), r, color); };
+    return M;
+  };
+
+  /* ---- regional map: a window of the flat map, centred on v.lon0, v.lat0 at v.scale pixels per degree. Call end() when done. ---- */
+  K.region = function (ctx, x, y, w, h, C, v) {
+    var s = v.scale, W = 360 * s, H = 180 * s, X0 = x + w / 2 - (v.lon0 + 180) * s, Y0 = y + h / 2 - (90 - v.lat0) * s, offs = [0];
+    if (X0 > x) offs.push(-W); if (X0 + W < x + w) offs.push(W);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    var maps = offs.map(function (o) { return K.map(ctx, X0 + o, Y0, W, H, C, { plain: true }); });
+    var Rg = { x: x, y: y, w: w, h: h };
+    Rg.X = function (lon) { return x + w / 2 + K.wrap(lon - v.lon0) * s; };
+    Rg.Y = function (lat) { return y + h / 2 - (lat - v.lat0) * s; };
+    Rg.track = function (pts, color, width, dash) { maps.forEach(function (m) { m.track(pts, color, width, dash); }); };
+    Rg.cap = function (a, b, c, d, e, f, g) { maps.forEach(function (m) { m.cap(a, b, c, d, e, f, g); }); };
+    Rg.end = function () { ctx.restore(); ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); ctx.restore(); };
+    return Rg;
+  };
+
+  /* ---- globe: orthographic view of the sphere, centred on v.lat0, v.lon0 (degrees) ---- */
+  K.globe = function (ctx, cx, cy, R, C, v, o) {
+    o = o || {}; prep();
+    var la0 = (v.lat0 || 0) * D2R, s0 = Math.sin(la0), c0 = Math.cos(la0), lon0 = v.lon0 || 0;
+    var G = { cx: cx, cy: cy, R: R };
+    /* View-frame unit vector of a point: X to the right, Y up, Z towards the viewer. */
+    G.V = function (lat, lon) {
+      var la = lat * D2R, dl = (lon - lon0) * D2R, cl = Math.cos(la), sl = Math.sin(la);
+      return [cl * Math.sin(dl), c0 * sl - s0 * cl * Math.cos(dl), s0 * sl + c0 * cl * Math.cos(dl)];
+    };
+    /* rho is the distance from Earth's centre in Earth radii (1 = on the surface). hid = behind the planet. */
+    G.P = function (lat, lon, rho) {
+      var u = G.V(lat, lon), k = rho || 1, X = u[0] * k, Y = u[1] * k, Z = u[2] * k;
+      return { x: cx + R * X, y: cy - R * Y, z: Z, hid: Z < 0 && X * X + Y * Y < 1 };
+    };
+    /* Draws a line through [lat, lon] points. q: { rho, dash, back } where back is the colour for the far side (omit to skip it). */
+    G.path = function (pts, color, width, q) {
+      q = q || {};
+      var rho = q.rho || 1, P = [], n, pen, pass, a, b, front;
+      for (n = 0; n < pts.length; n++) P.push(G.P(pts[n][0], pts[n][1], q.vary ? pts[n][2] : rho));            // q.vary: each point carries its own rho
+      for (pass = 0; pass < 2; pass++) {
+        if (pass === 0 && !q.back) continue;
+        ctx.save(); ctx.strokeStyle = pass ? color : q.back; ctx.lineWidth = width || 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        if (q.dash) ctx.setLineDash(q.dash);
+        ctx.beginPath(); pen = false;
+        for (n = 1; n < P.length; n++) {
+          a = P[n - 1]; b = P[n]; front = a.z >= 0 && b.z >= 0;                                  // near half in colour; far half, where the planet does not hide it, in q.back
+          if ((pass ? front : (!front && !a.hid && !b.hid))) { if (!pen) ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); pen = true; } else pen = false;
+        }
+        ctx.stroke(); ctx.restore();
+      }
+    };
+    /* Fills (and outlines) a spherical cap: all surface points within radDeg of (lat, lon). Handles caps cut by the edge of the disc. */
+    G.cap = function (lat, lon, radDeg, fill, stroke, lw) {
+      var c = G.V(lat, lon), cr = Math.cos(radDeg * D2R), sr = Math.sin(radDeg * D2R), n = 144, k, a, B = [], vis = 0;
+      var ref = Math.abs(c[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      var e1 = [c[1] * ref[2] - c[2] * ref[1], c[2] * ref[0] - c[0] * ref[2], c[0] * ref[1] - c[1] * ref[0]];
+      var l1 = Math.sqrt(e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2]); e1 = [e1[0] / l1, e1[1] / l1, e1[2] / l1];
+      var e2 = [c[1] * e1[2] - c[2] * e1[1], c[2] * e1[0] - c[0] * e1[2], c[0] * e1[1] - c[1] * e1[0]];
+      for (k = 0; k < n; k++) {
+        a = TAU * k / n;
+        B.push([c[0] * cr + sr * (e1[0] * Math.cos(a) + e2[0] * Math.sin(a)), c[1] * cr + sr * (e1[1] * Math.cos(a) + e2[1] * Math.sin(a)), c[2] * cr + sr * (e1[2] * Math.cos(a) + e2[2] * Math.sin(a))]);
+        if (B[k][2] >= 0) vis++;
+      }
+      function sx(p) { return cx + R * p[0]; } function sy(p) { return cy - R * p[1]; }
+      function limb(p, q) { var f = p[2] / (p[2] - q[2]), X = p[0] + (q[0] - p[0]) * f, Y = p[1] + (q[1] - p[1]) * f, l = Math.sqrt(X * X + Y * Y) || 1; return [X / l, Y / l, 0]; }
+      ctx.save();
+      if (vis === n) {
+        ctx.beginPath(); for (k = 0; k < n; k++) { if (k) ctx.lineTo(sx(B[k]), sy(B[k])); else ctx.moveTo(sx(B[k]), sy(B[k])); } ctx.closePath();
+        if (fill) { if (c[2] < 0) { ctx.moveTo(cx + R, cy); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = fill; ctx.fill('evenodd'); } else { ctx.fillStyle = fill; ctx.fill(); } }
+        if (stroke) { ctx.beginPath(); for (k = 0; k < n; k++) { if (k) ctx.lineTo(sx(B[k]), sy(B[k])); else ctx.moveTo(sx(B[k]), sy(B[k])); } ctx.closePath(); ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+      } else if (vis === 0) {
+        if (fill && c[2] > 0 && radDeg > 90) { ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
+      } else {
+        var s = 0; while (!(B[s][2] >= 0 && B[(s + n - 1) % n][2] < 0)) s++;               // first visible point after a hidden one
+        var run = [limb(B[(s + n - 1) % n], B[s])], j = s;
+        while (B[j % n][2] >= 0 && j < s + n) { run.push(B[j % n]); j++; }
+        run.push(limb(B[(j - 1) % n], B[j % n]));
+        var p0 = run[0], p1 = run[run.length - 1], a0 = Math.atan2(p0[1], p0[0]), a1 = Math.atan2(p1[1], p1[0]);
+        var d = ((a0 - a1) % TAU + TAU) % TAU, mid = a1 + d / 2;
+        if (Math.cos(mid) * c[0] + Math.sin(mid) * c[1] < cr) d -= TAU;                       // go round the other way: that side is inside the cap
+        if (fill) {
+          ctx.beginPath(); for (k = 0; k < run.length; k++) { if (k) ctx.lineTo(sx(run[k]), sy(run[k])); else ctx.moveTo(sx(run[k]), sy(run[k])); }
+          for (k = 1; k <= 48; k++) { a = a1 + d * k / 48; ctx.lineTo(cx + R * Math.cos(a), cy - R * Math.sin(a)); }
+          ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+        }
+        if (stroke) { ctx.beginPath(); for (k = 0; k < run.length; k++) { if (k) ctx.lineTo(sx(run[k]), sy(run[k])); else ctx.moveTo(sx(run[k]), sy(run[k])); } ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+      }
+      ctx.restore();
+    };
+    /* Fills the visible part of the belt between two latitudes. */
+    G.band = function (la1, la2, fill) {
+      function edge(la) {
+        la = K.clamp(la, -89.9, 89.9);
+        var t = -Math.tan(la0) * Math.tan(la * D2R), lm, pts = [], k;
+        if (t >= 1) return pts;
+        lm = t <= -1 ? 180 : Math.acos(t) * R2D;
+        for (k = 0; k <= 36; k++) pts.push(G.P(la, lon0 - lm + 2 * lm * k / 36, 1));
+        return pts;
+      }
+      var la, A, B, k;
+      ctx.save(); ctx.fillStyle = fill; ctx.beginPath();
+      for (la = la1; la < la2 - 1e-6; la += 2) {
+        A = edge(la); B = edge(Math.min(la2, la + 2));
+        if (!A.length || !B.length) continue;
+        ctx.moveTo(A[0].x, A[0].y); for (k = 1; k < A.length; k++) ctx.lineTo(A[k].x, A[k].y);
+        for (k = B.length - 1; k >= 0; k--) ctx.lineTo(B[k].x, B[k].y);
+        ctx.closePath();
+      }
+      ctx.fill(); ctx.restore();
+    };
+    if (!o.bare) {
+      K.earthDisc(ctx, cx, cy, R, C);
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+      var n;
+      for (n = 0; n < GRAT.length; n++) G.path(GRAT[n], 'rgba(255,255,255,0.10)', 1);
+      for (n = 0; n < COAST.length; n++) G.path(COAST[n], 'rgba(255,255,255,' + (o.faint ? '0.25' : '0.42') + ')', 1.2);
+      ctx.restore();
+    }
+    return G;
+  };
+})();
+
+/* shared/20-view3d.js */
+/* Apollo course: the 2D / 3D switch for every figure that shows the Earth as a flat map (ground tracks, footprints, coverage).
+   The learner flips the figure between the flat map and a globe they can turn with the mouse, a finger or the arrow keys.
+   Hangs on window.ApolloView and draws the globe with window.ApolloKit (10-kit.js), so it works for any chapter,
+   including chapters that keep their own kit (3 and 4): the build adds courses/apollo/shared/*.js to a chapter whose
+   sims mention "ApolloView" or "ApolloKit".
+
+   Use inside a simulation:
+     var V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 30 });     // adds the 2D | 3D buttons on the figure
+     ...in the draw function:
+     var M = V.map(K, ctx, x, y, w, h, C, o);         // K = the chapter's kit; in 2D this is K.map(...), in 3D a globe in the same box
+     M.track(pts, color, width, dash); M.cap(lat, lon, lamRad, fill, stroke, lw, dash); M.dot(lat, lon, r, color);
+     var p = M.xy(lat, lon);  if (p.vis) ...p.x, p.y                     // instead of M.X(lon), M.Y(lat)
+     M.band(lat1, lat2, fill); M.parallel(lat, color, w, dash); M.meridian(lon, color, w, dash); M.cell(la1, lo1, la2, lo2, fill) then M.flush()
+     M.sat(lat, lon, altKm, draw)   // 3D: lifts the satellite above the ground with a thin line down to its ground point
+     V.view({ lat0, lon0 })          // the globe view with the learner's turn added (for figures that already draw a globe)
+   In 3D, M.X and M.Y do not exist: every point goes through M.xy. */
+(function () {
+  'use strict';
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function AK() { return window.ApolloKit; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* Height of a satellite above the globe, in Earth radii: squeezed (logarithmic) so low and geostationary orbits both fit. */
+  function lift(altKm) { return 0.04 + 0.2 * Math.log(1 + Math.max(0, altKm) / 6371) / Math.log(1 + 35786 / 6371); }
+  /* ---- shared helpers added to both kinds of map ---- */
+  function extras(M, ctx) {
+    M.parallel = function (lat, color, w, dash) { var p = [], lo; for (lo = -180; lo <= 180; lo += 3) p.push([lat, lo]); M.track(p, color, w, dash); };
+    M.meridian = function (lon, color, w, dash) { var p = [], la; for (la = -90; la <= 90; la += 3) p.push([la, lon]); M.track(p, color, w, dash); };
+    /* A satellite at altKm above (lat, lon). draw(x, y, behind) paints the marker; behind = on the far side of the planet. */
+    M.sat = function (lat, lon, altKm, draw) {
+      if (!M.is3d) { draw(M.X(lon), M.Y(lat), false); return; }
+      var rho = 1 + lift(altKm || 500), p = M.G.P(lat, lon, rho), g = M.G.P(lat, lon, 1);
+      if (p.hid) return;
+      if (g.z >= 0) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.restore(); }
+      draw(p.x, p.y, p.z < 0);
+    };
+    return M;
+  }
+
+  /* ---- 2D: the chapter's own flat map, plus the shared helpers ---- */
+  function flat(M, ctx) {
+    M.is3d = false;
+    M.xy = function (lat, lon) { return { x: M.X(lon), y: M.Y(lat), z: 1, vis: true, hid: false }; };
+    M.band = function (la1, la2, fill) { ctx.save(); ctx.fillStyle = fill; ctx.fillRect(M.x, M.Y(la2), M.w, M.Y(la1) - M.Y(la2)); ctx.restore(); };
+    M.cell = function (la1, lo1, la2, lo2, fill) { ctx.fillStyle = fill; ctx.fillRect(M.X(lo1), M.Y(la2), M.X(lo2) - M.X(lo1) + 0.5, M.Y(la1) - M.Y(la2) + 0.5); };
+    M.flush = function () {};
+    M.dot = M.dot || function (lat, lon, r, color) { AK().dot(ctx, M.X(lon), M.Y(lat), r, color); };
+    M.end = M.end || function () {};
+    return extras(M, ctx);
+  }
+
+  /* ---- 3D: a globe that fills the same box, with the same drawing calls ---- */
+  function round(ctx, cx, cy, R, C, view, o) {
+    o = o || {};
+    var G = AK().globe(ctx, cx, cy, R, C, view, { faint: !!o.dim }), M = { is3d: true, G: G, cx: cx, cy: cy, R: R };
+    M.xy = function (lat, lon, rho) { var p = G.P(lat, lon, rho || 1); p.vis = p.z >= 0; return p; };
+    M.track = function (pts, color, width, dash) { if (pts.length > 1) G.path(pts, color, width || 2, { dash: dash }); };
+    M.cap = function (lat, lon, lam, fill, stroke, lw, dash) {
+      ctx.save(); if (dash) ctx.setLineDash(dash); G.cap(lat, lon, lam * R2D, fill, stroke, lw); ctx.restore();
+    };
+    M.dot = function (lat, lon, r, color) { var p = G.P(lat, lon, 1); if (p.z >= 0) AK().dot(ctx, p.x, p.y, r, color); };
+    M.band = function (la1, la2, fill) { G.band(la1, la2, fill); };
+    /* Cells of one colour are gathered into one path and filled together in flush(), so neighbours meet without hairline seams. */
+    var cells = {};
+    M.cell = function (la1, lo1, la2, lo2, fill) {
+      var a = G.P(la1, lo1), b = G.P(la1, lo2), c = G.P(la2, lo2), d = G.P(la2, lo1), q;
+      if (a.z < 0 || b.z < 0 || c.z < 0 || d.z < 0) return;
+      q = cells[fill] || (cells[fill] = new Path2D());
+      q.moveTo(a.x, a.y); q.lineTo(b.x, b.y); q.lineTo(c.x, c.y); q.lineTo(d.x, d.y); q.closePath();
+    };
+    M.flush = function () { for (var f in cells) { ctx.fillStyle = f; ctx.fill(cells[f], 'nonzero'); } cells = {}; };
+    M.end = function () {};
+    return extras(M, ctx);
+  }
+
+  /* ---- the switch on one figure ---- */
+  function add(api, cv, base) {
+    base = base || {};
+    var stage = cv.el.parentNode, s = { is3d: false, yaw: 0, pitch: 0, touched: false };
+    var bar = el('div', 'view-toggle'), b2 = el('button', 'view-btn', '2D'), b3 = el('button', 'view-btn', '3D');
+    var hint = el('div', 'orbit-hint view-hint', '↻ גררו לסיבוב הכדור');
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'תצוגה: מפה שטוחה או כדור תלת־ממדי');
+    b2.type = b3.type = 'button';
+    b2.title = 'מפה שטוחה'; b3.title = 'כדור תלת־ממדי שאפשר לסובב';
+    bar.appendChild(b2); bar.appendChild(b3);
+    stage.classList.add('view-stage'); stage.appendChild(bar); stage.appendChild(hint);
+    function paint() {
+      b2.setAttribute('aria-pressed', String(!s.is3d)); b3.setAttribute('aria-pressed', String(s.is3d));
+      stage.classList.toggle('orbit-stage', s.is3d); stage.classList.toggle('view-3d', s.is3d);
+      stage.classList.toggle('orbit-used', s.touched);
+      if (s.is3d) { cv.el.setAttribute('tabindex', '0'); cv.el.setAttribute('aria-label', 'כדור הארץ בתלת־ממד. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה למבט ההתחלתי'); }
+      else { cv.el.removeAttribute('tabindex'); cv.el.removeAttribute('aria-label'); }
+    }
+    function set3d(v) { if (s.is3d === v) return; s.is3d = v; paint(); api.redraw(); }
+    b2.addEventListener('click', function () { set3d(false); });
+    b3.addEventListener('click', function () { set3d(true); });
+    /* Turning the globe. Listens on the stage in the capture phase, so in 3D the figure's own drag (a point on the map) does not fire. */
+    var held = null;
+    function turn(dx, dy) { s.yaw = ((s.yaw + dx * 0.5 + 180) % 360 + 360) % 360 - 180; s.pitch = clamp(s.pitch + dy * 0.5, -80, 80); s.touched = true; paint(); api.redraw(); }
+    stage.addEventListener('pointerdown', function (e) {
+      if (!s.is3d || e.target !== cv.el) return;
+      e.stopPropagation(); held = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
+      stage.classList.add('orbit-held');
+    }, true);
+    stage.addEventListener('pointermove', function (e) {
+      if (!s.is3d || e.target !== cv.el) return;
+      e.stopPropagation();
+      if (!held || held.id !== e.pointerId) return;
+      var dx = e.clientX - held.x, dy = e.clientY - held.y; held.x = e.clientX; held.y = e.clientY;
+      if (dx || dy) turn(dx, dy);
+    }, true);
+    ['pointerup', 'pointercancel'].forEach(function (t) {
+      stage.addEventListener(t, function (e) { if (!s.is3d || e.target !== cv.el) return; e.stopPropagation(); held = null; stage.classList.remove('orbit-held'); }, true);
+    });
+    cv.el.addEventListener('dblclick', function (e) { if (!s.is3d) return; e.stopPropagation(); s.yaw = 0; s.pitch = 0; s.touched = false; paint(); api.redraw(); }, true);
+    cv.el.addEventListener('keydown', function (e) {
+      if (!s.is3d) return;
+      var d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[e.key];
+      if (!d) return; e.preventDefault(); turn(d[0], d[1]);
+    });
+    paint();
+
+    var V = {
+      get is3d() { return s.is3d; },
+      set: set3d,
+      state: s,
+      /* The globe view: the figure's own centre (or the one given to add) plus the learner's turn. */
+      view: function (v) {
+        v = v || base;
+        return { lat0: clamp((v.lat0 || 0) + s.pitch, -89.9, 89.9), lon0: (v.lon0 || 0) - s.yaw };
+      },
+      /* The world map in the box (x, y, w, h): flat in 2D, a globe filling the box in 3D. center: optional { lat0, lon0 } for this frame. */
+      map: function (K, ctx, x, y, w, h, C, o, center) {
+        if (!s.is3d) return flat(K.map(ctx, x, y, w, h, C, o), ctx);
+        var R = Math.max(20, (Math.min(w, h) / 2 - 3) * 0.82);                      // room above the ground for M.sat
+        return round(ctx, x + w / 2, y + h / 2, R, C, V.view(center), o);
+      },
+      /* A regional window of the flat map (K.region); in 3D the globe fills the box. Call M.end() when done, in both modes. */
+      region: function (K, ctx, x, y, w, h, C, v, center) {
+        if (!s.is3d) return flat(K.region(ctx, x, y, w, h, C, v), ctx);
+        var R = Math.max(20, (Math.min(w, h) / 2 - 3) * 0.82);
+        return round(ctx, x + w / 2, y + h / 2, R, C, V.view(center || { lat0: v.lat0, lon0: v.lon0 }));
+      },
+      /* A globe at (cx, cy) with radius R, for figures that place the globe themselves. */
+      globe: function (ctx, cx, cy, R, C, center, o) { return round(ctx, cx, cy, R, C, V.view(center), o); }
+    };
+    return V;
+  }
+
+  window.ApolloView = { add: add };
+})();
+
 /* 00-common.js */
 /* Chapter 4, shared helpers for every topic file of this chapter (loaded first: the build concatenates sims/*.js in file-name order).
    Holds: the course constants, orbit and visibility geometry, first-order J2 rates, and the flat-map and globe drawing code.
@@ -2388,6 +2988,7 @@ window.ApolloCh4Land = [
     (opt.presets || []).forEach(function (q) { api.button(q.label, function () { lon = q.lon; mark = q.mark; inc.set(q.inc); ecc.set(q.ecc); }); });
     var out = api.readout();
     api.note('זמן המחזור קבוע: יממה כוכבית. כשהמסלול אליפטי, האפוגיאה בצפון. כל נקודה על העקבה היא שעה. שנייה אחת בהדגמה היא שעתיים.');
+    var V = window.ApolloView.add(api, cv);
     api.onState(function (s) {
       if (s.preset != null && opt.presets) s = opt.presets[s.preset];
       if (s.mark) mark = s.mark; if (s.lon != null) lon = s.lon; if (s.inc != null) inc.set(s.inc); if (s.ecc != null) ecc.set(s.ecc);
@@ -2401,20 +3002,21 @@ window.ApolloCh4Land = [
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, c = compute(), s = h / 150, i, p;
       ctx.clearRect(0, 0, w, h);
-      var Rg = K.region(ctx, 0, 0, w, h, C, { lon0: lon, lat0: 0, scale: s });
+      var Rg = V.region(K, ctx, 0, 0, w, h, C, { lon0: lon, lat0: 0, scale: s }, { lat0: 18, lon0: lon }), q;
       Rg.track(c.pts, C.b, 2.5);
-      for (i = 0; i < 288; i += 12) K.dot(ctx, Rg.X(c.pts[i][1]), Rg.Y(c.pts[i][0]), 2.5, C.text);
+      for (i = 0; i < 288; i += 12) Rg.dot(c.pts[i][0], c.pts[i][1], 2.5, C.text);
       if (mark) {
-        K.dot(ctx, Rg.X(mark.lon), Rg.Y(mark.lat), 5, C.you);
-        K.tag(ctx, mark.name, Rg.X(mark.lon) + 12, Rg.Y(mark.lat) - 14, C.you, K.SMALL, 'left', true);
+        q = Rg.xy(mark.lat, mark.lon);
+        if (q.vis) { K.dot(ctx, q.x, q.y, 5, C.you); K.tag(ctx, mark.name, q.x + 12, q.y - 14, C.you, K.SMALL, 'left', true); }
       }
       if (ecc.value > 0.02 && inc.value > 8) {
-        K.tag(ctx, 'אפוגיאה', Rg.X(lon) - 14, Rg.Y(inc.value) - 2, C.b, K.SMALL, 'right', true);
-        K.tag(ctx, 'פריגיאה', Rg.X(lon) - 14, Rg.Y(-inc.value) + 2, C.b, K.SMALL, 'right', true);
+        q = Rg.xy(inc.value, lon); if (q.vis) K.tag(ctx, 'אפוגיאה', q.x - 14, q.y - 2, C.b, K.SMALL, 'right', true);
+        q = Rg.xy(-inc.value, lon); if (q.vis) K.tag(ctx, 'פריגיאה', q.x - 14, q.y + 2, C.b, K.SMALL, 'right', true);
       }
       p = K.sub(c.o, t % K.T_SID);
-      K.sat(ctx, Rg.X(p[1]), Rg.Y(p[0]), C, C.b, 6);
-      K.text(ctx, 'קו המשווה', Rg.x + Rg.w - 8, Rg.Y(0) - 10, C.muted, K.SMALL, 'right', true);
+      Rg.sat(p[0], p[1], p[2] - K.RE, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.b + '88' : C.b, 6); });
+      if (Rg.is3d) Rg.parallel(0, 'rgba(255,255,255,0.35)', 1, [3, 4]);
+      else K.text(ctx, 'קו המשווה', Rg.x + Rg.w - 8, Rg.Y(0) - 10, C.muted, K.SMALL, 'right', true);
       Rg.end();
       var i0 = inc.value, e0 = ecc.value;
       if (i0 < 0.05 && e0 < 0.0025) out.set('נטייה אפס ומסלול מעגלי: העקבה מתכווצת לנקודה אחת על קו המשווה. זה לוויין <b>גאוסטציונרי</b>.');
@@ -2490,6 +3092,7 @@ window.ApolloCh4Land = [
     var tg = api.toggle({ label: 'רק מעל 10°', value: false, onChange: function (v) { min10 = v; } });
     var out = api.readout();
     api.note('הלוויינים במרווחים שווים על קו המשווה, הראשון מעל קו אורך 0°. כיסוי: האזור שממנו לוויין אחד לפחות נראה מעל האופק (או מעל 10°).');
+    var V = window.ApolloView.add(api, cv, { lat0: 30, lon0: 20 });
     api.onState(function (s) { if (s.min10 != null) tg.set(s.min10); if (s.n != null) num.set(s.n); });
     function compute() {
       var kk = num.value + '|' + min10; if (kk === key) return cache; key = kk;
@@ -2507,12 +3110,12 @@ window.ApolloCh4Land = [
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, c = compute(), mw = Math.min(w, h * 2), mh = mw / 2, x0 = (w - mw) / 2, y0 = (h - mh) / 2, N = num.value, q, i;
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, y0, mw, mh, C);
+      var M = V.map(K, ctx, x0, y0, mw, mh, C);
       for (q = 0; q < N; q++) M.cap(0, K.wrap(q * 360 / N), c.lam, C.b + '1c', C.b, 1.5);
-      ctx.save(); ctx.fillStyle = C.d + '77'; ctx.beginPath();
-      for (i = 0; i < c.holes.length; i += 2) ctx.rect(M.X(c.holes[i + 1] - 1), M.Y(c.holes[i] + 1), mw / 180 + 0.5, mh / 90 + 0.5);
-      ctx.fill(); ctx.restore();
-      for (q = 0; q < N; q++) K.sat(ctx, M.X(K.wrap(q * 360 / N)), M.Y(0), C, C.b, 5);
+      ctx.save();
+      for (i = 0; i < c.holes.length; i += 2) M.cell(c.holes[i] - 1, c.holes[i + 1] - 1, c.holes[i] + 1, c.holes[i + 1] + 1, C.d + '77');
+      M.flush(); ctx.restore();
+      for (q = 0; q < N; q++) M.sat(0, K.wrap(q * 360 / N), K.H_GEO, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.b + '88' : C.b, 5); });
       var limit = Math.acos(Math.cos(c.lam)) * R2D;
       out.set((N === 1 ? 'לוויין גאוסטציונרי אחד מכסה' : '<b>' + N + ' לוויינים</b> גאוסטציונריים מכסים יחד') + ' <b>' + fmt(c.frac * 100, 1) + '%</b> מכדור הארץ. ' +
         (N >= 3 ? 'כל קווי האורך מכוסים, אבל האזורים הוורודים נשארים בלי כיסוי: מעבר לקו רוחב <b>' + fmt(limit, 0) + '°</b> אף לוויין לא נראה' + (min10 ? ' מעל 10°.' : '.') : 'האזור הוורוד נשאר בלי כיסוי.'));
@@ -2638,7 +3241,8 @@ window.ApolloCh4Land = [
     var COL = [C.b, C.a, C.c, C.e];
     var num = api.slider({ label: 'מספר לוויינים', min: 1, max: 4, step: 1, value: 1, digits: 0 });
     var out = api.readout();
-    api.note('כל הלוויינים על אותה עקבה, במרווחי זמן שווים. הפס התחתון: השעות ביממה שבהן לוויין נראה מהתחנה גבוה מ-40° מעל האופק. שנייה בהדגמה היא שעה וחצי. נדידת המסלול לא מוצגת.');
+    api.note('כל הלוויינים על אותה עקבה, במרווחי זמן שווים. הפס התחתון: השעות ביממה שבהן לוויין נראה מהתחנה גבוה מ-40° מעל האופק. שנייה בהדגמה היא שעה וחצי. נדידת המסלול לא מוצגת. ב-3D הלוויינים מצוירים בגובה שלהם (מוקטן): גבוה ליד האפוגיאה, נמוך ליד הפריגיאה.');
+    var V = window.ApolloView.add(api, cv, { lat0: 45, lon0: 60 });
     api.onState(function (s) { if (s.n != null) num.set(s.n); });
     var ORB = { a: A_MOL, e: E_MOL, inc: I_MOL, node: 0, argp: 270, M0: 180 };          // apogee over 90 E at t = 0, and over 90 W half a day later
     function elevOf(p) { return K.elev(p[2] - K.RE, K.central(p[0], p[1], SITE.lat, SITE.lon)); }
@@ -2656,18 +3260,23 @@ window.ApolloCh4Land = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, N = num.value, c = compute(N), mw = Math.min(w, (h - 46) * 2), mh = mw / 2, x0 = (w - mw) / 2, j, k, p;
       if (!trk) trk = K.track(ORB, 0, K.T_SID, 480);
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C), td = t % K.T_SID;
+      var M = V.map(K, ctx, x0, 0, mw, mh, C), td = t % K.T_SID;
       M.track(trk, C.text + '66', 1.5);
-      for (k = 0; k < 48; k++) { p = trk[k * 10]; K.dot(ctx, M.X(p[1]), M.Y(p[0]), 2, C.text + 'aa'); }
-      var sx = M.X(SITE.lon), sy = M.Y(SITE.lat);
+      for (k = 0; k < 48; k++) { p = trk[k * 10]; M.dot(p[0], p[1], 2, C.text + 'aa'); }
+      var st = M.xy(SITE.lat, SITE.lon);
       for (j = 0; j < N; j++) {
         p = K.sub(ORB, td - j * K.T_SID / N);
-        var up = elevOf(p) >= EL_MIN, px = M.X(p[1]), py = M.Y(p[0]);
-        if (up) K.line(ctx, sx, sy, px, py, COL[j], 2);
-        K.sat(ctx, px, py, C, COL[j], up ? 6 : 4);
+        (function (col, up) {
+          M.sat(p[0], p[1], p[2] - K.RE, function (px, py, behind) {
+            if (up && st.vis) K.line(ctx, st.x, st.y, px, py, col, 2);
+            K.sat(ctx, px, py, C, behind ? col + '88' : col, up ? 6 : 4);
+          });
+        })(COL[j], elevOf(p) >= EL_MIN);
       }
-      K.dot(ctx, sx, sy, 5, C.you);
-      K.tag(ctx, 'התחנה, 65° צפון', sx + 22, sy - 16, C.you, K.SMALL, 'left', true);
+      if (st.vis) {
+        K.dot(ctx, st.x, st.y, 5, C.you);
+        K.tag(ctx, 'התחנה, 65° צפון', st.x + 22, st.y - 16, C.you, K.SMALL, 'left', true);
+      }
       /* 24-hour service bar */
       var by = mh + 16, bh = 14, bw = mw - 20, bx = x0 + 10;
       ctx.save(); ctx.fillStyle = C.d + '99'; ctx.fillRect(bx, by, bw, bh);
@@ -3059,6 +3668,7 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('מסלול הליוסינכרוני מעגלי; הנטייה מותאמת לגובה. במפה: העקבות של היממה הראשונה ושל היממה השנייה. בסרגל: איפה חוצה הלוויין את קו המשווה בכל יום, ביחס לעקבה הראשונה. מודל מסדר ראשון: במציאות גובה הנעילה שונה בכמה קילומטרים.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); });
+    var V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     function compute() {
       if (key === alt.value) return cache; key = alt.value;
       var S = sso(alt.value), aEff = Math.pow(K.MU * Math.pow(S.Tn / TAU, 2), 1 / 3);   // semi-major axis whose Kepler period equals the nodal period
@@ -3072,9 +3682,9 @@ window.ApolloCh4Land = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, slim = w < 520, c = compute(), mw = Math.min(w, (h - (slim ? 130 : 92)) * 2), mh = mw / 2, x0 = (w - mw) / 2, k, r, p;
       var LEG = [[C.you, 'ההקפה הראשונה'], [C.a, 'יום 1'], [C.c, 'יום 2']];
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C, { dim: true });
+      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true });
       M.track(c.d2, C.c + '77', 1); M.track(c.d1, C.a + 'bb', 1.2); M.track(c.first, C.you, 2.5);
-      p = K.sub(c.o, (t % 1) * c.S.Tn); K.sat(ctx, M.X(p[1]), M.Y(p[0]), C, C.you, 4);
+      p = K.sub(c.o, (t % 1) * c.S.Tn); M.sat(p[0], p[1], alt.value, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.you + '88' : C.you, 4); });
       if (slim) {                                                                          // a narrow screen: the legend goes under the map, in one row
         var lx = x0 + mw - 2;
         LEG.forEach(function (q) {
@@ -3196,7 +3806,7 @@ window.ApolloCh4Land = [
 
   /* ---- glossary visuals ---- */
   Campus.gloss('g-repeat', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), t = 0, trk = null, o = null;
+    var C = api.colors, cv = api.canvas(0.56), t = 0, trk = null, o = null, V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, mw = Math.min(w, h * 2), mh = mw / 2, x0 = (w - mw) / 2, y0 = (h - mh) / 2, p;
       if (!trk) {
@@ -3204,9 +3814,9 @@ window.ApolloCh4Land = [
         o = { a: aEff, e: 0, inc: S.inc, node: 20, M0: 0, rot: 360 / K.T_SOL, T: S.Tn }; trk = K.track(o, 0, K.T_SOL, 600);
       }
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, y0, mw, mh, C, { plain: true, dim: true });
+      var M = V.map(K, ctx, x0, y0, mw, mh, C, { plain: true, dim: true });
       M.track(trk, C.b + 'cc', 1.2);
-      p = K.sub(o, (t * 900) % K.T_SOL); K.sat(ctx, M.X(p[1]), M.Y(p[0]), C, C.you, 3.5);
+      p = K.sub(o, (t * 900) % K.T_SOL); M.sat(p[0], p[1], 561, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.you + '88' : C.you, 3.5); });
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
@@ -3273,28 +3883,32 @@ window.ApolloCh4Land = [
     api.note('לוויין אחד במסלול מעגלי בגובה 550 ק"מ. חליפה נספרת כשהלוויין גבוה מ-10° מעל האופק של האתר. המספרים הם ממוצע של 60 ימים. העמודות מימין למפה: החלק מהזמן שהלוויין מבלה בכל קו רוחב.');
     api.onState(function (s) { if (s.inc != null) inc.set(s.inc); });
     function current() { var i = inc.value; if (!stat[i]) stat[i] = passStats(i); return stat[i]; }
+    var V = window.ApolloView.add(api, cv, { lat0: 30, lon0: SITE.lon });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value, slim = w < 520, hw = slim ? 64 : 118, mw = Math.min(w - hw - 10, (h - 176) * 2), mh = mw / 2, x0 = Math.max(0, (w - mw - hw - 10) / 2), hx = x0 + mw + 10, k, p;
       var im = Math.max(i <= 90 ? i : 180 - i, 0.01), st = current(), a = K.RE + H_LEO, lam = K.lam(H_LEO, EL_PASS);
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C, { dim: true }), o = { a: a, e: 0, inc: i, node: 10, M0: 0 };
+      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true }), o = { a: a, e: 0, inc: i, node: 10, M0: 0 }, sp;
       if (trkKey !== i) { trk = K.track(o, 0, K.T_SID, 15 * 60); trkKey = i; }
       M.track(trk, C.a + '99', 1.1);
       M.cap(SITE.lat, SITE.lon, lam, C.you + '26', C.you, 1.5);
-      K.dot(ctx, M.X(SITE.lon), M.Y(SITE.lat), 4, C.you);
+      M.dot(SITE.lat, SITE.lon, 4, C.you); sp = M.xy(SITE.lat, SITE.lon);
       p = K.sub(o, t % K.T_SID);
       var seen = K.central(p[0], p[1], SITE.lat, SITE.lon) <= lam;
-      if (seen) K.line(ctx, M.X(SITE.lon), M.Y(SITE.lat), M.X(p[1]), M.Y(p[0]), C.you, 2);
-      K.sat(ctx, M.X(p[1]), M.Y(p[0]), C, C.b, 4.5);
+      M.sat(p[0], p[1], H_LEO, function (x, y, behind) {
+        if (seen && sp.vis) K.line(ctx, sp.x, sp.y, x, y, C.you, 2);
+        K.sat(ctx, x, y, C, behind ? C.b + '88' : C.b, 4.5);
+      });
       /* time spent in each 5-degree band of latitude */
+      function LY(la) { return (90 - la) / 180 * mh; }                                        // the map's latitude scale (also in 3D, for the bars)
       function F(la) { return 0.5 + Math.asin(K.clamp(Math.sin(la * D2R) / Math.sin(im * D2R), -1, 1)) / Math.PI; }
       var fr = [], fmax = 0;
       for (k = -90; k < 90; k += 5) { fr.push(F(k + 5) - F(k)); fmax = Math.max(fmax, fr[fr.length - 1]); }
       for (k = 0; k < 36; k++) if (fr[k] > 0) {
         var la = -90 + k * 5, mine = SITE.lat >= la && SITE.lat < la + 5;
-        ctx.save(); ctx.fillStyle = mine ? C.you : C.b + 'cc'; ctx.fillRect(hx, M.Y(la + 5) + 1, Math.max(2, fr[k] / Math.max(fmax, 0.12) * (hw - 8)), M.Y(la) - M.Y(la + 5) - 2); ctx.restore();
+        ctx.save(); ctx.fillStyle = mine ? C.you : C.b + 'cc'; ctx.fillRect(hx, LY(la + 5) + 1, Math.max(2, fr[k] / Math.max(fmax, 0.12) * (hw - 8)), LY(la) - LY(la + 5) - 2); ctx.restore();
       }
-      K.line(ctx, x0, M.Y(SITE.lat), hx + hw, M.Y(SITE.lat), C.you + '88', 1, [4, 4]);
+      if (!M.is3d) K.line(ctx, x0, LY(SITE.lat), hx + hw, LY(SITE.lat), C.you + '88', 1, [4, 4]); else K.line(ctx, hx - 4, LY(SITE.lat), hx + hw, LY(SITE.lat), C.you + '88', 1, [4, 4]);
       K.text(ctx, 'הזמן בכל קו רוחב', slim ? hx + hw : hx + hw / 2, mh + 12, C.muted, K.SMALL, slim ? 'right' : 'center', true);
       /* passes per day against inclination */
       var gx0 = 46, gx1 = w - 14, gy0 = mh + 38, gy1 = h - 32;
@@ -3403,16 +4017,19 @@ window.ApolloCh4Land = [
     var star = api.toggle({ label: 'מישורים קוטביים', value: true });
     var out = api.readout();
     api.note('ירוק: מקומות שרואים עכשיו לפחות לוויין אחד גבוה מ-8° מעל האופק. ורוד: מקומות שלא רואים אף לוויין. מישורים קוטביים: נטייה של 86.4°. כשהמתג כבוי: מישורים בנטייה של 55°, מפוזרים סביב קו המשווה. שנייה בהדגמה היא חמש דקות.');
+    var V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
     api.onState(function (s) { if (s.planes != null) planes.set(s.planes); if (s.per != null) per.set(s.per); if (s.h != null) alt.set(s.h); if (s.polar != null) star.set(s.polar); });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, mw = Math.min(w, h * 2), mh = mw / 2, x0 = (w - mw) / 2, P = planes.value, S = per.value, H = alt.h, k, kk = P + '|' + S + '|' + H + '|' + star.value;
       if (kk !== key) { key = kk; sats = walker(P, S, H, star.value); W = worst(P, S, H, star.value); }
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, x0, 0, mw, mh, C, { dim: true }), G = cells(), c = coverage(sats, H, t), cw = mw / 60, ch = mh / 30, SH = ['', '2e', '48', '60', '78'];
+      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true }), G = cells(), c = coverage(sats, H, t), SH = ['', '2e', '48', '60', '78'];
       ctx.save();
-      for (k = 0; k < c.n.length; k++) { ctx.fillStyle = c.n[k] ? C.c + SH[Math.min(c.n[k], 4)] : C.d + '70'; ctx.fillRect(M.X(G.lo[k] - 3), M.Y(G.la[k] + 3), cw + 0.5, ch + 0.5); }
-      ctx.restore();
-      for (k = 0; k < sats.length; k++) K.dot(ctx, M.X(c.pos[k][4]), M.Y(c.pos[k][3]), sats.length > 40 ? 2.5 : 3.5, C[PLANE_COLORS[sats[k].plane % 8]]);
+      for (k = 0; k < c.n.length; k++) M.cell(G.la[k] - 3, G.lo[k] - 3, G.la[k] + 3, G.lo[k] + 3, c.n[k] ? C.c + SH[Math.min(c.n[k], 4)] : C.d + '70');
+      M.flush(); ctx.restore();
+      for (k = 0; k < sats.length; k++) (function (col) {
+        M.sat(c.pos[k][3], c.pos[k][4], H, function (x, y, behind) { K.dot(ctx, x, y, sats.length > 40 ? 2.5 : 3.5, behind ? col + '66' : col); });
+      })(C[PLANE_COLORS[sats[k].plane % 8]]);
       var head = '<b>' + (P === 1 ? 'מישור אחד' : P + ' מישורים') + '</b>, <b>' + (S === 1 ? 'לוויין אחד' : S + ' לוויינים') + '</b> ' + (P === 1 ? 'בו' : 'בכל אחד') + ': <b>' + (P * S === 1 ? 'לוויין אחד' : P * S + ' לוויינים') + '</b> בגובה <b>' + fmt(H) + ' ק"מ</b>. כל לוויין רואה <b>' + fmt(K.capFrac(H, EL_NET) * 100, 1) + '%</b> מכדור הארץ. ';
       if (W.frac > 0.9995) out.set(head + 'הכיסוי <b>רציף ומלא</b>: בכל רגע, כל מקום רואה לפחות <b>' + (W.kmin === 1 ? 'לוויין אחד' : W.kmin + ' לוויינים') + '</b>.');
       else out.set(head + 'עכשיו <b>' + fmt(c.frac * 100) + '%</b> מכדור הארץ רואים לוויין, וברגע הגרוע ביותר רק <b>' + fmt(W.frac * 100) + '%</b>. בכיסוי יש חורים.');
