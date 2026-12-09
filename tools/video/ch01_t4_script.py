@@ -93,7 +93,7 @@ ROWS = [
     dict(id="T4", dur=0.6),
     dict(id="e1", en="Is there a height where one lap takes exactly one turn of the Earth? Only one: thirty-five thousand seven hundred eighty-six kilometers, above the equator.",
          he="האם יש גובה שבו הקפה אחת נמשכת בדיוק סיבוב אחד של כדור הארץ? רק אחד: 35,786 ק״מ, מעל קו המשווה.",
-         say="האם יש גובה שבו הקפה אחת נמשכת בדיוק סיבוב אחד של כדור הארץ? רק אחד: שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר, מעל קו המשווה.",
+         say="האם יש גובה שבו הַקָּפָה אחת נמשכת בדיוק סיבוב אחד של כדור הארץ? רק אחד: שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר, מעל קו המשווה.",
          cues=dict(en=["Only", "equator"], he=["רק", "המשווה"]), hold=0.3),
     dict(id="e2", en="From the ground it hangs still, so a home dish is aimed at it once. But it moves at over eleven thousand kilometers per hour.",
          he="מהקרקע הוא נראה תלוי במקום, ולכן מכוונים אליו צלחת פעם אחת בלבד. אבל הוא נע ביותר מ-11,000 קמ״ש.",
@@ -117,14 +117,18 @@ ROWS = [
 ]
 
 BY_ID = {r["id"]: r for r in ROWS}
-OLD = {}            # words in a recorded take that the video does not use (rows marked x... in TAKES)
+# NIQQUD: the voice reads the bare word הקפה as "ha-kafe" (the coffee), and the speech-to-text check cannot hear the
+# difference (both are spelled the same). Rows with that word send it with niqqud in say: הַקָּפָה (hakafa, a lap).
+OLD = {"xe1": {"he": "האם יש גובה שבו הקפה אחת נמשכת בדיוק סיבוב אחד של כדור הארץ? רק אחד: שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר, מעל קו המשווה."}}   # words in a recorded take that the video does not use (rows marked x... in TAKES)
 
 TAKES = {
     "en": {"A": ["s1", "a1", "a2", "a3", "a4"], "B": ["b1", "b2", "b3", "b4", "b5"],
            "C": ["c1", "c2", "c3", "c4", "c5"], "D": ["d1", "d2", "d3", "d4"], "E": ["e1", "e2", "e3", "e4", "e5", "e6", "e7"]},
     "he": {"A": ["s1", "a1", "a2", "a3", "a4"], "B": ["b1", "b2", "b3", "b4", "b5"],
-           "C": ["c1", "c2", "c3", "c4", "c5"], "D": ["d1", "d2", "d3", "d4"], "E": ["e1", "e2", "e3", "e4", "e5", "e6", "e7"]},
+           "C": ["c1", "c2", "c3", "c4", "c5"], "D": ["d1", "d2", "d3", "d4"], "E": ["xe1", "e2", "e3", "e4", "e5", "e6", "e7"],
+           "E1b": ["e1"]},
 }
+# he E1b (2026-12-09): row e1 re-recorded with niqqud on הקפה (see NIQQUD); take E's first row is no longer used.
 
 # How the speech-to-text check writes a few spoken words (numbers in digits or in words, a spelling variant): the words
 # it heard -> the script words they stand for. build_timeline.py accepts only these pairs, and prints every use.
@@ -149,6 +153,7 @@ def take_text(take, lang):
 
 
 def _strip(w):
+    w = "".join(ch for ch in w if not "\u0591" <= ch <= "\u05c7")     # niqqud in say (see NIQQUD below) is not part of the cue word
     return w.strip(".,:;?!\"'()").replace("־", "-")
 
 

@@ -2,7 +2,7 @@
 
 גרסה 1 (2026-12-08) · שתי גרסאות: אנגלית 3:25 (קריינות באנגלית, כתוביות בעברית) ועברית 3:04 (קריינות וכתוביות בעברית)
 
-מצב: הסרטון הראשון מבין שישה שתוכננו לפרק 1 (פתיחה, סיכום לכל אחד מארבעת הנושאים וסיכום הפרק). המשתמש אישר להפיק את החמישה האחרים, והם עולים לעמוד הפרק אחד אחרי השני (סיכום נושא 1: `t1.script.md`; סיכום נושא 2: `t2.script.md`; סיכום נושא 3: `t3.script.md`; סיכום נושא 4: `t4.script.md`; סיכום הפרק: `summary.script.md`).
+מצב: הסרטון הראשון מבין שישה שתוכננו לפרק 1 (פתיחה, סיכום לכל אחד מארבעת הנושאים וסיכום הפרק). המשתמש אישר להפיק את החמישה האחרים, והם עולים לעמוד הפרק אחד אחרי השני (סיכום נושא 1: `t1.script.md`; סיכום נושא 2: `t2.script.md`; סיכום נושא 3: `t3.script.md`; סיכום נושא 4: `t4.script.md`; סיכום הפרק: `summary.script.md`). ב-2026-12-09 תוקנה ההגייה של המילה "הקפה" בקריינות העברית (פירוט תחת Checks done).
 
 ## What the video does
 
@@ -19,7 +19,7 @@
 | B · "No gravity in space" is wrong | T1, b1 to b6 | 0:33 | 0:31 | Three people and the bubble "No gravity in space", struck out with a red cross. The Earth becomes a basketball (12 cm radius) with the station less than 1 cm above it. Gravity arrows on a person on the ground (100%) and on the station at 420 km (88%). A big question mark. |
 | C · Newton's cannon | T2, c1 to c10 | 0:59 | 0:54 | A mountain above the air on the Earth (tagged "mountain not to scale") and a cannon. Shots 1 to 3 land farther and farther. Shot 4 stops at 42 degrees and an inset explains one second of its flight: the line it would follow without gravity, a fall of 4.9 m, the ground curving away by 4.9 m along 7.9 km, "same height". The ball goes all the way around and comes back to the mountain. "ORBIT: a fall that keeps missing". The orbit shrinks to the station's height ("since 1998", "420 km · 7.66 km/s"). |
 | D · The chapter in four steps | T3, d0 to d7 | 2:02 | 1:52 | Four step cards (vectors and motion, forces and Newton's laws, gravity and free fall, circular motion); the current step lights up. Step 1: r, v and a on a circle, "speed 7.66 km/s · constant". Step 2: the force switched off ("no force") and the station flying off along a straight line. Step 3: an astronaut on the Moon drops a hammer and a feather that land together ("Apollo 15 · 1971"); an astronaut floating in a falling cabin, the same g on both ("falling together"). Step 4: two orbits to scale: 420 km (one lap 92.8 min, 7.66 km/s) and 35,786 km (one lap 23 h 56 min, 3.07 km/s); a mark on the Earth and the far satellite turn together ("same spot", "1 lap = 1 turn of the Earth"). |
-| E · Invitation and end card | T4, e1 to e3, END | 3:07 | 2:49 | School maths symbols and four stairs with a satellite on the top one. End card: "Chapter 1", "Orbital mechanics", "Forces, gravity and motion in orbit", with two check marks: explain why a satellite doesn't fall, work out how fast it must fly. |
+| E · Invitation and end card | T4, e1 to e3, END | 3:07 | 2:48 | School maths symbols and four stairs with a satellite on the top one. End card: "Chapter 1", "Orbital mechanics", "Forces, gravity and motion in orbit", with two check marks: explain why a satellite doesn't fall, work out how fast it must fly. |
 
 Hebrew version: every word on screen is in Hebrew. Layouts that follow reading order (the step cards, the stairs, the chips beside a picture) are mirrored, and the station of step 2 flies away from the cards; diagrams (the cannon, the inset, the orbits) are not mirrored.
 
@@ -61,14 +61,14 @@ The Hebrew text is the Hebrew narration and also the burned-in Hebrew caption in
 | d2 | 2:18.6 | 2:05.7 | Second, what changes motion: Newton's three laws. Without a force, the station would fly off in a straight line, and never come back. | השני: מה משנה תנועה. שלושת חוקי ניוטון. בלי כוח, התחנה הייתה ממשיכה בקו ישר, ולא חוזרת לעולם. |
 | d3 | 2:28.2 | 2:13.9 | Third, gravity: why a hammer and a feather, dropped on the Moon by an Apollo astronaut, hit the ground together. | השלישי: כבידה. למה פטיש ונוצה, שהפיל אסטרונאוט של אפולו על הירח, פגעו בקרקע יחד. |
 | d4 | 2:35.6 | 2:20.6 | And why astronauts float, although gravity up there is almost full: they're falling together with their station. | ולמה אסטרונאוטים מרחפים, אף שהכבידה שם כמעט מלאה: הם נופלים יחד עם התחנה. |
-| d5 | 2:42.7 | 2:26.3 | Fourth, circular motion: how fast a satellite must fly at every height, and how long one lap takes. | הרביעי: תנועה מעגלית. באיזו מהירות לוויין חייב לטוס בכל גובה, וכמה זמן נמשכת הקפה. |
-| d6 | 2:50.8 | 2:33.6 | The higher the satellite, the slower it moves. | ככל שהלוויין גבוה יותר, הוא נע לאט יותר. |
-| d7 | 2:54.1 | 2:37.0 | At 35,786 kilometers above the equator, one lap takes exactly as long as one turn of the Earth, so the satellite stays above the same spot. | בגובה 35,786 קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה. [בגובה שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה.] |
-| T4 | 3:06.5 | 2:48.1 | (0.6 s without narration) | |
-| e1 | 3:07.1 | 2:48.7 | All you need is school math. Everything else, we'll build here, step by step. | כל מה שצריך זה חשבון של בית ספר. את כל השאר נבנה כאן, צעד אחר צעד. |
-| e2 | 3:12.6 | 2:54.1 | By the end of this chapter, you'll be able to explain to anyone why a satellite doesn't fall, and work out how fast it has to fly. | בסוף הפרק תוכלו להסביר לכל אחד למה לוויין לא נופל, ולחשב באיזו מהירות הוא חייב לטוס. |
-| e3 | 3:21.2 | 3:00.7 | Let's begin. | בואו נתחיל. |
-| END | 3:24.0 | 3:03.5 | (0.8 s without narration) | |
+| d5 | 2:42.7 | 2:26.3 | Fourth, circular motion: how fast a satellite must fly at every height, and how long one lap takes. | הרביעי: תנועה מעגלית. באיזו מהירות לוויין חייב לטוס בכל גובה, וכמה זמן נמשכת הקפה. [הרביעי: תנועה מעגלית. באיזו מהירות לוויין חייב לטוס בכל גובה, וכמה זמן נמשכת הַקָּפָה.] |
+| d6 | 2:50.8 | 2:34.2 | The higher the satellite, the slower it moves. | ככל שהלוויין גבוה יותר, הוא נע לאט יותר. |
+| d7 | 2:54.1 | 2:37.2 | At 35,786 kilometers above the equator, one lap takes exactly as long as one turn of the Earth, so the satellite stays above the same spot. | בגובה 35,786 קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה. [בגובה שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר מעל קו המשווה, הַקָּפָה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה.] |
+| T4 | 3:06.5 | 2:47.8 | (0.6 s without narration) | |
+| e1 | 3:07.1 | 2:48.4 | All you need is school math. Everything else, we'll build here, step by step. | כל מה שצריך זה חשבון של בית ספר. את כל השאר נבנה כאן, צעד אחר צעד. |
+| e2 | 3:12.6 | 2:53.8 | By the end of this chapter, you'll be able to explain to anyone why a satellite doesn't fall, and work out how fast it has to fly. | בסוף הפרק תוכלו להסביר לכל אחד למה לוויין לא נופל, ולחשב באיזו מהירות הוא חייב לטוס. |
+| e3 | 3:21.2 | 3:00.5 | Let's begin. | בואו נתחיל. |
+| END | 3:24.0 | 3:03.2 | (0.8 s without narration) | |
 
 ## Fact log
 
@@ -98,6 +98,7 @@ All checked on 2026-12-08.
 
 - Every narration take was transcribed with speech-to-text (ElevenLabs Scribe) and compared word by word with this script; the timeline builder refuses a take that does not match. All 14 takes matched. The transcript wrote five spoken words differently, and the script accepts exactly these (`STT_SAME`): "300" for "three hundred", "thirty-five thousand seven hundred eighty-six" for "35,786", "מ-400" for "מארבע מאות", "מ-300" for "משלוש מאות" and "לווין" for "לוויין".
 - Hebrew numbers are sent to the voice as words (the `say` field) so that they agree in gender.
+- Pronunciation fix (2026-12-09): the Hebrew voice read the bare word הקפה as "ha-kafe" (the coffee) instead of "hakafa" (a lap), in rows d5 and d7. Speech-to-text cannot catch it, since both readings are spelled the same, so the last vowel of each הקפה was measured in the audio (formants F1 and F2 against words of the same voice that end in /a/ and in /e/). Take D2 (rows d5 to d7) was recorded again as D2b, with niqqud in say (הַקָּפָה): the last vowel moved from /e/ (F1 373 Hz, F2 1873 Hz in d5) to /a/ (F1 699 Hz, F2 1222 Hz), and the transcript matched.
 - Every frame was drawn at 0.1 s steps in both languages without an error, and contact sheets of every row were checked against the real narration timing. Every Hebrew caption fits in two lines.
 - No unit, branch or base names, and no "Space Campus", anywhere in the video or in this file.
 
@@ -107,4 +108,4 @@ All checked on 2026-12-08.
 - English narration: ElevenLabs eleven_v4, voice "Magellan, Deep Documentary Narrator" (CJlEMfhTiz6ruIfdcWB8). Hebrew narration: ElevenLabs eleven_v4, voice "Itamar, Israeli Hebrew Narrator" (l7Q9rbdCC6j3J5dNlOOg). Seven takes per language, one generation each.
 - Timing: `opening/timeline.en.json` and `opening/timeline.he.json` next to this file, measured from the takes by `tools/video/build_timeline.py --video ch01_opening`.
 - Pictures: drawn in code (`tools/video/ch01_opening.js` on the shared core `tools/video/core.js`); the timeline's language picks every word on screen. No video-model generation. Steps: `tools/video/README.md`.
-- Cost: 4,922 ElevenLabs credits for the narration and 2,008 for the transcription checks (about 6,900 in all).
+- Cost: 4,922 ElevenLabs credits for the narration and 2,008 for the transcription checks (about 6,900 in all). The pronunciation fix of 2026-12-09 cost 384 more (271 for the narration, 113 for the transcription).

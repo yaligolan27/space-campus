@@ -63,17 +63,19 @@ ROWS = [
     dict(id="T4", dur=0.6),
     dict(id="e1", en="Step four: how fast. What the circle needs must equal what gravity gives. From that came the orbital velocity, and the period, the time of one lap.",
          he="צעד רביעי: כמה מהר. מה שהמעגל דורש חייב להיות שווה למה שהכבידה נותנת. מכאן קיבלנו את המהירות המסלולית, ואת זמן המחזור, הזמן של הקפה אחת.",
+         say="צעד רביעי: כמה מהר. מה שהמעגל דורש חייב להיות שווה למה שהכבידה נותנת. מכאן קיבלנו את המהירות המסלולית, ואת זמן המחזור, הזמן של הַקָּפָה אחת.",
          cues=dict(en=["needs", "gives", "orbital", "period"], he=["דורש", "נותנת", "המהירות", "זמן"])),
     dict(id="e2", en="In a low orbit, that's almost eight kilometers per second, and a lap takes about an hour and a half.",
          he="במסלול נמוך זה כמעט 8 ק״מ בשנייה, והקפה נמשכת כשעה וחצי.",
-         say="במסלול נמוך זה כמעט שמונה קילומטרים בשנייה, והקפה נמשכת כשעה וחצי.",
+         say="במסלול נמוך זה כמעט שמונה קילומטרים בשנייה, וְהַקָּפָה נמשכת כשעה וחצי.",
          cues=dict(en=["eight", "lap"], he=["שמונה", "והקפה"]), hold=0.3),
     dict(id="e3", en="The higher you go, the weaker gravity gets: the satellite moves slower, and a lap takes longer.",
          he="ככל שעולים, הכבידה נחלשת, הלוויין נע לאט יותר, וההקפה מתארכת.",
+         say="ככל שעולים, הכבידה נחלשת, הלוויין נע לאט יותר, וְהַהַקָּפָה מתארכת.",
          cues=dict(en=["higher", "slower", "longer"], he=["שעולים", "לאט", "וההקפה"])),
     dict(id="e4", en="At 35,786 kilometers above the equator, a lap takes exactly as long as one turn of the Earth, so the satellite stays above the same spot.",
          he="בגובה 35,786 ק״מ מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב אחד של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
-         say="בגובה שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב אחד של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
+         say="בגובה שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר מעל קו המשווה, הַקָּפָה נמשכת בדיוק כמו סיבוב אחד של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
          cues=dict(en=["lap", "stays"], he=["הקפה", "והלוויין"]), hold=0.3),
     dict(id="e5", en="And the satellite's mass changes nothing: a tiny satellite and the space station, at the same height, move at exactly the same speed.",
          he="והמסה של הלוויין לא משנה דבר: לוויין זעיר ותחנת החלל, באותו גובה, נעים באותה מהירות בדיוק.",
@@ -103,19 +105,26 @@ ROWS = [
 ]
 
 BY_ID = {r["id"]: r for r in ROWS}
-OLD = {}            # words in a recorded take that the video does not use (rows marked x... in TAKES)
+# NIQQUD: the voice reads the bare word הקפה as "ha-kafe" (the coffee), and the speech-to-text check cannot hear the
+# difference (both are spelled the same). Rows with that word send it with niqqud in say: הַקָּפָה (hakafa, a lap).
+OLD = {"xe1": {"he": "צעד רביעי: כמה מהר. מה שהמעגל דורש חייב להיות שווה למה שהכבידה נותנת. מכאן קיבלנו את המהירות המסלולית, ואת זמן המחזור, הזמן של הקפה אחת."}, "xe2": {"he": "במסלול נמוך זה כמעט שמונה קילומטרים בשנייה, והקפה נמשכת כשעה וחצי."},
+       "xe3": {"he": "ככל שעולים, הכבידה נחלשת, הלוויין נע לאט יותר, וההקפה מתארכת."},
+       "xe4": {"he": "בגובה שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב אחד של כדור הארץ, והלוויין נשאר מעל אותה נקודה."}}   # words in a recorded take that the video does not use (rows marked x... in TAKES)
 
 TAKES = {
     "en": {"A": ["s1", "a1", "a2", "a3"], "B": ["b1", "b2", "b3", "c1", "c2"], "C": ["d1", "d2", "d3"],
            "D": ["e1", "e2", "e3", "e4", "e5"], "E": ["f1", "f2", "f3", "g1", "g2", "g3"]},
     "he": {"A": ["s1", "a1", "a2", "a3"], "B": ["b1", "b2", "b3", "c1", "c2"], "C": ["d1", "d2", "d3"],
-           "D": ["e1", "e2", "e3", "e4", "e5"], "E": ["f1", "f2", "f3", "g1", "g2", "g3"]},
+           "D": ["xe1", "xe2", "xe3", "xe4", "e5"], "Db": ["e1", "e2", "e3", "e4"],
+           "E": ["f1", "f2", "f3", "g1", "g2", "g3"]},
 }
+# he Db (2026-12-09): rows e1 to e4 re-recorded with niqqud on הקפה (see NIQQUD); take D now gives only e5.
 
 # How the speech-to-text check writes a few spoken words (numbers in digits or in words, a spelling variant): the words
 # it heard -> the script words they stand for. build_timeline.py accepts only these pairs, and prints every use.
 STT_SAME = {"en": [("88", "eighty-eight percent"), ("thirty-five thousand seven hundred eighty-six", "35,786")],
-            "he": [("חיצים", "חצים"), ("ב-88", "בשמונים ושמונה"), ("קמה", "כמה"), ("האטמוספירה", "האטמוספרה")]}
+            "he": [("חיצים", "חצים"), ("ב-88", "בשמונים ושמונה"), ("קמה", "כמה"), ("האטמוספירה", "האטמוספרה"),
+                   ("והקפה מתארכת", "וההקפה מתארכת")]}   # take Db, row e3: the word lasts 0.44 s against 0.36 s for והקפה in e2, so the second ha is said
 
 VOICE = {"en": "ElevenLabs eleven_v4, voice Magellan, Deep Documentary Narrator (CJlEMfhTiz6ruIfdcWB8)",
          "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
@@ -135,6 +144,7 @@ def take_text(take, lang):
 
 
 def _strip(w):
+    w = "".join(ch for ch in w if not "\u0591" <= ch <= "\u05c7")     # niqqud in say (see NIQQUD below) is not part of the cue word
     return w.strip(".,:;?!\"'()").replace("־", "-")
 
 
