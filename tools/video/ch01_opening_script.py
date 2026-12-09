@@ -95,12 +95,13 @@ ROWS = [
          cues=dict(en=["float", "falling"], he=["מרחפים", "נופלים"])),
     dict(id="d5", en="Fourth, circular motion: how fast a satellite must fly at every height, and how long one lap takes.",
          he="הרביעי: תנועה מעגלית. באיזו מהירות לוויין חייב לטוס בכל גובה, וכמה זמן נמשכת הקפה.",
+         say="הרביעי: תנועה מעגלית. באיזו מהירות לוויין חייב לטוס בכל גובה, וכמה זמן נמשכת הַקָּפָה.",
          cues=dict(en=["how", "how"], he=["באיזו", "וכמה"])),
     dict(id="d6", en="The higher the satellite, the slower it moves.", he="ככל שהלוויין גבוה יותר, הוא נע לאט יותר.",
          cues=dict(en=["slower"], he=["לאט"])),
     dict(id="d7", en="At 35,786 kilometers above the equator, one lap takes exactly as long as one turn of the Earth, so the satellite stays above the same spot.",
          he="בגובה 35,786 קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
-         say="בגובה שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר מעל קו המשווה, הקפה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
+         say="בגובה שלושים וחמישה אלף שבע מאות שמונים ושישה קילומטר מעל קו המשווה, הַקָּפָה נמשכת בדיוק כמו סיבוב של כדור הארץ, והלוויין נשאר מעל אותה נקודה.",
          cues=dict(en=["one", "stays"], he=["הקפה", "והלוויין"]), hold=0.6),
     # ---- E · What you need, and what you'll be able to do
     dict(id="T4", dur=0.6),
@@ -114,6 +115,8 @@ ROWS = [
 ]
 
 BY_ID = {r["id"]: r for r in ROWS}
+# NIQQUD: the voice reads the bare word הקפה as "ha-kafe" (the coffee), and the speech-to-text check cannot hear the
+# difference (both are spelled the same). Rows with that word send it with niqqud in say: הַקָּפָה (hakafa, a lap).
 OLD = {}            # words in a recorded take that the video does not use (rows marked x... in TAKES)
 
 TAKES = {
@@ -122,8 +125,9 @@ TAKES = {
            "D1": ["d0", "d1", "d2", "d3", "d4"], "D2": ["d5", "d6", "d7"], "E": ["e1", "e2", "e3"]},
     "he": {"A": ["a1", "a2", "a3", "a4", "a5", "a6", "a7"], "B": ["b1", "b2", "b3", "b4", "b5", "b6"],
            "C1": ["c1", "c2", "c3", "c4", "c5"], "C2": ["c6", "c7", "c8", "c9", "c10"],
-           "D1": ["d0", "d1", "d2", "d3", "d4"], "D2": ["d5", "d6", "d7"], "E": ["e1", "e2", "e3"]},
+           "D1": ["d0", "d1", "d2", "d3", "d4"], "D2b": ["d5", "d6", "d7"], "E": ["e1", "e2", "e3"]},
 }
+# he D2b (2026-12-09) replaces take D2, re-recorded with niqqud on הקפה (see NIQQUD).
 
 # How the speech-to-text check writes a few spoken words (numbers in digits or in words, a spelling variant): the words
 # it heard -> the script words they stand for. build_timeline.py accepts only these pairs, and prints every use.
@@ -150,6 +154,7 @@ def take_text(take, lang):
 
 
 def _strip(w):
+    w = "".join(ch for ch in w if not "\u0591" <= ch <= "\u05c7")     # niqqud in say (see NIQQUD below) is not part of the cue word
     return w.strip(".,:;?!\"'()").replace("־", "-")
 
 
