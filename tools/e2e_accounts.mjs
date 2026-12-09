@@ -47,7 +47,10 @@ async function open(browser, o = {}) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push((o.name || 'page') + ' console: ' + m.text().slice(0, 200)); });
   return { context, page };
 }
-const shot = (page, name, full = false) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full });
+const shot = async (page, name, full = false) => {
+  if (full) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350); }   // a sticky top bar would be drawn where the page was scrolled to
+  return page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full });
+};
 async function fits(page, label) {
   const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
   ok(d.w <= d.v + 1, `${label}: no sideways scrolling (${d.w} > ${d.v})`);
