@@ -259,3 +259,9 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-me{background:rgba(244,199,103,.07);box-shadow:inset 0 0 0 1px rgba(244,199,103,.4)}
 .gate-me:hover{background:rgba(244,199,103,.14);box-shadow:inset 0 0 0 1px rgba(244,199,103,.8)}
 .gate-me .gp-ic{color:var(--star);background:rgba(244,199,103,.14)}
+.riki-entry .riki-face{flex:0 0 56px;inline-size:56px;block-size:56px;margin-inline:4px}
+.gate-riki{background:rgba(196,172,242,.07);box-shadow:inset 0 0 0 1px rgba(196,172,242,.4)}
+.gate-riki:hover{background:rgba(196,172,242,.14);box-shadow:inset 0 0 0 1px rgba(196,172,242,.8)}
+.gate-riki .gp-ic{color:var(--e);background:rgba(196,172,242,.14)}
+/* phones: the gate card is full width and taller than the screen, so the photo credit goes below it instead of over it */
+@media (max-width:700px){.gate-credit{position:static;margin-top:-6px}}

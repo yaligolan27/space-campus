@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ריקי · {{COURSE}}</title>
+<meta name="claude:search" content="ריקי בקורס {{COURSE}}: מלמדים סטודנטית וירטואלית את הנושא במילים שלכם. היא מתחילה עם הטעויות הנפוצות של הנושא, שואלת, רושמת במחברת ונבחנת רק ממה שרשמה. בסוף רואים מה תוקן, מה עוד חסר, ואחוז הבנה לכל נושא. דף בעברית.">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ROOT}}index.html" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
+  <h1 class="crumbs"><a href="{{COURSE_HREF}}">{{COURSE}}</a> › <strong>ריקי</strong></h1>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" href="{{COURSE_HREF}}">המסלול</a>
+  </nav>
+</header>
+<main class="wrap rk-page" id="riki"></main>
+<div id="tip" role="tooltip"></div>
+<script type="application/json" id="riki-data">
+{{DATA}}
+</script>
+<script>
+{{ENGINE}}
+</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

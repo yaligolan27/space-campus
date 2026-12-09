@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from assemble import assemble  # noqa: E402
+from riki import build_riki  # noqa: E402
 
 SITE = ROOT / "site"
 ENGINE = ROOT / "engine"
@@ -84,6 +85,8 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     if 0 <= i < len(built_slugs) - 1:
         n = by_slug[built_slugs[i + 1]]
         nav["next"] = {"href": f"../{n['slug']}/index.html", "title": f"פרק {n['n']} · {n['title']}"}
+    if (ROOT / "courses" / cid / "riki.json").exists():
+        nav["riki"] = {"href": "../riki/index.html"}   # "teach Riki" card after each topic quiz (engine wireRiki)
     meta["nav"] = nav
 
     content_files = ordered_content(ch / "content")
@@ -251,6 +254,8 @@ def build_course(course: dict, only: str = None):
             part["exam"] = dict(part["exam"], **build_part_exam(course, part, chapters, pools))
         cdata["parts"].append(part)
     cdata["chapters"] = chapters
+    if (ROOT / "courses" / cid / "riki.json").exists():
+        cdata["riki"] = "riki/index.html"   # course page shows the "teach Riki" entry card
     if (ROOT / "courses" / cid / "videos").is_dir():
         (out / "videos").mkdir(exist_ok=True)
         for f in (ROOT / "courses" / cid / "videos").iterdir():
@@ -266,6 +271,7 @@ def build_course(course: dict, only: str = None):
     build_map(course, chapters, maps)
     build_practice(course)
     build_me(course, cdata, mes)
+    build_riki(course, chapters, ROOT, SITE, fill, read, js_json, ENGINE, CAMPUS)   # site/<course>/riki/ (tools/riki.py)
     return cdata
 
 

@@ -153,6 +153,15 @@
       el('span', { class: 'me-t' }, [el('b', {}, 'ההתקדמות שלי'), el('span', {}, 'מה כבר קראת, אילו נושאים סיימת, ציונים במבחנים ורמת ההבנה בכל נושא.')]),
       el('span', { class: 'rc-go', 'aria-hidden': 'true' }, '▶')]));
 
+    /* teach Riki entry (campus/riki.js): learning by teaching a virtual student */
+    if (C.riki) {
+      var rk = (raw.get('campus:course:' + C.id + ':riki', null) || {}).topics || {}, rkN = Object.keys(rk).filter(function (k) { return rk[k].proven; }).length;
+      root.appendChild(el('a', { class: 'card map-entry riki-entry', href: C.riki }, [
+        el('span', { class: 'riki-face', 'aria-hidden': 'true', html: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#0b1226" stroke="rgba(244,199,103,.55)"/><path d="M14 41Q12 14 32 13Q52 14 50 41L51 53H13Z" fill="#1d2a52"/><ellipse cx="32" cy="35" rx="14" ry="16" fill="#f3d2b5"/><path d="M17 31Q18 15 32 15Q46 16 47 31Q42 22 33 21Q24 21 17 31Z" fill="#1d2a52"/><circle cx="26.5" cy="35" r="2.4" fill="#3a2a1a"/><circle cx="37.5" cy="35" r="2.4" fill="#3a2a1a"/><path d="M27 43Q32 46 37 43" stroke="#b5654d" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>' }),
+        el('span', { class: 'me-t' }, [el('b', {}, 'מלמדים את ריקי'), el('span', {}, 'מסבירים לסטודנטית וירטואלית נושא שלמדתם, ורואים איפה עוד יש פערים.' + (rkN ? ' הוכחתם עד עכשיו ' + rkN + ' נושאים.' : ''))]),
+        el('span', { class: 'rc-go', 'aria-hidden': 'true' }, '▶')]));
+    }
+
     /* path */
     (C.parts || [{ title: '', chapters: C.chapters.map(function (c) { return c.slug; }) }]).forEach(function (part) {
       var list = states.filter(function (s) { return part.chapters.indexOf(s.c.slug) >= 0; }); if (!list.length) return;
