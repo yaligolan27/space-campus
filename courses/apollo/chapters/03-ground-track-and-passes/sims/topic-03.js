@@ -71,6 +71,9 @@
     var out = api.readout();
     api.note('בקנה מידה, לגובה מסלול של 420 ק"מ. המרחק נמדד על הקרקע, מהצופה עד נקודת תת-הלוויין. קו הראייה ישר, בלי שבירה באטמוספרה.');
     api.onState(function (s) { if (s.d != null) dist.set(s.d); });
+    function eg() { var k = cv.w * 0.84 / 2800; return { k: k, ox: cv.w * 0.09, ey: cv.h * 0.47 + K.RE * k, rk: (K.RE + H) * k }; }
+    var hand = api.grab(cv, [{ r: 22, at: function () { var e = eg(), g = dist.value / K.RE; return [e.ox + e.rk * Math.sin(g), e.ey - e.rk * Math.cos(g)]; },
+      set: function (x, y) { var e = eg(), g = Math.atan2(x - e.ox, e.ey - y); dist.set(K.clamp(Math.round(g * K.RE / 10) * 10, 0, 2600)); } }], { hint: 'גררו את הלוויין לאורך המסלול' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, k = w * 0.84 / 2800, ox = w * 0.09, oy = h * 0.47, Rk = K.RE * k, rk = (K.RE + H) * k, ey = oy + Rk;
       var g = dist.value / K.RE, el = K.elev(H, g), rng = K.range(H, g), vis = el >= 0, col = vis ? C.b : C.d;
@@ -95,7 +98,7 @@
       K.tag(ctx, 'צופה', ox, oy + 17, C.c, 'center', w);
       if (dist.value >= 300) K.tag(ctx, vis ? 'טווח ' + K.fmt(rng) + ' ק"מ' : 'מתחת לאופק: כדור הארץ מסתיר', ox + (sx - ox) * 0.62, oy + (sy - oy) * 0.62 + (vis ? -15 : 16), col, 'center', w);
       K.dot(ctx, px, py, 4, C.you);
-      K.sat(ctx, sx, sy, C, !vis);
+      K.sat(ctx, sx, sy, C, !vis); hand.paint(ctx);
       K.dot(ctx, ox, oy, 5, C.c);
       out.set('מרחק על הקרקע <b>' + K.fmt(dist.value) + ' ק"מ</b> · ' + (vis
         ? '<span class="c-b">זווית הגבהה</span> <b>' + K.fmt(el, 1) + '°</b> · טווח <b>' + K.fmt(rng) + ' ק"מ</b>, פי <b>' + K.fmt(rng / H, 1) + '</b> מהגובה'
@@ -113,6 +116,11 @@
     var out = api.readout();
     api.note('מבט מלמעלה על תחנה בקו רוחב 32° צפון; קנה המידה משתנה עם הלוויין. אופק חלק, בלי הרים ובלי שבירה באטמוספרה.');
     api.onState(function (s) { if (s.sat) sat.pick(s.sat); if (s.el != null) mask.set(s.el); });
+    function rOf(m) { var S = K.SATS[sat.key], l0 = K.lam(S.h, 0); return Math.min(cv.w, cv.h) * 0.42 / Math.sin(l0) * Math.sin(K.lam(S.h, m)); }
+    var hand = api.grab(cv, [{ color: C.c, at: function () { var r = rOf(mask.value); return [cv.w / 2 + r * 0.7071, cv.h / 2 - r * 0.7071]; },
+      hit: function (x, y) { return Math.abs(Math.hypot(x - cv.w / 2, y - cv.h / 2) - rOf(mask.value)); },
+      set: function (x, y) { var d = Math.hypot(x - cv.w / 2, y - cv.h / 2); mask.set(Math.round(api.nearest(function (m) { return [cv.w / 2 + rOf(m), 0]; }, 0, 30, 60, cv.w / 2 + d, 0))); } }],
+      { hint: 'גררו את העיגול הירוק פנימה או החוצה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, S = K.SATS[sat.key], l0 = K.lam(S.h, 0), lm = K.lam(S.h, mask.value), cx = w / 2, cy = h / 2;
       var R = Math.min(w, h) * 0.42 / Math.sin(l0), r0 = R * Math.sin(l0), rm = R * Math.sin(lm);
@@ -123,7 +131,7 @@
       ctx.beginPath(); ctx.arc(cx, cy, rm, 0, 7); ctx.fillStyle = C.c + '30'; ctx.fill(); ctx.strokeStyle = C.c; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, r0, 0, 7); ctx.strokeStyle = C.d; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.stroke();
       ctx.restore();
-      K.dot(ctx, cx, cy, 5, C.c);
+      K.dot(ctx, cx, cy, 5, C.c); hand.paint(ctx, C.c);
       K.tag(ctx, 'תחנת קרקע', cx, cy + 18, C.c, 'center', w);
       K.tag(ctx, 'האופק: 0°', cx, cy - r0 - 13, C.d, 'center', w);
       if (mask.value > 0 && r0 - rm > 26) K.tag(ctx, 'הגבהה ' + mask.value + '°', cx, cy - rm + 14, C.c, 'center', w);
@@ -143,6 +151,9 @@
     api.note('התחום מחושב להגבהה מינימלית של 5°. על הכדור, המבט הוא מנקודה שנמצאת בדיוק מעל התחנה. ב-3D אפשר לסובב את הכדור ולראות את העיגול מכל צד.');
     var V = window.ApolloView.add(api, cv);
     api.onState(function (s) { if (s.sat) sat.pick(s.sat); if (s.lat != null) lat.set(s.lat); });
+    var hand = api.grab(cv, [{ color: C.c, off: function () { return V.is3d || K.duoV(cv, V).full; },
+      at: function () { var d = K.duoV(cv, V); return [d.mx + (LON + 180) / 360 * d.mw, d.my + (90 - lat.value) / 180 * d.mh]; },
+      set: function (x, y) { var d = K.duoV(cv, V); lat.set(K.clamp(Math.round(90 - (y - d.my) / d.mh * 180), 0, 85)); } }], { hint: 'גררו את התחנה במפה צפונה או דרומה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duoV(cv, V), S = K.SATS[sat.key], lam = K.lam(S.h, MASK_DEFAULT), la = lat.value;
       ctx.clearRect(0, 0, w, h);
@@ -156,7 +167,7 @@
       }
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.cap(la, LON, lam, C.c + '3c', C.c, 2.5);
-      M.dot(la, LON, 4.5, C.c);
+      M.dot(la, LON, 4.5, C.c); hand.paint(ctx, C.c);
       var G = K.globe(ctx, d.gx, d.gy, d.gr, C, { lat0: la, lon0: LON }), r = d.gr * Math.sin(lam);
       ctx.save(); ctx.beginPath(); ctx.arc(d.gx, d.gy, r, 0, 7); ctx.fillStyle = C.c + '3c'; ctx.fill(); ctx.strokeStyle = C.c; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
       K.dot(ctx, G.cx, G.cy, 4.5, C.c);

@@ -95,6 +95,10 @@
     var out = api.readout(), say = quiet(out);
     api.note('כדור הארץ והמסלול בקנה מידה. חצי הציר הראשי קבוע, 26,562 ק"מ, ולכן הקפה נמשכת כ-12 שעות בכל אקסצנטריות. הזמן מואץ: כשעה בכל שנייה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); if (s.run != null) tg.set(s.run); if (s.M != null) tAnim = s.M / 360 * LAP; });
+    function geo() { var e = ecc.value, A = Math.min((cv.w - 190) / 2, (cv.h - 50) / 2); return { e: e, A: A, B: A * Math.sqrt(1 - e * e), cx: cv.w / 2, cy: cv.h / 2 }; }
+    var hand = api.grab(cv, [{ at: function () { var g = geo(), E = kepE(TWO_PI * ((tAnim / LAP) % 1), g.e); return [g.cx + g.A * Math.cos(E), g.cy - g.B * Math.sin(E)]; },
+      start: function () { if (run) tg.set(false); },
+      set: function (x, y) { var g = geo(), E = Math.atan2((g.cy - y) / g.B, (x - g.cx) / g.A), M = E - g.e * Math.sin(E); tAnim = ((M / TWO_PI) % 1 + 1) % 1 * LAP; } }], { hint: 'גררו את הלוויין לאורך המסלול' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, i, p;
       var A = Math.min((w - 190) / 2, (h - 50) / 2), k = A / a, B = A * Math.sqrt(1 - e * e), cx = w / 2, cy = h / 2, fx = cx + A * e;   // fx: Earth's centre (the focus)
@@ -117,7 +121,7 @@
       var tx = -A * Math.sin(E), ty = -B * Math.cos(E), tl = Math.sqrt(tx * tx + ty * ty) || 1;
       seg(ctx, fx, cy, p[0], p[1], C.you, 1.5);
       arrow(ctx, p[0], p[1], p[0] + tx / tl * v * 9, p[1] + ty / tl * v * 9, C.b, 3.5);
-      dot(ctx, p[0], p[1], 6, C.you);
+      dot(ctx, p[0], p[1], 6, C.you); hand.paint(ctx);
       text(ctx, 'מהירות עכשיו', 14, 20, C.muted, SMALL, 'left', true);
       text(ctx, v.toFixed(2), 14, 42, C.b, NUM, 'left'); text(ctx, 'ק"מ/ש', 58, 42, C.muted, SMALL, 'left', true);
       /* readout: depends on the slider only, not on the moving satellite */
@@ -147,6 +151,14 @@
     var curve = []; for (i = 0; i <= 240; i++) curve.push(at(TH * i / 240));
     /* the stretch of time spent above 20,000 km */
     var Ehi = Math.acos((1 - (R_EARTH + 20000) / a) / e), tHi = (Ehi - e * Math.sin(Ehi)) / TWO_PI * TH;
+    var L = null;                                          // last drawn geometry: scene and graph
+    function setT(th) { if (run) tg.set(false); tNow = Math.max(0, Math.min(11.96, Math.round(th * 50) / 50)); ts.set(tNow); }
+    var hand = api.grab(cv, [
+      { at: function () { if (!L) return null; var E = at(tNow).E; return [L.cx + L.A * Math.cos(E), L.cy - L.B * Math.sin(E)]; },
+        set: function (x, y) { var E = Math.atan2((L.cy - y) / L.B, (x - L.cx) / L.A), M = E - e * Math.sin(E); setT(((M / TWO_PI) % 1 + 1) % 1 * TH); } },
+      { color: C.b, at: function () { if (!L) return null; return [L.g.X(tNow), L.g.Y(at(tNow).v)]; },
+        set: function (x) { setT((x - L.box.x) / L.box.w * 12); } }
+    ], { hint: 'גררו את הלוויין, או את הנקודה בגרף' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, s = at(tNow), stack = w < 520, p;
       var sw = stack ? w : w * 0.42, sh = stack ? h * 0.44 : h;                                   // the scene's share of the canvas
@@ -176,6 +188,7 @@
       seg(ctx, lx + 96, ly + 20, lx + 120, ly + 20, C.a, 2, [5, 4]); text(ctx, 'מהירות מעגלית במרחק הזה', lx + 90, ly + 20, C.a, SMALL, 'right', true);
       seg(ctx, g.X(tNow), box.y, g.X(tNow), box.y + box.h, C.you + '99', 1.2);
       dot(ctx, g.X(tNow), g.Y(s.vc), 4.5, C.a); dot(ctx, g.X(tNow), g.Y(s.v), 5.5, C.b);
+      L = { cx: cx, cy: cy, A: A, B: B, g: g, box: box }; hand.paint(ctx);
       /* --- readout --- */
       var where = tNow < 0.03 ? 'הוא בפריגיאה, במהירות הגבוהה ביותר שלו.' : Math.abs(tNow - TH / 2) < 0.03 ? 'הוא באפוגיאה, במהירות הנמוכה ביותר שלו.' : tNow < TH / 2 ? 'הוא מתרחק ומאט.' : 'הוא מתקרב ומאיץ.';
       out.set('<b>' + tNow.toFixed(2) + ' שעות</b> אחרי הפריגיאה: גובה <b>' + fmt(s.r - R_EARTH) + ' ק"מ</b>, מהירות <span class="c-b">v</span> של <b>' + s.v.toFixed(2) + ' ק"מ/ש</b>. <span class="c-a">המהירות המעגלית</span> במרחק הזה: <b>' + s.vc.toFixed(2) + ' ק"מ/ש</b>. הלוויין ' + (Math.abs(s.v - s.vc) < 0.012 ? 'נע במהירות שווה לה, אבל בכיוון אחר' : s.v > s.vc ? 'מהיר ממנה' : 'איטי ממנה') + ', ו' + where);
@@ -194,7 +207,15 @@
     var out = api.readout();
     api.note('המסלולים מעגליים, וכדור הארץ והמסלול בקנה מידה. הזמן מואץ: שעה נמשכת על המסך 0.6 שנייה.');
     api.onState(function (s) { if (s.a != null) sa.set(s.a); });
-    var T_ISS = period(A_ISS);
+    var T_ISS = period(A_ISS), L = null;
+    function setA(v) { sa.set(Math.max(6600, Math.min(45000, Math.round(v / 10) * 10))); }
+    var hand = api.grab(cv, [
+      { at: function () { return L ? [L.cx + sa.value * L.k * Math.cos(ang), L.cy - sa.value * L.k * Math.sin(ang)] : null; },
+        hit: function (x, y) { return L ? Math.abs(Math.hypot(x - L.cx, y - L.cy) - sa.value * L.k) : 1e9; },
+        set: function (x, y) { setA(Math.hypot(x - L.cx, y - L.cy) / L.k); } },
+      { color: C.you, at: function () { return L ? [L.g.X(sa.value / 1000), L.g.Y(period(sa.value) / 3600)] : null; },
+        set: function (x) { setA((x - L.box.x) / L.box.w * 45000); } }
+    ], { hint: 'גררו את המסלול, או את הנקודה על העקומה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, a = sa.value, T = period(a), stack = w < 520;
       var sw = stack ? w : w * 0.42, sh = stack ? h * 0.44 : h;
@@ -226,6 +247,7 @@
       seg(ctx, mx, my, mx, box.y + box.h, C.you + '88', 1.2, [3, 4]); seg(ctx, mx, my, box.x, my, C.you + '88', 1.2, [3, 4]);
       dot(ctx, mx, my, 6, C.you);
       /* --- readout --- */
+      L = { cx: cx, cy: cy, k: k, g: g, box: box }; hand.paint(ctx);
       var p = a / A_ISS, q = T / T_ISS;
       out.set('חצי ציר ראשי <span class="c-a">a</span> של <b>' + fmt(a) + ' ק"מ</b>, כלומר מסלול מעגלי בגובה <b>' + fmt(altOf(a)) + ' ק"מ</b>. זמן מחזור: <b>' + fmtT(T) + '</b>, במהירות <b>' + Math.sqrt(MU / a).toFixed(2) + ' ק"מ/ש</b>. ' +
         (Math.abs(p - 1) < 0.004 ? 'זה המסלול של תחנת החלל.' : 'לעומת תחנת החלל המסלול ' + (p > 1 ? 'גדול' : 'קטן') + ' <b>פי ' + fmt(p > 1 ? p : 1 / p, 2) + '</b>, וההקפה ' + (p > 1 ? 'ארוכה' : 'קצרה') + ' <b>פי ' + fmt(q > 1 ? q : 1 / q, 2) + '</b>: היחס הראשון בחזקת 1.5.'));

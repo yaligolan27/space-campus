@@ -35,6 +35,13 @@
     var out = api.readout();
     api.note('החתך בקנה מידה: גובה 786 ק"מ, כמו לוויין הצילום Sentinel-2. כדור הארץ מצויר ככדור מושלם.');
     api.onState(function (s) { if (s.eta != null) eta.set(s.eta); });
+    function target(d) {                                                       // screen point of the observer for an angle from the nadir of d degrees
+      var k = Math.min(cv.w / 3300, (cv.h - 120) / (H_S2 + 160)), cx = cv.w / 2, Rk = K.RE * k, ey = 46 + H_S2 * k + Rk, ae = Math.abs(d) * D2R;
+      var L = (Math.PI / 2 - ae - Math.acos(K.clamp(Math.sin(ae) / Math.sin(RHO), -1, 1))) * (d < 0 ? -1 : 1);
+      return [cx + Rk * Math.sin(L), ey - Rk * Math.cos(L)];
+    }
+    var hand = api.grab(cv, [{ color: C.c, at: function () { return target(eta.value); }, set: function (x, y) { eta.set(Math.round(api.nearest(target, -55, 55, 110, x, y))); } }],
+      { hint: 'גררו את הצופה על פני כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h;
       ctx.clearRect(0, 0, w, h);
@@ -64,7 +71,7 @@
       /* the observer at the target and their zenith */
       var ox = near ? tx + 8 : tx, zx = ox + 84 * Math.sin(L), zy = ty - 84 * Math.cos(L);
       K.arrow(ctx, ox, ty - 4, zx, zy, C.c, 3);
-      K.dot(ctx, tx, ty, 5, C.c);
+      K.dot(ctx, tx, ty, 5, C.c); hand.paint(ctx);
       K.tag(ctx, 'הזניט של הצופה', zx + sgn * 10, zy + 8, C.c, sgn > 0 ? 'left' : 'right', w);
       K.tag(ctx, 'צופה', tx + sgn * 2, ty + 17, C.c, sgn > 0 ? 'left' : 'right', w);
       /* the sub-satellite point and the satellite */

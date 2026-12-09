@@ -103,6 +103,7 @@
   function spin(api, cv, yawS) {
     var x0 = 0, y0 = 0;
     api.drag(cv, {
+      low: true,                                                   // handles on the picture (api.grab) win
       start: function (x) { x0 = x; y0 = yawS.value; return true; },
       move: function (x) { var v = y0 + (x - x0) * 0.5; v = ((v + 180) % 360 + 360) % 360 - 180; yawS.set(Math.round(v)); }
     });
@@ -151,6 +152,13 @@
     api.note('כדור הארץ והמסלול בקנה מידה: מסלול מסוג מולניה, עם אינקלינציה של 63.4° ואקסצנטריות 0.74. הזמן מואץ. אפשר לגרור את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.w != null) wS.set(s.w); if (s.yaw != null) yaw.set(s.yaw); });
     spin(api, cv, yaw);
+    function vw() { return mkView(cv, yaw.value, 0.38, 16.6, 16, 0); }
+    function peri(d) { return api.project(pos(a * (1 - e), inc, Om, d * DEG), vw()); }
+    function apo(d) { return api.project(pos(a * (1 + e), inc, Om, d * DEG + Math.PI), vw()); }
+    var hand = api.grab(cv, [
+      { color: C.d, at: function () { var q = peri(wS.value); return [q.x, q.y]; }, set: function (x, y) { wS.set(Math.round(api.nearest(peri, 0, 360, 180, x, y)) % 360); } },
+      { color: C.e, at: function () { var q = apo(wS.value); return [q.x, q.y]; }, set: function (x, y) { wS.set(Math.round(api.nearest(apo, 0, 360, 180, x, y)) % 360); } }
+    ], { hint: 'גררו את הפריגיאה או את האפוגיאה לאורך המסלול' });
     function draw() {
       var ctx = cv.ctx, view = mkView(cv, yaw.value, 0.38, 16.6, 16, 0), w = wS.value * DEG;
       var nu = nuOfE(kepE(TWO_PI * tAnim / 12, e), e), rp = a * (1 - e), ra = a * (1 + e);
@@ -171,6 +179,7 @@
       tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 18, true); tag(ctx, api, view, A, 'אפוגיאה', C.e, SMALL, 18, true);
       tag(ctx, api, view, N, 'צומת עולה', C.b, SMALL, 18, true, together ? 17 : 0);
       if (wS.value > 25) tag(ctx, api, view, pos(1.75, inc, Om, w / 2), 'ω', C.d, SYM, 12);
+      hand.paint(ctx);
       var lat = Math.asin(Math.sin(inc) * Math.sin(w)) / DEG, al = Math.abs(lat);
       var where = al < 0.5 ? 'הפריגיאה והאפוגיאה נמצאות שתיהן מעל קו המשווה.' :
         'ה<span class="c-d">פריגיאה</span> נמצאת מעל קו רוחב <b>' + al.toFixed(1) + '°</b> ' + (lat > 0 ? 'צפון' : 'דרום') + ', וה<span class="c-e">אפוגיאה</span> מעל קו רוחב <b>' + al.toFixed(1) + '°</b> ' + (lat > 0 ? 'דרום' : 'צפון') + '.';
@@ -192,6 +201,14 @@
     var out = api.readout();
     api.note('לא בקנה מידה: כדור הארץ מוקטן. הזמן נמדד באחוזים מזמן המחזור. הנקודות האפורות מסמנות את מקום הלוויין ב-12 רגעים במרווחי זמן שווים.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); if (s.f != null) { tg.set(false); fs.set(s.f); } });
+    function geo() { var e = ecc.value, A = Math.min((cv.w - 200) / 2, (cv.h - 60) / 2); return { e: e, A: A, B: A * Math.sqrt(1 - e * e), cx: cv.w / 2, cy: cv.h / 2 }; }
+    var hand = api.grab(cv, [{ at: function () { var g = geo(), E = kepE(TWO_PI * f / 100, g.e); return [g.cx + g.A * Math.cos(E), g.cy - g.B * Math.sin(E)]; },
+      start: function () { if (run) tg.set(false); },
+      set: function (x, y) {
+        var g = geo(), E = Math.atan2((g.cy - y) / Math.max(g.B, 1), (x - g.cx) / g.A), M = E - g.e * Math.sin(E), nf = ((M / TWO_PI) % 1 + 1) % 1 * 100;
+        if (f > 90 && nf < 10) nf = 100; else if (f < 10 && nf > 90) nf = 0;               // stop at the perigee instead of jumping round
+        f = Math.round(nf * 2) / 2; syncing = true; fs.set(f); syncing = false;
+      } }], { hint: 'גררו את הלוויין לאורך המסלול' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, A = Math.min((w - 200) / 2, (h - 60) / 2), B = A * Math.sqrt(1 - e * e), cx = w / 2, cy = h / 2, fx = cx + A * e;
       var M = TWO_PI * f / 100, E = kepE(M, e), nu = nuOfE(E, e), k, Ek, p = [cx + A * Math.cos(E), cy - B * Math.sin(E)];
@@ -209,7 +226,7 @@
       seg(ctx, fx, cy, p[0], p[1], C.you, 2.2);
       if (nu > 0.02) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, cy, 48, 0, -nu, true); ctx.stroke(); ctx.restore(); }
       earth(ctx, fx, cy, 9, C);
-      dot(ctx, p[0], p[1], 6.5, C.you);
+      dot(ctx, p[0], p[1], 6.5, C.you); hand.paint(ctx);
       if (M > 0.3) text(ctx, 'M', fx + 17 * Math.cos(M / 2), cy - 17 * Math.sin(M / 2), C.e, SYM);
       if (nu > 0.3) text(ctx, 'ν', fx + 64 * Math.cos(nu / 2), cy - 64 * Math.sin(nu / 2), C.you, SYM);
       var Md = 360 * f / 100, nd = f >= 100 ? 360 : nu / DEG;
@@ -241,12 +258,26 @@
     });
     (function () {                                        // drag to turn the view
       var x0 = 0, y0 = 0;
-      api.drag(cv, { start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; } });
+      api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; } });
     })();
     function eff() {                                      // the elements actually drawn: e is capped so that the perigee stays above 200 km
       var a = aS.value, eMax = Math.max(0, 1 - (R_EARTH + 200) / a), e = Math.min(eS.value, eMax);
       return { a: a, e: e, capped: eS.value > eMax + 1e-9 };
     }
+    /* Handles: the ascending node (sets Ω), the perigee (sets ω) and the satellite (sets ν), each moved along its own circle. */
+    function V6() { var el = eff(), a = el.a / R_EARTH, e = el.e, S = Math.max(a * (1 + e) * 1.12, 2.3); return { a: a, e: e, i: iS.value * DEG, Om: OS.value * DEG, w: wS.value * DEG, nu: nS.value * DEG, view: mkView(cv, yawDeg, 0.42, 2 * S, 2 * S * 0.86, 0) }; }
+    function xy(p, v) { var q = api.project(p, v.view); return [q.x, q.y]; }
+    var hand = api.grab(cv, [
+      { color: C.b, off: function () { return iS.value < 0.5 || iS.value > 179.5; },
+        at: function () { var v = V6(); return xy(pos(rOf(v.a, v.e, -v.w), v.i, v.Om, 0), v); },
+        set: function (x, y) { var v = V6(); OS.set(Math.round(api.nearest(function (d) { return api.project(pos(rOf(v.a, v.e, -v.w), v.i, d * DEG, 0), v.view); }, 0, 360, 180, x, y)) % 360); } },
+      { color: C.d, off: function () { return eff().e < 0.005; },
+        at: function () { var v = V6(); return xy(pos(v.a * (1 - v.e), v.i, v.Om, v.w), v); },
+        set: function (x, y) { var v = V6(); wS.set(Math.round(api.nearest(function (d) { return api.project(pos(v.a * (1 - v.e), v.i, v.Om, d * DEG), v.view); }, 0, 360, 180, x, y)) % 360); } },
+      { color: C.you, start: function () { if (run) tg.set(false); },
+        at: function () { var v = V6(); return xy(pos(rOf(v.a, v.e, v.nu), v.i, v.Om, v.w + v.nu), v); },
+        set: function (x, y) { var v = V6(); nS.set(Math.round(api.nearest(function (d) { return api.project(pos(rOf(v.a, v.e, d * DEG), v.i, v.Om, v.w + d * DEG), v.view); }, 0, 360, 180, x, y)) % 360); } }
+    ], { hint: 'גררו את הצומת, את הפריגיאה או את הלוויין' });
     function draw() {
       var ctx = cv.ctx, el = eff(), a = el.a / R_EARTH, e = el.e, inc = iS.value * DEG, Om = OS.value * DEG, w = wS.value * DEG, nu = nS.value * DEG;
       var ra = a * (1 + e), rp = a * (1 - e), S = Math.max(ra * 1.12, 2.3), view = mkView(cv, yawDeg, 0.42, 2 * S, 2 * S * 0.86, 0);
@@ -279,6 +310,7 @@
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
       var st = api.project([RD * 0.97, 0, 0], view); star(ctx, st.x, st.y, 9, C.text);
+      hand.paint(ctx);
       if (!eq && OS.value > 25) tag(ctx, api, view, [r1 * Math.cos(Om / 2), r1 * Math.sin(Om / 2), 0], 'Ω', C.b, SYM, 11);
       if (!circ && !eq && wS.value > 25) tag(ctx, api, view, pos(r2, inc, Om, w / 2), 'ω', C.d, SYM, 11);
       if (!circ && nS.value > 25) tag(ctx, api, view, pos(r3, inc, Om, w + nu / 2), 'ν', C.you, SYM, 11);
@@ -324,18 +356,14 @@
       return Math.max(k0 / 3, Math.min(k0, (cv.w / 2 - 16) / mx, (cv.h / 2 - 12) / my));
     }
     function geo() { var k = kHold || fit(orbit()); return { k: k, ox: cv.w / 2, oy: cv.h / 2, sx: cv.w / 2 + R0 * k, sy: cv.h / 2 }; }
-    api.drag(cv, {
-      start: function (x, y) {
-        var g = geo(), s = sS.value, a = gS.value * DEG, tx = g.sx + s * Math.sin(a) * PXV, ty = g.sy - s * Math.cos(a) * PXV;
-        if (Math.abs(x - tx) < 44 && Math.abs(y - ty) < 44) { kHold = g.k; return true; }
-        return false;
-      },
-      move: function (x, y) {
+    var hand = api.grab(cv, [{ r: 26, color: C.b,
+      at: function () { var g = geo(), s = sS.value, a = gS.value * DEG; return [g.sx + s * Math.sin(a) * PXV, g.sy - s * Math.cos(a) * PXV]; },
+      start: function () { kHold = geo().k; },
+      set: function (x, y) {
         var g = geo(), vx = (x - g.sx) / PXV, vy = (g.sy - y) / PXV, s = Math.sqrt(vx * vx + vy * vy), a = Math.atan2(vx, Math.max(vy, 0.01)) / DEG;
         sS.set(Math.max(2, Math.min(11, Math.round(s * 100) / 100))); gS.set(Math.max(-75, Math.min(75, Math.round(a))));
       },
-      end: function () { kHold = null; draw(); }
-    });
+      end: function () { kHold = null; draw(); } }], { hint: 'גררו את ראש החץ' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, o = orbit(), g = geo(), k = g.k, s = sS.value, vx = o.vx, vy = o.vy;
       var e = o.e, wp = o.wp, p = o.p, open = o.open, a = o.a, rp = o.rp, ra = o.ra, hit = rp < R_EARTH + H_ATM;
@@ -359,7 +387,7 @@
       arrow(ctx, g.ox, g.oy, g.sx - 7, g.sy, C.a, 3); text(ctx, 'r', (g.ox + g.sx) / 2, g.sy + 16, C.a, SYM);
       arrow(ctx, g.sx, g.sy, g.sx + vx * PXV, g.sy - vy * PXV, C.b, 3.5); text(ctx, 'v', g.sx + vx * PXV + 22, g.sy - vy * PXV - 2, C.b, SYM);
       ring(ctx, g.sx + vx * PXV, g.sy - vy * PXV, 10, C.b + '88', 1.2);
-      dot(ctx, g.sx, g.sy, 6.5, C.you);
+      dot(ctx, g.sx, g.sy, 6.5, C.you); hand.paint(ctx);
       /* readout */
       var head = 'מיקום <span class="c-a">r</span>: <b>8,000 ק"מ</b> ממרכז כדור הארץ. מהירות <span class="c-b">v</span>: <b>' + s.toFixed(2) + ' ק"מ/ש</b>, בכיוון <b>' + gS.value.toFixed(0) + '°</b> מהאופקי. ';
       if (open) out.set(head + 'במהירות הזאת המסלול פתוח: הלוויין עוזב את כדור הארץ ולא חוזר. מהירות המילוט במרחק הזה היא <b>' + (VC * Math.SQRT2).toFixed(2) + ' ק"מ/ש</b>.');

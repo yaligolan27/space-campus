@@ -100,13 +100,99 @@ window.Campus = (function () {
       note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
       /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
       loop: function (fn) { rec.loops.push(fn); },
-      /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas. */
+      /* handlers: start(x,y) -> truthy to begin a drag, move(x,y), end(). Coordinates are CSS pixels inside the canvas.
+         h.low = true: the drag only gets presses that nothing else on this canvas took (rotate or scrub the whole picture,
+         while api.grab handles on the same canvas still win, whichever was set up first). */
       drag: function (cv, h) {
         var active = false;
         function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-        cv.el.addEventListener('pointerdown', function (e) { var p = pos(e); if (!h.start || h.start(p[0], p[1])) { active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); } });
+        function down(e) {
+          if (e.target !== cv.el || e._simTaken || (e.button && e.button !== 0)) return;
+          var p = pos(e); cv._touch = e.pointerType === 'touch';
+          if (!h.start || h.start(p[0], p[1])) { e._simTaken = true; active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); }
+        }
+        (h.low ? stage : cv.el).addEventListener('pointerdown', down);
         cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
         ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+      },
+      /* Things the learner can pick up and move on the canvas. list = [{ at() -> [x, y] or null (where it is now, CSS px),
+         set(x, y) (move it: usually calls slider.set so the slider and the readout follow), r (grab radius, default 18),
+         optional hit(x, y) -> distance (for a handle that is a line or a ring rather than a point), off() -> true to hide it }].
+         o = { hint: 'גררו את הלוויין' } shows a small pill until the first drag. The canvas shows a hand over a handle.
+         Returns { paint(ctx, color) } that draws a soft ring around each handle (call it at the end of the draw),
+         and { held } = the handle being dragged, or null. */
+      grab: function (cv, list, o) {
+        o = o || {};
+        var ctl = { held: null, used: false, hover: null };
+        stage.classList.add('grab-stage');
+        var hint = o.hint ? el('div', { class: 'grab-hint', 'aria-hidden': 'true' }, '✋ ' + o.hint) : null;
+        if (hint) stage.appendChild(hint);
+        function pick(x, y, extra) {
+          var best = null, bd = 1e9;
+          list.forEach(function (hd) {
+            if (hd.off && hd.off()) return;
+            var p = hd.at(); if (!p) return;
+            var d = hd.hit ? hd.hit(x, y) : Math.hypot(x - p[0], y - p[1]), lim = (hd.r || 18) + (extra || 0);
+            if (d < lim && d < bd) { bd = d; best = hd; }
+          });
+          return best;
+        }
+        api.drag(cv, {
+          start: function (x, y) {
+            var hd = pick(x, y, cv._touch ? 12 : 0); if (!hd) return false;
+            ctl.held = hd; ctl.used = true; stage.classList.add('grab-held', 'grab-used');
+            var p = hd.at(); hd._dx = hd.hit ? 0 : p[0] - x; hd._dy = hd.hit ? 0 : p[1] - y; if (hd.start) hd.start();
+            return true;
+          },
+          move: function (x, y) { if (ctl.held) ctl.held.set(x + ctl.held._dx, y + ctl.held._dy); },
+          end: function () { if (ctl.held && ctl.held.end) ctl.held.end(); ctl.held = null; stage.classList.remove('grab-held'); }
+        });
+        cv.el.addEventListener('pointermove', function (e) {
+          if (ctl.held || e.pointerType === 'touch') return;
+          var r = cv.el.getBoundingClientRect(), hd = pick(e.clientX - r.left, e.clientY - r.top);
+          if (hd !== ctl.hover) { ctl.hover = hd; cv.el.classList.toggle('grab-over', !!hd); if (redraw) redraw(); }
+        });
+        cv.el.addEventListener('pointerleave', function () { if (ctl.hover) { ctl.hover = null; cv.el.classList.remove('grab-over'); if (redraw) redraw(); } });
+        ctl.paint = function (ctx, color) {
+          list.forEach(function (hd) {
+            if (hd.off && hd.off()) return;
+            var p = hd.at(); if (!p) return;
+            var on = hd === ctl.held || hd === ctl.hover, r = (hd.r || 18) * (on ? 0.95 : 0.8);
+            ctx.save(); ctx.strokeStyle = hd.color || color || colors.star || '#f4c767'; ctx.lineWidth = on ? 2 : 1.4;
+            ctx.globalAlpha = on ? 0.95 : (ctl.used ? 0.35 : 0.7); ctx.setLineDash(on ? [] : [3, 4]);
+            ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke(); ctx.restore();
+          });
+        };
+        return ctl;
+      },
+      /* For handles on a 3D picture: the value p in [lo, hi] (n steps, then refined) whose screen point fn(p) -> [x, y] or
+         {x, y} lands nearest to (x, y). Lets a handle follow the pointer without inverting the projection by hand. */
+      nearest: function (fn, lo, hi, n, x, y) {
+        function d(p) { var q = fn(p), qx = q.x != null ? q.x : q[0], qy = q.y != null ? q.y : q[1]; return (qx - x) * (qx - x) + (qy - y) * (qy - y); }
+        var best = lo, bd = Infinity, i, p, step = (hi - lo) / (n || 120);
+        for (i = 0; i <= (n || 120); i++) { p = lo + i * step; var v = d(p); if (v < bd) { bd = v; best = p; } }
+        for (i = 0; i < 20; i++) { step /= 2; [best - step, best + step].forEach(function (q) { if (q >= lo && q <= hi) { var v = d(q); if (v < bd) { bd = v; best = q; } } }); }
+        return best;
+      },
+      /* Drag anywhere on the empty part of the canvas to move a slider: sideways (axis 'x', default) or up and down ('y').
+         per = slider units per pixel (negative flips the direction). wrap: [min, max] makes the value go round (angles).
+         The slider is still there and stays in step. */
+      scrub: function (cv, sl, o) {
+        o = o || {};
+        var x0 = 0, y0 = 0, v0 = 0, per = o.per || 1, ax = o.axis || 'x';
+        stage.classList.add('scrub-stage', ax === 'y' ? 'scrub-y' : 'scrub-x');
+        if (o.hint) stage.appendChild(el('div', { class: 'grab-hint scrub-hint', 'aria-hidden': 'true' }, (ax === 'y' ? '↕ ' : '↔ ') + o.hint));
+        api.drag(cv, {
+          low: true,
+          start: function (x, y) { x0 = x; y0 = y; v0 = sl.value; stage.classList.add('grab-held', 'scrub-used'); return true; },
+          move: function (x, y) {
+            var v = v0 + ((ax === 'y' ? y - y0 : x - x0) * per);
+            if (o.wrap) { var a = o.wrap[0], b = o.wrap[1]; v = ((v - a) % (b - a) + (b - a)) % (b - a) + a; }
+            else if (o.min != null || o.max != null) v = Math.max(o.min == null ? -Infinity : o.min, Math.min(o.max == null ? Infinity : o.max, v));
+            sl.set(v);
+          },
+          end: function () { stage.classList.remove('grab-held'); }
+        });
       },
       /* Drag-to-rotate for a 3D picture: horizontal drag turns it, vertical drag tilts it. Returns a live state
          { yaw, pitch } in degrees (offsets the picture adds to its own view), touched (true once the learner has turned it:
@@ -122,6 +208,7 @@ window.Campus = (function () {
         cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
         function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
         api.drag(cv, {
+          low: true,
           start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
           move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
           end: function () { stage.classList.remove('orbit-held'); }

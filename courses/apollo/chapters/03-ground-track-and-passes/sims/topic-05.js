@@ -67,6 +67,9 @@
     api.note('בקנה מידה, ולכן כדור הארץ מתכווץ בציור כשהגובה עולה. השמש נמצאת במישור המסלול: זה המצב שבו הלילה הלווייני ארוך ביותר. הצל מצויר כגליל ישר, בלי חצי-צל.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); if (s.th != null) th = s.th * D2R; });
     api.loop(function (dt) { if (run) { th = (th + dt * 2 * Math.PI / 14) % (2 * Math.PI); api.redraw(); } });
+    function og() { return { cx: cv.w * 0.47, cy: cv.h / 2, rk: Math.min(cv.h / 2 - 24, cv.w * 0.3) }; }
+    var hand = api.grab(cv, [{ r: 22, at: function () { var g = og(); return [g.cx + g.rk * Math.cos(th), g.cy + g.rk * Math.sin(th)]; }, start: function () { if (run) tg.set(false); },
+      set: function (x, y) { var g = og(); th = (Math.atan2(y - g.cy, x - g.cx) + 2 * Math.PI) % (2 * Math.PI); } }], { hint: 'גררו את הלוויין אל הצל ומחוצה לו' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, H = alt.h, r = K.rad(H), T = K.period(H), a = Math.asin(K.RE / r), f = a / Math.PI;
       var rk = Math.min(h / 2 - 24, w * 0.3), Rk = rk * K.RE / r, cx = w * 0.47, cy = h / 2, sgn, n, y, x1;
@@ -94,7 +97,7 @@
       K.tag(ctx, 'יום לווייני', cx - rk * 0.661 - 10, cy - rk * 0.75, C.b, 'right', w);
       K.tag(ctx, 'לילה לווייני', cx + rk + 12, cy, C.e, 'left', w);
       K.tag(ctx, 'צל כדור הארץ', w - 8, Rk > 44 ? cy + Rk - 16 : cy + Rk + 15, C.e, 'right', w);
-      K.sat(ctx, px, py, C, dark);
+      K.sat(ctx, px, py, C, dark); hand.paint(ctx);
       out.set('זמן מחזור <b>' + K.dur(T) + '</b> · <span class="c-e">לילה לווייני</span> <b>' + K.fmt(T * f / 60, 1) + ' דקות</b>, <b>' + K.fmt(100 * f, 1) +
         '%</b> מההקפה · <span class="c-b">יום לווייני</span> <b>' + K.dur(T * (1 - f)) + '</b>');
     });
@@ -112,6 +115,9 @@
     api.note('מבט מכיוון השמש, בקנה מידה. β היא הזווית בין כיוון השמש למישור המסלול. כל מה שכדור הארץ מסתיר מהשמש נמצא בצל. הצל מחושב כגליל ישר, בלי חצי-צל.');
     api.onState(function (s) { if (s.beta != null) beta.set(s.beta); if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); });
     api.loop(function (dt) { if (run) { th = (th + dt * 2 * Math.PI / 14) % (2 * Math.PI); api.redraw(); } });
+    function bg() { return { cx: cv.w / 2, cy: cv.h / 2, rk: Math.min(cv.h / 2 - 20, cv.w * 0.44) }; }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var g = bg(); return [g.cx, g.cy - g.rk * Math.sin(beta.value * D2R)]; },
+      set: function (x, y) { var g = bg(); beta.set(Math.round(Math.asin(K.clamp((g.cy - y) / g.rk, 0, 1)) * R2D * 2) / 2); } }], { hint: 'גררו את קצה המסלול למעלה או למטה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, H = alt.h, r = K.rad(H), T = K.period(H), b = beta.value * D2R, sb = Math.sin(b), cb = Math.cos(b);
       var f = K.eclipse(H, beta.value), q = K.RE / r, rk = Math.min(h / 2 - 20, w * 0.44), Rk = rk * q, cx = w / 2, cy = h / 2, N = 240;
@@ -138,7 +144,7 @@
       part(1, C.e, 3, [3, 6]);
       part(2, C.b, 3);
       var p = P(th);
-      K.sat(ctx, p.x, p.y, C, p.hid);
+      K.sat(ctx, p.x, p.y, C, p.hid); hand.paint(ctx);
       K.tag(ctx, 'מבט מכיוון השמש', 10, 16, C.muted, 'left', w);
       K.tag(ctx, 'יום לווייני', w - 10, 16, C.b, 'right', w);
       K.tag(ctx, 'לילה לווייני', w - 10, 39, C.e, 'right', w);
@@ -164,6 +170,11 @@
     api.onState(function (s) { if (s.t != null) tm.set(Math.round(s.t * 12) * 5); if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); });
     var step = K.stepper(tm, 9, null, 5);       // 45 minutes of local time per second
     api.loop(function (dt) { if (run) step(dt); });
+    function tw() { var LW = cv.w * 0.55, rr = Math.max(30, Math.min(cv.h / 2 - 34, LW / 2 - 54)), k = rr / (K.RE + H_MAX); return { cx: LW * 0.56, cy: cv.h / 2 + 2, rk: (K.RE + alt.value) * k }; }
+    var hand = api.grab(cv, [{ at: function () { var g = tw(), al = (180 + (tm.value / 60 - 12) * 15) * D2R; return [g.cx + g.rk * Math.cos(al), g.cy - g.rk * Math.sin(al)]; },
+      start: function () { if (run) tg.set(false); },
+      set: function (x, y) { var g = tw(), al = Math.atan2(g.cy - y, x - g.cx) * R2D, lt = ((al - 180) / 15 + 12 + 48) % 24; tm.set(Math.round(lt * 12) * 5 % 1440); } }],
+      { hint: 'גררו את הלוויין סביב כדור הארץ כדי לשנות את השעה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = K.RE, H = alt.value, r = R + H, LT = tm.value / 60;
       /* the observer's place on the equator: noon faces the Sun (left), and the Earth turns anticlockwise seen from the north */
@@ -198,7 +209,7 @@
       K.text(ctx, '06:00', cx, cy - rr - 17, C.muted, MONO, 'center'); K.text(ctx, '18:00', cx, cy + rr + 17, C.muted, MONO, 'center');
       var gx = cx + (R + LENS_UP) * k * ca, gy = cy - (R + LENS_UP) * k * sa, gr = LENS_KM * k;
       K.dot(ctx, cx + Rk * ca, cy - Rk * sa, 3.5, C.c);
-      K.dot(ctx, cx + rk * ca, cy - rk * sa, 3.5, dark ? C.you + '77' : C.you);
+      K.dot(ctx, cx + rk * ca, cy - rk * sa, 3.5, dark ? C.you + '77' : C.you); hand.paint(ctx);
 
       /* ---- right: the patch around the observer, magnified (same orientation) ---- */
       var lr = Math.max(24, Math.min((w * 0.4 - 16) / 2, h / 2 - 26)), lx = w * 0.6 + (w * 0.4 - 8) / 2, ly = h / 2 + 10, k2 = lr / LENS_KM;

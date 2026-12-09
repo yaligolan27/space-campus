@@ -138,6 +138,11 @@
     var out = api.readout();
     api.note('אורך החצים יחסי לגודל הכוח. המרחק נמדד בין מרכזי הלוויינים. לא בקנה מידה: הלוויינים מצוירים גדולים מכפי שהם.');
     api.onState(function (s) { if (s.m1 != null) m1.set(s.m1); if (s.m2 != null) m2.set(s.m2); if (s.d != null) d.set(s.d); });
+    function spread(x, side) { var k = cv.w * 0.6 / 30; d.set(Math.max(10, Math.min(30, Math.round(2 * side * (x - cv.w / 2) / k)))); }
+    var hand = api.grab(cv, [
+      { r: 24, color: C.a, at: function () { return [cv.w / 2 - d.value * cv.w * 0.01, cv.h * 0.5]; }, set: function (x) { spread(x, -1); } },
+      { r: 24, color: C.you, at: function () { return [cv.w / 2 + d.value * cv.w * 0.01, cv.h * 0.5]; }, set: function (x) { spread(x, 1); } }
+    ], { hint: 'גררו לוויין כדי לשנות את המרחק' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, y = h * 0.5, k = w * 0.6 / 30, xa = w / 2 - d.value * k / 2, xb = w / 2 + d.value * k / 2;
       var f = G * m1.value * 1000 * m2.value * 1000 / (d.value * d.value), f0 = G * 1e6 / 100, L = f / f0 * w * 0.055;
@@ -145,6 +150,7 @@
       ctx.clearRect(0, 0, w, h);
       line(ctx, xa, y, xb, y, C.line, 1.5, [4, 5]);
       box(ctx, xa - sa, y - sa, 2 * sa, 2 * sa, 4, C.a, null); box(ctx, xb - sb, y - sb, 2 * sb, 2 * sb, 4, C.you, null);
+      hand.paint(ctx);
       arrow(ctx, xa, y - sa - 14, xa + L, y - sa - 14, C.e, 4); text(ctx, 'F', xa - 12, y - sa - 15, C.e, F.sym);
       arrow(ctx, xb, y + sb + 14, xb - L, y + sb + 14, C.e, 4); text(ctx, 'F', xb + 12, y + sb + 13, C.e, F.sym);
       /* the distance */
@@ -175,6 +181,12 @@
     var out = api.readout();
     api.note('קנה המידה אמיתי: כדור הארץ, המרחקים והעקומה. החישוב מניח כדור אחיד, ולכן על הקרקע מתקבל 9.82 ולא 9.81 מ\'/ש².');
     api.onState(function (s) { if (s.h != null) sl.set(sOf(s.h)); });
+    function axisK() { var m = 16, k = (cv.w - 2 * m) / (R_E + AXIS); return { k: k, x0: m + R_E * k, y0: cv.h * 0.68, yT: Math.max(40, cv.h * 0.1) }; }
+    function setX(x) { var g = axisK(), alt = (x - g.x0) / g.k - R_E; sl.set(sOf(alt)); }
+    var hand = api.grab(cv, [
+      { r: 20, at: function () { var g = axisK(), alt = hOf(sl.value); return [g.x0 + rOf(alt) * g.k, g.y0]; }, set: setX },
+      { r: 16, at: function () { var g = axisK(), alt = hOf(sl.value); return [g.x0 + rOf(alt) * g.k, g.y0 - gAt(alt) / gAt(0) * (g.y0 - g.yT)]; }, set: setX, color: C.d }
+    ], { hint: 'גררו את הלוויין לאורך הציר' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, m = 16, k = (w - 2 * m) / (R_E + AXIS), Rp = R_E * k, x0 = m + Rp, y0 = h * 0.68, yT = Math.max(40, h * 0.1), i, r, x, y;
       var alt = hOf(sl.value), g = gAt(alt), frac = g / gAt(0);
@@ -204,6 +216,7 @@
       line(ctx, x, y0, x, y, C.you + '99', 1.5, [3, 3]);
       arrow(ctx, x, y0, x - frac * Rp * 0.8, y0, C.d, 4);
       dot(ctx, x, y0, 6, C.you); dot(ctx, x, y, 5, C.d);
+      hand.paint(ctx);
       text(ctx, (frac * 100).toFixed(frac < 0.1 ? 1 : 0) + '%', x > w - 80 ? x - 10 : x + 10, y - 10, C.d, F.num, x > w - 80 ? 'right' : 'left');
       out.set('בגובה <b>' + fmt(alt) + ' ק"מ</b> המרחק ממרכז כדור הארץ הוא <b>' + fmt(rOf(alt)) + ' ק"מ</b>. תאוצת הכובד שם: <b>' + g.toFixed(2) + ' מ\'/ש²</b>, שהם <b>' +
         (frac * 100).toFixed(frac < 0.1 ? 1 : 0) + '%</b> מהערך על הקרקע. אדם ששוקל על הקרקע <b>785 N</b> שוקל שם <b>' + fmt(W_GROUND * frac) + ' N</b>.');
@@ -290,6 +303,8 @@
     var out = api.readout();
     api.note('קנה המידה אמיתי: ההר בגובה 420 ק"מ, כגובה תחנת החלל. אין הר כזה במציאות, ובהדמיה אין אוויר. הנקודות על הקרקע מסמנות נחיתות קודמות.');
     api.onState(function (s) { if (s.v != null) sl.set(s.v); });
+    function muzzle() { var w = cv.w, h = cv.h, k = Math.min((h - 44) / (R0 + R_FAR), (w - 24) / (2 * R_FAR)); return { x: w / 2, y: 28, L: R_E * k * 0.07 }; }   // L: pixels per km/s
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var m = muzzle(); return [m.x + sl.value * m.L, m.y]; }, set: function (x) { var m = muzzle(), v = Math.max(0, Math.min(V_MAX, (x - m.x) / m.L)); sl.set(Math.abs(v - 7.66) < 0.06 ? 7.66 : Math.round(v * 20) / 20); } }], { hint: 'גררו את חץ המהירות שעל ההר' });
     fire();
     function at(frac) {
       var P = shot.P, u = Math.max(0, Math.min(1, frac)) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(u)), f = u - i;
@@ -304,6 +319,7 @@
       ctx.save(); ctx.fillStyle = C.muted; ctx.beginPath(); ctx.moveTo(xc, yc - R0 * k); ctx.lineTo(xc - Rp * 0.045, yc - Rp * 0.995); ctx.lineTo(xc + Rp * 0.045, yc - Rp * 0.995); ctx.closePath(); ctx.fill(); ctx.restore();
       text(ctx, '420 ק"מ', xc - Rp * 0.07, yc - R0 * k + 2, C.muted, F.label, 'right', true);
       for (i = 0; i < marks.length; i++) dot(ctx, xc + Math.sin(marks[i]) * Rp, yc - Math.cos(marks[i]) * Rp, 3.5, C.you + '88');
+      var mz = muzzle(); if (sl.value > 0.05) arrow(ctx, mz.x, mz.y, mz.x + sl.value * mz.L, mz.y, C.b, 3); hand.paint(ctx);
       /* the whole path, faint, and the part already flown */
       var frac = shot.hit ? Math.min(1, t / shot.dur) : (t / shot.dur) % 1, b = at(frac);
       ctx.save(); ctx.strokeStyle = C.you + '55'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath();
@@ -351,6 +367,8 @@
     var out = api.readout();
     api.note('ערך חיובי: המעלית מאיצה כלפי מעלה. ערך שלילי: כלפי מטה. אדם של 80 ק"ג. אורך החצים יחסי לגודל הכוח.');
     api.onState(function (s) { if (s.a != null) a.set(s.a); });
+    function aGeo() { var w = cv.w, h = cv.h, top = h * 0.13, bot = h * 0.9, cw = Math.min(190, w * 0.36), x = w * 0.34, narrow = w < 520; return { ax: narrow ? x - cw / 2 - 20 : x + cw / 2 + 26, ay: (top + bot) / 2, k: (bot - top) * 0.3 / 9.81 }; }
+    var hand = api.grab(cv, [{ color: C.d, at: function () { var g = aGeo(); return [g.ax, g.ay - a.value * g.k]; }, set: function (x, y) { var g = aGeo(), v = (g.ay - y) / g.k; a.set(v < -9.6 ? -9.81 : Math.max(-9.81, Math.min(5, Math.round(v * 10) / 10))); } }], { hint: 'גררו את החץ a למעלה או למטה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, free = a.value <= -9.805, N = free ? 0 : M_LIFT * (9.81 + a.value), x = w * 0.34, top = h * 0.13, bot = h * 0.9, cw = Math.min(190, w * 0.36);
       var ph = (bot - top) * 0.6, lift = free ? 9 + 3 * Math.sin(t * 2) : 0, sc = (bot - top) * 0.3 / (M_LIFT * 14.81);
@@ -367,6 +385,7 @@
       /* the cabin's acceleration */
       var narrow = w < 520, ax = narrow ? x - cw / 2 - 20 : x + cw / 2 + 26, ay = (top + bot) / 2, al = a.value / 9.81 * (bot - top) * 0.3;
       if (Math.abs(al) > 2) { arrow(ctx, ax, ay, ax, ay - al, C.d, 4); text(ctx, 'a', ax + (narrow ? -14 : 16), ay - al / 2, C.d, F.sym); }
+      hand.paint(ctx);
       /* gauges */
       var bw = fitBar(ctx, F, Math.min(170, w * 0.26), 'המאזניים', '1,185 N'), gx = narrow ? w - 12 - bw : w * 0.66;
       text(ctx, 'המשקל', gx + bw, h * 0.26, C.e, F.label, 'right', true); text(ctx, fmt(W) + ' N', gx, h * 0.26, C.e, F.num, 'left');

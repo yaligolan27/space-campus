@@ -67,7 +67,7 @@
      ===================================================================================== */
   Campus.sim('t2-net-force', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.6);
-    var f1 = [40, 0], f2 = [0, 40], f3 = [-30, -20], three = false, grab = null;
+    var f1 = [40, 0], f2 = [0, 40], f3 = [-30, -20], three = false;
     var tg = api.toggle({ label: 'כוח שלישי', value: false, onChange: function (v) { three = v; } });
     api.button('אזן את הכוחות', function () {
       if (three) { f1 = [40, 0]; f2 = [-20, 30]; f3 = [-20, -30]; } else { f2 = [-f1[0], -f1[1]]; }
@@ -78,19 +78,16 @@
     api.onState(function (s) { if (s.f1) f1 = s.f1.slice(); if (s.f2) f2 = s.f2.slice(); if (s.f3) f3 = s.f3.slice(); if (s.three != null) tg.set(s.three); });
     function geom() { return { k: Math.min(cv.w / 190, cv.h / 124), ox: cv.w / 2, oy: cv.h / 2 }; }
     function toPx(v, g) { return [g.ox + v[0] * g.k, g.oy - v[1] * g.k]; }
-    api.drag(cv, {
-      start: function (x, y) {
-        var g = geom(), best = null, bd = 28;
-        (three ? [f1, f2, f3] : [f1, f2]).forEach(function (f) { var p = toPx(f, g), d = Math.hypot(x - p[0], y - p[1]); if (d < bd) { bd = d; best = f; } });
-        grab = best; return !!grab;
-      },
-      move: function (x, y) {
-        if (!grab) return; var g = geom(), mx = Math.floor(cv.w / 2 / g.k / 10) * 10 - 10, my = Math.floor(cv.h / 2 / g.k / 10) * 10 - 10;
-        grab[0] = Math.max(-mx, Math.min(mx, Math.round((x - g.ox) / g.k / 5) * 5));
-        grab[1] = Math.max(-my, Math.min(my, Math.round((g.oy - y) / g.k / 5) * 5));
-      },
-      end: function () { grab = null; }
-    });
+    function put(f, x, y) {
+      var g = geom(), mx = Math.floor(cv.w / 2 / g.k / 10) * 10 - 10, my = Math.floor(cv.h / 2 / g.k / 10) * 10 - 10;
+      f[0] = Math.max(-mx, Math.min(mx, Math.round((x - g.ox) / g.k / 5) * 5));
+      f[1] = Math.max(-my, Math.min(my, Math.round((g.oy - y) / g.k / 5) * 5));
+    }
+    var hand = api.grab(cv, [
+      { r: 22, color: C.a, at: function () { return toPx(f1, geom()); }, set: function (x, y) { put(f1, x, y); } },
+      { r: 22, color: C.b, at: function () { return toPx(f2, geom()); }, set: function (x, y) { put(f2, x, y); } },
+      { r: 22, color: C.e, off: function () { return !three; }, at: function () { return toPx(f3, geom()); }, set: function (x, y) { put(f3, x, y); } }
+    ], { hint: 'גררו את ראשי החצים' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, g = geom(), i, p;
       ctx.clearRect(0, 0, w, h);
@@ -111,6 +108,7 @@
       function lab(s, pt, v, col) { var l = Math.hypot(v[0], v[1]) || 1; text(ctx, s, pt[0] + v[0] / l * 18, pt[1] - v[1] / l * 18, col, F.sym); }
       lab('F₁', p1, f1, C.a); lab('F₂', p2, f2, C.b); if (three) lab('F₃', p3, f3, C.e);
       if (!balanced) lab('ΣF', pn, net, C.c);
+      hand.paint(ctx);
       var s = '<span class="c-a">F₁</span>: <b>' + fmt(Math.hypot(f1[0], f1[1])) + ' N</b> · <span class="c-b">F₂</span>: <b>' + fmt(Math.hypot(f2[0], f2[1])) + ' N</b>' +
         (three ? ' · <span class="c-e">F₃</span>: <b>' + fmt(Math.hypot(f3[0], f3[1])) + ' N</b>' : '') + ' · הכוח השקול <span class="c-c">ΣF</span>: <b>' + fmt(ln) + ' N</b>. ';
       out.set(s + (balanced ? 'הכוחות מאוזנים: החללית מתנהגת כאילו לא פועל עליה שום כוח.' : 'החללית תאיץ בכיוון של החץ הירוק, כאילו פעל עליה רק הכוח הזה.'));
@@ -185,6 +183,10 @@
     var out = api.readout();
     api.note('הכוח קבוע והמסה קבועה. בלי כבידה ובלי חיכוך: רק המנוע פועל על החללית.');
     api.onState(function (s) { if (s.f != null) force.set(s.f); if (s.m != null) mass.set(s.m); });
+    function craftAt() { return { bx: cv.w * 0.3, by: cv.h * 0.19, s: 9 + 9 * Math.sqrt((mass.value - 200) / 800) }; }
+    var hand = api.grab(cv, [
+      { color: C.b, at: function () { var c = craftAt(); return [c.bx - c.s * 0.7 - 8 - force.value * 0.5, c.by]; }, set: function (x) { var c = craftAt(); force.set(Math.max(0, Math.min(100, Math.round((c.bx - c.s * 0.7 - 8 - x) * 2)))); } },
+    ], { hint: 'גררו את הלהבה כדי לשנות את הכוח' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, a = force.value / mass.value, i;
       ctx.clearRect(0, 0, w, h);
@@ -192,6 +194,7 @@
       var bx = w * 0.3, by = h * 0.19, s = 9 + 9 * Math.sqrt((mass.value - 200) / 800);
       if (force.value > 0) { ctx.save(); ctx.fillStyle = C.b + '77'; ctx.beginPath(); ctx.moveTo(bx - s * 0.7, by - s * 0.35); ctx.lineTo(bx - s * 0.7 - 8 - force.value * 0.5, by); ctx.lineTo(bx - s * 0.7, by + s * 0.35); ctx.closePath(); ctx.fill(); ctx.restore(); }
       craft(ctx, bx, by, s, C);
+      hand.paint(ctx);
       arrow(ctx, bx + s * 0.7 + 4, by + s + 12, bx + s * 0.7 + 4 + force.value * 1.5, by + s + 12, C.e, 4);
       if (force.value > 0) text(ctx, 'F', bx + s * 0.7 + 18 + force.value * 1.5, by + s + 12, C.e, F.sym);
       arrow(ctx, bx + s * 0.7 + 4, by - s - 12, bx + s * 0.7 + 4 + a * 300, by - s - 12, C.d, 4);

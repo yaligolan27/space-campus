@@ -218,6 +218,15 @@
       return { x: L.pad + (idx - part * SPLIT + 0.5) * L.cw, y: L.y0 + (L.stack ? line * (2 * L.rowH + 12) + part * L.rowH : line * L.rowH) };
     }
     function rectOf(L, sp) { var p = cell(L, sp.line, sp.a), q = cell(L, sp.line, sp.b); return { x: p.x - L.cw / 2 - 2, y: p.y - L.rowH / 2 + 3, w: q.x - p.x + L.cw + 4, h: L.rowH - 6 }; }
+    function fieldAt(x, y) {
+      var L = lay(), k, j, r;
+      for (k = 0; k < FIELDS.length; k++) for (j = 0; j < FIELDS[k].spans.length; j++) {
+        r = rectOf(L, FIELDS[k].spans[j]);
+        if (x >= r.x - 3 && x <= r.x + r.w + 3 && y >= r.y - 4 && y <= r.y + r.h + 4) return k;
+      }
+      return -1;
+    }
+    cv.el.addEventListener('pointermove', function (e) { var b = cv.el.getBoundingClientRect(); cv.el.style.cursor = fieldAt(e.clientX - b.left, e.clientY - b.top) >= 0 ? 'pointer' : ''; });
     api.drag(cv, {
       start: function (x, y) {
         var L = lay(), k, j, r;
@@ -274,15 +283,22 @@
     var out = api.readout(), say = quiet(out);
     api.note('כדור הארץ והמסלול בקנה מידה, והתמונה מתרחקת כשהמסלול גדל. המסלול מעגלי. הפס שלמטה הוא יממה אחת, ובכל הקפה נצבע בו קטע אחד. הזמן מואץ.');
     api.onState(function (s) { if (s.n != null) { day = 0; nS.set(s.n); } });
+    var kHold = null;                                       // the zoom is frozen while the orbit is dragged
+    function sc() { var sh = cv.h - 64 - 38, a = aOfN(nS.value); return { k: kHold || (Math.min(cv.w, sh) / 2 - 8) / Math.max(a * 1.14, 11500), cx: cv.w / 2, cy: sh / 2 + 6, a: a }; }
+    var hand = api.grab(cv, [{ at: function () { var g = sc(), th = TWO_PI * nS.value * day; return [g.cx + g.a * g.k * Math.cos(th), g.cy - g.a * g.k * Math.sin(th)]; },
+      hit: function (x, y) { var g = sc(); return Math.abs(Math.hypot(x - g.cx, y - g.cy) - g.a * g.k); },
+      start: function () { kHold = sc().k; }, end: function () { kHold = null; },
+      set: function (x, y) { var g = sc(), a = Math.max(R_EARTH + 150, Math.hypot(x - g.cx, y - g.cy) / g.k), T = TWO_PI * Math.sqrt(a * a * a / MU) / 60; nS.set(Math.max(1, Math.min(16.4, Math.round(DAY_MIN / T * 1000) / 1000))); } }],
+      { hint: 'גררו את המסלול פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, n = nS.value, T = periodMin(n), a = aOfN(n), j, x0, x1;
       var bx = 30, bw = w - 60, bh = 30, by = h - 64, sh = by - 38;
-      var half = Math.max(a * 1.14, 11500), k = (Math.min(w, sh) / 2 - 8) / half, cx = w / 2, cy = sh / 2 + 6, th = TWO_PI * n * day;
+      var half = Math.max(a * 1.14, 11500), k = kHold || (Math.min(w, sh) / 2 - 8) / half, cx = w / 2, cy = sh / 2 + 6, th = TWO_PI * n * day;
       ctx.clearRect(0, 0, w, h);
       /* --- the orbit, to scale --- */
       ring(ctx, cx, cy, a * k, C.a, 2.5);
       earth(ctx, cx, cy, R_EARTH * k, C);
-      dot(ctx, cx + a * k * Math.cos(th), cy - a * k * Math.sin(th), 6, C.you);
+      dot(ctx, cx + a * k * Math.cos(th), cy - a * k * Math.sin(th), 6, C.you); hand.paint(ctx);
       /* --- one day, cut into revolutions --- */
       text(ctx, 'יממה אחת, בשעות', bx + bw, by - 14, C.muted, SMALL, 'right', true);
       for (j = 0; j * T < DAY_MIN; j++) {
@@ -312,12 +328,20 @@
     var out = api.readout(), say = quiet(out);
     api.note('המסלול של NOAA 14 לפי ה-TLE, בקנה מידה. מודל של כדור ארץ כדורי בלי אטמוספרה: רק M משתנה. פרופגטור אמיתי מזיז לאט גם את שאר האלמנטים. הזמן מואץ. גרור את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); tS.set(s.t); } });
-    (function () { var x0 = 0, y0 = 0; api.drag(cv, { start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; } }); })();
+    (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; } }); })();
     var aR = aOfN(EL.n) / R_EARTH, inc = EL.i * DEG, Om = EL.Om * DEG;
     function uAt(hours) {                                   // angle from the ascending node to the satellite, radians
       var M = (EL.M + 360 * EL.n * hours / 24) * DEG, E = kepE(M, EL.e);
       return EL.w * DEG + nuOfE(E, EL.e);
     }
+    function satXY(hours) {
+      var w = cv.w, h = cv.h, cols = w < 520 ? 3 : 6, sh = h - ((6 / cols) * 46 + 8);
+      return api.project(pos(aR, inc, Om, uAt(hours)), { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(w / 3.9, sh / 2.75), cx: w / 2, cy: sh / 2 });
+    }
+    var TREV = 24 / EL.n;                                   // hours in one revolution
+    var hand = api.grab(cv, [{ at: function () { var q = satXY(t); return [q.x, q.y]; }, start: function () { if (run) tg.set(false); },
+      set: function (x, y) { var nt = api.nearest(satXY, Math.max(0, t - TREV / 2), Math.min(24, t + TREV / 2), 90, x, y); t = Math.round(nt * 100) / 100; syncing = true; tS.set(t); syncing = false; } }],
+      { hint: 'גררו את הלוויין קדימה או אחורה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, stack = w < 520, cols = stack ? 3 : 6, rows = 6 / cols, cellH = 40, stripH = rows * (cellH + 6) + 8, sh = h - stripH;
       var view = { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(w / 3.9, sh / 2.75), cx: w / 2, cy: sh / 2 }, u = uAt(t), u0 = uAt(0);
@@ -334,6 +358,7 @@
       ctx.clearRect(0, 0, w, h);
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
       var st = api.project([1.58, 0, 0], view); star(ctx, st.x, st.y, 8, C.text);
+      hand.paint(ctx);
       /* --- the six numbers: five stay, one moves --- */
       var Mnow = norm360(EL.M + 360 * EL.n * t / 24), revs = EL.n * t / 24;
       var cells = [
@@ -370,6 +395,9 @@
     var out = api.readout();
     api.note('מודל צעצוע: מסלול כמו של תחנת החלל, שיורד בקצב קבוע של 70 מטר ביום. מודל שכולל גרר טועה כאן בהערכת הגרר ב-10%. הקשת, הגובה והמרחק בין שתי הנקודות בקנה מידה.');
     api.onState(function (s) { if (s.drag != null) tg.set(!!s.drag); if (s.d != null) dS.set(s.d); });
+    var L = null;
+    var hand = api.grab(cv, [{ at: function () { return L ? [L.g.X(dS.value), L.g.Y(errKm(dS.value, drag))] : null; },
+      set: function (x) { dS.set(Math.max(0, Math.min(14, Math.round((x - L.bx.x) / L.bx.w * 140) / 10))); } }], { hint: 'גררו את הנקודה לאורך העקומה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, d = dS.value, stack = w < 520, err = errKm(d, drag), i, x;
       var sw = stack ? w : w * 0.44, sh = stack ? h * 0.4 : h;
@@ -403,6 +431,7 @@
       });
       seg(ctx, g.X(d), g.Y(err), g.X(d), bx.y + bx.h, C.you + '88', 1.2, [3, 4]); seg(ctx, g.X(d), g.Y(err), bx.x, g.Y(err), C.you + '88', 1.2, [3, 4]);
       dot(ctx, g.X(d), g.Y(err), 6, C.you);
+      L = { g: g, bx: bx }; hand.paint(ctx);
       /* --- readout --- */
       var secs = err / V_ISS, drop = DECAY_ISS * d * 1000;
       out.set(d < 0.05 ? 'ה-TLE טרי. השגיאה היא כ-<b>1 ק"מ</b>: הדיוק של ה-TLE עצמו.' :

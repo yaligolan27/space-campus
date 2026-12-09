@@ -70,6 +70,9 @@
     api.note('בקנה מידה, למסלול שעובר בדיוק מעל התחנה. כדור הארץ מצויר עומד במקום: בעשר דקות של חליפה הוא מסתובב רק 2.5°. היעף מצויר לצילום עד 30° מהנדיר.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.el != null) mask.set(s.el); if (s.yaaf != null) tgY.set(s.yaaf); if (s.run != null) tgRun.set(s.run); if (s.th != null) th = s.th * D2R; });
     api.loop(function (dt) { if (run) { th = (th + dt * 2 * Math.PI / 16) % (2 * Math.PI); api.redraw(); } });
+    function rg() { var H = alt.h, k = (Math.min(cv.w, cv.h) / 2 - 36) / (K.RE + H); return { cx: cv.w / 2, cy: cv.h / 2 + 4, rk: (K.RE + H) * k }; }
+    var hand = api.grab(cv, [{ r: 22, at: function () { var g = rg(); return [g.cx + g.rk * Math.sin(th), g.cy - g.rk * Math.cos(th)]; }, start: function () { if (run) tgRun.set(false); },
+      set: function (x, y) { var g = rg(); th = (Math.atan2(x - g.cx, g.cy - y) + 2 * Math.PI) % (2 * Math.PI); } }], { hint: 'גררו את הלוויין סביב כדור הארץ' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, H = alt.h, T = K.period(H), lm = K.lam(H, mask.value), ly = offNadirReach(H, OFF_NADIR_MAX), sgn;
       var k = (Math.min(w, h) / 2 - 36) / (K.RE + H), cx = w / 2, cy = h / 2 + 4, Rk = K.RE * k, rk = (K.RE + H) * k, top = -Math.PI / 2;
@@ -95,7 +98,7 @@
       K.tag(ctx, 'תחנת קרקע', cx, cy - Rk + 18, C.c, 'center', w);
       K.tag(ctx, 'חליפה', cx, cy - rk - 16, C.c, 'center', w);
       K.tag(ctx, 'דממה', cx, cy + rk + 16, C.d, 'center', w);
-      K.sat(ctx, px, py, C);
+      K.sat(ctx, px, py, C); hand.paint(ctx);
       var tp = T * lm / Math.PI;
       out.set('הקפה <b>' + K.fmt(T / 60, 1) + ' דקות</b> · <span class="c-c">חליפה</span> <b>' + K.fmt(tp / 60, 1) + ' דקות</b>, שהן <b>' + K.fmt(lm / Math.PI * 100, 1) +
         '%</b> מההקפה · <span class="c-d">דממה</span> <b>' + K.fmt((T - tp) / 60, 1) + ' דקות</b>' +
@@ -117,6 +120,13 @@
     api.note('לוויין בגובה 420 ק"מ. הזמן נמדד מהרגע שבו הלוויין הכי קרוב לתחנה. כדור הארץ מצויר עומד במקום במשך החליפה, וההגבהה המינימלית היא 5°.');
     api.onState(function (s) { if (s.run != null) tg.set(s.run); if (s.d != null) dist.set(s.d); if (s.t != null) time.set(s.t); });
     api.loop(function (dt) { if (run) step(dt); });
+    function gnd(dl, q) { var lx = cv.w * 0.26, ly = cv.h * 0.53, Rg = Math.min(cv.w * 0.23, cv.h * 0.42) / Math.sin(L0); return [lx + Rg * Math.sin(dl) * Math.cos(q), ly - Rg * Math.sin(q)]; }
+    var hand = api.grab(cv, [
+      { at: function () { return gnd(dist.value / K.RE, RATE * time.value * 60); }, start: function () { if (run) tg.set(false); },
+        set: function (x, y) { var dl = dist.value / K.RE; time.set(Math.round(api.nearest(function (m) { return gnd(dl, RATE * m * 60); }, -6, 6, 120, x, y) * 10) / 10); } },
+      { color: C.b, at: function () { return gnd(dist.value / K.RE, 18 * D2R); },
+        set: function (x, y) { dist.set(K.clamp(Math.round(api.nearest(function (dk) { return gnd(dk / K.RE, 18 * D2R); }, 0, 2200, 110, x, y) / 10) * 10, 0, 2200)); } }
+    ], { hint: 'גררו את הלוויין, או את העקבה הצידה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, delta = dist.value / K.RE, s = RATE * time.value * 60, n;
       var lx = w * 0.26, ly = h * 0.53, rH = Math.min(w * 0.23, h * 0.42), Rg = rH / Math.sin(L0);
@@ -142,7 +152,7 @@
       K.line(ctx, lx, ly, p[0], p[1], WHITE, 1.2, [3, 4]);
       K.dot(ctx, lx, ly, 5, C.c);
       K.dot(ctx, p[0], p[1], 10, C.you + '40'); K.dot(ctx, p[0], p[1], 5, C.you);
-      ctx.restore();
+      ctx.restore(); hand.paint(ctx);
       K.tag(ctx, 'תחנה', lx - 8, ly + 15, C.c, 'right', w);
       /* right: the same pass across the sky */
       skyDisc(ctx, rx, ry, rs, C, MASK);
@@ -165,6 +175,10 @@
     var out = api.readout();
     api.note('לוויין בגובה 420 ק"מ. הקו המקווקו הוא חליפת זניט, להשוואה. הרצועה הוורודה היא מה שמתחת להגבהה מינימלית של 5°. כדור הארץ עומד במקום במשך החליפה.');
     api.onState(function (s) { if (s.e != null) peak.set(s.e); if (s.t != null) time.set(s.t); });
+    function fr() { return { x0: 50, x1: cv.w - 14, ya: 20, yb: cv.h * 0.5 }; }
+    var hand = api.grab(cv, [{ color: C.b, at: function () { var f = fr(); return [f.x0 + (f.x1 - f.x0) / 2, f.yb - peak.value / 90 * (f.yb - f.ya)]; },
+      set: function (x, y) { var f = fr(); peak.set(K.clamp(Math.round((f.yb - y) / (f.yb - f.ya) * 90), 5, 90)); } }], { hint: 'גררו את השיא למעלה או למטה' });
+    api.scrub(cv, time, { per: 2 * SPAN / Math.max(100, (cv.w - 64)), min: -SPAN, max: SPAN, hint: 'גררו הצידה כדי להזיז את הזמן' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, delta = K.lam(H, peak.value), x0 = 50, x1 = w - 14, ya = 20, yb = h * 0.5, yc = h * 0.6, yd = h - 26, n, v;
       function X(m) { return x0 + (m + SPAN) / (2 * SPAN) * (x1 - x0); }
@@ -201,6 +215,7 @@
       var m = time.value, g = gam(delta, m), e = K.elev(H, g), up = e >= 0;
       K.line(ctx, X(m), ya, X(m), yd, C.you + 'aa', 1.5);
       if (up) { K.dot(ctx, X(m), YE(e), 5, C.you); K.dot(ctx, X(m), YR(rng(g)), 5, C.you); }
+      hand.paint(ctx);
       var t0 = passTime(T, L0, delta), tm = passTime(T, LM, delta);
       out.set('גובה שיא <b>' + peak.value + '°</b> · מעל האופק <b>' + K.fmt(t0 / 60, 1) + ' דקות</b>, מעל 5° <b>' + K.fmt(tm / 60, 1) + ' דקות</b> · הטווח הקצר ביותר <b>' +
         K.fmt(K.range(H, delta)) + ' ק"מ</b> · עכשיו: ' + (up ? 'הגבהה <b>' + K.fmt(e, 1) + '°</b>, טווח <b>' + K.fmt(rng(g)) + ' ק"מ</b>' : '<span class="c-d">מתחת לאופק</span>'));
@@ -240,6 +255,10 @@
       memo = { key: key, H: H, T: T, lam: lam, day: day, track: track, series: series, contact: contact, gap: gap, mean: n / 16 };
       return memo;
     }
+    function mg() { var w = cv.w, h = cv.h, stripH = Math.max(44, h * 0.13), mw = Math.min(w - 8, (h - stripH - 40) * 2); return { mw: mw, mh: mw / 2, mx: (w - mw) / 2, my: 4 }; }
+    var hand = api.grab(cv, [{ color: C.c, off: function () { return V.is3d; },
+      at: function () { var g = mg(); return [g.mx + (STATION.lon + 180) / 360 * g.mw, g.my + (90 - lat.value) / 180 * g.mh]; },
+      set: function (x, y) { var g = mg(); lat.set(K.clamp(Math.round(90 - (y - g.my) / g.mh * 180), 0, 85)); } }], { hint: 'גררו את התחנה צפונה או דרומה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, m = compute(), stripH = Math.max(44, h * 0.13), mw = Math.min(w - 8, (h - stripH - 40) * 2), mh = mw / 2, mx = (w - mw) / 2, my = 4, v;
       ctx.clearRect(0, 0, w, h);
@@ -247,7 +266,7 @@
       M.track(m.track, C.b + '70', 1.3);
       M.cap(lat.value, STATION.lon, m.lam, C.c + '30', C.c, 2);
       m.day.forEach(function (p) { M.track(p.pts, C.c, 4); });
-      M.dot(lat.value, STATION.lon, 4.5, C.c);
+      M.dot(lat.value, STATION.lon, 4.5, C.c); if (!V.is3d) hand.paint(ctx, C.c);
       /* the day as a strip: green columns are passes, the rest is silence */
       var sy = my + mh + 10, sx = mx, sw = mw, base = sy + stripH;
       function X(t) { return sx + t / DAY * sw; }
