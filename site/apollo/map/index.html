@@ -544,16 +544,14 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 @media (max-width:400px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
 
 /* Course map page. Tokens come from engine/tokens.css. */
-.map-page{scroll-padding-top:130px}
-html:has(.map-page){scroll-padding-top:130px}
 .mp{padding-top:22px}
-.mp-head{display:grid;gap:8px;margin-bottom:22px}
-.mp-head h1{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,7vw,66px);line-height:1;margin:0;background:linear-gradient(180deg,var(--star-hot),var(--star) 60%,var(--star-deep));-webkit-background-clip:text;background-clip:text;color:transparent;justify-self:start}
+/* ---------- top: title, search, continue ---------- */
+.mp-top{display:flex;gap:24px;align-items:stretch;flex-wrap:wrap;margin-bottom:20px}
+.mp-intro{flex:999 1 520px;min-width:0;display:grid;gap:10px;align-content:start}
+.mp-intro h1{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,7vw,66px);line-height:1;margin:0;background:linear-gradient(180deg,var(--star-hot),var(--star) 60%,var(--star-deep));-webkit-background-clip:text;background-clip:text;color:transparent;justify-self:start}
 .mp-lead{margin:0;color:var(--ink-2);font-size:17px;line-height:1.6;max-width:62ch}
-.mp-count{margin:0;color:var(--muted);font-size:14px}
-.mp-count b{color:var(--text);font-family:var(--f-gauge);font-size:17px}
 /* ---------- search ---------- */
-.mp-search{position:relative;margin-top:8px;max-width:720px}
+.mp-search{position:relative;margin-top:4px;max-width:760px}
 .mp-search input{width:100%;min-height:56px;padding:0 52px 0 52px;border-radius:999px;border:0;font:inherit;font-size:17px;color:var(--text);background:rgba(10,17,33,.92);box-shadow:inset 0 0 0 1px var(--hair-2),0 18px 50px -30px rgba(244,199,103,.45)}
 .mp-search input::placeholder{color:var(--muted)}
 .mp-search input:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--star),0 18px 50px -24px rgba(244,199,103,.55)}
@@ -574,101 +572,145 @@ html:has(.map-page){scroll-padding-top:130px}
 .h-b small{font-size:12px;color:var(--muted)}
 .mp-hit mark{background:rgba(244,199,103,.28);color:var(--star-hot);border-radius:3px;padding:0 1px}
 .mp-none{padding:16px;color:var(--muted);font-size:15px}
-/* ---------- constellation overview ---------- */
-.mp-sky{display:grid;grid-template-columns:5fr 2.4fr 4fr 2.4fr;gap:12px;margin-bottom:18px}
-.mp-part{position:relative;padding:14px 14px 16px;border-radius:var(--r-xl);background:radial-gradient(120% 90% at 50% 0%,rgba(31,36,84,.55),transparent 70%),linear-gradient(180deg,rgba(18,25,44,.85),rgba(8,13,28,.9));box-shadow:inset 0 0 0 1px var(--hair);overflow:hidden}
-.mp-part-h{display:grid;gap:0;margin-bottom:10px}
-.mp-part-h b{font-family:var(--f-display);font-size:28px;line-height:1.05;font-weight:700}
-.mp-part-h span{font-size:13px;color:var(--muted)}
-.mp-orbit{position:relative;display:flex;flex-wrap:wrap;justify-content:space-around;gap:10px 6px;padding-top:6px}
-.mp-orbit::before{content:"";position:absolute;inset:28px -20% auto -20%;height:120px;border-radius:50%;border-top:1.5px dashed rgba(244,199,103,.28);pointer-events:none}
-.mp-planet{position:relative;display:grid;justify-items:center;gap:4px;width:104px;text-align:center;text-decoration:none;color:var(--text);padding:4px 2px;border-radius:16px;transition:transform .28s var(--spring)}
-.mp-planet:hover{transform:translateY(-3px)}
-.mp-planet:nth-child(even){margin-top:22px}
-.pl-ball{--p:0%;--s:52px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;padding:3px;
-  background:conic-gradient(var(--ok) var(--p),rgba(255,255,255,.12) 0)}
-.pl-ball>span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1;color:var(--on-star);
-  background:radial-gradient(circle at 35% 30%,var(--star-hot),var(--star) 45%,var(--star-deep) 100%);box-shadow:0 0 22px rgba(244,199,103,.45)}
-.mp-planet.passed .pl-ball>span{background:radial-gradient(circle at 35% 30%,#d8ffe9,var(--ok) 55%,#2e9e66);box-shadow:0 0 22px rgba(102,220,158,.4)}
-.mp-planet.soon .pl-ball{background:none;border:1.5px dashed var(--hair-2)}
-.mp-planet.soon .pl-ball>span{background:var(--panel-3);color:var(--muted);box-shadow:inset 0 0 0 1px var(--hair-2)}
-.mp-planet.here::after{content:"כאן עצרת";position:absolute;top:-6px;inset-inline-end:2px;font-size:11px;font-weight:700;color:var(--on-star);background:var(--star);border-radius:999px;padding:0 7px;line-height:1.6}
-.pl-name{font-size:14px;font-weight:600;line-height:1.3}
-.mp-planet.soon .pl-name{color:var(--ink-2)}
-.pl-meta{font-size:12px;color:var(--muted);line-height:1.2}
-/* ---------- jump bar ---------- */
-.mp-jump{position:sticky;top:57px;z-index:20;display:flex;align-items:center;gap:10px;margin:0 -20px 8px;padding:8px 20px;background:rgba(6,10,25,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--hair)}
-.mp-jump-l{font-size:13px;color:var(--muted);flex:none}
-.mp-jump-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
-.mp-jump-row::-webkit-scrollbar{display:none}
-.mp-jump-row a{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:700 20px/1 var(--f-display);text-decoration:none;color:var(--text);background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair-2)}
-.mp-jump-row a.soon{color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
-.mp-jump-row a.on{background:var(--star);color:var(--on-star);box-shadow:0 0 14px rgba(244,199,103,.5)}
-.mp-tgl{flex:none;font-size:14px;font-weight:600;color:var(--ink-2);padding:6px 14px;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair-2)}
-.mp-tgl[aria-pressed="true"]{color:var(--on-star);background:var(--star)}
-/* ---------- atlas ---------- */
-.mp-part-sep{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:30px 0 10px}
-.mp-part-sep h2{font-family:var(--f-display);font-size:36px;line-height:1;margin:0}
-.mp-part-sep span{color:var(--muted);font-size:14px}
-.mp-ch{margin-bottom:14px;padding:16px;border-radius:var(--r-xl);background:linear-gradient(180deg,rgba(18,25,44,.9),rgba(10,16,32,.9));box-shadow:inset 0 0 0 1px var(--hair)}
-.mp-ch.soon{background:transparent;box-shadow:inset 0 0 0 1px var(--hair);padding:12px 16px}
-.mp-ch-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
-.mp-ch-n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font:700 26px/1 var(--f-display);color:var(--on-star);background:radial-gradient(circle at 35% 30%,var(--star-hot),var(--star) 45%,var(--star-deep));box-shadow:0 0 18px rgba(244,199,103,.35)}
-.mp-ch.passed .mp-ch-n{background:radial-gradient(circle at 35% 30%,#d8ffe9,var(--ok) 55%,#2e9e66)}
-.mp-ch.soon .mp-ch-n{width:38px;height:38px;font-size:21px;background:var(--panel-3);color:var(--muted);box-shadow:inset 0 0 0 1px var(--hair-2)}
-.mp-ch-t{display:grid;gap:0;line-height:1.35}
-.mp-ch-title{font-size:19px;font-weight:700;color:var(--text);text-decoration:none}
-a.mp-ch-title:hover{color:var(--star-hot)}
-.mp-ch.soon .mp-ch-title{font-size:17px;color:var(--ink-2);font-weight:600}
-.mp-ch-q{font-size:14px;color:var(--muted)}
-.mp-ch-side{display:flex;align-items:center;gap:12px}
-.mp-prog{font-size:13px;color:var(--muted);white-space:nowrap}.mp-prog b{color:var(--text);font-family:var(--f-gauge);font-size:16px}
+/* ---------- continue card ---------- */
+.mp-cont{flex:1 1 320px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:18px 20px;border-radius:var(--r-lg);background:linear-gradient(180deg,#1a2238,var(--bg2));box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.55);color:var(--text);text-decoration:none;transition:box-shadow .2s}
+.mp-cont:hover{box-shadow:inset 0 0 0 2px var(--star),0 18px 40px -24px rgba(244,199,103,.6)}
+.mp-cont small{font-size:13px;font-weight:700;color:var(--star);letter-spacing:.04em}
+.mp-cont .c-t{display:grid;gap:2px}
+.mp-cont .c-t b{font-size:19px;line-height:1.35}
+.mp-cont .c-t span{font-size:14px;color:var(--ink-2)}
+.mp-cont .c-row{display:flex;align-items:center;gap:12px}
+.mp-cont .c-bar{flex:1;height:6px;border-radius:99px;background:var(--panel-3);overflow:hidden}
+.mp-cont .c-bar i{display:block;height:100%;background:var(--star);border-radius:inherit}
+.mp-cont .c-go{font-size:14px;font-weight:700;color:var(--on-star);background:var(--star);border-radius:999px;padding:6px 16px;white-space:nowrap}
+/* ---------- the mission line ---------- */
+.mp-route{padding:18px 20px 14px;border-radius:var(--r-lg);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip)}
+.mp-route-h{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:10px}
+.mp-route-h>b{font-size:15px}
+.mp-legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.mp-legend span{display:flex;align-items:center;gap:6px}
+.mp-legend i{width:12px;height:12px;border-radius:50%}
+.lg-done{background:var(--a)}.lg-here{box-shadow:0 0 0 2px var(--star)}.lg-open{box-shadow:inset 0 0 0 2px var(--a)}.lg-soon{border:1.5px dashed var(--muted)}
+.mp-parts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-bottom:2px}
+.mp-pt{padding:0 6px;min-width:0}
+.mp-pt i{display:block;height:3px;border-radius:3px;background:var(--pc);margin-bottom:6px}
+.mp-pt span{display:block;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-pt b{color:var(--pc)}
+.mp-line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.mp-st{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 2px 8px;margin:0;background:none;border:0;border-radius:14px;color:var(--text);font:inherit;text-align:center;cursor:pointer;min-width:0}
+.mp-st:hover .st-name{color:var(--star-hot)}
+.mp-st:focus-visible{outline:2px solid var(--star);outline-offset:-2px}
+.mp-st.sel{background:rgba(244,199,103,.08)}
+.mp-st.sel .st-name{color:var(--star-hot)}
+.st-track{position:relative;width:100%;height:48px;display:flex;align-items:center;justify-content:center}
+.st-track::before{content:"";position:absolute;top:22px;left:0;right:0;height:4px;background:var(--pc);opacity:.85}
+.mp-st:first-of-type .st-track::before{right:50%}
+.mp-st:last-of-type .st-track::before{left:50%}
+.mp-st.soon .st-track::before{background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 11px);opacity:1}
+.st-dot{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 var(--f-gauge);background:var(--bg2);color:var(--text);box-shadow:inset 0 0 0 2.5px var(--pc);transition:transform .25s var(--spring)}
+.mp-st.done .st-dot{background:var(--pc);color:#06101e;box-shadow:none}
+.mp-st.soon .st-dot{background:var(--sky);color:#6b778c;box-shadow:none;border:1.5px dashed #3a4660}
+.mp-st.here .st-dot{box-shadow:0 0 0 3px var(--star),0 0 22px rgba(244,199,103,.55)}
+.mp-st.here.open .st-dot{background:var(--panel-3);color:var(--star-hot)}
+.mp-st.sel .st-dot{transform:scale(1.1)}
+.st-here{position:absolute;top:0;font-size:11px;font-weight:700;color:var(--on-star);background:var(--star);border-radius:999px;padding:0 8px;line-height:18px;white-space:nowrap}
+.st-txt{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.st-name{font-size:12.5px;line-height:1.3;font-weight:600;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mp-st.soon .st-name{color:var(--muted)}
+.st-meta{font-size:11.5px;line-height:1.3;color:var(--muted)}
+.mp-st.done .st-meta{color:var(--ok)}
+.st-chev,.mp-grp{display:none}
+/* ---------- the open chapter ---------- */
+.mp-detail{position:relative;margin-top:16px;padding:22px;border-radius:var(--r-lg);background:var(--bg2);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.35)}
+.md-h{display:flex;gap:12px 20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.md-t{min-width:0;flex:1 1 420px}
+.md-k{font-size:13px;font-weight:700;color:var(--pc);letter-spacing:.04em}
+.md-h h2{margin:0;font-family:var(--f-display);font-size:clamp(32px,4vw,44px);line-height:1;font-weight:700;text-wrap:balance}
+.md-h h2 a{color:var(--text);text-decoration:none}.md-h h2 a:hover{color:var(--star-hot)}
+.md-q{color:var(--ink-2);font-size:15px;margin-top:4px}
+.md-side{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.md-prog{font-size:14px;color:var(--ink-2);white-space:nowrap}
+.md-prog b{font:700 22px var(--f-gauge);color:var(--text)}
+.md-side .btn{min-height:40px;padding:0 18px;font-size:14.5px}
+.md-topics{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:900px){.md-topics{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.md-tp{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair)}
+.md-tp.cur{background:#151d33;box-shadow:inset 0 0 0 1.5px var(--star)}
+.md-tp-h{display:flex;gap:10px;align-items:flex-start;color:var(--text);text-decoration:none}
+.md-tp-h b{font-size:15px;line-height:1.35;padding-top:2px}
+.md-tp-h:hover b{color:var(--star-hot)}
+.tp-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 var(--f-gauge);background:var(--panel-3);color:var(--ink-2)}
+.md-tp.done .tp-n{background:var(--ok);color:#06101e}
+.md-tp.cur .tp-n{background:var(--star);color:var(--on-star)}
+.md-tp-s{margin:0;font-size:13px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.md-tp-st{font-size:12.5px;color:var(--muted)}
+.md-tp.done .md-tp-st{color:var(--ok)}.md-tp.cur .md-tp-st{color:var(--star)}
+.md-more{align-self:flex-start;background:none;border:0;padding:2px 0;margin:0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer}
+.md-more:hover{color:var(--star-hot)}
+.md-subs{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.md-subs[hidden]{display:none}
+.md-subs a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:10px;font-size:13.5px;line-height:1.4;color:var(--ink-2);text-decoration:none}
+.md-subs a:hover{background:var(--panel-3);color:var(--text)}
+.md-subs .sn{flex:none;font:500 14px/1.4 var(--f-gauge);color:var(--muted)}
+.md-subs li.here a{background:rgba(244,199,103,.12);color:var(--star-hot)}
+.md-subs em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--star)}
+.md-terms{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.md-terms>span{font-size:13px;color:var(--muted)}
+.md-terms a{font-size:13px;color:var(--ink-2);padding:2px 12px;border-radius:999px;background:var(--panel-3);text-decoration:none}
+.md-terms a:hover{color:var(--text);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.md-terms a[hidden]{display:none}
+.md-terms button{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:2px 4px}
+.md-soon{margin:0;color:var(--ink-2);font-size:15px;line-height:1.7}
+.md-soon b{color:var(--text)}
 .tag.mute{background:var(--panel-3);color:var(--muted)}
-.mp-soon{margin:8px 0 0;padding-inline-start:52px;font-size:14px;line-height:1.6;color:var(--muted)}
-.mp-soon b{color:var(--ink-2);font-weight:600}
-.mp-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
-.mp-topic{padding:12px 12px 10px;border-radius:var(--r-lg);background:rgba(6,10,25,.55);box-shadow:inset 0 0 0 1px var(--hair)}
-.mp-topic.cur{box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.6)}
-.mp-topic-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;text-decoration:none;color:var(--text);line-height:1.35}
-.mp-topic-h:hover b{color:var(--star-hot)}
-.mp-topic-h b{font-size:16px;font-weight:700;padding-top:3px}
-.tn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 17px/1 var(--f-display);color:var(--star);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.55)}
-.mp-topic.done .tn{color:var(--on-star);background:var(--ok);box-shadow:none;font-size:14px}
-.mp-topic-s{display:none;margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2)}
-.mp-subs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:1px}
-.mp-subs a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:5px 6px;border-radius:10px;text-decoration:none;color:var(--ink-2);font-size:15px;line-height:1.4}
-.mp-subs a:hover{background:var(--panel-3);color:var(--text)}
-.mp-subs .mp-sn{font:500 14px/1.55 var(--f-gauge);color:var(--muted)}
-.mp-subs .mp-st{display:grid;gap:2px}
-.mp-subs small{display:none;font-size:13px;line-height:1.5;color:var(--muted)}
-.mp-subs li.here a{background:rgba(244,199,103,.1);color:var(--text)}
-.mp-subs .pin{justify-self:start;font-style:normal;font-size:11px;font-weight:700;color:var(--on-star);background:var(--star);border-radius:999px;padding:0 7px;line-height:1.6}
-.mp-sum .mp-topic-s,.mp-sum .mp-subs small{display:block}
 .mp-foot{margin-top:24px;color:var(--muted);font-size:14px;text-align:center}
-/* ---------- responsive ---------- */
-@media (max-width:1000px){.mp-sky{grid-template-columns:1fr 1fr}}
-@media (max-width:720px){
-  .mp-jump{top:55px;margin-inline:-14px;padding-inline:14px}
-  .mp-sky{grid-template-columns:1fr;gap:10px}
-  .mp-part{padding:12px 10px 12px}
-  .mp-part-h{grid-template-columns:auto 1fr;align-items:baseline;gap:10px}
-  .mp-orbit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 2px;padding-top:0}
-  .mp-orbit::before{display:none}
-  .mp-planet{width:auto;gap:2px}
-  .mp-planet:nth-child(even){margin-top:0}
-  .pl-ball{--s:44px!important}
-  .pl-ball>span{font-size:22px}
-  .pl-name{font-size:12px}
-  .pl-meta{display:none}
-  .mp-planet.here::after{top:-8px;inset-inline-end:auto;font-size:10px}
-  .mp-part-h b{font-size:24px}
-  .mp-ch{padding:12px}
-  .mp-ch-h{grid-template-columns:auto minmax(0,1fr);gap:10px}
-  .mp-ch-side{grid-column:1/-1;justify-content:space-between}
-  .mp-ch.soon .mp-ch-side{grid-column:auto}
-  .mp-ch-title{font-size:17px}
-  .mp-topics{grid-template-columns:1fr}
-  .mp-soon{padding-inline-start:0}
+/* ---------- tablets: the line still fits, names get smaller ---------- */
+@media (max-width:1000px){.st-name{font-size:11.5px}.st-dot{width:38px;height:38px;font-size:18px}.st-track::before{top:22px}.mp-pt span{font-size:11.5px}}
+/* ---------- phones: the line runs down the page, the chapter opens in place ---------- */
+@media (max-width:760px){
+  .mp-top{gap:12px;margin-bottom:14px}
+  .mp-cont{padding:12px 14px}
+  .mp-cont .c-t b{font-size:16px}
+  .mp-route{padding:12px 10px 10px}
+  .mp-route-h{margin-bottom:6px;padding:0 4px}
+  .mp-legend{display:none}
+  .mp-parts{display:none}
+  .mp-line{display:flex;flex-direction:column}
+  .mp-st{flex-direction:row;align-items:center;gap:12px;padding:0 4px;min-height:54px;text-align:right;border-radius:12px}
+  .mp-st.sel{background:transparent}
+  .st-track{width:36px;height:auto;align-self:stretch;flex:none}
+  .st-track::before,.mp-st:first-of-type .st-track::before,.mp-st:last-of-type .st-track::before{top:0;bottom:0;left:50%;right:auto;width:3px;height:auto;margin-left:-1.5px}
+  .mp-st:first-of-type .st-track::before{top:50%}
+  .mp-st:last-of-type .st-track::before{bottom:50%}
+  .mp-st.soon .st-track::before{background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 11px)}
+  .st-dot{width:34px;height:34px;font-size:17px}
+  .mp-st.sel .st-dot{transform:none}
+  .st-here{display:none}
+  .mp-st.here .st-meta::after{content:" · אתה כאן";color:var(--star);font-weight:700}
+  .st-txt{flex:1;align-items:flex-start}
+  .st-name{font-size:15px;padding:0;-webkit-line-clamp:3}
+  .st-meta{font-size:12.5px}
+  .st-chev{display:block;flex:none;width:24px;color:var(--muted);font-size:13px;text-align:center}
+  .mp-st[aria-expanded="true"] .st-chev{transform:rotate(180deg)}
+  .mp-st.in-grp:not(.grp-open){display:none}
+  .mp-grp{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:4px 0;padding:0 12px;border-radius:14px;background:transparent;border:1.5px dashed var(--line);color:var(--ink-2);font:inherit;font-size:13.5px;text-align:right;cursor:pointer}
+  .mp-grp .grp-dots{display:flex;gap:4px}.mp-grp .grp-dots i{width:10px;height:10px;border-radius:50%}
+  .mp-grp .grp-t{flex:1}
+  .mp-grp .st-chev{display:block}
+  .mp-grp[aria-expanded="true"] .st-chev{transform:rotate(180deg)}
+  .mp-detail{margin:0 0 8px;margin-inline-start:48px;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--hair)}
+  .mp-detail::before{content:"";position:absolute;top:-2px;bottom:-10px;inset-inline-start:-32px;width:3px;background:var(--pc);opacity:.85}
+  .md-h{margin-bottom:10px;gap:10px}
+  .md-t{flex-basis:100%}
+  .md-k,.md-h h2{display:none}
+  .md-q{margin:0;font-size:13.5px;color:var(--star-hot)}
+  .md-side{width:100%}
+  .md-prog{display:none}
+  .md-side .btn{flex:1;min-height:44px;padding:0 12px;white-space:nowrap}
+  .md-topics{grid-template-columns:1fr;gap:6px}
+  .md-tp{padding:10px}
+  .md-tp-s{display:none}
+  .md-terms{margin-top:10px;padding-top:10px}
   .mp-hit{grid-template-columns:1fr;gap:4px}
   .mp-search input{font-size:16px}
   .mp-kbd{display:none}
@@ -740,21 +782,19 @@ a.mp-ch-title:hover{color:var(--star-hot)}
 [data-theme="light"] .k-c{background:rgba(154,98,0,.12)}[data-theme="light"] .k-t{background:rgba(26,111,163,.12)}
 [data-theme="light"] .k-s{background:rgba(15,122,95,.12)}[data-theme="light"] .k-g{background:rgba(112,70,196,.12)}
 [data-theme="light"] .mp-hit mark{background:rgba(240,187,79,.4)}
-[data-theme="light"] .mp-part{background:radial-gradient(120% 90% at 50% 0%,rgba(250,224,160,.35),transparent 70%),linear-gradient(180deg,#ffffff,#f6f2e9)}
-[data-theme="light"] .mp-orbit::before{border-top-color:rgba(154,98,0,.3)}
-[data-theme="light"] .pl-ball{background:conic-gradient(var(--ok) var(--p),rgba(24,30,58,.12) 0)}
-[data-theme="light"] .pl-ball>span,[data-theme="light"] .mp-ch-n{color:#231500;background:radial-gradient(circle at 35% 30%,#fdf2d0,#f4c767 45%,#dd9231 100%);box-shadow:0 0 14px rgba(221,146,49,.35)}
-[data-theme="light"] .mp-planet.passed .pl-ball>span,[data-theme="light"] .mp-ch.passed .mp-ch-n{color:#03130b;background:radial-gradient(circle at 35% 30%,#d8ffe9,#66dc9e 55%,#2e9e66)}
-[data-theme="light"] .mp-planet.soon .pl-ball>span,[data-theme="light"] .mp-ch.soon .mp-ch-n{color:var(--muted);background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair-2)}
-[data-theme="light"] .mp-jump{background:rgba(251,249,244,.9)}
-[data-theme="light"] .mp-jump-row a.on{box-shadow:0 0 10px rgba(154,98,0,.35)}
-[data-theme="light"] .mp-ch{background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
-[data-theme="light"] .mp-ch.soon{background:transparent}
-[data-theme="light"] .mp-topic{background:var(--bg2)}
-[data-theme="light"] .mp-topic.cur{box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.65)}
-[data-theme="light"] .tn{box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.5)}
-[data-theme="light"] .mp-topic.done .tn{color:#fff}
-[data-theme="light"] .mp-subs li.here a{background:rgba(154,98,0,.1)}
+[data-theme="light"] .mp-cont{background:linear-gradient(180deg,#fffaf0,#f7f0df);box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.55)}
+[data-theme="light"] .mp-route{background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
+[data-theme="light"] .mp-st.done .st-dot{color:#fff}
+[data-theme="light"] .mp-st.soon .st-dot{background:var(--bg);color:#8a8578;border-color:#c9c0ae}
+[data-theme="light"] .mp-st.here .st-dot{box-shadow:0 0 0 3px #e0a235,0 0 16px rgba(194,122,18,.45)}
+[data-theme="light"] .mp-st.here.open .st-dot{background:#fff3d6;color:#7a4a00}
+[data-theme="light"] .st-here{background:#e0a235;color:#231500}
+[data-theme="light"] .mp-st.sel{background:rgba(194,122,18,.08)}
+[data-theme="light"] .mp-detail{background:#fff;box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.4),0 1px 2px rgba(40,44,70,.05)}
+[data-theme="light"] .md-tp{background:var(--bg2)}
+[data-theme="light"] .md-tp.cur{background:#fff8e8;box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.7)}
+[data-theme="light"] .md-tp.done .tp-n{color:#fff}
+[data-theme="light"] .md-subs li.here a{background:rgba(154,98,0,.1)}
 @media print{[data-theme="light"] body::before{display:none}}
 [data-theme="light"] .toc-tab{box-shadow:inset 0 0 0 1px var(--hair-2),0 6px 18px rgba(40,44,70,.14)}
 [data-theme="light"] .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 6px 18px rgba(40,44,70,.14)}
@@ -1341,8 +1381,10 @@ window.Campus = (function () {
 
 </script>
 <script>
-/* Course map: every part, chapter, topic and sub-topic on one page, with instant search (titles, summaries, glossary terms)
-   and a direct link into the chapter at the right anchor. Progress and "where I stopped" come from the keys the chapter engine writes. */
+/* Course map, "mission line" layout: the course as one line of stations (one per chapter, coloured by part). Picking a station
+   opens that chapter's topics right under the line (on phones the line runs down the page and the chapter opens in place), so the
+   whole course fits on one screen. Instant search (titles, summaries, glossary terms) and a "continue where you stopped" card sit
+   on top. Progress and "where I stopped" come from the keys the chapter engine writes. */
 (function () {
   'use strict';
   var M = window.MAP, raw = Campus.raw;
@@ -1358,13 +1400,19 @@ window.Campus = (function () {
 
   /* ---------- progress ---------- */
   M.chapters.forEach(function (c) {
-    c.done = {}; c.nDone = 0; c.pos = null; c.passed = false;
+    c.done = {}; c.nDone = 0; c.pos = null; c.passed = false; c.curTopic = -1; c.state = 'soon';
+    c.part = byPart[c.slug] != null ? byPart[c.slug] : 0;
     if (!c.built) return;
     c.done = ch(c.id, 'done', {}) || {};
     c.nDone = (c.topics || []).filter(function (t) { return c.done[t.id]; }).length;
     c.pos = ch(c.id, 'pos', null);
     var ex = ch(c.id, 'exam', null);
     c.passed = !!ch(c.id, 'rv', null) || !!(ex && ex.passed);
+    var nT = (c.topics || []).length;
+    c.state = c.passed || (nT && c.nDone === nT) ? 'done' : 'open';
+    if (c.pos && c.pos.anchor) (c.topics || []).forEach(function (t, i) {
+      if (t.anchor === c.pos.anchor || (t.subs || []).some(function (s) { return s.anchor === c.pos.anchor; })) c.curTopic = i;
+    });
   });
   var lastCh = last && M.chapters.filter(function (c) { return c.id === last.chapter && c.built; })[0];
 
@@ -1413,109 +1461,204 @@ window.Campus = (function () {
   }
 
   /* ---------- page ---------- */
+  var PC = ['var(--a)', 'var(--c)', 'var(--b)', 'var(--e)'];          /* one colour per part: blue, green, orange, violet */
+  function pc(c) { return PC[c.part % PC.length]; }
   var nBuilt = M.chapters.filter(function (c) { return c.built; }).length;
   var nTopics = M.chapters.reduce(function (a, c) { return a + (c.topics || []).length; }, 0);
-  var nSubs = M.chapters.reduce(function (a, c) { return a + (c.topics || []).reduce(function (b, t) { return b + (t.subs || []).length; }, 0); }, 0);
   var nTerms = M.chapters.reduce(function (a, c) { return a + (c.gloss || []).length; }, 0);
+  var narrow = window.matchMedia('(max-width: 760px)');
 
-  var head = el('section', { class: 'mp-head' }, [
+  /* top: title, search, and the "continue" card */
+  var top = el('section', { class: 'mp-top' });
+  var intro = el('div', { class: 'mp-intro' }, [
     el('h1', {}, 'מפת הקורס'),
-    el('p', { class: 'mp-lead' }, 'כל הקורס במבט אחד. רוצים להיזכר במשהו? מחפשים, או לוחצים על פרק ונושא ומגיעים ישר למקום בפרק.'),
-    el('p', { class: 'mp-count' }, [el('b', {}, String(M.chapters.length)), ' פרקים · ', el('b', {}, String(nTopics)), ' נושאים · ', el('b', {}, String(nSubs)), ' תתי-נושאים · ', el('b', {}, String(nTerms)), ' מונחים במילון'])
+    el('p', { class: 'mp-lead' }, [String(M.chapters.length) + ' פרקים בארבעה חלקים, ' + nTopics + ' נושאים ו-' + nTerms + ' מונחים. לוחצים על תחנה בקו ורואים את הנושאים שלה כאן, או מחפשים.'])
   ]);
   var input = el('input', { type: 'search', id: 'mp-q', placeholder: 'מה רוצים להיזכר? מונח, נושא, גודל…', autocomplete: 'off', enterkeyhint: 'search', 'aria-label': 'חיפוש בקורס', 'aria-controls': 'mp-res', 'aria-expanded': 'false' });
   var res = el('div', { class: 'mp-res', id: 'mp-res', role: 'listbox', hidden: '' });
   var sbox = el('div', { class: 'mp-search' }, [el('span', { class: 'mp-glass', 'aria-hidden': 'true' }), input, el('kbd', { class: 'mp-kbd', title: 'לחיצה על / קופצת לחיפוש' }, '/'), res]);
-  head.appendChild(sbox);
-  root.appendChild(head);
+  intro.appendChild(sbox);
+  top.appendChild(intro);
+  var firstBuilt = M.chapters.filter(function (c) { return c.built; })[0];
+  var resume = lastCh && lastCh.pos && lastCh.pos.anchor ? lastCh : null;
+  var contC = resume || (lastCh && lastCh.built ? lastCh : null) || M.chapters.filter(function (c) { return c.state === 'open'; })[0] || firstBuilt;
+  if (contC) {
+    var nTc = (contC.topics || []).length, pct = nTc ? Math.round(100 * contC.nDone / nTc) : 0;
+    var title = resume ? resume.pos.title : contC.title;
+    var sub = 'פרק ' + contC.n + ' · ' + short(contC) + (resume && contC.curTopic >= 0 ? ' · נושא ' + (contC.curTopic + 1) : '');
+    top.appendChild(el('a', { class: 'mp-cont', href: resume ? href(contC, resume.pos.anchor) : href(contC) }, [
+      el('small', {}, resume ? 'ממשיכים מאיפה שעצרת' : (lastCh ? 'ממשיכים' : 'מתחילים מכאן')),
+      el('span', { class: 'c-t' }, [el('b', {}, title), el('span', {}, sub)]),
+      el('span', { class: 'c-row' }, [
+        el('span', { class: 'c-bar', 'aria-label': contC.nDone + ' מתוך ' + nTc + ' נושאים' }, el('i', { style: 'width:' + pct + '%' })),
+        el('span', { class: 'c-go' }, resume ? 'להמשיך ←' : 'לפרק ←')
+      ])
+    ]));
+  }
+  root.appendChild(top);
 
-  /* constellation overview: one card per part, one planet per chapter */
-  var sky = el('section', { class: 'mp-sky', 'aria-label': 'מבט על: חלקי הקורס והפרקים' });
+  /* the mission line: part labels, then one station per chapter */
+  var route = el('section', { class: 'mp-route', 'aria-label': 'קו המשימה: כל הפרקים לפי הסדר', style: '--n:' + M.chapters.length });
+  route.appendChild(el('div', { class: 'mp-route-h' }, [
+    el('b', {}, 'קו המשימה'),
+    el('span', { class: 'mp-legend', 'aria-hidden': 'true' }, [
+      el('span', {}, [el('i', { class: 'lg-done' }), 'הושלם']), el('span', {}, [el('i', { class: 'lg-here' }), 'אתה כאן']),
+      el('span', {}, [el('i', { class: 'lg-open' }), 'פתוח']), el('span', {}, [el('i', { class: 'lg-soon' }), 'בקרוב'])
+    ])
+  ]));
+  var partRow = el('div', { class: 'mp-parts', 'aria-hidden': 'true' });
   (M.parts || []).forEach(function (p, pi) {
-    var list = M.chapters.filter(function (c) { return p.chapters.indexOf(c.slug) >= 0; });
-    var orbit = el('div', { class: 'mp-orbit' });
-    list.forEach(function (c) {
-      var nT = (c.topics || []).length, pct = nT ? Math.round(100 * c.nDone / nT) : 0;
-      var cls = 'mp-planet' + (c.built ? '' : ' soon') + (c.passed ? ' passed' : '') + (lastCh && lastCh.id === c.id ? ' here' : '');
-      orbit.appendChild(el('a', { class: cls, href: '#ch-' + c.n, title: c.title + (c.built ? '' : ' · בקרוב') }, [
-        el('span', { class: 'pl-ball', style: '--p:' + pct + '%;--s:' + (40 + Math.min(nT, 6) * 4) + 'px' }, el('span', {}, c.passed ? '✓' : String(c.n))),
-        el('span', { class: 'pl-name' }, short(c)),
-        el('span', { class: 'pl-meta' }, c.built ? (nT + ' נושאים' + (c.nDone ? ' · ' + c.nDone + ' הושלמו' : '')) : 'בקרוב')
-      ]));
-    });
-    var parts = String(p.title).split('·');
-    sky.appendChild(el('div', { class: 'mp-part p' + (pi + 1) }, [
-      el('div', { class: 'mp-part-h' }, [el('b', {}, (parts[1] || parts[0]).trim()), el('span', {}, (parts[1] ? parts[0].trim() + ' · ' : '') + (p.sub || ''))]),
-      orbit
+    var bits = String(p.title).split('·');
+    partRow.appendChild(el('div', { class: 'mp-pt', style: 'grid-column:span ' + p.chapters.length + ';--pc:' + PC[pi % PC.length] }, [
+      el('i'), el('span', {}, [el('b', {}, bits[0].trim()), bits[1] ? ' · ' + bits[1].trim() : ''])
     ]));
   });
-  root.appendChild(sky);
-
-  /* sticky jump bar + summaries toggle */
-  var showSum = !!Campus.cstore.get('mapSummaries', false);
-  var jump = el('nav', { class: 'mp-jump', 'aria-label': 'קפיצה לפרק' });
-  var jumpRow = el('div', { class: 'mp-jump-row' });
-  M.chapters.forEach(function (c) { jumpRow.appendChild(el('a', { href: '#ch-' + c.n, class: c.built ? '' : 'soon', 'data-n': c.n, title: c.title }, String(c.n))); });
-  var tgl = el('button', { type: 'button', class: 'mp-tgl', 'aria-pressed': String(showSum) }, 'תקצירים');
-  tgl.addEventListener('click', function () { showSum = !showSum; Campus.cstore.set('mapSummaries', showSum); tgl.setAttribute('aria-pressed', String(showSum)); document.body.classList.toggle('mp-sum', showSum); });
-  document.body.classList.toggle('mp-sum', showSum);
-  jump.appendChild(el('span', { class: 'mp-jump-l' }, 'פרק'));
-  jump.appendChild(jumpRow); jump.appendChild(tgl);
-  root.appendChild(jump);
-  function stick() { var tb = document.querySelector('.topbar'); if (tb) { jump.style.top = tb.offsetHeight + 'px'; document.documentElement.style.scrollPaddingTop = (tb.offsetHeight + jump.offsetHeight + 16) + 'px'; } }
-  stick(); window.addEventListener('resize', stick);
-
-  /* atlas: every chapter with its topics and sub-topics */
-  var atlas = el('div', { class: 'mp-atlas' }), curPart = -1;
-  M.chapters.forEach(function (c) {
-    var pi = byPart[c.slug];
-    if (pi != null && pi !== curPart) {
-      curPart = pi; var p = M.parts[pi];
-      atlas.appendChild(el('div', { class: 'mp-part-sep' }, [el('h2', {}, p.title), el('span', {}, p.sub || '')]));
+  route.appendChild(partRow);
+  var line = el('div', { class: 'mp-line', role: 'list' });
+  var stations = [], groups = [], run = [];
+  function closeRun() {
+    if (run.length > 1) {
+      var members = run.slice(), names = members.map(function (c) { return c.n; });
+      var g = el('button', { type: 'button', class: 'mp-grp', 'aria-expanded': 'false' }, [
+        el('span', { class: 'grp-dots', 'aria-hidden': 'true' }, members.filter(function (c, i, a) { return i === 0 || a[i - 1].part !== c.part; }).map(function (c) { return el('i', { style: 'background:' + pc(c) }); })),
+        el('span', { class: 'grp-t' }, 'פרקים ' + names[0] + ' עד ' + names[names.length - 1] + ' · ' + members.length + ' פרקים בקרוב'),
+        el('span', { class: 'st-chev', 'aria-hidden': 'true' }, '▾')
+      ]);
+      g.addEventListener('click', function () {
+        var on = g.getAttribute('aria-expanded') !== 'true'; g.setAttribute('aria-expanded', String(on));
+        members.forEach(function (c) { c.node.classList.toggle('grp-open', on); });
+      });
+      line.insertBefore(g, members[0].node);
+      members.forEach(function (c) { c.node.classList.add('in-grp'); });
+      groups.push(g);
     }
-    var nT = (c.topics || []).length;
-    var sec = el('section', { class: 'mp-ch' + (c.built ? '' : ' soon') + (c.passed ? ' passed' : ''), id: 'ch-' + c.n, 'data-n': c.n });
-    var side = el('span', { class: 'mp-ch-side' });
+    run = [];
+  }
+  M.chapters.forEach(function (c, i) {
+    var nT = (c.topics || []).length, here = !!(lastCh && lastCh.id === c.id);
+    var meta = !c.built ? 'בקרוב' : c.state === 'done' ? nT + '/' + nT + ' ✓' : c.nDone + '/' + nT + ' נושאים';
+    var b = el('button', { type: 'button', class: 'mp-st ' + c.state + (here ? ' here' : ''), id: 'st-' + c.n, 'data-n': c.n, role: 'listitem', 'aria-expanded': 'false', 'aria-controls': 'mp-detail', style: '--pc:' + pc(c), title: c.title }, [
+      here ? el('span', { class: 'st-here' }, 'אתה כאן') : null,
+      el('span', { class: 'st-track' }, el('span', { class: 'st-dot' }, c.state === 'done' ? '✓' : String(c.n))),
+      el('span', { class: 'st-txt' }, [el('span', { class: 'st-name' }, short(c)), el('span', { class: 'st-meta' }, meta)]),
+      el('span', { class: 'st-chev', 'aria-hidden': 'true' }, c.built ? '▾' : '')
+    ]);
+    b.addEventListener('click', function () { pick(c, true); });
+    c.node = b; stations.push(b); line.appendChild(b);
+    if (!c.built) run.push(c); else closeRun();
+  });
+  closeRun();
+  line.addEventListener('keydown', function (e) {                    /* arrows walk the line (RTL: left = next) */
+    var i = stations.indexOf(document.activeElement); if (i < 0) return;
+    var d = { ArrowLeft: 1, ArrowRight: -1, ArrowDown: 1, ArrowUp: -1 }[e.key], j = null;
+    if (d != null && !(narrow.matches && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))) j = i + d;
+    else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = stations.length - 1;
+    if (j == null) return;
+    e.preventDefault(); j = Math.max(0, Math.min(stations.length - 1, j));
+    if (stations[j].offsetParent === null) return;                   /* hidden inside a closed group on phones */
+    stations[j].focus();
+  });
+  route.appendChild(line);
+  root.appendChild(route);
+
+  /* the open chapter */
+  var detail = el('section', { class: 'mp-detail', id: 'mp-detail', 'aria-live': 'polite' });
+  var sel = null;
+  function topicCard(c, t, i) {
+    var done = !!c.done[t.id], cur = i === c.curTopic && !done, subsN = (t.subs || []).length;
+    var card = el('article', { class: 'md-tp' + (done ? ' done' : '') + (cur ? ' cur' : '') });
+    card.appendChild(el('a', { class: 'md-tp-h', href: href(c, t.anchor || t.id) }, [el('span', { class: 'tp-n' }, done ? '✓' : String(i + 1)), el('b', {}, t.title)]));
+    if (t.summary) card.appendChild(el('p', { class: 'md-tp-s' }, t.summary));
+    card.appendChild(el('span', { class: 'md-tp-st' }, done ? 'הושלם' : cur ? 'כאן עצרת' : 'עוד לא התחלת'));
+    if (subsN) {
+      var ol = el('ol', { class: 'md-subs', id: 'subs-' + c.n + '-' + (i + 1) });
+      (t.subs || []).forEach(function (s, j) {
+        var here = c.pos && c.pos.anchor === s.anchor;
+        ol.appendChild(el('li', { class: here ? 'here' : '' }, el('a', { href: href(c, s.anchor || s.id), title: s.summary || null }, [
+          el('span', { class: 'sn' }, (i + 1) + '.' + (j + 1)),
+          el('span', {}, [s.title, here ? el('em', {}, 'כאן עצרת') : null])
+        ])));
+      });
+      var open = cur;
+      var more = el('button', { type: 'button', class: 'md-more', 'aria-expanded': String(open), 'aria-controls': ol.id });
+      function sync() { more.textContent = open ? 'להסתיר תתי-נושאים ▴' : subsN + ' תתי-נושאים ▾'; more.setAttribute('aria-expanded', String(open)); ol.hidden = !open; }
+      more.addEventListener('click', function () { open = !open; sync(); });
+      sync();
+      card.appendChild(more); card.appendChild(ol);
+    }
+    return card;
+  }
+  function renderDetail(c) {
+    detail.innerHTML = ''; detail.style.setProperty('--pc', pc(c));
+    detail.setAttribute('aria-label', 'פרק ' + c.n + ': ' + c.title);
+    var p = M.parts[c.part], nT = (c.topics || []).length;
+    var side = el('div', { class: 'md-side' });
     if (c.built) {
-      side.appendChild(el('span', { class: 'mp-prog', html: '<b>' + c.nDone + '/' + nT + '</b> נושאים' }));
-      side.appendChild(el('a', { class: 'btn sm', href: href(c) }, 'לפרק'));
+      side.appendChild(el('span', { class: 'md-prog' }, [el('b', {}, c.nDone + '/' + nT), ' נושאים']));
+      var cur = c.curTopic >= 0 && c.pos ? c.topics[c.curTopic] : null;
+      var goOn = cur && !c.done[cur.id];
+      if (goOn) side.appendChild(el('a', { class: 'btn sm', href: href(c, c.pos.anchor) }, 'להמשיך ←'));
+      side.appendChild(el('a', { class: 'btn sm' + (goOn ? ' ghost' : ''), href: href(c) }, goOn ? 'לתחילת הפרק' : 'לפרק ←'));
     } else side.appendChild(el('span', { class: 'tag mute' }, 'בקרוב'));
-    sec.appendChild(el('header', { class: 'mp-ch-h' }, [
-      el('span', { class: 'mp-ch-n' }, c.passed ? '✓' : String(c.n)),
-      el('span', { class: 'mp-ch-t' }, [el(c.built ? 'a' : 'span', { href: c.built ? href(c) : null, class: 'mp-ch-title' }, c.title), el('span', { class: 'mp-ch-q' }, c.guiding_question || '')]),
+    detail.appendChild(el('header', { class: 'md-h' }, [
+      el('div', { class: 'md-t' }, [
+        el('div', { class: 'md-k' }, 'פרק ' + c.n + (p ? ' · ' + String(p.title).split('·')[0].trim() : '')),
+        el('h2', {}, c.built ? el('a', { href: href(c) }, c.title) : c.title),
+        c.guiding_question ? el('div', { class: 'md-q' }, c.guiding_question) : null
+      ]),
       side
     ]));
-    if (c.built) {
-      var grid = el('div', { class: 'mp-topics' });
-      (c.topics || []).forEach(function (t, i) {
-        var done = !!c.done[t.id], hereT = c.pos && c.pos.anchor && (c.pos.anchor === t.anchor || (t.subs || []).some(function (s) { return s.anchor === c.pos.anchor; }));
-        var ul = el('ol', { class: 'mp-subs' });
-        (t.subs || []).forEach(function (s, j) {
-          var here = lastCh && lastCh.id === c.id && c.pos && c.pos.anchor === s.anchor;
-          ul.appendChild(el('li', { class: here ? 'here' : '' }, el('a', { href: href(c, s.anchor || s.id) }, [
-            el('span', { class: 'mp-sn' }, (i + 1) + '.' + (j + 1)),
-            el('span', { class: 'mp-st' }, [el('span', {}, s.title), here ? el('em', { class: 'pin' }, 'כאן עצרת') : null, s.summary ? el('small', {}, s.summary) : null])
-          ])));
-        });
-        grid.appendChild(el('article', { class: 'mp-topic' + (done ? ' done' : '') + (hereT ? ' cur' : '') }, [
-          el('a', { class: 'mp-topic-h', href: href(c, t.anchor || t.id) }, [el('span', { class: 'tn' }, done ? '✓' : String(i + 1)), el('b', {}, t.title)]),
-          t.summary ? el('p', { class: 'mp-topic-s' }, t.summary) : null,
-          ul
-        ]));
-      });
-      sec.appendChild(grid);
-    } else {
-      sec.appendChild(el('p', { class: 'mp-soon' }, [el('b', {}, 'מה ייכנס: '), c.book || 'הפרק בכתיבה.']));
+    if (!c.built) { detail.appendChild(el('p', { class: 'md-soon' }, [el('b', {}, 'מה ייכנס: '), c.book || 'הפרק בכתיבה.'])); return; }
+    var grid = el('div', { class: 'md-topics', style: '--cols:' + Math.min(6, Math.max(3, nT)) });
+    (c.topics || []).forEach(function (t, i) { grid.appendChild(topicCard(c, t, i)); });
+    detail.appendChild(grid);
+    var g = c.gloss || [];
+    if (g.length) {
+      var SHOW = narrow.matches ? 6 : 10, terms = el('div', { class: 'md-terms' }, el('span', {}, g.length + ' מונחים בפרק:'));
+      g.forEach(function (x, i) { terms.appendChild(el('a', { href: href(c, x.anchor), title: x.short || null, class: i >= SHOW ? 'x' : null, hidden: i >= SHOW ? '' : null }, x.he)); });
+      if (g.length > SHOW) {
+        var all = el('button', { type: 'button' }, 'ועוד ' + (g.length - SHOW) + ' ▾');
+        all.addEventListener('click', function () { terms.querySelectorAll('a.x').forEach(function (a) { a.hidden = false; }); all.remove(); });
+        terms.appendChild(all);
+      }
+      detail.appendChild(terms);
     }
-    atlas.appendChild(sec);
+  }
+  function place() {                                                  /* under the line on wide screens, in place on phones */
+    if (!sel) { detail.remove(); return; }
+    if (narrow.matches) sel.node.after(detail); else route.after(detail);
+  }
+  function pick(c, user) {
+    if (narrow.matches && user && sel === c && detail.isConnected) {  /* phones: tapping the open station folds it */
+      c.node.setAttribute('aria-expanded', 'false'); c.node.classList.remove('sel'); detail.remove(); sel = null;
+      history.replaceState(null, '', location.pathname + location.search); return;
+    }
+    stations.forEach(function (b) { b.classList.remove('sel'); b.setAttribute('aria-expanded', 'false'); });
+    sel = c; c.node.classList.add('sel'); c.node.setAttribute('aria-expanded', 'true');
+    if (c.node.classList.contains('in-grp') && !c.node.classList.contains('grp-open')) {
+      var g = c.node.previousElementSibling;                           /* open the group that holds it */
+      while (g && !g.classList.contains('mp-grp')) g = g.previousElementSibling;
+      if (g && g.getAttribute('aria-expanded') !== 'true') g.click();
+    }
+    renderDetail(c); place();
+    if (user) {
+      history.replaceState(null, '', '#ch-' + c.n);
+      if (narrow.matches) { var r = c.node.getBoundingClientRect(); if (r.top < 70 || r.top > window.innerHeight * .5) c.node.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    }
+  }
+  var fromHash = /^#ch-(\d+)$/.exec(location.hash), start = null;
+  if (fromHash) start = M.chapters.filter(function (c) { return String(c.n) === fromHash[1]; })[0];
+  if (!start && !narrow.matches) start = (lastCh && lastCh.built ? lastCh : null) || contC || M.chapters[0];
+  if (start) pick(start, false);
+  (narrow.addEventListener ? narrow.addEventListener.bind(narrow, 'change') : narrow.addListener.bind(narrow))(function () {
+    if (!sel && !narrow.matches) pick((lastCh && lastCh.built ? lastCh : null) || contC || M.chapters[0], false); else place();
   });
-  root.appendChild(atlas);
-  root.appendChild(el('p', { class: 'mp-foot' }, 'פרקים חדשים נכנסים למפה מעצמם כשהם עולים. ' + nBuilt + ' מתוך ' + M.chapters.length + ' פרקים פתוחים כרגע.'));
+  root.appendChild(el('p', { class: 'mp-foot' }, 'פרקים חדשים נכנסים לקו מעצמם כשהם עולים. ' + nBuilt + ' מתוך ' + M.chapters.length + ' פרקים פתוחים כרגע.'));
 
   /* ---------- search behaviour ---------- */
-  var sel = -1, results = [];
+  var hit = -1, results = [];
   function render() {
-    var q = input.value; results = search(q); sel = results.length ? 0 : -1; res.innerHTML = '';
+    var q = input.value; results = search(q); hit = results.length ? 0 : -1; res.innerHTML = '';
     if (!q.trim()) { res.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
     res.hidden = false; input.setAttribute('aria-expanded', 'true');
     if (!results.length) { res.appendChild(el('div', { class: 'mp-none' }, 'לא נמצא. אפשר לנסות מילה אחרת, או מונח באנגלית.')); return; }
@@ -1528,16 +1671,16 @@ window.Campus = (function () {
   }
   function move(d) {
     var hits = res.querySelectorAll('.mp-hit'); if (!hits.length) return;
-    sel = (sel + d + hits.length) % hits.length;
-    hits.forEach(function (h, i) { h.classList.toggle('sel', i === sel); });
-    hits[sel].scrollIntoView({ block: 'nearest' });
+    hit = (hit + d + hits.length) % hits.length;
+    hits.forEach(function (h, i) { h.classList.toggle('sel', i === hit); });
+    hits[hit].scrollIntoView({ block: 'nearest' });
   }
   input.addEventListener('input', render);
   input.addEventListener('focus', function () { if (input.value.trim()) render(); });
   input.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-    else if (e.key === 'Enter' && sel >= 0 && results[sel]) { e.preventDefault(); location.href = results[sel].href; }
+    else if (e.key === 'Enter' && hit >= 0 && results[hit]) { e.preventDefault(); location.href = results[hit].href; }
     else if (e.key === 'Escape') { input.value = ''; render(); }
   });
   document.addEventListener('click', function (e) { if (!sbox.contains(e.target)) { res.hidden = true; input.setAttribute('aria-expanded', 'false'); } });
@@ -1545,18 +1688,6 @@ window.Campus = (function () {
     if (e.key === '/' && document.activeElement !== input && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); input.focus(); input.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   });
 
-  /* ---------- jump bar: highlight the chapter on screen ---------- */
-  var secs = [].slice.call(document.querySelectorAll('.mp-ch')), links = [].slice.call(jumpRow.querySelectorAll('a'));
-  function spy() {
-    var cur = null;
-    secs.forEach(function (s) { if (s.getBoundingClientRect().top < 170) cur = s.getAttribute('data-n'); });
-    links.forEach(function (a) {
-      var on = a.getAttribute('data-n') === cur;
-      if (on && !a.classList.contains('on')) { var r = jumpRow; r.scrollTo({ left: a.offsetLeft - r.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' }); }
-      a.classList.toggle('on', on);
-    });
-  }
-  window.addEventListener('scroll', spy, { passive: true }); spy();
 })();
 
 </script>
