@@ -80,7 +80,7 @@
 
     /* today + opening video */
     var two = el('div', { class: 'two' }), today = el('section', { class: 'card today' });
-    today.appendChild(el('h3', {}, 'המשימה של היום'));
+    today.appendChild(el('div', { class: 'today-h' }, [el('h3', {}, 'המשימה של היום'), el('a', { class: 'today-more', href: 'practice/index.html' }, 'לדף התרגול היומי ←')]));
     var week = el('div', { class: 'week', 'aria-label': 'ימי הלמידה השבוע' }), sun = st.t - wd(st.t), i;
     for (i = 0; i < 7; i++) { var d = sun + i, on = !!st.days[d]; week.appendChild(el('span', { class: (on ? 'on ' : '') + (d === st.t ? 'now ' : '') + (i >= 5 ? 'rest' : ''), title: i >= 5 ? 'יום שלא שובר רצף' : '' }, DAYS[i])); }
     today.appendChild(el('div', { class: 'streak-row' }, [el('div', { class: 'flame' }, [String(st.n), el('small', {}, 'ימי רצף · שיא ' + st.best + (st.freezes ? ' · ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') : ''))]), week]));
