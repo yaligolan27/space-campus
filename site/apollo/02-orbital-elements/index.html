@@ -1636,8 +1636,16 @@ window.Campus = (function () {
   /* ---------- storage: browser storage can be missing or throw, so everything falls back to memory ---------- */
   var mem = {};
   function skey(k) { return 'campus:' + ((DATA.meta && DATA.meta.id) || 'chapter') + ':' + k; }
-  function rawGet(key, d) { try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d; }
-  function rawSet(key, v) { mem[key] = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  /* A commander looking at a trainee's progress (?view=1): the state comes from the commanders' system through sessionStorage,
+     and nothing is read from or written to this browser's own progress. */
+  var VIEW = null;
+  try { if (/[?&]view=1(&|$)/.test(location.search)) VIEW = JSON.parse(sessionStorage.getItem('campus-view') || 'null'); } catch (e) { VIEW = null; }
+  if (VIEW && (!VIEW.state || typeof VIEW.state !== 'object')) VIEW = null;
+  function rawGet(key, d) {
+    if (VIEW) return key in mem ? mem[key] : (key in VIEW.state ? VIEW.state[key] : d);
+    try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d;
+  }
+  function rawSet(key, v) { mem[key] = v; if (VIEW) return; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
   var store = { get: function (k, d) { return rawGet(skey(k), d); }, set: function (k, v) { rawSet(skey(k), v); } };
   /* Course-level state is shared by every chapter of the course and by the course page. */
   function ckey(k) { return 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':' + k; }
@@ -2429,7 +2437,7 @@ window.Campus = (function () {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
     start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
-    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet },
+    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
 })();
@@ -4327,5 +4335,7 @@ window.Campus = (function () {
 
 </script>
 <script>Campus.start();</script>
+<script src="../../assets/campus-auth.js" defer></script>
+<script src="../../assets/campus-sync.js" defer></script>
 </body>
 </html>

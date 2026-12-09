@@ -96,7 +96,14 @@ def fill(page: str, parts: dict) -> str:
         # a change of page on a phone slides in the direction of the change (engine/feel.js, engine/mobile.css)
         depth = str(parts.get("DEPTH") or ("1" if "TABS" in parts else "2"))
         page = page.replace('<html lang="he" dir="rtl">', f'<html lang="he" dir="rtl" data-depth="{depth}">', 1)
+    if "ROOT" in parts and "campus-auth.js" not in page:           # every learner page: the campus account (sign-in state + progress sync).
+        tags = ('<script src="{{ROOT}}assets/campus-auth.js" defer></script>\n'   # Both do nothing for a visitor who never signed in.
+                '<script src="{{ROOT}}assets/campus-sync.js" defer></script>\n')
+        page = page.replace("</body>", tags + "</body>", 1)
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
+
+
+SYNC = {}   # per course: what assets/campus-sync.js needs to write the short progress summary the commanders' list shows
 
 
 def ordered_content(content_dir: Path):
@@ -303,6 +310,11 @@ def build_course(course: dict, only: str = None):
         else:
             info.update({"built": False})
         chapters.append(info)
+    SYNC[cid] = {"chapters": [
+        {"id": c["id"], "s": [u["a"] for t in mes[c["slug"]]["topics"] for u in t["subs"]],
+         "t": [t["id"] for t in mes[c["slug"]]["topics"]],
+         "q": [t["quiz"]["id"] for t in mes[c["slug"]]["topics"] if t.get("quiz")]}
+        for c in chapters if c["slug"] in mes]}
     cdata = {k: v for k, v in course.items() if k not in ("chapters", "parts")}
     cdata["parts"] = []
     for part in course.get("parts", []):
@@ -441,6 +453,40 @@ def build_schedule(cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
+def publish_account_scripts():
+    """assets/campus-auth.js (sign-in + calls to the campus database functions) and assets/campus-sync.js (progress sync).
+    One cached copy each for the whole site. The project address and publishable key come from admin/config.js."""
+    cfg = backend_config()
+    auth = read(CAMPUS / "auth.js").replace("__CAMPUS_SB_URL__", cfg["url"]).replace("__CAMPUS_SB_KEY__", cfg["key"])
+    (SITE / "assets" / "campus-auth.js").write_text(auth, encoding="utf-8")
+    sync = read(CAMPUS / "sync.js").replace("__CAMPUS_SYNC_COURSES__", js_json(SYNC))
+    (SITE / "assets" / "campus-sync.js").write_text(sync, encoding="utf-8")
+
+
+def app_page(template: str, out: Path, root: str, scripts: list, data: dict, extra_css: list = ()):
+    """Account, attendance and the commanders' system: one template + campus/app.css + campus/app.js + the page's own script."""
+    css = "\n".join(read(p) for p in [ENGINE / "tokens.css", ENGINE / "campus.css", CAMPUS / "site.css", CAMPUS / "app.css", *extra_css])
+    js = "\n".join(read(CAMPUS / f) for f in ["app.js", *scripts])
+    page = fill(read(CAMPUS / template), {"ROOT": root, "CSS": css, "DATA": js_json(dict(data, root=root)), "JS": js})
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+
+
+def build_account_pages(cdatas: dict):
+    """The campus account (/account/), the trainee's attendance page (/apollo-system/checkin/) and the commanders'
+    system (/apollo-system/staff/). They talk to the database functions in supabase/migrations (campus.me, register, staff_* ...)."""
+    app_page("account.html", SITE / "account", "../", ["account.js"], {})
+    app_page("checkin.html", SITE / "apollo-system" / "checkin", "../../", ["checkin.js"], {})
+    cd = cdatas.get("apollo") or {}
+    exams = {c["id"]: f"פרק {c['n']} · {c['title']}" for c in cd.get("chapters", [])}
+    for part in cd.get("parts", []):
+        if part.get("exam") and part["exam"].get("id"):
+            exams[part["exam"]["id"]] = part["exam"].get("title") or part.get("title")
+    chapters = [{"id": c["id"], "n": c["n"], "title": c["title"], "built": bool(c.get("built"))} for c in cd.get("chapters", [])]
+    app_page("staff.html", SITE / "apollo-system" / "staff", "../../", ["staff.js"], {"exams": exams, "chapters": chapters},
+             extra_css=[CAMPUS / "staff.css"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chapter")
@@ -465,6 +511,9 @@ def main():
     print("built site/apollo-system/index.html")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")
+    publish_account_scripts()
+    build_account_pages(cdatas)
+    print("built site/account/, site/apollo-system/checkin/, site/apollo-system/staff/")
 
 
 if __name__ == "__main__":

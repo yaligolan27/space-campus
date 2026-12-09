@@ -885,6 +885,16 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 /* phones: the gate card is full width and taller than the screen, so the photo credit goes below it instead of over it */
 @media (max-width:700px){.gate-credit{position:static;margin-top:-6px}}
 
+/* attendance + account entries on the course-system home */
+.gate-att{background:rgba(102,220,158,.07);box-shadow:inset 0 0 0 1px rgba(102,220,158,.4)}
+.gate-att:hover{background:rgba(102,220,158,.14);box-shadow:inset 0 0 0 1px rgba(102,220,158,.8)}
+.gate-att .gp-ic{color:var(--ok);background:rgba(102,220,158,.14)}
+.gate-acct{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.gate-acct:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(244,199,103,.6)}
+.gate-acct .gp-ic{color:var(--text);background:rgba(255,255,255,.1)}
+.gate-staff{font-size:14px;color:var(--ink-2);border-bottom-color:rgba(255,255,255,.2)}
+.gate.open>.gate-staff{animation-delay:.78s}
+
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
    deepened so it reads on white. Simulations, the entry gate and photo heroes keep the night-sky tokens (tokens.css),
@@ -1322,10 +1332,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
     <a class="gate-practice gate-sched" id="gate-schedule" href="../apollo-system/schedule/index.html"><span class="gp-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v3l2 1.5"/></svg></span><span class="gp-t"><b>לוח הזמנים</b><small>מה עכשיו ומה הבא, מתעדכן מיומן הקורס</small></span></a>
     <a class="gate-practice gate-me" id="gate-me" href="../apollo/me/index.html"><span class="gp-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 12a9 9 0 0 0-9-9v9z"/></svg></span><span class="gp-t"><b>ההתקדמות שלי</b><small>מה כבר קראת, ציונים ורמת ההבנה בכל נושא</small></span></a>
     <a class="gate-practice gate-riki" id="gate-riki" href="../apollo/riki/index.html"><span class="gp-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><span class="gp-t"><b>מלמדים את ריקי</b><small>מסבירים לה נושא, ורואים איפה עוד יש פערים</small></span></a>
-    <div class="sys-soon" aria-label="בקרוב במערכת הקורס"><span class="sys-soon-h">בקרוב כאן</span><ul><li>סימון נוכחות</li><li>משוב</li><li>מבחנים בכיתה</li></ul></div>
+    <a class="gate-practice gate-att" id="gate-checkin" href="../apollo-system/checkin/index.html"><span class="gp-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><path d="m9 10 2 2 4-4"/></svg></span><span class="gp-t"><b>נוכחות</b><small>מסמנים "אני כאן" כשמגיעים לבסיס</small></span></a>
+    <a class="gate-practice gate-acct" id="gate-account" href="../account/index.html"><span class="gp-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="gp-t"><b id="gate-account-t">האזור האישי</b><small id="gate-account-s">כניסה עם Google, הרשמה ובקשה להצטרף לקורס</small></span></a>
+    <div class="sys-soon" aria-label="בקרוב במערכת הקורס"><span class="sys-soon-h">בקרוב כאן</span><ul><li>משוב</li><li>מבחנים בכיתה</li></ul></div>
   </div>
-  <div class="gate-note"><b>גרסת ניסיון</b>התוכן כאן מבוסס על ספר הקורס ועל מקורות פומביים, והוא בלתי מסווג. ההתקדמות, הרצף והחזרות נשמרים בדפדפן הזה.</div>
+  <div class="gate-note"><b>גרסת ניסיון</b>התוכן כאן מבוסס על ספר הקורס ועל מקורות פומביים, והוא בלתי מסווג. ההתקדמות, הרצף והחזרות נשמרים בדפדפן הזה, ואחרי כניסה לאזור האישי גם בחשבון.</div>
   <a class="gate-campus" href="../index.html">ללמוד מהבית? הגרסה הדיגיטלית בקמפוס חלל</a>
+  <a class="gate-campus gate-staff" href="../apollo-system/staff/index.html">סגל הקורס? למערכת המפקדים</a>
   <span class="gate-credit">קהיר וישראל בלילה, מתחנת החלל · NASA</span>
 </div>
 <script type="application/json" id="home-data">
@@ -1337,6 +1350,14 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
    itself is the digital course at /apollo/, which is also the Apollo course inside Space Campus (/). */
 (function () {
   'use strict';
+  /* the account entry greets a signed-in person by first name (the hint campus/auth.js keeps; not a permission) */
+  document.addEventListener('DOMContentLoaded', function () {
+    var hint = window.CampusAuth && window.CampusAuth.hint && window.CampusAuth.hint();
+    var t = document.getElementById('gate-account-t'), s = document.getElementById('gate-account-s');
+    if (!hint || !t || !s) return;
+    t.textContent = hint.n ? 'האזור האישי של ' + hint.n : 'האזור האישי';
+    s.textContent = !hint.r ? 'נשאר להשלים את ההרשמה' : hint.t ? 'הפרטים שלי, הקורסים והנוכחות' : 'הפרטים שלי ובקשה להצטרף לקורס';
+  });
   /* the daily practice entry shows today's state (the same browser state the course pages write) */
   var line = document.getElementById('gate-practice-s'); if (!line) return;
   function get(k) { try { return JSON.parse(localStorage.getItem('campus:course:apollo:' + k)); } catch (e) { return null; } }
@@ -1348,5 +1369,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 })();
 
 </script>
+<script src="../assets/campus-auth.js" defer></script>
+<script src="../assets/campus-sync.js" defer></script>
 </body>
 </html>

@@ -355,7 +355,7 @@
 
   function renderStatus() {
     var cls = 'live', txt;
-    if (S.need && !S.data) { cls = 'lock'; txt = S.need === 'google' ? (S.authReason === 'not_invited' || S.authReason === 'blocked' ? 'החשבון הזה לא פתוח ללוח' : 'נדרשת כניסה עם Google') : 'נדרש קוד קורס'; }
+    if (S.need && !S.data) { cls = 'lock'; txt = S.need === 'google' ? (S.authReason === 'not_invited' || S.authReason === 'not_member' || S.authReason === 'not_registered' || S.authReason === 'blocked' ? 'החשבון הזה לא פתוח ללוח' : 'נדרשת כניסה עם Google') : 'נדרש קוד קורס'; }
     else if (SETUP[S.error] && !S.data) { cls = 'lock'; txt = 'הלוח האמיתי עוד בהגדרה'; }
     else if (!S.data) { cls = S.offline ? 'off' : ''; txt = S.offline ? 'אין חיבור ליומן' : 'טוען את הלוח…'; }
     else if (S.offline) { cls = 'off'; txt = 'אין חיבור כרגע · מוצג עותק שמור מ־' + hm(S.fetchedAt); }
@@ -702,19 +702,23 @@
     if (S.wrongCode) $('sc-code').focus();
   }
 
+  var ACCOUNT = (D.accountHref || '../../account/index.html');
   var G_ICON = '<svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
   function renderGoogleGate() {
     var r = S.authReason, mail = S.authEmail ? '<bdi>' + esc(S.authEmail) + '</bdi>' : 'הזה';
     var off = S.googleReady === false;
     var h = '<h2>לוח הזמנים של הקורס</h2>';
-    if (r === 'not_invited') {
-      h += '<p>החשבון ' + mail + ' עוד לא הוזמן לקורס, ולכן הלוח האמיתי סגור בפניו. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו. אם יש לך חשבון אחר שהוזמן, אפשר להיכנס איתו.</p>' +
-        '<div class="row"><button class="btn" type="button" id="sc-gother">' + G_ICON + 'כניסה עם חשבון אחר</button><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
+    if (r === 'not_registered') {
+      h += '<p>החשבון ' + mail + ' נכנס, אבל ההרשמה לקמפוס עוד לא הושלמה. משלימים פרטים באזור האישי, ומשם שולחים בקשת הצטרפות לקורס.</p>' +
+        '<div class="row"><a class="btn" href="' + ACCOUNT + '">להשלמת ההרשמה</a><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
+    } else if (r === 'not_member' || r === 'not_invited') {
+      h += '<p>החשבון ' + mail + ' רשום בקמפוס, אבל עוד לא שייך לקורס הפרונטלי, ולכן הלוח האמיתי סגור בפניו. שולחים בקשת הצטרפות באזור האישי, ומפקדי הקורס מאשרים אותה. אם יש לך חשבון אחר שכבר בקורס, אפשר להיכנס איתו.</p>' +
+        '<div class="row"><a class="btn" href="' + ACCOUNT + '#join">לבקשת הצטרפות</a><button class="btn ghost" type="button" id="sc-gother">' + G_ICON + 'חשבון אחר</button><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
     } else if (r === 'blocked') {
       h += '<p>הגישה של החשבון ' + mail + ' לקורס נחסמה. לשאלות אפשר לפנות לצוות הקורס.</p>' +
         '<div class="row"><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
     } else {
-      h += '<p>' + (r === 'expired' ? 'פג תוקף הכניסה הקודמת. ' : '') + 'הלוח פתוח לחניכי הקורס. נכנסים עם חשבון Google שהוזמן לקורס, פעם אחת בכל מכשיר.</p>' +
+      h += '<p>' + (r === 'expired' ? 'פג תוקף הכניסה הקודמת. ' : '') + 'הלוח פתוח לחניכי הקורס ולסגל. נכנסים עם חשבון Google, פעם אחת בכל מכשיר.</p>' +
         '<div class="row"><button class="btn" type="button" id="sc-gin"' + (off ? ' disabled aria-describedby="sc-goff"' : '') + '>' + G_ICON + 'כניסה עם Google</button></div>' +
         (off ? '<p class="note" id="sc-goff">הכניסה עם Google עוד לא הופעלה במערכת. כשהיא תופעל, הכפתור יעבוד.</p>' : '');
     }

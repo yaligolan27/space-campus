@@ -7,8 +7,8 @@
      GOOGLE_SERVICE_ACCOUNT     the JSON key of a Google service account the calendar is shared with ("See all event details").
      nothing set                a sample schedule (same rhythm as the real course, book topics only), marked as a sample.
    Who may see it (APOLLO_SCHEDULE_ACCESS):
-     google  (the default)      only people signed in with Google whose account was invited to the course (campus.profiles
-                                status 'active'). The page sends the sign-in token as "Authorization: Bearer ...";
+     google  (the default)      only people signed in with Google who belong to the course: an approved trainee, its staff,
+                                or an admin (campus.course_access()). The page sends the sign-in token as "Authorization: Bearer ...";
                                 server/supabase-auth.mjs checks it. Optional SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY
                                 (defaults: the campus project, both public values).
      code                       a course code (APOLLO_SCHEDULE_CODE), sent in the x-course-code header.

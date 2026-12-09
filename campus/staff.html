@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מערכת המפקדים · אפולו</title>
+<meta name="claude:search" content="מערכת המפקדים של קורס אפולו הפרונטלי: בקשות הצטרפות, רשימת החניכים, נוכחות יומית, ציונים והתקדמות, הערות ופטורים, סגל והרשאות. לסגל הקורס בלבד, אחרי כניסה עם Google. דף בעברית.">
+<link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<style>
+{{CSS}}
+</style>
+</head>
+<body class="app-page staff-page">
+<header class="topbar">
+  <a class="brand" href="../index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>אפולו</b></a>
+  <span class="tb-spacer"></span>
+  <nav class="tb-group" aria-label="ניווט ראשי">
+    <a class="tb-btn" href="#today" aria-current="page"><span class="tb-x">מערכת </span>המפקדים</a>
+    <a class="tb-btn" href="../schedule/index.html">לוח<span class="tb-x"> זמנים</span></a>
+    <a class="tb-btn" href="{{ROOT}}account/index.html">החשבון<span class="tb-x"> שלי</span></a>
+  </nav>
+</header>
+<main class="wrap app wide" id="app" aria-busy="true"><p class="app-load">טוען…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ROOT}}assets/campus-auth.js"></script>
+<script>window.APP = {{DATA}};</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

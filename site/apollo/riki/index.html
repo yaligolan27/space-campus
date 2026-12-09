@@ -885,6 +885,16 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 /* phones: the gate card is full width and taller than the screen, so the photo credit goes below it instead of over it */
 @media (max-width:700px){.gate-credit{position:static;margin-top:-6px}}
 
+/* attendance + account entries on the course-system home */
+.gate-att{background:rgba(102,220,158,.07);box-shadow:inset 0 0 0 1px rgba(102,220,158,.4)}
+.gate-att:hover{background:rgba(102,220,158,.14);box-shadow:inset 0 0 0 1px rgba(102,220,158,.8)}
+.gate-att .gp-ic{color:var(--ok);background:rgba(102,220,158,.14)}
+.gate-acct{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.gate-acct:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(244,199,103,.6)}
+.gate-acct .gp-ic{color:var(--text);background:rgba(255,255,255,.1)}
+.gate-staff{font-size:14px;color:var(--ink-2);border-bottom-color:rgba(255,255,255,.2)}
+.gate.open>.gate-staff{animation-delay:.78s}
+
 /* ---------- Riki page (campus/riki.js) ----------
    Riki's figure and colours come from the original Space Campus (hub/app.css, "nova"). Her stage stays a night sky in light mode too,
    like the simulations, so the drawing keeps its colours. */
@@ -1564,8 +1574,16 @@ window.Campus = (function () {
   /* ---------- storage: browser storage can be missing or throw, so everything falls back to memory ---------- */
   var mem = {};
   function skey(k) { return 'campus:' + ((DATA.meta && DATA.meta.id) || 'chapter') + ':' + k; }
-  function rawGet(key, d) { try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d; }
-  function rawSet(key, v) { mem[key] = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  /* A commander looking at a trainee's progress (?view=1): the state comes from the commanders' system through sessionStorage,
+     and nothing is read from or written to this browser's own progress. */
+  var VIEW = null;
+  try { if (/[?&]view=1(&|$)/.test(location.search)) VIEW = JSON.parse(sessionStorage.getItem('campus-view') || 'null'); } catch (e) { VIEW = null; }
+  if (VIEW && (!VIEW.state || typeof VIEW.state !== 'object')) VIEW = null;
+  function rawGet(key, d) {
+    if (VIEW) return key in mem ? mem[key] : (key in VIEW.state ? VIEW.state[key] : d);
+    try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d;
+  }
+  function rawSet(key, v) { mem[key] = v; if (VIEW) return; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
   var store = { get: function (k, d) { return rawGet(skey(k), d); }, set: function (k, v) { rawSet(skey(k), v); } };
   /* Course-level state is shared by every chapter of the course and by the course page. */
   function ckey(k) { return 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':' + k; }
@@ -2357,7 +2375,7 @@ window.Campus = (function () {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
     start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
-    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet },
+    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
 })();
@@ -2841,5 +2859,7 @@ window.Campus = (function () {
 })();
 
 </script>
+<script src="../../assets/campus-auth.js" defer></script>
+<script src="../../assets/campus-sync.js" defer></script>
 </body>
 </html>

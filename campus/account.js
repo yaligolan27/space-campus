@@ -1,0 +1,267 @@
+/* The account page (/account/): the main way into the campus.
+   Signed out: sign in with Google. First time: finish registering (full name, phone, organization).
+   After that: my details, my courses, and the request to join the in-person Apollo course, which goes to the course commanders.
+   Everything is read and written through the database functions campus.me / register / request_enrollment (campus/auth.js). */
+(function () {
+  'use strict';
+  var A = App.A, h = App.h, root = document.getElementById('app'), D = window.APP || {};
+  var ME = null, editing = false, joining = null;        /* joining = {cohort, enrollment} while the request form is open */
+  var wantsJoin = location.hash === '#join';
+
+  function load(force) {
+    return A.me(force).then(function (m) { ME = m; draw(); }, function (e) { drawError(e); });
+  }
+  function took(m) { ME = Object.assign(m, { email: ME && ME.email }); A.me(true).catch(function () {}); draw(); }
+  function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
+
+  function draw() {
+    App.clear(root); root.removeAttribute('aria-busy');
+    if (!ME) return root.appendChild(signedOut());
+    var p = ME.profile;
+    if (p.status === 'blocked') return root.appendChild(message('הגישה נחסמה', 'הגישה של החשבון ' + ME.email + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
+    if (!p.registered_at) {
+      if (p.status === 'pending' && ME.registration_mode === 'invite') return root.appendChild(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + ME.email + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
+      return root.appendChild(registerForm());
+    }
+    if (p.status === 'pending') return root.appendChild(message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
+    home();
+  }
+
+  function signedOut() {
+    var box = h('div', {}, [
+      App.signInCard({
+        title: 'כניסה לקמפוס',
+        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך, ומכאן אפשר לשמור את ההתקדמות בחשבון ולבקש להצטרף לקורס אפולו הפרונטלי.',
+        foot: 'הלימוד בקורס הדיגיטלי פתוח גם בלי כניסה. בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.'
+      }),
+      privacy(false)
+    ]);
+    return box;
+  }
+
+  function message(title, text) {
+    return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]);
+  }
+  function outRow() {
+    var out = h('button', { class: 'btn ghost sm', type: 'button' }, 'יציאה מהחשבון');
+    var other = h('button', { class: 'btn ghost sm', type: 'button' }, 'כניסה עם חשבון אחר');
+    out.addEventListener('click', function () { App.run(out, function () { return A.signOut(); }); });
+    other.addEventListener('click', function () { App.run(other, function () { return A.signIn({ other: true }); }); });
+    return h('div', { class: 'f-actions' }, [out, other]);
+  }
+  function drawError(e) {
+    App.clear(root); root.removeAttribute('aria-busy');
+    var again = h('button', { class: 'btn', type: 'button' }, 'לנסות שוב');
+    again.addEventListener('click', function () { App.clear(root).appendChild(h('p', { class: 'app-load' }, 'טוען…')); load(true); });
+    root.appendChild(h('section', { class: 'card pnl' }, [h('h2', {}, 'החשבון לא נטען'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)), h('div', { class: 'f-actions' }, [again]), h('div', { style: 'margin-top:12px' }, outRow())]));
+  }
+
+  /* ---------- registration + editing my details ---------- */
+  function detailsForm(isNew) {
+    var p = ME.profile, guess = p.full_name || (/\s/.test(p.display_name || '') ? p.display_name : '');
+    var base = App.form([
+      { key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
+      { key: 'phone', label: 'טלפון נייד', required: true, max: 20, input: 'tel', inputmode: 'tel', autocomplete: 'tel', dir: 'ltr', placeholder: '0501234567' }
+    ], { full_name: guess, phone: p.phone });
+    var org = App.form(ME.forms.profile, p.org || {});
+    var c1 = h('input', { type: 'checkbox' }), c2 = h('input', { type: 'checkbox' });
+    var save = h('button', { class: 'btn', type: 'submit' }, isNew ? 'להשלים הרשמה' : 'לשמור');
+    var cancel = isNew ? null : h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
+    if (cancel) cancel.addEventListener('click', function () { editing = false; draw(); });
+    var f = h('form', { class: 'f', novalidate: true }, [
+      h('div', { class: 'f-two' }, base.nodes),
+      org.nodes.length ? h('div', { class: 'f-two' }, org.nodes) : null,
+      isNew ? h('label', { class: 'f-check' }, [c1, h('span', {}, [h('b', {}, 'הפרטים שלי יישמרו במערכת הקמפוס'), 'השם, הטלפון והשיוך נשמרים כדי לנהל את הלמידה והקורסים. רואים אותם מנהלי הקמפוס, ואם אצטרף לקורס פרונטלי, גם מפקדי הקורס שלי.'])]) : null,
+      isNew ? h('label', { class: 'f-check' }, [c2, h('span', {}, [h('b', {}, 'לא אזין כאן מידע מסווג'), 'האתר פתוח באינטרנט. כותבים בו רק מידע בלתי מסווג: בלי מספרי יחידות, בלי שמות מבצעיים ובלי פרטים רגישים.'])]) : null,
+      h('div', { class: 'f-actions' }, [save, cancel])
+    ]);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var b = base.read(), o = org.read();
+      if (!b || !o) return;
+      if (isNew && !(c1.checked && c2.checked)) return App.toast('כדי להירשם צריך לסמן את שני הסעיפים שבתחתית הטופס.', 'bad');
+      App.run(save, function () {
+        return A.rpc('register', { p_full_name: b.full_name, p_phone: b.phone, p_org: o, p_accept: isNew }).then(function (m) {
+          editing = false; took(m);
+          App.toast(isNew ? (m.profile.status === 'active' ? 'ההרשמה הושלמה. ברוכים הבאים לקמפוס.' : 'הפרטים נשמרו.') : 'הפרטים עודכנו.', 'ok');
+        }, function (e) {
+          if (/invalid phone/.test(e.message)) base.mark('phone', e.text);
+          else if (/invalid name/.test(e.message)) base.mark('full_name', e.text);
+          else App.formError(e, [org]);
+        });
+      });
+    });
+    return f;
+  }
+  function registerForm() {
+    return h('div', {}, [
+      h('div', { class: 'app-h' }, [h('div', {}, [h('h1', {}, 'השלמת הרשמה'), h('p', {}, ['נכנסת עם ', h('bdi', {}, ME.email), '. עוד כמה פרטים, פעם אחת, והחשבון מוכן.'])])]),
+      h('section', { class: 'card pnl' }, [detailsForm(true)]),
+      h('div', { style: 'margin:0 0 16px' }, outRow()),
+      privacy(false)
+    ]);
+  }
+
+  /* ---------- the signed-in home ---------- */
+  function home() {
+    var p = ME.profile, name = p.full_name || p.display_name || '';
+    root.appendChild(h('div', { class: 'hello' }, [
+      h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(name)),
+      h('div', {}, [h('h1', {}, 'שלום, ' + first(name)), h('p', {}, [h('bdi', {}, ME.email)])])
+    ]));
+    if (wantsJoin && !joining) {
+      wantsJoin = false;
+      var open = openCohorts();
+      if (open.length) joining = { cohort: open[0].id, enrollment: null };
+    }
+    root.appendChild(courses());
+    if (joining) { var jf = joinForm(); root.appendChild(jf); setTimeout(function () { jf.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+    if (ME.is_admin || (ME.staff || []).length) root.appendChild(staffPanel());
+    root.appendChild(myDetails());
+    root.appendChild(privacy(true));
+    root.appendChild(h('div', { style: 'margin-top:6px' }, outRow()));
+  }
+
+  function openCohorts() {
+    var mine = {};
+    (ME.enrollments || []).forEach(function (e) { mine[e.cohort_id] = 1; });
+    return (ME.cohorts || []).filter(function (c) { return !mine[c.id]; });
+  }
+  function formIncomplete(e) {
+    return (ME.forms.enroll || []).some(function (f) { return f.required && (e.answers || {})[f.key] == null; });
+  }
+
+  function courses() {
+    var list = h('div', { class: 'rows' });
+    list.appendChild(h('a', { class: 'row', href: D.root + 'apollo/index.html' }, [
+      h('span', { class: 'row-t' }, [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
+      h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
+    (ME.enrollments || []).forEach(function (e) { list.appendChild(enrollment(e)); });
+    var open = openCohorts(), none = !(ME.enrollments || []).length;
+    var foot = null;
+    if (open.length && !joining) {
+      var b = h('button', { class: none ? 'btn' : 'btn ghost', type: 'button' }, 'בקשת הצטרפות לקורס אפולו הפרונטלי');
+      b.addEventListener('click', function () { joining = { cohort: open[0].id, enrollment: null }; draw(); });
+      foot = h('div', { class: 'f-actions', style: 'margin-top:14px' }, [b]);
+    } else if (!open.length && none) {
+      foot = h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'כרגע אין מחזור של הקורס הפרונטלי שפתוח לבקשות הצטרפות.');
+    }
+    return h('section', { class: 'card pnl' }, [
+      h('h2', {}, 'הקורסים שלי'),
+      h('p', { class: 'lead' }, none ? 'הקורס הדיגיטלי פתוח לך כבר עכשיו. לקורס הפרונטלי שולחים בקשה, ומפקדי הקורס מאשרים אותה.' : 'כאן רואים את מצב ההצטרפות לקורס הפרונטלי.'),
+      list, foot]);
+  }
+
+  function enrollment(e) {
+    var st = App.ENR[e.status] || [e.status, ''], kids = [], acts = [];
+    kids.push(h('div', { class: 'enr-h' }, [h('b', {}, e.cohort), h('span', { class: 'chip ' + st[1] }, st[0])]));
+    function act(label, cls, fn) { var b = h('button', { class: 'btn sm ' + (cls || 'ghost'), type: 'button' }, label); b.addEventListener('click', function () { fn(b); }); acts.push(b); }
+    function link(label, href, cls) { acts.push(h('a', { class: 'btn sm ' + (cls || 'ghost'), href: href }, label)); }
+    function edit() { joining = { cohort: e.cohort_id, enrollment: e }; draw(); }
+    if (e.status === 'requested') {
+      kids.push(h('p', {}, 'הבקשה נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מפקדי הקורס.'));
+      act('לעדכן את הפרטים', 'ghost', edit);
+      act('לבטל את הבקשה', 'ghost', function (b) {
+        App.ask({ title: 'לבטל את הבקשה?', text: 'אפשר יהיה לשלוח בקשה חדשה בכל רגע.', ok: 'לבטל את הבקשה', no: 'להשאיר' }).then(function (yes) {
+          if (yes) App.run(b, function () { return A.rpc('withdraw_enrollment', { p_enrollment: e.id }).then(function (m) { took(m); App.toast('הבקשה בוטלה.'); }); });
+        });
+      });
+    } else if (e.status === 'approved') {
+      kids.push(h('p', {}, ['הבקשה אושרה, ומערכת הקורס פתוחה לך.', e.commander ? ' המפקד/ת האישי/ת שלך: ' + e.commander + '.' : '']));
+      if (formIncomplete(e)) kids.push(h('div', { class: 'note-box warn' }, 'חסרים פרטים שמפקדי הקורס צריכים (למשל צוות, דרגה או גיל). כדאי להשלים אותם עכשיו.'));
+      link('למערכת הקורס', D.root + 'apollo-system/index.html', '');
+      if (e.attendance_on) link('נוכחות', D.root + 'apollo-system/checkin/index.html');
+      link('לוח הזמנים', D.root + 'apollo-system/schedule/index.html');
+      act(formIncomplete(e) ? 'להשלים פרטים' : 'לעדכן את הפרטים', 'ghost', edit);
+    } else if (e.status === 'rejected') {
+      kids.push(h('p', {}, ['הבקשה לא אושרה.', e.decision_note ? ' ההסבר של מפקדי הקורס: ' + e.decision_note : '']));
+      act('לשלוח בקשה מחדש', '', edit);
+    } else if (e.status === 'withdrawn') {
+      kids.push(h('p', {}, 'ביטלת את הבקשה.'));
+      act('לשלוח בקשה שוב', '', edit);
+    } else if (e.status === 'removed') {
+      kids.push(h('p', {}, ['סגל הקורס סגר את ההרשמה הזו.', e.decision_note ? ' ' + e.decision_note : '', ' לפרטים אפשר לפנות למפקדי הקורס.']));
+    }
+    if (acts.length) kids.push(h('div', { class: 'f-actions' }, acts));
+    return h('div', { class: 'enr' }, kids);
+  }
+
+  /* ---------- the request to join the in-person course ---------- */
+  function joinForm() {
+    var e = joining.enrollment, open = openCohorts();
+    var cohorts = e ? [{ id: e.cohort_id, name: e.cohort }] : open;
+    var pick = cohorts.length > 1 ? h('select', { class: 'in', id: 'join-cohort' }, cohorts.map(function (c) {
+      return h('option', { value: c.id, selected: c.id === joining.cohort }, c.name + (c.starts_on ? ' · מתחיל ב-' + App.fmtDay(c.starts_on) : ''));
+    })) : null;
+    var fm = App.form(ME.forms.enroll, e ? e.answers : {});
+    var consent = h('input', { type: 'checkbox', checked: !!(e && e.location_consent) });
+    var send = h('button', { class: 'btn', type: 'submit' }, e && (e.status === 'requested' || e.status === 'approved') ? 'לשמור' : 'לשלוח בקשה');
+    var cancel = h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
+    cancel.addEventListener('click', function () { joining = null; draw(); });
+    var f = h('form', { class: 'f', novalidate: true }, [
+      pick ? h('div', { class: 'f-row' }, [h('label', { for: 'join-cohort' }, 'מחזור'), pick]) : null,
+      h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })),
+      fm.nodes.filter(function (n, i) { return ME.forms.enroll[i].type === 'textarea'; }),
+      h('label', { class: 'f-check' }, [consent, h('span', {}, [h('b', {}, 'אני מסכים/ה לבדיקת מיקום בזמן סימון נוכחות'),
+        'בלחיצה על "אני כאן" הדפדפן שולח את המיקום פעם אחת, והמערכת בודקת אם הוא באזור הבסיס. נשמרת רק התשובה, כן או לא. המיקום עצמו לא נשמר, ואין מעקב רציף. בלי ההסכמה, המפקד/ת מסמנ/ת את הנוכחות שלך ידנית, ואפשר לשנות את הבחירה בכל רגע.'])]),
+      h('div', { class: 'f-actions' }, [send, cancel])
+    ]);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var ans = fm.read(); if (!ans) return;
+      var cohort = pick ? pick.value : cohorts[0].id;
+      App.run(send, function () {
+        return A.rpc('request_enrollment', { p_cohort: cohort, p_answers: ans, p_location_consent: consent.checked }).then(function (m) {
+          var was = e && e.status; joining = null; took(m);
+          App.toast(was === 'requested' || was === 'approved' ? 'הפרטים עודכנו.' : 'הבקשה נשלחה למפקדי הקורס.', 'ok');
+        }, function (err) { App.formError(err, [fm]); });
+      });
+    });
+    return h('section', { class: 'card pnl', id: 'join' }, [
+      h('h2', {}, e ? 'הפרטים שלי בקורס ' + e.cohort : 'בקשת הצטרפות לקורס אפולו הפרונטלי'),
+      h('p', { class: 'lead' }, e && e.status === 'approved' ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'הבקשה מגיעה למפקדי הקורס. אחרי האישור נפתחים לך לוח הזמנים, הנוכחות ושאר מערכת הקורס.'),
+      f]);
+  }
+
+  function staffPanel() {
+    var rows = [h('a', { class: 'row', href: D.root + 'apollo-system/staff/index.html' }, [
+      h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : (ME.staff || []).map(function (s) { return s.cohort + ' · ' + (App.STAFF[s.role] || s.role); }).join(' · '))]),
+      h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')])];
+    if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'admin/index.html' }, [
+      h('span', { class: 'row-t' }, [h('b', {}, 'לוח הבקרה למפתחים'), h('small', {}, 'מצב המערכת, שימוש ותקלות')]),
+      h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
+    return h('section', { class: 'card pnl' }, [h('h2', {}, 'סגל וניהול'), h('div', { class: 'rows', style: 'margin-top:10px' }, rows)]);
+  }
+
+  function myDetails() {
+    var p = ME.profile;
+    if (editing) return h('section', { class: 'card pnl' }, [h('h2', {}, 'הפרטים שלי'), h('div', { style: 'margin-top:12px' }, detailsForm(false))]);
+    var dl = h('dl', { class: 'kv' }, [h('dt', {}, 'שם מלא'), h('dd', {}, p.full_name || ''), h('dt', {}, 'טלפון'), h('dd', {}, h('bdi', {}, p.phone || ''))]);
+    (ME.forms.profile || []).forEach(function (f) {
+      var v = (p.org || {})[f.key];
+      if (v != null && v !== '') { dl.appendChild(h('dt', {}, f.label)); dl.appendChild(h('dd', {}, String(v))); }
+    });
+    dl.appendChild(h('dt', {}, 'חשבון Google')); dl.appendChild(h('dd', {}, h('bdi', {}, ME.email)));
+    var b = h('button', { class: 'btn ghost sm', type: 'button' }, 'עריכה');
+    b.addEventListener('click', function () { editing = true; draw(); });
+    return h('section', { class: 'card pnl' }, [h('div', { class: 'pnl-h' }, [h('h2', {}, 'הפרטים שלי'), b]), dl]);
+  }
+
+  function privacy(signedIn) {
+    return h('details', { class: 'card pnl' }, [
+      h('summary', { style: 'cursor:pointer;font-weight:700' }, 'מה נשמר עליי, ומי רואה את זה'),
+      h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
+        h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון, שיוך, וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
+        h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: הצוות, הדרגה, הגיל ומה שכתבת. רואים אותה מפקדי הקורס.'),
+        h('li', {}, 'אחרי אישור לקורס: המפקד/ת האישי/ת שלך והסגל הבכיר רואים גם ציוני מבחנים, התקדמות בלמידה ונוכחות, ויכולים לרשום הערות כמו פטורים ואישורים.'),
+        h('li', {}, 'נוכחות: נשמר רק אם סומנת באזור הבסיס ומתי. המיקום עצמו לא נשמר, ואין מעקב אחרי המיקום שלך.'),
+        h('li', {}, 'ההתקדמות בלמידה נשמרת בחשבון כדי שתעבור איתך בין מכשירים. השיחות עם ריקי נשארות במכשיר.'),
+        h('li', {}, 'אין במערכת מידע מסווג, ואסור להזין כזה.'),
+        h('li', {}, signedIn ? 'למחיקת החשבון והמידע שנשמר עליו פונים למנהלי הקמפוס.' : 'אפשר לבקש ממנהלי הקמפוס למחוק את החשבון והמידע בכל רגע.')
+      ])
+    ]);
+  }
+
+  window.addEventListener('hashchange', function () { if (location.hash === '#join' && ME && ME.profile.registered_at) { wantsJoin = true; draw(); } });
+  load(false);
+})();

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Tests for the course schedule API (server/schedule-core.mjs, server/schedule-handler.mjs). No network:
-   a local HTTP server plays Google Calendar's iCal feed, and a stubbed fetch plays Supabase (sign-in keys + profiles).
+   a local HTTP server plays Google Calendar's iCal feed, and a stubbed fetch plays Supabase (sign-in keys + the course_access function).
    Usage: node tools/test_schedule.mjs */
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
@@ -222,32 +222,52 @@ console.log('schedule API: Google sign-in');
     const sig = alg === 'none' ? '' : cSign('sha256', Buffer.from(head + '.' + body), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
     return head + '.' + body + '.' + sig;
   }
-  const STATUS = { 'u-active': 'active', 'u-pending': 'pending', 'u-blocked': 'blocked' };
-  let profileHits = 0, hideSchema = false, lastProfileReq = null;
+  // what campus.course_access() answers for each account: a trainee approved to the course, a commander on its staff,
+  // someone registered to the campus who is not in the course, someone who signed in and did not finish registering, a blocked account
+  const ACCESS = {
+    'u-active': { status: 'active', member: true, role: 'trainee' },
+    'u-staff': { status: 'active', member: true, role: 'commander' },
+    'u-campus': { status: 'active', member: false, role: null },
+    'u-pending': { status: 'pending', member: false, role: null },
+    'u-blocked': { status: 'blocked', member: false, role: null },
+  };
+  const subOf = h => JSON.parse(Buffer.from(String(h.Authorization).split('.')[1], 'base64url').toString('utf8')).sub;
+  let profileHits = 0, hideSchema = false, noFunction = false, lastProfileReq = null;
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts = {}) => {
     const u = String(url);
     if (u === SB + '/auth/v1/.well-known/jwks.json') return new Response(JSON.stringify({ keys: [jwk] }), { status: 200 });
-    if (u.startsWith(SB + '/rest/v1/profiles')) {
-      profileHits++; lastProfileReq = { url: u, headers: opts.headers };
+    if (u === SB + '/rest/v1/rpc/course_access') {
+      profileHits++; lastProfileReq = { url: u, method: opts.method, headers: opts.headers, body: JSON.parse(opts.body) };
       if (hideSchema) return new Response(JSON.stringify({ code: 'PGRST106', message: 'Invalid schema: campus' }), { status: 406 });
-      const sub = decodeURIComponent(/id=eq\.([^&]+)/.exec(u)[1]);
-      return new Response(JSON.stringify(STATUS[sub] ? [{ status: STATUS[sub], role: 'student' }] : []), { status: 200 });
+      if (noFunction) return new Response(JSON.stringify({ code: 'PGRST202', message: 'Could not find the function campus.course_access' }), { status: 404 });
+      return new Response(JSON.stringify(ACCESS[subOf(opts.headers)] || { status: 'none', member: false, role: null }), { status: 200 });
     }
+    if (u.startsWith(SB + '/rest/v1/')) throw new Error('unexpected Supabase call: ' + u);
     return realFetch(url, opts);
   };
   const env = { APOLLO_CALENDAR_ICS: FEED_URL + '?g', SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
   const bearer = t => ({ authorization: 'Bearer ' + t });
   try {
-    await test('invited account: the real events; the profile is read with the person\'s own token', async () => {
+    await test('approved trainee: the real events; the course is asked with the person\'s own token', async () => {
       _resetAuthCache();
       const t = jwt();
       const r = await call(env, bearer(t));
       assert.equal(r.status, 200); assert.equal(r.body.source, 'calendar'); assert.equal(r.body.access, 'google');
       assert.match(r.cc, /no-store/);
       assert.equal(lastProfileReq.headers.Authorization, 'Bearer ' + t);
-      assert.equal(lastProfileReq.headers['Accept-Profile'], 'campus');
+      assert.equal(lastProfileReq.headers['Content-Profile'], 'campus');
       assert.equal(lastProfileReq.headers.apikey, 'sb_publishable_test');
+      assert.equal(lastProfileReq.method, 'POST'); assert.deepEqual(lastProfileReq.body, { p_course: 'apollo' });
+    });
+    await test('course staff see the schedule too', async () => {
+      const r = await call(env, bearer(jwt({ sub: 'u-staff' })));
+      assert.equal(r.status, 200); assert.equal(r.body.source, 'calendar');
+    });
+    await test('registered to the campus but not in the course -> 403 not_member (registration is open to anyone)', async () => {
+      const r = await call(env, bearer(jwt({ sub: 'u-campus', email: 'visitor@example.com' })));
+      assert.equal(r.status, 403); assert.equal(r.body.need, 'google'); assert.equal(r.body.reason, 'not_member');
+      assert.equal(r.body.email, 'visitor@example.com'); assert.ok(!r.body.events);
     });
     await test('the answer is kept for a minute: polling does not hit the sign-in service every time', async () => {
       _resetAuthCache();
@@ -255,14 +275,14 @@ console.log('schedule API: Google sign-in');
       await call(env, bearer(t)); await call(env, bearer(t)); await call(env, bearer(t));
       assert.equal(profileHits - before, 1);
     });
-    await test('signed in but not invited -> 403 not_invited, with the email to show', async () => {
+    await test('signed in, registration not finished -> 403 not_registered, with the email to show', async () => {
       const r = await call(env, bearer(jwt({ sub: 'u-pending', email: 'stranger@example.com' })));
-      assert.equal(r.status, 403); assert.equal(r.body.need, 'google'); assert.equal(r.body.reason, 'not_invited');
+      assert.equal(r.status, 403); assert.equal(r.body.need, 'google'); assert.equal(r.body.reason, 'not_registered');
       assert.equal(r.body.email, 'stranger@example.com'); assert.ok(!r.body.events);
     });
-    await test('no profile at all counts as not invited', async () => {
+    await test('no profile at all counts as not registered', async () => {
       const r = await call(env, bearer(jwt({ sub: 'u-nobody' })));
-      assert.equal(r.status, 403); assert.equal(r.body.reason, 'not_invited');
+      assert.equal(r.status, 403); assert.equal(r.body.reason, 'not_registered');
     });
     await test('blocked account -> 403 blocked', async () => {
       const r = await call(env, bearer(jwt({ sub: 'u-blocked' })));
@@ -300,6 +320,12 @@ console.log('schedule API: Google sign-in');
       const r = await call(env, bearer(jwt()));
       hideSchema = false;
       assert.equal(r.status, 503); assert.equal(r.body.error, 'backend_schema_hidden');
+    });
+    await test('database function not deployed yet -> 503, the schedule stays closed', async () => {
+      _resetAuthCache(); noFunction = true;
+      const r = await call(env, bearer(jwt()));
+      noFunction = false;
+      assert.equal(r.status, 503); assert.equal(r.body.error, 'backend_schema_hidden'); assert.ok(!r.body.events);
     });
     await test('?sample=1 still answers without signing in', async () => {
       const r = await call(env, {}, '?sample=1');
