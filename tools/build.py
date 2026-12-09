@@ -315,6 +315,11 @@ def build_course(course: dict, only: str = None):
          "t": [t["id"] for t in mes[c["slug"]]["topics"]],
          "q": [t["quiz"]["id"] for t in mes[c["slug"]]["topics"] if t.get("quiz")]}
         for c in chapters if c["slug"] in mes]}
+    # The wording of the in-chapter check questions, for the dashboard's "questions worth a look" table
+    # (admin/admin.js reads it; the database only knows a question by its id). Public text, same as in the chapters.
+    checks = {c["id"]: {k["id"]: {"p": k["p"], "a": k["a"], "t": t["title"]} for t in mes[c["slug"]]["topics"] for k in t["checks"]}
+              for c in chapters if c["slug"] in mes}
+    (out / "checks.json").write_text(json.dumps(checks, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     cdata = {k: v for k, v in course.items() if k not in ("chapters", "parts")}
     cdata["parts"] = []
     for part in course.get("parts", []):

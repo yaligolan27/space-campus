@@ -1,12 +1,23 @@
-// דיווח תקלות מהאתר ללוח הבקרה. טוענים את הקובץ בכל דף של הקמפוס, אחרי שנוצר לקוח Supabase:
+// דיווח תקלות מהאתר ללוח הבקרה.
+// רכיב הכניסה המשותף (campus/auth.js) טוען את הקובץ הזה ומפעיל אותו ברגע שנוצר לקוח Supabase,
+// כלומר בכל דף שבו יש משתמש מחובר. אין צורך לטעון אותו ידנית בדפים.
 //   CampusErrors.start(supabaseClient, { version: '0.4.1' });
 // מכאן כל שגיאת קוד שלא נתפסה נרשמת ביומן campus.client_errors (רק למשתמש מחובר).
 // לדיווח יזום, למשל כשסנכרון נכשל:
 //   CampusErrors.report('סנכרון נכשל: ' + err.message, { source: 'sync', context: { queued: 12 } });
-window.CampusErrors = (function () {
+// לא שולחים פרטים אישיים: רק את נוסח התקלה, הדף שבו קרתה ומקום בקוד.
+window.CampusErrors = window.CampusErrors || (function () {
   'use strict';
-  var client = null, version = null, sent = 0, seen = {};
+  var client = null, version = null, sent = 0, seen = {}, listening = false;
   var MAX_PER_PAGE = 20;      // דף אחד לא שולח יותר מזה, כדי שלולאת שגיאות לא תציף את היומן
+
+  // הדף שבו קרתה התקלה. את מה שאחרי # שומרים רק כשהוא שם של מסך (למשל #course),
+  // ולא כשיש בו מזהה של אדם או אסימון כניסה שחזר מ-Google.
+  function where() {
+    var hash = location.hash || '';
+    if (!/^#[a-z][a-z0-9_-]{0,30}$/i.test(hash)) hash = hash.indexOf('#t/') === 0 ? '#t' : '';
+    return location.pathname + hash;
+  }
 
   function report(message, opt) {
     opt = opt || {};
@@ -19,7 +30,7 @@ window.CampusErrors = (function () {
       client.schema('campus').rpc('log_client_error', {
         p_message: message,
         p_source: opt.source || 'page',
-        p_page: location.pathname + location.hash,
+        p_page: where(),
         p_stack: opt.stack ? String(opt.stack).slice(0, 6000) : null,
         p_context: opt.context || null,
         p_level: opt.level === 'warn' ? 'warn' : 'error',
@@ -30,7 +41,9 @@ window.CampusErrors = (function () {
 
   function start(supabaseClient, opt) {
     client = supabaseClient;
-    version = (opt && opt.version) || null;
+    version = (opt && opt.version) || version;
+    if (listening) return;                       // הפעלה שנייה רק מחליפה את הלקוח, בלי להאזין פעמיים
+    listening = true;
     window.addEventListener('error', function (e) {
       if (!e.message) return;                    // כשל בטעינת תמונה או קובץ, לא שגיאת קוד
       report(e.message, { stack: e.error && e.error.stack, context: { file: e.filename, line: e.lineno } });

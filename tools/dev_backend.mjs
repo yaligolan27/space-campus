@@ -98,6 +98,7 @@ const server = http.createServer(async (req, res) => {
 
     /* ---- auth ---- */
     if (path === '/auth/v1/settings') return send(res, 200, { external: { google: true, email: false }, disable_signup: false });
+    if (path === '/auth/v1/health') return send(res, 200, { name: 'GoTrue', description: 'dev stand-in' });   // the dashboard's "is sign-in up" check
     if (path === '/auth/v1/authorize') {
       const back = url.searchParams.get('redirect_to') || '/';
       const go = (u) => `${back}#access_token=${token(u)}&expires_in=3600&refresh_token=${sessionJson(u).refresh_token}&token_type=bearer&provider_token=dev`;

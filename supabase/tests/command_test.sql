@@ -496,6 +496,16 @@ select t.login(t.u('lead'));
 select t.ok((campus.staff_remove(t.e('t2'), null, true) ->> 'ok')::boolean and t.q($$select status = 'approved' from campus.enrollments where id = t.e('t2')$$), 'אפשר להחזיר חניך שהוצא');
 reset role;
 
+-- מנהל שרשום גם כמפקד אישי במחזור נשאר מנהל במסך הבית
+insert into campus.course_staff (cohort_id, user_id, role) values (:c1, t.u('yahli'), 'commander');
+select count(*) as c1_requested, count(*) filter (where status = 'approved') as c1_approved
+  from campus.enrollments where cohort_id = :c1 and status in ('requested', 'approved') \gset
+select t.login(t.u('yahli'));
+select t.ok(x ->> 'role' = 'admin' and (x ->> 'requested')::int = :c1_requested - :c1_approved and (x ->> 'trainees')::int = :c1_approved,
+            'מנהל שהוא גם מפקד אישי במחזור רואה את המחזור כמנהל, כולל כל הבקשות והחניכים')
+  from jsonb_array_elements(campus.staff_home() -> 'cohorts') x where (x ->> 'id')::uuid = :c1;
+reset role;
+
 -- ===================== הרשאות הפעלה ונעילת טבלאות =====================
 select t.ok((select count(*) = 0 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
               where n.nspname = 'campus' and has_function_privilege('anon', p.oid, 'execute')), 'אף פונקציה ב-API לא פתוחה למי שלא מחובר');
