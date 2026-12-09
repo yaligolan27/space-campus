@@ -217,6 +217,7 @@
     var lat = api.slider({ label: 'קו רוחב התחנה', min: 0, max: 85, step: 1, value: STATION.lat, format: ns });
     var out = api.readout();
     api.note('יממה אחת, מסלול מעגלי, הגבהה מינימלית של 5°. גובה כל עמודה בציר הזמן מראה כמה גבוה הלוויין מטפס באותה חליפה. הממוצע מחושב על פני 16 ימים.');
+    var V = window.ApolloView.add(api, cv);
     api.onState(function (s) { if (s.i != null) inc.set(s.i); if (s.h != null) alt.set(s.h); if (s.lat != null) lat.set(s.lat); });
     /* heavy part: runs once per control change, never per frame */
     function compute() {
@@ -242,7 +243,7 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, m = compute(), stripH = Math.max(44, h * 0.13), mw = Math.min(w - 8, (h - stripH - 40) * 2), mh = mw / 2, mx = (w - mw) / 2, my = 4, v;
       ctx.clearRect(0, 0, w, h);
-      var M = K.map(ctx, mx, my, mw, mh, C);
+      var M = V.map(K, ctx, mx, my, mw, mh, C, null, { lat0: Math.min(60, lat.value), lon0: STATION.lon });
       M.track(m.track, C.b + '70', 1.3);
       M.cap(lat.value, STATION.lon, m.lam, C.c + '30', C.c, 2);
       m.day.forEach(function (p) { M.track(p.pts, C.c, 4); });

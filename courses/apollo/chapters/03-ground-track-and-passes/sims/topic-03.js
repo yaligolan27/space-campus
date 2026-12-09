@@ -140,11 +140,16 @@
     var lat = api.slider({ label: 'קו רוחב התחנה', min: 0, max: 85, step: 1, value: 32, format: ns });
     var sat = satButtons(api, ['iss', 's2', 'gps'], 'iss');
     var out = api.readout();
-    api.note('התחום מחושב להגבהה מינימלית של 5°. על הכדור, המבט הוא מנקודה שנמצאת בדיוק מעל התחנה.');
+    api.note('התחום מחושב להגבהה מינימלית של 5°. על הכדור, המבט הוא מנקודה שנמצאת בדיוק מעל התחנה. ב-3D אפשר לסובב את הכדור ולראות את העיגול מכל צד.');
+    var V = window.ApolloView.add(api, cv);
     api.onState(function (s) { if (s.sat) sat.pick(s.sat); if (s.lat != null) lat.set(s.lat); });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duo(cv), S = K.SATS[sat.key], lam = K.lam(S.h, MASK_DEFAULT), la = lat.value;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duoV(cv, V), S = K.SATS[sat.key], lam = K.lam(S.h, MASK_DEFAULT), la = lat.value;
       ctx.clearRect(0, 0, w, h);
+      if (d.full) {
+        var G3 = V.globe(ctx, d.gx, d.gy, d.gr, C, { lat0: la, lon0: LON });
+        G3.cap(la, LON, lam, C.c + '3c', C.c, 2.5); G3.dot(la, LON, 4.5, C.c);
+      } else {
       if (d.my >= 20) {
         K.text(ctx, 'על הכדור: עיגול', d.gx, d.my / 2 + 1, C.muted, F.sm, 'center', true);
         K.text(ctx, 'על מפה שטוחה', d.mx + d.mw / 2, d.my / 2 + 1, C.muted, F.sm, 'center', true);
@@ -155,6 +160,7 @@
       var G = K.globe(ctx, d.gx, d.gy, d.gr, C, { lat0: la, lon0: LON }), r = d.gr * Math.sin(lam);
       ctx.save(); ctx.beginPath(); ctx.arc(d.gx, d.gy, r, 0, 7); ctx.fillStyle = C.c + '3c'; ctx.fill(); ctx.strokeStyle = C.c; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
       K.dot(ctx, G.cx, G.cy, 4.5, C.c);
+      }
       var x = Math.sin(lam) / Math.cos(la * D2R), ew = x < 1 ? 2 * Math.asin(x) * R2D : 360, nsSpan = Math.min(90, la + lam * R2D) - Math.max(-90, la - lam * R2D);
       out.set('<b>' + S.name + '</b> · התחנה בקו רוחב <b>' + ns(la) + '</b> · רדיוס <span class="c-c">תחום התקשורת</span> <b>' + K.fmt(lam * K.RE) + ' ק"מ</b> לכל כיוון · על המפה הוא נפרש על ' +
         (ew < 360 ? '<b>' + K.fmt(ew) + '°</b> של קו אורך' : 'כל קווי האורך, כי הקוטב נמצא בתוכו,') + ' ועל <b>' + K.fmt(nsSpan) + '°</b> של קו רוחב');

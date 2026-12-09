@@ -188,6 +188,12 @@ API and rules: the skill's `references/simulations.md`. Extra rules here:
   a flat world map with coastlines (`K.map`, `K.region`) and a 3D globe (`K.globe`). The build adds the kit in front of your sims
   automatically when they mention `ApolloKit`. Do not edit the kit; a helper you miss goes in your own `sims/00-shared.js` and in `engine-requests.md`.
   Chapters 3 and 4 show the kit's functions in use (they hold older private copies of the same code).
+- **Every world map gets the 2D / 3D switch (user's rule, 2026-12-09).** Any figure that shows the Earth as a flat map (ground track,
+  footprint, coverage) must let the learner flip it to a globe they can turn. Use `courses/apollo/shared/20-view3d.js`:
+  `var V = window.ApolloView.add(api, cv, { lat0, lon0 });` once, then in the draw function `var M = V.map(K, ctx, x, y, w, h, C, o)`
+  (or `V.region(...)`) instead of `K.map`. Draw through `M.track`, `M.cap`, `M.dot`, `M.band`, `M.parallel`, `M.cell` (+ `M.flush()`),
+  `M.sat(lat, lon, altKm, draw)` and `M.xy(lat, lon)` (check `.vis`); never `M.X`/`M.Y`, which do not exist in 3D. Figures that already
+  pair a globe with a map (chapter 3 `K.duoV`) show only the big turnable globe in 3D. Chapters 3 and 4 show it in use.
 - Phones: the page must work at 360 px wide. Wide `table.data` and block formulas scroll inside their own box automatically; keep tables to
   four columns where you can, and never put a fixed pixel width on anything. Controls stack under each other on a phone.
 - Altitudes are measured above the mean radius 6,371 km. One exception: the geostationary altitude is always quoted as 35,786 km
