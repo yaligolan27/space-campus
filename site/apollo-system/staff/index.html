@@ -1875,6 +1875,8 @@ var App = (function () {
       var n = t.n ? +t.n() || 0 : 0;
       tabsEl.appendChild(h('a', { class: 'tab', href: '#' + t.id, 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n', title: n + ' ממתינים' }, n) : null]));
     });
+    /* admins only: the developers' dashboard (usage, course statistics, health, site errors), a separate page */
+    if (admin()) tabsEl.appendChild(h('a', { class: 'tab', href: SITE + 'admin/index.html' }, 'לוח בקרה'));
     var cur = tabsEl.querySelector('[aria-current]');
     if (show && cur) tabsEl.scrollLeft = cur.offsetLeft - tabsEl.clientWidth + cur.offsetWidth + 60;
   }
