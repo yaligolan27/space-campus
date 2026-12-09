@@ -1,0 +1,210 @@
+/* ---------- Riki page (campus/riki.js) ----------
+   Riki's figure and colours come from the original Space Campus (hub/app.css, "nova"). Her stage stays a night sky in light mode too,
+   like the simulations, so the drawing keeps its colours. */
+:root{
+  --nova-skin:oklch(86% .055 58); --nova-skin-shade:oklch(76% .065 52);
+  --nova-hair:oklch(31% .075 266); --nova-hair-deep:oklch(23% .06 266);
+  --nova-suit:oklch(36% .07 264); --nova-suit-deep:oklch(27% .06 264);
+  --nova-mouth:oklch(50% .12 25); --nova-mouth-deep:oklch(30% .08 20); --nova-tongue:oklch(62% .12 20);
+  --nova-cheek:oklch(76% .09 35); --nova-eye:oklch(97% .006 262); --nova-iris:oklch(45% .075 62);
+  --rk-night:#0b1223; --rk-night-2:#12192c;
+}
+.rk-page{max-width:1000px}
+.rk-page h2{font-size:22px;margin:0 0 10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.faint{color:var(--muted)}
+
+/* hero */
+.rk-hero{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center;margin:4px 0 30px}
+.rk-hero-av{inline-size:220px;aspect-ratio:320/380;border-radius:var(--r-xl);background:radial-gradient(120% 90% at 50% 30%,var(--rk-night-2),var(--rk-night) 70%);box-shadow:inset 0 0 0 1px rgba(244,199,103,.28);padding:8px 10px 0;overflow:hidden}
+.rk-hero .page-title{margin:4px 0 10px}
+.rk-lead{font-size:18px;line-height:1.6;color:var(--ink-2);margin:0 0 14px;max-width:62ch}
+.rk-how{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:how}
+.rk-how li{counter-increment:how;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:baseline;line-height:1.55;color:var(--ink-2)}
+.rk-how li::before{content:counter(how);display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;background:rgba(244,199,103,.16);color:var(--star-hot);font-weight:700;font-size:14px}
+.rk-how b{color:var(--text)}
+
+/* connection status */
+.rk-status{display:flex;gap:10px;align-items:baseline;margin:10px 0;padding:10px 14px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair);font-size:15px;line-height:1.55;color:var(--ink-2)}
+.rk-status i{flex:none;inline-size:9px;block-size:9px;border-radius:50%;background:var(--muted);transform:translateY(-1px)}
+.rk-status.on i{background:var(--ok);box-shadow:0 0 0 4px rgba(102,220,158,.18)}
+.rk-status.off i{background:var(--star)}
+.rk-status.wait i{animation:rkpulse 1.2s infinite}
+.rk-status b{color:var(--text)}
+
+/* topics with understanding */
+.rk-topics-h{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.rk-sum{color:var(--ink-2);margin:0}
+.rk-ch{margin:14px 0 22px}
+.rk-ch h3{display:flex;gap:10px;align-items:baseline;font-size:18px;margin:0 0 8px}
+.rk-ch-n{color:var(--star);font-size:14px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.rk-ch.off h3{color:var(--muted)}
+.rk-soon{color:var(--muted);margin:0;font-size:15px}
+.rk-trows{display:grid;gap:8px}
+.rk-trow{display:grid;grid-template-columns:30px minmax(0,1fr) 120px 46px auto;gap:12px;align-items:center;inline-size:100%;padding:12px 14px;border:0;border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--lip);color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:box-shadow .2s,transform .15s}
+.rk-trow:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.5),inset 0 1px 0 var(--lip)}
+.rk-trow:active{transform:scale(.99)}
+.rk-tn{display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--panel-3);font-weight:700;font-size:14px;color:var(--ink-2)}
+.rk-trow.proven .rk-tn{background:var(--ok);color:#06220f}
+.rk-tt{display:grid;gap:2px;min-width:0}
+.rk-tt b{font-size:16px;line-height:1.35}
+.rk-tt small{color:var(--muted);font-size:13px}
+.rk-tbar{position:relative;block-size:8px;border-radius:99px;background:var(--panel-3);overflow:hidden}
+.rk-tbar i{position:absolute;inset-block:0;inset-inline-start:0;inline-size:calc(var(--p) * 1%);border-radius:inherit;background:linear-gradient(90deg,var(--star-deep),var(--star))}
+.rk-tp{font-family:var(--f-gauge);font-size:20px;color:var(--star-hot);text-align:center}
+.rk-tgo{font-size:14px;font-weight:600;color:var(--star);white-space:nowrap}
+.rk-foot{color:var(--muted);font-size:14px;line-height:1.6;margin-top:28px;max-width:80ch}
+
+/* choose a persona */
+.rk-back{background:none;border:0;color:var(--ink-2);font:inherit;font-size:15px;padding:4px 0;cursor:pointer}
+.rk-back:hover{color:var(--star)}
+.rk-choose{margin-top:22px}
+.rk-personas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.rk-persona{display:grid;gap:4px;padding:16px;border:0;border-radius:var(--radius);background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:box-shadow .2s,background .2s}
+.rk-persona b{font-size:16px}
+.rk-persona span{color:var(--ink-2);font-size:14px;line-height:1.5}
+.rk-persona[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);background:rgba(244,199,103,.1)}
+.rk-note{color:var(--ink-2);line-height:1.6;max-width:72ch}
+.rk-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+
+/* the teaching stage */
+.rk-title-sm{font-size:clamp(30px,5vw,44px)}
+.rk-stage{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start;margin-top:16px}
+.rk-side{display:grid;gap:14px;position:sticky;top:76px}
+.rk-av{inline-size:100%;aspect-ratio:320/380;border-radius:var(--r-lg);background:radial-gradient(120% 90% at 50% 30%,var(--rk-night-2),var(--rk-night) 70%);box-shadow:inset 0 0 0 1px rgba(244,199,103,.28);padding:6px 8px 0;overflow:hidden}
+.rk-notebook{padding:14px 16px;border-radius:var(--radius);background:#f3ecdc;color:#232a44;font-size:14px;box-shadow:0 10px 30px -14px var(--shadow);background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(60,80,140,.12) 25px 26px)}
+.rk-notebook h4{font-size:13px;letter-spacing:.05em;margin:0 0 6px;color:#5a5f78}
+.rk-nb-list{margin:0;padding-inline-start:18px;display:grid;gap:4px;line-height:1.55}
+.rk-nb-list .faint{color:#8a8a9a;list-style:none;margin-inline-start:-18px}
+.rk-nb-note{margin:8px 0 0;font-size:12px;color:#6a6f88}
+.rk-main{display:grid;gap:12px;min-width:0}
+.rk-chat{display:grid;gap:10px;align-content:start;min-height:220px;padding:16px;border-radius:var(--r-lg);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair)}
+.rk-bub{max-inline-size:86%;padding:11px 15px;border-radius:18px;font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.rk-bub.n{justify-self:start;background:var(--panel-3);box-shadow:inset 0 0 0 1px rgba(244,199,103,.32);border-end-start-radius:6px}
+.rk-bub.me{justify-self:end;background:rgba(160,211,238,.14);box-shadow:inset 0 0 0 1px rgba(160,211,238,.22);border-end-end-radius:6px}
+.rk-bub.err{color:var(--muted);font-size:14px;box-shadow:inset 0 0 0 1px var(--hair)}
+.rk-thinking{display:inline-flex;gap:5px;align-items:center;color:var(--muted);font-size:14px;margin:0}
+.rk-thinking i{inline-size:6px;block-size:6px;border-radius:50%;background:var(--star);animation:rkpulse 1.2s infinite}
+.rk-thinking i:nth-child(2){animation-delay:.2s}.rk-thinking i:nth-child(3){animation-delay:.4s}
+@keyframes rkpulse{50%{opacity:.25;transform:scale(.7)}}
+.rk-form{display:grid;gap:8px}
+.rk-form textarea{inline-size:100%;resize:vertical;min-height:84px;background:var(--sky-sunk);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.55}
+.rk-form textarea:focus{outline:none;border-color:var(--star);box-shadow:0 0 0 3px rgba(244,199,103,.18)}
+.rk-form-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rk-spacer{flex:1}
+.rk-mic,.rk-voice{display:inline-flex;gap:8px;align-items:center;min-height:38px;padding:0 14px;border:0;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.rk-mic-dot{inline-size:10px;block-size:10px;border-radius:50%;background:var(--bad)}
+.rk-mic[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--bad)}
+.rk-mic[aria-pressed="true"] .rk-mic-dot{animation:rkpulse 1s infinite}
+.rk-voice[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);color:var(--star-hot)}
+.rk-finish{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rk-hint{color:var(--muted);font-size:14px;margin:0}
+
+/* report */
+.rk-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;margin:18px 0;padding:18px 20px;border-radius:var(--r-lg);background:linear-gradient(180deg,var(--panel),var(--bg2));box-shadow:inset 0 0 0 1px var(--hair)}
+.rk-top.pass{box-shadow:inset 0 0 0 1.5px var(--ok)}
+.rk-gauge{display:flex;gap:16px;align-items:center}
+.rk-ring{display:grid;place-items:center;inline-size:112px;block-size:112px;border-radius:50%;background:radial-gradient(closest-side,var(--bg2) 76%,transparent 77% 100%),conic-gradient(var(--star) calc(var(--p) * 1%),var(--panel-3) 0)}
+.rk-ring b{font-family:var(--f-gauge);font-size:34px;color:var(--star-hot)}
+.rk-g-l{display:block;font-weight:700;font-size:16px}
+.rk-g-d{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.rk-g-d.up{color:var(--ok)}
+.rk-verdict h3{margin:0 0 4px;font-size:22px}
+.rk-verdict p{margin:2px 0}
+.rk-small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
+.rk-h{font-size:18px;margin:24px 0 10px}
+.rk-hole{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border-radius:var(--radius);background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair)}
+.rk-hole>i{flex:none;inline-size:26px;block-size:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;background:rgba(254,132,75,.15);color:var(--flare)}
+.rk-hole.ok>i{background:var(--ok);color:#06220f}
+.rk-hole>div{display:grid;gap:6px;min-width:0;line-height:1.55}
+.rk-hole q{display:block;font-size:15px;color:var(--ink-2);quotes:"״" "״";padding-inline-start:10px;border-inline-start:2px solid rgba(102,220,158,.5)}
+.rk-fix{display:block;font-size:15px;color:var(--ink-2)}
+.rk-fix a,.rk-gaps a{color:var(--accent)}
+.rk-marks{display:flex;gap:6px;flex-wrap:wrap}
+.rk-panel{margin:18px 0;padding:14px 18px;border-radius:var(--radius);background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair);line-height:1.6}
+.rk-panel h3{margin:0 0 6px;font-size:17px}
+.rk-panel p{margin:4px 0}
+.rk-gaps{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+.note.warn{padding:12px 14px;border-radius:12px;background:rgba(254,132,75,.12);box-shadow:inset 0 0 0 1px rgba(254,132,75,.35)}
+
+/* Riki's figure (the original "nova") */
+.nova{position:relative;display:block;user-select:none;--mouth:0;--gx:0px;--gy:0px;--star-glow-a:#fdf2d0}
+.nova svg{display:block;inline-size:100%;block-size:auto;overflow:visible}
+.nova .sg0{stop-color:#fdf2d0;stop-opacity:.9}
+.nova .sg1{stop-color:#f4c767;stop-opacity:.6}
+.nova .sg2{stop-color:#dd9231;stop-opacity:.2}
+.nova .sg3{stop-color:#dd9231;stop-opacity:0}
+.nova .star{transform-origin:160px 170px;animation:rkignite 1.6s cubic-bezier(.16,1,.3,1) both}
+.nova .star-glow{transform-origin:160px 170px;transform:scale(calc(.93 + var(--mouth) * .14));opacity:calc(.62 + var(--mouth) * .38);transition:transform .2s,opacity .2s}
+.nova .star-rays{fill:#fdf2d0;opacity:calc(.16 + var(--mouth) * .32)}
+.nova .o-track{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1}
+.nova .o-ticks{fill:none;stroke:rgba(255,255,255,.14);stroke-width:6;stroke-dasharray:1 14.708}
+.nova .sat-arm{transform-origin:160px 170px;animation:rksat 60s linear infinite}
+.nova .sat{fill:#fdf2d0}
+.nova .sat-halo{fill:#f4c767;opacity:.22}
+.nova .skin{fill:var(--nova-skin)}
+.nova .skin-shade{fill:var(--nova-skin-shade)}
+.nova .hair{fill:var(--nova-hair)}
+.nova .hair-back{fill:var(--nova-hair-deep)}
+.nova .suit{fill:var(--nova-suit)}
+.nova .suit-deep{fill:var(--nova-suit-deep)}
+.nova .suit-seam{fill:none;stroke:#f4c767;stroke-width:1.6;stroke-linejoin:round;opacity:.85}
+.nova .suit-stripe{fill:#f4c767}
+.nova .patch-ring{fill:var(--nova-suit-deep);stroke:#f4c767;stroke-width:2}
+.nova .patch-orbit{fill:none;stroke:var(--nova-eye);stroke-width:1.6;opacity:.85}
+.nova .patch-dot{fill:#fdf2d0}
+.nova .eye-white{fill:var(--nova-eye)}
+.nova .iris{fill:var(--nova-iris)}
+.nova .pupil{fill:var(--nova-hair-deep)}
+.nova .glint{fill:var(--nova-eye)}
+.nova .gaze{transform:translate(var(--gx),var(--gy));transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.nova .lash{fill:none;stroke:var(--nova-hair-deep);stroke-width:3.2;stroke-linecap:round;transform-box:fill-box;transform-origin:center}
+.nova .lid{fill:var(--nova-skin);transform-box:fill-box;transform-origin:center top;transform:scaleY(0)}
+.nova.blink .lid{transform:scaleY(1)}
+.nova.blink .lash{transform:translateY(15px) scaleY(-.6)}
+.nova .brow{fill:none;stroke:var(--nova-hair-deep);stroke-width:4.2;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transition:transform .28s}
+.nova .nose{fill:none;stroke:var(--nova-skin-shade);stroke-width:2.6;stroke-linecap:round}
+.nova .cheek{fill:var(--nova-cheek);opacity:.45}
+.nova .mouth-line{fill:none;stroke:var(--nova-mouth);stroke-width:4;stroke-linecap:round;opacity:max(0,calc(1 - var(--mouth) * 9))}
+.nova .mouth-open{transform-box:fill-box;transform-origin:center;transform:scale(calc(.74 + var(--mouth) * .3),max(.001,var(--mouth)));opacity:min(1,calc(var(--mouth) * 9))}
+.nova .mouth-inner{fill:var(--nova-mouth-deep)}
+.nova .mouth-tongue{fill:var(--nova-tongue)}
+.nova .mouth-teeth{fill:none;stroke:var(--nova-eye);stroke-width:3.4;stroke-linecap:round}
+.nova .body-group{transform-origin:160px 380px;animation:rkbreathe 4.6s ease-in-out infinite}
+.nova .head-tilt,.nova .hair-back{transform-origin:160px 250px;transition:transform .38s cubic-bezier(.16,1,.3,1)}
+.nova[data-emotion="curious"] .head-tilt,.nova[data-emotion="curious"] .hair-back{transform:rotate(-3.5deg)}
+.nova[data-emotion="curious"] .brow-r{transform:translateY(-4px)}
+.nova[data-emotion="happy"] .brow{transform:translateY(-4px)}
+.nova[data-emotion="happy"] .cheek{opacity:.75}
+.nova[data-emotion="confused"] .head-tilt,.nova[data-emotion="confused"] .hair-back{transform:rotate(4deg)}
+.nova[data-emotion="confused"] .brow-l{transform:translateY(-5px) rotate(-6deg)}
+.nova .head-sway{transform-origin:160px 250px;animation:rksway 5.2s ease-in-out infinite}
+@keyframes rkignite{from{transform:scale(.4);opacity:0}}
+@keyframes rkbreathe{50%{transform:scaleY(1.012)}}
+@keyframes rksat{to{transform:rotate(360deg)}}
+@keyframes rksway{50%{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.nova *{animation:none!important;transition:none!important}}
+
+/* phones */
+@media (max-width:760px){
+  .rk-hero{grid-template-columns:1fr;gap:12px;text-align:start}
+  .rk-hero-av{inline-size:150px}
+  .rk-personas{grid-template-columns:1fr}
+  .rk-stage{grid-template-columns:1fr}
+  .rk-side{position:static;grid-template-columns:110px minmax(0,1fr);align-items:start}
+  .rk-trow{grid-template-columns:28px minmax(0,1fr) 46px;row-gap:6px}
+  .rk-trow .rk-tbar{grid-column:2/4;grid-row:2}
+  .rk-trow .rk-tgo{display:none}
+  .rk-top{grid-template-columns:1fr}
+  .rk-bub{max-inline-size:94%}
+}
+
+/* light mode: the page turns to day, Riki's stage stays night */
+[data-theme="light"] .rk-trow:hover{box-shadow:inset 0 0 0 1px rgba(154,98,0,.5)}
+[data-theme="light"] .rk-how li::before{background:rgba(154,98,0,.12)}
+[data-theme="light"] .rk-persona[aria-pressed="true"]{background:rgba(154,98,0,.08)}
+[data-theme="light"] .rk-bub.n{box-shadow:inset 0 0 0 1px rgba(154,98,0,.35)}
+[data-theme="light"] .rk-bub.me{background:rgba(31,110,156,.08);box-shadow:inset 0 0 0 1px rgba(31,110,156,.22)}
+[data-theme="light"] .rk-trow.proven .rk-tn,[data-theme="light"] .rk-hole.ok>i{color:#fff}
+[data-theme="light"] .rk-tp,[data-theme="light"] .rk-ring b{color:var(--star)}
+[data-theme="light"] .rk-form textarea{background:#fff}

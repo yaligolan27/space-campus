@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from assemble import assemble  # noqa: E402
+from riki import build_riki  # noqa: E402
 
 SITE = ROOT / "site"
 ENGINE = ROOT / "engine"
@@ -226,6 +227,7 @@ def build_course(course: dict, only: str = None):
     })
     (out / "index.html").write_text(page, encoding="utf-8")
     build_map(course, chapters, maps)
+    build_riki(course, chapters, ROOT, SITE, fill, read, js_json, ENGINE, CAMPUS)   # site/<course>/riki/ (tools/riki.py)
     return cdata
 
 
