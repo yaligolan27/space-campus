@@ -2,8 +2,8 @@
 // המפתח הזה מיועד לדפדפן ומותר שיהיה גלוי: כל ההרשאות נאכפות בבסיס הנתונים עצמו.
 // אם האתר כבר הגדיר window.CAMPUS_BACKEND (בקובץ campus/config.js), משתמשים בו.
 window.CAMPUS_BACKEND = window.CAMPUS_BACKEND || {
-  url: 'https://blaeobghxnefgienrvgw.supabase.co',
-  key: 'sb_publishable_6ljLG3UGzg2kwRi16kScWQ_LqT11eWX'
+  url: 'https://nnwacphiiwauzytzhsgw.supabase.co',
+  key: 'sb_publishable_P1YsJIn9BmSV8Zi4d2Zv5w_-0wGLP8R'
 };
 // מזהה הפרויקט, לקישורים ללוח הבקרה של Supabase
 window.CAMPUS_BACKEND.ref = window.CAMPUS_BACKEND.ref ||

@@ -1,6 +1,6 @@
 {
   "_doc": "Riki for the Apollo course: the learner teaches a topic to a virtual student who starts with the topic's common misconceptions. Built by tools/riki.py into site/apollo/riki/ (page + data.json). The AI service is the Supabase Edge Function supabase/functions/riki (docs/riki.md).",
-  "backend": "https://blaeobghxnefgienrvgw.supabase.co/functions/v1/riki",
+  "backend": "https://nnwacphiiwauzytzhsgw.supabase.co/functions/v1/riki",
   "minTurns": 3,
   "pass": { "holes": 0.6, "quiz": 0.75 },
   "agents": [
