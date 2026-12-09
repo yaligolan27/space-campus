@@ -244,7 +244,7 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .map-tree li.closed>ul{display:none}
 .lvl-1>.node a{font-weight:600;color:var(--text)}
 /* ---------- glossary ---------- */
-.gl-tools{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.gl-tools{display:flex;gap:6px;margin:0 -14px 10px;padding:8px 14px 10px;flex-wrap:wrap;position:sticky;top:-14px;z-index:4;background:var(--panel);box-shadow:0 1px 0 var(--hair),0 10px 14px -12px rgba(0,0,0,.55)}
 .gl-tools input{flex:1 1 100%;background:var(--sky-sunk);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:6px 10px;font:inherit}
 .chip{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--ink-2)}
 .chip[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);color:var(--star-hot)}
@@ -295,6 +295,14 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 }
 
 .brand-sub{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:2px;white-space:nowrap}
+/* drag-to-rotate 3D pictures (api.orbit) */
+.orbit-stage{position:relative}
+.orbit-stage canvas{cursor:grab}
+.orbit-stage.orbit-held canvas{cursor:grabbing}
+.orbit-stage canvas:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.orbit-hint{position:absolute;bottom:6px;left:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
+.orbit-stage.orbit-used .orbit-hint{opacity:0}
+@media (max-width:1180px){.gl-tools{background:var(--bg2)}}
 
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
@@ -1049,6 +1057,31 @@ window.Campus = (function () {
         cv.el.addEventListener('pointerdown', function (e) { var p = pos(e); if (!h.start || h.start(p[0], p[1])) { active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); } });
         cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
         ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+      },
+      /* Drag-to-rotate for a 3D picture: horizontal drag turns it, vertical drag tilts it. Returns a live state
+         { yaw, pitch } in degrees (offsets the picture adds to its own view), touched (true once the learner has turned it:
+         the picture then stops turning by itself). o = { min, max }: bounds of the pitch offset, in degrees.
+         Arrow keys do the same on the focused canvas; a double click puts the view back. */
+      orbit: function (cv, o) {
+        o = o || {};
+        var s = { yaw: 0, pitch: 0, touched: false }, x0 = 0, y0 = 0, a0 = 0, b0 = 0;
+        var lo = o.min == null ? -80 : o.min, hi = o.max == null ? 80 : o.max;
+        var hint = el('div', { class: 'orbit-hint', 'aria-hidden': 'true' }, '↻ גררו לסיבוב');
+        stage.classList.add('orbit-stage'); stage.appendChild(hint);
+        cv.el.setAttribute('tabindex', '0'); cv.el.setAttribute('role', 'img');
+        cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
+        function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
+        api.drag(cv, {
+          start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
+          move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
+          end: function () { stage.classList.remove('orbit-held'); }
+        });
+        cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); if (redraw) redraw(); });
+        cv.el.addEventListener('keydown', function (e) {
+          var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+          if (!d) return; e.preventDefault(); set(s.yaw + d[0], s.pitch + d[1]); if (redraw) redraw();
+        });
+        return s;
       },
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
@@ -2324,9 +2357,9 @@ window.Campus = (function () {
      ===================================================================================== */
   function gloss3(flags) {
     return function (host, api) {
-      var C = api.colors, cv = api.canvas(0.74), t = 0;
+      var C = api.colors, cv = api.canvas(0.74), t = 0, vt = 0, rot = api.orbit(cv, { min: -111, max: 59 });
       function draw() {
-        var ctx = cv.ctx, view = mkView(cv, 30 + 25 * Math.sin(t * 0.5), 0.45, 5.9, 4.9, 0.25), k;
+        var ctx = cv.ctx, view = mkView(cv, 30 + 25 * Math.sin(vt * 0.5) + rot.yaw, 0.45 + rot.pitch * DEG, 5.9, 4.9, 0.25), k;
         var o = { R: 1, RO: 1.9, RD: 2.5, L: 2.5, ra: 1.42, i: I_ISS * DEG, Om: 50 * DEG, sat: TWO_PI * t / 8, fixedLabel: false, nodeLabel: false };
         for (k in flags) o[k] = flags[k];
         ctx.clearRect(0, 0, cv.w, cv.h);
@@ -2334,7 +2367,7 @@ window.Campus = (function () {
         labels3(ctx, api, C, view, o);
       }
       api.onDraw(draw);
-      api.loop(function (dt) { t += dt; draw(); });
+      api.loop(function (dt) { t += dt; if (!rot.touched) vt += dt; draw(); });
     };
   }
   Campus.gloss('g-incl', gloss3({ normal: true }));
@@ -2720,9 +2753,9 @@ window.Campus = (function () {
      Glossary visuals
      ===================================================================================== */
   Campus.gloss('g-argp', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.74), t = 0;
+    var C = api.colors, cv = api.canvas(0.74), t = 0, vt = 0, rot = api.orbit(cv, { min: -109, max: 61 });
     function draw() {
-      var ctx = cv.ctx, view = mkView(cv, 35 + 25 * Math.sin(t * 0.5), 0.42, 8.6, 7.2, 0.2), a = 2.3, e = 0.55, inc = 55 * DEG, Om = 20 * DEG, w = 70 * DEG;
+      var ctx = cv.ctx, view = mkView(cv, 35 + 25 * Math.sin(vt * 0.5) + rot.yaw, 0.42 + rot.pitch * DEG, 8.6, 7.2, 0.2), a = 2.3, e = 0.55, inc = 55 * DEG, Om = 20 * DEG, w = 70 * DEG;
       var P = pos(a * (1 - e), inc, Om, w), rAsc = rOf(a, e, -w), rDesc = rOf(a, e, Math.PI - w), nu = nuOfE(kepE(TWO_PI * t / 9, e), e);
       function layer(back) {
         disc3(ctx, api, view, 0, 0, 1, 3, back, C.a + '1c'); line3(ctx, api, view, ringPts(3, 0, 0, 90), back, C.a + '77', 1.2);
@@ -2738,7 +2771,7 @@ window.Campus = (function () {
       tag(ctx, api, view, pos(1.45, inc, Om, w / 2), 'ω', C.d, SYM, 11);
     }
     api.onDraw(draw);
-    api.loop(function (dt) { t += dt; draw(); });
+    api.loop(function (dt) { t += dt; if (!rot.touched) vt += dt; draw(); });
   });
 
   Campus.gloss('g-anomaly', function (host, api) {

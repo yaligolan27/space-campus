@@ -310,23 +310,77 @@
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
+  /* The visible part of a hemisphere of a sphere drawn at (cx, cy) with radius R. c: unit vector of the hemisphere's centre in the
+     view frame (X right, Y up, Z towards the viewer). Used for the night half of the Earth in the 3D picture of the beta angle. */
+  function hemiView(ctx, cx, cy, R, c, fill) {
+    var n = 96, k, a, B = [], vis = 0, TAU = 2 * Math.PI, EPS = 1e-9;
+    var ref = Math.abs(c[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    var e1 = [c[1] * ref[2] - c[2] * ref[1], c[2] * ref[0] - c[0] * ref[2], c[0] * ref[1] - c[1] * ref[0]];
+    var l1 = Math.sqrt(e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2]); e1 = [e1[0] / l1, e1[1] / l1, e1[2] / l1];
+    var e2 = [c[1] * e1[2] - c[2] * e1[1], c[2] * e1[0] - c[0] * e1[2], c[0] * e1[1] - c[1] * e1[0]];
+    function seen(p) { return p[2] >= -EPS; }
+    for (k = 0; k < n; k++) { a = TAU * k / n; B.push([e1[0] * Math.cos(a) + e2[0] * Math.sin(a), e1[1] * Math.cos(a) + e2[1] * Math.sin(a), e1[2] * Math.cos(a) + e2[2] * Math.sin(a)]); if (seen(B[k])) vis++; }
+    function sx(p) { return cx + R * p[0]; } function sy(p) { return cy - R * p[1]; }
+    function limb(p, q) { var f = p[2] / (p[2] - q[2]), X = p[0] + (q[0] - p[0]) * f, Y = p[1] + (q[1] - p[1]) * f, l = Math.sqrt(X * X + Y * Y) || 1; return [X / l, Y / l, 0]; }
+    ctx.save(); ctx.fillStyle = fill;
+    if (vis === n) {                                   // seen straight on: the boundary is the rim itself
+      if (c[2] > 0) { ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); }
+    } else if (vis > 0) {
+      var s0 = 0; while (!(seen(B[s0]) && !seen(B[(s0 + n - 1) % n]))) s0++;
+      var run = [limb(B[(s0 + n - 1) % n], B[s0])], j = s0;
+      while (seen(B[j % n]) && j < s0 + n) { run.push(B[j % n]); j++; }
+      run.push(limb(B[(j - 1) % n], B[j % n]));
+      var p0 = run[0], p1 = run[run.length - 1], a0 = Math.atan2(p0[1], p0[0]), a1 = Math.atan2(p1[1], p1[0]);
+      var d = ((a0 - a1) % TAU + TAU) % TAU, mid = a1 + d / 2;
+      if (Math.cos(mid) * c[0] + Math.sin(mid) * c[1] < 0) d -= TAU;
+      ctx.beginPath(); for (k = 0; k < run.length; k++) { if (k) ctx.lineTo(sx(run[k]), sy(run[k])); else ctx.moveTo(sx(run[k]), sy(run[k])); }
+      for (k = 1; k <= 48; k++) { a = a1 + d * k / 48; ctx.lineTo(cx + R * Math.cos(a), cy - R * Math.sin(a)); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* Beta angle in 3D. Scene frame: Z points to the Sun, X to the right, and the orbit plane is tilted by beta out of the Sun line.
+     The learner can turn the picture (api.orbit); it starts a little off the Sun line so the depth reads. Shadow: a cylinder behind the Earth. */
   Campus.gloss('g-beta', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0, H = 1200, Q = K.RE / (K.RE + H);
+    var C = api.colors, cv = api.canvas(0.8), t = 0, H = 1200, Q = K.RE / (K.RE + H), YAW0 = 34, PITCH0 = 16;
+    var rot = api.orbit(cv, { min: -88 - PITCH0, max: 88 - PITCH0 });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, rk = Math.min(w, h) / 2 - 14, Rk = rk * Q, cx = w / 2, cy = h / 2, N = 120, n, kind, m, a, c;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, rk = Math.min(w, h) / 2 - 30, Rk = rk * Q, cx = w / 2, cy = h / 2 - 4, N = 120, n, kind, m, a, c;
       var b = (40 - 40 * Math.cos(t * 0.45)) * D2R, sb = Math.sin(b), cb = Math.cos(b), th = t * 0.9;
-      function P(u) { var X = Math.cos(u), s = Math.sin(u), Y = s * sb, far = s * cb < -1e-9; return { x: cx + rk * X, y: cy - rk * Y, far: far, hid: far && X * X + Y * Y < Q * Q }; }
+      var Y = (YAW0 + rot.yaw) * D2R, P = (PITCH0 + rot.pitch) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), cP = Math.cos(P), sP = Math.sin(P);
+      function V(p) { var x1 = p[0] * cY + p[2] * sY, z1 = -p[0] * sY + p[2] * cY; return [x1, p[1] * cP - z1 * sP, z1 * cP + p[1] * sP]; }
+      function O(u) {
+        var s = Math.sin(u), q = [Math.cos(u), s * sb, s * cb], v = V(q), far = v[2] < 0;
+        return { x: cx + rk * v[0], y: cy - rk * v[1], far: far, hid: far && v[0] * v[0] + v[1] * v[1] < Q * Q, shade: q[2] < 0 && q[0] * q[0] + q[1] * q[1] < Q * Q };
+      }
+      var sv = V([0, 0, 1]), sl = Math.hypot(sv[0], sv[1]), ux = sl > 1e-6 ? sv[0] / sl : 0, uy = sl > 1e-6 ? sv[1] / sl : 0;
       ctx.clearRect(0, 0, w, h);
+      /* the Sun's direction: rays come in from the Sun side; the shadow cylinder runs out the other way */
+      /* The Sun is far away: its glyph sits just outside the orbit, along the on-screen direction of the sunlight, with a ray towards the Earth. */
+      var gd = rk + 22, sunAt = { x: Math.max(14, Math.min(w - 14, cx + gd * ux)), y: Math.max(14, Math.min(h - 30, cy - gd * uy)) };
+      function sunGlyph() {
+        if (sl < 0.25) { K.text(ctx, sv[2] > 0 ? 'השמש: מאחורי הצופה' : 'השמש: מאחורי כדור הארץ', w - 8, 14, SUN, F.sm, 'right', true); return; }
+        K.arrow(ctx, sunAt.x - ux * 14, sunAt.y + uy * 14, sunAt.x - ux * 36, sunAt.y + uy * 36, SUN_DIM, 1.6);
+        K.dot(ctx, sunAt.x, sunAt.y, 11, SUN_DIM); K.dot(ctx, sunAt.x, sunAt.y, 5, SUN);
+        K.text(ctx, 'שמש', sunAt.x, sunAt.y + (uy > 0.5 ? 18 : -17), SUN, F.sm, 'center', true);
+      }
+      if (sl > 0.02) {
+        var L = rk * 1.25 * sl;
+        ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath();
+        ctx.moveTo(cx - uy * Rk, cy - ux * Rk); ctx.lineTo(cx - uy * Rk - ux * L, cy - ux * Rk + uy * L);
+        ctx.lineTo(cx + uy * Rk - ux * L, cy + ux * Rk + uy * L); ctx.lineTo(cx + uy * Rk, cy + ux * Rk); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
       for (kind = 0; kind < 3; kind++) {
-        if (kind === 1) K.earthDisc(ctx, cx, cy, Rk, C);
+        if (kind === 1) { K.earthDisc(ctx, cx, cy, Rk, C); hemiView(ctx, cx, cy, Rk, V([0, 0, -1]), NIGHT); }
         for (n = 0; n < N; n++) {
-          m = P((n + 0.5) / N * 2 * Math.PI); c = m.hid ? 1 : m.far ? 0 : 2;
+          m = O((n + 0.5) / N * 2 * Math.PI); c = m.hid ? 1 : m.far ? 0 : 2;
           if (c !== kind || (kind === 1 && n % 2)) continue;
-          a = P(n / N * 2 * Math.PI); m = P((n + 1) / N * 2 * Math.PI);
-          K.line(ctx, a.x, a.y, m.x, m.y, kind === 1 ? C.e : kind ? C.b : C.b + '99', kind ? 2.6 : 1.8);
+          a = O(n / N * 2 * Math.PI); var e = O((n + 1) / N * 2 * Math.PI), col = m.shade ? C.e : C.b;
+          K.line(ctx, a.x, a.y, e.x, e.y, kind === 0 ? col + '99' : kind === 1 ? col + '77' : col, kind === 2 ? 2.6 : 1.8);
         }
       }
-      m = P(th); K.sat(ctx, m.x, m.y, C, m.hid);
+      sunGlyph();
+      m = O(th); K.sat(ctx, m.x, m.y, C, m.hid || m.shade);
       K.text(ctx, 'β = ' + Math.round(b * R2D) + '°', cx, h - 10, C.muted, MONO, 'center');
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });

@@ -244,7 +244,7 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 .map-tree li.closed>ul{display:none}
 .lvl-1>.node a{font-weight:600;color:var(--text)}
 /* ---------- glossary ---------- */
-.gl-tools{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.gl-tools{display:flex;gap:6px;margin:0 -14px 10px;padding:8px 14px 10px;flex-wrap:wrap;position:sticky;top:-14px;z-index:4;background:var(--panel);box-shadow:0 1px 0 var(--hair),0 10px 14px -12px rgba(0,0,0,.55)}
 .gl-tools input{flex:1 1 100%;background:var(--sky-sunk);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:6px 10px;font:inherit}
 .chip{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--ink-2)}
 .chip[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);color:var(--star-hot)}
@@ -295,6 +295,14 @@ table.breakdown td:last-child,table.breakdown th:last-child{white-space:nowrap}
 }
 
 .brand-sub{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:2px;white-space:nowrap}
+/* drag-to-rotate 3D pictures (api.orbit) */
+.orbit-stage{position:relative}
+.orbit-stage canvas{cursor:grab}
+.orbit-stage.orbit-held canvas{cursor:grabbing}
+.orbit-stage canvas:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.orbit-hint{position:absolute;bottom:6px;left:8px;font-size:12px;line-height:1.6;color:var(--ink-2,var(--muted));background:rgba(4,10,24,.62);box-shadow:inset 0 0 0 1px var(--hair);padding:0 9px;border-radius:999px;pointer-events:none;transition:opacity .4s}
+.orbit-stage.orbit-used .orbit-hint{opacity:0}
+@media (max-width:1180px){.gl-tools{background:var(--bg2)}}
 
 /* ---------- light mode ----------
    Turned on by <html data-theme="light"> (engine/theme.js). Day-sky paper, navy ink, the same gold as the one light,
@@ -1048,6 +1056,31 @@ window.Campus = (function () {
         cv.el.addEventListener('pointerdown', function (e) { var p = pos(e); if (!h.start || h.start(p[0], p[1])) { active = true; cv.el.setPointerCapture(e.pointerId); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); } });
         cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
         ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
+      },
+      /* Drag-to-rotate for a 3D picture: horizontal drag turns it, vertical drag tilts it. Returns a live state
+         { yaw, pitch } in degrees (offsets the picture adds to its own view), touched (true once the learner has turned it:
+         the picture then stops turning by itself). o = { min, max }: bounds of the pitch offset, in degrees.
+         Arrow keys do the same on the focused canvas; a double click puts the view back. */
+      orbit: function (cv, o) {
+        o = o || {};
+        var s = { yaw: 0, pitch: 0, touched: false }, x0 = 0, y0 = 0, a0 = 0, b0 = 0;
+        var lo = o.min == null ? -80 : o.min, hi = o.max == null ? 80 : o.max;
+        var hint = el('div', { class: 'orbit-hint', 'aria-hidden': 'true' }, '↻ גררו לסיבוב');
+        stage.classList.add('orbit-stage'); stage.appendChild(hint);
+        cv.el.setAttribute('tabindex', '0'); cv.el.setAttribute('role', 'img');
+        cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
+        function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
+        api.drag(cv, {
+          start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
+          move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
+          end: function () { stage.classList.remove('orbit-held'); }
+        });
+        cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); if (redraw) redraw(); });
+        cv.el.addEventListener('keydown', function (e) {
+          var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+          if (!d) return; e.preventDefault(); set(s.yaw + d[0], s.pitch + d[1]); if (redraw) redraw();
+        });
+        return s;
       },
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
@@ -2596,16 +2629,17 @@ window.ApolloCh4Land = [
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-molniya', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0, ring = null;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, ring = null, mix = 0, rot = api.orbit(cv, { min: -102, max: 78 });
     function at(nu) {
       var r = A_MOL * (1 - E_MOL * E_MOL) / (1 + E_MOL * Math.cos(nu)), u = 270 * D2R + nu, i = I_MOL * D2R;
       return [Math.asin(Math.sin(i) * Math.sin(u)) * R2D, 20 + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D, r / K.RE];
     }
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.085, cx = w * 0.5, cy = h * 0.8, j;
+      mix += ((rot.touched ? 1 : 0) - mix) * 0.15;                    // once turned by hand, glide the Earth to the middle so the orbit stays in view
+      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * (0.085 - 0.02 * mix), cx = w * 0.5, cy = h * (0.8 - 0.3 * mix), j;
       if (!ring) { ring = []; for (j = 0; j <= 120; j++) ring.push(at(TAU * j / 120)); }
       ctx.clearRect(0, 0, w, h);
-      var G = K.globe(ctx, cx, cy, R, C, { lat0: 12, lon0: -t * 8 }, { faint: true }), GI = K.globe(ctx, cx, cy, R, C, { lat0: 12, lon0: 0 }, { bare: true });
+      var G = K.globe(ctx, cx, cy, R, C, { lat0: 12 + rot.pitch, lon0: -t * 8 - rot.yaw }, { faint: true }), GI = K.globe(ctx, cx, cy, R, C, { lat0: 12 + rot.pitch, lon0: -rot.yaw }, { bare: true });
       GI.path(ring, C.b, 2, { vary: true, back: C.b + '55' });
       var E = K.kepler(TAU * t / 9, E_MOL), nu = 2 * Math.atan2(Math.sqrt(1 + E_MOL) * Math.sin(E / 2), Math.sqrt(1 - E_MOL) * Math.cos(E / 2)), q = at(nu), p = GI.P(q[0], q[1], q[2]);
       if (!p.hid) K.sat(ctx, p.x, p.y, C, null, 4);
@@ -2773,9 +2807,10 @@ window.ApolloCh4Land = [
     }
     flush();
   }
-  function sunScene(ctx, cx, cy, R, C, t, lat0) {
-    K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: -K.ROT * t }, { faint: true });
-    var S = K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: 0 }, { bare: true });
+  function sunScene(ctx, cx, cy, R, C, t, lat0, lon0) {           // lon0: view longitude offset (the dictionary picture can be turned)
+    lon0 = lon0 || 0;
+    K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 - K.ROT * t }, { faint: true });
+    var S = K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 }, { bare: true });
     S.cap(0, SUN_VIEW + 180, 90, 'rgba(0,0,6,0.66)');
     S.cap(0, SUN_VIEW, 90, null, C.you + '66', 1.2);
     return S;
@@ -2814,12 +2849,12 @@ window.ApolloCh4Land = [
 
   /* ---- glossary visuals ---- */
   Campus.gloss('g-polar', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, rot = api.orbit(cv, { min: -110, max: 70 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.33, cx = w / 2, cy = h / 2, rho = 1.13, u = t * 0.9, lo = -30 + (Math.cos(u) < 0 ? 180 : 0), la = Math.asin(Math.sin(u)) * R2D;
       ctx.clearRect(0, 0, w, h);
-      K.globe(ctx, cx, cy, R, C, { lat0: 20, lon0: -t * 6 }, { faint: true });
-      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 20, lon0: 0 }, { bare: true });
+      K.globe(ctx, cx, cy, R, C, { lat0: 20 + rot.pitch, lon0: -t * 6 - rot.yaw }, { faint: true });
+      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 20 + rot.pitch, lon0: -rot.yaw }, { bare: true });
       GI.path(K.ring3(90, -30, 90), C.b, 2, { rho: rho, back: C.b + '55' });
       var p = GI.P(la, lo, rho); if (!p.hid) K.sat(ctx, p.x, p.y, C, C.b, 4);
     }
@@ -2841,11 +2876,11 @@ window.ApolloCh4Land = [
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-dawn', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, rot = api.orbit(cv, { min: -108, max: 72 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.32, cx = w / 2, cy = h / 2, rho = 1.13, node = SUN_VIEW + 90, u = t * 0.8, i = I_SSO * D2R;
       ctx.clearRect(0, 0, w, h);
-      var S = sunScene(ctx, cx, cy, R, C, t * 400, 18);
+      var S = sunScene(ctx, cx, cy, R, C, t * 400, 18 + rot.pitch, -rot.yaw);
       litRing(S, K.ring3(I_SSO, node, 120), rho, C, 2);
       var la = Math.asin(Math.sin(i) * Math.sin(u)) * R2D, lo = node + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D, p = S.P(la, lo, rho);
       if (!p.hid) K.sat(ctx, p.x, p.y, C, C.b, 4);
@@ -3329,12 +3364,12 @@ window.ApolloCh4Land = [
 
   /* ---- glossary visual ---- */
   Campus.gloss('g-const', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0;
+    var C = api.colors, cv = api.canvas(0.9), t = 0, rot = api.orbit(cv, { min: -112, max: 68 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.3, cx = w / 2, cy = h / 2, rho = 1.22, k, j, u, la, lo, p, i = 60 * D2R;
       ctx.clearRect(0, 0, w, h);
-      K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: -t * 5 }, { faint: true });
-      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: 0 }, { bare: true });
+      K.globe(ctx, cx, cy, R, C, { lat0: 22 + rot.pitch, lon0: -t * 5 - rot.yaw }, { faint: true });
+      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 22 + rot.pitch, lon0: -rot.yaw }, { bare: true });
       for (k = 0; k < 3; k++) {
         GI.path(K.ring3(60, k * 120, 90), C[PLANE_COLORS[k]] + 'aa', 1.5, { rho: rho, back: C[PLANE_COLORS[k]] + '44' });
         for (j = 0; j < 4; j++) {

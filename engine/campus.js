@@ -108,6 +108,31 @@ window.Campus = (function () {
         cv.el.addEventListener('pointermove', function (e) { if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw(); });
         ['pointerup', 'pointercancel'].forEach(function (t) { cv.el.addEventListener(t, function () { if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); } }); });
       },
+      /* Drag-to-rotate for a 3D picture: horizontal drag turns it, vertical drag tilts it. Returns a live state
+         { yaw, pitch } in degrees (offsets the picture adds to its own view), touched (true once the learner has turned it:
+         the picture then stops turning by itself). o = { min, max }: bounds of the pitch offset, in degrees.
+         Arrow keys do the same on the focused canvas; a double click puts the view back. */
+      orbit: function (cv, o) {
+        o = o || {};
+        var s = { yaw: 0, pitch: 0, touched: false }, x0 = 0, y0 = 0, a0 = 0, b0 = 0;
+        var lo = o.min == null ? -80 : o.min, hi = o.max == null ? 80 : o.max;
+        var hint = el('div', { class: 'orbit-hint', 'aria-hidden': 'true' }, '↻ גררו לסיבוב');
+        stage.classList.add('orbit-stage'); stage.appendChild(hint);
+        cv.el.setAttribute('tabindex', '0'); cv.el.setAttribute('role', 'img');
+        cv.el.setAttribute('aria-label', 'המחשה תלת־ממדית. גררו או השתמשו בחיצים כדי לסובב, לחיצה כפולה מחזירה לתצוגה הרגילה');
+        function set(a, b) { s.yaw = ((a + 180) % 360 + 360) % 360 - 180; s.pitch = Math.max(lo, Math.min(hi, b)); s.touched = true; stage.classList.add('orbit-used'); }
+        api.drag(cv, {
+          start: function (x, y) { x0 = x; y0 = y; a0 = s.yaw; b0 = s.pitch; stage.classList.add('orbit-held'); return true; },
+          move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
+          end: function () { stage.classList.remove('orbit-held'); }
+        });
+        cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); if (redraw) redraw(); });
+        cv.el.addEventListener('keydown', function (e) {
+          var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+          if (!d) return; e.preventDefault(); set(s.yaw + d[0], s.pitch + d[1]); if (redraw) redraw();
+        });
+        return s;
+      },
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
       setState: function (s) { stateFns.forEach(function (f) { f(s); }); if (redraw) redraw(); },
