@@ -14,6 +14,41 @@ always Hebrew.
 | `ch01_t3` | `courses/apollo/chapters/01-orbital-mechanics/videos/t3.script.md` | `ch01_t3_script.py` | `ch01_t3.js` + `ch01_t3.html`, on `core.js` + `ch01_kit.js` |
 | `ch01_t4` | `courses/apollo/chapters/01-orbital-mechanics/videos/t4.script.md` | `ch01_t4_script.py` | `ch01_t4.js` + `ch01_t4.html`, on `core.js` + `ch01_kit.js` |
 | `ch01_summary` | `courses/apollo/chapters/01-orbital-mechanics/videos/summary.script.md` | `ch01_summary_script.py` | `ch01_summary.js` + `ch01_summary.html`, on `core.js` + `ch01_kit.js` |
+| `ch02_opening` | `courses/apollo/chapters/02-orbital-elements/videos/opening.script.md` | `ch02_opening_script.py` | `ch02_opening.js` + `ch02_opening.html`, on `core.js` + `ch01_kit.js` + `ch02_kit.js` |
+| `ch02_t1` | `courses/apollo/chapters/02-orbital-elements/videos/t1.script.md` | `ch02_t1_script.py` | `ch02_t1.js` + `ch02_t1.html`, on `core.js` + `ch01_kit.js` + `ch02_kit.js` |
+| `ch02_t2` | `courses/apollo/chapters/02-orbital-elements/videos/t2.script.md` | `ch02_t2_script.py` | `ch02_t2.js` + `ch02_t2.html`, on `core.js` + `ch01_kit.js` + `ch02_kit.js` |
+| `ch02_t3` | `courses/apollo/chapters/02-orbital-elements/videos/t3.script.md` | `ch02_t3_script.py` | `ch02_t3.js` + `ch02_t3.html`, on `core.js` + `ch01_kit.js` + `ch02_kit.js` |
+| `ch02_t4` | `courses/apollo/chapters/02-orbital-elements/videos/t4.script.md` | `ch02_t4_script.py` | `ch02_t4.js` + `ch02_t4.html`, on `core.js` + `ch01_kit.js` + `ch02_kit.js` |
+| `ch02_t5` | `courses/apollo/chapters/02-orbital-elements/videos/t5.script.md` | `ch02_t5_script.py` | `ch02_t5.js` + `ch02_t5.html`, on `core.js` + `ch01_kit.js` + `ch02_kit.js` |
+| `ch02_summary` | `courses/apollo/chapters/02-orbital-elements/videos/summary.script.md` | `ch02_summary_script.py` | `ch02_summary.js` + `ch02_summary.html`, on `core.js` + `ch01_kit.js` + `ch02_kit.js` |
+| `ch03_opening` | `courses/apollo/chapters/03-ground-track-and-passes/videos/opening.script.md` | `ch03_opening_script.py` | `ch03_opening.js` + `ch03_opening.html`, on `core.js` + `ch01_kit.js` + `ch03_kit.js` |
+| `ch03_t1` | `courses/apollo/chapters/03-ground-track-and-passes/videos/t1.script.md` | `ch03_t1_script.py` | `ch03_t1.js` + `ch03_t1.html`, on `core.js` + `ch01_kit.js` + `ch03_kit.js` |
+| `ch03_t2` | `courses/apollo/chapters/03-ground-track-and-passes/videos/t2.script.md` | `ch03_t2_script.py` | `ch03_t2.js` + `ch03_t2.html`, on `core.js` + `ch01_kit.js` + `ch03_kit.js` |
+| `ch03_t3` | `courses/apollo/chapters/03-ground-track-and-passes/videos/t3.script.md` | `ch03_t3_script.py` | `ch03_t3.js` + `ch03_t3.html`, on `core.js` + `ch01_kit.js` + `ch03_kit.js` |
+| `ch03_t4` | `courses/apollo/chapters/03-ground-track-and-passes/videos/t4.script.md` | `ch03_t4_script.py` | `ch03_t4.js` + `ch03_t4.html`, on `core.js` + `ch01_kit.js` + `ch03_kit.js` |
+| `ch03_t5` | `courses/apollo/chapters/03-ground-track-and-passes/videos/t5.script.md` | `ch03_t5_script.py` | `ch03_t5.js` + `ch03_t5.html`, on `core.js` + `ch01_kit.js` + `ch03_kit.js` |
+| `ch03_summary` | `courses/apollo/chapters/03-ground-track-and-passes/videos/summary.script.md` | `ch03_summary_script.py` | `ch03_summary.js` + `ch03_summary.html`, on `core.js` + `ch01_kit.js` + `ch03_kit.js` |
+| `ch04_opening` | `courses/apollo/chapters/04-orbit-types/videos/opening.script.md` | `ch04_opening_script.py` | `ch04_opening.js` + `ch04_opening.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch04_t1` | `courses/apollo/chapters/04-orbit-types/videos/t1.script.md` | `ch04_t1_script.py` | `ch04_t1.js` + `ch04_t1.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch04_t2` | `courses/apollo/chapters/04-orbit-types/videos/t2.script.md` | `ch04_t2_script.py` | `ch04_t2.js` + `ch04_t2.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch04_t3` | `courses/apollo/chapters/04-orbit-types/videos/t3.script.md` | `ch04_t3_script.py` | `ch04_t3.js` + `ch04_t3.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch04_t4` | `courses/apollo/chapters/04-orbit-types/videos/t4.script.md` | `ch04_t4_script.py` | `ch04_t4.js` + `ch04_t4.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch04_t5` | `courses/apollo/chapters/04-orbit-types/videos/t5.script.md` | `ch04_t5_script.py` | `ch04_t5.js` + `ch04_t5.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch04_t6` | `courses/apollo/chapters/04-orbit-types/videos/t6.script.md` | `ch04_t6_script.py` | `ch04_t6.js` + `ch04_t6.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch04_summary` | `courses/apollo/chapters/04-orbit-types/videos/summary.script.md` | `ch04_summary_script.py` | `ch04_summary.js` + `ch04_summary.html`, on `core.js` + `ch01_kit.js` + `ch04_kit.js` |
+| `ch05_opening` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/opening.script.md` | `ch05_opening_script.py` | `ch05_opening.js` + `ch05_opening.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch05_t1` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t1.script.md` | `ch05_t1_script.py` | `ch05_t1.js` + `ch05_t1.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch05_t2` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t2.script.md` | `ch05_t2_script.py` | `ch05_t2.js` + `ch05_t2.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch05_t3` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t3.script.md` | `ch05_t3_script.py` | `ch05_t3.js` + `ch05_t3.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch05_t4` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t4.script.md` | `ch05_t4_script.py` | `ch05_t4.js` + `ch05_t4.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch05_t5` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t5.script.md` | `ch05_t5_script.py` | `ch05_t5.js` + `ch05_t5.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch05_t6` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t6.script.md` | `ch05_t6_script.py` | `ch05_t6.js` + `ch05_t6.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch05_summary` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary.script.md` | `ch05_summary_script.py` | `ch05_summary.js` + `ch05_summary.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+
+Chapters 2 to 5 (2026-12-09): the English version is recorded first, with a free Microsoft neural voice; the Hebrew
+narration will be recorded later (its `say` text, with niqqud on the words in `MARKED`, is ready). Each chapter has a
+storyboard, `courses/apollo/chapters/<chapter>/videos/plan.md`, and a drawing kit, `chNN_kit.js`. Every scene draws in both
+languages: English strings in the code go through `T()`, their Hebrew sits in a `DICT` block of the same file.
 
 ## Files
 
@@ -22,6 +57,12 @@ always Hebrew.
 - `build_timeline.py`: measures the takes of one language and writes `timeline.<lang>.json` (in the video's `timeline` folder) and the narration track.
 - `core.js`: the shared renderer core for new videos (tokens, fonts, Hebrew strings `DICT` and `T()`, mirroring `X()`, timing `S()`/`cue()`, drawing primitives, backdrop, scale tags, captions, `makeVideo`). A video file adds its scenes and its own `DICT` entries and sets `window.VIDEO`. In Hebrew, layouts that follow reading order are mirrored with `X()`; diagrams and graphs are not.
 - `ch01_kit.js`: what the chapter 1 videos share, loaded after `core.js`: the Earth, the station, the course constants, props (key, stone, apple, plane, car, cannon, astronaut), arrows, angle arcs, readouts and chips, a small formula renderer (`formula`, `formulaCard`: fractions, roots, sub- and superscripts, Latin letters in italic) and the cards of the topic summaries (`topicTitle`, `takeaways`, `nextUp`).
+- `record_edge.py`: records a video's takes with a Microsoft neural voice (`en-US-AndrewNeural` by default) through the
+  free Edge read-aloud service, with the voice's own word timing (`<TAKE>.words.json`; copy it to `<TAKE>.json` for
+  `build_timeline.py`). The service drops some requests: the tool retries and keeps takes already recorded.
+- `stt_check.py`: transcribes recorded English takes on this machine (faster-whisper, free) and prints where the transcript
+  differs from the script.
+- `make_doc.py`: writes a video's script document from its script module, its timelines and `docs/<name>.py`.
 - `video_cfg.js`: reads `videos.json` and opens a video page in Chromium (used by the three tools below).
 - `render_video.js`, `snap.js`, `poster.js`, `sheet.py`: rendering, stills for checking, the poster, contact sheets.
 

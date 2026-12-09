@@ -1,0 +1,432 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 205.309,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.52,
+   "cap": "סיכום קצר של הנושא הרביעי: איך מעבירים לוויין ממסלול למסלול, וכמה זה עולה?",
+   "say": "A short summary of the fourth topic: how do you move a satellite from orbit to orbit, and what does it cost?",
+   "voice": [
+    0.12,
+    5.908
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.52,
+   "d": 8.186,
+   "cap": "תמרון הוא שינוי של המסלול בעזרת מנוע. המנוע פועל זמן קצר, ולכן חושבים עליו כעל פעימה: רגע שבו רק המהירות משתנה.",
+   "say": "A maneuver changes the orbit with an engine. The engine runs briefly, so we treat it as a burn: an instant in which only the velocity changes.",
+   "voice": [
+    0.05,
+    7.825
+   ],
+   "cues": [
+    0.212,
+    3.175,
+    4.763
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.706,
+   "d": 7.522,
+   "cap": "שלושה כללים לפעימה: המסלול החדש הוא שוב אליפסה, נקודת הפעימה נשארת עליו, והשינוי מתבטא בצד הנגדי.",
+   "say": "Three rules for a burn: the new orbit is again an ellipse, the burn point stays on it, and the change shows up on the opposite side.",
+   "voice": [
+    0.001,
+    7.201
+   ],
+   "cues": [
+    2.777,
+    3.864,
+    6.326
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 23.228,
+   "d": 6.44,
+   "cap": "לכן כדי להעלות מסלול לא דוחפים למעלה. דוחפים קדימה, בכיוון התנועה, והצד הנגדי עולה.",
+   "say": "So to raise an orbit you don't push up. You push forward, along the motion, and the opposite side rises.",
+   "voice": [
+    0.042,
+    6.13
+   ],
+   "cues": [
+    1.729,
+    2.729,
+    5.592
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 29.667,
+   "d": 9.802,
+   "cap": "גודל התמרון נמדד בשינוי המהירות, Δv, במטר בשנייה. זה המטבע: לכל מעבר יש מחיר, והוא לא תלוי בגודל הלוויין.",
+   "say": "Its size is the change in velocity, delta-v, in meters per second. That is the currency: every transfer has a price, whatever the satellite's size.",
+   "voice": [
+    0.052,
+    9.052
+   ],
+   "cues": [
+    2.277,
+    4.878,
+    8.565
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 39.47,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 40.07,
+   "d": 7.092,
+   "cap": "לוויין במסלול מעגלי בגובה 420 ק״מ צריך לעבור למסלול מעגלי בגובה 4,500 ק״מ.",
+   "say": "A satellite in a circular orbit at four hundred twenty kilometers must move to a circular orbit at forty-five hundred.",
+   "voice": [
+    0.12,
+    6.782
+   ],
+   "cues": [
+    2.082,
+    5.77
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 47.162,
+   "d": 11.151,
+   "cap": "פעימה ראשונה קדימה, 839 מטר בשנייה. המסלול נעשה אליפסה: הפריגיאה בנקודת הפעימה, והאפוגיאה בצד הנגדי, בגובה 4,500.",
+   "say": "A first burn forward, eight hundred thirty-nine meters per second. The orbit becomes an ellipse: perigee at the burn point, apogee opposite, at forty-five hundred kilometers.",
+   "voice": [
+    0.053,
+    10.841
+   ],
+   "cues": [
+    1.74,
+    5.266,
+    6.141,
+    7.853
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 58.313,
+   "d": 6.477,
+   "cap": "בלי פעימה נוספת הלוויין יחזור למטה בכל הקפה. באפוגיאה הוא איטי מדי בשביל מסלול מעגלי.",
+   "say": "With no second burn it comes back down every lap. At apogee it is too slow for a circular orbit.",
+   "voice": [
+    0.052,
+    5.727
+   ],
+   "cues": [
+    1.14,
+    4.19
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 64.79,
+   "d": 7.98,
+   "cap": "פעימה שנייה, 745 מטר בשנייה, שוב קדימה, מרימה את הפריגיאה, והמסלול שוב מעגלי.",
+   "say": "A second burn, seven hundred forty-five meters per second, forward again, lifts perigee, and the orbit is circular again.",
+   "voice": [
+    0.12,
+    7.67
+   ],
+   "cues": [
+    1.308,
+    5.045,
+    6.807
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 72.77,
+   "d": 10.338,
+   "cap": "זה מעבר הוהמן: שתי פעימות, שתיהן קדימה, בהפרש של חצי הקפה. כאן הוא עולה 1,584 מטר בשנייה ונמשך 69 דקות.",
+   "say": "That is a Hohmann transfer: two burns, both forward, half a lap apart. Here it costs fifteen hundred eighty-four meters per second and takes sixty-nine minutes.",
+   "voice": [
+    0.052,
+    9.627
+   ],
+   "cues": [
+    0.427,
+    5.715,
+    8.602
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 83.107,
+   "d": 8.903,
+   "cap": "במסלול נמוך, כל קילומטר של גובה עולה כחצי מטר בשנייה. עד המסלול הגאוסטציונרי צריך 3,849.",
+   "say": "In low orbit, a kilometer of altitude costs about half a meter per second. Reaching geostationary orbit takes thirty-eight hundred forty-nine.",
+   "voice": [
+    0.053,
+    8.053
+   ],
+   "cues": [
+    3.065,
+    6.728
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 92.01,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 92.61,
+   "d": 6.092,
+   "cap": "ומה אם רוצים לשנות את המישור עצמו? את הפעימה נותנים בצומת, מעל קו המשווה, בניצב לכיוון התנועה.",
+   "say": "And to change the plane itself? You burn at the node, over the equator, at right angles to the motion.",
+   "voice": [
+    0.12,
+    5.783
+   ],
+   "cues": [
+    0.807,
+    2.495,
+    4.495
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 98.702,
+   "d": 5.503,
+   "cap": "בשינוי מישור לא מוסיפים מהירות. מסובבים אותה: אותו גודל, כיוון אחר.",
+   "say": "A plane change adds no speed. It turns the velocity: same size, new direction.",
+   "voice": [
+    0.053,
+    5.178
+   ],
+   "cues": [
+    0.891,
+    2.278
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 104.205,
+   "d": 8.259,
+   "cap": "המחיר הוא פעמיים המהירות, כפול הסינוס של חצי הזווית. במסלול נמוך, מעלה אחת עולה 134 מטר בשנייה.",
+   "say": "The price is twice the speed, times the sine of half the angle. In low orbit, one degree costs a hundred thirty-four meters per second.",
+   "voice": [
+    0.038,
+    7.95
+   ],
+   "cues": [
+    0.7,
+    4.963
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 112.464,
+   "d": 9.644,
+   "cap": "באותו מחיר אפשר להעלות את המסלול ביותר מ-200 ק״מ. ו-60° עולות 7.66 ק״מ בשנייה: כמו שיגור חדש.",
+   "say": "The same price would raise the orbit by more than two hundred kilometers. And sixty degrees cost seven point six six kilometers per second: a whole new launch.",
+   "voice": [
+    0.053,
+    9.329
+   ],
+   "cues": [
+    2.503,
+    4.404,
+    8.791
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 122.108,
+   "d": 7.91,
+   "cap": "לכן את הנטייה קובעים בשיגור. ואם חייבים לסובב, עושים את זה במקום שבו הלוויין איטי: גבוה, באפוגיאה.",
+   "say": "So inclination is set at launch. And if you must turn the plane, do it where the satellite is slow: high up, at apogee.",
+   "voice": [
+    0.047,
+    7.06
+   ],
+   "cues": [
+    1.385,
+    4.834
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 130.018,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 130.618,
+   "d": 11.892,
+   "cap": "וכמה דלק עולה כל זה? הדלק גדל מהר יותר מה-Δv: במנוע הידרזין קטן, 100 מטר בשנייה עולים 4.5% מהמסה, ו-4,000 כבר 84%.",
+   "say": "And what does all this cost in fuel? Fuel grows faster than delta-v: with a small hydrazine engine, a hundred meters per second cost four and a half percent of the mass, and four thousand, eighty-four.",
+   "voice": [
+    0.12,
+    11.582
+   ],
+   "cues": [
+    2.695,
+    5.995,
+    10.282
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 142.51,
+   "d": 7.375,
+   "cap": "שמים הכול על סולם אחד. העלאה של 20 ק״מ במסלול נמוך: 11 מטר בשנייה, חצי אחוז מהמסה.",
+   "say": "Put it all on one scale. Raising a low orbit by twenty kilometers: eleven meters per second, half a percent of the mass.",
+   "voice": [
+    0.053,
+    7.066
+   ],
+   "cues": [
+    0.816,
+    2.953
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 149.885,
+   "d": 9.993,
+   "cap": "שינוי נטייה של עשר מעלות: 1,335 מטר בשנייה, כמעט חצי מהלוויין. המעבר למסלול הגאוסטציונרי: 83%.",
+   "say": "A ten-degree inclination change: thirteen hundred thirty-five meters per second, nearly half the satellite. The transfer to geostationary orbit: eighty-three percent.",
+   "voice": [
+    0.053,
+    9.678
+   ],
+   "cues": [
+    0.241,
+    5.041,
+    6.503
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 159.879,
+   "d": 8.572,
+   "cap": "תיקוני גובה קטנים זולים מאוד. מעברים רחוקים משאירים למשגר. ומשינוי מישור נמנעים בכל דרך.",
+   "say": "Small altitude corrections are very cheap. Long transfers are left to the launcher. And a plane change is avoided any way you can.",
+   "voice": [
+    0.047,
+    7.622
+   ],
+   "cues": [
+    1.934,
+    4.147,
+    6.184
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 168.451,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 169.051,
+   "d": 6.695,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: תמרון הוא שינוי מהירות בפעימה קצרה, והמחיר שלו נמדד ב-Δv.",
+   "say": "Three things to take away. One: a maneuver is a change of velocity in a short burn, priced in delta-v.",
+   "voice": [
+    0.12,
+    6.382
+   ],
+   "cues": [
+    1.683
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 175.746,
+   "d": 6.704,
+   "cap": "שניים: ממסלול מעגלי אחד לאחר עוברים בשתי פעימות קדימה, בהפרש של חצי הקפה: מעבר הוהמן.",
+   "say": "Two: from one circular orbit to another you go in two forward burns, half a lap apart: a Hohmann transfer.",
+   "voice": [
+    0.05,
+    6.325
+   ],
+   "cues": [
+    0.05,
+    4.15,
+    5.4
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 182.45,
+   "d": 10.556,
+   "cap": "שלושה: שינוי נטייה נותנים בצומת, בניצב למסלול, והוא התמרון היקר ביותר: 134 מטר בשנייה על כל מעלה.",
+   "say": "Three: an inclination change is made at the node, at right angles to the orbit, and it is the costliest maneuver: a hundred thirty-four meters per second per degree.",
+   "voice": [
+    -0.016,
+    9.746
+   ],
+   "cues": [
+    -0.016,
+    2.708,
+    5.646
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 193.006,
+   "d": 5.672,
+   "cap": "ואם כל תמרון עולה דלק, והדלק סופי, כמה זמן אפשר להחזיק לוויין במקומו?",
+   "say": "And if every maneuver costs fuel, and fuel is finite, how long can you hold a satellite in place?",
+   "voice": [
+    0.053,
+    5.365
+   ],
+   "cues": [
+    1.228,
+    3.452
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 198.678,
+   "d": 5.831,
+   "cap": "בנושא הבא: תחזוקת מסלול, ומה עושים כשהדלק נגמר.",
+   "say": "Next topic: station keeping, and what you do when the fuel runs out.",
+   "voice": [
+    0.056,
+    3.781
+   ],
+   "cues": [
+    1.543,
+    3.243
+   ]
+  },
+  {
+   "id": "END",
+   "t": 204.509,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

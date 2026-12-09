@@ -1,0 +1,438 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 193.069,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.886,
+   "cap": "סיכום קצר של הנושא החמישי: איך נראים ששת המספרים בקובץ אמיתי, ואיך מקדמים אותם בזמן?",
+   "say": "A short summary of the fifth topic: how do the six numbers look in a real file, and how are they moved forward in time?",
+   "voice": [
+    0.12,
+    6.27
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.886,
+   "d": 4.849,
+   "cap": "רשתות של תחנות מעקב עוקבות אחרי עשרות אלפי עצמים שמקיפים את כדור הארץ.",
+   "say": "Networks of tracking stations follow tens of thousands of objects orbiting the Earth.",
+   "voice": [
+    0.046,
+    4.534
+   ],
+   "cues": [
+    1.634,
+    2.022
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 12.734,
+   "d": 6.937,
+   "cap": "לכל עצם מפרסמים רשומה קצרה: ששת האלמנטים, זמן הייחוס שלהם, ומספר קטלוגי שמזהה את העצם.",
+   "say": "For each object a short record is published: the six elements, their epoch, and a catalog number that identifies it.",
+   "voice": [
+    0.049,
+    6.623
+   ],
+   "cues": [
+    2.811,
+    4.074,
+    4.874
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 19.671,
+   "d": 7.386,
+   "cap": "רשומה כזאת נקראת סט אלמנטים. בספר הקורס היא נקראת וקטור, אבל זה לא וקטור המצב מהנושא הקודם.",
+   "say": "Such a record is called an element set. The course book calls it a vector, but it isn't the state vector of the previous topic.",
+   "voice": [
+    0.049,
+    6.536
+   ],
+   "cues": [
+    1.374,
+    3.499,
+    4.786
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 27.057,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 27.657,
+   "d": 7.653,
+   "cap": "הצורה הנפוצה ביותר שלה היא ה-TLE: שתי שורות של טקסט, 69 תווים בכל אחת, ולכל תו עמודה קבועה.",
+   "say": "Its most common form is the TLE: two lines of text, sixty-nine characters each, and every character has a fixed column.",
+   "voice": [
+    0.12,
+    7.345
+   ],
+   "cues": [
+    2.357,
+    3.808,
+    6.695
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 35.31,
+   "d": 5.854,
+   "cap": "השורה הראשונה עונה על שתי שאלות: מי, ומתי. המספר הקטלוגי, וזמן הייחוס.",
+   "say": "The first line answers two questions: who, and when. The catalog number, and the epoch.",
+   "voice": [
+    0.055,
+    5.542
+   ],
+   "cues": [
+    2.355,
+    3.042
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 41.164,
+   "d": 8.09,
+   "cap": "זמן הייחוס כתוב כשתי ספרות של שנה, ואחריהן היום בשנה. כאן: היום ה-320 של 1997.",
+   "say": "The epoch is written as two digits of the year, followed by the day of the year. Here: day three hundred twenty of nineteen ninety-seven.",
+   "voice": [
+    0.05,
+    7.475
+   ],
+   "cues": [
+    1.963,
+    3.376,
+    5.251
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 49.254,
+   "d": 9.083,
+   "cap": "השורה השנייה היא המסלול: אינקלינציה, אומגה גדולה, אקסצנטריות, ארגומנט הפריגיאה, אנומליה ממוצעת, ותנועה ממוצעת.",
+   "say": "The second line is the orbit: inclination, capital omega, eccentricity, argument of perigee, mean anomaly, and mean motion.",
+   "voice": [
+    0.048,
+    8.273
+   ],
+   "cues": [
+    1.886,
+    2.873,
+    4.211,
+    5.211,
+    6.61,
+    7.523
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 58.337,
+   "d": 7.45,
+   "cap": "האקסצנטריות כתובה בלי האפס והנקודה שבראשה. כאן היא קטנה מאלפית: המסלול כמעט מעגלי.",
+   "say": "The eccentricity is written without the leading zero and decimal point. Here it's under one thousandth: an almost circular orbit.",
+   "voice": [
+    0.053,
+    7.14
+   ],
+   "cues": [
+    1.578,
+    5.015
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 65.787,
+   "d": 7.59,
+   "cap": "ושניים מהשישה באים בתחפושת: אנומליה ממוצעת במקום האמיתית, ותנועה ממוצעת במקום חצי הציר הראשי.",
+   "say": "And two of the six come in disguise: mean anomaly instead of true anomaly, and mean motion instead of the semi-major axis.",
+   "voice": [
+    0.052,
+    6.74
+   ],
+   "cues": [
+    1.165,
+    2.065,
+    4.353
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 73.377,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 73.977,
+   "d": 5.005,
+   "cap": "התנועה הממוצעת היא מספר ההקפות ביממה. כאן: 14.12.",
+   "say": "The mean motion is the number of laps per day. Here: fourteen point one two.",
+   "voice": [
+    0.12,
+    4.695
+   ],
+   "cues": [
+    1.57,
+    3.42
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 78.982,
+   "d": 6.397,
+   "cap": "ביממה יש 1,440 דקות. מחלקים, ומקבלים הקפה אחת ב-102 דקות.",
+   "say": "A day has one thousand four hundred forty minutes. Divide, and you get one lap in one hundred two minutes.",
+   "voice": [
+    0.052,
+    6.077
+   ],
+   "cues": [
+    0.615,
+    2.965,
+    5.027
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 85.379,
+   "d": 10.003,
+   "cap": "מזמן המחזור, החוק השלישי של קפלר נותן את חצי הציר הראשי: 7,232 ק״מ. כלומר גובה של כ-860 ק״מ.",
+   "say": "From the period, Kepler's third law gives the semi-major axis: seven thousand two hundred thirty-two kilometers. That's a height of about eight hundred sixty kilometers.",
+   "voice": [
+    0.043,
+    9.368
+   ],
+   "cues": [
+    1.53,
+    3.918,
+    7.455
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 95.382,
+   "d": 9.19,
+   "cap": "אצל תחנת החלל התנועה הממוצעת היא כ-15.5. אצל לווייני GPS: 2. אצל לוויין גאוסטציונרי: 1.",
+   "say": "For the space station the mean motion is about fifteen and a half. For GPS satellites: two. For a geostationary satellite: one.",
+   "voice": [
+    0.028,
+    8.34
+   ],
+   "cues": [
+    1.915,
+    3.89,
+    6.302
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 104.572,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 105.172,
+   "d": 8.455,
+   "cap": "סט אלמנטים נכון לרגע אחד. כדי לדעת איפה הלוויין ברגע אחר צריך פרופגטור: תוכנה שמקדמת את האלמנטים בזמן.",
+   "say": "An element set is true for one moment. To find the satellite at another moment you need a propagator: software that moves the elements forward in time.",
+   "voice": [
+    0.12,
+    8.145
+   ],
+   "cues": [
+    1.595,
+    4.733
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 113.627,
+   "d": 7.498,
+   "cap": "הפרופגטור הפשוט ביותר מקדם רק את השעון: האנומליה הממוצעת גדלה בקצב קבוע, וכל השאר נשאר במקומו.",
+   "say": "The simplest propagator moves only the clock forward: the mean anomaly grows at a steady rate, and everything else stays in place.",
+   "voice": [
+    0.053,
+    7.19
+   ],
+   "cues": [
+    2.09,
+    5.69
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 121.124,
+   "d": 9.843,
+   "cap": "ל-TLE יש פרופגטור משלו, SGP4, שכולל את הפחיסות של כדור הארץ ואת הגרר האטמוספרי. הם זוג: המספרים חושבו בשבילו.",
+   "say": "The TLE has a propagator of its own, SGP four, which includes the Earth's flattening and atmospheric drag. They are a pair: the numbers were computed for it.",
+   "voice": [
+    0.056,
+    9.231
+   ],
+   "cues": [
+    2.443,
+    4.593,
+    5.318,
+    7.13
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 130.968,
+   "d": 7.612,
+   "cap": "ומה קורה אם לא מחשבים את הגרר? ניסוי צעצוע: תחנת החלל יורדת 70 מטר ביום, והתחזית לא יודעת על זה.",
+   "say": "And what if drag is left out? A toy experiment: the space station sinks seventy meters a day, and the prediction doesn't know it.",
+   "voice": [
+    0.049,
+    7.162
+   ],
+   "cues": [
+    2.049,
+    4.012,
+    6.024
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 138.58,
+   "d": 6.827,
+   "cap": "אחרי שבועיים, הטעות בגובה היא קילומטר אחד בלבד. אבל לאורך המסלול: כ-1,000 ק״מ.",
+   "say": "After two weeks, the error in height is just one kilometer. But along the orbit: about a thousand kilometers.",
+   "voice": [
+    0.12,
+    6.12
+   ],
+   "cues": [
+    2.545,
+    3.808
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 145.407,
+   "d": 6.76,
+   "cap": "מסלול נמוך יותר הוא מסלול קצר יותר. כל הקפה נגמרת קצת מוקדם מהתחזית, והפער מצטבר מהקפה להקפה.",
+   "say": "A lower orbit is a shorter orbit. Each lap ends a little earlier than predicted, and the gap adds up from lap to lap.",
+   "voice": [
+    0.056,
+    6.443
+   ],
+   "cues": [
+    1.13,
+    3.443,
+    5.281
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 152.167,
+   "d": 9.87,
+   "cap": "TLE אמיתי של לוויין נמוך מדויק עד כדי קילומטר בערך בזמן הייחוס, והשגיאה גדלה בקילומטר עד שלושה בכל יום. לכן משתמשים תמיד בטרי ביותר.",
+   "say": "A real TLE of a low satellite is accurate to about a kilometer at its epoch, and the error grows by one to three kilometers a day. So always use the newest one.",
+   "voice": [
+    0.046,
+    8.92
+   ],
+   "cues": [
+    3.021,
+    5.033,
+    8.345
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 162.037,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 162.637,
+   "d": 2.298,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.12,
+    1.982
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 164.935,
+   "d": 6.237,
+   "cap": "סט אלמנטים הוא ששת האלמנטים, זמן הייחוס ומזהה. ב-TLE הם כתובים בשתי שורות.",
+   "say": "An element set is the six elements, the epoch and an identifier. In a TLE they are written in two lines.",
+   "voice": [
+    0.047,
+    5.922
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 171.172,
+   "d": 5.762,
+   "cap": "התנועה הממוצעת היא מספר ההקפות ביממה. ממנה מחשבים את זמן המחזור, ואת חצי הציר הראשי.",
+   "say": "The mean motion is the number of laps per day. From it we get the period, and the semi-major axis.",
+   "voice": [
+    0.047,
+    5.448
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 176.934,
+   "d": 7.501,
+   "cap": "פרופגטור מקדם את האלמנטים בזמן. השגיאה גדלה, בעיקר לאורך המסלול, ולכן משתמשים ב-TLE הטרי ביותר.",
+   "say": "A propagator moves the elements forward in time. The error grows, mostly along the orbit, so we use the newest TLE.",
+   "voice": [
+    0.048,
+    6.785
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 184.435,
+   "d": 7.834,
+   "cap": "עכשיו אפשר לחזור אל השורה שפתחה את הפרק, ולקרוא אותה מספר אחרי מספר. זה סיכום הפרק.",
+   "say": "Now we can go back to the line that opened the chapter, and read it number by number. That's the chapter summary.",
+   "voice": [
+    0.047,
+    5.784
+   ],
+   "cues": [
+    1.259,
+    5.322
+   ]
+  },
+  {
+   "id": "END",
+   "t": 192.269,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

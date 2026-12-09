@@ -1,0 +1,448 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 204.732,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.295,
+   "cap": "סיכום קצר של הנושא השני: מה עוד משתנה במסלול, ומי אחראי לזה בכל גובה?",
+   "say": "A short summary of the second topic: what else changes in the orbit, and who's responsible at each altitude?",
+   "voice": [
+    0.12,
+    5.683
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.295,
+   "d": 7.362,
+   "cap": "במסלול אליפטי, הקו שמחבר את הפריגיאה ואת האפוגיאה הוא קו האפסידים. אומגה קטנה מודדת לאן הוא פונה.",
+   "say": "In an elliptical orbit, the line joining perigee and apogee is the line of apsides. Small omega measures where it points.",
+   "voice": [
+    0.05,
+    7.05
+   ],
+   "cues": [
+    2.25,
+    2.912,
+    4.013,
+    5.5
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 14.657,
+   "d": 4.647,
+   "cap": "סביב כדור מושלם האליפסה נסגרת על עצמה. החגורה מקלקלת את זה.",
+   "say": "Around a perfect sphere the ellipse closes on itself. The belt spoils that.",
+   "voice": [
+    0.05,
+    4.338
+   ],
+   "cues": [
+    1.763,
+    3.375
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 19.304,
+   "d": 8.767,
+   "cap": "עכשיו הפריגיאה מתקדמת מעט בכל הקפה: האליפסה מסתובבת לאט בתוך המישור שלה, בלי לשנות גודל או צורה. זה סיבוב קו האפסידים.",
+   "say": "Now perigee advances a little each lap: the ellipse slowly turns inside its plane, keeping its size and shape. That is apsidal rotation.",
+   "voice": [
+    0.054,
+    8.441
+   ],
+   "cues": [
+    0.791,
+    3.391,
+    5.629,
+    7.341
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 28.071,
+   "d": 6.547,
+   "cap": "אצל תחנת החלל: 3.7° ביום קדימה, סיבוב שלם ב-97 ימים.",
+   "say": "For the space station: three point seven degrees a day, forward, a full turn in ninety-seven days.",
+   "voice": [
+    0.037,
+    6.237
+   ],
+   "cues": [
+    1.561,
+    4.437
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 34.618,
+   "d": 8.277,
+   "cap": "אלה שני האלמנטים שהפחיסות משנה בהתמדה: אומגה גדולה, המישור, ואומגה קטנה, האליפסה שבתוכו.",
+   "say": "These are the two elements the oblateness keeps changing: capital omega, the plane, and small omega, the ellipse inside it.",
+   "voice": [
+    0.052,
+    7.427
+   ],
+   "cues": [
+    3.052,
+    5.277
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 42.895,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 43.495,
+   "d": 6.567,
+   "cap": "בנוסחה של אומגה קטנה, במקום הקוסינוס מופיע הסוגר (4 − 5·sin² i).",
+   "say": "In small omega's formula, the cosine gives way to the bracket four minus five sine squared of the inclination.",
+   "voice": [
+    0.12,
+    6.257
+   ],
+   "cues": [
+    0.657,
+    3.17
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 50.062,
+   "d": 9.291,
+   "cap": "בנטייה אפס הוא שווה ארבע, והפריגיאה נעה קדימה. ככל שהנטייה גדלה הוא יורד, ובנטייה 63.4° הוא מתאפס.",
+   "say": "At zero inclination it equals four, and perigee moves forward. As the inclination grows it drops, and at sixty-three point four degrees it hits zero.",
+   "voice": [
+    0.053,
+    8.978
+   ],
+   "cues": [
+    1.715,
+    5.566,
+    6.515
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 59.353,
+   "d": 6.907,
+   "cap": "זו הנטייה הקריטית. שם האליפסה לא מסתובבת, ולכן האפוגיאה של מסלול מולניה נשארת מעל הצפון.",
+   "say": "That is the critical inclination. There the ellipse doesn't turn, which is why a Molniya orbit's apogee stays over the north.",
+   "voice": [
+    0.049,
+    6.6
+   ],
+   "cues": [
+    0.462,
+    2.312,
+    5.1
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 66.26,
+   "d": 8.79,
+   "cap": "יש נטייה קריטית שנייה, 116.6°, במסלול נסוג. בין שתיהן הפריגיאה נעה אחורה.",
+   "say": "There is a second critical inclination, one hundred sixteen point six degrees, in a retrograde orbit. Between the two, perigee moves backward.",
+   "voice": [
+    0.055,
+    8.48
+   ],
+   "cues": [
+    2.405,
+    8.005
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 75.05,
+   "d": 7.653,
+   "cap": "הגובה והאקסצנטריות קובעים רק כמה מהר האליפסה מסתובבת, לא איפה היא נעצרת. והמישור ממשיך להסתובב גם שם.",
+   "say": "Altitude and eccentricity only set how fast the ellipse turns, not where it stops. And the plane keeps turning there too.",
+   "voice": [
+    0.052,
+    6.803
+   ],
+   "cues": [
+    2.39,
+    4.202,
+    5.378
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 82.703,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 83.303,
+   "d": 7.068,
+   "cap": "המסה של כדור הארץ לא מפוזרת בו באופן אחיד, והמסלול מקבל שקעים ובליטות קטנים. ספר הקורס קורא להם נשימות מסלול.",
+   "say": "The Earth's mass isn't spread evenly, and the orbit picks up small dips and bumps. The course book calls them orbit breathing.",
+   "voice": [
+    0.12,
+    6.757
+   ],
+   "cues": [
+    0.657,
+    3.645,
+    6.332
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 90.371,
+   "d": 8.864,
+   "cap": "הן מחזוריות: מה שמוסיפה הקפה אחת, מבטלת הקפה אחרת. רק שינוי מצטבר, כמו הסיבוב של המישור, משנה את המסלול עצמו.",
+   "say": "They are periodic: what one lap adds, another cancels. Only a cumulative change, like the turning of the plane, alters the orbit itself.",
+   "voice": [
+    0.052,
+    8.114
+   ],
+   "cues": [
+    0.364,
+    4.19
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 99.235,
+   "d": 7.607,
+   "cap": "גם הירח והשמש מושכים את הלוויין. אבל הם מושכים גם את כדור הארץ, ורק ההפרש בין המשיכות משנה את המסלול.",
+   "say": "The Moon and the Sun pull on the satellite too. But they pull on the Earth as well, and only the difference between the pulls changes the orbit.",
+   "voice": [
+    0.12,
+    7.295
+   ],
+   "cues": [
+    1.545,
+    3.582,
+    5.17
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 106.842,
+   "d": 10.475,
+   "cap": "זו הפרעת גוף שלישי. במסלולים גבוהים הירח והשמש מטים את המישור: כ-0.85° בשנה אצל לוויין גאוסטציונרי שלא מתקנים.",
+   "say": "That is the third-body perturbation. In high orbits the Moon and the Sun tilt the plane: about zero point eight five degrees a year for an uncorrected geostationary satellite.",
+   "voice": [
+    0.051,
+    10.163
+   ],
+   "cues": [
+    0.501,
+    4.238,
+    5.663
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 117.317,
+   "d": 9.613,
+   "cap": "וההפרעה האחרונה אינה כבידה: אור השמש דוחף כל משטח שהוא פוגע בו. זה לחץ קרינת השמש: זעיר, אבל לא נחלש עם הגובה.",
+   "say": "And the last one isn't gravity: sunlight pushes on every surface it hits. That is solar radiation pressure: tiny, but it doesn't fade with altitude.",
+   "voice": [
+    0.051,
+    8.763
+   ],
+   "cues": [
+    1.938,
+    5.676,
+    7.726
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 126.93,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 127.53,
+   "d": 7.355,
+   "cap": "מי שולט באיזה גובה? בגובה של תחנת החלל הפחיסות גדולה מכל שאר ההפרעות פי אלפים.",
+   "say": "Who rules at which altitude? At the station's altitude the oblateness is thousands of times bigger than any other perturbation.",
+   "voice": [
+    0.12,
+    7.045
+   ],
+   "cues": [
+    0.37,
+    2.107,
+    4.257
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 134.885,
+   "d": 7.612,
+   "cap": "ככל שעולים היא נחלשת מהר, והירח והשמש מתחזקים. בגובה של לווייני GPS היא מובילה רק פי 11 על הירח.",
+   "say": "Going up, it weakens fast, and the Moon and the Sun gain. At GPS altitude it leads the Moon by only eleven times.",
+   "voice": [
+    0.053,
+    7.302
+   ],
+   "cues": [
+    1.028,
+    3.052,
+    6.465
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 142.497,
+   "d": 6.457,
+   "cap": "בגובה הגאוסטציונרי הירח כמעט משתווה לה, והירח והשמש יחד כבר עולים עליה.",
+   "say": "At geostationary altitude the Moon nearly matches it, and the Moon and the Sun together already exceed it.",
+   "voice": [
+    0.053,
+    5.741
+   ],
+   "cues": [
+    2.416,
+    4.453
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 148.954,
+   "d": 7.919,
+   "cap": "והגרר? בגובה 800 ק״מ הירח מושך את הלוויין חזק פי 100 משאריות האוויר. ובכל זאת, רק הגרר מוריד לוויינים.",
+   "say": "And drag? At eight hundred kilometers the Moon pulls a hundred times harder than the leftover air. Yet only drag brings satellites down.",
+   "voice": [
+    0.046,
+    7.609
+   ],
+   "cues": [
+    1.346,
+    3.146,
+    6.446
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 156.872,
+   "d": 8.89,
+   "cap": "המשיכה של הירח מחליפה כיוון ביחס למסלול, ורוב ההשפעה שלה מתבטלת. הגרר פועל תמיד נגד התנועה, ולוקח אנרגיה בכל הקפה.",
+   "say": "The Moon's pull keeps changing direction along the orbit, and mostly cancels. Drag always acts against the motion, and takes energy every lap.",
+   "voice": [
+    0.053,
+    7.94
+   ],
+   "cues": [
+    1.378,
+    3.49,
+    5.578,
+    7.016
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 165.762,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 166.362,
+   "d": 9.073,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: הפחיסות מסובבת גם את האליפסה בתוך המישור. אומגה גדולה ואומגה קטנה משתנות, והשאר נשמר.",
+   "say": "Three things to take away. One: the oblateness also turns the ellipse inside its plane. Capital and small omega change; the rest is kept.",
+   "voice": [
+    0.12,
+    8.757
+   ],
+   "cues": [
+    1.683
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 175.435,
+   "d": 8.281,
+   "cap": "שניים: בנטייה הקריטית, 63.4°, האליפסה לא מסתובבת, בכל גובה ובכל אקסצנטריות.",
+   "say": "Two: at the critical inclination, sixty-three point four degrees, the ellipse doesn't turn, at any altitude and any eccentricity.",
+   "voice": [
+    0.047,
+    7.922
+   ],
+   "cues": [
+    0.047
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 183.716,
+   "d": 9.386,
+   "cap": "שלושה: למטה שולטות הפחיסות והגרר. למעלה הפחיסות נחלשת, הגרר נעלם, והירח, השמש ואור השמש תופסים את מקומם.",
+   "say": "Three: down low, oblateness and drag rule. Higher up the oblateness weakens, drag vanishes, and the Moon, the Sun and sunlight take their place.",
+   "voice": [
+    0.003,
+    9.079
+   ],
+   "cues": [
+    0.003,
+    3.378
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 193.102,
+   "d": 4.692,
+   "cap": "כוחות הכבידה מסובבים את המסלול ומטים אותו. רק הגרר מוריד אותו.",
+   "say": "Gravity's forces turn the orbit and tilt it. Only drag lowers it.",
+   "voice": [
+    0.055,
+    3.88
+   ],
+   "cues": [
+    0.992,
+    1.842,
+    2.98
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 197.794,
+   "d": 6.138,
+   "cap": "בנושא הבא: למה לוויין נמוך מאבד גובה, ומתי הוא נופל.",
+   "say": "Next topic: why a low satellite loses altitude, and when it falls.",
+   "voice": [
+    0.05,
+    4.088
+   ],
+   "cues": [
+    2.476,
+    3.626
+   ]
+  },
+  {
+   "id": "END",
+   "t": 203.932,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

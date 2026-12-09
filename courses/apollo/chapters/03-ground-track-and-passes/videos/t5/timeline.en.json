@@ -1,0 +1,446 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 219.204,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 5.981,
+   "cap": "סיכום קצר של הנושא החמישי: מתי הלוויין באור, ומתי הקרקע שמתחתיו באור?",
+   "say": "A short summary of the fifth topic: when is the satellite in sunlight, and when is the ground below it?",
+   "voice": [
+    0.12,
+    5.37
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 6.981,
+   "d": 6.918,
+   "cap": "כדור הארץ מטיל צל. השמש רחוקה מאוד, ולכן הצל הוא גליל ארוך, שרוחבו כרוחב כדור הארץ.",
+   "say": "The Earth casts a shadow. The Sun is very far, so the shadow is a long cylinder, as wide as the Earth.",
+   "voice": [
+    0.052,
+    6.602
+   ],
+   "cues": [
+    0.927,
+    4.739
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 13.899,
+   "d": 3.164,
+   "cap": "והלוויין עובר דרך הגליל הזה שוב ושוב.",
+   "say": "And the satellite goes through this cylinder again and again.",
+   "voice": [
+    0.046,
+    2.846
+   ],
+   "cues": [
+    0.846
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 17.063,
+   "d": 7.312,
+   "cap": "החלק בהקפה שבו הלוויין מואר הוא היום הלווייני. החלק שבו הוא בצל כדור הארץ הוא הלילה הלווייני, או ליקוי.",
+   "say": "The part of the lap when the satellite is lit is the satellite day. The part in the Earth's shadow is the satellite night, or eclipse.",
+   "voice": [
+    0.044,
+    6.982
+   ],
+   "cues": [
+    1.92,
+    2.907,
+    5.769,
+    6.432
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 24.375,
+   "d": 8.207,
+   "cap": "בתחנת החלל: 36 דקות של חושך, ואחריהן 57 דקות של אור. וכך 15 או 16 פעמים ביממה.",
+   "say": "For the space station: thirty-six minutes of darkness, then fifty-seven minutes of light. And so on, fifteen or sixteen times a day.",
+   "voice": [
+    0.032,
+    7.757
+   ],
+   "cues": [
+    1.445,
+    3.345,
+    5.145
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 32.582,
+   "d": 9.22,
+   "cap": "בלילה הלווייני הפאנלים לא מייצרים חשמל, והלוויין פועל מהסוללות. הוא גם מתקרר, ומתחמם שוב, בכל הקפה.",
+   "say": "In the satellite night the solar panels make no power, and the satellite runs on batteries. It also cools, then warms again, every lap.",
+   "voice": [
+    0.12,
+    8.27
+   ],
+   "cues": [
+    1.67,
+    4.382,
+    5.858
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 41.802,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 42.402,
+   "d": 6.452,
+   "cap": "רוחב הצל קבוע. מסלול גבוה הוא מעגל גדול יותר, ולכן הצל תופס ממנו חלק קטן יותר.",
+   "say": "The shadow's width is fixed. A higher orbit is a bigger circle, so the shadow covers a smaller share of it.",
+   "voice": [
+    0.12,
+    6.132
+   ],
+   "cues": [
+    3.095,
+    4.669
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 48.854,
+   "d": 8.788,
+   "cap": "בתחנת החלל, 39 אחוזים מההקפה. בלוויין GPS, פחות מ-8. ובמסלול גאוסטציונרי, פחות מ-5.",
+   "say": "For the space station, thirty-nine percent of the lap. For a GPS satellite, less than eight. In geostationary orbit, less than five.",
+   "voice": [
+    0.043,
+    8.48
+   ],
+   "cues": [
+    1.43,
+    3.442,
+    6.093
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 57.641,
+   "d": 8.617,
+   "cap": "בדקות התמונה אחרת. בכל המסלולים הנמוכים הלילה נמשך כ-35 דקות, ובמסלול גאוסטציונרי 69.",
+   "say": "In minutes, the picture is different. In all low orbits the night lasts about thirty-five minutes, and in geostationary orbit, sixty-nine.",
+   "voice": [
+    0.056,
+    8.006
+   ],
+   "cues": [
+    3.905,
+    7.318
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 66.258,
+   "d": 6.851,
+   "cap": "וכל זה כשהשמש נמצאת בדיוק במישור המסלול. הזווית בין השמש למישור נקראת זווית בטא.",
+   "say": "All that assumes the Sun is exactly in the orbital plane. The angle between the Sun and the plane is the beta angle.",
+   "voice": [
+    0.051,
+    6.401
+   ],
+   "cues": [
+    2.101,
+    5.639
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 73.109,
+   "d": 8.918,
+   "cap": "ככל שזווית בטא גדולה יותר, הלילה מתקצר. בתחנת החלל, מעל 70 מעלות בערך, הוא נעלם: המסלול כולו עוקף את הצל.",
+   "say": "The larger the beta angle, the shorter the night. For the space station, above about seventy degrees, it disappears: the whole orbit clears the shadow.",
+   "voice": [
+    0.12,
+    8.608
+   ],
+   "cues": [
+    1.77,
+    6.045
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 82.027,
+   "d": 6.702,
+   "cap": "ולוויין גאוסטציונרי נכנס לליקוי רק בשתי עונות בשנה, סביב ימי השוויון.",
+   "say": "And a geostationary satellite goes into eclipse only in two seasons a year, around the equinoxes.",
+   "voice": [
+    0.052,
+    5.752
+   ],
+   "cues": [
+    2.79
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 88.729,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 89.329,
+   "d": 5.078,
+   "cap": "ויש שאלה אחרת: האם הקרקע שמתחת ללוויין מוארת? אלה שתי תאורות שונות.",
+   "say": "And there's another question: is the ground below the satellite lit? Those are two different lights.",
+   "voice": [
+    0.12,
+    4.771
+   ],
+   "cues": [
+    1.708,
+    3.771
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 94.407,
+   "d": 5.052,
+   "cap": "בצהריים הקרקע מוארת, וגם הלוויין. בחצות שניהם בחושך.",
+   "say": "At noon, ground and satellite are both lit. At midnight, both are dark.",
+   "voice": [
+    0.055,
+    4.742
+   ],
+   "cues": [
+    0.268,
+    3.218
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 99.459,
+   "d": 11.565,
+   "cap": "אבל שעה אחרי השקיעה הקרקע כבר חשוכה, והלוויין עדיין מואר. הצל מגיע שם רק עד גובה 225 ק״מ, והלוויין בגובה 420.",
+   "say": "But an hour after sunset the ground is already dark, and the satellite is still lit. The shadow there reaches only two hundred twenty-five kilometers up; the satellite is at four hundred twenty.",
+   "voice": [
+    0.053,
+    10.715
+   ],
+   "cues": [
+    2.466,
+    3.29,
+    5.04,
+    9.653
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 111.024,
+   "d": 10.339,
+   "cap": "זה חלון הדמדומים. בגובה של תחנת החלל הוא נמשך עד 81 דקות אחרי השקיעה, וכך גם לפני הזריחה. רק בו אפשר לראות לוויין בעין.",
+   "say": "This is the twilight window. At the space station's height it lasts up to eighty-one minutes after sunset, and the same before sunrise. Only then can you see a satellite by eye.",
+   "voice": [
+    0.12,
+    10.02
+   ],
+   "cues": [
+    0.595,
+    3.958,
+    6.22,
+    7.832
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 121.363,
+   "d": 8.706,
+   "cap": "למצלמה הכלל הפוך: צילום באור נראה צריך יום במטרה. לוויין מואר מעל קרקע חשוכה לא יעזור לה.",
+   "say": "For a camera, the rule flips: imaging in visible light needs daylight at the target. A lit satellite over dark ground is no help.",
+   "voice": [
+    0.044,
+    7.756
+   ],
+   "cues": [
+    2.306,
+    5.406
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 130.069,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 130.669,
+   "d": 11.282,
+   "cap": "ובאיזו שעה הלוויין עובר? לא באותה שעה בכל יום. מישור המסלול של תחנת החלל נודד כ-5 מעלות ביום מערבה, וכיוון השמש זז כמעלה ביום מזרחה.",
+   "say": "And at what time does the satellite pass? Not the same time every day. The space station's orbital plane drifts west about five degrees a day, and the Sun's direction moves east about one degree a day.",
+   "voice": [
+    0.12,
+    10.832
+   ],
+   "cues": [
+    2.357,
+    5.207,
+    8.407
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 141.951,
+   "d": 11.641,
+   "cap": "ביחד, כ-6 מעלות ביום. כדור הארץ מסתובב מעלה אחת ב-4 דקות, ולכן החליפות מקדימות בכ-24 דקות בכל יום, וחוזרות לאותה שעה אחרי כ-60 יום.",
+   "say": "Together, about six degrees a day. The Earth turns one degree in four minutes, so the passes come about twenty-four minutes earlier each day, and return to the same hour after about sixty days.",
+   "voice": [
+    0.12,
+    11.033
+   ],
+   "cues": [
+    0.945,
+    5.682,
+    8.332
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 153.592,
+   "d": 7.389,
+   "cap": "מכאן שלוש תקופות, לפי החליפות של סדרה אחת מעל המקום. תקופת חושך: כל החליפות בסדרה קורות בלילה.",
+   "say": "This gives three periods, defined by one series of passes over a place. Dark period: all its passes are at night.",
+   "voice": [
+    0.054,
+    7.079
+   ],
+   "cues": [
+    0.542,
+    4.704
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 160.981,
+   "d": 7.091,
+   "cap": "תקופת אור: לפחות חליפה אחת בסדרה קורית באור יום. ותקופת שיא אור: כולן קורות באור יום.",
+   "say": "Light period: at least one pass in the series is in daylight. And peak light period: all of them are in daylight.",
+   "voice": [
+    0.052,
+    6.378
+   ],
+   "cues": [
+    0.052,
+    3.953
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 168.072,
+   "d": 12.099,
+   "cap": "ויש נטייה אחת, כ-97 מעלות, שבה מישור המסלול נודד בדיוק בקצב של השמש, והלוויין עובר מעל כל מקום באותה שעה מקומית. זה המסלול ההליוסינכרוני.",
+   "say": "And at one inclination, about ninety-seven degrees, the orbital plane drifts exactly at the Sun's pace, and the satellite passes over every place at the same local time. That's the sun-synchronous orbit.",
+   "voice": [
+    0.049,
+    11.149
+   ],
+   "cues": [
+    1.299,
+    8.311,
+    9.999
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 180.171,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 180.771,
+   "d": 2.296,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.12,
+    1.982
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 183.067,
+   "d": 9.505,
+   "cap": "בכל הקפה יש ללוויין יום ולילה משלו. בתחנת החלל הלילה תופס עד 39 אחוזים ממנה, ופחות במסלול גבוה, או כשמישור המסלול נוטה אל מול השמש.",
+   "say": "Every lap has its own day and night. For the space station the night is up to thirty-nine percent of it, less in a higher orbit, or with the orbital plane tilted to face the Sun.",
+   "voice": [
+    0.049,
+    9.499
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 192.572,
+   "d": 8.872,
+   "cap": "תאורת הלוויין ותאורת הקרקע הן שני דברים שונים. צילום באור נראה צריך קרקע מוארת, ולוויין נראה בעין רק בחלון הדמדומים.",
+   "say": "Light on the satellite and light on the ground are two different things. Imaging in visible light needs lit ground; seeing a satellite by eye needs the twilight window.",
+   "voice": [
+    0.006,
+    8.556
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 201.444,
+   "d": 7.895,
+   "cap": "במסלול שאינו הליוסינכרוני, שעת החליפות נודדת מיום ליום. לכן מתחלפות תקופת חושך, תקופת אור ותקופת שיא אור.",
+   "say": "In an orbit that isn't sun-synchronous, the pass time drifts from day to day. So dark, light and peak light periods take turns.",
+   "voice": [
+    0.047,
+    7.184
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 209.339,
+   "d": 9.065,
+   "cap": "אלה היו כל החלקים. בסיכום הפרק נחבר אותם לתשובה אחת: מתי הלוויין עובר מעליי, ולכמה זמן.",
+   "say": "Those are all the pieces. The chapter summary joins them into one answer: when does the satellite pass over me, and for how long.",
+   "voice": [
+    0.052,
+    7.015
+   ],
+   "cues": [
+    1.84,
+    4.265
+   ]
+  },
+  {
+   "id": "END",
+   "t": 218.404,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}
