@@ -1,0 +1,439 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 244.49,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 8.716,
+   "cap": "סיכום קצר של הנושא השלישי: למה לוויין נמוך מאבד גובה, ומתי הוא נופל?",
+   "say": "A short summary of the third topic: why does a low satellite lose altitude, and when does it fall?",
+   "voice": [
+    0.15,
+    8.166
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 9.716,
+   "d": 11.314,
+   "cap": "בגובה של תחנת החלל האוויר דליל פי 400 מיליארד מהאוויר שאנחנו נושמים. ובכל זאת היא מאבדת שם כ-70 מטר ביום.",
+   "say": "Where the space station flies, the air is four hundred billion times thinner than the air we breathe. Yet it loses about seventy meters a day.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    5.118,
+    8.43
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 21.03,
+   "d": 9.244,
+   "cap": "התשובה היא המהירות. בכל שנייה הלוויין חוצה 7.7 ק״מ של אוויר, ומתנגש בכל מולקולה בדרך.",
+   "say": "The answer is speed. Each second the satellite sweeps through seven point seven kilometers of air, hitting every molecule in it.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    6.774
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 30.274,
+   "d": 4.69,
+   "cap": "הכוח שנוצר פועל תמיד נגד כיוון התנועה. זה הגרר.",
+   "say": "The force always acts against the motion. That is drag.",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": [
+    1.806,
+    3.876
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 34.964,
+   "d": 8.416,
+   "cap": "נוסחת הספר: חצי, כפול מקדם הגרר, כפול שטח החתך, כפול צפיפות האוויר, כפול המהירות בריבוע.",
+   "say": "The book's formula: one half, times the drag coefficient, times the cross-section area, times air density, times speed squared.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.462,
+    5.118,
+    6.36,
+    7.188
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 43.38,
+   "d": 8.816,
+   "cap": "על מטר רבוע אחד, בגובה 420 ק״מ, יוצא כוח כמו המשקל של גרגיר אורז.",
+   "say": "On one square meter, at four hundred twenty kilometers, that comes to the weight of a grain of rice.",
+   "voice": [
+    0.15,
+    8.266
+   ],
+   "cues": [
+    0.978,
+    7.602
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 52.196,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 52.796,
+   "d": 7.588,
+   "cap": "הגורם שקובע יותר מכול הוא הצפיפות. בגובה של לוויינים נמוכים היא נחתכת בחצי בכל 40 עד 50 ק״מ.",
+   "say": "The factor that matters most is density. At low-orbit altitudes it halves every forty to fifty kilometers.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    2.634,
+    4.704
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 60.384,
+   "d": 8.416,
+   "cap": "השמש מחממת את האטמוספרה העליונה, והיא מתנפחת כלפי מעלה. לכן בגובה הלוויין יש יותר אוויר.",
+   "say": "The Sun heats the upper atmosphere, and it swells upward. So at the satellite's altitude there is more air.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.978,
+    3.876,
+    7.188
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 68.8,
+   "d": 11.314,
+   "cap": "פעילות השמש עולה ויורדת במחזור של כ-11 שנים. בין שפל לשיא חזק, הצפיפות בגובה 400 ק״מ שונה פי 20 ויותר.",
+   "say": "Solar activity rises and falls over about eleven years. Between a minimum and a strong peak, the density at four hundred kilometers changes twenty-fold or more.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    3.048,
+    9.672
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 80.114,
+   "d": 10.486,
+   "cap": "ויש קפיצות קצרות: סופה גאומגנטית מחממת את האטמוספרה בתוך שעות. כך אבדו 38 הלוויינים מפתיחת הפרק.",
+   "say": "And there are short jumps: a geomagnetic storm heats the atmosphere within hours. That is how the thirty-eight satellites of the opening were lost.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    3.048,
+    7.188
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 90.6,
+   "d": 11.3,
+   "cap": "וגם בתוך כל הקפה: בצד היום האטמוספרה נפוחה יותר, ובגובה הלוויין האוויר צפוף יותר מאשר בצד הלילה.",
+   "say": "And within each lap: on the day side the atmosphere is more swollen, so at the satellite's altitude the air is denser than at night.",
+   "voice": [
+    0.15,
+    10.75
+   ],
+   "cues": [
+    2.634,
+    8.844
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 101.9,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 102.5,
+   "d": 9.244,
+   "cap": "מה הגרר עושה למסלול? הוא לוקח ממנו אנרגיה, וחצי הציר הראשי מתקצר. זו דעיכת מסלול.",
+   "say": "What does drag do to the orbit? It takes energy from it, and the semi-major axis shrinks. That is orbital decay.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.876,
+    6.774,
+    8.43
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 111.744,
+   "d": 8.002,
+   "cap": "במסלול אליפטי כמעט כל הגרר מתרכז ליד הפריגיאה, שם האוויר צפוף בהרבה.",
+   "say": "In an elliptical orbit nearly all the drag is concentrated near perigee, where the air is far denser.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    4.704
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 119.746,
+   "d": 7.588,
+   "cap": "בלימה בפריגיאה מורידה את האפוגיאה, והפריגיאה עצמה כמעט לא זזה. לכן המסלול גם מתעגל.",
+   "say": "Braking at perigee lowers the apogee, while perigee itself hardly moves. So the orbit also becomes rounder.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    2.22,
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 127.334,
+   "d": 11.714,
+   "cap": "והפתעה: הלוויין שהגרר בולם מקיף מהר יותר. הבלימה מורידה אותו למסלול נמוך יותר, ומסלול נמוך הוא מסלול מהיר.",
+   "say": "And a surprise: the satellite that drag brakes circles faster. The braking drops it to a lower orbit, and a lower orbit is a faster one.",
+   "voice": [
+    0.15,
+    11.164
+   ],
+   "cues": [
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 139.048,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 139.648,
+   "d": 9.658,
+   "cap": "כמה זמן יישאר במסלול לוויין שלא מתקנים? בגובה 200 ק״מ כיומיים. בגובה 400, כתשעה חודשים.",
+   "say": "How long does a satellite nobody corrects stay up? At two hundred kilometers, about two days. At four hundred, about nine months.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    4.29,
+    7.188
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 149.306,
+   "d": 8.83,
+   "cap": "בגובה 600 ק״מ כ-20 שנה, ובגובה 800 כ-300 שנה. זמן החיים גדל מהר מאוד עם הגובה.",
+   "say": "At six hundred kilometers, about twenty years, and at eight hundred, about three hundred. Lifetime grows very fast with altitude.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    7.188
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 158.136,
+   "d": 11.3,
+   "cap": "אבל הכול תלוי בשמש: בגובה 400 ק״מ, בין ארבעה חודשים לחמש שנים. לכן מחשבים טווח, ולא מספר.",
+   "say": "But it all depends on the Sun: at four hundred kilometers, from four months to five years. So you compute a range, not a number.",
+   "voice": [
+    0.15,
+    10.75
+   ],
+   "cues": [
+    2.634,
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 169.436,
+   "d": 10.9,
+   "cap": "ככל שהוא יורד האוויר מצטופף, והירידה מאיצה. רוב חייו עוברים עליו למעלה, והסוף מהיר.",
+   "say": "As it sinks the air thickens, and the descent speeds up. It spends most of its life near the top, and the end is quick.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    3.876,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 180.336,
+   "d": 6.76,
+   "cap": "בגובה של כ-80 ק״מ הוא מתפרק, ורובו נשרף. זו הכניסה לאטמוספרה.",
+   "say": "At about eighty kilometers it breaks up, and most of it burns. That is re-entry.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    2.22,
+    5.946
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 187.096,
+   "d": 9.33,
+   "cap": "גופים גדולים באמת לא משאירים למזל: פעימת מנוע גדולה מורידה אותם אל אזור ריק באוקיינוס.",
+   "say": "Really big objects aren't left to chance: one large engine burn brings them down over an empty stretch of ocean.",
+   "voice": [
+    0.15,
+    8.78
+   ],
+   "cues": [
+    4.29,
+    6.774
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 196.426,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 197.026,
+   "d": 12.142,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: הגרר פועל נגד התנועה, ותלוי יותר מכול בצפיפות האוויר, שיורדת מהר עם הגובה ועולה כשהשמש פעילה.",
+   "say": "Three things to take away. One: drag acts against the motion, and depends above all on air density, which falls fast with altitude and rises with solar activity.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    2.22
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 209.168,
+   "d": 6.346,
+   "cap": "שניים: הגרר מוריד את המסלול ומעגל אותו, והלוויין עצמו מקיף מהר יותר.",
+   "say": "Two: drag lowers the orbit and rounds it, and the satellite itself circles faster.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 215.514,
+   "d": 10.986,
+   "cap": "שלושה: זמן החיים גדל מהר מאוד עם הגובה, מימים עד מאות שנים, ובגלל השמש אפשר לחזות אותו רק כטווח.",
+   "say": "Three: lifetime grows very fast with altitude, from days to centuries, and because of the Sun it can only be predicted as a range.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 226.5,
+   "d": 8.416,
+   "cap": "אז איך נשארים למעלה? מחזירים ללוויין את המהירות שהגרר לקח. לזה צריך מנוע.",
+   "say": "So how do you stay up? You give the satellite back the speed drag took. That takes an engine.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    4.29,
+    7.602
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 234.916,
+   "d": 8.774,
+   "cap": "בנושא הבא: תמרונים. איך מעבירים לוויין ממסלול למסלול, וכמה זה עולה.",
+   "say": "Next topic: maneuvers. How to move a satellite from orbit to orbit, and what it costs.",
+   "voice": [
+    0.15,
+    8.224
+   ],
+   "cues": [
+    0.978,
+    6.36
+   ]
+  },
+  {
+   "id": "END",
+   "t": 243.69,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

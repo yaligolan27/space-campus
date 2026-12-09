@@ -1,0 +1,434 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.848,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 10.372,
+   "cap": "סיכום קצר של הנושא הרביעי: מתי יש קשר עם הלוויין, לכמה זמן, וכמה פעמים ביום?",
+   "say": "A short summary of the fourth topic: when is there contact with the satellite, for how long, and how many times a day?",
+   "voice": [
+    0.15,
+    9.822
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 11.372,
+   "d": 12.556,
+   "cap": "החלק בהקפה שבו הלוויין נמצא בתחום התקשורת של התחנה נקרא חליפה. רק בה אפשר לשלוח אליו פקודות, ולקבל ממנו מידע.",
+   "say": "The part of the lap when the satellite is inside the station's coverage circle is called a pass. Only then can you send it commands and get data back.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    3.876,
+    7.188,
+    10.086,
+    11.328
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 23.928,
+   "d": 8.002,
+   "cap": "כל שאר הזמן הוא דממה: הלוויין נמצא מעבר לאופק, ואין איתו שום קשר.",
+   "say": "The rest of the time is silence: the satellite is beyond the horizon, with no contact at all.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.634,
+    5.946
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 31.93,
+   "d": 14.626,
+   "cap": "שימו לב ליחס. בתחנת החלל, מעל הגבהה של 5 מעלות, החליפה הטובה ביותר נמשכת 8.2 דקות, מתוך הקפה של 92.8. פחות מ-9 אחוזים.",
+   "say": "Look at the ratio. For the space station, above an elevation of five degrees, the best pass lasts eight point two minutes, out of a lap of ninety-two point eight. Less than nine percent.",
+   "voice": [
+    0.15,
+    14.076
+   ],
+   "cues": [
+    7.602,
+    11.328,
+    12.57
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 46.556,
+   "d": 6.846,
+   "cap": "בזמן הדממה הלוויין פועל לבדו, לפי פקודות שנשלחו אליו מראש.",
+   "say": "During the silence, the satellite works alone, following commands sent to it in advance.",
+   "voice": [
+    0.15,
+    6.296
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 53.402,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 54.002,
+   "d": 6.346,
+   "cap": "לא כל החליפות דומות. מה שמבדיל ביניהן הוא המרחק של העקבה מהתחנה.",
+   "say": "Not all passes are alike. The difference is the track's distance from the station.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    4.29
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 60.348,
+   "d": 12.556,
+   "cap": "כשהעקבה עוברת בדיוק מעל התחנה, הלוויין חוצה את השמיים דרך הזניט. זו חליפת זניט: 10.4 דקות מאופק לאופק.",
+   "say": "When the track runs exactly over the station, the satellite crosses the sky through the zenith. That's a zenith pass, lasting ten point four minutes from horizon to horizon.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    3.876,
+    8.016,
+    8.844
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 72.904,
+   "d": 7.174,
+   "cap": "הזווית הגבוהה ביותר שהלוויין מגיע אליה בחליפה היא גובה השיא. כאן, 90 מעלות.",
+   "say": "The highest angle the satellite reaches in a pass is the maximum elevation. Here, ninety degrees.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    4.704,
+    5.946
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 80.078,
+   "d": 13.384,
+   "cap": "כשהעקבה עוברת 1,390 ק״מ מהתחנה, גובה השיא הוא 10 מעלות בלבד. ובכל זאת הוא נמצא מעל האופק 8.3 דקות.",
+   "say": "When the track runs thirteen hundred ninety kilometers from the station, the maximum elevation is only ten degrees. And still the satellite stays above the horizon for eight point three minutes.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    1.806,
+    6.774,
+    11.328
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 93.462,
+   "d": 14.212,
+   "cap": "ההבדל האמיתי הוא בטווח. בחליפת זניט הלוויין מתקרב עד 420 ק״מ. בחליפה של 10 מעלות הוא נשאר במרחק של כ-1,500 ק״מ לפחות.",
+   "say": "The real difference is the range. In a zenith pass, the satellite comes as close as four hundred twenty kilometers. In a ten-degree pass, it stays at least about fifteen hundred kilometers away.",
+   "voice": [
+    0.15,
+    13.662
+   ],
+   "cues": [
+    2.22,
+    6.774,
+    11.742
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 107.674,
+   "d": 9.744,
+   "cap": "חליפה נמוכה היא חליפה חלשה: מעט זמן שמיש, אות חלש, והרבה אטמוספרה בדרך.",
+   "say": "A low pass is a weak pass: little usable time, a weak signal, and a lot of atmosphere in the way.",
+   "voice": [
+    0.15,
+    9.194
+   ],
+   "cues": [
+    3.048,
+    5.118,
+    6.36
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 117.418,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 118.018,
+   "d": 14.212,
+   "cap": "לוויין לא נמצא בחלל כדי לדבר עם התחנה, אלא כדי לבצע משימה. החלק בהקפה שבו הוא עובר ליד המטרה ומצלם אותה נקרא יעף.",
+   "say": "A satellite isn't in space to talk to the station, but to do a mission. The part of the lap when it flies by the target and photographs it is the imaging pass.",
+   "voice": [
+    0.15,
+    13.662
+   ],
+   "cues": [
+    5.946,
+    10.5,
+    12.984
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 132.23,
+   "d": 10.9,
+   "cap": "היעף קצר מאוד: בגובה של תחנת החלל, קצת יותר מדקה אחת. והוא נמצא במקום אחר לגמרי בהקפה.",
+   "say": "The imaging pass is very short: at the space station's height, just over a minute. And it's in a completely different part of the lap.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    4.704,
+    8.016
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 143.13,
+   "d": 12.228,
+   "cap": "לכן עובדים בשלושה שלבים: מעלים תוכנית בחליפה אחת, הלוויין מצלם ביעף ושומר בזיכרון, ומורידים את התמונות בחליפה אחרת.",
+   "say": "So there are three steps: upload a plan in one pass; the satellite captures and stores the pictures in its imaging pass; download them in another pass.",
+   "voice": [
+    0.15,
+    11.678
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    9.258
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 155.358,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 155.958,
+   "d": 12.97,
+   "cap": "וכמה פעמים ביום? העקבה זזה מערבה כ-23 מעלות בכל הקפה, ותחום התקשורת הוא עיגול קבוע. בכל פעם שהעקבה חוצה אותו, יש חליפה.",
+   "say": "And how many times a day? The track shifts west about twenty-three degrees every lap, and the coverage circle stays put. Each time the track crosses it, there's a pass.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    3.462,
+    7.188,
+    12.156
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 168.928,
+   "d": 10.072,
+   "cap": "העיגול רחב מספיק לשתיים או שלוש הקפות רצופות. ההקפה שאחריהן כבר נופלת מערבה ממנו. זו סדרת חליפות.",
+   "say": "The circle is wide enough for two or three consecutive laps. The next one falls west of it. That's a series of passes.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.634,
+    5.946,
+    8.43
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 179.0,
+   "d": 8.83,
+   "cap": "בתוך הסדרה מפרידה דממה קצרה, של הקפה אחת. בין סדרה לסדרה, דממה ארוכה של שעות רבות.",
+   "say": "Within a series, a short silence of one lap separates the passes. Between series, a long silence of many hours.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    6.36
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 187.83,
+   "d": 15.026,
+   "cap": "בדרך כלל יש שתי סדרות ביממה: אחת כשהלוויין עובר בדרכו צפונה, ואחת בדרכו דרומה. מעל תחנה בקו רוחב 32: כחמש חליפות ביממה, וכ-33 דקות של קשר.",
+   "say": "Usually there are two series a day: one with the satellite heading north, and one heading south. Over a station at latitude thirty-two: about five passes a day, and about thirty-three minutes of contact.",
+   "voice": [
+    0.15,
+    14.476
+   ],
+   "cues": [
+    1.392,
+    5.118,
+    6.774,
+    9.672
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 202.856,
+   "d": 7.174,
+   "cap": "שלושה דברים קובעים את המספר הזה: גובה המסלול, הנטייה, וקו הרוחב של התחנה.",
+   "say": "Three things set this number: the orbit's height, the inclination, and the latitude of the station.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    3.048,
+    3.876,
+    5.118
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 210.03,
+   "d": 10.486,
+   "cap": "לוויין גבוה יותר משלים קצת פחות הקפות, אבל תחום התקשורת שלו רחב בהרבה. לכן יש לו יותר חליפות, וכל אחת ארוכה יותר.",
+   "say": "A higher satellite completes slightly fewer laps, but its coverage circle is much wider. So it gets more passes, and each one is longer.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 220.516,
+   "d": 11.4,
+   "cap": "ותחנה בצפון הרחוק, בקו רוחב 78, רואה את לוויין הצילום סנטינל 2 בכל הקפה: 14 או 15 חליפות ביממה.",
+   "say": "And a station in the far north, at latitude seventy-eight, sees the imaging satellite Sentinel two on every lap: fourteen or fifteen passes a day.",
+   "voice": [
+    0.15,
+    10.85
+   ],
+   "cues": [
+    3.876,
+    7.188
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 231.916,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 232.516,
+   "d": 3.862,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.15,
+    3.312
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 236.378,
+   "d": 12.556,
+   "cap": "חליפה היא החלק בהקפה שבו הלוויין בתחום התקשורת של התחנה, ודממה היא כל השאר. בלוויין נמוך, חליפה נמשכת עד כעשר דקות.",
+   "say": "A pass is the part of the lap inside the station's coverage circle; silence is everything else. For a low satellite, a pass lasts up to about ten minutes.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 248.934,
+   "d": 11.314,
+   "cap": "יעף הוא החלק בהקפה שבו הלוויין מצלם את המטרה. התמונות נשמרות בלוויין, ויורדות בחליפה מאוחרת יותר.",
+   "say": "The imaging pass is the part of the lap spent photographing the target. The pictures are stored on board and come down in a later pass.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 260.248,
+   "d": 9.23,
+   "cap": "חליפות באות בסדרות של הקפות רצופות, עם דממה ארוכה ביניהן. ולוויין גבוה יותר נותן יותר חליפות.",
+   "say": "Passes come in series of consecutive laps, with a long silence between them. And a higher satellite gives more passes.",
+   "voice": [
+    0.15,
+    8.68
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 269.478,
+   "d": 14.57,
+   "cap": "עכשיו ידוע מתי הלוויין עובר, ולכמה זמן. אבל האם באותו רגע יש שם אור? זה הנושא הבא: יום ולילה לווייני ותקופות אור.",
+   "say": "Now we know when the satellite passes, and for how long. But at that moment, is there light there? That's the next topic: satellite day and night, and light periods.",
+   "voice": [
+    0.15,
+    14.02
+   ],
+   "cues": [
+    4.704,
+    8.844
+   ]
+  },
+  {
+   "id": "END",
+   "t": 284.048,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

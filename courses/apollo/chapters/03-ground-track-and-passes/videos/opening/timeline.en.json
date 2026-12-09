@@ -1,0 +1,471 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 238.846,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.2,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.2,
+   "d": 7.174,
+   "cap": "ערב. השמיים כבר חשוכים, ומעל האופק מופיעה נקודת אור בהירה.",
+   "say": "Evening. The sky is already dark, and a bright point of light appears above the horizon.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 8.374,
+   "d": 7.588,
+   "cap": "היא לא ממהרת ולא מאטה. היא עוברת על פני כל השמיים, בשקט, בתוך דקות ספורות.",
+   "say": "It never speeds up or slows down. It crosses the whole sky, silently, in a few minutes.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    3.462,
+    5.532
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.962,
+   "d": 4.576,
+   "cap": "ואז היא שוקעת בצד השני, ונעלמת.",
+   "say": "Then it sets on the far side, and disappears.",
+   "voice": [
+    0.15,
+    4.026
+   ],
+   "cues": [
+    3.462
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 20.538,
+   "d": 9.244,
+   "cap": "זו תחנת החלל. היא טסה בגובה של כ-420 ק״מ, במהירות של כ-27,600 קמ״ש.",
+   "say": "That's the space station. It flies about four hundred twenty kilometers up, at about twenty-seven thousand six hundred kilometers per hour.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    5.946
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 29.782,
+   "d": 6.346,
+   "cap": "הקפה אחת סביב כל כדור הארץ נמשכת אצלה בערך שעה וחצי.",
+   "say": "One lap around the whole Earth takes it about an hour and a half.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    4.29
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 36.128,
+   "d": 9.016,
+   "cap": "כלומר, בעוד שעה וחצי היא אמורה לעבור כאן שוב, באותו מקום בשמיים. נכון?",
+   "say": "So in an hour and a half it should be back, in the same place in the sky. Right?",
+   "voice": [
+    0.15,
+    8.466
+   ],
+   "cues": [
+    7.602
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 45.144,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 45.744,
+   "d": 9.244,
+   "cap": "מחכים שעה וחצי, והיא אכן חוזרת. אבל הפעם נמוך, קרוב לאופק, רחוק בצפון-מערב.",
+   "say": "An hour and a half later, it does come back. But this time low, near the horizon, far in the northwest.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 54.988,
+   "d": 5.518,
+   "cap": "מחכים עוד שעה וחצי, והיא בקושי מציצה מעל האופק.",
+   "say": "Another hour and a half, and it barely peeks over the horizon.",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": [
+    3.048
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 60.506,
+   "d": 6.232,
+   "cap": "ואחר כך עוברות שעות עד שהיא שוב עוברת גבוה בשמיים.",
+   "say": "After that, hours go by before it passes high in the sky again.",
+   "voice": [
+    0.15,
+    5.682
+   ],
+   "cues": [
+    0.978
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 66.738,
+   "d": 10.9,
+   "cap": "בכל הזמן הזה היא לא נעלמה. היא עוברת מעל מקומות אחרים: מעל אוקיינוס, מעל יבשת רחוקה, מעל הצד השני של העולם.",
+   "say": "All that time, it hasn't vanished. It's passing over other places: over an ocean, over a distant continent, over the other side of the world.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    5.532,
+    7.188,
+    8.844
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 77.638,
+   "d": 9.658,
+   "cap": "התחנה לא נעצרה, ולא שינתה כיוון. היא ממשיכה לחוג על אותו מסלול בדיוק, יותר מ-15 פעמים ביממה.",
+   "say": "The station never stopped, and never changed direction. It keeps circling on exactly the same orbit, more than fifteen times a day.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    5.118,
+    6.774
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 87.296,
+   "d": 10.786,
+   "cap": "ובכל זאת, ממקום אחד על הקרקע רואים אותה רק כמה פעמים ביום, ובכל פעם לכל היותר כעשר דקות.",
+   "say": "And yet, from one spot on the ground, you see it only a few times a day, each for about ten minutes at most.",
+   "voice": [
+    0.15,
+    10.236
+   ],
+   "cues": [
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 98.082,
+   "d": 7.96,
+   "cap": "מתי הלוויין עובר מעליי, ולכמה זמן? זו השאלה של הפרק.",
+   "say": "When does the satellite pass over me, and for how long? That's this chapter's question.",
+   "voice": [
+    0.15,
+    7.41
+   ],
+   "cues": [
+    3.048
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 106.042,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 106.642,
+   "d": 7.588,
+   "cap": "למי שמביט בשמיים בערב, זו סקרנות. למי שמפעיל לוויין, זו כל העבודה.",
+   "say": "If you're watching the evening sky, that's curiosity. If you operate a satellite, it's the whole job.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 114.23,
+   "d": 10.072,
+   "cap": "כל פקודה שנשלחת אל הלוויין, וכל תמונה שיורדת ממנו, עוברות בקו ראייה ישיר בינו לבין תחנת קרקע.",
+   "say": "Every command going up, and every picture coming down, travels along a direct line of sight between the satellite and a ground station.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.564,
+    2.634,
+    5.118
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 124.302,
+   "d": 6.76,
+   "cap": "וקו כזה קיים רק בדקות הספורות שבהן הלוויין נמצא מעל התחנה.",
+   "say": "And that line exists only in the few minutes the satellite is above the station.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    1.806
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 131.062,
+   "d": 6.76,
+   "cap": "בכל שאר הזמן הוא נמצא מעבר לאופק, ואי אפשר לדבר איתו.",
+   "say": "The rest of the time it's beyond the horizon, and you can't talk to it.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 137.822,
+   "d": 6.432,
+   "cap": "מי שלא יודע מתי הדקות האלה מגיעות, לא יכול להפעיל לוויין.",
+   "say": "If you don't know when those minutes come, you can't operate a satellite.",
+   "voice": [
+    0.15,
+    5.882
+   ],
+   "cues": []
+  },
+  {
+   "id": "T3",
+   "t": 144.254,
+   "d": 0.7,
+   "cap": ""
+  },
+  {
+   "id": "d0",
+   "t": 144.954,
+   "d": 9.244,
+   "cap": "בפרק הקודם תיארנו את המסלול ביחס לכוכבים. בפרק הזה נוריד אותו אל הקרקע, בחמישה צעדים.",
+   "say": "Last chapter, we described the orbit relative to the stars. Now we bring it down to the ground, in five steps.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.876,
+    5.118,
+    8.016
+   ]
+  },
+  {
+   "id": "d1",
+   "t": 154.198,
+   "d": 8.416,
+   "cap": "הראשון: איזה קו הלוויין משרטט על פני כדור הארץ, ולמה על מפה הוא נראה כמו גל.",
+   "say": "First: what line the satellite draws on the Earth, and why, on a map, it looks like a wave.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.978,
+    7.602
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 162.614,
+   "d": 6.346,
+   "cap": "השני: למה הקו הזה זז מהקפה להקפה, ותמיד לאותו כיוון.",
+   "say": "Second: why that line shifts from lap to lap, always in the same direction.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    1.806,
+    3.876
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 168.96,
+   "d": 6.346,
+   "cap": "השלישי: כמה רחוק הלוויין רואה, ומאיזה מרחק רואים אותו מהקרקע.",
+   "say": "Third: how far the satellite sees, and from how far you can see it.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    0.978,
+    3.048
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 175.306,
+   "d": 7.174,
+   "cap": "הרביעי: מתי יש קשר עם הלוויין, לכמה זמן, וכמה פעמים ביום.",
+   "say": "Fourth: when there's contact with the satellite, for how long, and how many times a day.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.392,
+    5.118
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 182.48,
+   "d": 10.572,
+   "cap": "והחמישי: מתי הלוויין באור, מתי הקרקע שמתחתיו באור, ולמה שעת המעבר נודדת מיום ליום.",
+   "say": "And fifth: when the satellite is in sunlight, when the ground below it is, and why the pass time drifts day by day.",
+   "voice": [
+    0.15,
+    10.022
+   ],
+   "cues": [
+    3.048,
+    4.29,
+    7.188
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 193.052,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 193.652,
+   "d": 9.244,
+   "cap": "מהפרקים הקודמים נצטרך בעיקר שני דברים: את זמן המחזור, ואת הנטייה של המסלול. שניהם יקבלו כאן תזכורת קצרה.",
+   "say": "From earlier chapters we need mainly two things: the orbital period, and the orbit's inclination. Both get a short reminder here.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    4.29,
+    5.946
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 202.896,
+   "d": 9.658,
+   "cap": "מעבר לזה מספיק חשבון פשוט. הנוסחאות מחכות בתיבות ההעמקה, ואפשר להבין את הפרק גם בלעדיהן.",
+   "say": "Beyond that, simple arithmetic is enough. The formulas wait in the deep dive boxes, and you can follow the chapter without them.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.048
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 212.554,
+   "d": 10.486,
+   "cap": "בסוף הפרק תוכלו לקחת מסלול ותחנת קרקע, ולהסביר כמה פעמים ביום הם ייפגשו, ולכמה זמן.",
+   "say": "By the end, you'll take an orbit and a ground station, and explain how many times a day they meet, and for how long.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.634,
+    5.532
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 223.04,
+   "d": 7.06,
+   "cap": "ותדעו גם למה את נקודת האור ההיא רואים רק סמוך לשקיעה או לזריחה.",
+   "say": "You'll also know why that point of light is seen only near sunset or sunrise.",
+   "voice": [
+    0.15,
+    6.51
+   ],
+   "cues": [
+    4.29
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 230.1,
+   "d": 7.946,
+   "cap": "מתחילים בשאלה הראשונה: מעל איזה מקום הלוויין נמצא עכשיו?",
+   "say": "We start with the first question: which place is the satellite above right now?",
+   "voice": [
+    0.15,
+    7.396
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "END",
+   "t": 238.046,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

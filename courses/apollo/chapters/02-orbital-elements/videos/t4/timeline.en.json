@@ -1,0 +1,400 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 221.092,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.646,
+   "cap": "סיכום קצר של הנושא הרביעי: שני מספרים אחרונים, ואז כל השישה יחד.",
+   "say": "A short summary of the fourth topic: two last numbers, then all six together.",
+   "voice": [
+    0.15,
+    6.096
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.646,
+   "d": 5.932,
+   "cap": "ארבעה מספרים כבר יש לנו: שניים לאליפסה, ושניים למישור שלה.",
+   "say": "We already have four numbers: two for the ellipse, two for its plane.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    2.22,
+    3.876
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 13.578,
+   "d": 10.486,
+   "cap": "אבל על הדף עצמו עוד אפשר לסובב את האליפסה סביב המוקד שלה, כמו סביב נעץ. כל סיבוב נותן מסלול אחר.",
+   "say": "But on the page itself, the ellipse can still turn about its focus, as if on a pin. Each turn gives a different orbit.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    3.876,
+    9.258
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 24.064,
+   "d": 12.028,
+   "cap": "המספר החמישי הוא ארגומנט הפריגיאה, אומגה קטנה: הזווית במישור המסלול, בכיוון התנועה, מהצומת העולה אל הפריגיאה.",
+   "say": "The fifth number is the argument of perigee, small omega: the angle in the orbital plane, in the direction of motion, from the ascending node to perigee.",
+   "voice": [
+    0.15,
+    11.478
+   ],
+   "cues": [
+    2.22,
+    8.844,
+    10.5
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 36.092,
+   "d": 8.002,
+   "cap": "במסלול מולניה היא 270 מעלות, וכך האפוגיאה נמצאת בנקודה הצפונית ביותר של המסלול.",
+   "say": "On a Molniya orbit it's two hundred seventy degrees, which puts the apogee at the orbit's northernmost point.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.22,
+    6.774
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 44.094,
+   "d": 12.956,
+   "cap": "שתי אומגות, וקל להתבלבל. הגדולה נמדדת במישור המשווה ומסובבת את הדף. הקטנה נמדדת במישור המסלול ומסובבת את הציור שעל הדף.",
+   "say": "Two omegas, easy to confuse. Capital omega is measured in the equatorial plane and turns the page. Small omega, in the orbital plane, turns the drawing on the page.",
+   "voice": [
+    0.15,
+    12.406
+   ],
+   "cues": [
+    2.22,
+    7.188
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 57.05,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 57.65,
+   "d": 10.072,
+   "cap": "חמישה מספרים מתארים מסילה קבועה בחלל. אבל מסילה היא לא רכבת: צריך מספר שישי, שאומר איפה הלוויין.",
+   "say": "Five numbers describe a fixed track in space. But a track isn't a train: a sixth number must say where the satellite is.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    6.36
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 67.722,
+   "d": 11.314,
+   "cap": "זו האנומליה האמיתית: הזווית מהפריגיאה אל הלוויין. בפריגיאה היא 0 מעלות, ובצד השני, באפוגיאה, 180.",
+   "say": "That's the true anomaly: the angle from perigee to the satellite. At perigee it's zero degrees, and on the other side, at apogee, one hundred eighty.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.978,
+    5.946,
+    9.672
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 79.036,
+   "d": 12.442,
+   "cap": "אבל היא לא מתקדמת בקצב קבוע. במסלול מולניה, רבע מזמן המחזור אחרי הפריגיאה, הלוויין כבר ב-157 מעלות.",
+   "say": "But it doesn't advance at a steady rate. On a Molniya orbit, a quarter of the period after perigee, the satellite is already at one hundred fifty-seven degrees.",
+   "voice": [
+    0.15,
+    11.892
+   ],
+   "cues": [
+    2.634,
+    5.532,
+    10.086
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 91.478,
+   "d": 10.072,
+   "cap": "לכן יש זווית שנייה, האנומליה הממוצעת. היא שעון: מחוג שמסתובב בקצב קבוע, ומשלים סיבוב אחד בכל הקפה.",
+   "say": "So there's a second angle, the mean anomaly. It's a clock: a hand turning at a steady rate, one full turn per lap.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.634,
+    5.118,
+    8.43
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 101.55,
+   "d": 10.372,
+   "cap": "השעון והלוויין נפגשים רק פעמיים בהקפה: בפריגיאה, ואחר כך באפוגיאה. במסלול מעגלי הם צמודים כל הזמן.",
+   "say": "The clock and the satellite meet only twice a lap: at perigee, then at apogee. On a circular orbit they always stay together.",
+   "voice": [
+    0.15,
+    9.822
+   ],
+   "cues": [
+    3.048,
+    7.188
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 111.922,
+   "d": 9.744,
+   "cap": "חמישה מהמספרים קבועים, והשישי משתנה כל הזמן. לכן הוא נכון רק לרגע אחד: זמן הייחוס, ה-epoch.",
+   "say": "Five numbers are constant, and the sixth keeps changing. So it's true for one moment only: the reference time, or epoch.",
+   "voice": [
+    0.15,
+    9.194
+   ],
+   "cues": [
+    1.392,
+    2.634,
+    7.188
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 121.666,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 122.266,
+   "d": 5.932,
+   "cap": "אלה ששת האלמנטים המסלוליים. חצי הציר הראשי והאקסצנטריות: הגודל והצורה.",
+   "say": "These are the six orbital elements. Semi-major axis and eccentricity: size and shape.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    1.392,
+    4.29
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 128.198,
+   "d": 9.744,
+   "cap": "האינקלינציה ואומגה גדולה: המישור. ארגומנט הפריגיאה: הכיוון של האליפסה במישור. והאנומליה: המקום של הלוויין.",
+   "say": "Inclination and capital omega: the plane. Argument of perigee: the ellipse's direction in the plane. And the anomaly: the satellite's position.",
+   "voice": [
+    0.15,
+    9.194
+   ],
+   "cues": [
+    2.22,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 137.942,
+   "d": 12.956,
+   "cap": "לוויין GPS ולוויין מולניה: כמעט אותו חצי ציר ראשי, ולכן כמעט אותו זמן מחזור, כחצי יממה. כל שאר המספרים שונים, והמסלולים שונים לגמרי.",
+   "say": "GPS and Molniya satellites: almost the same semi-major axis, so almost the same period, about half a day. All the other numbers differ, and the orbits are completely different.",
+   "voice": [
+    0.15,
+    12.406
+   ],
+   "cues": [
+    3.462,
+    7.188,
+    9.258
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 150.898,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 151.498,
+   "d": 6.76,
+   "cap": "למה דווקא שישה? כי אפשר לתאר את אותו לוויין בדרך אחרת לגמרי.",
+   "say": "Why six, exactly? Because the same satellite can be described in a completely different way.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.564
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 158.258,
+   "d": 8.416,
+   "cap": "איפה הוא נמצא: שלושה מספרים. לאן הוא נע, ובאיזו מהירות: עוד שלושה. יחד, זה וקטור המצב.",
+   "say": "Where it is: three numbers. Which way it's moving, and how fast: three more. Together, that's the state vector.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.392,
+    5.118,
+    7.188
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 166.674,
+   "d": 6.646,
+   "cap": "המיקום לבדו לא מספיק: מאותה נקודה, מהירויות שונות נותנות מסלולים שונים.",
+   "say": "Position alone is not enough: from the same point, different velocities give different orbits.",
+   "voice": [
+    0.15,
+    6.096
+   ],
+   "cues": [
+    0.564,
+    3.876
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 173.32,
+   "d": 8.502,
+   "cap": "שישה אלמנטים, או מיקום ומהירות: שני תיאורים של אותו דבר, ואפשר לעבור מאחד לשני.",
+   "say": "Six elements, or position and velocity: two descriptions of the same thing, and you can convert between them.",
+   "voice": [
+    0.15,
+    7.952
+   ],
+   "cues": [
+    0.564,
+    1.392,
+    6.36
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 181.822,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 182.422,
+   "d": 3.862,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.15,
+    3.312
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 186.284,
+   "d": 8.002,
+   "cap": "ארגומנט הפריגיאה מסובב את האליפסה בתוך המישור, והאנומליה אומרת איפה הלוויין עליה.",
+   "say": "The argument of perigee turns the ellipse within its plane, and the anomaly says where the satellite is.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 194.286,
+   "d": 6.346,
+   "cap": "חמישה אלמנטים קבועים, ואחד משתנה. לכן תמיד מצרפים אליהם את זמן הייחוס.",
+   "say": "Five elements are constant, and one changes. So they always come with their epoch.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 200.632,
+   "d": 7.988,
+   "cap": "ששת האלמנטים ווקטור המצב מכילים אותו מידע: שישה מספרים, לא פחות ולא יותר.",
+   "say": "The six elements and the state vector carry the same information: six numbers, no more, no less.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 208.62,
+   "d": 11.672,
+   "cap": "מסלולים של עשרות אלפי עצמים מתפרסמים כל יום, בקובצי טקסט קצרים. בנושא הבא פותחים אחד מהם.",
+   "say": "The orbits of tens of thousands of objects are published every day, in short text files. In the next topic, we open one.",
+   "voice": [
+    0.15,
+    11.122
+   ],
+   "cues": [
+    1.392,
+    7.602
+   ]
+  },
+  {
+   "id": "END",
+   "t": 220.292,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

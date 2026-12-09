@@ -926,3 +926,139 @@ Some homographs were written out of the narration, because a plainer wording exi
 12. **The unrolling of the globe.** Row `c3` of topic 1 asks for the globe to open into the flat map. It is the picture that explains the wave, and also the costliest new animation. The fallback (globe and map side by side, with connectors between matching points) is described in the row.
 13. **The 5° to 10° rule.** The chapter's fact log says no space-agency document with this number was found; it comes from a textbook. The narration says "בדרך כלל", as the chapter does.
 14. **Simplified cases shown as pictures.** The twilight picture (225 km, 81 minutes) is for an observer on the equator at the equinox with the satellite overhead, and the eclipse numbers are for the Sun in the orbit plane. The narration says so for the eclipse (row `b4` of topic 5) and not for the twilight picture; a small tag on screen ("קו המשווה, יום השוויון") covers it.
+
+## 8. English version
+
+The English narration is recorded first (Microsoft neural voice en-US-AndrewNeural, with Hebrew captions); the Hebrew narration is recorded later on the same pictures. Every narrated row of the seven modules has an `en` text next to `he`, and `cues.en` holds the same number of cue words as `cues.he`, in the same order: cue k is the same picture change in both languages. `TAKES["en"]` groups the rows exactly as `TAKES["he"]`. Nothing in the Hebrew (text, `say`, cues, `hold`, `dur`, `MARKED`) was changed. Sections 1 to 7 were written when the chapter was Hebrew only and were not edited; where they name a term differently from 8.3 (the "imaging run", the "communication range"), 8.3 holds for the English labels on screen.
+
+### 8.1 Length (estimates of `build_timeline.py --estimate`)
+
+| Video | English words | English estimate | Hebrew estimate | Ratio |
+|---|---|---|---|---|
+| `ch03_opening` | 514 | 3:59 | 3:26 | 1.16 |
+| `ch03_t1` | 582 | 4:26 | 3:54 | 1.14 |
+| `ch03_t2` | 606 | 4:36 | 4:03 | 1.14 |
+| `ch03_t3` | 607 | 4:36 | 4:05 | 1.13 |
+| `ch03_t4` | 632 | 4:45 | 4:05 | 1.16 |
+| `ch03_t5` | 636 | 4:48 | 4:01 | 1.19 |
+| `ch03_summary` | 516 | 3:56 | 3:28 | 1.13 |
+
+No row and no fact was dropped. The English is 1.29 to 1.38 times the Hebrew in words, as in chapters 1 and 2. Topic 5 is the longest against the Hebrew, because its rows are dense with numbers and with terms of two or three words ("satellite night", "peak light period").
+
+### 8.2 Titles and fixed phrases
+
+| Hebrew | English |
+|---|---|
+| סרטון פתיחה: מתי הלוויין עובר מעליי? | Opening video: when does the satellite pass over me? |
+| סיכום נושא 1: נדיר, זניט ועקבת הקרקע | Topic 1 summary: nadir, zenith and the ground track |
+| סיכום נושא 2: סיבוב כדור הארץ והזזת העקבה | Topic 2 summary: the Earth's rotation and the shift of the track |
+| סיכום נושא 3: תחום הכיסוי וזווית ההגבהה | Topic 3 summary: the footprint and the elevation angle |
+| סיכום נושא 4: חליפה, דממה ויעף | Topic 4 summary: pass, silence and imaging pass |
+| סיכום נושא 5: יום ולילה לווייני ותקופות אור | Topic 5 summary: satellite day and night, and light periods |
+| סיכום הפרק: מהמסלול אל לוח החליפות | Chapter summary: from the orbit to the pass table |
+| מתי הלוויין עובר מעליי, ולכמה זמן? | When does the satellite pass over me, and for how long? |
+| סיכום קצר של הנושא ה... | A short summary of the first (second, ...) topic: |
+| שלושה דברים לקחת מהנושא. | Three things to take away from this topic. |
+| זה הנושא הבא: ... | That's the next topic: ... |
+| כל הפרק השלישי בתשובה אחת | All of chapter three, in one answer |
+| צעד ראשון ... צעד חמישי | Step one ... step five |
+| זה הפרק הבא. | That's the next chapter. |
+| תיבות ההעמקה | the deep dive boxes |
+
+### 8.3 Key terms, as the narration says them
+
+On-screen English labels should use the same words. The English terms are those of the chapter glossary (`data/30-glossary.json` to `34-glossary-t5.json`), except where the note says otherwise.
+
+| Hebrew | English in the narration | Note |
+|---|---|---|
+| מסלול | orbit | |
+| הקפה | lap | the glossary gives "revolution"; the narration says "lap", as in chapters 1 and 2 |
+| תחנת החלל | the space station | |
+| תחנת קרקע, התחנה | ground station, the station | "the station" alone follows the Hebrew "התחנה": the space station in the opening (row b5) and the summary (rows a3, d3), a ground station everywhere else |
+| צופה | observer | |
+| קו ראייה (ישיר) | (direct) line of sight | |
+| גובה (של לוויין) | height; "four hundred twenty kilometers up" | not "altitude" |
+| זמן המחזור | orbital period; "the period" | |
+| נטייה | inclination | |
+| מישור המסלול, מישור המשווה | the orbital plane, the equatorial plane | |
+| נדיר | nadir | |
+| זניט | zenith | |
+| נקודת תת-הלוויין | sub-satellite point | |
+| זווית מהנדיר | off-nadir angle | |
+| קו רוחב, קו אורך | latitude, longitude | "lines of longitude" for the meridians; "at latitude thirty-two" |
+| קו המשווה, קו גריניץ׳, הקטבים | the equator, the Greenwich meridian, the poles | |
+| עקבת הקרקע, העקבה | ground track, the track | |
+| עיגול נטוי, גל | tilted circle, wave | its two halves on the map: "a hill" and "a valley" |
+| הכדור, מפה שטוחה | the globe, flat map | "unroll the globe into a flat map" |
+| הרצועה | the band | the latitudes the track can reach |
+| מסלול קוטבי, מסלול נסוג | polar orbit, retrograde orbit | |
+| הזזת העקבה מערבה, ההזזה | the track's westward shift, the shift | "each lap draws a track west of the last" |
+| טבעת המסלול | the orbit ring | |
+| יממה כוכבית | sidereal day | |
+| נדידת מישור המסלול | "the orbital plane drifts"; "the orbital plane's drift" | the glossary gives "nodal precession"; the narration never says it |
+| מסלולים נמוכים | low orbits | |
+| לוויין GPS | a GPS satellite | letters: G, P, S |
+| לוויין גאוסטציונרי, מסלול גאוסטציונרי | geostationary satellite, geostationary orbit | |
+| לוויין הצילום סנטינל 2 | the imaging satellite Sentinel two | |
+| העקבה חוזרת על עצמה | the track repeats itself | |
+| האופק | horizon | "the horizon of the satellite", "your horizon" |
+| תחום הכיסוי | footprint | |
+| כיפה | cap | |
+| זווית ההגבהה | elevation angle | |
+| טווח | slant range; "the range" | defined once as "the distance in a straight line from you to the satellite" |
+| עוצמת האות | signal strength | |
+| זווית הגבהה מינימלית, הגבהה מינימלית | minimum elevation angle, minimum elevation | |
+| תחום התקשורת | coverage circle | glossary: "station coverage circle". Sections 1 to 7 call it the "communication range" |
+| חליפה | pass | |
+| דממה | silence | "short silence", "long silence" |
+| חליפת זניט | zenith pass | |
+| גובה שיא | maximum elevation | |
+| יעף | imaging pass | the glossary's term. Sections 1 to 7 call it the "imaging run" (see doubt 1 in 8.5) |
+| סדרת חליפות | series of passes | |
+| פקודות, מידע | commands, data | |
+| משימה, מטרה | mission, target | |
+| בדרכו צפונה, בדרכו דרומה | heading north, heading south | |
+| היום הלווייני, הלילה הלווייני | satellite day, satellite night | |
+| ליקוי | eclipse | |
+| צל, גליל | shadow, cylinder | "a cylindrical shadow" in the summary |
+| הפאנלים, הסוללות | the solar panels, batteries | |
+| זווית בטא | beta angle | |
+| ימי השוויון | the equinoxes | |
+| חלון הדמדומים | twilight window | |
+| צילום באור נראה | imaging in visible light | |
+| תקופת חושך, תקופת אור, תקופת שיא אור | dark period, light period, peak light period | |
+| שעת המעבר, שעת החליפות | the pass time | "the passes come about twenty-four minutes earlier each day" |
+| שעה מקומית | local time | |
+| המסלול ההליוסינכרוני | the sun-synchronous orbit | |
+| תוכנת חיזוי | prediction software | |
+| לוח חליפות | pass table | |
+| נטייה, הזזה, תחום, חליפות, אור (summary, row e1) | inclination, shift, coverage, passes, light | the five chips, one word each |
+
+### 8.4 Rows where the English differs in emphasis or timing
+
+1. **Numbers.** They are written as the voice says them, in the style of chapters 1 and 2, without "and": "four hundred twenty", "thirteen hundred ninety", "seventeen hundred sixty-one", "twenty-six hundred", "fourteen hundred forty", "two thousand two hundred fifty-two", "twenty thousand two hundred". Decimals with "point" ("ninety-two point eight", "fifty-one point six"); 15.5 is "fifteen and a half".
+2. **Opening, row b5.** The first cue is on "exactly" ("exactly the same orbit"), so the label lands as the phrase starts and the lap counter (cue "more") starts about 1.2 seconds later, as in the Hebrew.
+3. **Opening, rows s1 and b7.** The cue is the word "and" in both: the point of light appears on "and a bright point of light", and the second half of the question on "and for how long".
+4. **Opening, row e2.** "The deep dive boxes" for "תיבות ההעמקה"; the site has no English name for them.
+5. **Topic 1, row c1.** The cues are "travels" (the point starts to move) and "ground" (the label "ground track").
+6. **Topic 2, row a6.** The term is defined as "the track's westward shift"; later rows say "the shift".
+7. **Topic 2, row c3.** The second cue is on "laps" ("exactly two laps"), because "two" also occurs inside "twenty thousand two hundred" earlier in the row.
+8. **Topic 2, rows b8 and c1.** "More on that in topic five" for "נחזור לזה בנושא 5"; "fifteen and a half laps".
+9. **Topic 3, row a1.** "That's the horizon of the satellite", so that the cue word "horizon" is not the last word of the row.
+10. **Topic 3, rows d2 to d4.** "The circle around the station is its coverage circle"; from there the narration says "it" ("On the globe, it's always a circle"). In d4 the first cue is on "three" ("three times as wide as it is tall"), about a second earlier in the row than the Hebrew cue.
+11. **Topic 4, row b2.** "That's a zenith pass, lasting ten point four minutes": the word "lasting" keeps the label (cue "pass") and the timer (cue "ten") 0.8 seconds apart.
+12. **Topic 4, rows c1 to c3.** "The imaging pass". Row c3 names the three steps with three verbs, which are its cues: "upload a plan in one pass; the satellite captures and stores the pictures in its imaging pass; download them in another pass".
+13. **Topic 4, row d5.** "The latitude of the station" (cue "latitude"), so the third item has time on screen before the row ends.
+14. **Topic 5, row a3.** The first cue is on "lit" ("when the satellite is lit"); "the satellite night, or eclipse".
+15. **Topic 5, row d5.** "The sun-synchronous orbit" for "המסלול ההליוסינכרוני".
+16. **Summary, row e1.** The five chips are single words, 0.4 seconds apart, as in the Hebrew: "inclination, shift, coverage, passes, light".
+17. **Summary, row s2.** The row that runs longest against the Hebrew (about 4 seconds by the estimate): "We opened with a point of light in the evening sky that didn't come back to the same place an hour and a half later. Now we can explain why." Its cues are "didn't" and "Now".
+18. **Rows that run clearly longer in English** (2.5 seconds or more over the Hebrew estimate): opening b1, d5, e3; topic 1 e2; topic 2 b8, d2, d5; topic 3 s1, b5, c1, e3; topic 4 a1, b2, b6, c1, c3, e3; topic 5 s1, b4, d1, e2, e3; summary s2. A picture that is timed from the end of such a row lands later in English; the cues still mark the same changes.
+19. **Cues that fall close together in English** (about 0.8 seconds apart by the estimate): topic 1 a4; topic 3 a4 (Tel Aviv, Rome); topic 4 b2 and d5; topic 5 a3 (night, eclipse); summary d3. The real times come from the recording; check these rows in the first render.
+
+### 8.5 Doubts for the English recording
+
+1. **"Imaging pass" or "imaging run".** The chapter glossary gives "imaging pass" for "יעף", and the narration follows it. Next to "pass" (the contact with the station) the two terms sound alike, most of all in topic 4, row c3. If "imaging run" is preferred, it is a change of one word in five rows (topic 3 e5; topic 4 c1, c2, c3, e3; the cue word "imaging" in c1 stays), and the glossary's English term should then change with it.
+2. **"Lap" and "the orbital plane drifts".** The glossary gives "revolution" and "nodal precession"; the narration uses the plain words, as chapters 1 and 2 do.
+3. **How the voice reads** "nadir", "sidereal", "geostationary", "Sentinel two", "GPS" and "sub-satellite point". Listen for them in the first take.
+4. The docs modules (`tools/video/docs/ch03_*.py`) and sections 1 to 7 of this plan still describe the videos as Hebrew only; they were not edited here.

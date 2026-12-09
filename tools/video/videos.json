@@ -201,5 +201,61 @@
     "timeline": "courses/apollo/chapters/04-orbit-types/videos/summary",
     "out": "summary",
     "poster": {"row": "d4", "frac": 0.9}
+  },
+  "ch05_opening": {
+    "title": "Apollo · סרטון פתיחה: למה מסלול לא נשאר במקומו?",
+    "page": "ch05_opening.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/opening",
+    "out": "opening",
+    "poster": {"row": "c4", "frac": 0.9}
+  },
+  "ch05_t1": {
+    "title": "Apollo · סיכום נושא 1: פחיסות כדור הארץ ופרצסיה של קו הצמתים",
+    "page": "ch05_t1.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t1",
+    "out": "t1",
+    "poster": {"row": "c5", "frac": 0.95}
+  },
+  "ch05_t2": {
+    "title": "Apollo · סיכום נושא 2: סיבוב קו האפסידים והפרעות כבידה נוספות",
+    "page": "ch05_t2.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t2",
+    "out": "t2",
+    "poster": {"row": "d3", "frac": 0.95}
+  },
+  "ch05_t3": {
+    "title": "Apollo · סיכום נושא 3: גרר אטמוספרי ודעיכת מסלול",
+    "page": "ch05_t3.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t3",
+    "out": "t3",
+    "poster": {"row": "d3", "frac": 0.95}
+  },
+  "ch05_t4": {
+    "title": "Apollo · סיכום נושא 4: תמרונים",
+    "page": "ch05_t4.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t4",
+    "out": "t4",
+    "poster": {"row": "b5", "frac": 0.9}
+  },
+  "ch05_t5": {
+    "title": "Apollo · סיכום נושא 5: תחזוקת מסלול וסילוק בסוף החיים",
+    "page": "ch05_t5.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t5",
+    "out": "t5",
+    "poster": {"row": "a3", "frac": 0.6}
+  },
+  "ch05_t6": {
+    "title": "Apollo · סיכום נושא 6: שימושים בהפרעות מסלול",
+    "page": "ch05_t6.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t6",
+    "out": "t6",
+    "poster": {"row": "a4", "frac": 0.95}
+  },
+  "ch05_summary": {
+    "title": "Apollo · סיכום הפרק: מסלול הוא דבר שמתחזקים",
+    "page": "ch05_summary.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary",
+    "out": "summary",
+    "poster": {"row": "e2", "frac": 0.9}
   }
 }

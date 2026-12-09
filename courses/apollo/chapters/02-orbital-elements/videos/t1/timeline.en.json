@@ -1,0 +1,472 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 265.928,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 9.13,
+   "cap": "סיכום קצר של הנושא הראשון: מה קורה למסלול כשהמהירות אינה בדיוק המהירות המעגלית?",
+   "say": "A short summary of the first topic: what happens to an orbit when the speed isn't exactly the circular speed?",
+   "voice": [
+    0.15,
+    8.58
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 10.13,
+   "d": 9.658,
+   "cap": "לוויין מקיף את כדור הארץ במעגל, בגובה 420 ק״מ. המהירות שלו: 7.66 ק״מ בשנייה.",
+   "say": "A satellite orbits the Earth in a circle, four hundred twenty kilometers up. Its speed: seven point six six kilometers per second.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.048,
+    6.36
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 19.788,
+   "d": 6.76,
+   "cap": "בנקודה אחת נותנים לו דחיפה קצרה, קדימה: 8.5 ק״מ בשנייה.",
+   "say": "At one point it gets a short push, forward: eight point five kilometers per second.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    3.048,
+    3.876
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 26.548,
+   "d": 7.888,
+   "cap": "הוא לא עובר למעגל גבוה יותר, וגם לא מתרחק בספירלה. המסלול נמתח, ונסגר.",
+   "say": "It doesn't move to a higher circle, and it doesn't spiral away. The orbit stretches, and closes.",
+   "voice": [
+    0.15,
+    7.338
+   ],
+   "cues": [
+    2.22,
+    4.29,
+    5.946
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 34.436,
+   "d": 10.9,
+   "cap": "נקודת הדחיפה נשארת במקומה, בגובה 420 ק״מ. מה שעולה הוא הצד הנגדי: עד כ-4,500 ק״מ.",
+   "say": "The push point stays where it was, four hundred twenty kilometers up. What rises is the opposite side: to about four thousand five hundred kilometers.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.392,
+    6.774,
+    8.016
+   ]
+  },
+  {
+   "id": "a4b",
+   "t": 45.336,
+   "d": 7.474,
+   "cap": "דחיפה גדולה יותר, ל-10 ק״מ בשנייה, מרימה אותו ליותר מ-32,000 ק״מ.",
+   "say": "A bigger push, to ten kilometers per second, lifts it to more than thirty-two thousand kilometers.",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": [
+    1.806,
+    4.704
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 52.81,
+   "d": 13.27,
+   "cap": "למה הוא חוזר? כשהוא מתרחק הוא מטפס נגד הכבידה ומאבד מהירות, כמו כדור שנזרק למעלה. בצד הנגדי הוא כבר איטי מדי, ונופל חזרה.",
+   "say": "Why does it come back? Moving away, it climbs against gravity and loses speed, like a ball thrown upward. On the opposite side it's already too slow, and falls back.",
+   "voice": [
+    0.15,
+    12.72
+   ],
+   "cues": [
+    3.462,
+    6.774,
+    10.914
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 66.08,
+   "d": 8.916,
+   "cap": "בלימה עושה את אותו דבר, בכיוון ההפוך: היא מורידה את הצד הנגדי. כך מחזירים חללית הביתה.",
+   "say": "Braking does the same thing, in reverse: it lowers the opposite side. That's how a spacecraft is brought home.",
+   "voice": [
+    0.15,
+    8.366
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    6.36
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 74.996,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 75.596,
+   "d": 10.486,
+   "cap": "לצורה הזאת יש שם, אליפסה, ואפשר לצייר אותה: שני נעצים, חוט רפוי, ועיפרון שמותח אותו.",
+   "say": "This shape has a name, an ellipse, and you can draw one: two pins, a loose string, and a pencil that pulls it tight.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.634,
+    5.532,
+    6.36,
+    8.016
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 86.082,
+   "d": 12.028,
+   "cap": "החוט לא מתארך, ולכן סכום המרחקים משני הנעצים קבוע, בכל נקודה על הקו. הנעצים הם המוקדים של האליפסה.",
+   "say": "The string doesn't stretch, so the sum of the distances to both pins is constant, at every point on the curve. The pins are the ellipse's foci.",
+   "voice": [
+    0.15,
+    11.478
+   ],
+   "cues": [
+    2.634,
+    10.914
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 98.11,
+   "d": 7.174,
+   "cap": "מקרבים את המוקדים זה לזה, והאליפסה מתעגלת. כשהם מתלכדים, מתקבל מעגל.",
+   "say": "Bring the foci together, and the ellipse gets rounder. When they meet, you get a circle.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.15,
+    6.36
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 105.284,
+   "d": 9.13,
+   "cap": "ואיפה כדור הארץ? לא במרכז. הוא נמצא באחד המוקדים. זה החוק הראשון של קפלר.",
+   "say": "And where is the Earth? Not at the center. It sits at one of the foci. That's Kepler's first law.",
+   "voice": [
+    0.15,
+    8.58
+   ],
+   "cues": [
+    3.462,
+    5.118,
+    7.188
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 114.414,
+   "d": 8.816,
+   "cap": "במוקד השני אין שום דבר. הוא נקודה ריקה בחלל, שנחוצה רק כדי להגדיר את הצורה.",
+   "say": "At the other focus there is nothing. It's an empty point in space, needed only to define the shape.",
+   "voice": [
+    0.15,
+    8.266
+   ],
+   "cues": [
+    3.876
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 123.23,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 123.83,
+   "d": 9.658,
+   "cap": "כדי לתאר אליפסה צריך שני מספרים. הראשון הוא חצי הציר הראשי: חצי מהאורך שלה. הוא קובע את הגודל.",
+   "say": "To describe an ellipse you need two numbers. The first is the semi-major axis: half of its length. It sets the size.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 133.488,
+   "d": 7.574,
+   "cap": "השני הוא האקסצנטריות: המרחק מהמרכז אל המוקד, חלקי חצי הציר הראשי.",
+   "say": "The second is the eccentricity: the distance from center to focus, divided by the semi-major axis.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    4.704
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 141.062,
+   "d": 7.588,
+   "cap": "באקסצנטריות 0 מתקבל מעגל. כשהיא מתקרבת ל-1, האליפסה נעשית ארוכה וצרה.",
+   "say": "At eccentricity zero you get a circle. As it approaches one, the ellipse grows long and narrow.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    2.634,
+    5.946
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 148.65,
+   "d": 11.728,
+   "cap": "אבל שימו לב: באקסצנטריות 0.1 כדור הארץ כבר מוזז מהמרכז בעשירית, והרוחב קטן מהאורך בחצי אחוז בלבד.",
+   "say": "But notice: at eccentricity zero point one, the Earth is already off-center by a tenth, while the width is only half a percent less than the length.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    4.704,
+    7.188
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 160.378,
+   "d": 8.302,
+   "cap": "האקסצנטריות לא מודדת כמה האליפסה מעוכה. היא מודדת כמה המוקד רחוק מהמרכז.",
+   "say": "Eccentricity doesn't measure how squashed the ellipse is. It measures how far the focus is from the center.",
+   "voice": [
+    0.15,
+    7.752
+   ],
+   "cues": [
+    1.806,
+    5.532
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 168.68,
+   "d": 7.574,
+   "cap": "אצל תחנת החלל היא קטנה מאלפית. אצל לווייני מולניה: 0.74.",
+   "say": "For the space station it's less than one thousandth. For Molniya satellites: zero point seven four.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    0.978,
+    4.29
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 176.254,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 176.854,
+   "d": 10.486,
+   "cap": "לשני הקצוות של הציר הראשי יש שמות. הנקודה הקרובה ביותר לכדור הארץ היא הפריגיאה, והרחוקה ביותר היא האפוגיאה.",
+   "say": "The two ends of the major axis have names. The point closest to the Earth is the perigee, and the farthest is the apogee.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    7.188,
+    9.672
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 187.34,
+   "d": 4.69,
+   "cap": "חצי הציר הראשי הוא הממוצע של שני המרחקים האלה.",
+   "say": "The semi-major axis is the average of these two distances.",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": [
+    2.22
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 192.03,
+   "d": 10.786,
+   "cap": "שימו לב: אלה מרחקים ממרכז כדור הארץ, לא גבהים. כדי לקבל גובה מחסירים 6,371 ק״מ, הרדיוס של כדור הארץ.",
+   "say": "Notice: these are distances from the Earth's center, not heights. To get a height, subtract the Earth's radius: six thousand three hundred seventy-one kilometers.",
+   "voice": [
+    0.15,
+    10.236
+   ],
+   "cues": [
+    3.048,
+    5.946
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 202.816,
+   "d": 10.786,
+   "cap": "במסלול מולניה, למשל: הפריגיאה בגובה 500 ק״מ בלבד, והאפוגיאה בגובה 39,880 ק״מ.",
+   "say": "On a Molniya orbit, for example: the perigee is only five hundred kilometers up, and the apogee thirty-nine thousand eight hundred eighty kilometers up.",
+   "voice": [
+    0.15,
+    10.236
+   ],
+   "cues": [
+    3.048,
+    6.774
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 213.602,
+   "d": 9.33,
+   "cap": "מספר אחד של גובה כבר לא מתאר מסלול כזה. שני מספרים, כן: חצי הציר הראשי והאקסצנטריות.",
+   "say": "One number for height can no longer describe such an orbit. Two numbers can: the semi-major axis and the eccentricity.",
+   "voice": [
+    0.15,
+    8.78
+   ],
+   "cues": [
+    4.704,
+    6.774
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 222.932,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 223.532,
+   "d": 3.862,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.15,
+    3.312
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 227.394,
+   "d": 8.83,
+   "cap": "שינוי מהירות בנקודה אחת משנה את הצד הנגדי של המסלול, והמסלול נשאר סגור: אליפסה.",
+   "say": "Changing the speed at one point changes the opposite side of the orbit, and the orbit stays closed: an ellipse.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 236.224,
+   "d": 7.588,
+   "cap": "כדור הארץ נמצא במוקד של האליפסה, לא במרכז שלה. זה החוק הראשון של קפלר.",
+   "say": "The Earth sits at a focus of the ellipse, not at its center. That's Kepler's first law.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 243.812,
+   "d": 10.058,
+   "cap": "חצי הציר הראשי קובע את הגודל, והאקסצנטריות קובעת את הצורה. הפריגיאה והאפוגיאה הן הנקודה הקרובה והנקודה הרחוקה.",
+   "say": "The semi-major axis sets the size, and the eccentricity sets the shape. Perigee and apogee are the nearest and the farthest points.",
+   "voice": [
+    0.15,
+    9.508
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 253.87,
+   "d": 11.258,
+   "cap": "אליפסה היא רק קו. איפה הלוויין נע עליה מהר, ואיפה לאט? בנושא הבא: חוקי קפלר.",
+   "say": "An ellipse is only a line. Where on it is the satellite fast, and where slow? That's the next topic: Kepler's laws.",
+   "voice": [
+    0.15,
+    10.708
+   ],
+   "cues": [
+    5.118,
+    7.602
+   ]
+  },
+  {
+   "id": "END",
+   "t": 265.128,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

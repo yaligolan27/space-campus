@@ -1,0 +1,502 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 235.85,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.2,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.2,
+   "d": 4.69,
+   "cap": "הנה שורה אחת, מתוך קובץ שמתאר לוויין מזג אוויר.",
+   "say": "Here's one line, from a file describing a weather satellite.",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": [
+    0.978
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 5.89,
+   "d": 3.748,
+   "cap": "שישה מספרים, בלי מילה אחת של הסבר.",
+   "say": "Six numbers, without one word of explanation.",
+   "voice": [
+    0.15,
+    3.198
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1b",
+   "t": 9.638,
+   "d": 4.69,
+   "cap": "בעין לא מאומנת, זו סתם שורה של ספרות.",
+   "say": "To an untrained eye, it's just a row of digits.",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": []
+  },
+  {
+   "id": "a2",
+   "t": 14.328,
+   "d": 14.098,
+   "cap": "מי שיודע לקרוא אותם רואה מסלול שלם: כמה הוא גדול, כמה הוא עגול, איך הוא נטוי, לאן הוא פונה בחלל, ואיפה היה הלוויין ברגע שהשורה נכתבה.",
+   "say": "Whoever can read them sees a whole orbit: how big it is, how round, how tilted, which way it faces in space, and where the satellite was when the line was written.",
+   "voice": [
+    0.15,
+    13.548
+   ],
+   "cues": [
+    3.876,
+    5.532,
+    6.36,
+    6.774,
+    9.672
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 28.426,
+   "d": 9.658,
+   "cap": "שורות כאלה מתפרסמות כל יום, לעשרות אלפי עצמים שמקיפים את כדור הארץ: לוויינים פעילים, לוויינים שסיימו את חייהם, ושברים.",
+   "say": "Lines like this are published every day, for tens of thousands of objects orbiting the Earth: active satellites, dead satellites, and debris.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.462,
+    6.774,
+    8.844
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 38.084,
+   "d": 7.588,
+   "cap": "כל תוכנת מעקב מתחילה מהן, וזו השפה שבה מתארים מסלול בשיחה מקצועית.",
+   "say": "Every tracking program starts from them, and this is the language professionals use to describe an orbit.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    4.29
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 45.672,
+   "d": 6.504,
+   "cap": "אז איך מתארים מסלול שלם בשישה מספרים?",
+   "say": "So how do you describe a whole orbit in six numbers?",
+   "voice": [
+    0.15,
+    5.954
+   ],
+   "cues": []
+  },
+  {
+   "id": "T1",
+   "t": 52.176,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 52.776,
+   "d": 4.276,
+   "cap": "בפרק הקודם הגענו למסלול הפשוט ביותר: מעגל.",
+   "say": "Last chapter, we reached the simplest orbit: a circle.",
+   "voice": [
+    0.15,
+    3.726
+   ],
+   "cues": [
+    3.462
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 57.052,
+   "d": 6.346,
+   "cap": "מספר אחד, הגובה, קבע בו הכול: את המהירות, ואת הזמן של הקפה אחת.",
+   "say": "One number, the height, determined everything: the speed, and the time of one lap.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    1.392,
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 63.398,
+   "d": 10.786,
+   "cap": "בגובה 420 ק״מ, למשל: 7.66 ק״מ בשנייה, והקפה בכשעה וחצי.",
+   "say": "At four hundred twenty kilometers, for example: seven point six six kilometers per second, and a lap in about an hour and a half.",
+   "voice": [
+    0.15,
+    10.236
+   ],
+   "cues": [
+    3.048,
+    6.774
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 74.184,
+   "d": 8.416,
+   "cap": "אבל מעגל דורש מהירות מדויקת, בכיוון מדויק. מסלול אמיתי אף פעם אינו מעגל מושלם.",
+   "say": "But a circle needs an exact speed, in an exact direction. A real orbit is never a perfect circle.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 82.6,
+   "d": 5.104,
+   "cap": "אז מה קורה ללוויין שנע קצת מהר מדי?",
+   "say": "So what happens to a satellite moving a little too fast?",
+   "voice": [
+    0.15,
+    4.554
+   ],
+   "cues": [
+    3.876
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 87.704,
+   "d": 6.118,
+   "cap": "הוא עובר למעגל גבוה יותר? מתרחק בספירלה? או משהו אחר?",
+   "say": "Does it move to a higher circle? Spiral away? Or something else?",
+   "voice": [
+    0.15,
+    5.568
+   ],
+   "cues": [
+    2.22,
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 93.822,
+   "d": 9.644,
+   "cap": "זו השאלה הראשונה של הפרק. מהתשובה נקבל שני מספרים: אחד לגודל של המסלול, ואחד לצורה שלו.",
+   "say": "That's the chapter's first question. Its answer gives us two numbers: one for the orbit's size, and one for its shape.",
+   "voice": [
+    0.15,
+    9.094
+   ],
+   "cues": [
+    6.36,
+    8.43
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 103.466,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 104.066,
+   "d": 9.658,
+   "cap": "אחר כך נשאל איך הלוויין נע לאורך המסלול: איפה הוא מהיר, איפה הוא איטי, וכמה זמן נמשכת הקפה.",
+   "say": "Then we'll ask how the satellite moves along its orbit: where it's fast, where it's slow, and how long a lap takes.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    5.118,
+    6.36,
+    7.188
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 113.724,
+   "d": 5.932,
+   "cap": "את התשובות מצא יוהנס קפלר, לפני יותר מ-400 שנה.",
+   "say": "The answers were found by Johannes Kepler, more than four hundred years ago.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    2.634,
+    3.876
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 119.656,
+   "d": 7.988,
+   "cap": "הוא חקר כוכבי לכת, לא לוויינים. אבל אותם חוקים בדיוק מתארים כל לוויין שמקיף את כדור הארץ.",
+   "say": "He studied planets, not satellites. But exactly the same laws describe every satellite that orbits the Earth.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    0.978,
+    2.22
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 127.644,
+   "d": 8.83,
+   "cap": "ובדרך נפגוש חידה. שני מסלולים באותו אורך מקצה לקצה: אחד עגול, ואחד מוארך וצר.",
+   "say": "Along the way, a riddle. Two orbits of the same length, end to end: one round, one long and narrow.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    6.36,
+    7.188
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 136.474,
+   "d": 5.704,
+   "cap": "שני לוויינים יוצאים יחד. מי מהם ישלים הקפה ראשון?",
+   "say": "Two satellites set off together. Which one finishes its lap first?",
+   "voice": [
+    0.15,
+    5.154
+   ],
+   "cues": [
+    0.978,
+    2.22
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 142.178,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 142.778,
+   "d": 8.416,
+   "cap": "ואז נצא מהדף. מסלול לא מצויר על נייר: הוא מונח במרחב, סביב כדור שמסתובב.",
+   "say": "Then we'll leave the page. An orbit isn't drawn on paper: it lies in space, around a turning ball.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.806,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 151.194,
+   "d": 6.76,
+   "cap": "שני מספרים נוספים יגידו איך המישור שלו נטוי, ולאן הוא פונה.",
+   "say": "Two more numbers will say how its plane is tilted, and which way it faces.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    3.876,
+    4.704
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 157.954,
+   "d": 6.76,
+   "cap": "ונגלה למה מודדים את הכיוון הזה ביחס לכוכבים, ולא ביחס לקרקע.",
+   "say": "And we'll find out why this direction is measured against the stars, not the ground.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    4.704,
+    5.946
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 164.714,
+   "d": 8.302,
+   "cap": "ושני מספרים אחרונים יגידו לאן המסלול פונה בתוך המישור, ואיפה עליו נמצא הלוויין.",
+   "say": "And two last numbers will say where the orbit points within its plane, and where the satellite is.",
+   "voice": [
+    0.15,
+    7.752
+   ],
+   "cues": [
+    4.29,
+    5.946
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 173.016,
+   "d": 6.846,
+   "cap": "שניים לגודל ולצורה, שניים למישור, שניים למקום. יחד: שישה.",
+   "say": "Two for size and shape, two for the plane, two for position. Together: six.",
+   "voice": [
+    0.15,
+    6.296
+   ],
+   "cues": [
+    0.15,
+    2.22,
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 179.862,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 180.462,
+   "d": 7.588,
+   "cap": "בסוף נפתח קובץ אמיתי, כזה שמתפרסם כל יום, ונקרא אותו מספר אחרי מספר.",
+   "say": "Finally, we'll open a real file, the kind published every day, and read it number by number.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 188.05,
+   "d": 8.416,
+   "cap": "נראה איך מחשבים ממנו איפה הלוויין יהיה מחר, ולמה התחזית הזאת מתיישנת.",
+   "say": "We'll see how to compute where the satellite will be tomorrow, and why that prediction goes out of date.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "e2b",
+   "t": 196.466,
+   "d": 9.544,
+   "cap": "ובתרגיל המסכם תקבלו שורה של לוויין אחר, ותכתבו לו תעודת זהות: המסלול שלו, מהמספרים בלבד.",
+   "say": "And in the final exercise you'll get another satellite's line, and write its identity card: its orbit, from the numbers alone.",
+   "voice": [
+    0.15,
+    8.994
+   ],
+   "cues": [
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 206.01,
+   "d": 5.932,
+   "cap": "כל מה שצריך זה הפרק הקודם, חשבון של בית ספר, וזוויות במעלות.",
+   "say": "All you need is the previous chapter, school math, and angles in degrees.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "e3b",
+   "t": 211.942,
+   "d": 5.932,
+   "cap": "יש בפרק מעט נוסחאות, ואפשר להבין את כולו גם בלעדיהן.",
+   "say": "There are a few formulas, but you can understand it all without them.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 217.874,
+   "d": 8.402,
+   "cap": "בסוף הפרק תחזרו אל השורה הזאת, וכל מספר בה יהפוך לתמונה.",
+   "say": "By the end of the chapter, you'll return to this line, and each number will become a picture.",
+   "voice": [
+    0.15,
+    7.852
+   ],
+   "cues": [
+    4.29,
+    7.188
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 226.276,
+   "d": 8.774,
+   "cap": "מתחילים מהשאלה הראשונה: מה קורה כשהמהירות אינה בדיוק המהירות המעגלית?",
+   "say": "We start with the first question: what happens when the speed isn't exactly the circular speed?",
+   "voice": [
+    0.15,
+    8.224
+   ],
+   "cues": []
+  },
+  {
+   "id": "END",
+   "t": 235.05,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

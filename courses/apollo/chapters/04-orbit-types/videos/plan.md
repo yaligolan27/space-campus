@@ -1090,3 +1090,204 @@ because no spelling makes them safe: `מוארכת` (the narration says `ארו�
 11. **Chapter 5 is mentioned twice,** in one line at the end of t6 and as the full bridge question at the end of the
     summary.
 
+
+## English version
+
+Added 2026-12-09. This section replaces the words "Hebrew only" at the top of this file: the English narration is
+recorded first (Microsoft neural voice en-US-AndrewNeural, with Hebrew captions), and the Hebrew narration is recorded
+later on the same pictures. Every narrated row of the eight modules has an `en` text next to `he`, and `cues.en` holds
+the same number of cue words as `cues.he`, in the same order: cue k is the same picture change in both languages.
+`TAKES["en"]` groups the rows exactly as `TAKES["he"]`, and `STT_SAME["en"]` is empty until the takes exist. Nothing in
+the Hebrew (text, `say`, cues, `hold`, `dur`, `MARKED`) was changed. `spoken(rid, lang)` in the eight modules now
+returns the `en` text for English (it used to accept Hebrew only). The estimates are in `videos/<id>/timeline.en.json`,
+beside `timeline.he.json` (rebuilt by the same run; only `t5/timeline.he.json` changed, in the niqqud of two words that
+the module already had, with no change in timing).
+
+### Length (estimates of `build_timeline.py --estimate`)
+
+| Video | English words | English estimate | Hebrew estimate | Ratio | English takes (s) |
+|---|---|---|---|---|---|
+| `ch04_opening` | 503 | 3:52 | 3:17 | 1.18 | A1 34, A2 33, B 52, C 61, D 50 |
+| `ch04_t1` | 522 | 4:00 | 3:36 | 1.11 | A 28, B 37, C 46, D 47, E1 36, E2 43 |
+| `ch04_t2` | 554 | 4:13 | 3:44 | 1.13 | A1 45, A2 33, B 54, C 43, D 26, E 49 |
+| `ch04_t3` | 552 | 4:13 | 3:37 | 1.16 | A 44, B 48, C 34, D 35, E 35, F 52 |
+| `ch04_t4` | 577 | 4:20 | 3:43 | 1.17 | A1 36, A2 24, B 40, C 50, D 48, E 59 |
+| `ch04_t5` | 554 | 4:10 | 3:33 | 1.17 | A1 46, A2 33, B1 27, B2 33, C 53, E 56 |
+| `ch04_t6` | 576 | 4:22 | 3:41 | 1.18 | A 54, B 47, C 47, D 29, E 34, F 46 |
+| `ch04_summary` | 504 | 3:50 | 3:15 | 1.18 | A 43, B 43, C 44, D 35, E 32, F 29 |
+
+No row and no fact was dropped. The English is 1.27 to 1.37 times the Hebrew in words, as in chapters 1 and 2: numbers
+are written out ("thirty-five thousand seven hundred eighty-six kilometers"), and questions need "how do you". The
+estimator reads English at 0.414 s a word; if the recorded voice is faster, as it was in chapter 1, the videos come out
+shorter. The longest English takes are opening C (61 s), t4 E (59 s) and t5 E (56 s).
+
+### Titles and fixed phrases
+
+| Hebrew | English |
+|---|---|
+| פתיחת הפרק: איך בוחרים מסלול למשימה? | Chapter opening: how do you choose an orbit for a mission? |
+| סיכום נושא 1: דרישות משימה והמחיר של הגובה | Topic 1 summary: mission requirements and the price of altitude |
+| סיכום נושא 2: גאוסינכרוני וגאוסטציונרי | Topic 2 summary: geosynchronous and geostationary |
+| סיכום נושא 3: מסלולים אליפטיים גבוהים | Topic 3 summary: highly elliptical orbits |
+| סיכום נושא 4: קוטבי והליוסינכרוני | Topic 4 summary: polar and sun-synchronous |
+| סיכום נושא 5: מסלול נעול ומסלול קפוא | Topic 5 summary: repeat ground track and frozen orbits |
+| סיכום נושא 6: מסלול נטוי, קונסטלציות ובחירת מסלול | Topic 6 summary: inclined orbits, constellations and choosing an orbit |
+| סיכום הפרק: כל מסלול הוא עסקה | Chapter summary: every orbit is a deal |
+| סיכום קצר של הנושא ה... | A short summary of the first (second, ...) topic: |
+| שלושה דברים לקחת מהנושא. | Three things to take away from this topic. |
+| זה הנושא הבא. / בנושא הבא ... | That's the next topic. / In the next topic, ... |
+| כל מסלול הוא עסקה. | Every orbit is a deal. |
+| צורך ראשון (שני, ...): ... / המחיר: ... | First (second, ...) need: to ... / The price: ... |
+| 786 ק״מ, הליוסינכרוני, 10:30, מחזור (חזרה) של 10 ימים | seven hundred eighty-six kilometers, sun-synchronous, ten thirty, a (repeat) cycle of ten days |
+
+The six questions (opening c4 to c9; each is also the first row of its topic video, word for word):
+
+| # | Hebrew | English |
+|---|---|---|
+| 1 | מה קונים בגובה, ומה משלמים עליו? | What does altitude buy, and what does it cost? |
+| 2 | איך גורמים ללוויין לעמוד במקום בשמיים? | How do you make a satellite stand still in the sky? |
+| 3 | איך משרתים את הצפון הרחוק? | How do you serve the far north? |
+| 4 | איך רואים את כל כדור הארץ מקרוב, ותמיד באותו אור? | How do you see the whole Earth up close, and always in the same light? |
+| 5 | איך חוזרים בדיוק לאותה נקודה? | How do you return to exactly the same point? (t5 s1 adds "at the same angle and altitude", as the Hebrew does) |
+| 6 | ומה עושים כשלוויין אחד לא מספיק? | What do you do when one satellite isn't enough? |
+
+### Key terms, as the narration says them
+
+On-screen English labels should use the same words.
+
+| Hebrew | English in the narration | Note |
+|---|---|---|
+| משימה, דרישות המשימה | mission, mission requirements | |
+| גובה | altitude | chapters 1 to 3 said "height"; this chapter classifies orbits by altitude, the field's word, as chapter 5 does. למעלה / למטה: "up high" / "down low" |
+| הגובה הגאוסטציונרי | geostationary altitude | without "the" |
+| הקפה | lap | as in chapters 1 to 3 |
+| זמן מחזור | period | |
+| יממה כוכבית | sidereal day | "one turn relative to the stars" |
+| סרגל, בקנה מידה | ruler, to scale | |
+| רצועה דקה (the LEO region) | a thin shell | t1 b2 |
+| שטח כיסוי | footprint | "the area that sees the satellite above the horizon"; as in chapter 3 |
+| כיסוי | coverage | |
+| קו הראייה, משיק | the sight line, tangent | |
+| פירוט, פרטים | detail, details | "detail ten times coarser" |
+| אות חזק / חלש | strong / weak signal | |
+| השהיה | delay | the chapter's glossary gives "Latency"; the narration says "delay", the plainer word |
+| לקזז | offset | |
+| פשרה | trade-off | |
+| עסקה | deal | קונים / משלמים: "buy" / "cost"; מחיר: "price"; ויתרו: "gave up" |
+| ארבע משפחות | four families | |
+| מסלול נמוך, LEO | Low Earth orbit, LEO | the full name and the acronym only in t1 e2; elsewhere "low orbit" |
+| מסלול בינוני, MEO | Medium Earth orbit, MEO | only in t1 e3; elsewhere "medium orbit" |
+| מסלול גאוסטציונרי, GEO | geostationary orbit, GEO | the acronym only in t1 e4; where the Hebrew says ב-GEO (t6 d1, summary d1) the English says "in geostationary orbit" |
+| מסלול אליפטי גבוה, HEO | highly elliptical orbit, HEO | the acronym only in t1 e5 |
+| אזור, טווח | zone, range | |
+| לעמוד במקום; נראה תלוי במקום | stand still; seems to hang in place (hang still) | |
+| מקדים, מפגר, עוקף | pulls ahead, falls behind, overtakes | |
+| גאוסינכרוני, גאוסטציונרי | geosynchronous, geostationary | |
+| נטייה | inclination | "zero inclination" |
+| הספרה 8 | figure eight | "the eight" in t2 b6 |
+| מישור המסלול, המישור | the orbital plane, the plane | |
+| קו רוחב, קו אורך | latitude, longitude | "latitude sixty", "above one longitude" |
+| זווית מעל האופק | angle above the horizon | |
+| צלחת | dish | |
+| כיפות סביב הקטבים | caps around the poles | |
+| חגורת GEO | the geostationary belt | |
+| נקודת שמיים; עמדות | orbital slot; slots | "a position above one longitude, and frequencies to transmit on" |
+| איגוד הטלקומוניקציה הבין-לאומי | the International Telecommunication Union | |
+| להתעכב | linger | |
+| שטחים שווים בזמנים שווים | equal areas in equal times | Kepler's second law, as in chapter 2 |
+| נקודות (every half hour) | dots | "the far half", "the near one" |
+| פריגיאה, אפוגיאה | perigee, apogee | |
+| זמן שהייה | dwell time | |
+| מסלול מולניה, מסלול טונדרה | Molniya orbit, Tundra orbit | |
+| הנטייה הקריטית | the critical inclination | |
+| פחוס, הפחיסות | flattened, the flattening (the Earth's flattening) | as in chapters 1 and 2; chapter 5 names it "oblateness" |
+| מסובבת את האליפסה / את המישור | turns the ellipse within its plane / turns the plane | |
+| חגורות הקרינה, מעברים | the radiation belts, crossings | |
+| אנטנה שעוקבת | a tracking antenna | |
+| הלולאה הצפונית | the northern loop | |
+| רצועה (of latitudes, t4 a3) | band | |
+| רצועה (on the ground, t4 a4; of coverage, t6 c2) | strip | |
+| מסלול קוטבי, כמעט קוטבי | polar orbit; near-polar orbit, "almost polar" | |
+| סורק | scans | |
+| שעה מקומית | local time | also where the Hebrew says only שעה for the pass time (t4 c5, e4, e5); "the hour" for the chosen hour (t4 d1, e4) |
+| נודדת | drifts | |
+| מסלול הליוסינכרוני | sun-synchronous orbit | |
+| מזרחה, מערבה | eastward (east), west | |
+| מסלול נסוג | retrograde orbit | |
+| מסלול דמדומים | dawn-dusk orbit | "the line between day and night" |
+| לווייני מכ״ם | radar satellites | |
+| צל כדור הארץ | the Earth's shadow | |
+| עקבה, עקבת קרקע | ground track | also just "track" (the track, the tracks) where the row is already about it |
+| מסלול נעול | repeat ground track orbit | the field's term. The lock stays in the verbs: "lock the ground track", "locked to", "the lock is delicate", "breaks the lock" |
+| מחזור החזרה | repeat cycle | "cycle" where the Hebrew says מחזור |
+| המרווח בין העקבות | track spacing, "the spacing" | |
+| רוחב הפס, פס | swath | |
+| חורים, רווחים | gaps | |
+| רשת דלילה / צפופה | sparse / dense grid | |
+| ביקור תכוף / נדיר | frequent / rare visits | |
+| זמן הביקור החוזר | revisit time | |
+| אקסצנטריות | eccentricity | "about one thousandth" |
+| מסלול קפוא | frozen orbit | "the ellipse's shape and orientation" for הצורה והכיוון |
+| תעודת זהות | identity card | as in chapter 2 |
+| מסלול נטוי | inclined orbit | |
+| חליפה, חליפות | pass, passes | as in chapter 3 |
+| אתר | site | |
+| נדנדה בקצה התנופה | a swing at the top of its arc | |
+| קונסטלציה | constellation | "a group of satellites working as one system" |
+| מישורים | planes | |
+| טלפון לווייני | satellite phone | |
+| עשרות, אלפים | dozens, thousands | |
+| סולם של צרכים, שלב | a ladder of needs, rung | |
+| הפרעות מסלול ותמרונים | orbital perturbations and maneuvers | the name of chapter 5 |
+| תחנת החלל | the space station | |
+| Sentinel-2, Landsat, Starlink, Iridium, GPS, QZSS | Sentinel two, Landsat, Starlink, Iridium, GPS, QZSS | "Sentinel two" is written so in `en`, so that the voice reads the digit; GPS and QZSS are read letter by letter |
+
+Numbers are written as they are said, the same numbers as in the Hebrew: "almost thirty-six thousand kilometers",
+"three point zero seven kilometers per second", "twenty-three hours and fifty-six minutes", "sixty-three point four
+degrees", "ten thirty", "twenty twenty-six", "about two thousand eight hundred kilometers".
+
+### Rows where the English needed a different emphasis
+
+Where a cue word is named here, the picture change is the same one as in the Hebrew; only the word it rides on moved.
+
+- **opening c4.** The cue is on "what", the first word of the first question (the Hebrew cue is on קונים, its second word).
+- **opening d3.** "The chapter ends with an orbit proposal of your own": the cue word "proposal" is not the last word,
+  so the proposal card has the same time on screen as in Hebrew.
+- **t1 d2.** The second cue is on "one" ("is one pixel"), a word before "pixel", for the same reason.
+- **t1 e2 to e5.** Each family is named in full before its acronym ("Low Earth orbit, LEO"); the Hebrew says the short
+  Hebrew name and the acronym.
+- **t2 c2.** "That's why dishes here face south" for אצלנו.
+- **t3 d3.** "... after a year and a half, and after three years, the south": the order follows the Hebrew so that the
+  cue word "three" leaves time for the apogee to arrive.
+- **t3 e1.** The second cue is on "ever-changing" (the Hebrew cue is on מרחק; "distance" comes a word later).
+- **t4 a2.** "Over Israel, it never passes": Israel comes first, as in the Hebrew, so the cue is early.
+- **t4 d2.** "At six in the morning or evening" for 6:00 and 18:00.
+- **t4 d4.** "Sun-synchronous doesn't mean always in sunlight" for הליוסינכרוני אינו תמיד באור.
+- **t5 a5, c5, e2.** מסלול נעול is "a repeat ground track orbit"; in the identity card (c5) the three words are
+  "sun-synchronous, repeat ground track, and frozen", with the cue on "repeat".
+- **t5 b6.** "The twin Sentinel two satellites" for שני לווייני Sentinel-2 (the cue is on "twin").
+- **t6 c3.** The first cue is on "add" ("add planes"; the Hebrew cue is on מישורים), so that it does not fall on the
+  word just before "Six".
+- **t6 c4.** The last cue is on "This" ("This is GPS"), as the Hebrew cue is on מערכת, before the name.
+- **t6 d1 and summary d1.** "Three satellites in geostationary orbit" for ב-GEO.
+- **summary f2.** Ends with "all the time" (כל הזמן), which also leaves room after the last cue.
+
+### What the speech-to-text check will write differently (for `STT_SAME["en"]`)
+
+- Numbers in digits and symbols: 35,786; 20,200; 3.07; 63.4; 10:30; 2026; 42%; "km".
+- "Sentinel two" → Sentinel-2.
+- Hyphens: "sun-synchronous" / "sun synchronous", "dawn-dusk", "near-polar", "three-day", "ever-changing", and the
+  compound numbers ("thirty-six", "ninety-eight"). Several of these are cue words, so add the pairs the check reports.
+- Acronyms and names: LEO, MEO, GEO, HEO (may be heard as words), QZSS, GPS, TV, Molniya, Tundra, Iridium, Landsat.
+
+### Doubts for the English
+
+1. **How the voice reads LEO, MEO, GEO and HEO** (t1 e2 to e5, the only rows that say them). They are written as
+   acronyms; if the voice spells them out or says them oddly, respell them in `en` only (the cue words do not include them).
+2. **"Delay" or "latency".** The glossary's English name for השהיה is "Latency"; the narration says "delay". An
+   on-screen label can say either, but one of them everywhere.
+3. **"Repeat ground track orbit".** It is the standard name, but long; a label that says "locked orbit" would not match
+   the narration.
+4. **"Altitude" here, "height" in chapters 1 to 3.** Chosen on purpose (see the table); chapter 5 also says "altitude".
+5. **Length.** The English estimates are 3:50 to 4:22, 11 to 18 % over the Hebrew ones. Nothing was cut to fit.
+6. **QZSS** is read "Q, Z (zee), S, S" by a US voice; the Hebrew plan says "zed".

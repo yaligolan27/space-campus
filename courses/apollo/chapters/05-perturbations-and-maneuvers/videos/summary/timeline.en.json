@@ -1,0 +1,416 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 246.652,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 9.958,
+   "cap": "כל הפרק החמישי בסיפור אחד: למה מסלול לא נשאר כמו שתכננו אותו, ואיך מתקנים אותו?",
+   "say": "All of chapter five in one story: why doesn't an orbit stay as we planned it, and how do you correct it?",
+   "voice": [
+    0.15,
+    9.408
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 10.958,
+   "d": 10.9,
+   "cap": "התשובה: כי המסלול של קפלר הוא מודל. הוא מניח כדור ארץ כדורי, ריק מוחלט סביבו, ושום גוף אחר בשמיים.",
+   "say": "The answer: because Kepler's orbit is a model. It assumes a spherical Earth, a perfect vacuum around it, and no other body in the sky.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    3.048,
+    4.704,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 21.858,
+   "d": 9.658,
+   "cap": "כל מה שהמודל מזניח הוא הפרעה. ההפרעות קטנות, אבל הן לא מרפות לרגע, ולכן האלמנטים של המסלול זזים כל הזמן.",
+   "say": "Everything the model leaves out is a perturbation. Perturbations are small, but they never let go, so the orbit's elements keep moving.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.048,
+    4.29,
+    8.016
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 31.516,
+   "d": 7.06,
+   "cap": "ובפרק מצאנו שהן עושות שלושה דברים שונים: מסובבות, מטות ומורידות.",
+   "say": "And in this chapter we found they do three different things: turn, tilt and lower.",
+   "voice": [
+    0.15,
+    6.51
+   ],
+   "cues": [
+    4.704,
+    5.118,
+    5.946
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 38.576,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 39.176,
+   "d": 9.244,
+   "cap": "הפחיסות מסובבת. היא מסובבת את מישור המסלול סביב ציר כדור הארץ, כ-5° ביום בתחנת החלל.",
+   "say": "The oblateness turns. It turns the orbit plane about the Earth's axis, about five degrees a day for the space station.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.564,
+    4.704,
+    5.532
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 48.42,
+   "d": 8.002,
+   "cap": "והיא מסובבת גם את האליפסה בתוך המישור, חוץ מבנטייה הקריטית, 63.4°.",
+   "say": "And it turns the ellipse inside its plane too, except at the critical inclination, sixty-three point four degrees.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.806,
+    5.118
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 56.422,
+   "d": 11.314,
+   "cap": "השמש והירח מטים. במסלולים הגבוהים הם מטים את המישור לאט: כ-0.85° בשנה אצל לוויין גאוסטציונרי.",
+   "say": "The Sun and the Moon tilt. In high orbits they slowly tilt the plane: about zero point eight five degrees a year for a geostationary satellite.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    2.22,
+    3.048,
+    6.36
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 67.736,
+   "d": 15.026,
+   "cap": "והגרר מוריד. הוא היחיד שלוקח מהמסלול אנרגיה: תחנת החלל יורדת כ-70 מטר ביום, ולוויין שנעזב בגובה 400 ק״מ נופל בתוך חודשים.",
+   "say": "And drag lowers. It is the only one that takes energy from the orbit: the space station sinks about seventy meters a day, and a satellite abandoned at four hundred kilometers falls within months.",
+   "voice": [
+    0.15,
+    14.476
+   ],
+   "cues": [
+    0.564,
+    4.29,
+    8.016,
+    13.812
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 82.762,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 83.362,
+   "d": 13.384,
+   "cap": "מה עושים עם כל זה? כל תיקון הוא Δv. קילומטר של גובה עולה כחצי מטר בשנייה, ומעלה אחת של נטייה עולה 134.",
+   "say": "What do you do about all this? Every correction is delta-v. A kilometer of altitude costs about half a meter per second, and one degree of inclination costs a hundred thirty-four.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    4.29,
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 96.746,
+   "d": 8.83,
+   "cap": "גובה משנים בשתי פעימות קטנות. מישור משנים בפעימה אחת, והיא היקרה מכולן.",
+   "say": "Altitude is changed in two small burns. The plane is changed in one, and it is the costliest of all.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    5.118
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 105.576,
+   "d": 9.658,
+   "cap": "לכן כל לוויין פעיל מתקן את עצמו שוב ושוב, והדלק שלו הוא תקציב: כשהוא נגמר, המשימה נגמרת.",
+   "say": "So every active satellite corrects itself again and again, and its fuel is a budget: when it runs out, the mission ends.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    2.634,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 115.234,
+   "d": 10.058,
+   "cap": "אבל לא תמיד מתקנים. במסלול הליוסינכרוני, נעול וקפוא, הפחיסות עושה בחינם את מה שהמשימה צריכה.",
+   "say": "But you don't always correct. In sun-synchronous, repeat ground track and frozen orbits, the oblateness does for free what the mission needs.",
+   "voice": [
+    0.15,
+    9.508
+   ],
+   "cues": [
+    1.392,
+    2.634,
+    7.188
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 125.292,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 125.892,
+   "d": 12.142,
+   "cap": "כך נראים החיים של לוויין צילום אחד. הוא משוגר לנטייה של כ-98°, והפחיסות מסובבת את המישור שלו יחד עם השמש.",
+   "say": "This is the life of one imaging satellite. It is launched to an inclination of about ninety-eight degrees, and the oblateness turns its plane together with the Sun.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    8.43
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 138.034,
+   "d": 8.416,
+   "cap": "הגובה שלו נעול, והמסלול שלו קפוא: אקסצנטריות של כאלפית ופריגיאה מעל הצפון.",
+   "say": "Its altitude is locked, and its orbit frozen: an eccentricity of about a thousandth, and perigee over the north.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.392,
+    3.048
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 146.45,
+   "d": 11.614,
+   "cap": "פעימות קטנות ותכופות מחזירות את הגובה שהגרר לקח, ומדי פעם מתקנים גם את הנטייה, בגלל השמש והירח.",
+   "say": "Small, frequent burns give back the altitude that drag took, and now and then the inclination is corrected too, because of the Sun and the Moon.",
+   "voice": [
+    0.15,
+    11.064
+   ],
+   "cues": [
+    0.978,
+    2.634,
+    6.36
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 158.064,
+   "d": 11.314,
+   "cap": "ובסוף החיים: פעימת בלימה אחת מורידה את הפריגיאה, מרוקנים את הדלק ומנתקים את הסוללות, והגרר משלים את העבודה.",
+   "say": "And at the end of its life: one braking burn lowers the perigee, the fuel is emptied and the batteries disconnected, and drag finishes the job.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    3.462,
+    6.774,
+    9.258
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 169.378,
+   "d": 6.346,
+   "cap": "מסלול אינו מסילה שמניחים פעם אחת. הוא מצב שמחזיקים.",
+   "say": "An orbit is not a rail laid once. It is a state you hold.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    2.22,
+    4.704
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 175.724,
+   "d": 10.258,
+   "cap": "נלחמים בהפרעות שמזיקות, רותמים את ההפרעות שעוזרות, ומשאירים מספיק דלק כדי לפנות את המקום בסוף.",
+   "say": "You fight the perturbations that harm, harness the ones that help, and keep enough fuel to clear the place at the end.",
+   "voice": [
+    0.15,
+    9.708
+   ],
+   "cues": [
+    0.564,
+    2.634,
+    5.118
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 185.982,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e3",
+   "t": 186.582,
+   "d": 12.97,
+   "cap": "ועכשיו תורכם. לוויין צילום קטן, חמש שנים, בגובה של כ-590 ק״מ: תמיד באותה שעה מקומית, מאותה זווית ומאותו גובה.",
+   "say": "Now it's your turn. A small imaging satellite, five years, at about five hundred ninety kilometers: always at the same local time, from the same angle and the same altitude.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    8.43
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 199.552,
+   "d": 13.47,
+   "cap": "כתבו לו תוכנית חיים: איזו נטייה ואיזו צורה, באילו הפרעות תשתמשו ובאילו תילחמו, כמה Δv לשריין, ומה יקרה בסוף.",
+   "say": "Write it a life plan: which inclination and which shape, which perturbations you'll use and which you'll fight, how much delta-v to set aside, and what happens at the end.",
+   "voice": [
+    0.15,
+    12.92
+   ],
+   "cues": [
+    2.634,
+    4.704,
+    8.43,
+    12.156
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 213.022,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 213.622,
+   "d": 9.658,
+   "cap": "ועוד דבר אחד. בכל הפרק אמרנו: פעימה קדימה, פריגיאה מעל הצפון, מעבר ב-10:30.",
+   "say": "And one more thing. All through the chapter we said: a burn forward, perigee over the north, a crossing at ten thirty.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    5.118,
+    6.774,
+    8.43
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 223.28,
+   "d": 9.244,
+   "cap": "אבל קדימה ביחס למה? 10:30 לפי איזה שעון? ואיך הלוויין יודע לאן המנוע שלו פונה?",
+   "say": "But forward relative to what? Ten thirty by which clock? And how does the satellite know where its engine is pointing?",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    7.602
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 232.524,
+   "d": 13.328,
+   "cap": "אז איך הלוויין יודע מה השעה, איפה הוא ולאן הוא מסתכל? זה הפרק הבא: זמן, מערכות צירים והכוונת הלוויין.",
+   "say": "So how does a satellite know what time it is, where it is and where it is looking? That's the next chapter: time, reference frames and attitude.",
+   "voice": [
+    0.15,
+    12.778
+   ],
+   "cues": [
+    3.048,
+    4.29,
+    7.188,
+    8.43
+   ]
+  },
+  {
+   "id": "END",
+   "t": 245.852,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

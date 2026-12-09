@@ -1,0 +1,460 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 266.098,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 10.372,
+   "cap": "סיכום קצר של הנושא הראשון: איפה הלוויין נמצא ביחס לקרקע, ואיזה קו הוא משרטט עליה?",
+   "say": "A short summary of the first topic: where is the satellite relative to the ground, and what line does it draw on it?",
+   "voice": [
+    0.15,
+    9.822
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 11.372,
+   "d": 8.416,
+   "cap": "מכל לוויין יוצא כיוון אחד שלא משתנה: ישר למטה, אל מרכז כדור הארץ. זה הנדיר.",
+   "say": "Every satellite has one direction that never changes: straight down, toward the center of the Earth. That's the nadir.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.462,
+    7.602
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 19.788,
+   "d": 9.658,
+   "cap": "המקום שבו הנדיר פוגש את הקרקע הוא נקודת תת-הלוויין. כשאומרים שלוויין נמצא מעל קפריסין, מתכוונים לנקודה הזאת.",
+   "say": "Where the nadir meets the ground is the sub-satellite point. When we say a satellite is over Cyprus, we mean that point.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.462,
+    7.188
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.446,
+   "d": 8.416,
+   "cap": "הכיוון השני שייך למי שעומד על הקרקע: ישר למעלה, הרחק ממרכז כדור הארץ. זה הזניט.",
+   "say": "The second direction belongs to someone on the ground: straight up, away from the Earth's center. That's the zenith.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.876,
+    7.602
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 37.862,
+   "d": 9.958,
+   "cap": "לכל צופה זניט משלו. רק כשהוא עומד בדיוק בנקודת תת-הלוויין, הזניט שלו עובר דרך הלוויין.",
+   "say": "Every observer has their own zenith. Only when you stand exactly at the sub-satellite point does your zenith pass through the satellite.",
+   "voice": [
+    0.15,
+    9.408
+   ],
+   "cues": [
+    1.806,
+    2.634
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 47.82,
+   "d": 9.244,
+   "cap": "ולוויין לא חייב להסתכל ישר למטה. הזווית בין כיוון ההסתכלות שלו לבין הנדיר נקראת זווית מהנדיר.",
+   "say": "A satellite doesn't have to look straight down. The angle between its viewing direction and the nadir is the off-nadir angle.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.876
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 57.064,
+   "d": 10.072,
+   "cap": "מגובה 786 ק״מ, זווית של 25 מעלות מרחיקה את המבט 372 ק״מ מנקודת תת-הלוויין.",
+   "say": "From seven hundred eighty-six kilometers up, an angle of twenty-five degrees moves the view three hundred seventy-two kilometers away from the sub-satellite point.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.048,
+    4.704
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 67.136,
+   "d": 6.332,
+   "cap": "כך לוויין מצלם גם מקומות שהוא לא עובר בדיוק מעליהם.",
+   "say": "That's how a satellite can photograph even places it doesn't pass directly over.",
+   "voice": [
+    0.15,
+    5.782
+   ],
+   "cues": []
+  },
+  {
+   "id": "T1",
+   "t": 73.468,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 74.068,
+   "d": 6.346,
+   "cap": "כדי לומר איפה הנקודה הזאת נמצאת, צריך כתובת של שני מספרים.",
+   "say": "To say where this point is, you need an address made of two numbers.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    3.876
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 80.414,
+   "d": 8.416,
+   "cap": "קו רוחב: כמה צפונה או דרומה מקו המשווה. קו אורך: כמה מזרחה או מערבה מקו גריניץ׳.",
+   "say": "Latitude: how far north or south of the equator. Longitude: how far east or west of the Greenwich meridian.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.15,
+    3.876
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 88.83,
+   "d": 4.69,
+   "cap": "תל אביב, למשל: 32 מעלות צפון, 35 מעלות מזרח.",
+   "say": "Tel Aviv, for example: thirty-two degrees north, thirty-five degrees east.",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": [
+    1.806,
+    3.048
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 93.52,
+   "d": 12.128,
+   "cap": "על הכדור, קווי האורך מתכנסים ונפגשים בקטבים. המפה השטוחה מציירת אותם מקבילים, ולכן היא מותחת לרוחב כל מה שקרוב לקטבים.",
+   "say": "On the globe, the lines of longitude converge and meet at the poles. The flat map draws them parallel, so it stretches everything near the poles sideways.",
+   "voice": [
+    0.15,
+    11.578
+   ],
+   "cues": [
+    3.048,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 105.648,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 106.248,
+   "d": 8.002,
+   "cap": "הלוויין נע, ונקודת תת-הלוויין נעה איתו על הקרקע. הקו שהיא משרטטת הוא עקבת הקרקע.",
+   "say": "The satellite moves, and the sub-satellite point travels with it. The line it draws is the ground track.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    3.048,
+    6.774
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 114.25,
+   "d": 10.9,
+   "cap": "איך הוא נראה? נעצור לרגע את כדור הארץ. על הכדור, העקבה היא עיגול אחד, נטוי ביחס לקו המשווה.",
+   "say": "What does it look like? Let's stop the Earth for a moment. On the globe, the track is one circle, tilted relative to the equator.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    2.634,
+    8.016
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 125.15,
+   "d": 7.988,
+   "cap": "עכשיו פורשים את הכדור למפה שטוחה. אותו עיגול בדיוק נראה עליה כמו גל.",
+   "say": "Now unroll the globe into a flat map. The very same circle now looks like a wave.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    0.564,
+    6.774
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 133.138,
+   "d": 9.658,
+   "cap": "הלוויין לא מזגזג. החצי של העיגול שמצפון לקו המשווה הפך לגבעה, והחצי שמדרום לו הפך לעמק.",
+   "say": "The satellite doesn't zigzag. The half of the circle north of the equator became a hill, and the southern half a valley.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    2.22,
+    7.602
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 142.796,
+   "d": 9.644,
+   "cap": "בשיא הגבעה הלוויין נמצא בנקודה הצפונית ביותר שלו, ושם הוא נע לרגע בדיוק מזרחה.",
+   "say": "At the top of the hill, the satellite is at its northernmost point, and for a moment it moves due east.",
+   "voice": [
+    0.15,
+    9.094
+   ],
+   "cues": [
+    0.15,
+    8.43
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 152.44,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 153.04,
+   "d": 8.416,
+   "cap": "מה קובע כמה גבוה הגל מטפס? הנטייה: הזווית בין מישור המסלול למישור קו המשווה.",
+   "say": "What sets how high the wave climbs? The inclination: the angle between the orbital plane and the equatorial plane.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.462
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 161.456,
+   "d": 7.174,
+   "cap": "הנטייה היא גם קו הרוחב הגבוה ביותר שהעקבה מגיעה אליו, בצפון ובדרום. לא מעבר לו.",
+   "say": "The inclination is also the highest latitude the track reaches, north and south. Not beyond it.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    2.22,
+    5.532
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 168.63,
+   "d": 11.314,
+   "cap": "תחנת החלל, בנטייה של 51.6 מעלות, עוברת רק מעל מה שבין 51.6 צפון ל-51.6 דרום.",
+   "say": "The space station, at an inclination of fifty-one point six degrees, passes only over what lies between fifty-one point six north and fifty-one point six south.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    5.118
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 179.944,
+   "d": 6.646,
+   "cap": "לונדון נמצאת בדיוק על שפת הרצועה. אוסלו כבר מחוץ לה.",
+   "say": "London sits right on the edge of the band. Oslo is already outside it.",
+   "voice": [
+    0.15,
+    6.096
+   ],
+   "cues": [
+    0.15,
+    3.876
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 186.59,
+   "d": 11.728,
+   "cap": "בנטייה אפס העקבה היא קו ישר על קו המשווה. בנטייה 90, מסלול קוטבי, היא עוברת מעל כל קו רוחב, מקוטב לקוטב.",
+   "say": "At inclination zero, the track is a straight line along the equator. At inclination ninety, a polar orbit, it passes over every latitude, from pole to pole.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    0.978,
+    5.946
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 198.318,
+   "d": 8.83,
+   "cap": "ומעל 90 הרצועה שוב מצטמצמת, והלוויין נע מערבה, נגד הסיבוב של כדור הארץ. זה מסלול נסוג.",
+   "say": "And above ninety, the band narrows again, and the satellite moves west, against the Earth's rotation. That's a retrograde orbit.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    2.22,
+    4.704,
+    7.602
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 207.148,
+   "d": 7.674,
+   "cap": "בנטייה 120 הוא מגיע רק עד קו רוחב 60: 180 פחות הנטייה.",
+   "say": "At inclination one hundred twenty, it reaches only latitude sixty: one hundred eighty minus the inclination.",
+   "voice": [
+    0.15,
+    7.124
+   ],
+   "cues": [
+    3.876
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 214.822,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 215.422,
+   "d": 3.862,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.15,
+    3.312
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 219.284,
+   "d": 10.486,
+   "cap": "הנדיר יוצא מהלוויין ישר למטה, ופוגש את הקרקע בנקודת תת-הלוויין. הזניט יוצא מהצופה ישר למעלה.",
+   "say": "The nadir goes straight down from the satellite, and meets the ground at the sub-satellite point. The zenith goes straight up from the observer.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 229.77,
+   "d": 10.072,
+   "cap": "עקבת הקרקע היא הקו שנקודת תת-הלוויין משרטטת: עיגול נטוי על הכדור, וגל על מפה שטוחה.",
+   "say": "The ground track is the line the sub-satellite point draws: a tilted circle on the globe, and a wave on a flat map.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 239.842,
+   "d": 9.644,
+   "cap": "והנטייה קובעת עד איזה קו רוחב העקבה מגיעה. במסלול נסוג: 180 מעלות פחות הנטייה.",
+   "say": "And the inclination sets the highest latitude the track reaches. In a retrograde orbit: one hundred eighty degrees minus the inclination.",
+   "voice": [
+    0.15,
+    9.094
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 249.486,
+   "d": 15.812,
+   "cap": "אבל עצרנו את כדור הארץ, ולכן העקבה חזרה על עצמה בכל הקפה. מה קורה כשמשחררים אותו? זה הנושא הבא: סיבוב כדור הארץ והזזת העקבה.",
+   "say": "But we stopped the Earth, so the track repeated itself on every lap. What happens when we let it go? That's the next topic: the Earth's rotation and the shift of the track.",
+   "voice": [
+    0.15,
+    15.262
+   ],
+   "cues": [
+    5.532,
+    9.258
+   ]
+  },
+  {
+   "id": "END",
+   "t": 265.298,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

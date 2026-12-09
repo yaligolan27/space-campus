@@ -1,0 +1,486 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 240.358,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.474,
+   "cap": "סיכום קצר של הנושא הראשון: מה קונים בגובה, ומה משלמים עליו?",
+   "say": "A short summary of the first topic: what does altitude buy, and what does it cost?",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 8.474,
+   "d": 7.588,
+   "cap": "תכנון של מסלול לא מתחיל במסלול. הוא מתחיל במשימה, ובארבע שאלות עליה.",
+   "say": "Orbit design doesn't start with the orbit. It starts with the mission, and four questions about it.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    4.704,
+    5.532
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 16.062,
+   "d": 5.518,
+   "cap": "מה צריך לראות? באיזה פירוט? כל כמה זמן? ומאיפה?",
+   "say": "What must it see? In how much detail? How often? And where?",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": [
+    1.392,
+    3.048,
+    3.876,
+    4.704
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 21.58,
+   "d": 7.06,
+   "cap": "התשובות הן דרישות המשימה, וההחלטה הראשונה שנגזרת מהן היא הגובה.",
+   "say": "The answers are the mission requirements, and the first decision they lead to is altitude.",
+   "voice": [
+    0.15,
+    6.51
+   ],
+   "cues": [
+    2.22,
+    5.946
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 28.64,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 29.24,
+   "d": 5.104,
+   "cap": "נניח את כל המסלולים המעגליים על סרגל אחד, בקנה מידה.",
+   "say": "Let's lay all the circular orbits on one ruler, to scale.",
+   "voice": [
+    0.15,
+    4.554
+   ],
+   "cues": [
+    3.462
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 34.344,
+   "d": 11.728,
+   "cap": "רוב הלוויינים נמצאים ברצועה דקה, עד 2,000 ק״מ מעל הקרקע. אילו כדור הארץ היה כדורסל, עובי הרצועה היה ארבעה סנטימטרים.",
+   "say": "Most satellites fly in a thin shell, within two thousand kilometers of the ground. If the Earth were a basketball, that shell would be four centimeters thick.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    2.22,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 46.072,
+   "d": 7.174,
+   "cap": "הגובה הגאוסטציונרי, 35,786 ק״מ, רחוק הרבה יותר: 67 סנטימטרים מהכדורסל.",
+   "say": "Geostationary altitude, thirty-five thousand seven hundred eighty-six kilometers, is much farther: sixty-seven centimeters from the basketball.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.978,
+    4.704
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 53.246,
+   "d": 12.856,
+   "cap": "וככל שעולים, ההקפה מתארכת: 93 דקות בגובה של תחנת החלל, כמעט 12 שעות אצל לווייני הניווט, וכמעט יממה בגובה הגאוסטציונרי.",
+   "say": "And the higher you go, the longer the lap: ninety-three minutes at the space station's altitude, almost twelve hours for navigation satellites, and almost a day at geostationary altitude.",
+   "voice": [
+    0.15,
+    12.306
+   ],
+   "cues": [
+    3.876,
+    7.188,
+    10.5
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 66.102,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 66.702,
+   "d": 7.174,
+   "cap": "מה הגובה נותן? קודם כול שטח כיסוי: האזור שממנו רואים את הלוויין מעל האופק.",
+   "say": "What does altitude give? First, a footprint: the area that sees the satellite above the horizon.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.392,
+    2.634
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 73.876,
+   "d": 7.588,
+   "cap": "מגובה 420 ק״מ, הגובה של תחנת החלל, רואים רק 3% מכדור הארץ.",
+   "say": "From four hundred twenty kilometers, the space station's altitude, you see only three percent of the Earth.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    2.634,
+    5.118
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 81.464,
+   "d": 7.174,
+   "cap": "מגובה 20,200 ק״מ רואים כבר 38%, ומהגובה הגאוסטציונרי 42%.",
+   "say": "From twenty thousand two hundred kilometers you already see thirty-eight percent, and from geostationary altitude, forty-two.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.564,
+    5.532
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 88.638,
+   "d": 8.002,
+   "cap": "ולא יותר: קו הראייה משיק לכדור, ורק ממרחק אינסופי היה מגיע לחצי.",
+   "say": "And no more: the sight line is tangent to the Earth, and reaches half only from infinitely far.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    3.048,
+    6.774
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 96.64,
+   "d": 5.404,
+   "cap": "גם מהירח רואים רק 49%: אף פעם לא חצי.",
+   "say": "Even from the Moon you see only forty-nine percent: never half.",
+   "voice": [
+    0.15,
+    4.854
+   ],
+   "cues": [
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 102.044,
+   "d": 10.9,
+   "cap": "הגובה נותן גם זמן: לוויין נמוך חולף מעל אתר בתוך כעשר דקות, ולוויין גבוה נשאר מעל האופק שעות.",
+   "say": "Altitude also gives time: a low satellite passes over a site in about ten minutes, and a high one stays above the horizon for hours.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.392,
+    5.946,
+    10.086
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 112.944,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 113.544,
+   "d": 8.002,
+   "cap": "אז למה לא לשים את כולם למעלה? כי לגובה יש מחיר, והמחיר הוא מרחק.",
+   "say": "So why not put them all up high? Because altitude has a price, and the price is distance.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.634,
+    5.118,
+    7.188
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 121.546,
+   "d": 9.244,
+   "cap": "מגובה 500 ק״מ אפשר לספור מכוניות במגרש חניה. מהגובה הגאוסטציונרי, מטוס נוסעים שלם הוא פיקסל אחד.",
+   "say": "From five hundred kilometers you can count cars in a parking lot. From geostationary altitude, a whole airliner is one pixel.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.048,
+    8.016
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 130.79,
+   "d": 10.072,
+   "cap": "החוק: מרחק גדול פי עשרה פירושו פרטים גסים פי עשרה, אות חלש פי מאה, והשהיה ארוכה פי עשרה.",
+   "say": "The rule: ten times the distance means detail ten times coarser, a signal a hundred times weaker, and a delay ten times longer.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.048,
+    5.118,
+    8.016
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 140.862,
+   "d": 8.83,
+   "cap": "מגובה 550 ק״מ האות מגיע אחרי פחות מ-2 אלפיות שנייה. מהגובה הגאוסטציונרי, אחרי 119.",
+   "say": "From five hundred fifty kilometers, the signal arrives in less than two milliseconds. From geostationary altitude, in a hundred nineteen.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.876,
+    7.602
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 149.692,
+   "d": 10.472,
+   "cap": "מצלמה גדולה ואנטנה גדולה מקזזות את שני הראשונים. את ההשהיה אי אפשר לקזז: מהירות האור היא גבול.",
+   "say": "A bigger camera and a bigger antenna offset the first two. The delay can't be offset: the speed of light is a limit.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    3.048,
+    5.118,
+    8.016
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 160.164,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 160.764,
+   "d": 4.69,
+   "cap": "לפי הפשרה הזאת מחלקים את הסרגל לארבע משפחות.",
+   "say": "By this trade-off, the ruler is divided into four families.",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": [
+    3.462
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 165.454,
+   "d": 8.416,
+   "cap": "מסלול נמוך, LEO: עד 2,000 ק״מ. כאן תחנת החלל, לווייני הצילום ורשתות האינטרנט.",
+   "say": "Low Earth orbit, LEO: up to two thousand kilometers. Home to the space station, imaging satellites and internet networks.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.15,
+    5.118,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 173.87,
+   "d": 6.76,
+   "cap": "מסלול בינוני, MEO: מעליו, ועד הגובה הגאוסטציונרי. כאן לווייני הניווט.",
+   "say": "Medium Earth orbit, MEO: above that, up to geostationary altitude. Home to the navigation satellites.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.15,
+    5.532
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 180.63,
+   "d": 5.932,
+   "cap": "מסלול גאוסטציונרי, GEO: לא אזור, אלא מעגל אחד מעל קו המשווה.",
+   "say": "Geostationary orbit, GEO: not a zone, but a single circle above the equator.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    0.15,
+    3.876
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 186.562,
+   "d": 9.744,
+   "cap": "ומסלול אליפטי גבוה, HEO: מוגדר לפי צורה, לא לפי גובה. אליפסה שחוצה את כל האזורים, פעמיים בכל הקפה.",
+   "say": "And highly elliptical orbit, HEO: defined by shape, not by altitude. An ellipse that crosses all the zones, twice every lap.",
+   "voice": [
+    0.15,
+    9.194
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    5.946
+   ]
+  },
+  {
+   "id": "e6",
+   "t": 196.306,
+   "d": 3.862,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.15,
+    3.312
+   ],
+   "cues": []
+  },
+  {
+   "id": "e7",
+   "t": 200.168,
+   "d": 8.83,
+   "cap": "הגובה הוא עסקה. למעלה: שטח כיסוי גדול וזמן ארוך. למטה: פירוט, אות חזק והשהיה קצרה.",
+   "say": "Altitude is a deal. Up high: a large footprint and a long time. Down low: detail, strong signal, short delay.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    5.532
+   ]
+  },
+  {
+   "id": "e8",
+   "t": 208.998,
+   "d": 10.486,
+   "cap": "לוויין רואה תמיד פחות מחצי כדור. ומרחק גדול פי עשרה: פרטים גסים פי עשרה, ואות חלש פי מאה.",
+   "say": "A satellite always sees less than half the globe. Ten times the distance: detail ten times coarser, and a signal a hundred times weaker.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.634,
+    8.016
+   ]
+  },
+  {
+   "id": "e9",
+   "t": 219.484,
+   "d": 6.746,
+   "cap": "שלוש משפחות לפי גובה: נמוך, בינוני וגאוסטציונרי. ואחת לפי צורה: אליפטי גבוה.",
+   "say": "Three families by altitude: low, medium and geostationary. And one by shape: highly elliptical.",
+   "voice": [
+    0.15,
+    6.196
+   ],
+   "cues": [
+    1.806,
+    4.704
+   ]
+  },
+  {
+   "id": "e10",
+   "t": 226.23,
+   "d": 13.328,
+   "cap": "מסלול נמוך ובינוני הם טווחים של אלפי קילומטרים. מסלול גאוסטציונרי הוא מספר אחד, מדויק עד הקילומטר. מה מיוחד בו? זה הנושא הבא.",
+   "say": "Low and medium orbits are ranges, thousands of kilometers wide. Geostationary orbit is one number, exact to the kilometer. What's special about it? That's the next topic.",
+   "voice": [
+    0.15,
+    12.778
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    8.43,
+    10.5
+   ]
+  },
+  {
+   "id": "END",
+   "t": 239.558,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Records the narration takes of a video with a Microsoft neural voice (Edge read-aloud, free) and saves, per take,
+<takes>/<lang>/<TAKE>.mp3 and <TAKE>.words.json (the voice's own word boundaries: the timing of the input text, not a
+check of what was said; the speech-to-text check writes <TAKE>.json).
+
+  record_edge.py <lang> <takes dir> --video <name> [--voice en-US-AndrewNeural] [--rate +0%] [--only A,B]
+
+Needs the edge-tts package. Behind a proxy: HTTPS_PROXY is used, and SSL_CERT_FILE must point to its CA bundle.
+"""
+import asyncio, importlib, json, os, sys
+from pathlib import Path
+
+import edge_tts
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+VIDEO = sys.argv[sys.argv.index("--video") + 1]
+VOICE = sys.argv[sys.argv.index("--voice") + 1] if "--voice" in sys.argv else "en-US-AndrewNeural"
+RATE = sys.argv[sys.argv.index("--rate") + 1] if "--rate" in sys.argv else "+0%"
+ONLY = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+m = importlib.import_module(VIDEO + "_script")
+lang, out = sys.argv[1], Path(sys.argv[2]) / sys.argv[1]
+out.mkdir(parents=True, exist_ok=True)
+
+
+async def take(name):
+    text = m.take_text(name, lang)
+    c = edge_tts.Communicate(text, VOICE, rate=RATE, proxy=os.environ.get("HTTPS_PROXY"), boundary="WordBoundary")
+    audio, words = bytearray(), []
+    async for ch in c.stream():
+        if ch["type"] == "audio": audio += ch["data"]
+        elif ch["type"] == "WordBoundary":
+            s = ch["offset"] / 1e7
+            words.append({"text": ch["text"], "type": "word", "start": round(s, 3), "end": round(s + ch["duration"] / 1e7, 3)})
+    (out / f"{name}.mp3").write_bytes(bytes(audio))
+    (out / f"{name}.words.json").write_text(json.dumps({"words": words}, ensure_ascii=False), encoding="utf-8")
+    print(f"{VIDEO} {lang} {name}: {len(text)} chars, {len(words)} words, {words[-1]['end'] if words else 0:.1f} s")
+
+
+for name in m.TAKES[lang]:
+    if ONLY and name not in ONLY: continue
+    for attempt in range(4):
+        try:
+            asyncio.run(take(name)); break
+        except Exception as e:
+            print(f"  retry {name}: {e}"); import time; time.sleep(3 * (attempt + 1))
+    else:
+        sys.exit(f"take {name} failed")

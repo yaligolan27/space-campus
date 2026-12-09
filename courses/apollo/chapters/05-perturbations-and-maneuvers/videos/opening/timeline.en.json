@@ -1,0 +1,444 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 231.578,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.2,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.2,
+   "d": 8.716,
+   "cap": "בפברואר 2022 שוגרו 49 לוויינים למסלול נמוך מאוד, כ-210 ק״מ מעל הקרקע.",
+   "say": "In February twenty twenty-two, forty-nine satellites were launched to a very low orbit, about two hundred ten kilometers up.",
+   "voice": [
+    0.15,
+    8.166
+   ],
+   "cues": [
+    1.806,
+    5.946
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 9.916,
+   "d": 8.416,
+   "cap": "יום אחרי השיגור פגעה בכדור הארץ סערה מהשמש. האוויר הדליל שבגובה הזה התחמם והתנפח.",
+   "say": "A day later, a storm from the Sun hit the Earth. The thin air up there heated and swelled.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.806,
+    6.774
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.332,
+   "d": 9.658,
+   "cap": "ההתנגדות שהלוויינים הרגישו קפצה בעשרות אחוזים. 38 מהם לא הצליחו לטפס משם, ונשרפו באטמוספרה בתוך ימים.",
+   "say": "The drag on the satellites jumped by tens of percent. Thirty-eight couldn't climb out, and burned up in the atmosphere within days.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    2.22,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 27.99,
+   "d": 7.974,
+   "cap": "אף אחד לא ירה עליהם, ושום דבר לא התקלקל בהם. המסלול שלהם פשוט לא נשאר כמו שתכננו אותו.",
+   "say": "Nobody shot at them, and nothing on board broke. Their orbit just didn't stay as planned.",
+   "voice": [
+    0.15,
+    7.424
+   ],
+   "cues": [
+    0.564,
+    3.462,
+    4.29
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 35.964,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 36.564,
+   "d": 8.83,
+   "cap": "עד עכשיו ציירנו מסלול כמו מסילה: שישה מספרים, אליפסה אחת, ולוויין שחוזר עליה לנצח.",
+   "say": "So far we've drawn an orbit as a rail: six numbers, one ellipse, and a satellite that repeats it forever.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.462,
+    3.876,
+    5.118,
+    7.188
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 45.394,
+   "d": 11.314,
+   "cap": "זה נכון רק אם כדור הארץ הוא כדור מושלם, אם אין סביבו טיפת אוויר, ואם אין בשמיים שמש וירח.",
+   "say": "That holds only if the Earth is a perfect sphere, with not a wisp of air around it, and no Sun or Moon in the sky.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    3.876,
+    6.36,
+    8.43
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 56.708,
+   "d": 11.314,
+   "cap": "במציאות שום דבר מזה לא מתקיים. כדור הארץ פחוס, האטמוספרה מגיעה הרבה יותר גבוה ממה שנדמה, והירח והשמש מושכים גם הם.",
+   "say": "In reality none of that holds. The Earth is flattened, the atmosphere reaches far higher than it seems, and the Moon and the Sun pull too.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    3.876,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 68.022,
+   "d": 8.502,
+   "cap": "כל אחד מהם משנה את המסלול קצת, כל הזמן. וקצת, כל הזמן, מצטבר.",
+   "say": "Each one changes the orbit a little, all the time. And a little, all the time, adds up.",
+   "voice": [
+    0.15,
+    7.952
+   ],
+   "cues": [
+    2.634,
+    6.774
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 76.524,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 77.124,
+   "d": 9.658,
+   "cap": "הנה שלוש דוגמאות. תחנת החלל, 420 ק״מ מעלינו, מאבדת כ-70 מטר של גובה בכל יום: שני קילומטרים בחודש.",
+   "say": "Three examples. The space station, four hundred twenty kilometers up, loses about seventy meters of altitude a day: two kilometers a month.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    4.29,
+    7.602
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 86.782,
+   "d": 8.416,
+   "cap": "וזה לא הכול: מישור המסלול שלה מסתובב כ-5° בכל יום, ומשלים סיבוב שלם ב-73 ימים.",
+   "say": "And that's not all: its orbit plane turns about five degrees a day, a full turn in seventy-three days.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.876,
+    5.946
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 95.198,
+   "d": 9.244,
+   "cap": "ולוויין תקשורת גאוסטציונרי, זה שהצלחת על הגג פונה אליו, שורף דלק בכל שנה רק כדי להישאר במקום.",
+   "say": "And a geostationary communications satellite, the one your rooftop dish points at, burns fuel every year just to stay in place.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 104.442,
+   "d": 7.146,
+   "cap": "מי מזיז את המסלולים האלה? וכמה עולה להחזיר אותם למקום?",
+   "say": "Who is moving these orbits? And what does it cost to put them back?",
+   "voice": [
+    0.15,
+    6.596
+   ],
+   "cues": [
+    0.15,
+    2.634
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 111.588,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 112.188,
+   "d": 3.448,
+   "cap": "לכוחות הקטנים האלה קוראים הפרעות מסלול.",
+   "say": "These small forces are called orbital perturbations.",
+   "voice": [
+    0.15,
+    2.898
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 115.636,
+   "d": 8.002,
+   "cap": "בפרק הזה נעבור עליהן אחת אחת: מה כל אחת עושה למסלול, כמה מהר, ובאיזה גובה היא חשובה.",
+   "say": "We'll take them one by one: what each does to the orbit, how fast, and at which altitude.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    3.462,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 123.638,
+   "d": 4.69,
+   "cap": "נשאל שש שאלות. הראשונה: מי מסובב את מישור המסלול?",
+   "say": "We'll ask six questions. First: who turns the orbit's plane?",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": [
+    1.806
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 128.328,
+   "d": 5.518,
+   "cap": "מה עוד משתנה במסלול, ומי אחראי לזה בכל גובה?",
+   "say": "What else changes in the orbit, and who's responsible at each altitude?",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": []
+  },
+  {
+   "id": "d5",
+   "t": 133.846,
+   "d": 5.518,
+   "cap": "למה לוויין נמוך מאבד גובה, ומתי הוא נופל?",
+   "say": "Why does a low satellite lose altitude, and when does it fall?",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": []
+  },
+  {
+   "id": "d6",
+   "t": 139.364,
+   "d": 6.76,
+   "cap": "איך מעבירים לוויין ממסלול למסלול, וכמה זה עולה?",
+   "say": "How do you move a satellite from orbit to orbit, and what does it cost?",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": []
+  },
+  {
+   "id": "d7",
+   "t": 146.124,
+   "d": 7.588,
+   "cap": "כמה דלק צריך כדי להישאר במקום, ומה עושים כשהוא נגמר?",
+   "say": "How much fuel does staying in place take, and what do you do when it runs out?",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": []
+  },
+  {
+   "id": "d8",
+   "t": 153.712,
+   "d": 6.846,
+   "cap": "והאחרונה הופכת את הסיפור: איך גורמים להפרעות לעבוד בשבילנו?",
+   "say": "The last turns the story around: how do you make perturbations work for you?",
+   "voice": [
+    0.15,
+    6.296
+   ],
+   "cues": [
+    2.22
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 160.558,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 161.158,
+   "d": 11.728,
+   "cap": "בסוף הפרק תדעו לחשב בכמה מעלות ביום מסתובב מישור של מסלול, ולהעריך כמה זמן לוויין נמוך יישאר למעלה.",
+   "say": "By the end you'll be able to work out how many degrees a day an orbit's plane turns, and estimate how long a low satellite stays up.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    4.704,
+    8.844
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 172.886,
+   "d": 8.002,
+   "cap": "תדעו לתכנן מעבר בין שני מסלולים, ולהסביר למה שינוי קטן בנטייה יקר כל כך.",
+   "say": "You'll plan a transfer between two orbits, and explain why a small change of inclination costs so much.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.392,
+    5.946
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 180.888,
+   "d": 10.9,
+   "cap": "תדעו לומר מה נדרש מלוויין בסוף חייו, ואיך בוחרים מסלול שההפרעות שומרות עליו.",
+   "say": "You'll know what is required of a satellite at the end of its life, and how to choose an orbit the perturbations keep for you.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    5.532,
+    9.258
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 191.788,
+   "d": 8.416,
+   "cap": "ובסוף תכתבו תוכנית חיים ללוויין אחד: מהמסלול הראשון ועד הפינוי.",
+   "say": "And at the end you'll write a life plan for one satellite: from its first orbit to its disposal.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    7.602
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 200.204,
+   "d": 8.83,
+   "cap": "הכול נשען על מה שכבר למדתם: מהירות מסלולית, ששת האלמנטים, עקבת קרקע, והמסלולים של הפרק הקודם.",
+   "say": "It all rests on what you already know: orbital velocity, the six elements, the ground track, and last chapter's orbits.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.876,
+    4.704,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "e6",
+   "t": 209.034,
+   "d": 9.658,
+   "cap": "הנוסחאות של ספר הקורס מופיעות עם דוגמה פתורה, והחישובים הכבדים מחכים בצד, למי שרוצה.",
+   "say": "The course book's formulas come with a worked example, and the heavier math waits on the side, for those who want it.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.392,
+    4.704
+   ]
+  },
+  {
+   "id": "e7",
+   "t": 218.692,
+   "d": 12.086,
+   "cap": "מתחילים מחוב ישן: מי מסובב את המישור של תחנת החלל? התשובה נמצאת בצורה של כדור הארץ.",
+   "say": "We start with an old debt: who turns the plane of the space station's orbit? The answer is in the shape of the Earth.",
+   "voice": [
+    0.15,
+    11.536
+   ],
+   "cues": [
+    3.048,
+    8.43
+   ]
+  },
+  {
+   "id": "END",
+   "t": 230.778,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

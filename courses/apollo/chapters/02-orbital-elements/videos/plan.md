@@ -899,3 +899,122 @@ The 112 forms are 76 different words (the rest are the same words with a prefix,
 
 19. `make_doc.py` was not run: it needs the page of each video. `CHECKS`, `TAKES` and `COST` in the docs modules are empty until the takes are recorded.
 20. `STT_SAME` is empty in all seven modules until the first transcription.
+
+## 8. English version
+
+The English narration is recorded first (Microsoft neural voice en-US-AndrewNeural, with Hebrew captions); the Hebrew narration is recorded later on the same pictures. Every narrated row of the seven modules has an `en` text next to `he`, and `cues.en` holds the same number of cue words as `cues.he`, in the same order: cue k is the same picture change in both languages. `TAKES["en"]` groups the rows exactly as `TAKES["he"]`. Nothing in the Hebrew (text, `say`, cues, `hold`, `dur`, `MARKED`) was changed. `spoken(rid, lang)` in the seven modules now returns the `en` text for English (it used to accept Hebrew only).
+
+### 8.1 Length (estimates of `build_timeline.py --estimate`)
+
+| Video | English words | English estimate | Hebrew estimate | Ratio |
+|---|---|---|---|---|
+| `ch02_opening` | 500 | 3:56 | 3:27 | 1.14 |
+| `ch02_t1` | 577 | 4:26 | 3:51 | 1.15 |
+| `ch02_t2` | 475 | 3:41 | 3:19 | 1.11 |
+| `ch02_t3` | 470 | 3:38 | 3:12 | 1.13 |
+| `ch02_t4` | 478 | 3:41 | 3:09 | 1.17 |
+| `ch02_t5` | 555 | 4:14 | 3:44 | 1.13 |
+| `ch02_summary` | 492 | 3:50 | 3:23 | 1.13 |
+
+No row and no fact was dropped. The English is 1.28 to 1.36 times the Hebrew in words, as in chapter 1.
+
+### 8.2 Titles and fixed phrases
+
+| Hebrew | English |
+|---|---|
+| סרטון פתיחה: שישה מספרים | Opening video: six numbers |
+| סיכום נושא 1: האליפסה | Topic 1 summary: the ellipse |
+| סיכום נושא 2: חוקי קפלר | Topic 2 summary: Kepler's laws |
+| סיכום נושא 3: מישור המסלול | Topic 3 summary: the orbital plane |
+| סיכום נושא 4: ששת האלמנטים | Topic 4 summary: the six elements |
+| סיכום נושא 5: TLE ופרופגטורים | Topic 5 summary: TLE and propagators |
+| סיכום הפרק: מהמספרים אל המסלול | Chapter summary: from the numbers to the orbit |
+| סיכום קצר של הנושא ה... | A short summary of the first (second, ...) topic: |
+| שלושה דברים לקחת מהנושא. | Three things to take away from this topic. |
+| בנושא הבא: ... | That's the next topic: ... |
+| התרגיל המסכם | the final exercise |
+| תעודת זהות (של לוויין) | identity card |
+
+### 8.3 Key terms, as the narration says them
+
+On-screen English labels should use the same words.
+
+| Hebrew | English in the narration | Note |
+|---|---|---|
+| מסלול | orbit | |
+| הקפה | lap | "revolution" is the formal term; the narration says "lap", as in chapter 1 |
+| זמן המחזור | period | "how long a lap takes" in questions |
+| גובה | height; "four hundred twenty kilometers up" | not "altitude" |
+| המהירות המעגלית | the circular speed | |
+| דחיפה / בלימה | push / braking | |
+| אליפסה | ellipse | |
+| מוקד, מוקדים | focus, foci | "one of the foci", "the other focus" |
+| נעצים, חוט, עיפרון | pins, string, pencil | |
+| חצי הציר הראשי | semi-major axis | "the major axis" for the whole axis |
+| אקסצנטריות | eccentricity | |
+| פריגיאה, אפוגיאה | perigee, apogee | "the perigee", "the apogee" where they are defined (topic 1); afterwards "at perigee", "near apogee" |
+| החוק הראשון, השני, השלישי של קפלר | Kepler's first, second, third law | |
+| שטחים שווים בזמנים שווים | equal areas in equal times | the line "sweeps out" the areas |
+| פרוסות | slices | |
+| בריבוע, בשלישית | squared, cubed | |
+| מישור המסלול | the orbital plane | |
+| מישור המשווה | the equatorial plane | |
+| אינקלינציה | inclination | |
+| פרוגרדי, קוטבי, רטרוגרדי | prograde, polar, retrograde | |
+| קו הצמתים | the line of nodes | |
+| הצומת העולה | the ascending node | |
+| קו גריניץ׳ | the Greenwich meridian | |
+| נקודת האביב | the vernal equinox | |
+| אומגה גדולה, RAAN | capital omega; "the right ascension of the ascending node: RAAN for short" | the full name is said once (topic 3, row d3); elsewhere "capital omega" |
+| ארגומנט הפריגיאה, אומגה קטנה | the argument of perigee, small omega | |
+| אנומליה אמיתית | the true anomaly | |
+| אנומליה ממוצעת | the mean anomaly | "a clock: a hand turning at a steady rate" |
+| זמן הייחוס, ה-epoch | epoch | "the reference time, or epoch" once (topic 4, row b6); "epoch" everywhere else |
+| ששת האלמנטים המסלוליים | the six orbital elements | |
+| וקטור המצב | the state vector | "position and velocity" |
+| סט אלמנטים | element set | |
+| רשומה | record | |
+| מספר קטלוגי | catalog number | |
+| TLE | TLE | read letter by letter; "a TLE", "the TLE" |
+| תנועה ממוצעת | mean motion | "the number of laps per day" |
+| פרופגטור | propagator | "software that moves the elements forward in time" |
+| SGP4 | SGP four | written "SGP four" in the `en` text so the voice reads the digit |
+| הפחיסות של כדור הארץ | the Earth's flattening | |
+| הגרר האטמוספרי | atmospheric drag; "drag" | |
+| ניסוי צעצוע | a toy experiment | |
+| התחזית, השגיאה | the prediction, the error | "along the orbit" for לאורך המסלול |
+| תאריך תפוגה | expiration date | |
+| מודל אידאלי | an ideal model | |
+| תחנות מעקב | tracking stations | |
+| עצמים, שברים | objects, debris | |
+| תחנת החלל | the space station | |
+| לווייני מולניה, מסלול מולניה | Molniya satellites, a Molniya orbit | |
+| סנטינל 2 | Sentinel two | |
+| לווייני GPS | GPS satellites | |
+| לוויין גאוסטציונרי | a geostationary satellite | |
+| חישוק, דלת מסתובבת | hoop, revolving door | topic 3, rows a4 and c1 |
+| מסילה, רכבת | track, train | topic 4, row b1 |
+| בתחפושת | in disguise | topic 5, row b6 |
+| לאן האליפסה פונה | where the ellipse points | "which way it faces" for the plane |
+
+Numbers are written as words in `en` ("seven point six six kilometers per second", "one hundred two minutes"). Years are read as years: "sixteen oh nine", "sixteen nineteen", "sixteen eighty-seven", "nineteen ninety-seven". The symbols a, e, i, ω, ν, M and n are never spoken, as in the Hebrew.
+
+### 8.4 Rows where the English differs in emphasis or timing
+
+1. **Topic 3, row d3.** The English adds the full name: "That's capital omega, the right ascension of the ascending node: RAAN for short." The Hebrew says only "אומגה גדולה, ובקיצור RAAN". The row is about 5 seconds longer than the Hebrew one (the longest gap in the chapter). Its three cues are "eastward", "ascending" (the node) and "omega".
+2. **Topic 4, row b6.** "The reference time, or epoch." From there on the English says only "epoch" (the Hebrew keeps "זמן הייחוס").
+3. **Topic 1, rows d1 to d4, and later topics.** "The perigee" and "the apogee" with the article in topic 1, where the points are named; "at perigee", "near apogee" afterwards.
+4. **Topic 1, row d3.** The radius is named before the number ("subtract the Earth's radius: six thousand three hundred seventy-one kilometers"); the Hebrew gives the number first. The second cue is on "subtract" ("מחסירים") in both, so in English the number is spoken about a second after that cue.
+5. **Opening, row a3.** "Dead satellites" for "לוויינים שסיימו את חייהם".
+6. **Topic 2, row c2.** "Six point seven times slower" for "פי 6.7 פחות".
+7. **Topic 3, row b5.** The second cue is on "Orbits" (the two orbits at 80 and 100 degrees appear), because the word "eighty" also occurs inside "one hundred eighty" earlier in the row.
+8. **Topic 4, rows c1 and c2.** The six elements are listed without articles ("Semi-major axis and eccentricity: size and shape."), so that each name is a clean cue word.
+9. **Topic 5, row a3.** The sentence about the course book is kept, as in the Hebrew (see doubt 7 of section 7): "The course book calls it a vector, but it isn't the state vector of the previous topic."
+10. **Topic 5, rows d7 and e4, and summary, row e2.** "The newest one" for "הטרי ביותר"; "Every TLE has an expiration date."
+11. **Rows that run clearly longer in English** (3 seconds or more over the Hebrew estimate): topic 2 d5; topic 3 d3; topic 4 a3 and b2; topic 5 s1; summary b4. A picture that is timed from the end of such a row lands later in English; the cues still mark the same changes.
+12. **Cues that fall close together in English** (0.4 to 0.9 seconds apart by the estimate): opening b6 and c4; topic 1 a2; topic 2 d3 and d4; topic 3 d4 and e5; topic 4 b1 and d4; topic 5 a1 and d3; summary e3. The real times come from the recording; check these rows in the first render.
+
+### 8.5 Doubts for the English recording
+
+1. How the voice reads "RAAN" (one word, as intended, or letters), "foci", "Molniya", "epoch" and "SGP four". Listen for them in the first take; if "RAAN" comes out badly, write "R A A N" or drop "RAAN for short" from the `en` text.
+2. The docs modules (`tools/video/docs/ch02_*.py`) and sections 1 to 7 of this plan still describe the videos as Hebrew only; they were not edited here.
