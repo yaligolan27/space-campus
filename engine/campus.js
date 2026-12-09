@@ -526,6 +526,7 @@ window.Campus = (function () {
       var w = el('div', { class: 'x-scroll' + (n.tagName.toLowerCase() === 'math' ? ' x-math' : '') }); n.parentNode.insertBefore(w, n); w.appendChild(n);
     });
     wireBar(); buildMap(); buildGlossary(); wireTerms(); wireChecks(); wireQuizzes(); wireExam(); wireVideos(); wireNav();
+    wireRiki();
     $$('figure.sim[data-sim]').forEach(function (f) { watch(f, mountSim); });
     $$('a.sim-set[data-sim]').forEach(function (a) {
       a.setAttribute('tabindex', '0'); a.setAttribute('role', 'button');
@@ -544,6 +545,23 @@ window.Campus = (function () {
     if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'המסלול'), nav.course.title]));
     if (nav.next) box.appendChild(el('a', { href: nav.next.href, class: 'next' }, [el('small', {}, 'הפרק הבא'), nav.next.title]));
     art.appendChild(box);
+  }
+  /* "Teach Riki": after each topic quiz, a card that opens the Riki page on this topic (learning by teaching, campus/riki.js). */
+  var RIKI_FACE = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0b1226" stroke="rgba(244,199,103,.55)"/><path d="M14 41Q12 14 32 13Q52 14 50 41L51 53H13Z" fill="#1d2a52"/><ellipse cx="32" cy="35" rx="14" ry="16" fill="#f3d2b5"/><path d="M17 31Q18 15 32 15Q46 16 47 31Q42 22 33 21Q24 21 17 31Z" fill="#1d2a52"/><circle cx="26.5" cy="35" r="2.4" fill="#3a2a1a"/><circle cx="37.5" cy="35" r="2.4" fill="#3a2a1a"/><path d="M27 43Q32 46 37 43" stroke="#b5654d" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>';
+  function wireRiki() {
+    var nav = (DATA.meta && DATA.meta.nav) || {}, page = nav.riki && nav.riki.href; if (!page || !DATA.meta.id) return;
+    var mine = (cstore.get('riki', null) || {}).topics || {};
+    $$('.quiz[data-quiz]').forEach(function (box) {
+      var sec = box.closest('section.topic'), z = (DATA.quizzes || {})[box.dataset.quiz] || {}, topic = z.topic || (sec && sec.id);
+      if (!topic || (box.nextElementSibling && box.nextElementSibling.classList.contains('riki-cta'))) return;
+      var r = mine[DATA.meta.id + '/' + topic] || {}, best = r.best != null ? r.best : r.self;
+      var a = el('a', { class: 'riki-cta', href: page + '#' + DATA.meta.id + '/' + topic }, [
+        el('span', { class: 'riki-face', html: RIKI_FACE }),
+        el('span', { class: 'riki-txt' }, [el('b', {}, r.proven ? 'לימדתם את ריקי את הנושא ✓' : 'ללמד את ריקי את הנושא'), el('small', {}, 'מסבירים לה במילים שלכם: היא שואלת, טועה ורושמת. בסוף רואים מה עוד לא סגור.')])
+      ]);
+      if (best != null) a.appendChild(el('span', { class: 'riki-pct', title: 'רמת ההבנה האחרונה מול ריקי' }, Math.round(best * 100) + '%'));
+      box.parentNode.insertBefore(a, box.nextSibling);
+    });
   }
   /* For pages that are not a chapter (the course page): load data without wiring chapter markup. */
   function boot(data) { DATA = data || {}; tip = $('#tip'); }
