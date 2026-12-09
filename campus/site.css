@@ -224,3 +224,5 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-campus:hover{color:var(--star-hot);border-color:var(--star)}
 .gate.open>.gate-campus{animation-delay:.7s}
 .gate{overflow-y:auto;justify-content:safe center}
+/* narrow phones: keep the brand, the three tabs and the theme switch on one line */
+@media (max-width:400px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}

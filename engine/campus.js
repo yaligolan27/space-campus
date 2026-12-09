@@ -182,7 +182,7 @@ window.Campus = (function () {
   /* ---------- navigation ---------- */
   function goTo(anchor) {
     var t = document.getElementById(anchor); if (!t) return;
-    if (window.innerWidth <= 1180) document.body.classList.remove('map-open', 'gloss-open');
+    if (window.innerWidth <= 1180) { document.body.classList.remove('toc-open', 'gloss-open'); syncButtons(); }
     t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
   }
@@ -492,14 +492,26 @@ window.Campus = (function () {
 
   /* ---------- top bar ---------- */
   function syncButtons() {
+    var b = document.body.classList, t = $('#btn-toc'), g = $('#btn-gloss');
+    if (t) t.setAttribute('aria-expanded', String(b.contains('toc-open')));
+    if (g) g.setAttribute('aria-pressed', String(b.contains('gloss-open')));
+  }
+  /* The table of contents belongs to the chapter, so it has no top-bar button: it opens from its own tab (beside the text on
+     wide screens, bottom corner on phones) and closes from its own x. On wide screens it starts open unless the learner closed it. */
+  var TOCKEY = 'campus:toc';
+  function setPanel(cls, on) {
     var b = document.body.classList;
-    $('#btn-map').setAttribute('aria-pressed', String(b.contains('map-open')));
-    $('#btn-gloss').setAttribute('aria-pressed', String(b.contains('gloss-open')));
+    if (on && window.innerWidth <= 1180) b.remove(cls === 'toc-open' ? 'gloss-open' : 'toc-open'); // narrow screens: the two drawers overlap
+    b.toggle(cls, on);
+    if (cls === 'toc-open' && window.innerWidth > 1180) rawSet(TOCKEY, on ? 1 : 0);
+    syncButtons();
   }
   function wireBar() {
-    if (window.innerWidth > 1180) document.body.classList.add('map-open', 'gloss-open');
-    $('#btn-map').addEventListener('click', function () { document.body.classList.toggle('map-open'); syncButtons(); });
-    $('#btn-gloss').addEventListener('click', function () { document.body.classList.toggle('gloss-open'); syncButtons(); });
+    if (window.innerWidth > 1180) { document.body.classList.add('gloss-open'); if (rawGet(TOCKEY, 1)) document.body.classList.add('toc-open'); }
+    $('#btn-toc').addEventListener('click', function () { setPanel('toc-open', true); var f = $('#map-tree .node.current a') || $('#map-tree a'); if (f && window.innerWidth <= 1180) f.focus({ preventScroll: true }); });
+    $('#toc-close').addEventListener('click', function () { setPanel('toc-open', false); $('#btn-toc').focus({ preventScroll: true }); });
+    $('#btn-gloss').addEventListener('click', function () { setPanel('gloss-open', !document.body.classList.contains('gloss-open')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && window.innerWidth <= 1180 && document.body.classList.contains('toc-open') && !$('#modal').classList.contains('open')) setPanel('toc-open', false); });
     $('#btn-review').addEventListener('click', openReview);
     var pb = $('#btn-pause');
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
@@ -537,7 +549,7 @@ window.Campus = (function () {
     var nav = (DATA.meta && DATA.meta.nav) || {}, art = $('#article'); if (!art || !(nav.prev || nav.next || nav.course)) return;
     var box = el('nav', { class: 'chapter-nav', 'aria-label': 'ניווט בין פרקים' });
     if (nav.prev) box.appendChild(el('a', { href: nav.prev.href, class: 'prev' }, [el('small', {}, 'הפרק הקודם'), nav.prev.title]));
-    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'מפת הקורס'), nav.course.title]));
+    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'המסלול'), nav.course.title]));
     if (nav.next) box.appendChild(el('a', { href: nav.next.href, class: 'next' }, [el('small', {}, 'הפרק הבא'), nav.next.title]));
     art.appendChild(box);
   }
