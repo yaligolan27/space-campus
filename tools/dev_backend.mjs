@@ -71,7 +71,9 @@ async function signatures() {
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'campus' and p.prokind = 'f';`);
   if (!r.ok) throw new Error(r.message);
   SIG = {};
-  for (const f of JSON.parse(r.out) || []) SIG[f.fn] = f.types.map((type, i) => ({ name: f.names[i], type }));
+  /* an overloaded function (e.g. request_enrollment with and without p_role): keep the longest argument list. The call uses
+     named arguments, so Postgres still picks the overload that matches the names the page sent, as PostgREST does. */
+  for (const f of JSON.parse(r.out) || []) if (!SIG[f.fn] || f.types.length > SIG[f.fn].length) SIG[f.fn] = f.types.map((type, i) => ({ name: f.names[i], type }));
   return SIG;
 }
 
