@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the static Space Campus site into site/.
 
-  python3 tools/build.py                       whole site: home page, every course page (the course map, daily practice, personal area), every built chapter
+  python3 tools/build.py                       whole site: home page, every course page (the course map, daily practice, personal area), every built chapter.
+                                               The pages of the system share one navigation (NAV, side_nav below).
   python3 tools/build.py --chapter <slug>      one chapter only, e.g. --chapter 01-orbital-mechanics
                                                (this is what chapter authors run; it touches nothing outside that chapter's output)
   options: --course <id> (default: apollo)
@@ -50,6 +51,16 @@ ICONS = {
     "IC_TOC": _ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/>'),
     "IC_BOOK": _ic('<path d="M4 5.5h6.5a2 2 0 0 1 2 2V20a2.5 2.5 0 0 0-2.5-2.5H4zM20 5.5h-6.5a2 2 0 0 0-2 2V20a2.5 2.5 0 0 1 2.5-2.5H20z"/>'),
     "IC_CAL": _ic('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    "IC_RIKI": _ic('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'),
+    "IC_PIN": _ic('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><path d="m9 10 2 2 4-4"/>'),
+    "IC_CMD": _ic('<path d="M12 3.5l7 3v5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9v-5z"/><path d="M9 12l2 2 4-4"/>'),
+    "IC_REQ": _ic('<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>'),
+    "IC_KEY": _ic('<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 20 3.5M16.5 7l3 3M14 9.5l2 2"/>'),
+    "IC_USERS": _ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>'),
+    "IC_CHART": _ic('<path d="M3 20.5h18"/><path d="M6.5 17v-6M12 17V5M17.5 17v-9"/>'),
+    "IC_MORE": _ic('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'),
+    "IC_ACCT": _ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.8c1.2-2.3 3.3-3.4 5.8-3.4s4.6 1.1 5.8 3.4"/>'),
+    "IC_HUB": _ic('<path d="M4 11.5 12 4.5l8 7"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>'),
 }
 
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -66,31 +77,89 @@ PHONE_HEAD = (
 )
 
 
-def course_tabs(active: str, base: str = "") -> str:
-    """The course's main navigation, the same on the course map (the course's own page), the daily practice and the personal area.
-    Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen, with icons (engine/mobile.css)."""
-    def tab(key, href, icon, label, extra=""):
-        cur = ' aria-current="page"' if key == active else ""
-        pill = '<i class="tb-pill"></i>' if key == active else ""    # the highlight of the current tab: on phones it slides from tab to tab
-        return f'    <a class="tb-btn{extra}" href="{"#" if key == active else base + href}"{cur}>{pill}{ICONS[icon]}<span class="tb-lbl">{label}</span></a>'
-    rows = [
-        tab("map", "index.html", "IC_MAP", '<span class="tb-x">מפת ה</span>קורס', " tb-cmap"),
-        tab("practice", "practice/index.html", "IC_PRACTICE", 'תרגול<span class="tb-x"> יומי</span>'),
-        tab("me", "me/index.html", "IC_ME", '<span class="tb-x">האזור ה</span>אישי', " tb-cmap"),
-    ]
-    return '<nav class="tb-group tb-tabs" aria-label="ניווט ראשי">\n' + "\n".join(rows) + "\n  </nav>"
+# ---------- the navigation of the Apollo system ----------
+# One list for every page that carries it: the course map, the daily practice, Riki, the personal area, the schedule, attendance
+# and the commanders' system. The same element is drawn three ways (campus/site.css, engine/mobile.css):
+#   a wide screen    a side bar on the right, under the top bar, with every page by name
+#   a narrower one   a slim rail: the same rows as icons with a short name
+#   a phone          the tab bar at the bottom with the places a person needs every day, and "עוד" opens the whole list as a sheet
+# A row: (id, address from the site root, icon, name, short name, who sees it). "who" lists the notes engine/nav.js puts on <html>
+# from the signed-in account, any one of them is enough; empty = everyone. The notes: out (nobody is signed in), in, c (belongs to
+# the in-person course), k (marks attendance), s (commanders' system), sn (senior staff), a (admin), ln (senior staff who is not
+# an admin), na (staff who is not an admin). They decide what is shown, never what is allowed: every page checks again in the
+# database. The rules are the account menu's own (campus/auth.js, areas); a visitor who has not signed in yet sees the schedule
+# and the attendance check too, and each of them asks for the sign-in.
+# A new page of the system = one more row here.
+ST = "apollo-system/staff/index.html"
+NAV = [
+    ("לימוד", "", [
+        ("map", "apollo/index.html", "IC_MAP", "מפת הקורס", "קורס", ""),
+        ("practice", "apollo/practice/index.html", "IC_PRACTICE", "תרגול יומי", "תרגול", ""),
+        ("riki", "apollo/riki/index.html", "IC_RIKI", "מלמדים את ריקי", "ריקי", ""),
+        ("me", "apollo/me/index.html", "IC_ME", "האזור האישי", "אישי", ""),
+    ]),
+    ("מהלך הקורס", "c k out", [
+        ("schedule", "apollo-system/schedule/index.html", "IC_CAL", "לוח הזמנים", "לו״ז", "c out"),
+        ("checkin", "apollo-system/checkin/index.html", "IC_PIN", "נוכחות", "נוכחות", "k out"),
+    ]),
+    ("ניהול הקורס", "s", [
+        ("staff", ST + "#today", "IC_CMD", "מערכת המפקדים", "מפקדים", "s"),
+        ("requests", ST + "#requests", "IC_REQ", "בקשות הצטרפות", "בקשות", "sn"),
+        ("team", ST + "#team", "IC_KEY", "סגל והרשאות", "סגל", "a"),
+        ("team", ST + "#team", "IC_KEY", "סגל המחזור", "סגל", "ln"),
+        ("users", ST + "#users", "IC_USERS", "משתמשים", "משתמשים", "a"),
+        ("dash", "admin/index.html", "IC_CHART", "לוח בקרה", "בקרה", "a"),
+        ("dash", "admin/index.html#course", "IC_CHART", "סטטיסטיקת הקורס", "נתונים", "na"),
+    ]),
+]
+NAV_PAGE = {"requests": "staff", "team": "staff", "users": "staff"}   # screens of the commanders' system: rows of their own, one page
+
+
+def side_nav(active: str, root: str) -> str:
+    """The navigation element of a page. active = the id of the page's own row, root = the way from the page to the site root."""
+    def who(w):
+        return f' data-for="{w}"' if w else ""
+
+    def row(key, href, icon, label, short, w):
+        here = key == active
+        same = NAV_PAGE.get(key, key) == active                    # a screen of this very page: only the part after # changes
+        link = "#" if here and "#" not in href else (href[href.index("#"):] if same and "#" in href else root + href)
+        cur = ' aria-current="page" data-here' if here else ""
+        pill = '<i class="tb-pill"></i>' if here else ""           # the highlight of the current tab: on phones it slides from tab to tab
+        return (f'      <a class="tb-btn sn-row" data-id="{key}" href="{link}"{who(w)}{cur} title="{label}">{pill}{ICONS[icon]}'
+                f'<span class="tb-lbl"><span class="sn-l">{label}</span><span class="sn-s">{short}</span></span></a>')
+    out = ['<nav class="tb-tabs sn" id="sidenav" aria-label="ניווט ראשי">']
+    for title, w, rows in NAV:
+        out.append(f'    <div class="sn-g"{who(w)} role="group" aria-label="{title}">\n      <div class="sn-t">{title}</div>')
+        out += [row(*r) for r in rows]
+        out.append("    </div>")
+    # phones only: the whole list as a sheet. In the sheet (engine/nav.js copies the groups above into it) the account and the
+    # way back to the campus come last; on wider screens the account button of the top bar and the foot of the side bar do that.
+    out.append(f'    <button class="tb-btn sn-more" type="button" aria-haspopup="dialog" aria-expanded="false">{ICONS["IC_MORE"]}<span class="tb-lbl">עוד</span></button>')
+    out.append('    <div class="sn-g sn-foot">')
+    out.append(f'      <a class="tb-btn sn-row sn-m" data-id="account" href="{root}account/index.html" data-for="in" title="החשבון שלי">{ICONS["IC_ACCT"]}<span class="tb-lbl"><span class="sn-l">החשבון שלי</span></span></a>')
+    out.append(f'      <a class="tb-btn sn-row sn-m" data-id="account" href="{root}account/index.html" data-for="out" title="כניסה עם Google">{ICONS["IC_ACCT"]}<span class="tb-lbl"><span class="sn-l">כניסה עם Google</span></span></a>')
+    out.append(f'      <a class="tb-btn sn-row sn-hub" data-id="hub" href="{root}index.html" title="קמפוס חלל: כל הקורסים">{ICONS["IC_HUB"]}<span class="tb-lbl"><span class="sn-l">קמפוס חלל</span><span class="sn-s">קמפוס</span></span></a>')
+    out.append("    </div>")
+    out.append("  </nav>")
+    return "\n".join(out)
 
 
 def fill(page: str, parts: dict) -> str:
     parts = dict(ICONS, APP_NAME="אפולו", **parts)
+    if "NAV" in parts:
+        parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
         parts["CSS"] = parts["CSS"] + "\n" + read(ENGINE / "light.css") + "\n" + read(ENGINE / "mobile.css")
         # in <head>, before the page paints: the theme, then the feel of an app on a phone (springs, sheets, page changes)
-        page = page.replace("<style>", "<script>\n" + read(ENGINE / "theme.js") + "</script>\n<script>\n" + read(ENGINE / "feel.js") + "</script>\n<style>", 1)
+        head = "<script>\n" + read(ENGINE / "theme.js") + "</script>\n<script>\n" + read(ENGINE / "feel.js") + "</script>\n"
+        if "NAV" in parts:                                         # a page of the system's navigation: who sees which row, before the first paint
+            head += "<script>\n" + read(ENGINE / "nav.js") + "</script>\n"
+        page = page.replace("<style>", head + "<style>", 1)
         page = page.replace(VIEWPORT, PHONE_HEAD, 1)
-        # how deep the page is in the course (1: the course and its tabs, 2: a chapter, an exam, Riki, the schedule):
+        # how deep the page is in the course (1: a page of the navigation, 2: a chapter, an exam):
         # a change of page on a phone slides in the direction of the change (engine/feel.js, engine/mobile.css)
-        depth = str(parts.get("DEPTH") or ("1" if "TABS" in parts else "2"))
+        depth = str(parts.get("DEPTH") or ("1" if "NAV" in parts else "2"))
         page = page.replace('<html lang="he" dir="rtl">', f'<html lang="he" dir="rtl" data-depth="{depth}">', 1)
     if "ROOT" in parts and "campus-auth.js" not in page:           # every learner page: the campus account (sign-in state + progress sync).
         tags = ('<script src="{{ROOT}}assets/campus-auth.js" defer></script>\n'   # Both do nothing for a visitor who never signed in.
@@ -336,7 +405,7 @@ def build_course(course: dict, only: str = None):
     # The course's own page is its map: the next step, today's mission, and every chapter, topic and part exam on one line.
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "course.css")
     page = fill(read(CAMPUS / "course.html"), {
-        "TITLE": course["name"], "ROOT": "../", "CSS": css, "TABS": course_tabs("map"), "DATA": js_json(map_data(course, chapters, maps)),
+        "TITLE": course["name"], "ROOT": "../", "CSS": css, "NAV": "map", "DATA": js_json(map_data(course, chapters, maps)),
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "course.js"),
     })
     (out / "index.html").write_text(page, encoding="utf-8")
@@ -351,7 +420,7 @@ def build_practice(course: dict):
     """The daily practice page: site/<course>/practice/index.html. Reads ../course-data.js and runs campus/review.js (the spaced review)."""
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "practice.css")
     page = fill(read(CAMPUS / "practice.html"), {
-        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "TABS": course_tabs("practice", "../"),
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "NAV": "practice",
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "practice.js"),
     })
     out = SITE / course["id"] / "practice"
@@ -402,7 +471,7 @@ def build_me(course: dict, cdata: dict, mes: dict):
         data["riki"] = "../riki/index.html"   # results of teaching Riki count in the understanding score (campus/me.js)
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "me.css")
     page = fill(read(CAMPUS / "me.html"), {
-        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data), "TABS": course_tabs("me", "../"),
+        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data), "NAV": "me",
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "me.js"),
     })
     out = SITE / course["id"] / "me"
@@ -453,7 +522,7 @@ def build_schedule(cdatas: dict):
     data = {"api": "../../api/apollo-schedule", "remoteApi": "https://apollo-course-il.vercel.app/api/apollo-schedule",
             "reviewHref": "../../apollo/practice/index.html", "chapters": chapters, "backend": backend_config()}
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "schedule.css")
-    page = fill(read(CAMPUS / "schedule.html"), {"ROOT": "../../", "CSS": css, "DATA": js_json(data), "JS": read(CAMPUS / "schedule.js")})
+    page = fill(read(CAMPUS / "schedule.html"), {"ROOT": "../../", "CSS": css, "NAV": "schedule", "DATA": js_json(data), "JS": read(CAMPUS / "schedule.js")})
     out = SITE / "apollo-system" / "schedule"
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
@@ -469,11 +538,14 @@ def publish_account_scripts():
     (SITE / "assets" / "campus-sync.js").write_text(sync, encoding="utf-8")
 
 
-def app_page(template: str, out: Path, root: str, scripts: list, data: dict, extra_css: list = ()):
+def app_page(template: str, out: Path, root: str, scripts: list, data: dict, extra_css: list = (), nav: str = None):
     """Account, attendance and the commanders' system: one template + campus/app.css + campus/app.js + the page's own script."""
     css = "\n".join(read(p) for p in [ENGINE / "tokens.css", ENGINE / "campus.css", CAMPUS / "site.css", CAMPUS / "app.css", *extra_css])
     js = "\n".join(read(CAMPUS / f) for f in ["app.js", *scripts])
-    page = fill(read(CAMPUS / template), {"ROOT": root, "CSS": css, "DATA": js_json(dict(data, root=root)), "JS": js})
+    parts = {"ROOT": root, "CSS": css, "DATA": js_json(dict(data, root=root)), "JS": js}
+    if nav:
+        parts["NAV"] = nav                                         # a page of the system's navigation (side_nav)
+    page = fill(read(CAMPUS / template), parts)
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
 
@@ -482,7 +554,7 @@ def build_account_pages(cdatas: dict):
     """The campus account (/account/), the trainee's attendance page (/apollo-system/checkin/) and the commanders'
     system (/apollo-system/staff/). They talk to the database functions in supabase/migrations (campus.me, register, staff_* ...)."""
     app_page("account.html", SITE / "account", "../", ["account.js"], {})
-    app_page("checkin.html", SITE / "apollo-system" / "checkin", "../../", ["checkin.js"], {})
+    app_page("checkin.html", SITE / "apollo-system" / "checkin", "../../", ["checkin.js"], {}, nav="checkin")
     cd = cdatas.get("apollo") or {}
     exams = {c["id"]: f"פרק {c['n']} · {c['title']}" for c in cd.get("chapters", [])}
     for part in cd.get("parts", []):
@@ -490,7 +562,7 @@ def build_account_pages(cdatas: dict):
             exams[part["exam"]["id"]] = part["exam"].get("title") or part.get("title")
     chapters = [{"id": c["id"], "n": c["n"], "title": c["title"], "built": bool(c.get("built"))} for c in cd.get("chapters", [])]
     app_page("staff.html", SITE / "apollo-system" / "staff", "../../", ["staff.js"], {"exams": exams, "chapters": chapters},
-             extra_css=[CAMPUS / "staff.css"])
+             extra_css=[CAMPUS / "staff.css"], nav="staff")
 
 
 def main():

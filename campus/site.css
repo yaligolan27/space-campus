@@ -234,3 +234,56 @@
 .gate.open>.gate-top{animation-delay:.5s}
 .gate-staff{font-size:14px;color:var(--ink-2);border-bottom-color:rgba(255,255,255,.2)}
 .gate.open>.gate-staff{animation-delay:.78s}
+
+/* ---------- the navigation of the Apollo system (tools/build.py side_nav, engine/nav.js) ----------
+   One element on every page of the system. From 761px it is a column on the right, under the top bar: a slim rail of icons
+   with short names, and from 1240px a side bar with every page by name. On a phone engine/mobile.css turns the same element
+   into the tab bar at the bottom. Everything is scoped to nav.sn and body.has-side, so a page without the navigation
+   (a chapter, an exam, the entrance, a simulation in a frame) is untouched.
+   Who sees which row: engine/nav.js notes the signed-in account on <html> (nv-out, nv-c, nv-k, nv-s, nv-sn, nv-a, nv-ln,
+   nv-na, nv-in) and a row that asks for a note that is missing is hidden. It is a list of links, never a permission. */
+html:not(.nv-c):not(.nv-out) .sn-row[data-for="c out"],
+html:not(.nv-k):not(.nv-out) .sn-row[data-for="k out"],
+html:not(.nv-c):not(.nv-k):not(.nv-out) .sn-g[data-for="c k out"],
+html:not(.nv-s) .sn-g[data-for="s"],html:not(.nv-s) .sn-row[data-for="s"],html:not(.nv-sn) .sn-row[data-for="sn"],
+html:not(.nv-a) .sn-row[data-for="a"],html:not(.nv-ln) .sn-row[data-for="ln"],html:not(.nv-na) .sn-row[data-for="na"],
+html:not(.nv-in) .sn-row[data-for="in"],html:not(.nv-out) .sn-row[data-for="out"]{display:none!important}
+.sn-more,.sn-s,.sn-sheet,.sn-scrim,nav.sn .sn-m{display:none}
+.sn-row .tb-ic{display:block;flex:none;width:21px;height:21px;transition:color .2s}
+@media (min-width:761px){
+  :root{--side-w:78px}
+  body.has-side{padding-inline-start:var(--side-w)}
+  .has-side .topbar{margin-inline-start:calc(-1 * var(--side-w))}
+  nav.sn{position:fixed;z-index:29;inset-block:0;inset-inline-start:0;width:var(--side-w);display:flex;flex-direction:column;
+    padding:66px 8px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+    background:var(--bg);border-inline-end:1px solid var(--hair)}
+  nav.sn::-webkit-scrollbar{display:none}
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    nav.sn{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  }
+  nav.sn .sn-g{display:flex;flex-direction:column;gap:2px;padding-block:8px}
+  nav.sn .sn-g+.sn-g{border-top:1px solid var(--hair)}
+  nav.sn .sn-foot{margin-top:auto}
+  nav.sn .sn-t{display:none}
+  nav.sn .sn-row{flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:7px 2px 6px;border-radius:14px;
+    font-size:11.5px;line-height:1.15;color:var(--muted);transition:color .2s,background-color .2s}
+  nav.sn .sn-l{display:none}
+  nav.sn .sn-s{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  nav.sn .sn-row:hover{color:var(--text);background:rgba(160,175,215,.1);background:color-mix(in srgb,var(--text) 7%,transparent)}
+  nav.sn .sn-row[aria-current="page"]{color:var(--text);background:var(--panel-3);box-shadow:inset 0 1px 0 var(--lip)}
+  nav.sn .sn-row[aria-current="page"] .tb-ic{color:var(--star)}
+  nav.sn .sn-hub{color:var(--muted)}
+}
+@media (min-width:1240px){
+  :root{--side-w:236px}
+  nav.sn{padding:68px 12px 14px}
+  nav.sn .sn-g{padding-block:6px 10px}
+  nav.sn .sn-g+.sn-g{border-top:0}
+  nav.sn .sn-foot{border-top:1px solid var(--hair);padding-block:10px 0}
+  nav.sn .sn-t{display:block;padding:8px 12px 4px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--muted)}
+  nav.sn .sn-row{flex-direction:row;justify-content:flex-start;gap:12px;min-height:42px;padding:8px 12px;border-radius:12px;font-size:15px;line-height:1.3;color:var(--ink-2)}
+  nav.sn .sn-l{display:block;overflow:hidden;text-overflow:ellipsis}
+  nav.sn .sn-s{display:none}
+  nav.sn .sn-hub{font-size:14px}
+}
+@media print{nav.sn{display:none}body.has-side{padding:0}.has-side .topbar{margin:0}}
