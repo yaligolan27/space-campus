@@ -281,11 +281,14 @@ There is no separate mobile site. Every page is built with `engine/mobile.css` (
 (in the head, after `theme.js`); `tools/build.py` adds both, the phone meta tags and `data-depth` on `<html>` in `fill()`.
 
 - Breakpoint: 760 px. Finger sizing hangs on `(pointer:coarse)`, not on width, so a tablet gets it too.
-- The course tabs (`course_tabs()` in build.py, `.tb-group.tb-tabs`) become the bottom bar on a phone. A chapter page has its own
-  bottom bar (contents, glossary, practice, back to the course). A new top-level page gets `{{TABS}}` and the body class `has-tabs`.
+- The navigation of the system is one list, `NAV` in build.py (`side_nav()` writes it, `engine/nav.js` shows each account its rows).
+  It is the side bar on a computer (a slim rail of icons under 1240 px) and the bottom bar on a phone, where "עוד" opens the whole
+  list as a sheet. A chapter page and an exam have no navigation: a chapter keeps its own bottom bar (contents, glossary, practice,
+  back to the course). A new top-level page = one row in `NAV`, `"NAV": "<its id>"` in the page's `fill()` parts, `{{SIDENAV}}`
+  right after `</header>` (not inside it) and the body classes `has-tabs has-side`. Test: `node tools/e2e_nav.mjs`.
 - `data-depth` says how deep a page is (campus 0, course pages 1, a chapter or an exam 2). feel.js uses it to pick the page
   transition: deeper = the new page slides in over the old one, shallower = it slides back, same depth = a short cross-fade.
-  A new kind of page passes `"DEPTH"` to `fill()` if the default (1 with tabs, 2 without) is wrong.
+  A new kind of page passes `"DEPTH"` to `fill()` if the default (1 with the navigation, 2 without) is wrong.
 - Panels that slide up from the bottom use `Feel.sheet(panel, { cls, scrim, medium, set })`: it follows the finger, can be thrown,
   and rests half open (`medium`) or fully open. Do not write per-page touch code for a panel.
 - Motion: springs from `Feel.spring` for anything a finger moves; CSS for the rest. Feedback happens on the press, not on release.

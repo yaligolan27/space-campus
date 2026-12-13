@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-depth="2">
+<html lang="he" dir="rtl" data-depth="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -310,6 +310,110 @@
 
   W.Feel = { spring: spring, project: project, rubber: rubber, haptic: haptic, answer: answer, sheet: sheet,
     detent: function (d) { next = d; }, phone: phone, still: still };
+})();
+</script>
+<script>
+/* ============================================================================================
+   The navigation of the Apollo system: who sees which row, which row is the open page, and the
+   whole list as a sheet on a phone. The rows themselves are written by the build (tools/build.py,
+   side_nav); the looks are in campus/site.css (side bar, rail) and engine/mobile.css (tab bar, sheet).
+
+   The build puts this file in <head> on every page that carries the navigation, so the first part runs
+   before the page paints: a commander never sees the trainee's list flash by, and the other way round.
+
+   Who is signed in comes from the small note campus/auth.js keeps in this browser (first name + which
+   areas the account may enter). It is a convenience and never a permission: every page asks the
+   database again. The note becomes classes on <html>, and the styles show a row when one of the
+   classes it names (data-for) is there:
+     nv-out  nobody is signed in          nv-in  somebody is
+     nv-c    belongs to the in-person course (trainee or staff): the schedule
+     nv-k    marks attendance             nv-s   the commanders' system
+     nv-sn   senior staff (admin, lead)   nv-a   admin
+     nv-ln   lead who is not an admin     nv-na  staff who is not an admin
+   ============================================================================================ */
+(function () {
+  'use strict';
+  var root = document.documentElement, NOTE = 'campus-acct';
+  var FLAGS = ['out', 'in', 'c', 'k', 's', 'sn', 'a', 'ln', 'na'];
+  function note() { try { return JSON.parse(localStorage.getItem(NOTE) || 'null'); } catch (e) { return null; } }
+  function who(h) {
+    var f = h ? { 'in': 1, c: h.c || h.t || h.s, k: h.k, s: h.s, sn: h.a || h.l, a: h.a, ln: h.l && !h.a, na: h.s && !h.a } : { out: 1 };
+    FLAGS.forEach(function (k) { root.classList.toggle('nv-' + k, !!f[k]); });
+  }
+  who(note());
+
+  function ready() {
+    var nav = document.getElementById('sidenav');
+    if (!nav) return;
+    var body = document.body, more = nav.querySelector('.sn-more'), sheet = null, scrim = null;
+    function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+    function seen(el) { return el.getClientRects().length > 0; }
+    function mine(r) { var f = r.getAttribute('data-for'); return !f || f.split(' ').some(function (k) { return root.classList.contains('nv-' + k); }); }
+
+    /* The commanders' system is one page with several screens (#today, #requests, #team, #users): the row of the open
+       screen is the current one. On every other page the build already marked the page's own row. */
+    function mark() {
+      var own = nav.querySelector('.sn-row[data-here]'), want = own ? own.getAttribute('data-id') : '';
+      each('.sn-row[href^="#"]', function (r) { if (r.getAttribute('href') === location.hash && location.hash.length > 1 && mine(r)) want = r.getAttribute('data-id'); });
+      each('.sn-row[data-id]', function (r) {
+        var on = !!want && r.getAttribute('data-id') === want && (r.hasAttribute('data-here') || r.getAttribute('href').charAt(0) === '#');
+        if (on) r.setAttribute('aria-current', 'page'); else r.removeAttribute('aria-current');
+      });
+      tabs();
+    }
+    /* a phone: when the open page has no tab of its own in the bar, "עוד" is the lit one (the page is inside its list) */
+    function tabs() {
+      if (!more) return;
+      var lit = false;
+      Array.prototype.forEach.call(nav.querySelectorAll('.sn-row[aria-current="page"]'), function (r) { if (seen(r)) lit = true; });
+      more.classList.toggle('sn-cur', seen(more) && !lit);
+    }
+
+    /* ---------- the whole list, as a sheet from the bottom (phones) ---------- */
+    function open() { return body.classList.contains('nav-open'); }
+    function set(on) {
+      if (on && !sheet) build();
+      body.classList.toggle('nav-open', on);
+      more.setAttribute('aria-expanded', String(on));
+      if (on) { mark(); sheet.scrollTop = 0; try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); } }
+    }
+    function close(back) { if (!open()) return; set(false); if (back === true) more.focus(); }
+    function build() {
+      scrim = document.createElement('div'); scrim.className = 'sn-scrim';
+      sheet = document.createElement('div'); sheet.className = 'sn-sheet'; sheet.id = 'sn-sheet'; sheet.tabIndex = -1;
+      sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'כל העמודים');
+      var head = document.createElement('div'); head.className = 'panel-head sn-head';
+      head.innerHTML = '<h2>כל העמודים</h2><button class="panel-x" type="button" aria-label="סגירת הרשימה" title="סגירה">×</button>';
+      sheet.appendChild(head);
+      Array.prototype.forEach.call(nav.querySelectorAll('.sn-g'), function (g) {
+        var c = g.cloneNode(true);
+        Array.prototype.forEach.call(c.querySelectorAll('.tb-pill'), function (p) { p.parentNode.removeChild(p); });
+        sheet.appendChild(c);
+      });
+      body.appendChild(scrim); body.appendChild(sheet);
+      scrim.addEventListener('click', function () { close(); });
+      head.querySelector('button').addEventListener('click', function () { close(true); });
+      sheet.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) close(); });
+      sheet.addEventListener('keydown', function (e) {       /* the sheet sits at the end of the page: Tab past either end returns to the button */
+        if (e.key !== 'Tab') return;
+        var f = Array.prototype.filter.call(sheet.querySelectorAll('a,button'), seen), at = document.activeElement;
+        if (e.shiftKey ? (at === f[0] || at === sheet) : at === f[f.length - 1]) { e.preventDefault(); close(true); }
+      });
+      /* the finger moves it (engine/feel.js); without that script, or for whoever asked for less motion, the styles slide it */
+      if (window.Feel && window.Feel.sheet) window.Feel.sheet(sheet, { cls: 'nav-open', scrim: scrim, set: function (on) { if (open() !== on) set(on); } });
+    }
+    if (more) {
+      more.setAttribute('aria-controls', 'sn-sheet');
+      more.addEventListener('click', function () { set(!open()); });
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open()) { e.stopPropagation(); close(true); } }, true);
+    window.addEventListener('resize', function () { if (open() && !seen(more)) set(false); tabs(); });
+    window.addEventListener('hashchange', mark);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { if (open()) set(false); who(note()); mark(); } });
+    document.addEventListener('campus:acct', function (e) { who(e.detail || null); mark(); });
+    mark();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
 <style>
@@ -856,6 +960,59 @@ body.toc-open .toc-tab{display:none}
 .gate-staff{font-size:14px;color:var(--ink-2);border-bottom-color:rgba(255,255,255,.2)}
 .gate.open>.gate-staff{animation-delay:.78s}
 
+/* ---------- the navigation of the Apollo system (tools/build.py side_nav, engine/nav.js) ----------
+   One element on every page of the system. From 761px it is a column on the right, under the top bar: a slim rail of icons
+   with short names, and from 1240px a side bar with every page by name. On a phone engine/mobile.css turns the same element
+   into the tab bar at the bottom. Everything is scoped to nav.sn and body.has-side, so a page without the navigation
+   (a chapter, an exam, the entrance, a simulation in a frame) is untouched.
+   Who sees which row: engine/nav.js notes the signed-in account on <html> (nv-out, nv-c, nv-k, nv-s, nv-sn, nv-a, nv-ln,
+   nv-na, nv-in) and a row that asks for a note that is missing is hidden. It is a list of links, never a permission. */
+html:not(.nv-c):not(.nv-out) .sn-row[data-for="c out"],
+html:not(.nv-k):not(.nv-out) .sn-row[data-for="k out"],
+html:not(.nv-c):not(.nv-k):not(.nv-out) .sn-g[data-for="c k out"],
+html:not(.nv-s) .sn-g[data-for="s"],html:not(.nv-s) .sn-row[data-for="s"],html:not(.nv-sn) .sn-row[data-for="sn"],
+html:not(.nv-a) .sn-row[data-for="a"],html:not(.nv-ln) .sn-row[data-for="ln"],html:not(.nv-na) .sn-row[data-for="na"],
+html:not(.nv-in) .sn-row[data-for="in"],html:not(.nv-out) .sn-row[data-for="out"]{display:none!important}
+.sn-more,.sn-s,.sn-sheet,.sn-scrim,nav.sn .sn-m{display:none}
+.sn-row .tb-ic{display:block;flex:none;width:21px;height:21px;transition:color .2s}
+@media (min-width:761px){
+  :root{--side-w:78px}
+  body.has-side{padding-inline-start:var(--side-w)}
+  .has-side .topbar{margin-inline-start:calc(-1 * var(--side-w))}
+  nav.sn{position:fixed;z-index:29;inset-block:0;inset-inline-start:0;width:var(--side-w);display:flex;flex-direction:column;
+    padding:66px 8px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+    background:var(--bg);border-inline-end:1px solid var(--hair)}
+  nav.sn::-webkit-scrollbar{display:none}
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    nav.sn{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  }
+  nav.sn .sn-g{display:flex;flex-direction:column;gap:2px;padding-block:8px}
+  nav.sn .sn-g+.sn-g{border-top:1px solid var(--hair)}
+  nav.sn .sn-foot{margin-top:auto}
+  nav.sn .sn-t{display:none}
+  nav.sn .sn-row{flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:7px 2px 6px;border-radius:14px;
+    font-size:11.5px;line-height:1.15;color:var(--muted);transition:color .2s,background-color .2s}
+  nav.sn .sn-l{display:none}
+  nav.sn .sn-s{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  nav.sn .sn-row:hover{color:var(--text);background:rgba(160,175,215,.1);background:color-mix(in srgb,var(--text) 7%,transparent)}
+  nav.sn .sn-row[aria-current="page"]{color:var(--text);background:var(--panel-3);box-shadow:inset 0 1px 0 var(--lip)}
+  nav.sn .sn-row[aria-current="page"] .tb-ic{color:var(--star)}
+  nav.sn .sn-hub{color:var(--muted)}
+}
+@media (min-width:1240px){
+  :root{--side-w:236px}
+  nav.sn{padding:68px 12px 14px}
+  nav.sn .sn-g{padding-block:6px 10px}
+  nav.sn .sn-g+.sn-g{border-top:0}
+  nav.sn .sn-foot{border-top:1px solid var(--hair);padding-block:10px 0}
+  nav.sn .sn-t{display:block;padding:8px 12px 4px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--muted)}
+  nav.sn .sn-row{flex-direction:row;justify-content:flex-start;gap:12px;min-height:42px;padding:8px 12px;border-radius:12px;font-size:15px;line-height:1.3;color:var(--ink-2)}
+  nav.sn .sn-l{display:block;overflow:hidden;text-overflow:ellipsis}
+  nav.sn .sn-s{display:none}
+  nav.sn .sn-hub{font-size:14px}
+}
+@media print{nav.sn{display:none}body.has-side{padding:0}.has-side .topbar{margin:0}}
+
 /* Account, attendance and the commanders' system: forms, lists and small parts shared by the three pages.
    Tokens come from engine/tokens.css, the top bar and buttons from engine/campus.css + campus/site.css. */
 .app-page .wrap.app{max-width:760px;padding-bottom:90px}
@@ -1312,6 +1469,46 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .tb-tabs .tb-only-d,.tb-tabs .tb-hide-sm,.tb-tabs #btn-pause{display:none}
   .tb-tabs .tb-only-m{display:inline-flex}
 
+  /* The navigation of the system (tools/build.py side_nav) as the tab bar: the places a person needs every day, and "עוד"
+     for the whole list. Always the course and the daily practice; the schedule for whoever belongs to the in-person course;
+     then the one thing this account does there: a trainee marks attendance, a commander opens the commanders' system, and
+     anyone else gets the personal area. (The notes on <html> are set by engine/nav.js; a row the account may not see is
+     already hidden by campus/site.css.) */
+  nav.sn .sn-g{display:contents}
+  nav.sn .sn-t,nav.sn .sn-l,nav.sn .sn-foot,nav.sn .sn-row{display:none}
+  nav.sn .sn-s{display:inline}
+  nav.sn .sn-row[data-id="map"],nav.sn .sn-row[data-id="practice"],nav.sn .sn-row[data-id="schedule"],nav.sn .sn-row[data-id="checkin"],
+  html.nv-s:not(.nv-k) nav.sn .sn-row[data-id="staff"],html:not(.nv-k):not(.nv-out):not(.nv-s) nav.sn .sn-row[data-id="me"],nav.sn .sn-more{display:flex}
+  nav.sn .sn-row[data-id="me"]{order:1}
+  nav.sn .sn-more{order:2}
+  nav.sn .sn-row .tb-ic{width:23px;height:23px}
+  .sn-more.sn-cur,.sn-more[aria-expanded="true"]{color:var(--text);background:rgba(160,175,215,.14);background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 1px 0 var(--lip)}
+  .sn-more.sn-cur .tb-ic,.sn-more[aria-expanded="true"] .tb-ic{color:var(--star)}
+  /* "עוד": every page of the system, by name, in a sheet from the bottom (engine/nav.js builds it from the same rows) */
+  .sn-scrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(1,3,11,.62);opacity:0;pointer-events:none;transition:opacity .28s;touch-action:none}
+  body.nav-open .sn-scrim{opacity:1;pointer-events:auto}
+  body.nav-open{overflow:hidden}
+  .sn-sheet{display:block;position:fixed;inset:auto 0 0 0;z-index:46;max-height:86vh;max-height:min(86dvh,calc(100dvh - var(--sat) - 44px));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    border-radius:22px 22px 0 0;padding:0 12px calc(14px + var(--sab));background:var(--bg2);box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(0,0,0,.5);outline:none;
+    visibility:hidden;transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s .34s}
+  body.nav-open .sn-sheet{visibility:visible;transform:none;transition:transform .34s cubic-bezier(.2,.85,.25,1)}
+  html.fs .sn-sheet,html.fs body.nav-open .sn-sheet{transition:none;transform:translate3d(0,110%,0);will-change:transform;
+    box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(0,0,0,.5),0 140px 0 0 var(--bg2)}
+  html.fs body .sn-sheet:not(.sheet-on){visibility:hidden}
+  html.fs body .sn-sheet.sheet-on{visibility:visible}
+  html.fs .sn-scrim{transition:none}
+  .sn-sheet .sn-head{margin:0 -12px;padding:22px 20px 6px}
+  .sn-sheet .sn-head h2{margin:0;font-family:var(--f-display);font-size:30px;line-height:1;font-weight:700;letter-spacing:0;color:var(--text)}
+  .sn-sheet .sn-g{padding:6px 0;border-top:1px solid var(--hair)}
+  .sn-sheet .sn-head+.sn-g{border-top:0}
+  .sn-sheet .sn-t{padding:6px 10px 4px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--muted)}
+  .sn-sheet .sn-row{display:flex;justify-content:flex-start;gap:12px;width:100%;min-height:50px;padding:8px 10px;border-radius:12px;font-size:16.5px;line-height:1.3;color:var(--text)}
+  .sn-sheet .sn-row .tb-ic{width:22px;height:22px;color:var(--ink-2)}
+  .sn-sheet .sn-row[aria-current="page"]{background:var(--panel-3);box-shadow:none}
+  .sn-sheet .sn-row[aria-current="page"] .tb-ic{color:var(--star)}
+  .sn-sheet .sn-s{display:none}
+  .sn-sheet .sn-hub{color:var(--ink-2);font-weight:500}
+
   /* the page itself: full width, with room for the tab bar and the home bar under it */
   .wrap{padding:18px max(16px,var(--sar)) calc(var(--sab) + 72px) max(16px,var(--sal))}
   .has-tabs .wrap{padding-bottom:calc(var(--tab-h) + var(--sab) + 56px)}
@@ -1435,11 +1632,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 
 /* ---------- light mode: the few places that do not follow the tokens ---------- */
 @media (max-width:760px){
-  [data-theme="light"] .sheet-scrim{background:rgba(40,44,60,.45)}
-  [data-theme="light"] .panel{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28)}
+  [data-theme="light"] .sheet-scrim,[data-theme="light"] .sn-scrim{background:rgba(40,44,60,.45)}
+  [data-theme="light"] .panel,[data-theme="light"] .sn-sheet{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28)}
+  [data-theme="light"].fs .sn-sheet{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28),0 140px 0 0 var(--bg2)}
   [data-theme="light"] .sim-stage .grab-hint,[data-theme="light"] .sim-stage .orbit-hint{background:rgba(255,255,255,.06)}
 }
-@media print{.tb-tabs,.sheet-scrim{display:none}}
+@media print{.tb-tabs,.sheet-scrim,.sn-sheet,.sn-scrim{display:none}}
 
 /* ---------- small moments, on every screen ---------- */
 /* the 2D / 3D switch: the gold thumb slides from one side to the other instead of jumping (soft spring) */
@@ -1495,7 +1693,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 
 /* ---------- whoever asked the system for less ---------- */
 @media (prefers-reduced-motion:reduce){
-  .tb-tabs,.topbar::before,.topbar::after,.lt .tb-title,.lt .crumbs strong,.view-toggle::before{transition-duration:.01s}
+  .tb-tabs,.topbar::before,.topbar::after,.lt .tb-title,.lt .crumbs strong,.view-toggle::before,.sn-sheet,.sn-scrim{transition-duration:.01s}
   .bars-away .tb-tabs{transform:none}
 }
 @media (prefers-reduced-transparency:reduce){
@@ -1509,15 +1707,42 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 
 </style>
 </head>
-<body class="app-page staff-page">
+<body class="app-page staff-page has-tabs has-side">
 <header class="topbar">
-  <a class="brand" href="../index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/iaf.png" alt=""><i></i><img src="../../assets/img/space-directorate.png" alt=""><b>אפולו</b></a>
+  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/iaf.png" alt=""><i></i><img src="../../assets/img/space-directorate.png" alt=""><b>אפולו</b></a>
+  <a class="tb-title" href="../../apollo/index.html">אפולו</a>
   <span class="tb-spacer"></span>
-  <nav class="tb-group" aria-label="ניווט ראשי">
-    <a class="tb-btn" href="#today" aria-current="page"><span class="tb-x">מערכת </span>המפקדים</a>
-    <a class="tb-btn" href="../schedule/index.html">לוח<span class="tb-x"> זמנים</span></a>
-  </nav>
 </header>
+<nav class="tb-tabs sn" id="sidenav" aria-label="ניווט ראשי">
+    <div class="sn-g" role="group" aria-label="לימוד">
+      <div class="sn-t">לימוד</div>
+      <a class="tb-btn sn-row" data-id="map" href="../../apollo/index.html" title="מפת הקורס"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span class="tb-lbl"><span class="sn-l">מפת הקורס</span><span class="sn-s">קורס</span></span></a>
+      <a class="tb-btn sn-row" data-id="practice" href="../../apollo/practice/index.html" title="תרגול יומי"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="tb-lbl"><span class="sn-l">תרגול יומי</span><span class="sn-s">תרגול</span></span></a>
+      <a class="tb-btn sn-row" data-id="riki" href="../../apollo/riki/index.html" title="מלמדים את ריקי"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span class="tb-lbl"><span class="sn-l">מלמדים את ריקי</span><span class="sn-s">ריקי</span></span></a>
+      <a class="tb-btn sn-row" data-id="me" href="../../apollo/me/index.html" title="האזור האישי"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span class="tb-lbl"><span class="sn-l">האזור האישי</span><span class="sn-s">אישי</span></span></a>
+    </div>
+    <div class="sn-g" data-for="c k out" role="group" aria-label="מהלך הקורס">
+      <div class="sn-t">מהלך הקורס</div>
+      <a class="tb-btn sn-row" data-id="schedule" href="../../apollo-system/schedule/index.html" data-for="c out" title="לוח הזמנים"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="tb-lbl"><span class="sn-l">לוח הזמנים</span><span class="sn-s">לו״ז</span></span></a>
+      <a class="tb-btn sn-row" data-id="checkin" href="../../apollo-system/checkin/index.html" data-for="k out" title="נוכחות"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><path d="m9 10 2 2 4-4"/></svg><span class="tb-lbl"><span class="sn-l">נוכחות</span><span class="sn-s">נוכחות</span></span></a>
+    </div>
+    <div class="sn-g" data-for="s" role="group" aria-label="ניהול הקורס">
+      <div class="sn-t">ניהול הקורס</div>
+      <a class="tb-btn sn-row" data-id="staff" href="#today" data-for="s" aria-current="page" data-here title="מערכת המפקדים"><i class="tb-pill"></i><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 3v5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9v-5z"/><path d="M9 12l2 2 4-4"/></svg><span class="tb-lbl"><span class="sn-l">מערכת המפקדים</span><span class="sn-s">מפקדים</span></span></a>
+      <a class="tb-btn sn-row" data-id="requests" href="#requests" data-for="sn" title="בקשות הצטרפות"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg><span class="tb-lbl"><span class="sn-l">בקשות הצטרפות</span><span class="sn-s">בקשות</span></span></a>
+      <a class="tb-btn sn-row" data-id="team" href="#team" data-for="a" title="סגל והרשאות"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 20 3.5M16.5 7l3 3M14 9.5l2 2"/></svg><span class="tb-lbl"><span class="sn-l">סגל והרשאות</span><span class="sn-s">סגל</span></span></a>
+      <a class="tb-btn sn-row" data-id="team" href="#team" data-for="ln" title="סגל המחזור"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 20 3.5M16.5 7l3 3M14 9.5l2 2"/></svg><span class="tb-lbl"><span class="sn-l">סגל המחזור</span><span class="sn-s">סגל</span></span></a>
+      <a class="tb-btn sn-row" data-id="users" href="#users" data-for="a" title="משתמשים"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span class="tb-lbl"><span class="sn-l">משתמשים</span><span class="sn-s">משתמשים</span></span></a>
+      <a class="tb-btn sn-row" data-id="dash" href="../../admin/index.html" data-for="a" title="לוח בקרה"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18"/><path d="M6.5 17v-6M12 17V5M17.5 17v-9"/></svg><span class="tb-lbl"><span class="sn-l">לוח בקרה</span><span class="sn-s">בקרה</span></span></a>
+      <a class="tb-btn sn-row" data-id="dash" href="../../admin/index.html#course" data-for="na" title="סטטיסטיקת הקורס"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18"/><path d="M6.5 17v-6M12 17V5M17.5 17v-9"/></svg><span class="tb-lbl"><span class="sn-l">סטטיסטיקת הקורס</span><span class="sn-s">נתונים</span></span></a>
+    </div>
+    <button class="tb-btn sn-more" type="button" aria-haspopup="dialog" aria-expanded="false"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg><span class="tb-lbl">עוד</span></button>
+    <div class="sn-g sn-foot">
+      <a class="tb-btn sn-row sn-m" data-id="account" href="../../account/index.html" data-for="in" title="החשבון שלי"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.8c1.2-2.3 3.3-3.4 5.8-3.4s4.6 1.1 5.8 3.4"/></svg><span class="tb-lbl"><span class="sn-l">החשבון שלי</span></span></a>
+      <a class="tb-btn sn-row sn-m" data-id="account" href="../../account/index.html" data-for="out" title="כניסה עם Google"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.8c1.2-2.3 3.3-3.4 5.8-3.4s4.6 1.1 5.8 3.4"/></svg><span class="tb-lbl"><span class="sn-l">כניסה עם Google</span></span></a>
+      <a class="tb-btn sn-row sn-hub" data-id="hub" href="../../index.html" title="קמפוס חלל: כל הקורסים"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4.5l8 7"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/></svg><span class="tb-lbl"><span class="sn-l">קמפוס חלל</span><span class="sn-s">קמפוס</span></span></a>
+    </div>
+  </nav>
 <main class="wrap app wide" id="app" aria-busy="true"><p class="app-load">טוען…</p></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/campus-auth.js"></script>
