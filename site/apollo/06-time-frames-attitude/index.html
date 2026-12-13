@@ -385,6 +385,8 @@ body.gloss-open .panel-gloss,body.toc-open .panel-toc{visibility:visible}
   .panel-gloss{right:0}.panel-toc{left:0}
   body.gloss-open .panel-gloss,body.toc-open .panel-toc{display:block}
   .crumbs{display:none}.topbar{justify-content:space-between}
+  /* the tabs take the free space on both sides, so the theme switch and the account button stay together at the end */
+  .topbar>.tb-tabs{margin-inline:auto}
 }
 @media (max-width:640px){.tb-btn{padding:6px 10px;font-size:13px}.brand b{display:none}.brand-sub{display:none}#btn-pause{display:none}}
 /* ---------- article ---------- */

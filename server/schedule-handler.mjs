@@ -6,6 +6,13 @@
      APOLLO_CALENDAR_ID +       instead of the iCal address, for changes that show up the same second: the calendar id, and
      GOOGLE_SERVICE_ACCOUNT     the JSON key of a Google service account the calendar is shared with ("See all event details").
      nothing set                a sample schedule (same rhythm as the real course, book topics only), marked as a sample.
+   A second layer, for the course staff only (optional):
+     APOLLO_CALENDAR_STAFF_ICS  the iCal address of the staff calendar (staff meetings the trainees must not see), or
+     APOLLO_CALENDAR_STAFF_ID   its calendar id, read with the same GOOGLE_SERVICE_ACCOUNT.
+                                Its events are added to the answer ONLY for an admin, a senior commander or a personal commander
+                                (the role campus.course_access() reports), each marked staff: true. A trainee or a lecturer never
+                                receives them, and their answer does not say whether such a calendar exists. It needs the google
+                                gate: in code and public modes nobody is identified, so the layer is never sent.
    Who may see it (APOLLO_SCHEDULE_ACCESS):
      google  (the default)      only people signed in with Google who belong to the course: an approved trainee, its staff,
                                 or an admin (campus.course_access()). The page sends the sign-in token as "Authorization: Bearer ...";
@@ -19,12 +26,15 @@
 
    Freshness: the page asks every minute while it is open. Google is read at most every 20 seconds per server instance. */
 import { createHash, createSign, timingSafeEqual } from 'node:crypto';
-import { eventsFromIcs, eventsFromGoogleApi, sampleIcs, sampleCourse, versionOf } from './schedule-core.mjs';
+import { eventsFromIcs, eventsFromGoogleApi, sampleIcs, sampleCourse, sortEvents, versionOf } from './schedule-core.mjs';
 import { checkMember } from './supabase-auth.mjs';
 
 const UPSTREAM_TTL_MS = 20000;
 const DAY = 86400000;
-const cache = { key: '', at: 0, data: null, pending: null };
+const caches = { course: { key: '', at: 0, data: null, pending: null }, staff: { key: '', at: 0, data: null, pending: null } };
+/* Who gets the staff layer: the roles campus.course_access() can report, minus 'trainee' and 'lecturer'. */
+const STAFF_ROLES = new Set(['admin', 'lead', 'commander']);
+export const seesStaffLayer = role => STAFF_ROLES.has(String(role || ''));
 const token = { value: '', exp: 0 };
 
 const CORS = {
@@ -118,22 +128,44 @@ function courseFromEnv(env) {
   return { start, weeks };
 }
 
-/* Read the configured calendar, at most once per UPSTREAM_TTL_MS; concurrent requests share one read. */
-async function readCalendar(env, nowMs) {
-  const mode = env.APOLLO_CALENDAR_ID && env.GOOGLE_SERVICE_ACCOUNT ? 'google-api' : 'ics';
-  const key = mode + '|' + (mode === 'ics' ? env.APOLLO_CALENDAR_ICS : env.APOLLO_CALENDAR_ID);
+/* Where a layer is read from: { mode, target } or null when it is not set. */
+function sourceOf(env, layer) {
+  const ics = layer === 'staff' ? env.APOLLO_CALENDAR_STAFF_ICS : env.APOLLO_CALENDAR_ICS;
+  const id = layer === 'staff' ? env.APOLLO_CALENDAR_STAFF_ID : env.APOLLO_CALENDAR_ID;
+  if (id && env.GOOGLE_SERVICE_ACCOUNT) return { mode: 'google-api', target: id };
+  return ics ? { mode: 'ics', target: ics } : null;
+}
+
+/* Read one layer's calendar, at most once per UPSTREAM_TTL_MS; concurrent requests share one read. Each layer has its own cache. */
+async function readCalendar(env, nowMs, layer = 'course') {
+  const src = sourceOf(env, layer), cache = caches[layer];
+  const key = src.mode + '|' + src.target;
   if (cache.key === key && cache.data && nowMs - cache.at < UPSTREAM_TTL_MS) return cache.data;
   if (cache.key === key && cache.pending) return cache.pending;
   const w = windowAround(nowMs);
   cache.key = key;
-  cache.pending = (mode === 'ics' ? fetchIcs(env.APOLLO_CALENDAR_ICS, w) : fetchGoogleApi(env.APOLLO_CALENDAR_ID, env.GOOGLE_SERVICE_ACCOUNT, w))
+  cache.pending = (src.mode === 'ics' ? fetchIcs(src.target, w) : fetchGoogleApi(src.target, env.GOOGLE_SERVICE_ACCOUNT, w))
     .then(events => {
-      cache.data = { mode, events, fetchedAt: new Date().toISOString(), range: { from: new Date(w.from).toISOString(), to: new Date(w.to).toISOString() } };
+      cache.data = { mode: src.mode, events, fetchedAt: new Date().toISOString(), range: { from: new Date(w.from).toISOString(), to: new Date(w.to).toISOString() } };
       cache.at = Date.now();
       return cache.data;
     })
     .finally(() => { cache.pending = null; });
   return cache.pending;
+}
+
+/* The staff layer for one answer: { state, events }. state: 'on', 'unset' (no staff calendar yet) or 'error' (it could not be
+   read just now; the trainees' schedule is still served). The keys get a prefix, so an event copied between the two calendars
+   stays two events on the page. */
+async function staffLayer(env, nowMs) {
+  if (!sourceOf(env, 'staff')) return { state: 'unset', events: [] };
+  try {
+    const cal = await readCalendar(env, nowMs, 'staff');
+    return { state: 'on', events: cal.events.map(e => ({ ...e, key: 'staff:' + e.key, staff: true })) };
+  } catch (err) {
+    console.error('[apollo-schedule] staff calendar', err && err.message);
+    return { state: 'error', events: [] };
+  }
 }
 
 function sampleBody(nowMs, extra = {}) {
@@ -149,9 +181,10 @@ export async function handle(request, env = {}) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { ok: false, error: 'method_not_allowed' });
   const nowMs = Date.now();
-  const hasCalendar = !!(env.APOLLO_CALENDAR_ICS || (env.APOLLO_CALENDAR_ID && env.GOOGLE_SERVICE_ACCOUNT));
+  const hasCalendar = !!sourceOf(env, 'course');
   const access = accessMode(env);
   const code = env.APOLLO_SCHEDULE_CODE || '';
+  let who = null;   // set only by the google gate: the one mode that knows who is asking
 
   /* ?sample=1 always answers with the sample (the page's "show the sample" link, and tests). */
   const url = new URL(request.url);
@@ -166,7 +199,6 @@ export async function handle(request, env = {}) {
       return json(401, { ok: false, need: 'code', needCode: true, wrongCode: !!given });
     }
   } else if (access === 'google') {
-    let who;
     try { who = await checkMember(request.headers.get('authorization'), env); }
     catch (err) {
       console.error('[apollo-schedule] sign-in check', err && err.message);
@@ -176,9 +208,12 @@ export async function handle(request, env = {}) {
   }
   try {
     const cal = await readCalendar(env, nowMs);
+    const staff = who && seesStaffLayer(who.role) ? await staffLayer(env, nowMs) : null;
+    const events = staff && staff.events.length ? sortEvents([...cal.events, ...staff.events]) : cal.events;
     return json(200, {
       ok: true, source: 'calendar', mode: cal.mode, generatedAt: new Date(nowMs).toISOString(), fetchedAt: cal.fetchedAt,
-      tz: 'Asia/Jerusalem', course: courseFromEnv(env), range: cal.range, events: cal.events, version: versionOf(cal.events), access,
+      tz: 'Asia/Jerusalem', course: courseFromEnv(env), range: cal.range, events, version: versionOf(events), access,
+      ...(staff ? { staffLayer: staff.state } : {}),
     });
   } catch (err) {
     console.error('[apollo-schedule]', err && err.message);

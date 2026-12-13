@@ -95,7 +95,11 @@
     var done = function () { location.reload(); };
     /* the last progress is saved to the account before leaving it (campus/sync.js), then this browser forgets the sign-in */
     var flush = window.CampusSync && window.CampusSync.flush ? window.CampusSync.flush().catch(function () {}) : Promise.resolve();
-    return flush.then(function () { lsSet(HINT_KEY, null); meP = null; return client(); })
+    return flush.then(function () {
+      lsSet(HINT_KEY, null); meP = null;
+      lsSet('apollo:schedule:seen:calendar:staff', null);   /* what the schedule page remembers of the staff-only layer */
+      return client();
+    })
       .then(function (c) { return c.auth.signOut({ scope: 'local' }); }).then(done, done);
   }
 

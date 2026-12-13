@@ -5,7 +5,7 @@
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { eventsFromIcs, eventsFromGoogleApi, sampleIcs, wallToUtc, cleanText } from '../server/schedule-core.mjs';
-import { handle, accessMode } from '../server/schedule-handler.mjs';
+import { handle, accessMode, seesStaffLayer } from '../server/schedule-handler.mjs';
 import { _resetAuthCache } from '../server/supabase-auth.mjs';
 
 let failed = 0, passed = 0;
@@ -33,6 +33,15 @@ const FEED = [
   'BEGIN:VEVENT', 'DTSTART:20261211T080000', 'DTEND:20261211T090000', 'UID:floating@google.com', 'SUMMARY:זמן צף', 'END:VEVENT',
   'BEGIN:VEVENT', 'DTSTART;TZID=Europe/Paris:20261211T100000', 'DTEND;TZID=Europe/Paris:20261211T110000', 'UID:paris@google.com', 'SUMMARY:אזור זמן לא מוגדר', 'END:VEVENT',
   'BEGIN:VEVENT', 'DTSTART:20261213T070000Z', 'DTEND:20261213T080000Z', 'UID:html@google.com', 'SUMMARY:מבחן', 'DESCRIPTION:<b>חומר:</b> פרקים 1 ו-2<br>להביא &quot;מחשבון&quot;', 'END:VEVENT',
+  'END:VCALENDAR', '',
+].join('\r\n');
+
+/* The staff calendar: two meetings of the course staff. The second one reuses a UID of the course calendar on purpose
+   (an event copied from one calendar to the other keeps its UID). */
+const STAFF_FEED = [
+  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Google Inc//Google Calendar 70.9054//EN', 'X-WR-TIMEZONE:Asia/Jerusalem',
+  'BEGIN:VEVENT', 'DTSTART:20261213T060000Z', 'DTEND:20261213T064500Z', 'UID:staff-morning@google.com', 'SUMMARY:ישיבת סגל בוקר', 'LOCATION:חדר סגל', 'END:VEVENT',
+  'BEGIN:VEVENT', 'DTSTART:20261213T170000Z', 'DTEND:20261213T180000Z', 'UID:html@google.com', 'SUMMARY:סיכום יום של הסגל', 'DESCRIPTION:הערכת חניכים', 'END:VEVENT',
   'END:VCALENDAR', '',
 ].join('\r\n');
 
@@ -108,6 +117,7 @@ const feedServer = createServer((req, res) => {
   hits++;
   if (req.url === '/missing.ics') { res.writeHead(404); return res.end(); }
   if (req.url === '/html') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<html>login</html>'); }
+  if (req.url.startsWith('/staff.ics')) { res.writeHead(200, { 'Content-Type': 'text/calendar' }); return res.end(STAFF_FEED); }
   res.writeHead(200, { 'Content-Type': 'text/calendar' });
   res.end(FEED.replace(/2026(\d{4}T)/g, (m, r) => m));          // the feed as is
 });
@@ -227,6 +237,9 @@ console.log('schedule API: Google sign-in');
   const ACCESS = {
     'u-active': { status: 'active', member: true, role: 'trainee' },
     'u-staff': { status: 'active', member: true, role: 'commander' },
+    'u-lead': { status: 'active', member: true, role: 'lead' },
+    'u-admin': { status: 'active', member: true, role: 'admin' },
+    'u-lecturer': { status: 'active', member: true, role: 'lecturer' },
     'u-campus': { status: 'active', member: false, role: null },
     'u-pending': { status: 'pending', member: false, role: null },
     'u-blocked': { status: 'blocked', member: false, role: null },
@@ -326,6 +339,67 @@ console.log('schedule API: Google sign-in');
       const r = await call(env, bearer(jwt()));
       noFunction = false;
       assert.equal(r.status, 503); assert.equal(r.body.error, 'backend_schema_hidden'); assert.ok(!r.body.events);
+    });
+    /* ---- the staff layer: a second calendar that only the course staff receive ---- */
+    const STAFF_URL = FEED_URL.replace('/basic.ics', '/staff.ics');
+    const env2 = { ...env, APOLLO_CALENDAR_ICS: FEED_URL + '?layers', APOLLO_CALENDAR_STAFF_ICS: STAFF_URL };
+    const staffTitles = ['ישיבת סגל בוקר', 'סיכום יום של הסגל'];
+    await test('who gets the staff layer: admin, senior commander, personal commander; nobody else', () => {
+      assert.deepEqual(['admin', 'lead', 'commander', 'lecturer', 'trainee', '', null, undefined, 'ADMIN'].map(seesStaffLayer), [true, true, true, false, false, false, false, false, false]);
+    });
+    await test('a commander gets both calendars in one list, staff events marked and in time order', async () => {
+      _resetAuthCache();
+      const r = await call(env2, bearer(jwt({ sub: 'u-staff' })));
+      assert.equal(r.status, 200); assert.equal(r.body.staffLayer, 'on');
+      const st = r.body.events.filter(e => e.staff);
+      assert.deepEqual(st.map(e => e.title), staffTitles);
+      assert.ok(st.every(e => e.key.startsWith('staff:')));
+      assert.ok(r.body.events.filter(e => !e.staff).length >= 8 && r.body.events.every(e => e.staff === true || e.staff === undefined));
+      const starts = r.body.events.filter(e => !e.allDay).map(e => Date.parse(e.start));
+      assert.deepEqual(starts, starts.slice().sort((a, b) => a - b));
+      assert.match(r.cc, /no-store/);
+    });
+    await test('the same UID in both calendars stays two events', async () => {
+      const r = await call(env2, bearer(jwt({ sub: 'u-staff' })));
+      const both = r.body.events.filter(e => e.key === 'html@google.com' || e.key === 'staff:html@google.com');
+      assert.deepEqual(both.map(e => e.title).sort(), ['מבחן', 'סיכום יום של הסגל'].sort());
+    });
+    await test('an admin and a senior commander get the staff layer too', async () => {
+      for (const sub of ['u-admin', 'u-lead']) {
+        const r = await call(env2, bearer(jwt({ sub })));
+        assert.equal(r.body.staffLayer, 'on', sub); assert.equal(r.body.events.filter(e => e.staff).length, 2, sub);
+      }
+    });
+    await test('a trainee never receives a staff event, and the answer does not say a staff calendar exists', async () => {
+      const r = await call(env2, bearer(jwt({ sub: 'u-active' })));
+      assert.equal(r.status, 200);
+      const raw = JSON.stringify(r.body);
+      for (const t of staffTitles) assert.ok(!raw.includes(t), t);
+      assert.ok(!/staff/i.test(raw), 'no staff key, flag or state');
+      assert.ok(!raw.includes('חדר סגל') && !raw.includes('הערכת חניכים'));
+    });
+    await test('a lecturer sees the trainees\' schedule only', async () => {
+      const r = await call(env2, bearer(jwt({ sub: 'u-lecturer' })));
+      assert.equal(r.status, 200); assert.ok(!/staff/i.test(JSON.stringify(r.body)));
+    });
+    await test('the two views have different versions, so a shared device never mistakes one for the other', async () => {
+      const a = await call(env2, bearer(jwt({ sub: 'u-active' }))), b = await call(env2, bearer(jwt({ sub: 'u-staff' })));
+      assert.notEqual(a.body.version, b.body.version);
+    });
+    await test('staff calendar unreachable: the trainees\' schedule is still served, marked for the staff', async () => {
+      const r = await call({ ...env2, APOLLO_CALENDAR_STAFF_ICS: FEED_URL.replace('/basic.ics', '/missing.ics') }, bearer(jwt({ sub: 'u-staff' })));
+      assert.equal(r.status, 200); assert.equal(r.body.staffLayer, 'error');
+      assert.ok(r.body.events.length >= 8 && !r.body.events.some(e => e.staff));
+    });
+    await test('no staff calendar yet: staff are told so, trainees are told nothing', async () => {
+      const r = await call(env, bearer(jwt({ sub: 'u-staff' })));
+      assert.equal(r.body.staffLayer, 'unset');
+      assert.ok(!('staffLayer' in (await call(env, bearer(jwt({ sub: 'u-active' })))).body));
+    });
+    await test('code and public modes identify nobody, so the staff layer is never sent', async () => {
+      const c = await call({ ...env2, APOLLO_SCHEDULE_ACCESS: 'code', APOLLO_SCHEDULE_CODE: 'abc' }, { 'x-course-code': 'abc', ...bearer(jwt({ sub: 'u-admin' })) });
+      const p = await call({ ...env2, APOLLO_SCHEDULE_ACCESS: 'public' }, bearer(jwt({ sub: 'u-admin' })));
+      for (const r of [c, p]) { assert.equal(r.status, 200); assert.ok(!/staff/i.test(JSON.stringify(r.body))); }
     });
     await test('?sample=1 still answers without signing in', async () => {
       const r = await call(env, {}, '?sample=1');

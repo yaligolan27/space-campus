@@ -9,7 +9,7 @@
   var D = window.SCHED || {};
   var TZ = 'Asia/Jerusalem';
   var POLL_MS = 60000;
-  var K = { code: 'apollo:schedule:code', last: 'apollo:schedule:last', seen: 'apollo:schedule:seen:', hide: 'apollo:schedule:hide', view: 'apollo:schedule:view' };
+  var K = { code: 'apollo:schedule:code', last: 'apollo:schedule:last', seen: 'apollo:schedule:seen:', hide: 'apollo:schedule:hide', view: 'apollo:schedule:view', staff: 'apollo:schedule:nostaff', owner: 'apollo:schedule:owner' };
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     main: $('sched'), status: $('sc-status'), track: $('sc-track'), hero: $('sc-hero'), changes: $('sc-changes'), gate: $('sc-gate'),
@@ -106,6 +106,8 @@
   function chapterOf(ev) {
     var m = /פרק\s*(\d{1,2})(?!\d)/.exec(ev.title) || /פרק\s*(\d{1,2})(?!\d)/.exec(ev.desc || '');
     if (m && CH[+m[1]]) return CH[+m[1]];
+    /* an event written from the course plan says its category, and its chapter when it has one: no guessing by the title */
+    if (/^קטגוריה:/m.test(ev.desc || '')) return null;
     if (ev.kind !== 'lecture' && ev.kind !== 'self') return null;
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][0].test(ev.title)) return CH[TOPICS[i][1]] || null;
     return null;
@@ -115,7 +117,7 @@
   var S = {
     data: null, events: [], fetchedAt: 0, offline: false, error: '', need: '', wrongCode: false, forceSample: false,
     authReason: '', authEmail: '', googleReady: null,
-    view: load(K.view, null), weekStart: null, day: null, hide: load(K.hide, []), diff: null, seenKey: '', lastVersion: '', busy: false
+    view: load(K.view, null), weekStart: null, day: null, hide: load(K.hide, []), hideStaff: !!load(K.staff, false), diff: null, seenKey: '', lastVersion: '', busy: false
   };
   var narrow = window.matchMedia('(max-width: 819px)');
   function currentView() { return S.view || (narrow.matches ? 'day' : 'week'); }
@@ -123,7 +125,7 @@
   function prep(data) {
     return (data.events || []).map(function (e) {
       var ev = {
-        key: e.key, title: e.title, location: e.location || '', desc: e.desc || '', allDay: !!e.allDay,
+        key: e.key, title: e.title, location: e.location || '', desc: e.desc || '', allDay: !!e.allDay, staff: !!e.staff,
         created: e.created ? Date.parse(e.created) : 0, updated: e.updated ? Date.parse(e.updated) : 0
       };
       if (ev.allDay) { ev.s = wallMs(e.start, 0, 0); ev.e = wallMs(e.end, 0, 0); ev.dayS = e.start; ev.dayE = e.end; }
@@ -133,6 +135,29 @@
       return ev;
     });
   }
+
+  /* ---------- the staff layer ----------
+     Meetings of the course staff come from a second calendar. The server sends them only to an admin or a commander, each marked
+     staff: true. Nothing of that layer is kept on the device beyond the visit: the offline copy is saved without it, and the
+     "what changed" memory of the staff view lives under its own key, forgotten on sign-out and when another account arrives. */
+  var STAFF_TAG = '<em class="st-tag">סגל</em>';
+  function forCache(b) {
+    if (!b.staffLayer) return b;
+    var c = {};
+    Object.keys(b).forEach(function (k) { if (k !== 'staffLayer') c[k] = b[k]; });
+    c.events = (b.events || []).filter(function (e) { return !e.staff; });
+    return c;
+  }
+  function forgetStaffView() { drop(K.seen + 'calendar:staff'); }
+  /* another account on this device starts clean: no saved copy and no "changes" computed against what the previous person saw */
+  function ownedBy(who) {
+    if (load(K.owner, '') === who) return;
+    drop(K.last); drop(K.seen + 'calendar'); forgetStaffView();
+    save(K.owner, who);
+  }
+  function shown(e) { return !(e.staff && S.hideStaff); }
+  /* a staff meeting with no other kind in its title is not a lecture */
+  function labelOf(e) { return e.staff && e.kind === 'lecture' ? 'מפגש סגל' : KINDS[e.kind].label; }
 
   /* ---------- sign-in with Google (Supabase Auth, the same session as the rest of the campus) ---------- */
   var BK = D.backend || {};
@@ -178,6 +203,7 @@
   function signOut() {
     drop(K.last);
     var done = function () { location.reload(); };
+    forgetStaffView();
     authClient().then(function (sb) { return sb.auth.signOut({ scope: 'local' }); }).then(done, done);
   }
   /* Is Google sign-in switched on in the campus project? (a public setting; asked only when the gate shows) */
@@ -238,7 +264,8 @@
       S.lastVersion = b.version;
       S.data = b; S.fetchedAt = Date.now();
       S.events = prep(b);
-      save(K.last, { at: S.fetchedAt, body: b });
+      if (b.source === 'calendar') ownedBy(signedEmail().toLowerCase());
+      save(K.last, { at: S.fetchedAt, body: forCache(b) });
       computeDiff();
       if (changed && opts && opts.poll) toast('הלוח עודכן עכשיו ביומן הקורס');
       render();
@@ -262,7 +289,7 @@
   function snapshotKey() {
     if (!S.data) return '';
     if (S.data.source === 'sample') return K.seen + 'sample:' + ((S.data.course && S.data.course.start) || '');
-    return K.seen + 'calendar';
+    return K.seen + 'calendar' + (S.data.staffLayer ? ':staff' : '');
   }
   function snapshot(now) {
     var ev = {};
@@ -404,17 +431,18 @@
   function isSession(e) { return !e.allDay && e.kind !== 'breaks'; }
   function renderHero() {
     var now = Date.now();
-    var timed = S.events.filter(function (e) { return !e.allDay; });
+    var timed = S.events.filter(function (e) { return !e.allDay && shown(e); });
     var cur = timed.filter(function (e) { return e.s <= now && e.e > now; });
-    var curMain = cur.filter(isSession)[0] || cur[0] || null;
+    /* what the class is doing comes before a staff meeting at the same hour */
+    var curMain = cur.filter(function (e) { return isSession(e) && !e.staff; })[0] || cur.filter(isSession)[0] || cur[0] || null;
     var after = curMain ? Math.max(now, curMain.e - 1) : now;
     var nxt = timed.filter(function (e) { return isSession(e) && e.s > after && (!curMain || e.key !== curMain.key); })[0] || null;
-    var allDayNow = S.events.filter(function (e) { return e.allDay && e.s <= now && e.e > now; })[0];
+    var allDayNow = S.events.filter(function (e) { return e.allDay && shown(e) && e.s <= now && e.e > now; })[0];
     var html = '';
     if (curMain) {
       var total = curMain.e - curMain.s, left = Math.max(0, Math.round((curMain.e - now) / 60000));
       var pct = Math.min(100, Math.max(0, (now - curMain.s) / total * 100));
-      html += '<article class="hr-now k-' + curMain.kind + '"><p class="hr-k">עכשיו' + (curMain.kind === 'breaks' ? '' : ' בכיתה') + '</p>' +
+      html += '<article class="hr-now k-' + curMain.kind + '"><p class="hr-k">עכשיו' + (curMain.kind === 'breaks' || curMain.staff ? '' : ' בכיתה') + (curMain.staff ? ' ' + STAFF_TAG : '') + '</p>' +
         '<h2>' + esc(curMain.title) + '</h2>' +
         '<p class="hr-time"><span class="gauge">' + hm(curMain.s) + '–' + hm(curMain.e) + '</span>' + (curMain.location ? ' · ' + esc(curMain.location) : '') + '</p>' +
         '<div class="hr-prog" role="progressbar" aria-label="כמה עבר מהמפגש" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
@@ -430,7 +458,7 @@
       else if (sameDay && dm < 100) { pre = 'בעוד'; big = String(dm); post = dm === 1 ? 'דקה' : 'דקות'; }
       else if (sameDay) { pre = 'בעוד'; big = Math.floor(dm / 60) + ':' + pad(dm % 60); post = 'שעות'; }
       else { pre = dayKey(nxt.s) === addDays(dayKey(now), 1) ? 'מחר ב־' : 'ביום ' + DAYN[wdOf(dayKey(nxt.s))] + ' ב־'; big = hm(nxt.s); }
-      html += '<article class="hr-next k-' + nxt.kind + '"><p class="hr-k">' + (curMain ? 'אחר כך' : 'הבא בתור') + '</p>' +
+      html += '<article class="hr-next k-' + nxt.kind + '"><p class="hr-k">' + (curMain ? 'אחר כך' : 'הבא בתור') + (nxt.staff ? ' ' + STAFF_TAG : '') + '</p>' +
         '<div class="hr-count">' + (pre ? '<span>' + esc(pre) + '</span>' : '') + '<b class="gauge">' + esc(big) + '</b>' + (post ? '<span>' + esc(post) + '</span>' : '') + '</div>' +
         '<h3>' + esc(nxt.title) + '</h3><p class="hr-time"><span class="gauge">' + hm(nxt.s) + '–' + hm(nxt.e) + '</span>' + (nxt.location ? ' · ' + esc(nxt.location) : '') + '</p>' + links(nxt) + '</article>';
     }
@@ -473,7 +501,7 @@
         detail = esc(whenOf(c.ev.s, c.ev.e)) + (c.from.t !== c.ev.title ? ' · היה: ' + esc(c.from.t) : '') + ((c.from.l || '') !== c.ev.location ? ' · מקום: ' + esc(c.ev.location || 'לא צוין') : '');
       } else { t = c.ev.title; detail = esc(c.ev.allDay ? dLong(c.ev.dayS) : whenOf(c.ev.s, c.ev.e)); }
       var attr = c.ev ? ' data-key="' + esc(c.ev.key) + '"' : '';
-      return '<li class="ch-' + c.type + '"><button type="button"' + attr + (c.ev ? '' : ' disabled') + '><b>' + CHANGE_WORD[c.type] + '</b><span class="ch-t">' + esc(t) + '</span><span class="ch-d">' + detail + '</span></button></li>';
+      return '<li class="ch-' + c.type + '"><button type="button"' + attr + (c.ev ? '' : ' disabled') + '><b>' + CHANGE_WORD[c.type] + '</b><span class="ch-t">' + esc(t) + (c.ev && c.ev.staff ? ' ' + STAFF_TAG : '') + '</span><span class="ch-d">' + detail + '</span></button></li>';
     }).join('');
     var n = S.diff.length;
     el.changes.className = 'sc-changes';
@@ -497,7 +525,7 @@
     var a = wallMs(k, 0, 0), b = wallMs(addDays(k, 1), 0, 0);
     return S.events.filter(function (e) { return e.s < b && e.e > a; });
   }
-  function visible(e) { return S.hide.indexOf(e.kind) < 0; }
+  function visible(e) { return S.hide.indexOf(e.kind) < 0 && shown(e); }
 
   function renderBoard(today) {
     var v = currentView();
@@ -544,6 +572,7 @@
     var timed = [], allDay = [];
     days.forEach(function (k) {
       eventsOfDay(k).forEach(function (e) {
+        if (!shown(e)) return;
         if (e.allDay) { if (allDay.indexOf(e) < 0) allDay.push(e); }
         else if (visible(e) || e.kind === 'breaks') timed.push({ k: k, e: e });
       });
@@ -564,7 +593,7 @@
     if (allDay.length) {
       allRow = '<div class="wk-allh">כל היום</div>' + days.map(function (k) {
         return '<div class="wk-all">' + allDay.filter(function (e) { return e.dayS <= k && e.dayE > k; }).map(function (e) {
-          return '<button type="button" class="ad k-' + e.kind + '" data-key="' + esc(e.key) + '">' + esc(e.title) + '</button>';
+          return '<button type="button" class="ad k-' + e.kind + (e.staff ? ' st' : '') + '" data-key="' + esc(e.key) + '">' + esc(e.title) + '</button>';
         }).join('') + '</div>';
       }).join('');
     }
@@ -595,9 +624,9 @@
           return;
         }
         var ch = changeOf(e.key);
-        var cls = 'ev k-' + e.kind + (e.e <= now ? ' past' : '') + (e.s <= now && e.e > now ? ' live' : '') + (ch ? ' changed' : '') + (h < 34 ? ' tiny' : h < 52 ? ' small' : '');
-        html += '<button type="button" class="' + cls + '" data-key="' + esc(e.key) + '" style="top:' + top + 'px;height:' + h + 'px;inset-inline-start:calc(' + (e._lane * w) + '% + 2px);width:calc(' + w + '% - 4px)" aria-label="' + esc(e.title + ', ' + DAYN[wdOf(k)] + ' ' + hm(e.s) + ' עד ' + hm(e.e) + (ch ? ', ' + CHANGE_WORD[ch.type] : '')) + '">' +
-          '<span class="ev-t">' + esc(e.title) + '</span><span class="ev-m"><span class="gauge">' + hm(e.s) + '–' + hm(e.e) + '</span>' + (e.ch ? '<em>פרק ' + e.ch.n + '</em>' : '') + '</span>' + (ch ? '<span class="ev-ch">' + CHANGE_WORD[ch.type] + '</span>' : '') + '</button>';
+        var cls = 'ev k-' + e.kind + (e.e <= now ? ' past' : '') + (e.s <= now && e.e > now ? ' live' : '') + (ch ? ' changed' : '') + (e.staff ? ' st' : '') + (h < 34 ? ' tiny' : h < 52 ? ' small' : '');
+        html += '<button type="button" class="' + cls + '" data-key="' + esc(e.key) + '" style="top:' + top + 'px;height:' + h + 'px;inset-inline-start:calc(' + (e._lane * w) + '% + 2px);width:calc(' + w + '% - 4px)" aria-label="' + esc(e.title + ', ' + DAYN[wdOf(k)] + ' ' + hm(e.s) + ' עד ' + hm(e.e) + (e.staff ? ', סגל בלבד' : '') + (ch ? ', ' + CHANGE_WORD[ch.type] : '')) + '">' +
+          '<span class="ev-t">' + (e.staff ? STAFF_TAG + ' ' : '') + esc(e.title) + '</span><span class="ev-m"><span class="gauge">' + hm(e.s) + '–' + hm(e.e) + '</span>' + (e.ch ? '<em>פרק ' + e.ch.n + '</em>' : '') + '</span>' + (ch ? '<span class="ev-ch">' + CHANGE_WORD[ch.type] + '</span>' : '') + '</button>';
       });
       if (k === today) {
         var nm = (now - a) / 60000;
@@ -613,7 +642,7 @@
   /* Day list: the selected day as a timeline, with the now marker between sessions. */
   function renderDay(k, today) {
     var now = Date.now();
-    var list = eventsOfDay(k).filter(function (e) { return visible(e) || (e.kind === 'breaks' && S.hide.indexOf('breaks') < 0); });
+    var list = eventsOfDay(k).filter(function (e) { return shown(e) && (visible(e) || (e.kind === 'breaks' && S.hide.indexOf('breaks') < 0)); });
     (S.diff || []).forEach(function (c) {
       if (c.type === 'cancelled' && !c.from.a && dayKey(c.from.s) === k) list.push({ ghost: true, s: c.from.s, e: c.from.e, title: c.from.t });
     });
@@ -625,16 +654,16 @@
         rows.push('<li class="dy-ev ghost"><span class="dy-time gauge"><b>' + hm(e.s) + '</b>' + hm(e.e) + '</span><i class="dy-node" aria-hidden="true"></i><div class="dy-body"><span class="dy-k"><em>בוטל</em></span><span class="dy-t"><s>' + esc(e.title) + '</s></span></div></li>');
         return;
       }
-      if (e.allDay) { rows.push('<li class="dy-all k-' + e.kind + '"><button type="button" data-key="' + esc(e.key) + '"><b>' + esc(e.title) + '</b><span>כל היום</span></button></li>'); return; }
+      if (e.allDay) { rows.push('<li class="dy-all k-' + e.kind + (e.staff ? ' st' : '') + '"><button type="button" data-key="' + esc(e.key) + '"><b>' + esc(e.title) + '</b><span>' + (e.staff ? STAFF_TAG + ' ' : '') + 'כל היום</span></button></li>'); return; }
       if (e.kind === 'breaks') {
         rows.push('<li class="dy-break' + (e.e <= now ? ' past' : '') + (e.s <= now && e.e > now ? ' live' : '') + '"><span class="gauge">' + hm(e.s) + '</span><span>' + esc(shortBreak(e.title)) + ' · ' + mins(Math.round((e.e - e.s) / 60000)) + '</span></li>');
         return;
       }
       var ch = changeOf(e.key);
       var live = e.s <= now && e.e > now;
-      rows.push('<li class="dy-ev k-' + e.kind + (e.e <= now ? ' past' : '') + (live ? ' live' : '') + (ch ? ' changed' : '') + '">' +
+      rows.push('<li class="dy-ev k-' + e.kind + (e.e <= now ? ' past' : '') + (live ? ' live' : '') + (ch ? ' changed' : '') + (e.staff ? ' st' : '') + '">' +
         '<span class="dy-time gauge"><b>' + hm(e.s) + '</b>' + hm(e.e) + '</span><i class="dy-node" aria-hidden="true"></i>' +
-        '<button type="button" class="dy-body" data-key="' + esc(e.key) + '">' + (e.title === KINDS[e.kind].label && !ch ? '' : '<span class="dy-k">' + (e.title === KINDS[e.kind].label ? '' : KINDS[e.kind].label + (e.ch ? ' · פרק ' + e.ch.n : '')) + (ch ? ' <em>' + CHANGE_WORD[ch.type] + '</em>' : '') + '</span>') +
+        '<button type="button" class="dy-body" data-key="' + esc(e.key) + '">' + (e.title === labelOf(e) && !ch && !e.staff ? '' : '<span class="dy-k">' + (e.title === labelOf(e) ? '' : labelOf(e) + (e.ch ? ' · פרק ' + e.ch.n : '')) + (e.staff ? ' ' + STAFF_TAG : '') + (ch ? ' <em>' + CHANGE_WORD[ch.type] + '</em>' : '') + '</span>') +
         '<span class="dy-t">' + esc(e.title) + '</span>' + (e.location ? '<span class="dy-l">' + esc(e.location) + '</span>' : '') + '</button></li>');
     });
     if (!nowPlaced && list.length) rows.push(nowRow(now));
@@ -656,7 +685,13 @@
     el.legend.innerHTML = Object.keys(KINDS).filter(function (k) { return present[k]; }).map(function (k) {
       var on = S.hide.indexOf(k) < 0;
       return '<button type="button" class="lg k-' + k + '" data-kind="' + k + '" aria-pressed="' + on + '"><i></i>' + KINDS[k].label + '</button>';
-    }).join('');
+    }).join('') + (S.events.some(function (e) { return e.staff; }) ?
+      '<button type="button" class="lg lg-st" id="sc-staff" aria-pressed="' + !S.hideStaff + '" title="כיבוי מציג את הלוח כפי שחניכים רואים אותו"><i></i>מפגשי סגל</button>' : '');
+    var sb = $('sc-staff');
+    if (sb) sb.onclick = function () {
+      S.hideStaff = !S.hideStaff; save(K.staff, S.hideStaff);
+      renderHero(); renderBoard(dayKey(Date.now()));
+    };
     Array.prototype.forEach.call(el.legend.querySelectorAll('[data-kind]'), function (b) {
       b.onclick = function () {
         var k = b.getAttribute('data-kind'), i = S.hide.indexOf(k);
@@ -674,6 +709,9 @@
       if (S.data.connected) t.push('<a href="#" id="sc-real">' + (S.data.access === 'google' && !signedEmail() ? 'כניסה עם Google ללוח האמיתי' : 'חזרה ללוח האמיתי') + '</a>');
     } else {
       t.push('הלוח נקרא מיומן הקורס בכל דקה שהעמוד פתוח. שינוי ביומן מופיע כאן תוך דקה, ומסומן עד שלוחצים "ראיתי".');
+      if (S.data.staffLayer === 'on') t.push('מפגשים עם התווית "סגל" מגיעים מיומן הסגל. רק סגל הקורס רואה אותם, וחניכים רואים את הלוח בלעדיהם.');
+      else if (S.data.staffLayer === 'error') t.push('יומן הסגל לא נקרא כרגע, ולכן מוצג כאן רק לוח החניכים.');
+      else if (S.data.staffLayer === 'unset') t.push('יומן הסגל עוד לא חובר, ולכן מוצג כאן רק לוח החניכים.');
       if (signedEmail()) t.push('<span class="sc-who">מחובר לחשבון <bdi>' + esc(signedEmail()) + '</bdi> · <a href="#" id="sc-signout">יציאה</a></span>');
       else if (load(K.code, '')) t.push('<a href="#" id="sc-forget">יציאה מהלוח במכשיר הזה</a>');
     }
@@ -751,10 +789,12 @@
     } else if (e.updated && e.created && e.updated - e.created > 60000 && Date.now() - e.updated < 2 * 864e5) {
       note = 'עודכן ביומן ' + ago(e.updated) + '.';
     }
+    /* the line that names the chapter is shown as the link below, not twice */
+    var desc = e.ch ? e.desc.replace(/^בחומרי הקורס: פרק \d+[ \t]*$/m, '').replace(/\n{2,}/g, '\n').trim() : e.desc;
     el.dlg.className = 'sc-dlg k-' + e.kind;
-    el.dlg.innerHTML = '<form method="dialog"><p class="dl-k"><i></i>' + KINDS[e.kind].label + '</p><h2 id="sc-dlg-title">' + esc(e.title) + '</h2>' +
+    el.dlg.innerHTML = '<form method="dialog"><p class="dl-k"><i></i>' + labelOf(e) + (e.staff ? ' ' + STAFF_TAG : '') + '</p><h2 id="sc-dlg-title">' + esc(e.title) + '</h2>' +
       '<p class="dl-when">' + when + '</p>' + (e.location ? '<p class="dl-loc">' + esc(e.location) + '</p>' : '') +
-      (note ? '<p class="dl-note">' + note + '</p>' : '') + (e.desc ? '<p class="dl-desc">' + esc(e.desc) + '</p>' : '') + links(e) +
+      (e.staff ? '<p class="dl-staff">מיומן הסגל. חניכים לא רואים את המפגש הזה.</p>' : '') + (note ? '<p class="dl-note">' + note + '</p>' : '') + (desc ? '<p class="dl-desc">' + esc(desc) + '</p>' : '') + links(e) +
       '<div class="dl-actions"><button class="btn ghost sm" value="close">סגירה</button></div></form>';
     if (el.dlg.showModal) { if (!el.dlg.open) el.dlg.showModal(); } else el.dlg.setAttribute('open', '');
   }
