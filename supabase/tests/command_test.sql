@@ -1,6 +1,7 @@
 -- בדיקות הרשמה, בקשות הצטרפות, מערכת המפקדים ונוכחות. רצות ב-CI אחרי כל המיגרציות.
 -- משתמשים: yahli + yael (מנהלים), lead (סגל בכיר במחזור א), cmda + cmdb (מפקדים אישיים),
---          t1..t4 (חניכים), stranger (נרשם לקמפוס בלי קורס), other (חניך במחזור ב), pre (חניך שהוזמן מראש).
+--          t1..t4 (חניכים), stranger (נרשם לקמפוס בלי קורס), other (חניך במחזור ב), pre (חניך שהוזמן מראש),
+--          late + late2 (נרשמו בעצמם, והוזמנו רק אחר כך).
 \set ON_ERROR_STOP 1
 begin;
 
@@ -31,7 +32,7 @@ create function t.login(uid uuid) returns void language sql as $$
 $$;
 create function t.u(n text) returns uuid language sql immutable as $$
   select ('b0000000-0000-0000-0000-' || lpad(array_position(
-    array['yahli','yael','lead','cmda','cmdb','t1','t2','t3','t4','stranger','other','pre'], n)::text, 12, '0'))::uuid;
+    array['yahli','yael','lead','cmda','cmdb','t1','t2','t3','t4','stranger','other','pre','late','late2'], n)::text, 12, '0'))::uuid;
 $$;
 create function t.signup(n text) returns void language sql as $$
   insert into auth.users (id, email, raw_user_meta_data) values (t.u(n), n || '@example.com', jsonb_build_object('name', n));
@@ -505,6 +506,33 @@ select t.ok(x ->> 'role' = 'admin' and (x ->> 'requested')::int = :c1_requested 
             'מנהל שהוא גם מפקד אישי במחזור רואה את המחזור כמנהל, כולל כל הבקשות והחניכים')
   from jsonb_array_elements(campus.staff_home() -> 'cohorts') x where (x ->> 'id')::uuid = :c1;
 reset role;
+
+-- ===================== הזמנה למי שכבר נרשם =====================
+-- ההרשמה פתוחה, אז אנשים נרשמים לפני שמזמינים אותם. הזמנה מאוחרת מעלה תפקיד, לא מורידה, ולא משחררת חסימה.
+select t.signup('late'); select t.signup('late2');
+select t.login(t.u('late')); select campus.register('מנהלת מאוחרת', '0505555555', '{"org":"חיל האוויר"}', true); reset role;
+select t.login(t.u('late2')); select campus.register('מדריך מאוחר', '0506666666', '{"org":"חיל האוויר"}', true); reset role;
+select t.ok((select bool_and(role = 'student' and status = 'active') from campus.profiles where id in (t.u('late'), t.u('late2'))), 'מי שנרשם בלי הזמנה הוא חניך פעיל');
+insert into campus.invites (email, role) values ('late@example.com', 'admin');
+select t.ok((select role = 'admin' and status = 'active' from campus.profiles where id = t.u('late')), 'הזמנת מנהל למי שכבר נרשם הופכת אותו למנהל');
+select t.ok((select accepted_at is not null from campus.invites where email = 'late@example.com'), 'ההזמנה מסומנת כמנוצלת');
+select t.ok(t.q($$select exists (select 1 from campus.audit_log where action = 'role_raised_by_invite' and target_user = t.u('late')
+                                  and details ->> 'from' = 'student' and details ->> 'to' = 'admin')$$), 'העלאת התפקיד נרשמת ביומן הפעולות');
+select t.login(t.u('late'));
+select t.ok((campus.me() ->> 'is_admin')::boolean and jsonb_array_length(campus.admin_users()) = (select count(*) from campus.profiles), 'המנהל החדש מקבל מיד הרשאות מנהל');
+-- מנהל מזמין מנהל אחר דרך הטבלה (כמו בעורך של Supabase): הזמנה עם תפקיד שווה לא משנה כלום
+insert into campus.invites (email, role) values ('late2@example.com', 'student');
+reset role;
+select t.ok((select role = 'student' from campus.profiles where id = t.u('late2')), 'הזמנה עם אותו תפקיד לא משנה את התפקיד');
+-- עדכון של הזמנה קיימת מעלה תפקיד, ועדכון לתפקיד נמוך יותר לא מוריד
+update campus.invites set role = 'instructor' where email = 'late2@example.com';
+select t.ok((select role = 'instructor' from campus.profiles where id = t.u('late2')), 'עדכון הזמנה לתפקיד גבוה יותר מעלה את התפקיד');
+update campus.invites set role = 'student' where email = 'late@example.com';
+select t.ok((select role = 'admin' from campus.profiles where id = t.u('late')), 'הזמנה עם תפקיד נמוך יותר לא מורידה תפקיד');
+-- הזמנה לא משחררת חסימה
+insert into campus.invites (email, role) values ('stranger@example.com', 'admin');
+select t.ok((select role = 'student' and status = 'blocked' from campus.profiles where id = t.u('stranger')), 'הזמנה למשתמש חסום לא משחררת אותו ולא נותנת לו תפקיד');
+select t.ok((select accepted_at is null from campus.invites where email = 'stranger@example.com'), 'ההזמנה של משתמש חסום נשארת פתוחה');
 
 -- ===================== הרשאות הפעלה ונעילת טבלאות =====================
 select t.ok((select count(*) = 0 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
