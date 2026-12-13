@@ -1,4 +1,5 @@
-/* Progress page ("ההתקדמות שלי"): everything the learner has done in the course, read from the keys the chapter engine,
+/* The personal area ("האזור האישי", until 2026-12-13 "ההתקדמות שלי"): who I am in the campus (my details, from the campus
+   account, campus/auth.js) and everything I have done in the course, read from the keys the chapter engine,
    the exams and the daily review write in this browser (see "learner tracking" in engine/campus.js). Nothing here is written
    except the review engine's own sync, which opens the ideas of newly passed topics exactly as the course page does.
    The same keys go to the backend as they are once sync exists, so the commander dashboard can show the same picture.
@@ -181,7 +182,7 @@
     if (nx) return { k: nx.lvl ? 'המשך' : 'התחלה', t: nx.lvl ? 'הנושא הבא שלך' : 'להתחיל ללמוד', d: 'פרק ' + nx.c.n + ' · נושא ' + (nx.i + 1) + ': ' + nx.t.title, href: href(nx.c, nx.t.anchor), b: nx.lvl ? 'להמשיך' : 'להתחיל' };
     var openEx = BUILT.filter(function (s) { return !s.passed; })[0];
     if (openEx) return { k: 'מבחן', t: 'המבחן המסכם של פרק ' + openEx.c.n, d: 'עברת את כל הנושאים בפרק. המבחן המסכם סוגר אותו.', href: href(openEx.c), b: 'לפרק' };
-    return { k: 'מצוין', t: 'עברת את כל מה שעלה עד עכשיו', d: 'החזרות היומיות ישמרו את החומר טרי עד שהפרקים הבאים יעלו.', href: '../index.html', b: 'למסלול' };
+    return { k: 'מצוין', t: 'עברת את כל מה שעלה עד עכשיו', d: 'החזרות היומיות ישמרו את החומר טרי עד שהפרקים הבאים יעלו.', href: '../index.html', b: 'למפת הקורס' };
   }
 
   /* ---------- what to strengthen ---------- */
@@ -260,8 +261,9 @@
       : 'כאן רואים הכול: מה כבר קראת, אילו נושאים סיימת, הציונים במבחנים, ועד כמה החומר יושב טוב. הכול מתמלא תוך כדי לימוד.';
     root.appendChild(el('section', { class: 'me-hero card' }, [
       el('div', { class: 'me-id' }, [
-        el('div', { class: 'ava', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 32"><path d="M16 3 L17.4 14.6 L29 16 L17.4 17.4 L16 29 L14.6 17.4 L3 16 L14.6 14.6 Z"/></svg>' }),
-        el('div', { class: 'me-id-t' }, [el('p', { class: 'eyebrow' }, M.name), el('h1', {}, VIEW ? 'ההתקדמות של ' + (VIEW.name || 'החניך') : 'ההתקדמות שלי'), el('p', { class: 'me-lead' }, lead)])
+        (avaNode = el('div', { class: 'ava', 'aria-hidden': 'true', html: STAR })),
+        el('div', { class: 'me-id-t' }, [el('p', { class: 'eyebrow' }, M.name), el('h1', {}, VIEW ? 'ההתקדמות של ' + (VIEW.name || 'החניך') : 'האזור האישי'),
+          VIEW ? null : (whoNode = el('p', { class: 'me-who' })), el('p', { class: 'me-lead' }, lead)])
       ]),
       el('div', { class: 'ring', style: '--p:' + (nTopics ? nPassed / nTopics * 100 : 0), role: 'img', 'aria-label': nPassed + ' מתוך ' + nTopics + ' נושאים עברו' }, [
         el('span', { class: 'rl' }, [el('b', {}, [String(nPassed), el('i', {}, '/' + nTopics)]), el('small', {}, 'נושאים שעברת')])
@@ -290,7 +292,85 @@
     drawGapsAndExams();
     drawMemoryAndWeek();
     drawBadges();
+    if (!VIEW) { root.appendChild(section('details', 'הפרטים שלי', null, [(acctNode = el('div', { class: 'me-acct card' }))])); paintAcct(); }
     drawFoot();
+  }
+
+  /* ---------- who I am: the line under the title and the "my details" card ----------
+     The details live in the campus account (campus/auth.js, loaded after this script). They are shown here and edited on the
+     account page, where registration and the request to join the in-person course are too. */
+  var STAR = '<svg viewBox="0 0 32 32"><path d="M16 3 L17.4 14.6 L29 16 L17.4 17.4 L16 29 L14.6 17.4 L3 16 L14.6 14.6 Z"/></svg>';
+  var ACCOUNT = '../../account/index.html', ENR = { requested: ['ממתינה לאישור', 'gold'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'bad'], withdrawn: ['בוטלה', ''], removed: ['נסגרה', 'bad'] };
+  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת' };
+  var avaNode = null, whoNode = null, acctNode = null, acct = { st: signedIn() ? 'load' : 'out', me: null };
+  function hintName() { try { return (JSON.parse(localStorage.getItem('campus-acct') || 'null') || {}).n || ''; } catch (e) { return ''; } }
+  function initials(name) { var w = String(name || '').trim().split(/\s+/); return (w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : ''); }
+  function sep() { return el('i', { class: 'sep', 'aria-hidden': 'true' }, ' · '); }
+  function fill(node, kids) { node.innerHTML = ''; [].concat(kids).forEach(function (k) { if (k != null && k !== false) node.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); }
+  function paintAcct() {
+    if (!whoNode || !acctNode) return;
+    var m = acct.me, p = (m && m.profile) || {}, name = String(p.full_name || p.display_name || '').trim() || hintName();
+    var toDetails = el('a', { href: '#details' }, 'הפרטים שלי');
+    var edit = el('a', { class: 'btn ghost sm', href: ACCOUNT }, 'עריכת הפרטים');
+    var out = el('button', { class: 'btn ghost sm', type: 'button' }, 'יציאה מהחשבון');
+    out.addEventListener('click', function () { if (window.CampusAuth) { out.disabled = true; window.CampusAuth.signOut(); } });
+    /* the avatar: initials once we know the name, the campus star until then */
+    if (name && initials(name)) { avaNode.textContent = initials(name); avaNode.classList.add('ini'); } else { avaNode.innerHTML = STAR; avaNode.classList.remove('ini'); }
+    acctNode.classList.toggle('full', acct.st === 'ok' && !!p.registered_at && p.status === 'active');
+    if (acct.st === 'out') {
+      fill(whoNode, ['בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה. ', el('a', { href: ACCOUNT }, 'כניסה לקמפוס')]);
+      fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, 'עוד לא נכנסת לחשבון'),
+        el('p', {}, 'הלימוד פתוח גם בלי חשבון, אבל ההתקדמות נשמרת רק בדפדפן הזה. כניסה עם Google שומרת אותה בחשבון, מעבירה אותה בין מכשירים, ומאפשרת לבקש להצטרף לקורס הפרונטלי.')]),
+        el('div', { class: 'ma-acts' }, el('a', { class: 'btn', href: ACCOUNT }, 'כניסה לקמפוס'))]);
+      return;
+    }
+    if (acct.st === 'load') {
+      fill(whoNode, [name ? el('b', {}, name) : 'מחובר/ת לחשבון', sep(), toDetails]);
+      fill(acctNode, el('p', { class: 'ma-wait' }, 'טוען את הפרטים מהחשבון…'));
+      return;
+    }
+    if (acct.st === 'err') {
+      var again = el('button', { class: 'btn ghost sm', type: 'button' }, 'לנסות שוב');
+      again.addEventListener('click', function () { acct.st = 'load'; paintAcct(); loadAcct(true); });
+      fill(whoNode, [name ? el('b', {}, name) : 'מחובר/ת לחשבון', sep(), toDetails]);
+      fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, 'הפרטים לא נטענו'), el('p', {}, 'לא הצלחנו להגיע לחשבון כרגע. ההתקדמות שבדף הזה נשמרת כרגיל.')]), el('div', { class: 'ma-acts' }, [again, el('a', { class: 'btn ghost sm', href: ACCOUNT }, 'לדף החשבון')])]);
+      return;
+    }
+    var mail = el('bdi', {}, m.email || '');
+    if (!p.registered_at || p.status !== 'active') {                 /* signed in, but registration is not finished, waits for approval, or is blocked */
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      fill(whoNode, [mail, sep(), toDetails]);
+      fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, ['נכנסת עם ', mail.cloneNode(true)]), el('p', {}, txt)]),
+        el('div', { class: 'ma-acts' }, [el('a', { class: p.registered_at ? 'btn ghost sm' : 'btn', href: ACCOUNT }, p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה'), out])]);
+      return;
+    }
+    fill(whoNode, [el('b', {}, name), sep(), mail, sep(), toDetails]);
+    var dl = el('dl', { class: 'ma-kv' }, [el('dt', {}, 'שם מלא'), el('dd', {}, p.full_name || name), el('dt', {}, 'טלפון'), el('dd', {}, el('bdi', {}, p.phone || ''))]);
+    ((m.forms && m.forms.profile) || []).forEach(function (f) {
+      var v = (p.org || {})[f.key];
+      if (v != null && v !== '') { dl.appendChild(el('dt', {}, f.label)); dl.appendChild(el('dd', {}, String(v))); }
+    });
+    dl.appendChild(el('dt', {}, 'חשבון Google')); dl.appendChild(el('dd', {}, mail.cloneNode(true)));
+    /* my place in the campus: the courses I am in and, for staff, my roles */
+    var rows = [el('li', {}, [el('span', {}, 'אפולו · הקורס הדיגיטלי'), el('i', { class: 'ma-chip ok' }, 'פתוח לך')])];
+    (m.enrollments || []).forEach(function (e) { var st = ENR[e.status] || [e.status, '']; rows.push(el('li', {}, [el('span', {}, 'הקורס הפרונטלי · ' + e.cohort), el('i', { class: 'ma-chip ' + st[1] }, st[0])])); });
+    if (m.is_admin) rows.push(el('li', {}, [el('span', {}, 'קמפוס חלל'), el('i', { class: 'ma-chip gold' }, STAFF.admin)]));
+    (m.staff || []).forEach(function (r) { rows.push(el('li', {}, [el('span', {}, 'סגל · ' + r.cohort), el('i', { class: 'ma-chip gold' }, STAFF[r.role] || r.role)])); });
+    fill(acctNode, [
+      el('div', { class: 'ma-id' }, [el('span', { class: 'ma-ava', 'aria-hidden': 'true' }, initials(name) || '·'), el('span', { class: 'ma-n' }, [el('b', {}, name), mail.cloneNode(true)])]),
+      dl,
+      el('div', { class: 'ma-in' }, [el('small', {}, 'הקורסים והתפקידים שלי'), el('ul', {}, rows)]),
+      el('div', { class: 'ma-acts' }, [edit, out]),
+      el('p', { class: 'ma-note' }, ['את הפרטים רואים מנהלי הקמפוס, ואחרי הצטרפות לקורס הפרונטלי גם מפקדי הקורס שלך. בקשת הצטרפות ועריכה נעשות ב', el('a', { href: ACCOUNT }, 'דף החשבון'), '.'])
+    ]);
+  }
+  function loadAcct(force) {
+    var A = window.CampusAuth;
+    if (!A || !A.wanted || !A.wanted()) { acct = { st: 'out', me: null }; return paintAcct(); }
+    A.me(force).then(function (m) { acct = m ? { st: 'ok', me: m } : { st: 'out', me: null }; paintAcct(); }, function () { acct = { st: 'err', me: acct.me }; paintAcct(); });
+  }
+  if (!VIEW) {                                                       /* campus/auth.js is a deferred script: it is ready once the page has been read */
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { loadAcct(false); }); else setTimeout(function () { loadAcct(false); }, 0);
   }
 
   /* ---------- understanding map: one row per chapter, one cell per topic; a row opens to the topic table ---------- */
@@ -520,9 +600,8 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
     root.appendChild(how);
-    root.appendChild(el('div', { class: 'me-foot' }, [VIEW ? null : (signedIn()
-        ? el('p', {}, 'ההתקדמות נשמרת בחשבון שלך בקמפוס ועוברת איתך בין מכשירים. מפקדי הקורס שלך רואים ציונים והתקדמות.')
-        : el('p', {}, [el('a', { href: '../../account/index.html' }, 'כניסה לקמפוס'), ' שומרת את ההתקדמות בחשבון ומעבירה אותה בין מכשירים.'])), VIEW ? null : exp]));
+    root.appendChild(el('div', { class: 'me-foot' }, [VIEW || !signedIn() ? null
+      : el('p', {}, 'ההתקדמות נשמרת בחשבון שלך בקמפוס ועוברת איתך בין מכשירים. מפקדי הקורס שלך רואים ציונים והתקדמות.'), VIEW ? null : exp]));
   }
 
   /* Is this browser signed in to the campus? (campus/auth.js loads after this script, so read what it keeps here) */

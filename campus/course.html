@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{TITLE}} · לוויינות וחלל</title>
-<meta name="claude:search" content="דף הקורס {{TITLE}} במערכת הלמידה של קורס אפולו: מפת שלבים של כל הפרקים, המשך מהמקום שבו עצרת, רצף יומי, חזרות מרווחות וסרטון פתיחה. דף בעברית.">
+<title>{{TITLE}} · מפת הקורס</title>
+<meta name="claude:search" content="מפת הקורס {{TITLE}}: דף אחד עם הצעד הבא שלך, ההתקדמות בקורס, המשימה היומית והרצף, סרטון הפתיחה, וכל הפרקים, הנושאים, תתי-הנושאים ומבחני החלקים על קו אחד, עם חיפוש מהיר של מונחים ונושאים. דף בעברית.">
 <link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
 <style>
 {{CSS}}
@@ -17,10 +17,11 @@
   <span class="tb-spacer"></span>
   {{TABS}}
 </header>
-<main class="wrap" id="course"></main>
+<main class="wrap mp" id="course"></main>
 <div id="tip" role="tooltip"></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="modal-card"></div></div>
 <script src="course-data.js"></script>
+<script>window.MAP = {{DATA}};</script>
 <script>
 {{ENGINE}}
 </script>

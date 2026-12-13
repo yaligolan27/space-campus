@@ -16,13 +16,13 @@
   <a class="brand" href="{{ROOT}}index.html" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="{{ROOT}}assets/img/iaf.png" alt=""><i></i><img src="{{ROOT}}assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
   <h1 class="crumbs"><a href="{{COURSE_HREF}}">{{COURSE}}</a> › <strong>{{KICKER}}{{TITLE}}</strong></h1>
   <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
-       table of contents opens from the first tab, and the last tab leads back to the course. -->
+       table of contents opens from the first tab, and the last tab leads back to the course map, open on this chapter. -->
   <nav class="tb-group tb-tabs" aria-label="ניווט בפרק">
     <button class="tb-btn tb-only-m" id="btn-toc-m" type="button" aria-controls="toc" aria-expanded="false">{{IC_TOC}}<span class="tb-lbl">תוכן עניינים</span></button>
-    <a class="tb-btn tb-cmap tb-only-d" href="../map/index.html" title="מפת הקורס: כל הפרקים, הנושאים וחיפוש"><span class="tb-x">מפת ה</span>קורס</a>
+    <a class="tb-btn tb-cmap tb-only-d" href="{{MAP_HREF}}" title="מפת הקורס: ההתקדמות שלך, כל הפרקים, הנושאים וחיפוש"><span class="tb-x">מפת ה</span>קורס</a>
     <button class="tb-btn" id="btn-gloss" type="button" aria-controls="gloss">{{IC_BOOK}}<span class="tb-lbl">מילון<span class="tb-w"> ונוסחאות</span></span></button>
     <button class="tb-btn" id="btn-review" type="button" title="התרגול היומי: המפגש של חזרות מרווחות לכל הקורס">{{IC_PRACTICE}}<span class="tb-lbl">תרגול</span></button>
-    <a class="tb-btn tb-only-m" href="{{COURSE_HREF}}">{{IC_PATH}}<span class="tb-lbl">המסלול</span></a>
+    <a class="tb-btn tb-only-m" href="{{MAP_HREF}}">{{IC_MAP}}<span class="tb-lbl">מפת הקורס</span></a>
     <button class="tb-btn" id="btn-pause" type="button">השהה אנימציות</button>
   </nav>
 </header>
@@ -42,7 +42,6 @@
   </main>
   <aside class="panel panel-toc" id="toc" aria-label="תוכן עניינים של הפרק">
     <div class="panel-head"><h2>תוכן עניינים</h2><button class="panel-x" id="toc-close" type="button" aria-label="סגירת תוכן העניינים" title="סגירה">×</button></div>
-    <a class="toc-map tb-only-m" href="../map/index.html">{{IC_MAP}}<span>מפת הקורס: כל הפרקים והנושאים</span></a>
     <nav class="map-tree" id="map-tree"></nav>
   </aside>
 </div>

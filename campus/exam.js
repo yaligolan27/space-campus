@@ -41,7 +41,7 @@
     var box = el('section', { class: 'exam part-exam' });
     if (!ready.length) {
       box.appendChild(el('p', {}, 'המבחן ייפתח כשהפרקים של החלק יעלו.'));
-      box.appendChild(el('a', { class: 'btn ghost', href: '../index.html' }, 'חזרה למסלול'));
+      box.appendChild(el('a', { class: 'btn ghost', href: '../index.html#exam-' + D.part.id }, 'חזרה למפת הקורס'));
       root.appendChild(box); return;
     }
     box.appendChild(el('div', { class: 'exam-facts' }, [
@@ -125,7 +125,7 @@
       }
       res.appendChild(el('div', { class: 'q-row', style: 'margin-top:14px' }, [
         el('button', { class: 'btn', type: 'button', onclick: run }, 'מבחן חוזר (שאלות אחרות)'),
-        el('a', { class: 'btn ghost', href: '../index.html' }, 'חזרה למסלול')
+        el('a', { class: 'btn ghost', href: '../index.html#exam-' + D.part.id }, 'חזרה למפת הקורס')
       ]));
       root.appendChild(res); window.scrollTo(0, 0);
     }

@@ -101,16 +101,27 @@ const cj = JSON.parse(fs.readFileSync(path.join(root, 'courses', course, 'course
       await ctx.close();
     }
   }
-  /* the course page shows one exam station per part */
+  /* the course map shows one exam station per part */
   for (const vp of [{ width: 1280, height: 900 }, { width: 360, height: 740 }]) {
     const ctx = await browser.newContext({ viewport: vp }), page = await ctx.newPage();
     page.on('console', m => { if (m.type() === 'error') errors.push('course page @' + vp.width + ': console: ' + m.text()); });
     page.on('pageerror', e => errors.push('course page @' + vp.width + ': page error: ' + e.message));
     await page.goto('file://' + path.join(root, 'site', course, 'index.html')); await page.waitForTimeout(200);
-    const st = await page.evaluate(() => ({ n: document.querySelectorAll('.st.exam-st').length, links: Array.from(document.querySelectorAll('a.st.exam-st')).map(a => a.getAttribute('href')), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    /* the course page is the course map: every part exam is a station on the line, and opening it shows the way into the exam */
+    const st = await page.evaluate(async () => {
+      const links = [], stations = Array.from(document.querySelectorAll('.mp-st.xm'));
+      for (const b of stations) {
+        if (b.getAttribute('aria-expanded') !== 'true') b.click();
+        await new Promise(r => setTimeout(r, 60));
+        const a = document.querySelector('#mp-detail .md-side a.btn');
+        if (a) links.push(a.getAttribute('href'));
+      }
+      return { n: stations.length, links: links, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
     if (st.n !== cj.parts.filter(p => p.exam).length) errors.push('course page @' + vp.width + ': ' + st.n + ' exam stations');
     if (st.wide > 1) errors.push('course page @' + vp.width + ': scrolls sideways by ' + st.wide + ' px');
     for (const href of st.links) if (!fs.existsSync(path.join(root, 'site', course, href))) errors.push('course page: exam link to a missing page: ' + href);
+    if (!st.links.length) errors.push('course page @' + vp.width + ': no exam station leads to an exam page');
     if (shots) await page.screenshot({ path: path.join(shots, 'course-' + vp.width + '.png'), fullPage: true });
     await ctx.close();
   }
