@@ -1,0 +1,164 @@
+{
+ "meta": {
+  "id": "apollo-11",
+  "title": "ניווט לווייני ואיכון משדרים",
+  "guiding_question": "איך לוויין אומר לך איפה אתה, ואיך מגלים איפה מי שמשדר?",
+  "version": "1.0",
+  "video_language": {
+   "narration": "en",
+   "labels": "en",
+   "captions": "he"
+  }
+ },
+ "objectives": [
+  "להסביר איך מרחקים ממשדרים ידועים הופכים למיקום, ולחשב מרחק מזמן הגעה (מיקרו-שנייה היא 300 מטר)",
+  "להסביר למה מקלט GNSS רק מקשיב, ולמה הוא צריך ארבעה לוויינים לפחות כדי לקבוע מיקום תלת-ממדי",
+  "למנות את מקורות השגיאה העיקריים ולהעריך את גודלם, ולהסביר למה שתי תדירויות מבטלות את שגיאת היונוספרה",
+  "לחזות מגאומטריה של לוויינים בשמיים אם ה-DOP יהיה טוב או גרוע, ולחשב שגיאת מיקום כ-DOP כפול שגיאת הטווח",
+  "להסביר איך תחנת ייחוס מתקנת שגיאות, ולהשוות בין SBAS, RTK ו-PPP בדיוק, בטווח ובמחיר",
+  "למנות את מערכות הניווט הפעילות ב-2026 ולתאר את המסלולים שלהן",
+  "להסביר למה הפרש זמני הגעה משרטט היפרבולה, ולקבוע כמה מקלטים צריך כדי לאתר משדר במישור, במרחב ועל פני כדור הארץ",
+  "להסביר מה מוסיף הפרש תדרים (FDOA), ואיך Cospas-Sarsat מאתרת משואת מצוקה מלוויין נמוך אחד ומלווייני הניווט"
+ ],
+ "sources": [
+  {
+   "id": "s-book",
+   "title": "ספר הקורס, סעיפים 3.5 ו-3.6",
+   "tier": 0,
+   "role": "base"
+  },
+  {
+   "id": "s-gps-space",
+   "title": "GPS.gov: Space Segment",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-gps-acc",
+   "title": "GPS.gov: GPS Accuracy",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-psu",
+   "title": "Penn State University, GEOG 862: GPS and GNSS for Geospatial Professionals",
+   "tier": 1,
+   "role": "teaching"
+  },
+  {
+   "id": "s-navipedia",
+   "title": "ESA Navipedia: GNSS fundamentals, ionospheric delay, positioning error, EGNOS, Galileo, BeiDou",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-unoosa-err",
+   "title": "UNOOSA / ICG GNSS training: error budget and DOP",
+   "tier": 1,
+   "role": "teaching"
+  },
+  {
+   "id": "s-gsc",
+   "title": "European GNSS Service Centre: Galileo programme",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-esa-has",
+   "title": "ESA: Galileo High Accuracy Service",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-egnos",
+   "title": "European Commission: EGNOS Open Service",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-ngs-rtk",
+   "title": "NOAA NGS: User Guidelines for Single Base Real Time GNSS Positioning",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-osu-rel",
+   "title": "Ohio State University, Astronomy 162: GPS and relativity",
+   "tier": 2,
+   "role": "teaching"
+  },
+  {
+   "id": "s-sarsat",
+   "title": "NOAA SARSAT: MEOSAR and system overview",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-amsa",
+   "title": "AMSA: MEOSAR fact sheet",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-faa-mlat",
+   "title": "MITRE for FAA: Wide Area Multilateration",
+   "tier": 1,
+   "role": "teaching"
+  },
+  {
+   "id": "s-easa",
+   "title": "EASA SIB 2022-02: GNSS outages and alterations",
+   "tier": 1,
+   "role": "facts"
+  },
+  {
+   "id": "s-calc",
+   "title": "חישוב ישיר מהקבועים המשותפים של הקורס ומ-sims/00-shared.js",
+   "tier": 0,
+   "role": "check"
+  }
+ ],
+ "videos": {
+  "opening": {
+   "title": "סרטון פתיחה: איך לוויין אומר לך איפה אתה?",
+   "minutes": 4,
+   "outline": "טלפון בכיס יודע איפה הוא בתוך כמה מטרים, בלי לשדר כלום. עשרות לוויינים בגובה 20 אלף ק\"מ משדרים כל הזמן את השעה ואת מקומם, והמקלט רק מקשיב ומחשב. ובכיוון ההפוך: משואת מצוקה של סירה בים משדרת, ולוויינים שומעים ומגלים איפה היא."
+  },
+  "t1": {
+   "title": "סיכום נושא 1: מדידת מרחק מזמן הגעה",
+   "minutes": 5,
+   "outline": "מרחק אחד משאיר מעגל, שניים שתי נקודות, שלושה נקודה. את המרחק מודדים מזמן ההגעה של אות שהלוויין משדר: מיקרו-שנייה היא 300 מטר. במרחב כל מרחק הוא כדור, וכל לוויין משדר גם את המסלול שלו."
+  },
+  "t2": {
+   "title": "סיכום נושא 2: היסט השעון וארבעה לוויינים",
+   "minutes": 5,
+   "outline": "שעון המקלט טועה, והטעות מוסיפה אותו מרחק לכל המדידות. הלוויין הרביעי פותר את הנעלם הרביעי. המקלט מנחש ומתקן, ושעוני הלוויין, אטומיים, מתוקנים גם ליחסות: 38 מיקרו-שניות ביום."
+  },
+  "t3": {
+   "title": "סיכום נושא 3: מקורות שגיאה וגאומטריה",
+   "minutes": 5,
+   "outline": "האות מתעכב ביונוספרה ובטרופוספרה, ומוחזר מבניינים. שתי תדירויות מבטלות את היונוספרה. וגם הגאומטריה קובעת: לוויינים פזורים בשמיים נותנים DOP קטן, ושגיאת המיקום היא DOP כפול שגיאת הטווח."
+  },
+  "t4": {
+   "title": "סיכום נושא 4: תיקונים ומערכות הניווט",
+   "minutes": 5,
+   "outline": "תחנה במקום ידוע מודדת את השגיאות ומשדרת תיקונים. SBAS מכסה יבשת, RTK מגיע לסנטימטרים בעזרת הגל הנושא, ו-PPP מכסה את כל העולם. בשמיים: GPS, GLONASS, Galileo ו-BeiDou, ושתי מערכות אזוריות."
+  },
+  "t5": {
+   "title": "סיכום נושא 5: איכון משדרים",
+   "minutes": 6,
+   "outline": "הבעיה ההפוכה: המקלטים ידועים, המשדר לא, ולא ידוע מתי שידר. הפרש זמני הגעה משאיר היפרבולה, שלושה מקלטים נותנים נקודה, ותנועה מוסיפה הפרש תדרים. כך Cospas-Sarsat מוצאת משואות מצוקה."
+  },
+  "summary": {
+   "title": "סיכום הפרק: אותה משוואה, בשני כיוונים",
+   "minutes": 5,
+   "outline": "כל השרשרת בחמש דקות: מרחק מזמן, שעון ולוויין רביעי, שגיאות וגאומטריה, תיקונים, ואיכון בהפרשים. והתשובה לשאלה: בניווט המשדרים ידועים והמקלט מחשב; באיכון המקלטים ידועים והמשדר נמצא."
+  }
+ },
+ "exam": {
+  "title": "מבחן מסכם: ניווט לווייני ואיכון משדרים",
+  "count": 20,
+  "minutes": 30,
+  "pass": 0.7
+ }
+}
