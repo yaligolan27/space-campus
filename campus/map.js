@@ -120,7 +120,7 @@
     el('b', {}, 'קו המשימה'),
     el('span', { class: 'mp-legend', 'aria-hidden': 'true' }, [
       el('span', {}, [el('i', { class: 'lg-done' }), 'הושלם']), el('span', {}, [el('i', { class: 'lg-here' }), 'אתה כאן']),
-      el('span', {}, [el('i', { class: 'lg-open' }), 'פתוח']), el('span', {}, [el('i', { class: 'lg-soon' }), 'בקרוב'])
+      el('span', {}, [el('i', { class: 'lg-open' }), 'פתוח']), M.chapters.some(function (c) { return !c.built; }) ? el('span', {}, [el('i', { class: 'lg-soon' }), 'בקרוב']) : null
     ])
   ]));
   var partRow = el('div', { class: 'mp-parts', 'aria-hidden': 'true' });

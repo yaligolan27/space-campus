@@ -256,7 +256,7 @@
 
   /* ---------- demo controls (same as the course page) ---------- */
   function demo() {
-    var d = el('details', { class: 'pr-demo' }, el('summary', {}, 'בקרת הדגמה (לא חלק מהמוצר)'));
+    var d = el('details', { class: 'pr-demo' }, el('summary', {}, 'בקרת בדיקה'));
     var row = el('div', { class: 'pr-demo-row' });
     row.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { Campus.cstore.set('dayOffset', Campus.cstore.get('dayOffset', 0) + 1); draw(); } }, 'קפוץ יום קדימה'));
     row.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () {
@@ -264,7 +264,7 @@
       var dn = raw.get('campus:' + c.id + ':done', {}); (c.topics || []).forEach(function (x) { dn[x.id] = 1; }); raw.set('campus:' + c.id + ':done', dn);
       raw.set('campus:' + c.id + ':exam', { score: 1, best: 1, day: Campus.today(), passed: true }); draw();
     } }, 'סמן שעברתי את הפרק הבא'));
-    row.appendChild(el('span', {}, 'היום בהדגמה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
+    row.appendChild(el('span', {}, 'היום בבדיקה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
     d.appendChild(row);
     return d;
   }
@@ -289,7 +289,7 @@
     put(b, reminderCard(), 7);
     put(a, how(), 8);
     grid.appendChild(a); grid.appendChild(b); root.appendChild(grid);
-    var dm = demo(); if (open) dm.open = true; root.appendChild(dm);
+    if (/[?&]demo\b/.test(location.search)) { var dm = demo(); if (open) dm.open = true; root.appendChild(dm); }
     return { s: s, st: st, sess: sess };
   }
   var first = draw();
