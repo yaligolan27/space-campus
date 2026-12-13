@@ -1,4 +1,4 @@
-/* ---------- progress page ("ההתקדמות שלי", campus/me.js) ----------
+/* ---------- the personal area ("האזור האישי", campus/me.js): my progress and my details ----------
    Understanding levels use one gold ordinal ramp (validated: monotone lightness, visible steps, the dimmest step clears 2:1
    against the card surface). Dark mode: dim -> bright. Light mode: its own steps, light -> dark. */
 .me-page{--lv0:var(--sky-sunk);--lv1:#7d5a1f;--lv2:#a8782b;--lv3:#d39a3a;--lv4:#f4c767;--lv5:#ffe7a8;
@@ -20,6 +20,13 @@
 .me-id-t{min-width:0}
 .eyebrow{margin:0;color:var(--star);font-size:14px;font-weight:700;line-height:1.4}
 .me-id h1{font-family:var(--f-display);font-size:60px;line-height:.95;margin:2px 0 8px}
+.me-who{margin:0 0 6px;color:var(--ink-2);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.me-who:empty{display:none}
+.me-who .sep{font-style:normal}
+.me-who b{color:var(--text)}
+.me-who a{color:var(--star);font-weight:700;text-decoration:none}
+.me-who a:hover{text-decoration:underline}
+.ava.ini{font-family:var(--f-ui);font-weight:800;font-size:27px;letter-spacing:.01em;color:var(--star-hot)}
 .me-lead{margin:0;color:var(--ink-2);font-size:16px;line-height:1.6;max-width:58ch}
 .ring{--p:0;grid-column:2;grid-row:1 / span 2;width:156px;height:156px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(255,255,255,.09) 0)}
 .ring .rl{width:126px;height:126px;border-radius:50%;display:grid;place-content:center;justify-items:center;text-align:center;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair)}
@@ -238,6 +245,45 @@
 .patch b{font-size:14px;line-height:1.35}.patch small{font-size:12px;color:var(--muted)}
 .patch.got small{color:var(--star);font-weight:700}
 
+/* my details (the campus account): shown here, edited on the account page */
+.me-acct{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:22px 24px}
+.ma-t{flex:1 1 340px;min-width:0}
+.ma-t b{font-size:18px;line-height:1.4}
+.ma-t p{margin:4px 0 0;color:var(--ink-2);font-size:15px;line-height:1.6;max-width:66ch}
+.ma-wait{margin:0;color:var(--muted);font-size:15px}
+.ma-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.me-acct.full{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:20px 40px}
+.me-acct.full>.ma-id,.me-acct.full>.ma-acts,.me-acct.full>.ma-note{grid-column:1 / -1}
+.ma-id{display:flex;align-items:center;gap:14px;min-width:0}
+.ma-ava{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:var(--star-hot);background:radial-gradient(circle at 50% 38%,#2b3150,#0c1125);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.55)}
+.ma-n{display:grid;gap:1px;min-width:0}
+.ma-n b{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.ma-n bdi{color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.ma-kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);font-size:15.5px}
+.ma-kv dt,.ma-kv dd{margin:0;padding:10px 0;box-shadow:inset 0 -1px 0 var(--hair);line-height:1.45}
+.ma-kv dt{color:var(--muted);font-size:14px;padding-inline-end:22px;white-space:nowrap}
+.ma-kv dd{font-weight:600;overflow-wrap:anywhere}
+.ma-kv dt:nth-last-of-type(1),.ma-kv dd:nth-last-of-type(1){box-shadow:none}
+.ma-in{min-width:0}
+.ma-in small{display:block;color:var(--muted);font-size:14px;padding:10px 0 4px}
+.ma-in ul{list-style:none;margin:0;padding:0;display:grid}
+.ma-in li{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:9px 0;box-shadow:inset 0 -1px 0 var(--hair);font-size:15.5px;font-weight:600}
+.ma-in li:last-child{box-shadow:none}
+.ma-in li>span{min-width:0;overflow-wrap:anywhere}
+.ma-chip{flex:none;font-style:normal;font-size:13px;font-weight:700;line-height:1.3;padding:3px 10px;border-radius:999px;color:var(--ink-2);background:color-mix(in srgb,var(--muted) 16%,transparent)}
+.ma-chip.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ma-chip.gold{color:var(--star);background:color-mix(in srgb,var(--star) 15%,transparent)}
+.ma-chip.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.ma-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:80ch}
+.ma-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ma-note a:hover{color:var(--text)}
+@media (max-width:720px){
+  .me-who{font-size:14px;display:grid;gap:1px;justify-items:start}.me-who .sep{display:none}
+  .me-acct{padding:18px 16px}
+  .me-acct.full{grid-template-columns:minmax(0,1fr);gap:14px}
+  .ma-acts .btn{flex:1 1 auto;justify-content:center}
+}
+
 /* how it is measured, footer */
 .me-how{padding:4px 18px;margin-top:6px}
 .me-how summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15.5px}
@@ -269,6 +315,8 @@
 /* light mode */
 [data-theme="light"] .ava{background:radial-gradient(circle at 50% 38%,#fffaf0,#efe2c4);box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.45),0 10px 30px -12px rgba(154,98,0,.45)}
 [data-theme="light"] .ava svg{fill:var(--star)}
+[data-theme="light"] .ava.ini{color:var(--star-hot)}
+[data-theme="light"] .ma-ava{color:var(--star-hot);background:radial-gradient(circle at 50% 38%,#fffaf0,#efe2c4);box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.45)}
 [data-theme="light"] .me-hero::before{background:radial-gradient(55% 130% at 100% 0%,rgba(250,214,140,.28),transparent 62%),radial-gradient(45% 110% at 0% 100%,rgba(160,200,230,.22),transparent 60%)}
 [data-theme="light"] .ring{background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(24,30,58,.1) 0)}
 [data-theme="light"] .me-next{background:rgba(154,98,0,.06);box-shadow:inset 0 0 0 1px rgba(154,98,0,.28)}
