@@ -884,6 +884,17 @@ select.in{appearance:none;-webkit-appearance:none;padding-inline-end:38px;backgr
 .f-check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair);font-size:15px;line-height:1.55;cursor:pointer}
 .f-check input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--star)}
 .f-check b{display:block}
+.f-check[hidden],.note-box[hidden]{display:none}
+/* role picker in the join request: four cards, two per row (one per row on a narrow phone) */
+.roles{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.roles legend{padding:0;margin:0 0 8px;font-weight:700;font-size:15px}
+@media (max-width:360px){.roles{grid-template-columns:minmax(0,1fr)}}
+.role-o{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer;min-height:44px;line-height:1.4}
+.role-o input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--star)}
+.role-o b{display:block;font-size:15.5px}
+.role-o small{display:block;color:var(--muted);font-size:13px}
+.role-o:has(input:checked){box-shadow:inset 0 0 0 2px var(--star)}
+.role-o:has(input:focus-visible){outline:2px solid var(--star);outline-offset:2px}
 .f-check span{color:var(--ink-2)}
 .f-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .g-ic{flex:none;width:22px;height:22px;padding:3px;border-radius:50%;background:#fff}
@@ -1539,18 +1550,21 @@ var App = (function () {
 
   var ENR = {
     requested: ['ממתינה לאישור', 'gold'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'bad'],
-    withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'bad']
+    withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'bad'], staff: ['בסגל הקורס', 'ok']
   };
+  /* the role someone asks for in a join request (campus.enrollments.requested_role) */
+  var ROLE = { trainee: 'חניך/ה', commander: 'מפקד/ת', lecturer: 'מרצה', lead: 'מפקד/ת בכיר/ה' };
+  var ROLE_HELP = { trainee: 'לומד/ת בקורס', commander: 'מפקד/ת אישי/ת של חניכים', lecturer: 'מעביר/ה שיעורים בקורס', lead: 'סגל הפיקוד של הקורס' };
   var ATT = { present: 'נוכח/ת', late: 'איחור', absent: 'חיסור', excused: 'מוצדק' };
   var ATT_CHIP = { present: 'ok', late: 'warn', absent: 'bad', excused: 'info' };
   var NOTE = { note: 'הערה', exemption: 'פטור', permit: 'אישור', event: 'אירוע' };
   var NOTE_CHIP = { note: '', exemption: 'info', permit: 'gold', event: 'warn' };
-  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת' };
+  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };
 
   return {
     A: A, h: h, clear: clear, toast: toast, oops: oops, run: run, ask: ask, form: form, field: field, formError: formError, signInCard: signInCard,
     dayOf: dayOf, addDays: addDays, fmtDay: fmtDay, fmtTime: fmtTime, fmtStamp: fmtStamp, ago: ago, dur: dur, pct: pct, initials: initials,
-    WD: WD, WDS: WDS, ENR: ENR, ATT: ATT, ATT_CHIP: ATT_CHIP, NOTE: NOTE, NOTE_CHIP: NOTE_CHIP, STAFF: STAFF
+    WD: WD, WDS: WDS, ENR: ENR, ATT: ATT, ATT_CHIP: ATT_CHIP, NOTE: NOTE, NOTE_CHIP: NOTE_CHIP, STAFF: STAFF, ROLE: ROLE, ROLE_HELP: ROLE_HELP
   };
 })();
 

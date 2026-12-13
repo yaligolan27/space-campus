@@ -3025,8 +3025,9 @@ window.Campus = (function () {
      The details live in the campus account (campus/auth.js, loaded after this script). They are shown here and edited on the
      account page, where registration and the request to join the in-person course are too. */
   var STAR = '<svg viewBox="0 0 32 32"><path d="M16 3 L17.4 14.6 L29 16 L17.4 17.4 L16 29 L14.6 17.4 L3 16 L14.6 14.6 Z"/></svg>';
-  var ACCOUNT = '../../account/index.html', ENR = { requested: ['ממתינה לאישור', 'gold'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'bad'], withdrawn: ['בוטלה', ''], removed: ['נסגרה', 'bad'] };
-  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת' };
+  var ACCOUNT = '../../account/index.html', ENR = { requested: ['ממתינה לאישור', 'gold'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'bad'], withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'bad'], staff: ['בסגל הקורס', 'ok'] };
+  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };   /* the same words as campus/app.js */
+  var ROLE = { trainee: 'חניך/ה', commander: 'מפקד/ת', lecturer: 'מרצה', lead: 'מפקד/ת בכיר/ה' };
   var avaNode = null, whoNode = null, acctNode = null, acct = { st: signedIn() ? 'load' : 'out', me: null };
   function hintName() { try { return (JSON.parse(localStorage.getItem('campus-acct') || 'null') || {}).n || ''; } catch (e) { return ''; } }
   function initials(name) { var w = String(name || '').trim().split(/\s+/); return (w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : ''); }
@@ -3078,7 +3079,11 @@ window.Campus = (function () {
     dl.appendChild(el('dt', {}, 'חשבון Google')); dl.appendChild(el('dd', {}, mail.cloneNode(true)));
     /* my place in the campus: the courses I am in and, for staff, my roles */
     var rows = [el('li', {}, [el('span', {}, 'אפולו · הקורס הדיגיטלי'), el('i', { class: 'ma-chip ok' }, 'פתוח לך')])];
-    (m.enrollments || []).forEach(function (e) { var st = ENR[e.status] || [e.status, '']; rows.push(el('li', {}, [el('span', {}, 'הקורס הפרונטלי · ' + e.cohort), el('i', { class: 'ma-chip ' + st[1] }, st[0])])); });
+    (m.enrollments || []).forEach(function (e) {
+      var st = ENR[e.status] || [e.status, ''], role = e.requested_role || 'trainee';
+      if (e.status === 'staff' && (m.staff || []).some(function (r) { return r.cohort_id === e.cohort_id; })) return;   /* shown below, as a role */
+      rows.push(el('li', {}, [el('span', {}, role === 'trainee' ? 'הקורס הפרונטלי · ' + e.cohort : 'סגל · ' + e.cohort + ' · ' + (ROLE[role] || role)), el('i', { class: 'ma-chip ' + st[1] }, st[0])]));
+    });
     if (m.is_admin) rows.push(el('li', {}, [el('span', {}, 'קמפוס חלל'), el('i', { class: 'ma-chip gold' }, STAFF.admin)]));
     (m.staff || []).forEach(function (r) { rows.push(el('li', {}, [el('span', {}, 'סגל · ' + r.cohort), el('i', { class: 'ma-chip gold' }, STAFF[r.role] || r.role)])); });
     fill(acctNode, [

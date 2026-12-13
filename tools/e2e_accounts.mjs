@@ -399,6 +399,69 @@ try {
   await ph.getByRole('button', { name: /כניסה עם Google/ }).waitFor();
   ok(await ph.evaluate((k) => !localStorage.getItem(k) && !localStorage.getItem('campus-acct'), TOKEN_KEY), 'sign-out: the browser forgets the sign-in');
   await H.context.close();
+
+  /* ============ 10. a request with a role: a commander, a lecturer, a trainee who picked the wrong role ============ */
+  console.log('10. requests with a role');
+  for (const [k, email, name, phone] of [['roni', 'roni@example.com', 'רוני גולן', '0500000031'], ['eli', 'eli@example.com', 'אלי נחום', '0500000032'], ['gil', 'gil@example.com', 'גיל רמון', '0500000033']]) {
+    S[k] = await session(email, name);
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'חיל האוויר' }, p_accept: true });
+  }
+  const Rq = await open(browser, { name: 'role request', phone: true, session: S.roni }), pr = Rq.page;
+  await pr.goto(WEB + '/account/');
+  await pr.getByRole('button', { name: 'בקשת הצטרפות לקורס אפולו הפרונטלי' }).click();
+  ok(await pr.locator('#join input[name=join-role][value=trainee]').isChecked(), 'request form: trainee is the default role');
+  ok(await pr.locator('#join .f-check').isVisible(), 'request form: a trainee is asked about the location check');
+  await pr.locator('#join .role-o', { hasText: 'מפקד/ת אישי/ת של חניכים' }).click();
+  ok(!(await pr.locator('#join .f-check').isVisible()), 'request as a commander: no location consent');
+  ok(await pr.getByText('בקשה להצטרף לסגל מאשרים מנהלי הקורס').isVisible(), 'request as a commander: says who approves it');
+  await fits(pr, 'join form with roles, 390');
+  await shot(pr, 'phone-15-join-role', true);
+  await pr.getByRole('button', { name: 'לשלוח בקשה' }).click();
+  await pr.getByText(/בקשה להצטרף לסגל הקורס בתפקיד מפקד\/ת/).waitFor();
+  ok(true, 'request as a commander: sent without the trainee fields');
+  await rpc(S.eli, 'request_enrollment', { p_cohort: cohort, p_answers: { team: 'אלפא', rank: 'סמל', age: 19 }, p_location_consent: true, p_role: 'commander' });
+  await rpc(S.gil, 'request_enrollment', { p_cohort: cohort, p_answers: {}, p_location_consent: false, p_role: 'lecturer' });
+
+  const L2 = await open(browser, { name: 'lead requests', session: S.lead }), pl2 = L2.page;
+  await pl2.goto(WEB + '/apollo-system/staff/#requests');
+  await pl2.locator('.req', { hasText: 'רוני גולן' }).waitFor();
+  ok((await pl2.locator('.req', { hasText: 'רוני גולן' }).getByRole('button', { name: /^לאשר/ }).count()) === 0, 'senior staff: no approve button on a request to join the staff');
+  await shot(pl2, 'desk-09-lead-role-requests');
+  await pl2.locator('.req', { hasText: 'אלי נחום' }).getByLabel('התפקיד המבוקש').selectOption('trainee');
+  await pl2.getByText('התפקיד עודכן').waitFor();
+  await pl2.locator('.req', { hasText: 'אלי נחום' }).getByRole('button', { name: 'לאשר', exact: true }).click();
+  await pl2.locator('.req', { hasText: 'אלי נחום' }).waitFor({ state: 'detached' });
+  ok((await rpc(S.admin, 'staff_roster', { p_cohort: cohort })).trainees.some((t) => t.name === 'אלי נחום'), 'senior staff: fixes a wrong role to trainee and approves');
+  await L2.context.close();
+
+  await pa.goto(WEB + '/apollo-system/staff/#requests');
+  await pa.locator('.req', { hasText: 'רוני גולן' }).waitFor();
+  await shot(pa, 'desk-10-admin-role-requests');
+  await pa.locator('.req', { hasText: 'רוני גולן' }).getByRole('button', { name: 'לאשר כמפקד/ת' }).click();
+  await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
+  await pa.locator('.req', { hasText: 'רוני גולן' }).waitFor({ state: 'detached' });
+  ok(/צורף\/ה לסגל · מפקד\/ת אישי\/ת/.test(await txt(pa)), 'admin: approves a commander; the handled list says the person joined the staff');
+  await pa.locator('.req', { hasText: 'גיל רמון' }).getByRole('button', { name: 'לאשר כמרצה' }).click();
+  await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
+  await pa.locator('.req', { hasText: 'גיל רמון' }).waitFor({ state: 'detached' });
+  await pa.goto(WEB + '/apollo-system/staff/#team');
+  await pa.getByRole('heading', { name: 'סגל המחזור' }).waitFor();
+  ok((await pa.locator('.u-row', { hasText: 'גיל רמון' }).locator('select').inputValue()) === 'lecturer', 'team: the lecturer is on the staff list');
+
+  await pr.reload();
+  await pr.getByText(/בסגל הקורס בתפקיד מפקד\/ת אישי\/ת/).waitFor();
+  ok(/סגל וניהול/.test(await txt(pr)), 'a commander approved from a request gets the staff area in the account');
+  await shot(pr, 'phone-16-account-staff', true);
+  await Rq.context.close();
+  const G = await open(browser, { name: 'lecturer', phone: true, session: S.gil }), pg = G.page;
+  await pg.goto(WEB + '/account/');
+  await pg.getByText(/בסגל הקורס בתפקיד מרצה/).waitFor();
+  ok(!/סגל וניהול/.test(await txt(pg)) && (await pg.getByRole('link', { name: 'לוח הזמנים' }).count()) === 1, 'lecturer: the schedule, and no commanders\' system in the account');
+  await fits(pg, 'account of a lecturer, 390');
+  await pg.goto(WEB + '/apollo-system/staff/');
+  await pg.getByText('בתור מרצה יש לך את לוח הזמנים').waitFor();
+  ok((await pg.locator('.tiles').count()) === 0, 'lecturer: the commanders\' system stays closed');
+  await G.context.close();
   await A.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);

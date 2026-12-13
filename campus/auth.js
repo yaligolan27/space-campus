@@ -125,7 +125,7 @@
           n: name.split(/\s+/)[0] || '',
           r: !!p.registered_at,
           a: !!m.is_admin,
-          s: !!m.is_admin || (m.staff || []).length > 0,
+          s: !!m.is_admin || (m.staff || []).some(function (x) { return x.role === 'lead' || x.role === 'commander'; }),   /* the commanders' system (a lecturer has none) */
           t: (m.enrollments || []).some(function (e) { return e.status === 'approved'; }),
           k: (m.enrollments || []).some(function (e) { return e.status === 'approved' && e.attendance_on; })
         }));

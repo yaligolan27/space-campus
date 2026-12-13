@@ -12,7 +12,7 @@
    Run:  node tools/e2e_dashboard.mjs [--shots <dir>]
    Every name, phone and score in this file is made up. */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -21,6 +21,8 @@ const TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
 const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1] : '/tmp/e2e-dash-shots';
 mkdirSync(SHOTS, { recursive: true });
 
+const MIGRATION_FILES = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter((f) => /^\d{14}_.*\.sql$/.test(f));
+const ghCalls = [];
 let pass = 0; const fails = [], problems = [];
 function ok(cond, label) { if (cond) pass++; else { fails.push(label); console.log('  ✗ ' + label); } }
 const post = (path, body, headers = {}) => fetch(BE + path, { method: 'POST', headers, body: JSON.stringify(body) }).then((r) => r.json());
@@ -38,6 +40,14 @@ async function open(browser, o = {}) {
     for (const k of ['authorization', 'content-profile', 'accept-profile', 'prefer', 'content-type']) { const v = await req.headerValue(k); if (v) headers[k] = v; }
     const r = await fetch(BE + u.pathname + u.search, { method: req.method(), headers, body: ['GET', 'HEAD', 'OPTIONS'].includes(req.method()) ? undefined : req.postData() });
     await route.fulfill({ status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: Buffer.from(await r.arrayBuffer()) });
+  });
+  // GitHub is never asked for real: a made-up answer (one open change, one merged, one structure update not installed yet)
+  await context.route('https://api.github.com/**', async (route) => {
+    const u = new URL(route.request().url()); ghCalls.push(u.pathname + u.search);
+    const pr = (n, title, merged) => ({ number: n, title, draft: !merged, html_url: 'https://github.com/yaligolan27/space-campus/pull/' + n, updated_at: new Date(Date.now() - 3600e3).toISOString(), merged_at: merged ? new Date(Date.now() - 7200e3).toISOString() : null });
+    const body = /contents\/supabase\/migrations/.test(u.pathname) ? MIGRATION_FILES.concat('20991231000000_campus_future_thing.sql').map((name) => ({ name }))
+      : /state=open/.test(u.search) ? [pr(901, 'שינוי שעוד בבנייה', false)] : [pr(900, 'שינוי שכבר עלה (#900)', true), pr(899, 'נסגר בלי מיזוג', false)];
+    await route.fulfill({ status: o.githubDown ? 403 : 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(o.githubDown ? { message: 'rate limit' } : body) });
   });
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
   if (o.light) await context.addInitScript(() => { try { localStorage.setItem('campus:theme', 'light'); } catch (e) { /* ignore */ } });
@@ -122,7 +132,7 @@ try {
 
   /* ============ 2. the admin: three screens ============ */
   console.log('2. admin: overview, course, health');
-  ok((await tabs(pa)).join() === 'סקירה,קורס,תקינות', 'admin: three screens (no separate learners screen)');
+  ok((await tabs(pa)).join() === 'סקירה,קורס,תקינות,מבנה', 'admin: four screens (no separate learners screen)');
   ok((await pa.locator('#to-staff').getAttribute('href')).endsWith('apollo-system/staff/index.html'), 'top bar links to the commanders\' system');
   const kp = await pa.locator('.card.kpi').allInnerTexts();
   ok(kp.length === 4, 'overview: four numbers');
@@ -257,8 +267,58 @@ try {
   await dash(pw, '#course');
   await shot(pw, 'dash-08-course-light');
   await W.context.close();
+  /* ---- the backend structure screen: built from the database itself, live ---- */
+  console.log('7. backend structure, live');
+  const Bk = await open(browser, { name: 'admin backend', session: S.admin }), pb = Bk.page;
+  await dash(pb, '#backend');
+  await pb.locator('#view .card.kpi').first().waitFor();
+  ok(/מבנה הבאקאנד/.test(await pb.locator('#view .page-title').innerText()), 'backend: the screen opens for the admin');
+  const bk = await pb.locator('.card.kpi').allInnerTexts();
+  ok(bk.length === 4 && /טבלאות\s*\d+/.test(bk[0]) && /כולן נעולות/.test(bk[0]), 'backend: tables are counted and all are locked: ' + (bk[0] || '').replace(/\s+/g, ' '));
+  ok(new RegExp('עדכוני מבנה שהותקנו\\s*' + MIGRATION_FILES.length).test(bk[2]), 'backend: installed structure updates = the files in the repo: ' + (bk[2] || '').replace(/\s+/g, ' '));
+  ok(/בתהליך בנייה\s*2/.test(bk[3]), 'backend: in build = one open change + one update not installed yet: ' + (bk[3] || '').replace(/\s+/g, ' '));
+  const bv = await view(pb);
+  ok(/חשבונות והרשאות/.test(bv) && /נוכחות/.test(bv) && /user_state/.test(bv) && /geofences/.test(bv), 'backend: tables are grouped by area, read from the database');
+  ok(!/✕\s*פתוח/.test(bv), 'backend: no unlocked table');
+  ok(/מחכה להתקנה\s*campus_future_thing/.test(bv) && /שינוי שעוד בבנייה/.test(bv), 'backend: shows what is still being built');
+  ok(/שינוי שכבר עלה/.test(bv) && !/#900/.test(bv) && !/נסגר בלי מיזוג/.test(bv), 'backend: shows what was built lately (merged only)');
+  ok(/חי/.test(await pb.locator('.live-pill').innerText()), 'backend: live mode is on');
+  await shot(pb, 'dash-09-backend');
+  // a new table appears by itself, without a code change
+  const { execFileSync } = await import('node:child_process');
+  const sql = (q) => execFileSync('psql', [process.env.E2E_DB || 'postgresql://postgres@/dash_e2e?host=/tmp&port=5433', '-qAtc', q]).toString();
+  sql('create table campus.e2e_new_thing (id int primary key); alter table campus.e2e_new_thing enable row level security;');
+  const before = Bk.calls.filter((c) => /admin_structure/.test(c)).length;
+  await pb.waitForFunction(() => /e2e_new_thing/.test(document.getElementById('view').innerText), null, { timeout: 15000 }).catch(() => {});
+  ok(/e2e_new_thing/.test(await view(pb)) && /חדש/.test(await view(pb)), 'backend live: a table added to the database appears by itself within seconds');
+  ok(Bk.calls.filter((c) => /admin_structure/.test(c)).length > before, 'backend live: the screen asks the server again by itself');
+  sql('drop table campus.e2e_new_thing');
+  const gBefore = ghCalls.length;
+  await pb.locator('#backend-refresh').click();
+  await pb.waitForFunction(() => !/e2e_new_thing/.test(document.getElementById('view').innerText), null, { timeout: 8000 }).catch(() => {});
+  ok(!/e2e_new_thing/.test(await view(pb)), 'backend: "update now" rebuilds the screen at once');
+  ok(ghCalls.length > gBefore, 'backend: "update now" also asks GitHub again');
+  await pb.getByRole('button', { name: 'להשהות' }).click();
+  ok(/מושהה/.test(await pb.locator('.live-pill').innerText()), 'backend: live mode can be paused');
+  const paused = Bk.calls.filter((c) => /admin_structure/.test(c)).length;
+  await pb.waitForTimeout(11500);
+  ok(Bk.calls.filter((c) => /admin_structure/.test(c)).length === paused, 'backend: paused = no more requests');
+  await Bk.context.close();
+  const Bp = await open(browser, { name: 'admin backend phone', session: S.admin, phone: true, githubDown: true }), pbp = Bp.page;
+  await dash(pbp, '#backend');
+  await pbp.locator('#view .card.kpi').first().waitFor();
+  await fits(pbp, 'backend, 390');
+  ok(/אין כרגע תשובה מ-GitHub/.test(await view(pbp)) && /חשבונות והרשאות/.test(await view(pbp)), 'backend: without GitHub the built part still shows');
+  await shot(pbp, 'dash-10-backend-phone');
+  await Bp.context.close();
+  const Bl = await open(browser, { name: 'lead backend', session: S.lead }), pbl = Bl.page;
+  await dash(pbl, '#backend');
+  ok((await tabs(pbl)).join() === 'קורס' && !/מבנה הבאקאנד/.test(await view(pbl)), 'backend: senior staff do not get the screen');
+  ok(!Bl.calls.some((c) => /admin_structure/.test(c)), 'backend: and the page does not even ask for it');
+  ok((await call(S.lead, 'admin_structure')).code === '42501', 'backend: the server refuses a non-admin');
+  await Bl.context.close();
   const D = await open(browser, { name: 'demo' }), pd = D.page;
-  for (const [role, want] of [['', 'סקירה,קורס,תקינות'], ['=lead', 'קורס'], ['=commander', 'קורס']]) {
+  for (const [role, want] of [['', 'סקירה,קורס,תקינות,מבנה'], ['=lead', 'קורס'], ['=commander', 'קורס']]) {
     await pd.goto(WEB + '/admin/?demo' + role);
     await pd.locator('#view .page-title').waitFor();
     ok((await tabs(pd)).join() === want, 'demo' + role + ': ' + want);

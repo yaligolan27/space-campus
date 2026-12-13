@@ -22,14 +22,17 @@
   var REFRESH_MS = 5 * 60 * 1000;
   var PASS = 0.7;                        // ציון המעבר במבחנים, כמו במנוע הפרקים
   var C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)', err: 'var(--err)' };   // CSS variables, so charts follow light / dark mode
-  var TITLES = { overview: 'סקירה', course: 'קורס', health: 'תקינות' };
+  var TITLES = { overview: 'סקירה', course: 'קורס', health: 'תקינות', backend: 'מבנה הבאקאנד' };
+  var LIVE_MS = 10 * 1000;               // מסך המבנה במצב חי: כל כמה זמן שואלים שוב את בסיס הנתונים
+  var REPO = 'yaligolan27/space-campus'; // הריפו הציבורי: ממנו יודעים מה בתהליך בנייה ומה נבנה לאחרונה
   var SITE = '../';                                        // הלוח יושב ב-/admin/, רמה אחת מתחת לשורש האתר
   var STAFF = SITE + 'apollo-system/staff/index.html';     // מערכת המפקדים
   var LS_SCOPE = 'campus-dash-scope', LS_STAFF_COHORT = 'campus-staff-cohort';   // השני: המחזור שנבחר במערכת המפקדים
 
   var state = {
     tab: null, data: null, structure: undefined, checks: {}, demo: null, loading: false,
-    me: null, admin: false, scope: 'all', courseId: null, openErr: null, moreInsights: false
+    me: null, admin: false, scope: 'all', courseId: null, openErr: null, moreInsights: false,
+    backend: null, backendBusy: false, live: lsGet('campus-dash-live') !== '0', liveTimer: null
   };
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -97,7 +100,7 @@
   function studyTime(min) { return min === null || min === undefined ? ['–', null] : min < 60 ? [n(Math.round(min)), 'דקות'] : [nf.format(Math.round(min / 6) / 10), 'שעות']; }
   var ICON = { ok: '✓', good: '✓', warn: '!', bad: '✕', info: 'i', na: '–' };
   var AUDIT = {
-    signup_pending: 'נכנס עם Google, עוד לא נרשם', invite_created: 'נוספה הזמנה', invite_deleted: 'נמחקה הזמנה', invite_accepted: 'מוזמן נכנס למערכת', profile_access_changed: 'שונתה הרשאה',
+    signup_pending: 'נכנס עם Google, עוד לא נרשם', invite_created: 'נוספה הזמנה', invite_updated: 'עודכנה הזמנה', role_raised_by_invite: 'הזמנה העלתה תפקיד', invite_deleted: 'נמחקה הזמנה', invite_accepted: 'מוזמן נכנס למערכת', profile_access_changed: 'שונתה הרשאה',
     registered: 'נרשם לקמפוס', enrollment_requested: 'ביקש להצטרף לקורס', enrollment_withdrawn: 'ביטל בקשת הצטרפות', enrollment_approved: 'בקשת הצטרפות אושרה', enrollment_rejected: 'בקשת הצטרפות נדחתה',
     enrollment_removed: 'חניך הוסר מהמחזור', enrollment_restored: 'חניך הוחזר למחזור', enrollment_edited: 'פרטי חניך עודכנו', commander_assigned: 'הוצמד מפקד אישי',
     staff_set: 'נוסף איש סגל', staff_removed: 'הוסר איש סגל', attendance_marked: 'סומנה נוכחות', note_added: 'נוספה הערה על חניך', note_edited: 'נערכה הערה על חניך', note_archived: 'הערה הועברה לארכיון', note_restored: 'הערה הוחזרה מהארכיון',
@@ -535,8 +538,112 @@
     ];
   }
 
+
+  // ---------------------------------------------------------------- מסך: מבנה הבאקאנד (מנהל), חי
+  // המסך לא כתוב ביד: בכל עדכון הוא נבנה מחדש ממה שבסיס הנתונים מדווח על עצמו (campus.admin_structure)
+  // וממה שקורה בריפו (בקשות מיזוג פתוחות = בתהליך בנייה). טבלה או פונקציה חדשה מופיעות לבד.
+  var AREAS = [
+    { name: 'חשבונות והרשאות', what: 'מי רשום, מה התפקיד שלו, הזמנות, הגדרות ויומן הפעולות', t: ['profiles', 'invites', 'settings', 'audit_log'] },
+    { name: 'הקורס הפרונטלי', what: 'מחזורים, בקשות הצטרפות, סגל והערות על חניכים', t: ['cohorts', 'enrollments', 'course_staff', 'trainee_notes'] },
+    { name: 'נוכחות', what: 'סימוני "אני כאן" ואזור הבסיס. בלי מיקומים, רק בפנים או בחוץ', t: ['attendance', 'checkin_attempts', 'geofences'] },
+    { name: 'למידה', what: 'ההתקדמות שכל לומד שומר בחשבון, חזרות ורצף', t: ['user_state', 'topic_progress', 'review_log', 'streaks', 'streak_pauses'] },
+    { name: 'תקלות ועלויות', what: 'יומן התקלות מהאתר ומוני השימוש של ריקי', t: ['client_errors', 'ai_usage'] }
+  ];
+  var FN_GROUPS = [['כל משתמש', /^(?!staff_|admin_)/], ['סגל הקורס', /^staff_/], ['מנהלים', /^admin_/]];
+  function gh(path) { return fetch('https://api.github.com/repos/' + REPO + path, { headers: { accept: 'application/vnd.github+json' } }).then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }); }
+  // מה קורה בריפו: נשמר לחמש דקות, כי GitHub מגביל את מספר הפניות בלי התחברות. "עדכון עכשיו" שואל שוב.
+  function fetchRepo(force) {
+    if (DEMO) return Promise.resolve(state.demo.repo);
+    var K = 'campus-dash-repo', c = null;
+    try { c = JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (e) { /* ignore */ }
+    if (!force && c && Date.now() - c.at < 5 * 60 * 1000) return Promise.resolve(c);
+    return Promise.all([gh('/pulls?state=open&per_page=20'), gh('/pulls?state=closed&sort=updated&direction=desc&per_page=20'), gh('/contents/supabase/migrations')]).then(function (r) {
+      var slim = function (p) { return { n: p.number, title: p.title, draft: p.draft, url: p.html_url, at: p.merged_at || p.updated_at }; };
+      var out = { at: Date.now(), open: r[0].map(slim),
+        merged: r[1].filter(function (p) { return p.merged_at; }).sort(function (a, b) { return a.merged_at < b.merged_at ? 1 : -1; }).slice(0, 6).map(slim),
+        migrations: r[2].map(function (f) { return f.name.replace(/\.sql$/, ''); }).filter(function (x) { return /^\d{14}_/.test(x); }) };
+      try { sessionStorage.setItem(K, JSON.stringify(out)); } catch (e) { /* ignore */ }
+      return out;
+    }).catch(function () { return c || { at: 0, failed: true, open: [], merged: [], migrations: [] }; });
+  }
+  function loadBackend(force) {
+    if (state.backendBusy) return;
+    state.backendBusy = true;
+    var st = DEMO ? Promise.resolve(state.demo.structure) : A.rpc('admin_structure');
+    var he = DEMO ? Promise.resolve(state.demo.health) : A.rpc('admin_health').catch(function () { return null; });
+    Promise.all([st, he, fetchRepo(force), DEMO ? true : A.googleReady()]).then(function (r) {
+      state.backend = { s: r[0], h: r[1], repo: r[2], google: r[3], at: Date.now(), err: null };
+    }, function (err) {
+      state.backend = Object.assign(state.backend || {}, { err: (err && err.text) || (err && err.message) || 'error' });
+    }).then(function () { state.backendBusy = false; if (state.tab === 'backend') render(); });
+  }
+  // מצב חי: רק כשהמסך הזה פתוח והלשונית בדפדפן גלויה
+  function liveSync() {
+    var on = state.tab === 'backend' && state.live && !document.hidden && !!state.me;
+    if (on && !state.liveTimer) { loadBackend(false); state.liveTimer = setInterval(function () { loadBackend(false); }, LIVE_MS); }
+    if (!on && state.liveTimer) { clearInterval(state.liveTimer); state.liveTimer = null; }
+    if (state.tab === 'backend' && !state.backend && !state.backendBusy) loadBackend(false);
+  }
+  setInterval(function () { var e = $('live-age'); if (e && state.backend && state.backend.at) { var sec = Math.max(0, Math.round((Date.now() - state.backend.at) / 1000)); e.textContent = sec < 2 ? 'עודכן עכשיו' : 'עודכן לפני ' + sec + ' שניות'; } }, 1000);
+  function renderBackend() {
+    var B = state.backend;
+    var bar = h('div', { class: 'live-bar' },
+      h('span', { class: 'live-pill' + (state.live ? ' on' : '') }, h('i'), state.live ? 'חי' : 'מושהה'),
+      h('span', { class: 'updated', id: 'live-age' }, B && B.at ? 'עודכן עכשיו' : 'טוען…'),
+      h('span', { class: 'tb-spacer' }),
+      h('button', { class: 'btn ghost sm', type: 'button', on: { click: function () { state.live = !state.live; lsSet('campus-dash-live', state.live ? '1' : '0'); liveSync(); render(); } } }, state.live ? 'להשהות' : 'להפעיל מצב חי'),
+      h('button', { class: 'btn sm', type: 'button', id: 'backend-refresh', on: { click: function () { loadBackend(true); } } }, 'עדכון עכשיו'));
+    if (!B || !B.s) return [bar, B && B.err ? empty(/could not find|PGRST202/i.test(B.err) || /עוד בהקמה/.test(B.err) ? 'המסך הזה מחכה לעדכון של בסיס הנתונים. הוא מותקן עם המיזוג.' : 'לא התקבלו נתונים: ' + B.err) : empty('טוען את מבנה הבאקאנד…')];
+    var S = B.s, H = B.h || {}, R = B.repo || { open: [], merged: [], migrations: [] };
+    var applied = {}; S.migrations.forEach(function (m) { applied[m.version] = 1; });
+    var waiting = R.migrations.filter(function (m) { return !applied[m.slice(0, 14)]; });
+    var byName = {}; S.tables.forEach(function (t) { byName[t.name] = t; });
+    var known = {}; AREAS.forEach(function (a) { a.t.forEach(function (n) { known[n] = 1; }); });
+    var fresh = S.tables.filter(function (t) { return !known[t.name]; });
+    var areas = AREAS.concat(fresh.length ? [{ name: 'חדש', what: 'טבלאות שנוספו ועוד לא שויכו לתחום', t: fresh.map(function (t) { return t.name; }) }] : []);
+    var open = S.tables.filter(function (t) { return !t.rls; });
+    var api = S.functions.filter(function (f) { return f.api; });
+    var last = S.migrations[0], e = H.errors || {}, conn = H.connections, auth = H.auth;
+    var building = R.open.length + waiting.length;
+    return [bar,
+      B.err ? h('p', { class: 'foot-note' }, 'העדכון האחרון נכשל (' + B.err + '). מוצג המצב הקודם.') : null,
+      h('div', { class: 'grid g-kpi' },
+        kpi('טבלאות', n(S.tables.length), null, note(open.length ? n(open.length) + ' בלי נעילה!' : 'כולן נעולות, גישה רק לפי הרשאה'), true),
+        kpi('פעולות שהאתר יכול לבקש', n(api.length), null, note('כל אחת בודקת מי מבקש')),
+        kpi('עדכוני מבנה שהותקנו', n(S.migrations.length), null, note(last ? 'האחרון ' + ago(last.applied_at) : '')),
+        kpi('בתהליך בנייה', n(building), null, note(R.failed ? 'אין כרגע תשובה מ-GitHub' : building ? 'פירוט למטה' : 'אין שינוי פתוח כרגע'))),
+      h('div', { class: 'grid' }, card('עכשיו', 'נמדד מול השרת בכל עדכון.', h('div', { class: 'checks two' },
+        check(B.google ? 'ok' : 'warn', 'כניסה עם Google', B.google ? 'פעילה' : 'עוד לא הופעלה ב-Supabase', auth ? n(auth.signed_in_24h) : ''),
+        check(conn && conn.waiting_on_lock > 0 ? 'warn' : conn ? 'ok' : 'na', 'חיבורים פתוחים לבסיס הנתונים', conn ? 'מתוך ' + n(conn.max) + ' אפשריים' : 'לא זמין', conn ? n(conn.total) : '–'),
+        check(e.last_1h >= 10 ? 'bad' : e.last_1h ? 'warn' : 'ok', 'תקלות בשעה האחרונה', 'ביממה האחרונה: ' + n(e.last_24h || 0), n(e.last_1h || 0)),
+        check('ok', 'חשבונות ומחזורים', 'מצב ההרשמה: ' + ({ open: 'פתוחה', approval: 'באישור', invite: 'בהזמנה' }[S.settings.registration_mode] || S.settings.registration_mode) + ' · ' + plural(S.settings.cohorts, 'מחזור אחד', 'מחזורים') + ' · אזור בסיס ' + (S.settings.areas_set ? 'הוגדר' : 'לא הוגדר'), n((byName.profiles || {}).rows || 0))))),
+      h('div', { class: 'grid' }, card('מה בנוי', 'נקרא מבסיס הנתונים עצמו. טבלה חדשה מופיעה כאן לבד.',
+        table([h('th', null, 'תחום'), h('th', null, 'טבלאות'), thNum('שורות'), h('th', null, 'מצב')], areas.map(function (a) {
+          var ts = a.t.map(function (x) { return byName[x]; }).filter(Boolean);
+          if (!ts.length) return null;
+          var locked = ts.every(function (t) { return t.rls; });
+          return h('tr', null, h('td', null, h('b', { class: 'name' }, a.name), h('div', { class: 'sm area-what' }, a.what)),
+            h('td', null, ts.map(function (t, i) { return [i ? ' ' : null, h('code', { 'data-tip': (t.about || t.name) + '\n' + n(t.rows) + ' שורות · ' + bytes(t.size_bytes) }, t.name)]; })),
+            num(n(ts.reduce(function (x, t) { return x + t.rows; }, 0))),
+            h('td', null, h('span', { class: 'chip ' + (locked ? 'ok' : 'bad') }, locked ? '✓' : '✕', h('span', { class: 'area-lock' }, locked ? ' נעול' : ' פתוח'))));
+        })),
+        h('p', { class: 'foot-note' }, 'פעולות לפי מי שמורשה: ' + FN_GROUPS.map(function (g) { return g[0] + ' ' + api.filter(function (f) { return g[1].test(f.name); }).length; }).join(' · ') + '.'))),
+      h('div', { class: 'grid g-2e' },
+        card('בתהליך בנייה', 'שינויים פתוחים בקוד, ועדכוני מבנה שעוד לא הותקנו בשרת.',
+          building ? table(null, waiting.map(function (m) {
+            return h('tr', null, h('td', null, h('span', { class: 'chip warn' }, 'מחכה להתקנה'), ' ', h('code', null, m.slice(15))));
+          }).concat(R.open.map(function (p) {
+            return h('tr', null, h('td', null, h('span', { class: 'chip' }, p.draft ? 'טיוטה' : 'בבדיקה'), ' ', h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title)), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
+          }))) : empty(R.failed ? 'אין כרגע תשובה מ-GitHub. "עדכון עכשיו" מנסה שוב.' : 'אין כרגע שינוי פתוח. כל מה שנבנה כבר באתר החי.')),
+        card('נבנה לאחרונה', 'השינויים האחרונים שעלו לאתר החי.',
+          R.merged.length ? table(null, R.merged.map(function (p) {
+            return h('tr', null, h('td', null, h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title.replace(/\s*\(#\d+\)$/, ''))), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
+          })) : empty('אין נתונים מ-GitHub.')))
+    ];
+  }
+
   // ---------------------------------------------------------------- ציור וניווט
-  function allowedTabs() { return state.admin ? ['overview', 'course', 'health'] : ['course']; }
+  function allowedTabs() { return state.admin ? ['overview', 'course', 'health', 'backend'] : ['course']; }
   function render() {
     var view = $('view');
     view.classList.toggle('loading', state.loading);
@@ -544,7 +651,7 @@
     var data = state.data, health = state.admin ? evalHealth(data) : null;
     var badge = $('health-badge'), count = health ? health.issues.length : 0;
     badge.hidden = !count; badge.textContent = count; badge.className = 'tb-badge' + (health && health.level === 'warn' ? ' warn' : '');
-    var body = { overview: renderOverview, course: renderCourse, health: renderHealth }[state.tab](data, health);
+    var body = { overview: renderOverview, course: renderCourse, health: renderHealth, backend: renderBackend }[state.tab](data, health);
     var title = TITLES[state.tab];
     if (state.tab === 'course') {
       var cs = normCourses(data.structure), want = state.courseId || (data.stats && data.stats.course_id);
@@ -566,6 +673,7 @@
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     render();
+    liveSync();
     if (moved) window.scrollTo(0, 0);
   }
 
@@ -659,7 +767,8 @@
     var p = m.profile || {};
     $('who').textContent = String(p.full_name || p.display_name || m.email || '').trim();
     window.addEventListener('hashchange', route);
-    $('refresh').addEventListener('click', load);
+    $('refresh').addEventListener('click', function () { if (state.tab === 'backend') loadBackend(true); else load(); });
+    document.addEventListener('visibilitychange', liveSync);
     setInterval(function () { if (!document.hidden && state.data) load(); }, REFRESH_MS);
     route();
     return load();
