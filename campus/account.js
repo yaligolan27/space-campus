@@ -116,12 +116,15 @@
     }
     root.appendChild(courses());
     if (joining) { var jf = joinForm(); root.appendChild(jf); setTimeout(function () { jf.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
-    if (ME.is_admin || (ME.staff || []).length) root.appendChild(staffPanel());
+    if (ME.is_admin || commandStaff().length) root.appendChild(staffPanel());
     root.appendChild(myDetails());
     root.appendChild(privacy(true));
     root.appendChild(h('div', { style: 'margin-top:6px' }, outRow()));
   }
 
+  /* the cohorts where this person is a commander or senior staff (a lecturer has no commanders' system) */
+  function commandStaff() { return (ME.staff || []).filter(function (s) { return s.role === 'lead' || s.role === 'commander'; }); }
+  function staffRoleIn(cohort) { var s = (ME.staff || []).filter(function (x) { return x.cohort_id === cohort; })[0]; return s && s.role; }
   function openCohorts() {
     var mine = {};
     (ME.enrollments || []).forEach(function (e) { mine[e.cohort_id] = 1; });
@@ -153,13 +156,15 @@
   }
 
   function enrollment(e) {
-    var st = App.ENR[e.status] || [e.status, ''], kids = [], acts = [];
-    kids.push(h('div', { class: 'enr-h' }, [h('b', {}, e.cohort), h('span', { class: 'chip ' + st[1] }, st[0])]));
+    var st = App.ENR[e.status] || [e.status, ''], kids = [], acts = [], role = e.requested_role || 'trainee', staffReq = role !== 'trainee';
+    kids.push(h('div', { class: 'enr-h' }, [h('b', {}, e.cohort), staffReq && e.status !== 'staff' ? h('span', { class: 'chip' }, App.ROLE[role]) : null, h('span', { class: 'chip ' + st[1] }, st[0])]));
     function act(label, cls, fn) { var b = h('button', { class: 'btn sm ' + (cls || 'ghost'), type: 'button' }, label); b.addEventListener('click', function () { fn(b); }); acts.push(b); }
     function link(label, href, cls) { acts.push(h('a', { class: 'btn sm ' + (cls || 'ghost'), href: href }, label)); }
     function edit() { joining = { cohort: e.cohort_id, enrollment: e }; draw(); }
     if (e.status === 'requested') {
-      kids.push(h('p', {}, 'הבקשה נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מפקדי הקורס.'));
+      kids.push(h('p', {}, staffReq
+        ? 'בקשה להצטרף לסגל הקורס בתפקיד ' + App.ROLE[role] + '. נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מנהלי הקורס.'
+        : 'הבקשה נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מפקדי הקורס.'));
       act('לעדכן את הפרטים', 'ghost', edit);
       act('לבטל את הבקשה', 'ghost', function (b) {
         App.ask({ title: 'לבטל את הבקשה?', text: 'אפשר יהיה לשלוח בקשה חדשה בכל רגע.', ok: 'לבטל את הבקשה', no: 'להשאיר' }).then(function (yes) {
@@ -173,6 +178,12 @@
       if (e.attendance_on) link('נוכחות', D.root + 'apollo-system/checkin/index.html');
       link('לוח הזמנים', D.root + 'apollo-system/schedule/index.html');
       act(formIncomplete(e) ? 'להשלים פרטים' : 'לעדכן את הפרטים', 'ghost', edit);
+    } else if (e.status === 'staff') {
+      var sr = staffRoleIn(e.cohort_id) || role;
+      kids.push(h('p', {}, 'הבקשה אושרה. את/ה בסגל הקורס בתפקיד ' + (App.STAFF[sr] || App.ROLE[sr] || sr) + '.'));
+      if (sr === 'lead' || sr === 'commander') link('למערכת המפקדים', D.root + 'apollo-system/staff/index.html', '');
+      else link('למערכת הקורס', D.root + 'apollo-system/index.html', '');
+      link('לוח הזמנים', D.root + 'apollo-system/schedule/index.html');
     } else if (e.status === 'rejected') {
       kids.push(h('p', {}, ['הבקשה לא אושרה.', e.decision_note ? ' ההסבר של מפקדי הקורס: ' + e.decision_note : '']));
       act('לשלוח בקשה מחדש', '', edit);
@@ -193,17 +204,38 @@
     var pick = cohorts.length > 1 ? h('select', { class: 'in', id: 'join-cohort' }, cohorts.map(function (c) {
       return h('option', { value: c.id, selected: c.id === joining.cohort }, c.name + (c.starts_on ? ' · מתחיל ב-' + App.fmtDay(c.starts_on) : ''));
     })) : null;
-    var fm = App.form(ME.forms.enroll, e ? e.answers : {});
+    /* the role: chosen freely until the request is approved; after that only the course staff change it */
+    var role = joining.role || (e && e.requested_role) || 'trainee', locked = !!(e && e.status === 'approved');
+    var defs = (ME.forms.enroll || []).map(function (d) { var c = {}; for (var k in d) c[k] = d[k]; c.base = !!d.required; return c; });
+    var fm = App.form(defs, e ? e.answers : {});
     var consent = h('input', { type: 'checkbox', checked: !!(e && e.location_consent) });
+    var consentRow = h('label', { class: 'f-check' }, [consent, h('span', {}, [h('b', {}, 'אני מסכים/ה לבדיקת מיקום בזמן סימון נוכחות'),
+        'בלחיצה על "אני כאן" הדפדפן שולח את המיקום פעם אחת, והמערכת בודקת אם הוא באזור הבסיס. נשמרת רק התשובה, כן או לא. המיקום עצמו לא נשמר, ואין מעקב רציף. בלי ההסכמה, המפקד/ת מסמנ/ת את הנוכחות שלך ידנית, ואפשר לשנות את הבחירה בכל רגע.'])]);
+    var roleNote = h('div', { class: 'note-box', hidden: true });
+    var roles = locked ? null : h('fieldset', { class: 'roles' }, [h('legend', {}, 'התפקיד שלי בקורס')].concat(['trainee', 'commander', 'lecturer', 'lead'].map(function (k) {
+      var r = h('input', { type: 'radio', name: 'join-role', value: k, checked: k === role });
+      r.addEventListener('change', function () { if (r.checked) { role = k; joining.role = k; fit(); } });
+      return h('label', { class: 'role-o' }, [r, h('span', {}, [h('b', {}, App.ROLE[k]), h('small', {}, App.ROLE_HELP[k])])]);
+    })));
+    /* a trainee fills the whole form and may agree to the location check; staff roles skip both */
+    function fit() {
+      var trainee = role === 'trainee';
+      fm.fields.forEach(function (x) { x.def.required = x.def.base && trainee; var star = x.node.querySelector('label .req'); if (star) star.hidden = !x.def.required; if (!trainee) x.mark(''); });
+      consentRow.hidden = !trainee;
+      roleNote.hidden = trainee;
+      roleNote.textContent = trainee ? '' : 'בקשה להצטרף לסגל מאשרים מנהלי הקורס. ' + (role === 'lecturer'
+        ? 'מרצה רואה את לוח הזמנים ואת חומרי הקורס, בלי מידע אישי על חניכים.'
+        : 'אחרי האישור נפתחת לך מערכת המפקדים, לפי התפקיד.') + ' השדות למטה לא חובה.';
+    }
     var send = h('button', { class: 'btn', type: 'submit' }, e && (e.status === 'requested' || e.status === 'approved') ? 'לשמור' : 'לשלוח בקשה');
     var cancel = h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
     cancel.addEventListener('click', function () { joining = null; draw(); });
     var f = h('form', { class: 'f', novalidate: true }, [
       pick ? h('div', { class: 'f-row' }, [h('label', { for: 'join-cohort' }, 'מחזור'), pick]) : null,
+      roles, roleNote,
       h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })),
       fm.nodes.filter(function (n, i) { return ME.forms.enroll[i].type === 'textarea'; }),
-      h('label', { class: 'f-check' }, [consent, h('span', {}, [h('b', {}, 'אני מסכים/ה לבדיקת מיקום בזמן סימון נוכחות'),
-        'בלחיצה על "אני כאן" הדפדפן שולח את המיקום פעם אחת, והמערכת בודקת אם הוא באזור הבסיס. נשמרת רק התשובה, כן או לא. המיקום עצמו לא נשמר, ואין מעקב רציף. בלי ההסכמה, המפקד/ת מסמנ/ת את הנוכחות שלך ידנית, ואפשר לשנות את הבחירה בכל רגע.'])]),
+      consentRow,
       h('div', { class: 'f-actions' }, [send, cancel])
     ]);
     f.addEventListener('submit', function (ev) {
@@ -211,21 +243,22 @@
       var ans = fm.read(); if (!ans) return;
       var cohort = pick ? pick.value : cohorts[0].id;
       App.run(send, function () {
-        return A.rpc('request_enrollment', { p_cohort: cohort, p_answers: ans, p_location_consent: consent.checked }).then(function (m) {
+        return A.rpc('request_enrollment', { p_cohort: cohort, p_answers: ans, p_location_consent: role === 'trainee' && consent.checked, p_role: role }).then(function (m) {
           var was = e && e.status; joining = null; took(m);
-          App.toast(was === 'requested' || was === 'approved' ? 'הפרטים עודכנו.' : 'הבקשה נשלחה למפקדי הקורס.', 'ok');
+          App.toast(was === 'requested' || was === 'approved' ? 'הפרטים עודכנו.' : role === 'trainee' ? 'הבקשה נשלחה למפקדי הקורס.' : 'הבקשה נשלחה למנהלי הקורס.', 'ok');
         }, function (err) { App.formError(err, [fm]); });
       });
     });
+    fit();
     return h('section', { class: 'card pnl', id: 'join' }, [
       h('h2', {}, e ? 'הפרטים שלי בקורס ' + e.cohort : 'בקשת הצטרפות לקורס אפולו הפרונטלי'),
-      h('p', { class: 'lead' }, e && e.status === 'approved' ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'הבקשה מגיעה למפקדי הקורס. אחרי האישור נפתחים לך לוח הזמנים, הנוכחות ושאר מערכת הקורס.'),
+      h('p', { class: 'lead' }, e && e.status === 'approved' ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'בוחרים את התפקיד שלך בקורס וממלאים את הפרטים. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר מערכת הקורס.'),
       f]);
   }
 
   function staffPanel() {
     var rows = [h('a', { class: 'row', href: D.root + 'apollo-system/staff/index.html' }, [
-      h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : (ME.staff || []).map(function (s) { return s.cohort + ' · ' + (App.STAFF[s.role] || s.role); }).join(' · '))]),
+      h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : commandStaff().map(function (s) { return s.cohort + ' · ' + (App.STAFF[s.role] || s.role); }).join(' · '))]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')])];
     if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'admin/index.html' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'לוח הבקרה למפתחים'), h('small', {}, 'מצב המערכת, שימוש ותקלות')]),

@@ -3259,7 +3259,7 @@ window.Campus = (function () {
     root.appendChild(how);
     root.appendChild(el('div', { class: 'me-foot' }, [VIEW ? null : (signedIn()
         ? el('p', {}, 'ההתקדמות נשמרת בחשבון שלך בקמפוס ועוברת איתך בין מכשירים. מפקדי הקורס שלך רואים ציונים והתקדמות.')
-        : el('p', {}, ['ההתקדמות נשמרת בדפדפן הזה. ', el('a', { href: '../../account/index.html' }, 'כניסה לקמפוס'), ' שומרת אותה בחשבון ומעבירה אותה בין מכשירים.'])), VIEW ? null : exp]));
+        : el('p', {}, [el('a', { href: '../../account/index.html' }, 'כניסה לקמפוס'), ' שומרת את ההתקדמות בחשבון ומעבירה אותה בין מכשירים.'])), VIEW ? null : exp]));
   }
 
   /* Is this browser signed in to the campus? (campus/auth.js loads after this script, so read what it keeps here) */
