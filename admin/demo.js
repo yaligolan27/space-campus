@@ -198,12 +198,42 @@ window.CAMPUS_DEMO = function (role) {
     checks: { users_without_profile: 0, reviews_in_future: 0, passed_without_date: 0, active_without_reviews_14d: 0, late_sync_7d: 0, reviews_7d: 0 }
   };
 
+  // --- מבנה הבאקאנד ---
+  function tb(schema, name, rows, about) { return { schema: schema, name: name, rows: rows, rls: true, policies: 1, api_read: schema === 'campus', about: about, size_bytes: 16384 + rows * 420 }; }
+  var structure = {
+    generated_at: now.toISOString(),
+    tables: [
+      tb('campus', 'profiles', users.length + 9, 'פרופיל לכל משתמש'), tb('campus', 'invites', 6, 'הזמנות'), tb('campus', 'settings', 5, 'הגדרות המערכת'), tb('campus', 'audit_log', 933, 'יומן פעולות'),
+      tb('campus', 'cohorts', 2, 'מחזורים'), tb('campus', 'enrollments', 38, 'בקשות הצטרפות'), tb('campus', 'course_staff', 5, 'סגל הקורס'), tb('campus', 'trainee_notes', 64, 'הערות סגל'),
+      tb('campus', 'attendance', 812, 'נוכחות'), tb('campus', 'checkin_attempts', 1240, 'ניסיונות סימון'), tb('campus_private', 'geofences', 1, 'אזור הבסיס'),
+      tb('campus', 'user_state', 2140, 'ההתקדמות שנשמרת בחשבון'), tb('campus', 'topic_progress', 0, 'התקדמות לפי נושא'), tb('campus', 'review_log', 0, 'יומן חזרות'), tb('campus', 'streaks', 0, 'רצף'), tb('campus', 'streak_pauses', 0, 'הפסקות רצף'),
+      tb('campus', 'client_errors', 58, 'יומן תקלות'), tb('campus', 'ai_usage', 310, 'מוני שימוש של ריקי')
+    ],
+    functions: ['me', 'register', 'request_enrollment', 'course_access', 'check_in', 'my_attendance', 'streak', 'log_client_error',
+      'staff_home', 'staff_roster', 'staff_trainee', 'staff_requests', 'staff_decide', 'staff_attendance', 'staff_mark', 'staff_note', 'staff_course_stats',
+      'admin_dashboard', 'admin_health', 'admin_structure', 'admin_users', 'admin_set_role', 'admin_settings'].map(function (x) { return { name: x, about: null, api: true }; }),
+    migrations: [
+      { version: '20261213100000', name: 'campus_admin_structure', applied_at: daysAgo(0.05).toISOString() },
+      { version: '20261213090000', name: 'campus_invite_raises_role', applied_at: daysAgo(0.1).toISOString() },
+      { version: '20261209200000', name: 'campus_staff_home_admin_role', applied_at: daysAgo(4).toISOString() }
+    ].concat(health.migrations),
+    settings: { registration_mode: 'open', cohorts: 2, areas_set: 1 }
+  };
+  var repo = { at: Date.now(),
+    open: [{ n: 0, title: 'תזכורות יומיות לחזרה', draft: true, url: '#backend', at: daysAgo(0.1).toISOString() }],
+    merged: [
+      { n: 0, title: 'מסך מבנה הבאקאנד בלוח הבקרה', url: '#backend', at: daysAgo(0.05).toISOString() },
+      { n: 0, title: 'הזמנה למי שכבר נרשם מעלה את התפקיד שלו', url: '#backend', at: daysAgo(0.1).toISOString() },
+      { n: 0, title: 'פרקים 8 עד 13 בקורס אפולו', url: '#backend', at: daysAgo(2).toISOString() }
+    ],
+    migrations: ['20261213100000_campus_admin_structure', '20261213090000_campus_invite_raises_role', '20261214080000_campus_daily_reminders'] };
+
   return {
     role: role,
     me: { email: role === 'admin' ? 'admin@example.com' : 'commander@example.com', is_admin: role === 'admin',
       profile: { status: 'active', display_name: role === 'admin' ? 'מנהל המערכת' : 'סרן דנה אלון' },
       staff: role === 'admin' ? [] : [{ cohort_id: COHORT.id, course_id: 'apollo', role: role }] },
-    dashboard: dashboard, health: health, ping: { rpc_ms: 142, auth_ms: 96, auth_ok: true },
+    dashboard: dashboard, health: health, structure: structure, repo: repo, ping: { rpc_ms: 142, auth_ms: 96, auth_ok: true },
     courses: courses, checks: { apollo: checks }, stats: statsFor
   };
 };
