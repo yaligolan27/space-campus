@@ -11426,13 +11426,14 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
   }
   function deepStats(L2) {
     const B = L2?.deep?.blocks || [];
-    const words2 = B.filter((b) => b.t === "p" || b.t === "aside").reduce((n2, b) => n2 + plainText(R(b.text)).split(/\s+/).filter(Boolean).length, 0);
-    return { words: words2, figs: B.filter((b) => b.t === "fig").length, minutes: Math.max(5, Math.round(words2 / 130 + B.filter((b) => b.t === "fig").length * 0.7)) };
+    const words2 = B.filter((b) => b.t === "p" || b.t === "aside").reduce((n2, b) => n2 + plainText(R(b.text)).split(/\s+/).filter(Boolean).length, 0) + B.reduce((n2, b) => n2 + (b.t === "html" ? b.w || 0 : 0), 0);
+    const figs2 = B.filter((b) => b.t === "fig" || b.fig).length;
+    return { words: words2, figs: figs2, minutes: Math.max(5, Math.round(words2 / 130 + figs2 * 0.7)) };
   }
   function mountDeepRead(host, pack, L2, ctx = {}) {
     const D4 = L2.deep, pal = D4.palette || {};
     const st = deepStats(L2);
-    host.innerHTML = `<article class="xread">
+    host.innerHTML = `<article class="xread${D4.kind ? " x-" + esc(D4.kind) : ""}">
     <p class="xmeta small faint">${st.words.toLocaleString("he-IL")} מילים · ${st.figs} ציורים שמזיזים · כ-${st.minutes} דקות</p>
     ${D4.blocks.map((b, j) => blockHTML(b, j, pal)).join("")}
     ${D4.further?.length ? furtherHTML(D4.further, pack) : ""}
@@ -11440,15 +11441,78 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
     const live = [];
     for (const fig of $$(".xfig[data-sim]", host)) live.push(mountFig(fig, D4.blocks[+fig.dataset.j], pack, pal));
     for (const slot of $$(".xcheck", host)) ctx.onCheck?.(slot, slot.dataset.sec);
-    const tm = markTerms(host, pack.terms, { blocks: ".xread > .xp, .xread > .xaside", scope: ".xread > h3.xh" });
+    const frames = wireSimFrames(host);
+    const tm = markTerms(host, pack.terms, { blocks: ".xread > .xp, .xread > .xaside, .xread > .xlist, .xread > .xbox, .xread > .xdeep, .xread > .xtblw, .xread > .xsim > figcaption", scope: ".xread > h3.xh" });
     const rail = mountReadRail($(".xread", host), $$(".xread > h3.xh", host).map((el) => ({ el, n: el.textContent })), { label: "בסיכום המעמיק" });
     return { destroy() {
       live.forEach((f) => f?.destroy?.());
+      frames.destroy();
       tm.destroy();
       rail.destroy();
     } };
   }
+  /* apollo-in-campus: the chapters of the Apollo course come with their reading as ready HTML blocks ({t:"html"}, written by
+     tools/build_hub_apollo.py) and with their simulations in frames (apollo-sims/<chapter>.html#id). A frame reports its height,
+     and a link in the text (a.apx-set) sets a state in its simulation. */
+  function wireSimFrames(host) {
+    const frames = new Map($$(".xsim iframe", host).map((f) => [f.closest(".xsim").dataset.sim, { f, ready: false, wait: null }]));
+    if (!frames.size) return { destroy() {
+    } };
+    const send = (x, id, state2) => x.f.contentWindow?.postMessage({ apolloSimSet: id, state: state2 }, "*");
+    const onMsg = (e2) => {
+      const d = e2.data || {}, x = frames.get(d.apolloSim);
+      if (!x || e2.source !== x.f.contentWindow) return;
+      if (d.h > 0) x.f.style.blockSize = Math.ceil(d.h) + "px";
+      if (d.ready) {
+        x.ready = true;
+        x.f.closest(".xsim").classList.add("on");
+        if (x.wait) send(x, d.apolloSim, x.wait);
+        x.wait = null;
+      }
+    };
+    const fire = (a) => {
+      const x = frames.get(a.dataset.sim);
+      if (!x) return;
+      let state2 = null;
+      try {
+        state2 = JSON.parse(a.dataset.state);
+      } catch (e2) {
+        return;
+      }
+      x.f.loading = "eager";
+      if (x.ready) send(x, a.dataset.sim, state2);
+      else x.wait = state2;
+      const r2 = x.f.getBoundingClientRect();
+      if (r2.top < 70 || r2.bottom > innerHeight) x.f.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    };
+    const pick = (e2) => {
+      const a = e2.target.closest?.("a.apx-set");
+      return a && host.contains(a) ? a : null;
+    };
+    const onClick = (e2) => {
+      const a = pick(e2);
+      if (!a) return;
+      e2.preventDefault();
+      fire(a);
+    };
+    const onKey = (e2) => {
+      if (e2.key !== "Enter" && e2.key !== " ") return;
+      const a = pick(e2);
+      if (!a) return;
+      e2.preventDefault();
+      fire(a);
+    };
+    addEventListener("message", onMsg);
+    host.addEventListener("click", onClick);
+    host.addEventListener("keydown", onKey);
+    return { destroy() {
+      removeEventListener("message", onMsg);
+      host.removeEventListener("click", onClick);
+      host.removeEventListener("keydown", onKey);
+    } };
+  }
   function blockHTML(b, j, pal) {
+    if (b.t === "html") return b.html;
     if (b.t === "h") return `<h3 class="xh"${b.sec ? ` id="x-${esc(b.sec)}"` : ""}>${inline(b.text, pal)}</h3>`;
     if (b.t === "p") return `<p class="xp">${inline(b.text, pal)}</p>`;
     if (b.t === "aside") return `<p class="xaside"><b>${esc(b.label || "פישטנו")}</b> ${inline(b.text, pal)}</p>`;
@@ -15158,8 +15222,10 @@ body:has(.companion) main{padding-block-end:84px}
       for (const c of APP4.courses) {
         const d = await (await fetch(c.domain)).json();
         APP4.domains[c.id] = d;
-        for (const [id, url] of Object.entries(d.packs || {})) {
-          const p = await (await fetch(url)).json();
+        const packList = Object.entries(d.packs || {});
+        const packJson = await Promise.all(packList.map(async ([, url]) => (await fetch(url)).json()));
+        for (const [packAt, [id]] of packList.entries()) {
+          const p = packJson[packAt];
           APP4.packs[id] = p;
           setData(p.data);
           loadFacts(p, { merge: true });
@@ -15728,7 +15794,7 @@ body:has(.companion) main{padding-block-end:84px}
       ${pack.exam ? examFold(pack, id) : ""}</div>`}
     <div class="sec-h"><h2 style="font-size:26px">מקורות</h2></div>
     <div class="mlist">
-      <details class="fold"><summary><span class="ic">${pack.sources.length}</span><span class="grow"><b>כל המקורות</b><small>נבדקו ${esc(pack.build?.sourcesChecked || pack.built)}</small></span></summary><div class="mlist">${pack.sources.map(srcCard).join("")}</div></details>
+      <details class="fold"><summary><span class="ic">${pack.sources.length}</span><span class="grow"><b>כל המקורות</b><small>${pack.srcNote ? esc(pack.srcNote) : `נבדקו ${esc(pack.build?.sourcesChecked || pack.built)}`}</small></span></summary><div class="mlist">${pack.sources.map(srcCard).join("")}</div></details>
     </div>`;
       const nextLabel = pr.step === 1 ? pr.retest ? `המבחן של שיעור ${pack.lessons.indexOf(pr.nextLesson) + 1}, טופס נוסף` : `שיעור ${pack.lessons.indexOf(pr.nextLesson) + 1}: ${pr.nextLesson.n}` : pr.step === 2 ? pack.lab.n.split(":")[0] : pr.step === 3 ? `מבחן ה${unitWord()}` : "✓ הושלם";
       foot = `<button type="button" class="btn block" id="sheetGo" ${pr.step === 4 ? "disabled" : ""}>${esc(nextLabel)}</button>`;
@@ -15757,6 +15823,12 @@ body:has(.companion) main{padding-block-end:84px}
       const s = e2.target.closest("[data-step]");
       if (s) {
         s.dataset.step === "practice" ? practice(id) : test(id);
+        return;
+      }
+      const cm = e2.target.closest("[data-cmedia]");
+      if (cm && pack?.media) {
+        if (cm.dataset.cmedia !== "slides" || pack.media.slides?.pages) APP4.reopen = id;
+        chapterMedia(pack, cm.dataset.cmedia);
         return;
       }
       if (pack?.flow === "precise") {
@@ -15836,8 +15908,28 @@ body:has(.companion) main{padding-block-end:84px}
       ${deep.length ? row({ k: "pdeep", ic: "layers", n: "סיכום מעמיק", d: figs ? `${figs} ציורים שזזים` : "עם ציורים שזזים", dur: minText(deep.reduce((a, x) => a + x.minutes, 0)) }) : ""}
       ${sims.length ? row({ k: "sims", ic: "sliders", n: sims.length > 1 ? "סימולציות" : "סימולציה", d: esc(sims.map((x) => x.n.split(":")[0]).join(" · ")) }) : ""}
       ${hasMap(pack) ? row({ k: "map", ic: "nodes", n: "מפת הפרק", d: `${concepts} מושגים`, t: "map" }) : ""}
-      ${row({ k: "slides", ic: "slides", n: "מצגת", d: `${pack.sections.reduce((n2, x) => n2 + (x.slides?.length || 0), 0)} שקפים`, t: "slides" })}
+      ${pack.media ? chapterMediaRows(pack) : row({ k: "slides", ic: "slides", n: "מצגת", d: `${pack.sections.reduce((n2, x) => n2 + (x.slides?.length || 0), 0)} שקפים`, t: "slides" })}
       ${row({ k: "terms", ic: "alef", n: "מילון מונחים", d: `${pack.terms.length} מונחים` })}</div>`;
+  }
+  /* apollo-in-campus: a podcast and slides for the whole chapter (pack.media, filled by tools/build_hub_apollo.py from
+     hub/media/<pack>/). Until the files are there, the row says "בקרוב". */
+  function chapterMediaRows(pack) {
+    const M = pack.media || {};
+    const one = (k, ic, n2, d, dur, has) => `<div class="mx"><button type="button" class="mrow mx-main" ${has ? `data-cmedia="${k}"` : "disabled"}><span class="ic">${icon(ic)}</span><span class="grow"><b>${n2}</b><small>${d}</small></span>${has ? `<span class="mx-dur num">${esc(dur)}</span>` : '<span class="tag">בקרוב</span>'}</button></div>`;
+    return one("podcast", "headphones", "פודקאסט הפרק", "כל הפרק בהאזנה אחת", M.podcast?.length || "", !!M.podcast) + one("slides", "slides", "מצגת הפרק", M.slides?.pages ? `${M.slides.pages.length} שקפים` : M.slides?.pdf ? "קובץ PDF, נפתח בלשונית חדשה" : "הפרק בשקפים, לחזרה", "", !!M.slides);
+  }
+  function chapterMedia(pack, k) {
+    const M = pack.media || {};
+    if (k === "slides" && !M.slides?.pages && M.slides?.pdf) {
+      open(M.slides.pdf, "_blank", "noopener");
+      return;
+    }
+    const name = k === "podcast" ? "פודקאסט הפרק" : "מצגת הפרק";
+    openFlow({ title: `${pack.n} · ${name}`, wide: k === "slides", onClose: done(), onDone: done(), steps: [{ next: "סיום", render(el) {
+      el.innerHTML = stepHead(name, pack.n) + '<div class="cm-host"></div>';
+      if (k === "podcast") mountPodcast($(".cm-host", el), M.podcast, { eyebrow: name });
+      else slidesView($(".cm-host", el), M.slides.pages);
+    } }] });
   }
   function deepLine(pack) {
     const S2 = pack.summary.sections, f = S2.reduce((a, x) => a + (x.formulas || []).length, 0), ex = S2.filter((x) => x.example).length, q = pack.summary.check?.length || 0;
@@ -15882,8 +15974,8 @@ body:has(.companion) main{padding-block-end:84px}
     const sc = s.score || {};
     const gates = s.gates || {};
     return `<article class="src"><div class="spread"><span class="tag ${s.kind === "watch" ? "cur" : "ice"}">${s.kind === "watch" ? "לצפות" : s.kind === "data" ? "נתונים" : s.kind === "rule" ? "תקן או חוק" : "לקרוא"}</span>${sc.total ? `<span class="score"><span class="num">${sc.total}/100</span><span class="bar" style="--p:${sc.total}"><i></i></span></span>` : ""}</div>
-    <h4><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></h4>
-    <p class="meta">${esc(s.publisher)}${s.locator ? " · " + esc(s.locator) : ""}${s.minutes ? " · כ-" + s.minutes + " דק׳" : ""}</p>
+    <h4>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}</h4>
+    ${s.publisher || s.locator || s.minutes ? `<p class="meta">${esc(s.publisher)}${s.locator ? " · " + esc(s.locator) : ""}${s.minutes ? " · כ-" + s.minutes + " דק׳" : ""}</p>` : ""}
     ${s.why ? `<p class="small">${esc(s.why)}</p>` : ""}
     <div class="gates">${[["alive", "נפתח היום"], ["free", "חינמי"], ["locator", "הפניה מדויקת"], ["authority", "סמכות נבדקה"], ["found", "נמצא בחיפוש"]].map(([k, n2]) => gates[k] === void 0 ? "" : `<span class="${gates[k] ? "" : "no"}">${gates[k] ? "✓" : "✗"} ${n2}</span>`).join("")}</div>
     ${s.checked ? `<p class="meta">נבדק ב-${esc(s.checked)}</p>` : ""}</article>`;
@@ -15941,12 +16033,12 @@ body:has(.companion) main{padding-block-end:84px}
         <span class="ccard-img" style="background-image:url('${esc(o.photo || "")}')">${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}${o.photoCredit ? `<span class="ccard-cr" aria-hidden="true">${esc(o.photoCredit)}</span>` : ""}</span>
         <span class="ccard-b"><span class="ccard-n nm">${nameHTML(o)}</span>
           ${o.what ? `<span class="cs-meta small faint">${esc(o.what)}</span>` : ""}
-          <span class="ccard-go"><span>לדף הקורס</span>${icon("arrow")}</span></span></a>`;
+          <span class="ccard-go"><span>${esc(o.go || "לדף הקורס")}</span>${icon("arrow")}</span></span></a>`;
   }
   function renderCourses() {
     const list = APP4.courses.filter((x) => cState(x.id) !== "hidden" && APP4.domains[x.id]);
     $("#v-courses").innerHTML = `<div class="hello"><h1>הקורסים שלי</h1></div>
-    <div class="cgrid">${(APP4.links || []).map(linkCardHTML).join("")}${list.map((o) => {
+    <div class="cgrid">${list.map((o) => {
       const cur = o.id === APP4.course?.id, lk = !hasOpen(o), k = courseCount(o), d = APP4.domains[o.id];
       const now2 = lk ? null : courseNow(o), st = courseStars(o, now2?.u), one = d.nested ? "קורס" : d.unitOne || "נושא";
       const where = st.at >= 0 ? `${one} <b class="num">${st.at + 1}</b> מתוך ${st.items.length} · ${k.done} הושלמו` : `${k.done}/${k.of} ${esc(k.word)} הושלמו`;
@@ -15957,7 +16049,7 @@ body:has(.companion) main{padding-block-end:84px}
           ${st.html}<span class="cs-meta small faint">${where}</span>
           ${now2 ? `<span class="cs-next"><span class="eb">הבא</span><b>${esc(now2.label)}</b>${now2.min ? `<span>${minText(now2.min)}</span>` : now2.soon ? "<span>בקרוב</span>" : ""}</span>` : ""}
           <span class="ccard-go">${go}</span></span></button>`;
-    }).join("")}</div>`;
+    }).join("")}${(APP4.links || []).map(linkCardHTML).join("")}</div>`;
   }
   function medalFocusHTML(m, nx, s) {
     if (!m) return "";

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Assemble the public web root (dist/) for hosting (Vercel builds from this).
 #   hub/             Space Campus: the hub of all courses (original campus UI)  -> /  (index.html) + /hub/
-#   site/apollo/     Apollo digital course (the Apollo course inside the campus) -> /apollo/
+#   courses/apollo/  the Apollo digital course as campus packs (tools/build_hub_apollo.py) -> /hub/packs/apollo/, /hub/apollo-sims/
+#   site/apollo/     the Apollo course materials of the in-person system (our own chapter engine) -> /apollo/
 #   site/apollo-system/  Apollo in-person course system home                     -> /apollo-system/
 #   admin/           developer/admin dashboard                                -> /admin/
 #   courses/*.json   course structure the dashboard reads                     -> /courses/
@@ -24,6 +25,8 @@ cp -R site/. dist/
 # Space Campus at the root: index.html at /, its app, packs and media under /hub/ (index.html has <base href="hub/">).
 cp -R hub dist/hub
 mv dist/hub/index.html dist/index.html
+# The Apollo digital course as a regular campus course: packs in the campus template, written from the course sources.
+python3 tools/build_hub_apollo.py --out dist/hub --quiet
 cp -R admin dist/admin
 cp engine/theme.js dist/admin/theme.js   # light / dark switch, shared with the learner site
 mkdir -p dist/courses
