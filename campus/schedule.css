@@ -253,3 +253,12 @@ button.dy-body:hover{box-shadow:inset 0 0 0 1px var(--k)}
 [data-theme="light"] .wk-axis span.now{background:var(--sky)}
 [data-theme="light"] .sc-dlg::backdrop{background:rgba(40,44,60,.45)}
 [data-theme="light"] .sc-dlg{box-shadow:inset 0 0 0 1px var(--hair-2),0 30px 70px -24px rgba(40,44,70,.45)}
+
+/* staff layer: meetings from the staff calendar, which only the course staff receive. One gold tag, and a dashed gold edge
+   on the block so a short block (where the tag does not fit) still reads as "staff". */
+.sched-page em.st-tag{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:3px 7px;margin:0;border-radius:99px;white-space:nowrap;color:var(--on-star);background:var(--star);vertical-align:1px}
+.ev.st{outline:1.5px dashed color-mix(in srgb,var(--star) 75%,transparent);outline-offset:-2px}
+.wk-all .ad.st{outline:1.5px dashed color-mix(in srgb,var(--star) 75%,transparent);outline-offset:-2px}
+.dy-ev.st .dy-body,.dy-all.st button{outline:1.5px dashed color-mix(in srgb,var(--star) 65%,transparent);outline-offset:-2px}
+.lg.lg-st i{border-radius:99px;background:var(--star)}
+.dl-staff{margin:12px 0 0;padding:8px 12px;border-radius:10px;font-size:14.5px;background:color-mix(in srgb,var(--star) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--star) 40%,transparent)}
