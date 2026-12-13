@@ -122,7 +122,7 @@ def build_riki(course: dict, chapters: list, root: Path, site: Path, fill, read,
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     css = "\n".join(read(p) for p in (engine / "tokens.css", engine / "campus.css", campus / "site.css", campus / "riki.css"))
     page = fill(read(campus / "riki.html"), {
-        "COURSE": course["name"], "COURSE_HREF": "../index.html", "ROOT": "../../", "CSS": css,
+        "COURSE": course["name"], "COURSE_HREF": "../index.html", "ROOT": "../../", "CSS": css, "NAV": "riki",
         "DATA": js_json(data), "ENGINE": read(engine / "campus.js"), "JS": read(campus / "riki.js"),
     })
     (out / "index.html").write_text(page, encoding="utf-8")
