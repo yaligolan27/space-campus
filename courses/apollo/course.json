@@ -51,13 +51,13 @@
     { "n": 10, "id": "apollo-10", "slug": "10-radar-and-sar", "wave": 3, "minutes": 125,
       "title": "מכ\"ם ו-SAR", "guiding_question": "איך רואים בלילה ודרך עננים?",
       "book": "3.3 מכ\"ם (בסיס עבודת המכ\"ם, בעיית השידור הרציף, רזולוציה במכ\"ם); 3.4 סנסור ה-SAR (מבוא, אופן פעולה, פענוח תמונת SAR, יכולות מתקדמות)", "book_lines": "1058-1316" },
-    { "n": 11, "id": "apollo-11", "slug": "11-gnss-and-geolocation", "wave": 4, "minutes": 90,
+    { "n": 11, "id": "apollo-11", "slug": "11-gnss-and-geolocation", "wave": 4, "minutes": 100,
       "title": "ניווט לווייני ואיכון משדרים", "guiding_question": "איך לוויין אומר לך איפה אתה, ואיך מגלים איפה מי שמשדר?",
       "book": "3.5 סנסור אלינט (TDOA); 3.6 מערכת ניווט לוויינית (GNSS)", "book_lines": "1317-1342" },
-    { "n": 12, "id": "apollo-12", "slug": "12-image-processing-and-compression", "wave": 4, "minutes": 90,
+    { "n": 12, "id": "apollo-12", "slug": "12-image-processing-and-compression", "wave": 4, "minutes": 115,
       "title": "עיבוד תמונה ודחיסה", "guiding_question": "איך תמונה הופכת למספרים, ואיך מקטינים אותה בלי לאבד אותה?",
       "book": "4.3 עיבוד תמונות (ייצוג תמונה במחשב); 4.4 דחיסות (דחיסת נתונים, דחיסת תמונות, סוגי דחיסה); 4.4 פעולות על תמונות (התמודדות עם רעש, שיפור הנראות)", "book_lines": "1495-1582" },
-    { "n": 13, "id": "apollo-13", "slug": "13-ground-station-and-mission-chain", "wave": 4, "minutes": 90,
+    { "n": 13, "id": "apollo-13", "slug": "13-ground-station-and-mission-chain", "wave": 4, "minutes": 120,
       "title": "תחנת הקרקע ושרשרת המשימה", "guiding_question": "מה קורה בין הבקשה לצילום לבין התמונה על המסך?",
       "book": "5.1 מהי תחנת קרקע; 5.2 תכולות תחנות קרקע (שרידותיות ומבצעיות); 5.3 סוגי תחנות קרקע; 5.4 אנטנות", "book_lines": "1614-1700" }
   ]
