@@ -1,0 +1,1023 @@
+#!/usr/bin/env python3
+"""The Apollo digital course inside the Space Campus, in the campus's own template.
+
+Reads the Apollo course sources (courses/apollo/...) and writes campus packs in the "precise" flow, the same format as
+hub/packs/space2 (the second course of the campus), so the campus app shows Apollo exactly like its other courses:
+
+  <out>/packs/apollo/domain.json       the course: 4 parts, 13 chapters
+  <out>/packs/apollo/apNN.json         one pack per chapter
+  <out>/apollo-sims/                   the chapter simulations, each shown in a frame inside the deep reading
+  <out>/media/apNN/nlm/nlm.json        empty NotebookLM slot (keeps the campus from asking for a missing file)
+
+How an Apollo chapter maps onto the campus template:
+  topic            -> lesson (L1..Ln)
+  sub-topic (h3)   -> section; its short reading ("לקרוא") = the map summary, the dictionary explanation of each concept
+                      the sub-topic introduces, and its knowledge atoms
+  topic text       -> the lesson's "סיכום מעמיק" (deep reading), simulations included
+  topic quiz       -> the lesson test, form A; the written variants of the same questions are form B
+  in-text checks   -> one "בדוק את עצמך" per section; the rest go to the lesson practice
+  exam pool        -> the chapter test (20 fixed questions) and the lesson practice
+  review deck      -> the campus review cards (one per atom, the later stages are its variants)
+  glossary         -> the chapter dictionary and the concepts of the chapter map
+  topic video      -> the lesson's "לצפות"
+Left out on purpose (the campus template has no place for them): daily missions and streak, part exams, the course map,
+glossary drawings, open questions, Riki.
+
+Podcast and slides (made outside, for example in NotebookLM) are picked up from hub/media/apNN/:
+  podcast.m4a | .mp3 | .wav            the chapter podcast
+  slides/*.png | .jpg | .webp          the chapter slides, in name order  (or slides.pdf, opened as a file)
+  podcast-L<k>.m4a | .mp3 | .wav       a podcast for lesson k only (the template's own "להאזין")
+
+Usage: python3 tools/build_hub_apollo.py [--out dist/hub]     (tools/build_web.sh runs it; standard library only)
+"""
+import argparse
+import datetime
+import html
+import json
+import math
+import re
+import struct
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+COURSE = ROOT / "courses" / "apollo"
+HUB = ROOT / "hub"
+ENGINE = ROOT / "engine"
+WARN = []
+
+
+def warn(msg):
+    WARN.append(msg)
+
+
+# ---------------------------------------------------------------- a tiny DOM (the chapter HTML is ours and well formed)
+VOID = {"br", "hr", "img", "input", "meta", "link", "source", "track", "wbr", "col", "mprescripts", "none", "mspace"}
+
+
+class Node:
+    __slots__ = ("tag", "attrs", "kids", "parent")
+
+    def __init__(self, tag, attrs=None, parent=None):
+        self.tag, self.attrs, self.kids, self.parent = tag, dict(attrs or {}), [], parent
+
+    @property
+    def cls(self):
+        return (self.attrs.get("class") or "").split()
+
+    def els(self):
+        return [k for k in self.kids if isinstance(k, Node)]
+
+    def text(self):
+        return "".join(k if isinstance(k, str) else k.text() for k in self.kids)
+
+    def find_all(self, pred):
+        for k in self.kids:
+            if isinstance(k, Node):
+                if pred(k):
+                    yield k
+                yield from k.find_all(pred)
+
+
+class Builder(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#root")
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        n = Node(tag, [(k, v if v is not None else "") for k, v in attrs], self.cur)
+        self.cur.kids.append(n)
+        if tag not in VOID:
+            self.cur = n
+
+    def handle_startendtag(self, tag, attrs):
+        self.cur.kids.append(Node(tag, [(k, v if v is not None else "") for k, v in attrs], self.cur))
+
+    def handle_endtag(self, tag):
+        n = self.cur
+        while n is not self.root and n.tag != tag:
+            n = n.parent
+        if n is not self.root:
+            self.cur = n.parent
+
+    def handle_data(self, data):
+        self.cur.kids.append(data)
+
+
+def parse(text):
+    b = Builder()
+    b.feed(text)
+    b.close()
+    return b.root
+
+
+# ---------------------------------------------------------------- text
+# The campus prints questions, summaries and dictionary lines as plain text, so markup becomes characters.
+SUB_OK = "0123456789+-−=()aehklmnopstxiruv"
+SUB_TO = "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₐₑₕₖₗₘₙₒₚₛₜₓᵢᵣᵤᵥ"
+SUP_OK = "0123456789+-−=()n"
+SUP_TO = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ"
+SUB = str.maketrans(SUB_OK, SUB_TO)
+SUP = str.maketrans(SUP_OK, SUP_TO)
+
+
+def _sub(m):
+    s = re.sub(r"<[^>]+>", "", m.group(1))
+    return s.translate(SUB) if len(s) <= 3 and all(c in SUB_OK for c in s) else "_" + s
+
+
+def _sup(m):
+    s = re.sub(r"<[^>]+>", "", m.group(1))
+    return s.translate(SUP) if all(c in SUP_OK for c in s) else "^" + s
+
+
+def plain(s):
+    """Text with light markup -> plain text."""
+    if s is None:
+        return ""
+    s = str(s)
+    s = re.sub(r"<sub>(.*?)</sub>", _sub, s, flags=re.S)
+    s = re.sub(r"<sup>(.*?)</sup>", _sup, s, flags=re.S)
+    s = re.sub(r"<br\s*/?>", " ", s)
+    s = re.sub(r"<[^>]+>", "", s)
+    s = html.unescape(s)
+    s = s.replace("{", "(").replace("}", ")")          # the campus fills {key} with pack facts
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def raw_html(node):
+    """Inner markup of a node, as written (used only to feed plain())."""
+    out = []
+    for k in node.kids:
+        if isinstance(k, str):
+            out.append(html.escape(k, quote=False))
+        elif k.tag in ("sub", "sup"):
+            out.append(f"<{k.tag}>{raw_html(k)}</{k.tag}>")
+        else:
+            out.append(raw_html(k))
+    return "".join(out)
+
+
+def ptext(node):
+    return plain(raw_html(node))
+
+
+def words(text):
+    return len(re.findall(r"\S+", text))
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def num_text(v):
+    if isinstance(v, bool):
+        return str(v)
+    if isinstance(v, int) or (isinstance(v, float) and v.is_integer() and abs(v) < 1e15):
+        return f"{int(v):,}"
+    s = repr(float(v))
+    if "e" in s or "E" in s:
+        return s
+    a, _, b = s.partition(".")
+    neg = a.startswith("-")
+    a = f"{int(a.lstrip('-') or 0):,}"
+    return ("−" if neg else "") + a + ("." + b if b else "")
+
+
+# ---------------------------------------------------------------- the deep reading: Apollo HTML -> campus blocks
+COLORS = {"c-a": "blue", "c-b": "orange", "c-c": "green", "c-d": "rose", "c-e": "violet", "c-you": "gold"}
+MATHML = {"math", "mrow", "mi", "mo", "mn", "msub", "msup", "msubsup", "mfrac", "msqrt", "mroot", "mtext", "mspace", "mover",
+          "munder", "munderover", "mtable", "mtr", "mtd", "mstyle", "mpadded", "mphantom", "menclose", "mfenced"}
+MATH_ATTRS = {"display", "mathvariant", "width", "stretchy", "fence", "separator", "lspace", "rspace", "accent", "columnalign", "displaystyle", "scriptlevel", "linethickness", "form", "largeop", "movablelimits", "minsize", "maxsize"}
+SKIP_DIVS = {"video", "quiz", "exam", "topic-kicker", "chapter-kicker", "brief"}
+
+
+def math_html(n, root=True):
+    if n.tag not in MATHML:
+        warn(f"math: dropped <{n.tag}>")
+        return ihtml(n.kids)
+    attrs = "".join(f' {k}="{esc(v)}"' for k, v in n.attrs.items() if k in MATH_ATTRS)
+    if root:
+        attrs = ' class="tx"' + attrs
+    if n.tag in VOID:
+        return f"<{n.tag}{attrs}>" if n.tag != "mspace" else f"<mspace{attrs}></mspace>"
+    inner = "".join(html.escape(k, quote=False) if isinstance(k, str) else math_html(k, False) for k in n.kids)
+    return f"<{n.tag}{attrs}>{inner}</{n.tag}>"
+
+
+def ihtml(kids):
+    """Inline content -> the small set of tags the campus reading styles know."""
+    out = []
+    for k in kids:
+        if isinstance(k, str):
+            out.append(html.escape(k, quote=False))
+            continue
+        t, c = k.tag, k.cls
+        if t in ("b", "strong"):
+            out.append(f"<b>{ihtml(k.kids)}</b>")
+        elif t in ("i", "em"):
+            out.append(f"<i>{ihtml(k.kids)}</i>")
+        elif t in ("sub", "sup"):
+            out.append(f"<{t}>{ihtml(k.kids)}</{t}>")
+        elif t == "br":
+            out.append("<br>")
+        elif t == "span":
+            col = next((COLORS[x] for x in c if x in COLORS), None)
+            if col:
+                out.append(f'<b class="xc x-{col}">{ihtml(k.kids)}</b>')
+            elif "ltr" in c:
+                out.append(f'<bdi dir="ltr">{ihtml(k.kids)}</bdi>')
+            else:                                             # span.term and the like: the campus marks its own terms
+                out.append(ihtml(k.kids))
+        elif t == "a":
+            if "sim-set" in c and k.attrs.get("data-sim"):
+                out.append(f'<a class="apx-set" role="button" tabindex="0" data-sim="{esc(k.attrs["data-sim"])}" data-state="{esc(k.attrs.get("data-state", "{}"))}">{ihtml(k.kids)}</a>')
+            elif re.match(r"https?://", k.attrs.get("href", "")):
+                out.append(f'<a href="{esc(k.attrs["href"])}" target="_blank" rel="noopener">{ihtml(k.kids)}</a>')
+            else:
+                out.append(ihtml(k.kids))
+        elif t == "math":
+            out.append(math_html(k))
+        elif t in ("ul", "ol"):
+            out.append(list_html(k, top=False))
+        elif t == "p":
+            out.append(f"<p>{ihtml(k.kids)}</p>")
+        elif t in ("code", "kbd"):
+            out.append(f'<bdi dir="ltr">{ihtml(k.kids)}</bdi>')
+        else:
+            if t not in ("small", "u", "mark", "div"):
+                warn(f"inline: unwrapped <{t} class='{' '.join(c)}'>")
+            out.append(ihtml(k.kids))
+    return "".join(out)
+
+
+def list_html(n, top=True):
+    items = "".join(f"<li>{ihtml(li.kids)}</li>" for li in n.els() if li.tag == "li")
+    cls = ' class="xlist"' if top else ""
+    return f"<{n.tag}{cls}>{items}</{n.tag}>"
+
+
+def table_html(n):
+    rows = []
+    for tr in n.find_all(lambda x: x.tag == "tr"):
+        cells = "".join(f"<{c.tag}>{ihtml(c.kids)}</{c.tag}>" for c in tr.els() if c.tag in ("th", "td"))
+        rows.append(f"<tr>{cells}</tr>")
+    cap = next(n.find_all(lambda x: x.tag == "caption"), None)
+    return f'<div class="xtblw"><table class="xtbl">{f"<caption>{ihtml(cap.kids)}</caption>" if cap else ""}{"".join(rows)}</table></div>'
+
+
+def inner_blocks(n):
+    """Block content of a box (callout, details, recap...) as plain HTML."""
+    out, run = [], []
+
+    def flush():
+        if run and "".join(x if isinstance(x, str) else "x" for x in run).strip():
+            out.append(f"<p>{ihtml(run)}</p>")
+        run.clear()
+
+    for k in n.kids:
+        if isinstance(k, Node) and k.tag in ("p", "ul", "ol", "table", "math", "details", "h4", "h5", "div", "summary", "figure"):
+            flush()
+            if k.tag == "p":
+                out.append(f"<p>{ihtml(k.kids)}</p>")
+            elif k.tag in ("ul", "ol"):
+                out.append(list_html(k, top=False))
+            elif k.tag == "table":
+                out.append(table_html(k))
+            elif k.tag == "math":
+                if k.attrs.get("display") == "block" or "formula" in k.cls:
+                    out.append(f'<div class="xeq" dir="ltr">{math_html(k)}</div>')
+                else:
+                    run.append(k)
+            elif k.tag == "details":
+                out.append(details_html(k, top=False))
+            elif k.tag in ("h4", "h5"):
+                out.append(f'<p class="xb-h"><b>{ihtml(k.kids)}</b></p>')
+            elif k.tag == "summary":
+                pass
+            elif k.tag == "figure":
+                warn("a simulation inside a box was left out")
+            else:
+                out.append(inner_blocks(k))
+        else:
+            run.append(k)
+    flush()
+    return "".join(out)
+
+
+def details_html(n, top=True):
+    s = next((k for k in n.els() if k.tag == "summary"), None)
+    cls = ' class="xdeep"' if top else ' class="xdeep in"'
+    return f'<details{cls}><summary>{ihtml(s.kids) if s else "העמקה"}</summary><div class="xdeep-b">{inner_blocks(n)}</div></details>'
+
+
+def hblock(markup, fig=False):
+    b = {"t": "html", "html": markup, "w": words(plain(markup))}
+    if fig:
+        b["fig"] = 1
+        b["w"] = 0
+    return b
+
+
+def aside(label, n, kind=""):
+    body = inner_blocks(n)
+    lab = f'<b class="xa-l">{esc(label)}</b> '
+    body = body.replace("<p>", "<p>" + lab, 1) if body.startswith("<p>") else lab + body
+    return hblock(f'<div class="xaside{" x-" + kind if kind else ""}">{body}</div>')
+
+
+class Deep:
+    """Collects the blocks of one lesson's deep reading."""
+
+    def __init__(self, slug, secs, check_sec):
+        self.slug, self.secs, self.check_sec = slug, secs, check_sec
+        self.blocks, self.sims, self.placed = [], [], set()
+
+    def add(self, b):
+        self.blocks.append(b)
+
+    def head(self, text, sec=None):
+        b = {"t": "h", "text": text}
+        if sec:
+            b["sec"] = sec
+        self.add(b)
+
+    def walk(self, kids):
+        for k in kids:
+            if isinstance(k, str):
+                if k.strip():
+                    self.add(hblock(f'<p class="xp">{html.escape(k.strip(), quote=False)}</p>'))
+                continue
+            t, c = k.tag, set(k.cls)
+            if t == "h3":
+                sid = k.attrs.get("id")
+                self.head(ptext(k), sid if sid in self.secs else None)
+            elif t == "p":
+                cls = "xp x-lead" if c & {"topic-sub", "guiding-q"} else "xp x-next" if "next-up" in c else "xp"
+                self.add(hblock(f'<p class="{cls}">{ihtml(k.kids)}</p>'))
+            elif t == "div" and "check" in c:
+                sec = self.check_sec.get(k.attrs.get("data-q"))
+                if sec and sec not in self.placed:
+                    self.placed.add(sec)
+                    self.add({"t": "check", "sec": sec})
+            elif t == "figure" and "sim" in c:
+                self.sim(k)
+            elif t == "div" and "pause" in c:
+                self.add(aside("עצרו וחשבו", k, "pause"))
+            elif t == "div" and "callout" in c:
+                if "book" in c:
+                    self.add(aside("הבדל מספר הקורס", k, "book"))
+                elif "honest" in c:
+                    self.add(aside("פישטנו", k))
+                else:
+                    self.add(aside("שימו לב", k, "note"))
+            elif t == "div" and c & {"recap", "recall"}:
+                kind = "recap" if "recap" in c else "recall"
+                self.add(hblock(f'<div class="xbox x-{kind}">{inner_blocks(k)}</div>'))
+            elif t == "div" and "capstone" in c:
+                h = next((x for x in k.els() if x.tag in ("h3", "h4")), None)
+                self.head(ptext(h) if h else "משימת סיכום")
+                self.walk([x for x in k.kids if x is not h])
+            elif t == "math":
+                self.add(hblock(f'<div class="xeq" dir="ltr">{math_html(k)}</div>'))
+            elif t == "details":
+                self.add(hblock(details_html(k)))
+            elif t in ("ul", "ol"):
+                if "sources" in c:
+                    continue
+                self.add(hblock(list_html(k)))
+            elif t == "table":
+                self.add(hblock(table_html(k)))
+            elif t in ("h4", "h5"):
+                self.add(hblock(f'<p class="xp xb-h"><b>{ihtml(k.kids)}</b></p>'))
+            elif t in ("h1", "h2") or (t == "div" and c & SKIP_DIVS):
+                continue
+            elif t in ("section", "div"):
+                self.walk(k.kids)
+            else:
+                warn(f"{self.slug}: block <{t} class='{' '.join(sorted(c))}'> kept as a paragraph")
+                self.add(hblock(f'<p class="xp">{ihtml(k.kids)}</p>'))
+
+    def sim(self, fig):
+        sid = fig.attrs.get("data-sim", "")
+        cap = next((x for x in fig.els() if x.tag == "figcaption"), None)
+        title = ptext(cap)[:110] if cap else sid
+        self.sims.append(sid)
+        self.add(hblock(
+            f'<figure class="xsim" data-sim="{esc(sid)}"><div class="xsim-frame"><iframe loading="lazy" scrolling="no" '
+            f'title="סימולציה: {esc(title)}" src="apollo-sims/{esc(self.slug)}.html#{esc(sid)}"></iframe></div>'
+            f'{f"<figcaption>{ihtml(cap.kids)}</figcaption>" if cap else ""}</figure>', fig=True))
+
+
+# ---------------------------------------------------------------- questions
+def join_text(*parts):
+    out = []
+    for p in parts:
+        p = (p or "").strip()
+        if p and all(p not in q and q not in p for q in out):
+            out.append(p)
+    return " ".join(out)
+
+
+def item(q, base=None):
+    """An Apollo question -> a campus item (mcq or num). None when the template has no such kind (open questions)."""
+    src = dict(base or {})
+    src.update(q)
+    typ = src.get("type")
+    if typ in ("mcq", "predict"):
+        opts = src.get("options") or []
+        ok = next((i for i, o in enumerate(opts) if o.get("correct")), None)
+        if ok is None or len(opts) < 2:
+            return None
+        return {
+            "type": "mcq", "q": plain(src.get("prompt")), "options": [plain(o.get("text")) for o in opts], "ok": ok,
+            "why": ["" if i == ok else plain(o.get("why")) for i, o in enumerate(opts)],
+            "a": plain(opts[ok].get("text")).rstrip(". "),
+            "explain": join_text(plain(opts[ok].get("why")), plain(src.get("explanation"))),
+        }
+    if typ == "numeric":
+        ans, tol = src.get("answer"), src.get("tolerance") or 0
+        if not isinstance(ans, (int, float)) or ans == 0:
+            return None
+        unit = plain(src.get("unit"))
+        return {
+            "type": "num", "q": plain(src.get("prompt")), "answer": repr(ans), "tol": round(max(abs(tol / ans), 0.005), 4), "unit": unit,
+            "a": (num_text(ans) + ("" if unit[:1] in ("°", "%") else " ") + unit).strip(), "explain": plain(src.get("explanation")),
+        }
+    return None
+
+
+def spread(seq, k):
+    """k items of seq, evenly spaced, in order."""
+    n = len(seq)
+    if k >= n:
+        return list(seq)
+    if k <= 0:
+        return []
+    if k == 1:
+        return [seq[n // 2]]
+    idx = sorted({round(i * (n - 1) / (k - 1)) for i in range(k)})
+    return [seq[i] for i in idx]
+
+
+# ---------------------------------------------------------------- media
+def atoms_of(f, start, end):
+    pos = start
+    while pos + 8 <= end:
+        f.seek(pos)
+        size, typ = struct.unpack(">I4s", f.read(8))
+        head = 8
+        if size == 1:
+            size = struct.unpack(">Q", f.read(8))[0]
+            head = 16
+        elif size == 0:
+            size = end - pos
+        if size < head:
+            return
+        yield typ, pos + head, pos + size
+        pos += size
+
+
+MP3_KBPS = {1: (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320), 2: (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)}
+MP3_HZ = {3: (44100, 48000, 32000), 2: (22050, 24000, 16000), 0: (11025, 12000, 8000)}
+
+
+def mp3_seconds(f, size):
+    """Length of an mp3: from the frame count of its Xing/Info header when it has one, else from the bitrate of the first frame."""
+    head = f.read(10)
+    start = 10 + ((head[6] & 127) << 21 | (head[7] & 127) << 14 | (head[8] & 127) << 7 | (head[9] & 127)) if head[:3] == b"ID3" else 0
+    f.seek(start)
+    d = f.read(65536)
+    for i in range(len(d) - 200):
+        if d[i] == 0xFF and d[i + 1] & 0xE6 == 0xE2:                      # frame sync, layer III
+            ver, br, sr = d[i + 1] >> 3 & 3, d[i + 2] >> 4, d[i + 2] >> 2 & 3
+            if ver == 1 or br in (0, 15) or sr == 3:
+                continue
+            hz, kbps = MP3_HZ[ver][sr], MP3_KBPS[1 if ver == 3 else 2][br]
+            per_frame = 1152 if ver == 3 else 576
+            x = d.find(b"Xing", i, i + 200)
+            x = x if x >= 0 else d.find(b"Info", i, i + 200)
+            if x >= 0 and struct.unpack(">I", d[x + 4:x + 8])[0] & 1:
+                return struct.unpack(">I", d[x + 8:x + 12])[0] * per_frame / hz
+            return (size - start - i) * 8 / (kbps * 1000)
+    return 0
+
+
+def media_seconds(path):
+    """Length of an mp4 / m4a / mp3 / wav file in seconds (0 when it cannot be read; the player then asks the file itself)."""
+    try:
+        size = path.stat().st_size
+        with open(path, "rb") as f:
+            if path.suffix.lower() == ".wav":
+                d = f.read(44)
+                rate = struct.unpack("<I", d[28:32])[0]
+                return (size - 44) / rate if rate else 0
+            if path.suffix.lower() == ".mp3":
+                return mp3_seconds(f, size)
+            for typ, s, e in atoms_of(f, 0, size):
+                if typ == b"moov":
+                    for t2, s2, _ in atoms_of(f, s, e):
+                        if t2 == b"mvhd":
+                            f.seek(s2)
+                            d = f.read(32)
+                            if d[0] == 1:
+                                ts, dur = struct.unpack(">IQ", d[20:32])
+                            else:
+                                ts, dur = struct.unpack(">II", d[12:20])
+                            return dur / ts if ts else 0
+    except (OSError, struct.error, IndexError, KeyError):
+        pass
+    return 0
+
+
+def clock(sec):
+    sec = int(round(sec))
+    return f"{sec // 60}:{sec % 60:02d}" if sec > 0 else ""
+
+
+def natural(p):
+    return [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", p.name)]
+
+
+AUDIO = (".m4a", ".mp3", ".wav")
+IMAGES = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def media_slot(pid, title, n_lessons):
+    """Podcast and slides the course owner dropped into hub/media/<pid>/ (see the top of this file)."""
+    d = HUB / "media" / pid
+    out = {"podcast": None, "slides": None, "lessons": {}}
+    if not d.is_dir():
+        return out
+    pod = next((d / ("podcast" + e) for e in AUDIO if (d / ("podcast" + e)).is_file()), None)
+    if pod:
+        out["podcast"] = {"file": f"media/{pid}/{pod.name}", "length": clock(media_seconds(pod)), "n": title}
+    pages = sorted((p for p in (d / "slides").iterdir() if p.suffix.lower() in IMAGES), key=natural) if (d / "slides").is_dir() else []
+    if pages:
+        out["slides"] = {"pages": [f"media/{pid}/slides/{p.name}" for p in pages]}
+    elif (d / "slides.pdf").is_file():
+        out["slides"] = {"pdf": f"media/{pid}/slides.pdf"}
+    for k in range(1, n_lessons + 1):
+        lp = next((d / (f"podcast-L{k}" + e) for e in AUDIO if (d / (f"podcast-L{k}" + e)).is_file()), None)
+        if lp:
+            out["lessons"][k] = {"file": f"media/{pid}/{lp.name}", "length": clock(media_seconds(lp))}
+    return out
+
+
+# ---------------------------------------------------------------- one chapter -> one pack
+EN = {1: "Orbital mechanics", 2: "Orbital elements", 3: "Ground track and passes", 4: "Orbit types", 5: "Perturbations and maneuvers",
+      6: "Time, frames and attitude", 7: "The space environment", 8: "Optics and EO imaging", 9: "Signals and RF", 10: "Radar and SAR",
+      11: "GNSS and geolocation", 12: "Image processing and compression", 13: "Ground station and the mission chain"}
+
+
+def topic_root(text):
+    root = parse(text)
+    secs = [k for k in root.els() if k.tag == "section"]
+    return secs[0] if len(secs) == 1 else root
+
+
+def best_section(votes, candidates, text, sec_text):
+    """The section a piece of knowledge belongs to: where its questions sit; without questions, where its words are."""
+    got = [(votes.get(s, 0), -i, s) for i, s in enumerate(candidates)]
+    top = max(got)
+    if top[0] > 0:
+        return top[2]
+    w = set(re.findall(r"[֐-׿A-Za-z]{3,}", text))
+    score = [(len(w & set(re.findall(r"[֐-׿A-Za-z]{3,}", sec_text[s]))), i, s) for i, s in enumerate(candidates)]
+    return max(score)[2] if score else None
+
+
+def build_pack(entry, built):
+    n, slug = entry["n"], entry["slug"]
+    pid = f"ap{n:02d}"
+    ch = COURSE / "chapters" / slug
+    data = json.loads((ch / "chapter.json").read_text(encoding="utf-8"))
+    Q = data.get("questions", {})
+    topics = data["map"]["children"]
+    title = entry["title"]
+
+    sec_topic, sec_meta, order = {}, {}, []
+    for t in topics:
+        for s in t.get("children", []):
+            sec_topic[s["anchor"]] = t["id"]
+            sec_meta[s["anchor"]] = s
+            order.append(s["anchor"])
+    secs_of = {t["id"]: [s["anchor"] for s in t.get("children", [])] for t in topics}
+    sec_text = {a: sec_meta[a]["title"] + " " + sec_meta[a].get("summary", "") for a in order}
+
+    # where each atom and each misconception lives
+    a_votes, m_votes = {}, {}
+    for q in Q.values():
+        anchor = q.get("anchor")
+        if anchor not in sec_meta:
+            continue
+        for a in q.get("atoms", []):
+            a_votes.setdefault(a, {}).setdefault(anchor, 0)
+            a_votes[a][anchor] += 1
+        for o in (q.get("options") or []):
+            m = o.get("misconception")
+            if m:
+                m_votes.setdefault(m, {}).setdefault(anchor, 0)
+                m_votes[m][anchor] += 1
+    atom_sec, sec_atoms = {}, {a: [] for a in order}
+    for a in data.get("atoms", []):
+        cand = secs_of.get(a.get("topic"), [])
+        if not cand:
+            continue
+        s = best_section(a_votes.get(a["id"], {}), cand, a.get("text", ""), sec_text)
+        atom_sec[a["id"]] = s
+        sec_atoms[s].append(a)
+    sec_myth = {}
+    for m in data.get("misconceptions", []):
+        cand = secs_of.get(m.get("topic"), [])
+        if not cand:
+            continue
+        v = m_votes.get(m["id"], {})
+        s = best_section(v, cand, m.get("text", "") + " " + m.get("fix", ""), sec_text)
+        sec_myth.setdefault(s, []).append((v.get(s, 0), m))
+
+    def kc_of(q):
+        a = next((x for x in q.get("atoms", []) if x in atom_sec), None)
+        return f"{pid}k-{a}" if a else None
+
+    def as_item(qid, q, suffix="", base=None):
+        it = item(q, base)
+        if not it:
+            return None
+        src = base or q
+        out = {"id": f"{pid}-{qid}{suffix}", "sec": src.get("anchor") if src.get("anchor") in sec_meta else secs_of[src["topic"]][0]}
+        k = kc_of(src)
+        if k:
+            out["kc"] = k
+        out.update(it)
+        return out
+
+    # --- questions by role
+    by = lambda rx: [(k, q) for k, q in Q.items() if re.match(rx, k)]
+    checks = by(r"q-t\d+-c\d+")
+    predicts = by(r"q-t\d+-p\d+")
+    pool = [(k, Q[k]) for k in data.get("exam", {}).get("pool", []) if k in Q and Q[k].get("type") in ("mcq", "numeric")]
+
+    # the chapter test: 20 fixed questions, spread over the topics
+    want = min(20, len(pool))
+    per_topic = {t["id"]: [x for x in pool if x[1].get("topic") == t["id"]] for t in topics}
+    quota = {t: 0 for t in per_topic}
+    left = want
+    while left > 0:
+        moved = False
+        for t in sorted(per_topic, key=lambda x: (quota[x], -len(per_topic[x]))):
+            if left > 0 and quota[t] < len(per_topic[t]):
+                quota[t] += 1
+                left -= 1
+                moved = True
+        if not moved:
+            break
+    test_ids = set()
+    for t in per_topic:
+        test_ids |= {k for k, _ in spread(per_topic[t], quota[t])}
+    test = [x for x in (as_item(k, q) for k, q in pool if k in test_ids) if x]
+    spare = {t: [x for x in per_topic[t] if x[0] not in test_ids] for t in per_topic}
+
+    # one check per section: an in-text check, else a prediction, else a spare exam question on that section
+    check_of, check_sec, used = {}, {}, set()
+    for group in (checks, predicts):
+        for k, q in group:
+            a = q.get("anchor")
+            if a in sec_meta and a not in check_of and item(q):
+                check_of[a] = (k, q)
+                check_sec[k] = a
+                used.add(k)
+    for a in order:
+        if a in check_of:
+            continue
+        cand = [x for x in spare[sec_topic[a]] if x[1].get("anchor") == a and x[0] not in used]
+        cand.sort(key=lambda x: x[1].get("type") != "mcq")
+        if cand:
+            check_of[a] = cand[0]
+            used.add(cand[0][0])
+
+    sections, kcs = [], []
+    gloss_at = {}
+    for g in data.get("glossary", []):
+        gloss_at.setdefault(g.get("anchor"), []).append(g)
+    for a in order:
+        m = sec_meta[a]
+        atoms = sec_atoms[a]
+        # the short reading of a section: its one line, the full dictionary explanation of each concept it introduces, then what to remember
+        explain = [f"{plain(g['he'])}: {plain(g.get('long') or g.get('short'))}" for g in gloss_at.get(a, []) if g.get("long") or g.get("short")]
+        s = {"id": a, "n": plain(m["title"]), "claims": [{"id": f"{pid}c-{x['id']}", "t": plain(x["text"])} for x in atoms],
+             "short": plain(m.get("summary")), "notes": [],
+             "sum": {"lead": plain(m.get("summary")), "paras": explain + [plain(x["text"]) for x in atoms]}}
+        for x in atoms:
+            kcs.append({"id": f"{pid}k-{x['id']}", "n": plain(x["text"]), "claims": [f"{pid}c-{x['id']}"]})
+        myths = sorted(sec_myth.get(a, []), key=lambda x: -x[0])
+        if myths:
+            mm = myths[0][1]
+            s["sum"]["myth"] = {"belief": plain(mm["text"]), "fix": plain(mm["fix"])}
+        if a in check_of:
+            k, q = check_of[a]
+            it = item(q)
+            s["check"] = {"id": f"{pid}-{k}", **it}
+        con = [{"id": f"{pid}g-{g['id']}", "n": plain(g["he"]), "d": plain(g.get("short") or g.get("long")), "notes": []} for g in gloss_at.get(a, [])]
+        if con:
+            s["concepts"] = con
+        sections.append(s)
+
+    # --- videos (the Hebrew version when there is one)
+    videos, video_of = [], {}
+    for t in topics:
+        v = (data.get("videos") or {}).get(t["id"]) or {}
+        ver = next((x for x in v.get("versions", []) if x.get("lang") == "he"), None) or v
+        src = ver.get("src")
+        if not src or not (ch / src).is_file():
+            continue
+        vid = {"id": f"v-{pid}-{t['id']}", "n": plain(v.get("title") or t["title"]), "file": f"../apollo/{slug}/{src}", "length": clock(media_seconds(ch / src))}
+        if ver.get("poster") and (ch / ver["poster"]).is_file():
+            vid["poster"] = f"../apollo/{slug}/{ver['poster']}"
+        videos.append(vid)
+        video_of[t["id"]] = vid["id"]
+
+    media = media_slot(pid, title, len(topics))
+
+    # --- lessons
+    opening = parse((ch / "content" / "opening.html").read_text(encoding="utf-8")) if (ch / "content" / "opening.html").is_file() else None
+    summary = topic_root((ch / "content" / "summary.html").read_text(encoding="utf-8")) if (ch / "content" / "summary.html").is_file() else None
+    lessons, problems, all_sims = [], [], []
+    for j, t in enumerate(topics):
+        tid = t["id"]
+        f = ch / "content" / f"topic-{j + 1:02d}.html"
+        deep = Deep(slug, set(secs_of[tid]), check_sec)
+        if j == 0 and opening is not None:
+            intro = [k for k in opening.els() if k.tag == "p"]
+            if intro:
+                deep.head("על מה הפרק")
+                deep.walk(intro)
+                deep.head(plain(t["title"]))
+        if f.is_file():
+            deep.walk(topic_root(f.read_text(encoding="utf-8")).kids)
+        else:
+            warn(f"{slug}: {f.name} is missing")
+        if j == len(topics) - 1 and summary is not None:
+            deep.head("סיכום הפרק")
+            deep.walk(summary.kids)
+        # a section whose check never appeared in the text still gets it, at the end of that section
+        for a in secs_of[tid]:
+            if a in check_of and a not in deep.placed:
+                at = max((i for i, b in enumerate(deep.blocks) if b.get("sec") == a), default=None)
+                if at is None:
+                    continue
+                end = next((i for i in range(at + 1, len(deep.blocks)) if deep.blocks[i]["t"] == "h"), len(deep.blocks))
+                deep.blocks.insert(end, {"t": "check", "sec": a})
+                deep.placed.add(a)
+        all_sims += deep.sims
+
+        quiz = [(k, Q[k]) for k in (data.get("quizzes", {}).get(tid, {}).get("questions") or []) if k in Q]
+        form_a, form_b = [], []
+        for k, q in quiz:
+            a = as_item(k, q)
+            if not a:
+                continue
+            v = (q.get("variants") or [None])[0]
+            b = as_item(k, v, "b", base=q) if v else None
+            form_a.append(a)
+            form_b.append(b or {**a, "id": a["id"] + "b"})
+        L = {"id": f"L{j + 1}", "n": plain(t["title"]), "sections": list(secs_of[tid])}
+
+        # practice: the in-text checks that did not become a section check, then spare exam questions, a few per lesson
+        cand = [(k, q) for k, q in checks if q.get("topic") == tid and k not in used] + [x for x in spare[tid] if x[0] not in used]
+        picked, seen_sec = [], set()
+        for k, q in cand:                                      # first one per section, then fill
+            if q.get("anchor") not in seen_sec and len(picked) < 5:
+                picked.append((k, q))
+                seen_sec.add(q.get("anchor"))
+        for k, q in cand:
+            if len(picked) >= 5:
+                break
+            if (k, q) not in picked:
+                picked.append((k, q))
+        picked.sort(key=lambda x: (order.index(x[1]["anchor"]) if x[1].get("anchor") in order else 999))
+        ids = []
+        for k, q in picked:
+            it = as_item(k, q)
+            if not it:
+                continue
+            it["id"] = f"{pid}-p-{k}"
+            it["kind"] = "solo"
+            if it["type"] == "mcq":
+                steps = [{"t": "התשובה: " + it["a"], "why": plain(q["options"][it["ok"]].get("why"))}]
+                if plain(q.get("explanation")) and plain(q.get("explanation")) not in steps[0]["why"]:
+                    steps.append({"t": plain(q.get("explanation"))})
+            else:
+                steps = [{"t": it["explain"] or "מציבים את הנתונים בנוסחה של הסעיף."}, {"t": "התשובה: " + it["a"]}]
+            it["steps"] = [s for s in steps if s.get("t")]
+            problems.append(it)
+            ids.append(it["id"])
+            used.add(k)
+        L["practice"] = ids
+        if form_a:
+            L["test"] = {"pass": math.ceil(0.8 * len(form_a)), "forms": [form_a, form_b]}
+        L["deep"] = {"kind": "apollo", "palette": {}, "blocks": deep.blocks}
+        if tid in video_of:
+            L["video"] = {"id": video_of[tid]}
+        if (j + 1) in media["lessons"]:
+            L["podcast"] = {**media["lessons"][j + 1], "n": L["n"]}
+        read_w = sum(words(" ".join([s["sum"]["lead"]] + s["sum"]["paras"])) for s in sections if s["id"] in L["sections"])
+        L["minutes"] = max(3, round(read_w / 160)) + (max(5, round(len(ids) * 1.1)) if ids else 0) + (10 if form_a else 0)
+        lessons.append(L)
+
+    # --- review cards: one per atom; the later review stages are its variants
+    cards = []
+    rv = {}
+    for k in data.get("review", {}).get("items", []):
+        q = Q.get(k)
+        m = re.match(r"q-r-(.+)-(\d+)$", k)
+        if q and m:
+            rv.setdefault(m.group(1), []).append((int(m.group(2)), k, q))
+    for atom, lst in rv.items():
+        its = [(k, q, item(q)) for _, k, q in sorted(lst)]
+        its = [x for x in its if x[2]]
+        if not its:
+            continue
+        k, q, first = its[0]
+        sec = atom_sec.get(atom) or (q.get("anchor") if q.get("anchor") in sec_meta else None)
+        if not sec:
+            continue
+        card = {"id": f"{pid}-r-{atom}", "sec": sec, "kc": f"{pid}k-{atom}" if atom in atom_sec else None, **first}
+        if card["kc"] is None:
+            del card["kc"]
+        if len(its) > 1:
+            card["variants"] = [x[2] for x in its[1:]]
+        cards.append(card)
+
+    # --- sources, dictionary, what you will know
+    sources = []
+    if summary is not None:
+        for ul in summary.find_all(lambda x: x.tag == "ul" and "sources" in x.cls):
+            for li in ul.els():
+                a = next(li.find_all(lambda x: x.tag == "a" and re.match(r"https?://", x.attrs.get("href", ""))), None)
+                sources.append({"id": f"S-{pid}-{len(sources) + 1}", "kind": "read", "title": ptext(li), "publisher": "", "url": a.attrs["href"] if a else ""})
+    cans = []
+    if opening is not None:
+        brief = next(opening.find_all(lambda x: x.tag == "div" and "brief" in x.cls), None)
+        ul = next((x for x in brief.els() if x.tag == "ul"), None) if brief else None
+        cans = [ptext(li).rstrip(". ") for li in ul.els()] if ul else []
+    if not cans:
+        cans = [plain(x).rstrip(". ") for x in data.get("objectives", [])]
+    terms = [{"t": plain(g["he"]), "en": plain(g.get("en")), "d": plain(g.get("short") or g.get("long"))} for g in data.get("glossary", [])]
+
+    hours = max(1, round(entry.get("minutes", 120) / 60))
+    pack = {
+        "id": pid, "domain": "apollo", "n": title, "en": EN.get(n, ""), "num": n, "version": 1, "built": built, "flow": "precise",
+        "learner": {"role": "לומדים בקורס אפולו, בלי רקע קודם בלוויינות", "goal": "הבנה ויישום"},
+        "finalCan": "; ".join(cans) + ".", "cans": cans, "why": plain(entry.get("guiding_question")), "hours": hours,
+        "srcNote": "מקורות להעמקה, מתוך הפרק",
+        "kc": kcs, "facts": {}, "sources": sources, "terms": terms, "sections": sections, "lessons": lessons, "cards": cards,
+        "exercises": [], "problems": problems, "test": test, "explain": [], "sims": [], "videos": videos,
+        "media": {"podcast": media["podcast"], "slides": media["slides"]},
+    }
+    stats = {"lessons": len(lessons), "sections": len(sections), "checks": sum(1 for s in sections if "check" in s), "sims": len(all_sims),
+             "problems": len(problems), "test": len(test), "cards": len(cards), "videos": len(videos),
+             "deep_words": sum(b.get("w", 0) for L in lessons for b in L["deep"]["blocks"])}
+    return pack, all_sims, stats, hours, cans
+
+
+# ---------------------------------------------------------------- the course (domain)
+PARTS = [
+    {"n": "מכניקה ומסלולים", "role": "למה לוויין נשאר למעלה, ואיך מתארים ובוחרים מסלול", "hue": "#7FB2F0",
+     "why": "כל מה שלוויין עושה מתחיל במסלול שלו: איפה הוא נמצא, מתי הוא עובר מעל נקודה, ומה מזיז אותו.",
+     "photo": "media/slides/s1-iss-over-earth.jpg", "credit": "תחנת החלל הבין־לאומית מעל קימור כדור הארץ, 2010 · NASA", "label": "מסלולים"},
+    {"n": "הלוויין בסביבתו", "role": "זמן, כיוון במרחב, והסביבה שהלוויין חי בה", "hue": "#F2B66D",
+     "why": "לוויין צריך לדעת מה השעה ולאן הוא מסתכל, ולשרוד קרינה, ריק וחום.",
+     "photo": "media/slides/sp0-sdo-x-flare.jpg", "credit": "התלקחות מסוג X, כפי שצילמה החללית SDO באור על-סגול קיצוני (29.3.2014) · NASA/SDO", "label": "סביבה"},
+    {"n": "חישה מרחוק ואותות", "role": "מה הלוויין רואה, מודד ומשדר", "hue": "#7FD6B0",
+     "why": "המטען הוא הסיבה שהלוויין שם: מצלמה, מכ\"ם, מקלט או משדר. כאן מבינים מה כל אחד מהם יכול לתת.",
+     "photo": "media/crop_iss040e073872.jpg", "credit": "קהיר וישראל בלילה, מתחנת החלל · NASA", "label": "חישה ואותות"},
+    {"n": "מהנתונים אל הקרקע", "role": "מהתמונה הגולמית ועד המסך של מי שביקש אותה", "hue": "#C3A6F2",
+     "why": "מידע שנשאר בלוויין לא שווה דבר. החלק הזה סוגר את השרשרת: עיבוד, דחיסה, הורדה לתחנת הקרקע והפצה.",
+     "photo": "media/crop_KSC-20250115-PH-FMX02_0001.jpg", "credit": "שיגור Falcon 9 בלילה, 2025 · NASA", "label": "קרקע"},
+]
+
+
+def build_domain(course, packs_meta):
+    by_slug = {e["slug"]: e for e in course["chapters"]}
+    branches, parts = [], []
+    for i, p in enumerate(course["parts"]):
+        P = PARTS[i % len(PARTS)]
+        name = plain(p["title"]).split("·", 1)[-1].strip()
+        tops = []
+        for slug in p["chapters"]:
+            e = by_slug[slug]
+            m = packs_meta.get(slug)
+            if not m:
+                continue
+            tops.append({"id": m["id"], "n": e["title"], "en": EN.get(e["n"], ""), "c": "core", "h": m["hours"],
+                         "what": plain(e.get("guiding_question")), "can": "; ".join(m["cans"]) + ".", "pre": [], "inPath": True, "site": f"פרק {e['n']}"})
+        if not tops:
+            continue
+        branches.append({"id": f"apb{i + 1}", "n": name or P["n"], "why": P["why"], "hue": P["hue"], "role": P["role"], "photo": P["photo"], "credit": P["credit"], "topics": tops})
+        parts.append({"n": plain(p["title"]), "w": plain(p.get("sub")), "ids": [t["id"] for t in tops], "why": P["why"], "kind": "topics"})
+    return {
+        "id": "apollo", "n": "אפולו · לוויינות וחלל", "name": "אפולו", "add": "לוויינות וחלל", "en": "Apollo · satellites & space",
+        "basis": "הגרסה הדיגיטלית של קורס אפולו, בתבנית של הקמפוס. נבנית אוטומטית מחומרי הקורס (tools/build_hub_apollo.py).",
+        "learner": {"role": "לומדים בקורס אפולו, בלי רקע קודם בלוויינות", "goal": "הבנה ויישום",
+                    "final": "להסביר איך לוויין נשאר במסלול, מה הוא רואה ומודד משם, ואיך המידע שלו מגיע לקרקע, ולחשב את המספרים שמכריעים."},
+        "one": "לוויין נשאר במסלול כי הוא נופל כל הזמן ומחטיא את כדור הארץ. משם הוא מצלם, מודד ומשדר, והמידע עובר דרך תחנת הקרקע עד המסך. הקורס עובר על השרשרת הזו, פרק אחרי פרק.",
+        "unitOne": "פרק", "unitMany": "פרקים", "patchLabels": [P["label"] for P in PARTS][:len(branches)],
+        "branches": branches, "side": [], "parts": parts,
+        "packs": {m["id"]: f"packs/apollo/{m['id']}.json" for m in packs_meta.values()},
+    }
+
+
+# ---------------------------------------------------------------- the simulations, each on a page of its own
+EMBED_CSS = """
+/* one simulation in a frame inside the Space Campus deep reading */
+html{background:transparent;scroll-behavior:auto;scroll-padding-top:0;margin:0!important;padding:0!important}
+body{background:transparent;overflow:hidden;font-size:16px;line-height:1.7;display:block!important;margin:0!important;padding:0!important}
+body::before,body::after{display:none}
+figure.sim{margin:0!important}
+figure.sim.locked .sim-stage,figure.sim.locked .sim-controls{filter:none;pointer-events:auto;opacity:1}
+figure.sim.locked::after{display:none}
+"""
+EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells the campus page how tall it is. */
+(function () {
+  var id = decodeURIComponent(location.hash.slice(1)), fig = document.getElementById('fig');
+  fig.setAttribute('data-sim', id);
+  var api = window.Campus.embed(fig), last = 0;
+  function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
+  /* the simulation is built when it comes near the screen; until then the frame keeps the height the campus page gave it */
+  function size() { if (!fig.querySelector('.sim-stage, .sim-missing')) return; var h = Math.ceil(fig.getBoundingClientRect().height); if (h && h !== last) { last = h; post({ apolloSim: id, h: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(size).observe(fig);
+  window.addEventListener('load', size); window.addEventListener('resize', size); size();
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (e.source === window.parent && d.apolloSimSet === id && d.state && typeof d.state === 'object') api.set(d.state);
+  });
+  post({ apolloSim: id, ready: true });
+})();
+"""
+
+
+def build_sims(out, course, sims_by_slug):
+    d = out / "apollo-sims"
+    d.mkdir(parents=True, exist_ok=True)
+    css = "\n".join((ENGINE / f).read_text(encoding="utf-8") for f in ("tokens.css", "campus.css", "mobile.css") if (ENGINE / f).is_file()) + EMBED_CSS
+    (d / "engine.css").write_text(css, encoding="utf-8")
+    (d / "engine.js").write_text((ENGINE / "campus.js").read_text(encoding="utf-8"), encoding="utf-8")
+    (d / "embed.js").write_text(EMBED_JS, encoding="utf-8")
+    shared_dir = COURSE / "shared"
+    for slug in sims_by_slug:
+        sd = COURSE / "chapters" / slug / "sims"
+        files = sorted(sd.glob("*.js")) if sd.is_dir() else []
+        js = "\n".join(f"/* {f.name} */\n" + f.read_text(encoding="utf-8") for f in files)
+        if shared_dir.is_dir() and ("ApolloKit" in js or "ApolloView" in js):
+            js = "\n".join(f"/* shared/{f.name} */\n" + f.read_text(encoding="utf-8") for f in sorted(shared_dir.glob("*.js"))) + "\n" + js
+        (d / f"{slug}.js").write_text(js, encoding="utf-8")
+        defined = set(re.findall(r"Campus[.]sim[(]\s*['\"]([^'\"]+)['\"]", js))
+        for s in sims_by_slug[slug]:
+            if s not in defined:
+                warn(f"{slug}: the text shows simulation '{s}' but no code defines it")
+        (d / f"{slug}.html").write_text(
+            '<!doctype html>\n<html lang="he" dir="rtl" class="theme-dark">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n'
+            f'<title>סימולציה · {esc(course["name"])}</title>\n<link rel="stylesheet" href="../../assets/fonts/fonts.css">\n'
+            '<link rel="stylesheet" href="engine.css">\n</head>\n<body>\n<figure class="sim" id="fig"></figure>\n<div id="tip" class="tip" role="tooltip"></div>\n'
+            f'<script src="engine.js"></script>\n<script src="{esc(slug)}.js"></script>\n<script src="embed.js"></script>\n</body>\n</html>\n', encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--out", default=str(ROOT / "dist" / "hub"), help="the built campus folder (default: dist/hub)")
+    ap.add_argument("--quiet", action="store_true")
+    args = ap.parse_args()
+    out = Path(args.out).resolve()
+    course = json.loads((COURSE / "course.json").read_text(encoding="utf-8"))
+    built = datetime.date.today().isoformat()
+    (out / "packs" / "apollo").mkdir(parents=True, exist_ok=True)
+    meta, sims_by_slug, total = {}, {}, 0
+    for e in course["chapters"]:
+        ch = COURSE / "chapters" / e["slug"]
+        if not (ch / "chapter.json").is_file() or not (ch / "content").is_dir():
+            continue
+        pack, sims, st, hours, cans = build_pack(e, built)
+        text = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
+        (out / "packs" / "apollo" / f"{pack['id']}.json").write_text(text, encoding="utf-8")
+        total += len(text.encode("utf-8"))
+        meta[e["slug"]] = {"id": pack["id"], "hours": hours, "cans": cans}
+        sims_by_slug[e["slug"]] = sims
+        nlm = out / "media" / pack["id"] / "nlm" / "nlm.json"
+        if not nlm.is_file():
+            nlm.parent.mkdir(parents=True, exist_ok=True)
+            nlm.write_text('{"items":{}}\n', encoding="utf-8")
+        if not args.quiet:
+            print(f"  {pack['id']} {e['slug']}: {len(text) // 1024} KB · " + " · ".join(f"{k} {v}" for k, v in st.items()))
+    (out / "packs" / "apollo" / "domain.json").write_text(json.dumps(build_domain(course, meta), ensure_ascii=False, indent=1), encoding="utf-8")
+    build_sims(out, course, sims_by_slug)
+    for w in sorted(set(WARN)):
+        print("  ! " + w, file=sys.stderr)
+    print(f"apollo in the campus: {len(meta)} chapters, {total // 1024} KB of packs, {sum(len(v) for v in sims_by_slug.values())} simulations -> {out}")
+
+
+if __name__ == "__main__":
+    main()

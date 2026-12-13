@@ -1705,7 +1705,7 @@ window.Campus = (function () {
         function fit() {
           var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
-          var h = Math.round(w * a), vh = window.innerHeight || 800;
+          var h = Math.round(w * a), vh = viewH();
           if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
@@ -1931,6 +1931,9 @@ window.Campus = (function () {
   var MQ = function (q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
   var COARSE = MQ('(pointer: coarse)'), HOVER = !MQ('(hover: none)');
   function isPhone() { return window.innerWidth <= 760; }
+  /* The height of the screen. A single simulation shown in a frame (Campus.embed) asks the page around it: the frame is as tall
+     as the simulation itself, so its own height says nothing about the screen. */
+  function viewH() { try { if (window.parent !== window && window.parent.innerHeight) return window.parent.innerHeight; } catch (e) {} return window.innerHeight || 800; }
   /* Canvas text: label = Hebrew words, num = digits, sym = math symbols (r, v, Δv). */
   var FONTS = { label: '600 14px "Noto Sans Hebrew", sans-serif', num: '500 18px "Handjet", monospace', sym: 'italic 600 19px "STIX Two Text", "STIX Two Math", serif' };
   var allApis = [];
@@ -2411,13 +2414,26 @@ window.Campus = (function () {
     syncButtons();
   }
 
-  function start() {
-    try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
-    // simulations always draw on the night sky (they keep the dark tokens in light mode too), so read the colours from a dark-scoped probe
+  // simulations always draw on the night sky (they keep the dark tokens in light mode too), so read the colours from a dark-scoped probe
+  function readColors() {
     var probe = el('div', { class: 'theme-dark', hidden: '' }); document.body.appendChild(probe);
     var pcs = getComputedStyle(probe);
     ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = pcs.getPropertyValue('--' + n).trim(); });
     probe.remove();
+  }
+  /* One simulation on a page of its own: the Space Campus shows each simulation of the course in a frame inside its own reading
+     (tools/build_hub_apollo.py). fig = <figure class="sim" data-sim="id">. Returns { set(state) }, the same thing a sim-set link does. */
+  function embed(fig) {
+    readColors(); tip = $('#tip');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
+    watch(fig, mountSim);
+    requestAnimationFrame(frame);
+    fontsThenRedraw();
+    return { set: function (s) { var api = mountSim(fig); if (api) { try { api.setState(s); } catch (e) { console.error('bad state for simulation', e); } } } };
+  }
+  function start() {
+    try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
+    readColors();
     tip = $('#tip');
     $$('#article table.data, #article math[display="block"]').forEach(function (n) {
       if (n.parentNode.classList && n.parentNode.classList.contains('x-scroll')) return;
@@ -2468,7 +2484,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
