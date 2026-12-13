@@ -200,13 +200,13 @@
       }
       root.appendChild(box);
     });
-    root.appendChild(el('div', { class: 'soon-row' }, [el('span', { class: 'av' }, 'ר'), el('span', {}, [el('small', {}, 'ריקי · בקרוב'), el('b', {}, 'מסבירים לריקי את הקורס'), 'היא שואלת איפה לא הבינה, ואתם רואים מה עוד לא ברור לכם. גם פודקאסט ומצגת לכל נושא יגיעו בהמשך.'])]));
 
-    /* demo controls */
-    var demo = el('div', { class: 'demo-row' }, 'בקרת הדגמה (לא חלק מהמוצר): ');
+    /* testing controls: only with ?demo in the address */
+    if (!/[?&]demo\b/.test(location.search)) return;
+    var demo = el('div', { class: 'demo-row' }, 'בקרת בדיקה: ');
     demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { Campus.cstore.set('dayOffset', Campus.cstore.get('dayOffset', 0) + 1); redraw(); } }, 'קפוץ יום קדימה'));
     demo.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { if (cur) { var dn = ch(cur.c.id, 'done', {}); cur.c.topics.forEach(function (x) { dn[x.id] = 1; }); chSet(cur.c.id, 'done', dn); chSet(cur.c.id, 'exam', { score: 1, best: 1, day: Campus.today(), passed: true }); Campus.bump(3, 100); redraw(); } } }, 'סמן שעברתי את הפרק הנוכחי'));
-    demo.appendChild(el('span', {}, 'היום בהדגמה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
+    demo.appendChild(el('span', {}, 'היום בבדיקה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
     root.appendChild(demo);
   }
   draw();

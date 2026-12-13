@@ -1558,6 +1558,8 @@ window.Campus = (function () {
   /* Course-level state is shared by every chapter of the course and by the course page. */
   function ckey(k) { return 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':' + k; }
   var cstore = { get: function (k, d) { return rawGet(ckey(k), d); }, set: function (k, v) { rawSet(ckey(k), v); } };
+  /* the day shift is a testing tool (?demo); outside testing the course runs on the real date */
+  if (!/[?&]demo\b/.test(location.search) && cstore.get('dayOffset', 0)) cstore.set('dayOffset', 0);
   /* pts feed the daily streak (a day counts from 3 points: one finished session, or three answered checks). Only retrieval earns points. */
   function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
 
@@ -2873,7 +2875,7 @@ window.Campus = (function () {
 
   /* ---------- demo controls (same as the course page) ---------- */
   function demo() {
-    var d = el('details', { class: 'pr-demo' }, el('summary', {}, 'בקרת הדגמה (לא חלק מהמוצר)'));
+    var d = el('details', { class: 'pr-demo' }, el('summary', {}, 'בקרת בדיקה'));
     var row = el('div', { class: 'pr-demo-row' });
     row.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () { Campus.cstore.set('dayOffset', Campus.cstore.get('dayOffset', 0) + 1); draw(); } }, 'קפוץ יום קדימה'));
     row.appendChild(el('button', { class: 'sim-btn', type: 'button', onclick: function () {
@@ -2881,7 +2883,7 @@ window.Campus = (function () {
       var dn = raw.get('campus:' + c.id + ':done', {}); (c.topics || []).forEach(function (x) { dn[x.id] = 1; }); raw.set('campus:' + c.id + ':done', dn);
       raw.set('campus:' + c.id + ':exam', { score: 1, best: 1, day: Campus.today(), passed: true }); draw();
     } }, 'סמן שעברתי את הפרק הבא'));
-    row.appendChild(el('span', {}, 'היום בהדגמה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
+    row.appendChild(el('span', {}, 'היום בבדיקה: +' + Campus.cstore.get('dayOffset', 0) + ' ימים'));
     d.appendChild(row);
     return d;
   }
@@ -2906,7 +2908,7 @@ window.Campus = (function () {
     put(b, reminderCard(), 7);
     put(a, how(), 8);
     grid.appendChild(a); grid.appendChild(b); root.appendChild(grid);
-    var dm = demo(); if (open) dm.open = true; root.appendChild(dm);
+    if (/[?&]demo\b/.test(location.search)) { var dm = demo(); if (open) dm.open = true; root.appendChild(dm); }
     return { s: s, st: st, sess: sess };
   }
   var first = draw();

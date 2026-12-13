@@ -14572,7 +14572,6 @@ ${String(text).trim()}`
       ${crests()}
       <h1 class="wl-title"><span>קמפוס חלל</span></h1>
       <div class="wl-card" aria-live="polite"><p class="thinking">טוען<i></i><i></i><i></i></p></div>
-      <aside class="wl-msg" aria-label="הערה לפני שמתחילים"><b>גרסת ניסיון</b><p>מנסים לבדוק ייצור חומרים משלנו, בהתאמה אישית וברמה גבוהה יותר מ-NotebookLM. זה עדיין בעבודה: שמנו לכם את החומרים עוד בלי מנוע עברית שיודע לדבר, ולכן התעלמו מהעברית המדוברת בסרטונים ובפודקאסטים. נשמח לשמוע מה רמת ההסבר, האם היא טובה, ומה הייתם רוצים לשפר או להוסיף.</p><button type="button" class="link wl-fb" hidden>לכתוב לנו משוב</button></aside>
     </div>
     ${credit ? `<span class="wl-cr">${esc(credit)}</span>` : ""}`;
     document.body.appendChild(el);
@@ -14680,9 +14679,6 @@ ${String(text).trim()}`
         <div class="wl-acts">${btn("לקורסים שלי", "btn wl-go", "wlEnter")}<button type="button" class="btn ghost" id="wlAdmin" ${v.pendingN ? `aria-label="ניהול, ${v.pendingN} ${v.pendingN === 1 ? "מחכה" : "מחכים"} לאישור"` : ""}>ניהול${v.pendingN ? `<span class="wl-badge" aria-hidden="true">${v.pendingN}</span>` : ""}</button></div>`;
       }
       card2.querySelector("#wlEnter")?.addEventListener("click", () => v.onEnter("courses"));
-      const fb = el.querySelector(".wl-fb");
-      fb.hidden = !v.onFeedback;
-      fb.onclick = v.onFeedback || null;
       card2.querySelector("#wlAdmin")?.addEventListener("click", () => v.onEnter("admin"));
       if (v.onPreview) {
         card2.insertAdjacentHTML("beforeend", '<button type="button" class="link small wl-pv">לראות כמו לומד</button>');
@@ -16025,7 +16021,6 @@ body:has(.companion) main{padding-block-end:84px}
     ${s.sims.length ? `<div class="sec-h"><h2>סימולציות שיצרת</h2></div><div class="mlist">${s.sims.map((x, j) => `<button type="button" class="mrow" data-gsim="${j}"><span class="ic">◎</span><span class="grow"><b>${esc(x.spec.title)}</b><small>${esc(x.node)}${x.ok ? "" : " · לא עברה בדיקה"}</small></span></button>`).join("")}</div>` : ""}
     <div class="sec-h"><h2>הגדרות</h2></div>
     <section class="panel stack" style="padding:20px">
-      <p class="small muted">${storageMode() === "db" ? "נשמר בחשבון שלך. התשובות פרטיות." : "נשמר בדפדפן הזה."}${me().role === "learner" ? " יונתן רואה רק איפה אתה עומד." : ""}</p>
       <div class="row"><button type="button" class="btn ghost sm" id="exportBtn">ייצוא</button><button type="button" class="btn ghost sm" id="resetBtn">להתחיל מחדש</button></div>
       <div id="resetConfirm" hidden class="note warn">כל ההתקדמות תימחק. <button type="button" class="link" id="resetYes">למחוק</button> · <button type="button" class="link" id="resetNo">ביטול</button></div>
     </section>`;

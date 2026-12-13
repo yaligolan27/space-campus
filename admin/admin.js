@@ -679,8 +679,7 @@
       if (!m) {
         var fine = location.protocol === 'file:' ? 'התחברות עם Google עובדת רק כשהדף מוגש מכתובת אינטרנט, לא מקובץ מקומי.' : 'זו אותה כניסה של האתר ושל מערכת המפקדים. ההרשאה נבדקת בשרת: מי שאינו מנהל או סגל לא מקבל שום נתון.';
         return gate('לוח בקרה', 'הכניסה למנהלים ולסגל הקורס בלבד.', [
-          btn('כניסה עם Google', 'btn', function () { A.signIn().catch(signInFailed); }),
-          h('a', { class: 'btn ghost', href: '?demo' }, 'הצגה עם נתוני הדגמה')], fine);
+          btn('כניסה עם Google', 'btn', function () { A.signIn().catch(signInFailed); })], fine);
       }
       state.me = m;
       if (m.profile && m.profile.status === 'blocked') return gate('הגישה נחסמה', 'הגישה של החשבון ' + m.email + ' נחסמה. לשאלות אפשר לפנות למנהלי הקורס.', [otherAccount()]);
