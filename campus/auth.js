@@ -122,13 +122,15 @@
       return rpc('me').then(function (m) {
         m.email = (s.user && s.user.email) || (m.profile && m.profile.email) || '';
         var p = m.profile || {}, name = String(p.full_name || p.display_name || '').trim();
-        var mine = p.status === 'blocked' ? [] : (m.enrollments || []);
+        var mine = p.status === 'blocked' ? [] : (m.enrollments || []), staff = m.staff || [];
         lsSet(HINT_KEY, JSON.stringify({
           n: name.split(/\s+/)[0] || '',
           r: !!p.registered_at,
           a: !!m.is_admin,
-          s: !!m.is_admin || (m.staff || []).length > 0,
-          l: (m.staff || []).some(function (x) { return x.role === 'lead'; }),
+          s: !!m.is_admin || staff.some(function (x) { return x.role === 'lead' || x.role === 'commander'; }),   /* the commanders' system (a lecturer has none) */
+          l: staff.some(function (x) { return x.role === 'lead'; }),
+          c: !!m.is_admin || staff.length > 0 || mine.some(function (e) { return e.status === 'approved'; }),      /* belongs to the in-person course: schedule */
+          g: staff.some(function (x) { return x.role === 'lecturer'; }),
           t: mine.some(function (e) { return e.status === 'approved'; }),
           k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
           at: Date.now()
@@ -229,7 +231,7 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function inside() { return !!(REF && lsGet(TOKEN_KEY)); }                       /* this browser holds a sign-in */
   function email() { try { var t = JSON.parse(lsGet(TOKEN_KEY) || 'null'); return (t && t.user && t.user.email) || ''; } catch (e) { return ''; } }
-  function roleOf(h) { return !h ? '' : h.a ? 'מנהל/ת' : h.l ? 'סגל בכיר' : h.s ? 'מפקד/ת אישי/ת' : h.t ? 'חניך/ה בקורס' : ''; }
+  function roleOf(h) { return !h ? '' : h.a ? 'מנהל/ת' : h.l ? 'סגל בכיר' : h.s ? 'מפקד/ת אישי/ת' : h.g ? 'מרצה' : h.t ? 'חניך/ה בקורס' : ''; }
 
   /* What this account may enter, in the order a person looks for it: what they run, what they study, their own account.
      The rows match what each area lets the role do (campus/staff.js: requests and staff for seniors, users for admins). */
@@ -243,7 +245,7 @@
       groups.push({ t: 'ניהול הקורס', rows: rows });
     }
     var course = [[ROOT + 'apollo/index.html', 'book', 'חומרי הקורס']];
-    if (h && (h.t || h.s)) course.push([sys + 'schedule/index.html', 'cal', 'לוח הזמנים']);
+    if (h && (h.c || h.t || h.s)) course.push([sys + 'schedule/index.html', 'cal', 'לוח הזמנים']);
     if (h && h.k) course.push([sys + 'checkin/index.html', 'pin', 'נוכחות']);
     groups.push({ t: 'קורס אפולו', rows: course });
     groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי']] });

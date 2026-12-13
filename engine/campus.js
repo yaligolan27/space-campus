@@ -795,12 +795,12 @@ window.Campus = (function () {
     fontsThenRedraw();
     if (location.hash.length > 1) setTimeout(function () { goTo(decodeURIComponent(location.hash.slice(1))); }, 300);
   }
-  /* Links to the course page and to the neighbouring chapters; the site build fills meta.nav. */
+  /* Links to the course map (open on this chapter) and to the neighbouring chapters; the site build fills meta.nav. */
   function wireNav() {
     var nav = (DATA.meta && DATA.meta.nav) || {}, art = $('#article'); if (!art || !(nav.prev || nav.next || nav.course)) return;
     var box = el('nav', { class: 'chapter-nav', 'aria-label': 'ניווט בין פרקים' });
     if (nav.prev) box.appendChild(el('a', { href: nav.prev.href, class: 'prev' }, [el('small', {}, 'הפרק הקודם'), nav.prev.title]));
-    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'המסלול'), nav.course.title]));
+    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'מפת הקורס'), nav.course.title]));
     if (nav.next) box.appendChild(el('a', { href: nav.next.href, class: 'next' }, [el('small', {}, 'הפרק הבא'), nav.next.title]));
     art.appendChild(box);
   }

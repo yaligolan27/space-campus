@@ -14,6 +14,7 @@
   var REF = (/^https:\/\/([a-z0-9]+)\.supabase\.co/.exec(CFG.url) || [])[1] || '';
   var TOKEN_KEY = 'sb-' + REF + '-auth-token';
   var HINT_KEY = 'campus-acct';        /* a tiny, non-sensitive note for menus: first name + which areas to link to. Not a permission. */
+  var HINT_FRESH = 5 * 60 * 1000;      /* a page that does not ask who is signed in refreshes the note once it is older than this */
   var sb = null, ready = null, meP = null, googleP = null;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -75,7 +76,7 @@
           history.replaceState(null, '', location.pathname + after);
         } else if (/#$/.test(location.href)) history.replaceState(null, '', location.pathname + location.search);
       } catch (e) { /* ignore */ }
-      if (!s) lsSet(HINT_KEY, null);
+      if (!s && lsGet(HINT_KEY)) { lsSet(HINT_KEY, null); paintEntries(); }
       return s;
     }).catch(function () { return null; });
   }
@@ -121,14 +122,20 @@
       return rpc('me').then(function (m) {
         m.email = (s.user && s.user.email) || (m.profile && m.profile.email) || '';
         var p = m.profile || {}, name = String(p.full_name || p.display_name || '').trim();
+        var mine = p.status === 'blocked' ? [] : (m.enrollments || []), staff = m.staff || [];
         lsSet(HINT_KEY, JSON.stringify({
           n: name.split(/\s+/)[0] || '',
           r: !!p.registered_at,
           a: !!m.is_admin,
-          s: !!m.is_admin || (m.staff || []).length > 0,
-          t: (m.enrollments || []).some(function (e) { return e.status === 'approved'; }),
-          k: (m.enrollments || []).some(function (e) { return e.status === 'approved' && e.attendance_on; })
+          s: !!m.is_admin || staff.some(function (x) { return x.role === 'lead' || x.role === 'commander'; }),   /* the commanders' system (a lecturer has none) */
+          l: staff.some(function (x) { return x.role === 'lead'; }),
+          c: !!m.is_admin || staff.length > 0 || mine.some(function (e) { return e.status === 'approved'; }),      /* belongs to the in-person course: schedule */
+          g: staff.some(function (x) { return x.role === 'lecturer'; }),
+          t: mine.some(function (e) { return e.status === 'approved'; }),
+          k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
+          at: Date.now()
         }));
+        paintEntries();                 /* the account button on this page follows what the database just said */
         return m;
       });
     });
@@ -199,15 +206,256 @@
     rpc: rpc, table: table, me: me, hint: hint, googleReady: googleReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON
   };
 
-  /* Any element with data-acct becomes the account entry: "כניסה" for a visitor, the first name once signed in. */
-  function paintEntries() {
-    var h = hint(), list = document.querySelectorAll('[data-acct]');
-    for (var i = 0; i < list.length; i++) {
-      var t = list[i].querySelector('[data-acct-t]') || list[i];
-      t.textContent = h && h.n ? h.n : (h ? 'החשבון שלי' : 'כניסה');
-      list[i].setAttribute('aria-label', h ? 'האזור האישי' : 'כניסה לקמפוס');
+  /* ---------- the account button and its menu ----------
+     Whoever is signed in sees, on every page, the areas their account may enter: a personal commander reaches the
+     commanders' system from a chapter, an admin reaches staff and permissions from anywhere, a trainee reaches the
+     schedule and the attendance check. The list is drawn from the note above (hint), so a visitor pays nothing for it.
+     It is a convenience and never a permission: every area checks again in the database.
+     A page with a .topbar gets the button at the end of the bar, a page may place it itself with data-acct-slot (the
+     course system's entrance), and an element with data-acct (the campus hub) shows the name and opens the same menu. */
+  var SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var IC = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    enter: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16.5 13.5 12 9 7.5"/><path d="M13.5 12H4"/>',
+    cmd: '<path d="M12 3.5l7 3v5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9v-5z"/><path d="M9 12l2 2 4-4"/>',
+    req: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>',
+    key: '<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 20 3.5M16.5 7l3 3M14 9.5l2 2"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+    chart: '<path d="M3 20.5h18"/><path d="M6.5 17v-6M12 17V5M17.5 17v-9"/>',
+    book: '<path d="M4 5.5h6.5a2 2 0 0 1 2 2V20a2.5 2.5 0 0 0-2.5-2.5H4zM20 5.5h-6.5a2 2 0 0 0-2 2V20a2.5 2.5 0 0 1 2.5-2.5H20z"/>',
+    cal: '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><path d="m9 10 2 2 4-4"/>',
+    out: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 16.5 19.5 12 15 7.5"/><path d="M19.5 12H9"/>'
+  };
+  function ic(k) { return SVG + IC[k] + '</svg>'; }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function inside() { return !!(REF && lsGet(TOKEN_KEY)); }                       /* this browser holds a sign-in */
+  function email() { try { var t = JSON.parse(lsGet(TOKEN_KEY) || 'null'); return (t && t.user && t.user.email) || ''; } catch (e) { return ''; } }
+  function roleOf(h) { return !h ? '' : h.a ? 'מנהל/ת' : h.l ? 'סגל בכיר' : h.s ? 'מפקד/ת אישי/ת' : h.g ? 'מרצה' : h.t ? 'חניך/ה בקורס' : ''; }
+
+  /* What this account may enter, in the order a person looks for it: what they run, what they study, their own account.
+     The rows match what each area lets the role do (campus/staff.js: requests and staff for seniors, users for admins). */
+  function areas(h) {
+    var sys = ROOT + 'apollo-system/', st = sys + 'staff/index.html', groups = [];
+    if (h && h.s) {
+      var rows = [[st + '#today', 'cmd', 'מערכת המפקדים']];
+      if (h.a || h.l) rows.push([st + '#requests', 'req', 'בקשות הצטרפות'], [st + '#team', 'key', h.a ? 'סגל והרשאות' : 'סגל המחזור']);
+      if (h.a) rows.push([st + '#users', 'users', 'משתמשים']);
+      rows.push([ROOT + 'admin/index.html' + (h.a ? '' : '#course'), 'chart', h.a ? 'לוח בקרה' : 'סטטיסטיקת הקורס']);
+      groups.push({ t: 'ניהול הקורס', rows: rows });
     }
+    var course = [[ROOT + 'apollo/index.html', 'book', 'חומרי הקורס']];
+    if (h && (h.c || h.t || h.s)) course.push([sys + 'schedule/index.html', 'cal', 'לוח הזמנים']);
+    if (h && h.k) course.push([sys + 'checkin/index.html', 'pin', 'נוכחות']);
+    groups.push({ t: 'קורס אפולו', rows: course });
+    groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי']] });
+    return groups;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintEntries); else paintEntries();
+  /* is this link the page (and, in the commanders' system, the screen) that is open now? */
+  function here(url) {
+    var a = document.createElement('a'); a.href = url;
+    function dir(p) { return p.replace(/index\.html$/, ''); }
+    if (dir(a.pathname) !== dir(location.pathname)) return false;
+    return !a.hash || /\/admin\/$/.test(dir(a.pathname)) || (location.hash || '#today') === a.hash;
+  }
+  function menuHTML(h) {
+    var name = (h && h.n) || '', mail = email(), role = roleOf(h), groups = areas(h);
+    var out = '<div class="ca-grab" aria-hidden="true"></div><div class="ca-head"><span class="ca-av">' + ic('user') + '</span>'
+      + '<div class="ca-who"><b>' + esc(name || 'החשבון שלי') + '</b>' + (mail ? '<small><bdi>' + esc(mail) + '</bdi></small>' : '') + '</div>'
+      + (role ? '<span class="ca-role">' + role + '</span>' : '') + '</div>';
+    groups.forEach(function (g, i) {
+      out += '<div class="ca-group"' + (g.t ? ' role="group" aria-label="' + g.t + '"' : '') + '>' + (g.t ? '<div class="ca-t">' + g.t + '</div>' : '');
+      g.rows.forEach(function (r) { out += '<a class="ca-row" href="' + r[0] + '"' + (here(r[0]) ? ' aria-current="page"' : '') + '>' + ic(r[1]) + '<span>' + r[2] + '</span></a>'; });
+      if (i === groups.length - 1) out += '<button type="button" class="ca-row ca-out">' + ic('out') + '<span>יציאה מהחשבון</span></button>';
+      out += '</div>';
+    });
+    return out;
+  }
+
+  var CSS = '.ca-btn,.ca-menu{--ca-text:var(--text,var(--ink,#f3f0e7));--ca-2:var(--ink-2,#b6becc);--ca-face:var(--panel,#12192c);--ca-up:var(--panel-3,#1c2539);--ca-hair:var(--hair,rgba(255,255,255,.075));--ca-hair2:var(--hair-2,rgba(255,255,255,.14));--ca-gold:var(--star,#f4c767)}'
+    + '.ca-btn{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:4px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:600;line-height:1;color:var(--ca-2);background:var(--ca-face);box-shadow:inset 0 0 0 1px var(--ca-hair);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,box-shadow .2s}'
+    + '.ca-btn:hover,.ca-btn[aria-expanded="true"]{color:var(--ca-text);box-shadow:inset 0 0 0 1px var(--ca-hair2)}'
+    + '.ca-av{position:relative;flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:15px;font-weight:700;line-height:1;color:var(--ca-text);background:var(--ca-up)}'
+    + '.ca-av svg{width:18px;height:18px}.ca-head .ca-av svg{width:22px;height:22px}'
+    + '.ca-guest .ca-av{background:none;color:inherit}'
+    + '.ca-staff .ca-av::after{content:"";position:absolute;inset-block-end:-1px;inset-inline-end:-1px;width:9px;height:9px;border-radius:50%;background:var(--ca-gold);box-shadow:0 0 0 2px var(--ca-face)}'
+    + '.ca-n{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:10px;line-height:1.5}'
+    + '@media (max-width:1099px){.topbar .ca-n{display:none}}'
+    + '@media (max-width:760px){.ca-btn{height:40px;padding:5px}.ca-n{display:none}}'
+    + '.ca-scrim{position:fixed;inset:0;z-index:120;background:transparent}'
+    + '.ca-menu{position:fixed;z-index:121;box-sizing:border-box;width:min(304px,calc(100vw - 16px));overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:20px;color:var(--ca-text);background:var(--ca-face);box-shadow:inset 0 0 0 1px var(--ca-hair2),0 26px 70px -18px rgba(0,0,0,.72),0 2px 8px rgba(0,0,0,.3);font-family:var(--f-ui,inherit);font-size:15px;line-height:1.3;text-align:start;opacity:0;transform:translateY(-6px) scale(.98);transition:opacity .16s,transform .22s cubic-bezier(.2,.9,.3,1.1);outline:none}'
+    + '.ca-menu.on{opacity:1;transform:none}'
+    + '.ca-menu *{box-sizing:border-box}'
+    + '.ca-grab{display:none}'
+    + '.ca-head{display:flex;align-items:center;gap:11px;padding:8px 8px 12px}'
+    + '.ca-head .ca-av{width:40px;height:40px;font-size:19px;box-shadow:inset 0 0 0 1px var(--ca-hair2)}'
+    + '.ca-who{flex:1;min-width:0;display:grid;gap:4px}'
+    + '.ca-who b{font-family:var(--f-display,inherit);font-size:27px;line-height:.95;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.ca-who small{font-size:12.5px;color:var(--ca-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.ca-role{flex:none;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.2;color:var(--ca-gold);background:rgba(244,199,103,.14);background:color-mix(in srgb,var(--ca-gold) 14%,transparent)}'
+    + '.ca-group{padding:6px 0;border-top:1px solid var(--ca-hair)}'
+    + '.ca-t{padding:6px 10px 4px;font-size:12.5px;font-weight:600;color:var(--ca-2)}'
+    + '.ca-row{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;margin:0;padding:8px 10px;border:0;border-radius:12px;font:inherit;font-weight:600;color:var(--ca-text);background:none;text-decoration:none;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '.ca-row svg{flex:none;color:var(--ca-2)}'
+    + '.ca-row:hover,.ca-row:focus-visible,.ca-row[aria-current="page"]{background:var(--ca-up)}'
+    + '.ca-row[aria-current="page"] svg{color:var(--ca-gold)}'
+    + '.ca-out{font-weight:500;color:var(--ca-2)}'
+    + '[data-theme="light"] .ca-menu:not(.theme-dark){box-shadow:inset 0 0 0 1px var(--ca-hair2),0 26px 70px -22px rgba(40,44,70,.38),0 2px 8px rgba(40,44,70,.12)}'
+    + '@media (max-width:760px){'
+    + '.ca-scrim{background:rgba(1,3,11,.62);opacity:0;transition:opacity .28s;touch-action:none}.ca-scrim.on{opacity:1}'
+    + '[data-theme="light"] .ca-scrim{background:rgba(40,44,60,.45)}'
+    + '.ca-menu{inset:auto 0 0 0;width:auto;max-height:86vh;max-height:86dvh;padding:6px 12px calc(14px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;opacity:1;transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1)}'
+    + '.ca-menu.on{transform:none}'
+    + '.ca-grab{display:block;height:21px;margin:0 -12px;touch-action:none}'
+    + '.ca-grab::before{content:"";display:block;width:38px;height:5px;margin:8px auto 0;border-radius:3px;background:var(--ca-hair2)}'
+    + '.ca-head{padding-top:2px;touch-action:none}'
+    + '.ca-row{min-height:50px;font-size:16.5px}'
+    + '}'
+    + '@media (prefers-reduced-motion:reduce){.ca-menu,.ca-scrim{transition:none}}'
+    + '@media print{.ca-btn,.ca-menu,.ca-scrim{display:none}}';
+  function css() {
+    if (document.getElementById('campus-acct-css')) return;
+    var st = document.createElement('style'); st.id = 'campus-acct-css'; st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  var menu = null, scrim = null, anchor = null;
+  function wide() { return !window.matchMedia || !window.matchMedia('(max-width:760px)').matches; }
+  /* wide screens: a small panel under the button, kept inside the window. Phones: a sheet from the bottom (the styles place it). */
+  function place() {
+    if (!menu || !anchor) return;
+    if (!wide()) { menu.style.top = menu.style.left = menu.style.maxHeight = ''; return; }
+    var r = anchor.getBoundingClientRect(), w = menu.offsetWidth, vw = document.documentElement.clientWidth;
+    var left = r.left + r.width / 2 > vw / 2 ? r.right - w : r.left;
+    menu.style.left = Math.round(Math.max(8, Math.min(left, vw - w - 8))) + 'px';
+    menu.style.top = Math.round(r.bottom + 8) + 'px';
+    menu.style.maxHeight = Math.max(220, window.innerHeight - r.bottom - 20) + 'px';
+  }
+  function onEsc(e) { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(true); } }
+  function onKey(e) {                 /* the menu sits at the end of the page, so Tab past either end returns to the button */
+    if (e.key !== 'Tab' || !menu) return;
+    var f = menu.querySelectorAll('a,button'), at = document.activeElement;
+    if (e.shiftKey ? (at === f[0] || at === menu) : at === f[f.length - 1]) { e.preventDefault(); closeMenu(true); }
+  }
+  function onPick(e) {
+    var t = e.target && e.target.closest ? e.target.closest('.ca-row') : null;
+    if (!t) return;
+    var leave = t.classList.contains('ca-out');
+    closeMenu();
+    if (leave) signOut();
+  }
+  /* on a phone the sheet follows a finger that pulls it down by its head, and lets go when pulled far or fast enough */
+  function pull(m) {
+    var y0 = null, dy = 0, t0 = 0;
+    m.addEventListener('pointerdown', function (e) {
+      if (wide() || e.pointerType === 'mouse' || !e.target.closest || !e.target.closest('.ca-grab,.ca-head')) return;
+      y0 = e.clientY; dy = 0; t0 = e.timeStamp; m.style.transition = 'none';
+      try { m.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+    });
+    m.addEventListener('pointermove', function (e) { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); m.style.transform = 'translateY(' + dy + 'px)'; });
+    function end(e) {
+      if (y0 == null) return;
+      var fast = dy / Math.max(1, e.timeStamp - t0) > 0.5;
+      y0 = null; m.style.transition = ''; m.style.transform = '';
+      if (dy > 90 || (dy > 24 && fast)) closeMenu();
+    }
+    m.addEventListener('pointerup', end); m.addEventListener('pointercancel', end);
+  }
+  function openMenu(from) {
+    if (menu) closeMenu();
+    css();
+    anchor = from;
+    scrim = document.createElement('div'); scrim.className = 'ca-scrim';
+    menu = document.createElement('nav'); menu.className = 'ca-menu'; menu.id = 'campus-acct-menu';
+    menu.dir = 'rtl'; menu.lang = 'he'; menu.tabIndex = -1; menu.setAttribute('aria-label', 'החשבון והאזורים שלי');
+    if (from.closest && from.closest('.gate,.theme-dark')) menu.classList.add('theme-dark');     /* a night-sky page keeps a night-sky menu in light mode */
+    menu.innerHTML = menuHTML(hint());
+    document.body.appendChild(scrim); document.body.appendChild(menu);
+    place();
+    void menu.offsetWidth;                                                         /* so the opening is a transition from the closed state */
+    scrim.classList.add('on'); menu.classList.add('on');
+    from.setAttribute('aria-expanded', 'true');
+    scrim.addEventListener('click', function () { closeMenu(); });
+    menu.addEventListener('click', onPick);
+    menu.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onEsc, true);
+    window.addEventListener('resize', place);
+    pull(menu);
+    try { menu.focus({ preventScroll: true }); } catch (e) { menu.focus(); }
+  }
+  function closeMenu(back) {
+    if (!menu) return;
+    var m = menu, s = scrim, a = anchor;
+    menu = scrim = anchor = null;
+    document.removeEventListener('keydown', onEsc, true);
+    window.removeEventListener('resize', place);
+    m.classList.remove('on'); s.classList.remove('on');
+    if (a && document.documentElement.contains(a)) { a.setAttribute('aria-expanded', 'false'); if (back === true) a.focus(); }
+    setTimeout(function () { if (m.parentNode) m.parentNode.removeChild(m); if (s.parentNode) s.parentNode.removeChild(s); }, 440);
+  }
+  function toggle(from) { if (menu && anchor === from) closeMenu(); else openMenu(from); }
+
+  /* The button itself: a link to the sign-in for a visitor; once signed in, a person mark (with a gold dot for course staff)
+     and, where the bar has room, the first name. */
+  function makeButton(h, id) {
+    var b, role = roleOf(h);
+    if (!inside()) {
+      b = document.createElement('a'); b.className = 'ca-btn ca-guest'; b.href = ROOT + 'account/index.html';
+      b.setAttribute('aria-label', 'כניסה לקמפוס'); b.title = 'כניסה';
+      b.innerHTML = '<span class="ca-av">' + ic('enter') + '</span><span class="ca-n">כניסה</span>';
+    } else {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'ca-btn' + (h && h.s ? ' ca-staff' : '');
+      b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'campus-acct-menu');
+      b.setAttribute('aria-label', 'החשבון שלי' + (h && h.n ? ': ' + h.n : '') + (role ? ', ' + role : ''));
+      b.title = 'החשבון והאזורים שלי';
+      b.innerHTML = '<span class="ca-av">' + ic('user') + '</span><span class="ca-n">' + esc((h && h.n) || 'החשבון שלי') + '</span>';
+      b.addEventListener('click', function () { toggle(b); });
+    }
+    b.id = id; b.setAttribute('data-ca', inside() ? JSON.stringify([h && h.n, h && h.s, role]) : 'guest');
+    return b;
+  }
+  function seat(host, id, last) {
+    var h = hint(), old = document.getElementById(id);
+    var onAccount = !inside() && /\/account\/(index\.html)?$/.test(location.pathname);       /* the sign-in page needs no link to itself */
+    var b = onAccount ? null : makeButton(h, id);
+    if (old && b && old.getAttribute('data-ca') === b.getAttribute('data-ca')) b = old;       /* nothing changed: keep the element (and an open menu) */
+    else if (old) { if (anchor === old) closeMenu(); old.parentNode.removeChild(old); }
+    if (b && (b.parentNode !== host || (last && host.lastElementChild !== b))) host.appendChild(b);
+  }
+  function paintEntries() {
+    var h = hint(), bar = document.querySelector('.topbar'), slot = document.querySelector('[data-acct-slot]');
+    var list = document.querySelectorAll('[data-acct]');
+    if (bar || slot || list.length) css();
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i], t = el.querySelector('[data-acct-t]') || el;
+      t.textContent = h && h.n ? h.n : (inside() ? 'החשבון שלי' : 'כניסה');
+      el.setAttribute('aria-label', inside() ? 'החשבון והאזורים שלי' : 'כניסה לקמפוס');
+      if (inside()) el.setAttribute('aria-expanded', String(anchor === el)); else el.removeAttribute('aria-expanded');
+      var mark = el.querySelector('svg');
+      if (mark) mark.innerHTML = inside() ? IC.user : IC.enter;
+      if (!el._ca) { el._ca = 1; el.addEventListener('click', onEntry); }
+    }
+    if (bar) seat(bar, 'campus-acct', true);
+    if (slot) seat(slot, 'campus-acct-s', false);
+    if (menu && !inside()) closeMenu();
+    else if (menu) { menu.innerHTML = menuHTML(h); place(); }
+    try { document.dispatchEvent(new CustomEvent('campus:acct', { detail: h })); } catch (e) { /* old browsers */ }
+  }
+  function onEntry(e) { if (!inside()) return; e.preventDefault(); toggle(e.currentTarget); }
+  /* Only the account pages ask the database who is signed in. Everywhere else the note is refreshed quietly when it is
+     missing or old, so a new permission (or a removed one) shows up in the menu without a visit to the account page. */
+  function refresh() {
+    if (!wanted()) return;
+    var h = hint();
+    if (h && h.at && Date.now() - h.at < HINT_FRESH) return;
+    setTimeout(function () { me().catch(function () { /* the page works without it */ }); }, h ? 1200 : 0);
+  }
+  function start() { paintEntries(); refresh(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else { start(); document.addEventListener('DOMContentLoaded', paintEntries); }             /* after the theme switch has taken its place in the bar */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) start(); });
+  window.addEventListener('storage', function (e) { if (e.key === HINT_KEY || e.key === TOKEN_KEY) paintEntries(); });
   window.CampusAuth.paintEntries = paintEntries;
+  window.CampusAuth.areas = areas;
+  window.CampusAuth.menu = { open: openMenu, close: closeMenu };
 })();

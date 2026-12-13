@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the static Space Campus site into site/.
 
-  python3 tools/build.py                       whole site: home page, every course page (with its map and daily practice page), every built chapter
+  python3 tools/build.py                       whole site: home page, every course page (the course map, daily practice, personal area), every built chapter
   python3 tools/build.py --chapter <slug>      one chapter only, e.g. --chapter 01-orbital-mechanics
                                                (this is what chapter authors run; it touches nothing outside that chapter's output)
   options: --course <id> (default: apollo)
@@ -66,22 +66,18 @@ PHONE_HEAD = (
 )
 
 
-def course_tabs(active: str, base: str = "", video: bool = False) -> str:
-    """The course's main navigation, the same on the course page, the map, the daily practice and the progress page.
+def course_tabs(active: str, base: str = "") -> str:
+    """The course's main navigation, the same on the course map (the course's own page), the daily practice and the personal area.
     Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen, with icons (engine/mobile.css)."""
     def tab(key, href, icon, label, extra=""):
         cur = ' aria-current="page"' if key == active else ""
         pill = '<i class="tb-pill"></i>' if key == active else ""    # the highlight of the current tab: on phones it slides from tab to tab
         return f'    <a class="tb-btn{extra}" href="{"#" if key == active else base + href}"{cur}>{pill}{ICONS[icon]}<span class="tb-lbl">{label}</span></a>'
-    rows = [tab("path", "index.html", "IC_PATH", "המסלול")]
-    if video:                                                      # the course page links to its own opening video (wide screens only)
-        rows.append('    <a class="tb-btn tb-hide-sm" href="#video">סרטון<span class="tb-x"> הפתיחה</span></a>')
-    rows += [
-        tab("map", "map/index.html", "IC_MAP", '<span class="tb-x">מפת ה</span>קורס', " tb-cmap"),
+    rows = [
+        tab("map", "index.html", "IC_MAP", '<span class="tb-x">מפת ה</span>קורס', " tb-cmap"),
         tab("practice", "practice/index.html", "IC_PRACTICE", 'תרגול<span class="tb-x"> יומי</span>'),
-        tab("me", "me/index.html", "IC_ME", '<span class="tb-long">ההתקדמות שלי</span><span class="tb-short">אני</span>'),
+        tab("me", "me/index.html", "IC_ME", '<span class="tb-x">האזור ה</span>אישי', " tb-cmap"),
     ]
-    rows[-1] = rows[-1].replace('<a class="tb-btn"', '<a class="tb-btn" title="ההתקדמות שלי"', 1)
     return '<nav class="tb-group tb-tabs" aria-label="ניווט ראשי">\n' + "\n".join(rows) + "\n  </nav>"
 
 
@@ -142,7 +138,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     meta.update({"course": course["name"], "course_id": cid, "n": entry["n"]})
     by_slug = {e["slug"]: e for e in course["chapters"]}
     i = built_slugs.index(slug) if slug in built_slugs else -1
-    nav = {"course": {"href": "../index.html", "title": course["name"] + " · כל הפרקים"}}
+    nav = {"course": {"href": f"../index.html#ch-{entry['n']}", "title": course["name"] + " · כל הפרקים"}}
     if i > 0:
         p = by_slug[built_slugs[i - 1]]
         nav["prev"] = {"href": f"../{p['slug']}/index.html", "title": f"פרק {p['n']} · {p['title']}"}
@@ -168,6 +164,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         "TITLE": meta["title"],
         "COURSE": course["name"],
         "COURSE_HREF": "../index.html",
+        "MAP_HREF": f"../index.html#ch-{entry['n']}",        # the course map, open on this chapter
         "KICKER": f"פרק {entry['n']} · ",
         "ROOT": "../../",
         "CSS": read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css"),
@@ -273,7 +270,7 @@ def build_part_exam(course: dict, part: dict, chapters: list, pools: dict) -> di
     }
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
     page = fill(read(CAMPUS / "exam.html"), {
-        "TITLE": x["title"], "COURSE": course["name"], "COURSE_HREF": "../index.html", "ROOT": "../../", "CSS": css,
+        "TITLE": x["title"], "COURSE": course["name"], "COURSE_HREF": "../index.html", "MAP_HREF": f"../index.html#exam-{part['id']}", "ROOT": "../../", "CSS": css,
         "DATA": js_json(data), "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "exam.js"),
     })
     out = SITE / cid / f"exam-{part['id']}"
@@ -336,13 +333,14 @@ def build_course(course: dict, only: str = None):
             if f.suffix.lower() in MEDIA:
                 shutil.copy2(f, out / "videos" / f.name)
     (out / "course-data.js").write_text("window.COURSE = " + js_json(cdata) + ";\n", encoding="utf-8")
-    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
+    # The course's own page is its map: the next step, today's mission, and every chapter, topic and part exam on one line.
+    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "course.css")
     page = fill(read(CAMPUS / "course.html"), {
-        "TITLE": course["name"], "ROOT": "../", "CSS": css, "TABS": course_tabs("path", video=True),
+        "TITLE": course["name"], "ROOT": "../", "CSS": css, "TABS": course_tabs("map"), "DATA": js_json(map_data(course, chapters, maps)),
         "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "review.js") + "\n" + read(CAMPUS / "course.js"),
     })
     (out / "index.html").write_text(page, encoding="utf-8")
-    build_map(course, chapters, maps)
+    old_map_address(course)
     build_practice(course)
     build_me(course, cdata, mes)
     build_riki(course, chapters, ROOT, SITE, fill, read, js_json, ENGINE, CAMPUS)   # site/<course>/riki/ (tools/riki.py)
@@ -361,30 +359,33 @@ def build_practice(course: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
-def build_map(course: dict, chapters: list, maps: dict):
-    """The visual course map: site/<course>/map/index.html. Every chapter, topic and sub-topic, plus a search index of the glossary."""
+def map_data(course: dict, chapters: list, maps: dict) -> dict:
+    """What the course map adds to course-data.js: every topic and sub-topic of every chapter (anchor + one-line summary) and
+    the glossary terms, for the open station and for the search."""
     rows = []
     for c in chapters:
         m = maps.get(c["slug"], {})
-        rows.append({"id": c["id"], "n": c["n"], "slug": c["slug"], "title": c["title"], "guiding_question": c.get("guiding_question", ""),
-                     "book": c.get("book", ""), "built": bool(c.get("built")), "short": m.get("short"),
-                     "topics": m.get("topics", []), "gloss": m.get("gloss", [])})
-    data = {"id": course["id"], "name": course["name"],
-            "parts": [{"id": p["id"], "title": p["title"], "sub": p.get("sub", ""), "chapters": p["chapters"]} for p in course.get("parts", [])],
-            "chapters": rows}
-    css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css") + "\n" + read(CAMPUS / "map.css")
-    page = fill(read(CAMPUS / "map.html"), {
-        "TITLE": course["name"], "ROOT": "../../", "CSS": css, "DATA": js_json(data), "TABS": course_tabs("map", "../"),
-        "ENGINE": read(ENGINE / "campus.js"), "JS": read(CAMPUS / "map.js"),
-    })
+        rows.append({"id": c["id"], "n": c["n"], "short": m.get("short"), "topics": m.get("topics", []), "gloss": m.get("gloss", [])})
+    print(f"  course map: {sum(len(r['topics']) for r in rows)} topics, {sum(len(r['gloss']) for r in rows)} glossary terms")
+    return {"chapters": rows}
+
+
+def old_map_address(course: dict):
+    """Until 2026-12-13 the map was a page of its own at site/<course>/map/. Links to it are out there (bookmarks, messages),
+    so the address stays and forwards to the course page, keeping the part after # (#ch-4 still opens chapter 4)."""
+    page = ('<!DOCTYPE html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>מפת הקורס · ' + course["name"] + '</title>\n'
+            '<meta name="robots" content="noindex">\n<link rel="canonical" href="../index.html">\n'
+            '<script>location.replace("../index.html" + location.search + location.hash);</script>\n'
+            '<noscript><meta http-equiv="refresh" content="0; url=../index.html"></noscript>\n</head>\n'
+            '<body style="background:#040714;color:#f3f0e7;font-family:sans-serif;padding:24px">\n'
+            '<p>מפת הקורס עברה אל <a href="../index.html" style="color:#f4c767">דף הקורס</a>.</p>\n</body>\n</html>\n')
     out = SITE / course["id"] / "map"
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
-    print(f"  course map: {sum(len(r['topics']) for r in rows)} topics, {sum(len(r['gloss']) for r in rows)} glossary terms")
 
 
 def build_me(course: dict, cdata: dict, mes: dict):
-    """The learner's progress page ("ההתקדמות שלי"): site/<course>/me/index.html. It reads the course data (../course-data.js, for the
+    """The learner's personal area ("האזור האישי": progress and account details): site/<course>/me/index.html. It reads the course data (../course-data.js, for the
     daily review engine) plus this page's own data: the units the chapter engine tracks (sub-topics, checks, quizzes, atoms, videos)."""
     rows = []
     for c in cdata["chapters"]:

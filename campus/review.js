@@ -238,7 +238,7 @@
         el('h3', {}, 'המפגש של היום הושלם'),
         el('p', {}, first + ' מתוך ' + total + ' נשלפו נכון בפעם הראשונה' + (up ? ', ו-' + up + (up === 1 ? ' רעיון עלה תחנה.' : ' רעיונות עלו תחנה.') : '.')),
         el('p', { class: 'rs-small' }, (res.miss + res.guess ? 'מה שפספסת או ניחשת יחזור מחר. ' : '') + (tomorrow ? 'מחר מחכים ' + tomorrow + ' רעיונות לחזרה.' : 'מחר יש מפגש חיזוק קצר.') + (st.freezes ? ' יש לך ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') + ' ליום שתפספס.' : '')),
-        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'חזרה למסלול')
+        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'חזרה למפת הקורס')
       ]));
     }
     function endExtra(first) {

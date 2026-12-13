@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="אפולו">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/img/app-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/img/app-icon-180.png">
-<title>ההתקדמות שלי · אפולו</title>
-<meta name="claude:search" content="ההתקדמות שלי בקורס אפולו: אילו נושאים סיימתי, מה כבר קראתי, ציונים במבחנים, רמת ההבנה בכל נושא, חוזק הזיכרון בחזרות, רצף, זמן למידה והישגים. דף בעברית.">
+<title>האזור האישי · אפולו</title>
+<meta name="claude:search" content="האזור האישי בקורס אפולו: הפרטים שלי בקמפוס וההתקדמות שלי, אילו נושאים סיימתי, מה כבר קראתי, ציונים במבחנים, רמת ההבנה בכל נושא, חוזק הזיכרון בחזרות, רצף, זמן למידה והישגים. דף בעברית.">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <script>
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
@@ -617,12 +617,12 @@ body.toc-open .toc-tab{display:none}
 .view-btn:focus-visible{outline:2px solid var(--star);outline-offset:1px}
 .view-stage:not(.view-3d) .view-hint{display:none}
 
-/* Campus home page and course page. Tokens come from engine/tokens.css. */
+/* Shared by the campus pages (course map, practice, personal area, exam, Riki, the in-person system). Tokens come from engine/tokens.css.
+   The course map itself is styled in campus/course.css. */
 .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 120px}
 .page-title{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,7vw,64px);line-height:1;margin:6px 0 22px}
-.saved-note{font-size:13px;color:var(--muted);white-space:nowrap}
 .tb-spacer{flex:1}
-@media (max-width:720px){.saved-note{display:none}.brand b{display:none}}
+@media (max-width:720px){.brand b{display:none}}
 /* ---------- welcome gate ---------- */
 .gate{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;background:var(--sky);overflow:hidden}
 .gate.open{display:flex}
@@ -674,28 +674,13 @@ body.toc-open .toc-tab{display:none}
 .hero-add{color:var(--star);font-weight:700;font-size:15px}
 .hero h1{font-family:var(--f-display);font-weight:700;font-size:clamp(56px,9vw,96px);line-height:.9;margin:0}
 .hero-goal{font-size:16px;color:var(--ink-2);max-width:52ch;margin:0}
-.hero-prog{display:flex;align-items:center;gap:12px;max-width:420px}
 .bar{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--star-deep),var(--star))}
-.hero-prog span{font-size:14px;color:var(--ink-2);white-space:nowrap}.hero-prog b{color:var(--text)}
-.hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px}
-.hero-stats div{display:grid}
-.hero-stats b{font-family:var(--f-gauge);font-size:34px;font-weight:700;line-height:1}
-.hero-stats span{font-size:13px;color:var(--muted)}
-/* ---------- resume + today ---------- */
-.resume-c{position:relative;display:flex;align-items:center;gap:16px;padding:14px 22px 14px 16px;text-decoration:none;color:var(--text);margin-bottom:18px;overflow:hidden;transition:box-shadow .28s}
-.resume-c::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--star)}
-.resume-c:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.4),0 20px 50px -30px var(--shadow)}
-.resume-c .rc-t{flex:1;min-width:0}
-.resume-c small{display:block;color:var(--star);font-weight:700;font-size:14px}
-.resume-c .rc-l{font-size:17px}.resume-c .rc-l span{color:var(--ink-2)}
+/* ---------- today: streak, week, mission; video controls (course map, practice page) ---------- */
 .rc-go{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-star);background:linear-gradient(180deg,var(--star-hot) -45%,var(--star) 50%,var(--star-deep) 170%);box-shadow:0 10px 26px -8px rgba(244,199,103,.7);font-size:18px}
-.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-bottom:26px}
-@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:360px){.week{gap:4px}.week span{width:30px}}
 .today{padding:18px 20px}
-.today h3,.cv h3{margin:0 0 8px;font-size:15px;color:var(--star);letter-spacing:.04em}
-.streak-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.today h3{margin:0 0 8px;font-size:15px;color:var(--star);letter-spacing:.04em}
 .flame{font-family:var(--f-gauge);font-size:54px;line-height:1;font-weight:700;color:var(--b)}
 .flame small{font-family:var(--f-ui);font-size:14px;color:var(--muted);font-weight:400;margin-inline-start:6px}
 .week{display:flex;gap:6px;margin-inline-start:auto}
@@ -706,15 +691,11 @@ body.toc-open .toc-tab{display:none}
 .mission{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .mission p{flex:1 1 240px;margin:0;font-size:16px}
 .mission p small{display:block;color:var(--muted);font-size:14px}
-.cv{padding:18px 20px}
-.cv video{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:16/9}
-.vwrap{position:relative}
 .vplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;border:0;border-radius:50%;cursor:pointer;background:var(--star);box-shadow:0 0 0 10px rgba(244,199,103,.18),0 0 50px rgba(244,199,103,.55);transition:transform .25s var(--spring)}
 .vplay:hover{transform:scale(1.08)}
 .vplay span{display:block;width:0;height:0;margin:0 auto;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent var(--on-star);transform:translateX(4px)}
 .vplay[hidden]{display:none}
 .vfail{margin:10px 0 0;color:var(--bad);font-size:14px}.vfail a{color:var(--star)}
-.vlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--muted)}.vlink:hover{color:var(--star)}
 .vbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px}
 .vlang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--hair-2);border-radius:999px;background:var(--sky-sunk)}
 .vlang button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:5px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
@@ -722,23 +703,7 @@ body.toc-open .toc-tab{display:none}
 .vlang button[aria-pressed="true"]{background:var(--star);color:var(--on-star)}
 .vlang button:focus-visible{outline:2px solid var(--star);outline-offset:2px}
 .vnote{color:var(--muted);font-size:12px}
-.cv .ph{border:1px dashed var(--hair-2);border-radius:12px;padding:34px 20px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
-/* ---------- path of chapters ---------- */
-.part-h{display:flex;align-items:baseline;gap:12px;margin:26px 0 10px}
-.part-h h2{font-family:var(--f-display);font-size:34px;line-height:1;margin:0}
-.part-h span{color:var(--muted);font-size:14px}
-.stations{position:relative;display:grid;gap:8px}
-.stations::before{content:"";position:absolute;inset-block:26px;inset-inline-start:30px;width:2px;background:linear-gradient(180deg,rgba(244,199,103,.5),rgba(244,199,103,.08))}
-.st{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px 12px 16px;border-radius:var(--r-lg);background:linear-gradient(180deg,rgba(18,25,44,.92),rgba(11,18,35,.92));box-shadow:inset 0 0 0 1px var(--hair);text-decoration:none;color:var(--text)}
-a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
-.st.cur{background:linear-gradient(180deg,rgba(58,46,22,.85),rgba(34,28,18,.9));box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.7)}
-.st.soon{opacity:.6}
-.st-n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-gauge);font-size:24px;font-weight:700;background:var(--sky-sunk);box-shadow:inset 0 0 0 2px rgba(244,199,103,.55);color:var(--star-hot);z-index:1}
-.st.done .st-n{background:var(--ok);color:#03130b;box-shadow:none}
-.st-t b{display:block;font-size:19px;line-height:1.3}
-.st-t span{display:block;color:var(--ink-2);font-size:15px}
-.st-t small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.st-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+/* ---------- chips shared by the course map and the practice page ---------- */
 .medal{font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px}
 .medal.bronze{background:rgba(221,146,49,.2);color:#e8a35a}.medal.silver{background:rgba(182,190,204,.2);color:#d5dbe6}.medal.gold{background:rgba(244,199,103,.22);color:var(--star-hot)}
 .mini{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
@@ -749,14 +714,9 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .mini .mem{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-inline-start:auto}
 .mini .mem .bar{width:70px;flex:none;height:5px}
 .mini .mem .bar i{padding:0;box-shadow:none;border-radius:6px;background:linear-gradient(90deg,var(--flare),var(--ok))}
-.soon-row{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:var(--r-lg);border:1.5px dashed var(--hair-2);color:var(--ink-2);margin-top:26px}
-.soon-row b{display:block;color:var(--text)}.soon-row small{color:var(--star);font-weight:700}
-.soon-row .av{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--panel-3);font-family:var(--f-display);font-size:26px;color:var(--star-hot);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.5)}
 .demo-row{max-width:1180px}
 .modal-card .sess-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:14px}
-/* ---------- part exams: the station on the course map and the exam page ---------- */
-.st.exam-st{background:linear-gradient(180deg,rgba(40,34,20,.9),rgba(20,20,26,.92));box-shadow:inset 0 0 0 1px rgba(244,199,103,.4)}
-.st.exam-st .st-n{border-radius:12px;font-family:var(--f-ui);font-size:20px}
+/* ---------- part exams: the exam page ---------- */
 .exam-page{max-width:860px}
 .exam-title{font-family:var(--f-display);font-size:clamp(38px,7vw,58px);line-height:1;margin:4px 0 6px}
 .exam-sub{color:var(--ink-2);margin:0 0 6px}
@@ -775,7 +735,7 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .exam-prog{color:var(--muted);font-size:14px}
 .part-exam .q-kicker{color:var(--muted)}
 .part-exam table.breakdown a{color:inherit}
-@media (max-width:600px){.part-exam .exam-facts{gap:18px}.part-exam .exam-facts b{font-size:28px}.st.exam-st{grid-template-columns:44px minmax(0,1fr)}.st.exam-st .st-side{grid-column:2;align-items:flex-start}}
+@media (max-width:600px){.part-exam .exam-facts{gap:18px}.part-exam .exam-facts b{font-size:28px}}
 /* ---------- footer: build note + staff links ---------- */
 .site-foot{max-width:1180px;margin:-80px auto 0;padding:18px 20px 40px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;border-top:1px solid var(--hair)}
 .site-foot nav{display:flex;gap:18px;flex-wrap:wrap}
@@ -848,13 +808,7 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 @media (max-width:480px){.topbar{padding:8px 10px;gap:8px}.brand{gap:7px}.brand img{height:28px}.brand i{height:20px}.tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}.tb-btn .tb-x{display:none}}
 
 /* ---------- daily practice entries: course page card + system home (2026-12-09) ---------- */
-/* room in the course page top bar for the practice link: the opening video is a card on the same page anyway */
-@media (max-width:900px){.saved-note{display:none}}
 @media (max-width:900px){.tb-group .tb-hide-sm{display:none}}
-.today .today-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 8px}
-.today .today-h h3{margin:0}
-.today-more{font-size:14px;color:var(--ice);text-decoration:none}
-.today-more:hover{color:var(--star-hot)}
 .gate-practice{display:flex;align-items:center;gap:12px;width:100%;max-width:400px;padding:10px 16px;border-radius:16px;text-decoration:none;color:var(--text);text-align:start;background:rgba(255,147,92,.08);box-shadow:inset 0 0 0 1px rgba(255,147,92,.45);transition:box-shadow .2s,background .2s}
 .gate-practice:hover{background:rgba(255,147,92,.15);box-shadow:inset 0 0 0 1px rgba(255,147,92,.85)}
 .gp-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--b);background:rgba(255,147,92,.14)}
@@ -871,9 +825,6 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .pg-ring{flex:none;width:52px;height:52px;margin-inline:6px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(255,255,255,.1) 0)}
 .pg-ring b{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-family:var(--f-gauge);font-size:15px;line-height:1}
 [data-theme="light"] .pg-ring{background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(24,30,58,.1) 0)}
-/* the progress link in the top bars: "ההתקדמות שלי", "אני" on phones (the name of that screen in the original campus) */
-.tb-short{display:none}
-@media (max-width:980px){.tb-btn .tb-long{display:none}.tb-btn .tb-short{display:inline}}
 @media (max-width:340px){.topbar .brand img+i,.topbar .brand i+img{display:none}}
 .gate-me{background:rgba(244,199,103,.07);box-shadow:inset 0 0 0 1px rgba(244,199,103,.4)}
 .gate-me:hover{background:rgba(244,199,103,.14);box-shadow:inset 0 0 0 1px rgba(244,199,103,.8)}
@@ -892,10 +843,18 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .gate-acct{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2)}
 .gate-acct:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(244,199,103,.6)}
 .gate-acct .gp-ic{color:var(--text);background:rgba(255,255,255,.1)}
+.gate-practice[hidden],.gate-campus[hidden]{display:none}
+/* course staff: their entries carry the gold of the page, so they read as "yours to run" before the learner entries */
+.gate-cmd{background:rgba(244,199,103,.1);box-shadow:inset 0 0 0 1px rgba(244,199,103,.6)}
+.gate-cmd:hover{background:rgba(244,199,103,.18);box-shadow:inset 0 0 0 1px rgba(244,199,103,.95)}
+.gate-cmd .gp-ic{color:var(--on-star);background:var(--star)}
+/* the account button's place on the entrance, which has no top bar: the corner where every other page keeps it */
+.gate>.gate-top{position:absolute;inset-block-start:max(14px,env(safe-area-inset-top,0px));inset-inline-end:max(16px,env(safe-area-inset-left,0px));z-index:2}
+.gate.open>.gate-top{animation-delay:.5s}
 .gate-staff{font-size:14px;color:var(--ink-2);border-bottom-color:rgba(255,255,255,.2)}
 .gate.open>.gate-staff{animation-delay:.78s}
 
-/* ---------- progress page ("ההתקדמות שלי", campus/me.js) ----------
+/* ---------- the personal area ("האזור האישי", campus/me.js): my progress and my details ----------
    Understanding levels use one gold ordinal ramp (validated: monotone lightness, visible steps, the dimmest step clears 2:1
    against the card surface). Dark mode: dim -> bright. Light mode: its own steps, light -> dark. */
 .me-page{--lv0:var(--sky-sunk);--lv1:#7d5a1f;--lv2:#a8782b;--lv3:#d39a3a;--lv4:#f4c767;--lv5:#ffe7a8;
@@ -917,6 +876,13 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .me-id-t{min-width:0}
 .eyebrow{margin:0;color:var(--star);font-size:14px;font-weight:700;line-height:1.4}
 .me-id h1{font-family:var(--f-display);font-size:60px;line-height:.95;margin:2px 0 8px}
+.me-who{margin:0 0 6px;color:var(--ink-2);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.me-who:empty{display:none}
+.me-who .sep{font-style:normal}
+.me-who b{color:var(--text)}
+.me-who a{color:var(--star);font-weight:700;text-decoration:none}
+.me-who a:hover{text-decoration:underline}
+.ava.ini{font-family:var(--f-ui);font-weight:800;font-size:27px;letter-spacing:.01em;color:var(--star-hot)}
 .me-lead{margin:0;color:var(--ink-2);font-size:16px;line-height:1.6;max-width:58ch}
 .ring{--p:0;grid-column:2;grid-row:1 / span 2;width:156px;height:156px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(255,255,255,.09) 0)}
 .ring .rl{width:126px;height:126px;border-radius:50%;display:grid;place-content:center;justify-items:center;text-align:center;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair)}
@@ -1135,6 +1101,45 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 .patch b{font-size:14px;line-height:1.35}.patch small{font-size:12px;color:var(--muted)}
 .patch.got small{color:var(--star);font-weight:700}
 
+/* my details (the campus account): shown here, edited on the account page */
+.me-acct{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:22px 24px}
+.ma-t{flex:1 1 340px;min-width:0}
+.ma-t b{font-size:18px;line-height:1.4}
+.ma-t p{margin:4px 0 0;color:var(--ink-2);font-size:15px;line-height:1.6;max-width:66ch}
+.ma-wait{margin:0;color:var(--muted);font-size:15px}
+.ma-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.me-acct.full{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:20px 40px}
+.me-acct.full>.ma-id,.me-acct.full>.ma-acts,.me-acct.full>.ma-note{grid-column:1 / -1}
+.ma-id{display:flex;align-items:center;gap:14px;min-width:0}
+.ma-ava{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:var(--star-hot);background:radial-gradient(circle at 50% 38%,#2b3150,#0c1125);box-shadow:inset 0 0 0 1.5px rgba(244,199,103,.55)}
+.ma-n{display:grid;gap:1px;min-width:0}
+.ma-n b{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.ma-n bdi{color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.ma-kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);font-size:15.5px}
+.ma-kv dt,.ma-kv dd{margin:0;padding:10px 0;box-shadow:inset 0 -1px 0 var(--hair);line-height:1.45}
+.ma-kv dt{color:var(--muted);font-size:14px;padding-inline-end:22px;white-space:nowrap}
+.ma-kv dd{font-weight:600;overflow-wrap:anywhere}
+.ma-kv dt:nth-last-of-type(1),.ma-kv dd:nth-last-of-type(1){box-shadow:none}
+.ma-in{min-width:0}
+.ma-in small{display:block;color:var(--muted);font-size:14px;padding:10px 0 4px}
+.ma-in ul{list-style:none;margin:0;padding:0;display:grid}
+.ma-in li{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:9px 0;box-shadow:inset 0 -1px 0 var(--hair);font-size:15.5px;font-weight:600}
+.ma-in li:last-child{box-shadow:none}
+.ma-in li>span{min-width:0;overflow-wrap:anywhere}
+.ma-chip{flex:none;font-style:normal;font-size:13px;font-weight:700;line-height:1.3;padding:3px 10px;border-radius:999px;color:var(--ink-2);background:color-mix(in srgb,var(--muted) 16%,transparent)}
+.ma-chip.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ma-chip.gold{color:var(--star);background:color-mix(in srgb,var(--star) 15%,transparent)}
+.ma-chip.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.ma-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:80ch}
+.ma-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ma-note a:hover{color:var(--text)}
+@media (max-width:720px){
+  .me-who{font-size:14px;display:grid;gap:1px;justify-items:start}.me-who .sep{display:none}
+  .me-acct{padding:18px 16px}
+  .me-acct.full{grid-template-columns:minmax(0,1fr);gap:14px}
+  .ma-acts .btn{flex:1 1 auto;justify-content:center}
+}
+
 /* how it is measured, footer */
 .me-how{padding:4px 18px;margin-top:6px}
 .me-how summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15.5px}
@@ -1166,6 +1171,8 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 /* light mode */
 [data-theme="light"] .ava{background:radial-gradient(circle at 50% 38%,#fffaf0,#efe2c4);box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.45),0 10px 30px -12px rgba(154,98,0,.45)}
 [data-theme="light"] .ava svg{fill:var(--star)}
+[data-theme="light"] .ava.ini{color:var(--star-hot)}
+[data-theme="light"] .ma-ava{color:var(--star-hot);background:radial-gradient(circle at 50% 38%,#fffaf0,#efe2c4);box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.45)}
 [data-theme="light"] .me-hero::before{background:radial-gradient(55% 130% at 100% 0%,rgba(250,214,140,.28),transparent 62%),radial-gradient(45% 110% at 0% 100%,rgba(160,200,230,.22),transparent 60%)}
 [data-theme="light"] .ring{background:conic-gradient(var(--star) calc(var(--p) * 1%),rgba(24,30,58,.1) 0)}
 [data-theme="light"] .me-next{background:rgba(154,98,0,.06);box-shadow:inset 0 0 0 1px rgba(154,98,0,.28)}
@@ -1233,43 +1240,40 @@ a.st:hover{box-shadow:inset 0 0 0 1px rgba(244,199,103,.45)}
 
 /* course page */
 [data-theme="light"] .bar{background:rgba(24,30,58,.1)}
-[data-theme="light"] .st{background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
-[data-theme="light"] a.st:hover{box-shadow:inset 0 0 0 1px rgba(154,98,0,.5)}
-[data-theme="light"] .st.cur{background:linear-gradient(180deg,#fff6df,#fbecc8);box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.75)}
-[data-theme="light"] .st.exam-st{background:linear-gradient(180deg,#fdf7ea,#f5eedd);box-shadow:inset 0 0 0 1px rgba(154,98,0,.4)}
-[data-theme="light"] .st-n{background:#fff;box-shadow:inset 0 0 0 2px rgba(194,122,18,.6)}
-[data-theme="light"] .st.done .st-n{color:#fff}
-[data-theme="light"] .stations::before{background:linear-gradient(180deg,rgba(194,122,18,.55),rgba(194,122,18,.1))}
 [data-theme="light"] .medal.bronze{background:rgba(180,100,20,.14);color:#94520c}[data-theme="light"] .medal.silver{background:rgba(90,100,120,.14);color:#4a5468}[data-theme="light"] .medal.gold{background:rgba(194,122,18,.18)}
 [data-theme="light"] .mini i.done{box-shadow:inset 0 0 0 1px rgba(27,128,73,.55)}
-[data-theme="light"] .soon-row .av{box-shadow:inset 0 0 0 1.5px rgba(154,98,0,.45)}
 [data-theme="light"] .week span.on{background:rgba(194,82,26,.12)}
 [data-theme="light"] .rs-kind{background:rgba(26,111,163,.12)}[data-theme="light"] .rs-kind.s2{background:rgba(15,122,95,.12)}
 [data-theme="light"] .rs-kind.s3{background:rgba(112,70,196,.12)}[data-theme="light"] .rs-kind.s4{background:rgba(154,98,0,.12)}
-[data-theme="light"] .map-entry:hover,[data-theme="light"] .resume-c:hover,[data-theme="light"] .ccard:hover{box-shadow:inset 0 0 0 1px rgba(154,98,0,.45),0 20px 50px -30px var(--shadow)}
+[data-theme="light"] .map-entry:hover,[data-theme="light"] .ccard:hover{box-shadow:inset 0 0 0 1px rgba(154,98,0,.45),0 20px 50px -30px var(--shadow)}
 [data-theme="light"] .me-dots::before{border-top-color:rgba(154,98,0,.45)}
 [data-theme="light"] .me-dots i{background:#e0a235;box-shadow:0 0 8px rgba(194,122,18,.5)}
 
-/* course map page */
-[data-theme="light"] .mp-search input{background:#fff;box-shadow:inset 0 0 0 1px var(--hair-2),0 18px 40px -30px rgba(40,44,70,.4)}
-[data-theme="light"] .mp-search input:focus{box-shadow:inset 0 0 0 1.5px var(--star),0 18px 40px -24px rgba(154,98,0,.4)}
+/* the course page, which is the course map (campus/course.css). Its hero keeps the night sky, so its bar keeps the night track */
+[data-theme="light"] .hero .bar{background:rgba(255,255,255,.14)}
+[data-theme="light"] .cm-video:hover,[data-theme="light"] .md-xc:hover{box-shadow:inset 0 0 0 1px rgba(154,98,0,.45),0 20px 50px -30px var(--shadow)}
+[data-theme="light"] .cm-video .cv-play{background:#f0bb4f;box-shadow:0 0 0 5px rgba(240,187,79,.3),0 0 20px rgba(194,122,18,.4)}
+[data-theme="light"] .cm-video .cv-play::after{border-left-color:#231500}
+[data-theme="light"] .mp-search input{background:#fff;box-shadow:inset 0 0 0 1px var(--hair-2)}
+[data-theme="light"] .mp-search input:focus{box-shadow:inset 0 0 0 1.5px var(--star),0 14px 40px -24px rgba(154,98,0,.4)}
 [data-theme="light"] .mp-res{background:rgba(255,255,255,.99);box-shadow:inset 0 0 0 1px var(--hair-2),0 40px 80px -30px rgba(40,44,70,.4)}
 [data-theme="light"] .k-c{background:rgba(154,98,0,.12)}[data-theme="light"] .k-t{background:rgba(26,111,163,.12)}
 [data-theme="light"] .k-s{background:rgba(15,122,95,.12)}[data-theme="light"] .k-g{background:rgba(112,70,196,.12)}
 [data-theme="light"] .mp-hit mark{background:rgba(240,187,79,.4)}
-[data-theme="light"] .mp-cont{background:linear-gradient(180deg,#fffaf0,#f7f0df);box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.55)}
-[data-theme="light"] .mp-route{background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
+[data-theme="light"] .mp-route{--ring:rgba(24,30,58,.13);background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
 [data-theme="light"] .mp-st.done .st-dot{color:#fff}
 [data-theme="light"] .mp-st.soon .st-dot{background:var(--bg);color:#8a8578;border-color:#c9c0ae}
-[data-theme="light"] .mp-st.here .st-dot{box-shadow:0 0 0 3px #e0a235,0 0 16px rgba(194,122,18,.45)}
-[data-theme="light"] .mp-st.here.open .st-dot{background:#fff3d6;color:#7a4a00}
+[data-theme="light"] .mp-st.here .st-dot{box-shadow:0 0 0 3px #fff,0 0 0 5.5px #e0a235,0 0 16px rgba(194,122,18,.45)}
+[data-theme="light"] .mp-st.xm.due .st-dot{background:#e0a235;color:#231500;box-shadow:0 0 0 3px rgba(224,162,53,.28),0 0 16px rgba(194,122,18,.45)}
 [data-theme="light"] .st-here{background:#e0a235;color:#231500}
 [data-theme="light"] .mp-st.sel{background:rgba(194,122,18,.08)}
 [data-theme="light"] .mp-detail{background:#fff;box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.4),0 1px 2px rgba(40,44,70,.05)}
-[data-theme="light"] .md-tp{background:var(--bg2)}
+[data-theme="light"] .mp-detail.notch::after{background:#fff;box-shadow:inset 1.5px 1.5px 0 rgba(194,122,18,.5)}
+[data-theme="light"] .md-tp,[data-theme="light"] .md-xc{background:var(--bg2)}
 [data-theme="light"] .md-tp.cur{background:#fff8e8;box-shadow:inset 0 0 0 1.5px rgba(194,122,18,.7)}
-[data-theme="light"] .md-tp.done .tp-n{color:#fff}
+[data-theme="light"] .md-tp.done .tp-n,[data-theme="light"] .md-xc.done .tp-n{color:#fff}
 [data-theme="light"] .md-subs li.here a{background:rgba(154,98,0,.1)}
+@media (max-width:1000px){[data-theme="light"] .mp-st.sel{background:transparent}[data-theme="light"] .mp-detail{box-shadow:inset 0 0 0 1px var(--hair-2)}}
 @media print{[data-theme="light"] body::before{display:none}}
 [data-theme="light"] .toc-tab{box-shadow:inset 0 0 0 1px var(--hair-2),0 6px 18px rgba(40,44,70,.14)}
 [data-theme="light"] .toc-tab:hover{box-shadow:inset 0 0 0 1.5px var(--star),0 6px 18px rgba(40,44,70,.14)}
@@ -1318,7 +1322,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   details.deep summary{padding:6px 0}
   /* small links and round buttons get a finger's worth of room (about 44px), without moving what is around them */
   .topbar .brand{padding-block:8px;margin-block:-8px}
-  .today-more,.vlink,.gate-alt,.gate-campus,.ln,.sc-demo{display:inline-flex;align-items:center;min-height:40px}
+  .gate-alt,.gate-campus,.ln,.sc-demo{display:inline-flex;align-items:center;min-height:40px}
   .gate-alt,.gate-campus{border-bottom:0;text-decoration:underline;text-decoration-color:rgba(160,211,238,.4);text-underline-offset:5px}
   .sc-arrow{width:44px;height:44px}
   .lg{min-height:38px;padding:6px 14px 6px 12px}
@@ -1337,20 +1341,20 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .ctl input[type=range]:focus-visible{outline:none}
   .ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--star-hot),0 3px 10px rgba(0,0,0,.5)}
   /* a press answers on the way down (fast, no waiting for the finger to lift) and springs back on release (soft spring) */
-  .btn,.tb-btn,.sim-btn,.chip,.q-opt,.view-btn,.panel-x,.tb-theme,.vlang button,.rs-idk,.sc-arrow,.lg,.toc-map,
-  a.st,.st[href],.riki-cta,.chapter-nav a,.gate-go,.cv,.today a.btn{
+  .btn,.tb-btn,.sim-btn,.chip,.q-opt,.view-btn,.panel-x,.tb-theme,.vlang button,.rs-idk,.sc-arrow,.lg,
+  .riki-cta,.chapter-nav a,.gate-go,.today a.btn{
     transition:scale .5s cubic-bezier(.3,1.3,.5,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s;
     transition:scale .55s linear(0,.081,.258,.46,.644,.793,.901,.972,1.013,1.033,1.038,1.036,1.029,1.021,1.014,1.008,1.004,1.001,1,.999,1),background-color .2s,color .2s,box-shadow .2s,opacity .2s}
   .btn:active,.today a.btn:active,.tb-btn:active,.sim-btn:active,.chip:active,.view-btn:active,.vlang button:active,.rs-idk:active,.sc-arrow:active,.lg:active{scale:.955;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
   .panel-x:active,.tb-theme:active{scale:.9;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
-  .q-opt:not(:disabled):active,.toc-map:active,a.st:active,.st[href]:active,.riki-cta:active,.chapter-nav a:active,.gate-go:active{scale:.975;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
+  .q-opt:not(:disabled):active,.riki-cta:active,.chapter-nav a:active,.gate-go:active{scale:.975;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
   .btn:disabled,.sim-btn:disabled{scale:1}
   /* the thumb swells a little under the finger */
   .ctl input[type=range]::-webkit-slider-thumb{transition:transform .25s cubic-bezier(.32,.72,0,1)}
   .ctl input[type=range]:active::-webkit-slider-thumb{transform:scale(1.16)}
   /* small text links get a larger place to press, without moving anything */
-  .today-more,.vlink,.gate-alt,.gate-campus,.gl-links a,.site-foot a{position:relative}
-  .today-more::after,.vlink::after,.gate-alt::after,.gate-campus::after,.gl-links a::after,.site-foot a::after{content:"";position:absolute;inset:-11px -8px}
+  .gate-alt,.gate-campus,.gl-links a,.site-foot a{position:relative}
+  .gate-alt::after,.gate-campus::after,.gl-links a::after,.site-foot a::after{content:"";position:absolute;inset:-11px -8px}
 }
 
 /* ---------- a phone-width page ---------- */
@@ -1385,7 +1389,6 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .crumbs{display:block;flex:1;min-width:0;font-size:0}
   .crumbs a{display:none}
   .crumbs strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:var(--text)}
-  .saved-note{display:none}
   .tb-theme{width:40px;height:40px;margin-inline-start:auto}
   /* a top bar that keeps its links (exam, Riki, schedule): one compact group */
   .tb-group:not(.tb-tabs){padding:3px;gap:2px}
@@ -1483,8 +1486,6 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .gl-tools input{font-size:16px;padding:10px 12px;min-height:44px}
   .gl-entry{padding:12px 14px}
   .toc-tab{display:none}
-  .toc-map.tb-only-m{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:11px 12px;border-radius:12px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);text-decoration:none;font-size:15px;font-weight:600}
-  .toc-map .tb-ic{display:block;width:20px;height:20px;color:var(--star);flex:none}
   .map-tree ul{padding-inline-start:14px}
   .node{margin:1px 0}
   .node a{padding:9px 10px;font-size:16px;line-height:1.4}
@@ -1509,11 +1510,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   /* ---------- course page, map, practice, progress ---------- */
   .page-title{font-size:44px}
   .hero{padding:22px 18px 32px;min-height:0;border-radius:22px}
-  .part-h{flex-wrap:wrap;gap:2px 12px;margin:30px 0 12px}
-  .part-h h2{font-size:32px}
-  .st{padding:12px 14px;gap:12px}
-  .st-t b{font-size:17.5px}
-  .today,.cv{padding:16px}
+  .today{padding:16px}
   .me-t b{font-size:25px}
 
   /* ---------- the course system's entrance ---------- */
@@ -1624,10 +1621,9 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   <a class="tb-title" href="../index.html">אפולו</a>
   <span class="tb-spacer"></span>
   <nav class="tb-group tb-tabs" aria-label="ניווט ראשי">
-    <a class="tb-btn" href="../index.html"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c4 0 3-6 7-6s3-6 7-6"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="7" r="2.2"/></svg><span class="tb-lbl">המסלול</span></a>
-    <a class="tb-btn tb-cmap" href="../map/index.html"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span class="tb-lbl"><span class="tb-x">מפת ה</span>קורס</span></a>
+    <a class="tb-btn tb-cmap" href="../index.html"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span class="tb-lbl"><span class="tb-x">מפת ה</span>קורס</span></a>
     <a class="tb-btn" href="../practice/index.html"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="tb-lbl">תרגול<span class="tb-x"> יומי</span></span></a>
-    <a class="tb-btn" title="ההתקדמות שלי" href="#" aria-current="page"><i class="tb-pill"></i><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span class="tb-lbl"><span class="tb-long">ההתקדמות שלי</span><span class="tb-short">אני</span></span></a>
+    <a class="tb-btn tb-cmap" href="#" aria-current="page"><i class="tb-pill"></i><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span class="tb-lbl"><span class="tb-x">האזור ה</span>אישי</span></a>
   </nav>
 </header>
 <main class="wrap me" id="me"></main>
@@ -2432,12 +2428,12 @@ window.Campus = (function () {
     fontsThenRedraw();
     if (location.hash.length > 1) setTimeout(function () { goTo(decodeURIComponent(location.hash.slice(1))); }, 300);
   }
-  /* Links to the course page and to the neighbouring chapters; the site build fills meta.nav. */
+  /* Links to the course map (open on this chapter) and to the neighbouring chapters; the site build fills meta.nav. */
   function wireNav() {
     var nav = (DATA.meta && DATA.meta.nav) || {}, art = $('#article'); if (!art || !(nav.prev || nav.next || nav.course)) return;
     var box = el('nav', { class: 'chapter-nav', 'aria-label': 'ניווט בין פרקים' });
     if (nav.prev) box.appendChild(el('a', { href: nav.prev.href, class: 'prev' }, [el('small', {}, 'הפרק הקודם'), nav.prev.title]));
-    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'המסלול'), nav.course.title]));
+    if (nav.course) box.appendChild(el('a', { href: nav.course.href }, [el('small', {}, 'מפת הקורס'), nav.course.title]));
     if (nav.next) box.appendChild(el('a', { href: nav.next.href, class: 'next' }, [el('small', {}, 'הפרק הבא'), nav.next.title]));
     art.appendChild(box);
   }
@@ -2712,7 +2708,7 @@ window.Campus = (function () {
         el('h3', {}, 'המפגש של היום הושלם'),
         el('p', {}, first + ' מתוך ' + total + ' נשלפו נכון בפעם הראשונה' + (up ? ', ו-' + up + (up === 1 ? ' רעיון עלה תחנה.' : ' רעיונות עלו תחנה.') : '.')),
         el('p', { class: 'rs-small' }, (res.miss + res.guess ? 'מה שפספסת או ניחשת יחזור מחר. ' : '') + (tomorrow ? 'מחר מחכים ' + tomorrow + ' רעיונות לחזרה.' : 'מחר יש מפגש חיזוק קצר.') + (st.freezes ? ' יש לך ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') + ' ליום שתפספס.' : '')),
-        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'חזרה למסלול')
+        el('button', { class: 'btn', type: 'button', onclick: close }, opts.back || 'חזרה למפת הקורס')
       ]));
     }
     function endExtra(first) {
@@ -2735,7 +2731,8 @@ window.Campus = (function () {
     STATIONS: STATIONS, TARGET: TARGET, atomCount: function () { return Object.keys(ATOM).length; }, atomsOf: function (cid) { return Object.keys(ATOM).filter(function (a) { return ATOM[a].c.id === cid; }); } };
 })();
 
-/* Progress page ("ההתקדמות שלי"): everything the learner has done in the course, read from the keys the chapter engine,
+/* The personal area ("האזור האישי", until 2026-12-13 "ההתקדמות שלי"): who I am in the campus (my details, from the campus
+   account, campus/auth.js) and everything I have done in the course, read from the keys the chapter engine,
    the exams and the daily review write in this browser (see "learner tracking" in engine/campus.js). Nothing here is written
    except the review engine's own sync, which opens the ideas of newly passed topics exactly as the course page does.
    The same keys go to the backend as they are once sync exists, so the commander dashboard can show the same picture.
@@ -2918,7 +2915,7 @@ window.Campus = (function () {
     if (nx) return { k: nx.lvl ? 'המשך' : 'התחלה', t: nx.lvl ? 'הנושא הבא שלך' : 'להתחיל ללמוד', d: 'פרק ' + nx.c.n + ' · נושא ' + (nx.i + 1) + ': ' + nx.t.title, href: href(nx.c, nx.t.anchor), b: nx.lvl ? 'להמשיך' : 'להתחיל' };
     var openEx = BUILT.filter(function (s) { return !s.passed; })[0];
     if (openEx) return { k: 'מבחן', t: 'המבחן המסכם של פרק ' + openEx.c.n, d: 'עברת את כל הנושאים בפרק. המבחן המסכם סוגר אותו.', href: href(openEx.c), b: 'לפרק' };
-    return { k: 'מצוין', t: 'עברת את כל מה שעלה עד עכשיו', d: 'החזרות היומיות ישמרו את החומר טרי עד שהפרקים הבאים יעלו.', href: '../index.html', b: 'למסלול' };
+    return { k: 'מצוין', t: 'עברת את כל מה שעלה עד עכשיו', d: 'החזרות היומיות ישמרו את החומר טרי עד שהפרקים הבאים יעלו.', href: '../index.html', b: 'למפת הקורס' };
   }
 
   /* ---------- what to strengthen ---------- */
@@ -2997,8 +2994,9 @@ window.Campus = (function () {
       : 'כאן רואים הכול: מה כבר קראת, אילו נושאים סיימת, הציונים במבחנים, ועד כמה החומר יושב טוב. הכול מתמלא תוך כדי לימוד.';
     root.appendChild(el('section', { class: 'me-hero card' }, [
       el('div', { class: 'me-id' }, [
-        el('div', { class: 'ava', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 32"><path d="M16 3 L17.4 14.6 L29 16 L17.4 17.4 L16 29 L14.6 17.4 L3 16 L14.6 14.6 Z"/></svg>' }),
-        el('div', { class: 'me-id-t' }, [el('p', { class: 'eyebrow' }, M.name), el('h1', {}, VIEW ? 'ההתקדמות של ' + (VIEW.name || 'החניך') : 'ההתקדמות שלי'), el('p', { class: 'me-lead' }, lead)])
+        (avaNode = el('div', { class: 'ava', 'aria-hidden': 'true', html: STAR })),
+        el('div', { class: 'me-id-t' }, [el('p', { class: 'eyebrow' }, M.name), el('h1', {}, VIEW ? 'ההתקדמות של ' + (VIEW.name || 'החניך') : 'האזור האישי'),
+          VIEW ? null : (whoNode = el('p', { class: 'me-who' })), el('p', { class: 'me-lead' }, lead)])
       ]),
       el('div', { class: 'ring', style: '--p:' + (nTopics ? nPassed / nTopics * 100 : 0), role: 'img', 'aria-label': nPassed + ' מתוך ' + nTopics + ' נושאים עברו' }, [
         el('span', { class: 'rl' }, [el('b', {}, [String(nPassed), el('i', {}, '/' + nTopics)]), el('small', {}, 'נושאים שעברת')])
@@ -3027,7 +3025,90 @@ window.Campus = (function () {
     drawGapsAndExams();
     drawMemoryAndWeek();
     drawBadges();
+    if (!VIEW) { root.appendChild(section('details', 'הפרטים שלי', null, [(acctNode = el('div', { class: 'me-acct card' }))])); paintAcct(); }
     drawFoot();
+  }
+
+  /* ---------- who I am: the line under the title and the "my details" card ----------
+     The details live in the campus account (campus/auth.js, loaded after this script). They are shown here and edited on the
+     account page, where registration and the request to join the in-person course are too. */
+  var STAR = '<svg viewBox="0 0 32 32"><path d="M16 3 L17.4 14.6 L29 16 L17.4 17.4 L16 29 L14.6 17.4 L3 16 L14.6 14.6 Z"/></svg>';
+  var ACCOUNT = '../../account/index.html', ENR = { requested: ['ממתינה לאישור', 'gold'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'bad'], withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'bad'], staff: ['בסגל הקורס', 'ok'] };
+  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };   /* the same words as campus/app.js */
+  var ROLE = { trainee: 'חניך/ה', commander: 'מפקד/ת', lecturer: 'מרצה', lead: 'מפקד/ת בכיר/ה' };
+  var avaNode = null, whoNode = null, acctNode = null, acct = { st: signedIn() ? 'load' : 'out', me: null };
+  function hintName() { try { return (JSON.parse(localStorage.getItem('campus-acct') || 'null') || {}).n || ''; } catch (e) { return ''; } }
+  function initials(name) { var w = String(name || '').trim().split(/\s+/); return (w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : ''); }
+  function sep() { return el('i', { class: 'sep', 'aria-hidden': 'true' }, ' · '); }
+  function fill(node, kids) { node.innerHTML = ''; [].concat(kids).forEach(function (k) { if (k != null && k !== false) node.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); }
+  function paintAcct() {
+    if (!whoNode || !acctNode) return;
+    var m = acct.me, p = (m && m.profile) || {}, name = String(p.full_name || p.display_name || '').trim() || hintName();
+    var toDetails = el('a', { href: '#details' }, 'הפרטים שלי');
+    var edit = el('a', { class: 'btn ghost sm', href: ACCOUNT }, 'עריכת הפרטים');
+    var out = el('button', { class: 'btn ghost sm', type: 'button' }, 'יציאה מהחשבון');
+    out.addEventListener('click', function () { if (window.CampusAuth) { out.disabled = true; window.CampusAuth.signOut(); } });
+    /* the avatar: initials once we know the name, the campus star until then */
+    if (name && initials(name)) { avaNode.textContent = initials(name); avaNode.classList.add('ini'); } else { avaNode.innerHTML = STAR; avaNode.classList.remove('ini'); }
+    acctNode.classList.toggle('full', acct.st === 'ok' && !!p.registered_at && p.status === 'active');
+    if (acct.st === 'out') {
+      fill(whoNode, ['בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה. ', el('a', { href: ACCOUNT }, 'כניסה לקמפוס')]);
+      fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, 'עוד לא נכנסת לחשבון'),
+        el('p', {}, 'הלימוד פתוח גם בלי חשבון, אבל ההתקדמות נשמרת רק בדפדפן הזה. כניסה עם Google שומרת אותה בחשבון, מעבירה אותה בין מכשירים, ומאפשרת לבקש להצטרף לקורס הפרונטלי.')]),
+        el('div', { class: 'ma-acts' }, el('a', { class: 'btn', href: ACCOUNT }, 'כניסה לקמפוס'))]);
+      return;
+    }
+    if (acct.st === 'load') {
+      fill(whoNode, [name ? el('b', {}, name) : 'מחובר/ת לחשבון', sep(), toDetails]);
+      fill(acctNode, el('p', { class: 'ma-wait' }, 'טוען את הפרטים מהחשבון…'));
+      return;
+    }
+    if (acct.st === 'err') {
+      var again = el('button', { class: 'btn ghost sm', type: 'button' }, 'לנסות שוב');
+      again.addEventListener('click', function () { acct.st = 'load'; paintAcct(); loadAcct(true); });
+      fill(whoNode, [name ? el('b', {}, name) : 'מחובר/ת לחשבון', sep(), toDetails]);
+      fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, 'הפרטים לא נטענו'), el('p', {}, 'לא הצלחנו להגיע לחשבון כרגע. ההתקדמות שבדף הזה נשמרת כרגיל.')]), el('div', { class: 'ma-acts' }, [again, el('a', { class: 'btn ghost sm', href: ACCOUNT }, 'לדף החשבון')])]);
+      return;
+    }
+    var mail = el('bdi', {}, m.email || '');
+    if (!p.registered_at || p.status !== 'active') {                 /* signed in, but registration is not finished, waits for approval, or is blocked */
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      fill(whoNode, [mail, sep(), toDetails]);
+      fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, ['נכנסת עם ', mail.cloneNode(true)]), el('p', {}, txt)]),
+        el('div', { class: 'ma-acts' }, [el('a', { class: p.registered_at ? 'btn ghost sm' : 'btn', href: ACCOUNT }, p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה'), out])]);
+      return;
+    }
+    fill(whoNode, [el('b', {}, name), sep(), mail, sep(), toDetails]);
+    var dl = el('dl', { class: 'ma-kv' }, [el('dt', {}, 'שם מלא'), el('dd', {}, p.full_name || name), el('dt', {}, 'טלפון'), el('dd', {}, el('bdi', {}, p.phone || ''))]);
+    ((m.forms && m.forms.profile) || []).forEach(function (f) {
+      var v = (p.org || {})[f.key];
+      if (v != null && v !== '') { dl.appendChild(el('dt', {}, f.label)); dl.appendChild(el('dd', {}, String(v))); }
+    });
+    dl.appendChild(el('dt', {}, 'חשבון Google')); dl.appendChild(el('dd', {}, mail.cloneNode(true)));
+    /* my place in the campus: the courses I am in and, for staff, my roles */
+    var rows = [el('li', {}, [el('span', {}, 'אפולו · הקורס הדיגיטלי'), el('i', { class: 'ma-chip ok' }, 'פתוח לך')])];
+    (m.enrollments || []).forEach(function (e) {
+      var st = ENR[e.status] || [e.status, ''], role = e.requested_role || 'trainee';
+      if (e.status === 'staff' && (m.staff || []).some(function (r) { return r.cohort_id === e.cohort_id; })) return;   /* shown below, as a role */
+      rows.push(el('li', {}, [el('span', {}, role === 'trainee' ? 'הקורס הפרונטלי · ' + e.cohort : 'סגל · ' + e.cohort + ' · ' + (ROLE[role] || role)), el('i', { class: 'ma-chip ' + st[1] }, st[0])]));
+    });
+    if (m.is_admin) rows.push(el('li', {}, [el('span', {}, 'קמפוס חלל'), el('i', { class: 'ma-chip gold' }, STAFF.admin)]));
+    (m.staff || []).forEach(function (r) { rows.push(el('li', {}, [el('span', {}, 'סגל · ' + r.cohort), el('i', { class: 'ma-chip gold' }, STAFF[r.role] || r.role)])); });
+    fill(acctNode, [
+      el('div', { class: 'ma-id' }, [el('span', { class: 'ma-ava', 'aria-hidden': 'true' }, initials(name) || '·'), el('span', { class: 'ma-n' }, [el('b', {}, name), mail.cloneNode(true)])]),
+      dl,
+      el('div', { class: 'ma-in' }, [el('small', {}, 'הקורסים והתפקידים שלי'), el('ul', {}, rows)]),
+      el('div', { class: 'ma-acts' }, [edit, out]),
+      el('p', { class: 'ma-note' }, ['את הפרטים רואים מנהלי הקמפוס, ואחרי הצטרפות לקורס הפרונטלי גם מפקדי הקורס שלך. בקשת הצטרפות ועריכה נעשות ב', el('a', { href: ACCOUNT }, 'דף החשבון'), '.'])
+    ]);
+  }
+  function loadAcct(force) {
+    var A = window.CampusAuth;
+    if (!A || !A.wanted || !A.wanted()) { acct = { st: 'out', me: null }; return paintAcct(); }
+    A.me(force).then(function (m) { acct = m ? { st: 'ok', me: m } : { st: 'out', me: null }; paintAcct(); }, function () { acct = { st: 'err', me: acct.me }; paintAcct(); });
+  }
+  if (!VIEW) {                                                       /* campus/auth.js is a deferred script: it is ready once the page has been read */
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { loadAcct(false); }); else setTimeout(function () { loadAcct(false); }, 0);
   }
 
   /* ---------- understanding map: one row per chapter, one cell per topic; a row opens to the topic table ---------- */
@@ -3257,9 +3338,8 @@ window.Campus = (function () {
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
     root.appendChild(how);
-    root.appendChild(el('div', { class: 'me-foot' }, [VIEW ? null : (signedIn()
-        ? el('p', {}, 'ההתקדמות נשמרת בחשבון שלך בקמפוס ועוברת איתך בין מכשירים. מפקדי הקורס שלך רואים ציונים והתקדמות.')
-        : el('p', {}, ['ההתקדמות נשמרת בדפדפן הזה. ', el('a', { href: '../../account/index.html' }, 'כניסה לקמפוס'), ' שומרת אותה בחשבון ומעבירה אותה בין מכשירים.'])), VIEW ? null : exp]));
+    root.appendChild(el('div', { class: 'me-foot' }, [VIEW || !signedIn() ? null
+      : el('p', {}, 'ההתקדמות נשמרת בחשבון שלך בקמפוס ועוברת איתך בין מכשירים. מפקדי הקורס שלך רואים ציונים והתקדמות.'), VIEW ? null : exp]));
   }
 
   /* Is this browser signed in to the campus? (campus/auth.js loads after this script, so read what it keeps here) */

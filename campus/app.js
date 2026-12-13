@@ -152,17 +152,20 @@ var App = (function () {
 
   var ENR = {
     requested: ['ממתינה לאישור', 'gold'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'bad'],
-    withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'bad']
+    withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'bad'], staff: ['בסגל הקורס', 'ok']
   };
+  /* the role someone asks for in a join request (campus.enrollments.requested_role) */
+  var ROLE = { trainee: 'חניך/ה', commander: 'מפקד/ת', lecturer: 'מרצה', lead: 'מפקד/ת בכיר/ה' };
+  var ROLE_HELP = { trainee: 'לומד/ת בקורס', commander: 'מפקד/ת אישי/ת של חניכים', lecturer: 'מעביר/ה שיעורים בקורס', lead: 'סגל הפיקוד של הקורס' };
   var ATT = { present: 'נוכח/ת', late: 'איחור', absent: 'חיסור', excused: 'מוצדק' };
   var ATT_CHIP = { present: 'ok', late: 'warn', absent: 'bad', excused: 'info' };
   var NOTE = { note: 'הערה', exemption: 'פטור', permit: 'אישור', event: 'אירוע' };
   var NOTE_CHIP = { note: '', exemption: 'info', permit: 'gold', event: 'warn' };
-  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת' };
+  var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };
 
   return {
     A: A, h: h, clear: clear, toast: toast, oops: oops, run: run, ask: ask, form: form, field: field, formError: formError, signInCard: signInCard,
     dayOf: dayOf, addDays: addDays, fmtDay: fmtDay, fmtTime: fmtTime, fmtStamp: fmtStamp, ago: ago, dur: dur, pct: pct, initials: initials,
-    WD: WD, WDS: WDS, ENR: ENR, ATT: ATT, ATT_CHIP: ATT_CHIP, NOTE: NOTE, NOTE_CHIP: NOTE_CHIP, STAFF: STAFF
+    WD: WD, WDS: WDS, ENR: ENR, ATT: ATT, ATT_CHIP: ATT_CHIP, NOTE: NOTE, NOTE_CHIP: NOTE_CHIP, STAFF: STAFF, ROLE: ROLE, ROLE_HELP: ROLE_HELP
   };
 })();

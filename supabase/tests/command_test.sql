@@ -1,7 +1,8 @@
 -- בדיקות הרשמה, בקשות הצטרפות, מערכת המפקדים ונוכחות. רצות ב-CI אחרי כל המיגרציות.
 -- משתמשים: yahli + yael (מנהלים), lead (סגל בכיר במחזור א), cmda + cmdb (מפקדים אישיים),
 --          t1..t4 (חניכים), stranger (נרשם לקמפוס בלי קורס), other (חניך במחזור ב), pre (חניך שהוזמן מראש),
---          late + late2 (נרשמו בעצמם, והוזמנו רק אחר כך).
+--          late + late2 (נרשמו בעצמם, והוזמנו רק אחר כך),
+--          rc, rl, rs, ro, rk (בקשות עם תפקיד: מפקד, מרצה, מפקד בכיר, חניך שבחר מפקד בטעות, גרסה ישנה של האתר).
 \set ON_ERROR_STOP 1
 begin;
 
@@ -32,7 +33,7 @@ create function t.login(uid uuid) returns void language sql as $$
 $$;
 create function t.u(n text) returns uuid language sql immutable as $$
   select ('b0000000-0000-0000-0000-' || lpad(array_position(
-    array['yahli','yael','lead','cmda','cmdb','t1','t2','t3','t4','stranger','other','pre','late','late2'], n)::text, 12, '0'))::uuid;
+    array['yahli','yael','lead','cmda','cmdb','t1','t2','t3','t4','stranger','other','pre','late','late2','rc','rl','rs','ro','rk'], n)::text, 12, '0'))::uuid;
 $$;
 create function t.signup(n text) returns void language sql as $$
   insert into auth.users (id, email, raw_user_meta_data) values (t.u(n), n || '@example.com', jsonb_build_object('name', n));
@@ -533,6 +534,117 @@ select t.ok((select role = 'admin' from campus.profiles where id = t.u('late')),
 insert into campus.invites (email, role) values ('stranger@example.com', 'admin');
 select t.ok((select role = 'student' and status = 'blocked' from campus.profiles where id = t.u('stranger')), 'הזמנה למשתמש חסום לא משחררת אותו ולא נותנת לו תפקיד');
 select t.ok((select accepted_at is null from campus.invites where email = 'stranger@example.com'), 'ההזמנה של משתמש חסום נשארת פתוחה');
+
+-- ===================== בקשת הצטרפות עם תפקיד =====================
+-- המבקש/ת בוחר/ת: חניך/ה, מפקד/ת, מרצה או מפקד/ת בכיר/ה. תפקיד סגל מאשר רק מנהל. מנהל וסגל בכיר מתקנים תפקיד לפני ההחלטה.
+select t.signup('rc'); select t.signup('rl'); select t.signup('rs'); select t.signup('ro'); select t.signup('rk');
+select t.login(t.u('rc')); select campus.register('מפקדת חדשה', '0507000001', '{"org":"חיל האוויר"}', true); reset role;
+select t.login(t.u('rl')); select campus.register('מרצה אורח', '0507000002', '{"org":"תעשייה"}', true); reset role;
+select t.login(t.u('rs')); select campus.register('מפקד בכיר חדש', '0507000003', '{"org":"חיל האוויר"}', true); reset role;
+select t.login(t.u('ro')); select campus.register('חניך מבולבל', '0507000004', '{"org":"חיל האוויר"}', true); reset role;
+select t.login(t.u('rk')); select campus.register('חניכה בגרסה ישנה', '0507000005', '{"org":"חיל האוויר"}', true); reset role;
+
+select t.login(t.u('rc'));
+select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{}', false, 'boss')$$) = '22023', 'תפקיד לא מוכר נדחה');
+select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{}', false, 'trainee')$$) = '22023', 'חניך/ה חייב/ת למלא את שדות החובה');
+select t.ok((x ->> 'requested_role') = 'commander' and (x ->> 'status') = 'requested' and not (x ->> 'location_consent')::boolean
+            and x -> 'answers' = '{"team":"דלתא"}'::jsonb, 'בקשה כמפקד/ת נשלחת בלי שדות החובה של חניכים, ובלי הסכמת מיקום')
+  from jsonb_array_elements(campus.request_enrollment(:c1, '{"team":"דלתא"}', true, 'commander') -> 'enrollments') x where (x ->> 'cohort_id')::uuid = :c1;
+reset role;
+select t.login(t.u('rl')); select campus.request_enrollment(:c1, '{}', false, 'lecturer'); reset role;
+select t.login(t.u('rs')); select campus.request_enrollment(:c1, '{"team":"הנהלה"}', false, 'lead'); reset role;
+select t.login(t.u('ro'));
+select campus.request_enrollment(:c1, '{"team":"אלפא","track":"א"}', true, 'commander');
+select t.ok(campus.request_enrollment(:c1, '{"team":"אלפא","track":"א"}', true, 'lecturer') -> 'enrollments' -> 0 ->> 'requested_role' = 'lecturer',
+            'כל עוד הבקשה ממתינה, המבקש/ת יכול/ה לשנות את התפקיד בעצמו/ה');
+reset role;
+select t.ok(t.q($$select exists (select 1 from campus.audit_log where action = 'request_role_changed' and target_user = t.u('ro')
+                                  and details ->> 'from' = 'commander' and details ->> 'to' = 'lecturer')$$), 'שינוי תפקיד נרשם ביומן הפעולות');
+-- האתר הישן (בלי תפקיד) עדיין עובד, ושומר על התפקיד שכבר נבחר
+select t.login(t.u('rk'));
+select t.ok(campus.request_enrollment(:c1, '{"team":"גמא","track":"ב"}') -> 'enrollments' -> 0 ->> 'requested_role' = 'trainee', 'בקשה בלי תפקיד היא בקשה של חניך/ה');
+select campus.request_enrollment(:c1, '{"team":"גמא","track":"ב"}', false, 'lecturer');
+select t.ok(campus.request_enrollment(:c1, '{"team":"גמא","track":"ב"}', false) -> 'enrollments' -> 0 ->> 'requested_role' = 'lecturer', 'עדכון בלי תפקיד לא מחזיר את הבקשה לחניך/ה');
+reset role;
+
+-- סגל בכיר: רואה את התפקיד, מתקן אותו, ומאשר רק חניכים
+select t.login(t.u('lead'));
+select t.ok((select count(*) = 3 from jsonb_array_elements(campus.staff_requests(:c1)) x
+              where x ->> 'status' = 'requested' and x ->> 'requested_role' in ('commander', 'lead', 'lecturer')
+                and (x ->> 'user_id')::uuid in (t.u('rc'), t.u('rs'), t.u('ro'))), 'סגל בכיר רואה בבקשות את התפקיד המבוקש');
+select t.ok(t.state($$select campus.staff_decide(t.e('rc'), true)$$) = '42501', 'סגל בכיר לא מאשר בקשה לתפקיד סגל');
+select t.ok(t.state($$select campus.staff_set_request_role(t.e('ro'), 'admin')$$) = '22023', 'אי אפשר לבקש תפקיד מנהל');
+select t.ok((campus.staff_set_request_role(t.e('ro'), 'trainee') ->> 'ok')::boolean
+            and t.q($$select requested_role = 'trainee' and status = 'requested' from campus.enrollments where id = t.e('ro')$$),
+            'סגל בכיר מתקן בקשה של חניך שבחר תפקיד אחר בטעות');
+select t.ok((campus.staff_decide(t.e('ro'), true) ->> 'ok')::boolean, 'אחרי התיקון, סגל בכיר מאשר אותו כחניך');
+select t.ok(exists (select 1 from jsonb_array_elements(campus.staff_roster(:c1) -> 'trainees') x where (x ->> 'user_id')::uuid = t.u('ro')),
+            'החניך שאושר נמצא ברשימת החניכים');
+select t.ok(t.state($$select campus.staff_set_request_role(t.e('ro'), 'commander')$$) = '22023', 'אי אפשר לשנות תפקיד של בקשה שכבר אושרה');
+select t.ok((campus.staff_decide(t.e('rk'), false, 'מרצים מצטרפים דרך מפקדת הקורס') ->> 'ok')::boolean, 'סגל בכיר יכול לדחות בקשה לתפקיד סגל');
+reset role;
+select t.login(t.u('cmdb'));
+select t.ok(t.state($$select campus.staff_set_request_role(t.e('rc'), 'trainee')$$) = '42501', 'מפקד/ת אישי/ת לא משנה תפקיד של בקשה');
+reset role;
+select t.login(t.u('ro'));
+select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{"team":"אלפא","track":"א"}', false, 'commander')$$) = '22023',
+            'חניך/ה מאושר/ת לא משנה לעצמו/ה תפקיד');
+select t.ok(t.state($$select campus.staff_set_request_role(t.e('rc'), 'trainee')$$) = '42501', 'חניך/ה לא משנה תפקיד של בקשה אחרת');
+reset role;
+
+-- מנהל מאשר תפקידי סגל
+select t.login(t.u('yahli'));
+select t.ok((campus.staff_decide(t.e('rc'), true, null, t.u('cmdb')) ->> 'ok')::boolean
+            and t.q($$select status = 'staff' and commander_id is null from campus.enrollments where id = t.e('rc')$$)
+            and t.q($$select role = 'commander' from campus.course_staff where cohort_id = 'c1000000-0000-0000-0000-000000000001' and user_id = t.u('rc')$$),
+            'מנהל מאשר בקשה כמפקד/ת: נכנס/ת לסגל המחזור');
+select t.ok(not exists (select 1 from jsonb_array_elements(campus.staff_roster(:c1) -> 'trainees') x where (x ->> 'user_id')::uuid = t.u('rc'))
+            and exists (select 1 from jsonb_array_elements(campus.staff_roster(:c1) -> 'commanders') x where (x ->> 'user_id')::uuid = t.u('rc')),
+            'מפקד/ת שאושר/ה לא מופיע/ה כחניך/ה, ואפשר להצמיד אליו/ה חניכים');
+select t.ok((x ->> 'status') = 'staff' and (x ->> 'staff_role') = 'commander', 'בבקשות שטופלו רואים שהבקשה אושרה לסגל')
+  from jsonb_array_elements(campus.staff_requests(:c1)) x where (x ->> 'user_id')::uuid = t.u('rc');
+select t.ok((campus.staff_decide(t.e('rs'), true) ->> 'ok')::boolean
+            and t.q($$select role = 'lead' from campus.course_staff where cohort_id = 'c1000000-0000-0000-0000-000000000001' and user_id = t.u('rs')$$),
+            'מנהל מאשר בקשה כמפקד/ת בכיר/ה');
+select t.ok((campus.staff_set_request_role(t.e('rl'), 'lecturer') ->> 'ok')::boolean and (campus.staff_decide(t.e('rl'), true) ->> 'ok')::boolean
+            and t.q($$select role = 'lecturer' from campus.course_staff where cohort_id = 'c1000000-0000-0000-0000-000000000001' and user_id = t.u('rl')$$),
+            'מנהל מאשר בקשה כמרצה');
+select t.ok(t.state($$select campus.staff_assign(t.e('ro'), t.u('rl'))$$) = '22023'
+            and not exists (select 1 from jsonb_array_elements(campus.staff_roster(:c1) -> 'commanders') x where (x ->> 'user_id')::uuid = t.u('rl')),
+            'אי אפשר להצמיד חניכים למרצה');
+reset role;
+
+-- מה כל אחד מקבל אחרי האישור
+select t.login(t.u('rc'));
+select t.ok((campus.staff_home() ->> 'is_admin')::boolean = false and campus.course_access() ->> 'role' = 'commander'
+            and campus.me() -> 'enrollments' -> 0 ->> 'status' = 'staff', 'המפקד/ת החדש/ה נכנס/ת למערכת המפקדים');
+select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{}', false, 'trainee')$$) = '22023', 'מי שכבר בסגל לא שולח בקשה נוספת');
+reset role;
+select t.login(t.u('rs'));
+select t.ok(jsonb_typeof(campus.staff_requests(:c1)) = 'array' and campus.course_access() ->> 'role' = 'lead', 'המפקד/ת הבכיר/ה החדש/ה רואה את הבקשות');
+reset role;
+select t.login(t.u('rl'));
+select t.ok(campus.course_access() ->> 'role' = 'lecturer' and (campus.course_access() ->> 'member')::boolean, 'מרצה שייך/ת לקורס: רואה את לוח הזמנים');
+select t.ok(t.state($$select campus.staff_home()$$) = '42501' and t.state($$select campus.staff_roster('c1000000-0000-0000-0000-000000000001')$$) = '42501'
+            and t.state($$select campus.staff_trainee(t.e('ro'))$$) = '42501' and t.state($$select campus.staff_requests('c1000000-0000-0000-0000-000000000001')$$) = '42501'
+            and t.state($$select campus.staff_course_stats('c1000000-0000-0000-0000-000000000001')$$) = '42501',
+            'מרצה לא נכנס/ת למערכת המפקדים ולא ללוח הבקרה');
+select t.ok((select count(*) = 1 from campus.profiles) and (select count(*) = 0 from campus.user_state where user_id = t.u('ro')),
+            'מרצה לא רואה פרטים או התקדמות של חניכים');
+reset role;
+
+-- הסרה מהסגל סוגרת את הבקשה, והחזרה מחזירה אותה לתור הבקשות
+select t.login(t.u('yahli'));
+select t.ok((campus.admin_remove_staff(:c1, t.u('rc')) ->> 'ok')::boolean
+            and t.q($$select status = 'removed' from campus.enrollments where id = t.e('rc')$$), 'הסרה מהסגל סוגרת את בקשת הסגל');
+select t.ok((campus.staff_remove(t.e('rc'), null, true) ->> 'ok')::boolean
+            and t.q($$select status = 'requested' and requested_role = 'commander' from campus.enrollments where id = t.e('rc')$$),
+            'החזרה של איש סגל שהוסר מחזירה את הבקשה לתור, לא לרשימת החניכים');
+select t.ok(t.state($$select campus.admin_set_staff('c1000000-0000-0000-0000-000000000001', 'rk@example.com', 'boss')$$) = '22023'
+            and (campus.admin_set_staff(:c1, 'rk@example.com', 'lecturer') ->> 'ok')::boolean
+            and t.q($$select role = 'lecturer' from campus.course_staff where cohort_id = 'c1000000-0000-0000-0000-000000000001' and user_id = t.u('rk')$$),
+            'מנהל מוסיף מרצה לסגל גם ישירות');
+reset role;
 
 -- ===================== הרשאות הפעלה ונעילת טבלאות =====================
 select t.ok((select count(*) = 0 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
