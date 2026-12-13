@@ -5,7 +5,7 @@
   'use strict';
   /* The entries follow the signed-in account (the note campus/auth.js keeps; a convenience, not a permission):
      course staff get the commanders' system first, an admin also gets staff and permissions, and the account entry
-     greets by first name. Painted again whenever the note changes (campus:acct). */
+     greets by first name. ("האזור האישי" is the learner's own page in the course, /apollo/me/; the account is /account/.) Painted again whenever the note changes (campus:acct). */
   function byAccount() {
     var hint = window.CampusAuth && window.CampusAuth.hint && window.CampusAuth.hint();
     function el(id) { return document.getElementById(id); }
@@ -15,7 +15,7 @@
     if (staff && el('gate-staff-s')) el('gate-staff-s').textContent = hint.a ? 'חניכים, בקשות הצטרפות, נוכחות והגדרות' : hint.l ? 'כל המחזור: חניכים, בקשות ונוכחות' : 'החניכים שלי, נוכחות והערות';
     var t = el('gate-account-t'), s = el('gate-account-s');
     if (!t || !s) return;
-    t.textContent = hint && hint.n ? 'האזור האישי של ' + hint.n : 'האזור האישי';
+    t.textContent = hint && hint.n ? 'החשבון של ' + hint.n : 'החשבון שלי';
     s.textContent = !hint ? 'כניסה עם Google, הרשמה ובקשה להצטרף לקורס' : !hint.r ? 'נשאר להשלים את ההרשמה' : hint.t ? 'הפרטים שלי, הקורסים והנוכחות' : 'הפרטים שלי ובקשה להצטרף לקורס';
   }
   document.addEventListener('DOMContentLoaded', byAccount);

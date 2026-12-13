@@ -389,7 +389,7 @@ try {
   await fits(ph, 'course home, 390');
   await shot(ph, 'phone-13-course-home');
   await ph.goto(WEB + '/');
-  await ph.waitForFunction(() => { const e = document.querySelector('[data-acct]'); return e && /האזור האישי/.test(e.getAttribute('aria-label') || ''); });
+  await ph.waitForFunction(() => { const e = document.querySelector('[data-acct]'); return e && /החשבון והאזורים שלי/.test(e.getAttribute('aria-label') || ''); });
   await fits(ph, 'campus home, 390');
   await shot(ph, 'phone-14-campus-home');
   await ph.goto(WEB + '/account/');
@@ -462,6 +462,103 @@ try {
   await pg.getByText('בתור מרצה יש לך את לוח הזמנים').waitFor();
   ok((await pg.locator('.tiles').count()) === 0, 'lecturer: the commanders\' system stays closed');
   await G.context.close();
+
+  /* ============ 11. the account button: every page offers the areas of the signed-in account ============ */
+  console.log('11. account menu on every page, by role');
+  const rowsOf = async (page) => {
+    await page.locator('#campus-acct').click();
+    await page.locator('#campus-acct-menu.on').waitFor();
+    return page.locator('#campus-acct-menu .ca-row').allInnerTexts();
+  };
+  const has = (rows, list) => list.every((t) => rows.includes(t)), lacks = (rows, list) => list.every((t) => !rows.includes(t));
+  /* an admin on a chapter: a page that never asks who is signed in, so the menu is drawn from the note the browser keeps */
+  const M1 = await open(browser, { name: 'menu admin', session: S.admin }), pm = M1.page;
+  await pm.goto(WEB + '/apollo/01-orbital-mechanics/');
+  await pm.waitForTimeout(3500);             // the first visit on a new device reloads once, after progress arrives from the account
+  await pm.locator('#campus-acct.ca-staff').waitFor();
+  let rows = await rowsOf(pm);
+  ok(has(rows, ['מערכת המפקדים', 'בקשות הצטרפות', 'סגל והרשאות', 'משתמשים', 'לוח בקרה', 'חומרי הקורס', 'לוח הזמנים', 'החשבון שלי', 'יציאה מהחשבון']), 'menu, admin on a chapter: every management area, the course and the account');
+  ok(/יהלי/.test(await pm.locator('#campus-acct-menu .ca-head').innerText()) && /מנהל/.test(await pm.locator('#campus-acct-menu .ca-role').innerText()), 'menu: says who is signed in and in what role');
+  await shot(pm, 'desk-11-menu-admin-chapter');
+  await pm.keyboard.press('Escape');
+  ok((await pm.locator('#campus-acct-menu.on').count()) === 0 && await pm.evaluate(() => !!document.activeElement && document.activeElement.id === 'campus-acct'), 'menu: Escape closes it and returns to the button');
+  await pm.locator('#campus-acct').click();
+  await pm.locator('#campus-acct-menu').getByRole('link', { name: 'סגל והרשאות' }).click();
+  await pm.getByRole('heading', { name: 'סגל המחזור' }).waitFor();
+  ok(/staff\/(index\.html)?#team$/.test(pm.url()), 'menu: an admin goes from a chapter straight to staff and permissions');
+  rows = await rowsOf(pm);
+  ok(await pm.locator('#campus-acct-menu .ca-row[aria-current=page]').innerText() === 'סגל והרשאות', 'menu: the open screen is marked');
+  await pm.keyboard.press('Escape');
+  await pm.goto(WEB + '/apollo-system/');
+  await pm.locator('#gate-staff').waitFor();
+  ok(await pm.locator('#gate-perm').isVisible() && !(await pm.locator('#gate-staff-link').isVisible()) && (await pm.locator('#campus-acct-s.ca-staff').count()) === 1, 'course home, admin: the commanders\' system and permissions come first, and the account button is there');
+  await shot(pm, 'desk-12-course-home-admin');
+  await M1.context.close();
+
+  const M2 = await open(browser, { name: 'menu commander', phone: true, session: S.cmdA }), pc2 = M2.page;
+  await pc2.goto(WEB + '/apollo/');
+  await pc2.waitForTimeout(3500);
+  await pc2.locator('#campus-acct.ca-staff').waitFor();
+  rows = await rowsOf(pc2);
+  ok(has(rows, ['מערכת המפקדים', 'סטטיסטיקת הקורס', 'לוח הזמנים']) && lacks(rows, ['בקשות הצטרפות', 'סגל והרשאות', 'סגל המחזור', 'משתמשים', 'לוח בקרה']), 'menu, personal commander: the commanders\' system, and nothing a commander cannot open');
+  await fits(pc2, 'course page with the menu open, 390');
+  await pc2.waitForTimeout(500);
+  await shot(pc2, 'phone-17-menu-commander');
+  await M2.context.close();
+
+  const M3 = await open(browser, { name: 'menu lead', session: S.lead }), pl3 = M3.page;
+  await pl3.goto(WEB + '/apollo/practice/');
+  await pl3.waitForTimeout(3500);
+  await pl3.locator('#campus-acct.ca-staff').waitFor();
+  rows = await rowsOf(pl3);
+  ok(has(rows, ['מערכת המפקדים', 'בקשות הצטרפות', 'סגל המחזור', 'סטטיסטיקת הקורס']) && lacks(rows, ['משתמשים', 'לוח בקרה']), 'menu, senior staff: requests and the cohort staff, without the admin screens');
+  await M3.context.close();
+
+  const M4 = await open(browser, { name: 'menu trainee', phone: true, session: S.noa }), pt4 = M4.page;
+  await pt4.goto(WEB + '/apollo/me/');
+  await pt4.waitForTimeout(3500);
+  await pt4.locator('#campus-acct').waitFor();
+  rows = await rowsOf(pt4);
+  ok(has(rows, ['חומרי הקורס', 'לוח הזמנים', 'נוכחות', 'החשבון שלי']) && lacks(rows, ['מערכת המפקדים', 'סטטיסטיקת הקורס', 'לוח בקרה']) && (await pt4.locator('#campus-acct.ca-staff').count()) === 0, 'menu, trainee: the course, the schedule and the attendance check; no management');
+  await pt4.keyboard.press('Escape');
+  await pt4.goto(WEB + '/apollo-system/');
+  await pt4.waitForFunction(() => /נועה/.test((document.getElementById('gate-account-t') || {}).textContent || ''));
+  ok(!(await pt4.locator('#gate-staff').isVisible()) && !(await pt4.locator('#gate-perm').isVisible()), 'course home, trainee: no staff entries');
+  await M4.context.close();
+
+  const M5 = await open(browser, { name: 'menu lecturer', session: S.gil }), pg2 = M5.page;
+  await pg2.goto(WEB + '/apollo/');
+  await pg2.waitForTimeout(3500);
+  await pg2.locator('#campus-acct').waitFor();
+  rows = await rowsOf(pg2);
+  ok(has(rows, ['חומרי הקורס', 'לוח הזמנים']) && lacks(rows, ['מערכת המפקדים', 'סטטיסטיקת הקורס']) && /מרצה/.test(await pg2.locator('#campus-acct-menu .ca-role').innerText()), 'menu, lecturer: the schedule, and no commanders\' system');
+  await M5.context.close();
+
+  /* a permission given while the person is studying reaches the menu without a visit to the account page */
+  S.zvi = await session('zvi@example.com', 'צבי לוי');
+  await rpc(S.zvi, 'register', { p_full_name: 'צבי לוי', p_phone: '0500000041', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  const M6 = await open(browser, { name: 'menu refresh', session: S.zvi }), pz = M6.page;
+  await pz.goto(WEB + '/apollo/');
+  await pz.waitForTimeout(3500);
+  await pz.locator('button#campus-acct').waitFor();
+  await pz.waitForFunction(() => /צבי/.test(localStorage.getItem('campus-acct') || ''));
+  ok((await pz.locator('#campus-acct.ca-staff').count()) === 0 && lacks(await rowsOf(pz), ['מערכת המפקדים', 'לוח הזמנים']), 'menu, registered only: the course material and the account');
+  await rpc(S.admin, 'admin_set_staff', { p_cohort: cohort, p_email: 'zvi@example.com', p_role: 'commander' });
+  await pz.evaluate(() => { const h = JSON.parse(localStorage.getItem('campus-acct')); h.at = Date.now() - 6 * 60 * 1000; localStorage.setItem('campus-acct', JSON.stringify(h)); });
+  await pz.goto(WEB + '/apollo/02-orbital-elements/');
+  await pz.locator('#campus-acct.ca-staff').waitFor();
+  ok(has(await rowsOf(pz), ['מערכת המפקדים']), 'a permission given meanwhile shows up in the menu on a chapter page');
+  await M6.context.close();
+
+  /* a visitor: a plain link to the sign-in, and not one call to the backend for it */
+  const V = await open(browser, { name: 'menu visitor' }), pv = V.page;
+  let calls = 0;
+  pv.on('request', (r) => { if (r.url().startsWith(SB)) calls++; });
+  await pv.goto(WEB + '/apollo/01-orbital-mechanics/');
+  await pv.locator('a#campus-acct').waitFor();
+  await pv.waitForTimeout(1500);
+  ok(/account\/index\.html$/.test(await pv.locator('a#campus-acct').getAttribute('href')) && calls === 0, 'a visitor gets a link to the sign-in, and the button costs no call to the backend');
+  await V.context.close();
   await A.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);
