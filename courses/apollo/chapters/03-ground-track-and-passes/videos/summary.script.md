@@ -1,0 +1,99 @@
+# סיכום הפרק: מהמסלול אל לוח החליפות (Chapter 3, summary video)
+
+גרסה 1 (2026-12-09) · גרסה באנגלית: 3:02 (קריינות באנגלית, כתוביות בעברית). הקריינות בעברית תוקלט בהמשך; זמני העברית בטבלאות משוערים לפי מספר המילים.
+
+מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.
+
+## What the video does
+
+- It answers the question of the chapter in one pass through the five topics, with the example of the chapter summary: the space station and an observer in Israel at latitude 32. Step by step: the track and the inclination, the turn of the Earth, the line of sight, the passes, and the light.
+- Then it widens the answer (the same five steps work for any satellite, with other numbers), lists what the chapter assumed, and says what really happens: nobody computes passes by hand, prediction software prints a pass table, and the chapter gives the ability to read it.
+- It ends on the bridge to chapter 4: until now the orbit was given; now the question is turned around: how do you choose an orbit for a mission?
+- The video names no unit, branch or base and no product name. The site and the repository are public.
+
+## Structure
+
+| scene | rows | English | Hebrew | on screen |
+|---|---|---|---|---|
+| S · The question of the chapter | S0, s1, s2 | 0:01 | 0:01 | The question of the chapter in large type with the kicker "פרק 3 · סיכום". Then the evening sky of the opening video: the dashed trace of the first pass, the clock chip "+1:30" and the low second pass, and a check mark. |
+| A · Step 1: the track and the inclination | a1 to a3 | 0:15 | 0:16 | A globe with the ring of the station and a green pin for the observer at latitude 32; five numbered empty rows on the reading side. Row 1 lights: "1 · עקבה ונטייה". On the globe the tilted circle, on the map the wave. The band between 51.6° north and 51.6° south on the map, and the line of latitude 32 deep inside it. |
+| B · Step 2: the Earth turns under the orbit | T1, b1, b2 | 0:44 | 0:50 | Row 2 lights: "2 · הזזה מערבה". The globe turns under the ring; on the map two laps in a row with the arrow "23°" pointing west. A whole day of 15.5 laps sweeps every longitude; two laps near the observer light up, one going north and one going south: "פעמיים ביממה". |
+| C · Step 3: line of sight; step 4: passes and series | T2, c1 to c5 | 1:01 | 1:11 | Row 3 lights: "3 · תחום". The track passes beside the observer and a line of sight joins them. A side view with the 5° angle and the ground measure "1,760 ק״מ"; on the map the green circle around the observer and three laps in a row that cross it. Row 4 lights: "4 · חליפות". A 24-hour strip: "≈ 5 חליפות", two braces "שתי סדרות", "עד ≈ 8 דקות", "≈ חצי שעה של קשר"; the rest of the strip turns pink: "דממה: יותר מ-97%". |
+| D · Step 5: the hour and the light | T3, d1 to d3 | 1:36 | 1:52 | Row 5 lights: "5 · אור". Day strips stack into the 60-day plot and the ticks slide earlier: "24 דקות ביום". The row of one series under the plot: orange "תקופת שיא אור", purple "תקופת חושך". A small twilight picture: dark ground, lit satellite, the observer's line of view. |
+| E · The same five steps for every satellite | T4, e1, e2 | 2:01 | 2:21 | The five steps as a chain of chips in reading order: "נטייה", "הזזה", "תחום", "חליפות", "אור". Three 24-hour strips one under the other: the station with short ticks, GPS with bars hours long, geostationary one unbroken bar. |
+| F · The assumptions, and the pass table | T5, f1 to f3 | 2:20 | 2:41 | Five small chips with icons: "מסלול מעגלי", "כדור ארץ חלק ועגול", "אופק בלי הרים", "צל בצורת גליל", "נדידת המישור: כעובדה". A window "תוכנת חיזוי" takes in "נתוני מסלול" and prints a table "לוח חליפות" with the columns "התחלה", "סיום", "גובה שיא" and a few example rows with times to the second (the poster). The rows of the table light up in two groups, the two series. |
+| G · The bridge to chapter 4 | T6, g1, g2, END | 2:47 | 3:11 | The arrow "מסלול ← חליפות ואור" turns around: "חליפות ואור ← מסלול?". Three different orbit rings around the Earth with a question mark, the question "איך בוחרים מסלול למשימה?" and the line "הפרק הבא · פרק 4: סוגי מסלולים והתאמתם למשימה". |
+
+Hebrew screen: every word on screen is in Hebrew (the acronym GPS and the name Sentinel-2 stay in Latin letters on screen, as in the chapter). Layouts that follow reading order are mirrored for right-to-left: the title card, the takeaways list, readout chips and formula cards beside a picture, two-panel comparisons and step lists (the first item is on the right). Diagrams are not mirrored: on the world map and on the globe east stays to the right, so "westward" is a move to the left; the sky panorama keeps its compass directions; side views keep the Sun on the left, as in the chapter simulations; time axes run from left to right, as in the chapter plots. Numbers and units stay left-to-right inside Hebrew text.
+
+## Narration and captions (both versions)
+
+The Hebrew text is the Hebrew narration and also the burned-in Hebrew caption in both versions; where the voice was sent other words (numbers as words, niqqud on a word with two readings or a technical term), they are in brackets. Times are where each row starts. The source of truth for these lines is `tools/video/ch03_summary_script.py`.
+
+| id | en | he | English narration | עברית: קריינות וכתובית |
+|---|---|---|---|---|
+| S0 | 0:00.0 | 0:00.0 | (1.2 s without narration) | |
+| s1 | 0:01.2 | 0:01.2 | All of chapter three, in one answer: when does the satellite pass over me, and for how long? | כל הפרק השלישי בתשובה אחת: מתי הלוויין עובר מעליי, ולכמה זמן? [כל הפרק השלישי בתשובה אחת: מתי הלוויין עובר מֵעָלַיי, ולכמה זמן?] |
+| s2 | 0:07.0 | 0:07.3 | We opened with a point of light in the evening sky that didn't come back to the same place an hour and a half later. Now we can explain why. | פתחנו בנקודת אור שעברה בשמי הערב, ולא חזרה לאותו מקום אחרי שעה וחצי. עכשיו אפשר להסביר למה. |
+| a1 | 0:14.6 | 0:15.9 | Take the space station, and an observer in Israel, at latitude thirty-two. The answer is built from five steps, one from each topic. | ניקח את תחנת החלל, וצופה בישראל, בקו רוחב 32. התשובה בנויה מחמישה צעדים, אחד מכל נושא. [ניקח את תחנת החלל, וְצוֹפֶה בישראל, בקו רוחב שלושים ושתיים. התשובה בנויה מחמישה צעדים, אחד מכל נושא.] |
+| a2 | 0:22.7 | 0:24.4 | Step one: does it pass over the observer at all? The satellite draws a ground track: a tilted circle on the globe, a wave on the map. | צעד ראשון: האם היא עוברת מעליו בכלל? הלוויין משרטט על הקרקע עקבה: עיגול נטוי על הכדור, גל על המפה. [צעד ראשון: האם היא עוברת מעליו בכלל? הלוויין משרטט על הקרקע עִקְבָה: עיגול נטוי על הכדור, גל על הַמַּפָּה.] |
+| a3 | 0:31.0 | 0:33.9 | The inclination sets its limits. The station, at an inclination of fifty-one point six degrees, never reaches a higher latitude than that, north or south. Latitude thirty-two is deep inside. | הנטייה קובעת את הגבולות שלה. התחנה, בנטייה של 51.6 מעלות, לא מגיעה אף פעם לקו רוחב גבוה מזה, בצפון או בדרום. קו רוחב 32 נמצא עמוק בפנים. [הנטייה קובעת את הגבולות שלה. התחנה, בנטייה של חמישים ואחת נקודה שש מעלות, לא מגיעה אף פעם לקו רוחב גבוה מזה, בצפון או בדרום. קו רוחב שלושים ושתיים נמצא עמוק בפנים.] |
+| T1 | 0:43.6 | 0:49.4 | (0.6 s without narration) | |
+| b1 | 0:44.2 | 0:50.0 | Step two: the Earth turns under the orbit. On every lap, the track shifts twenty-three degrees west. | צעד שני: כדור הארץ מסתובב מתחת למסלול. בכל הקפה העקבה זזה 23 מעלות מערבה. [צעד שני: כדור הארץ מסתובב מתחת למסלול. בכל הַקָּפָה הָעִקְבָה זזה עשרים ושלוש מעלות מערבה.] |
+| b2 | 0:50.3 | 0:57.6 | In fifteen and a half laps a day, it sweeps all the longitudes. So twice a day, once heading north and once heading south, it reaches the observer's region. | ב-15.5 הקפות ביממה היא סורקת את כל קווי האורך. לכן פעמיים ביממה, פעם בדרך צפונה ופעם בדרך דרומה, היא מגיעה אל האזור של הצופה. [בחמש עשרה וחצי הַקָּפוֹת ביממה היא סורקת את כל קווי האורך. לכן פעמיים ביממה, פעם בדרך צפונה ופעם בדרך דרומה, היא מגיעה אל האזור של הַצּוֹפֶה.] |
+| T2 | 1:00.0 | 1:10.8 | (0.6 s without narration) | |
+| c1 | 1:00.6 | 1:11.4 | Step three: it doesn't have to pass exactly overhead. A line of sight is enough. | צעד שלישי: היא לא חייבת לעבור בדיוק מעליו. מספיק קו ראייה. |
+| c2 | 1:05.8 | 1:17.1 | From four hundred twenty kilometers up, and above a minimum elevation of five degrees, you can see the satellite from anywhere within seventeen hundred sixty kilometers of the sub-satellite point. | מגובה 420 ק״מ, ומעל הגבהה מינימלית של 5 מעלות, רואים את הלוויין מכל מקום שנמצא עד 1,760 ק״מ מנקודת תת-הלוויין. [מגובה ארבע מאות ועשרים קילומטר, ומעל הַגְבָּהָה מינימלית של חמש מעלות, רואים את הלוויין מכל מקום שנמצא עד אלף שבע מאות ושישים קילומטר מנקודת תַּת-הלוויין.] |
+| c3 | 1:16.6 | 1:29.4 | That circle is wide enough for two or three consecutive laps to cross it. | העיגול הזה רחב מספיק כדי ששתיים או שלוש הקפות רצופות יעברו בתוכו. [העיגול הזה רחב מספיק כדי ששתיים או שלוש הַקָּפוֹת רצופות יעברו בתוכו.] |
+| c4 | 1:21.1 | 1:35.6 | Step four, the answer itself: about five passes a day, in two series. Each pass lasts about eight minutes at most, and in all, about half an hour of contact. | צעד רביעי, התשובה עצמה: כחמש חליפות ביממה, בשתי סדרות. כל חליפה נמשכת לכל היותר כשמונה דקות, ובסך הכול כחצי שעה של קשר. [צעד רביעי, התשובה עצמה: כחמש חֲלִיפוֹת ביממה, בשתי סְדָרוֹת. כל חֲלִיפָה נמשכת לכל היותר כשמונה דקות, ובסך הכול כחצי שעה של קשר.] |
+| c5 | 1:31.4 | 1:46.5 | All the rest, more than ninety-seven percent of the day, is silence. | כל השאר, יותר מ-97 אחוזים מהיממה, הוא דממה. [כל השאר, יותר מתשעים ושבעה אחוזים מהיממה, הוא דְּמָמָה.] |
+| T3 | 1:35.8 | 1:51.8 | (0.6 s without narration) | |
+| d1 | 1:36.4 | 1:52.3 | Step five: at what time? The time isn't fixed. The orbital plane drifts, and the passes come about twenty-four minutes earlier every day. | צעד חמישי: באיזו שעה? השעה לא קבועה. מישור המסלול נודד, והחליפות מקדימות בכ-24 דקות בכל יום. [צעד חמישי: באיזו שעה? השעה לא קבועה. מישור המסלול נודד, וְהַחֲלִיפוֹת מקדימות בכעשרים וארבע דקות בכל יום.] |
+| d2 | 1:45.0 | 2:00.9 | So each series alternates between weeks of a peak light period, when all its passes are in daylight, and weeks of a dark period, when they are all at night. | לכן כל סדרה עוברת לסירוגין שבועות של תקופת שיא אור, שבהם כל החליפות שלה באור יום, ושבועות של תקופת חושך, שבהם כולן בלילה. [לכן כל סִדְרָה עוברת לסירוגין שבועות של תקופת שיא אור, שבהם כל הַחֲלִיפוֹת שלה באור יום, ושבועות של תקופת חושך, שבהם כולן בלילה.] |
+| d3 | 1:53.6 | 2:12.2 | And to see the station with your own eyes, you have only the twilight window: dark ground, and a satellite still lit. | ומי שרוצה לראות את התחנה בעיניים, נשאר לו רק חלון הדמדומים: הקרקע חשוכה, והלוויין עדיין מואר. |
+| T4 | 2:00.8 | 2:20.8 | (0.6 s without narration) | |
+| e1 | 2:01.4 | 2:21.4 | That's the answer for one satellite and one place. But the same steps work for any satellite: inclination, shift, coverage, passes, light. | זו התשובה ללוויין אחד ולמקום אחד. אבל הדרך נכונה לכל לוויין: נטייה, הזזה, תחום, חליפות, אור. [זו התשובה ללוויין אחד ולמקום אחד. אבל הדרך נכונה לכל לוויין: נטייה, הֲזָזָה, תחום, חֲלִיפוֹת, אור.] |
+| e2 | 2:10.8 | 2:29.5 | What changes is the numbers. At the height of a GPS satellite, one pass lasts hours, and in geostationary orbit it never ends. | מה שמשתנה הוא המספרים. בגובה של לוויין GPS חליפה אחת נמשכת שעות, ובמסלול גאוסטציונרי היא לא נגמרת אף פעם. [מה שמשתנה הוא המספרים. בגובה של לוויין ג׳י פי אס חֲלִיפָה אחת נמשכת שעות, ובמסלול גֵּאוֹסְטַצְיוֹנָרִי היא לא נגמרת אף פעם.] |
+| T5 | 2:19.6 | 2:40.4 | (0.6 s without narration) | |
+| f1 | 2:20.2 | 2:41.0 | In this chapter we assumed a circular orbit, a smooth round Earth, a horizon without mountains, and a cylindrical shadow. The orbital plane's drift we took as given. | לאורך הפרק הנחנו מסלול מעגלי, כדור ארץ חלק ועגול, אופק בלי הרים, וצל בצורת גליל. את נדידת מישור המסלול קיבלנו כעובדה. [לאורך הפרק הנחנו מסלול מעגלי, כדור ארץ חָלָק ועגול, אופק בלי הָרִים, וְצֵל בצורת גליל. את נדידת מישור המסלול קיבלנו כעובדה.] |
+| f2 | 2:29.9 | 2:51.4 | In real life, nobody computes passes by hand. Prediction software takes the latest orbit data, and produces a pass table for each station, accurate to the second. | במציאות אף אחד לא מחשב חליפות ביד. תוכנת חיזוי מקבלת את נתוני המסלול העדכניים, ומפיקה לכל תחנה לוח חליפות, מדויק לשנייה. [במציאות אף אחד לא מחשב חֲלִיפוֹת ביד. תוכנת חיזוי מקבלת את נתוני המסלול העדכניים, ומפיקה לכל תחנה לוח חֲלִיפוֹת, מדויק לשנייה.] |
+| f3 | 2:40.1 | 3:01.8 | What this chapter gives you is the ability to understand that table, and to know in advance what it will likely show. | מה שהפרק נותן הוא היכולת להבין את הלוח הזה, ולדעת מראש מה סביר שיופיע בו. |
+| T6 | 2:46.4 | 3:09.9 | (0.6 s without narration) | |
+| g1 | 2:47.0 | 3:10.6 | Until now the orbit was given, and we asked what follows from it. Now we can turn the question around. | עד עכשיו המסלול היה נתון, ושאלנו מה יוצא ממנו. עכשיו אפשר להפוך את השאלה. |
+| g2 | 2:52.9 | 3:17.7 | Which orbit gives the passes and the light a mission needs? How do you choose an orbit for a mission? That's the next chapter. | איזה מסלול ייתן את החליפות ואת התאורה שהמשימה צריכה? איך בוחרים מסלול למשימה? זה הפרק הבא. [איזה מסלול ייתן את הַחֲלִיפוֹת ואת התאורה שהמשימה צריכה? איך בוחרים מסלול למשימה? זה הפרק הבא.] |
+| END | 3:01.2 | 3:27.3 | (0.8 s without narration) | |
+
+## Fact log
+
+| id | claim in the video | value used | source 1 | source 2 | notes |
+|---|---|---|---|---|---|
+| f1 | The opening: a point of light crossed the evening sky and did not come back to the same place after an hour and a half (row s2) | see the opening video | The opening video of the chapter, facts f4 to f7 |  |  |
+| f2 | The station and an observer in Israel at latitude 32; the answer has five steps, one from each topic (row a1) | latitude 32° N | Chapter 3 summary text (the same example) |  |  |
+| f3 | The satellite draws a track on the ground, a tilted circle on the globe and a wave on the map; the station, at an inclination of 51.6°, never reaches a higher latitude, north or south, and latitude 32 is deep inside (rows a2, a3) | 51.6° | Chapter 3, topic 1 and the summary text | NASA, "Space Station Orbit Tutorial" (inclination 51.6°) |  |
+| f4 | On each lap the track moves 23 degrees west; in 15.5 laps a day it sweeps all the longitudes, so twice a day, once going north and once going south, it reaches the observer's region (rows b1, b2) | 23.3°; 15.5 laps | Computed: 360° x 5,569 / 86,164; 1,440 / 92.82 | Chapter 3, topic 2 and the summary text |  |
+| f5 | From 420 km, above a minimum elevation of 5 degrees, the satellite is seen from every place up to 1,760 km from the sub-satellite point; the circle is wide enough for two or three laps in a row (rows c2, c3) | 1,761 km | Computed: λ = acos(R/r · cos 5°) − 5° = 15.84°; x 111.19 km per degree | Chapter 3, topic 3 and the summary text |  |
+| f6 | About five passes a day, in two series; each pass lasts about eight minutes at most, and about half an hour of contact in all (row c4) | 5.0 passes a day; 8.2 min at most; about 33 min a day | Chapter 3, topic 4 and fact log f40 (simulation) | Computed: the best pass above 5° lasts T · λ / 180° = 8.17 min |  |
+| f7 | All the rest, more than 97 percent of the day, is silence (row c5) | 97.7% | Computed: 1 − 33 / 1,440 | Chapter 3 summary text |  |
+| f8 | The hour is not fixed: the orbit plane drifts and the passes come about 24 minutes earlier each day (row d1) | 23.8 min a day | Computed: (4.97° + 0.99°) a day x 4 minutes per degree | Chapter 3, topic 5; fact log f28 |  |
+| f9 | So each series goes in turn through weeks of peak light period, with all its passes in daylight, and weeks of dark period, with all of them at night (row d2) | about three weeks each in a cycle of about two months | Chapter 3, topic 5 (the paragraph on the station's series) and the summary text |  | The chapter's fact log entry f50 gives shorter periods (about 6 and 7 days) for another definition of "day"; the narration gives no number, only "weeks", as the summary text does. See Doubts in plan.md. |
+| f10 | To see the station by eye only the twilight window is left: the ground is dark and the satellite is still lit (row d3) | up to 81 minutes after sunset or before sunrise | Chapter 3, topic 5 | NASA, "Spot the Station: Frequently Asked Questions" (read on 2026-12-09) |  |
+| f11 | The way is the same for every satellite: inclination, shift, range, passes, light; at GPS altitude one pass lasts hours, and in the geostationary orbit it never ends (rows e1, e2) | GPS: above the horizon for about 5 hours when the track passes over the observer | Computed: T · λ0 / 180° = 718 min x 76.1° / 180° = 5.1 hours | Chapter 3 summary text; fact log f19 |  |
+| f12 | The chapter assumed a circular orbit, a smooth round Earth, a horizon without mountains and a shadow shaped like a cylinder, and took the drift of the orbit plane as a fact (row f1) | the simplifications of the chapter | Chapter 3 summary text |  | The summary text also lists a fixed minimum elevation; the narration leaves it out for length. |
+| f13 | Nobody computes passes by hand: prediction software takes the current orbit data and prints a pass table for every station, accurate to the second; the chapter gives the ability to read it (rows f2, f3) | pass table | Chapter 3 summary text and topic 4 |  | The table on screen is an example; its rows are the computed passes of the opening video, marked "דוגמה". |
+| f14 | The bridge: which orbit gives the passes and the light that the mission needs; how do you choose an orbit for a mission (rows g1, g2) | chapter 4 | Chapter 3 summary text (last paragraph); chapter 4 title: "סוגי מסלולים והתאמתם למשימה" |  |  |
+
+All checked on 2026-12-09.
+
+## Checks done
+
+- Every English take was transcribed on this machine with speech-to-text (faster-whisper, model small.en) and compared word by word with the script. The differences were the transcript's own spelling (numbers in digits, "in" for "and", names such as Molniya), not the voice. The word timing comes from the voice itself (word boundaries of the read-aloud service).
+- Every frame was checked in both languages before rendering (stills at every row and every 2.5 s, contact sheets), and the rendered English MP4 was scanned every second for near-empty stretches.
+- For the Hebrew recording later: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`).
+
+## Production (2026-12-09)
+
+- Output: `courses/apollo/chapters/03-ground-track-and-passes/videos/summary-en.mp4` (3:02), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; poster `summary-en-poster.jpg` (prediction software printing a pass table (start, end, maximum elevation) for one station, no caption). The chapter page shows it through `videos.summary.versions` in `data/00-meta.json` (one version for now, so no language switch; the Hebrew version is added there when it is recorded).
+- English narration: Microsoft neural voice en-US-AndrewNeural (Edge read-aloud). Hebrew narration: not recorded yet (the `say` text, with niqqud on the words in `MARKED`, is ready). 5 English takes, one request each.
+- Timing: `summary/timeline.en.json` next to this file, measured from the takes by `tools/video/build_timeline.py --video ch03_summary`; `summary/timeline.he.json` is still an estimate from word counts.
+- Pictures: drawn in code (`tools/video/core.js`, `tools/video/ch01_kit.js`, `tools/video/../../courses/apollo/chapters/03-ground-track-and-passes/sims/00-shared.js`, `tools/video/ch03_kit.js`, `tools/video/ch03_summary.js`); the timeline's language picks every word on screen. No video-model generation. Steps: `tools/video/README.md`.
+- Cost: No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.

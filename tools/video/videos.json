@@ -47,5 +47,215 @@
     "timeline": "courses/apollo/chapters/01-orbital-mechanics/videos/summary",
     "out": "summary",
     "poster": {"row": "e1", "frac": 0.95}
+  },
+  "ch02_opening": {
+    "title": "Apollo · סרטון פתיחה: שישה מספרים",
+    "page": "ch02_opening.html",
+    "timeline": "courses/apollo/chapters/02-orbital-elements/videos/opening",
+    "out": "opening",
+    "poster": {"row": "a5", "frac": 0.9}
+  },
+  "ch02_t1": {
+    "title": "Apollo · סיכום נושא 1: האליפסה",
+    "page": "ch02_t1.html",
+    "timeline": "courses/apollo/chapters/02-orbital-elements/videos/t1",
+    "out": "t1",
+    "poster": {"row": "c2", "frac": 0.97}
+  },
+  "ch02_t2": {
+    "title": "Apollo · סיכום נושא 2: חוקי קפלר",
+    "page": "ch02_t2.html",
+    "timeline": "courses/apollo/chapters/02-orbital-elements/videos/t2",
+    "out": "t2",
+    "poster": {"row": "b2", "frac": 0.97}
+  },
+  "ch02_t3": {
+    "title": "Apollo · סיכום נושא 3: מישור המסלול",
+    "page": "ch02_t3.html",
+    "timeline": "courses/apollo/chapters/02-orbital-elements/videos/t3",
+    "out": "t3",
+    "poster": {"row": "d3", "frac": 0.97}
+  },
+  "ch02_t4": {
+    "title": "Apollo · סיכום נושא 4: ששת האלמנטים",
+    "page": "ch02_t4.html",
+    "timeline": "courses/apollo/chapters/02-orbital-elements/videos/t4",
+    "out": "t4",
+    "poster": {"row": "c2", "frac": 0.97}
+  },
+  "ch02_t5": {
+    "title": "Apollo · סיכום נושא 5: TLE ופרופגטורים",
+    "page": "ch02_t5.html",
+    "timeline": "courses/apollo/chapters/02-orbital-elements/videos/t5",
+    "out": "t5",
+    "poster": {"row": "b4", "frac": 0.97}
+  },
+  "ch02_summary": {
+    "title": "Apollo · סיכום הפרק: מהמספרים אל המסלול",
+    "page": "ch02_summary.html",
+    "timeline": "courses/apollo/chapters/02-orbital-elements/videos/summary",
+    "out": "summary",
+    "poster": {"row": "d4", "frac": 0.9}
+  },
+  "ch03_opening": {
+    "title": "Apollo · סרטון פתיחה: מתי הלוויין עובר מעליי?",
+    "page": "ch03_opening.html",
+    "timeline": "courses/apollo/chapters/03-ground-track-and-passes/videos/opening",
+    "out": "opening",
+    "poster": {"row": "b7", "frac": 0.9}
+  },
+  "ch03_t1": {
+    "title": "Apollo · סיכום נושא 1: נדיר, זניט ועקבת הקרקע",
+    "page": "ch03_t1.html",
+    "timeline": "courses/apollo/chapters/03-ground-track-and-passes/videos/t1",
+    "out": "t1",
+    "poster": {"row": "c3", "frac": 0.95}
+  },
+  "ch03_t2": {
+    "title": "Apollo · סיכום נושא 2: סיבוב כדור הארץ והזזת העקבה",
+    "page": "ch03_t2.html",
+    "timeline": "courses/apollo/chapters/03-ground-track-and-passes/videos/t2",
+    "out": "t2",
+    "poster": {"row": "a6", "frac": 0.95}
+  },
+  "ch03_t3": {
+    "title": "Apollo · סיכום נושא 3: תחום הכיסוי וזווית ההגבהה",
+    "page": "ch03_t3.html",
+    "timeline": "courses/apollo/chapters/03-ground-track-and-passes/videos/t3",
+    "out": "t3",
+    "poster": {"row": "a4", "frac": 0.95}
+  },
+  "ch03_t4": {
+    "title": "Apollo · סיכום נושא 4: חליפה, דממה ויעף",
+    "page": "ch03_t4.html",
+    "timeline": "courses/apollo/chapters/03-ground-track-and-passes/videos/t4",
+    "out": "t4",
+    "poster": {"row": "d4", "frac": 0.95}
+  },
+  "ch03_t5": {
+    "title": "Apollo · סיכום נושא 5: יום ולילה לווייני ותקופות אור",
+    "page": "ch03_t5.html",
+    "timeline": "courses/apollo/chapters/03-ground-track-and-passes/videos/t5",
+    "out": "t5",
+    "poster": {"row": "c3", "frac": 0.95}
+  },
+  "ch03_summary": {
+    "title": "Apollo · סיכום הפרק: מהמסלול אל לוח החליפות",
+    "page": "ch03_summary.html",
+    "timeline": "courses/apollo/chapters/03-ground-track-and-passes/videos/summary",
+    "out": "summary",
+    "poster": {"row": "f2", "frac": 0.95}
+  },
+  "ch04_opening": {
+    "title": "Apollo · סרטון פתיחה: איך בוחרים מסלול למשימה?",
+    "page": "ch04_opening.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/opening",
+    "out": "opening",
+    "poster": {"row": "a7", "frac": 0.9}
+  },
+  "ch04_t1": {
+    "title": "Apollo · סיכום נושא 1: סיווג מסלולים לפי גובה",
+    "page": "ch04_t1.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/t1",
+    "out": "t1",
+    "poster": {"row": "e5", "frac": 0.95}
+  },
+  "ch04_t2": {
+    "title": "Apollo · סיכום נושא 2: מסלול גאוסינכרוני ומסלול גאוסטציונרי",
+    "page": "ch04_t2.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/t2",
+    "out": "t2",
+    "poster": {"row": "b6", "frac": 0.95}
+  },
+  "ch04_t3": {
+    "title": "Apollo · סיכום נושא 3: מסלולים אליפטיים גבוהים",
+    "page": "ch04_t3.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/t3",
+    "out": "t3",
+    "poster": {"row": "a4", "frac": 0.95}
+  },
+  "ch04_t4": {
+    "title": "Apollo · סיכום נושא 4: מסלול קוטבי ומסלול הליוסינכרוני",
+    "page": "ch04_t4.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/t4",
+    "out": "t4",
+    "poster": {"row": "c1", "frac": 0.95}
+  },
+  "ch04_t5": {
+    "title": "Apollo · סיכום נושא 5: מסלול נעול ומסלול קפוא",
+    "page": "ch04_t5.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/t5",
+    "out": "t5",
+    "poster": {"row": "b3", "frac": 0.95}
+  },
+  "ch04_t6": {
+    "title": "Apollo · סיכום נושא 6: מסלול נטוי, קונסטלציות ובחירת מסלול",
+    "page": "ch04_t6.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/t6",
+    "out": "t6",
+    "poster": {"row": "c3", "frac": 0.95}
+  },
+  "ch04_summary": {
+    "title": "Apollo · סיכום הפרק: כל מסלול הוא עסקה",
+    "page": "ch04_summary.html",
+    "timeline": "courses/apollo/chapters/04-orbit-types/videos/summary",
+    "out": "summary",
+    "poster": {"row": "d4", "frac": 0.9}
+  },
+  "ch05_opening": {
+    "title": "Apollo · סרטון פתיחה: למה מסלול לא נשאר במקומו?",
+    "page": "ch05_opening.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/opening",
+    "out": "opening",
+    "poster": {"row": "c4", "frac": 0.9}
+  },
+  "ch05_t1": {
+    "title": "Apollo · סיכום נושא 1: פחיסות כדור הארץ ופרצסיה של קו הצמתים",
+    "page": "ch05_t1.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t1",
+    "out": "t1",
+    "poster": {"row": "c5", "frac": 0.95}
+  },
+  "ch05_t2": {
+    "title": "Apollo · סיכום נושא 2: סיבוב קו האפסידים והפרעות כבידה נוספות",
+    "page": "ch05_t2.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t2",
+    "out": "t2",
+    "poster": {"row": "d3", "frac": 0.95}
+  },
+  "ch05_t3": {
+    "title": "Apollo · סיכום נושא 3: גרר אטמוספרי ודעיכת מסלול",
+    "page": "ch05_t3.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t3",
+    "out": "t3",
+    "poster": {"row": "d3", "frac": 0.95}
+  },
+  "ch05_t4": {
+    "title": "Apollo · סיכום נושא 4: תמרונים",
+    "page": "ch05_t4.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t4",
+    "out": "t4",
+    "poster": {"row": "b5", "frac": 0.9}
+  },
+  "ch05_t5": {
+    "title": "Apollo · סיכום נושא 5: תחזוקת מסלול וסילוק בסוף החיים",
+    "page": "ch05_t5.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t5",
+    "out": "t5",
+    "poster": {"row": "a3", "frac": 0.6}
+  },
+  "ch05_t6": {
+    "title": "Apollo · סיכום נושא 6: שימושים בהפרעות מסלול",
+    "page": "ch05_t6.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t6",
+    "out": "t6",
+    "poster": {"row": "a4", "frac": 0.95}
+  },
+  "ch05_summary": {
+    "title": "Apollo · סיכום הפרק: מסלול הוא דבר שמתחזקים",
+    "page": "ch05_summary.html",
+    "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary",
+    "out": "summary",
+    "poster": {"row": "e2", "frac": 0.9}
   }
 }

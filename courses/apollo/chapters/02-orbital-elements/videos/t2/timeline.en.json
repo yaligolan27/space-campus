@@ -1,0 +1,414 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 172.625,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.242,
+   "cap": "סיכום קצר של הנושא השני: איפה הלוויין מהיר, איפה הוא איטי, וכמה זמן נמשכת הקפה?",
+   "say": "A short summary of the second topic: where is the satellite fast, where is it slow, and how long does a lap take?",
+   "voice": [
+    0.12,
+    6.632
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 8.242,
+   "d": 3.699,
+   "cap": "אליפסה היא קו. לוויין הוא דבר שזז.",
+   "say": "An ellipse is a line. A satellite is something that moves.",
+   "voice": [
+    0.053,
+    3.39
+   ],
+   "cues": [
+    0.815,
+    2.865
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 11.941,
+   "d": 8.74,
+   "cap": "את החוקים של התנועה הזאת מצא יוהנס קפלר, ממדידות של כוכבי הלכת. שלושה חוקים, ב-1609 וב-1619.",
+   "say": "The laws of this motion were found by Johannes Kepler, from measurements of the planets. Three laws, in sixteen oh nine and sixteen nineteen.",
+   "voice": [
+    0.054,
+    8.429
+   ],
+   "cues": [
+    2.391,
+    4.916
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 20.682,
+   "d": 8.3,
+   "cap": "ב-1687 הראה ניוטון שכל השלושה נובעים מחוק הכבידה. לכן הם נכונים גם ללוויין שמקיף את כדור הארץ.",
+   "say": "In sixteen eighty-seven, Newton showed that all three follow from the law of gravity. So they also hold for a satellite that orbits the Earth.",
+   "voice": [
+    0.051,
+    7.688
+   ],
+   "cues": [
+    1.751,
+    6.076
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 28.981,
+   "d": 5.726,
+   "cap": "את החוק הראשון כבר פגשנו: המסלול הוא אליפסה, וכדור הארץ באחד המוקדים שלה.",
+   "say": "We've already met the first law: the orbit is an ellipse, with the Earth at one focus.",
+   "voice": [
+    0.052,
+    4.876
+   ],
+   "cues": [
+    2.814,
+    4.127
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 34.707,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 35.307,
+   "d": 5.797,
+   "cap": "מחלקים הקפה אחת ל-12 פרקי זמן שווים, ובכל אחד מותחים קו מכדור הארץ אל הלוויין.",
+   "say": "Divide one lap into twelve equal time intervals, and at each one draw a line from the Earth to the satellite.",
+   "voice": [
+    0.12,
+    5.483
+   ],
+   "cues": [
+    1.17,
+    3.795
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 41.104,
+   "d": 7.88,
+   "cap": "ליד הפריגיאה הפרוסות קצרות ורחבות. ליד האפוגיאה הן ארוכות וצרות. ובכל זאת, לכולן אותו שטח.",
+   "say": "Near perigee the slices are short and wide. Near apogee they're long and narrow. And yet, they all have the same area.",
+   "voice": [
+    0.048,
+    7.161
+   ],
+   "cues": [
+    1.548,
+    3.798,
+    6.773
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 48.984,
+   "d": 6.227,
+   "cap": "זה החוק השני של קפלר: הקו מכדור הארץ אל הלוויין מכסה שטחים שווים בזמנים שווים.",
+   "say": "That's Kepler's second law: the line from the Earth to the satellite sweeps out equal areas in equal times.",
+   "voice": [
+    0.043,
+    5.618
+   ],
+   "cues": [
+    0.706,
+    3.955
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 55.212,
+   "d": 7.175,
+   "cap": "כשהקו קצר, צריך קשת ארוכה כדי לכסות אותו שטח. לכן הלוויין מהיר כשהוא קרוב, ואיטי כשהוא רחוק.",
+   "say": "A short line needs a long arc to cover the same area. So the satellite is fast when it's close, and slow when it's far.",
+   "voice": [
+    0.053,
+    6.865
+   ],
+   "cues": [
+    1.19,
+    4.465,
+    5.902
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 62.387,
+   "d": 6.015,
+   "cap": "המהירות הגבוהה ביותר היא בפריגיאה, והנמוכה ביותר באפוגיאה. רק במעגל היא קבועה.",
+   "say": "The speed is highest at perigee, and lowest at apogee. Only on a circle is it constant.",
+   "voice": [
+    0.053,
+    5.165
+   ],
+   "cues": [
+    1.202,
+    2.565,
+    3.977
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 68.402,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 69.002,
+   "d": 9.974,
+   "cap": "במסלול מולניה, הלוויין עובר בפריגיאה ב-10.05 ק״מ בשנייה. שש שעות אחר כך, באפוגיאה: 1.49 בלבד.",
+   "say": "On a Molniya orbit, the satellite passes perigee at ten point zero five kilometers per second. Six hours later, at apogee: only one point four nine.",
+   "voice": [
+    0.12,
+    9.657
+   ],
+   "cues": [
+    3.257,
+    7.557
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 78.976,
+   "d": 6.08,
+   "cap": "פי 6.7 פחות. בדיוק כמו היחס בין שני המרחקים ממרכז כדור הארץ.",
+   "say": "Six point seven times slower. Exactly the ratio between the two distances from the Earth's center.",
+   "voice": [
+    0.046,
+    5.471
+   ],
+   "cues": [
+    0.046,
+    2.833
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 85.056,
+   "d": 4.268,
+   "cap": "הוא חולף ליד כדור הארץ בתוך דקות, ומשתהה ליד האפוגיאה שעות.",
+   "say": "It rushes past the Earth within minutes, and lingers near apogee for hours.",
+   "voice": [
+    0.053,
+    3.954
+   ],
+   "cues": [
+    0.266,
+    2.316
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 89.324,
+   "d": 7.098,
+   "cap": "מתוך 12 שעות של הקפה, כמעט 9 שעות הוא נמצא מעל 20,000 ק״מ. בשביל זה בחרו במסלול הזה.",
+   "say": "Of a lap's twelve hours, it spends almost nine above twenty thousand kilometers. That's why this orbit was chosen.",
+   "voice": [
+    0.048,
+    6.148
+   ],
+   "cues": [
+    1.973,
+    4.623
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 96.422,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 97.022,
+   "d": 3.665,
+   "cap": "וכמה זמן נמשכת הקפה? על זה עונה החוק השלישי.",
+   "say": "And how long does a lap take? The third law answers that.",
+   "voice": [
+    0.12,
+    3.357
+   ],
+   "cues": [
+    2.07
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 100.687,
+   "d": 6.931,
+   "cap": "זמן המחזור בריבוע גדל כמו חצי הציר הראשי בשלישית: מסלול גדול פי 4 נמשך פי 8.",
+   "say": "The period squared grows like the semi-major axis cubed: an orbit four times larger takes eight times longer.",
+   "voice": [
+    0.055,
+    6.318
+   ],
+   "cues": [
+    0.618,
+    2.73,
+    3.917
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 107.617,
+   "d": 10.313,
+   "cap": "תחנת החלל: 93 דקות. לווייני GPS, במסלול גדול כמעט פי 4: כמעט 12 שעות. הירח: כ-27 ימים.",
+   "say": "The space station: ninety-three minutes. GPS satellites, on an orbit almost four times larger: almost twelve hours. The Moon: about twenty-seven days.",
+   "voice": [
+    0.05,
+    9.7
+   ],
+   "cues": [
+    1.362,
+    2.637,
+    7.862
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 117.93,
+   "d": 7.484,
+   "cap": "ועכשיו שני לוויינים עם אותו חצי ציר ראשי: אחד במעגל, ואחד באליפסה מוארכת. הם יוצאים יחד.",
+   "say": "Now, two satellites with the same semi-major axis: one on a circle, one on an elongated ellipse. They set off together.",
+   "voice": [
+    0.049,
+    7.174
+   ],
+   "cues": [
+    3.637,
+    5.287,
+    6.287
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 125.414,
+   "d": 7.61,
+   "cap": "הלוויין שבאליפסה מקדים ליד הפריגיאה, ומפגר ליד האפוגיאה. ושניהם חוזרים לנקודת ההתחלה באותו רגע.",
+   "say": "The one on the ellipse gets ahead near perigee, and falls behind near apogee. And both return to the start at the same moment.",
+   "voice": [
+    0.052,
+    6.902
+   ],
+   "cues": [
+    1.189,
+    2.989,
+    6.215
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 133.024,
+   "d": 7.131,
+   "cap": "זמן המחזור תלוי רק בחצי הציר הראשי. לא באקסצנטריות, ולא במסה של הלוויין.",
+   "say": "The period depends only on the semi-major axis. Not on the eccentricity, and not on the satellite's mass.",
+   "voice": [
+    0.056,
+    6.181
+   ],
+   "cues": [
+    1.143,
+    3.693,
+    5.668
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 140.155,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 140.755,
+   "d": 2.296,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.12,
+    1.982
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 143.051,
+   "d": 6.598,
+   "cap": "החוק השני: שטחים שווים בזמנים שווים. הלוויין מהיר בפריגיאה ואיטי באפוגיאה.",
+   "say": "The second law: equal areas in equal times. The satellite is fast at perigee and slow at apogee.",
+   "voice": [
+    0.049,
+    6.286
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 149.649,
+   "d": 6.573,
+   "cap": "החוק השלישי: מסלול גדול יותר נמשך יותר זמן. זמן המחזור בריבוע גדל כמו חצי הציר הראשי בשלישית.",
+   "say": "The third law: a larger orbit takes longer. The period squared grows like the semi-major axis cubed.",
+   "voice": [
+    0.051,
+    6.263
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 156.222,
+   "d": 6.594,
+   "cap": "וזמן המחזור תלוי רק בחצי הציר הראשי: אותו גודל, אותו זמן, בכל צורה.",
+   "say": "And the period depends only on the semi-major axis: same size, same time, whatever the shape.",
+   "voice": [
+    0.053,
+    5.878
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 162.817,
+   "d": 9.008,
+   "cap": "עד כאן ציירנו את המסלול על דף. אבל הדף הזה נמצא במרחב. בנושא הבא: מישור המסלול.",
+   "say": "So far we've drawn the orbit on a page. But that page is somewhere in space. That's the next topic: the orbital plane.",
+   "voice": [
+    0.046,
+    6.958
+   ],
+   "cues": [
+    1.721,
+    3.846,
+    5.133
+   ]
+  },
+  {
+   "id": "END",
+   "t": 171.825,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

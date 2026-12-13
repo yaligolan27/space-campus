@@ -1,0 +1,443 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 214.315,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 5.829,
+   "cap": "סיכום קצר של הנושא השלישי: כמה רחוק הלוויין רואה, ומאיפה רואים אותו?",
+   "say": "A short summary of the third topic: how far does the satellite see, and from where can you see it?",
+   "voice": [
+    0.12,
+    5.22
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 6.829,
+   "d": 8.088,
+   "cap": "כדור הארץ עגול, ולכן הוא מסתיר את עצמו. קווי הראייה שיוצאים מהלוויין נוגעים בקרקע ונעצרים. זה האופק של הלוויין.",
+   "say": "The Earth is round, so it hides itself. The lines of sight from the satellite touch the ground and stop. That's the horizon of the satellite.",
+   "voice": [
+    0.053,
+    7.778
+   ],
+   "cues": [
+    2.954,
+    4.454,
+    6.416
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 14.917,
+   "d": 5.207,
+   "cap": "כל מה שבתוך האופק הזה הוא תחום הכיסוי: כיפה עגולה סביב נקודת תת-הלוויין.",
+   "say": "Everything inside this horizon is the footprint: a round cap around the sub-satellite point.",
+   "voice": [
+    0.053,
+    4.891
+   ],
+   "cues": [
+    1.965,
+    3.191
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 20.124,
+   "d": 8.732,
+   "cap": "מגובה 420 ק״מ, הרדיוס של הכיפה הוא 2,252 ק״מ: רק 3 אחוזים מפני כדור הארץ.",
+   "say": "From four hundred twenty kilometers up, the radius of the cap is two thousand two hundred fifty-two kilometers: only three percent of the Earth's surface.",
+   "voice": [
+    0.046,
+    8.421
+   ],
+   "cues": [
+    2.321,
+    6.484
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 28.857,
+   "d": 7.738,
+   "cap": "כשתחנת החלל נמצאת בדיוק מעל תל אביב, רומא נמצאת על קו האופק שלה, ומדריד כבר מעבר לו.",
+   "say": "When the space station is exactly above Tel Aviv, Rome is on its horizon line, and Madrid is already beyond it.",
+   "voice": [
+    0.05,
+    6.888
+   ],
+   "cues": [
+    2.288,
+    3.251,
+    5.376
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 36.595,
+   "d": 6.652,
+   "cap": "הסיבה: הגובה הזה הוא פחות מ-7 אחוזים מרדיוס כדור הארץ. הלוויין כמעט מלטף את הקרקע.",
+   "say": "The reason: this height is less than seven percent of the Earth's radius. The satellite almost skims the ground.",
+   "voice": [
+    0.12,
+    6.332
+   ],
+   "cues": [
+    1.558,
+    5.458
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 43.247,
+   "d": 9.103,
+   "cap": "ככל שהלוויין גבוה יותר, הכיפה מתרחבת. לוויין GPS רואה 38 אחוזים מפני כדור הארץ, ולוויין גאוסטציונרי 42.",
+   "say": "The higher the satellite, the wider the cap. A GPS satellite sees thirty-eight percent of the Earth's surface, and a geostationary satellite forty-two.",
+   "voice": [
+    0.043,
+    8.793
+   ],
+   "cues": [
+    1.556,
+    4.418,
+    8.206
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 52.35,
+   "d": 5.777,
+   "cap": "אבל אף פעם לא חצי. כדי לראות חצי כדור בדיוק, צריך להתרחק עד אינסוף.",
+   "say": "But it never sees half. To see exactly half the globe, you'd have to back away to infinity.",
+   "voice": [
+    0.052,
+    4.827
+   ],
+   "cues": [
+    0.803
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 58.127,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 58.727,
+   "d": 6.821,
+   "cap": "עכשיו נעמוד על הקרקע. הזווית בין האופק שלכם לבין קו הראייה אל הלוויין היא זווית ההגבהה.",
+   "say": "Now stand on the ground. The angle between your horizon and your line of sight to the satellite is the elevation angle.",
+   "voice": [
+    0.12,
+    6.507
+   ],
+   "cues": [
+    0.383,
+    1.907,
+    5.47
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 65.548,
+   "d": 7.612,
+   "cap": "היא אפס כשהלוויין על האופק, ו-90 מעלות כשהוא בזניט. זו זווית בשמיים שלכם, לא הגובה של הלוויין.",
+   "say": "It's zero with the satellite on the horizon, and ninety degrees at the zenith. It's an angle in your sky, not the satellite's height.",
+   "voice": [
+    0.049,
+    7.162
+   ],
+   "cues": [
+    0.287,
+    2.636,
+    6.024
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 73.16,
+   "d": 8.887,
+   "cap": "והיא יורדת מהר. כשנקודת תת-הלוויין במרחק 800 ק״מ מכם, הלוויין כבר רק 23 מעלות מעל האופק.",
+   "say": "And it drops fast. When the sub-satellite point is eight hundred kilometers from you, the satellite is already only twenty-three degrees above the horizon.",
+   "voice": [
+    0.12,
+    8.57
+   ],
+   "cues": [
+    3.22,
+    6.582
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 82.047,
+   "d": 4.357,
+   "cap": "במרחק 1,390 ק״מ נשארו 10 מעלות בלבד.",
+   "say": "At thirteen hundred ninety kilometers, only ten degrees are left.",
+   "voice": [
+    0.045,
+    3.745
+   ],
+   "cues": [
+    2.621
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 86.404,
+   "d": 12.877,
+   "cap": "יחד איתה משתנה הטווח: המרחק בקו ישר ביניכם לבין הלוויין. בזניט הוא 420 ק״מ, ועל האופק 2,351 ק״מ: פי 5.6.",
+   "say": "With it, the slant range changes: the distance in a straight line from you to the satellite. At the zenith it's four hundred twenty kilometers, on the horizon two thousand three hundred fifty-one: five point six times as far.",
+   "voice": [
+    0.05,
+    12.563
+   ],
+   "cues": [
+    0.825,
+    5.35,
+    7.989,
+    10.838
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 99.281,
+   "d": 7.961,
+   "cap": "עוצמת האות נחלשת לפי ריבוע המרחק. לכן האות מלוויין שעל האופק חלש פי 31 מאשר בזניט.",
+   "say": "Signal strength falls with the square of the distance. So the signal from the horizon is thirty-one times weaker than from the zenith.",
+   "voice": [
+    0.049,
+    7.011
+   ],
+   "cues": [
+    1.511,
+    4.824
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 107.242,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 107.842,
+   "d": 9.211,
+   "cap": "ליד האופק הכול פועל נגד התחנה: הרים ומבנים מסתירים, האות עובר דרך הרבה אטמוספרה, והטווח ארוך.",
+   "say": "Near the horizon, everything works against the station: mountains and buildings block the view, the signal crosses a lot of atmosphere, and the range is long.",
+   "voice": [
+    0.12,
+    8.895
+   ],
+   "cues": [
+    3.37,
+    5.52,
+    7.908
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 117.053,
+   "d": 8.947,
+   "cap": "לכן לכל תחנת קרקע נקבעת זווית הגבהה מינימלית, בדרך כלל 5 עד 10 מעלות. התחנה עובדת מול הלוויין רק כשהוא גבוה ממנה.",
+   "say": "So every ground station is given a minimum elevation angle, usually five to ten degrees. The station works with the satellite only when it's higher than that.",
+   "voice": [
+    0.047,
+    8.634
+   ],
+   "cues": [
+    1.784,
+    7.309
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 126.0,
+   "d": 7.214,
+   "cap": "זה לא ויתור קטן. הגבהה מינימלית של 5 מעלות מצמצמת את הרדיוס ל-1,761 ק״מ.",
+   "say": "That's no small loss. A minimum elevation of five degrees cuts the radius to seventeen hundred sixty-one kilometers.",
+   "voice": [
+    0.05,
+    6.899
+   ],
+   "cues": [
+    0.3,
+    3.65
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 133.214,
+   "d": 9.961,
+   "cap": "ו-10 מעלות משאירות 1,390 ק״מ, ורק 38 אחוזים מהשטח. ליד האופק, כל מעלה היא מרחק גדול על הקרקע.",
+   "say": "And ten degrees leave thirteen hundred ninety kilometers, and only thirty-eight percent of the area. Near the horizon, every degree is a long distance on the ground.",
+   "voice": [
+    0.048,
+    9.011
+   ],
+   "cues": [
+    0.898,
+    3.386,
+    6.76
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 143.175,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 143.775,
+   "d": 6.665,
+   "cap": "את אותו דבר אפשר לצייר גם סביב התחנה. אם מהלוויין רואים את התחנה, גם מהתחנה רואים את הלוויין.",
+   "say": "You can draw the same thing around the station too. If the satellite can see the station, the station can see the satellite.",
+   "voice": [
+    0.12,
+    6.345
+   ],
+   "cues": [
+    1.245,
+    2.62
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 150.44,
+   "d": 7.747,
+   "cap": "העיגול שסביב התחנה הוא תחום התקשורת שלה. והכלל: יש קשר עם הלוויין בדיוק כשנקודת תת-הלוויין נמצאת בתוך התחום.",
+   "say": "The circle around the station is its coverage circle. The rule: you have contact exactly when the sub-satellite point is inside it.",
+   "voice": [
+    0.043,
+    7.142
+   ],
+   "cues": [
+    1.855,
+    4.068
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 158.187,
+   "d": 7.183,
+   "cap": "על הכדור, התחום הוא תמיד עיגול. על המפה השטוחה הוא נמתח לרוחב, ככל שהתחנה רחוקה יותר מקו המשווה.",
+   "say": "On the globe, it's always a circle. On the flat map, it stretches sideways as the station gets farther from the equator.",
+   "voice": [
+    0.058,
+    6.87
+   ],
+   "cues": [
+    1.646,
+    3.67
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 165.371,
+   "d": 10.249,
+   "cap": "בקו רוחב 68, הוא כבר רחב פי שלושה מהגובה שלו. ובקו רוחב 78 הוא נמרח לכל רוחב המפה, כי הקוטב נמצא בתוכו.",
+   "say": "At latitude sixty-eight, it's already three times as wide as it is tall. And at latitude seventy-eight it smears right across the map, because the pole is inside it.",
+   "voice": [
+    0.049,
+    9.299
+   ],
+   "cues": [
+    2.186,
+    6.099
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 175.62,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 176.22,
+   "d": 2.292,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.12,
+    1.982
+   ],
+   "cues": []
+  },
+  {
+   "id": "e2",
+   "t": 178.512,
+   "d": 7.001,
+   "cap": "לוויין רואה רק כיפה שהאופק שלו תוחם: מהגובה של תחנת החלל, 3 אחוזים מפני כדור הארץ.",
+   "say": "A satellite sees only a cap bounded by its horizon: from the space station's height, three percent of the Earth's surface.",
+   "voice": [
+    0.053,
+    6.678
+   ],
+   "cues": []
+  },
+  {
+   "id": "e3",
+   "t": 185.513,
+   "d": 8.864,
+   "cap": "זווית ההגבהה היא הגובה של הלוויין בשמיים של הצופה, מאפס באופק עד 90 בזניט. היא יורדת מהר עם המרחק.",
+   "say": "The elevation angle is how high the satellite is in the observer's sky, from zero on the horizon to ninety at the zenith. It drops fast with distance.",
+   "voice": [
+    0.039,
+    8.552
+   ],
+   "cues": []
+  },
+  {
+   "id": "e4",
+   "t": 194.377,
+   "d": 8.371,
+   "cap": "תחנה עובדת רק מעל הגבהה מינימלית, לרוב 5 עד 10 מעלות. מה שנשאר הוא תחום התקשורת: עיגול סביב התחנה.",
+   "say": "A station works only above a minimum elevation, usually five to ten degrees. What's left is the coverage circle around the station.",
+   "voice": [
+    0.051,
+    7.651
+   ],
+   "cues": []
+  },
+  {
+   "id": "e5",
+   "t": 202.747,
+   "d": 10.768,
+   "cap": "העקבה נודדת מערבה, והתחום של התחנה עומד במקום. מה קורה כשהם נפגשים? זה הנושא הבא: חליפה, דממה ויעף.",
+   "say": "The track drifts west, and the station's circle stays where it is. What happens when they meet? That's the next topic: pass, silence and imaging pass.",
+   "voice": [
+    0.043,
+    8.718
+   ],
+   "cues": [
+    3.718,
+    5.493
+   ]
+  },
+  {
+   "id": "END",
+   "t": 213.515,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

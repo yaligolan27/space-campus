@@ -1,0 +1,458 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 203.421,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.95,
+   "cap": "סיכום קצר של הנושא השישי: מה עושים כשלוויין אחד לא מספיק?",
+   "say": "A short summary of the sixth topic: what do you do when one satellite isn't enough?",
+   "voice": [
+    0.12,
+    4.332
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.95,
+   "d": 4.43,
+   "cap": "יש שתי דרכים: מסלול שמעדיף את האזור שלנו, או עוד לוויינים.",
+   "say": "There are two ways: an orbit that favors our region, or more satellites.",
+   "voice": [
+    0.045,
+    4.12
+   ],
+   "cues": [
+    1.42,
+    3.22
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 10.38,
+   "d": 7.352,
+   "cap": "ניקח אתר בקו רוחב 32, ולוויין נמוך. במסלול כמעט קוטבי יש לו מעל האתר שלוש חליפות ביממה.",
+   "say": "Take a site at latitude thirty-two, and a low satellite. In a near-polar orbit it makes three passes a day over the site.",
+   "voice": [
+    0.053,
+    7.04
+   ],
+   "cues": [
+    0.365,
+    3.928,
+    5.165
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 17.732,
+   "d": 8.273,
+   "cap": "מקטינים את הנטייה ל-45°, ומספר החליפות עולה ליותר משש: כפליים, מאותו לוויין ובאותו גובה.",
+   "say": "Lower the inclination to forty-five degrees, and the passes rise to more than six: double, from the same satellite at the same altitude.",
+   "voice": [
+    0.05,
+    7.963
+   ],
+   "cues": [
+    0.05,
+    4.326,
+    5.225
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 26.005,
+   "d": 8.611,
+   "cap": "לוויין מתעכב ליד קו הרוחב הצפוני ביותר שלו, כמו נדנדה בקצה התנופה. כשהקצה הזה מעט מצפון לאתר, האתר מרוויח.",
+   "say": "A satellite lingers near its northernmost latitude, like a swing at the top of its arc. When that top is just north of the site, the site benefits.",
+   "voice": [
+    0.053,
+    8.003
+   ],
+   "cues": [
+    0.74,
+    3.215,
+    7.402
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 34.615,
+   "d": 6.493,
+   "cap": "זה מסלול נטוי. המחיר: אין כיסוי מצפון לנטייה, והשעה המקומית נודדת.",
+   "say": "This is an inclined orbit. The price: no coverage north of the inclination, and the local time drifts.",
+   "voice": [
+    0.055,
+    6.043
+   ],
+   "cues": [
+    0.53,
+    2.905,
+    5.592
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 41.108,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 41.708,
+   "d": 8.332,
+   "cap": "במסלול כמו של תחנת החלל, השעה המקומית של החליפות מקדימה ב-23 דקות ביום, ומשלימה סיבוב בתוך כחודשיים.",
+   "say": "In an orbit like the space station's, the local time of the passes comes twenty-three minutes earlier each day, and goes full circle in about two months.",
+   "voice": [
+    0.12,
+    7.995
+   ],
+   "cues": [
+    3.757,
+    7.295
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 50.04,
+   "d": 7.112,
+   "cap": "ללוויין צילום זו בעיה: פעם בחודשיים, במשך כעשרה ימים, כל החליפות הטובות מעל האתר נופלות בלילה.",
+   "say": "For an imaging satellite that's a problem: once every two months, for about ten days, all the good passes over the site fall at night.",
+   "voice": [
+    0.026,
+    6.801
+   ],
+   "cues": [
+    1.413,
+    3.725,
+    6.488
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 57.153,
+   "d": 8.925,
+   "cap": "לוויין שני באותו מישור לא עוזר: הוא חולף באותן שעות. במישור אחר, בזווית של 90°, הוא חולף שש שעות מאוחר יותר.",
+   "say": "A second satellite in the same plane doesn't help: it passes at the same hours. In another plane, ninety degrees away, it passes six hours later.",
+   "voice": [
+    0.05,
+    8.613
+   ],
+   "cues": [
+    0.225,
+    4.988,
+    7.637
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 66.078,
+   "d": 10.3,
+   "cap": "כשהראשון בחושך, השני באור. שני לוויינים שמשלימים זה את זה הם כבר קונסטלציה: קבוצת לוויינים שפועלת כמערכת אחת.",
+   "say": "When the first is in the dark, the second is in daylight. Two satellites that complement each other are already a constellation: a group of satellites working as one system.",
+   "voice": [
+    0.05,
+    9.45
+   ],
+   "cues": [
+    2.5,
+    6.025,
+    8.813
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 76.378,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 76.978,
+   "d": 7.865,
+   "cap": "לטלפון לווייני צריך לוויין בשמיים בכל רגע, ובכל מקום. נתחיל ב-11 לוויינים נמוכים, במישור קוטבי אחד.",
+   "say": "A satellite phone needs a satellite in the sky at every moment, everywhere. Let's start with eleven low satellites, in one polar plane.",
+   "voice": [
+    0.12,
+    7.545
+   ],
+   "cues": [
+    2.895,
+    5.158,
+    6.87
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 84.843,
+   "d": 6.577,
+   "cap": "הם מציירים רצועה אחת של כיסוי, כ-30% מכדור הארץ. לוויינים נוספים באותו מישור רק מצופפים אותה.",
+   "say": "They draw one strip of coverage, about thirty percent of the Earth. More satellites in the same plane only crowd it.",
+   "voice": [
+    0.043,
+    6.268
+   ],
+   "cues": [
+    0.78,
+    2.118,
+    5.755
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 91.42,
+   "d": 8.063,
+   "cap": "כדי לסגור את הרווחים מוסיפים מישורים. שישה מישורים של 11 סוגרים הכול: 66 לוויינים, רשת הטלפונים Iridium.",
+   "say": "To close the gaps, add planes. Six planes of eleven close everything: sixty-six satellites, the Iridium phone network.",
+   "voice": [
+    0.053,
+    7.353
+   ],
+   "cues": [
+    1.278,
+    2.215,
+    4.516,
+    6.178
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 99.483,
+   "d": 9.763,
+   "cap": "ב-20,200 ק״מ כל לוויין רואה הרבה יותר: 24 לוויינים בשישה מישורים, וכל מקום רואה לפחות ארבעה. זו מערכת GPS.",
+   "say": "At twenty thousand two hundred kilometers each satellite sees much more: twenty-four satellites in six planes, and every place sees at least four. This is GPS.",
+   "voice": [
+    0.052,
+    9.453
+   ],
+   "cues": [
+    0.265,
+    4.015,
+    7.64,
+    8.377
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 109.245,
+   "d": 6.178,
+   "cap": "זה המחיר של הגובה, והפעם הוא נמדד בלוויינים: ככל שיורדים, צריך יותר.",
+   "say": "That's the price of altitude, this time measured in satellites: the lower you go, the more you need.",
+   "voice": [
+    0.053,
+    5.428
+   ],
+   "cues": [
+    0.453,
+    3.765
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 115.423,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 116.023,
+   "d": 9.296,
+   "cap": "כך זה נראה ב-2026: שלושה לוויינים ב-GEO, עשרות במסלול בינוני לניווט, ועשרות עד אלפים במסלול נמוך.",
+   "say": "Here's how it looks in twenty twenty-six: three satellites in geostationary orbit, dozens in medium orbit for navigation, and dozens to thousands in low orbit.",
+   "voice": [
+    0.12,
+    8.983
+   ],
+   "cues": [
+    2.283,
+    4.882,
+    7.345
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 125.319,
+   "d": 6.051,
+   "cap": "Starlink לבדה מפעילה יותר מ-11,000 לוויינים: כשני שלישים מכל הלוויינים הפעילים.",
+   "say": "Starlink alone operates more than eleven thousand satellites: about two thirds of all active satellites.",
+   "voice": [
+    0.049,
+    5.737
+   ],
+   "cues": [
+    1.824,
+    4.049
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 131.37,
+   "d": 9.498,
+   "cap": "מה קונים באלפי לוויינים? השהיה קצרה ואות חזק. ומה משלמים? אלפי שיגורים, ומסלול נמוך שהולך ומצטופף.",
+   "say": "What do thousands of satellites buy? A short delay and a strong signal. And the cost? Thousands of launches, and an ever more crowded low orbit.",
+   "voice": [
+    0.048,
+    8.648
+   ],
+   "cues": [
+    1.473,
+    2.586,
+    4.848,
+    7.648
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 140.868,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 141.468,
+   "d": 6.611,
+   "cap": "חוזרים לארבע השאלות מתחילת הפרק: מה לראות, באיזה פירוט, כל כמה זמן, ומאיפה.",
+   "say": "Back to the four questions from the start of the chapter: what to see, in how much detail, how often, and where.",
+   "voice": [
+    0.12,
+    6.295
+   ],
+   "cues": [
+    2.933,
+    4.132,
+    5.12,
+    5.97
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 148.079,
+   "d": 12.242,
+   "cap": "לכל דרישה יש מסלול: אנטנה שלא זזה, גאוסטציונרי. הצפון הרחוק, מולניה. צילום של כל העולם, הליוסינכרוני. כיסוי בכל רגע, קונסטלציה.",
+   "say": "Every requirement has its orbit: an antenna that never moves, geostationary. The far north, Molniya. Imaging the whole world, sun-synchronous. Coverage at every moment, a constellation.",
+   "voice": [
+    0.047,
+    11.934
+   ],
+   "cues": [
+    3.821,
+    6.097,
+    8.446,
+    11.221
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 160.321,
+   "d": 8.867,
+   "cap": "אין בטבלה שורה של המסלול הטוב ביותר. כל מסלול מצטיין במשהו ומשלם במשהו אחר. לכן מתחילים מהדרישות, לא מהמסלול.",
+   "say": "The table has no row for the best orbit. Every orbit excels at one thing and pays with another. So you start from the requirements, not the orbit.",
+   "voice": [
+    0.054,
+    8.017
+   ],
+   "cues": [
+    1.479,
+    4.455,
+    6.542
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 169.188,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 169.788,
+   "d": 2.296,
+   "cap": "שלושה דברים לקחת מהנושא.",
+   "say": "Three things to take away from this topic.",
+   "voice": [
+    0.12,
+    1.982
+   ],
+   "cues": []
+  },
+  {
+   "id": "f2",
+   "t": 172.084,
+   "d": 8.262,
+   "cap": "לוויין מבלה את רוב זמנו ליד קו הרוחב הצפוני ביותר שלו. לכן נטייה מעט גבוהה מקו הרוחב של האתר נותנת הכי הרבה חליפות.",
+   "say": "A satellite spends most of its time near its northernmost latitude. So an inclination a little higher than the site's latitude gives the most passes.",
+   "voice": [
+    0.049,
+    7.949
+   ],
+   "cues": [
+    2.224,
+    7.361
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 180.347,
+   "d": 6.771,
+   "cap": "קונסטלציה היא קבוצת לוויינים שפועלת כמערכת אחת. ככל שהמסלול נמוך יותר, צריך יותר לוויינים.",
+   "say": "A constellation is a group of satellites working as one system. The lower the orbit, the more satellites you need.",
+   "voice": [
+    0.049,
+    6.461
+   ],
+   "cues": [
+    0.248,
+    4.061
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 187.118,
+   "d": 6.574,
+   "cap": "ואין מסלול טוב ביותר: בוחרים מסלול לפי דרישות המשימה, וכל בחירה היא ויתור על משהו אחר.",
+   "say": "And there's no best orbit: you choose an orbit by the mission requirements, and every choice gives up something else.",
+   "voice": [
+    0.053,
+    5.852
+   ],
+   "cues": [
+    0.652,
+    4.853
+   ]
+  },
+  {
+   "id": "f5",
+   "t": 193.692,
+   "d": 8.929,
+   "cap": "בכל הפרק הנחנו שמסלול נשאר במקומו. בפרק הבא נראה מה מזיז אותו, ומה עולה לשמור עליו.",
+   "say": "Throughout this chapter we assumed an orbit stays in place. In the next chapter we'll see what moves it, and what it costs to keep it.",
+   "voice": [
+    0.041,
+    6.879
+   ],
+   "cues": [
+    1.241,
+    4.828,
+    6.504
+   ]
+  },
+  {
+   "id": "END",
+   "t": 202.621,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

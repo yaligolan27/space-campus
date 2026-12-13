@@ -1,0 +1,418 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 179.005,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.216,
+   "cap": "כל הפרק הרביעי בסיפור אחד: איך בוחרים מסלול למשימה?",
+   "say": "All of chapter four in one story: how do you choose an orbit for a mission?",
+   "voice": [
+    0.12,
+    3.607
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.216,
+   "d": 5.664,
+   "cap": "התשובה קצרה: מתחילים מהמשימה, ולא מהמסלול. כל ששת הנושאים היו הדרך אליה.",
+   "say": "The answer is short: start from the mission, not the orbit. All six topics were the road to it.",
+   "voice": [
+    0.054,
+    5.342
+   ],
+   "cues": [
+    1.966,
+    2.929,
+    3.916
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 10.88,
+   "d": 5.512,
+   "cap": "כל הפרק היה סולם של צרכים. בכל שלב קיבלנו משהו, ושילמנו במשהו אחר.",
+   "say": "The whole chapter was a ladder of needs. On every rung we gained something, and paid with something else.",
+   "voice": [
+    0.04,
+    5.19
+   ],
+   "cues": [
+    1.065,
+    3.178,
+    4.19
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 16.392,
+   "d": 9.967,
+   "cap": "צורך ראשון: לראות יותר. עולים. מגובה 420 ק״מ רואים 3% מכדור הארץ, ומהגובה הגאוסטציונרי 42%.",
+   "say": "First need: to see more. So we go up. From four hundred twenty kilometers you see three percent of the Earth, and from geostationary altitude, forty-two.",
+   "voice": [
+    0.041,
+    9.653
+   ],
+   "cues": [
+    1.44,
+    2.753,
+    5.341,
+    9.065
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 26.359,
+   "d": 7.123,
+   "cap": "המחיר: מרחק. לוויין נמוך רואה חד יותר, מקבל אות חזק יותר, ועונה מהר יותר.",
+   "say": "The price: distance. A low satellite sees more sharply, gets a stronger signal, and answers faster.",
+   "voice": [
+    0.048,
+    6.373
+   ],
+   "cues": [
+    0.986,
+    3.286,
+    4.261,
+    5.486
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 33.482,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 34.082,
+   "d": 8.767,
+   "cap": "צורך שני: לעמוד במקום. בגובה של כמעט 36,000 ק״מ ההקפה נמשכת יממה כוכבית, והלוויין נשאר מעל נקודה אחת.",
+   "say": "Second need: to stand still. At almost thirty-six thousand kilometers a lap takes one sidereal day, and the satellite stays above one point.",
+   "voice": [
+    0.12,
+    8.458
+   ],
+   "cues": [
+    1.582,
+    5.395,
+    8.082
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 42.849,
+   "d": 8.631,
+   "cap": "המחיר: הוא מחייב מסלול מעגלי ונטייה אפס. לכן הוא עומד רק מעל קו המשווה, והצפון הרחוק כמעט לא רואה אותו.",
+   "say": "The price: it requires a circular orbit and zero inclination. So it stands only above the equator, and the far north can hardly see it.",
+   "voice": [
+    0.053,
+    7.991
+   ],
+   "cues": [
+    1.665,
+    5.528,
+    6.778
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 51.48,
+   "d": 11.346,
+   "cap": "צורך שלישי: לשרת את הצפון. מוותרים על העמידה. מסלול מולניה, אליפסה ארוכה וצרה בנטייה של 63.4°, מתעכב שעות מעל הצפון.",
+   "say": "Third need: to serve the north. We give up standing still. The Molniya orbit, a long, narrow ellipse inclined at sixty-three point four degrees, lingers for hours over the north.",
+   "voice": [
+    0.022,
+    11.035
+   ],
+   "cues": [
+    1.447,
+    4.022,
+    7.259,
+    9.46
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 62.826,
+   "d": 6.938,
+   "cap": "המחיר: הוא לא עומד. צריך שלושה לוויינים בזה אחר זה, ואנטנות שעוקבות אחריהם.",
+   "say": "The price: it doesn't stand still. You need three satellites, one after another, and antennas that track them.",
+   "voice": [
+    0.051,
+    6.188
+   ],
+   "cues": [
+    1.401,
+    2.764,
+    5.101
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 69.764,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 70.364,
+   "d": 9.033,
+   "cap": "צורך רביעי: לראות הכול מקרוב, ותמיד באותו אור. מי שרוצה פירוט חוזר למטה, ומסלול קוטבי סורק משם את כל כדור הארץ.",
+   "say": "Fourth need: to see everything up close, always in the same light. For detail you go back down, and from there a polar orbit scans the whole Earth.",
+   "voice": [
+    0.12,
+    8.72
+   ],
+   "cues": [
+    3.795,
+    5.695,
+    7.545
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 79.397,
+   "d": 10.116,
+   "cap": "ונטייה של כ-98° מסובבת את המישור יחד עם השמש. זה מסלול הליוסינכרוני, והשעה המקומית נשארת קבועה. רוב לווייני הצילום נמצאים שם.",
+   "say": "And an inclination of about ninety-eight degrees turns the plane together with the Sun. That's a sun-synchronous orbit, and the local time stays fixed. Most imaging satellites are there.",
+   "voice": [
+    0.049,
+    9.775
+   ],
+   "cues": [
+    1.374,
+    3.725,
+    4.762,
+    7.262,
+    8.462
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 89.512,
+   "d": 9.249,
+   "cap": "צורך חמישי: לחזור בדיוק לאותה נקודה. נועלים את העקבה, מספר שלם של הקפות במספר שלם של ימים, ומקפיאים את הגובה.",
+   "say": "Fifth need: to return to exactly the same point. We lock the ground track, a whole number of laps in a whole number of days, and freeze the altitude.",
+   "voice": [
+    0.022,
+    8.922
+   ],
+   "cues": [
+    2.772,
+    3.747,
+    5.122,
+    7.834
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 98.762,
+   "d": 5.284,
+   "cap": "המחיר: לוויין אחד כזה חוזר לכל מקום רק פעם בכמה ימים.",
+   "say": "The price: one such satellite returns to each place only once every few days.",
+   "voice": [
+    0.035,
+    4.534
+   ],
+   "cues": [
+    4.109
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 104.046,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 104.646,
+   "d": 12.052,
+   "cap": "צורך שישי: לכסות בלי הפסקה. מתאימים את הנטייה לאזור, ובונים קונסטלציות: שלושה לוויינים ב-GEO, עשרות במסלול בינוני, אלפים במסלול נמוך.",
+   "say": "Sixth need: to cover without a break. We match the inclination to the region, and build constellations: three satellites in geostationary orbit, dozens in medium orbit, thousands in low orbit.",
+   "voice": [
+    0.12,
+    11.745
+   ],
+   "cues": [
+    1.958,
+    3.295,
+    6.358,
+    9.032,
+    10.57
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 116.698,
+   "d": 5.653,
+   "cap": "ככל שהמסלול נמוך יותר, צריך יותר לוויינים. זה המחיר של הקרבה לקרקע.",
+   "say": "The lower the orbit, the more satellites you need. That's the price of being close to the ground.",
+   "voice": [
+    0.056,
+    5.043
+   ],
+   "cues": [
+    0.255,
+    3.393
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 122.352,
+   "d": 7.169,
+   "cap": "לכן אין מסלול טוב ואין מסלול רע. יש מסלול שמתאים לדרישות, ויש מתכנן שיודע על מה הוא מוותר.",
+   "say": "So there's no good orbit and no bad orbit. There's an orbit that fits the requirements, and a designer who knows what they're giving up.",
+   "voice": [
+    0.052,
+    6.852
+   ],
+   "cues": [
+    1.714,
+    3.939,
+    6.352
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 129.521,
+   "d": 2.307,
+   "cap": "כל מסלול הוא עסקה.",
+   "say": "Every orbit is a deal.",
+   "voice": [
+    0.045,
+    1.257
+   ],
+   "cues": []
+  },
+  {
+   "id": "T4",
+   "t": 131.828,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 132.428,
+   "d": 9.696,
+   "cap": "עכשיו אפשר לקרוא שורה כזאת ולהבין כל מילה: 786 ק״מ, הליוסינכרוני, 10:30, מחזור חזרה של עשרה ימים.",
+   "say": "Now you can read a line like this and understand every word: seven hundred eighty-six kilometers, sun-synchronous, ten thirty, a repeat cycle of ten days.",
+   "voice": [
+    0.12,
+    9.383
+   ],
+   "cues": [
+    0.832,
+    3.595,
+    5.832,
+    6.882,
+    7.858
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 142.124,
+   "d": 8.416,
+   "cap": "לכל מילה בה יש צורך: גובה נמוך בשביל פירוט, הליוסינכרוני בשביל אור קבוע, ומחזור חזרה בשביל אותה זווית.",
+   "say": "Every word in it answers a need: a low altitude for detail, sun-synchronous for constant light, and a repeat cycle for the same angle.",
+   "voice": [
+    0.049,
+    7.812
+   ],
+   "cues": [
+    3.249,
+    4.861,
+    7.424
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 150.54,
+   "d": 6.37,
+   "cap": "ועכשיו תורכם: קחו משימה, והציעו לה מסלול. ואל תשכחו לומר על מה ויתרתם.",
+   "say": "Now it's your turn: take a mission, and propose an orbit for it. And don't forget to say what you gave up.",
+   "voice": [
+    0.058,
+    5.42
+   ],
+   "cues": [
+    0.545,
+    2.708,
+    4.946
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 156.91,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 157.51,
+   "d": 4.921,
+   "cap": "ועוד דבר אחד. בכל הפרק הנחנו שמסלול נשאר כמו שתכננו אותו.",
+   "say": "And one more thing. Throughout the chapter we assumed an orbit stays as we planned it.",
+   "voice": [
+    0.12,
+    4.608
+   ],
+   "cues": [
+    2.62
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 162.431,
+   "d": 6.57,
+   "cap": "אבל שאריות האטמוספרה, המשיכה של השמש ושל הירח, והפחיסות של כדור הארץ מזיזות אותו כל הזמן.",
+   "say": "But traces of the atmosphere, the pull of the Sun and the Moon, and the Earth's flattening keep moving it, all the time.",
+   "voice": [
+    0.049,
+    6.261
+   ],
+   "cues": [
+    0.899,
+    2.362,
+    2.949,
+    4.212
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 169.001,
+   "d": 9.204,
+   "cap": "אז למה מסלול לא נשאר כמו שתכננו אותו, ואיך מתקנים אותו? זה הפרק הבא: הפרעות מסלול ותמרונים.",
+   "say": "So why doesn't an orbit stay as we planned it, and how do you correct it? That's the next chapter: orbital perturbations and maneuvers.",
+   "voice": [
+    0.054,
+    7.154
+   ],
+   "cues": [
+    0.329,
+    2.916,
+    4.104
+   ]
+  },
+  {
+   "id": "END",
+   "t": 178.205,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}
