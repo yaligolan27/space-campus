@@ -512,3 +512,8 @@ revoke execute on function campus.request_enrollment(uuid, jsonb, boolean, text)
   from public, anon;
 grant execute on function campus.request_enrollment(uuid, jsonb, boolean, text), campus.staff_set_request_role(uuid, text)
   to authenticated, service_role;
+
+comment on function campus.request_enrollment(uuid, jsonb, boolean, text) is
+  'בקשת הצטרפות לקורס פרונטלי עם תפקיד (trainee, commander, lecturer, lead). לתפקידי סגל השדות לא חובה ואין בדיקת מיקום.';
+comment on function campus.staff_set_request_role(uuid, text) is
+  'מנהל או סגל בכיר מתקנים את התפקיד של בקשה שעוד לא הוחלטה. בקשה לתפקיד סגל מאשר רק מנהל.';
