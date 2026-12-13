@@ -657,7 +657,8 @@
     if (state.admin) state.scope = saved || 'all';
     else state.scope = mine.indexOf(saved) >= 0 ? saved : mine.indexOf(fromStaff) >= 0 ? fromStaff : mine[0];
     var p = m.profile || {};
-    $('who').textContent = String(p.full_name || p.display_name || m.email || '').trim();
+    /* the account button at the end of the bar (campus/auth.js) shows who is signed in, their areas and the way out */
+    if (!(A && A.menu)) $('who').textContent = String(p.full_name || p.display_name || m.email || '').trim();
     window.addEventListener('hashchange', route);
     $('refresh').addEventListener('click', load);
     setInterval(function () { if (!document.hidden && state.data) load(); }, REFRESH_MS);
@@ -673,7 +674,7 @@
       $('who').textContent = 'מצב הדגמה · ' + ({ admin: 'מנהל', lead: 'סגל בכיר', commander: 'מפקד אישי' })[state.demo.role];
       return;
     }
-    $('signout').hidden = false;
+    $('signout').hidden = !!(A && A.menu);
     $('signout').addEventListener('click', function () { A.signOut(); });
     A.me().then(function (m) {
       if (!m) {
