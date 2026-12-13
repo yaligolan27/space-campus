@@ -53,6 +53,7 @@ select t.ok(t.denied($$select campus.admin_dashboard()$$), 'חניכה לא מק
 select t.ok(t.denied($$select campus.admin_health()$$), 'חניכה לא מקבלת את בריאות הבאקאנד');
 select t.ok(t.denied($$select campus.admin_user('d0000000-0000-0000-0000-000000000003')$$), 'חניכה לא מקבלת דף פרטים, גם לא על עצמה');
 select t.ok(t.denied($$select campus.admin_exam_results()$$), 'חניכה לא מקבלת את ציוני המבחנים');
+select t.ok(t.denied($$select campus.admin_structure()$$), 'חניכה לא מקבלת את מבנה הבאקאנד');
 select t.ok((select count(*) = 0 from campus.client_errors), 'חניכה לא קוראת את יומן התקלות');
 select t.ok(t.denied($$insert into campus.client_errors (message) values ('fake')$$), 'אי אפשר לכתוב ליומן התקלות ישירות');
 select t.ok(t.denied($$update campus.client_errors set message = 'x'$$), 'אי אפשר לשנות את יומן התקלות');
@@ -63,6 +64,7 @@ reset role;
 select t.login('d0000000-0000-0000-0000-000000000002');
 select t.ok(t.denied($$select campus.admin_dashboard()$$), 'מדריך לא מקבל את לוח הבקרה');
 select t.ok(t.denied($$select campus.admin_health()$$), 'מדריך לא מקבל את בריאות הבאקאנד');
+select t.ok(t.denied($$select campus.admin_structure()$$), 'מדריך לא מקבל את מבנה הבאקאנד');
 select t.ok(t.denied($$select campus.admin_user('d0000000-0000-0000-0000-000000000003')$$), 'מדריך לא מקבל את דף הפרטים של לוח הבקרה');
 select t.ok((select count(*) = 0 from campus.client_errors), 'מדריך לא קורא את יומן התקלות');
 reset role;
@@ -76,6 +78,7 @@ reset role;
 -- ---------- אורח לא מחובר ----------
 set local role anon;
 select t.ok(t.denied($$select campus.admin_dashboard()$$), 'אורח לא מקבל את לוח הבקרה');
+select t.ok(t.denied($$select campus.admin_structure()$$), 'אורח לא מקבל את מבנה הבאקאנד');
 select t.ok(t.denied($$select campus.log_client_error('spam')$$), 'אורח לא כותב ליומן התקלות');
 reset role;
 
@@ -116,6 +119,15 @@ select t.ok((select jsonb_array_length(j -> 'errors' -> 'daily') = 14 from h), '
 select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'tables') i where i ->> 'table' = 'review_log' and (i ->> 'rows')::int >= 6) from h), 'גודל ומספר שורות לכל טבלה');
 select t.ok((select (j -> 'checks' ->> 'users_without_profile')::int = 0 and (j -> 'checks' ->> 'reviews_in_future')::int = 0 from h), 'בדיקות השפיות תקינות על נתונים תקינים');
 select t.ok((select j -> 'database' ->> 'size_bytes' is not null from h), 'נפח בסיס הנתונים מדווח');
+
+-- מבנה הבאקאנד: נקרא מבסיס הנתונים עצמו, בלי תוכן של טבלאות
+create temp table st as select campus.admin_structure() as j;
+select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'tables') i where i ->> 'schema' = 'campus' and i ->> 'name' = 'profiles' and (i ->> 'rows')::int = 4 and (i ->> 'rls')::boolean) from st), 'מבנה: טבלה מדווחת עם מספר שורות ומצב נעילה');
+select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'tables') i where i ->> 'schema' = 'campus_private' and i ->> 'name' = 'geofences') from st), 'מבנה: גם הטבלאות הפנימיות מופיעות');
+select t.ok((select not exists (select 1 from jsonb_array_elements(j -> 'tables') i where not (i ->> 'rls')::boolean) from st), 'מבנה: כל הטבלאות נעולות');
+select t.ok((select exists (select 1 from jsonb_array_elements(j -> 'functions') i where i ->> 'name' = 'admin_structure' and (i ->> 'api')::boolean) from st), 'מבנה: הפונקציות שהאתר קורא להן מופיעות');
+select t.ok((select jsonb_typeof(j -> 'migrations') = 'array' and j -> 'settings' ->> 'registration_mode' = 'open' and (j -> 'settings' ->> 'cohorts')::int = (select count(*) from campus.cohorts) and (j -> 'settings' ->> 'areas_set')::int = 0 from st), 'מבנה: עדכוני מבנה והגדרות עיקריות');
+select t.ok((select j::text not like '%dash-alice%' and j::text not like '%אליס%' from st), 'מבנה: אין בו פרטים של אנשים');
 reset role;
 
 -- בלם ההצפה: אחרי 300 דיווחים בשעה מפסיקים לרשום
