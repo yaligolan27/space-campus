@@ -481,6 +481,8 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
+/* quizzes and exams on the site are practice: one quiet line under every result says it is not an official course grade */
+.practice-note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:12px 0 0}
 .timer{font-family:var(--f-gauge);font-size:22px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--you);position:sticky;top:60px;background:var(--panel);padding:4px 12px;border-radius:10px;z-index:5;display:inline-block}
 .video video{width:100%;border-radius:10px;background:#000;display:block}
 .video .ph{border:1px dashed var(--hair-2);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
@@ -1756,8 +1758,8 @@ var App = (function () {
     var box = h('div', {}, [
       App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
-        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך, ואז נפתחים חומרי הלימוד, ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
-        foot: 'חומרי הלימוד של הקמפוס פתוחים לחשבונות רשומים בלבד. ההרשמה פתוחה ולוקחת דקה.'
+        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך. אחרי שמנהלי הקמפוס מאשרים את החשבון נפתחים חומרי הלימוד, ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
+        foot: 'חומרי הלימוד של הקמפוס פתוחים לחשבונות רשומים ומאושרים בלבד. ההרשמה לוקחת דקה, ומי שהוזמן מראש נכנס מיד.'
       }),
       privacy(false)
     ]);
@@ -2011,7 +2013,7 @@ var App = (function () {
       h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
         h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון, שיוך, וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
         h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: הצוות, הדרגה, הגיל ומה שכתבת. רואים אותה מפקדי הקורס.'),
-        h('li', {}, 'אחרי אישור לקורס: המפקד/ת האישי/ת שלך והסגל הבכיר רואים גם ציוני מבחנים, התקדמות בלמידה ונוכחות, ויכולים לרשום הערות כמו פטורים ואישורים.'),
+        h('li', {}, 'אחרי אישור לקורס: המפקד/ת האישי/ת שלך והסגל הבכיר רואים גם תוצאות של מבחני התרגול, התקדמות בלמידה ונוכחות, ויכולים לרשום הערות כמו פטורים ואישורים.'),
         h('li', {}, 'נוכחות: נשמר רק אם סומנת באזור הבסיס ומתי. המיקום עצמו לא נשמר, ואין מעקב אחרי המיקום שלך.'),
         h('li', {}, 'ההתקדמות בלמידה נשמרת בחשבון כדי שתעבור איתך בין מכשירים. השיחות עם ריקי נשארות במכשיר.'),
         h('li', {}, 'אין במערכת מידע מסווג, ואסור להזין כזה.'),

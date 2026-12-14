@@ -20,7 +20,10 @@
   var TZ = 'Asia/Jerusalem';
   var DB_LIMIT = 500 * 1048576;          // מגבלת הנפח בתוכנית החינמית של Supabase
   var REFRESH_MS = 5 * 60 * 1000;
-  var PASS = 0.7;                        // ציון המעבר במבחנים, כמו במנוע הפרקים
+  var PASS = 0.7;                        // הרף למעבר במבחני התרגול, כמו במנוע הפרקים
+  // המבחנים באתר הם לתרגול (החלטה מ-14.12.2026): התוצאה מחושבת בדפדפן של החניך ומסונכרנת כמו שהיא.
+  // לכן הלוח קורא לה "תוצאה" ולא "ציון", ואומר במסך הקורס שאין כאן ציון רשמי.
+  var PRACTICE_NOTE = 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים: החניכים עונים במכשיר שלהם, בלי השגחה ובלי בדיקה בשרת.';
   var C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)', err: 'var(--err)' };   // CSS variables, so charts follow light / dark mode
   var TITLES = { overview: 'סקירה', course: 'קורס', health: 'תקינות', backend: 'מבנה הבאקאנד' };
   var LIVE_MS = 10 * 1000;               // מסך המבנה במצב חי: כל כמה זמן שואלים שוב את בסיס הנתונים
@@ -288,7 +291,7 @@
     var out = [];
     if (c.users_without_profile > 0) out.push(['bad', 'משתמשים בלי פרופיל', plural(c.users_without_profile, 'משתמש אחד נרשם', 'משתמשים נרשמו') + ' בלי שנוצר להם פרופיל. הם לא יוכלו ללמוד.']);
     if (c.reviews_in_future > 0) out.push(['warn', 'תשובות עם תאריך עתידי', n(c.reviews_in_future) + ' שורות ביומן התרגול. כנראה שעון שגוי במכשיר או באג.']);
-    if (c.passed_without_date > 0) out.push(['warn', 'נושאים שעברו בוחן בלי תאריך', n(c.passed_without_date) + ' שורות. בלי תאריך, שעון החזרות של הנושא לא מתחיל.']);
+    if (c.passed_without_date > 0) out.push(['warn', 'נושאים שעברו מבחן תרגול בלי תאריך', n(c.passed_without_date) + ' שורות. בלי תאריך, שעון החזרות של הנושא לא מתחיל.']);
     return out;
   }
   // גיבוי: עותק יומי בתוך בסיס הנתונים (אמור להיות טרי מ-36 שעות), וגיבוי מוצפן מחוץ ל-Supabase (אם הוגדר).
@@ -344,8 +347,8 @@
     }
     if (M.course) {
       var weak = M.course.parts.map(function (p) { return { p: p, st: M.partStats(p) }; }).filter(function (x) { return x.st.takers >= 3; }).sort(function (a, b) { return a.st.avg - b.st.avg; })[0];
-      if (weak && weak.st.avg < PASS + 0.05) push(weak.st.avg < PASS ? 'warn' : 'info', 'הציונים ב' + weak.p.label + (weak.st.avg < PASS ? ' מתחת לציון המעבר' : ' קרובים לציון המעבר'),
-        'ציון ממוצע ' + grade(weak.st.avg) + ' אצל ' + n(weak.st.takers) + ' נבחנים. ציון המעבר הוא ' + grade(PASS) + '.', '#course', 'למסך הקורס');
+      if (weak && weak.st.avg < PASS + 0.05) push(weak.st.avg < PASS ? 'warn' : 'info', 'תוצאות התרגול ב' + weak.p.label + (weak.st.avg < PASS ? ' מתחת לרף המעבר' : ' קרובות לרף המעבר'),
+        'תוצאה ממוצעת ' + grade(weak.st.avg) + ' אצל ' + n(weak.st.takers) + ' חניכים שניסו. עוברים מ-' + grade(PASS) + '. לתרגול בלבד, לא ציון רשמי.', '#course', 'למסך הקורס');
     }
     var hard = (data.all.hard_items || []).filter(function (i) { return i.score < 0.5 && i.learners >= 5; });
     if (hard.length) push('warn', hard.length === 1 ? 'שאלה אחת שרוב הלומדים טועים בה' : n(hard.length) + ' שאלות שרוב הלומדים טועים בהן',
@@ -389,7 +392,7 @@
         kpi('פעילים היום', n(t.active_today), 'מתוך ' + n(t.learners) + ' לומדים', null, true),
         kpi('פעילים השבוע', n(t.active_7d), null, delta(t.active_7d, t.active_prev_7d)),
         kpi('זמן לימוד השבוע', st[0], st[1], delta(t.minutes_7d, t.minutes_prev_7d)),
-        kpi('ציון ממוצע במבחנים', grade(M.overall.avg), null, note(M.overall.count ? plural(M.overall.count, 'לומד אחד נבחן', 'לומדים נבחנו') : 'עוד לא נבחנו'))),
+        kpi('ממוצע במבחני התרגול', grade(M.overall.avg), null, note(M.overall.count ? plural(M.overall.count, 'לומד אחד ניסה', 'לומדים ניסו') + ' · לא ציון רשמי' : 'עוד לא ניסו'))),
       h('div', { class: 'grid g-2' },
         card('לומדים פעילים בכל יום', '30 הימים האחרונים. פעיל הוא לומד מחובר שנרשם לו זמן לימוד באותו יום.',
           hasActivity ? barChart(d.daily.map(function (r) { return { date: r.date, v: r.active_users, tip: n(r.active_users) + ' לומדים פעילים\n' + dShort(r.date) + ' · ' + studyTime(r.minutes).join(' ') + ' של לימוד' }; }), { color: C.s1, label: 'לומדים פעילים בכל יום', height: 300 }) : empty('עדיין אין פעילות להציג.')),
@@ -400,7 +403,7 @@
   }
 
   // ---------------------------------------------------------------- מסך: קורס (לפי הרשאה)
-  // כרטיס ציון לחלק אחד
+  // כרטיס תוצאה לחלק אחד
   function partTile(part, value, foot) {
     return h('div', { class: 'card part' },
       h('span', { class: 'lbl' }, part.label), h('span', { class: 'pname' }, part.name || ' '),
@@ -453,11 +456,11 @@
       // מבנה הקורס לא נטען (הדף לא מוגש לצד תיקיית courses). מציגים את המבחנים לפי המזהה שלהם.
       var ids = Object.keys(M.byExam).sort();
       return head.concat([
-        card('ציון ממוצע בכל מבחן', 'קובצי הקורס לא נטענו, לכן המבחנים מוצגים לפי המזהה שלהם ולא לפי חלקי הקורס.',
-          ids.length ? table([h('th', null, 'מבחן'), thNum('נבחנו'), thNum('עברו'), thNum('ציון ממוצע')], ids.map(function (id) {
+        card('תוצאה ממוצעת בכל מבחן תרגול', 'קובצי הקורס לא נטענו, לכן מבחני התרגול מוצגים לפי המזהה שלהם ולא לפי חלקי הקורס. ' + PRACTICE_NOTE,
+          ids.length ? table([h('th', null, 'מבחן תרגול'), thNum('ניסו'), thNum('עברו'), thNum('תוצאה ממוצעת')], ids.map(function (id) {
             var rows = M.byExam[id];
             return h('tr', null, h('td', null, h('code', null, id)), num(n(rows.length)), num(pct(rows.filter(function (r) { return r.passed; }).length / rows.length)), num(grade(mean(rows.map(function (r) { return r.best; })))));
-          })) : empty('עוד אין תוצאות מבחנים.')),
+          })) : empty('עוד אין תוצאות של מבחני תרגול.')),
         h('div', { class: 'grid', style: 'margin-top:16px' }, hardItemsCard(stats, M))
       ]);
     }
@@ -470,7 +473,7 @@
         rows.push(h('tr', null,
           h('td', { class: 'ch-title' }, h('span', { class: 'ch-n' }, ch.n), ch.title),
           num(n(st.started)),
-          num(st.takers ? n(st.passed) : '–', st.takers ? n(st.passed) + ' עברו מתוך ' + n(st.takers) + ' שנבחנו' : 'עוד לא נבחנו'),
+          num(st.takers ? n(st.passed) : '–', st.takers ? n(st.passed) + ' עברו מתוך ' + n(st.takers) + ' שניסו' : 'עוד לא ניסו'),
           num(grade(st.avg))));
       });
     });
@@ -478,16 +481,16 @@
       M.courses.length > 1 && !stats.cohort ? h('div', { class: 'seg', role: 'group', 'aria-label': 'קורס', style: 'width:max-content;margin-bottom:16px' }, M.courses.map(function (x) {
         return h('button', { type: 'button', 'aria-pressed': String(x.id === c.id), on: { click: function () { state.courseId = x.id; load(); } } }, x.name);
       })) : null,
-      h('h2', { class: 'sec' }, c.parts.some(function (p) { return p.examId; }) ? 'ציון ממוצע במבחן המסכם של כל חלק' : 'ציון ממוצע בכל חלק של הקורס'),
+      h('h2', { class: 'sec' }, c.parts.some(function (p) { return p.examId; }) ? 'תוצאה ממוצעת במבחן התרגול של כל חלק' : 'תוצאה ממוצעת בתרגול, בכל חלק של הקורס'),
       h('div', { class: 'grid g-parts' }, c.parts.map(function (p) {
         var st = M.partStats(p);
-        var foot = !st.takers ? 'עוד לא נבחנו' : p.examId ? n(st.takers) + ' נבחנו · ' + pct(st.passed / st.takers) + ' עברו' : plural(st.takers, 'חניך אחד', 'חניכים') + ' · לפי מבחני הפרקים';
+        var foot = !st.takers ? 'עוד לא ניסו' : p.examId ? n(st.takers) + ' ניסו · ' + pct(st.passed / st.takers) + ' עברו' : plural(st.takers, 'חניך אחד', 'חניכים') + ' · לפי מבחני התרגול של הפרקים';
         return partTile(p, st.avg, foot);
       })),
-      h('p', { class: 'foot-note' }, 'הציונים בין 0 ל-100, וציון המעבר הוא ' + grade(PASS) + '. לכל חניך נספר הציון הטוב ביותר שלו.' +
-        (derived ? ' לחלק שעוד אין לו מבחן מסכם משלו מוצג ממוצע מבחני הפרקים שלו.' : '')),
-      h('div', { class: 'grid' }, card('התקדמות לפי פרק', 'כמה חניכים התחילו כל פרק, כמה עברו את מבחן הפרק, ומה הציון הממוצע בו.',
-        table([h('th', null, 'פרק'), thNum('התחילו'), thNum('עברו את המבחן'), thNum('ציון ממוצע')], rows))),
+      h('p', { class: 'foot-note' }, PRACTICE_NOTE + ' התוצאות בין 0 ל-100, עוברים מ-' + grade(PASS) + ', ולכל חניך נספרת התוצאה הטובה ביותר שלו.' +
+        (derived ? ' לחלק שעוד אין לו מבחן תרגול משלו מוצג ממוצע מבחני התרגול של הפרקים שלו.' : '')),
+      h('div', { class: 'grid' }, card('התקדמות לפי פרק', 'כמה חניכים התחילו כל פרק, כמה עברו את מבחן התרגול של הפרק, ומה התוצאה הממוצעת בו.',
+        table([h('th', null, 'פרק'), thNum('התחילו'), thNum('עברו את מבחן התרגול'), thNum('תוצאה ממוצעת')], rows))),
       h('div', { class: 'grid' }, hardItemsCard(stats, M))
     ]);
   }

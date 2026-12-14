@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the static Space Campus site into site/.
 
-  python3 tools/build.py                       whole site: home page, every course page (the course map, daily practice, personal area), every built chapter.
+  python3 tools/build.py                       whole site: the landing page (welcome/), home page, every course page (the course map, daily practice, personal area), every built chapter.
                                                The pages of the system share one navigation (NAV, side_nav below).
   python3 tools/build.py --chapter <slug>      one chapter only, e.g. --chapter 01-orbital-mechanics
                                                (this is what chapter authors run; it touches nothing outside that chapter's output)
@@ -241,7 +241,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         sims = "\n".join(f"/* shared/{f.name} */\n" + read(f) for f in sorted(shared.glob("*.js"))) + "\n" + sims
     search = meta.get("search") or (
         "פרק לימוד אינטראקטיבי בקורס " + course["name"] + ": " + meta["title"] + ". בלוג עם סימולציות, מפת פרק, מילון מונחים ונוסחאות, "
-        "שאלות הבנה, מבחני נושא, מבחן מסכם וחזרות מרווחות. דף בעברית, מימין לשמאל.")
+        "שאלות הבנה, מבחני תרגול וחזרות מרווחות. דף בעברית, מימין לשמאל.")
     page = fill(read(ENGINE / "shell.html"), {
         "SEARCH": search.replace('"', "&quot;"),
         "TITLE": meta["title"],
@@ -329,7 +329,7 @@ def me_chapter(data: dict, content: str, rv: dict, q: dict) -> dict:
         })
     x = data.get("exam", {})
     return {"topics": topics, "videos": [{"id": k, "title": v.get("title", "")} for k, v in videos.items()],
-            "exam": {"title": x.get("title", "מבחן מסכם"), "count": x.get("count"), "pass": x.get("pass", 0.7)} if x else None}
+            "exam": {"title": x.get("title", "מבחן תרגול מסכם"), "count": x.get("count"), "pass": x.get("pass", 0.7)} if x else None}
 
 
 def build_part_exam(course: dict, part: dict, chapters: list, pools: dict) -> dict:
@@ -515,6 +515,26 @@ def build_home(courses: list, cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
+def build_landing(cdatas: dict):
+    """The landing page of the campus: site/welcome/index.html. What the campus is, why it is needed, and the way in.
+    The one page a visitor sees before signing in (server/gate.mjs keeps it open), so it holds no learning material and
+    loads files only from assets/. Written in the new design language (engine/maslul-tokens.css + campus/landing.css).
+    The numbers of the Apollo course are counted from the built course, so they never go stale."""
+    chs = (cdatas.get("apollo") or {}).get("chapters", [])
+    page = read(CAMPUS / "landing.html")
+    parts = {
+        "ROOT": "../",
+        "CSS": read(ENGINE / "maslul-tokens.css") + "\n" + read(CAMPUS / "landing.css"),
+        "JS": read(CAMPUS / "landing.js"),
+        "TOPICS": str(sum(len(c.get("topics", [])) for c in chs)),
+        "SIMS": str(sum(c.get("sims", 0) for c in chs)),
+        "HOURS": str(round(sum(c.get("minutes") or 0 for c in chs) / 60)),
+    }
+    out = SITE / "welcome"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page), encoding="utf-8")
+
+
 def backend_config() -> dict:
     """The campus Supabase project for Google sign-in: address + publishable key (both public by design), read from
     admin/config.js so there is one place to change them. `lib` = the vendored supabase-js, served from /admin/vendor/."""
@@ -601,6 +621,8 @@ def main():
             cdatas[c["id"]] = build_course(json.loads(read(cj)))
     build_home(courses, cdatas)
     print("built site/apollo-system/index.html")
+    build_landing(cdatas)
+    print("built site/welcome/index.html")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")
     publish_account_scripts()

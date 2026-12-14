@@ -2,7 +2,7 @@
 # כל בדיקות האתר בפקודה אחת, אותה פקודה במחשב ובבדיקה האוטומטית של כל PR (.github/workflows/site-check.yml).
 #
 #   scripts/site-check.sh fast        תחביר, בנייה, מבנה הפרקים ובדיקות הלוגיקה. בלי דפדפן ובלי בסיס נתונים, פחות מדקה.
-#   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים,
+#   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, עמוד הנחיתה,
 #                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות ולוח הבקרה.
 #   scripts/site-check.sh             שניהם.
 #
@@ -89,6 +89,10 @@ browser() {
 
   step "לוח הזמנים: מה רואה חניך ומה רואה הסגל"
   node tools/e2e_schedule_layers.mjs --shots "$logs/sched" | tail -1
+
+  step "עמוד הנחיתה: מחשב ונייד, יום ולילה, הסימולציה וכפתורי הכניסה"
+  node tools/e2e_landing.mjs --shots "$logs/landing" > "$logs/landing.log" 2>&1 || { cat "$logs/landing.log"; exit 1; }
+  tail -1 "$logs/landing.log"
 
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
 
