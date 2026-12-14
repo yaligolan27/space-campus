@@ -13,6 +13,15 @@
 (function () {
   'use strict';
 
+  // The same dashboard inside the new screens (maslul/#/sys/admin, under the old / new switch): app.js sets window.ADMIN_CFG
+  // {base, site, staff} and calls AdminDash.mount(el), and the screens of the dashboard live under base (#/sys/admin/course ...).
+  // Without ADMIN_CFG this is the page /admin/, as it always was. [Apollo adaptation]
+  var MNT = window.ADMIN_CFG || null, root = null, wired = false;
+  var P = (MNT && MNT.base) || '#', P0 = P.replace(/\/$/, '');
+  function L(x) { return P + x; }
+  function rest() { var x = location.hash; return x.indexOf(P) === 0 ? x.slice(P.length) : ''; }
+  function here() { return !MNT || (!!root && root.isConnected && (location.hash === P0 || location.hash.indexOf(P) === 0)); }
+
   var A = window.CampusAuth || null;
   var CFG = window.CAMPUS_BACKEND || {};
   var QS = new URLSearchParams(location.search);
@@ -37,8 +46,9 @@
   var LIVE_MS = 10 * 1000;               // מסך המבנה במצב חי: כל כמה זמן שואלים שוב את בסיס הנתונים
   var REPO = 'yaligolan27/space-campus'; // הריפו: ממנו יודעים מה בתהליך בנייה ומה נבנה לאחרונה. עדכוני המבנה מגיעים מהבנייה (repo.json), כך שהם עובדים גם אם GitHub לא עונה
   var REPO_URL = 'https://github.com/' + REPO;
-  var SITE = '../';                                        // הלוח יושב ב-/admin/, רמה אחת מתחת לשורש האתר
+  var SITE = (MNT && MNT.site) || '../';                   // הלוח יושב ב-/admin/, רמה אחת מתחת לשורש האתר (וכך גם המסכים החדשים, ב-/maslul/)
   var STAFF = SITE + 'apollo-system/staff/index.html';     // מערכת המפקדים
+  function staffAt(x) { return MNT && MNT.staff ? MNT.staff + x : STAFF + '#' + x; }   // מסך במערכת המפקדים (במסכים החדשים: #/sys/staff/<מסך>)
   var LS_SCOPE = 'campus-dash-scope', LS_STAFF_COHORT = 'campus-staff-cohort';   // השני: המחזור שנבחר במערכת המפקדים
 
   var state = {
@@ -46,7 +56,7 @@
     me: null, admin: false, scope: 'all', courseId: null, openErr: null, moreInsights: false,
     backend: null, backendBusy: false, live: lsGet('campus-dash-live') !== '0', liveTimer: null
   };
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (id) { return root ? root.querySelector('#' + (id === 'app' ? 'adm-app' : id)) : document.getElementById(id); };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
 
@@ -120,8 +130,9 @@
   };
 
   // ---------------------------------------------------------------- חלון מידע צף
-  var tip = $('tip');
+  var tip = MNT ? null : $('tip');     // in the new screens it is made on the first mount, at the end of the page
   document.addEventListener('pointermove', function (e) {
+    if (!tip) return;
     var t = e.target.closest ? e.target.closest('[data-tip]') : null;
     if (!t) { tip.hidden = true; return; }
     tip.textContent = t.getAttribute('data-tip');
@@ -131,8 +142,8 @@
     var y = e.clientY + 18 + hh > window.innerHeight ? e.clientY - hh - 12 : e.clientY + 18;
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   });
-  document.addEventListener('pointerleave', function () { tip.hidden = true; });
-  window.addEventListener('scroll', function () { tip.hidden = true; }, true);
+  document.addEventListener('pointerleave', function () { if (tip) tip.hidden = true; });
+  window.addEventListener('scroll', function () { if (tip) tip.hidden = true; }, true);
 
   // ---------------------------------------------------------------- אבני בניין
   function niceMax(v) {
@@ -196,7 +207,7 @@
   // קישור לכרטיס של חניך במערכת המפקדים. למי שאינו במחזור אין כרטיס, ולכן אין קישור.
   function personLink(p) {
     var name = p.name || '(בלי שם)';
-    return p.enrollment_id && !DEMO ? h('a', { href: STAFF + '#t/' + p.enrollment_id }, name) : name;
+    return p.enrollment_id && !DEMO ? h('a', { href: staffAt('t/' + p.enrollment_id) }, name) : name;
   }
 
   // ---------------------------------------------------------------- מבנה הקורס וציוני המבחנים
@@ -335,8 +346,8 @@
   function buildInsights(data, M) {
     var t = data.dashboard.totals, out = [];
     function push(tone, title, text, href, link) { out.push({ tone: tone, title: title, text: text, href: DEMO ? null : href, link: link }); }
-    if (t.pending) push('warn', plural(t.pending, 'משתמש אחד ממתין', 'משתמשים ממתינים') + ' לאישור', 'הם נרשמו לקמפוס ומחכים לאישור של מנהל.', STAFF + '#users', 'למסך המשתמשים');
-    if (t.requests) push('warn', plural(t.requests, 'בקשת הצטרפות אחת ממתינה', 'בקשות הצטרפות ממתינות') + ' להחלטה', 'חניכים שביקשו להצטרף לקורס ועוד לא קיבלו תשובה.', STAFF + '#requests', 'למסך הבקשות');
+    if (t.pending) push('warn', plural(t.pending, 'משתמש אחד ממתין', 'משתמשים ממתינים') + ' לאישור', 'הם נרשמו לקמפוס ומחכים לאישור של מנהל.', staffAt('users'), 'למסך המשתמשים');
+    if (t.requests) push('warn', plural(t.requests, 'בקשת הצטרפות אחת ממתינה', 'בקשות הצטרפות ממתינות') + ' להחלטה', 'חניכים שביקשו להצטרף לקורס ועוד לא קיבלו תשובה.', staffAt('requests'), 'למסך הבקשות');
     if (!t.synced_users) {
       push('info', 'עדיין אין פעילות למידה', 'ברגע שלומדים ייכנסו עם Google וילמדו בקורס, יופיעו כאן מגמות ותובנות.');
       return out;
@@ -351,16 +362,16 @@
       var names = [];
       dorm.slice(0, 3).forEach(function (p, i) { if (i) names.push(', '); names.push(personLink(p)); });
       push(dorm.length >= t.trainees * 0.25 ? 'warn' : 'info', plural(dorm.length, 'חניך אחד לא למד', 'חניכים לא למדו') + ' יותר משבוע',
-        names.concat([dorm.length > 3 ? ' ועוד ' + (dorm.length - 3) + '.' : '.']), STAFF + '#trainees', 'לרשימת החניכים');
+        names.concat([dorm.length > 3 ? ' ועוד ' + (dorm.length - 3) + '.' : '.']), staffAt('trainees'), 'לרשימת החניכים');
     }
     if (M.course) {
       var weak = M.course.parts.map(function (p) { return { p: p, st: M.partStats(p) }; }).filter(function (x) { return x.st.takers >= 3; }).sort(function (a, b) { return a.st.avg - b.st.avg; })[0];
       if (weak && weak.st.avg < PASS + 0.05) push(weak.st.avg < PASS ? 'warn' : 'info', 'תוצאות התרגול ב' + weak.p.label + (weak.st.avg < PASS ? ' מתחת לרף המעבר' : ' קרובות לרף המעבר'),
-        'תוצאה ממוצעת ' + grade(weak.st.avg) + ' אצל ' + n(weak.st.takers) + ' חניכים שניסו. עוברים מ-' + grade(PASS) + '. לתרגול בלבד, לא ציון רשמי.', '#course', 'למסך הקורס');
+        'תוצאה ממוצעת ' + grade(weak.st.avg) + ' אצל ' + n(weak.st.takers) + ' חניכים שניסו. עוברים מ-' + grade(PASS) + '. לתרגול בלבד, לא ציון רשמי.', L('course'), 'למסך הקורס');
     }
     var hard = (data.all.hard_items || []).filter(function (i) { return i.score < 0.5 && i.learners >= 5; });
     if (hard.length) push('warn', hard.length === 1 ? 'שאלה אחת שרוב הלומדים טועים בה' : n(hard.length) + ' שאלות שרוב הלומדים טועים בהן',
-      'בניסיון הראשון. כדאי לבדוק את ' + (hard.length === 1 ? 'הניסוח שלה.' : 'הניסוח שלהן.'), '#course', 'לרשימה במסך הקורס');
+      'בניסיון הראשון. כדאי לבדוק את ' + (hard.length === 1 ? 'הניסוח שלה.' : 'הניסוח שלהן.'), L('course'), 'לרשימה במסך הקורס');
     if (t.active_prev_7d >= 3) {
       var ret = t.retained_7d / t.active_prev_7d;
       push(ret >= 0.8 ? 'good' : ret < 0.6 ? 'warn' : 'info', pct(ret) + ' מהלומדים של השבוע שעבר חזרו גם השבוע', n(t.retained_7d) + ' מתוך ' + n(t.active_prev_7d) + '. ' + (ret < 0.6 ? 'שווה לבדוק מה עצר את האחרים.' : 'זה המדד הכי חשוב להרגל למידה.'));
@@ -386,7 +397,7 @@
     }[health.level];
     return h('div', { class: 'status ' + health.level }, h('span', { class: 'dot', 'aria-hidden': 'true' }, ICON[health.level]),
       h('div', null, h('b', null, 'מצב המערכת: ' + txt[0]), h('span', null, txt[1])),
-      state.tab !== 'health' ? h('a', { class: 'btn ghost sm', href: '#health' }, 'לפרטים') : null);
+      state.tab !== 'health' ? h('a', { class: 'btn ghost sm', href: L('health') }, 'לפרטים') : null);
   }
   function renderOverview(data, health) {
     var d = data.dashboard, t = d.totals, M = buildModel(data.all, data.structure);
@@ -458,7 +469,7 @@
       opts.length > 1 ? h('div', { class: 'seg scope', role: 'group', 'aria-label': 'אילו לומדים להציג' }, opts.map(function (o) {
         return h('button', { type: 'button', 'aria-pressed': String(o.id === state.scope), on: { click: function () { setScope(o.id); } } }, o.label);
       })) : null,
-      h('p', { class: 'scope-line' }, scopeLine(stats), stats.cohort ? [' ', h('a', { href: DEMO ? null : STAFF + '#trainees', on: { click: function () { lsSet(LS_STAFF_COHORT, stats.cohort.id); } } }, 'לפרטים על כל חניך: מערכת המפקדים')] : null)
+      h('p', { class: 'scope-line' }, scopeLine(stats), stats.cohort ? [' ', h('a', { href: DEMO ? null : staffAt('trainees'), on: { click: function () { lsSet(LS_STAFF_COHORT, stats.cohort.id); } } }, 'לפרטים על כל חניך: מערכת המפקדים')] : null)
     ];
     if (!c) {
       // מבנה הקורס לא נטען (הדף לא מוגש לצד תיקיית courses). מציגים את המבחנים לפי המזהה שלהם.
@@ -588,7 +599,7 @@
   var FN_GROUPS = [['כל משתמש', /^(?!staff_|admin_)/], ['סגל הקורס', /^staff_/], ['מנהלים', /^admin_/]];
   function gh(path) { return fetch('https://api.github.com/repos/' + REPO + path, { headers: { accept: 'application/vnd.github+json' } }).then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }); }
   // מה שהאתר החי נבנה ממנו: עדכוני המבנה (קובצי המיגרציה) והקומיט. נכתב בבנייה (tools/build_web.sh), אז לא תלוי ב-GitHub.
-  function fetchBuilt() { return fetch('repo.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('repo.json ' + r.status); return r.json(); }); }
+  function fetchBuilt() { return fetch(MNT ? SITE + 'admin/repo.json' : 'repo.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('repo.json ' + r.status); return r.json(); }); }
   // מה קורה בריפו: נשמר לחמש דקות, כי GitHub מגביל את מספר הפניות בלי התחברות. "עדכון עכשיו" שואל שוב.
   // כש-GitHub לא עונה (מגבלת פניות, או אם הריפו יהיה פרטי): רשימות השינויים הן קישור ל-GitHub, ועדכוני המבנה שמחכים להתקנה עדיין נספרים.
   function fetchRepo(force) {
@@ -622,7 +633,7 @@
   }
   // מצב חי: רק כשהמסך הזה פתוח והלשונית בדפדפן גלויה
   function liveSync() {
-    var on = state.tab === 'backend' && state.live && !document.hidden && !!state.me;
+    var on = state.tab === 'backend' && state.live && !document.hidden && !!state.me && here();
     if (on && !state.liveTimer) { loadBackend(false); state.liveTimer = setInterval(function () { loadBackend(false); }, LIVE_MS); }
     if (!on && state.liveTimer) { clearInterval(state.liveTimer); state.liveTimer = null; }
     if (state.tab === 'backend' && !state.backend && !state.backendBusy) loadBackend(false);
@@ -715,11 +726,11 @@
     $('updated').textContent = 'עודכן ב-' + hm((data.dashboard || data.stats).generated_at);
   }
   function route() {
-    var raw = location.hash.replace(/^#/, '').split('/')[0], ok = allowedTabs();
+    var raw = rest().split('/')[0], ok = allowedTabs();
     var tab = ok.indexOf(raw) >= 0 ? raw : ok[0];
     var moved = tab !== state.tab;
     state.tab = tab;
-    Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-tab]'), function (b) {
+    Array.prototype.forEach.call($('tabs').querySelectorAll('[data-tab]'), function (b) {
       b.hidden = ok.indexOf(b.dataset.tab) < 0;
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -820,11 +831,15 @@
     else state.scope = mine.indexOf(saved) >= 0 ? saved : mine.indexOf(fromStaff) >= 0 ? fromStaff : mine[0];
     var p = m.profile || {};
     /* the account button at the end of the bar (campus/auth.js) shows who is signed in, their areas and the way out */
-    if (!(A && A.menu)) $('who').textContent = String(p.full_name || p.display_name || m.email || '').trim();
-    window.addEventListener('hashchange', route);
+    if (!(A && A.menu) && $('who')) $('who').textContent = String(p.full_name || p.display_name || m.email || '').trim();
     $('refresh').addEventListener('click', function () { if (state.tab === 'backend') loadBackend(true); else load(); });
-    document.addEventListener('visibilitychange', liveSync);
-    setInterval(function () { if (!document.hidden && state.data) load(); }, REFRESH_MS);
+    state.entered = true;
+    if (!wired) {          /* once, also when the new screens mount the dashboard again: it only answers while it is on the screen */
+      wired = true;
+      window.addEventListener('hashchange', function () { if (here()) route(); else liveSync(); });
+      document.addEventListener('visibilitychange', liveSync);
+      setInterval(function () { if (!document.hidden && state.data && here()) load(); }, REFRESH_MS);
+    }
     route();
     return load();
   }
@@ -834,11 +849,13 @@
       $('demo-banner').hidden = false;
       $('app').hidden = false;
       enter(state.demo.me);
-      $('who').textContent = 'מצב הדגמה · ' + ({ admin: 'מנהל', lead: 'סגל בכיר', commander: 'מפקד אישי' })[state.demo.role];
+      if ($('who')) $('who').textContent = 'מצב הדגמה · ' + ({ admin: 'מנהל', lead: 'סגל בכיר', commander: 'מפקד אישי' })[state.demo.role];
       return;
     }
-    $('signout').hidden = !!(A && A.menu);
-    $('signout').addEventListener('click', function () { A.signOut(); });
+    if ($('signout')) {
+      $('signout').hidden = !!(A && A.menu);
+      $('signout').addEventListener('click', function () { A.signOut(); });
+    }
     A.me().then(function (m) {
       if (!m) {
         var fine = location.protocol === 'file:' ? 'התחברות עם Google עובדת רק כשהדף מוגש מכתובת אינטרנט, לא מקובץ מקומי.' : 'זו אותה כניסה של האתר ושל מערכת המפקדים. ההרשאה נבדקת בשרת: מי שאינו מנהל או סגל לא מקבל שום נתון.';
@@ -851,5 +868,38 @@
       return enter(m);
     }).catch(showError);
   }
-  start();
+  // ---------------------------------------------------------------- בתוך המסכים החדשים
+  // The frame of the page (tabs, links, the time of the data, refresh, the gate) drawn inside el; the top bar, the account
+  // and the way out are the new screens' own. A second mount (back from another screen) shows the data it has and refreshes.
+  var TABS = [['overview', 'סקירה'], ['course', 'קורס'], ['health', 'תקינות'], ['backend', 'מבנה']];
+  function frame() {
+    root.textContent = '';
+    add(root, [
+      h('div', { class: 'gate', id: 'gate', hidden: true }, h('div', { class: 'gate-card' },
+        h('p', { class: 'gate-kicker' }, 'אפולו · ניהול'), h('h1', { id: 'gate-title' }, 'לוח בקרה'), h('p', { id: 'gate-text' }),
+        h('div', { class: 'gate-actions', id: 'gate-actions' }), h('p', { class: 'gate-fine', id: 'gate-fine' }))),
+      h('div', { id: 'adm-app', hidden: true },
+        h('div', { class: 'adm-bar' },
+          h('nav', { class: 'tb-group', id: 'tabs', 'aria-label': 'מסכי לוח הבקרה' },
+            TABS.map(function (t) {
+              return h('a', { class: 'tb-btn', href: L(t[0]), 'data-tab': t[0] }, t[1], t[0] === 'health' ? [' ', h('span', { class: 'tb-badge', id: 'health-badge', hidden: true })] : null);
+            }),
+            h('a', { class: 'tb-link', id: 'to-staff', href: MNT.staff ? MNT.staff.replace(/\/$/, '') : STAFF }, 'מערכת המפקדים'),
+            h('a', { class: 'tb-link', id: 'to-media', href: SITE + 'admin/media.html', hidden: true }, 'תוצרי הפרקים')),
+          h('span', { class: 'adm-upd' }, h('span', { class: 'updated', id: 'updated' }), h('button', { class: 'btn ghost sm', type: 'button', id: 'refresh' }, 'רענון'))),
+        h('div', { class: 'demo-banner', id: 'demo-banner', hidden: true }, h('b', null, 'נתוני הדגמה.'), ' המספרים והשמות כאן מומצאים, כדי להראות איך הלוח נראה. הנתונים האמיתיים מוצגים אחרי כניסה עם Google.'),
+        h('div', { id: 'view' }))
+    ]);
+  }
+  function mount(el) {
+    root = el;
+    A = window.CampusAuth || null;
+    DEMO = QS.has('demo') || !A || !A.ref;
+    if (!tip) { tip = h('div', { class: 'tip adm-tip', role: 'tooltip', hidden: true }); document.body.appendChild(tip); }
+    frame();
+    state.tab = null;
+    if (state.entered) { $('app').hidden = false; if (DEMO) $('demo-banner').hidden = false; return enter(state.me); }
+    start();
+  }
+  if (MNT) window.AdminDash = { mount: mount }; else start();
 })();

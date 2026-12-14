@@ -1,0 +1,209 @@
+/* The dashboard inside the new screens (#/sys/admin). Its code is the page's own (admin/admin.js, mounted by app.js), so the
+   class names are those of /admin/; this file gives them the look of these screens: the same tokens, type and surfaces as the
+   commanders' system (staff.css). Loaded by app.js the first time the dashboard opens. Every rule sits under .adm (its main),
+   except its floating tip, which lives at the end of the page. [Apollo adaptation] */
+.adm{--edge:4px;
+  /* the series of the charts: the colours of these screens */
+  --s1:var(--pri);--s2:var(--sun);--s3:var(--teal);--s4:var(--vio);--err:var(--coral)}
+.adm #adm{display:flex;flex-direction:column;min-width:0}
+.adm .app-load{color:var(--mut);text-align:center;padding:60px 0}
+.adm [hidden]{display:none!important}
+.adm a{color:var(--prii)}
+.adm code,.adm .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;direction:ltr;unicode-bidi:isolate;color:var(--ink2)}
+
+/* ---- the bar of the dashboard: its screens as pills (sideways on a phone), the time of the data, refresh ---- */
+.adm .adm-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 18px}
+.adm .tb-group{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px -6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.adm .tb-group::-webkit-scrollbar{display:none}
+.adm .tb-btn,.adm .tb-link{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);color:var(--ink2);font-size:15.5px;font-weight:600;white-space:nowrap;text-decoration:none}
+.adm .tb-btn:hover,.adm .tb-link:hover{border-color:var(--pri);color:var(--ink)}
+.adm .tb-btn:active,.adm .tb-link:active{border-bottom-width:2px;transform:translateY(2px)}
+.adm .tb-btn[aria-current="page"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:#FFFFFF;font-weight:700}
+.adm .tb-link{border-style:dashed;border-bottom-width:2px;color:var(--mut)}
+.adm #to-staff{margin-inline-start:auto}
+.adm .tb-badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--coral);color:#FFFFFF}
+.adm .tb-badge.warn{background:var(--sun);color:#3D2A00}
+.adm .tb-btn[aria-current="page"] .tb-badge{background:#FFFFFF;color:var(--corali)}
+.adm .adm-upd{flex:none;display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.adm .updated{font-size:13.5px;color:var(--mut);white-space:nowrap}
+.adm .demo-banner{margin:0 0 16px;padding:12px 16px;border-radius:16px;font-size:15px;line-height:1.6;color:var(--ink2);background:var(--suns);border:2px solid var(--sun)}
+.adm .demo-banner b{color:var(--ink)}
+
+/* ---- the screen ---- */
+.adm #view{transition:opacity .2s}
+.adm #view.loading{opacity:.45}
+.adm .page-title{font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:0 0 16px}
+.adm h2.sec{font-size:17px;font-weight:700;color:var(--ink);margin:24px 0 10px}
+.adm .page-title + h2.sec{margin-top:0}
+.adm .foot-note{font-size:14px;line-height:1.6;color:var(--mut);margin:-4px 0 18px;max-width:80ch}
+.adm .card .foot-note{margin:12px 0 0}
+.adm .grid{display:grid;gap:16px;margin-bottom:16px}
+.adm .g-kpi{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.adm .g-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adm .g-2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+.adm .g-2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1000px){.adm .g-2,.adm .g-2e{grid-template-columns:minmax(0,1fr)}.adm .g-parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adm .card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.adm .card>h3{font-size:19px;font-weight:800;line-height:1.3;margin:0 0 4px}
+.adm .card>.sub{margin:0 0 14px;color:var(--mut);font-size:15px;line-height:1.6}
+.adm .empty{display:block;padding:20px 16px;border-radius:16px;border:2px dashed var(--line2);color:var(--mut);font-size:15px;line-height:1.6;text-align:center}
+.adm .empty h1{font-size:22px;font-weight:800;color:var(--ink);margin-bottom:6px}
+.adm .empty .btn{margin-top:12px}
+
+/* ---- the state of the system, in one line ---- */
+.adm .status{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:16px;border-radius:20px;background:var(--sf);border:2px solid var(--line2)}
+.adm .status .dot{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px}
+.adm .status.ok{background:var(--oks);border-color:var(--ok)}
+.adm .status.ok .dot{background:var(--ok);color:#FFFFFF}
+.adm .status.warn{background:var(--suns);border-color:var(--sun)}
+.adm .status.warn .dot{background:var(--sun);color:#3D2A00}
+.adm .status.bad{background:var(--corals);border-color:var(--coral)}
+.adm .status.bad .dot{background:var(--coral);color:#FFFFFF}
+.adm .status b{display:block;font-size:17px;font-weight:800;color:var(--ink)}
+.adm .status span{color:var(--ink2);font-size:14.5px;line-height:1.5}
+.adm .status .btn{margin-inline-start:auto;flex:none}
+
+/* ---- numbers at a glance ---- */
+.adm .kpi{display:flex;flex-direction:column;gap:2px;padding:16px 18px}
+.adm .kpi .lbl{font-size:14.5px;font-weight:600;color:var(--ink2)}
+.adm .kpi .val{display:block;font-size:38px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.adm .kpi .val small{font-size:14px;color:var(--mut);font-weight:500;margin-inline-start:6px}
+/* .hero is also the big card of the home of these screens (app.css): here it is only the number that leads */
+.adm .kpi.hero{position:static;overflow:visible;min-height:0;box-shadow:none;border-radius:20px;color:inherit;align-items:stretch;gap:2px;padding:16px 18px;background:var(--pris);border:1px solid var(--pri)}
+.adm .kpi.hero .val{color:var(--prii)}
+.adm .delta{font-size:13.5px;color:var(--mut)}
+.adm .delta b{font-weight:700;color:var(--ink2)}
+.adm .delta.up b{color:var(--oki)}
+.adm .delta.down b{color:var(--corali)}
+
+/* ---- insights ---- */
+.adm .insights{display:grid;gap:8px}
+.adm .ins{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:16px;background:var(--sf2)}
+.adm .ins .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--pris);color:var(--prii)}
+.adm .ins.good .ic{background:var(--oks);color:var(--oki)}
+.adm .ins.warn .ic{background:var(--suns);color:var(--suni)}
+.adm .ins.bad .ic{background:var(--corals);color:var(--corali)}
+.adm .ins b{display:block;font-size:15.5px;line-height:1.4;color:var(--ink)}
+.adm .ins span{display:block;font-size:14.5px;color:var(--ink2);line-height:1.55}
+.adm .ins a{font-weight:600;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.adm .more{margin-top:10px;min-height:40px;padding:0 4px;background:none;border:0;font-size:15px;font-weight:700;color:var(--prii)}
+
+/* ---- the course screen: whom it counts, the parts, the chapters ---- */
+.adm .seg{display:flex;gap:6px;padding:0;margin:0 0 12px;background:none;border-radius:0;flex-wrap:wrap}
+.adm .seg button{flex:none;min-height:44px;height:auto;padding:0 14px;border-radius:12px;font-size:14.5px;font-weight:700;color:var(--ink2);background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);box-shadow:none}
+.adm .seg button:hover{border-color:var(--pri);color:var(--ink)}
+.adm .seg button:active{border-bottom-width:2px;transform:translateY(2px)}
+.adm .seg button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:#FFFFFF}
+.adm .seg.scope{max-width:100%}
+.adm .scope-line{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 20px;max-width:80ch}
+.adm .scope-line a{font-weight:600;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.adm .card.part{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:var(--sf)}
+.adm .part .lbl{font-size:13.5px;font-weight:700;color:var(--prii)}
+.adm .part .pname{font-size:14.5px;color:var(--ink2);line-height:1.35;min-height:2.7em}
+.adm .part .val{font-size:44px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:4px}
+.adm .part .delta{margin-top:6px}
+.adm .meter{display:block;height:8px;border-radius:99px;background:var(--sf2);overflow:hidden;margin:8px 0 0}
+.adm .meter i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.adm .meter.warn i{background:var(--sun)}
+.adm .meter.bad i{background:var(--coral)}
+.adm .q-cell{min-width:240px}
+.adm .q-text{display:block;line-height:1.5}
+.adm .q-cell .sm a{color:var(--mut)}
+
+/* ---- the backend screen: the live line ---- */
+.adm .live-bar{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
+.adm .live-pill{display:inline-flex;align-items:center;gap:8px;padding:4px 14px;min-height:32px;border-radius:99px;font-size:13.5px;font-weight:700;color:var(--mut);background:var(--sf2)}
+.adm .live-pill i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.adm .live-pill.on{color:var(--oki);background:var(--oks)}
+.adm .live-pill.on i{background:var(--ok);animation:adm-live 1.6s ease-in-out infinite}
+@keyframes adm-live{50%{opacity:.25}}
+@media (max-width:640px){.adm .area-what,.adm .area-lock{display:none}}
+
+/* ---- the chart ---- */
+.adm .chart{direction:ltr;position:relative}
+.adm .chart svg{display:block;width:100%;height:auto;overflow:visible}
+.adm .chart text{font-family:inherit;font-size:11.5px;fill:var(--mut)}
+.adm .chart .grid-l{stroke:var(--line);stroke-width:1}
+.adm .chart .axis-l{stroke:var(--line2);stroke-width:1.5}
+.adm .chart .bar{transition:opacity .12s}
+.adm .chart .hit{fill:transparent}
+.adm .chart .hit:hover + .bar,.adm .chart .bar:hover{opacity:.72}
+.adm-tip{position:fixed;z-index:90;pointer-events:none;max-width:280px;padding:9px 13px;border-radius:12px;background:var(--sf);border:1px solid var(--line2);box-shadow:0 14px 30px -12px rgba(0,0,0,.45);font-size:13.5px;line-height:1.5;color:var(--ink2);white-space:pre-line;direction:rtl}
+.adm-tip::first-line{color:var(--ink);font-weight:700}
+
+/* ---- tables ---- */
+.adm .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.adm table{width:100%;border-collapse:collapse;font-size:15px}
+.adm th{font-size:13px;font-weight:600;color:var(--mut);text-align:start;padding:8px;white-space:nowrap;border-bottom:1px solid var(--line2)}
+.adm td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.adm tbody tr:last-child td{border-bottom:0}
+.adm td.num,.adm th.num{text-align:end;font-variant-numeric:tabular-nums}
+.adm td.num{font-weight:700;font-size:16px}
+.adm td .sm,.adm .sm-note{font-size:13px;color:var(--mut)}
+.adm tr.group td{font-size:14px;font-weight:700;color:var(--prii);padding-top:18px;border-bottom:1px solid var(--line2)}
+.adm tbody tr.group:first-child td{padding-top:6px}
+.adm .ch-title{line-height:1.4}
+.adm .ch-n{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-inline-end:10px;border-radius:50%;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--prii);background:var(--pris)}
+.adm b.name{font-weight:600}
+.adm tr.clickable{cursor:pointer}
+.adm tr.clickable:hover td{background:var(--sf2)}
+.adm tr.clickable:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.adm .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;line-height:1.5;white-space:nowrap;background:var(--sf2);color:var(--ink2)}
+.adm .chip.ok{background:var(--oks);color:var(--oki)}
+.adm .chip.warn{background:var(--suns);color:var(--suni)}
+.adm .chip.bad{background:var(--corals);color:var(--corali)}
+.adm .mini-bar{display:inline-block;width:64px;height:7px;border-radius:99px;background:var(--sf2);vertical-align:middle;margin-inline-end:8px;overflow:hidden}
+.adm .mini-bar i{display:block;height:100%;border-radius:99px;background:var(--s1)}
+.adm .stack{margin:6px 0 2px;padding:10px 12px;border-radius:12px;background:var(--sf2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:var(--ink2);direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+
+/* ---- health checks ---- */
+.adm .checks{display:grid;gap:8px}
+.adm .checks.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.adm .chk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--sf2)}
+.adm .chk .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--sf);color:var(--mut)}
+.adm .chk.ok .ic{background:var(--oks);color:var(--oki)}
+.adm .chk.warn .ic{background:var(--suns);color:var(--suni)}
+.adm .chk.bad .ic{background:var(--corals);color:var(--corali)}
+.adm .chk b{display:block;font-size:15px;font-weight:700;color:var(--ink)}
+.adm .chk span{display:block;font-size:13.5px;line-height:1.5;color:var(--mut)}
+.adm .chk .cv{font-size:18px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.adm .links{display:flex;gap:10px;flex-wrap:wrap}
+.adm details.tech{margin-top:8px}
+.adm details.tech>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:var(--ink2);padding:0 4px}
+.adm details.tech>summary:hover{color:var(--ink)}
+.adm details.tech[open]>summary{margin-bottom:8px}
+
+/* ---- buttons ---- */
+.adm .btn{min-height:48px;padding:0 22px;font-size:16px;border-radius:14px;text-decoration:none}
+.adm .btn:not(.ghost){background:var(--pri);color:#FFFFFF;box-shadow:0 4px 0 var(--prid)}
+.adm .btn:not(.ghost):active{box-shadow:0 1px 0 var(--prid)}
+.adm .btn.ghost{background:var(--sf);color:var(--ink);border:2px solid var(--line2);border-bottom-width:var(--edge)}
+.adm .btn.sm{min-height:42px;padding:0 16px;font-size:15px}
+
+/* ---- the gate: no permission, no connection (in the screen, not over it) ---- */
+.adm .gate{display:grid;place-items:center;padding:24px 0}
+.adm .gate-card{width:min(560px,100%);padding:30px 28px;text-align:center;background:var(--sf);border:1px solid var(--line);border-radius:24px}
+.adm .gate-kicker{color:var(--prii);font-weight:700;font-size:14.5px;margin:0}
+.adm .gate h1{font-size:30px;font-weight:800;line-height:1.2;margin:4px 0 10px}
+.adm .gate p{color:var(--ink2);font-size:16px;line-height:1.6;margin:0}
+.adm .gate-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 8px}
+.adm .gate .gate-fine{font-size:13.5px;color:var(--mut)}
+
+/* ---- phones ---- */
+@media (max-width:760px){
+  .adm .adm-bar{gap:10px}
+  .adm .tb-group{flex-basis:100%}
+  .adm #to-staff{margin-inline-start:0}
+  .adm .adm-upd{margin-inline-start:0;width:100%;justify-content:space-between}
+  .adm .page-title{font-size:26px}
+  .adm .kpi .val{font-size:32px}
+  .adm .part .val{font-size:36px}
+  .adm .status{flex-wrap:wrap}
+  .adm .checks.two{grid-template-columns:minmax(0,1fr)}
+  .adm .q-cell{min-width:200px}
+  .adm th{white-space:normal;vertical-align:bottom}
+  .adm td,.adm th{padding-inline:5px}
+  .adm .ch-n{margin-inline-end:6px}
+  .adm .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.adm *{transition:none!important;animation:none!important}}

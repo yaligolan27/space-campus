@@ -37,9 +37,10 @@
   var CLEAN = [];                                 /* what the open step must undo when the next step is drawn (listeners of its simulations) */
   function flush() { CLEAN.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
   /* the two spaces of the same screens: the campus of the digital courses, and the system of the in-person course, with
-     its own record, its own daily practice, the schedule, the attendance, Riki and, for its staff, the commanders' system. */
+     its own record, its own daily practice, the schedule, the attendance, Riki and, for its staff, the commanders' system
+     and the dashboard. */
   var SYS_LINKS = { schedule: '#/sys/schedule', checkin: '#/sys/checkin', me: '#/sys/me',
-    riki: '#/sys/riki', staff: '#/sys/staff', practice: '#/sys/practice' };
+    riki: '#/sys/riki', staff: '#/sys/staff', admin: '#/sys/admin', practice: '#/sys/practice' };
   var DIG = { sys: false, home: '#/', course: '#/course/', lesson: '#/lesson/', exam: '#/exam/', practice: '#/practice' };
   var SYS = { sys: true, home: '#/sys', course: '#/sys/course', lesson: '#/sys/lesson/', exam: '#/sys/exam/', practice: SYS_LINKS.practice };
   var SP = DIG;
@@ -84,6 +85,7 @@
   IC.snow = '<path d="M12 2.5v19M3.8 7.3l16.4 9.4M3.8 16.7l16.4-9.4"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/>';
   IC.bell = '<path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15 6 8.5"/><path d="M10.3 20.5a1.9 1.9 0 0 0 3.4 0"/>';
   IC.play = '<path d="M7.5 4.8v14.4L19 12z" fill="currentColor"/>';
+  IC.chart = '<path d="M3.5 20.5h17"/><rect x="5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.25" y="6" width="3.5" height="11.5" rx="1"/><rect x="15.5" y="13.5" width="3.5" height="4" rx="1"/>';
   IC.trophy = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>';
   function ic(n, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
@@ -954,6 +956,7 @@
   function sbar(on, s) {
     var pills = [['#/sys', 'הבית'], ['#/sys/course', 'המסלול'], [SYS_LINKS.schedule, 'לוח הזמנים'], [SYS_LINKS.checkin, 'נוכחות'], [SYS.practice, 'תרגול יומי']];
     if ((hint() || {}).s) pills.push([SYS_LINKS.staff, 'מפקדים']);
+    if ((hint() || {}).a) pills.push([SYS_LINKS.admin, 'לוח בקרה']);
     return '<header class="cbar"><a class="cbrand" href="#/sys">' + LOGOS + '<b>אפולו</b><small class="only-d">מחזור י״ח · קורס פרונטלי</small></a>' +
       '<nav class="pills only-d" aria-label="ניווט ראשי">' + pills.map(function (p) { return '<a class="pill' + (p[0] === on ? ' on' : '') + '" href="' + p[0] + '"' + (p[0] === on ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>' +
       '<span class="grow"></span>' + streakPill(s) + themeBtn() + avatar() + '</header>';
@@ -1021,6 +1024,7 @@
         '<a class="tile" href="' + SYS_LINKS.me + '">' + tileIn('user', 'teal', '', 'האזור האישי', 'ההתקדמות שלך בקורס והפרטים שלך') + '</a>' +
         '<a class="tile" href="' + SYS_LINKS.riki + '">' + tileIn('chat', 'vio', '', 'מלמדים את ריקי', 'מסבירים לה נושא, ורואים איפה עוד יש פערים') + '</a>' +
         (h.s || h.a ? '<a class="tile" href="' + SYS_LINKS.staff + '">' + tileIn('users', 'coral', '', 'מערכת המפקדים', 'החניכים, הנוכחות וההערות') + '</a>' : '') +
+        (h.a ? '<a class="tile" href="' + SYS_LINKS.admin + '">' + tileIn('chart', 'sun', '', 'לוח הבקרה', 'השימוש, הקורס ותקינות המערכת') + '</a>' : '') +
       '</div>' +
       '<a class="side-link" href="#/">' + ic('grid') + '<span class="grow"><b>קמפוס חלל</b><small>הקורסים הדיגיטליים, ללימוד עצמי</small></span>' + ic('chev') + '</a>' +
       '</main>' + tabbar('#/sys', pr);
@@ -2976,7 +2980,7 @@
     if (window.StaffSystem) return Promise.resolve();
     if (STF.p) return STF.p;
     window.STAFF_CFG = window.STAFF_CFG || {};
-    window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../';
+    window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../'; window.STAFF_CFG.dash = SYS_LINKS.admin;
     if (!document.querySelector('link[data-stf]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'staff.css'; l.setAttribute('data-stf', ''); document.head.appendChild(l); }
     STF.p = new Promise(function (ok, no) {
       var sc = document.createElement('script'); sc.src = 'commanders.js';
@@ -3001,6 +3005,39 @@
     });
   }
 
+  /* ---------- the dashboard (#/sys/admin) ----------
+     The dashboard of /admin/ (admin/admin.js, built into dashboard.js by tools/build_maslul.py), drawn inside these screens the
+     same way as the commanders' system: usage, course statistics, health and the backend for an admin; the course statistics
+     of their own trainees for the course staff. Who sees what is decided by the database, as on its page. [Apollo adaptation] */
+  var ADM = { root: null, p: null };
+  function admOpen() { return !!(ADM.root && ADM.root.isConnected); }
+  function admLoad() {
+    if (window.AdminDash) return Promise.resolve();
+    if (ADM.p) return ADM.p;
+    window.ADMIN_CFG = { base: SYS_LINKS.admin + '/', site: '../', staff: SYS_LINKS.staff + '/' };
+    if (!document.querySelector('link[data-adm]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'dashboard.css'; l.setAttribute('data-adm', ''); document.head.appendChild(l); }
+    ADM.p = new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = 'dashboard.js';
+      sc.onload = function () { if (window.AdminDash) ok(); else no(new Error('dashboard')); };
+      sc.onerror = function () { sc.remove(); no(new Error('dashboard')); };
+      document.head.appendChild(sc);
+    });
+    ADM.p.catch(function () { ADM.p = null; });
+    return ADM.p;
+  }
+  function adminScreen() {
+    if (admOpen()) return;
+    var s = state(), pr = practice(s), on = (hint() || {}).a ? SYS_LINKS.admin : SYS_LINKS.staff;   /* the course staff come here from the commanders' system */
+    APP.innerHTML = sbar(on, s) + '<main class="wrap adm" id="main"><div id="adm" aria-busy="true"><p class="app-load">טוען את לוח הבקרה…</p></div></main>' + tabbar(SYS_LINKS.staff, pr);
+    var el = ADM.root = document.getElementById('adm');
+    admLoad().then(function () { if (el.isConnected) { el.removeAttribute('aria-busy'); window.AdminDash.mount(el); } }, function () {
+      if (!el.isConnected) return;
+      el.removeAttribute('aria-busy');
+      el.innerHTML = '<div class="empty"><h1>לוח הבקרה לא נטען</h1><p>כדאי לבדוק את החיבור ולנסות שוב.</p><button type="button" class="btn pri" data-adm-retry>לנסות שוב</button></div>';
+      el.querySelector('[data-adm-retry]').addEventListener('click', function () { ADM.root = null; adminScreen(); });
+    });
+  }
+
   /* ---------- the router ---------- */
   function route(force) {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP;
@@ -3021,6 +3058,7 @@
     else if (h === '#/sys/riki') rkScreen(null, null);
     else if ((m = /^#\/sys\/riki\/(apollo-\d\d)\/(t\d+)$/.exec(h))) rkScreen(m[1], m[2]);
     else if (h === SYS_LINKS.staff || h.indexOf(SYS_LINKS.staff + '/') === 0) staffScreen();
+    else if (h === SYS_LINKS.admin || h.indexOf(SYS_LINKS.admin + '/') === 0) adminScreen();
     else if (sys) sysHome();
     else if (h === '#/practice' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
     else if (h === '#/in-person') inPerson();
@@ -3030,7 +3068,7 @@
   }
   var lastHash = null;
   function go() { var h = location.hash; if (h !== lastHash) { lastHash = h; window.scrollTo(0, 0); } route(); }
-  function quiet() { return !document.body.classList.contains('in-player') && !RK.S && !stfOpen(); }   /* a lesson, a talk with Riki or the commanders' system in the middle is not drawn again */
+  function quiet() { return !document.body.classList.contains('in-player') && !RK.S && !stfOpen() && !admOpen(); }   /* a lesson, a talk with Riki, the commanders' system or the dashboard in the middle is not drawn again */
   function start() {
     fetch('data/apollo.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       C = d; DIG.course = '#/course/' + C.id; go();

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* End-to-end check of the dashboard (/admin/) in a real browser, against a LOCAL database (never the cloud):
    the shared sign-in, what each role sees (admin, lead, personal commander, trainee, visitor), the links to and from
-   the commanders' system, and that a fault on a site page reaches the dashboard's error log.
+   the commanders' system, and that a fault on a site page reaches the dashboard's error log. Part 8: the same dashboard inside
+   the new screens (maslul/#/sys/admin, the old / new switch on).
 
    Needs, all local (the same rig as tools/e2e_accounts.mjs):
      - a fresh database with the migrations + one admin invite
@@ -54,6 +55,7 @@ async function open(browser, o = {}) {
     const body = /state=open/.test(u.search) ? [pr(901, 'שינוי שעוד בבנייה', false)] : [pr(900, 'שינוי שכבר עלה (#900)', true), pr(899, 'נסגר בלי מיזוג', false)];
     await route.fulfill({ status: o.githubDown ? 404 : 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(o.githubDown ? { message: 'Not Found' } : body) });
   });
+  if (o.store || o.sess) await context.addInitScript(([st, se]) => { try { for (const k in st) localStorage.setItem(k, st[k]); for (const k in se) sessionStorage.setItem(k, se[k]); } catch (e) { /* ignore */ } }, [o.store || {}, o.sess || {}]);
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
   if (o.light) await context.addInitScript(() => { try { localStorage.setItem('campus:theme', 'light'); } catch (e) { /* ignore */ } });
   const page = await context.newPage(), files = [];
@@ -351,6 +353,143 @@ try {
   ok(!D.calls.length, 'demo: nothing is asked from the backend');
   await D.context.close();
   await A.context.close();
+
+  /* ============ 8. the same dashboard inside the new screens (the switch on) ============ */
+  console.log('8. the dashboard in the new screens');
+  const NEW = { 'campus-ui': 'new' }, B8 = '#/sys/admin/';
+  const ntabs = (page) => page.locator('.adm #tabs [data-tab]:visible').allInnerTexts().then((a) => a.map((t) => t.trim().split(/\s/)[0]));
+  const ready = async (page) => { await page.locator('.adm #view .page-title').waitFor(); await page.waitForFunction(() => !document.querySelector('.adm #view').classList.contains('loading')); };
+  const Na = await open(browser, { name: 'new admin', store: Object.assign({ 'campus:theme': 'dark' }, NEW), session: S.admin }), pn = Na.page, away = [];
+  pn.on('request', (r) => { const u = r.url(); if (!u.startsWith(WEB) && !u.startsWith(SB) && !u.startsWith('https://api.github.com/') && !u.startsWith('data:') && !u.startsWith('blob:')) away.push(u); });
+  await pn.goto(WEB + '/admin/#course');
+  await pn.waitForURL(/\/maslul\/#\/sys\/admin\/course$/);
+  await ready(pn);
+  ok(true, 'new: the old address of a screen opens the same screen in the new screens');
+  ok((await pn.locator('.cbar .pill[aria-current="page"]').innerText()) === 'לוח בקרה', 'new: the top bar of the system, with the dashboard marked');
+  ok((await ntabs(pn)).join() === 'סקירה,קורס,תקינות,מבנה', 'new: the four screens of an admin');
+  const nh = await pn.locator('.adm #tabs a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  ok(nh.slice(0, 4).every((x) => x.startsWith(B8)) && nh[4] === '#/sys/staff', 'new: the screens live under #/sys/admin/, and the commanders\' system is a screen of the same app', nh.join(' '));
+  ok(/^\d+$/.test(await part1(pn)), 'new, course: the result of each part');
+  await pn.locator('.adm .seg.scope button', { hasText: cohortName }).click();
+  await pn.waitForFunction((n) => (document.querySelector('.adm .scope-line') || {}).textContent.indexOf(n) >= 0 && !document.querySelector('.adm #view').classList.contains('loading'), cohortName);
+  ok((await pn.locator('.adm .scope-line a').getAttribute('href')) === '#/sys/staff/trainees', 'new, course: one cohort, and its trainees are a screen of the commanders\' system here');
+  await pn.locator('.adm #tabs a', { hasText: 'סקירה' }).click();
+  await pn.locator('.adm .status').waitFor();
+  ok((await pn.evaluate(() => location.hash)) === B8 + 'overview', 'new: a screen of the dashboard has an address of its own');
+  ok((await pn.locator('.adm .kpi').count()) === 4 && (await pn.locator('.adm .chart svg').count()) === 1, 'new, overview: four numbers and the chart');
+  const insHref = await pn.locator('.adm .ins a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  ok(insHref.length > 0 && insHref.every((x) => x.startsWith('#/sys/staff/') || x.startsWith(B8)), 'new, overview: an insight leads to its screen here (the commanders\' system or the dashboard): ' + insHref.join(' '), insHref.join(' '));
+  ok((await pn.locator('.adm .status a').getAttribute('href')) === B8 + 'health', 'new, overview: the state of the system leads to the health screen');
+  await pn.locator('.adm .chart g[data-tip]').last().hover();
+  await pn.waitForTimeout(150);
+  ok(await pn.locator('.adm-tip').isVisible() && /לומדים פעילים/.test(await pn.locator('.adm-tip').innerText()), 'new, overview: a day of the chart tells its numbers');
+  await pn.mouse.move(5, 5);
+  /* another tab of the same browser writes progress: the open dashboard is not drawn again */
+  await pn.evaluate(() => document.getElementById('adm').setAttribute('data-e2e', '1'));
+  const other = await Na.context.newPage();
+  await other.goto(WEB + '/maslul/#/sys');
+  await other.evaluate(() => localStorage.setItem('campus:course:apollo:last', JSON.stringify({ t: Date.now() })));
+  await pn.waitForTimeout(900);
+  ok((await pn.locator('#adm[data-e2e="1"]').count()) === 1, 'new: a change from another tab does not redraw the open dashboard');
+  await other.close();
+  for (const t of ['overview', 'course', 'health', 'backend']) {
+    await pn.goto(WEB + '/maslul/' + B8 + t);
+    await ready(pn);
+    await pn.locator('.adm #view .card').first().waitFor();
+    await pn.waitForTimeout(250);
+    await fits(pn, 'new ' + t + ', 1280');
+    if (t === 'overview') await shot(pn, 'new-01-overview', false);
+    if (t === 'health') ok((await pn.locator('.adm .chk').count()) >= 4, 'new, health: the checks of the system');
+  }
+  await pn.locator('.adm .live-bar').waitFor();
+  ok(true, 'new, backend: the live structure of the backend');
+  for (const w of [1024, 800]) {        /* the top bar of an admin holds two more pills (commanders, dashboard) */
+    await pn.setViewportSize({ width: w, height: 900 });
+    await pn.waitForTimeout(200);
+    await fits(pn, 'new backend, ' + w);
+    ok(await pn.evaluate(() => { const b = document.querySelector('.cbar'); return b.scrollWidth <= b.clientWidth + 1; }), 'new: the top bar fits at ' + w);
+  }
+  await pn.setViewportSize({ width: 1280, height: 900 });
+  /* leaving the backend screen stops asking the database every 10 seconds */
+  await pn.locator('.cbrand').click();
+  await pn.locator('a.tile[href="#/sys/admin"]').waitFor();
+  const asked = Na.calls.filter((c) => /admin_structure/.test(c)).length;
+  await pn.waitForTimeout(10600);
+  ok(Na.calls.filter((c) => /admin_structure/.test(c)).length === asked, 'new: away from the backend screen, its live updates stop');
+  await pn.locator('a.tile[href="#/sys/admin"]').click();
+  await ready(pn);
+  ok((await ntabs(pn)).length === 4, 'new: from the home of the system to the dashboard and back in again');
+  await pn.goto(WEB + '/maslul/#/sys/staff');
+  await pn.locator('.stf .tabs .tab').last().waitFor();
+  ok((await pn.locator('.stf .tabs .tab').last().getAttribute('href')) === '#/sys/admin', 'new: the commanders\' system leads to the dashboard in the same screens');
+  await pn.locator('.stf .tabs .tab').last().click();
+  await ready(pn);
+  ok(true, 'new: and it opens');
+  await pn.setViewportSize({ width: 390, height: 844 });
+  for (const t of ['overview', 'course', 'health', 'backend']) {
+    await pn.goto(WEB + '/maslul/' + B8 + t);
+    await ready(pn);
+    await pn.waitForTimeout(300);
+    await fits(pn, 'new ' + t + ', 390');
+  }
+  ok((await pn.locator('.tabbar .tab[aria-current="page"]').innerText()).trim() === 'מפקדים', 'new, phone: the staff\'s tab in the tab bar is marked');
+  ok(away.length === 0, 'new: nothing is loaded from another site', [...new Set(away)].join(' '));
+  await Na.context.close();
+  const Nl = await open(browser, { name: 'new admin light', store: Object.assign({ 'campus:theme': 'light' }, NEW), session: S.admin }), pnl = Nl.page;
+  await pnl.goto(WEB + '/maslul/' + B8 + 'course');
+  await ready(pnl);
+  await shot(pnl, 'new-02-course-light', false);
+  await pnl.setViewportSize({ width: 390, height: 844 });
+  await pnl.goto(WEB + '/maslul/' + B8 + 'overview');
+  await ready(pnl);
+  await shot(pnl, 'new-03-overview-phone-light', false);
+  await Nl.context.close();
+
+  /* the lead: the course statistics of the cohort, from the commanders' system */
+  const Nd = await open(browser, { name: 'new lead', store: NEW, session: S.lead }), pnd = Nd.page;
+  await pnd.goto(WEB + '/maslul/#/sys/staff');
+  await pnd.locator('.stf .tabs .tab').last().waitFor();
+  ok((await pnd.locator('.stf .tabs .tab').last().getAttribute('href')) === B8 + 'course', 'new, lead: the course statistics are a screen of the same app');
+  await pnd.locator('.stf .tabs .tab').last().click();
+  await ready(pnd);
+  ok((await ntabs(pnd)).join() === 'קורס', 'new, lead: the course screen only');
+  ok((await pnd.locator('.adm .scope-line').innerText()).indexOf(cohortName) >= 0, 'new, lead: of the cohort');
+  ok((await pnd.locator('.cbar .pill[aria-current="page"]').innerText()) === 'מפקדים', 'new, lead: the top bar marks the commanders\' system, where it came from');
+  ok((await pnd.locator('.cbar .pill', { hasText: 'לוח בקרה' }).count()) === 0, 'new, lead: no dashboard in the top bar');
+  await Nd.context.close();
+
+  /* a personal commander on a phone, through the old address of the menu */
+  const Nc = await open(browser, { name: 'new commander', phone: true, store: NEW, session: S.cmdA }), pnc = Nc.page;
+  await pnc.goto(WEB + '/admin/index.html#course');
+  await pnc.waitForURL(/\/maslul\/#\/sys\/admin\/course$/);
+  await ready(pnc);
+  ok(/מוצגים רק 4 החניכים שהוצמדו אליך/.test(await pnc.locator('.adm .scope-line').innerText()), 'new, commander: only the trainees given to them');
+  await fits(pnc, 'new commander course, 390');
+  await shot(pnc, 'new-04-commander-phone', false);
+  await Nc.context.close();
+
+  /* a trainee, a visitor, and the pages that stay old */
+  const Nt = await open(browser, { name: 'new trainee', store: NEW, session: S.yoav }), pnt = Nt.page;
+  await pnt.goto(WEB + '/maslul/#/sys/admin');
+  await pnt.locator('.adm #gate').waitFor();
+  ok(/אין הרשאה/.test(await pnt.locator('.adm #gate').innerText()) && await pnt.locator('.adm #adm-app').isHidden(), 'new, trainee: no permission, nothing of the dashboard');
+  ok(!Nt.calls.some((c) => /admin_dashboard|staff_course_stats/.test(c)), 'new, trainee: and no data is asked for');
+  await Nt.context.close();
+  const Nv = await open(browser, { name: 'new visitor', store: NEW }), pnv = Nv.page;
+  await pnv.goto(WEB + '/maslul/#/sys/admin');
+  await pnv.waitForTimeout(1200);
+  ok(!Nv.files.some((u) => /dashboard\.js/.test(u)) && (await pnv.locator('#adm').count()) === 0, 'new, visitor: the dashboard is not even loaded');
+  await Nv.context.close();
+  const Nh = await open(browser, { name: 'new, old page kept', store: NEW, sess: { 'campus-ui-hub': '1' }, session: S.admin }), pnh = Nh.page;
+  await pnh.goto(WEB + '/admin/#health');
+  await pnh.locator('#view .page-title').waitFor();
+  ok(/\/admin\/#health$/.test(pnh.url()), 'campus-ui-hub keeps the old page');
+  await Nh.context.close();
+  const Nm = await open(browser, { name: 'new, demo', store: NEW }), pnm = Nm.page;
+  await pnm.goto(WEB + '/admin/?demo');
+  await pnm.locator('#view .page-title').waitFor();
+  ok(/\/admin\/\?demo$/.test(pnm.url()), 'the demo data stay on the old page');
+  await Nm.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);
   console.log(e);
