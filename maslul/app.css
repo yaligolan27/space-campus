@@ -134,37 +134,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .col-main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px}
 .col-side{flex:1 1 300px;max-width:360px;display:flex;flex-direction:column;gap:16px}
 
-/* ---- course: the four parts at a glance ---- */
-.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.part{background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;text-align:start;font:inherit;color:inherit}
-.part.on{border-color:var(--pri);background:var(--pris)}
-.part b{font-size:14.5px;font-weight:700;line-height:1.25}
-.part small{font-size:12.5px;color:var(--mut);font-weight:500}
-.dots{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.dots i{width:14px;height:14px;border-radius:50%;background:var(--line2);display:block}
-.dots i.d-pri{background:var(--pri)}
-.dots i.d-now{background:var(--sun);box-shadow:0 0 0 3px var(--suns)}
 
 /* ---- course: the path on a desktop, a wave of stations ---- */
-.wave{position:relative;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));padding:6px 0 0}
-.wave-line{position:absolute;top:6px;inset-inline:0;width:100%;height:150px}
-.st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:0 6px}
-.st-c{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;position:relative;margin-top:4px;margin-bottom:8px;background:var(--sf);color:var(--todo);border:3px solid var(--line2);box-shadow:0 5px 0 var(--line2);transition:transform .12s}
-.st:hover .st-c,.vs:hover .st-c{transform:translateY(-2px)}
-.st.lo .st-c{margin-top:44px}
-.st-c .ic{width:30px;height:30px}
-.st.done .st-c{background:var(--pri);border-color:var(--pri);color:#FFFFFF;box-shadow:0 5px 0 var(--prid)}
-.st.now .st-c{width:88px;height:88px;margin-top:36px;background:var(--sun);border-color:var(--sun);color:#3D2A00;box-shadow:0 6px 0 var(--sund)}
-.st.now.hi .st-c{margin-top:-4px}
-.st.now .st-c .ic{width:38px;height:38px}
-.st-halo{position:absolute;inset:-12px;border-radius:50%;border:4px solid var(--sun);opacity:.55}
-.st-ok{position:absolute;bottom:-4px;inset-inline-end:-4px;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#FFFFFF;display:grid;place-items:center;border:3px solid var(--sf)}
-.st-ok .ic{width:14px;height:14px;stroke-width:3.4}
-.st b{font-size:15px;font-weight:700;line-height:1.25}
-.st small{font-size:13px;color:var(--mut)}
-.st.todo b{color:var(--ink2);font-weight:600}
-.st.sel .st-c{outline:3px solid var(--pri);outline-offset:4px}
-.here{display:inline-flex;align-items:center;gap:5px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:2px}
 
 /* ---- course: the lessons of a chapter ---- */
 .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -232,10 +203,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .soon-card small{display:block;font-size:14px;color:var(--mut)}
 .cc.ghost .ic{width:28px;height:28px}
 
-/* ---- course: the stations are buttons; the exam closes the lessons of a chapter ---- */
-.st,.vs{background:none;border:0;font:inherit;color:inherit;padding:0 6px;cursor:pointer;text-align:center}
-.vs{text-align:start;padding:0}
-.vs.sel .st-c{outline:3px solid var(--pri);outline-offset:3px}
+/* ---- course: the exam closes the lessons of a chapter ---- */
 .tp.exam{border:2px dashed var(--line2);background:transparent}
 .tp.exam .tp-n{border-radius:12px}
 .tp.exam.now{border-style:solid;border-color:var(--sun);background:var(--suns)}
@@ -405,27 +373,6 @@ body.in-player .uisw{bottom:96px}
   .mtop .logos img{width:28px;height:28px}
   .streak{height:38px;padding:0 12px;font-size:14.5px}
   .av{width:38px;height:38px}
-  .ptabs{display:flex;gap:6px;overflow-x:auto;margin:8px -16px 0;padding:0 16px 4px;scrollbar-width:none}
-  .ptabs::-webkit-scrollbar{display:none}
-  .ptabs button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;font-size:14px;font-weight:600;color:var(--ink2)}
-  .ptabs button.on{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:#FFFFFF}
-  .phead{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px;background:var(--pri);color:#FFFFFF;border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 var(--prid)}
-  .phead b{font-size:15.5px;font-weight:700}
-  .phead small{font-size:13px;font-weight:600;color:#DCE6FF}
-  .vpath{display:flex;flex-direction:column;gap:14px;padding:14px 4px 0}
-  .vs{display:flex;align-items:center;gap:14px}
-  .vs:nth-child(4n+2),.vs:nth-child(4n+4){margin-inline-start:40px}
-  .vs:nth-child(4n+3){margin-inline-start:88px}
-  .vs.now{margin-inline-start:0!important}
-  .vs .st-c{margin:0;flex:none;width:66px;height:66px}
-  .vs.now .st-c{width:84px;height:84px;background:var(--sun);border-color:var(--sun);color:#3D2A00;box-shadow:0 6px 0 var(--sund)}
-  .vs.now .st-c .ic{width:36px;height:36px}
-  .vs.done .st-c{background:var(--pri);border-color:var(--pri);color:#FFFFFF;box-shadow:0 5px 0 var(--prid)}
-  .vs b{display:block;font-size:15.5px;font-weight:700;line-height:1.25}
-  .vs small{display:block;font-size:13px;color:var(--mut)}
-  .vs.todo b{font-weight:600;color:var(--ink2)}
-  .bub{flex:1;min-width:0;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-  .mlessons{margin-top:18px}
   .topics{grid-template-columns:1fr}
   .tabbar{position:fixed;bottom:0;inset-inline:0;z-index:30;height:calc(78px + env(safe-area-inset-bottom,0px));padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));gap:4px}
   .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);border-radius:14px;position:relative;background:none;border:0}
@@ -471,7 +418,6 @@ body.in-player .uisw{bottom:96px}
   .side .nav-i .badge{position:absolute;margin:0;transform:translate(-14px,-14px)}
   .side .nav-i{position:relative}
   .side .logos{flex-direction:column}
-  .parts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .col-side{max-width:none}
 }
@@ -1474,3 +1420,45 @@ a.md-row:hover{border-color:var(--pri)}
 .btn.auto::after{content:"";position:absolute;inset-inline-start:0;bottom:0;height:4px;width:100%;background:rgba(255,255,255,.65);transform-origin:right;animation:autogo 1.6s linear forwards}
 @keyframes autogo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.btn.auto::after{animation:none;transform:none}}
+
+/* ---- the path of a course: every part on one page, a row per chapter; the open chapter shows its lessons ---- */
+.path{display:flex;flex-direction:column;gap:22px}
+.pt{display:flex;flex-direction:column;gap:10px}
+.pt-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px}
+.pt-h h2{font-size:18px;font-weight:800;line-height:1.3}
+.pt-h small{font-size:13.5px;font-weight:600;color:var(--mut);white-space:nowrap}
+.chl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.chr{background:var(--sf);border:2px solid var(--line2);border-radius:18px;overflow:hidden}
+.chr.now{border-color:var(--sun)}
+.chr.open{box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
+.chr-b{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 16px;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.chr-b:hover{background:var(--sf2)}
+.chr-i{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--sf2);color:var(--mut);border:2px solid var(--line2)}
+.chr-i .ic{width:22px;height:22px}
+.chr.done .chr-i{background:var(--pri);border-color:var(--pri);color:#FFFFFF}
+.chr.done .chr-i .ic{stroke-width:3}
+.chr.now .chr-i{background:var(--sun);border-color:var(--sun);color:#3D2A00}
+.chr-b b{display:block;font-size:16px;font-weight:700;line-height:1.3}
+.chr.todo .chr-b b{font-weight:600;color:var(--ink2)}
+.chr-b small{display:block;font-size:13.5px;color:var(--mut)}
+.chr.now .chr-b small{color:var(--suni);font-weight:600}
+.chr-m{display:block;height:5px;max-width:220px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-top:6px}
+.chr-m i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.chr.now .chr-m i{background:var(--sun)}
+.chr-c{width:20px;height:20px;color:var(--mut);flex:none;transform:rotate(-90deg);transition:transform .15s}
+.chr.open .chr-c{transform:rotate(90deg)}
+.chr-x{display:flex;flex-direction:column;gap:12px;padding:4px 16px 18px;border-top:1px solid var(--line)}
+.chr-x .btn.wide{margin-top:12px}
+.chr-meta{font-size:13.5px;color:var(--mut);margin-top:10px}
+.chr-x .why{margin:0}
+.chr-x .md-box{margin-top:6px}
+.px:not([hidden]){display:block}
+.px .tp{margin-top:2px}
+@media (max-width:760px){
+  .path{gap:18px;margin-top:6px}
+  .chr-b{min-height:64px;padding:10px 12px;gap:12px}
+  .chr-i{width:40px;height:40px}
+  .chr-b .chip{display:none}
+  .chr-x{padding:2px 12px 14px}
+}
+@media (prefers-reduced-motion:reduce){ .chr-c{transition:none} }
