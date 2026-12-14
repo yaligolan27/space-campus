@@ -638,7 +638,7 @@ console.log('10. the in-person system');
   const hero = norm(await text(p, '.hero'));
   check('"continue": chapter 2, lesson 3, from the record of the in-person system', /פרק 2, שיעור 3 מתוך/.test(hero) && hero.includes(ch2.lessons[2].n) && await href(p, '.hero .btn') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, hero.slice(0, 160));
   check('the course tile: chapters done, from the same record', /1 מתוך 13 פרקים · עכשיו בפרק 2/.test(norm(await text(p, '.tiles a[href="#/sys/course"]'))), await text(p, '.tiles a[href="#/sys/course"]'));
-  check('a trainee has no tile of the commanders\' system, and has one of their attendance', !(await p.locator('.tiles a[href="../apollo-system/staff/index.html"]').count()) && /הנוכחות שלי/.test(await text(p, '.tiles:not(.today) a[href="#/sys/checkin"]')));
+  check('a trainee has no tile of the commanders\' system, and has one of their attendance', !(await p.locator('.tiles a[href="#/sys/staff"]').count()) && /הנוכחות שלי/.test(await text(p, '.tiles:not(.today) a[href="#/sys/checkin"]')));
   check('no digital course and no campus practice on the system\'s home', !(await p.locator('.cc, a[href="#/practice"]').count()));
   check('the campus is one link away', await href(p, '.side-link') === '#/');
   const links = await p.evaluate(() => [...document.querySelectorAll('a[href^="../"]')].map((a) => a.getAttribute('href')));
@@ -667,7 +667,7 @@ console.log('10. the in-person system');
   check('a trainee who has not started: no errors', s2.errors.length === 0, s2.errors.join(' | '));
   await s2.ctx.close();
   const ad = await sys('/maslul/#/sys', { note: ADMIN, att: null });
-  check('staff and admins: the commanders\' system, and no attendance of their own', await ad.page.locator('.tiles a[href="../apollo-system/staff/index.html"]').count() === 1 && await ad.page.locator('#tAtt[hidden]').count() === 1 && !(await ad.page.locator('.tiles:not(.today) a[href="#/sys/checkin"]').count()));
+  check('staff and admins: the commanders\' system, and no attendance of their own', await ad.page.locator('.tiles a[href="#/sys/staff"]').count() === 1 && await ad.page.locator('#tAtt[hidden]').count() === 1 && !(await ad.page.locator('.tiles:not(.today) a[href="#/sys/checkin"]').count()));
   await ad.ctx.close();
 
   /* the course of the system: the same screen, on its record */
@@ -982,7 +982,7 @@ console.log('10b. schedule and attendance');
     const note = what === 'staff, not a trainee' ? ADMIN : what === 'not in the course' ? { n: 'רון', r: 1, c: true } : IN;
     const x = await ci({ att: a, note });
     const t = norm(await text(x.page, '#ciBody'));
-    if (what === 'staff, not a trainee') check('attendance, staff: the attendance of the trainees is in the commanders\' system', /הנוכחות כאן היא של חניכי הקורס/.test(t) && await href(x.page, '#ciBody .btn') === '../apollo-system/staff/index.html', t);
+    if (what === 'staff, not a trainee') check('attendance, staff: the attendance of the trainees is in the commanders\' system', /הנוכחות כאן היא של חניכי הקורס/.test(t) && await href(x.page, '#ciBody .btn') === '#/sys/staff/attendance', t);
     else if (what === 'not in the course') check('attendance, not in the course: the way to ask to join', re.test(t) && await href(x.page, '#ciBody .btn') === '../account/index.html#join', t);
     else check('attendance, ' + what + ': said plainly, and "אני כאן" only while it can be marked', re.test(t) && !(await x.page.locator('[data-ci="here"]').count()) === (what !== 'late'), t.slice(0, 200));
     check('attendance, ' + what + ': no errors', x.errors.length === 0, x.errors.join(' | '));
@@ -1255,9 +1255,15 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   await od.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
   check('me: in the new design the personal-area page opens the new screen', new URL(od.page.url()).pathname === '/maslul/' && new URL(od.page.url()).hash === '#/sys/me', od.page.url());
   await od.ctx.close();
-  const ov = await open('/apollo/me/?view=1', { note: IN });
-  check('me: a commander\'s view of a trainee (?view=1) stays on the current page', new URL(ov.page.url()).pathname !== '/maslul/', ov.page.url());
+  const ov = await open('/apollo/me/?view=1', { note: IN, session: { 'campus-view': JSON.stringify({ name: 'חניכה לדוגמה', state: { 'campus:apollo-01:done': '{"t1":1}' }, at: new Date().toISOString(), back: '/maslul/#/sys/staff/trainees' }) } });
+  await ov.page.waitForTimeout(600);
+  check('me: a commander\'s view of a trainee (?view=1) stays on the current page', new URL(ov.page.url()).pathname === '/apollo/me/', ov.page.url());
   await ov.ctx.close();
+  /* the same address with nothing to show goes back to the commanders' system, which is now in the new screens */
+  const ow = await open('/apollo/me/?view=1', { note: IN });
+  await ow.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
+  check('me: a view with nothing to show returns to the commanders\' system in the new screens', new URL(ow.page.url()).hash === '#/sys/staff', ow.page.url());
+  await ow.ctx.close();
   const oo = await open('/apollo/me/', { note: IN, ui: null });
   check('me: in the current design the personal-area page stays', new URL(oo.page.url()).pathname === '/apollo/me/');
   await oo.ctx.close();

@@ -217,9 +217,10 @@ for (const theme of ['dark', 'light']) {
   for (const [name, path] of Object.entries(PAGES)) {
     for (const width of [1440, 390]) {
       const id = `${name} ${width} ${theme}`;
-      /* the system's home, schedule, attendance, practice and personal area have their own screens in the new design
-         (/maslul/#/sys, tools/e2e_maslul.mjs); campus-ui-hub keeps these pages in the new colours for the checks of their skin */
-      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: ['system', 'schedule', 'checkin', 'practice', 'me', 'riki'].includes(name) ? { 'campus-ui-hub': '1' } : {} });
+      /* the system's home, schedule, attendance, practice, personal area, Riki and commanders' system have their own screens in
+         the new design (/maslul/#/sys, tools/e2e_maslul.mjs, tools/e2e_accounts.mjs part 12); campus-ui-hub keeps these pages
+         in the new colours for the checks of their skin */
+      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: ['system', 'schedule', 'checkin', 'practice', 'me', 'riki', 'staff'].includes(name) ? { 'campus-ui-hub': '1' } : {} });
       await v.page.evaluate(() => document.fonts.ready);
       const r = await v.page.evaluate(() => {
         const paint = getComputedStyle(document.body, '::before').backgroundColor, cs = getComputedStyle(document.body);

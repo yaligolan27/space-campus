@@ -37,10 +37,9 @@
   var CLEAN = [];                                 /* what the open step must undo when the next step is drawn (listeners of its simulations) */
   function flush() { CLEAN.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
   /* the two spaces of the same screens: the campus of the digital courses, and the system of the in-person course, with
-     its own record, its own daily practice, the schedule, the attendance and Riki. Until its screens move here, the
-     commanders' system opens its current pages. */
+     its own record, its own daily practice, the schedule, the attendance, Riki and, for its staff, the commanders' system. */
   var SYS_LINKS = { schedule: '#/sys/schedule', checkin: '#/sys/checkin', me: '#/sys/me',
-    riki: '#/sys/riki', staff: '../apollo-system/staff/index.html', practice: '#/sys/practice' };
+    riki: '#/sys/riki', staff: '#/sys/staff', practice: '#/sys/practice' };
   var DIG = { sys: false, home: '#/', course: '#/course/', lesson: '#/lesson/', exam: '#/exam/', practice: '#/practice' };
   var SYS = { sys: true, home: '#/sys', course: '#/sys/course', lesson: '#/sys/lesson/', exam: '#/sys/exam/', practice: SYS_LINKS.practice };
   var SP = DIG;
@@ -371,7 +370,8 @@
   };
   /* ---------- pieces shared by the screens ---------- */
   function tabbar(on, pr) {
-    var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
+    var hn = hint() || {}, cmd = SP.sys && hn.s && !hn.t;   /* the course staff: the commanders' system is their daily tool, in place of the practice */
+    var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], cmd ? [SYS_LINKS.staff, 'users', 'מפקדים'] : [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
       : [['#/', 'home', 'הבית'], ['#/course/' + C.id, 'path', 'המסלול'], ['#/practice', 'flame', 'חזרה'], ['../account/index.html', 'user', 'אני']];
     return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + t.map(function (x) {
       var me = x[0] === on, badge = x[1] === 'flame' && pr && pr.k === 'due'
@@ -953,6 +953,7 @@
   }
   function sbar(on, s) {
     var pills = [['#/sys', 'הבית'], ['#/sys/course', 'המסלול'], [SYS_LINKS.schedule, 'לוח הזמנים'], [SYS_LINKS.checkin, 'נוכחות'], [SYS.practice, 'תרגול יומי']];
+    if ((hint() || {}).s) pills.push([SYS_LINKS.staff, 'מפקדים']);
     return '<header class="cbar"><a class="cbrand" href="#/sys">' + LOGOS + '<b>אפולו</b><small class="only-d">מחזור י״ח · קורס פרונטלי</small></a>' +
       '<nav class="pills only-d" aria-label="ניווט ראשי">' + pills.map(function (p) { return '<a class="pill' + (p[0] === on ? ' on' : '') + '" href="' + p[0] + '"' + (p[0] === on ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>' +
       '<span class="grow"></span>' + streakPill(s) + themeBtn() + avatar() + '</header>';
@@ -1528,7 +1529,7 @@
     if (dl) dl.textContent = (at.today ? kLong(at.today) : '') + (at.cohort ? ', ' + at.cohort : '');
     if (!at.enrolled) {
       box.innerHTML = h.s || h.a
-        ? ciCard('users', 'pri', 'הנוכחות כאן היא של חניכי הקורס', 'את הנוכחות של החניכים רואים ומסמנים במערכת המפקדים.', '<a class="btn pri" href="' + SYS_LINKS.staff + '">למערכת המפקדים</a>')
+        ? ciCard('users', 'pri', 'הנוכחות כאן היא של חניכי הקורס', 'את הנוכחות של החניכים רואים ומסמנים במערכת המפקדים.', '<a class="btn pri" href="' + SYS_LINKS.staff + '/attendance">לנוכחות במערכת המפקדים</a>')
         : ciCard('users', 'pri', 'הנוכחות פתוחה לחניכי הקורס', 'החשבון הזה עוד לא שייך לקורס הפרונטלי. שולחים בקשת הצטרפות מהחשבון, וסגל הקורס מאשר אותה.', '<a class="btn pri" href="../account/index.html#join">לבקשת הצטרפות</a>');
       return;
     }
@@ -2964,6 +2965,42 @@
     };
   }
 
+  /* ---------- the commanders' system (#/sys/staff) ----------
+     The system of its page, /apollo-system/staff/ (campus/staff.js, built into commanders.js by tools/build_maslul.py), drawn
+     inside these screens: their top bar and tab bar around it, its own tabs and screens under #/sys/staff/<screen>, its own
+     look in staff.css. One code for both, so nothing a commander can do there is missing here. It routes its own screens
+     (it listens to the address), so while it is open the router leaves it alone. [Apollo adaptation] */
+  var STF = { root: null, p: null };
+  function stfOpen() { return !!(STF.root && STF.root.isConnected); }
+  function stfLoad() {
+    if (window.StaffSystem) return Promise.resolve();
+    if (STF.p) return STF.p;
+    window.STAFF_CFG = window.STAFF_CFG || {};
+    window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../';
+    if (!document.querySelector('link[data-stf]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'staff.css'; l.setAttribute('data-stf', ''); document.head.appendChild(l); }
+    STF.p = new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = 'commanders.js';
+      sc.onload = function () { if (window.StaffSystem) ok(); else no(new Error('commanders')); };
+      sc.onerror = function () { sc.remove(); no(new Error('commanders')); };
+      document.head.appendChild(sc);
+    });
+    STF.p.catch(function () { STF.p = null; });
+    return STF.p;
+  }
+  function staffScreen() {
+    if (stfOpen()) return;
+    var s = state(), pr = practice(s);
+    APP.innerHTML = sbar(SYS_LINKS.staff, s) + '<main class="wrap stf" id="main"><div id="stf" aria-busy="true"><p class="app-load">טוען את מערכת המפקדים…</p></div></main>' +
+      '<div class="toast" id="toast" role="status" aria-live="polite"></div>' + tabbar(SYS_LINKS.staff, pr);
+    var el = STF.root = document.getElementById('stf');
+    stfLoad().then(function () { if (el.isConnected) window.StaffSystem.mount(el); }, function () {
+      if (!el.isConnected) return;
+      el.removeAttribute('aria-busy');
+      el.innerHTML = '<div class="empty"><h1>מערכת המפקדים לא נטענה</h1><p>כדאי לבדוק את החיבור ולנסות שוב.</p><button type="button" class="btn pri" data-stf-retry>לנסות שוב</button></div>';
+      el.querySelector('[data-stf-retry]').addEventListener('click', function () { STF.root = null; staffScreen(); });
+    });
+  }
+
   /* ---------- the router ---------- */
   function route(force) {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP;
@@ -2983,6 +3020,7 @@
     else if (h === '#/sys/me') meScreen();
     else if (h === '#/sys/riki') rkScreen(null, null);
     else if ((m = /^#\/sys\/riki\/(apollo-\d\d)\/(t\d+)$/.exec(h))) rkScreen(m[1], m[2]);
+    else if (h === SYS_LINKS.staff || h.indexOf(SYS_LINKS.staff + '/') === 0) staffScreen();
     else if (sys) sysHome();
     else if (h === '#/practice' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
     else if (h === '#/in-person') inPerson();
@@ -2992,7 +3030,7 @@
   }
   var lastHash = null;
   function go() { var h = location.hash; if (h !== lastHash) { lastHash = h; window.scrollTo(0, 0); } route(); }
-  function quiet() { return !document.body.classList.contains('in-player') && !RK.S; }   /* a lesson or a talk with Riki in the middle is not drawn again */
+  function quiet() { return !document.body.classList.contains('in-player') && !RK.S && !stfOpen(); }   /* a lesson, a talk with Riki or the commanders' system in the middle is not drawn again */
   function start() {
     fetch('data/apollo.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       C = d; DIG.course = '#/course/' + C.id; go();

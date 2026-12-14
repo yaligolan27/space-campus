@@ -2194,6 +2194,11 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 .skip-link:focus{transform:none}
 main:focus{outline:none}
 </style>
+<script>
+/* the new screens (switch on): the commanders' system opens inside maslul/#/sys/staff, the same code with the same screens
+   (#today, #t/<id> ... become #/sys/staff/today, #/sys/staff/t/<id> ...). campus-ui-hub keeps this page for the checks of its skin. */
+(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub')) { var x = (location.hash || '').replace(/^#\/?/, ''); location.replace('../../maslul/#/sys/staff' + (/^[a-z][\w\/-]*$/.test(x) ? '/' + x : '')); } } catch (e) {} })();
+</script>
 </head>
 <body class="app-page staff-page has-tabs has-side">
 <a class="skip-link" href="#app" onclick="var m=document.getElementById('app');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
@@ -2415,10 +2420,17 @@ var App = (function () {
    This file only draws what the functions campus.staff_* / admin_* return (supabase/migrations/…_campus_accounts_and_command.sql). */
 (function () {
   'use strict';
-  var A = App.A, h = App.h, root = document.getElementById('app'), D = window.APP || {};
+  /* The same system also runs inside the new screens (maslul/#/sys/staff): they set window.STAFF_CFG before loading it, with the
+     address prefix of its screens, the site root and its data, and mount it into an element of their own (StaffSystem.mount). */
+  var CFG = window.STAFF_CFG || null;
+  var A = App.A, h = App.h, root = null, D = (CFG && CFG.data) || window.APP || {};
+  var P = (CFG && CFG.base) || '#', P0 = P.replace(/\/$/, '');
+  function L(x) { return P + x; }                 /* the address of a screen of this system */
+  function rest() { var x = location.hash; return x.indexOf(P) === 0 ? x.slice(P.length) : ''; }
+  function here() { return !!root && root.isConnected && (P === '#' || location.hash === P0 || location.hash.indexOf(P) === 0); }
   var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false };
   var tabsEl = null, view = null, headP = null, headSel = null, VIEWS = {};
-  var LS_COHORT = 'campus-staff-cohort', SITE = D.root || '../../';
+  var LS_COHORT = 'campus-staff-cohort', SITE = (CFG && CFG.site) || D.root || '../../';
   var ROLE_T = { admin: 'הרשאה מלאה', lead: 'סגל בכיר · כל המחזור', commander: 'מפקד/ת אישי/ת · החניכים שלי' };
   var ALL = /./, PEOPLE = /^(roster|requests|t:|att:)/;
   var TABS = [
@@ -2550,7 +2562,7 @@ var App = (function () {
     var sel = headSel = null;
     if (cs.length > 1) {
       sel = headSel = h('select', { class: 'in', 'aria-label': 'מחזור' }, cs.map(function (x) { return h('option', { value: x.id, selected: x.id === c.id }, x.name); }));
-      sel.addEventListener('change', function () { S.cohort = sel.value; saveCohort(); S.data = {}; S.day = S.to = null; S.fCmd = ''; frame(); if (/^#t\//.test(location.hash)) location.hash = '#trainees'; else route(); });
+      sel.addEventListener('change', function () { S.cohort = sel.value; saveCohort(); S.data = {}; S.day = S.to = null; S.fCmd = ''; frame(); if (/^t\//.test(rest())) location.hash = L('trainees'); else route(); });
     }
     headP = h('p', {}, c.name + ' · ' + ROLE_T[c.role]);
     root.appendChild(h('div', { class: 'st-head' }, [h('div', {}, [h('h1', {}, 'מערכת המפקדים'), headP]), sel]));
@@ -2565,7 +2577,7 @@ var App = (function () {
     App.clear(tabsEl);
     TABS.filter(allowed).forEach(function (t) {
       var n = t.n ? +t.n() || 0 : 0;
-      tabsEl.appendChild(h('a', { class: 'tab', href: '#' + t.id, 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n', title: n + ' ממתינים' }, n) : null]));
+      tabsEl.appendChild(h('a', { class: 'tab', href: L(t.id), 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n', title: n + ' ממתינים' }, n) : null]));
     });
     /* the dashboard is a separate page with the same sign-in. Admins get all of it (usage, course statistics, health, site errors);
        a lead or a commander gets its course statistics screen only, for the same people they can see here
@@ -2575,9 +2587,9 @@ var App = (function () {
     if (show && cur) tabsEl.scrollLeft = cur.offsetLeft - tabsEl.clientWidth + cur.offsetWidth + 60;
   }
   function parse() {
-    var m = /^#t\/([0-9a-f-]{36})$/.exec(location.hash);
+    var m = /^t\/([0-9a-f-]{36})$/.exec(rest());
     if (m) return { tab: 'trainees', id: m[1] };
-    var t = location.hash.slice(1);
+    var t = rest();
     return { tab: TABS.some(function (x) { return x.id === t && allowed(x); }) ? t : 'today' };
   }
   /* soft: keep what is on the screen until the new data arrives (after an action), so the page does not jump */
@@ -2602,12 +2614,12 @@ var App = (function () {
       App.clear(view).appendChild(errorCard(e, function () { S.data = {}; return route(); }));
     });
   }
-  window.addEventListener('hashchange', function () { if (S.home && C()) { route(); window.scrollTo(0, 0); } });
+  window.addEventListener('hashchange', function () { if (S.home && C() && here()) { route(); window.scrollTo(0, 0); } });
   /* coming back to the page after a while: show the current picture (not on screens that hold forms being edited) */
   var hiddenAt = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
-    if (S.home && C() && hiddenAt && Date.now() - hiddenAt > 60000 && /^(today|trainees|attendance|requests)$/.test(S.tab) && !document.querySelector('dialog[open]')) again(ALL, true).catch(function () {});
+    if (S.home && C() && here() && hiddenAt && Date.now() - hiddenAt > 60000 && /^(today|trainees|attendance|requests)$/.test(S.tab) && !document.querySelector('dialog[open]')) again(ALL, true).catch(function () {});
   });
 
   /* ================= היום ================= */
@@ -2628,6 +2640,16 @@ var App = (function () {
     });
     return out.sort(function (x, y) { return y.sev - x.sev; });
   }
+  function byTrainee(list) {
+    var at = {}, out = [];
+    list.forEach(function (i) {
+      var k = i.t.enrollment_id;
+      if (!at[k]) { at[k] = { sev: i.sev, t: i.t, all: [] }; out.push(at[k]); }
+      at[k].all.push(i.text);
+    });
+    out.forEach(function (g) { g.text = g.all.join(' · '); });
+    return out;
+  }
   function tile(big, label, small, kind, href) {
     return h(href ? 'a' : 'div', { class: 'card tile' + (kind ? ' ' + kind : ''), href: href, style: href ? 'text-decoration:none' : null }, [h('b', {}, big), h('span', {}, label), small ? h('small', {}, small) : null]);
   }
@@ -2641,32 +2663,32 @@ var App = (function () {
 
       box.appendChild(h('p', { class: 'st-line' }, [h('b', {}, App.fmtDay(R.today, true)), chip(stateText(a), a.state === 'open' ? 'ok' : a.state === 'late' ? 'warn' : ''),
         a.on && !a.area_set ? chip('אזור הבסיס עוד לא הוגדר', 'bad') : null,
-        a.on && !a.area_set && admin() ? h('a', { href: '#settings' }, 'להגדרה') : null]));
+        a.on && !a.area_set && admin() ? h('a', { href: L('settings') }, 'להגדרה') : null]));
 
-      var tiles = h('div', { class: 'tiles' }, [tile(T.length, mine ? 'החניכים שלי' : 'חניכים במחזור', null, '', '#trainees')]);
+      var tiles = h('div', { class: 'tiles' }, [tile(T.length, mine ? 'החניכים שלי' : 'חניכים במחזור', null, '', L('trainees'))]);
       if (a.on || m.present + m.late + m.absent + m.excused > 0) {
-        tiles.appendChild(tile(m.present + m.late, 'נוכחים היום', m.late ? m.late + ' מהם באיחור' : null, 'ok', '#attendance'));
-        tiles.appendChild(tile(m.absent, 'חיסורים היום', m.excused ? 'ועוד ' + m.excused + ' מוצדקים' : null, m.absent ? 'bad' : '', '#attendance'));
-        tiles.appendChild(tile(un, 'עוד לא סומנו', null, un && a.state === 'closed' ? 'warn' : '', '#attendance'));
+        tiles.appendChild(tile(m.present + m.late, 'נוכחים היום', m.late ? m.late + ' מהם באיחור' : null, 'ok', L('attendance')));
+        tiles.appendChild(tile(m.absent, 'חיסורים היום', m.excused ? 'ועוד ' + m.excused + ' מוצדקים' : null, m.absent ? 'bad' : '', L('attendance')));
+        tiles.appendChild(tile(un, 'עוד לא סומנו', null, un && a.state === 'closed' ? 'warn' : '', L('attendance')));
       }
-      if (senior()) tiles.appendChild(tile(c.requested, 'בקשות ממתינות', c.accepting ? null : 'המחזור סגור לבקשות', c.requested ? 'warn' : '', '#requests'));
+      if (senior()) tiles.appendChild(tile(c.requested, 'בקשות ממתינות', c.accepting ? null : 'המחזור סגור לבקשות', c.requested ? 'warn' : '', L('requests')));
       tiles.appendChild(tile(reads.length ? App.pct(avg(reads)) + '%' : '–', 'קריאה ממוצעת', reads.length ? 'לפי ' + reads.length + ' חניכים שסנכרנו' : 'עוד אין נתונים'));
       box.appendChild(tiles);
       if (!T.length) {
-        box.appendChild(h('div', { class: 'empty' }, mine ? 'עוד לא הוצמדו אליך חניכים. מפקדת הקורס מצמידה חניכים למפקדים האישיים.' : ['עוד אין חניכים מאושרים במחזור. בקשות הצטרפות מופיעות בלשונית ', h('a', { href: '#requests' }, 'בקשות'), '.']));
+        box.appendChild(h('div', { class: 'empty' }, mine ? 'עוד לא הוצמדו אליך חניכים. מפקדת הקורס מצמידה חניכים למפקדים האישיים.' : ['עוד אין חניכים מאושרים במחזור. בקשות הצטרפות מופיעות בלשונית ', h('a', { href: L('requests') }, 'בקשות'), '.']));
         return box;
       }
 
-      /* what needs attention */
-      var ins = insights(R, c), list = h('div', { class: 'ins' });
+      /* what needs attention: one row per trainee (the most urgent first), with everything that needs attention in it */
+      var ins = byTrainee(insights(R, c)), list = h('div', { class: 'ins' });
       function paint() {
         App.clear(list);
         (S.more ? ins : ins.slice(0, 10)).forEach(function (i) {
-          list.appendChild(h('a', { class: 'row', href: '#t/' + i.t.enrollment_id }, [h('span', { class: 'ins-i s' + i.sev, 'aria-hidden': 'true' }),
+          list.appendChild(h('a', { class: 'row', href: L('t/') + i.t.enrollment_id }, [h('span', { class: 'ins-i s' + i.sev, 'aria-hidden': 'true' }),
             h('span', { class: 'row-t' }, [h('b', {}, i.t.name || 'ללא שם'), h('small', {}, i.text)]), h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
         });
         if (!ins.length) list.appendChild(h('div', { class: 'empty' }, 'אין כרגע שום דבר שדורש טיפול.'));
-        if (ins.length > 10 && !S.more) list.appendChild(link('להציג את כל ' + ins.length, function () { S.more = true; paint(); }));
+        if (ins.length > 10 && !S.more) list.appendChild(link('להציג את כל ' + ins.length + ' החניכים', function () { S.more = true; paint(); }));
       }
       paint();
 
@@ -2675,7 +2697,7 @@ var App = (function () {
       T.forEach(function (t) {
         (t.notes || []).forEach(function (n) {
           if (n.kind === 'note' || (n.from && n.from > R.today)) return;
-          permits.appendChild(h('a', { class: 'row', href: '#t/' + t.enrollment_id }, [h('span', { class: 'row-t' }, [h('b', {}, t.name), h('small', {}, n.title + (n.until ? ' · עד ' + App.fmtDay(n.until) : ''))]),
+          permits.appendChild(h('a', { class: 'row', href: L('t/') + t.enrollment_id }, [h('span', { class: 'row-t' }, [h('b', {}, t.name), h('small', {}, n.title + (n.until ? ' · עד ' + App.fmtDay(n.until) : ''))]),
             chip(App.NOTE[n.kind], App.NOTE_CHIP[n.kind])]));
         });
       });
@@ -2712,7 +2734,7 @@ var App = (function () {
   function traineeRow(t, c) {
     var ans = t.answers || {}, ex = examAvg(t), pct = t.summary ? App.pct(t.summary.read) : null, n = (t.notes || []).filter(function (x) { return x.kind !== 'note'; }).length;
     var sub = [ans.team, ans.rank, senior() ? (t.commander || 'בלי מפקד/ת') : null].filter(Boolean).join(' · ');
-    return h('a', { class: 'row t-row', href: '#t/' + t.enrollment_id }, [
+    return h('a', { class: 'row t-row', href: L('t/') + t.enrollment_id }, [
       h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
       h('span', { class: 'row-t' }, [h('b', {}, t.name || 'ללא שם'), h('small', {}, sub)]),
       h('span', { class: 'row-side' }, [
@@ -2763,7 +2785,7 @@ var App = (function () {
   }
   function traineeCard(t, R, sen) {
     var ans = t.answers || {}, ok = t.status === 'approved', box = h('div');
-    box.appendChild(h('a', { class: 'back', href: ok ? '#trainees' : '#requests' }, ['→ ', ok ? 'לרשימת החניכים' : 'לבקשות']));
+    box.appendChild(h('a', { class: 'back', href: ok ? L('trainees') : L('requests') }, ['→ ', ok ? 'לרשימת החניכים' : 'לבקשות']));
     box.appendChild(h('section', { class: 'card pnl' }, [h('div', { class: 'tc-head' }, [
       h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
       h('div', {}, [h('h2', {}, t.name || 'ללא שם'), h('div', { class: 'tc-chips' }, [
@@ -2892,12 +2914,12 @@ var App = (function () {
         App.run(cmd, function () { return A.rpc('staff_assign', { p_enrollment: t.enrollment_id, p_commander: cmd.value || null }).then(function () { App.toast('ההצמדה עודכנה.', 'ok'); return again(); }); });
       });
       kids.push(h('h3', {}, 'מפקד/ת אישי/ת')); kids.push(cmd);
-      if (!((R && R.commanders) || []).length) kids.push(h('p', { class: 'f-help' }, ['עוד אין סגל במחזור. מוסיפים בלשונית ', h('a', { href: '#team' }, 'סגל'), '.']));
+      if (!((R && R.commanders) || []).length) kids.push(h('p', { class: 'f-help' }, ['עוד אין סגל במחזור. מוסיפים בלשונית ', h('a', { href: L('team') }, 'סגל'), '.']));
       kids.push(h('div', { class: 'u-acts', style: 'margin-top:14px' }, [
         link('עריכת פרטי הבקשה', function () { return editAnswers(t); }),
         link('הסרה מהקורס', function () {
           return App.ask({ title: 'להסיר את ' + t.name + ' מהקורס?', text: 'הגישה ללוח הזמנים ולסימון הנוכחות תיסגר. הנתונים נשמרים, ואפשר להחזיר מלשונית בקשות.', input: 'area', label: 'סיבה (לא חובה, תוצג לחניך/ה)', ok: 'להסיר' })
-            .then(function (a) { if (a) return A.rpc('staff_remove', { p_enrollment: t.enrollment_id, p_note: a.text }).then(function () { App.toast('החניך/ה הוסר/ה מהקורס.', 'ok'); drop(PEOPLE); return A.rpc('staff_home'); }).then(function (hm) { S.home = hm; location.hash = '#trainees'; }); });
+            .then(function (a) { if (a) return A.rpc('staff_remove', { p_enrollment: t.enrollment_id, p_note: a.text }).then(function () { App.toast('החניך/ה הוסר/ה מהקורס.', 'ok'); drop(PEOPLE); return A.rpc('staff_home'); }).then(function (hm) { S.home = hm; location.hash = L('trainees'); }); });
         }, 'bad')]));
     }
     return panel('פרטים', kids);
@@ -3001,7 +3023,7 @@ var App = (function () {
       var m = x.marks[day], out = x.outside[day] || 0;
       var perm = (x.notes || []).filter(function (p) { return (!p.from || p.from <= day) && (!p.until || p.until >= day); });
       return h('div', { class: 'a-row' }, [
-        h('div', { class: 'row-t' }, [h('a', { href: '#t/' + x.enrollment_id, style: 'color:inherit;text-decoration:none' }, h('b', {}, x.name || 'ללא שם')),
+        h('div', { class: 'row-t' }, [h('a', { href: L('t/') + x.enrollment_id, style: 'color:inherit;text-decoration:none' }, h('b', {}, x.name || 'ללא שם')),
           h('div', { class: 'a-meta' }, [x.team ? h('span', {}, x.team) : null, m ? h('span', {}, sourceText(m)) : null,
             out ? chip(out === 1 ? 'ניסיון אחד מחוץ לאזור' : out + ' ניסיונות מחוץ לאזור', 'bad') : null].concat(perm.map(function (p) { return chip(p.title, App.NOTE_CHIP[p.kind]); })))]),
         seg(m && m.status, x.enrollment_id, function (next) { return markDay(x.enrollment_id, day, next); })]);
@@ -3167,7 +3189,7 @@ var App = (function () {
         });
         box.appendChild(panel('מנהלים (הרשאה מלאה)', [
           h('div', { class: 'rows', style: 'margin-bottom:12px' }, T.admins.map(function (a) { return h('div', { class: 'row' }, [h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(a.name)), h('span', { class: 'row-t' }, [h('b', {}, a.name || a.email), h('small', {}, a.email)]), chip('מנהל/ת', 'gold')]); })),
-          aForm, h('p', { class: 'f-help' }, ['הסרת הרשאת ניהול נעשית בלשונית ', h('a', { href: '#users' }, 'משתמשים'), '. אי אפשר להסיר את עצמך.'])]));
+          aForm, h('p', { class: 'f-help' }, ['הסרת הרשאת ניהול נעשית בלשונית ', h('a', { href: L('users') }, 'משתמשים'), '. אי אפשר להסיר את עצמך.'])]));
       }
       box.appendChild(panel('מי רואה מה', [h('ul', { class: 'lvl' }, [
         h('li', {}, [h('b', {}, 'מנהל/ת: '), 'הכול. חניכים, בקשות, סגל, הצמדות, הגדרות ומשתמשים.']),
@@ -3188,7 +3210,7 @@ var App = (function () {
       if (name.value.trim().length < 2) { name.setAttribute('aria-invalid', 'true'); return name.focus(); }
       App.run(f.querySelector('button'), function () {
         return A.rpc('admin_save_cohort', { p_id: null, p: { name: name.value.trim() } }).then(function (r) {
-          return A.rpc('staff_home').then(function (hm) { S.home = hm; S.cohort = r.id; saveCohort(); S.data = {}; S.day = S.to = null; frame(); App.toast('המחזור נפתח.', 'ok'); if (location.hash === '#settings') return route(); location.hash = '#settings'; });
+          return A.rpc('staff_home').then(function (hm) { S.home = hm; S.cohort = r.id; saveCohort(); S.data = {}; S.day = S.to = null; frame(); App.toast('המחזור נפתח.', 'ok'); if (location.hash === L('settings')) return route(); location.hash = L('settings'); });
         });
       });
     });
@@ -3362,7 +3384,10 @@ var App = (function () {
     });
   };
 
-  boot();
+  /* the new screens: the system draws itself into their element, from a fresh look at the account each time it opens */
+  function mount(el) { root = el; S.seq++; boot(); }
+  if (CFG) window.StaffSystem = { mount: mount };
+  else { root = document.getElementById('app'); boot(); }
 })();
 
 </script>

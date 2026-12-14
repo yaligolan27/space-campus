@@ -12,6 +12,8 @@
 | "אני כאן" | `/apollo-system/checkin/` | חניך מאושר: סימון נוכחות והנוכחות שלו |
 | מערכת המפקדים | `/apollo-system/staff/` | סגל הקורס בלבד |
 
+במסכים החדשים ("המסלול", מאחורי המתג) מערכת המפקדים היא `/maslul/#/sys/staff`: אותו קוד בדיוק (`campus/staff.js`) בתוך המסגרת של המסכים החדשים, כל מסך בכתובת משלו (`#/sys/staff/trainees`, `#/sys/staff/t/<id>`, `#/sys/staff/attendance` ...). כשהמתג על, הדף הישן עובר לשם עם המסך שביקשו.
+
 ## המסלול של חניך
 
 1. נכנס עם Google באזור האישי.
@@ -108,6 +110,7 @@
 | `campus/checkin.html`, `.js` | "אני כאן" |
 | `campus/staff.html`, `.css`, `.js` | מערכת המפקדים |
 | `tools/build.py` | `build_account_pages()` בונה את שלושתם אל `site/` |
+| `tools/build_maslul.py`, `maslul/staff.css` | `commanders()` כותב את `app.js` + `staff.js` לקובץ אחד, `dist/maslul/commanders.js`, עם הנתונים של העמוד. `maslul/app.js` (`staffScreen`) קובע `window.STAFF_CFG` (קידומת הכתובות ושורש האתר), טוען אותו בפעם הראשונה שנכנסים, וקורא ל-`StaffSystem.mount()`. בלי `STAFF_CFG` הקוד עובד כמו תמיד, בעמוד שלו. `staff.css` נותן לאותן מחלקות את המראה של המסכים החדשים, הכול תחת `.stf` |
 
 שמות מחלקות: ה-CSS של המנוע מוטמע גם בעמודים האלה, ולכן לא משתמשים ב-`.panel` וב-`.num` (תפוסים על ידי הסימולציות). כאן הם `.pnl` ו-`.nc`.
 
