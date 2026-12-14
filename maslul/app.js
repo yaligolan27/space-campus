@@ -528,10 +528,9 @@
   /* ---------- the course home ---------- */
   function course() {
     var s = state(), n = nowStep(s), pr = practice(s);
-    var curPart = partOf(n.ch.id), pi = VIEW.part != null ? VIEW.part : VIEW.chapter ? partOf(VIEW.chapter) : curPart;
-    var selCh = VIEW.chapter ? chapter(VIEW.chapter) : null;
-    if (!selCh || partOf(selCh.id) !== pi) selCh = pi === curPart ? n.ch : chapter(C.parts[pi].ids[0]);
-    var P = C.parts[pi], chs = P.ids.map(chapter).filter(Boolean);
+    /* the path: every part of the course on one page, a row for each chapter; the chapter you are in is open with its
+       lessons, a press on another chapter opens it instead (and a press on the open one closes it) */
+    var open = VIEW.chapter === '-' ? null : (VIEW.chapter && chapter(VIEW.chapter)) || n.ch;
     function stState(ch) { var p = progress(s, ch); return p.proven ? 'done' : ch.id === n.ch.id ? 'now' : 'todo'; }
     function stSmall(ch) {
       var p = progress(s, ch), st = stState(ch);
@@ -539,49 +538,36 @@
       if (st === 'now') return n.L ? 'שיעור ' + n.i + ' מתוך ' + ch.lessons.length : 'נשאר מבחן התרגול';
       return ch.lessons.length + ' שיעורים' + (p.done ? ', ' + p.done + ' נעשו' : '');
     }
-    var parts = C.parts.map(function (p, i) {
-      var dots = p.ids.map(function (id) { var c = chapter(id), st = c ? stState(c) : 'todo'; return '<i class="' + (st === 'done' ? 'd-pri' : st === 'now' ? 'd-now' : '') + '"></i>'; }).join('');
-      var dn = p.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
-      return '<button type="button" class="part' + (i === pi ? ' on' : '') + '" data-part="' + i + '" aria-pressed="' + (i === pi) + '"><b>' + esc(p.n.replace(' · ', ': ')) + '</b><span class="dots" aria-hidden="true">' + dots + '</span><small>' + (dn ? dn + ' מתוך ' + p.ids.length + ' פרקים' : esc(p.w)) + '</small></button>';
-    }).join('');
-    var k = chs.length, Wd = 1200, xs = chs.map(function (c, i) { return Wd - (i + 0.5) * Wd / k; }), ys = chs.map(function (c, i) { return i % 2 ? 80 : 40; });
-    function pathTo(m) {
-      var d = 'M' + xs[0] + ' ' + ys[0];
-      for (var i = 1; i <= m; i++) { var mx = (xs[i - 1] + xs[i]) / 2; d += 'C' + mx + ' ' + ys[i - 1] + ' ' + mx + ' ' + ys[i] + ' ' + xs[i] + ' ' + ys[i]; }
-      return d;
+    function body(ch) {
+      var sp = progress(s, ch);
+      var lessons = ch.lessons.map(function (L, i) {
+        var r = lessonRec(s, ch.id, L.id), isNow = ch.id === n.ch.id && n.L && n.L.id === L.id, f = lessonF(r);
+        var cls = r.done ? 'done' : isNow ? 'now' : '';
+        var sm = r.done ? (r.test && r.test.of ? 'נעשה · בבדיקה ' + r.test.score + ' מתוך ' + r.test.of : r.test && r.test.pct != null ? 'נעשה · תוצאה בבדיקה ' + r.test.pct : 'נעשה') : isNow ? (f > 0 ? 'עכשיו, נשארו ' + minText(n.left) : 'הבא בתור, ' + minText(L.min)) : minText(L.min);
+        return '<a class="tp ' + cls + '" href="' + lessonHref(ch, L) + '"><span class="tp-n">' + (r.done ? ic('check') : i + 1) + '</span><span>' + esc(L.n) + '<small>' + esc(sm) + '</small></span></a>';
+      }).join('');
+      var xt = (s.topics[ch.id] || {}).test || {}, xr = xt.of ? ': ' + xt.score + ' מתוך ' + xt.of : xt.pct != null ? ', תוצאה ' + xt.pct : '';
+      var exam = sp.done === sp.of
+        ? '<a class="tp exam' + (sp.passed ? ' done' : ' now') + '" href="' + SP.exam + ch.id + '"><span class="tp-n">' + ic(sp.passed ? 'check' : 'trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc(sp.passed ? 'עברת' + xr : 'עוברים מ-70') + '</small></span></a>'
+        : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>מבחן התרגול של הפרק<small>נפתח אחרי ' + sp.of + ' השיעורים</small></span></div>';
+      var mins = ch.lessons.reduce(function (a, L) { return a + L.min; }, 0);
+      var go = ch.id === n.ch.id ? (n.L ? '<a class="btn pri wide only-m" href="' + lessonHref(ch, n.L) + '">' + (n.f > 0 ? 'ממשיכים, ' : 'מתחילים, ') + minText(n.left) + '</a>' : '<a class="btn pri wide only-m" href="' + SP.exam + ch.id + '">למבחן התרגול</a>') : '';
+      return '<div class="chr-x mlessons" id="chx-' + ch.id + '" aria-label="' + esc('השיעורים בפרק ' + ch.num) + '">' + go +
+        '<p class="chr-meta">' + ch.lessons.length + ' שיעורים, ' + (mins >= 90 ? 'כ-' + Math.round(mins / 6) / 10 + ' שעות' : minText(mins)) + (sp.done ? ' · ' + sp.done + ' נעשו' : '') + '</p>' +
+        (ch.why ? '<p class="why">' + esc(ch.why) + '</p>' : '') + '<div class="topics">' + lessons + exam + '</div>' + mdBlock(ch) + '</div>';
     }
-    var reach = -1; chs.forEach(function (c, i) { var st = stState(c); if (st === 'done' || st === 'now') reach = i; });
-    var wave = '<div class="wave" style="--n:' + k + '"><svg class="wave-line" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">' +
-      (k > 1 ? '<path d="' + pathTo(k - 1) + '" fill="none" stroke="var(--line2)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/>' : '') +
-      (reach > 0 ? '<path d="' + pathTo(reach) + '" fill="none" stroke="var(--pri)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : '') + '</svg>' +
-      chs.map(function (c, i) {
-        var st = stState(c);
-        return '<button type="button" class="st ' + st + (i % 2 ? ' lo' : ' hi') + (c.id === selCh.id ? ' sel' : '') + '" data-ch="' + c.id + '" aria-pressed="' + (c.id === selCh.id) + '" aria-label="' + esc('פרק ' + c.num + ': ' + c.short + ', ' + stSmall(c)) + '">' +
-          '<span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
-          (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc(c.short) + '</b><small>' + esc(stSmall(c)) + '</small></button>';
-      }).join('') + '</div>';
-    var sp = progress(s, selCh);
-    var lessons = selCh.lessons.map(function (L, i) {
-      var r = lessonRec(s, selCh.id, L.id), isNow = selCh.id === n.ch.id && n.L && n.L.id === L.id, f = lessonF(r);
-      var cls = r.done ? 'done' : isNow ? 'now' : '';
-      var sm = r.done ? (r.test && r.test.of ? 'נעשה · בבדיקה ' + r.test.score + ' מתוך ' + r.test.of : r.test && r.test.pct != null ? 'נעשה · תוצאה בבדיקה ' + r.test.pct : 'נעשה') : isNow ? (f > 0 ? 'עכשיו, נשארו ' + minText(n.left) : 'הבא בתור, ' + minText(L.min)) : minText(L.min);
-      return '<a class="tp ' + cls + '" href="' + lessonHref(selCh, L) + '"><span class="tp-n">' + (r.done ? ic('check') : i + 1) + '</span><span>' + esc(L.n) + '<small>' + esc(sm) + '</small></span></a>';
+    var path = C.parts.map(function (P, pi) {
+      var chs = P.ids.map(chapter).filter(Boolean), dn = chs.filter(function (c) { return progress(s, c).proven; }).length;
+      return '<section class="pt" aria-labelledby="pt-' + pi + '"><div class="pt-h"><h2 id="pt-' + pi + '">' + esc(P.n.replace(' · ', ': ')) + '</h2><small>' + (dn === chs.length ? 'הושלם' : dn + ' מתוך ' + chs.length + ' פרקים') + '</small></div>' +
+        '<ol class="chl">' + chs.map(function (c) {
+          var st = stState(c), on = !!open && open.id === c.id, p = progress(s, c), f = st === 'done' ? 1 : p.of ? p.done / p.of : 0;
+          return '<li class="chr ' + st + (on ? ' open' : '') + '"><button type="button" class="chr-b" data-ch="' + c.id + '" aria-expanded="' + on + '"' + (on ? ' aria-controls="chx-' + c.id + '"' : '') + '>' +
+            '<span class="chr-i" aria-hidden="true">' + ic(st === 'done' ? 'check' : c.id) + '</span>' +
+            '<span class="grow"><b>' + esc('פרק ' + c.num + ': ' + c.short) + '</b><small>' + esc(stSmall(c)) + '</small>' +
+            (st !== 'todo' || p.done ? '<span class="chr-m" aria-hidden="true"><i style="width:' + Math.round(f * 100) + '%"></i></span>' : '') + '</span>' +
+            (st === 'now' ? '<span class="chip sun">כאן עכשיו</span>' : '') + ic('chev', 'chr-c') + '</button>' + (on ? body(c) : '') + '</li>';
+        }).join('') + '</ol>' + (SP.sys ? '<div class="px" data-px="' + pi + '" hidden></div>' : '') + '</section>';
     }).join('');
-    var xt = (s.topics[selCh.id] || {}).test || {}, xr = xt.of ? ': ' + xt.score + ' מתוך ' + xt.of : xt.pct != null ? ', תוצאה ' + xt.pct : '';
-    var exam = sp.done === sp.of
-      ? '<a class="tp exam' + (sp.passed ? ' done' : ' now') + '" href="' + SP.exam + selCh.id + '"><span class="tp-n">' + ic(sp.passed ? 'check' : 'trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc(sp.passed ? 'עברת' + xr : 'עוברים מ-70') + '</small></span></a>'
-      : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>מבחן התרגול של הפרק<small>נפתח אחרי ' + sp.of + ' השיעורים</small></span></div>';
-    var mins = selCh.lessons.reduce(function (a, L) { return a + L.min; }, 0);
-    var lessonsCard = '<section class="card" aria-label="' + esc('השיעורים בפרק ' + selCh.num) + '"><div class="card-h"><h2>' + esc('פרק ' + selCh.num + ': ' + selCh.short) + '</h2><small>' + selCh.lessons.length + ' שיעורים, ' + (mins >= 90 ? 'כ-' + Math.round(mins / 6) / 10 + ' שעות' : minText(mins)) + (sp.done ? ' · ' + sp.done + ' נעשו' : '') + '</small></div>' +
-      (selCh.why ? '<p class="why">' + esc(selCh.why) + '</p>' : '') + '<div class="topics">' + lessons + exam + '</div>' + mdBlock(selCh) + '</section>';
-    var vpath = chs.map(function (c) {
-      var st = stState(c);
-      if (st === 'now') return '<div class="vs now"><span class="st-c"><span class="st-halo k-here"></span>' + ic(c.id) + '</span><div class="bub"><span><b>' + esc(c.short) + '</b><small>' + esc(n.L ? 'שיעור ' + n.i + ' מתוך ' + c.lessons.length + ': ' + n.L.n : 'נשאר מבחן התרגול של הפרק') + '</small></span>' +
-        (n.L ? '<a class="btn pri sm wide" href="' + lessonHref(c, n.L) + '">' + (n.f > 0 ? 'ממשיכים, ' : 'מתחילים, ') + minText(n.left) + '</a>' : '<a class="btn pri sm wide" href="' + SP.exam + c.id + '">למבחן התרגול</a>') + '</div></div>';
-      return '<button type="button" class="vs ' + st + (c.id === selCh.id ? ' sel' : '') + '" data-ch="' + c.id + '"><span class="st-c">' + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span><span><b>' + esc(c.short) + '</b><small>' + esc(stSmall(c)) + '</small></span></button>';
-    }).join('');
-    var ptabs = C.parts.map(function (p, i) { return '<button type="button" data-part="' + i + '" class="' + (i === pi ? 'on' : '') + '" aria-pressed="' + (i === pi) + '">' + esc(p.short) + '</button>'; }).join('');
-    var dn = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
     var nav = sideNav(pr);
     var wk = week(s), sn = streak(s);
     var rail = '<aside class="col-side only-d" aria-label="הרצף והחזרה">' + hook(s, pr, 'rail') +
@@ -596,22 +582,19 @@
       '<div class="cols"><div class="col-main">' +
       '<div class="only-d">' + hero(s, 'course') + '</div>' +
       '<div class="only-m">' + hook(s, pr, 'top') + '</div>' +
-      '<div class="parts only-d" role="group" aria-label="חלקי הקורס">' + parts + '</div>' +
-      '<section class="card only-d" aria-label="' + esc('המסלול ב' + P.n) + '">' + wave + '</section>' +
-      '<div class="only-m"><div class="ptabs" role="group" aria-label="חלקי הקורס">' + ptabs + '</div>' +
-      '<div class="phead"><b>' + esc(P.n.replace(' · ', ': ')) + '</b><small>' + dn + ' מתוך ' + P.ids.length + '</small></div><div class="vpath">' + vpath + '</div></div>' +
-      '<div class="mlessons">' + lessonsCard + '</div>' +
-      (SP.sys ? '<section class="card" id="pxCard" hidden aria-label="' + esc('מבחן התרגול של ' + P.n) + '"><div class="card-h"><h2>' + esc('מבחן התרגול של ' + P.short) + '</h2><small>על כל הפרקים של החלק</small></div><div class="topics" id="pxRow"></div></section>' : '') +
+      '<div class="path" aria-label="המסלול של הקורס">' + path + '</div>' +
       '</div>' + rail + '</div></main></div>' + tabbar(SP.sys ? '#/sys/course' : '#/course/' + C.id, pr);
     APP.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('[data-part],[data-ch]');
+      var b = e.target.closest && e.target.closest('.chr-b[data-ch]');
       if (!b) return;
-      if (b.hasAttribute('data-part')) { VIEW.part = +b.getAttribute('data-part'); VIEW.chapter = null; }
-      else { VIEW.chapter = b.getAttribute('data-ch'); VIEW.part = partOf(VIEW.chapter); }
-      var y = window.scrollY; course(); window.scrollTo(0, y);
-      if (b.hasAttribute('data-ch') && window.innerWidth <= 760) { var m = document.querySelector('.mlessons'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      var id = b.getAttribute('data-ch'), was = b.getBoundingClientRect().top;
+      VIEW.chapter = open && open.id === id ? '-' : id; VIEW.part = partOf(id);
+      course();
+      /* the row pressed stays where it was under the finger, also when a chapter above it closes */
+      var nb = document.querySelector('.chr-b[data-ch="' + id + '"]');
+      if (nb) { window.scrollBy(0, nb.getBoundingClientRect().top - was); nb.focus({ preventScroll: true }); }
     };
-    partExamRow(pi);
+    partExamRows();
   }
 
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
@@ -1245,20 +1228,24 @@
     }).catch(function () { shell(close, 'מבחן תרגול מסכם', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); });
   }
   /* the part exam on the path: open once every chapter of the part is passed, as on the course page of the previous system */
-  function partExamRow(pi) {
-    var el = document.getElementById('pxRow'); if (!el || !SP.sys) return;
+  function partExamRows() {
+    if (!SP.sys || !document.querySelector('.px[data-px]')) return;
     meData().then(function (d) {
-      var p = (d.parts || [])[pi], P = C.parts[pi];
-      if (!p || !p.x || !el.isConnected) return;
-      var s = state(), passed = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, open = passed === P.ids.length;
-      var res = ls('campus:' + p.x.id + ':exam'), pid = p.x.id.replace(/^apollo-/, '');
-      var sm = res ? (res.passed ? 'עברת · ' : '') + 'התוצאה הטובה: ' + Math.round(100 * (+res.best || +res.score || 0)) : open ? (p.x.n || 20) + ' שאלות מכל הפרקים של החלק · עוברים מ-70' : 'נפתח אחרי מבחני התרגול של ' + P.ids.length + ' הפרקים (' + passed + ' עברו)';
-      el.innerHTML = open || res
-        ? '<a class="tp exam' + (res && res.passed ? ' done' : ' now') + '" href="' + SYS.exam + 'part/' + pid + '"><span class="tp-n">' + ic(res && res.passed ? 'check' : 'trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></a>'
-        : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></div>';
-      var card = document.getElementById('pxCard'); if (card) card.hidden = false;
+      var s = state();
+      C.parts.forEach(function (P, pi) {
+        var el = document.querySelector('.px[data-px="' + pi + '"]'), p = (d.parts || [])[pi];
+        if (!el || !p || !p.x) return;
+        var passed = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, open = passed === P.ids.length;
+        var res = ls('campus:' + p.x.id + ':exam'), pid = p.x.id.replace(/^apollo-/, '');
+        var sm = res ? (res.passed ? 'עברת · ' : '') + 'התוצאה הטובה: ' + Math.round(100 * (+res.best || +res.score || 0)) : open ? (p.x.n || 20) + ' שאלות מכל הפרקים של החלק · עוברים מ-70' : 'נפתח אחרי מבחני התרגול של ' + P.ids.length + ' הפרקים (' + passed + ' עברו)';
+        el.innerHTML = open || res
+          ? '<a class="tp exam' + (res && res.passed ? ' done' : ' now') + '" href="' + SYS.exam + 'part/' + pid + '"><span class="tp-n">' + ic(res && res.passed ? 'check' : 'trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></a>'
+          : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></div>';
+        el.hidden = false;
+      });
     }, function () {});
   }
+
 
   /* ---------- the daily practice of the campus: one practice for all the digital courses ---------- */
   function cards() {
