@@ -15,6 +15,9 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
 const DB = arg('db', process.env.DEV_DB_URL || 'postgresql://postgres:postgres@localhost:5432/campus_dev');
@@ -87,10 +90,91 @@ const pgError = (res, r) => send(res, r.code === '42501' ? 403 : r.code.startsWi
 function readBody(req) { return new Promise((res) => { let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => res(b)); }); }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
+/* ---- the file store (Supabase Storage), the few calls campus/media.js makes ----
+   Files are kept in a temporary folder of this machine. Who may add, read or remove a file is decided by the real policies
+   on storage.objects in the local database, as the signed-in person, so a test of this stand-in tests the migration's rules.
+     POST   /storage/v1/object/<bucket>/<path>         upload (the raw file is the body)
+     POST   /storage/v1/object/sign/<bucket>           { expiresIn, paths } -> a signed link per path the person may read
+     POST   /storage/v1/object/sign/<bucket>/<path>    { expiresIn }        -> one signed link
+     GET    /storage/v1/object/sign/<bucket>/<path>?token=…                 the file, with Range (an audio player seeks)
+     DELETE /storage/v1/object/<bucket>                { prefixes: [paths] } */
+const STORE = join(tmpdir(), 'campus-dev-storage-' + PORT);
+const fileOf = (bucket, name) => join(STORE, Buffer.from(bucket + '/' + name).toString('base64url'));
+const readRaw = (req) => new Promise((res) => { const parts = []; req.on('data', (d) => parts.push(d)); req.on('end', () => res(Buffer.concat(parts))); });
+const storageError = (res, status, error, message) => send(res, status, { statusCode: String(status), error, message });
+const signToken = (bucket, name, seconds) => b64({ b: bucket, p: name, exp: Math.floor(Date.now() / 1000) + (+seconds || 60) });
+
+async function storage(req, res, url) {
+  const path = decodeURIComponent(url.pathname.replace('/storage/v1/', ''));
+  const who = claims(req), vars = { sub: who ? who.sub : '', role: who ? 'authenticated' : 'anon' };
+  let m;
+
+  /* the file itself, by a signed link: no sign-in header, the link is the permission */
+  if (req.method === 'GET' && (m = /^object\/sign\/([^/]+)\/(.+)$/.exec(path))) {
+    let t = null;
+    try { t = JSON.parse(Buffer.from(url.searchParams.get('token') || '', 'base64url').toString()); } catch (e) { /* not a token */ }
+    if (!t || t.b !== m[1] || t.p !== m[2] || t.exp < Date.now() / 1000) return storageError(res, 400, 'InvalidJWT', 'signed link is invalid or expired');
+    const f = fileOf(m[1], m[2]);
+    if (!existsSync(f)) return storageError(res, 404, 'not_found', 'Object not found');
+    const type = (await psql(`\\echo ---RESULT---\nselect coalesce(metadata ->> 'mimetype', 'application/octet-stream') from storage.objects where bucket_id = :'b' and name = :'n';`, { b: m[1], n: m[2] })).out || 'application/octet-stream';
+    const size = statSync(f).size, range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    const headers = { 'content-type': type, 'accept-ranges': 'bytes', 'access-control-allow-origin': '*', 'cache-control': 'max-age=3600' };
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? +range[1] : Math.max(0, size - +range[2]), end = range[1] && range[2] ? Math.min(+range[2], size - 1) : size - 1;
+      if (start >= size) { res.writeHead(416, Object.assign(headers, { 'content-range': `bytes */${size}` })); return res.end(); }
+      res.writeHead(206, Object.assign(headers, { 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1 }));
+      return res.end(readFileSync(f).subarray(start, end + 1));
+    }
+    res.writeHead(200, Object.assign(headers, { 'content-length': size }));
+    return res.end(readFileSync(f));
+  }
+
+  const raw = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await readRaw(req) : Buffer.alloc(0);
+  const json = () => { try { return JSON.parse(raw.toString() || '{}'); } catch (e) { return {}; } };
+
+  /* signed links */
+  if (req.method === 'POST' && (m = /^object\/sign\/([^/]+)(?:\/(.+))?$/.exec(path))) {
+    const b = json(), names = m[2] ? [m[2]] : (b.paths || []);
+    const r = await psql(`${AS_USER}select coalesce(json_agg(o.name), '[]') from storage.objects o where o.bucket_id = :'b' and o.name in (select jsonb_array_elements_text(:'names'::jsonb));`, Object.assign({ b: m[1], names: JSON.stringify(names) }, vars));
+    if (!r.ok) return pgError(res, r);
+    const seen = JSON.parse(r.out || '[]');
+    const link = (n) => `/object/sign/${m[1]}/${n.split('/').map(encodeURIComponent).join('/')}?token=${signToken(m[1], n, b.expiresIn)}`;
+    if (m[2]) return seen.length ? send(res, 200, { signedURL: link(m[2]) }) : storageError(res, 400, 'not_found', 'Object not found');
+    return send(res, 200, names.map((n) => (seen.includes(n) ? { error: null, path: n, signedURL: link(n) } : { error: 'Either the object does not exist or you do not have access to it', path: n, signedURL: null })));
+  }
+
+  /* upload */
+  if (req.method === 'POST' && (m = /^object\/([^/]+)\/(.+)$/.exec(path))) {
+    const type = String(req.headers['content-type'] || 'application/octet-stream').split(';')[0].trim();
+    const bk = await psql(`\\echo ---RESULT---\nselect json_build_object('limit', file_size_limit, 'types', allowed_mime_types) from storage.buckets where id = :'b';`, { b: m[1] });
+    if (!bk.ok || !bk.out) return storageError(res, 400, 'Bucket not found', 'Bucket not found');
+    const rules = JSON.parse(bk.out);
+    if (rules.limit && raw.length > rules.limit) return storageError(res, 413, 'Payload too large', 'The object exceeded the maximum allowed size');
+    if (rules.types && !rules.types.includes(type)) return storageError(res, 415, 'invalid_mime_type', `mime type ${type} is not supported`);
+    const r = await psql(`${AS_USER}insert into storage.objects (bucket_id, name, owner, metadata) values (:'b', :'n', nullif(:'sub', '')::uuid, jsonb_build_object('mimetype', :'type', 'size', :'size'::bigint)) returning id;`,
+      Object.assign({ b: m[1], n: m[2], type, size: String(raw.length) }, vars));
+    if (!r.ok) return r.code === '42501' ? storageError(res, 403, 'Unauthorized', 'new row violates row-level security policy') : r.code === '23505' ? storageError(res, 409, 'Duplicate', 'The resource already exists') : pgError(res, r);
+    mkdirSync(STORE, { recursive: true });
+    writeFileSync(fileOf(m[1], m[2]), raw);
+    return send(res, 200, { Key: m[1] + '/' + m[2], Id: r.out.trim() });
+  }
+
+  /* remove */
+  if (req.method === 'DELETE' && (m = /^object\/([^/]+)$/.exec(path))) {
+    const r = await psql(`${AS_USER}with gone as (delete from storage.objects o where o.bucket_id = :'b' and o.name in (select jsonb_array_elements_text(:'names'::jsonb)) returning o.name)
+        select coalesce(json_agg(json_build_object('name', name, 'bucket_id', :'b')), '[]') from gone;`, Object.assign({ b: m[1], names: JSON.stringify(json().prefixes || []) }, vars));
+    if (!r.ok) return pgError(res, r);
+    for (const o of JSON.parse(r.out || '[]')) rmSync(fileOf(m[1], o.name), { force: true });
+    return send(res, 200, r.out, { 'content-type': 'application/json; charset=utf-8' });
+  }
+  return send(res, 404, { code: 'dev_backend', message: 'not emulated: ' + req.method + ' /storage/v1/' + path });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost'), path = url.pathname;
     if (req.method === 'OPTIONS') return send(res, 204, null);
+    if (path.startsWith('/storage/v1/')) return await storage(req, res, url);
     const body = ['POST', 'PATCH'].includes(req.method) ? await readBody(req) : '';
     const who = claims(req), vars = { sub: who ? who.sub : '', role: who ? 'authenticated' : 'anon' };
 

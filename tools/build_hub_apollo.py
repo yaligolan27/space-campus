@@ -875,7 +875,8 @@ def build_pack(entry, built):
         "srcNote": "מקורות להעמקה, מתוך הפרק",
         "kc": kcs, "facts": {}, "sources": sources, "terms": terms, "sections": sections, "lessons": lessons, "cards": cards,
         "exercises": [], "problems": problems, "test": test, "explain": [], "sims": [], "videos": videos,
-        "media": {"podcast": media["podcast"], "slides": media["slides"]},
+        # key: which rows of campus.course_media belong to this pack (what an admin uploads on /admin/media.html)
+        "media": {"podcast": media["podcast"], "slides": media["slides"], "key": {"course": "apollo", "chapter": data["meta"]["id"]}},
     }
     stats = {"lessons": len(lessons), "sections": len(sections), "checks": sum(1 for s in sections if "check" in s), "sims": len(all_sims),
              "problems": len(problems), "test": len(test), "cards": len(cards), "videos": len(videos),

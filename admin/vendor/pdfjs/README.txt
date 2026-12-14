@@ -1,0 +1,1 @@
+pdfjs-dist 4.10.38 (Mozilla, Apache-2.0), from the npm package, files build/pdf.min.mjs and build/pdf.worker.min.mjs, unchanged. Used only on admin/media.html, to turn the pages of an uploaded slide deck (PDF) into pictures in the admin's browser.
