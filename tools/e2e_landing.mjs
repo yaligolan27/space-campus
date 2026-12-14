@@ -161,8 +161,13 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   await v.ctx.close();
 
   const f = await open({ auth: { mode: 'fail', note: null } });
-  await Promise.all([f.page.waitForURL(WANT, { timeout: 5000 }).catch(() => {}), f.page.click('.signup .btn.white')]);
-  check('way in: when the sign-in cannot start, the plain link takes over', f.page.url() === WANT, f.page.url());
+  const asks = [];                                            /* the account page tidies ?next= out of the address, so look at what was asked for */
+  f.page.on('request', (r) => { if (r.isNavigationRequest()) asks.push(r.url()); });
+  await Promise.all([f.page.waitForURL(/\/account\//, { timeout: 5000 }).catch(() => {}), f.page.click('.signup .btn.white')]);
+  await f.page.waitForLoadState('networkidle');
+  check('way in: when the sign-in cannot start, the plain link takes over', asks.includes(WANT), asks.join(' ') || f.page.url());
+  const kept = await f.page.evaluate(() => { try { return (JSON.parse(sessionStorage.getItem('campus-next') || 'null') || {}).to; } catch (e) { return null; } });
+  check('way in: the account page remembers to continue to the campus', kept === '/', String(kept));
   await f.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
