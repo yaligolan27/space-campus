@@ -59,7 +59,7 @@ def assemble(chapter: Path) -> dict:
     quizzes = data.setdefault("quizzes", {})
     exam = data.setdefault("exam", {})
     review = data.setdefault("review", {})
-    exam.setdefault("title", "מבחן מסכם")
+    exam.setdefault("title", "מבחן תרגול מסכם")
     exam.setdefault("count", 20)
     exam.setdefault("minutes", 30)
     exam.setdefault("pass", 0.7)
@@ -82,7 +82,7 @@ def assemble(chapter: Path) -> dict:
     exam["pool"], review["items"] = pool, items
     topics = {n.get("id"): n.get("title") for n in data.get("map", {}).get("children", [])}
     for z, quiz in quizzes.items():
-        quiz.setdefault("title", "מבחן נושא: " + topics.get(quiz.get("topic"), z))
+        quiz.setdefault("title", "מבחן תרגול: " + topics.get(quiz.get("topic"), z))
     (chapter / "chapter.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return data
 
