@@ -121,7 +121,7 @@ console.log('2. the address');
     [PAGES.me + '?ui=other', null, PAGES.me + '?ui=other'],
     [PAGES.me + '?menu=new', null, PAGES.me + '?menu=new'],
   ]) {
-    const v = await open(path);
+    const v = await open(path, { session: path.startsWith(PAGES.practice) ? { 'campus-ui-hub': '1' } : {} });   /* in the new design the practice page opens the new screen (e2e_maslul part 10c) */
     const s = await state(v.page);
     check(path + ': design ' + design, s.kept === design && s.ui === (design === 'new' ? 'new' : null), JSON.stringify(s));
     check(path + ': the address is left as ' + clean, s.url === clean, s.url);
@@ -134,7 +134,7 @@ console.log('2. the address');
 console.log('3. the switch');
 for (const width of [1440, 390]) {
   const name = width > 760 ? 'computer' : 'phone';
-  const v = await open(PAGES.course + '?ui=new', { width });
+  const v = await open(PAGES.course + '?ui=new', { width, session: { 'campus-ui-hub': '1' } });   /* the practice page below stays itself in the new design */
   let s = await state(v.page);
   check(name + ': opened in the new design, the switch marks it', s.ui === 'new' && s.on.join() === 'חדש', JSON.stringify(s));
   const box = await v.page.evaluate(() => { const r = document.querySelector('.uisw').getBoundingClientRect(), b = [...document.querySelectorAll('.uisw button')].map((e) => e.getBoundingClientRect().height);
@@ -219,7 +219,7 @@ for (const theme of ['dark', 'light']) {
       const id = `${name} ${width} ${theme}`;
       /* the system's home, schedule and attendance have their own screens in the new design (/maslul/#/sys, tools/e2e_maslul.mjs);
          campus-ui-hub keeps these pages in the new colours for the checks of their skin */
-      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: ['system', 'schedule', 'checkin'].includes(name) ? { 'campus-ui-hub': '1' } : {} });
+      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: ['system', 'schedule', 'checkin', 'practice'].includes(name) ? { 'campus-ui-hub': '1' } : {} });
       await v.page.evaluate(() => document.fonts.ready);
       const r = await v.page.evaluate(() => {
         const paint = getComputedStyle(document.body, '::before').backgroundColor, cs = getComputedStyle(document.body);
