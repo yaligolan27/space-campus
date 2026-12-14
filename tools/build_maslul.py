@@ -9,7 +9,16 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
 
 A lesson itself is read from its pack (hub/packs/apollo/apNN.json) when it is opened.
 
-Usage: python3 tools/build_maslul.py --packs dist/hub/packs --out dist/maslul    (tools/build_web.sh runs it)
+The in-person system of Apollo has its own daily practice (the ladder of campus/review.js: an idea returns after 3, 7,
+14 and 30 days, the question deepens at each station). Its questions are the review items of the chapter pages
+(<site>/apollo/course-data.js, 2 MB), so this also writes them in a short form, one file per chapter, plus an index:
+
+  <out>/data/apollo-review.json        chapters {id, n, title, topics} and every idea: [chapter, topic, chapters with items]
+  <out>/data/apollo-review/<id>.json   the review items of one chapter, read only when an idea of it is open
+
+Ids are the chapter pages' own (apollo-01/q-r-...), so a session saved on one design is resumed on the other.
+
+Usage: python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul    (tools/build_web.sh runs it)
 """
 import argparse
 import html
@@ -67,9 +76,68 @@ def course(packs: Path, cid: str):
     return outline, cards
 
 
+LTR = re.compile(r"<span class=['\"]ltr['\"]>(.*?)</span>", re.S)
+
+
+def text(s) -> str:
+    """The text of a field of the chapter pages: a formula marked ltr becomes a left-to-right isolate, other tags are dropped."""
+    s = LTR.sub(lambda m: "\u2066" + m.group(1) + "\u2069", s or "")
+    return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+
+
+KINDS = {"mcq": "m", "numeric": "n", "open": "o"}
+
+
+def review(site: Path, cid: str):
+    """The review items of the chapter pages, as campus/review.js indexes them (only items with ideas; an idea belongs
+    to the chapter where it first leads an item)."""
+    t = (site / cid / "course-data.js").read_text(encoding="utf-8")
+    data = json.loads(t[t.index("{"): t.rindex("}") + 1])
+    chapters, atoms, per = [], {}, {}
+    for c in data["chapters"]:
+        if not c.get("built"):
+            continue
+        ci = len(chapters)
+        chapters.append({"id": c["id"], "n": c["n"], "title": c["title"], "topics": {x["id"]: x["title"] for x in c.get("topics", [])}})
+        items = per.setdefault(c["id"], [])
+        for qid in (c.get("review") or {}).get("items") or []:
+            q = (c.get("questions") or {}).get(qid)
+            if not q or not q.get("atoms") or q.get("type") not in KINDS:
+                continue
+            it = {"id": c["id"] + "/" + qid, "s": (q.get("review") or {}).get("stage") or 1, "a": q["atoms"], "t": q.get("topic"),
+                  "k": KINDS[q["type"]], "q": text(q.get("prompt"))}
+            if q["type"] == "mcq":
+                it["o"] = [[text(o.get("text")), 1 if o.get("correct") else 0, text(o.get("why"))] for o in q.get("options") or []]
+                if sum(o[1] for o in it["o"]) != 1:
+                    raise SystemExit(f"review item {it['id']}: needs exactly one right option")
+            elif q["type"] == "numeric":
+                it["n"] = q["answer"]
+                if q.get("tolerance") is not None:
+                    it["tol"] = q["tolerance"]
+                if q.get("unit"):
+                    it["u"] = text(q["unit"])
+            else:
+                it["m"] = text(q.get("model"))
+                if q.get("selfCheck"):
+                    it["sc"] = [text(x) for x in q["selfCheck"]]
+            if q.get("explanation"):
+                it["x"] = text(q["explanation"])
+            items.append(it)
+            for i, a in enumerate(q["atoms"]):
+                if i == 0 and a not in atoms:
+                    atoms[a] = [ci, q.get("topic"), []]
+    for c in chapters:                                              # where the items of each idea are (usually its own chapter)
+        for it in per[c["id"]]:
+            for a in it["a"]:
+                if a in atoms and chapters.index(c) not in atoms[a][2]:
+                    atoms[a][2].append(chapters.index(c))
+    return {"course": cid, "chapters": chapters, "atoms": atoms}, per
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--packs", default="dist/hub/packs")
+    ap.add_argument("--site", default="dist")
     ap.add_argument("--out", default="dist/maslul")
     a = ap.parse_args()
     out = Path(a.out) / "data"
@@ -79,6 +147,12 @@ def main():
     (out / "apollo-cards.json").write_text(json.dumps({"course": "apollo", "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n = sum(len(ch["lessons"]) for ch in c["chapters"])
     print(f"maslul: apollo, {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
+    idx, per = review(Path(a.site), "apollo")
+    (out / "apollo-review").mkdir(exist_ok=True)
+    (out / "apollo-review.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for cid, items in per.items():
+        (out / "apollo-review" / f"{cid}.json").write_text(json.dumps({"chapter": cid, "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"maslul: apollo in-person practice, {len(idx['atoms'])} ideas, {sum(len(v) for v in per.values())} review items in {len(per)} chapters")
 
 if __name__ == "__main__":
     main()

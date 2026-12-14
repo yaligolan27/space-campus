@@ -13,6 +13,9 @@
                               practice, one "continue", and the rest of the system
      #/sys/course, #/sys/lesson/<chapter>/<L>, #/sys/exam/<chapter>   the same screens, on the record of the in-person
                               system (the keys its chapter pages keep), so its commanders see the progress
+     #/sys/schedule, #/sys/checkin   the course calendar and the trainee's attendance
+     #/sys/practice           the course's own daily practice (the ladder of 3, 7, 14, 30 days); /go runs today's
+                              session, /ch/<apollo-NN> extra practice of one chapter
    Content: data/<course>.json and data/<course>-cards.json (tools/build_maslul.py), and the campus pack of a chapter
    (hub/packs/<course>/<chapter>.json) when a lesson opens.
    Progress: the same record the current campus keeps (localStorage etz7-state:solo, hub/app.js store: topics, cards with
@@ -32,9 +35,9 @@
   function flush() { CLEAN.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
   /* the two spaces of the same screens: the campus of the digital courses, and the system of the in-person course, with
      its own record, its own daily practice, the schedule and the attendance. Until their screens move here, the system's
-     schedule, attendance, daily practice, personal area and Riki open its current pages. */
+     personal area, Riki and the commanders' system open its current pages. */
   var SYS_LINKS = { schedule: '#/sys/schedule', checkin: '#/sys/checkin', me: '../apollo/me/index.html',
-    riki: '../apollo/riki/index.html', staff: '../apollo-system/staff/index.html', practice: '../apollo/practice/index.html' };
+    riki: '../apollo/riki/index.html', staff: '../apollo-system/staff/index.html', practice: '#/sys/practice' };
   var DIG = { sys: false, home: '#/', course: '#/course/', lesson: '#/lesson/', exam: '#/exam/', practice: '#/practice' };
   var SYS = { sys: true, home: '#/sys', course: '#/sys/course', lesson: '#/sys/lesson/', exam: '#/sys/exam/', practice: SYS_LINKS.practice };
   var SP = DIG;
@@ -76,6 +79,9 @@
   IC.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>';
   IC.users = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 20a6.5 6.5 0 0 0-3-5.5"/>';
   IC.arrow = '<path d="M19 12H5M11 6l-6 6 6 6"/>';
+  IC.snow = '<path d="M12 2.5v19M3.8 7.3l16.4 9.4M3.8 16.7l16.4-9.4"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/>';
+  IC.bell = '<path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15 6 8.5"/><path d="M10.3 20.5a1.9 1.9 0 0 0 3.4 0"/>';
+  IC.play = '<path d="M7.5 4.8v14.4L19 12z" fill="currentColor"/>';
   IC.trophy = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>';
   function ic(n, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
@@ -256,16 +262,7 @@
   /* the streak of the in-person system: a day counts after the day's full practice session; Friday and Saturday never
      break it; a missed weekday uses a freeze (one to start, one more per 7 counted days, at most 2). As campus/review.js. */
   function rest(d) { return ((d + 4) % 7 + 7) % 7 >= 5; }
-  function sysStreak() {
-    var days = (ls(SK + 'srs') || {}).days || {}, t = sysDay(), keys = Object.keys(days).map(Number).sort(function (a, b) { return a - b; });
-    if (!keys.length) return 0;
-    var run = 0, earned = 0, fr = 1;
-    for (var d = keys[0]; d < t; d++) {
-      if (days[d]) { run++; earned++; if (earned % 7 === 0) fr = Math.min(2, fr + 1); }
-      else if (!rest(d)) { if (fr > 0) fr--; else run = 0; }
-    }
-    return days[t] ? run + 1 : run;
-  }
+  function sysStreak() { return rvStreak(srs()).n; }
   function daysWord(n) { return n === 1 ? 'יום אחד' : n + ' ימים'; }
   function streakPill(s, short) {
     var n = streak(s);
@@ -562,7 +559,7 @@
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
   function shuffled(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; } return o; }
   function numOf(v) { var x = parseFloat(String(v || '').replace(/[,\s׳']/g, '').replace(/[^\d.eE+-]/g, '')); return isFinite(x) ? x : NaN; }
-  /* q: {type mcq|num, q, options, ok, why[], a, explain, answer, tol, unit}. Draws into host; done(ok, how) after the check */
+  /* q: {type mcq|num, q, options, ok, why[], a, explain, answer, tol (a share of it) or abs (a distance), unit}. Draws into host */
   function Question(q, opts) {
     var self = { q: q, picked: null, order: q.type === 'mcq' ? (opts && opts.keep ? q.options.map(function (x, i) { return i; }) : shuffled(q.options.length)) : null, checked: false, ok: null };
     self.html = function () {
@@ -593,7 +590,7 @@
       self.checked = true;
       if (reveal) self.ok = false;
       else if (q.type === 'mcq') self.ok = self.picked === q.ok;
-      else { var x = numOf(self.picked), a = numOf(q.answer); self.ok = isFinite(x) && Math.abs(x - a) <= Math.max(Math.abs(a) * (q.tol || 0.01), 1e-9); }
+      else { var x = numOf(self.picked), a = numOf(q.answer), tl = q.abs != null ? q.abs : Math.max(Math.abs(a) * (q.tol || 0.01), 1e-9); self.ok = isFinite(x) && Math.abs(x - a) <= tl + 1e-12; }
       if (self.host) {
         [].forEach.call(self.host.querySelectorAll('[data-opt]'), function (b) {
           var oi = +b.getAttribute('data-opt'); b.disabled = true;
@@ -1582,6 +1579,497 @@
     else if (location.hash === '#/sys/schedule') schedLoad(true);
   });
 
+  /* ---------- the daily practice of the in-person system (#/sys/practice) ----------
+     Ported from the practice page (campus/practice.js) and its engine (campus/review.js), the method the user approved
+     on 2026-12-08: an idea (atom) opens the day its topic's quiz is passed and returns after 3, 7, 14 and 30 days, then 90
+     and 180; the question deepens at each station (1 recall then choose, 2 application, 3 explanation in words, 4 transfer).
+     One mixed session a day of about 12 questions (up to 20 when much waits), at most 2 explanations. After a right answer:
+     knew / hesitated / guessed; a guess never promotes, a miss brings the idea back tomorrow, two misses drop it a station,
+     and a missed question returns once at the end. A day counts in the streak after the whole session; Friday and
+     Saturday never break it; freezes as on the old page. Extra practice of one chapter never moves the schedule.
+     The record is the old page's (campus:course:apollo:srs, :sessNow, :streak, :act, :time), so a session started on one
+     design is resumed on the other, and the commanders see the same. The questions are the chapter pages' review items
+     (data/apollo-review*.json, tools/build_maslul.py), read per chapter, only for the ideas that are open. [Apollo adaptation] */
+  var RV = { I: null, idx: null, ch: {}, items: [], BY_ATOM: {}, BY_ID: {} };
+  var STATIONS = [3, 7, 14, 30, 90, 180], RV_TARGET = 12, RV_CAP = 20, RV_OPEN = 2;
+  var RKIND = { 1: 'נזכרים ובוחרים', 2: 'יישום', 3: 'הסבר במילים', 4: 'חיבור בין רעיונות' };
+  var RDAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  function getJson(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function rvIndex() {
+    if (!RV.idx) { RV.idx = getJson('data/apollo-review.json').then(function (d) { RV.I = d; return d; }); RV.idx.catch(function () { RV.idx = null; }); }
+    return RV.idx;
+  }
+  function rvChapter(ci) {                         /* the items of one chapter; the index of all items is rebuilt in chapter order */
+    var c = RV.I.chapters[ci];
+    if (!RV.ch[c.id]) {
+      RV.ch[c.id] = getJson('data/apollo-review/' + c.id + '.json').then(function (d) {
+        d.items.forEach(function (it) { it.c = ci; });
+        RV.items[ci] = d.items; RV.BY_ATOM = {}; RV.BY_ID = {};
+        RV.items.forEach(function (list) { (list || []).forEach(function (it) { RV.BY_ID[it.id] = it; it.a.forEach(function (a) { (RV.BY_ATOM[a] = RV.BY_ATOM[a] || []).push(it); }); }); });
+      });
+      RV.ch[c.id].catch(function () { delete RV.ch[c.id]; });
+    }
+    return RV.ch[c.id];
+  }
+  function rvWd(d) { return ((d + 4) % 7 + 7) % 7; }          /* 0 = Sunday; day 0 (1 Jan 1970) was a Thursday */
+  function srs() { var s = ls(SK + 'srs'); if (!s || s.v !== 1) s = { v: 1, atoms: {}, days: {}, log: [] }; s.atoms = s.atoms || {}; s.days = s.days || {}; s.log = s.log || []; return s; }
+  function srsSave(s) { put(SK + 'srs', s); }
+  /* topics whose quiz was passed open their ideas; the day is recorded the first time it is seen */
+  function rvSync(s) {
+    var t = sysDay(), I = RV.I, done = {}, changed = false;
+    Object.keys(I.atoms).forEach(function (a) {
+      if (s.atoms[a]) return;
+      var A = I.atoms[a], cid = I.chapters[A[0]].id, dn = done[cid] || (done[cid] = ls('campus:' + cid + ':done') || {});
+      if (!dn[A[1]]) return;
+      s.atoms[a] = { lvl: 0, learned: t, due: t + STATIONS[0], last: t, fails: 0, seen: 0 }; changed = true;
+    });
+    if (changed) srsSave(s);
+    return s;
+  }
+  /* everything a screen of the practice needs: the index, the record, and the items of every open idea (and of a saved session) */
+  function rvReady(extraCi) {
+    return rvIndex().then(function () {
+      var s = rvSync(srs()), need = {}, sv = ls(SK + 'sessNow');
+      Object.keys(s.atoms).forEach(function (a) { var A = RV.I.atoms[a]; if (A) A[2].forEach(function (ci) { need[ci] = 1; }); });
+      if (sv && sv.day === sysDay()) (sv.q || []).concat(sv.again || []).forEach(function (x) {
+        var cid = String(x.id || '').split('/')[0]; RV.I.chapters.forEach(function (c, ci) { if (c.id === cid) need[ci] = 1; });
+      });
+      if (extraCi != null) need[extraCi] = 1;
+      return Promise.all(Object.keys(need).map(function (ci) { return rvChapter(+ci); })).then(function () { return s; });
+    });
+  }
+  function rvStreak(s) {
+    var t = sysDay(), keys = Object.keys(s.days).map(Number).sort(function (a, b) { return a - b; });
+    var out = { n: 0, best: 0, freezes: 1, today: !!s.days[t], t: t, frozen: {} };
+    if (!keys.length) return out;
+    var run = 0, earned = 0;
+    for (var d = keys[0]; d < t; d++) {
+      if (s.days[d]) { run++; earned++; if (earned % 7 === 0) out.freezes = Math.min(2, out.freezes + 1); }
+      else if (!rest(d)) { if (out.freezes > 0) { out.freezes--; out.frozen[d] = 1; } else run = 0; }
+      out.best = Math.max(out.best, run);
+    }
+    if (s.days[t]) run++;
+    out.n = run; out.best = Math.max(out.best, run);
+    return out;
+  }
+  function recall(st, t) { var half = [4, 8, 16, 32, 90, 200, 400][Math.min(st.lvl, 6)]; return Math.pow(0.5, Math.max(0, t - st.last) / half); }
+  function rvInfo(ci, s) {                         /* one chapter: its ideas, how many are open, due, the next day, memory strength, stations */
+    var t = sysDay(), ids = Object.keys(RV.I.atoms).filter(function (a) { return RV.I.atoms[a][0] === ci; }), on = ids.filter(function (a) { return s.atoms[a]; });
+    if (!on.length) return { total: ids.length, open: 0 };
+    var lv = on.map(function (a) { return s.atoms[a].lvl; }), minL = Math.min.apply(null, lv);
+    return { total: ids.length, open: on.length, minLvl: on.length === ids.length ? minL : 0, due: on.filter(function (a) { return s.atoms[a].due <= t; }).length,
+      next: Math.min.apply(null, on.map(function (a) { return s.atoms[a].due; })), strength: on.reduce(function (x, a) { return x + recall(s.atoms[a], t); }, 0) / on.length,
+      perStation: [1, 2, 3, 4].map(function (n) { return on.filter(function (a) { return s.atoms[a].lvl >= n; }).length; }) };
+  }
+  function mix(a) { return shuffled(a.length).map(function (i) { return a[i]; }); }
+  function rvPick(a, want, used, openLeft) {
+    var list = (RV.BY_ATOM[a] || []).filter(function (it) { return !used[it.id] && (it.k !== 'o' || openLeft > 0); });
+    if (!list.length) return null;
+    var exact = list.filter(function (it) { return it.s === want; });
+    if (exact.length) return mix(exact)[0];
+    list.sort(function (x, y) { return Math.abs(x.s - want) - Math.abs(y.s - want) || (y.s <= want) - (x.s <= want); });
+    return list[0];
+  }
+  function rvOrder(entries) {                      /* two easy items first, explanations spread out, a two-idea item last */
+    entries = mix(entries).sort(function (x, y) { return x.it.s - y.it.s; });
+    var head = entries.slice(0, 2), tail = mix(entries.slice(2));
+    for (var k = 0; k < tail.length; k++) if (tail[k].it.a.length > 1) { tail.push(tail.splice(k, 1)[0]); break; }
+    return head.concat(tail);
+  }
+  function rvDes(list) { return (list || []).map(function (x) { return RV.BY_ID[x.id] ? { it: RV.BY_ID[x.id], atom: x.a, kind: x.k } : null; }).filter(Boolean); }
+  function rvSaved() {
+    var v = ls(SK + 'sessNow');
+    if (!v || v.day !== sysDay()) return null;
+    var q = rvDes(v.q), again = rvDes(v.again);
+    if (!q.length && !again.length) return null;
+    return { day: v.day, entries: q, due: v.due || 0, fill: v.fill || 0, resume: { again: again, total: v.total, idx: v.idx, res: v.res, up: v.up } };
+  }
+  function rvBuild(s) {
+    var sv = rvSaved(); if (sv) return sv;
+    var t = sysDay(), learned = Object.keys(s.atoms).filter(function (a) { return RV.I.atoms[a]; });
+    if (!learned.length) return null;
+    var due = learned.filter(function (a) { return s.atoms[a].due <= t; }).sort(function (x, y) { return s.atoms[x].due - s.atoms[y].due; });
+    var take = due.length <= RV_CAP ? due : due.slice(0, RV_TARGET + 4), used = {}, open = RV_OPEN, entries = [];
+    take.forEach(function (a) {
+      var it = rvPick(a, Math.min(4, s.atoms[a].lvl + 1), used, open); if (!it) return;
+      used[it.id] = 1; if (it.k === 'o') open--;
+      entries.push({ it: it, atom: a, kind: 'due' });
+    });
+    if (entries.length < RV_TARGET) {               /* fill with the weakest learned ideas: practice that never promotes */
+      var rest2 = learned.filter(function (a) { return due.indexOf(a) < 0; }).sort(function (x, y) { return recall(s.atoms[x], t) - recall(s.atoms[y], t); });
+      for (var i = 0; i < rest2.length && entries.length < RV_TARGET; i++) {
+        var it2 = rvPick(rest2[i], Math.max(1, s.atoms[rest2[i]].lvl), used, open); if (!it2) continue;
+        used[it2.id] = 1; if (it2.k === 'o') open--;
+        entries.push({ it: it2, atom: rest2[i], kind: 'fill' });
+      }
+    }
+    return { day: t, entries: rvOrder(entries), due: due.length, fill: entries.filter(function (e) { return e.kind === 'fill'; }).length };
+  }
+  function rvExtra(s, ci, n) {                     /* extra practice of one chapter: its weakest ideas first, about 10 questions */
+    var t = sysDay(), want = n || 10, used = {}, open = 1, entries = [];
+    var ids = Object.keys(s.atoms).filter(function (a) { return RV.I.atoms[a] && RV.I.atoms[a][0] === ci; }).sort(function (x, y) { return recall(s.atoms[x], t) - recall(s.atoms[y], t); });
+    if (!ids.length) return null;
+    for (var round = 0; round < 3 && entries.length < want; round++) {
+      ids.forEach(function (a) {
+        if (entries.length >= want) return;
+        var it = rvPick(a, Math.max(1, Math.min(4, s.atoms[a].lvl + round)), used, open); if (!it) return;
+        used[it.id] = 1; if (it.k === 'o') open--;
+        entries.push({ it: it, atom: a, kind: 'fill' });
+      });
+    }
+    return entries.length ? { day: t, entries: rvOrder(entries), due: 0, fill: entries.length, extra: ci } : null;
+  }
+  function rvSched(st, t, hesitated) {             /* st.lvl is the station just passed (1..6) */
+    if (st.lvl >= STATIONS.length) { st.due = t + 180; return; }
+    var gap = STATIONS[st.lvl] - STATIONS[st.lvl - 1];
+    st.due = hesitated ? t + Math.ceil(gap / 2) : Math.max(st.learned + STATIONS[st.lvl], t + Math.ceil(gap * 0.6));
+  }
+  function rvApply(s, e, out, t) {
+    (e.it.a.length > 1 && e.kind === 'due' ? e.it.a : [e.atom]).forEach(function (a) {
+      var st = s.atoms[a]; if (!st) return;
+      st.seen++; st.last = t;
+      if (out === 'knew' || out === 'hes') {
+        st.fails = 0;
+        if (e.kind === 'due' && st.due <= t) { st.lvl++; rvSched(st, t, out === 'hes'); }
+      } else {
+        st.fails++; if (st.fails >= 2) { st.lvl = Math.max(0, st.lvl - 1); st.fails = 0; }
+        st.due = t + 1;
+      }
+    });
+  }
+  function rvAct(pts, xp) { var a = ls(SK + 'act') || { days: {}, xp: 0 }, d = sysDay(); a.days = a.days || {}; a.days[d] = (+a.days[d] || 0) + pts; a.xp = (+a.xp || 0) + (xp || 0); put(SK + 'act', a); }
+  function rvTime(sec) {                           /* time in a session, counted as the chapter pages count it (bucket "review") */
+    if (!(sec > 0)) return;
+    var tm = ls(SK + 'time') || {}, d = sysDay(); tm.days = tm.days || {}; tm.by = tm.by || {};
+    tm.days[d] = (+tm.days[d] || 0) + sec; tm.by.review = (+tm.by.review || 0) + sec; put(SK + 'time', tm);
+  }
+  function inDays(n) { return n <= 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'בעוד יומיים' : 'בעוד ' + n + ' ימים'; }
+  function agoDays(n) { return n <= 0 ? 'היום' : n === 1 ? 'אתמול' : n === 2 ? 'שלשום' : 'לפני ' + n + ' ימים'; }
+  function nDays(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }
+  function rvMin(n) { return Math.max(3, Math.round(n * 0.45)); }
+  function lessonOfTopic(ci, tk) {                 /* the lesson of a topic in the new screens: chapter apollo-NN, topic tK -> apNN/LK */
+    var ch = chapter('ap' + RV.I.chapters[ci].id.slice(-2)), k = +String(tk || '').slice(1);
+    return ch && ch.lessons[k - 1] ? '#/sys/lesson/' + ch.id + '/' + ch.lessons[k - 1].id : '#/sys/course';
+  }
+
+  /* ---- the screen: today's session, the streak, what waits, memory per chapter, recent sessions, a reminder, the method ---- */
+  function rvShell(body) {
+    var s = state(), pr = practice(s);
+    APP.innerHTML = sbar(SYS.practice, s) + '<main class="wrap rv" id="main"><div class="hello"><h1>התרגול היומי</h1><p>כמה דקות ביום של שליפה מהזיכרון, כדי שמה שלמדת יישאר גם בעוד חודש.</p></div>' + body + '</main>' + tabbar(SYS.practice, pr);
+  }
+  function rvMission(s, st, sess, t) {
+    var learned = Object.keys(s.atoms).length, n0;
+    if (sess && sess.resume) {
+      var left = sess.entries.length + sess.resume.again.length;
+      return '<section class="rv-go" aria-label="המפגש של היום"><span class="rv-eb">מפגש באמצע</span><h2>נשארו <b class="num">' + left + '</b> ' + (left === 1 ? 'שאלה' : 'שאלות') + '</h2>' +
+        '<p>' + (sess.resume.idx ? esc(sess.resume.idx + ' מתוך ' + sess.resume.total + ' כבר נענו, והתשובות נשמרו. ') : '') + 'רק מפגש שלם נספר ברצף.</p>' +
+        '<a class="btn sun" href="#/sys/practice/go">' + ic('play') + 'להמשיך</a></section>';
+    }
+    if (!learned) {
+      n0 = nowStep(state());
+      return '<section class="rv-go start" aria-label="המפגש של היום"><span class="rv-eb">נקודת ההתחלה</span><h2>התרגול מתחיל אחרי השיעור הראשון</h2>' +
+        '<p>בסוף כל שיעור יש בדיקה קצרה. מהיום שעוברים אותה, הרעיונות של השיעור נכנסים לכאן וחוזרים אחרי 3, 7, 14 ו-30 ימים. כל יום מחכה כאן מפגש אחד של כ-' + RV_TARGET + ' שאלות, כחמש דקות.</p>' +
+        (n0.L ? '<a class="btn pri" href="' + lessonHref(n0.ch, n0.L) + '">' + (anyStarted(state()) ? 'ממשיכים בשיעור' : 'לשיעור הראשון') + '</a>' : '') + '</section>';
+    }
+    if (st.today) {
+      var tomorrow = Object.keys(s.atoms).filter(function (a) { return s.atoms[a].due <= t + 1; }).length;
+      return '<section class="rv-go done" aria-label="המפגש של היום"><span class="rv-eb ok">' + ic('check') + 'הושלם</span><h2>המפגש של היום מאחורייך</h2>' +
+        '<p>' + esc('הרצף עומד על ' + nDays(st.n) + '. ' + (tomorrow ? 'מחר ' + (tomorrow === 1 ? 'מחכה רעיון אחד' : 'מחכים ' + tomorrow + ' רעיונות') + ' לחזרה.' : 'מחר המפגש יחזק את הרעיונות החלשים ביותר.') + ' אפשר גם לתרגל פרק מסוים, בזיכרון לפי פרק.') + '</p>' +
+        '<a class="btn ghost" href="#/sys/practice/go">עוד סבב, בשביל הכיף</a></section>';
+    }
+    var n = sess ? sess.entries.length : 0, isRest = rest(t), dueN = sess ? sess.entries.filter(function (e) { return e.kind === 'due'; }).length : 0, fillN = n - dueN;
+    var chips = (dueN ? '<span class="chip sun" title="רעיונות שהגיע זמן החזרה שלהם"><b class="num">' + dueN + '</b> חזרות בזמן</span>' : '') +
+      (fillN ? '<span class="chip pri" title="רעיונות חלשים שמשלימים את המפגש. לא משנים את לוח החזרות."><b class="num">' + fillN + '</b> חיזוק</span>' : '') +
+      (sess && sess.due > dueN ? '<span class="chip coral" title="יותר מדי חזרות ליום אחד: השאר עוברות למחר"><b class="num">' + (sess.due - dueN) + '</b> יחכו למחר</span>' : '');
+    return '<section class="rv-go' + (isRest ? ' rest' : '') + '" aria-label="המפגש של היום"><span class="rv-eb">' + (isRest ? 'יום מנוחה' : 'המשימה של היום') + '</span>' +
+      '<h2><b class="num">' + n + '</b> שאלות · כ-<b class="num">' + rvMin(n) + '</b> דקות</h2>' + (chips ? '<div class="rv-chips">' + chips + '</div>' : '') +
+      '<p>' + (isRest ? 'שישי ושבת לא שוברים את הרצף. אפשר לתרגל בכל זאת, וזה ייספר.' : (dueN ? '' : 'אין היום רעיון שהגיע זמנו, אז המפגש מחזק את הרעיונות החלשים ביותר. ') + 'רק מפגש שלם נספר ברצף.') + '</p>' +
+      '<a class="btn sun" href="#/sys/practice/go">' + ic('play') + (isRest ? 'לתרגל בכל זאת' : 'להתחיל') + '</a></section>';
+  }
+  function rvStats(s, st, infos) {
+    var open = 0, w = 0;
+    infos.forEach(function (i) { if (i.open) { open += i.open; w += i.strength * i.open; } });
+    var ready = open ? Math.round(100 * w / open) : null;
+    return '<section class="rv-stats" aria-label="במבט אחד">' +
+      '<div class="rv-st fl"><b class="num">' + ic('flame') + st.n + '</b><span>' + (st.n === 1 ? 'יום ברצף' : 'ימים ברצף') + '</span><small>שיא ' + st.best + '</small></div>' +
+      '<div class="rv-st" title="הערכה של כמה מהרעיונות שנכנסו לחזרות אפשר לשלוף היום מהזיכרון. יורדת עם הזמן ועולה אחרי כל חזרה."><b class="num">' + (ready == null ? '–' : ready + '%') + '</b><span>כשירות</span><small>זמין לשליפה היום</small></div>' +
+      '<div class="rv-st"><b class="num">' + open + '<small> מתוך ' + Object.keys(RV.I.atoms).length + '</small></b><span>רעיונות בחזרות</span><small>נכנסים אחרי בדיקת שיעור</small></div></section>';
+  }
+  function rvWeeks(s, st, t) {
+    var keys = Object.keys(s.days).map(Number), first = keys.length ? Math.min.apply(null, keys) : null, w0 = t - rvWd(t);
+    function strip(start, label) {
+      var out = '';
+      for (var i = 0; i < 7; i++) {
+        var d = start + i, k;
+        if (s.days[d]) k = 'done'; else if (d > t) k = 'fut'; else if (d === t) k = 'today'; else if (first == null || d < first) k = 'pre';
+        else if (st.frozen[d]) k = 'freeze'; else if (rest(d)) k = 'rest'; else k = 'miss';
+        var name = { done: 'תרגול', freeze: 'הקפאה שמרה על הרצף', miss: 'פספוס', rest: 'מנוחה', today: 'היום', fut: '', pre: '' }[k];
+        out += '<span class="rv-d ' + k + (d === t ? ' now' : '') + '" role="listitem" aria-label="' + esc('יום ' + RDAYS[i] + (name ? ': ' + name : '')) + '" title="' + esc(name) + '"><small>' + RDAYS[i] + '</small><i>' +
+          (k === 'done' ? ic('check') : k === 'freeze' ? ic('snow') : k === 'miss' ? ic('x') : '') + '</i></span>';
+      }
+      return '<div class="rv-wrow"><span class="rv-wl">' + label + '</span><div class="rv-wk" role="list" aria-label="' + label + '">' + out + '</div></div>';
+    }
+    return '<section class="card"><div class="card-h"><h2>הרצף</h2><small>שישי ושבת לא שוברים רצף</small></div>' + strip(w0 - 7, 'שבוע שעבר') + strip(w0, 'השבוע') +
+      '<div class="rv-legend"><span><i class="done"></i>תרגול</span><span><i class="freeze"></i>הקפאה</span><span><i class="rest"></i>מנוחה</span><span><i class="miss"></i>פספוס</span></div>' +
+      '<div class="rv-frz"><span class="rv-frz-ic">' + [0, 1].map(function (i) { return '<i class="' + (i < st.freezes ? 'on' : '') + '">' + ic('snow') + '</i>'; }).join('') + '</span>' +
+      '<p>' + (st.freezes ? 'יש לך ' + (st.freezes === 1 ? 'הקפאה אחת' : 'שתי הקפאות') + '. ' : 'אין כרגע הקפאות. ') + 'הקפאה נשרפת לבד ביום חול שמפספסים, והרצף נשמר. מקבלים אחת על כל 7 ימי תרגול, עד שתיים.</p></div></section>';
+  }
+  function rvForecast(s, t) {
+    var days = [], mx = 1;
+    for (var i = 0; i < 10; i++) {
+      var d = t + i, n = Object.keys(s.atoms).filter(function (a) { return i === 0 ? s.atoms[a].due <= d : s.atoms[a].due === d; }).length;
+      days.push([d, n]); mx = Math.max(mx, n);
+    }
+    return '<section class="card"><div class="card-h"><h2>מה מחכה ב-10 הימים הקרובים</h2></div><div class="rv-bars" role="img" aria-label="' + esc('מספר הרעיונות לחזרה בכל אחד מעשרת הימים הקרובים: ' + days.map(function (x) { return x[1]; }).join(', ')) + '">' +
+      days.map(function (x, k) { return '<div class="rv-bar' + (k === 0 ? ' now' : '') + (rest(x[0]) ? ' we' : '') + '"><b class="num">' + (x[1] || '') + '</b><i style="height:' + Math.round(4 + 64 * x[1] / mx) + 'px"></i><span>' + (k === 0 ? 'היום' : RDAYS[rvWd(x[0])]) + '</span></div>'; }).join('') +
+      '</div><p class="rv-dim">כמה רעיונות מגיעים לחזרה בכל יום. כשיש פחות מ-' + RV_TARGET + ', המפגש מתמלא ברעיונות החלשים ביותר. כשיש הרבה, חלק עובר למחר.</p></section>';
+  }
+  function rvBoard(s, infos, t) {
+    var later = RV.I.chapters.filter(function (c, ci) { return !infos[ci].open; });
+    var rows = RV.I.chapters.map(function (c, ci) {
+      var i = infos[ci], on = i.open > 0, sub, ch = chapter('ap' + c.id.slice(-2));
+      if (!on) return '';
+      if (!on) sub = 'עוד לא בחזרות. נכנס אחרי הבדיקה של השיעור הראשון בפרק.';
+      else if (i.due) sub = (i.due === 1 ? 'רעיון אחד מחכה' : i.due + ' רעיונות מחכים') + ' לחזרה היום';
+      else sub = 'החזרה הבאה ' + inDays(i.next - t);
+      if (on && i.open < i.total) sub += ' · ' + i.open + ' מתוך ' + i.total + ' רעיונות בחזרות';
+      if (on && i.minLvl >= 4) sub += ' · שליטה';
+      var pips = [0, 1, 2, 3].map(function (j) {
+        var k = on ? i.perStation[j] : 0, full = on && i.open === i.total && k === i.total;
+        return '<i class="' + (full ? 'full' : k ? 'half' : '') + '" title="' + esc('יום ' + STATIONS[j] + (on ? ': ' + k + ' מתוך ' + i.total + ' רעיונות עברו' : '')) + '"></i>';
+      }).join('');
+      return '<li class="rv-row' + (on ? ' on' : '') + (i.due ? ' due' : '') + '"><span class="rv-num num" aria-hidden="true">' + (ch ? ic(ch.id) : c.n) + '</span>' +
+        '<span class="grow"><b>' + esc('פרק ' + c.n + ': ' + (ch ? ch.short : c.title)) + '</b><small>' + esc(sub) + '</small></span>' +
+        '<span class="rv-pips" role="img" aria-label="' + esc(on ? 'תחנות שעברו: ' + i.perStation.map(function (k, j) { return 'יום ' + STATIONS[j] + ' ' + k + ' מתוך ' + i.total; }).join(', ') : 'עוד לא בחזרות') + '">' + pips + '</span>' +
+        (on ? '<span class="rv-mem" title="חוזק הזיכרון: יורד עם הזמן ועולה אחרי חזרה"><i style="width:' + Math.round(i.strength * 100) + '%"></i></span>' +
+          '<a class="btn ghost sm" href="#/sys/practice/ch/' + c.id + '" aria-label="' + esc('תרגול נוסף של פרק ' + c.n) + '">לתרגל</a>' : '<span class="rv-mem off"></span><span class="rv-ph"></span>') + '</li>';
+    }).join('');
+    return '<section class="card"><div class="card-h"><h2>הזיכרון לפי פרק</h2><small>תחנות: יום 3 · 7 · 14 · 30</small></div><ul class="rv-rows">' + rows + '</ul>' +
+      (later.length ? '<p class="rv-later">' + ic('path') + '<span>' + esc((later.length === 1 ? 'פרק ' + later[0].n + ' ייכנס' : 'עוד ' + later.length + ' פרקים ייכנסו') + ' לכאן אחרי הבדיקה של השיעור הראשון ' + (later.length === 1 ? 'בו.' : 'בכל אחד מהם.')) + '</span></p>' : '') +
+      '<p class="rv-dim">"לתרגל" פותח כעשר שאלות על הרעיונות החלשים של הפרק, למשל לפני מבחן. זה לא מזיז את לוח החזרות ולא נספר ברצף.</p></section>';
+  }
+  function rvRecent(s, t) {
+    var log = (s.log || []).slice(0, 6);
+    if (!log.length) return '<section class="card"><div class="card-h"><h2>המפגשים האחרונים</h2></div><p class="rv-dim">כאן יופיעו המפגשים: כמה שאלות, כמה נשלפו נכון בפעם הראשונה וכמה רעיונות עלו תחנה.</p></section>';
+    return '<section class="card"><div class="card-h"><h2>המפגשים האחרונים</h2></div><ul class="rv-log">' + log.map(function (x) {
+      var pct = x.n ? Math.round(100 * x.ok / x.n) : 0;
+      return '<li><span class="rv-when">' + agoDays(t - x.d) + '</span><span class="grow"><b class="num">' + x.ok + '/' + x.n + '</b> נכון בפעם הראשונה' + (x.up ? ' · ' + (x.up === 1 ? 'רעיון אחד עלה תחנה' : x.up + ' עלו תחנה') : '') +
+        (x.x ? ' <span class="chip pri">תרגול נוסף</span>' : '') + '</span><span class="rv-pct num" style="--p:' + pct + '%">' + pct + '%</span></li>';
+    }).join('') + '</ul></section>';
+  }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()); }
+  function rvWhen(v) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(v || '20:00') || [0, 20, 0], h = +m[1], mi = +m[2], now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, mi);
+    if (d <= now) d.setDate(d.getDate() + 1);
+    var e = new Date(d.getTime() + 10 * 60000);
+    return { s: ymd(d) + 'T' + two(h) + two(mi) + '00', e: ymd(e) + 'T' + two(e.getHours()) + two(e.getMinutes()) + '00' };
+  }
+  function rvLink() { return location.href.split('#')[0] + '#/sys/practice/go'; }
+  function rvGcal(v) {
+    var w = rvWhen(v), tz = 'Asia/Jerusalem', body = 'כחמש דקות של שליפה מהזיכרון, כדי שהחומר יישאר. לפתוח את המפגש של היום:\n' + rvLink();
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('תרגול יומי · אפולו') + '&details=' + encodeURIComponent(body) +
+      '&dates=' + w.s + '/' + w.e + '&ctz=' + encodeURIComponent(tz) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY;BYDAY=SU,MO,TU,WE,TH');
+  }
+  function rvIcs(v) {
+    var w = rvWhen(v), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), title = 'תרגול יומי · אפולו', body = 'כחמש דקות של שליפה מהזיכרון, כדי שהחומר יישאר. לפתוח את המפגש של היום:\n' + rvLink();
+    function e(x) { return x.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\;'); }
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Campus//Daily practice//HE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:practice-apollo-' + stamp + '@campus', 'DTSTAMP:' + stamp,
+      'DTSTART:' + w.s, 'DTEND:' + w.e, 'RRULE:FREQ=DAILY;BYDAY=SU,MO,TU,WE,TH', 'SUMMARY:' + e(title), 'DESCRIPTION:' + e(body), 'URL:' + rvLink(),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(title), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = 'daily-practice.ics';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function rvRemind() {
+    var at = ls(SK + 'remindAt') || '20:00';
+    return '<section class="card"><div class="card-h"><h2>תזכורת יומית</h2></div><p class="rv-p">הרגל נבנה מאותה שעה בכל יום. בוחרים שעה ומוסיפים ליומן אירוע חוזר של 10 דקות בימים א׳ עד ה׳, עם קישור ישר למפגש.</p>' +
+      '<div class="rv-rem"><label>' + ic('bell') + '<span>שעה</span><input type="time" id="rvAt" value="' + esc(at) + '" dir="ltr"></label>' +
+      '<a class="btn ghost sm" id="rvG" target="_blank" rel="noopener" href="' + esc(rvGcal(at)) + '">ליומן גוגל</a><button type="button" class="btn ghost sm" data-rv="ics">קובץ ליומן (אייפון, אאוטלוק)</button></div></section>';
+  }
+  function rvHow(open) {
+    var lad = [['✓', 'בדיקת השיעור', 'השעון מתחיל'], ['3', 'יום 3', RKIND[1]], ['7', 'יום 7', RKIND[2]], ['14', 'יום 14', RKIND[3]], ['30', 'יום 30', RKIND[4]], ['90', '90 ו-180', 'תחזוקה']];
+    return '<details class="card rv-how"' + (open ? ' open' : '') + '><summary>איך התרגול עובד</summary><ol class="rv-lad" aria-label="סולם החזרות">' + lad.map(function (x, i) { return '<li class="' + (i === 0 ? 'zero' : i === 5 ? 'keep' : '') + '"><i class="num">' + x[0] + '</i><b>' + x[1] + '</b><span>' + x[2] + '</span></li>'; }).join('') + '</ol><ul>' + [
+      'כל רעיון חוזר אחרי 3, 7, 14 ו-30 ימים מהיום שעברת את הבדיקה של השיעור, ואחר כך ביום 90 וביום 180. בכל תחנה השאלה מעמיקה.',
+      'קודם מנסים להיזכר בלי לראות אפשרויות. הניסיון להיזכר הוא מה שמחזק את הזיכרון, יותר מקריאה חוזרת.',
+      'אחרי תשובה נכונה מסמנים: ידעתי, התלבטתי או ניחשתי. ניחוש לא מקדם, והתלבטות מקרבת את החזרה הבאה.',
+      'רעיון שלא נשלף חוזר מחר. שני פספוסים ברצף מורידים אותו תחנה אחת.',
+      'יום נספר ברצף אחרי מפגש שלם של כ-' + RV_TARGET + ' שאלות, כחמש דקות. מפגש שנקטע נשמר, ואפשר להמשיך אותו באותו יום.'
+    ].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+  }
+  function rvFail(retry) {
+    return '<div class="empty"><h2>התרגול לא נטען</h2><p>השאלות לא הגיעו. כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="' + retry + '">לנסות שוב</a></div>';
+  }
+  function practiceSys() {
+    rvShell('<p class="mut">טוען את התרגול…</p>');
+    var at = location.hash;
+    rvReady().then(function (s) {
+      if (location.hash !== at) return;
+      var t = sysDay(), st = rvStreak(s), sess = rvBuild(s), infos = RV.I.chapters.map(function (c, ci) { return rvInfo(ci, s); });
+      put(SK + 'streak', { n: st.n, best: st.best, day: st.today ? t : t - 1 });     /* the home pages read this */
+      if (!Object.keys(s.atoms).length && !Object.keys(s.days).length) rvShell('<div class="cols"><div class="col-main">' + rvMission(s, st, sess, t) + rvHow(true) + '</div></div>');
+      else rvShell('<div class="cols"><div class="col-main">' + rvMission(s, st, sess, t) + rvStats(s, st, infos) + rvBoard(s, infos, t) + rvHow() + '</div>' +
+        '<div class="col-side">' + rvWeeks(s, st, t) + rvForecast(s, t) + rvRecent(s, t) + rvRemind() + '</div></div>');
+      var inp = document.getElementById('rvAt'), g = document.getElementById('rvG');
+      if (inp) {
+        inp.addEventListener('input', function () { g.href = rvGcal(inp.value); });
+        inp.addEventListener('change', function () { if (inp.value) put(SK + 'remindAt', inp.value); g.href = rvGcal(inp.value); });
+      }
+      APP.onclick = function (e) { var b = e.target.closest && e.target.closest('[data-rv="ics"]'); if (b) rvIcs(inp ? inp.value : ''); };
+    }).catch(function () { if (location.hash === at) rvShell(rvFail('#/sys/practice')); });
+  }
+
+  /* ---- a session: one question per screen, as the lessons; the old page's rules ---- */
+  function rvQ(it) {                               /* an item of the chapter pages, in the shape of Question() */
+    if (it.k === 'm') return { type: 'mcq', q: it.q, options: it.o.map(function (o) { return o[0]; }), ok: it.o.map(function (o) { return o[1]; }).indexOf(1), why: it.o.map(function (o) { return o[2]; }), explain: it.x || '' };
+    if (it.k === 'n') return { type: 'num', q: it.q, answer: it.n, unit: it.u || '', abs: it.tol != null ? it.tol : Math.abs(it.n) * 0.05, explain: it.x || '' };
+    return null;
+  }
+  function practiceRun(cid) {                      /* cid: extra practice of one chapter (apollo-NN); else today's session */
+    var close = '#/sys/practice', ci = null;
+    shell(close, 'התרגול היומי', '<p class="mut">טוען את השאלות…</p>');
+    var at = location.hash;
+    rvIndex().then(function () {
+      RV.I.chapters.forEach(function (c, i) { if (c.id === cid) ci = i; });
+      return rvReady(ci);
+    }).then(function (s) {
+      if (location.hash !== at) return;
+      if (cid && ci == null) { location.replace(close); return; }
+      var sess = ci != null ? rvExtra(s, ci) : rvBuild(s);
+      if (!sess || !sess.entries.length && !(sess.resume && sess.resume.again.length)) { location.replace(close); return; }
+      rvRun(sess);
+    }).catch(function () { if (location.hash === at) shell(close, 'התרגול היומי', rvFail(at)); });
+  }
+  function rvRun(sess) {
+    var close = '#/sys/practice', extra = sess.extra != null, rs = sess.resume || {}, s = srs(), queue = sess.entries.slice(), total = rs.total || queue.length;
+    var again = (rs.again || []).slice(), res = rs.res || { knew: 0, hes: 0, guess: 0, miss: 0 }, up = rs.up || 0, idx = rs.idx || 0, steps = idx, cur = null, t0 = Date.now();
+    dropLeave();
+    document.body.classList.add('in-player');
+    LEAVE = function () { document.body.classList.remove('in-player'); document.removeEventListener('keydown', onKey); };
+    function persist() {                           /* what is left, the question on screen too if it was not answered yet */
+      if (extra) return;
+      var q = queue.slice(), ag = again.slice();
+      if (cur && !cur.done) (cur.retry ? ag : q).unshift(cur.e);
+      function ser(e) { return { id: e.it.id, a: e.atom, k: e.kind }; }
+      put(SK + 'sessNow', { day: sess.day, q: q.map(ser), again: ag.map(ser), total: total, idx: idx, res: res, up: up, due: sess.due, fill: sess.fill });
+    }
+    function tick() { var sec = Math.min(240, Math.round((Date.now() - t0) / 1000)); t0 = Date.now(); rvTime(sec); }
+    function settle(out) {
+      if (cur.done) return;
+      cur.done = true;
+      var e = cur.e;
+      if (!cur.retry) {
+        res[out]++;
+        s = srs(); var before = (s.atoms[e.atom] || {}).lvl; rvApply(s, e, out, sess.day); if ((s.atoms[e.atom] || {}).lvl > before) up++; srsSave(s);
+        if (out === 'miss' || out === 'guess') again.push(e);
+        idx++;
+      }
+      steps++; tick(); persist();
+    }
+    function step() {
+      var e = queue.shift(), retry = false;
+      if (!e && again.length) { e = again.shift(); retry = true; }
+      if (!e) { cur = null; return end(); }
+      cur = { e: e, retry: retry, done: false, gate: e.it.s === 1 && e.it.k === 'm' && !retry, shown: false };
+      persist();
+      var it = e.it, c = RV.I.chapters[it.c], ch = chapter('ap' + c.id.slice(-2)), q = rvQ(it), left = queue.length + again.length;
+      cur.q = q ? Question(q) : null;
+      var pct = Math.min(100, Math.round(100 * steps / (steps + left + 1)));
+      APP.innerHTML = '<div class="player rvp">' +
+        '<header class="ptop"><a class="iconbtn" href="' + close + '" aria-label="יציאה, התשובות נשמרות">' + ic('x') + '</a>' +
+        '<div class="rv-prog" role="progressbar" aria-label="ההתקדמות במפגש" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+        '<span class="left num">' + esc(retry ? 'שוב, לסגור את הפער' : (extra ? 'תרגול נוסף · ' : '') + (idx + 1) + ' מתוך ' + total) + '</span></header>' +
+        '<main class="stage" id="main"><div class="quizq">' +
+        '<div class="rv-meta"><span class="chip ' + ['', 'pri', 'teal', 'vio', 'coral'][it.s] + '">' + esc(RKIND[it.s] || 'שליפה') + '</span><span>' + esc('פרק ' + c.n + ' · ' + (ch ? ch.short : c.title)) + '</span>' +
+        (e.kind === 'fill' ? '<span class="chip sun" title="תרגול שלא משנה את לוח החזרות">חיזוק</span>' : '') + '</div>' +
+        (cur.q ? cur.q.html() : '<h3 class="q-t">' + esc(it.q) + '</h3><label class="guess"><span>התשובה שלך</span><textarea rows="4" placeholder="כותבים במילים שלך, ואז משווים לתשובה לדוגמה"></textarea></label><div id="rvModel"></div>') +
+        '</div></main><footer class="pfoot"><div class="pfoot-in" id="pfoot"></div></footer></div>';
+      if (cur.gate) {                              /* stage 1: the options wait until the learner has tried to recall */
+        var ops = document.querySelector('#main .opts');
+        ops.hidden = true;
+        ops.insertAdjacentHTML('beforebegin', '<div class="rv-recall" id="rvRecall">' + ic('bulb') + '<span>קודם מנסים להיזכר בראש, בלי אפשרויות. ואז בוחרים.</span></div>');
+      }
+      if (cur.q) cur.q.wire(document.getElementById('main'), foot);
+      foot();
+      window.scrollTo(0, 0);
+      var h = document.querySelector('.stage .q-t'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+    function idk() {                               /* "no idea": the answer, at once; the idea comes back */
+      var q = cur.q, it = cur.e.it;
+      if (q) { if (cur.gate) { document.querySelector('#main .opts').hidden = false; var r = document.getElementById('rvRecall'); if (r) r.remove(); cur.gate = false; } q.revealed = true; q.check(true); }
+      else { var ta = document.querySelector('#main textarea'); if (ta) ta.disabled = true; showModel(); }
+      cur.idk = true; settle('miss'); foot();
+    }
+    function showModel() {
+      var it = cur.e.it, box = document.getElementById('rvModel'); cur.shown = true;
+      if (box) box.innerHTML = '<div class="rv-model"><b>תשובה לדוגמה</b><p>' + esc(it.m) + '</p>' + (it.sc && it.sc.length ? '<b>מה צריך להופיע</b><ul>' + it.sc.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    }
+    function foot() {
+      var f = document.getElementById('pfoot'), q = cur.q, it = cur.e.it, nextB = '<button type="button" class="btn ' + (q && q.ok ? 'ok' : 'pri') + '" data-rv="next">' + (queue.length + again.length ? 'לשאלה הבאה' : 'סיום') + '</button>';
+      var noIdea = '<button type="button" class="link" data-rv="idk">אין לי מושג</button><span class="grow"></span>';
+      if (!q) {                                    /* an explanation in words: write, compare with the model answer, say how it went */
+        if (cur.done) f.innerHTML = (cur.idk ? '<div class="fb no" role="status"><span class="fb-i no">' + ic('x') + '</span><div class="grow"><b>בסדר, זה בדיוק הזמן ללמוד</b>' + (it.x ? '<p>' + esc(it.x) + '</p>' : '') + '</div></div>' : '<span class="grow"></span>') + nextB;
+        else if (cur.shown) f.innerHTML = '<div class="rv-cf" role="group" aria-label="איך יצא?"><span>איך יצא?</span><button type="button" class="btn ghost sm" data-out="knew">ידעתי</button><button type="button" class="btn ghost sm" data-out="hes">חלקית</button><button type="button" class="btn ghost sm" data-out="miss">לא ידעתי</button></div>';
+        else f.innerHTML = noIdea + '<button type="button" class="btn pri" data-rv="model">להציג תשובה לדוגמה</button>';
+      } else if (!q.checked) {
+        f.innerHTML = noIdea + (cur.gate ? '<button type="button" class="btn pri" data-rv="show">חשבתי על תשובה, להציג אפשרויות</button>' : '<button type="button" class="btn ok" data-rv="check"' + (q.picked == null ? ' disabled' : '') + '>בדיקה</button>');
+      } else {
+        var w = q.why(), fb = feedback(q.ok, w, q.revealed);
+        if (cur.idk) fb = '<div class="fb no" role="status"><span class="fb-i no">' + ic('x') + '</span><div class="grow"><b>' + esc('בסדר, זה בדיוק הזמן ללמוד. התשובה: ' + w.right) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '</div></div>';
+        if (q.ok && !cur.done) f.innerHTML = fb + '<div class="rv-cf" role="group" aria-label="איך הגעת לתשובה?"><span>איך הגעת לתשובה?</span><button type="button" class="btn ghost sm" data-out="knew">ידעתי</button><button type="button" class="btn ghost sm" data-out="hes">התלבטתי</button><button type="button" class="btn ghost sm" data-out="guess">ניחשתי</button></div>';
+        else f.innerHTML = fb + nextB;
+      }
+      f.onclick = function (ev) {
+        var b = ev.target.closest('[data-rv],[data-out]'); if (!b || b.disabled) return;
+        var a = b.getAttribute('data-rv'), out = b.getAttribute('data-out');
+        if (out) { if (!cur.done) settle(out); return step(); }
+        if (a === 'next') return step();
+        if (a === 'idk') return idk();
+        if (a === 'model') { var ta = document.querySelector('#main textarea'); if (ta) ta.readOnly = true; showModel(); foot(); var g = f.querySelector('[data-out]'); if (g) g.focus(); return; }
+        if (a === 'show') { document.querySelector('#main .opts').hidden = false; var r = document.getElementById('rvRecall'); if (r) r.remove(); cur.gate = false; foot(); var o = document.querySelector('#main .opt'); if (o) o.focus(); return; }
+        if (a === 'check') {
+          q.check(false);
+          if (!q.ok) settle('miss'); else if (cur.retry) settle('knew');
+          foot(); var nb = f.querySelector('[data-out], [data-rv="next"]'); if (nb) nb.focus();
+        }
+      };
+    }
+    function onKey(e) {                            /* Enter: choose the answer in focus and check it, then go on */
+      if (e.key !== 'Enter' || e.target.closest('textarea, a, .link, [data-out]')) return;
+      var o = e.target.closest('.opt');
+      if (o && !o.disabled && !o.classList.contains('sel')) o.click();
+      var b = document.querySelector('#pfoot [data-rv="check"]:not([disabled]), #pfoot [data-rv="next"], #pfoot [data-rv="show"]');
+      if (b) { e.preventDefault(); b.click(); }
+    }
+    function end() {
+      var t = sess.day, first = res.knew + res.hes;
+      LEAVE && LEAVE(); LEAVE = null;
+      s = srs();
+      if (extra) {
+        s.log.unshift({ d: t, n: total, ok: first, up: 0, x: 1 }); if (s.log.length > 60) s.log.length = 60; srsSave(s); rvAct(0, first * 5);
+        var missed = res.miss + res.guess, c = RV.I.chapters[sess.extra];
+        shell(close, 'תרגול נוסף', '<div class="done-s"><span class="done-ic ok">' + ic('check') + '</span><h1>התרגול הנוסף הושלם</h1>' +
+          '<p class="score num">' + first + ' מתוך ' + total + '</p><p>' + esc((missed ? (missed === 1 ? 'רעיון אחד שלא נשלף או נוחש יחזור' : missed + ' רעיונות שלא נשלפו או נוחשו יחזרו') + ' מחר במפגש היומי. ' : '') + 'תרגול נוסף לא מזיז את לוח החזרות ולא נספר ברצף.') + '</p>' +
+          '<div class="done-a"><a class="btn pri" href="' + close + '">לתרגול היומי</a><a class="link" href="#/sys/practice/ch/' + c.id + '">עוד סבב בפרק ' + c.n + '</a></div></div>');
+        return;
+      }
+      put(SK + 'sessNow', null);
+      s.days[t] = 1; s.log.unshift({ d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60; srsSave(s);
+      var st = rvStreak(s); put(SK + 'streak', { n: st.n, best: st.best, day: t });
+      rvAct(3, first * 10 + 20);
+      var tomorrow = Object.keys(s.atoms).filter(function (a) { return s.atoms[a].due <= t + 1; }).length, wk = week(state()), nw = nowStep(state());
+      shell('#/sys', 'התרגול היומי', '<div class="done-s"><span class="done-ic sun big-flame">' + ic('flame') + '<b class="num">' + st.n + '</b></span>' +
+        '<h1>המפגש של היום הושלם</h1><p class="score num">' + first + ' מתוך ' + total + '</p>' +
+        '<p>' + esc('נשלפו נכון בפעם הראשונה' + (up ? ', ו-' + (up === 1 ? 'רעיון אחד עלה תחנה.' : up + ' רעיונות עלו תחנה.') : '.') + ' ' + (res.miss + res.guess ? 'מה שלא נשלף או נוחש יחזור מחר. ' : '') +
+          (tomorrow ? 'מחר מחכים ' + tomorrow + ' רעיונות לחזרה.' : 'מחר יש מפגש חיזוק קצר.') + (st.freezes ? ' יש לך ' + (st.freezes === 1 ? 'הקפאה אחת' : st.freezes + ' הקפאות') + ' ליום שמפספסים.' : '')) + '</p>' +
+        '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
+        '<div class="done-a">' + (nw.L ? '<a class="btn ok" href="' + lessonHref(nw.ch, nw.L) + '">ממשיכים בשיעור, ' + minText(nw.left) + '</a>' : '') +
+        '<a class="btn ghost" href="' + close + '">לדף התרגול</a><a class="link" href="#/sys">לבית</a></div></div>');
+    }
+    document.addEventListener('keydown', onKey);
+    step();
+  }
+
   /* ---------- the router ---------- */
   function route(force) {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP;
@@ -1595,6 +2083,9 @@
     else if (h === '#/sys/course') course();
     else if (h === '#/sys/schedule') scheduleScreen();
     else if (h === '#/sys/checkin') checkinScreen();
+    else if (h === '#/sys/practice') practiceSys();
+    else if (h === '#/sys/practice/go') practiceRun(null);
+    else if ((m = /^#\/sys\/practice\/ch\/(apollo-\d\d)$/.exec(h))) practiceRun(m[1]);
     else if (sys) sysHome();
     else if (h === '#/practice' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
     else if (h === '#/in-person') inPerson();

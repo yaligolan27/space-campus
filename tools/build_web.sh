@@ -34,7 +34,7 @@ python3 tools/build_hub_apollo.py --out dist/hub --quiet
 # summary of the packs above (tools/build_maslul.py).
 cp -R maslul dist/maslul
 cp engine/ui.js engine/maslul-tokens.css dist/maslul/
-python3 tools/build_maslul.py --packs dist/hub/packs --out dist/maslul
+python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul
 cp -R admin dist/admin
 cp engine/theme.js dist/admin/theme.js   # light / dark switch, shared with the learner site
 # What this build holds, for the dashboard's backend screen: the structure updates (migration file names) and the
