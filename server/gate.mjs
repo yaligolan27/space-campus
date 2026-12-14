@@ -12,6 +12,8 @@
 
    What stays open, because signing in needs it or because it shows nothing by itself:
      /account/          sign-in and registration
+     /welcome/          the landing page: what the campus is, for whoever is not signed in. No course content, and it
+                        may load files only from itself and from /assets/ (anything under /hub/ or /apollo/ is closed)
      /assets/           the site's scripts, fonts and pictures of the frame (no course content)
      /campus/assets/    fonts
      /admin/            the dashboard's empty frame (its numbers come from the database, which checks the role)
@@ -27,7 +29,7 @@ import { checkAccount } from './supabase-auth.mjs';
 export const COOKIE = 'campus_at';
 export const SIGN_IN_PAGE = '/account/';
 const OPEN_FILES = new Set(['/robots.txt', '/favicon.ico']);
-const OPEN_DIRS = ['/account/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
+const OPEN_DIRS = ['/account/', '/welcome/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
 
 export function isPublic(pathname) {
   let p;

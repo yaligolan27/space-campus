@@ -62,7 +62,7 @@ const cookie = t => ({ cookie: `theme=dark; ${COOKIE}=${t}; other=1` });
 console.log('the door: what is open and what is closed');
 await test('the sign-in page, the frame files, the system frames and the API are open, and cost no question', async () => {
   _resetAuthCache(); asked = 0; keysAsked = 0;
-  for (const p of ['/account/', '/account', '/account/index.html', '/assets/campus-auth.js', '/assets/fonts/x.woff2', '/campus/assets/fonts/fonts.css',
+  for (const p of ['/account/', '/account', '/account/index.html', '/welcome/', '/welcome', '/welcome/landing.css', '/assets/campus-auth.js', '/assets/fonts/x.woff2', '/campus/assets/fonts/fonts.css',
     '/admin/', '/admin/admin.js', '/apollo-system/', '/apollo-system/schedule/', '/apollo-system/staff/index.html', '/api/apollo-schedule', '/robots.txt', '/favicon.ico']) {
     assert.ok(opened(await ask(p, page)), p);
   }
@@ -72,7 +72,8 @@ await test('everything that teaches is closed to a visitor: the campus, the chap
   for (const p of ['/', '/index.html', '/hub/app.js', '/hub/courses.json', '/hub/packs/apollo/domain.json', '/hub/packs/apollo/ap04.json', '/hub/media/se0/x.mp4',
     '/hub/apollo-sims/04-orbit-types.html', '/apollo/', '/apollo/index.html', '/apollo/04-orbit-types/', '/apollo/04-orbit-types/v/t1.mp4', '/apollo/exam-p1/',
     '/apollo/practice/', '/apollo/me/', '/apollo/riki/data.json', '/apollo/course-data.js', '/apollo/checks.json', '/apollo/videos/opening.mp4',
-    '/courses/courses.json', '/courses/apollo/course.json', '/demos/review/', '/some-new-folder/page.html', '/accounting/', '/assetsx/a.js', '/adminx/']) {
+    '/courses/courses.json', '/courses/apollo/course.json', '/demos/review/', '/some-new-folder/page.html', '/accounting/', '/assetsx/a.js', '/adminx/',
+    '/welcomex/', '/welcome/../apollo/', '/welcome/..%2Fhub/courses.json']) {
     assert.equal(isPublic(p), false, p);
     const r = await ask(p, piece);
     assert.equal(r.status, 401, p); assert.equal(r.headers.get('x-middleware-next'), null, p);
