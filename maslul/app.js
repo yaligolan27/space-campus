@@ -33,7 +33,7 @@
   /* the two spaces of the same screens: the campus of the digital courses, and the system of the in-person course, with
      its own record, its own daily practice, the schedule and the attendance. Until their screens move here, the system's
      schedule, attendance, daily practice, personal area and Riki open its current pages. */
-  var SYS_LINKS = { schedule: '../apollo-system/schedule/index.html', checkin: '../apollo-system/checkin/index.html', me: '../apollo/me/index.html',
+  var SYS_LINKS = { schedule: '#/sys/schedule', checkin: '#/sys/checkin', me: '../apollo/me/index.html',
     riki: '../apollo/riki/index.html', staff: '../apollo-system/staff/index.html', practice: '../apollo/practice/index.html' };
   var DIG = { sys: false, home: '#/', course: '#/course/', lesson: '#/lesson/', exam: '#/exam/', practice: '#/practice' };
   var SYS = { sys: true, home: '#/sys', course: '#/sys/course', lesson: '#/sys/lesson/', exam: '#/sys/exam/', practice: SYS_LINKS.practice };
@@ -1015,6 +1015,7 @@
         '<span class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</span></a>') +
       '<div class="sec-h"><h2>בקורס</h2></div><div class="tiles">' +
         '<a class="tile" href="#/sys/course">' + tileIn('path', 'pri', '', 'המסלול של הקורס', done + ' מתוך ' + C.chapters.length + ' פרקים' + (n.L ? ' · עכשיו בפרק ' + n.ch.num : '')) + '</a>' +
+        (h.t || h.k ? '<a class="tile" href="' + SYS_LINKS.checkin + '">' + tileIn('pin', 'teal', '', 'הנוכחות שלי', 'סימון "אני כאן" והימים שסומנו') + '</a>' : '') +
         '<a class="tile" href="' + SYS_LINKS.me + '">' + tileIn('user', 'teal', '', 'האזור האישי', 'ההתקדמות שלך בקורס והפרטים שלך') + '</a>' +
         '<a class="tile" href="' + SYS_LINKS.riki + '">' + tileIn('chat', 'vio', '', 'מלמדים את ריקי', 'מסבירים לה נושא, ורואים איפה עוד יש פערים') + '</a>' +
         (h.s || h.a ? '<a class="tile" href="' + SYS_LINKS.staff + '">' + tileIn('users', 'coral', '', 'מערכת המפקדים', 'החניכים, הנוכחות וההערות') + '</a>' : '') +
@@ -1033,6 +1034,554 @@
       '<a class="btn pri" href="../account/index.html">לבקשת הצטרפות</a></div></main>' + tabbar('', pr);
   }
 
+  /* ---------- the course schedule (#/sys/schedule) ----------
+     Ported from the schedule page (campus/schedule.js) into the new screens: the same answer of /api/apollo-schedule (the
+     course's Google Calendar), asked again every minute while the screen is open, Israel time whatever the device's zone,
+     what changed in the calendar since this browser last looked, and a copy kept for a moment without a connection (never
+     with the staff layer). The memory keys are the old page's, so the two agree while both exist. [Apollo adaptation] */
+  var SCK = { last: 'apollo:schedule:last', seen: 'apollo:schedule:seen:', staff: 'apollo:schedule:nostaff', owner: 'apollo:schedule:owner', view: 'apollo:schedule:view' };
+  var SC = { b: null, ev: [], at: 0, off: false, err: '', need: '', why: '', sample: false, ver: '', diff: null, seenKey: '', wk: '', day: '', open: '', busy: false, timer: 0, email: '', news: '', jump: '' };
+  var SETUP = { setup_incomplete: 1, backend_schema_hidden: 1, auth_backend_unreachable: 1 };
+  var NARROW = window.matchMedia('(max-width:760px)');
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode, a full disk */ } }
+
+  /* Israel wall time, on day keys "YYYY-MM-DD" (dayOf above gives the key of a moment) */
+  var JP = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  var DAYN = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], DAYL = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  var MONTHS = ['בינואר', 'בפברואר', 'במרץ', 'באפריל', 'במאי', 'ביוני', 'ביולי', 'באוגוסט', 'בספטמבר', 'באוקטובר', 'בנובמבר', 'בדצמבר'];
+  function jp(ms) { var o = {}; JP.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; }); return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute }; }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function kOf(y, m, d) { var t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() + '-' + p2(t.getUTCMonth() + 1) + '-' + p2(t.getUTCDate()); }
+  function kp(k) { return { y: +k.slice(0, 4), m: +k.slice(5, 7), d: +k.slice(8, 10) }; }
+  function kAdd(k, n) { var p = kp(k); return kOf(p.y, p.m, p.d + n); }
+  function kWd(k) { var p = kp(k); return new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay(); }
+  function kSun(k) { return kAdd(k, -kWd(k)); }
+  function kGap(a, b) { var A = kp(a), B = kp(b); return Math.round((Date.UTC(B.y, B.m - 1, B.d) - Date.UTC(A.y, A.m - 1, A.d)) / DAY); }
+  function offMin(ms) { var p = jp(ms); return Math.round((Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - Math.floor(ms / 60000) * 60000) / 60000); }
+  function wall(k, h, mi) { var p = kp(k), g = Date.UTC(p.y, p.m - 1, p.d, h || 0, mi || 0); return g - offMin(g - offMin(g) * 60000) * 60000; }
+  function kShort(k) { var p = kp(k); return p.d + '.' + p.m; }
+  function kLong(k) { var p = kp(k); return 'יום ' + DAYN[kWd(k)] + ', ' + p.d + ' ' + MONTHS[p.m - 1]; }
+  function durText(n) { return n < 60 ? n + ' דק׳' : n % 60 ? Math.floor(n / 60) + ':' + p2(n % 60) + ' שע׳' : n === 60 ? 'שעה' : n === 120 ? 'שעתיים' : n / 60 + ' שעות'; }
+  function agoText(ms) { var s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 45 ? 'עכשיו' : s < 3600 ? 'לפני ' + durText(Math.round(s / 60)) : 'ב-' + hm(ms); }
+
+  /* what kind of session (by its title, as the course plan writes them), and its chapter of the course */
+  var KIND = { lecture: ['הרצאה', 'pri'], self: ['עבודה עצמית', 'teal'], exam: ['מבחן', 'coral'], practice: ['התנסות', 'vio'], debrief: ['תחקור', 'sun'],
+    trip: ['סיור ופעילות חוץ', 'ok'], internal: ['מפגש פנימי', 'mut'], ceremony: ['מסדר', 'sun'], breaks: ['הפסקה', 'mut'] };
+  var KRULES = [
+    ['breaks', /^\s*(הפסקה|הפסקת|ארוחת|ארוחה|צהריים|זמן פנוי|פנוי\s*$)/], ['self', /ע"ע|ע״ע|עבודה עצמית|למידה עצמית|תרגול עצמי/], ['exam', /מבחן|בוחן|בחינה/],
+    ['practice', /התנסות|סדנ|תרגיל/], ['debrief', /תחקור|משוב/], ['ceremony', /מסדר|טקס/], ['trip', /סיור|פעילות חוץ|פעילות חיצונית|יציאה/], ['internal', /מפגש פנימי|פנימי|מסווג/]
+  ];
+  var TOPICS = [
+    [/קפלר|מאפייני מסלול|אלמנטים מסלוליים|האלמנטים המסלוליים/, 2], [/עקבת קרקע|עקבה|חליפות|כיסוי/, 3], [/סוגי מסלולים|מסלול גאו|מולניה/, 4],
+    [/הפרעות מסלול|תמרונ|מסלול קפוא|סינכרוני לשמש/, 5], [/מערכות זמנים|מערכות צירים|זוויות שמש|הכוונת|גישה וזווית/, 6], [/מכניקה|כבידה|כוחות/, 1],
+    [/סביבת (ה)?חלל|גרר|פעילות (ה)?שמש|קרינה/, 7], [/עיבוד תמונה|דחיסה|הדמא/, 12], [/אופטיקה|חישה מרחוק|מצלמ|אלקטרו.?אופט/, 8], [/מכ"ם|מכ״ם|מכ"מ|SAR|סאר/i, 10],
+    [/GNSS|GPS|ניווט לווייני|איכון|אלינט/i, 11], [/תחנת (ה)?קרקע|תחנות קרקע|עקיבת אנטנות|עקיבה של אנטנות/, 13], [/שידור וקליטה|אנטנה|RF|דופלר|אותות/i, 9]
+  ];
+  function kindOf(t) { for (var i = 0; i < KRULES.length; i++) if (KRULES[i][1].test(t)) return KRULES[i][0]; return 'lecture'; }
+  function chOf(e) {
+    var m = /פרק\s*(\d{1,2})(?!\d)/.exec(e.title) || /פרק\s*(\d{1,2})(?!\d)/.exec(e.desc), n = m ? +m[1] : 0, i;
+    /* an event written from the course plan says its category (and its chapter, when it has one): no guessing by the title */
+    if (!n && !/^קטגוריה:/m.test(e.desc) && (e.kind === 'lecture' || e.kind === 'self')) for (i = 0; i < TOPICS.length; i++) if (TOPICS[i][0].test(e.title)) { n = TOPICS[i][1]; break; }
+    for (i = 0; n && i < C.chapters.length; i++) if (C.chapters[i].num === n) return C.chapters[i];
+    return null;
+  }
+  function prep(b) {
+    return (b.events || []).map(function (x) {
+      var e = { key: String(x.key || ''), title: String(x.title || ''), loc: String(x.location || ''), desc: String(x.desc || ''), allDay: !!x.allDay, staff: !!x.staff,
+        cr: x.created ? Date.parse(x.created) : 0, up: x.updated ? Date.parse(x.updated) : 0 };
+      if (e.allDay) { e.dS = x.start; e.dE = x.end; e.s = wall(x.start); e.e = wall(x.end); } else { e.s = Date.parse(x.start); e.e = Date.parse(x.end); }
+      e.kind = kindOf(e.title); e.ch = chOf(e);
+      return e;
+    }).filter(function (e) { return e.s === e.s && e.e === e.e; }).sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+  }
+  function kindName(e) { return e.staff && e.kind === 'lecture' ? 'מפגש סגל' : KIND[e.kind][0]; }   /* a staff meeting is not a lecture */
+  function hideStaff() { return !!ls(SCK.staff); }
+  function shown(e) { return !(e.staff && hideStaff()); }
+  function byKey(k) { for (var i = 0; i < SC.ev.length; i++) if (SC.ev[i].key === k) return SC.ev[i]; return null; }
+  function ofDay(k) { var a = wall(k), z = wall(kAdd(k, 1)); return SC.ev.filter(function (e) { return e.s < z && e.e > a && shown(e); }); }
+
+  /* the staff layer stays on the device only for the visit; another account on this device starts clean */
+  function forCache(b) {
+    if (!b.staffLayer) return b;
+    var c = {};
+    Object.keys(b).forEach(function (k) { if (k !== 'staffLayer' && k !== '_st') c[k] = b[k]; });
+    c.events = (b.events || []).filter(function (e) { return !e.staff; });
+    return c;
+  }
+  function owned(who) {
+    if (ls(SCK.owner) === who) return;
+    lsSet(SCK.last, null); lsSet(SCK.seen + 'calendar', null); lsSet(SCK.seen + 'calendar:staff', null);
+    lsSet(SCK.owner, who);
+  }
+
+  /* what changed since this browser last looked: kept until "ראיתי" */
+  function seenKey() {
+    var b = SC.b;
+    if (!b) return '';
+    if (b.source === 'sample') return SCK.seen + 'sample:' + ((b.course && b.course.start) || '');
+    return SCK.seen + 'calendar' + (b.staffLayer ? ':staff' : '');
+  }
+  function snapshot(now) {
+    var o = {};
+    SC.ev.forEach(function (e) { if (e.e > now) o[e.key] = { t: e.title, s: e.s, e: e.e, l: e.loc, a: e.allDay ? 1 : 0 }; });
+    return { at: now, events: o };
+  }
+  function diff() {
+    var now = Date.now(), key = seenKey(), seen = ls(key), cur = {}, list = [];
+    SC.seenKey = key;
+    if (!seen || !seen.events) { lsSet(key, snapshot(now)); SC.diff = null; return; }
+    SC.ev.forEach(function (e) {
+      cur[e.key] = 1;
+      if (e.e <= now) return;
+      var o = seen.events[e.key];
+      if (!o) list.push({ type: 'new', ev: e });
+      else if (o.s !== e.s || o.e !== e.e) list.push({ type: 'moved', ev: e, from: o });
+      else if (o.t !== e.title || (o.l || '') !== e.loc) list.push({ type: 'edited', ev: e, from: o });
+    });
+    Object.keys(seen.events).forEach(function (k) { var o = seen.events[k]; if (!cur[k] && o.e > now) list.push({ type: 'cancelled', key: k, from: o }); });
+    list.sort(function (a, b) { return (a.ev ? a.ev.s : a.from.s) - (b.ev ? b.ev.s : b.from.s); });
+    SC.diff = list.length ? list : null;
+  }
+  function changeOf(key) { for (var i = 0; SC.diff && i < SC.diff.length; i++) if (SC.diff[i].ev && SC.diff[i].ev.key === key) return SC.diff[i]; return null; }
+  var CHW = { moved: ['הוזז', 'sun'], cancelled: ['בוטל', 'coral'], 'new': ['חדש', 'ok'], edited: ['עודכן', 'pri'] };
+
+  /* ---- asking the calendar ---- */
+  function schedLoad(poll) {
+    var A = window.CampusAuth;
+    if (SC.busy) return;
+    SC.busy = true;
+    Promise.resolve(A && A.session && !SC.sample ? A.session() : null).then(function (ss) {
+      SC.email = String((ss && ss.user && ss.user.email) || '').toLowerCase();
+      var hd = {};
+      if (ss && ss.access_token) hd.Authorization = 'Bearer ' + ss.access_token;
+      return fetch('../api/apollo-schedule' + (SC.sample ? '?sample=1' : ''), { headers: hd, cache: 'no-store' }).then(function (r) {
+        return r.json().catch(function () { return { ok: false, error: 'bad_answer' }; }).then(function (b) { b._st = r.status; return b; });
+      });
+    }).then(function (b) { got(b, poll); }, function () { lost('offline'); }).then(function () {
+      SC.busy = false;
+      if (location.hash === '#/sys/schedule') paintSchedule();
+    });
+  }
+  function got(b, poll) {
+    var need = b.need || (b.needCode ? 'code' : '');
+    if ((b._st === 401 || b._st === 403) && need) {
+      SC.need = need; SC.why = b.reason || ''; SC.b = null; SC.ev = []; SC.off = false; SC.err = '';
+      lsSet(SCK.last, null);                      /* a device that may not see the schedule keeps no copy of it */
+      return;
+    }
+    if (!b.ok) return lost(b.error || 'error');
+    SC.need = ''; SC.off = false; SC.err = '';
+    SC.news = poll && SC.ver && b.version !== SC.ver ? 'הלוח עודכן עכשיו ביומן הקורס.' : '';
+    SC.ver = b.version || ''; SC.b = b; SC.at = Date.now(); SC.ev = prep(b);
+    if (b.source === 'calendar') owned(SC.email);
+    lsSet(SCK.last, { at: SC.at, body: forCache(b) });
+    diff();
+  }
+  function lost(code) {
+    var c = ls(SCK.last);
+    SC.err = code;
+    if (SETUP[code]) { SC.off = false; SC.b = null; SC.ev = []; return; }
+    if (!SC.b && c && c.body && c.body.events) { SC.b = c.body; SC.at = c.at; SC.ev = prep(c.body); SC.ver = c.body.version || ''; diff(); }
+    SC.off = true;
+  }
+  function ack() { lsSet(SC.seenKey, snapshot(Date.now())); SC.diff = null; }
+
+  /* ---- drawing ---- */
+  function course5() {
+    var c = SC.b && SC.b.course;
+    return c && c.start ? { start: kSun(c.start), weeks: c.weeks || 4 } : null;
+  }
+  function weekNo(k) { var c = course5(); if (!c) return 0; var n = Math.floor(kGap(c.start, k) / 7) + 1; return n >= 1 && n <= c.weeks ? n : 0; }
+  function trackOf(today) {
+    var c = course5();
+    if (!c) return '';
+    var total = c.weeks * 5, done = 0, nowI = -1, w, d, k, html = '', label;
+    for (w = 0; w < c.weeks; w++) {
+      var ws = kAdd(c.start, w * 7);
+      html += '<button type="button" class="tr-w' + (ws === SC.wk ? ' on' : '') + '" data-sc="week" data-v="' + ws + '" aria-label="' + esc('שבוע ' + (w + 1) + ', ' + kShort(ws) + ' עד ' + kShort(kAdd(ws, 4))) + '"' + (ws === SC.wk ? ' aria-current="true"' : '') + '><span class="tr-d">';
+      for (d = 0; d < 5; d++) {
+        k = kAdd(ws, d);
+        if (k < today) done = w * 5 + d + 1;
+        if (k === today) nowI = w * 5 + d;
+        html += '<i class="' + (k < today ? 'p' : k === today ? 'n' : '') + '"></i>';
+      }
+      html += '</span><small>שבוע ' + (w + 1) + '</small></button>';
+    }
+    if (nowI >= 0) label = 'שבוע ' + (Math.floor(nowI / 5) + 1) + ' מתוך ' + c.weeks + ', יום ' + (nowI + 1) + ' מתוך ' + total;
+    else if (today < c.start) label = 'הקורס מתחיל ב' + kLong(SC.b.course.start);
+    else if (done >= total) label = 'הקורס הסתיים';
+    else label = 'שבוע ' + (Math.floor(done / 5) + 1) + ' מתוך ' + c.weeks + ', סוף שבוע';
+    return '<section class="sc-track" aria-label="השבועות של הקורס"><p>' + esc(label) + '</p><div class="tr">' + html + '</div></section>';
+  }
+  function tone(e) { return 't-' + KIND[e.kind][1]; }
+  var STAFF_TAG = '<span class="st-tag">סגל</span>';
+  function links(e) {
+    var a = [];
+    if (e.ch) a.push('<a class="lnk" href="#/sys/course" data-go-ch="' + e.ch.id + '">' + ic(e.ch.id) + esc('פרק ' + e.ch.num + ' במסלול: ' + e.ch.short) + '</a>');
+    if (e.kind === 'self') a.push('<a class="lnk" href="' + SYS.practice + '">' + ic('flame') + 'לתרגול היומי</a>');
+    return a.length ? '<p class="lnks">' + a.join('') + '</p>' : '';
+  }
+  function nowNext() {
+    var now = Date.now(), timed = SC.ev.filter(function (e) { return !e.allDay && shown(e); });
+    var session = function (e) { return e.kind !== 'breaks'; };
+    var cur = timed.filter(function (e) { return e.s <= now && e.e > now; });
+    /* what the class is doing comes before a staff meeting at the same hour */
+    var nowE = cur.filter(function (e) { return session(e) && !e.staff; })[0] || cur.filter(session)[0] || cur[0] || null;
+    var after = nowE ? Math.max(now, nowE.e - 1) : now;
+    var nx = timed.filter(function (e) { return session(e) && e.s > after && (!nowE || e.key !== nowE.key); })[0] || null;
+    var allNow = SC.ev.filter(function (e) { return e.allDay && shown(e) && e.s <= now && e.e > now; })[0];
+    var out = '';
+    if (nowE) {
+      var pct = Math.min(100, Math.max(0, (now - nowE.s) / (nowE.e - nowE.s) * 100)), left = Math.max(0, Math.round((nowE.e - now) / 60000));
+      out += '<article class="nn now ' + tone(nowE) + '"><p class="nn-k"><span class="kd"></span>' + (nowE.kind === 'breaks' ? 'עכשיו' : nowE.staff ? 'עכשיו' : 'עכשיו בכיתה') + (nowE.staff ? STAFF_TAG : '') + '</p>' +
+        '<h2>' + esc(nowE.title) + '</h2><p class="nn-t"><span class="num">' + hm(nowE.s) + '–' + hm(nowE.e) + '</span>' + (nowE.loc ? ' · ' + esc(nowE.loc) : '') + '</p>' +
+        '<div class="nn-bar" role="progressbar" aria-label="כמה עבר מהמפגש" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<p class="nn-left">נשארו ' + durText(left) + '</p>' + links(nowE) + '</article>';
+    } else if (allNow) {
+      out += '<article class="nn now ' + tone(allNow) + '"><p class="nn-k"><span class="kd"></span>היום</p><h2>' + esc(allNow.title) + '</h2>' + (allNow.desc ? '<p class="nn-t">' + esc(allNow.desc) + '</p>' : '') + '</article>';
+    }
+    if (nx) {
+      var dm = Math.max(0, Math.round((nx.s - now) / 60000)), same = dayOf(nx.s) === dayOf(now), pre = 'בעוד', big, post = '';
+      if (same && dm < 1) { pre = ''; big = 'עכשיו'; }
+      else if (same && dm < 100) { big = String(dm); post = dm === 1 ? 'דקה' : 'דקות'; }
+      else if (same) { big = Math.floor(dm / 60) + ':' + p2(dm % 60); post = 'שעות'; }
+      else { pre = dayOf(nx.s) === kAdd(dayOf(now), 1) ? 'מחר ב-' : 'ביום ' + DAYN[kWd(dayOf(nx.s))] + ' ב-'; big = hm(nx.s); }
+      out += '<article class="nn ' + tone(nx) + '"><p class="nn-k"><span class="kd"></span>' + (nowE ? 'אחר כך' : 'הבא בתור') + (nx.staff ? STAFF_TAG : '') + '</p>' +
+        '<p class="nn-c">' + (pre ? '<span>' + esc(pre) + '</span>' : '') + '<b class="num">' + esc(big) + '</b>' + (post ? '<span>' + post + '</span>' : '') + '</p>' +
+        '<h3>' + esc(nx.title) + '</h3><p class="nn-t"><span class="num">' + hm(nx.s) + '–' + hm(nx.e) + '</span>' + (nx.loc ? ' · ' + esc(nx.loc) : '') + '</p>' + links(nx) + '</article>';
+    }
+    if (!out) out = '<article class="nn"><p class="nn-k">הבא בתור</p><h3>אין מפגשים קרובים בלוח</h3><p class="nn-t">כשיתווספו מפגשים ליומן הקורס, הם יופיעו כאן.</p></article>';
+    return '<section class="sc-nn" aria-label="עכשיו והבא">' + out + '</section>';
+  }
+  function whenText(s, e) { return kLong(dayOf(s)).replace('יום ', '') + ', ' + hm(s) + '–' + hm(e); }
+  function changes() {
+    if (!SC.diff) return '';
+    var n = SC.diff.length;
+    return '<section class="card sc-ch" aria-label="שינויים בלוח"><div class="card-h"><h2>' + (n === 1 ? 'שינוי אחד בלוח' : n + ' שינויים בלוח') + ' מאז הביקור הקודם</h2>' +
+      '<button type="button" class="btn ghost sm" data-sc="ack">ראיתי</button></div><ul>' + SC.diff.map(function (c) {
+        var t, d;
+        if (c.type === 'cancelled') { t = c.from.t; d = '<s>' + esc(whenText(c.from.s, c.from.e)) + '</s>'; }
+        else if (c.type === 'moved') { t = c.ev.title; d = '<s>' + esc(whenText(c.from.s, c.from.e)) + '</s> ' + esc(whenText(c.ev.s, c.ev.e)); }
+        else if (c.type === 'edited') { t = c.ev.title; d = esc(whenText(c.ev.s, c.ev.e)) + (c.from.t !== c.ev.title ? esc(' · היה: ' + c.from.t) : '') + ((c.from.l || '') !== c.ev.loc ? esc(' · מקום: ' + (c.ev.loc || 'לא צוין')) : ''); }
+        else { t = c.ev.title; d = esc(c.ev.allDay ? kLong(c.ev.dS) : whenText(c.ev.s, c.ev.e)); }
+        var inner = '<span class="chip ' + CHW[c.type][1] + '">' + CHW[c.type][0] + '</span><span class="grow"><b>' + esc(t) + (c.ev && c.ev.staff ? STAFF_TAG : '') + '</b><small>' + d + '</small></span>';
+        return '<li>' + (c.ev ? '<button type="button" class="ch-i" data-sc="ev" data-v="' + esc(c.ev.key) + '">' + inner + ic('chev') + '</button>' : '<div class="ch-i">' + inner + '</div>') + '</li>';
+      }).join('') + '</ul></section>';
+  }
+  function more(e) {
+    var ch = changeOf(e.key), note = '', when;
+    if (e.allDay) { var lastD = kAdd(e.dE, -1); when = lastD === e.dS ? kLong(e.dS) + ', כל היום' : kLong(e.dS) + ' עד ' + kLong(lastD); }
+    else when = kLong(dayOf(e.s)) + ', ' + hm(e.s) + '–' + hm(e.e) + ' (' + durText(Math.round((e.e - e.s) / 60000)) + ')';
+    if (ch && ch.type === 'moved') note = 'הוזז ביומן. היה: ' + whenText(ch.from.s, ch.from.e) + '.';
+    else if (ch && ch.type === 'new') note = 'נוסף ליומן מאז הביקור הקודם.';
+    else if (ch && ch.type === 'edited') note = 'עודכן ביומן' + (ch.from.t !== e.title ? '. השם הקודם: ' + ch.from.t : '') + ((ch.from.l || '') !== e.loc ? '. המקום הקודם: ' + (ch.from.l || 'לא צוין') : '') + '.';
+    else if (e.up && e.cr && e.up - e.cr > 60000 && Date.now() - e.up < 2 * DAY) note = 'עודכן ביומן ' + agoText(e.up) + '.';
+    /* the line that names the chapter is the link below, not shown twice */
+    var desc = e.ch ? e.desc.replace(/^בחומרי הקורס: פרק \d+[ \t]*$/m, '').replace(/\n{2,}/g, '\n').trim() : e.desc.trim();
+    return '<div class="ag-more" id="m-' + esc(e.key) + '"><p class="num">' + esc(when) + '</p>' + (e.loc ? '<p>' + esc(e.loc) + '</p>' : '') +
+      (note ? '<p class="ag-note">' + esc(note) + '</p>' : '') + (desc ? '<p class="ag-desc">' + esc(desc) + '</p>' : '') + links(e) + '</div>';
+  }
+  function row(e, now, compact) {
+    var ch = changeOf(e.key), live = e.s <= now && e.e > now, open = SC.open === e.key, k = kindName(e);
+    var cls = 'ag-ev ' + tone(e) + (e.e <= now ? ' past' : '') + (live ? ' live' : '') + (ch ? ' chg' : '') + (open ? ' open' : '');
+    var sub = (e.title === k ? '' : k) + (e.ch ? (e.title === k ? '' : ' · ') + 'פרק ' + e.ch.num : '');
+    return '<li class="' + cls + '"><button type="button" class="ag-b" data-sc="ev" data-v="' + esc(e.key) + '" aria-expanded="' + open + '" aria-controls="m-' + esc(e.key) + '">' +
+      '<span class="ag-t num">' + (e.allDay ? 'כל היום' : '<b>' + hm(e.s) + '</b>' + (compact ? '' : hm(e.e))) + '</span><span class="kd" aria-hidden="true"></span>' +
+      '<span class="grow">' + (sub || e.staff || ch ? '<small class="ag-k">' + esc(sub) + (e.staff ? STAFF_TAG : '') + (ch ? '<em>' + CHW[ch.type][0] + '</em>' : '') + '</small>' : '') +
+      '<b class="ag-n">' + esc(e.title) + '</b>' + (e.loc && !compact ? '<small class="ag-l">' + esc(e.loc) + '</small>' : '') + '</span>' +
+      (live ? '<span class="chip pri">עכשיו</span>' : '') + '</button>' + (open ? more(e) : '') + '</li>';
+  }
+  function breakWord(t) { return /צהריים|ארוח/.test(t) ? 'צהריים' : /פנוי/.test(t) ? 'זמן פנוי' : 'הפסקה'; }
+  function dayList(k, today) {
+    var now = Date.now(), list = ofDay(k), rows = [], placed = k !== today;
+    (SC.diff || []).forEach(function (c) { if (c.type === 'cancelled' && !c.from.a && dayOf(c.from.s) === k) list.push({ ghost: true, s: c.from.s, e: c.from.e, title: c.from.t }); });
+    list.sort(function (a, b) { return (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0) || a.s - b.s || (a.ghost ? 1 : 0) - (b.ghost ? 1 : 0); });
+    list.forEach(function (e) {
+      if (!placed && !e.allDay && e.s > now) { rows.push('<li class="ag-now" aria-label="' + esc('עכשיו, ' + hm(now)) + '"><span class="num">' + hm(now) + '</span><i></i></li>'); placed = true; }
+      if (e.ghost) rows.push('<li class="ag-ev ghost"><div class="ag-b"><span class="ag-t num"><b>' + hm(e.s) + '</b>' + hm(e.e) + '</span><span class="kd" aria-hidden="true"></span><span class="grow"><small class="ag-k"><em>בוטל</em></small><b class="ag-n"><s>' + esc(e.title) + '</s></b></span></div></li>');
+      else if (e.kind === 'breaks' && !e.allDay) rows.push('<li class="ag-br' + (e.e <= now ? ' past' : '') + '"><span class="num">' + hm(e.s) + '</span><span>' + esc(breakWord(e.title) + ' · ' + durText(Math.round((e.e - e.s) / 60000))) + '</span></li>');
+      else rows.push(row(e, now));
+    });
+    if (!placed && list.length) rows.push('<li class="ag-now" aria-label="' + esc('עכשיו, ' + hm(now)) + '"><span class="num">' + hm(now) + '</span><i></i></li>');
+    return '<h3 class="ag-h">' + esc(kLong(k)) + (k === today ? ' <span class="chip pri">היום</span>' : '') + '</h3>' +
+      (rows.length ? '<ol class="ag">' + rows.join('') + '</ol>' : '<p class="ag-none">אין מפגשים ביום הזה.</p>');
+  }
+  function weekDays() {
+    var out = [], i, k;
+    for (i = 0; i < 7; i++) { k = kAdd(SC.wk, i); if (i < 5 || ofDay(k).length) out.push(k); }
+    return out;
+  }
+  function weekGrid(days, today) {
+    var now = Date.now();
+    return '<div class="sc-wk" style="--n:' + days.length + '">' + days.map(function (k) {
+      var list = ofDay(k).filter(function (e) { return e.kind !== 'breaks'; });
+      return '<div class="sc-col' + (k === today ? ' today' : '') + '"><h3>' + DAYN[kWd(k)] + ' <small class="num">' + kShort(k) + '</small></h3>' +
+        (list.length ? '<ol class="ag">' + list.map(function (e) { return row(e, now, true); }).join('') + '</ol>' : '<p class="ag-none">אין מפגשים</p>') + '</div>';
+    }).join('') + '</div>';
+  }
+  function bounds() {
+    var t = dayOf(Date.now()), a = SC.ev.length ? dayOf(SC.ev[0].s) : t, z = SC.ev.length ? dayOf(SC.ev[SC.ev.length - 1].s) : t, c = course5();
+    if (c) { a = a < c.start ? a : c.start; z = z > kAdd(c.start, c.weeks * 7 - 1) ? z : kAdd(c.start, c.weeks * 7 - 1); }
+    return { a: kSun(a < t ? a : t), z: kSun(z > t ? z : t) };
+  }
+  function anchor() {
+    if (SC.wk) return;
+    var t = dayOf(Date.now()), f = SC.ev.length ? dayOf(SC.ev[0].s) : t, l = SC.ev.length ? dayOf(SC.ev[SC.ev.length - 1].s) : t;
+    var k = t < f ? f : t > l ? l : t;
+    SC.wk = kSun(k); SC.day = k;
+  }
+  function viewNow() { return NARROW.matches ? 'day' : (ls(SCK.view) === 'day' ? 'day' : 'week'); }
+  function board(today) {
+    var days = weekDays(), v = viewNow(), wn = weekNo(SC.wk), b = bounds(), staff = SC.ev.some(function (e) { return e.staff; });
+    if (days.indexOf(SC.day) < 0) SC.day = days.indexOf(today) >= 0 ? today : days[0];
+    var kinds = {};
+    SC.ev.forEach(function (e) { if (shown(e) && e.kind !== 'breaks') kinds[e.kind] = 1; });
+    return '<section class="card sc-board" aria-label="הלוח של השבוע"><div class="sc-bh">' +
+      '<button type="button" class="iconbtn" data-sc="wk" data-v="-1" aria-label="השבוע הקודם"' + (SC.wk <= b.a ? ' disabled' : '') + '>' + ic('chev', 'flip') + '</button>' +
+      '<h2 class="grow">' + (wn ? 'שבוע ' + wn + ' ' : 'שבוע ') + '<small class="num">' + kShort(SC.wk) + '–' + kShort(kAdd(SC.wk, 4)) + '</small></h2>' +
+      '<button type="button" class="iconbtn" data-sc="wk" data-v="1" aria-label="השבוע הבא"' + (SC.wk >= b.z ? ' disabled' : '') + '>' + ic('chev') + '</button>' +
+      '<div class="seg only-d" role="group" aria-label="תצוגת הלוח"><button type="button" data-sc="view" data-v="week" aria-pressed="' + (v === 'week') + '">שבוע</button><button type="button" data-sc="view" data-v="day" aria-pressed="' + (v === 'day') + '">יום</button></div></div>' +
+      (v === 'day' ? '<div class="sc-days" role="group" aria-label="הימים בשבוע">' + days.map(function (k) {
+        var n = ofDay(k).filter(function (e) { return e.kind !== 'breaks'; }).length;
+        return '<button type="button" data-sc="day" data-v="' + k + '" aria-pressed="' + (k === SC.day) + '" class="' + (k === today ? 'today' : '') + '" aria-label="' + esc(kLong(k) + (k === today ? ', היום' : '') + ', ' + (n ? n + ' מפגשים' : 'אין מפגשים')) + '">' +
+          '<b>' + DAYL[kWd(k)] + '</b><span class="num">' + kShort(k) + '</span><i class="' + (n ? 'has' : '') + '"></i></button>';
+      }).join('') + '</div>' + dayList(SC.day, today) : weekGrid(days, today)) +
+      '<div class="sc-legend">' + Object.keys(KIND).filter(function (k) { return kinds[k]; }).map(function (k) { return '<span class="t-' + KIND[k][1] + '"><span class="kd"></span>' + KIND[k][0] + '</span>'; }).join('') +
+      (staff ? '<button type="button" class="sc-stf" data-sc="staff" aria-pressed="' + !hideStaff() + '" title="כיבוי מציג את הלוח כפי שחניכים רואים אותו">' + STAFF_TAG + 'מפגשי סגל</button>' : '') + '</div></section>';
+  }
+  function scheduleFoot() {
+    var b = SC.b, t = [];
+    if (b.source === 'sample') t.push('זה לוח לדוגמה באותו קצב של תכנון הקורס, עם נושאי הספר בלבד.' + (b.connected ? '' : ' כשיומן הקורס יחובר, הלוח האמיתי יופיע כאן ויתעדכן מעצמו.'));
+    else {
+      t.push('הלוח נקרא מיומן הקורס בכל דקה שהמסך פתוח. שינוי ביומן מופיע כאן תוך דקה, ומסומן עד שלוחצים "ראיתי".');
+      if (b.staffLayer === 'on') t.push('מפגשים עם התווית "סגל" מגיעים מיומן הסגל. רק סגל הקורס רואה אותם.');
+      else if (b.staffLayer === 'error') t.push('יומן הסגל לא נקרא כרגע, ולכן מוצג כאן רק לוח החניכים.');
+      else if (b.staffLayer === 'unset') t.push('יומן הסגל עוד לא חובר, ולכן מוצג כאן רק לוח החניכים.');
+    }
+    return '<p class="sc-foot">' + esc(t.join(' ')) + (SC.sample && b.connected ? ' <button type="button" class="link" data-sc="real">חזרה ללוח האמיתי</button>' : '') + '</p>';
+  }
+  function schedGate() {
+    var w = SC.why, t, act = '';
+    if (SC.need !== 'google') { t = 'הלוח פתוח לחניכי הקורס ולסגל.'; }
+    else if (w === 'not_registered') { t = 'ההרשמה של החשבון הזה לקמפוס עוד לא הושלמה. משלימים פרטים בחשבון, ומשם שולחים בקשת הצטרפות לקורס.'; act = '<a class="btn pri" href="../account/index.html">להשלמת ההרשמה</a>'; }
+    else if (w === 'not_member' || w === 'not_invited') { t = 'החשבון הזה רשום בקמפוס, אבל עוד לא שייך לקורס הפרונטלי, ולכן הלוח האמיתי סגור בפניו. שולחים בקשת הצטרפות מהחשבון, וסגל הקורס מאשר אותה.'; act = '<a class="btn pri" href="../account/index.html#join">לבקשת הצטרפות</a>'; }
+    else if (w === 'blocked') t = 'הגישה של החשבון הזה לקורס נחסמה. לשאלות פונים לצוות הקורס.';
+    else { t = (w === 'expired' ? 'פג תוקף הכניסה. ' : '') + 'הלוח פתוח לחניכי הקורס ולסגל, אחרי כניסה עם חשבון Google.'; act = '<a class="btn pri" href="../account/index.html">לכניסה</a>'; }
+    return '<div class="empty"><span class="done-ic sun">' + ic('calendar') + '</span><h2>לוח הזמנים של הקורס</h2><p>' + esc(t) + '</p><div class="row">' + act +
+      '<button type="button" class="btn ghost" data-sc="sample">בינתיים, לוח לדוגמה</button></div></div>';
+  }
+  function scheduleBody() {
+    var b = SC.b, today = dayOf(Date.now());
+    if (!b) {
+      if (SC.need) return schedGate();
+      if (SETUP[SC.err]) return '<div class="empty"><span class="done-ic sun">' + ic('calendar') + '</span><h2>החיבור ליומן הקורס עוד בהגדרה</h2><p>לכן הלוח האמיתי לא מוצג כרגע. בינתיים אפשר לראות לוח לדוגמה באותו קצב של הקורס.</p><button type="button" class="btn pri" data-sc="sample">ללוח לדוגמה</button></div>';
+      if (SC.off) return '<div class="empty"><span class="done-ic sun">' + ic('calendar') + '</span><h2>אין חיבור ליומן הקורס</h2><p>הלוח מתעדכן מיומן הקורס, ולכן צריך חיבור לאינטרנט. כשהחיבור יחזור, הלוח יופיע כאן מעצמו.</p><button type="button" class="btn ghost" data-sc="retry">לנסות שוב</button></div>';
+      return '<div class="card sc-wait"><p class="mut">טוען את הלוח…</p></div>';
+    }
+    anchor();
+    return (b.source === 'sample' ? '<p class="sc-note">' + ic('bulb') + '<span>לוח לדוגמה, לא היומן של הקורס.</span></p>' : '') +
+      trackOf(today) + nowNext() + changes() + board(today) + scheduleFoot();
+  }
+  function schedStatus() {
+    var b = SC.b, cls = '', t;
+    if (!b) t = SC.need ? 'הלוח סגור לחשבון הזה' : SETUP[SC.err] ? 'הלוח האמיתי עוד בהגדרה' : SC.off ? 'אין חיבור ליומן' : 'טוען את הלוח…';
+    else if (SC.off) { cls = 'off'; t = 'אין חיבור כרגע. מוצג עותק שמור מ-' + hm(SC.at); }
+    else if (b.source === 'sample') { cls = 'sample'; t = b.connected ? 'לוח לדוגמה' : 'לוח לדוגמה. יומן הקורס עוד לא חובר'; }
+    else { cls = 'live'; t = 'מחובר ליומן הקורס, עודכן ' + agoText(SC.at); }
+    return '<span class="sc-dot ' + cls + '" aria-hidden="true"></span>' + esc(t);
+  }
+  function attrSel(n, v) { return '[' + n + '="' + String(v).replace(/["\\]/g, '\\$&') + '"]'; }
+  function paintSchedule() {
+    var st = document.getElementById('scSt'), box = document.getElementById('scBody'), nw = document.getElementById('scNews');
+    if (!st || !box) return;
+    var a = document.activeElement, keep = a && box.contains(a) && a.getAttribute('data-sc') ? attrSel('data-sc', a.getAttribute('data-sc')) + (a.hasAttribute('data-v') ? attrSel('data-v', a.getAttribute('data-v')) : '') : '';
+    st.innerHTML = schedStatus();
+    box.innerHTML = scheduleBody();
+    if (nw && SC.news) { nw.textContent = SC.news; SC.news = ''; }
+    var f = keep && box.querySelector(keep);
+    if (SC.jump) {
+      var j = box.querySelector('.sc-board [data-sc="ev"]' + attrSel('data-v', SC.jump));
+      SC.jump = '';
+      if (j) { j.focus({ preventScroll: true }); j.scrollIntoView({ block: 'center' }); return; }
+    }
+    if (f) f.focus({ preventScroll: true });
+  }
+  function schedTick() {
+    if (location.hash !== '#/sys/schedule') { clearInterval(SC.timer); SC.timer = 0; return; }
+    if (document.visibilityState === 'visible') schedLoad(true); else paintSchedule();
+  }
+  function scheduleScreen() {
+    var s = state(), pr = practice(s);
+    APP.innerHTML = sbar(SYS_LINKS.schedule, s) + '<main class="wrap" id="main"><div class="hello"><h1>לוח הזמנים</h1><p class="sc-st" id="scSt"></p><p class="sr" id="scNews" aria-live="polite"></p></div>' +
+      '<div class="sc" id="scBody"></div></main>' + tabbar(SYS_LINKS.schedule, pr);
+    APP.onclick = function (ev) {
+      var t = ev.target.closest && ev.target.closest('[data-sc],[data-go-ch]');
+      if (!t || t.disabled) return;
+      if (t.hasAttribute('data-go-ch')) { VIEW.chapter = t.getAttribute('data-go-ch'); VIEW.part = partOf(VIEW.chapter); return; }
+      var a = t.getAttribute('data-sc'), v = t.getAttribute('data-v'), today = dayOf(Date.now()), e;
+      if (a === 'wk' || a === 'week') {
+        SC.wk = a === 'wk' ? kAdd(SC.wk, 7 * +v) : v;
+        SC.day = kSun(today) === SC.wk ? today : SC.wk;
+      } else if (a === 'day') SC.day = v;
+      else if (a === 'view') lsSet(SCK.view, v);
+      else if (a === 'ev' && (e = byKey(v))) {
+        var inBoard = !!t.closest('.sc-board');
+        SC.open = inBoard && SC.open === v ? '' : v;
+        if (!inBoard) { SC.wk = kSun(dayOf(e.s)); SC.day = dayOf(e.s); SC.jump = v; }
+      } else if (a === 'ack') ack();
+      else if (a === 'staff') lsSet(SCK.staff, hideStaff() ? null : true);
+      else if (a === 'sample' || a === 'real') { SC.sample = a === 'sample'; SC.b = null; SC.ev = []; SC.diff = null; SC.wk = ''; SC.need = ''; SC.err = ''; SC.ver = ''; schedLoad(); }
+      else if (a === 'retry') schedLoad();
+      paintSchedule();
+    };
+    paintSchedule();
+    schedLoad();
+    clearInterval(SC.timer);
+    SC.timer = setInterval(schedTick, 60000);
+  }
+
+  /* ---------- attendance (#/sys/checkin) ----------
+     Ported from the attendance page (campus/checkin.js). "אני כאן" asks the device for its location ONCE, sends it to
+     campus.check_in(), and the database answers whether it is inside the base area. Only that answer is kept: the location
+     is not stored anywhere, and this screen never learns where the base is. Without consent to the location check, or
+     outside the check-in window, the course staff marks by hand. [Apollo adaptation] */
+  var CI = { at: null, t: 0, err: '', msg: '', busy: '', ask: false, how: false };   /* how: the details are open (kept when the screen is drawn again) */
+  var SAID = {
+    outside: 'המיקום שהתקבל מחוץ לאזור הבסיס, ולכן הנוכחות לא סומנה. אם המכשיר בבסיס: יוצאים לשטח פתוח, מוודאים שה-GPS פועל ומנסים שוב, או מבקשים מסגל הקורס לסמן ידנית.',
+    low_accuracy: 'המכשיר לא הצליח לקבוע מיקום מדויק מספיק. מפעילים מיקום מדויק (GPS), יוצאים לשטח פתוח ומנסים שוב.',
+    too_many: 'היו יותר מדי ניסיונות היום. סגל הקורס יכול לסמן את הנוכחות ידנית.',
+    denied: 'הדפדפן לא קיבל הרשאה למיקום. מאשרים "מיקום" לאתר הזה בהגדרות הדפדפן, ואז מנסים שוב.',
+    timeout: 'המכשיר לא הצליח לקבוע מיקום בזמן. בודקים שהמיקום (GPS) פועל ומנסים שוב.',
+    unavailable: 'המכשיר לא הצליח לקבוע מיקום. בודקים שהמיקום (GPS) פועל ומנסים שוב.',
+    unsupported: 'הדפדפן הזה לא תומך בבדיקת מיקום. סגל הקורס יכול לסמן את הנוכחות ידנית.'
+  };
+  var ATTW = { present: ['נוכחות', 'ok'], late: ['איחור', 'sun'], absent: ['חיסור', 'coral'], excused: ['היעדרות מוצדקת', 'pri'] };
+  function locate() {
+    return new Promise(function (res, rej) {
+      if (!navigator.geolocation) return rej({ geo: 'unsupported' });
+      navigator.geolocation.getCurrentPosition(function (p) { res(p.coords); },
+        function (e) { rej({ geo: e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : 'unavailable' }); },
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    });
+  }
+  function ciLoad() {
+    var A = window.CampusAuth;
+    CI.t = Date.now();
+    if (!A || !A.rpc) { CI.err = 'אין חיבור לחשבון כרגע. כדאי לרענן את המסך.'; paintCheckin(); return Promise.resolve(); }
+    return A.rpc('my_attendance').then(function (x) { CI.at = x || { enrolled: false }; CI.err = ''; TODAY.att = CI.at; },
+      function (e) { CI.err = (e && e.text) || 'הנוכחות לא נטענה. כדאי לנסות שוב בעוד רגע.'; }).then(paintCheckin);
+  }
+  function ciCard(icn, tone, title, text, act) {
+    return '<section class="card ci-now"><span class="ci-ic ' + tone + '">' + ic(icn) + '</span><h2>' + esc(title) + '</h2>' + (text ? '<p>' + esc(text) + '</p>' : '') + (act || '') + '</section>';
+  }
+  function ciToday(at) {
+    var w = at.window || {}, m = at.mark, busy = CI.busy, say, act = '';
+    if (m) {
+      var by = m.source === 'self' ? 'סומן ב-' + hm(Date.parse(m.at)) + ', באזור הבסיס.' : 'סומן על ידי סגל הקורס ב-' + hm(Date.parse(m.at)) + '.';
+      if (m.status === 'present') return ciCard('check', 'ok', 'הנוכחות של היום סומנה', by);
+      if (m.status === 'late') return ciCard('check', 'sun', 'הנוכחות של היום סומנה, באיחור', by);
+      if (m.status === 'excused') return ciCard('check', 'pri', 'היעדרות מוצדקת', by);
+      return ciCard('x', 'coral', 'נרשם חיסור', by + ' אם זו טעות, פונים לסגל הקורס.');
+    }
+    if (at.state === 'off') return ciCard('pin', 'mut', 'אין סימון נוכחות', 'סגל הקורס עוד לא הפעיל סימון נוכחות במחזור הזה.');
+    if (at.state === 'not_course_day') return ciCard('calendar', 'mut', 'אין קורס היום', 'היום אין סימון נוכחות.');
+    if (at.state === 'before') return ciCard('pin', 'pri', 'הסימון נפתח ב-' + w.from, 'מסמנים "אני כאן" כשמגיעים לבסיס. הסימון נסגר ב-' + (w.late_until || w.until) + '.');
+    if (at.state === 'closed') return ciCard('pin', 'sun', 'חלון הסימון נסגר', 'הסימון העצמי היה פתוח עד ' + (w.late_until || w.until) + '. מי שבבסיס ולא סימן מבקש מסגל הקורס לסמן ידנית.');
+    if (!at.area_set) return ciCard('pin', 'mut', 'הסימון עוד לא מוכן', 'סגל הקורס עוד לא הגדיר את אזור הבסיס. בינתיים הסגל מסמן את הנוכחות ידנית.');
+    if (!at.consent) {
+      return ciCard('pin', 'pri', 'רגע לפני הסימון הראשון', 'כדי לסמן נוכחות לבד, המערכת בודקת פעם אחת, ברגע הלחיצה, אם המכשיר באזור הבסיס. נשמרת רק התשובה, כן או לא. בלי ההסכמה, סגל הקורס מסמן ידנית.',
+        '<button type="button" class="btn pri wide" data-ci="consent"' + (busy ? ' disabled' : '') + '>' + (busy === 'consent' ? 'שומר…' : 'מסכימים לבדיקת מיקום') + '</button>');
+    }
+    say = at.state === 'late' ? 'שעת ההתייצבות (' + w.until + ') עברה, ולכן הסימון יירשם כאיחור. אפשר לסמן עד ' + w.late_until + '.'
+      : 'אפשר לסמן עד ' + w.until + (w.late_until ? ', ועם איחור עד ' + w.late_until : '') + '.';
+    act = '<button type="button" class="btn ok wide ci-here" data-ci="here"' + (busy ? ' disabled' : '') + '>' + ic('pin') + (busy === 'here' ? 'בודק מיקום…' : 'אני כאן') + '</button>' +
+      (at.tries_today ? '<p class="ci-tries num">ניסיונות היום: ' + at.tries_today + ' מתוך 12</p>' : '');
+    return ciCard('pin', at.state === 'late' ? 'sun' : 'teal', at.state === 'late' ? 'מסמנים נוכחות, באיחור' : 'מסמנים נוכחות', say, act);
+  }
+  function ciHist(at) {
+    var days = at.days || [];
+    return '<section class="card ci-hist"><div class="card-h"><h2>הנוכחות שלי</h2><small>30 הימים האחרונים</small></div>' +
+      (days.length ? '<ul class="hd">' + days.map(function (d) {
+        var x = ATTW[d.status] || [d.status, 'mut'];
+        return '<li class="' + x[1] + '"><b class="num">' + DAYL[kWd(d.day)] + ' ' + kShort(d.day) + '</b><span>' + esc(x[0]) + '</span></li>';
+      }).join('') + '</ul>' : '<p class="mut">עוד אין ימים מסומנים.</p>') + '</section>';
+  }
+  function ciHow(at) {
+    var off = '';
+    if (at.consent) {
+      off = CI.ask ? '<div class="ci-ask" role="group" aria-label="לבטל את ההסכמה?"><p>בלי ההסכמה אי אפשר לסמן נוכחות לבד, וסגל הקורס מסמן ידנית. אפשר להסכים שוב בכל רגע.</p>' +
+          '<div class="row"><button type="button" class="btn ghost sm" data-ci="revoke-yes"' + (CI.busy ? ' disabled' : '') + '>לבטל את ההסכמה</button><button type="button" class="btn pri sm" data-ci="revoke-no">להשאיר</button></div></div>'
+        : '<button type="button" class="link" data-ci="revoke">לבטל את ההסכמה לבדיקת מיקום</button>';
+    }
+    return '<details class="card ci-how"' + (CI.ask || CI.how ? ' open' : '') + '><summary>מה בדיוק נבדק ונשמר</summary><ul>' +
+      '<li>המיקום נבדק פעם אחת, ברגע הלחיצה על "אני כאן". אין מעקב רציף, גם לא כשהמסך פתוח.</li>' +
+      '<li>נשמר רק אם הסימון היה באזור הבסיס, ומתי. המיקום עצמו לא נשמר ולא מוצג לאף אחד.</li>' +
+      '<li>ניסיון לסמן מחוץ לאזור הבסיס נרשם כניסיון, עם השעה ובלי המיקום, והסגל רואה שהיה כזה.</li>' +
+      '<li>המפקדים והסגל הבכיר יכולים לסמן ולתקן נוכחות ידנית.</li></ul>' + off + '</details>';
+  }
+  function paintCheckin() {
+    var box = document.getElementById('ciBody'), dl = document.getElementById('ciDay'), at = CI.at, h = hint() || {};
+    if (!box) return;
+    if (CI.err && !at) { box.innerHTML = ciCard('pin', 'coral', 'הנוכחות לא נטענה', CI.err, '<button type="button" class="btn pri" data-ci="retry">לנסות שוב</button>'); return; }
+    if (!at) { box.innerHTML = '<section class="card ci-now"><p class="mut">בודקים את הנוכחות של היום…</p></section>'; return; }
+    if (dl) dl.textContent = (at.today ? kLong(at.today) : '') + (at.cohort ? ', ' + at.cohort : '');
+    if (!at.enrolled) {
+      box.innerHTML = h.s || h.a
+        ? ciCard('users', 'pri', 'הנוכחות כאן היא של חניכי הקורס', 'את הנוכחות של החניכים רואים ומסמנים במערכת המפקדים.', '<a class="btn pri" href="' + SYS_LINKS.staff + '">למערכת המפקדים</a>')
+        : ciCard('users', 'pri', 'הנוכחות פתוחה לחניכי הקורס', 'החשבון הזה עוד לא שייך לקורס הפרונטלי. שולחים בקשת הצטרפות מהחשבון, וסגל הקורס מאשר אותה.', '<a class="btn pri" href="../account/index.html#join">לבקשת הצטרפות</a>');
+      return;
+    }
+    box.innerHTML = ciToday(at) + (CI.msg && !at.mark ? '<div class="ci-msg" role="alert">' + ic('bulb') + '<span>' + esc(CI.msg) + '</span></div>' : '') + ciHist(at) + ciHow(at);
+  }
+  function checkIn() {
+    var A = window.CampusAuth;
+    CI.msg = ''; CI.busy = 'here'; paintCheckin();
+    locate().then(function (c) { return A.rpc('check_in', { p_lat: c.latitude, p_lng: c.longitude, p_accuracy: c.accuracy }); }).then(function (r) {
+      if (!r || r.result !== 'marked') CI.msg = SAID[r && r.result] || 'הנוכחות לא סומנה. כדאי לנסות שוב.';
+      return ciLoad();
+    }, function (e) { CI.msg = e && e.geo ? SAID[e.geo] : (e && e.text) || 'משהו לא עבד. כדאי לנסות שוב בעוד רגע.'; }).then(function () {
+      CI.busy = ''; paintCheckin();
+      var f = document.querySelector('#ciBody .ci-msg, #ciBody .ci-now h2');
+      if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+    });
+  }
+  function setConsent(on) {
+    var A = window.CampusAuth;
+    CI.busy = on ? 'consent' : 'revoke'; paintCheckin();
+    A.rpc('set_location_consent', { p_enrollment: CI.at.enrollment_id, p_on: on }).then(function () { CI.at.consent = on; CI.ask = false; if (!on) CI.msg = ''; },
+      function (e) { CI.msg = (e && e.text) || 'השינוי לא נשמר. כדאי לנסות שוב.'; }).then(function () {
+      CI.busy = ''; paintCheckin();
+      var f = document.querySelector(on ? '#ciBody [data-ci="here"]' : '#ciBody [data-ci="revoke"]') || document.querySelector('#ciBody .ci-now h2');
+      if (f) { if (!/^(BUTTON|A)$/.test(f.tagName)) f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+    });
+  }
+  function checkinScreen() {
+    var s = state(), pr = practice(s);
+    APP.innerHTML = sbar(SYS_LINKS.checkin, s) + '<main class="wrap narrow" id="main"><div class="hello"><h1>נוכחות</h1><p id="ciDay"></p></div><div class="ci" id="ciBody"></div></main>' + tabbar(SYS_LINKS.checkin, pr);
+    APP.onclick = function (ev) {
+      var t = ev.target.closest && ev.target.closest('[data-ci]');
+      if (!t || t.disabled) return;
+      var a = t.getAttribute('data-ci');
+      if (a === 'retry') { CI.err = ''; CI.at = null; paintCheckin(); ciLoad(); }
+      else if (a === 'here') checkIn();
+      else if (a === 'consent') setConsent(true);
+      else if (a === 'revoke-yes') setConsent(false);
+      else if (a === 'revoke' || a === 'revoke-no') {
+        CI.ask = a === 'revoke'; paintCheckin();
+        var f = document.querySelector(CI.ask ? '#ciBody [data-ci="revoke-no"]' : '#ciBody [data-ci="revoke"]'); if (f) f.focus();
+      }
+    };
+    CI.msg = ''; CI.ask = false; CI.how = false;
+    paintCheckin();
+    if (!CI.at || Date.now() - CI.t > 20000) ciLoad();
+  }
+  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('ci-how')) CI.how = e.target.open; }, true);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    if (location.hash === '#/sys/checkin' && CI.at && !CI.busy) ciLoad();
+    else if (location.hash === '#/sys/schedule') schedLoad(true);
+  });
+
   /* ---------- the router ---------- */
   function route(force) {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP;
@@ -1044,6 +1593,8 @@
     else if ((m = /^#\/(?:sys\/)?lesson\/(ap\d\d)\/(L\d+)$/.exec(h))) lesson(m[1], m[2]);
     else if ((m = /^#\/(?:sys\/)?exam\/(ap\d\d)$/.exec(h))) exam(m[1]);
     else if (h === '#/sys/course') course();
+    else if (h === '#/sys/schedule') scheduleScreen();
+    else if (h === '#/sys/checkin') checkinScreen();
     else if (sys) sysHome();
     else if (h === '#/practice' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
     else if (h === '#/in-person') inPerson();

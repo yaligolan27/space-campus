@@ -83,24 +83,36 @@ function partway({ cards = 'due', today = false, extra = {}, last = 2 / 24 } = {
   return JSON.stringify({ v: 1, started: ago(6), course: 'apollo', cur: {}, topic: ch2.id, topics, cards: cs, evidence: [], days, sims: [], prefs: {}, saved: ago(0.1) });
 }
 
-/* the stand-in for assets/campus-auth.js: who is signed in (note = the account note) */
-function standIn([note, att]) {
+/* the stand-in for assets/campus-auth.js: who is signed in (note = the account note), att: what my_attendance answers,
+   more: what the attendance calls answer (check: the answer of check_in, after: my_attendance once marked, fail: a call that fails);
+   every call is kept in window.__rpc */
+function standIn([note, att, more]) {
+  more = more || {};
+  window.__rpc = [];
+  var now = function () { return window.__att !== undefined ? window.__att : att; };
   window.CampusAuth = {
     wanted: function () { return !!note; },
     session: function () { return Promise.resolve(note ? { access_token: 'test' } : null); },
     hint: function () { return note; },
     me: function () { return Promise.resolve(null); },
-    rpc: function (fn) { return Promise.resolve(fn === 'my_attendance' ? att : null); }
+    rpc: function (fn, args) {
+      window.__rpc.push([fn, args || null]);
+      if (more.fail === fn) { var x = new Error('network'); x.text = 'אין חיבור לשרת. כדאי לבדוק את הרשת ולנסות שוב.'; return Promise.reject(x); }
+      if (fn === 'my_attendance') return Promise.resolve(now());
+      if (fn === 'check_in') { var r = more.check || { result: 'marked', status: 'present' }; if (r.result === 'marked' && more.after) window.__att = more.after; return Promise.resolve(r); }
+      if (fn === 'set_location_consent') { window.__att = Object.assign({}, now(), { consent: !!(args && args.p_on) }); return Promise.resolve(null); }
+      return Promise.resolve(null);
+    }
   };
 }
 const TRAINEE = { n: 'נועה', t: 1, r: 1 };              /* a trainee of the in-person course */
 const LEARNER = { n: 'דנה', r: 1 };                      /* signed in, not in an in-person course */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = 'new', session = {}, att = null, cal = null } = {}) {
+async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = 'new', session = {}, att = null, cal = null, more = null, geo = null } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
-    reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
+    reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
   await ctx.addInitScript(([u, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
     sessionStorage.setItem('e2e-seeded', '1');
@@ -108,7 +120,7 @@ async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store
     for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);
     for (const k of Object.keys(ss)) sessionStorage.setItem(k, ss[k]);
   }, [ui, store, session]);
-  await ctx.addInitScript(standIn, [note, att]);
+  await ctx.addInitScript(standIn, [note, att, more]);
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
   const errors = [], outside = [], asked = [];
@@ -116,7 +128,9 @@ async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE) outside.push(u.origin); else asked.push(u.pathname); });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  if (cal) await page.route('**/api/apollo-schedule', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(cal) }));
+  /* the course calendar: an answer, a function of the address (it may carry ?sample=1), or 'abort' for no connection */
+  if (cal) await page.route(/\/api\/apollo-schedule(\?|$)/, (r) => { const b = typeof cal === 'function' ? cal(r.request().url()) : cal;
+    return b === 'abort' ? r.abort() : r.fulfill({ status: b._status || 200, contentType: 'application/json', body: JSON.stringify(b) }); });
   await page.goto(BASE + path, { waitUntil: 'load' });
   await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(250);
@@ -602,18 +616,18 @@ console.log('10. the in-person system');
   await p.waitForFunction(() => /עכשיו/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
   const cal = norm(await text(p, '#tCal'));
   check('what is on now, from the course calendar, with what follows today (not a break, not a staff meeting)', /עכשיו · עד 11:05/.test(cal) && cal.includes('מסלולי לוויינים (פרק 2)') && cal.includes('כיתה 3') && /אחר כך, ב-11:20: תרגול בקבוצות/.test(cal) && !/מפגש סגל|הפסקה/.test(cal), cal);
-  check('now is marked, and opens the schedule', (await p.getAttribute('#tCal', 'class')).includes('hot') && await href(p, '#tCal') === '../apollo-system/schedule/index.html');
+  check('now is marked, and opens the schedule', (await p.getAttribute('#tCal', 'class')).includes('hot') && await href(p, '#tCal') === '#/sys/schedule');
   check('the calendar is asked with the account, from the site itself', v.asked.includes('/api/apollo-schedule'));
   await p.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
   const att = norm(await text(p, '#tAtt'));
-  check('today\'s attendance: not marked yet, until when, and the way to mark it', /עוד לא סימנת "אני כאן"/.test(att) && /עד 11:00/.test(att) && await href(p, '#tAtt') === '../apollo-system/checkin/index.html', att);
+  check('today\'s attendance: not marked yet, until when, and the way to mark it', /עוד לא סימנת "אני כאן"/.test(att) && /עד 11:00/.test(att) && await href(p, '#tAtt') === '#/sys/checkin', att);
   const hk = norm(await text(p, '.hook'));
   check('the course\'s own daily practice is the hook, with its own streak (Friday and Saturday do not break it)', /התרגול היומי של הקורס/.test(hk) && /2 ימים ברצף/.test(hk) && await href(p, '.hook .btn') === '../apollo/practice/index.html', hk);
   check('the streak at the top is the practice streak of the course', norm(await text(p, '.cbar .streak')).startsWith('2'), await text(p, '.cbar .streak'));
   const hero = norm(await text(p, '.hero'));
   check('"continue": chapter 2, lesson 3, from the record of the in-person system', /פרק 2, שיעור 3 מתוך/.test(hero) && hero.includes(ch2.lessons[2].n) && await href(p, '.hero .btn') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, hero.slice(0, 160));
   check('the course tile: chapters done, from the same record', /1 מתוך 13 פרקים · עכשיו בפרק 2/.test(norm(await text(p, '.tiles a[href="#/sys/course"]'))), await text(p, '.tiles a[href="#/sys/course"]'));
-  check('a trainee has no tile of the commanders\' system', !(await p.locator('.tiles a[href="../apollo-system/staff/index.html"]').count()));
+  check('a trainee has no tile of the commanders\' system, and has one of their attendance', !(await p.locator('.tiles a[href="../apollo-system/staff/index.html"]').count()) && /הנוכחות שלי/.test(await text(p, '.tiles:not(.today) a[href="#/sys/checkin"]')));
   check('no digital course and no campus practice on the system\'s home', !(await p.locator('.cc, a[href="#/practice"]').count()));
   check('the campus is one link away', await href(p, '.side-link') === '#/');
   const links = await p.evaluate(() => [...document.querySelectorAll('a[href^="../"]')].map((a) => a.getAttribute('href')));
@@ -642,13 +656,13 @@ console.log('10. the in-person system');
   check('a trainee who has not started: no errors', s2.errors.length === 0, s2.errors.join(' | '));
   await s2.ctx.close();
   const ad = await sys('/maslul/#/sys', { note: ADMIN, att: null });
-  check('staff and admins: the commanders\' system, and no attendance of their own', await ad.page.locator('.tiles a[href="../apollo-system/staff/index.html"]').count() === 1 && await ad.page.locator('#tAtt[hidden]').count() === 1);
+  check('staff and admins: the commanders\' system, and no attendance of their own', await ad.page.locator('.tiles a[href="../apollo-system/staff/index.html"]').count() === 1 && await ad.page.locator('#tAtt[hidden]').count() === 1 && !(await ad.page.locator('.tiles:not(.today) a[href="#/sys/checkin"]').count()));
   await ad.ctx.close();
 
   /* the course of the system: the same screen, on its record */
   const c = await sys('/maslul/#/sys/course');
   const cp = c.page;
-  check('the course screen of the system: its own navigation (schedule, attendance, its practice)', await cp.locator('.side a[href="../apollo-system/schedule/index.html"]').count() === 1 && await cp.locator('.side a[href="../apollo-system/checkin/index.html"]').count() === 1 && await cp.locator('.side a[href="../apollo/practice/index.html"]').count() === 1 && await href(cp, '.side .brand') === '#/sys');
+  check('the course screen of the system: its own navigation (schedule, attendance, its practice)', await cp.locator('.side a[href="#/sys/schedule"]').count() === 1 && await cp.locator('.side a[href="#/sys/checkin"]').count() === 1 && await cp.locator('.side a[href="../apollo/practice/index.html"]').count() === 1 && await href(cp, '.side .brand') === '#/sys');
   const tps = await cp.$$eval('.mlessons .tp', (a) => a.map((x) => x.className + '|' + x.getAttribute('href') + '|' + x.innerText.replace(/\s+/g, ' ')));
   check('the lessons a trainee passed on the chapter pages are done here, and the next one is now', /done/.test(tps[0]) && /done/.test(tps[1]) && /now/.test(tps[2]) && tps[2].includes('#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id), tps.slice(0, 3).join(' || '));
   await cp.click('.st[data-ch="' + ch1.id + '"]');
@@ -711,24 +725,279 @@ console.log('10. the in-person system');
   /* on a phone */
   const ph = await sys('/maslul/#/sys', { width: 390 });
   const tabs = await ph.page.$$eval('.tabbar .tab', (a) => a.map((x) => x.getAttribute('href')));
-  check('on a phone: home, path, schedule, practice and me in the tab bar', J(tabs) === J(['#/sys', '#/sys/course', '../apollo-system/schedule/index.html', '../apollo/practice/index.html', '../apollo/me/index.html']), J(tabs));
+  check('on a phone: home, path, schedule, practice and me in the tab bar', J(tabs) === J(['#/sys', '#/sys/course', '#/sys/schedule', '../apollo/practice/index.html', '../apollo/me/index.html']), J(tabs));
   check('on a phone: the practice waiting is marked on its tab', await ph.page.locator('.tabbar .badge.dot').count() === 1);
   check('on a phone: nothing scrolls sideways', await sideways(ph.page) <= 0);
   if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-390-dark.png') });
   await ph.ctx.close();
 }
 
+const WIDE = { cal: null, att: null };       /* a calendar and an attendance for the widths below (set in 10b) */
+/* ---------- 10b. the schedule and the attendance of the in-person system (#/sys/schedule, #/sys/checkin) ---------- */
+console.log('10b. schedule and attendance');
+{
+  const J = JSON.stringify;
+  const IN = { n: 'נועה', r: 1, c: true, t: true, k: true }, ADMIN = { n: 'יעל', r: 1, a: true, s: true, c: true };
+  /* a week of the course in Israel time (UTC+2 in December): NOW is Monday 14.12, 10:20 */
+  const at = (day, h, m) => new Date(Date.UTC(2026, 11, day, h - 2, m)).toISOString();
+  const PLAN = [[8, 0, 15, 'מסדר בוקר', 'רחבת המסדרים'], [8, 15, 90, 'מאפייני מסלול וחוקי קפלר', 'כיתה 3'], [9, 45, 15, 'הפסקה', ''], [10, 0, 90, 'עקבת קרקע וכיסוי', 'כיתה 3'],
+    [11, 30, 45, 'ע"ע: תרגול בקבוצות', 'כיתה 3'], [12, 15, 45, 'ארוחת צהריים', ''], [13, 0, 90, 'התנסות: סימולטור מסלולים', 'מעבדה 2'], [14, 30, 45, 'תחקור יומי', 'כיתה 3']];
+  function events(staff) {
+    const out = [];
+    for (const day of [13, 14, 15, 16, 20, 21, 22, 23, 24]) {
+      PLAN.forEach(([h, m, d, t, l], i) => {
+        const s = Date.UTC(2026, 11, day, h - 2, m);
+        out.push({ key: `k${day}-${i}`, title: t, location: l, desc: i === 3 ? 'בחומרי הקורס: פרק 3\nמביאים מחשב נייד.' : '', allDay: false, start: new Date(s).toISOString(), end: new Date(s + d * 6e4).toISOString() });
+      });
+      if (staff) out.push({ key: `s${day}`, title: 'ישיבת סגל', location: 'חדר המפקד', desc: '', allDay: false, staff: true, start: at(day, 15, 30), end: at(day, 16, 15) });
+    }
+    out.push({ key: 'trip17', title: 'סיור במרכז הבקרה', location: '', desc: '', allDay: true, start: '2026-12-17', end: '2026-12-18' });
+    return out.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  }
+  const body = (o = {}) => ({ ok: true, source: o.source || 'calendar', version: o.version || 'v1', connected: o.connected !== false, course: { start: '2026-12-13', weeks: 5 },
+    ...(o.staff ? { staffLayer: 'on' } : {}), events: events(o.staff) });
+  /* what this browser saw on its last visit: one session moved, one renamed, one cancelled, one not there yet */
+  function seen(staff) {
+    const ev = {};
+    for (const e of events(staff)) {
+      const s = e.allDay ? Date.UTC(2026, 11, 16, 22) : Date.parse(e.start), en = e.allDay ? Date.UTC(2026, 11, 17, 22) : Date.parse(e.end);
+      if (en > NOW.getTime()) ev[e.key] = { t: e.title, s, e: en, l: e.location, a: e.allDay ? 1 : 0 };
+    }
+    ev['k14-6'].s -= 15 * 6e4; ev['k14-6'].e -= 15 * 6e4;
+    ev['k15-1'].t = 'נושא ייקבע בהמשך';
+    ev.gone = { t: 'הרצאת אורח: חלל ותעשייה', s: Date.parse(at(15, 15, 30)), e: Date.parse(at(15, 16, 30)), l: '' };
+    delete ev['k15-4'];
+    return J({ at: NOW.getTime() - DAY, events: ev });
+  }
+  WIDE.cal = body();
+  const MINE = (staff) => ({ 'apollo:schedule:owner': '""', ['apollo:schedule:seen:calendar' + (staff ? ':staff' : '')]: seen(staff) });
+  async function sc(o = {}) {
+    const v = await open(o.path || '/maslul/#/sys/schedule', { note: o.note || IN, att: null, cal: o.cal === undefined ? body() : o.cal, width: o.width,
+      store: Object.assign({ 'etz7-state:solo': partway() }, o.store || {}), session: o.session || {} });
+    await v.page.waitForFunction(() => !/טוען את הלוח/.test(document.getElementById('scSt')?.innerText || 'x'), null, { timeout: 8000 }).catch(() => {});
+    return v;
+  }
+
+  /* the way in: the old addresses open these screens in the new design */
+  for (const [old, hash] of [['/apollo-system/schedule/', '#/sys/schedule'], ['/apollo-system/checkin/', '#/sys/checkin']]) {
+    const w = await open(old, { note: IN, cal: body(), att: { enrolled: false } });
+    await w.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
+    check(`the new design: ${old} opens ${hash}`, new URL(w.page.url()).pathname === '/maslul/' && new URL(w.page.url()).hash === hash, w.page.url());
+    await w.ctx.close();
+    const wo = await open(old, { note: IN, ui: null, cal: body(), att: { enrolled: false } });
+    check(`the current design: ${old} stays`, new URL(wo.page.url()).pathname === old, wo.page.url());
+    await wo.ctx.close();
+  }
+  const g = await sc({ note: LEARNER });
+  check('the schedule outside the course: the way to ask to join, and the calendar is not asked', /פתוחה לחניכי הקורס ולסגל/.test(await text(g.page, '.empty h1')) && !g.asked.some((x) => /apollo-schedule/.test(x)));
+  await g.ctx.close();
+
+  /* the schedule of a trainee, on a computer */
+  const v = await sc({ store: MINE(false) });
+  const p = v.page;
+  check('the schedule: from the course calendar, with the account', v.asked.includes('/api/apollo-schedule') && /מחובר ליומן הקורס/.test(await text(p, '#scSt')), await text(p, '#scSt'));
+  check('the schedule is the "לוח הזמנים" of the top bar', /לוח הזמנים/.test(await text(p, '.cbar .pill.on')));
+  check('where the course is: week 1 of 5, day 2 of 25', /שבוע 1 מתוך 5, יום 2 מתוך 25/.test(await text(p, '.sc-track')), await text(p, '.sc-track'));
+  const now = norm(await text(p, '.nn.now'));
+  check('now in class: the session, its room, the time left', /עכשיו בכיתה/.test(now) && now.includes('עקבת קרקע וכיסוי') && now.includes('כיתה 3') && /נשארו 1:10 שע׳/.test(now), now);
+  check('now: its chapter of the course, one press away', await p.locator('.nn.now a[data-go-ch="' + C.chapters[2].id + '"]').count() === 1 && await href(p, '.nn.now .lnk') === '#/sys/course');
+  const nx = norm(await text(p, '.nn:not(.now)'));
+  check('next: self study in 70 minutes, with the way to the practice', /אחר כך/.test(nx) && /בעוד 70 דקות/.test(nx) && nx.includes('ע"ע: תרגול בקבוצות') && await href(p, '.nn:not(.now) .lnk') === '../apollo/practice/index.html', nx);
+  const ch = norm(await text(p, '.sc-ch'));
+  check('what changed since the last visit: moved, renamed, new and cancelled', /4 שינויים בלוח מאז הביקור הקודם/.test(ch) && /הוזז/.test(ch) && /עודכן/.test(ch) && /היה: נושא ייקבע בהמשך/.test(ch) && /חדש/.test(ch) && /בוטל/.test(ch) && ch.includes('הרצאת אורח: חלל ותעשייה'), ch);
+  const cols = await p.$$eval('.sc-wk .sc-col', (a) => a.map((c) => c.className + '|' + c.querySelector('h3').innerText.replace(/\s+/g, ' ')));
+  check('on a computer, the week: Sunday to Thursday, today marked', cols.length === 5 && /^sc-col\|ראשון 13\.12/.test(cols[0]) && /today/.test(cols[1]) && /חמישי 17\.12/.test(cols[4]), J(cols));
+  check('a whole day out (the trip) is in its day', /סיור במרכז הבקרה/.test(await text(p, '.sc-wk .sc-col:nth-child(5)')) && /כל היום/.test(await text(p, '.sc-wk .sc-col:nth-child(5)')));
+  check('breaks are not in the week', !/ארוחת צהריים/.test(await text(p, '.sc-wk')));
+  check('the sessions changed are marked in the week', await p.locator('.sc-wk .ag-ev.chg').count() === 3);
+  check('a trainee sees no staff layer', !(await p.locator('.sc-stf, .st-tag').count()));
+  check('the first week: no earlier week', await p.locator('[data-sc="wk"][data-v="-1"]').isDisabled());
+  await p.click('.sc-ch button[data-v="k14-6"]');
+  check('a change opens its session in the board', await p.locator('.sc-board button[data-v="k14-6"][aria-expanded="true"]').count() === 1 && await p.evaluate(() => document.activeElement?.getAttribute('data-v')) === 'k14-6');
+  check('its details say what moved', /הוזז ביומן. היה:/.test(await text(p, '.sc-board .ag-more')), await text(p, '.sc-board .ag-more'));
+  await p.click('.sc-ch [data-sc="ack"]');
+  check('"ראיתי": the changes are put away', !(await p.locator('.sc-ch').count()) && !(await p.locator('.ag-ev.chg').count()));
+  await p.click('.seg [data-v="day"]');
+  check('the day view: today chosen, and kept for the next visit', await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY && await p.evaluate(() => localStorage.getItem('apollo:schedule:view')) === '"day"');
+  check('the day: the now line at 10:20, after what is on', /10:20/.test(await text(p, '.ag-now')) && await p.evaluate(() => { const n = document.querySelector('.ag-now'); return !!n && n.previousElementSibling?.classList.contains('live'); }));
+  check('the day: breaks are short lines', /צהריים · 45 דק׳/.test(await text(p, '.sc-board')), await text(p, '.ag-br'));
+  await p.click('.sc-board button[data-v="k14-3"]');
+  const more = norm(await text(p, '.sc-board .ag-more'));
+  check('a session opens in place: its time, room, notes and chapter (the chapter line is not repeated)', more.includes('10:00–11:30') && more.includes('מביאים מחשב נייד.') && !more.includes('בחומרי הקורס') && /פרק 3 במסלול/.test(more), more);
+  await p.click('.sc-days [data-v="2026-12-17"]');
+  check('another day of the week', /יום חמישי, 17 בדצמבר/.test(await text(p, '.ag-h')) && /סיור במרכז הבקרה/.test(await text(p, '.sc-board .ag')));
+  await p.click('[data-sc="wk"][data-v="1"]');
+  check('the next week', /שבוע 2/.test(await text(p, '.sc-bh h2')) && await p.locator('.tr-w.on').getAttribute('data-v') === '2026-12-20');
+  await p.click('.tr-w[data-v="2026-12-13"]');
+  check('back to this week from the weeks of the course, on today', /שבוע 1/.test(await text(p, '.sc-bh h2')) && await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY);
+  if (await p.locator('.sc-board button[data-v="k14-3"]').getAttribute('aria-expanded') !== 'true') await p.click('.sc-board button[data-v="k14-3"]');
+  await p.click('.sc-board a[data-go-ch]');
+  await p.waitForTimeout(300);
+  check('the chapter of a session opens on the course screen', (await p.evaluate(() => location.hash)) === '#/sys/course' && (await p.$$eval('.mlessons .tp', (a) => a.map((x) => x.getAttribute('href')))).some((h) => (h || '').includes(C.chapters[2].id)));
+  const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('apollo:schedule:last')));
+  check('a copy is kept for a moment without a connection', kept && kept.body && kept.body.events.length === events(false).length);
+  check('no errors', v.errors.length === 0, v.errors.join(' | '));
+  if (SHOTS) { await p.goto(BASE + '/maslul/#/sys/schedule'); await p.waitForTimeout(400); await p.screenshot({ path: join(SHOTS, 'system-schedule-1440-dark.png') }); }
+  await v.ctx.close();
+
+  /* a newer version of the calendar while the screen is open */
+  let n = 0;
+  const up = await sc({ cal: () => body({ version: ++n > 1 ? 'v2' : 'v1' }) });
+  await up.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await up.page.waitForFunction(() => /עודכן/.test(document.getElementById('scNews')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+  check('the calendar is asked again, and a change is said aloud', n >= 2 && /הלוח עודכן עכשיו ביומן הקורס/.test(await up.page.evaluate(() => document.getElementById('scNews').textContent)), String(n));
+  await up.ctx.close();
+
+  /* staff: the staff layer, never kept on the device */
+  const s = await sc({ note: ADMIN, cal: body({ staff: true }), store: MINE(true) });
+  check('staff: the staff meetings of the week, tagged', await s.page.locator('.sc-wk .st-tag').count() === 4 && /4 שינויים/.test(await text(s.page, '.sc-ch h2')));
+  await s.page.click('.sc-stf');
+  check('staff: the layer can be hidden (the board as trainees see it), and it is remembered', !(await s.page.locator('.sc-wk .st-tag').count()) && await s.page.evaluate(() => localStorage.getItem('apollo:schedule:nostaff')) === 'true');
+  await s.page.click('.sc-stf');
+  check('staff: and shown again', await s.page.locator('.sc-wk .st-tag').count() === 4);
+  const sk = await s.page.evaluate(() => JSON.parse(localStorage.getItem('apollo:schedule:last')).body);
+  check('the copy on the device has no staff layer', !sk.staffLayer && sk.events.every((e) => !e.staff), J(Object.keys(sk)));
+  check('staff: no errors', s.errors.length === 0, s.errors.join(' | '));
+  await s.ctx.close();
+  const o = await sc({ store: { 'apollo:schedule:owner': '"someone.else@example.com"', 'apollo:schedule:seen:calendar': seen(false) } });
+  check('another account on this device starts clean: no changes from what someone else saw', !(await o.page.locator('.sc-ch').count()));
+  await o.ctx.close();
+
+  /* sample, setup, the account not in the course, no connection */
+  const sm = await sc({ cal: body({ source: 'sample', connected: false }) });
+  check('a sample calendar says so, above and below', /לוח לדוגמה/.test(await text(sm.page, '.sc-note')) && /יומן הקורס עוד לא חובר/.test(await text(sm.page, '#scSt')) && /זה לוח לדוגמה/.test(await text(sm.page, '.sc-foot')));
+  await sm.ctx.close();
+  const su = await sc({ cal: { ok: false, error: 'setup_incomplete' } });
+  check('the calendar still being set up: said, with a sample to look at', /עוד בהגדרה/.test(await text(su.page, '.empty h2')) && await su.page.locator('[data-sc="sample"]').count() === 1);
+  await su.ctx.close();
+  const nm = await sc({ cal: (u) => /sample=1/.test(u) ? body({ source: 'sample' }) : { ok: false, need: 'google', reason: 'not_member', _status: 403 }, store: { 'apollo:schedule:last': J({ at: NOW.getTime(), body: body() }) } });
+  check('an account not in the course: the way to ask to join', /עוד לא שייך לקורס הפרונטלי/.test(await text(nm.page, '.empty')) && await href(nm.page, '.empty .btn.pri') === '../account/index.html#join');
+  check('...and the device keeps no copy of the schedule', await nm.page.evaluate(() => localStorage.getItem('apollo:schedule:last')) === null);
+  await nm.page.click('[data-sc="sample"]');
+  await nm.page.waitForSelector('.sc-note', { timeout: 5000 }).catch(() => {});
+  check('...and a sample to look at meanwhile', /לוח לדוגמה/.test(await text(nm.page, '.sc-note')) && nm.asked.includes('/api/apollo-schedule'));
+  await nm.ctx.close();
+  const off = await sc({ cal: 'abort', store: { 'apollo:schedule:last': J({ at: NOW.getTime() - 30 * 6e4, body: body() }) } });
+  check('no connection: the copy kept, and when it is from', /אין חיבור כרגע. מוצג עותק שמור מ-09:50/.test(await text(off.page, '#scSt')) && /עקבת קרקע וכיסוי/.test(await text(off.page, '.nn.now')), await text(off.page, '#scSt'));
+  await off.ctx.close();
+  const off2 = await sc({ cal: 'abort' });
+  check('no connection and no copy: said, with a way to try again', /אין חיבור ליומן הקורס/.test(await text(off2.page, '.empty h2')) && await off2.page.locator('[data-sc="retry"]').count() === 1);
+  check('no connection: no errors', off2.errors.length === 0, off2.errors.join(' | '));
+  await off2.ctx.close();
+
+  /* on a phone: the day, always */
+  const ph = await sc({ width: 390, store: { 'apollo:schedule:view': '"week"' } });
+  check('on a phone: the day, whatever was chosen on a computer', await ph.page.locator('.sc-days').count() === 1 && !(await ph.page.locator('.sc-wk').count()) && !(await ph.page.locator('.sc-bh .seg').isVisible()));
+  check('on a phone: the schedule tab is on', await ph.page.locator('.tabbar .tab.on').getAttribute('href') === '#/sys/schedule');
+  check('on a phone: nothing scrolls sideways', await sideways(ph.page) <= 0);
+  if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-schedule-390-dark.png'), fullPage: true });
+  await ph.ctx.close();
+
+  /* attendance */
+  const DAYS = [{ day: '2026-12-13', status: 'late' }, { day: '2026-12-11', status: 'present' }, { day: '2026-12-10', status: 'excused' }, { day: '2026-12-09', status: 'absent' }];
+  const W = { from: '07:30', until: '11:00', late_until: '12:00' };
+  const A0 = { enrolled: true, enrollment_id: 'e1', state: 'open', window: W, area_set: true, consent: true, today: TODAY, cohort: 'מחזור י״ח', days: DAYS, mark: null };
+  const att = (x) => Object.assign({}, A0, x);
+  WIDE.att = A0;
+  const MARKED = att({ mark: { status: 'present', at: NOW.toISOString(), source: 'self' }, days: [{ day: TODAY, status: 'present' }].concat(DAYS) });
+  const GEO = { latitude: 31.2468, longitude: 34.7913, accuracy: 12 };
+  async function ci(o = {}) {
+    const v = await open('/maslul/#/sys/checkin', { note: o.note || IN, att: o.att === undefined ? A0 : o.att, more: o.more || null, geo: o.geo || null, width: o.width, store: { 'etz7-state:solo': partway() } });
+    await v.page.waitForFunction(() => !/בודקים את הנוכחות/.test(document.getElementById('ciBody')?.innerText || 'x'), null, { timeout: 8000 }).catch(() => {});
+    return v;
+  }
+  const c = await ci({ geo: GEO, more: { after: MARKED } });
+  const cp = c.page;
+  check('attendance: today and the cohort', /יום שני, 14 בדצמבר, מחזור י״ח/.test(await text(cp, '#ciDay')), await text(cp, '#ciDay'));
+  check('attendance open: "אני כאן", until when', /מסמנים נוכחות/.test(await text(cp, '.ci-now h2')) && /אפשר לסמן עד 11:00, ועם איחור עד 12:00/.test(await text(cp, '.ci-now')) && await cp.locator('[data-ci="here"]').count() === 1);
+  check('the last 30 days, in words', norm(await text(cp, '.ci-hist')).includes('איחור') && norm(await text(cp, '.ci-hist')).includes('היעדרות מוצדקת') && norm(await text(cp, '.ci-hist')).includes('חיסור') && await cp.locator('.hd li').count() === 4);
+  await cp.click('[data-ci="here"]');
+  await cp.waitForFunction(() => /סומנה/.test(document.querySelector('.ci-now h2')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
+  const calls = await cp.evaluate(() => window.__rpc);
+  const ck = calls.find((x) => x[0] === 'check_in');
+  check('"אני כאן": the location is asked once and sent to the check, with its accuracy', !!ck && ck[1].p_lat === GEO.latitude && ck[1].p_lng === GEO.longitude && ck[1].p_accuracy === GEO.accuracy && calls.filter((x) => x[0] === 'check_in').length === 1, J(calls));
+  check('marked: said, with the time and where', /הנוכחות של היום סומנה/.test(await text(cp, '.ci-now h2')) && /סומן ב-10:20, באזור הבסיס/.test(await text(cp, '.ci-now')) && await cp.locator('[data-ci="here"]').count() === 0);
+  check('the location is not kept on the device', await cp.evaluate((g) => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), x = localStorage.getItem(k); if (x.includes(String(g.latitude)) || x.includes(String(g.longitude))) return false; } return true; }, GEO));
+  await cp.click('.cbar a[href="#/sys"]');
+  await cp.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
+  check('back home: today\'s attendance is marked there too', /סומנה/.test(await text(cp, '#tAtt')));
+  check('attendance: no errors', c.errors.length === 0, c.errors.join(' | '));
+  if (SHOTS) { await cp.goto(BASE + '/maslul/#/sys/checkin'); await cp.waitForTimeout(400); await cp.screenshot({ path: join(SHOTS, 'system-checkin-1440-dark.png') }); }
+  await c.ctx.close();
+
+  const out = await ci({ geo: GEO, more: { check: { result: 'outside' } } });
+  await out.page.click('[data-ci="here"]');
+  await out.page.waitForSelector('.ci-msg', { timeout: 8000 }).catch(() => {});
+  check('outside the base: said what to do, nothing marked', /מחוץ לאזור הבסיס/.test(await text(out.page, '.ci-msg')) && await out.page.locator('.ci-msg[role="alert"]').count() === 1 && await out.page.locator('[data-ci="here"]').count() === 1);
+  await out.ctx.close();
+  const den = await ci();
+  await den.page.click('[data-ci="here"]');
+  await den.page.waitForSelector('.ci-msg', { timeout: 25000 }).catch(() => {});
+  check('no permission for the location: said how to allow it, and the database is not asked', /הדפדפן לא קיבל הרשאה למיקום/.test(await text(den.page, '.ci-msg')) && !(await den.page.evaluate(() => window.__rpc.some((x) => x[0] === 'check_in'))), await text(den.page, '.ci-msg'));
+  await den.ctx.close();
+
+  const cs = await ci({ att: att({ consent: false }) });
+  check('first time: what is checked, and consent asked before anything', /רגע לפני הסימון הראשון/.test(await text(cs.page, '.ci-now h2')) && /נשמרת רק התשובה/.test(await text(cs.page, '.ci-now')) && !(await cs.page.locator('[data-ci="here"]').count()));
+  await cs.page.click('[data-ci="consent"]');
+  await cs.page.waitForSelector('[data-ci="here"]', { timeout: 5000 }).catch(() => {});
+  const cc = await cs.page.evaluate(() => window.__rpc.find((x) => x[0] === 'set_location_consent'));
+  check('consent given: saved for this enrolment, and "אני כאן" is next', cc && cc[1].p_enrollment === 'e1' && cc[1].p_on === true && await cs.page.evaluate(() => document.activeElement?.getAttribute('data-ci')) === 'here', J(cc));
+  await cs.page.click('.ci-how summary');
+  await cs.page.click('[data-ci="revoke"]');
+  check('taking consent back asks first', /בלי ההסכמה אי אפשר לסמן נוכחות לבד/.test(await text(cs.page, '.ci-ask')));
+  await cs.page.click('[data-ci="revoke-no"]');
+  check('"להשאיר" keeps it', !(await cs.page.locator('.ci-ask').count()) && await cs.page.locator('[data-ci="here"]').count() === 1);
+  await cs.page.click('[data-ci="revoke"]');
+  await cs.page.click('[data-ci="revoke-yes"]');
+  await cs.page.waitForSelector('[data-ci="consent"]', { timeout: 5000 }).catch(() => {});
+  const cr = await cs.page.evaluate(() => window.__rpc.filter((x) => x[0] === 'set_location_consent').pop());
+  check('consent taken back: saved, and the consent card is back', cr && cr[1].p_on === false && await cs.page.locator('[data-ci="consent"]').count() === 1);
+  check('consent: no errors', cs.errors.length === 0, cs.errors.join(' | '));
+  await cs.ctx.close();
+
+  for (const [what, a, re] of [
+    ['late', att({ state: 'late' }), /מסמנים נוכחות, באיחור[\s\S]*שעת ההתייצבות \(11:00\) עברה[\s\S]*אפשר לסמן עד 12:00/],
+    ['before', att({ state: 'before' }), /הסימון נפתח ב-07:30/],
+    ['closed', att({ state: 'closed' }), /חלון הסימון נסגר[\s\S]*היה פתוח עד 12:00/],
+    ['off', att({ state: 'off' }), /אין סימון נוכחות/],
+    ['no course today', att({ state: 'not_course_day' }), /אין קורס היום/],
+    ['no base area yet', att({ area_set: false }), /הסימון עוד לא מוכן/],
+    ['marked by the staff', att({ mark: { status: 'present', at: NOW.toISOString(), source: 'staff' } }), /סומן על ידי סגל הקורס ב-10:20/],
+    ['absent', att({ mark: { status: 'absent', at: NOW.toISOString(), source: 'staff' } }), /נרשם חיסור[\s\S]*פונים לסגל הקורס/],
+    ['staff, not a trainee', { enrolled: false }, null],
+    ['not in the course', { enrolled: false }, /הנוכחות פתוחה לחניכי הקורס/]
+  ]) {
+    const note = what === 'staff, not a trainee' ? ADMIN : what === 'not in the course' ? { n: 'רון', r: 1, c: true } : IN;
+    const x = await ci({ att: a, note });
+    const t = norm(await text(x.page, '#ciBody'));
+    if (what === 'staff, not a trainee') check('attendance, staff: the attendance of the trainees is in the commanders\' system', /הנוכחות כאן היא של חניכי הקורס/.test(t) && await href(x.page, '#ciBody .btn') === '../apollo-system/staff/index.html', t);
+    else if (what === 'not in the course') check('attendance, not in the course: the way to ask to join', re.test(t) && await href(x.page, '#ciBody .btn') === '../account/index.html#join', t);
+    else check('attendance, ' + what + ': said plainly, and "אני כאן" only while it can be marked', re.test(t) && !(await x.page.locator('[data-ci="here"]').count()) === (what !== 'late'), t.slice(0, 200));
+    check('attendance, ' + what + ': no errors', x.errors.length === 0, x.errors.join(' | '));
+    await x.ctx.close();
+  }
+  const fl = await ci({ more: { fail: 'my_attendance' } });
+  check('attendance did not load: said why, with a way to try again', /הנוכחות לא נטענה/.test(await text(fl.page, '.ci-now h2')) && /אין חיבור לשרת/.test(await text(fl.page, '.ci-now')) && await fl.page.locator('[data-ci="retry"]').count() === 1);
+  await fl.ctx.close();
+  const cph = await ci({ width: 390, att: att({ consent: false }) });
+  check('attendance on a phone: nothing scrolls sideways', await sideways(cph.page) <= 0);
+  if (SHOTS) await cph.page.screenshot({ path: join(SHOTS, 'system-checkin-390-dark.png'), fullPage: true });
+  await cph.ctx.close();
+}
+
 /* ---------- 11. widths ---------- */
 console.log('11. widths');
-const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/practice', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id];
+const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id];
 for (const width of [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920]) {
-  const some = [320, 390, 760, 761, 1024, 1440].includes(width) ? PAGES : PAGES.slice(0, 5);
+  const some = [320, 390, 760, 761, 1024, 1440].includes(width) ? PAGES : PAGES.slice(0, 6);
   for (const path of some) {
-    const v = await open(path, { width, store: { 'etz7-state:solo': partway() } });
+    const v = await open(path, { width, store: { 'etz7-state:solo': partway() }, cal: WIDE.cal, att: WIDE.att });
+    if (/schedule/.test(path)) await v.page.waitForSelector('.sc-board', { timeout: 8000 }).catch(() => {});
+    if (/checkin/.test(path)) await v.page.waitForSelector('.ci-hist', { timeout: 8000 }).catch(() => {});
     if (/lesson|exam|practice/.test(path)) await v.page.waitForSelector('.stage .q-t, .stage .idea', { timeout: 10000 }).catch(() => {});
     const w = await sideways(v.page);
     check(`${width} ${path}: nothing scrolls sideways`, w <= 0, w + 'px');
-    const cut = await v.page.evaluate(() => [...document.querySelectorAll('.btn, .tile, .part, .tp, .tab, .opt, .hook')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.className + ': ' + e.innerText.slice(0, 30)));
+    const cut = await v.page.evaluate(() => [...document.querySelectorAll('.btn, .tile, .part, .tp, .tab, .opt, .hook, .nn, .ag-b, .tr-w, .sc-days button, .ci-now')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.className + ': ' + e.innerText.slice(0, 30)));
     check(`${width} ${path}: no button or card is cut`, cut.length === 0, cut.join(' | '));
     check(`${width} ${path}: no errors`, v.errors.length === 0, v.errors.join(' | '));
     check(`${width} ${path}: every file comes from the site itself`, v.outside.length === 0, v.outside.join(' '));

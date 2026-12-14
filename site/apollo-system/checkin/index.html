@@ -2076,6 +2076,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 .skip-link:focus{transform:none}
 main:focus{outline:none}
 </style>
+<script>
+/* TEMPORARY, while the two designs are compared: in the new design attendance is a screen of the in-person system in the
+   new front end (/maslul/#/sys/checkin). campus-ui-hub (this tab only) keeps this page, for the checks of its skin.
+   A return from Google sign-in to this page is left to finish here. */
+(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub') && !/[#&](access_token|error_description)=/.test(location.hash) && !/[?&]code=/.test(location.search)) location.replace('../../maslul/#/sys/checkin'); } catch (e) {} })();
+</script>
 </head>
 <body class="app-page has-tabs has-side">
 <a class="skip-link" href="#app" onclick="var m=document.getElementById('app');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
