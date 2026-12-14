@@ -71,8 +71,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .sim-r b{font-weight:800;color:#FFFFFF;font-variant-numeric:tabular-nums}
 .sim-r span.good{background:#0F3B2C;border-color:#12A160;color:#6BE3A8}
 .sim-r span.good b{color:#6BE3A8}
-.sim-say{margin-top:12px;font-size:15px;color:var(--m-mut);line-height:1.5}
-.sim-say b{color:var(--m-ink);font-weight:700}
 input[type=range]{-webkit-appearance:none;appearance:none;height:10px;border-radius:99px;margin:0;cursor:pointer;background:#2A3570}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#FFFFFF;border:5px solid #F0623E;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:5px solid #F0623E}

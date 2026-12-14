@@ -184,13 +184,27 @@ const styles = (page, at) => page.evaluate((at) => {
   return list.map((e) => { const t = one(e).join(';'); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) | 0; return h; });
 }, at);
 /* a page keeps arranging itself for a moment after it loads (the side bar, the bars of the map): wait until two looks agree */
-async function settled(page) { let prev = await styles(page, null); for (let i = 0; i < 10; i++) { await page.waitForTimeout(350); const cur = await styles(page, null); if (cur.length === prev.length && cur.every((h, k) => h === prev[k])) return cur; prev = cur; } return prev; }
+/* "agree" = three looks in a row, 350 ms apart, after the fonts are in: a slow machine (the CI runner) once compared a course
+   page whose side bar had not taken its place yet (2026-12-14, one margin of MAIN.wrap) */
+async function settled(page) {
+  await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
+  let prev = await styles(page, null), same = 0;
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(350);
+    const cur = await styles(page, null);
+    if (cur.length === prev.length && cur.every((h, k) => h === prev[k])) { if (++same >= 2) return cur; } else same = 0;
+    prev = cur;
+  }
+  return prev;
+}
 for (const theme of ['dark', 'light']) {
   for (const [name, path] of Object.entries(PAGES)) {
     for (const width of name === 'course' || name === 'chapter' ? [1440, 390] : [1440]) {
       const store = theme === 'light' ? { 'campus:theme': 'light' } : {};
       const plain = await open(path, { width, store, steady: true }), withSwitch = await open(path, { width, store: { ...store, 'campus-ui': 'old', 'campus-ui-switch': '1' }, steady: true });
-      const a = await settled(plain.page), b = await settled(withSwitch.page);
+      let a = await settled(plain.page), b = await settled(withSwitch.page);
+      const same = () => a.length === b.length && a.every((x, i) => x === b[i]);
+      if (!same()) { await plain.page.waitForTimeout(1500); a = await settled(plain.page); b = await settled(withSwitch.page); }   /* a late arrangement on one of the two: look once more */
       const meta = (v) => v.page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.content);
       const diff = a.length === b.length ? a.findIndex((x, i) => x !== b[i]) : -2;
       let detail = '';

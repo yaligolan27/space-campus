@@ -9,8 +9,9 @@
         loads comes from the folders that stay open to visitors (welcome/, assets/)
      2. day / night: the device's own setting at first, the button flips it and the site's shared choice is kept
      3. the simulation: the numbers are right, the slider, the keyboard and a drag of the satellite all move it
-     4. the way in: every button leads to the account page with ?next=/, one press goes straight to Google,
-        a failed sign-in falls back to the plain link, and a signed-in person just continues to the campus
+     4. the way in: every button says sign in or sign up and leads to the account page with ?next=/?ui=new (into the system,
+        in the new design), one press goes straight to Google, a failed sign-in falls back to the plain link, and a
+        signed-in person sees the same buttons and goes in through the account page without a second trip to Google
      5. 16 widths from a small phone to a wide screen: nothing is cut and nothing scrolls sideways */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -119,7 +120,7 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   check('sim: the Earth and its station turn', a1 !== a2, a1);
   await set(35700); s = await read();                         /* close enough: it settles on the exact height */
   check('sim: 35,786 km is one sidereal day, and the satellite stays overhead', s.alt === '35,786 ק״מ' && s.period === '23:56:04' && s.verdict === 'נשאר מעל התחנה' && s.good, JSON.stringify(s));
-  check('sim: finding it is said in words', /גאוסטציונרי/.test(await text(p, '#ls-say')));
+  check('sim: no line of words under the simulation (the user struck it out, 2026-12-14)', await p.locator('#ls-say, .sim-say').count() === 0);
   await set(42000); s = await read();
   check('sim: higher than that it falls behind', s.period === '29:24:57' && s.verdict === 'מפגר ב-67°', JSON.stringify(s));
   await set(30000); s = await read();
@@ -149,10 +150,14 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
 
 /* ---------- 4. the way in ---------- */
 {
-  const WANT = BASE + '/account/?next=%2F';
+  const WANT = BASE + '/account/?next=%2F%3Fui%3Dnew';
+  const LABELS = ['כניסה', 'הרשמה', 'הרשמה עם חשבון Google', 'יש לי חשבון, כניסה', 'הרשמה עם חשבון Google', 'כבר נרשמתי, כניסה'];
+  const ways = (page) => page.evaluate(() => Array.from(document.querySelectorAll('[data-signin]')).map((a) => ({ href: a.href, label: a.textContent.replace(/^G/, '').trim(), hidden: a.hidden })));
   const v = await open();
-  const links = await v.page.evaluate(() => Array.from(document.querySelectorAll('[data-signin]')).map((a) => a.href));
-  check('way in: six buttons, each a link to the account page that continues to the campus', links.length === 6 && links.every((h) => h === WANT), links.join(' '));
+  const links = await ways(v.page);
+  check('way in: six buttons, each a link to the account page that continues into the new design', links.length === 6 && links.every((l) => l.href === WANT), links.map((l) => l.href).join(' '));
+  check('way in: every button says sign in or sign up', JSON.stringify(links.map((l) => l.label)) === JSON.stringify(LABELS), links.map((l) => l.label).join(' | '));
+  check('way in: the header says "הקורסים", not "סוגי הקורסים"', (await v.page.locator('.lbar .pill[href="#kinds"]').textContent()).trim() === 'הקורסים' && !(await v.page.content()).includes('סוגי הקורסים'));
   await v.page.click('.lhero .btn.pri');
   await v.page.waitForTimeout(150);
   const asked = await v.page.evaluate(() => window.__asked);
@@ -167,18 +172,24 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   await f.page.waitForLoadState('networkidle');
   check('way in: when the sign-in cannot start, the plain link takes over', asks.includes(WANT), asks.join(' ') || f.page.url());
   const kept = await f.page.evaluate(() => { try { return (JSON.parse(sessionStorage.getItem('campus-next') || 'null') || {}).to; } catch (e) { return null; } });
-  check('way in: the account page remembers to continue to the campus', kept === '/', String(kept));
+  check('way in: the account page remembers to continue into the system, in the new design', kept === '/?ui=new', String(kept));
   await f.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
-  const back = await m.page.evaluate(() => { const a = document.querySelector('.lhero .btn.pri'), s = document.querySelector('.lhero .btn.ghost'); return { label: a.textContent.trim(), href: a.href, second: s.hidden, left: document.querySelectorAll('[data-signin]').length }; });
-  check('way in: a signed-in person continues straight to the campus', back.label === 'ממשיכים לקמפוס' && back.href === BASE + '/' && back.second && back.left === 0, JSON.stringify(back));
+  const mine = await ways(m.page);
+  check('way in: a signed-in person sees the same sign-in and sign-up buttons, never "to the campus"', JSON.stringify(mine.map((l) => l.label)) === JSON.stringify(LABELS) && mine.every((l) => l.href === WANT && !l.hidden) && !/לקמפוס/.test(await m.page.locator('body').innerText()), JSON.stringify(mine));
+  /* the page's own handler runs first; a listener on the document runs after it, sees what it did, and stops the trip */
+  const press = await m.page.evaluate(() => new Promise((res) => {
+    document.addEventListener('click', (e) => { const was = e.defaultPrevented; e.preventDefault(); res({ was, asked: window.__asked.length }); }, { once: true });
+    document.querySelector('.lhero .btn.ghost').click();
+  }));
+  check('way in: signed in already, a press follows the link to the account page, with no second trip to Google', !press.was && press.asked === 0, JSON.stringify(press));
   await m.ctx.close();
 
   /* without scripts at all the page still explains itself and the buttons still lead in */
   const bare = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const n = await bare.newPage(); await n.goto(PAGE);
-  check('way in: works without scripts', await n.locator('h1').isVisible() && (await n.getAttribute('.lhero .btn.pri', 'href')) === '../account/?next=%2F');
+  check('way in: works without scripts', await n.locator('h1').isVisible() && (await n.getAttribute('.lhero .btn.pri', 'href')) === '../account/?next=%2F%3Fui%3Dnew');
   await bare.close();
 }
 

@@ -25,6 +25,7 @@ cp -R site/. dist/
 # Space Campus at the root: index.html at /, its app, packs and media under /hub/ (index.html has <base href="hub/">).
 cp -R hub dist/hub
 mv dist/hub/index.html dist/index.html
+cp engine/ui.js dist/hub/ui.js      # TEMPORARY old / new design choice, read by index.html (keeps ?ui=new from the landing page)
 # The Apollo digital course as a regular campus course: packs in the campus template, written from the course sources.
 python3 tools/build_hub_apollo.py --out dist/hub --quiet
 cp -R admin dist/admin

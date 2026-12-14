@@ -21,28 +21,19 @@
   paintTheme();
 
   /* ---------- the way in ----------
-     Every button is a link to the account page, where the sign-in with Google lives, and ?next=/ continues to the campus
-     once the account is ready. Where the account script is here, one press goes straight to Google and comes back to
-     that same address. Somebody who is already signed in simply continues to the campus. */
+     Every button says what it does, sign in or sign up, for a visitor and for a signed-in person alike (the user asked for
+     that, 2026-12-14: no "to the campus" buttons). Each is a link to the account page, where the sign-in with Google lives,
+     and ?next=/?ui=new continues into the system in the new design once the account is ready (engine/ui.js reads ?ui=new).
+     Where the account script is here, one press goes straight to Google and comes back to that same address. A browser
+     that is already signed in skips Google: the account page sees the account and continues, or says it waits for approval. */
   var links = document.querySelectorAll('[data-signin]');
   function each(fn) { Array.prototype.forEach.call(links, fn); }
   function signedIn() { try { return !!(window.CampusAuth && window.CampusAuth.hint()); } catch (e) { return false; } }
-  function welcomeBack() {
-    if (!signedIn()) return;
-    each(function (a) {
-      a.setAttribute('href', a.getAttribute('data-home'));
-      a.removeAttribute('data-signin');
-      var t = a.querySelector('[data-t]');
-      if (t) t.textContent = a.getAttribute('data-in') || 'ממשיכים לקמפוס';
-      var g = a.querySelector('.gmark'); if (g) g.remove();
-      if (a.hasAttribute('data-second')) a.hidden = true;
-    });
-  }
   each(function (a) {
     a.addEventListener('click', function (ev) {
-      if (!a.hasAttribute('data-signin') || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       var A = window.CampusAuth;
-      if (!A || !A.signIn) return;                           /* no script: the link itself does the work */
+      if (!A || !A.signIn || signedIn()) return;             /* no script, or signed in already: the link itself does the work */
       ev.preventDefault();
       var to = a.href, done = false;
       function plain() { if (!done) { done = true; location.href = to; } }
@@ -54,7 +45,6 @@
       } catch (e) { clearTimeout(timer); plain(); }
     });
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', welcomeBack); else welcomeBack();
   window.addEventListener('pageshow', function () { each(function (a) { a.removeAttribute('aria-busy'); }); });
 
   /* ---------- the simulation: a satellite above a turning Earth ----------
@@ -65,8 +55,8 @@
   if (!svg) return;
   var MU = 398600.4418, RE = 6378, K = 0.00313, DAY = 86164.09, CX = 280, CY = 180, GEO = 35786, GPS = 20200;
   var el = { orbit: $('ls-orbit'), land: $('ls-land'), st: $('ls-st'), ray: $('ls-ray'), zen: $('ls-zen'), trail: $('ls-trail'), glow: $('ls-glow'), sat: $('ls-sat'), hit: $('ls-hit'),
-    range: $('ls-range'), val: $('ls-val'), period: $('ls-period'), verdict: $('ls-verdict'), vbox: $('ls-vbox'), say: $('ls-say'), box: $('ls-box') };
-  var alt = GPS, te = 50 * Math.PI / 180, off = 0, hold = 0, drag = false, last = 0, found = false;
+    range: $('ls-range'), val: $('ls-val'), period: $('ls-period'), verdict: $('ls-verdict'), vbox: $('ls-vbox'), box: $('ls-box') };
+  var alt = GPS, te = 50 * Math.PI / 180, off = 0, hold = 0, drag = false, last = 0;
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function kin(h) { var a = RE + h, T = 2 * Math.PI * Math.sqrt(a * a * a / MU); return { r: a * K, T: T, revs: DAY / T }; }
   function f(n) { return n.toFixed(1); }
@@ -110,7 +100,6 @@
     el.period.textContent = Math.floor(t / 3600) + ':' + two(Math.floor(t % 3600 / 60)) + ':' + two(t % 60);
     el.verdict.textContent = verdict;
     el.vbox.classList.toggle('good', locked);
-    if (locked && !found) { found = true; el.say.innerHTML = '<b>זה הגובה: 35,786 ק״מ.</b> כאן הקפה אחת נמשכת בדיוק יממה, והלוויין נשאר מעל אותה נקודה. קוראים לזה מסלול גאוסטציונרי, ובפרק 4 מבינים למה דווקא שם.'; }
   }
   function point(ev) {
     var m = svg.getScreenCTM(); if (!m) return null;

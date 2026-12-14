@@ -48,6 +48,7 @@
     '@media print{.uisw{display:none}}';
   function mount() {
     if (box || !document.body || window.parent !== window || !allowed()) return;   /* not inside a frame (a single simulation shown in a page) */
+    if (root.hasAttribute('data-ui-later')) return;                                 /* a page with no new design yet keeps the choice but shows no switch */
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     box = document.createElement('div');
     box.className = 'uisw'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'החלפת עיצוב האתר, זמני');
