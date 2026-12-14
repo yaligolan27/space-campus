@@ -117,9 +117,10 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   check('sim: starts at the height of the navigation satellites', s.alt === '20,200 ק״מ' && s.period === '11:58:42' && s.verdict === 'מקדים, 2 הקפות' && !s.good, JSON.stringify(s));
   const a1 = await p.getAttribute('#ls-st', 'transform'); await p.waitForTimeout(400); const a2 = await p.getAttribute('#ls-st', 'transform');
   check('sim: the Earth and its station turn', a1 !== a2, a1);
+  check('sim: no line of text under the simulation at first', await p.evaluate(() => document.getElementById('ls-say').getClientRects().length === 0));
   await set(35700); s = await read();                         /* close enough: it settles on the exact height */
   check('sim: 35,786 km is one sidereal day, and the satellite stays overhead', s.alt === '35,786 ק״מ' && s.period === '23:56:04' && s.verdict === 'נשאר מעל התחנה' && s.good, JSON.stringify(s));
-  check('sim: finding it is said in words', /גאוסטציונרי/.test(await text(p, '#ls-say')));
+  check('sim: finding it is said in words', /גאוסטציונרי/.test(await text(p, '#ls-say')) && await p.evaluate(() => document.getElementById('ls-say').getClientRects().length > 0));
   await set(42000); s = await read();
   check('sim: higher than that it falls behind', s.period === '29:24:57' && s.verdict === 'מפגר ב-67°', JSON.stringify(s));
   await set(30000); s = await read();
@@ -158,7 +159,14 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   const asked = await v.page.evaluate(() => window.__asked);
   check('way in: one press starts the sign-in with Google, coming back to the account page', asked.length === 1 && asked[0].redirectTo === WANT, JSON.stringify(asked));
   check('way in: the pressed button shows it is working, and the page stays', await v.page.getAttribute('.lhero .btn.pri', 'aria-busy') === 'true' && v.page.url() === PAGE);
+  check('way in: whoever comes in through this page gets the new design', await v.page.evaluate(() => localStorage.getItem('campus-ui')) === 'new');
   await v.ctx.close();
+  const chose = await open();                                 /* a browser that already chose the current design with the temporary switch keeps it */
+  await chose.page.evaluate(() => localStorage.setItem('campus-ui', 'old'));
+  await chose.page.click('.lhero .btn.pri');
+  await chose.page.waitForTimeout(150);
+  check('way in: a design already chosen with the switch is kept', await chose.page.evaluate(() => localStorage.getItem('campus-ui')) === 'old');
+  await chose.ctx.close();
 
   const f = await open({ auth: { mode: 'fail', note: null } });
   const asks = [];                                            /* the account page tidies ?next= out of the address, so look at what was asked for */
@@ -171,8 +179,10 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   await f.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
-  const back = await m.page.evaluate(() => { const a = document.querySelector('.lhero .btn.pri'), s = document.querySelector('.lhero .btn.ghost'); return { label: a.textContent.trim(), href: a.href, second: s.hidden, left: document.querySelectorAll('[data-signin]').length }; });
-  check('way in: a signed-in person continues straight to the campus', back.label === 'ממשיכים לקמפוס' && back.href === BASE + '/' && back.second && back.left === 0, JSON.stringify(back));
+  const back = await m.page.evaluate(() => { const a = document.querySelector('.lhero .btn.pri'), s = document.querySelector('.lhero .btn.ghost'); return { label: a.textContent.trim(), href: a.href, second: s.textContent.trim(), secondHref: s.href, shown: s.getClientRects().length > 0, left: document.querySelectorAll('[data-signin]').length,
+    all: [...document.querySelectorAll('a.btn')].map((b) => b.textContent.trim()) }; });
+  check('way in: a signed-in person goes straight in with the same press', back.href === BASE + '/' && back.secondHref === BASE + '/' && back.left === 0, JSON.stringify(back));
+  check('way in: the buttons still say sign-up and sign-in, never "to the campus"', /הרשמה/.test(back.label) && /כניסה/.test(back.second) && back.shown && !back.all.some((t) => /לקמפוס/.test(t)), JSON.stringify(back));
   await m.ctx.close();
 
   /* without scripts at all the page still explains itself and the buttons still lead in */
