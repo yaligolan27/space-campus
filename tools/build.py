@@ -11,6 +11,7 @@ Everything is plain files with relative links: the site opens from disk (file://
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -208,6 +209,32 @@ def words_of(html: str) -> int:
     return len(re.findall(r"\S+", re.sub(r"<[^>]+>", " ", text)))
 
 
+# Grading of quizzes and exams (docs/practice-exams.md). "client": the page checks the answers itself (practice, today).
+# "server": the page asks the database (campus.attempt_start / attempt_answer / attempt_submit) and the answer keys, the
+# "why" of every option and the explanations leave the page. Set per course in course.json, "grading": "server" or
+# {"topic_quiz": "...", "unit_exam": "...", "part_exam": "..."}, only after the same value is set in the database
+# (campus.courses.settings.grading). CAMPUS_GRADING=server forces every kind, for a local test build only.
+GRADING_KINDS = ("topic_quiz", "unit_exam", "part_exam")
+
+
+def grading_of(course: dict) -> dict:
+    g = os.environ.get("CAMPUS_GRADING") or course.get("grading") or "client"
+    if isinstance(g, str):
+        return {k: "server" if g == "server" else "client" for k in GRADING_KINDS}
+    return {k: "server" if g.get(k, g.get("default")) == "server" else "client" for k in GRADING_KINDS}
+
+
+def strip_keys(q: dict) -> dict:
+    """A question as a server-graded page ships it: prompt, options and unit stay, every hint of the answer goes."""
+    out = {k: v for k, v in q.items() if k not in ("answer", "tolerance", "explanation")}
+    if "options" in out:
+        out["options"] = [{k: v for k, v in o.items() if k not in ("correct", "why", "misconception")} for o in out["options"]]
+    if "variants" in out:
+        out["variants"] = [strip_keys(v) for v in out["variants"]]
+    out["srv"] = 1
+    return out
+
+
 def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     cid, slug = course["id"], entry["slug"]
     ch = ROOT / "courses" / cid / "chapters" / slug
@@ -219,6 +246,16 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     meta.setdefault("title", entry["title"])
     meta.setdefault("guiding_question", entry.get("guiding_question", ""))
     meta.update({"course": course["name"], "course_id": cid, "n": entry["n"]})
+    grading = grading_of(course)
+    meta["grading"] = {k: grading[k] for k in ("topic_quiz", "unit_exam")}
+    page_data = data
+    if "server" in meta["grading"].values():                     # the page gets the questions without their answers
+        hide = set()
+        if grading["topic_quiz"] == "server":
+            hide |= {qid for z in (data.get("quizzes") or {}).values() for qid in z.get("questions", [])}
+        if grading["unit_exam"] == "server":
+            hide |= set((data.get("exam") or {}).get("pool", []))
+        page_data = dict(data, questions={qid: strip_keys(x) if qid in hide else x for qid, x in data.get("questions", {}).items()})
     by_slug = {e["slug"]: e for e in course["chapters"]}
     i = built_slugs.index(slug) if slug in built_slugs else -1
     nav = {"course": {"href": f"../index.html#ch-{entry['n']}", "title": course["name"] + " · כל הפרקים"}}
@@ -252,7 +289,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         "ROOT": "../../",
         "CSS": read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css"),
         "CONTENT": content,
-        "DATA": js_json(data),
+        "DATA": js_json(page_data),
         "ENGINE": read(ENGINE / "campus.js"),
         "SIMS": sims.replace("</script", "<\\/script"),
     })
@@ -342,13 +379,14 @@ def build_part_exam(course: dict, part: dict, chapters: list, pools: dict) -> di
         keys = []
         for qid, q in pools.get(c["slug"], {}).items():
             key = f"{c['id']}:{qid}"
-            questions[key] = q
+            questions[key] = strip_keys(q) if grading_of(course)["part_exam"] == "server" else q
             keys.append(key)
         rows.append({"id": c["id"], "n": c["n"], "title": c["title"], "built": bool(c.get("built")), "href": f"../{c['slug']}/index.html", "pool": keys})
     data = {
         "course": {"id": cid, "name": course["name"]},
         "part": {"id": part["id"], "title": part["title"], "sub": part.get("sub", "")},
-        "exam": {"id": x["id"], "title": x["title"], "count": x.get("count", 30), "minutes": x.get("minutes", 45), "pass": x.get("pass", 0.7)},
+        "exam": {"id": x["id"], "title": x["title"], "count": x.get("count", 30), "minutes": x.get("minutes", 45), "pass": x.get("pass", 0.7),
+                 "grading": grading_of(course)["part_exam"]},
         "chapters": rows, "questions": questions,
     }
     css = read(ENGINE / "tokens.css") + "\n" + read(ENGINE / "campus.css") + "\n" + read(CAMPUS / "site.css")
