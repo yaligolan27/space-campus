@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* End-to-end check of the account pages in a real browser, against a LOCAL database (never the cloud):
    registration, the request to join the course, the commanders' system (requests, roster, attendance, notes, staff,
-   settings, users), the trainee's "אני כאן" with a mocked location, progress sync and the read-only progress view.
+   settings, users), the trainee's "אני כאן" with a mocked location, progress sync and the read-only progress view,
+   and (part 12) the same commanders' system inside the new screens (maslul/#/sys/staff, the old / new switch on).
 
    Needs, all local:
      - a fresh database with the migrations + two admin invites (see tools/dev_backend.mjs, and the lines below)
@@ -41,6 +42,7 @@ async function open(browser, o = {}) {
   const context = await browser.newContext({ viewport: { width, height: o.phone ? 844 : 900 }, deviceScaleFactor: 2, locale: 'he-IL', timezoneId: 'Asia/Jerusalem',
     isMobile: !!o.phone, hasTouch: !!o.phone, geolocation: o.geo, permissions: o.geo ? ['geolocation'] : [] });
   await context.route(SB + '/**', forward);
+  if (o.store || o.sess) await context.addInitScript(([st, se]) => { try { for (const k in st) localStorage.setItem(k, st[k]); for (const k in se) sessionStorage.setItem(k, se[k]); } catch (e) { /* ignore */ } }, [o.store || {}, o.sess || {}]);
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k) && !sessionStorage.getItem('e2e-out')) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push((o.name || 'page') + ' error: ' + e.message));
@@ -560,6 +562,109 @@ try {
   await pv.waitForTimeout(1500);
   ok(/account\/index\.html$/.test(await pv.locator('a#campus-acct').getAttribute('href')) && calls === 0, 'a visitor gets a link to the sign-in, and the button costs no call to the backend');
   await V.context.close();
+
+  /* ============ 12. the same system inside the new screens (the switch on) ============ */
+  console.log('12. the commanders\' system in the new screens');
+  const NEW = { 'campus-ui': 'new' }, B12 = '#/sys/staff/';
+  const Nw = await open(browser, { name: 'new admin', store: NEW, session: S.admin }), pw = Nw.page, away = [];
+  pw.on('request', (r) => { const u = r.url(); if (!u.startsWith(WEB) && !u.startsWith(SB) && !u.startsWith('data:') && !u.startsWith('blob:')) away.push(u); });
+  await pw.goto(WEB + '/apollo-system/staff/#trainees');
+  await pw.waitForURL(/\/maslul\/#\/sys\/staff\/trainees$/);
+  await pw.locator('.stf .t-row').first().waitFor();
+  ok(true, 'new: the old address of a screen opens the same screen in the new screens');
+  ok((await pw.locator('.cbar').count()) === 1 && (await pw.locator('.cbar .pill[aria-current="page"]').innerText()) === 'מפקדים', 'new: the top bar of the system, with the commanders\' system marked');
+  const nT = (await rpc(S.admin, 'staff_roster', { p_cohort: cohort })).trainees.length;
+  ok(nT >= 6 && (await pw.locator('.stf .t-row').count()) === nT, 'new: every approved trainee of the cohort, as the database lists them');
+  const hrefs = await pw.locator('.stf .tabs .tab').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  ok(hrefs.slice(0, -1).every((x) => x.startsWith(B12)) && hrefs.length === 8 && /admin\/index\.html$/.test(hrefs[hrefs.length - 1]), 'new: all seven screens of an admin live under #/sys/staff/, and the dashboard is its own page', hrefs.join(' '));
+  await pw.getByLabel('חיפוש חניך').fill('בטא');
+  ok((await pw.locator('.stf .t-row').count()) === 2, 'new: the search works here too');
+  await pw.getByLabel('חיפוש חניך').fill('');
+  await pw.locator('.stf .t-row', { hasText: 'נועה מזרחי' }).click();
+  await pw.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();
+  ok(/^#\/sys\/staff\/t\/[0-9a-f-]{36}$/.test(await pw.evaluate(() => location.hash)), 'new: a trainee\'s card has an address of its own');
+  ok(/קריאה 71%/.test(await pw.locator('#stf').innerText()) && /מכניקה מסלולית/.test(await pw.locator('#stf').innerText()), 'new: the card shows the exams and the learning');
+  const noaE = await rpc(S.admin, 'staff_roster', { p_cohort: cohort }).then((r) => r.trainees.find((t) => t.name === 'נועה מזרחי'));
+  const before = noaE.today && noaE.today.status;
+  await pw.locator('.stf .a-row .seg button.late').click();
+  await pw.locator('.stf .a-row .seg button.late[aria-pressed=true]').waitFor();
+  await pw.waitForTimeout(600);
+  ok((await rpc(S.admin, 'staff_trainee', { p_enrollment: noaE.enrollment_id })).today.status === 'late', 'new: a mark pressed in the new screens is saved in the database');
+  await pw.locator('.stf .a-row .seg button.' + (before || 'late')).click();
+  await pw.waitForTimeout(800);
+  await pw.locator('.stf .quick button', { hasText: 'הערה' }).click();
+  await pw.locator('dialog.dlg').waitFor();
+  ok(await pw.locator('dialog.dlg').evaluate((d) => getComputedStyle(d).fontFamily.split(',')[0].replace(/["']/g, '').trim() === 'Rubik'), 'new: the dialog is in the type of the new screens');
+  await pw.locator('dialog.dlg').getByLabel('כותרת').fill('שיחת אמצע קורס');
+  await pw.locator('dialog.dlg').getByRole('button', { name: 'לשמור' }).click();
+  await pw.locator('.stf .note', { hasText: 'שיחת אמצע קורס' }).waitFor();
+  ok(/נשמר/.test(await pw.locator('#toast').innerText()), 'new: a note is added, and the message says so');
+  await pw.goBack();
+  await pw.locator('.stf .t-row').first().waitFor();
+  ok(/\/trainees$/.test(pw.url()), 'new: back returns to the list');
+  /* another tab of the same browser writes progress: the open system is not drawn again */
+  await pw.evaluate(() => document.getElementById('stf').setAttribute('data-e2e', '1'));
+  const other = await Nw.context.newPage();
+  await other.goto(WEB + '/maslul/#/sys');
+  await other.evaluate(() => localStorage.setItem('campus:course:apollo:last', JSON.stringify({ t: Date.now() })));
+  await pw.waitForTimeout(900);
+  ok((await pw.locator('#stf[data-e2e="1"]').count()) === 1, 'new: a change from another tab does not redraw the open system');
+  await other.close();
+  for (const [hsh, sel] of [['', '.tiles'], ['attendance', '.a-row'], ['requests', '.pnl'], ['team', '.pnl'], ['settings', '.pnl'], ['users', '.u-row']]) {
+    await pw.goto(WEB + '/maslul/' + (hsh ? B12 + hsh : '#/sys/staff'));
+    await pw.locator('.stf ' + sel).first().waitFor();
+    await pw.waitForTimeout(250);
+    await fits(pw, 'new ' + (hsh || 'today') + ', 1280');
+  }
+  await shot(pw, 'new-01-admin-users');   // the view only: a whole long page of the new screens takes too long to draw at twice the pixels
+  await pw.locator('.cbrand').click();
+  await pw.locator('a.tile[href="#/sys/staff"]').click();
+  await pw.locator('.stf .tiles').waitFor();
+  ok(true, 'new: from the home of the system to the commanders\' system and back in again');
+  await pw.setViewportSize({ width: 390, height: 844 });
+  for (const hsh of ['', 'trainees', 'attendance', 'requests', 'settings', 'users', 't/' + noaE.enrollment_id]) {
+    await pw.goto(WEB + '/maslul/' + (hsh ? B12 + hsh : '#/sys/staff'));
+    await pw.locator('#stf #view > *').first().waitFor();
+    await pw.waitForTimeout(300);
+    await fits(pw, 'new ' + (hsh.split('/')[0] || 'today') + ', 390');
+  }
+  ok((await pw.locator('.tabbar .tab[aria-current="page"]').innerText()).trim() === 'מפקדים', 'new, phone: the staff\'s tab bar holds the commanders\' system, and it is marked');
+  ok(away.length === 0, 'new: nothing is loaded from another site', [...new Set(away)].join(' '));
+  await Nw.context.close();
+
+  /* a personal commander on a phone: own trainees only, the same marks */
+  const Nc = await open(browser, { name: 'new commander', phone: true, store: NEW, session: S.cmdA }), pnc = Nc.page;
+  await pnc.goto(WEB + '/maslul/#/sys/staff/attendance');
+  await pnc.locator('.stf .a-row').first().waitFor();
+  ok((await pnc.locator('.stf .a-row').count()) === 3, 'new, commander: attendance shows only own trainees');
+  ok((await pnc.locator('.stf .tabs .tab').allInnerTexts()).join() === 'היום,חניכים,נוכחות,סטטיסטיקת הקורס', 'new, commander: only today, trainees and attendance, and the course statistics');
+  await fits(pnc, 'new commander attendance, 390');
+  await shot(pnc, 'new-02-cmd-attendance');
+  await Nc.context.close();
+
+  /* a trainee and a lecturer: the system answers as on its page; a visitor does not even load it */
+  const Nt = await open(browser, { name: 'new trainee', phone: true, store: NEW, session: S.noa }), pnt = Nt.page;
+  await pnt.goto(WEB + '/maslul/#/sys/staff');
+  await pnt.getByText('לסגל הקורס בלבד').waitFor();
+  ok((await pnt.locator('.tabbar .tab', { hasText: 'מפקדים' }).count()) === 0 && (await pnt.locator('.tabbar .tab', { hasText: 'תרגול' }).count()) === 1, 'new, trainee: refused, and the tab bar keeps the practice');
+  await Nt.context.close();
+  const Ng = await open(browser, { name: 'new lecturer', store: NEW, session: S.gil }), png = Ng.page;
+  await png.goto(WEB + '/maslul/#/sys/staff');
+  await png.getByText('המערכת למפקדי הקורס').waitFor();
+  ok(true, 'new, lecturer: the commanders\' system says it is for the commanders');
+  await Ng.context.close();
+  const Nv = await open(browser, { name: 'new visitor', store: NEW }), pnv = Nv.page;
+  let cmdJs = 0;
+  pnv.on('request', (r) => { if (/commanders\.js/.test(r.url())) cmdJs++; });
+  await pnv.goto(WEB + '/maslul/#/sys/staff');
+  await pnv.waitForTimeout(1500);
+  ok(cmdJs === 0 && (await pnv.locator('#stf').count()) === 0, 'new, visitor: the gate of the system, and the commanders\' code is not even loaded');
+  await Nv.context.close();
+  const Nh = await open(browser, { name: 'new, old page kept', store: NEW, sess: { 'campus-ui-hub': '1' }, session: S.admin }), pnh = Nh.page;
+  await pnh.goto(WEB + '/apollo-system/staff/#team');
+  await pnh.locator('#view .pnl').first().waitFor();
+  ok(/\/apollo-system\/staff\/#team$/.test(pnh.url()), 'campus-ui-hub keeps the old page, for the checks of its skin');
+  await Nh.context.close();
   await A.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);
