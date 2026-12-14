@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the public web root (dist/) for hosting (Vercel builds from this).
-#   hub/             Space Campus: the hub of all courses (original campus UI)  -> /  (index.html) + /hub/
+#   maslul/          the site in its one design, "המסלול": the campus and the in-person system -> /maslul/ (/ opens it)
+#   hub/             the PREVIOUS version of the campus (original campus UI), at its own entrance -> /old/ (index.html) + /hub/
 #   courses/apollo/  the Apollo digital course as campus packs (tools/build_hub_apollo.py) -> /hub/packs/apollo/, /hub/apollo-sims/
 #   site/apollo/     the Apollo course materials of the in-person system (our own chapter engine) -> /apollo/
 #   site/apollo-system/  Apollo in-person course system home                     -> /apollo-system/
@@ -8,7 +9,6 @@
 #   courses/*.json   course structure the dashboard reads                     -> /courses/
 #   campus fonts     the dashboard links ../campus/assets/fonts/fonts.css     -> /campus/assets/fonts/
 #   demos/review/    stage-4 daily review + streak demo                       -> /demos/review/
-#   maslul/          TEMPORARY: the new learning experience "המסלול" (behind the old / new switch) -> /maslul/
 # Only built files are published: no sources, plans, migrations or docs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,15 +23,20 @@ fi
 rm -rf dist
 mkdir -p dist
 cp -R site/. dist/
-# Space Campus at the root: index.html at /, its app, packs and media under /hub/ (index.html has <base href="hub/">).
+# The previous version of the campus: its app, packs and media under /hub/, its page at its own entrance /old/
+# (hub/index.html says <base href="hub/">, so the copy at /old/ points one level up). The site's address (/) opens the
+# new screens (hosting/site-root.html). The two versions never send into each other.
 cp -R hub dist/hub
-mv dist/hub/index.html dist/index.html
-cp engine/ui.js engine/maslul-tokens.css dist/hub/   # TEMPORARY old / new design switch + the tokens of the new one (hub/maslul.css)
+mkdir -p dist/old
+sed 's#<base href="hub/">#<base href="../hub/">#' dist/hub/index.html > dist/old/index.html
+rm dist/hub/index.html
+grep -q '<base href="../hub/">' dist/old/index.html || { echo "dist/old/index.html: the base address was not set" >&2; exit 1; }
+cp hosting/site-root.html dist/index.html
+cp engine/maslul-tokens.css dist/hub/   # the tokens hub/maslul.css reads (a layer of the previous version that is never on now)
 # The Apollo digital course as a regular campus course: packs in the campus template, written from the course sources.
 python3 tools/build_hub_apollo.py --out dist/hub --quiet
-# The new learning experience "המסלול": its own small app, opened instead of the campus when the switch says new.
-# It reads the same progress record as the campus, so changing the switch loses nothing. Its course data is a short
-# summary of the packs above (tools/build_maslul.py).
+# The site in its one design, "המסלול": the campus of the digital courses and the in-person system (#/sys). It reads the
+# same progress records as the previous version. Its course data is a short summary of the packs above (tools/build_maslul.py).
 cp -R maslul dist/maslul
 cp engine/ui.js engine/maslul-tokens.css dist/maslul/
 python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul

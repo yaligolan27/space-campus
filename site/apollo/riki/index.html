@@ -12,71 +12,19 @@
 <meta name="claude:search" content="ריקי בקורס אפולו: מלמדים סטודנטית וירטואלית את הנושא במילים שלכם. היא מתחילה עם הטעויות הנפוצות של הנושא, שואלת, רושמת במחברת ונבחנת רק ממה שרשמה. בסוף רואים מה תוקן, מה עוד חסר, ואחוז הבנה לכל נושא. דף בעברית.">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <script>
-/* TEMPORARY: a switch between the current design and the new one ("המסלול"), so the two can be compared on the live site
-   and anything worth keeping from the current design is noticed before the new one becomes the only one.
-   Runs in <head> before the page paints. The new design is a layer of CSS (engine/maslul.css) that applies only under
-   <html data-ui="new">: the pages, their scripts and what they save are the same in both, so nothing is lost by switching.
-   The choice is kept under campus-ui. Not a campus:* key on purpose: it is a setting of this browser, and the account
-   sync (campus/sync.js) carries campus:* keys to the learner's other devices.
-   Who sees the switch: an admin (the account note written at sign-in), and any browser that opened a page once with
-   ?ui=new or ?ui=old in the address. Everyone else gets the current design and no switch. */
+/* The site has one design: the new one ("המסלול", /maslul/). There is no old / new switch any more (removed 2026-12-14,
+   at the owner's request: the two versions are kept apart). The previous version of the pages stays at its own addresses
+   and opens only from its own entrance, /old/; nothing in it sends to the new screens, and the new screens never send to it.
+   This script only clears what the switch left in a browser: its choice (campus-ui), its visibility (campus-ui-switch)
+   and ?ui= in an address. It never sets <html data-ui>: a page that wants the new look says so in its own markup. */
 (function () {
-  var KEY = 'campus-ui', SHOW = 'campus-ui-switch', root = document.documentElement, box = null;
-  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* ?ui=new or ?ui=old: choose, show the switch on this browser from now on, and clean the address */
-  var q = /[?&]ui=(new|old)(?=&|$)/.exec(location.search);
-  if (q) {
-    put(KEY, q[1]); put(SHOW, '1');
+  try { localStorage.removeItem('campus-ui'); localStorage.removeItem('campus-ui-switch'); } catch (e) { /* private mode */ }
+  if (/[?&]ui=(new|old)(?=&|$)/.test(location.search)) {
     try {
       var rest = location.search.replace(/([?&])ui=(new|old)(&|$)/, function (m, a, b, c) { return c ? a : ''; });
       history.replaceState(history.state, '', location.pathname + rest + location.hash);
-    } catch (e) {}
+    } catch (e) { /* ignore */ }
   }
-  function read() { return get(KEY) === 'new' ? 'new' : 'old'; }
-  function paint(u) {
-    if (u === 'new') root.setAttribute('data-ui', 'new'); else root.removeAttribute('data-ui');
-    if (box) [].forEach.call(box.querySelectorAll('button[data-ui-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ui-set') === u)); });
-  }
-  /* a page is drawn once with the design it opened in (a simulation reads its colours when it starts), so a change of
-     design opens the page again; the browser keeps the place on the page */
-  function set(u) { put(KEY, u); try { location.reload(); } catch (e) { paint(u); } }
-  paint(read());
-
-  function allowed() {
-    if (get(SHOW) === '1') return true;
-    try { var n = JSON.parse(get('campus-acct') || 'null'); return !!(n && n.a); } catch (e) { return false; }
-  }
-  /* the switch carries its own styles, so it looks the same in both designs and neither stylesheet can break it */
-  var CSS = '.uisw{position:fixed;z-index:60;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;' +
-    'padding:5px 5px 5px 12px;border-radius:999px;background:#10162f;color:#e9edff;font:600 13px/1 "Rubik","Noto Sans Hebrew",Arial,sans-serif;' +
-    'box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 28px -10px rgba(0,0,0,.55);direction:rtl;-webkit-user-select:none;user-select:none}' +
-    '.uisw span{opacity:.8}' +
-    '.uisw div{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.1)}' +
-    '.uisw button{all:unset;box-sizing:border-box;cursor:pointer;min-width:52px;padding:8px 12px;border-radius:999px;text-align:center;font:inherit;color:#c9d2f5}' +
-    '.uisw button:hover{color:#fff}' +
-    '.uisw button[aria-pressed="true"]{background:#fff;color:#10162f}' +
-    '.uisw button:focus-visible{outline:2px solid #ffc233;outline-offset:2px}' +
-    '@media (max-width:760px){.uisw{bottom:calc(74px + env(safe-area-inset-bottom,0px));inset-inline-end:10px;padding:4px 4px 4px 10px}.uisw button{padding:12px 12px}}' +
-    '@media (min-width:761px) and (max-width:1180px){html:has(.toc-tab) .uisw{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}' +
-    '@media print{.uisw{display:none}}';
-  function mount() {
-    if (box || !document.body || window.parent !== window || !allowed()) return;   /* not inside a frame (a single simulation shown in a page) */
-    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    box = document.createElement('div');
-    box.className = 'uisw'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'החלפת עיצוב האתר, זמני');
-    box.innerHTML = '<span>עיצוב</span><div><button type="button" data-ui-set="old">נוכחי</button><button type="button" data-ui-set="new">חדש</button></div>';
-    box.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('button[data-ui-set]') : null;
-      if (b && b.getAttribute('data-ui-set') !== read()) set(b.getAttribute('data-ui-set'));
-    });
-    document.body.appendChild(box);
-    paint(read());
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-  document.addEventListener('campus:acct', mount);                                 /* signed in just now, as an admin */
-  window.addEventListener('storage', function (e) { if (e.key === KEY) paint(read()); if (e.key === SHOW || e.key === 'campus-acct') mount(); });
-  window.CampusUI = { get: read, set: set };
 })();
 </script>
 <script>
@@ -2172,11 +2120,6 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 .skip-link:focus{transform:none}
 main:focus{outline:none}
 </style>
-<script>
-/* the new screens (switch on): Riki opens in maslul/#/sys/riki, a lesson link (#apollo-NN/tN) opens that lesson there.
-   campus-ui-hub keeps this page for the checks of its skin. */
-(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub')) { var m = /^#(apollo-\d\d)\/(t\d+)$/.exec(location.hash || ''); location.replace('../../maslul/#/sys/riki' + (m ? '/' + m[1] + '/' + m[2] : '')); } } catch (e) {} })();
-</script>
 </head>
 <body class="has-tabs has-side">
 <a class="skip-link" href="#riki" onclick="var m=document.getElementById('riki');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
@@ -2541,7 +2484,7 @@ window.Campus = (function () {
   function mountSim(fig) {
     if (fig._api || fig._tried) return fig._api;
     fig._tried = true;
-    var id = fig.dataset.sim, def = simDefs[id];
+    var id = fig.dataset.sim, def = simDefs[id] || glossDefs[id];       /* a glossary drawing can stand alone too (the glossary of the new screens) */
     if (!def) { fig.insertBefore(el('div', { class: 'sim-missing' }, 'סימולציה חסרה: ' + id), fig.firstChild); return null; }
     fig._api = simApis[id] = mountInto(fig, def, id);
     return fig._api;

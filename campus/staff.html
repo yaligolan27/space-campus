@@ -9,11 +9,6 @@
 <style>
 {{CSS}}
 </style>
-<script>
-/* the new screens (switch on): the commanders' system opens inside maslul/#/sys/staff, the same code with the same screens
-   (#today, #t/<id> ... become #/sys/staff/today, #/sys/staff/t/<id> ...). campus-ui-hub keeps this page for the checks of its skin. */
-(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub')) { var x = (location.hash || '').replace(/^#\/?/, ''); location.replace('{{ROOT}}maslul/#/sys/staff' + (/^[a-z][\w\/-]*$/.test(x) ? '/' + x : '')); } } catch (e) {} })();
-</script>
 </head>
 <body class="app-page staff-page has-tabs has-side">
 <header class="topbar">

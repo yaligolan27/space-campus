@@ -119,7 +119,7 @@ const TRAINEE = { n: 'נועה', t: 1, r: 1 };              /* a trainee of the 
 const LEARNER = { n: 'דנה', r: 1 };                      /* signed in, not in an in-person course */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = 'new', session = {}, att = null, cal = null, more = null, geo = null, riki = null } = {}) {
+async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
     reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
@@ -164,31 +164,46 @@ async function answer(page, pool, how) {
   const q = pool.find((x) => norm(x.q) === t);
   if (!q) return { found: false, t };
   if (how === 'reveal') { await page.click('#pfoot [data-act="reveal"]'); return { found: true, q }; }
-  if (q.type === 'num') await page.fill('.numin input', how === 'right' ? String(q.answer) : '987654');
-  else {
-    const want = how === 'right' ? q.ok : (q.ok + 1) % q.options.length;
-    await page.click('.opt[data-opt="' + want + '"]');
-  }
-  await page.click('#pfoot [data-act="check"]');
-  return { found: true, q };
+  if (q.type === 'num') { await page.fill('.numin input', how === 'right' ? String(q.answer) : '987654'); await page.click('#pfoot [data-act="check"]'); return { found: true, q }; }
+  const want = how === 'right' ? q.ok : (q.ok + 1) % q.options.length;
+  const tap = !(await page.locator('#pfoot [data-act="check"]').count());     // a lesson and the daily practice: one tap checks
+  await page.click('.opt[data-opt="' + want + '"]');
+  if (!tap) await page.click('#pfoot [data-act="check"]');
+  else await page.evaluate(() => document.dispatchEvent(new Event('pointerdown')));   // the test goes on by itself, not by the timer
+  return { found: true, q, tap };
 }
 const next = (page) => page.click('#pfoot [data-act="next"]');
 
 /* ---------- 1. the way in ---------- */
 console.log('1. the way in');
 {
-  const o = await open('/maslul/', { ui: null });
-  await o.page.waitForURL((u) => u.pathname === '/', { timeout: 15000 }).catch(() => {});
-  check('a browser on the current design is sent back to the campus', new URL(o.page.url()).pathname === '/', o.page.url());
+  /* one site, one design (the user, 12-14 21:45 IL): the address of the site is "המסלול"; the previous version has its own
+     entrance (/old/); no switch, and neither version sends into the other */
+  const o = await open('/');
+  await o.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
+  await o.page.waitForSelector('#sideNav', { timeout: 15000 }).catch(() => {});
+  check('the address of the site opens the campus in its one design', new URL(o.page.url()).pathname === '/maslul/' && await o.page.locator('.courses').count() === 1, o.page.url());
   await o.ctx.close();
-  const v = await open('/maslul/?ui=new', { ui: null });
-  const s = await v.page.evaluate(() => ({ ui: document.documentElement.getAttribute('data-ui'), path: location.pathname + location.search, sw: !!document.querySelector('.uisw'), title: document.title }));
-  check('?ui=new chooses the new design, which stays in "המסלול" and leaves the address clean', s.ui === 'new' && s.path === '/maslul/' && s.title === 'קמפוס חלל', JSON.stringify(s));
-  check('the switch between the designs is there for the person who chose it', s.sw);
+  const y = await open('/?to=sys');
+  await y.page.waitForURL((u) => u.hash === '#/sys', { timeout: 15000 }).catch(() => {});
+  await y.page.waitForSelector('#sideNav', { timeout: 15000 }).catch(() => {});
+  check('?to=sys (the address of the course system) opens the in-person system', new URL(y.page.url()).pathname === '/maslul/' && new URL(y.page.url()).hash === '#/sys' && /אפולו/.test(await text(y.page, '#sideNav .brand')), y.page.url());
+  await y.ctx.close();
+  const v = await open('/maslul/?ui=old', { ui: 'old', store: { 'campus-ui-switch': '1' } });
+  const s = await v.page.evaluate(() => ({ ui: localStorage.getItem('campus-ui'), shown: localStorage.getItem('campus-ui-switch'), path: location.pathname + location.search, sw: !!document.querySelector('.uisw'), app: !!document.querySelector('#sideNav') }));
+  check('no choice between designs: a choice left from the switch is forgotten, the address cleaned, and the page stays', s.ui === null && s.shown === null && s.path === '/maslul/' && !s.sw && s.app, JSON.stringify(s));
   await v.ctx.close();
-  const plain = await open('/maslul/');
-  check('the switch is not shown to someone who never chose (and is not an admin)', !(await plain.page.locator('.uisw').count()));
-  await plain.ctx.close();
+  const old = await open('/old/', { ui: 'new' });
+  await old.page.waitForTimeout(1500);
+  const os = await old.page.evaluate(() => ({ path: location.pathname, base: (document.querySelector('base') || {}).href || '', drawn: (document.getElementById('app') || {}).childElementCount || 0, sw: !!document.querySelector('.uisw') }));
+  check('the previous version of the campus opens at its own address and stays there', os.path === '/old/' && /\/hub\/$/.test(os.base) && os.drawn > 0 && !os.sw && old.asked.includes('/hub/courses.json'), JSON.stringify(os));
+  await old.ctx.close();
+  for (const [path, sel] of [['/apollo-system/', '#gate'], ['/apollo-system/schedule/', 'main'], ['/apollo-system/checkin/', 'main'], ['/apollo/me/', '#me'], ['/apollo/practice/', 'main'], ['/apollo/riki/', 'main']]) {
+    const w = await open(path, { ui: 'new' });
+    await w.page.waitForTimeout(600);
+    check('a page of the previous version (' + path + ') stays itself, also with a choice left from the switch', new URL(w.page.url()).pathname === path && await w.page.locator(sel).count() >= 1 && await w.page.evaluate(() => !document.documentElement.getAttribute('data-ui')), w.page.url());
+    await w.ctx.close();
+  }
 }
 
 /* ---------- 2. the campus home ---------- */
@@ -226,7 +241,8 @@ console.log('2. the campus home');
   check('the in-person course is not among the courses, not even as a link to its system', !(await q.locator('.courses [href*="apollo-system"]').count()) && !all.includes('הכשרת חלל'));
   check('no schedule and no attendance in the digital campus', !/לוח הזמנים של היום|נוכחות נרשמה|אני כאן/.test(all) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
   check('the in-person courses are behind their own link', await href(q, '.side-link') === '#/in-person' && /קורסים פרונטליים/.test(await text(q, '.side-link')));
-  check('the top bar: home, the course, the daily practice', JSON.stringify(await q.locator('.cbar .pill').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(['#/', '#/course/apollo', '#/practice']));
+  check('the side bar: home, the course, the daily practice, the in-person courses; the account at its foot', JSON.stringify(await q.locator('#sideNav .nav-g .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(['#/', '#/course/apollo', '#/practice', '#/sys']) && await href(q, '#sideNav > .nav-i') === '../account/index.html', JSON.stringify(await q.locator('#sideNav .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))));
+  check('the side bar marks the screen that is open; there is no row of links on top', await href(q, '#sideNav .nav-i.on[aria-current="page"]') === '#/' && !(await q.locator('.cbar a:not(.cbrand):not(.av), .pills').count()));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await q.screenshot({ path: join(SHOTS, 'home-1440-dark.png'), fullPage: true });
   await q.click('.courses .cc[href="#/course/apollo"]');
@@ -288,8 +304,8 @@ console.log('4. the course home');
   await p.click('.parts .part[data-part="2"]');
   const st3 = await p.locator('.wave .st').evaluateAll((a) => a.map((e) => e.getAttribute('data-ch')));
   check('another part shows its own chapters', JSON.stringify(st3) === JSON.stringify(C.parts[2].ids), JSON.stringify(st3));
-  const side = await text(p, '.side');
-  check('the side bar: the path, the daily practice with what waits, back to the campus; no schedule, attendance', /המסלול/.test(side) && /חזרה יומית/.test(side) && /קמפוס חלל/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '.side .badge')), side);
+  const side = await text(p, '#sideNav');
+  check('the side bar: the course, the daily practice with what waits, the account; no schedule, attendance', /חזרה יומית/.test(side) && /החשבון שלי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/course/apollo', side);
   check('the rail: the hook of the daily practice and the streak', await p.locator('.col-side .hook').count() === 1 && /הרצף שלך/.test(await text(p, '.col-side')));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-1440-dark.png'), fullPage: true });
@@ -309,11 +325,12 @@ console.log('5. a lesson');
   const kick = await text(p, '.kick');
   check('the lesson opens where the learner stopped: its second idea', kick.includes('צעד 2 מתוך'), kick);
   check('the top: close (progress kept), the steps, the minutes left', await href(p, '.ptop .iconbtn') === '#/course/apollo' && await p.locator('.steps i').count() >= nSecs + 3 && /נשארו/.test(await text(p, '.ptop .left')));
-  check('in a lesson: no tab bar and no top bar of the campus', !(await p.locator('.tabbar').count()) && !(await p.locator('.cbar').count()));
+  check('in a lesson: no tab bar, no side bar and no top bar of the campus', !(await p.locator('.tabbar').count()) && !(await p.locator('.cbar').count()) && !(await p.locator('#sideNav').count()));
   const hasAsk = await p.locator('aside.ask').count();
   check('an idea comes with its check, beside the reading', hasAsk === 1 && /בודקים שזה ישב/.test(await text(p, 'aside.ask')));
-  check('"בדיקה" waits for an answer', await p.locator('#pfoot [data-act="check"][disabled]').count() === 1);
+  check('one tap: no "בדיקה" button, the answer is checked the moment it is chosen', !(await p.locator('#pfoot [data-act="check"]').count()) && /נבדקת מיד/.test(await text(p, '#pfoot')));
   const a = await answer(p, pool, 'wrong');
+  check('one tap: the answer was checked at once', a.tap === true && await p.locator('#pfoot .fb').count() === 1);
   check('the check of the idea is a question of the course', a.found, a.t);
   const fb = await text(p, '#pfoot .fb');
   check('a wrong answer: "לא בדיוק", the right answer and why', /לא בדיוק/.test(fb) && fb.includes(a.q.options[a.q.ok]) && await p.locator('.opt.right').count() === 1 && await p.locator('.opt.wrong').count() === 1, fb.slice(0, 160));
@@ -413,6 +430,89 @@ console.log('5. a lesson');
     check('and Enter goes on', (await text(k.page, '.kick')).includes('צעד 3 מתוך'), await text(k.page, '.kick'));
   }
   await k.ctx.close();
+  /* the glossary of the chapter (the user, 12-14 21:45 IL: "the glossary that goes along with the reading, tap a word
+     like אינקלינציה and it shows exactly what it is"): marks in the text, a card with its drawing, search, the words of the step */
+  {
+    const gp = await pack(ch2.id), L1 = ch2.lessons[0];
+    const g = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { store: { 'etz7-state:solo': partway() } });
+    const gpg = g.page;
+    await gpg.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
+    const marks = await gpg.$$eval('.x-read .xt[data-term]', (a) => a.map((x) => [x.getAttribute('data-term'), x.getAttribute('role'), x.getAttribute('tabindex')]));
+    check('glossary: the words of the course are marked in the text, each a button', marks.length >= 2 && marks.every((m) => m[1] === 'button' && m[2] === '0' && gp.terms.some((t) => t.id === m[0])), JSON.stringify(marks.slice(0, 4)));
+    check('glossary: closed at first, a button "מילון" at the top', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle]').count() === 1);
+    const id0 = marks[0][0], t0 = gp.terms.find((t) => t.id === id0);
+    await gpg.click('.x-read .xt[data-term="' + id0 + '"]');
+    await gpg.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
+    const card = norm(await text(gpg, '#gl .gl-card'));
+    check('glossary: a tap on a word opens its card: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
+    check('glossary: the word is marked in the text while its card is open', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
+    check('glossary: on a computer the panel is at the side and the lesson moves over, nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect(); return gl.left < 5 && st.left >= gl.right - 1; }));
+    if (t0.v) {
+      await gpg.waitForSelector('#gl .gl-v.on', { timeout: 15000 }).catch(() => {});
+      check('glossary: the drawing of the word runs, from the chapter\'s simulations', await gpg.locator('#gl .gl-v.on').count() === 1 && (await gpg.locator('#gl .gl-v iframe').getAttribute('src')) === '../hub/apollo-sims/' + gp.slug + '.html#' + t0.v && await gpg.evaluate(() => document.querySelector('#gl .gl-v iframe').getBoundingClientRect().height > 120));
+    }
+    const rel = (t0.r || [])[0];
+    if (rel) {
+      await gpg.click('#gl .gl-card .gl-l [data-gl="' + rel + '"]');
+      check('glossary: a related word opens its own card', norm(await text(gpg, '#gl .gl-card h3')) === gp.terms.find((t) => t.id === rel).t);
+    }
+    await gpg.fill('#gl [data-gl-q]', 'zzzz');
+    check('glossary: a search with no match says so', /לא נמצאה/.test(await text(gpg, '#glBody')) && !(await gpg.locator('#glBody .gl-row').count()));
+    const fo = gp.terms.find((t) => t.k === 'formula');
+    await gpg.fill('#gl [data-gl-q]', '');
+    if (fo) {
+      await gpg.click('#gl [data-gl-f="formula"]');
+      const rows = await gpg.$$eval('#glBody .gl-rows:last-of-type .gl-row', (a) => a.map((x) => x.getAttribute('data-gl')));
+      check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id), JSON.stringify(rows));
+      await gpg.click('#gl .gl-row[data-gl="' + fo.id + '"]');
+      check('glossary: a formula shows its formula and its symbols', await gpg.locator('#gl .gl-card .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card .gl-s li').count() === fo.s.length));
+      await gpg.click('#gl [data-gl-f="all"]');
+    }
+    const stepIds = await gpg.$$eval('.stage .terms [data-gl]', (a) => a.map((x) => x.getAttribute('data-gl')));
+    check('glossary: the words of the step under its question, each opens its card', stepIds.length >= 1 && stepIds.includes(id0), JSON.stringify(stepIds));
+    await gpg.click('#pfoot [data-act="reveal"]');
+    await next(gpg);
+    await gpg.waitForSelector('.kick', { timeout: 5000 });
+    check('glossary: it stays open on the next step, and goes along with the reading', await gpg.locator('#gl').isVisible() && /צעד 3/.test(await text(gpg, '.kick')));
+    await gpg.keyboard.press('Escape');
+    check('glossary: Escape closes it', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle][aria-pressed="false"]').count() === 1);
+    await gpg.click('.ptop [data-gl-toggle]');
+    check('glossary: the button opens the whole glossary of the chapter, with search', await gpg.locator('#gl').isVisible() && await gpg.locator('#glBody .gl-row').count() >= gp.terms.length);
+    await gpg.click('#gl .gl-top [data-gl-x]');
+    check('glossary: closed by its button', await gpg.locator('#gl').isHidden());
+    check('glossary: no errors', g.errors.length === 0, g.errors.join(' | '));
+    if (SHOTS) { await gpg.click('.x-read .xt[data-term]'); await gpg.waitForTimeout(1500); await gpg.screenshot({ path: join(SHOTS, 'glossary-1440.png') }); }
+    await g.ctx.close();
+    const gm = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { width: 390, store: { 'etz7-state:solo': partway() } });
+    await gm.page.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
+    await gm.page.click('.x-read .xt[data-term]');
+    await gm.page.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
+    check('glossary on a phone: a sheet from below, over a dimmed page', await gm.page.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && r.width === innerWidth && r.top > 80; }) && await gm.page.locator('.gl-scrim').isVisible());
+    if (SHOTS) await gm.page.screenshot({ path: join(SHOTS, 'glossary-390.png') });
+    await gm.page.click('.gl-scrim', { position: { x: 20, y: 20 } });
+    check('glossary on a phone: a tap outside closes it', await gm.page.locator('#gl').isHidden());
+    check('glossary on a phone: no sideways scroll, no errors', await gm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && gm.errors.length === 0, gm.errors.join(' | '));
+    await gm.ctx.close();
+  }
+
+  /* one tap (the user, 12-14 21:45 IL): in the short check of a lesson a right answer goes on by itself; in a step it waits */
+  {
+    const L5 = ch2.lessons[0], P5 = (await pack(ch2.id)).lessons.find((l) => l.id === L5.id), f5 = P5.test.forms[0];
+    const a = await open('/maslul/' + lessonHash(ch2, L5), { store: { 'etz7-state:solo': partway() } });
+    const ap = a.page;
+    await ap.waitForSelector('.player .idea', { timeout: 10000 });
+    for (let k = 0; k < P5.sections.length + 2; k++) { if (await ap.locator('.quizq').count()) break; if (await ap.locator('aside.ask .opt:not([disabled])').count()) { await ap.click('#pfoot [data-act="reveal"]'); } await next(ap); }
+    await ap.waitForSelector('.quizq .q-t', { timeout: 5000 }).catch(() => {});
+    const k1 = await text(ap, '.quizq .kick'), t1 = norm(await text(ap, '.q-t')), q1 = f5.find((x) => norm(x.q) === t1);
+    if (q1 && q1.type === 'mcq') {
+      await ap.click('.opt[data-opt="' + q1.ok + '"]');
+      check('one tap: a right answer in the short check says "נכון" at once', /נכון/.test(await text(ap, '#pfoot .fb')) && await ap.locator('#pfoot .btn.auto').count() === 1);
+      await ap.waitForFunction((k) => (document.querySelector('.quizq .kick') || {}).innerText !== k, k1, { timeout: 4000 }).catch(() => {});
+      check('one tap: and goes on to the next question by itself', (await text(ap, '.quizq .kick')) !== k1, k1 + ' -> ' + await text(ap, '.quizq .kick'));
+    } else check('one tap: the first question of the short check is a choice', false, t1);
+    check('one tap: no errors', a.errors.length === 0, a.errors.join(' | '));
+    await a.ctx.close();
+  }
   const bad = await open('/maslul/#/lesson/ap02/L99');
   await bad.page.waitForTimeout(300);
   check('a lesson that does not exist goes to the course home', new URL(bad.page.url()).hash === '#/course/apollo');
@@ -524,13 +624,16 @@ for (const scheme of ['light', 'dark']) {
 }
 {
   const v = await open('/maslul/#/course/apollo', { scheme: 'dark' });
-  await v.page.click('.side [data-theme-set="light"]');
+  await v.page.click('#sideNav [data-theme-set="light"]');
   const s = await v.page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('campus:theme')]);
   check('the day / night choice turns the page to day and keeps it for the whole site', s[0] === 'light' && s[1] === 'light', s.join(' '));
   await v.page.goto(BASE + '/maslul/'); await v.page.waitForTimeout(200);
   check('the choice holds on the next page', await v.page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'light');
+  await v.page.setViewportSize({ width: 1000, height: 800 });
+  await v.page.waitForTimeout(150);
+  check('a narrow side bar: icons only, with one button for day and night in place of the two', await v.page.locator('#sideNav .seg').isHidden() && await v.page.locator('#themeBtn').isVisible() && await v.page.locator('#sideNav .nav-i span').first().isHidden());
   await v.page.click('#themeBtn');
-  check('the button of the top bar turns it back to night', await v.page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark');
+  check('that button turns it back to night', await v.page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark');
   await v.ctx.close();
 }
 
@@ -551,7 +654,7 @@ for (const scheme of ['dark', 'light']) {
   const p = v.page;
   check(scheme + ': the path from top to bottom, a station for every chapter of the part', await p.locator('.vpath .vs').count() === C.parts[0].ids.length);
   check(scheme + ': "where you are" has its bubble with the way to continue', (await text(p, '.vpath .vs.now .bub')).includes('ממשיכים') && await href(p, '.vpath .vs.now .bub a') === lessonHash(ch2, ch2.lessons[2]), await text(p, '.vpath .vs.now .bub'));
-  check(scheme + ': the side bar of the computer is hidden', !(await p.locator('.side').isVisible()));
+  check(scheme + ': the side bar of the computer is hidden, and leaves no room', !(await p.locator('#sideNav').isVisible()) && await p.evaluate(() => getComputedStyle(document.getElementById('app')).paddingInlineStart) === '0px');
   await p.click('.ptabs [data-part="1"]');
   check(scheme + ': the parts switch the path', await p.locator('.vpath .vs').count() === C.parts[1].ids.length);
   check(scheme + ': no errors', v.errors.length === 0, v.errors.join(' | '));
@@ -559,7 +662,7 @@ for (const scheme of ['dark', 'light']) {
   await v.ctx.close();
   const l = await open('/maslul/' + lessonHash(ch2, ch2.lessons[2]), { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
   await l.page.waitForSelector('aside.ask', { timeout: 10000 }).catch(() => {});
-  const foot = await l.page.evaluate(() => { const f = document.querySelector('.pfoot'), b = f.querySelector('[data-act="check"]'), r = f.getBoundingClientRect(); return { bottom: Math.round(r.bottom), h: innerHeight, w: Math.round(b.getBoundingClientRect().width) }; });
+  const foot = await l.page.evaluate(() => { const f = document.querySelector('.pfoot'), b = f.querySelector('.pfoot-in'), r = f.getBoundingClientRect(); return { bottom: Math.round(r.bottom), h: innerHeight, w: Math.round(b.getBoundingClientRect().width) }; });
   check(scheme + ': a lesson: the button stays at the bottom, the width of the screen', foot.bottom === foot.h && foot.w > 330, JSON.stringify(foot));
   check(scheme + ': a lesson: the check comes after the reading', await l.page.evaluate(() => document.querySelector('aside.ask').getBoundingClientRect().top > document.querySelector('.x-read').getBoundingClientRect().top));
   if (SHOTS) await l.page.screenshot({ path: join(SHOTS, 'lesson-390-' + scheme + '.png') });
@@ -600,17 +703,21 @@ console.log('10. the in-person system');
     return v;
   }
 
-  /* the way in: the system's address opens these screens in the new design, and its current home in the current one */
-  const w = await open('/apollo-system/', { note: IN });
-  await w.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
-  check('the new design: /apollo-system/ opens the system in the new screens', new URL(w.page.url()).pathname === '/maslul/' && new URL(w.page.url()).hash === '#/sys', w.page.url());
+  /* the way in: the system is #/sys of the site; the address of the previous system (/apollo-system/) stays that version (part 1) */
+  const w = await sys('/maslul/#/sys');
+  const nav = await w.page.$$eval('#sideNav .nav-g', (g) => g.map((x) => x.getAttribute('aria-label') + ':' + [...x.querySelectorAll('.nav-i')].map((a) => a.getAttribute('href')).join(',')));
+  check('the side bar of a trainee: learning (home, the path, the practice, Riki, me) and the course (schedule, attendance); no management', J(nav) === J(['לימוד:#/sys,#/sys/course,#/sys/practice,#/sys/riki,#/sys/me', 'מהלך הקורס:#/sys/schedule,#/sys/checkin']) && await href(w.page, '#sideNav > .nav-i') === '#/', J(nav));
+  check('the side bar marks the home of the system, and the practice waits', await href(w.page, '#sideNav .nav-i.on') === '#/sys' && await w.page.locator('#sideNav .nav-i[href="#/sys/practice"] .badge.dot').count() === 1);
   await w.ctx.close();
-  const wo = await open('/apollo-system/', { note: IN, ui: null });
-  check('the current design: /apollo-system/ stays the current home', new URL(wo.page.url()).pathname === '/apollo-system/' && await wo.page.locator('#gate').count() === 1, wo.page.url());
-  await wo.ctx.close();
-  const wk = await open('/apollo-system/', { note: IN, session: { 'campus-ui-hub': '1' } });
-  check('the checks of its skin can still open the current home in the new colours', new URL(wk.page.url()).pathname === '/apollo-system/', wk.page.url());
-  await wk.ctx.close();
+  for (const [note, want, who] of [[ADMIN, ['#/sys/staff/today', '#/sys/staff/requests', '#/sys/staff/team', '#/sys/staff/users', '#/sys/admin'], 'an admin'],
+    [{ n: 'רון', r: 1, s: true, c: true }, ['#/sys/staff/today', '#/sys/admin/course'], 'a commander'],
+    [{ n: 'אורי', r: 1, s: true, l: true, c: true }, ['#/sys/staff/today', '#/sys/staff/requests', '#/sys/staff/team', '#/sys/admin/course'], 'a senior commander']]) {
+    const a = await sys('/maslul/#/sys/schedule', { note });
+    const g = await a.page.$$eval('#sideNav .nav-g[aria-label="ניהול הקורס"] .nav-i', (x) => x.map((e) => e.getAttribute('href')));
+    check(who + ': "ניהול הקורס" in the side bar, by what the role may do', J(g) === J(want) && !(await a.page.locator('#sideNav .nav-i[href="#/sys/checkin"]').count()), J(g));
+    check(who + ': the schedule is marked', await href(a.page, '#sideNav .nav-i.on') === '#/sys/schedule');
+    await a.ctx.close();
+  }
   const via = await open('/maslul/#/in-person', { note: IN });
   check('the in-person courses of the campus open the system here', await href(via.page, '.row-cc') === '#/sys');
   await via.ctx.close();
@@ -673,7 +780,7 @@ console.log('10. the in-person system');
   /* the course of the system: the same screen, on its record */
   const c = await sys('/maslul/#/sys/course');
   const cp = c.page;
-  check('the course screen of the system: its own navigation (schedule, attendance, its practice)', await cp.locator('.side a[href="#/sys/schedule"]').count() === 1 && await cp.locator('.side a[href="#/sys/checkin"]').count() === 1 && await cp.locator('.side a[href="#/sys/practice"]').count() === 1 && await href(cp, '.side .brand') === '#/sys');
+  check('the course screen of the system: the same side bar, with the path marked', await cp.locator('#sideNav a[href="#/sys/schedule"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/checkin"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/practice"]').count() === 1 && await href(cp, '#sideNav .brand') === '#/sys' && await href(cp, '#sideNav .nav-i.on') === '#/sys/course');
   const tps = await cp.$$eval('.mlessons .tp', (a) => a.map((x) => x.className + '|' + x.getAttribute('href') + '|' + x.innerText.replace(/\s+/g, ' ')));
   check('the lessons a trainee passed on the chapter pages are done here, and the next one is now', /done/.test(tps[0]) && /done/.test(tps[1]) && /now/.test(tps[2]) && tps[2].includes('#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id), tps.slice(0, 3).join(' || '));
   await cp.click('.st[data-ch="' + ch1.id + '"]');
@@ -682,6 +789,33 @@ console.log('10. the in-person system');
   check('the rail: the streak of the course\'s practice', /יום עם מפגש תרגול מלא נספר/.test(await text(cp, '.col-side')));
   check('no errors', c.errors.length === 0, c.errors.join(' | '));
   await c.ctx.close();
+
+  /* the practice exam of a part: opens once every chapter of the part is passed, as on the course page of the previous system */
+  const pxl = norm(await (async () => { const x = await sys('/maslul/#/sys/course'); await x.page.waitForSelector('#pxCard:not([hidden])', { timeout: 5000 }).catch(() => {}); const t = await text(x.page, '#pxCard') + '|' + await x.page.locator('#pxRow .tp.exam.lock').count(); await x.ctx.close(); return t; })());
+  check('the practice exam of the part waits for the exams of its chapters, and says how many passed', /נפתח אחרי מבחני התרגול של 5 הפרקים \(1 עברו\)/.test(pxl) && /\|1$/.test(pxl), pxl);
+  const P1 = C.parts[0].ids, allx = {};
+  P1.forEach((id) => { allx['campus:apollo-' + id.slice(2) + ':exam'] = J({ score: 0.8, best: 0.8, passed: true, day: T - 2 }); });
+  const px = await sys('/maslul/#/sys/course', { rec: { extra: allx } });
+  await px.page.click('.part[data-part="0"]');                     // the chapter "now" is in the second part by then
+  await px.page.waitForSelector('#pxRow a.tp', { timeout: 5000 }).catch(() => {});
+  check('every chapter of the part passed: the exam of the part opens, 30 questions', await href(px.page, '#pxRow a.tp') === '#/sys/exam/part/p1' && /30 שאלות/.test(await text(px.page, '#pxRow')), await text(px.page, '#pxRow'));
+  await px.page.click('#pxRow a.tp');
+  await px.page.waitForSelector('.stage .idea', { timeout: 10000 }).catch(() => {});
+  const po = await text(px.page, '.stage');
+  const ppool = [];
+  for (const id of P1) (await pack(id)).test.filter((x) => x.type === 'mcq' || x.type === 'num').forEach((x) => ppool.push(x));
+  check('the exam of the part: its name, 30 questions from its chapters, from 70', /מבחן תרגול מסכם · חלק א/.test(po) && /30 שאלות/.test(po) && /עוברים מ-70/.test(po), po.slice(0, 200));
+  await next(px.page);
+  let found = 0;
+  for (let k = 0; k < 30; k++) { const a = await answer(px.page, ppool, 'right'); if (a.found) found++; await next(px.page); }
+  await px.page.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+  const pd = await text(px.page, '.done-s');
+  const pr1 = await px.page.evaluate(() => [JSON.parse(localStorage.getItem('campus:apollo-p1:exam') || 'null'), JSON.parse(localStorage.getItem('campus:apollo-p1:hist') || 'null')]);
+  check('the exam of the part: every question is a question of its chapters\' exams', found === 30, String(found));
+  check('the exam of the part passed: said, and kept in the keys of the previous system', /עברת את מבחן התרגול המסכם/.test(pd) && pd.includes('30 מתוך 30') && !!pr1[0] && pr1[0].passed === true && pr1[0].score === 1 && !!pr1[1] && pr1[1].exam.length === 1, J(pr1));
+  check('the exam of the part: the words of a practice exam', noGrade(po + pd) && norm(pd).includes(NOTE));
+  check('the exam of the part: no errors', px.errors.length === 0, px.errors.join(' | '));
+  await px.ctx.close();
 
   /* a lesson of the system: kept in the record the commanders see */
   const pk = await pack(ch2.id);
@@ -699,7 +833,7 @@ console.log('10. the in-person system');
   const rd = await lp.evaluate(() => JSON.parse(localStorage.getItem('campus:apollo-02:read')));
   check('a step on: the part before it is read, in the record of the chapter pages', rd['t3-s1'] === 1);
   for (let k = 0; k < 40 && !(await lp.locator('.must').count()); k++) {
-    if (await lp.locator('aside.ask').count() && await lp.locator('#pfoot [data-act="check"]').count()) await answer(lp, pool, 'right');
+    if (await lp.locator('aside.ask .opt:not([disabled]), aside.ask .numin input:not([disabled])').count()) await answer(lp, pool, 'right');
     await next(lp);
   }
   await next(lp);
@@ -790,16 +924,6 @@ console.log('10b. schedule and attendance');
     return v;
   }
 
-  /* the way in: the old addresses open these screens in the new design */
-  for (const [old, hash] of [['/apollo-system/schedule/', '#/sys/schedule'], ['/apollo-system/checkin/', '#/sys/checkin']]) {
-    const w = await open(old, { note: IN, cal: body(), att: { enrolled: false } });
-    await w.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
-    check(`the new design: ${old} opens ${hash}`, new URL(w.page.url()).pathname === '/maslul/' && new URL(w.page.url()).hash === hash, w.page.url());
-    await w.ctx.close();
-    const wo = await open(old, { note: IN, ui: null, cal: body(), att: { enrolled: false } });
-    check(`the current design: ${old} stays`, new URL(wo.page.url()).pathname === old, wo.page.url());
-    await wo.ctx.close();
-  }
   const g = await sc({ note: LEARNER });
   check('the schedule outside the course: the way to ask to join, and the calendar is not asked', /פתוחה לחניכי הקורס ולסגל/.test(await text(g.page, '.empty h1')) && !g.asked.some((x) => /apollo-schedule/.test(x)));
   await g.ctx.close();
@@ -808,7 +932,7 @@ console.log('10b. schedule and attendance');
   const v = await sc({ store: MINE(false) });
   const p = v.page;
   check('the schedule: from the course calendar, with the account', v.asked.includes('/api/apollo-schedule') && /מחובר ליומן הקורס/.test(await text(p, '#scSt')), await text(p, '#scSt'));
-  check('the schedule is the "לוח הזמנים" of the top bar', /לוח הזמנים/.test(await text(p, '.cbar .pill.on')));
+  check('the schedule is the "לוח הזמנים" of the side bar', /לוח הזמנים/.test(await text(p, '#sideNav .nav-i.on')));
   check('where the course is: week 1 of 5, day 2 of 25', /שבוע 1 מתוך 5, יום 2 מתוך 25/.test(await text(p, '.sc-track')), await text(p, '.sc-track'));
   const now = norm(await text(p, '.nn.now'));
   check('now in class: the session, its room, the time left', /עכשיו בכיתה/.test(now) && now.includes('עקבת קרקע וכיסוי') && now.includes('כיתה 3') && /נשארו 1:10 שע׳/.test(now), now);
@@ -817,10 +941,15 @@ console.log('10b. schedule and attendance');
   check('next: self study in 70 minutes, with the way to the practice', /אחר כך/.test(nx) && /בעוד 70 דקות/.test(nx) && nx.includes('ע"ע: תרגול בקבוצות') && await href(p, '.nn:not(.now) .lnk') === '#/sys/practice', nx);
   const ch = norm(await text(p, '.sc-ch'));
   check('what changed since the last visit: moved, renamed, new and cancelled', /4 שינויים בלוח מאז הביקור הקודם/.test(ch) && /הוזז/.test(ch) && /עודכן/.test(ch) && /היה: נושא ייקבע בהמשך/.test(ch) && /חדש/.test(ch) && /בוטל/.test(ch) && ch.includes('הרצאת אורח: חלל ותעשייה'), ch);
-  const cols = await p.$$eval('.sc-wk .sc-col', (a) => a.map((c) => c.className + '|' + c.querySelector('h3').innerText.replace(/\s+/g, ' ')));
-  check('on a computer, the week: Sunday to Thursday, today marked', cols.length === 5 && /^sc-col\|ראשון 13\.12/.test(cols[0]) && /today/.test(cols[1]) && /חמישי 17\.12/.test(cols[4]), J(cols));
-  check('a whole day out (the trip) is in its day', /סיור במרכז הבקרה/.test(await text(p, '.sc-wk .sc-col:nth-child(5)')) && /כל היום/.test(await text(p, '.sc-wk .sc-col:nth-child(5)')));
-  check('breaks are not in the week', !/ארוחת צהריים/.test(await text(p, '.sc-wk')));
+  const cols = await p.$$eval('.sc-wk .sc-col', (a) => a.map((c) => c.className + '|' + c.querySelector('h3').innerText.replace(/\s+/g, ' ').trim()));
+  check('on a computer, the week as a calendar: Sunday to Thursday, the date of each day, today marked', cols.length === 5 && /^sc-col gone\|ראשון 13$/.test(cols[0]) && /^sc-col today\|שני 14$/.test(cols[1]) && /חמישי 17$/.test(cols[4]), J(cols));
+  const hours = await p.$$eval('.sc-wk .sc-ax-t span:not(.now)', (a) => a.map((x) => x.textContent));
+  check('the hours down the side, from the first session to after the last', hours[0] === '08:00' && hours[hours.length - 1] === '16:00', J(hours));
+  const blk = await p.$eval('.sc-wk button.ev[data-v="k14-3"]', (b) => { const a = b.parentElement.querySelector('.ev[data-v="k14-1"]'); return { top: b.offsetTop, h: b.offsetHeight, top1: a.offsetTop, h1: a.offsetHeight, bg: getComputedStyle(b).backgroundColor, bg2: getComputedStyle(b.parentElement.querySelector('.ev[data-v="k14-4"]')).backgroundColor }; });
+  check('a session is placed by its hours, as tall as it lasts, coloured by its kind', blk.top > blk.top1 + blk.h1 && Math.abs(blk.h - blk.h1) <= 2 && blk.bg !== blk.bg2, J(blk));
+  check('a whole day out (the trip) is in its day, in the row of whole days', /סיור במרכז הבקרה/.test(await text(p, '.sc-wk .sc-col:nth-child(6) .sc-ad')) && /כל היום/.test(await text(p, '.sc-wk .sc-ax-ad')));
+  check('breaks are bands, not sessions', !/ארוחת צהריים/.test((await p.$$eval('.sc-wk .ag-ev', (a) => a.map((x) => x.innerText))).join(' ')) && await p.locator('.sc-wk .sc-brk').count() === 8);
+  check('the now line, on today only, at 10:20', await p.locator('.sc-wk .sc-nowl').count() === 1 && await p.locator('.sc-wk .sc-col.today .sc-nowl').count() === 1 && /10:20/.test(await text(p, '.sc-wk .sc-ax .now')));
   check('the sessions changed are marked in the week', await p.locator('.sc-wk .ag-ev.chg').count() === 3);
   check('a trainee sees no staff layer', !(await p.locator('.sc-stf, .st-tag').count()));
   check('the first week: no earlier week', await p.locator('[data-sc="wk"][data-v="-1"]').isDisabled());
@@ -831,15 +960,24 @@ console.log('10b. schedule and attendance');
   check('"ראיתי": the changes are put away', !(await p.locator('.sc-ch').count()) && !(await p.locator('.ag-ev.chg').count()));
   await p.click('.seg [data-v="day"]');
   check('the day view: today chosen, and kept for the next visit', await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY && await p.evaluate(() => localStorage.getItem('apollo:schedule:view')) === '"day"');
-  check('the day: the now line at 10:20, after what is on', /10:20/.test(await text(p, '.ag-now')) && await p.evaluate(() => { const n = document.querySelector('.ag-now'); return !!n && n.previousElementSibling?.classList.contains('live'); }));
+  check('the day: one wide column, with the now line at 10:20 across what is on', await p.locator('.sc-dv .sc-col').count() === 1 && /10:20/.test(await text(p, '.sc-dv .sc-ax .now')) && await p.evaluate(() => { const n = document.querySelector('.sc-dv .sc-nowl'), l = document.querySelector('.sc-dv .ev.live'); return !!n && !!l && l.getAttribute('data-v') === 'k14-3' && n.offsetTop > l.offsetTop && n.offsetTop < l.offsetTop + l.offsetHeight; }));
   check('the day: breaks are short lines', /צהריים · 45 דק׳/.test(await text(p, '.sc-board')), await text(p, '.ag-br'));
   await p.click('.sc-board button[data-v="k14-3"]');
   const more = norm(await text(p, '.sc-board .ag-more'));
-  check('a session opens in place: its time, room, notes and chapter (the chapter line is not repeated)', more.includes('10:00–11:30') && more.includes('מביאים מחשב נייד.') && !more.includes('בחומרי הקורס') && /פרק 3 במסלול/.test(more), more);
+  check('a session opens its card beside it: its time, room, notes and chapter (the chapter line is not repeated)', more.includes('10:00–11:30') && more.includes('מביאים מחשב נייד.') && !more.includes('בחומרי הקורס') && /פרק 3 במסלול/.test(more) && await p.locator('.sc-pop[role="dialog"] h3').innerText() === 'עקבת קרקע וכיסוי', more);
+  await p.keyboard.press('Escape');
+  check('Escape puts the card away, and the session keeps the focus', !(await p.locator('.sc-pop').count()) && await p.evaluate(() => document.activeElement?.getAttribute('data-v')) === 'k14-3');
+  await p.click('.sc-board button[data-v="k14-4"]');
+  await p.click('.sc-legend');
+  check('a press outside the card puts it away', !(await p.locator('.sc-pop').count()));
   await p.click('.sc-days [data-v="2026-12-17"]');
-  check('another day of the week', /יום חמישי, 17 בדצמבר/.test(await text(p, '.ag-h')) && /סיור במרכז הבקרה/.test(await text(p, '.sc-board .ag')));
+  check('another day of the week', /יום חמישי, 17 בדצמבר/.test(await text(p, '.sc-dv .sc-col > h3')) && /סיור במרכז הבקרה/.test(await text(p, '.sc-dv .sc-ad')));
   await p.click('[data-sc="wk"][data-v="1"]');
   check('the next week', /שבוע 2/.test(await text(p, '.sc-bh h2')) && await p.locator('.tr-w.on').getAttribute('data-v') === '2026-12-20');
+  await p.click('.sc-days [data-v="2026-12-22"]');
+  await p.click('[data-sc="today"]');
+  check('"היום" goes back to today', /שבוע 1/.test(await text(p, '.sc-bh h2')) && await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY && await p.locator('[data-sc="today"][aria-disabled="true"]').count() === 1);
+  await p.click('[data-sc="wk"][data-v="1"]');
   await p.click('.tr-w[data-v="2026-12-13"]');
   check('back to this week from the weeks of the course, on today', /שבוע 1/.test(await text(p, '.sc-bh h2')) && await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY);
   if (await p.locator('.sc-board button[data-v="k14-3"]').getAttribute('aria-expanded') !== 'true') await p.click('.sc-board button[data-v="k14-3"]');
@@ -903,6 +1041,11 @@ console.log('10b. schedule and attendance');
   check('on a phone: the schedule tab is on', await ph.page.locator('.tabbar .tab.on').getAttribute('href') === '#/sys/schedule');
   check('on a phone: nothing scrolls sideways', await sideways(ph.page) <= 0);
   if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-schedule-390-dark.png'), fullPage: true });
+  await ph.page.click('.sc-dv button.ev[data-v="k14-6"]');
+  const sheet = await ph.page.$eval('.sc-pop', (el) => { const r = el.getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, tab: t.top, pos: getComputedStyle(el).position }; });
+  check('on a phone: a session opens as a sheet above the tab bar', sheet.pos === 'fixed' && sheet.l >= 0 && sheet.r <= 390 && sheet.b <= sheet.tab, J(sheet));
+  await ph.page.click('.sc-pop [data-sc="close"]');
+  check('on a phone: and closes', !(await ph.page.locator('.sc-pop').count()));
   await ph.ctx.close();
 
   /* attendance */
@@ -930,7 +1073,7 @@ console.log('10b. schedule and attendance');
   check('"אני כאן": the location is asked once and sent to the check, with its accuracy', !!ck && ck[1].p_lat === GEO.latitude && ck[1].p_lng === GEO.longitude && ck[1].p_accuracy === GEO.accuracy && calls.filter((x) => x[0] === 'check_in').length === 1, J(calls));
   check('marked: said, with the time and where', /הנוכחות של היום סומנה/.test(await text(cp, '.ci-now h2')) && /סומן ב-10:20, באזור הבסיס/.test(await text(cp, '.ci-now')) && await cp.locator('[data-ci="here"]').count() === 0);
   check('the location is not kept on the device', await cp.evaluate((g) => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), x = localStorage.getItem(k); if (x.includes(String(g.latitude)) || x.includes(String(g.longitude))) return false; } return true; }, GEO));
-  await cp.click('.cbar a[href="#/sys"]');
+  await cp.click('#sideNav a[href="#/sys"]');
   await cp.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
   check('back home: today\'s attendance is marked there too', /סומנה/.test(await text(cp, '#tAtt')));
   check('attendance: no errors', c.errors.length === 0, c.errors.join(' | '));
@@ -1033,9 +1176,8 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
     const t = norm(await text(page, '.rvp .q-t')), list = RPOOL[t] || [], label = norm(await text(page, '.ptop .left'));
     const st = await srsOf(page), cur = st.now ? ((st.now.q && st.now.q[0]) || (st.now.again && st.now.again[0])) : null;
     if (!list.length) return { found: false, t, label };
-    const gate = await page.locator('#pfoot [data-rv="show"]').count() > 0, hidden = gate ? !(await page.locator('.rvp .opts').isVisible()) && await page.locator('#rvRecall').isVisible() : null;
+    const gate = await page.locator('#rvRecall').count() > 0, hidden = gate ? !(await page.locator('.rvp .opts').isVisible()) : null;
     if (how === 'idk') { await page.click('#pfoot [data-rv="idk"]'); const fb = norm(await text(page, '#pfoot')); await page.click('#pfoot [data-rv="next"]'); return { found: true, gate, hidden, label, fb, cur }; }
-    if (gate) await page.click('#pfoot [data-rv="show"]');
     if (await page.locator('.rvp textarea').count()) {
       await page.fill('.rvp textarea', 'גודל המהירות קבוע אבל הכיוון משתנה, ולכן יש תאוצה.');
       await page.click('#pfoot [data-rv="model"]');
@@ -1045,14 +1187,13 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
     }
     let it = list[0];
     const num = await page.locator('.rvp .numin input').count() > 0;
-    if (num) await page.fill('.rvp .numin input', how === 'right' ? String(it.n) : '987654');
-    else {
+    if (num) { await page.fill('.rvp .numin input', how === 'right' ? String(it.n) : '987654'); await page.click('#pfoot [data-rv="check"]'); }
+    else {                                                                   // one tap: choosing is checking
       const opts = (await page.locator('.rvp .opt span').allInnerTexts()).map(norm);
       it = list.find((x) => x.o && x.o.every((o) => opts.includes(norm(o[0])))) || it;
       const ok = it.o.findIndex((o) => o[1] === 1);
       await page.click('.rvp .opt[data-opt="' + (how === 'right' ? ok : (ok + 1) % it.o.length) + '"]');
     }
-    await page.click('#pfoot [data-rv="check"]');
     const fb = norm(await text(page, '#pfoot')), asked = await page.locator('#pfoot [data-out]').count() > 0;
     if (asked) await page.click('#pfoot [data-out="' + conf + '"]'); else await page.click('#pfoot [data-rv="next"]');
     return { found: true, gate, hidden, label, fb, it, num, asked, cur };
@@ -1062,24 +1203,11 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   const h = await open('/maslul/#/sys', { note: IN, store: Object.assign({ 'etz7-state:solo': partway() }, rvRec()) });
   check('practice: the hook of the system home opens the course\'s practice here', await href(h.page, '.hook .btn') === '#/sys/practice', await href(h.page, '.hook .btn'));
   await h.ctx.close();
-  const od = await open('/apollo/practice/', { note: IN });
-  await od.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
-  check('practice: in the new design the practice page opens the new screen', new URL(od.page.url()).pathname === '/maslul/' && new URL(od.page.url()).hash === '#/sys/practice', od.page.url());
-  await od.ctx.close();
-  const os = await open('/apollo/practice/#start', { note: IN, store: rvRec() });
-  await os.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
-  await os.page.waitForSelector('.rvp .q-t', { timeout: 8000 }).catch(() => {});
-  check('practice: the link of the calendar reminder (#start) opens today\'s session', new URL(os.page.url()).hash === '#/sys/practice/go' && await os.page.locator('.rvp .q-t').count() === 1, os.page.url());
-  await os.ctx.close();
-  const oo = await open('/apollo/practice/', { note: IN, ui: null });
-  check('practice: in the current design the practice page stays', new URL(oo.page.url()).pathname === '/apollo/practice/');
-  await oo.ctx.close();
-
   /* a first visit: nothing learnt yet */
   const z = await pr('/maslul/#/sys/practice', { store: {} });
   check('practice before any lesson: when it starts, and the way to the first lesson', /התרגול מתחיל אחרי השיעור הראשון/.test(await text(z.page, '.rv-go')) && await href(z.page, '.rv-go .btn') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[0].id, await text(z.page, '.rv-go'));
   check('practice before any lesson: only what helps to start (the method is open, no empty charts)', await z.page.locator('.rv-stats, .rv-bars, .rv-rows').count() === 0 && await z.page.locator('.rv-how[open]').count() === 1);
-  check('practice before any lesson: the tab and the top bar mark it', await z.page.locator('.cbar .pill.on[href="#/sys/practice"]').count() === 1);
+  check('practice before any lesson: the side bar marks it', await z.page.locator('#sideNav .nav-i.on[href="#/sys/practice"]').count() === 1);
   await z.ctx.close();
 
   /* a topic passed opens its ideas the first time the practice is seen: from today, the first station in 3 days */
@@ -1115,7 +1243,7 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   check('session: every question is a review item of the chapter pages', log.every((x) => x.found), log.filter((x) => !x.found).map((x) => x.t).join(' | '));
   check('session: one question per screen, counted out of 12', log[0].label === '1 מתוך 12' && log[2].label === '3 מתוך 12', log.map((x) => x.label).join(', '));
   const first = log[0];
-  if (first.gate) check('session, stage 1: the options wait until the learner has tried to recall', first.hidden === true);
+  if (first.gate) check('session, stage 1: a word on recalling first, and the options are there at once (no extra button)', first.hidden === false);
   check('session: a wrong answer says so, with the right one', /לא בדיוק/.test(log[2].fb || '') || log[2].open, log[2].fb);
   let mid = await srsOf(p);
   check('session: each answer is kept as it is given (the old page\'s record)', mid.now && mid.now.idx === 3 && mid.now.total === 12 && mid.now.q.length === 9 && mid.now.again.length === 1 && mid.now.res.knew + mid.now.res.hes === 2, J(mid.now && { idx: mid.now.idx, q: mid.now.q.length, again: mid.now.again.length, res: mid.now.res }));
@@ -1127,11 +1255,9 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   await p.click('.ptop .iconbtn');
   await p.waitForSelector('.rv-go', { timeout: 8000 }).catch(() => {});
   check('session left in the middle: "נשארו 10 שאלות", and the way back', /מפגש באמצע/.test(await text(p, '.rv-go')) && /נשארו 10 שאלות/.test(norm(await text(p, '.rv-go'))), norm(await text(p, '.rv-go')));
-  await p.evaluate(() => sessionStorage.setItem('campus-ui-hub', '1'));
   await p.goto(BASE + '/apollo/practice/', { waitUntil: 'load' });
   await p.waitForSelector('.pr-cta', { timeout: 10000 }).catch(() => {});
-  check('session left in the middle: the old page (the current design) resumes the same session', /נשארו 10 שאלות/.test(norm(await text(p, '.pr-cta'))), norm(await text(p, '.pr-cta')));
-  await p.evaluate(() => sessionStorage.removeItem('campus-ui-hub'));
+  check('session left in the middle: the page of the previous version resumes the same session', /נשארו 10 שאלות/.test(norm(await text(p, '.pr-cta'))), norm(await text(p, '.pr-cta')));
   await p.goto(BASE + '/maslul/#/sys/practice/go', { waitUntil: 'load' });
   for (let i = 3; i < 12 + 3; i++) {
     const x = await rvAnswer(p, plan[i] || 'right', confs[i] || 'knew');
@@ -1175,11 +1301,9 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   const sess = (list) => ({ day: T, q: list.map((it) => ({ id: it.id, a: it.a[0], k: 'due' })), again: [], total: list.length, idx: 0, res: { knew: 0, hes: 0, guess: 0, miss: 0 }, up: 0, due: list.length, fill: 0 });
   const k = await pr('/maslul/#/sys/practice/go', { rec: { sess: sess([G, N, O]) } });
   const kp = k.page;
-  check('stage 1: the question first, the options hidden, a word on why', await kp.locator('.rvp .opts').isHidden() && /קודם מנסים להיזכר/.test(await text(kp, '#rvRecall')) && await kp.locator('#pfoot [data-rv="show"]').count() === 1);
-  await kp.click('#pfoot [data-rv="show"]');
-  check('stage 1: "חשבתי על תשובה" shows the options', await kp.locator('.rvp .opts').isVisible() && !(await kp.locator('#rvRecall').count()));
+  check('stage 1: a word on recalling first; the options are shown, no extra button and no "בדיקה"', await kp.locator('.rvp .opts').isVisible() && /קודם מנסים להיזכר/.test(await text(kp, '#rvRecall')) && !(await kp.locator('#pfoot [data-rv="show"], #pfoot [data-rv="check"]').count()));
   const gok = G.o.findIndex((o) => o[1] === 1);
-  await kp.click('.rvp .opt[data-opt="' + gok + '"]'); await kp.click('#pfoot [data-rv="check"]');
+  await kp.click('.rvp .opt[data-opt="' + gok + '"]');
   check('a right answer: "נכון", and how sure (ידעתי, התלבטתי, ניחשתי)', /נכון/.test(await text(kp, '#pfoot .fb')) && J(await kp.locator('#pfoot [data-out]').allInnerTexts()) === J(['ידעתי', 'התלבטתי', 'ניחשתי']));
   await kp.click('#pfoot [data-out="hes"]');
   await kp.waitForSelector('.rvp .numin input');
@@ -1251,25 +1375,23 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   const keys = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => /^campus:/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
 
   /* the way in, and the links */
-  const od = await open('/apollo/me/', { note: IN });
-  await od.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
-  check('me: in the new design the personal-area page opens the new screen', new URL(od.page.url()).pathname === '/maslul/' && new URL(od.page.url()).hash === '#/sys/me', od.page.url());
-  await od.ctx.close();
-  const ov = await open('/apollo/me/?view=1', { note: IN, session: { 'campus-view': JSON.stringify({ name: 'חניכה לדוגמה', state: { 'campus:apollo-01:done': '{"t1":1}' }, at: new Date().toISOString(), back: '/maslul/#/sys/staff/trainees' }) } });
-  await ov.page.waitForTimeout(600);
-  check('me: a commander\'s view of a trainee (?view=1) stays on the current page', new URL(ov.page.url()).pathname === '/apollo/me/', ov.page.url());
-  await ov.ctx.close();
-  /* the same address with nothing to show goes back to the commanders' system, which is now in the new screens */
-  const ow = await open('/apollo/me/?view=1', { note: IN });
-  await ow.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
-  check('me: a view with nothing to show returns to the commanders\' system in the new screens', new URL(ow.page.url()).hash === '#/sys/staff', ow.page.url());
-  await ow.ctx.close();
-  const oo = await open('/apollo/me/', { note: IN, ui: null });
-  check('me: in the current design the personal-area page stays', new URL(oo.page.url()).pathname === '/apollo/me/');
-  await oo.ctx.close();
-  const oh = await open('/apollo/me/', { note: IN, session: { 'campus-ui-hub': '1' } });
-  check('me: the checks of its skin can still open the current page', new URL(oh.page.url()).pathname === '/apollo/me/');
-  await oh.ctx.close();
+  /* a commander looks at a trainee's progress (the commanders' system opens #/sys/me/view): the same screen, read only */
+  const BOSS = { n: 'יעל', r: 1, a: true, s: true, c: true };
+  const VW = { name: 'חניכה לדוגמה', state: Object.assign({}, meRec(), { 'campus:apollo-01:done': '{"t1":1,"t2":1}' }), at: new Date(NOW.getTime() - 36e5).toISOString(), back: '#/sys/staff/trainees' };
+  const vw = await open('/maslul/#/sys/me/view', { note: BOSS, store: { 'campus:apollo-05:done': '{"t1":1}' }, session: { 'campus-view': JSON.stringify(VW) } });
+  await vw.page.waitForSelector('.me-hero', { timeout: 10000 }).catch(() => {});
+  const vk = await keys(vw.page);
+  check('me view: the trainee\'s name, read only, and the way back to the commanders\' system', /ההתקדמות של חניכה לדוגמה/.test(await text(vw.page, '.hello h1')) && await href(vw.page, '.peek .btn') === '#/sys/staff/trainees', await text(vw.page, '.hello h1'));
+  check('me view: the trainee\'s record, not this browser\'s', (await text(vw.page, '.me-hero')).length > 0 && await vw.page.locator('details.me-ch[data-ch="ap01"]').count() === 1 && !(await vw.page.locator('#meAcct, [data-me="save"]').count()), await text(vw.page, '.me-hero'));
+  check('me view: nothing is written to this browser', J(vk) === J({ 'campus:apollo-05:done': '{"t1":1}' }), J(vk));
+  check('me view: the trainee\'s links do not open for the commander; the side bar marks the commanders\' system', !(await vw.page.locator('#main a[href^="#/sys/"]:not(.peek a)').count()) && await href(vw.page, '#sideNav .nav-i.on') === '#/sys/staff/today');
+  check('me view: no errors', vw.errors.length === 0, vw.errors.join(' | '));
+  if (SHOTS) await vw.page.screenshot({ path: join(SHOTS, 'system-me-view-1440-dark.png') });
+  await vw.ctx.close();
+  const vn = await open('/maslul/#/sys/me/view', { note: BOSS });
+  await vn.page.waitForURL((u) => u.hash === '#/sys/staff/trainees', { timeout: 8000 }).catch(() => {});
+  check('me view with nothing to show: back to the trainees of the commanders\' system', new URL(vn.page.url()).hash === '#/sys/staff/trainees', vn.page.url());
+  await vn.ctx.close();
   const hm = await open('/maslul/#/sys', { note: IN, store: Object.assign({ 'etz7-state:solo': partway() }, meRec()) });
   check('me: the tile of the system home and the round button open the personal area here', await hm.page.locator('.tiles a.tile[href="#/sys/me"]').count() === 1 && await href(hm.page, '.cbar .av') === '#/sys/me', await href(hm.page, '.cbar .av'));
   await hm.ctx.close();
@@ -1411,20 +1533,6 @@ const RKD = JSON.parse(await readFile(join(ROOT, 'apollo/riki/data.json'), 'utf8
   }
   const riki = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:riki') || 'null'));
 
-  /* the way in: the old page opens the new screen, a lesson link opens that lesson */
-  const o1 = await open('/apollo/riki/#apollo-01/t2', { note: IN });
-  await o1.page.waitForFunction(() => /maslul/.test(location.pathname), null, { timeout: 8000 }).catch(() => {});
-  check('Riki: the old page, a lesson link, opens that lesson in the new screen', o1.page.url().endsWith('/maslul/#/sys/riki/apollo-01/t2'), o1.page.url());
-  await o1.ctx.close();
-  const o2 = await open('/apollo/riki/', { note: IN });
-  await o2.page.waitForFunction(() => /maslul/.test(location.pathname), null, { timeout: 8000 }).catch(() => {});
-  check('Riki: the old page opens the new screen', o2.page.url().endsWith('/maslul/#/sys/riki'), o2.page.url());
-  await o2.ctx.close();
-  for (const [o, why] of [[{ ui: null }, 'the current design'], [{ session: { 'campus-ui-hub': '1' } }, 'the hub session']]) {
-    const v = await open('/apollo/riki/', Object.assign({ note: IN }, o));
-    check('Riki: ' + why + ' keeps the old page', new URL(v.page.url()).pathname === '/apollo/riki/', v.page.url());
-    await v.ctx.close();
-  }
   const sh = await open('/maslul/#/sys', { note: IN, store: rkStore() });
   check('Riki: the tile of the system home opens it here', await sh.page.locator('.tile[href="#/sys/riki"]').count() === 1);
   await sh.ctx.close();

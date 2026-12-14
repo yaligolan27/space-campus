@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-depth="2">
+<html lang="he" dir="rtl" data-ui="new" data-depth="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,71 +12,19 @@
 <meta name="claude:search" content="האזור האישי בקמפוס חלל: כניסה עם Google, השלמת פרטי הרשמה (שם, טלפון, שיוך), בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>
-/* TEMPORARY: a switch between the current design and the new one ("המסלול"), so the two can be compared on the live site
-   and anything worth keeping from the current design is noticed before the new one becomes the only one.
-   Runs in <head> before the page paints. The new design is a layer of CSS (engine/maslul.css) that applies only under
-   <html data-ui="new">: the pages, their scripts and what they save are the same in both, so nothing is lost by switching.
-   The choice is kept under campus-ui. Not a campus:* key on purpose: it is a setting of this browser, and the account
-   sync (campus/sync.js) carries campus:* keys to the learner's other devices.
-   Who sees the switch: an admin (the account note written at sign-in), and any browser that opened a page once with
-   ?ui=new or ?ui=old in the address. Everyone else gets the current design and no switch. */
+/* The site has one design: the new one ("המסלול", /maslul/). There is no old / new switch any more (removed 2026-12-14,
+   at the owner's request: the two versions are kept apart). The previous version of the pages stays at its own addresses
+   and opens only from its own entrance, /old/; nothing in it sends to the new screens, and the new screens never send to it.
+   This script only clears what the switch left in a browser: its choice (campus-ui), its visibility (campus-ui-switch)
+   and ?ui= in an address. It never sets <html data-ui>: a page that wants the new look says so in its own markup. */
 (function () {
-  var KEY = 'campus-ui', SHOW = 'campus-ui-switch', root = document.documentElement, box = null;
-  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* ?ui=new or ?ui=old: choose, show the switch on this browser from now on, and clean the address */
-  var q = /[?&]ui=(new|old)(?=&|$)/.exec(location.search);
-  if (q) {
-    put(KEY, q[1]); put(SHOW, '1');
+  try { localStorage.removeItem('campus-ui'); localStorage.removeItem('campus-ui-switch'); } catch (e) { /* private mode */ }
+  if (/[?&]ui=(new|old)(?=&|$)/.test(location.search)) {
     try {
       var rest = location.search.replace(/([?&])ui=(new|old)(&|$)/, function (m, a, b, c) { return c ? a : ''; });
       history.replaceState(history.state, '', location.pathname + rest + location.hash);
-    } catch (e) {}
+    } catch (e) { /* ignore */ }
   }
-  function read() { return get(KEY) === 'new' ? 'new' : 'old'; }
-  function paint(u) {
-    if (u === 'new') root.setAttribute('data-ui', 'new'); else root.removeAttribute('data-ui');
-    if (box) [].forEach.call(box.querySelectorAll('button[data-ui-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ui-set') === u)); });
-  }
-  /* a page is drawn once with the design it opened in (a simulation reads its colours when it starts), so a change of
-     design opens the page again; the browser keeps the place on the page */
-  function set(u) { put(KEY, u); try { location.reload(); } catch (e) { paint(u); } }
-  paint(read());
-
-  function allowed() {
-    if (get(SHOW) === '1') return true;
-    try { var n = JSON.parse(get('campus-acct') || 'null'); return !!(n && n.a); } catch (e) { return false; }
-  }
-  /* the switch carries its own styles, so it looks the same in both designs and neither stylesheet can break it */
-  var CSS = '.uisw{position:fixed;z-index:60;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;' +
-    'padding:5px 5px 5px 12px;border-radius:999px;background:#10162f;color:#e9edff;font:600 13px/1 "Rubik","Noto Sans Hebrew",Arial,sans-serif;' +
-    'box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 28px -10px rgba(0,0,0,.55);direction:rtl;-webkit-user-select:none;user-select:none}' +
-    '.uisw span{opacity:.8}' +
-    '.uisw div{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.1)}' +
-    '.uisw button{all:unset;box-sizing:border-box;cursor:pointer;min-width:52px;padding:8px 12px;border-radius:999px;text-align:center;font:inherit;color:#c9d2f5}' +
-    '.uisw button:hover{color:#fff}' +
-    '.uisw button[aria-pressed="true"]{background:#fff;color:#10162f}' +
-    '.uisw button:focus-visible{outline:2px solid #ffc233;outline-offset:2px}' +
-    '@media (max-width:760px){.uisw{bottom:calc(74px + env(safe-area-inset-bottom,0px));inset-inline-end:10px;padding:4px 4px 4px 10px}.uisw button{padding:12px 12px}}' +
-    '@media (min-width:761px) and (max-width:1180px){html:has(.toc-tab) .uisw{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}' +
-    '@media print{.uisw{display:none}}';
-  function mount() {
-    if (box || !document.body || window.parent !== window || !allowed()) return;   /* not inside a frame (a single simulation shown in a page) */
-    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    box = document.createElement('div');
-    box.className = 'uisw'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'החלפת עיצוב האתר, זמני');
-    box.innerHTML = '<span>עיצוב</span><div><button type="button" data-ui-set="old">נוכחי</button><button type="button" data-ui-set="new">חדש</button></div>';
-    box.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('button[data-ui-set]') : null;
-      if (b && b.getAttribute('data-ui-set') !== read()) set(b.getAttribute('data-ui-set'));
-    });
-    document.body.appendChild(box);
-    paint(read());
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-  document.addEventListener('campus:acct', mount);                                 /* signed in just now, as an admin */
-  window.addEventListener('storage', function (e) { if (e.key === KEY) paint(read()); if (e.key === SHOW || e.key === 'campus-acct') mount(); });
-  window.CampusUI = { get: read, set: set };
 })();
 </script>
 <script>
@@ -1976,10 +1924,10 @@ main:focus{outline:none}
 <body class="app-page">
 <a class="skip-link" href="#app" onclick="var m=document.getElementById('app');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <header class="topbar">
-  <a class="brand" href="../index.html" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="../assets/img/iaf.png" alt=""><i></i><img src="../assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
+  <a class="brand" href="../maslul/index.html" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="../assets/img/iaf.png" alt=""><i></i><img src="../assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
   <span class="tb-spacer"></span>
   <nav class="tb-group" aria-label="ניווט ראשי">
-    <a class="tb-btn" href="../apollo-system/index.html"><span class="tb-x">קורס </span>אפולו</a>
+    <a class="tb-btn" href="../maslul/index.html">הקמפוס</a>
     <a class="tb-btn" href="#" aria-current="page">החשבון<span class="tb-x"> שלי</span></a>
   </nav>
 </header>
@@ -2342,7 +2290,7 @@ var App = (function () {
 
   function courses() {
     var list = h('div', { class: 'rows' });
-    list.appendChild(h('a', { class: 'row', href: D.root + 'apollo/index.html' }, [
+    list.appendChild(h('a', { class: 'row', href: D.root + 'maslul/#/course/apollo' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
     (ME.enrollments || []).forEach(function (e) { list.appendChild(enrollment(e)); });
@@ -2380,16 +2328,16 @@ var App = (function () {
     } else if (e.status === 'approved') {
       kids.push(h('p', {}, ['הבקשה אושרה, ומערכת הקורס פתוחה לך.', e.commander ? ' המפקד/ת האישי/ת שלך: ' + e.commander + '.' : '']));
       if (formIncomplete(e)) kids.push(h('div', { class: 'note-box warn' }, 'חסרים פרטים שמפקדי הקורס צריכים (למשל צוות, דרגה או גיל). כדאי להשלים אותם עכשיו.'));
-      link('למערכת הקורס', D.root + 'apollo-system/index.html', '');
-      if (e.attendance_on) link('נוכחות', D.root + 'apollo-system/checkin/index.html');
-      link('לוח הזמנים', D.root + 'apollo-system/schedule/index.html');
+      link('למערכת הקורס', D.root + 'maslul/#/sys', '');
+      if (e.attendance_on) link('נוכחות', D.root + 'maslul/#/sys/checkin');
+      link('לוח הזמנים', D.root + 'maslul/#/sys/schedule');
       act(formIncomplete(e) ? 'להשלים פרטים' : 'לעדכן את הפרטים', 'ghost', edit);
     } else if (e.status === 'staff') {
       var sr = staffRoleIn(e.cohort_id) || role;
       kids.push(h('p', {}, 'הבקשה אושרה. את/ה בסגל הקורס בתפקיד ' + (App.STAFF[sr] || App.ROLE[sr] || sr) + '.'));
-      if (sr === 'lead' || sr === 'commander') link('למערכת המפקדים', D.root + 'apollo-system/staff/index.html', '');
-      else link('למערכת הקורס', D.root + 'apollo-system/index.html', '');
-      link('לוח הזמנים', D.root + 'apollo-system/schedule/index.html');
+      if (sr === 'lead' || sr === 'commander') link('למערכת המפקדים', D.root + 'maslul/#/sys/staff', '');
+      else link('למערכת הקורס', D.root + 'maslul/#/sys', '');
+      link('לוח הזמנים', D.root + 'maslul/#/sys/schedule');
     } else if (e.status === 'rejected') {
       kids.push(h('p', {}, ['הבקשה לא אושרה.', e.decision_note ? ' ההסבר של מפקדי הקורס: ' + e.decision_note : '']));
       act('לשלוח בקשה מחדש', '', edit);
@@ -2463,10 +2411,10 @@ var App = (function () {
   }
 
   function staffPanel() {
-    var rows = [h('a', { class: 'row', href: D.root + 'apollo-system/staff/index.html' }, [
+    var rows = [h('a', { class: 'row', href: D.root + 'maslul/#/sys/staff' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : commandStaff().map(function (s) { return s.cohort + ' · ' + (App.STAFF[s.role] || s.role); }).join(' · '))]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')])];
-    if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'admin/index.html' }, [
+    if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'maslul/#/sys/admin' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'לוח הבקרה למפתחים'), h('small', {}, 'מצב המערכת, שימוש ותקלות')]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
     return h('section', { class: 'card pnl' }, [h('h2', {}, 'סגל וניהול'), h('div', { class: 'rows', style: 'margin-top:10px' }, rows)]);
