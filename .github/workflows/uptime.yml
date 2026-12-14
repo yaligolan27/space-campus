@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "17 5,17 * * *"     # 05:17 ו-17:17 UTC (בבוקר ובערב בישראל)
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "ניסיון התראה: מדמה תקלה, כדי לראות שנפתחת תקלה ומגיע מייל. הריצה הרגילה הבאה סוגרת אותה."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,6 +31,10 @@ jobs:
       - name: בדיקה
         id: check
         continue-on-error: true
+        env:
+          # בניסיון התראה בודקים כתובת שלא קיימת, פעם אחת, כדי שהריצה תיכשל בכוונה. בריצה רגילה שני המשתנים ריקים והסקריפט משתמש בברירות המחדל.
+          UPTIME_SITES: ${{ inputs.test_alert && 'https://uptime-alert-test.invalid' || '' }}
+          UPTIME_ATTEMPTS: ${{ inputs.test_alert && '1' || '' }}
         run: scripts/uptime-check.sh --report "$RUNNER_TEMP/failures.md"
       - name: "דיווח: תקלה נפתחת כשמשהו נכשל, ונסגרת כשחזר לעבוד"
         env:
@@ -33,6 +42,7 @@ jobs:
           OUTCOME: ${{ steps.check.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           OWNER: ${{ github.repository_owner }}
+          TEST: ${{ inputs.test_alert && '1' || '' }}
         run: |
           gh label create uptime --repo "$GITHUB_REPOSITORY" --color B60205 --description "בדיקת הזמינות האוטומטית" 2>/dev/null || true
           open="$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --limit 1 --json number --jq '.[0].number // empty')"
@@ -43,7 +53,13 @@ jobs:
             fi
             exit 0
           fi
+          title="בדיקת הזמינות נכשלה"
           {
+            if [ -n "$TEST" ]; then
+              title="ניסיון התראה של בדיקת הזמינות (אין תקלה)"
+              echo "**זה ניסיון של מנגנון ההתראה, לא תקלה אמיתית.** הריצה בדקה בכוונה כתובת שלא קיימת. הריצה הרגילה הבאה תסגור את התקלה הזו לבד."
+              echo
+            fi
             echo "בבדיקה של $now (שעון ישראל) נכשלו הבדיקות האלה:"
             echo
             cat "$RUNNER_TEMP/failures.md" 2>/dev/null || echo "- הבדיקה עצמה לא הסתיימה. הפירוט בריצה."
@@ -53,7 +69,7 @@ jobs:
           if [ -n "$open" ]; then
             gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "בדיקת הזמינות נכשלה" --label uptime --assignee "$OWNER" --body-file "$RUNNER_TEMP/body.md" \
-              || gh issue create --repo "$GITHUB_REPOSITORY" --title "בדיקת הזמינות נכשלה" --label uptime --body-file "$RUNNER_TEMP/body.md"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label uptime --assignee "$OWNER" --body-file "$RUNNER_TEMP/body.md" \
+              || gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label uptime --body-file "$RUNNER_TEMP/body.md"
           fi
           exit 1
