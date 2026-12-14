@@ -256,8 +256,8 @@ ok: ערך אחד לכל שאלה, לפי הסדר (${x.topic.quiz.length} ער�
 // השוואת ציטוט לטקסט של הלומד, בלי סימני פיסוק, רווחים וניקוד
 export function norm(s: string): string {
   return String(s || '')
-    .replace(/[֑-ׇ]/g, '')
-    .replace(/[\s"'`״׳.,:;!?()[\]{}\-–—…]+/g, ' ')
+    .replace(/[\u0591-\u05C7]/g, '')                                   // ניקוד וטעמים
+    .replace(/[\s"'`\u05F4\u05F3.,:;!?()[\]{}\-\u2013\u2014\u2026]+/g, ' ')   // רווחים, מירכאות, גרש וגרשיים, פיסוק, קווים מפרידים ושלוש נקודות
     .trim();
 }
 export function quoteOk(quote: string, learner: string): boolean {

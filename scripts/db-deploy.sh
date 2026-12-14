@@ -15,6 +15,16 @@ PSQL=(psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -X)
 
 applied=$("${PSQL[@]}" -At -c "select version from campus_meta.applied_migrations")
 
+# לפני עדכון מבנה ראשון בריצה: עותק של כל הנתונים (campus_private.backup_take), כדי שאפשר יהיה להחזיר אם העדכון ישתבש.
+# בבסיס נתונים שעוד אין בו את מנגנון הגיבוי (לפני המיגרציה 20261214020000) אין מה לקחת, וממשיכים.
+snapshot_once() {
+  [ -z "${snapshot_done:-}" ] || return 0
+  snapshot_done=1
+  if [ "$("${PSQL[@]}" -At -c "select to_regprocedure('campus_private.backup_take(text)') is not null")" = "t" ]; then
+    echo "עותק גיבוי לפני העדכון: מספר $("${PSQL[@]}" -At -c "select campus_private.backup_take('before:$1')")"
+  fi
+}
+
 shopt -s nullglob
 count=0
 for f in supabase/migrations/*.sql; do
@@ -24,6 +34,7 @@ for f in supabase/migrations/*.sql; do
   if grep -qx "$version" <<<"$applied"; then
     continue
   fi
+  snapshot_once "$version"
   echo "מריץ $base ..."
   "${PSQL[@]}" -1 -f "$f" \
     -c "insert into campus_meta.applied_migrations (version, name) values ('$version', '$name')"

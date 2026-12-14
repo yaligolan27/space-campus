@@ -41,7 +41,9 @@ Project Settings → Data API → Exposed schemas: מוסיפים `campus` וש�
 2. ב-Supabase לוחצים Connect (למעלה), בוחרים Session pooler ומעתיקים את הכתובת. מחליפים בה את `[YOUR-PASSWORD]` בסיסמה.
 3. ב-GitHub: Settings → Secrets and variables → Actions. אם כבר יש סוד בשם `SUPABASE_DB_URL`, מעדכנים אותו לכתובת החדשה (הוא מצביע על הפרויקט הישן). אם אין, New repository secret, שם `SUPABASE_DB_URL`, ערך הכתובת.
 
-מהרגע הזה מיגרציות עולות לבד אחרי מיזוג, והגיבוי השבועי רץ.
+מהרגע הזה מיגרציות עולות לבד אחרי מיזוג, ולפני כל אחת נלקח עותק גיבוי.
+
+הגיבוי שמחוץ ל-Supabase צריך עוד שני דברים: שהריפו יהיה פרטי, וסוד נוסף בשם `BACKUP_PASSPHRASE` (סיסמת ההצפנה, לפחות 20 תווים אקראיים, שנשמרת גם אצלכם במנהל סיסמאות). בלי שניהם הוא מדלג ולא מעלה דבר. הפרטים: [backup.md](backup.md).
 
 ## ה. המנהל הראשון
 

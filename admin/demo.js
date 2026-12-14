@@ -160,6 +160,13 @@ window.CAMPUS_DEMO = function (role) {
   var errPage = { level: 'error', source: 'page', page: '/apollo/02-orbital-elements/index.html', message: "TypeError: Cannot read properties of undefined (reading 'atoms')" };
   var errRpc = { level: 'error', source: 'rpc', page: '/apollo-system/checkin/index.html', message: 'check_in: canceling statement due to statement timeout' };
   function mix(a, b) { var o = {}; [a, b].forEach(function (x) { Object.keys(x).forEach(function (k) { o[k] = x[k]; }); }); return o; }
+  // campus.admin_backup_status(): עותק יומי בתוך בסיס הנתונים, וגיבוי מוצפן מחוץ ל-Supabase
+  var backup = {
+    last_at: new Date(now - 7 * 3600000).toISOString(), last_reason: 'daily', last_tables: 19, last_rows: 4211, last_bytes: 8.1 * 1048576, fresh: true,
+    count: 17, oldest_at: daysAgo(41).toISOString(), stored_bytes: 46 * 1048576, scheduled: true, schedule: '15 0 * * *',
+    last_run: { status: 'succeeded', at: new Date(now - 7 * 3600000).toISOString(), message: null },
+    offsite_last_at: new Date(now - 6.5 * 3600000).toISOString(), offsite_count: 12
+  };
   var health = {
     generated_at: now.toISOString(), postgres_version: '17.12',
     database: { size_bytes: 61 * 1048576, commits: 184220, rollbacks: 41, deadlocks: 0, conflicts: 0, temp_files: 0, stats_reset: daysAgo(20).toISOString() },
@@ -233,7 +240,7 @@ window.CAMPUS_DEMO = function (role) {
     me: { email: role === 'admin' ? 'admin@example.com' : 'commander@example.com', is_admin: role === 'admin',
       profile: { status: 'active', display_name: role === 'admin' ? 'מנהל המערכת' : 'סרן דנה אלון' },
       staff: role === 'admin' ? [] : [{ cohort_id: COHORT.id, course_id: 'apollo', role: role }] },
-    dashboard: dashboard, health: health, structure: structure, repo: repo, ping: { rpc_ms: 142, auth_ms: 96, auth_ok: true },
+    dashboard: dashboard, health: health, backup: backup, structure: structure, repo: repo, ping: { rpc_ms: 142, auth_ms: 96, auth_ok: true },
     courses: courses, checks: { apollo: checks }, stats: statsFor
   };
 };

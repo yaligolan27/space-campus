@@ -3,7 +3,7 @@ name: בדיקת מיגרציות
 # בכל PR שמשנה מיגרציה: מריצים את כולן על Postgres נקי כדי לתפוס שגיאות לפני המיזוג.
 on:
   pull_request:
-    paths: ["supabase/**", "scripts/db-deploy.sh", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs"]
+    paths: ["supabase/**", "scripts/**", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
 
 jobs:
   check:
@@ -55,6 +55,33 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/command_test.sql 2>&1 | tee /tmp/command.log
           grep -q "ALL COMMAND TESTS PASSED" /tmp/command.log
+      - name: בדיקות הגיבוי היומי (העותק שלם, ההחזרה מחזירה בדיוק את מה שהיה, ואף דפדפן לא מגיע אליו)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/backup_test.sql 2>&1 | tee /tmp/backup.log
+          grep -q "ALL BACKUP TESTS PASSED" /tmp/backup.log
+      - name: עדכון מבנה נוסף לוקח קודם עותק גיבוי
+        env:
+          PGPASSWORD: postgres
+          SUPABASE_DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          count() { psql -h localhost -U postgres -At -c "select count(*) from campus_backup.snapshots where reason like 'before:%'"; }
+          test "$(count)" -eq 0                                                # בהתקנה הראשונה עוד לא היה ממה לקחת עותק
+          echo "select 1;" > supabase/migrations/99991231000000_ci_probe.sql   # עדכון מדומה, רק כדי שתהיה מיגרציה חדשה
+          scripts/db-deploy.sh | tee /tmp/redeploy.log
+          rm supabase/migrations/99991231000000_ci_probe.sql
+          grep -q "עותק גיבוי לפני העדכון" /tmp/redeploy.log
+          test "$(psql -h localhost -U postgres -At -c "select count(*) from campus_backup.snapshots where reason = 'before:99991231000000'")" -eq 1
+          scripts/db-deploy.sh | grep -q "סיום: 0 מיגרציות חדשות"              # ובלי מיגרציה חדשה לא נלקח עותק
+          test "$(count)" -eq 1
+      # הגיבוי החיצוני וההחזרה שלו לפרויקט ריק, מקצה לקצה, עם אותה תמונה ואותם כלים כמו בריצה האמיתית (db-backup.yml)
+      - name: בדיקות הגיבוי החיצוני (מוצפן, בלי מיקום הבסיס, וחוזר שלם לפרויקט ריק)
+        run: |
+          docker run --rm --network host -v "$PWD:/repo" -w /repo postgres:17 bash -c '
+            set -euo pipefail
+            command -v gpg >/dev/null || { apt-get update -qq && apt-get install -y -qq gnupg >/dev/null; }
+            tools/test_db_backup.sh postgresql://postgres:postgres@localhost:5432/postgres'
       # שירות ריקי (supabase/functions/riki): רץ כאן באמת, ב-Deno, מול בסיס הנתונים הזמני. במקום Google ו-Anthropic עונים
       # שרתים מדומים, כך שאין מפתח ואין עלות. נבדק שבלי כניסה אין שירות, ושהתקרות נספרות לפי החשבון.
       - uses: actions/setup-node@v4
