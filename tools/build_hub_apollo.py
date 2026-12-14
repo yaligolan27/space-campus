@@ -919,7 +919,7 @@ def build_domain(course, packs_meta):
         branches.append({"id": f"apb{i + 1}", "n": name or P["n"], "why": P["why"], "hue": P["hue"], "role": P["role"], "photo": P["photo"], "credit": P["credit"], "topics": tops})
         parts.append({"n": plain(p["title"]), "w": plain(p.get("sub")), "ids": [t["id"] for t in tops], "why": P["why"], "kind": "topics"})
     return {
-        "id": "apollo", "n": "אפולו · לוויינות וחלל", "name": "אפולו", "add": "לוויינות וחלל", "en": "Apollo · satellites & space",
+        "id": "apollo", "n": "אפולו · התהליך המבצעי", "name": "אפולו", "add": "התהליך המבצעי", "en": "Apollo · the operational process",
         "basis": "הגרסה הדיגיטלית של קורס אפולו, בתבנית של הקמפוס. נבנית אוטומטית מחומרי הקורס (tools/build_hub_apollo.py).",
         "learner": {"role": "לומדים בקורס אפולו, בלי רקע קודם בלוויינות", "goal": "הבנה ויישום",
                     "final": "להסביר איך לוויין נשאר במסלול, מה הוא רואה ומודד משם, ואיך המידע שלו מגיע לקרקע, ולחשב את המספרים שמכריעים."},
