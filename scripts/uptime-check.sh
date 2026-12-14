@@ -107,7 +107,7 @@ for site in $SITES; do
   # the address of the course (apollo-course-il) opens on the gate of the Apollo system; every other address opens on the campus
   case "$host" in
     apollo-course-il.*) check "$host · דף הבית (שער מערכת אפולו)" 200 'id="gate"' -- "$site/" ;;
-    *)                  SHUT=1 check "$host · דף הבית של הקמפוס שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2F' -- "${BROWSER[@]}" "$site/" ;;
+    *)                  SHUT=1 check "$host · דף הבית של הקמפוס שולח מבקר לעמוד הנחיתה" 302 'head:location: /welcome/' -- "${BROWSER[@]}" "$site/" ;;
   esac
   SHUT=1 check "$host · עמוד הקורס שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2Fapollo%2F' -- "${BROWSER[@]}" "$site/apollo/"
   SHUT=1 check "$host · פרק לדוגמה (פרק 4) שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2Fapollo%2F04-orbit-types%2F' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
