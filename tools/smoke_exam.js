@@ -71,7 +71,7 @@ const cj = JSON.parse(fs.readFileSync(path.join(root, 'courses', course, 'course
       if (res1.wide > 1) errors.push(tag + ': result page scrolls sideways by ' + res1.wide + ' px');
 
       /* run 2: one wrong, one left open */
-      const again = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.part-exam button.btn')).find(b => b.textContent.includes('מבחן חוזר')); if (b) b.click(); return !!b; });
+      const again = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.part-exam button.btn')).find(b => b.textContent.includes('מבחן תרגול נוסף')); if (b) b.click(); return !!b; });
       if (!again) { errors.push(tag + ': no retake button on the result page'); await ctx.close(); continue; }
       await page.waitForTimeout(150);
       await page.evaluate(() => {
