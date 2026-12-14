@@ -28,6 +28,8 @@
      `https://space-campus.vercel.app/**`
      `https://yaligolan27.github.io/space-campus/**`
 
+   את הכתובת השלישית (GitHub Pages) אפשר למחוק מהרשימה: מאז 14.12.2026 יש שם רק עמוד הפניה לאתר, בלי כניסה (`docs/access.md`).
+
    בלי זה, אחרי הכניסה האדם לא חוזר לדף שממנו נכנס. שלוש הכתובות מכסות את כל עמודי הכניסה: האזור האישי (`/account/`), לוח הזמנים (`/apollo-system/schedule/`), "אני כאן" (`/apollo-system/checkin/`) ומערכת המפקדים (`/apollo-system/staff/`).
 
 ## ג. ב-Supabase: חשיפת הסכמה
