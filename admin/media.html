@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>תוצרי הפרקים · קמפוס חלל</title>
+<!-- [ליבה] מסך ההעלאה של תוצרי הפרקים: פודקאסט, מצגת וקישור למחברת, לכל פרק של כל קורס. מנהלים בלבד.
+     הדף עצמו פתוח (כמו לוח הבקרה), אבל כל קריאה וכל כתיבה נבדקות בבסיס הנתונים: מי שאינו מנהל לא שומר ולא מעלה דבר. -->
+<link rel="stylesheet" href="../campus/assets/fonts/fonts.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="media.css">
+<script src="theme.js"></script>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <p class="gate-kicker">קמפוס חלל</p>
+    <h1 id="gate-title">תוצרי הפרקים</h1>
+    <p id="gate-text">הכניסה למנהלים בלבד.</p>
+    <div class="gate-actions" id="gate-actions"></div>
+    <p class="gate-fine" id="gate-fine"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <a class="brand" href="media.html" aria-label="תוצרי הפרקים"><b>קמפוס חלל</b><i></i><span>תוצרי הפרקים</span></a>
+    <a class="tb-link" href="index.html">לוח בקרה</a>
+    <span class="tb-spacer"></span>
+  </header>
+
+  <main class="wrap mw" id="main">
+    <div class="m-head">
+      <h1>פודקאסט, מצגת ומחברת לכל פרק</h1>
+      <p class="m-lead">מה שמעלים כאן מופיע בפרק מיד, בלי מפתח ובלי בנייה מחדש של האתר. הקבצים נשמרים מאחורי הכניסה: רק חשבון רשום ומאושר יכול לפתוח אותם.</p>
+      <p class="m-usage" id="usage"></p>
+    </div>
+    <div class="m-note" id="notice" role="status" hidden></div>
+    <div id="courses"></div>
+    <ol class="m-list" id="list" aria-label="הפרקים"></ol>
+  </main>
+</div>
+
+<p class="m-toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+<script src="../assets/campus-auth.js" onerror="void 0"></script>
+<script src="../assets/campus-media.js" onerror="void 0"></script>
+<script src="media.js"></script>
+</body>
+</html>

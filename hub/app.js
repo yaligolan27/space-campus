@@ -10231,6 +10231,9 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
   function mountPodcast(host, pod, opts = {}) {
     const id = "pp" + ++uid4;
     const stops = (pod.stops || []).filter((s) => Number.isFinite(s.t));
+    /* nlm-media [core]: the topics of a chapter podcast (pod.topics: [{t: seconds, n: name}]). A list under the player jumps to
+       the start of each topic, and small ticks on the line show where the topics begin. */
+    const topics = (pod.topics || []).filter((x) => Number.isFinite(x.t) && x.n);
     let total = clockSecs(pod.length) || 0;
     const names3 = speakerNames(pod.voices);
     const rate0 = rateOf("podRate");
@@ -10239,13 +10242,14 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
     <div class="pp-head">
       <div class="pp-art" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>
       <div class="pp-tt"><p class="eyebrow">${esc(opts.eyebrow || "פודקאסט")}</p><h3>${esc(bidi(R(pod.n)))}</h3>
-        <p class="pp-meta">${pod.length ? `<span class="tm">${esc(pod.length)}</span>` : ""}${names3.length ? `<span>${esc(names3.join(" ו"))}</span>` : ""}${stops.length ? `<span>${stops.length} עצירות לשאלה</span>` : ""}</p></div>
+        <p class="pp-meta">${pod.length ? `<span class="tm">${esc(pod.length)}</span>` : ""}${names3.length ? `<span>${esc(names3.join(" ו"))}</span>` : ""}${stops.length ? `<span>${stops.length} עצירות לשאלה</span>` : ""}${topics.length > 1 ? `<span>${topics.length} נושאים</span>` : ""}</p></div>
     </div>
     <div class="pp-stop" hidden><b>עצרו</b><p class="pp-q"></p><div class="row"><button type="button" class="btn sm pp-go">ניסיתי, להמשיך</button><button type="button" class="link pp-again">לשמוע שוב את השאלה</button></div></div>
     <p class="sr pp-live" aria-live="polite"></p>
     <div class="pp-bar">
       <div class="pp-track" role="slider" tabindex="0" aria-label="מיקום בפודקאסט" aria-valuemin="0" aria-valuemax="${Math.round(total)}" aria-valuenow="0" aria-valuetext="0:00"><span class="pp-fill"></span><span class="pp-knob"></span></div>
       ${stops.map((s, i) => `<button type="button" class="pp-mark" style="--at:${total ? (s.t / total).toFixed(4) : 0}" data-i="${i}" aria-label="עצירה ${i + 1}: ${esc(s.q)}" title="${esc(s.q)}"></button>`).join("")}
+      ${topics.map((x) => x.t > 0 ? `<i class="pp-chap" style="--at:${total ? (x.t / total).toFixed(4) : 0}" aria-hidden="true"></i>` : "").join("")}
     </div>
     <div class="pp-time"><span class="pp-cur tm">0:00</span><span class="pp-tot tm">${clock2(total)}</span></div>
     <div class="pp-ctl">
@@ -10254,10 +10258,13 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
       <button type="button" class="pp-skip" data-d="15" aria-label="15 שניות קדימה">${I_FWD}<span>15</span></button>
       ${rateHTML(rate0)}
     </div>
+    ${topics.length ? `<div class="pp-topics"><p class="eyebrow" id="${id}-tp">הנושאים בפודקאסט</p><ol aria-labelledby="${id}-tp">${topics.map((x, i) => `<li><button type="button" class="pp-topic" data-i="${i}"><span class="tm">${clock2(x.t)}</span><span class="grow">${esc(bidi(x.n))}</span></button></li>`).join("")}</ol></div>` : ""}
     ${madeHTML(pod.made, [pod.voices && `הקולות: ${pod.voices}`])}
   </div>`;
     const root = $(".pp", host), a = $("audio", root), track = $(".pp-track", root), cur = $(".pp-cur", root), tot = $(".pp-tot", root);
     const box3 = $(".pp-stop", root), live = $(".pp-live", root), play = $(".pp-play", root), marks = $$(".pp-mark", root);
+    const chaps = $$(".pp-chap", root), tbtns = $$(".pp-topic", root);
+    let topicNow = -2;
     setRate(a, rate0);
     const shown = /* @__PURE__ */ new Set();
     let prev = 0, raf = 0, at = -1;
@@ -10269,6 +10276,16 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
       track.setAttribute("aria-valuenow", Math.round(t));
       track.setAttribute("aria-valuetext", `${clock2(t)} מתוך ${clock2(total)}`);
       marks.forEach((m, i) => m.classList.toggle("passed", t >= stops[i].t - 0.3));
+      if (tbtns.length) {
+        let ci = -1;
+        topics.forEach((x, i) => {
+          if (t >= x.t - 0.25) ci = i;
+        });
+        if (ci !== topicNow) {
+          topicNow = ci;
+          tbtns.forEach((b, i) => i === ci ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+        }
+      }
     }
     function loop() {
       raf = 0;
@@ -10344,6 +10361,8 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
       tot.textContent = clock2(total);
       track.setAttribute("aria-valuemax", Math.round(total));
       marks.forEach((m, i) => m.style.setProperty("--at", (stops[i].t / total).toFixed(4)));
+      const later = topics.filter((x) => x.t > 0);
+      chaps.forEach((c, i) => c.style.setProperty("--at", Math.min(1, later[i].t / total).toFixed(4)));
       render();
     });
     a.addEventListener("error", () => {
@@ -10361,6 +10380,11 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
       });
     });
     $$(".pp-skip", root).forEach((b) => b.addEventListener("click", () => seek(T4() + +b.dataset.d)));
+    tbtns.forEach((b) => b.addEventListener("click", () => {
+      seek(topics[+b.dataset.i].t);
+      a.play().catch(() => {
+      });
+    }));
     wireRate($(".pp-rate", root), "podRate", (r2) => setRate(a, r2));
     marks.forEach((m) => m.addEventListener("click", () => {
       const s = stops[+m.dataset.i];
@@ -15827,8 +15851,7 @@ body:has(.companion) main{padding-block-end:84px}
       }
       const cm = e2.target.closest("[data-cmedia]");
       if (cm && pack?.media) {
-        if (cm.dataset.cmedia !== "slides" || pack.media.slides?.pages) APP4.reopen = id;
-        chapterMedia(pack, cm.dataset.cmedia);
+        chapterMedia(pack, cm.dataset.cmedia, id);
         return;
       }
       if (pack?.flow === "precise") {
@@ -15912,23 +15935,81 @@ body:has(.companion) main{padding-block-end:84px}
       ${row({ k: "terms", ic: "alef", n: "מילון מונחים", d: `${pack.terms.length} מונחים` })}</div>`;
   }
   /* apollo-in-campus: a podcast and slides for the whole chapter (pack.media, filled by tools/build_hub_apollo.py from
-     hub/media/<pack>/). Until the files are there, the row says "בקרוב". */
-  function chapterMediaRows(pack) {
-    const M = pack.media || {};
-    const one = (k, ic, n2, d, dur, has) => `<div class="mx"><button type="button" class="mrow mx-main" ${has ? `data-cmedia="${k}"` : "disabled"}><span class="ic">${icon(ic)}</span><span class="grow"><b>${n2}</b><small>${d}</small></span>${has ? `<span class="mx-dur num">${esc(dur)}</span>` : '<span class="tag">בקרוב</span>'}</button></div>`;
-    return one("podcast", "headphones", "פודקאסט הפרק", "כל הפרק בהאזנה אחת", M.podcast?.length || "", !!M.podcast) + one("slides", "slides", "מצגת הפרק", M.slides?.pages ? `${M.slides.pages.length} שקפים` : M.slides?.pdf ? "קובץ PDF, נפתח בלשונית חדשה" : "הפרק בשקפים, לחזרה", "", !!M.slides);
+     hub/media/<pack>/). Until the files are there, the row says "בקרוב".
+     nlm-media [core]: over those, whatever an admin uploaded on /admin/media.html (assets/campus-media.js reads it from the
+     database for a signed-in, active account): the chapter podcast with its topics, the slides, and a link to the chapter's
+     shared notebook. pack.media.key = { course, chapter } says which rows belong to this pack. */
+  function liveMedia(pack) {
+    const M = pack.media || {}, key = M.key, CM = window.CampusMedia;
+    if (key && CM) CM.list(key.course);
+    const live = key && CM && CM.peek(key.course)?.[key.chapter] || {};
+    return { podcast: live.podcast ? { live: live.podcast } : M.podcast || null, slides: live.slides ? { live: live.slides } : M.slides || null, notebook: live.notebook ? { live: live.notebook } : null };
   }
-  function chapterMedia(pack, k) {
-    const M = pack.media || {};
-    if (k === "slides" && !M.slides?.pages && M.slides?.pdf) {
-      open(M.slides.pdf, "_blank", "noopener");
+  function chapterMediaRows(pack) {
+    const M = liveMedia(pack), pod = M.podcast, sl = M.slides;
+    const one = (k, ic, n2, d, dur, has) => `<div class="mx"><button type="button" class="mrow mx-main" ${has ? `data-cmedia="${k}"` : "disabled"}><span class="ic">${icon(ic)}</span><span class="grow"><b>${n2}</b><small>${d}</small></span>${has ? `<span class="mx-dur num">${esc(dur)}</span>` : '<span class="tag">בקרוב</span>'}</button></div>`;
+    const nTopics = pod?.live?.topics?.length || 0, pages = sl?.live ? sl.live.pages : sl?.pages;
+    return `<div class="cm-rows" data-cm-rows="${esc(pack.id)}">` + one("podcast", "headphones", "פודקאסט הפרק", nTopics > 1 ? `כל הפרק בהאזנה אחת · ${nTopics} נושאים` : "כל הפרק בהאזנה אחת", pod?.live ? pod.live.seconds ? clock2(pod.live.seconds) : "" : pod?.length || "", !!pod) + one("slides", "slides", "מצגת הפרק", pages ? `${pages.length} שקפים` : sl ? "נפתחת בלשונית חדשה" : "הפרק בשקפים, לחזרה", "", !!sl) + (M.notebook ? one("notebook", "question", "לשאול את המחברת של הפרק", "NotebookLM של Google · נפתח באתר של Google", "", true) : "") + "</div>";
+  }
+  /* the rows of an open chapter follow what the server answered (the first answer of a visit arrives after the sheet is drawn) */
+  document.addEventListener("campus:media", () => {
+    $$("[data-cm-rows]").forEach((el) => {
+      const pack = APP4.packs[el.dataset.cmRows];
+      if (pack) el.outerHTML = chapterMediaRows(pack);
+    });
+  });
+  function chapterMedia(pack, k, id) {
+    const M = liveMedia(pack), x = M[k];
+    if (!x) return;
+    const name = { podcast: "פודקאסט הפרק", slides: "מצגת הפרק", notebook: "המחברת של הפרק" }[k];
+    const outside = k === "slides" && (x.live ? x.live.url : !x.pages && x.pdf);
+    if (outside) {
+      open(outside, "_blank", "noopener");
       return;
     }
-    const name = k === "podcast" ? "פודקאסט הפרק" : "מצגת הפרק";
-    openFlow({ title: `${pack.n} · ${name}`, wide: k === "slides", onClose: done(), onDone: done(), steps: [{ next: "סיום", render(el) {
-      el.innerHTML = stepHead(name, pack.n) + '<div class="cm-host"></div>';
-      if (k === "podcast") mountPodcast($(".cm-host", el), M.podcast, { eyebrow: name });
-      else slidesView($(".cm-host", el), M.slides.pages);
+    APP4.reopen = id;
+    if (k === "notebook") {
+      notebookStep(pack, x.live.url, name);
+      return;
+    }
+    const ready = x.live ? window.CampusMedia.resolve(k, x.live) : Promise.resolve(k === "podcast" ? x : { pages: x.pages, pdf: "" });
+    openFlow({ title: `${pack.n} · ${name}`, wide: k === "slides", onClose: done(), onDone: done(), steps: [{ next: "סיום", render(el, api) {
+      el.innerHTML = stepHead(name, pack.n) + '<div class="cm-host"><p class="note">טוען…</p></div>';
+      const host = $(".cm-host", el);
+      let player = null, left = false;
+      api?.onLeave?.(() => {
+        left = true;
+        player?.destroy();
+      });
+      ready.then((r2) => {
+        if (left || !host.isConnected) return;
+        if (k === "podcast") player = mountPodcast(host, { n: pack.n, ...r2 }, { eyebrow: name });
+        else {
+          slidesView(host, r2.pages);
+          if (r2.pdf) host.insertAdjacentHTML("beforeend", `<p class="cm-dl"><a class="link" href="${esc(r2.pdf)}" target="_blank" rel="noopener">להורדת המצגת כקובץ PDF</a></p>`);
+        }
+      }).catch((e2) => {
+        if (host.isConnected) host.innerHTML = `<p class="note warn">${esc(e2?.text || "הקובץ לא נטען. אפשר לנסות שוב בעוד רגע.")}</p>`;
+      });
+    } }] });
+  }
+  /* The notebook lives at Google, outside the campus. Before the link: where it leads, which account it needs, and where the
+     questions go. The same care as with Riki: nothing personal or classified is typed there. */
+  function notebookStep(pack, url, name) {
+    openFlow({ title: `${pack.n} · ${name}`, onClose: done(), onDone: done(), steps: [{ next: "סיום", render(el) {
+      el.innerHTML = stepHead(name, pack.n, "מחברת של NotebookLM שמכירה את החומר של הפרק הזה. אפשר לשאול אותה שאלות חופשיות, ולראות בה את מפת המושגים של הפרק.") + `<div class="nbk panel">
+        <h3>לפני שפותחים</h3>
+        <ul class="nbk-l">
+          <li>הקישור נפתח באתר של Google, מחוץ לקמפוס.</li>
+          <li>כדי להיכנס צריך חשבון Google אישי.</li>
+          <li>כל שאלה שנכתבת שם נשלחת ל-Google ונשמרת בחשבון Google שממנו נכנסים. היא לא נשמרת אצלנו.</li>
+          <li><b>לא כותבים שם שום דבר אישי, מבצעי או מסווג.</b></li>
+        </ul>
+        <h3>איך להפיק ממנה הכי הרבה</h3>
+        <p class="small">המחברת עונה רק מתוך החומר של הפרק. היא מועילה אחרי שלמדתם, כדי להעמיק ולבדוק את עצמכם, ולא במקום ללמוד. שאלות שעובדות טוב:</p>
+        <ul class="nbk-q"><li>למה זה כך, ולא אחרת?</li><li>מה היה קורה אילו אחד הנתונים היה משתנה?</li><li>מה ההבדל בין שני מושגים שקל לבלבל ביניהם?</li><li>תנו לי שאלה על הפרק, ובדקו את התשובה שלי.</li></ul>
+        <p><a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">לפתוח את המחברת ב-Google ↗</a></p>
+      </div>`;
     } }] });
   }
   function deepLine(pack) {

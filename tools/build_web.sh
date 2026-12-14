@@ -34,6 +34,8 @@ cp courses/courses.json dist/courses/
 for f in courses/*/course.json; do
   d="dist/courses/$(basename "$(dirname "$f")")"; mkdir -p "$d"; cp "$f" "$d/"
 done
+# What the admin's upload screen for chapter media (/admin/media.html) needs: chapters, topics and the production sheet.
+python3 tools/build_media_sheets.py --out dist --quiet
 mkdir -p dist/campus/assets
 cp -R campus/assets/fonts dist/campus/assets/fonts
 mkdir -p dist/demos/review

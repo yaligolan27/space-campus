@@ -550,6 +550,8 @@ def publish_account_scripts():
     (SITE / "assets" / "campus-auth.js").write_text(auth, encoding="utf-8")
     sync = read(CAMPUS / "sync.js").replace("__CAMPUS_SYNC_COURSES__", js_json(SYNC))
     (SITE / "assets" / "campus-sync.js").write_text(sync, encoding="utf-8")
+    # course media (podcast, slides, notebook link of a chapter): loaded only by the pages that show or upload them
+    (SITE / "assets" / "campus-media.js").write_text(read(CAMPUS / "media.js"), encoding="utf-8")
 
 
 def app_page(template: str, out: Path, root: str, scripts: list, data: dict, extra_css: list = (), nav: str = None):
