@@ -8,11 +8,17 @@
      #/exam/<chapter>         the practice exam of a chapter ("מבחן תרגול", from 70)
      #/practice               the daily practice of the CAMPUS: one practice for all the digital courses, with the streak
      #/in-person              the in-person courses, kept apart: each has its own system (schedule, attendance, practice)
+   The in-person system of Apollo is "a campus of one course" in the same screens, under #/sys:
+     #/sys                    its home: what is on now (the course calendar), today's attendance, the course's own daily
+                              practice, one "continue", and the rest of the system
+     #/sys/course, #/sys/lesson/<chapter>/<L>, #/sys/exam/<chapter>   the same screens, on the record of the in-person
+                              system (the keys its chapter pages keep), so its commanders see the progress
    Content: data/<course>.json and data/<course>-cards.json (tools/build_maslul.py), and the campus pack of a chapter
    (hub/packs/<course>/<chapter>.json) when a lesson opens.
    Progress: the same record the current campus keeps (localStorage etz7-state:solo, hub/app.js store: topics, cards with
    the same spaced-repetition schedule, evidence, days), so the two designs see the same progress.
-   [core] all of it is the method of every digital course; nothing here belongs to one course but its data. */
+   [core] the campus screens are the method of every digital course; nothing there belongs to one course but its data.
+   [Apollo adaptation] #/sys: the in-person system of Apollo (its record, calendar, attendance and links). */
 (function () {
   'use strict';
   var R = document.documentElement, APP = document.getElementById('app');
@@ -24,6 +30,14 @@
   var LEAVE = null;                               /* what the open screen must undo when another one opens */
   var CLEAN = [];                                 /* what the open step must undo when the next step is drawn (listeners of its simulations) */
   function flush() { CLEAN.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
+  /* the two spaces of the same screens: the campus of the digital courses, and the system of the in-person course, with
+     its own record, its own daily practice, the schedule and the attendance. Until their screens move here, the system's
+     schedule, attendance, daily practice, personal area and Riki open its current pages. */
+  var SYS_LINKS = { schedule: '../apollo-system/schedule/index.html', checkin: '../apollo-system/checkin/index.html', me: '../apollo/me/index.html',
+    riki: '../apollo/riki/index.html', staff: '../apollo-system/staff/index.html', practice: '../apollo/practice/index.html' };
+  var DIG = { sys: false, home: '#/', course: '#/course/', lesson: '#/lesson/', exam: '#/exam/', practice: '#/practice' };
+  var SYS = { sys: true, home: '#/sys', course: '#/sys/course', lesson: '#/sys/lesson/', exam: '#/sys/exam/', practice: SYS_LINKS.practice };
+  var SP = DIG;
 
   /* ---------- icons: 24px strokes, drawn for this design ---------- */
   var IC = {
@@ -75,7 +89,7 @@
 
   /* ---------- who: the account note of the campus (campus-auth.js), never a permission ---------- */
   function hint() { var A = window.CampusAuth; try { return (A && A.hint && A.hint()) || null; } catch (e) { return null; } }
-  function member() { var h = hint(); return !!(h && (h.t || h.s || h.a)); }      /* in an in-person course (trainee, staff) or an admin */
+  function member() { var h = hint(); return !!(h && (h.c || h.t || h.s || h.a)); }   /* in the in-person course (trainee, staff, lecturer) or an admin */
   function hello() {
     var h = new Date().getHours(), w = h >= 5 && h < 12 ? 'בוקר טוב' : h >= 12 && h < 17 ? 'צהריים טובים' : h >= 17 && h < 22 ? 'ערב טוב' : 'לילה טוב';
     var n = (hint() || {}).n;
@@ -89,21 +103,109 @@
   /* ---------- the record: the same one as the current campus (hub/app.js store) ---------- */
   function dayKey(d) { var x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
   function blank() { return { v: 1, started: dayKey(Date.now()), course: null, cur: {}, topic: null, topics: {}, cards: {}, evidence: [], days: {}, sims: [], prefs: {} }; }
-  function state() {
+  function state() { return SP.sys ? sysState() : digState(); }
+  function change(fn) { return SP.sys ? sysChange(fn) : digChange(fn); }
+  function digState() {
     var s = ls(STATE_KEY);
     if (!s || !s.v) return blank();
     ['topics', 'cards', 'days', 'cur', 'prefs'].forEach(function (k) { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     if (!Array.isArray(s.evidence)) s.evidence = [];
     return s;
   }
-  function change(fn) {                          /* read fresh, change, write: another tab may have written meanwhile */
-    var s = state(); fn(s); s.saved = new Date().toISOString();
+  function digChange(fn) {                       /* read fresh, change, write: another tab may have written meanwhile */
+    var s = digState(); fn(s); s.saved = new Date().toISOString();
     try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch (e) {}
     return s;
   }
   function topicOf(s, id) { return s.topics[id] || (s.topics[id] = { lessons: {}, lab: { tasks: [] }, sims: {}, test: null, proven: null }); }
   function addMinutes(s, min) { if (min > 0) { var d = dayKey(Date.now()); s.days[d] = Math.round(((s.days[d] || 0) + min) * 10) / 10; } }
   function addEvidence(s, e) { s.evidence.unshift(Object.assign({ t: new Date().toISOString() }, e)); if (s.evidence.length > 240) s.evidence.length = 240; }
+
+  /* ---------- the record of the in-person system: the keys its chapter pages keep ----------
+     campus:<chapter>:read (the share read of each sub-topic), :done (topics whose quiz was passed), :quiz:<topic>, :exam,
+     :hist, :pos, and campus:course:apollo:time|last|act|srs. They are read into the shape of the campus record and written
+     back, so the commanders' screens (the summary of campus-sync.js), the personal area and the chapter pages see the same
+     progress, in both designs. A lesson is a topic t<k>, a step of it is a sub-topic t<k>-s<m>, its quiz is the topic's quiz.
+     What only this design needs (the step to resume, the attempts, the last raw result) is in campus:course:apollo:maslul.
+     [Apollo adaptation] the keys and the ids of the in-person system of Apollo. */
+  var SK = 'campus:course:apollo:';
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function sysId(cid) { return 'apollo-' + cid.slice(2); }                   /* ap01 -> apollo-01 */
+  function sysDay() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY) + (+ls(SK + 'dayOffset') || 0); }
+  function numKey(n) { return dayKey(n * DAY + 12 * 36e5); }               /* a day number of the chapter pages -> YYYY-MM-DD */
+  function sysState() {
+    var s = blank(), mm = ls(SK + 'maslul') || {}, last = ls(SK + 'last'), time = ls(SK + 'time') || {};
+    s.sys = true;
+    C.chapters.forEach(function (ch) {
+      var k = 'campus:' + sysId(ch.id) + ':', read = ls(k + 'read') || {}, done = ls(k + 'done') || {}, ex = ls(k + 'exam'), t = topicOf(s, ch.id);
+      ch.lessons.forEach(function (L, i) {
+        var tk = 't' + (i + 1), m = mm[ch.id + '/' + L.id] || {}, f = 0, q = ls(k + 'quiz:' + tk);
+        for (var j = 1; j <= L.steps; j++) f += Math.max(0, Math.min(1, +read[tk + '-s' + j] || 0));
+        var r = { parts: { pos: { maslul: L.steps ? f / L.steps : 0 } } };
+        if (done[tk] || m.fin) r.done = true;
+        if (m.st) r.mstep = m.st;
+        if (m.tr) r.mtries = m.tr;
+        if (typeof q === 'number') r.test = m.of ? { pass: !!done[tk], score: m.sc, of: m.of } : { pass: !!done[tk], pct: Math.round(q * 100) };
+        t.lessons[L.id] = r;
+      });
+      if (ex) { var mx = mm[ch.id + '/x'] || {}; t.test = mx.of ? { pass: !!ex.passed, score: mx.sc, of: mx.of } : { pass: !!ex.passed, pct: Math.round((+ex.best || +ex.score || 0) * 100) }; }
+    });
+    if (last && /^apollo-\d\d$/.test(last.chapter || '')) s.topic = 'ap' + last.chapter.slice(7);
+    Object.keys(time.days || {}).forEach(function (d) { var v = +time.days[d] || 0; if (v > 0) s.days[numKey(+d)] = Math.round(v / 6) / 10; });
+    return s;
+  }
+  function sysChange(fn) {
+    var s = sysState(), o = JSON.parse(JSON.stringify(s)), mm = ls(SK + 'maslul') || {}, d = sysDay(), now = Date.now(), pts = 0, hit = null;
+    fn(s);
+    function hist(k, key, e) { var h = ls(k + 'hist') || {}; h[key] = (h[key] || []).concat([e]).slice(-12); put(k + 'hist', h); }
+    function pass(k, tk) { var dn = ls(k + 'done') || {}; if (!dn[tk]) { dn[tk] = 1; put(k + 'done', dn); } }
+    C.chapters.forEach(function (ch) {
+      var t = s.topics[ch.id], t0 = o.topics[ch.id] || {}, k = 'campus:' + sysId(ch.id) + ':';
+      if (!t) return;
+      ch.lessons.forEach(function (L, i) {
+        var r = t.lessons[L.id] || {}, r0 = (t0.lessons || {})[L.id] || {}, tk = 't' + (i + 1), key = ch.id + '/' + L.id;
+        if (JSON.stringify(r) === JSON.stringify(r0)) return;
+        var m = mm[key] || (mm[key] = {});
+        hit = { ch: ch, L: L, tk: tk, r: r };
+        m.st = r.mstep || 0; m.tr = r.mtries || 0;
+        if (r.done) m.fin = 1;
+        /* what was read: the steps passed, or all of them once the lesson is done */
+        var upto = r.done ? L.steps : Math.min(L.steps, (r.mstep || 0) - 1);
+        if (upto > 0) {
+          var read = ls(k + 'read') || {}, more = false;
+          for (var j = 1; j <= upto; j++) if ((+read[tk + '-s' + j] || 0) < 1) { read[tk + '-s' + j] = 1; more = true; }
+          if (more) put(k + 'read', read);
+        }
+        /* the check of the lesson is the quiz of the topic: its best result, its history, and the topic passed */
+        if (r.test && r.test.of && JSON.stringify(r.test) !== JSON.stringify(r0.test)) {
+          var sc = r.test.score / r.test.of;
+          put(k + 'quiz:' + tk, Math.max(+ls(k + 'quiz:' + tk) || 0, sc)); hist(k, 'quiz:' + tk, { d: d, s: sc });
+          m.sc = r.test.score; m.of = r.test.of; pts += 3;
+          if (r.test.pass) pass(k, tk);
+        } else if (r.done && !r0.done && !r.test) pass(k, tk);            /* a lesson with no check */
+      });
+      /* the practice exam of the chapter */
+      if (t.test && t.test.of && JSON.stringify(t.test) !== JSON.stringify(t0.test)) {
+        var x = t.test.score / t.test.of, prev = ls(k + 'exam') || {};
+        put(k + 'exam', { score: x, day: d, best: Math.max(x, +prev.best || 0), passed: !!t.test.pass || !!prev.passed });
+        hist(k, 'exam', { d: d, s: x, c: {} });
+        mm[ch.id + '/x'] = { sc: t.test.score, of: t.test.of }; pts += 3;
+      }
+    });
+    /* study time, counted the way the chapter pages count it (seconds per day, and per chapter) */
+    var today = dayKey(now), dm = (s.days[today] || 0) - (o.days[today] || 0);
+    if (dm > 0) {
+      var tm = ls(SK + 'time') || {}, sec = Math.round(dm * 60), b = s.topic ? sysId(s.topic) : 'maslul';
+      tm.days = tm.days || {}; tm.by = tm.by || {};
+      tm.days[d] = (+tm.days[d] || 0) + sec; tm.by[b] = (+tm.by[b] || 0) + sec; put(SK + 'time', tm);
+    }
+    /* where the learner is: the chapter (the system's home and the commanders read it), and the place in it */
+    if (s.topic && (s.topic !== o.topic || hit)) put(SK + 'last', { chapter: sysId(s.topic), t: now });
+    if (hit) put('campus:' + sysId(hit.ch.id) + ':pos', { anchor: hit.tk + '-s' + Math.max(1, Math.min(hit.L.steps, hit.r.mstep || 1)), title: hit.L.n, t: now });
+    if (pts) { var a = ls(SK + 'act') || { days: {}, xp: 0 }; a.days = a.days || {}; a.days[d] = (+a.days[d] || 0) + pts; put(SK + 'act', a); }
+    put(SK + 'maslul', mm);
+    return sysState();
+  }
 
   /* ---------- progress ---------- */
   function chapter(id) { return C.chapters.filter(function (c) { return c.id === id; })[0] || null; }
@@ -134,7 +236,7 @@
   }
   function partOf(id) { for (var i = 0; i < C.parts.length; i++) if (C.parts[i].ids.indexOf(id) >= 0) return i; return 0; }
   function courseDone(s) { return C.chapters.filter(function (c) { return progress(s, c).proven; }).length; }
-  function lessonHref(ch, L) { return '#/lesson/' + ch.id + '/' + L.id; }
+  function lessonHref(ch, L) { return SP.lesson + ch.id + '/' + L.id; }
   function anyStarted(s) { return C.chapters.some(function (c) { var p = progress(s, c); return p.done || p.started; }); }
 
   /* learning days: the same rule as the campus (a day with a minute of learning, or any evidence) */
@@ -145,26 +247,41 @@
     return set;
   }
   function streak(s) {
+    if (s.sys) return sysStreak();
     var days = learnDays(s), n = 0, d = new Date();
     if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
     while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
+  /* the streak of the in-person system: a day counts after the day's full practice session; Friday and Saturday never
+     break it; a missed weekday uses a freeze (one to start, one more per 7 counted days, at most 2). As campus/review.js. */
+  function rest(d) { return ((d + 4) % 7 + 7) % 7 >= 5; }
+  function sysStreak() {
+    var days = (ls(SK + 'srs') || {}).days || {}, t = sysDay(), keys = Object.keys(days).map(Number).sort(function (a, b) { return a - b; });
+    if (!keys.length) return 0;
+    var run = 0, earned = 0, fr = 1;
+    for (var d = keys[0]; d < t; d++) {
+      if (days[d]) { run++; earned++; if (earned % 7 === 0) fr = Math.min(2, fr + 1); }
+      else if (!rest(d)) { if (fr > 0) fr--; else run = 0; }
+    }
+    return days[t] ? run + 1 : run;
+  }
   function daysWord(n) { return n === 1 ? 'יום אחד' : n + ' ימים'; }
   function streakPill(s, short) {
     var n = streak(s);
-    return '<span class="streak" title="ימים ברצף של לימוד">' + ic('flame') + n + (short ? '' : '<span class="streak-w">' + (n === 1 ? ' יום ברצף' : ' ימים ברצף') + '</span>') + '</span>';
+    return '<span class="streak" title="' + (s.sys ? 'ימים ברצף של תרגול' : 'ימים ברצף של לימוד') + '">' + ic('flame') + n + (short ? '' : '<span class="streak-w">' + (n === 1 ? ' יום ברצף' : ' ימים ברצף') + '</span>') + '</span>';
   }
   function week(s) {
-    var days = learnDays(s), d = new Date(), out = '', said = [];
+    var days = s.sys ? null : learnDays(s), sd = s.sys ? (ls(SK + 'srs') || {}).days || {} : null, t = sysDay(), d = new Date(), out = '', said = [];
     var start = new Date(d); start.setDate(d.getDate() - d.getDay());
     for (var i = 0; i < 7; i++) {
       var x = new Date(start); x.setDate(start.getDate() + i);
-      var k = dayKey(x), isT = k === dayKey(d), got = !!days[k], fut = x > d && !isT;
+      var k = dayKey(x), isT = k === dayKey(d), got = s.sys ? !!sd[t - d.getDay() + i] : !!days[k], fut = x > d && !isT;
       out += '<i class="' + (got ? 'd' : isT ? 't' : fut ? 'f' : '') + '">' + ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'][i] + '</i>';
       if (got) said.push(['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'][i]);
     }
-    return { html: out, today: !!days[dayKey(d)], say: said.length ? 'השבוע למדת בימים ' + said.join(', ') : 'השבוע עוד לא נספרו ימי לימוד' };
+    var today = s.sys ? !!sd[t] : !!days[dayKey(d)], what = s.sys ? 'תרגלת' : 'למדת';
+    return { html: out, today: today, say: said.length ? 'השבוע ' + what + ' בימים ' + said.join(', ') : s.sys ? 'השבוע עוד לא נספרו ימי תרגול' : 'השבוע עוד לא נספרו ימי לימוד' };
   }
 
   /* ---------- the spaced-repetition schedule of the campus (hub/app.js srs.js, FSRS, the same numbers) ---------- */
@@ -200,6 +317,7 @@
   }
   /* what the daily practice of today looks like: new (nothing learnt yet), due (questions wait), done, or free (nothing due) */
   function practice(s) {
+    if (s.sys) return sysPractice();
     var mine = {}; C.chapters.forEach(function (c) { mine[c.id] = 1; });
     var ids = Object.keys(s.cards || {}).filter(function (id) { var c = s.cards[id]; return c && mine[c.topic]; }), now = Date.now(), today = dayKey(now);
     if (!ids.length) return { k: 'new', n: 0 };
@@ -207,6 +325,15 @@
     var doneToday = ids.some(function (id) { var c = s.cards[id]; return c.last && dayKey(c.last) === today; });
     if (due.length) return { k: 'due', n: Math.min(due.length, REVIEW_CAP), all: due.length, min: Math.max(1, Math.round(Math.min(due.length, REVIEW_CAP) * 0.5)) };
     return { k: doneToday ? 'done' : 'free', n: 0 };
+  }
+  /* the daily practice of the in-person system (its own session, campus/review.js): open once a topic's quiz is passed;
+     today's session waits until it is done (about twelve short questions, about five minutes) */
+  function sysPractice() {
+    var r = ls(SK + 'srs') || {}, atoms = r.atoms || {}, t = sysDay();
+    var open = Object.keys(atoms).length > 0 || C.chapters.some(function (ch) { return Object.keys(ls('campus:' + sysId(ch.id) + ':done') || {}).length > 0; });
+    if (!open) return { k: 'new', n: 0 };
+    if ((r.days || {})[t]) return { k: 'done', n: 0 };
+    return { k: 'due', n: 0, min: 5 };
   }
   function seedCards(pack, L) {                  /* the review questions of a finished lesson join the practice from tomorrow */
     var ids = (pack.cards || []).filter(function (c) { return L.sections.indexOf(c.sec) >= 0 && !c.need; }).map(function (c) { return c.id; });
@@ -244,10 +371,12 @@
   };
   /* ---------- pieces shared by the screens ---------- */
   function tabbar(on, pr) {
-    var t = [['#/', 'home', 'הבית'], ['#/course/' + C.id, 'path', 'המסלול'], ['#/practice', 'flame', 'חזרה'], ['../account/index.html', 'user', 'אני']];
-    return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:4">' + t.map(function (x) {
-      var me = x[0] === on;
-      return '<a class="tab' + (me ? ' on' : '') + '" href="' + x[0] + '"' + (me ? ' aria-current="page"' : '') + '>' + ic(x[1]) + x[2] + (x[1] === 'flame' && pr && pr.k === 'due' ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '') + '</a>';
+    var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
+      : [['#/', 'home', 'הבית'], ['#/course/' + C.id, 'path', 'המסלול'], ['#/practice', 'flame', 'חזרה'], ['../account/index.html', 'user', 'אני']];
+    return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + t.map(function (x) {
+      var me = x[0] === on, badge = x[1] === 'flame' && pr && pr.k === 'due'
+        ? (SP.sys ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>') : '';
+      return '<a class="tab' + (me ? ' on' : '') + '" href="' + x[0] + '"' + (me ? ' aria-current="page"' : '') + '>' + ic(x[1]) + x[2] + badge + '</a>';
     }).join('') + '</nav>';
   }
   function cbar(on, s) {
@@ -259,6 +388,12 @@
   /* the daily practice, where it waits: the first thing on the home screen (the hook of the streak) */
   function hook(s, pr, where) {
     var n = streak(s), wk = week(s);
+    if (s.sys) {
+      if (pr.k !== 'due') return '';
+      var sl = n && !wk.today ? daysWord(n) + ' ברצף. המפגש של היום שומר עליו.' : n ? 'המפגש של היום מחכה: שאלות קצרות מהנושאים שעברת.' : 'מתחילים רצף: מפגש קצר של שאלות מהנושאים שעברת.';
+      return '<section class="hook ' + where + '" aria-label="התרגול היומי של הקורס"><span class="hook-ic">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
+        '<div class="grow"><b>התרגול היומי של הקורס</b><p>' + esc(sl) + '</p></div><a class="btn sun" href="' + SYS.practice + '">לתרגול, כחמש דקות</a></section>';
+    }
     if (pr.k === 'due' || (pr.k === 'free' && !wk.today)) {
       var lead = pr.k === 'due'
         ? (n && !wk.today ? daysWord(n) + ' ברצף. ' + pr.n + ' שאלות קצרות היום שומרות עליו.' : n ? pr.n + ' שאלות עומדות להישכח. כמה דקות, והן נשמרות.' : 'מתחילים רצף: ' + pr.n + ' שאלות קצרות מהשיעורים שלמדת.')
@@ -279,8 +414,8 @@
     if (!n.L) {
       var all = courseDone(s) === C.chapters.length;
       return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small><h2>' + (all ? 'סיימת את כל הפרקים' : 'מבחן התרגול של הפרק') + '</h2>' +
-        '<p>' + (all ? 'החזרה היומית שומרת את החומר טרי.' : 'כל השיעורים בפרק מאחורייך. מבחן התרגול סוגר אותו, ועוברים מ-70.') + '</p>' +
-        '<a class="btn white" href="' + (all ? '#/practice' : '#/exam/' + ch.id) + '">' + (all ? 'לחזרה היומית' : 'למבחן התרגול') + '</a></div></section>';
+        '<p>' + (all ? (SP.sys ? 'התרגול היומי של הקורס שומר את החומר טרי.' : 'החזרה היומית שומרת את החומר טרי.') : 'כל השיעורים בפרק מאחורייך. מבחן התרגול סוגר אותו, ועוברים מ-70.') + '</p>' +
+        '<a class="btn white" href="' + (all ? SP.practice : SP.exam + ch.id) + '">' + (all ? (SP.sys ? 'לתרגול היומי' : 'לחזרה היומית') : 'למבחן התרגול') + '</a></div></section>';
     }
     return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc(head) + '</small><h2>' + esc(n.L.n) + '</h2>' +
       (n.L.lead ? '<p>' + esc(n.L.lead) + '</p>' : '') +
@@ -317,7 +452,7 @@
     APP.innerHTML = cbar('', s) + '<main class="wrap narrow" id="main">' +
       '<a class="back" href="#/">' + ic('chev', 'flip') + 'לקמפוס</a>' +
       '<div class="hello"><h1>קורסים פרונטליים</h1><p>קורס שמתקיים בכיתה מקבל מערכת משלו: לוח הזמנים של הקורס, נוכחות, תרגול יומי של הקורס וחומרי הלימוד. כל מערכת נבנית יחד עם היחידה, ופתוחה לחניכי הקורס ולסגל.</p></div>' +
-      '<a class="cc row-cc" href="../apollo-system/index.html">' + ART.system + '<span class="cc-b"><span class="chip pri">' + (mine ? 'הקורס שלך' : 'לחניכי הקורס ולסגל') + '</span><b>אפולו: לוויינות וחלל</b>' +
+      '<a class="cc row-cc" href="#/sys">' + ART.system + '<span class="cc-b"><span class="chip pri">' + (mine ? 'הקורס שלך' : 'לחניכי הקורס ולסגל') + '</span><b>אפולו: לוויינות וחלל</b>' +
       '<small>מחזור י״ח. לוח הזמנים, נוכחות, תרגול יומי וחומרי הקורס המלאים.</small><span class="btn pri sm">' + (mine ? 'למערכת הקורס' : 'כניסה למערכת') + '</span></span></a>' +
       '<div class="card soon-card"><div class="row"><span class="mini-ic" style="background:var(--vios);color:var(--vioi)">' + ic('bulb') + '</span><div class="grow"><b>יש לכם קורס פרונטלי?</b><small>בקרוב אפשר יהיה לבקש מכאן מערכת לקורס: מה הקורס צריך, ומי ילמד בו.</small></div><span class="chip vio">בקרוב</span></div></div>' +
       '</main>' + tabbar('', pr);
@@ -362,11 +497,12 @@
     var lessons = selCh.lessons.map(function (L, i) {
       var r = lessonRec(s, selCh.id, L.id), isNow = selCh.id === n.ch.id && n.L && n.L.id === L.id, f = lessonF(r);
       var cls = r.done ? 'done' : isNow ? 'now' : '';
-      var sm = r.done ? (r.test && r.test.of ? 'נעשה · בבדיקה ' + r.test.score + ' מתוך ' + r.test.of : 'נעשה') : isNow ? (f > 0 ? 'עכשיו, נשארו ' + minText(n.left) : 'הבא בתור, ' + minText(L.min)) : minText(L.min);
+      var sm = r.done ? (r.test && r.test.of ? 'נעשה · בבדיקה ' + r.test.score + ' מתוך ' + r.test.of : r.test && r.test.pct != null ? 'נעשה · תוצאה בבדיקה ' + r.test.pct : 'נעשה') : isNow ? (f > 0 ? 'עכשיו, נשארו ' + minText(n.left) : 'הבא בתור, ' + minText(L.min)) : minText(L.min);
       return '<a class="tp ' + cls + '" href="' + lessonHref(selCh, L) + '"><span class="tp-n">' + (r.done ? ic('check') : i + 1) + '</span><span>' + esc(L.n) + '<small>' + esc(sm) + '</small></span></a>';
     }).join('');
+    var xt = (s.topics[selCh.id] || {}).test || {}, xr = xt.of ? ': ' + xt.score + ' מתוך ' + xt.of : xt.pct != null ? ', תוצאה ' + xt.pct : '';
     var exam = sp.done === sp.of
-      ? '<a class="tp exam' + (sp.passed ? ' done' : ' now') + '" href="#/exam/' + selCh.id + '"><span class="tp-n">' + ic(sp.passed ? 'check' : 'trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc(sp.passed ? 'עברת' + ((s.topics[selCh.id] || {}).test && s.topics[selCh.id].test.of ? ': ' + s.topics[selCh.id].test.score + ' מתוך ' + s.topics[selCh.id].test.of : '') : 'עוברים מ-70') + '</small></span></a>'
+      ? '<a class="tp exam' + (sp.passed ? ' done' : ' now') + '" href="' + SP.exam + selCh.id + '"><span class="tp-n">' + ic(sp.passed ? 'check' : 'trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc(sp.passed ? 'עברת' + xr : 'עוברים מ-70') + '</small></span></a>'
       : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>מבחן התרגול של הפרק<small>נפתח אחרי ' + sp.of + ' השיעורים</small></span></div>';
     var mins = selCh.lessons.reduce(function (a, L) { return a + L.min; }, 0);
     var lessonsCard = '<section class="card" aria-label="' + esc('השיעורים בפרק ' + selCh.num) + '"><div class="card-h"><h2>' + esc('פרק ' + selCh.num + ': ' + selCh.short) + '</h2><small>' + selCh.lessons.length + ' שיעורים, ' + (mins >= 90 ? 'כ-' + Math.round(mins / 6) / 10 + ' שעות' : minText(mins)) + (sp.done ? ' · ' + sp.done + ' נעשו' : '') + '</small></div>' +
@@ -374,26 +510,36 @@
     var vpath = chs.map(function (c) {
       var st = stState(c);
       if (st === 'now') return '<div class="vs now"><span class="st-c"><span class="st-halo k-here"></span>' + ic(c.id) + '</span><div class="bub"><span><b>' + esc(c.short) + '</b><small>' + esc(n.L ? 'שיעור ' + n.i + ' מתוך ' + c.lessons.length + ': ' + n.L.n : 'נשאר מבחן התרגול של הפרק') + '</small></span>' +
-        (n.L ? '<a class="btn pri sm wide" href="' + lessonHref(c, n.L) + '">' + (n.f > 0 ? 'ממשיכים, ' : 'מתחילים, ') + minText(n.left) + '</a>' : '<a class="btn pri sm wide" href="#/exam/' + c.id + '">למבחן התרגול</a>') + '</div></div>';
+        (n.L ? '<a class="btn pri sm wide" href="' + lessonHref(c, n.L) + '">' + (n.f > 0 ? 'ממשיכים, ' : 'מתחילים, ') + minText(n.left) + '</a>' : '<a class="btn pri sm wide" href="' + SP.exam + c.id + '">למבחן התרגול</a>') + '</div></div>';
       return '<button type="button" class="vs ' + st + (c.id === selCh.id ? ' sel' : '') + '" data-ch="' + c.id + '"><span class="st-c">' + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span><span><b>' + esc(c.short) + '</b><small>' + esc(stSmall(c)) + '</small></span></button>';
     }).join('');
     var ptabs = C.parts.map(function (p, i) { return '<button type="button" data-part="' + i + '" class="' + (i === pi ? 'on' : '') + '" aria-pressed="' + (i === pi) + '">' + esc(p.short) + '</button>'; }).join('');
     var dn = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
-    var nav = '<nav class="side only-d" aria-label="ניווט ראשי"><a class="brand" href="#/">' + LOGOS + '<b>' + esc(C.name) + '</b><small>' + esc(C.add) + ' · קורס דיגיטלי</small></a>' +
-      '<a class="nav-i on" href="#/course/' + C.id + '" aria-current="page">' + ic('path') + '<span>המסלול</span></a>' +
-      '<a class="nav-i" href="#/practice">' + ic('flame') + '<span>חזרה יומית</span>' + (pr.k === 'due' ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '') + '</a>' +
-      '<span class="grow"></span>' + themeSeg() +
-      '<a class="nav-i" href="#/">' + ic('home') + '<span>קמפוס חלל</span></a></nav>';
+    var nav = SP.sys
+      ? '<nav class="side only-d" aria-label="ניווט ראשי"><a class="brand" href="#/sys">' + LOGOS + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>' +
+        '<a class="nav-i" href="#/sys">' + ic('home') + '<span>הבית</span></a>' +
+        '<a class="nav-i on" href="#/sys/course" aria-current="page">' + ic('path') + '<span>המסלול</span></a>' +
+        '<a class="nav-i" href="' + SYS_LINKS.schedule + '">' + ic('calendar') + '<span>לוח הזמנים</span></a>' +
+        '<a class="nav-i" href="' + SYS_LINKS.checkin + '">' + ic('pin') + '<span>נוכחות</span></a>' +
+        '<a class="nav-i" href="' + SYS.practice + '">' + ic('flame') + '<span>תרגול יומי</span>' + (pr.k === 'due' ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '') + '</a>' +
+        '<a class="nav-i" href="' + SYS_LINKS.me + '">' + ic('user') + '<span>האזור האישי</span></a>' +
+        '<span class="grow"></span>' + themeSeg() +
+        '<a class="nav-i" href="#/">' + ic('grid') + '<span>קמפוס חלל</span></a></nav>'
+      : '<nav class="side only-d" aria-label="ניווט ראשי"><a class="brand" href="#/">' + LOGOS + '<b>' + esc(C.name) + '</b><small>' + esc(C.add) + ' · קורס דיגיטלי</small></a>' +
+        '<a class="nav-i on" href="#/course/' + C.id + '" aria-current="page">' + ic('path') + '<span>המסלול</span></a>' +
+        '<a class="nav-i" href="#/practice">' + ic('flame') + '<span>חזרה יומית</span>' + (pr.k === 'due' ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '') + '</a>' +
+        '<span class="grow"></span>' + themeSeg() +
+        '<a class="nav-i" href="#/">' + ic('home') + '<span>קמפוס חלל</span></a></nav>';
     var wk = week(s), sn = streak(s);
     var rail = '<aside class="col-side only-d" aria-label="הרצף והחזרה">' + hook(s, pr, 'rail') +
-      '<section class="card"><div class="card-h"><h2>הרצף שלך</h2><small>יום עם שיעור או חזרה נספר</small></div>' +
-      '<div class="row" style="margin-bottom:12px"><span class="big">' + sn + '</span><span class="mut" style="font-size:14.5px;line-height:1.35">' + (sn === 1 ? 'יום ברצף' : 'ימים ברצף') + '<br>' + (wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום שומרים עליו') + '</span></div>' +
+      '<section class="card"><div class="card-h"><h2>הרצף שלך</h2><small>' + (SP.sys ? 'יום עם מפגש תרגול מלא נספר. שישי ושבת לא שוברים אותו' : 'יום עם שיעור או חזרה נספר') + '</small></div>' +
+      '<div class="row" style="margin-bottom:12px"><span class="big">' + sn + '</span><span class="mut" style="font-size:14.5px;line-height:1.35">' + (sn === 1 ? 'יום ברצף' : 'ימים ברצף') + '<br>' + (wk.today ? 'היום כבר נספר' : SP.sys ? 'מפגש התרגול של היום שומר עליו' : 'שיעור או חזרה היום שומרים עליו') + '</span></div>' +
       '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div></section>' +
-      (hook(s, pr, 'rail') ? '' : '<section class="card"><div class="mini first"><span class="mini-ic" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'repeat') + '</span><div class="grow"><b>החזרה היומית</b><small>' + esc(pr.k === 'done' ? 'הושלמה היום. הבאה מחר.' : 'מתחילה אחרי השיעור הראשון') + '</small></div><a class="btn ghost sm" href="#/practice">' + (pr.k === 'done' ? 'לראות' : 'מה זה') + '</a></div></section>') +
+      (hook(s, pr, 'rail') ? '' : '<section class="card"><div class="mini first"><span class="mini-ic" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'repeat') + '</span><div class="grow"><b>' + (SP.sys ? 'התרגול היומי של הקורס' : 'החזרה היומית') + '</b><small>' + esc(pr.k === 'done' ? (SP.sys ? 'המפגש של היום הושלם. הבא מחר.' : 'הושלמה היום. הבאה מחר.') : SP.sys ? 'נפתח אחרי הבדיקה של השיעור הראשון' : 'מתחילה אחרי השיעור הראשון') + '</small></div><a class="btn ghost sm" href="' + SP.practice + '">' + (pr.k === 'done' ? 'לראות' : 'מה זה') + '</a></div></section>') +
       '</aside>';
     APP.innerHTML = '<div class="app">' + nav + '<main class="main" id="main">' +
-      '<div class="topline only-d"><div class="grow"><h1>' + esc(hello()) + '</h1><p>' + esc(n.L ? 'להיום: שיעור אחד, בערך ' + minText(n.left) + (pr.k === 'due' ? ', וחזרה קצרה.' : '.') : 'כל השיעורים שעלו מאחורייך.') + '</p></div>' + streakPill(s) + avatar() + '</div>' +
-      '<div class="mtop only-m"><a href="#/" class="mtop-b" aria-label="לקמפוס">' + LOGOS + '<b>' + esc(C.name) + '</b></a><span class="grow"></span>' + streakPill(s, true) + avatar() + '</div>' +
+      '<div class="topline only-d"><div class="grow"><h1>' + esc(hello()) + '</h1><p>' + esc(n.L ? 'להיום: שיעור אחד, בערך ' + minText(n.left) + (pr.k === 'due' ? (SP.sys ? ', והתרגול של הקורס.' : ', וחזרה קצרה.') : '.') : 'כל השיעורים שעלו מאחורייך.') + '</p></div>' + streakPill(s) + avatar() + '</div>' +
+      '<div class="mtop only-m"><a href="' + SP.home + '" class="mtop-b" aria-label="' + (SP.sys ? 'לבית המערכת' : 'לקמפוס') + '">' + LOGOS + '<b>' + (SP.sys ? 'אפולו' : esc(C.name)) + '</b></a><span class="grow"></span>' + streakPill(s, true) + avatar() + '</div>' +
       '<div class="cols"><div class="col-main">' +
       '<div class="only-d">' + hero(s, 'course') + '</div>' +
       '<div class="only-m">' + hook(s, pr, 'top') + '</div>' +
@@ -402,7 +548,7 @@
       '<div class="only-m"><div class="ptabs" role="group" aria-label="חלקי הקורס">' + ptabs + '</div>' +
       '<div class="phead"><b>' + esc(P.n.replace(' · ', ': ')) + '</b><small>' + dn + ' מתוך ' + P.ids.length + '</small></div><div class="vpath">' + vpath + '</div></div>' +
       '<div class="mlessons">' + lessonsCard + '</div>' +
-      '</div>' + rail + '</div></main></div>' + tabbar('#/course/' + C.id, pr);
+      '</div>' + rail + '</div></main></div>' + tabbar(SP.sys ? '#/sys/course' : '#/course/' + C.id, pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-part],[data-ch]');
       if (!b) return;
@@ -589,11 +735,12 @@
 
   function lesson(cid, lid) {
     var ch = chapter(cid), L0 = ch && ch.lessons.filter(function (l) { return l.id === lid; })[0];
-    if (!ch || !L0) { location.replace('#/course/' + C.id); return; }
-    var Li = ch.lessons.indexOf(L0), close = '#/course/' + C.id;
+    var close = SP.sys ? '#/sys/course' : '#/course/' + C.id;
+    if (!ch || !L0) { location.replace(close); return; }
+    var Li = ch.lessons.indexOf(L0);
     shell(close, 'פרק ' + ch.num + ', שיעור ' + (Li + 1), '<p class="mut">טוען את השיעור…</p>');
     pack(cid).then(function (pk) {
-      if (location.hash !== '#/lesson/' + cid + '/' + lid) return;
+      if (location.hash !== SP.lesson + cid + '/' + lid) return;
       var L = pk.lessons.filter(function (l) { return l.id === lid; })[0];
       if (!L) throw new Error('no lesson');
       var parts = cut(pk, L), form = null, quiz = [], right = 0, attempt;
@@ -669,7 +816,7 @@
             addMinutes(s, mins);
             addEvidence(s, { topic: cid, kind: 'lesson', text: 'שיעור: ' + L.n, ok: pass });
           });
-          seedCards(pk, L);
+          if (!SP.sys) seedCards(pk, L);         /* the in-person system opens a topic in its own practice when the quiz is passed */
           VIEW = { part: null, chapter: null };       /* back on the course screen: where the learner is now */
           result(ch, Li, L, right, of, pass, close);
         } });
@@ -679,10 +826,10 @@
   }
   function result(ch, Li, L, right, of, pass, close) {
     var s = state(), nx = ch.lessons[Li + 1], n = streak(s), pr = practice(s);
-    var nextHref = nx ? lessonHref(ch, nx) : '#/exam/' + ch.id, nextTxt = nx ? 'לשיעור הבא: ' + nx.n : 'למבחן התרגול של הפרק';
+    var nextHref = nx ? lessonHref(ch, nx) : SP.exam + ch.id, nextTxt = nx ? 'לשיעור הבא: ' + nx.n : 'למבחן התרגול של הפרק';
     shell(close, 'פרק ' + ch.num + ', שיעור ' + (Li + 1), '<div class="done-s"><span class="done-ic ' + (pass ? 'ok' : 'sun') + '">' + ic(pass ? 'check' : 'repeat') + '</span>' +
       '<h1>' + (pass ? 'השיעור הושלם' : 'השיעור נשמר, ועוד לא ישב') + '</h1>' +
-      (of ? '<p class="score num">' + right + ' מתוך ' + of + '</p><p>' + (pass ? 'שאלות מהשיעור יחזרו בחזרה היומית, ביום שבו הן עומדות להישכח.' : 'עוברים מ-' + L.test.pass + '. כדאי לעבור שוב על הצעדים ולנסות שאלות אחרות.') + '</p>' : '') +
+      (of ? '<p class="score num">' + right + ' מתוך ' + of + '</p><p>' + (pass ? (SP.sys ? 'הנושא נכנס לתרגול היומי של הקורס. שאלות ממנו יחזרו ביום שבו הן עומדות להישכח.' : 'שאלות מהשיעור יחזרו בחזרה היומית, ביום שבו הן עומדות להישכח.') : 'עוברים מ-' + L.test.pass + '. כדאי לעבור שוב על הצעדים ולנסות שאלות אחרות.') + '</p>' : '') +
       '<p class="mut">' + ic('flame') + ' ' + daysWord(n) + ' ברצף</p>' +
       '<div class="done-a">' + (pass ? '<a class="btn ok" href="' + nextHref + '">' + esc(nextTxt) + '</a>' : '<a class="btn ok" href="' + lessonHref(ch, ch.lessons[Li]) + '" data-again>לנסות שוב</a><a class="btn ghost" href="' + nextHref + '">' + esc(nextTxt) + '</a>') +
       '<a class="link" href="' + close + '">חזרה למסלול</a></div></div>');
@@ -692,7 +839,7 @@
 
   /* ---------- the practice exam of a chapter ("מבחן תרגול", from 70) ---------- */
   function exam(cid) {
-    var ch = chapter(cid), close = '#/course/' + C.id;
+    var ch = chapter(cid), close = SP.sys ? '#/sys/course' : '#/course/' + C.id;
     if (!ch) { location.replace(close); return; }
     shell(close, 'מבחן תרגול, פרק ' + ch.num, '<p class="mut">טוען את המבחן…</p>');
     pack(cid).then(function (pk) {
@@ -721,8 +868,9 @@
         var i = C.chapters.indexOf(ch), nx = C.chapters[i + 1];
         VIEW = { part: null, chapter: null };
         shell(close, 'מבחן תרגול, פרק ' + ch.num, '<div class="done-s"><span class="done-ic ' + (pass ? 'ok' : 'sun') + '">' + ic(pass ? 'trophy' : 'repeat') + '</span><h1>' + (pass ? 'עברת את מבחן התרגול' : 'עוד לא הפעם') + '</h1>' +
-          '<p class="score num">' + right + ' מתוך ' + of + '</p><p>' + (pass ? 'הפרק סגור. השאלות שלו ממשיכות בחזרה היומית.' : 'התוצאה ' + pct + ', ועוברים מ-70. אפשר לחזור לשיעורים של הפרק ולנסות שוב.') + '</p>' +
-          '<div class="done-a">' + (pass && nx ? '<a class="btn ok" href="#/course/' + C.id + '" data-go-ch="' + nx.id + '">לפרק הבא: ' + esc(nx.short) + '</a>' : '<a class="btn ok" href="#/exam/' + cid + '" data-again>לנסות שוב</a>') +
+          '<p class="score num">' + right + ' מתוך ' + of + '</p><p>' + (pass ? (SP.sys ? 'הפרק סגור. השאלות שלו ממשיכות בתרגול היומי של הקורס.' : 'הפרק סגור. השאלות שלו ממשיכות בחזרה היומית.') : 'התוצאה ' + pct + ', ועוברים מ-70. אפשר לחזור לשיעורים של הפרק ולנסות שוב.') + '</p>' +
+          '<p class="mut small">לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.</p>' +
+          '<div class="done-a">' + (pass && nx ? '<a class="btn ok" href="' + close + '" data-go-ch="' + nx.id + '">לפרק הבא: ' + esc(nx.short) + '</a>' : '<a class="btn ok" href="' + SP.exam + cid + '" data-again>לנסות שוב</a>') +
           '<a class="link" href="' + close + '">חזרה למסלול</a></div></div>');
         var again = document.querySelector('[data-again]'); if (again) again.addEventListener('click', function (e) { e.preventDefault(); route(true); });
         var gc = document.querySelector('[data-go-ch]'); if (gc) gc.addEventListener('click', function () { VIEW.chapter = gc.getAttribute('data-go-ch'); VIEW.part = partOf(VIEW.chapter); });
@@ -781,13 +929,122 @@
     if (mo && location.hash === '#/practice/more') mo.addEventListener('click', function (e) { e.preventDefault(); route(true); });
   }
 
+  /* ---------- the in-person system of Apollo: "a campus of one course", in the same screens ----------
+     Its home answers what the research found missing on the old one: what is on now, whether today's attendance is
+     marked, what to learn next, and the course's own daily practice. The schedule is the course calendar
+     (/api/apollo-schedule, the same answer as the schedule page; a sample calendar is never shown as if it were real),
+     attendance is campus.my_attendance() (trainees). Open to the course's trainees and staff, and to admins.
+     [Apollo adaptation] the in-person system of Apollo. */
+  var TZ = 'Asia/Jerusalem', TODAY = { at: 0, cal: null, att: null };
+  var BREAK = /^\s*(הפסקה|הפסקת|ארוחת|ארוחה|צהריים|זמן פנוי)/;
+  function fmtT(ms, o) { o.timeZone = TZ; return new Intl.DateTimeFormat('he-IL', o).format(ms); }
+  function hm(ms) { return fmtT(ms, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
+  function dayOf(ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(ms); }
+  function whenOf(ms) {
+    var d = dayOf(ms), now = Date.now();
+    if (d === dayOf(now)) return 'היום ב-' + hm(ms);
+    if (d === dayOf(now + DAY)) return 'מחר ב-' + hm(ms);
+    return fmtT(ms, { weekday: 'long' }) + ', ' + fmtT(ms, { day: 'numeric', month: 'numeric' }) + ', ב-' + hm(ms);
+  }
+  function tileIn(icn, tone, k, t, sm) {
+    return '<span class="tile-n" style="background:var(--' + tone + 's);color:var(--' + tone + 'i)">' + ic(icn) + '</span><span class="grow">' +
+      (k ? '<small class="k">' + esc(k) + '</small>' : '') + '<b>' + esc(t) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>';
+  }
+  function sbar(on, s) {
+    var pills = [['#/sys', 'הבית'], ['#/sys/course', 'המסלול'], [SYS_LINKS.schedule, 'לוח הזמנים'], [SYS_LINKS.checkin, 'נוכחות'], [SYS.practice, 'תרגול יומי']];
+    return '<header class="cbar"><a class="cbrand" href="#/sys">' + LOGOS + '<b>אפולו</b><small class="only-d">מחזור י״ח · קורס פרונטלי</small></a>' +
+      '<nav class="pills only-d" aria-label="ניווט ראשי">' + pills.map(function (p) { return '<a class="pill' + (p[0] === on ? ' on' : '') + '" href="' + p[0] + '"' + (p[0] === on ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>' +
+      '<span class="grow"></span>' + streakPill(s) + themeBtn() + avatar() + '</header>';
+  }
+  /* the schedule: now (and what follows it today), else the next session */
+  function calTile(b) {
+    if (!b) return { k: 'לוח הזמנים', t: 'בודקים מה עכשיו…' };
+    if (b.failed || !b.ok) return { k: 'לוח הזמנים', t: 'מה עכשיו ומה הבא', s: 'לוח הזמנים לא נטען כאן, ואפשר לפתוח אותו' };
+    if (b.source !== 'calendar') return { k: 'לוח הזמנים', t: 'יומן הקורס עוד לא חובר', s: 'כשיחובר, יופיע כאן מה עכשיו ומה הבא' };
+    var now = Date.now();
+    var ev = (b.events || []).filter(function (e) { return !e.allDay && !e.staff && !BREAK.test(e.title || ''); })
+      .map(function (e) { return { t: e.title || '', loc: e.location || '', s: Date.parse(e.start), e: Date.parse(e.end) }; })
+      .filter(function (e) { return e.e > now && e.s - now < 14 * DAY; })
+      .sort(function (x, y) { return x.s - y.s; });
+    var cur = ev.filter(function (e) { return e.s <= now; })[0], nx = ev.filter(function (e) { return e.s > now; })[0];
+    if (cur) return { hot: true, k: 'עכשיו · עד ' + hm(cur.e), t: cur.t, s: [cur.loc, nx && dayOf(nx.s) === dayOf(now) ? 'אחר כך, ב-' + hm(nx.s) + ': ' + nx.t : ''].filter(Boolean).join(' · ') };
+    if (nx) return { k: 'הבא · ' + whenOf(nx.s), t: nx.t, s: nx.loc };
+    return { k: 'לוח הזמנים', t: 'אין שיעורים בשבועיים הקרובים' };
+  }
+  /* attendance, for a trainee: marked, still open, or when it opens. A mark the staff set otherwise is not repeated here. */
+  function attTile(at) {
+    if (!at || !at.enrolled) return null;
+    var w = at.window || {}, m = at.mark;
+    if (m && (m.status === 'present' || m.status === 'late')) return { ok: true, k: 'נוכחות היום', t: m.status === 'late' ? 'סומנה, באיחור' : 'סומנה', s: 'אין צורך לעשות דבר' };
+    if (m) return null;
+    if (at.state === 'open' || at.state === 'late') return { hot: true, k: 'נוכחות היום', t: 'עוד לא סימנת "אני כאן"', s: 'מסמנים כשמגיעים לבסיס' + (w.until ? ', עד ' + (at.state === 'late' && w.late_until ? w.late_until : w.until) : '') };
+    if (at.state === 'before' && w.from) return { k: 'נוכחות היום', t: 'הסימון נפתח ב-' + w.from, s: 'מסמנים "אני כאן" כשמגיעים לבסיס' };
+    return null;
+  }
+  function paintToday() {
+    var tc = document.getElementById('tCal'), ta = document.getElementById('tAtt'), o, a;
+    if (tc) { o = calTile(TODAY.cal); tc.className = 'tile' + (o.hot ? ' hot' : ''); tc.innerHTML = tileIn('calendar', 'pri', o.k, o.t, o.s); }
+    if (ta) {
+      a = attTile(TODAY.att);
+      ta.hidden = !a;
+      if (a) { ta.className = 'tile' + (a.hot ? ' hot' : a.ok ? ' ok' : ''); ta.innerHTML = tileIn(a.ok ? 'check' : 'pin', a.ok ? 'ok' : 'teal', a.k, a.t, a.s); }
+    }
+  }
+  function loadToday() {
+    var A = window.CampusAuth, h = hint() || {};
+    if (TODAY.at && Date.now() - TODAY.at < 60000) return paintToday();     /* asked in the last minute: the answer is (or will be) here */
+    TODAY.at = Date.now();
+    if (!A || !A.session) { TODAY.cal = { failed: true }; return paintToday(); }
+    A.session().then(function (ss) {
+      if (!ss || !ss.access_token) return null;
+      return fetch('../api/apollo-schedule', { headers: { Authorization: 'Bearer ' + ss.access_token }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+    }).then(function (b) { TODAY.cal = b || { failed: true }; }, function () { TODAY.cal = { failed: true }; }).then(paintToday);
+    if ((h.k || h.t) && A.rpc) A.rpc('my_attendance').then(function (x) { TODAY.att = x || null; }, function () { TODAY.att = null; }).then(paintToday);
+  }
+  function sysHome() {
+    var s = state(), pr = practice(s), h = hint() || {}, n = nowStep(s), done = courseDone(s), hk = hook(s, pr, 'top'), wk = week(s);
+    var line = n.L ? 'להיום: ' + (pr.k === 'due' ? 'התרגול של הקורס ושיעור אחד, בערך ' : 'שיעור אחד, בערך ') + minText(n.left) + '.' : 'כל השיעורים שעלו עד עכשיו מאחורייך.';
+    var soft = pr.k === 'done' ? 'המפגש של היום הושלם. הבא מחר.' : 'נפתח אחרי הבדיקה של השיעור הראשון';
+    APP.innerHTML = sbar('#/sys', s) +
+      '<main class="wrap" id="main"><div class="hello"><h1>' + esc(hello()) + '</h1><p>' + esc('אפולו, מחזור י״ח. ' + line) + '</p></div>' +
+      '<section class="tiles today" aria-label="היום בקורס">' +
+        '<a class="tile" id="tCal" href="' + SYS_LINKS.schedule + '">' + tileIn('calendar', 'pri', 'לוח הזמנים', 'בודקים מה עכשיו…') + '</a>' +
+        '<a class="tile" id="tAtt" href="' + SYS_LINKS.checkin + '" hidden></a></section>' +
+      hk + hero(s, 'course') +
+      (hk ? '' : '<a class="tile wide" href="' + SYS.practice + '">' + tileIn(pr.k === 'done' ? 'check' : 'flame', 'sun', '', 'התרגול היומי של הקורס', soft) +
+        '<span class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</span></a>') +
+      '<div class="sec-h"><h2>בקורס</h2></div><div class="tiles">' +
+        '<a class="tile" href="#/sys/course">' + tileIn('path', 'pri', '', 'המסלול של הקורס', done + ' מתוך ' + C.chapters.length + ' פרקים' + (n.L ? ' · עכשיו בפרק ' + n.ch.num : '')) + '</a>' +
+        '<a class="tile" href="' + SYS_LINKS.me + '">' + tileIn('user', 'teal', '', 'האזור האישי', 'ההתקדמות שלך בקורס והפרטים שלך') + '</a>' +
+        '<a class="tile" href="' + SYS_LINKS.riki + '">' + tileIn('chat', 'vio', '', 'מלמדים את ריקי', 'מסבירים לה נושא, ורואים איפה עוד יש פערים') + '</a>' +
+        (h.s || h.a ? '<a class="tile" href="' + SYS_LINKS.staff + '">' + tileIn('users', 'coral', '', 'מערכת המפקדים', 'החניכים, הנוכחות וההערות') + '</a>' : '') +
+      '</div>' +
+      '<a class="side-link" href="#/">' + ic('grid') + '<span class="grow"><b>קמפוס חלל</b><small>הקורסים הדיגיטליים, ללימוד עצמי</small></span>' + ic('chev') + '</a>' +
+      '</main>' + tabbar('#/sys', pr);
+    loadToday();
+  }
+  /* someone who is not in the course: what the system is, and how to join */
+  function sysGate() {
+    var s = digState(), pr = practice(s);
+    APP.innerHTML = cbar('', s) + '<main class="wrap narrow" id="main">' +
+      '<a class="back" href="#/in-person">' + ic('chev', 'flip') + 'לקורסים הפרונטליים</a>' +
+      '<div class="empty"><span class="done-ic sun">' + ic('users') + '</span><h1>מערכת הקורס פתוחה לחניכי הקורס ולסגל</h1>' +
+      '<p>מערכת אפולו של מחזור י״ח שומרת את לוח הזמנים, הנוכחות, התרגול וההתקדמות של הקורס. משתתפי הקורס מגישים בקשת הצטרפות מהחשבון, והסגל מאשר אותה.</p>' +
+      '<a class="btn pri" href="../account/index.html">לבקשת הצטרפות</a></div></main>' + tabbar('', pr);
+  }
+
   /* ---------- the router ---------- */
   function route(force) {
-    var h = location.hash || '#/', m;
+    var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP;
     dropLeave();
     APP.onclick = null;
-    if ((m = /^#\/lesson\/(ap\d\d)\/(L\d+)$/.exec(h))) lesson(m[1], m[2]);
-    else if ((m = /^#\/exam\/(ap\d\d)$/.exec(h))) exam(m[1]);
+    SP = sys ? SYS : DIG;
+    if (SP !== was) VIEW = { part: null, chapter: null };
+    if (sys && !member()) { SP = DIG; sysGate(); }
+    else if ((m = /^#\/(?:sys\/)?lesson\/(ap\d\d)\/(L\d+)$/.exec(h))) lesson(m[1], m[2]);
+    else if ((m = /^#\/(?:sys\/)?exam\/(ap\d\d)$/.exec(h))) exam(m[1]);
+    else if (h === '#/sys/course') course();
+    else if (sys) sysHome();
     else if (h === '#/practice' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
     else if (h === '#/in-person') inPerson();
     else if (h === '#/course/' + C.id) course();
@@ -799,7 +1056,7 @@
   function quiet() { return !document.body.classList.contains('in-player'); }   /* a lesson in the middle is not drawn again */
   function start() {
     fetch('data/apollo.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
-      C = d; go();
+      C = d; DIG.course = '#/course/' + C.id; go();
       window.addEventListener('hashchange', go);
       document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('[data-theme-set],[data-theme-flip]'); if (!b) return;
@@ -809,7 +1066,7 @@
       window.addEventListener('pageshow', function (e) { if (e.persisted && quiet()) route(); });
       window.addEventListener('storage', function (e) {
         if (e.key === 'campus:theme' && e.newValue) setTheme(e.newValue);
-        else if (e.key === STATE_KEY && quiet()) route();
+        else if ((e.key === STATE_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
       });
     }).catch(function () {
       APP.innerHTML = '<main class="wrap"><div class="empty"><h1>הקמפוס לא נטען</h1><p>כדאי לרענן את העמוד בעוד רגע.</p><a class="btn pri" href="">לרענן</a></div></main>';

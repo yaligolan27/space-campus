@@ -20,7 +20,10 @@
         campus), done for today, five more on request; questions of other courses are not counted
      8. day / night: the device's setting at first, the choice is kept for the whole site
      9. on a phone: the tab bar with the practice waiting, the path from top to bottom, the lesson with its button at the bottom
-    10. widths from a small phone to a wide screen, every screen: no errors, nothing scrolls sideways, every file from the site */
+    10. the in-person system (#/sys), "a campus of one course" in the same screens: the way in from /apollo-system/, what someone
+        outside the course sees, what is on now (the course calendar), today's attendance, the course's own daily practice
+        and its streak, the course and a lesson and an exam kept in the record its chapter pages keep (so its commanders see it)
+    11. widths from a small phone to a wide screen, every screen: no errors, nothing scrolls sideways, every file from the site */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat, mkdir } from 'node:fs/promises';
@@ -81,20 +84,20 @@ function partway({ cards = 'due', today = false, extra = {}, last = 2 / 24 } = {
 }
 
 /* the stand-in for assets/campus-auth.js: who is signed in (note = the account note) */
-function standIn(note) {
+function standIn([note, att]) {
   window.CampusAuth = {
     wanted: function () { return !!note; },
     session: function () { return Promise.resolve(note ? { access_token: 'test' } : null); },
     hint: function () { return note; },
     me: function () { return Promise.resolve(null); },
-    rpc: function () { return Promise.resolve(null); }
+    rpc: function (fn) { return Promise.resolve(fn === 'my_attendance' ? att : null); }
   };
 }
 const TRAINEE = { n: 'נועה', t: 1, r: 1 };              /* a trainee of the in-person course */
 const LEARNER = { n: 'דנה', r: 1 };                      /* signed in, not in an in-person course */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = 'new', session = {} } = {}) {
+async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = 'new', session = {}, att = null, cal = null } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
     reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
@@ -105,7 +108,7 @@ async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store
     for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);
     for (const k of Object.keys(ss)) sessionStorage.setItem(k, ss[k]);
   }, [ui, store, session]);
-  await ctx.addInitScript(standIn, note);
+  await ctx.addInitScript(standIn, [note, att]);
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
   const errors = [], outside = [], asked = [];
@@ -113,6 +116,7 @@ async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE) outside.push(u.origin); else asked.push(u.pathname); });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  if (cal) await page.route('**/api/apollo-schedule', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(cal) }));
   await page.goto(BASE + path, { waitUntil: 'load' });
   await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(250);
@@ -124,6 +128,9 @@ const href = (page, sel) => page.locator(sel).first().getAttribute('href').catch
 const record = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('etz7-state:solo') || 'null'));
 const lessonHash = (c, L) => '#/lesson/' + c.id + '/' + L.id;
 const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+/* the rule of the practice exams: never "ציון", except in the one sentence that says the result is not one */
+const NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';
+const noGrade = (t) => !/ציון/.test(norm(t).split(NOTE).join(''));
 
 /* the question on the screen, found in the course content; answers it right or wrong (or presses "לא בטוח") */
 async function answer(page, pool, how) {
@@ -220,10 +227,8 @@ console.log('3. the in-person courses');
   const p = v.page;
   check('a page of their own, with the way back to the campus', norm(await text(p, '.hello h1')) === 'קורסים פרונטליים' && await href(p, '.back') === '#/');
   check('it explains that each in-person course has its own system', /מערכת משלו/.test(await text(p, '.hello p')) && /נוכחות/.test(await text(p, '.hello p')));
-  check('a trainee: the Apollo system, marked as their course', await href(p, '.row-cc') === '../apollo-system/index.html' && /הקורס שלך/.test(await text(p, '.row-cc')), await text(p, '.row-cc'));
+  check('a trainee: the Apollo system, marked as their course, opens in these screens', await href(p, '.row-cc') === '#/sys' && /הקורס שלך/.test(await text(p, '.row-cc')), await text(p, '.row-cc'));
   check('the request for a system of an in-person course is "בקרוב"', /בקרוב/.test(await text(p, '.soon-card')));
-  const res = await p.evaluate(() => fetch('/apollo-system/index.html').then((r) => r.status));
-  check('the system it opens exists', res === 200, String(res));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
   const o = await open('/maslul/#/in-person', { note: LEARNER });
@@ -413,7 +418,8 @@ console.log('6. the practice exam');
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d2 = await text(p, '.done-s');
   check('70 and up: "עברת את מבחן התרגול", the way to the next chapter', /עברת את מבחן התרגול/.test(d2) && /לפרק הבא/.test(d2), d2.slice(0, 200));
-  check('the words of a practice exam: "מבחן תרגול", "תוצאה", never "ציון"', !/ציון/.test(d + d2 + o) && /תוצאה/.test(o));
+  check('the words of a practice exam: "מבחן תרגול", "תוצאה", never "ציון"', noGrade(d + d2 + o) && /תוצאה/.test(o));
+  check('its result says it is for practice only', norm(d + d2).includes(NOTE));
   await p.click('[data-go-ch]');
   await p.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
   check('"לפרק הבא" opens the course home on the next chapter', await p.locator('.wave .st.sel').getAttribute('data-ch') === ch2.id);
@@ -535,11 +541,188 @@ for (const scheme of ['dark', 'light']) {
   await l.ctx.close();
 }
 
-/* ---------- 10. widths ---------- */
-console.log('10. widths');
-const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/practice', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id];
+/* ---------- 10. the in-person system (#/sys): "a campus of one course" in the same screens ---------- */
+console.log('10. the in-person system');
+{
+  const T = Math.floor((NOW.getTime() + 2 * 36e5) / DAY);          /* the day number of the chapter pages (Israel is UTC+2 in December) */
+  const J = JSON.stringify;
+  /* the record of the in-person system, as its chapter pages keep it: chapter 1 read, its four topics passed and its exam
+     passed; chapter 2: two topics passed, the third half read; a practice day on Thursday and on Sunday (Friday and
+     Saturday never break the streak), so the streak is 2 */
+  function sysRec({ practiced = false, extra = {} } = {}) {
+    const o = {}, r1 = {}, d1 = {}, r2 = {};
+    ch1.lessons.forEach((L, i) => { for (let j = 1; j <= L.steps; j++) r1['t' + (i + 1) + '-s' + j] = 1; d1['t' + (i + 1)] = 1; o['campus:apollo-01:quiz:t' + (i + 1)] = '0.875'; });
+    o['campus:apollo-01:read'] = J(r1); o['campus:apollo-01:done'] = J(d1);
+    o['campus:apollo-01:exam'] = J({ score: 0.85, best: 0.85, passed: true, day: T - 3 });
+    ch2.lessons.slice(0, 2).forEach((L, i) => { for (let j = 1; j <= L.steps; j++) r2['t' + (i + 1) + '-s' + j] = 1; });
+    r2['t3-s1'] = 1;
+    o['campus:apollo-02:read'] = J(r2); o['campus:apollo-02:done'] = J({ t1: 1, t2: 1 });
+    o['campus:course:apollo:last'] = J({ chapter: 'apollo-02', t: NOW.getTime() - DAY });
+    const days = { [T - 1]: 1, [T - 4]: 1 };
+    if (practiced) days[T] = 1;
+    o['campus:course:apollo:srs'] = J({ v: 1, atoms: { x1: { lvl: 1, learned: T - 6, due: T - 1, last: T - 3, fails: 0, seen: 2 } }, days, log: [] });
+    return Object.assign(o, extra);
+  }
+  const EV = (min, dur, title, location) => ({ title, location, start: new Date(NOW.getTime() + min * 6e4).toISOString(), end: new Date(NOW.getTime() + (min + dur) * 6e4).toISOString() });
+  const CAL = { ok: true, source: 'calendar', events: [EV(-30, 75, 'מסלולי לוויינים (פרק 2)', 'כיתה 3'), EV(60, 60, 'תרגול בקבוצות', 'כיתה 3'), EV(50, 10, 'הפסקה', ''), EV(-20, 30, 'מפגש סגל', '', true)] };
+  CAL.events[3].staff = true;
+  const OPEN = { enrolled: true, state: 'open', window: { from: '07:30', until: '11:00' }, mark: null };
+  const IN = { n: 'נועה', r: 1, c: true, t: true, k: true }, ADMIN = { n: 'יעל', r: 1, a: true, s: true, c: true };
+  async function sys(path, o = {}) {
+    const v = await open(path, { note: o.note || IN, att: o.att === undefined ? OPEN : o.att, cal: o.cal === undefined ? CAL : o.cal, width: o.width, scheme: o.scheme,
+      store: Object.assign({ 'etz7-state:solo': partway() }, o.store || sysRec(o.rec)), session: o.session || {} });
+    await v.page.waitForTimeout(300);
+    return v;
+  }
+
+  /* the way in: the system's address opens these screens in the new design, and its current home in the current one */
+  const w = await open('/apollo-system/', { note: IN });
+  await w.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
+  check('the new design: /apollo-system/ opens the system in the new screens', new URL(w.page.url()).pathname === '/maslul/' && new URL(w.page.url()).hash === '#/sys', w.page.url());
+  await w.ctx.close();
+  const wo = await open('/apollo-system/', { note: IN, ui: null });
+  check('the current design: /apollo-system/ stays the current home', new URL(wo.page.url()).pathname === '/apollo-system/' && await wo.page.locator('#gate').count() === 1, wo.page.url());
+  await wo.ctx.close();
+  const wk = await open('/apollo-system/', { note: IN, session: { 'campus-ui-hub': '1' } });
+  check('the checks of its skin can still open the current home in the new colours', new URL(wk.page.url()).pathname === '/apollo-system/', wk.page.url());
+  await wk.ctx.close();
+  const via = await open('/maslul/#/in-person', { note: IN });
+  check('the in-person courses of the campus open the system here', await href(via.page, '.row-cc') === '#/sys');
+  await via.ctx.close();
+
+  /* someone outside the course */
+  const g = await sys('/maslul/#/sys', { note: LEARNER, att: null });
+  check('outside the course: what the system is, and the way to ask to join', /פתוחה לחניכי הקורס ולסגל/.test(await text(g.page, '.empty h1')) && await href(g.page, '.empty .btn') === '../account/index.html');
+  check('outside the course: no schedule, attendance or progress of the course is asked or shown', !g.asked.some((x) => /apollo-schedule/.test(x)) && !(await g.page.locator('#tCal, #tAtt, .hero').count()));
+  await g.ctx.close();
+
+  /* the home of a trainee */
+  const v = await sys('/maslul/#/sys');
+  const p = v.page;
+  await p.waitForFunction(() => /עכשיו/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
+  const cal = norm(await text(p, '#tCal'));
+  check('what is on now, from the course calendar, with what follows today (not a break, not a staff meeting)', /עכשיו · עד 11:05/.test(cal) && cal.includes('מסלולי לוויינים (פרק 2)') && cal.includes('כיתה 3') && /אחר כך, ב-11:20: תרגול בקבוצות/.test(cal) && !/מפגש סגל|הפסקה/.test(cal), cal);
+  check('now is marked, and opens the schedule', (await p.getAttribute('#tCal', 'class')).includes('hot') && await href(p, '#tCal') === '../apollo-system/schedule/index.html');
+  check('the calendar is asked with the account, from the site itself', v.asked.includes('/api/apollo-schedule'));
+  await p.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
+  const att = norm(await text(p, '#tAtt'));
+  check('today\'s attendance: not marked yet, until when, and the way to mark it', /עוד לא סימנת "אני כאן"/.test(att) && /עד 11:00/.test(att) && await href(p, '#tAtt') === '../apollo-system/checkin/index.html', att);
+  const hk = norm(await text(p, '.hook'));
+  check('the course\'s own daily practice is the hook, with its own streak (Friday and Saturday do not break it)', /התרגול היומי של הקורס/.test(hk) && /2 ימים ברצף/.test(hk) && await href(p, '.hook .btn') === '../apollo/practice/index.html', hk);
+  check('the streak at the top is the practice streak of the course', norm(await text(p, '.cbar .streak')).startsWith('2'), await text(p, '.cbar .streak'));
+  const hero = norm(await text(p, '.hero'));
+  check('"continue": chapter 2, lesson 3, from the record of the in-person system', /פרק 2, שיעור 3 מתוך/.test(hero) && hero.includes(ch2.lessons[2].n) && await href(p, '.hero .btn') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, hero.slice(0, 160));
+  check('the course tile: chapters done, from the same record', /1 מתוך 13 פרקים · עכשיו בפרק 2/.test(norm(await text(p, '.tiles a[href="#/sys/course"]'))), await text(p, '.tiles a[href="#/sys/course"]'));
+  check('a trainee has no tile of the commanders\' system', !(await p.locator('.tiles a[href="../apollo-system/staff/index.html"]').count()));
+  check('no digital course and no campus practice on the system\'s home', !(await p.locator('.cc, a[href="#/practice"]').count()));
+  check('the campus is one link away', await href(p, '.side-link') === '#/');
+  const links = await p.evaluate(() => [...document.querySelectorAll('a[href^="../"]')].map((a) => a.getAttribute('href')));
+  const st = await p.evaluate((ls) => Promise.all([...new Set(ls)].map((u) => fetch(new URL(u, location.href)).then((r) => u + ' ' + r.status))), links);
+  check('every page of the system it opens exists', st.every((x) => / 200$/.test(x)), st.join(' | '));
+  check('the digital record is not touched', await p.evaluate(() => localStorage.getItem('etz7-state:solo')) === partway());
+  check('no errors', v.errors.length === 0, v.errors.join(' | '));
+  if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-1440-dark.png') });
+  await v.ctx.close();
+
+  /* other days */
+  const m = await sys('/maslul/#/sys', { att: { enrolled: true, state: 'open', window: {}, mark: { status: 'present' } }, rec: { practiced: true } });
+  await m.page.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
+  check('attendance marked: said, nothing to do', /סומנה/.test(await text(m.page, '#tAtt')) && (await m.page.getAttribute('#tAtt', 'class')).includes('ok'));
+  check('practice done today: no hook, the line says so, and the streak counts today', !(await m.page.locator('.hook').count()) && /המפגש של היום הושלם/.test(await text(m.page, '.tile.wide')) && norm(await text(m.page, '.cbar .streak')).startsWith('3'), await text(m.page, '.tile.wide'));
+  await m.ctx.close();
+  const s1 = await sys('/maslul/#/sys', { cal: { ok: true, source: 'sample', events: [EV(-30, 75, 'דוגמה', '')] }, att: { enrolled: true, state: 'closed', window: {}, mark: null } });
+  await s1.page.waitForFunction(() => !/בודקים/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
+  check('a sample calendar is never shown as if it were real', /יומן הקורס עוד לא חובר/.test(await text(s1.page, '#tCal')) && !/דוגמה/.test(await text(s1.page, '#tCal')));
+  check('attendance closed today: no tile', await s1.page.locator('#tAtt[hidden]').count() === 1);
+  await s1.ctx.close();
+  const s2 = await sys('/maslul/#/sys', { cal: null, store: { 'etz7-state:solo': partway() } });
+  await s2.page.waitForFunction(() => !/בודקים/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
+  check('the calendar did not answer: the tile still opens the schedule', /לוח הזמנים לא נטען כאן/.test(await text(s2.page, '#tCal')));
+  check('a trainee who has not started: "מתחילים כאן" at the first lesson, and the practice opens after the first check', /מתחילים כאן/.test(await text(s2.page, '.hero')) && await href(s2.page, '.hero .btn') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[0].id && /נפתח אחרי הבדיקה של השיעור הראשון/.test(await text(s2.page, '.tile.wide')));
+  check('a trainee who has not started: no errors', s2.errors.length === 0, s2.errors.join(' | '));
+  await s2.ctx.close();
+  const ad = await sys('/maslul/#/sys', { note: ADMIN, att: null });
+  check('staff and admins: the commanders\' system, and no attendance of their own', await ad.page.locator('.tiles a[href="../apollo-system/staff/index.html"]').count() === 1 && await ad.page.locator('#tAtt[hidden]').count() === 1);
+  await ad.ctx.close();
+
+  /* the course of the system: the same screen, on its record */
+  const c = await sys('/maslul/#/sys/course');
+  const cp = c.page;
+  check('the course screen of the system: its own navigation (schedule, attendance, its practice)', await cp.locator('.side a[href="../apollo-system/schedule/index.html"]').count() === 1 && await cp.locator('.side a[href="../apollo-system/checkin/index.html"]').count() === 1 && await cp.locator('.side a[href="../apollo/practice/index.html"]').count() === 1 && await href(cp, '.side .brand') === '#/sys');
+  const tps = await cp.$$eval('.mlessons .tp', (a) => a.map((x) => x.className + '|' + x.getAttribute('href') + '|' + x.innerText.replace(/\s+/g, ' ')));
+  check('the lessons a trainee passed on the chapter pages are done here, and the next one is now', /done/.test(tps[0]) && /done/.test(tps[1]) && /now/.test(tps[2]) && tps[2].includes('#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id), tps.slice(0, 3).join(' || '));
+  await cp.click('.st[data-ch="' + ch1.id + '"]');
+  const x1 = norm(await text(cp, '.mlessons .tp.exam'));
+  check('a chapter whose exam was passed on the chapter pages: "עברת", with its result', /עברת, תוצאה 85/.test(x1) && await href(cp, '.mlessons .tp.exam') === '#/sys/exam/' + ch1.id, x1);
+  check('the rail: the streak of the course\'s practice', /יום עם מפגש תרגול מלא נספר/.test(await text(cp, '.col-side')));
+  check('no errors', c.errors.length === 0, c.errors.join(' | '));
+  await c.ctx.close();
+
+  /* a lesson of the system: kept in the record the commanders see */
+  const pk = await pack(ch2.id);
+  const L3 = ch2.lessons[2], P3 = pk.lessons.find((l) => l.id === L3.id), form = P3.test.forms[0];
+  const pool = [...pk.sections.map((s) => s.check).filter(Boolean), ...form];
+  const l = await sys('/maslul/#/sys/lesson/' + ch2.id + '/' + L3.id);
+  const lp = l.page;
+  await lp.waitForSelector('.player .stage .idea', { timeout: 10000 }).catch(() => {});
+  check('a lesson of the system closes back to the system\'s course', await href(lp, '.ptop .iconbtn') === '#/sys/course');
+  check('it opens at its beginning (the part read on the chapter page counts, the place does not)', /^פרק 2, שיעור 3 מתוך/.test(await text(lp, '.kick')), await text(lp, '.kick'));
+  const lastNow = await lp.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:last')));
+  check('opening it: the system knows where the trainee is', lastNow.chapter === 'apollo-02');
+  await next(lp);
+  await next(lp).catch(() => {});
+  const rd = await lp.evaluate(() => JSON.parse(localStorage.getItem('campus:apollo-02:read')));
+  check('a step on: the part before it is read, in the record of the chapter pages', rd['t3-s1'] === 1);
+  for (let k = 0; k < 40 && !(await lp.locator('.must').count()); k++) {
+    if (await lp.locator('aside.ask').count() && await lp.locator('#pfoot [data-act="check"]').count()) await answer(lp, pool, 'right');
+    await next(lp);
+  }
+  await next(lp);
+  for (let k = 0; k < form.length; k++) { await answer(lp, form, 'right'); await next(lp); }
+  await lp.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+  const dn = await text(lp, '.done-s');
+  check('the end of a lesson of the system: done, and the topic joins the course\'s practice', /השיעור הושלם/.test(dn) && /לתרגול היומי של הקורס/.test(dn) && await href(lp, '.done-a .btn.ok') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[3].id, dn.slice(0, 200));
+  const K = await lp.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^campus:/.test(k)) o[k] = JSON.parse(localStorage.getItem(k)); } return o; });
+  check('the record: the topic passed (as on the chapter page)', K['campus:apollo-02:done'].t3 === 1, J(K['campus:apollo-02:done']));
+  check('the record: the result of the check as the topic\'s quiz, and its history', K['campus:apollo-02:quiz:t3'] === 1 && K['campus:apollo-02:hist']['quiz:t3'].length === 1 && K['campus:apollo-02:hist']['quiz:t3'][0].d === T, J(K['campus:apollo-02:hist']));
+  check('the record: every part of the lesson read', Array.from({ length: L3.steps }, (_, j) => K['campus:apollo-02:read']['t3-s' + (j + 1)]).every((x) => x === 1), J(K['campus:apollo-02:read']));
+  check('the record: the place in the chapter for the chapter page, and the chapter for the system', /^t3-s\d$/.test(K['campus:apollo-02:pos'].anchor) && K['campus:course:apollo:last'].chapter === 'apollo-02', J(K['campus:apollo-02:pos']));
+  check('the record: what only these screens need is apart', K['campus:course:apollo:maslul'][ch2.id + '/' + L3.id].fin === 1 && K['campus:course:apollo:maslul'][ch2.id + '/' + L3.id].of === form.length);
+  check('the digital record and the campus practice are not touched', await lp.evaluate(() => localStorage.getItem('etz7-state:solo')) === partway());
+  check('no errors in the lesson', l.errors.length === 0, l.errors.join(' | '));
+  await l.ctx.close();
+
+  /* the practice exam of a chapter of the system */
+  const xp = await pack(ch1.id), xpool = xp.test.filter((q) => q.type === 'mcq' || q.type === 'num');
+  const e = await sys('/maslul/#/sys/exam/' + ch1.id, { store: sysRec({ extra: { 'campus:apollo-01:exam': 'null' } }) });
+  const ep = e.page;
+  await ep.waitForSelector('.player .idea', { timeout: 10000 }).catch(() => {});
+  await next(ep);
+  let wrong = 0;
+  for (let k = 0; k < xpool.length; k++) { await answer(ep, xpool, k < 3 ? 'wrong' : 'right'); if (k < 3) wrong++; await next(ep); }
+  await ep.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+  const ex = await ep.evaluate(() => ({ x: JSON.parse(localStorage.getItem('campus:apollo-01:exam')), h: JSON.parse(localStorage.getItem('campus:apollo-01:hist')) }));
+  const sc = (xpool.length - wrong) / xpool.length;
+  check('the exam of the system is kept where the chapter pages keep it', Math.abs(ex.x.score - sc) < 1e-9 && ex.x.passed === (sc >= 0.7) && ex.x.day === T && ex.h.exam.length === 1, J(ex));
+  const et = await text(ep, '.done-s');
+  check('its result: "לתרגול בלבד", never "ציון"', norm(et).includes(NOTE) && noGrade(et), et.slice(0, 200));
+  await e.ctx.close();
+
+  /* on a phone */
+  const ph = await sys('/maslul/#/sys', { width: 390 });
+  const tabs = await ph.page.$$eval('.tabbar .tab', (a) => a.map((x) => x.getAttribute('href')));
+  check('on a phone: home, path, schedule, practice and me in the tab bar', J(tabs) === J(['#/sys', '#/sys/course', '../apollo-system/schedule/index.html', '../apollo/practice/index.html', '../apollo/me/index.html']), J(tabs));
+  check('on a phone: the practice waiting is marked on its tab', await ph.page.locator('.tabbar .badge.dot').count() === 1);
+  check('on a phone: nothing scrolls sideways', await sideways(ph.page) <= 0);
+  if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-390-dark.png') });
+  await ph.ctx.close();
+}
+
+/* ---------- 11. widths ---------- */
+console.log('11. widths');
+const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/practice', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id];
 for (const width of [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920]) {
-  const some = [320, 390, 760, 761, 1024, 1440].includes(width) ? PAGES : PAGES.slice(0, 3);
+  const some = [320, 390, 760, 761, 1024, 1440].includes(width) ? PAGES : PAGES.slice(0, 5);
   for (const path of some) {
     const v = await open(path, { width, store: { 'etz7-state:solo': partway() } });
     if (/lesson|exam|practice/.test(path)) await v.page.waitForSelector('.stage .q-t, .stage .idea', { timeout: 10000 }).catch(() => {});
