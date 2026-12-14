@@ -282,6 +282,26 @@ try {
   ok(!V2.calls.some((c) => /course_media|storage/.test(c)), 'a visitor in the campus causes no call for outputs');
   await V2.context.close();
 
+  /* ============ 4b. the site is updated before the database (the state right after a merge) ============ */
+  console.log('4b. a backend that does not have the feature yet');
+  const notThere = (route) => route.fulfill({ status: 404, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ code: 'PGRST202', details: null, hint: null, message: 'Could not find the function campus.course_media(p_course) in the schema cache' }) });
+  const O = await open(browser, { name: 'admin, old backend', session: S.admin });
+  await O.context.route(SB + '/rest/v1/rpc/course_media', notThere);
+  await O.page.goto(WEB + '/admin/media.html#apollo-02');
+  await O.page.locator('#ed-apollo-02').waitFor();
+  ok(/עוד לא הותקן/.test(await O.page.locator('#notice').innerText()), 'old backend: the screen says the store is not installed yet');
+  ok(await O.page.locator('#ed-apollo-02 [data-kind="podcast"] input[type=file]').isDisabled() && await O.page.locator('#ed-apollo-02 [data-kind="notebook"] button[type=submit]').isDisabled(), 'old backend: uploading is switched off');
+  ok((await O.page.locator('#ed-apollo-02 .m-sheet textarea').count()) === 2 && await O.page.locator('#ed-apollo-02 .m-copy-box button').first().isEnabled(), 'old backend: the production sheet can be read and copied');
+  await shot(O.page, 'admin-05-not-installed');
+  await O.context.close();
+  const O2 = await open(browser, { name: 'learner, old backend', session: S.dana });
+  await O2.context.route(SB + '/rest/v1/rpc/course_media', notThere);
+  await chapterSheet(O2.page, 'ap01');
+  await O2.page.waitForTimeout(800);
+  ok(/בקרוב/.test(await O2.page.locator('[data-cm-rows="ap01"]').innerText()), 'old backend: the chapter says "בקרוב" as before, with no error on the page');
+  await O2.context.close();
+
   /* ============ 5. replacing and deleting ============ */
   console.log('5. admin: replace the deck, delete the podcast');
   await card(pa, 'slides').locator('input[type=file]').setInputFiles(deck);

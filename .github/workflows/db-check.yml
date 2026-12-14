@@ -61,6 +61,12 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/backup_test.sql 2>&1 | tee /tmp/backup.log
           grep -q "ALL BACKUP TESTS PASSED" /tmp/backup.log
+      - name: בדיקות תוצרי הפרקים (פודקאסט, מצגת ומחברת, מי קורא ומי מעלה, גם באחסון הקבצים)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/course_media_test.sql 2>&1 | tee /tmp/media.log
+          grep -q "ALL COURSE MEDIA TESTS PASSED" /tmp/media.log
       - name: עדכון מבנה נוסף לוקח קודם עותק גיבוי
         env:
           PGPASSWORD: postgres
