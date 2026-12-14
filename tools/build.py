@@ -158,6 +158,9 @@ def fill(page: str, parts: dict) -> str:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
         parts["CSS"] = parts["CSS"] + "\n" + read(ENGINE / "light.css") + "\n" + read(ENGINE / "mobile.css")
+        # TEMPORARY, while the two designs are compared on the live site: the new design ("המסלול") is a layer that applies
+        # only under <html data-ui="new"> (engine/ui.js is the switch), so it comes last and a page without it is untouched
+        parts["CSS"] += "\n" + read(ENGINE / "maslul-tokens.css") + "\n" + read(ENGINE / "maslul-recolor.css") + "\n" + read(ENGINE / "maslul.css")
         # keyboard and screen-reader users: the first Tab stop jumps over the navigation to the page's content.
         # Focus is moved by script and the address does not change, because several pages route by the hash.
         # Done on the bare template, before any script is inlined: the scripts mention <body> in their comments.
@@ -165,8 +168,9 @@ def fill(page: str, parts: dict) -> str:
         if m and 'class="skip-link"' not in page:
             parts["CSS"] += "\n" + SKIP_CSS
             page = re.sub(r"^(<body\b[^>]*>)$", lambda b: b.group(1) + "\n" + SKIP_LINK.replace("ID", m.group(1)), page, count=1, flags=re.M)
-        # in <head>, before the page paints: the theme, then the feel of an app on a phone (springs, sheets, page changes)
-        head = "<script>\n" + read(ENGINE / "theme.js") + "</script>\n<script>\n" + read(ENGINE / "feel.js") + "</script>\n"
+        # in <head>, before the page paints: which design (temporary switch), the theme, then the feel of an app on a phone (springs, sheets, page changes)
+        head = ("<script>\n" + read(ENGINE / "ui.js") + "</script>\n<script>\n" + read(ENGINE / "theme.js") + "</script>\n<script>\n"
+                + read(ENGINE / "feel.js") + "</script>\n")
         if "NAV" in parts:                                         # a page of the system's navigation: who sees which row, before the first paint
             head += "<script>\n" + read(ENGINE / "nav.js") + "</script>\n"
         page = page.replace("<style>", head + "<style>", 1)

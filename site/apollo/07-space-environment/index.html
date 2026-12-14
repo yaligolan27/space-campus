@@ -12,6 +12,74 @@
 <meta name="claude:search" content="פרק לימוד אינטראקטיבי בקורס אפולו: סביבת החלל. בלוג עם סימולציות, מפת פרק, מילון מונחים ונוסחאות, שאלות הבנה, מבחני נושא, מבחן מסכם וחזרות מרווחות. דף בעברית, מימין לשמאל.">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <script>
+/* TEMPORARY: a switch between the current design and the new one ("המסלול"), so the two can be compared on the live site
+   and anything worth keeping from the current design is noticed before the new one becomes the only one.
+   Runs in <head> before the page paints. The new design is a layer of CSS (engine/maslul.css) that applies only under
+   <html data-ui="new">: the pages, their scripts and what they save are the same in both, so nothing is lost by switching.
+   The choice is kept under campus-ui. Not a campus:* key on purpose: it is a setting of this browser, and the account
+   sync (campus/sync.js) carries campus:* keys to the learner's other devices.
+   Who sees the switch: an admin (the account note written at sign-in), and any browser that opened a page once with
+   ?ui=new or ?ui=old in the address. Everyone else gets the current design and no switch. */
+(function () {
+  var KEY = 'campus-ui', SHOW = 'campus-ui-switch', root = document.documentElement, box = null;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  /* ?ui=new or ?ui=old: choose, show the switch on this browser from now on, and clean the address */
+  var q = /[?&]ui=(new|old)(?=&|$)/.exec(location.search);
+  if (q) {
+    put(KEY, q[1]); put(SHOW, '1');
+    try {
+      var rest = location.search.replace(/([?&])ui=(new|old)(&|$)/, function (m, a, b, c) { return c ? a : ''; });
+      history.replaceState(history.state, '', location.pathname + rest + location.hash);
+    } catch (e) {}
+  }
+  function read() { return get(KEY) === 'new' ? 'new' : 'old'; }
+  function paint(u) {
+    if (u === 'new') root.setAttribute('data-ui', 'new'); else root.removeAttribute('data-ui');
+    if (box) [].forEach.call(box.querySelectorAll('button[data-ui-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ui-set') === u)); });
+  }
+  /* a page is drawn once with the design it opened in (a simulation reads its colours when it starts), so a change of
+     design opens the page again; the browser keeps the place on the page */
+  function set(u) { put(KEY, u); try { location.reload(); } catch (e) { paint(u); } }
+  paint(read());
+
+  function allowed() {
+    if (get(SHOW) === '1') return true;
+    try { var n = JSON.parse(get('campus-acct') || 'null'); return !!(n && n.a); } catch (e) { return false; }
+  }
+  /* the switch carries its own styles, so it looks the same in both designs and neither stylesheet can break it */
+  var CSS = '.uisw{position:fixed;z-index:60;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;' +
+    'padding:5px 5px 5px 12px;border-radius:999px;background:#10162f;color:#e9edff;font:600 13px/1 "Rubik","Noto Sans Hebrew",Arial,sans-serif;' +
+    'box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 28px -10px rgba(0,0,0,.55);direction:rtl;-webkit-user-select:none;user-select:none}' +
+    '.uisw span{opacity:.8}' +
+    '.uisw div{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.1)}' +
+    '.uisw button{all:unset;box-sizing:border-box;cursor:pointer;min-width:52px;padding:8px 12px;border-radius:999px;text-align:center;font:inherit;color:#c9d2f5}' +
+    '.uisw button:hover{color:#fff}' +
+    '.uisw button[aria-pressed="true"]{background:#fff;color:#10162f}' +
+    '.uisw button:focus-visible{outline:2px solid #ffc233;outline-offset:2px}' +
+    '@media (max-width:760px){.uisw{bottom:calc(74px + env(safe-area-inset-bottom,0px));inset-inline-end:10px;padding:4px 4px 4px 10px}.uisw button{padding:12px 12px}}' +
+    '@media (min-width:761px) and (max-width:1180px){html:has(.toc-tab) .uisw{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}' +
+    '@media print{.uisw{display:none}}';
+  function mount() {
+    if (box || !document.body || window.parent !== window || !allowed()) return;   /* not inside a frame (a single simulation shown in a page) */
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    box = document.createElement('div');
+    box.className = 'uisw'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'החלפת עיצוב האתר, זמני');
+    box.innerHTML = '<span>עיצוב</span><div><button type="button" data-ui-set="old">נוכחי</button><button type="button" data-ui-set="new">חדש</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('button[data-ui-set]') : null;
+      if (b && b.getAttribute('data-ui-set') !== read()) set(b.getAttribute('data-ui-set'));
+    });
+    document.body.appendChild(box);
+    paint(read());
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  document.addEventListener('campus:acct', mount);                                 /* signed in just now, as an admin */
+  window.addEventListener('storage', function (e) { if (e.key === KEY) paint(read()); if (e.key === SHOW || e.key === 'campus-acct') mount(); });
+  window.CampusUI = { get: read, set: set };
+})();
+</script>
+<script>
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
@@ -25,7 +93,8 @@
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
     var mc = document.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute('content', t === 'light' && (!document.body || document.querySelector('.topbar')) ? '#fbf9f4' : '#060a19');
+    var neu = root.getAttribute('data-ui') === 'new';                                  /* the new design, while both are on the site (engine/ui.js) */
+    if (mc) mc.setAttribute('content', t === 'light' && (!document.body || document.querySelector('.topbar')) ? (neu ? '#F3F6FD' : '#fbf9f4') : (neu ? '#0A0F26' : '#060a19'));
     var b = document.getElementById('theme-toggle');
     if (b) {
       var light = t === 'light';
@@ -1077,6 +1146,414 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .topbar::before,.tb-tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   .topbar::after{opacity:1;background:var(--text)}
   .tb-tabs{box-shadow:0 -1px 0 var(--text)}
+}
+
+/* "המסלול": the tokens of the new design language (2026-12). Night is the default, like the rest of the site; day is
+   data-theme="light". Every name starts with --m- so nothing here collides with the tokens of the current design (tokens.css).
+   Roles: blue = the main action, amber "sun" = where you are now and the streak, green = correct, and one colour per part
+   of a course (blue, teal, coral, violet). The -d shade is the bottom edge of a pressable thing, -s is a soft fill, -i is
+   text on that fill. Pairs of text and fill were checked for contrast (4.5:1, or 3:1 for large bold text). */
+:root{
+  --m-bg:#0A0F26;--m-sf:#151D45;--m-sf2:#1C2656;--m-ink:#F2F5FF;--m-ink2:#D5DBF5;--m-mut:#A1ABD6;--m-line:#27316A;--m-line2:#3A4688;
+  --m-pri:#3D6BF2;--m-prid:#2647B5;--m-pris:#1C2B66;--m-prii:#9DB6FF;
+  --m-sun:#FFC233;--m-sund:#B38600;--m-suns:#3B2F0C;--m-suni:#FFD978;--m-on-sun:#3D2A00;
+  --m-teal:#2CC7B5;--m-teals:#0F3B3C;--m-teali:#7BE6D9;
+  --m-coral:#FF7D5C;--m-corals:#47221B;--m-corali:#FFAD98;
+  --m-vio:#9C86FF;--m-vios:#2B2365;--m-vioi:#C6BAFF;
+  --m-ok:#12A160;--m-okd:#0B7444;--m-oks:#0F3B2C;--m-oki:#6BE3A8;
+  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;--m-logobg:#FFFFFF;
+  --m-glow:radial-gradient(900px 420px at 70% -120px,#1B2B78 0%,transparent 70%);
+  --m-stars:radial-gradient(1.2px 1.2px at 40px 60px,#ffffffb0 50%,transparent 51%),radial-gradient(1px 1px at 150px 210px,#ffffff80 50%,transparent 51%),radial-gradient(1.4px 1.4px at 260px 90px,#cfe0ffb0 50%,transparent 51%),radial-gradient(1px 1px at 330px 300px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 440px 170px,#ffffff90 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90px 380px,#ffe9b0a0 50%,transparent 51%),radial-gradient(1px 1px at 210px 450px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 480px 420px,#ffffff80 50%,transparent 51%),radial-gradient(1px 1px at 380px 30px,#ffffff60 50%,transparent 51%),radial-gradient(1px 1px at 20px 250px,#ffffff60 50%,transparent 51%);
+  --m-font:"Rubik","Noto Sans Hebrew","Segoe UI","Arial Hebrew",Arial,sans-serif;
+}
+:root[data-theme="light"]{
+  --m-bg:#F3F6FD;--m-sf:#FFFFFF;--m-sf2:#EBF0FA;--m-ink:#141B3D;--m-ink2:#353E63;--m-mut:#59628A;--m-line:#E0E6F3;--m-line2:#CFD8EC;
+  --m-pri:#2A5DE8;--m-prid:#1B43B8;--m-pris:#E3EBFF;--m-prii:#1F4BD0;
+  --m-sun:#FFB81C;--m-sund:#C88A00;--m-suns:#FFF1CC;--m-suni:#6E4B00;
+  --m-teal:#0A9E8F;--m-teals:#D9F4F0;--m-teali:#066A60;
+  --m-coral:#F0623E;--m-corals:#FFE6DE;--m-corali:#A9371B;
+  --m-vio:#7355F0;--m-vios:#ECE8FF;--m-vioi:#4A35B5;
+  --m-ok:#0F9153;--m-okd:#0A6B3D;--m-oks:#DBF5E7;--m-oki:#0A6B3D;
+  --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;--m-logobg:transparent;
+  --m-glow:none;--m-stars:none;
+}
+
+/* GENERATED by tools/maslul_recolor.py: do not edit. The literal golds of the current design, in the blue of the new
+   one, for pages under <html data-ui="new">. engine/maslul.css comes after this file and decides where they differ. */
+:root[data-ui=new] .riki-cta:hover{box-shadow:inset 0 0 0 1px rgba(61,107,242,.55)}
+:root[data-ui=new] .medal.bronze{background:rgba(38,71,181,.2);color:var(--m-prii)}
+:root[data-ui=new] .gate::after{background:radial-gradient(60% 45% at 50% 38%,rgba(61,107,242,.16),transparent 70%)}
+:root[data-ui=new] .rs-kind.s4{background:rgba(61,107,242,.16)}
+:root[data-ui=new] .me-dots::before{border-top:1.5px dashed rgba(61,107,242,.45)}
+:root[data-ui=new] .gate-me{background:rgba(61,107,242,.07);box-shadow:inset 0 0 0 1px rgba(61,107,242,.4)}
+:root[data-ui=new] .gate-me:hover{background:rgba(61,107,242,.14);box-shadow:inset 0 0 0 1px rgba(61,107,242,.8)}
+:root[data-ui=new] .gate-me .gp-ic{background:rgba(61,107,242,.14)}
+:root[data-ui=new] .gate-acct:hover{box-shadow:inset 0 0 0 1px rgba(61,107,242,.6)}
+:root[data-ui=new] .gate-cmd{background:rgba(61,107,242,.1);box-shadow:inset 0 0 0 1px rgba(61,107,242,.6)}
+:root[data-ui=new] .gate-cmd:hover{background:rgba(61,107,242,.18);box-shadow:inset 0 0 0 1px rgba(61,107,242,.95)}
+:root[data-ui=new] .pr-cta::after{border:1.5px dashed rgba(61,107,242,.22)}
+:root[data-ui=new] .pr-ladder::before{background:linear-gradient(270deg,rgba(102,220,158,.6),rgba(61,107,242,.6) 30%,rgba(61,107,242,.15))}
+:root[data-ui=new] .pr-ladder i{box-shadow:inset 0 0 0 2px rgba(61,107,242,.6)}
+:root[data-ui=new][data-theme="light"] .pr-cta::after{border-color:rgba(42,93,232,.25)}
+:root[data-ui=new][data-theme="light"] .pr-ladder i{box-shadow:inset 0 0 0 2px rgba(42,93,232,.6)}
+:root[data-ui=new] .me-hero::before{background:radial-gradient(55% 130% at 100% 0%,rgba(61,107,242,.11),transparent 62%),radial-gradient(45% 110% at 0% 100%,rgba(119,201,243,.08),transparent 60%)}
+:root[data-ui=new] .gap:hover{box-shadow:inset 0 0 0 1px rgba(61,107,242,.5)}
+:root[data-ui=new] .ex-bar{background:rgba(61,107,242,.14)}
+:root[data-ui=new] .ma-ava{box-shadow:inset 0 0 0 1.5px rgba(61,107,242,.55)}
+:root[data-ui=new][data-theme="light"] .ma-ava{box-shadow:inset 0 0 0 1.5px rgba(42,93,232,.45)}
+:root[data-ui=new][data-theme="light"] .me-hero::before{background:radial-gradient(55% 130% at 100% 0%,rgba(120,160,255,.28),transparent 62%),radial-gradient(45% 110% at 0% 100%,rgba(160,200,230,.22),transparent 60%)}
+:root[data-ui=new][data-theme="light"] .gap:hover{box-shadow:inset 0 0 0 1px rgba(42,93,232,.4)}
+:root[data-ui=new][data-theme="light"] .tt-row.flash{box-shadow:inset 0 0 0 1px rgba(42,93,232,.4)}
+:root[data-ui=new][data-theme="light"] .ex-bar{background:rgba(42,93,232,.13)}
+:root[data-ui=new] .rk-hero-av{box-shadow:inset 0 0 0 1px rgba(61,107,242,.28)}
+:root[data-ui=new] .rk-how li::before{background:rgba(61,107,242,.16)}
+:root[data-ui=new] .rk-trow:hover{box-shadow:inset 0 0 0 1px rgba(61,107,242,.5),inset 0 1px 0 var(--lip)}
+:root[data-ui=new] .rk-persona[aria-pressed="true"]{background:rgba(61,107,242,.1)}
+:root[data-ui=new] .rk-av{box-shadow:inset 0 0 0 1px rgba(61,107,242,.28)}
+:root[data-ui=new] .rk-bub.n{box-shadow:inset 0 0 0 1px rgba(61,107,242,.32)}
+:root[data-ui=new] .rk-form textarea:focus{box-shadow:0 0 0 3px rgba(61,107,242,.18)}
+:root[data-ui=new][data-theme="light"] .rk-trow:hover{box-shadow:inset 0 0 0 1px rgba(42,93,232,.5)}
+:root[data-ui=new][data-theme="light"] .rk-how li::before{background:rgba(42,93,232,.12)}
+:root[data-ui=new][data-theme="light"] .rk-persona[aria-pressed="true"]{background:rgba(42,93,232,.08)}
+:root[data-ui=new][data-theme="light"] .rk-bub.n{box-shadow:inset 0 0 0 1px rgba(42,93,232,.35)}
+:root[data-ui=new] .chip.gold{background:rgba(61,107,242,.16)}
+:root[data-ui=new] a.row:hover{box-shadow:inset 0 0 0 1px rgba(61,107,242,.45)}
+:root[data-ui=new] button.row:hover{box-shadow:inset 0 0 0 1px rgba(61,107,242,.45)}
+:root[data-ui=new] .days .d[aria-pressed="true"]{background:rgba(61,107,242,.1)}
+:root[data-ui=new] a.tile:hover{box-shadow:inset 0 0 0 1px rgba(61,107,242,.45)}
+:root[data-ui=new][data-theme="light"] .rs-kind.s4{background:rgba(42,93,232,.12)}
+@media (max-width:560px){
+  :root[data-ui=new] .pr-ladder::before{background:linear-gradient(180deg,rgba(102,220,158,.6),rgba(61,107,242,.6) 30%,rgba(61,107,242,.15))}
+}
+
+/* ============ "המסלול": the new design, as a layer over the pages of the current one ============
+   TEMPORARY while the two designs are compared on the live site (engine/ui.js is the switch). The build appends this
+   file after every other stylesheet, and every rule here starts with :root[data-ui=new], so a page without that
+   attribute is exactly the current design.
+   How it works: (1) the tokens of the current design (tokens.css, light.css) get the values of the new one
+   (maslul-tokens.css, names --m-*), which recolours most of every page; (2) the parts whose shape changes are restyled:
+   one typeface (Rubik), flat surfaces with a hairline, and a bottom "edge" on everything that can be pressed.
+   Roles of colour: blue = the main action, amber "sun" = where you are now and the streak, green = correct.
+   A rule here uses the same selector as the rule it replaces (or a longer one), so it wins in the day theme too. */
+
+/* ---------- 1. tokens ---------- */
+:root[data-ui=new] .theme-dark,:root[data-ui=new] figure.sim,:root[data-ui=new] .gl-viz,:root[data-ui=new] .gate{
+  /* the parts that stay night in the day theme (drawings are made for a dark sky): the night values, whatever the theme */
+  --m-bg:#0A0F26;--m-sf:#151D45;--m-sf2:#1C2656;--m-ink:#F2F5FF;--m-ink2:#D5DBF5;--m-mut:#A1ABD6;--m-line:#27316A;--m-line2:#3A4688;
+  --m-pri:#3D6BF2;--m-prid:#2647B5;--m-pris:#1C2B66;--m-prii:#9DB6FF;
+  --m-sun:#FFC233;--m-sund:#B38600;--m-suns:#3B2F0C;--m-suni:#FFD978;
+  --m-ok:#12A160;--m-okd:#0B7444;--m-oks:#0F3B2C;--m-oki:#6BE3A8;
+  --m-coral:#FF7D5C;--m-corals:#47221B;--m-corali:#FFAD98;
+}
+:root[data-ui=new],:root[data-ui=new] .hero,
+:root[data-ui=new] .theme-dark,:root[data-ui=new] figure.sim,:root[data-ui=new] .gl-viz,:root[data-ui=new] .gate{
+  --sky:var(--m-bg);--sheet:var(--m-bg);--bg:var(--m-bg);--panel:var(--m-sf);--panel-3:var(--m-sf2);--line:var(--m-line);
+  --hair:var(--m-line);--hair-2:var(--m-line2);--lip:transparent;
+  --text:var(--m-ink);--ink-2:var(--m-ink2);--muted:var(--m-mut);--ink-3:var(--m-mut);
+  --star:var(--m-prii);--star-deep:var(--m-pri);--flare:var(--m-coral);--ice:var(--m-prii);--accent:var(--m-prii);--you:var(--m-suni);
+  --sky-sunk:#070B1D;--bg2:#10173A;--star-hot:#C3D2FF;--on-star:#0A0F26;--shadow:rgba(0,0,0,.5);--ok:#5FE0A2;--bad:#FF8C7A;
+  --radius:16px;--r-lg:20px;--r-xl:24px;
+  --f-ui:var(--m-font);--f-display:var(--m-font);--f-gauge:"Rubik Num",var(--m-font);--font:var(--m-font);
+}
+/* simulations read these once, when the page opens (engine/campus.js), and append an alpha byte: plain #rrggbb only */
+:root[data-ui=new] .theme-dark,:root[data-ui=new] figure.sim,:root[data-ui=new] .gl-viz,:root[data-ui=new] .gate{
+  --a:#77c9f3;--b:#ff935c;--c:#67dab2;--d:#f89da8;--e:#c4acf2;--you:#FFC233;--accent:#9DB6FF;--ok:#66dc9e;--bad:#ff7d8e;
+  color:var(--text);
+}
+:root[data-ui=new][data-theme="light"]{
+  --sky-sunk:#E7ECF8;--bg2:#F6F8FD;--star-hot:#1B43B8;--on-star:#FFFFFF;--shadow:rgba(20,27,61,.16);--ok:#0A6B3D;--bad:#B5371F;
+}
+
+/* ---------- 2. page, type, focus ---------- */
+:root[data-ui=new] body{font-family:var(--m-font);line-height:1.7}
+:root[data-ui=new] body::before{background:var(--m-glow),var(--m-bg)}
+:root[data-ui=new] body::after{background-image:var(--m-stars);background-size:520px 520px;opacity:.7}
+:root[data-ui=new] :focus-visible{outline:3px solid var(--m-sun);outline-offset:2px}
+:root[data-ui=new] .gauge,:root[data-ui=new] .score,:root[data-ui=new] .timer,:root[data-ui=new] .ctl-val{letter-spacing:0;font-weight:700}
+
+/* ---------- 3. top bar ---------- */
+:root[data-ui=new] .topbar{background:var(--m-bg);background:color-mix(in srgb,var(--m-bg) 90%,transparent);box-shadow:0 1px 0 var(--m-line)}
+:root[data-ui=new] .brand b{font-size:22px;font-weight:800;letter-spacing:-.01em}
+:root[data-ui=new] .brand:hover b{color:var(--m-prii)}
+:root[data-ui=new] .brand i{background:var(--m-line2)}
+:root[data-ui=new] .crumbs a:hover{color:var(--m-prii)}
+@media (min-width:761px){
+  :root[data-ui=new] .tb-group{background:var(--m-sf2);box-shadow:none;border-radius:14px}
+  :root[data-ui=new] .tb-btn{border-radius:10px;color:var(--m-mut)}
+  :root[data-ui=new] .tb-btn:hover{color:var(--m-ink)}
+  :root[data-ui=new] .tb-btn[aria-pressed="true"],:root[data-ui=new] .tb-btn[aria-current="page"]{background:var(--m-sf);color:var(--m-prii);box-shadow:0 2px 0 var(--m-line2)}
+}
+:root[data-ui=new] .tb-theme{border-radius:13px;background:var(--m-sf);color:var(--m-ink2);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2);transition:transform .12s ease,box-shadow .12s ease}
+:root[data-ui=new] .tb-theme:hover{color:var(--m-prii)}
+:root[data-ui=new] .tb-theme:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 1px 0 var(--m-line2)}
+:root[data-ui=new] #progress{background:var(--m-sun);height:4px}
+
+/* ---------- 4. buttons, cards, chips ---------- */
+:root[data-ui=new] .btn,:root[data-ui=new] .btn:not(.ghost){color:#FFFFFF;background:var(--m-pri);border-radius:14px;box-shadow:0 4px 0 var(--m-prid);transition:transform .12s ease,box-shadow .12s ease,opacity .2s}
+:root[data-ui=new] .btn:hover{box-shadow:0 4px 0 var(--m-prid);filter:brightness(1.06)}
+:root[data-ui=new] .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--m-prid)}
+:root[data-ui=new] .btn:disabled{box-shadow:none;transform:none;filter:none}
+:root[data-ui=new] .btn.ghost{color:var(--m-ink);background:var(--m-sf);box-shadow:inset 0 0 0 2px var(--m-line2),0 3px 0 var(--m-line2);filter:none}
+:root[data-ui=new] .btn.ghost:hover{color:var(--m-prii)}
+:root[data-ui=new] .btn.ghost:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--m-line2),0 1px 0 var(--m-line2)}
+:root[data-ui=new] .btn.sm{border-radius:12px}
+:root[data-ui=new] .card,:root[data-ui=new] .panel,:root[data-ui=new] .brief,:root[data-ui=new] .q,:root[data-ui=new] .quiz,:root[data-ui=new] .exam,:root[data-ui=new] .video,
+:root[data-ui=new] .recap,:root[data-ui=new] .recall,:root[data-ui=new] .capstone,:root[data-ui=new] .chapter-nav a,:root[data-ui=new] .modal-card,:root[data-ui=new] .mp-route{background:var(--m-sf);box-shadow:inset 0 0 0 1px var(--m-line)}
+:root[data-ui=new] .modal-card{box-shadow:inset 0 0 0 1px var(--m-line2),0 30px 80px -20px rgba(0,0,0,.5)}
+:root[data-ui=new] .tag{background:var(--m-pris);color:var(--m-prii);font-weight:600}
+:root[data-ui=new] .tag.mute{background:var(--m-sf2);color:var(--m-mut)}
+:root[data-ui=new] .chip{background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2);color:var(--m-ink2);font-weight:500}
+:root[data-ui=new] .chip[aria-pressed="true"]{background:var(--m-pris);box-shadow:inset 0 0 0 1.5px var(--m-pri);color:var(--m-prii);font-weight:600}
+:root[data-ui=new] .bar,:root[data-ui=new] .c-bar,:root[data-ui=new] .rs-prog{background:var(--m-sf2)}
+:root[data-ui=new] .bar i,:root[data-ui=new] .c-bar i,:root[data-ui=new] .rs-prog i{background:var(--m-pri)}
+:root[data-ui=new] .badge.pass{background:var(--m-oks);color:var(--m-oki)}
+:root[data-ui=new] .badge.fail{background:var(--m-corals);color:var(--m-corali)}
+
+/* ---------- 5. headings that were set in the tall display face: Rubik needs less size and more weight ---------- */
+:root[data-ui=new] .page-title{font-size:clamp(30px,4.4vw,40px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+:root[data-ui=new] #article h1.chapter-title{font-size:clamp(32px,4.6vw,44px);font-weight:800;line-height:1.15;letter-spacing:-.015em;margin:6px 0 14px}
+:root[data-ui=new] .chapter-title .chapter-sub{font-size:.5em;line-height:1.4;font-weight:500;letter-spacing:0}
+:root[data-ui=new] #article h2{font-size:clamp(26px,3.4vw,32px);font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:6px 0 10px}
+:root[data-ui=new] #article h3{font-size:21px;font-weight:700}
+:root[data-ui=new] .modal-card h3{font-size:24px;font-weight:800;line-height:1.2}
+:root[data-ui=new] .sn-sheet .sn-head h2{font-size:22px;font-weight:800}
+:root[data-ui=new] .hero h1,:root[data-ui=new] .cm-hero h1{font-size:clamp(34px,4.4vw,46px);font-weight:800;line-height:1.1;letter-spacing:-.015em}
+:root[data-ui=new] .exam-title{font-size:clamp(28px,4.4vw,38px);font-weight:800;line-height:1.15}
+:root[data-ui=new] .ccard-n{font-size:24px;font-weight:800;line-height:1.2}
+:root[data-ui=new] .me-t b{font-size:19px;font-weight:700;line-height:1.3}
+:root[data-ui=new] .mp-route-t h2{font-size:24px;font-weight:800}
+:root[data-ui=new] .md-h h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;line-height:1.2}
+:root[data-ui=new] .mp-ph b{font-size:19px;font-weight:800}
+:root[data-ui=new] .pr-head h1{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.12;letter-spacing:-.015em}
+:root[data-ui=new] .pr-cta h1{font-size:clamp(26px,4vw,34px);font-weight:800;line-height:1.2}
+:root[data-ui=new] .me-id h1{font-size:36px;font-weight:800;line-height:1.15}
+:root[data-ui=new] .me-sec h2{font-size:24px;font-weight:800;line-height:1.2}
+:root[data-ui=new] .sc-head h1{font-size:clamp(30px,4.4vw,42px);font-weight:800;line-height:1.12;letter-spacing:-.015em}
+:root[data-ui=new] .sc-nav h2{font-size:22px;font-weight:700}
+:root[data-ui=new] .app-h h1,:root[data-ui=new] .hello h1{font-size:clamp(28px,5vw,36px);font-weight:800;line-height:1.15}
+:root[data-ui=new] .signin h1{font-size:clamp(30px,6vw,40px);font-weight:800;line-height:1.12}
+:root[data-ui=new] .ci p.ci-state{font-size:clamp(30px,7vw,40px);font-weight:800;line-height:1.12}
+:root[data-ui=new] .st-head h1{font-size:clamp(28px,4.6vw,36px);font-weight:800;line-height:1.15}
+:root[data-ui=new] .tc-head h2{font-size:clamp(24px,4.6vw,30px);font-weight:800;line-height:1.2}
+
+/* ---------- 6. a chapter: reading, with the glossary at its side ---------- */
+:root[data-ui=new] .panel{border-radius:20px}
+:root[data-ui=new] .panel h2{color:var(--m-ink);font-size:16px;font-weight:700;letter-spacing:0}
+:root[data-ui=new] .panel-head,:root[data-ui=new] .gl-tools{background:var(--m-sf)}
+:root[data-ui=new] .gl-tools{box-shadow:0 1px 0 var(--m-line)}
+:root[data-ui=new] .gl-tools input{background:var(--m-bg);border:1.5px solid var(--m-line2);border-radius:12px;padding:8px 12px}
+:root[data-ui=new] .gl-tools input:focus{outline:none;border-color:var(--m-pri)}
+:root[data-ui=new] .gl-entry{background:var(--m-bg);box-shadow:inset 0 0 0 1px var(--m-line);border-radius:14px}
+:root[data-ui=new] .gl-entry.hit{box-shadow:inset 0 0 0 2px var(--m-sun);background:var(--m-suns)}
+:root[data-ui=new] .gl-he{color:var(--m-ink)}
+:root[data-ui=new] .chapter-kicker,:root[data-ui=new] .topic-kicker{color:var(--m-prii);letter-spacing:0;font-weight:600}
+:root[data-ui=new] .guiding-q{color:var(--m-ink);font-size:21px;font-weight:500;line-height:1.5}
+:root[data-ui=new] .brief h4{color:var(--m-prii);letter-spacing:0}
+:root[data-ui=new] section.topic{border-top:1px solid var(--m-line)}
+:root[data-ui=new] .term{border-bottom:2px dotted var(--m-pri);border-radius:2px}
+:root[data-ui=new] .term:hover{color:var(--m-prii);background:var(--m-pris)}
+:root[data-ui=new] a.sim-set{color:var(--m-suni);border-bottom-color:var(--m-sun)}
+:root[data-ui=new] a.sim-set:hover{background:var(--m-suns)}
+:root[data-ui=new] .callout,:root[data-ui=new] details.deep{background:var(--m-sf);box-shadow:inset 0 0 0 1px var(--m-line)}
+:root[data-ui=new] .callout{border-inline-start:4px solid var(--m-sun)}
+:root[data-ui=new] .callout.book{border-inline-start-color:var(--m-pri)}
+:root[data-ui=new] .callout.book::before,:root[data-ui=new] .callout.honest::before,:root[data-ui=new] .pause::before{letter-spacing:0;font-size:14px}
+:root[data-ui=new] details.deep{border-inline-start-width:4px}
+:root[data-ui=new] .pause{border-width:2px;background:var(--m-sf)}
+:root[data-ui=new] .recap h4,:root[data-ui=new] .capstone h4{color:var(--m-prii)}
+/* the table of contents and its tab */
+:root[data-ui=new] .node a:hover{background:var(--m-sf2)}
+:root[data-ui=new] .node.current>a{background:var(--m-pris);color:var(--m-prii)}
+:root[data-ui=new] .panel-x:hover,:root[data-ui=new] .panel-x:focus-visible{background:var(--m-sf2)}
+:root[data-ui=new] .toc-tab{background:var(--m-sf);color:var(--m-ink);border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2)}
+:root[data-ui=new] .toc-tab:hover{color:var(--m-prii);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2)}
+/* questions: every answer is a key with an edge */
+:root[data-ui=new] .q{border-radius:20px;padding:18px 20px}
+:root[data-ui=new] .q-kicker{letter-spacing:0;color:var(--m-prii);font-size:14px}
+:root[data-ui=new] .q.predict .q-kicker{color:var(--m-suni)}
+:root[data-ui=new] .q-prompt{font-size:18px;font-weight:700}
+:root[data-ui=new] .q-opts{gap:10px}
+:root[data-ui=new] .q-opt{background:var(--m-sf);border-radius:14px;padding:12px 16px;box-shadow:inset 0 0 0 2px var(--m-line2),0 3px 0 var(--m-line2);transition:transform .12s ease,box-shadow .12s ease}
+:root[data-ui=new] .q-opt:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--m-pri),0 3px 0 var(--m-pri)}
+:root[data-ui=new] .q-opt:active:not(:disabled){transform:translateY(2px)}
+:root[data-ui=new] .q-opt.sel,:root[data-ui=new] .q-opt.sel:hover:not(:disabled){background:var(--m-pris);box-shadow:inset 0 0 0 2px var(--m-pri),0 3px 0 var(--m-pri)}
+:root[data-ui=new] .q-opt.right{background:var(--m-oks);color:var(--m-oki);box-shadow:inset 0 0 0 2px var(--m-ok),0 3px 0 var(--m-ok)}
+:root[data-ui=new] .q-opt.wrong{background:var(--m-corals);color:var(--m-corali);box-shadow:inset 0 0 0 2px var(--m-coral),0 3px 0 var(--m-coral)}
+:root[data-ui=new] .q-fb .ok{color:var(--m-oki)}
+:root[data-ui=new] .q-fb .no{color:var(--m-corali)}
+:root[data-ui=new] .q input[type=number],:root[data-ui=new] .q textarea{background:var(--m-bg);border:1.5px solid var(--m-line2);border-radius:12px}
+:root[data-ui=new] .quiz,:root[data-ui=new] .exam{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .quiz .q,:root[data-ui=new] .exam .q,:root[data-ui=new] .modal-card .q{background:var(--m-bg)}
+:root[data-ui=new] .timer{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .chapter-nav a{border-radius:16px;box-shadow:inset 0 0 0 2px var(--m-line2),0 3px 0 var(--m-line2)}
+:root[data-ui=new] .chapter-nav a:hover{box-shadow:inset 0 0 0 2px var(--m-pri),0 3px 0 var(--m-pri)}
+:root[data-ui=new] .chapter-nav a.next small{color:var(--m-prii)}
+:root[data-ui=new] .vlang button[aria-pressed="true"]{background:var(--m-pri);color:#FFFFFF}
+:root[data-ui=new] #tip{background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 14px 34px -10px rgba(0,0,0,.45);border-radius:14px}
+:root[data-ui=new] #tip b{color:var(--m-prii)}
+:root[data-ui=new] .path li.due{box-shadow:inset 0 0 0 2px var(--m-sun);color:var(--m-suni)}
+:root[data-ui=new] .streak,:root[data-ui=new] .flame{color:var(--m-sun)}
+/* a simulation keeps its night sky in both themes; its frame and its controls take the new shapes */
+:root[data-ui=new] figure.sim{background:var(--m-bg);box-shadow:inset 0 0 0 1px var(--m-line2);border-radius:20px;padding:14px}
+:root[data-ui=new] .sim-stage canvas{border-radius:12px}
+:root[data-ui=new] .ctl input[type=range]{accent-color:var(--m-coral)}
+:root[data-ui=new] .ctl-val{color:#FFB48F;font-size:17px}
+:root[data-ui=new] .sim-readout b{color:var(--m-sun)}
+:root[data-ui=new] .sim-btn{background:var(--m-sf2);color:var(--m-ink);border-radius:10px;padding:5px 14px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--m-line2),0 2px 0 var(--m-line2)}
+:root[data-ui=new] .sim-btn:hover{box-shadow:inset 0 0 0 1.5px var(--m-prii),0 2px 0 var(--m-line2)}
+:root[data-ui=new] .sim-btn[aria-pressed="true"]{background:var(--m-suns);color:var(--m-suni);box-shadow:inset 0 0 0 1.5px var(--m-sun),0 2px 0 var(--m-sund)}
+:root[data-ui=new] figure.sim.locked::after{color:var(--m-sun)}
+
+/* ---------- 7. the navigation of the system ---------- */
+@media (min-width:761px){
+  :root[data-ui=new] nav.sn{background:var(--m-sf);border-inline-end:1px solid var(--m-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-ui=new]:not([data-theme="light"]) nav.sn{background:#0D1330}
+  :root[data-ui=new] nav.sn .sn-row{border-radius:14px;color:var(--m-ink2);font-weight:500}
+  :root[data-ui=new] nav.sn .sn-row:hover{background:var(--m-sf2);color:var(--m-ink)}
+  :root[data-ui=new] nav.sn .sn-row[aria-current="page"]{background:var(--m-pris);color:var(--m-prii);font-weight:600;box-shadow:none}
+  :root[data-ui=new] nav.sn .sn-row[aria-current="page"] .tb-ic{color:var(--m-prii)}
+}
+
+/* ---------- 8. the course page: hero, today, the line of stations ---------- */
+/* the hero is the one blue card of the page: where you are, and the one next step */
+:root[data-ui=new] .hero{
+  --text:#FFFFFF;--ink-2:#E4EBFF;--muted:#C9D6FF;--star:#FFD978;--star-hot:#FFFFFF;--ice:#E4EBFF;--hair:rgba(255,255,255,.22);--hair-2:rgba(255,255,255,.3);
+  color:#FFFFFF;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod);border-radius:24px;margin-bottom:24px}
+:root[data-ui=new] .hero-photo,:root[data-ui=new] .hero-cr{display:none}
+:root[data-ui=new] .hero::before{background:radial-gradient(520px 300px at 8% 120%,rgba(255,255,255,.16),transparent 70%),radial-gradient(360px 220px at 100% -40%,rgba(255,255,255,.14),transparent 70%)}
+:root[data-ui=new] .hero-add{color:#FFD978;font-weight:600}
+:root[data-ui=new] .hero .bar,:root[data-ui=new] .hero .c-bar{background:rgba(255,255,255,.26)}
+:root[data-ui=new] .hero .bar i,:root[data-ui=new] .hero .c-bar i{background:#FFFFFF}
+:root[data-ui=new] .cm-prog b,:root[data-ui=new] .cm-facts b{color:#FFFFFF}
+:root[data-ui=new] .cm-next{background:rgba(10,22,80,.32);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);border-radius:18px}
+:root[data-ui=new] .cm-next:not(.cm-intro):hover{box-shadow:inset 0 0 0 2px #FFFFFF}
+:root[data-ui=new] .cm-next>small{color:#FFD978;letter-spacing:0;font-weight:600}
+:root[data-ui=new] .cm-next:has(a.cn-t:focus-visible){outline:3px solid var(--m-sun)}
+:root[data-ui=new] .c-go{color:#1B43B8;background:#FFFFFF;border-radius:12px;padding:9px 20px;box-shadow:0 3px 0 rgba(8,20,70,.4)}
+:root[data-ui=new] .cn-pre{color:#E4EBFF;border-top-color:rgba(255,255,255,.3)}
+:root[data-ui=new] .cn-pre:hover{color:#FFFFFF}
+:root[data-ui=new] .cv-play,:root[data-ui=new] .vplay{background:#FFFFFF;box-shadow:0 0 0 6px rgba(255,255,255,.28)}
+:root[data-ui=new] .cv-play::after{border-left-color:var(--m-pri)}
+:root[data-ui=new] .vplay span{border-left-color:var(--m-pri)}
+:root[data-ui=new] .cv-thumb.big .cv-play,:root[data-ui=new] .cm-intro .cv-thumb.big .cv-play{box-shadow:0 0 0 8px rgba(255,255,255,.28)}
+/* today */
+:root[data-ui=new] .cm-today,:root[data-ui=new] .cm-video{border-radius:20px}
+:root[data-ui=new] .cm-video:hover,:root[data-ui=new] .map-entry:hover,:root[data-ui=new] .ccard:hover,:root[data-ui=new] .md-xc:hover{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .ct-k,:root[data-ui=new] .today h3{color:var(--m-prii);letter-spacing:0;font-weight:600}
+:root[data-ui=new] .ct-streak:hover .ct-s b{color:var(--m-prii)}
+:root[data-ui=new] .week span{background:transparent;color:var(--m-mut);border-radius:10px;box-shadow:inset 0 0 0 2px var(--m-line2)}
+:root[data-ui=new] .week span.on{background:var(--m-sun);color:#3D2A00;box-shadow:0 3px 0 var(--m-sund)}
+:root[data-ui=new] .week span.now{background:var(--m-suns);color:var(--m-suni);box-shadow:inset 0 0 0 2px var(--m-sun)}
+:root[data-ui=new] .week span.rest{box-shadow:none;outline:2px dashed var(--m-line2);outline-offset:-2px}
+:root[data-ui=new] .rc-go{color:#FFFFFF;background:var(--m-pri);box-shadow:0 3px 0 var(--m-prid)}
+/* search */
+:root[data-ui=new] .mp-search input{background:var(--m-bg);box-shadow:inset 0 0 0 1.5px var(--m-line2);border-radius:14px}
+:root[data-ui=new] .mp-search input:focus{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .mp-glass{border-color:var(--m-mut)}
+:root[data-ui=new] .mp-glass::after{background:var(--m-mut)}
+:root[data-ui=new] .mp-res{background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 30px 70px -30px rgba(0,0,0,.5)}
+:root[data-ui=new] .mp-hit.sel,:root[data-ui=new] .mp-hit:hover{background:var(--m-sf2)}
+:root[data-ui=new] .mp-hit mark{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .k-c{background:var(--m-pris);color:var(--m-prii)}
+/* the line of stations: the four parts are blue, teal, coral and violet */
+:root[data-ui=new] .mp-route,:root[data-ui=new] .mp-detail{--a:var(--m-pri);--c:var(--m-teal);--b:var(--m-coral);--e:var(--m-vio);--ring:var(--m-line2)}
+:root[data-ui=new] .mp-pt i{height:4px;border-radius:4px}
+:root[data-ui=new] .mp-st{border-radius:16px}
+:root[data-ui=new] .mp-st:hover .st-name,:root[data-ui=new] .mp-st.sel .st-name{color:var(--m-prii)}
+:root[data-ui=new] .mp-st.sel{background:var(--m-sf2)}
+:root[data-ui=new] .st-dot b{background:var(--m-sf);font-size:17px}
+:root[data-ui=new] .mp-st.done .st-dot{color:#FFFFFF;box-shadow:0 3px 0 color-mix(in srgb,var(--pc) 70%,#000)}
+:root[data-ui=new] .mp-st.done .st-dot b{background:none}
+:root[data-ui=new] .mp-st.soon .st-dot{background:transparent;color:var(--m-todo);border:2px dashed var(--m-line2)}
+:root[data-ui=new] .mp-st.soon .st-dot b{background:none}
+:root[data-ui=new] .mp-st.here .st-dot{background:var(--m-sun);color:#3D2A00;box-shadow:0 3px 0 var(--m-sund),0 0 0 5px color-mix(in srgb,var(--m-sun) 28%,transparent)}
+:root[data-ui=new] .mp-st.here .st-dot b{background:none;color:#3D2A00}
+:root[data-ui=new] .st-here{background:var(--m-ink);color:var(--m-bg);font-weight:600}
+:root[data-ui=new] .mp-st.xm .st-dot{background:var(--m-sf)}
+:root[data-ui=new] .mp-st.xm.done .st-dot{background:var(--pc);color:#FFFFFF}
+:root[data-ui=new] .mp-st.xm.soon .st-dot{background:transparent;color:var(--m-todo);box-shadow:none;border:2px dashed var(--m-line2)}
+:root[data-ui=new] .mp-st.xm.due .st-dot{background:var(--m-sun);color:#3D2A00;box-shadow:0 3px 0 var(--m-sund)}
+:root[data-ui=new] .mp-st.xm.due .st-meta{color:var(--m-suni)}
+:root[data-ui=new] .mp-st.done .st-meta{color:var(--m-oki)}
+:root[data-ui=new] .lg-here{box-shadow:none;background:var(--m-sun)}
+/* the open station */
+:root[data-ui=new] .mp-detail{background:var(--m-sf);box-shadow:inset 0 0 0 2px var(--m-line2);border-radius:20px}
+:root[data-ui=new] .mp-detail.notch::after{background:var(--m-sf);box-shadow:inset 2px 2px 0 var(--m-line2)}
+:root[data-ui=new] .md-k{letter-spacing:0;font-weight:600}
+:root[data-ui=new] .md-h h2 a:hover{color:var(--m-prii)}
+:root[data-ui=new] .md-tp{background:var(--m-sf2);box-shadow:none;border-radius:16px}
+:root[data-ui=new] .md-tp.cur{background:var(--m-suns);box-shadow:inset 0 0 0 2px var(--m-sun)}
+:root[data-ui=new] .md-tp-h:hover b{color:var(--m-prii)}
+:root[data-ui=new] .tp-n{background:var(--m-sf);color:var(--m-ink2);box-shadow:inset 0 0 0 1.5px var(--m-line2);font-size:14px}
+:root[data-ui=new] .md-tp.done .tp-n,:root[data-ui=new] .md-xc.done .tp-n{background:var(--m-pri);color:#FFFFFF;box-shadow:none}
+:root[data-ui=new] .md-tp.cur .tp-n{background:var(--m-sun);color:#3D2A00;box-shadow:none}
+:root[data-ui=new] .md-tp.done .md-tp-st{color:var(--m-oki)}
+:root[data-ui=new] .md-tp.cur .md-tp-st{color:var(--m-suni)}
+:root[data-ui=new] .md-subs a:hover{background:var(--m-sf)}
+:root[data-ui=new] .md-subs li.here a{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .md-subs em{color:var(--m-suni)}
+:root[data-ui=new] .md-terms a{background:var(--m-sf2)}
+:root[data-ui=new] .md-xc{background:var(--m-sf2);box-shadow:none}
+:root[data-ui=new] .mini i.due{color:var(--m-suni);box-shadow:inset 0 0 0 1.5px var(--m-sun)}
+:root[data-ui=new] .mini i.done{color:var(--m-oki);box-shadow:inset 0 0 0 1px var(--m-ok)}
+:root[data-ui=new] .medal.gold{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .pg-ring{background:conic-gradient(var(--m-pri) calc(var(--p) * 1%),var(--m-line2) 0)}
+:root[data-ui=new] .me-dots::before{border-top-color:var(--m-line2)}
+:root[data-ui=new] .me-dots i{background:var(--m-pri);box-shadow:none}
+:root[data-ui=new] .me-dots i:nth-child(2){background:var(--m-sun)}
+:root[data-ui=new] .stat b,:root[data-ui=new] .part-exam .exam-facts b{color:var(--m-ink)}
+
+/* ---------- 9. practice, the personal area, the entrance of the course system ---------- */
+:root[data-ui=new] .cm-video .cv-play{background:#FFFFFF;box-shadow:0 0 0 5px rgba(255,255,255,.28)}
+:root[data-ui=new] .cm-video .cv-play::after{border-left-color:var(--m-pri)}
+:root[data-ui=new] .pr-cta{background:var(--m-sf);box-shadow:inset 0 0 0 2px var(--m-pri);border-radius:22px}
+:root[data-ui=new] .pr-cta.done{background:var(--m-oks);box-shadow:inset 0 0 0 2px var(--m-ok)}
+:root[data-ui=new] .pr-cta.start,:root[data-ui=new] .pr-cta.rest{background:var(--m-sf);box-shadow:inset 0 0 0 1px var(--m-line)}
+:root[data-ui=new] .pr-cta::after,:root[data-ui=new] .pr-cta.done::after{display:none}
+:root[data-ui=new] .pr-cta h1 b{color:var(--m-prii)}
+:root[data-ui=new] .pr-stat b{color:var(--m-ink);font-size:32px}
+:root[data-ui=new] .pr-stat.fl b{color:var(--m-sun)}
+:root[data-ui=new] .pr-chip.due{box-shadow:inset 0 0 0 1.5px var(--m-sun)}
+:root[data-ui=new] .pr-chip.due b{color:var(--m-suni)}
+:root[data-ui=new] .pr-bar i{background:var(--m-pri);opacity:.5}
+:root[data-ui=new] .pr-bar.now i{background:var(--m-sun);opacity:1;box-shadow:none}
+:root[data-ui=new] .pr-bar.now span{color:var(--m-suni)}
+:root[data-ui=new] .pr-row.due{box-shadow:inset 0 0 0 2px var(--m-sun)}
+:root[data-ui=new] .pr-row.due .pr-main small{color:var(--m-suni)}
+:root[data-ui=new] .pr-row.on .pr-num{color:var(--m-prii);box-shadow:inset 0 0 0 2px var(--m-pri)}
+/* the levels of understanding: deeper blue as a topic is learned, and the sun for mastery */
+:root[data-ui=new] .me-page{--lv1:#24347A;--lv2:#2F49A8;--lv3:#3D6BF2;--lv4:#86A5FF;--lv5:#FFC233;--lk1:#F2F5FF;--lk2:#F2F5FF;--lk3:#FFFFFF;--lk4:#0A0F26;--lk5:#3D2A00}
+:root[data-ui=new][data-theme="light"] .me-page{--lv1:#CBD9FF;--lv2:#94B0FF;--lv3:#5E86F5;--lv4:#2A5DE8;--lv5:#FFB81C;--lk1:#141B3D;--lk2:#141B3D;--lk3:#FFFFFF;--lk4:#FFFFFF;--lk5:#3D2A00}
+:root[data-ui=new] .ava{background:var(--m-pris);box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .ava svg{fill:var(--m-prii)}
+:root[data-ui=new] .ava.ini{color:var(--m-prii)}
+:root[data-ui=new] .ring{background:conic-gradient(var(--m-pri) calc(var(--p) * 1%),var(--m-line2) 0)}
+:root[data-ui=new] .me-hero::before{display:none}
+:root[data-ui=new] .me-next{background:var(--m-pris);box-shadow:none;border-radius:16px}
+:root[data-ui=new] .me-next:hover{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .mtr{background:var(--m-sf2)}
+:root[data-ui=new] .mtr i{background:var(--m-pri)}
+/* the entrance of the course system (to be replaced by the landing page): calmer, and no gold */
+:root[data-ui=new] .gate::after{display:none}
+:root[data-ui=new] .gate h1{font-size:clamp(56px,10vw,96px);font-weight:800;line-height:1;letter-spacing:-.02em;filter:none;background:none;color:#FFFFFF}
+:root[data-ui=new] .gate-tag{color:var(--m-ink2)}
+:root[data-ui=new] .gate-card{background:rgba(13,19,48,.92);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 30px 90px -20px rgba(0,0,0,.8);border-radius:24px}
+:root[data-ui=new] .gate-card h2{font-size:clamp(24px,4vw,30px);font-weight:800;line-height:1.2}
+:root[data-ui=new] .gate-card .btn{animation:none;font-size:19px;min-height:56px}
+:root[data-ui=new] .gate-note b{color:var(--m-prii)}
+
+/* ---------- 10. a phone: the top bar and the tab bar ---------- */
+@media (max-width:760px){
+  :root[data-ui=new] .tb-title{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  :root[data-ui=new] .topbar::before{background:var(--m-bg);background:color-mix(in srgb,var(--m-bg) 86%,transparent)}
+  :root[data-ui=new] .tb-group:not(.tb-tabs){background:var(--m-sf2);box-shadow:none;border-radius:12px}
+  :root[data-ui=new] .tb-group:not(.tb-tabs) .tb-btn[aria-pressed="true"],:root[data-ui=new] .tb-group:not(.tb-tabs) .tb-btn[aria-current="page"]{background:var(--m-sf);color:var(--m-prii)}
+  :root[data-ui=new] .tb-tabs{background:var(--m-sf);box-shadow:0 -1px 0 var(--m-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-ui=new] .tb-tabs .tb-btn{border-radius:14px;color:var(--m-mut);font-weight:500}
+  :root[data-ui=new] .tb-tabs .tb-btn[aria-current="page"],:root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{color:var(--m-prii);font-weight:700;background:none}
+  :root[data-ui=new] .tb-tabs .tb-btn[aria-current="page"] .tb-ic,:root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"] .tb-ic{color:var(--m-prii)}
+  :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
+  :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}

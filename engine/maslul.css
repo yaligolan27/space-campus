@@ -1,0 +1,329 @@
+/* ============ "המסלול": the new design, as a layer over the pages of the current one ============
+   TEMPORARY while the two designs are compared on the live site (engine/ui.js is the switch). The build appends this
+   file after every other stylesheet, and every rule here starts with :root[data-ui=new], so a page without that
+   attribute is exactly the current design.
+   How it works: (1) the tokens of the current design (tokens.css, light.css) get the values of the new one
+   (maslul-tokens.css, names --m-*), which recolours most of every page; (2) the parts whose shape changes are restyled:
+   one typeface (Rubik), flat surfaces with a hairline, and a bottom "edge" on everything that can be pressed.
+   Roles of colour: blue = the main action, amber "sun" = where you are now and the streak, green = correct.
+   A rule here uses the same selector as the rule it replaces (or a longer one), so it wins in the day theme too. */
+
+/* ---------- 1. tokens ---------- */
+:root[data-ui=new] .theme-dark,:root[data-ui=new] figure.sim,:root[data-ui=new] .gl-viz,:root[data-ui=new] .gate{
+  /* the parts that stay night in the day theme (drawings are made for a dark sky): the night values, whatever the theme */
+  --m-bg:#0A0F26;--m-sf:#151D45;--m-sf2:#1C2656;--m-ink:#F2F5FF;--m-ink2:#D5DBF5;--m-mut:#A1ABD6;--m-line:#27316A;--m-line2:#3A4688;
+  --m-pri:#3D6BF2;--m-prid:#2647B5;--m-pris:#1C2B66;--m-prii:#9DB6FF;
+  --m-sun:#FFC233;--m-sund:#B38600;--m-suns:#3B2F0C;--m-suni:#FFD978;
+  --m-ok:#12A160;--m-okd:#0B7444;--m-oks:#0F3B2C;--m-oki:#6BE3A8;
+  --m-coral:#FF7D5C;--m-corals:#47221B;--m-corali:#FFAD98;
+}
+:root[data-ui=new],:root[data-ui=new] .hero,
+:root[data-ui=new] .theme-dark,:root[data-ui=new] figure.sim,:root[data-ui=new] .gl-viz,:root[data-ui=new] .gate{
+  --sky:var(--m-bg);--sheet:var(--m-bg);--bg:var(--m-bg);--panel:var(--m-sf);--panel-3:var(--m-sf2);--line:var(--m-line);
+  --hair:var(--m-line);--hair-2:var(--m-line2);--lip:transparent;
+  --text:var(--m-ink);--ink-2:var(--m-ink2);--muted:var(--m-mut);--ink-3:var(--m-mut);
+  --star:var(--m-prii);--star-deep:var(--m-pri);--flare:var(--m-coral);--ice:var(--m-prii);--accent:var(--m-prii);--you:var(--m-suni);
+  --sky-sunk:#070B1D;--bg2:#10173A;--star-hot:#C3D2FF;--on-star:#0A0F26;--shadow:rgba(0,0,0,.5);--ok:#5FE0A2;--bad:#FF8C7A;
+  --radius:16px;--r-lg:20px;--r-xl:24px;
+  --f-ui:var(--m-font);--f-display:var(--m-font);--f-gauge:"Rubik Num",var(--m-font);--font:var(--m-font);
+}
+/* simulations read these once, when the page opens (engine/campus.js), and append an alpha byte: plain #rrggbb only */
+:root[data-ui=new] .theme-dark,:root[data-ui=new] figure.sim,:root[data-ui=new] .gl-viz,:root[data-ui=new] .gate{
+  --a:#77c9f3;--b:#ff935c;--c:#67dab2;--d:#f89da8;--e:#c4acf2;--you:#FFC233;--accent:#9DB6FF;--ok:#66dc9e;--bad:#ff7d8e;
+  color:var(--text);
+}
+:root[data-ui=new][data-theme="light"]{
+  --sky-sunk:#E7ECF8;--bg2:#F6F8FD;--star-hot:#1B43B8;--on-star:#FFFFFF;--shadow:rgba(20,27,61,.16);--ok:#0A6B3D;--bad:#B5371F;
+}
+
+/* ---------- 2. page, type, focus ---------- */
+:root[data-ui=new] body{font-family:var(--m-font);line-height:1.7}
+:root[data-ui=new] body::before{background:var(--m-glow),var(--m-bg)}
+:root[data-ui=new] body::after{background-image:var(--m-stars);background-size:520px 520px;opacity:.7}
+:root[data-ui=new] :focus-visible{outline:3px solid var(--m-sun);outline-offset:2px}
+:root[data-ui=new] .gauge,:root[data-ui=new] .score,:root[data-ui=new] .timer,:root[data-ui=new] .ctl-val{letter-spacing:0;font-weight:700}
+
+/* ---------- 3. top bar ---------- */
+:root[data-ui=new] .topbar{background:var(--m-bg);background:color-mix(in srgb,var(--m-bg) 90%,transparent);box-shadow:0 1px 0 var(--m-line)}
+:root[data-ui=new] .brand b{font-size:22px;font-weight:800;letter-spacing:-.01em}
+:root[data-ui=new] .brand:hover b{color:var(--m-prii)}
+:root[data-ui=new] .brand i{background:var(--m-line2)}
+:root[data-ui=new] .crumbs a:hover{color:var(--m-prii)}
+@media (min-width:761px){
+  :root[data-ui=new] .tb-group{background:var(--m-sf2);box-shadow:none;border-radius:14px}
+  :root[data-ui=new] .tb-btn{border-radius:10px;color:var(--m-mut)}
+  :root[data-ui=new] .tb-btn:hover{color:var(--m-ink)}
+  :root[data-ui=new] .tb-btn[aria-pressed="true"],:root[data-ui=new] .tb-btn[aria-current="page"]{background:var(--m-sf);color:var(--m-prii);box-shadow:0 2px 0 var(--m-line2)}
+}
+:root[data-ui=new] .tb-theme{border-radius:13px;background:var(--m-sf);color:var(--m-ink2);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2);transition:transform .12s ease,box-shadow .12s ease}
+:root[data-ui=new] .tb-theme:hover{color:var(--m-prii)}
+:root[data-ui=new] .tb-theme:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 1px 0 var(--m-line2)}
+:root[data-ui=new] #progress{background:var(--m-sun);height:4px}
+
+/* ---------- 4. buttons, cards, chips ---------- */
+:root[data-ui=new] .btn,:root[data-ui=new] .btn:not(.ghost){color:#FFFFFF;background:var(--m-pri);border-radius:14px;box-shadow:0 4px 0 var(--m-prid);transition:transform .12s ease,box-shadow .12s ease,opacity .2s}
+:root[data-ui=new] .btn:hover{box-shadow:0 4px 0 var(--m-prid);filter:brightness(1.06)}
+:root[data-ui=new] .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--m-prid)}
+:root[data-ui=new] .btn:disabled{box-shadow:none;transform:none;filter:none}
+:root[data-ui=new] .btn.ghost{color:var(--m-ink);background:var(--m-sf);box-shadow:inset 0 0 0 2px var(--m-line2),0 3px 0 var(--m-line2);filter:none}
+:root[data-ui=new] .btn.ghost:hover{color:var(--m-prii)}
+:root[data-ui=new] .btn.ghost:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--m-line2),0 1px 0 var(--m-line2)}
+:root[data-ui=new] .btn.sm{border-radius:12px}
+:root[data-ui=new] .card,:root[data-ui=new] .panel,:root[data-ui=new] .brief,:root[data-ui=new] .q,:root[data-ui=new] .quiz,:root[data-ui=new] .exam,:root[data-ui=new] .video,
+:root[data-ui=new] .recap,:root[data-ui=new] .recall,:root[data-ui=new] .capstone,:root[data-ui=new] .chapter-nav a,:root[data-ui=new] .modal-card,:root[data-ui=new] .mp-route{background:var(--m-sf);box-shadow:inset 0 0 0 1px var(--m-line)}
+:root[data-ui=new] .modal-card{box-shadow:inset 0 0 0 1px var(--m-line2),0 30px 80px -20px rgba(0,0,0,.5)}
+:root[data-ui=new] .tag{background:var(--m-pris);color:var(--m-prii);font-weight:600}
+:root[data-ui=new] .tag.mute{background:var(--m-sf2);color:var(--m-mut)}
+:root[data-ui=new] .chip{background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2);color:var(--m-ink2);font-weight:500}
+:root[data-ui=new] .chip[aria-pressed="true"]{background:var(--m-pris);box-shadow:inset 0 0 0 1.5px var(--m-pri);color:var(--m-prii);font-weight:600}
+:root[data-ui=new] .bar,:root[data-ui=new] .c-bar,:root[data-ui=new] .rs-prog{background:var(--m-sf2)}
+:root[data-ui=new] .bar i,:root[data-ui=new] .c-bar i,:root[data-ui=new] .rs-prog i{background:var(--m-pri)}
+:root[data-ui=new] .badge.pass{background:var(--m-oks);color:var(--m-oki)}
+:root[data-ui=new] .badge.fail{background:var(--m-corals);color:var(--m-corali)}
+
+/* ---------- 5. headings that were set in the tall display face: Rubik needs less size and more weight ---------- */
+:root[data-ui=new] .page-title{font-size:clamp(30px,4.4vw,40px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+:root[data-ui=new] #article h1.chapter-title{font-size:clamp(32px,4.6vw,44px);font-weight:800;line-height:1.15;letter-spacing:-.015em;margin:6px 0 14px}
+:root[data-ui=new] .chapter-title .chapter-sub{font-size:.5em;line-height:1.4;font-weight:500;letter-spacing:0}
+:root[data-ui=new] #article h2{font-size:clamp(26px,3.4vw,32px);font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:6px 0 10px}
+:root[data-ui=new] #article h3{font-size:21px;font-weight:700}
+:root[data-ui=new] .modal-card h3{font-size:24px;font-weight:800;line-height:1.2}
+:root[data-ui=new] .sn-sheet .sn-head h2{font-size:22px;font-weight:800}
+:root[data-ui=new] .hero h1,:root[data-ui=new] .cm-hero h1{font-size:clamp(34px,4.4vw,46px);font-weight:800;line-height:1.1;letter-spacing:-.015em}
+:root[data-ui=new] .exam-title{font-size:clamp(28px,4.4vw,38px);font-weight:800;line-height:1.15}
+:root[data-ui=new] .ccard-n{font-size:24px;font-weight:800;line-height:1.2}
+:root[data-ui=new] .me-t b{font-size:19px;font-weight:700;line-height:1.3}
+:root[data-ui=new] .mp-route-t h2{font-size:24px;font-weight:800}
+:root[data-ui=new] .md-h h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;line-height:1.2}
+:root[data-ui=new] .mp-ph b{font-size:19px;font-weight:800}
+:root[data-ui=new] .pr-head h1{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.12;letter-spacing:-.015em}
+:root[data-ui=new] .pr-cta h1{font-size:clamp(26px,4vw,34px);font-weight:800;line-height:1.2}
+:root[data-ui=new] .me-id h1{font-size:36px;font-weight:800;line-height:1.15}
+:root[data-ui=new] .me-sec h2{font-size:24px;font-weight:800;line-height:1.2}
+:root[data-ui=new] .sc-head h1{font-size:clamp(30px,4.4vw,42px);font-weight:800;line-height:1.12;letter-spacing:-.015em}
+:root[data-ui=new] .sc-nav h2{font-size:22px;font-weight:700}
+:root[data-ui=new] .app-h h1,:root[data-ui=new] .hello h1{font-size:clamp(28px,5vw,36px);font-weight:800;line-height:1.15}
+:root[data-ui=new] .signin h1{font-size:clamp(30px,6vw,40px);font-weight:800;line-height:1.12}
+:root[data-ui=new] .ci p.ci-state{font-size:clamp(30px,7vw,40px);font-weight:800;line-height:1.12}
+:root[data-ui=new] .st-head h1{font-size:clamp(28px,4.6vw,36px);font-weight:800;line-height:1.15}
+:root[data-ui=new] .tc-head h2{font-size:clamp(24px,4.6vw,30px);font-weight:800;line-height:1.2}
+
+/* ---------- 6. a chapter: reading, with the glossary at its side ---------- */
+:root[data-ui=new] .panel{border-radius:20px}
+:root[data-ui=new] .panel h2{color:var(--m-ink);font-size:16px;font-weight:700;letter-spacing:0}
+:root[data-ui=new] .panel-head,:root[data-ui=new] .gl-tools{background:var(--m-sf)}
+:root[data-ui=new] .gl-tools{box-shadow:0 1px 0 var(--m-line)}
+:root[data-ui=new] .gl-tools input{background:var(--m-bg);border:1.5px solid var(--m-line2);border-radius:12px;padding:8px 12px}
+:root[data-ui=new] .gl-tools input:focus{outline:none;border-color:var(--m-pri)}
+:root[data-ui=new] .gl-entry{background:var(--m-bg);box-shadow:inset 0 0 0 1px var(--m-line);border-radius:14px}
+:root[data-ui=new] .gl-entry.hit{box-shadow:inset 0 0 0 2px var(--m-sun);background:var(--m-suns)}
+:root[data-ui=new] .gl-he{color:var(--m-ink)}
+:root[data-ui=new] .chapter-kicker,:root[data-ui=new] .topic-kicker{color:var(--m-prii);letter-spacing:0;font-weight:600}
+:root[data-ui=new] .guiding-q{color:var(--m-ink);font-size:21px;font-weight:500;line-height:1.5}
+:root[data-ui=new] .brief h4{color:var(--m-prii);letter-spacing:0}
+:root[data-ui=new] section.topic{border-top:1px solid var(--m-line)}
+:root[data-ui=new] .term{border-bottom:2px dotted var(--m-pri);border-radius:2px}
+:root[data-ui=new] .term:hover{color:var(--m-prii);background:var(--m-pris)}
+:root[data-ui=new] a.sim-set{color:var(--m-suni);border-bottom-color:var(--m-sun)}
+:root[data-ui=new] a.sim-set:hover{background:var(--m-suns)}
+:root[data-ui=new] .callout,:root[data-ui=new] details.deep{background:var(--m-sf);box-shadow:inset 0 0 0 1px var(--m-line)}
+:root[data-ui=new] .callout{border-inline-start:4px solid var(--m-sun)}
+:root[data-ui=new] .callout.book{border-inline-start-color:var(--m-pri)}
+:root[data-ui=new] .callout.book::before,:root[data-ui=new] .callout.honest::before,:root[data-ui=new] .pause::before{letter-spacing:0;font-size:14px}
+:root[data-ui=new] details.deep{border-inline-start-width:4px}
+:root[data-ui=new] .pause{border-width:2px;background:var(--m-sf)}
+:root[data-ui=new] .recap h4,:root[data-ui=new] .capstone h4{color:var(--m-prii)}
+/* the table of contents and its tab */
+:root[data-ui=new] .node a:hover{background:var(--m-sf2)}
+:root[data-ui=new] .node.current>a{background:var(--m-pris);color:var(--m-prii)}
+:root[data-ui=new] .panel-x:hover,:root[data-ui=new] .panel-x:focus-visible{background:var(--m-sf2)}
+:root[data-ui=new] .toc-tab{background:var(--m-sf);color:var(--m-ink);border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2)}
+:root[data-ui=new] .toc-tab:hover{color:var(--m-prii);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2)}
+/* questions: every answer is a key with an edge */
+:root[data-ui=new] .q{border-radius:20px;padding:18px 20px}
+:root[data-ui=new] .q-kicker{letter-spacing:0;color:var(--m-prii);font-size:14px}
+:root[data-ui=new] .q.predict .q-kicker{color:var(--m-suni)}
+:root[data-ui=new] .q-prompt{font-size:18px;font-weight:700}
+:root[data-ui=new] .q-opts{gap:10px}
+:root[data-ui=new] .q-opt{background:var(--m-sf);border-radius:14px;padding:12px 16px;box-shadow:inset 0 0 0 2px var(--m-line2),0 3px 0 var(--m-line2);transition:transform .12s ease,box-shadow .12s ease}
+:root[data-ui=new] .q-opt:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--m-pri),0 3px 0 var(--m-pri)}
+:root[data-ui=new] .q-opt:active:not(:disabled){transform:translateY(2px)}
+:root[data-ui=new] .q-opt.sel,:root[data-ui=new] .q-opt.sel:hover:not(:disabled){background:var(--m-pris);box-shadow:inset 0 0 0 2px var(--m-pri),0 3px 0 var(--m-pri)}
+:root[data-ui=new] .q-opt.right{background:var(--m-oks);color:var(--m-oki);box-shadow:inset 0 0 0 2px var(--m-ok),0 3px 0 var(--m-ok)}
+:root[data-ui=new] .q-opt.wrong{background:var(--m-corals);color:var(--m-corali);box-shadow:inset 0 0 0 2px var(--m-coral),0 3px 0 var(--m-coral)}
+:root[data-ui=new] .q-fb .ok{color:var(--m-oki)}
+:root[data-ui=new] .q-fb .no{color:var(--m-corali)}
+:root[data-ui=new] .q input[type=number],:root[data-ui=new] .q textarea{background:var(--m-bg);border:1.5px solid var(--m-line2);border-radius:12px}
+:root[data-ui=new] .quiz,:root[data-ui=new] .exam{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .quiz .q,:root[data-ui=new] .exam .q,:root[data-ui=new] .modal-card .q{background:var(--m-bg)}
+:root[data-ui=new] .timer{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .chapter-nav a{border-radius:16px;box-shadow:inset 0 0 0 2px var(--m-line2),0 3px 0 var(--m-line2)}
+:root[data-ui=new] .chapter-nav a:hover{box-shadow:inset 0 0 0 2px var(--m-pri),0 3px 0 var(--m-pri)}
+:root[data-ui=new] .chapter-nav a.next small{color:var(--m-prii)}
+:root[data-ui=new] .vlang button[aria-pressed="true"]{background:var(--m-pri);color:#FFFFFF}
+:root[data-ui=new] #tip{background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 14px 34px -10px rgba(0,0,0,.45);border-radius:14px}
+:root[data-ui=new] #tip b{color:var(--m-prii)}
+:root[data-ui=new] .path li.due{box-shadow:inset 0 0 0 2px var(--m-sun);color:var(--m-suni)}
+:root[data-ui=new] .streak,:root[data-ui=new] .flame{color:var(--m-sun)}
+/* a simulation keeps its night sky in both themes; its frame and its controls take the new shapes */
+:root[data-ui=new] figure.sim{background:var(--m-bg);box-shadow:inset 0 0 0 1px var(--m-line2);border-radius:20px;padding:14px}
+:root[data-ui=new] .sim-stage canvas{border-radius:12px}
+:root[data-ui=new] .ctl input[type=range]{accent-color:var(--m-coral)}
+:root[data-ui=new] .ctl-val{color:#FFB48F;font-size:17px}
+:root[data-ui=new] .sim-readout b{color:var(--m-sun)}
+:root[data-ui=new] .sim-btn{background:var(--m-sf2);color:var(--m-ink);border-radius:10px;padding:5px 14px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--m-line2),0 2px 0 var(--m-line2)}
+:root[data-ui=new] .sim-btn:hover{box-shadow:inset 0 0 0 1.5px var(--m-prii),0 2px 0 var(--m-line2)}
+:root[data-ui=new] .sim-btn[aria-pressed="true"]{background:var(--m-suns);color:var(--m-suni);box-shadow:inset 0 0 0 1.5px var(--m-sun),0 2px 0 var(--m-sund)}
+:root[data-ui=new] figure.sim.locked::after{color:var(--m-sun)}
+
+/* ---------- 7. the navigation of the system ---------- */
+@media (min-width:761px){
+  :root[data-ui=new] nav.sn{background:var(--m-sf);border-inline-end:1px solid var(--m-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-ui=new]:not([data-theme="light"]) nav.sn{background:#0D1330}
+  :root[data-ui=new] nav.sn .sn-row{border-radius:14px;color:var(--m-ink2);font-weight:500}
+  :root[data-ui=new] nav.sn .sn-row:hover{background:var(--m-sf2);color:var(--m-ink)}
+  :root[data-ui=new] nav.sn .sn-row[aria-current="page"]{background:var(--m-pris);color:var(--m-prii);font-weight:600;box-shadow:none}
+  :root[data-ui=new] nav.sn .sn-row[aria-current="page"] .tb-ic{color:var(--m-prii)}
+}
+
+/* ---------- 8. the course page: hero, today, the line of stations ---------- */
+/* the hero is the one blue card of the page: where you are, and the one next step */
+:root[data-ui=new] .hero{
+  --text:#FFFFFF;--ink-2:#E4EBFF;--muted:#C9D6FF;--star:#FFD978;--star-hot:#FFFFFF;--ice:#E4EBFF;--hair:rgba(255,255,255,.22);--hair-2:rgba(255,255,255,.3);
+  color:#FFFFFF;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod);border-radius:24px;margin-bottom:24px}
+:root[data-ui=new] .hero-photo,:root[data-ui=new] .hero-cr{display:none}
+:root[data-ui=new] .hero::before{background:radial-gradient(520px 300px at 8% 120%,rgba(255,255,255,.16),transparent 70%),radial-gradient(360px 220px at 100% -40%,rgba(255,255,255,.14),transparent 70%)}
+:root[data-ui=new] .hero-add{color:#FFD978;font-weight:600}
+:root[data-ui=new] .hero .bar,:root[data-ui=new] .hero .c-bar{background:rgba(255,255,255,.26)}
+:root[data-ui=new] .hero .bar i,:root[data-ui=new] .hero .c-bar i{background:#FFFFFF}
+:root[data-ui=new] .cm-prog b,:root[data-ui=new] .cm-facts b{color:#FFFFFF}
+:root[data-ui=new] .cm-next{background:rgba(10,22,80,.32);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);border-radius:18px}
+:root[data-ui=new] .cm-next:not(.cm-intro):hover{box-shadow:inset 0 0 0 2px #FFFFFF}
+:root[data-ui=new] .cm-next>small{color:#FFD978;letter-spacing:0;font-weight:600}
+:root[data-ui=new] .cm-next:has(a.cn-t:focus-visible){outline:3px solid var(--m-sun)}
+:root[data-ui=new] .c-go{color:#1B43B8;background:#FFFFFF;border-radius:12px;padding:9px 20px;box-shadow:0 3px 0 rgba(8,20,70,.4)}
+:root[data-ui=new] .cn-pre{color:#E4EBFF;border-top-color:rgba(255,255,255,.3)}
+:root[data-ui=new] .cn-pre:hover{color:#FFFFFF}
+:root[data-ui=new] .cv-play,:root[data-ui=new] .vplay{background:#FFFFFF;box-shadow:0 0 0 6px rgba(255,255,255,.28)}
+:root[data-ui=new] .cv-play::after{border-left-color:var(--m-pri)}
+:root[data-ui=new] .vplay span{border-left-color:var(--m-pri)}
+:root[data-ui=new] .cv-thumb.big .cv-play,:root[data-ui=new] .cm-intro .cv-thumb.big .cv-play{box-shadow:0 0 0 8px rgba(255,255,255,.28)}
+/* today */
+:root[data-ui=new] .cm-today,:root[data-ui=new] .cm-video{border-radius:20px}
+:root[data-ui=new] .cm-video:hover,:root[data-ui=new] .map-entry:hover,:root[data-ui=new] .ccard:hover,:root[data-ui=new] .md-xc:hover{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .ct-k,:root[data-ui=new] .today h3{color:var(--m-prii);letter-spacing:0;font-weight:600}
+:root[data-ui=new] .ct-streak:hover .ct-s b{color:var(--m-prii)}
+:root[data-ui=new] .week span{background:transparent;color:var(--m-mut);border-radius:10px;box-shadow:inset 0 0 0 2px var(--m-line2)}
+:root[data-ui=new] .week span.on{background:var(--m-sun);color:#3D2A00;box-shadow:0 3px 0 var(--m-sund)}
+:root[data-ui=new] .week span.now{background:var(--m-suns);color:var(--m-suni);box-shadow:inset 0 0 0 2px var(--m-sun)}
+:root[data-ui=new] .week span.rest{box-shadow:none;outline:2px dashed var(--m-line2);outline-offset:-2px}
+:root[data-ui=new] .rc-go{color:#FFFFFF;background:var(--m-pri);box-shadow:0 3px 0 var(--m-prid)}
+/* search */
+:root[data-ui=new] .mp-search input{background:var(--m-bg);box-shadow:inset 0 0 0 1.5px var(--m-line2);border-radius:14px}
+:root[data-ui=new] .mp-search input:focus{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .mp-glass{border-color:var(--m-mut)}
+:root[data-ui=new] .mp-glass::after{background:var(--m-mut)}
+:root[data-ui=new] .mp-res{background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 30px 70px -30px rgba(0,0,0,.5)}
+:root[data-ui=new] .mp-hit.sel,:root[data-ui=new] .mp-hit:hover{background:var(--m-sf2)}
+:root[data-ui=new] .mp-hit mark{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .k-c{background:var(--m-pris);color:var(--m-prii)}
+/* the line of stations: the four parts are blue, teal, coral and violet */
+:root[data-ui=new] .mp-route,:root[data-ui=new] .mp-detail{--a:var(--m-pri);--c:var(--m-teal);--b:var(--m-coral);--e:var(--m-vio);--ring:var(--m-line2)}
+:root[data-ui=new] .mp-pt i{height:4px;border-radius:4px}
+:root[data-ui=new] .mp-st{border-radius:16px}
+:root[data-ui=new] .mp-st:hover .st-name,:root[data-ui=new] .mp-st.sel .st-name{color:var(--m-prii)}
+:root[data-ui=new] .mp-st.sel{background:var(--m-sf2)}
+:root[data-ui=new] .st-dot b{background:var(--m-sf);font-size:17px}
+:root[data-ui=new] .mp-st.done .st-dot{color:#FFFFFF;box-shadow:0 3px 0 color-mix(in srgb,var(--pc) 70%,#000)}
+:root[data-ui=new] .mp-st.done .st-dot b{background:none}
+:root[data-ui=new] .mp-st.soon .st-dot{background:transparent;color:var(--m-todo);border:2px dashed var(--m-line2)}
+:root[data-ui=new] .mp-st.soon .st-dot b{background:none}
+:root[data-ui=new] .mp-st.here .st-dot{background:var(--m-sun);color:#3D2A00;box-shadow:0 3px 0 var(--m-sund),0 0 0 5px color-mix(in srgb,var(--m-sun) 28%,transparent)}
+:root[data-ui=new] .mp-st.here .st-dot b{background:none;color:#3D2A00}
+:root[data-ui=new] .st-here{background:var(--m-ink);color:var(--m-bg);font-weight:600}
+:root[data-ui=new] .mp-st.xm .st-dot{background:var(--m-sf)}
+:root[data-ui=new] .mp-st.xm.done .st-dot{background:var(--pc);color:#FFFFFF}
+:root[data-ui=new] .mp-st.xm.soon .st-dot{background:transparent;color:var(--m-todo);box-shadow:none;border:2px dashed var(--m-line2)}
+:root[data-ui=new] .mp-st.xm.due .st-dot{background:var(--m-sun);color:#3D2A00;box-shadow:0 3px 0 var(--m-sund)}
+:root[data-ui=new] .mp-st.xm.due .st-meta{color:var(--m-suni)}
+:root[data-ui=new] .mp-st.done .st-meta{color:var(--m-oki)}
+:root[data-ui=new] .lg-here{box-shadow:none;background:var(--m-sun)}
+/* the open station */
+:root[data-ui=new] .mp-detail{background:var(--m-sf);box-shadow:inset 0 0 0 2px var(--m-line2);border-radius:20px}
+:root[data-ui=new] .mp-detail.notch::after{background:var(--m-sf);box-shadow:inset 2px 2px 0 var(--m-line2)}
+:root[data-ui=new] .md-k{letter-spacing:0;font-weight:600}
+:root[data-ui=new] .md-h h2 a:hover{color:var(--m-prii)}
+:root[data-ui=new] .md-tp{background:var(--m-sf2);box-shadow:none;border-radius:16px}
+:root[data-ui=new] .md-tp.cur{background:var(--m-suns);box-shadow:inset 0 0 0 2px var(--m-sun)}
+:root[data-ui=new] .md-tp-h:hover b{color:var(--m-prii)}
+:root[data-ui=new] .tp-n{background:var(--m-sf);color:var(--m-ink2);box-shadow:inset 0 0 0 1.5px var(--m-line2);font-size:14px}
+:root[data-ui=new] .md-tp.done .tp-n,:root[data-ui=new] .md-xc.done .tp-n{background:var(--m-pri);color:#FFFFFF;box-shadow:none}
+:root[data-ui=new] .md-tp.cur .tp-n{background:var(--m-sun);color:#3D2A00;box-shadow:none}
+:root[data-ui=new] .md-tp.done .md-tp-st{color:var(--m-oki)}
+:root[data-ui=new] .md-tp.cur .md-tp-st{color:var(--m-suni)}
+:root[data-ui=new] .md-subs a:hover{background:var(--m-sf)}
+:root[data-ui=new] .md-subs li.here a{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .md-subs em{color:var(--m-suni)}
+:root[data-ui=new] .md-terms a{background:var(--m-sf2)}
+:root[data-ui=new] .md-xc{background:var(--m-sf2);box-shadow:none}
+:root[data-ui=new] .mini i.due{color:var(--m-suni);box-shadow:inset 0 0 0 1.5px var(--m-sun)}
+:root[data-ui=new] .mini i.done{color:var(--m-oki);box-shadow:inset 0 0 0 1px var(--m-ok)}
+:root[data-ui=new] .medal.gold{background:var(--m-suns);color:var(--m-suni)}
+:root[data-ui=new] .pg-ring{background:conic-gradient(var(--m-pri) calc(var(--p) * 1%),var(--m-line2) 0)}
+:root[data-ui=new] .me-dots::before{border-top-color:var(--m-line2)}
+:root[data-ui=new] .me-dots i{background:var(--m-pri);box-shadow:none}
+:root[data-ui=new] .me-dots i:nth-child(2){background:var(--m-sun)}
+:root[data-ui=new] .stat b,:root[data-ui=new] .part-exam .exam-facts b{color:var(--m-ink)}
+
+/* ---------- 9. practice, the personal area, the entrance of the course system ---------- */
+:root[data-ui=new] .cm-video .cv-play{background:#FFFFFF;box-shadow:0 0 0 5px rgba(255,255,255,.28)}
+:root[data-ui=new] .cm-video .cv-play::after{border-left-color:var(--m-pri)}
+:root[data-ui=new] .pr-cta{background:var(--m-sf);box-shadow:inset 0 0 0 2px var(--m-pri);border-radius:22px}
+:root[data-ui=new] .pr-cta.done{background:var(--m-oks);box-shadow:inset 0 0 0 2px var(--m-ok)}
+:root[data-ui=new] .pr-cta.start,:root[data-ui=new] .pr-cta.rest{background:var(--m-sf);box-shadow:inset 0 0 0 1px var(--m-line)}
+:root[data-ui=new] .pr-cta::after,:root[data-ui=new] .pr-cta.done::after{display:none}
+:root[data-ui=new] .pr-cta h1 b{color:var(--m-prii)}
+:root[data-ui=new] .pr-stat b{color:var(--m-ink);font-size:32px}
+:root[data-ui=new] .pr-stat.fl b{color:var(--m-sun)}
+:root[data-ui=new] .pr-chip.due{box-shadow:inset 0 0 0 1.5px var(--m-sun)}
+:root[data-ui=new] .pr-chip.due b{color:var(--m-suni)}
+:root[data-ui=new] .pr-bar i{background:var(--m-pri);opacity:.5}
+:root[data-ui=new] .pr-bar.now i{background:var(--m-sun);opacity:1;box-shadow:none}
+:root[data-ui=new] .pr-bar.now span{color:var(--m-suni)}
+:root[data-ui=new] .pr-row.due{box-shadow:inset 0 0 0 2px var(--m-sun)}
+:root[data-ui=new] .pr-row.due .pr-main small{color:var(--m-suni)}
+:root[data-ui=new] .pr-row.on .pr-num{color:var(--m-prii);box-shadow:inset 0 0 0 2px var(--m-pri)}
+/* the levels of understanding: deeper blue as a topic is learned, and the sun for mastery */
+:root[data-ui=new] .me-page{--lv1:#24347A;--lv2:#2F49A8;--lv3:#3D6BF2;--lv4:#86A5FF;--lv5:#FFC233;--lk1:#F2F5FF;--lk2:#F2F5FF;--lk3:#FFFFFF;--lk4:#0A0F26;--lk5:#3D2A00}
+:root[data-ui=new][data-theme="light"] .me-page{--lv1:#CBD9FF;--lv2:#94B0FF;--lv3:#5E86F5;--lv4:#2A5DE8;--lv5:#FFB81C;--lk1:#141B3D;--lk2:#141B3D;--lk3:#FFFFFF;--lk4:#FFFFFF;--lk5:#3D2A00}
+:root[data-ui=new] .ava{background:var(--m-pris);box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .ava svg{fill:var(--m-prii)}
+:root[data-ui=new] .ava.ini{color:var(--m-prii)}
+:root[data-ui=new] .ring{background:conic-gradient(var(--m-pri) calc(var(--p) * 1%),var(--m-line2) 0)}
+:root[data-ui=new] .me-hero::before{display:none}
+:root[data-ui=new] .me-next{background:var(--m-pris);box-shadow:none;border-radius:16px}
+:root[data-ui=new] .me-next:hover{box-shadow:inset 0 0 0 2px var(--m-pri)}
+:root[data-ui=new] .mtr{background:var(--m-sf2)}
+:root[data-ui=new] .mtr i{background:var(--m-pri)}
+/* the entrance of the course system (to be replaced by the landing page): calmer, and no gold */
+:root[data-ui=new] .gate::after{display:none}
+:root[data-ui=new] .gate h1{font-size:clamp(56px,10vw,96px);font-weight:800;line-height:1;letter-spacing:-.02em;filter:none;background:none;color:#FFFFFF}
+:root[data-ui=new] .gate-tag{color:var(--m-ink2)}
+:root[data-ui=new] .gate-card{background:rgba(13,19,48,.92);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 30px 90px -20px rgba(0,0,0,.8);border-radius:24px}
+:root[data-ui=new] .gate-card h2{font-size:clamp(24px,4vw,30px);font-weight:800;line-height:1.2}
+:root[data-ui=new] .gate-card .btn{animation:none;font-size:19px;min-height:56px}
+:root[data-ui=new] .gate-note b{color:var(--m-prii)}
+
+/* ---------- 10. a phone: the top bar and the tab bar ---------- */
+@media (max-width:760px){
+  :root[data-ui=new] .tb-title{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  :root[data-ui=new] .topbar::before{background:var(--m-bg);background:color-mix(in srgb,var(--m-bg) 86%,transparent)}
+  :root[data-ui=new] .tb-group:not(.tb-tabs){background:var(--m-sf2);box-shadow:none;border-radius:12px}
+  :root[data-ui=new] .tb-group:not(.tb-tabs) .tb-btn[aria-pressed="true"],:root[data-ui=new] .tb-group:not(.tb-tabs) .tb-btn[aria-current="page"]{background:var(--m-sf);color:var(--m-prii)}
+  :root[data-ui=new] .tb-tabs{background:var(--m-sf);box-shadow:0 -1px 0 var(--m-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-ui=new] .tb-tabs .tb-btn{border-radius:14px;color:var(--m-mut);font-weight:500}
+  :root[data-ui=new] .tb-tabs .tb-btn[aria-current="page"],:root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{color:var(--m-prii);font-weight:700;background:none}
+  :root[data-ui=new] .tb-tabs .tb-btn[aria-current="page"] .tb-ic,:root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"] .tb-ic{color:var(--m-prii)}
+  :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
+  :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
+}
