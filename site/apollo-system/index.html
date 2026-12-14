@@ -918,10 +918,11 @@ html:not(.nv-in) .sn-row[data-for="in"],html:not(.nv-out) .sn-row[data-for="out"
   --sky:#f3f0e8; --sky-sunk:#ebe6da; --sheet:#fbf9f4;
   --bg:#fbf9f4; --bg2:#f5f1e8; --panel:#ffffff; --panel-3:#efeae0; --line:#d8d0c0;
   --hair:rgba(24,30,58,.11); --hair-2:rgba(24,30,58,.2); --lip:rgba(255,255,255,.8); --shadow:rgba(40,44,70,.22);
-  --text:#151b30; --ink-2:#3b4459; --muted:#5f687b;
-  --star:#9a6200; --star-hot:#7a4a00; --star-deep:#c27a12; --on-star:#ffffff; --flare:#c24e16; --ice:#1f6e9c;
-  --a:#1a6fa3; --b:#c2521a; --c:#0f7a5f; --d:#bf3656; --e:#7046c4; --you:#9a6200;
-  --accent:#1f6e9c; --ok:#1b8049; --bad:#c22f47;
+  /* every text colour here reads at 4.5:1 or more (WCAG AA) on each light surface, the darkest (--sky-sunk) included */
+  --text:#151b30; --ink-2:#3b4459; --muted:#5d6679;
+  --star:#895700; --star-hot:#7a4a00; --star-deep:#c27a12; --on-star:#ffffff; --flare:#ad4514; --ice:#1e6c99;
+  --a:#196b9c; --b:#a94717; --c:#0e745a; --d:#b83453; --e:#7046c4; --you:#895700;
+  --accent:#1e6c99; --ok:#197442; --bad:#bd2e45;
 }
 :root:not([data-theme="light"]){color-scheme:dark}
 [data-theme="light"] figure.sim,[data-theme="light"] .gl-viz,[data-theme="light"] .gate,[data-theme="light"] .hero,[data-theme="light"] .theme-dark{color:var(--text)}
@@ -936,7 +937,7 @@ html:not(.nv-in) .sn-row[data-for="in"],html:not(.nv-out) .sn-row[data-for="out"
 [data-theme="light"] .btn.ghost{box-shadow:inset 0 0 0 1px var(--hair-2),inset 0 1px 0 var(--lip)}
 [data-theme="light"] .card,[data-theme="light"] .q,[data-theme="light"] .brief,[data-theme="light"] .quiz,[data-theme="light"] .exam,
 [data-theme="light"] .video,[data-theme="light"] .recap,[data-theme="light"] .recall,[data-theme="light"] .capstone,[data-theme="light"] .panel{box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.06)}
-[data-theme="light"] .tag{background:rgba(154,98,0,.12)}
+[data-theme="light"] .tag{background:rgba(137,87,0,.12);color:var(--star-hot)}
 [data-theme="light"] #tip{box-shadow:inset 0 0 0 1px rgba(31,110,156,.4),0 12px 34px rgba(40,44,70,.22)}
 [data-theme="light"] #modal{background:rgba(40,44,60,.45)}
 [data-theme="light"] .modal-card{box-shadow:inset 0 0 0 1px var(--hair-2),0 30px 80px rgba(40,44,70,.3)}
@@ -968,8 +969,9 @@ html:not(.nv-in) .sn-row[data-for="in"],html:not(.nv-out) .sn-row[data-for="out"
 [data-theme="light"] .mp-search input{background:#fff;box-shadow:inset 0 0 0 1px var(--hair-2)}
 [data-theme="light"] .mp-search input:focus{box-shadow:inset 0 0 0 1.5px var(--star),0 14px 40px -24px rgba(154,98,0,.4)}
 [data-theme="light"] .mp-res{background:rgba(255,255,255,.99);box-shadow:inset 0 0 0 1px var(--hair-2),0 40px 80px -30px rgba(40,44,70,.4)}
-[data-theme="light"] .k-c{background:rgba(154,98,0,.12)}[data-theme="light"] .k-t{background:rgba(26,111,163,.12)}
-[data-theme="light"] .k-s{background:rgba(15,122,95,.12)}[data-theme="light"] .k-g{background:rgba(112,70,196,.12)}
+/* a kind's colour on its own tint: the text goes a step darker, to stay readable on every surface */
+[data-theme="light"] .k-c{background:rgba(154,98,0,.12);color:color-mix(in srgb,var(--star) 85%,#000)}[data-theme="light"] .k-t{background:rgba(26,111,163,.12);color:color-mix(in srgb,var(--a) 85%,#000)}
+[data-theme="light"] .k-s{background:rgba(15,122,95,.12);color:color-mix(in srgb,var(--c) 85%,#000)}[data-theme="light"] .k-g{background:rgba(112,70,196,.12);color:color-mix(in srgb,var(--e) 85%,#000)}
 [data-theme="light"] .mp-hit mark{background:rgba(240,187,79,.4)}
 [data-theme="light"] .mp-route{--ring:rgba(24,30,58,.13);background:linear-gradient(180deg,#ffffff,#f7f3ea);box-shadow:inset 0 0 0 1px var(--hair),0 1px 2px rgba(40,44,70,.05)}
 [data-theme="light"] .mp-st.done .st-dot{color:#fff}
@@ -1293,6 +1295,8 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 /* ---------- light mode: the few places that do not follow the tokens ---------- */
 @media (max-width:760px){
   [data-theme="light"] .sheet-scrim,[data-theme="light"] .sn-scrim{background:rgba(40,44,60,.45)}
+  /* the bar is see-through, so what lies under it changes: its labels use the darker ink, which stays readable on any light surface */
+  [data-theme="light"] .tb-tabs .tb-btn:not([aria-current="page"]):not([aria-pressed="true"]){color:var(--ink-2)}
   [data-theme="light"] .panel,[data-theme="light"] .sn-sheet{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28)}
   [data-theme="light"].fs .sn-sheet{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28),0 140px 0 0 var(--bg2)}
   [data-theme="light"] .sim-stage .grab-hint,[data-theme="light"] .sim-stage .orbit-hint{background:rgba(255,255,255,.06)}

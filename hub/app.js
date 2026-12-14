@@ -11624,7 +11624,7 @@ ${String(text).trim()}`
       ${form ? `<a class="btn${email ? " ghost" : ""} fb-form" href="${esc(form)}" target="_blank" rel="noopener">לטופס המשוב</a>` : ""}
       <button type="button" class="btn${email || form ? " ghost" : ""} fb-copy">להעתיק את המשוב</button>
     </div>
-    <p class="small faint fb-how">${email || form ? "אם הכפתור לא נפתח: מעתיקים, ושולחים לנו בוואטסאפ או במייל." : "מעתיקים, ושולחים לנו בוואטסאפ או במייל, כמו ששלחתם את הקוד."} הטיוטה נשמרת במכשיר הזה.</p>
+    <p class="small faint fb-how">${email || form ? "אם הכפתור לא נפתח: מעתיקים, ושולחים לנו בוואטסאפ או במייל." : "המשוב לא נשלח מכאן לבד: מעתיקים אותו, ושולחים לסגל הקורס." /* apollo-in-campus: no code was ever sent here, and nothing leaves the device by itself */} הטיוטה נשמרת במכשיר הזה.</p>
     <textarea class="fb-out" readonly hidden aria-label="המשוב, לסימון ולהעתקה"></textarea>
   </div>`;
     const t = $(".fb-t", host), out = $(".fb-out", host);

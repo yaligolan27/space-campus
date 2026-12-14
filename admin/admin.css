@@ -218,9 +218,10 @@ details.tech[open]>summary{margin-bottom:8px}
   --sky:#f3f0e8; --sky-sunk:#ece7dc;
   --bg2:#f5f1e8; --panel:#ffffff; --panel-3:#efeae0; --line:#d8d0c0;
   --hair:rgba(24,30,58,.11); --hair-2:rgba(24,30,58,.2); --lip:rgba(255,255,255,.8); --shadow:rgba(40,44,70,.25);
-  --text:#151b30; --ink-2:#3b4459; --muted:#5f687b;
-  --star:#9a6200; --star-hot:#7a4a00; --star-deep:#c27a12; --on-star:#ffffff;
-  --ok:#1b8049; --warn:#a86a00; --bad:#c22f47; --info:#1f6e9c;
+  /* צבעי הטקסט כאן קריאים ביחס 4.5:1 לפחות על כל משטח בהיר (כמו ב-engine/light.css) */
+  --text:#151b30; --ink-2:#3b4459; --muted:#5d6679;
+  --star:#895700; --star-hot:#7a4a00; --star-deep:#c27a12; --on-star:#ffffff;
+  --ok:#197442; --warn:#8a5700; --bad:#bd2e45; --info:#1e6c99;
   /* צבעי הסדרות בגרפים, כהים מעט כדי שיבלטו על רקע בהיר */
   --s1:#2580bd; --s2:#d1601f; --s3:#1d9468; --s4:#7f5cc9; --err:#c8405c;
   --tip-bg:#ffffff;

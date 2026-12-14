@@ -232,6 +232,7 @@ try {
   /* ============ 6. the admin's screens ============ */
   console.log('6. admin: today, trainees, card, attendance, team, settings, users');
   await pa.goto(WEB + '/apollo-system/staff/#today');
+  await pa.reload();                                             // the screens reuse what was read in the last 4 seconds, and the trainees above may have taken less than that
   await pa.locator('.tiles').waitFor();
   const t0 = await txt(pa);
   ok(/חניכים במחזור/.test(t0) && /נוכחים היום/.test(t0), 'today: tiles are shown');

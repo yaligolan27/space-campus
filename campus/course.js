@@ -88,7 +88,7 @@
   function still() { return !Feel || Feel.still(); }
   function buildVideo() {
     if (vbox || !vcur) return;
-    var vid = el('video', { controls: '', preload: 'metadata', poster: vcur.poster || null, playsinline: '', 'webkit-playsinline': '' });
+    var vid = el('video', { controls: '', preload: vcur.poster ? 'none' : 'metadata', poster: vcur.poster || null, playsinline: '', 'webkit-playsinline': '' });
     var vsrc = el('source', { src: vcur.src, type: 'video/mp4' }); vid.appendChild(vsrc);
     function setTrack(x) {
       Array.prototype.slice.call(vid.querySelectorAll('track')).forEach(function (tr) { vid.removeChild(tr); });
@@ -230,17 +230,19 @@
   /* the search box is built once and moved into the map's header on every draw, so typing survives a redraw */
   var nTopics = (M.chapters || []).reduce(function (a, c) { return a + (c.topics || []).length; }, 0);
   var nTerms = (M.chapters || []).reduce(function (a, c) { return a + (c.gloss || []).length; }, 0);
-  var input = el('input', { type: 'search', id: 'mp-q', placeholder: 'חיפוש בקורס: מונח, נושא, גודל…', autocomplete: 'off', enterkeyhint: 'search', 'aria-label': 'חיפוש בקורס', 'aria-controls': 'mp-res', 'aria-expanded': 'false' });
-  var res = el('div', { class: 'mp-res', id: 'mp-res', role: 'listbox', hidden: '' });
+  var input = el('input', { type: 'search', id: 'mp-q', placeholder: 'חיפוש בקורס: מונח, נושא, גודל…', autocomplete: 'off', enterkeyhint: 'search', 'aria-label': 'חיפוש בקורס', role: 'combobox', 'aria-autocomplete': 'list', 'aria-haspopup': 'listbox', 'aria-controls': 'mp-res', 'aria-expanded': 'false' });
+  var res = el('div', { class: 'mp-res', id: 'mp-res', role: 'listbox', 'aria-label': 'תוצאות החיפוש', hidden: '' });
   var sbox = el('div', { class: 'mp-search' }, [el('span', { class: 'mp-glass', 'aria-hidden': 'true' }), input, el('kbd', { class: 'mp-kbd', title: 'לחיצה על / קופצת לחיפוש' }, '/'), res]);
   var hit = -1, results = [];
   function renderHits() {
     var q = input.value; results = search(q); hit = results.length ? 0 : -1; res.innerHTML = '';
+    input.removeAttribute('aria-activedescendant');
     if (!q.trim()) { res.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
     res.hidden = false; input.setAttribute('aria-expanded', 'true');
-    if (!results.length) { res.appendChild(el('div', { class: 'mp-none' }, 'לא נמצא. אפשר לנסות מילה אחרת, או מונח באנגלית.')); return; }
+    if (!results.length) { res.appendChild(el('div', { class: 'mp-none', role: 'option', 'aria-disabled': 'true', 'aria-selected': 'false' }, 'לא נמצא. אפשר לנסות מילה אחרת, או מונח באנגלית.')); return; }
+    input.setAttribute('aria-activedescendant', 'mp-hit-0');
     results.forEach(function (it, i) {
-      res.appendChild(el('a', { class: 'mp-hit' + (i === 0 ? ' sel' : ''), href: it.href, role: 'option', 'data-i': i }, [
+      res.appendChild(el('a', { class: 'mp-hit' + (i === 0 ? ' sel' : ''), id: 'mp-hit-' + i, href: it.href, role: 'option', 'aria-selected': i === 0 ? 'true' : 'false', 'data-i': i }, [
         el('span', { class: 'k k-' + ({ 'פרק': 'c', 'נושא': 't', 'תת-נושא': 's', 'מונח': 'g' }[it.kind]) }, it.kind),
         el('span', { class: 'h-b' }, [el('b', { html: mark(it.title, q) }), it.sub ? el('span', { html: mark(it.sub, q) }) : null, it.where ? el('small', {}, it.where) : null])
       ]));
@@ -249,7 +251,8 @@
   function moveHit(d) {
     var hits = res.querySelectorAll('.mp-hit'); if (!hits.length) return;
     hit = (hit + d + hits.length) % hits.length;
-    hits.forEach(function (h, i) { h.classList.toggle('sel', i === hit); });
+    hits.forEach(function (h, i) { h.classList.toggle('sel', i === hit); h.setAttribute('aria-selected', i === hit ? 'true' : 'false'); });
+    input.setAttribute('aria-activedescendant', hits[hit].id);
     hits[hit].scrollIntoView({ block: 'nearest' });
   }
   input.addEventListener('input', renderHits);

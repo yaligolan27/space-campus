@@ -27,7 +27,17 @@
   function avg(list) { return list.length ? list.reduce(function (a, b) { return a + b; }, 0) / list.length : null; }
   function chip(text, kind) { return h('span', { class: 'chip' + (kind ? ' ' + kind : '') }, text); }
   function panel(title, kids, lead) { return h('section', { class: 'card pnl' }, [title ? h('h2', {}, title) : null, lead ? h('p', { class: 'lead' }, lead) : null].concat(kids)); }
-  function fr(label, input, help) { return h('div', { class: 'f-row' }, [h('label', {}, label), input, help ? h('div', { class: 'f-help' }, help) : null]); }
+  /* a labelled row of a form. The label is tied to its field, so a screen reader says what the field is, and a tap on the label focuses it;
+     a row that holds a group (day boxes, a switch) is named by the label as a group */
+  var frN = 0;
+  function fr(label, input, help) {
+    var lb = h('label', {}, label);
+    if (input && /^(INPUT|SELECT|TEXTAREA)$/.test(input.tagName)) { if (!input.id) input.id = 'fr-' + (++frN); lb.htmlFor = input.id; }
+    else if (input && input.setAttribute && !input.getAttribute('aria-label') && !input.getAttribute('aria-labelledby')) {
+      lb.id = 'frl-' + (++frN); if (!input.getAttribute('role')) input.setAttribute('role', 'group'); input.setAttribute('aria-labelledby', lb.id);
+    }
+    return h('div', { class: 'f-row' }, [lb, input, help ? h('div', { class: 'f-help' }, help) : null]);
+  }
   function btn(text, cls, fn) { var b = h('button', { class: cls || 'btn', type: 'button' }, text); b.addEventListener('click', function () { App.run(b, function () { return fn(b); }); }); return b; }
   function link(text, fn, cls) { return btn(text, 'link-btn' + (cls ? ' ' + cls : ''), fn); }
   function examTitle(id) { return (D.exams || {})[id] || id; }
@@ -419,7 +429,7 @@
   }
   function examsPanel(t) {
     if (!(t.exams || []).length) return panel('מבחנים', [h('div', { class: 'empty' }, 'עוד אין מבחנים שנשמרו בחשבון.')]);
-    return panel('מבחנים', [h('div', { class: 'scroll-x', style: 'box-shadow:none' }, h('table', { class: 'ex' }, [
+    return panel('מבחנים', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת המבחנים, נגללת לצדדים' }, h('table', { class: 'ex' }, [
       h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
       h('tbody', {}, t.exams.map(function (x) {
         return h('tr', {}, [h('td', {}, examTitle(x.exam_id)), h('td', { class: 'nc' }, App.pct(x.score)), h('td', { class: 'nc' }, App.pct(x.best)),
@@ -599,7 +609,7 @@
       var cells = days.map(function (d) { var m = x.marks[d]; if (m && m.status === 'absent') abs++; return h('td', {}, h('span', { class: 'm ' + (m ? m.status : ''), title: m ? App.ATT[m.status] : 'בלי סימון' }, m ? LETTER[m.status] : '·')); });
       return h('tr', {}, [h('td', {}, x.name || 'ללא שם')].concat(cells).concat([h('td', {}, abs || '')]));
     });
-    return panel('שבועיים במבט אחד', [h('div', { class: 'scroll-x' }, h('table', { class: 'wk' }, [h('thead', {}, head), h('tbody', {}, body)])),
+    return panel('שבועיים במבט אחד', [h('div', { class: 'scroll-x', tabindex: '0', role: 'region', 'aria-label': 'טבלת הנוכחות של שבועיים, נגללת לצדדים' }, h('table', { class: 'wk' }, [h('thead', {}, head), h('tbody', {}, body)])),
       h('p', { class: 'f-help', style: 'margin:10px 0' }, 'נ נוכח/ת · א איחור · ח חיסור · מ מוצדק · נקודה: בלי סימון'),
       h('div', { class: 'f-actions' }, [btn('להוריד כקובץ לאקסל', 'btn ghost sm', function () { exportCsv(R, rows); })])]);
   }

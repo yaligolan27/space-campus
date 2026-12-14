@@ -302,6 +302,8 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 /* ---------- light mode: the few places that do not follow the tokens ---------- */
 @media (max-width:760px){
   [data-theme="light"] .sheet-scrim,[data-theme="light"] .sn-scrim{background:rgba(40,44,60,.45)}
+  /* the bar is see-through, so what lies under it changes: its labels use the darker ink, which stays readable on any light surface */
+  [data-theme="light"] .tb-tabs .tb-btn:not([aria-current="page"]):not([aria-pressed="true"]){color:var(--ink-2)}
   [data-theme="light"] .panel,[data-theme="light"] .sn-sheet{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28)}
   [data-theme="light"].fs .sn-sheet{box-shadow:0 -1px 0 var(--hair-2),0 -24px 70px rgba(40,44,70,.28),0 140px 0 0 var(--bg2)}
   [data-theme="light"] .sim-stage .grab-hint,[data-theme="light"] .sim-stage .orbit-hint{background:rgba(255,255,255,.06)}
