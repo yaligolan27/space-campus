@@ -44,7 +44,8 @@ fast() {
   for d in courses/apollo/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
   echo "$(ls -d courses/apollo/chapters/*/ | wc -l) פרקים תקינים"
 
-  step "לוגיקה: לוח הזמנים וריקי"
+  step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים וריקי"
+  node tools/test_gate.mjs | tail -1
   node tools/test_schedule.mjs | tail -1
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
@@ -76,6 +77,9 @@ browser() {
 
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
+
+  step "שער הכניסה: מבקר לא רואה חומרי לימוד, ומי שנרשם מגיע לעמוד שביקש"
+  node tools/e2e_gate.mjs --shots "$logs/gate" | tail -1
 
   step "הניווט, לכל סוג חשבון ובכל רוחב מסך"
   node tools/e2e_nav.mjs --shots "$logs/nav" | tail -1

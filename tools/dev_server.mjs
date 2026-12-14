@@ -3,11 +3,16 @@
      node tools/dev_server.mjs [dir] [--port 8787]        dir defaults to dist/ (run tools/build_web.sh first), site/ also works
    Environment variables are passed to the API as on Vercel, e.g.
      APOLLO_CALENDAR_ICS=https://... APOLLO_SCHEDULE_CODE=test node tools/dev_server.mjs
-   Then open http://localhost:8787/apollo-system/schedule/ */
+   Then open http://localhost:8787/apollo-system/schedule/
+
+   --gate   also run the door of the learning materials (server/gate.mjs) in front of the files, as Vercel does
+            (vercel.json: proxy). Without it every page opens, which is what the page tests expect. With it, set
+            SUPABASE_URL to a sign-in service this machine can reach (tools/e2e_gate.mjs brings its own). */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gate } from '../server/gate.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -16,12 +21,27 @@ const root = resolve(here, args.find(a => !a.startsWith('--') && !/^\d+$/.test(a
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.ics': 'text/calendar' };
 
+/* The paths Vercel sends through the door. The patterns in vercel.json are plain regular expressions, so they are read as such. */
+const doors = args.includes('--gate')
+  ? [].concat(JSON.parse(await readFile(join(here, 'vercel.json'), 'utf8')).proxy.matcher).map(m => new RegExp('^' + m + '$'))
+  : [];
+
 const api = {
   '/api/apollo-schedule': () => import('../api/apollo-schedule.mjs'),
 };
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
+  if (doors.some(re => re.test(url.pathname))) {
+    const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+    const r = await gate(new Request(url, { method: req.method, headers }), process.env);
+    if (r.headers.get('x-middleware-next') !== '1') {
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      res.end(Buffer.from(await r.arrayBuffer()));
+      return;
+    }
+  }
   const route = api[url.pathname.replace(/\/$/, '')];
   if (route) {
     const mod = (await route()).default;

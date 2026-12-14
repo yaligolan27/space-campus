@@ -8,14 +8,20 @@
 # כך שאין כאן עותק שני שצריך לזכור לעדכן.
 #
 # מה נבדק:
-#   האתר     העמודים המרכזיים חוזרים עם התוכן שלהם, בשתי הכתובות, והכותרת שמרחיקה מנועי חיפוש במקומה
+#   האתר     העמודים שפתוחים לכולם (כניסה, שער מערכת אפולו) חוזרים עם התוכן שלהם, בשתי הכתובות, והכותרת שמרחיקה
+#            מנועי חיפוש במקומה
+#   השער     חומרי הלימוד סגורים למבקר: דפדפן נשלח לעמוד הכניסה, וקובץ (חבילת קורס, סרטון, נתונים) לא נמסר.
+#            תשובה 200 על אחד מהם היא תקלה מיד, בלי ניסיון נוסף: שער שנפתח פעם אחת מתוך שלוש הוא שער פתוח
 #   לוח זמנים ה-API של לוח הזמנים עונה
 #   כניסה    שירות ההתחברות של Supabase עונה
 #   נתונים   בסיס הנתונים עונה, ולמבקר בלי התחברות הוא עונה "אין הרשאה" (ולא נתונים)
+#   העותק הישן  GitHub Pages, שבו היה עותק ציבורי של האתר, מגיש רק עמוד הפניה
 #   ריקי     השירות עונה, דורש התחברות, ודוחה פנייה מאתר זר
 #
 # יציאה 0 כשהכול תקין, 1 כשמשהו נכשל. עם --report נכתבת רשימת הכישלונות לקובץ (לדיווח ב-GitHub).
-# משתני סביבה לבדיקה מקומית: UPTIME_SITES (רשימת כתובות, ברווחים), UPTIME_ATTEMPTS (ברירת מחדל 3), UPTIME_WAIT (שניות בין ניסיונות, 20).
+# משתני סביבה לבדיקה מקומית: UPTIME_SITES (רשימת כתובות, ברווחים), UPTIME_ATTEMPTS (ברירת מחדל 3), UPTIME_WAIT (שניות בין ניסיונות, 20),
+# UPTIME_PAUSE (שניות בין בדיקה לבדיקה, 1: רצף מהיר של עשרות בקשות נראה ל-Vercel כמו תקיפה, והוא עוצר אותו),
+# UPTIME_OLD_COPY (כתובת העותק הישן ב-GitHub Pages; ריק = לדלג).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,6 +30,8 @@ REPORT=""
 SITES="${UPTIME_SITES:-https://space-campus.vercel.app https://apollo-course-il.vercel.app}"
 ATTEMPTS="${UPTIME_ATTEMPTS:-3}"
 WAIT="${UPTIME_WAIT:-20}"
+PAUSE="${UPTIME_PAUSE:-1}"
+OLD_COPY="${UPTIME_OLD_COPY-https://yaligolan27.github.io/space-campus}"      # empty = skip (a local run)
 BACKEND="$(grep -o "https://[a-z0-9]*\.supabase\.co" admin/config.js | head -1)"
 KEY="$(grep -o "sb_publishable_[A-Za-z0-9_-]*" admin/config.js | head -1)"
 RIKI="$(grep -o 'https://[a-z0-9]*\.supabase\.co/functions/v1/riki' courses/apollo/riki.json | head -1)"
@@ -33,17 +41,35 @@ MAIN_SITE="${SITES%% *}"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 passed=0; failures=()
 
-# one request: prints the status code, leaves the body in $tmp/body and the headers in $tmp/head ("000" = no answer at all)
-ask() { : > "$tmp/body"; : > "$tmp/head"; curl -sS -L --max-time 30 -o "$tmp/body" -D "$tmp/head" -w '%{http_code}' "$@" 2>"$tmp/err" || true; }
+# one request: prints the status code, leaves the body in $tmp/body and the headers in $tmp/head ("000" = no answer at all).
+# Redirects are followed, except when asking about a closed address (SHUT): there the first answer is the one that counts.
+ask() {
+  : > "$tmp/body"; : > "$tmp/head"
+  if [ -n "${SHUT:-}" ]; then curl -sS --max-time 30 -o "$tmp/body" -D "$tmp/head" -w '%{http_code}' "$@" 2>"$tmp/err" || true
+  else curl -sS -L --max-time 30 -o "$tmp/body" -D "$tmp/head" -w '%{http_code}' "$@" 2>"$tmp/err" || true; fi
+}
 
 # check NAME WANT_STATUS WANT_TEXT -- curl arguments
-#   WANT_STATUS   one status, or several separated by | ; WANT_TEXT must appear in the body ("" = anything)
+#   WANT_STATUS   one status, or several separated by | ; WANT_TEXT must appear in the body ("" = anything),
+#                 or in the headers when it starts with "head:" (for the address a redirect points to)
 #   A check is asked up to $ATTEMPTS times, so a hiccup of a few seconds is not reported as a fault.
+#   With SHUT=1 in front (an address that must stay closed to a visitor): redirects are not followed, and an answer
+#   of 200 is a fault at once.
 check() {
-  local name="$1" want="$2" text="$3" got="" try; shift 4
+  local name="$1" want="$2" text="$3" got="" try found; shift 4
+  sleep "$PAUSE"
   for try in $(seq 1 "$ATTEMPTS"); do
     got="$(ask "$@")"; got="${got: -3}"
-    if [[ "|$want|" == *"|$got|"* ]] && { [ -z "$text" ] || grep -qF -- "$text" "$tmp/body"; }; then
+    if [ -n "${SHUT:-}" ] && [ "$got" = "200" ]; then
+      failures+=("$name: נפתח למבקר בלי התחברות (התקבל 200)"); echo "  ✗ $name: נפתח למבקר בלי התחברות (התקבל 200)"; return 1
+    fi
+    found=1
+    case "$text" in
+      "") ;;
+      head:*) grep -qiF -- "${text#head:}" "$tmp/head" || found=0 ;;
+      *) grep -qF -- "$text" "$tmp/body" || found=0 ;;
+    esac
+    if [[ "|$want|" == *"|$got|"* ]] && [ "$found" = 1 ]; then
       passed=$((passed + 1)); echo "  ✓ $name"; return 0
     fi
     [ "$try" -lt "$ATTEMPTS" ] && sleep "$WAIT"
@@ -51,31 +77,55 @@ check() {
   local why="התקבל $got, ציפינו ל-$want"
   [ "$got" = "000" ] && why="אין תשובה ($(head -c 120 "$tmp/err" | tr '\n' ' '))"
   [[ "|$want|" == *"|$got|"* ]] && why="התשובה ($got) הגיעה בלי התוכן הצפוי"
+  grep -qi '^x-vercel-mitigated: *challenge' "$tmp/head" && why="Vercel עצר את הבקשה בבדיקת בוטים (לא תקלה באתר, אבל הבדיקה לא בוצעה)"
   failures+=("$name: $why"); echo "  ✗ $name: $why"; return 1
 }
 
+# the way a browser asks for a page (the door tells a page from a file by these)
+BROWSER=(-H 'Accept: text/html,application/xhtml+xml' -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate')
+
 echo "האתר"
+for site in $SITES; do
+  host="${site#https://}"
+  # open to everyone on purpose: the sign-in page, and the frames of the Apollo system and of the dashboard (each of them
+  # asks the database who is signed in before it shows anything)
+  check "$host · עמוד הכניסה וההרשמה" 200 'id="app"' -- "$site/account/"
+  check "$host · שער מערכת אפולו" 200 'id="gate"' -- "$site/apollo-system/"
+  check "$host · לוח הזמנים" 200 'id="sched"' -- "$site/apollo-system/schedule/"
+  check "$host · מערכת המפקדים" 200 'id="app"' -- "$site/apollo-system/staff/"
+  check "$host · לוח הבקרה" 200 'admin.js' -- "$site/admin/"
+  check "$host · ה-API של לוח הזמנים" 200 '"ok":true' -- "$site/api/apollo-schedule/"
+  # the site is not meant to be found by search engines: the header must stay
+  got="$(ask "$site/account/")"
+  if grep -qi '^x-robots-tag:.*noindex' "$tmp/head"; then passed=$((passed + 1)); echo "  ✓ $host · הכותרת שמרחיקה מנועי חיפוש"
+  else failures+=("$host · הכותרת X-Robots-Tag: noindex חסרה"); echo "  ✗ $host · הכותרת X-Robots-Tag: noindex חסרה"; fi
+done
+
+echo "השער: חומרי הלימוד סגורים למבקר"
 for site in $SITES; do
   host="${site#https://}"
   # the address of the course (apollo-course-il) opens on the gate of the Apollo system; every other address opens on the campus
   case "$host" in
     apollo-course-il.*) check "$host · דף הבית (שער מערכת אפולו)" 200 'id="gate"' -- "$site/" ;;
-    *)                  check "$host · דף הבית של הקמפוס" 200 '<base href="hub/">' -- "$site/" ;;
+    *)                  SHUT=1 check "$host · דף הבית של הקמפוס שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2F' -- "${BROWSER[@]}" "$site/" ;;
   esac
-  check "$host · עמוד הקורס" 200 'id="course"' -- "$site/apollo/"
-  check "$host · פרק לדוגמה (פרק 4)" 200 'id="article"' -- "$site/apollo/04-orbit-types/"
-  check "$host · שער מערכת אפולו" 200 'id="gate"' -- "$site/apollo-system/"
-  check "$host · לוח הזמנים" 200 'id="sched"' -- "$site/apollo-system/schedule/"
-  check "$host · מערכת המפקדים" 200 'id="app"' -- "$site/apollo-system/staff/"
-  check "$host · החשבון שלי" 200 'id="app"' -- "$site/account/"
-  check "$host · לוח הבקרה" 200 'admin.js' -- "$site/admin/"
-  check "$host · חבילות הקורס בקמפוס" 200 '"id": "apollo"' -- "$site/hub/packs/apollo/domain.json"
-  check "$host · ה-API של לוח הזמנים" 200 '"ok":true' -- "$site/api/apollo-schedule/"
-  # the site is not meant to be found by search engines: the header must stay
-  got="$(ask "$site/apollo/")"
-  if grep -qi '^x-robots-tag:.*noindex' "$tmp/head"; then passed=$((passed + 1)); echo "  ✓ $host · הכותרת שמרחיקה מנועי חיפוש"
-  else failures+=("$host · הכותרת X-Robots-Tag: noindex חסרה"); echo "  ✗ $host · הכותרת X-Robots-Tag: noindex חסרה"; fi
+  SHUT=1 check "$host · עמוד הקורס שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2Fapollo%2F' -- "${BROWSER[@]}" "$site/apollo/"
+  SHUT=1 check "$host · פרק לדוגמה (פרק 4) שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2Fapollo%2F04-orbit-types%2F' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
+  check "$host · מבקר שפותח פרק רואה את עמוד הכניסה" 200 'id="app"' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
+  SHUT=1 check "$host · פרק, כשמבקשים אותו כקובץ" 401 'sign_in' -- "$site/apollo/04-orbit-types/"
+  SHUT=1 check "$host · חבילות הקורס בקמפוס" 401 'sign_in' -- "$site/hub/packs/apollo/domain.json"
+  SHUT=1 check "$host · מבחן חלק" 401 'sign_in' -- "$site/apollo/exam-p1/"
+  SHUT=1 check "$host · סרטון" 401 'sign_in' -- -H 'Range: bytes=0-99' "$site/apollo/videos/opening-he.mp4"
+  SHUT=1 check "$host · נתוני הנושאים של ריקי" 401 'sign_in' -- "$site/apollo/riki/data.json"
 done
+
+# Until 14.12.2026 GitHub Pages held a full public copy of the site. It now holds one page that points here
+# (.github/workflows/pages.yml). If the copy ever comes back, the materials are open to everyone again.
+if [ -n "$OLD_COPY" ]; then
+  echo "העותק הישן ב-GitHub Pages"
+  SHUT=1 check "העותק הישן לא מגיש את חבילות הקורס" 404 '' -- "$OLD_COPY/hub/packs/apollo/domain.json"
+  SHUT=1 check "העותק הישן לא מגיש פרקים" 404 '' -- "$OLD_COPY/apollo/04-orbit-types/"
+fi
 
 echo "כניסה ובסיס נתונים"
 check "שירות ההתחברות עונה" 200 'GoTrue' -- -H "apikey: $KEY" "$BACKEND/auth/v1/health"

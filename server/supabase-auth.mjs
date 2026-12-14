@@ -1,4 +1,6 @@
-/* Who is asking: checks a sign-in with Google (a Supabase access token) and that the account belongs to the in-person course.
+/* Who is asking: checks a sign-in with Google (a Supabase access token), and then either that the account belongs to the
+   in-person course (checkMember: the schedule) or only that it is a registered, active account (checkAccount: the
+   learning materials, see server/gate.mjs).
 
    1. The token's signature is checked against the Supabase project's public keys (JWKS), together with its issuer,
       audience, role and expiry. Only asymmetric keys are accepted (ES256 / RS256), never "none" or a shared secret.
@@ -132,5 +134,61 @@ export async function checkMember(authorization, env = {}) {
   return result;
 }
 
+/* The check for the learning materials (server/gate.mjs): a registered, active account, whether or not it belongs to the
+   in-person course. Takes the bare token. Never throws for an answer about the person:
+   { ok: true, sub, exp } or { ok: false, reason: 'signin' | 'bad_token' | 'expired' | 'register' | 'blocked' }.
+   Throws only when the sign-in service itself fails and nothing is known about this token.
+
+   A "yes" is kept for five minutes, so a page with its pictures and videos costs one question to the database, and a
+   blocked account loses access within five minutes. "Not registered yet" is never kept: the moment the registration
+   form is saved the materials open. If the database cannot be reached, a "yes" given earlier to the same token still
+   counts until that token expires (an hour at most), so a short outage does not close the course on someone reading. */
+const ACCOUNT_TTL_MS = 5 * 60000;
+const BLOCKED_TTL_MS = 60000;
+const accounts = new Map();   // sha256(token) -> { until, result, exp }
+const asking = new Map();     // sha256(token) -> the question in flight, so a page's parallel requests ask once
+
+export async function checkAccount(token, env = {}) {
+  token = String(token || '').trim();
+  if (!token) return { ok: false, reason: 'signin' };
+  const be = backendFrom(env);
+  const id = createHash('sha256').update(be.url + '|' + token).digest('base64url');
+  const now = Date.now();
+  const hit = accounts.get(id);
+  if (hit && hit.until > now) return hit.result;
+  if (asking.has(id)) return asking.get(id);
+
+  const job = (async () => {
+    let who;
+    try { who = await verifyToken(token, be); }
+    catch (e) {
+      if (e.code === 'bad_token' || e.code === 'expired') return { ok: false, reason: e.code };
+      if (hit && hit.result.ok && hit.exp * 1000 > Date.now()) return hit.result;
+      throw e;
+    }
+    let access;
+    try { access = await accessOf(token, be, String(env.APOLLO_COURSE_ID || 'apollo')); }
+    catch (e) {
+      if (e.code === 'expired') return { ok: false, reason: 'expired' };
+      if (hit && hit.result.ok && hit.exp * 1000 > Date.now()) return hit.result;
+      throw e;
+    }
+    const status = access && access.status;
+    let result, ttl = 0;
+    if (status === 'active') { result = { ok: true, sub: who.sub, exp: who.exp }; ttl = ACCOUNT_TTL_MS; }
+    else if (status === 'blocked') { result = { ok: false, reason: 'blocked' }; ttl = BLOCKED_TTL_MS; }
+    else result = { ok: false, reason: 'register' };
+
+    const t = Date.now();
+    if (accounts.size > 2000) for (const [k, v] of accounts) if (v.exp * 1000 <= t) accounts.delete(k);
+    if (accounts.size > 2000) accounts.clear();
+    if (ttl) accounts.set(id, { until: Math.min(t + ttl, who.exp * 1000), result, exp: who.exp });
+    else accounts.delete(id);
+    return result;
+  })().finally(() => { asking.delete(id); });
+  asking.set(id, job);
+  return job;
+}
+
 /* For tests only. */
-export function _resetAuthCache() { seen.clear(); jwks.url = ''; jwks.keys = new Map(); jwks.at = 0; jwks.pending = null; }
+export function _resetAuthCache() { seen.clear(); accounts.clear(); asking.clear(); jwks.url = ''; jwks.keys = new Map(); jwks.at = 0; jwks.pending = null; }

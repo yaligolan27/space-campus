@@ -1,9 +1,12 @@
-name: פרסום האתר ל-GitHub Pages
+name: עמוד "האתר עבר" ב-GitHub Pages
 
-# כל מיזוג ל-main בונה את האתר מחדש ומעלה אותו.
+# עד 14.12.2026 התפרסם כאן עותק מלא של האתר. מאז שחומרי הלימוד נפתחים רק לחשבון רשום (docs/access.md) העותק הזה
+# נסגר: GitHub Pages מגיש קבצים כמו שהם ואין לו דרך לשאול מי מחובר. במקומו מתפרסם עמוד אחד שמפנה לאתר, גם
+# כתשובה לכל קישור ישן (404.html). לא להחזיר לכאן את dist: זה יפתח מחדש את כל חומרי הלימוד לכל אחד.
 on:
   push:
     branches: [main]
+    paths: ["hosting/pages-moved.html", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,15 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: בניית האתר
-        run: bash tools/build_web.sh
+      - name: עמוד ההפניה (ושום קובץ אחר)
+        run: |
+          mkdir pages
+          cp hosting/pages-moved.html pages/index.html
+          cp hosting/pages-moved.html pages/404.html
+          printf 'User-agent: *\nDisallow: /\n' > pages/robots.txt
+          test "$(find pages -type f | wc -l)" = 3
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: pages
 
   deploy:
     needs: build

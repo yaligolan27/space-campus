@@ -23,6 +23,57 @@
   var CAME_BACK = returning();
   function wanted() { return !!(REF && (lsGet(TOKEN_KEY) || returning())); }
 
+  /* ---------- the door of the learning materials (server/gate.mjs) ----------
+     The server opens the course pages only to a signed-in, registered account, and a server reads cookies, not this
+     browser's storage. So the access token of the sign-in is copied into the cookie `campus_at`, for exactly as long as
+     the token itself is valid (an hour), and renewed five minutes before it runs out while a page is open. Signing out
+     removes it. The cookie adds nothing a script on this site could not already read, and it is sent only to this site.
+     A visitor who never signed in gets no cookie and no network call. */
+  var DOOR = 'campus_at', PIECE = 3600, doorTimer = null, renewedAt = 0;
+  function stored() { try { var t = JSON.parse(lsGet(TOKEN_KEY) || 'null'); return t && t.access_token ? t : null; } catch (e) { return null; } }
+  function bake(name, value, seconds) {
+    document.cookie = name + '=' + value + '; Path=/; Max-Age=' + Math.max(0, Math.floor(seconds)) + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+  }
+  function doorCookie(token, expiresAt) {
+    var left = token ? (expiresAt || 0) - Date.now() / 1000 : 0, i, piece;
+    try {
+      if (!token || left <= 0) { if (document.cookie.indexOf(DOOR) < 0) return; token = ''; left = 0; }
+      /* one cookie holds about 4,000 characters; a longer token travels in pieces campus_at_0, campus_at_1, ... */
+      bake(DOOR, token.length <= PIECE ? token : '', token.length <= PIECE ? left : 0);
+      for (i = 0; i < 4; i++) { piece = token.length > PIECE ? token.slice(i * PIECE, (i + 1) * PIECE) : ''; bake(DOOR + '_' + i, piece, piece ? left : 0); }
+    } catch (e) { /* cookies are off: the door stays closed and the account page says so */ }
+  }
+  function keepDoor(s) {
+    s = s || stored();
+    clearTimeout(doorTimer);
+    if (!s) return doorCookie('', 0);
+    var left = (s.expires_at || 0) - Date.now() / 1000;
+    doorCookie(s.access_token, s.expires_at);
+    if (left > 360) doorTimer = setTimeout(renewDoor, Math.min((left - 300) * 1000, 2147000000));
+    else renewDoor();
+  }
+  function renewDoor() {
+    if (Date.now() - renewedAt < 60000) return;            /* never in a loop, whatever the server answers */
+    var now = stored();
+    if (now && (now.expires_at || 0) - Date.now() / 1000 > 360) return keepDoor(now);     /* another tab renewed it meanwhile */
+    renewedAt = Date.now();
+    client().then(function (c) {
+      return c.auth.getSession().then(function (r) {                 /* the library renews a token that already ran out by itself */
+        var s = r && r.data && r.data.session;
+        if (s && (s.expires_at || 0) - Date.now() / 1000 <= 360) return c.auth.refreshSession();
+        if (s) keepDoor(s);
+      });
+    }).catch(function () { /* offline: the next page or the next look at this tab tries again */ });
+  }
+  /* For a page that is about to send the person to a closed page: resolves true once the cookie holds the current sign-in. */
+  function door() {
+    return session().then(function (s) { if (s) keepDoor(s); return !!s && document.cookie.indexOf(DOOR) >= 0; });
+  }
+  if (REF) {
+    if (lsGet(TOKEN_KEY)) keepDoor(); else doorCookie('', 0);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && lsGet(TOKEN_KEY)) keepDoor(); });
+  }
+
   function client() {
     if (ready) return ready;
     ready = new Promise(function (res, rej) {
@@ -34,6 +85,8 @@
     }).then(function () {
       sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
       watchErrors(sb);
+      /* signed in, renewed, signed out (here or in another tab): the door's cookie follows. Only cookies and a timer here, no calls. */
+      sb.auth.onAuthStateChange(function (ev, s2) { if (ev === 'SIGNED_OUT' || !s2) { clearTimeout(doorTimer); doorCookie('', 0); } else keepDoor(s2); });
       return sb;
     });
     ready.catch(function () { ready = null; });
@@ -97,6 +150,7 @@
     var flush = window.CampusSync && window.CampusSync.flush ? window.CampusSync.flush().catch(function () {}) : Promise.resolve();
     return flush.then(function () {
       lsSet(HINT_KEY, null); meP = null;
+      clearTimeout(doorTimer); doorCookie('', 0);
       lsSet('apollo:schedule:seen:calendar:staff', null);   /* what the schedule page remembers of the staff-only layer */
       return client();
     })
@@ -206,7 +260,7 @@
 
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
-    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut,
+    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, door: door,
     rpc: rpc, table: table, me: me, hint: hint, googleReady: googleReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON
   };
 
