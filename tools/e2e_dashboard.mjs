@@ -151,7 +151,7 @@ try {
   ok(/כל הלומדים המחוברים בקורס.*: 9\./.test(await view(pa)), 'course, all learners: 9 people (8 trainees and 1 who studies without a cohort; someone who never opened the course is not counted)');
   ok((await pa.locator('.card.part').count()) === 4, 'course: a tile for each of the 4 parts');
   ok((await part1(pa)) === '74', 'course, all learners: average of the part-1 exam is 74, got ' + (await part1(pa)));
-  ok(/8 נבחנו/.test(await pa.locator('.card.part').first().innerText()), 'course, all learners: 8 took the part-1 exam');
+  ok(/8 ניסו/.test(await pa.locator('.card.part').first().innerText()), 'course, all learners: 8 took the part-1 exam');
   const q = pa.locator('.q-cell').first();
   ok(/לוויין מקיף את כדור הארץ/.test(await q.innerText()), 'course: a hard question shows its wording, not its id');
   ok(/01-orbital-mechanics\/index\.html#t1-s3$/.test(await q.locator('a').getAttribute('href')), 'course: the question links to its place in the chapter');
@@ -246,7 +246,7 @@ try {
   ok((await tabs(pc)).join() === 'קורס', 'commander: the course screen only');
   ok(/מוצגים רק 4 החניכים שהוצמדו אליך/.test(await view(pc)), 'commander: only the 4 trainees assigned to them');
   ok((await part1(pc)) === '75', 'commander: average of the part-1 exam of own trainees is 75, got ' + (await part1(pc)));
-  ok(/4 נבחנו/.test(await pc.locator('.card.part').first().innerText()), 'commander: 4 took the part-1 exam');
+  ok(/4 ניסו/.test(await pc.locator('.card.part').first().innerText()), 'commander: 4 took the part-1 exam');
   ok(/33%/.test(await pc.locator('tr', { has: pc.locator('.q-cell') }).first().innerText()), 'commander: the hard question counts own trainees only (1 of 3)');
   const body = await pc.locator('body').innerText();
   ok(!/איתי אזולאי|טל שפירא|גיל רוזן/.test(body), 'commander: no name of another commander\'s trainee on the page');
