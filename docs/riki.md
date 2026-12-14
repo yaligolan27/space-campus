@@ -87,7 +87,16 @@
 
 השירות יושב בפרויקט `campus-backend` (`nnwacphiiwauzytzhsgw`), בכתובת `https://nnwacphiiwauzytzhsgw.supabase.co/functions/v1/riki`.
 
-פריסה מחדש אחרי שינוי בקוד השירות: `supabase functions deploy riki --no-verify-jwt`, או דרך Supabase MCP עם שלושת הקבצים `index.ts`, `logic.ts` ו-`auth.ts` ו-verify_jwt=false. מאז 14 בדצמבר 2026 הקוד המלא פרוס בשרת עצמו. הפריסה הראשונה (9 בדצמבר) הייתה קובץ של שורה אחת שמשך את הקוד מ-GitHub בזמן ריצה; היא הוחלפה, כי היא הייתה תלויה בכך שהריפו ציבורי.
+### פריסה
+
+מה שרץ בענן (גרסה 3, 14 בדצמבר 2026) הוא הקוד של `main` בדיוק כפי שמוזג ב-PR 53 (commit `0abf6b8`): קובץ הכניסה שנפרס הוא שורת `import` אחת שמצביעה על הקובץ `index.ts` באותו commit, והפלטפורמה אורזת בזמן הפריסה את כל הקוד (שלושת הקבצים והספריות) לחבילה אחת. בזמן ריצה שום דבר לא יורד מ-GitHub, ולכן השירות ממשיך לעבוד גם אם הריפו יהפוך לפרטי. הדרך הזאת נבחרה כי היא מבטיחה שרץ בדיוק הקוד שנבדק, אות באות.
+
+פריסה של גרסה חדשה, אחרי מיזוג ל-`main`:
+
+- **כל עוד הריפו ציבורי**: דרך Supabase MCP, קובץ `index.ts` של שורה אחת עם ה-commit החדש, ו-verify_jwt=false.
+- **אחרי שהריפו פרטי** (הכתובת של GitHub כבר לא נגישה בזמן הפריסה): `supabase functions deploy riki --no-verify-jwt` מתוך הריפו, או דרך Supabase MCP עם שלושת הקבצים `index.ts`, `logic.ts` ו-`auth.ts`.
+
+אחרי כל פריסה בודקים מבחוץ שפנייה בלי כניסה נדחית: `curl -X POST https://nnwacphiiwauzytzhsgw.supabase.co/functions/v1/riki -d '{}'` צריך להחזיר 401 ו-`{"error":"sign_in"}`.
 
 ### סודות והגדרות
 

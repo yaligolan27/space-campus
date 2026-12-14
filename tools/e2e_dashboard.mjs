@@ -175,7 +175,14 @@ try {
 
   await pa.goto(WEB + '/admin/#health');
   await pa.locator('.chk').first().waitFor();
-  ok((await pa.locator('.chk').count()) === 6, 'health: six checks');
+  ok((await pa.locator('.chk').count()) === 8, 'health: eight checks');
+  const chkOf = (title) => pa.locator('.chk', { hasText: title });
+  // the local database has a fresh first copy but no nightly job (plain Postgres has no pg_cron), and the dashboard must say so
+  ok(/\bwarn\b/.test(await chkOf('גיבוי יומי בבסיס הנתונים').getAttribute('class')) && /המשימה הלילית שלוקחת את הבא לא פעילה/.test(await chkOf('גיבוי יומי בבסיס הנתונים').innerText()),
+    'health: a copy exists but the nightly job is not scheduled, and the row warns about it');
+  ok(/הגיבוי היומי לא מתוזמן/.test(await pa.locator('.status').innerText()), 'health: and the status bar at the top names it');
+  ok(/\bna\b/.test(await chkOf('גיבוי מחוץ ל-Supabase').getAttribute('class')) && /עוד לא הוגדר/.test(await chkOf('גיבוי מחוץ ל-Supabase').innerText()),
+    'health: the backup outside Supabase is shown as not set up yet, not as fine');
   ok(/התקדמות של 9 לומדים שמורה/.test(await view(pa)), 'health: progress of 9 learners is kept in their accounts');
   ok(/e2e: made-up fault from the seed/.test(await view(pa)), 'health: a fault reported from the site is listed');
   await fits(pa, 'health, 1280');
@@ -324,6 +331,14 @@ try {
     ok((await tabs(pd)).join() === want, 'demo' + role + ': ' + want);
     ok(await pd.locator('#demo-banner').isVisible(), 'demo' + role + ': marked as made-up data');
   }
+  await pd.goto(WEB + '/admin/?demo#health');
+  await pd.locator('.chk').first().waitFor();
+  const demoChk = (title) => pd.locator('.chk', { hasText: title });
+  ok(/\bok\b/.test(await demoChk('גיבוי יומי בבסיס הנתונים').getAttribute('class')) && /העותק האחרון נלקח לפני 7 שעות · 17 עותקים שמורים/.test(await demoChk('גיבוי יומי בבסיס הנתונים').innerText()),
+    'demo health: a fresh nightly copy is shown as fine, with its age and how many copies are kept');
+  ok(/\bok\b/.test(await demoChk('גיבוי מחוץ ל-Supabase').getAttribute('class')) && /קובץ מוצפן אחרון נשמר/.test(await demoChk('גיבוי מחוץ ל-Supabase').innerText()),
+    'demo health: the backup outside Supabase is shown with the time of the last file');
+  await shot(pd, 'dash-11-demo-health');
   ok(!D.calls.length, 'demo: nothing is asked from the backend');
   await D.context.close();
   await A.context.close();

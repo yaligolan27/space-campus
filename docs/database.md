@@ -37,6 +37,10 @@
 
 ב-Settings → Secrets and variables → Actions של הריפו, מוסיפים סוד בשם `SUPABASE_DB_URL` עם כתובת החיבור של בסיס הנתונים (ב-Supabase: Connect → Session pooler). בלי הסוד, הפעולה פשוט מדלגת.
 
+## גיבוי
+
+כל לילה, ולפני כל מיגרציה חדשה, נלקח עותק של כל הטבלאות לסכמה `campus_backup` (לא חשופה ב-API). איך בודקים שהוא רץ, איך מחזירים ממנו חשבון שנמחק, ואיך מפעילים את הגיבוי המוצפן שמחוץ ל-Supabase: [backup.md](backup.md).
+
 ## חשיפת הסכמה ל-API
 
 כדי שהאפליקציה תגיע לטבלאות דרך ספריית Supabase, צריך להוסיף את `campus` ל-Exposed schemas (בלוח הבקרה: Project Settings → Data API). בקוד: `supabase.schema('campus').from('review_log')`.

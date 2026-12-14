@@ -1,42 +1,85 @@
-name: גיבוי שבועי של בסיס הנתונים
+name: גיבוי יומי מחוץ ל-Supabase
 
-# התוכנית החינמית של Supabase לא מגבה. כאן נשמר כל שבוע עותק של נתוני הקמפוס (סכמת campus)
-# ורשימת המשתמשים, כקובץ מצורף לריצה (נשמר 90 יום, גלוי רק למי שיש לו גישה לריפו).
+# העותקים היומיים שבתוך בסיס הנתונים (campus_backup) מגינים ממחיקה בטעות ומבאג, אבל לא מאובדן של הפרויקט כולו.
+# כאן נשמר כל לילה קובץ מוצפן אחד מחוץ ל-Supabase, כקובץ מצורף לריצה (נשמר 30 יום). הסבר מלא: docs/backup.md.
+#
+# שלושה תנאים, וכולם נבדקים בכל ריצה. כשאחד חסר, הריצה מדלגת ולא מעלה דבר:
+#   1. הריפו פרטי. בריפו ציבורי כל משתמש GitHub יכול להוריד קבצים שמצורפים לריצות, ולכן שם אין גיבוי בכלל.
+#   2. הסוד SUPABASE_DB_URL: כתובת החיבור לבסיס הנתונים (ב-Supabase: Connect, Session pooler).
+#   3. הסוד BACKUP_PASSPHRASE: סיסמת ההצפנה, לפחות 20 תווים אקראיים. בלי סיסמה לא נוצר קובץ.
+#      את הסיסמה שומרים גם במקום נפרד מ-GitHub (מנהל סיסמאות). בלי הסיסמה אי אפשר לפתוח את הגיבוי.
 on:
   schedule:
-    - cron: "0 1 * * 0"   # כל יום ראשון ב-03:00 שעון ישראל (חורף)
+    - cron: "40 0 * * *"   # כל לילה ב-00:40 UTC, אחרי העותק היומי שבתוך בסיס הנתונים (00:15)
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
 
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: בדיקה שהסוד הוגדר
+      - name: בדיקת התנאים (ריפו פרטי ושני הסודות)
+        id: gate
         env:
+          GH_TOKEN: ${{ github.token }}
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "::warning::הסוד SUPABASE_DB_URL עוד לא הוגדר, אין גיבוי."
-            echo "SKIP=1" >> "$GITHUB_ENV"
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility 2>/dev/null || echo unknown)
+          if [ "$visibility" != "private" ]; then
+            echo "::warning::הריפו אינו פרטי ($visibility), ולכן לא נוצר גיבוי חיצוני: קובץ מצורף בריפו ציבורי פתוח להורדה."
+            exit 0
           fi
-      - name: יצירת הגיבוי
-        if: env.SKIP != '1'
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::warning::הסוד SUPABASE_DB_URL עוד לא הוגדר, אין גיבוי חיצוני."
+            exit 0
+          fi
+          if [ "${#BACKUP_PASSPHRASE}" -lt 20 ]; then
+            echo "::warning::הסוד BACKUP_PASSPHRASE חסר או קצר מ-20 תווים, אין גיבוי חיצוני. קובץ לא מוצפן לא נוצר."
+            exit 0
+          fi
+          echo "go=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == '1'
+      # הכלים רצים מתוך התמונה של Postgres 17, כדי שגרסת pg_dump תתאים לגרסת בסיס הנתונים בענן.
+      - name: יצירת הגיבוי המוצפן
+        if: steps.gate.outputs.go == '1'
+        id: backup
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          mkdir backup
-          docker run --rm -e SUPABASE_DB_URL -v "$PWD/backup:/backup" postgres:17 bash -c '
+          mkdir -p backup
+          docker run --rm --network host -e SUPABASE_DB_URL -e BACKUP_PASSPHRASE -v "$PWD:/repo" -w /repo postgres:17 bash -c '
             set -euo pipefail
-            pg_dump "$SUPABASE_DB_URL" --schema=campus --no-owner --no-privileges --format=custom --file=/backup/campus.dump
-            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "\copy (select id, email, created_at, last_sign_in_at from auth.users order by created_at) to /backup/users.csv csv header"
-            chmod -R a+r /backup'
-          ls -la backup
-          test -s backup/campus.dump
-      - name: שמירת הגיבוי
-        if: env.SKIP != '1'
+            command -v gpg >/dev/null || { apt-get update -qq && apt-get install -y -qq gnupg >/dev/null; }
+            scripts/db-backup.sh backup
+            chmod -R a+rX backup'
+          file=$(ls backup/campus-backup-*.tar.gpg)
+          echo "bytes=$(stat -c %s "$file")" >> "$GITHUB_OUTPUT"
+      - name: שמירת הקובץ המוצפן
+        if: steps.gate.outputs.go == '1'
         uses: actions/upload-artifact@v4
         with:
           name: campus-backup-${{ github.run_id }}
-          path: backup/
-          retention-days: 90
+          path: backup/campus-backup-*.tar.gpg
+          retention-days: 30
+          compression-level: 0
           if-no-files-found: error
+      # רק אחרי שהקובץ באמת נשמר: לוח הבקרה מציג מתי היה הגיבוי החיצוני האחרון.
+      - name: רישום בלוח הבקרה שהגיבוי החיצוני הצליח
+        if: steps.gate.outputs.go == '1'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BYTES: ${{ steps.backup.outputs.bytes }}
+        run: |
+          docker run --rm --network host -e SUPABASE_DB_URL postgres:17 \
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -X -o /dev/null \
+            -c "select campus_private.backup_offsite_mark(${BYTES:-0}, 'github run $GITHUB_RUN_ID')"

@@ -290,6 +290,18 @@
     if (c.passed_without_date > 0) out.push(['warn', 'נושאים שעברו בוחן בלי תאריך', n(c.passed_without_date) + ' שורות. בלי תאריך, שעון החזרות של הנושא לא מתחיל.']);
     return out;
   }
+  // גיבוי: עותק יומי בתוך בסיס הנתונים (אמור להיות טרי מ-36 שעות), וגיבוי מוצפן מחוץ ל-Supabase (אם הוגדר).
+  var OFFSITE_STALE = 3 * 86400000;
+  function backupIssues(B) {
+    var out = [];
+    if (!B) return out;
+    if (!B.last_at) out.push(['bad', 'אין גיבוי של בסיס הנתונים', 'עוד לא נלקח אף עותק. מחיקה בטעות לא תהיה ניתנת להחזרה.']);
+    else if (!B.fresh) out.push(['bad', 'הגיבוי היומי לא רץ', 'העותק האחרון נלקח ' + ago(B.last_at) + '. אמור להילקח עותק כל לילה.']);
+    else if (B.last_run && B.last_run.status === 'failed') out.push(['warn', 'הגיבוי הלילי האחרון נכשל', 'העותק האחרון שהצליח נלקח ' + ago(B.last_at) + '.']);
+    else if (!B.scheduled) out.push(['warn', 'הגיבוי היומי לא מתוזמן', 'יש עותק טרי, אבל המשימה הלילית שלוקחת את הבא לא פעילה.']);
+    if (B.offsite_last_at && Date.now() - new Date(B.offsite_last_at).getTime() > OFFSITE_STALE) out.push(['warn', 'הגיבוי שמחוץ ל-Supabase הפסיק לרוץ', 'הקובץ האחרון נשמר ' + ago(B.offsite_last_at) + '. אמור להישמר קובץ כל לילה.']);
+    return out;
+  }
   function evalHealth(data) {
     var H = data.health, P = data.ping || {}, issues = [];
     function push(tone, title, text) { issues.push({ tone: tone, title: title, text: text }); }
@@ -304,6 +316,7 @@
     if (conn && conn.max && conn.total / conn.max > 0.8) push('warn', 'כמעט כל החיבורים תפוסים', n(conn.total) + ' מתוך ' + n(conn.max) + ' חיבורים לבסיס הנתונים.');
     if (conn && conn.waiting_on_lock > 0) push('warn', 'שאילתות ממתינות לנעילה', plural(conn.waiting_on_lock, 'שאילתה אחת תקועה', 'שאילתות תקועות') + ' כרגע.');
     consistencyIssues(H.checks || {}).forEach(function (i) { push(i[0], i[1], i[2]); });
+    backupIssues(data.backup).forEach(function (i) { push(i[0], i[1], i[2]); });
     return { level: issues.some(function (i) { return i.tone === 'bad'; }) ? 'bad' : issues.length ? 'warn' : 'ok', issues: issues };
   }
   // התובנות של מסך הסקירה (מנהל). M: המודל של כל הלומדים.
@@ -487,6 +500,8 @@
     if (!H) return [statusBar(health)];
     var e = H.errors, db = H.database, conn = H.connections, ref = CFG.ref || (A && A.ref);
     var cons = consistencyIssues(H.checks || {});
+    var B = data.backup, bi = backupIssues(B).filter(function (i) { return !/מחוץ/.test(i[1]); })[0];
+    var offStale = B && B.offsite_last_at && Date.now() - new Date(B.offsite_last_at).getTime() > OFFSITE_STALE;
     var share = db ? db.size_bytes / DB_LIMIT : 0;
     var checks = [
       check(P.rpc_ms === undefined ? 'na' : P.rpc_ms > 3000 ? 'warn' : 'ok', 'בסיס הנתונים עונה', 'זמן התשובה לבקשה של הלוח הזה', P.rpc_ms === undefined ? '–' : ltr(n(P.rpc_ms) + ' ms')),
@@ -495,7 +510,14 @@
       check(cons.some(function (i) { return i[0] === 'bad'; }) ? 'bad' : cons.length ? 'warn' : !t.synced_users ? 'na' : 'ok', 'סנכרון ההתקדמות לחשבונות',
         cons.length ? cons.map(function (i) { return i[1]; }).join(' · ') : t.synced_users ? 'התקדמות של ' + plural(t.synced_users, 'לומד אחד', 'לומדים') + ' שמורה · עדכון אחרון ' + ago(t.last_sync) : 'עוד אין התקדמות שמורה מלומדים', t.synced_users ? n(t.synced_users) : '–'),
       check(!db ? 'na' : share > 0.85 ? 'bad' : share > 0.7 ? 'warn' : 'ok', 'מקום בבסיס הנתונים', db ? bytes(db.size_bytes) + ' מתוך ' + ltr('500 MB') + ' בתוכנית החינמית' : 'לא זמין', db ? pct(share) : '–'),
-      check(!conn ? 'na' : conn.total / conn.max > 0.8 || conn.waiting_on_lock > 0 ? 'warn' : 'ok', 'חיבורים לבסיס הנתונים', conn ? (conn.waiting_on_lock > 0 ? n(conn.waiting_on_lock) + ' ממתינים לנעילה' : 'אין שאילתות תקועות') : 'לא זמין', conn ? ltr(n(conn.total) + ' / ' + n(conn.max)) : '–')
+      check(!conn ? 'na' : conn.total / conn.max > 0.8 || conn.waiting_on_lock > 0 ? 'warn' : 'ok', 'חיבורים לבסיס הנתונים', conn ? (conn.waiting_on_lock > 0 ? n(conn.waiting_on_lock) + ' ממתינים לנעילה' : 'אין שאילתות תקועות') : 'לא זמין', conn ? ltr(n(conn.total) + ' / ' + n(conn.max)) : '–'),
+      check(!B ? 'na' : bi ? bi[0] : 'ok', 'גיבוי יומי בבסיס הנתונים',
+        !B ? 'לא זמין' : bi ? bi[2] : 'העותק האחרון נלקח ' + ago(B.last_at) + ' · ' + plural(B.count, 'עותק אחד שמור', 'עותקים שמורים'),
+        B && B.last_at ? bytes(B.stored_bytes) : '–'),
+      check(!B || !B.offsite_last_at ? 'na' : offStale ? 'warn' : 'ok', 'גיבוי מחוץ ל-Supabase',
+        !B ? 'לא זמין' : !B.offsite_last_at ? 'עוד לא הוגדר. בלעדיו, אם הפרויקט ב-Supabase יאבד כולו, אין ממה לשחזר.'
+          : 'קובץ מוצפן אחרון נשמר ' + ago(B.offsite_last_at),
+        B && B.offsite_last_at ? n(B.offsite_count) : '–')
     ];
     var hasErr = e.daily && e.daily.some(function (r) { return r.errors; });
     function detailOf(g) {
@@ -707,8 +729,10 @@
     var health = DEMO ? Promise.resolve(state.demo.health) : A.rpc('admin_health').catch(function () { return null; });
     var auth = DEMO ? Promise.resolve({ v: { ok: state.demo.ping.auth_ok }, ms: state.demo.ping.auth_ms })
       : timed(fetch(CFG.url + '/auth/v1/health', { headers: { apikey: CFG.key } }).then(function (r) { return { ok: r.ok }; }).catch(function () { return { ok: false }; }));
-    return Promise.all([dash, health, auth, statsCall('all'), state.scope === 'all' ? null : scopedStats(), structure]).then(function (res) {
-      return { dashboard: res[0].v, health: res[1], ping: { rpc_ms: res[0].ms, auth_ms: res[2].ms, auth_ok: res[2].v.ok }, all: res[3], stats: state.scope === 'all' ? res[3] : res[4], structure: res[5] };
+    // מצב הגיבוי (campus.admin_backup_status). null = אין תשובה, ואז הבדיקה מוצגת כ"לא זמין" ולא כתקלה.
+    var backup = DEMO ? Promise.resolve(state.demo.backup) : A.rpc('admin_backup_status').catch(function () { return null; });
+    return Promise.all([dash, health, auth, statsCall('all'), state.scope === 'all' ? null : scopedStats(), structure, backup]).then(function (res) {
+      return { dashboard: res[0].v, health: res[1], backup: res[6] || null, ping: { rpc_ms: res[0].ms, auth_ms: res[2].ms, auth_ok: res[2].v.ok }, all: res[3], stats: state.scope === 'all' ? res[3] : res[4], structure: res[5] };
     });
   }
   function load() {
