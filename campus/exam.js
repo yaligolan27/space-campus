@@ -1,4 +1,4 @@
-/* Part exam page: a timed, graded exam for one part of a course. The questions are sampled from the exam pools of the part's
+/* Part exam page: a timed practice exam for one part of a course (practice: the result is not an official course grade). The questions are sampled from the exam pools of the part's
    chapters, the same number from every chapter and spread over its topics, so every attempt is a different exam.
    The result is stored under campus:<exam id>:exam as { score, best, passed, day } with score and best between 0 and 1:
    the same shape the chapter exam writes, so the course page and the commander dashboard read both the same way. */
@@ -10,6 +10,7 @@
   var root = document.getElementById('exam'), KEY = 'campus:' + X.id + ':exam', pass = X.pass || 0.7;
   var ready = D.chapters.filter(function (c) { return c.built && c.pool.length; });
   var poolSize = ready.reduce(function (a, c) { return a + c.pool.length; }, 0), count = Math.min(X.count, poolSize);
+  var NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';         /* the same line the chapter engine shows under every quiz and exam */
   function pct(x) { return Math.round(x * 100); }
   function chLabel(c) { return 'פרק ' + c.n + ' · ' + c.title; }
 
@@ -37,28 +38,28 @@
 
   function home() {
     var last = raw.get(KEY, null);
-    head('מבחן בזמן מוגבל ועם ציון, על כל הפרקים של החלק.');
+    head('מבחן תרגול בזמן מוגבל, על כל הפרקים של החלק.');
     var box = el('section', { class: 'exam part-exam' });
     if (!ready.length) {
-      box.appendChild(el('p', {}, 'המבחן ייפתח כשהפרקים של החלק יעלו.'));
+      box.appendChild(el('p', {}, 'מבחן התרגול ייפתח כשהפרקים של החלק יעלו.'));
       box.appendChild(el('a', { class: 'btn ghost', href: '../index.html#exam-' + D.part.id }, 'חזרה למפת הקורס'));
       root.appendChild(box); return;
     }
     box.appendChild(el('div', { class: 'exam-facts' }, [
       el('div', {}, [el('b', {}, String(count)), el('span', {}, 'שאלות')]),
       el('div', {}, [el('b', {}, String(X.minutes)), el('span', {}, 'דקות')]),
-      el('div', {}, [el('b', {}, String(pct(pass))), el('span', {}, 'ציון עובר')])
+      el('div', {}, [el('b', {}, String(pct(pass))), el('span', {}, 'כדי לעבור')])
     ]));
-    box.appendChild(el('p', {}, 'השאלות נדגמות מכל פרקי החלק, אותו מספר מכל פרק, ומתחלפות בכל ניסיון. המשוב מוצג רק בסוף: ציון, פירוט לפי פרק, והפניה להסבר של כל שאלה שלא נענתה נכון.'));
+    box.appendChild(el('p', {}, 'השאלות נדגמות מכל פרקי החלק, אותו מספר מכל פרק, ומתחלפות בכל ניסיון. המשוב מוצג רק בסוף: תוצאה, פירוט לפי פרק, והפניה להסבר של כל שאלה שלא נענתה נכון.'));
     var ul = el('ul', { class: 'exam-chapters' });
     D.chapters.forEach(function (c) {
       if (c.built && c.pool.length) ul.appendChild(el('li', {}, el('a', { href: c.href }, chLabel(c))));
-      else ul.appendChild(el('li', { class: 'soon' }, chLabel(c) + ' · ייכנס למבחן כשהפרק יעלה'));
+      else ul.appendChild(el('li', { class: 'soon' }, chLabel(c) + ' · ייכנס למבחן התרגול כשהפרק יעלה'));
     });
     box.appendChild(ul);
-    if (last) box.appendChild(el('p', { class: 'exam-last', html: 'הציון האחרון שלך: <b>' + pct(last.score) + '</b> · הציון הטוב ביותר: <b>' + pct(last.best != null ? last.best : last.score) + '</b>' + (last.passed ? ' <span class="badge pass">עברת</span>' : '') }));
-    box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן חוזר (שאלות אחרות)' : 'התחל מבחן'));
-    box.appendChild(el('p', { class: 'exam-note' }, 'גרסה ראשונה של המבחן. הוא מיועד לתרגול, ואינו מחליף את מבחן הקורס.'));
+    if (last) box.appendChild(el('p', { class: 'exam-last', html: 'התוצאה האחרונה שלך: <b>' + pct(last.score) + '</b> · התוצאה הטובה ביותר: <b>' + pct(last.best != null ? last.best : last.score) + '</b>' + (last.passed ? ' <span class="badge pass">עברת</span>' : '') }));
+    box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן תרגול נוסף (שאלות אחרות)' : 'התחל מבחן תרגול'));
+    box.appendChild(el('p', { class: 'practice-note' }, NOTE));
     root.appendChild(box);
     window.scrollTo(0, 0);
   }
@@ -74,14 +75,14 @@
       g.ids.forEach(function (id) { n++; var c = Campus.renderQuestion(D.questions[id], 'exam', null, 'שאלה ' + n + ' · פרק ' + g.c.n); c._c = g.c; cards.push(c); box.appendChild(c); });
     });
     var warn = el('p', { class: 'exam-warn', 'aria-live': 'polite' });
-    var send = el('button', { class: 'btn', type: 'button' }, 'הגש מבחן');
+    var send = el('button', { class: 'btn', type: 'button' }, 'הגש');
     box.appendChild(warn); box.appendChild(send); root.appendChild(box);
     function answered() { return cards.filter(function (c) { return c._value !== undefined; }).length; }
     function sync() { prog.textContent = 'נענו ' + answered() + ' מתוך ' + cards.length; }
     box.addEventListener('click', function () { setTimeout(sync, 0); }); box.addEventListener('input', sync); sync();
     send.addEventListener('click', function () {
       var miss = cards.length - answered();
-      if (miss && !armed) { armed = true; warn.textContent = (miss === 1 ? 'נשארה שאלה אחת' : 'נשארו ' + miss + ' שאלות') + ' בלי תשובה. לחיצה נוספת תגיש את המבחן כמו שהוא.'; send.textContent = 'הגש בכל זאת'; return; }
+      if (miss && !armed) { armed = true; warn.textContent = (miss === 1 ? 'נשארה שאלה אחת' : 'נשארו ' + miss + ' שאלות') + ' בלי תשובה. לחיצה נוספת תגיש את מבחן התרגול כמו שהוא.'; send.textContent = 'הגש בכל זאת'; return; }
       finish();
     });
     function tick() {
@@ -104,8 +105,9 @@
       h.exam = hl.slice(-12); raw.set(hk, h);                      /* attempt history for the progress page */
       head(null);
       var res = el('section', { class: 'exam part-exam' });
-      res.appendChild(el('div', { class: 'score' }, ['ציון: ' + pct(s) + ' ', el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'לא עברת')]));
-      res.appendChild(el('p', {}, right + ' תשובות נכונות מתוך ' + cards.length + ' · ' + Math.max(1, Math.round(used / 60)) + ' דקות מתוך ' + X.minutes + ' · ציון עובר ' + pct(pass)));
+      res.appendChild(el('div', { class: 'score' }, ['תוצאה: ' + pct(s) + ' ', el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא')]));
+      res.appendChild(el('p', {}, right + ' תשובות נכונות מתוך ' + cards.length + ' · ' + Math.max(1, Math.round(used / 60)) + ' דקות מתוך ' + X.minutes + ' · עוברים מ-' + pct(pass)));
+      res.appendChild(el('p', { class: 'practice-note' }, NOTE));
       var tb = el('table', { class: 'breakdown' }); tb.appendChild(el('tr', {}, [el('th', {}, 'פרק'), el('th', {}, 'נכון')]));
       var weak = [];
       ready.forEach(function (c) { var g = by[c.id]; if (!g) return; if (g.r / g.n < 0.6) weak.push(c); tb.appendChild(el('tr', {}, [el('td', {}, el('a', { href: c.href }, chLabel(c))), el('td', {}, g.r + ' מתוך ' + g.n)])); });
@@ -124,7 +126,7 @@
         });
       }
       res.appendChild(el('div', { class: 'q-row', style: 'margin-top:14px' }, [
-        el('button', { class: 'btn', type: 'button', onclick: run }, 'מבחן חוזר (שאלות אחרות)'),
+        el('button', { class: 'btn', type: 'button', onclick: run }, 'מבחן תרגול נוסף (שאלות אחרות)'),
         el('a', { class: 'btn ghost', href: '../index.html#exam-' + D.part.id }, 'חזרה למפת הקורס')
       ]));
       root.appendChild(res); window.scrollTo(0, 0);

@@ -33,6 +33,10 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('d0000000-0000-0000-0000-000000000003', 'dash-alice@example.com', '{"full_name":"אליס"}'),
   ('d0000000-0000-0000-0000-000000000004', 'dash-eve@example.com', '{}');
 
+-- מפגש יומי שהושלם היום: ממנו נספר הרצף (הכללים ב-learning_test.sql)
+insert into campus.review_sessions (user_id, course_id, kind, day)
+  values ('d0000000-0000-0000-0000-000000000003', 'apollo', 'daily', (now() at time zone 'Asia/Jerusalem')::date);
+
 -- ---------- חניכה: לומדת, מדווחת על תקלה, לא רואה את לוח הבקרה ----------
 select t.login('d0000000-0000-0000-0000-000000000003');
 insert into campus.review_log (client_event_id, course_id, topic_id, item_id, correct, response_ms)

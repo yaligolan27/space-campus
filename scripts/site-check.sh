@@ -44,6 +44,11 @@ fast() {
   for d in courses/apollo/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
   echo "$(ls -d courses/apollo/chapters/*/ | wc -l) פרקים תקינים"
 
+  step "קטלוג הקורסים שבשרת תואם לתוכן"
+  # נושא, שאלה או מבחן שנוספו או נמחקו בתוכן צריכים להגיע גם לשרת: python3 tools/build_catalog.py --migration
+  # (docs/learning-model.md). שינוי של כותרת בלבד הוא אזהרה, לא כישלון.
+  python3 tools/build_catalog.py --check
+
   step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים וריקי"
   node tools/test_gate.mjs | tail -1
   node tools/test_schedule.mjs | tail -1
