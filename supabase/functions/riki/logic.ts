@@ -342,6 +342,15 @@ export function dataUrls(spec: string, course: string): string[] {
     .filter((u) => /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/)[^\s]+$/.test(u));
 }
 
+// שער האתר (server/gate.mjs) פותח את נתוני הנושאים רק לחשבון רשום, ולכן השירות מציג לו את אישור הכניסה של מי שפנה.
+// האישור נשלח רק לשתי הכתובות של האתר עצמו (ולמחשב המקומי, בבדיקות). כתובת נתונים במקום אחר נקראת בלעדיו.
+const OWN_SITE = /^(https:\/\/(space-campus|apollo-course-il)\.vercel\.app|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)\//;
+export function dataHeaders(url: string, token: string): Record<string, string> {
+  const h: Record<string, string> = { accept: 'application/json' };
+  if (token && OWN_SITE.test(url)) h.authorization = 'Bearer ' + token;
+  return h;
+}
+
 // JSON מתוך תשובת המודל (בלוקי text בלבד)
 export function parseJSON(text: string): unknown {
   const t = text.trim();

@@ -24,7 +24,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
 import postgres from 'npm:postgres@3.4.5';
 import {
-  Fail, parseRequest, lookup, originAllowed, corsHeaders, quotaError, parseJSON, costUSD, dataUrls,
+  Fail, parseRequest, lookup, originAllowed, corsHeaders, quotaError, parseJSON, costUSD, dataUrls, dataHeaders,
   rikiSystem, turnMessages, cleanTurn, TURN_SCHEMA,
   quizPrompt, QUIZ_SCHEMA, holesPrompt, HOLES_SCHEMA, gradePrompt, GRADE_SCHEMA,
   verdict, emptyVerdict, type RikiData, type Ctx, type Req,
@@ -111,14 +111,17 @@ async function mustBeAllowed(who: Claims, course: string) {
 }
 
 // ---------------------------------------------------------------- topic data (from the published site)
+// The site serves the topic data only to a signed-in, registered account (server/gate.mjs), so the read carries the
+// sign-in of the person this request is for. It is called only after that person passed the checks above, and the
+// answer is kept for ten minutes for everyone who passes them. A redirect is never followed with a sign-in attached.
 const cache = new Map<string, { at: number; data: RikiData }>();
-async function courseData(course: string): Promise<RikiData> {
+async function courseData(course: string, req: Request): Promise<RikiData> {
   const hit = cache.get(course);
   if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.data;
   let last = 'no data url';
   for (const url of dataUrls(DATA_URL, course)) {
     try {
-      const r = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+      const r = await fetch(url, { headers: dataHeaders(url, bearer(req.headers.get('authorization'))), redirect: 'manual', signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error('http ' + r.status);
       const data = (await r.json()) as RikiData;
       if (!data || !data.course || data.course.id !== course || !Array.isArray(data.chapters) || !Array.isArray(data.personas)) throw new Error('shape');
@@ -204,7 +207,7 @@ async function status(req: Request, r: Req, who: Claims) {
   if (Number(s.month_usd) >= MONTH_USD) return { ready: false, why: 'quota_month', model, left: 0 };
   if (Number(s.day_calls) >= LIMIT_DAY) return { ready: false, why: 'quota_day', model, left: 0 };
   if (left < COST.turn) return { ready: false, why: 'quota_device', model, left };
-  try { await courseData(r.course); } catch (e) { return { ready: false, why: e instanceof Fail ? e.code : 'upstream', model, left }; }   // "connected" only if the topics can be read
+  try { await courseData(r.course, req); } catch (e) { return { ready: false, why: e instanceof Fail ? e.code : 'upstream', model, left }; }   // "connected" only if the topics can be read
   return { ready: true, model, left };
 }
 
@@ -271,7 +274,7 @@ Deno.serve(async (req) => {
     if (r.action === 'status') return json(await status(req, r, who));
     if (!anthropic) throw new Fail('not_configured', 503);
     await mustBeAllowed(who, r.course);
-    const x = lookup(await courseData(r.course), r);
+    const x = lookup(await courseData(r.course, req), r);
     return json(r.action === 'turn' ? await turn(req, r, x, who) : await judge(req, r, x, who));
   } catch (e) {
     if (e instanceof Fail) return json({ error: e.code, message: e.message !== e.code ? e.message : undefined }, e.status);

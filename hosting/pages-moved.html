@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>קמפוס חלל עבר לכתובת אחרת</title>
+<!-- This is all that GitHub Pages serves since the learning materials were closed to visitors who are not signed in
+     (docs/access.md). A static copy cannot ask who is signed in, so the copy that used to live here is gone.
+     The page is published as index.html and as 404.html, so every old link lands here and is carried to the same
+     place on the site. Nothing is loaded from anywhere. -->
+<style>
+  html { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+    font: 18px/1.6 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #f3f0e7; background: #050814; }
+  main { max-width: 34em; text-align: center; }
+  h1 { margin: 0 0 12px; font-size: clamp(28px, 6vw, 40px); line-height: 1.15; }
+  p { margin: 0 0 22px; color: #c3cad8; }
+  a.go { display: inline-block; padding: 13px 26px; border-radius: 999px; font-weight: 700; text-decoration: none; color: #1b1405; background: #f4c767; }
+  a.go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  small { display: block; margin-top: 22px; color: #9aa3b5; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>קמפוס חלל עבר לכתובת אחרת</h1>
+  <p>חומרי הלימוד פתוחים עכשיו רק אחרי כניסה לחשבון, ולכן העותק שהיה כאן נסגר. הכול נמצא באתר הקמפוס, כולל ההתקדמות שנשמרה בחשבון.</p>
+  <a class="go" id="go" href="https://space-campus.vercel.app/">לאתר הקמפוס</a>
+  <small>הקישור מוביל לאותו עמוד שביקשת, אחרי כניסה עם Google.</small>
+</main>
+<script>
+  /* the same page on the site: /space-campus/apollo/04-orbit-types/#t2 -> https://space-campus.vercel.app/apollo/04-orbit-types/#t2 */
+  (function () {
+    var rest = location.pathname.replace(/^\/space-campus(?=\/|$)/, '').replace(/\/(index|404)\.html$/, '/') || '/';
+    if (rest.charAt(0) !== '/' || rest.charAt(1) === '/' || rest.indexOf('\\') >= 0) rest = '/';
+    document.getElementById('go').href = 'https://space-campus.vercel.app' + rest + location.hash;
+  })();
+</script>
+</body>
+</html>

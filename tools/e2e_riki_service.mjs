@@ -65,13 +65,17 @@ async function token(sub, over = {}, key = kp.privateKey) {
   return head + '.' + body + '.' + b64u(new Uint8Array(sig));
 }
 
-const seen = { claude: 0, data: [], lastSystem: '' };
+const seen = { claude: 0, data: [], dataAuth: '', lastSystem: '' };
 const quizLen = JSON.parse(DATA).chapters[0].topics[0].quiz.length;
 const fake = createServer((req, res) => {
   const send = (status, body, type = 'application/json') => { res.writeHead(status, { 'content-type': type }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
   if (req.url === '/auth/v1/.well-known/jwks.json') return send(200, { keys: [jwk] });
   if (req.url === '/broken/apollo/riki/data.json') { seen.data.push('broken'); return send(200, '<html>checkpoint</html>', 'text/html'); }
-  if (req.url === '/apollo/riki/data.json') { seen.data.push('good'); return send(200, DATA); }
+  if (req.url === '/apollo/riki/data.json') {          // like the site's door (server/gate.mjs): the topic data only with a sign-in
+    if (!/^Bearer \S+$/.test(req.headers.authorization || '')) { seen.data.push('closed'); return send(401, { error: 'sign_in' }); }
+    seen.data.push('good'); seen.dataAuth = req.headers.authorization;
+    return send(200, DATA);
+  }
   if (req.method === 'POST' && req.url.startsWith('/v1/messages')) {
     let raw = '';
     req.on('data', (c) => { raw += c; });
@@ -200,6 +204,7 @@ try {
     assert.equal(r.status, 200); assert.equal(r.body.ready, true); assert.equal(r.body.left, 6);
     assert.equal(r.cors, ORIGIN);
     assert.deepEqual(seen.data, ['broken', 'good']);
+    assert.equal(seen.dataAuth, A, 'הנתונים נקראו מהאתר עם אישור הכניסה של מי שפנה');
   });
   await ok('תור שיחה: תשובה של ריקי, יחידה אחת ירדה, העלות נרשמה לחשבון (כגיבוב) ולא למכשיר', async () => {
     const r = await call(TURN(), { auth: A });

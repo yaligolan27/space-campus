@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+/* End-to-end check of the door of the learning materials: the real pages, the real door code, signed tokens, a browser.
+   Nothing leaves this machine.
+
+     node tools/e2e_gate.mjs [--shots DIR]        (run tools/build_web.sh first; reads dist/)
+
+   One process plays three parts:
+     the site      dist/ as static files behind server/gate.mjs, on the paths vercel.json sends through it (what Vercel runs)
+     the sign-in   a stand-in for Supabase: public keys (JWKS) and campus.course_access() for the door, and for the browser
+                   the Google round trip, token renewal, campus.me() and campus.register()
+     the people    made-up accounts: registered, signing in for the first time, blocked, and one the door never accepts
+   Then a browser walks the ways a person can arrive: as a visitor, signing in for the first time, already signed in on
+   the day the door is switched on, with a sign-in that ran out, signing out. */
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
+import { extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
+import { gate, COOKIE } from '../server/gate.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const here = fileURLToPath(new URL('..', import.meta.url));
+const args = process.argv.slice(2);
+const SHOTS = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
+const ROOT = resolve(here, 'dist');
+const REAL_SB = 'https://nnwacphiiwauzytzhsgw.supabase.co', TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.txt': 'text/plain' };
+const doors = [].concat(JSON.parse(await readFile(join(here, 'vercel.json'), 'utf8')).proxy.matcher).map((m) => new RegExp('^' + m + '$'));
+
+/* ---------- made-up accounts ---------- */
+const PEOPLE = {
+  dana: { sub: 'u-dana', email: 'dana@example.com', name: 'דנה לוי', status: 'active', registered: true },
+  noam: { sub: 'u-noam', email: 'noam@example.com', name: '', status: 'pending', registered: false },            // signs in for the first time
+  gal: { sub: 'u-gal', email: 'gal@example.com', name: 'גל שחר', status: 'blocked', registered: true },
+  odd: { sub: 'u-odd', email: 'odd@example.com', name: 'עדי רון', status: 'active', registered: true, door: 'none' },   // the door never accepts this one
+};
+const bySub = Object.fromEntries(Object.values(PEOPLE).map((p) => [p.sub, p]));
+const keys = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const jwk = { ...keys.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'ES256', use: 'sig' };
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const claimsOf = (tok) => { try { return JSON.parse(Buffer.from(String(tok).split('.')[1], 'base64url').toString('utf8')); } catch { return {}; } };
+
+let WEB = '', SB = '', env = {};
+const counts = { access: 0, renewals: 0 };
+function userOf(p) { return { id: p.sub, aud: 'authenticated', role: 'authenticated', email: p.email, app_metadata: { provider: 'google' }, user_metadata: { full_name: p.name } }; }
+function sessionOf(p, ttl = 3600) {
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64({ alg: 'ES256', kid: 'k1', typ: 'JWT' });
+  const body = b64({ iss: SB + '/auth/v1', aud: 'authenticated', role: 'authenticated', sub: p.sub, email: p.email, iat: now, exp: now + ttl, jti: randomUUID() });
+  const sig = sign('sha256', Buffer.from(head + '.' + body), { key: keys.privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+  return { access_token: head + '.' + body + '.' + sig, refresh_token: 'r-' + p.sub, token_type: 'bearer', expires_in: ttl, expires_at: now + ttl, user: userOf(p) };
+}
+function meOf(p) {
+  return {
+    profile: { id: p.sub, email: p.email, display_name: p.name || p.email.split('@')[0], full_name: p.registered ? p.name : null, phone: p.registered ? '0501234567' : null,
+      org: {}, avatar_url: null, role: 'student', status: p.status, registered_at: p.registered ? '2026-12-01T08:00:00Z' : null },
+    is_admin: false, registration_mode: 'open', forms: { profile: [], enroll: [] }, cohorts: [], enrollments: [], staff: [],
+  };
+}
+
+/* ---------- one server: the site behind the door, and the door's view of the sign-in service ---------- */
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, WEB || 'http://127.0.0.1');
+  const send = (status, type, body) => { res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
+  try {
+    if (url.pathname === '/sb/auth/v1/.well-known/jwks.json') return send(200, 'application/json', JSON.stringify({ keys: [jwk] }));
+    if (url.pathname === '/sb/rest/v1/rpc/course_access') {
+      counts.access++;
+      const p = bySub[claimsOf(String(req.headers.authorization || '').split(' ')[1]).sub];
+      return send(200, 'application/json', JSON.stringify({ status: p ? p.door || p.status : 'none', member: false, role: null }));
+    }
+    if (doors.some((re) => re.test(url.pathname))) {
+      const headers = new Headers();
+      for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+      const r = await gate(new Request(url, { method: req.method, headers }), env);
+      if (r.headers.get('x-middleware-next') !== '1') {
+        res.writeHead(r.status, Object.fromEntries(r.headers));
+        return res.end(Buffer.from(await r.arrayBuffer()));
+      }
+    }
+    let p = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
+    let file = join(ROOT, p);
+    if (!file.startsWith(ROOT)) return send(403, 'text/plain', 'no');
+    if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
+    return send(200, TYPES[extname(file)] || 'application/octet-stream', await readFile(file));
+  } catch { send(404, 'text/plain', 'not found'); }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+WEB = `http://127.0.0.1:${server.address().port}`; SB = WEB + '/sb';
+env = { SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
+
+/* ---------- the browser ---------- */
+let pass = 0; const fails = [], problems = [];
+const ok = (cond, name) => { if (cond) pass++; else { fails.push(name); console.log('  ✗ ' + name); } };
+if (SHOTS) await mkdir(SHOTS, { recursive: true });
+const browser = await chromium.launch();
+let google = null;                       // who "Google" signs in next
+let last = null;                         // the browser window that was opened last, for the report when a step times out
+
+async function open(person, { width = 1280, height = 900, ttl = 3600, cookie = false } = {}) {
+  const phone = width <= 760;
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', isMobile: phone, hasTouch: phone });
+  /* the browser's side of the sign-in service. The real project is never called. */
+  await context.route(REAL_SB + '/**', async (route) => {
+    const rq = route.request(), u = new URL(rq.url());
+    const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+    if (rq.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    const who = bySub[claimsOf(String(rq.headers().authorization || '').split(' ')[1]).sub];
+    if (u.pathname === '/auth/v1/settings') return json(200, { external: { google: true } });
+    if (u.pathname === '/auth/v1/authorize') {            // the trip to Google and back, with the tokens in the address as Supabase returns them
+      const s = sessionOf(google);
+      const back = u.searchParams.get('redirect_to') + `#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=${s.expires_in}&expires_at=${s.expires_at}&token_type=bearer`;
+      return route.fulfill({ status: 302, headers: { location: back } });
+    }
+    if (u.pathname === '/auth/v1/token') {
+      let body = {}; try { body = JSON.parse(rq.postData() || '{}'); } catch { /* none */ }
+      const p = bySub[String(body.refresh_token || '').replace(/^r-/, '')];
+      if (!p) return json(400, { error: 'invalid_grant', error_description: 'Invalid Refresh Token' });
+      counts.renewals++;
+      return json(200, sessionOf(p));
+    }
+    if (u.pathname === '/auth/v1/user') return who ? json(200, userOf(who)) : json(401, { message: 'no' });
+    if (u.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+    if (u.pathname === '/rest/v1/rpc/me') return who ? json(200, meOf(who)) : json(401, { code: '42501', message: 'not signed in' });
+    if (u.pathname === '/rest/v1/rpc/register') {
+      if (!who) return json(401, { code: '42501', message: 'not signed in' });
+      let body = {}; try { body = JSON.parse(rq.postData() || '{}'); } catch { /* none */ }
+      who.name = body.p_full_name || who.name; who.registered = true; who.status = 'active';
+      return json(200, meOf(who));
+    }
+    if (u.pathname.startsWith('/rest/v1/rpc/')) return json(200, null);
+    return json(200, []);
+  });
+  if (person) {
+    const s = sessionOf(person, ttl);
+    await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k) && !sessionStorage.getItem('e2e-out')) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(s)]);
+    if (cookie) await context.addCookies([{ name: COOKIE, value: s.access_token, url: WEB, sameSite: 'Lax' }]);      /* a browser that was here before: the door's cookie is already in place */
+  }
+  const page = await context.newPage();
+  const seen = [], refused = [];
+  /* every page that was really loaded into the window (a redirect on the way, or the address bar being tidied, is not one) */
+  page.on('response', (r) => { const q = r.request(); if (q.isNavigationRequest() && q.frame() === page.mainFrame() && r.status() < 300) seen.push(new URL(r.url()).pathname); });
+  page.on('response', (r) => { if (r.url().startsWith(WEB) && [401, 403, 503].includes(r.status())) refused.push(new URL(r.url()).pathname); });
+  page.on('pageerror', (e) => problems.push(`${person ? person.sub : 'visitor'}: ${e.message}`));
+  const path = () => new URL(page.url()).pathname;
+  const door = async () => (await context.cookies(WEB)).find((c) => c.name === COOKIE);
+  const said = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') said.push(m.text().slice(0, 200)); });
+  last = { context, page, seen, refused, path, door, said };
+  return last;
+}
+const settle = (page, ms = 400) => page.waitForLoadState('networkidle').then(() => page.waitForTimeout(ms));
+const firstVideo = async () => {
+  for (const d of await readdir(join(ROOT, 'apollo'))) {
+    const dir = join(ROOT, 'apollo', d);
+    if (!(await stat(dir)).isDirectory()) continue;
+    const walk = async (at, rel) => { for (const f of await readdir(at)) { const p = join(at, f); if ((await stat(p)).isDirectory()) { const r = await walk(p, rel + f + '/'); if (r) return r; } else if (f.endsWith('.mp4')) return rel + f; } return null; };
+    const hit = await walk(dir, `/apollo/${d}/`);
+    if (hit) return hit;
+  }
+  return null;
+};
+
+try {
+  console.log('1. a visitor sees the sign-in page and nothing of the materials');
+  {
+    const V = await open(null);
+    await V.page.goto(WEB + '/'); await settle(V.page);
+    ok(V.path() === '/account/', 'the campus address leads to the sign-in page');
+    ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
+    ok(/כדי לפתוח את העמוד צריך להיכנס/.test(await V.page.locator('.signin h1').innerText()), 'the card says why the person is here');
+    ok(/לחשבונות רשומים בלבד/.test(await V.page.locator('.signin').innerText()), 'and that the materials are for registered accounts');
+    ok(!/פתוח גם בלי כניסה/.test(await V.page.locator('body').innerText()), 'the old promise of open materials is gone');
+    ok(V.refused.length === 0, 'the sign-in page itself loads whole: ' + V.refused.join(', '));
+    ok(!(await V.door()), 'a visitor gets no cookie');
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor.png') });
+    await V.page.goto(WEB + '/apollo/04-orbit-types/#x-test'); await settle(V.page);
+    ok(V.path() === '/account/', 'a chapter address leads to the sign-in page');
+    ok((await V.page.evaluate(() => JSON.parse(sessionStorage.getItem('campus-next') || '{}').to)) === '/apollo/04-orbit-types/#x-test', 'the page that was asked for is remembered, with the place inside it');
+    const video = await firstVideo();
+    for (const p of ['/hub/packs/apollo/domain.json', '/hub/packs/apollo/ap04.json', '/hub/app.js', '/hub/courses.json', '/apollo/riki/data.json', '/apollo/course-data.js', '/courses/courses.json', video].filter(Boolean)) {
+      const r = await V.page.request.get(WEB + p, { maxRedirects: 0 });
+      ok(r.status() === 401, `closed to a visitor: ${p} (${r.status()})`);
+    }
+    for (const p of ['/apollo/', '/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/apollo/practice/', '/apollo/me/', '/apollo/riki/', '/hub/apollo-sims/04-orbit-types.html', '/demos/review/', '/index.html']) {
+      const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
+      ok(r.status() === 302 && String(r.headers().location).startsWith('/account/?next='), `a visitor is sent to sign in: ${p} (${r.status()})`);
+    }
+    for (const p of ['/robots.txt', '/account/', '/assets/campus-auth.js', '/apollo-system/', '/apollo-system/schedule/', '/admin/']) {
+      const r = await V.page.request.get(WEB + p, { maxRedirects: 0 });
+      ok(r.status() === 200, `stays open: ${p} (${r.status()})`);
+    }
+    await V.context.close();
+  }
+
+  console.log('2. first sign-in: Google, the registration form, and then the page that was asked for');
+  {
+    const V = await open(null);
+    await V.page.goto(WEB + '/apollo/04-orbit-types/#x-test'); await settle(V.page);
+    google = PEOPLE.noam;
+    await V.page.locator('.signin button').click();
+    await V.page.locator('form.f').waitFor();
+    ok(V.path() === '/account/' && /השלמת הרשמה/.test(await V.page.locator('h1').first().innerText()), 'after Google: the registration form, still on the account page');
+    ok(!!(await V.door()), 'the cookie is written at sign-in');
+    const before = await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 });
+    ok(before.status() === 403 && (await before.json()).error === 'register', 'signed in but not registered: the materials are still closed');
+    const inputs = V.page.locator('form.f input:not([type=checkbox])');
+    await inputs.nth(0).fill('נועם כהן'); await inputs.nth(1).fill('0501234567');
+    for (const c of await V.page.locator('form.f input[type=checkbox]').all()) await c.check();
+    await V.page.locator('form.f button[type=submit]').click();
+    await V.page.waitForURL(WEB + '/apollo/04-orbit-types/#x-test');
+    await V.page.locator('main').first().waitFor();
+    ok(V.path() === '/apollo/04-orbit-types/' && new URL(V.page.url()).hash === '#x-test', 'registration done: straight to the chapter, at the place that was asked for');
+    ok((await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 })).status() === 200, 'and the materials are open');
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-after-register.png') });
+    await V.context.close();
+  }
+
+  console.log('3. already signed in on the day the door is switched on (a sign-in in the browser, no cookie yet)');
+  {
+    const V = await open(PEOPLE.dana);
+    await V.page.goto(WEB + '/');
+    await V.page.getByRole('button', { name: 'לקורסים שלי' }).click();          /* the campus greets with one button; the courses are behind it */
+    await V.page.locator('.ccard').first().waitFor();
+    ok(V.path() === '/', 'the campus opens');
+    ok(V.seen.filter((p) => p === '/account/').length === 1, 'through the account page once, without anything to click there');
+    ok(V.refused.length === 0, 'every part of the campus arrived: ' + [...new Set(V.refused)].join(', '));
+    const packs = await V.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.name.includes('/hub/packs/')).length);
+    ok(packs >= 13, 'the course packs were loaded (' + packs + ')');
+    V.seen.length = 0;
+    await V.page.goto(WEB + '/apollo/01-orbital-mechanics/'); await V.page.locator('main').first().waitFor(); await settle(V.page);
+    ok(V.path() === '/apollo/01-orbital-mechanics/' && !V.seen.includes('/account/'), 'from then on pages open directly');
+    const video = await firstVideo();
+    if (video) ok((await V.page.request.get(WEB + video, { maxRedirects: 0, headers: { range: 'bytes=0-99' } })).status() === 200, 'a chapter video is served');
+    ok(counts.access <= 4, 'the database was asked a handful of times for all of this (' + counts.access + ')');
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-campus.png') });
+
+    console.log('4. signing out closes the door');
+    await V.page.evaluate(() => { sessionStorage.setItem('e2e-out', '1'); return window.CampusAuth.signOut(); }).catch(() => {});
+    await V.page.waitForURL(WEB + '/account/**'); await settle(V.page);
+    ok(V.path() === '/account/' && (await V.page.locator('.signin').count()) === 1, 'after signing out on a chapter: the sign-in page');
+    ok(!(await V.door()), 'the cookie is gone');
+    ok((await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 })).status() === 401, 'and the materials are closed again');
+    await V.context.close();
+  }
+
+  console.log('5. a sign-in that ran out while away renews itself and returns to the page');
+  {
+    const V = await open(PEOPLE.dana, { ttl: -120 });
+    const was = counts.renewals;
+    await V.page.goto(WEB + '/apollo/#x-here');
+    await V.page.waitForURL(WEB + '/apollo/#x-here'); await V.page.locator('main').first().waitFor();
+    ok(V.path() === '/apollo/' && new URL(V.page.url()).hash === '#x-here', 'the course page opens after a silent renewal');
+    ok(counts.renewals > was, 'the token was renewed');
+    await V.context.close();
+  }
+  {
+    const V = await open(PEOPLE.dana, { ttl: 200, cookie: true });
+    const was = counts.renewals, now = Math.floor(Date.now() / 1000);
+    await V.page.goto(WEB + '/apollo/'); await V.page.locator('main').first().waitFor();
+    ok(V.path() === '/apollo/' && !V.seen.includes('/account/'), 'a sign-in with a few minutes left opens the page directly');
+    await V.page.waitForFunction((name) => { const m = new RegExp(name + '=([^;]+)').exec(document.cookie); try { return m && JSON.parse(atob(m[1].split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp > Date.now() / 1000 + 3000; } catch (e) { return false; } }, COOKIE, { timeout: 8000 }).catch(() => {});
+    const c = await V.door();
+    ok(!!c && claimsOf(c.value).exp > now + 3000 && counts.renewals === was + 1, 'and renews itself while the page is open, once');
+    ok(!!c && c.sameSite === 'Lax' && c.path === '/', 'the cookie is sent only to this site (SameSite=Lax)');
+    await V.context.close();
+  }
+
+  console.log('6. accounts that stay out');
+  {
+    const V = await open(PEOPLE.gal);
+    await V.page.goto(WEB + '/'); await settle(V.page);
+    ok(V.path() === '/account/' && /הגישה נחסמה/.test(await V.page.locator('#app').innerText()), 'a blocked account sees that it is blocked');
+    await V.page.waitForTimeout(800);
+    ok(V.seen.filter((p) => p === '/').length <= 1, 'and is not sent around in circles');
+    await V.context.close();
+  }
+  {
+    const V = await open(PEOPLE.odd);
+    await V.page.goto(WEB + '/apollo/');
+    await V.page.getByText('העמוד לא נפתח').waitFor({ timeout: 15000 });
+    await V.page.waitForTimeout(1200);
+    const tries = V.seen.filter((p) => p === '/account/').length;
+    ok(V.path() === '/account/' && tries >= 2 && tries <= 4, 'when the door will not open, the page stops after two tries and explains (' + tries + ' visits to the account page)');
+    ok((await V.page.locator('a.btn', { hasText: 'לנסות שוב' }).getAttribute('href')) === '/apollo/', 'with a way to try again');
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-stuck.png') });
+    await V.context.close();
+  }
+
+  console.log('7. the return address cannot lead outside the site');
+  {
+    const V = await open(PEOPLE.dana);
+    for (const bad of ['https://evil.example/', '//evil.example/x', '/\\evil.example', '/account/', 'javascript:alert(1)']) {
+      await V.page.goto(WEB + '/account/?next=' + encodeURIComponent(bad)); await V.page.locator('.hello').waitFor(); await V.page.waitForTimeout(250);
+      ok(V.path() === '/account/' && new URL(V.page.url()).origin === WEB, 'ignored: next=' + bad);
+    }
+    await V.context.close();
+  }
+
+  console.log('8. on a phone');
+  {
+    const V = await open(null, { width: 390, height: 844 });
+    await V.page.goto(WEB + '/apollo/04-orbit-types/'); await settle(V.page);
+    ok(V.path() === '/account/' && (await V.page.locator('.signin button').isVisible()), 'the sign-in card is shown');
+    ok(!(await V.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'nothing scrolls sideways');
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor-phone.png') });
+    await V.context.close();
+  }
+  ok(problems.length === 0, 'no page errors: ' + problems.join(' | '));
+} catch (e) {
+  /* a step that never happened: say where the browser was, so the failure can be read without running it again */
+  if (last) {
+    console.log('  stopped at ' + (() => { try { return last.page.url(); } catch { return '?'; } })());
+    console.log('  pages on the way: ' + last.seen.join(' > '));
+    console.log('  refused: ' + [...new Set(last.refused)].join(', '));
+    console.log('  console: ' + last.said.slice(0, 8).join(' | '));
+    console.log('  on the screen: ' + (await last.page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300));
+    if (SHOTS) await last.page.screenshot({ path: join(SHOTS, 'gate-stopped.png') }).catch(() => {});
+  }
+  throw e;
+} finally {
+  await browser.close();
+  server.close();
+}
+console.log(`\n${pass} passed, ${fails.length} failed`);
+process.exit(fails.length ? 1 : 0);
