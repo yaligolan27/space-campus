@@ -245,7 +245,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         sims = "\n".join(f"/* shared/{f.name} */\n" + read(f) for f in sorted(shared.glob("*.js"))) + "\n" + sims
     search = meta.get("search") or (
         "פרק לימוד אינטראקטיבי בקורס " + course["name"] + ": " + meta["title"] + ". בלוג עם סימולציות, מפת פרק, מילון מונחים ונוסחאות, "
-        "שאלות הבנה, מבחני נושא, מבחן מסכם וחזרות מרווחות. דף בעברית, מימין לשמאל.")
+        "שאלות הבנה, מבחני תרגול וחזרות מרווחות. דף בעברית, מימין לשמאל.")
     page = fill(read(ENGINE / "shell.html"), {
         "SEARCH": search.replace('"', "&quot;"),
         "TITLE": meta["title"],
@@ -333,7 +333,7 @@ def me_chapter(data: dict, content: str, rv: dict, q: dict) -> dict:
         })
     x = data.get("exam", {})
     return {"topics": topics, "videos": [{"id": k, "title": v.get("title", "")} for k, v in videos.items()],
-            "exam": {"title": x.get("title", "מבחן מסכם"), "count": x.get("count"), "pass": x.get("pass", 0.7)} if x else None}
+            "exam": {"title": x.get("title", "מבחן תרגול מסכם"), "count": x.get("count"), "pass": x.get("pass", 0.7)} if x else None}
 
 
 def build_part_exam(course: dict, part: dict, chapters: list, pools: dict) -> dict:

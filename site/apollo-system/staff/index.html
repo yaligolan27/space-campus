@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/img/app-icon-192.png">
 <link rel="apple-touch-icon" href="../../assets/img/app-icon-180.png">
 <title>מערכת המפקדים · אפולו</title>
-<meta name="claude:search" content="מערכת המפקדים של קורס אפולו הפרונטלי: בקשות הצטרפות, רשימת החניכים, נוכחות יומית, ציונים והתקדמות, הערות ופטורים, סגל והרשאות. לסגל הקורס בלבד, אחרי כניסה עם Google. דף בעברית.">
+<meta name="claude:search" content="מערכת המפקדים של קורס אפולו הפרונטלי: בקשות הצטרפות, רשימת החניכים, נוכחות יומית, תוצאות תרגול והתקדמות, הערות ופטורים, סגל והרשאות. לסגל הקורס בלבד, אחרי כניסה עם Google. דף בעברית.">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <script>
 /* TEMPORARY: a switch between the current design and the new one ("המסלול"), so the two can be compared on the live site
@@ -654,6 +654,8 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
+/* quizzes and exams on the site are practice: one quiet line under every result says it is not an official course grade */
+.practice-note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:12px 0 0}
 .timer{font-family:var(--f-gauge);font-size:22px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--you);position:sticky;top:60px;background:var(--panel);padding:4px 12px;border-radius:10px;z-index:5;display:inline-block}
 .video video{width:100%;border-radius:10px;background:#000;display:block}
 .video .ph{border:1px dashed var(--hair-2);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
@@ -2231,7 +2233,7 @@ main:focus{outline:none}
 <main class="wrap app wide" id="app" aria-busy="true"><p class="app-load">טוען…</p></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/campus-auth.js"></script>
-<script>window.APP = {"exams": {"apollo-01": "פרק 1 · מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "apollo-02": "פרק 2 · גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "apollo-03": "פרק 3 · המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "apollo-04": "פרק 4 · סוגי מסלולים והתאמתם למשימה", "apollo-05": "פרק 5 · הפרעות מסלול ותמרונים", "apollo-06": "פרק 6 · זמן, מערכות צירים והכוונת הלוויין", "apollo-07": "פרק 7 · סביבת החלל", "apollo-08": "פרק 8 · אופטיקה וחישה אלקטרו-אופטית", "apollo-09": "פרק 9 · אותות ותקשורת RF", "apollo-10": "פרק 10 · מכ\"ם ו-SAR", "apollo-11": "פרק 11 · ניווט לווייני ואיכון משדרים", "apollo-12": "פרק 12 · עיבוד תמונה ודחיסה", "apollo-13": "פרק 13 · תחנת הקרקע ושרשרת המשימה", "apollo-p1": "מבחן מסכם · חלק א", "apollo-p2": "מבחן מסכם · חלק ב", "apollo-p3": "מבחן מסכם · חלק ג", "apollo-p4": "מבחן מסכם · חלק ד"}, "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": true}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": true}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": true}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": true}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": true}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": true}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": true}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": true}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": true}], "root": "../../"};</script>
+<script>window.APP = {"exams": {"apollo-01": "פרק 1 · מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "apollo-02": "פרק 2 · גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "apollo-03": "פרק 3 · המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "apollo-04": "פרק 4 · סוגי מסלולים והתאמתם למשימה", "apollo-05": "פרק 5 · הפרעות מסלול ותמרונים", "apollo-06": "פרק 6 · זמן, מערכות צירים והכוונת הלוויין", "apollo-07": "פרק 7 · סביבת החלל", "apollo-08": "פרק 8 · אופטיקה וחישה אלקטרו-אופטית", "apollo-09": "פרק 9 · אותות ותקשורת RF", "apollo-10": "פרק 10 · מכ\"ם ו-SAR", "apollo-11": "פרק 11 · ניווט לווייני ואיכון משדרים", "apollo-12": "פרק 12 · עיבוד תמונה ודחיסה", "apollo-13": "פרק 13 · תחנת הקרקע ושרשרת המשימה", "apollo-p1": "מבחן תרגול מסכם · חלק א", "apollo-p2": "מבחן תרגול מסכם · חלק ב", "apollo-p3": "מבחן תרגול מסכם · חלק ג", "apollo-p4": "מבחן תרגול מסכם · חלק ד"}, "chapters": [{"id": "apollo-01", "n": 1, "title": "מכניקה מסלולית: כוחות, כבידה ותנועה במסלול", "built": true}, {"id": "apollo-02", "n": 2, "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים", "built": true}, {"id": "apollo-03", "n": 3, "title": "המסלול ביחס לקרקע: עקבת קרקע, כיסוי וחליפות", "built": true}, {"id": "apollo-04", "n": 4, "title": "סוגי מסלולים והתאמתם למשימה", "built": true}, {"id": "apollo-05", "n": 5, "title": "הפרעות מסלול ותמרונים", "built": true}, {"id": "apollo-06", "n": 6, "title": "זמן, מערכות צירים והכוונת הלוויין", "built": true}, {"id": "apollo-07", "n": 7, "title": "סביבת החלל", "built": true}, {"id": "apollo-08", "n": 8, "title": "אופטיקה וחישה אלקטרו-אופטית", "built": true}, {"id": "apollo-09", "n": 9, "title": "אותות ותקשורת RF", "built": true}, {"id": "apollo-10", "n": 10, "title": "מכ\"ם ו-SAR", "built": true}, {"id": "apollo-11", "n": 11, "title": "ניווט לווייני ואיכון משדרים", "built": true}, {"id": "apollo-12", "n": 12, "title": "עיבוד תמונה ודחיסה", "built": true}, {"id": "apollo-13", "n": 13, "title": "תחנת הקרקע ושרשרת המשימה", "built": true}], "root": "../../"};</script>
 <script>
 /* Small helpers shared by the account page, the attendance page and the commanders' system.
    Everything on these pages is built from DOM nodes (never from HTML strings with people's text in them). */
@@ -2615,7 +2617,7 @@ var App = (function () {
       else if (!t.today && a.on && a.state === 'closed') add(2, 'אין סימון נוכחות להיום');
       if (att.absent >= 2) add(att.absent >= 4 ? 2 : 1, att.absent + ' חיסורים ב-30 הימים האחרונים');
       if (att.late >= 3) add(1, att.late + ' איחורים ב-30 הימים האחרונים');
-      (t.exams || []).forEach(function (x) { if (!x.passed) add(1, 'מבחן שעוד לא עבר: ' + examTitle(x.exam_id) + ' (' + App.pct(x.best) + ')'); });
+      (t.exams || []).forEach(function (x) { if (!x.passed) add(1, 'מבחן תרגול שעוד לא עבר: ' + examTitle(x.exam_id) + ' (' + App.pct(x.best) + ')'); });
       if (!s && !t.last_sync) add(0, 'עוד אין לימוד בקורס הדיגיטלי מהחשבון הזה');
       else if (s && (!s.last || s.last < App.addDays(today, -7))) add(1, s.last ? 'אין לימוד בקורס הדיגיטלי מאז ' + App.fmtDay(s.last) : 'אין עדיין זמן לימוד רשום');
       if (senior() && !t.commander_id) add(0, 'בלי מפקד/ת אישי/ת');
@@ -2680,13 +2682,13 @@ var App = (function () {
       /* the cohort in numbers */
       var t7 = T.filter(function (t) { return t.summary; }).map(function (t) { return +t.summary.t7 || 0; });
       var pic = kv([
-        ['מבחנים שנעשו', bests.length ? String(bests.length) : 'עוד אין'],
-        bests.length ? ['ציון ממוצע (הטוב ביותר)', String(App.pct(avg(bests)))] : null,
+        ['מבחני תרגול שנעשו', bests.length ? String(bests.length) : 'עוד אין'],
+        bests.length ? ['תוצאה ממוצעת בתרגול (הטובה ביותר)', String(App.pct(avg(bests)))] : null,
         ['זמן לימוד ממוצע, 7 ימים', t7.length ? App.dur(avg(t7)) : 'עוד אין נתונים'],
         ['סנכרנו התקדמות לחשבון', reads.length + ' מתוך ' + T.length]
       ]);
       var side = [panel('אישורים ופטורים בתוקף', [permits]), panel('המחזור במספרים', [pic, senior() ? byCommander(R) : null])];
-      box.appendChild(h('div', { class: 'two-col' }, [panel('דורש תשומת לב', [list], 'נבנה אוטומטית מהנוכחות, המבחנים, הלמידה והפרטים של כל חניך.'), h('div', {}, side)]));
+      box.appendChild(h('div', { class: 'two-col' }, [panel('דורש תשומת לב', [list], 'נבנה אוטומטית מהנוכחות, מבחני התרגול, הלמידה והפרטים של כל חניך.'), h('div', {}, side)]));
       return box;
     });
   };
@@ -2714,7 +2716,7 @@ var App = (function () {
       h('span', { class: 'row-side' }, [
         t.today ? chip(App.ATT[t.today.status], App.ATT_CHIP[t.today.status]) : (c.attendance.on && c.attendance.state !== 'not_course_day' ? chip('לא סומן') : null),
         n ? h('span', { class: 'chip gold x' }, n === 1 ? 'אישור אחד' : n + ' אישורים') : null,
-        ex != null ? h('span', { class: 'chip x ' + ((t.exams || []).every(function (x) { return x.passed; }) ? 'ok' : 'warn') }, 'מבחנים ' + App.pct(ex)) : null,
+        ex != null ? h('span', { class: 'chip x ' + ((t.exams || []).every(function (x) { return x.passed; }) ? 'ok' : 'warn'), title: 'ממוצע התוצאות הטובות במבחני התרגול. לא ציון רשמי.' }, 'תרגול ' + App.pct(ex)) : null,
         pct != null ? h('span', { class: 'mini-bar', title: 'קריאה בקורס הדיגיטלי' }, [h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), pct + '%']) : null]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]);
   }
@@ -2724,7 +2726,7 @@ var App = (function () {
       var q = h('input', { class: 'in grow', type: 'search', placeholder: 'חיפוש לפי שם, צוות או טלפון', 'aria-label': 'חיפוש חניך', value: S.q });
       var cmd = senior() && R.commanders.length ? cmdSelect(R.commanders, S.fCmd, 'כל המפקדים') : null;
       if (cmd) { cmd.insertBefore(h('option', { value: '-', selected: S.fCmd === '-' }, 'בלי מפקד/ת'), cmd.children[1] || null); }
-      var sort = h('select', { class: 'in', 'aria-label': 'מיון' }, [['name', 'לפי שם'], ['read', 'לפי התקדמות'], ['exam', 'לפי ציונים'], ['absent', 'לפי חיסורים']].map(function (o) { return h('option', { value: o[0], selected: S.sort === o[0] }, o[1]); }));
+      var sort = h('select', { class: 'in', 'aria-label': 'מיון' }, [['name', 'לפי שם'], ['read', 'לפי התקדמות'], ['exam', 'לפי תוצאות התרגול'], ['absent', 'לפי חיסורים']].map(function (o) { return h('option', { value: o[0], selected: S.sort === o[0] }, o[1]); }));
       function paint() {
         var needle = S.q.trim().toLowerCase();
         var rows = R.trainees.filter(function (t) {
@@ -2835,13 +2837,15 @@ var App = (function () {
       !t.location_consent ? h('p', { class: 'f-help', style: 'margin:10px 0 0' }, 'אין אישור לבדיקת מיקום, ולכן אין סימון עצמי. הנוכחות נרשמת כאן ידנית.') : null]);
   }
   function examsPanel(t) {
-    if (!(t.exams || []).length) return panel('מבחנים', [h('div', { class: 'empty' }, 'עוד אין מבחנים שנשמרו בחשבון.')]);
-    return panel('מבחנים', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת המבחנים, נגללת לצדדים' }, h('table', { class: 'ex' }, [
-      h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
+    /* practice only (decision of 2026-12-14): the result is worked out in the trainee's browser and synced as is, so it is never called a grade here */
+    var lead = 'לתרגול בלבד, לא ציון רשמי בקורס. החניכים עונים במכשיר שלהם, בלי השגחה, והתוצאה נשמרת משם בלי בדיקה בשרת.';
+    if (!(t.exams || []).length) return panel('מבחני תרגול', [h('div', { class: 'empty' }, 'עוד אין מבחני תרגול שנשמרו בחשבון.')], lead);
+    return panel('מבחני תרגול', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת מבחני התרגול, נגללת לצדדים' }, h('table', { class: 'ex' }, [
+      h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן תרגול'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
       h('tbody', {}, t.exams.map(function (x) {
         return h('tr', {}, [h('td', {}, examTitle(x.exam_id)), h('td', { class: 'nc' }, App.pct(x.score)), h('td', { class: 'nc' }, App.pct(x.best)),
           h('td', {}, chip(x.passed ? 'עבר/ה' : 'עוד לא', x.passed ? 'ok' : 'warn')), h('td', { class: 'muted small x' }, App.fmtDay(dayNum(x.day)) || App.fmtStamp(x.updated_at))]);
-      }))]))]);
+      }))]))], lead);
   }
   function progressPanel(t) {
     var s = t.summary;
@@ -3161,7 +3165,7 @@ var App = (function () {
       box.appendChild(panel('מי רואה מה', [h('ul', { class: 'lvl' }, [
         h('li', {}, [h('b', {}, 'מנהל/ת: '), 'הכול. חניכים, בקשות, סגל, הצמדות, הגדרות ומשתמשים.']),
         h('li', {}, [h('b', {}, 'סגל בכיר: '), 'כל חניכי המחזור, אישור בקשות והצמדה למפקדים. בלי ניהול סגל והגדרות.']),
-        h('li', {}, [h('b', {}, 'מפקד/ת אישי/ת: '), 'רק החניכים שהוצמדו אליו/ה: פרטים, נוכחות, ציונים, התקדמות והערות.']),
+        h('li', {}, [h('b', {}, 'מפקד/ת אישי/ת: '), 'רק החניכים שהוצמדו אליו/ה: פרטים, נוכחות, תוצאות תרגול, התקדמות והערות.']),
         h('li', {}, [h('b', {}, 'מרצה: '), 'לוח הזמנים וחומרי הקורס. בלי מידע על חניכים ובלי מערכת המפקדים.']),
         h('li', {}, [h('b', {}, 'חניך/ה: '), 'רק את הפרטים והנוכחות של עצמו/ה. הערות הסגל לא מוצגות לחניכים.'])])]));
       return box;

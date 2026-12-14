@@ -237,7 +237,7 @@ try {
   const t0 = await txt(pa);
   ok(/חניכים במחזור/.test(t0) && /נוכחים היום/.test(t0), 'today: tiles are shown');
   ok(/ניסיון לסמן נוכחות מחוץ לאזור הבסיס/.test(t0), 'today: an attempt from outside the area is flagged');
-  ok(/מבחן שעוד לא עבר/.test(t0) && /בלי מפקד\/ת אישי\/ת/.test(t0) && /אין אישור לבדיקת מיקום/.test(t0), 'today: exam, commander and consent insights appear');
+  ok(/מבחן תרגול שעוד לא עבר/.test(t0) && /בלי מפקד\/ת אישי\/ת/.test(t0) && /אין אישור לבדיקת מיקום/.test(t0), 'today: exam, commander and consent insights appear');
   ok(/לפי מפקד\/ת אישי\/ת/.test(t0), 'today: the breakdown by commander is shown to an admin');
   await shot(pa, 'desk-02-today', true);
 
