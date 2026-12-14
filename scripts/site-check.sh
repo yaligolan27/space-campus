@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# כל בדיקות האתר בפקודה אחת, אותה פקודה במחשב ובבדיקה האוטומטית של כל PR (.github/workflows/site-check.yml).
+#
+#   scripts/site-check.sh fast        תחביר, בנייה, מבנה הפרקים ובדיקות הלוגיקה. בלי דפדפן ובלי בסיס נתונים, פחות מדקה.
+#   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים,
+#                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות ולוח הבקרה.
+#   scripts/site-check.sh             שניהם.
+#
+# מה צריך בשביל browser (הכול מקומי, שום דבר לא נוגע בענן):
+#   - Playwright עם Chromium (בבדיקה האוטומטית: npm install --no-save playwright ואז npx playwright install chromium)
+#   - Postgres מקומי. E2E_PG היא כתובת החיבור למסד הניהול שלו (ברירת מחדל postgresql://postgres:postgres@127.0.0.1:5432/postgres).
+#     הסקריפט יוצר ומוחק שם מסד בשם campus_e2e, ולכן הוא מסרב לרוץ מול כתובת שאינה המחשב הזה.
+#
+# משתנים לצמצום הריצה:
+#   SITE_CHECK_CHAPTERS="04-orbit-types 05-…"   בדיקת עשן רק לפרקים האלה (ברירת מחדל: כולם)
+#   SITE_CHECK_SKIP_DB=1                         בלי הבדיקות שצריכות בסיס נתונים
+#   SITE_CHECK_JOBS=3                            כמה פרקים נבדקים במקביל
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+MODE="${1:-all}"
+case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh [fast|browser|all]" >&2; exit 2 ;; esac
+step() { printf '\n== %s ==\n' "$*"; }
+started=$SECONDS
+
+fast() {
+  step "תחביר של כל הסקריפטים"
+  local f
+  for f in campus/*.js engine/*.js admin/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
+  for f in scripts/*.sh tools/*.sh; do bash -n "$f"; done
+  python3 -m py_compile tools/*.py
+  echo "תקין"
+
+  step "בניית האתר מהמקורות"
+  python3 tools/build.py > /dev/null        # האתר החי נבנה כך בכל פריסה. כישלון כאן היה מפרסם בשקט את הגרסה הישנה.
+  bash tools/build_web.sh | tail -1
+  if [ -n "$(git status --porcelain -- site 2>/dev/null)" ]; then
+    # לא כישלון: האתר החי נבנה מחדש בכל פריסה. רק כדאי לדעת שהעותק השמור בריפו כבר לא תואם את המקורות.
+    echo "::warning::התיקייה site/ שבריפו לא תואמת את המקורות. להריץ python3 tools/build.py ולשמור את התוצאה."
+  fi
+
+  step "מבנה הפרקים"
+  local d
+  for d in courses/apollo/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
+  echo "$(ls -d courses/apollo/chapters/*/ | wc -l) פרקים תקינים"
+
+  step "לוגיקה: לוח הזמנים וריקי"
+  node tools/test_schedule.mjs | tail -1
+  node tools/test_riki_logic.mjs | tail -1
+  node tools/test_riki_auth.mjs | tail -1
+}
+
+pids=(); logs=""
+# stops only the two local servers this script started; the logs and screenshots are kept when something failed
+cleanup() { local code=$? p; for p in "${pids[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || true; done
+  if [ "$code" -eq 0 ]; then [ -n "$logs" ] && rm -rf "$logs"; elif [ -n "$logs" ]; then echo "יומנים וצילומי מסך: $logs" >&2; fi; return 0; }
+trap cleanup EXIT
+
+fresh_db() {   # a brand-new local database with every migration and one made-up admin invitation
+  psql "$E2E_PG" -q -v ON_ERROR_STOP=1 -c "drop database if exists campus_e2e with (force)" -c "create database campus_e2e" > /dev/null
+  psql "$E2E_DB" -q -v ON_ERROR_STOP=1 -f supabase/tests/supabase_stub.sql > /dev/null
+  SUPABASE_DB_URL="$E2E_DB" scripts/db-deploy.sh | tail -1
+  psql "$E2E_DB" -q -v ON_ERROR_STOP=1 -c "insert into campus.invites (email, role) values ('yahli@example.com','admin')"
+}
+
+browser() {
+  [ -d dist ] || { echo "אין dist/. להריץ קודם scripts/site-check.sh fast" >&2; exit 2; }
+  (cd tools && node -e "require('playwright')") 2>/dev/null || { echo "Playwright לא מותקן (npm install --no-save playwright && npx playwright install chromium)" >&2; exit 2; }
+  logs="$(mktemp -d)"
+
+  step "בדיקת עשן לכל פרק: כל סימולציה, כל שאלה, כל מבחן נושא"
+  local chapters="${SITE_CHECK_CHAPTERS:-$(ls courses/apollo/chapters)}"
+  # shellcheck disable=SC2086
+  printf '%s\n' $chapters | xargs -P "${SITE_CHECK_JOBS:-3}" -I{} sh -c \
+    'if node tools/smoke_test.js "$1" --no-shots > "$0/$1.log" 2>&1; then tail -2 "$0/$1.log" | head -1; else echo "נכשל: $1"; cat "$0/$1.log"; exit 255; fi' "$logs" {}
+
+  step "מבחני החלקים"
+  node tools/smoke_exam.js | tail -1
+
+  step "הניווט, לכל סוג חשבון ובכל רוחב מסך"
+  node tools/e2e_nav.mjs --shots "$logs/nav" | tail -1
+
+  step "ריקי: מי מורשה לדבר עם השירות"
+  node tools/e2e_riki_page.mjs --shots "$logs/riki" | tail -1
+
+  step "לוח הזמנים: מה רואה חניך ומה רואה הסגל"
+  node tools/e2e_schedule_layers.mjs --shots "$logs/sched" | tail -1
+
+  if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
+
+  E2E_PG="${E2E_PG:-postgresql://postgres:postgres@127.0.0.1:5432/postgres}"
+  case "$E2E_PG" in
+    *@127.0.0.1:*|*@127.0.0.1/*|*@localhost:*|*@localhost/*) ;;
+    *) echo "E2E_PG חייב להצביע על Postgres במחשב הזה (127.0.0.1 או localhost). הבדיקה יוצרת ומוחקת מסד נתונים." >&2; exit 2 ;;
+  esac
+  export E2E_DB="${E2E_PG%/*}/campus_e2e"
+
+  step "הרשמה, בקשות הצטרפות, מערכת המפקדים ונוכחות (בסיס נתונים מקומי, אנשים בדויים)"
+  fresh_db
+  node tools/dev_backend.mjs --db "$E2E_DB" --port 8788 > "$logs/backend.log" 2>&1 & pids+=($!)
+  node tools/dev_server.mjs dist --port 8787 > "$logs/server.log" 2>&1 & pids+=($!)
+  local i; for i in $(seq 1 40); do curl -s -o /dev/null http://127.0.0.1:8787/ && curl -s -o /dev/null http://127.0.0.1:8788/ && break; sleep 0.5; done
+  node tools/e2e_accounts.mjs --shots "$logs/accounts" > "$logs/accounts.log" 2>&1 || { cat "$logs/accounts.log"; exit 1; }
+  tail -1 "$logs/accounts.log"
+
+  step "לוח הבקרה: מה רואה כל תפקיד"
+  fresh_db
+  node tools/e2e_dashboard.mjs --shots "$logs/dashboard" > "$logs/dashboard.log" 2>&1 || { cat "$logs/dashboard.log"; exit 1; }
+  tail -1 "$logs/dashboard.log"
+}
+
+[ "$MODE" = "browser" ] || fast
+[ "$MODE" = "fast" ] || browser
+printf '\nכל הבדיקות עברו (%s שניות).\n' "$((SECONDS - started))"

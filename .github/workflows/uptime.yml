@@ -1,0 +1,59 @@
+name: בדיקת זמינות
+
+# פעמיים ביום: האתר עונה, הכניסה ובסיס הנתונים עונים, ומבקר בלי התחברות עדיין לא מקבל שום דבר שאסור לו.
+# כשמשהו נכשל נפתחת תקלה (Issue) בריפו, ו-GitHub שולח עליה מייל לבעל הריפו. כשהכול חוזר לעבוד היא נסגרת לבד.
+# הבדיקה עושה רק מה שדפדפן של מבקר עושה, בלי שום סוד. פירוט: docs/monitoring.md
+# כמה בקשות ביום לבסיס הנתונים הן גם מה ש-Supabase מבקש כדי שפרויקט בתוכנית החינמית לא יושהה מחוסר פעילות.
+on:
+  schedule:
+    - cron: "17 5,17 * * *"     # 05:17 ו-17:17 UTC (בבוקר ובערב בישראל)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: בדיקה
+        id: check
+        continue-on-error: true
+        run: scripts/uptime-check.sh --report "$RUNNER_TEMP/failures.md"
+      - name: "דיווח: תקלה נפתחת כשמשהו נכשל, ונסגרת כשחזר לעבוד"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          gh label create uptime --repo "$GITHUB_REPOSITORY" --color B60205 --description "בדיקת הזמינות האוטומטית" 2>/dev/null || true
+          open="$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --limit 1 --json number --jq '.[0].number // empty')"
+          now="$(TZ=Asia/Jerusalem date '+%d.%m.%Y %H:%M')"
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "חזר לעבוד. בבדיקה של $now (שעון ישראל) הכול תקין. [הריצה]($RUN_URL)"
+            fi
+            exit 0
+          fi
+          {
+            echo "בבדיקה של $now (שעון ישראל) נכשלו הבדיקות האלה:"
+            echo
+            cat "$RUNNER_TEMP/failures.md" 2>/dev/null || echo "- הבדיקה עצמה לא הסתיימה. הפירוט בריצה."
+            echo
+            echo "[הריצה המלאה]($RUN_URL) · מה בודקים ומה עושים כשמשהו נופל: docs/monitoring.md"
+          } > "$RUNNER_TEMP/body.md"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "בדיקת הזמינות נכשלה" --label uptime --assignee "$OWNER" --body-file "$RUNNER_TEMP/body.md" \
+              || gh issue create --repo "$GITHUB_REPOSITORY" --title "בדיקת הזמינות נכשלה" --label uptime --body-file "$RUNNER_TEMP/body.md"
+          fi
+          exit 1
