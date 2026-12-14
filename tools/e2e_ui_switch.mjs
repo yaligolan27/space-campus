@@ -378,6 +378,38 @@ const stp = (page) => page.evaluate(() => ({ n: document.querySelector('.stp-n')
   }
 }
 
+/* ---------- 9. the new experience: an address for every screen of the campus (maslul-ux) ----------
+   The research found one address for all the campus screens: "back" left the site, a refresh lost the place, and a lesson
+   could not be sent as a link. In the new experience: #/courses, #/path, #/me, #/lesson/<chapter>/<lesson>. */
+console.log('9. the new experience: addresses');
+{
+  const where = (page) => page.evaluate(() => ({ url: location.pathname + location.hash, flow: !!document.querySelector('.flow'), step: document.querySelector('.stp-n')?.textContent || '' }));
+  const c = await open('/', { width: 1440 });
+  await hubReady(c.page); await toLesson(c.page, true);
+  check('addresses, current design: one address, as before', (await where(c.page)).url === '/', JSON.stringify(await where(c.page)));
+  await c.ctx.close();
+  const v = await open('/', { width: 1440, store: { 'campus-ui': 'new' } });
+  await hubReady(v.page); await v.page.waitForTimeout(300);
+  check('addresses: the courses are #/courses', (await where(v.page)).url === '/#/courses', JSON.stringify(await where(v.page)));
+  await toLesson(v.page, false);
+  const inL = await where(v.page);
+  check('addresses: the path is #/path and a lesson has its own address', /^\/#\/lesson\/ap\d\d\/L\d+$/.test(inL.url) && inL.flow, JSON.stringify(inL));
+  await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(400);
+  await v.page.goBack(); await v.page.waitForTimeout(600);
+  const b = await where(v.page);
+  check('addresses: "back" in a lesson closes it and stays in the campus', b.url === '/#/path' && !b.flow, JSON.stringify(b));
+  await v.page.goForward(); await v.page.waitForTimeout(900);
+  const f = await where(v.page);
+  check('addresses: "forward" opens the lesson again, at the same step', f.url === inL.url && f.flow && f.step === 'צעד 2 מתוך ' + f.step.split(' ').pop(), JSON.stringify(f));
+  await v.page.reload({ waitUntil: 'networkidle' }); await hubReady(v.page); await v.page.waitForTimeout(1200);
+  const r = await where(v.page);
+  check('addresses: a refresh keeps the place, lesson and step', r.url === inL.url && r.flow && r.step === f.step, JSON.stringify(r));
+  await v.page.click('.flow-h .x'); await v.page.waitForTimeout(700);
+  check('addresses: closing a lesson opened from its link leaves the campus on the path', (await where(v.page)).url === '/#/path', JSON.stringify(await where(v.page)));
+  check('addresses: no errors', v.errors.length === 0, v.errors.join(' | '));
+  await v.ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log((fail ? 'נכשל' : 'עבר') + ': המתג הזמני והעיצוב החדש, ' + pass + ' בדיקות עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));

@@ -1434,6 +1434,7 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
       });
       cleanup = [];
       document.removeEventListener("visibilitychange", vis);
+      routeFlowClosed();   /* maslul-ux */
       el.classList.remove("on");
       setTimeout(() => el.remove(), 300);
       document.body.style.overflow = "";
@@ -11462,6 +11463,95 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
   function learnKey() {
     return maslulUX() ? "learnNew" : "learn";
   }
+  /* an address for every screen of the campus (research, part 4: all the screens had one address, so "back" left the site,
+     a refresh lost the place, and a lesson could not be sent as a link): #/courses, #/path, #/me, #/lesson/<chapter>/<lesson>.
+     A lesson's entry in the history knows whether the campus pushed it (then closing the lesson goes back to it) or the
+     page opened on it (then closing it only names the screen behind it). */
+  function routeS() {
+    if (!routeS.s) {
+      routeS.s = { quiet: false, open: null };
+      addEventListener("popstate", routePop);
+    }
+    return routeS.s;
+  }
+  function routeOK() {
+    return maslulUX() && location.hash !== "#learner";
+  }
+  function routeParse(hash) {
+    const m = /^#\/(?:lesson\/([\w-]+)\/([\w-]+)|(courses|path|me))$/.exec(hash || "");
+    return !m ? null : m[3] ? { view: m[3] } : { T: m[1], L: m[2] };
+  }
+  function viewNow() {
+    return ($$(".view").find((v) => !v.hidden)?.id || "v-path").slice(2);
+  }
+  function routeSet(hash, state2 = null) {
+    if (!routeOK() || routeS().quiet) return;
+    const url = location.pathname + location.search + hash, cur = history.state;
+    if (location.hash === hash && !state2) return;
+    if (!location.hash || location.hash === hash || cur?.mlLesson) history.replaceState(state2, "", url);
+    else history.pushState(state2, "", url);
+  }
+  function routeLesson(T, L) {
+    if (!routeOK()) return;
+    const S = routeS(), hash = `#/lesson/${T}/${L}`, cur = history.state;
+    S.open = T + "/" + L;
+    if (S.quiet) return;
+    const pushed = location.hash === hash && !cur ? false : cur?.mlLesson ? !!cur.pushed : true;
+    routeSet(hash, { mlLesson: S.open, pushed });
+  }
+  function routeFlowClosed() {
+    if (!routeOK()) return;
+    const S = routeS(), st = history.state;
+    S.open = null;
+    if (S.quiet || !st?.mlLesson) return;
+    setTimeout(() => {
+      if (flowState || history.state?.mlLesson !== st.mlLesson) return;   /* another lesson took its place */
+      if (st.pushed) history.back();
+      else history.replaceState(null, "", location.pathname + location.search + "#/" + viewNow());
+    }, 0);
+  }
+  function routeGo(r) {
+    if (r.view) {
+      if (r.view !== viewNow()) show(r.view);
+      return true;
+    }
+    const pack = pk(r.T);
+    if (!pack?.lessons?.some((l) => l.id === r.L) || !openAnywhere(r.T)) return false;
+    if (viewNow() !== "path") show("path");
+    lesson(r.T, r.L);
+    return true;
+  }
+  function routePop() {
+    if (!routeOK()) return;
+    const S = routeS(), r = routeParse(location.hash);
+    if (!r) return;
+    S.quiet = true;
+    try {
+      if (r.view) {
+        if (flowState) closeFlow();
+        closeSheet();
+        routeGo(r);
+      } else if (S.open !== r.T + "/" + r.L) {
+        closeSheet();
+        if (!routeGo(r)) show("path");
+      }
+    } finally {
+      S.quiet = false;
+    }
+  }
+  function routeStart() {
+    if (!routeOK()) return false;
+    const S = routeS(), r = routeParse(location.hash);
+    if (!r) return false;
+    if (r.view) return routeGo(r);
+    S.quiet = true;
+    try {
+      if (viewNow() !== "path") show("path");
+    } finally {
+      S.quiet = false;
+    }
+    return routeGo(r);
+  }
   /* the reading of a lesson ("סיכום מעמיק") cut into pages: the opening (the question) and one page for each part ({t:"h"}) */
   function stepsPages(L2) {
     const B = L2?.deep?.blocks || [];
@@ -12116,6 +12206,7 @@ ${String(text).trim()}`
   }
   function lesson2(topicId, lessonId, opts = {}) {
     const CB4 = kit.cb(), pack = kit.pk(topicId), L2 = pack.lessons.find((l) => l.id === lessonId), Lnum = pack.lessons.indexOf(L2) + 1;
+    routeLesson(topicId, lessonId);   /* maslul-ux: the lesson has an address */
     const saved = get().topics[topicId]?.lessons?.[L2.id];
     const before = kit.had();
     const P = lessonParts(pack, L2), { ways, probs } = P;
@@ -15455,6 +15546,7 @@ body:has(.companion) main{padding-block-end:84px}
     W5.hide();
     renderAll();
     renderSaveState();
+    if (where !== "admin" && routeStart()) return;   /* maslul-ux: a link or a refresh opens the screen it names */
     show(where === "admin" ? "admin" : "courses");
   }
   function goHome() {
@@ -15504,6 +15596,7 @@ body:has(.companion) main{padding-block-end:84px}
     if (name === "courses") renderCourses();
     if (name === "admin") renderAdmin();
     window.scrollTo({ top: 0 });
+    if (name !== "admin") routeSet("#/" + name);   /* maslul-ux */
   }
   function goMap(nodeId) {
     closeSheet();
