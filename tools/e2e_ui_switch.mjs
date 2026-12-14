@@ -217,7 +217,9 @@ for (const theme of ['dark', 'light']) {
   for (const [name, path] of Object.entries(PAGES)) {
     for (const width of [1440, 390]) {
       const id = `${name} ${width} ${theme}`;
-      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) } });
+      /* the system's home has its own screens in the new design (/maslul/#/sys, tools/e2e_maslul.mjs); campus-ui-hub keeps
+         this page in the new colours for the checks of its skin */
+      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: name === 'system' ? { 'campus-ui-hub': '1' } : {} });
       await v.page.evaluate(() => document.fonts.ready);
       const r = await v.page.evaluate(() => {
         const paint = getComputedStyle(document.body, '::before').backgroundColor, cs = getComputedStyle(document.body);

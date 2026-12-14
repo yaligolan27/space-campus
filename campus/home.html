@@ -9,6 +9,11 @@
 <style>
 {{CSS}}
 </style>
+<script>
+/* TEMPORARY, while the two designs are compared: in the new design the in-person system has its own screens in the new
+   front end ("a campus of one course", /maslul/#/sys). campus-ui-hub (this tab only) keeps this page, for the checks of its skin. */
+(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub')) location.replace('{{ROOT}}maslul/#/sys'); } catch (e) {} })();
+</script>
 </head>
 <body>
 <div class="gate open" id="gate" style="--gate-photo:url({{ROOT}}assets/img/israel-night-iss.jpg)">

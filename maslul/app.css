@@ -513,3 +513,25 @@ body.in-player .uisw{bottom:96px}
 }
 .mtop-b{display:flex;align-items:center;gap:8px;min-width:0}
 .plan ul{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:4px;font-size:15.5px;color:var(--ink2)}
+
+/* ---------- the in-person system: its brand line, and the tiles of today (what is on now, attendance) ---------- */
+.cbrand small{font-size:13.5px;font-weight:600;color:var(--mut);white-space:nowrap}
+.tile .grow{min-width:0}
+.tile .k{display:block;font-size:13px;font-weight:700;color:var(--prii);margin-bottom:2px}
+.tile.hot{border-color:var(--pri)}
+.tile.ok .k{color:var(--oki)}
+.tile[hidden]{display:none}
+.badge.dot{min-width:10px;width:10px;height:10px;padding:0}
+.tab .badge.dot{min-width:10px;width:10px;height:10px;padding:0;top:8px;inset-inline-end:24px}
+@media (max-width:760px){
+  .tiles.today{grid-template-columns:1fr}
+  .cbrand small{display:none}
+}
+/* the top bar of the in-person system has five places: between a phone and a wide screen it makes room */
+@media (max-width:1280px){ .cbrand small{display:none} }
+@media (min-width:761px) and (max-width:1100px){
+  .cbar .streak-w{display:none}
+  .pills{margin-inline-start:6px;gap:2px}
+  .pill{padding:0 10px;font-size:14.5px}
+  .cbrand .logos img:nth-child(3){display:none}
+}
