@@ -5,6 +5,13 @@
   "buildCommand": "bash tools/build_web.sh",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "proxy": {
+    "entrypoint": "server/gate-proxy.ts",
+    "matcher": [
+      "/((?!assets/[\\w\\-/]+\\.\\w+$|campus/assets/[\\w\\-/]+\\.\\w+$|api/[\\w\\-]+/?$).*)"
+    ]
+  },
+  "skipMiddlewareRequestBody": true,
   "headers": [
     {
       "source": "/(.*)",
