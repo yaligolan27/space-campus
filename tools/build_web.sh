@@ -8,6 +8,7 @@
 #   courses/*.json   course structure the dashboard reads                     -> /courses/
 #   campus fonts     the dashboard links ../campus/assets/fonts/fonts.css     -> /campus/assets/fonts/
 #   demos/review/    stage-4 daily review + streak demo                       -> /demos/review/
+#   maslul/          TEMPORARY: the new learning experience "המסלול" (behind the old / new switch) -> /maslul/
 # Only built files are published: no sources, plans, migrations or docs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,6 +29,12 @@ mv dist/hub/index.html dist/index.html
 cp engine/ui.js engine/maslul-tokens.css dist/hub/   # TEMPORARY old / new design switch + the tokens of the new one (hub/maslul.css)
 # The Apollo digital course as a regular campus course: packs in the campus template, written from the course sources.
 python3 tools/build_hub_apollo.py --out dist/hub --quiet
+# The new learning experience "המסלול": its own small app, opened instead of the campus when the switch says new.
+# It reads the same progress record as the campus, so changing the switch loses nothing. Its course data is a short
+# summary of the packs above (tools/build_maslul.py).
+cp -R maslul dist/maslul
+cp engine/ui.js engine/maslul-tokens.css dist/maslul/
+python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul
 cp -R admin dist/admin
 cp engine/theme.js dist/admin/theme.js   # light / dark switch, shared with the learner site
 # What this build holds, for the dashboard's backend screen: the structure updates (migration file names) and the

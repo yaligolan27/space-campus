@@ -53,15 +53,16 @@ if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const browser = await chromium.launch();
 /* store: what the browser already holds when the page opens (set once, before the first page only) */
-async function open(path, { width = 1440, note = null, store = {}, scheme = 'dark', steady = false } = {}) {
+async function open(path, { width = 1440, note = null, store = {}, session = {}, scheme = 'dark', steady = false } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme, reducedMotion: 'reduce' });
-  await ctx.addInitScript(([n, key, st]) => {
+  await ctx.addInitScript(([n, key, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;                    /* later pages keep what the pages themselves saved */
     sessionStorage.setItem('e2e-seeded', '1');
     if (n) { localStorage.setItem('campus-acct', JSON.stringify(n)); localStorage.setItem(key, JSON.stringify({ user: { email: 'someone@example.com' } })); }
     for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);
-  }, [note, TOKEN_KEY, store]);
+    for (const k of Object.keys(ss)) sessionStorage.setItem(k, ss[k]);
+  }, [note, TOKEN_KEY, store, session]);
   const page = await ctx.newPage();
   if (steady) {       /* two loads that must come out the same: the same clock, and the same "random" order of the answers */
     await page.clock.setFixedTime(new Date('2026-12-15T08:30:00Z'));
@@ -120,7 +121,7 @@ console.log('2. the address');
     [PAGES.me + '?ui=other', null, PAGES.me + '?ui=other'],
     [PAGES.me + '?menu=new', null, PAGES.me + '?menu=new'],
   ]) {
-    const v = await open(path);
+    const v = await open(path, { session: path.startsWith(PAGES.practice) ? { 'campus-ui-hub': '1' } : {} });   /* in the new design the practice page opens the new screen (e2e_maslul part 10c) */
     const s = await state(v.page);
     check(path + ': design ' + design, s.kept === design && s.ui === (design === 'new' ? 'new' : null), JSON.stringify(s));
     check(path + ': the address is left as ' + clean, s.url === clean, s.url);
@@ -133,7 +134,7 @@ console.log('2. the address');
 console.log('3. the switch');
 for (const width of [1440, 390]) {
   const name = width > 760 ? 'computer' : 'phone';
-  const v = await open(PAGES.course + '?ui=new', { width });
+  const v = await open(PAGES.course + '?ui=new', { width, session: { 'campus-ui-hub': '1' } });   /* the practice page below stays itself in the new design */
   let s = await state(v.page);
   check(name + ': opened in the new design, the switch marks it', s.ui === 'new' && s.on.join() === 'חדש', JSON.stringify(s));
   const box = await v.page.evaluate(() => { const r = document.querySelector('.uisw').getBoundingClientRect(), b = [...document.querySelectorAll('.uisw button')].map((e) => e.getBoundingClientRect().height);
@@ -216,7 +217,10 @@ for (const theme of ['dark', 'light']) {
   for (const [name, path] of Object.entries(PAGES)) {
     for (const width of [1440, 390]) {
       const id = `${name} ${width} ${theme}`;
-      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) } });
+      /* the system's home, schedule, attendance, practice, personal area, Riki and commanders' system have their own screens in
+         the new design (/maslul/#/sys, tools/e2e_maslul.mjs, tools/e2e_accounts.mjs part 12); campus-ui-hub keeps these pages
+         in the new colours for the checks of their skin */
+      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: ['system', 'schedule', 'checkin', 'practice', 'me', 'riki', 'staff'].includes(name) ? { 'campus-ui-hub': '1' } : {} });
       await v.page.evaluate(() => document.fonts.ready);
       const r = await v.page.evaluate(() => {
         const paint = getComputedStyle(document.body, '::before').backgroundColor, cs = getComputedStyle(document.body);
@@ -280,15 +284,31 @@ for (const width of [1440, 390]) {
 }
 
 /* ---------- 7. the campus (/) in the new design ----------
-   The campus (hub/) has its own layer of the new design (hub/maslul.css) and the same switch. The landing page's sign-in
-   leads to /?ui=new. In the new design the gate ("ברוך הבא") is skipped, and day / night follows the site's choice. */
+   In the new design the campus opens the new experience "המסלול" (/maslul/, its own test: tools/e2e_maslul.mjs) instead.
+   The landing page's sign-in leads to /?ui=new, so it lands there too, and the switch there goes back to the campus.
+   The campus (hub/) also keeps its own layer of the new design (hub/maslul.css), kept for a tab that asks for it
+   (sessionStorage campus-ui-hub): in it the gate ("ברוך הבא") is skipped, and day / night follows the site's choice. */
 console.log('7. the campus in the new design');
+const HUB = { 'campus-ui-hub': '1' };
 const hubState = (page) => page.evaluate(() => { const r = document.documentElement, w = document.querySelector('.welcome');
   return { ui: r.getAttribute('data-ui'), theme: r.getAttribute('data-theme'), url: location.pathname + location.search, key: localStorage.getItem('campus-ui'),
     courses: !document.getElementById('v-courses').hidden, gate: !!(w && !w.classList.contains('off')), btn: !document.getElementById('mTheme').hidden,
     sw: !!document.querySelector('.uisw'), bg: getComputedStyle(document.body).backgroundColor, font: getComputedStyle(document.body).fontFamily,
     names: Array.from(document.querySelectorAll('.ccard-n')).map((e) => e.textContent.trim()) }; });
 const hubReady = (page) => page.waitForFunction(() => !document.getElementById('v-courses').hidden || !!document.querySelector('#wlEnter'), null, { timeout: 20000 }).catch(() => {});
+{
+  const v = await open('/?ui=new', { width: 1440 });
+  await v.page.waitForURL('**/maslul/', { timeout: 15000 }).catch(() => {});
+  await v.page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 }).catch(() => {});
+  const m = await v.page.evaluate(() => ({ url: location.pathname + location.search, ui: document.documentElement.getAttribute('data-ui'), key: localStorage.getItem('campus-ui'), hero: !!document.querySelector('.hero'), sw: !!document.querySelector('.uisw') }));
+  check('campus, new design: /?ui=new opens "המסלול" at /maslul/, with the switch', m.url === '/maslul/' && m.ui === 'new' && m.key === 'new' && m.hero && m.sw, JSON.stringify(m));
+  check('campus, new design: no errors on the way', v.errors.length === 0, v.errors.join(' | '));
+  await Promise.all([v.page.waitForURL((u) => u.pathname === '/', { timeout: 15000 }), v.page.click('.uisw button[data-ui-set="old"]')]);
+  await hubReady(v.page); await v.page.waitForTimeout(300);
+  const b = await hubState(v.page);
+  check('campus, new design: the switch in "המסלול" goes back to the campus as it is', b.ui === null && b.key === 'old' && b.gate && b.url === '/', JSON.stringify(b));
+  await v.ctx.close();
+}
 {
   const o = await open('/', { width: 1440 });
   await hubReady(o.page); await o.page.waitForTimeout(300);
@@ -298,7 +318,7 @@ const hubReady = (page) => page.waitForFunction(() => !document.getElementById('
   await o.ctx.close();
   for (const [width, theme] of [[1440, 'dark'], [1440, 'light'], [390, 'dark'], [390, 'light']]) {
     const name = `campus ${width} ${theme}`;
-    const v = await open('/?ui=new', { width, scheme: theme });
+    const v = await open('/?ui=new', { width, scheme: theme, session: HUB });
     await hubReady(v.page); await v.page.waitForTimeout(800);
     const s = await hubState(v.page);
     check(name + ': ?ui=new is kept and leaves the address', s.ui === 'new' && s.key === 'new' && s.url === '/', JSON.stringify(s));
@@ -313,7 +333,7 @@ const hubReady = (page) => page.waitForFunction(() => !document.getElementById('
     await v.ctx.close();
   }
   /* the day / night button keeps the choice for the whole site; the switch goes back to the current design */
-  const v = await open('/', { width: 1440, scheme: 'dark', store: { 'campus-ui': 'new', 'campus-ui-switch': '1' } });
+  const v = await open('/', { width: 1440, scheme: 'dark', store: { 'campus-ui': 'new', 'campus-ui-switch': '1' }, session: HUB });
   await hubReady(v.page); await v.page.waitForTimeout(500);
   await v.page.click('#mTheme'); await v.page.waitForTimeout(300);      /* the campus keeps a near-zero transition under reduced motion */
   const t = await v.page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('campus:theme'), getComputedStyle(document.body).backgroundColor]);

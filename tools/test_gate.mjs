@@ -93,10 +93,30 @@ await test('a visitor who opens a page is sent to sign in, and comes back to the
   assert.equal(r.headers.get('location'), '/account/?next=' + encodeURIComponent('/apollo/04-orbit-types/?x=1&y=%D7%90'));
   assert.match(r.headers.get('cache-control'), /no-store/);
   assert.equal(r.headers.get('x-campus-gate'), 'signin');
-  const root = await ask('/', page);
-  assert.equal(root.headers.get('location'), '/account/?next=%2F');
   const old = await ask('/apollo/', { accept: 'text/html' });           // a browser that sends no Sec-Fetch headers
   assert.equal(old.status, 302);
+});
+await test('the campus address itself takes a visitor to the landing page; a browser that signed in before goes through sign-in', async () => {
+  for (const [path, to] of [['/', '/welcome/'], ['/index.html', '/welcome/'], ['/?to=sys', '/welcome/?to=sys'], ['/index.html?to=sys', '/welcome/?to=sys']]) {
+    const r = await ask(path, page);
+    assert.equal(r.status, 302, path); assert.equal(r.headers.get('location'), to, path);
+    assert.equal(r.headers.get('x-campus-gate'), 'signin');
+  }
+  // any other query, and any other address, still asks to sign in and comes back to it
+  assert.equal((await ask('/?x=1', page)).headers.get('location'), '/account/?next=' + encodeURIComponent('/?x=1'));
+  assert.equal((await ask('/?to=sys&x=1', page)).headers.get('location'), '/account/?next=' + encodeURIComponent('/?to=sys&x=1'));
+  assert.equal((await ask('/hub/', page)).headers.get('location'), '/account/?next=%2Fhub%2F');
+  // signed in here before (the account script's campus_known cookie), the door cookie ran out: straight through sign-in
+  const back = await ask('/', Object.assign({}, page, { cookie: 'theme=dark; campus_known=1' }));
+  assert.equal(back.headers.get('location'), '/account/?next=%2F');
+  assert.equal((await ask('/', Object.assign({}, page, { cookie: 'campus_known=0' }))).headers.get('location'), '/welcome/');
+  assert.equal((await ask('/', Object.assign({}, page, { cookie: 'xcampus_known=1' }))).headers.get('location'), '/welcome/');
+  // a piece of a page, or a form post, to the campus address: a status, never the landing page
+  assert.equal((await ask('/', piece)).status, 401);
+  assert.equal((await ask('/', page, env, 'POST')).status, 401);
+  // a signed-in account with an expired token goes to sign in (it renews there), not to the landing page
+  const ex = await ask('/', Object.assign({}, page, cookie(jwt({ sub: 'u-active', exp: now() - 5 }))));
+  assert.equal(ex.headers.get('location'), '/account/?next=%2F');
 });
 await test('a piece of a page gets a status, a frame gets a short note, a form post is never redirected', async () => {
   const j = await ask('/hub/packs/apollo/domain.json', piece);

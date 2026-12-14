@@ -111,6 +111,10 @@ browser() {
   node tools/e2e_ui_switch.mjs --shots "$logs/ui" > "$logs/ui.log" 2>&1 || { cat "$logs/ui.log"; exit 1; }
   tail -1 "$logs/ui.log"
 
+  step "הקמפוס החדש (המסלול): קורסים דיגיטליים בלבד, שיעור צעד אחר צעד, מבחן תרגול, חזרה יומית אחת לקמפוס"
+  node tools/e2e_maslul.mjs --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
+  tail -1 "$logs/maslul.log"
+
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
 
   E2E_PG="${E2E_PG:-postgresql://postgres:postgres@127.0.0.1:5432/postgres}"

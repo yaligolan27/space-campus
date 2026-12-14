@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""The data of "המסלול", the new experience of the campus (maslul/): small files per course, from the campus packs.
+
+The home, the course path and the daily practice need the shape of a course and its review questions, not its full text.
+The campus packs hold all of it (13 packs, about 7 MB), so this reads them once at build time and writes:
+
+  <out>/data/apollo.json        parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline)
+  <out>/data/apollo-cards.json  the review questions of every chapter, for the daily practice of the campus
+
+A lesson itself is read from its pack (hub/packs/apollo/apNN.json) when it is opened.
+
+The in-person system of Apollo has its own daily practice (the ladder of campus/review.js: an idea returns after 3, 7,
+14 and 30 days, the question deepens at each station). Its questions are the review items of the chapter pages
+(<site>/apollo/course-data.js, 2 MB), so this also writes them in a short form, one file per chapter, plus an index:
+
+  <out>/data/apollo-review.json        chapters {id, n, title, topics} and every idea: [chapter, topic, chapters with items]
+  <out>/data/apollo-review/<id>.json   the review items of one chapter, read only when an idea of it is open
+
+Ids are the chapter pages' own (apollo-01/q-r-...), so a session saved on one design is resumed on the other.
+
+The commanders' system of the in-person course (#/sys/staff) is the code of its page, /apollo-system/staff/ (campus/app.js +
+campus/staff.js), mounted into the new screens. This writes it as one script with the page's data (the exam and chapter names):
+
+  <out>/commanders.js                  loaded by app.js the first time a screen of the system opens
+
+The dashboard (#/sys/admin) is the code of /admin/ the same way (admin/config.js + demo.js + admin.js), for admins and staff:
+
+  <out>/dashboard.js                   loaded by app.js the first time a screen of the dashboard opens
+
+Usage: python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul    (tools/build_web.sh runs it)
+"""
+import argparse
+import html
+import json
+import re
+from pathlib import Path
+
+
+
+def plain(s: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def lead_of(blocks: list) -> str:
+    """The opening question of a lesson: the first block marked x-lead in its deep reading."""
+    for b in blocks:
+        if b.get("t") == "html" and "x-lead" in (b.get("html") or ""):
+            return plain(b["html"])
+    return ""
+
+
+def short(name: str) -> str:
+    """'מכניקה מסלולית: כוחות, כבידה ותנועה במסלול' -> 'מכניקה מסלולית' (the name on a station of the path)."""
+    return name.split(":")[0].strip()
+
+
+def course(packs: Path, cid: str):
+    dom = json.loads((packs / cid / "domain.json").read_text(encoding="utf-8"))
+    topics = {t["id"]: t for b in dom.get("branches", []) for t in b.get("topics", [])}
+    chapters, cards = [], []
+    for p in dom.get("parts", []):
+        for pid in p["ids"]:
+            f = packs / cid / f"{pid}.json"
+            if not f.exists():
+                continue
+            pk = json.loads(f.read_text(encoding="utf-8"))
+            t = topics.get(pid, {})
+            lessons = []
+            for L in pk.get("lessons", []):
+                blocks = (L.get("deep") or {}).get("blocks") or []
+                lessons.append({
+                    "id": L["id"], "n": L["n"], "min": L.get("minutes") or 20, "lead": lead_of(blocks),
+                    "steps": len(L.get("sections") or []),
+                })
+            chapters.append({
+                "id": pid, "num": pk.get("num"), "n": pk["n"], "short": short(pk["n"]), "why": pk.get("why") or t.get("what", ""),
+                "hours": pk.get("hours"), "lessons": lessons,
+            })
+            for c in pk.get("cards", []):
+                if c.get("type") != "mcq" or not c.get("options"):
+                    continue
+                cards.append({k: c[k] for k in ("id", "sec", "q", "options", "ok", "why", "a", "explain") if k in c} | {"ch": pid})
+    parts = [{"n": p["n"], "short": p["n"].split("·")[-1].strip(), "w": p.get("w", ""), "ids": p["ids"]} for p in dom.get("parts", [])]
+    outline = {"id": cid, "name": dom.get("name"), "add": dom.get("add"), "n": dom.get("n"), "parts": parts, "chapters": chapters}
+    return outline, cards
+
+
+LTR = re.compile(r"<span class=['\"]ltr['\"]>(.*?)</span>", re.S)
+
+
+def text(s) -> str:
+    """The text of a field of the chapter pages: a formula marked ltr becomes a left-to-right isolate, other tags are dropped."""
+    s = LTR.sub(lambda m: "\u2066" + m.group(1) + "\u2069", s or "")
+    return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+
+
+KINDS = {"mcq": "m", "numeric": "n", "open": "o"}
+
+
+def review(site: Path, cid: str):
+    """The review items of the chapter pages, as campus/review.js indexes them (only items with ideas; an idea belongs
+    to the chapter where it first leads an item)."""
+    t = (site / cid / "course-data.js").read_text(encoding="utf-8")
+    data = json.loads(t[t.index("{"): t.rindex("}") + 1])
+    chapters, atoms, per = [], {}, {}
+    for c in data["chapters"]:
+        if not c.get("built"):
+            continue
+        ci = len(chapters)
+        chapters.append({"id": c["id"], "n": c["n"], "title": c["title"], "topics": {x["id"]: x["title"] for x in c.get("topics", [])}})
+        items = per.setdefault(c["id"], [])
+        for qid in (c.get("review") or {}).get("items") or []:
+            q = (c.get("questions") or {}).get(qid)
+            if not q or not q.get("atoms") or q.get("type") not in KINDS:
+                continue
+            it = {"id": c["id"] + "/" + qid, "s": (q.get("review") or {}).get("stage") or 1, "a": q["atoms"], "t": q.get("topic"),
+                  "k": KINDS[q["type"]], "q": text(q.get("prompt"))}
+            if q["type"] == "mcq":
+                it["o"] = [[text(o.get("text")), 1 if o.get("correct") else 0, text(o.get("why"))] for o in q.get("options") or []]
+                if sum(o[1] for o in it["o"]) != 1:
+                    raise SystemExit(f"review item {it['id']}: needs exactly one right option")
+            elif q["type"] == "numeric":
+                it["n"] = q["answer"]
+                if q.get("tolerance") is not None:
+                    it["tol"] = q["tolerance"]
+                if q.get("unit"):
+                    it["u"] = text(q["unit"])
+            else:
+                it["m"] = text(q.get("model"))
+                if q.get("selfCheck"):
+                    it["sc"] = [text(x) for x in q["selfCheck"]]
+            if q.get("explanation"):
+                it["x"] = text(q["explanation"])
+            items.append(it)
+            for i, a in enumerate(q["atoms"]):
+                if i == 0 and a not in atoms:
+                    atoms[a] = [ci, q.get("topic"), []]
+    for c in chapters:                                              # where the items of each idea are (usually its own chapter)
+        for it in per[c["id"]]:
+            for a in it["a"]:
+                if a in atoms and chapters.index(c) not in atoms[a][2]:
+                    atoms[a][2].append(chapters.index(c))
+    return {"course": cid, "chapters": chapters, "atoms": atoms}, per
+
+
+def me(site: Path, cid: str):
+    """The personal area of the in-person system (#/sys/me): what the personal-area page of the chapter pages knows
+    (site/<course>/me, built by tools/build.py build_me) that the new screens do not: the ideas of each topic with their
+    text, the pass mark of each topic quiz, the chapter exams and the part exams. Keyed by the ids of the new screens."""
+    t = (site / cid / "me" / "index.html").read_text(encoding="utf-8")
+    m = re.search(r"<script>window\.ME = (\{.*?\});</script>", t, re.S)
+    if not m:
+        raise SystemExit("maslul: the personal-area page has no window.ME")
+    d = json.loads(m.group(1))
+    slug = {c["slug"]: "ap" + c["id"][-2:] for c in d["chapters"]}
+    chs = {}
+    for c in d["chapters"]:
+        if not c.get("built"):
+            continue
+        x = c.get("exam") or None
+        chs["ap" + c["id"][-2:]] = {
+            "x": {"n": x.get("count") or 20, "pass": x.get("pass", 0.7)} if x else None,
+            "t": [{"q": (tp.get("quiz") or {}).get("pass") if tp.get("quiz") else None,
+                   "a": [[a["id"], text(a.get("x"))] for a in tp.get("atoms", [])]} for tp in c.get("topics", [])],
+        }
+    parts = []
+    for p in d.get("parts", []):
+        x = p.get("exam") or {}
+        parts.append({"t": p["title"], "ids": [slug[s] for s in p["chapters"] if s in slug],
+                      "x": {"id": x["id"], "t": x.get("title"), "pass": x.get("pass", 0.7), "href": x.get("href")} if x.get("id") else None})
+    return {"course": cid, "riki": bool(d.get("riki")), "parts": parts, "ch": chs}
+
+
+def commanders(site: Path) -> str:
+    """The commanders' system for the new screens: the same two scripts as its page, and that page's data (window.APP of
+    <site>/apollo-system/staff, built by tools/build.py build_account_pages) without its site root (the new screens set their own)."""
+    t = (site / "apollo-system" / "staff" / "index.html").read_text(encoding="utf-8")
+    m = re.search(r"<script>window\.APP = (\{.*?\});</script>", t, re.S)
+    if not m:
+        raise SystemExit("maslul: the commanders' page has no window.APP")
+    d = json.loads(m.group(1))
+    d.pop("root", None)
+    src = Path(__file__).resolve().parent.parent / "campus"
+    head = ("/* GENERATED by tools/build_maslul.py, do not edit: the commanders' system (campus/app.js + campus/staff.js, the same code as\n"
+            "   /apollo-system/staff/) for the new screens. maslul/app.js sets window.STAFF_CFG and loads this at #/sys/staff. */\n")
+    data = "window.STAFF_CFG = window.STAFF_CFG || {};\nwindow.STAFF_CFG.data = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    return head + data + (src / "app.js").read_text(encoding="utf-8") + "\n" + (src / "staff.js").read_text(encoding="utf-8")
+
+
+def dashboard() -> str:
+    """The dashboard for the new screens: the three scripts of its page /admin/, as they are (admin.js mounts itself when
+    window.ADMIN_CFG is set)."""
+    src = Path(__file__).resolve().parent.parent / "admin"
+    head = ("/* GENERATED by tools/build_maslul.py, do not edit: the dashboard (admin/config.js + demo.js + admin.js, the same code as\n"
+            "   /admin/) for the new screens. maslul/app.js sets window.ADMIN_CFG and loads this at #/sys/admin. */\n")
+    return head + "".join((src / f).read_text(encoding="utf-8") + "\n" for f in ("config.js", "demo.js", "admin.js"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--packs", default="dist/hub/packs")
+    ap.add_argument("--site", default="dist")
+    ap.add_argument("--out", default="dist/maslul")
+    a = ap.parse_args()
+    out = Path(a.out) / "data"
+    out.mkdir(parents=True, exist_ok=True)
+    c, cards = course(Path(a.packs), "apollo")
+    (out / "apollo.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "apollo-cards.json").write_text(json.dumps({"course": "apollo", "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    n = sum(len(ch["lessons"]) for ch in c["chapters"])
+    print(f"maslul: apollo, {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
+    idx, per = review(Path(a.site), "apollo")
+    (out / "apollo-review").mkdir(exist_ok=True)
+    (out / "apollo-review.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for cid, items in per.items():
+        (out / "apollo-review" / f"{cid}.json").write_text(json.dumps({"chapter": cid, "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"maslul: apollo in-person practice, {len(idx['atoms'])} ideas, {sum(len(v) for v in per.values())} review items in {len(per)} chapters")
+    md = me(Path(a.site), "apollo")
+    (out / "apollo-me.json").write_text(json.dumps(md, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (Path(a.out) / "commanders.js").write_text(commanders(Path(a.site)), encoding="utf-8")
+    (Path(a.out) / "dashboard.js").write_text(dashboard(), encoding="utf-8")
+    print(f"maslul: apollo personal area, {sum(len(c['t']) for c in md['ch'].values())} topics, {sum(len(t['a']) for c in md['ch'].values() for t in c['t'])} ideas, {len(md['parts'])} parts")
+
+if __name__ == "__main__":
+    main()

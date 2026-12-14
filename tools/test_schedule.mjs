@@ -5,7 +5,7 @@
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { eventsFromIcs, eventsFromGoogleApi, sampleIcs, wallToUtc, cleanText } from '../server/schedule-core.mjs';
-import { handle, accessMode, seesStaffLayer } from '../server/schedule-handler.mjs';
+import { handle, accessMode, seesStaffLayer, cleanCalendarAddress, describeCalendarAddress } from '../server/schedule-handler.mjs';
 import { _resetAuthCache } from '../server/supabase-auth.mjs';
 
 let failed = 0, passed = 0;
@@ -208,6 +208,37 @@ await test('feed problems become clear errors', async () => {
   assert.equal(miss.status, 502); assert.equal(miss.body.error, 'calendar_not_found');
   const html = await call({ APOLLO_CALENDAR_ICS: FEED_URL.replace('basic.ics', 'html'), APOLLO_SCHEDULE_PUBLIC: '1' });
   assert.equal(html.body.error, 'calendar_not_ical');
+});
+await test('the pasted iCal address is cleaned: direction marks, quotes, spaces, a label, webcal', () => {
+  const g = 'https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/private-0123456789abcdef/basic.ics';
+  for (const v of ['\u200E' + g, '\u200F' + g + '\u200F', '"' + g + '"', '  ' + g + '\n', '\u202B' + g + '\u202C', '\uFEFF' + g,
+    'כתובת סודית בפורמט iCal ' + g, '<' + g + '>', g.replace('https://', 'webcal://'), g + '.']) {
+    assert.equal(cleanCalendarAddress(v), g, JSON.stringify(v));
+  }
+  assert.equal(cleanCalendarAddress('abc@group.calendar.google.com'), '');
+  assert.equal(cleanCalendarAddress(''), '');
+  assert.equal(cleanCalendarAddress(undefined), '');
+});
+await test('an unusable address: clear error, gate stays closed, and the log never shows the address', async () => {
+  const secret = 'abc@group.calendar.google.com private-SECRET123';
+  const logged = [], realErr = console.error;
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    const r = await call({ APOLLO_CALENDAR_ICS: secret, APOLLO_SCHEDULE_PUBLIC: '1' });
+    assert.equal(r.status, 502); assert.equal(r.body.error, 'calendar_address_invalid');
+    const g = await call({ APOLLO_CALENDAR_ICS: secret });
+    assert.equal(g.status, 401); assert.equal(g.body.need, 'google');            // still treated as a real calendar
+  } finally { console.error = realErr; }
+  const text = logged.join('\n');
+  assert.match(text, /calendar address is not a web address/);
+  assert.match(text, /no scheme/);
+  assert.ok(!text.includes('SECRET123') && !text.includes('abc@'), 'the address is not logged');
+  assert.match(describeCalendarAddress('\u200Ehttps://calendar.google.com/x/private-1/basic.ics'), /starts with U\+200E.*invisible.*google calendar host.*secret address/);
+});
+await test('an address with a direction mark is read like a clean one', async () => {
+  const r = await call({ APOLLO_CALENDAR_ICS: '\u200E' + FEED_URL + '?rtl ', APOLLO_SCHEDULE_PUBLIC: '1' });
+  assert.equal(r.status, 200); assert.equal(r.body.source, 'calendar');
+  assert.ok(r.body.events.some(e => e.key === 'weekly@google.com|20261215T070000Z'));
 });
 await test('preflight and other methods', async () => {
   const o = await handle(new Request('http://site/api/apollo-schedule', { method: 'OPTIONS' }), {});
