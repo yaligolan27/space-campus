@@ -210,6 +210,11 @@ for (const theme of ['dark', 'light']) {
       let detail = '';
       if (diff >= 0) { const x = await styles(plain.page, diff), y = await styles(withSwitch.page, diff); detail = x[0] + ': ' + x.filter((p, i) => p !== y[i]).slice(0, 3).join(' ') + ' -> ' + y.filter((p, i) => p !== x[i]).slice(0, 3).join(' '); }
       if (diff === -2) detail = a.length + ' elements against ' + b.length;
+      if (diff !== -1) {          /* what the two pages looked like as a whole, to find a difference that is not in one element */
+        const shape = (pg) => pg.evaluate(() => { const d = document.documentElement, bd = document.body, m = document.querySelector('main');
+          return [innerWidth, d.clientWidth, bd.clientWidth, getComputedStyle(bd).paddingInlineStart, m && m.parentElement.tagName + ':' + m.parentElement.clientWidth, d.className, bd.className, getComputedStyle(d).getPropertyValue('--side-w'), d.getAttribute('data-theme')].join(' '); });
+        detail += ' || plain: ' + await shape(plain.page) + ' || with the switch: ' + await shape(withSwitch.page);
+      }
       check(`${name} ${width} ${theme}: ${a.length} elements, all styled exactly as without the switch`, diff === -1, detail);
       check(`${name} ${width} ${theme}: the switch is there, on the current design`, (await state(withSwitch.page)).sw && (await state(withSwitch.page)).ui === null);
       check(`${name} ${width} ${theme}: the status-bar colour is the current one`, await meta(plain) === await meta(withSwitch));
