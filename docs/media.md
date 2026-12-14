@@ -27,7 +27,7 @@
 | הטבלה, האחסון וההרשאות | ליבה | `supabase/migrations/20261214123000_campus_course_media.sql` |
 | קריאת התוצרים, קישורים חתומים, העלאה | ליבה | `campus/media.js` (מתפרסם כ-`assets/campus-media.js`) |
 | מסך ההעלאה ודף ההפקה | ליבה | `admin/media.html`, `admin/media.js`, `admin/media.css` |
-| התצוגה בפרק של הקמפוס | ליבה | `hub/app.js` (הקטעים שמסומנים `nlm-media`), `hub/app.css` |
+| התצוגה בפרק של הקמפוס | ליבה | `hub/app.js` (הקטעים שמסומנים `nlm-media`), `hub/app.css`, ובעיצוב החדש "המסלול" `hub/maslul.css` חלק 8 (הנושא שמתנגן עכשיו מסומן בשמש) |
 | רשימת הפרקים והנושאים למסך ההעלאה | ליבה | `tools/build_media_sheets.py` כותב `courses/<קורס>/production.json` בזמן הבנייה |
 | למי הפודקאסט והמצגת פונים, ואיזה מסמך מקור שייך לכל פרק | התאמה לקורס | `courses/<קורס>/media.json` |
 

@@ -52,7 +52,9 @@ async function open(browser, o = {}) {
   const context = await browser.newContext({ viewport: { width, height: o.phone ? 844 : 900 }, deviceScaleFactor: 2, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', isMobile: !!o.phone, hasTouch: !!o.phone });
   await context.route(SB + '/**', (route) => forward(route, calls));
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
-  if (o.light) await context.addInitScript(() => { try { localStorage.setItem('campus:theme', 'light'); } catch (e) { /* ignore */ } });
+  if (o.light || o.dark) await context.addInitScript((t) => { try { localStorage.setItem('campus:theme', t); } catch (e) { /* ignore */ } }, o.light ? 'light' : 'dark');
+  /* TEMPORARY with the design switch (engine/ui.js): the new design "המסלול" on this browser */
+  if (o.ui) await context.addInitScript((v) => { try { localStorage.setItem('campus-ui', v); } catch (e) { /* ignore */ } }, o.ui);
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push((o.name || 'page') + ' error: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push((o.name || 'page') + ' console: ' + m.text().slice(0, 200)); });
@@ -79,7 +81,10 @@ async function makeDeck(browser) {
 /* the campus (hub): into the Apollo course and to the sheet of one chapter */
 async function chapterSheet(page, pack) {
   await page.goto(WEB + '/');
-  await page.getByText('לקורסים שלי').first().click();
+  /* the current design opens on a welcome screen; the new design ("המסלול") goes straight to the courses */
+  const isNew = await page.evaluate(() => document.documentElement.getAttribute('data-ui') === 'new');
+  if (!isNew) await page.getByText('לקורסים שלי').first().click();
+  else await page.locator('#wlEnter').waitFor({ state: 'detached' });       // the gate is only the moment of loading
   await page.getByText('המסלול', { exact: true }).first().click();
   await page.locator(`[data-topic="${pack}"]:visible`).first().click();
   await page.locator(`[data-cm-rows="${pack}"]`).waitFor();
@@ -254,6 +259,62 @@ try {
   await fits(pp, 'notebook notice, 390');
   await shot(pp, 'learner-06-phone-notebook');
   await LP.context.close();
+
+  /* ============ 3b. the same chapter in the new design "המסלול" (TEMPORARY, while the two designs are compared) ============ */
+  console.log('3b. learner in the new design: night and day, desktop and phone');
+  for (const theme of ['night', 'day']) {
+    const N = await open(browser, { name: 'learner new ' + theme, session: S.dana, ui: 'new', light: theme === 'day', dark: theme === 'night' }), pn = N.page;
+    await chapterSheet(pn, 'ap01');
+    ok((await pn.evaluate(() => document.documentElement.getAttribute('data-ui'))) === 'new', `new design (${theme}): the campus is in the new design`);
+    await pn.locator('[data-cmedia="notebook"]').waitFor();           // the rows are drawn again once the uploads are known
+    await pn.locator('[data-cm-rows="ap01"]').scrollIntoViewIfNeeded();
+    await pn.waitForTimeout(500);
+    await shot(pn, `new-${theme}-01-chapter-rows`);
+    await pn.locator('[data-cmedia="podcast"]').click();
+    await pn.locator('.pp-topics .pp-topic').nth(2).waitFor();
+    await pn.waitForFunction(() => { const a = document.querySelector('audio'); return a && a.readyState >= 1 && a.duration > 500; }, null, { timeout: 20000 });
+    await pn.locator('.pp-topics .pp-topic').nth(1).click();
+    await pn.waitForFunction(() => { const a = document.querySelector('audio'); return a && a.currentTime >= 90; }, null, { timeout: 10000 });
+    await pn.evaluate(() => document.querySelector('audio').pause());
+    await pn.waitForTimeout(400);                                   // the mark of the topic fades in
+    const look = await pn.evaluate(() => {
+      const cur = document.querySelector('.pp-topic[aria-current="true"]'), other = document.querySelector('.pp-topic:not([aria-current="true"])');
+      const cs = (e) => getComputedStyle(e), probe = document.createElement('i');
+      probe.style.color = 'var(--m-sun)'; cur.appendChild(probe); const sun = cs(probe).color; probe.remove();
+      return { font: cs(cur).fontFamily, curShadow: cs(cur).boxShadow, otherBg: cs(other).backgroundColor, curBg: cs(cur).backgroundColor, sun };
+    });
+    ok(/Rubik/.test(look.font), `new design (${theme}): the topic list is in the new typeface (${look.font})`);
+    ok(look.curBg !== look.otherBg && look.curShadow.includes(look.sun), `new design (${theme}): the topic playing now has the sun ("where you are now"): ${look.curShadow}`);
+    await shot(pn, `new-${theme}-02-player-topics`);
+    await chapterSheet(pn, 'ap01');
+    await pn.locator('[data-cmedia="slides"]').click();
+    await pn.waitForFunction(() => Array.from(document.images).some((i) => /course-media/.test(i.src) && i.naturalWidth === 1600), null, { timeout: 15000 });
+    await pn.waitForTimeout(500);
+    await shot(pn, `new-${theme}-03-slides`);
+    await chapterSheet(pn, 'ap01');
+    await pn.locator('[data-cmedia="notebook"]').click();
+    await pn.locator('.nbk').waitFor();
+    await pn.waitForTimeout(600);
+    const btn = await pn.evaluate(() => { const b = document.querySelector('.nbk a.btn'), c = getComputedStyle(b); return { bg: c.backgroundColor, shadow: c.boxShadow, under: c.textDecorationLine }; });
+    ok(/rgb\(\d+, \d+, \d+\) 0px 4px 0px/.test(btn.shadow) && btn.under === 'none', `new design (${theme}): the notebook button is the main button of the new design (${btn.shadow})`);
+    await shot(pn, `new-${theme}-04-notebook-notice`);
+    await N.context.close();
+
+    const NP = await open(browser, { name: 'learner new phone ' + theme, session: S.dana, ui: 'new', light: theme === 'day', dark: theme === 'night', phone: true }), pq = NP.page;
+    await chapterSheet(pq, 'ap01');
+    await pq.locator('[data-cmedia="podcast"]').click();
+    await pq.locator('.pp-topics .pp-topic').nth(2).waitFor();
+    await pq.waitForTimeout(600);
+    await fits(pq, `new design (${theme}): player with topics, 390`);
+    await shot(pq, `new-${theme}-05-phone-player`);
+    await chapterSheet(pq, 'ap01');
+    await pq.locator('[data-cmedia="notebook"]').click();
+    await pq.locator('.nbk').waitFor();
+    await pq.waitForTimeout(600);
+    await fits(pq, `new design (${theme}): notebook notice, 390`);
+    await shot(pq, `new-${theme}-06-phone-notebook`);
+    await NP.context.close();
+  }
 
   /* ============ 4. who gets a file ============ */
   console.log('4. the files: an active account only');

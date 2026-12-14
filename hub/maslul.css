@@ -143,3 +143,16 @@
 :root[data-ui=new] .sd-photo .sl-in{background:color-mix(in srgb,var(--m-bg) 70%,transparent)}
 :root[data-ui=new] .riki-row.ask-locked{background:color-mix(in srgb,var(--m-sf) 60%,transparent)}
 :root[data-ui=new] .wl-msg{background:var(--m-sf)}
+
+/* ---------- 8. the chapter's NotebookLM outputs (nlm-media, see docs/media.md): podcast topics, notebook notice ----------
+   The player, the slides viewer and the rows are the campus's own and take the tokens above. Here: the topic playing now
+   is "where you are now", so it gets the sun (as the point you are at on the course hero); the times line up as numbers. */
+:root[data-ui=new] .pp-topic{border-radius:14px;border-inline-start:0;color:var(--m-ink2)}
+:root[data-ui=new] .pp-topic:hover{background:var(--m-sf2)}
+:root[data-ui=new] .pp-topic .tm{font-variant-numeric:tabular-nums;color:var(--m-mut)}
+:root[data-ui=new] .pp-topic[aria-current="true"]{background:var(--m-suns);color:var(--m-ink);box-shadow:inset 0 0 0 1.5px var(--m-sun)}
+:root[data-ui=new] .pp-topic[aria-current="true"] .tm{color:var(--m-suni);font-weight:700}
+:root[data-ui=new] .pp-chap{background:var(--m-mut);opacity:.7}
+:root[data-ui=new] .nbk{border-radius:20px}
+:root[data-ui=new] .nbk ul{color:var(--m-ink2)}
+:root[data-ui=new] .nbk .nbk-l li:last-child{color:var(--m-ink)}
