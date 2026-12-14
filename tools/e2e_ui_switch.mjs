@@ -174,12 +174,17 @@ for (const width of [1440, 390]) {
 
 /* ---------- 4. the current design does not move ---------- */
 console.log('4. the current design is untouched');
-/* every element of the page with every computed style. The switch's own box is left out, and so are the --tokens: the browser
-   lists them in no fixed order, and a token nothing uses changes nothing. hash: one number per element; at: the styles of one. */
+/* every element of the page with every computed style, and where it sits. The switch's own box is left out, and so are
+   - the --tokens: the browser lists them in no fixed order, and a token nothing uses changes nothing;
+   - the side margins as styles: for "margin: 0 auto" Chrome answers 0px on one load and the real 12px on the next, with the
+     page laid out the same (seen on two plain loads of the course page, no switch at all). Where the element really sits,
+     its box, is compared instead, and that also catches any margin that moves it.
+   hash: one number per element; at: the styles of one. */
 const styles = (page, at) => page.evaluate((at) => {
   const list = [document.documentElement, document.body, ...document.body.querySelectorAll('*')].filter((e) => !e.closest('.uisw') && e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE');
-  const one = (e) => { const cs = getComputedStyle(e), o = [e.tagName + '.' + (typeof e.className === 'string' ? e.className : '')];
-    for (let i = 0; i < cs.length; i++) { const p = cs[i]; if (!/^(--|animation|transition)/.test(p)) o.push(p + ':' + cs.getPropertyValue(p)); } return o; };
+  const one = (e) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(), o = [e.tagName + '.' + (typeof e.className === 'string' ? e.className : ''),
+      'box:' + [r.left + scrollX, r.top + scrollY, r.width, r.height].map((v) => Math.round(v)).join(',')];
+    for (let i = 0; i < cs.length; i++) { const p = cs[i]; if (!/^(--|animation|transition|margin-(left|right|inline-start|inline-end)$)/.test(p)) o.push(p + ':' + cs.getPropertyValue(p)); } return o; };
   if (at !== null) return one(list[at]);
   return list.map((e) => { const t = one(e).join(';'); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) | 0; return h; });
 }, at);
