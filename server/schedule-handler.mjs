@@ -67,10 +67,39 @@ export function accessMode(env = {}) {
 
 function windowAround(nowMs) { return { from: nowMs - 45 * DAY, to: nowMs + 150 * DAY }; }
 
+/* The iCal address as pasted into the Vercel settings, made usable. Copying it from Google Calendar in a right-to-left
+   language often brings invisible direction marks with it (U+200E, U+200F, U+202A..U+202E, U+2066..U+2069), and people
+   sometimes paste it inside quotes or with the label beside it. A URL parser rejects all of that ("Failed to parse URL").
+   Keeps only the first http(s) or webcal(s) address found; '' when there is none. */
+const INVISIBLE = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+export function cleanCalendarAddress(raw) {
+  const s = String(raw || '').replace(INVISIBLE, '').replace(/\u00A0/g, ' ');
+  const m = s.match(/(?:webcals?|https?):\/\/[^\s"'<>`]+/i);
+  if (!m) return '';
+  const u = m[0].replace(/^webcals?:\/\//i, 'https://').replace(/[.,;)\]]+$/, '');
+  try { return new URL(u).href; } catch { return ''; }
+}
+
+/* What is wrong with an address that could not be used, without writing any of it to the log: the address is a secret. */
+export function describeCalendarAddress(raw) {
+  const s = String(raw || ''), first = s.codePointAt(0);
+  const flags = [`length ${s.length}`];
+  if (first !== undefined && !/[a-z]/i.test(s[0])) flags.push(`starts with U+${first.toString(16).toUpperCase().padStart(4, '0')}`);
+  if (new RegExp(INVISIBLE.source).test(s)) flags.push('has invisible characters');
+  flags.push(/calendar\.google\.com/i.test(s) ? 'google calendar host' : 'no google calendar host');
+  if (/\/public\//i.test(s)) flags.push('public address');
+  if (/\/private-/i.test(s)) flags.push('secret address');
+  if (!/:\/\//.test(s)) flags.push('no scheme');
+  return flags.join(', ');
+}
+
 async function fetchIcs(url, w) {
-  const u = url.replace(/^webcals?:\/\//i, 'https://');
-  const r = await fetch(u, { headers: { Accept: 'text/calendar, text/plain;q=0.9' }, redirect: 'follow', signal: AbortSignal.timeout(9000) });
-  if (!r.ok) throw Object.assign(new Error(`calendar answered ${r.status}`), { code: r.status === 404 ? 'calendar_not_found' : 'calendar_unreachable' });
+  if (!url) throw Object.assign(new Error('the calendar address is not a web address'), { code: 'calendar_address_invalid' });
+  const r = await fetch(url, { headers: { Accept: 'text/calendar, text/plain;q=0.9' }, redirect: 'follow', signal: AbortSignal.timeout(9000) });
+  if (!r.ok) {
+    const hint = r.status === 404 && /\/public\//i.test(url) ? ' (a public address of a private calendar: use the secret address)' : '';
+    throw Object.assign(new Error(`calendar answered ${r.status}${hint}`), { code: r.status === 404 ? 'calendar_not_found' : 'calendar_unreachable' });
+  }
   const text = await r.text();
   if (!/BEGIN:VCALENDAR/.test(text)) throw Object.assign(new Error('not an iCal feed'), { code: 'calendar_not_ical' });
   return eventsFromIcs(text, w.from, w.to);
@@ -133,7 +162,8 @@ function sourceOf(env, layer) {
   const ics = layer === 'staff' ? env.APOLLO_CALENDAR_STAFF_ICS : env.APOLLO_CALENDAR_ICS;
   const id = layer === 'staff' ? env.APOLLO_CALENDAR_STAFF_ID : env.APOLLO_CALENDAR_ID;
   if (id && env.GOOGLE_SERVICE_ACCOUNT) return { mode: 'google-api', target: id };
-  return ics ? { mode: 'ics', target: ics } : null;
+  /* A set but unusable address still counts as set: the gate stays closed and the read fails with calendar_address_invalid. */
+  return ics ? { mode: 'ics', target: cleanCalendarAddress(ics), raw: ics } : null;
 }
 
 /* Read one layer's calendar, at most once per UPSTREAM_TTL_MS; concurrent requests share one read. Each layer has its own cache. */
@@ -163,7 +193,8 @@ async function staffLayer(env, nowMs) {
     const cal = await readCalendar(env, nowMs, 'staff');
     return { state: 'on', events: cal.events.map(e => ({ ...e, key: 'staff:' + e.key, staff: true })) };
   } catch (err) {
-    console.error('[apollo-schedule] staff calendar', err && err.message);
+    const why = err && err.code === 'calendar_address_invalid' ? ` (APOLLO_CALENDAR_STAFF_ICS: ${describeCalendarAddress(env.APOLLO_CALENDAR_STAFF_ICS)})` : '';
+    console.error('[apollo-schedule] staff calendar', (err && err.message) + why);
     return { state: 'error', events: [] };
   }
 }
@@ -216,7 +247,8 @@ export async function handle(request, env = {}) {
       ...(staff ? { staffLayer: staff.state } : {}),
     });
   } catch (err) {
-    console.error('[apollo-schedule]', err && err.message);
+    const why = err && err.code === 'calendar_address_invalid' ? ` (APOLLO_CALENDAR_ICS: ${describeCalendarAddress(env.APOLLO_CALENDAR_ICS)})` : '';
+    console.error('[apollo-schedule]', (err && err.message) + why);
     return json(502, { ok: false, error: (err && err.code) || 'calendar_unreachable' });
   }
 }
