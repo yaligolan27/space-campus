@@ -27,6 +27,8 @@
    10c. its daily practice: ideas open when a topic is passed, today's session (recall then choose, a number, an explanation
         in words, how sure, the missed ones again at the end), left in the middle and resumed (also on the old page), the
         streak, extra practice of one chapter that never moves the schedule, the old addresses
+   10d. its personal area: the old address, the next step, the numbers, understanding lesson by lesson, the results, what to
+        strengthen, memory, the week, achievements, my details, a copy of the record; nothing written but the practice's own
     11. widths from a small phone to a wide screen, every screen: no errors, nothing scrolls sideways, every file from the site */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -88,7 +90,8 @@ function partway({ cards = 'due', today = false, extra = {}, last = 2 / 24 } = {
 }
 
 /* the stand-in for assets/campus-auth.js: who is signed in (note = the account note), att: what my_attendance answers,
-   more: what the attendance calls answer (check: the answer of check_in, after: my_attendance once marked, fail: a call that fails);
+   more: what the attendance calls answer (check: the answer of check_in, after: my_attendance once marked, fail: a call that fails)
+   and what the account answers (me: the details of the account; signOut leaves window.__out);
    every call is kept in window.__rpc */
 function standIn([note, att, more]) {
   more = more || {};
@@ -98,7 +101,8 @@ function standIn([note, att, more]) {
     wanted: function () { return !!note; },
     session: function () { return Promise.resolve(note ? { access_token: 'test' } : null); },
     hint: function () { return note; },
-    me: function () { return Promise.resolve(null); },
+    me: function () { return Promise.resolve(more.me || null); },
+    signOut: function () { window.__out = 1; },
     rpc: function (fn, args) {
       window.__rpc.push([fn, args || null]);
       if (more.fail === fn) { var x = new Error('network'); x.text = 'אין חיבור לשרת. כדאי לבדוק את הרשת ולנסות שוב.'; return Promise.reject(x); }
@@ -729,14 +733,14 @@ console.log('10. the in-person system');
   /* on a phone */
   const ph = await sys('/maslul/#/sys', { width: 390 });
   const tabs = await ph.page.$$eval('.tabbar .tab', (a) => a.map((x) => x.getAttribute('href')));
-  check('on a phone: home, path, schedule, practice and me in the tab bar', J(tabs) === J(['#/sys', '#/sys/course', '#/sys/schedule', '#/sys/practice', '../apollo/me/index.html']), J(tabs));
+  check('on a phone: home, path, schedule, practice and me in the tab bar', J(tabs) === J(['#/sys', '#/sys/course', '#/sys/schedule', '#/sys/practice', '#/sys/me']), J(tabs));
   check('on a phone: the practice waiting is marked on its tab', await ph.page.locator('.tabbar .badge.dot').count() === 1);
   check('on a phone: nothing scrolls sideways', await sideways(ph.page) <= 0);
   if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-390-dark.png') });
   await ph.ctx.close();
 }
 
-const WIDE = { cal: null, att: null, rv: {} }; /* a calendar, an attendance and a practice record for the widths below (set in 10b, 10c) */
+const WIDE = { cal: null, att: null, rv: {}, me: {} }; /* a calendar, an attendance, a practice record and a picture of progress for the widths below (set in 10b, 10c, 10d) */
 /* ---------- 10b. the schedule and the attendance of the in-person system (#/sys/schedule, #/sys/checkin) ---------- */
 console.log('10b. schedule and attendance');
 {
@@ -1200,20 +1204,170 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   await m.ctx.close();
 }
 
+/* ---------- 10d. the personal area of the in-person system (#/sys/me) ---------- */
+console.log('10d. the personal area of the in-person course');
+const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 'utf8'));
+{
+  const J = JSON.stringify, T = Math.floor((NOW.getTime() + 2 * 36e5) / DAY);
+  const IN = { n: 'נועה', r: 1, c: true, t: true, k: true };
+  const ME_ACCT = { email: 'noa@example.com', profile: { full_name: 'נועה לוי', phone: '050-0000000', registered_at: '2026-12-01', status: 'active', org: { unit: 'יחידה 1' } },
+    forms: { profile: [{ key: 'unit', label: 'יחידה' }] }, enrollments: [{ status: 'approved', requested_role: 'trainee', cohort: 'מחזור י״ח', cohort_id: 1 }], staff: [] };
+  const A = (ci, tk) => MED.ch['ap0' + ci].t[+tk.slice(1) - 1].a.map((x) => x[0]);
+  const steps = (c, k) => c.lessons[k - 1].steps;
+  const allRead = (c, ks) => Object.fromEntries(ks.flatMap((k) => Array.from({ length: steps(c, k) }, (_, j) => ['t' + k + '-s' + (j + 1), 1])));
+  /* chapter 1: all four lessons and its exam passed (85); chapter 2: two lessons passed, the third tried (50) and left in the
+     middle; ideas of lesson 1.1 at day 30 (lvl 4), of 1.2 at day 7 (lvl 2), of 1.3 at day 3 (lvl 1); practice on three days */
+  function meRec() {
+    const atoms = {};
+    A(1, 't1').forEach((a) => { atoms[a] = { lvl: 4, learned: T - 60, due: T + 40, last: T - 2, fails: 0, seen: 5 }; });
+    A(1, 't2').forEach((a, i) => { atoms[a] = { lvl: 2, learned: T - 20, due: T + 3, last: T - 4, fails: 0, seen: 3 }; });
+    A(1, 't3').forEach((a, i) => { atoms[a] = { lvl: 1, learned: T - 10, due: i === 0 ? T - 3 : T + 1, last: i === 0 ? T - 40 : T - 3, fails: i === 0 ? 1 : 0, seen: 1 }; });
+    const r2 = allRead(ch2, [1, 2]); r2['t3-s1'] = 1; r2['t3-s2'] = 0.5;
+    const days = {}; [0, 1, 2, 3, 4, 5, 6].forEach((d) => { days[T - d] = [600, 1500, 0, 2400, 0, 0, 900][d]; });
+    return {
+      'campus:course:apollo:srs': J({ v: 1, atoms, days: { [T - 1]: 1, [T - 3]: 1, [T - 4]: 1 }, log: [{ d: T - 1, n: 12, ok: 9, up: 3 }, { d: T - 3, n: 12, ok: 12, up: 4 }] }),
+      'campus:apollo-01:done': J({ t1: 1, t2: 1, t3: 1, t4: 1 }), 'campus:apollo-01:read': J(allRead(ch1, [1, 2, 3, 4])),
+      'campus:apollo-01:quiz:t1': '1', 'campus:apollo-01:quiz:t2': '0.875', 'campus:apollo-01:quiz:t3': '0.8', 'campus:apollo-01:quiz:t4': '0.9',
+      'campus:apollo-01:hist': J({ 'quiz:t2': [{ d: T - 9, s: 0.625 }, { d: T - 8, s: 0.875 }], exam: [{ d: T - 5, s: 0.85, c: {} }] }),
+      'campus:apollo-01:exam': J({ score: 0.85, day: T - 5, best: 0.85, passed: true }),
+      'campus:apollo-02:done': J({ t1: 1, t2: 1 }), 'campus:apollo-02:read': J(r2),
+      'campus:apollo-02:quiz:t1': '0.75', 'campus:apollo-02:quiz:t2': '0.8', 'campus:apollo-02:quiz:t3': '0.5',
+      'campus:apollo-02:pos': J({ anchor: 't3-s2', title: ch2.lessons[2].n, t: 1 }), 'campus:course:apollo:last': J({ chapter: 'apollo-02', t: 1 }),
+      'campus:course:apollo:time': J({ days, by: { 'apollo-01': 9000, 'apollo-02': 3600 } }),
+      'campus:course:apollo:riki': J({ topics: { 'apollo-01/t1': { best: 0.9, n: 2, proven: true }, 'apollo-01/t2': { self: 0.6, n: 1, gaps: [{ kind: 'hole', text: 'ריקי חושבת שבמסלול אין כבידה', anchor: 't2-s3' }] } } })
+    };
+  }
+  WIDE.me = meRec();
+  async function me(path, o = {}) {
+    const v = await open(path, { note: o.note || IN, width: o.width, scheme: o.scheme, store: Object.assign({ 'etz7-state:solo': partway() }, o.store || meRec()), session: o.session || {}, more: { me: o.acct === undefined ? ME_ACCT : o.acct } });
+    await v.page.waitForSelector('.me-hero, .empty', { timeout: 10000 }).catch(() => {});
+    await v.page.waitForTimeout(150);
+    return v;
+  }
+  const keys = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => /^campus:/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
+
+  /* the way in, and the links */
+  const od = await open('/apollo/me/', { note: IN });
+  await od.page.waitForURL((u) => u.pathname === '/maslul/', { timeout: 15000 }).catch(() => {});
+  check('me: in the new design the personal-area page opens the new screen', new URL(od.page.url()).pathname === '/maslul/' && new URL(od.page.url()).hash === '#/sys/me', od.page.url());
+  await od.ctx.close();
+  const ov = await open('/apollo/me/?view=1', { note: IN });
+  check('me: a commander\'s view of a trainee (?view=1) stays on the current page', new URL(ov.page.url()).pathname !== '/maslul/', ov.page.url());
+  await ov.ctx.close();
+  const oo = await open('/apollo/me/', { note: IN, ui: null });
+  check('me: in the current design the personal-area page stays', new URL(oo.page.url()).pathname === '/apollo/me/');
+  await oo.ctx.close();
+  const oh = await open('/apollo/me/', { note: IN, session: { 'campus-ui-hub': '1' } });
+  check('me: the checks of its skin can still open the current page', new URL(oh.page.url()).pathname === '/apollo/me/');
+  await oh.ctx.close();
+  const hm = await open('/maslul/#/sys', { note: IN, store: Object.assign({ 'etz7-state:solo': partway() }, meRec()) });
+  check('me: the tile of the system home and the round button open the personal area here', await hm.page.locator('.tiles a.tile[href="#/sys/me"]').count() === 1 && await href(hm.page, '.cbar .av') === '#/sys/me', await href(hm.page, '.cbar .av'));
+  await hm.ctx.close();
+  const hc = await open('/maslul/', { note: IN });
+  check('me: in the campus the round button still opens the account', await href(hc.page, '.cbar .av') === '../account/index.html');
+  await hc.ctx.close();
+
+  /* a first visit: nothing learnt yet */
+  const z = await me('/maslul/#/sys/me', { store: {} });
+  const zt = norm(await text(z.page, 'main'));
+  check('me before any lesson: what the area will show, and the first lesson as the next step', /כאן רואים הכול/.test(zt) && await href(z.page, '.me-next') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[0].id, await href(z.page, '.me-next'));
+  check('me before any lesson: no results yet, nothing to strengthen, ideas wait in the lessons', /עוד אין תוצאות/.test(await text(z.page, '#me-res')) && /ברגע שמתחילים/.test(await text(z.page, '#me-gaps')) && /302 רעיונות מחכים/.test(await text(z.page, '#me-mem')), await text(z.page, '#me-mem'));
+  check('me before any lesson: every lesson at "עוד לא התחלתי", no chapter open', await z.page.locator('.me-cells i').count() === 69 && await z.page.locator('.me-cells i.lv0').count() === 69 && await z.page.locator('details.me-ch[open]').count() === 0);
+  check('me before any lesson: the tab "אני" is on', await z.page.locator('.tabbar .tab.on[href="#/sys/me"]').count() === 1 || await z.page.locator('.tabbar').count() === 0);
+  check('me before any lesson: no errors', z.errors.length === 0, z.errors.join(' | '));
+  await z.ctx.close();
+
+  /* partway: the picture of the record */
+  const v = await me('/maslul/#/sys/me');
+  const p = v.page, before = await keys(p);
+  check('me: 6 of 69 lessons passed, in the ring', /6/.test(await text(p, '.me-ring b')) && /מתוך 69/.test(await text(p, '.me-ring')), await text(p, '.me-ring'));
+  check('me: the next step is today\'s practice, which waits', await href(p, '.me-next') === '#/sys/practice' && /התרגול היומי מחכה/.test(await text(p, '.me-next')), await text(p, '.me-next'));
+  const stt = (await p.locator('.me-st').allInnerTexts()).map(norm);
+  check('me: the numbers: the streak (3, Friday and Saturday kept it), the week (1:30), the results (7 of 8 passed, average 81)', stt.length === 5 && stt[0].startsWith('3 ימים ברצף') && /1:30 שע׳/.test(stt[1]) && /^81 /.test(stt[3]) && /עברת 7 מתוך 8/.test(stt[3]), J(stt));
+  const cells = (id) => p.$$eval('details.me-ch[data-ch="' + id + '"] .me-cells i', (a) => a.map((x) => +x.className.replace(/\D/g, '')));
+  check('me: chapter 1, lesson by lesson: at day 30, at day 7, passed, passed', J(await cells('ap01')) === J([5, 4, 3, 3]), J(await cells('ap01')));
+  check('me: chapter 2: two passed, one begun, the rest not yet', J((await cells('ap02')).slice(0, 4)) === J([3, 3, 1, 0]), J(await cells('ap02')));
+  check('me: the chapter in progress is the one open, with its lessons', await p.locator('details.me-ch[open]').count() === 1 && await p.locator('details.me-ch[data-ch="ap02"][open] .me-l').count() === ch2.lessons.length);
+  const l3 = norm(await p.locator('details.me-ch[data-ch="ap02"] .me-l').nth(2).innerText());
+  check('me: the lesson tried: its result, the pass mark, the steps', /תוצאה 50/.test(l3) && /עוברים מ-80/.test(l3) && /1 מתוך/.test(l3), l3);
+  await p.click('details.me-ch[data-ch="ap01"] > summary');
+  check('me: a chapter opens on a press, with a medal for a passed chapter', await p.locator('details.me-ch[data-ch="ap01"][open]').count() === 1 && /ארד/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-medal')));
+  check('me: teaching Riki: its link in the lesson, and the lesson taught', await href(p, 'details.me-ch[data-ch="ap01"] .me-riki') === '../apollo/riki/index.html#apollo-01/t1' && /לימדת את ריקי/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-riki')));
+  const res = norm(await text(p, '#me-res'));
+  check('me: the results: the chapter exam first, the lesson checks folded, the practice note', /מבחן התרגול של הפרק/.test(await text(p, '#me-res .me-xs .me-x.big')) && /85/.test(await text(p, '#me-res .me-x.big')) && /הבדיקות של השיעורים \(7\)/.test(res) && res.includes(NOTE), res.slice(0, 160));
+  check('me: never "ציון"', noGrade(await text(p, 'main')));
+  const gaps = await p.$$eval('#me-gaps .me-g', (a) => a.map((x) => [x.getAttribute('href'), x.innerText.replace(/\s+/g, ' ')]));
+  check('me: to strengthen, first: the check of lesson 2.3, not passed yet', gaps.length && gaps[0][0] === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id && /50/.test(gaps[0][1]), J(gaps[0]));
+  check('me: to strengthen: an idea gone weak (to the practice), and what Riki still holds', gaps.some((g) => /רעיון שנחלש/.test(g[1]) && /^#\/sys\/practice/.test(g[0])) && (gaps.some((g) => /ריקי חושבת שבמסלול אין כבידה/.test(g[1])) || /ריקי חושבת/.test(await text(p, '#me-gaps'))), J(gaps.map((g) => g[1].slice(0, 40))));
+  const on = Object.keys(JSON.parse(await p.evaluate(() => localStorage.getItem('campus:course:apollo:srs'))).atoms).length;
+  const seg = await p.$$eval('#me-mem .me-seg span', (a) => a.map((x) => +x.style.flexGrow || +x.style.flex.split(' ')[0]));
+  check('me: memory by station counts every idea in the practice', seg.reduce((a, b) => a + b, 0) === on && /^3 /.test(norm(await text(p, '#me-mem .me-mst div'))), J(seg) + ' / ' + on);
+  check('me: the week: seven days, today first marked', await p.locator('#me-week .rv-bar').count() === 7 && await p.locator('#me-week .rv-bar.now').count() === 1);
+  const bd = await p.$$eval('#me-ach .me-bdg li', (a) => a.map((x) => [x.querySelector('b').innerText, x.classList.contains('got')]));
+  const got = Object.fromEntries(bd);
+  check('me: achievements: the first step, a whole chapter, Riki\'s teacher; not yet 90', got['הצעד הראשון'] && got['פרק שלם'] && got['מורה לריקי'] && got['תחנת 30'] && !got['90 ומעלה'] && !got['שבוע ברצף'], J(bd));
+  check('me: a patch for each part, none yet', await p.locator('#me-ach .me-patch').count() === MED.parts.length && await p.locator('#me-ach .me-patch.got').count() === 0);
+  await p.waitForSelector('#meAcct .me-kv', { timeout: 5000 }).catch(() => {});
+  const ac = norm(await text(p, '#meAcct'));
+  check('me: my details from the account: name, phone, unit, the course approved', /נועה לוי/.test(ac) && /050-0000000/.test(ac) && /יחידה 1/.test(ac) && /אושרה/.test(ac) && await href(p, '#meAcct a.btn') === '../account/index.html', ac.slice(0, 120));
+  const dl = p.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+  await p.click('[data-me="save"]');
+  const file = await dl;
+  check('me: a copy of the record downloads', !!file && file.suggestedFilename() === 'apollo-progress.json', file && file.suggestedFilename());
+  await p.click('#meAcct [data-me="out"]');
+  check('me: "יציאה מהחשבון" signs out', await p.evaluate(() => window.__out === 1));
+  const after = await keys(p);
+  const changed = Object.keys(Object.assign({}, before, after)).filter((k) => before[k] !== after[k]);
+  check('me: nothing in the record is written by looking', changed.length === 0, changed.join(', '));
+  check('me: no errors', v.errors.length === 0, v.errors.join(' | '));
+  if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-me-1440-dark.png'), fullPage: true });
+  await v.ctx.close();
+
+  /* details that did not arrive, a signed-out browser, a file that did not arrive */
+  const e1 = await me('/maslul/#/sys/me', { acct: null });
+  check('me: no account details: how to sign in, the progress still shown', /עוד לא נכנסת לחשבון/.test(await text(e1.page, '#meAcct')) && await e1.page.locator('.me-hero').count() === 1);
+  await e1.ctx.close();
+  {
+    const ctxx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
+    await ctxx.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('campus-ui', 'new'); });
+    await ctxx.addInitScript(standIn, [IN, null, null]);
+    const pg = await ctxx.newPage();
+    let block = true;
+    await pg.route(/apollo-me\.json/, (r) => block ? r.abort() : r.continue());
+    await pg.goto(BASE + '/maslul/#/sys/me');
+    await pg.waitForSelector('.empty', { timeout: 8000 }).catch(() => {});
+    check('me: the data did not arrive: a clear message and a way to try again', /ההתקדמות לא נטענה/.test(await text(pg, '.empty')) && await pg.locator('[data-me="retry"]').count() === 1);
+    block = false;
+    await pg.click('[data-me="retry"]');
+    await pg.waitForSelector('.me-hero', { timeout: 8000 }).catch(() => {});
+    check('me: trying again draws the area', await pg.locator('.me-hero').count() === 1);
+    await ctxx.close();
+  }
+
+  /* on a phone */
+  const m = await me('/maslul/#/sys/me', { width: 390, scheme: 'light' });
+  const top = (sel) => m.page.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, sel);
+  check('me on a phone: nothing scrolls sideways, the tab "אני" is on', await sideways(m.page) <= 0 && await m.page.locator('.tabbar .tab.on[href="#/sys/me"]').count() === 1);
+  check('me on a phone: what to strengthen comes right after the numbers', await top('.me-stats') < await top('#me-gaps') && await top('#me-gaps') < await top('#me-und'));
+  if (SHOTS) await m.page.screenshot({ path: join(SHOTS, 'system-me-390-light.png'), fullPage: true });
+  await m.ctx.close();
+}
+
 /* ---------- 11. widths ---------- */
 console.log('11. widths');
-const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id];
+const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id, '/maslul/#/sys/me'];
 for (const width of [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920]) {
   const some = [320, 390, 760, 761, 1024, 1440].includes(width) ? PAGES : PAGES.slice(0, 7);
   for (const path of some) {
-    const v = await open(path, { width, store: Object.assign({ 'etz7-state:solo': partway() }, /sys\/practice/.test(path) ? WIDE.rv : {}), cal: WIDE.cal, att: WIDE.att });
+    const v = await open(path, { width, store: Object.assign({ 'etz7-state:solo': partway() }, /sys\/practice/.test(path) ? WIDE.rv : /sys\/me/.test(path) ? WIDE.me : {}), cal: WIDE.cal, att: WIDE.att });
     if (/schedule/.test(path)) await v.page.waitForSelector('.sc-board', { timeout: 8000 }).catch(() => {});
     if (/checkin/.test(path)) await v.page.waitForSelector('.ci-hist', { timeout: 8000 }).catch(() => {});
     if (/sys\/practice$/.test(path)) await v.page.waitForSelector('.rv-go', { timeout: 8000 }).catch(() => {});
+    else if (/sys\/me$/.test(path)) await v.page.waitForSelector('.me-hero', { timeout: 8000 }).catch(() => {});
     else if (/lesson|exam|practice/.test(path)) await v.page.waitForSelector('.stage .q-t, .stage .idea', { timeout: 10000 }).catch(() => {});
     const w = await sideways(v.page);
     check(`${width} ${path}: nothing scrolls sideways`, w <= 0, w + 'px');
-    const cut = await v.page.evaluate(() => [...document.querySelectorAll('.btn, .tile, .part, .tp, .tab, .opt, .hook, .nn, .ag-b, .tr-w, .sc-days button, .ci-now, .rv-go, .rv-st, .rv-row')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.className + ': ' + e.innerText.slice(0, 30)));
+    const cut = await v.page.evaluate(() => [...document.querySelectorAll('.btn, .tile, .part, .tp, .tab, .opt, .hook, .nn, .ag-b, .tr-w, .sc-days button, .ci-now, .rv-go, .rv-st, .rv-row, .me-st, .me-next, .me-ch > summary, .me-x, .me-g')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.className + ': ' + e.innerText.slice(0, 30)));
     check(`${width} ${path}: no button or card is cut`, cut.length === 0, cut.join(' | '));
     check(`${width} ${path}: no errors`, v.errors.length === 0, v.errors.join(' | '));
     check(`${width} ${path}: every file comes from the site itself`, v.outside.length === 0, v.outside.join(' '));

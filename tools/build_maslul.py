@@ -134,6 +134,34 @@ def review(site: Path, cid: str):
     return {"course": cid, "chapters": chapters, "atoms": atoms}, per
 
 
+def me(site: Path, cid: str):
+    """The personal area of the in-person system (#/sys/me): what the personal-area page of the chapter pages knows
+    (site/<course>/me, built by tools/build.py build_me) that the new screens do not: the ideas of each topic with their
+    text, the pass mark of each topic quiz, the chapter exams and the part exams. Keyed by the ids of the new screens."""
+    t = (site / cid / "me" / "index.html").read_text(encoding="utf-8")
+    m = re.search(r"<script>window\.ME = (\{.*?\});</script>", t, re.S)
+    if not m:
+        raise SystemExit("maslul: the personal-area page has no window.ME")
+    d = json.loads(m.group(1))
+    slug = {c["slug"]: "ap" + c["id"][-2:] for c in d["chapters"]}
+    chs = {}
+    for c in d["chapters"]:
+        if not c.get("built"):
+            continue
+        x = c.get("exam") or None
+        chs["ap" + c["id"][-2:]] = {
+            "x": {"n": x.get("count") or 20, "pass": x.get("pass", 0.7)} if x else None,
+            "t": [{"q": (tp.get("quiz") or {}).get("pass") if tp.get("quiz") else None,
+                   "a": [[a["id"], text(a.get("x"))] for a in tp.get("atoms", [])]} for tp in c.get("topics", [])],
+        }
+    parts = []
+    for p in d.get("parts", []):
+        x = p.get("exam") or {}
+        parts.append({"t": p["title"], "ids": [slug[s] for s in p["chapters"] if s in slug],
+                      "x": {"id": x["id"], "t": x.get("title"), "pass": x.get("pass", 0.7), "href": x.get("href")} if x.get("id") else None})
+    return {"course": cid, "riki": bool(d.get("riki")), "parts": parts, "ch": chs}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--packs", default="dist/hub/packs")
@@ -153,6 +181,9 @@ def main():
     for cid, items in per.items():
         (out / "apollo-review" / f"{cid}.json").write_text(json.dumps({"chapter": cid, "items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"maslul: apollo in-person practice, {len(idx['atoms'])} ideas, {sum(len(v) for v in per.values())} review items in {len(per)} chapters")
+    md = me(Path(a.site), "apollo")
+    (out / "apollo-me.json").write_text(json.dumps(md, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"maslul: apollo personal area, {sum(len(c['t']) for c in md['ch'].values())} topics, {sum(len(t['a']) for c in md['ch'].values() for t in c['t'])} ideas, {len(md['parts'])} parts")
 
 if __name__ == "__main__":
     main()
