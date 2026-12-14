@@ -152,6 +152,28 @@ const partKey = await page.evaluate(() => JSON.parse(localStorage.getItem('campu
 ok(partKey && Math.abs(partKey.score - +pr[0]) < 1e-6, 'המפתח בדפדפן נכתב מהתוצאה של השרת');
 await page.screenshot({ path: `${SHOTS}/5-part-exam-result.png`, fullPage: false });
 
+console.log('מערכת המפקדים: כרטיס החניכה');
+const App_pct = (x) => String(Math.round(x * 100));
+// dana joins a cohort, and then writes a better result for the chapter exam straight into the synced key
+sql(`insert into campus.cohorts (id, name, course_id) values ('e2e0c000-0000-4000-8000-0000000000a1', 'מחזור בדיקת המבחנים', 'apollo') on conflict do nothing`);
+const enr = sql(`insert into campus.enrollments (user_id, cohort_id, status) values ('${uid}', 'e2e0c000-0000-4000-8000-0000000000a1', 'approved') returning id`).split('\n')[0];
+sql(`update campus.user_state set value = '{"score": 1, "best": 1, "passed": true}' where user_id = '${uid}' and key = 'campus:apollo-01:exam'`);
+const A = await post('/dev/session', { email: 'yahli@example.com', name: 'יהלי מנהל' });
+const staff = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
+await staff.route(SB + '/**', forward);
+await staff.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(A)]);
+const sp = await staff.newPage();
+sp.on('pageerror', (e) => problems.push('staff: ' + String(e).slice(0, 200)));
+await sp.goto(WEB + '/apollo-system/staff/#t/' + enr);
+await sp.getByRole('heading', { name: 'דנה בדיקה' }).waitFor({ timeout: 15000 });
+const exRows = await sp.locator('table.ex tbody tr').evaluateAll((rs) => rs.map((r) => Array.from(r.cells).map((c) => c.textContent.trim())));
+const ch1 = exRows.find((r) => /מכניקה מסלולית/.test(r[0])) || [];
+const want = App_pct(+er[0]);
+ok(exRows.length === 2 && ch1[1] === want && ch1[2] === want,
+   `בכרטיס: התוצאה של מבחן הפרק מהשרת (${want}), לא מה שנכתב בדפדפן (100)`);
+ok(/חושבו בשרת מהתשובות שנשלחו/.test(await sp.locator('#view').innerText()), 'בכרטיס כתוב שהתוצאות חושבו בשרת, ושאין השגחה');
+await sp.screenshot({ path: `${SHOTS}/6-staff-card.png`, fullPage: false });
+
 ok(problems.length === 0, 'אין שגיאות בדף' + (problems.length ? ': ' + problems.slice(0, 3).join(' | ') : ''));
 await browser.close();
 sql(`update campus.courses set settings = settings - 'grading' where course_id = 'apollo'`);
