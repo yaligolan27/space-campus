@@ -2,7 +2,7 @@
 # כל בדיקות האתר בפקודה אחת, אותה פקודה במחשב ובבדיקה האוטומטית של כל PR (.github/workflows/site-check.yml).
 #
 #   scripts/site-check.sh fast        תחביר, בנייה, מבנה הפרקים ובדיקות הלוגיקה. בלי דפדפן ובלי בסיס נתונים, פחות מדקה.
-#   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, עמוד הנחיתה,
+#   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, עמוד הנחיתה, המתג בין העיצובים,
 #                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות, לוח הבקרה ותוצרי הפרקים.
 #   scripts/site-check.sh             שניהם.
 #
@@ -54,6 +54,9 @@ fast() {
   node tools/test_schedule.mjs | tail -1
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
+
+  step "העיצוב החדש (זמני, לצד הנוכחי): שום כלל שלו לא חל כשהמתג כבוי"
+  python3 tools/maslul_recolor.py --check
 }
 
 pids=(); logs=""
@@ -98,6 +101,10 @@ browser() {
   step "עמוד הנחיתה: מחשב ונייד, יום ולילה, הסימולציה וכפתורי הכניסה"
   node tools/e2e_landing.mjs --shots "$logs/landing" > "$logs/landing.log" 2>&1 || { cat "$logs/landing.log"; exit 1; }
   tail -1 "$logs/landing.log"
+
+  step "המתג הזמני בין העיצוב הנוכחי לחדש: מי רואה אותו, שהעיצוב הנוכחי לא זז, ושהחדש עובד בכל עמוד"
+  node tools/e2e_ui_switch.mjs --shots "$logs/ui" > "$logs/ui.log" 2>&1 || { cat "$logs/ui.log"; exit 1; }
+  tail -1 "$logs/ui.log"
 
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
 

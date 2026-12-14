@@ -15240,6 +15240,8 @@ body:has(.companion) main{padding-block-end:84px}
     if (who2.mode === "mock") mountDevBar({ people: MOCK_PEOPLE, current: mockAs(), onPick: setMockAs, onReset: resetMock });
     try {
       const CJ = await (await fetch("courses.json")).json();
+      /* apollo-in-campus: a course marked hidden in courses.json stays in the repo but is not loaded or shown */
+      CJ.courses = CJ.courses.filter((c) => !c.hidden);
       APP4.links = CJ.courses.filter((c) => c.href);
       APP4.courses = CJ.courses.filter((c) => !c.href);
       initFeedback(CJ.feedback, () => ({ name: me().name || "", code: me().role === "learner" && inviteMode() ? myCode() : "" }));

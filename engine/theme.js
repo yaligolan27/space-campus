@@ -11,7 +11,8 @@
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
     var mc = document.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute('content', t === 'light' && (!document.body || document.querySelector('.topbar')) ? '#fbf9f4' : '#060a19');
+    var neu = root.getAttribute('data-ui') === 'new';                                  /* the new design, while both are on the site (engine/ui.js) */
+    if (mc) mc.setAttribute('content', t === 'light' && (!document.body || document.querySelector('.topbar')) ? (neu ? '#F3F6FD' : '#fbf9f4') : (neu ? '#0A0F26' : '#060a19'));
     var b = document.getElementById('theme-toggle');
     if (b) {
       var light = t === 'light';
