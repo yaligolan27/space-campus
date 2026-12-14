@@ -576,7 +576,7 @@ try {
   const nT = (await rpc(S.admin, 'staff_roster', { p_cohort: cohort })).trainees.length;
   ok(nT >= 6 && (await pw.locator('.stf .t-row').count()) === nT, 'new: every approved trainee of the cohort, as the database lists them');
   const hrefs = await pw.locator('.stf .tabs .tab').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
-  ok(hrefs.slice(0, -1).every((x) => x.startsWith(B12)) && hrefs.length === 8 && /admin\/index\.html$/.test(hrefs[hrefs.length - 1]), 'new: all seven screens of an admin live under #/sys/staff/, and the dashboard is its own page', hrefs.join(' '));
+  ok(hrefs.slice(0, -1).every((x) => x.startsWith(B12)) && hrefs.length === 8 && hrefs[hrefs.length - 1] === '#/sys/admin', 'new: all seven screens of an admin live under #/sys/staff/, and the dashboard is in the same screens (#/sys/admin)', hrefs.join(' '));
   await pw.getByLabel('חיפוש חניך').fill('בטא');
   ok((await pw.locator('.stf .t-row').count()) === 2, 'new: the search works here too');
   await pw.getByLabel('חיפוש חניך').fill('');

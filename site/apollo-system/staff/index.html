@@ -2582,7 +2582,8 @@ var App = (function () {
     /* the dashboard is a separate page with the same sign-in. Admins get all of it (usage, course statistics, health, site errors);
        a lead or a commander gets its course statistics screen only, for the same people they can see here
        (campus.staff_course_stats). It opens on the cohort chosen here (LS_COHORT). */
-    tabsEl.appendChild(h('a', { class: 'tab', href: SITE + 'admin/index.html' + (admin() ? '' : '#course') }, admin() ? 'לוח בקרה' : 'סטטיסטיקת הקורס'));
+    var dash = CFG && CFG.dash ? CFG.dash + (admin() ? '' : '/course') : SITE + 'admin/index.html' + (admin() ? '' : '#course');   /* in the new screens: #/sys/admin */
+    tabsEl.appendChild(h('a', { class: 'tab', href: dash }, admin() ? 'לוח בקרה' : 'סטטיסטיקת הקורס'));
     var cur = tabsEl.querySelector('[aria-current]');
     if (show && cur) tabsEl.scrollLeft = cur.offsetLeft - tabsEl.clientWidth + cur.offsetWidth + 60;
   }

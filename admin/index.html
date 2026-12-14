@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>לוח בקרה · אפולו</title>
+<script>
+/* TEMPORARY, with the old / new switch (engine/ui.js keeps the choice under campus-ui): in the new design this dashboard is drawn
+   inside the new screens of the Apollo system, at /maslul/#/sys/admin (#course becomes #/sys/admin/course). It stays here with
+   ?demo, and in a tab that asked for the old pages (sessionStorage campus-ui-hub, used by the checks of the old pages). */
+(function () { try { if (localStorage.getItem('campus-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub') && !/[?&]demo(=|&|$)/.test(location.search)) { var x = (location.hash || '').replace(/^#\/?/, ''); location.replace('../maslul/#/sys/admin' + (/^[a-z]+$/.test(x) ? '/' + x : '')); } } catch (e) {} })();
+</script>
 <!-- הגופנים של הקמפוס (מגיעים עם קוד האתר). בלעדיהם הדף נופל לגופני המערכת. -->
 <link rel="stylesheet" href="../campus/assets/fonts/fonts.css">
 <link rel="stylesheet" href="admin.css">
