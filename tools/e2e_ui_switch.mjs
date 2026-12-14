@@ -410,6 +410,41 @@ console.log('9. the new experience: addresses');
   await v.ctx.close();
 }
 
+/* ---------- 10. the new experience: one "continue" and a course card that says what it is (maslul-ux) ----------
+   The research found that "הקורסים שלי" did not tell a course you have not started from one in progress, and that the
+   next step was not one clear press. In the new experience: one panel above the courses with the next lesson, and each
+   course card with its hours, chapters, level and your status. The current design keeps its courses screen as it was. */
+console.log('10. the new experience: continue + course card');
+{
+  const cs = (page) => page.evaluate(() => ({ cont: document.querySelectorAll('#v-courses .m-cont').length, facts: document.querySelectorAll('#v-courses .cs-facts').length,
+    text: document.querySelector('#v-courses .m-cont')?.innerText || '', card: (document.querySelector('#v-courses .cs-facts')?.innerText || '') + ' | ' + (document.querySelector('#v-courses .cs-st')?.innerText || '') }));
+  const c = await open('/', { width: 1440 });
+  await hubReady(c.page); await c.page.click('#wlEnter').catch(() => {}); await c.page.waitForTimeout(500);
+  const o = await cs(c.page);
+  check('courses, current design: as before, no "continue" panel and no facts line', o.cont === 0 && o.facts === 0, JSON.stringify(o));
+  await c.ctx.close();
+  for (const [width, theme] of [[1440, 'dark'], [390, 'light']]) {
+    const name = `courses ${width} ${theme}`;
+    const v = await open('/', { width, scheme: theme, store: { 'campus-ui': 'new' } });
+    await hubReady(v.page); await v.page.waitForTimeout(400);
+    const s = await cs(v.page);
+    check(name + ': one panel with the next lesson, its minutes and one button', s.cont === 1 && /להתחיל כאן/.test(s.text) && /שיעור 1/.test(s.text) && /\d+ דק/.test(s.text), JSON.stringify(s));
+    check(name + ': the course card says hours, chapters, level and "עוד לא התחלת"', s.facts >= 1 && /שעות/.test(s.card) && /13 פרקים/.test(s.card) && /בלי רקע קודם/.test(s.card) && /עוד לא התחלת/.test(s.card), JSON.stringify(s));
+    check(name + ': no sideways scroll', await sideways(v.page) <= 0);
+    if (SHOTS) await v.page.screenshot({ path: join(SHOTS, 'courses-' + width + '-' + theme + '.png') });
+    await v.page.locator('#v-courses [data-mcont]').first().click(); await v.page.waitForTimeout(900);
+    const at = await v.page.evaluate(() => ({ url: location.pathname + location.hash, flow: !!document.querySelector('.flow') }));
+    check(name + ': the button opens that lesson', at.flow && /^\/#\/lesson\/ap01\/L\d+$/.test(at.url), JSON.stringify(at));
+    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(400);
+    await v.page.click('.flow-h .x'); await v.page.waitForTimeout(600);
+    await v.page.locator('[data-go="courses"]:visible').first().click(); await v.page.waitForTimeout(600);
+    const s2 = await cs(v.page);
+    check(name + ': after a first step the panel says "להמשיך מאיפה שעצרת" and the card "בתהליך"', /להמשיך מאיפה שעצרת/.test(s2.text) && /להמשיך/.test(s2.text) && /בתהליך/.test(s2.card), JSON.stringify(s2));
+    check(name + ': no errors', v.errors.length === 0, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+}
+
 await browser.close();
 server.close();
 console.log((fail ? 'נכשל' : 'עבר') + ': המתג הזמני והעיצוב החדש, ' + pass + ' בדיקות עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));

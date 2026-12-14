@@ -151,6 +151,20 @@
 :root[data-ui=new] .stp-must li span{color:var(--m-ink2)}
 :root[data-ui=new] .stp-was{max-inline-size:680px;margin-block-end:14px}
 
+/* ---------- 5d. the new experience: the courses screen (contHTML / factsHTML in app.js, maslul-ux) ----------
+   one "continue" on top with one button; each card says how long, how many chapters, for what level, and my status */
+:root[data-ui=new] .m-cont{display:flex;align-items:center;gap:16px;margin-block-end:22px;padding:18px 20px;border-radius:22px;background:var(--m-pris);box-shadow:inset 0 0 0 2px var(--m-pri),0 4px 0 var(--m-prid)}
+:root[data-ui=new] .m-cont .grow{display:grid;gap:4px;min-inline-size:0}
+:root[data-ui=new] .m-cont .eyebrow{color:var(--m-prii);font-weight:700}
+:root[data-ui=new] .m-cont b{font-size:19px;font-weight:800;color:var(--m-ink);line-height:1.3}
+:root[data-ui=new] .m-cont small{color:var(--m-ink2)}
+:root[data-ui=new] .m-cont .btn{flex:none}
+@media (max-width:560px){:root[data-ui=new] .m-cont{flex-direction:column;align-items:stretch}}
+:root[data-ui=new] .cs-facts{color:var(--m-ink2)}
+:root[data-ui=new] .cs-st{justify-self:start;align-self:start;padding:3px 10px;border-radius:8px;font-size:13px;font-weight:700;background:var(--m-sf2);color:var(--m-ink2)}
+:root[data-ui=new] .cs-st.on{background:var(--m-pris);color:var(--m-prii)}
+:root[data-ui=new] .cs-st.done{background:var(--m-oks);color:var(--m-oki)}
+
 /* ---------- 6. the gate while the campus loads: the same night, without the old title ---------- */
 :root[data-ui=new] .welcome{background:var(--m-glow),var(--m-bg)}
 :root[data-ui=new][data-theme="light"] .welcome{background:#F3F6FD;--m-bg:#F3F6FD;--m-sf:#FFFFFF;--m-ink:#141B3D;--m-ink2:#353E63;--m-mut:#59628A;--m-line:#E0E6F3;--m-line2:#CFD8EC;--m-pri:#2A5DE8;--m-prid:#1B43B8;--m-prii:#1F4BD0;--ink:#141B3D;--ink-2:#353E63;--ink-3:#59628A;--panel:#FFFFFF;--hair:#E0E6F3;--hair-2:#CFD8EC}

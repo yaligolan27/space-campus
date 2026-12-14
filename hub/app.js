@@ -15627,6 +15627,11 @@ body:has(.companion) main{padding-block-end:84px}
       openCourse(c.dataset.course);
       return;
     }
+    const mc = e2.target.closest("[data-mcont]");
+    if (mc) {
+      contGo(mc.dataset.mcont);   /* maslul-ux */
+      return;
+    }
     const cp = e2.target.closest("[data-cpage]");
     if (cp) {
       openCoursePage(cp.dataset.cpage);
@@ -16265,6 +16270,34 @@ body:has(.companion) main{padding-block-end:84px}
     return `<article class="src"><span class="tag ${kind === "לצפות" ? "cur" : kind === "חלופה" ? "" : "ice"}">${kind}</span><h4><a href="${esc(r2.u)}" target="_blank" rel="noopener">${esc(r2.t)}</a></h4><p class="meta">${esc(r2.p || "")}</p></article>`;
   }
   var PATCH_LABEL = ["יסודות", "פלטפורמה", "מטען ייעודי", "תקשורת וקרקע", "הנדסת מערכת", "כלכלה", "מגמות"];
+  /* maslul-ux: the courses screen in the new experience (research, part 9: "להמשיך מאיפה שעצרתי" above the courses, and a
+     course card that says for whom, how long and what my status is) */
+  function courseStarted(c) {
+    const s = get();
+    return unitOrder(APP4.domains[c.id]).some((u) => Object.keys(s.topics?.[u]?.lessons || {}).length > 0);
+  }
+  function courseHours(c) {
+    const m = unitOrder(APP4.domains[c.id]).reduce((n2, u) => n2 + (APP4.packs[u]?.lessons || []).reduce((a, L2) => a + (L2.minutes || 0), 0), 0);
+    return Math.round(m / 60);
+  }
+  function factsHTML(c, k) {
+    const h = courseHours(c), started = courseStarted(c);
+    const st = k.of && k.done >= k.of ? ["done", "סיימת"] : started ? ["on", "בתהליך"] : ["new", "עוד לא התחלת"];
+    return `<span class="cs-facts small">${[h ? `כ-${h} שעות` : "", `${k.of} ${esc(k.word)}`, c.level ? esc(c.level) : ""].filter(Boolean).join(" · ")}</span><span class="cs-st ${st[0]}">${st[1]}</span>`;
+  }
+  function contHTML(list) {
+    const c = list.find((o) => o.id === APP4.course?.id && hasOpen(o)) || list.find(hasOpen);
+    const now2 = c && courseNow(c);
+    if (!now2) return "";
+    const started = courseStarted(c);
+    return `<section class="panel m-cont" aria-label="${started ? "להמשיך מאיפה שעצרת" : "להתחיל"}"><span class="grow"><span class="eyebrow">${started ? "להמשיך מאיפה שעצרת" : "להתחיל כאן"} · ${esc(c.n)}</span><b>${esc(now2.label)}</b>${now2.min ? `<small>${minText(now2.min)}</small>` : ""}</span><button type="button" class="btn" data-mcont="${esc(c.id)}">${started ? "להמשיך" : "להתחיל"}</button></section>`;
+  }
+  function contGo(id) {
+    const c = APP4.courses.find((x) => x.id === id);
+    openCoursePage(id);
+    const now2 = c && APP4.course?.id === id ? courseNow(c) : null, pr = now2?.u && APP4.packs[now2.u] ? progress(now2.u) : null;
+    if (pr?.step === 1 && pr.nextLesson) lesson(now2.u, pr.nextLesson.id);
+  }
   function courseCount(c) {
     const d = APP4.domains[c.id], all2 = allTopics(d);
     if (d.nested) {
@@ -16318,7 +16351,8 @@ body:has(.companion) main{padding-block-end:84px}
   }
   function renderCourses() {
     const list = APP4.courses.filter((x) => cState(x.id) !== "hidden" && APP4.domains[x.id]);
-    $("#v-courses").innerHTML = `<div class="hello"><h1>הקורסים שלי</h1></div>
+    const NEW = maslulUX();   /* maslul-ux: one "continue" on top, and each card says how long, for what level, and where I am */
+    $("#v-courses").innerHTML = `<div class="hello"><h1>הקורסים שלי</h1></div>${NEW ? contHTML(list) : ""}
     <div class="cgrid">${list.map((o) => {
       const cur = o.id === APP4.course?.id, lk = !hasOpen(o), k = courseCount(o), d = APP4.domains[o.id];
       const now2 = lk ? null : courseNow(o), st = courseStars(o, now2?.u), one = d.nested ? "קורס" : d.unitOne || "נושא";
@@ -16326,7 +16360,7 @@ body:has(.companion) main{padding-block-end:84px}
       const go = lk ? `${icon("lock")}<span>נעול</span>` : `<span>${cur ? "להמשיך" : "לדף הקורס"}</span>${icon("arrow")}`;
       return `<button type="button" class="panel ccard ${cur ? "cur" : ""} ${lk ? "locked" : ""}" ${lk ? "data-locked" : `data-cpage="${esc(o.id)}"`}>
         <span class="ccard-img" style="background-image:url('${esc(o.photo || "")}')">${cur ? '<span class="tag cur">עכשיו</span>' : ""}${o.photoCredit ? `<span class="ccard-cr" aria-hidden="true">${esc(o.photoCredit)}</span>` : ""}</span>
-        <span class="ccard-b"><span class="ccard-n nm">${nameHTML(o)}</span>
+        <span class="ccard-b"><span class="ccard-n nm">${nameHTML(o)}</span>${NEW && !lk ? factsHTML(o, k) : ""}
           ${st.html}<span class="cs-meta small faint">${where}</span>
           ${now2 ? `<span class="cs-next"><span class="eb">הבא</span><b>${esc(now2.label)}</b>${now2.min ? `<span>${minText(now2.min)}</span>` : now2.soon ? "<span>בקרוב</span>" : ""}</span>` : ""}
           <span class="ccard-go">${go}</span></span></button>`;
