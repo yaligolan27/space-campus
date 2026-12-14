@@ -91,10 +91,24 @@ function refuse(request, url, reason) {
   return new Response(JSON.stringify({ error: reason === 'signin' || reason === 'expired' || reason === 'bad_token' ? 'sign_in' : reason }), { status, headers });
 }
 
-/* One request in, one answer out: pass() to let Vercel serve the file, or the response that closes the door.
-   env.CAMPUS_GATE = 'off' opens everything again (an emergency switch in the Vercel project settings, then redeploy). */
+/* Is the door in force for this request?
+     env.CAMPUS_GATE = 'off'   never: everything is open again (an emergency switch in the Vercel project settings, then redeploy)
+     env.CAMPUS_GATE = 'on'    always
+     otherwise                 always, except on a Vercel preview deployment (a build of a branch or of a pull request).
+   A preview is not public: Vercel's own login stands in front of it (the project's Deployment Protection, which also
+   guards every older deployment). And nobody can sign in to the campus on a preview, because Google returns people only
+   to the site's two real addresses, so a door there would simply lock the reviewers of a change out of the pages they
+   came to review. To see the door work on a preview, send the cookie campus_gate=on with the request. */
+export function inForce(request, env = {}) {
+  const mode = String(env.CAMPUS_GATE || '').toLowerCase();
+  if (mode === 'off') return false;
+  if (mode === 'on' || String(env.VERCEL_ENV || '') !== 'preview') return true;
+  return /(?:^|;\s*)campus_gate=on\s*(?:;|$)/.test(String(request.headers.get('cookie') || ''));
+}
+
+/* One request in, one answer out: pass() to let Vercel serve the file, or the response that closes the door. */
 export async function gate(request, env = {}) {
-  if (String(env.CAMPUS_GATE || '').toLowerCase() === 'off') return pass();
+  if (!inForce(request, env)) return pass();
   const url = new URL(request.url);
   if (isPublic(url.pathname)) return pass();
 

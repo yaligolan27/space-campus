@@ -225,6 +225,21 @@ await test('CAMPUS_GATE=off opens everything (the emergency switch), any other v
   assert.equal((await ask('/apollo/', piece, Object.assign({}, env, { CAMPUS_GATE: 'on' }))).status, 401);
   assert.equal((await ask('/apollo/', piece, Object.assign({}, env, { CAMPUS_GATE: '' }))).status, 401);
 });
+await test('a Vercel preview (behind Vercel\'s own login) is not closed twice; production and a local run always are', async () => {
+  const preview = Object.assign({}, env, { VERCEL_ENV: 'preview' });
+  assert.ok(opened(await ask('/apollo/', piece, preview)), 'a preview serves the page to whoever passed Vercel\'s login');
+  assert.ok(opened(await ask('/hub/packs/apollo/domain.json', piece, preview)));
+  assert.equal((await ask('/apollo/', piece, Object.assign({}, env, { VERCEL_ENV: 'production' }))).status, 401, 'production is closed');
+  assert.equal((await ask('/apollo/', piece, Object.assign({}, env, { VERCEL_ENV: 'development' }))).status, 401);
+  assert.equal((await ask('/apollo/', piece, Object.assign({}, preview, { CAMPUS_GATE: 'on' }))).status, 401, 'CAMPUS_GATE=on closes a preview too');
+  assert.ok(opened(await ask('/apollo/', piece, Object.assign({}, env, { VERCEL_ENV: 'production', CAMPUS_GATE: 'off' }))));
+  // a tester asks a preview to behave like the real site, with a cookie
+  for (const c of ['campus_gate=on', 'a=b; campus_gate=on', 'campus_gate=on; z=1'])
+    assert.equal((await ask('/apollo/', Object.assign({}, piece, { cookie: c }), preview)).status, 401, c);
+  for (const c of ['campus_gate=off', 'xcampus_gate=on', 'campus_gate=only', 'campus_gate=']) assert.ok(opened(await ask('/apollo/', Object.assign({}, piece, { cookie: c }), preview)), c);
+  // the cookie can only close, never open: in production it changes nothing
+  assert.equal((await ask('/apollo/', Object.assign({}, piece, { cookie: 'campus_gate=off' }), Object.assign({}, env, { VERCEL_ENV: 'production' }))).status, 401);
+});
 await test('vercel.json: every closed path goes through the door; only plain frame files and the API skip it', async () => {
   const cfg = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.equal(cfg.proxy.entrypoint, 'server/gate-proxy.ts');
