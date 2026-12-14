@@ -3543,6 +3543,9 @@
         setTheme(b.hasAttribute('data-theme-flip') ? (R.getAttribute('data-theme') === 'light' ? 'dark' : 'light') : b.getAttribute('data-theme-set'));
       });
       document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
+      /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never
+         reloaded under the hand; a lesson in the middle holds the record it opened with, so it alone starts again from it */
+      document.addEventListener('campus:restored', function () { if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
       window.addEventListener('pageshow', function (e) { if (e.persisted && quiet()) route(); });
       window.addEventListener('storage', function (e) {
         if (e.key === 'campus:theme' && e.newValue) setTheme(e.newValue);
