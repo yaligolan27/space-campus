@@ -35,6 +35,7 @@ const PEOPLE = {
   dana: { sub: 'u-dana', email: 'dana@example.com', name: 'דנה לוי', status: 'active', registered: true },
   noam: { sub: 'u-noam', email: 'noam@example.com', name: '', status: 'pending', registered: false },            // signs in for the first time
   gal: { sub: 'u-gal', email: 'gal@example.com', name: 'גל שחר', status: 'blocked', registered: true },
+  tal: { sub: 'u-tal', email: 'tal@example.com', name: 'טל אורן', status: 'pending', registered: true },           // filled the form, waits for an admin to approve (registration mode "approval")
   odd: { sub: 'u-odd', email: 'odd@example.com', name: 'עדי רון', status: 'active', registered: true, door: 'none' },   // the door never accepts this one
 };
 const bySub = Object.fromEntries(Object.values(PEOPLE).map((p) => [p.sub, p]));
@@ -172,7 +173,7 @@ try {
     ok(V.path() === '/account/', 'the campus address leads to the sign-in page');
     ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
     ok(/כדי לפתוח את העמוד צריך להיכנס/.test(await V.page.locator('.signin h1').innerText()), 'the card says why the person is here');
-    ok(/לחשבונות רשומים בלבד/.test(await V.page.locator('.signin').innerText()), 'and that the materials are for registered accounts');
+    ok(/לחשבונות רשומים ומאושרים בלבד/.test(await V.page.locator('.signin').innerText()), 'and that the materials are for registered, approved accounts');
     ok(!/פתוח גם בלי כניסה/.test(await V.page.locator('body').innerText()), 'the old promise of open materials is gone');
     ok(V.refused.length === 0, 'the sign-in page itself loads whole: ' + V.refused.join(', '));
     ok(!(await V.door()), 'a visitor gets no cookie');
@@ -276,6 +277,24 @@ try {
     ok(V.path() === '/account/' && /הגישה נחסמה/.test(await V.page.locator('#app').innerText()), 'a blocked account sees that it is blocked');
     await V.page.waitForTimeout(800);
     ok(V.seen.filter((p) => p === '/').length <= 1, 'and is not sent around in circles');
+    await V.context.close();
+  }
+  {
+    /* registration mode "approval": the form is saved, and the account waits until an admin approves it */
+    const V = await open(PEOPLE.tal);
+    await V.page.goto(WEB + '/apollo/04-orbit-types/'); await settle(V.page);
+    ok(V.path() === '/account/' && /ההרשמה התקבלה/.test(await V.page.locator('#app').innerText()) && /מחכה לאישור/.test(await V.page.locator('#app').innerText()),
+      'a registered account that was not approved yet sees that it waits for approval');
+    const shut = await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 });
+    ok(shut.status() === 403 && (await shut.json()).error === 'register', 'and the materials stay closed to it');
+    await V.page.waitForTimeout(800);
+    ok(V.seen.filter((p) => p === '/apollo/04-orbit-types/').length === 0, 'and it is not sent around in circles');
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-waiting-approval.png') });
+    PEOPLE.tal.status = 'active';                                              /* an admin approves */
+    await V.page.goto(WEB + '/apollo/04-orbit-types/');
+    await V.page.locator('main').first().waitFor();
+    ok(V.path() === '/apollo/04-orbit-types/', 'the moment an admin approves, the chapter opens');
+    PEOPLE.tal.status = 'pending';
     await V.context.close();
   }
   {
