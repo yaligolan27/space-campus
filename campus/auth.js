@@ -28,14 +28,25 @@
      browser's storage. So the access token of the sign-in is copied into the cookie `campus_at`, for exactly as long as
      the token itself is valid (an hour), and renewed five minutes before it runs out while a page is open. Signing out
      removes it. The cookie adds nothing a script on this site could not already read, and it is sent only to this site.
-     A visitor who never signed in gets no cookie and no network call. */
-  var DOOR = 'campus_at', PIECE = 3600, doorTimer = null, renewedAt = 0;
+     A visitor who never signed in gets no cookie and no network call.
+     A second cookie, `campus_known`, holds only "1": this browser has a sign-in. It lasts half a year and goes at
+     sign-out. With it the campus address sends the person through the sign-in page (which renews the door cookie and
+     comes straight back) instead of to the landing page for visitors, after the door cookie itself has run out. */
+  var DOOR = 'campus_at', KNOWN = 'campus_known', PIECE = 3600, doorTimer = null, renewedAt = 0;
   function stored() { try { var t = JSON.parse(lsGet(TOKEN_KEY) || 'null'); return t && t.access_token ? t : null; } catch (e) { return null; } }
   function bake(name, value, seconds) {
     document.cookie = name + '=' + value + '; Path=/; Max-Age=' + Math.max(0, Math.floor(seconds)) + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
   }
+  function known(yes) {
+    try {
+      var has = (';' + document.cookie.replace(/\s/g, '')).indexOf(';' + KNOWN + '=1') >= 0;
+      if (yes && !has) bake(KNOWN, '1', 183 * 86400);
+      else if (!yes && has) bake(KNOWN, '', 0);
+    } catch (e) { /* cookies are off */ }
+  }
   function doorCookie(token, expiresAt) {
     var left = token ? (expiresAt || 0) - Date.now() / 1000 : 0, i, piece;
+    known(!!token);
     try {
       if (!token || left <= 0) { if (document.cookie.indexOf(DOOR) < 0) return; token = ''; left = 0; }
       /* one cookie holds about 4,000 characters; a longer token travels in pieces campus_at_0, campus_at_1, ... */

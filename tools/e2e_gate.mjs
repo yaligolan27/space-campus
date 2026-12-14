@@ -101,7 +101,15 @@ const browser = await chromium.launch();
 let google = null;                       // who "Google" signs in next
 let last = null;                         // the browser window that was opened last, for the report when a step times out
 
-async function open(person, { width = 1280, height = 900, ttl = 3600, cookie = false } = {}) {
+/* The campus home a signed-in browser lands on: the campus page ("/", one button in front of the courses), or the new
+   screens (/maslul/) for a browser that chose them, as the landing page does. '' when neither came. */
+async function home(V) {
+  const old = V.page.getByRole('button', { name: 'לקורסים שלי' }).waitFor().then(() => '/');
+  const fresh = V.page.waitForURL((u) => u.pathname.startsWith('/maslul/')).then(() => '/maslul/');
+  return Promise.any([old, fresh]).catch(() => '');
+}
+
+async function open(person, { width = 1280, height = 900, ttl = 3600, cookie = false, known = true } = {}) {
   const phone = width <= 760;
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', isMobile: phone, hasTouch: phone });
   /* the browser's side of the sign-in service. The real project is never called. */
@@ -139,6 +147,7 @@ async function open(person, { width = 1280, height = 900, ttl = 3600, cookie = f
     const s = sessionOf(person, ttl);
     await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k) && !sessionStorage.getItem('e2e-out')) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(s)]);
     if (cookie) await context.addCookies([{ name: COOKIE, value: s.access_token, url: WEB, sameSite: 'Lax' }]);      /* a browser that was here before: the door's cookie is already in place */
+    if (known) await context.addCookies([{ name: 'campus_known', value: '1', url: WEB, sameSite: 'Lax' }]);           /* the account script writes it with every sign-in; known:false = a sign-in from before it existed */
   }
   const page = await context.newPage();
   const seen = [], refused = [];
@@ -166,17 +175,23 @@ const firstVideo = async () => {
 };
 
 try {
-  console.log('1. a visitor sees the sign-in page and nothing of the materials');
+  console.log('1. a visitor sees the landing page or the sign-in page, and nothing of the materials');
   {
     const V = await open(null);
     await V.page.goto(WEB + '/'); await settle(V.page);
-    ok(V.path() === '/account/', 'the campus address leads to the sign-in page');
+    ok(V.path() === '/welcome/', 'the campus address leads to the landing page');
+    ok((await V.page.locator('[data-signin]').count()) >= 1, 'with its sign-up and sign-in buttons');
+    ok(V.refused.length === 0, 'the landing page loads whole: ' + V.refused.join(', '));
+    await V.page.goto(WEB + '/index.html?to=sys'); await settle(V.page);
+    ok(V.path() === '/welcome/' && new URL(V.page.url()).search === '?to=sys', 'also from /index.html, and ?to=sys travels with it');
+    await V.page.goto(WEB + '/hub/'); await settle(V.page);
+    ok(V.path() === '/account/', 'any other closed address leads to the sign-in page');
     ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
     ok(/כדי לפתוח את העמוד צריך להיכנס/.test(await V.page.locator('.signin h1').innerText()), 'the card says why the person is here');
     ok(/לחשבונות רשומים ומאושרים בלבד/.test(await V.page.locator('.signin').innerText()), 'and that the materials are for registered, approved accounts');
     ok(!/פתוח גם בלי כניסה/.test(await V.page.locator('body').innerText()), 'the old promise of open materials is gone');
     ok(V.refused.length === 0, 'the sign-in page itself loads whole: ' + V.refused.join(', '));
-    ok(!(await V.door()), 'a visitor gets no cookie');
+    ok(!(await V.door()) && !(await V.context.cookies(WEB)).some((c) => c.name === 'campus_known'), 'a visitor gets no cookie');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor.png') });
     await V.page.goto(WEB + '/apollo/04-orbit-types/#x-test'); await settle(V.page);
     ok(V.path() === '/account/', 'a chapter address leads to the sign-in page');
@@ -186,7 +201,7 @@ try {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0 });
       ok(r.status() === 401, `closed to a visitor: ${p} (${r.status()})`);
     }
-    for (const p of ['/apollo/', '/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/apollo/practice/', '/apollo/me/', '/apollo/riki/', '/hub/apollo-sims/04-orbit-types.html', '/demos/review/', '/index.html', '/maslul/', '/old/']) {
+    for (const p of ['/apollo/', '/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/apollo/practice/', '/apollo/me/', '/apollo/riki/', '/hub/apollo-sims/04-orbit-types.html', '/demos/review/', '/?x=1', '/maslul/', '/old/']) {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
       ok(r.status() === 302 && String(r.headers().location).startsWith('/account/?next='), `a visitor is sent to sign in: ${p} (${r.status()})`);
     }
@@ -249,7 +264,33 @@ try {
     await V.page.waitForURL(WEB + '/account/**'); await settle(V.page);
     ok(V.path() === '/account/' && (await V.page.locator('.signin').count()) === 1, 'after signing out on a chapter: the sign-in page');
     ok(!(await V.door()), 'the cookie is gone');
+    ok(!(await V.context.cookies(WEB)).some((c) => c.name === 'campus_known'), 'and so is the "signed in here before" one');
+    await V.page.goto(WEB + '/'); await settle(V.page);
+    ok(V.path() === '/welcome/', 'so the campus address now shows the landing page');
     ok((await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 })).status() === 401, 'and the materials are closed again');
+    await V.context.close();
+  }
+
+  console.log('4b. signed in before the "signed in here before" cookie existed: the landing page once, then straight in');
+  {
+    const V = await open(PEOPLE.dana, { known: false });
+    await V.context.addInitScript(() => { try { if (!localStorage.getItem('campus-acct')) localStorage.setItem('campus-acct', JSON.stringify({ n: 'דנה', r: true })); } catch (e) { /* ignore */ } });   /* the note every signed-in visit leaves */
+    await V.page.goto(WEB + '/'); await settle(V.page);
+    ok(V.path() === '/welcome/', 'the campus address shows the landing page this one time');
+    ok((await V.context.cookies(WEB)).some((c) => c.name === 'campus_known' && c.value === '1'), 'the landing page writes the cookie');
+    ok(!!(await V.door()), 'and the door cookie with it');
+    google = null;                                                   /* a trip to Google would fail the next check */
+    V.seen.length = 0;
+    await V.page.locator('a.btn.pri').first().click();
+    const where = await home(V);
+    ok(where !== '' && !V.seen.includes('/account/'), 'its button goes straight into the campus, without Google (' + V.seen.join(' > ') + ')');
+    await V.context.close();
+  }
+  {
+    const V = await open(PEOPLE.dana, { ttl: -120 });                 /* a returning browser: the door cookie ran out long ago */
+    await V.page.goto(WEB + '/');
+    const where = await home(V);
+    ok(where !== '' && !V.seen.includes('/welcome/'), 'a returning browser goes from the campus address straight in, never through the landing page (' + V.seen.join(' > ') + ')');
     await V.context.close();
   }
 
