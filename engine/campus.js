@@ -55,6 +55,9 @@ window.Campus = (function () {
       /* aspect = height / width. Returns {el, ctx, w, h}; w and h are CSS pixels and stay current after resize. */
       canvas: function (aspect) {
         var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0 };
+        /* a screen reader gets the figure's own caption as the name of the picture (the sliders next to it are real controls) */
+        var cap = host.querySelector && host.querySelector('figcaption'), capText = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
+        c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'המחשה' + (capText ? ': ' + capText.slice(0, 240) : ''));
         stage.appendChild(c);
         /* Phones. A wide picture on a narrow screen is very short, while its labels stay the same size, so it gets more height
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
@@ -609,7 +612,9 @@ window.Campus = (function () {
       if (!vs.length) { box.appendChild(el('div', { class: 'ph', html: '<b>כאן יופיע הסרטון</b>' + (v.outline ? v.outline + ' ' : '') + 'ההפקה ממתינה לאישור.' })); return; }
       var want = rawGet(VKEY, null), cur = vs[0];
       vs.forEach(function (x) { if (x.lang && x.lang === want) cur = x; });
-      var vid = el('video', { controls: '', preload: 'metadata', poster: cur.poster || null, playsinline: '', 'webkit-playsinline': '' });
+      /* A chapter has up to eight videos. With a poster on screen there is nothing to fetch until the learner presses play:
+         preload="metadata" made the browser open every file as the page loaded. */
+      var vid = el('video', { controls: '', preload: cur.poster ? 'none' : 'metadata', poster: cur.poster || null, playsinline: '', 'webkit-playsinline': '' });
       var src = el('source', { src: cur.src, type: 'video/mp4' }); vid.appendChild(src);
       function track(x) {
         $$('track', vid).forEach(function (t) { vid.removeChild(t); });

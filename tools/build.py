@@ -145,12 +145,26 @@ def side_nav(active: str, root: str) -> str:
     return "\n".join(out)
 
 
+SKIP_LINK = """<a class="skip-link" href="#ID" onclick="var m=document.getElementById('ID');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>"""
+SKIP_CSS = (".skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;"
+            "background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;"
+            "text-decoration:none;transform:translateY(-300%)}\n"
+            ".skip-link:focus{transform:none}\nmain:focus{outline:none}")
+
+
 def fill(page: str, parts: dict) -> str:
     parts = dict(ICONS, APP_NAME="אפולו", **parts)
     if "NAV" in parts:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
         parts["CSS"] = parts["CSS"] + "\n" + read(ENGINE / "light.css") + "\n" + read(ENGINE / "mobile.css")
+        # keyboard and screen-reader users: the first Tab stop jumps over the navigation to the page's content.
+        # Focus is moved by script and the address does not change, because several pages route by the hash.
+        # Done on the bare template, before any script is inlined: the scripts mention <body> in their comments.
+        m = re.search(r'<main\b[^>]*\bid="([\w-]+)"', page)
+        if m and 'class="skip-link"' not in page:
+            parts["CSS"] += "\n" + SKIP_CSS
+            page = re.sub(r"^(<body\b[^>]*>)$", lambda b: b.group(1) + "\n" + SKIP_LINK.replace("ID", m.group(1)), page, count=1, flags=re.M)
         # in <head>, before the page paints: the theme, then the feel of an app on a phone (springs, sheets, page changes)
         head = "<script>\n" + read(ENGINE / "theme.js") + "</script>\n<script>\n" + read(ENGINE / "feel.js") + "</script>\n"
         if "NAV" in parts:                                         # a page of the system's navigation: who sees which row, before the first paint
