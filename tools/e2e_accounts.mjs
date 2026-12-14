@@ -233,10 +233,10 @@ try {
   ok(dana && dana.summary && dana.summary.time >= 1500, 'sync: the short progress summary is written to the account');
   /* another account signs in on the same browser while the chapter page is still open in another tab: nothing the open
      page keeps in memory (here, the study time it goes on counting) may be saved under the new account */
-  const dayKey = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
   const secs = (t) => Object.values((t && t.days) || {}).reduce((a, b) => a + (+b || 0), 0);
   await pt.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown')));
-  await pt.waitForFunction((d) => ((JSON.parse(localStorage.getItem('campus:course:apollo:time') || '{}').days) || {})[d] > 1500, dayKey(), { timeout: 15000 });
+  /* the total of all days, not today's entry: this runner's clock and the page's (Asia/Jerusalem) may be on different dates */
+  await pt.waitForFunction(() => Object.values((JSON.parse(localStorage.getItem('campus:course:apollo:time') || '{}').days) || {}).reduce((a, b) => a + (+b || 0), 0) > 1500, null, { timeout: 15000 });
   const p2 = await T.context.newPage();
   await p2.goto(WEB + '/account/');
   await p2.getByRole('heading', { name: /שלום, דנה/ }).waitFor();
