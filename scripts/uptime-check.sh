@@ -12,7 +12,7 @@
 #            מנועי חיפוש במקומה
 #   השער     חומרי הלימוד סגורים למבקר: דפדפן נשלח לעמוד הכניסה, וקובץ (חבילת קורס, סרטון, נתונים) לא נמסר.
 #            תשובה 200 על אחד מהם היא תקלה מיד, בלי ניסיון נוסף: שער שנפתח פעם אחת מתוך שלוש הוא שער פתוח
-#   לוח זמנים ה-API של לוח הזמנים עונה
+#   לוח זמנים ה-API של לוח הזמנים עונה, מחובר ליומן הקורס, ולא מוסר את היומן למבקר בלי התחברות
 #   כניסה    שירות ההתחברות של Supabase עונה
 #   נתונים   בסיס הנתונים עונה, ולמבקר בלי התחברות הוא עונה "אין הרשאה" (ולא נתונים)
 #   העותק הישן  GitHub Pages, שבו היה עותק ציבורי של האתר, מגיש רק עמוד הפניה
@@ -94,7 +94,10 @@ for site in $SITES; do
   check "$host · לוח הזמנים" 200 'id="sched"' -- "$site/apollo-system/schedule/"
   check "$host · מערכת המפקדים" 200 'id="app"' -- "$site/apollo-system/staff/"
   check "$host · לוח הבקרה" 200 'admin.js' -- "$site/admin/"
-  check "$host · ה-API של לוח הזמנים" 200 '"ok":true' -- "$site/api/apollo-schedule/"
+  # the schedule API: connected to the course calendar (the sample answer says so to anyone), and the calendar itself
+  # only for a signed-in member of the course (a visitor is asked to sign in)
+  check "$host · ה-API של לוח הזמנים מחובר ליומן הקורס" 200 '"connected":true' -- "$site/api/apollo-schedule/?sample=1"
+  SHUT=1 check "$host · ה-API של לוח הזמנים סגור למבקר" 401 '"need":"' -- "$site/api/apollo-schedule/"
   # the site is not meant to be found by search engines: the header must stay
   got="$(ask "$site/account/")"
   if grep -qi '^x-robots-tag:.*noindex' "$tmp/head"; then passed=$((passed + 1)); echo "  ✓ $host · הכותרת שמרחיקה מנועי חיפוש"
