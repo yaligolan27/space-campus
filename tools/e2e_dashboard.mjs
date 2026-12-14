@@ -41,13 +41,18 @@ async function open(browser, o = {}) {
     const r = await fetch(BE + u.pathname + u.search, { method: req.method(), headers, body: ['GET', 'HEAD', 'OPTIONS'].includes(req.method()) ? undefined : req.postData() });
     await route.fulfill({ status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: Buffer.from(await r.arrayBuffer()) });
   });
-  // GitHub is never asked for real: a made-up answer (one open change, one merged, one structure update not installed yet)
+  // What the build says it holds (admin/repo.json from tools/build_web.sh), plus one structure update not installed yet
+  await context.route('**/admin/repo.json', async (route) => {
+    const r = await route.fetch(), built = await r.json();
+    await route.fulfill({ response: r, body: JSON.stringify(Object.assign(built, { migrations: built.migrations.concat('20991231000000_campus_future_thing') })) });
+  });
+  // GitHub is never asked for real: a made-up answer (one open change, one merged). githubDown = a private repo answering
+  // a visitor (404), like the real one.
   await context.route('https://api.github.com/**', async (route) => {
     const u = new URL(route.request().url()); ghCalls.push(u.pathname + u.search);
     const pr = (n, title, merged) => ({ number: n, title, draft: !merged, html_url: 'https://github.com/yaligolan27/space-campus/pull/' + n, updated_at: new Date(Date.now() - 3600e3).toISOString(), merged_at: merged ? new Date(Date.now() - 7200e3).toISOString() : null });
-    const body = /contents\/supabase\/migrations/.test(u.pathname) ? MIGRATION_FILES.concat('20991231000000_campus_future_thing.sql').map((name) => ({ name }))
-      : /state=open/.test(u.search) ? [pr(901, 'שינוי שעוד בבנייה', false)] : [pr(900, 'שינוי שכבר עלה (#900)', true), pr(899, 'נסגר בלי מיזוג', false)];
-    await route.fulfill({ status: o.githubDown ? 403 : 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(o.githubDown ? { message: 'rate limit' } : body) });
+    const body = /state=open/.test(u.search) ? [pr(901, 'שינוי שעוד בבנייה', false)] : [pr(900, 'שינוי שכבר עלה (#900)', true), pr(899, 'נסגר בלי מיזוג', false)];
+    await route.fulfill({ status: o.githubDown ? 404 : 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(o.githubDown ? { message: 'Not Found' } : body) });
   });
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
   if (o.light) await context.addInitScript(() => { try { localStorage.setItem('campus:theme', 'light'); } catch (e) { /* ignore */ } });
@@ -315,7 +320,11 @@ try {
   await dash(pbp, '#backend');
   await pbp.locator('#view .card.kpi').first().waitFor();
   await fits(pbp, 'backend, 390');
-  ok(/אין כרגע תשובה מ-GitHub/.test(await view(pbp)) && /חשבונות והרשאות/.test(await view(pbp)), 'backend: without GitHub the built part still shows');
+  const vp = await view(pbp), kpp = await pbp.locator('.card.kpi').allInnerTexts();
+  ok(/חשבונות והרשאות/.test(vp), 'backend: without GitHub the built part still shows');
+  ok(/בתהליך בנייה\s*1/.test(kpp[3] || '') && /מחכה להתקנה\s*campus_future_thing/.test(vp), 'backend, private repo: a structure update not installed yet still counts (from the build): ' + (kpp[3] || '').replace(/\s+/g, ' '));
+  ok(/השינויים הפתוחים בקוד נמצאים ב-GitHub/.test(vp) && await pbp.locator('a[href$="/space-campus/pulls"]').count() === 1, 'backend, private repo: open changes = a link to GitHub');
+  ok(/האתר החי נבנה/.test(vp) && !/אין נתונים מ-GitHub/.test(vp), 'backend, private repo: "built lately" says when the live site was built');
   await shot(pbp, 'dash-10-backend-phone');
   await Bp.context.close();
   const Bl = await open(browser, { name: 'lead backend', session: S.lead }), pbl = Bl.page;

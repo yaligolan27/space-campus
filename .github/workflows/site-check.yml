@@ -6,8 +6,11 @@ name: בדיקות האתר
 #   browser   דפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, ומול בסיס נתונים מקומי עם אנשים בדויים:
 #             הרשמה, מערכת המפקדים, נוכחות ולוח הבקרה. שום דבר לא נוגע בענן.
 # PR שמשנה רק תוכן של פרקים בודק בדפדפן רק את הפרקים שהשתנו, כדי לא לבזבז דקות ריצה.
+# PR בטיוטה מקבל רק את הבדיקה המהירה. הבדיקות בדפדפן (כ-8 דקות) רצות כשה-PR יוצא מטיוטה ובכל דחיפה אחרי זה:
+# הריפו פרטי, ובתוכנית החינמית של GitHub יש לו 2,000 דקות ריצה בחודש לכל הבדיקות יחד (פירוט: docs/monitoring.md).
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "campus/**"
       - "engine/**"
@@ -72,14 +75,19 @@ jobs:
           echo "chapters=${chapters:-none}" >> "$GITHUB_OUTPUT"; echo "skip_db=1" >> "$GITHUB_OUTPUT"
           echo "השתנה רק תוכן. פרקים לבדיקה: ${chapters:-אין}"
 
+      - name: טיוטה, אז רק הבדיקה המהירה
+        if: github.event.pull_request.draft
+        run: |
+          echo "::notice::ה-PR בטיוטה: רצה רק הבדיקה המהירה. הבדיקות בדפדפן ירוצו כשה-PR ייצא מטיוטה (או בהרצה ידנית)."
+
       - name: התקנת הדפדפן לבדיקות
-        if: steps.scope.outputs.chapters != 'none'
+        if: steps.scope.outputs.chapters != 'none' && !github.event.pull_request.draft
         run: |
           npm install --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install --with-deps chromium
 
       - name: בדיקות בדפדפן
-        if: steps.scope.outputs.chapters != 'none'
+        if: steps.scope.outputs.chapters != 'none' && !github.event.pull_request.draft
         env:
           E2E_PG: postgresql://postgres:postgres@127.0.0.1:5432/postgres
           SITE_CHECK_CHAPTERS: ${{ steps.scope.outputs.chapters }}
