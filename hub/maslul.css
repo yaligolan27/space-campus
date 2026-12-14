@@ -116,6 +116,17 @@
 :root[data-ui=new] .sk-s.now .sk-pulse{fill:var(--m-sun)}
 :root[data-ui=new] .sk-lab .k,:root[data-ui=new] .sk-goal{color:var(--m-suni);fill:var(--m-suni)}
 
+/* answer options are pressed too: the same bottom edge; chosen = blue, right = green, wrong = coral */
+:root[data-ui=new] .choice{border-radius:14px;background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2);margin-block-end:3px}
+:root[data-ui=new] .choice:hover{background:var(--m-sf2)}
+:root[data-ui=new] .choice .k{border-radius:9px;font-weight:700}
+:root[data-ui=new] .choice[aria-pressed="true"]{background:var(--m-pris);box-shadow:inset 0 0 0 2px var(--m-pri),0 3px 0 var(--m-prid)}
+:root[data-ui=new] .choice[aria-pressed="true"] .k{background:var(--m-pri);color:#FFFFFF}
+:root[data-ui=new] .choice.right{background:var(--m-oks);box-shadow:inset 0 0 0 2px var(--m-ok),0 3px 0 var(--m-okd)}
+:root[data-ui=new] .choice.right .k{background:var(--m-ok);color:#FFFFFF}
+:root[data-ui=new] .choice.wrong{background:var(--m-corals);box-shadow:inset 0 0 0 2px var(--m-coral),0 3px 0 var(--m-coral)}
+:root[data-ui=new] .choice.wrong .k{background:var(--m-coral);color:#FFFFFF}
+
 /* ---------- 6. the gate while the campus loads: the same night, without the old title ---------- */
 :root[data-ui=new] .welcome{background:var(--m-glow),var(--m-bg)}
 :root[data-ui=new][data-theme="light"] .welcome{background:#F3F6FD;--m-bg:#F3F6FD;--m-sf:#FFFFFF;--m-ink:#141B3D;--m-ink2:#353E63;--m-mut:#59628A;--m-line:#E0E6F3;--m-line2:#CFD8EC;--m-pri:#2A5DE8;--m-prid:#1B43B8;--m-prii:#1F4BD0;--ink:#141B3D;--ink-2:#353E63;--ink-3:#59628A;--panel:#FFFFFF;--hair:#E0E6F3;--hair-2:#CFD8EC}
