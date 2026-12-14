@@ -41,3 +41,16 @@ for f in supabase/migrations/*.sql; do
   count=$((count + 1))
 done
 echo "סיום: $count מיגרציות חדשות."
+
+# מפתח התשובות של מבחני התרגול והמבחנים, לבדיקה בשרת (docs/practice-exams.md). לא במיגרציה: נבנה מקובצי הפרקים בכל
+# עדכון, כך שהשרת בודק תמיד לפי אותו תוכן שבאתר. מה שלא השתנה לא נוגעים בו.
+# טעינה שנדחתה (מטען ריק, שאלה פגומה, או יותר מחצי מהשאלות נעלמות) עוצרת את הפריסה באדום, כדי שמישהו יסתכל.
+if [ "$("${PSQL[@]}" -At -c "select to_regprocedure('campus_private.items_apply(jsonb, boolean)') is not null")" = "t" ]; then
+  if command -v python3 >/dev/null; then
+    keys_sql=$(python3 tools/build_items.py --sql) || { echo "שגיאה: לא הצלחתי לבנות את מפתח התשובות." >&2; exit 1; }
+    keys_out=$(printf '%s' "$keys_sql" | "${PSQL[@]}" -At -1 -f -) || { echo "שגיאה: מפתח התשובות לא נטען (ראו למעלה). שום דבר בו לא השתנה." >&2; exit 1; }
+    echo "מפתח התשובות: $keys_out"
+  else
+    echo "אזהרה: אין python3, מפתח התשובות לא עודכן." >&2
+  fi
+fi

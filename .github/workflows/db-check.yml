@@ -3,7 +3,7 @@ name: בדיקת מיגרציות
 # בכל PR שמשנה מיגרציה: מריצים את כולן על Postgres נקי כדי לתפוס שגיאות לפני המיזוג.
 on:
   pull_request:
-    paths: ["supabase/**", "scripts/**", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
+    paths: ["supabase/**", "scripts/**", "tools/build_items.py", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
 
 jobs:
   check:
@@ -61,6 +61,12 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/learning_test.sql 2>&1 | tee /tmp/learning.log
           grep -q "ALL LEARNING TESTS PASSED" /tmp/learning.log
+      - name: בדיקות הבדיקה בשרת (מפתח התשובות פרטי, התחלה, תשובה, טיוטה, הגשה, זמן, ומתג לכל קורס)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/grading_test.sql 2>&1 | tee /tmp/grading.log
+          grep -q "ALL GRADING TESTS PASSED" /tmp/grading.log
       - name: בדיקות הגיבוי היומי (העותק שלם, ההחזרה מחזירה בדיוק את מה שהיה, ואף דפדפן לא מגיע אליו)
         env:
           PGPASSWORD: postgres

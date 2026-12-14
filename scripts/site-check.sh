@@ -132,6 +132,15 @@ browser() {
   fresh_db
   node tools/e2e_media.mjs --shots "$logs/media" > "$logs/media.log" 2>&1 || { cat "$logs/media.log"; exit 1; }
   tail -1 "$logs/media.log"
+
+  # האתר נבנה שוב כשכל המבחנים נבדקים בשרת (בלי מפתח תשובות בדף), ואחר כך חוזר למה שבריפו
+  step "בדיקה בשרת: מבחן תרגול של נושא, מבחן פרק עם טעינה מחדש באמצע, ומבחן חלק"
+  fresh_db
+  CAMPUS_GRADING=server bash tools/build_web.sh > "$logs/build-server.log" 2>&1 || { cat "$logs/build-server.log"; exit 1; }
+  python3 tools/build.py > /dev/null
+  node tools/e2e_grading.mjs --db "$E2E_DB" --shots "$logs/grading" > "$logs/grading.log" 2>&1 || { cat "$logs/grading.log"; exit 1; }
+  tail -1 "$logs/grading.log"
+  bash tools/build_web.sh > /dev/null
 }
 
 [ "$MODE" = "browser" ] || fast

@@ -656,6 +656,8 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
 /* quizzes and exams on the site are practice: one quiet line under every result says it is not an official course grade */
 .practice-note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:12px 0 0}
+.srv-note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:8px 0 0}
+.q-wait{color:var(--muted);font-size:14px}
 .timer{font-family:var(--f-gauge);font-size:22px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--you);position:sticky;top:60px;background:var(--panel);padding:4px 12px;border-radius:10px;z-index:5;display:inline-block}
 .video video{width:100%;border-radius:10px;background:#000;display:block}
 .video .ph{border:1px dashed var(--hair-2);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
@@ -2806,12 +2808,17 @@ window.Campus = (function () {
 
   /* ---------- questions ---------- */
   function pickVariant(q) { if (q.variants && q.variants.length) { var all = [q].concat(q.variants), v = all[Math.floor(Math.random() * all.length)]; var o = {}; for (var k in q) o[k] = q[k]; for (k in v) o[k] = v[k]; return o; } return q; }
+  /* the version the server chose for this attempt: 0 = the question itself, 1.. = its variants in file order */
+  function formOf(q, v) { if (!v || !q.variants || !q.variants[v - 1]) return q; var o = {}, k, x = q.variants[v - 1]; for (k in q) o[k] = q[k]; for (k in x) o[k] = x[k]; return o; }
   /* mode 'instant': feedback right away (inline checks, topic quizzes, reviews). mode 'exam': only records the choice.
-     done(correct, detail) fires once the learner has committed an answer. */
-  function renderQuestion(id, mode, done, kicker) {
+     done(correct, detail) fires once the learner has committed an answer.
+     srv (server grading, docs/practice-exams.md): {v: the version served, check: answer -> Promise of the server's verdict}.
+     The page then holds no answer keys: an answer is {choice: option index in file order} or {value: number}; in 'exam'
+     mode it is kept on box._answer for the page to send, and box._restore(answer) puts a saved answer back. */
+  function renderQuestion(id, mode, done, kicker, srv) {
     var base = typeof id === 'string' ? (DATA.questions || {})[id] : id;
     if (!base) return el('div', { class: 'q' }, 'שאלה חסרה: ' + id);
-    var q = pickVariant(base), box = el('div', { class: 'q' + (q.type === 'predict' ? ' predict' : '') });
+    var q = srv ? formOf(base, srv.v) : pickVariant(base), box = el('div', { class: 'q' + (q.type === 'predict' ? ' predict' : '') });
     box.appendChild(el('div', { class: 'q-kicker' }, kicker || (q.type === 'predict' ? 'נחש לפני שמנסים' : 'בדיקת הבנה')));
     box.appendChild(el('div', { class: 'q-prompt', html: q.prompt }));
     var fb = el('div', { class: 'q-fb', 'aria-live': 'polite' }), answered = false;
@@ -2826,16 +2833,38 @@ window.Campus = (function () {
       }
       if (done) done(correct, q);
     }
+    /* server grading: ask, then show the verdict exactly as a local check would. A failed request gives the answer back. */
+    function ask(ans, undo, show) {
+      fb.innerHTML = '<span class="q-wait">בודק…</span>';
+      srv.check(ans).then(function (r) {
+        if (r && r.exp != null) q.explanation = r.exp;
+        show(r || {});
+      }, function () {
+        fb.innerHTML = '<span class="no">לא הצלחנו לבדוק את התשובה.</span> כדאי לבדוק את החיבור ולנסות שוב.';
+        undo();
+      });
+    }
     if (q.type === 'numeric') {
       var inp = el('input', { type: 'number', step: 'any', dir: 'ltr', 'aria-label': 'תשובה מספרית' }), go = el('button', { class: 'btn', type: 'button' }, 'בדוק');
       box.appendChild(el('div', { class: 'q-row' }, [inp, document.createTextNode(q.unit || ''), go]));
       var check = function () {
-        if (inp.value === '') return; var x = +inp.value, tol = q.tolerance != null ? q.tolerance : Math.abs(q.answer) * 0.05, ok = Math.abs(x - q.answer) <= tol;
+        if (inp.value === '') { if (mode === 'exam' && srv) box._answer = box._value = undefined; return; }
+        var x = +inp.value;
+        if (srv && mode === 'exam') { box._answer = { value: x }; box._value = null; return; }
+        if (srv) {
+          inp.disabled = go.disabled = true;
+          ask({ value: x }, function () { inp.disabled = go.disabled = false; }, function (r) {
+            var k = r.key || {}; finish(!!r.correct, 'התשובה: ' + k.answer + ' ' + (k.unit || q.unit || '') + '.');
+          });
+          return;
+        }
+        var tol = q.tolerance != null ? q.tolerance : Math.abs(q.answer) * 0.05, ok = Math.abs(x - q.answer) <= tol;
         if (mode === 'exam') { box._value = ok; return; }
         inp.disabled = go.disabled = true; finish(ok, 'התשובה: ' + q.answer + ' ' + (q.unit || '') + '.');
       };
       go.addEventListener('click', check);
       if (mode === 'exam') { go.remove(); inp.addEventListener('input', check); }
+      box._restore = function (a) { if (a && a.value != null) { inp.value = a.value; check(); } };
     } else if (q.type === 'open') {
       var ta = el('textarea', { rows: 3, placeholder: 'כתוב במילים שלך, ואז השווה לתשובה לדוגמה' }), show = el('button', { class: 'btn ghost', type: 'button' }, 'הצג תשובה לדוגמה');
       box.appendChild(ta); box.appendChild(el('div', { class: 'q-row', style: 'margin-top:8px' }, [show]));
@@ -2847,9 +2876,20 @@ window.Campus = (function () {
       var opts = el('div', { class: 'q-opts' }), items = q.keepOrder ? q.options : shuffle(q.options);
       items.forEach(function (o) {
         var b = el('button', { class: 'q-opt', type: 'button', html: o.text });
+        b._i = q.options.indexOf(o);                                /* the option's place in the file: what the server knows it by */
         b.addEventListener('click', function () {
-          if (mode === 'exam') { $$('.q-opt', opts).forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); box._value = !!o.correct; return; }
-          if (answered) return;
+          if (mode === 'exam') { $$('.q-opt', opts).forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); if (srv) { box._answer = { choice: b._i }; box._value = null; } else box._value = !!o.correct; return; }
+          if (answered || box._busy) return;
+          if (srv) {
+            box._busy = true; $$('.q-opt', opts).forEach(function (x) { x.disabled = true; }); b.classList.add('sel');
+            ask({ choice: b._i }, function () { box._busy = false; b.classList.remove('sel'); $$('.q-opt', opts).forEach(function (x) { x.disabled = false; }); }, function (r) {
+              var right = r.key ? r.key.choice : -1;
+              $$('.q-opt', opts).forEach(function (x) { if (x._i === right) x.classList.add('right'); });
+              b.classList.remove('sel'); if (!r.correct) b.classList.add('wrong');
+              finish(!!r.correct, r.why || '');
+            });
+            return;
+          }
           $$('.q-opt', opts).forEach(function (x, i) { x.disabled = true; if (q.type !== 'predict' && items[i].correct) x.classList.add('right'); });
           if (q.type === 'predict') b.classList.add('sel'); else if (!o.correct) b.classList.add('wrong');
           finish(!!o.correct, o.why || '');
@@ -2857,9 +2897,26 @@ window.Campus = (function () {
         opts.appendChild(b);
       });
       box.appendChild(opts);
+      box._restore = function (a) { $$('.q-opt', opts).forEach(function (x) { if (a && x._i === a.choice) x.click(); }); };
     }
     box.appendChild(fb); box._q = q;
     return box;
+  }
+  /* the text of the right answer, from what the server returned after an attempt (the page has no keys of its own) */
+  function keyText(q, k) {
+    if (!k) return '';
+    if (q.type === 'numeric') return 'התשובה: ' + k.answer + ' ' + (k.unit || q.unit || '') + '. ';
+    var o = (q.options || [])[k.choice]; return o ? 'התשובה: ' + o.text + '. ' : '';
+  }
+  /* server grading of this page (docs/practice-exams.md): the build writes it into the page data, per kind of test */
+  function graded(kind, G) { G = G || (DATA.meta && DATA.meta.grading) || {}; return G[kind] === 'server' && !!window.CampusAuth; }
+  function serverCall(fn, args) { return window.CampusAuth.rpc(fn, args); }
+  /* a request that failed: one line in the box, and a button that tries again */
+  function serverTrouble(box, e, again, label) {
+    var m = String((e && e.message) || e || ''), signed = /not_signed_in|JWT|401|not_active/.test(m);
+    box.appendChild(el('p', { class: 'q-fb' }, [el('span', { class: 'no' }, signed ? 'צריך להיכנס לחשבון כדי לענות.' : 'לא הצלחנו להגיע לשרת.'),
+      document.createTextNode(signed ? ' המבחן נבדק בשרת, ולכן הוא פתוח רק למי שנכנס.' : ' כדאי לבדוק את החיבור ולנסות שוב.')]));
+    if (again) box.appendChild(el('button', { class: 'btn', type: 'button', onclick: again }, label || 'לנסות שוב'));
   }
   function wireChecks() {
     var answered = store.get('checks', {});
@@ -2888,6 +2945,7 @@ window.Campus = (function () {
         box.appendChild(practiceNote());
       }
       function run() {
+        if (graded('topic_quiz')) return runServer();
         var order = shuffle(z.questions), i = 0, right = 0, wrong = [];
         function step() {
           box.innerHTML = ''; box.appendChild(el('h4', {}, (z.title || 'מבחן תרגול') + ' · שאלה ' + (i + 1) + ' מתוך ' + order.length));
@@ -2908,6 +2966,41 @@ window.Campus = (function () {
           box.appendChild(practiceNote());
         }
         step();
+      }
+      /* the same quiz, checked by the server: it picks the questions and their versions, says right or wrong after each
+         answer (the first answer counts), and computes the result. The browser keys are written as before, from the
+         server's numbers, so the course page, the personal area and the commanders' system keep reading them. */
+      function runServer() {
+        box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן תרגול')); box.appendChild(el('p', { class: 'q-wait' }, 'מכין את השאלות…'));
+        serverCall('attempt_start', { p_assessment: DATA.meta.id + '/' + z.topic, p_restart: true }).then(function (A) {
+          var order = A.items || [], i = 0, wrong = [];
+          function step() {
+            var it = order[i];
+            box.innerHTML = ''; box.appendChild(el('h4', {}, (z.title || 'מבחן תרגול') + ' · שאלה ' + (i + 1) + ' מתוך ' + order.length));
+            var next = el('button', { class: 'btn', type: 'button', disabled: '' }, i + 1 < order.length ? 'הבא' : 'סיום');
+            box.appendChild(renderQuestion(it.q, 'instant', function (ok, q) { if (!ok) wrong.push(q); next.disabled = false; }, 'שאלה ' + (i + 1),
+              { v: it.v, check: function (ans) { return serverCall('attempt_answer', { p_attempt: A.attempt, p_item: it.id, p_answer: ans }); } }));
+            next.addEventListener('click', function () { i++; if (i < order.length) step(); else end(); });
+            box.appendChild(next);
+          }
+          function end() {
+            box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן תרגול')); box.appendChild(el('p', { class: 'q-wait' }, 'מחשב את התוצאה…'));
+            serverCall('attempt_submit', { p_attempt: A.attempt }).then(function (R) {
+              var s = +R.score || 0, ok = !!R.passed, best = store.get('quiz:' + id, 0);
+              store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, (R.right || 0) * 10 + (ok ? 20 : 0)); history('quiz:' + id, { d: today(), s: s });
+              if (ok && z.topic) { var d = store.get('done', {}); d[z.topic] = 1; store.set('done', d); markDone(); }
+              box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן תרגול'));
+              box.appendChild(el('div', { class: 'score' }, Math.round(s * 100) + '% '));
+              box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא'));
+              box.appendChild(el('p', { class: 'srv-note' }, 'התשובות נבדקו בשרת.'));
+              if (wrong.length) { box.appendChild(el('p', {}, 'כדאי לחזור אל:')); var ul = el('ul'); wrong.forEach(function (q) { var a = el('a', { href: '#' + q.anchor, html: q.prompt }); a.addEventListener('click', function (e) { e.preventDefault(); goTo(q.anchor); }); ul.appendChild(el('li', {}, a)); }); box.appendChild(ul); }
+              box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: run }, 'נסה שוב'));
+              box.appendChild(practiceNote());
+            }, function (e) { box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן תרגול')); serverTrouble(box, e, end, 'לחשב שוב את התוצאה'); });
+          }
+          if (!order.length) { box.innerHTML = ''; serverTrouble(box, 'no_items', home, 'חזרה'); return; }
+          step();
+        }, function (e) { box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן תרגול')); serverTrouble(box, e, run); });
       }
       home();
     });
@@ -2932,6 +3025,7 @@ window.Campus = (function () {
       box.appendChild(practiceNote());
     }
     function run() {
+      if (graded('unit_exam')) return runServer();
       var ids = sample(X.pool, X.count), left = X.minutes * 60, cards = [], over = false;
       box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם'));
       var timer = el('div', { class: 'timer', 'aria-live': 'off' }); box.appendChild(timer);
@@ -2959,6 +3053,67 @@ window.Campus = (function () {
         if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף התרגול.'));
         box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
       }
+    }
+    /* the same exam, checked by the server: it picks the questions, keeps the clock (a reload continues the same
+       attempt), saves the answers as they are given, and computes the result. Feedback comes back only at the end. */
+    function runServer() {
+      box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם')); box.appendChild(el('p', { class: 'q-wait' }, 'מכין את המבחן…'));
+      serverCall('attempt_start', { p_assessment: DATA.meta.id }).then(function (A) {
+        var cards = [], over = false, left = A.seconds_left != null ? A.seconds_left : X.minutes * 60, dirty = false, saving = null;
+        box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם'));
+        if (A.resumed) box.appendChild(el('p', { class: 'srv-note' }, 'ממשיכים את המבחן שהתחלת: אותן שאלות, והתשובות שכבר נשמרו.'));
+        var timer = el('div', { class: 'timer', 'aria-live': 'off' }); box.appendChild(timer);
+        (A.items || []).forEach(function (it, i) {
+          var c = renderQuestion(it.q, 'exam', null, 'שאלה ' + (i + 1), { v: it.v }); c._it = it; cards.push(c); box.appendChild(c);
+          if (A.answers && A.answers[it.id] && c._restore) c._restore(A.answers[it.id]);
+        });
+        dirty = false;
+        box.addEventListener('click', function () { dirty = true; }); box.addEventListener('input', function () { dirty = true; });
+        var warn = el('p', { class: 'exam-warn', 'aria-live': 'polite' }), send = el('button', { class: 'btn', type: 'button', onclick: finish }, 'הגש');
+        box.appendChild(warn); box.appendChild(send);
+        function answers() { var o = {}; cards.forEach(function (c) { if (c._answer) o[c._it.id] = c._answer; }); return o; }
+        function save() { if (over || !dirty || saving) return; dirty = false; saving = serverCall('attempt_save', { p_attempt: A.attempt, p_answers: answers() }).then(function () { saving = null; }, function () { saving = null; dirty = true; }); }
+        var saver = setInterval(save, 15000);
+        var sending = false;
+        function tick() { if (over) return; timer.textContent = 'זמן שנותר: ' + Math.floor(Math.max(left, 0) / 60) + ':' + ('0' + (Math.max(left, 0) % 60)).slice(-2); if (left-- <= 0) finish(); else setTimeout(tick, 1000); }
+        tick();
+        function finish() {
+          if (over || sending) return; sending = true;
+          send.disabled = true; warn.textContent = 'מגיש ובודק…';
+          serverCall('attempt_submit', { p_attempt: A.attempt, p_answers: answers() }).then(function (R) { over = true; clearInterval(saver); show(R); }, function () {
+            sending = false; send.disabled = false;
+            warn.textContent = 'לא הצלחנו להגיש. התשובות שנשמרו לא אבדו: כדאי לבדוק את החיבור וללחוץ שוב על "הגש".';
+          });
+        }
+        function show(R) {
+          var s = +R.score || 0, ok = !!R.passed, topics = {}, prev = store.get('exam', null);
+          Object.keys(R.breakdown || {}).forEach(function (k) { topics[k.split('/').pop()] = R.breakdown[k]; });
+          store.set('exam', { score: s, day: today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
+          bump(3, (R.right || 0) * 10 + (ok ? 100 : 0)); history('exam', { d: today(), s: s, t: topics });
+          if (ok && !store.get('rv', null)) store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null });
+          box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם'));
+          box.appendChild(el('div', { class: 'score' }, 'תוצאה: ' + Math.round(s * 100) + ' '));
+          box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא'));
+          box.appendChild(el('p', { class: 'srv-note' }, (R.right || 0) + ' תשובות נכונות מתוך ' + (R.total || 0) + '. התשובות נבדקו בשרת' + (R.late ? ', ונספרו רק אלה שנשמרו עד סוף הזמן.' : '.')));
+          box.appendChild(practiceNote());
+          var tb = el('table', { class: 'breakdown' }); tb.appendChild(el('tr', {}, [el('th', {}, 'נושא'), el('th', {}, 'נכון')]));
+          Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
+          box.appendChild(tb);
+          var wrong = (R.items || []).filter(function (x) { return !x.correct; });
+          if (wrong.length) {
+            box.appendChild(el('p', {}, 'שאלות לחזרה:'));
+            wrong.forEach(function (x) {
+              var q = formOf(DATA.questions[x.q] || {}, x.v), d = el('div', { class: 'q' });
+              if (!x.answered) d.appendChild(el('div', { class: 'q-kicker' }, 'לא נענתה'));
+              d.appendChild(el('div', { class: 'q-prompt', html: q.prompt || '' }));
+              d.appendChild(el('div', { class: 'q-fb', html: keyText(q, x.key) + (x.exp || '') + (q.anchor ? ' <a href="#' + q.anchor + '">חזרה להסבר ←</a>' : '') }));
+              box.appendChild(d);
+            });
+          }
+          if (ok) box.appendChild(el('p', {}, 'הרעיונות של הפרק נכנסו לחזרות היומיות. הראשונה שלהם בעוד ' + ((DATA.review && DATA.review.schedule[0]) || 3) + ' ימים, במפגש היומי בדף התרגול.'));
+          box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: home }, 'סגור'));
+        }
+      }, function (e) { box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם')); serverTrouble(box, e, run); });
     }
     home();
   }
@@ -3217,7 +3372,7 @@ window.Campus = (function () {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
     start: start, embed: embed, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
-    boot: boot, renderQuestion: renderQuestion, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
+    boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
 })();
