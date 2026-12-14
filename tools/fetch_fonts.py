@@ -6,6 +6,7 @@ import re, sys, subprocess
 from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "campus" / "assets" / "fonts"
 KEEP = {"Karantina": {"hebrew", "latin"}, "Noto Sans Hebrew": {"hebrew", "latin"}, "Handjet": {"hebrew", "latin"},
+        "Rubik": {"hebrew", "latin"},   # the new design language ("המסלול")
         "STIX Two Text": {"latin", "greek"}, "STIX Two Math": {None, "latin", "math"}}
 css = Path(sys.argv[1]).read_text()
 blocks = re.findall(r"(?:/\*\s*([\w-]+)\s*\*/\s*)?@font-face\s*\{(.*?)\}", css, re.S)
