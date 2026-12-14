@@ -93,16 +93,17 @@ const fake = createServer((req, res) => {
 await new Promise((r) => fake.listen(FAKE, '127.0.0.1', r));
 
 // ---------------------------------------------------------------- the service itself, in Deno
+const passed = (...names) => Object.fromEntries(names.filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
 let svc = null, svcLog = '';
 async function start(extra = {}) {
   if (svc) { svc.kill('SIGTERM'); await new Promise((r) => svc.once('exit', r)); }
   svcLog = '';
   svc = spawn(DENO, ['run', '--allow-net', '--allow-env', '--allow-read', '--allow-sys', '--quiet', ROOT + 'supabase/functions/riki/index.ts'], {
     env: {
-      PATH: process.env.PATH, HOME: process.env.HOME || '/tmp', DENO_DIR: process.env.DENO_DIR || '', NO_COLOR: '1',
-      // אותו נתיב רשת כמו של התהליך הזה (חבילות npm יורדות בפעם הראשונה), אבל הכתובות המקומיות לא עוברות דרך פרוקסי
-      HTTPS_PROXY: process.env.HTTPS_PROXY || '', HTTP_PROXY: process.env.HTTP_PROXY || '', NO_PROXY: '127.0.0.1,localhost',
-      DENO_CERT: process.env.DENO_CERT || '', DENO_TLS_CA_STORE: process.env.DENO_TLS_CA_STORE || '',
+      // רק מה שהשירות צריך כדי לעלות. הגדרות רשת של המחשב הזה (פרוקסי, תעודות) עוברות רק אם הן באמת מוגדרות:
+      // ערך ריק ב-DENO_CERT גורם ל-Deno לחפש קובץ תעודות בלי שם ולהיכשל.
+      ...passed('PATH', 'HOME', 'DENO_DIR', 'HTTPS_PROXY', 'HTTP_PROXY', 'DENO_CERT', 'DENO_TLS_CA_STORE'),
+      NO_COLOR: '1', NO_PROXY: '127.0.0.1,localhost',     // הכתובות המקומיות לא עוברות דרך פרוקסי
       DENO_SERVE_ADDRESS: `tcp:127.0.0.1:${SVC}`,
       SUPABASE_URL: `http://127.0.0.1:${FAKE}`, SUPABASE_DB_URL: DB,
       ANTHROPIC_API_KEY: 'sk-ant-e2e-not-a-real-key', ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`,
