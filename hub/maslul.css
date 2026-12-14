@@ -127,44 +127,6 @@
 :root[data-ui=new] .choice.wrong{background:var(--m-corals);box-shadow:inset 0 0 0 2px var(--m-coral),0 3px 0 var(--m-coral)}
 :root[data-ui=new] .choice.wrong .k{background:var(--m-coral);color:#FFFFFF}
 
-/* ---------- 5c. the new experience: a lesson "צעד אחר צעד" (stepsWay in app.js, maslul-ux) ----------
-   one idea per screen: a bar of steps on top (done = blue, now = the sun), the guess before the first idea, and at the end
-   "מה חייבים לדעת" with the opening question again. The reading's own counters and contents list are left out here. */
-:root[data-ui=new] .stp-top{display:flex;align-items:center;gap:12px;margin-block-end:18px}
-:root[data-ui=new] .stp-prev{flex:none;display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:12px;background:var(--m-sf);color:var(--m-ink2);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2)}
-:root[data-ui=new] .stp-prev svg{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-:root[data-ui=new] .stp-prev:disabled{opacity:.35;box-shadow:inset 0 0 0 1.5px var(--m-line2)}
-:root[data-ui=new] .stp-prev:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 1px 0 var(--m-line2)}
-:root[data-ui=new] .stp-bar{flex:1;display:flex;gap:6px;margin:0;padding:0;list-style:none}
-:root[data-ui=new] .stp-bar li{flex:1;block-size:10px;border-radius:999px;background:var(--m-line)}
-:root[data-ui=new] .stp-bar li.done{background:var(--m-pri)}
-:root[data-ui=new] .stp-bar li.cur{background:var(--m-sun)}
-:root[data-ui=new] .stp-n{flex:none;font-size:14px;font-weight:600;color:var(--m-mut);font-variant-numeric:tabular-nums}
-:root[data-ui=new] .stp-body .xmeta,:root[data-ui=new] .stp-body .rd-prog,:root[data-ui=new] .stp-body .rd-secs,:root[data-ui=new] .stp-body .rd-rail>.eyebrow:first-child{display:none}
-:root[data-ui=new] .stp-body .x-lead{font-size:clamp(22px,3vw,28px);font-weight:800;line-height:1.3;color:var(--m-ink)}
-:root[data-ui=new] .stp-guess{max-inline-size:680px;margin-block:22px 8px;padding:18px;border-radius:20px;background:var(--m-suns);box-shadow:inset 0 0 0 1.5px var(--m-sun)}
-:root[data-ui=new] .stp-guess label{display:block;margin-block-end:10px;color:var(--m-ink2)}
-:root[data-ui=new] .stp-guess label b{color:var(--m-ink)}
-:root[data-ui=new] .stp-guess textarea{inline-size:100%;box-sizing:border-box;padding:12px 14px;border:0;border-radius:14px;background:var(--m-sf);color:var(--m-ink);font:inherit;resize:vertical;box-shadow:inset 0 0 0 1.5px var(--m-line2)}
-:root[data-ui=new] .stp-must{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none;max-inline-size:680px}
-:root[data-ui=new] .stp-must li{display:grid;gap:4px;padding:14px 16px;border-radius:16px;background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2);border-inline-start:5px solid var(--m-pri)}
-:root[data-ui=new] .stp-must li span{color:var(--m-ink2)}
-:root[data-ui=new] .stp-was{max-inline-size:680px;margin-block-end:14px}
-
-/* ---------- 5d. the new experience: the courses screen (contHTML / factsHTML in app.js, maslul-ux) ----------
-   one "continue" on top with one button; each card says how long, how many chapters, for what level, and my status */
-:root[data-ui=new] .m-cont{display:flex;align-items:center;gap:16px;margin-block-end:22px;padding:18px 20px;border-radius:22px;background:var(--m-pris);box-shadow:inset 0 0 0 2px var(--m-pri),0 4px 0 var(--m-prid)}
-:root[data-ui=new] .m-cont .grow{display:grid;gap:4px;min-inline-size:0}
-:root[data-ui=new] .m-cont .eyebrow{color:var(--m-prii);font-weight:700}
-:root[data-ui=new] .m-cont b{font-size:19px;font-weight:800;color:var(--m-ink);line-height:1.3}
-:root[data-ui=new] .m-cont small{color:var(--m-ink2)}
-:root[data-ui=new] .m-cont .btn{flex:none}
-@media (max-width:560px){:root[data-ui=new] .m-cont{flex-direction:column;align-items:stretch}}
-:root[data-ui=new] .cs-facts{color:var(--m-ink2)}
-:root[data-ui=new] .cs-st{justify-self:start;align-self:start;padding:3px 10px;border-radius:8px;font-size:13px;font-weight:700;background:var(--m-sf2);color:var(--m-ink2)}
-:root[data-ui=new] .cs-st.on{background:var(--m-pris);color:var(--m-prii)}
-:root[data-ui=new] .cs-st.done{background:var(--m-oks);color:var(--m-oki)}
-
 /* ---------- 6. the gate while the campus loads: the same night, without the old title ---------- */
 :root[data-ui=new] .welcome{background:var(--m-glow),var(--m-bg)}
 :root[data-ui=new][data-theme="light"] .welcome{background:#F3F6FD;--m-bg:#F3F6FD;--m-sf:#FFFFFF;--m-ink:#141B3D;--m-ink2:#353E63;--m-mut:#59628A;--m-line:#E0E6F3;--m-line2:#CFD8EC;--m-pri:#2A5DE8;--m-prid:#1B43B8;--m-prii:#1F4BD0;--ink:#141B3D;--ink-2:#353E63;--ink-3:#59628A;--panel:#FFFFFF;--hair:#E0E6F3;--hair-2:#CFD8EC}

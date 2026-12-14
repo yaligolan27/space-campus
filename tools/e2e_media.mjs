@@ -54,7 +54,8 @@ async function open(browser, o = {}) {
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
   if (o.light || o.dark) await context.addInitScript((t) => { try { localStorage.setItem('campus:theme', t); } catch (e) { /* ignore */ } }, o.light ? 'light' : 'dark');
   /* TEMPORARY with the design switch (engine/ui.js): the new design "המסלול" on this browser */
-  if (o.ui) await context.addInitScript((v) => { try { localStorage.setItem('campus-ui', v); } catch (e) { /* ignore */ } }, o.ui);
+  /* the new design opens the new experience (/maslul/) instead of the campus; campus-ui-hub keeps the campus, in its new colours */
+  if (o.ui) await context.addInitScript((v) => { try { localStorage.setItem('campus-ui', v); sessionStorage.setItem('campus-ui-hub', '1'); } catch (e) { /* ignore */ } }, o.ui);
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push((o.name || 'page') + ' error: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push((o.name || 'page') + ' console: ' + m.text().slice(0, 200)); });

@@ -53,15 +53,16 @@ if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const browser = await chromium.launch();
 /* store: what the browser already holds when the page opens (set once, before the first page only) */
-async function open(path, { width = 1440, note = null, store = {}, scheme = 'dark', steady = false } = {}) {
+async function open(path, { width = 1440, note = null, store = {}, session = {}, scheme = 'dark', steady = false } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme, reducedMotion: 'reduce' });
-  await ctx.addInitScript(([n, key, st]) => {
+  await ctx.addInitScript(([n, key, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;                    /* later pages keep what the pages themselves saved */
     sessionStorage.setItem('e2e-seeded', '1');
     if (n) { localStorage.setItem('campus-acct', JSON.stringify(n)); localStorage.setItem(key, JSON.stringify({ user: { email: 'someone@example.com' } })); }
     for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);
-  }, [note, TOKEN_KEY, store]);
+    for (const k of Object.keys(ss)) sessionStorage.setItem(k, ss[k]);
+  }, [note, TOKEN_KEY, store, session]);
   const page = await ctx.newPage();
   if (steady) {       /* two loads that must come out the same: the same clock, and the same "random" order of the answers */
     await page.clock.setFixedTime(new Date('2026-12-15T08:30:00Z'));
@@ -280,15 +281,31 @@ for (const width of [1440, 390]) {
 }
 
 /* ---------- 7. the campus (/) in the new design ----------
-   The campus (hub/) has its own layer of the new design (hub/maslul.css) and the same switch. The landing page's sign-in
-   leads to /?ui=new. In the new design the gate ("ברוך הבא") is skipped, and day / night follows the site's choice. */
+   In the new design the campus opens the new experience "המסלול" (/maslul/, its own test: tools/e2e_maslul.mjs) instead.
+   The landing page's sign-in leads to /?ui=new, so it lands there too, and the switch there goes back to the campus.
+   The campus (hub/) also keeps its own layer of the new design (hub/maslul.css), kept for a tab that asks for it
+   (sessionStorage campus-ui-hub): in it the gate ("ברוך הבא") is skipped, and day / night follows the site's choice. */
 console.log('7. the campus in the new design');
+const HUB = { 'campus-ui-hub': '1' };
 const hubState = (page) => page.evaluate(() => { const r = document.documentElement, w = document.querySelector('.welcome');
   return { ui: r.getAttribute('data-ui'), theme: r.getAttribute('data-theme'), url: location.pathname + location.search, key: localStorage.getItem('campus-ui'),
     courses: !document.getElementById('v-courses').hidden, gate: !!(w && !w.classList.contains('off')), btn: !document.getElementById('mTheme').hidden,
     sw: !!document.querySelector('.uisw'), bg: getComputedStyle(document.body).backgroundColor, font: getComputedStyle(document.body).fontFamily,
     names: Array.from(document.querySelectorAll('.ccard-n')).map((e) => e.textContent.trim()) }; });
 const hubReady = (page) => page.waitForFunction(() => !document.getElementById('v-courses').hidden || !!document.querySelector('#wlEnter'), null, { timeout: 20000 }).catch(() => {});
+{
+  const v = await open('/?ui=new', { width: 1440 });
+  await v.page.waitForURL('**/maslul/', { timeout: 15000 }).catch(() => {});
+  await v.page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 }).catch(() => {});
+  const m = await v.page.evaluate(() => ({ url: location.pathname + location.search, ui: document.documentElement.getAttribute('data-ui'), key: localStorage.getItem('campus-ui'), hero: !!document.querySelector('.hero'), sw: !!document.querySelector('.uisw') }));
+  check('campus, new design: /?ui=new opens "המסלול" at /maslul/, with the switch', m.url === '/maslul/' && m.ui === 'new' && m.key === 'new' && m.hero && m.sw, JSON.stringify(m));
+  check('campus, new design: no errors on the way', v.errors.length === 0, v.errors.join(' | '));
+  await Promise.all([v.page.waitForURL((u) => u.pathname === '/', { timeout: 15000 }), v.page.click('.uisw button[data-ui-set="old"]')]);
+  await hubReady(v.page); await v.page.waitForTimeout(300);
+  const b = await hubState(v.page);
+  check('campus, new design: the switch in "המסלול" goes back to the campus as it is', b.ui === null && b.key === 'old' && b.gate && b.url === '/', JSON.stringify(b));
+  await v.ctx.close();
+}
 {
   const o = await open('/', { width: 1440 });
   await hubReady(o.page); await o.page.waitForTimeout(300);
@@ -298,7 +315,7 @@ const hubReady = (page) => page.waitForFunction(() => !document.getElementById('
   await o.ctx.close();
   for (const [width, theme] of [[1440, 'dark'], [1440, 'light'], [390, 'dark'], [390, 'light']]) {
     const name = `campus ${width} ${theme}`;
-    const v = await open('/?ui=new', { width, scheme: theme });
+    const v = await open('/?ui=new', { width, scheme: theme, session: HUB });
     await hubReady(v.page); await v.page.waitForTimeout(800);
     const s = await hubState(v.page);
     check(name + ': ?ui=new is kept and leaves the address', s.ui === 'new' && s.key === 'new' && s.url === '/', JSON.stringify(s));
@@ -313,7 +330,7 @@ const hubReady = (page) => page.waitForFunction(() => !document.getElementById('
     await v.ctx.close();
   }
   /* the day / night button keeps the choice for the whole site; the switch goes back to the current design */
-  const v = await open('/', { width: 1440, scheme: 'dark', store: { 'campus-ui': 'new', 'campus-ui-switch': '1' } });
+  const v = await open('/', { width: 1440, scheme: 'dark', store: { 'campus-ui': 'new', 'campus-ui-switch': '1' }, session: HUB });
   await hubReady(v.page); await v.page.waitForTimeout(500);
   await v.page.click('#mTheme'); await v.page.waitForTimeout(300);      /* the campus keeps a near-zero transition under reduced motion */
   const t = await v.page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('campus:theme'), getComputedStyle(document.body).backgroundColor]);
@@ -323,126 +340,6 @@ const hubReady = (page) => page.waitForFunction(() => !document.getElementById('
   const back = await hubState(v.page);
   check('campus: the switch goes back to the current design, gate and all', back.ui === null && back.key === 'old' && back.gate && !back.btn && back.sw, JSON.stringify(back));
   await v.ctx.close();
-}
-
-/* ---------- 8. the new experience: a lesson "צעד אחר צעד" (maslul-ux in hub/app.js) ----------
-   Behind the same switch, the lesson's reading comes one idea per screen: the opening question with a guess, each part
-   with its demo and its check, then "מה חייבים לדעת", and the main button goes on to practice. The current design keeps
-   its lesson exactly as it was ("לצפות" first, no pages). */
-console.log('8. the new experience: a lesson step by step');
-const toLesson = async (page, current) => {
-  if (current) { await page.click('#wlEnter').catch(() => {}); await page.waitForTimeout(500); }
-  await page.locator('[data-go="path"]').first().click(); await page.waitForTimeout(500);
-  await page.locator('.trow.cur').first().click(); await page.waitForTimeout(700);
-  await page.locator('.sheet .btn:not(.ghost):not([disabled]):visible').last().click(); await page.waitForTimeout(900);
-};
-const stp = (page) => page.evaluate(() => ({ n: document.querySelector('.stp-n')?.textContent || '', segs: document.querySelectorAll('.stp-bar li').length,
-  guess: !!document.getElementById('stpG'), must: document.querySelectorAll('.stp-must li').length, h2: Array.from(document.querySelectorAll('.flow-in h2')).map((h) => h.textContent).join(' | '),
-  next: document.querySelector('.flow-f .btn.next')?.textContent.trim() || '', checks: document.querySelectorAll('.stp-body .xcheck').length, eyebrow: document.querySelector('.flow-in .step-h .eyebrow')?.textContent || '' }));
-{
-  const c = await open('/', { width: 1440 });
-  await hubReady(c.page); await toLesson(c.page, true);
-  const s = await stp(c.page);
-  check('lesson, current design: as before, no pages and "לצפות" first', s.segs === 0 && /לצפות/.test(s.eyebrow), JSON.stringify(s));
-  check('lesson, current design: no errors', c.errors.length === 0, c.errors.join(' | '));
-  await c.ctx.close();
-  for (const [width, theme] of [[1440, 'dark'], [390, 'light']]) {
-    const name = `lesson ${width} ${theme}`;
-    const v = await open('/', { width, scheme: theme, store: { 'campus-ui': 'new' } });
-    await hubReady(v.page); await toLesson(v.page, false);
-    const s0 = await stp(v.page), total = s0.segs;
-    check(name + ': the lesson opens "צעד אחר צעד", on its first step', /צעד אחר צעד/.test(s0.eyebrow) && s0.n === `צעד 1 מתוך ${total}` && total >= 3, JSON.stringify(s0));
-    check(name + ': the opening question has a place to guess, and the button says "להתחיל"', s0.guess && s0.next === 'להתחיל', JSON.stringify(s0));
-    await v.page.fill('#stpG', 'ניחוש לבדיקה');
-    let checks = 0, ok = true;
-    for (let k = 2; k < total; k++) {
-      await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(450);
-      const s = await stp(v.page); checks += s.checks;
-      if (s.n !== `צעד ${k} מתוך ${total}` || s.next !== 'המשך') { ok = false; check(name + ': step ' + k, false, JSON.stringify(s)); break; }
-    }
-    check(name + ': "המשך" turns the pages one by one', ok);
-    check(name + ': every part has its check right after it', checks >= total - 3, 'checks ' + checks);
-    await v.page.click('.stp-prev'); await v.page.waitForTimeout(350);
-    check(name + ': the arrow goes back a step', (await stp(v.page)).n === `צעד ${total - 2} מתוך ${total}`);
-    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(350);
-    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(450);
-    const e = await stp(v.page);
-    check(name + ': the last step is "מה חייבים לדעת", one line for each part, with the guess and the way on to practice',
-      e.h2.split(' | ').includes('מה חייבים לדעת') && e.must >= 2 && e.next === 'לתרגול' && (await v.page.locator('.stp-was').innerText()).includes('ניחוש לבדיקה'), JSON.stringify(e));
-    check(name + ': no sideways scroll', await sideways(v.page) <= 0);
-    if (SHOTS) await v.page.screenshot({ path: join(SHOTS, 'lesson-' + width + '-' + theme + '.png') });
-    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(700);
-    check(name + ': then practice, not the same reading again', (await v.page.locator('.flow-in').innerText()).includes('פותרים'));
-    check(name + ': no errors', v.errors.length === 0, v.errors.join(' | '));
-    await v.ctx.close();
-  }
-}
-
-/* ---------- 9. the new experience: an address for every screen of the campus (maslul-ux) ----------
-   The research found one address for all the campus screens: "back" left the site, a refresh lost the place, and a lesson
-   could not be sent as a link. In the new experience: #/courses, #/path, #/me, #/lesson/<chapter>/<lesson>. */
-console.log('9. the new experience: addresses');
-{
-  const where = (page) => page.evaluate(() => ({ url: location.pathname + location.hash, flow: !!document.querySelector('.flow'), step: document.querySelector('.stp-n')?.textContent || '' }));
-  const c = await open('/', { width: 1440 });
-  await hubReady(c.page); await toLesson(c.page, true);
-  check('addresses, current design: one address, as before', (await where(c.page)).url === '/', JSON.stringify(await where(c.page)));
-  await c.ctx.close();
-  const v = await open('/', { width: 1440, store: { 'campus-ui': 'new' } });
-  await hubReady(v.page); await v.page.waitForTimeout(300);
-  check('addresses: the courses are #/courses', (await where(v.page)).url === '/#/courses', JSON.stringify(await where(v.page)));
-  await toLesson(v.page, false);
-  const inL = await where(v.page);
-  check('addresses: the path is #/path and a lesson has its own address', /^\/#\/lesson\/ap\d\d\/L\d+$/.test(inL.url) && inL.flow, JSON.stringify(inL));
-  await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(400);
-  await v.page.goBack(); await v.page.waitForTimeout(600);
-  const b = await where(v.page);
-  check('addresses: "back" in a lesson closes it and stays in the campus', b.url === '/#/path' && !b.flow, JSON.stringify(b));
-  await v.page.goForward(); await v.page.waitForTimeout(900);
-  const f = await where(v.page);
-  check('addresses: "forward" opens the lesson again, at the same step', f.url === inL.url && f.flow && f.step === 'צעד 2 מתוך ' + f.step.split(' ').pop(), JSON.stringify(f));
-  await v.page.reload({ waitUntil: 'networkidle' }); await hubReady(v.page); await v.page.waitForTimeout(1200);
-  const r = await where(v.page);
-  check('addresses: a refresh keeps the place, lesson and step', r.url === inL.url && r.flow && r.step === f.step, JSON.stringify(r));
-  await v.page.click('.flow-h .x'); await v.page.waitForTimeout(700);
-  check('addresses: closing a lesson opened from its link leaves the campus on the path', (await where(v.page)).url === '/#/path', JSON.stringify(await where(v.page)));
-  check('addresses: no errors', v.errors.length === 0, v.errors.join(' | '));
-  await v.ctx.close();
-}
-
-/* ---------- 10. the new experience: one "continue" and a course card that says what it is (maslul-ux) ----------
-   The research found that "הקורסים שלי" did not tell a course you have not started from one in progress, and that the
-   next step was not one clear press. In the new experience: one panel above the courses with the next lesson, and each
-   course card with its hours, chapters, level and your status. The current design keeps its courses screen as it was. */
-console.log('10. the new experience: continue + course card');
-{
-  const cs = (page) => page.evaluate(() => ({ cont: document.querySelectorAll('#v-courses .m-cont').length, facts: document.querySelectorAll('#v-courses .cs-facts').length,
-    text: document.querySelector('#v-courses .m-cont')?.innerText || '', card: (document.querySelector('#v-courses .cs-facts')?.innerText || '') + ' | ' + (document.querySelector('#v-courses .cs-st')?.innerText || '') }));
-  const c = await open('/', { width: 1440 });
-  await hubReady(c.page); await c.page.click('#wlEnter').catch(() => {}); await c.page.waitForTimeout(500);
-  const o = await cs(c.page);
-  check('courses, current design: as before, no "continue" panel and no facts line', o.cont === 0 && o.facts === 0, JSON.stringify(o));
-  await c.ctx.close();
-  for (const [width, theme] of [[1440, 'dark'], [390, 'light']]) {
-    const name = `courses ${width} ${theme}`;
-    const v = await open('/', { width, scheme: theme, store: { 'campus-ui': 'new' } });
-    await hubReady(v.page); await v.page.waitForTimeout(400);
-    const s = await cs(v.page);
-    check(name + ': one panel with the next lesson, its minutes and one button', s.cont === 1 && /להתחיל כאן/.test(s.text) && /שיעור 1/.test(s.text) && /\d+ דק/.test(s.text), JSON.stringify(s));
-    check(name + ': the course card says hours, chapters, level and "עוד לא התחלת"', s.facts >= 1 && /שעות/.test(s.card) && /13 פרקים/.test(s.card) && /בלי רקע קודם/.test(s.card) && /עוד לא התחלת/.test(s.card), JSON.stringify(s));
-    check(name + ': no sideways scroll', await sideways(v.page) <= 0);
-    if (SHOTS) await v.page.screenshot({ path: join(SHOTS, 'courses-' + width + '-' + theme + '.png') });
-    await v.page.locator('#v-courses [data-mcont]').first().click(); await v.page.waitForTimeout(900);
-    const at = await v.page.evaluate(() => ({ url: location.pathname + location.hash, flow: !!document.querySelector('.flow') }));
-    check(name + ': the button opens that lesson', at.flow && /^\/#\/lesson\/ap01\/L\d+$/.test(at.url), JSON.stringify(at));
-    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(400);
-    await v.page.click('.flow-h .x'); await v.page.waitForTimeout(600);
-    await v.page.locator('[data-go="courses"]:visible').first().click(); await v.page.waitForTimeout(600);
-    const s2 = await cs(v.page);
-    check(name + ': after a first step the panel says "להמשיך מאיפה שעצרת" and the card "בתהליך"', /להמשיך מאיפה שעצרת/.test(s2.text) && /להמשיך/.test(s2.text) && /בתהליך/.test(s2.card), JSON.stringify(s2));
-    check(name + ': no errors', v.errors.length === 0, v.errors.join(' | '));
-    await v.ctx.close();
-  }
 }
 
 await browser.close();

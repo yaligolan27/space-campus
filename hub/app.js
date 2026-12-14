@@ -1434,7 +1434,6 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
       });
       cleanup = [];
       document.removeEventListener("visibilitychange", vis);
-      routeFlowClosed();   /* maslul-ux */
       el.classList.remove("on");
       setTimeout(() => el.remove(), 300);
       document.body.style.overflow = "";
@@ -11455,178 +11454,6 @@ ${fix ? "\nבגרסה הקודמת היו הבעיות האלה, תקן אותן
     const figs2 = B.filter((b) => b.t === "fig" || b.fig).length;
     return { words: words2, figs: figs2, minutes: Math.max(5, Math.round(words2 / 130 + figs2 * 0.7)) };
   }
-  /* maslul-ux: the new learning experience ("המסלול", TEMPORARY behind the switch engine/ui.js, like the new design). Only
-     what the research found weak changes (phase 1 findings, parts 4 and 6); everything else is the campus as it is. */
-  function maslulUX() {
-    return document.documentElement.getAttribute("data-ui") === "new";
-  }
-  function learnKey() {
-    return maslulUX() ? "learnNew" : "learn";
-  }
-  /* an address for every screen of the campus (research, part 4: all the screens had one address, so "back" left the site,
-     a refresh lost the place, and a lesson could not be sent as a link): #/courses, #/path, #/me, #/lesson/<chapter>/<lesson>.
-     A lesson's entry in the history knows whether the campus pushed it (then closing the lesson goes back to it) or the
-     page opened on it (then closing it only names the screen behind it). */
-  function routeS() {
-    if (!routeS.s) {
-      routeS.s = { quiet: false, open: null };
-      addEventListener("popstate", routePop);
-    }
-    return routeS.s;
-  }
-  function routeOK() {
-    return maslulUX() && location.hash !== "#learner";
-  }
-  function routeParse(hash) {
-    const m = /^#\/(?:lesson\/([\w-]+)\/([\w-]+)|(courses|path|me))$/.exec(hash || "");
-    return !m ? null : m[3] ? { view: m[3] } : { T: m[1], L: m[2] };
-  }
-  function viewNow() {
-    return ($$(".view").find((v) => !v.hidden)?.id || "v-path").slice(2);
-  }
-  function routeSet(hash, state2 = null) {
-    if (!routeOK() || routeS().quiet) return;
-    const url = location.pathname + location.search + hash, cur = history.state;
-    if (location.hash === hash && !state2) return;
-    if (!location.hash || location.hash === hash || cur?.mlLesson) history.replaceState(state2, "", url);
-    else history.pushState(state2, "", url);
-  }
-  function routeLesson(T, L) {
-    if (!routeOK()) return;
-    const S = routeS(), hash = `#/lesson/${T}/${L}`, cur = history.state;
-    S.open = T + "/" + L;
-    if (S.quiet) return;
-    const pushed = location.hash === hash && !cur ? false : cur?.mlLesson ? !!cur.pushed : true;
-    routeSet(hash, { mlLesson: S.open, pushed });
-  }
-  function routeFlowClosed() {
-    if (!routeOK()) return;
-    const S = routeS(), st = history.state;
-    S.open = null;
-    if (S.quiet || !st?.mlLesson) return;
-    setTimeout(() => {
-      if (flowState || history.state?.mlLesson !== st.mlLesson) return;   /* another lesson took its place */
-      if (st.pushed) history.back();
-      else history.replaceState(null, "", location.pathname + location.search + "#/" + viewNow());
-    }, 0);
-  }
-  function routeGo(r) {
-    if (r.view) {
-      if (r.view !== viewNow()) show(r.view);
-      return true;
-    }
-    const pack = pk(r.T);
-    if (!pack?.lessons?.some((l) => l.id === r.L) || !openAnywhere(r.T)) return false;
-    if (viewNow() !== "path") show("path");
-    lesson(r.T, r.L);
-    return true;
-  }
-  function routePop() {
-    if (!routeOK()) return;
-    const S = routeS(), r = routeParse(location.hash);
-    if (!r) return;
-    S.quiet = true;
-    try {
-      if (r.view) {
-        if (flowState) closeFlow();
-        closeSheet();
-        routeGo(r);
-      } else if (S.open !== r.T + "/" + r.L) {
-        closeSheet();
-        if (!routeGo(r)) show("path");
-      }
-    } finally {
-      S.quiet = false;
-    }
-  }
-  function routeStart() {
-    if (!routeOK()) return false;
-    const S = routeS(), r = routeParse(location.hash);
-    if (!r) return false;
-    if (r.view) return routeGo(r);
-    S.quiet = true;
-    try {
-      if (viewNow() !== "path") show("path");
-    } finally {
-      S.quiet = false;
-    }
-    return routeGo(r);
-  }
-  /* the reading of a lesson ("סיכום מעמיק") cut into pages: the opening (the question) and one page for each part ({t:"h"}) */
-  function stepsPages(L2) {
-    const B = L2?.deep?.blocks || [];
-    if (!B.some((b) => b.t === "h")) return null;
-    const pages = [];
-    for (const b of B) {
-      if (b.t === "h" || !pages.length) pages.push([]);
-      pages[pages.length - 1].push(b);
-    }
-    return pages;
-  }
-  /* "צעד אחר צעד": the lesson one idea per screen, as the research proposed for a topic of about 20 minutes. The question
-     first, with a moment to guess; then each part with its demo and its check right after it; then "מה חייבים לדעת".
-     Nothing is rewritten: the blocks, the demos, the checks and the glossary at the side are those of "סיכום מעמיק". The
-     flow's main button turns the pages (next() returns false while there is a next page). */
-  function stepsWay(host, topicId, pack, L2, api, o = {}) {
-    const pages = stepsPages(L2), total = pages.length + 1;
-    const leadOf = (b) => b?.t === "html" && /x-lead/.test(b.html) ? plainText(b.html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim() : "";
-    const lead = leadOf(pages[0].find((b) => leadOf(b))), open = !!lead;   /* the lesson opens with a question to guess at */
-    const scroller = api.el.querySelector(".flow-b");
-    let k = Math.min(total - 1, Math.max(0, Math.round((o.at >= 1 ? 0 : o.at || 0) * (total - 1)))), live = null, guess = "";
-    const bar = () => `<div class="stp-top"><button type="button" class="stp-prev" data-stp="prev"${k ? "" : " disabled"} aria-label="לצעד הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><ol class="stp-bar" aria-hidden="true">${Array.from({ length: total }, (_, j) => `<li class="${j < k ? "done" : j === k ? "cur" : ""}"></li>`).join("")}</ol><span class="stp-n">צעד ${k + 1} מתוך ${total}</span></div>`;
-    const must = () => `<div class="step-h"><p class="eyebrow">סוף השיעור · ${esc(L2.n)}</p><h2>מה חייבים לדעת</h2></div>
-      <ul class="stp-must">${L2.sections.map((id) => sec(pack, id)).filter((x) => x && (x.short || x.sum?.lead)).map((x) => `<li><b>${esc(x.n)}</b><span>${esc(x.short || x.sum.lead)}</span></li>`).join("")}</ul>
-      ${lead ? `<div class="stp-was panel"><p class="eyebrow">שאלנו בהתחלה</p><p><b>${esc(lead)}</b></p>${guess ? `<p>הניחוש שלך: ${esc(guess)}</p><p class="small muted">מה היית עונה עכשיו?</p>` : ""}</div>` : ""}
-      <p class="small muted">אחרי זה: תרגול ומבחן תרגול. כל השיעור נשאר גם בעמוד אחד, ב"סיכום מעמיק".</p>`;
-    const draw = () => {
-      live?.destroy();
-      live = null;
-      const last = k === total - 1;
-      if (last) {
-        host.innerHTML = bar() + must();
-        o.end?.();
-        if (o.after) api.setNext(o.after[0]);
-        else api.setArg(api.arg);
-      } else {
-        host.innerHTML = bar() + '<div class="stp-body"></div>' + (open && k === 0 ? `<div class="stp-guess"><label for="stpG"><b>מה הניחוש שלך?</b> משפט אחד, לפני שממשיכים. הוא נשאר רק כאן, במסך הזה.</label><textarea id="stpG" rows="2">${esc(guess)}</textarea></div>` : "");
-        live = mountDeepRead($(".stp-body", host), pack, { ...L2, deep: { ...L2.deep, blocks: pages[k], further: null } }, { onCheck: (slot, id) => secCheck(slot, topicId, pack, id) });
-        api.setNext(open && k === 0 ? "להתחיל" : "המשך");
-      }
-      o.save?.(k / (total - 1));
-      if (scroller) scroller.scrollTop = 0;
-      host.querySelector(".stp-n")?.setAttribute("aria-live", "polite");
-    };
-    const onInput = (e2) => {
-      if (e2.target.id === "stpG") guess = e2.target.value.trim();
-    };
-    const onClick = (e2) => {
-      if (e2.target.closest('[data-stp="prev"]') && k > 0) {
-        k--;
-        draw();
-      }
-    };
-    host.addEventListener("input", onInput);
-    host.addEventListener("click", onClick);
-    draw();
-    return {
-      next() {
-        if (k < total - 1) {
-          k++;
-          draw();
-          return false;
-        }
-        if (o.after) {
-          o.after[1]();
-          return false;
-        }
-      },
-      destroy() {
-        live?.destroy();
-        host.removeEventListener("input", onInput);
-        host.removeEventListener("click", onClick);
-      }
-    };
-  }
   function mountDeepRead(host, pack, L2, ctx = {}) {
     const D4 = L2.deep, pal = D4.palette || {};
     const st = deepStats(L2);
@@ -12195,10 +12022,8 @@ ${String(text).trim()}`
   function lessonParts(pack, L2) {
     const video = (pack.videos || []).find((v) => v.id === L2.video?.id);
     const ways = [video && "watch", "read", L2.podcast?.file && "listen"].filter(Boolean);
-    if (maslulUX() && stepsPages(L2)) ways.unshift("steps");   /* maslul-ux: the lesson one idea at a time comes first */
     const fillMin = (w) => Math.ceil((L2.fill?.[w] || []).length / 3);
     const min = { watch: clockMin(video?.length) + fillMin("watch"), read: Math.max(3, Math.round(sumWords(pack, L2) / 160)), listen: clockMin(L2.podcast?.length) + fillMin("listen") };
-    if (ways.includes("steps")) min.steps = deepStats(L2).minutes + stepsPages(L2).length;
     const probs = (Array.isArray(L2.practice) ? L2.practice : []).map((id) => pack.problems.find((x) => x.id === id)).filter(Boolean);
     const ready2 = needsOf(pack, L2).length ? 3 : 0, practice2 = probs.length ? Math.max(5, Math.round(probs.length * 1.1)) : 0, test2 = L2.test ? 10 : 0;
     const core = ways.map((w) => ready2 + min[w] + practice2 + test2);
@@ -12206,7 +12031,6 @@ ${String(text).trim()}`
   }
   function lesson2(topicId, lessonId, opts = {}) {
     const CB4 = kit.cb(), pack = kit.pk(topicId), L2 = pack.lessons.find((l) => l.id === lessonId), Lnum = pack.lessons.indexOf(L2) + 1;
-    routeLesson(topicId, lessonId);   /* maslul-ux: the lesson has an address */
     const saved = get().topics[topicId]?.lessons?.[L2.id];
     const before = kit.had();
     const P = lessonParts(pack, L2), { ways, probs } = P;
@@ -12253,7 +12077,7 @@ ${String(text).trim()}`
     };
     const wayProg = (w) => {
       const f = posOf(w);
-      return f > 0 ? { f, say: `${w === "watch" ? "נצפו" : w === "steps" ? "נעשו" : "נשמעו"} ${Math.round(f * 100)}%` } : null;
+      return f > 0 ? { f, say: `${w === "watch" ? "נצפו" : "נשמעו"} ${Math.round(f * 100)}%` } : null;
     };
     const leftNow = () => {
       const r2 = rec(), p = r2.parts || {}, way = p.learn || pickedWay(ways) || ways[0];
@@ -12375,7 +12199,7 @@ ${String(text).trim()}`
         const w = e2.target.closest("[data-way]");
         if (w) {
           change((x) => {
-            x.prefs = { ...x.prefs || {}, [learnKey()]: w.dataset.way };
+            x.prefs = { ...x.prefs || {}, learn: w.dataset.way };
           });
           api.goto(idx("למידה"), w.dataset.way);
           return;
@@ -12396,12 +12220,11 @@ ${String(text).trim()}`
       const p = rec().parts || {};
       return (p.ways || []).includes(w) || p.learn === w ? true : p.learn ? null : (rec().tried || []).includes(w) ? false : null;
     };
-    let inner = null;   /* maslul-ux: the pages of "צעד אחר צעד" while it is open */
-    steps.push({ part: "למידה", onNext: () => inner?.next(), next: deepen.length ? "להעמיק" : probs.length ? "לתרגול" : L2.test ? "למבחן" : "הלאה", chips: ways.map((w) => ({ n: WAYS[w].n, arg: w, alt: true, done: () => wayState(w), progress: () => wayProg(w) })), render(el, api) {
+    steps.push({ part: "למידה", next: deepen.length ? "להעמיק" : probs.length ? "לתרגול" : L2.test ? "למבחן" : "הלאה", chips: ways.map((w) => ({ n: WAYS[w].n, arg: w, alt: true, done: () => wayState(w), progress: () => wayProg(w) })), render(el, api) {
       const way = ways.includes(api.arg) ? api.arg : pickedWay(ways) || ways[0];
       if (api.arg !== way) api.setArg(way);
       change((x) => {
-        x.prefs = { ...x.prefs || {}, [learnKey()]: way };
+        x.prefs = { ...x.prefs || {}, learn: way };
         const t = topic(topicId), y = t.lessons[L2.id] || (t.lessons[L2.id] = {});
         y.tried = [.../* @__PURE__ */ new Set([...y.tried || [], way])];
       });
@@ -12419,7 +12242,7 @@ ${String(text).trim()}`
         });
         stop = [];
         const alt = nx(way);
-        body.innerHTML = (alt ? nlmBar(ver) : "") + '<div class="lb-in"></div>' + (way === "read" || way === "steps" || ver === "nlm" ? "" : fillHTML(L2, way));
+        body.innerHTML = (alt ? nlmBar(ver) : "") + '<div class="lb-in"></div>' + (way === "read" || ver === "nlm" ? "" : fillHTML(L2, way));
         const h = $(".lb-in", body);
         if (ver === "nlm" && alt) {
           nlmView(h, alt, NT[way]);
@@ -12431,19 +12254,6 @@ ${String(text).trim()}`
           stop.push(() => $$("video", h).forEach((v) => v.pause()));
         }
         if (way === "read") summaryHTML(h, topicId, pack, L2);
-        if (way === "steps") {
-          /* maslul-ux: after "מה חייבים לדעת" the lesson goes on to practice, not to the same reading again as "להעמיק" */
-          const after = probs.length ? "תרגול" : L2.test ? "מבחן" : null;
-          inner = stepsWay(h, topicId, pack, L2, api, {
-            at: posOf("steps"), save: (f) => savePos("steps", f), end: () => learned(api, "steps"),
-            after: after ? [after === "תרגול" ? "לתרגול" : "למבחן התרגול", () => api.goto(idx(after))] : null
-          });
-          stop.push(() => {
-            inner?.destroy();
-            inner = null;
-          });
-          return;
-        }
         if (way === "listen") {
           h.innerHTML = '<p class="small muted">כשאומרים "עצרו", נסו לענות לפני שממשיכים.</p><div></div>';
           kit.listenHTML(h.lastElementChild, pack, L2.sections, L2);
@@ -12777,9 +12587,7 @@ ${String(text).trim()}`
       WAYS = {
         watch: { ic: "play", n: "לצפות", what: "סרטון", when: "רואים את המנגנון זז" },
         read: { ic: "book", n: "לקרוא", what: "סיכום", when: "בקצב שלכם, וחוזרים למספרים" },
-        listen: { ic: "headphones", n: "להאזין", what: "פודקאסט", when: "בדרך, בלי מסך" },
-        /* maslul-ux: only in the new experience (see stepsWay) */
-        steps: { ic: "layers", n: "צעד אחר צעד", what: "שיעור", when: "שאלה, רעיון והדגמה, ובדיקה מיד" }
+        listen: { ic: "headphones", n: "להאזין", what: "פודקאסט", when: "בדרך, בלי מסך" }
       };
       DAY2 = 24 * 60 * 60 * 1e3;
       clockMin = (s) => {
@@ -12793,7 +12601,7 @@ ${String(text).trim()}`
       minRange = (P) => P.coreMin === P.coreMax ? `כ-${P.coreMin} דק׳` : `${P.coreMin}–${P.coreMax} דק׳`;
       coreMinText = (pack, L2) => `חובה ${minRange(lessonParts(pack, L2))}`;
       pickedWay = (ways) => {
-        const w = get().prefs?.[learnKey()];   /* maslul-ux: the new experience keeps its own choice */
+        const w = get().prefs?.learn;
         return ways.includes(w) ? w : null;
       };
       waysHTML = (ways, min, cur, role) => `<div class="ways wayr" role="${role === "tab" ? "tablist" : "group"}" aria-label="איך ללמוד">${ways.map((w) => `<button type="button" class="way" data-way="${w}" ${role === "tab" ? `role="tab" aria-selected="${w === cur}"` : `aria-pressed="${w === cur}"`}><span class="w-ic">${icon(WAYS[w].ic)}</span><b>${WAYS[w].n} <small>${WAYS[w].what} · ${min[w]} דק׳</small></b><span class="w-when">${WAYS[w].when}</span></button>`).join("")}</div>`;
@@ -15546,7 +15354,6 @@ body:has(.companion) main{padding-block-end:84px}
     W5.hide();
     renderAll();
     renderSaveState();
-    if (where !== "admin" && routeStart()) return;   /* maslul-ux: a link or a refresh opens the screen it names */
     show(where === "admin" ? "admin" : "courses");
   }
   function goHome() {
@@ -15596,7 +15403,6 @@ body:has(.companion) main{padding-block-end:84px}
     if (name === "courses") renderCourses();
     if (name === "admin") renderAdmin();
     window.scrollTo({ top: 0 });
-    if (name !== "admin") routeSet("#/" + name);   /* maslul-ux */
   }
   function goMap(nodeId) {
     closeSheet();
@@ -15625,11 +15431,6 @@ body:has(.companion) main{padding-block-end:84px}
     const c = e2.target.closest("[data-course]");
     if (c) {
       openCourse(c.dataset.course);
-      return;
-    }
-    const mc = e2.target.closest("[data-mcont]");
-    if (mc) {
-      contGo(mc.dataset.mcont);   /* maslul-ux */
       return;
     }
     const cp = e2.target.closest("[data-cpage]");
@@ -16270,34 +16071,6 @@ body:has(.companion) main{padding-block-end:84px}
     return `<article class="src"><span class="tag ${kind === "לצפות" ? "cur" : kind === "חלופה" ? "" : "ice"}">${kind}</span><h4><a href="${esc(r2.u)}" target="_blank" rel="noopener">${esc(r2.t)}</a></h4><p class="meta">${esc(r2.p || "")}</p></article>`;
   }
   var PATCH_LABEL = ["יסודות", "פלטפורמה", "מטען ייעודי", "תקשורת וקרקע", "הנדסת מערכת", "כלכלה", "מגמות"];
-  /* maslul-ux: the courses screen in the new experience (research, part 9: "להמשיך מאיפה שעצרתי" above the courses, and a
-     course card that says for whom, how long and what my status is) */
-  function courseStarted(c) {
-    const s = get();
-    return unitOrder(APP4.domains[c.id]).some((u) => Object.keys(s.topics?.[u]?.lessons || {}).length > 0);
-  }
-  function courseHours(c) {
-    const m = unitOrder(APP4.domains[c.id]).reduce((n2, u) => n2 + (APP4.packs[u]?.lessons || []).reduce((a, L2) => a + (L2.minutes || 0), 0), 0);
-    return Math.round(m / 60);
-  }
-  function factsHTML(c, k) {
-    const h = courseHours(c), started = courseStarted(c);
-    const st = k.of && k.done >= k.of ? ["done", "סיימת"] : started ? ["on", "בתהליך"] : ["new", "עוד לא התחלת"];
-    return `<span class="cs-facts small">${[h ? `כ-${h} שעות` : "", `${k.of} ${esc(k.word)}`, c.level ? esc(c.level) : ""].filter(Boolean).join(" · ")}</span><span class="cs-st ${st[0]}">${st[1]}</span>`;
-  }
-  function contHTML(list) {
-    const c = list.find((o) => o.id === APP4.course?.id && hasOpen(o)) || list.find(hasOpen);
-    const now2 = c && courseNow(c);
-    if (!now2) return "";
-    const started = courseStarted(c);
-    return `<section class="panel m-cont" aria-label="${started ? "להמשיך מאיפה שעצרת" : "להתחיל"}"><span class="grow"><span class="eyebrow">${started ? "להמשיך מאיפה שעצרת" : "להתחיל כאן"} · ${esc(c.n)}</span><b>${esc(now2.label)}</b>${now2.min ? `<small>${minText(now2.min)}</small>` : ""}</span><button type="button" class="btn" data-mcont="${esc(c.id)}">${started ? "להמשיך" : "להתחיל"}</button></section>`;
-  }
-  function contGo(id) {
-    const c = APP4.courses.find((x) => x.id === id);
-    openCoursePage(id);
-    const now2 = c && APP4.course?.id === id ? courseNow(c) : null, pr = now2?.u && APP4.packs[now2.u] ? progress(now2.u) : null;
-    if (pr?.step === 1 && pr.nextLesson) lesson(now2.u, pr.nextLesson.id);
-  }
   function courseCount(c) {
     const d = APP4.domains[c.id], all2 = allTopics(d);
     if (d.nested) {
@@ -16351,8 +16124,7 @@ body:has(.companion) main{padding-block-end:84px}
   }
   function renderCourses() {
     const list = APP4.courses.filter((x) => cState(x.id) !== "hidden" && APP4.domains[x.id]);
-    const NEW = maslulUX();   /* maslul-ux: one "continue" on top, and each card says how long, for what level, and where I am */
-    $("#v-courses").innerHTML = `<div class="hello"><h1>הקורסים שלי</h1></div>${NEW ? contHTML(list) : ""}
+    $("#v-courses").innerHTML = `<div class="hello"><h1>הקורסים שלי</h1></div>
     <div class="cgrid">${list.map((o) => {
       const cur = o.id === APP4.course?.id, lk = !hasOpen(o), k = courseCount(o), d = APP4.domains[o.id];
       const now2 = lk ? null : courseNow(o), st = courseStars(o, now2?.u), one = d.nested ? "קורס" : d.unitOne || "נושא";
@@ -16360,7 +16132,7 @@ body:has(.companion) main{padding-block-end:84px}
       const go = lk ? `${icon("lock")}<span>נעול</span>` : `<span>${cur ? "להמשיך" : "לדף הקורס"}</span>${icon("arrow")}`;
       return `<button type="button" class="panel ccard ${cur ? "cur" : ""} ${lk ? "locked" : ""}" ${lk ? "data-locked" : `data-cpage="${esc(o.id)}"`}>
         <span class="ccard-img" style="background-image:url('${esc(o.photo || "")}')">${cur ? '<span class="tag cur">עכשיו</span>' : ""}${o.photoCredit ? `<span class="ccard-cr" aria-hidden="true">${esc(o.photoCredit)}</span>` : ""}</span>
-        <span class="ccard-b"><span class="ccard-n nm">${nameHTML(o)}</span>${NEW && !lk ? factsHTML(o, k) : ""}
+        <span class="ccard-b"><span class="ccard-n nm">${nameHTML(o)}</span>
           ${st.html}<span class="cs-meta small faint">${where}</span>
           ${now2 ? `<span class="cs-next"><span class="eb">הבא</span><b>${esc(now2.label)}</b>${now2.min ? `<span>${minText(now2.min)}</span>` : now2.soon ? "<span>בקרוב</span>" : ""}</span>` : ""}
           <span class="ccard-go">${go}</span></span></button>`;

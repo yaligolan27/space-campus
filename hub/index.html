@@ -10,6 +10,9 @@
 (function () {
   var r = document.documentElement, t = null;
   if (r.getAttribute('data-ui') !== 'new') return;
+  // The new design is a new learning experience with its own screens ("המסלול", /maslul/), not this page recoloured.
+  // campus-ui-hub (this tab only) keeps this page in its new colours instead, for the checks of its own layer.
+  try { if (!sessionStorage.getItem('campus-ui-hub')) { location.replace(location.pathname.replace(/[^\/]*$/, '') + 'maslul/'); return; } } catch (e) {}
   try { t = localStorage.getItem('campus:theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   r.setAttribute('data-theme', t);
