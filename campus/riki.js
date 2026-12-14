@@ -502,7 +502,7 @@
         .concat(S.t.quiz.filter(function (q) { return !quizMarks[q.id]; }).map(function (q) { return { kind: 'quiz', text: q.q, anchor: q.anchor }; }));
       var prevSelf = (load().topics[topicKey(S.c, S.t)] || {}).self;
       record(res);
-      reportHead('הערכה עצמית. כשריקי תהיה מחוברת, שופט נפרד יבדוק את ההסבר שלכם, והציון ייכנס לרמת ההבנה.');
+      reportHead('הערכה עצמית. כשריקי תהיה מחוברת, שופט נפרד יבדוק את ההסבר שלכם, והתוצאה תיכנס לרמת ההבנה.');
       root.appendChild(el('div', { class: 'rk-top' }, [gauge(res.score, prevSelf != null ? prevSelf : null, 'הערכה עצמית בנושא'), el('div', { class: 'rk-verdict' }, [
         el('h3', {}, res.score >= 0.75 ? 'נראה טוב' : 'יש מה לחזק'),
         el('p', {}, res.holesFixed + ' מתוך ' + res.holesTotal + ' טעויות תוקנו לדעתכם · ' + res.quizOk + ' מתוך ' + res.quizTotal + ' שאלות ידעתם')

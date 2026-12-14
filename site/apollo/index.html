@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/app-icon-192.png">
 <link rel="apple-touch-icon" href="../assets/img/app-icon-180.png">
 <title>אפולו · מפת הקורס</title>
-<meta name="claude:search" content="מפת הקורס אפולו: דף אחד עם הצעד הבא שלך, ההתקדמות בקורס, המשימה היומית והרצף, סרטון הפתיחה, וכל הפרקים, הנושאים, תתי-הנושאים ומבחני החלקים על קו אחד, עם חיפוש מהיר של מונחים ונושאים. דף בעברית.">
+<meta name="claude:search" content="מפת הקורס אפולו: דף אחד עם הצעד הבא שלך, ההתקדמות בקורס, המשימה היומית והרצף, סרטון הפתיחה, וכל הפרקים, הנושאים, תתי-הנושאים ומבחני התרגול של החלקים על קו אחד, עם חיפוש מהיר של מונחים ונושאים. דף בעברית.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>
 /* TEMPORARY: a switch between the current design and the new one ("המסלול"), so the two can be compared on the live site
@@ -654,6 +654,8 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
+/* quizzes and exams on the site are practice: one quiet line under every result says it is not an official course grade */
+.practice-note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:12px 0 0}
 .timer{font-family:var(--f-gauge);font-size:22px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--you);position:sticky;top:60px;background:var(--panel);padding:4px 12px;border-radius:10px;z-index:5;display:inline-block}
 .video video{width:100%;border-radius:10px;background:#000;display:block}
 .video .ph{border:1px dashed var(--hair-2);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--sky-sunk)}
@@ -2869,21 +2871,26 @@ window.Campus = (function () {
     function unlock(id) { $$('figure.sim[data-locked-by="' + id + '"]').forEach(function (f) { f.classList.remove('locked'); }); }
   }
 
-  /* ---------- topic quiz ---------- */
+  /* ---------- topic quiz ----------
+     Quizzes and exams on the site are PRACTICE (decision of 2026-12-14): the result is worked out in the learner's own browser,
+     so every screen calls it "מבחן תרגול" and "תוצאה", never "ציון", and says once that it is not an official course grade. */
+  var PRACTICE_NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';
+  function practiceNote() { return el('p', { class: 'practice-note' }, PRACTICE_NOTE); }
   function wireQuizzes() {
     $$('.quiz[data-quiz]').forEach(function (box) {
-      var id = box.dataset.quiz, z = (DATA.quizzes || {})[id]; if (!z) { box.textContent = 'מבחן חסר: ' + id; return; }
+      var id = box.dataset.quiz, z = (DATA.quizzes || {})[id]; if (!z) { box.textContent = 'מבחן תרגול חסר: ' + id; return; }
       var pass = z.pass || 0.8;
       function home() {
         var best = store.get('quiz:' + id, null); box.innerHTML = '';
-        box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
-        box.appendChild(el('p', {}, z.questions.length + ' שאלות · עובר מ-' + Math.round(pass * 100) + '% · אפשר לחזור כמה פעמים, השאלות מתחלפות' + (best != null ? ' · התוצאה הטובה שלך: ' + Math.round(best * 100) + '%' : '')));
+        box.appendChild(el('h4', {}, z.title || 'מבחן תרגול'));
+        box.appendChild(el('p', {}, z.questions.length + ' שאלות · עוברים מ-' + Math.round(pass * 100) + '% · אפשר לחזור כמה פעמים, השאלות מתחלפות' + (best != null ? ' · התוצאה הטובה שלך: ' + Math.round(best * 100) + '%' : '')));
         box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, best != null ? 'נסה שוב' : 'התחל'));
+        box.appendChild(practiceNote());
       }
       function run() {
         var order = shuffle(z.questions), i = 0, right = 0, wrong = [];
         function step() {
-          box.innerHTML = ''; box.appendChild(el('h4', {}, (z.title || 'מבחן נושא') + ' · שאלה ' + (i + 1) + ' מתוך ' + order.length));
+          box.innerHTML = ''; box.appendChild(el('h4', {}, (z.title || 'מבחן תרגול') + ' · שאלה ' + (i + 1) + ' מתוך ' + order.length));
           var next = el('button', { class: 'btn', type: 'button', disabled: '' }, i + 1 < order.length ? 'הבא' : 'סיום');
           box.appendChild(renderQuestion(order[i], 'instant', function (ok, q) { if (ok) right++; else wrong.push(q); next.disabled = false; }, 'שאלה ' + (i + 1)));
           next.addEventListener('click', function () { i++; if (i < order.length) step(); else end(); });
@@ -2893,11 +2900,12 @@ window.Campus = (function () {
           var s = right / order.length, ok = s >= pass, best = store.get('quiz:' + id, 0);
           store.set('quiz:' + id, Math.max(best || 0, s)); bump(3, right * 10 + (ok ? 20 : 0)); history('quiz:' + id, { d: today(), s: s });
           if (ok && z.topic) { var d = store.get('done', {}); d[z.topic] = 1; store.set('done', d); markDone(); }
-          box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן נושא'));
+          box.innerHTML = ''; box.appendChild(el('h4', {}, z.title || 'מבחן תרגול'));
           box.appendChild(el('div', { class: 'score' }, Math.round(s * 100) + '% '));
           box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא'));
           if (wrong.length) { box.appendChild(el('p', {}, 'כדאי לחזור אל:')); var ul = el('ul'); wrong.forEach(function (q) { var a = el('a', { href: '#' + q.anchor, html: q.prompt }); a.addEventListener('click', function (e) { e.preventDefault(); goTo(q.anchor); }); ul.appendChild(el('li', {}, a)); }); box.appendChild(ul); }
           box.appendChild(el('button', { class: 'btn ghost', type: 'button', onclick: run }, 'נסה שוב'));
+          box.appendChild(practiceNote());
         }
         step();
       }
@@ -2905,7 +2913,7 @@ window.Campus = (function () {
     });
   }
 
-  /* ---------- final exam: timed, sampled from a pool, feedback only at the end ---------- */
+  /* ---------- chapter practice exam: timed, sampled from a pool, feedback only at the end ---------- */
   function sample(pool, n) {
     var by = {}, out = [];
     shuffle(pool).forEach(function (id) { var t = ((DATA.questions[id] || {}).topic) || '_'; (by[t] = by[t] || []).push(id); });
@@ -2918,16 +2926,17 @@ window.Campus = (function () {
     var pass = X.pass || 0.7;
     function home() {
       var last = store.get('exam', null); box.innerHTML = '';
-      box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
-      box.appendChild(el('p', {}, Math.min(X.count, X.pool.length) + ' שאלות · ' + X.minutes + ' דקות · עובר מ-' + Math.round(pass * 100) + '% · המשוב מוצג רק בסוף' + (last ? ' · ציון אחרון: ' + Math.round(last.score * 100) : '')));
-      box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן חוזר (שאלות אחרות)' : 'התחל מבחן'));
+      box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם'));
+      box.appendChild(el('p', {}, Math.min(X.count, X.pool.length) + ' שאלות · ' + X.minutes + ' דקות · עוברים מ-' + Math.round(pass * 100) + '% · המשוב מוצג רק בסוף' + (last ? ' · התוצאה האחרונה שלך: ' + Math.round(last.score * 100) : '')));
+      box.appendChild(el('button', { class: 'btn', type: 'button', onclick: run }, last ? 'מבחן תרגול נוסף (שאלות אחרות)' : 'התחל מבחן תרגול'));
+      box.appendChild(practiceNote());
     }
     function run() {
       var ids = sample(X.pool, X.count), left = X.minutes * 60, cards = [], over = false;
-      box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
+      box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם'));
       var timer = el('div', { class: 'timer', 'aria-live': 'off' }); box.appendChild(timer);
       ids.forEach(function (id, i) { var c = renderQuestion(id, 'exam', null, 'שאלה ' + (i + 1)); cards.push(c); box.appendChild(c); });
-      var send = el('button', { class: 'btn', type: 'button', onclick: finish }, 'הגש מבחן'); box.appendChild(send);
+      var send = el('button', { class: 'btn', type: 'button', onclick: finish }, 'הגש'); box.appendChild(send);
       function tick() { if (over) return; timer.textContent = 'זמן שנותר: ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2); if (left-- <= 0) finish(); else setTimeout(tick, 1000); }
       tick();
       function finish() {
@@ -2939,9 +2948,10 @@ window.Campus = (function () {
         store.set('exam', { score: s, day: today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
         bump(3, right * 10 + (ok ? 100 : 0)); history('exam', { d: today(), s: s, t: topics });
         if (ok && !store.get('rv', null)) store.set('rv', { start: today(), done: {}, first: {}, streak: 0, last: null });
-        box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן מסכם'));
-        box.appendChild(el('div', { class: 'score' }, 'ציון: ' + Math.round(s * 100) + ' '));
-        box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'לא עברת'));
+        box.innerHTML = ''; box.appendChild(el('h4', {}, X.title || 'מבחן תרגול מסכם'));
+        box.appendChild(el('div', { class: 'score' }, 'תוצאה: ' + Math.round(s * 100) + ' '));
+        box.lastChild.appendChild(el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא'));
+        box.appendChild(practiceNote());
         var tb = el('table', { class: 'breakdown' }); tb.appendChild(el('tr', {}, [el('th', {}, 'נושא'), el('th', {}, 'נכון')]));
         Object.keys(topics).forEach(function (t) { tb.appendChild(el('tr', {}, [el('td', {}, topicTitle(t)), el('td', {}, topics[t][0] + ' מתוך ' + topics[t][1])])); });
         box.appendChild(tb);
@@ -3753,7 +3763,7 @@ window.Campus = (function () {
     if (resume) {
       var c = resume.c, pos = resume.pos, kicker, title, sub, href, go;
       if (resume.kind === 'ready') {
-        kicker = 'נשאר רק המבחן המסכם'; title = 'מבחן מסכם · פרק ' + c.n; sub = shortOf(c) + ' · כל ' + resume.nT + ' הנושאים הושלמו'; href = hrefOf(c, 'exam'); go = 'למבחן ←';
+        kicker = 'נשאר רק מבחן התרגול המסכם'; title = 'מבחן תרגול מסכם · פרק ' + c.n; sub = shortOf(c) + ' · כל ' + resume.nT + ' הנושאים הושלמו'; href = hrefOf(c, 'exam'); go = 'למבחן התרגול ←';
       } else if (pos && pos.anchor && resume.started) {
         kicker = 'ממשיכים מאיפה שעצרת'; title = pos.title || c.title; href = hrefOf(c, pos.anchor); go = 'להמשיך ←';
         sub = 'פרק ' + c.n + ' · ' + shortOf(c) + (resume.curTopic >= 0 ? ' · נושא ' + (resume.curTopic + 1) + ' מתוך ' + resume.nT : '');
@@ -3767,7 +3777,7 @@ window.Campus = (function () {
       return o;
     }
     var open = exams.filter(function (e) { return e.open && !e.passed; })[0];
-    if (open) return { kicker: 'כל הפרקים הושלמו', title: open.x.title, sub: Math.min(open.x.count, open.x.pool || open.x.count) + ' שאלות · ' + open.x.minutes + ' דקות', href: open.x.href, go: 'למבחן ←' };
+    if (open) return { kicker: 'כל הפרקים הושלמו', title: open.x.title, sub: Math.min(open.x.count, open.x.pool || open.x.count) + ' שאלות · ' + open.x.minutes + ' דקות', href: open.x.href, go: 'למבחן התרגול ←' };
     return { kicker: 'סיימת את הקורס', title: 'שומרים על מה שלמדת', sub: 'כמה דקות של תרגול ביום משאירות את החומר זמין.', href: 'practice/index.html', go: 'לתרגול ←' };
   }
   function nextCard(o) {
@@ -3834,7 +3844,7 @@ window.Campus = (function () {
       text = 'המפגש של היום הושלם, והיום נספר ברצף.'; small = 'נתראה מחר. בינתיים אפשר להמשיך ללמוד.';
       btn = el('button', { class: 'btn ghost', type: 'button', onclick: function () { runSession(R.build(SRS)); } }, 'עוד סבב');
     } else {
-      text = 'החזרות מתחילות אחרי מבחן הנושא הראשון.'; small = 'מאז כל רעיון חוזר אחרי 3, 7, 14 ו-30 ימים. שישי ושבת לא שוברים רצף.';
+      text = 'החזרות מתחילות אחרי מבחן התרגול הראשון.'; small = 'מאז כל רעיון חוזר אחרי 3, 7, 14 ו-30 ימים. שישי ושבת לא שוברים רצף.';
       btn = null;
     }
     return el('section', { class: 'card cm-today', 'aria-label': 'המשימה של היום' }, [
@@ -3860,8 +3870,8 @@ window.Campus = (function () {
   /* ---------- the map: a line of stations ---------- */
   var nodes = [], selKey = null, detail = null, route = null, line = null, userPicked = false;
   function stationMeta(s) {
-    return s.kind === 'soon' ? 'בקרוב' : s.kind === 'done' ? (s.exam && s.exam.best != null ? 'ציון ' + Math.round(s.exam.best * 100) + ' ✓' : 'הושלם ✓')
-      : s.kind === 'ready' ? 'נשאר מבחן' : s.kind === 'prog' ? s.nDone + '/' + s.nT + ' נושאים' : s.nT + ' נושאים';
+    return s.kind === 'soon' ? 'בקרוב' : s.kind === 'done' ? (s.exam && s.exam.best != null ? 'תרגול ' + Math.round(s.exam.best * 100) + ' ✓' : 'הושלם ✓')
+      : s.kind === 'ready' ? 'נשאר מבחן תרגול' : s.kind === 'prog' ? s.nDone + '/' + s.nT + ' נושאים' : s.nT + ' נושאים';
   }
   function buildRoute(exams) {
     nodes = [];
@@ -3875,7 +3885,7 @@ window.Campus = (function () {
     var legend = el('div', { class: 'mp-legend', 'aria-hidden': 'true' }, [
       el('span', {}, [el('i', { class: 'lg-done' }), 'פרק שהושלם']), el('span', {}, [el('i', { class: 'lg-prog' }), 'הטבעת מתמלאת עם הנושאים']),
       here ? el('span', {}, [el('i', { class: 'lg-here' }), 'אתה כאן']) : null,
-      exams.length ? el('span', {}, [el('i', { class: 'lg-exam' }), 'מבחן חלק']) : null,
+      exams.length ? el('span', {}, [el('i', { class: 'lg-exam' }), 'מבחן תרגול לחלק']) : null,
       some('soon') ? el('span', {}, [el('i', { class: 'lg-soon' }), 'בקרוב']) : null
     ]);
     var partRow = el('div', { class: 'mp-parts', 'aria-hidden': 'true' });
@@ -3903,7 +3913,7 @@ window.Campus = (function () {
         nodes.push(node); line.appendChild(b); cols.push('minmax(0,1fr)');
       });
       if (ex) {
-        var meta = ex.best != null ? 'ציון ' + Math.round(ex.best * 100) + (ex.passed ? ' ✓' : '') : !ex.open ? 'בקרוב' : ex.due ? 'מחכה לך' : partName(p);
+        var meta = ex.best != null ? 'תרגול ' + Math.round(ex.best * 100) + (ex.passed ? ' ✓' : '') : !ex.open ? 'בקרוב' : ex.due ? 'מחכה לך' : partName(p);
         var xb = el('button', { type: 'button', class: 'mp-st xm ' + (ex.passed ? 'done' : !ex.open ? 'soon' : ex.due ? 'due' : 'open'), id: 'st-' + p.id, role: 'listitem', 'aria-expanded': 'false', 'aria-controls': 'mp-detail', style: '--pc:' + color, title: ex.x.title,
           'aria-label': ex.x.title + '. ' + meta.replace(' ✓', '') }, [
           el('span', { class: 'st-track' }, el('span', { class: 'st-dot' }, el('b', {}, ex.passed ? '✓' : '★'))),
@@ -3961,7 +3971,7 @@ window.Campus = (function () {
     if (s.built) {
       side.appendChild(el('span', { class: 'md-prog' }, [el('b', {}, s.nDone + '/' + nT), ' נושאים']));
       var cur = s.curTopic >= 0 && s.pos ? s.topics[s.curTopic] : null, goOn = cur && !s.done[cur.id];
-      if (s.kind === 'ready') side.appendChild(el('a', { class: 'btn sm', href: hrefOf(c, 'exam') }, 'למבחן המסכם ←'));
+      if (s.kind === 'ready') side.appendChild(el('a', { class: 'btn sm', href: hrefOf(c, 'exam') }, 'למבחן התרגול ←'));
       else if (goOn) side.appendChild(el('a', { class: 'btn sm', href: hrefOf(c, s.pos.anchor) }, 'להמשיך ←'));
       side.appendChild(el('a', { class: 'btn sm' + (goOn || s.kind === 'ready' ? ' ghost' : ''), href: hrefOf(c) }, goOn || s.kind === 'ready' ? 'לתחילת הפרק' : 'לפרק ←'));
     } else side.appendChild(el('span', { class: 'tag mute' }, 'בקרוב'));
@@ -3979,10 +3989,10 @@ window.Campus = (function () {
     st.appendChild(el('span', { class: 'md-facts' }, nT + ' נושאים · ' + c.sims + ' סימולציות · כ-' + (c.minutes || 90) + ' דק׳'));
     if (s.started || s.passed) {
       st.appendChild(el('i', { class: s.nDone === nT ? 'done' : '' }, 'נושאים ' + s.nDone + '/' + nT));
-      st.appendChild(el('i', { class: s.passed ? 'done' : '' }, 'מבחן מסכם' + (s.exam && s.exam.best != null ? ' ' + Math.round(s.exam.best * 100) : '')));
+      st.appendChild(el('i', { class: s.passed ? 'done' : '' }, 'מבחן תרגול מסכם' + (s.exam && s.exam.best != null ? ' ' + Math.round(s.exam.best * 100) : '')));
       st.appendChild(el('span', { class: 'md-lbl' }, 'חזרות:'));
       (s.stages.length ? s.stages : R.STATIONS.slice(0, 4).map(function (d, k) { return { n: k + 1, d: d, st: 'locked' }; })).forEach(function (g) {
-        st.appendChild(el('i', { class: g.st === 'done' ? 'done' : g.st === 'part' ? 'due' : '', title: 'חזרה ' + g.n + ': ' + g.d + ' ימים אחרי מבחן הנושא' }, 'יום ' + g.d + (g.st === 'done' ? ' ✓' : g.k ? ' · ' + g.k + '/' + g.of : '')));
+        st.appendChild(el('i', { class: g.st === 'done' ? 'done' : g.st === 'part' ? 'due' : '', title: 'חזרה ' + g.n + ': ' + g.d + ' ימים אחרי מבחן התרגול של הנושא' }, 'יום ' + g.d + (g.st === 'done' ? ' ✓' : g.k ? ' · ' + g.k + '/' + g.of : '')));
       });
       st.appendChild(el('i', { class: s.mastery ? 'done' : '' }, 'שליטה ★'));
       if (s.medal) st.appendChild(el('span', { class: 'medal ' + s.medal, title: 'עומק הזיכרון של הפרק' }, { bronze: 'ארד', silver: 'כסף', gold: 'זהב' }[s.medal]));
@@ -4009,18 +4019,18 @@ window.Campus = (function () {
     detail.style.setProperty('--pc', PC[e.i % PC.length]);
     detail.setAttribute('aria-label', x.title);
     var side = el('div', { class: 'md-side' });
-    if (e.best != null) side.appendChild(el('span', { class: 'md-prog' }, [el('b', {}, String(Math.round(e.best * 100))), e.passed ? ' הציון הטוב שלך ✓' : ' הציון הטוב שלך']));
-    if (e.open) side.appendChild(el('a', { class: 'btn sm', href: x.href }, e.best != null ? 'לנסות שוב ←' : 'למבחן ←'));
+    if (e.best != null) side.appendChild(el('span', { class: 'md-prog' }, [el('b', {}, String(Math.round(e.best * 100))), e.passed ? ' התוצאה הטובה שלך ✓' : ' התוצאה הטובה שלך']));
+    if (e.open) side.appendChild(el('a', { class: 'btn sm', href: x.href }, e.best != null ? 'לנסות שוב ←' : 'למבחן התרגול ←'));
     else side.appendChild(el('span', { class: 'tag mute' }, 'בקרוב'));
     var nPass = e.chapters.filter(function (s) { return s.passed; }).length;
     var note = !e.open ? 'ייפתח כשהפרקים של החלק יעלו.' : x.ready < x.of ? 'בינתיים על ' + x.ready + ' מתוך ' + x.of + ' הפרקים של החלק. השאר ייכנסו כשיעלו.'
-      : e.passed ? 'עברת את המבחן. השאלות מתחלפות בכל ניסיון, אז אפשר לחזור אליו לפני מבחן בכיתה.'
+      : e.passed ? 'עברת את מבחן התרגול. השאלות מתחלפות בכל ניסיון, אז אפשר לחזור אליו לפני מבחן בכיתה.'
         : e.due ? 'סיימת את כל הפרקים של החלק: זה הזמן לגשת.' : 'כדאי לגשת אחרי שמסיימים את הפרקים של החלק. עד עכשיו ' + nPass + ' מתוך ' + e.chapters.length + '.';
     detail.appendChild(el('header', { class: 'md-h' }, [
       el('div', { class: 'md-t' }, [
         el('div', { class: 'md-k' }, partName(p) + (p.sub ? ' · ' + p.sub : '')),
         el('h2', {}, e.open ? el('a', { href: x.href }, x.title) : x.title),
-        el('div', { class: 'md-q' }, Math.min(x.count, x.pool || x.count) + ' שאלות · ' + x.minutes + ' דקות · ציון עובר ' + Math.round((x.pass || 0.7) * 100))
+        el('div', { class: 'md-q' }, Math.min(x.count, x.pool || x.count) + ' שאלות · ' + x.minutes + ' דקות · עוברים מ-' + Math.round((x.pass || 0.7) * 100) + ' · לתרגול בלבד, לא ציון רשמי')
       ]),
       side
     ]));
@@ -4070,7 +4080,7 @@ window.Campus = (function () {
     var box = el('div', { class: 'cm-more' });
     box.appendChild(el('a', { class: 'card map-entry pg-entry', href: 'me/index.html' }, [
       el('span', { class: 'pg-ring', style: '--p:' + pct(tDone, tAll), 'aria-hidden': 'true' }, el('b', {}, tDone + '/' + tAll)),
-      el('span', { class: 'me-t' }, [el('b', {}, 'האזור האישי'), el('span', {}, 'ההתקדמות שלך לעומק: קריאה, ציונים ורמת ההבנה בכל נושא, וגם הפרטים שלך בקמפוס.')]),
+      el('span', { class: 'me-t' }, [el('b', {}, 'האזור האישי'), el('span', {}, 'ההתקדמות שלך לעומק: קריאה, תוצאות התרגול ורמת ההבנה בכל נושא, וגם הפרטים שלך בקמפוס.')]),
       el('span', { class: 'rc-go', 'aria-hidden': 'true' }, '▶')]));
     if (C.riki) {
       var rk = (raw.get('campus:course:' + C.id + ':riki', null) || {}).topics || {}, rkN = Object.keys(rk).filter(function (k) { return rk[k].proven; }).length;
