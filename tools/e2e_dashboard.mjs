@@ -90,7 +90,9 @@ try {
     S[k] = await session(email, name);
     await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000000' + (10 + Object.keys(S).length), p_org: { org: 'מנהלת החלל' }, p_accept: true });
   }
-  const dayN = Math.floor(Date.now() / 86400000), today = home.today;
+  /* day numbers as the course pages write them: the Israel date (the server's "today"), not this runner's UTC date,
+     which is a day behind between midnight in Israel and midnight UTC */
+  const today = home.today, dayN = Math.floor(Date.parse(today + 'T00:00:00Z') / 86400000);
   /* key, name, commander, part-1 exam, chapter-1 exam, study days {days ago: seconds}, first try on q-t1-c2 */
   const people = [
     ['yoav', 'יואב כהן', 'cmdA', 0.9, 0.85, { 0: 1500, 1: 1200 }, 0], ['noa', 'נועה מזרחי', 'cmdA', 0.8, 0.9, { 0: 900, 2: 600 }, 0],
