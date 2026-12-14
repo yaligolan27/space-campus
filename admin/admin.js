@@ -27,7 +27,8 @@
   var C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)', err: 'var(--err)' };   // CSS variables, so charts follow light / dark mode
   var TITLES = { overview: 'סקירה', course: 'קורס', health: 'תקינות', backend: 'מבנה הבאקאנד' };
   var LIVE_MS = 10 * 1000;               // מסך המבנה במצב חי: כל כמה זמן שואלים שוב את בסיס הנתונים
-  var REPO = 'yaligolan27/space-campus'; // הריפו הציבורי: ממנו יודעים מה בתהליך בנייה ומה נבנה לאחרונה
+  var REPO = 'yaligolan27/space-campus'; // הריפו: ממנו יודעים מה בתהליך בנייה ומה נבנה לאחרונה. עדכוני המבנה מגיעים מהבנייה (repo.json), כך שהם עובדים גם אם GitHub לא עונה
+  var REPO_URL = 'https://github.com/' + REPO;
   var SITE = '../';                                        // הלוח יושב ב-/admin/, רמה אחת מתחת לשורש האתר
   var STAFF = SITE + 'apollo-system/staff/index.html';     // מערכת המפקדים
   var LS_SCOPE = 'campus-dash-scope', LS_STAFF_COHORT = 'campus-staff-cohort';   // השני: המחזור שנבחר במערכת המפקדים
@@ -571,25 +572,33 @@
     { name: 'חשבונות והרשאות', what: 'מי רשום, מה התפקיד שלו, הזמנות, הגדרות ויומן הפעולות', t: ['profiles', 'invites', 'settings', 'audit_log'] },
     { name: 'הקורס הפרונטלי', what: 'מחזורים, בקשות הצטרפות, סגל והערות על חניכים', t: ['cohorts', 'enrollments', 'course_staff', 'trainee_notes'] },
     { name: 'נוכחות', what: 'סימוני "אני כאן" ואזור הבסיס. בלי מיקומים, רק בפנים או בחוץ', t: ['attendance', 'checkin_attempts', 'geofences'] },
-    { name: 'למידה', what: 'ההתקדמות שכל לומד שומר בחשבון, חזרות ורצף', t: ['user_state', 'topic_progress', 'review_log', 'streaks', 'streak_pauses'] },
-    { name: 'תקלות ועלויות', what: 'יומן התקלות מהאתר ומוני השימוש של ריקי', t: ['client_errors', 'ai_usage'] }
+    { name: 'קטלוג הקורסים', what: 'הקורסים, הפרקים, הנושאים, פריטי הזיכרון והמבחנים. נטען מהתוכן שבריפו', t: ['courses', 'course_units', 'course_topics', 'course_atoms', 'course_assessments'] },
+    { name: 'למידה', what: 'ההתקדמות שכל לומד שומר בחשבון, והרשומה המשותפת שנגזרת ממנה: הרשמה לקורס, נושאים, מבחנים, חזרות ורצף', t: ['user_state', 'course_enrollments', 'topic_progress', 'assessment_attempts', 'assessment_results', 'memory_items', 'review_sessions', 'study_days', 'review_log', 'streaks', 'streak_pauses'] },
+    { name: 'תקלות ועלויות', what: 'יומן התקלות מהאתר, תקלות בגזירת רשומת הלמידה ומוני השימוש של ריקי', t: ['client_errors', 'learning_errors', 'ai_usage'] }
   ];
   var FN_GROUPS = [['כל משתמש', /^(?!staff_|admin_)/], ['סגל הקורס', /^staff_/], ['מנהלים', /^admin_/]];
   function gh(path) { return fetch('https://api.github.com/repos/' + REPO + path, { headers: { accept: 'application/vnd.github+json' } }).then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }); }
+  // מה שהאתר החי נבנה ממנו: עדכוני המבנה (קובצי המיגרציה) והקומיט. נכתב בבנייה (tools/build_web.sh), אז לא תלוי ב-GitHub.
+  function fetchBuilt() { return fetch('repo.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('repo.json ' + r.status); return r.json(); }); }
   // מה קורה בריפו: נשמר לחמש דקות, כי GitHub מגביל את מספר הפניות בלי התחברות. "עדכון עכשיו" שואל שוב.
+  // כש-GitHub לא עונה (מגבלת פניות, או אם הריפו יהיה פרטי): רשימות השינויים הן קישור ל-GitHub, ועדכוני המבנה שמחכים להתקנה עדיין נספרים.
   function fetchRepo(force) {
     if (DEMO) return Promise.resolve(state.demo.repo);
     var K = 'campus-dash-repo', c = null;
     try { c = JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (e) { /* ignore */ }
     if (!force && c && Date.now() - c.at < 5 * 60 * 1000) return Promise.resolve(c);
-    return Promise.all([gh('/pulls?state=open&per_page=20'), gh('/pulls?state=closed&sort=updated&direction=desc&per_page=20'), gh('/contents/supabase/migrations')]).then(function (r) {
+    var soft = function (p) { return p.catch(function () { return null; }); };
+    return Promise.all([soft(fetchBuilt()), soft(gh('/pulls?state=open&per_page=20')), soft(gh('/pulls?state=closed&sort=updated&direction=desc&per_page=20'))]).then(function (r) {
+      var b = r[0], prs = r[1] && r[2];
       var slim = function (p) { return { n: p.number, title: p.title, draft: p.draft, url: p.html_url, at: p.merged_at || p.updated_at }; };
-      var out = { at: Date.now(), open: r[0].map(slim),
-        merged: r[1].filter(function (p) { return p.merged_at; }).sort(function (a, b) { return a.merged_at < b.merged_at ? 1 : -1; }).slice(0, 6).map(slim),
-        migrations: r[2].map(function (f) { return f.name.replace(/\.sql$/, ''); }).filter(function (x) { return /^\d{14}_/.test(x); }) };
-      try { sessionStorage.setItem(K, JSON.stringify(out)); } catch (e) { /* ignore */ }
-      return out;
-    }).catch(function () { return c || { at: 0, failed: true, open: [], merged: [], migrations: [] }; });
+      var out = { at: Date.now(), github: !!prs, failed: !b && !prs,
+        open: prs ? r[1].map(slim) : [],
+        merged: prs ? r[2].filter(function (p) { return p.merged_at; }).sort(function (a, b) { return a.merged_at < b.merged_at ? 1 : -1; }).slice(0, 6).map(slim) : [],
+        migrations: b && b.migrations ? b.migrations.filter(function (x) { return /^\d{14}_/.test(x); }) : [],
+        built: b ? { at: b.at, commit: b.commit || '' } : null };
+      if (!out.failed) { try { sessionStorage.setItem(K, JSON.stringify(out)); } catch (e) { /* ignore */ } }
+      return out.failed && c ? c : out;
+    });
   }
   function loadBackend(force) {
     if (state.backendBusy) return;
@@ -636,7 +645,7 @@
         kpi('טבלאות', n(S.tables.length), null, note(open.length ? n(open.length) + ' בלי נעילה!' : 'כולן נעולות, גישה רק לפי הרשאה'), true),
         kpi('פעולות שהאתר יכול לבקש', n(api.length), null, note('כל אחת בודקת מי מבקש')),
         kpi('עדכוני מבנה שהותקנו', n(S.migrations.length), null, note(last ? 'האחרון ' + ago(last.applied_at) : '')),
-        kpi('בתהליך בנייה', n(building), null, note(R.failed ? 'אין כרגע תשובה מ-GitHub' : building ? 'פירוט למטה' : 'אין שינוי פתוח כרגע'))),
+        kpi('בתהליך בנייה', n(building), null, note(R.failed ? 'אין כרגע נתונים על הריפו' : building ? 'פירוט למטה' : R.github === false ? 'כל עדכוני המבנה מותקנים' : 'אין שינוי פתוח כרגע'))),
       h('div', { class: 'grid' }, card('עכשיו', 'נמדד מול השרת בכל עדכון.', h('div', { class: 'checks two' },
         check(B.google ? 'ok' : 'warn', 'כניסה עם Google', B.google ? 'פעילה' : 'עוד לא הופעלה ב-Supabase', auth ? n(auth.signed_in_24h) : ''),
         check(conn && conn.waiting_on_lock > 0 ? 'warn' : conn ? 'ok' : 'na', 'חיבורים פתוחים לבסיס הנתונים', conn ? 'מתוך ' + n(conn.max) + ' אפשריים' : 'לא זמין', conn ? n(conn.total) : '–'),
@@ -655,15 +664,23 @@
         h('p', { class: 'foot-note' }, 'פעולות לפי מי שמורשה: ' + FN_GROUPS.map(function (g) { return g[0] + ' ' + api.filter(function (f) { return g[1].test(f.name); }).length; }).join(' · ') + '.'))),
       h('div', { class: 'grid g-2e' },
         card('בתהליך בנייה', 'שינויים פתוחים בקוד, ועדכוני מבנה שעוד לא הותקנו בשרת.',
-          building ? table(null, waiting.map(function (m) {
-            return h('tr', null, h('td', null, h('span', { class: 'chip warn' }, 'מחכה להתקנה'), ' ', h('code', null, m.slice(15))));
-          }).concat(R.open.map(function (p) {
-            return h('tr', null, h('td', null, h('span', { class: 'chip' }, p.draft ? 'טיוטה' : 'בבדיקה'), ' ', h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title)), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
-          }))) : empty(R.failed ? 'אין כרגע תשובה מ-GitHub. "עדכון עכשיו" מנסה שוב.' : 'אין כרגע שינוי פתוח. כל מה שנבנה כבר באתר החי.')),
+          R.failed ? empty('אין כרגע נתונים על הריפו. "עדכון עכשיו" מנסה שוב.')
+            : building || R.github === false ? [building ? table(null, waiting.map(function (m) {
+              return h('tr', null, h('td', null, h('span', { class: 'chip warn' }, 'מחכה להתקנה'), ' ', h('code', null, m.slice(15))));
+            }).concat(R.open.map(function (p) {
+              return h('tr', null, h('td', null, h('span', { class: 'chip' }, p.draft ? 'טיוטה' : 'בבדיקה'), ' ', h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title)), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
+            }))) : null,
+              // GitHub לא ענה: קישור לרשימה עצמה
+              R.github === false ? h('p', { class: 'foot-note' }, 'GitHub לא ענה עכשיו. השינויים הפתוחים בקוד: ', h('a', { href: REPO_URL + '/pulls', target: '_blank', rel: 'noopener' }, 'לרשימה ↗')) : null]
+            : empty('אין כרגע שינוי פתוח. כל מה שנבנה כבר באתר החי.')),
         card('נבנה לאחרונה', 'השינויים האחרונים שעלו לאתר החי.',
           R.merged.length ? table(null, R.merged.map(function (p) {
             return h('tr', null, h('td', null, h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title.replace(/\s*\(#\d+\)$/, ''))), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
-          })) : empty('אין נתונים מ-GitHub.')))
+          }))
+          : R.built ? h('p', { class: 'foot-note' }, 'האתר החי נבנה ' + ago(R.built.at) + (R.built.commit ? ' מקומיט ' : ''),
+              R.built.commit ? h('a', { href: REPO_URL + '/commit/' + R.built.commit, target: '_blank', rel: 'noopener', dir: 'ltr' }, h('code', null, R.built.commit.slice(0, 7))) : null,
+              '. כל השינויים שעלו: ', h('a', { href: REPO_URL + '/pulls?q=is%3Apr+is%3Amerged', target: '_blank', rel: 'noopener' }, 'ב-GitHub ↗'))
+          : empty('אין נתונים מ-GitHub.')))
     ];
   }
 

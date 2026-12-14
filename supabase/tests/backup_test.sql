@@ -108,6 +108,9 @@ select t.ok((select count(*) from campus.profiles where id in (t.u(1), t.u(2), t
             'שלוש הרשמות רגילות יצרו שלושה פרופילים');
 
 set local session_replication_role = replica;          -- נתוני בדיקה נכנסים ישר לטבלאות, בלי הטריגרים של האתר
+-- רשומת הלמידה שנגזרת מ-campus.user_state נבדקת ב-learning_test.sql (כולל החזרה שלה מעותק). כאן הגזירה כבויה,
+-- כדי שהספירות בקובץ הזה יישארו על הגיבוי עצמו.
+insert into campus.settings (key, value) values ('learning_derive', 'false');
 update campus.profiles set status = 'active', registered_at = now() - interval '3 days' where id in (t.u(1), t.u(2), t.u(3));
 update campus.profiles set role = 'admin' where id = t.u(3);
 insert into campus.cohorts (id, name, course_id) values ('cb000000-0000-4000-8000-000000000001', 'מחזור בדיקת הגיבוי', 'apollo');

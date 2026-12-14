@@ -3,6 +3,7 @@ name: עמוד "האתר עבר" ב-GitHub Pages
 # עד 14.12.2026 התפרסם כאן עותק מלא של האתר. מאז שחומרי הלימוד נפתחים רק לחשבון רשום (docs/access.md) העותק הזה
 # נסגר: GitHub Pages מגיש קבצים כמו שהם ואין לו דרך לשאול מי מחובר. במקומו מתפרסם עמוד אחד שמפנה לאתר, גם
 # כתשובה לכל קישור ישן (404.html). לא להחזיר לכאן את dist: זה יפתח מחדש את כל חומרי הלימוד לכל אחד.
+# אם הריפו יהפוך לפרטי: בתוכנית החינמית של GitHub אין Pages לריפו פרטי, GitHub מוריד את האתר הזה, והריצה מדלגת על עצמה.
 on:
   push:
     branches: [main]
@@ -20,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
