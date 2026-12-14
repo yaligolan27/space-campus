@@ -29,6 +29,8 @@ function ok(cond, label) { if (cond) pass++; else { fails.push(label); console.l
 const post = (path, body, headers = {}) => fetch(BE + path, { method: 'POST', headers, body: JSON.stringify(body) }).then((r) => r.json());
 const session = (email, name) => post('/dev/session', { email, name });
 const rpc = async (s, fn, args = {}) => { const r = await post('/rest/v1/rpc/' + fn, args, { authorization: 'Bearer ' + s.access_token, 'content-profile': 'campus' }); if (r && r.code && r.message) throw new Error(fn + ': ' + r.message); return r; };
+const getState = (s, key) => fetch(BE + '/rest/v1/user_state?select=key,value&user_id=eq.' + s.user.id, { headers: { authorization: 'Bearer ' + s.access_token, 'accept-profile': 'campus' } })
+  .then((r) => r.json()).then((rows) => ((Array.isArray(rows) ? rows : []).find((r) => r.key === key) || {}).value || null);
 const putState = (s, rows) => post('/rest/v1/user_state', rows.map((r) => ({ user_id: s.user.id, key: r[0], value: r[1] })), { authorization: 'Bearer ' + s.access_token });
 
 async function forward(route) {
@@ -229,6 +231,28 @@ try {
   const dana = await rpc(S.admin, 'staff_roster', { p_cohort: cohort }).then((r) => r.trainees.find((t) => t.name === 'דנה לוי'));
   ok(dana && dana.exams.length === 1 && Math.abs(dana.exams[0].best - 0.92) < 0.001, 'sync: an exam score from the browser reaches the commanders\' list');
   ok(dana && dana.summary && dana.summary.time >= 1500, 'sync: the short progress summary is written to the account');
+  /* another account signs in on the same browser while the chapter page is still open in another tab: nothing the open
+     page keeps in memory (here, the study time it goes on counting) may be saved under the new account */
+  const dayKey = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const secs = (t) => Object.values((t && t.days) || {}).reduce((a, b) => a + (+b || 0), 0);
+  await pt.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown')));
+  await pt.waitForFunction((d) => ((JSON.parse(localStorage.getItem('campus:course:apollo:time') || '{}').days) || {})[d] > 1500, dayKey(), { timeout: 15000 });
+  const p2 = await T.context.newPage();
+  await p2.goto(WEB + '/account/');
+  await p2.getByRole('heading', { name: /שלום, דנה/ }).waitFor();
+  await p2.evaluate(() => window.CampusAuth.signOut()).catch(() => {});   // as on a shared computer: sign out (the page reloads), then another person signs in
+  await p2.getByRole('button', { name: /כניסה עם Google/ }).waitFor();
+  await post('/dev/next-login', { email: 'yoav@example.com', name: 'יואב כהן' });
+  await p2.getByRole('button', { name: /כניסה עם Google/ }).click();
+  await p2.waitForFunction((id) => (JSON.parse(localStorage.getItem('campus-sync') || '{}')).uid === id, S.yoav.user.id, { timeout: 20000 });
+  await p2.waitForTimeout(7000);                                       // at least one more tick of the chapter page in the first tab
+  await pt.waitForFunction(() => !!window.CampusSync, null, { timeout: 15000 });
+  await pt.evaluate(() => window.CampusSync.flush());
+  await p2.evaluate(() => window.CampusSync && window.CampusSync.flush());
+  const ySec = secs(await getState(S.yoav, 'campus:course:apollo:time')), dSec = secs(await getState(S.dana, 'campus:course:apollo:time'));
+  ok(ySec < 300, 'sync: a chapter page left open under the previous account saves none of its study time under the new one (' + ySec + ' s)');
+  ok(dSec >= 1500, 'sync: the previous account keeps its own study time');
+  await p2.close();
   await T.context.close();
 
   /* ============ 6. the admin's screens ============ */
