@@ -65,6 +65,7 @@
   }
 
   function run() {
+    if (Campus.graded && Campus.graded('part_exam', { part_exam: X.grading })) return runServer();
     var groups = sample(), cards = [], left = X.minutes * 60, total = left, over = false, armed = false, n = 0;
     if (Campus.study) Campus.study(X.id);                           /* active exam time counts as study time (progress page) */
     head(null);
@@ -131,6 +132,98 @@
       ]));
       root.appendChild(res); window.scrollTo(0, 0);
     }
+  }
+  /* The same exam, checked by the server (docs/practice-exams.md): the server picks the questions (the same number from
+     every chapter), keeps the clock, so a reload continues the same attempt, saves the answers as they are given, and
+     computes the result. The page has no answer keys; feedback comes back from the server only after submitting. */
+  function runServer() {
+    var byId = {}; ready.forEach(function (c) { byId[c.id] = c; }); D.chapters.forEach(function (c) { byId[c.id] = byId[c.id] || c; });
+    head(null);
+    root.appendChild(el('p', { class: 'q-wait' }, 'מכין את המבחן…'));
+    Campus.serverCall('attempt_start', { p_assessment: X.id }).then(function (A) {
+      var cards = [], left = A.seconds_left != null ? A.seconds_left : X.minutes * 60, over = false, sending = false, armed = false, dirty = false, saving = null;
+      if (Campus.study) Campus.study(X.id);
+      head(null);
+      if (A.resumed) root.appendChild(el('p', { class: 'srv-note' }, 'ממשיכים את המבחן שהתחלת: אותן שאלות, והתשובות שכבר נשמרו.'));
+      var bar = el('div', { class: 'exam-bar' }), timer = el('span', { class: 'timer', 'aria-live': 'off' }), prog = el('span', { class: 'exam-prog' });
+      bar.appendChild(timer); bar.appendChild(prog); root.appendChild(bar);
+      var box = el('section', { class: 'exam part-exam' });
+      (A.items || []).forEach(function (it, i) {
+        var c = byId[it.unit] || { id: it.unit, n: '?', href: '#' };
+        var card = Campus.renderQuestion(D.questions[it.unit + ':' + it.q], 'exam', null, 'שאלה ' + (i + 1) + ' · פרק ' + c.n, { v: it.v });
+        card._c = c; card._it = it; cards.push(card); box.appendChild(card);
+        if (A.answers && A.answers[it.id] && card._restore) card._restore(A.answers[it.id]);
+      });
+      var warn = el('p', { class: 'exam-warn', 'aria-live': 'polite' }), send = el('button', { class: 'btn', type: 'button' }, 'הגש');
+      box.appendChild(warn); box.appendChild(send); root.appendChild(box);
+      dirty = false;
+      function answered() { return cards.filter(function (c) { return !!c._answer; }).length; }
+      function answers() { var o = {}; cards.forEach(function (c) { if (c._answer) o[c._it.id] = c._answer; }); return o; }
+      function sync() { prog.textContent = 'נענו ' + answered() + ' מתוך ' + cards.length; }
+      box.addEventListener('click', function () { dirty = true; setTimeout(sync, 0); }); box.addEventListener('input', function () { dirty = true; sync(); }); sync();
+      function save() { if (over || !dirty || saving) return; dirty = false; saving = Campus.serverCall('attempt_save', { p_attempt: A.attempt, p_answers: answers() }).then(function () { saving = null; }, function () { saving = null; dirty = true; }); }
+      var saver = setInterval(save, 15000);
+      send.addEventListener('click', function () {
+        var miss = cards.length - answered();
+        if (miss && !armed) { armed = true; warn.textContent = (miss === 1 ? 'נשארה שאלה אחת' : 'נשארו ' + miss + ' שאלות') + ' בלי תשובה. לחיצה נוספת תגיש את מבחן התרגול כמו שהוא.'; send.textContent = 'הגש בכל זאת'; return; }
+        finish();
+      });
+      function tick() {
+        if (over) return;
+        var l = Math.max(left, 0);
+        timer.textContent = 'זמן שנותר: ' + Math.floor(l / 60) + ':' + ('0' + (l % 60)).slice(-2);
+        timer.classList.toggle('low', l <= 120);
+        if (left-- <= 0) finish(); else setTimeout(tick, 1000);
+      }
+      tick(); window.scrollTo(0, 0);
+      function finish() {
+        if (over || sending) return; sending = true; send.disabled = true; warn.textContent = 'מגיש ובודק…';
+        Campus.serverCall('attempt_submit', { p_attempt: A.attempt, p_answers: answers() }).then(function (R) { over = true; clearInterval(saver); show(R); }, function () {
+          sending = false; send.disabled = false;
+          warn.textContent = 'לא הצלחנו להגיש. התשובות שנשמרו לא אבדו: כדאי לבדוק את החיבור וללחוץ שוב על "הגש".';
+        });
+      }
+      function show(R) {
+        var s = +R.score || 0, ok = !!R.passed, prev = raw.get(KEY, null), by = {}, used = A.started_at ? Math.round((Date.now() - Date.parse(A.started_at)) / 1000) : 0;
+        Object.keys(R.breakdown || {}).forEach(function (k) { by[k] = R.breakdown[k]; });
+        raw.set(KEY, { score: s, day: Campus.today(), best: Math.max(s, (prev && prev.best) || 0), passed: ok || !!(prev && prev.passed) });
+        Campus.bump(3, (R.right || 0) * 10 + (ok ? 150 : 0));
+        if (Campus.study) Campus.study(null);
+        var hk = 'campus:' + X.id + ':hist', h = raw.get(hk, {}) || {}, hl = (h.exam || []).concat([{ d: Campus.today(), s: s, c: by }]);
+        h.exam = hl.slice(-12); raw.set(hk, h);                    /* attempt history for the progress page */
+        head(null);
+        var res = el('section', { class: 'exam part-exam' });
+        res.appendChild(el('div', { class: 'score' }, ['תוצאה: ' + pct(s) + ' ', el('span', { class: 'badge ' + (ok ? 'pass' : 'fail') }, ok ? 'עברת' : 'עוד לא')]));
+        res.appendChild(el('p', {}, (R.right || 0) + ' תשובות נכונות מתוך ' + (R.total || 0) + ' · ' + Math.max(1, Math.min(X.minutes, Math.round(used / 60))) + ' דקות מתוך ' + X.minutes + ' · עוברים מ-' + pct(pass)));
+        res.appendChild(el('p', { class: 'srv-note' }, 'התשובות נבדקו בשרת' + (R.late ? ', ונספרו רק אלה שנשמרו עד סוף הזמן.' : '.')));
+        res.appendChild(el('p', { class: 'practice-note' }, NOTE));
+        var tb = el('table', { class: 'breakdown' }); tb.appendChild(el('tr', {}, [el('th', {}, 'פרק'), el('th', {}, 'נכון')]));
+        var weak = [];
+        ready.forEach(function (c) { var g = by[c.id]; if (!g) return; if (g[0] / g[1] < 0.6) weak.push(c); tb.appendChild(el('tr', {}, [el('td', {}, el('a', { href: c.href }, chLabel(c))), el('td', {}, g[0] + ' מתוך ' + g[1])])); });
+        res.appendChild(tb);
+        if (weak.length) res.appendChild(el('p', { class: 'exam-weak' }, 'כדאי לחזור קודם אל: ' + weak.map(function (c) { return 'פרק ' + c.n; }).join(', ') + '.'));
+        var wrong = (R.items || []).filter(function (x) { return !x.correct; });
+        if (wrong.length) {
+          res.appendChild(el('h4', { style: 'margin-top:18px' }, 'שאלות לחזרה'));
+          wrong.forEach(function (x) {
+            var c = byId[x.unit] || { n: '?', href: '#' }, q = Campus.formOf(D.questions[x.unit + ':' + x.q] || {}, x.v), d = el('div', { class: 'q' });
+            d.appendChild(el('div', { class: 'q-kicker' }, 'פרק ' + c.n + (x.answered ? '' : ' · לא נענתה')));
+            d.appendChild(el('div', { class: 'q-prompt', html: q.prompt || '' }));
+            d.appendChild(el('div', { class: 'q-fb', html: Campus.keyText(q, x.key) + (x.exp || '') + (q.anchor ? ' <a href="' + c.href + '#' + q.anchor + '">להסבר בפרק ←</a>' : '') }));
+            res.appendChild(d);
+          });
+        }
+        res.appendChild(el('div', { class: 'q-row', style: 'margin-top:14px' }, [
+          el('button', { class: 'btn', type: 'button', onclick: run }, 'מבחן תרגול נוסף (שאלות אחרות)'),
+          el('a', { class: 'btn ghost', href: '../index.html#exam-' + D.part.id }, 'חזרה למפת הקורס')
+        ]));
+        root.appendChild(res); window.scrollTo(0, 0);
+      }
+    }, function (e) {
+      head(null);
+      var box = el('section', { class: 'exam part-exam' }); root.appendChild(box);
+      Campus.serverTrouble(box, e, runServer);
+    });
   }
   home();
 })();

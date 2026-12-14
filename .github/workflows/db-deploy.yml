@@ -4,7 +4,8 @@ name: עדכון בסיס הנתונים
 on:
   push:
     branches: [main]
-    paths: ["supabase/migrations/**", "scripts/db-deploy.sh"]
+    # גם שינוי בשאלות של פרק: מפתח התשובות לבדיקה בשרת נטען מחדש (tools/build_items.py), כדי שהשרת יבדוק לפי אותו תוכן כמו האתר
+    paths: ["supabase/migrations/**", "scripts/db-deploy.sh", "tools/build_items.py", "courses/*/chapters/*/chapter.json", "courses/*/course.json"]
   workflow_dispatch:
 
 concurrency:
