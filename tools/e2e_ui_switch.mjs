@@ -178,8 +178,12 @@ console.log('4. the current design is untouched');
    lists them in no fixed order, and a token nothing uses changes nothing. hash: one number per element; at: the styles of one. */
 const styles = (page, at) => page.evaluate((at) => {
   const list = [document.documentElement, document.body, ...document.body.querySelectorAll('*')].filter((e) => !e.closest('.uisw') && e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE');
+  /* The sideways margins are left out and the box itself (offsetLeft, offsetWidth) is compared instead: for "margin: 0 auto"
+     the browser reports a margin worked out from the layout, and it was seen to say 0px on one load and 12px on the next
+     for the very same box (course page, MAIN.wrap, 2026-12-14). The box is what a person sees, and it catches a real move. */
   const one = (e) => { const cs = getComputedStyle(e), o = [e.tagName + '.' + (typeof e.className === 'string' ? e.className : '')];
-    for (let i = 0; i < cs.length; i++) { const p = cs[i]; if (!/^(--|animation|transition)/.test(p)) o.push(p + ':' + cs.getPropertyValue(p)); } return o; };
+    for (let i = 0; i < cs.length; i++) { const p = cs[i]; if (!/^(--|animation|transition|margin-(left|right|inline-start|inline-end)$)/.test(p)) o.push(p + ':' + cs.getPropertyValue(p)); }
+    if ('offsetLeft' in e) o.push('box:' + e.offsetLeft + ',' + e.offsetWidth); return o; };
   if (at !== null) return one(list[at]);
   return list.map((e) => { const t = one(e).join(';'); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) | 0; return h; });
 }, at);
