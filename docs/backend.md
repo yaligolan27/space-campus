@@ -56,21 +56,23 @@
 | `invites` | מנהל בלבד | מפתח: `email` באותיות קטנות |
 | `cohorts` | מנהל בלבד | |
 | `review_log` | הוספה בלבד | שולחים `client_event_id` (uuid מהדפדפן) ועושים upsert עם `ignoreDuplicates`, כך שסנכרון חוזר לא יוצר כפילויות. `user_id` נקבע בשרת. `reviewed_at` עד 30 יום אחורה |
-| `topic_progress` | של עצמך | `quiz_passed_at` מתחיל את סולם החזרות |
-| `user_state` | של עצמך | מפתח מול ערך JSON (עד 256KB), למשל המפתחות `campus:<chapter>:<key>` שהמנוע שומר היום ב-localStorage. יש מכסה למשתמש |
+| `topic_progress` | של עצמך | השרת ממלא אותה בעצמו מתוך `user_state`. הכתיבה הישירה תיסגר בשלב המבחנים |
+| `user_state` | של עצמך | מפתח מול ערך JSON (עד 256KB), למשל המפתחות `campus:<chapter>:<key>` שהמנוע שומר היום ב-localStorage. יש מכסה למשתמש. כל שמירה כאן מעדכנת בשרת את רשומת הלמידה המשותפת |
+| `courses`, `course_units`, `course_topics`, `course_atoms`, `course_assessments` | אין | קטלוג הקורסים, קריאה לכל חשבון מאושר |
+| `course_enrollments`, `assessment_attempts`, `assessment_results`, `memory_items`, `review_sessions`, `study_days` | אין | רשומת הלמידה המשותפת. קריאה של עצמך (ושל מי שרשאי לראות אותך), כתיבה רק מהשרת. קוראים דרך `rpc('my_courses')` ו-`rpc('my_learning', {p_course})`: [learning-model.md](learning-model.md) |
 | `settings`, `enrollments`, `course_staff`, `trainee_notes`, `attendance`, `checkin_attempts` | אין | נעולות. רק דרך הפונקציות שב-[command-system.md](command-system.md) |
 | `streak_pauses` | הוספה ומחיקה של עצמך | "מצב שטח", עד 60 יום להשהיה |
 | `audit_log` | אין | קריאה למנהל |
 | `streaks` | אין | שמורה לשימוש עתידי (הקפאות). הסטריק עצמו מגיע מהפונקציה |
 
-סטריק: `supabase.schema('campus').rpc('streak')` מחזיר `{current, best, total_days, today_done, today_count, today}`. יום נספר עם 3 שליפות לפחות (שעון ישראל). שישי, שבת וימי השהיה לא שוברים רצף. מנהל, סגל בכיר והמפקד האישי של החניך יכולים לשלוח `p_user`.
+סטריק: `supabase.schema('campus').rpc('streak')` מחזיר `{current, best, total_days, today_done, today_count, today, freezes, days}`. יום נספר אחרי מפגש חזרה יומי שהושלם (שעון ישראל), כמו בדף התרגול. שישי, שבת וימי השהיה לא שוברים רצף, ויום חול שהוחמץ משתמש בהקפאה (מתחילים עם אחת, עוד אחת על כל 7 ימים שנספרו, לכל היותר 2). מנהל, סגל בכיר והמפקד האישי של החניך יכולים לשלוח `p_user`.
 
 פונקציות ההרשאה (`is_active`, `is_staff`, `is_admin`, `staff_role`, `can_view_user`, `can_view_enrollment`) נמצאות בסכמה `campus_private`, שלא נחשפת ל-API. מיגרציות חדשות יכולות להשתמש בהן בתוך policies.
 
-בדיקות: `supabase/tests/access_test.sql` (49), `command_test.sql` (258), `admin_dashboard_test.sql` (53), `dashboard_scope_test.sql` (52), `ai_usage_test.sql` (18). כל טבלה חדשה צריכה RLS ובדיקה.
+בדיקות: `supabase/tests/access_test.sql` (51), `command_test.sql` (258), `admin_dashboard_test.sql` (53), `dashboard_scope_test.sql` (52), `ai_usage_test.sql` (30), `backup_test.sql` (74), `learning_test.sql` (98). כל טבלה חדשה צריכה RLS ובדיקה.
 
 ### מה עוד לא נבנה
-- הקפאות סטריק ותיקון רצף תוך 48 שעות.
+- תיקון רצף תוך 48 שעות.
 - התראות למפקדים (למשל על בקשה חדשה). היום רואים אותן כשנכנסים למערכת.
 
 </div>
