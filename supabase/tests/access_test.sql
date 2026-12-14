@@ -51,7 +51,13 @@ insert into campus.topic_progress (user_id, course_id, chapter_id, topic_id, sta
   values ('a0000000-0000-0000-0000-000000000003', 'apollo', 'ch1', 't1', 'in_progress');
 insert into campus.user_state (key, value) values ('campus:ch1:pos', '{"t":"t1"}');
 select t.ok((select count(*) = 3 from campus.review_log), 'חניכה כותבת ורואה את החזרות שלה');
-select t.ok((campus.streak() ->> 'current')::int = 1 and (campus.streak() ->> 'today_done')::boolean, 'שלוש שליפות היום = סטריק של יום אחד');
+select t.ok((campus.streak() ->> 'current')::int = 0 and not (campus.streak() ->> 'today_done')::boolean, 'שליפות בלי מפגש יומי שלם עוד לא נספרות לרצף');
+-- המפגש היומי הושלם: הדפדפן מסנכרן את מצב החזרות, והשרת גוזר ממנו את המפגש (כמו באתר)
+insert into campus.user_state (key, value) values ('campus:course:apollo:srs',
+  jsonb_build_object('v', 1, 'atoms', '{}'::jsonb, 'log', '[]'::jsonb,
+                     'days', jsonb_build_object(((now() at time zone 'Asia/Jerusalem')::date - date '1970-01-01')::text, 1)));
+select t.ok((campus.streak() ->> 'current')::int = 1 and (campus.streak() ->> 'today_done')::boolean, 'מפגש יומי שהושלם היום = רצף של יום אחד');
+select t.ok(t.denied($$insert into campus.review_sessions (user_id, course_id, kind, day) values ('a0000000-0000-0000-0000-000000000003', 'apollo', 'daily', current_date - 1)$$), 'אי אפשר לרשום מפגש ישירות');
 select t.ok(t.denied($$insert into campus.review_log (user_id, client_event_id, course_id, topic_id, item_id, correct, reviewed_at) values ('a0000000-0000-0000-0000-000000000003', gen_random_uuid(), 'a', 't', 'q', true, now() + interval '2 days')$$), 'אי אפשר לרשום חזרה מהעתיד');
 select t.ok(t.denied($$insert into campus.review_log (client_event_id, course_id, topic_id, item_id, correct, reviewed_at) values (gen_random_uuid(), 'a', 't', 'q', true, now() - interval '90 days')$$), 'אי אפשר להמציא היסטוריה ישנה');
 select t.ok(t.denied($$update campus.review_log set correct = false$$), 'אי אפשר לשנות את יומן החזרות');
@@ -127,25 +133,24 @@ select set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon',
 select t.ok(t.denied($$select * from campus.profiles$$), 'אורח לא מחובר לא רואה כלום');
 reset role;
 
--- ---------- סטריק: שישי ושבת לא שוברים, יום חול חסר כן ----------
--- בונים היסטוריה לאליס ישירות (כמנהל מערכת): 3 שליפות בכל יום חול ב-10 הימים האחרונים חוץ מהיום
-delete from campus.review_log;
-insert into campus.review_log (user_id, client_event_id, course_id, topic_id, item_id, correct, reviewed_at)
-select 'a0000000-0000-0000-0000-000000000003', gen_random_uuid(), 'apollo', 't1', 'q', true,
-       ((d::date + time '12:00') at time zone 'Asia/Jerusalem')
-from generate_series((now() at time zone 'Asia/Jerusalem')::date - 10, (now() at time zone 'Asia/Jerusalem')::date - 1, interval '1 day') d,
-     generate_series(1, 3)
+-- ---------- רצף: שישי ושבת לא שוברים, יום חול שהוחמץ מכוסה בהקפאה אחת, השני שובר ----------
+-- בונים היסטוריה לאליס ישירות (כמנהל מערכת): מפגש יומי בכל יום חול ב-10 הימים האחרונים חוץ מהיום
+delete from campus.review_sessions;
+insert into campus.review_sessions (user_id, course_id, kind, day)
+select 'a0000000-0000-0000-0000-000000000003', 'apollo', 'daily', d::date
+from generate_series((now() at time zone 'Asia/Jerusalem')::date - 10, (now() at time zone 'Asia/Jerusalem')::date - 1, interval '1 day') d
 where extract(dow from d) not in (5, 6);
 select t.ok((campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'current')::int
             = (select count(*) from generate_series((now() at time zone 'Asia/Jerusalem')::date - 10, (now() at time zone 'Asia/Jerusalem')::date - 1, interval '1 day') d where extract(dow from d) not in (5, 6)),
             'סוף שבוע לא שובר רצף, והיום עוד לא שובר אותו');
--- מוחקים יום חול אחד באמצע: הרצף נקטע שם
-delete from campus.review_log
- where (reviewed_at at time zone 'Asia/Jerusalem')::date = (
-   select max(d::date) from generate_series((now() at time zone 'Asia/Jerusalem')::date - 6, (now() at time zone 'Asia/Jerusalem')::date - 4, interval '1 day') d
-   where extract(dow from d) not in (5, 6));
-select t.ok((campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'current')::int
-            < (campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'total_days')::int, 'יום חול חסר שובר את הרצף');
+-- מוחקים את יום החול הרביעי והשלישי מהסוף: הראשון מכוסה בהקפאה, השני קוטע את הרצף, ונשארים שני הימים האחרונים
+delete from campus.review_sessions
+ where day in (select d from (select day as d, row_number() over (order by day desc) as n from campus.review_sessions) x where n in (3, 4));
+select t.ok((campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'current')::int = 2
+            and (campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'current')::int
+              < (campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'total_days')::int
+            and (campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'freezes')::int = 0,
+            'יום חול אחד שהוחמץ מכוסה בהקפאה, השני שובר את הרצף');
 select t.ok((campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'best')::int
             >= (campus.streak('a0000000-0000-0000-0000-000000000003') ->> 'current')::int, 'השיא לא קטן מהרצף הנוכחי');
 

@@ -568,8 +568,9 @@
     { name: 'חשבונות והרשאות', what: 'מי רשום, מה התפקיד שלו, הזמנות, הגדרות ויומן הפעולות', t: ['profiles', 'invites', 'settings', 'audit_log'] },
     { name: 'הקורס הפרונטלי', what: 'מחזורים, בקשות הצטרפות, סגל והערות על חניכים', t: ['cohorts', 'enrollments', 'course_staff', 'trainee_notes'] },
     { name: 'נוכחות', what: 'סימוני "אני כאן" ואזור הבסיס. בלי מיקומים, רק בפנים או בחוץ', t: ['attendance', 'checkin_attempts', 'geofences'] },
-    { name: 'למידה', what: 'ההתקדמות שכל לומד שומר בחשבון, חזרות ורצף', t: ['user_state', 'topic_progress', 'review_log', 'streaks', 'streak_pauses'] },
-    { name: 'תקלות ועלויות', what: 'יומן התקלות מהאתר ומוני השימוש של ריקי', t: ['client_errors', 'ai_usage'] }
+    { name: 'קטלוג הקורסים', what: 'הקורסים, הפרקים, הנושאים, פריטי הזיכרון והמבחנים. נטען מהתוכן שבריפו', t: ['courses', 'course_units', 'course_topics', 'course_atoms', 'course_assessments'] },
+    { name: 'למידה', what: 'ההתקדמות שכל לומד שומר בחשבון, והרשומה המשותפת שנגזרת ממנה: הרשמה לקורס, נושאים, מבחנים, חזרות ורצף', t: ['user_state', 'course_enrollments', 'topic_progress', 'assessment_attempts', 'assessment_results', 'memory_items', 'review_sessions', 'study_days', 'review_log', 'streaks', 'streak_pauses'] },
+    { name: 'תקלות ועלויות', what: 'יומן התקלות מהאתר, תקלות בגזירת רשומת הלמידה ומוני השימוש של ריקי', t: ['client_errors', 'learning_errors', 'ai_usage'] }
   ];
   var FN_GROUPS = [['כל משתמש', /^(?!staff_|admin_)/], ['סגל הקורס', /^staff_/], ['מנהלים', /^admin_/]];
   function gh(path) { return fetch('https://api.github.com/repos/' + REPO + path, { headers: { accept: 'application/vnd.github+json' } }).then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }); }
