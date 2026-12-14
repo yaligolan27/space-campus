@@ -1,0 +1,134 @@
+/* ============ "המסלול" in the campus (hub): the new design as a layer over the campus's own design ============
+   TEMPORARY while the two designs are compared (engine/ui.js is the switch; tools/build_web.sh copies it and
+   engine/maslul-tokens.css next to this file). Every rule starts with :root[data-ui=new], so without that attribute the
+   campus is exactly its current design. Same method as engine/maslul.css for the Apollo pages:
+   (1) the campus's tokens (app.css :root) get the values of the new design (--m-*), which recolours almost everything;
+   (2) the parts whose shape changes are restyled: one typeface (Rubik), flat surfaces with a hairline, and a bottom
+   "edge" on everything that can be pressed. Blue = the main action, amber "sun" = where you are now, green = correct.
+   The campus was night only; in the new design it has day too (data-theme, the same choice as the rest of the site). */
+
+/* the display face of the campus (Karantina) is very narrow: Rubik at the same size would be twice as wide, so the
+   headings get a Rubik that is drawn smaller, and every size in app.css keeps its proportions */
+@font-face{font-family:'Rubik Display';font-style:normal;font-weight:300 900;font-display:swap;size-adjust:62%;src:url(../assets/fonts/Rubik-hebrew-normal-300_900.woff2) format('woff2');unicode-range:U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;}
+@font-face{font-family:'Rubik Display';font-style:normal;font-weight:300 900;font-display:swap;size-adjust:62%;src:url(../assets/fonts/Rubik-latin-normal-300_900.woff2) format('woff2');unicode-range:U+0000-00FF, U+2000-206F, U+2212, U+2215;}
+
+/* ---------- 1. tokens ---------- */
+:root[data-ui=new]{
+  --sky:var(--m-bg);--sheet:var(--m-bg);--sky-sunk:#070B1D;
+  --panel:var(--m-sf);--panel-2:var(--m-sf);--panel-3:var(--m-sf2);
+  --hair:var(--m-line);--hair-2:var(--m-line2);--lip:transparent;--shadow:rgba(0,0,0,.5);--track:var(--m-line);
+  --ink:var(--m-ink);--ink-2:var(--m-ink2);--ink-3:var(--m-mut);
+  --star:var(--m-prii);--star-hot:#C3D2FF;--star-deep:var(--m-pri);--star-tint:var(--m-pris);--on-star:#FFFFFF;
+  --flare:var(--m-coral);--flare-tint:var(--m-corals);
+  --ok:#5FE0A2;--ok-tint:var(--m-oks);--on-ok:#0A0F26;
+  --ice:var(--m-prii);--ice-tint:var(--m-pris);
+  --s1:var(--m-prii);--s2:var(--m-teali);--s3:var(--m-suni);--s4:var(--m-vioi);--s5:var(--m-corali);
+  --scrim:rgba(5,8,24,.62);
+  --f-ui:var(--m-font);--f-display:"Rubik Display",var(--m-font);--f-gauge:"Rubik Num",var(--m-font);
+  --r-xl:24px;--r-lg:20px;--r-md:16px;--r-sm:12px;
+}
+:root[data-ui=new][data-theme="light"]{
+  color-scheme:light;
+  --sky-sunk:#E7ECF8;--shadow:rgba(20,27,61,.16);--star-hot:#1B43B8;--ok:#0A6B3D;--on-ok:#FFFFFF;--scrim:rgba(20,27,61,.4);
+}
+/* the parts that stay night in the day theme (a photo, a sky, the gate): the night values, whatever the theme */
+:root[data-ui=new] .hero,:root[data-ui=new] .welcome,:root[data-ui=new] .ccard-img{
+  --m-bg:#0A0F26;--m-sf:#151D45;--m-sf2:#1C2656;--m-ink:#F2F5FF;--m-ink2:#D5DBF5;--m-mut:#A1ABD6;--m-line:#27316A;--m-line2:#3A4688;
+  --m-pri:#3D6BF2;--m-prid:#2647B5;--m-pris:#1C2B66;--m-prii:#9DB6FF;
+  --m-sun:#FFC233;--m-sund:#B38600;--m-suns:#3B2F0C;--m-suni:#FFD978;
+  --sky:var(--m-bg);--panel:var(--m-sf);--panel-2:var(--m-sf);--panel-3:var(--m-sf2);--hair:var(--m-line);--hair-2:var(--m-line2);
+  --ink:var(--m-ink);--ink-2:var(--m-ink2);--ink-3:var(--m-mut);--star:var(--m-prii);--star-hot:#C3D2FF;--star-tint:var(--m-pris);--ok:#5FE0A2;
+  color:var(--ink);
+}
+
+/* ---------- 2. page, type, focus ---------- */
+:root[data-ui=new] body{font-family:var(--m-font);background:var(--m-bg)}
+:root[data-ui=new] #sky{background:var(--m-glow),var(--m-bg)}
+:root[data-ui=new] #sky::after{content:"";position:absolute;inset:0;background-image:var(--m-stars);background-size:520px 520px;opacity:.6}
+:root[data-ui=new][data-theme="light"] #sky .sky-l{display:none}
+:root[data-ui=new] h1,:root[data-ui=new] h2,:root[data-ui=new] .display{font-weight:800;letter-spacing:-.01em;line-height:1.15}
+:root[data-ui=new] h3{font-weight:700}
+:root[data-ui=new] :focus-visible{outline:3px solid var(--m-sun);outline-offset:2px}
+:root[data-ui=new] a{color:var(--m-prii)}
+:root[data-ui=new] .eyebrow{letter-spacing:.02em}
+
+/* ---------- 3. top bar and navigation ---------- */
+:root[data-ui=new] .top{background:var(--m-bg);background:color-mix(in srgb,var(--m-bg) 90%,transparent);border-block-end:1px solid var(--m-line)}
+:root[data-ui=new] .brand b{font-family:var(--m-font);font-size:22px;font-weight:800;letter-spacing:-.01em}
+:root[data-ui=new] .brand:hover b{color:var(--m-prii)}
+:root[data-ui=new][data-theme="light"] .crest{filter:none}
+:root[data-ui=new] .nav{background:var(--m-sf2);box-shadow:none;border-radius:14px}
+:root[data-ui=new] .nav button{border-radius:10px;color:var(--m-mut)}
+:root[data-ui=new] .nav button:hover{color:var(--m-ink)}
+:root[data-ui=new] .nav button[aria-current="page"]{background:var(--m-sf);color:var(--m-prii);box-shadow:0 2px 0 var(--m-line2)}
+:root[data-ui=new] .course-chip{border-radius:12px;background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2)}
+:root[data-ui=new] .course-chip b{color:var(--m-prii)}
+:root[data-ui=new] .fb-btn{border-radius:12px}
+@media (max-width:760px){
+  /* the tab bar at the bottom: flat, a hairline on top, the current place in blue */
+  :root[data-ui=new] .nav{border-radius:0;background:var(--m-sf);box-shadow:0 -1px 0 var(--m-line)}
+  :root[data-ui=new] .nav button[aria-current="page"]{background:var(--m-pris);box-shadow:none}
+  :root[data-ui=new] .top{background:var(--m-bg)}
+}
+/* day / night, only in the new design (the button is in index.html, hidden in the current design) */
+:root[data-ui=new] .m-theme{display:inline-grid;place-items:center;inline-size:42px;block-size:42px;flex:none;border-radius:13px;background:var(--m-sf);color:var(--m-ink2);
+  box-shadow:inset 0 0 0 1.5px var(--m-line2),0 3px 0 var(--m-line2);transition:transform .12s ease,box-shadow .12s ease}
+:root[data-ui=new] .m-theme:hover{color:var(--m-prii)}
+:root[data-ui=new] .m-theme:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 1px 0 var(--m-line2)}
+:root[data-ui=new] .m-theme svg{inline-size:20px;block-size:20px}
+:root[data-ui=new] .m-theme .ic-moon,:root[data-ui=new][data-theme="light"] .m-theme .ic-sun{display:none}
+:root[data-ui=new][data-theme="light"] .m-theme .ic-moon{display:block}
+
+/* ---------- 4. buttons: flat, with a bottom edge that goes down when pressed ---------- */
+:root[data-ui=new] .btn{border-radius:16px;background:var(--m-pri);color:#FFFFFF;box-shadow:0 4px 0 var(--m-prid);transition:transform .12s ease,box-shadow .12s ease,opacity .2s}
+:root[data-ui=new] .btn:hover{background:var(--m-pri);box-shadow:0 4px 0 var(--m-prid);filter:brightness(1.06)}
+:root[data-ui=new] .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--m-prid)}
+:root[data-ui=new] .btn[disabled]{box-shadow:none;transform:none}
+:root[data-ui=new] .btn.ghost{background:var(--m-sf);color:var(--m-ink);box-shadow:inset 0 0 0 2px var(--m-line2),0 4px 0 var(--m-line2)}
+:root[data-ui=new] .btn.ghost:hover{filter:none;color:var(--m-prii)}
+:root[data-ui=new] .btn.ghost:active{box-shadow:inset 0 0 0 2px var(--m-line2),0 1px 0 var(--m-line2)}
+:root[data-ui=new] .btn.sm{border-radius:14px}
+:root[data-ui=new] .chip{border-radius:12px;background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2)}
+:root[data-ui=new] .chip[aria-pressed="true"],:root[data-ui=new] .chip.on{background:var(--m-pris);color:var(--m-prii);box-shadow:inset 0 0 0 1.5px var(--m-pri)}
+:root[data-ui=new] .tag{border-radius:8px;background:var(--m-sf2);color:var(--m-ink2)}
+:root[data-ui=new] .tag.cur{background:var(--m-sun);color:var(--m-on-sun,#3D2A00)}
+:root[data-ui=new] .link{color:var(--m-prii);text-decoration-color:currentColor}
+
+/* ---------- 5. surfaces ---------- */
+:root[data-ui=new] .panel{background:var(--m-sf);box-shadow:inset 0 0 0 1px var(--m-line),0 3px 0 var(--m-line)}
+:root[data-ui=new] .bar{background:var(--m-line)}
+:root[data-ui=new] .bar i{background:var(--m-pri)}
+/* my courses: one card per course, pressable as a whole; the course I am in now has the sun around it */
+:root[data-ui=new] .ccard{border-radius:20px;background:var(--m-sf);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 4px 0 var(--m-line2)}
+:root[data-ui=new] .ccard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px var(--m-pri),0 6px 0 var(--m-line2)}
+:root[data-ui=new] .ccard:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--m-line2),0 1px 0 var(--m-line2)}
+:root[data-ui=new] .ccard.cur{box-shadow:inset 0 0 0 2.5px var(--m-sun),0 4px 0 var(--m-sund)}
+:root[data-ui=new] .ccard-n{font-family:var(--m-font);font-weight:800;font-size:22px;letter-spacing:-.01em}
+:root[data-ui=new] .ccard-go{color:var(--m-prii)}
+:root[data-ui=new] .ccard.cur .ccard-go{color:var(--m-ink)}
+/* the course hero keeps its photo and its night; the progress there is blue, the point I am at is the sun */
+:root[data-ui=new] .hero{border-radius:24px;box-shadow:inset 0 0 0 1px var(--m-line2)}
+:root[data-ui=new] .hero-goal span{color:var(--m-suni)}
+:root[data-ui=new] .sk-l.on{stroke:var(--m-sun)}
+:root[data-ui=new] .sk-s.done .sk-glow,:root[data-ui=new] .sk-goal .sk-glow{fill:var(--m-sun)}
+:root[data-ui=new] .sk-s.done .sk-core,:root[data-ui=new] .sk-s.now .sk-dot{fill:var(--m-suni)}
+:root[data-ui=new] .sk-s.now .sk-ring{stroke:var(--m-sun)}
+:root[data-ui=new] .sk-s.now .sk-pulse{fill:var(--m-sun)}
+:root[data-ui=new] .sk-lab .k,:root[data-ui=new] .sk-goal{color:var(--m-suni);fill:var(--m-suni)}
+
+/* ---------- 6. the gate while the campus loads: the same night, without the old title ---------- */
+:root[data-ui=new] .welcome{background:var(--m-glow),var(--m-bg)}
+:root[data-ui=new][data-theme="light"] .welcome{background:#F3F6FD;--m-bg:#F3F6FD;--m-sf:#FFFFFF;--m-ink:#141B3D;--m-ink2:#353E63;--m-mut:#59628A;--m-line:#E0E6F3;--m-line2:#CFD8EC;--m-pri:#2A5DE8;--m-prid:#1B43B8;--m-prii:#1F4BD0;--ink:#141B3D;--ink-2:#353E63;--ink-3:#59628A;--panel:#FFFFFF;--hair:#E0E6F3;--hair-2:#CFD8EC}
+:root[data-ui=new][data-theme="light"] .welcome .wl-sky,:root[data-ui=new][data-theme="light"] .welcome .wl-earth,:root[data-ui=new][data-theme="light"] .welcome .wl-atmo,:root[data-ui=new][data-theme="light"] .welcome .wl-cr{display:none}
+:root[data-ui=new] .wl-title{font-family:var(--m-font);font-size:clamp(34px,7vw,56px);font-weight:800}
+:root[data-ui=new] .wl-title span{background:none;color:var(--m-ink);-webkit-background-clip:border-box;background-clip:border-box}
+:root[data-ui=new] .wl-card{border-radius:24px;background:var(--m-sf);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 1.5px var(--m-line2),0 4px 0 var(--m-line2)}
+:root[data-ui=new] .wl-card h2{font-family:var(--m-font);font-size:26px}
+:root[data-ui=new] .wl-row input,:root[data-ui=new] .wl-in-f{border-radius:14px;background:var(--m-bg);box-shadow:inset 0 0 0 1.5px var(--m-line2)}
+
+/* ---------- 7. see-through bars: mixed in sRGB (a mix in oklch with "transparent" turns a light colour pink) ---------- */
+:root[data-ui=new] .flow-f{background:color-mix(in srgb,var(--m-bg) 92%,transparent)}
+:root[data-ui=new] .ds-bar{background:color-mix(in srgb,var(--m-bg) 94%,transparent)}
+:root[data-ui=new] .sd-photo .sl-in{background:color-mix(in srgb,var(--m-bg) 70%,transparent)}
+:root[data-ui=new] .riki-row.ask-locked{background:color-mix(in srgb,var(--m-sf) 60%,transparent)}
+:root[data-ui=new] .wl-msg{background:var(--m-sf)}
