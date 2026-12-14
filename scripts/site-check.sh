@@ -45,7 +45,8 @@ fast() {
   echo "$(ls -d courses/apollo/chapters/*/ | wc -l) פרקים תקינים"
 
   step "קטלוג הקורסים שבשרת תואם לתוכן"
-  # נושא, שאלה או מבחן שהשתנו בתוכן צריכים להגיע גם לשרת: python3 tools/build_catalog.py --migration (docs/learning-model.md)
+  # נושא, שאלה או מבחן שנוספו או נמחקו בתוכן צריכים להגיע גם לשרת: python3 tools/build_catalog.py --migration
+  # (docs/learning-model.md). שינוי של כותרת בלבד הוא אזהרה, לא כישלון.
   python3 tools/build_catalog.py --check
 
   step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים וריקי"

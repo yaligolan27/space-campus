@@ -7,7 +7,8 @@ the list of courses, units (chapters), topics, review atoms and assessments. Tha
 loaded by campus_private.catalog_apply() from a data migration, so every environment gets it with the schema.
 
   python3 tools/build_catalog.py              print a summary of what the content holds now
-  python3 tools/build_catalog.py --check      exit 1 when the newest catalog migration no longer matches the content (CI)
+  python3 tools/build_catalog.py --check      exit 1 when the structure of the content no longer matches the newest catalog
+                                              migration (CI); a reworded title alone is only a warning
   python3 tools/build_catalog.py --migration  write a new data migration (after chapters, topics or quizzes changed)
   python3 tools/build_catalog.py --json       print the payloads (one JSON object per course)
 
@@ -162,6 +163,25 @@ def digest(courses: list) -> str:
     return hashlib.sha256("\n".join(dump(c) for c in courses).encode("utf-8")).hexdigest()
 
 
+WORDING = {"title", "subtitle", "part_title", "position"}
+
+
+def structure(node):
+    """The catalog without its wording: ids, lists, counts and pass marks. A reworded title is not a structure change."""
+    if isinstance(node, dict):
+        return {k: structure(v) for k, v in node.items() if k not in WORDING}
+    if isinstance(node, list):
+        return [structure(v) for v in node]
+    return node
+
+
+def stamps(path: Path) -> dict:
+    """The two hashes a catalog migration was written with: all of it, and its structure alone."""
+    text = path.read_text(encoding="utf-8")
+    return {k: m.group(1) for k in ("hash", "structure")
+            if (m := re.search(rf"^-- catalog-{k}: ([0-9a-f]{{64}})$", text, flags=re.M))}
+
+
 def newest_migration():
     files = sorted(MIGRATIONS.glob("*" + SUFFIX))
     return files[-1] if files else None
@@ -189,9 +209,10 @@ def write_migration(courses: list, version: str = None) -> Path:
     tag = "catalog"
     body = ["-- קטלוג הקורסים של רשומת הלמידה (ליבה): קורסים, יחידות, נושאים, רעיונות ומבחנים, כפי שהם בקובצי התוכן.",
             "-- הקובץ נוצר אוטומטית: python3 tools/build_catalog.py --migration. לא לערוך ביד.",
-            "-- מבנה בלבד: מזהים, כותרות, מספרים וציוני מעבר. בלי נוסח שאלות ובלי תשובות.",
+            "-- מבנה בלבד: מזהים, כותרות, מספרים ורפי מעבר. בלי נוסח שאלות ובלי תשובות.",
             "-- הטעינה גם ממלאת מחדש את הרשומה מכל מה שכבר סונכרן (campus_private.learning_rebuild).",
             f"-- catalog-hash: {digest(courses)}",
+            f"-- catalog-structure: {digest(structure(courses))}",
             ""]
     for c in courses:
         text = dump(c)
@@ -216,7 +237,7 @@ def main():
         return
     if a.migration:
         last = newest_migration()
-        if last and re.search(r"^-- catalog-hash: " + digest(courses) + "$", last.read_text(encoding="utf-8"), flags=re.M):
+        if last and stamps(last).get("hash") == digest(courses):
             print(f"the catalog already matches {last.name}; nothing written")
             return
         if a.version and not re.fullmatch(r"[0-9]{14}", a.version):
@@ -227,12 +248,19 @@ def main():
     print(summary(courses))
     if a.check:
         last = newest_migration()
-        have = re.search(r"^-- catalog-hash: ([0-9a-f]{64})$", last.read_text(encoding="utf-8"), flags=re.M) if last else None
-        if not have or have.group(1) != digest(courses):
-            sys.exit("The course structure in the content no longer matches the database catalog "
-                     f"({last.name if last else 'no catalog migration yet'}).\n"
-                     "Run: python3 tools/build_catalog.py --migration   and commit the new file in supabase/migrations/.")
-        print(f"the catalog matches {last.name}")
+        have = stamps(last) if last else {}
+        if have.get("hash") == digest(courses):
+            print(f"the catalog matches {last.name}")
+        elif have.get("structure") == digest(structure(courses)):
+            # only wording moved (a title, a subtitle, the order of the courses): the record still lands in the right
+            # rows, so this does not fail the check. The server shows the old wording until the next catalog migration.
+            print(f"::warning::קטלוג הקורסים שבשרת ({last.name}) מחזיק ניסוח ישן של כותרת. המבנה זהה, ולכן זה לא כישלון. "
+                  "לעדכן: python3 tools/build_catalog.py --migration")
+        else:
+            sys.exit("מבנה הקורס בתוכן (יחידה, נושא, שאלת הבנה, רעיון לזיכרון או מבחן) כבר לא תואם לקטלוג שבשרת "
+                     f"({last.name if last else 'עוד אין מיגרציית קטלוג'}).\n"
+                     "להריץ: python3 tools/build_catalog.py --migration   ולהוסיף ל-PR את הקובץ החדש שנוצר ב-supabase/migrations/.\n"
+                     "הסבר: docs/learning-model.md")
 
 
 if __name__ == "__main__":
