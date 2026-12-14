@@ -11,7 +11,8 @@
    Rules for one key: a change made on this device since the last sync goes up; otherwise a newer value in the
    account comes down. The first time an account meets a browser that already has progress, the account's value
    wins for keys both sides have, and everything else is merged. A different account on the same browser starts
-   from its own saved progress, never from the previous person's. */
+   from its own saved progress, never from the previous person's, and course pages still open in other tabs of the
+   browser open again from scratch, so that nothing they hold in memory is saved under the new account. */
 (function () {
   'use strict';
   var A = window.CampusAuth;
@@ -23,6 +24,7 @@
   var SKIP = /^campus:(view$|course:[^:]+:(dayOffset|remindAt|sessNow|riki)$)/;
   var MAX = 240000, PULL_EVERY = 120000, PUSH_EVERY = 45000;
   var busy = null, stopped = false, uid = '';
+  var pageUid = meta().uid || '';                            /* whose progress this page read when it opened */
 
   function hash(s) { var h = 5381, i = s.length; while (i) h = (h * 33) ^ s.charCodeAt(--i); return s.length + ':' + (h >>> 0); }
   function meta() { try { return JSON.parse(localStorage.getItem(META_KEY)) || {}; } catch (e) { return {}; } }
@@ -77,6 +79,27 @@
     });
   }
 
+  /* ---------- another account on this browser ---------- */
+  function appPage() { return document.body.classList.contains('app-page'); }
+  function live() { return document.documentElement.hasAttribute('data-sync-live'); }
+  /* This page opened with another person's progress (another account signed in, in this tab or in another tab of this
+     browser). A course page keeps some of it in memory (study time, reading), so it opens again from scratch before any
+     of it can be saved under the new account. The account pages hold no progress: they only take the new owner. The new
+     screens (data-sync-live) read the device's record afresh each time: they are told, and draw themselves again. */
+  function reopen(who) {
+    if (appPage()) { pageUid = who; return false; }
+    if (live()) { pageUid = who; document.dispatchEvent(new CustomEvent('campus:restored')); return false; }
+    stopped = true;
+    try { if (sessionStorage.getItem('campus-sync-reload') === who) return true; sessionStorage.setItem('campus-sync-reload', who); } catch (e) { /* ignore */ }
+    location.reload();
+    return true;
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== META_KEY || !pageUid) return;              /* also when this page stopped syncing: the other tab signed out first */
+    var who = (parse(e.newValue || 'null') || {}).uid || '';
+    if (who && who !== pageUid) reopen(who);
+  });
+
   /* ---------- one round: up, and (now and then) down ---------- */
   function round(forcePull) {
     if (stopped) return Promise.resolve();
@@ -85,10 +108,13 @@
       if (!s || !s.user) { stopped = true; return; }
       uid = s.user.id;
       var m = meta(), first = !m.uid, switched = !!m.uid && m.uid !== uid;
+      if (!switched && pageUid && pageUid !== uid && reopen(uid)) return;   /* another tab already moved this browser to this account */
       if (switched) {
-        /* another person used this browser: their progress is in their own account. Start clean from this account. */
+        /* another person used this browser: their progress is in their own account. Start clean from this account.
+           The new owner is written first, so that other open pages of this browser reload before they save anything. */
+        m = { uid: uid, pull: 0, k: {} };
+        saveMeta(m);
         Object.keys(localState()).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
-        m = {};
       }
       if (!m.uid) m = { uid: uid, pull: 0, k: {} };
       summarize();
@@ -96,19 +122,20 @@
       return (wantPull ? pull(m, first, switched) : Promise.resolve(0)).then(function (restored) {
         return push(m).then(function () {
           saveMeta(m);
-          if (restored && (first || switched)) {
-            /* progress arrived from the account after the page was drawn: show it (once) */
-            /* not on the account pages: they show no progress, and a form may be half filled */
-            /* a page that draws itself again from the device's record (data-sync-live on <html>, the new screens) is told,
-               and is not reloaded under the hand of the person using it */
-            try {
-              if (!sessionStorage.getItem('campus-sync-reload') && !document.body.classList.contains('app-page')) {
-                sessionStorage.setItem('campus-sync-reload', '1');
-                if (document.documentElement.hasAttribute('data-sync-live')) document.dispatchEvent(new CustomEvent('campus:restored'));
-                else location.reload();
+          if (switched || (restored && first)) {
+            /* progress arrived from the account after the page was drawn: show it (once). After a switch, also drop
+               the previous person's progress from this page's memory. Not on the account pages: they show no progress,
+               and a form may be half filled. A page that draws itself again from the device's record (data-sync-live
+               on <html>, the new screens) is told, and is not reloaded under the hand of the person using it. */
+            if (!appPage()) try {
+              if (sessionStorage.getItem('campus-sync-reload') !== uid) {
+                sessionStorage.setItem('campus-sync-reload', uid);
+                if (live()) document.dispatchEvent(new CustomEvent('campus:restored'));
+                else { location.reload(); return; }
               }
             } catch (e) { /* ignore */ }
           }
+          pageUid = uid;
         });
       });
     }).catch(function (e) {
