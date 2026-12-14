@@ -280,6 +280,7 @@
     key: '<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 20 3.5M16.5 7l3 3M14 9.5l2 2"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
     chart: '<path d="M3 20.5h18"/><path d="M6.5 17v-6M12 17V5M17.5 17v-9"/>',
+    media: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4.5" height="7" rx="1.8"/><rect x="17" y="13.5" width="4.5" height="7" rx="1.8"/>',
     book: '<path d="M4 5.5h6.5a2 2 0 0 1 2 2V20a2.5 2.5 0 0 0-2.5-2.5H4zM20 5.5h-6.5a2 2 0 0 0-2 2V20a2.5 2.5 0 0 1 2.5-2.5H20z"/>',
     cal: '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
     pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><path d="m9 10 2 2 4-4"/>',
@@ -300,6 +301,7 @@
       if (h.a || h.l) rows.push([st + '#requests', 'req', 'בקשות הצטרפות'], [st + '#team', 'key', h.a ? 'סגל והרשאות' : 'סגל המחזור']);
       if (h.a) rows.push([st + '#users', 'users', 'משתמשים']);
       rows.push([ROOT + 'admin/index.html' + (h.a ? '' : '#course'), 'chart', h.a ? 'לוח בקרה' : 'סטטיסטיקת הקורס']);
+      if (h.a) rows.push([ROOT + 'admin/media.html', 'media', 'תוצרי הפרקים']);          /* podcast, slides and notebook of each chapter */
       groups.push({ t: 'ניהול הקורס', rows: rows });
     }
     var course = [[ROOT + 'apollo/index.html', 'book', 'חומרי הקורס']];

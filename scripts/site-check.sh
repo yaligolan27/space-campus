@@ -3,7 +3,7 @@
 #
 #   scripts/site-check.sh fast        תחביר, בנייה, מבנה הפרקים ובדיקות הלוגיקה. בלי דפדפן ובלי בסיס נתונים, פחות מדקה.
 #   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, עמוד הנחיתה, המתג בין העיצובים,
-#                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות ולוח הבקרה.
+#                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות, לוח הבקרה ותוצרי הפרקים.
 #   scripts/site-check.sh             שניהם.
 #
 # מה צריך בשביל browser (הכול מקומי, שום דבר לא נוגע בענן):
@@ -127,6 +127,11 @@ browser() {
   fresh_db
   node tools/e2e_dashboard.mjs --shots "$logs/dashboard" > "$logs/dashboard.log" 2>&1 || { cat "$logs/dashboard.log"; exit 1; }
   tail -1 "$logs/dashboard.log"
+
+  step "תוצרי הפרקים: מסך ההעלאה, הנגן והמצגת בפרק, ומי מקבל קובץ"
+  fresh_db
+  node tools/e2e_media.mjs --shots "$logs/media" > "$logs/media.log" 2>&1 || { cat "$logs/media.log"; exit 1; }
+  tail -1 "$logs/media.log"
 
   # האתר נבנה שוב כשכל המבחנים נבדקים בשרת (בלי מפתח תשובות בדף), ואחר כך חוזר למה שבריפו
   step "בדיקה בשרת: מבחן תרגול של נושא, מבחן פרק עם טעינה מחדש באמצע, ומבחן חלק"

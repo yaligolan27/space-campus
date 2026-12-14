@@ -2101,3 +2101,22 @@ a.apx-set:hover{color:var(--star-hot)}
 .mrow[disabled]{cursor:default}
 .mrow[disabled] .ic,.mrow[disabled] .grow{opacity:.6}
 @media (max-width:760px){.xsim{margin-inline:-8px}.xread.x-apollo .xh{font-size:27px}}
+
+/* nlm-media [core]: what an admin uploads for a chapter (podcast with its topics, slides, a link to the notebook) */
+.cm-rows{display:contents}
+.pp-chap{position:absolute;top:15px;inset-inline-start:calc(var(--at) * 100% - 1px);inline-size:2px;block-size:14px;border-radius:2px;background:var(--ink-2);opacity:.55;pointer-events:none}
+.pp-topics{display:grid;gap:8px;padding-block-start:14px;border-block-start:1px solid var(--hair)}
+.pp-topics ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pp-topic{display:flex;align-items:center;gap:12px;inline-size:100%;min-block-size:44px;padding:8px 12px;border-radius:12px;text-align:start;color:var(--ink-2);border-inline-start:3px solid transparent}
+.pp-topic:hover{background:var(--panel-3)}
+.pp-topic .tm{flex:none;min-inline-size:46px;font-size:13.5px;color:var(--ink-3)}
+.pp-topic .grow{flex:1;min-inline-size:0}
+.pp-topic[aria-current="true"]{background:var(--panel-3);color:var(--ink);border-inline-start-color:var(--star);font-weight:600}
+.pp-topic[aria-current="true"] .tm{color:var(--star)}
+.cm-dl{text-align:center;font-size:14.5px;margin-block-start:4px}
+.nbk{padding:20px 22px;display:grid;gap:12px}
+.nbk h3{font-size:17px}
+.nbk ul{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--ink-2);font-size:15.5px}
+.nbk .nbk-q{font-size:15px}
+.nbk .btn{margin-block-start:6px;text-decoration:none;justify-self:start}
+@media (max-width:520px){.nbk{padding:16px}.nbk .btn{inline-size:100%}}

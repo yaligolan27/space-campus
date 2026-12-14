@@ -582,6 +582,7 @@
     { name: 'נוכחות', what: 'סימוני "אני כאן" ואזור הבסיס. בלי מיקומים, רק בפנים או בחוץ', t: ['attendance', 'checkin_attempts', 'geofences'] },
     { name: 'קטלוג הקורסים', what: 'הקורסים, הפרקים, הנושאים, פריטי הזיכרון והמבחנים. נטען מהתוכן שבריפו', t: ['courses', 'course_units', 'course_topics', 'course_atoms', 'course_assessments'] },
     { name: 'למידה', what: 'ההתקדמות שכל לומד שומר בחשבון, והרשומה המשותפת שנגזרת ממנה: הרשמה לקורס, נושאים, מבחנים, חזרות ורצף', t: ['user_state', 'course_enrollments', 'topic_progress', 'assessment_attempts', 'assessment_results', 'memory_items', 'review_sessions', 'study_days', 'review_log', 'streaks', 'streak_pauses'] },
+    { name: 'תוצרי הפרקים', what: 'פודקאסט, מצגת וקישור למחברת של כל פרק. הקבצים עצמם באחסון סגור', t: ['course_media'] },
     { name: 'תקלות ועלויות', what: 'יומן התקלות מהאתר, תקלות בגזירת רשומת הלמידה ומוני השימוש של ריקי', t: ['client_errors', 'learning_errors', 'ai_usage'] }
   ];
   var FN_GROUPS = [['כל משתמש', /^(?!staff_|admin_)/], ['סגל הקורס', /^staff_/], ['מנהלים', /^admin_/]];
@@ -812,6 +813,7 @@
   // m: מה ש-campus.me() החזיר (או נתוני ההדגמה). קובע מה מותר לראות ומאיזה טווח להתחיל.
   function enter(m) {
     state.me = m; state.admin = !!m.is_admin;
+    var toMedia = $('to-media'); if (toMedia) toMedia.hidden = !state.admin || DEMO;     // מסך ההעלאה של תוצרי הפרקים: למנהלים בלבד
     var mine = (m.staff || []).map(function (x) { return x.cohort_id; });
     var saved = lsGet(LS_SCOPE), fromStaff = lsGet(LS_STAFF_COHORT);
     if (state.admin) state.scope = saved || 'all';
