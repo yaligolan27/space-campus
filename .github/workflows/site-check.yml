@@ -1,0 +1,87 @@
+name: בדיקות האתר
+
+# בכל PR שנוגע באתר: בונים אותו מהמקורות ומריצים את כל הבדיקות לפני המיזוג, כי כל מיזוג ל-main מתפרסם מיד.
+# אותה פקודה רצה גם במחשב: scripts/site-check.sh (פירוט: docs/monitoring.md).
+#   fast      תחביר, בנייה, מבנה הפרקים, לוגיקה. פחות מדקה, בכל PR.
+#   browser   דפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, ומול בסיס נתונים מקומי עם אנשים בדויים:
+#             הרשמה, מערכת המפקדים, נוכחות ולוח הבקרה. שום דבר לא נוגע בענן.
+# PR שמשנה רק תוכן של פרקים בודק בדפדפן רק את הפרקים שהשתנו, כדי לא לבזבז דקות ריצה.
+on:
+  pull_request:
+    paths:
+      - "campus/**"
+      - "engine/**"
+      - "admin/**"
+      - "hub/**"
+      - "courses/**"
+      - "server/**"
+      - "api/**"
+      - "tools/**"
+      - "scripts/**"
+      - "supabase/**"
+      - "site/**"
+      - "vercel.json"
+      - ".github/workflows/site-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PLAYWRIGHT_VERSION: "1.63.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: תחביר, בנייה, מבנה הפרקים ולוגיקה
+        run: scripts/site-check.sh fast
+
+      - name: מה השתנה (רק תוכן של פרקים, או גם קוד)
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then echo "chapters=" >> "$GITHUB_OUTPUT"; echo "skip_db=" >> "$GITHUB_OUTPUT"; echo "ריצה ידנית: הכול נבדק"; exit 0; fi
+          changed="$(git diff --name-only "$BASE"...HEAD)"
+          # תוכן בלבד = קבצים בתוך תיקיית פרק, העותק הבנוי שלהם ב-site/, ומסמכים
+          code="$(printf '%s\n' "$changed" | grep -vE '^(courses/apollo/chapters/[^/]+/|site/|docs/|[^/]+\.md$)' || true)"
+          if [ -n "$code" ]; then echo "chapters=" >> "$GITHUB_OUTPUT"; echo "skip_db=" >> "$GITHUB_OUTPUT"; echo "השתנה קוד: הכול נבדק"; exit 0; fi
+          chapters="$(printf '%s\n' "$changed" | sed -nE 's#^courses/apollo/chapters/([^/]+)/.*#\1#p' | sort -u | tr '\n' ' ')"
+          echo "chapters=${chapters:-none}" >> "$GITHUB_OUTPUT"; echo "skip_db=1" >> "$GITHUB_OUTPUT"
+          echo "השתנה רק תוכן. פרקים לבדיקה: ${chapters:-אין}"
+
+      - name: התקנת הדפדפן לבדיקות
+        if: steps.scope.outputs.chapters != 'none'
+        run: |
+          npm install --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+
+      - name: בדיקות בדפדפן
+        if: steps.scope.outputs.chapters != 'none'
+        env:
+          E2E_PG: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+          SITE_CHECK_CHAPTERS: ${{ steps.scope.outputs.chapters }}
+          SITE_CHECK_SKIP_DB: ${{ steps.scope.outputs.skip_db }}
+        run: scripts/site-check.sh browser
