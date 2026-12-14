@@ -14768,6 +14768,9 @@ ${String(text).trim()}`
       }
       card2.querySelector("#wlEnter")?.addEventListener("click", () => v.onEnter("courses"));
       card2.querySelector("#wlAdmin")?.addEventListener("click", () => v.onEnter("admin"));
+      /* apollo-in-campus, new design only ("המסלול", TEMPORARY switch engine/ui.js): the landing page /welcome/ is the way
+         in now, so a person who may enter goes straight to the courses and this gate is only the moment of loading */
+      if (document.documentElement.getAttribute("data-ui") === "new" && card2.querySelector("#wlEnter")) setTimeout(() => { if (view === v) v.onEnter("courses"); }, 0);
       if (v.onPreview) {
         card2.insertAdjacentHTML("beforeend", '<button type="button" class="link small wl-pv">לראות כמו לומד</button>');
         card2.querySelector(".wl-pv").onclick = v.onPreview;
@@ -15356,6 +15359,7 @@ body:has(.companion) main{padding-block-end:84px}
   function goHome() {
     if (!entered) return;
     closeSheet();
+    if (document.documentElement.getAttribute("data-ui") === "new") return show("courses");   /* apollo-in-campus: no gate in the new design */
     entered = false;
     W5 = mountWelcome(WELCOME);
     const r2 = me().role;
