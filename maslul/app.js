@@ -86,6 +86,13 @@
   IC.bell = '<path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15 6 8.5"/><path d="M10.3 20.5a1.9 1.9 0 0 0 3.4 0"/>';
   IC.play = '<path d="M7.5 4.8v14.4L19 12z" fill="currentColor"/>';
   IC.chart = '<path d="M3.5 20.5h17"/><rect x="5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.25" y="6" width="3.5" height="11.5" rx="1"/><rect x="15.5" y="13.5" width="3.5" height="4" rx="1"/>';
+  /* nlm-media: the chapter's podcast, slides and notebook */
+  IC.headphones = '<path d="M3.5 18v-6a8.5 8.5 0 0 1 17 0v6"/><rect x="3" y="13.5" width="5" height="7.5" rx="2"/><rect x="16" y="13.5" width="5" height="7.5" rx="2"/>';
+  IC.slides = '<rect x="2.5" y="3.5" width="19" height="13" rx="2.5"/><path d="M12 16.5v4M8 20.5h8M7 8h6M7 11.5h10"/>';
+  IC.pause = '<rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/>';
+  IC.rw = '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3.5v4.5h4.5"/>';
+  IC.fw = '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3.5v4.5h-4.5"/>';
+  IC.ext = '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>';
   IC.trophy = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>';
   function ic(n, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
@@ -508,7 +515,7 @@
       : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>מבחן התרגול של הפרק<small>נפתח אחרי ' + sp.of + ' השיעורים</small></span></div>';
     var mins = selCh.lessons.reduce(function (a, L) { return a + L.min; }, 0);
     var lessonsCard = '<section class="card" aria-label="' + esc('השיעורים בפרק ' + selCh.num) + '"><div class="card-h"><h2>' + esc('פרק ' + selCh.num + ': ' + selCh.short) + '</h2><small>' + selCh.lessons.length + ' שיעורים, ' + (mins >= 90 ? 'כ-' + Math.round(mins / 6) / 10 + ' שעות' : minText(mins)) + (sp.done ? ' · ' + sp.done + ' נעשו' : '') + '</small></div>' +
-      (selCh.why ? '<p class="why">' + esc(selCh.why) + '</p>' : '') + '<div class="topics">' + lessons + exam + '</div></section>';
+      (selCh.why ? '<p class="why">' + esc(selCh.why) + '</p>' : '') + '<div class="topics">' + lessons + exam + '</div>' + mdBlock(selCh) + '</section>';
     var vpath = chs.map(function (c) {
       var st = stState(c);
       if (st === 'now') return '<div class="vs now"><span class="st-c"><span class="st-halo k-here"></span>' + ic(c.id) + '</span><div class="bub"><span><b>' + esc(c.short) + '</b><small>' + esc(n.L ? 'שיעור ' + n.i + ' מתוך ' + c.lessons.length + ': ' + n.L.n : 'נשאר מבחן התרגול של הפרק') + '</small></span>' +
@@ -681,6 +688,159 @@
     document.body.classList.add('in-player');
     LEAVE = function () { document.body.classList.remove('in-player'); };
     APP.innerHTML = '<div class="player"><header class="ptop"><a class="iconbtn" href="' + close + '" aria-label="סגירה">' + ic('x') + '</a><b class="ptop-t">' + esc(label) + '</b></header><main class="stage solo" id="main">' + body + '</main></div>';
+  }
+
+  /* ---------- nlm-media [core]: what was made for a chapter in NotebookLM ----------
+     A podcast of the whole chapter with its topics, a slide deck, and a link to the chapter's shared notebook at Google.
+     An admin uploads them on /admin/media.html; assets/campus-media.js (window.CampusMedia) reads them for a signed-in,
+     active account and signs a link to each file for a few hours. The chapter of the media is <course>-<NN> (ap01 ->
+     apollo-01). The course screen shows them under the lessons of the chosen chapter ("בקרוב" until something is
+     uploaded); each opens on its own full screen, #/media/<chapter>/<podcast|slides|notebook> (#/sys/media/... in the
+     in-person system). Nothing here belongs to one course. */
+  var MD = { podcast: ['פודקאסט הפרק', 'headphones'], slides: ['מצגת הפרק', 'slides'], notebook: ['המחברת של הפרק', 'chat'] };
+  var MD_POS = 'campus-media-pos';               /* where each chapter podcast stopped, on this browser (not a campus:* key: not synced) */
+  function mdKey(cid) { return { course: C.id, chapter: C.id + '-' + String(cid).replace(/^\D+/, '') }; }
+  function mdHref(cid, kind) { return (SP.sys ? '#/sys/media/' : '#/media/') + cid + '/' + kind; }
+  function mdClock(sec) { sec = Math.max(0, Math.floor(sec || 0)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + p2(m) : m) + ':' + p2(x); }
+  var MDK = {};                                  /* course -> the answer of CampusMedia.list (also when it was {} for a visitor) */
+  function mdLive(cid) {                         /* what was uploaded for this chapter: {} when nothing, null before the first answer */
+    var CM = window.CampusMedia, k = mdKey(cid), all;
+    if (!CM) return {};
+    all = CM.peek(k.course) || MDK[k.course];
+    if (all) return all[k.chapter] || {};
+    if (!MDK['?' + k.course]) {
+      MDK['?' + k.course] = 1;
+      try { CM.list(k.course).then(function (a) { MDK[k.course] = a || {}; mdRefresh(); }, function () { MDK[k.course] = {}; mdRefresh(); }); } catch (e) { return (MDK[k.course] = {}); }
+    }
+    return null;
+  }
+  function mdRefresh() {                         /* the answer arrived after the course screen was drawn */
+    [].forEach.call(document.querySelectorAll('[data-md]'), function (el) { var ch = chapter(el.getAttribute('data-md')); if (ch) el.outerHTML = mdBlock(ch); });
+  }
+  function mdBlock(ch) {                         /* under the lessons of a chapter, in the course screen */
+    var live = mdLive(ch.id), M = live || {}, pod = M.podcast, sl = M.slides, nb = M.notebook, soon = live ? 'בקרוב' : 'רגע…';
+    function row(kind, sub, href, out) {
+      var x = MD[kind], inner = '<span class="md-n">' + ic(x[1]) + '</span><span class="grow">' + esc(kind === 'notebook' ? 'לשאול את המחברת של הפרק' : x[0]) + '<small>' + esc(sub) + '</small></span>';
+      if (!href) return '<div class="md-row lock" data-media="' + kind + '">' + inner + '</div>';
+      return '<a class="md-row" data-media="' + kind + '" href="' + esc(href) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + '>' + inner + (out ? ic('ext', 'md-out') : '') + '</a>';
+    }
+    var nt = pod && pod.topics ? pod.topics.length : 0;
+    var podSub = pod ? [pod.seconds ? mdClock(pod.seconds) : '', nt > 1 ? nt + ' נושאים' : 'כל הפרק בהאזנה אחת'].filter(Boolean).join(' · ') : soon;
+    var slOut = sl && sl.url, slSub = sl ? (slOut ? 'נפתחת באתר אחר' : (sl.pages || []).length + ' שקפים') : soon;
+    return '<div class="md-box" data-md="' + ch.id + '"><div class="md-h"><h3>חומרי הפרק</h3><small>כל הפרק בהאזנה, במצגת ובשאלות חופשיות</small></div><div class="md-list">' +
+      row('podcast', podSub, pod ? mdHref(ch.id, 'podcast') : '') +
+      row('slides', slSub, sl ? (slOut ? sl.url : mdHref(ch.id, 'slides')) : '', !!slOut) +
+      (nb ? row('notebook', 'NotebookLM · נפתחת ב-Google', mdHref(ch.id, 'notebook')) : '') + '</div></div>';
+  }
+  function mdScreen(cid, kind) {
+    var at0 = location.hash, ch = chapter(cid), close = SP.sys ? '#/sys/course' : '#/course/' + C.id;
+    if (!ch || !MD[kind]) { location.replace(close); return; }
+    VIEW.chapter = cid; VIEW.part = partOf(cid);  /* closing returns to this chapter */
+    var stop = null;
+    dropLeave();
+    document.body.classList.add('in-player');
+    LEAVE = function () { document.body.classList.remove('in-player'); if (stop) stop(); };
+    APP.innerHTML = '<div class="player"><header class="ptop"><a class="iconbtn" href="' + close + '" aria-label="סגירה">' + ic('x') + '</a><b class="ptop-t">' + esc('פרק ' + ch.num + ' · ' + MD[kind][0]) + '</b></header>' +
+      '<main class="stage md-stage" id="main"><span class="kick">' + esc(MD[kind][0]) + '</span><h1 tabindex="-1">' + esc(ch.n) + '</h1><div class="md-host"><p class="mut">טוען…</p></div></main></div>';
+    var host = APP.querySelector('.md-host'), CM = window.CampusMedia, k = mdKey(cid);
+    function say(t) { host.innerHTML = '<div class="card md-say"><p>' + esc(t) + '</p><a class="btn ghost sm" href="' + close + '">חזרה למסלול</a></div>'; }
+    if (!CM) { say('התוצרים של הפרק לא נטענו. כדאי לרענן את העמוד.'); return; }
+    CM.list(k.course).then(function (all) {
+      if (location.hash !== at0) return;
+      var d = ((all || {})[k.chapter] || {})[kind];
+      if (!d) { say(kind === 'notebook' ? 'לפרק הזה עוד אין מחברת.' : 'עוד לא הועלה ' + (kind === 'podcast' ? 'פודקאסט' : 'מצגת') + ' לפרק הזה. הוא יופיע כאן ברגע שיעלה.'); return; }
+      if (kind === 'notebook') { mdNotebook(host, d.url); return; }
+      return CM.resolve(kind, d).then(function (r) {
+        if (location.hash !== at0) return;
+        if (kind === 'podcast') stop = mdPodcast(host, r, k.chapter); else if (r.link) { host.innerHTML = '<div class="card md-say"><p>המצגת נמצאת באתר אחר.</p><a class="btn pri" href="' + esc(r.link) + '" target="_blank" rel="noopener">לפתוח את המצגת ' + ic('ext') + '</a></div>'; } else stop = mdSlides(host, r);
+      });
+    }).catch(function (e) { if (location.hash === at0) say((e && e.text) || 'הקובץ לא נטען. אפשר לנסות שוב בעוד רגע.'); });
+  }
+  /* the podcast: play, 15 seconds back and on, speed, and the topics of the chapter as marks on the track and a list that
+     jumps to each; the topic playing now has the sun ("where you are now"). It resumes where it stopped. */
+  function mdPodcast(host, r, key) {
+    var T = (r.topics || []).slice().sort(function (a, b) { return a.t - b.t; }), dur = r.seconds || 0, pos = ls(MD_POS) || {};
+    host.innerHTML = '<section class="card md-pod">' +
+      '<audio preload="metadata" src="' + esc(r.file) + '"></audio>' +
+      '<div class="md-track"><input type="range" class="md-seek" min="0" max="' + (dur || 1) + '" step="1" value="0" aria-label="מיקום בפודקאסט">' +
+      '<span class="md-marks" aria-hidden="true">' + (dur ? T.slice(1).map(function (t) { return '<i style="inset-inline-start:' + (t.t / dur * 100).toFixed(2) + '%"></i>'; }).join('') : '') + '</span></div>' +
+      '<div class="md-times num"><span data-cur>0:00</span><span data-dur>' + (dur ? mdClock(dur) : '') + '</span></div>' +
+      '<div class="md-ctl"><button type="button" class="iconbtn md-skip" data-skip="-15" aria-label="15 שניות אחורה">' + ic('fw') + '<b class="num">15</b></button>' +
+      '<button type="button" class="md-play" data-play aria-label="להשמיע">' + ic('play') + '</button>' +
+      '<button type="button" class="iconbtn md-skip" data-skip="15" aria-label="15 שניות קדימה">' + ic('rw') + '<b class="num">15</b></button></div>' +
+      '<div class="seg md-speed" role="group" aria-label="מהירות">' + [1, 1.25, 1.5, 2].map(function (v) { return '<button type="button" data-rate="' + v + '" aria-pressed="' + (v === 1) + '"><span dir="ltr">' + v + '×</span></button>'; }).join('') + '</div>' +
+      (T.length ? '<h2 class="md-sub">הנושאים בפודקאסט</h2><ol class="md-topics">' + T.map(function (t, i) { return '<li><button type="button" class="md-topic" data-at="' + t.t + '" data-i="' + i + '"><span class="num">' + mdClock(t.t) + '</span><span class="grow">' + esc(t.n) + '</span></button></li>'; }).join('') + '</ol>' : '') +
+      '</section>';
+    var A = host.querySelector('audio'), seek = host.querySelector('.md-seek'), cur = host.querySelector('[data-cur]'), dl = host.querySelector('[data-dur]'), play = host.querySelector('[data-play]'), dragging = false, saved = 0;
+    var start = +pos[key] || 0;
+    function topicAt(t) { var k = -1; for (var i = 0; i < T.length; i++) if (T[i].t <= t + 0.5) k = i; return k; }
+    function paint() {
+      var t = A.currentTime || 0, k = topicAt(t);
+      if (!dragging) { seek.value = Math.round(t); seek.style.setProperty('--p', (dur ? Math.min(t / dur, 1) * 100 : 0).toFixed(2) + '%'); }
+      cur.textContent = mdClock(t);
+      [].forEach.call(host.querySelectorAll('.md-topic'), function (b, i) { if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      play.innerHTML = ic(A.paused ? 'play' : 'pause'); play.setAttribute('aria-label', A.paused ? 'להשמיע' : 'לעצור');
+      if (Math.abs(t - saved) >= 5 || A.paused) { saved = t; var p = ls(MD_POS) || {}; p[key] = Math.floor(t); put(MD_POS, p); }
+    }
+    A.addEventListener('loadedmetadata', function () {
+      if (isFinite(A.duration) && A.duration > 0) { dur = A.duration; seek.max = Math.floor(dur); dl.textContent = mdClock(dur); }
+      if (start > 5 && start < dur - 5) A.currentTime = start;
+      paint();
+    });
+    ['timeupdate', 'play', 'pause', 'ended'].forEach(function (ev) { A.addEventListener(ev, paint); });
+    seek.addEventListener('input', function () { dragging = true; cur.textContent = mdClock(+seek.value); seek.style.setProperty('--p', (+seek.value / (+seek.max || 1) * 100).toFixed(2) + '%'); });
+    seek.addEventListener('change', function () { dragging = false; A.currentTime = +seek.value; paint(); });
+    host.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-play')) { if (A.paused) A.play().catch(function () {}); else A.pause(); }
+      else if (b.hasAttribute('data-skip')) { A.currentTime = Math.min(Math.max((A.currentTime || 0) + +b.getAttribute('data-skip'), 0), dur || 1e9); }
+      else if (b.hasAttribute('data-rate')) { A.playbackRate = +b.getAttribute('data-rate'); [].forEach.call(host.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
+      else if (b.hasAttribute('data-at')) { A.currentTime = +b.getAttribute('data-at'); if (A.paused) A.play().catch(function () {}); }
+      paint();
+    });
+    return function () { try { A.pause(); } catch (e) {} };
+  }
+  /* the slide deck: one slide at a time, with arrows, the keyboard and a swipe; the thumbnails below; the PDF to download */
+  function mdSlides(host, r) {
+    var P = r.pages || [], i = 0, n = P.length, x0 = null;
+    host.innerHTML = '<section class="md-deck"><figure class="md-slide"><img alt="" decoding="async"></figure>' +
+      '<div class="md-nav"><button type="button" class="iconbtn" data-go="-1" aria-label="השקף הקודם">' + ic('chev', 'flip') + '</button><span class="num md-at" aria-live="polite"></span><button type="button" class="iconbtn" data-go="1" aria-label="השקף הבא">' + ic('chev') + '</button></div>' +
+      (n > 1 ? '<div class="md-thumbs" role="group" aria-label="כל השקפים">' + P.map(function (u, k) { return '<button type="button" data-k="' + k + '" aria-label="שקף ' + (k + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div>' : '') +
+      (r.pdf ? '<p class="md-dl"><a class="link" href="' + esc(r.pdf) + '" target="_blank" rel="noopener">להורדת המצגת כקובץ PDF</a></p>' : '') + '</section>';
+    var img = host.querySelector('.md-slide img'), at = host.querySelector('.md-at');
+    function show(k) {
+      i = Math.min(Math.max(k, 0), n - 1);
+      img.src = P[i]; img.alt = 'שקף ' + (i + 1) + ' מתוך ' + n; at.textContent = (i + 1) + ' / ' + n;
+      host.querySelector('[data-go="-1"]').disabled = i === 0; host.querySelector('[data-go="1"]').disabled = i === n - 1;
+      [].forEach.call(host.querySelectorAll('[data-k]'), function (b, k2) { if (k2 === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      if (P[i + 1]) { var pre = new Image(); pre.src = P[i + 1]; }
+    }
+    host.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-go')) show(i + +b.getAttribute('data-go')); else if (b.hasAttribute('data-k')) show(+b.getAttribute('data-k'));
+    });
+    function onKey(e) {                          /* right to left: the next slide is on the left */
+      if (e.target.closest && e.target.closest('input, textarea')) return;
+      if (e.key === 'ArrowLeft') { show(i + 1); e.preventDefault(); } else if (e.key === 'ArrowRight') { show(i - 1); e.preventDefault(); }
+    }
+    var fig = host.querySelector('.md-slide');
+    fig.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    fig.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(i + (dx > 0 ? 1 : -1)); });
+    document.addEventListener('keydown', onKey);
+    show(0);
+    return function () { document.removeEventListener('keydown', onKey); };
+  }
+  /* the notebook lives at Google, outside the campus: before the link, where it leads, which account it needs, and where
+     the questions go (the same care as with Riki: nothing personal or classified is typed there) */
+  function mdNotebook(host, url) {
+    host.innerHTML = '<p class="lead md-lead">מחברת של NotebookLM שמכירה את החומר של הפרק הזה. אפשר לשאול אותה שאלות חופשיות, ולראות בה את מפת המושגים של הפרק.</p>' +
+      '<section class="card nbk"><h2 class="md-sub">לפני שפותחים</h2><ul class="nbk-l">' +
+      '<li>הקישור נפתח באתר של Google, מחוץ לקמפוס.</li><li>כדי להיכנס צריך חשבון Google אישי.</li>' +
+      '<li>כל שאלה שנכתבת שם נשלחת ל-Google ונשמרת בחשבון Google שממנו נכנסים. היא לא נשמרת אצלנו.</li>' +
+      '<li class="nbk-no"><b>לא כותבים שם שום דבר אישי, מבצעי או מסווג.</b></li></ul>' +
+      '<h2 class="md-sub">איך להפיק ממנה הכי הרבה</h2><p class="mut">המחברת עונה רק מתוך החומר של הפרק. היא מועילה אחרי שלמדתם, כדי להעמיק ולבדוק את עצמכם, ולא במקום ללמוד. שאלות שעובדות טוב:</p>' +
+      '<ul class="nbk-q"><li>למה זה כך, ולא אחרת?</li><li>מה היה קורה אילו אחד הנתונים היה משתנה?</li><li>מה ההבדל בין שני מושגים שקל לבלבל ביניהם?</li><li>תנו לי שאלה על הפרק, ובדקו את התשובה שלי.</li></ul>' +
+      '<a class="btn pri md-open" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">לפתוח את המחברת ב-Google ' + ic('ext') + '</a></section>';
   }
 
   /* ---------- the content of a lesson, from the campus pack ---------- */
@@ -3048,6 +3208,7 @@
     if (sys && !member()) { SP = DIG; sysGate(); }
     else if ((m = /^#\/(?:sys\/)?lesson\/(ap\d\d)\/(L\d+)(?:\/s(\d+))?$/.exec(h))) lesson(m[1], m[2], m[3] ? +m[3] : null);
     else if ((m = /^#\/(?:sys\/)?exam\/(ap\d\d)$/.exec(h))) exam(m[1]);
+    else if ((m = /^#\/(?:sys\/)?media\/(ap\d\d)\/(podcast|slides|notebook)$/.exec(h))) mdScreen(m[1], m[2]);   /* nlm-media */
     else if (h === '#/sys/course') course();
     else if (h === '#/sys/schedule') scheduleScreen();
     else if (h === '#/sys/checkin') checkinScreen();
