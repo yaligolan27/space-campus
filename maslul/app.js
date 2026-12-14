@@ -86,6 +86,9 @@
   IC.bell = '<path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15 6 8.5"/><path d="M10.3 20.5a1.9 1.9 0 0 0 3.4 0"/>';
   IC.play = '<path d="M7.5 4.8v14.4L19 12z" fill="currentColor"/>';
   IC.chart = '<path d="M3.5 20.5h17"/><rect x="5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.25" y="6" width="3.5" height="11.5" rx="1"/><rect x="15.5" y="13.5" width="3.5" height="4" rx="1"/>';
+  IC.cmd = '<path d="M12 3.5l7 3v5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9v-5z"/><path d="M9 12l2 2 4-4"/>';
+  IC.req = '<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>';
+  IC.key = '<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 20 3.5M16.5 7l3 3M14 9.5l2 2"/>';
   /* nlm-media: the chapter's podcast, slides and notebook */
   IC.headphones = '<path d="M3.5 18v-6a8.5 8.5 0 0 1 17 0v6"/><rect x="3" y="13.5" width="5" height="7.5" rx="2"/><rect x="16" y="13.5" width="5" height="7.5" rx="2"/>';
   IC.slides = '<rect x="2.5" y="3.5" width="19" height="13" rx="2.5"/><path d="M12 16.5v4M8 20.5h8M7 8h6M7 11.5h10"/>';
@@ -98,7 +101,14 @@
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
   }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function ls(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function ls(k) {
+    if (PEEK) {                                  /* a commander looks at a trainee's record: read from it, never from this browser */
+      var v = Object.prototype.hasOwnProperty.call(PEEK.state, k) ? PEEK.state[k] : null;
+      try { return typeof v === 'string' ? JSON.parse(v) : v == null ? null : JSON.parse(JSON.stringify(v)); } catch (e) { return null; }
+    }
+    try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; }
+  }
+  var PEEK = null;
   function minText(m) { m = Math.max(1, Math.round(m)); return m === 1 ? 'דקה' : m + ' דקות'; }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   var LOGOS = '<span class="logos"><img src="../assets/img/space-directorate.png" alt="מנהלת החלל"><img src="../assets/img/iaf.png" alt="חיל האוויר"><img class="only-d" src="../assets/img/unit-9900.png" alt="יחידה 9900"></span>';
@@ -146,7 +156,7 @@
      What only this design needs (the step to resume, the attempts, the last raw result) is in campus:course:apollo:maslul.
      [Apollo adaptation] the keys and the ids of the in-person system of Apollo. */
   var SK = 'campus:course:apollo:';
-  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function put(k, v) { if (PEEK) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function sysId(cid) { return 'apollo-' + cid.slice(2); }                   /* ap01 -> apollo-01 */
   function sysDay() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY) + (+ls(SK + 'dayOffset') || 0); }
   function numKey(n) { return dayKey(n * DAY + 12 * 36e5); }               /* a day number of the chapter pages -> YYYY-MM-DD */
@@ -356,7 +366,7 @@
     [].forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === t)); });
     var tb = document.getElementById('themeBtn'); if (tb) tb.innerHTML = ic(t === 'light' ? 'moon' : 'sun');
   }
-  function themeBtn() { return '<button class="iconbtn only-d" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה">' + ic(R.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>'; }
+  function themeBtn() { return '<button class="iconbtn nav-flip" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה">' + ic(R.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>'; }   /* the narrow side bar */
   function themeSeg() {
     return '<div class="seg" role="group" aria-label="מצב תצוגה"><button type="button" data-theme-set="light" aria-pressed="' + (R.getAttribute('data-theme') === 'light') + '">' + ic('sun') + 'בהיר</button><button type="button" data-theme-set="dark" aria-pressed="' + (R.getAttribute('data-theme') !== 'light') + '">' + ic('moon') + 'כהה</button></div>';
   }
@@ -378,6 +388,55 @@
     system: '<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#0B4F58"/><g fill="#FFFFFF" opacity=".55"><circle cx="24" cy="18" r="1.1"/><circle cx="260" cy="30" r="1"/><circle cx="40" cy="110" r="1.2"/></g><circle cx="140" cy="64" r="16" fill="#5E8BFF"/><circle cx="140" cy="64" r="16" fill="none" stroke="#BFD4FF" stroke-width="2"/><ellipse cx="140" cy="64" rx="44" ry="20" fill="none" stroke="#7BE6D9" stroke-width="2"/><ellipse cx="140" cy="64" rx="84" ry="36" fill="none" stroke="#FFD978" stroke-width="2" stroke-dasharray="3 6"/><ellipse cx="140" cy="64" rx="126" ry="52" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".5"/><circle cx="184" cy="64" r="5" fill="#7BE6D9"/><circle cx="68" cy="45" r="5" fill="#FFD978"/><circle cx="246" cy="92" r="5" fill="#FFFFFF"/></svg>'
   };
   /* ---------- pieces shared by the screens ---------- */
+  /* The main navigation of a wide screen: one side bar, the same on every screen of the space. The user (12-14, 21:54 and
+     21:56 IL): the options stand at the side as in the previous system, never a row that jumps to the top, and the bar joins
+     the groups of the previous system (learning, the course, managing the course) with the rows of the new screens. The
+     phone keeps the tab bar at the bottom. markNav() marks the row of the screen that is open, after every change of address
+     (the commanders' system and the dashboard route their own screens and are not drawn again). */
+  function sideNav(pr) {
+    var h = hint() || {}, g = [], due = pr && pr.k === 'due', st = SYS_LINKS.staff;
+    if (SP.sys) {
+      g.push(['לימוד', [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'],
+        [SYS.practice, 'flame', 'תרגול יומי', '', due ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : ''],
+        [SYS_LINKS.riki, 'chat', 'מלמדים את ריקי'], [SYS_LINKS.me, 'user', 'האזור האישי']]]);
+      g.push(['מהלך הקורס', [[SYS_LINKS.schedule, 'calendar', 'לוח הזמנים']].concat(h.t || h.k ? [[SYS_LINKS.checkin, 'pin', 'נוכחות']] : [])]);
+      if (h.s) {
+        var rows = [[st + '/today', 'cmd', 'מערכת המפקדים', st]];
+        if (h.a || h.l) rows.push([st + '/requests', 'req', 'בקשות הצטרפות'], [st + '/team', 'key', h.a ? 'סגל והרשאות' : 'סגל המחזור']);
+        if (h.a) rows.push([st + '/users', 'users', 'משתמשים']);
+        rows.push(h.a ? [SYS_LINKS.admin, 'chart', 'לוח בקרה'] : [SYS_LINKS.admin + '/course', 'chart', 'סטטיסטיקת הקורס', SYS_LINKS.admin]);
+        g.push(['ניהול הקורס', rows]);
+      }
+    } else {
+      g.push(['לימוד', [['#/', 'home', 'הבית'], ['#/course/' + C.id, 'path', C.name],
+        ['#/practice', 'flame', 'חזרה יומית', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '']]]);
+      g.push(['קורסים פרונטליים', [member() ? ['#/sys', 'users', 'מערכת אפולו'] : ['#/in-person', 'users', 'קורסים פרונטליים']]]);
+    }
+    var here = location.hash === VIEW_HASH ? st : location.hash || '#/', best = null, top = 0;
+    g.forEach(function (x) { x[1].forEach(function (r) { var k = navScore(here, r[0], r[3]); if (k > top) { top = k; best = r; } }); });
+    var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : ['../account/index.html', 'user', h.n && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי'];
+    return '<nav class="side only-d" id="sideNav" aria-label="ניווט ראשי">' +
+      (SP.sys ? '<a class="brand" href="#/sys">' + LOGOS + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>'
+        : '<a class="brand" href="#/">' + LOGOS + '<b>קמפוס חלל</b><small>הקורסים הדיגיטליים</small></a>') +
+      g.map(function (x) {
+        return '<div class="nav-g" role="group" aria-label="' + esc(x[0]) + '"><span class="nav-t">' + esc(x[0]) + '</span>' + x[1].map(function (r) {
+          return '<a class="nav-i' + (r === best ? ' on" aria-current="page' : '') + '" href="' + r[0] + '"' + (r[3] ? ' data-m="' + r[3] + '"' : '') + ' title="' + esc(r[2]) + '">' + ic(r[1]) + '<span>' + esc(r[2]) + '</span>' + (r[4] || '') + '</a>';
+        }).join('') + '</div>';
+      }).join('') +
+      '<span class="grow"></span>' + themeSeg() + themeBtn() +
+      '<a class="nav-i" href="' + foot[0] + '" title="' + esc(foot[2]) + '">' + ic(foot[1]) + '<span>' + esc(foot[2]) + '</span></a></nav>';
+  }
+  function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : h === m || h.indexOf(m + '/') === 0 ? m.length : 0; }
+  function markNav() {
+    var nav = document.getElementById('sideNav'); if (!nav) return;
+    var h = location.hash === VIEW_HASH ? SYS_LINKS.staff : location.hash || '#/', best = null, top = 0;
+    [].forEach.call(nav.querySelectorAll('.nav-i'), function (a) {
+      var k = navScore(h, a.getAttribute('href'), a.getAttribute('data-m'));
+      if (k > top) { top = k; best = a; }
+      a.classList.remove('on'); a.removeAttribute('aria-current');
+    });
+    if (best) { best.classList.add('on'); best.setAttribute('aria-current', 'page'); }
+  }
   function tabbar(on, pr) {
     var hn = hint() || {}, cmd = SP.sys && hn.s && !hn.t;   /* the course staff: the commanders' system is their daily tool, in place of the practice */
     var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], cmd ? [SYS_LINKS.staff, 'users', 'מפקדים'] : [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
@@ -388,11 +447,9 @@
       return '<a class="tab' + (me ? ' on' : '') + '" href="' + x[0] + '"' + (me ? ' aria-current="page"' : '') + '>' + ic(x[1]) + x[2] + badge + '</a>';
     }).join('') + '</nav>';
   }
-  function cbar(on, s) {
-    var pills = [['#/', 'הבית'], ['#/course/' + C.id, C.name], ['#/practice', 'חזרה יומית']];
-    return '<header class="cbar"><a class="cbrand" href="#/">' + LOGOS + '<b>קמפוס חלל</b></a>' +
-      '<nav class="pills only-d" aria-label="ניווט ראשי">' + pills.map(function (p) { return '<a class="pill' + (p[0] === on ? ' on' : '') + '" href="' + p[0] + '"' + (p[0] === on ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>' +
-      '<span class="grow"></span>' + streakPill(s) + themeBtn() + avatar() + '</header>';
+  function cbar(on, s, pr) {                     /* the top of a screen of the campus: on a wide screen the side bar holds the navigation */
+    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/">' + LOGOS + '<b>קמפוס חלל</b></a>' +
+      '<span class="grow"></span>' + streakPill(s) + avatar() + '</header>';
   }
   /* the daily practice, where it waits: the first thing on the home screen (the hook of the streak) */
   function hook(s, pr, where) {
@@ -524,21 +581,7 @@
     }).join('');
     var ptabs = C.parts.map(function (p, i) { return '<button type="button" data-part="' + i + '" class="' + (i === pi ? 'on' : '') + '" aria-pressed="' + (i === pi) + '">' + esc(p.short) + '</button>'; }).join('');
     var dn = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
-    var nav = SP.sys
-      ? '<nav class="side only-d" aria-label="ניווט ראשי"><a class="brand" href="#/sys">' + LOGOS + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>' +
-        '<a class="nav-i" href="#/sys">' + ic('home') + '<span>הבית</span></a>' +
-        '<a class="nav-i on" href="#/sys/course" aria-current="page">' + ic('path') + '<span>המסלול</span></a>' +
-        '<a class="nav-i" href="' + SYS_LINKS.schedule + '">' + ic('calendar') + '<span>לוח הזמנים</span></a>' +
-        '<a class="nav-i" href="' + SYS_LINKS.checkin + '">' + ic('pin') + '<span>נוכחות</span></a>' +
-        '<a class="nav-i" href="' + SYS.practice + '">' + ic('flame') + '<span>תרגול יומי</span>' + (pr.k === 'due' ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '') + '</a>' +
-        '<a class="nav-i" href="' + SYS_LINKS.me + '">' + ic('user') + '<span>האזור האישי</span></a>' +
-        '<span class="grow"></span>' + themeSeg() +
-        '<a class="nav-i" href="#/">' + ic('grid') + '<span>קמפוס חלל</span></a></nav>'
-      : '<nav class="side only-d" aria-label="ניווט ראשי"><a class="brand" href="#/">' + LOGOS + '<b>' + esc(C.name) + '</b><small>' + esc(C.add) + ' · קורס דיגיטלי</small></a>' +
-        '<a class="nav-i on" href="#/course/' + C.id + '" aria-current="page">' + ic('path') + '<span>המסלול</span></a>' +
-        '<a class="nav-i" href="#/practice">' + ic('flame') + '<span>חזרה יומית</span>' + (pr.k === 'due' ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '') + '</a>' +
-        '<span class="grow"></span>' + themeSeg() +
-        '<a class="nav-i" href="#/">' + ic('home') + '<span>קמפוס חלל</span></a></nav>';
+    var nav = sideNav(pr);
     var wk = week(s), sn = streak(s);
     var rail = '<aside class="col-side only-d" aria-label="הרצף והחזרה">' + hook(s, pr, 'rail') +
       '<section class="card"><div class="card-h"><h2>הרצף שלך</h2><small>' + (SP.sys ? 'יום עם מפגש תרגול מלא נספר. שישי ושבת לא שוברים אותו' : 'יום עם שיעור או חזרה נספר') + '</small></div>' +
@@ -557,6 +600,7 @@
       '<div class="only-m"><div class="ptabs" role="group" aria-label="חלקי הקורס">' + ptabs + '</div>' +
       '<div class="phead"><b>' + esc(P.n.replace(' · ', ': ')) + '</b><small>' + dn + ' מתוך ' + P.ids.length + '</small></div><div class="vpath">' + vpath + '</div></div>' +
       '<div class="mlessons">' + lessonsCard + '</div>' +
+      (SP.sys ? '<section class="card" id="pxCard" hidden aria-label="' + esc('מבחן התרגול של ' + P.n) + '"><div class="card-h"><h2>' + esc('מבחן התרגול של ' + P.short) + '</h2><small>על כל הפרקים של החלק</small></div><div class="topics" id="pxRow"></div></section>' : '') +
       '</div>' + rail + '</div></main></div>' + tabbar(SP.sys ? '#/sys/course' : '#/course/' + C.id, pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-part],[data-ch]');
@@ -566,6 +610,7 @@
       var y = window.scrollY; course(); window.scrollTo(0, y);
       if (b.hasAttribute('data-ch') && window.innerWidth <= 760) { var m = document.querySelector('.mlessons'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     };
+    partExamRow(pi);
   }
 
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
@@ -1041,6 +1086,73 @@
     }).catch(function () { shell(close, 'מבחן תרגול', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); });
   }
 
+  /* ---------- the practice exam of a part of the course (#/sys/exam/part/pN) ----------
+     As the page of the previous system (tools/build.py build_part_exam, campus/exam.js): questions drawn from the exams of the
+     part's chapters, opened once every chapter of the part is passed; the result in campus:apollo-pN:exam and :hist, the same
+     keys the personal area and the commanders' system read. One question on a screen, with the answer right after it, as the
+     exam of a chapter. [Apollo adaptation] */
+  function partExam(pid) {
+    var close = SYS.course;
+    shell(close, 'מבחן תרגול מסכם', '<p class="mut">טוען את המבחן…</p>');
+    meData().then(function (d) {
+      var p = (d.parts || []).filter(function (x) { return x.x && x.x.id === 'apollo-' + pid; })[0];
+      if (!p) throw new Error('no part');
+      return Promise.all(p.ids.map(function (id) { return pack(id).then(function (pk) { return { id: id, pk: pk }; }, function () { return null; }); })).then(function (got) {
+        var pools = got.filter(Boolean).map(function (g) {
+          var q = (g.pk.test || []).filter(function (q) { return q.type === 'mcq' || q.type === 'num'; });
+          return shuffled(q.length).map(function (i) { q[i].ch = g.id; return q[i]; });
+        }).filter(function (q) { return q.length; });
+        var want = p.x.n || 20, pool = [];
+        for (var r = 0; pool.length < want && pools.some(function (q) { return q.length > r; }); r++) pools.forEach(function (q) { if (q[r] && pool.length < want) pool.push(q[r]); });
+        if (!pool.length) throw new Error('no exam');
+        pool = shuffled(pool.length).map(function (i) { return pool[i]; });
+        var qs = [], steps = [], pass = p.x.pass || 0.7, title = p.x.t || 'מבחן תרגול מסכם';
+        steps.push({ kind: 'open', next: 'מתחילים', render: function (host) {
+          host.innerHTML = '<div class="idea"><span class="kick">' + esc(p.t) + '</span><h1>' + esc(title) + '</h1><p class="lead">' + pool.length + ' שאלות מכל הפרקים של החלק. עוברים מ-' + Math.round(pass * 100) + '. התוצאה נשמרת באזור האישי.</p>' +
+            '<div class="plan"><b>לפני שמתחילים</b><ul><li>שאלה אחת בכל מסך, ואחרי כל תשובה רואים מה נכון ולמה.</li><li>אין הגבלת זמן. בערך ' + minText(pool.length * 1.2) + '.</li><li>יציאה באמצע לא שומרת תוצאה.</li></ul></div></div>';
+          return {};
+        } });
+        pool.forEach(function (fq, k) {
+          steps.push({ kind: 'quiz', next: k === pool.length - 1 ? 'לתוצאה' : 'לשאלה הבאה', render: function (host) {
+            var q = qs[k] = Question(fq);
+            host.innerHTML = '<div class="quizq"><span class="kick">' + esc('שאלה ' + (k + 1) + ' מתוך ' + pool.length + ' · פרק ' + (chapter(fq.ch) || {}).num) + '</span>' + q.html() + '</div>';
+            return { q: q };
+          } });
+        });
+        player({ close: close, label: 'ההתקדמות במבחן', steps: steps, at: 0, done: function (mins) {
+          var right = 0, by = {};
+          pool.forEach(function (fq, k) { var c = sysId(fq.ch), b = by[c] || (by[c] = [0, 0]); b[1]++; if (qs[k] && qs[k].ok) { b[0]++; right++; } });
+          var x = right / pool.length, ok = x >= pass - 1e-9, key = 'campus:' + p.x.id + ':', prev = ls(key + 'exam') || {}, d0 = sysDay();
+          put(key + 'exam', { score: x, day: d0, best: Math.max(x, +prev.best || 0), passed: ok || !!prev.passed });
+          var hs = ls(key + 'hist') || {}; hs.exam = (hs.exam || []).concat([{ d: d0, s: x, c: by }]).slice(-12); put(key + 'hist', hs);
+          change(function (s) { addMinutes(s, mins); addEvidence(s, { topic: p.ids[0], kind: 'exam', text: title, ok: ok }); });
+          var weak = p.ids.filter(function (id) { var b = by[sysId(id)]; return b && b[0] / b[1] < pass; });
+          shell(close, title, '<div class="done-s"><span class="done-ic ' + (ok ? 'ok' : 'sun') + '">' + ic(ok ? 'trophy' : 'repeat') + '</span><h1>' + (ok ? 'עברת את מבחן התרגול המסכם' : 'עוד לא הפעם') + '</h1>' +
+            '<p class="score num">' + right + ' מתוך ' + pool.length + '</p>' +
+            '<p>' + (weak.length ? 'כדאי לחזור על ' + weak.map(function (id) { var c = chapter(id); return 'פרק ' + c.num + ' (' + c.short + ')'; }).join(', ') + '.' : 'כל הפרקים של החלק עברו את הרף.') + '</p>' +
+            '<p class="mut small">לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.</p>' +
+            '<div class="done-a"><a class="btn ok" href="' + close + '">חזרה למסלול</a><a class="link" href="' + SYS.exam + 'part/' + pid + '" data-again>לנסות שוב</a></div></div>');
+          var again = document.querySelector('[data-again]'); if (again) again.addEventListener('click', function (e) { e.preventDefault(); route(true); });
+        } });
+      });
+    }).catch(function () { shell(close, 'מבחן תרגול מסכם', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); });
+  }
+  /* the part exam on the path: open once every chapter of the part is passed, as on the course page of the previous system */
+  function partExamRow(pi) {
+    var el = document.getElementById('pxRow'); if (!el || !SP.sys) return;
+    meData().then(function (d) {
+      var p = (d.parts || [])[pi], P = C.parts[pi];
+      if (!p || !p.x || !el.isConnected) return;
+      var s = state(), passed = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, open = passed === P.ids.length;
+      var res = ls('campus:' + p.x.id + ':exam'), pid = p.x.id.replace(/^apollo-/, '');
+      var sm = res ? (res.passed ? 'עברת · ' : '') + 'התוצאה הטובה: ' + Math.round(100 * (+res.best || +res.score || 0)) : open ? (p.x.n || 20) + ' שאלות מכל הפרקים של החלק · עוברים מ-70' : 'נפתח אחרי מבחני התרגול של ' + P.ids.length + ' הפרקים (' + passed + ' עברו)';
+      el.innerHTML = open || res
+        ? '<a class="tp exam' + (res && res.passed ? ' done' : ' now') + '" href="' + SYS.exam + 'part/' + pid + '"><span class="tp-n">' + ic(res && res.passed ? 'check' : 'trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></a>'
+        : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></div>';
+      var card = document.getElementById('pxCard'); if (card) card.hidden = false;
+    }, function () {});
+  }
+
   /* ---------- the daily practice of the campus: one practice for all the digital courses ---------- */
   function cards() {
     if (!CARDS) CARDS = fetch('data/' + C.id + '-cards.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
@@ -1113,13 +1225,9 @@
     return '<span class="tile-n" style="background:var(--' + tone + 's);color:var(--' + tone + 'i)">' + ic(icn) + '</span><span class="grow">' +
       (k ? '<small class="k">' + esc(k) + '</small>' : '') + '<b>' + esc(t) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>';
   }
-  function sbar(on, s) {
-    var pills = [['#/sys', 'הבית'], ['#/sys/course', 'המסלול'], [SYS_LINKS.schedule, 'לוח הזמנים'], [SYS_LINKS.checkin, 'נוכחות'], [SYS.practice, 'תרגול יומי']];
-    if ((hint() || {}).s) pills.push([SYS_LINKS.staff, 'מפקדים']);
-    if ((hint() || {}).a) pills.push([SYS_LINKS.admin, 'לוח בקרה']);
-    return '<header class="cbar"><a class="cbrand" href="#/sys">' + LOGOS + '<b>אפולו</b><small class="only-d">מחזור י״ח · קורס פרונטלי</small></a>' +
-      '<nav class="pills only-d" aria-label="ניווט ראשי">' + pills.map(function (p) { return '<a class="pill' + (p[0] === on ? ' on' : '') + '" href="' + p[0] + '"' + (p[0] === on ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>' +
-      '<span class="grow"></span>' + streakPill(s) + themeBtn() + avatar() + '</header>';
+  function sbar(on, s, pr) {                     /* the same for a screen of the in-person system */
+    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + LOGOS + '<b>אפולו</b></a>' +
+      '<span class="grow"></span>' + streakPill(s) + avatar() + '</header>';
   }
   /* the schedule: now (and what follows it today), else the next session */
   function calTile(b) {
@@ -1209,7 +1317,7 @@
   var SC = { b: null, ev: [], at: 0, off: false, err: '', need: '', why: '', sample: false, ver: '', diff: null, seenKey: '', wk: '', day: '', open: '', busy: false, timer: 0, email: '', news: '', jump: '' };
   var SETUP = { setup_incomplete: 1, backend_schema_hidden: 1, auth_backend_unreachable: 1 };
   var NARROW = window.matchMedia('(max-width:760px)');
-  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode, a full disk */ } }
+  function lsSet(k, v) { if (PEEK) return; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode, a full disk */ } }
 
   /* Israel wall time, on day keys "YYYY-MM-DD" (dayOf above gives the key of a moment) */
   var JP = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -2320,7 +2428,7 @@
       var res = p.x ? ls('campus:' + p.x.id + ':exam') : null, h = p.x ? (((ls('campus:' + p.x.id + ':hist') || {}).exam) || []) : [];
       var list = M.chs.filter(function (c) { return p.ids.indexOf(c.ch.id) >= 0; });
       M.parts.push({ p: p, res: res, list: list, passed: list.filter(function (c) { return c.passed; }).length });
-      if (res) M.exams.push({ kind: 'part', t: p.x.t, where: p.t, best: res.best != null ? +res.best : +res.score || 0, n: Math.max(h.length, 1), pass: p.x.pass, passed: !!res.passed, href: '../apollo/' + p.x.href, hist: h });
+      if (res) M.exams.push({ kind: 'part', t: p.x.t, where: p.t, best: res.best != null ? +res.best : +res.score || 0, n: Math.max(h.length, 1), pass: p.x.pass, passed: !!res.passed, href: SYS.exam + 'part/' + p.x.id.replace(/^apollo-/, ''), hist: h });
     });
     var all = Object.keys(M.atoms).map(function (a) { return M.atoms[a]; });
     M.nAtoms = all.length; M.on = all.filter(function (z) { return z.st; });
@@ -2607,24 +2715,47 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
-  function meShell(body) {
+  function meShell(body, view) {
     var s = state(), pr = practice(s), h = hint() || {};
-    APP.innerHTML = sbar(SYS_LINKS.me, s) + '<main class="wrap me" id="main"><div class="hello"><h1>האזור האישי</h1><p>' + esc((h.n ? h.n + ', ' : '') + 'ההתקדמות שלך באפולו, מחזור י״ח, והפרטים שלך.') + '</p></div>' + body + '</main>' + tabbar(SYS_LINKS.me, pr);
+    var head = view
+      ? '<div class="hello"><h1>' + esc('ההתקדמות של ' + (view.name || 'החניך')) + '</h1><p>' + esc('צפייה בלבד, מהחשבון של החניך' + (view.at ? '. עודכן ' + whenAgo(view.at) : '') + '.') + '</p></div>' +
+        '<div class="peek" role="note">' + ic('cmd') + '<span class="grow">' + esc('זו ההתקדמות של ' + (view.name || 'החניך') + ' כפי שנשמרה בחשבון שלו. שום דבר כאן לא משתנה.') + '</span><a class="btn ghost sm" href="' + esc(view.back) + '">חזרה למערכת המפקדים</a></div>'
+      : '<div class="hello"><h1>האזור האישי</h1><p>' + esc((h.n ? h.n + ', ' : '') + 'ההתקדמות שלך באפולו, מחזור י״ח, והפרטים שלך.') + '</p></div>';
+    APP.innerHTML = sbar(SYS_LINKS.me, s) + '<main class="wrap me" id="main">' + head + body + '</main>' + tabbar(view ? SYS_LINKS.staff : SYS_LINKS.me, pr);
   }
-  function meScreen() {
-    meShell('<p class="mut">טוען את ההתקדמות…</p>');
+  function whenAgo(at) { var t = Date.parse(at); return isFinite(t) ? whenOf(t) : ''; }
+  /* the trainee's progress, opened by a commander from the commanders' system (#/sys/me/view): the same screen, read from the
+     record the commanders' system fetched (sessionStorage campus-view, as the page /apollo/me/?view=1 of the previous system) */
+  var VIEW_HASH = '#/sys/me/view';
+  function peekOf() {
+    try { var v = JSON.parse(sessionStorage.getItem('campus-view') || 'null'); if (v && v.state && typeof v.state === 'object') return { name: String(v.name || ''), state: v.state, at: v.at || '', back: /^#\/sys\/staff/.test(v.back || '') || /\/maslul\/#\/sys\/staff/.test(v.back || '') ? v.back : SYS_LINKS.staff + '/trainees' }; } catch (e) {}
+    return null;
+  }
+  function meScreen(peek) {
+    var view = peek ? peekOf() : null;
+    if (peek && !view) { location.replace(SYS_LINKS.staff + '/trainees'); return; }
+    meShell('<p class="mut">טוען את ההתקדמות…</p>', view);
     var at = location.hash;
     Promise.all([meData(), rvIndex()]).then(function () {
       if (location.hash !== at) return;
-      rvSync(srs());
-      var M = meModel();
-      meShell('<div class="cols"><div class="col-main">' + meHero(M) + meStats(M) + meUnderstanding(M) + meResults(M) + meAch(M) + '</div>' +
-        '<div class="col-side">' + meGapsCard(M) + meMemory(M) + meWeek(M) + meCard('me-det', 'הפרטים שלי', null, '<div id="meAcct">' + meAcct() + '</div>') + meHow() +
-        '<p class="me-foot">ההתקדמות נשמרת בחשבון שלך ועוברת איתך בין מכשירים. מפקדי הקורס רואים את ההתקדמות ואת התוצאות.</p>' +
-        '<button class="btn ghost sm" type="button" data-me="save">לשמור עותק של ההתקדמות</button></div></div>');
+      var body;
+      PEEK = view ? { state: view.state } : null;
+      try {
+        rvSync(srs());
+        var M = meModel();
+        body = '<div class="cols"><div class="col-main">' + meHero(M) + meStats(M) + meUnderstanding(M) + meResults(M) + meAch(M) + '</div>' +
+          '<div class="col-side">' + meGapsCard(M) + meMemory(M) + meWeek(M) + (view ? '' : meCard('me-det', 'הפרטים שלי', null, '<div id="meAcct">' + meAcct() + '</div>')) + meHow() +
+          (view ? '' : '<p class="me-foot">ההתקדמות נשמרת בחשבון שלך ועוברת איתך בין מכשירים. מפקדי הקורס רואים את ההתקדמות ואת התוצאות.</p>' +
+          '<button class="btn ghost sm" type="button" data-me="save">לשמור עותק של ההתקדמות</button>') + '</div></div>';
+      } finally { PEEK = null; }
+      meShell(body, view);
       [].forEach.call(APP.querySelectorAll('details.me-ch'), function (d) {
         d.addEventListener('toggle', function () { if (d.open) ME.open[d.getAttribute('data-ch')] = 1; else delete ME.open[d.getAttribute('data-ch')]; });
       });
+      if (view) {                                /* the trainee's links (a lesson, a practice) are theirs: a commander stays on this screen */
+        [].forEach.call(APP.querySelectorAll('#main a[href^="#/sys/"]'), function (a) { if (a.closest('.peek')) return; a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.classList.add('off'); });
+        return;
+      }
       APP.onclick = function (e) {
         var b = e.target.closest && e.target.closest('[data-me]'); if (!b) return;
         var w = b.getAttribute('data-me');
@@ -2635,8 +2766,8 @@
       loadAcct(false);
     }).catch(function () {
       if (location.hash !== at) return;
-      meShell('<div class="empty"><h2>ההתקדמות לא נטענה</h2><p>הנתונים של הקורס לא הגיעו. כדאי לנסות שוב בעוד רגע.</p><button class="btn pri" type="button" data-me="retry">לנסות שוב</button></div>');
-      APP.onclick = function (e) { if (e.target.closest && e.target.closest('[data-me="retry"]')) meScreen(); };
+      meShell('<div class="empty"><h2>ההתקדמות לא נטענה</h2><p>הנתונים של הקורס לא הגיעו. כדאי לנסות שוב בעוד רגע.</p><button class="btn pri" type="button" data-me="retry">לנסות שוב</button></div>', view);
+      APP.onclick = function (e) { if (e.target.closest && e.target.closest('[data-me="retry"]')) meScreen(peek); };
     });
   }
 
@@ -3140,7 +3271,7 @@
     if (window.StaffSystem) return Promise.resolve();
     if (STF.p) return STF.p;
     window.STAFF_CFG = window.STAFF_CFG || {};
-    window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../'; window.STAFF_CFG.dash = SYS_LINKS.admin;
+    window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../'; window.STAFF_CFG.dash = SYS_LINKS.admin; window.STAFF_CFG.view = VIEW_HASH;
     if (!document.querySelector('link[data-stf]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'staff.css'; l.setAttribute('data-stf', ''); document.head.appendChild(l); }
     STF.p = new Promise(function (ok, no) {
       var sc = document.createElement('script'); sc.src = 'commanders.js';
@@ -3215,7 +3346,9 @@
     else if (h === '#/sys/practice') practiceSys();
     else if (h === '#/sys/practice/go') practiceRun(null);
     else if ((m = /^#\/sys\/practice\/ch\/(apollo-\d\d)$/.exec(h))) practiceRun(m[1]);
-    else if (h === '#/sys/me') meScreen();
+    else if (h === '#/sys/me') meScreen(false);
+    else if (h === VIEW_HASH) meScreen(true);
+    else if ((m = /^#\/sys\/exam\/part\/(p\d)$/.exec(h))) partExam(m[1]);
     else if (h === '#/sys/riki') rkScreen(null, null);
     else if ((m = /^#\/sys\/riki\/(apollo-\d\d)\/(t\d+)$/.exec(h))) rkScreen(m[1], m[2]);
     else if (h === SYS_LINKS.staff || h.indexOf(SYS_LINKS.staff + '/') === 0) staffScreen();
@@ -3225,6 +3358,7 @@
     else if (h === '#/in-person') inPerson();
     else if (h === '#/course/' + C.id) course();
     else campus();
+    markNav();
     APP.removeAttribute('aria-busy');
   }
   var lastHash = null;

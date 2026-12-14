@@ -55,7 +55,7 @@ fast() {
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
 
-  step "העיצוב החדש (זמני, לצד הנוכחי): שום כלל שלו לא חל כשהמתג כבוי"
+  step "שכבת העיצוב החדש (עמוד החשבון): כל כלל שלה חל רק על עמוד בעיצוב החדש, והעמודים הקודמים נשארים כמו שהם"
   python3 tools/maslul_recolor.py --check
 }
 
@@ -102,8 +102,8 @@ browser() {
   node tools/e2e_landing.mjs --shots "$logs/landing" > "$logs/landing.log" 2>&1 || { cat "$logs/landing.log"; exit 1; }
   tail -1 "$logs/landing.log"
 
-  step "המתג הזמני בין העיצוב הנוכחי לחדש: מי רואה אותו, שהעיצוב הנוכחי לא זז, ושהחדש עובד בכל עמוד"
-  node tools/e2e_ui_switch.mjs --shots "$logs/ui" > "$logs/ui.log" 2>&1 || { cat "$logs/ui.log"; exit 1; }
+  step "אתר אחד: הכתובת הראשית בעיצוב החדש, הגרסה הקודמת בכתובת משלה, בלי מתג ובלי מעבר ביניהן"
+  node tools/e2e_one_site.mjs --shots "$logs/ui" > "$logs/ui.log" 2>&1 || { cat "$logs/ui.log"; exit 1; }
   tail -1 "$logs/ui.log"
 
   step "הקמפוס החדש (המסלול): קורסים דיגיטליים בלבד, שיעור צעד אחר צעד, מבחן תרגול, חזרה יומית אחת לקמפוס"

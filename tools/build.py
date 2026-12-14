@@ -160,8 +160,8 @@ def fill(page: str, parts: dict) -> str:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
         parts["CSS"] = parts["CSS"] + "\n" + read(ENGINE / "light.css") + "\n" + read(ENGINE / "mobile.css")
-        # TEMPORARY, while the two designs are compared on the live site: the new design ("המסלול") is a layer that applies
-        # only under <html data-ui="new"> (engine/ui.js is the switch), so it comes last and a page without it is untouched
+        # the new design ("המסלול") as a layer of these pages: it applies only under <html data-ui="new">, which only a page of
+        # the site itself sets in its own markup (the account page); the pages of the previous version stay exactly as they were
         parts["CSS"] += "\n" + read(ENGINE / "maslul-tokens.css") + "\n" + read(ENGINE / "maslul-recolor.css") + "\n" + read(ENGINE / "maslul.css")
         # keyboard and screen-reader users: the first Tab stop jumps over the navigation to the page's content.
         # Focus is moved by script and the address does not change, because several pages route by the hash.
@@ -170,7 +170,7 @@ def fill(page: str, parts: dict) -> str:
         if m and 'class="skip-link"' not in page:
             parts["CSS"] += "\n" + SKIP_CSS
             page = re.sub(r"^(<body\b[^>]*>)$", lambda b: b.group(1) + "\n" + SKIP_LINK.replace("ID", m.group(1)), page, count=1, flags=re.M)
-        # in <head>, before the page paints: which design (temporary switch), the theme, then the feel of an app on a phone (springs, sheets, page changes)
+        # in <head>, before the page paints: clearing what the old design switch left (engine/ui.js), the theme, then the feel of an app on a phone
         head = ("<script>\n" + read(ENGINE / "ui.js") + "</script>\n<script>\n" + read(ENGINE / "theme.js") + "</script>\n<script>\n"
                 + read(ENGINE / "feel.js") + "</script>\n")
         if "NAV" in parts:                                         # a page of the system's navigation: who sees which row, before the first paint
@@ -630,14 +630,17 @@ def publish_account_scripts():
     (SITE / "assets" / "campus-media.js").write_text(read(CAMPUS / "media.js"), encoding="utf-8")
 
 
-def app_page(template: str, out: Path, root: str, scripts: list, data: dict, extra_css: list = (), nav: str = None):
-    """Account, attendance and the commanders' system: one template + campus/app.css + campus/app.js + the page's own script."""
+def app_page(template: str, out: Path, root: str, scripts: list, data: dict, extra_css: list = (), nav: str = None, new_look: bool = False):
+    """Account, attendance and the commanders' system: one template + campus/app.css + campus/app.js + the page's own script.
+    new_look: a page of the site in its one design ("המסלול"): <html data-ui="new"> turns on that layer of the styles."""
     css = "\n".join(read(p) for p in [ENGINE / "tokens.css", ENGINE / "campus.css", CAMPUS / "site.css", CAMPUS / "app.css", *extra_css])
     js = "\n".join(read(CAMPUS / f) for f in ["app.js", *scripts])
     parts = {"ROOT": root, "CSS": css, "DATA": js_json(dict(data, root=root)), "JS": js}
     if nav:
         parts["NAV"] = nav                                         # a page of the system's navigation (side_nav)
     page = fill(read(CAMPUS / template), parts)
+    if new_look:
+        page = page.replace('<html lang="he" dir="rtl"', '<html lang="he" dir="rtl" data-ui="new"', 1)
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
 
@@ -645,7 +648,7 @@ def app_page(template: str, out: Path, root: str, scripts: list, data: dict, ext
 def build_account_pages(cdatas: dict):
     """The campus account (/account/), the trainee's attendance page (/apollo-system/checkin/) and the commanders'
     system (/apollo-system/staff/). They talk to the database functions in supabase/migrations (campus.me, register, staff_* ...)."""
-    app_page("account.html", SITE / "account", "../", ["account.js"], {})
+    app_page("account.html", SITE / "account", "../", ["account.js"], {}, new_look=True)   # the way into the site: its one design
     app_page("checkin.html", SITE / "apollo-system" / "checkin", "../../", ["checkin.js"], {}, nav="checkin")
     cd = cdatas.get("apollo") or {}
     exams = {c["id"]: f"פרק {c['n']} · {c['title']}" for c in cd.get("chapters", [])}

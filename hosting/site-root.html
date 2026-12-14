@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- The address of the site (/): the campus, in the site's one design ("המסלול", /maslul/). A visitor never sees this
+     page: the server's door (server/gate.mjs) sends a visitor to sign in first. ?to=sys opens the in-person Apollo system
+     (the course's own address, apollo-course-il.vercel.app, comes here with it, see vercel.json). The previous version of
+     the campus has its own entrance: /old/. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>קמפוס חלל</title>
+<script>
+(function () {
+  var h = location.hash || '';
+  if (/[?&]to=sys(&|$)/.test(location.search) && !/^#\/sys(\/|$)/.test(h)) h = '#/sys';
+  location.replace('maslul/' + h);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=maslul/"></noscript>
+</head>
+<body style="background:#0A0F26"></body>
+</html>

@@ -1,23 +1,8 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <base href="hub/">
-<!-- TEMPORARY: the old / new design ("המסלול") switch, engine/ui.js, copied here by tools/build_web.sh with
-     engine/maslul-tokens.css. It keeps ?ui=new from the landing page's sign-in. The new design is maslul.css, a layer
-     that applies only under <html data-ui="new">, so without it the campus is exactly its current design.
-     In the new design the campus has day and night too: the same choice as the rest of the site (campus:theme). -->
-<script src="ui.js"></script>
-<script>
-(function () {
-  var r = document.documentElement, t = null;
-  if (r.getAttribute('data-ui') !== 'new') return;
-  // The new design is a new learning experience with its own screens ("המסלול", /maslul/), not this page recoloured.
-  // campus-ui-hub (this tab only) keeps this page in its new colours instead, for the checks of its own layer.
-  try { if (!sessionStorage.getItem('campus-ui-hub')) { location.replace(location.pathname.replace(/[^\/]*$/, '') + 'maslul/'); return; } } catch (e) {}
-  try { t = localStorage.getItem('campus:theme'); } catch (e) {}
-  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  r.setAttribute('data-theme', t);
-})();
-</script>
+<!-- The previous version of the campus, kept at its own entrance (/old/) since the site moved to its one new design
+     ("המסלול", 2026-12-14). Its pages open only each other; nothing here sends to the new screens. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>קמפוס חלל</title>
 <meta name="theme-color" content="#0b1022">
