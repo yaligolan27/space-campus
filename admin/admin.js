@@ -24,7 +24,7 @@
   var C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)', err: 'var(--err)' };   // CSS variables, so charts follow light / dark mode
   var TITLES = { overview: 'סקירה', course: 'קורס', health: 'תקינות', backend: 'מבנה הבאקאנד' };
   var LIVE_MS = 10 * 1000;               // מסך המבנה במצב חי: כל כמה זמן שואלים שוב את בסיס הנתונים
-  var REPO = 'yaligolan27/space-campus'; // הריפו. הוא פרטי, אז רשימות השינויים ממנו מגיעות רק כשהוא עונה; עדכוני המבנה מגיעים מהבנייה (repo.json)
+  var REPO = 'yaligolan27/space-campus'; // הריפו: ממנו יודעים מה בתהליך בנייה ומה נבנה לאחרונה. עדכוני המבנה מגיעים מהבנייה (repo.json), כך שהם עובדים גם אם GitHub לא עונה
   var REPO_URL = 'https://github.com/' + REPO;
   var SITE = '../';                                        // הלוח יושב ב-/admin/, רמה אחת מתחת לשורש האתר
   var STAFF = SITE + 'apollo-system/staff/index.html';     // מערכת המפקדים
@@ -574,10 +574,10 @@
   ];
   var FN_GROUPS = [['כל משתמש', /^(?!staff_|admin_)/], ['סגל הקורס', /^staff_/], ['מנהלים', /^admin_/]];
   function gh(path) { return fetch('https://api.github.com/repos/' + REPO + path, { headers: { accept: 'application/vnd.github+json' } }).then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }); }
-  // מה שהאתר החי נבנה ממנו: עדכוני המבנה (קובצי המיגרציה) והקומיט. נכתב בבנייה (tools/build_web.sh), כי הריפו פרטי.
+  // מה שהאתר החי נבנה ממנו: עדכוני המבנה (קובצי המיגרציה) והקומיט. נכתב בבנייה (tools/build_web.sh), אז לא תלוי ב-GitHub.
   function fetchBuilt() { return fetch('repo.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('repo.json ' + r.status); return r.json(); }); }
   // מה קורה בריפו: נשמר לחמש דקות, כי GitHub מגביל את מספר הפניות בלי התחברות. "עדכון עכשיו" שואל שוב.
-  // ריפו פרטי לא עונה לפנייה בלי התחברות: אז רשימות השינויים הן קישור ל-GitHub, ועדכוני המבנה שמחכים להתקנה עדיין נספרים.
+  // כש-GitHub לא עונה (מגבלת פניות, או אם הריפו יהיה פרטי): רשימות השינויים הן קישור ל-GitHub, ועדכוני המבנה שמחכים להתקנה עדיין נספרים.
   function fetchRepo(force) {
     if (DEMO) return Promise.resolve(state.demo.repo);
     var K = 'campus-dash-repo', c = null;
@@ -666,8 +666,8 @@
             }).concat(R.open.map(function (p) {
               return h('tr', null, h('td', null, h('span', { class: 'chip' }, p.draft ? 'טיוטה' : 'בבדיקה'), ' ', h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title)), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
             }))) : null,
-              // ריפו פרטי: GitHub לא מספר על שינויים פתוחים למי שלא מחובר אליו, אז קישור לרשימה עצמה
-              R.github === false ? h('p', { class: 'foot-note' }, 'השינויים הפתוחים בקוד נמצאים ב-GitHub (הריפו פרטי): ', h('a', { href: REPO_URL + '/pulls', target: '_blank', rel: 'noopener' }, 'לרשימה ↗')) : null]
+              // GitHub לא ענה: קישור לרשימה עצמה
+              R.github === false ? h('p', { class: 'foot-note' }, 'GitHub לא ענה עכשיו. השינויים הפתוחים בקוד: ', h('a', { href: REPO_URL + '/pulls', target: '_blank', rel: 'noopener' }, 'לרשימה ↗')) : null]
             : empty('אין כרגע שינוי פתוח. כל מה שנבנה כבר באתר החי.')),
         card('נבנה לאחרונה', 'השינויים האחרונים שעלו לאתר החי.',
           R.merged.length ? table(null, R.merged.map(function (p) {

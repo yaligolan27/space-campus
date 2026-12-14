@@ -30,7 +30,7 @@ python3 tools/build_hub_apollo.py --out dist/hub --quiet
 cp -R admin dist/admin
 cp engine/theme.js dist/admin/theme.js   # light / dark switch, shared with the learner site
 # What this build holds, for the dashboard's backend screen: the structure updates (migration file names) and the
-# commit it was built from. The repository is private, so the dashboard cannot read them from GitHub.
+# commit it was built from, so the dashboard does not depend on GitHub answering (rate limits, or a private repo later).
 python3 - <<'PY'
 import datetime, json, os, re, subprocess
 names = sorted(f[:-4] for f in os.listdir('supabase/migrations') if re.match(r'^\d{14}_.*\.sql$', f))

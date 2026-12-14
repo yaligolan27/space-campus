@@ -46,8 +46,8 @@ async function open(browser, o = {}) {
     const r = await route.fetch(), built = await r.json();
     await route.fulfill({ response: r, body: JSON.stringify(Object.assign(built, { migrations: built.migrations.concat('20991231000000_campus_future_thing') })) });
   });
-  // GitHub is never asked for real: a made-up answer (one open change, one merged). githubDown = a private repo answering
-  // a visitor (404), like the real one.
+  // GitHub is never asked for real: a made-up answer (one open change, one merged). githubDown = GitHub not answering
+  // (404, as a private repo would answer a visitor).
   await context.route('https://api.github.com/**', async (route) => {
     const u = new URL(route.request().url()); ghCalls.push(u.pathname + u.search);
     const pr = (n, title, merged) => ({ number: n, title, draft: !merged, html_url: 'https://github.com/yaligolan27/space-campus/pull/' + n, updated_at: new Date(Date.now() - 3600e3).toISOString(), merged_at: merged ? new Date(Date.now() - 7200e3).toISOString() : null });
@@ -322,9 +322,9 @@ try {
   await fits(pbp, 'backend, 390');
   const vp = await view(pbp), kpp = await pbp.locator('.card.kpi').allInnerTexts();
   ok(/חשבונות והרשאות/.test(vp), 'backend: without GitHub the built part still shows');
-  ok(/בתהליך בנייה\s*1/.test(kpp[3] || '') && /מחכה להתקנה\s*campus_future_thing/.test(vp), 'backend, private repo: a structure update not installed yet still counts (from the build): ' + (kpp[3] || '').replace(/\s+/g, ' '));
-  ok(/השינויים הפתוחים בקוד נמצאים ב-GitHub/.test(vp) && await pbp.locator('a[href$="/space-campus/pulls"]').count() === 1, 'backend, private repo: open changes = a link to GitHub');
-  ok(/האתר החי נבנה/.test(vp) && !/אין נתונים מ-GitHub/.test(vp), 'backend, private repo: "built lately" says when the live site was built');
+  ok(/בתהליך בנייה\s*1/.test(kpp[3] || '') && /מחכה להתקנה\s*campus_future_thing/.test(vp), 'backend, GitHub not answering: a structure update not installed yet still counts (from the build): ' + (kpp[3] || '').replace(/\s+/g, ' '));
+  ok(/GitHub לא ענה עכשיו/.test(vp) && await pbp.locator('a[href$="/space-campus/pulls"]').count() === 1, 'backend, GitHub not answering: open changes = a link to GitHub');
+  ok(/האתר החי נבנה/.test(vp) && !/אין נתונים מ-GitHub/.test(vp), 'backend, GitHub not answering: "built lately" says when the live site was built');
   await shot(pbp, 'dash-10-backend-phone');
   await Bp.context.close();
   const Bl = await open(browser, { name: 'lead backend', session: S.lead }), pbl = Bl.page;
