@@ -13,7 +13,7 @@
    Run:  node tools/e2e_grading.mjs --db postgresql://postgres:postgres@localhost:5432/campus_e2e [--shots <dir>]
    Every name in this file is made up. */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -59,8 +59,14 @@ const leak = await page.evaluate(() => {
   const D = window.Campus && JSON.parse(document.getElementById('chapter-data').textContent), Q = D.questions, bad = [];
   const ids = [].concat(...Object.values(D.quizzes).map((z) => z.questions), D.exam.pool);
   ids.forEach((id) => { const s = JSON.stringify(Q[id]); if (/"correct"|"why"|"explanation"|"answer"|"tolerance"/.test(s)) bad.push(id); });
-  return { n: ids.length, bad: bad.length, grading: D.meta.grading };
+  const first = {};
+  ids.forEach((id) => { if (Q[id].type === 'mcq') first[id] = Q[id].options[0].text; });
+  return { n: ids.length, bad: bad.length, grading: D.meta.grading, first };
 });
+const SRC = JSON.parse(readFileSync(new URL('../courses/apollo/chapters/01-orbital-mechanics/chapter.json', import.meta.url), 'utf8')).questions;
+const firstIsRight = Object.entries(leak.first).filter(([id, t]) => ((SRC[id].options || []).find((o) => o.correct) || {}).text === t).length;
+ok(firstIsRight < Object.keys(leak.first).length * 0.5,
+   `סדר האפשרויות בדף לא מסגיר את הנכונה: היא ראשונה ב-${firstIsRight} מתוך ${Object.keys(leak.first).length} שאלות`);
 ok(leak.n > 50 && leak.bad === 0, `אף אחת מ-${leak.n} שאלות המבחנים בדף לא מגלה את התשובה (${leak.bad} מגלות)`);
 ok(leak.grading && leak.grading.topic_quiz === 'server' && leak.grading.unit_exam === 'server', 'הדף יודע שהמבחנים שלו נבדקים בשרת');
 
@@ -122,8 +128,9 @@ const er = sql(`select score || '|' || right_count || '|' || total from campus.a
 ok(+er[2] === 20 && (await exam.locator('.score').innerText()).includes('תוצאה: ' + Math.round(+er[0] * 100)), `התוצאה בדף היא של השרת (${er[1]} מתוך 20)`);
 const rows = await exam.locator('table.breakdown tr').count();
 ok(rows >= 4, 'פירוט לפי נושא');
-const review = await exam.evaluate((n) => Array.from(n.querySelectorAll('.q .q-fb')).filter((f) => /התשובה:/.test(f.textContent)).length);
-ok(review === 20 - +er[1], `לכל שאלה שלא נענתה נכון: התשובה הנכונה וההסבר, מהשרת (${review})`);
+const review = await exam.evaluate((n) => Array.from(n.querySelectorAll('.q .q-fb')).map((f) => f.textContent));
+ok(review.length === 20 - +er[1] && review.every((t) => t.trim().length > 20 && !/התשובה:/.test(t)),
+   `לכל שאלה שלא נענתה נכון: ההסבר מהשרת, בלי התשובה הנכונה, כמו היום (${review.length})`);
 await exam.screenshot({ path: `${SHOTS}/4-exam-result.png` });
 
 console.log('מבחן תרגול מסכם של חלק ב');
@@ -138,6 +145,9 @@ await until(() => !!document.querySelector('#exam .score'), null, 10000);
 const pr = sql(`select score || '|' || graded_by from campus.assessment_attempts where user_id = '${uid}' and assessment_id = 'apollo-p2' and status = 'submitted'`).split('|');
 ok(pr[1] === 'server' && (await page.locator('#exam .score').innerText()).includes('תוצאה: ' + Math.round(+pr[0] * 100)), 'מבחן החלק נבדק בשרת, והדף מראה את התוצאה שלו');
 ok(await page.locator('#exam table.breakdown tr').count() === 3, 'פירוט לפי פרק');
+const partWrong = +sql(`select total - right_count from campus.assessment_attempts where user_id = '${uid}' and assessment_id = 'apollo-p2' and status = 'submitted'`);
+const partReview = await page.evaluate(() => Array.from(document.querySelectorAll('#exam .q .q-fb')).filter((f) => /התשובה:/.test(f.textContent)).length);
+ok(partWrong > 0 && partReview === partWrong, `מבחן חלק: לכל שאלה שלא נענתה נכון גם התשובה הנכונה (${partReview} מתוך ${partWrong})`);
 const partKey = await page.evaluate(() => JSON.parse(localStorage.getItem('campus:apollo-p2:exam')));
 ok(partKey && Math.abs(partKey.score - +pr[0]) < 1e-6, 'המפתח בדפדפן נכתב מהתוצאה של השרת');
 await page.screenshot({ path: `${SHOTS}/5-part-exam-result.png`, fullPage: false });

@@ -14,6 +14,9 @@ it is about 1.5 MB and changes with every reworded explanation.
   python3 tools/build_items.py            print a summary (items per course, pool and type)
   python3 tools/build_items.py --json     print the payload (one JSON object: {"courses": [...]})
   python3 tools/build_items.py --sql      print the SQL that loads it (what db-deploy.sh runs)
+  python3 tools/build_items.py --sql --parts 10 --out DIR
+                                          the same SQL in 10 files of about 150 KB, each loading part of the questions
+                                          ("partial"), for a channel that limits the size of one statement
 
 Only question ids, keys and feedback go in, never the prompt or the option texts: the page still shows those.
 """
@@ -39,6 +42,7 @@ def forms_of(q: dict) -> list:
         f.update(v)
         if q["type"] == "mcq":
             opts = f.get("options") or []
+            opts = [opts[i] for i in build.option_order(opts, bool(q.get("keepOrder")))]   # the order the page ships them in
             out.append({"n": len(opts),
                         "correct": [i for i, o in enumerate(opts) if o.get("correct")],
                         "why": [o.get("why") or "" for o in opts],
@@ -85,6 +89,17 @@ def payload() -> dict:
     return {"courses": [course_items(p.parent.name) for p in sorted((ROOT / "courses").glob("*/course.json"))]}
 
 
+def parts(p: dict, n: int) -> list:
+    """The payload cut into n loads of whole questions. Each is marked partial, so it does not retire the others."""
+    out = []
+    for c in p["courses"]:
+        items = c["items"]
+        size = -(-len(items) // n)
+        for i in range(0, len(items), size):
+            out.append({"partial": True, "courses": [{"course": c["course"], "items": items[i:i + size]}]})
+    return out
+
+
 def sql(p: dict) -> str:
     body = json.dumps(p, ensure_ascii=False, separators=(",", ":"))
     tag = "items_" + secrets.token_hex(6)
@@ -98,9 +113,17 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--sql", action="store_true")
+    ap.add_argument("--parts", type=int, default=0)
+    ap.add_argument("--out")
     a = ap.parse_args()
     p = payload()
-    if a.json:
+    if a.sql and a.parts and a.out:
+        out = Path(a.out)
+        out.mkdir(parents=True, exist_ok=True)
+        for i, part in enumerate(parts(p, a.parts), 1):
+            (out / f"items-{i:02d}.sql").write_text(sql(part), encoding="utf-8")
+        print(f"{len(list(out.glob('items-*.sql')))} files in {out}")
+    elif a.json:
         print(json.dumps(p, ensure_ascii=False))
     elif a.sql:
         sys.stdout.write(sql(p))

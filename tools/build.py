@@ -10,6 +10,7 @@
 Everything is plain files with relative links: the site opens from disk (file://), from any static host, and on a closed network.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -224,13 +225,26 @@ def grading_of(course: dict) -> dict:
     return {k: "server" if g.get(k, g.get("default")) == "server" else "client" for k in GRADING_KINDS}
 
 
-def strip_keys(q: dict) -> dict:
+def option_order(opts: list, keep: bool = False) -> list:
+    """The order a server-graded page ships a question's options in, as indexes into the file's order.
+    In the files the right option is almost always written first. The page shuffles on screen, but its source would still
+    show the file's order, so the options go out sorted by a hash of their text instead: the same every build, and
+    unrelated to which one is right. tools/build_items.py keys the server's answer by this same order."""
+    if keep:
+        return list(range(len(opts)))
+    return sorted(range(len(opts)), key=lambda i: (hashlib.sha256(("opt\0" + str(opts[i].get("text", ""))).encode()).hexdigest(), i))
+
+
+def strip_keys(q: dict, keep: bool = None) -> dict:
     """A question as a server-graded page ships it: prompt, options and unit stay, every hint of the answer goes."""
+    keep = bool(q.get("keepOrder")) if keep is None else keep
     out = {k: v for k, v in q.items() if k not in ("answer", "tolerance", "explanation")}
     if "options" in out:
-        out["options"] = [{k: v for k, v in o.items() if k not in ("correct", "why", "misconception")} for o in out["options"]]
+        opts = out["options"]
+        out["options"] = [{k: v for k, v in opts[i].items() if k not in ("correct", "why", "misconception")}
+                          for i in option_order(opts, keep)]
     if "variants" in out:
-        out["variants"] = [strip_keys(v) for v in out["variants"]]
+        out["variants"] = [strip_keys(v, keep) for v in out["variants"]]
     out["srv"] = 1
     return out
 

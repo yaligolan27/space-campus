@@ -13,13 +13,20 @@
 -- כשסוג מבחן בקורס עובר ל-'server', השרת מפסיק לקבל ממפתחות הסנכרון של הדפדפן (campus:<פרק>:exam, quiz:<נושא>, hist)
 -- תוצאה, ציון טוב ביותר או מעבר של אותו סוג. הם ממשיכים להסתנכרן כמו היום, ומסכי הסגל שקוראים אותם לא נשברים.
 --
--- מפתח התשובות (campus_private.items) לא נמצא במיגרציה: tools/build_items.py בונה אותו מקובצי הפרקים,
+-- מפתח התשובות (campus_keys.items) לא נמצא במיגרציה: tools/build_items.py בונה אותו מקובצי הפרקים,
 -- ו-scripts/db-deploy.sh טוען אותו אחרי המיגרציות דרך campus_private.items_apply().
+-- הוא בסכמה משלו (campus_keys) ולא ב-campus_private, בכוונה: הוא נגזר כולו מהריפו ונטען מחדש בכל פריסה,
+-- ולכן לא נכנס לעותק הגיבוי היומי (campus_private.backup_tables() מעתיק את campus, campus_private ו-campus_meta),
+-- שנועד לנתונים שאין להם מקור אחר. כל עותק שלו היה תופס כ-1.5MB מתקרת ה-100MB של הגיבויים.
 
 -- ===============================================================
 -- 1. מפתח התשובות. פרטי לגמרי: אף דפדפן לא קורא אותו, רק הפונקציות שבודקות.
 -- ===============================================================
-create table campus_private.items (
+create schema if not exists campus_keys;
+revoke all on schema campus_keys from public, anon, authenticated;
+comment on schema campus_keys is 'מפתח התשובות של הבדיקה בשרת. נגזר מהריפו, נטען בכל פריסה, לא נכנס לגיבוי.';
+
+create table campus_keys.items (
   item_id       text not null check (char_length(item_id) between 3 and 160),   -- '<יחידה>/<שאלה>'
   rev           text not null check (char_length(rev) between 4 and 64),         -- גיבוב של המפתח, משתנה כשהשאלה משתנה
   course_id     text not null references campus.courses (course_id),
@@ -35,10 +42,10 @@ create table campus_private.items (
   primary key (item_id, rev)
 );
 -- גרסה פעילה אחת לכל שאלה. גרסאות ישנות נשארות, כי ניסיון שכבר התחיל נבדק לפי הגרסה שהוגשה לו.
-create unique index items_current_idx on campus_private.items (item_id) where retired_at is null;
-create index items_pick_idx on campus_private.items (course_id, pool, assessment_id) where retired_at is null;
-create index items_unit_idx on campus_private.items (unit_id) where retired_at is null and pool = 'exam';
-comment on table campus_private.items is 'מפתח התשובות של מבחני התרגול ומבחני הפרקים. forms: הגרסאות של השאלה (0 = השאלה, 1.. = הווריאנטים). mcq: {n, correct[], why[], exp}. numeric: {answer, tol, unit, exp}.';
+create unique index items_current_idx on campus_keys.items (item_id) where retired_at is null;
+create index items_pick_idx on campus_keys.items (course_id, pool, assessment_id) where retired_at is null;
+create index items_unit_idx on campus_keys.items (unit_id) where retired_at is null and pool = 'exam';
+comment on table campus_keys.items is 'מפתח התשובות של מבחני התרגול ומבחני הפרקים. forms: הגרסאות של השאלה (0 = השאלה, 1.. = הווריאנטים). mcq: {n, correct[], why[], exp}. numeric: {answer, tol, unit, exp}.';
 
 -- מה הוגש בכל ניסיון שנבדק בשרת: השאלות, הגרסה של כל אחת, והתשובות (טיוטה במבחן, תשובה ראשונה במבחן תרגול)
 create table campus_private.attempt_serve (
@@ -50,27 +57,35 @@ create table campus_private.attempt_serve (
 );
 comment on table campus_private.attempt_serve is 'פרטי ההגשה של ניסיון שנבדק בשרת. רק פונקציות הבדיקה כותבות וקוראות.';
 
-alter table campus_private.items enable row level security;
+alter table campus_keys.items enable row level security;
 alter table campus_private.attempt_serve enable row level security;
-revoke all on campus_private.items, campus_private.attempt_serve from public, anon, authenticated;
+revoke all on campus_keys.items, campus_private.attempt_serve from public, anon, authenticated;
 
 -- ===============================================================
 -- 2. טעינת המפתח (מ-scripts/db-deploy.sh). אפשר להריץ שוב ושוב: מה שלא השתנה לא נוגעים בו.
+-- שלוש הגנות מפני מטען שבור, כי מפתח חסר פירושו שחניכים מקבלים "לא נכון" על תשובה נכונה:
+--   מטען ריק לקורס נדחה. שאלה פגומה אחת או מזהה כפול פוסלים את כל המטען, כדי שלא ייטען חצי מפתח.
+--   מטען שמוציא משימוש יותר מחצי מהשאלות הפעילות של קורס נדחה, אלא אם p_force (קורס שהתכווץ באמת).
+-- בטעינה בחלקים ("partial": true, למשל דרך ערוץ שמגביל את גודל הפקודה) מוציאים משימוש רק גרסה קודמת
+-- של שאלה שנמצאת בחלק הזה, ולא שאלות שפשוט לא נמצאות בו.
 -- ===============================================================
-create or replace function campus_private.items_apply(p jsonb)
+create or replace function campus_private.items_apply(p jsonb, p_force boolean default false)
 returns jsonb
 language plpgsql security definer set search_path = ''
 as $$
 declare
-  c        jsonb;
-  v_course text;
-  v_added  integer := 0;
-  v_moved  integer := 0;
-  v_gone   integer := 0;
-  v_n      integer;
-  v_seen   integer := 0;
+  c         jsonb;
+  v_course  text;
+  v_partial boolean := coalesce(p ->> 'partial', 'false') = 'true';
+  v_added   integer := 0;
+  v_moved   integer := 0;
+  v_gone    integer := 0;
+  v_n       integer;
+  v_live    integer;
+  v_seen    integer := 0;
+  v_bad     text;
 begin
-  if p is null or jsonb_typeof(p -> 'courses') <> 'array' then
+  if p is null or jsonb_typeof(p -> 'courses') is distinct from 'array' then
     raise exception 'items_apply: payload needs a "courses" array';
   end if;
   for c in select x from jsonb_array_elements(p -> 'courses') x loop
@@ -79,6 +94,11 @@ begin
       raise notice 'items_apply: course % is not in the catalog, skipped', v_course;
       continue;
     end if;
+    if jsonb_typeof(c -> 'items') is distinct from 'array' or jsonb_array_length(c -> 'items') = 0 then
+      raise exception 'items_apply: no items for course %, nothing loaded', v_course;
+    end if;
+    perform pg_advisory_xact_lock(hashtext('campus_keys.items:' || v_course));
+
     create temp table if not exists items_in (
       item_id text, rev text, unit_id text, topic_id text, pool text, assessment_id text, qtype text, forms jsonb
     ) on commit drop;
@@ -88,14 +108,53 @@ begin
       from jsonb_array_elements(c -> 'items') i;
     v_seen := v_seen + (select count(*) from items_in);
 
-    -- גרסה שכבר לא בתוכן יוצאת משימוש (לא נמחקת)
-    update campus_private.items it set retired_at = now(), updated_at = now()
+    -- שאלה פגומה: חסר שדה, סוג לא מוכר, או גרסה שאי אפשר לבדוק מולה
+    select coalesce(n.item_id, '(no id)') into v_bad from items_in n
+     where n.item_id is null or n.rev is null or n.unit_id is null or n.topic_id is null or n.assessment_id is null
+        or n.item_id not like n.unit_id || '/%'
+        or n.pool is null or n.pool not in ('quiz', 'exam') or n.qtype is null or n.qtype not in ('mcq', 'numeric')
+        or jsonb_typeof(n.forms) is distinct from 'array' or jsonb_array_length(n.forms) not between 1 and 20
+        or exists (
+          select 1 from jsonb_array_elements(n.forms) f
+           where case n.qtype
+             when 'mcq' then jsonb_typeof(f -> 'n') is distinct from 'number'
+                          or jsonb_typeof(f -> 'correct') is distinct from 'array'
+                          or jsonb_array_length(f -> 'correct') = 0
+                          or exists (select 1 from jsonb_array_elements(f -> 'correct') k
+                                      where jsonb_typeof(k) is distinct from 'number'
+                                         or (k #>> '{}')::numeric not between 0 and (f ->> 'n')::numeric - 1)
+             else jsonb_typeof(f -> 'answer') is distinct from 'number'
+               or jsonb_typeof(f -> 'tol') is distinct from 'number' or (f ->> 'tol')::numeric < 0
+           end)
+     limit 1;
+    if found then
+      raise exception 'items_apply: item % of course % is malformed, nothing loaded', v_bad, v_course;
+    end if;
+    select n.item_id into v_bad from items_in n group by n.item_id having count(*) > 1 limit 1;
+    if found then
+      raise exception 'items_apply: item % appears twice, nothing loaded', v_bad;
+    end if;
+
+    if not v_partial and not coalesce(p_force, false) then
+      select count(*) into v_live from campus_keys.items it where it.course_id = v_course and it.retired_at is null;
+      select count(*) into v_n from campus_keys.items it
+       where it.course_id = v_course and it.retired_at is null
+         and not exists (select 1 from items_in n where n.item_id = it.item_id);
+      if v_live > 0 and v_n * 2 > v_live then
+        raise exception 'items_apply: this payload drops % of the % live items of course %, nothing loaded (p_force overrides)',
+          v_n, v_live, v_course;
+      end if;
+    end if;
+
+    -- גרסה שכבר לא בתוכן יוצאת משימוש (לא נמחקת: ניסיון שכבר התחיל נבדק לפי הגרסה שהוגשה לו)
+    update campus_keys.items it set retired_at = now(), updated_at = now()
      where it.course_id = v_course and it.retired_at is null
+       and (not v_partial or exists (select 1 from items_in n where n.item_id = it.item_id))
        and not exists (select 1 from items_in n where n.item_id = it.item_id and n.rev = it.rev);
     get diagnostics v_n = row_count; v_gone := v_gone + v_n;
 
     -- אותה גרסה: רק המיקום (נושא, מאגר, מבחן) יכול להשתנות. גרסה שחזרה לתוכן חוזרת לשימוש.
-    update campus_private.items it
+    update campus_keys.items it
        set unit_id = n.unit_id, topic_id = n.topic_id, pool = n.pool, assessment_id = n.assessment_id,
            retired_at = null, updated_at = now()
       from items_in n
@@ -104,14 +163,14 @@ begin
                                          is distinct from (n.unit_id, n.topic_id, n.pool, n.assessment_id));
     get diagnostics v_n = row_count; v_moved := v_moved + v_n;
 
-    insert into campus_private.items (item_id, rev, course_id, unit_id, topic_id, pool, assessment_id, qtype, forms)
+    insert into campus_keys.items (item_id, rev, course_id, unit_id, topic_id, pool, assessment_id, qtype, forms)
     select n.item_id, n.rev, v_course, n.unit_id, n.topic_id, n.pool, n.assessment_id, n.qtype, n.forms
       from items_in n
-     where not exists (select 1 from campus_private.items it where it.item_id = n.item_id and it.rev = n.rev);
+     where not exists (select 1 from campus_keys.items it where it.item_id = n.item_id and it.rev = n.rev);
     get diagnostics v_n = row_count; v_added := v_added + v_n;
   end loop;
   return jsonb_build_object('items', v_seen, 'added', v_added, 'changed', v_moved, 'retired', v_gone,
-                            'current', (select count(*) from campus_private.items where retired_at is null));
+                            'current', (select count(*) from campus_keys.items where retired_at is null));
 end;
 $$;
 
@@ -284,7 +343,7 @@ begin
                                         'topic', it.topic_id, 'rev', it.rev,
                                         'v', floor(random() * jsonb_array_length(it.forms))::integer) order by random())
       into v_out
-      from campus_private.items it
+      from campus_keys.items it
      where it.course_id = p_assessment.course_id and it.pool = 'quiz' and it.assessment_id = p_assessment.assessment_id
        and it.retired_at is null;
     return coalesce(v_out, '[]'::jsonb);
@@ -295,7 +354,7 @@ begin
   v_n := coalesce(p_assessment.items, 20);
   with pool as (
     select it.item_id, it.unit_id, it.topic_id, it.rev, jsonb_array_length(it.forms) as nforms, random() as r
-      from campus_private.items it
+      from campus_keys.items it
      where it.course_id = p_assessment.course_id and it.pool = 'exam' and it.unit_id = any (v_units) and it.retired_at is null
   ), by_topic as (
     select p.*, row_number() over (partition by p.unit_id, p.topic_id order by p.r) as rt from pool p
@@ -344,7 +403,7 @@ begin
     select si.value as served, it.qtype, it.forms -> ((si.value ->> 'v')::integer) as form,
            s.answers -> (si.value ->> 'id') as answer, s.graded -> (si.value ->> 'id') as graded
       from jsonb_array_elements(s.items) si
-      join campus_private.items it on it.item_id = si.value ->> 'id' and it.rev = si.value ->> 'rev'
+      join campus_keys.items it on it.item_id = si.value ->> 'id' and it.rev = si.value ->> 'rev'
   loop
     v_total := v_total + 1;
     -- מבחן תרגול: התשובה הראשונה כבר נבדקה ונרשמה ביומן. מבחן: נבדקת עכשיו ונרשמת.
@@ -449,7 +508,7 @@ as $$
                                    campus_private.item_feedback(it.qtype, it.forms -> ((si.value ->> 'v')::integer), s.answers -> g.key)), '{}'::jsonb)
                    from jsonb_each(s.graded) g
                    join jsonb_array_elements(s.items) si on si.value ->> 'id' = g.key
-                   join campus_private.items it on it.item_id = g.key and it.rev = si.value ->> 'rev') end)
+                   join campus_keys.items it on it.item_id = g.key and it.rev = si.value ->> 'rev') end)
     from campus.assessment_attempts a join campus_private.attempt_serve s on s.attempt_id = a.id
    where a.id = p_attempt_id;
 $$;
@@ -528,7 +587,7 @@ declare
   a      campus.assessment_attempts%rowtype := campus_private.attempt_mine(p_attempt);
   s      campus_private.attempt_serve%rowtype;
   v_srv  jsonb;
-  v_it   campus_private.items%rowtype;
+  v_it   campus_keys.items%rowtype;
   v_form jsonb;
   v_ok   boolean;
   v_ans  jsonb;
@@ -544,7 +603,7 @@ begin
   if v_srv is null then
     raise exception 'unknown_item' using errcode = 'P0002';
   end if;
-  select * into v_it from campus_private.items it where it.item_id = p_item and it.rev = v_srv ->> 'rev';
+  select * into v_it from campus_keys.items it where it.item_id = p_item and it.rev = v_srv ->> 'rev';
   v_form := v_it.forms -> ((v_srv ->> 'v')::integer);
 
   if s.graded ? p_item then
@@ -612,13 +671,15 @@ as $$
     from campus_private.attempt_serve s
     cross join lateral jsonb_each(case when jsonb_typeof(p_answers) = 'object' then p_answers else '{}'::jsonb end) x
     join lateral (select si from jsonb_array_elements(s.items) si where si ->> 'id' = x.key) srv on true
-    join campus_private.items it on it.item_id = x.key and it.rev = srv.si ->> 'rev'
+    join campus_keys.items it on it.item_id = x.key and it.rev = srv.si ->> 'rev'
    where s.attempt_id = p_attempt_id
      and campus_private.item_answer_valid(it.qtype, it.forms -> ((srv.si ->> 'v')::integer), x.value);
 $$;
 
 -- הגשה: בדיקה של כל השאלות, תוצאה, פירוט, ומשוב לכל שאלה. הגשה חוזרת מחזירה את אותה תוצאה.
 -- אחרי שהזמן עבר (כולל 2 דקות חסד) נספרות רק התשובות שנשמרו עד אז.
+-- מה נחשף אחרי ההגשה, כמו בדף שנבדק בדפדפן היום: מבחן פרק מחזיר רק את ההסבר (השאלות חוזרות בניסיון הבא),
+-- מבחן חלק ומבחן תרגול מחזירים גם את התשובה הנכונה.
 create or replace function campus.attempt_submit(p_attempt bigint, p_answers jsonb default null)
 returns jsonb
 language plpgsql security definer set search_path = ''
@@ -654,11 +715,12 @@ begin
                                                   'answer', s.answers -> (si.value ->> 'id'),
                                                   'correct', coalesce(campus_private.item_answer_ok(it.qtype, it.forms -> ((si.value ->> 'v')::integer),
                                                                                                     s.answers -> (si.value ->> 'id')), false))
-                                || campus_private.item_feedback(it.qtype, it.forms -> ((si.value ->> 'v')::integer), s.answers -> (si.value ->> 'id'))
+                                || (campus_private.item_feedback(it.qtype, it.forms -> ((si.value ->> 'v')::integer), s.answers -> (si.value ->> 'id'))
+                                    - case when a.kind = 'unit_exam' then array['key', 'why', 'why_right'] else array[]::text[] end)
                                 order by si.ordinality)
                 from campus_private.attempt_serve s
                 cross join lateral jsonb_array_elements(s.items) with ordinality si
-                join campus_private.items it on it.item_id = si.value ->> 'id' and it.rev = si.value ->> 'rev'
+                join campus_keys.items it on it.item_id = si.value ->> 'id' and it.rev = si.value ->> 'rev'
                where s.attempt_id = a.id));
 end;
 $$;

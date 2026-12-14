@@ -17,7 +17,7 @@ begin
   execute cmd;
   return false;
 exception when others then
-  return msg is null or sqlerrm = msg;
+  return msg is null or position(msg in sqlerrm) > 0;
 end $$;
 create function t.login(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claim.sub', uid::text, true), set_config('role', 'authenticated', true);
@@ -31,7 +31,7 @@ create function t.answer(p_item text, p_v int, p_right boolean) returns jsonb la
          else jsonb_build_object('value', (it.forms -> p_v ->> 'answer')::numeric
                                           + case when p_right then 0 else 10 * (it.forms -> p_v ->> 'tol')::numeric + 1 end)
          end
-    from campus_private.items it where it.item_id = p_item and it.retired_at is null;
+    from campus_keys.items it where it.item_id = p_item and it.retired_at is null;
 $$;
 -- תשובות לכל השאלות של ניסיון: נכונות ל-k הראשונות, שגויות לשאר
 create function t.answers(p_start jsonb, k int) returns jsonb language sql stable as $$
@@ -50,11 +50,16 @@ create function t.payload(p_item text, p_rev text, p_back text default null) ret
                                             when it.qtype = 'mcq' then jsonb_build_array(jsonb_set(it.forms -> 0, '{correct}',
                                               jsonb_build_array(((it.forms -> 0 -> 'correct' ->> 0)::int + 1) % (it.forms -> 0 ->> 'n')::int)))
                                             else jsonb_build_array(jsonb_set(it.forms -> 0, '{answer}', to_jsonb((it.forms -> 0 ->> 'answer')::numeric + 1000))) end)))))
-    from campus_private.items it
+    from campus_keys.items it
    where it.course_id = 'apollo'
      and case when p_back is null then it.retired_at is null
               else it.rev <> p_back and (it.retired_at is null
-                                         or it.item_id = (select x.item_id from campus_private.items x where x.rev = p_back)) end;
+                                         or it.item_id = (select x.item_id from campus_keys.items x where x.rev = p_back)) end;
+$$;
+-- אותו מטען, עם שינוי בשאלה אחת
+create function t.with_item(p jsonb, p_item text, p_path text[], p_val jsonb) returns jsonb language sql immutable as $$
+  select jsonb_set(p, '{courses,0,items}', (select jsonb_agg(case when i ->> 'id' = p_item then jsonb_set(i, p_path, p_val) else i end order by o)
+                                              from jsonb_array_elements(p -> 'courses' -> 0 -> 'items') with ordinality x(i, o)));
 $$;
 grant execute on all functions in schema t to authenticated, anon;
 create table t.s (k text primary key, v jsonb);
@@ -67,25 +72,26 @@ insert into auth.users (id, email, raw_user_meta_data) values
 -- ===============================================================
 -- מפתח התשובות
 -- ===============================================================
-select t.ok((select count(*) from campus_private.items where course_id = 'apollo' and retired_at is null) = 1158
-            and (select count(*) from campus_private.items where pool = 'quiz' and retired_at is null) = 518
-            and (select count(*) from campus_private.items where pool = 'exam' and retired_at is null) = 640,
+select t.ok((select count(*) from campus_keys.items where course_id = 'apollo' and retired_at is null) = 1158
+            and (select count(*) from campus_keys.items where pool = 'quiz' and retired_at is null) = 518
+            and (select count(*) from campus_keys.items where pool = 'exam' and retired_at is null) = 640,
             'מפתח התשובות נטען: 1,158 שאלות, 518 במבחני התרגול של הנושאים ו-640 במאגרי המבחנים');
 select t.ok((select count(*) from campus.course_assessments ca where ca.kind = 'topic_quiz' and ca.course_id = 'apollo'
-              and ca.items = (select count(*) from campus_private.items it where it.assessment_id = ca.assessment_id and it.retired_at is null))
+              and ca.items = (select count(*) from campus_keys.items it where it.assessment_id = ca.assessment_id and it.retired_at is null))
             = (select count(*) from campus.course_assessments where kind = 'topic_quiz' and course_id = 'apollo' and items is not null),
             'לכל מבחן תרגול של נושא יש במפתח בדיוק מספר השאלות שבקטלוג');
 select t.ok((select count(*) from campus.course_assessments ca where ca.kind = 'unit_exam' and ca.course_id = 'apollo'
-              and ca.pool = (select count(*) from campus_private.items it where it.pool = 'exam' and it.unit_id = ca.unit_id and it.retired_at is null)) = 13,
+              and ca.pool = (select count(*) from campus_keys.items it where it.pool = 'exam' and it.unit_id = ca.unit_id and it.retired_at is null)) = 13,
             'לכל מבחן פרק יש במפתח בדיוק המאגר שבקטלוג');
-select t.ok((select jsonb_array_length(forms) = 2 and qtype = 'mcq' and forms -> 0 -> 'correct' = '[0]'
-               and jsonb_array_length(forms -> 0 -> 'why') = 4 from campus_private.items where item_id = 'apollo-01/q-t1-z1')
+-- האפשרות הנכונה לפי הסדר שבו הדף מקבל את האפשרויות (tools/build.py option_order), לא לפי הסדר בקובץ, שבו היא כמעט תמיד ראשונה
+select t.ok((select jsonb_array_length(forms) = 2 and qtype = 'mcq' and forms -> 0 -> 'correct' = '[3]' and forms -> 1 -> 'correct' = '[1]'
+               and jsonb_array_length(forms -> 0 -> 'why') = 4 from campus_keys.items where item_id = 'apollo-01/q-t1-z1')
             and (select (forms -> 0 ->> 'answer')::numeric = 13 and (forms -> 0 ->> 'tol')::numeric = 0.3 and (forms -> 1 ->> 'answer')::numeric = 10
-                   from campus_private.items where item_id = 'apollo-01/q-t1-z2'),
+                   from campus_keys.items where item_id = 'apollo-01/q-t1-z2'),
             'לשאלה יש כל הגרסאות שלה: האפשרות הנכונה, למה, והמספר עם הסטייה המותרת');
 
 select t.login(t.u(1));
-select t.ok(t.fails($$select 1 from campus_private.items limit 1$$), 'חניך לא יכול לקרוא את מפתח התשובות');
+select t.ok(t.fails($$select 1 from campus_keys.items limit 1$$), 'חניך לא יכול לקרוא את מפתח התשובות');
 select t.ok(t.fails($$select 1 from campus_private.attempt_serve limit 1$$), 'חניך לא יכול לקרוא את פרטי ההגשה');
 select t.ok(t.fails($$select campus_private.items_apply('{"courses":[]}')$$), 'חניך לא יכול לטעון מפתח תשובות');
 select t.ok(t.fails($$select campus_private.attempt_finalize(1, now())$$), 'חניך לא יכול לסגור ניסיון בעצמו');
@@ -247,6 +253,9 @@ select t.ok((select count(*) = 20 and bool_and(source = 'exam' and engine = 'ser
 select t.ok((select best_score = 0.75 and passed and attempts = 1 and kind = 'unit_exam'
                from campus.assessment_results where user_id = t.u(1) and assessment_id = 'apollo-01'),
             'התוצאה המסכמת של מבחן הפרק');
+select t.ok((select bool_and(i ? 'exp' and not i ? 'key' and not i ? 'why' and not i ? 'why_right')
+               from t.s, jsonb_array_elements(v -> 'items') i where k = 'y1'),
+            'מבחן פרק: אחרי ההגשה רק ההסבר, בלי התשובה הנכונה (השאלות חוזרות בניסיון הבא)');
 
 -- הזמן עבר: התשובות שנשלחות בהגשה מאוחרת לא נספרות, רק מה שנשמר בזמן
 insert into t.s values ('x2', campus.attempt_start('apollo-02'));
@@ -289,6 +298,8 @@ select t.ok((select (v ->> 'score')::numeric = 0.7 and v ->> 'passed' = 'true' a
                     and v -> 'breakdown' ? 'apollo-01'
                from t.s where k = 'q5'),
             'מבחן חלק: 21 מתוך 30 (0.7) עובר, ופירוט לפי פרק');
+select t.ok((select bool_and(i ? 'key' and i ? 'exp') from t.s, jsonb_array_elements(v -> 'items') i where k = 'q5'),
+            'מבחן חלק: אחרי ההגשה התשובה הנכונה וההסבר');
 
 -- ===============================================================
 -- כשהקורס עובר לבדיקה בשרת: מה שהדפדפן כותב לא קובע תוצאות
@@ -351,6 +362,32 @@ select t.ok((select (campus.attempt_submit((x.v ->> 'attempt')::bigint, jsonb_bu
 reset role;
 select t.ok(campus_private.items_apply(t.payload(null, null, 'changed01')) @> '{"added": 0, "retired": 1, "changed": 1, "current": 1158}',
             'גרסה ישנה שחזרה לתוכן חוזרת לשימוש');
+
+-- טעינה בחלקים: חלק לא מוציא משימוש שאלות שלא נמצאות בו
+select t.ok(campus_private.items_apply(jsonb_build_object('partial', true, 'courses', jsonb_build_array(jsonb_build_object('course', 'apollo',
+              'items', jsonb_build_array((t.payload(null, null) -> 'courses' -> 0 -> 'items') -> 0))))) @> '{"added": 0, "retired": 0, "current": 1158}',
+            'טעינה בחלקים לא נוגעת בשאלות שלא בחלק');
+
+-- הגנות הטעינה: מטען שבור לא נטען בכלל
+select t.ok(t.fails($$select campus_private.items_apply('{"courses": [{"course": "apollo", "items": []}]}')$$, 'no items'),
+            'מטען ריק לקורס נדחה');
+select t.ok(t.fails(format('select campus_private.items_apply(%L)', t.with_item(t.payload(null, null), 'apollo-01/q-t1-z1', '{forms,0,correct}', '[7]')), 'malformed')
+            and t.fails(format('select campus_private.items_apply(%L)', t.with_item(t.payload(null, null), 'apollo-01/q-t1-z1', '{type}', '"essay"')), 'malformed')
+            and t.fails(format('select campus_private.items_apply(%L)', t.with_item(t.payload(null, null), 'apollo-01/q-t1-z1', '{unit}', '"apollo-02"')), 'malformed'),
+            'שאלה שהתשובה הנכונה שלה לא קיימת פוסלת את כל המטען');
+select t.ok(t.fails(format('select campus_private.items_apply(%L)', jsonb_build_object('courses', jsonb_build_array(jsonb_build_object('course', 'apollo',
+              'items', (t.payload(null, null) -> 'courses' -> 0 -> 'items') || ((t.payload(null, null) -> 'courses' -> 0 -> 'items') -> 0))))),
+                    'appears twice'),
+            'שאלה שמופיעה פעמיים פוסלת את כל המטען');
+select t.ok(t.fails(format('select campus_private.items_apply(%L)', jsonb_build_object('courses', jsonb_build_array(jsonb_build_object('course', 'apollo',
+              'items', jsonb_path_query_array(t.payload(null, null) -> 'courses' -> 0 -> 'items', '$[0 to 99]'))))),
+                    'live items of course apollo'),
+            'מטען שמוציא משימוש יותר מחצי מהשאלות נדחה');
+select t.ok((select count(*) = 1158 from campus_keys.items where retired_at is null), 'ואחרי כל אלה המפתח לא השתנה');
+select t.ok(campus_private.items_apply(jsonb_build_object('courses', jsonb_build_array(jsonb_build_object('course', 'apollo',
+              'items', jsonb_path_query_array(t.payload(null, null) -> 'courses' -> 0 -> 'items', '$[0 to 99]')))), true) @> '{"retired": 1058, "current": 100}'
+            and campus_private.items_apply(t.payload(null, null)) @> '{"retired": 0, "current": 1158}',
+            'עם p_force זה נטען (קורס שהתכווץ באמת), ומטען מלא מחזיר הכול');
 
 -- ===============================================================
 -- תקרת הצפה
