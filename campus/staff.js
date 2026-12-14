@@ -208,7 +208,7 @@
       else if (!t.today && a.on && a.state === 'closed') add(2, 'אין סימון נוכחות להיום');
       if (att.absent >= 2) add(att.absent >= 4 ? 2 : 1, att.absent + ' חיסורים ב-30 הימים האחרונים');
       if (att.late >= 3) add(1, att.late + ' איחורים ב-30 הימים האחרונים');
-      (t.exams || []).forEach(function (x) { if (!x.passed) add(1, 'מבחן שעוד לא עבר: ' + examTitle(x.exam_id) + ' (' + App.pct(x.best) + ')'); });
+      (t.exams || []).forEach(function (x) { if (!x.passed) add(1, 'מבחן תרגול שעוד לא עבר: ' + examTitle(x.exam_id) + ' (' + App.pct(x.best) + ')'); });
       if (!s && !t.last_sync) add(0, 'עוד אין לימוד בקורס הדיגיטלי מהחשבון הזה');
       else if (s && (!s.last || s.last < App.addDays(today, -7))) add(1, s.last ? 'אין לימוד בקורס הדיגיטלי מאז ' + App.fmtDay(s.last) : 'אין עדיין זמן לימוד רשום');
       if (senior() && !t.commander_id) add(0, 'בלי מפקד/ת אישי/ת');
@@ -273,13 +273,13 @@
       /* the cohort in numbers */
       var t7 = T.filter(function (t) { return t.summary; }).map(function (t) { return +t.summary.t7 || 0; });
       var pic = kv([
-        ['מבחנים שנעשו', bests.length ? String(bests.length) : 'עוד אין'],
-        bests.length ? ['ציון ממוצע (הטוב ביותר)', String(App.pct(avg(bests)))] : null,
+        ['מבחני תרגול שנעשו', bests.length ? String(bests.length) : 'עוד אין'],
+        bests.length ? ['תוצאה ממוצעת בתרגול (הטובה ביותר)', String(App.pct(avg(bests)))] : null,
         ['זמן לימוד ממוצע, 7 ימים', t7.length ? App.dur(avg(t7)) : 'עוד אין נתונים'],
         ['סנכרנו התקדמות לחשבון', reads.length + ' מתוך ' + T.length]
       ]);
       var side = [panel('אישורים ופטורים בתוקף', [permits]), panel('המחזור במספרים', [pic, senior() ? byCommander(R) : null])];
-      box.appendChild(h('div', { class: 'two-col' }, [panel('דורש תשומת לב', [list], 'נבנה אוטומטית מהנוכחות, המבחנים, הלמידה והפרטים של כל חניך.'), h('div', {}, side)]));
+      box.appendChild(h('div', { class: 'two-col' }, [panel('דורש תשומת לב', [list], 'נבנה אוטומטית מהנוכחות, מבחני התרגול, הלמידה והפרטים של כל חניך.'), h('div', {}, side)]));
       return box;
     });
   };
@@ -307,7 +307,7 @@
       h('span', { class: 'row-side' }, [
         t.today ? chip(App.ATT[t.today.status], App.ATT_CHIP[t.today.status]) : (c.attendance.on && c.attendance.state !== 'not_course_day' ? chip('לא סומן') : null),
         n ? h('span', { class: 'chip gold x' }, n === 1 ? 'אישור אחד' : n + ' אישורים') : null,
-        ex != null ? h('span', { class: 'chip x ' + ((t.exams || []).every(function (x) { return x.passed; }) ? 'ok' : 'warn') }, 'מבחנים ' + App.pct(ex)) : null,
+        ex != null ? h('span', { class: 'chip x ' + ((t.exams || []).every(function (x) { return x.passed; }) ? 'ok' : 'warn'), title: 'ממוצע התוצאות הטובות במבחני התרגול. לא ציון רשמי.' }, 'תרגול ' + App.pct(ex)) : null,
         pct != null ? h('span', { class: 'mini-bar', title: 'קריאה בקורס הדיגיטלי' }, [h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), pct + '%']) : null]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]);
   }
@@ -317,7 +317,7 @@
       var q = h('input', { class: 'in grow', type: 'search', placeholder: 'חיפוש לפי שם, צוות או טלפון', 'aria-label': 'חיפוש חניך', value: S.q });
       var cmd = senior() && R.commanders.length ? cmdSelect(R.commanders, S.fCmd, 'כל המפקדים') : null;
       if (cmd) { cmd.insertBefore(h('option', { value: '-', selected: S.fCmd === '-' }, 'בלי מפקד/ת'), cmd.children[1] || null); }
-      var sort = h('select', { class: 'in', 'aria-label': 'מיון' }, [['name', 'לפי שם'], ['read', 'לפי התקדמות'], ['exam', 'לפי ציונים'], ['absent', 'לפי חיסורים']].map(function (o) { return h('option', { value: o[0], selected: S.sort === o[0] }, o[1]); }));
+      var sort = h('select', { class: 'in', 'aria-label': 'מיון' }, [['name', 'לפי שם'], ['read', 'לפי התקדמות'], ['exam', 'לפי תוצאות התרגול'], ['absent', 'לפי חיסורים']].map(function (o) { return h('option', { value: o[0], selected: S.sort === o[0] }, o[1]); }));
       function paint() {
         var needle = S.q.trim().toLowerCase();
         var rows = R.trainees.filter(function (t) {
@@ -428,13 +428,15 @@
       !t.location_consent ? h('p', { class: 'f-help', style: 'margin:10px 0 0' }, 'אין אישור לבדיקת מיקום, ולכן אין סימון עצמי. הנוכחות נרשמת כאן ידנית.') : null]);
   }
   function examsPanel(t) {
-    if (!(t.exams || []).length) return panel('מבחנים', [h('div', { class: 'empty' }, 'עוד אין מבחנים שנשמרו בחשבון.')]);
-    return panel('מבחנים', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת המבחנים, נגללת לצדדים' }, h('table', { class: 'ex' }, [
-      h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
+    /* practice only (decision of 2026-12-14): the result is worked out in the trainee's browser and synced as is, so it is never called a grade here */
+    var lead = 'לתרגול בלבד, לא ציון רשמי בקורס. החניכים עונים במכשיר שלהם, בלי השגחה, והתוצאה נשמרת משם בלי בדיקה בשרת.';
+    if (!(t.exams || []).length) return panel('מבחני תרגול', [h('div', { class: 'empty' }, 'עוד אין מבחני תרגול שנשמרו בחשבון.')], lead);
+    return panel('מבחני תרגול', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת מבחני התרגול, נגללת לצדדים' }, h('table', { class: 'ex' }, [
+      h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן תרגול'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
       h('tbody', {}, t.exams.map(function (x) {
         return h('tr', {}, [h('td', {}, examTitle(x.exam_id)), h('td', { class: 'nc' }, App.pct(x.score)), h('td', { class: 'nc' }, App.pct(x.best)),
           h('td', {}, chip(x.passed ? 'עבר/ה' : 'עוד לא', x.passed ? 'ok' : 'warn')), h('td', { class: 'muted small x' }, App.fmtDay(dayNum(x.day)) || App.fmtStamp(x.updated_at))]);
-      }))]))]);
+      }))]))], lead);
   }
   function progressPanel(t) {
     var s = t.summary;
@@ -754,7 +756,7 @@
       box.appendChild(panel('מי רואה מה', [h('ul', { class: 'lvl' }, [
         h('li', {}, [h('b', {}, 'מנהל/ת: '), 'הכול. חניכים, בקשות, סגל, הצמדות, הגדרות ומשתמשים.']),
         h('li', {}, [h('b', {}, 'סגל בכיר: '), 'כל חניכי המחזור, אישור בקשות והצמדה למפקדים. בלי ניהול סגל והגדרות.']),
-        h('li', {}, [h('b', {}, 'מפקד/ת אישי/ת: '), 'רק החניכים שהוצמדו אליו/ה: פרטים, נוכחות, ציונים, התקדמות והערות.']),
+        h('li', {}, [h('b', {}, 'מפקד/ת אישי/ת: '), 'רק החניכים שהוצמדו אליו/ה: פרטים, נוכחות, תוצאות תרגול, התקדמות והערות.']),
         h('li', {}, [h('b', {}, 'מרצה: '), 'לוח הזמנים וחומרי הקורס. בלי מידע על חניכים ובלי מערכת המפקדים.']),
         h('li', {}, [h('b', {}, 'חניך/ה: '), 'רק את הפרטים והנוכחות של עצמו/ה. הערות הסגל לא מוצגות לחניכים.'])])]));
       return box;
