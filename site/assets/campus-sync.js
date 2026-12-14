@@ -81,11 +81,14 @@
 
   /* ---------- another account on this browser ---------- */
   function appPage() { return document.body.classList.contains('app-page'); }
+  function live() { return document.documentElement.hasAttribute('data-sync-live'); }
   /* This page opened with another person's progress (another account signed in, in this tab or in another tab of this
      browser). A course page keeps some of it in memory (study time, reading), so it opens again from scratch before any
-     of it can be saved under the new account. The account pages hold no progress: they only take the new owner. */
+     of it can be saved under the new account. The account pages hold no progress: they only take the new owner. The new
+     screens (data-sync-live) read the device's record afresh each time: they are told, and draw themselves again. */
   function reopen(who) {
     if (appPage()) { pageUid = who; return false; }
+    if (live()) { pageUid = who; document.dispatchEvent(new CustomEvent('campus:restored')); return false; }
     stopped = true;
     try { if (sessionStorage.getItem('campus-sync-reload') === who) return true; sessionStorage.setItem('campus-sync-reload', who); } catch (e) { /* ignore */ }
     location.reload();
@@ -122,8 +125,15 @@
           if (switched || (restored && first)) {
             /* progress arrived from the account after the page was drawn: show it (once). After a switch, also drop
                the previous person's progress from this page's memory. Not on the account pages: they show no progress,
-               and a form may be half filled. */
-            if (!appPage()) try { if (sessionStorage.getItem('campus-sync-reload') !== uid) { sessionStorage.setItem('campus-sync-reload', uid); location.reload(); return; } } catch (e) { /* ignore */ }
+               and a form may be half filled. A page that draws itself again from the device's record (data-sync-live
+               on <html>, the new screens) is told, and is not reloaded under the hand of the person using it. */
+            if (!appPage()) try {
+              if (sessionStorage.getItem('campus-sync-reload') !== uid) {
+                sessionStorage.setItem('campus-sync-reload', uid);
+                if (live()) document.dispatchEvent(new CustomEvent('campus:restored'));
+                else { location.reload(); return; }
+              }
+            } catch (e) { /* ignore */ }
           }
           pageUid = uid;
         });

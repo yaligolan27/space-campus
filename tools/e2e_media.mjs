@@ -264,7 +264,7 @@ try {
   const toChapter = async (page, ch) => {
     await page.goto(WEB + '/maslul/#/course/apollo');
     await page.locator('[data-md]').first().waitFor();
-    if (!(await mdRows(page, ch).count())) await page.locator(`[data-ch="${ch}"]:visible`).first().click();   // on a phone the chapter "now" is a card of its own
+    if (!(await mdRows(page, ch).count())) await page.locator(`[data-ch="${ch}"]:visible`).first().click();   // a press opens the chapter in the path
     await mdRows(page, ch).waitFor();
   };
   for (const theme of ['night', 'day']) {
@@ -298,7 +298,7 @@ try {
     await shot(pm, `maslul-${theme}-02-podcast`, true);
     await pm.locator('.ptop a.iconbtn').click();
     await mdRows(pm, 'ap01').waitFor();
-    ok(pm.url().endsWith('#/course/apollo') && (await pm.locator('[data-ch="ap01"].sel').count()) >= 1, `maslul (${theme}): closing goes back to the course screen, on the same chapter`);
+    ok(pm.url().endsWith('#/course/apollo') && (await pm.locator('.chr.open .chr-b[data-ch="ap01"]').count()) === 1, `maslul (${theme}): closing goes back to the course screen, on the same chapter`);
     await mdRows(pm, 'ap01').locator('a[data-media="podcast"]').click();
     await pm.waitForFunction(() => { const a = document.querySelector('.md-pod audio'); return a && a.readyState >= 1 && a.currentTime >= 90; }, null, { timeout: 15000 });
     ok(true, `maslul (${theme}): the podcast goes on from where it stopped`);
