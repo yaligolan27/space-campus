@@ -49,7 +49,7 @@
           "value": "apollo-course-il.vercel.app"
         }
       ],
-      "destination": "/apollo-system/",
+      "destination": "/?to=sys",
       "permanent": false
     }
   ]

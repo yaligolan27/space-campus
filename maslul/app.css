@@ -66,13 +66,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .iconbtn:active{border-bottom-width:2px;transform:translateY(2px)}
 
 /* ---- campus: top bar ---- */
-.cbar{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 34px;background:var(--sf);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.cbar{display:flex;align-items:center;gap:12px;width:100%;max-width:1200px;margin:0 auto;padding:18px 34px 0}   /* a wide screen: the streak and the account; the side bar holds the navigation */
 .cbrand{display:flex;align-items:center;gap:12px}
+@media (min-width:761px){.cbar .cbrand{display:none}}   /* the side bar carries the name there */
 .cbrand b{font-size:21px;font-weight:800}
-.pills{display:flex;gap:4px;margin-inline-start:14px}
-.pill{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:15.5px;color:var(--ink2)}
-.pill:hover{background:var(--sf2)}
-.pill.on{background:var(--pris);color:var(--prii);font-weight:700}
 .wrap{width:100%;max-width:1200px;margin:0 auto;padding:26px 34px 56px;display:flex;flex-direction:column;gap:20px}
 .hello h1{font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
 .hello p{font-size:16px;color:var(--mut)}
@@ -110,11 +107,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 /* ---- course: app shell, side bar on desktop ---- */
 .app{display:flex;min-height:100vh}
-.side{width:244px;flex:none;background:var(--sf);border-inline-end:1px solid var(--line);padding:18px 14px 16px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh;overflow:auto}
-.brand{display:flex;flex-direction:column;gap:10px;padding:4px 8px 16px}
+/* the side bar: the same on every screen of a wide screen, in its place (it never moves to a row on top) */
+.side{width:244px;background:var(--sf);border-inline-end:1px solid var(--line);padding:18px 14px 14px;display:flex;flex-direction:column;gap:2px;position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:25;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#app:has(#sideNav){padding-inline-start:244px}
+.brand{display:flex;flex-direction:column;gap:10px;padding:4px 8px 12px}
 .brand b{font-size:24px;font-weight:800;line-height:1.1}
 .brand small{font-size:13px;color:var(--mut);font-weight:500}
-.nav-i{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:14px;font-weight:500;font-size:16px;color:var(--ink2);background:none;border:0;width:100%;text-align:start}
+.nav-g{display:flex;flex-direction:column;gap:2px;padding-top:6px}
+.nav-t{font-size:13px;font-weight:700;color:var(--mut);padding:6px 12px 4px}
+.nav-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15.5px;color:var(--ink2);background:none;border:0;width:100%;text-align:start}
+.nav-i .ic{flex:none}
+.nav-i:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
+.nav-flip{display:none}
 .nav-i:hover{background:var(--sf2)}
 .nav-i.on{background:var(--pris);color:var(--prii);font-weight:700}
 .badge{margin-inline-start:auto;min-width:26px;height:24px;padding:0 7px;border-radius:99px;background:var(--sun);color:#3D2A00;font-weight:700;font-size:13px;display:grid;place-items:center}
@@ -396,6 +400,7 @@ body.in-player .uisw{bottom:96px}
   .only-m{display:revert}
   body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   .app{display:block;min-height:0}
+  #app:has(#sideNav){padding-inline-start:0}
   .main{padding:0 16px 24px}
   .mtop{display:flex;align-items:center;gap:10px;height:60px}
   .mtop b{font-size:21px;font-weight:800}
@@ -430,7 +435,7 @@ body.in-player .uisw{bottom:96px}
   .tab .ic{width:24px;height:24px}
   .tab .badge{position:absolute;top:2px;inset-inline-end:10px;min-width:20px;height:20px;font-size:11.5px;margin:0;padding:0 5px}
   /* campus on a phone */
-  .cbar{min-height:60px;padding:8px 16px;gap:10px;border-bottom:0;background:transparent;position:static}
+  .cbar{min-height:60px;padding:8px 16px;gap:10px;max-width:none}
   .cbrand b{font-size:19px;white-space:nowrap}
   .streak-w{display:none}
   .cbrand .logos img{width:28px;height:28px}
@@ -460,7 +465,10 @@ body.in-player .uisw{bottom:96px}
 }
 @media (min-width:761px) and (max-width:1100px){
   .side{width:84px;padding:14px 10px}
-  .side .brand b,.side .brand small,.side .nav-i span,.side .seg{display:none}
+  #app:has(#sideNav){padding-inline-start:84px}
+  .side .brand b,.side .brand small,.side .nav-i span,.side .seg,.side .nav-t{display:none}
+  .side .nav-g{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+  .side .nav-flip{display:grid;margin:8px auto}
   .side .nav-i{justify-content:center;padding:0}
   .side .nav-i .badge{position:absolute;margin:0;transform:translate(-14px,-14px)}
   .side .nav-i{position:relative}
@@ -527,15 +535,7 @@ body.in-player .uisw{bottom:96px}
   .tiles.today{grid-template-columns:1fr}
   .cbrand small{display:none}
 }
-/* the top bar of the in-person system has five places: between a phone and a wide screen it makes room */
-@media (max-width:1280px){ .cbrand small{display:none} }
-@media (min-width:761px) and (max-width:1100px){
-  .cbar .streak-w{display:none}
-  .pills{margin-inline-start:6px;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}   /* an admin has two more: the row scrolls rather than the page */
-  .pills::-webkit-scrollbar{display:none}
-  .pill{flex:none;padding:0 10px;font-size:14.5px}
-  .cbrand .logos img:nth-child(3){display:none}
-}
+@media (min-width:761px) and (max-width:1100px){ .cbar .streak-w{display:none} }
 
 /* ---- the in-person system: the course schedule (#/sys/schedule) ---- */
 .t-pri{--k:var(--pri);--ks:var(--pris);--ki:var(--prii)}
@@ -1243,3 +1243,10 @@ button.ag-b:active{border-bottom-width:2px;transform:translateY(2px)}
   .rk-ring{width:96px;height:96px}
   .rk-th h1{font-size:22px}
 }
+
+/* ---- a commander looks at a trainee's progress (#/sys/me/view): read only ---- */
+.peek{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--vios);color:var(--ink);border:2px solid var(--line2)}
+.peek>.ic{width:22px;height:22px;color:var(--vioi);flex:none}
+.peek .grow{font-size:15px;line-height:1.45}
+.me a.off{pointer-events:none;opacity:.55}
+@media (max-width:760px){ .peek{flex-wrap:wrap} .peek .btn{width:100%} }

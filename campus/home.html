@@ -9,11 +9,6 @@
 <style>
 {{CSS}}
 </style>
-<script>
-/* TEMPORARY, while the two designs are compared: in the new design the in-person system has its own screens in the new
-   front end ("a campus of one course", /maslul/#/sys). campus-ui-hub (this tab only) keeps this page, for the checks of its skin. */
-(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub')) location.replace('{{ROOT}}maslul/#/sys'); } catch (e) {} })();
-</script>
 </head>
 <body>
 <div class="gate open" id="gate" style="--gate-photo:url({{ROOT}}assets/img/israel-night-iss.jpg)">
@@ -32,7 +27,7 @@
     <a class="gate-practice gate-acct" id="gate-account" href="{{ROOT}}account/index.html"><span class="gp-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="gp-t"><b id="gate-account-t">החשבון שלי</b><small id="gate-account-s">כניסה עם Google, הרשמה ובקשה להצטרף לקורס</small></span></a>
   </div>
   <div class="gate-note">התוכן כאן מבוסס על ספר הקורס ועל מקורות פומביים, והוא בלתי מסווג.</div>
-  <a class="gate-campus" href="{{ROOT}}index.html">ללמוד מהבית? הגרסה הדיגיטלית בקמפוס חלל</a>
+  <a class="gate-campus" href="{{ROOT}}old/index.html">ללמוד מהבית? הגרסה הדיגיטלית בקמפוס חלל</a>
   <a class="gate-campus gate-staff" id="gate-staff-link" href="{{ROOT}}apollo-system/staff/index.html">סגל הקורס? למערכת המפקדים</a>
   <span class="gate-credit">קהיר וישראל בלילה, מתחנת החלל · NASA</span>
 </div>

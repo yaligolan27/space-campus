@@ -481,7 +481,8 @@
       if (!r.state || !Object.keys(r.state).length) return App.toast('עוד אין התקדמות שמורה בחשבון הזה.');
       try { sessionStorage.setItem('campus-view', JSON.stringify({ name: r.name, state: r.state, at: r.synced_at, back: location.href })); }
       catch (e) { return App.toast('הדפדפן לא מאפשר לפתוח את התצוגה הזו.', 'bad'); }
-      location.href = SITE + 'apollo/me/index.html?view=1';
+      if (CFG && CFG.view) location.hash = CFG.view;           /* in the new screens: the same personal area, read only (#/sys/me/view) */
+      else location.href = SITE + 'apollo/me/index.html?view=1';
     });
   }
   function detailsPanel(t, R, sen) {

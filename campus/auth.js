@@ -295,6 +295,7 @@
   /* What this account may enter, in the order a person looks for it: what they run, what they study, their own account.
      The rows match what each area lets the role do (campus/staff.js: requests and staff for seniors, users for admins). */
   function areas(h) {
+    if (document.documentElement.getAttribute('data-ui') === 'new') return areasNew(h);
     var sys = ROOT + 'apollo-system/', st = sys + 'staff/index.html', groups = [];
     if (h && h.s) {
       var rows = [[st + '#today', 'cmd', 'מערכת המפקדים']];
@@ -308,6 +309,25 @@
     if (h && (h.c || h.t || h.s)) course.push([sys + 'schedule/index.html', 'cal', 'לוח הזמנים']);
     if (h && h.k) course.push([sys + 'checkin/index.html', 'pin', 'נוכחות']);
     groups.push({ t: 'קורס אפולו', rows: course });
+    groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי']] });
+    return groups;
+  }
+  /* A page of the site itself (the account page, in the new design): the same areas, in the new screens (/maslul/).
+     The pages of the previous version keep their own rows above, so neither version sends into the other. */
+  function areasNew(h) {
+    var m = ROOT + 'maslul/#/', groups = [];
+    if (h && h.s) {
+      var rows = [[m + 'sys/staff/today', 'cmd', 'מערכת המפקדים']];
+      if (h.a || h.l) rows.push([m + 'sys/staff/requests', 'req', 'בקשות הצטרפות'], [m + 'sys/staff/team', 'key', h.a ? 'סגל והרשאות' : 'סגל המחזור']);
+      if (h.a) rows.push([m + 'sys/staff/users', 'users', 'משתמשים']);
+      rows.push([m + 'sys/admin' + (h.a ? '' : '/course'), 'chart', h.a ? 'לוח בקרה' : 'סטטיסטיקת הקורס']);
+      groups.push({ t: 'ניהול הקורס', rows: rows });
+    }
+    var learn = [[ROOT + 'index.html', 'book', 'הקמפוס']];
+    if (h && (h.c || h.t || h.s || h.a)) learn.push([m + 'sys', 'book', 'מערכת אפולו']);
+    if (h && (h.c || h.t || h.s)) learn.push([m + 'sys/schedule', 'cal', 'לוח הזמנים']);
+    if (h && h.k) learn.push([m + 'sys/checkin', 'pin', 'נוכחות']);
+    groups.push({ t: 'לימוד', rows: learn });
     groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי']] });
     return groups;
   }

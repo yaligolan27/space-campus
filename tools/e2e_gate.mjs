@@ -186,7 +186,7 @@ try {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0 });
       ok(r.status() === 401, `closed to a visitor: ${p} (${r.status()})`);
     }
-    for (const p of ['/apollo/', '/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/apollo/practice/', '/apollo/me/', '/apollo/riki/', '/hub/apollo-sims/04-orbit-types.html', '/demos/review/', '/index.html']) {
+    for (const p of ['/apollo/', '/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/apollo/practice/', '/apollo/me/', '/apollo/riki/', '/hub/apollo-sims/04-orbit-types.html', '/demos/review/', '/index.html', '/maslul/', '/old/']) {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
       ok(r.status() === 302 && String(r.headers().location).startsWith('/account/?next='), `a visitor is sent to sign in: ${p} (${r.status()})`);
     }
@@ -224,11 +224,16 @@ try {
   {
     const V = await open(PEOPLE.dana);
     await V.page.goto(WEB + '/');
-    await V.page.getByRole('button', { name: 'לקורסים שלי' }).click();          /* the campus greets with one button; the courses are behind it */
-    await V.page.locator('.ccard').first().waitFor();
-    ok(V.path() === '/', 'the campus opens');
+    await V.page.locator('#sideNav').waitFor();                                   /* the main address is the new campus (/maslul/) */
+    ok(V.path() === '/maslul/', 'the campus opens');
     ok(V.seen.filter((p) => p === '/account/').length === 1, 'through the account page once, without anything to click there');
     ok(V.refused.length === 0, 'every part of the campus arrived: ' + [...new Set(V.refused)].join(', '));
+    V.seen.length = 0;
+    await V.page.goto(WEB + '/old/');                                             /* the previous campus, at its own address */
+    await V.page.getByRole('button', { name: 'לקורסים שלי' }).click();          /* it greets with one button; the courses are behind it */
+    await V.page.locator('.ccard').first().waitFor();
+    ok(V.path() === '/old/' && !V.seen.includes('/account/'), 'the previous campus opens at its own address');
+    ok(V.refused.length === 0, 'every part of the previous campus arrived: ' + [...new Set(V.refused)].join(', '));
     const packs = await V.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.name.includes('/hub/packs/')).length);
     ok(packs >= 13, 'the course packs were loaded (' + packs + ')');
     V.seen.length = 0;

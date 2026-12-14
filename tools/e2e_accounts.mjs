@@ -391,8 +391,9 @@ try {
   ok(await ph.evaluate(() => !!localStorage.getItem('campus:apollo-01:exam')), 'a new device receives the progress that is kept in the account');
   await fits(ph, 'course home, 390');
   await shot(ph, 'phone-13-course-home');
-  await ph.goto(WEB + '/');
-  await ph.waitForFunction(() => { const e = document.querySelector('[data-acct]'); return e && /החשבון והאזורים שלי/.test(e.getAttribute('aria-label') || ''); });
+  await ph.goto(WEB + '/');                 // the main address: the new campus, with the account of the person who signed in
+  await ph.waitForFunction(() => { const e = document.querySelector('.cbar .av'); return location.pathname === '/maslul/' && e && /החשבון של נועה/.test(e.getAttribute('aria-label') || ''); });
+  ok(true, 'the main address opens the new campus, signed in');
   await fits(ph, 'campus home, 390');
   await shot(ph, 'phone-14-campus-home');
   await ph.goto(WEB + '/account/');
@@ -568,11 +569,10 @@ try {
   const NEW = { 'campus-ui': 'new' }, B12 = '#/sys/staff/';
   const Nw = await open(browser, { name: 'new admin', store: NEW, session: S.admin }), pw = Nw.page, away = [];
   pw.on('request', (r) => { const u = r.url(); if (!u.startsWith(WEB) && !u.startsWith(SB) && !u.startsWith('data:') && !u.startsWith('blob:')) away.push(u); });
-  await pw.goto(WEB + '/apollo-system/staff/#trainees');
-  await pw.waitForURL(/\/maslul\/#\/sys\/staff\/trainees$/);
+  await pw.goto(WEB + '/maslul/' + B12 + 'trainees');
   await pw.locator('.stf .t-row').first().waitFor();
-  ok(true, 'new: the old address of a screen opens the same screen in the new screens');
-  ok((await pw.locator('.cbar').count()) === 1 && (await pw.locator('.cbar .pill[aria-current="page"]').innerText()) === 'מפקדים', 'new: the top bar of the system, with the commanders\' system marked');
+  ok(true, 'new: a screen of the commanders\' system opens at its address in the new screens');
+  ok((await pw.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: the side bar of the system, with the commanders\' system marked');
   const nT = (await rpc(S.admin, 'staff_roster', { p_cohort: cohort })).trainees.length;
   ok(nT >= 6 && (await pw.locator('.stf .t-row').count()) === nT, 'new: every approved trainee of the cohort, as the database lists them');
   const hrefs = await pw.locator('.stf .tabs .tab').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
@@ -584,6 +584,15 @@ try {
   await pw.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();
   ok(/^#\/sys\/staff\/t\/[0-9a-f-]{36}$/.test(await pw.evaluate(() => location.hash)), 'new: a trainee\'s card has an address of its own');
   ok(/קריאה 71%/.test(await pw.locator('#stf').innerText()) && /מכניקה מסלולית/.test(await pw.locator('#stf').innerText()), 'new: the card shows the exams and the learning');
+  /* the full progress of the trainee: the personal area of the new screens, read only (it was the page /apollo/me/?view=1) */
+  await pw.locator('.stf .btn', { hasText: 'לפתוח את עמוד ההתקדמות המלא' }).click();
+  await pw.waitForURL(/#\/sys\/me\/view$/);
+  await pw.locator('.me-hero').waitFor();
+  ok(/ההתקדמות של נועה מזרחי/.test(await pw.locator('.hello h1').innerText()) && (await pw.locator('.peek').count()) === 1 && (await pw.locator('#meAcct').count()) === 0, 'new: the full progress of a trainee opens in the new screens, read only');
+  ok(/\/maslul\/#\/sys\/staff\/t\/[0-9a-f-]{36}$/.test(await pw.locator('.peek .btn').getAttribute('href')), 'new: its way back leads to the trainee\'s card');
+  ok((await pw.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: there, the side bar still marks the commanders\' system');
+  await pw.goBack();
+  await pw.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();
   const noaE = await rpc(S.admin, 'staff_roster', { p_cohort: cohort }).then((r) => r.trainees.find((t) => t.name === 'נועה מזרחי'));
   const before = noaE.today && noaE.today.status;
   await pw.locator('.stf .a-row .seg button.late').click();
@@ -617,7 +626,7 @@ try {
     await fits(pw, 'new ' + (hsh || 'today') + ', 1280');
   }
   await shot(pw, 'new-01-admin-users');   // the view only: a whole long page of the new screens takes too long to draw at twice the pixels
-  await pw.locator('.cbrand').click();
+  await pw.locator('#sideNav .brand').click();
   await pw.locator('a.tile[href="#/sys/staff"]').click();
   await pw.locator('.stf .tiles').waitFor();
   ok(true, 'new: from the home of the system to the commanders\' system and back in again');
@@ -660,10 +669,10 @@ try {
   await pnv.waitForTimeout(1500);
   ok(cmdJs === 0 && (await pnv.locator('#stf').count()) === 0, 'new, visitor: the gate of the system, and the commanders\' code is not even loaded');
   await Nv.context.close();
-  const Nh = await open(browser, { name: 'new, old page kept', store: NEW, sess: { 'campus-ui-hub': '1' }, session: S.admin }), pnh = Nh.page;
+  const Nh = await open(browser, { name: 'new, old page kept', store: NEW, session: S.admin }), pnh = Nh.page;
   await pnh.goto(WEB + '/apollo-system/staff/#team');
   await pnh.locator('#view .pnl').first().waitFor();
-  ok(/\/apollo-system\/staff\/#team$/.test(pnh.url()), 'campus-ui-hub keeps the old page, for the checks of its skin');
+  ok(/\/apollo-system\/staff\/#team$/.test(pnh.url()), 'the page of the previous version stays itself (the site has no switch any more)');
   await Nh.context.close();
   await A.context.close();
 } catch (e) {
