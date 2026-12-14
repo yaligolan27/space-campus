@@ -125,8 +125,11 @@ if __name__ == "__main__":
         ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
         print("engine/maslul-recolor.css is " + ("up to date" if ok else "STALE: run python3 tools/maslul_recolor.py"))
         hand = HAND.read_text(encoding="utf-8")
-        loose = unscoped(hand) + unscoped(text)
-        other = sorted(set(re.findall(r"@(?!media|supports)[a-z-]+", clean(hand) + clean(text))))
+        # the campus (hub/) has its own layer of the new design, under the same rule; a @font-face there only names a
+        # face (a smaller Rubik for its headings) and styles nothing by itself
+        hub = re.sub(r"@font-face\s*\{[^}]*\}", "", (ROOT / "hub" / "maslul.css").read_text(encoding="utf-8"))
+        loose = unscoped(hand) + unscoped(text) + unscoped(hub)
+        other = sorted(set(re.findall(r"@(?!media|supports)[a-z-]+", clean(hand) + clean(text) + clean(hub))))
         if loose or other:
             ok = False
             print("the new design must touch nothing while the switch is off, but these are not under " + PRE + ": " + ", ".join(loose[:8] + other))

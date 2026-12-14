@@ -279,6 +279,52 @@ for (const width of [1440, 390]) {
   await v.ctx.close();
 }
 
+/* ---------- 7. the campus (/) in the new design ----------
+   The campus (hub/) has its own layer of the new design (hub/maslul.css) and the same switch. The landing page's sign-in
+   leads to /?ui=new. In the new design the gate ("ברוך הבא") is skipped, and day / night follows the site's choice. */
+console.log('7. the campus in the new design');
+const hubState = (page) => page.evaluate(() => { const r = document.documentElement, w = document.querySelector('.welcome');
+  return { ui: r.getAttribute('data-ui'), theme: r.getAttribute('data-theme'), url: location.pathname + location.search, key: localStorage.getItem('campus-ui'),
+    courses: !document.getElementById('v-courses').hidden, gate: !!(w && !w.classList.contains('off')), btn: !document.getElementById('mTheme').hidden,
+    sw: !!document.querySelector('.uisw'), bg: getComputedStyle(document.body).backgroundColor, font: getComputedStyle(document.body).fontFamily,
+    names: Array.from(document.querySelectorAll('.ccard-n')).map((e) => e.textContent.trim()) }; });
+const hubReady = (page) => page.waitForFunction(() => !document.getElementById('v-courses').hidden || !!document.querySelector('#wlEnter'), null, { timeout: 20000 }).catch(() => {});
+{
+  const o = await open('/', { width: 1440 });
+  await hubReady(o.page); await o.page.waitForTimeout(300);
+  const s0 = await hubState(o.page);
+  check('campus, current design: no new design, no day / night button, no switch, the gate as before', s0.ui === null && s0.theme === null && !s0.btn && !s0.sw && s0.gate && !/Rubik/.test(s0.font), JSON.stringify(s0));
+  check('campus, current design: no errors', o.errors.length === 0, o.errors.join(' | '));
+  await o.ctx.close();
+  for (const [width, theme] of [[1440, 'dark'], [1440, 'light'], [390, 'dark'], [390, 'light']]) {
+    const name = `campus ${width} ${theme}`;
+    const v = await open('/?ui=new', { width, scheme: theme });
+    await hubReady(v.page); await v.page.waitForTimeout(800);
+    const s = await hubState(v.page);
+    check(name + ': ?ui=new is kept and leaves the address', s.ui === 'new' && s.key === 'new' && s.url === '/', JSON.stringify(s));
+    check(name + ': straight to the courses, no gate', s.courses && !s.gate, JSON.stringify(s));
+    check(name + ': day or night as the device says, on the colours of the new design', s.theme === theme && s.bg === (theme === 'light' ? 'rgb(243, 246, 253)' : 'rgb(10, 15, 38)'), s.theme + ' ' + s.bg);
+    check(name + ': Rubik, from the site', /^"?Rubik/.test(s.font) && await v.page.evaluate(() => document.fonts.check('700 20px Rubik')), s.font);
+    check(name + ': the day / night button and the switch are there', s.btn && s.sw, JSON.stringify(s));
+    check(name + ': the digital Apollo is "התהליך המבצעי", and "הכשרת חלל" is not shown', (await v.page.locator('#v-courses').innerText()).includes('התהליך המבצעי') && !s.names.some((n) => /הכשרת חלל/.test(n)), s.names.join(' | '));
+    check(name + ': no errors', v.errors.length === 0, v.errors.join(' | '));
+    check(name + ': no sideways scroll', await sideways(v.page) <= 0);
+    if (SHOTS) await v.page.screenshot({ path: join(SHOTS, 'campus-' + width + '-' + theme + '.png') });
+    await v.ctx.close();
+  }
+  /* the day / night button keeps the choice for the whole site; the switch goes back to the current design */
+  const v = await open('/', { width: 1440, scheme: 'dark', store: { 'campus-ui': 'new', 'campus-ui-switch': '1' } });
+  await hubReady(v.page); await v.page.waitForTimeout(500);
+  await v.page.click('#mTheme'); await v.page.waitForTimeout(300);      /* the campus keeps a near-zero transition under reduced motion */
+  const t = await v.page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('campus:theme'), getComputedStyle(document.body).backgroundColor]);
+  check('campus: the day / night button turns the campus to day and keeps it for the site', t[0] === 'light' && t[1] === 'light' && t[2] === 'rgb(243, 246, 253)', t.join(' '));
+  await Promise.all([v.page.waitForEvent('load'), v.page.click('.uisw button[data-ui-set="old"]')]);
+  await hubReady(v.page); await v.page.waitForTimeout(300);
+  const back = await hubState(v.page);
+  check('campus: the switch goes back to the current design, gate and all', back.ui === null && back.key === 'old' && back.gate && !back.btn && back.sw, JSON.stringify(back));
+  await v.ctx.close();
+}
+
 await browser.close();
 server.close();
 console.log((fail ? 'נכשל' : 'עבר') + ': המתג הזמני והעיצוב החדש, ' + pass + ' בדיקות עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));
