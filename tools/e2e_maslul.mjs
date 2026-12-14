@@ -164,13 +164,13 @@ async function answer(page, pool, how) {
   const q = pool.find((x) => norm(x.q) === t);
   if (!q) return { found: false, t };
   if (how === 'reveal') { await page.click('#pfoot [data-act="reveal"]'); return { found: true, q }; }
-  if (q.type === 'num') await page.fill('.numin input', how === 'right' ? String(q.answer) : '987654');
-  else {
-    const want = how === 'right' ? q.ok : (q.ok + 1) % q.options.length;
-    await page.click('.opt[data-opt="' + want + '"]');
-  }
-  await page.click('#pfoot [data-act="check"]');
-  return { found: true, q };
+  if (q.type === 'num') { await page.fill('.numin input', how === 'right' ? String(q.answer) : '987654'); await page.click('#pfoot [data-act="check"]'); return { found: true, q }; }
+  const want = how === 'right' ? q.ok : (q.ok + 1) % q.options.length;
+  const tap = !(await page.locator('#pfoot [data-act="check"]').count());     // a lesson and the daily practice: one tap checks
+  await page.click('.opt[data-opt="' + want + '"]');
+  if (!tap) await page.click('#pfoot [data-act="check"]');
+  else await page.evaluate(() => document.dispatchEvent(new Event('pointerdown')));   // the test goes on by itself, not by the timer
+  return { found: true, q, tap };
 }
 const next = (page) => page.click('#pfoot [data-act="next"]');
 
@@ -328,8 +328,9 @@ console.log('5. a lesson');
   check('in a lesson: no tab bar, no side bar and no top bar of the campus', !(await p.locator('.tabbar').count()) && !(await p.locator('.cbar').count()) && !(await p.locator('#sideNav').count()));
   const hasAsk = await p.locator('aside.ask').count();
   check('an idea comes with its check, beside the reading', hasAsk === 1 && /בודקים שזה ישב/.test(await text(p, 'aside.ask')));
-  check('"בדיקה" waits for an answer', await p.locator('#pfoot [data-act="check"][disabled]').count() === 1);
+  check('one tap: no "בדיקה" button, the answer is checked the moment it is chosen', !(await p.locator('#pfoot [data-act="check"]').count()) && /נבדקת מיד/.test(await text(p, '#pfoot')));
   const a = await answer(p, pool, 'wrong');
+  check('one tap: the answer was checked at once', a.tap === true && await p.locator('#pfoot .fb').count() === 1);
   check('the check of the idea is a question of the course', a.found, a.t);
   const fb = await text(p, '#pfoot .fb');
   check('a wrong answer: "לא בדיוק", the right answer and why', /לא בדיוק/.test(fb) && fb.includes(a.q.options[a.q.ok]) && await p.locator('.opt.right').count() === 1 && await p.locator('.opt.wrong').count() === 1, fb.slice(0, 160));
@@ -429,6 +430,89 @@ console.log('5. a lesson');
     check('and Enter goes on', (await text(k.page, '.kick')).includes('צעד 3 מתוך'), await text(k.page, '.kick'));
   }
   await k.ctx.close();
+  /* the glossary of the chapter (the user, 12-14 21:45 IL: "the glossary that goes along with the reading, tap a word
+     like אינקלינציה and it shows exactly what it is"): marks in the text, a card with its drawing, search, the words of the step */
+  {
+    const gp = await pack(ch2.id), L1 = ch2.lessons[0];
+    const g = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { store: { 'etz7-state:solo': partway() } });
+    const gpg = g.page;
+    await gpg.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
+    const marks = await gpg.$$eval('.x-read .xt[data-term]', (a) => a.map((x) => [x.getAttribute('data-term'), x.getAttribute('role'), x.getAttribute('tabindex')]));
+    check('glossary: the words of the course are marked in the text, each a button', marks.length >= 2 && marks.every((m) => m[1] === 'button' && m[2] === '0' && gp.terms.some((t) => t.id === m[0])), JSON.stringify(marks.slice(0, 4)));
+    check('glossary: closed at first, a button "מילון" at the top', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle]').count() === 1);
+    const id0 = marks[0][0], t0 = gp.terms.find((t) => t.id === id0);
+    await gpg.click('.x-read .xt[data-term="' + id0 + '"]');
+    await gpg.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
+    const card = norm(await text(gpg, '#gl .gl-card'));
+    check('glossary: a tap on a word opens its card: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
+    check('glossary: the word is marked in the text while its card is open', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
+    check('glossary: on a computer the panel is at the side and the lesson moves over, nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect(); return gl.left < 5 && st.left >= gl.right - 1; }));
+    if (t0.v) {
+      await gpg.waitForSelector('#gl .gl-v.on', { timeout: 15000 }).catch(() => {});
+      check('glossary: the drawing of the word runs, from the chapter\'s simulations', await gpg.locator('#gl .gl-v.on').count() === 1 && (await gpg.locator('#gl .gl-v iframe').getAttribute('src')) === '../hub/apollo-sims/' + gp.slug + '.html#' + t0.v && await gpg.evaluate(() => document.querySelector('#gl .gl-v iframe').getBoundingClientRect().height > 120));
+    }
+    const rel = (t0.r || [])[0];
+    if (rel) {
+      await gpg.click('#gl .gl-card .gl-l [data-gl="' + rel + '"]');
+      check('glossary: a related word opens its own card', norm(await text(gpg, '#gl .gl-card h3')) === gp.terms.find((t) => t.id === rel).t);
+    }
+    await gpg.fill('#gl [data-gl-q]', 'zzzz');
+    check('glossary: a search with no match says so', /לא נמצאה/.test(await text(gpg, '#glBody')) && !(await gpg.locator('#glBody .gl-row').count()));
+    const fo = gp.terms.find((t) => t.k === 'formula');
+    await gpg.fill('#gl [data-gl-q]', '');
+    if (fo) {
+      await gpg.click('#gl [data-gl-f="formula"]');
+      const rows = await gpg.$$eval('#glBody .gl-rows:last-of-type .gl-row', (a) => a.map((x) => x.getAttribute('data-gl')));
+      check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id), JSON.stringify(rows));
+      await gpg.click('#gl .gl-row[data-gl="' + fo.id + '"]');
+      check('glossary: a formula shows its formula and its symbols', await gpg.locator('#gl .gl-card .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card .gl-s li').count() === fo.s.length));
+      await gpg.click('#gl [data-gl-f="all"]');
+    }
+    const stepIds = await gpg.$$eval('.stage .terms [data-gl]', (a) => a.map((x) => x.getAttribute('data-gl')));
+    check('glossary: the words of the step under its question, each opens its card', stepIds.length >= 1 && stepIds.includes(id0), JSON.stringify(stepIds));
+    await gpg.click('#pfoot [data-act="reveal"]');
+    await next(gpg);
+    await gpg.waitForSelector('.kick', { timeout: 5000 });
+    check('glossary: it stays open on the next step, and goes along with the reading', await gpg.locator('#gl').isVisible() && /צעד 3/.test(await text(gpg, '.kick')));
+    await gpg.keyboard.press('Escape');
+    check('glossary: Escape closes it', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle][aria-pressed="false"]').count() === 1);
+    await gpg.click('.ptop [data-gl-toggle]');
+    check('glossary: the button opens the whole glossary of the chapter, with search', await gpg.locator('#gl').isVisible() && await gpg.locator('#glBody .gl-row').count() >= gp.terms.length);
+    await gpg.click('#gl .gl-top [data-gl-x]');
+    check('glossary: closed by its button', await gpg.locator('#gl').isHidden());
+    check('glossary: no errors', g.errors.length === 0, g.errors.join(' | '));
+    if (SHOTS) { await gpg.click('.x-read .xt[data-term]'); await gpg.waitForTimeout(1500); await gpg.screenshot({ path: join(SHOTS, 'glossary-1440.png') }); }
+    await g.ctx.close();
+    const gm = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { width: 390, store: { 'etz7-state:solo': partway() } });
+    await gm.page.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
+    await gm.page.click('.x-read .xt[data-term]');
+    await gm.page.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
+    check('glossary on a phone: a sheet from below, over a dimmed page', await gm.page.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && r.width === innerWidth && r.top > 80; }) && await gm.page.locator('.gl-scrim').isVisible());
+    if (SHOTS) await gm.page.screenshot({ path: join(SHOTS, 'glossary-390.png') });
+    await gm.page.click('.gl-scrim', { position: { x: 20, y: 20 } });
+    check('glossary on a phone: a tap outside closes it', await gm.page.locator('#gl').isHidden());
+    check('glossary on a phone: no sideways scroll, no errors', await gm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && gm.errors.length === 0, gm.errors.join(' | '));
+    await gm.ctx.close();
+  }
+
+  /* one tap (the user, 12-14 21:45 IL): in the short check of a lesson a right answer goes on by itself; in a step it waits */
+  {
+    const L5 = ch2.lessons[0], P5 = (await pack(ch2.id)).lessons.find((l) => l.id === L5.id), f5 = P5.test.forms[0];
+    const a = await open('/maslul/' + lessonHash(ch2, L5), { store: { 'etz7-state:solo': partway() } });
+    const ap = a.page;
+    await ap.waitForSelector('.player .idea', { timeout: 10000 });
+    for (let k = 0; k < P5.sections.length + 2; k++) { if (await ap.locator('.quizq').count()) break; if (await ap.locator('aside.ask .opt:not([disabled])').count()) { await ap.click('#pfoot [data-act="reveal"]'); } await next(ap); }
+    await ap.waitForSelector('.quizq .q-t', { timeout: 5000 }).catch(() => {});
+    const k1 = await text(ap, '.quizq .kick'), t1 = norm(await text(ap, '.q-t')), q1 = f5.find((x) => norm(x.q) === t1);
+    if (q1 && q1.type === 'mcq') {
+      await ap.click('.opt[data-opt="' + q1.ok + '"]');
+      check('one tap: a right answer in the short check says "נכון" at once', /נכון/.test(await text(ap, '#pfoot .fb')) && await ap.locator('#pfoot .btn.auto').count() === 1);
+      await ap.waitForFunction((k) => (document.querySelector('.quizq .kick') || {}).innerText !== k, k1, { timeout: 4000 }).catch(() => {});
+      check('one tap: and goes on to the next question by itself', (await text(ap, '.quizq .kick')) !== k1, k1 + ' -> ' + await text(ap, '.quizq .kick'));
+    } else check('one tap: the first question of the short check is a choice', false, t1);
+    check('one tap: no errors', a.errors.length === 0, a.errors.join(' | '));
+    await a.ctx.close();
+  }
   const bad = await open('/maslul/#/lesson/ap02/L99');
   await bad.page.waitForTimeout(300);
   check('a lesson that does not exist goes to the course home', new URL(bad.page.url()).hash === '#/course/apollo');
@@ -578,7 +662,7 @@ for (const scheme of ['dark', 'light']) {
   await v.ctx.close();
   const l = await open('/maslul/' + lessonHash(ch2, ch2.lessons[2]), { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
   await l.page.waitForSelector('aside.ask', { timeout: 10000 }).catch(() => {});
-  const foot = await l.page.evaluate(() => { const f = document.querySelector('.pfoot'), b = f.querySelector('[data-act="check"]'), r = f.getBoundingClientRect(); return { bottom: Math.round(r.bottom), h: innerHeight, w: Math.round(b.getBoundingClientRect().width) }; });
+  const foot = await l.page.evaluate(() => { const f = document.querySelector('.pfoot'), b = f.querySelector('.pfoot-in'), r = f.getBoundingClientRect(); return { bottom: Math.round(r.bottom), h: innerHeight, w: Math.round(b.getBoundingClientRect().width) }; });
   check(scheme + ': a lesson: the button stays at the bottom, the width of the screen', foot.bottom === foot.h && foot.w > 330, JSON.stringify(foot));
   check(scheme + ': a lesson: the check comes after the reading', await l.page.evaluate(() => document.querySelector('aside.ask').getBoundingClientRect().top > document.querySelector('.x-read').getBoundingClientRect().top));
   if (SHOTS) await l.page.screenshot({ path: join(SHOTS, 'lesson-390-' + scheme + '.png') });
@@ -749,7 +833,7 @@ console.log('10. the in-person system');
   const rd = await lp.evaluate(() => JSON.parse(localStorage.getItem('campus:apollo-02:read')));
   check('a step on: the part before it is read, in the record of the chapter pages', rd['t3-s1'] === 1);
   for (let k = 0; k < 40 && !(await lp.locator('.must').count()); k++) {
-    if (await lp.locator('aside.ask').count() && await lp.locator('#pfoot [data-act="check"]').count()) await answer(lp, pool, 'right');
+    if (await lp.locator('aside.ask .opt:not([disabled]), aside.ask .numin input:not([disabled])').count()) await answer(lp, pool, 'right');
     await next(lp);
   }
   await next(lp);
@@ -857,10 +941,15 @@ console.log('10b. schedule and attendance');
   check('next: self study in 70 minutes, with the way to the practice', /אחר כך/.test(nx) && /בעוד 70 דקות/.test(nx) && nx.includes('ע"ע: תרגול בקבוצות') && await href(p, '.nn:not(.now) .lnk') === '#/sys/practice', nx);
   const ch = norm(await text(p, '.sc-ch'));
   check('what changed since the last visit: moved, renamed, new and cancelled', /4 שינויים בלוח מאז הביקור הקודם/.test(ch) && /הוזז/.test(ch) && /עודכן/.test(ch) && /היה: נושא ייקבע בהמשך/.test(ch) && /חדש/.test(ch) && /בוטל/.test(ch) && ch.includes('הרצאת אורח: חלל ותעשייה'), ch);
-  const cols = await p.$$eval('.sc-wk .sc-col', (a) => a.map((c) => c.className + '|' + c.querySelector('h3').innerText.replace(/\s+/g, ' ')));
-  check('on a computer, the week: Sunday to Thursday, today marked', cols.length === 5 && /^sc-col\|ראשון 13\.12/.test(cols[0]) && /today/.test(cols[1]) && /חמישי 17\.12/.test(cols[4]), J(cols));
-  check('a whole day out (the trip) is in its day', /סיור במרכז הבקרה/.test(await text(p, '.sc-wk .sc-col:nth-child(5)')) && /כל היום/.test(await text(p, '.sc-wk .sc-col:nth-child(5)')));
-  check('breaks are not in the week', !/ארוחת צהריים/.test(await text(p, '.sc-wk')));
+  const cols = await p.$$eval('.sc-wk .sc-col', (a) => a.map((c) => c.className + '|' + c.querySelector('h3').innerText.replace(/\s+/g, ' ').trim()));
+  check('on a computer, the week as a calendar: Sunday to Thursday, the date of each day, today marked', cols.length === 5 && /^sc-col gone\|ראשון 13$/.test(cols[0]) && /^sc-col today\|שני 14$/.test(cols[1]) && /חמישי 17$/.test(cols[4]), J(cols));
+  const hours = await p.$$eval('.sc-wk .sc-ax-t span:not(.now)', (a) => a.map((x) => x.textContent));
+  check('the hours down the side, from the first session to after the last', hours[0] === '08:00' && hours[hours.length - 1] === '16:00', J(hours));
+  const blk = await p.$eval('.sc-wk button.ev[data-v="k14-3"]', (b) => { const a = b.parentElement.querySelector('.ev[data-v="k14-1"]'); return { top: b.offsetTop, h: b.offsetHeight, top1: a.offsetTop, h1: a.offsetHeight, bg: getComputedStyle(b).backgroundColor, bg2: getComputedStyle(b.parentElement.querySelector('.ev[data-v="k14-4"]')).backgroundColor }; });
+  check('a session is placed by its hours, as tall as it lasts, coloured by its kind', blk.top > blk.top1 + blk.h1 && Math.abs(blk.h - blk.h1) <= 2 && blk.bg !== blk.bg2, J(blk));
+  check('a whole day out (the trip) is in its day, in the row of whole days', /סיור במרכז הבקרה/.test(await text(p, '.sc-wk .sc-col:nth-child(6) .sc-ad')) && /כל היום/.test(await text(p, '.sc-wk .sc-ax-ad')));
+  check('breaks are bands, not sessions', !/ארוחת צהריים/.test((await p.$$eval('.sc-wk .ag-ev', (a) => a.map((x) => x.innerText))).join(' ')) && await p.locator('.sc-wk .sc-brk').count() === 8);
+  check('the now line, on today only, at 10:20', await p.locator('.sc-wk .sc-nowl').count() === 1 && await p.locator('.sc-wk .sc-col.today .sc-nowl').count() === 1 && /10:20/.test(await text(p, '.sc-wk .sc-ax .now')));
   check('the sessions changed are marked in the week', await p.locator('.sc-wk .ag-ev.chg').count() === 3);
   check('a trainee sees no staff layer', !(await p.locator('.sc-stf, .st-tag').count()));
   check('the first week: no earlier week', await p.locator('[data-sc="wk"][data-v="-1"]').isDisabled());
@@ -871,15 +960,24 @@ console.log('10b. schedule and attendance');
   check('"ראיתי": the changes are put away', !(await p.locator('.sc-ch').count()) && !(await p.locator('.ag-ev.chg').count()));
   await p.click('.seg [data-v="day"]');
   check('the day view: today chosen, and kept for the next visit', await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY && await p.evaluate(() => localStorage.getItem('apollo:schedule:view')) === '"day"');
-  check('the day: the now line at 10:20, after what is on', /10:20/.test(await text(p, '.ag-now')) && await p.evaluate(() => { const n = document.querySelector('.ag-now'); return !!n && n.previousElementSibling?.classList.contains('live'); }));
+  check('the day: one wide column, with the now line at 10:20 across what is on', await p.locator('.sc-dv .sc-col').count() === 1 && /10:20/.test(await text(p, '.sc-dv .sc-ax .now')) && await p.evaluate(() => { const n = document.querySelector('.sc-dv .sc-nowl'), l = document.querySelector('.sc-dv .ev.live'); return !!n && !!l && l.getAttribute('data-v') === 'k14-3' && n.offsetTop > l.offsetTop && n.offsetTop < l.offsetTop + l.offsetHeight; }));
   check('the day: breaks are short lines', /צהריים · 45 דק׳/.test(await text(p, '.sc-board')), await text(p, '.ag-br'));
   await p.click('.sc-board button[data-v="k14-3"]');
   const more = norm(await text(p, '.sc-board .ag-more'));
-  check('a session opens in place: its time, room, notes and chapter (the chapter line is not repeated)', more.includes('10:00–11:30') && more.includes('מביאים מחשב נייד.') && !more.includes('בחומרי הקורס') && /פרק 3 במסלול/.test(more), more);
+  check('a session opens its card beside it: its time, room, notes and chapter (the chapter line is not repeated)', more.includes('10:00–11:30') && more.includes('מביאים מחשב נייד.') && !more.includes('בחומרי הקורס') && /פרק 3 במסלול/.test(more) && await p.locator('.sc-pop[role="dialog"] h3').innerText() === 'עקבת קרקע וכיסוי', more);
+  await p.keyboard.press('Escape');
+  check('Escape puts the card away, and the session keeps the focus', !(await p.locator('.sc-pop').count()) && await p.evaluate(() => document.activeElement?.getAttribute('data-v')) === 'k14-3');
+  await p.click('.sc-board button[data-v="k14-4"]');
+  await p.click('.sc-legend');
+  check('a press outside the card puts it away', !(await p.locator('.sc-pop').count()));
   await p.click('.sc-days [data-v="2026-12-17"]');
-  check('another day of the week', /יום חמישי, 17 בדצמבר/.test(await text(p, '.ag-h')) && /סיור במרכז הבקרה/.test(await text(p, '.sc-board .ag')));
+  check('another day of the week', /יום חמישי, 17 בדצמבר/.test(await text(p, '.sc-dv .sc-col > h3')) && /סיור במרכז הבקרה/.test(await text(p, '.sc-dv .sc-ad')));
   await p.click('[data-sc="wk"][data-v="1"]');
   check('the next week', /שבוע 2/.test(await text(p, '.sc-bh h2')) && await p.locator('.tr-w.on').getAttribute('data-v') === '2026-12-20');
+  await p.click('.sc-days [data-v="2026-12-22"]');
+  await p.click('[data-sc="today"]');
+  check('"היום" goes back to today', /שבוע 1/.test(await text(p, '.sc-bh h2')) && await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY && await p.locator('[data-sc="today"][aria-disabled="true"]').count() === 1);
+  await p.click('[data-sc="wk"][data-v="1"]');
   await p.click('.tr-w[data-v="2026-12-13"]');
   check('back to this week from the weeks of the course, on today', /שבוע 1/.test(await text(p, '.sc-bh h2')) && await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY);
   if (await p.locator('.sc-board button[data-v="k14-3"]').getAttribute('aria-expanded') !== 'true') await p.click('.sc-board button[data-v="k14-3"]');
@@ -943,6 +1041,11 @@ console.log('10b. schedule and attendance');
   check('on a phone: the schedule tab is on', await ph.page.locator('.tabbar .tab.on').getAttribute('href') === '#/sys/schedule');
   check('on a phone: nothing scrolls sideways', await sideways(ph.page) <= 0);
   if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-schedule-390-dark.png'), fullPage: true });
+  await ph.page.click('.sc-dv button.ev[data-v="k14-6"]');
+  const sheet = await ph.page.$eval('.sc-pop', (el) => { const r = el.getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, tab: t.top, pos: getComputedStyle(el).position }; });
+  check('on a phone: a session opens as a sheet above the tab bar', sheet.pos === 'fixed' && sheet.l >= 0 && sheet.r <= 390 && sheet.b <= sheet.tab, J(sheet));
+  await ph.page.click('.sc-pop [data-sc="close"]');
+  check('on a phone: and closes', !(await ph.page.locator('.sc-pop').count()));
   await ph.ctx.close();
 
   /* attendance */
@@ -1073,9 +1176,8 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
     const t = norm(await text(page, '.rvp .q-t')), list = RPOOL[t] || [], label = norm(await text(page, '.ptop .left'));
     const st = await srsOf(page), cur = st.now ? ((st.now.q && st.now.q[0]) || (st.now.again && st.now.again[0])) : null;
     if (!list.length) return { found: false, t, label };
-    const gate = await page.locator('#pfoot [data-rv="show"]').count() > 0, hidden = gate ? !(await page.locator('.rvp .opts').isVisible()) && await page.locator('#rvRecall').isVisible() : null;
+    const gate = await page.locator('#rvRecall').count() > 0, hidden = gate ? !(await page.locator('.rvp .opts').isVisible()) : null;
     if (how === 'idk') { await page.click('#pfoot [data-rv="idk"]'); const fb = norm(await text(page, '#pfoot')); await page.click('#pfoot [data-rv="next"]'); return { found: true, gate, hidden, label, fb, cur }; }
-    if (gate) await page.click('#pfoot [data-rv="show"]');
     if (await page.locator('.rvp textarea').count()) {
       await page.fill('.rvp textarea', 'גודל המהירות קבוע אבל הכיוון משתנה, ולכן יש תאוצה.');
       await page.click('#pfoot [data-rv="model"]');
@@ -1085,14 +1187,13 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
     }
     let it = list[0];
     const num = await page.locator('.rvp .numin input').count() > 0;
-    if (num) await page.fill('.rvp .numin input', how === 'right' ? String(it.n) : '987654');
-    else {
+    if (num) { await page.fill('.rvp .numin input', how === 'right' ? String(it.n) : '987654'); await page.click('#pfoot [data-rv="check"]'); }
+    else {                                                                   // one tap: choosing is checking
       const opts = (await page.locator('.rvp .opt span').allInnerTexts()).map(norm);
       it = list.find((x) => x.o && x.o.every((o) => opts.includes(norm(o[0])))) || it;
       const ok = it.o.findIndex((o) => o[1] === 1);
       await page.click('.rvp .opt[data-opt="' + (how === 'right' ? ok : (ok + 1) % it.o.length) + '"]');
     }
-    await page.click('#pfoot [data-rv="check"]');
     const fb = norm(await text(page, '#pfoot')), asked = await page.locator('#pfoot [data-out]').count() > 0;
     if (asked) await page.click('#pfoot [data-out="' + conf + '"]'); else await page.click('#pfoot [data-rv="next"]');
     return { found: true, gate, hidden, label, fb, it, num, asked, cur };
@@ -1142,7 +1243,7 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   check('session: every question is a review item of the chapter pages', log.every((x) => x.found), log.filter((x) => !x.found).map((x) => x.t).join(' | '));
   check('session: one question per screen, counted out of 12', log[0].label === '1 מתוך 12' && log[2].label === '3 מתוך 12', log.map((x) => x.label).join(', '));
   const first = log[0];
-  if (first.gate) check('session, stage 1: the options wait until the learner has tried to recall', first.hidden === true);
+  if (first.gate) check('session, stage 1: a word on recalling first, and the options are there at once (no extra button)', first.hidden === false);
   check('session: a wrong answer says so, with the right one', /לא בדיוק/.test(log[2].fb || '') || log[2].open, log[2].fb);
   let mid = await srsOf(p);
   check('session: each answer is kept as it is given (the old page\'s record)', mid.now && mid.now.idx === 3 && mid.now.total === 12 && mid.now.q.length === 9 && mid.now.again.length === 1 && mid.now.res.knew + mid.now.res.hes === 2, J(mid.now && { idx: mid.now.idx, q: mid.now.q.length, again: mid.now.again.length, res: mid.now.res }));
@@ -1200,11 +1301,9 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   const sess = (list) => ({ day: T, q: list.map((it) => ({ id: it.id, a: it.a[0], k: 'due' })), again: [], total: list.length, idx: 0, res: { knew: 0, hes: 0, guess: 0, miss: 0 }, up: 0, due: list.length, fill: 0 });
   const k = await pr('/maslul/#/sys/practice/go', { rec: { sess: sess([G, N, O]) } });
   const kp = k.page;
-  check('stage 1: the question first, the options hidden, a word on why', await kp.locator('.rvp .opts').isHidden() && /קודם מנסים להיזכר/.test(await text(kp, '#rvRecall')) && await kp.locator('#pfoot [data-rv="show"]').count() === 1);
-  await kp.click('#pfoot [data-rv="show"]');
-  check('stage 1: "חשבתי על תשובה" shows the options', await kp.locator('.rvp .opts').isVisible() && !(await kp.locator('#rvRecall').count()));
+  check('stage 1: a word on recalling first; the options are shown, no extra button and no "בדיקה"', await kp.locator('.rvp .opts').isVisible() && /קודם מנסים להיזכר/.test(await text(kp, '#rvRecall')) && !(await kp.locator('#pfoot [data-rv="show"], #pfoot [data-rv="check"]').count()));
   const gok = G.o.findIndex((o) => o[1] === 1);
-  await kp.click('.rvp .opt[data-opt="' + gok + '"]'); await kp.click('#pfoot [data-rv="check"]');
+  await kp.click('.rvp .opt[data-opt="' + gok + '"]');
   check('a right answer: "נכון", and how sure (ידעתי, התלבטתי, ניחשתי)', /נכון/.test(await text(kp, '#pfoot .fb')) && J(await kp.locator('#pfoot [data-out]').allInnerTexts()) === J(['ידעתי', 'התלבטתי', 'ניחשתי']));
   await kp.click('#pfoot [data-out="hes"]');
   await kp.waitForSelector('.rvp .numin input');

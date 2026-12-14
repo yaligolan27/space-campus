@@ -96,6 +96,7 @@
   IC.rw = '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3.5v4.5h4.5"/>';
   IC.fw = '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3.5v4.5h-4.5"/>';
   IC.ext = '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>';
+  IC.search = '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/>';
   IC.trophy = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>';
   function ic(n, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
@@ -672,9 +673,13 @@
   function player(o) {
     /* o: {close, label, steps: [{kind, render(host) -> {q?}, next}], at, left(i), onStep(i), done()} */
     dropLeave();
-    var i = Math.min(o.at || 0, o.steps.length - 1), cur = null, started = Date.now();
+    var i = Math.min(o.at || 0, o.steps.length - 1), cur = null, started = Date.now(), auto = null;
     document.body.classList.add('in-player');
-    LEAVE = function () { document.body.classList.remove('in-player'); document.removeEventListener('keydown', onKey); };
+    if (!o.gloss) GL.pk = null;
+    LEAVE = function () { stopAuto(); document.body.classList.remove('in-player', 'gl-open'); document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', stopAuto); GL.pk = null; };
+    /* after a right answer to a quiz that only checks (no result in the record), the next question comes by itself */
+    function stopAuto() { if (auto) { clearTimeout(auto); auto = null; var b = document.querySelector('#pfoot .btn.auto'); if (b) b.classList.remove('auto'); } }
+    document.addEventListener('pointerdown', stopAuto);
     function bar() {
       return o.steps.map(function (st, k) { return '<i class="' + (k < i ? 'd' : k === i ? 'c' : '') + '"></i>'; }).join('');
     }
@@ -684,33 +689,43 @@
       APP.innerHTML = '<div class="player">' +
         '<header class="ptop"><a class="iconbtn" href="' + o.close + '" aria-label="יציאה, ההתקדמות נשמרת">' + ic('x') + '</a>' +
         '<div class="steps" role="progressbar" aria-label="' + esc(o.label) + '" aria-valuemin="1" aria-valuemax="' + o.steps.length + '" aria-valuenow="' + (i + 1) + '">' + bar() + '</div>' +
+        (o.gloss && GL.pk ? '<button type="button" class="glbtn" data-gl-toggle aria-pressed="' + GL.open + '" aria-controls="gl">' + ic('book') + '<span>מילון</span></button>' : '') +
         '<span class="left num">' + esc(o.left ? o.left(i) : (i + 1) + ' מתוך ' + o.steps.length) + '</span></header>' +
         '<main class="stage" id="main"></main>' +
-        '<footer class="pfoot"><div class="pfoot-in" id="pfoot"></div></footer></div>';
+        '<footer class="pfoot"><div class="pfoot-in" id="pfoot"></div></footer></div>' + (o.gloss ? glHtml() : '');
       cur = st.render(document.getElementById('main')) || {};
+      if (o.gloss && GL.pk) { GL.step = glIds(document.getElementById('main')); glBody(); }
       foot();
       window.scrollTo(0, 0);
       var h = document.querySelector('.stage h1, .stage h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     }
     function foot() {
-      var f = document.getElementById('pfoot'), st = o.steps[i], q = cur.q;
+      var f = document.getElementById('pfoot'), st = o.steps[i], q = cur.q, tap = !!(o.tap && q && q.q.type === 'mcq');
       if (q && !q.checked) {
-        f.innerHTML = '<button type="button" class="link" data-act="reveal">לא בטוח, להראות לי</button><span class="grow"></span><button type="button" class="btn ok" data-act="check"' + (q.picked == null ? ' disabled' : '') + '>בדיקה</button>';
+        f.innerHTML = '<button type="button" class="link" data-act="reveal">לא בטוח, להראות לי</button><span class="grow"></span>' +
+          (tap ? '<span class="tap-h">' + (st.kind === 'idea' ? 'בוחרים תשובה, והיא נבדקת מיד' : 'בוחרים, ומיד רואים אם זה נכון') + '</span>' : '<button type="button" class="btn ok" data-act="check"' + (q.picked == null ? ' disabled' : '') + '>בדיקה</button>');
       } else if (q && q.checked) {
         f.innerHTML = feedback(q.ok, q.why(), q.revealed) + '<button type="button" class="btn ' + (q.ok ? 'ok' : 'pri') + '" data-act="next">' + esc(st.next || 'ממשיכים') + '</button>';
       } else {
         f.innerHTML = (st.back ? '<button type="button" class="link" data-act="back">' + esc(st.back) + '</button>' : '') + '<span class="grow"></span><button type="button" class="btn ' + (st.hot ? 'ok' : 'pri') + '" data-act="next">' + esc(st.next || 'ממשיכים') + '</button>';
       }
+      function check(reveal) {
+        q.revealed = reveal; q.check(reveal); st.answered && st.answered(q); foot();
+        var nb = f.querySelector('[data-act="next"]'); if (nb) nb.focus({ preventScroll: true });
+        /* one tap: a right answer in a quiz screen goes on by itself; in a step of a lesson the reading stays, so it waits */
+        if (tap && q.ok && st.kind !== 'idea' && nb) { nb.classList.add('auto'); auto = setTimeout(function () { auto = null; go(st.jump != null ? st.jump : i + 1); }, 1600); }
+      }
       f.onclick = function (e) {
         var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
         var a = b.getAttribute('data-act');
-        if (a === 'check' || a === 'reveal') { q.revealed = a === 'reveal'; q.check(a === 'reveal'); st.answered && st.answered(q); foot(); var nb = f.querySelector('[data-act="next"]'); if (nb) nb.focus(); }
+        if (a === 'check' || a === 'reveal') check(a === 'reveal');
         else if (a === 'back') { st.backTo != null ? go(st.backTo) : go(i - 1); }
         else go(st.jump != null ? st.jump : i + 1);
       };
-      if (q) q.wire(document.getElementById('main'), function () { var c = f.querySelector('[data-act="check"]'); if (c) c.disabled = q.picked == null; });
+      if (q && !q.checked) q.wire(document.getElementById('main'), function () { if (tap) { if (q.picked != null && !q.checked) check(false); return; } var c = f.querySelector('[data-act="check"]'); if (c) c.disabled = q.picked == null; });
     }
     function go(k) {
+      stopAuto();
       var mins = Math.min((Date.now() - started) / 60000, 4); started = Date.now();
       if (k >= o.steps.length) { o.done && o.done(mins); return; }
       i = Math.max(0, k);
@@ -718,9 +733,9 @@
       draw();
     }
     function onKey(e) {                          /* Enter: check the answer, then go on; on an answer, choose it and check */
-      if (e.key !== 'Enter' || e.target.closest('textarea, a, .link')) return;
-      var o = e.target.closest('.opt');
-      if (o && !o.disabled && !o.classList.contains('sel')) o.click();
+      if (e.key !== 'Enter' || e.target.closest('textarea, a, .link, #gl, .xt, [data-gl]')) return;
+      var op = e.target.closest('.opt');
+      if (op && !op.disabled && !op.classList.contains('sel')) { op.click(); if (o.tap) { e.preventDefault(); return; } }
       var b = document.querySelector('#pfoot [data-act="check"]:not([disabled]), #pfoot [data-act="next"]');
       if (b) { e.preventDefault(); b.click(); }
     }
@@ -931,13 +946,104 @@
     window.addEventListener('message', onMsg); host.addEventListener('click', onClick);
     CLEAN.push(function () { window.removeEventListener('message', onMsg); });
   }
-  /* the words of the glossary that appear in a step: at the side while reading */
-  function termsIn(pk, text) {
-    return (pk.terms || []).filter(function (t) { return t.t && t.t.length > 1 && text.indexOf(t.t) >= 0; }).slice(0, 6);
+  /* ---------- the glossary of the chapter: tap a marked word in the text and its card opens at the side ----------
+     The words come from the pack (pk.terms: t, en, d, id, k, l, f, s, a, r, v); the marks in the text are
+     <span class="xt" data-term="id"> (tools/build_hub_apollo.py). The panel stays open from step to step until it is
+     closed, so it goes along with the reading; on a phone it is a sheet from below. */
+  var GL = { pk: null, cid: null, open: false, sel: null, q: '', f: 'all', step: [] };
+  try { GL.open = localStorage.getItem('maslul:gl') === '1' && innerWidth > 1100; } catch (e) {}
+  function glTerm(id) { return GL.pk && (GL.pk.terms || []).filter(function (t) { return t.id === id; })[0]; }
+  function glIds(host) {                           /* the words marked in a step, in order, once each */
+    var seen = {}, out = [];
+    [].forEach.call((host || document).querySelectorAll('.xt[data-term]'), function (x) { var id = x.getAttribute('data-term'); if (!seen[id] && glTerm(id)) { seen[id] = 1; out.push(id); } });
+    return out;
   }
-  function termsBox(ts, open) {                    /* open beside the reading; folded under a question, so the question stays in view */
+  function glWhere(t) {                            /* the lesson step that explains the word */
+    if (!t.a || !GL.pk) return null;
+    var L = (GL.pk.lessons || []).filter(function (l) { return (l.sections || []).indexOf(t.a) >= 0; })[0];
+    return L ? (SP.sys ? '#/sys' : '#') + '/lesson/' + GL.cid + '/' + L.id + '/s' + (L.sections.indexOf(t.a) + 1) : null;
+  }
+  function glRow(t) {
+    return '<button type="button" class="gl-row' + (t.id === GL.sel ? ' on' : '') + '" data-gl="' + esc(t.id) + '"><b>' + esc(t.t) + '</b>' + (t.k === 'formula' ? '<span class="chip sm">נוסחה</span>' : '') + '<small>' + esc(t.d) + '</small></button>';
+  }
+  function glCard(t) {
+    var w = glWhere(t), here = w && location.hash.indexOf(w.replace(/\/s\d+$/, '')) === 0 && /\/s(\d+)$/.exec(w);
+    return '<article class="gl-card" aria-label="' + esc(t.t) + '"><div class="gl-h"><h3 tabindex="-1">' + esc(t.t) + '</h3>' + (t.en ? '<bdi dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div>' +
+      '<p>' + (t.l || esc(t.d)) + '</p>' +
+      (t.f ? '<div class="gl-f" dir="ltr">' + t.f + '</div>' : '') +
+      (t.s && t.s.length ? '<ul class="gl-s">' + t.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+      (t.v && GL.pk.slug ? '<div class="gl-v"><iframe title="' + esc('ציור: ' + t.t) + '" scrolling="no" src="../hub/apollo-sims/' + esc(GL.pk.slug) + '.html#' + esc(t.v) + '"></iframe></div>' : '') +
+      ((t.r && t.r.length) || w ? '<div class="gl-l">' + (w && !here ? '<a class="link" href="' + w + '">איפה זה מוסבר</a>' : '') +
+        (t.r || []).map(glTerm).filter(Boolean).map(function (r) { return '<button type="button" class="chip" data-gl="' + esc(r.id) + '">' + esc(r.t) + '</button>'; }).join('') + '</div>' : '') +
+      '</article>';
+  }
+  function glList() {
+    var all = (GL.pk && GL.pk.terms) || [], q = GL.q.trim().toLowerCase(), sel = glTerm(GL.sel);
+    var hit = all.filter(function (t) { return (GL.f === 'all' || (GL.f === 'formula') === (t.k === 'formula')) && (!q || (t.t + ' ' + (t.en || '') + ' ' + t.d).toLowerCase().indexOf(q) >= 0); });
+    var h = sel && !q ? glCard(sel) : '';
+    var step = GL.step.filter(function (id) { return id !== GL.sel; }).map(glTerm).filter(Boolean);
+    if (!q && step.length) h += '<h4 class="gl-k">בצעד הזה</h4><div class="gl-rows">' + step.map(glRow).join('') + '</div>';
+    h += '<h4 class="gl-k">' + (q ? hit.length ? hit.length + ' מילים נמצאו' : 'לא נמצאה מילה כזאת בפרק' : 'כל המילים בפרק (' + hit.length + ')') + '</h4><div class="gl-rows">' + hit.map(glRow).join('') + '</div>';
+    return h;
+  }
+  function glHtml() {
+    if (!GL.pk) return '';
+    return '<div class="gl-scrim" data-gl-x' + (GL.open ? '' : ' hidden') + '></div><aside class="gl" id="gl" aria-label="מילון המושגים של הפרק"' + (GL.open ? '' : ' hidden') + '>' +
+      '<div class="gl-top"><span class="gl-ic">' + ic('book') + '</span><div class="grow"><b>מילון המושגים</b><small>' + esc('פרק ' + GL.pk.num + ' · ' + ((GL.pk.terms || []).length) + ' מילים') + '</small></div>' +
+      '<button type="button" class="iconbtn" data-gl-x aria-label="סגירת המילון">' + ic('x') + '</button></div>' +
+      '<div class="gl-tools"><label class="gl-search">' + ic('search') + '<span class="sr">חיפוש במילון</span><input type="search" placeholder="חיפוש מילה" value="' + esc(GL.q) + '" data-gl-q></label>' +
+      '<div class="seg sm" role="group" aria-label="סוג">' + [['all', 'הכל'], ['term', 'מונחים'], ['formula', 'נוסחאות']].map(function (x) { return '<button type="button" data-gl-f="' + x[0] + '" aria-pressed="' + (GL.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="gl-body" id="glBody">' + glList() + '</div></aside>';
+  }
+  function glSync() {                              /* the panel, the button and the marks in the text agree */
+    var g = document.getElementById('gl'), sc = document.querySelector('.gl-scrim'), b = document.querySelector('[data-gl-toggle]');
+    if (g) g.hidden = !GL.open; if (sc) sc.hidden = !GL.open;
+    if (b) b.setAttribute('aria-pressed', String(GL.open));
+    document.body.classList.toggle('gl-open', !!GL.open && !!g);
+    [].forEach.call(document.querySelectorAll('.xt[data-term]'), function (x) { x.classList.toggle('on', GL.open && x.getAttribute('data-term') === GL.sel); });
+    try { localStorage.setItem('maslul:gl', GL.open ? '1' : '0'); } catch (e) {}
+  }
+  function glBody() { var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); b.scrollTop = 0; } glSync(); }
+  function glOpen(id) {
+    if (id && glTerm(id)) { GL.sel = id; GL.q = ''; }
+    GL.open = true;
+    var g = document.getElementById('gl');
+    if (g) { var q = g.querySelector('[data-gl-q]'); if (q) q.value = GL.q; }
+    glBody();
+    var h = document.querySelector('#gl .gl-card h3'); if (h && id) h.focus({ preventScroll: true });
+  }
+  function glClose() { var had = document.activeElement && document.activeElement.closest && document.activeElement.closest('#gl'); GL.open = false; glSync(); if (had) { var b = document.querySelector('[data-gl-toggle]'); if (b) b.focus(); } }
+  document.addEventListener('click', function (e) {
+    if (!GL.pk || !e.target.closest) return;
+    var x = e.target.closest('.xt[data-term]');
+    if (x) { e.preventDefault(); glOpen(x.getAttribute('data-term')); return; }
+    var t = e.target.closest('[data-gl],[data-gl-x],[data-gl-toggle],[data-gl-f]'); if (!t) return;
+    if (t.hasAttribute('data-gl')) glOpen(t.getAttribute('data-gl'));
+    else if (t.hasAttribute('data-gl-x')) glClose();
+    else if (t.hasAttribute('data-gl-toggle')) { if (GL.open) glClose(); else { glOpen(null); var q = document.querySelector('#gl [data-gl-q]'); if (q && innerWidth > 760) q.focus(); } }
+    else { GL.f = t.getAttribute('data-gl-f'); [].forEach.call(document.querySelectorAll('#gl [data-gl-f]'), function (b) { b.setAttribute('aria-pressed', String(b === t)); }); glBody(); }
+  });
+  document.addEventListener('input', function (e) { if (GL.pk && e.target.matches && e.target.matches('[data-gl-q]')) { GL.q = e.target.value; var b = document.getElementById('glBody'); if (b) b.innerHTML = glList(); } });
+  document.addEventListener('keydown', function (e) {
+    if (!GL.pk) return;
+    if (e.key === 'Escape' && GL.open) { glClose(); return; }
+    var x = e.target.closest && e.target.closest('.xt[data-term]');
+    if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); glOpen(x.getAttribute('data-term')); }
+  }, true);
+  window.addEventListener('message', function (e) {   /* the drawing of a word takes the height it reports */
+    var f = document.querySelector('#gl .gl-v iframe'), d = e.data || {};
+    if (f && e.source === f.contentWindow && d.h > 0) f.style.height = Math.ceil(d.h) + 'px';
+    if (f && e.source === f.contentWindow && d.ready) f.closest('.gl-v').classList.add('on');
+  });
+  function termsBox(ids) {                         /* the words of a step, under its reading or its question: each opens its card */
+    var ts = ids.map(glTerm).filter(Boolean);
     if (!ts.length) return '';
-    return '<details class="terms"' + (open ? ' open' : '') + '><summary>' + ic('book') + 'מילים מהצעד הזה</summary><dl>' + ts.map(function (t) { return '<dt>' + esc(t.t) + (t.en ? ' <bdi dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</dt><dd>' + esc(t.d) + '</dd>'; }).join('') + '</dl></details>';
+    return '<div class="terms"><span class="terms-k">' + ic('book') + 'מילים בצעד הזה</span><div class="terms-c">' + ts.map(function (t) { return '<button type="button" class="chip" data-gl="' + esc(t.id) + '">' + esc(t.t) + '</button>'; }).join('') + '</div></div>';
+  }
+  function idsOf(html) {
+    var seen = {}, out = [], re = /data-term="([^"]+)"/g, m;
+    while ((m = re.exec(html))) if (!seen[m[1]]) { seen[m[1]] = 1; out.push(m[1]); }
+    return out;
   }
 
   function lesson(cid, lid, at) {
@@ -973,11 +1079,11 @@
         steps.push({ kind: 'idea', next: k === parts.secs.length - 1 ? 'מה לקחת מהשיעור' : 'לצעד הבא', render: function (host) {
           var q = x.check ? Question(x.check) : null, guess = '';
           try { guess = k === 0 ? sessionStorage.getItem('maslul:guess:' + cid + ':' + lid) || '' : ''; } catch (e) {}
-          var html = fixHtml(x.html.join('')), ts = termsIn(pk, plain(html));
+          var html = fixHtml(x.html.join('')), ts = idsOf(html);
           host.innerHTML = '<div class="idea"><span class="kick">' + esc(kick + ': צעד ' + (k + 1) + ' מתוך ' + parts.secs.length) + '</span><h2>' + esc(x.n) + '</h2>' +
             (guess ? '<p class="mine">' + ic('bulb') + 'הניחוש שלך: ' + esc(guess) + '</p>' : '') +
-            '<div class="x-read">' + html + '</div>' + (q ? '' : termsBox(ts, true)) + '</div>' +
-            (q ? '<aside class="ask" aria-label="בדיקה"><span class="chip vio ask-k">' + ic('check') + 'בודקים שזה ישב</span><div class="q">' + q.html() + '</div>' + termsBox(ts, false) + '</aside>' : '');
+            '<div class="x-read">' + html + '</div>' + (q ? '' : termsBox(ts)) + '</div>' +
+            (q ? '<aside class="ask" aria-label="בדיקה"><span class="chip vio ask-k">' + ic('check') + 'בודקים שזה ישב</span><div class="q">' + q.html() + '</div>' + termsBox(ts) + '</aside>' : '');
           wireSims(host);
           return { q: q };
         }, answered: function (q) { if (q.ok) change(function (s) { addEvidence(s, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q.q, ok: true }); }); } });
@@ -1002,7 +1108,8 @@
       var nSteps = steps.length;
       var resume = at ? Math.max(1, Math.min(at, parts.secs.length)) : Math.min(rec.done ? 0 : rec.mstep || 0, parts.secs.length + 1);   /* ".../s2": the second step (links of Riki and the personal area) */
       function left(i) { var f = i / nSteps; return 'נשארו ' + minText((L.minutes || L0.min) * (1 - f)); }
-      player({ close: close, label: 'ההתקדמות בשיעור', steps: steps, at: resume, left: left,
+      GL.pk = pk; GL.cid = cid; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
+      player({ close: close, label: 'ההתקדמות בשיעור', steps: steps, at: resume, left: left, gloss: true, tap: true,
         onStep: function (i, mins) {
           change(function (s) {
             var t = topicOf(s, cid), r = t.lessons[lid] || (t.lessons[lid] = {});
@@ -1187,7 +1294,7 @@
           return { q: q };
         }, answered: function (q) { rateCard(all[id], q.ok ? 3 : 1, q.ok); } };
       });
-      player({ close: close, label: 'ההתקדמות בחזרה', steps: steps, at: 0, left: function (i) { return (i + 1) + ' מתוך ' + ids.length; }, done: function () {
+      player({ close: close, label: 'ההתקדמות בחזרה', steps: steps, at: 0, tap: true, left: function (i) { return (i + 1) + ' מתוך ' + ids.length; }, done: function () {
         practiceDone(qs.filter(function (q) { return q && q.ok; }).length, ids.length, false, pr.k);
       } });
     }).catch(function () { shell(close, 'החזרה היומית', '<div class="empty"><h2>השאלות לא נטענו</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); });
@@ -1339,7 +1446,7 @@
   function agoText(ms) { var s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 45 ? 'עכשיו' : s < 3600 ? 'לפני ' + durText(Math.round(s / 60)) : 'ב-' + hm(ms); }
 
   /* what kind of session (by its title, as the course plan writes them), and its chapter of the course */
-  var KIND = { lecture: ['הרצאה', 'pri'], self: ['עבודה עצמית', 'teal'], exam: ['מבחן', 'coral'], practice: ['התנסות', 'vio'], debrief: ['תחקור', 'sun'],
+  var KIND = { lecture: ['הרצאה', 'pri'], self: ['עבודה עצמית', 'teal'], exam: ['מבחן', 'coral'], practice: ['התנסות', 'vio'], debrief: ['תחקור', 'pink'],
     trip: ['סיור ופעילות חוץ', 'ok'], internal: ['מפגש פנימי', 'mut'], ceremony: ['מסדר', 'sun'], breaks: ['הפסקה', 'mut'] };
   var KRULES = [
     ['breaks', /^\s*(הפסקה|הפסקת|ארוחת|ארוחה|צהריים|זמן פנוי|פנוי\s*$)/], ['self', /ע"ע|ע״ע|עבודה עצמית|למידה עצמית|תרגול עצמי/], ['exam', /מבחן|בוחן|בחינה/],
@@ -1555,43 +1662,108 @@
     return '<div class="ag-more" id="m-' + esc(e.key) + '"><p class="num">' + esc(when) + '</p>' + (e.loc ? '<p>' + esc(e.loc) + '</p>' : '') +
       (note ? '<p class="ag-note">' + esc(note) + '</p>' : '') + (desc ? '<p class="ag-desc">' + esc(desc) + '</p>' : '') + links(e) + '</div>';
   }
-  function row(e, now, compact) {
-    var ch = changeOf(e.key), live = e.s <= now && e.e > now, open = SC.open === e.key, k = kindName(e);
-    var cls = 'ag-ev ' + tone(e) + (e.e <= now ? ' past' : '') + (live ? ' live' : '') + (ch ? ' chg' : '') + (open ? ' open' : '');
-    var sub = (e.title === k ? '' : k) + (e.ch ? (e.title === k ? '' : ' · ') + 'פרק ' + e.ch.num : '');
-    return '<li class="' + cls + '"><button type="button" class="ag-b" data-sc="ev" data-v="' + esc(e.key) + '" aria-expanded="' + open + '" aria-controls="m-' + esc(e.key) + '">' +
-      '<span class="ag-t num">' + (e.allDay ? 'כל היום' : '<b>' + hm(e.s) + '</b>' + (compact ? '' : hm(e.e))) + '</span><span class="kd" aria-hidden="true"></span>' +
-      '<span class="grow">' + (sub || e.staff || ch ? '<small class="ag-k">' + esc(sub) + (e.staff ? STAFF_TAG : '') + (ch ? '<em>' + CHW[ch.type][0] + '</em>' : '') + '</small>' : '') +
-      '<b class="ag-n">' + esc(e.title) + '</b>' + (e.loc && !compact ? '<small class="ag-l">' + esc(e.loc) + '</small>' : '') + '</span>' +
-      (live ? '<span class="chip pri">עכשיו</span>' : '') + '</button>' + (open ? more(e) : '') + '</li>';
-  }
+  /* ---- the board: a calendar like Google Calendar ----
+     A time grid: an hour axis, one column per day (the week) or one wide column (the day, and always on a phone), the
+     sessions as coloured blocks by kind and placed by their hours, sessions at the same time side by side, breaks as
+     hatched bands, whole days in a row of their own above, and the now line across today. A session opens its card
+     beside it (a sheet from the bottom on a phone), with its hours, room, notes and its chapter of the course. */
   function breakWord(t) { return /צהריים|ארוח/.test(t) ? 'צהריים' : /פנוי/.test(t) ? 'זמן פנוי' : 'הפסקה'; }
-  function dayList(k, today) {
-    var now = Date.now(), list = ofDay(k), rows = [], placed = k !== today;
-    (SC.diff || []).forEach(function (c) { if (c.type === 'cancelled' && !c.from.a && dayOf(c.from.s) === k) list.push({ ghost: true, s: c.from.s, e: c.from.e, title: c.from.t }); });
-    list.sort(function (a, b) { return (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0) || a.s - b.s || (a.ghost ? 1 : 0) - (b.ghost ? 1 : 0); });
-    list.forEach(function (e) {
-      if (!placed && !e.allDay && e.s > now) { rows.push('<li class="ag-now" aria-label="' + esc('עכשיו, ' + hm(now)) + '"><span class="num">' + hm(now) + '</span><i></i></li>'); placed = true; }
-      if (e.ghost) rows.push('<li class="ag-ev ghost"><div class="ag-b"><span class="ag-t num"><b>' + hm(e.s) + '</b>' + hm(e.e) + '</span><span class="kd" aria-hidden="true"></span><span class="grow"><small class="ag-k"><em>בוטל</em></small><b class="ag-n"><s>' + esc(e.title) + '</s></b></span></div></li>');
-      else if (e.kind === 'breaks' && !e.allDay) rows.push('<li class="ag-br' + (e.e <= now ? ' past' : '') + '"><span class="num">' + hm(e.s) + '</span><span>' + esc(breakWord(e.title) + ' · ' + durText(Math.round((e.e - e.s) / 60000))) + '</span></li>');
-      else rows.push(row(e, now));
-    });
-    if (!placed && list.length) rows.push('<li class="ag-now" aria-label="' + esc('עכשיו, ' + hm(now)) + '"><span class="num">' + hm(now) + '</span><i></i></li>');
-    return '<h3 class="ag-h">' + esc(kLong(k)) + (k === today ? ' <span class="chip pri">היום</span>' : '') + '</h3>' +
-      (rows.length ? '<ol class="ag">' + rows.join('') + '</ol>' : '<p class="ag-none">אין מפגשים ביום הזה.</p>');
-  }
   function weekDays() {
     var out = [], i, k;
     for (i = 0; i < 7; i++) { k = kAdd(SC.wk, i); if (i < 5 || ofDay(k).length) out.push(k); }
     return out;
   }
-  function weekGrid(days, today) {
-    var now = Date.now();
-    return '<div class="sc-wk" style="--n:' + days.length + '">' + days.map(function (k) {
-      var list = ofDay(k).filter(function (e) { return e.kind !== 'breaks'; });
-      return '<div class="sc-col' + (k === today ? ' today' : '') + '"><h3>' + DAYN[kWd(k)] + ' <small class="num">' + kShort(k) + '</small></h3>' +
-        (list.length ? '<ol class="ag">' + list.map(function (e) { return row(e, now, true); }).join('') + '</ol>' : '<p class="ag-none">אין מפגשים</p>') + '</div>';
-    }).join('') + '</div>';
+  function lanes(list) {
+    var out = [], cluster = [], end = 0;
+    function flush() {
+      var cols = [];
+      cluster.forEach(function (e) { var c = 0; while (cols[c] && cols[c] > e.s) c++; cols[c] = e.e; e.lane = c; });
+      cluster.forEach(function (e) { e.lanes = cols.length; out.push(e); });
+      cluster = [];
+    }
+    list.slice().sort(function (a, b) { return a.s - b.s || b.e - a.e; }).forEach(function (x) {
+      if (cluster.length && x.s >= end) { flush(); end = 0; }
+      cluster.push(x); end = Math.max(end, x.e);
+    });
+    if (cluster.length) flush();
+    return out;
+  }
+  function rangeText(a, z) {
+    var A = kp(a), Z = kp(z);
+    return A.m === Z.m ? A.d + '–' + Z.d + ' ' + MONTHS[A.m - 1] : A.d + ' ' + MONTHS[A.m - 1] + ' – ' + Z.d + ' ' + MONTHS[Z.m - 1];
+  }
+  function evLabel(e) {
+    var ch = changeOf(e.key);
+    return e.title + ', ' + (e.allDay ? 'כל היום' : DAYN[kWd(dayOf(e.s))] + ' ' + hm(e.s) + ' עד ' + hm(e.e)) + (e.loc ? ', ' + e.loc : '') + (e.staff ? ', סגל בלבד' : '') + (ch ? ', ' + CHW[ch.type][0] : '');
+  }
+  function evCard(e, top, side) {
+    var k = kindName(e), sub = (e.title === k ? '' : k) + (e.ch ? (e.title === k ? '' : ' · ') + 'פרק ' + e.ch.num : '');
+    return '<div class="sc-pop ' + tone(e) + (side ? ' ' + side : '') + '" role="dialog" aria-label="' + esc(e.title) + '" style="--top:' + Math.round(top) + 'px">' +
+      '<div class="sc-pop-h"><span class="kd" aria-hidden="true"></span><small>' + esc(sub || k) + (e.staff ? STAFF_TAG : '') + '</small>' +
+      '<button type="button" class="iconbtn sm" data-sc="close" aria-label="סגירה">' + ic('x') + '</button></div>' +
+      '<h3>' + esc(e.title) + '</h3>' + more(e) + '</div>';
+  }
+  function cal(days, today, wide) {
+    var now = Date.now(), n = days.length, timed = [], allDay = [], lo = 8 * 60, hi = 17 * 60, openE = SC.open && byKey(SC.open);
+    days.forEach(function (k) {
+      var a = wall(k);
+      ofDay(k).forEach(function (e) {
+        if (e.allDay) { if (allDay.indexOf(e) < 0) allDay.push(e); return; }
+        timed.push({ k: k, e: e });
+        lo = Math.min(lo, Math.max(0, (e.s - a) / 60000));
+        hi = Math.max(hi, Math.min(1440, (e.e - a) / 60000));
+      });
+    });
+    lo = Math.floor(lo / 60) * 60; hi = Math.ceil(hi / 60) * 60;
+    var ppm = wide ? (NARROW.matches ? 1.3 : 1.25) : 1.1, H = Math.round((hi - lo) * ppm), hr = 60 * ppm;
+    var adN = 0, popK = '';
+    if (openE && shown(openE)) days.forEach(function (k) { if (!popK && (openE.allDay ? openE.dS <= k && openE.dE > k : dayOf(openE.s) === k)) popK = k; });
+    days.forEach(function (k) { adN = Math.max(adN, allDay.filter(function (e) { return e.dS <= k && e.dE > k; }).length); });
+    var ax = '<div class="sc-ax" aria-hidden="true"><div class="sc-ax-h"></div>' + (adN ? '<div class="sc-ax-ad">כל היום</div>' : '') + '<div class="sc-ax-t">', m, nm = -1;
+    for (m = lo; m < hi; m += 60) ax += '<span style="top:' + Math.round((m - lo) * ppm) + 'px">' + p2(m / 60) + ':00</span>';
+    if (days.indexOf(today) >= 0) { nm = (now - wall(today)) / 60000; if (nm >= lo && nm <= hi) ax += '<span class="now" style="top:' + Math.round((nm - lo) * ppm) + 'px">' + hm(now) + '</span>'; else nm = -1; }
+    ax += '</div></div>';
+    var cols = days.map(function (k, ci) {
+      var a = wall(k), wd = DAYN[kWd(k)], p = kp(k), html = '', pop = '';
+      var head = wide ? '<h3><span class="sc-dn">' + esc(kLong(k)) + '</span>' + (k === today ? '<span class="chip pri">היום</span>' : '') + '</h3>'
+        : '<h3 aria-label="' + esc(kLong(k) + (k === today ? ', היום' : '')) + '"><small>' + wd + '</small><b class="num">' + p.d + '</b></h3>';
+      var ads = allDay.filter(function (e) { return e.dS <= k && e.dE > k; });
+      var adh = adN ? '<div class="sc-ad">' + ads.map(function (e) {
+        var ch = changeOf(e.key);
+        return '<button type="button" class="ad ag-ev ' + tone(e) + (e.staff ? ' st' : '') + (ch ? ' chg' : '') + (SC.open === e.key ? ' open' : '') + '" data-sc="ev" data-v="' + esc(e.key) + '" aria-expanded="' + (SC.open === e.key) + '" aria-label="' + esc(evLabel(e)) + '">' +
+          (e.staff ? STAFF_TAG : '') + esc(e.title) + '</button>';
+      }).join('') + '</div>' : '';
+      timed.filter(function (x) { return x.k === k && x.e.kind === 'breaks'; }).forEach(function (x) {
+        var t = Math.max(0, (x.e.s - a) / 60000 - lo) * ppm, h = Math.max(4, (x.e.e - x.e.s) / 60000 * ppm), d = Math.round((x.e.e - x.e.s) / 60000);
+        html += '<div class="sc-brk' + (x.e.e <= now ? ' past' : '') + '" style="top:' + Math.round(t) + 'px;height:' + Math.round(h) + 'px" title="' + esc(x.e.title + ' ' + hm(x.e.s) + '–' + hm(x.e.e)) + '">' +
+          (h >= 22 ? '<span>' + esc(breakWord(x.e.title) + (h >= 40 || wide ? ' · ' + durText(d) : '')) + '</span>' : '') + '</div>';
+      });
+      var ghosts = (SC.diff || []).filter(function (c) { return c.type === 'cancelled' && !c.from.a && dayOf(c.from.s) === k; })
+        .map(function (c) { return { ghost: true, key: c.key, s: c.from.s, e: c.from.e, title: c.from.t }; });
+      var items = lanes(timed.filter(function (x) { return x.k === k && x.e.kind !== 'breaks'; }).map(function (x) { return x.e; }).concat(ghosts));
+      items.forEach(function (e) {
+        var top = Math.max(0, (e.s - a) / 60000 - lo) * ppm, h = Math.max(20, (Math.min(e.e, a + DAY) - Math.max(e.s, a)) / 60000 * ppm - 2);
+        var w = 100 / e.lanes, size = h < 34 ? ' xs' : h < 56 ? ' sm' : '';
+        var pos = 'top:' + Math.round(top) + 'px;height:' + Math.round(h) + 'px;inset-inline-start:calc(' + (e.lane * w).toFixed(3) + '% + 2px);width:calc(' + w.toFixed(3) + '% - 4px)';
+        if (e.ghost) {
+          html += '<div class="ev ag-ev ghost' + size + '" style="' + pos + '"><span class="ev-t"><s>' + esc(e.title) + '</s></span><span class="ev-m num">' + hm(e.s) + '–' + hm(e.e) + '</span><span class="ev-x">בוטל</span></div>';
+          return;
+        }
+        var ch = changeOf(e.key), live = e.s <= now && e.e > now, open = SC.open === e.key;
+        var cls = 'ev ag-ev ' + tone(e) + size + (e.e <= now ? ' past' : '') + (live ? ' live' : '') + (ch ? ' chg' : '') + (e.staff ? ' st' : '') + (open ? ' open' : '') + (e.kind === 'internal' ? ' int' : '');
+        html += '<button type="button" class="' + cls + '" data-sc="ev" data-v="' + esc(e.key) + '" aria-expanded="' + open + '" aria-controls="m-' + esc(e.key) + '" aria-label="' + esc(evLabel(e)) + '" style="' + pos + '">' +
+          '<span class="ev-t">' + (e.staff ? STAFF_TAG : '') + esc(e.title) + '</span>' +
+          '<span class="ev-m"><span class="num">' + hm(e.s) + '–' + hm(e.e) + '</span>' + (e.loc && (wide || h >= 76) ? '<span class="ev-l">' + esc(e.loc) + '</span>' : '') + (e.ch ? '<em>פרק ' + e.ch.num + '</em>' : '') + '</span>' +
+          (ch ? '<span class="ev-x">' + CHW[ch.type][0] + '</span>' : '') + '</button>';
+      });
+      if (k === today && nm >= 0) html += '<i class="sc-nowl" style="top:' + Math.round((nm - lo) * ppm) + 'px" aria-label="' + esc('עכשיו, ' + hm(now)) + '" role="img"></i>';
+      if (k === popK) {
+        var et = openE.allDay ? 0 : Math.max(0, (openE.s - a) / 60000 - lo) * ppm;
+        pop = evCard(openE, Math.max(0, Math.min(et, H - 250)), wide ? 'in' : ci >= n - 2 && n > 2 ? 'before' : 'after');
+      }
+      return '<div class="sc-col' + (k === today ? ' today' : '') + (k < today ? ' gone' : '') + '">' + head + adh + '<div class="sc-tm">' + html + pop + '</div></div>';
+    }).join('');
+    return '<div class="sc-cal ' + (wide ? 'sc-dv' : 'sc-wk') + '" style="--n:' + n + ';--h:' + H + 'px;--hr:' + hr.toFixed(2) + 'px;--adn:' + adN + '">' + ax + cols + '</div>';
   }
   function bounds() {
     var t = dayOf(Date.now()), a = SC.ev.length ? dayOf(SC.ev[0].s) : t, z = SC.ev.length ? dayOf(SC.ev[SC.ev.length - 1].s) : t, c = course5();
@@ -1608,19 +1780,20 @@
   function board(today) {
     var days = weekDays(), v = viewNow(), wn = weekNo(SC.wk), b = bounds(), staff = SC.ev.some(function (e) { return e.staff; });
     if (days.indexOf(SC.day) < 0) SC.day = days.indexOf(today) >= 0 ? today : days[0];
-    var kinds = {};
-    SC.ev.forEach(function (e) { if (shown(e) && e.kind !== 'breaks') kinds[e.kind] = 1; });
+    var kinds = {}, onWeek = kSun(today) === SC.wk && (v === 'week' || SC.day === today);
+    SC.ev.forEach(function (e) { if (shown(e)) kinds[e.kind] = 1; });
     return '<section class="card sc-board" aria-label="הלוח של השבוע"><div class="sc-bh">' +
-      '<button type="button" class="iconbtn" data-sc="wk" data-v="-1" aria-label="השבוע הקודם"' + (SC.wk <= b.a ? ' disabled' : '') + '>' + ic('chev', 'flip') + '</button>' +
-      '<h2 class="grow">' + (wn ? 'שבוע ' + wn + ' ' : 'שבוע ') + '<small class="num">' + kShort(SC.wk) + '–' + kShort(kAdd(SC.wk, 4)) + '</small></h2>' +
-      '<button type="button" class="iconbtn" data-sc="wk" data-v="1" aria-label="השבוע הבא"' + (SC.wk >= b.z ? ' disabled' : '') + '>' + ic('chev') + '</button>' +
-      '<div class="seg only-d" role="group" aria-label="תצוגת הלוח"><button type="button" data-sc="view" data-v="week" aria-pressed="' + (v === 'week') + '">שבוע</button><button type="button" data-sc="view" data-v="day" aria-pressed="' + (v === 'day') + '">יום</button></div></div>' +
+      '<button type="button" class="btn ghost sm sc-today" data-sc="today"' + (onWeek ? ' aria-disabled="true"' : '') + '>היום</button>' +
+      '<span class="sc-arr"><button type="button" class="iconbtn" data-sc="wk" data-v="-1" aria-label="השבוע הקודם"' + (SC.wk <= b.a ? ' disabled' : '') + '>' + ic('chev', 'flip') + '</button>' +
+      '<button type="button" class="iconbtn" data-sc="wk" data-v="1" aria-label="השבוע הבא"' + (SC.wk >= b.z ? ' disabled' : '') + '>' + ic('chev') + '</button></span>' +
+      '<h2 class="grow">' + (wn ? 'שבוע ' + wn + ' ' : 'שבוע ') + '<small>' + esc(rangeText(SC.wk, kAdd(SC.wk, days.length - 1))) + '</small></h2>' +
+      '<div class="seg only-d" role="group" aria-label="תצוגת הלוח"><button type="button" data-sc="view" data-v="day" aria-pressed="' + (v === 'day') + '">יום</button><button type="button" data-sc="view" data-v="week" aria-pressed="' + (v === 'week') + '">שבוע</button></div></div>' +
       (v === 'day' ? '<div class="sc-days" role="group" aria-label="הימים בשבוע">' + days.map(function (k) {
         var n = ofDay(k).filter(function (e) { return e.kind !== 'breaks'; }).length;
         return '<button type="button" data-sc="day" data-v="' + k + '" aria-pressed="' + (k === SC.day) + '" class="' + (k === today ? 'today' : '') + '" aria-label="' + esc(kLong(k) + (k === today ? ', היום' : '') + ', ' + (n ? n + ' מפגשים' : 'אין מפגשים')) + '">' +
-          '<b>' + DAYL[kWd(k)] + '</b><span class="num">' + kShort(k) + '</span><i class="' + (n ? 'has' : '') + '"></i></button>';
-      }).join('') + '</div>' + dayList(SC.day, today) : weekGrid(days, today)) +
-      '<div class="sc-legend">' + Object.keys(KIND).filter(function (k) { return kinds[k]; }).map(function (k) { return '<span class="t-' + KIND[k][1] + '"><span class="kd"></span>' + KIND[k][0] + '</span>'; }).join('') +
+          '<small>' + DAYL[kWd(k)] + '</small><b class="num">' + kp(k).d + '</b><i class="' + (n ? 'has' : '') + '"></i></button>';
+      }).join('') + '</div>' + cal([SC.day], today, true) : cal(days, today, false)) +
+      '<div class="sc-legend">' + Object.keys(KIND).filter(function (k) { return kinds[k]; }).map(function (k) { return '<span class="t-' + KIND[k][1] + (k === 'breaks' ? ' brk' : k === 'internal' ? ' int' : '') + '"><span class="kd"></span>' + KIND[k][0] + '</span>'; }).join('') +
       (staff ? '<button type="button" class="sc-stf" data-sc="staff" aria-pressed="' + !hideStaff() + '" title="כיבוי מציג את הלוח כפי שחניכים רואים אותו">' + STAFF_TAG + 'מפגשי סגל</button>' : '') + '</div></section>';
   }
   function scheduleFoot() {
@@ -1690,13 +1863,18 @@
       '<div class="sc" id="scBody"></div></main>' + tabbar(SYS_LINKS.schedule, pr);
     APP.onclick = function (ev) {
       var t = ev.target.closest && ev.target.closest('[data-sc],[data-go-ch]');
+      /* a press outside the card of a session puts the card away (as in a calendar) */
+      if (!t && SC.open && !(ev.target.closest && ev.target.closest('.sc-pop'))) { SC.open = ''; paintSchedule(); return; }
       if (!t || t.disabled) return;
       if (t.hasAttribute('data-go-ch')) { VIEW.chapter = t.getAttribute('data-go-ch'); VIEW.part = partOf(VIEW.chapter); return; }
       var a = t.getAttribute('data-sc'), v = t.getAttribute('data-v'), today = dayOf(Date.now()), e;
+      if (a !== 'ev' && a !== 'close') SC.open = '';
       if (a === 'wk' || a === 'week') {
         SC.wk = a === 'wk' ? kAdd(SC.wk, 7 * +v) : v;
         SC.day = kSun(today) === SC.wk ? today : SC.wk;
-      } else if (a === 'day') SC.day = v;
+      } else if (a === 'today') { SC.wk = kSun(today); SC.day = today; }
+      else if (a === 'close') { SC.jump = SC.open; SC.open = ''; }
+      else if (a === 'day') SC.day = v;
       else if (a === 'view') lsSet(SCK.view, v);
       else if (a === 'ev' && (e = byKey(v))) {
         var inBoard = !!t.closest('.sc-board');
@@ -1707,6 +1885,10 @@
       else if (a === 'sample' || a === 'real') { SC.sample = a === 'sample'; SC.b = null; SC.ev = []; SC.diff = null; SC.wk = ''; SC.need = ''; SC.err = ''; SC.ver = ''; schedLoad(); }
       else if (a === 'retry') schedLoad();
       paintSchedule();
+    };
+    APP.onkeydown = function (ev) {
+      if (ev.key !== 'Escape' || !SC.open) return;
+      SC.jump = SC.open; SC.open = ''; paintSchedule();
     };
     paintSchedule();
     schedLoad();
@@ -2261,12 +2443,11 @@
         (e.kind === 'fill' ? '<span class="chip sun" title="תרגול שלא משנה את לוח החזרות">חיזוק</span>' : '') + '</div>' +
         (cur.q ? cur.q.html() : '<h3 class="q-t">' + esc(it.q) + '</h3><label class="guess"><span>התשובה שלך</span><textarea rows="4" placeholder="כותבים במילים שלך, ואז משווים לתשובה לדוגמה"></textarea></label><div id="rvModel"></div>') +
         '</div></main><footer class="pfoot"><div class="pfoot-in" id="pfoot"></div></footer></div>';
-      if (cur.gate) {                              /* stage 1: the options wait until the learner has tried to recall */
-        var ops = document.querySelector('#main .opts');
-        ops.hidden = true;
-        ops.insertAdjacentHTML('beforebegin', '<div class="rv-recall" id="rvRecall">' + ic('bulb') + '<span>קודם מנסים להיזכר בראש, בלי אפשרויות. ואז בוחרים.</span></div>');
+      if (cur.gate) {                              /* stage 1: first recall in the head; the options are there, one tap away (no extra button) */
+        document.querySelector('#main .opts').insertAdjacentHTML('beforebegin', '<div class="rv-recall" id="rvRecall">' + ic('bulb') + '<span>קודם מנסים להיזכר בראש, ורק אז מסתכלים על האפשרויות.</span></div>');
+        cur.gate = false;
       }
-      if (cur.q) cur.q.wire(document.getElementById('main'), foot);
+      if (cur.q) cur.q.wire(document.getElementById('main'), function () { if (cur.q.q.type !== 'mcq') foot(); else if (cur.q.picked != null && !cur.q.checked) rvCheck(); });
       foot();
       window.scrollTo(0, 0);
       var h = document.querySelector('.stage .q-t'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -2289,7 +2470,7 @@
         else if (cur.shown) f.innerHTML = '<div class="rv-cf" role="group" aria-label="איך יצא?"><span>איך יצא?</span><button type="button" class="btn ghost sm" data-out="knew">ידעתי</button><button type="button" class="btn ghost sm" data-out="hes">חלקית</button><button type="button" class="btn ghost sm" data-out="miss">לא ידעתי</button></div>';
         else f.innerHTML = noIdea + '<button type="button" class="btn pri" data-rv="model">להציג תשובה לדוגמה</button>';
       } else if (!q.checked) {
-        f.innerHTML = noIdea + (cur.gate ? '<button type="button" class="btn pri" data-rv="show">חשבתי על תשובה, להציג אפשרויות</button>' : '<button type="button" class="btn ok" data-rv="check"' + (q.picked == null ? ' disabled' : '') + '>בדיקה</button>');
+        f.innerHTML = noIdea + (q.q.type === 'mcq' ? '<span class="tap-h">בוחרים, ומיד רואים אם זה נכון</span>' : '<button type="button" class="btn ok" data-rv="check"' + (q.picked == null ? ' disabled' : '') + '>בדיקה</button>');
       } else {
         var w = q.why(), fb = feedback(q.ok, w, q.revealed);
         if (cur.idk) fb = '<div class="fb no" role="status"><span class="fb-i no">' + ic('x') + '</span><div class="grow"><b>' + esc('בסדר, זה בדיוק הזמן ללמוד. התשובה: ' + w.right) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '</div></div>';
@@ -2304,17 +2485,19 @@
         if (a === 'idk') return idk();
         if (a === 'model') { var ta = document.querySelector('#main textarea'); if (ta) ta.readOnly = true; showModel(); foot(); var g = f.querySelector('[data-out]'); if (g) g.focus(); return; }
         if (a === 'show') { document.querySelector('#main .opts').hidden = false; var r = document.getElementById('rvRecall'); if (r) r.remove(); cur.gate = false; foot(); var o = document.querySelector('#main .opt'); if (o) o.focus(); return; }
-        if (a === 'check') {
-          q.check(false);
-          if (!q.ok) settle('miss'); else if (cur.retry) settle('knew');
-          foot(); var nb = f.querySelector('[data-out], [data-rv="next"]'); if (nb) nb.focus();
-        }
+        if (a === 'check') rvCheck();
       };
     }
-    function onKey(e) {                            /* Enter: choose the answer in focus and check it, then go on */
+    function rvCheck() {                           /* the answer is checked the moment it is chosen */
+      var q = cur.q, f = document.getElementById('pfoot');
+      q.check(false);
+      if (!q.ok) settle('miss'); else if (cur.retry) settle('knew');
+      foot(); var nb = f.querySelector('[data-out], [data-rv="next"]'); if (nb) nb.focus({ preventScroll: true });
+    }
+    function onKey(e) {                            /* Enter: choose the answer in focus (it is checked at once), then go on */
       if (e.key !== 'Enter' || e.target.closest('textarea, a, .link, [data-out]')) return;
       var o = e.target.closest('.opt');
-      if (o && !o.disabled && !o.classList.contains('sel')) o.click();
+      if (o && !o.disabled && !o.classList.contains('sel')) { o.click(); e.preventDefault(); return; }
       var b = document.querySelector('#pfoot [data-rv="check"]:not([disabled]), #pfoot [data-rv="next"], #pfoot [data-rv="show"]');
       if (b) { e.preventDefault(); b.click(); }
     }
@@ -3333,7 +3516,7 @@
   function route(force) {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP;
     dropLeave();
-    APP.onclick = null;
+    APP.onclick = null; APP.onkeydown = null;
     SP = sys ? SYS : DIG;
     if (SP !== was) VIEW = { part: null, chapter: null };
     if (sys && !member()) { SP = DIG; sysGate(); }
