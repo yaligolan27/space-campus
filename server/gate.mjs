@@ -19,6 +19,13 @@
      /admin/            the dashboard's empty frame (its numbers come from the database, which checks the role)
      /apollo-system/    the in-person system's frame: entrance, schedule, attendance, staff (each asks the database itself)
      /api/              functions that check the caller themselves
+   Where a visitor is sent: the campus address itself ("/" or "/index.html", with no query or with ?to=sys) leads to the
+   landing page /welcome/, which says what the campus is and has the sign-up and sign-in buttons. Every other closed
+   address leads to the sign-in page, which brings the person back to the address after signing in. Somebody who has
+   signed in on this browser before is not a visitor even when the door's cookie has run out: the account script keeps a
+   second cookie, `campus_known` (it holds only "1", and goes at sign-out), and such a browser goes through the sign-in
+   page, which renews the door cookie and comes straight back without a stop.
+
    Everything else is closed, including any folder added later. A path that tries to climb out of an open folder
    ("..", an encoded slash) is treated as closed.
 
@@ -28,6 +35,8 @@ import { checkAccount } from './supabase-auth.mjs';
 
 export const COOKIE = 'campus_at';
 export const SIGN_IN_PAGE = '/account/';
+export const LANDING_PAGE = '/welcome/';
+export const KNOWN = 'campus_known';
 const OPEN_FILES = new Set(['/robots.txt', '/favicon.ico']);
 const OPEN_DIRS = ['/account/', '/welcome/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
 
@@ -79,10 +88,19 @@ function page(status, title, text, extra = {}) {
   return new Response(html, { status, headers: Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, extra) });
 }
 
+/* The campus address opened by a visitor goes to the landing page (see the top of this file); null for anything else. */
+function landingFor(request, url, reason) {
+  if (reason !== 'signin' || !opensPage(request)) return null;
+  if (url.pathname !== '/' && url.pathname !== '/index.html') return null;
+  if (url.search && url.search !== '?to=sys') return null;
+  if (new RegExp('(?:^|;\\s*)' + KNOWN + '=1\\s*(?:;|$)').test(String(request.headers.get('cookie') || ''))) return null;
+  return LANDING_PAGE + url.search;
+}
+
 function refuse(request, url, reason) {
   const headers = closedHeaders(reason);
   if (opensPage(request)) {
-    headers.Location = SIGN_IN_PAGE + '?next=' + encodeURIComponent(url.pathname + url.search);
+    headers.Location = landingFor(request, url, reason) || SIGN_IN_PAGE + '?next=' + encodeURIComponent(url.pathname + url.search);
     return new Response(null, { status: 302, headers });
   }
   const status = reason === 'register' || reason === 'blocked' ? 403 : 401;
