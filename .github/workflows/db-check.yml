@@ -3,7 +3,7 @@ name: בדיקת מיגרציות
 # בכל PR שמשנה מיגרציה: מריצים את כולן על Postgres נקי כדי לתפוס שגיאות לפני המיזוג.
 on:
   pull_request:
-    paths: ["supabase/**", "scripts/db-deploy.sh"]
+    paths: ["supabase/**", "scripts/db-deploy.sh", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs"]
 
 jobs:
   check:
@@ -55,3 +55,16 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/command_test.sql 2>&1 | tee /tmp/command.log
           grep -q "ALL COMMAND TESTS PASSED" /tmp/command.log
+      # שירות ריקי (supabase/functions/riki): רץ כאן באמת, ב-Deno, מול בסיס הנתונים הזמני. במקום Google ו-Anthropic עונים
+      # שרתים מדומים, כך שאין מפתח ואין עלות. נבדק שבלי כניסה אין שירות, ושהתקרות נספרות לפי החשבון.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: בדיקות שירות ריקי (לוגיקה, בדיקת הכניסה, והשירות מקצה לקצה)
+        run: |
+          node tools/test_riki_logic.mjs
+          node tools/test_riki_auth.mjs
+          node tools/e2e_riki_service.mjs --db postgresql://postgres:postgres@localhost:5432/postgres

@@ -5,8 +5,10 @@
 
    Two modes:
    - "ai": the AI service (supabase/functions/riki) plays Riki and the judge. It holds the API key; this page never sees one.
-   - "self": no service (not set up yet, offline, or the daily quota is used). Riki asks scripted questions built from the same
-     mistakes, and the learner checks their own answers against the right explanation. Stored separately, marked as self-check.
+     The service answers only a signed-in, registered account: every call carries the account's sign-in token (campus/auth.js),
+     and the daily quota is counted per account. A visitor who is not signed in is offered the sign-in, and can still use:
+   - "self": no service (not signed in, not set up yet, offline, or the daily quota is used). Riki asks scripted questions built
+     from the same mistakes, and the learner checks their own answers against the right explanation. Stored separately, marked as self-check.
 
    Progress: localStorage campus:course:<course>:riki = { v:1, topics: { "<chapter id>/<topic id>": {
      best (0..1, AI only), self (0..1, last self-check), n, proven (ISO time), last: {...}, hist: [{d, score, holes:[fixed,total], quiz:[ok,total], persona, mode, pass}], gaps: [{kind, text, anchor}] } } }
@@ -22,6 +24,8 @@
   var MIN_TURNS = D.minTurns || 3, PASS = D.pass || { holes: 0.6, quiz: 0.75 };
   var backend = { ready: null, why: '', model: '' };              // ready: null = still checking
   var S = null;                                                    // the current session
+  /* Said before the first word is typed: where the text goes, and what not to write. */
+  var PRIVACY = 'כשריקי מחוברת, מה שכותבים לה נשלח לעיבוד בשירות בינה מלאכותית חיצוני (Claude של Anthropic) כדי שתוכל לענות. השיחה לא נשמרת בשרת של הקורס: היא נשארת במכשיר הזה. אל תכתבו לריקי מידע אישי, מסווג או מבצעי. היא צריכה רק את ההסבר שלכם על חומר הלימוד.';
 
   /* ---------- helpers ---------- */
   function pct(x) { return Math.round((x || 0) * 100); }
@@ -53,14 +57,53 @@
   function dateHe(iso) { try { return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }); } catch (e) { return ''; } }
 
   /* ---------- the AI service ---------- */
+  /* The sign-in module (assets/campus-auth.js) is a deferred script, so it is there only once the page has been parsed. */
+  var authReady = new Promise(function (res) {
+    if (window.CampusAuth || document.readyState !== 'loading') return res();
+    document.addEventListener('DOMContentLoaded', function () { res(); });
+  });
+  /* The access token of the signed-in account, or '' for a visitor. Never touches the network for a browser that never signed in. */
+  function accessToken() {
+    return authReady.then(function () {
+      var A = window.CampusAuth;
+      if (!A || !A.session) return '';
+      return A.session().then(function (s) { return (s && s.access_token) || ''; });
+    }).catch(function () { return ''; });
+  }
   function call(action, body, ms) {
     if (!D.backend) return Promise.reject({ code: 'no_backend' });
-    var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function () { ctl.abort(); }, ms || 60000);
-    var payload = Object.assign({ action: action, course: CID, device: device() }, body || {});
-    return fetch(D.backend, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { return r.json().catch(function () { return { error: 'bad_response' }; }).then(function (j) { if (!r.ok || j.error) throw { code: j.error || ('http_' + r.status), message: j.message }; return j; }); })
-      .catch(function (e) { throw e && e.code ? e : { code: e && e.name === 'AbortError' ? 'timeout' : 'network' }; })
-      .finally(function () { if (timer) clearTimeout(timer); });
+    return accessToken().then(function (token) {
+      if (!token) throw { code: 'sign_in' };                       // the service answers only a signed-in account: do not even ask
+      var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function () { ctl.abort(); }, ms || 60000);
+      var payload = Object.assign({ action: action, course: CID, device: device() }, body || {});
+      return fetch(D.backend, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return { error: 'bad_response' }; }).then(function (j) { if (!r.ok || j.error) throw { code: j.error || ('http_' + r.status), message: j.message }; return j; }); })
+        .catch(function (e) { throw e && e.code ? e : { code: e && e.name === 'AbortError' ? 'timeout' : 'network' }; })
+        .finally(function () { if (timer) clearTimeout(timer); });
+    });
+  }
+  /* Reasons that are about the account, not about the service: each has its own short explanation and one clear next step. */
+  var ACCOUNT = {
+    sign_in: 'כדי לדבר עם ריקי צריך להיכנס עם Google.',
+    expired: 'פג תוקף הכניסה. צריך להיכנס שוב עם Google כדי לדבר עם ריקי.',
+    register: 'כדי לדבר עם ריקי צריך להשלים את ההרשמה באזור האישי.',
+    blocked: 'הגישה של החשבון הזה נחסמה, ולכן ריקי לא זמינה בו.',
+    not_member: 'ריקי פתוחה כרגע לחניכי הקורס ולסגל בלבד.'
+  };
+  function isAccount(code) { return Object.prototype.hasOwnProperty.call(ACCOUNT, code || ''); }
+  function accountHref() { return ((window.CampusAuth && CampusAuth.root) || '../../') + 'account/index.html'; }
+  /* The one next step for an account reason: a sign-in button, or a link to the account page. null when there is nothing to do. */
+  function accountStep(code, small) {
+    var cls = 'btn' + (small ? ' sm' : '');
+    if (code === 'sign_in' || code === 'expired') {
+      return el('button', { class: cls, type: 'button', onclick: function () {
+        var b = this; b.disabled = true;
+        authReady.then(function () { if (!window.CampusAuth) throw new Error('auth'); return CampusAuth.signIn(); })
+          .catch(function () { b.disabled = false; location.href = accountHref(); });
+      } }, 'כניסה עם Google');
+    }
+    if (code === 'register') return el('a', { class: cls, href: accountHref() }, 'להשלמת ההרשמה');
+    return null;
   }
   var ERR = {
     no_backend: 'ריקי עוד לא מחוברת לשרת.',
@@ -75,7 +118,7 @@
     upstream: 'תקלה זמנית בשירות של ריקי. נסו שוב בעוד רגע.',
     unknown_topic: 'השרת עוד לא מכיר את הנושא הזה (הוא מתעדכן כמה דקות אחרי כל עדכון של האתר).'
   };
-  function errText(e) { return ERR[e && e.code] || ('משהו השתבש (' + ((e && e.code) || 'שגיאה') + ').'); }
+  function errText(e) { var c = e && e.code; return ACCOUNT[c] || ERR[c] || ('משהו השתבש (' + (c || 'שגיאה') + ').'); }
   function isQuota(e) { return e && /^quota_/.test(e.code || ''); }
   function checkBackend() {
     if (!D.backend) { backend.ready = false; backend.why = 'no_backend'; return Promise.resolve(); }
@@ -137,7 +180,10 @@
       p.className = 'rk-status ' + (backend.ready === null ? 'wait' : backend.ready ? 'on' : 'off');
       p.innerHTML = backend.ready === null ? '<i></i>בודק אם ריקי מחוברת…'
         : backend.ready ? '<i></i>ריקי מחוברת: היא מבינה את מה שכותבים לה, ושופט נפרד בודק בסוף.'
+        : isAccount(backend.why) ? '<i></i><span class="rk-status-t"><b>' + ACCOUNT[backend.why] + '</b> בינתיים אפשר לתרגל לבד: ריקי שואלת שאלות קבועות, ואתם בודקים את עצמכם מול ההסבר הנכון.</span>'
         : '<i></i><b>ריקי במצב תרגול עצמי.</b> ' + (backend.why === 'not_configured' || backend.why === 'no_backend' ? 'השרת שלה עוד לא הופעל, אז היא שואלת שאלות קבועות, ואתם בודקים את עצמכם מול ההסבר הנכון.' : errText({ code: backend.why }) + ' בינתיים היא שואלת שאלות קבועות, ואתם בודקים את עצמכם.');
+      var step = backend.ready === false && isAccount(backend.why) ? accountStep(backend.why, true) : null;
+      if (step) p.lastChild.appendChild(el('span', { class: 'rk-status-step' }, step));
     }
     paint(); p._paint = paint; return p;
   }
@@ -191,7 +237,7 @@
       box.appendChild(list); sec.appendChild(box);
     });
     root.appendChild(sec);
-    root.appendChild(el('p', { class: 'rk-foot' }, 'למה זה עובד: מי שמסביר לאחר לומד לעומק ומגלה לבד איפה לא הבין (אפקט הפרוטז\'ה ושיטת פיינמן). אל תכתבו לריקי מידע אישי או מסווג: היא צריכה רק את ההסבר שלכם. השיחות עם ריקי לא נשמרות בשרת, והן נשארות במכשיר הזה בלבד.'));
+    root.appendChild(el('p', { class: 'rk-foot' }, 'למה זה עובד: מי שמסביר לאחר לומד לעומק ומגלה לבד איפה לא הבין (אפקט הפרוטז\'ה ושיטת פיינמן). ' + PRIVACY));
     if (backend.ready === null) checkBackend().then(function () { status._paint(); });
   }
 
@@ -216,6 +262,7 @@
     sec.appendChild(grid);
     sec.appendChild(el('p', { class: 'rk-note' }, 'ריקי מגיעה עם ' + (n === 1 ? 'טעות אחת' : n + ' טעויות') + ' בנושא, ולא תגלה לך מה הן. תסבירו לה עד שההסבר שלכם יסתור אותן. אפשר לסיים אחרי ' + MIN_TURNS + ' הסברים, וכדאי להמשיך עד שהיא מבינה.'));
     var status = statusLine(); sec.appendChild(status);
+    sec.appendChild(el('p', { class: 'rk-privacy' }, PRIVACY));
     var go = el('button', { class: 'btn', type: 'button', onclick: function () { teach(c, t, pid); } }, 'להתחיל ללמד');
     sec.appendChild(el('div', { class: 'rk-actions' }, [go, el('a', { class: 'btn ghost', href: sectionHref(c, t.anchor) }, 'לקרוא שוב את הנושא')]));
     root.appendChild(sec);
@@ -304,7 +351,8 @@
         .catch(function (e) {
           th.remove(); S.transcript.pop();                           // the message did not reach Riki: let them send it again
           ta.value = msg; bubble('riki', '(' + errText(e) + ')', 'err');
-          if (isQuota(e) || e.code === 'not_configured') {
+          if (isAccount(e.code)) { var stepBtn = accountStep(e.code, true); if (stepBtn) chat.appendChild(stepBtn); }
+          if (isQuota(e) || e.code === 'not_configured' || isAccount(e.code)) {
             var sw = el('button', { class: 'btn ghost sm', type: 'button', onclick: function () { backend.ready = false; backend.why = e.code; teach(c, t, pid); } }, 'להמשיך במצב תרגול עצמי');
             chat.appendChild(sw);
           }

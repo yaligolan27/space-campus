@@ -36,7 +36,7 @@ const ORIGINS = [
   /^null$/,                                   // file:// (פתיחת site/ ישירות מהמחשב)
 ];
 export function originAllowed(origin: string | null, extra: string[] = []): boolean {
-  if (!origin) return true;                   // לא דפדפן (curl, בדיקות): התקרות מגינות
+  if (!origin) return true;                   // לא דפדפן (curl, בדיקות). לא זה מה שמגן: כל פעולה דורשת כניסה (auth.ts)
   return ORIGINS.some((r) => r.test(origin)) || extra.includes(origin);
 }
 export function corsHeaders(origin: string | null, extra: string[] = []): Record<string, string> {
@@ -68,7 +68,8 @@ export function parseRequest(body: unknown): Req {
   if (action !== 'status' && action !== 'turn' && action !== 'judge') throw new Fail('bad_request', 400, 'unknown action');
   const course = str(b.course, 40), device = str(b.device, 64).toLowerCase();
   if (!ID.test(course)) throw new Fail('bad_request', 400, 'course');
-  if (!DEVICE.test(device)) throw new Fail('bad_request', 400, 'device');
+  // מזהה המכשיר כבר לא משמש לתקרות (הן לפי החשבון המחובר). נשאר רשות, לתאימות עם עמודים שעוד שולחים אותו.
+  if (device && !DEVICE.test(device)) throw new Fail('bad_request', 400, 'device');
   const req: Req = { action, course, device, chapter: '', topic: '', persona: '', history: [], notebook: [], message: '' };
   if (action === 'status') return req;
 
@@ -327,10 +328,18 @@ export function costUSD(model: string, u: Usage): { input: number; output: numbe
 }
 
 // ---------------------------------------------------------------- quota codes from campus_private.ai_take
+// המזהה הראשון הוא החשבון המחובר. השם quota_device נשאר כדי לא לשבור עמודים פתוחים: המשמעות היא "התקרה היומית שלך".
 export function quotaError(code: number): Fail | null {
   if (code >= 0) return null;
   const name = ({ '-1': 'quota_device', '-2': 'quota_ip', '-3': 'quota_day', '-4': 'quota_month' } as Record<string, string>)[String(code)] || 'quota_day';
   return new Fail(name, 429);
+}
+
+// ---------------------------------------------------------------- where the topic data lives
+// כתובת אחת או כמה (מופרדות בפסיק), לפי סדר עדיפות. {course} מוחלף במזהה הקורס. רק https (או המחשב המקומי, לבדיקות).
+export function dataUrls(spec: string, course: string): string[] {
+  return String(spec || '').split(',').map((u) => u.trim().replace('{course}', course))
+    .filter((u) => /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/)[^\s]+$/.test(u));
 }
 
 // JSON מתוך תשובת המודל (בלוקי text בלבד)
