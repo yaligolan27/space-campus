@@ -9,6 +9,12 @@
 <style>
 {{CSS}}
 </style>
+<script>
+/* TEMPORARY, while the two designs are compared: in the new design the personal area is a screen of the in-person system
+   in the new front end (/maslul/#/sys/me), on the same record. A commander's read-only view of a trainee (?view=1) stays
+   here until the commanders' screens move. campus-ui-hub (this tab only) keeps this page, for the checks of its skin. */
+(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub') && !/[?&]view=1(&|$)/.test(location.search)) location.replace('{{ROOT}}maslul/#/sys/me'); } catch (e) {} })();
+</script>
 </head>
 <body class="me-page has-tabs has-side">
 <header class="topbar">

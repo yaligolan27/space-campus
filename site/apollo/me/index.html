@@ -2302,6 +2302,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 .skip-link:focus{transform:none}
 main:focus{outline:none}
 </style>
+<script>
+/* TEMPORARY, while the two designs are compared: in the new design the personal area is a screen of the in-person system
+   in the new front end (/maslul/#/sys/me), on the same record. A commander's read-only view of a trainee (?view=1) stays
+   here until the commanders' screens move. campus-ui-hub (this tab only) keeps this page, for the checks of its skin. */
+(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub') && !/[?&]view=1(&|$)/.test(location.search)) location.replace('../../maslul/#/sys/me'); } catch (e) {} })();
+</script>
 </head>
 <body class="me-page has-tabs has-side">
 <a class="skip-link" href="#me" onclick="var m=document.getElementById('me');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
