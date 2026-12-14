@@ -25,6 +25,13 @@ ok('כתובות הנתונים: לפי הסדר, רק https, והקורס מו�
     ['https://a.example/apollo/riki/data.json', 'https://b.example/apollo.json']);
   assert.deepEqual(L.dataUrls('http://127.0.0.1:8790/{course}/riki/data.json', 'apollo'), ['http://127.0.0.1:8790/apollo/riki/data.json']);
   assert.deepEqual(L.dataUrls('', 'apollo'), []);
+  // אישור הכניסה של מי שפנה נשלח רק לכתובות של האתר עצמו (ולמחשב המקומי בבדיקות), ולעולם לא לאתר אחר
+  for (const own of ['https://space-campus.vercel.app/apollo/riki/data.json', 'https://apollo-course-il.vercel.app/apollo/riki/data.json', 'http://127.0.0.1:8790/apollo/riki/data.json'])
+    assert.deepEqual(L.dataHeaders(own, 'tok'), { accept: 'application/json', authorization: 'Bearer tok' });
+  for (const other of ['https://space-campus-x.vercel.app/a.json', 'https://space-campus.vercel.app.evil.example/a.json', 'https://space-campus.vercel.app@evil.example/a.json',
+    'https://evil.example/https://space-campus.vercel.app/a.json', 'http://space-campus.vercel.app/a.json', 'https://yaligolan27.github.io/space-campus/apollo/riki/data.json', 'https://space-campus.vercel.app'])
+    assert.deepEqual(L.dataHeaders(other, 'tok'), { accept: 'application/json' }, other);
+  assert.deepEqual(L.dataHeaders('https://space-campus.vercel.app/a.json', ''), { accept: 'application/json' });
 });
 ok('הודעה ארוכה מדי נדחית', () => throwsCode(() => L.parseRequest({ ...base, message: 'א'.repeat(1300) }), 'too_long'));
 ok('היסטוריה ארוכה מדי נדחית', () => throwsCode(() => L.parseRequest({ ...base, history: Array(41).fill({ who: 'me', text: 'x' }) }), 'too_long'));

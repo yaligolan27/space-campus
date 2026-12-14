@@ -1690,6 +1690,48 @@ var App = (function () {
   var ME = null, editing = false, joining = null;        /* joining = {cohort, enrollment} while the request form is open */
   var wantsJoin = location.hash === '#join';
 
+  /* Someone who asked for a closed page (a chapter, the campus) is sent here by the materials' door (server/gate.mjs)
+     with ?next=<that page>. It is kept for this tab only, survives the trip to Google and back, and once the account
+     may open the page (signed in, registered, active) the person continues to it. Only addresses inside this site count. */
+  var NEXT_KEY = 'campus-next';
+  function readNext() { try { return JSON.parse(sessionStorage.getItem(NEXT_KEY) || 'null'); } catch (e) { return null; } }
+  function saveNext(n) { try { if (n) sessionStorage.setItem(NEXT_KEY, JSON.stringify(n)); else sessionStorage.removeItem(NEXT_KEY); } catch (e) { /* private mode */ } }
+  function inside(to) {
+    if (typeof to !== 'string' || to.charAt(0) !== '/' || /^\/[\/\\]/.test(to) || /^\/account(\/|$)/.test(to)) return false;
+    try { return new URL(to, location.origin).origin === location.origin; } catch (e) { return false; }
+  }
+  (function () {
+    var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
+    if (!q) return;
+    try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
+    if (inside(to)) {
+      if (location.hash.length > 1 && !wantsJoin) to += location.hash;      /* the browser carries "#topic" over the redirect */
+      var was = readNext(), again = was && was.to === to && Date.now() - (was.last || 0) < 20000;
+      saveNext({ to: to, at: Date.now(), tries: again ? was.tries || 0 : 0, last: again ? was.last : 0 });
+    }
+    try { history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : '')); } catch (e) { /* ignore */ }
+  })();
+  var WAITING = !!readNext();                /* the sign-in card says why the person is here */
+  /* true when the page is leaving for the page that was asked for */
+  function goNext() {
+    var n = readNext();
+    if (!n || !inside(n.to) || Date.now() - n.at > 30 * 60000) { saveNext(null); return false; }
+    if ((n.tries || 0) >= 2) {                 /* the door sent the person back twice in a row: stop, and say what to check */
+      saveNext(null);
+      root.appendChild(h('section', { class: 'card pnl' }, [
+        h('h2', {}, 'העמוד לא נפתח'),
+        h('p', { class: 'lead' }, 'הכניסה הצליחה, אבל האתר לא הצליח לפתוח את העמוד שביקשת. בדרך כלל זה קורה כשהדפדפן חוסם עוגיות (cookies) לאתר הזה, למשל בגלישה פרטית מחמירה. אחרי שמאפשרים עוגיות לאתר, אפשר לנסות שוב.'),
+        h('div', { class: 'f-actions' }, [h('a', { class: 'btn', href: n.to }, 'לנסות שוב')])
+      ]));
+      return false;
+    }
+    n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
+    App.clear(root).appendChild(h('p', { class: 'app-load' }, 'פותחים את העמוד…'));
+    var go = function () { location.replace(n.to); };
+    A.door().then(go, go);
+    return true;
+  }
+
   function load(force) {
     return A.me(force).then(function (m) { ME = m; draw(); }, function (e) { drawError(e); });
   }
@@ -1706,15 +1748,16 @@ var App = (function () {
       return root.appendChild(registerForm());
     }
     if (p.status === 'pending') return root.appendChild(message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
+    if (goNext()) return;
     home();
   }
 
   function signedOut() {
     var box = h('div', {}, [
       App.signInCard({
-        title: 'כניסה לקמפוס',
-        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך, ומכאן אפשר לשמור את ההתקדמות בחשבון ולבקש להצטרף לקורס אפולו הפרונטלי.',
-        foot: 'הלימוד בקורס הדיגיטלי פתוח גם בלי כניסה. בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.'
+        title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
+        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך, ואז נפתחים חומרי הלימוד, ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
+        foot: 'חומרי הלימוד של הקמפוס פתוחים לחשבונות רשומים בלבד. ההרשמה פתוחה ולוקחת דקה.'
       }),
       privacy(false)
     ]);

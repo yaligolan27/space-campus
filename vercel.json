@@ -5,6 +5,13 @@
   "buildCommand": "bash tools/build_web.sh",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "proxy": {
+    "entrypoint": "server/gate-proxy.ts",
+    "matcher": [
+      "/((?!assets/[\\w\\-/]+\\.\\w+$|campus/assets/[\\w\\-/]+\\.\\w+$|api/[\\w\\-]+/?$).*)"
+    ]
+  },
+  "skipMiddlewareRequestBody": true,
   "headers": [
     {
       "source": "/(.*)",
@@ -28,7 +35,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=604800"
+          "value": "private, max-age=604800"
         }
       ]
     }
