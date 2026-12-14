@@ -99,7 +99,15 @@
           if (restored && (first || switched)) {
             /* progress arrived from the account after the page was drawn: show it (once) */
             /* not on the account pages: they show no progress, and a form may be half filled */
-            try { if (!sessionStorage.getItem('campus-sync-reload') && !document.body.classList.contains('app-page')) { sessionStorage.setItem('campus-sync-reload', '1'); location.reload(); } } catch (e) { /* ignore */ }
+            /* a page that draws itself again from the device's record (data-sync-live on <html>, the new screens) is told,
+               and is not reloaded under the hand of the person using it */
+            try {
+              if (!sessionStorage.getItem('campus-sync-reload') && !document.body.classList.contains('app-page')) {
+                sessionStorage.setItem('campus-sync-reload', '1');
+                if (document.documentElement.hasAttribute('data-sync-live')) document.dispatchEvent(new CustomEvent('campus:restored'));
+                else location.reload();
+              }
+            } catch (e) { /* ignore */ }
           }
         });
       });
