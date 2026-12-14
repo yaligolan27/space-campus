@@ -54,5 +54,39 @@ select t.ok(t.denied($$select campus_private.ai_record('t-riki', array['d:zz'], 
 select t.ok(t.denied($$select * from campus_private.ai_status('t-riki', 'd:aa')$$), 'משתמש מחובר לא מריץ ai_status');
 reset role;
 
+-- ---------- ריקי דורשת כניסה: מי מורשה (campus_private.ai_access) ----------
+-- חמישה אנשים בדויים: רשום ופעיל, לא השלים הרשמה, חסום, חניך מאושר, מנהל. ועוד מזהה שאין לו חשבון בכלל.
+create function t.u(n integer) returns uuid language sql immutable as $$
+  select ('a1000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid;
+$$;
+insert into auth.users (id, email, raw_user_meta_data)
+select t.u(n), 'riki' || n || '@example.com', '{}'::jsonb from generate_series(1, 5) n;
+update campus.profiles set status = 'active' where id in (t.u(1), t.u(4), t.u(5));
+update campus.profiles set status = 'blocked' where id = t.u(3);
+update campus.profiles set role = 'admin' where id = t.u(5);
+insert into campus.cohorts (id, name, course_id) values ('c9000000-0000-0000-0000-000000000001', 'מחזור בדיקת ריקי', 'apollo');
+insert into campus.enrollments (user_id, cohort_id, status) values (t.u(4), 'c9000000-0000-0000-0000-000000000001', 'approved');
+
+select t.ok(campus_private.ai_access(t.u(1), 'apollo') = '{"status":"active","member":false}'::jsonb, 'רשום ופעיל, לא בקורס: פעיל, לא חבר');
+select t.ok(campus_private.ai_access(t.u(2), 'apollo') = '{"status":"pending","member":false}'::jsonb, 'נכנס עם Google ולא השלים הרשמה: ממתין');
+select t.ok(campus_private.ai_access(t.u(3), 'apollo') = '{"status":"blocked","member":false}'::jsonb, 'חשבון חסום: חסום');
+select t.ok(campus_private.ai_access(t.u(4), 'apollo') = '{"status":"active","member":true}'::jsonb, 'חניך מאושר בקורס: חבר');
+select t.ok(campus_private.ai_access(t.u(4), 'other-course') = '{"status":"active","member":false}'::jsonb, 'חניך של קורס אחר אינו חבר בקורס הזה');
+select t.ok(campus_private.ai_access(t.u(5), 'apollo') = '{"status":"active","member":true}'::jsonb, 'מנהל: חבר בכל קורס');
+select t.ok(campus_private.ai_access(t.u(9), 'apollo') = '{"status":"none","member":false}'::jsonb, 'מזהה בלי חשבון: none');
+select t.ok(campus_private.ai_access(null, 'apollo') = '{"status":"none","member":false}'::jsonb, 'בלי מזהה: none');
+update campus.enrollments set status = 'removed' where user_id = t.u(4);
+select t.ok(campus_private.ai_access(t.u(4), 'apollo') ->> 'member' = 'false', 'חניך שהוסר מהקורס כבר אינו חבר');
+update campus.profiles set status = 'blocked' where id = t.u(5);
+select t.ok(campus_private.ai_access(t.u(5), 'apollo') = '{"status":"blocked","member":false}'::jsonb, 'מנהל שנחסם: חסום, וגם לא חבר');
+
+-- דפדפנים לא יכולים לשאול על חשבון, לא שלהם ולא של אחרים
+set local role anon;
+select t.ok(t.denied($$select campus_private.ai_access('a1000000-0000-0000-0000-000000000001', 'apollo')$$), 'אורח לא מריץ ai_access');
+reset role;
+set local role authenticated;
+select t.ok(t.denied($$select campus_private.ai_access('a1000000-0000-0000-0000-000000000001', 'apollo')$$), 'משתמש מחובר לא מריץ ai_access');
+reset role;
+
 rollback;
 \echo ALL AI USAGE TESTS PASSED

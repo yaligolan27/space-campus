@@ -19,6 +19,13 @@ ok('בקשה תקינה עוברת', () => {
 ok('status בלי פרטי נושא', () => { assert.equal(L.parseRequest({ action: 'status', course: 'apollo', device: dev }).action, 'status'); });
 ok('פעולה לא מוכרת נדחית', () => throwsCode(() => L.parseRequest({ ...base, action: 'drop' }), 'bad_request'));
 ok('מזהה מכשיר לא תקין נדחה', () => throwsCode(() => L.parseRequest({ ...base, device: 'nope' }), 'bad_request'));
+ok('מזהה מכשיר כבר לא חובה (התקרות לפי החשבון)', () => { const { device, ...rest } = base; assert.equal(L.parseRequest(rest).device, ''); });
+ok('כתובות הנתונים: לפי הסדר, רק https, והקורס מוחלף', () => {
+  assert.deepEqual(L.dataUrls(' https://a.example/{course}/riki/data.json , ftp://x/y, http://evil.example/z ,https://b.example/{course}.json', 'apollo'),
+    ['https://a.example/apollo/riki/data.json', 'https://b.example/apollo.json']);
+  assert.deepEqual(L.dataUrls('http://127.0.0.1:8790/{course}/riki/data.json', 'apollo'), ['http://127.0.0.1:8790/apollo/riki/data.json']);
+  assert.deepEqual(L.dataUrls('', 'apollo'), []);
+});
 ok('הודעה ארוכה מדי נדחית', () => throwsCode(() => L.parseRequest({ ...base, message: 'א'.repeat(1300) }), 'too_long'));
 ok('היסטוריה ארוכה מדי נדחית', () => throwsCode(() => L.parseRequest({ ...base, history: Array(41).fill({ who: 'me', text: 'x' }) }), 'too_long'));
 ok('מחברת ארוכה מדי נדחית', () => throwsCode(() => L.parseRequest({ ...base, notebook: Array(21).fill('x') }), 'too_long'));

@@ -31,6 +31,9 @@
 .rk-status.off i{background:var(--star)}
 .rk-status.wait i{animation:rkpulse 1.2s infinite}
 .rk-status b{color:var(--text)}
+.rk-status-t{flex:1;min-inline-size:0}
+.rk-status-step{display:block;margin-block-start:10px}
+.rk-privacy{margin:10px 0 0;max-width:72ch;font-size:13.5px;line-height:1.6;color:var(--muted)}
 
 /* topics with understanding */
 .rk-topics-h{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
