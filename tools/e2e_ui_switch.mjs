@@ -219,7 +219,7 @@ for (const theme of ['dark', 'light']) {
       const id = `${name} ${width} ${theme}`;
       /* the system's home, schedule, attendance, practice and personal area have their own screens in the new design
          (/maslul/#/sys, tools/e2e_maslul.mjs); campus-ui-hub keeps these pages in the new colours for the checks of their skin */
-      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: ['system', 'schedule', 'checkin', 'practice', 'me'].includes(name) ? { 'campus-ui-hub': '1' } : {} });
+      const v = await open(path, { width, store: { 'campus-ui': 'new', ...(theme === 'light' ? { 'campus:theme': 'light' } : {}) }, session: ['system', 'schedule', 'checkin', 'practice', 'me', 'riki'].includes(name) ? { 'campus-ui-hub': '1' } : {} });
       await v.page.evaluate(() => document.fonts.ready);
       const r = await v.page.evaluate(() => {
         const paint = getComputedStyle(document.body, '::before').backgroundColor, cs = getComputedStyle(document.body);

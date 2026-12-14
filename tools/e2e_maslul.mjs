@@ -29,6 +29,8 @@
         streak, extra practice of one chapter that never moves the schedule, the old addresses
    10d. its personal area: the old address, the next step, the numbers, understanding lesson by lesson, the results, what to
         strengthen, memory, the week, achievements, my details, a copy of the record; nothing written but the practice's own
+   10e. Riki: the old addresses, the next lesson to teach, personas, a talk with the service (answered by the test), the
+        judge's report and the record, the quota, a self-check, an account to complete, a lesson opened at a step, a phone
     11. widths from a small phone to a wide screen, every screen: no errors, nothing scrolls sideways, every file from the site */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -117,7 +119,7 @@ const TRAINEE = { n: 'נועה', t: 1, r: 1 };              /* a trainee of the 
 const LEARNER = { n: 'דנה', r: 1 };                      /* signed in, not in an in-person course */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = 'new', session = {}, att = null, cal = null, more = null, geo = null } = {}) {
+async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = 'new', session = {}, att = null, cal = null, more = null, geo = null, riki = null } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
     reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
@@ -136,6 +138,7 @@ async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE) outside.push(u.origin); else asked.push(u.pathname); });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  if (riki) await page.route(/\/functions\/v1\/riki$/, riki);                  /* the service of Riki, answered by the test (10e) */
   /* the course calendar: an answer, a function of the address (it may carry ?sample=1), or 'abort' for no connection */
   if (cal) await page.route(/\/api\/apollo-schedule(\?|$)/, (r) => { const b = typeof cal === 'function' ? cal(r.request().url()) : cal;
     return b === 'abort' ? r.abort() : r.fulfill({ status: b._status || 200, contentType: 'application/json', body: JSON.stringify(b) }); });
@@ -704,6 +707,7 @@ console.log('10. the in-person system');
   await lp.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const dn = await text(lp, '.done-s');
   check('the end of a lesson of the system: done, and the topic joins the course\'s practice', /השיעור הושלם/.test(dn) && /לתרגול היומי של הקורס/.test(dn) && await href(lp, '.done-a .btn.ok') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[3].id, dn.slice(0, 200));
+  check('the end of a lesson of the system: teach Riki this lesson', await href(lp, '.done-a a[href^="#/sys/riki/"]') === '#/sys/riki/apollo-02/t3');
   const K = await lp.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^campus:/.test(k)) o[k] = JSON.parse(localStorage.getItem(k)); } return o; });
   check('the record: the topic passed (as on the chapter page)', K['campus:apollo-02:done'].t3 === 1, J(K['campus:apollo-02:done']));
   check('the record: the result of the check as the topic\'s quiz, and its history', K['campus:apollo-02:quiz:t3'] === 1 && K['campus:apollo-02:hist']['quiz:t3'].length === 1 && K['campus:apollo-02:hist']['quiz:t3'][0].d === T, J(K['campus:apollo-02:hist']));
@@ -1292,7 +1296,7 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   check('me: the lesson tried: its result, the pass mark, the steps', /תוצאה 50/.test(l3) && /עוברים מ-80/.test(l3) && /1 מתוך/.test(l3), l3);
   await p.click('details.me-ch[data-ch="ap01"] > summary');
   check('me: a chapter opens on a press, with a medal for a passed chapter', await p.locator('details.me-ch[data-ch="ap01"][open]').count() === 1 && /ארד/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-medal')));
-  check('me: teaching Riki: its link in the lesson, and the lesson taught', await href(p, 'details.me-ch[data-ch="ap01"] .me-riki') === '../apollo/riki/index.html#apollo-01/t1' && /לימדת את ריקי/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-riki')));
+  check('me: teaching Riki: its link in the lesson, and the lesson taught', await href(p, 'details.me-ch[data-ch="ap01"] .me-riki') === '#/sys/riki/apollo-01/t1' && /לימדת את ריקי/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-riki')));
   const res = norm(await text(p, '#me-res'));
   check('me: the results: the chapter exam first, the lesson checks folded, the practice note', /מבחן התרגול של הפרק/.test(await text(p, '#me-res .me-xs .me-x.big')) && /85/.test(await text(p, '#me-res .me-x.big')) && /הבדיקות של השיעורים \(7\)/.test(res) && res.includes(NOTE), res.slice(0, 160));
   check('me: never "ציון"', noGrade(await text(p, 'main')));
@@ -1353,9 +1357,212 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   await m.ctx.close();
 }
 
+/* ---------- 10e. Riki in the in-person system (#/sys/riki) ---------- */
+console.log('10e. Riki');
+const RKD = JSON.parse(await readFile(join(ROOT, 'apollo/riki/data.json'), 'utf8'));
+{
+  const J = JSON.stringify, T = Math.floor((NOW.getTime() + 2 * 36e5) / DAY);
+  const IN = { n: 'נועה', r: 1, c: true, t: true, k: true };
+  const RC1 = RKD.chapters[0], TP = RC1.topics[1];                       /* apollo-01 / t2 */
+  const ALL = RKD.chapters.reduce((a, c) => a + c.topics.length, 0);
+  const SVC = new URL(RKD.backend).origin;
+  /* chapter 1 passed; lessons 2.1 and 2.2 passed; Riki taught lesson 1.1 (proven, 90) and checked 1.2 alone (60) */
+  const rkStore = (more = {}) => Object.assign({
+    'campus:apollo-01:done': J({ t1: 1, t2: 1, t3: 1, t4: 1 }), 'campus:apollo-02:done': J({ t1: 1, t2: 1 }),
+    'campus:apollo-01:quiz:t1': '1', 'campus:apollo-01:quiz:t2': '0.875', 'campus:apollo-02:quiz:t1': '0.75', 'campus:apollo-02:quiz:t2': '0.8',
+    'campus:course:apollo:riki': J({ v: 1, topics: { 'apollo-01/t1': { best: 0.9, n: 2, proven: '2026-12-10T08:00:00Z', last: { t: '2026-12-10T08:00:00Z', persona: 'new', mode: 'ai', score: 0.9 } }, 'apollo-01/t2': { self: 0.6, n: 1, last: { t: '2026-12-12T08:00:00Z', persona: 'manager', mode: 'self', score: 0.6 } } } })
+  }, more);
+  /* the service of Riki, answered here: status, turn, judge; every call is kept */
+  function service(o = {}) {
+    const calls = [];
+    let n = 0;
+    const handler = async (route) => {
+      const q = route.request();
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'POST, OPTIONS' };
+      if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      const b = JSON.parse(q.postData() || '{}');
+      calls.push({ b, auth: q.headers().authorization || '' });
+      let status = 200, j;
+      if (b.action === 'status') j = o.status || { ready: true, model: 'm' };
+      else if (b.action === 'turn') { if (o.turnFail) { status = 429; j = { error: o.turnFail }; } else { j = { say: 'רשמתי. ואם אין כוח בכלל? ' + (++n), note: 'הערה ' + n, emotion: 'happy' }; } }
+      else if (b.action === 'judge') {
+        const ids = TP.personas[b.persona] || [], hs = ids.map((id) => TP.holes.find((h) => h.id === id));
+        j = { score: 0.8, pass: true, worked: 'הדוגמה עבדה.', missing: 'חסר הכיוון.', next: 'ללמד שוב.',
+          holes: hs.map((h, i) => ({ id: h.id, belief: h.belief, fix: h.fix, anchor: h.anchor, closed: i > 0, quote: i > 0 ? 'ציטוט ' + i : '' })),
+          quiz: TP.quiz.map((x, i) => ({ id: x.id, q: x.q, a: x.a, anchor: x.anchor, ok: i > 0, riki: i > 0 ? 'מהמחברת' : '' })) };
+      }
+      if (j && j.error && !o.turnFail) status = 401;
+      await route.fulfill({ status, contentType: 'application/json', headers: cors, body: J(j || { error: 'bad' }) });
+    };
+    return { calls, handler };
+  }
+  async function rk(path, o = {}) {
+    const svc = o.svc || service(o);
+    const v = await open(path, { note: o.note || IN, width: o.width, scheme: o.scheme, store: Object.assign({ 'etz7-state:solo': partway() }, o.store || rkStore()), session: o.session || {}, riki: svc.handler });
+    await v.page.waitForSelector('.rk-hero, .rk-choose, .empty', { timeout: 10000 }).catch(() => {});
+    await v.page.waitForTimeout(200);
+    return Object.assign(v, { svc });
+  }
+  const riki = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:riki') || 'null'));
+
+  /* the way in: the old page opens the new screen, a lesson link opens that lesson */
+  const o1 = await open('/apollo/riki/#apollo-01/t2', { note: IN });
+  await o1.page.waitForFunction(() => /maslul/.test(location.pathname), null, { timeout: 8000 }).catch(() => {});
+  check('Riki: the old page, a lesson link, opens that lesson in the new screen', o1.page.url().endsWith('/maslul/#/sys/riki/apollo-01/t2'), o1.page.url());
+  await o1.ctx.close();
+  const o2 = await open('/apollo/riki/', { note: IN });
+  await o2.page.waitForFunction(() => /maslul/.test(location.pathname), null, { timeout: 8000 }).catch(() => {});
+  check('Riki: the old page opens the new screen', o2.page.url().endsWith('/maslul/#/sys/riki'), o2.page.url());
+  await o2.ctx.close();
+  for (const [o, why] of [[{ ui: null }, 'the current design'], [{ session: { 'campus-ui-hub': '1' } }, 'the hub session']]) {
+    const v = await open('/apollo/riki/', Object.assign({ note: IN }, o));
+    check('Riki: ' + why + ' keeps the old page', new URL(v.page.url()).pathname === '/apollo/riki/', v.page.url());
+    await v.ctx.close();
+  }
+  const sh = await open('/maslul/#/sys', { note: IN, store: rkStore() });
+  check('Riki: the tile of the system home opens it here', await sh.page.locator('.tile[href="#/sys/riki"]').count() === 1);
+  await sh.ctx.close();
+
+  /* the home of Riki */
+  const h = await rk('/maslul/#/sys/riki');
+  const hp = h.page;
+  await hp.waitForSelector('.rk-status.on', { timeout: 5000 }).catch(() => {});
+  check('Riki home: connected, after asking the service', /ריקי מחוברת/.test(await text(hp, '.rk-status')) && h.svc.calls.some((c) => c.b.action === 'status'));
+  const st0 = h.svc.calls.find((c) => c.b.action === 'status');
+  check('Riki home: the call carries the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
+  check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את השיעור, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
+  check('Riki home: its chapter is the one open, with all its lessons', await hp.locator('details.rk-ch[open]').count() === 1 && await hp.locator('details.rk-ch[data-ch="apollo-02"][open] .rk-row').count() === RKD.chapters[1].topics.length);
+  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' שיעורים · ממוצע 90%', await text(hp, '.rk-list .card-h small'));
+  await hp.click('details.rk-ch[data-ch="apollo-01"] > summary');
+  const r1 = hp.locator('details.rk-ch[data-ch="apollo-01"] .rk-row');
+  check('Riki home: a lesson proven, and one checked alone', /ok/.test(await r1.nth(0).getAttribute('class')) && /90%/.test(await r1.nth(0).innerText()) && /הוכח/.test(await r1.nth(0).innerText()) && /60%/.test(await r1.nth(1).innerText()) && /הערכה עצמית/.test(await r1.nth(1).innerText()));
+  check('Riki home: lessons not passed yet are marked so, and still open', /later/.test(await hp.locator('details.rk-ch[data-ch="apollo-02"] .rk-row').nth(2).getAttribute('class')) && await hp.locator('details.rk-ch[data-ch="apollo-02"] .rk-row').nth(2).getAttribute('href') === '#/sys/riki/apollo-02/t3');
+  check('Riki home: what is sent where, said before the first word', (await text(hp, '.rk-foot')).includes('Anthropic') && /אל תכתבו לריקי מידע אישי, מסווג או מבצעי/.test(await text(hp, '.rk-foot')));
+  check('Riki home: no errors, nothing outside but the service', h.errors.length === 0 && h.outside.every((x) => x === SVC), h.errors.join(' | ') + ' ' + h.outside.join(' '));
+  if (SHOTS) await hp.screenshot({ path: join(SHOTS, 'system-riki-1440-dark.png'), fullPage: true });
+  await h.ctx.close();
+
+  /* choose, teach, report */
+  const t = await rk('/maslul/#/sys/riki/apollo-01/t2');
+  const p = t.page;
+  check('Riki choose: the lesson, three personas, a new one since the last talk', (await text(p, '.hello h1')) === TP.title && await p.locator('.rk-per').count() === RKD.personas.length && await p.locator('.rk-per[aria-checked="true"]').getAttribute('data-rk-p') === RKD.personas[0].id);
+  check('Riki choose: back to the lesson, at its place', await href(p, '.rk-acts a.btn') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[1].id);
+  const n2 = (TP.personas[RKD.personas[1].id] || []).length;
+  await p.click('.rk-per[data-rk-p="' + RKD.personas[1].id + '"]');
+  check('Riki choose: another persona, and how many mistakes she brings', await p.locator('.rk-per[aria-checked="true"]').getAttribute('data-rk-p') === RKD.personas[1].id && (await text(p, '[data-rk-note]')).includes(n2 + ' טעויות'), await text(p, '[data-rk-note]'));
+  await p.click('[data-rk="start"]');
+  await p.waitForSelector('.rk-bub.n', { timeout: 5000 }).catch(() => {});
+  const holes = (TP.personas[RKD.personas[1].id] || []).map((id) => TP.holes.find((x) => x.id === id));
+  check('Riki teach: she opens with her first mistake', (await text(p, '.rk-bub.n')).includes(holes[0].belief.replace(/\.$/, '')), await text(p, '.rk-bub.n'));
+  check('Riki teach: "סיימתי" waits for three explanations', await p.locator('[data-rk="finish"]').isDisabled() && /עוד 3 הסברים/.test(await text(p, '[data-rk-hint]')));
+  for (let k = 1; k <= 3; k++) {
+    await p.fill('#rk-in', 'הסבר מספר ' + k);
+    if (k === 1) await p.press('#rk-in', 'Enter'); else await p.click('[data-rk-send]');
+    await p.waitForFunction((n) => document.querySelectorAll('.rk-bub.n').length > n, k, { timeout: 5000 }).catch(() => {});
+  }
+  const turns = t.svc.calls.filter((c) => c.b.action === 'turn');
+  check('Riki teach: each explanation goes to the service, with the talk and the notebook', turns.length === 3 && turns[2].b.chapter === 'apollo-01' && turns[2].b.topic === 't2' && turns[2].b.persona === RKD.personas[1].id && turns[2].b.message === 'הסבר מספר 3' && turns[2].b.notebook.length === 2 && turns[2].b.history.length === 5, J(turns.map((c) => c.b.message)));
+  check('Riki teach: her answers and her notebook', await p.locator('.rk-bub.n').count() === 4 && await p.locator('.rk-bub.me').count() === 3 && await p.locator('[data-rk-nb] li').count() === 3 && /\(3\)/.test(await text(p, '.rk-nb summary')));
+  await p.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'campus:apollo-01:read' })));
+  await p.waitForTimeout(150);
+  check('Riki teach: a change from another tab does not wipe the talk', await p.locator('.rk-bub').count() === 7);
+  check('Riki teach: "סיימתי" now', !(await p.locator('[data-rk="finish"]').isDisabled()));
+  await p.click('[data-rk="finish"]');
+  await p.waitForSelector('.rk-top', { timeout: 6000 }).catch(() => {});
+  const jd = t.svc.calls.find((c) => c.b.action === 'judge');
+  check('Riki report: the judge reads the talk and the notebook', jd && jd.b.history.length === 7 && jd.b.notebook.length === 3, J(jd && jd.b).slice(0, 200));
+  check('Riki report: the level, proven, what was fixed and the notebook quiz', /80%/.test(await text(p, '.rk-ring')) && /השיעור הוכח/.test(await text(p, '.rk-verdict')) && await p.locator('.rk-its').first().locator('.rk-it').count() === holes.length && await p.locator('.rk-its').nth(1).locator('.rk-it.no').count() === 1);
+  const back = await p.$$eval('.rk-back-to a', (a) => a.map((x) => x.getAttribute('href')));
+  check('Riki report: where to go back: a step of the lesson', back.length >= 1 && back.every((x) => /^#\/sys\/lesson\/ap01\/L2(\/s\d+)?$/.test(x)), J(back));
+  check('Riki report: never "ציון"', noGrade(await text(p, 'main')));
+  const R = await riki(p), rr = R.topics['apollo-01/t2'];
+  check('Riki record: the best AI result, proven, the self-check kept, the history', rr.best === 0.8 && !!rr.proven && rr.self === 0.6 && rr.n === 2 && rr.hist.length === 1 && rr.hist[0].mode === 'ai' && rr.last.persona === RKD.personas[1].id && rr.gaps.length === 2, J(rr).slice(0, 220));
+  const act = await p.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:act') || 'null'));
+  check('Riki record: the talk counts for the day', act && act.days && act.days[T] >= 3, J(act));
+  if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-riki-report-1440-dark.png'), fullPage: true });
+  await p.click('[data-rk="again"]');
+  check('Riki report: "ללמד שוב" with the next persona', await p.locator('.rk-per[aria-checked="true"]').getAttribute('data-rk-p') === RKD.personas[2 % RKD.personas.length].id);
+  check('Riki: no errors', t.errors.length === 0, t.errors.join(' | '));
+  await t.ctx.close();
+
+  /* the quota is used: the message is kept, and the talk goes on as a self-check */
+  const q = await rk('/maslul/#/sys/riki/apollo-02/t1', { turnFail: 'quota_device' });
+  await q.page.waitForSelector('.rk-status.on', { timeout: 5000 }).catch(() => {});
+  await q.page.click('[data-rk="start"]');
+  await q.page.fill('#rk-in', 'הסבר שלא הגיע');
+  await q.page.click('[data-rk-send]');
+  await q.page.waitForSelector('.rk-bub.err', { timeout: 5000 }).catch(() => {});
+  check('Riki quota: a clear message, the text kept to send again', /לתקרה היומית/.test(await text(q.page, '.rk-bub.err')) && await q.page.inputValue('#rk-in') === 'הסבר שלא הגיע' && await q.page.locator('[data-rk="toself"]').count() === 1);
+  await q.page.click('[data-rk="toself"]');
+  check('Riki quota: on as a self-check', /מצב תרגול עצמי/.test(await text(q.page, 'main .rk-status.off')));
+  await q.ctx.close();
+
+  /* no service: a self-check from start to end */
+  const s = await rk('/maslul/#/sys/riki/apollo-02/t1', { status: { ready: false, why: 'not_configured' } });
+  const sp = s.page;
+  await sp.waitForSelector('.rk-status.off', { timeout: 5000 }).catch(() => {});
+  check('Riki self: why, in a sentence', /השרת שלה עוד לא הופעל/.test(await text(sp, '.rk-status')));
+  await sp.click('[data-rk="start"]');
+  for (let k = 1; k <= 3; k++) { await sp.fill('#rk-in', 'תשובה ' + k); await sp.click('[data-rk-send]'); await sp.waitForTimeout(600); }
+  check('Riki self: scripted questions, nothing sent anywhere', s.svc.calls.filter((c) => c.b.action !== 'status').length === 0 && await sp.locator('.rk-bub.n').count() === 4 && await sp.locator('[data-rk-nb] li').count() === 3);
+  await sp.click('[data-rk="finish"]');
+  check('Riki self: "לסיכום" waits until everything is marked', await sp.locator('[data-rk="sum"]').isDisabled());
+  for (const b of await sp.$$('[data-rk-show]')) await b.click();
+  for (const g of await sp.$$('.rk-mk')) await (await g.$$('button'))[0].click();
+  check('Riki self: then it opens', !(await sp.locator('[data-rk="sum"]').isDisabled()));
+  await sp.click('[data-rk="sum"]');
+  check('Riki self: the summary of a self-check', /100%/.test(await text(sp, '.rk-ring')) && /הערכה עצמית/.test(await text(sp, '.rk-g')) && /נראה טוב/.test(await text(sp, '.rk-verdict')));
+  const S2 = (await riki(sp)).topics['apollo-02/t1'];
+  check('Riki self: stored apart, never as proven', S2.self === 1 && S2.best == null && !S2.proven && S2.hist[0].mode === 'self', J(S2));
+  await s.ctx.close();
+
+  /* an account the service does not take yet */
+  const a = await rk('/maslul/#/sys/riki', { status: { error: 'register' } });
+  await a.page.waitForSelector('.rk-status.off', { timeout: 5000 }).catch(() => {});
+  check('Riki: an account to complete: what to do, and the link', /להשלים את ההרשמה/.test(await text(a.page, '.rk-status')) && await href(a.page, '.rk-status a.btn') === '../account/index.html');
+  await a.ctx.close();
+  const u = await rk('/maslul/#/sys/riki/apollo-01/t99');
+  await u.page.waitForFunction(() => location.hash === '#/sys/riki', null, { timeout: 5000 }).catch(() => {});
+  check('Riki: an unknown lesson goes to the list', await u.page.evaluate(() => location.hash) === '#/sys/riki');
+  await u.ctx.close();
+  {
+    const ctxx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
+    await ctxx.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('campus-ui', 'new'); });
+    await ctxx.addInitScript(standIn, [IN, null, null]);
+    const pg = await ctxx.newPage();
+    let block = true;
+    await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+    await pg.route(/apollo\/riki\/data\.json/, (r) => block ? r.abort() : r.continue());
+    await pg.goto(BASE + '/maslul/#/sys/riki');
+    await pg.waitForSelector('.empty', { timeout: 8000 }).catch(() => {});
+    check('Riki: the data did not arrive: a clear message and a way to try again', /ריקי לא נטענה/.test(await text(pg, '.empty')) && await pg.locator('[data-rk="retry"]').count() === 1);
+    block = false;
+    await pg.click('[data-rk="retry"]');
+    await pg.waitForSelector('.rk-hero', { timeout: 8000 }).catch(() => {});
+    check('Riki: trying again draws it', await pg.locator('.rk-hero').count() === 1);
+    await ctxx.close();
+  }
+
+  /* a lesson opens at a step (the links of Riki and the personal area) */
+  const ls3 = await open('/maslul/#/sys/lesson/' + ch1.id + '/' + ch1.lessons[1].id + '/s3', { note: IN, store: rkStore() });
+  await ls3.page.waitForSelector('.stage .idea', { timeout: 10000 }).catch(() => {});
+  check('a lesson link to a step opens that step', /צעד 3 מתוך/.test(await text(ls3.page, '.stage .kick')), await text(ls3.page, '.stage .kick'));
+  await ls3.ctx.close();
+
+  /* on a phone */
+  const m = await rk('/maslul/#/sys/riki/apollo-01/t2', { width: 390, scheme: 'light' });
+  await m.page.click('[data-rk="start"]');
+  for (let k = 1; k <= 3; k++) { await m.page.fill('#rk-in', 'הסבר ארוך יותר על כוחות ותאוצה, מספר ' + k); await m.page.click('[data-rk-send]'); await m.page.waitForFunction((n) => document.querySelectorAll('.rk-bub.n').length > n, k, { timeout: 5000 }).catch(() => {}); }
+  const box = await m.page.locator('#rk-in').boundingBox();
+  check('Riki on a phone: nothing sideways, the notebook folded, the text box in view after a long talk', await sideways(m.page) <= 0 && await m.page.locator('details.rk-nb[open]').count() === 0 && box && box.y + box.height <= 844 - 70, J(box));
+  if (SHOTS) await m.page.screenshot({ path: join(SHOTS, 'system-riki-390-light.png') });
+  await m.ctx.close();
+}
+
 /* ---------- 11. widths ---------- */
 console.log('11. widths');
-const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id, '/maslul/#/sys/me'];
+const RIKI_SVC = new URL(RKD.backend).origin;                                     /* Riki asks her service whether she is connected */
+const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch2.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2'];
 for (const width of [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920]) {
   const some = [320, 390, 760, 761, 1024, 1440].includes(width) ? PAGES : PAGES.slice(0, 7);
   for (const path of some) {
@@ -1364,13 +1571,14 @@ for (const width of [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900,
     if (/checkin/.test(path)) await v.page.waitForSelector('.ci-hist', { timeout: 8000 }).catch(() => {});
     if (/sys\/practice$/.test(path)) await v.page.waitForSelector('.rv-go', { timeout: 8000 }).catch(() => {});
     else if (/sys\/me$/.test(path)) await v.page.waitForSelector('.me-hero', { timeout: 8000 }).catch(() => {});
+    else if (/sys\/riki/.test(path)) await v.page.waitForSelector('.rk-hero, .rk-choose', { timeout: 8000 }).catch(() => {});
     else if (/lesson|exam|practice/.test(path)) await v.page.waitForSelector('.stage .q-t, .stage .idea', { timeout: 10000 }).catch(() => {});
     const w = await sideways(v.page);
     check(`${width} ${path}: nothing scrolls sideways`, w <= 0, w + 'px');
-    const cut = await v.page.evaluate(() => [...document.querySelectorAll('.btn, .tile, .part, .tp, .tab, .opt, .hook, .nn, .ag-b, .tr-w, .sc-days button, .ci-now, .rv-go, .rv-st, .rv-row, .me-st, .me-next, .me-ch > summary, .me-x, .me-g')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.className + ': ' + e.innerText.slice(0, 30)));
+    const cut = await v.page.evaluate(() => [...document.querySelectorAll('.btn, .tile, .part, .tp, .tab, .opt, .hook, .nn, .ag-b, .tr-w, .sc-days button, .ci-now, .rv-go, .rv-st, .rv-row, .me-st, .me-next, .me-ch > summary, .me-x, .me-g, .rk-row, .rk-per, .rk-next')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.className + ': ' + e.innerText.slice(0, 30)));
     check(`${width} ${path}: no button or card is cut`, cut.length === 0, cut.join(' | '));
     check(`${width} ${path}: no errors`, v.errors.length === 0, v.errors.join(' | '));
-    check(`${width} ${path}: every file comes from the site itself`, v.outside.length === 0, v.outside.join(' '));
+    check(`${width} ${path}: every file comes from the site itself`, v.outside.filter((o) => !(/sys\/riki/.test(path) && o === RIKI_SVC)).length === 0, v.outside.join(' '));
     await v.ctx.close();
   }
 }
