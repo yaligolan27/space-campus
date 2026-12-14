@@ -62,6 +62,7 @@ fast() {
 pids=(); logs=""
 # stops only the two local servers this script started; the logs and screenshots are kept when something failed
 cleanup() { local code=$? p; for p in "${pids[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || true; done
+  [ -n "${client_build:-}" ] && python3 tools/build.py > /dev/null 2>&1   # smoke tests stopped half way: site/ back to the real build
   if [ "$code" -eq 0 ]; then [ -n "$logs" ] && rm -rf "$logs"; elif [ -n "$logs" ]; then echo "יומנים וצילומי מסך: $logs" >&2; fi; return 0; }
 trap cleanup EXIT
 
@@ -78,6 +79,9 @@ browser() {
   logs="$(mktemp -d)"
 
   step "בדיקת עשן לכל פרק: כל סימולציה, כל שאלה, כל מבחן נושא"
+  # בדיקות העשן פותחות את הדפים מקובץ, בלי שרת. לכן הן רצות על בנייה שבה הדפדפן בודק את המבחנים (CAMPUS_GRADING=client),
+  # גם בקורס שנבדק בשרת: כך כל שאלה וכל מבחן עדיין נבדקים מקצה לקצה. הבדיקה בשרת עצמה נבדקת ב-e2e_grading למטה.
+  client_build=1; CAMPUS_GRADING=client python3 tools/build.py > /dev/null
   local chapters="${SITE_CHECK_CHAPTERS:-$(ls courses/apollo/chapters)}"
   # shellcheck disable=SC2086
   printf '%s\n' $chapters | xargs -P "${SITE_CHECK_JOBS:-3}" -I{} sh -c \
@@ -85,6 +89,7 @@ browser() {
 
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
+  python3 tools/build.py > /dev/null; client_build=""
 
   step "שער הכניסה: מבקר לא רואה חומרי לימוד, ומי שנרשם מגיע לעמוד שביקש"
   node tools/e2e_gate.mjs --shots "$logs/gate" | tail -1
