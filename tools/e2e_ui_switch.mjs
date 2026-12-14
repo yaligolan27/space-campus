@@ -325,6 +325,59 @@ const hubReady = (page) => page.waitForFunction(() => !document.getElementById('
   await v.ctx.close();
 }
 
+/* ---------- 8. the new experience: a lesson "צעד אחר צעד" (maslul-ux in hub/app.js) ----------
+   Behind the same switch, the lesson's reading comes one idea per screen: the opening question with a guess, each part
+   with its demo and its check, then "מה חייבים לדעת", and the main button goes on to practice. The current design keeps
+   its lesson exactly as it was ("לצפות" first, no pages). */
+console.log('8. the new experience: a lesson step by step');
+const toLesson = async (page, current) => {
+  if (current) { await page.click('#wlEnter').catch(() => {}); await page.waitForTimeout(500); }
+  await page.locator('[data-go="path"]').first().click(); await page.waitForTimeout(500);
+  await page.locator('.trow.cur').first().click(); await page.waitForTimeout(700);
+  await page.locator('.sheet .btn:not(.ghost):not([disabled]):visible').last().click(); await page.waitForTimeout(900);
+};
+const stp = (page) => page.evaluate(() => ({ n: document.querySelector('.stp-n')?.textContent || '', segs: document.querySelectorAll('.stp-bar li').length,
+  guess: !!document.getElementById('stpG'), must: document.querySelectorAll('.stp-must li').length, h2: Array.from(document.querySelectorAll('.flow-in h2')).map((h) => h.textContent).join(' | '),
+  next: document.querySelector('.flow-f .btn.next')?.textContent.trim() || '', checks: document.querySelectorAll('.stp-body .xcheck').length, eyebrow: document.querySelector('.flow-in .step-h .eyebrow')?.textContent || '' }));
+{
+  const c = await open('/', { width: 1440 });
+  await hubReady(c.page); await toLesson(c.page, true);
+  const s = await stp(c.page);
+  check('lesson, current design: as before, no pages and "לצפות" first', s.segs === 0 && /לצפות/.test(s.eyebrow), JSON.stringify(s));
+  check('lesson, current design: no errors', c.errors.length === 0, c.errors.join(' | '));
+  await c.ctx.close();
+  for (const [width, theme] of [[1440, 'dark'], [390, 'light']]) {
+    const name = `lesson ${width} ${theme}`;
+    const v = await open('/', { width, scheme: theme, store: { 'campus-ui': 'new' } });
+    await hubReady(v.page); await toLesson(v.page, false);
+    const s0 = await stp(v.page), total = s0.segs;
+    check(name + ': the lesson opens "צעד אחר צעד", on its first step', /צעד אחר צעד/.test(s0.eyebrow) && s0.n === `צעד 1 מתוך ${total}` && total >= 3, JSON.stringify(s0));
+    check(name + ': the opening question has a place to guess, and the button says "להתחיל"', s0.guess && s0.next === 'להתחיל', JSON.stringify(s0));
+    await v.page.fill('#stpG', 'ניחוש לבדיקה');
+    let checks = 0, ok = true;
+    for (let k = 2; k < total; k++) {
+      await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(450);
+      const s = await stp(v.page); checks += s.checks;
+      if (s.n !== `צעד ${k} מתוך ${total}` || s.next !== 'המשך') { ok = false; check(name + ': step ' + k, false, JSON.stringify(s)); break; }
+    }
+    check(name + ': "המשך" turns the pages one by one', ok);
+    check(name + ': every part has its check right after it', checks >= total - 3, 'checks ' + checks);
+    await v.page.click('.stp-prev'); await v.page.waitForTimeout(350);
+    check(name + ': the arrow goes back a step', (await stp(v.page)).n === `צעד ${total - 2} מתוך ${total}`);
+    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(350);
+    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(450);
+    const e = await stp(v.page);
+    check(name + ': the last step is "מה חייבים לדעת", one line for each part, with the guess and the way on to practice',
+      e.h2.split(' | ').includes('מה חייבים לדעת') && e.must >= 2 && e.next === 'לתרגול' && (await v.page.locator('.stp-was').innerText()).includes('ניחוש לבדיקה'), JSON.stringify(e));
+    check(name + ': no sideways scroll', await sideways(v.page) <= 0);
+    if (SHOTS) await v.page.screenshot({ path: join(SHOTS, 'lesson-' + width + '-' + theme + '.png') });
+    await v.page.click('.flow-f .btn.next'); await v.page.waitForTimeout(700);
+    check(name + ': then practice, not the same reading again', (await v.page.locator('.flow-in').innerText()).includes('פותרים'));
+    check(name + ': no errors', v.errors.length === 0, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+}
+
 await browser.close();
 server.close();
 console.log((fail ? 'נכשל' : 'עבר') + ': המתג הזמני והעיצוב החדש, ' + pass + ' בדיקות עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));
