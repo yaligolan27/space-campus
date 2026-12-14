@@ -23,23 +23,21 @@
   /* ---------- the way in ----------
      Every button is a link to the account page, where the sign-in with Google lives, and ?next=/ continues to the campus
      once the account is ready. Where the account script is here, one press goes straight to Google and comes back to
-     that same address. Somebody who is already signed in simply continues to the campus. */
+     that same address. The buttons always say sign-up and sign-in (asked by the owner, 2026-12-14): for somebody who is
+     already signed in the same press simply goes in, with no stop at Google.
+     Whoever comes in through this page gets the new design ("המסלול"), the one this page is drawn in, unless that
+     browser already chose a design with the temporary switch (engine/ui.js keeps the choice under campus-ui). */
   var links = document.querySelectorAll('[data-signin]');
   function each(fn) { Array.prototype.forEach.call(links, fn); }
   function signedIn() { try { return !!(window.CampusAuth && window.CampusAuth.hint()); } catch (e) { return false; } }
+  function newDesign() { try { if (!localStorage.getItem('campus-ui')) localStorage.setItem('campus-ui', 'new'); } catch (e) { /* private mode */ } }
   function welcomeBack() {
     if (!signedIn()) return;
-    each(function (a) {
-      a.setAttribute('href', a.getAttribute('data-home'));
-      a.removeAttribute('data-signin');
-      var t = a.querySelector('[data-t]');
-      if (t) t.textContent = a.getAttribute('data-in') || 'ממשיכים לקמפוס';
-      var g = a.querySelector('.gmark'); if (g) g.remove();
-      if (a.hasAttribute('data-second')) a.hidden = true;
-    });
+    each(function (a) { a.setAttribute('href', a.getAttribute('data-home')); a.removeAttribute('data-signin'); });
   }
   each(function (a) {
     a.addEventListener('click', function (ev) {
+      newDesign();
       if (!a.hasAttribute('data-signin') || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       var A = window.CampusAuth;
       if (!A || !A.signIn) return;                           /* no script: the link itself does the work */
@@ -110,7 +108,7 @@
     el.period.textContent = Math.floor(t / 3600) + ':' + two(Math.floor(t % 3600 / 60)) + ':' + two(t % 60);
     el.verdict.textContent = verdict;
     el.vbox.classList.toggle('good', locked);
-    if (locked && !found) { found = true; el.say.innerHTML = '<b>זה הגובה: 35,786 ק״מ.</b> כאן הקפה אחת נמשכת בדיוק יממה, והלוויין נשאר מעל אותה נקודה. קוראים לזה מסלול גאוסטציונרי, ובפרק 4 מבינים למה דווקא שם.'; }
+    if (locked && !found) { found = true; el.say.hidden = false; el.say.innerHTML = '<b>זה הגובה: 35,786 ק״מ.</b> כאן הקפה אחת נמשכת בדיוק יממה, והלוויין נשאר מעל אותה נקודה. קוראים לזה מסלול גאוסטציונרי, ובפרק 4 מבינים למה דווקא שם.'; }
   }
   function point(ev) {
     var m = svg.getScreenCTM(); if (!m) return null;
