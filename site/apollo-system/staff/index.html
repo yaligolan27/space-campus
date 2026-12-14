@@ -2839,14 +2839,19 @@ var App = (function () {
       !t.location_consent ? h('p', { class: 'f-help', style: 'margin:10px 0 0' }, 'אין אישור לבדיקת מיקום, ולכן אין סימון עצמי. הנוכחות נרשמת כאן ידנית.') : null]);
   }
   function examsPanel(t) {
-    /* practice only (decision of 2026-12-14): the result is worked out in the trainee's browser and synced as is, so it is never called a grade here */
-    var lead = 'לתרגול בלבד, לא ציון רשמי בקורס. החניכים עונים במכשיר שלהם, בלי השגחה, והתוצאה נשמרת משם בלי בדיקה בשרת.';
+    /* practice only (decision of 2026-12-14), never called a grade here. Where the course checks an exam on the server
+       (docs/practice-exams.md) the row says checked: 'server' and its result is the server's; otherwise it is what the browser synced */
+    var ex = t.exams || [], srv = ex.filter(function (x) { return x.checked === 'server'; }).length;
+    var lead = !srv ? 'לתרגול בלבד, לא ציון רשמי בקורס. החניכים עונים במכשיר שלהם, בלי השגחה, והתוצאה נשמרת משם בלי בדיקה בשרת.'
+      : srv === ex.length ? 'לתרגול בלבד, לא ציון רשמי בקורס. התוצאות חושבו בשרת מהתשובות שנשלחו, אבל החניכים עונים במכשיר שלהם, בלי השגחה.'
+      : 'לתרגול בלבד, לא ציון רשמי בקורס. מבחן שמסומן "נבדק בשרת" חושב בשרת מהתשובות שנשלחו. האחרים נשמרו מהמכשיר בלי בדיקה. בכל מקרה החניכים עונים בלי השגחה.';
     if (!(t.exams || []).length) return panel('מבחני תרגול', [h('div', { class: 'empty' }, 'עוד אין מבחני תרגול שנשמרו בחשבון.')], lead);
     return panel('מבחני תרגול', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת מבחני התרגול, נגללת לצדדים' }, h('table', { class: 'ex' }, [
       h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן תרגול'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
       h('tbody', {}, t.exams.map(function (x) {
         return h('tr', {}, [h('td', {}, examTitle(x.exam_id)), h('td', { class: 'nc' }, App.pct(x.score)), h('td', { class: 'nc' }, App.pct(x.best)),
-          h('td', {}, chip(x.passed ? 'עבר/ה' : 'עוד לא', x.passed ? 'ok' : 'warn')), h('td', { class: 'muted small x' }, App.fmtDay(dayNum(x.day)) || App.fmtStamp(x.updated_at))]);
+          h('td', {}, [chip(x.passed ? 'עבר/ה' : 'עוד לא', x.passed ? 'ok' : 'warn'), srv && srv < ex.length && x.checked === 'server' ? h('span', { class: 'muted small' }, ' נבדק בשרת') : null]),
+          h('td', { class: 'muted small x' }, App.fmtDay(dayNum(x.day)) || App.fmtStamp(x.updated_at))]);
       }))]))], lead);
   }
   function progressPanel(t) {

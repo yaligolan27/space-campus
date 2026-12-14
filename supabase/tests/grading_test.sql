@@ -341,7 +341,28 @@ select t.ok((select level = 3 and quiz_best = 1 from campus.topic_progress where
             and (select count(*) from campus.assessment_attempts where user_id = t.u(2)) = 1,
             'סנכרון אחרי הבדיקה בשרת לא משנה את התוצאה ולא מוסיף ניסיון');
 reset role;
+-- מסכי הסגל (מערכת המפקדים ולוח הבקרה): מבחן שנבדק בשרת נקרא מהניסיונות שהשרת בדק, לא מהמפתח שהדפדפן כתב
+select t.ok((select count(*) = 0 from jsonb_array_elements(campus_private.exam_results(t.u(2))) e where e ->> 'exam_id' = 'apollo-04'),
+            'מסכי הסגל: הציון המזויף של מבחן הפרק לא מוצג כשהמבחן נבדק בשרת');
+select t.ok((select (e ->> 'best')::numeric = 0.75 and (e ->> 'score')::numeric = 0.75 and (e ->> 'passed')::boolean and e ->> 'checked' = 'server'
+                    and (e ->> 'day')::int = (now() at time zone 'Asia/Jerusalem')::date - date '1970-01-01'
+               from jsonb_array_elements(campus_private.exam_results(t.u(1))) e where e ->> 'exam_id' = 'apollo-01')
+            and (select (e ->> 'best')::numeric = 0.25 and not (e ->> 'passed')::boolean
+                   from jsonb_array_elements(campus_private.exam_results(t.u(1))) e where e ->> 'exam_id' = 'apollo-02')
+            and (select (e ->> 'best')::numeric = 0.7 and (e ->> 'passed')::boolean
+                   from jsonb_array_elements(campus_private.exam_results(t.u(1))) e where e ->> 'exam_id' = 'apollo-p1')
+            and (select count(*) = 4 from jsonb_array_elements(campus_private.exam_results(t.u(1)))),
+            'מסכי הסגל: התוצאות של מבחני הפרק והחלק מהשרת (שיא, אחרון, עבר, יום), ורק ניסיונות שהוגשו');
+select t.login(t.u(3));
+select t.ok(t.fails($$select campus_private.exam_results('2e000000-0000-4000-8000-000000000001')$$)
+            and t.fails($$select campus.admin_exam_results(null)$$),
+            'לומד לא קורא תוצאות של אחרים');
+reset role;
 update campus.courses set settings = settings - 'grading' where course_id = 'apollo';
+select t.ok((select (e ->> 'best')::numeric = 1 and e ->> 'checked' = 'browser'
+               from jsonb_array_elements(campus_private.exam_results(t.u(2))) e where e ->> 'exam_id' = 'apollo-04')
+            and (select count(*) = 0 from jsonb_array_elements(campus_private.exam_results(t.u(1)))),
+            'כשהמתג כבוי מסכי הסגל קוראים מהדפדפן, כמו קודם');
 
 -- ===============================================================
 -- עדכון תוכן: שאלה ששונתה מקבלת גרסה חדשה, וניסיון שכבר התחיל נבדק לפי הגרסה שקיבל

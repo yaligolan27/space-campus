@@ -24,6 +24,14 @@
   // המבחנים באתר הם לתרגול (החלטה מ-14.12.2026): התוצאה מחושבת בדפדפן של החניך ומסונכרנת כמו שהיא.
   // לכן הלוח קורא לה "תוצאה" ולא "ציון", ואומר במסך הקורס שאין כאן ציון רשמי.
   var PRACTICE_NOTE = 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים: החניכים עונים במכשיר שלהם, בלי השגחה ובלי בדיקה בשרת.';
+  // when some exams of the course are checked on the server (docs/practice-exams.md), their rows come with checked: 'server'
+  function practiceNote(M) {
+    var all = [].concat.apply([], Object.keys(M.byExam || {}).map(function (k) { return M.byExam[k]; }));
+    var srv = all.filter(function (r) { return r.checked === 'server'; }).length;
+    if (!srv) return PRACTICE_NOTE;
+    if (srv === all.length) return 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים. הן חושבו בשרת מהתשובות שנשלחו, אבל החניכים עונים במכשיר שלהם, בלי השגחה.';
+    return 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים. חלקן חושבו בשרת מהתשובות שנשלחו, והשאר נשמרו מהמכשיר בלי בדיקה. בכל מקרה החניכים עונים בלי השגחה.';
+  }
   var C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)', err: 'var(--err)' };   // CSS variables, so charts follow light / dark mode
   var TITLES = { overview: 'סקירה', course: 'קורס', health: 'תקינות', backend: 'מבנה הבאקאנד' };
   var LIVE_MS = 10 * 1000;               // מסך המבנה במצב חי: כל כמה זמן שואלים שוב את בסיס הנתונים
@@ -456,7 +464,7 @@
       // מבנה הקורס לא נטען (הדף לא מוגש לצד תיקיית courses). מציגים את המבחנים לפי המזהה שלהם.
       var ids = Object.keys(M.byExam).sort();
       return head.concat([
-        card('תוצאה ממוצעת בכל מבחן תרגול', 'קובצי הקורס לא נטענו, לכן מבחני התרגול מוצגים לפי המזהה שלהם ולא לפי חלקי הקורס. ' + PRACTICE_NOTE,
+        card('תוצאה ממוצעת בכל מבחן תרגול', 'קובצי הקורס לא נטענו, לכן מבחני התרגול מוצגים לפי המזהה שלהם ולא לפי חלקי הקורס. ' + practiceNote(M),
           ids.length ? table([h('th', null, 'מבחן תרגול'), thNum('ניסו'), thNum('עברו'), thNum('תוצאה ממוצעת')], ids.map(function (id) {
             var rows = M.byExam[id];
             return h('tr', null, h('td', null, h('code', null, id)), num(n(rows.length)), num(pct(rows.filter(function (r) { return r.passed; }).length / rows.length)), num(grade(mean(rows.map(function (r) { return r.best; })))));
@@ -487,7 +495,7 @@
         var foot = !st.takers ? 'עוד לא ניסו' : p.examId ? n(st.takers) + ' ניסו · ' + pct(st.passed / st.takers) + ' עברו' : plural(st.takers, 'חניך אחד', 'חניכים') + ' · לפי מבחני התרגול של הפרקים';
         return partTile(p, st.avg, foot);
       })),
-      h('p', { class: 'foot-note' }, PRACTICE_NOTE + ' התוצאות בין 0 ל-100, עוברים מ-' + grade(PASS) + ', ולכל חניך נספרת התוצאה הטובה ביותר שלו.' +
+      h('p', { class: 'foot-note' }, practiceNote(M) + ' התוצאות בין 0 ל-100, עוברים מ-' + grade(PASS) + ', ולכל חניך נספרת התוצאה הטובה ביותר שלו.' +
         (derived ? ' לחלק שעוד אין לו מבחן תרגול משלו מוצג ממוצע מבחני התרגול של הפרקים שלו.' : '')),
       h('div', { class: 'grid' }, card('התקדמות לפי פרק', 'כמה חניכים התחילו כל פרק, כמה עברו את מבחן התרגול של הפרק, ומה התוצאה הממוצעת בו.',
         table([h('th', null, 'פרק'), thNum('התחילו'), thNum('עברו את מבחן התרגול'), thNum('תוצאה ממוצעת')], rows))),
