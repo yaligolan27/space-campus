@@ -2376,7 +2376,7 @@ window.Campus = (function () {
   function mountSim(fig) {
     if (fig._api || fig._tried) return fig._api;
     fig._tried = true;
-    var id = fig.dataset.sim, def = simDefs[id];
+    var id = fig.dataset.sim, def = simDefs[id] || glossDefs[id];       /* a glossary drawing can stand alone too (the glossary of the new screens) */
     if (!def) { fig.insertBefore(el('div', { class: 'sim-missing' }, 'סימולציה חסרה: ' + id), fig.firstChild); return null; }
     fig._api = simApis[id] = mountInto(fig, def, id);
     return fig._api;

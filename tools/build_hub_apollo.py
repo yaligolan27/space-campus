@@ -207,6 +207,9 @@ def math_html(n, root=True):
     return f"<{n.tag}{attrs}>{inner}</{n.tag}>"
 
 
+TERM_IDS = set()          # the glossary ids of the chapter being built (build_pack sets it)
+
+
 def ihtml(kids):
     """Inline content -> the small set of tags the campus reading styles know."""
     out = []
@@ -229,7 +232,12 @@ def ihtml(kids):
                 out.append(f'<b class="xc x-{col}">{ihtml(k.kids)}</b>')
             elif "ltr" in c:
                 out.append(f'<bdi dir="ltr">{ihtml(k.kids)}</bdi>')
-            else:                                             # span.term and the like: the campus marks its own terms
+            elif "term" in c and k.attrs.get("data-term") in TERM_IDS:
+                # a word of the chapter glossary: the new screens open its card on a tap (the campus marks its own terms)
+                out.append(f'<span class="xt" data-term="{esc(k.attrs["data-term"])}" role="button" tabindex="0">{ihtml(k.kids)}</span>')
+            else:
+                if "term" in c:
+                    warn(f"term '{k.attrs.get('data-term')}' is not in the glossary of its chapter")
                 out.append(ihtml(k.kids))
         elif t == "a":
             if "sim-set" in c and k.attrs.get("data-sim"):
@@ -589,11 +597,48 @@ def best_section(votes, candidates, text, sec_text):
     return max(score)[2] if score else None
 
 
+def glossary_term(g):
+    """One word of the chapter glossary. t/en/d are what the campus (hub) reads; the rest is the full card of the new
+    screens (maslul): id (the data-term of the marks in the text), k type, l the long explanation, f the formula (MathML),
+    s its symbols, a the section that explains it, r related ids, v the id of its drawing in the chapter's simulations."""
+    t = {"t": plain(g["he"]), "en": plain(g.get("en")), "d": plain(g.get("short") or g.get("long")), "id": g.get("id", "")}
+    if g.get("type") and g["type"] != "term":
+        t["k"] = g["type"]
+    if g.get("long") and plain(g["long"]) != t["d"]:
+        t["l"] = ihtml(parse(g["long"]).kids)
+    if g.get("formula"):
+        m = next((x for x in parse(g["formula"]).els() if x.tag == "math"), None)
+        if m is not None:
+            t["f"] = math_html(m)
+    if g.get("symbols"):
+        t["s"] = [ihtml(parse(x).kids) for x in g["symbols"]]
+    if g.get("anchor"):
+        t["a"] = g["anchor"]
+    if g.get("related"):
+        t["r"] = [r for r in g["related"] if r in TERM_IDS]
+    if g.get("viz") and g["viz"] in GLOSS_DEFS:
+        t["v"] = g["viz"]
+    return t
+
+
+GLOSS_DEFS = set()        # the glossary drawings that the chapter's simulation code defines (Campus.gloss)
+
+
+def gloss_defs(slug):
+    sd = COURSE / "chapters" / slug / "sims"
+    js = "\n".join(f.read_text(encoding="utf-8") for f in sorted(sd.glob("*.js"))) if sd.is_dir() else ""
+    return set(re.findall(r"Campus[.]gloss[(]\s*['\"]([^'\"]+)['\"]", js))
+
+
 def build_pack(entry, built):
     n, slug = entry["n"], entry["slug"]
     pid = f"ap{n:02d}"
     ch = COURSE / "chapters" / slug
     data = json.loads((ch / "chapter.json").read_text(encoding="utf-8"))
+    TERM_IDS.clear()
+    TERM_IDS.update(g["id"] for g in data.get("glossary", []) if g.get("id"))
+    GLOSS_DEFS.clear()
+    GLOSS_DEFS.update(gloss_defs(slug))
     Q = data.get("questions", {})
     topics = data["map"]["children"]
     title = entry["title"]
@@ -865,11 +910,11 @@ def build_pack(entry, built):
         cans = [ptext(li).rstrip(". ") for li in ul.els()] if ul else []
     if not cans:
         cans = [plain(x).rstrip(". ") for x in data.get("objectives", [])]
-    terms = [{"t": plain(g["he"]), "en": plain(g.get("en")), "d": plain(g.get("short") or g.get("long"))} for g in data.get("glossary", [])]
+    terms = [glossary_term(g) for g in data.get("glossary", [])]
 
     hours = max(1, round(entry.get("minutes", 120) / 60))
     pack = {
-        "id": pid, "domain": "apollo", "n": title, "en": EN.get(n, ""), "num": n, "version": 1, "built": built, "flow": "precise",
+        "id": pid, "domain": "apollo", "slug": slug, "n": title, "en": EN.get(n, ""), "num": n, "version": 1, "built": built, "flow": "precise",
         "learner": {"role": "לומדים בקורס אפולו, בלי רקע קודם בלוויינות", "goal": "הבנה ויישום"},
         "finalCan": "; ".join(cans) + ".", "cans": cans, "why": plain(entry.get("guiding_question")), "hours": hours,
         "srcNote": "מקורות להעמקה, מתוך הפרק",
