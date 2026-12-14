@@ -9,6 +9,11 @@
 <style>
 {{CSS}}
 </style>
+<script>
+/* the new screens (switch on): Riki opens in maslul/#/sys/riki, a lesson link (#apollo-NN/tN) opens that lesson there.
+   campus-ui-hub keeps this page for the checks of its skin. */
+(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub')) { var m = /^#(apollo-\d\d)\/(t\d+)$/.exec(location.hash || ''); location.replace('{{ROOT}}maslul/#/sys/riki' + (m ? '/' + m[1] + '/' + m[2] : '')); } } catch (e) {} })();
+</script>
 </head>
 <body class="has-tabs has-side">
 <header class="topbar">
