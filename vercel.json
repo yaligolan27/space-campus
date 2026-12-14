@@ -49,6 +49,12 @@
           "value": "apollo-course-il.vercel.app"
         }
       ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "to"
+        }
+      ],
       "destination": "/?to=sys",
       "permanent": false
     }

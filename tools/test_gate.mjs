@@ -278,6 +278,17 @@ await test('vercel.json: every closed path goes through the door; only plain fra
   }
 });
 
+await test('vercel.json: no redirect sends an address back to itself (a browser would go round in circles)', async () => {
+  const cfg = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  for (const r of cfg.redirects || []) {
+    const to = new URL(r.destination, 'https://x.test');
+    if (/[:(*]/.test(r.source) || to.origin !== 'https://x.test' || to.pathname !== r.source) continue;   /* only a plain path sent to itself can loop */
+    /* the same path again: the rule must leave out an address that already carries the destination's query */
+    const skips = (r.missing || []).some(m => m.type === 'query' && to.searchParams.has(m.key) && (m.value === undefined || new RegExp('^(?:' + m.value + ')$').test(to.searchParams.get(m.key))));
+    assert.ok(skips, `redirect ${r.source} -> ${r.destination} matches its own destination; add "missing": [{ "type": "query", "key": … }]`);
+  }
+});
+
 globalThis.fetch = realFetch;
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

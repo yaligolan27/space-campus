@@ -107,9 +107,11 @@ done
 echo "השער: חומרי הלימוד סגורים למבקר"
 for site in $SITES; do
   host="${site#https://}"
-  # the address of the course (apollo-course-il) opens on the gate of the Apollo system; every other address opens on the campus
+  # the address of the course (apollo-course-il) leads to the Apollo system (/?to=sys), once: an address with ?to= is
+  # not sent again (vercel.json, "missing"), else the browser goes round in circles. Every other address opens on the campus
   case "$host" in
-    apollo-course-il.*) check "$host · דף הבית (שער מערכת אפולו)" 200 'id="gate"' -- "$site/" ;;
+    apollo-course-il.*) SHUT=1 check "$host · דף הבית מפנה למערכת אפולו" 307 'head:location: /?to=sys' -- "${BROWSER[@]}" "$site/"
+                        SHUT=1 check "$host · מערכת אפולו שולחת מבקר לעמוד הנחיתה (בלי לולאת הפניות)" 302 'head:location: /welcome/?to=sys' -- "${BROWSER[@]}" "$site/?to=sys" ;;
     *)                  SHUT=1 check "$host · דף הבית של הקמפוס שולח מבקר לעמוד הנחיתה" 302 'head:location: /welcome/' -- "${BROWSER[@]}" "$site/" ;;
   esac
   SHUT=1 check "$host · עמוד הקורס שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2Fapollo%2F' -- "${BROWSER[@]}" "$site/apollo/"
