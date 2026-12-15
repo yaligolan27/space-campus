@@ -28,6 +28,16 @@
      page is drawn in. */
   var links = document.querySelectorAll('[data-signin]');
   function each(fn) { Array.prototype.forEach.call(links, fn); }
+  /* ?to=<screen>: somebody opened a screen of the site (or an old address of it) before signing in. After the sign-in
+     the same buttons continue to that screen instead of the campus home. */
+  (function () {
+    var m = /[?&]to=([\w\/-]+)/.exec(location.search) || /^#\/([\w\/-]+)$/.exec(location.hash); if (!m) return;   /* /maslul/#/x sent here keeps its #/x */
+    var home = '/?to=' + m[1];
+    each(function (a) {
+      a.setAttribute('href', a.getAttribute('href').replace(/next=%2F$/, 'next=' + encodeURIComponent(home)));
+      a.setAttribute('data-home', a.getAttribute('data-home').replace(/\/?$/, '/') + '?to=' + m[1]);
+    });
+  })();
   function signedIn() { try { return !!(window.CampusAuth && window.CampusAuth.hint()); } catch (e) { return false; } }
   function welcomeBack() {
     if (!signedIn()) return;

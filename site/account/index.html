@@ -1924,10 +1924,10 @@ main:focus{outline:none}
 <body class="app-page">
 <a class="skip-link" href="#app" onclick="var m=document.getElementById('app');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <header class="topbar">
-  <a class="brand" href="../maslul/index.html" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="../assets/img/iaf.png" alt=""><i></i><img src="../assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
+  <a class="brand" href="../maslul/" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><img src="../assets/img/iaf.png" alt=""><i></i><img src="../assets/img/space-directorate.png" alt=""><b>קמפוס חלל</b></a>
   <span class="tb-spacer"></span>
   <nav class="tb-group" aria-label="ניווט ראשי">
-    <a class="tb-btn" href="../maslul/index.html">הקמפוס</a>
+    <a class="tb-btn" href="../maslul/">הקמפוס</a>
     <a class="tb-btn" href="#" aria-current="page">החשבון<span class="tb-x"> שלי</span></a>
   </nav>
 </header>
@@ -2133,12 +2133,18 @@ var App = (function () {
     var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
     if (!q) return;
     try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
+    /* back from Google: the address carries the sign-in itself (#access_token=… or ?code=…), which the sign-in library
+       reads a moment later. It must stay in the address, and it is not a place in the page that was asked for. */
+    var fromGoogle = /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search);
     if (inside(to)) {
-      if (location.hash.length > 1 && !wantsJoin) to += location.hash;      /* the browser carries "#topic" over the redirect */
+      if (location.hash.length > 1 && !wantsJoin && !fromGoogle) to += location.hash;      /* the browser carries "#topic" over the redirect */
       var was = readNext(), again = was && was.to === to && Date.now() - (was.last || 0) < 20000;
       saveNext({ to: to, at: Date.now(), tries: again ? was.tries || 0 : 0, last: again ? was.last : 0 });
     }
-    try { history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : '')); } catch (e) { /* ignore */ }
+    try {
+      if (fromGoogle) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])next=[^&#]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
+      else history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : ''));
+    } catch (e) { /* ignore */ }
   })();
   var WAITING = !!readNext();                /* the sign-in card says why the person is here */
   /* true when the page is leaving for the page that was asked for */

@@ -64,7 +64,7 @@ await test('the sign-in page, the frame files, the system frames and the API are
   _resetAuthCache(); asked = 0; keysAsked = 0;
   for (const p of ['/account/', '/account', '/account/index.html', '/welcome/', '/welcome', '/welcome/landing.css', '/assets/campus-auth.js', '/assets/fonts/x.woff2', '/campus/assets/fonts/fonts.css',
     '/admin/', '/admin/admin.js', '/apollo-system/', '/apollo-system/schedule/', '/apollo-system/staff/index.html', '/api/apollo-schedule', '/robots.txt', '/favicon.ico']) {
-    assert.ok(opened(await ask(p, page)), p);
+    assert.ok(opened(await ask(p, /^\/(admin|apollo-system)\/(index\.html|schedule\/|staff\/index\.html)?$/.test(p) ? piece : page)), p);   /* their pages move (below) */
   }
   assert.equal(asked + keysAsked, 0);
 });
@@ -88,13 +88,13 @@ await test('a path cannot climb out of an open folder', async () => {
   }
 });
 await test('a visitor who opens a page is sent to sign in, and comes back to the same page afterwards', async () => {
-  const r = await ask('/apollo/04-orbit-types/?x=1&y=%D7%90', page);
+  const r = await ask('/old/?x=1&y=%D7%90', page);
   assert.equal(r.status, 302);
-  assert.equal(r.headers.get('location'), '/account/?next=' + encodeURIComponent('/apollo/04-orbit-types/?x=1&y=%D7%90'));
+  assert.equal(r.headers.get('location'), '/account/?next=' + encodeURIComponent('/old/?x=1&y=%D7%90'));
   assert.match(r.headers.get('cache-control'), /no-store/);
   assert.equal(r.headers.get('x-campus-gate'), 'signin');
-  const old = await ask('/apollo/', { accept: 'text/html' });           // a browser that sends no Sec-Fetch headers
-  assert.equal(old.status, 302);
+  const old = await ask('/old/', { accept: 'text/html' });              // a browser that sends no Sec-Fetch headers
+  assert.equal(old.status, 302); assert.equal(old.headers.get('x-campus-gate'), 'signin');
 });
 await test('the campus address itself takes a visitor to the landing page; a browser that signed in before goes through sign-in', async () => {
   for (const [path, to] of [['/', '/welcome/'], ['/index.html', '/welcome/'], ['/?to=sys', '/welcome/?to=sys'], ['/index.html?to=sys', '/welcome/?to=sys']]) {
@@ -106,17 +106,51 @@ await test('the campus address itself takes a visitor to the landing page; a bro
   assert.equal((await ask('/?x=1', page)).headers.get('location'), '/account/?next=' + encodeURIComponent('/?x=1'));
   assert.equal((await ask('/?to=sys&x=1', page)).headers.get('location'), '/account/?next=' + encodeURIComponent('/?to=sys&x=1'));
   assert.equal((await ask('/hub/', page)).headers.get('location'), '/account/?next=%2Fhub%2F');
-  // signed in here before (the account script's campus_known cookie), the door cookie ran out: straight through sign-in
-  const back = await ask('/', Object.assign({}, page, { cookie: 'theme=dark; campus_known=1' }));
-  assert.equal(back.headers.get('location'), '/account/?next=%2F');
+  // signed in here before (the account script's campus_known cookie), the door cookie ran out: the site's screens open at
+  // once (they hold no material; the app renews the cookie itself before it asks for any), no trip through sign-in
+  _resetAuthCache(); asked = 0;
+  assert.ok(opened(await ask('/', Object.assign({}, page, { cookie: 'theme=dark; campus_known=1' }))));
   assert.equal((await ask('/', Object.assign({}, page, { cookie: 'campus_known=0' }))).headers.get('location'), '/welcome/');
   assert.equal((await ask('/', Object.assign({}, page, { cookie: 'xcampus_known=1' }))).headers.get('location'), '/welcome/');
   // a piece of a page, or a form post, to the campus address: a status, never the landing page
   assert.equal((await ask('/', piece)).status, 401);
   assert.equal((await ask('/', page, env, 'POST')).status, 401);
-  // a signed-in account with an expired token goes to sign in (it renews there), not to the landing page
-  const ex = await ask('/', Object.assign({}, page, cookie(jwt({ sub: 'u-active', exp: now() - 5 }))));
-  assert.equal(ex.headers.get('location'), '/account/?next=%2F');
+  // a signed-in account with an expired token: the screens open, and the app renews the sign-in itself
+  assert.ok(opened(await ask('/', Object.assign({}, page, cookie(jwt({ sub: 'u-active', exp: now() - 5 }))))));
+  assert.equal(asked, 0);
+});
+await test('the app\'s screens (/maslul/) are its frame only: a visitor goes to the landing page; campus_known opens no material', async () => {
+  for (const [path, to] of [['/maslul/', '/welcome/'], ['/maslul/index.html', '/welcome/'], ['/maslul/?to=sys', '/welcome/?to=sys'], ['/maslul/?to=sys/schedule', '/welcome/?to=sys/schedule']]) {
+    const r = await ask(path, page);
+    assert.equal(r.status, 302, path); assert.equal(r.headers.get('location'), to, path);
+  }
+  assert.equal((await ask('/maslul/app.js', piece)).status, 401);
+  const known = { cookie: 'campus_known=1' };
+  for (const p of ['/maslul/', '/maslul/index.html', '/maslul/app.js', '/maslul/app.css', '/maslul/maslul-tokens.css']) assert.ok(opened(await ask(p, Object.assign({}, p.endsWith('/') || p.endsWith('.html') ? page : piece, known))), p);
+  // campus_known is only a hint (anyone can write it): every material stays closed with it
+  for (const p of ['/maslul/data/apollo.json', '/maslul/data/apollo-cards.json', '/maslul/data/apollo-review/apollo-04.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html',
+    '/apollo/riki/data.json', '/apollo/04-orbit-types/v/t1.mp4', '/apollo/videos/opening.mp4', '/courses/courses.json', '/old/', '/hub/app.js', '/maslul/data/', '/maslul/x/app.js']) {
+    const r = await ask(p, Object.assign({}, piece, known));
+    assert.equal(r.status, 401, p); assert.equal(r.headers.get('x-middleware-next'), null, p);
+  }
+});
+await test('a page of the previous version opened in the browser moves to the same screen of the site; files, frames and fetches never move', async () => {
+  for (const [from, to] of [['/apollo/', 'sys/course'], ['/apollo/index.html', 'sys/course'], ['/apollo/map/', 'sys/course'], ['/apollo/04-orbit-types/', 'sys/lesson/ap04/L1'],
+    ['/apollo/13-ground-station-and-mission-chain/index.html', 'sys/lesson/ap13/L1'], ['/apollo/practice/', 'sys/practice'], ['/apollo/me/', 'sys/me'], ['/apollo/riki/', 'sys/riki'],
+    ['/apollo/exam-p3/', 'sys/exam/part/p3'], ['/apollo-system/', 'sys'], ['/apollo-system/index.html', 'sys'], ['/apollo-system/schedule/', 'sys/schedule'],
+    ['/apollo-system/checkin/', 'sys/checkin'], ['/apollo-system/staff/', 'sys/staff/today'], ['/admin/', 'sys/admin']]) {
+    for (const h of [page, Object.assign({}, page, cookie(jwt())), { accept: 'text/html' }]) {
+      const r = await ask(from, h);
+      assert.equal(r.status, 302, from); assert.equal(r.headers.get('location'), '/maslul/?to=' + to, from); assert.equal(r.headers.get('x-campus-gate'), 'moved');
+    }
+    assert.notEqual((await ask(from, piece)).headers.get('x-campus-gate'), 'moved', from + ' as a fetch');
+    assert.notEqual((await ask(from, { 'sec-fetch-dest': 'iframe', 'sec-fetch-mode': 'navigate', accept: 'text/html' })).headers.get('x-campus-gate'), 'moved', from + ' in a frame');
+    assert.notEqual((await ask(from, Object.assign({}, page, { cookie: 'campus_old=1' }))).headers.get('x-campus-gate'), 'moved', from + ' with campus_old=1');
+  }
+  for (const p of ['/apollo/riki/data.json', '/apollo/videos/', '/apollo/videos/opening.mp4', '/admin/media.html', '/admin/admin.js', '/apollo/04-orbit-types/v/t1.mp4', '/apollo/course-data.js', '/apollo-system/staff/staff.js'])
+    assert.notEqual((await ask(p, page)).headers.get('x-campus-gate'), 'moved', p);
+  // the move never opens anything: the new screen still goes through the door
+  assert.equal((await ask('/maslul/?to=sys/course', page)).headers.get('location'), '/welcome/?to=sys/course');
 });
 await test('a piece of a page gets a status, a frame gets a short note, a form post is never redirected', async () => {
   const j = await ask('/hub/packs/apollo/domain.json', piece);
@@ -131,15 +165,15 @@ console.log('the door: who gets in');
 await test('a registered account gets in with the cookie, and the database is asked with its own token', async () => {
   _resetAuthCache(); asked = 0;
   const t = jwt();
-  assert.ok(opened(await ask('/', Object.assign({}, page, cookie(t)))));
+  assert.ok(opened(await ask('/old/', Object.assign({}, page, cookie(t)))));
   assert.equal(asked, 1);
   assert.equal(lastAsk.headers.Authorization, 'Bearer ' + t);
   assert.equal(lastAsk.headers['Content-Profile'], 'campus'); assert.equal(lastAsk.headers.apikey, 'sb_publishable_test');
 });
 await test('not being in the in-person course does not matter: a registered account is enough', async () => {
   _resetAuthCache();
-  assert.ok(opened(await ask('/apollo/04-orbit-types/', Object.assign({}, page, cookie(jwt({ sub: 'u-active' }))))));
-  assert.ok(opened(await ask('/apollo/04-orbit-types/', Object.assign({}, page, cookie(jwt({ sub: 'u-trainee' }))))));
+  assert.ok(opened(await ask('/old/', Object.assign({}, page, cookie(jwt({ sub: 'u-active' }))))));
+  assert.ok(opened(await ask('/old/', Object.assign({}, page, cookie(jwt({ sub: 'u-trainee' }))))));
 });
 await test('one page with all its pieces costs one question, also when they arrive together', async () => {
   _resetAuthCache(); asked = 0; keysAsked = 0;
@@ -162,8 +196,8 @@ await test('a token too long for one cookie arrives in pieces', async () => {
   assert.ok(parts.length >= 2);
   const c = parts.map((p, i) => `${COOKIE}_${i}=${p}`).join('; ');
   assert.equal(tokenFrom(new Request('https://x/', { headers: { cookie: c } })), t);
-  assert.ok(opened(await ask('/', Object.assign({}, page, { cookie: c }))));
-  assert.equal((await ask('/', Object.assign({}, piece, { cookie: `${COOKIE}_0=${parts[0]}` }))).status, 401);    // a missing piece is not a token
+  assert.ok(opened(await ask('/old/', Object.assign({}, page, { cookie: c }))));
+  assert.equal((await ask('/old/', Object.assign({}, piece, { cookie: `${COOKIE}_0=${parts[0]}` }))).status, 401);    // a missing piece is not a token
 });
 
 console.log('the door: who stays out');
@@ -176,7 +210,7 @@ await test('a forged, unsigned, foreign or expired token is refused without aski
     assert.equal(r.status, 401, t.slice(0, 30));
   }
   assert.equal(asked, 0);
-  const r = await ask('/apollo/', Object.assign({}, page, cookie(jwt({ exp: now() - 5 }))));
+  const r = await ask('/old/', Object.assign({}, page, cookie(jwt({ exp: now() - 5 }))));
   assert.equal(r.status, 302); assert.equal(r.headers.get('x-campus-gate'), 'expired');
 });
 await test('signed in but not registered yet: closed, and it opens the moment the registration is saved', async () => {
@@ -184,16 +218,16 @@ await test('signed in but not registered yet: closed, and it opens the moment th
   const t = jwt({ sub: 'u-pending' }), h = Object.assign({}, piece, cookie(t));
   const r = await ask('/hub/courses.json', h);
   assert.equal(r.status, 403); assert.deepEqual(await r.json(), { error: 'register' });
-  const p = await ask('/', Object.assign({}, page, cookie(t)));
-  assert.equal(p.status, 302); assert.equal(p.headers.get('location'), '/account/?next=%2F'); assert.equal(p.headers.get('x-campus-gate'), 'register');
+  const p = await ask('/old/', Object.assign({}, page, cookie(t)));
+  assert.equal(p.status, 302); assert.equal(p.headers.get('location'), '/account/?next=%2Fold%2F'); assert.equal(p.headers.get('x-campus-gate'), 'register');
   ACCESS['u-pending'].status = 'active';
-  try { assert.ok(opened(await ask('/', Object.assign({}, page, cookie(t))))); } finally { ACCESS['u-pending'].status = 'pending'; }
+  try { assert.ok(opened(await ask('/old/', Object.assign({}, page, cookie(t))))); } finally { ACCESS['u-pending'].status = 'pending'; }
   assert.equal(asked, 3);
 });
 await test('an account that does not exist, and a blocked account, stay out', async () => {
   _resetAuthCache();
-  assert.equal((await ask('/', Object.assign({}, piece, cookie(jwt({ sub: 'u-nobody' }))))).status, 403);
-  const r = await ask('/', Object.assign({}, piece, cookie(jwt({ sub: 'u-blocked' }))));
+  assert.equal((await ask('/old/', Object.assign({}, piece, cookie(jwt({ sub: 'u-nobody' }))))).status, 403);
+  const r = await ask('/old/', Object.assign({}, piece, cookie(jwt({ sub: 'u-blocked' }))));
   assert.equal(r.status, 403); assert.deepEqual(await r.json(), { error: 'blocked' });
 });
 await test('an account that gets blocked loses access within five minutes', async () => {
@@ -201,11 +235,11 @@ await test('an account that gets blocked loses access within five minutes', asyn
   const t = jwt({ sub: 'u-trainee' }), h = Object.assign({}, piece, cookie(t));
   const realNow = Date.now;
   try {
-    assert.ok(opened(await ask('/', h)));
+    assert.ok(opened(await ask('/old/', h)));
     ACCESS['u-trainee'].status = 'blocked';
-    assert.ok(opened(await ask('/', h)));                     // the answer of a moment ago still counts
+    assert.ok(opened(await ask('/old/', h)));                     // the answer of a moment ago still counts
     Date.now = () => realNow() + 5 * 60000 + 1000;
-    assert.equal((await ask('/', h)).status, 403);
+    assert.equal((await ask('/old/', h)).status, 403);
   } finally { Date.now = realNow; ACCESS['u-trainee'].status = 'active'; }
 });
 
@@ -215,9 +249,9 @@ await test('nobody new gets in: the door closes, it does not open', async () => 
   try {
     const r = await ask('/hub/courses.json', Object.assign({}, piece, cookie(jwt())));
     assert.equal(r.status, 503); assert.equal(r.headers.get('retry-after'), '20'); assert.equal(r.headers.get('x-middleware-next'), null);
-    const p = await ask('/', Object.assign({}, page, cookie(jwt())));
+    const p = await ask('/old/', Object.assign({}, page, cookie(jwt())));
     assert.equal(p.status, 503); assert.match(await p.text(), /לנסות שוב/);
-    assert.equal((await ask('/', page)).status, 302);          // a visitor is still sent to sign in
+    assert.equal((await ask('/old/', page)).status, 302);          // a visitor is still sent to sign in
     assert.ok(opened(await ask('/account/', page)));
   } finally { down = false; }
 });
@@ -226,17 +260,17 @@ await test('someone who was let in a moment ago keeps reading until the token it
   const t = jwt(), h = Object.assign({}, piece, cookie(t));
   const realNow = Date.now;
   try {
-    assert.ok(opened(await ask('/', h)));
+    assert.ok(opened(await ask('/old/', h)));
     dbDown = true;
     Date.now = () => realNow() + 20 * 60000;                  // the kept answer is stale, the token is still valid
-    assert.ok(opened(await ask('/', h)));
+    assert.ok(opened(await ask('/old/', h)));
     Date.now = () => realNow() + 61 * 60000;                  // the token ran out
-    assert.equal((await ask('/', h)).status, 401);
+    assert.equal((await ask('/old/', h)).status, 401);
   } finally { Date.now = realNow; dbDown = false; }
 });
 await test('a thrown error inside the check never opens the door', async () => {
   _resetAuthCache(); dbDown = true;
-  try { assert.equal((await ask('/', Object.assign({}, piece, cookie(jwt({ sub: 'u-trainee' }))))).status, 503); } finally { dbDown = false; }
+  try { assert.equal((await ask('/old/', Object.assign({}, piece, cookie(jwt({ sub: 'u-trainee' }))))).status, 503); } finally { dbDown = false; }
 });
 
 console.log('the door: settings');
