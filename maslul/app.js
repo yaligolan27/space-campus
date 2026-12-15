@@ -418,9 +418,9 @@
     } else {
       g.push(['לימוד', [['#/', 'home', 'הבית'], ['#/course/' + C.id, 'path', C.name],
         ['#/practice', 'flame', 'חזרה יומית', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '']]]);
-      g.push(['קורסים פרונטליים', [member() ? ['#/sys', 'users', 'מערכת אפולו'] : ['#/in-person', 'users', 'קורסים פרונטליים']]]);
+      g.push(['קורסים פרונטליים', [member() ? ['#/sys', 'users', 'מערכת אפולו', '#/in-person'] : ['#/in-person', 'users', 'קורסים פרונטליים']]]);
     }
-    var here = location.hash === VIEW_HASH ? st : location.hash || '#/', best = null, top = 0;
+    var here = navHere(), best = null, top = 0;
     g.forEach(function (x) { x[1].forEach(function (r) { var k = navScore(here, r[0], r[3]); if (k > top) { top = k; best = r; } }); });
     var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : ['../account/index.html', 'user', h.n && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי'];
     return '<nav class="side only-d" id="sideNav" aria-label="ניווט ראשי">' +
@@ -434,10 +434,18 @@
       '<span class="grow"></span>' + themeSeg() + themeBtn() +
       '<a class="nav-i" href="' + foot[0] + '" title="' + esc(foot[2]) + '">' + ic(foot[1]) + '<span>' + esc(foot[2]) + '</span></a></nav>';
   }
+  /* the address whose row the navigation marks: the commanders' view of a trainee belongs to the commanders' system, and
+     the in-person system seen by somebody not in its course (its join card, drawn in the campus) to "קורסים פרונטליים" */
+  function navHere() {
+    var h = location.hash || '#/';
+    if (h === VIEW_HASH) return SYS_LINKS.staff;
+    if (!SP.sys && /^#\/sys(\/|$)/.test(h)) return '#/in-person';
+    return h;
+  }
   function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : h === m || h.indexOf(m + '/') === 0 ? m.length : 0; }
   function markNav() {
     var nav = document.getElementById('sideNav'); if (!nav) return;
-    var h = location.hash === VIEW_HASH ? SYS_LINKS.staff : location.hash || '#/', best = null, top = 0;
+    var h = navHere(), best = null, top = 0;
     [].forEach.call(nav.querySelectorAll('.nav-i'), function (a) {
       var k = navScore(h, a.getAttribute('href'), a.getAttribute('data-m'));
       if (k > top) { top = k; best = a; }
