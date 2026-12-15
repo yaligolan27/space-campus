@@ -31,8 +31,9 @@
   /* ?to=<screen>: the site's address and the server's door (an address of the previous version) send people here with it;
      it becomes the address of that screen, so there is ONE address per screen (#/...), and a reload stays there. */
   (function () {
-    var m = /[?&]to=([\w\/-]+)/.exec(location.search), h = /^#\//.test(location.hash) ? location.hash : '';
+    var m = /[?&]to=([\w%\/-]+)/.exec(location.search), h = /^#\//.test(location.hash) ? location.hash : '';
     if (!m) return;
+    try { m[1] = decodeURIComponent(m[1]); } catch (e) { return; }          /* a server may write "/" as %2F */
     try { history.replaceState(null, '', location.pathname + (h || '#/' + m[1].replace(/^\/+|\/+$/g, ''))); } catch (e) { /* ignore */ }
   })();
   var STATE_KEY = 'etz7-state:solo', DAY = 864e5, REVIEW_CAP = 20;

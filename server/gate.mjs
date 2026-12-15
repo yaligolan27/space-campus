@@ -92,9 +92,11 @@ function page(status, title, text, extra = {}) {
 function landingFor(request, url, reason) {
   if (reason !== 'signin' || !opensPage(request)) return null;
   if (!isShell(url.pathname) || !/(?:^|\/|index\.html)$/.test(url.pathname)) return null;   /* "/" or the app's page */
-  if (url.search && !/^\?to=[\w\/-]+$/.test(url.search)) return null;
+  /* ?to=<screen> travels along. Vercel hands the query over with "/" written as %2F, so it is read, not compared as text */
+  const keys = [...url.searchParams.keys()], to = url.searchParams.get('to');
+  if (keys.length && !(keys.length === 1 && to && /^[\w\/-]+$/.test(to))) return null;
   if (knownBrowser(request)) return null;
-  return LANDING_PAGE + url.search;
+  return LANDING_PAGE + (to ? '?to=' + to : '');
 }
 
 function refuse(request, url, reason) {

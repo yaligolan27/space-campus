@@ -11,7 +11,8 @@
 <title>קמפוס חלל</title>
 <script>
 (function () {
-  var h = /^#\//.test(location.hash) ? location.hash : '', m = /[?&]to=([\w\/-]+)/.exec(location.search);
+  var h = /^#\//.test(location.hash) ? location.hash : '', m = /[?&]to=([\w%\/-]+)/.exec(location.search);
+  try { if (m) m[1] = decodeURIComponent(m[1]); } catch (e) { m = null; }
   if (m && !h) h = '#/' + m[1].replace(/^\/+|\/+$/g, '');                       /* ?to=sys, ?to=sys/schedule: that screen */
   location.replace('maslul/' + h);
 })();
