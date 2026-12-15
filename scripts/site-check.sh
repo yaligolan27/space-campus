@@ -26,7 +26,7 @@ started=$SECONDS
 fast() {
   step "תחביר של כל הסקריפטים"
   local f
-  for f in campus/*.js engine/*.js admin/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
+  for f in campus/*.js engine/*.js admin/*.js maslul/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
   for f in scripts/*.sh tools/*.sh; do bash -n "$f"; done
   python3 -m py_compile tools/*.py
   echo "תקין"
