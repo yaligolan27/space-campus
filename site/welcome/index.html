@@ -376,7 +376,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   /* ?to=<screen>: somebody opened a screen of the site (or an old address of it) before signing in. After the sign-in
      the same buttons continue to that screen instead of the campus home. */
   (function () {
-    var m = /[?&]to=([\w\/-]+)/.exec(location.search) || /^#\/([\w\/-]+)$/.exec(location.hash); if (!m) return;   /* /maslul/#/x sent here keeps its #/x */
+    var m = /[?&]to=([\w%\/-]+)/.exec(location.search) || /^#\/([\w\/-]+)$/.exec(location.hash); if (!m) return;
+    try { m[1] = decodeURIComponent(m[1]); } catch (e) { return; }
+    if (!/^[\w\/-]+$/.test(m[1])) return;   /* /maslul/#/x sent here keeps its #/x */
     var home = '/?to=' + m[1];
     each(function (a) {
       a.setAttribute('href', a.getAttribute('href').replace(/next=%2F$/, 'next=' + encodeURIComponent(home)));

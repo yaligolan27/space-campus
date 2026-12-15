@@ -26,7 +26,7 @@ started=$SECONDS
 fast() {
   step "תחביר של כל הסקריפטים"
   local f
-  for f in campus/*.js engine/*.js admin/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
+  for f in campus/*.js engine/*.js admin/*.js maslul/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
   for f in scripts/*.sh tools/*.sh; do bash -n "$f"; done
   python3 -m py_compile tools/*.py
   echo "תקין"
@@ -109,6 +109,10 @@ browser() {
   step "הקמפוס החדש (המסלול): קורסים דיגיטליים בלבד, שיעור צעד אחר צעד, מבחן תרגול, חזרה יומית אחת לקמפוס"
   node tools/e2e_maslul.mjs --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
   tail -1 "$logs/maslul.log"
+
+  step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
+  node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
+  tail -1 "$logs/crawl.log"
 
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
 

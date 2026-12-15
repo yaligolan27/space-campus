@@ -124,6 +124,10 @@ await test('the app\'s screens (/maslul/) are its frame only: a visitor goes to 
     const r = await ask(path, page);
     assert.equal(r.status, 302, path); assert.equal(r.headers.get('location'), to, path);
   }
+  // Vercel writes the "/" of the query as %2F: the landing page gets the screen all the same
+  assert.equal((await ask('/maslul/?to=sys%2Fcourse', page)).headers.get('location'), '/welcome/?to=sys/course');
+  assert.equal((await ask('/?to=sys%2Fschedule', page)).headers.get('location'), '/welcome/?to=sys/schedule');
+  assert.equal((await ask('/maslul/?to=..%2F%2Fevil', page)).headers.get('location'), '/account/?next=' + encodeURIComponent('/maslul/?to=..%2F%2Fevil'));
   assert.equal((await ask('/maslul/app.js', piece)).status, 401);
   const known = { cookie: 'campus_known=1' };
   for (const p of ['/maslul/', '/maslul/index.html', '/maslul/app.js', '/maslul/app.css', '/maslul/maslul-tokens.css']) assert.ok(opened(await ask(p, Object.assign({}, p.endsWith('/') || p.endsWith('.html') ? page : piece, known))), p);
