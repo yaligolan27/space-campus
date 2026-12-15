@@ -334,7 +334,7 @@
       rows.push([m + 'sys/admin' + (h.a ? '' : '/course'), 'chart', h.a ? 'לוח בקרה' : 'סטטיסטיקת הקורס']);
       groups.push({ t: 'ניהול הקורס', rows: rows });
     }
-    var learn = [[ROOT + 'index.html', 'book', 'הקמפוס']];
+    var learn = [[ROOT + 'maslul/', 'book', 'הקמפוס']];
     if (h && (h.c || h.t || h.s || h.a)) learn.push([m + 'sys', 'book', 'מערכת אפולו']);
     if (h && (h.c || h.t || h.s)) learn.push([m + 'sys/schedule', 'cal', 'לוח הזמנים']);
     if (h && h.k) learn.push([m + 'sys/checkin', 'pin', 'נוכחות']);

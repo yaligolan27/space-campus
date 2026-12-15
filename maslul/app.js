@@ -28,6 +28,13 @@
 (function () {
   'use strict';
   var R = document.documentElement, APP = document.getElementById('app');
+  /* ?to=<screen>: the site's address and the server's door (an address of the previous version) send people here with it;
+     it becomes the address of that screen, so there is ONE address per screen (#/...), and a reload stays there. */
+  (function () {
+    var m = /[?&]to=([\w\/-]+)/.exec(location.search), h = /^#\//.test(location.hash) ? location.hash : '';
+    if (!m) return;
+    try { history.replaceState(null, '', location.pathname + (h || '#/' + m[1].replace(/^\/+|\/+$/g, ''))); } catch (e) { /* ignore */ }
+  })();
   var STATE_KEY = 'etz7-state:solo', DAY = 864e5, REVIEW_CAP = 20;
   var C = null;                                   /* the course outline */
   var CARDS = null;                               /* id -> review question, for the daily practice */
@@ -1258,11 +1265,12 @@
   function practiceScreen(more) {                 /* more: five questions of what was learnt, also when nothing waits */
     var s = state(), pr = practice(s), close = '#/';
     if (more && pr.k !== 'new' && pr.k !== 'due') pr = { k: 'free' };
-    if (pr.k === 'new') {
+    if (pr.k === 'new') {          /* nothing to practise yet: a screen of the campus (with its navigation), not the player */
       var n0 = nowStep(s);
-      shell(close, 'החזרה היומית', '<div class="done-s"><span class="done-ic sun">' + ic('flame') + '</span><h1>החזרה היומית מתחילה אחרי השיעור הראשון</h1>' +
+      dropLeave();
+      APP.innerHTML = cbar('#/practice', s) + '<main class="wrap narrow" id="main"><div class="done-s"><span class="done-ic sun">' + ic('flame') + '</span><h1>החזרה היומית מתחילה אחרי השיעור הראשון</h1>' +
         '<p>כל שיעור שמסיימים מוסיף לכאן שאלות קצרות. כל יום חוזרים רק על מה שעומד להישכח, כחמש דקות, ויום כזה שומר על הרצף.</p>' +
-        '<div class="done-a">' + (n0.L ? '<a class="btn ok" href="' + lessonHref(n0.ch, n0.L) + '">' + (anyStarted(s) ? 'ממשיכים בשיעור' : 'לשיעור הראשון') + '</a>' : '') + '<a class="link" href="#/">לקמפוס</a></div></div>');
+        '<div class="done-a">' + (n0.L ? '<a class="btn ok" href="' + lessonHref(n0.ch, n0.L) + '">' + (anyStarted(s) ? 'ממשיכים בשיעור' : 'לשיעור הראשון') + '</a>' : '') + '<a class="link" href="#/">לקמפוס</a></div></div></main>' + tabbar('#/practice', pr);
       return;
     }
     shell(close, 'החזרה היומית', '<p class="mut">טוען את השאלות…</p>');
@@ -3534,8 +3542,33 @@
   var lastHash = null;
   function go() { var h = location.hash; if (h !== lastHash) { lastHash = h; window.scrollTo(0, 0); } route(); }
   function quiet() { return !document.body.classList.contains('in-player') && !RK.S && !stfOpen() && !admOpen(); }   /* a lesson, a talk with Riki, the commanders' system or the dashboard in the middle is not drawn again */
+  /* The screens hold no course material; data/ does, and the server's door opens it only with a current sign-in. A browser
+     that signed in before gets these screens at once, also after the door's cookie ran out (an hour), and the cookie is
+     renewed here, in the background, instead of a trip through the account page and back. */
+  function authReady() {
+    return new Promise(function (ok) {
+      var t = Date.now();
+      (function wait() { if (window.CampusAuth && window.CampusAuth.door) ok(window.CampusAuth); else if (Date.now() - t > 8000) ok(null); else setTimeout(wait, 30); })();
+    });
+  }
+  /* to the account page, which signs in, or says why the account is not open (waiting for approval, blocked), and then
+     comes back to this screen; it stops after two returns that the door refused, and explains (campus/account.js) */
+  function toAccount() { location.replace('../account/?next=' + encodeURIComponent(location.pathname + location.hash)); }
+  function loadData() {
+    function get() { return fetch('data/apollo.json', { cache: 'no-cache', credentials: 'same-origin' }); }
+    return get().then(function (r) {
+      if (r.status !== 401 && r.status !== 403) return r;
+      return authReady().then(function (A) { return A ? A.door() : false; }).then(function (inside) {
+        if (!inside) { toAccount(); return new Promise(function () {}); }        /* not signed in (any more): sign in, then back here */
+        return get().then(function (r2) {
+          if (r2.status === 401 || r2.status === 403) { toAccount(); return new Promise(function () {}); }   /* 403: signed in, but the account is not open (yet) */
+          return r2;
+        });
+      });
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
   function start() {
-    fetch('data/apollo.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    loadData().then(function (d) {
       C = d; DIG.course = '#/course/' + C.id; go();
       window.addEventListener('hashchange', go);
       document.addEventListener('click', function (e) {

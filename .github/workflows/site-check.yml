@@ -13,6 +13,8 @@ on:
       - "engine/**"
       - "admin/**"
       - "hub/**"
+      - "maslul/**"
+      - "hosting/**"
       - "courses/**"
       - "server/**"
       - "api/**"

@@ -114,9 +114,13 @@ for site in $SITES; do
                         SHUT=1 check "$host · מערכת אפולו שולחת מבקר לעמוד הנחיתה (בלי לולאת הפניות)" 302 'head:location: /welcome/?to=sys' -- "${BROWSER[@]}" "$site/?to=sys" ;;
     *)                  SHUT=1 check "$host · דף הבית של הקמפוס שולח מבקר לעמוד הנחיתה" 302 'head:location: /welcome/' -- "${BROWSER[@]}" "$site/" ;;
   esac
-  SHUT=1 check "$host · עמוד הקורס שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2Fapollo%2F' -- "${BROWSER[@]}" "$site/apollo/"
-  SHUT=1 check "$host · פרק לדוגמה (פרק 4) שולח לעמוד הכניסה" 302 'head:location: /account/?next=%2Fapollo%2F04-orbit-types%2F' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
-  check "$host · מבקר שפותח פרק רואה את עמוד הכניסה" 200 'id="app"' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
+  # כתובות של הגרסה הקודמת עוברות למסך המקביל באתר (server/gate.mjs, newScreenFor), ומשם מבקר מגיע לעמוד הנחיתה
+  SHUT=1 check "$host · כתובת ישנה של עמוד הקורס עוברת למסך שלו באתר" 302 'head:location: /maslul/?to=sys/course' -- "${BROWSER[@]}" "$site/apollo/"
+  SHUT=1 check "$host · כתובת ישנה של פרק (פרק 4) עוברת לשיעור שלו באתר" 302 'head:location: /maslul/?to=sys/lesson/ap04/L1' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
+  SHUT=1 check "$host · כתובת ישנה של מערכת אפולו עוברת למסך שלה באתר" 302 'head:location: /maslul/?to=sys' -- "${BROWSER[@]}" "$site/apollo-system/"
+  SHUT=1 check "$host · מסכי האתר שולחים מבקר לעמוד הנחיתה" 302 'head:location: /welcome/?to=sys/course' -- "${BROWSER[@]}" "$site/maslul/?to=sys/course"
+  SHUT=1 check "$host · נתוני האתר סגורים גם לדפדפן שכתב לעצמו campus_known" 401 'sign_in' -- -H 'Cookie: campus_known=1' "$site/maslul/data/apollo.json"
+  check "$host · מבקר שפותח כתובת ישנה של פרק מגיע לעמוד הנחיתה" 200 'data-signin' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
   SHUT=1 check "$host · פרק, כשמבקשים אותו כקובץ" 401 'sign_in' -- "$site/apollo/04-orbit-types/"
   SHUT=1 check "$host · חבילות הקורס בקמפוס" 401 'sign_in' -- "$site/hub/packs/apollo/domain.json"
   SHUT=1 check "$host · מבחן חלק" 401 'sign_in' -- "$site/apollo/exam-p1/"

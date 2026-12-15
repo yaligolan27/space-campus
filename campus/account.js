@@ -22,12 +22,18 @@
     var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
     if (!q) return;
     try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
+    /* back from Google: the address carries the sign-in itself (#access_token=… or ?code=…), which the sign-in library
+       reads a moment later. It must stay in the address, and it is not a place in the page that was asked for. */
+    var fromGoogle = /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search);
     if (inside(to)) {
-      if (location.hash.length > 1 && !wantsJoin) to += location.hash;      /* the browser carries "#topic" over the redirect */
+      if (location.hash.length > 1 && !wantsJoin && !fromGoogle) to += location.hash;      /* the browser carries "#topic" over the redirect */
       var was = readNext(), again = was && was.to === to && Date.now() - (was.last || 0) < 20000;
       saveNext({ to: to, at: Date.now(), tries: again ? was.tries || 0 : 0, last: again ? was.last : 0 });
     }
-    try { history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : '')); } catch (e) { /* ignore */ }
+    try {
+      if (fromGoogle) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])next=[^&#]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
+      else history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : ''));
+    } catch (e) { /* ignore */ }
   })();
   var WAITING = !!readNext();                /* the sign-in card says why the person is here */
   /* true when the page is leaving for the page that was asked for */
