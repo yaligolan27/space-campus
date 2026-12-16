@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- /classic/: the user's own entrance to the previous version of the Apollo course, where each chapter is one long page to
+     read like a blog (asked 2026-12-16). The server's door (server/gate.mjs) moves old addresses to the new screens unless
+     the browser has the cookie campus_old=1; this page sets it (a year) and opens the old course page. It opens nothing
+     extra: the old pages still need a signed-in, approved account, like every page. /classic/?off removes the cookie. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>הגרסה הקודמת · קורס אפולו</title>
+<script>
+(function () {
+  if (/[?&]off\b/.test(location.search)) {
+    document.cookie = 'campus_old=; Path=/; Max-Age=0; SameSite=Lax';
+    location.replace('/maslul/');
+    return;
+  }
+  document.cookie = 'campus_old=1; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+  location.replace('/apollo/');
+})();
+</script>
+</head>
+<body><p>פותחים את הגרסה הקודמת… <a href="/apollo/">לקורס</a></p></body>
+</html>

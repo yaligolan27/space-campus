@@ -273,7 +273,10 @@ try {
     V.seen.length = 0;
     await V.page.goto(WEB + '/apollo/01-orbital-mechanics/'); await V.page.locator('#app:not([aria-busy])').waitFor(); await settle(V.page);
     ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/sys/lesson/ap01/L1' && !V.seen.includes('/account/'), 'an old chapter address opens its screen of the site (' + V.page.url() + ')');
-    await V.context.addCookies([{ name: 'campus_old', value: '1', url: WEB, sameSite: 'Lax' }]);          /* a developer who needs the previous page */
+    V.seen.length = 0;
+    await V.page.goto(WEB + '/classic/'); await V.page.waitForURL(/\/apollo\/$/); await V.page.locator('main').first().waitFor(); await settle(V.page);
+    ok(V.path() === '/apollo/' && !V.seen.includes('/account/'), 'the entrance /classic/ opens the previous course page (' + V.page.url() + ')');
+    ok((await V.context.cookies(WEB)).some((c) => c.name === 'campus_old' && c.value === '1'), 'and keeps the previous pages open with campus_old=1');
     V.seen.length = 0;
     await V.page.goto(WEB + '/apollo/01-orbital-mechanics/'); await V.page.locator('main').first().waitFor(); await settle(V.page);
     ok(V.path() === '/apollo/01-orbital-mechanics/' && !V.seen.includes('/account/'), 'with campus_old=1 the previous page itself opens directly');

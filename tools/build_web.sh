@@ -32,6 +32,7 @@ sed 's#<base href="hub/">#<base href="../hub/">#' dist/hub/index.html > dist/old
 rm dist/hub/index.html
 grep -q '<base href="../hub/">' dist/old/index.html || { echo "dist/old/index.html: the base address was not set" >&2; exit 1; }
 cp hosting/site-root.html dist/index.html
+mkdir -p dist/classic && cp hosting/classic.html dist/classic/index.html   # the user's entrance to the previous Apollo chapter pages
 cp engine/maslul-tokens.css dist/hub/   # the tokens hub/maslul.css reads (a layer of the previous version that is never on now)
 # The Apollo digital course as a regular campus course: packs in the campus template, written from the course sources.
 python3 tools/build_hub_apollo.py --out dist/hub --quiet
