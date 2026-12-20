@@ -263,8 +263,8 @@ try {
   const mdRows = (page, ch) => page.locator(`[data-md="${ch}"]`);
   const toChapter = async (page, ch) => {
     await page.goto(WEB + '/maslul/#/course/apollo');
-    await page.locator('[data-md]').first().waitFor();
-    if (!(await mdRows(page, ch).count())) await page.locator(`[data-ch="${ch}"]:visible`).first().click();   // a press opens the chapter in the path
+    await page.locator(`a[data-ch="${ch}"]:visible`).first().click();      // a press on the map opens the chapter
+    if (!/\/open$/.test(new URL(page.url()).hash)) await page.goto(WEB + '/maslul/#/lesson/' + ch + '/open');   // the podcast and slides are chosen in its opening
     await mdRows(page, ch).waitFor();
   };
   for (const theme of ['night', 'day']) {
@@ -272,7 +272,7 @@ try {
     await toChapter(pm, 'ap01');
     await mdRows(pm, 'ap01').locator('a[data-media="notebook"]').waitFor();   // the rows are drawn again once the uploads are known
     const rows = await mdRows(pm, 'ap01').innerText();
-    ok(!/בקרוב/.test(rows) && (await mdRows(pm, 'ap01').locator('a[data-media]').count()) === 3 && /חומרי הפרק/.test(rows), `maslul (${theme}): chapter 1 has its three outputs under the lessons, none says "בקרוב"`);
+    ok(!/בקרוב/.test(rows) && (await mdRows(pm, 'ap01').locator('a[data-media]').count()) === 3 && /חומרי הפרק/.test(rows), `maslul (${theme}): the opening of chapter 1 has its three outputs, none says "בקרוב"`);
     ok(/9:19/.test(rows) && /3 נושאים/.test(rows) && /3 שקפים/.test(rows), `maslul (${theme}): the rows tell the length, the topics and the slides`);
     await mdRows(pm, 'ap01').scrollIntoViewIfNeeded();
     await pm.waitForTimeout(400);
@@ -298,7 +298,7 @@ try {
     await shot(pm, `maslul-${theme}-02-podcast`, true);
     await pm.locator('.ptop a.iconbtn').click();
     await mdRows(pm, 'ap01').waitFor();
-    ok(pm.url().endsWith('#/course/apollo') && (await pm.locator('.chr.open .chr-b[data-ch="ap01"]').count()) === 1, `maslul (${theme}): closing goes back to the course screen, on the same chapter`);
+    ok(pm.url().endsWith('#/lesson/ap01/open') && (await pm.locator('.stg-i.on').count()) === 1, `maslul (${theme}): closing goes back to the opening of the chapter`);
     await mdRows(pm, 'ap01').locator('a[data-media="podcast"]').click();
     await pm.waitForFunction(() => { const a = document.querySelector('.md-pod audio'); return a && a.readyState >= 1 && a.currentTime >= 90; }, null, { timeout: 15000 });
     ok(true, `maslul (${theme}): the podcast goes on from where it stopped`);

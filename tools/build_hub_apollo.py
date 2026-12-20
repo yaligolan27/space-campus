@@ -783,6 +783,19 @@ def build_pack(entry, built):
             vid["poster"] = f"../apollo/{slug}/{ver['poster']}"
         videos.append(vid)
         video_of[t["id"]] = vid["id"]
+    # the opening and the summary videos of the chapter (the first and last stage of a chapter in the new screens)
+    stage_videos = {}
+    for key, name in (("opening", "open"), ("summary", "sum")):
+        v = (data.get("videos") or {}).get(key) or {}
+        ver = next((x for x in v.get("versions", []) if x.get("lang") == "he"), None) or v
+        src = ver.get("src")
+        if not src or not (ch / src).is_file():
+            continue
+        vid = {"id": f"v-{pid}-{name}", "n": plain(v.get("title") or ("סרטון הפתיחה של הפרק" if name == "open" else "סרטון הסיכום של הפרק")),
+               "file": f"../apollo/{slug}/{src}", "length": clock(media_seconds(ch / src))}
+        if ver.get("poster") and (ch / ver["poster"]).is_file():
+            vid["poster"] = f"../apollo/{slug}/{ver['poster']}"
+        stage_videos[name] = vid
 
     media = media_slot(pid, title, len(topics))
 
@@ -919,7 +932,7 @@ def build_pack(entry, built):
         "finalCan": "; ".join(cans) + ".", "cans": cans, "why": plain(entry.get("guiding_question")), "hours": hours,
         "srcNote": "מקורות להעמקה, מתוך הפרק",
         "kc": kcs, "facts": {}, "sources": sources, "terms": terms, "sections": sections, "lessons": lessons, "cards": cards,
-        "exercises": [], "problems": problems, "test": test, "explain": [], "sims": [], "videos": videos,
+        "exercises": [], "problems": problems, "test": test, "explain": [], "sims": [], "videos": videos, "stageVideos": stage_videos,
         # key: which rows of campus.course_media belong to this pack (what an admin uploads on /admin/media.html)
         "media": {"podcast": media["podcast"], "slides": media["slides"], "key": {"course": "apollo", "chapter": data["meta"]["id"]}},
     }

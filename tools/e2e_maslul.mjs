@@ -11,10 +11,11 @@
      2. the campus home: digital courses only, "continue", the daily practice as the first thing when it waits (the hook of
         the streak), the in-person courses behind their own link, never a schedule or attendance
      3. the in-person courses: apart, each with its own system; what a member and someone outside see
-     4. the course home: parts, the path of chapters, the lessons of a chapter open the lesson screen, the practice exam
-        opens after the lessons, no schedule or attendance
-     5. a lesson: the opening question, one idea per step with its check, what to take from it, the short check of the lesson;
-        what is kept (where the learner stopped, the result, the questions that join the daily practice, the streak)
+     4. the course home: the map (parts, a wave of chapter stations), a station opens its chapter at once, no schedule or
+        attendance
+     5. a chapter, stage by stage: the axis (opening, a stage per topic, summary and exam), a topic read top to bottom (its
+        video, the checks in the reading, the short quiz, Riki, back up to the video), what is kept (where the learner
+        stopped, the result, the questions that join the daily practice), the opening, the summary, the glossary
      6. the practice exam of a chapter: from 70, the result kept, "מבחן תרגול" and "תוצאה", never "ציון"
      7. the daily practice of the campus: before any lesson, questions waiting (the same spaced-repetition schedule as the
         campus), done for today, five more on request; questions of other courses are not counted
@@ -213,8 +214,8 @@ console.log('2. the campus home');
   const p = fresh.page;
   const h = await text(p, '.hero');
   check('a new learner: "מתחילים כאן" at the first lesson of the course', /מתחילים כאן/.test(h) && h.includes(ch1.lessons[0].n), h.slice(0, 200));
-  check('a new learner: the button opens that lesson in the lesson screen', await href(p, '.hero .btn') === lessonHash(ch1, ch1.lessons[0]), await href(p, '.hero .btn'));
-  check('a new learner: "מתחילים" with the minutes of the lesson', new RegExp('מתחילים, ' + ch1.lessons[0].min + ' דקות').test(await text(p, '.hero .btn')), await text(p, '.hero .btn'));
+  check('a new learner: the button opens the chapter at its opening', await href(p, '.hero .btn') === '#/lesson/' + ch1.id + '/open', await href(p, '.hero .btn'));
+  check('a new learner: "מתחילים בפתיחת הפרק"', /מתחילים בפתיחת הפרק/.test(await text(p, '.hero .btn')), await text(p, '.hero .btn'));
   check('a new learner: no hook yet, the practice line says it starts after the first lesson', !(await p.locator('.hook').count()) && /מתחילה אחרי השיעור הראשון/.test(await text(p, '.tile.wide')), await text(p, '.tile.wide'));
   check('the greeting has the first name', /, דנה$/.test(norm(await text(p, '.hello h1'))), await text(p, '.hello h1'));
   check('no errors', fresh.errors.length === 0, fresh.errors.join(' | '));
@@ -246,8 +247,8 @@ console.log('2. the campus home');
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await q.screenshot({ path: join(SHOTS, 'home-1440-dark.png'), fullPage: true });
   await q.click('.courses .cc[href="#/course/apollo"]');
-  await q.waitForSelector('.chl', { timeout: 5000 }).catch(() => {});
-  check('the course card opens the course home', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.path').count() === 1, q.url());
+  await q.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
+  check('the course card opens the course home', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.wave').count() === 1, q.url());
   await q.goBack(); await q.waitForSelector('.hero', { timeout: 5000 }).catch(() => {});
   check('back goes back to the campus home', new URL(q.url()).hash === '' && await q.locator('.courses').count() === 1, q.url());
   await v.ctx.close();
@@ -282,179 +283,170 @@ console.log('3. the in-person courses');
   await h.ctx.close();
 }
 
-/* ---------- 4. the course home ---------- */
+/* ---------- 4. the course home: the map ---------- */
 console.log('4. the course home');
 {
   const J = JSON.stringify;
   const v = await open('/maslul/#/course/apollo', { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  check('the four parts, one under the other, each with its chapters', await p.locator('.path .pt').count() === C.parts.length && C.parts.length === 4 && J(await p.$$eval('.pt:nth-child(3) .chr-b', (a) => a.map((e) => e.getAttribute('data-ch')))) === J(C.parts[2].ids));
-  const st = await p.locator('.chl .chr').evaluateAll((a) => a.map((e) => ({ id: e.querySelector('.chr-b').getAttribute('data-ch'), c: e.className, t: e.innerText })));
-  check('the path: a row for every chapter of the course, in order', st.length === C.chapters.length && st.every((s, i) => s.id === C.chapters[i].id), J(st.map((s) => s.id)));
-  check('chapter 1 is done, chapter 2 is "כאן עכשיו" and open, the rest are ahead and closed', /\bdone\b/.test(st[0].c) && /\bnow\b/.test(st[1].c) && /\bopen\b/.test(st[1].c) && st[1].t.includes('כאן עכשיו') && st.slice(2).every((s) => !/\b(done|now|open)\b/.test(s.c)), J(st.map((s) => s.c)));
-  check('only the open chapter shows its lessons', await p.locator('.chr-x').count() === 1 && await p.getAttribute('.chr.open .chr-b', 'aria-expanded') === 'true');
-  const lessons = await p.locator('.topics .tp:not(.exam)').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href'), t: e.innerText })));
-  check('the lessons of the current chapter: two done, the third now, the rest ahead', lessons.length === ch2.lessons.length && /done/.test(lessons[0].c) && /done/.test(lessons[1].c) && /now/.test(lessons[2].c) && /נשארו/.test(lessons[2].t), JSON.stringify(lessons.map((l) => l.c)));
-  check('every lesson opens in the lesson screen of the campus, not in another system', lessons.every((l, i) => l.h === lessonHash(ch2, ch2.lessons[i])), JSON.stringify(lessons.map((l) => l.h)));
-  check('the practice exam waits for the lessons', await p.locator('.topics .tp.exam.lock').count() === 1 && /נפתח אחרי/.test(await text(p, '.topics .tp.exam')), await text(p, '.topics .tp.exam'));
-  await p.click('.chr-b[data-ch="' + ch1.id + '"]');
-  check('a press on another chapter opens it, and closes the one that was open', await p.locator('.chr-x').count() === 1 && await p.getAttribute('.chr.open .chr-b', 'data-ch') === ch1.id);
-  check('chapter 1: its exam passed, with the result', await p.locator('.topics .tp.exam.done').count() === 1 && /17 מתוך 20/.test(await text(p, '.topics .tp.exam')) && await href(p, '.topics .tp.exam') === '#/exam/' + ch1.id, await text(p, '.topics .tp.exam'));
-  const c9 = C.chapters.find((c) => c.id === C.parts[2].ids[1]);
-  await p.locator('.chr-b[data-ch="' + c9.id + '"]').scrollIntoViewIfNeeded();
-  const y0 = await p.evaluate((id) => document.querySelector('.chr-b[data-ch="' + id + '"]').getBoundingClientRect().top, c9.id);
-  await p.click('.chr-b[data-ch="' + c9.id + '"]');
-  const y1 = await p.evaluate((id) => document.querySelector('.chr-b[data-ch="' + id + '"]').getBoundingClientRect().top, c9.id);
-  check('a chapter of another part opens its lessons, and its row stays under the finger', (await text(p, '.chr.open .topics')).includes(c9.lessons[0].n) && Math.abs(y1 - y0) <= 2, y0 + ' -> ' + y1);
-  await p.click('.chr-b[data-ch="' + c9.id + '"]');
-  check('a press on the open chapter closes it', !(await p.locator('.chr-x').count()) && !(await p.locator('.chr.open').count()));
+  check('the four parts at the top, the part of the current chapter chosen', await p.locator('.parts .part').count() === 4 && await p.getAttribute('.parts .part.on', 'data-part') === '0');
+  const st = await p.locator('.wave a.st').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href'), t: e.innerText })));
+  check('the map: a station for every chapter of the part, in order', J(st.map((s) => s.id)) === J(C.parts[0].ids), J(st.map((s) => s.id)));
+  check('chapter 1 done, chapter 2 "המיקום שלך", the rest ahead', /\bdone\b/.test(st[0].c) && /\bnow\b/.test(st[1].c) && st[1].t.includes('המיקום שלך') && st.slice(2).every((s) => /\btodo\b/.test(s.c)), J(st.map((s) => s.c)));
+  check('a station is a link straight into its chapter: where it goes on, no second button', st[1].h === lessonHash(ch2, ch2.lessons[2]) && st[0].h === '#/lesson/' + ch1.id + '/open' && st[2].h === '#/lesson/' + C.parts[0].ids[2] + '/open', J(st.map((s) => s.h)));
+  check('no list of lessons on the map', !(await p.locator('.chl, .chr-x, .mlessons').count()));
+  await p.click('.parts .part[data-part="2"]');
+  check('a part chosen: the map shows its chapters', J(await p.$$eval('.wave a.st', (a) => a.map((e) => e.getAttribute('data-ch')))) === J(C.parts[2].ids) && await p.getAttribute('.parts .part.on', 'data-part') === '2');
   const side = await text(p, '#sideNav');
   check('the side bar: the course, the daily practice with what waits, the account; no schedule, attendance', /חזרה יומית/.test(side) && /החשבון שלי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/course/apollo', side);
   check('the rail: the hook of the daily practice and the streak', await p.locator('.col-side .hook').count() === 1 && /הרצף שלך/.test(await text(p, '.col-side')));
-  check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-1440-dark.png'), fullPage: true });
+  await p.click('.wave a.st[data-ch="' + C.parts[2].ids[1] + '"]');
+  await p.waitForSelector('.chap .stg', { timeout: 10000 }).catch(() => {});
+  check('a press on a chapter opens it at once, at its opening', new URL(p.url()).hash === '#/lesson/' + C.parts[2].ids[1] + '/open' && await p.locator('.stg-i.on').count() === 1);
+  check('no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
 }
 
-/* ---------- 5. a lesson ---------- */
-console.log('5. a lesson');
+/* ---------- 5. a chapter, stage by stage ---------- */
+console.log('5. a chapter, stage by stage');
+/* a question inside the reading or the quiz (a .ck box): found in the course content, answered right or wrong (or "לא בטוח") */
+async function answerIn(box, pool, how) {
+  const t = norm(await box.locator('.q-t').innerText());
+  const q = pool.find((x) => norm(x.q) === t);
+  if (!q) return { found: false, t };
+  if (how === 'reveal') { await box.locator('[data-cka="reveal"]').click(); return { found: true, q }; }
+  if (q.type === 'num') { await box.locator('.numin input').fill(how === 'right' ? String(q.answer) : '987654'); await box.locator('[data-cka="check"]').click(); return { found: true, q }; }
+  await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
+  return { found: true, q };
+}
+async function quizAll(page, form, how) {
+  let found = 0;
+  const n = await page.locator('#bqBody .bq-q').count();
+  for (let k = 0; k < n; k++) { const b = await answerIn(page.locator('#bqBody .bq-q').nth(k), form, typeof how === 'function' ? how(k) : how); if (b.found) found++; }
+  return found;
+}
 {
+  const J = JSON.stringify;
   const pk = await pack(ch2.id);
-  const pool = [...pk.sections.map((s) => s.check).filter(Boolean), ...pk.lessons.flatMap((l) => (l.test && l.test.forms || []).flat())];
+  const pool = pk.sections.map((s) => s.check).filter(Boolean);
   const L3 = ch2.lessons[2], P3 = pk.lessons.find((l) => l.id === L3.id);
   const v = await open('/maslul/' + lessonHash(ch2, L3), { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  await p.waitForSelector('.player .stage .idea', { timeout: 10000 }).catch(() => {});
-  const nSecs = P3.sections.length;
-  const kick = await text(p, '.kick');
-  check('the lesson opens where the learner stopped: its second idea', kick.includes('צעד 2 מתוך'), kick);
-  check('the top: close (progress kept), the steps, the minutes left', await href(p, '.ptop .iconbtn') === '#/course/apollo' && await p.locator('.steps i').count() >= nSecs + 3 && /נשארו/.test(await text(p, '.ptop .left')));
-  check('in a lesson: no tab bar, no side bar and no top bar of the campus', !(await p.locator('.tabbar').count()) && !(await p.locator('.cbar').count()) && !(await p.locator('#sideNav').count()));
-  const hasAsk = await p.locator('aside.ask').count();
-  check('an idea comes with its check, beside the reading', hasAsk === 1 && /בודקים שזה ישב/.test(await text(p, 'aside.ask')));
-  check('one tap: no "בדיקה" button, the answer is checked the moment it is chosen', !(await p.locator('#pfoot [data-act="check"]').count()) && /נבדקת מיד/.test(await text(p, '#pfoot')));
-  const a = await answer(p, pool, 'wrong');
-  check('one tap: the answer was checked at once', a.tap === true && await p.locator('#pfoot .fb').count() === 1);
-  check('the check of the idea is a question of the course', a.found, a.t);
-  const fb = await text(p, '#pfoot .fb');
-  check('a wrong answer: "לא בדיוק", the right answer and why', /לא בדיוק/.test(fb) && fb.includes(a.q.options[a.q.ok]) && await p.locator('.opt.right').count() === 1 && await p.locator('.opt.wrong').count() === 1, fb.slice(0, 160));
-  check('after the check the answers are locked', await p.locator('.opt[disabled]').count() === a.q.options.length);
+  await p.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+  const ax = await p.locator('.stg-i').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.querySelector('a').getAttribute('href'), t: e.innerText })));
+  check('the axis of the chapter: opening, a stage per topic, summary and exam', ax.length === ch2.lessons.length + 2 && ax[0].h === '#/lesson/' + ch2.id + '/open' && ax[ax.length - 1].h === '#/lesson/' + ch2.id + '/sum' && ax.slice(1, -1).every((x, i) => x.h === lessonHash(ch2, ch2.lessons[i])), J(ax.map((x) => x.h)));
+  check('the axis: the opening and topics 1-2 done, topic 3 here, the rest ahead', /done/.test(ax[0].c) && /done/.test(ax[1].c) && /done/.test(ax[2].c) && /\bon\b/.test(ax[3].c) && !/done|on/.test(ax[4].c) && await p.getAttribute('.stg-i.on a', 'aria-current') === 'step', J(ax.map((x) => x.c)));
+  check('the top: close (progress kept) back to the map; no tab bar, side bar or top bar of the campus', await href(p, '.ptop .iconbtn') === '#/course/apollo' && !(await p.locator('.tabbar, .cbar, #sideNav').count()));
+  check('one topic on the screen, its title and where it is in the chapter', norm(await text(p, '.blog h1')) === L3.n && (await text(p, '.blog .kick')).includes('נושא 3 מתוך ' + ch2.lessons.length));
+  const secs = await p.locator('.x-read h2.x-sec').count();
+  check('the reading of the topic: all its sub-topics, one after another', secs === P3.sections.length, secs + ' / ' + P3.sections.length);
+  check('it opens where the learner stopped: the second sub-topic at the top', await p.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return scrollY > 100 && r.top < 260 && r.top > -40; }));
+  const vsrc = await p.locator('#tvid video source').getAttribute('src').catch(() => null);
+  check('the video that sums up the topic stands at its top', !!vsrc && vsrc.startsWith('../apollo/02-orbital-elements/videos/t3') && await p.evaluate(() => { const v = document.getElementById('tvid'), h = document.querySelector('.x-read h2.x-sec'); return v.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING; }), vsrc);
+  const cks = p.locator('.x-read .ck[data-ckq]');
+  check('the checks of the sub-topics stand inside the reading', await cks.count() >= 1 && /בודקים שזה ישב/.test(await p.evaluate(() => getComputedStyle(document.querySelector('.x-read .ck'), '::before').content)));
+  const a = await answerIn(cks.first(), pool, 'wrong');
+  const fb = norm(await cks.first().locator('.fb').innerText().catch(() => ''));
+  check('a check: one tap, a wrong answer says "לא בדיוק", the right answer and why', a.found && /לא בדיוק/.test(fb) && fb.includes(norm(a.q.options ? a.q.options[a.q.ok] : '')) && await cks.first().locator('.opt.right').count() === 1 && await cks.first().locator('.opt[disabled]').count() === (a.q.options || []).length, fb.slice(0, 140));
+  if (await cks.count() > 1) { const b = await answerIn(cks.nth(1), pool, 'right'); check('a right answer says "נכון"', b.found && /נכון/.test(await cks.nth(1).locator('.fb').innerText())); }
   const frames = await p.locator('.x-read .xsim iframe').count();
   if (frames) {
     await p.waitForSelector('.x-read .xsim.on', { timeout: 15000 }).catch(() => {});
-    check('the simulation of the idea runs, and its frame takes its height', await p.locator('.x-read .xsim.on').count() >= 1 && await p.evaluate(() => { const f = document.querySelector('.xsim.on iframe'); return f && f.getBoundingClientRect().height > 200; }));
-    check('the simulation comes from the campus content, not another system', (await p.locator('.x-read .xsim iframe').first().getAttribute('src')).startsWith('../hub/apollo-sims/'));
+    check('the simulations run, each frame takes its height, from the campus content', await p.locator('.x-read .xsim.on').count() >= 1 && (await p.locator('.x-read .xsim iframe').first().getAttribute('src')).startsWith('../hub/apollo-sims/'));
   }
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'lesson-1440-dark.png') });
-  await next(p);
+  await p.locator('#bqh').scrollIntoViewIfNeeded(); await p.waitForTimeout(700);
   let r = await record(p);
-  check('a step on is kept: where the learner is, and how far never goes back', r.topics[ch2.id].lessons[L3.id].mstep === 3 && r.topics[ch2.id].lessons[L3.id].parts.pos.maslul >= 0.4, JSON.stringify(r.topics[ch2.id].lessons[L3.id]));
-  for (let k = 2; k < nSecs; k++) {
-    if (await p.locator('aside.ask').count()) {
-      const b = await answer(p, pool, 'right');
-      check('idea ' + (k + 1) + ': a right answer says "נכון"', b.found && /נכון/.test(await text(p, '#pfoot .fb')), b.t);
-    }
-    await next(p);
-  }
-  check('then: what to take from the lesson', /מה לקחת מהשיעור/.test(await text(p, '.stage h2')) && await p.locator('.must li').count() >= 1);
-  await next(p);
+  check('reading on is kept: past the reading, every sub-topic counts as read, and how far never goes back', r.topics[ch2.id].lessons[L3.id].mstep === P3.sections.length + 1 && r.topics[ch2.id].lessons[L3.id].parts.pos.maslul >= 0.4, J(r.topics[ch2.id].lessons[L3.id]));
   const form = P3.test.forms[0];
-  check('the short check of the lesson: one question per screen', /בדיקה קצרה: שאלה 1 מתוך/.test(await text(p, '.kick')), await text(p, '.kick'));
-  let found = 0;
-  for (let k = 0; k < form.length; k++) {
-    const b = await answer(p, form, 'right');
-    if (b.found) found++;
-    await next(p);
-  }
-  check('every question of the check is from the first form of the lesson', found === form.length, found + '/' + form.length);
-  await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  const done = await text(p, '.done-s');
-  check('the end: "השיעור הושלם", the result, and the next lesson', /השיעור הושלם/.test(done) && done.includes(form.length + ' מתוך ' + form.length) && await href(p, '.done-a .btn.ok') === lessonHash(ch2, ch2.lessons[3]), done.slice(0, 200));
-  check('no "ציון" anywhere', !/ציון/.test(done));
+  check('at the end: a short quiz on the topic, its questions together', await p.locator('#bqBody .bq-q').count() === form.length && new RegExp('עוברים מ-' + P3.test.pass).test(await text(p, '.bq-say')));
+  const found = await quizAll(p, form, 'right');
+  check('every question of the quiz is from the first form of the topic', found === form.length, found + '/' + form.length);
+  const res = norm(await text(p, '#bqR'));
+  check('the quiz: the result, done, and the way to the next topic', res.includes(form.length + ' מתוך ' + form.length) && /הנושא הושלם/.test(res) && await href(p, '#bqR .btn.pri') === lessonHash(ch2, ch2.lessons[3]), res.slice(0, 160));
+  check('no "ציון" anywhere', !/ציון/.test(await text(p, '.blog')));
   r = await record(p);
   const rec = r.topics[ch2.id].lessons[L3.id];
-  check('the record: done, the result of the check, the try', !!rec.done && rec.test.pass === true && rec.test.score === form.length && rec.test.of === form.length && rec.mtries === 1 && rec.parts.pos.maslul === 1, JSON.stringify(rec));
+  check('the record: done, the result of the quiz, the try', !!rec.done && rec.test.pass === true && rec.test.score === form.length && rec.test.of === form.length && rec.mtries === 1 && rec.parts.pos.maslul === 1, J(rec));
   const seeded = pk.cards.filter((c) => P3.sections.includes(c.sec)).map((c) => c.id);
-  check('the questions of the lesson join the daily practice from tomorrow', seeded.length > 0 && seeded.every((id) => r.cards[id] && r.cards[id].due === NOW.getTime() + DAY && r.cards[id].topic === ch2.id), seeded.filter((id) => !r.cards[id]).join(','));
-  check('the evidence of the lesson is kept, and today counts in the streak', r.evidence.some((e) => e.kind === 'lesson' && e.ok) && /4 ימים ברצף/.test(done), done);
-  check('no errors in the whole lesson', v.errors.length === 0, v.errors.join(' | '));
-  await p.click('.done-a .link');
-  await p.waitForSelector('.chl', { timeout: 5000 }).catch(() => {});
-  check('back on the path: the lesson is done, the next one is "now"', /done/.test(await p.locator('.topics .tp').nth(2).getAttribute('class')) && /now/.test(await p.locator('.topics .tp').nth(3).getAttribute('class')));
+  check('the questions of the topic join the daily practice from tomorrow', seeded.length > 0 && seeded.every((id) => r.cards[id] && r.cards[id].due === NOW.getTime() + DAY && r.cards[id].topic === ch2.id), seeded.filter((id) => !r.cards[id]).join(','));
+  check('the evidence of the topic is kept', r.evidence.some((e) => e.kind === 'lesson' && e.ok));
+  check('the axis marks the topic done', /done/.test(await p.getAttribute('.stg-i.on', 'class')));
+  check('after the quiz: Riki (a member of the course) and the way back up to the video', await href(p, '.tend a.tend-a') === '#/sys/riki/apollo-02/t3' && /לחזור לסרטון/.test(await text(p, '.tend [data-up]')));
+  await p.click('.tend [data-up]'); await p.waitForTimeout(1200);
+  check('"לחזור לסרטון" goes up to the video', await p.evaluate(() => { const r = document.getElementById('tvid').getBoundingClientRect(); return r.top > -20 && r.top < innerHeight / 2; }));
+  check('the foot: the topic before and the next one', await href(p, '.chap-nav .btn.ghost') === lessonHash(ch2, ch2.lessons[1]) && await href(p, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]) && /לנושא הבא/.test(await text(p, '.chap-nav .btn.pri')));
+  check('no errors in the whole topic', v.errors.length === 0, v.errors.join(' | '));
+  await p.click('.ptop .iconbtn');
+  await p.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
+  check('closed: back on the map, chapter 2 goes on at topic 4', await href(p, '.wave a.st[data-ch="' + ch2.id + '"]') === lessonHash(ch2, ch2.lessons[3]));
   await v.ctx.close();
 
-  /* a lesson not passed, then tried again with the other form */
+  /* a quiz not passed, then tried again with the other form */
   const L4 = ch2.lessons[3], P4 = pk.lessons.find((l) => l.id === L4.id);
-  const w = await open('/maslul/' + lessonHash(ch2, L4), { store: { 'etz7-state:solo': partway() } });
+  const w = await open('/maslul/' + lessonHash(ch2, L4), { note: LEARNER, store: { 'etz7-state:solo': partway() } });
   const q = w.page;
-  await q.waitForSelector('.player .stage .idea', { timeout: 10000 }).catch(() => {});
-  check('a new lesson opens with a question to think about first', /קודם חושבים/.test(await text(q, '.predict')) && await q.locator('.plan li').count() === P4.sections.length + 1, await text(q, '.predict'));
-  await q.fill('[data-guess]', 'ניחוש לבדיקה');
-  await next(q);
-  check('the guess comes back on the first idea', /ניחוש לבדיקה/.test(await text(q, '.mine')));
-  await q.click('.ptop .iconbtn');
-  await q.waitForSelector('.chl', { timeout: 5000 }).catch(() => {});
-  await q.goto(BASE + '/maslul/' + lessonHash(ch2, L4)); await q.waitForSelector('.player .stage .idea', { timeout: 10000 }).catch(() => {});
-  check('closed in the middle, it opens again at the same step', (await text(q, '.kick')).includes('צעד 1 מתוך'), await text(q, '.kick'));
-  for (let k = 0; k < P4.sections.length; k++) {
-    if (await q.locator('aside.ask').count()) await answer(q, pool, k ? 'right' : 'reveal');
-    if (k === 0) check('"לא בטוח, להראות לי" shows the answer', /התשובה:/.test(await text(q, '#pfoot .fb')));
-    await next(q);
-  }
-  await next(q);
+  await q.waitForSelector('#bqBody .bq-q', { timeout: 10000 }).catch(() => {});
+  check('a new topic opens at its top', await q.evaluate(() => scrollY) < 5);
+  check('not a member of the in-person course: no Riki, the way back up stays', !(await q.locator('.tend a.tend-a').count()) && await q.locator('.tend [data-up]').count() === 1);
   const fA = P4.test.forms[0];
-  for (let k = 0; k < fA.length; k++) { await answer(q, fA, 'wrong'); await next(q); }
-  await q.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  check('not passed: "עוד לא ישב", from ' + P4.test.pass + ', with "לנסות שוב"', /עוד לא ישב/.test(await text(q, '.done-s')) && new RegExp('עוברים מ-' + P4.test.pass).test(await text(q, '.done-s')) && await q.locator('[data-again]').count() === 1, await text(q, '.done-s'));
+  await quizAll(q, fA, 'wrong');
+  const resA = norm(await text(q, '#bqR'));
+  check('not passed: the result, from ' + P4.test.pass + ', "לנסות שוב"', /0 מתוך/.test(resA) && new RegExp('עוברים מ-' + P4.test.pass).test(resA) && await q.locator('#bqR [data-again]').count() >= 1, resA.slice(0, 160));
   let r4 = (await record(q)).topics[ch2.id].lessons[L4.id];
-  check('the record: done, not passed', !!r4.done && r4.test.pass === false && r4.test.score === 0, JSON.stringify(r4));
-  await q.click('[data-again]');
-  await q.waitForSelector('.player .stage .idea', { timeout: 10000 }).catch(() => {});
-  check('trying again starts from the opening', /קודם חושבים/.test(await text(q, '.predict')));
-  await next(q);
-  for (let k = 0; k < P4.sections.length; k++) { if (await q.locator('aside.ask').count()) await answer(q, pool, 'right'); await next(q); }
-  await next(q);
+  check('the record: done, not passed', !!r4.done && r4.test.pass === false && r4.test.score === 0, J(r4));
+  await q.click('#bqR .btn[data-again]');
   const fB = P4.test.forms[1];
-  let inB = 0;
-  for (let k = 0; k < fB.length; k++) { const b = await answer(q, fB, 'right'); if (b.found) inB++; await next(q); }
-  check('the second try asks the other form of the check', inB === fB.length, inB + '/' + fB.length);
+  const inB = await quizAll(q, fB, 'right');
+  check('the second try asks the other form of the quiz', inB === fB.length, inB + '/' + fB.length);
   r4 = (await record(q)).topics[ch2.id].lessons[L4.id];
-  check('passed on the second try', r4.test.pass === true && r4.mtries === 2, JSON.stringify(r4.test));
+  check('passed on the second try', r4.test.pass === true && r4.mtries === 2, J(r4.test));
   check('no errors', w.errors.length === 0, w.errors.join(' | '));
   await w.ctx.close();
 
-  const k = await open('/maslul/' + lessonHash(ch2, ch2.lessons[2]), { store: { 'etz7-state:solo': partway() } });
-  await k.page.waitForSelector('aside.ask', { timeout: 10000 }).catch(() => {});
-  const t = norm(await text(k.page, '.q-t')), kq = pool.find((x) => norm(x.q) === t);
-  if (kq && kq.type === 'mcq') {
-    await k.page.focus('.opt[data-opt="' + kq.ok + '"]');
-    await k.page.keyboard.press('Enter');
-    check('Enter on an answer chooses it and checks it', /נכון/.test(await text(k.page, '#pfoot .fb')));
-    await k.page.keyboard.press('Enter');
-    check('and Enter goes on', (await text(k.page, '.kick')).includes('צעד 3 מתוך'), await text(k.page, '.kick'));
-  }
-  await k.ctx.close();
+  /* the opening of a chapter and its summary */
+  const ch3 = C.chapters[2], pk3 = await pack(ch3.id);
+  const o = await open('/maslul/#/lesson/' + ch3.id + '/open', { store: { 'etz7-state:solo': partway() } });
+  const op = o.page;
+  await op.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+  check('the opening: the chapter, its video, what the chapter opens with', norm(await text(op, '.blog h1')) === ch3.n && (await op.locator('#tvid video source').getAttribute('src')).includes('/opening-') && await op.locator('.blog .x-read .xp').count() >= 2 && await op.getAttribute('.stg-i.on a', 'href') === '#/lesson/' + ch3.id + '/open');
+  check('the opening: what you will be able to do, and the stages of the chapter', await op.locator('.plan ul li').count() === (pk3.cans || []).length && await op.locator('.stg-list li').count() === ch3.lessons.length + 2);
+  check('the opening: the podcast and the slides of the chapter to choose', await op.locator('.md-box[data-md="' + ch3.id + '"] [data-media="podcast"]').count() === 1 && await op.locator('.md-box [data-media="slides"]').count() === 1);
+  check('the opening: on to topic 1', await href(op, '.chap-nav .btn.pri') === lessonHash(ch3, ch3.lessons[0]));
+  check('an opening seen is kept (the map then goes on at topic 1)', /"ap03":1/.test(await op.evaluate(() => localStorage.getItem('maslul:open') || '')));
+  check('the opening: no errors', o.errors.length === 0, o.errors.join(' | '));
+  if (SHOTS) await op.screenshot({ path: join(SHOTS, 'opening-1440-dark.png') });
+  await o.ctx.close();
+  const sm = await open('/maslul/#/lesson/' + ch2.id + '/sum', { store: { 'etz7-state:solo': partway() } });
+  await sm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+  check('the summary: its video and its reading', (await sm.page.locator('#tvid video source').getAttribute('src')).includes('/summary-') && await sm.page.locator('.blog .x-read .xp').count() >= 2);
+  check('the summary: the practice exam waits for the quizzes of the topics, with links to the ones left', await sm.page.locator('.bq .tp.exam.lock').count() === 1 && await sm.page.locator('.bq a.link').count() === ch2.lessons.length - 2);
+  check('the summary: the podcast and slides here too, and no next stage', await sm.page.locator('.md-box').count() === 1 && /חזרה למפה/.test(await text(sm.page, '.chap-nav .btn.pri')));
+  await sm.ctx.close();
+  const s1 = await open('/maslul/#/lesson/' + ch1.id + '/sum', { store: { 'etz7-state:solo': partway() } });
+  await s1.page.waitForSelector('.bq .tp.exam', { timeout: 10000 }).catch(() => {});
+  check('a chapter passed: its exam with the result, and the next chapter', /17 מתוך 20/.test(await text(s1.page, '.bq .tp.exam')) && await href(s1.page, '.bq .tp.exam') === '#/exam/' + ch1.id && await href(s1.page, '.blog > a.btn.pri') === lessonHash(ch2, ch2.lessons[2]));
+  await s1.ctx.close();
+
   /* the glossary of the chapter (the user, 12-14 21:45 IL: "the glossary that goes along with the reading, tap a word
-     like אינקלינציה and it shows exactly what it is"): marks in the text, a card with its drawing, search, the words of the step */
+     like אינקלינציה and it shows exactly what it is"): marks in the text, a card with its drawing, search, the words of the stage */
   {
     const gp = await pack(ch2.id), L1 = ch2.lessons[0];
     const g = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { store: { 'etz7-state:solo': partway() } });
     const gpg = g.page;
     await gpg.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
+    check('a place in a topic (/s2) opens at that sub-topic', await gpg.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 260 && r.top > -40; }));
     const marks = await gpg.$$eval('.x-read .xt[data-term]', (a) => a.map((x) => [x.getAttribute('data-term'), x.getAttribute('role'), x.getAttribute('tabindex')]));
-    check('glossary: the words of the course are marked in the text, each a button', marks.length >= 2 && marks.every((m) => m[1] === 'button' && m[2] === '0' && gp.terms.some((t) => t.id === m[0])), JSON.stringify(marks.slice(0, 4)));
+    check('glossary: the words of the course are marked in the text, each a button', marks.length >= 2 && marks.every((m) => m[1] === 'button' && m[2] === '0' && gp.terms.some((t) => t.id === m[0])), J(marks.slice(0, 4)));
     check('glossary: closed at first, a button "מילון" at the top', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle]').count() === 1);
     const id0 = marks[0][0], t0 = gp.terms.find((t) => t.id === id0);
-    await gpg.click('.x-read .xt[data-term="' + id0 + '"]');
+    await gpg.locator('.x-read .xt[data-term="' + id0 + '"]').first().click();
     await gpg.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
     const card = norm(await text(gpg, '#gl .gl-card'));
     check('glossary: a tap on a word opens its card: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
     check('glossary: the word is marked in the text while its card is open', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
-    check('glossary: on a computer the panel is at the side and the lesson moves over, nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect(); return gl.left < 5 && st.left >= gl.right - 1; }));
-    if (t0.v) {
-      await gpg.waitForSelector('#gl .gl-v.on', { timeout: 15000 }).catch(() => {});
-      check('glossary: the drawing of the word runs, from the chapter\'s simulations', await gpg.locator('#gl .gl-v.on').count() === 1 && (await gpg.locator('#gl .gl-v iframe').getAttribute('src')) === '../hub/apollo-sims/' + gp.slug + '.html#' + t0.v && await gpg.evaluate(() => document.querySelector('#gl .gl-v iframe').getBoundingClientRect().height > 120));
-    }
+    check('glossary: on a computer the panel is at the side and the reading moves over, nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect(); return gl.left < 5 && st.left >= gl.right - 1; }));
     const rel = (t0.r || [])[0];
     if (rel) {
       await gpg.click('#gl .gl-card .gl-l [data-gl="' + rel + '"]');
@@ -467,17 +459,14 @@ console.log('5. a lesson');
     if (fo) {
       await gpg.click('#gl [data-gl-f="formula"]');
       const rows = await gpg.$$eval('#glBody .gl-rows:last-of-type .gl-row', (a) => a.map((x) => x.getAttribute('data-gl')));
-      check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id), JSON.stringify(rows));
+      check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id), J(rows));
       await gpg.click('#gl .gl-row[data-gl="' + fo.id + '"]');
       check('glossary: a formula shows its formula and its symbols', await gpg.locator('#gl .gl-card .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card .gl-s li').count() === fo.s.length));
       await gpg.click('#gl [data-gl-f="all"]');
     }
-    const stepIds = await gpg.$$eval('.stage .terms [data-gl]', (a) => a.map((x) => x.getAttribute('data-gl')));
-    check('glossary: the words of the step under its question, each opens its card', stepIds.length >= 1 && stepIds.includes(id0), JSON.stringify(stepIds));
-    await gpg.click('#pfoot [data-act="reveal"]');
-    await next(gpg);
-    await gpg.waitForSelector('.kick', { timeout: 5000 });
-    check('glossary: it stays open on the next step, and goes along with the reading', await gpg.locator('#gl').isVisible() && /צעד 3/.test(await text(gpg, '.kick')));
+    await gpg.click('.chap-nav .btn.pri');
+    await gpg.waitForFunction(() => /\/L2$/.test(location.hash) && document.querySelector('.chap .blog'), null, { timeout: 8000 }).catch(() => {});
+    check('glossary: it stays open on the next topic, and goes along with the reading', await gpg.locator('#gl').isVisible() && /\/L2$/.test(new URL(gpg.url()).hash));
     await gpg.keyboard.press('Escape');
     check('glossary: Escape closes it', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle][aria-pressed="false"]').count() === 1);
     await gpg.click('.ptop [data-gl-toggle]');
@@ -485,11 +474,11 @@ console.log('5. a lesson');
     await gpg.click('#gl .gl-top [data-gl-x]');
     check('glossary: closed by its button', await gpg.locator('#gl').isHidden());
     check('glossary: no errors', g.errors.length === 0, g.errors.join(' | '));
-    if (SHOTS) { await gpg.click('.x-read .xt[data-term]'); await gpg.waitForTimeout(1500); await gpg.screenshot({ path: join(SHOTS, 'glossary-1440.png') }); }
+    if (SHOTS) { await gpg.locator('.x-read .xt[data-term]').first().click(); await gpg.waitForTimeout(1500); await gpg.screenshot({ path: join(SHOTS, 'glossary-1440.png') }); }
     await g.ctx.close();
     const gm = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { width: 390, store: { 'etz7-state:solo': partway() } });
     await gm.page.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
-    await gm.page.click('.x-read .xt[data-term]');
+    await gm.page.locator('.x-read .xt[data-term]').first().click();
     await gm.page.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
     check('glossary on a phone: a sheet from below, over a dimmed page', await gm.page.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && r.width === innerWidth && r.top > 80; }) && await gm.page.locator('.gl-scrim').isVisible());
     if (SHOTS) await gm.page.screenshot({ path: join(SHOTS, 'glossary-390.png') });
@@ -498,28 +487,9 @@ console.log('5. a lesson');
     check('glossary on a phone: no sideways scroll, no errors', await gm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && gm.errors.length === 0, gm.errors.join(' | '));
     await gm.ctx.close();
   }
-
-  /* one tap (the user, 12-14 21:45 IL): in the short check of a lesson a right answer goes on by itself; in a step it waits */
-  {
-    const L5 = ch2.lessons[0], P5 = (await pack(ch2.id)).lessons.find((l) => l.id === L5.id), f5 = P5.test.forms[0];
-    const a = await open('/maslul/' + lessonHash(ch2, L5), { store: { 'etz7-state:solo': partway() } });
-    const ap = a.page;
-    await ap.waitForSelector('.player .idea', { timeout: 10000 });
-    for (let k = 0; k < P5.sections.length + 2; k++) { if (await ap.locator('.quizq').count()) break; if (await ap.locator('aside.ask .opt:not([disabled])').count()) { await ap.click('#pfoot [data-act="reveal"]'); } await next(ap); }
-    await ap.waitForSelector('.quizq .q-t', { timeout: 5000 }).catch(() => {});
-    const k1 = await text(ap, '.quizq .kick'), t1 = norm(await text(ap, '.q-t')), q1 = f5.find((x) => norm(x.q) === t1);
-    if (q1 && q1.type === 'mcq') {
-      await ap.click('.opt[data-opt="' + q1.ok + '"]');
-      check('one tap: a right answer in the short check says "נכון" at once', /נכון/.test(await text(ap, '#pfoot .fb')) && await ap.locator('#pfoot .btn.auto').count() === 1);
-      await ap.waitForFunction((k) => (document.querySelector('.quizq .kick') || {}).innerText !== k, k1, { timeout: 4000 }).catch(() => {});
-      check('one tap: and goes on to the next question by itself', (await text(ap, '.quizq .kick')) !== k1, k1 + ' -> ' + await text(ap, '.quizq .kick'));
-    } else check('one tap: the first question of the short check is a choice', false, t1);
-    check('one tap: no errors', a.errors.length === 0, a.errors.join(' | '));
-    await a.ctx.close();
-  }
   const bad = await open('/maslul/#/lesson/ap02/L99');
   await bad.page.waitForTimeout(300);
-  check('a lesson that does not exist goes to the course home', new URL(bad.page.url()).hash === '#/course/apollo');
+  check('a topic that does not exist goes to the course home', new URL(bad.page.url()).hash === '#/course/apollo');
   await bad.ctx.close();
 }
 
@@ -549,9 +519,7 @@ console.log('6. the practice exam');
   check('70 and up: "עברת את מבחן התרגול", the way to the next chapter', /עברת את מבחן התרגול/.test(d2) && /לפרק הבא/.test(d2), d2.slice(0, 200));
   check('the words of a practice exam: "מבחן תרגול", "תוצאה", never "ציון"', noGrade(d + d2 + o) && /תוצאה/.test(o));
   check('its result says it is for practice only', norm(d + d2).includes(NOTE));
-  await p.click('[data-go-ch]');
-  await p.waitForSelector('.chl', { timeout: 5000 }).catch(() => {});
-  check('"לפרק הבא" opens the course home on the next chapter', await p.getAttribute('.chr.open .chr-b', 'data-ch') === ch2.id);
+  check('"לפרק הבא" opens the next chapter where it goes on', await href(p, '.done-a .btn.ok') === lessonHash(ch2, ch2.lessons[2]) && await href(p, '.done-a .link') === '#/lesson/' + ch1.id + '/sum');
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
   const f = await open('/maslul/#/exam/' + ch2.id, { store: { 'etz7-state:solo': partway() } });
@@ -656,20 +624,20 @@ for (const scheme of ['dark', 'light']) {
   await h.ctx.close();
   const v = await open('/maslul/#/course/apollo', { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  check(scheme + ': the path from top to bottom, a row for every chapter', await p.locator('.chl .chr-b').count() === C.chapters.length);
-  check(scheme + ': the chapter "now" is open, with the way to continue on top', (await text(p, '.chr.now .chr-x .btn.pri')).includes('ממשיכים') && await href(p, '.chr.now .chr-x .btn.pri') === lessonHash(ch2, ch2.lessons[2]) && await p.locator('.chr.now .chr-x .btn.pri').isVisible(), await text(p, '.chr.now .chr-x'));
+  const vs = await p.locator('.vpath a.vs').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href') })));
+  check(scheme + ': the map from top to bottom, a station for every chapter of the part', JSON.stringify(vs.map((x) => x.id)) === JSON.stringify(C.parts[0].ids), JSON.stringify(vs));
+  check(scheme + ': the chapter "now" is a link straight to where it goes on', vs[1] && /\bnow\b/.test(vs[1].c) && vs[1].h === lessonHash(ch2, ch2.lessons[2]) && /המיקום שלך/.test(await text(p, '.vs.now')) && await p.locator('.vs.now').isVisible(), JSON.stringify(vs[1]));
   check(scheme + ': the side bar of the computer is hidden, and leaves no room', !(await p.locator('#sideNav').isVisible()) && await p.evaluate(() => getComputedStyle(document.getElementById('app')).paddingInlineStart) === '0px');
-  await p.click('.chr-b[data-ch="' + C.parts[1].ids[0] + '"]');
-  check(scheme + ': a press on a chapter opens its lessons', await p.getAttribute('.chr.open .chr-b', 'data-ch') === C.parts[1].ids[0] && await p.locator('.chr.open .tp').count() > 0);
+  await p.click('.ptabs [data-part="1"]');
+  check(scheme + ': a tab of a part shows its chapters', JSON.stringify(await p.$$eval('.vpath a.vs', (a) => a.map((e) => e.getAttribute('data-ch')))) === JSON.stringify(C.parts[1].ids));
   check(scheme + ': the rows of the path fit the screen', await sideways(p) <= 0);
   check(scheme + ': no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-390-' + scheme + '.png'), fullPage: true });
   await v.ctx.close();
   const l = await open('/maslul/' + lessonHash(ch2, ch2.lessons[2]), { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
-  await l.page.waitForSelector('aside.ask', { timeout: 10000 }).catch(() => {});
-  const foot = await l.page.evaluate(() => { const f = document.querySelector('.pfoot'), b = f.querySelector('.pfoot-in'), r = f.getBoundingClientRect(); return { bottom: Math.round(r.bottom), h: innerHeight, w: Math.round(b.getBoundingClientRect().width) }; });
-  check(scheme + ': a lesson: the button stays at the bottom, the width of the screen', foot.bottom === foot.h && foot.w > 330, JSON.stringify(foot));
-  check(scheme + ': a lesson: the check comes after the reading', await l.page.evaluate(() => document.querySelector('aside.ask').getBoundingClientRect().top > document.querySelector('.x-read').getBoundingClientRect().top));
+  await l.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+  check(scheme + ': a topic on a phone: the axis of the stages fits, and says where the learner is', await sideways(l.page) <= 0 && /שלב 4 מתוך/.test(await text(l.page, '.stg-now')) && await l.page.locator('.stg-i').count() === ch2.lessons.length + 2);
+  check(scheme + ': a topic on a phone: the quiz after the reading, the way on at the foot', await l.page.evaluate(() => document.getElementById('bqh').getBoundingClientRect().top > document.querySelector('.x-read').getBoundingClientRect().top) && await href(l.page, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]));
   if (SHOTS) await l.page.screenshot({ path: join(SHOTS, 'lesson-390-' + scheme + '.png') });
   await l.ctx.close();
 }
@@ -748,7 +716,7 @@ console.log('10. the in-person system');
   check('the course\'s own daily practice is the hook, with its own streak (Friday and Saturday do not break it)', /התרגול היומי של הקורס/.test(hk) && /2 ימים ברצף/.test(hk) && await href(p, '.hook .btn') === '#/sys/practice', hk);
   check('the streak at the top is the practice streak of the course', norm(await text(p, '.cbar .streak')).startsWith('2'), await text(p, '.cbar .streak'));
   const hero = norm(await text(p, '.hero'));
-  check('"continue": chapter 2, lesson 3, from the record of the in-person system', /פרק 2, שיעור 3 מתוך/.test(hero) && hero.includes(ch2.lessons[2].n) && await href(p, '.hero .btn') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, hero.slice(0, 160));
+  check('"continue": chapter 2, topic 3, from the record of the in-person system', /פרק 2, נושא 3 מתוך/.test(hero) && hero.includes(ch2.lessons[2].n) && await href(p, '.hero .btn') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, hero.slice(0, 160));
   check('the course tile: chapters done, from the same record', /1 מתוך 13 פרקים · עכשיו בפרק 2/.test(norm(await text(p, '.tiles a[href="#/sys/course"]'))), await text(p, '.tiles a[href="#/sys/course"]'));
   check('a trainee has no tile of the commanders\' system, and has one of their attendance', !(await p.locator('.tiles a[href="#/sys/staff"]').count()) && /הנוכחות שלי/.test(await text(p, '.tiles:not(.today) a[href="#/sys/checkin"]')));
   check('no digital course and no campus practice on the system\'s home', !(await p.locator('.cc, a[href="#/practice"]').count()));
@@ -775,7 +743,7 @@ console.log('10. the in-person system');
   const s2 = await sys('/maslul/#/sys', { cal: null, store: { 'etz7-state:solo': partway() } });
   await s2.page.waitForFunction(() => !/בודקים/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
   check('the calendar did not answer: the tile still opens the schedule', /לוח הזמנים לא נטען כאן/.test(await text(s2.page, '#tCal')));
-  check('a trainee who has not started: "מתחילים כאן" at the first lesson, and the practice opens after the first check', /מתחילים כאן/.test(await text(s2.page, '.hero')) && await href(s2.page, '.hero .btn') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[0].id && /נפתח אחרי הבדיקה של השיעור הראשון/.test(await text(s2.page, '.tile.wide')));
+  check('a trainee who has not started: "מתחילים כאן" at the first lesson, and the practice opens after the first check', /מתחילים כאן/.test(await text(s2.page, '.hero')) && await href(s2.page, '.hero .btn') === '#/sys/lesson/' + ch1.id + '/open' && /נפתח אחרי הבדיקה של השיעור הראשון/.test(await text(s2.page, '.tile.wide')));
   check('a trainee who has not started: no errors', s2.errors.length === 0, s2.errors.join(' | '));
   await s2.ctx.close();
   const ad = await sys('/maslul/#/sys', { note: ADMIN, att: null });
@@ -786,21 +754,24 @@ console.log('10. the in-person system');
   const c = await sys('/maslul/#/sys/course');
   const cp = c.page;
   check('the course screen of the system: the same side bar, with the path marked', await cp.locator('#sideNav a[href="#/sys/schedule"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/checkin"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/practice"]').count() === 1 && await href(cp, '#sideNav .brand') === '#/sys' && await href(cp, '#sideNav .nav-i.on') === '#/sys/course');
-  const tps = await cp.$$eval('.mlessons .tp', (a) => a.map((x) => x.className + '|' + x.getAttribute('href') + '|' + x.innerText.replace(/\s+/g, ' ')));
-  check('the lessons a trainee passed on the chapter pages are done here, and the next one is now', /done/.test(tps[0]) && /done/.test(tps[1]) && /now/.test(tps[2]) && tps[2].includes('#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id), tps.slice(0, 3).join(' || '));
-  await cp.click('.chr-b[data-ch="' + ch1.id + '"]');
-  const x1 = norm(await text(cp, '.mlessons .tp.exam'));
-  check('a chapter whose exam was passed on the chapter pages: "עברת", with its result', /עברת, תוצאה 85/.test(x1) && await href(cp, '.mlessons .tp.exam') === '#/sys/exam/' + ch1.id, x1);
+  const sts = await cp.$$eval('.wave a.st', (a) => a.map((x) => x.className + '|' + x.getAttribute('href')));
+  check('the chapters a trainee went through on the chapter pages: done, and the current one goes on at its next topic', /done/.test(sts[0]) && /now/.test(sts[1]) && sts[1].endsWith('|#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id), sts.slice(0, 3).join(' || '));
   check('the rail: the streak of the course\'s practice', /יום עם מפגש תרגול מלא נספר/.test(await text(cp, '.col-side')));
   check('no errors', c.errors.length === 0, c.errors.join(' | '));
   await c.ctx.close();
+  const c1 = await sys('/maslul/#/sys/lesson/' + ch1.id + '/sum');
+  await c1.page.waitForSelector('.bq .tp.exam', { timeout: 10000 }).catch(() => {});
+  const x1 = norm(await text(c1.page, '.bq .tp.exam'));
+  check('a chapter whose exam was passed on the chapter pages: "עברת", with its result', /עברת: תוצאה 85/.test(x1) && await href(c1.page, '.bq .tp.exam') === '#/sys/exam/' + ch1.id, x1);
+  await c1.ctx.close();
 
   /* the practice exam of a part: opens once every chapter of the part is passed, as on the course page of the previous system */
   const pxl = norm(await (async () => { const x = await sys('/maslul/#/sys/course'); await x.page.waitForSelector('.px[data-px="0"]:not([hidden])', { timeout: 5000 }).catch(() => {}); const t = await text(x.page, '.px[data-px="0"]') + '|' + await x.page.locator('.px[data-px="0"] .tp.exam.lock').count() + '|' + await x.page.locator('.px:not([hidden])').count(); await x.ctx.close(); return t; })());
-  check('the practice exam of the part waits for the exams of its chapters, and says how many passed', /נפתח אחרי מבחני התרגול של 5 הפרקים \(1 עברו\)/.test(pxl) && /\|1\|4$/.test(pxl), pxl);
+  check('the practice exam of the part chosen on the map waits for the exams of its chapters, and says how many passed', /נפתח אחרי מבחני התרגול של 5 הפרקים \(1 עברו\)/.test(pxl) && /\|1\|1$/.test(pxl), pxl);
   const P1 = C.parts[0].ids, allx = {};
   P1.forEach((id) => { allx['campus:apollo-' + id.slice(2) + ':exam'] = J({ score: 0.8, best: 0.8, passed: true, day: T - 2 }); });
   const px = await sys('/maslul/#/sys/course', { rec: { extra: allx } });
+  await px.page.click('.parts .part[data-part="0"]');                 /* the map opens on the part of the current chapter (part 2 now) */
   await px.page.waitForSelector('.px[data-px="0"] a.tp', { timeout: 5000 }).catch(() => {});
   check('every chapter of the part passed: the exam of the part opens, 30 questions', await href(px.page, '.px[data-px="0"] a.tp') === '#/sys/exam/part/p1' && /30 שאלות/.test(await text(px.page, '.px[data-px="0"]')), await text(px.page, '.px[data-px="0"]'));
   await px.page.click('.px[data-px="0"] a.tp');
@@ -827,25 +798,19 @@ console.log('10. the in-person system');
   const pool = [...pk.sections.map((s) => s.check).filter(Boolean), ...form];
   const l = await sys('/maslul/#/sys/lesson/' + ch2.id + '/' + L3.id);
   const lp = l.page;
-  await lp.waitForSelector('.player .stage .idea', { timeout: 10000 }).catch(() => {});
-  check('a lesson of the system closes back to the system\'s course', await href(lp, '.ptop .iconbtn') === '#/sys/course');
-  check('it opens at its beginning (the part read on the chapter page counts, the place does not)', /^פרק 2, שיעור 3 מתוך/.test(await text(lp, '.kick')), await text(lp, '.kick'));
+  await lp.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+  check('a topic of the system closes back to the system\'s course', await href(lp, '.ptop .iconbtn') === '#/sys/course');
+  check('it opens at its top (the part read on the chapter page counts, the place does not)', norm(await text(lp, '.blog h1')) === L3.n && await lp.evaluate(() => scrollY) < 5);
   const lastNow = await lp.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:last')));
   check('opening it: the system knows where the trainee is', lastNow.chapter === 'apollo-02');
-  await next(lp);
-  await next(lp).catch(() => {});
+  await lp.evaluate(() => document.getElementById('sec-2').scrollIntoView({ block: 'start' })); await lp.waitForTimeout(700);
   const rd = await lp.evaluate(() => JSON.parse(localStorage.getItem('campus:apollo-02:read')));
-  check('a step on: the part before it is read, in the record of the chapter pages', rd['t3-s1'] === 1);
-  for (let k = 0; k < 40 && !(await lp.locator('.must').count()); k++) {
-    if (await lp.locator('aside.ask .opt:not([disabled]), aside.ask .numin input:not([disabled])').count()) await answer(lp, pool, 'right');
-    await next(lp);
-  }
-  await next(lp);
-  for (let k = 0; k < form.length; k++) { await answer(lp, form, 'right'); await next(lp); }
-  await lp.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  const dn = await text(lp, '.done-s');
-  check('the end of a lesson of the system: done, and the topic joins the course\'s practice', /השיעור הושלם/.test(dn) && /לתרגול היומי של הקורס/.test(dn) && await href(lp, '.done-a .btn.ok') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[3].id, dn.slice(0, 200));
-  check('the end of a lesson of the system: teach Riki this lesson', await href(lp, '.done-a a[href^="#/sys/riki/"]') === '#/sys/riki/apollo-02/t3');
+  check('reading on: the part before is read, in the record of the chapter pages', rd['t3-s1'] === 1, JSON.stringify(rd));
+  await lp.locator('#bqh').scrollIntoViewIfNeeded();
+  await quizAll(lp, form, 'right');
+  const dn = norm(await text(lp, '#bqR'));
+  check('the quiz of a topic of the system: done, and the topic joins the course\'s practice', /הנושא הושלם/.test(dn) && /לתרגול היומי של הקורס/.test(dn) && await href(lp, '#bqR .btn.pri') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[3].id, dn.slice(0, 200));
+  check('a topic of the system: teach Riki this topic', await href(lp, '.tend a.tend-a') === '#/sys/riki/apollo-02/t3');
   const K = await lp.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^campus:/.test(k)) o[k] = JSON.parse(localStorage.getItem(k)); } return o; });
   check('the record: the topic passed (as on the chapter page)', K['campus:apollo-02:done'].t3 === 1, J(K['campus:apollo-02:done']));
   check('the record: the result of the check as the topic\'s quiz, and its history', K['campus:apollo-02:quiz:t3'] === 1 && K['campus:apollo-02:hist']['quiz:t3'].length === 1 && K['campus:apollo-02:hist']['quiz:t3'][0].d === T, J(K['campus:apollo-02:hist']));
@@ -940,7 +905,7 @@ console.log('10b. schedule and attendance');
   check('where the course is: week 1 of 5, day 2 of 25', /שבוע 1 מתוך 5, יום 2 מתוך 25/.test(await text(p, '.sc-track')), await text(p, '.sc-track'));
   const now = norm(await text(p, '.nn.now'));
   check('now in class: the session, its room, the time left', /עכשיו בכיתה/.test(now) && now.includes('עקבת קרקע וכיסוי') && now.includes('כיתה 3') && /נשארו 1:10 שע׳/.test(now), now);
-  check('now: its chapter of the course, one press away', await p.locator('.nn.now a[data-go-ch="' + C.chapters[2].id + '"]').count() === 1 && await href(p, '.nn.now .lnk') === '#/sys/course');
+  check('now: its chapter of the course, one press away', (await href(p, '.nn.now .lnk') || '').startsWith('#/sys/lesson/' + C.chapters[2].id + '/'), await href(p, '.nn.now .lnk'));
   const nx = norm(await text(p, '.nn:not(.now)'));
   check('next: self study in 70 minutes, with the way to the practice', /אחר כך/.test(nx) && /בעוד 70 דקות/.test(nx) && nx.includes('ע"ע: תרגול בקבוצות') && await href(p, '.nn:not(.now) .lnk') === '#/sys/practice', nx);
   const ch = norm(await text(p, '.sc-ch'));
@@ -985,9 +950,9 @@ console.log('10b. schedule and attendance');
   await p.click('.tr-w[data-v="2026-12-13"]');
   check('back to this week from the weeks of the course, on today', /שבוע 1/.test(await text(p, '.sc-bh h2')) && await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY);
   if (await p.locator('.sc-board button[data-v="k14-3"]').getAttribute('aria-expanded') !== 'true') await p.click('.sc-board button[data-v="k14-3"]');
-  await p.click('.sc-board a[data-go-ch]');
+  await p.click('.sc-board a.lnk[href*="/lesson/"]');
   await p.waitForTimeout(300);
-  check('the chapter of a session opens on the course screen', (await p.evaluate(() => location.hash)) === '#/sys/course' && (await p.$$eval('.mlessons .tp', (a) => a.map((x) => x.getAttribute('href')))).some((h) => (h || '').includes(C.chapters[2].id)));
+  check('the chapter of a session opens that chapter', (await p.evaluate(() => location.hash)).startsWith('#/sys/lesson/' + C.chapters[2].id + '/'), await p.evaluate(() => location.hash));
   const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('apollo:schedule:last')));
   check('a copy is kept for a moment without a connection', kept && kept.body && kept.body.events.length === events(false).length);
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
@@ -1663,8 +1628,8 @@ const RKD = JSON.parse(await readFile(join(ROOT, 'apollo/riki/data.json'), 'utf8
 
   /* a lesson opens at a step (the links of Riki and the personal area) */
   const ls3 = await open('/maslul/#/sys/lesson/' + ch1.id + '/' + ch1.lessons[1].id + '/s3', { note: IN, store: rkStore() });
-  await ls3.page.waitForSelector('.stage .idea', { timeout: 10000 }).catch(() => {});
-  check('a lesson link to a step opens that step', /צעד 3 מתוך/.test(await text(ls3.page, '.stage .kick')), await text(ls3.page, '.stage .kick'));
+  await ls3.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+  check('a link to a place in a topic opens there', await ls3.page.evaluate(() => { const r = document.getElementById('sec-3').getBoundingClientRect(); return r.top < 260 && r.top > -40; }));
   await ls3.ctx.close();
 
   /* on a phone */
