@@ -54,8 +54,9 @@ const ROLES = {
   admin: { n: 'יהלי', r: true, a: true, s: true, c: true, t: true, l: true },
 };
 const WIDTHS = QUICK ? [1280, 390] : [1440, 900, 390];
-/* a sample of the many alike screens: the first lesson, exam, media and Riki talk of a chapter stand for the others */
-const SAMPLE = /lesson\/ap\d\d\/L([2-9]|\d\d)|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
+/* a sample of the many alike screens: the stages of chapter 1 (its opening, first topic and summary), and the first exam,
+   media and Riki talk of a chapter, stand for the others */
+const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/ap\d\d\/L([2-9]|\d\d)|\/s\d+$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
 /* where a link may lead outside the app */
 const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|admin\/media\.html|)$/;
 const OLD = /^\/(apollo|apollo-system|admin|old|hub)(\/|$)/;
