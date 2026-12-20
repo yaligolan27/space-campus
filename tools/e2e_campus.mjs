@@ -9,13 +9,14 @@
    answers what the database would (the account, its forms, the management lists) and keeps every call in window.__rpc, so
    the checks read what was asked of the database and with which arguments. The clock is fixed at Monday 14.12.2026.
      1. the navigation: three rows of learning, the two ways to write to the team, the user button with the gear; the
-        management row only for who manages; on a phone three tabs and the gear at the top
+        management row only for who manages; on a phone three tabs and the gear at the top; Riki as a locked circle at
+        the corner of every screen of the campus (not on a focused screen, not in the in-person system)
      2. "הקורסים שלי": the courses, the card that asks for a new course, the in-person systems as an appendix; a course by
         invitation is shown locked, a hidden one only to who runs it
      3. "סטריק": the streak, what waits today, what waits in each course; the session runs on its own address and closes
         back to the streak
      4. "האזור האישי": the numbers, every course with its chapters, the details of the account and their editing
-     5. the settings: opened by the gear, the look, the account, the way out, what is kept
+     5. the settings: opened by the gear, the look, the switch of the sounds, the account, the way out, what is kept
      6. writing to the team: the questionnaires come from the database, what is required, the confirmation that the course
         is unclassified, what was sent, the answers of the team; before the database has them, a plain note
      7. management, who sees what: nobody without a role; who is responsible for a course sees that course only
@@ -246,6 +247,40 @@ console.log('1. the navigation');
   }
   await done('navigation, learner');
 }
+/* Riki is not a row of the navigation (the user, 2026-12-20): a circle at the bottom corner of the screens of the campus,
+   locked for now. A press says so in a small note; nothing else moves */
+{
+  const { page, done } = await open('/');
+  const fab = page.locator('#rkFab .rk-fab-b');
+  check('Riki: one circle at the corner, a real button that says it is locked', await count(page, '.rk-fab') === 1 && await fab.getAttribute('aria-disabled') === 'true' && /נעולה/.test(await fab.getAttribute('aria-label')) && await count(page, '#rkFab .rk-fab-l svg') === 1);
+  check('Riki: the circle is fixed at the bottom corner, away from the side bar', await page.evaluate(() => { const b = document.querySelector('#rkFab .rk-fab-b').getBoundingClientRect(), n = document.getElementById('sideNav').getBoundingClientRect();
+    return getComputedStyle(document.getElementById('rkFab')).position === 'fixed' && innerHeight - b.bottom < 60 && b.left < 80 && n.left > b.right; }));
+  check('Riki: its note is closed until a press', await page.locator('#rkFabNote').isHidden());
+  await fab.click({ force: true });
+  check('Riki: a press opens a short note, and the address stays', await page.locator('#rkFabNote').isVisible() && /ריקי עוד לא כאן/.test(await text(page, '#rkFabNote')) && await page.evaluate(() => location.hash) === '#/' && await fab.getAttribute('aria-expanded') === 'true');
+  await page.keyboard.press('Escape');
+  check('Riki: Escape closes the note', await page.locator('#rkFabNote').isHidden());
+  for (const h of ['/practice', '/me', '/settings', '/contact', '/request-course', '/course/apollo', '/in-person']) {
+    await go(page, h);
+    check('Riki: the circle is on #' + h + ' too, once', await count(page, '.rk-fab') === 1);
+  }
+  await go(page, '/practice/go'); await page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+  check('Riki: no circle on a focused screen (a practice session)', await count(page, '.rk-fab') === 0 && await count(page, '.q-t') === 1);
+  await done('Riki, learner');
+}
+{
+  const { page, done } = await open('/sys/settings', { note: TRAINEE });
+  check('Riki: the in-person system has its own Riki screen, so no locked circle there', await count(page, '.rk-fab') === 0 && await count(page, '#sideNav a.nav-i[href="#/sys/riki"]') === 1);
+  await done('Riki, system');
+}
+{
+  const { page, done } = await open('/', { width: 390 });
+  check('Riki on a phone: the circle sits above the tab bar, a finger wide', await page.evaluate(() => { const b = document.querySelector('#rkFab .rk-fab-b').getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect();
+    return b.bottom <= t.top - 4 && b.width >= 44 && b.height >= 44; }));
+  await page.locator('#rkFab .rk-fab-b').click({ force: true });
+  check('Riki on a phone: the note opens inside the screen', await page.evaluate(() => { const n = document.getElementById('rkFabNote').getBoundingClientRect(); return n.width > 0 && n.left >= 0 && n.right <= innerWidth; }));
+  await done('Riki, phone');
+}
 {
   const { page, done } = await open('/', { note: ADMIN, admin: true });
   check('an admin gets one more row, "ניהול הקמפוס", with the number that waits', same(await hrefs(page, '#sideNav a.nav-i'), ['#/', '#/practice', '#/me', '#/manage', '#/contact', '#/request-course']) && /ניהול הקמפוס[\s\S]*2/.test(await text(page, '#sideNav a.nav-i[href="#/manage"]')), await text(page, '#sideNav'));
@@ -407,6 +442,13 @@ console.log('5. the settings');
   check('the look changes at once and is kept', await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark' && await page.evaluate(() => localStorage.getItem('campus:theme')) === 'dark');
   await shot(page, 'settings-dark');
   await page.click('main .seg [data-theme-set="light"]');
+  /* the sounds of the site (maslul/fx.js) have their one switch here; a regular screen carries no sound button */
+  const sw = page.locator('main button.sw[data-fx-sound]');
+  check('the sounds: one switch, on at first', await sw.count() === 1 && await page.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')));
+  await sw.click();
+  check('the sounds: off is kept on the device, and the switch says so', await sw.getAttribute('aria-pressed') === 'false' && /צלילים: כבויים/.test(await sw.getAttribute('aria-label')) && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '0');
+  await sw.click();
+  check('the sounds: on again', await sw.getAttribute('aria-pressed') === 'true' && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '1');
   check('the account: the name, the address and the role', /דנה לוי/.test(await text(page, 'main .me-id')) && /dana@example\.org[\s\S]*לומד\/ת/.test(await text(page, '#setMail')), await text(page, 'main .me-id'));
   check('rows to the personal area, the in-person courses, the contact form and the request for a course', same(await hrefs(page, 'main a.rowl'), ['#/me', '#/in-person', '#/contact', '#/request-course']), await hrefs(page, 'main a.rowl'));
   check('what is kept about the learner, and who sees it', /מה נשמר עליי/.test(await text(page, 'details.how summary')) && /מנהלי הקמפוס/.test(await page.locator('details.how').innerHTML()) && /מידע מסווג/.test(await page.locator('details.how').innerHTML()));

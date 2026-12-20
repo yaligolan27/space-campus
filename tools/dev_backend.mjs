@@ -211,7 +211,10 @@ const server = http.createServer(async (req, res) => {
       if ((req.headers['content-profile'] || req.headers['accept-profile']) !== 'campus') return send(res, 406, { code: 'PGRST106', message: 'The schema must be one of the following: campus' });
       const sig = (await signatures())[m[1]], args = body ? JSON.parse(body) : {};
       if (!sig || Object.keys(args).some((k) => !sig.some((a) => a.name === k))) return send(res, 404, { code: 'PGRST202', message: `Could not find the function campus.${m[1]} in the schema cache` });
-      const call = sig.filter((a) => a.name in args).map((a) => `${a.name} => ${a.type === 'jsonb' ? `(:'body'::jsonb -> '${a.name}')` : `(:'body'::jsonb ->> '${a.name}')::${a.type}`}`).join(', ');
+      /* a list argument (text[]) arrives as a JSON list, as PostgREST takes it */
+      const call = sig.filter((a) => a.name in args).map((a) => `${a.name} => ${a.type === 'jsonb' ? `(:'body'::jsonb -> '${a.name}')`
+        : /\[\]$/.test(a.type) ? `(case when jsonb_typeof(:'body'::jsonb -> '${a.name}') = 'array' then array(select jsonb_array_elements_text(:'body'::jsonb -> '${a.name}')) end)::${a.type}`
+        : `(:'body'::jsonb ->> '${a.name}')::${a.type}`}`).join(', ');
       const r = await psql(`${AS_USER}select coalesce(to_jsonb(campus.${m[1]}(${call}))::text, 'null');`, Object.assign({ body: JSON.stringify(args) }, vars));
       return r.ok ? send(res, 200, r.out || 'null', { 'content-type': 'application/json; charset=utf-8' }) : pgError(res, r);
     }

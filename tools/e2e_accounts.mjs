@@ -416,7 +416,7 @@ try {
   await fits(ph, 'course home, 390');
   await shot(ph, 'phone-13-course-home');
   await ph.goto(WEB + '/');                 // the main address: the new campus, with the account of the person who signed in
-  await ph.waitForFunction(() => { const e = document.querySelector('.cbar .av'); return location.pathname === '/maslul/' && e && /החשבון של נועה/.test(e.getAttribute('aria-label') || ''); });
+  await ph.waitForFunction(() => { const e = document.querySelector('.cbar .av'); return location.pathname === '/maslul/' && e && /האזור האישי של נועה/.test(e.getAttribute('aria-label') || ''); });
   ok(true, 'the main address opens the new campus, signed in');
   await fits(ph, 'campus home, 390');
   await shot(ph, 'phone-14-campus-home');

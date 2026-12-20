@@ -145,6 +145,11 @@ browser() {
   node tools/e2e_accounts.mjs --shots "$logs/accounts" > "$logs/accounts.log" 2>&1 || { cat "$logs/accounts.log"; exit 1; }
   tail -1 "$logs/accounts.log"
 
+  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס ועריכת הפרטים"
+  fresh_db
+  node tools/e2e_campus_db.mjs --shots "$logs/campus-db" > "$logs/campus-db.log" 2>&1 || { cat "$logs/campus-db.log"; exit 1; }
+  tail -1 "$logs/campus-db.log"
+
   step "לוח הבקרה: מה רואה כל תפקיד"
   fresh_db
   node tools/e2e_dashboard.mjs --shots "$logs/dashboard" > "$logs/dashboard.log" 2>&1 || { cat "$logs/dashboard.log"; exit 1; }

@@ -140,16 +140,18 @@ function record({ topic = 'dm02', due = true } = {}) {
 console.log('2. the campus home');
 {
   const o = await open('/maslul/#/');
-  const cards = await o.page.$$eval('.courses a.cc', (a) => a.map((x) => x.getAttribute('href')));
+  const cards = await o.page.$$eval('.courses a.cc:not(.ghost)', (a) => a.map((x) => x.getAttribute('href')));
   check('a card for each digital course, in the order of the catalog', cards.join(',') === '#/course/apollo,#/course/demo', cards.join(','));
-  check('no "more courses will appear here" card once there are two', !(await o.page.locator('.courses .cc.ghost').count()));
+  check('after the courses: one card that asks for a course that is missing', await o.page.locator('.courses .cc.ghost').count() === 1 && (await o.page.getAttribute('.courses .cc.ghost', 'href')) === '#/request-course');
   check('the card says the course name', /קורס לדוגמה/.test(await text(o.page, '.courses a[data-course="demo"]')));
   const rows = await o.page.$$eval('#sideNav .nav-i', (a) => a.map((x) => x.getAttribute('href')));
-  check('the side bar: a row for each course', rows.includes('#/course/apollo') && rows.includes('#/course/demo'), rows.join(','));
+  /* the campus shell (2026-12-20): a course is opened from its card in "my courses", so the side bar stays the same with any number of courses */
+  check('the side bar stays short with many courses: no row per course', rows.join(',') === '#/,#/practice,#/me,#/contact,#/request-course', rows.join(','));
   await o.done('home, new learner');
   const p = await open('/maslul/#/', { store: record() });
   check('the card of the new course shows its own progress', /1 מתוך 2 פרקים/.test(await text(p.page, '.courses a[data-course="demo"]')), await text(p.page, '.courses a[data-course="demo"]'));
   check('the Apollo card stays at its own start', /עוד לא התחלת/.test(await text(p.page, '.courses a[data-course="apollo"]')));
+  check('the course the learner is in is under "הקורסים שלי", the other under "עוד קורסים בקמפוס"', await p.page.locator('#myCourses a[data-course="demo"]').count() === 1 && await p.page.locator('#moreCourses a[data-course="apollo"]').count() === 1 && await p.page.locator('#moreCourses .cc.ghost').count() === 1);
   await p.done('home, learner in demo');
 }
 
@@ -159,7 +161,7 @@ console.log('3. a course of its own');
   const o = await open('/maslul/#/course/demo');
   const st = await o.page.$$eval('.wave .st', (a) => a.map((x) => x.getAttribute('href')));
   check('its map: its own chapters', st.length === 2 && st.every((h) => /^#\/lesson\/dm0[12]\//.test(h)), st.join(','));
-  check('the side bar marks the course', (await o.page.getAttribute('#sideNav .nav-i.on', 'href')) === '#/course/demo');
+  check('a course is a part of "my courses": that row stays marked in the side bar', (await o.page.getAttribute('#sideNav .nav-i.on', 'href')) === '#/');
   await o.page.click('.wave .st[data-ch="dm01"]');
   await o.page.waitForSelector('.stg', { timeout: 15000 }).catch(() => {});
   check('a station opens its chapter, from the pack of its course', /^#\/lesson\/dm01\//.test(await o.page.evaluate(() => location.hash)) && /מכניקה מסלולית/.test(await text(o.page, '#app')));
@@ -183,7 +185,9 @@ console.log('4. continue');
   check('its button opens a chapter of the new course', /^#\/lesson\/dm02\//.test(go || ''), go);
   await o.done('continue desktop');
   const m = await open('/maslul/#/', { store: record({ due: false }), width: 390 });
-  check('the phone tab bar: "המסלול" is the course the learner is in', (await m.page.getAttribute('.tabbar .tab:nth-child(2)', 'href')) === '#/course/demo');
+  const tabs = await m.page.$$eval('.tabbar .tab', (a) => a.map((x) => x.getAttribute('href')));
+  check('the phone tab bar is the same with any number of courses: my courses, the streak, the personal area', tabs.join(',') === '#/,#/practice,#/me', tabs.join(','));
+  check('on a phone the course the learner is in is the first card', (await m.page.getAttribute('#myCourses .cc', 'data-course')) === 'demo');
   await m.done('continue phone');
 }
 
@@ -193,6 +197,10 @@ console.log('5. one daily practice');
   const o = await open('/maslul/#/', { store: record() });
   check('the home counts the questions of both courses', /7 שאלות/.test(await text(o.page, '.hook')), await text(o.page, '.hook'));
   await o.page.goto(BASE + '/maslul/#/practice');
+  await o.page.waitForSelector('.stk-now', { timeout: 10000 }).catch(() => {});
+  const per = await o.page.$$eval('a.mini[data-stk]', (a) => a.map((x) => x.getAttribute('data-stk') + ':' + x.innerText.replace(/\s+/g, ' ')));
+  check('the streak screen: what waits in each course', per.length === 2 && per.some((t) => /^demo:.*4 מחכות היום/.test(t)) && per.some((t) => /^apollo:.*3 מחכות היום/.test(t)) && /7 שאלות מחכות/.test(await text(o.page, '.stk-now')), per.join(' | '));
+  await o.page.click('.stk-now .btn');
   const kicks = [];
   for (let i = 0; i < 7; i++) {
     await o.page.waitForSelector('.quizq .kick', { timeout: 10000 }).catch(() => {});

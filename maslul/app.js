@@ -4089,7 +4089,11 @@
     var s = state(), pr = practice(s), h = hint() || {}, sys = SP.sys, me = sys ? SYS_LINKS.me : '#/me';
     APP.innerHTML = (sys ? sbar(setHref(), s, pr) : cbar(setHref(), s, pr)) + '<main class="wrap narrow set" id="main">' +
       '<div class="hello"><h1>הגדרות</h1><p>התצוגה, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
-      '<section class="card" aria-label="תצוגה"><div class="card-h"><h2>תצוגה</h2></div><div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. הבחירה נשמרת במכשיר הזה.</small></span>' + themeSeg() + '</div></section>' +
+      '<section class="card" aria-label="תצוגה וצלילים"><div class="card-h"><h2>תצוגה וצלילים</h2></div><div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. הבחירה נשמרת במכשיר הזה.</small></span>' + themeSeg() + '</div>' +
+        /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
+        (window.CampusFx ? '<div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
+          '<button type="button" class="sw" data-fx-sound aria-pressed="' + (window.CampusFx.sound() ? 'true' : 'false') + '" aria-label="' + (window.CampusFx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div>' : '') +
+        '</section>' +
       '<section class="card" aria-label="החשבון"><div class="card-h"><h2>החשבון</h2></div>' +
         '<div class="me-id"><span class="av big" aria-hidden="true">' + (h.n ? esc(h.n.trim().charAt(0)) : ic('user')) + '</span><span class="grow"><b>' + esc(h.n || 'החשבון שלי') + '</b><small id="setMail">' + esc(roleWord()) + '</small></span></div>' +
         setRow(me, 'user', 'האזור האישי', 'ההתקדמות שלי, הפרטים שלי ועריכה שלהם') +

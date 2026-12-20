@@ -1875,3 +1875,13 @@ a.mng-c:hover{border-color:var(--pri)}
   .tabbar + .rk-fab{--fab-bottom:90px}
   body:has(.tabbar + .rk-fab){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 }
+
+/* the settings: a switch (the sounds of the site) */
+.set .set-l + .set-l{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.set-l.set-sw{flex-wrap:nowrap} .set-l.set-sw .grow{min-width:0}
+.sw{flex:none;position:relative;width:56px;height:32px;padding:0;border-radius:999px;border:2px solid var(--line2);background:var(--sf2);cursor:pointer;transition:background-color .15s,border-color .15s}
+.sw i{position:absolute;top:2px;inset-inline-start:2px;width:24px;height:24px;border-radius:50%;background:var(--mut);transition:inset-inline-start .15s,background-color .15s}
+.sw[aria-pressed="true"]{background:var(--pri);border-color:var(--pri)}
+.sw[aria-pressed="true"] i{inset-inline-start:26px;background:#fff}
+.sw:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
