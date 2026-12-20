@@ -2,6 +2,8 @@
   "courses": [
     {
       "id": "apollo",
+      "kind": "digital",
+      "status": "live",
       "name": "אפולו",
       "add": "לוויינות וחלל",
       "en": "Apollo",

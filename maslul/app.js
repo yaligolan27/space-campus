@@ -38,7 +38,26 @@
     try { history.replaceState(null, '', location.pathname + (h || '#/' + m[1].replace(/^\/+|\/+$/g, ''))); } catch (e) { /* ignore */ }
   })();
   var STATE_KEY = 'etz7-state:solo', DAY = 864e5, REVIEW_CAP = 20;
-  var C = null;                                   /* the course outline */
+  var C = null;                                   /* the course outline of the screen that is open (route() picks it) */
+  /* ---------- the courses of the campus [core] ----------
+     The campus holds many digital courses (data/catalog.json, built from courses/courses.json by tools/build_maslul.py;
+     adding one: docs/adding-a-course.md). Each has its outline (data/<course>.json); a chapter id (ap01) carries the
+     course's own prefix, so one record and one daily practice hold the chapters of every course. A course in "draft" is
+     shown to admins only, to check it on the live site before it opens. The in-person system (#/sys) is Apollo's. */
+  var CAT = [];                                   /* the catalog, in order */
+  var SYS_COURSE = 'apollo';                      /* [Apollo adaptation] the course of the in-person system */
+  var COURSES = {};                               /* course id -> outline (with .cat, its catalog row) */
+  var CH_OF = {};                                 /* chapter id -> the outline of its course */
+  function seen(c) { return !!c && (c.cat.status === 'live' || (c.cat.status === 'draft' && !!(hint() || {}).a)); }
+  function digCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(seen); }
+  function use(c) { if (c) { C = c; DIG.course = '#/course/' + c.id; } return C; }
+  function courseNow(s) {                         /* the course the learner is in: of the last chapter, else the first open */
+    var c = s && s.topic && CH_OF[s.topic];
+    if (seen(c)) return c;
+    c = s && s.course && COURSES[s.course];
+    return seen(c) ? c : digCourses()[0] || COURSES.apollo || C;
+  }
+  function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
   var PACKS = {};                                 /* chapter id -> pack (promise), loaded when a lesson opens */
   var VIEW = { part: null, chapter: null };       /* what the course screen shows, when the learner picks a part or a chapter */
@@ -245,7 +264,7 @@
   }
 
   /* ---------- progress ---------- */
-  function chapter(id) { return C.chapters.filter(function (c) { return c.id === id; })[0] || null; }
+  function chapter(id) { var o = CH_OF[id]; return o ? o.chapters.filter(function (c) { return c.id === id; })[0] || null : null; }
   function lessonRec(s, cid, lid) { var t = s.topics[cid]; return (t && t.lessons && t.lessons[lid]) || {}; }
   function lessonF(r) {                         /* how far into a lesson: 1 when done, else the furthest way of learning */
     if (r.done) return 1;
@@ -262,7 +281,7 @@
   }
   function current(s) {                          /* the chapter to continue: the one the learner is in, else the first not passed */
     var want = s.topic && chapter(s.topic);
-    if (want && !progress(s, want).proven) return want;
+    if (want && CH_OF[want.id] === C && !progress(s, want).proven) return want;
     return C.chapters.filter(function (c) { return !progress(s, c).proven; })[0] || C.chapters[C.chapters.length - 1];
   }
   function nowStep(s) {
@@ -346,7 +365,7 @@
   /* what the daily practice of today looks like: new (nothing learnt yet), due (questions wait), done, or free (nothing due) */
   function practice(s) {
     if (s.sys) return sysPractice();
-    var mine = {}; C.chapters.forEach(function (c) { mine[c.id] = 1; });
+    var mine = {}; digCourses().forEach(function (o) { o.chapters.forEach(function (c) { mine[c.id] = 1; }); });
     var ids = Object.keys(s.cards || {}).filter(function (id) { var c = s.cards[id]; return c && mine[c.topic]; }), now = Date.now(), today = dayKey(now);
     if (!ids.length) return { k: 'new', n: 0 };
     var due = ids.filter(function (id) { return s.cards[id].due <= now; });
@@ -418,8 +437,8 @@
         g.push(['ניהול הקורס', rows]);
       }
     } else {
-      g.push(['לימוד', [['#/', 'home', 'הבית'], ['#/course/' + C.id, 'path', C.name],
-        ['#/practice', 'flame', 'חזרה יומית', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '']]]);
+      g.push(['לימוד', [['#/', 'home', 'הבית']].concat(digCourses().map(function (o) { return ['#/course/' + o.id, 'path', o.name]; })).concat([
+        ['#/practice', 'flame', 'חזרה יומית', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '']])]);
       g.push(['קורסים פרונטליים', [member() ? ['#/sys', 'users', 'מערכת אפולו', '#/in-person'] : ['#/in-person', 'users', 'קורסים פרונטליים']]]);
     }
     var here = navHere(), best = null, top = 0;
@@ -510,15 +529,17 @@
 
   /* ---------- the campus home ---------- */
   function campus() {
-    var s = state(), n = nowStep(s), pr = practice(s), done = courseDone(s), started = anyStarted(s);
+    var s = state(), n = nowStep(s), pr = practice(s), started = anyStarted(s);
     var line = !started ? 'הקורס הראשון שלך מחכה. שיעור ראשון: ' + minText(C.chapters[0].lessons[0].min) + '.'
-      : n.L ? 'להיום: ' + (pr.k === 'due' ? 'חזרה קצרה, ועוד ' : '') + 'שיעור אחד באפולו, בערך ' + minText(n.left) + '.' : 'כל השיעורים שעלו עד עכשיו מאחורייך. החזרה שומרת אותם בזיכרון.';
-    var first = C.chapters[0].lessons[0];
-    var cards =
-      '<a class="cc" href="#/course/' + C.id + '">' + ART.digital + '<span class="cc-b"><span class="chip teal">קורס דיגיטלי, לימוד עצמי</span><b>' + esc(C.n) + '</b>' +
-      '<small>' + (started ? done + ' מתוך ' + C.chapters.length + ' פרקים' + (n.L ? ' · עכשיו בפרק ' + n.ch.num : '') : 'עוד לא התחלת. שיעור ראשון: ' + minText(first.min)) + '</small>' +
-      '<span class="meter" role="img" aria-label="' + Math.round(100 * done / C.chapters.length) + ' אחוז"><i style="width:' + Math.round(100 * done / C.chapters.length) + '%"></i></span></span></a>' +
-      '<div class="cc ghost">' + ic('grid') + '<span>קורסים דיגיטליים נוספים יופיעו כאן<br>כשייפתחו</span></div>';
+      : n.L ? 'להיום: ' + (pr.k === 'due' ? 'חזרה קצרה, ועוד ' : '') + 'שיעור אחד ב' + C.name + ', בערך ' + minText(n.left) + '.' : 'כל השיעורים שעלו עד עכשיו מאחורייך. החזרה שומרת אותם בזיכרון.';
+    var all = digCourses(), cards = all.map(function (o) {        /* a card for every digital course of the campus */
+      return inCourse(o, function () {
+        var first = C.chapters[0] && C.chapters[0].lessons[0], dn = courseDone(s), st = anyStarted(s), nn = st ? nowStep(s) : null, pct = C.chapters.length ? Math.round(100 * dn / C.chapters.length) : 0;
+        return '<a class="cc" href="#/course/' + C.id + '" data-course="' + C.id + '">' + ART.digital + '<span class="cc-b"><span class="chip teal">' + (C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : 'קורס דיגיטלי, לימוד עצמי') + '</span><b>' + esc(C.n || C.name) + '</b>' +
+          '<small>' + (st ? dn + ' מתוך ' + C.chapters.length + ' פרקים' + (nn.L ? ' · עכשיו בפרק ' + nn.ch.num : '') : first ? 'עוד לא התחלת. שיעור ראשון: ' + minText(first.min) : 'הפרקים בדרך') + '</small>' +
+          '<span class="meter" role="img" aria-label="' + pct + ' אחוז"><i style="width:' + pct + '%"></i></span></span></a>';
+      });
+    }).join('') + (all.length < 2 ? '<div class="cc ghost">' + ic('grid') + '<span>קורסים דיגיטליים נוספים יופיעו כאן<br>כשייפתחו</span></div>' : '');
     var wk = week(s), soft = pr.k === 'done' ? 'החזרה של היום הושלמה' : pr.k === 'new' ? 'מתחילה אחרי השיעור הראשון' : wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום שומרים על הרצף';
     APP.innerHTML = cbar('#/', s) +
       '<main class="wrap" id="main"><div class="hello"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p></div>' +
@@ -762,7 +783,7 @@
      in-person system). Nothing here belongs to one course. */
   var MD = { podcast: ['פודקאסט הפרק', 'headphones'], slides: ['מצגת הפרק', 'slides'], notebook: ['המחברת של הפרק', 'chat'] };
   var MD_POS = 'campus-media-pos';               /* where each chapter podcast stopped, on this browser (not a campus:* key: not synced) */
-  function mdKey(cid) { return { course: C.id, chapter: C.id + '-' + String(cid).replace(/^\D+/, '') }; }
+  function mdKey(cid) { var o = CH_OF[cid] || C; return { course: o.id, chapter: o.id + '-' + String(cid).replace(/^\D+/, '') }; }
   function mdHref(cid, kind) { return (SP.sys ? '#/sys/media/' : '#/media/') + cid + '/' + kind; }
   function mdClock(sec) { sec = Math.max(0, Math.floor(sec || 0)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + p2(m) : m) + ':' + p2(x); }
   var MDK = {};                                  /* course -> the answer of CampusMedia.list (also when it was {} for a visitor) */
@@ -908,11 +929,11 @@
 
   /* ---------- the content of a lesson, from the campus pack ---------- */
   function pack(cid) {
-    if (!PACKS[cid]) PACKS[cid] = fetch('../hub/packs/' + C.id + '/' + cid + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    if (!PACKS[cid]) PACKS[cid] = fetch('../hub/packs/' + (CH_OF[cid] || C).id + '/' + cid + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     PACKS[cid].catch(function () { delete PACKS[cid]; });
     return PACKS[cid];
   }
-  function fixHtml(h) { return String(h || '').replace(/src="apollo-sims\//g, 'src="../hub/apollo-sims/'); }
+  function fixHtml(h) { return String(h || '').replace(/src="([a-z][a-z0-9]*-sims)\//g, 'src="../hub/$1/'); }   /* <course>-sims/ of the pack */
   /* the simulations of a step: their frames take the height they report, and the links in the text set them */
   function wireSims(host) {
     var frames = {};
@@ -961,7 +982,7 @@
       '<p>' + (t.l || esc(t.d)) + '</p>' +
       (t.f ? '<div class="gl-f" dir="ltr">' + t.f + '</div>' : '') +
       (t.s && t.s.length ? '<ul class="gl-s">' + t.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
-      (t.v && GL.pk.slug ? '<div class="gl-v"><iframe title="' + esc('ציור: ' + t.t) + '" scrolling="no" src="../hub/apollo-sims/' + esc(GL.pk.slug) + '.html#' + esc(t.v) + '"></iframe></div>' : '') +
+      (t.v && GL.pk.slug ? '<div class="gl-v"><iframe title="' + esc('ציור: ' + t.t) + '" scrolling="no" src="../hub/' + esc((GL.pk.domain || 'apollo') + '-sims/') + esc(GL.pk.slug) + '.html#' + esc(t.v) + '"></iframe></div>' : '') +
       ((t.r && t.r.length) || w ? '<div class="gl-l">' + (w && !here ? '<a class="link" href="' + w + '">איפה זה מוסבר</a>' : '') +
         (t.r || []).map(glTerm).filter(Boolean).map(function (r) { return '<button type="button" class="chip" data-gl="' + esc(r.id) + '">' + esc(r.t) + '</button>'; }).join('') + '</div>' : '') +
       '</article>';
@@ -1187,7 +1208,7 @@
         if (stop) stop();
         document.body.classList.remove('in-player', 'gl-open'); GL.pk = null;
         var mins = Math.min((Date.now() - t0) / 60000, 60);
-        if (mins >= 0.5) change(function (st) { st.topic = cid; st.course = st.course || C.id; addMinutes(st, mins); });
+        if (mins >= 0.5) change(function (st) { st.topic = cid; st.course = C.id; addMinutes(st, mins); });
       };
       var aim = at ? document.getElementById('sec-' + at) : null;
       if (!aim && L0) { var rec = lessonRec(s, cid, L0.id); if (!rec.done && rec.mstep > 1) aim = document.getElementById('sec-' + Math.min(rec.mstep, R.n)); }
@@ -1201,7 +1222,7 @@
   /* a topic: where the reader is (the record of the lesson, as the steps of the player kept it), and the short quiz at its end */
   function topicWire(ch, Li, L0, pkL, pk, R, host) {
     var cid = ch.id, lid = L0.id, rec = lessonRec(state(), cid, lid), seen = Math.max(1, rec.mstep || 0), tick = null;
-    change(function (s) { s.topic = cid; s.course = s.course || C.id; });
+    change(function (s) { s.topic = cid; s.course = C.id; });
     function where() {                           /* the sub-topic at the top of the screen; past the reading: all of them */
       var hs = host.querySelectorAll('h2.x-sec[data-sec]'), k = 1, bq = document.getElementById('bqh');
       [].forEach.call(hs, function (h) { if (h.getBoundingClientRect().top < innerHeight * 0.4) k = +h.getAttribute('data-sec'); });
@@ -1385,8 +1406,10 @@
 
   /* ---------- the daily practice of the campus: one practice for all the digital courses ---------- */
   function cards() {
-    if (!CARDS) CARDS = fetch('data/' + C.id + '-cards.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
-      var m = {}; (d.cards || []).forEach(function (c) { c.type = 'mcq'; m[c.id] = c; }); return m;
+    if (!CARDS) CARDS = Promise.all(digCourses().map(function (o) {      /* the questions of every digital course */
+      return fetch('data/' + o.id + '-cards.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    })).then(function (ds) {
+      var m = {}; ds.forEach(function (d) { (d.cards || []).forEach(function (c) { c.type = 'mcq'; m[c.id] = c; }); }); return m;
     });
     CARDS.catch(function () { CARDS = null; });
     return CARDS;
@@ -1413,8 +1436,8 @@
       if (!ids.length) return practiceDone(0, 0, true);
       var qs = [], steps = ids.map(function (id, k) {
         return { kind: 'quiz', next: k === ids.length - 1 ? 'סיום' : 'לשאלה הבאה', render: function (host) {
-          var c = all[id], q = qs[k] = Question(c), chp = chapter(c.ch);
-          host.innerHTML = '<div class="quizq"><span class="kick">' + esc((chp ? C.name + ', פרק ' + chp.num + ': ' + chp.short : C.name)) + '</span>' + q.html() + '</div>';
+          var c = all[id], q = qs[k] = Question(c), chp = chapter(c.ch), co = CH_OF[c.ch] || C;
+          host.innerHTML = '<div class="quizq"><span class="kick">' + esc((chp ? co.name + ', פרק ' + chp.num + ': ' + chp.short : co.name)) + '</span>' + q.html() + '</div>';
           return { q: q };
         }, answered: function (q) { rateCard(all[id], q.ok ? 3 : 1, q.ok); } };
       });
@@ -3637,15 +3660,26 @@
 
   /* ---------- the router ---------- */
   function route(force) {
-    var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP;
+    var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch;
     dropLeave();
     APP.onclick = null; APP.onkeydown = null;
     SP = sys ? SYS : DIG;
-    if (SP !== was) VIEW = { part: null, chapter: null };
-    if (sys && !member()) { SP = DIG; sysGate(); }
-    else if ((m = /^#\/(?:sys\/)?lesson\/(ap\d\d)\/(open|sum|L\d+)(?:\/s(\d+))?$/.exec(h))) chapterScreen(m[1], m[2], m[3] ? +m[3] : null);
-    else if ((m = /^#\/(?:sys\/)?exam\/(ap\d\d)$/.exec(h))) exam(m[1]);
-    else if ((m = /^#\/(?:sys\/)?media\/(ap\d\d)\/(podcast|slides|notebook)$/.exec(h))) mdScreen(m[1], m[2]);   /* nlm-media */
+    /* the course of the screen: the in-person system is Apollo's; a chapter, an exam or media belong to the course of
+       their chapter, a course home to its course, and the rest of the campus to the course the learner is in */
+    use(sys ? COURSES[SYS_COURSE] : courseNow(digState()));
+    if ((m = /^#\/(?:sys\/)?(?:lesson|exam|media)\/([a-z]{2,3}\d\d)\//.exec(h + '/'))) {
+      ch = CH_OF[m[1]];
+      if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch)) { location.replace(sys ? '#/sys/course' : '#/'); return; }   /* a chapter of no course here */
+      use(ch);
+    } else if ((m = /^#\/course\/([a-z][a-z0-9]*)$/.exec(h))) {
+      if (!seen(COURSES[m[1]])) { location.replace('#/'); return; }
+      use(COURSES[m[1]]);
+    }
+    if (SP !== was || C !== wasC) VIEW = { part: null, chapter: null };
+    if (sys && !member()) { SP = DIG; use(courseNow(digState())); sysGate(); }
+    else if ((m = /^#\/(?:sys\/)?lesson\/([a-z]{2,3}\d\d)\/(open|sum|L\d+)(?:\/s(\d+))?$/.exec(h))) chapterScreen(m[1], m[2], m[3] ? +m[3] : null);
+    else if ((m = /^#\/(?:sys\/)?exam\/([a-z]{2,3}\d\d)$/.exec(h))) exam(m[1]);
+    else if ((m = /^#\/(?:sys\/)?media\/([a-z]{2,3}\d\d)\/(podcast|slides|notebook)$/.exec(h))) mdScreen(m[1], m[2]);   /* nlm-media */
     else if (h === '#/sys/course') course();
     else if (h === '#/sys/schedule') scheduleScreen();
     else if (h === '#/sys/checkin') checkinScreen();
@@ -3662,7 +3696,7 @@
     else if (sys) sysHome();
     else if (h === '#/practice' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
     else if (h === '#/in-person') inPerson();
-    else if (h === '#/course/' + C.id) course();
+    else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
     markNav();
     APP.removeAttribute('aria-busy');
@@ -3683,7 +3717,7 @@
      comes back to this screen; it stops after two returns that the door refused, and explains (campus/account.js) */
   function toAccount() { location.replace('../account/?next=' + encodeURIComponent(location.pathname + location.hash)); }
   function loadData() {
-    function get() { return fetch('data/apollo.json', { cache: 'no-cache', credentials: 'same-origin' }); }
+    function get() { return fetch('data/catalog.json', { cache: 'no-cache', credentials: 'same-origin' }); }
     return get().then(function (r) {
       if (r.status !== 401 && r.status !== 403) return r;
       return authReady().then(function (A) { return A ? A.door() : false; }).then(function (inside) {
@@ -3693,11 +3727,24 @@
           return r2;
         });
       });
-    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (cat) {
+      /* then the outline of every course in it (a few KB each) */
+      return Promise.all((cat.courses || []).map(function (e) {
+        return fetch('data/' + e.id + '.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (o) { return { e: e, o: o }; });
+      }));
+    }).then(function (all) {
+      all.forEach(function (x) {
+        x.o.cat = x.e; COURSES[x.e.id] = x.o; CAT.push(x.e);
+        x.o.chapters.forEach(function (ch) { ch.course = x.e.id; CH_OF[ch.id] = x.o; });
+      });
+      if (!COURSES[SYS_COURSE]) throw new Error('no ' + SYS_COURSE);
+      return all;
+    });
   }
   function start() {
     loadData().then(function (d) {
-      C = d; DIG.course = '#/course/' + C.id; go();
+      use(courseNow(digState())); go();
       window.addEventListener('hashchange', go);
       document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('[data-theme-set],[data-theme-flip]'); if (!b) return;
@@ -3712,7 +3759,7 @@
         if (e.key === 'campus:theme' && e.newValue) setTheme(e.newValue);
         else if ((e.key === STATE_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
       });
-    }).catch(function () {
+    }).catch(function (e) { console.error(e && e.stack);
       APP.innerHTML = '<main class="wrap"><div class="empty"><h1>הקמפוס לא נטען</h1><p>כדאי לרענן את העמוד בעוד רגע.</p><a class="btn pri" href="">לרענן</a></div></main>';
       APP.removeAttribute('aria-busy');
     });
