@@ -1399,11 +1399,7 @@ a.md-row:hover{border-color:var(--pri)}
 .gl-v iframe{display:block;width:100%;height:260px;border:0;background:transparent;color-scheme:dark}
 .gl-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .gl-l .link{margin-inline-end:6px;font-weight:700;color:var(--prii)}
-@media (min-width:1101px){
-  body.gl-open .player{padding-inline-end:380px}
-  body.gl-open .ptop{padding-inline-end:20px}
-}
-@media (max-width:1100px){
+@media (max-width:1199px){
   .gl-scrim{display:block;position:fixed;inset:0;z-index:39;background:rgba(5,8,24,.45)}
 }
 @media (max-width:760px){
@@ -1593,13 +1589,7 @@ a.md-row:hover{border-color:var(--pri)}
 .chap-top .iconbtn{width:40px;height:40px;border-radius:12px;text-decoration:none}
 .chap-top .iconbtn .ic{width:19px;height:19px}
 .chap-top{gap:10px}
-@media (min-width:1101px){
-  body.toc-open .player{padding-inline-start:300px}
-  body.toc-open .ptop{padding-inline-start:20px}
-  body.toc-open.gl-open .gl{width:340px}
-  body.toc-open.gl-open .player{padding-inline-end:340px}
-}
-@media (max-width:1100px){
+@media (max-width:1199px){
   .toc-scrim{display:block;position:fixed;inset:0;z-index:39;background:rgba(5,8,24,.45)}
 }
 @media (max-width:760px){
@@ -1615,10 +1605,6 @@ a.md-row:hover{border-color:var(--pri)}
 .rk-fab-n{order:1;margin:0;max-width:240px;padding:12px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--line2);box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:14px;line-height:1.5;color:var(--ink2)}
 .rk-fab-n[hidden]{display:none}
 .rk-fab-n b{display:block;color:var(--ink);font-size:15px}
-@media (min-width:1101px){
-  body.gl-open .rk-fab{inset-inline-end:400px}
-  body.toc-open.gl-open .rk-fab{inset-inline-end:360px}
-}
 @media (max-width:760px){
   .rk-fab{inset-inline-end:14px}
   .rk-fab-b{width:48px;height:48px}
@@ -1638,7 +1624,6 @@ a.md-row:hover{border-color:var(--pri)}
 /* a tall simulation is drawn smaller, as one piece (simFit) */
 .x-read .xsim-frame{width:100%;max-width:100%;justify-self:center}
 .x-read .xsim iframe{transform-origin:top right}
-@media (min-width:1101px){ body.gl-open .rk-fab,body.toc-open.gl-open .rk-fab{inset-inline-end:20px;z-index:41} }
 .bq h2,.bq-q{scroll-margin-top:150px}
 .toc .gl-top::before{display:none}
 .toc .gl-top{padding-top:14px}
@@ -1655,7 +1640,6 @@ a.md-row:hover{border-color:var(--pri)}
 .toc-md .md-h small{display:none}
 .toc-md .md-list{grid-template-columns:1fr;gap:6px}
 .toc-md .md-row{min-height:48px;padding:6px 10px;border-radius:12px;font-size:14px}
-@media (min-width:1101px){ .toc [data-toc-x],.gl [data-gl-x]{display:none} }   /* at the side: the button at the top opens and closes */
 @media (max-width:760px){
   .chap .ptop-t{display:none}
   .chap-top .backbtn{margin-inline-end:auto;width:auto}
@@ -1905,3 +1889,90 @@ a.mng-c:hover{border-color:var(--pri)}
 .sw[aria-pressed="true"] i{inset-inline-start:26px;background:#fff}
 .sw:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
+
+/* ---------- the sides of the chapter, as in the previous chapter page (the user, 2026-12-20 19:21 IL) ----------
+   The glossary is a card at the right of the reading and the contents a card at its left; on a wide screen both are
+   always there, under the top bar, with no button that opens or closes them. Below 1200px they are drawers. */
+.gl-rows,.gl-row{display:none}
+.gl-top small,.toc-top small{font-size:13px;color:var(--mut)}
+.gl-tools{grid-template-columns:minmax(0,1fr)}
+.gl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gl-chips button{height:32px;padding:0 14px;border-radius:99px;background:var(--sf);border:1.5px solid var(--line2);color:var(--ink2);font-size:13.5px;font-weight:700}
+.gl-chips button:hover{border-color:var(--prii);color:var(--prii)}
+.gl-chips button[aria-pressed="true"]{background:var(--pris);border-color:var(--prii);color:var(--prii)}
+.gl-k{margin:10px 2px 0}
+.gl-card{gap:8px;padding:14px;border-radius:16px;background:var(--sf2);border:1px solid var(--line)}
+.gl-card.on{background:var(--sf);border:2px solid var(--prii);box-shadow:0 6px 20px color-mix(in srgb,var(--pri) 14%,transparent)}
+.gl-h{gap:2px 8px}
+.gl-h h3{font-size:16.5px;color:var(--ink)}
+.gl-card.on .gl-h h3{font-size:19px;color:var(--prii)}
+.gl-t{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:start}
+.gl-t:hover{color:var(--prii);text-decoration:underline;text-underline-offset:4px}
+.gl-h bdi{font-size:13px}
+.gl-card p{font-size:14.5px;line-height:1.65;color:var(--ink2)}
+.gl-card.on p{font-size:15px;color:var(--ink)}
+.gl-card .gl-f{background:var(--sf);padding:8px 10px}
+.gl-card.on .gl-f{background:var(--sf2)}
+.gl-card .gl-f math{font-size:1.2em}
+.gl-card .gl-s{list-style:none;padding:0;font-size:13px;color:var(--mut)}
+.gl-l{gap:4px 12px;font-size:13.5px}
+.gl-w{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-weight:700}
+.gl-w .ic{width:14px;height:14px}
+.gl-l a,.gl-l button{padding:2px 0;border:0;background:none;font:inherit;font-weight:600;color:var(--prii);text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--prii) 35%,transparent)}
+.gl-l a:hover,.gl-l button:hover{text-decoration-color:var(--prii)}
+/* the short explanation over a word in the text */
+.xt-tip{position:fixed;z-index:60;width:min(360px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:var(--sf);border:1.5px solid var(--prii);box-shadow:0 12px 32px rgba(5,8,24,.28);pointer-events:none;display:grid;gap:4px}
+.xt-tip[hidden]{display:none}
+.xt-tip-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.xt-tip-h b{font-size:16px;font-weight:800;color:var(--prii)}
+.xt-tip-h i{font-style:normal;color:var(--mut)}
+.xt-tip-h bdi{font-size:14px;color:var(--ink2)}
+.xt-tip p{font-size:14.5px;line-height:1.6;color:var(--ink)}
+.xt-tip small{font-size:12.5px;color:var(--mut)}
+/* the contents: the topics of the chapter, their sub-topics, and under them the whole course */
+.toc-top{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
+.toc-top .grow{display:flex;flex-direction:column;min-width:0}
+.toc-top b{font-size:16px;font-weight:800;color:var(--prii)}
+.toc-top small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toc-body{padding:2px 12px 16px}
+.toc-o{gap:1px!important}
+.toc-r{display:flex;align-items:center;gap:2px}
+.toc-g{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:10px;color:var(--ink);font-size:14.5px;font-weight:800;line-height:1.35}
+.toc-g span{flex:1;min-width:0}
+.toc-g .ic{width:15px;height:15px;stroke-width:3;color:var(--ok)}
+.toc-g:hover,.toc-tw:hover{background:var(--sf2)}
+.toc-g.on{background:var(--suns)}
+.toc-tw{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--mut)}
+.toc-tw .ic{width:15px;height:15px;transition:transform .15s}
+.toc-tw[aria-expanded="true"] .ic{transform:rotate(-90deg)}
+.toc-s{margin:0 0 6px!important;padding-inline-start:10px!important;gap:0!important}
+.toc-s[hidden]{display:none}
+.toc-i{display:block;min-height:0;padding:6px 12px;border-radius:0 8px 8px 0;border-inline-start:2px solid var(--line2);color:var(--ink2);font-size:14px;font-weight:500;line-height:1.4}
+.toc-i.on{border-inline-start-color:var(--sun);background:none;color:var(--ink);font-weight:800}
+.toc-all{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.toc-all summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:10px;list-style:none;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--mut)}
+.toc-all summary::-webkit-details-marker{display:none}
+.toc-all summary:hover{background:var(--sf2);color:var(--ink)}
+.toc-all summary .ic{width:14px;height:14px;transition:transform .15s}
+.toc-all[open] summary .ic{transform:rotate(-90deg)}
+.toc-glb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:6px 12px;border-radius:12px;background:var(--sf);border:2px solid var(--line2);color:var(--ink);font-size:14.5px;font-weight:700;text-align:start}
+.toc-glb .ic{width:18px;height:18px;color:var(--prii)}
+@media (prefers-reduced-motion:reduce){ .toc-tw .ic,.toc-all summary .ic{transition:none} }
+@media (min-width:1200px){
+  :root{--pw:clamp(256px,22vw,340px)}                /* the width of a card at the side of the chapter */
+  .chap ~ .gl,.chap ~ .toc{top:calc(var(--chap-h,120px) + 14px);bottom:16px;width:var(--pw);z-index:15;border:1px solid var(--line2);border-radius:20px;background:var(--sf);box-shadow:0 10px 30px rgba(5,8,24,.10);overflow:hidden}
+  .chap ~ .gl{inset-inline:16px auto}
+  .chap ~ .toc{inset-inline:auto 16px}
+  .chap ~ .toc.with-fab{bottom:92px}
+  .chap ~ .gl .gl-top,.chap ~ .toc [data-toc-x],.chap ~ .toc .toc-glb,.chap-top [data-toc-toggle]{display:none}
+  .chap ~ .gl .gl-tools{padding:14px 14px 12px}
+  .chap ~ .gl .gl-search{background:var(--sf2)}
+  .chap ~ .gl .gl-body{padding:4px 12px 20px}
+  .chap ~ .toc .toc-md{padding-bottom:12px}
+  .chap .stage{max-width:none;padding-inline:calc(var(--pw) + 44px)}
+  .chap .chap-nav{background:none;border-top:0;padding-inline:calc(var(--pw) + 44px);padding-bottom:28px}
+}
+@media (max-width:1199px){
+  .toc-top{border-bottom:1px solid var(--line)}
+}
+
