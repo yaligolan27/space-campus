@@ -67,6 +67,12 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/grading_test.sql 2>&1 | tee /tmp/grading.log
           grep -q "ALL GRADING TESTS PASSED" /tmp/grading.log
+      - name: בדיקות המבחנים בשליטת הסגל (פתיחה למחזור בחלון זמן, ניסיון אחד, מועד ב, מי רואה ומי פותח)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/exam_control_test.sql 2>&1 | tee /tmp/exam_control.log
+          grep -q "ALL EXAM CONTROL TESTS PASSED" /tmp/exam_control.log
       - name: בדיקות הגיבוי היומי (העותק שלם, ההחזרה מחזירה בדיוק את מה שהיה, ואף דפדפן לא מגיע אליו)
         env:
           PGPASSWORD: postgres
