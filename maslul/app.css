@@ -1643,6 +1643,26 @@ a.md-row:hover{border-color:var(--pri)}
 .toc .gl-top::before{display:none}
 .toc .gl-top{padding-top:14px}
 
+/* ---------- the chapter, one control for each thing (the user, 2026-12-20) ---------- */
+.chap-top .backbtn{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 12px;font-weight:700;font-size:14.5px;color:var(--ink2)}
+.chap-top .backbtn .ic{width:17px;height:17px;color:var(--prii)}
+.chap-nav-in{justify-content:flex-end}
+.open-say{font-size:14.5px}
+.toc-md{display:block;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.toc-md .md-box{margin-top:0;padding-top:12px;border-top:0}
+.toc-md .md-h{margin-bottom:8px}
+.toc-md .md-h h3{font-size:13px;color:var(--mut)}
+.toc-md .md-h small{display:none}
+.toc-md .md-list{grid-template-columns:1fr;gap:6px}
+.toc-md .md-row{min-height:48px;padding:6px 10px;border-radius:12px;font-size:14px}
+@media (min-width:1101px){ .toc [data-toc-x],.gl [data-gl-x]{display:none} }   /* at the side: the button at the top opens and closes */
+@media (max-width:760px){
+  .chap .ptop-t{display:none}
+  .chap-top .backbtn{margin-inline-end:auto;width:auto}
+  .chap .chap-nav{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .chap .chap-nav-in{padding-inline-end:62px}
+}
+
 /* ---- the campus shell [core]: the user button with its gear, "my courses", the streak, the personal area, the settings,
         the forms of the inquiries (2026-12-20) ---- */
 /* the settings are not one more row of the navigation: a round gear attached to the user button */

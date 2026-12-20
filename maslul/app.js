@@ -1150,25 +1150,20 @@
   function tocWide() { return innerWidth > 1100; }
   try { TOC.open = tocWide() && localStorage.getItem('maslul:toc') !== '0'; } catch (e) {}
   function tocHtml(s, ch, key) {
+    var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
+    var place = key === 'open' ? 'פתיחה' : key === 'sum' ? 'סיכום ומבחן' : 'נושא ' + ki + ' מתוך ' + ch.lessons.length;
     var h = C.parts.map(function (P) {
       return '<section class="toc-p"><h3>' + esc(P.n.replace(' · ', ': ')) + '</h3><ol>' + P.ids.map(chapter).filter(Boolean).map(function (c) {
         var p = progress(s, c), here = c.id === ch.id, st = p.proven ? 'done' : here ? 'now' : p.started || p.done ? 'part' : 'todo';
-        var row = '<a class="toc-c ' + st + (here ? ' here' : '') + '" href="' + (here ? stageHref(c, 'open') : chHref(s, c)) + '"' + (here ? ' aria-current="true"' : '') + '><span class="toc-n">' + (p.proven ? ic('check') : c.num) + '</span><span class="toc-t">' + esc(c.short) + (here ? '<small>כאן נמצאים</small>' : p.proven ? '' : p.done ? '<small>' + p.done + ' מתוך ' + p.of + ' נושאים</small>' : '') + '</span></a>';
-        if (!here) return '<li>' + row + '</li>';
-        var items = [{ k: 'open', n: 'פתיחה', d: !!openSeen()[c.id] || p.done > 0 || p.started }]
-          .concat(c.lessons.map(function (L) { return { k: L.id, n: L.n, d: !!lessonRec(s, c.id, L.id).done }; }))
-          .concat([{ k: 'sum', n: 'סיכום ומבחן', d: p.passed }]);
-        return '<li>' + row + '<ol class="toc-s">' + items.map(function (x) {
-          var on = x.k === key;
-          return '<li><a class="toc-i' + (x.d ? ' done' : '') + (on ? ' on' : '') + '" href="' + stageHref(c, x.k) + '"' + (on ? ' aria-current="step"' : '') + '><i aria-hidden="true">' + (x.d ? ic('check') : '') + '</i><span>' + esc(x.n) + '</span></a></li>';
-        }).join('') + '</ol></li>';
+        var row = '<a class="toc-c ' + st + (here ? ' here' : '') + '" href="' + (here ? stageHref(c, 'open') : chHref(s, c)) + '"' + (here ? ' aria-current="true"' : '') + '><span class="toc-n">' + (p.proven ? ic('check') : c.num) + '</span><span class="toc-t">' + esc(c.short) + (here ? '<small>' + esc('כאן נמצאים · ' + place) + '</small>' : p.proven ? '' : p.done ? '<small>' + p.done + ' מתוך ' + p.of + ' נושאים</small>' : '') + '</span></a>';
+        return '<li>' + row + '</li>';
       }).join('') + '</ol></section>';
     }).join('');
     return '<div class="toc-scrim" data-toc-x' + (TOC.open ? '' : ' hidden') + '></div><aside class="toc" id="toc" aria-label="תוכן העניינים של הקורס"' + (TOC.open ? '' : ' hidden') + '>' +
       '<div class="gl-top"><span class="gl-ic">' + ic('list') + '</span><div class="grow"><b>תוכן העניינים</b><small>' + esc(C.n || 'כל הקורס') + '</small></div>' +
       '<button type="button" class="iconbtn" data-toc-x aria-label="סגירת תוכן העניינים">' + ic('x') + '</button></div>' +
       '<nav class="toc-body" aria-label="פרקי הקורס">' + h + '</nav>' +
-      '<div class="toc-md"><b>חומרי הפרק</b><a href="' + mdHref(ch.id, 'podcast') + '" data-toc-md="podcast">' + ic('headphones') + '<span>פודקאסט</span></a><a href="' + mdHref(ch.id, 'slides') + '" data-toc-md="slides">' + ic('slides') + '<span>מצגת</span></a></div></aside>';
+      '<div class="toc-md">' + mdBlock(ch) + '</div></aside>';
   }
   function tocSync(keep) {
     var t = document.getElementById('toc'), sc = document.querySelector('.toc-scrim'), b = document.querySelector('[data-toc-toggle]');
@@ -1176,7 +1171,7 @@
     if (b) b.setAttribute('aria-pressed', String(TOC.open));
     document.body.classList.toggle('toc-open', !!TOC.open && !!t); window.dispatchEvent(new Event('maslul:fit'));
     if (keep && tocWide()) try { localStorage.setItem('maslul:toc', TOC.open ? '1' : '0'); } catch (e) {}
-    if (TOC.open && t) { var on = t.querySelector('.toc-i.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
+    if (TOC.open && t) { var on = t.querySelector('.toc-c.here'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-toc-toggle],[data-toc-x]'); if (!t || !document.getElementById('toc')) return;
@@ -1293,7 +1288,7 @@
       document.body.classList.add('in-player');
       GL.pk = pk; GL.cid = cid; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
       var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
-      var prevK = keys[ki - 1], nextK = keys[ki + 1];
+      var nextK = keys[ki + 1];
       function stName(k) { return k === 'open' ? 'פתיחת הפרק' : k === 'sum' ? 'סיכום ומבחן' : ch.lessons.filter(function (L) { return L.id === k; })[0].n; }
       var body = '', R = null, pkL = L0 ? pk.lessons.filter(function (l) { return l.id === L0.id; })[0] : null;
       if (L0 && !pkL) throw new Error('no lesson');
@@ -1304,9 +1299,7 @@
           vidHtml((pk.stageVideos || {}).open, 'סרטון הפתיחה של הפרק') +
           '<div class="x-read">' + R.html + '</div>' +
           ((pk.cans || []).length ? '<div class="plan"><b>מה תדע לעשות בסוף הפרק</b><ul>' + pk.cans.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
-          '<div class="plan"><b>השלבים בפרק</b><ol class="stg-list"><li>פתיחה</li>' + ch.lessons.map(function (L, i) { return '<li><a href="' + lessonHref(ch, L) + '">' + esc('נושא ' + (i + 1) + ': ' + L.n) + '</a><small>' + minText(L.min) + '</small></li>'; }).join('') +
-          '<li><a href="' + stageHref(ch, 'sum') + '">סיכום ומבחן התרגול של הפרק</a></li></ol><small>' + (mins >= 90 ? 'כ-' + Math.round(mins / 6) / 10 + ' שעות' : minText(mins)) + ' של לימוד. אפשר לעצור אחרי כל נושא, וההתקדמות נשמרת.</small></div>' +
-          mdBlock(ch);
+          '<p class="mut open-say">' + esc(ch.lessons.length + ' נושאים, ' + (mins >= 90 ? 'כ-' + Math.round(mins / 6) / 10 + ' שעות' : minText(mins)) + ' של לימוד. אפשר לעצור אחרי כל נושא, וההתקדמות נשמרת.') + '</p>';
         if (!openSeen()[ch.id]) lsSet(SP.sys ? 'maslul:sys-open' : 'maslul:open', Object.assign(openSeen(), (function () { var o = {}; o[ch.id] = 1; return o; })()));
       } else if (key === 'sum') {
         R = readOf(parts.sum, pk);
@@ -1321,7 +1314,6 @@
           vidHtml((pk.stageVideos || {}).sum, 'סרטון הסיכום של הפרק') +
           '<div class="x-read">' + R.html + '</div>' +
           '<section class="bq" aria-labelledby="xh"><h2 id="xh">מבחן התרגול של הפרק</h2><div class="topics one">' + exam + '</div></section>' +
-          mdBlock(ch) +
           (sp.passed && nx ? '<a class="btn pri" href="' + chHref(s, nx) + '">' + esc('לפרק הבא: ' + nx.short) + '</a>' : '');
       } else {
         R = readOf(parts.topics[key] || [], pk);
@@ -1332,18 +1324,16 @@
           vidHtml(v, 'סרטון שמסכם את הנושא') +
           '<div class="x-read">' + R.html + '</div>' +
           '<section class="bq" aria-labelledby="bqh"><h2 id="bqh">בוחן קצר על הנושא</h2><div id="bqBody"></div></section>' +
-          '<div class="tend">' + (SP.sys || member() ? '<a class="tend-a" href="' + rkHref(sysId(ch.id), 't' + (Li + 1)) + '">' + ic('chat') + '<span><b>ללמד את ריקי את הנושא</b><small>מסבירים לסטודנטית וירטואלית, ורואים מה עוד חסר</small></span></a>' : '') +
+          '<div class="tend">' + (SP.sys ? '<a class="tend-a" href="' + rkHref(sysId(ch.id), 't' + (Li + 1)) + '">' + ic('chat') + '<span><b>ללמד את ריקי את הנושא</b><small>מסבירים לסטודנטית וירטואלית, ורואים מה עוד חסר</small></span></a>' : '') +
           '<button type="button" class="tend-a" data-up>' + ic(v ? 'play' : 'arrow', 'up') + '<span><b>' + (v ? 'לחזור לסרטון של הנושא' : 'לחזור לתחילת הנושא') + '</b><small>' + (v ? 'למעלה, לצפות בו שוב' : 'לקרוא שוב מההתחלה') + '</small></span></button></div>';
       }
       APP.innerHTML = '<div class="player chap">' +
-        '<header class="ptop chap-top"><a class="iconbtn" href="' + close + '" aria-label="סגירה, ההתקדמות נשמרת">' + ic('x') + '</a><b class="ptop-t">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</b><span class="grow"></span>' +
-        '<a class="iconbtn only-d" href="' + mdHref(ch.id, 'podcast') + '" data-top-md="podcast" aria-label="פודקאסט הפרק" title="פודקאסט הפרק">' + ic('headphones') + '</a><a class="iconbtn only-d" href="' + mdHref(ch.id, 'slides') + '" data-top-md="slides" aria-label="מצגת הפרק" title="מצגת הפרק">' + ic('slides') + '</a>' +
-        '<button class="iconbtn" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה" title="בהיר / כהה">' + ic(document.documentElement.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>' +
+        '<header class="ptop chap-top"><a class="iconbtn backbtn" href="' + close + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>חזרה למערכת</span></a><b class="ptop-t">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</b><span class="grow"></span>' +
+                '<button class="iconbtn" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה" title="בהיר / כהה">' + ic(document.documentElement.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>' +
         '<button type="button" class="glbtn" data-toc-toggle aria-pressed="' + TOC.open + '" aria-controls="toc">' + ic('list') + '<span>תוכן עניינים</span></button>' +
         (GL.pk ? '<button type="button" class="glbtn" data-gl-toggle aria-pressed="' + GL.open + '" aria-controls="gl">' + ic('book') + '<span>מילון</span></button>' : '') + axis(s, ch, key) + '</header>' +
         '<main class="stage" id="main"><article class="idea blog">' + body + '</article></main>' +
-        '<footer class="chap-nav"><div class="chap-nav-in">' + (prevK ? '<a class="btn ghost" href="' + stageHref(ch, prevK) + '">' + ic('chev', 'flip') + '<span>' + esc(stName(prevK)) + '</span></a>' : '<span></span>') +
-        (nextK ? '<a class="btn pri" href="' + stageHref(ch, nextK) + '" data-next><span>' + esc(nextK === 'sum' ? 'לסיכום ולמבחן' : 'לנושא הבא: ' + stName(nextK)) + '</span>' + ic('chev') + '</a>' : '<a class="btn pri" href="' + close + '">חזרה למפה</a>') + '</div></footer></div>' + tocHtml(s, ch, key) + glHtml() + rikiFab();
+        (nextK ? '<footer class="chap-nav"><div class="chap-nav-in"><a class="btn pri" href="' + stageHref(ch, nextK) + '" data-next><span>' + esc(nextK === 'sum' ? 'לסיכום ולמבחן' : (key === 'open' ? 'לנושא הראשון: ' : 'לנושא הבא: ') + stName(nextK)) + '</span>' + ic('chev') + '</a></div></footer>' : '') + '</div>' + tocHtml(s, ch, key) + glHtml() + (SP.sys ? '' : rikiFab());
       if (!tocWide()) TOC.open = false;
       tocSync();
       var host = document.getElementById('main');

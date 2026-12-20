@@ -264,7 +264,9 @@ try {
   const toChapter = async (page, ch) => {
     await page.goto(WEB + '/maslul/#/course/apollo');
     await page.locator(`a[data-ch="${ch}"]:visible`).first().click();      // a press on the map opens the chapter
-    if (!/\/open$/.test(new URL(page.url()).hash)) await page.goto(WEB + '/maslul/#/lesson/' + ch + '/open');   // the podcast and slides are chosen in its opening
+    if (!/\/open$/.test(new URL(page.url()).hash)) await page.goto(WEB + '/maslul/#/lesson/' + ch + '/open');
+    await page.locator('#toc').waitFor({ state: 'attached' });           // the podcast and slides are chosen at the foot of the contents of the course
+    if (!(await page.locator('#toc').isVisible())) await page.locator('.ptop [data-toc-toggle]').click();   // a drawer on a phone
     await mdRows(page, ch).waitFor();
   };
   for (const theme of ['night', 'day']) {
