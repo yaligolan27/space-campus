@@ -2814,9 +2814,9 @@ var App = (function () {
     /* practice only (decision of 2026-12-14), never called a grade here. Where the course checks an exam on the server
        (docs/practice-exams.md) the row says checked: 'server' and its result is the server's; otherwise it is what the browser synced */
     var ex = t.exams || [], srv = ex.filter(function (x) { return x.checked === 'server'; }).length;
-    var lead = !srv ? 'לתרגול בלבד, לא ציון רשמי בקורס. החניכים עונים במכשיר שלהם, בלי השגחה, והתוצאה נשמרת משם בלי בדיקה בשרת.'
-      : srv === ex.length ? 'לתרגול בלבד, לא ציון רשמי בקורס. התוצאות חושבו בשרת מהתשובות שנשלחו, אבל החניכים עונים במכשיר שלהם, בלי השגחה.'
-      : 'לתרגול בלבד, לא ציון רשמי בקורס. מבחן שמסומן "נבדק בשרת" חושב בשרת מהתשובות שנשלחו. האחרים נשמרו מהמכשיר בלי בדיקה. בכל מקרה החניכים עונים בלי השגחה.';
+    var lead = !srv ? 'לא ציון רשמי בקורס, והסגל נעזר בתוצאות בהערכה. החניכים עונים במכשיר שלהם, בלי השגחה, והתוצאה נשמרת משם בלי בדיקה בשרת.'
+      : srv === ex.length ? 'לא ציון רשמי בקורס, והסגל נעזר בתוצאות בהערכה. התוצאות חושבו בשרת מהתשובות שנשלחו, אבל החניכים עונים במכשיר שלהם, בלי השגחה.'
+      : 'לא ציון רשמי בקורס, והסגל נעזר בתוצאות בהערכה. מבחן שמסומן "נבדק בשרת" חושב בשרת מהתשובות שנשלחו. האחרים נשמרו מהמכשיר בלי בדיקה. בכל מקרה החניכים עונים בלי השגחה.';
     if (!(t.exams || []).length) return panel('מבחני תרגול', [h('div', { class: 'empty' }, 'עוד אין מבחני תרגול שנשמרו בחשבון.')], lead);
     return panel('מבחני תרגול', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת מבחני התרגול, נגללת לצדדים' }, h('table', { class: 'ex' }, [
       h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן תרגול'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
