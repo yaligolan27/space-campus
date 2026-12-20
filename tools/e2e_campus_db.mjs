@@ -12,6 +12,11 @@
         removing a learner; what the database refuses
      5. who was invited to a course: approved and enrolled on the first sign-in
      6. the learner again: the answer of the team under the form; the personal details, edited from the personal area
+     7. the commanders of the campus (supabase/migrations/20261220190000_campus_commanders.sql): appointed by email before
+        the first sign-in, "האנשים שלי", people added by email (also who has not signed in yet); the progress of a learner
+        goes from their device to the account through the real campus-sync.js, the commander and the course page show
+        its summary, a second device of the learner gets it back and adds to it, another account on the same browser
+        neither sees nor inherits it; what the database refuses; the end of an appointment
 
    Needs, all local (scripts/site-check.sh browser does it):
      - a fresh database with the migrations and the admin invite of yahli@example.com
@@ -19,7 +24,7 @@
    Run:  node tools/e2e_campus_db.mjs [--shots <dir>]
    Every name, phone and address in this file is made up. */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -78,7 +83,44 @@ async function fillRest(page) {
   });
 }
 
-const M = { learner: 'campus.learner@example.com', owner: 'campus.owner@example.com', fresh: 'campus.new@example.com', wait: 'campus.wait@example.com', ahead: 'campus.ahead@example.com', second: 'campus.second@example.com' };
+const M = { learner: 'campus.learner@example.com', owner: 'campus.owner@example.com', fresh: 'campus.new@example.com', wait: 'campus.wait@example.com', ahead: 'campus.ahead@example.com', second: 'campus.second@example.com',
+  cmd: 'campus.commander@example.com', tnew: 'campus.team.new@example.com' };
+
+/* the record of the digital campus on a device (maslul/app.js): the working copy, the copy the account keeps, its summary */
+const REC = 'etz7-state:solo', COPY = 'campus:dig:solo', SUMK = 'campus:dig:sum';
+const COURSE = JSON.parse(readFileSync(new URL('../dist/maslul/data/apollo.json', import.meta.url), 'utf8'));
+const LESSONS = COURSE.chapters.reduce((n, c) => n + c.lessons.length, 0), CH1 = COURSE.chapters[0].id;
+const [LS1, LS2, LS3] = COURSE.chapters[0].lessons.map((l) => l.id);
+/* runs in the page before its scripts: a record that was kept on this device before the account kept a copy of it
+   (no owner written on it), with two lessons done today */
+function seedRecord([key, topic, l1, l2]) {
+  try {
+    if (localStorage.getItem(key) || localStorage.getItem('campus-sync')) return;
+    const now = new Date(), t = now.toISOString(), day = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    localStorage.setItem(key, JSON.stringify({ v: 1, started: day, course: 'apollo', cur: {}, topic, topics: { [topic]: { lessons: { [l1]: { done: t }, [l2]: { done: t } }, lab: { tasks: [] }, sims: {}, test: null, proven: null } },
+      cards: {}, evidence: [], days: { [day]: 14 }, sims: [], prefs: {} }));
+  } catch (e) { /* about:blank */ }
+}
+/* what saving a lesson writes on a device: the record with the lesson done, and the same text in the account's copy */
+function learnLesson([key, copy, topic, lesson]) {
+  const s = JSON.parse(localStorage.getItem(key)), t = new Date().toISOString();
+  s.topics[topic].lessons[lesson] = { done: t }; s.saved = t;
+  localStorage.setItem(key, JSON.stringify(s)); localStorage.setItem(copy, JSON.stringify(s));
+}
+const lessonsDone = (page) => page.evaluate(([key, topic]) => { try { const s = JSON.parse(localStorage.getItem(key)); return Object.keys(s.topics[topic].lessons).filter((l) => s.topics[topic].lessons[l].done).sort(); } catch (e) { return null; } }, [REC, CH1]);
+const stored = (page, key) => page.evaluate((k) => localStorage.getItem(k), key);
+/* one round of campus-sync.js now (twice: a round that was already on its way may have read the storage earlier) */
+async function sync(page, down) {
+  await page.waitForFunction(() => !!window.CampusSync);
+  await page.evaluate(async (d) => { await window.CampusSync.flush(); await (d ? window.CampusSync.pull() : window.CampusSync.flush()); }, !!down);
+}
+/* the same browser, another account: the saved sign-in is replaced, and the page opens again */
+async function signInAs(page, s) {
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [TOKEN_KEY, JSON.stringify(s)]);
+  await page.reload();
+}
+/* the keys the account of somebody holds (campus.user_state), asked as that account */
+const keysOf = (s) => fetch(BE + '/rest/v1/user_state?select=key,updated_at&user_id=eq.' + s.user.id, { headers: { authorization: 'Bearer ' + s.access_token, 'accept-profile': 'campus' } }).then((r) => r.json()).then((a) => a.map((x) => x.key).sort());
 const browser = await chromium.launch();
 try {
   const S = {};
@@ -282,6 +324,178 @@ try {
   ok(await lp.locator('#mng').count() === 0 && /ניהול/.test(await text(lp, '#main')), 'a learner who types the address of the management gets an explanation, not the screens', await text(lp, '#main'));
   await fits(lp, 'learner, personal area');
   await L.context.close();
+
+  /* ============ 7. the commanders of the campus ============ */
+  console.log('7. the commanders of the campus: the appointment, the people, the progress they are shown');
+  const A2 = await open(browser, { name: 'admin', session: S.admin }), a2 = A2.page;
+  await a2.goto(WEB + '/maslul/#/manage/people');
+  await a2.waitForSelector('#mngCmds');
+  ok(/עוד לא מונו מפקדים/.test(await text(a2, '#mngCmds')), 'people: the card of the commanders of the campus, empty at first', await text(a2, '#mngCmds'));
+  await a2.fill('form[data-form="commander"] input[name="email"]', M.cmd);
+  await a2.click('form[data-form="commander"] button[type="submit"]');
+  await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
+  ok(/עוד בלי אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && /עוד לא נכנס\/ה לאתר/.test(await text(a2, '#mngCmds li[data-cmd]')), 'a commander may be appointed before signing in for the first time', await text(a2, '#mngCmds li[data-cmd]'));
+  ok((await text(a2, '#mngInvited')).includes(M.cmd) && /מפקד\/ת בקמפוס/.test(await text(a2, '#mngInvited')), 'the appointment that waits is listed among who was invited and has not signed in', await text(a2, '#mngInvited'));
+  S.cmd = await person(M.cmd, 'גל בדיקה', '0500000006');
+  const cm = await rpc(S.cmd, 'me');
+  ok(cm.profile.status === 'active' && cm.campus.commander === true && cm.campus.team === 0 && cm.is_admin === false && cm.campus.owner_of.length === 0, 'the first sign-in of the commander: approved (with approval on), a commander, nothing else', JSON.stringify(cm.campus));
+
+  const CM = await open(browser, { name: 'commander', session: S.cmd }), cp = CM.page;
+  await cp.goto(WEB + '/maslul/#/');
+  await cp.waitForSelector('#sideNav a[href="#/manage"]');
+  ok(/האנשים שלי/.test(await text(cp, '#sideNav a[href="#/manage"]')) && await cp.locator('#sideNav a[href="#/manage"] .badge').count() === 0, 'a commander: the row "האנשים שלי" in the navigation', await text(cp, '#sideNav a[href="#/manage"]'));
+  await cp.click('#sideNav a[href="#/manage"]');
+  await cp.waitForSelector('#mngTeam');
+  ok(await text(cp, '#mng h1') === 'האנשים שלי' && await cp.locator('.mng-tabs, a.mng-c, #mngAll, #mngCmds').count() === 0 && /עוד לא הוספת אנשים/.test(await text(cp, '#mngTeam')), 'a commander: only the list of their people; no courses, no accounts, no inbox', await text(cp, '#mng'));
+  await cp.fill('#mngTm', M.learner + '\n' + M.tnew + ', ' + M.cmd + '\nnot-an-address');
+  await cp.click('form[data-form="team"] button[type="submit"]');
+  await cp.waitForSelector('#mngTeam .mng-res');
+  const tres = await text(cp, '#mngTeam .mng-res');
+  ok(/1 צורפו לרשימה/.test(tres) && /1 הוזמנו ויצורפו בכניסה הראשונה/.test(tres) && /1 היא הכתובת של המפקד\/ת/.test(tres) && /1 לא תקינות/.test(tres), 'people by email: one joins at once, one is invited, the own address and what is not an address are told', tres);
+  ok(/תמר בדיקה/.test(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')) && /עוד אין התקדמות שמורה בחשבון/.test(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')) &&
+    /הוזמן\/ה, עוד לא נכנס\/ה/.test(await text(cp, '#mngTeam li[data-member="' + M.tnew + '"]')), 'the list: who learns (nothing kept in the account yet) and who was invited', await text(cp, '#mngTeam .mng-pl'));
+  ok(!(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')).includes('0500000099'), 'a commander is not shown a phone number');
+  ok((await rpc(S.cmd, 'me')).campus.team === 2, 'the account of the commander counts its people');
+  await fits(cp, 'commander, my people');
+
+  /* the learner's first device: a record from before the account kept a copy. The screens give it its owner and its
+     copy, and the real campus-sync.js carries the copy and the summary to the account */
+  const uidL = S.learner.user.id;
+  const D1 = await open(browser, { name: 'learner, first device', session: S.learner }), d1 = D1.page;
+  await D1.context.addInitScript(seedRecord, [REC, CH1, LS1, LS2]);
+  await d1.goto(WEB + '/maslul/#/me');
+  await d1.waitForSelector('#myAcct .me-kv');
+  ok(/המפקד\/ת שלי בקמפוס/.test(await text(d1, '#myCmd')) && /גל בדיקה/.test(await text(d1, '#myCmd')) && /לא תשובות ולא תוצאות/.test(await text(d1, '#myCmd')), 'the learner is told in the personal area who their commander is, and what the commander sees', await text(d1, '#myCmd'));
+  await sync(d1);
+  const rec1 = JSON.parse(await stored(d1, REC) || 'null') || {};
+  ok(rec1.acct === uidL && await stored(d1, COPY) === await stored(d1, REC), 'first device: the record gets its owner, and the account\'s copy is the same text', String(rec1.acct));
+  const kl = await keysOf(S.learner);
+  ok(kl.includes(COPY) && kl.includes(SUMK), 'first device: the copy and the summary reach the account', kl.join(' '));
+  const t1 = await rpc(S.cmd, 'my_team');
+  const sm = (t1.people.find((x) => x.email === M.learner) || {}).sum || {};
+  ok(sm.v === 1 && sm.c && sm.c.apollo && sm.c.apollo.l[0] === 2 && sm.c.apollo.l[1] === LESSONS && Array.isArray(sm.days) && sm.days.length === 1 && !('topics' in sm) && !('evidence' in sm), 'the summary in the account: counts and days only', JSON.stringify(sm));
+  ok(t1.people.every((x) => !('phone' in x) && !('org' in x)) && (t1.people.find((x) => x.email === M.tnew) || {}).state === 'invited', 'the list of the database carries no phone and no registration details');
+
+  await cp.reload();
+  await cp.waitForSelector('#mngTeam li[data-member="' + M.learner + '"] .tm-c');
+  const row = await text(cp, '#mngTeam li[data-member="' + M.learner + '"]');
+  ok(row.includes('2 מתוך ' + LESSONS + ' שיעורים') && /למידה אחרונה היום/.test(row) && /יום למידה אחד בשבוע האחרון/.test(row), 'the commander is shown the progress: lessons of the course, the last day of learning, the week', row);
+  await fits(cp, 'commander, progress');
+  await shot(cp, 'db-07-my-people');
+
+  /* the second device of the same learner: nothing on it, the same account */
+  const D2 = await open(browser, { name: 'learner, second device', session: S.learner, phone: true }), d2 = D2.page;
+  await d2.goto(WEB + '/maslul/#/me');
+  await d2.waitForSelector('#myAcct .me-kv');
+  await sync(d2, true);
+  await d2.waitForFunction(() => !document.querySelector('.my-none'));
+  ok(String(await lessonsDone(d2)) === String([LS1, LS2].sort()) && (JSON.parse(await stored(d2, REC) || 'null') || {}).acct === uidL, 'second device: the progress comes down from the account', String(await lessonsDone(d2)));
+  await fits(d2, 'learner, second device');
+  await d2.evaluate(learnLesson, [REC, COPY, CH1, LS3]);          /* a third lesson is learnt on the second device */
+  await d2.reload();
+  await d2.waitForSelector('#myAcct .me-kv');
+  await sync(d2);
+  await sync(d1, true);                                           /* the first device, still open, asks the account */
+  ok(String(await lessonsDone(d1)) === String([LS1, LS2].sort()) && await d1.locator('#myAcct .me-kv').count() === 1, 'first device: what arrives from the account does not move the open screen');
+  await d1.goto(WEB + '/maslul/#/');                               /* the next screen the learner opens reads it */
+  await d1.waitForSelector('#myCourses a.cc[data-course="apollo"]');
+  ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()) && await stored(d1, COPY) === await stored(d1, REC), 'first device: what was learnt on the second one joins its record on the next screen', String(await lessonsDone(d1)));
+  await d1.goto(WEB + '/maslul/#/me');
+  await d1.waitForSelector('#myAcct .me-kv');
+  ok(((await rpc(S.cmd, 'my_team')).people.find((x) => x.email === M.learner).sum.c.apollo || {}).l[0] === 3, 'the summary follows: three lessons');
+  await D2.context.close();
+
+  /* who is responsible for the course sees the same summary on the course page */
+  await a2.goto(WEB + '/maslul/#/manage/course/apollo');
+  await a2.waitForSelector('#mngLearners .mng-p');
+  const crow = norm(await a2.locator('#mngLearners .mng-p', { hasText: 'תמר בדיקה' }).innerText());
+  ok(crow.includes('3 מתוך ' + LESSONS + ' שיעורים') && /למידה אחרונה היום/.test(crow), 'the course page: the progress of each learner in this course', crow);
+  await shot(a2, 'db-07-course-progress');
+
+  /* another person signs in on the first device's browser */
+  await signInAs(d1, S.wait);
+  await d1.waitForSelector('#myAcct .me-kv');
+  ok(await d1.locator('.my-none').count() === 1 && await d1.locator('#myCmd').count() === 0, 'another account on the same browser: the previous learner\'s progress is not shown, from the first screen', await text(d1, '#main'));
+  await sync(d1);
+  ok(await stored(d1, COPY) === null && await stored(d1, SUMK) === null && await d1.locator('.my-none').count() === 1, 'another account: nothing of the previous learner is kept as theirs on the browser');
+  ok(!(await keysOf(S.wait)).some((k) => /^campus:dig:/.test(k)), 'another account: nothing of it reaches their account', (await keysOf(S.wait)).join(' '));
+  /* and the learner comes back to that browser */
+  await signInAs(d1, S.learner);
+  await d1.waitForSelector('#myAcct .me-kv');
+  await sync(d1, true);
+  await d1.waitForFunction(() => !document.querySelector('.my-none'));
+  ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()), 'the learner signs in again there: the progress is back from the account', String(await lessonsDone(d1)));
+  await D1.context.close();
+
+  /* an admin: the commanders among the accounts, the list of a commander, and a person added for them */
+  await a2.goto(WEB + '/maslul/#/manage/people');
+  await a2.reload();                                              /* the lists of the management are read when it opens */
+  await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
+  ok(/גל בדיקה/.test(await text(a2, '#mngCmds li[data-cmd]')) && /2 אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && !/עוד לא נכנס/.test(await text(a2, '#mngCmds li[data-cmd]')), 'people: the commander by name, with the number of their people', await text(a2, '#mngCmds li[data-cmd]'));
+  const accts = await a2.locator('#mngAll li[data-person]').evaluateAll((a) => a.map((x) => x.innerText.replace(/\s+/g, ' ')));
+  ok(accts.some((r) => /גל בדיקה/.test(r) && /מפקד\/ת בקמפוס · 2 אנשים/.test(r)) && accts.some((r) => /תמר בדיקה/.test(r) && /אצל המפקד\/ת גל בדיקה/.test(r)), 'people: the accounts say who is a commander, and whose commander they have', accts.join(' | ').slice(0, 400));
+  ok((await text(a2, '#mngInvited')).includes(M.tnew) && /אצל המפקד\/ת גל בדיקה/.test(await text(a2, '#mngInvited')), 'people: who a commander invited waits among the invited', await text(a2, '#mngInvited'));
+  await a2.click('#mngCmds li[data-cmd="' + M.cmd + '"] a.mng-go');
+  await a2.waitForSelector('#mngTeam');
+  ok(await hash(a2) === '#/manage/team/' + encodeURIComponent(M.cmd) && await text(a2, '.mng-ch h2') === 'האנשים של גל בדיקה' && await a2.locator('a.back[href="#/manage/people"]').count() === 1 &&
+    (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('3 מתוך ' + LESSONS + ' שיעורים'), 'an admin opens the list of a commander, with the same progress', await text(a2, '#mngTeam'));
+  await a2.fill('#mngTm', M.wait);
+  await a2.click('form[data-form="team"] button[type="submit"]');
+  await a2.waitForSelector('#mngTeam li[data-member="' + M.wait + '"]');
+  ok(/1 צורפו לרשימה/.test(await text(a2, '#mngTeam .mng-res')) && (await rpc(S.wait, 'me')).campus.commanders.some((c) => c.name === 'גל בדיקה'), 'an admin adds a person to the list of a commander, and that person is told', await text(a2, '#mngTeam .mng-res'));
+  await a2.click('a.back[href="#/manage/people"]');
+  await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
+  ok(/3 אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && /אצל המפקד\/ת גל בדיקה/.test(norm(await a2.locator('#mngAll li[data-person]', { hasText: 'דן ממתין' }).innerText())), 'back among the accounts, the numbers and the tags already count the person that was added', await text(a2, '#mngCmds li[data-cmd]'));
+  await a2.click('#mngCmds li[data-cmd="' + M.cmd + '"] a.mng-go');
+  await a2.waitForSelector('#mngTeam li[data-member="' + M.wait + '"]');
+  await sure(a2, '#mngTeam button[data-act="rm-team"][data-mail="' + M.wait + '"]');
+  await a2.waitForFunction((m) => !document.querySelector('#mngTeam li[data-member="' + m + '"]'), M.wait);
+  ok((await rpc(S.wait, 'me')).campus.commanders.length === 0 && (await rpc(S.wait, 'me')).profile.status === 'active', 'removed from the list after the second press; the account itself is not touched');
+  await fits(a2, 'admin, the list of a commander');
+  await shot(a2, 'db-07-admin-team');
+
+  /* who was invited by a commander: approved on the first sign-in, and on the list */
+  S.tnew = await person(M.tnew, 'שי בדיקה', '0500000007');
+  const tm = await rpc(S.tnew, 'me');
+  ok(tm.profile.status === 'active' && tm.campus.commanders.length === 1 && tm.campus.commanders[0].name === 'גל בדיקה' && tm.campus.commander === false, 'invited by a commander: the account is approved on the first sign-in, and knows its commander', JSON.stringify(tm.campus));
+  ok(Object.keys(tm.campus.commanders[0]).join() === 'name', 'a learner is told the name of the commander, and nothing else about them', JSON.stringify(tm.campus.commanders));
+
+  /* what the database refuses */
+  ok(await refused(rpc(S.learner, 'my_team')) && await refused(rpc(S.learner, 'my_team', { p_commander: M.cmd })) && await refused(rpc(S.learner, 'team_add', { p_emails: [M.second] })) &&
+    await refused(rpc(S.owner, 'my_team', { p_commander: M.cmd })) && await refused(rpc(S.owner, 'admin_set_commander', { p_email: M.second, p_on: true })), 'the database refuses a learner and a course owner the list of a commander and the appointment');
+  ok(await refused(rpc(S.cmd, 'manage_people')) && await refused(rpc(S.cmd, 'course_people', { p_course: 'apollo' })) && await refused(rpc(S.cmd, 'admin_set_commander', { p_email: M.second, p_on: true })) &&
+    await refused(rpc(S.cmd, 'my_team', { p_commander: M.owner })) && await refused(rpc(S.cmd, 'admin_inquiries', { p_status: null })), 'the database refuses a commander the accounts, the courses, the inbox and other lists');
+  ok(await refused(rpc(S.cmd, 'team_remove', { p_email: M.second })), 'removing who is not on the list is refused');
+
+  /* a commander on a phone; the commander removes one of their people */
+  const CP = await open(browser, { name: 'commander phone', session: S.cmd, phone: true }), cpp = CP.page;
+  await cpp.goto(WEB + '/maslul/#/manage');
+  await cpp.waitForSelector('#mngTeam li[data-member="' + M.tnew + '"]');
+  ok(await cpp.locator('.tabbar .tab[href="#/manage"]').count() === 1 && /האנשים שלי/.test(await text(cpp, '.tabbar .tab[href="#/manage"]')) && /שי בדיקה/.test(await text(cpp, '#mngTeam li[data-member="' + M.tnew + '"]')), 'a commander on a phone: the tab "האנשים שלי", and who signed in meanwhile is there by name', await text(cpp, '#mngTeam .mng-pl'));
+  await fits(cpp, 'commander, my people, 390');
+  await shot(cpp, 'db-07-my-people-phone');
+  await sure(cpp, '#mngTeam button[data-act="rm-team"][data-mail="' + M.tnew + '"]');
+  await cpp.waitForFunction((m) => !document.querySelector('#mngTeam li[data-member="' + m + '"]'), M.tnew);
+  ok((await rpc(S.tnew, 'me')).campus.commanders.length === 0, 'a commander removes a person from the list after the second press');
+  await CP.context.close();
+
+  /* the end of an appointment: the list goes with it, the account stays, and the screens of the commander close */
+  await a2.goto(WEB + '/maslul/#/manage/people');
+  await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
+  await sure(a2, '#mngCmds button[data-act="cmd-off"][data-mail="' + M.cmd + '"]');
+  await a2.waitForFunction(() => !document.querySelector('#mngCmds li[data-cmd]'));
+  const after = await rpc(S.cmd, 'me');
+  ok(after.campus.commander === false && after.profile.status === 'active' && (await rpc(S.learner, 'me')).campus.commanders.length === 0 && await refused(rpc(S.cmd, 'my_team')), 'the appointment is removed after the second press: the list is gone, the accounts stay', JSON.stringify(after.campus));
+  /* the browser of who was a commander still remembers the row for a few minutes: the screen behind it asks the database */
+  await cp.goto(WEB + '/maslul/#/manage');
+  await cp.reload();
+  await cp.waitForSelector('#mng .mng-msg');
+  ok(await cp.locator('#mngTeam').count() === 0 && /עוד לא מונית/.test(await text(cp, '#mng .mng-msg')), 'who is no longer a commander gets no list, and is told why', await text(cp, '#mng'));
+  await cp.goto(WEB + '/maslul/#/');
+  await cp.waitForSelector('#myCourses');
+  ok(await cp.locator('#sideNav a[href="#/manage"]').count() === 0, 'and the management row is gone from the navigation');
+  await CM.context.close();
+  await A2.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);
   console.log(e);
