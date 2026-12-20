@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""The Apollo digital course inside the Space Campus, in the campus's own template.
+"""A digital course of the Space Campus, in the campus's own template (any course: --course <id>, Apollo by default).
 
-Reads the Apollo course sources (courses/apollo/...) and writes campus packs in the "precise" flow, the same format as
+Every digital course is written the same way (docs/adding-a-course.md): courses/<id>/course.json with a "campus" block
+(the prefix of its pack ids, what the campus says about it, the look of its parts) and its chapters in
+courses/<id>/chapters/<slug>/, made with the chapter builder. Below, "apollo" and "ap" stand for <id> and its prefix.
+
+Reads the course sources (courses/<id>/...) and writes campus packs in the "precise" flow, the same format as
 hub/packs/space2 (the second course of the campus), so the campus app shows Apollo exactly like its other courses:
 
   <out>/packs/apollo/domain.json       the course: 4 parts, 13 chapters
@@ -28,7 +32,7 @@ Podcast and slides (made outside, for example in NotebookLM) are picked up from 
   slides/*.png | .jpg | .webp          the chapter slides, in name order  (or slides.pdf, opened as a file)
   podcast-L<k>.m4a | .mp3 | .wav       a podcast for lesson k only (the template's own "להאזין")
 
-Usage: python3 tools/build_hub_apollo.py [--out dist/hub]     (tools/build_web.sh runs it; standard library only)
+Usage: python3 tools/build_hub_apollo.py [--course apollo] [--out dist/hub]     (tools/build_web.sh runs it; standard library only)
 """
 import argparse
 import datetime
@@ -42,7 +46,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COURSE = ROOT / "courses" / "apollo"
+COURSE = ROOT / "courses" / "apollo"   # the course being built (main() sets it from --course)
+CID, PREFIX, SIMS = "apollo", "ap", "apollo-sims"   # its id, the prefix of its pack ids (ap01) and its simulations folder
 HUB = ROOT / "hub"
 ENGINE = ROOT / "engine"
 WARN = []
@@ -415,7 +420,7 @@ class Deep:
         self.sims.append(sid)
         self.add(hblock(
             f'<figure class="xsim" data-sim="{esc(sid)}"><div class="xsim-frame"><iframe loading="lazy" scrolling="no" '
-            f'title="סימולציה: {esc(title)}" src="apollo-sims/{esc(self.slug)}.html#{esc(sid)}"></iframe></div>'
+            f'title="סימולציה: {esc(title)}" src="{SIMS}/{esc(self.slug)}.html#{esc(sid)}"></iframe></div>'
             f'{f"<figcaption>{ihtml(cap.kids)}</figcaption>" if cap else ""}</figure>', fig=True))
 
 
@@ -632,9 +637,11 @@ def gloss_defs(slug):
 
 def build_pack(entry, built):
     n, slug = entry["n"], entry["slug"]
-    pid = f"ap{n:02d}"
+    pid = f"{PREFIX}{n:02d}"
     ch = COURSE / "chapters" / slug
     data = json.loads((ch / "chapter.json").read_text(encoding="utf-8"))
+    if data.get("meta", {}).get("id") != f"{CID}-{n:02d}":
+        warn(f"{slug}: meta.id is '{data.get('meta', {}).get('id')}', the campus expects '{CID}-{n:02d}' (docs/adding-a-course.md)")
     TERM_IDS.clear()
     TERM_IDS.update(g["id"] for g in data.get("glossary", []) if g.get("id"))
     GLOSS_DEFS.clear()
@@ -778,9 +785,9 @@ def build_pack(entry, built):
         src = ver.get("src")
         if not src or not (ch / src).is_file():
             continue
-        vid = {"id": f"v-{pid}-{t['id']}", "n": plain(v.get("title") or t["title"]), "file": f"../apollo/{slug}/{src}", "length": clock(media_seconds(ch / src))}
+        vid = {"id": f"v-{pid}-{t['id']}", "n": plain(v.get("title") or t["title"]), "file": f"../{CID}/{slug}/{src}", "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
-            vid["poster"] = f"../apollo/{slug}/{ver['poster']}"
+            vid["poster"] = f"../{CID}/{slug}/{ver['poster']}"
         videos.append(vid)
         video_of[t["id"]] = vid["id"]
     # the opening and the summary videos of the chapter (the first and last stage of a chapter in the new screens)
@@ -792,9 +799,9 @@ def build_pack(entry, built):
         if not src or not (ch / src).is_file():
             continue
         vid = {"id": f"v-{pid}-{name}", "n": plain(v.get("title") or ("סרטון הפתיחה של הפרק" if name == "open" else "סרטון הסיכום של הפרק")),
-               "file": f"../apollo/{slug}/{src}", "length": clock(media_seconds(ch / src))}
+               "file": f"../{CID}/{slug}/{src}", "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
-            vid["poster"] = f"../apollo/{slug}/{ver['poster']}"
+            vid["poster"] = f"../{CID}/{slug}/{ver['poster']}"
         stage_videos[name] = vid
 
     media = media_slot(pid, title, len(topics))
@@ -876,7 +883,7 @@ def build_pack(entry, built):
         L["practice"] = ids
         if form_a:
             L["test"] = {"pass": math.ceil(0.8 * len(form_a)), "forms": [form_a, form_b]}
-        L["deep"] = {"kind": "apollo", "palette": {}, "blocks": deep.blocks}
+        L["deep"] = {"kind": CID, "palette": {}, "blocks": deep.blocks}
         if tid in video_of:
             L["video"] = {"id": video_of[tid]}
         if (j + 1) in media["lessons"]:
@@ -927,14 +934,14 @@ def build_pack(entry, built):
 
     hours = max(1, round(entry.get("minutes", 120) / 60))
     pack = {
-        "id": pid, "domain": "apollo", "slug": slug, "n": title, "en": EN.get(n, ""), "num": n, "version": 1, "built": built, "flow": "precise",
-        "learner": {"role": "לומדים בקורס אפולו, בלי רקע קודם בלוויינות", "goal": "הבנה ויישום"},
+        "id": pid, "domain": CID, "slug": slug, "n": title, "en": entry.get("en") or (EN.get(n, "") if CID == "apollo" else ""), "num": n, "version": 1, "built": built, "flow": "precise",
+        "learner": {"role": CAMPUS.get("learner", {}).get("role", ""), "goal": CAMPUS.get("learner", {}).get("goal", "הבנה ויישום")},
         "finalCan": "; ".join(cans) + ".", "cans": cans, "why": plain(entry.get("guiding_question")), "hours": hours,
         "srcNote": "מקורות להעמקה, מתוך הפרק",
         "kc": kcs, "facts": {}, "sources": sources, "terms": terms, "sections": sections, "lessons": lessons, "cards": cards,
         "exercises": [], "problems": problems, "test": test, "explain": [], "sims": [], "videos": videos, "stageVideos": stage_videos,
         # key: which rows of campus.course_media belong to this pack (what an admin uploads on /admin/media.html)
-        "media": {"podcast": media["podcast"], "slides": media["slides"], "key": {"course": "apollo", "chapter": data["meta"]["id"]}},
+        "media": {"podcast": media["podcast"], "slides": media["slides"], "key": {"course": CID, "chapter": data["meta"]["id"]}},
     }
     stats = {"lessons": len(lessons), "sections": len(sections), "checks": sum(1 for s in sections if "check" in s), "sims": len(all_sims),
              "problems": len(problems), "test": len(test), "cards": len(cards), "videos": len(videos),
@@ -943,49 +950,48 @@ def build_pack(entry, built):
 
 
 # ---------------------------------------------------------------- the course (domain)
-PARTS = [
-    {"n": "מכניקה ומסלולים", "role": "למה לוויין נשאר למעלה, ואיך מתארים ובוחרים מסלול", "hue": "#7FB2F0",
-     "why": "כל מה שלוויין עושה מתחיל במסלול שלו: איפה הוא נמצא, מתי הוא עובר מעל נקודה, ומה מזיז אותו.",
-     "photo": "media/slides/s1-iss-over-earth.jpg", "credit": "תחנת החלל הבין־לאומית מעל קימור כדור הארץ, 2010 · NASA", "label": "מסלולים"},
-    {"n": "הלוויין בסביבתו", "role": "זמן, כיוון במרחב, והסביבה שהלוויין חי בה", "hue": "#F2B66D",
-     "why": "לוויין צריך לדעת מה השעה ולאן הוא מסתכל, ולשרוד קרינה, ריק וחום.",
-     "photo": "media/slides/sp0-sdo-x-flare.jpg", "credit": "התלקחות מסוג X, כפי שצילמה החללית SDO באור על-סגול קיצוני (29.3.2014) · NASA/SDO", "label": "סביבה"},
-    {"n": "חישה מרחוק ואותות", "role": "מה הלוויין רואה, מודד ומשדר", "hue": "#7FD6B0",
-     "why": "המטען הוא הסיבה שהלוויין שם: מצלמה, מכ\"ם, מקלט או משדר. כאן מבינים מה כל אחד מהם יכול לתת.",
-     "photo": "media/crop_iss040e073872.jpg", "credit": "קהיר וישראל בלילה, מתחנת החלל · NASA", "label": "חישה ואותות"},
-    {"n": "מהנתונים אל הקרקע", "role": "מהתמונה הגולמית ועד המסך של מי שביקש אותה", "hue": "#C3A6F2",
-     "why": "מידע שנשאר בלוויין לא שווה דבר. החלק הזה סוגר את השרשרת: עיבוד, דחיסה, הורדה לתחנת הקרקע והפצה.",
-     "photo": "media/crop_KSC-20250115-PH-FMX02_0001.jpg", "credit": "שיגור Falcon 9 בלילה, 2025 · NASA", "label": "קרקע"},
+# What the campus says about a course and the look of its parts come from the "campus" block of its course.json
+# (docs/adding-a-course.md); a part without its own look takes one of these.
+PART_LOOKS = [
+    {"hue": "#7FB2F0", "photo": "media/slides/s1-iss-over-earth.jpg", "credit": "תחנת החלל הבין־לאומית מעל קימור כדור הארץ, 2010 · NASA"},
+    {"hue": "#F2B66D", "photo": "media/slides/sp0-sdo-x-flare.jpg", "credit": "התלקחות מסוג X, כפי שצילמה החללית SDO באור על-סגול קיצוני (29.3.2014) · NASA/SDO"},
+    {"hue": "#7FD6B0", "photo": "media/crop_iss040e073872.jpg", "credit": "קהיר וישראל בלילה, מתחנת החלל · NASA"},
+    {"hue": "#C3A6F2", "photo": "media/crop_KSC-20250115-PH-FMX02_0001.jpg", "credit": "שיגור Falcon 9 בלילה, 2025 · NASA"},
 ]
+CAMPUS = {}   # the "campus" block of the course being built (main() sets it)
 
 
 def build_domain(course, packs_meta):
     by_slug = {e["slug"]: e for e in course["chapters"]}
-    branches, parts = [], []
+    branches, parts, labels = [], [], []
     for i, p in enumerate(course["parts"]):
-        P = PARTS[i % len(PARTS)]
         name = plain(p["title"]).split("·", 1)[-1].strip()
+        own = (CAMPUS.get("parts") or [])
+        P = {"n": name, "role": plain(p.get("sub")), "why": plain(p.get("sub")), "label": name, **PART_LOOKS[i % len(PART_LOOKS)], **(own[i] if i < len(own) else {})}
         tops = []
         for slug in p["chapters"]:
             e = by_slug[slug]
             m = packs_meta.get(slug)
             if not m:
                 continue
-            tops.append({"id": m["id"], "n": e["title"], "en": EN.get(e["n"], ""), "c": "core", "h": m["hours"],
+            tops.append({"id": m["id"], "n": e["title"], "en": e.get("en") or (EN.get(e["n"], "") if CID == "apollo" else ""), "c": "core", "h": m["hours"],
                          "what": plain(e.get("guiding_question")), "can": "; ".join(m["cans"]) + ".", "pre": [], "inPath": True, "site": f"פרק {e['n']}"})
         if not tops:
             continue
-        branches.append({"id": f"apb{i + 1}", "n": name or P["n"], "why": P["why"], "hue": P["hue"], "role": P["role"], "photo": P["photo"], "credit": P["credit"], "topics": tops})
+        branches.append({"id": f"{PREFIX}b{i + 1}", "n": name or P["n"], "why": P["why"], "hue": P["hue"], "role": P["role"], "photo": P["photo"], "credit": P["credit"], "topics": tops})
+        labels.append(P["label"])
         parts.append({"n": plain(p["title"]), "w": plain(p.get("sub")), "ids": [t["id"] for t in tops], "why": P["why"], "kind": "topics"})
+    C = CAMPUS
+    name = C.get("name") or course.get("name") or CID
     return {
-        "id": "apollo", "n": "אפולו · התהליך המבצעי", "name": "אפולו", "add": "התהליך המבצעי", "en": "Apollo · the operational process",
-        "basis": "הגרסה הדיגיטלית של קורס אפולו, בתבנית של הקמפוס. נבנית אוטומטית מחומרי הקורס (tools/build_hub_apollo.py).",
-        "learner": {"role": "לומדים בקורס אפולו, בלי רקע קודם בלוויינות", "goal": "הבנה ויישום",
-                    "final": "להסביר איך לוויין נשאר במסלול, מה הוא רואה ומודד משם, ואיך המידע שלו מגיע לקרקע, ולחשב את המספרים שמכריעים."},
-        "one": "לוויין נשאר במסלול כי הוא נופל כל הזמן ומחטיא את כדור הארץ. משם הוא מצלם, מודד ומשדר, והמידע עובר דרך תחנת הקרקע עד המסך. הקורס עובר על השרשרת הזו, פרק אחרי פרק.",
-        "unitOne": "פרק", "unitMany": "פרקים", "patchLabels": [P["label"] for P in PARTS][:len(branches)],
+        "id": CID, "n": C.get("n") or name, "name": name, "add": C.get("add") or course.get("add", ""), "en": C.get("en") or course.get("en", ""),
+        "basis": C.get("basis") or "נבנה אוטומטית מחומרי הקורס (tools/build_hub_apollo.py).",
+        "learner": {"role": (C.get("learner") or {}).get("role", ""), "goal": (C.get("learner") or {}).get("goal", "הבנה ויישום"),
+                    "final": (C.get("learner") or {}).get("final") or course.get("goal", "")},
+        "one": C.get("one") or course.get("goal", ""),
+        "unitOne": "פרק", "unitMany": "פרקים", "patchLabels": labels,
         "branches": branches, "side": [], "parts": parts,
-        "packs": {m["id"]: f"packs/apollo/{m['id']}.json" for m in packs_meta.values()},
+        "packs": {m["id"]: f"packs/{CID}/{m['id']}.json" for m in packs_meta.values()},
     }
 
 
@@ -1019,7 +1025,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
 
 
 def build_sims(out, course, sims_by_slug):
-    d = out / "apollo-sims"
+    d = out / SIMS
     d.mkdir(parents=True, exist_ok=True)
     css = "\n".join((ENGINE / f).read_text(encoding="utf-8") for f in ("tokens.css", "campus.css", "mobile.css") if (ENGINE / f).is_file()) + EMBED_CSS
     (d / "engine.css").write_text(css, encoding="utf-8")
@@ -1048,12 +1054,23 @@ def build_sims(out, course, sims_by_slug):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=str(ROOT / "dist" / "hub"), help="the built campus folder (default: dist/hub)")
+    ap.add_argument("--course", default="apollo", help="the course to build: courses/<id>/ (default: apollo)")
+    ap.add_argument("--courses", default=str(ROOT / "courses"), help="the folder of the courses (default: courses/)")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
     out = Path(args.out).resolve()
+    global COURSE, CID, PREFIX, SIMS
+    COURSE = Path(args.courses).resolve() / args.course
     course = json.loads((COURSE / "course.json").read_text(encoding="utf-8"))
+    CID = course.get("id") or args.course
+    CAMPUS.clear()
+    CAMPUS.update(course.get("campus") or {})
+    PREFIX = CAMPUS.get("prefix") or ""
+    if not re.fullmatch(r"[a-z]{2,3}", PREFIX):
+        raise SystemExit(f"{CID}: course.json needs campus.prefix, 2-3 small English letters, unique to the course (docs/adding-a-course.md)")
+    SIMS = f"{CID}-sims"
     built = datetime.date.today().isoformat()
-    (out / "packs" / "apollo").mkdir(parents=True, exist_ok=True)
+    (out / "packs" / CID).mkdir(parents=True, exist_ok=True)
     meta, sims_by_slug, total = {}, {}, 0
     for e in course["chapters"]:
         ch = COURSE / "chapters" / e["slug"]
@@ -1061,7 +1078,7 @@ def main():
             continue
         pack, sims, st, hours, cans = build_pack(e, built)
         text = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
-        (out / "packs" / "apollo" / f"{pack['id']}.json").write_text(text, encoding="utf-8")
+        (out / "packs" / CID / f"{pack['id']}.json").write_text(text, encoding="utf-8")
         total += len(text.encode("utf-8"))
         meta[e["slug"]] = {"id": pack["id"], "hours": hours, "cans": cans}
         sims_by_slug[e["slug"]] = sims
@@ -1071,11 +1088,11 @@ def main():
             nlm.write_text('{"items":{}}\n', encoding="utf-8")
         if not args.quiet:
             print(f"  {pack['id']} {e['slug']}: {len(text) // 1024} KB · " + " · ".join(f"{k} {v}" for k, v in st.items()))
-    (out / "packs" / "apollo" / "domain.json").write_text(json.dumps(build_domain(course, meta), ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "packs" / CID / "domain.json").write_text(json.dumps(build_domain(course, meta), ensure_ascii=False, indent=1), encoding="utf-8")
     build_sims(out, course, sims_by_slug)
     for w in sorted(set(WARN)):
         print("  ! " + w, file=sys.stderr)
-    print(f"apollo in the campus: {len(meta)} chapters, {total // 1024} KB of packs, {sum(len(v) for v in sims_by_slug.values())} simulations -> {out}")
+    print(f"{CID} in the campus: {len(meta)} chapters, {total // 1024} KB of packs, {sum(len(v) for v in sims_by_slug.values())} simulations -> {out}")
 
 
 if __name__ == "__main__":
