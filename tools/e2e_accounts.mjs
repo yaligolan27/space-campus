@@ -13,7 +13,7 @@
    Run:  node tools/e2e_accounts.mjs [--shots <dir>]
    Every name, phone and place in this file is made up. */
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -80,6 +80,17 @@ try {
   await pa.getByRole('heading', { name: 'השלמת הרשמה' }).waitFor();
   await pa.getByLabel('טלפון נייד').fill('0500000001');
   await pa.getByLabel('גוף').selectOption('מנהלת החלל');
+  /* who sees what is said before the details are saved, and it names everyone the database shows them to:
+     the owner of a digital course and a commander of the campus too (the same lines as the settings of the app) */
+  ok(/מנהלי הקמפוס/.test(await pa.locator('.f-check').first().innerText()) && /אחראי\/ת הקורס והמפקד\/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי/.test(await pa.locator('.f-check').first().innerText()),
+    'sign-up: the consent says that a course owner and a campus commander see the name, the email and the progress only');
+  {
+    const lines = await pa.locator('details.pnl li').allTextContents();
+    const own = lines.find(t => /^אחראי\/ת של קורס דיגיטלי/.test(t)) || '', cmd = lines.find(t => /^מפקד\/ת בקמפוס/.test(t)) || '';
+    const appJs = readFileSync(new URL('../maslul/app.js', import.meta.url), 'utf8');
+    ok(own && cmd && appJs.includes("'" + own + "'") && appJs.includes("'" + cmd + "'"),
+      'account page: "מה נשמר עליי" has the lines on the course owner and the campus commander, word for word as in the settings');
+  }
   for (const c of await pa.locator('.f-check input').all()) await c.check();
   await pa.getByRole('button', { name: 'להשלים הרשמה' }).click();
   await pa.getByRole('heading', { name: /שלום, יהלי/ }).waitFor();
