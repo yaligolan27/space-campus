@@ -1,0 +1,63 @@
+/* The visual effects of the site (with fx.js): what moves when the learner presses, answers and finishes.
+   Everything that moves stands under html.fx-on, which fx.js sets only when the system does not ask for less motion.
+   Only transform and opacity move, so nothing here changes the size of a screen or scrolls it sideways. */
+
+/* the layer the stars fly in: above the screens, never in the way of a press */
+#fx-layer{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;contain:strict}
+.fx-p{position:absolute;display:block;border-radius:2px;will-change:transform,opacity}
+.fx-rain{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* the sound switch */
+.fx-btn{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:var(--ink2)}
+.fx-btn:hover{background:var(--sf2)}
+.fx-snd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fx-nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15.5px;color:var(--ink2);background:none;border:0;width:100%;text-align:start;flex:none}
+.fx-nav:hover{background:var(--sf2)}
+.fx-nav:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
+.fx-nav.fx-snd>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+@media (min-width:761px) and (max-width:1100px){.fx-nav{justify-content:center;padding:0}.fx-nav.fx-snd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.fx-snd[aria-pressed="false"]{color:var(--mut)}
+.fx-btn.fx-end{margin-inline-start:auto}
+.fx-btn.only-m{display:none}
+@media (max-width:760px){
+  .fx-btn.only-m{display:grid}
+  .ptop .fx-btn{width:36px;margin-inline-start:-6px}
+}
+@media (max-width:359px){.cbar .fx-btn{display:none}}   /* a very narrow phone: the switch stays at the top of a lesson */
+
+/* a screen the learner moved to comes in softly */
+.fx-on #main.fx-enter{animation:fx-in .22s ease-out}
+@keyframes fx-in{from{opacity:0}to{opacity:1}}
+
+/* a press: the surface answers the finger */
+.fx-on .opt,.fx-on .tile,.fx-on .cc,.fx-on .tp,.fx-on .nav-i,.fx-on .fx-nav,.fx-on .tab{transition:transform .12s ease-out,border-color .12s,background-color .12s}
+.fx-on .opt:active:not([disabled]),.fx-on .tile:active,.fx-on .cc:active,.fx-on .tp:active{transform:scale(.985)}
+.fx-on .nav-i:active,.fx-on .tab:active{transform:scale(.96)}
+.fx-on #app:has(#main.fx-enter) .nav-i.on .ic,.fx-on #app:has(#main.fx-enter) .tab.on .ic{animation:fx-pop .32s cubic-bezier(.3,1.5,.5,1)}
+
+/* an answer: the right one lifts, a wrong one shakes its head, the feedback rises into place */
+.fx-on .opt.right,.fx-on .numin.right{animation:fx-right .42s cubic-bezier(.3,1.4,.5,1)}
+.fx-on .opt.wrong,.fx-on .numin.wrong{animation:fx-no .36s ease-in-out}
+.fx-on .fb{animation:fx-up .26s cubic-bezier(.2,.9,.3,1)}
+.fx-on .fb-i{animation:fx-pop .4s cubic-bezier(.3,1.6,.5,1) .05s backwards}
+@keyframes fx-right{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes fx-no{0%,100%{transform:translateX(0)}20%{transform:translateX(5px)}45%{transform:translateX(-5px)}70%{transform:translateX(3px)}88%{transform:translateX(-2px)}}
+@keyframes fx-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fx-pop{from{transform:scale(.4)}to{transform:scale(1)}}
+
+/* the steps of a lesson: the step that opened fills in */
+.fx-on .steps i.c{animation:fx-step .35s ease-out;transform-origin:right center}
+[dir="ltr"] .fx-on .steps i.c{transform-origin:left center}
+@keyframes fx-step{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
+
+/* something finished: the mark springs in, and the words follow it */
+.fx-on .done-s .done-ic,.fx-on .bq-r .done-ic{animation:fx-spring .6s cubic-bezier(.25,1.7,.45,1) backwards}
+.fx-on .done-s .done-ic.big-flame .ic{animation:fx-flame 1.6s ease-in-out .5s 2;transform-origin:50% 90%}
+.fx-on .done-s h1{animation:fx-up .35s ease-out .12s backwards}
+.fx-on .done-s p,.fx-on .done-s .week,.fx-on .done-s .done-a{animation:fx-up .35s ease-out .2s backwards}
+.fx-on .bq-r{animation:fx-up .3s ease-out}
+@keyframes fx-spring{from{transform:scale(.3) rotate(-12deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes fx-flame{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.06) rotate(3deg)}}
+
+/* the streak in the top bar: the flame breathes once when a screen opens */
+.fx-on #app:has(#main.fx-enter) .cbar .streak .ic,.fx-on .cbar .streak:hover .ic{animation:fx-flame 1.2s ease-in-out;transform-origin:50% 90%}

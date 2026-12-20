@@ -1,0 +1,279 @@
+/* The sounds and the small visual effects of the site: ONE layer for the campus, a course and the in-person system.
+   It stands beside the screens, not inside them: it listens to what the learner does (a press) and watches what the
+   screens draw (the feedback of an answer, the result of a topic, of an exam, of the daily practice), so a new screen
+   that uses the same pieces (.btn, .opt, feedback(), .done-s) gets its sounds and effects with no code of its own.
+   Nothing here draws a screen again, changes an address or keeps progress.
+
+   What plays:
+     a press on a button, a tab, a row of the navigation        a soft tick
+     choosing an answer                                          a tick; a right answer chimes and throws a few stars,
+                                                                 a wrong one sounds low and soft, "show me" stays neutral
+     a topic finished (its short quiz)                           a rising phrase and stars; not passed: two calm notes
+     a practice exam passed (a chapter finished)                 a fanfare and a rain of stars
+     the daily practice done (the streak)                        the flame: a sweep and a chime
+   Sounds are made here (Web Audio): no files, nothing to download, and nothing sounds before the first press.
+
+   The learner's choices:
+     sound      on / off, kept on this device (maslul:sound). The button is added to the side bar, to the top bar of a
+                phone and to the top of a lesson; any element with data-fx-sound switches it too (a settings screen).
+     motion     follows the system: with "reduce motion" there are no stars, no springs and no moving screens.
+   For other screens: window.CampusFx { play(name), burst(el), celebrate('done'|'big'|'streak'|'again', el),
+     sound(), setSound(on), motion(), control(cls) -> html of the switch }. The event campus:fx tells of a change. */
+(function () {
+  'use strict';
+  var W = window, D = document, R = D.documentElement, KEY = 'maslul:sound';
+  var ON = true;
+  try { ON = localStorage.getItem(KEY) !== '0'; } catch (e) { /* private mode */ }
+  function still() { return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function motion() { return !still(); }
+  function paintMotion() { R.classList.toggle('fx-on', motion()); }
+  paintMotion();
+  try { var mm = W.matchMedia('(prefers-reduced-motion: reduce)'); (mm.addEventListener ? mm.addEventListener.bind(mm, 'change') : mm.addListener.bind(mm))(paintMotion); } catch (e) { /* an old browser */ }
+
+  /* ---------- sound ---------- */
+  var AC = null, OUT = null, LOG = [];          /* LOG: the last sounds that played, for the site's tests */
+  function ctx() {
+    if (AC) return AC;
+    var K = W.AudioContext || W.webkitAudioContext; if (!K) return null;
+    try {
+      AC = new K();
+      var comp = AC.createDynamicsCompressor();
+      OUT = AC.createGain(); OUT.gain.value = 0.55;
+      OUT.connect(comp); comp.connect(AC.destination);
+    } catch (e) { AC = null; }
+    return AC;
+  }
+  /* one note: f Hz (to: glides there), at t seconds from now, d long, v loud, type of wave */
+  function note(f, t, d, v, type, to) {
+    var a = AC, o = a.createOscillator(), g = a.createGain(), s = a.currentTime + (t || 0) + 0.005;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, s);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, s + d);
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.exponentialRampToValueAtTime(v, s + Math.min(0.012, d / 4));
+    g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+    o.connect(g); g.connect(OUT);
+    o.start(s); o.stop(s + d + 0.03);
+  }
+  function bell(f, t, d, v) { note(f, t, d, v, 'triangle'); note(f * 2, t, d * 0.6, v * 0.28, 'sine'); }
+  var SOUNDS = {
+    tap: function () { note(660, 0, 0.055, 0.10, 'sine', 500); },
+    nav: function () { note(520, 0, 0.05, 0.07, 'sine', 430); },
+    pick: function () { note(587, 0, 0.06, 0.10, 'triangle', 540); },
+    on: function () { bell(659, 0, 0.12, 0.14); bell(880, 0.08, 0.2, 0.14); },
+    right: function () { bell(659.3, 0, 0.16, 0.20); bell(987.8, 0.09, 0.34, 0.22); },
+    wrong: function () { note(233, 0, 0.16, 0.16, 'sine', 220); note(185, 0.13, 0.26, 0.15, 'sine', 174); },
+    reveal: function () { note(440, 0, 0.22, 0.10, 'sine'); },
+    again: function () { bell(392, 0, 0.22, 0.14); bell(349.2, 0.16, 0.36, 0.13); },
+    done: function () { [523.3, 659.3, 784, 1046.5].forEach(function (f, k) { bell(f, k * 0.085, k === 3 ? 0.5 : 0.2, 0.18); }); },
+    big: function () {
+      [523.3, 659.3, 784, 1046.5, 1318.5].forEach(function (f, k) { bell(f, k * 0.09, 0.24, 0.17); });
+      [523.3, 784, 1046.5, 1568].forEach(function (f) { bell(f, 0.5, 0.95, 0.11); });
+      note(2093, 0.52, 0.7, 0.03, 'sine', 3136);
+    },
+    streak: function () { note(220, 0, 0.36, 0.09, 'triangle', 880); bell(880, 0.3, 0.2, 0.17); bell(1174.7, 0.4, 0.2, 0.17); bell(1568, 0.5, 0.55, 0.17); }
+  };
+  function play(name) {
+    if (!ON || !SOUNDS[name]) return;
+    var a = ctx(); if (!a) return;
+    try {
+      if (a.state === 'suspended') a.resume();
+      SOUNDS[name]();
+      LOG.push(name); if (LOG.length > 40) LOG.shift();
+    } catch (e) { /* a browser that refuses: silence */ }
+  }
+  function buzz(p) { if (motion() && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { /* not allowed */ } } }
+
+  /* ---------- the switch ---------- */
+  var SPK = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
+  function icon(on) {
+    return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SPK +
+      (on ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="m16 9.5 5 5M21 9.5l-5 5"/>') + '</svg>';
+  }
+  function label() { return ON ? 'צלילים: פועלים' : 'צלילים: כבויים'; }
+  function control(cls) {
+    return '<button type="button" class="' + (cls || 'fx-btn') + ' fx-snd" data-fx-sound aria-pressed="' + ON + '" aria-label="' + label() + '" title="' + label() + '">' + icon(ON) + '<span>' + label() + '</span></button>';
+  }
+  function paint() {
+    [].forEach.call(D.querySelectorAll('[data-fx-sound]'), function (b) {
+      b.setAttribute('aria-pressed', String(ON)); b.setAttribute('aria-label', label()); b.setAttribute('title', label());
+      if (b.classList.contains('fx-snd')) b.innerHTML = icon(ON) + '<span>' + label() + '</span>';
+    });
+  }
+  function setSound(on) {
+    ON = !!on;
+    try { localStorage.setItem(KEY, ON ? '1' : '0'); } catch (e) { /* private mode */ }
+    paint();
+    if (ON) play('on');
+    try { D.dispatchEvent(new CustomEvent('campus:fx', { detail: { sound: ON } })); } catch (e) { /* an old browser */ }
+  }
+  W.addEventListener('storage', function (e) { if (e.key === KEY) { ON = e.newValue !== '0'; paint(); } });
+  /* the switch joins the bars the screens draw: the side bar (above the account row), the top bar of a phone, a lesson */
+  function mount() {
+    var nav = D.getElementById('sideNav'), bars, k, b;
+    if (nav && !nav.querySelector('.fx-snd')) {
+      var rows = nav.querySelectorAll('a.nav-i'), last = rows[rows.length - 1];
+      if (last) last.insertAdjacentHTML('beforebegin', control('fx-nav'));   /* looks as a row, but is not one: the rows are the screens */
+    }
+    bars = D.querySelectorAll('.cbar');
+    for (k = 0; k < bars.length; k++) {
+      if (bars[k].querySelector('.fx-snd')) continue;
+      b = bars[k].querySelector('.streak, .av');
+      if (b) b.insertAdjacentHTML('beforebegin', control('fx-btn only-m'));
+    }
+    bars = D.querySelectorAll('.ptop');
+    for (k = 0; k < bars.length; k++) {           /* in the first row of the bar: before the glossary or the count, else at its end */
+      if (bars[k].querySelector('.fx-snd')) continue;
+      b = bars[k].querySelector(':scope > [data-gl-toggle], :scope > .left');
+      if (b) { b.insertAdjacentHTML('beforebegin', control('fx-btn')); continue; }
+      b = bars[k].querySelector(':scope > .grow');
+      if (b) b.insertAdjacentHTML('afterend', control('fx-btn'));
+      else (bars[k].querySelector(':scope > .ptop-t') || bars[k].firstElementChild || bars[k]).insertAdjacentHTML(bars[k].firstElementChild ? 'afterend' : 'beforeend', control('fx-btn fx-end'));
+    }
+  }
+
+  /* ---------- visual effects ---------- */
+  var COLORS = ['#FFC233', '#12A160', '#3D6BF2', '#9C86FF', '#FF7D5C', '#FFFFFF'];
+  function layer() {
+    var l = D.getElementById('fx-layer');
+    if (!l) { l = D.createElement('div'); l.id = 'fx-layer'; l.setAttribute('aria-hidden', 'true'); D.body.appendChild(l); }
+    return l;
+  }
+  function center(el) {
+    var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if (!r || (!r.width && !r.height)) return { x: W.innerWidth / 2, y: W.innerHeight * 0.4 };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  var STAR = 'polygon(50% 0,61% 36%,98% 36%,68% 58%,79% 94%,50% 72%,21% 94%,32% 58%,2% 36%,39% 36%)';
+  /* a few stars fly out of an element: a right answer */
+  function burst(el, n) {
+    if (!motion() || !el || !el.animate) return;
+    var c = center(el), l = layer(), k, p, a, d, s;
+    if (c.y < -40 || c.y > W.innerHeight + 40) return;
+    n = n || 9;
+    for (k = 0; k < n; k++) {
+      p = D.createElement('i'); p.className = 'fx-p';
+      a = (k / n) * Math.PI * 2 + Math.random() * 0.6; d = 34 + Math.random() * 44; s = 7 + Math.random() * 8;
+      p.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + s + 'px;height:' + s + 'px;background:' + COLORS[k % 3 === 0 ? 0 : k % 3 === 1 ? 1 : 5 - (k % 2) * 2] + ';clip-path:' + STAR;
+      l.appendChild(p);
+      p.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px),calc(-50% + ' + (Math.sin(a) * d - 10) + 'px)) scale(1) rotate(' + (Math.random() * 180 - 90) + 'deg)', opacity: 1, offset: 0.6 },
+        { transform: 'translate(calc(-50% + ' + Math.cos(a) * d * 1.15 + 'px),calc(-50% + ' + (Math.sin(a) * d * 1.15 + 8) + 'px)) scale(.4) rotate(' + (Math.random() * 260 - 130) + 'deg)', opacity: 0 }],
+        { duration: 620 + Math.random() * 200, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = (function (x) { return function () { x.remove(); }; })(p);
+    }
+  }
+  /* a rain of stars and paper over the whole screen: something was finished. big: from both sides and longer */
+  var RAIN = null;
+  function rain(from, big) {
+    if (!motion()) return;
+    if (RAIN) RAIN();
+    var cv = D.createElement('canvas'), g = cv.getContext && cv.getContext('2d'); if (!g) return;
+    var dpr = Math.min(W.devicePixelRatio || 1, 2), w = W.innerWidth, h = W.innerHeight, ps = [], raf = 0, t0 = 0, life = big ? 2600 : 1500, k, c = center(from);
+    cv.className = 'fx-rain'; cv.width = w * dpr; cv.height = h * dpr;
+    layer().appendChild(cv); g.scale(dpr, dpr);
+    function add(x, y, ang, spread, speed, n) {
+      for (var j = 0; j < n; j++) {
+        var a = ang + (Math.random() - 0.5) * spread, v = speed * (0.45 + Math.random() * 0.75);
+        ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 5 + Math.random() * 7, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.4, c: COLORS[(j + ps.length) % COLORS.length], star: j % 3 === 0, w: Math.random() * 6.3 });
+      }
+    }
+    if (big) { add(0, h * 0.72, -Math.PI / 3.2, 0.9, 19, 60); add(w, h * 0.72, -Math.PI + Math.PI / 3.2, 0.9, 19, 60); add(c.x, c.y, -Math.PI / 2, 6.3, 9, 30); }
+    else add(c.x, c.y, -Math.PI / 2, 2.6, 12, 46);
+    function star(s) {
+      g.beginPath();
+      for (k = 0; k < 10; k++) { var rr = k % 2 ? s * 0.45 : s, an = k * Math.PI / 5 - Math.PI / 2; g[k ? 'lineTo' : 'moveTo'](Math.cos(an) * rr, Math.sin(an) * rr); }
+      g.closePath(); g.fill();
+    }
+    function end() { cancelAnimationFrame(raf); cv.remove(); RAIN = null; }
+    function tick(ts) {
+      if (!t0) t0 = ts;
+      var el = ts - t0, fade = Math.max(0, Math.min(1, (life - el) / 500));
+      g.clearRect(0, 0, w, h);
+      ps.forEach(function (p) {
+        p.vy += 0.34; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx + Math.sin(p.w + el / 260) * 0.5; p.y += p.vy; p.r += p.vr;
+        g.save(); g.globalAlpha = fade; g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c;
+        if (p.star) star(p.s * 0.75); else g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66);
+        g.restore();
+      });
+      if (el < life) raf = requestAnimationFrame(tick); else end();
+    }
+    RAIN = end; raf = requestAnimationFrame(tick);
+  }
+  function celebrate(kind, el) {
+    if (kind === 'again') { play('again'); return; }
+    play(kind === 'big' ? 'big' : kind === 'streak' ? 'streak' : 'done');
+    buzz(kind === 'big' ? [18, 60, 18, 60, 40] : [14, 50, 26]);
+    if (kind === 'streak') { burst(el, 14); return; }
+    rain(el, kind === 'big');
+  }
+
+  /* ---------- what the learner does ---------- */
+  var touched = 0, answered = 0, open = 0, lastPress = null, entering = false;   /* open: answers given since the last result */
+  function mark() { touched = Date.now(); }
+  D.addEventListener('pointerdown', mark, true);
+  D.addEventListener('keydown', mark, true);
+  var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .glbtn, .seg button, .av, button, a.tile, a.cc, a.tp, a.part, a.stg-i, a.hook, [role="button"], summary';
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest(PRESS);
+    if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+    lastPress = b; mark();
+    if (b.hasAttribute('data-fx-sound')) { setSound(!ON); return; }
+    if (b.hasAttribute('data-fin')) { open = 0; setTimeout(function () { celebrate('done', b); }, 0); return; }
+    var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, a.tile, a.cc, a.tp, a.part, a.stg-i') ? 'nav' : 'tap';
+    /* an answer that is checked on the press sounds its result, not the press: the screens answer before this runs */
+    setTimeout(function () { if (Date.now() - answered > 120) play(name); }, 0);
+  }, true);
+  /* a move to another screen by the learner: the new screen comes in softly (a screen drawn again in the background does not) */
+  W.addEventListener('hashchange', function () { entering = Date.now() - touched < 1500; open = 0; });
+
+  /* ---------- what the screens draw ---------- */
+  var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+  function once(el) { if (!seen) return true; if (seen.has(el)) return false; seen.add(el); return true; }
+  function fresh(ms) { return Date.now() - touched < ms; }
+  function answer(fb) {
+    if (!once(fb) || !fresh(3000)) return;
+    answered = Date.now(); open++;
+    var ok = fb.classList.contains('ok'), shown = lastPress && lastPress.matches && lastPress.matches('[data-act="reveal"], [data-cka="reveal"], [data-rv="idk"]');
+    var scope = fb.closest('.ck, .player, main') || D, at = scope.querySelector('.opt.right, .numin.right') || fb.querySelector('.fb-i') || fb;
+    if (ok) { play('right'); buzz(12); burst(at); }
+    else if (shown) play('reveal');
+    else { play('wrong'); buzz([16, 40, 16]); }
+  }
+  function result(icn) {
+    if (!once(icn) || !open || icn.closest('.empty')) return;   /* a result follows answers; the same mark on a screen that only opened says nothing */
+    var topic = icn.closest('.bq-r'), end = icn.closest('.done-s'), ok = icn.classList.contains('ok'), kind = null;
+    if (topic) kind = ok ? 'done' : 'again';
+    else if (end && icn.classList.contains('big-flame')) kind = 'streak';
+    else if (end && icn.closest('.player')) kind = !ok ? 'again' : /עברת/.test((end.querySelector('h1') || {}).textContent || '') ? 'big' : 'done';
+    if (!kind) return;
+    open = 0;
+    /* the last answer of a quiz sounds first; the result follows it */
+    setTimeout(function () { celebrate(kind, icn); }, Date.now() - answered < 400 ? 520 : 60);
+  }
+  function scan(n) {
+    if (n.nodeType !== 1) return;
+    var k, l;
+    if (n.matches('.fb')) answer(n);
+    else if (n.matches('.done-ic')) result(n);
+    if (!n.firstElementChild) return;
+    l = n.querySelectorAll('.fb'); for (k = 0; k < l.length; k++) answer(l[k]);
+    l = n.querySelectorAll('.done-ic'); for (k = 0; k < l.length; k++) result(l[k]);
+  }
+  function watch() {
+    var app = D.getElementById('app'); if (!app || !W.MutationObserver) return;
+    new MutationObserver(function (list) {
+      var k, j, a;
+      for (k = 0; k < list.length; k++) { a = list[k].addedNodes; for (j = 0; j < a.length; j++) scan(a[j]); }
+      mount();
+      if (entering) {
+        entering = false;
+        var m = D.getElementById('main');
+        if (m && motion()) { m.classList.remove('fx-enter'); void m.offsetWidth; m.classList.add('fx-enter'); }
+      }
+    }).observe(app, { childList: true, subtree: true });
+    mount();
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', watch); else watch();
+
+  W.CampusFx = { play: play, burst: burst, celebrate: celebrate, sound: function () { return ON; }, setSound: setSound, motion: motion, control: control, log: LOG };
+})();
