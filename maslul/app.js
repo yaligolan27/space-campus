@@ -13,7 +13,7 @@
      #/me                     the personal area: the progress in every course, my details (edited here), my roles
      #/settings               the settings (the gear attached to the user button): display, account, help, privacy
      #/contact, #/request-course   a message to the campus team, and the request for a new course (a short questionnaire)
-     #/manage                 for admins and course owners: people and permissions, courses, inquiries (maslul/manage.js)
+     #/manage                 for admins, course owners and commanders: people and permissions, courses, a commander's people, inquiries (maslul/manage.js)
      #/in-person              the in-person courses, kept apart: each has its own system (schedule, attendance, practice)
    The in-person system of Apollo is "a campus of one course" in the same screens, under #/sys:
      #/sys                    its home: what is on now (the course calendar), today's attendance, the course's own daily
@@ -67,7 +67,8 @@
     return c.cat.status === 'live' && (!has(cz().h, c.cat.id) || runs(c));
   }
   function locked(c) { return !!c && has(cz().x, c.cat.id) && !has(cz().e, c.cat.id) && !runs(c); }
-  function manages() { var h = hint() || {}; return !!(h.a || h.o); }               /* the management screens (#/manage) */
+  function manages() { var h = hint() || {}; return !!(h.a || h.o || h.cm); }       /* the management screens (#/manage): an admin, who is responsible for a course, a commander */
+  function manageWord(long) { var h = hint() || {}; return h.a || h.o ? (long ? 'ניהול הקמפוס' : 'ניהול') : 'האנשים שלי'; }   /* the row's name: an account that is only a commander has its people there */
   function digCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(function (c) { return seen(c) && !locked(c); }); }
   function shownCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(seen); }   /* with the locked ones, for the list */
   function use(c) { if (c) { C = c; DIG.course = '#/course/' + c.id; } return C; }
@@ -189,7 +190,7 @@
   function roleWord() {
     var h = hint() || {};
     if (SP && SP.sys) return h.a ? 'מנהל/ת מערכת' : h.l ? 'סגל בכיר' : h.s ? 'מפקד/ת' : h.g ? 'מרצה' : h.t ? 'חניך/ה' : '';
-    return h.a ? 'מנהל/ת מערכת' : h.o ? 'אחראי/ת קורס' : 'לומד/ת';
+    return h.a ? 'מנהל/ת מערכת' : h.o ? 'אחראי/ת קורס' : h.cm ? 'מפקד/ת' : 'לומד/ת';
   }
   function gear(cls, on) {
     return '<a class="uset' + (cls ? ' ' + cls : '') + (on ? ' on" aria-current="page' : '') + '" href="' + setHref() + '" aria-label="הגדרות" title="הגדרות">' + ic('gear') + '</a>';
@@ -206,17 +207,172 @@
   function blank() { return { v: 1, started: dayKey(Date.now()), course: null, cur: {}, topic: null, topics: {}, cards: {}, evidence: [], days: {}, sims: [], prefs: {} }; }
   function state() { return SP.sys ? sysState() : digState(); }
   function change(fn) { return SP.sys ? sysChange(fn) : digChange(fn); }
-  function digState() {
-    var s = ls(STATE_KEY);
+  /* ---------- the campus record and the account [core] ----------
+     The record of this device stays where it was (etz7-state:solo). A copy of it is kept in campus:dig:solo, and
+     campus-sync.js carries every campus:* key to the account and back, so the progress in the digital courses follows the
+     learner between devices, and a second person who signs in on the same browser gets their own record, never the
+     previous one's. The two copies differ only when the account's copy arrived from another device (or another account):
+     then they meet here. Two copies of one learner are merged so that nothing learnt is lost on either side (digMerge);
+     a record that belongs to another account is left aside, and the account's own copy is taken as it is.
+     campus:dig:sum is the short summary of it that the commanders of the campus and those responsible for a course are
+     shown: lessons and chapters per course, the last day of learning, the streak. Counts and dates only. */
+  var DIG_KEY = 'campus:dig:solo', SUM_KEY = 'campus:dig:sum', DIG_MAX = 230000;
+  function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function rawSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function parseJ(v) { try { return JSON.parse(v); } catch (e) { return null; } }
+  var UID_C = { raw: null, uid: '' };
+  function syncUid() {                           /* whose progress this browser holds, as campus-sync.js wrote it down */
+    var r = rawGet('campus-sync');
+    if (r !== UID_C.raw) { UID_C.raw = r; UID_C.uid = String((parseJ(r) || {}).uid || ''); }
+    return UID_C.uid;
+  }
+  function digShape(s) {
     if (!s || !s.v) return blank();
     ['topics', 'cards', 'days', 'cur', 'prefs'].forEach(function (k) { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     if (!Array.isArray(s.evidence)) s.evidence = [];
     return s;
   }
+  function meNow() {                             /* the account signed in on this browser now; before it is known, whose progress the browser holds */
+    var A = window.CampusAuth, id = '';
+    try { id = (A && A.uid && A.uid()) || ''; } catch (e) { id = ''; }
+    return String(id || syncUid());
+  }
+  function digForeign(s) { var u = meNow(); return !!(s && s.acct && u && s.acct !== u); }
+  /* A record from before the account kept a copy carries no owner. It belongs to whoever this browser last synced as, and
+     that is written on it now, while the page loads: before campus-sync.js can move the browser to another account. */
+  (function () {
+    var u = syncUid(), p = rawGet(STATE_KEY), m = rawGet(DIG_KEY), a = u && p ? parseJ(p) : null, b;
+    if (a && a.v && !a.acct) {
+      a.acct = u; var str = JSON.stringify(a);
+      rawSet(STATE_KEY, str);
+      if (m === p) { if (str.length <= DIG_MAX) rawSet(DIG_KEY, str); m = null; }
+    }
+    b = u && m ? parseJ(m) : null;
+    if (b && b.v && !b.acct) { b.acct = u; rawSet(DIG_KEY, JSON.stringify(b)); }
+  })();
+  function canon(v) {                            /* one text for one content, whatever the order of the keys (the account stores them in its own order) */
+    if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  function betterTest(x, y) { return !x ? y : !y ? x : y.pass && !x.pass ? y : x; }     /* a passed check stays passed */
+  /* two copies of one learner's record: what was learnt on either device stays. The later copy gives the place and the
+     preferences; lessons, results, review questions, evidence and learning days are joined. The same pair gives the same
+     result on both devices, so they settle on one record. */
+  function digMerge(a, b) {
+    var sa = String(a.saved || ''), sb = String(b.saved || '');
+    var late = sa > sb ? a : sa < sb ? b : canon(a) >= canon(b) ? a : b, early = late === a ? b : a;
+    var out = JSON.parse(JSON.stringify(late));
+    Object.keys(early).forEach(function (k) { if (out[k] == null && early[k] != null) out[k] = JSON.parse(JSON.stringify(early[k])); });
+    if (early.started && (!out.started || early.started < out.started)) out.started = early.started;
+    Object.keys(early.topics || {}).forEach(function (cid) {
+      var te = early.topics[cid], to = out.topics[cid];
+      if (!te || typeof te !== 'object') return;
+      if (!to || typeof to !== 'object') { out.topics[cid] = JSON.parse(JSON.stringify(te)); return; }
+      to.lessons = to.lessons || {};
+      Object.keys(te.lessons || {}).forEach(function (lid) {
+        var re = te.lessons[lid], ro = to.lessons[lid];
+        if (!re || typeof re !== 'object') return;
+        if (!ro || typeof ro !== 'object') { to.lessons[lid] = JSON.parse(JSON.stringify(re)); return; }
+        if (re.done && (!ro.done || (typeof re.done === 'string' && typeof ro.done === 'string' && re.done < ro.done))) ro.done = re.done;
+        if (ro.done) { if (ro.mstep != null || re.mstep != null) ro.mstep = 0; }
+        else if ((+re.mstep || 0) > (+ro.mstep || 0)) ro.mstep = re.mstep;
+        if ((+re.mtries || 0) > (+ro.mtries || 0)) ro.mtries = re.mtries;
+        var pe = (re.parts && re.parts.pos) || {};
+        Object.keys(pe).forEach(function (w) {
+          ro.parts = ro.parts || {}; ro.parts.pos = ro.parts.pos || {};
+          if ((+pe[w] || 0) > (+ro.parts.pos[w] || 0)) ro.parts.pos[w] = pe[w];
+        });
+        var t = betterTest(ro.test, re.test); if (t) ro.test = t;
+      });
+      var x = betterTest(to.test, te.test); if (x) to.test = x;
+      if (te.proven && !to.proven) to.proven = te.proven;
+      var nv = betterTest(to.nova, te.nova); if (nv) to.nova = nv;
+    });
+    Object.keys(early.cards || {}).forEach(function (id) {
+      var ce = early.cards[id], co = out.cards[id];
+      if (ce && (!co || (+ce.last || 0) > (+co.last || 0))) out.cards[id] = ce;
+    });
+    var seen = {}, ev = [];
+    (out.evidence || []).concat(early.evidence || []).forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var k = canon(e); if (seen[k]) return; seen[k] = 1; ev.push([String(e.t || ''), k, e]);
+    });
+    ev.sort(function (p, q) { return p[0] < q[0] ? 1 : p[0] > q[0] ? -1 : p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0; });
+    out.evidence = ev.slice(0, 240).map(function (p) { return p[2]; });
+    Object.keys(early.days || {}).forEach(function (d) { if ((+early.days[d] || 0) > (+out.days[d] || 0)) out.days[d] = early.days[d]; });
+    if (Array.isArray(early.sims)) {
+      if (!Array.isArray(out.sims)) out.sims = [];
+      early.sims.forEach(function (x) { if (out.sims.indexOf(x) < 0) out.sims.push(x); });
+    }
+    return out;
+  }
+  var MEET = { p: null, m: null, out: null };
+  function digMeet(p, m) {                       /* the copy of the account differs from the record of this device */
+    if (MEET.p === p && MEET.m === m) return MEET.out == null ? null : digShape(parseJ(MEET.out));
+    var b = parseJ(m), a = parseJ(p), str = null;
+    if (b && b.v && !digForeign(b)) {            /* a copy that is still another account's (the browser has not moved yet) is left alone */
+      var mine = !!(a && a.v) && !digForeign(a), shaped = digShape(b), out = mine ? digMerge(digShape(a), shaped) : shaped;
+      var u = meNow(); if (u) out.acct = u;
+      var same = canon(out) === canon(b);
+      str = same ? m : JSON.stringify(out);
+      rawSet(STATE_KEY, str);
+      if (!same && str.length <= DIG_MAX) rawSet(DIG_KEY, str);
+    }
+    MEET = { p: p, m: m, out: str };
+    return str == null ? null : digShape(parseJ(str));
+  }
+  function digState() {
+    if (PEEK) return digShape(ls(STATE_KEY));
+    var p = rawGet(STATE_KEY), m = rawGet(DIG_KEY);
+    if (m != null && m !== p) { var x = digMeet(p, m); if (x) return x; }
+    var s = digShape(parseJ(p));
+    return digForeign(s) ? blank() : s;
+  }
   function digChange(fn) {                       /* read fresh, change, write: another tab may have written meanwhile */
-    var s = digState(); fn(s); s.saved = new Date().toISOString();
-    try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch (e) {}
+    var s = digState(), u = meNow(); fn(s); s.saved = new Date().toISOString();
+    if (PEEK) return s;
+    if (u) s.acct = u;
+    var str = JSON.stringify(s);
+    rawSet(STATE_KEY, str);
+    if (str.length <= DIG_MAX) rawSet(DIG_KEY, str);
+    digSum(s);
     return s;
+  }
+  /* when the screens open, and when the account's progress arrives: a record that was kept on this device before the
+     account kept a copy gets its copy (and its owner), so it reaches the account without waiting for the next lesson */
+  function digBind() {
+    if (PEEK) return;
+    var s = digState(), p = rawGet(STATE_KEY), a = parseJ(p), u = meNow(), m = rawGet(DIG_KEY);
+    if (a && a.v && !digForeign(a)) {
+      if (u && !a.acct) {                        /* nobody had synced on this browser when the page loaded: the record is this account's */
+        a.acct = u; var was = p; p = JSON.stringify(a); rawSet(STATE_KEY, p);
+        if (m === was) m = null;
+      }
+      if (m == null && p.length <= DIG_MAX) rawSet(DIG_KEY, p);
+    }
+    digSum(s);
+  }
+  /* what others are shown of this record (the commanders of the campus, who is responsible for a course): per course the
+     lessons done and the chapters completed with the day of the last one, the last learning days and the streak that ended
+     on the last of them. No answers, no results, no time. */
+  function digSum(s) {
+    if (PEEK || !CAT.length) return;
+    var days = Object.keys(learnDays(s)).sort(), last = days[days.length - 1] || null, c = {}, any = false;
+    CAT.forEach(function (e) {
+      var o = COURSES[e.id]; if (!o) return;
+      var done = 0, of = 0, pass = 0, at = '', started = false;
+      o.chapters.forEach(function (ch) {
+        var p = progress(s, ch), t = s.topics[ch.id] || {};
+        done += p.done; of += p.of; if (p.passed) pass++; if (p.started) started = true;
+        Object.keys(t.lessons || {}).forEach(function (lid) { var d = (t.lessons[lid] || {}).done; if (typeof d === 'string' && d > at) at = d; });
+        if (t.test && typeof t.test.at === 'string' && t.test.at > at) at = t.test.at;
+      });
+      if (done || pass || started) { c[e.id] = { l: [done, of], ch: [pass, o.chapters.length], at: at && isFinite(Date.parse(at)) ? dayKey(at) : null }; any = true; }
+    });
+    if (!any && !last) return;
+    var sum = { v: 1, c: c, day: last, streak: streakOn(s, last), days: days.slice(-14) }, cur = parseJ(rawGet(SUM_KEY));
+    if (!cur || canon(cur) !== canon(sum)) rawSet(SUM_KEY, JSON.stringify(sum));      /* the same content in the account's order of keys is left as it is */
   }
   function topicOf(s, id) { return s.topics[id] || (s.topics[id] = { lessons: {}, lab: { tasks: [] }, sims: {}, test: null, proven: null }); }
   function addMinutes(s, min) { if (min > 0) { var d = dayKey(Date.now()); s.days[d] = Math.round(((s.days[d] || 0) + min) * 10) / 10; } }
@@ -354,6 +510,12 @@
     while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
+  function streakOn(s, day) {                    /* the run of learning days that ends on that day (for the summary others are shown) */
+    if (!day) return 0;
+    var days = learnDays(s), n = 0, d = new Date(day + 'T12:00:00');
+    while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
   /* the streak of the in-person system: a day counts after the day's full practice session; Friday and Saturday never
      break it; a missed weekday uses a freeze (one to start, one more per 7 counted days, at most 2). As campus/review.js. */
   function rest(d) { return ((d + 4) % 7 + 7) % 7 >= 5; }
@@ -488,7 +650,7 @@
       g.push(['לימוד', [['#/', 'book', 'הקורסים שלי'],
         ['#/practice', 'flame', 'סטריק', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : ''],
         ['#/me', 'user', 'האזור האישי']]]);
-      if (manages()) g.push(['ניהול', [['#/manage', 'key', 'ניהול הקמפוס', '', inboxBadge()]]]);
+      if (manages()) g.push(['ניהול', [['#/manage', 'key', manageWord(true), '', inboxBadge()]]]);
       g.push(['פניות', [['#/contact', 'mail', 'יצירת קשר'], ['#/request-course', 'plus', 'בקשה לקורס חדש']]]);
     }
     var here = navHere(), best = null, top = 0;
@@ -532,7 +694,7 @@
   function tabbar(on, pr) {
     var hn = hint() || {}, cmd = SP.sys && hn.s && !hn.t;   /* the course staff: the commanders' system is their daily tool, in place of the practice */
     var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], cmd ? [SYS_LINKS.staff, 'users', 'מפקדים'] : [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
-      : [['#/', 'book', 'הקורסים שלי'], ['#/practice', 'flame', 'סטריק'], ['#/me', 'user', 'האזור האישי']].concat(manages() ? [['#/manage', 'key', 'ניהול']] : []);
+      : [['#/', 'book', 'הקורסים שלי'], ['#/practice', 'flame', 'סטריק'], ['#/me', 'user', 'האזור האישי']].concat(manages() ? [['#/manage', 'key', manageWord(false)]] : []);
     if (!SP.sys && (/^#\/course\//.test(on || '') || on === '#/in-person')) on = '#/';      /* a course is a part of "my courses" */
     return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + t.map(function (x) {
       var me = x[0] === on, badge = x[1] === 'key' ? inboxBadge() : x[1] === 'flame' && pr && pr.k === 'due'
@@ -4057,6 +4219,7 @@
     var rows = [], z = (m && m.campus) || {};
     if (m.is_admin) rows.push(['קמפוס חלל', 'מנהל/ת מערכת', 'sun']);
     (z.owner_of || []).forEach(function (id) { var o = COURSES[id]; rows.push([o ? o.n || o.name : id, 'אחראי/ת קורס', 'pri']); });
+    if (z.commander) rows.push(['קמפוס חלל', 'מפקד/ת' + (+z.team ? ' · ' + (+z.team === 1 ? 'אדם אחד' : +z.team + ' אנשים') : ''), 'teal']);
     (m.staff || []).forEach(function (r) { rows.push(['קורס פרונטלי · ' + r.cohort, STAFF_W[r.role] || r.role, 'sun']); });
     (m.enrollments || []).forEach(function (e) {
       var st = ENR[e.status] || [e.status, ''];
@@ -4064,6 +4227,12 @@
       rows.push(['קורס פרונטלי · ' + e.cohort, st[0], st[1]]);
     });
     return rows.length ? '<div class="me-in"><small>התפקידים שלי</small><ul>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><span class="chip ' + r[2] + '">' + esc(r[1]) + '</span></li>'; }).join('') + '</ul></div>' : '';
+  }
+  /* who is shown my progress (the user chose commanders in the campus, 2026-12-20): the learner is told who they are */
+  function myCommanders(m) {
+    var names = (((m && m.campus) || {}).commanders || []).map(function (c) { return String((c && c.name) || '').trim(); }).filter(Boolean);
+    return names.length ? '<div class="me-in" id="myCmd"><small>' + (names.length === 1 ? 'המפקד/ת שלי בקמפוס' : 'המפקדים שלי בקמפוס') + '</small><p class="my-cmd"><b>' + esc(names.join(', ')) + '</b></p>' +
+      '<p class="rv-dim">' + (names.length === 1 ? 'רואה' : 'רואים') + ' את ההתקדמות שלך בקורסים הדיגיטליים: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. לא תשובות ולא תוצאות.</p></div>' : '';
   }
   var MY_BASE = [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
     { key: 'phone', label: 'טלפון נייד', required: true, max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
@@ -4087,9 +4256,9 @@
     var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
     org.forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
-      '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' + myRoles(m) +
+      '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' + myRoles(m) + myCommanders(m) +
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + out + '</div>' +
-      '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס רואה רק את השם והמייל של מי שרשום לקורס שלו.</p>';
+      '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
   }
   function paintMy(note) {
     var n = document.getElementById('myAcct'); if (!n) return;
@@ -4132,7 +4301,7 @@
       '<section class="card me-card" id="me-week"><div class="card-h"><h2>השבוע שלי</h2></div><div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
         '<p class="rv-dim">' + esc(wk.say) + '.</p><a class="link" href="#/practice">לסטריק</a></section>' +
       '<section class="card me-card" id="me-det"><div class="card-h"><h2>הפרטים שלי</h2></div><div id="myAcct">' + myAcct() + '</div></section>' +
-      '<p class="me-foot">ההתקדמות בקורסים הדיגיטליים נשמרת כרגע בדפדפן הזה, ולכן במכשיר אחר היא מתחילה מחדש. הפרטים האישיים נשמרים בחשבון.</p>' +
+      '<p class="me-foot">ההתקדמות בקורסים הדיגיטליים והפרטים האישיים נשמרים בחשבון שלך, ולכן הם איתך בכל מכשיר שנכנסים ממנו.</p>' +
       '</div></div></main>' + tabbar('#/me', pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-my]'); if (!b || !b.hasAttribute('type')) return;
@@ -4152,8 +4321,9 @@
   var PRIVACY = [
     'פרטי ההרשמה: שם מלא, טלפון, שיוך וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
+    'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.',
     'בקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים גם תוצאות של מבחני התרגול, התקדמות ונוכחות.',
-    'ההתקדמות בקורסים הדיגיטליים נשמרת כרגע בדפדפן הזה. ההתקדמות במערכת של קורס פרונטלי נשמרת בחשבון ועוברת בין מכשירים.',
+    'ההתקדמות, בקורסים הדיגיטליים ובמערכת של קורס פרונטלי, נשמרת בחשבון ועוברת בין מכשירים.',
     'פנייה לצוות ובקשה לקורס חדש: רואים אותן מנהלי הקמפוס.',
     'אין במערכת מידע מסווג, ואסור להזין כזה.',
     'למחיקת החשבון והמידע שנשמר עליו כותבים לצוות, דרך "יצירת קשר".'];
@@ -4252,7 +4422,7 @@
 
   /* ---------- the management of the campus (#/manage/…) [core] ----------
      For an admin: people and permissions, the courses, the inquiries. For who is responsible for a course: the learners
-     of that course. The screens are maslul/manage.js, loaded only for who manages and drawn inside these screens; it routes
+     of that course. For a commander of the campus: their own people and the progress of each. The screens are maslul/manage.js, loaded only for who manages and drawn inside these screens; it routes
      its own tabs under #/manage (it listens to the address), so while it is open the router leaves it alone. Who may do
      what is decided by the database (docs/campus-roles.md); the account note only decides whether the row is shown. */
   var MNG = { root: null, p: null };
@@ -4285,7 +4455,7 @@
     if (mngOpen()) return;
     var s = state(), pr = practice(s);
     if (!manages()) {            /* the address without the role: say so, with the way back (the database would refuse anyway) */
-      APP.innerHTML = cbar('#/manage', s, pr) + '<main class="wrap narrow" id="main"><div class="empty"><span class="done-ic sun">' + ic('key') + '</span><h1>מסכי הניהול פתוחים למנהלי הקמפוס ולאחראי קורס</h1>' +
+      APP.innerHTML = cbar('#/manage', s, pr) + '<main class="wrap narrow" id="main"><div class="empty"><span class="done-ic sun">' + ic('key') + '</span><h1>מסכי הניהול פתוחים למנהלי הקמפוס, לאחראי קורס ולמפקדים</h1>' +
         '<p>אם קיבלת תפקיד כזה ועוד לא רואים אותו כאן, יציאה וכניסה מחדש לחשבון מרעננת את ההרשאות.</p><a class="btn pri" href="#/">לקורסים שלי</a></div></main>' + tabbar('', pr);
       return;
     }
@@ -4295,7 +4465,8 @@
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
       window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow,
-        courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; } });
+        courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; },
+        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, day: dayKey });
     }, function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
@@ -4398,7 +4569,7 @@
   }
   function start() {
     loadData().then(function (d) {
-      use(courseNow(digState())); go();
+      digBind(); use(courseNow(digState())); go();
       window.addEventListener('hashchange', go);
       document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('[data-theme-set],[data-theme-flip]'); if (!b) return;
@@ -4407,11 +4578,11 @@
       document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never
          reloaded under the hand; a lesson in the middle holds the record it opened with, so it alone starts again from it */
-      document.addEventListener('campus:restored', function () { if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
+      document.addEventListener('campus:restored', function () { digBind(); if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
       window.addEventListener('pageshow', function (e) { if (e.persisted && quiet()) route(); });
       window.addEventListener('storage', function (e) {
         if (e.key === 'campus:theme' && e.newValue) setTheme(e.newValue);
-        else if ((e.key === STATE_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
+        else if ((e.key === STATE_KEY || e.key === DIG_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
       });
     }).catch(function (e) { console.error(e && e.stack);
       APP.innerHTML = '<main class="wrap"><div class="empty"><h1>הקמפוס לא נטען</h1><p>כדאי לרענן את העמוד בעוד רגע.</p><a class="btn pri" href="">לרענן</a></div></main>';

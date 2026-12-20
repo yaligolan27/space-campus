@@ -204,6 +204,7 @@
           t: mine.some(function (e) { return e.status === 'approved'; }),
           k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
           o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
+          cm: !!(cz && cz.commander),                                  /* a commander of the campus: "האנשים שלי" in the management screens */
           ib: (cz && m.is_admin && +cz.inbox) || 0,                    /* an admin: inquiries and accounts that wait */
           cz: cz ? { o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] } : null,   /* course ids only */
           at: Date.now()
@@ -216,6 +217,9 @@
     return meP;
   }
   function hint() { if (!lsGet(TOKEN_KEY)) return null; try { return JSON.parse(lsGet(HINT_KEY) || 'null'); } catch (e) { return null; } }
+  /* Whose sign-in this browser holds, read from the saved session without waiting for it (empty when signed out). The new
+     screens use it to tell a learner's own progress from one that another account left on a shared browser. */
+  function uid() { try { var t = JSON.parse(lsGet(TOKEN_KEY) || 'null'); return String((t && t.user && t.user.id) || ''); } catch (e) { return ''; } }
 
   /* Is Google sign-in switched on in the campus project? (a public setting) */
   function googleReady() {
@@ -291,7 +295,7 @@
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
     wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, door: door,
-    rpc: rpc, table: table, me: me, hint: hint, googleReady: googleReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON
+    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON
   };
 
   /* ---------- the account button and its menu ----------
@@ -353,7 +357,7 @@
       rows.push([m + 'sys/admin' + (h.a ? '' : '/course'), 'chart', h.a ? 'לוח בקרה' : 'סטטיסטיקת הקורס']);
       groups.push({ t: 'ניהול הקורס', rows: rows });
     }
-    if (h && (h.a || h.o)) groups.push({ t: 'ניהול הקמפוס', rows: [[m + 'manage', 'key', h.a ? 'אנשים, קורסים ופניות' : 'הקורסים שבאחריותי']] });
+    if (h && (h.a || h.o || h.cm)) groups.push({ t: 'ניהול הקמפוס', rows: [[m + 'manage', 'key', h.a ? 'אנשים, קורסים ופניות' : h.o ? 'הקורסים שבאחריותי' : 'האנשים שלי']] });
     var learn = [[ROOT + 'maslul/', 'book', 'הקמפוס']];
     if (h && (h.c || h.t || h.s || h.a)) learn.push([m + 'sys', 'book', 'מערכת אפולו']);
     if (h && (h.c || h.t || h.s)) learn.push([m + 'sys/schedule', 'cal', 'לוח הזמנים']);

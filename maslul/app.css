@@ -1863,6 +1863,16 @@ a.mng-c:hover{border-color:var(--pri)}
 .mng-form{gap:12px}
 .mng-inq .mng-form{border:2px solid var(--line2)}
 .mng-ans{border-top:1px solid var(--line);padding-top:12px;gap:12px}
+/* the people of a commander: under each name, the progress per course and the last learning days */
+.mng-go{min-height:44px;display:inline-flex;align-items:center;padding:0 6px;font-size:13.5px}
+.tm-b{flex:1 1 100%;padding-inline-start:48px;display:flex;flex-direction:column;gap:6px}
+.tm-cs{display:flex;flex-direction:column;gap:6px}
+.tm-c{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(70px,1fr) auto;align-items:center;gap:4px 12px;font-size:13.5px}
+.tm-n{font-weight:700;overflow-wrap:anywhere}
+.tm-c .meter{margin-top:0}
+.tm-v{color:var(--ink2);font-size:13px;white-space:nowrap}
+.mng-p small.tm-act{font-size:13px;color:var(--ink2)}
+.my-cmd{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}
 @media (max-width:760px){
   a.mng-c{flex-wrap:wrap}
   .mng-nums{order:3;width:100%;justify-content:flex-start;gap:22px}
@@ -1872,6 +1882,10 @@ a.mng-c:hover{border-color:var(--pri)}
   .mng-kv dt{font-size:12.5px;margin-top:6px}
   .mng-cols .col-side{max-width:none}
   .seg.mng-f{align-self:stretch;min-width:0}
+  .tm-b{padding-inline-start:0}
+  .tm-c{grid-template-columns:minmax(0,1fr);gap:2px}
+  .tm-c .meter{order:3;margin-top:3px}
+  .tm-v{white-space:normal}
 }
 
 /* Riki's circle on the screens of the campus: above the tab bar of a phone, and the end of a page clears it */

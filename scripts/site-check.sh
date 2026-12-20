@@ -124,6 +124,10 @@ browser() {
   node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
   tail -1 "$logs/campus.log"
 
+  step "ההתקדמות בקורסים הדיגיטליים והחשבון: שני מכשירים של לומד אחד, חשבון אחר באותו דפדפן, התקציר שמפקד רואה"
+  node tools/e2e_record.mjs > "$logs/record.log" 2>&1 || { cat "$logs/record.log"; exit 1; }
+  tail -1 "$logs/record.log"
+
   step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
   node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
   tail -1 "$logs/crawl.log"
@@ -145,7 +149,7 @@ browser() {
   node tools/e2e_accounts.mjs --shots "$logs/accounts" > "$logs/accounts.log" 2>&1 || { cat "$logs/accounts.log"; exit 1; }
   tail -1 "$logs/accounts.log"
 
-  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס ועריכת הפרטים"
+  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס, עריכת הפרטים, מפקדים וההתקדמות שעוברת בין מכשירים"
   fresh_db
   node tools/e2e_campus_db.mjs --shots "$logs/campus-db" > "$logs/campus-db.log" 2>&1 || { cat "$logs/campus-db.log"; exit 1; }
   tail -1 "$logs/campus-db.log"
