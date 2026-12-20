@@ -4,8 +4,13 @@
 The home, the course path and the daily practice need the shape of a course and its review questions, not its full text.
 The campus packs hold all of it (13 packs, about 7 MB), so this reads them once at build time and writes:
 
-  <out>/data/apollo.json        parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline)
-  <out>/data/apollo-cards.json  the review questions of every chapter, for the daily practice of the campus
+  <out>/data/catalog.json       the digital courses of the campus, in order (courses/courses.json: kind "digital";
+                                status "live" for everybody, "draft" for admins only, "hidden" not built)
+  <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline), for every course
+  <out>/data/<course>-cards.json  the review questions of every chapter, for the daily practice of the campus (one
+                                practice for all the digital courses)
+
+Adding a course: docs/adding-a-course.md. Nothing here names a course but Apollo's in-person system below.
 
 A lesson itself is read from its pack (hub/packs/apollo/apNN.json) when it is opened.
 
@@ -198,19 +203,69 @@ def dashboard() -> str:
     return head + "".join((src / f).read_text(encoding="utf-8") + "\n" for f in ("config.js", "demo.js", "admin.js"))
 
 
+STATUS = ("live", "draft")          # built into the campus; "hidden" (or no status) is not
+
+
+def digital_courses(courses_dir: Path) -> list:
+    """The digital courses to build, in the order of courses/courses.json, after checking what the campus relies on:
+    a course.json, a unique id and a unique prefix of its chapter ids (ap01, ...), since one record and one daily practice
+    hold the chapters of every course."""
+    reg = json.loads((courses_dir / "courses.json").read_text(encoding="utf-8"))["courses"]
+    out, seen = [], {}
+    for c in reg:
+        if c.get("kind") != "digital" or c.get("status") not in STATUS:
+            continue
+        cj = courses_dir / c["id"] / "course.json"
+        if not re.fullmatch(r"[a-z][a-z0-9]*", c["id"]):
+            raise SystemExit(f"courses.json: course id '{c['id']}' must be small English letters and digits")
+        if not cj.is_file():
+            raise SystemExit(f"courses.json: course '{c['id']}' is {c['status']} but courses/{c['id']}/course.json is missing")
+        pre = (json.loads(cj.read_text(encoding="utf-8")).get("campus") or {}).get("prefix") or ""
+        if not re.fullmatch(r"[a-z]{2,3}", pre):
+            raise SystemExit(f"courses/{c['id']}/course.json: campus.prefix must be 2-3 small English letters")
+        if pre in seen:
+            raise SystemExit(f"courses: '{c['id']}' and '{seen[pre]}' share the chapter prefix '{pre}'")
+        seen[pre] = c["id"]
+        out.append(dict(c, prefix=pre))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--packs", default="dist/hub/packs")
     ap.add_argument("--site", default="dist")
     ap.add_argument("--out", default="dist/maslul")
+    ap.add_argument("--courses", default=str(Path(__file__).resolve().parent.parent / "courses"), help="the folder of courses.json")
+    ap.add_argument("--list-courses", action="store_true", help="print the ids of the digital courses to build, one per line")
+    ap.add_argument("--only-campus", action="store_true", help="write the campus data only (no in-person system files)")
     a = ap.parse_args()
+    regs = digital_courses(Path(a.courses))
+    if a.list_courses:
+        print("\n".join(c["id"] for c in regs))
+        return
     out = Path(a.out) / "data"
     out.mkdir(parents=True, exist_ok=True)
-    c, cards = course(Path(a.packs), "apollo")
-    (out / "apollo.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (out / "apollo-cards.json").write_text(json.dumps({"course": "apollo", "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    n = sum(len(ch["lessons"]) for ch in c["chapters"])
-    print(f"maslul: apollo, {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
+    catalog = []
+    for reg in regs:
+        cid = reg["id"]
+        if not (Path(a.packs) / cid / "domain.json").is_file():
+            raise SystemExit(f"maslul: no packs for course '{cid}' in {a.packs} (tools/build_hub_apollo.py --course {cid})")
+        c, cards = course(Path(a.packs), cid)
+        if not c["chapters"]:
+            print(f"maslul: {cid} has no built chapter yet, left out of the campus until it has one")
+            continue
+        c["status"] = reg["status"]
+        (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        n = sum(len(ch["lessons"]) for ch in c["chapters"])
+        catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
+                        "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
+                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards)})
+        print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
+    (out / "catalog.json").write_text(json.dumps({"courses": catalog}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if a.only_campus or not any(c["id"] == "apollo" for c in regs):
+        return
+    # [Apollo adaptation] the in-person system of Apollo (#/sys)
     idx, per = review(Path(a.site), "apollo")
     (out / "apollo-review").mkdir(exist_ok=True)
     (out / "apollo-review.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
