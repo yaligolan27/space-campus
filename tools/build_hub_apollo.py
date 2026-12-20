@@ -384,6 +384,10 @@ class Deep:
                     self.add(aside("הבדל מספר הקורס", k, "book"))
                 elif "honest" in c:
                     self.add(aside("פישטנו", k))
+                elif "eng" in c:          # the engineer's view of an idea; the box opens with its own title
+                    b = aside("מבט הנדסי", k, "note")
+                    b["html"] = b["html"].replace("<b>מבט הנדסי: ", "<b>", 1)
+                    self.add(b)
                 else:
                     self.add(aside("שימו לב", k, "note"))
             elif t == "div" and c & {"recap", "recall"}:
@@ -397,9 +401,7 @@ class Deep:
                 self.add(hblock(f'<div class="xeq" dir="ltr">{math_html(k)}</div>'))
             elif t == "details":
                 self.add(hblock(details_html(k)))
-            elif t in ("ul", "ol"):
-                if "sources" in c:
-                    continue
+            elif t in ("ul", "ol"):     # also the sources list of the summary, under its heading "מקורות להעמקה"
                 self.add(hblock(list_html(k)))
             elif t == "table":
                 self.add(hblock(table_html(k)))
@@ -516,6 +518,20 @@ def mp3_seconds(f, size):
                 return struct.unpack(">I", d[x + 8:x + 12])[0] * per_frame / hz
             return (size - start - i) * 8 / (kbps * 1000)
     return 0
+
+
+def media_url(ch, rel, cid, slug):
+    """Address of a media file of a chapter, from the screens of the campus. A file that is a link to a file of another chapter
+    (a course that reuses a video of another course) plays from the original: tools/build.py does not copy it."""
+    f = ch / rel
+    if f.is_symlink():
+        try:
+            parts = f.resolve().relative_to(ROOT / "courses").parts
+        except ValueError:
+            parts = ()
+        if len(parts) >= 4 and parts[1] == "chapters":
+            return "../" + "/".join((parts[0],) + parts[2:])
+    return f"../{cid}/{slug}/{rel}"
 
 
 def media_seconds(path):
@@ -785,9 +801,9 @@ def build_pack(entry, built):
         src = ver.get("src")
         if not src or not (ch / src).is_file():
             continue
-        vid = {"id": f"v-{pid}-{t['id']}", "n": plain(v.get("title") or t["title"]), "file": f"../{CID}/{slug}/{src}", "length": clock(media_seconds(ch / src))}
+        vid = {"id": f"v-{pid}-{t['id']}", "n": plain(v.get("title") or t["title"]), "file": media_url(ch, src, CID, slug), "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
-            vid["poster"] = f"../{CID}/{slug}/{ver['poster']}"
+            vid["poster"] = media_url(ch, ver["poster"], CID, slug)
         videos.append(vid)
         video_of[t["id"]] = vid["id"]
     # the opening and the summary videos of the chapter (the first and last stage of a chapter in the new screens)
@@ -799,9 +815,9 @@ def build_pack(entry, built):
         if not src or not (ch / src).is_file():
             continue
         vid = {"id": f"v-{pid}-{name}", "n": plain(v.get("title") or ("סרטון הפתיחה של הפרק" if name == "open" else "סרטון הסיכום של הפרק")),
-               "file": f"../{CID}/{slug}/{src}", "length": clock(media_seconds(ch / src))}
+               "file": media_url(ch, src, CID, slug), "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
-            vid["poster"] = f"../{CID}/{slug}/{ver['poster']}"
+            vid["poster"] = media_url(ch, ver["poster"], CID, slug)
         stage_videos[name] = vid
 
     media = media_slot(pid, title, len(topics))

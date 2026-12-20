@@ -73,9 +73,12 @@ insert into auth.users (id, email, raw_user_meta_data) values
 -- מפתח התשובות
 -- ===============================================================
 select t.ok((select count(*) from campus_keys.items where course_id = 'apollo' and retired_at is null) = 1158
-            and (select count(*) from campus_keys.items where pool = 'quiz' and retired_at is null) = 518
-            and (select count(*) from campus_keys.items where pool = 'exam' and retired_at is null) = 640,
-            'מפתח התשובות נטען: 1,158 שאלות, 518 במבחני התרגול של הנושאים ו-640 במאגרי המבחנים');
+            and (select count(*) from campus_keys.items where course_id = 'apollo' and pool = 'quiz' and retired_at is null) = 518
+            and (select count(*) from campus_keys.items where course_id = 'apollo' and pool = 'exam' and retired_at is null) = 640,
+            'מפתח התשובות של אפולו נטען: 1,158 שאלות, 518 במבחני התרגול של הנושאים ו-640 במאגרי המבחנים');
+-- המפתח מחזיק את השאלות של כל הקורסים הדיגיטליים בקמפוס. המספרים למעלה הם של אפולו; את הסך הכול סופרים כאן פעם אחת,
+-- כדי שהבדיקות למטה ("כל השאר לא נוגעים") לא יישברו כשקורס אחר מקבל פרק.
+insert into t.s values ('total', to_jsonb((select count(*) from campus_keys.items where retired_at is null)));
 select t.ok((select count(*) from campus.course_assessments ca where ca.kind = 'topic_quiz' and ca.course_id = 'apollo'
               and ca.items = (select count(*) from campus_keys.items it where it.assessment_id = ca.assessment_id and it.retired_at is null))
             = (select count(*) from campus.course_assessments where kind = 'topic_quiz' and course_id = 'apollo' and items is not null),
@@ -374,19 +377,19 @@ insert into t.s select 'c1key', jsonb_build_object('id', v -> 'items' -> 0 ->> '
   from t.s where k = 'c1';
 -- טוענים שוב את אותו מפתח, עם שאלה אחת שהמפתח שלה השתנה (האפשרות הנכונה זזה, או המספר)
 select t.ok(campus_private.items_apply(t.payload((select v ->> 'id' from t.s where k = 'c1key'), 'changed01'))
-            @> '{"added": 1, "retired": 1, "current": 1158}',
+            @> jsonb_build_object('added', 1, 'retired', 1, 'current', (select v from t.s where k = 'total')),
             'טעינה חוזרת: שאלה שהשתנתה מקבלת גרסה חדשה והישנה יוצאת משימוש, כל השאר לא נוגעים');
 select t.login(t.u(2));
 select t.ok((select (campus.attempt_submit((x.v ->> 'attempt')::bigint, jsonb_build_object(k.v ->> 'id', k.v -> 'right')) ->> 'right')::int = 1
                from t.s x, t.s k where x.k = 'c1' and k.k = 'c1key'),
             'ניסיון שהתחיל לפני השינוי נבדק לפי הגרסה שהוגשה לו');
 reset role;
-select t.ok(campus_private.items_apply(t.payload(null, null, 'changed01')) @> '{"added": 0, "retired": 1, "changed": 1, "current": 1158}',
+select t.ok(campus_private.items_apply(t.payload(null, null, 'changed01')) @> jsonb_build_object('added', 0, 'retired', 1, 'changed', 1, 'current', (select v from t.s where k = 'total')),
             'גרסה ישנה שחזרה לתוכן חוזרת לשימוש');
 
 -- טעינה בחלקים: חלק לא מוציא משימוש שאלות שלא נמצאות בו
 select t.ok(campus_private.items_apply(jsonb_build_object('partial', true, 'courses', jsonb_build_array(jsonb_build_object('course', 'apollo',
-              'items', jsonb_build_array((t.payload(null, null) -> 'courses' -> 0 -> 'items') -> 0))))) @> '{"added": 0, "retired": 0, "current": 1158}',
+              'items', jsonb_build_array((t.payload(null, null) -> 'courses' -> 0 -> 'items') -> 0))))) @> jsonb_build_object('added', 0, 'retired', 0, 'current', (select v from t.s where k = 'total')),
             'טעינה בחלקים לא נוגעת בשאלות שלא בחלק');
 
 -- הגנות הטעינה: מטען שבור לא נטען בכלל
@@ -404,10 +407,10 @@ select t.ok(t.fails(format('select campus_private.items_apply(%L)', jsonb_build_
               'items', jsonb_path_query_array(t.payload(null, null) -> 'courses' -> 0 -> 'items', '$[0 to 99]'))))),
                     'live items of course apollo'),
             'מטען שמוציא משימוש יותר מחצי מהשאלות נדחה');
-select t.ok((select count(*) = 1158 from campus_keys.items where retired_at is null), 'ואחרי כל אלה המפתח לא השתנה');
+select t.ok((select to_jsonb(count(*)) = (select v from t.s where k = 'total') from campus_keys.items where retired_at is null), 'ואחרי כל אלה המפתח לא השתנה');
 select t.ok(campus_private.items_apply(jsonb_build_object('courses', jsonb_build_array(jsonb_build_object('course', 'apollo',
-              'items', jsonb_path_query_array(t.payload(null, null) -> 'courses' -> 0 -> 'items', '$[0 to 99]')))), true) @> '{"retired": 1058, "current": 100}'
-            and campus_private.items_apply(t.payload(null, null)) @> '{"retired": 0, "current": 1158}',
+              'items', jsonb_path_query_array(t.payload(null, null) -> 'courses' -> 0 -> 'items', '$[0 to 99]')))), true) @> jsonb_build_object('retired', 1058, 'current', (select v::int - 1058 from t.s where k = 'total'))
+            and campus_private.items_apply(t.payload(null, null)) @> jsonb_build_object('retired', 0, 'current', (select v from t.s where k = 'total')),
             'עם p_force זה נטען (קורס שהתכווץ באמת), ומטען מלא מחזיר הכול');
 
 -- ===============================================================
