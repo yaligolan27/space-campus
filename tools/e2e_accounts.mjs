@@ -33,6 +33,9 @@ const getState = (s, key) => fetch(BE + '/rest/v1/user_state?select=key,value&us
   .then((r) => r.json()).then((rows) => ((Array.isArray(rows) ? rows : []).find((r) => r.key === key) || {}).value || null);
 const putState = (s, rows) => post('/rest/v1/user_state', rows.map((r) => ({ user_id: s.user.id, key: r[0], value: r[1] })), { authorization: 'Bearer ' + s.access_token });
 
+/* the first row of "הקורסים שלי" on the account page: the digital course, or, for a trainee of the in-person course, its system */
+const myRow = async (p) => { const a = p.locator('section.pnl', { has: p.getByRole('heading', { name: 'הקורסים שלי' }) }).locator('a.row').first(); return { href: await a.getAttribute('href'), text: await a.innerText() }; };
+
 async function forward(route) {
   const req = route.request(), u = new URL(req.url()), headers = {};
   for (const k of ['authorization', 'content-profile', 'accept-profile', 'prefer', 'content-type']) { const v = await req.headerValue(k); if (v) headers[k] = v; }
@@ -99,6 +102,7 @@ try {
   await pa.getByRole('button', { name: 'להשלים הרשמה' }).click();
   await pa.getByRole('heading', { name: /שלום, יהלי/ }).waitFor();
   ok(/סגל וניהול/.test(await txt(pa)), 'account: an admin sees the way to the commanders\' system');
+  { const r = await myRow(pa); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: an admin keeps the row of the digital course'); }
 
   await pa.goto(WEB + '/apollo-system/staff/#settings');
   await pa.getByRole('heading', { name: 'אזור הבסיס' }).waitFor();
@@ -150,6 +154,7 @@ try {
   await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
   await pt.getByRole('heading', { name: /שלום, דנה/ }).waitFor();
   ok(!/סגל וניהול/.test(await txt(pt)), 'account: a trainee sees no staff area');
+  { const r = await myRow(pt); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: before a request is approved, "הקורסים שלי" opens the digital course'); }
   await pt.getByRole('button', { name: 'בקשת הצטרפות לקורס אפולו הפרונטלי' }).click();
   await pt.getByLabel('צוות').fill('אלפא');
   await pt.getByLabel('דרגה').selectOption('סמל');
@@ -422,6 +427,10 @@ try {
   await ph.goto(WEB + '/account/');
   await ph.getByRole('heading', { name: /שלום, נועה/ }).waitFor();
   ok(/המפקד\/ת האישי\/ת שלך: רון אברהם/.test(await txt(ph)), 'account: an approved trainee sees who the personal commander is');
+  /* an approved trainee learns Apollo in the course system only (the user, 2026-12-20) */
+  { const r = await myRow(ph);
+    ok(/maslul\/#\/sys$/.test(r.href) && /מערכת אפולו/.test(r.text) && /המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס/.test(r.text), 'account: for an approved trainee the first row of "הקורסים שלי" is the course system');
+    ok((await ph.locator('a[href*="#/course/"]').count()) === 0 && !/הקורס הדיגיטלי/.test(r.text), 'account: an approved trainee has no link to the digital copy of the course'); }
   await shot(ph, 'phone-12-account-approved', true);
   await ph.goto(WEB + '/apollo-system/');
   await ph.waitForTimeout(3000);            // the first visit on a new device reloads once, after progress arrives from the account
@@ -433,6 +442,14 @@ try {
   await ph.goto(WEB + '/');                 // the main address: the new campus, with the account of the person who signed in
   await ph.waitForFunction(() => { const e = document.querySelector('.cbar .av'); return location.pathname === '/maslul/' && e && /האזור האישי של נועה/.test(e.getAttribute('aria-label') || ''); });
   ok(true, 'the main address opens the new campus, signed in');
+  await ph.locator('.courses .cc[data-away]').waitFor();
+  ok((await ph.locator('.courses .cc[data-away]').getAttribute('href')) === '#/sys' && (await ph.locator('.hero .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href^="#/course/"], #main a[href^="#/lesson/"]').count()) === 0,
+    'campus home, an approved trainee: the card of Apollo and "continue" lead to the course system');
+  await ph.evaluate(() => { location.hash = '#/course/apollo'; });
+  await ph.waitForFunction(() => location.hash === '#/sys/course');
+  ok(true, 'campus, an approved trainee: the address of the digital course opens the map of the course in its system');
+  await ph.evaluate(() => { location.hash = '#/'; });
+  await ph.locator('.courses .cc[data-away]').waitFor();
   await fits(ph, 'campus home, 390');
   await shot(ph, 'phone-14-campus-home');
   await ph.goto(WEB + '/account/');

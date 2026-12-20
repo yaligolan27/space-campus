@@ -67,16 +67,24 @@
     return c.cat.status === 'live' && (!has(cz().h, c.cat.id) || runs(c));
   }
   function locked(c) { return !!c && has(cz().x, c.cat.id) && !has(cz().e, c.cat.id) && !runs(c); }
+  /* [Apollo adaptation] A trainee of the in-person course learns its course in the course system only (the user,
+     2026-12-20: trainees and self-learners are two separate audiences, and the staff of the course see only the record
+     of the system). For such an account the campus's copy of that course leads to the system: its card, its "continue"
+     and every address of its lessons (route()). The staff, an admin and who runs the digital course keep both, and the
+     campus record that such an account already has stays as it is. */
+  function away(c) { var h = hint() || {}; return !!c && c === COURSES[SYS_COURSE] && !!h.t && !h.a && !h.s && !h.g && !runs(c); }
+  function courseHref(c) { return away(c) ? '#/sys' : '#/course/' + c.id; }
   function manages() { var h = hint() || {}; return !!(h.a || h.o || h.cm); }       /* the management screens (#/manage): an admin, who is responsible for a course, a commander */
   function manageWord(long) { var h = hint() || {}; return h.a || h.o ? (long ? 'ניהול הקמפוס' : 'ניהול') : 'האנשים שלי'; }   /* the row's name: an account that is only a commander has its people there */
   function digCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(function (c) { return seen(c) && !locked(c); }); }
   function shownCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(seen); }   /* with the locked ones, for the list */
   function use(c) { if (c) { C = c; DIG.course = '#/course/' + c.id; } return C; }
   function courseNow(s) {                         /* the course the learner is in: of the last chapter, else the first open */
+    function here(c) { return seen(c) && !locked(c) && !away(c); }      /* a course learnt in its system is the last choice */
     var c = s && s.topic && CH_OF[s.topic];
-    if (seen(c) && !locked(c)) return c;
+    if (here(c)) return c;
     c = s && s.course && COURSES[s.course];
-    return seen(c) && !locked(c) ? c : digCourses()[0] || COURSES[SYS_COURSE] || C;
+    return here(c) ? c : digCourses().filter(here)[0] || digCourses()[0] || COURSES[SYS_COURSE] || C;
   }
   function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
@@ -745,11 +753,22 @@
       '<a class="btn white" href="' + go + '">' + (n.f > 0 ? 'ממשיכים, ' : go.slice(-5) === '/open' ? 'מתחילים בפתיחת הפרק' : 'מתחילים, ') + (go.slice(-5) === '/open' ? '' : minText(n.left)) + '</a></div></section>';
   }
 
+  /* the same place on the home screen for a course that is learnt in its system [Apollo adaptation, away()]: one step, to the system */
+  function awayHero() {
+    return '<section class="hero" data-away aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>הקורס שלך</small><h2>' + esc(C.name) + ' נלמד במערכת הקורס</h2>' +
+      '<p>שם השיעורים, מבחני התרגול והתרגול היומי, יחד עם לוח הזמנים והנוכחות של המחזור.</p>' +
+      '<a class="btn white" href="#/sys">למערכת הקורס</a></div></section>';
+  }
+
   /* ---------- the campus home: "הקורסים שלי" ----------
      Hello, the daily practice when it waits, one "continue", then the courses: the ones this learner is in ("הקורסים שלי"),
      the other courses of the campus once there are some, the request for a new course, and, as an appendix, the systems
      of the in-person courses. */
   function courseCard(s, o) {
+    if (away(o)) {                                 /* learnt in its system: the card is the way there, with no progress of the campus on it */
+      return '<a class="cc" href="#/sys" data-course="' + o.id + '" data-away>' + ART.system + '<span class="cc-b"><span class="chip pri">הקורס שלך</span><b>' + esc(o.n || o.name) + '</b>' +
+        '<small>לומדים במערכת הקורס: השיעורים, התרגול, לוח הזמנים והנוכחות של המחזור.</small></span></a>';
+    }
     return inCourse(o, function () {
       var lock = locked(o), first = C.chapters[0] && C.chapters[0].lessons[0], dn = courseDone(s), st = anyStarted(s), nn = st ? nowStep(s) : null, pct = C.chapters.length ? Math.round(100 * dn / C.chapters.length) : 0;
       var chip = C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, C.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : lock ? 'בהזמנה בלבד' : 'קורס דיגיטלי, לימוד עצמי';
@@ -759,18 +778,20 @@
       return lock ? '<div class="cc lock" data-course="' + C.id + '">' + body + '</div>' : '<a class="cc" href="#/course/' + C.id + '" data-course="' + C.id + '">' + body + '</a>';
     });
   }
-  function mineOf(s, o) { return !locked(o) && (has(cz().e, o.id) || inCourse(o, function () { return anyStarted(s); })); }
+  function mineOf(s, o) { return !locked(o) && (away(o) || has(cz().e, o.id) || inCourse(o, function () { return anyStarted(s); })); }
   /* the appendix of "my courses": the systems of the in-person courses. Who is in such a course goes straight into its
      system; the others get the screen that explains what a system is. [Apollo adaptation] one system so far, Apollo's. */
   function systems() {
     var o = COURSES[SYS_COURSE], mine = member();
+    if (away(o) && seen(o) && !locked(o)) return '';        /* the card of the course, above, already is the way into its system */
     return '<div class="sec-h"><h2>מערכות של קורסים פרונטליים</h2></div>' +
       '<a class="side-link" href="' + (mine ? '#/sys' : '#/in-person') + '">' + ic('users') + '<span class="grow"><b>' + esc(mine ? 'מערכת ' + o.name : 'קורסים פרונטליים') + '</b><small>' +
       (mine ? 'המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס' : 'לקורס שמתקיים בכיתה יש מערכת משלו, לחניכי הקורס ולסגל') + '</small></span>' + ic('chev') + '</a>';
   }
   function campus() {
-    var s = state(), n = nowStep(s), pr = practice(s), started = anyStarted(s);
-    var line = !started ? 'הקורס הראשון שלך מחכה. שיעור ראשון: ' + minText(C.chapters[0].lessons[0].min) + '.'
+    var s = state(), n = nowStep(s), pr = practice(s), started = anyStarted(s), out = away(C);   /* out: the only course of this account is learnt in its system */
+    var line = out ? 'את ' + C.name + ' לומדים במערכת הקורס, יחד עם המחזור.'
+      : !started ? 'הקורס הראשון שלך מחכה. שיעור ראשון: ' + minText(C.chapters[0].lessons[0].min) + '.'
       : n.L ? 'להיום: ' + (pr.k === 'due' ? 'חזרה קצרה, ועוד ' : '') + 'שיעור אחד ב' + C.name + ', בערך ' + minText(n.left) + '.' : 'כל השיעורים שעלו עד עכשיו מאחורייך. החזרה שומרת אותם בזיכרון.';
     var all = shownCourses(), mine = all.filter(function (o) { return mineOf(s, o); }), rest = all.filter(function (o) { return mine.indexOf(o) < 0; });
     if (!mine.length) { mine = rest; rest = []; }         /* nothing started yet: every open course is waiting for this learner */
@@ -779,8 +800,8 @@
     var wk = week(s), soft = pr.k === 'done' ? 'החזרה של היום הושלמה' : pr.k === 'new' ? 'מתחילה אחרי השיעור הראשון' : wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום שומרים על הרצף';
     APP.innerHTML = cbar('#/', s) +
       '<main class="wrap" id="main"><div class="hello"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p></div>' +
-      hook(s, pr, 'top') + hero(s, 'campus') +
-      (hook(s, pr, 'top') ? '' : '<a class="tile wide" href="#/practice"><span class="tile-n" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'flame') + '</span><span class="grow"><b>החזרה היומית</b><small>' + esc(soft) + '</small></span>' +
+      hook(s, pr, 'top') + (out ? awayHero() : hero(s, 'campus')) +
+      (hook(s, pr, 'top') || (out && pr.k === 'new') ? '' : '<a class="tile wide" href="#/practice"><span class="tile-n" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'flame') + '</span><span class="grow"><b>החזרה היומית</b><small>' + esc(soft) + '</small></span>' +
         '<span class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</span></a>') +
       '<div class="sec-h"><h2>הקורסים שלי</h2></div><div class="courses" id="myCourses">' + cards(mine) + (rest.length ? '' : ask) + '</div>' +
       (rest.length ? '<div class="sec-h"><h2>עוד קורסים בקמפוס</h2></div><div class="courses" id="moreCourses">' + cards(rest) + ask + '</div>' : '') +
@@ -1850,7 +1871,11 @@
   function streakScreen() {
     var s = state(), pr = practice(s), n = streak(s), wk = week(s), n0 = nowStep(s), rows = byCourse(s), total = 0, head, text, act;
     rows.forEach(function (r) { total += r.n; });
-    if (pr.k === 'new') {
+    if (pr.k === 'new' && away(C)) {               /* [Apollo adaptation] the practice of that course is in its system */
+      head = 'התרגול היומי שלך נמצא במערכת הקורס';
+      text = 'את ' + C.name + ' לומדים במערכת הקורס, ושם גם התרגול היומי והרצף של הקורס. הסטריק שכאן שייך לקורסים הדיגיטליים של הקמפוס.';
+      act = '<a class="btn ok" href="' + SYS_LINKS.practice + '">לתרגול היומי של הקורס</a>';
+    } else if (pr.k === 'new') {
       head = 'הסטריק מתחיל אחרי השיעור הראשון';
       text = 'כל שיעור שמסיימים מוסיף לכאן שאלות קצרות. כל יום חוזרים רק על מה שעומד להישכח, כחמש דקות, ויום כזה שומר על הרצף.';
       act = n0.L ? '<a class="btn ok" href="' + lessonHref(n0.ch, n0.L) + '">' + (anyStarted(s) ? 'ממשיכים בשיעור' : 'לשיעור הראשון') + '</a>' : '';
@@ -1876,7 +1901,7 @@
         '<div class="stk-now" data-k="' + pr.k + '"><h2>' + esc(head) + '</h2><p>' + esc(text) + '</p>' + (act ? '<div class="done-a">' + act + '</div>' : '') + '</div></section>' +
       (rows.length ? '<section class="card" aria-label="החזרה לפי קורס"><div class="card-h"><h2>מה מחכה בכל קורס</h2><small class="num">' + total + ' שאלות בחזרה</small></div>' +
         rows.map(function (r, i) {
-          return '<a class="mini' + (i ? '' : ' first') + '" href="#/course/' + r.o.id + '" data-stk="' + r.o.id + '"><span class="mini-ic" style="background:var(--pris);color:var(--prii)">' + ic('book') + '</span>' +
+          return '<a class="mini' + (i ? '' : ' first') + '" href="' + courseHref(r.o) + '" data-stk="' + r.o.id + '"><span class="mini-ic" style="background:var(--pris);color:var(--prii)">' + ic('book') + '</span>' +
             '<span class="grow"><b>' + esc(r.o.n || r.o.name) + '</b><small class="num">' + r.n + ' שאלות מהשיעורים שסיימת' + (r.due ? ' · ' + r.due + ' מחכות היום' : '') + '</small></span>' +
             (r.due ? '<span class="chip sun">היום</span>' : r.next ? '<span class="chip">הבאה ' + dueWord(r.next) + '</span>' : '') + '</a>';
         }).join('') + '</section>' : '') +
@@ -1917,7 +1942,7 @@
       '<h1>' + (nothing ? (doneToday ? 'החזרה של היום הושלמה' : 'אין היום שאלות לחזרה') : kind === 'free' ? 'עוד חמש שאלות מאחורייך' : wk.today ? 'הרצף נשמר: ' + daysWord(n) : 'החזרה הושלמה') + '</h1>' +
       (of ? '<p class="score num">' + right + ' מתוך ' + of + '</p><p>' + (right === of ? 'כל השאלות ישבו. הן יחזרו בעוד כמה ימים.' : 'מה שלא ישב יחזור כבר מחר, ומה שישב יחזור בעוד כמה ימים.') + '</p>' : '<p>השאלות הבאות יחזרו ביום שבו הן עומדות להישכח.</p>') +
       '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
-      '<div class="done-a">' + (nw.L ? '<a class="btn ok" href="' + lessonHref(nw.ch, nw.L) + '">ממשיכים בשיעור, ' + minText(nw.left) + '</a>' : '') +
+      '<div class="done-a">' + (away(C) ? '<a class="btn ok" href="#/sys">למערכת הקורס</a>' : nw.L ? '<a class="btn ok" href="' + lessonHref(nw.ch, nw.L) + '">ממשיכים בשיעור, ' + minText(nw.left) + '</a>' : '') +
       (Object.keys(s.cards).length ? '<a class="btn ghost" href="#/practice/more" data-more>עוד חמש שאלות</a>' : '') + '<a class="link" href="#/practice">לסטריק</a></div></div>');
     var mo = document.querySelector('[data-more]');
     if (mo && location.hash === '#/practice/more') mo.addEventListener('click', function (e) { e.preventDefault(); route(true); });
@@ -4198,7 +4223,10 @@
      account, and saved to it (campus.register, as on the account page). */
   function myStats(s) {
     var L = 0, of = 0, X = 0, cards = 0;
-    digCourses().forEach(function (o) { o.chapters.forEach(function (ch) { var p = progress(s, ch); L += p.done; of += p.of; if (p.passed) X++; }); });
+    digCourses().forEach(function (o) {
+      if (away(o) && !inCourse(o, function () { return anyStarted(s); })) return;      /* learnt in its system, and nothing of it in the campus: not counted here */
+      o.chapters.forEach(function (ch) { var p = progress(s, ch); L += p.done; of += p.of; if (p.passed) X++; });
+    });
     Object.keys(s.cards || {}).forEach(function (id) { if (s.cards[id] && CH_OF[s.cards[id].topic]) cards++; });
     return { lessons: L, of: of, exams: X, cards: cards };
   }
@@ -4213,6 +4241,13 @@
           (p.passed ? '<span class="chip ok">הושלם</span>' : p.started ? '<span class="chip sun">בלמידה</span>' : '') + '</li>';
       }).join('');
       var pct = of ? Math.round(100 * done / of) : 0, go = nn.L ? lessonHref(nn.ch, nn.L) : '#/course/' + C.id;
+      if (away(o)) {                               /* [Apollo adaptation] learnt in its system: the progress that counts is there; what was learnt here before stays */
+        return '<section class="card my-c" data-my="' + C.id + '" data-away><div class="my-h"><span class="grow"><b>' + esc(C.n || C.name) + '</b>' +
+          '<small>לומדים במערכת הקורס. ההתקדמות שלך בקורס נמצאת באזור האישי של המערכת.</small></span>' +
+          '<a class="btn pri sm" href="' + SYS_LINKS.me + '">להתקדמות במערכת הקורס</a></div>' +
+          (st ? '<details class="my-d"><summary>מה שלמדת כאן בקמפוס</summary><ul class="my-l">' + rows + '</ul>' +
+            '<p class="practice-note">מה שלמדת כאן לפני ההצטרפות למחזור נשמר בחשבון שלך. סגל הקורס רואה רק את מה שלומדים במערכת הקורס.</p></details>' : '') + '</section>';
+      }
       return '<section class="card my-c" data-my="' + C.id + '"><div class="my-h"><span class="grow"><b>' + esc(C.n || C.name) + '</b>' +
         '<small class="num">' + (st ? done + ' מתוך ' + of + ' שיעורים · ' + dn + ' מתוך ' + C.chapters.length + ' פרקים הושלמו' : 'עוד לא התחלת') + '</small></span>' +
         '<a class="btn ' + (st ? 'pri' : 'ghost') + ' sm" href="' + (st ? go : '#/course/' + C.id) + '">' + (st ? (nn.L ? 'ממשיכים' : 'למפת הקורס') : 'לקורס') + '</a></div>' +
@@ -4296,7 +4331,7 @@
       '<div class="cols"><div class="col-main">' +
       '<section class="me-stats my-stats" aria-label="הלמידה שלי במספרים">' +
         stat('fl', 'flame', n, n === 1 ? 'יום ברצף' : 'ימים ברצף', wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום') +
-        stat('pri', 'book', st.lessons, 'שיעורים שסיימת', 'מתוך ' + st.of + ' בקורסים שלך') +
+        stat('pri', 'book', st.lessons, 'שיעורים שסיימת', st.of ? 'מתוך ' + st.of + ' בקורסים שלך' : 'בקורסים הדיגיטליים') +
         stat('teal', 'trophy', st.exams, 'פרקים שהושלמו', 'עם מבחן התרגול שלהם') +
         stat('sun', 'repeat', st.cards, 'שאלות בחזרה', pr.k === 'due' ? pr.n + ' מחכות היום' : 'חוזרות כשצריך') + '</section>' +
       '<div class="sec-h"><h2>ההתקדמות שלי בקורסים</h2></div>' +
@@ -4492,9 +4527,11 @@
     use(sys ? COURSES[SYS_COURSE] : courseNow(digState()));
     if ((m = /^#\/(?:sys\/)?(?:lesson|exam|media)\/([a-z]{2,3}\d\d)\//.exec(h + '/'))) {
       ch = CH_OF[m[1]];
+      if (!sys && away(ch)) { location.replace('#/sys' + h.slice(1)); return; }      /* [Apollo adaptation] learnt in its system: the same screen there */
       if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch) || locked(ch)) { location.replace(sys ? '#/sys/course' : '#/'); return; }   /* a chapter of no course here */
       use(ch);
     } else if ((m = /^#\/course\/([a-z][a-z0-9]*)$/.exec(h))) {
+      if (away(COURSES[m[1]])) { location.replace('#/sys/course'); return; }         /* [Apollo adaptation] the map of the course, in its system */
       if (!seen(COURSES[m[1]]) || locked(COURSES[m[1]])) { location.replace('#/'); return; }
       use(COURSES[m[1]]);
     }

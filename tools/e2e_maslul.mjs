@@ -120,9 +120,12 @@ function standIn([note, att, more]) {
 }
 const TRAINEE = { n: 'נועה', t: 1, r: 1 };              /* a trainee of the in-person course */
 const LEARNER = { n: 'דנה', r: 1 };                      /* signed in, not in an in-person course */
+const SELF = { n: 'נועה', r: 1 };                        /* who learns alone in the campus: the account of its screens here */
+/* A trainee learns Apollo in the course system only (the user, 2026-12-20), so the screens of the campus are opened here
+   as somebody who learns alone, and the screens of the system as a trainee, unless a check names its account. */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, scheme = 'dark', note = TRAINEE, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null } = {}) {
+async function open(path, { width = 1440, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
     reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
@@ -189,7 +192,7 @@ console.log('1. the way in');
   await o.page.waitForSelector('#sideNav', { timeout: 15000 }).catch(() => {});
   check('the address of the site opens the campus in its one design', new URL(o.page.url()).pathname === '/maslul/' && await o.page.locator('.courses').count() === 1, o.page.url());
   await o.ctx.close();
-  const y = await open('/?to=sys');
+  const y = await open('/?to=sys', { note: TRAINEE });
   await y.page.waitForURL((u) => u.hash === '#/sys', { timeout: 15000 }).catch(() => {});
   await y.page.waitForSelector('#sideNav', { timeout: 15000 }).catch(() => {});
   check('?to=sys (the address of the course system) opens the in-person system', new URL(y.page.url()).pathname === '/maslul/' && new URL(y.page.url()).hash === '#/sys' && /אפולו/.test(await text(y.page, '#sideNav .brand')), y.page.url());
@@ -245,7 +248,7 @@ console.log('2. the campus home');
   const all = await q.locator('#app').innerText();
   check('the in-person course is not among the courses, not even as a link to its system', !(await q.locator('.courses [href*="apollo-system"]').count()) && !all.includes('הכשרת חלל'));
   check('no schedule and no attendance in the digital campus', !/לוח הזמנים של היום|נוכחות נרשמה|אני כאן/.test(all) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
-  check('the systems of the in-person courses are an appendix of "my courses": a trainee goes straight into the system of the course', await href(q, '.side-link') === '#/sys' && /מערכת/.test(await text(q, '.side-link')), await text(q, '.side-link'));
+  check('the systems of the in-person courses are an appendix of "my courses"', await href(q, '.side-link') === '#/in-person' && /קורסים פרונטליים/.test(await text(q, '.side-link')), await text(q, '.side-link'));
   check('the side bar: my courses, the streak, the personal area, and the two ways to write to the team; the user with the gear at its foot',
     JSON.stringify(await q.locator('#sideNav .nav-g .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(['#/', '#/practice', '#/me', '#/contact', '#/request-course']) &&
     await href(q, '#sideNav .uchip-me') === '#/me' && await href(q, '#sideNav a.uset') === '#/settings' && !(await q.locator('#sideNav a[href*="account/"]').count()),
@@ -269,10 +272,37 @@ console.log('2. the campus home');
   await f.ctx.close();
 }
 
+/* A trainee of the in-person course learns Apollo in the course system only (the user, 2026-12-20): the campus's copy of
+   the course leads to the system from the home screen and from every address; the staff keep both. tools/e2e_campus.mjs
+   checks the streak screen, the personal area and the record. */
+{
+  const t = await open('/maslul/', { note: TRAINEE, store: { 'etz7-state:solo': partway() } }), tp = t.page;
+  check('a trainee: the card of Apollo and "continue" lead to the course system', await href(tp, '.courses .cc[data-course="apollo"]') === '#/sys' && await href(tp, '.hero .btn') === '#/sys' && /נלמד במערכת הקורס/.test(await text(tp, '.hero')), await text(tp, '.hero'));
+  check('a trainee: no link of the home opens the digital copy, and the appendix does not repeat the card', !(await tp.locator('#main a[href^="#/course/"], #main a[href^="#/lesson/"], #main .side-link:not(.only-m)').count()));
+  await tp.click('.courses .cc[data-course="apollo"]');
+  await tp.waitForFunction(() => location.hash === '#/sys' && !!document.querySelector('#sideNav a.nav-i[href="#/sys/course"]'), null, { timeout: 5000 }).catch(() => {});
+  check('a trainee: the card opens the home of the course system', new URL(tp.url()).hash === '#/sys' && await href(tp, '#sideNav .nav-i.on[aria-current="page"]') === '#/sys', tp.url());
+  await tp.goBack(); await tp.waitForSelector('.courses', { timeout: 5000 }).catch(() => {});
+  await tp.evaluate(() => { location.hash = '#/course/apollo'; });
+  await tp.waitForFunction(() => location.hash === '#/sys/course', null, { timeout: 5000 }).catch(() => {});
+  await tp.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
+  check('a trainee: the address of the digital course opens the map of the course in its system', new URL(tp.url()).hash === '#/sys/course' && await tp.locator('.wave').count() === 1, tp.url());
+  await tp.goBack(); await tp.waitForSelector('.courses', { timeout: 5000 }).catch(() => {});
+  check('a trainee: back returns to the campus home, with no bounce', new URL(tp.url()).hash === '' && await tp.locator('.courses').count() === 1, tp.url());
+  await tp.evaluate((x) => { location.hash = x; }, lessonHash(ch2, ch2.lessons[2]));
+  await tp.waitForFunction((x) => location.hash === x, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, { timeout: 5000 }).catch(() => {});
+  check('a trainee: the address of a lesson of the digital copy opens the same lesson in the system', new URL(tp.url()).hash === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, tp.url());
+  check('a trainee: no errors', t.errors.length === 0, t.errors.join(' | '));
+  await t.ctx.close();
+  const st = await open('/maslul/', { note: { n: 'אבי', r: 1, s: true, c: true }, store: { 'etz7-state:solo': partway() } });
+  check('the staff of the course keep the digital course in the campus, and its system is the appendix', await href(st.page, '.courses .cc[data-course="apollo"]') === '#/course/apollo' && await href(st.page, '.hero .btn') === lessonHash(ch2, ch2.lessons[2]) && await href(st.page, '.side-link') === '#/sys');
+  await st.ctx.close();
+}
+
 /* ---------- 3. the in-person courses ---------- */
 console.log('3. the in-person courses');
 {
-  const v = await open('/maslul/#/in-person');
+  const v = await open('/maslul/#/in-person', { note: TRAINEE });
   const p = v.page;
   check('a page of their own, with the way back to the campus', norm(await text(p, '.hello h1')) === 'קורסים פרונטליים' && await href(p, '.back') === '#/');
   check('it explains that each in-person course has its own system', /מערכת משלו/.test(await text(p, '.hello p')) && /נוכחות/.test(await text(p, '.hello p')));

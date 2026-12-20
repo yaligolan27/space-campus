@@ -2294,10 +2294,20 @@ var App = (function () {
     return (ME.forms.enroll || []).some(function (f) { return f.required && (e.answers || {})[f.key] == null; });
   }
 
+  /* [Apollo adaptation] A trainee of the in-person course learns Apollo in the course system only (the user, 2026-12-20:
+     trainees and self-learners are two separate audiences, and the staff see only the record of the system). The staff,
+     an admin and who is responsible for the digital course keep the row of the digital course. The same rule as away()
+     in maslul/app.js, with the name and the line the campus gives the system there (systems()). */
+  function traineeOnly() {
+    var z = ME.campus || {};
+    return (ME.enrollments || []).some(function (e) { return e.status === 'approved'; }) && !ME.is_admin && !(ME.staff || []).length && (z.owner_of || []).indexOf('apollo') < 0;
+  }
   function courses() {
-    var list = h('div', { class: 'rows' });
-    list.appendChild(h('a', { class: 'row', href: D.root + 'maslul/#/course/apollo' }, [
-      h('span', { class: 'row-t' }, [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
+    var list = h('div', { class: 'rows' }), sys = traineeOnly();
+    list.appendChild(h('a', { class: 'row', href: D.root + (sys ? 'maslul/#/sys' : 'maslul/#/course/apollo') }, [
+      h('span', { class: 'row-t' }, sys
+        ? [h('b', {}, 'מערכת אפולו'), h('small', {}, 'המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס')]
+        : [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
     (ME.enrollments || []).forEach(function (e) { list.appendChild(enrollment(e)); });
     var open = openCohorts(), none = !(ME.enrollments || []).length;

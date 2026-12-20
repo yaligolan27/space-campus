@@ -100,6 +100,7 @@ function meOf(note, { campus = {}, profile = {}, forms = FORMS, admin = false } 
 }
 const LEARNER = { n: 'דנה לוי', r: 1 };
 const TRAINEE = { n: 'נועה', r: 1, t: 1, c: true };
+const STAFF = { n: 'אבי', r: 1, s: true, c: true };            /* a personal commander of the in-person course */
 const OWNER = { n: 'יואב כהן', r: 1, o: true, cz: { o: ['apollo'], h: [], x: [], e: ['apollo'] } };
 const ADMIN = { n: 'מאיה', r: 1, a: true, ib: 2, cz: { o: [], h: [], x: [], e: ['apollo'] } };
 const COMMANDER = { n: 'גל שחר', r: 1, cm: true, cz: { o: [], h: [], x: [], e: ['apollo'] } };
@@ -375,9 +376,64 @@ console.log('2. my courses');
   await done('my courses');
 }
 {
-  const { page, done } = await open('/', { note: TRAINEE });
-  check('a member of an in-person course goes straight into its system', await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/sys' && /מערכת/.test(await text(page, 'main a.side-link:not(.only-m)')));
+  /* the staff of an in-person course keep the digital course, and its system is the appendix */
+  const { page, done } = await open('/', { note: STAFF });
+  check('the staff of an in-person course go straight into its system from the appendix', await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/sys' && /מערכת/.test(await text(page, 'main a.side-link:not(.only-m)')));
+  check('the staff of an in-person course keep the digital course: its card and "continue" stay in the campus',
+    await page.getAttribute('#myCourses a.cc[data-course="apollo"]', 'href') === '#/course/apollo' && /^#\/lesson\//.test(await page.getAttribute('main .hero a.btn', 'href')) && await count(page, '[data-away]') === 0);
+  await done('my courses, staff');
+}
+/* A trainee of the in-person course learns its course in the course system only (the user, 2026-12-20: trainees and
+   self-learners are two separate audiences, and the staff see only the record of the system). The campus's copy of that
+   course leads to the system from every place; what the trainee learnt in the campus before stays as it is. */
+{
+  const before = partway();
+  const { page, done } = await open('/', { note: TRAINEE, store: before });
+  const card = '#myCourses a.cc[data-course="apollo"]';
+  check('a trainee: the card of the course is the way into its system, marked as their course, with no progress of the campus on it',
+    await page.getAttribute(card, 'href') === '#/sys' && /הקורס שלך/.test(await text(page, card)) && /לומדים במערכת הקורס/.test(await text(page, card)) && await count(page, card + ' .meter') === 0, await text(page, card));
+  check('a trainee: "continue" is one step, to the system', await page.getAttribute('main .hero a.btn', 'href') === '#/sys' && /נלמד במערכת הקורס/.test(await text(page, 'main .hero')) && /למערכת הקורס/.test(await text(page, 'main .hero a.btn')), await text(page, 'main .hero'));
+  check('a trainee: the opening line says where the course is learnt, and offers no lesson of the campus', /לומדים במערכת הקורס/.test(await text(page, 'main .hello p')) && !/שיעור אחד|שיעור ראשון/.test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
+  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
+  check('a trainee: the card already is the way into the system, so the appendix does not repeat it', await count(page, 'main a.side-link:not(.only-m)') === 0 && !/מערכות של קורסים פרונטליים/.test(await text(page, 'main')));
+  check('a trainee: what was learnt in the campus before still comes back in the daily review', await page.getAttribute('main .hook a.btn', 'href') === '#/practice/go');
+  await shot(page, 'home-trainee');
+  /* every address of the digital copy opens the same screen of the system */
+  for (const [from, to] of [['/course/apollo', '#/sys/course'], ['/lesson/' + ch2.id + '/' + ch2.lessons[2].id, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id],
+    ['/lesson/' + ch1.id + '/open', '#/sys/lesson/' + ch1.id + '/open'], ['/exam/' + ch1.id, '#/sys/exam/' + ch1.id], ['/media/' + ch1.id + '/podcast', '#/sys/media/' + ch1.id + '/podcast']]) {
+    await page.evaluate((x) => { location.hash = '#' + x; }, from);
+    await page.waitForFunction((x) => location.hash === x, to, { timeout: 5000 }).catch(() => {});
+    check('a trainee: ' + from + ' opens ' + to, await page.evaluate(() => location.hash) === to, await page.evaluate(() => location.hash));
+  }
+  await go(page, '/practice');
+  check('a trainee: the streak screen lists what was learnt in the campus, and its row leads to the system', await page.getAttribute('main a.mini[data-stk="apollo"]', 'href') === '#/sys');
+  await go(page, '/me');
+  const mine = 'main .my-c[data-my="apollo"]';
+  check('a trainee: the personal area says the progress of the course is in its system, and keeps what was learnt in the campus',
+    await page.getAttribute(mine + ' .my-h a.btn', 'href') === '#/sys/me' && /לומדים במערכת הקורס/.test(await text(page, mine)) && await count(page, mine + ' details.my-d .my-ch') === C.chapters.length && /סגל הקורס רואה רק את מה שלומדים במערכת הקורס/.test(await page.locator(mine + ' details.my-d').evaluate((d) => { d.open = true; return d.innerText; })), await text(page, mine));
+  check('a trainee: the record of the campus is not moved and not deleted', await page.evaluate(() => localStorage.getItem('etz7-state:solo')) !== null &&
+    same(await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('etz7-state:solo')); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; }), (() => { const r = JSON.parse(before['etz7-state:solo']); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; })()));
   await done('my courses, trainee');
+}
+{
+  /* a trainee who never learnt in the campus: nothing there asks for a first lesson of the campus */
+  const { page, done } = await open('/', { note: TRAINEE, store: {} });
+  check('a new trainee: the home is the way to the system, with no review tile that waits for a first lesson', await page.getAttribute('main .hero a.btn', 'href') === '#/sys' && await count(page, 'main .hook, main a.tile.wide') === 0);
+  await go(page, '/practice');
+  check('a new trainee: the streak screen says the daily practice is in the course system, and leads there', /התרגול היומי שלך נמצא במערכת הקורס/.test(await text(page, 'main .stk-now')) && await page.getAttribute('main .stk-now a.btn', 'href') === '#/sys/practice' && await count(page, 'main a[href^="#/lesson/"]') === 0, await text(page, 'main .stk-now'));
+  await go(page, '/me');
+  check('a new trainee: the personal area leads to the progress in the system, and counts no lessons of the campus', await page.getAttribute('main .my-c[data-my="apollo"] .my-h a.btn', 'href') === '#/sys/me' && await count(page, 'main .my-c[data-my="apollo"] details') === 0 && /בקורסים הדיגיטליים/.test(await text(page, 'main .my-stats')), await text(page, 'main .my-stats'));
+  await done('my courses, new trainee');
+}
+{
+  /* an admin who is also on the list of trainees, and who is responsible for the digital course, keep both */
+  for (const [who, note, admin] of [['an admin', { ...ADMIN, t: 1 }, true], ['who is responsible for the digital course', { n: 'נועה', r: 1, t: 1, c: true, o: true, cz: { o: ['apollo'], h: [], x: [], e: [] } }, false]]) {
+    const { page, done } = await open('/', { note, admin });
+    check(who + ', also a trainee: the digital course stays', await page.getAttribute('#myCourses a.cc[data-course="apollo"]', 'href') === '#/course/apollo' && await count(page, '[data-away]') === 0);
+    await go(page, '/course/apollo');
+    check(who + ', also a trainee: the course home of the campus opens', await page.evaluate(() => location.hash) === '#/course/apollo' && await count(page, 'main .wave') === 1);
+    await done('my courses, ' + who);
+  }
 }
 {
   const closed = { n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: ['apollo'], e: [] } };
