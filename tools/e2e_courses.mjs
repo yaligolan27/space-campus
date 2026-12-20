@@ -19,7 +19,7 @@
      8. no errors, nothing from outside the site, nothing scrolls sideways */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { readFile, writeFile, stat, mkdir, rm, symlink, cp } from 'node:fs/promises';
+import { readFile, writeFile, stat, mkdir, rm, symlink } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { extname, join, normalize, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -42,7 +42,11 @@ function refused(args) { try { py(args); return ''; } catch (e) { return String(
 console.log('1. the tools');
 await rm(WORK, { recursive: true, force: true });
 await mkdir(CRS, { recursive: true });
-await cp(join(REPO, 'courses/courses.json'), join(CRS, 'courses.json'));
+/* the registry of this check: the real one with Apollo as its only course in the campus, so the check reads the same
+   whatever other courses the campus holds by now (each of them is checked by the crawl and by its own smoke test) */
+const real = JSON.parse(await readFile(join(REPO, 'courses/courses.json'), 'utf8'));
+real.courses = real.courses.filter((c) => c.id === 'apollo' || !(c.kind === 'digital' && (c.status === 'live' || c.status === 'draft')));
+await writeFile(join(CRS, 'courses.json'), JSON.stringify(real, null, 2));
 await symlink(join(REPO, 'courses/apollo'), join(CRS, 'apollo'));
 py(['tools/new_course.py', 'demo', '--prefix', 'dm', '--name', 'קורס לדוגמה', '--add', 'שני פרקים', '--what', 'קורס שני בקמפוס, לבדיקה', '--courses', CRS]);
 const reg = JSON.parse(await readFile(join(CRS, 'courses.json'), 'utf8'));
