@@ -79,6 +79,12 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/course_media_test.sql 2>&1 | tee /tmp/media.log
           grep -q "ALL COURSE MEDIA TESTS PASSED" /tmp/media.log
+      - name: בדיקות תפקידי הקמפוס (מנהל מערכת, אחראי קורס, לומד), הזמנה לקורס לפי מייל, קורסים בהקמה ופניות
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/roles_test.sql 2>&1 | tee /tmp/roles.log
+          grep -q "ALL ROLES TESTS PASSED" /tmp/roles.log
       - name: עדכון מבנה נוסף לוקח קודם עותק גיבוי
         env:
           PGPASSWORD: postgres
