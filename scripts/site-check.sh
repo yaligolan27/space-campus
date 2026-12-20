@@ -112,6 +112,10 @@ browser() {
   node tools/e2e_maslul.mjs --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
   tail -1 "$logs/maslul.log"
 
+  step "צלילים ואפקטים: מתג ההשתקה, תשובה נכונה ושגויה, סיום נושא, חזרה יומית, מבחן, הפחתת תנועה, כל רוחב"
+  node tools/e2e_fx.mjs > "$logs/fx.log" 2>&1 || { cat "$logs/fx.log"; exit 1; }
+  tail -1 "$logs/fx.log"
+
   step "קמפוס של קורסים רבים: קורס שני לדוגמה נבנה בכלים של קורס חדש, ומופיע לצד אפולו עם מפה, פרקים ותרגול יומי משותף"
   node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
   tail -1 "$logs/courses.log"
