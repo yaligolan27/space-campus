@@ -265,7 +265,7 @@ Every part of the course ends with a timed practice exam (first version; the cou
 
 **Wording rule (user decision, 2026-12-14): every quiz and exam on the site is practice.** The result is computed in the learner's browser, so it is not a grade.
 In any text a learner or staff member reads, write "מבחן תרגול" (topic quiz), "מבחן תרגול מסכם" (chapter and part exam) and "תוצאה"; never "ציון", "ציון עובר" or "לא עברת"
-(use "עוברים מ-70" and "עוד לא"). Where a result is shown, the engine adds the line "לתרגול בלבד. התוצאה אינה ציון רשמי בקורס." Exam titles in `00-meta.json` start with "מבחן תרגול מסכם: ".
+(use "עוברים מ-70" and "עוד לא"). Where a result is shown, the engine adds the line "לתרגול בלבד. התוצאה אינה ציון רשמי בקורס." In the in-person system (`#/sys`), where the staff see every result and use it in their assessment (user, 2026-12-20), the line is "התוצאה אינה ציון רשמי בקורס. הסגל רואה אותה ונעזר בה בהערכה." Exam titles in `00-meta.json` start with "מבחן תרגול מסכם: ".
 
 - Declared in `course.json` on the part: `"exam": { "id": "apollo-p1", "title": "...", "count": 30, "minutes": 45, "pass": 0.7 }`. The ids `apollo-p1` to `apollo-p4` are stable forever.
 - The whole-site build writes one page per part, `site/apollo/exam-<part id>/index.html` (template `campus/exam.html`, code `campus/exam.js`). Nothing is authored for it: it samples from the chapter exam pools (`"exam": true` questions, mcq and numeric), the same number from every built chapter of the part, spread over the chapter's topics.

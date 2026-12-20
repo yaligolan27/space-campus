@@ -158,7 +158,9 @@ const lessonHash = (c, L) => '#/lesson/' + c.id + '/' + L.id;
 const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 /* the rule of the practice exams: never "ציון", except in the one sentence that says the result is not one */
 const NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';
-const noGrade = (t) => !/ציון/.test(norm(t).split(NOTE).join(''));
+const SYS_NOTE = 'התוצאה אינה ציון רשמי בקורס. הסגל רואה אותה ונעזר בה בהערכה.';   // in the in-person system the staff see every result (user, 20.12)
+const SEEN = 'הסגל רואה את כל התוצאות, גם של התרגול היומי, ונעזר בהן בהערכה.';
+const noGrade = (t) => !/ציון/.test(norm(t).split(NOTE).join('').split(SYS_NOTE).join('').split('אף אחת מהן אינה ציון רשמי בקורס').join(''));
 
 /* the question on the screen, found in the course content; answers it right or wrong (or presses "לא בטוח") */
 async function answer(page, pool, how) {
@@ -921,7 +923,7 @@ console.log('10. the in-person system');
   const pr1 = await px.page.evaluate(() => [JSON.parse(localStorage.getItem('campus:apollo-p1:exam') || 'null'), JSON.parse(localStorage.getItem('campus:apollo-p1:hist') || 'null')]);
   check('the exam of the part: every question is a question of its chapters\' exams', found === 30, String(found));
   check('the exam of the part passed: said, and kept in the keys of the previous system', /עברת את מבחן התרגול המסכם/.test(pd) && pd.includes('30 מתוך 30') && !!pr1[0] && pr1[0].passed === true && pr1[0].score === 1 && !!pr1[1] && pr1[1].exam.length === 1, J(pr1));
-  check('the exam of the part: the words of a practice exam', noGrade(po + pd) && norm(pd).includes(NOTE));
+  check('the exam of the part: the words of a practice exam, and that the staff see the result', noGrade(po + pd) && norm(pd).includes(SYS_NOTE));
   check('the exam of the part: no errors', px.errors.length === 0, px.errors.join(' | '));
   await px.ctx.close();
 
@@ -968,7 +970,7 @@ console.log('10. the in-person system');
   const sc = (xpool.length - wrong) / xpool.length;
   check('the exam of the system is kept where the chapter pages keep it', Math.abs(ex.x.score - sc) < 1e-9 && ex.x.passed === (sc >= 0.7) && ex.x.day === T && ex.h.exam.length === 1, J(ex));
   const et = await text(ep, '.done-s');
-  check('its result: "לתרגול בלבד", never "ציון"', norm(et).includes(NOTE) && noGrade(et), et.slice(0, 200));
+  check('its result: not an official grade, the staff see it, never "ציון" otherwise', norm(et).includes(SYS_NOTE) && !norm(et).includes('לתרגול בלבד') && noGrade(et), et.slice(0, 200));
   await e.ctx.close();
 
   /* on a phone */
@@ -1310,6 +1312,7 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   const z = await pr('/maslul/#/sys/practice', { store: {} });
   check('practice before any lesson: when it starts, and the way to the first lesson', /התרגול מתחיל אחרי השיעור הראשון/.test(await text(z.page, '.rv-go')) && await href(z.page, '.rv-go .btn') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[0].id, await text(z.page, '.rv-go'));
   check('practice before any lesson: only what helps to start (the method is open, no empty charts)', await z.page.locator('.rv-stats, .rv-bars, .rv-rows').count() === 0 && await z.page.locator('.rv-how[open]').count() === 1);
+  check('practice: the method says the staff see every result, daily practice too', norm(await text(z.page, '.rv-how')).includes(SEEN));
   check('practice before any lesson: the side bar marks it', await z.page.locator('#sideNav .nav-i.on[href="#/sys/practice"]').count() === 1);
   await z.ctx.close();
 
@@ -1529,7 +1532,7 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   check('me: a chapter opens on a press, with a medal for a passed chapter', await p.locator('details.me-ch[data-ch="ap01"][open]').count() === 1 && /ארד/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-medal')));
   check('me: teaching Riki: its link in the lesson, and the lesson taught', await href(p, 'details.me-ch[data-ch="ap01"] .me-riki') === '#/sys/riki/apollo-01/t1' && /לימדת את ריקי/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-riki')));
   const res = norm(await text(p, '#me-res'));
-  check('me: the results: the chapter exam first, the lesson checks folded, the practice note', /מבחן התרגול של הפרק/.test(await text(p, '#me-res .me-xs .me-x.big')) && /85/.test(await text(p, '#me-res .me-x.big')) && /הבדיקות של השיעורים \(7\)/.test(res) && res.includes(NOTE), res.slice(0, 160));
+  check('me: the results: the chapter exam first, the lesson checks folded, the practice note', /מבחן התרגול של הפרק/.test(await text(p, '#me-res .me-xs .me-x.big')) && /85/.test(await text(p, '#me-res .me-x.big')) && /הבדיקות של השיעורים \(7\)/.test(res) && res.includes(SYS_NOTE), res.slice(0, 160));
   check('me: never "ציון"', noGrade(await text(p, 'main')));
   const gaps = await p.$$eval('#me-gaps .me-g', (a) => a.map((x) => [x.getAttribute('href'), x.innerText.replace(/\s+/g, ' ')]));
   check('me: to strengthen, first: the check of lesson 2.3, not passed yet', gaps.length && gaps[0][0] === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id && /50/.test(gaps[0][1]), J(gaps[0]));

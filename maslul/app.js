@@ -1742,7 +1742,7 @@
         VIEW = { part: null, chapter: null };
         shell(close, 'מבחן תרגול, פרק ' + ch.num, '<div class="done-s"><span class="done-ic ' + (pass ? 'ok' : 'sun') + '">' + ic(pass ? 'trophy' : 'repeat') + '</span><h1>' + (pass ? 'עברת את מבחן התרגול' : 'עוד לא הפעם') + '</h1>' +
           '<p class="score num">' + right + ' מתוך ' + of + '</p><p>' + (pass ? (SP.sys ? 'הפרק סגור. השאלות שלו ממשיכות בתרגול היומי של הקורס.' : 'הפרק סגור. השאלות שלו ממשיכות בחזרה היומית.') : 'התוצאה ' + pct + ', ועוברים מ-70. אפשר לחזור לשיעורים של הפרק ולנסות שוב.') + '</p>' +
-          '<p class="mut small">לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.</p>' +
+          '<p class="mut small">' + esc(noteText()) + '</p>' +
           '<div class="done-a">' + (pass && nx ? '<a class="btn ok" href="' + chHref(state(), nx) + '">לפרק הבא: ' + esc(nx.short) + '</a>' : '<a class="btn ok" href="' + SP.exam + cid + '" data-again>לנסות שוב</a>') +
           '<a class="link" href="' + close + '">חזרה לפרק</a></div></div>');
         var again = document.querySelector('[data-again]'); if (again) again.addEventListener('click', function (e) { e.preventDefault(); route(true); });
@@ -1794,7 +1794,7 @@
           shell(close, title, '<div class="done-s"><span class="done-ic ' + (ok ? 'ok' : 'sun') + '">' + ic(ok ? 'trophy' : 'repeat') + '</span><h1>' + (ok ? 'עברת את מבחן התרגול המסכם' : 'עוד לא הפעם') + '</h1>' +
             '<p class="score num">' + right + ' מתוך ' + pool.length + '</p>' +
             '<p>' + (weak.length ? 'כדאי לחזור על ' + weak.map(function (id) { var c = chapter(id); return 'פרק ' + c.num + ' (' + c.short + ')'; }).join(', ') + '.' : 'כל הפרקים של החלק עברו את הרף.') + '</p>' +
-            '<p class="mut small">לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.</p>' +
+            '<p class="mut small">' + esc(noteText()) + '</p>' +
             '<div class="done-a"><a class="btn ok" href="' + close + '">חזרה למסלול</a><a class="link" href="' + SYS.exam + 'part/' + pid + '" data-again>לנסות שוב</a></div></div>');
           var again = document.querySelector('[data-again]'); if (again) again.addEventListener('click', function (e) { e.preventDefault(); route(true); });
         } });
@@ -2964,7 +2964,8 @@
       'קודם מנסים להיזכר בלי לראות אפשרויות. הניסיון להיזכר הוא מה שמחזק את הזיכרון, יותר מקריאה חוזרת.',
       'אחרי תשובה נכונה מסמנים: ידעתי, התלבטתי או ניחשתי. ניחוש לא מקדם, והתלבטות מקרבת את החזרה הבאה.',
       'רעיון שלא נשלף חוזר מחר. שני פספוסים ברצף מורידים אותו תחנה אחת.',
-      'יום נספר ברצף אחרי מפגש שלם של כ-' + RV_TARGET + ' שאלות, כחמש דקות. מפגש שנקטע נשמר, ואפשר להמשיך אותו באותו יום.'
+      'יום נספר ברצף אחרי מפגש שלם של כ-' + RV_TARGET + ' שאלות, כחמש דקות. מפגש שנקטע נשמר, ואפשר להמשיך אותו באותו יום.',
+      SEEN_NOTE
     ].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
   }
   function rvFail(retry) {
@@ -3159,6 +3160,10 @@
   ];
   var STATION = ['לפני החזרה הראשונה', 'עברו את יום 3', 'עברו את יום 7', 'עברו את יום 14', 'עברו את יום 30'];
   var PRACTICE_NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';
+  /* the line under every result. In the in-person system the staff see every result of every trainee and use it in their
+     assessment (the user's choice in the UX research, 20.12), so there it says so; in the digital campus nobody else sees them */
+  var SEEN_NOTE = 'הסגל רואה את כל התוצאות, גם של התרגול היומי, ונעזר בהן בהערכה. אף אחת מהן אינה ציון רשמי בקורס.';
+  function noteText() { return SP.sys ? 'התוצאה אינה ציון רשמי בקורס. הסגל רואה אותה ונעזר בה בהערכה.' : PRACTICE_NOTE; }
   function meData() {
     if (!ME.p) { ME.p = getJson('data/apollo-me.json').then(function (d) { ME.d = d; return d; }); ME.p.catch(function () { ME.p = null; }); }
     return ME.p;
@@ -3386,7 +3391,7 @@
     return meCard('me-und', 'ההבנה שלי, שיעור אחרי שיעור', null, '<p class="rv-dim">כל משבצת היא שיעור. הצבע מעמיק ככל שמתקדמים: משלבי השיעור, דרך הבדיקה הקצרה, ועד רעיונות שנשמרים בזיכרון גם אחרי חודש. לחיצה על פרק פותחת את הפירוט.</p>' + legend + body);
   }
   function meResults(M) {
-    var note = '<p class="practice-note">' + PRACTICE_NOTE + '</p>';
+    var note = '<p class="practice-note">' + esc(noteText()) + '</p>';
     if (!M.exams.length) return meCard('me-res', 'התוצאות שלי', null, '<p class="rv-dim">עוד אין תוצאות. בסוף כל שיעור יש בדיקה קצרה, ובסוף כל פרק מבחן תרגול. אפשר לנסות כל אחד כמה פעמים.</p>' + note);
     function row(e) {
       return '<li><a class="me-x' + (e.kind !== 'quiz' ? ' big' : '') + '" href="' + e.href + '" title="' + esc(e.hist.length > 1 ? 'הניסיונות לפי הסדר: ' + e.hist.map(function (a) { return pct(a.s); }).join(' ← ') : '') + '">' +
@@ -3457,7 +3462,8 @@
       '<li><b>זמן למידה. </b>נספר רק כשהמסך פתוח מולך ועשית משהו בשתי הדקות האחרונות: בשיעורים, בבדיקות, במבחני התרגול ובתרגול היומי.</li>' +
       '<li><b>רמת הבנה. </b>' + esc(LEVELS.slice(1).map(function (L) { return L[0] + ': ' + L[1]; }).join(' ')) + '</li>' +
       '<li><b>מדד הבנה. </b>ממוצע של התוצאה הטובה בבדיקה של השיעור, חלק השיעור במבחן התרגול האחרון של הפרק, והתוצאה כשלימדת את ריקי את השיעור. תרגול עצמי עם ריקי, בלי בדיקת AI, שווה חצי.</li>' +
-      '<li><b>בדיקות ומבחני תרגול. </b>כולם לתרגול: הבדיקה בסוף כל שיעור, מבחן התרגול בסוף כל פרק ומבחן לכל חלק בקורס. אפשר לנסות כל אחד כמה פעמים, והתוצאה היא לתרגול בלבד.</li>' +
+      (SP.sys ? '<li><b>בדיקות ומבחני תרגול. </b>הבדיקה בסוף כל שיעור, מבחן התרגול בסוף כל פרק ומבחן לכל חלק בקורס. אפשר לנסות כל אחד כמה פעמים. ' + esc(SEEN_NOTE) + '</li>'
+        : '<li><b>בדיקות ומבחני תרגול. </b>כולם לתרגול: הבדיקה בסוף כל שיעור, מבחן התרגול בסוף כל פרק ומבחן לכל חלק בקורס. אפשר לנסות כל אחד כמה פעמים, והתוצאה היא לתרגול בלבד.</li>') +
       '<li><b>חוזק זיכרון. </b>הערכה של הסיכוי לשלוף רעיון היום. הוא יורד עם הזמן ועולה בכל חזרה מוצלחת, ולכן כל תחנה (3, 7, 14, 30 ימים) מחזיקה זמן רב יותר.</li>' +
       '</ul></details>';
   }
