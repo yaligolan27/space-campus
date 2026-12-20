@@ -326,10 +326,20 @@ async function answerIn(box, pool, how) {
   await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
   return { found: true, q };
 }
+/* the short quiz of a topic: one question on the screen at a time, "לשאלה הבאה", and the last one ends it */
+async function quizOne(page, form, how) {
+  const box = page.locator('#bqQ'), t = norm(await box.locator('.q-t').innerText()), q = form.find((x) => norm(x.q) === t);
+  if (!q) return false;
+  if (q.type === 'num') await box.locator('.numin input').fill(how === 'right' ? String(q.answer) : '987654');
+  else await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
+  return true;
+}
 async function quizAll(page, form, how) {
   let found = 0;
-  const n = await page.locator('#bqBody .bq-q').count();
-  for (let k = 0; k < n; k++) { const b = await answerIn(page.locator('#bqBody .bq-q').nth(k), form, typeof how === 'function' ? how(k) : how); if (b.found) found++; }
+  for (let k = 0; k < form.length && await page.locator('#bqQ').count(); k++) {
+    if (await quizOne(page, form, typeof how === 'function' ? how(k) : how)) found++;
+    await page.click('#bqQ [data-bqa="next"]');
+  }
   return found;
 }
 {
@@ -366,8 +376,19 @@ async function quizAll(page, form, how) {
   let r = await record(p);
   check('reading on is kept: past the reading, every sub-topic counts as read, and how far never goes back', r.topics[ch2.id].lessons[L3.id].mstep === P3.sections.length + 1 && r.topics[ch2.id].lessons[L3.id].parts.pos.maslul >= 0.4, J(r.topics[ch2.id].lessons[L3.id]));
   const form = P3.test.forms[0];
-  check('at the end: a short quiz on the topic, its questions together', await p.locator('#bqBody .bq-q').count() === form.length && new RegExp('עוברים מ-' + P3.test.pass).test(await text(p, '.bq-say')));
+  /* the quiz (the user, 2026-12-20): one question at a time, a way back, and nothing marked or counted until the end */
+  check('at the end: a short quiz on the topic, one question on the screen', await p.locator('#bqBody .bq-q').count() === 1 && (await text(p, '#bqQ .kick')).includes('שאלה 1 מתוך ' + form.length) && new RegExp('עוברים מ-' + P3.test.pass).test(await text(p, '.bq-say')));
+  check('the quiz: no way on before an answer, no way back on the first question', await p.locator('#bqQ [data-bqa="next"]').isDisabled() && !(await p.locator('#bqQ [data-bqa="back"]').count()));
+  await quizOne(p, form, 'wrong');
+  check('the quiz: an answer is only chosen, not marked, and no result yet', await p.locator('#bqQ .opt.sel, #bqQ .numin input').count() >= 1 && !(await p.locator('#bqQ .right, #bqQ .wrong, #bqQ .fb, #bqR').count()) && await p.locator('#bqQ [data-bqa="next"]').isEnabled());
+  const q1 = norm(await text(p, '#bqQ .q-t'));
+  await p.click('#bqQ [data-bqa="next"]');
+  check('the quiz: the next question, with a way back', (await text(p, '#bqQ .kick')).includes('שאלה 2 מתוך ' + form.length) && norm(await text(p, '#bqQ .q-t')) !== q1 && await p.locator('#bqQ [data-bqa="back"]').count() === 1 && await p.locator('#bqQ [data-bqa="next"]').isDisabled());
+  await p.click('#bqQ [data-bqa="back"]');
+  check('the quiz: back shows the question with the answer that was chosen, to change it', norm(await text(p, '#bqQ .q-t')) === q1 && (await p.locator('#bqQ .opt.sel').count() === 1 || await p.inputValue('#bqQ .numin input').catch(() => '') === '987654') && await p.locator('#bqQ [data-bqa="next"]').isEnabled());
+  check('the quiz: nothing is kept in the record before it ends', !(await record(p)).topics[ch2.id].lessons[L3.id].done);
   const found = await quizAll(p, form, 'right');
+  check('the quiz ends with every question and its answer, each marked', await p.locator('#bqBody .bq-q[data-bq]').count() === form.length && await p.locator('#bqBody .bq-q .fb').count() === form.length && !(await p.locator('#bqQ').count()));
   check('every question of the quiz is from the first form of the topic', found === form.length, found + '/' + form.length);
   const res = norm(await text(p, '#bqR'));
   check('the quiz: the result, done, and the way to the next topic', res.includes(form.length + ' מתוך ' + form.length) && /הנושא הושלם/.test(res) && await href(p, '#bqR .btn.pri') === lessonHash(ch2, ch2.lessons[3]), res.slice(0, 160));
@@ -445,7 +466,7 @@ async function quizAll(page, form, how) {
     check('a place in a topic (/s2) opens at that sub-topic', await gpg.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 260 && r.top > -40; }));
     const marks = await gpg.$$eval('.x-read .xt[data-term]', (a) => a.map((x) => [x.getAttribute('data-term'), x.getAttribute('role'), x.getAttribute('tabindex')]));
     check('glossary: the words of the course are marked in the text, each a button', marks.length >= 2 && marks.every((m) => m[1] === 'button' && m[2] === '0' && gp.terms.some((t) => t.id === m[0])), J(marks.slice(0, 4)));
-    check('glossary: closed at first, a button "מילון" at the top', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle]').count() === 1);
+    check('glossary: open beside the reading on a wide screen, a button "מילון" at the top', await gpg.locator('#gl').isVisible() && await gpg.locator('.ptop [data-gl-toggle][aria-pressed="true"]').count() === 1);
     const id0 = marks[0][0], t0 = gp.terms.find((t) => t.id === id0);
     await gpg.locator('.x-read .xt[data-term="' + id0 + '"]').first().click();
     await gpg.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
@@ -480,6 +501,61 @@ async function quizAll(page, form, how) {
     await gpg.click('#gl .gl-top [data-gl-x]');
     check('glossary: closed by its button', await gpg.locator('#gl').isHidden());
     check('glossary: no errors', g.errors.length === 0, g.errors.join(' | '));
+    /* the sides of the chapter (the user, 2026-12-20): the contents of the whole course at one side, the glossary at
+       the other, both can be closed; day and night, the podcast and the slides at the top; Riki, locked, at the corner */
+    {
+      const t = await open('/maslul/' + lessonHash(ch2, L1), { store: { 'etz7-state:solo': partway() } });
+      const tp = t.page;
+      await tp.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+      const box = (sel) => tp.locator(sel).first().boundingBox();
+      const tb = await box('#toc'), gb = await box('#gl'), ab = await box('.chap .blog');
+      check('contents: open at the right, the glossary at the left, the reading between them', !!tb && !!gb && !!ab && tb.x + tb.width >= 1438 && gb.x <= 1 && ab.x >= gb.x + gb.width && ab.x + ab.width <= tb.x + 1, J([tb, gb, ab]));
+      const rows = await tp.locator('#toc .toc-c').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href') })));
+      check('contents: every chapter of the course, each a link into it', rows.length === C.chapters.length && rows.every((r, i) => r.h.indexOf('#/lesson/' + C.chapters[i].id + '/') === 0), rows.length + '/' + C.chapters.length);
+      check('contents: the chapter being read is marked, the one before it done', /here/.test(rows[1].c) && /done/.test(rows[0].c) && rows.filter((r) => /here/.test(r.c)).length === 1 && await tp.getAttribute('#toc .toc-c.here', 'aria-current') === 'true', J(rows.slice(0, 3)));
+      const st = await tp.locator('#toc .toc-s .toc-i').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href') })));
+      check('contents: the stages of this chapter, the one on the screen marked', st.length === ch2.lessons.length + 2 && st[0].h === '#/lesson/' + ch2.id + '/open' && st[st.length - 1].h === '#/lesson/' + ch2.id + '/sum' && /\bon\b/.test(st[1].c) && st.filter((x) => /\bon\b/.test(x.c)).length === 1 && await tp.getAttribute('#toc .toc-i.on', 'aria-current') === 'step', J(st));
+      check('contents: the podcast and the slides of the chapter, there and at the top', await href(tp, '#toc [data-toc-md="podcast"]') === '#/media/' + ch2.id + '/podcast' && await href(tp, '#toc [data-toc-md="slides"]') === '#/media/' + ch2.id + '/slides' && await href(tp, '.ptop [data-top-md="podcast"]') === '#/media/' + ch2.id + '/podcast' && await href(tp, '.ptop [data-top-md="slides"]') === '#/media/' + ch2.id + '/slides');
+      await tp.click('#toc [data-toc-x]');
+      const ab2 = await box('.chap .blog');
+      check('contents: closed by its button, the reading takes the place, and it is remembered', await tp.locator('#toc').isHidden() && await tp.locator('.ptop [data-toc-toggle][aria-pressed="false"]').count() === 1 && ab2.x + ab2.width > tb.x - 200 && await tp.evaluate(() => localStorage.getItem('maslul:toc')) === '0');
+      await tp.click('.ptop [data-toc-toggle]');
+      check('contents: the button at the top opens it again', await tp.locator('#toc').isVisible() && await tp.evaluate(() => localStorage.getItem('maslul:toc')) === '1');
+      await tp.click('#gl .gl-top [data-gl-x]');
+      check('both sides can be closed', await tp.locator('#gl').isHidden() && await tp.locator('#toc').isVisible());
+      const th0 = await tp.evaluate(() => document.documentElement.getAttribute('data-theme'));
+      await tp.click('.ptop #themeBtn');
+      const th1 = await tp.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('campus:theme')]);
+      check('day and night: one button at the top of the chapter, kept for the whole site', th1[0] !== th0 && th1[0] === th1[1] && ['light', 'dark'].includes(th1[0]) && await tp.locator('#themeBtn').count() === 1, th0 + ' -> ' + J(th1));
+      const h0 = tp.url();
+      check('Riki: a locked circle at the bottom corner', await tp.locator('.rk-fab .rk-fab-b[aria-disabled="true"]').count() === 1 && await tp.locator('#rkFabNote').isHidden() && (await box('.rk-fab-b')).y > 760);
+      await tp.click('.rk-fab-b', { force: true });
+      check('Riki: a press says she is not here yet, on the same screen', await tp.locator('#rkFabNote').isVisible() && /ריקי עוד לא כאן/.test(await text(tp, '#rkFabNote')) && tp.url() === h0 && await tp.getAttribute('.rk-fab-b', 'aria-expanded') === 'true');
+      await tp.keyboard.press('Escape');
+      check('Riki: Escape closes the note', await tp.locator('#rkFabNote').isHidden());
+      await tp.click('.rk-fab-b', { force: true }); await tp.click('.blog h1');
+      check('Riki: a press outside closes the note', await tp.locator('#rkFabNote').isHidden());
+      await tp.click('#toc .toc-s .toc-i >> nth=2');
+      await tp.waitForFunction((h) => location.hash === h && document.querySelector('#toc .toc-i.on[href="' + h + '"]'), lessonHash(ch2, ch2.lessons[1]), { timeout: 8000 }).catch(() => {});
+      check('contents: a stage opens from it, and it stays open there', new URL(tp.url()).hash === lessonHash(ch2, ch2.lessons[1]) && await tp.locator('#toc').isVisible() && /\bon\b/.test(await tp.getAttribute('#toc .toc-s .toc-i >> nth=2', 'class')));
+      /* a tall simulation is drawn smaller, whole */
+      const sim = tp.locator('.x-read .xsim').first();
+      if (await sim.count()) {
+        await sim.scrollIntoViewIfNeeded(); await tp.waitForFunction(() => { const f = document.querySelector('.x-read .xsim.on iframe'); return f && parseFloat(f.style.height) > 0; }, null, { timeout: 10000 }).catch(() => {});
+        const m = await sim.evaluate((el) => { const f = el.querySelector('iframe'), fr = el.querySelector('.xsim-frame').getBoundingClientRect(), r = f.getBoundingClientRect(); return { own: parseFloat(f.style.height), fr: [fr.width, fr.height], r: [r.width, r.height], col: el.clientWidth }; });
+        check('a simulation takes a little over half the screen at most, drawn whole and smaller', m.own > 0 && m.fr[1] <= Math.max(900 * 0.56, m.own * 0.75) + 2 && Math.abs(m.r[1] - m.fr[1]) <= 3 && m.fr[0] <= m.col + 1, J(m));
+      }
+      check('the sides of the chapter: no errors', t.errors.length === 0, t.errors.join(' | '));
+      await t.ctx.close();
+      const tm = await open('/maslul/' + lessonHash(ch2, L1), { width: 390, store: { 'etz7-state:solo': partway() } });
+      await tm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+      check('on a phone: the contents and the glossary are closed at first, the reading has the screen', await tm.page.locator('#toc').isHidden() && await tm.page.locator('#gl').isHidden() && await tm.page.locator('.ptop [data-toc-toggle]').isVisible() && await tm.page.locator('.ptop #themeBtn').isVisible());
+      await tm.page.click('.ptop [data-toc-toggle]');
+      check('on a phone: the contents open as a drawer over the reading', await tm.page.locator('#toc').isVisible() && await tm.page.locator('.toc-scrim').isVisible() && await tm.page.locator('#toc .toc-c').count() === C.chapters.length);
+      await tm.page.click('#toc [data-toc-x]');
+      check('on a phone: closed, and nothing wider than the screen', await tm.page.locator('#toc').isHidden() && await tm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1) && tm.errors.length === 0, tm.errors.join(' | '));
+      await tm.ctx.close();
+    }
     if (SHOTS) { await gpg.locator('.x-read .xt[data-term]').first().click(); await gpg.waitForTimeout(1500); await gpg.screenshot({ path: join(SHOTS, 'glossary-1440.png') }); }
     await g.ctx.close();
     const gm = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { width: 390, store: { 'etz7-state:solo': partway() } });

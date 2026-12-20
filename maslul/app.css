@@ -1558,6 +1558,91 @@ a.md-row:hover{border-color:var(--pri)}
 }
 .bq-r .done-ic{border-radius:14px;margin:0;box-shadow:none} .bq-r .done-ic .ic{width:24px;height:24px}
 
+/* ---------- the chapter: the contents of the course at one side, the glossary at the other, Riki at the corner ---------- */
+.toc{position:fixed;z-index:40;top:0;bottom:0;inset-inline-start:0;width:300px;max-width:88vw;display:flex;flex-direction:column;background:var(--bg);border-inline-end:1px solid var(--line2);box-shadow:0 0 40px rgba(0,0,0,.25)}
+.toc[hidden],.toc-scrim[hidden]{display:none}
+.toc-scrim{display:none}
+.toc .gl-top{border-bottom:1px solid var(--line)}
+.toc-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 10px 20px}
+.toc-p h3{margin:14px 8px 6px;font-size:13px;font-weight:700;color:var(--mut)}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc-c{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:12px;color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:600}
+.toc-c:hover,.toc-i:hover{background:var(--sf2);color:var(--ink)}
+.toc-n{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--sf2);border:2px solid var(--line2);font-size:12.5px;font-weight:800;color:var(--mut)}
+.toc-n .ic{width:14px;height:14px;stroke-width:3}
+.toc-t{display:flex;flex-direction:column;min-width:0}
+.toc-t small{font-size:12.5px;font-weight:600;color:var(--mut)}
+.toc-c.done .toc-n{background:var(--ok);border-color:var(--ok);color:#FFFFFF}
+.toc-c.part .toc-n{border-color:var(--prii);color:var(--prii)}
+.toc-c.here{background:var(--suns);color:var(--ink)}
+.toc-c.here .toc-n{background:var(--sun);border-color:var(--sun);color:#3D2A00}
+.toc-c.here small{color:var(--ink2)}
+.toc-s{margin:2px 0 8px!important;padding-inline-start:21px!important;border-inline-start:0}
+.toc-i{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 8px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;border-inline-start:3px solid var(--line2);border-start-start-radius:0;border-end-start-radius:0}
+.toc-i i{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center}
+.toc-i i .ic{width:10px;height:10px;stroke-width:4}
+.toc-i.done i{background:var(--ok);border-color:var(--ok);color:#FFFFFF}
+.toc-i span{min-width:0}
+.toc-i.on{border-inline-start-color:var(--sun);background:var(--sf);color:var(--ink);font-weight:800}
+.toc-i.on i{border-color:var(--sun)}
+.toc-md{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.toc-md b{flex:1 0 100%;font-size:13px;color:var(--mut)}
+.toc-md a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;background:var(--sf);border:2px solid var(--line2);color:var(--ink2);text-decoration:none;font-weight:700;font-size:14px}
+.toc-md a:hover{border-color:var(--prii);color:var(--prii)}
+.toc-md .ic{width:18px;height:18px}
+.chap-top .iconbtn{width:40px;height:40px;border-radius:12px;text-decoration:none}
+.chap-top .iconbtn .ic{width:19px;height:19px}
+.chap-top{gap:10px}
+@media (min-width:1101px){
+  body.toc-open .player{padding-inline-start:300px}
+  body.toc-open .ptop{padding-inline-start:20px}
+  body.toc-open.gl-open .gl{width:340px}
+  body.toc-open.gl-open .player{padding-inline-end:340px}
+}
+@media (max-width:1100px){
+  .toc-scrim{display:block;position:fixed;inset:0;z-index:39;background:rgba(5,8,24,.45)}
+}
+@media (max-width:760px){
+  .glbtn[data-toc-toggle] span{display:none}
+}
+.rk-fab{--fab-bottom:20px;position:fixed;z-index:30;bottom:calc(var(--fab-bottom) + env(safe-area-inset-bottom,0px));inset-inline-end:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.rk-fab>*{pointer-events:auto}
+.rk-fab-b{order:2;position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;color:var(--mut);box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer}
+.rk-fab-b>.ic{width:24px;height:24px}
+.rk-fab-l{position:absolute;top:-4px;inset-inline-end:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);border:2px solid var(--line2);color:var(--ink2)}
+.rk-fab-l .ic{width:11px;height:11px;stroke-width:2.6}
+.rk-fab.on .rk-fab-b{border-color:var(--prii);color:var(--prii)}
+.rk-fab-n{order:1;margin:0;max-width:240px;padding:12px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--line2);box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:14px;line-height:1.5;color:var(--ink2)}
+.rk-fab-n[hidden]{display:none}
+.rk-fab-n b{display:block;color:var(--ink);font-size:15px}
+@media (min-width:1101px){
+  body.gl-open .rk-fab{inset-inline-end:400px}
+  body.toc-open.gl-open .rk-fab{inset-inline-end:360px}
+}
+@media (max-width:760px){
+  .rk-fab{inset-inline-end:14px}
+  .rk-fab-b{width:48px;height:48px}
+  .chap .chap-nav{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+/* the short quiz of a topic: one question at a time, a way back, the result at the end */
+.bq-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bq-dots{display:flex;gap:5px}
+.bq-dots i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.bq-dots i.got{background:var(--prii)}
+.bq-dots i.on{background:var(--sun);box-shadow:0 0 0 3px var(--suns)}
+.bq-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.bq-f .btn{display:inline-flex;align-items:center;gap:6px}
+.bq-f .btn .ic{width:16px;height:16px}
+.bq-k{margin:22px 0 4px;font-size:16px;color:var(--ink2)}
+.bq-q .q-t:focus{outline:none}
+/* a tall simulation is drawn smaller, as one piece (simFit) */
+.x-read .xsim-frame{width:100%;max-width:100%;justify-self:center}
+.x-read .xsim iframe{transform-origin:top right}
+@media (min-width:1101px){ body.gl-open .rk-fab,body.toc-open.gl-open .rk-fab{inset-inline-end:20px;z-index:41} }
+.bq h2,.bq-q{scroll-margin-top:150px}
+.toc .gl-top::before{display:none}
+.toc .gl-top{padding-top:14px}
+
 /* ---- the campus shell [core]: the user button with its gear, "my courses", the streak, the personal area, the settings,
         the forms of the inquiries (2026-12-20) ---- */
 /* the settings are not one more row of the navigation: a round gear attached to the user button */
@@ -1783,4 +1868,10 @@ a.mng-c:hover{border-color:var(--pri)}
   .mng-kv dt{font-size:12.5px;margin-top:6px}
   .mng-cols .col-side{max-width:none}
   .seg.mng-f{align-self:stretch;min-width:0}
+}
+
+/* Riki's circle on the screens of the campus: above the tab bar of a phone, and the end of a page clears it */
+@media (max-width:760px){
+  .tabbar + .rk-fab{--fab-bottom:90px}
+  body:has(.tabbar + .rk-fab){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 }

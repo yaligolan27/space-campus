@@ -116,6 +116,10 @@ browser() {
   node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
   tail -1 "$logs/courses.log"
 
+  step "מעטפת הקמפוס: הקורסים שלי, סטריק, האזור האישי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
+  node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
+  tail -1 "$logs/campus.log"
+
   step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
   node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
   tail -1 "$logs/crawl.log"
