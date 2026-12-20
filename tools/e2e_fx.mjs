@@ -96,11 +96,21 @@ async function answerIn(box, pool, how) {
 const L3 = ch2.lessons[2], P3 = PK2.lessons.find((l) => l.id === L3.id);
 const forms = (P3.test && P3.test.forms) || [], allQ = forms.flat().concat(PK2.sections.map((s) => s.check).filter(Boolean));
 const lesson = '#/lesson/' + ch2.id + '/L3';
+/* the short quiz at the end of a topic, in either of its forms: every question on the screen and checked at once, or one
+   question at a time (#bqQ) with all the answers shown together at the end */
 async function topicQuiz(page, how) {
   await page.waitForSelector('#bqBody .bq-q', { timeout: 10000 });
+  if (await page.locator('#bqQ').count()) {
+    for (let k = 0; k < 40 && await page.locator('#bqQ').count(); k++) {
+      const box = page.locator('#bqQ'), t = norm(await box.locator('.q-t').innerText()), q = allQ.find((x) => norm(x.q) === t);
+      if (q.type === 'num') await box.locator('.numin input').fill(how === 'right' ? String(q.answer) : '987654');
+      else await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
+      await page.click('#bqQ [data-bqa="next"]');
+    }
+    return;
+  }
   const n = await page.locator('#bqBody .bq-q').count();
-  for (let k = 0; k < n; k++) { await answerIn(page.locator('#bqBody .bq-q').nth(k), allQ, typeof how === 'function' ? how(k, n) : how); await tick(page, 30); }
-  return n;
+  for (let k = 0; k < n; k++) { await answerIn(page.locator('#bqBody .bq-q').nth(k), allQ, how); await tick(page, 30); }
 }
 
 /* 1 + 2: the switch and the presses, on a wide screen */
@@ -129,33 +139,43 @@ async function topicQuiz(page, how) {
   await v.ctx.close();
 }
 
-/* 3 + 4: answers in a topic, and the end of the topic */
+/* 3 + 4: answers in a topic (the checks inside the reading), and the end of the topic (its short quiz) */
 if (forms.length) {
   const v = await open(lesson), p = v.page;
-  const n = await p.locator('#bqBody .bq-q').count().then(async (c) => c || (await p.waitForSelector('#bqBody .bq-q'), p.locator('#bqBody .bq-q').count()));
-  const first = p.locator('#bqBody .bq-q').nth(0);
-  await first.scrollIntoViewIfNeeded();
-  await answerIn(first, allQ, 'right'); await tick(p, 60);
-  check('a right answer chimes, and only that (not the tick of the press too)', J(await log(p)) === J(['right']), J(await log(p)));
-  check('a right answer throws stars', await stars(p) > 0);
-  await p.waitForTimeout(1100);
-  check('the stars are gone a moment later', await stars(p) === 0);
+  await p.waitForSelector('#bqBody .bq-q', { timeout: 10000 });
+  const cks = p.locator('.ck[data-ckq]'), nck = await cks.count();
+  check('the topic has checks inside its reading', nck >= 1, String(nck));
+  if (nck >= 1) {
+    await cks.nth(0).scrollIntoViewIfNeeded();
+    await answerIn(cks.nth(0), allQ, 'right'); await tick(p, 60);
+    check('a right answer chimes, and only that (not the tick of the press too)', J(await log(p)) === J(['right']), J(await log(p)));
+    check('a right answer throws stars', await stars(p) > 0);
+    await p.waitForTimeout(1100);
+    check('the stars are gone a moment later', await stars(p) === 0);
+  }
+  if (nck >= 2) {
+    await clear(p);
+    await cks.nth(1).scrollIntoViewIfNeeded();
+    await answerIn(cks.nth(1), allQ, 'wrong'); await tick(p, 60);
+    check('a wrong answer sounds low, with no stars', J(await log(p)) === J(['wrong']) && await stars(p) === 0, J(await log(p)));
+  }
+  if (nck >= 3) {
+    await clear(p);
+    await cks.nth(2).scrollIntoViewIfNeeded();
+    await answerIn(cks.nth(2), allQ, 'reveal'); await tick(p, 60);
+    check('"show me" stays neutral', J(await log(p)) === J(['reveal']), J(await log(p)));
+  }
   await clear(p);
-  await answerIn(p.locator('#bqBody .bq-q').nth(1), allQ, 'wrong'); await tick(p, 60);
-  check('a wrong answer sounds low, with no stars', J(await log(p)) === J(['wrong']) && await stars(p) === 0, J(await log(p)));
-  await clear(p);
-  await answerIn(p.locator('#bqBody .bq-q').nth(2), allQ, 'reveal'); await tick(p, 60);
-  check('"show me" stays neutral', J(await log(p)) === J(['reveal']), J(await log(p)));
-  for (let k = 3; k < n; k++) { await answerIn(p.locator('#bqBody .bq-q').nth(k), allQ, 'wrong'); await tick(p, 30); }
-  await p.waitForSelector('#bqR:not([hidden])'); await p.waitForTimeout(700);
+  await topicQuiz(p, 'wrong');
+  await p.waitForSelector('#bqR.no'); await p.waitForTimeout(700);
   const l = await log(p);
-  check('the topic was not passed: calm notes at the end, no rain of stars', await p.locator('#bqR.no').count() === 1 && l[l.length - 1] === 'again' && await rain(p) === 0, J(l));
+  check('the topic was not passed: calm notes at the end, once, and no rain of stars', l[l.length - 1] === 'again' && l.filter((x) => x === 'again').length === 1 && await rain(p) === 0, J(l));
   await p.locator('#bqR [data-again]').first().click();
   await clear(p);
   await topicQuiz(p, 'right');
   await p.waitForSelector('#bqR.ok'); await p.waitForTimeout(700);
   const l2 = await log(p);
-  check('the topic is finished: the phrase of the end after the last chime', l2[l2.length - 1] === 'done' && l2[l2.length - 2] === 'right', J(l2));
+  check('the topic is finished: the phrase of the end, once', l2[l2.length - 1] === 'done' && l2.filter((x) => x === 'done').length === 1, J(l2));
   check('the topic is finished: a rain of stars over the screen, which takes no press', await rain(p) === 1 && await p.evaluate(() => getComputedStyle(document.getElementById('fx-layer')).pointerEvents) === 'none');
   await p.waitForTimeout(1900);
   check('the rain ends by itself', await rain(p) === 0);
@@ -208,7 +228,7 @@ if (forms.length) {
   await topicQuiz(p, 'right');
   await p.waitForSelector('#bqR.ok'); await p.waitForTimeout(700);
   const l = await log(p);
-  check('reduce motion: the sounds stay', l.includes('right') && l[l.length - 1] === 'done', J(l));
+  check('reduce motion: the sounds stay', l[l.length - 1] === 'done', J(l));
   check('reduce motion: no stars, no rain, nothing animated', await stars(p) === 0 && await rain(p) === 0 && await p.evaluate(() => getComputedStyle(document.querySelector('#bqR .done-ic')).animationName) === 'none');
   await v.ctx.close();
 }

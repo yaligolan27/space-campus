@@ -250,20 +250,29 @@
     /* the last answer of a quiz sounds first; the result follows it */
     setTimeout(function () { celebrate(kind, icn); }, Date.now() - answered < 400 ? 520 : 60);
   }
-  function scan(n) {
+  function scan(n, fbs, ics) {
     if (n.nodeType !== 1) return;
     var k, l;
-    if (n.matches('.fb')) answer(n);
-    else if (n.matches('.done-ic')) result(n);
+    if (n.matches('.fb')) fbs.push(n);
+    else if (n.matches('.done-ic')) ics.push(n);
     if (!n.firstElementChild) return;
-    l = n.querySelectorAll('.fb'); for (k = 0; k < l.length; k++) answer(l[k]);
-    l = n.querySelectorAll('.done-ic'); for (k = 0; k < l.length; k++) result(l[k]);
+    l = n.querySelectorAll('.fb'); for (k = 0; k < l.length; k++) fbs.push(l[k]);
+    l = n.querySelectorAll('.done-ic'); for (k = 0; k < l.length; k++) ics.push(l[k]);
+  }
+  /* several answers shown at once are a quiz that kept its answers to the end: they count, and only its result sounds */
+  function together(fbs) {
+    var n = 0, k;
+    for (k = 0; k < fbs.length; k++) if (once(fbs[k])) n++;
+    if (n && fresh(3000)) open += n;
   }
   function watch() {
     var app = D.getElementById('app'); if (!app || !W.MutationObserver) return;
     new MutationObserver(function (list) {
       var k, j, a;
-      for (k = 0; k < list.length; k++) { a = list[k].addedNodes; for (j = 0; j < a.length; j++) scan(a[j]); }
+      var fbs = [], ics = [];
+      for (k = 0; k < list.length; k++) { a = list[k].addedNodes; for (j = 0; j < a.length; j++) scan(a[j], fbs, ics); }
+      if (fbs.length > 1) together(fbs); else if (fbs.length) answer(fbs[0]);
+      for (k = 0; k < ics.length; k++) result(ics[k]);
       mount();
       if (entering) {
         entering = false;
