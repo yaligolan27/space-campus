@@ -1045,9 +1045,15 @@
   /* ---------- the glossary of the chapter: tap a marked word in the text and its card opens at the side ----------
      The words come from the pack (pk.terms: t, en, d, id, k, l, f, s, a, r, v); the marks in the text are
      <span class="xt" data-term="id"> (tools/build_hub_apollo.py). The panel stays open from step to step until it is
-     closed, so it goes along with the reading; on a phone it is a sheet from below. */
+     closed, so it goes along with the reading; on a phone it is a sheet from below.
+     In a chapter (the user, 2026-12-20 19:21 IL: "as in the previous chapter page, in the new design"): on a wide
+     screen the glossary is a card that always stands at the right of the reading and the contents a card at its left,
+     with no button that opens or closes them; every word is a full card, and a word in the text shows a short
+     explanation when the pointer stands on it. On a narrow screen both are drawers. */
   var GL = { pk: null, cid: null, open: false, sel: null, q: '', f: 'all', step: [] };
-  try { var glv = localStorage.getItem('maslul:gl'); GL.open = innerWidth > 1100 && (glv === '1' || (glv == null && innerWidth > 1280)); } catch (e) {}   /* open beside the reading on a wide screen, until it is closed */
+  function sideWide() { return innerWidth >= 1200; }                     /* room for a card at each side of the reading */
+  function chapOn() { return !!document.querySelector('.player.chap'); }
+  function sideDocked() { return chapOn() && sideWide(); }
   function glTerm(id) { return GL.pk && (GL.pk.terms || []).filter(function (t) { return t.id === id; })[0]; }
   function glIds(host) {                           /* the words marked in a step, in order, once each */
     var seen = {}, out = [];
@@ -1059,45 +1065,50 @@
     var L = (GL.pk.lessons || []).filter(function (l) { return (l.sections || []).indexOf(t.a) >= 0; })[0];
     return L ? (SP.sys ? '#/sys' : '#') + '/lesson/' + GL.cid + '/' + L.id + '/s' + (L.sections.indexOf(t.a) + 1) : null;
   }
-  function glRow(t) {
-    return '<button type="button" class="gl-row' + (t.id === GL.sel ? ' on' : '') + '" data-gl="' + esc(t.id) + '"><b>' + esc(t.t) + '</b>' + (t.k === 'formula' ? '<span class="chip sm">נוסחה</span>' : '') + '<small>' + esc(t.d) + '</small></button>';
-  }
-  function glCard(t) {
-    var w = glWhere(t), here = w && location.hash.indexOf(w.replace(/\/s\d+$/, '')) === 0 && /\/s(\d+)$/.exec(w);
-    return '<article class="gl-card" aria-label="' + esc(t.t) + '"><div class="gl-h"><h3 tabindex="-1">' + esc(t.t) + '</h3>' + (t.en ? '<bdi dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div>' +
-      '<p>' + (t.l || esc(t.d)) + '</p>' +
+  function glCard(t, on) {                         /* a word: its name, English, explanation, formula and symbols; the chosen one also its drawing */
+    var w = glWhere(t), sec = w && (GL.pk.sections || []).filter(function (x) { return x.id === t.a; })[0];
+    var rel = (t.r || []).map(glTerm).filter(Boolean);
+    return '<article class="gl-card' + (on ? ' on' : '') + '" data-gl-id="' + esc(t.id) + '" aria-label="' + esc(t.t) + '"><div class="gl-h">' +
+      (on ? '<h3 tabindex="-1">' + esc(t.t) + '</h3>' : '<h3><button type="button" class="gl-t" data-gl="' + esc(t.id) + '">' + esc(t.t) + '</button></h3>') +
+      (t.en ? '<bdi dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div>' +
+      '<p>' + (on ? t.l || esc(t.d) : esc(t.d)) + '</p>' +
       (t.f ? '<div class="gl-f" dir="ltr">' + t.f + '</div>' : '') +
       (t.s && t.s.length ? '<ul class="gl-s">' + t.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
-      (t.v && GL.pk.slug ? '<div class="gl-v"><iframe title="' + esc('ציור: ' + t.t) + '" scrolling="no" src="../hub/' + esc((GL.pk.domain || 'apollo') + '-sims/') + esc(GL.pk.slug) + '.html#' + esc(t.v) + '"></iframe></div>' : '') +
-      ((t.r && t.r.length) || w ? '<div class="gl-l">' + (w && !here ? '<a class="link" href="' + w + '">איפה זה מוסבר</a>' : '') +
-        (t.r || []).map(glTerm).filter(Boolean).map(function (r) { return '<button type="button" class="chip" data-gl="' + esc(r.id) + '">' + esc(r.t) + '</button>'; }).join('') + '</div>' : '') +
+      (on && t.v && GL.pk.slug ? '<div class="gl-v"><iframe title="' + esc('ציור: ' + t.t) + '" scrolling="no" src="../hub/' + esc((GL.pk.domain || 'apollo') + '-sims/') + esc(GL.pk.slug) + '.html#' + esc(t.v) + '"></iframe></div>' : '') +
+      (w || rel.length ? '<div class="gl-l">' + (w ? '<span class="gl-w">איפה זה מוסבר ' + ic('arrow') + '</span><a href="' + w + '">' + esc(sec ? sec.n : 'בנושא') + '</a>' : '') +
+        rel.map(function (r) { return '<button type="button" data-gl="' + esc(r.id) + '">' + esc(r.t) + '</button>'; }).join('') + '</div>' : '') +
       '</article>';
   }
   function glList() {
-    var all = (GL.pk && GL.pk.terms) || [], q = GL.q.trim().toLowerCase(), sel = glTerm(GL.sel);
-    var hit = all.filter(function (t) { return (GL.f === 'all' || (GL.f === 'formula') === (t.k === 'formula')) && (!q || (t.t + ' ' + (t.en || '') + ' ' + t.d).toLowerCase().indexOf(q) >= 0); });
-    var h = sel && !q ? glCard(sel) : '';
-    var step = GL.step.filter(function (id) { return id !== GL.sel; }).map(glTerm).filter(Boolean);
-    if (!q && step.length) h += '<h4 class="gl-k">בצעד הזה</h4><div class="gl-rows">' + step.map(glRow).join('') + '</div>';
-    h += '<h4 class="gl-k">' + (q ? hit.length ? hit.length + ' מילים נמצאו' : 'לא נמצאה מילה כזאת בפרק' : 'כל המילים בפרק (' + hit.length + ')') + '</h4><div class="gl-rows">' + hit.map(glRow).join('') + '</div>';
-    return h;
+    var all = (GL.pk && GL.pk.terms) || [], q = GL.q.trim().toLowerCase(), sel = glTerm(GL.sel), inStep = {};
+    function fits(t) { return GL.f === 'all' || (GL.f === 'formula') === (t.k === 'formula'); }
+    function cards(a) { return a.map(function (t) { return glCard(t, false); }).join(''); }
+    if (q) {
+      var hit = all.filter(function (t) { return fits(t) && (t.t + ' ' + (t.en || '') + ' ' + t.d).toLowerCase().indexOf(q) >= 0; });
+      return '<h4 class="gl-k">' + (hit.length ? hit.length + ' מונחים נמצאו' : 'לא נמצא מונח כזה בפרק') + '</h4>' + cards(hit);
+    }
+    var step = GL.step.map(glTerm).filter(function (t) { return t && t !== sel && fits(t); });
+    step.forEach(function (t) { inStep[t.id] = 1; });
+    var rest = all.filter(function (t) { return t !== sel && !inStep[t.id] && fits(t); });
+    return (sel && fits(sel) ? glCard(sel, true) : '') +
+      (step.length ? '<h4 class="gl-k">במסך הזה</h4>' + cards(step) : '') +
+      (rest.length ? '<h4 class="gl-k">' + (step.length ? 'שאר המונחים בפרק' : 'כל המונחים בפרק') + '</h4>' + cards(rest) : '');
   }
   function glHtml() {
     if (!GL.pk) return '';
     return '<div class="gl-scrim" data-gl-x' + (GL.open ? '' : ' hidden') + '></div><aside class="gl" id="gl" aria-label="מילון המושגים של הפרק"' + (GL.open ? '' : ' hidden') + '>' +
-      '<div class="gl-top"><span class="gl-ic">' + ic('book') + '</span><div class="grow"><b>מילון המושגים</b><small>' + esc('פרק ' + GL.pk.num + ' · ' + ((GL.pk.terms || []).length) + ' מילים') + '</small></div>' +
+      '<div class="gl-top"><span class="gl-ic">' + ic('book') + '</span><div class="grow"><b>מילון המושגים</b><small>' + esc('פרק ' + GL.pk.num + ' · ' + ((GL.pk.terms || []).length) + ' מונחים') + '</small></div>' +
       '<button type="button" class="iconbtn" data-gl-x aria-label="סגירת המילון">' + ic('x') + '</button></div>' +
-      '<div class="gl-tools"><label class="gl-search">' + ic('search') + '<span class="sr">חיפוש במילון</span><input type="search" placeholder="חיפוש מילה" value="' + esc(GL.q) + '" data-gl-q></label>' +
-      '<div class="seg sm" role="group" aria-label="סוג">' + [['all', 'הכל'], ['term', 'מונחים'], ['formula', 'נוסחאות']].map(function (x) { return '<button type="button" data-gl-f="' + x[0] + '" aria-pressed="' + (GL.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="gl-tools"><label class="gl-search">' + ic('search') + '<span class="sr">חיפוש במילון</span><input type="search" placeholder="חיפוש מונח" value="' + esc(GL.q) + '" data-gl-q></label>' +
+      '<div class="gl-chips" role="group" aria-label="סוג">' + [['all', 'הכל'], ['term', 'מונחים'], ['formula', 'נוסחאות']].map(function (x) { return '<button type="button" data-gl-f="' + x[0] + '" aria-pressed="' + (GL.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="gl-body" id="glBody">' + glList() + '</div></aside>';
   }
   function glSync() {                              /* the panel, the button and the marks in the text agree */
     var g = document.getElementById('gl'), sc = document.querySelector('.gl-scrim'), b = document.querySelector('[data-gl-toggle]');
     if (g) g.hidden = !GL.open; if (sc) sc.hidden = !GL.open;
-    if (b) b.setAttribute('aria-pressed', String(GL.open));
+    if (b && b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(GL.open));
     document.body.classList.toggle('gl-open', !!GL.open && !!g); window.dispatchEvent(new Event('maslul:fit'));
     [].forEach.call(document.querySelectorAll('.xt[data-term]'), function (x) { x.classList.toggle('on', GL.open && x.getAttribute('data-term') === GL.sel); });
-    try { localStorage.setItem('maslul:gl', GL.open ? '1' : '0'); } catch (e) {}
   }
   function glBody() { var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); b.scrollTop = 0; } glSync(); }
   function glOpen(id) {
@@ -1108,7 +1119,11 @@
     glBody();
     var h = document.querySelector('#gl .gl-card h3'); if (h && id) h.focus({ preventScroll: true });
   }
-  function glClose() { var had = document.activeElement && document.activeElement.closest && document.activeElement.closest('#gl'); GL.open = false; glSync(); if (had) { var b = document.querySelector('[data-gl-toggle]'); if (b) b.focus(); } }
+  function glClose() {
+    if (sideDocked()) return;                      /* a card at the side of the chapter: always there */
+    var had = document.activeElement && document.activeElement.closest && document.activeElement.closest('#gl'); GL.open = false; glSync();
+    if (had) { var b = document.querySelector('.ptop [data-gl-toggle], .ptop [data-toc-toggle]'); if (b) b.focus(); }
+  }
   document.addEventListener('click', function (e) {
     if (!GL.pk || !e.target.closest) return;
     var x = e.target.closest('.xt[data-term]');
@@ -1122,7 +1137,8 @@
   document.addEventListener('input', function (e) { if (GL.pk && e.target.matches && e.target.matches('[data-gl-q]')) { GL.q = e.target.value; var b = document.getElementById('glBody'); if (b) b.innerHTML = glList(); } });
   document.addEventListener('keydown', function (e) {
     if (!GL.pk) return;
-    if (e.key === 'Escape' && GL.open) { glClose(); return; }
+    if (e.key === 'Escape') tipHide();
+    if (e.key === 'Escape' && GL.open && !sideDocked()) { glClose(); return; }
     var x = e.target.closest && e.target.closest('.xt[data-term]');
     if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); glOpen(x.getAttribute('data-term')); }
   }, true);
@@ -1131,6 +1147,32 @@
     if (f && e.source === f.contentWindow && d.h > 0) f.style.height = Math.ceil(d.h) + 'px';
     if (f && e.source === f.contentWindow && d.ready) f.closest('.gl-v').classList.add('on');
   });
+  /* a word in the text under the pointer (or the keyboard): its name, English and short explanation in a small window
+     beside it, as the previous chapter page did. Only a window over the page: nothing is redrawn, no address changes. */
+  var TIP = null, tipFor = null;
+  function tipHide() { if (TIP) TIP.hidden = true; if (tipFor) { tipFor.removeAttribute('aria-describedby'); tipFor = null; } }
+  function tipShow(x) {
+    var t = glTerm(x.getAttribute('data-term')); if (!t) return;
+    if (!TIP) { TIP = document.createElement('div'); TIP.id = 'xtTip'; TIP.className = 'xt-tip'; TIP.setAttribute('role', 'tooltip'); document.body.appendChild(TIP); }
+    tipHide();
+    TIP.innerHTML = '<div class="xt-tip-h"><b>' + esc(t.t) + '</b>' + (t.en ? '<i aria-hidden="true">·</i><bdi dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div><p>' + esc(t.d) + '</p>' +
+      '<small>' + (t.v ? 'לחיצה פותחת את המונח במילון, עם המחשה' : 'לחיצה פותחת את המונח במילון') + '</small>';
+    TIP.hidden = false; tipFor = x; x.setAttribute('aria-describedby', 'xtTip');
+    var r = x.getClientRects()[0] || x.getBoundingClientRect(), w = TIP.offsetWidth, h = TIP.offsetHeight;
+    var top = r.bottom + 10; if (top + h > innerHeight - 12) top = Math.max(12, r.top - h - 10);
+    TIP.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.right - w))) + 'px'; TIP.style.top = Math.round(top) + 'px';
+  }
+  document.addEventListener('mouseover', function (e) {
+    if (!GL.pk) return;
+    var x = e.target.closest && e.target.closest('.x-read .xt[data-term]');
+    if (!x) { if (tipFor && !(document.activeElement === tipFor && tipFor.matches(':focus-visible'))) tipHide(); return; }
+    if (x !== tipFor && matchMedia('(hover: hover)').matches) tipShow(x);
+  });
+  document.addEventListener('focusin', function (e) { var x = GL.pk && e.target.closest && e.target.closest('.x-read .xt[data-term]'); if (x && x.matches(':focus-visible')) tipShow(x); });
+  document.addEventListener('focusout', function (e) { if (tipFor && e.target === tipFor) tipHide(); });
+  document.addEventListener('click', tipHide, true);
+  window.addEventListener('scroll', function () { if (tipFor) tipHide(); }, { passive: true, capture: true });
+  window.addEventListener('hashchange', tipHide);
   function termsBox(ids) {                         /* the words of a step, under its reading or its question: each opens its card */
     var ts = ids.map(glTerm).filter(Boolean);
     if (!ts.length) return '';
@@ -1142,43 +1184,73 @@
     return out;
   }
 
-  /* ---------- the contents of the whole course, beside the chapter (the user, 2026-12-20) ----------
-     Every part and chapter of the course; the chapter being read is open with its stages and the stage on the screen is
-     marked. On a wide screen it stands at the side (the glossary at the other side) and can be closed; on a narrow one it
-     is a drawer that the button at the top opens. Its foot: the podcast and the slides of the chapter. */
+  /* ---------- the contents, beside the chapter (the user, 2026-12-20) ----------
+     As in the previous chapter page: the outline of the chapter being read, its topics and under each its sub-topics;
+     the topic on the screen is open and the sub-topic at the top of the screen is marked. Under it, closed, every
+     chapter of the course ("where am I" in the whole course), and at its foot the podcast and the slides of the chapter.
+     On a wide screen it is a card that always stands at the left of the reading (the glossary at the right); on a
+     narrow one it is a drawer that the one button at the top opens, and the glossary opens from a row in it. */
   var TOC = { open: false };
-  function tocWide() { return innerWidth > 1100; }
-  try { TOC.open = tocWide() && localStorage.getItem('maslul:toc') !== '0'; } catch (e) {}
-  function tocHtml(s, ch, key) {
+  function tocHtml(s, ch, key, parts) {
+    function row(k, name, done, extra) {
+      return '<a class="toc-g' + (k === key ? ' on' : '') + (done ? ' done' : '') + '" href="' + stageHref(ch, k) + '"' + (k === key ? ' aria-current="step"' : '') + '><span>' + esc(name) + '</span>' + (done ? ic('check') : '') + '</a>' + (extra || '');
+    }
+    var out = '<li>' + row('open', 'פתיחה', false) + '</li>' + ch.lessons.map(function (L, i) {
+      var subs = ((parts.topics || {})[L.id] || []).filter(function (b) { return b.t === 'h' && b.sec; }), on = L.id === key, id = 'tocS' + (i + 1);
+      return '<li class="toc-li">' + '<div class="toc-r">' + row(L.id, L.n, lessonRec(s, ch.id, L.id).done,
+        subs.length ? '<button type="button" class="toc-tw" data-toc-tw aria-expanded="' + on + '" aria-controls="' + id + '" aria-label="' + esc('תתי הנושאים של ' + L.n) + '">' + ic('chev') + '</button>' : '') + '</div>' +
+        (subs.length ? '<ol class="toc-s" id="' + id + '"' + (on ? '' : ' hidden') + '>' + subs.map(function (b, k) {
+          return '<li><a class="toc-i" href="' + stageHref(ch, L.id, k + 1) + '"' + (on ? ' data-sec="' + (k + 1) + '"' : '') + '>' + esc(b.text) + '</a></li>';
+        }).join('') + '</ol>' : '') + '</li>';
+    }).join('') + '<li>' + row('sum', 'סיכום ומבחן', progress(s, ch).passed) + '</li>';
     var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
     var place = key === 'open' ? 'פתיחה' : key === 'sum' ? 'סיכום ומבחן' : 'נושא ' + ki + ' מתוך ' + ch.lessons.length;
-    var h = C.parts.map(function (P) {
+    var all = C.parts.map(function (P) {
       return '<section class="toc-p"><h3>' + esc(P.n.replace(' · ', ': ')) + '</h3><ol>' + P.ids.map(chapter).filter(Boolean).map(function (c) {
         var p = progress(s, c), here = c.id === ch.id, st = p.proven ? 'done' : here ? 'now' : p.started || p.done ? 'part' : 'todo';
-        var row = '<a class="toc-c ' + st + (here ? ' here' : '') + '" href="' + (here ? stageHref(c, 'open') : chHref(s, c)) + '"' + (here ? ' aria-current="true"' : '') + '><span class="toc-n">' + (p.proven ? ic('check') : c.num) + '</span><span class="toc-t">' + esc(c.short) + (here ? '<small>' + esc('כאן נמצאים · ' + place) + '</small>' : p.proven ? '' : p.done ? '<small>' + p.done + ' מתוך ' + p.of + ' נושאים</small>' : '') + '</span></a>';
-        return '<li>' + row + '</li>';
+        return '<li><a class="toc-c ' + st + (here ? ' here' : '') + '" href="' + (here ? stageHref(c, 'open') : chHref(s, c)) + '"' + (here ? ' aria-current="true"' : '') + '><span class="toc-n">' + (p.proven ? ic('check') : c.num) + '</span><span class="toc-t">' + esc(c.short) + (here ? '<small>' + esc('כאן נמצאים · ' + place) + '</small>' : p.proven ? '' : p.done ? '<small>' + p.done + ' מתוך ' + p.of + ' נושאים</small>' : '') + '</span></a></li>';
       }).join('') + '</ol></section>';
     }).join('');
-    return '<div class="toc-scrim" data-toc-x' + (TOC.open ? '' : ' hidden') + '></div><aside class="toc" id="toc" aria-label="תוכן העניינים של הקורס"' + (TOC.open ? '' : ' hidden') + '>' +
-      '<div class="gl-top"><span class="gl-ic">' + ic('list') + '</span><div class="grow"><b>תוכן העניינים</b><small>' + esc(C.n || 'כל הקורס') + '</small></div>' +
-      '<button type="button" class="iconbtn" data-toc-x aria-label="סגירת תוכן העניינים">' + ic('x') + '</button></div>' +
-      '<nav class="toc-body" aria-label="פרקי הקורס">' + h + '</nav>' +
-      '<div class="toc-md">' + mdBlock(ch) + '</div></aside>';
+    return '<div class="toc-scrim" data-toc-x' + (TOC.open ? '' : ' hidden') + '></div><aside class="toc' + (SP.sys ? '' : ' with-fab') + '" id="toc" aria-label="תוכן העניינים"' + (TOC.open ? '' : ' hidden') + '>' +
+      '<div class="toc-top"><div class="grow"><b>תוכן עניינים</b><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small></div>' +
+      '<button type="button" class="iconbtn sm" data-toc-x aria-label="סגירת תוכן העניינים">' + ic('x') + '</button></div>' +
+      '<nav class="toc-body" aria-label="נושאי הפרק"><ol class="toc-o">' + out + '</ol>' +
+      '<details class="toc-all"><summary>' + ic('chev') + '<span>כל פרקי הקורס</span></summary>' + all + '</details></nav>' +
+      '<div class="toc-md">' + (GL.pk ? '<button type="button" class="toc-glb" data-gl-toggle>' + ic('book') + '<span>מילון המושגים</span></button>' : '') + mdBlock(ch) + '</div></aside>';
   }
-  function tocSync(keep) {
-    var t = document.getElementById('toc'), sc = document.querySelector('.toc-scrim'), b = document.querySelector('[data-toc-toggle]');
+  function tocSync() {
+    var t = document.getElementById('toc'), sc = document.querySelector('.toc-scrim'), b = document.querySelector('.ptop [data-toc-toggle]');
     if (t) t.hidden = !TOC.open; if (sc) sc.hidden = !TOC.open;
-    if (b) b.setAttribute('aria-pressed', String(TOC.open));
+    if (b) b.setAttribute('aria-expanded', String(TOC.open));
     document.body.classList.toggle('toc-open', !!TOC.open && !!t); window.dispatchEvent(new Event('maslul:fit'));
-    if (keep && tocWide()) try { localStorage.setItem('maslul:toc', TOC.open ? '1' : '0'); } catch (e) {}
-    if (TOC.open && t) { var on = t.querySelector('.toc-c.here'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
+    if (TOC.open && t) { var on = t.querySelector('.toc-g.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-toc-toggle],[data-toc-x]'); if (!t || !document.getElementById('toc')) return;
-    TOC.open = t.hasAttribute('data-toc-toggle') ? !TOC.open : false; tocSync(true);
-    if (!TOC.open && t.hasAttribute('data-toc-x')) { var b = document.querySelector('[data-toc-toggle]'); if (b) b.focus(); }
+    if (!e.target.closest || !document.getElementById('toc')) return;
+    var tw = e.target.closest('[data-toc-tw]');
+    if (tw) {                                      /* the sub-topics of a topic open and close in place */
+      var ol = document.getElementById(tw.getAttribute('aria-controls')), was = tw.getAttribute('aria-expanded') === 'true';
+      tw.setAttribute('aria-expanded', String(!was)); if (ol) ol.hidden = was;
+      return;
+    }
+    var a = e.target.closest('#toc a[href], #gl a[href]');
+    if (a) {                                       /* a place in the topic on the screen: the reading rolls to it, nothing is redrawn */
+      var m = /^(#\/(?:sys\/)?lesson\/[^/]+\/[^/]+)\/s(\d+)$/.exec(a.getAttribute('href')), tg = m && document.getElementById('sec-' + m[2]);
+      if (tg && location.hash.replace(/\/s\d+$/, '') === m[1]) {
+        e.preventDefault();
+        if (!sideWide()) { TOC.open = false; tocSync(); glClose(); }
+        tg.scrollIntoView({ behavior: smooth(), block: 'start' });
+      }
+      return;
+    }
+    var t = e.target.closest('[data-toc-toggle],[data-toc-x],.toc-glb'); if (!t || sideDocked()) return;
+    TOC.open = t.hasAttribute('data-toc-toggle') ? !TOC.open : false; tocSync();
+    if (!TOC.open && t.hasAttribute('data-toc-x')) { var b = document.querySelector('.ptop [data-toc-toggle]'); if (b) b.focus(); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && TOC.open && !tocWide() && document.getElementById('toc')) { TOC.open = false; tocSync(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && TOC.open && !sideDocked() && document.getElementById('toc')) { TOC.open = false; tocSync(); } });
+  try {                                            /* the window crosses the width: the cards stand at the sides, or become drawers */
+    matchMedia('(min-width:1200px)').addEventListener('change', function (m) { if (!chapOn()) return; GL.open = TOC.open = m.matches; glSync(); tocSync(); });
+  } catch (e) { /* an old browser */ }
 
   /* ---------- Riki, the circle at the bottom corner ----------
      Locked for now (the user, 2026-12-20): a press opens a short note, and a second press, Escape or a press outside
@@ -1287,6 +1359,7 @@
       dropLeave();
       document.body.classList.add('in-player');
       GL.pk = pk; GL.cid = cid; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
+      GL.open = TOC.open = sideWide();             /* cards at the sides on a wide screen, drawers (closed) on a narrow one */
       var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
       var nextK = keys[ki + 1];
       function stName(k) { return k === 'open' ? 'פתיחת הפרק' : k === 'sum' ? 'סיכום ומבחן' : ch.lessons.filter(function (L) { return L.id === k; })[0].n; }
@@ -1330,13 +1403,22 @@
       APP.innerHTML = '<div class="player chap">' +
         '<header class="ptop chap-top"><a class="iconbtn backbtn" href="' + close + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>חזרה למערכת</span></a><b class="ptop-t">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</b><span class="grow"></span>' +
                 '<button class="iconbtn" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה" title="בהיר / כהה">' + ic(document.documentElement.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>' +
-        '<button type="button" class="glbtn" data-toc-toggle aria-pressed="' + TOC.open + '" aria-controls="toc">' + ic('list') + '<span>תוכן עניינים</span></button>' +
-        (GL.pk ? '<button type="button" class="glbtn" data-gl-toggle aria-pressed="' + GL.open + '" aria-controls="gl">' + ic('book') + '<span>מילון</span></button>' : '') + axis(s, ch, key) + '</header>' +
+        '<button type="button" class="iconbtn toc-btn" data-toc-toggle aria-expanded="' + TOC.open + '" aria-controls="toc" aria-label="תוכן העניינים והמילון" title="תוכן העניינים והמילון">' + ic('list') + '</button>' + axis(s, ch, key) + '</header>' +
         '<main class="stage" id="main"><article class="idea blog">' + body + '</article></main>' +
-        (nextK ? '<footer class="chap-nav"><div class="chap-nav-in"><a class="btn pri" href="' + stageHref(ch, nextK) + '" data-next><span>' + esc(nextK === 'sum' ? 'לסיכום ולמבחן' : (key === 'open' ? 'לנושא הראשון: ' : 'לנושא הבא: ') + stName(nextK)) + '</span>' + ic('chev') + '</a></div></footer>' : '') + '</div>' + tocHtml(s, ch, key) + glHtml() + (SP.sys ? '' : rikiFab());
-      if (!tocWide()) TOC.open = false;
+        (nextK ? '<footer class="chap-nav"><div class="chap-nav-in"><a class="btn pri" href="' + stageHref(ch, nextK) + '" data-next><span>' + esc(nextK === 'sum' ? 'לסיכום ולמבחן' : (key === 'open' ? 'לנושא הראשון: ' : 'לנושא הבא: ') + stName(nextK)) + '</span>' + ic('chev') + '</a></div></footer>' : '') + '</div>' + tocHtml(s, ch, key, parts) + glHtml() + (SP.sys ? '' : rikiFab());
       tocSync();
-      var host = document.getElementById('main');
+      var host = document.getElementById('main'), top = document.querySelector('.chap-top'), ro = null, spy = 0;
+      function topH() { document.documentElement.style.setProperty('--chap-h', top.offsetHeight + 'px'); }   /* the cards stand under the top bar */
+      topH(); if (window.ResizeObserver) { ro = new ResizeObserver(topH); ro.observe(top); }
+      function onSpy() {                           /* the sub-topic at the top of the screen is marked in the contents */
+        if (spy) return;
+        spy = requestAnimationFrame(function () {
+          spy = 0; var k = 1;
+          [].forEach.call(host.querySelectorAll('h2.x-sec[data-sec]'), function (h) { if (h.getBoundingClientRect().top < innerHeight * 0.4) k = +h.getAttribute('data-sec'); });
+          [].forEach.call(document.querySelectorAll('#toc .toc-i[data-sec]'), function (a) { a.classList.toggle('on', +a.getAttribute('data-sec') === k); });
+        });
+      }
+      if (L0) { window.addEventListener('scroll', onSpy, { passive: true }); onSpy(); }
       wireSims(host);
       GL.step = glIds(host); glBody();
       /* the checks inside the reading */
@@ -1349,6 +1431,7 @@
       var stop = L0 ? topicWire(ch, Li, L0, pkL, pk, R, host) : null;
       LEAVE = function () {
         if (stop) stop();
+        if (ro) ro.disconnect(); window.removeEventListener('scroll', onSpy); tipHide();
         document.body.classList.remove('in-player', 'gl-open', 'toc-open'); GL.pk = null;
         var mins = Math.min((Date.now() - t0) / 60000, 60);
         if (mins >= 0.5) change(function (st) { st.topic = cid; st.course = C.id; addMinutes(st, mins); });
