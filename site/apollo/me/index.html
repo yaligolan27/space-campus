@@ -2851,6 +2851,9 @@ window.Campus = (function () {
   /* a request that failed: one line in the box, and a button that tries again */
   function serverTrouble(box, e, again, label) {
     var m = String((e && e.message) || e || ''), signed = /not_signed_in|JWT|401|not_active/.test(m);
+    /* an exam of the in-person course that the staff open (docs/practice-exams.md): not a fault, so no "try again" */
+    var held = /exam_(locked|scheduled|retake_scheduled)/.test(m) ? 'המבחן עוד סגור.' : /exam_used/.test(m) ? 'כבר נבחנת במבחן הזה.' : /exam_closed/.test(m) ? 'המבחן נסגר.' : '';
+    if (held) { box.appendChild(el('p', { class: 'q-fb' }, [el('span', { class: 'no' }, held), document.createTextNode(' את המבחנים של המחזור פותח הסגל, וניסיון נוסף (מועד ב) נותן המפקד.')])); return; }
     box.appendChild(el('p', { class: 'q-fb' }, [el('span', { class: 'no' }, signed ? 'צריך להיכנס לחשבון כדי לענות.' : 'לא הצלחנו להגיע לשרת.'),
       document.createTextNode(signed ? ' המבחן נבדק בשרת, ולכן הוא פתוח רק למי שנכנס.' : ' כדאי לבדוק את החיבור ולנסות שוב.')]));
     if (again) box.appendChild(el('button', { class: 'btn', type: 'button', onclick: again }, label || 'לנסות שוב'));

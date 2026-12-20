@@ -210,6 +210,9 @@
 .stf .f-check span{color:var(--ink2)}
 .stf .f-actions,.dlg .f-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .stf .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+/* the window of an exam (מבחנים): when it opens and closes, side by side, one under the other on a phone */
+.stf .ex-win{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin:12px 0}
+.stf .ex-win .in{min-height:46px;font-size:15.5px}
 .stf .tools .in{min-height:46px;font-size:15.5px;padding-block:6px;flex:1 1 150px;width:auto}
 .stf .tools .grow{flex:3 1 220px}
 .stf .dayboxes{display:flex;gap:6px;flex-wrap:wrap}
