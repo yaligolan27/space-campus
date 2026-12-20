@@ -23,7 +23,6 @@
   .fx-btn.only-m{display:grid}
   .ptop .fx-btn{width:36px;margin-inline-start:-6px}
 }
-@media (max-width:359px){.cbar .fx-btn{display:none}}   /* a very narrow phone: the switch stays at the top of a lesson */
 
 /* a screen the learner moved to comes in softly */
 .fx-on #main.fx-enter{animation:fx-in .22s ease-out}

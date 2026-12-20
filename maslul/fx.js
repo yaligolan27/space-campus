@@ -14,8 +14,9 @@
    Sounds are made here (Web Audio): no files, nothing to download, and nothing sounds before the first press.
 
    The learner's choices:
-     sound      on / off, kept on this device (maslul:sound). The button is added to the side bar, to the top bar of a
-                phone and to the top of a lesson; any element with data-fx-sound switches it too (a settings screen).
+     sound      on / off, kept on this device (maslul:sound). The switch is a row of the settings screen (the gear beside
+                the user button: any element with data-fx-sound switches it), and a button added to the top of a
+                focused screen (a lesson, an exam, a practice session), where there is no gear.
      motion     follows the system: with "reduce motion" there are no stars, no springs and no moving screens.
    For other screens: window.CampusFx { play(name), burst(el), celebrate('done'|'big'|'streak'|'again', el),
      sound(), setSound(on), motion(), control(cls) -> html of the switch }. The event campus:fx tells of a change. */
@@ -108,19 +109,10 @@
     try { D.dispatchEvent(new CustomEvent('campus:fx', { detail: { sound: ON } })); } catch (e) { /* an old browser */ }
   }
   W.addEventListener('storage', function (e) { if (e.key === KEY) { ON = e.newValue !== '0'; paint(); } });
-  /* the switch joins the bars the screens draw: the side bar (above the account row), the top bar of a phone, a lesson */
+  /* the switch joins the top of a focused screen (a lesson, an exam, a practice session). A regular screen has the gear
+     of the settings beside the user button, and the switch is a row there (settingsScreen() in app.js) */
   function mount() {
-    var nav = D.getElementById('sideNav'), bars, k, b;
-    if (nav && !nav.querySelector('.fx-snd')) {
-      var rows = nav.querySelectorAll('a.nav-i'), last = rows[rows.length - 1];
-      if (last) last.insertAdjacentHTML('beforebegin', control('fx-nav'));   /* looks as a row, but is not one: the rows are the screens */
-    }
-    bars = D.querySelectorAll('.cbar');
-    for (k = 0; k < bars.length; k++) {
-      if (bars[k].querySelector('.fx-snd')) continue;
-      b = bars[k].querySelector('.streak, .av');
-      if (b) b.insertAdjacentHTML('beforebegin', control('fx-btn only-m'));
-    }
+    var bars, k, b;
     bars = D.querySelectorAll('.ptop');
     for (k = 0; k < bars.length; k++) {           /* in the first row of the bar: before the glossary or the count, else at its end */
       if (bars[k].querySelector('.fx-snd')) continue;
@@ -212,14 +204,14 @@
   function mark() { touched = Date.now(); }
   D.addEventListener('pointerdown', mark, true);
   D.addEventListener('keydown', mark, true);
-  var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .glbtn, .seg button, .av, button, a.tile, a.cc, a.tp, a.part, a.stg-i, a.hook, [role="button"], summary';
+  var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .glbtn, .seg button, .av, .uset, .uchip-me, button, a.tile, a.cc, a.tp, a.part, a.stg-i, a.hook, a.rowl, a.side-link, [role="button"], summary';
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(PRESS);
     if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
     lastPress = b; mark();
     if (b.hasAttribute('data-fx-sound')) { setSound(!ON); return; }
     if (b.hasAttribute('data-fin')) { open = 0; setTimeout(function () { celebrate('done', b); }, 0); return; }
-    var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, a.tile, a.cc, a.tp, a.part, a.stg-i') ? 'nav' : 'tap';
+    var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, .uset, .uchip-me, a.tile, a.cc, a.tp, a.part, a.stg-i, a.rowl, a.side-link') ? 'nav' : 'tap';
     /* an answer that is checked on the press sounds its result, not the press: the screens answer before this runs */
     setTimeout(function () { if (Date.now() - answered > 120) play(name); }, 0);
   }, true);

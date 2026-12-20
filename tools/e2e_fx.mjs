@@ -2,14 +2,15 @@
      node tools/e2e_fx.mjs        after: bash tools/build_web.sh
    The script serves dist/ itself; the sign-in library is replaced by a stand-in, as in tools/e2e_maslul.mjs.
    What it checks:
-     1. the sound switch: in the side bar, in the top bar of a phone and at the top of a lesson; off is kept on the
-        device, and nothing sounds while it is off
+     1. the sound switch: a row of the settings screen (the gear beside the user button) and a button at the top of a
+        focused screen (a lesson, a practice session); off is kept on the device, and nothing sounds while it is off
      2. presses: a row of the navigation and a button tick; nothing sounds before the first press
      3. answers in a topic: a right answer chimes and throws stars, a wrong one sounds low, "show me" stays neutral
      4. a topic finished: the phrase of the end and the rain of stars; not passed: calm notes, no rain
      5. the daily practice done: the flame; a practice exam passed: the fanfare
      6. "reduce motion": the same sounds, no stars, no rain, nothing animated
-     7. every width: no errors, nothing scrolls sideways, the switch never pushes a bar wider than the screen */
+     7. every width: no errors, nothing scrolls sideways, the switch never pushes a bar wider than the screen; a regular
+        screen has no sound button of its own, the settings screen has the one switch */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -118,20 +119,21 @@ async function topicQuiz(page, how) {
   const v = await open('#/'), p = v.page;
   check('motion allowed: the page is marked for effects', await p.evaluate(() => document.documentElement.classList.contains('fx-on')));
   check('nothing sounds before the first press', J(await log(p)) === '[]');
-  const sw = p.locator('#sideNav .fx-snd');
-  check('the switch stands in the side bar, above the account row, and says that sounds are on', await sw.count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.innerText()));
-  check('the rows of the navigation are as they were: the switch is not a link', await p.locator('#sideNav .nav-i.fx-snd').count() === 0 && await p.locator('#sideNav .nav-g .fx-snd').count() === 0);
+  check('a regular screen has no sound button of its own: the gear beside the user button opens the settings', await p.locator('#sideNav .fx-snd, .cbar .fx-snd, [data-fx-sound]').count() === 0 && await p.locator('#sideNav a.uset').getAttribute('href') === '#/settings');
   await p.click('#sideNav a.nav-i[href="#/practice"]'); await tick(p);
   check('a row of the navigation ticks', J(await log(p)) === J(['nav']), J(await log(p)));
-  check('the switch is still there after the screen changed, once', await p.locator('.fx-snd').count() >= 1 && await p.locator('.ptop .fx-snd').count() <= 1);
-  await p.goBack(); await p.waitForSelector('#sideNav');
+  await p.click('#sideNav a.uset'); await p.waitForSelector('#main .sw[data-fx-sound]'); await tick(p);
+  const sw = p.locator('#main .sw[data-fx-sound]');
+  check('the settings screen holds the switch, once, and it says that sounds are on', await p.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')), await sw.getAttribute('aria-label'));
+  check('the gear ticks as a row of the navigation does', J(await log(p)) === J(['nav', 'nav']), J(await log(p)));
   await clear(p);
-  await p.click('#sideNav .fx-snd'); await tick(p);
-  check('off: kept on the device, the switch says so, and the press itself is silent', await p.evaluate(() => localStorage.getItem('maslul:sound')) === '0' && await p.locator('#sideNav .fx-snd').getAttribute('aria-pressed') === 'false' && J(await log(p)) === '[]', J(await log(p)));
+  await sw.click(); await tick(p);
+  check('off: kept on the device, the switch says so, and the press itself is silent', await p.evaluate(() => localStorage.getItem('maslul:sound')) === '0' && await sw.getAttribute('aria-pressed') === 'false' && /צלילים: כבויים/.test(await sw.getAttribute('aria-label')) && J(await log(p)) === '[]', J(await log(p)));
   await p.click('#sideNav a.nav-i[href="#/practice"]'); await tick(p);
   check('off: nothing sounds', J(await log(p)) === '[]');
+  await p.click('.stk-now .btn'); await p.waitForSelector('.ptop .fx-snd');
   await p.reload(); await p.waitForSelector('.ptop .fx-snd');
-  check('off is remembered after a reload', await p.locator('.ptop .fx-snd').getAttribute('aria-pressed') === 'false' && await p.evaluate(() => window.CampusFx.sound()) === false);
+  check('off is remembered after a reload: the button at the top of a practice session says so', await p.locator('.ptop .fx-snd').count() === 1 && await p.locator('.ptop .fx-snd').getAttribute('aria-pressed') === 'false' && await p.evaluate(() => window.CampusFx.sound()) === false);
   await p.click('.ptop .fx-snd'); await tick(p);
   check('on again: it answers with its own sound', J(await log(p)) === J(['on']) && await p.evaluate(() => localStorage.getItem('maslul:sound')) === '1', J(await log(p)));
   check('the close button of a lesson is still the one round button at its top', await p.locator('.ptop .iconbtn').count() === 1);
@@ -185,7 +187,7 @@ if (forms.length) {
 
 /* 5: the daily practice (the flame) and a practice exam passed (the fanfare) */
 {
-  const v = await open('#/practice'), p = v.page;
+  const v = await open('#/practice/go'), p = v.page;
   await p.waitForSelector('.quizq', { timeout: 10000 });
   const n = await p.locator('.steps i').count();
   for (let k = 0; k < n; k++) {
@@ -200,8 +202,8 @@ if (forms.length) {
   check('the flame throws its sparks, without a rain', await rain(p) === 0);
   await clear(p);
   await p.goto(BASE + '/maslul/#/'); await p.waitForSelector('#sideNav');
-  await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('.done-s, .quizq'); await tick(p, 200);
-  check('the same end screen, only opened: silent', !(await log(p)).includes('streak'), J(await log(p)));
+  await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('.stk-now'); await tick(p, 200);
+  check('the streak screen with its flame, only opened: silent', !(await log(p)).includes('streak') && await p.locator('.stk-c .big-flame').count() === 1, J(await log(p)));
   await v.ctx.close();
 
   const pool = PK1.test.filter((q) => q.type === 'mcq' || q.type === 'num');
@@ -235,15 +237,16 @@ if (forms.length) {
 
 /* 7: widths */
 for (const width of [320, 360, 390, 760, 900, 1100, 1440]) {
-  for (const hash of ['#/', '#/course/apollo', lesson, '#/practice']) {
+  for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/go', '#/settings']) {
     const v = await open(hash, { width }), p = v.page;
     await tick(p, 250);
-    const phone = width <= 760, inPlayer = await p.locator('.ptop').count() > 0, bar = inPlayer || !phone || await p.locator('.cbar').count() > 0;   /* the course map of a phone has no top bar */
-    if (!bar) { check(width + ' ' + hash + ': nothing scrolls sideways', await sideways(p) <= 0); await v.ctx.close(); continue; }
-    const shown = await p.evaluate(() => [...document.querySelectorAll('.fx-snd')].filter((b) => b.offsetWidth > 0).length);
+    const inPlayer = await p.locator('.ptop').count() > 0, set = hash === '#/settings';
+    const shown = await p.evaluate(() => [...document.querySelectorAll('[data-fx-sound]')].filter((b) => b.offsetWidth > 0).length);
     check(width + ' ' + hash + ': nothing scrolls sideways', await sideways(p) <= 0, String(await sideways(p)));
-    check(width + ' ' + hash + ': one sound switch in sight' + (width < 360 && !inPlayer ? ' (none on a very narrow top bar)' : ''), width < 360 && !inPlayer ? shown === 0 : shown === 1, String(shown));
-    if (phone && !inPlayer && width >= 360) check(width + ' ' + hash + ': the switch is in the top bar, a finger wide', await p.evaluate(() => { const b = document.querySelector('.cbar .fx-snd'); return !!b && b.offsetWidth >= 40 && b.offsetHeight >= 40; }));
+    /* a focused screen: the button at its top; the settings: the switch; any other screen: none (the gear is one press away) */
+    check(width + ' ' + hash + ': ' + (inPlayer || set ? 'one sound switch in sight' : 'no sound button on a regular screen'), shown === (inPlayer || set ? 1 : 0), String(shown));
+    if (set) check(width + ' ' + hash + ': the switch is a finger wide, and the gear that opens the screen is in sight', await p.evaluate(() => { const b = document.querySelector('#main .sw'); return !!b && b.offsetWidth >= 44 && b.offsetHeight >= 30; }) &&
+      await p.evaluate(() => [...document.querySelectorAll('a.uset')].filter((a) => a.offsetWidth > 0).length) === 1);
     check(width + ' ' + hash + ': no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }

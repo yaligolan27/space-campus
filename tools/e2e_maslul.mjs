@@ -8,8 +8,9 @@
    a small stand-in (the real one steps aside when window.CampusAuth is already there). No database is needed. The clock is
    fixed at Monday 14.12.2026, 10:20 in Israel. The answers come from the course content itself (the campus packs).
      1. the way in: the new design opens /maslul/, the current design is sent back to the campus, the switch is there
-     2. the campus home: digital courses only, "continue", the daily practice as the first thing when it waits (the hook of
-        the streak), the in-person courses behind their own link, never a schedule or attendance
+     2. the campus home ("הקורסים שלי"): digital courses only, "continue", the daily practice as the first thing when it
+        waits (the hook of the streak), the systems of the in-person courses as an appendix, never a schedule or
+        attendance; the side bar of the campus (my courses, the streak, the personal area, the user with the gear)
      3. the in-person courses: apart, each with its own system; what a member and someone outside see
      4. the course home: the map (parts, a wave of chapter stations), a station opens its chapter at once, no schedule or
         attendance
@@ -17,8 +18,9 @@
         video, the checks in the reading, the short quiz, Riki, back up to the video), what is kept (where the learner
         stopped, the result, the questions that join the daily practice), the opening, the summary, the glossary
      6. the practice exam of a chapter: from 70, the result kept, "מבחן תרגול" and "תוצאה", never "ציון"
-     7. the daily practice of the campus: before any lesson, questions waiting (the same spaced-repetition schedule as the
-        campus), done for today, five more on request; questions of other courses are not counted
+     7. the daily practice of the campus: the streak screen (#/practice) before any lesson, with questions waiting and when
+        done for today; the session (#/practice/go: the same spaced-repetition schedule as the campus), five more on
+        request; questions of other courses are not counted. The screens of the campus in full: tools/e2e_campus.mjs
      8. day / night: the device's setting at first, the choice is kept for the whole site
      9. on a phone: the tab bar with the practice waiting, the path from top to bottom, the lesson with its button at the bottom
     10. the in-person system (#/sys), "a campus of one course" in the same screens: the way in from /apollo-system/, what someone
@@ -232,18 +234,21 @@ console.log('2. the campus home');
   const n = 12;                                                                 /* 12 questions wait (partway) */
   const hook = await text(q, '.hook');
   check('questions wait: the hook of the streak comes first, before "continue"', await q.evaluate(() => { const k = document.querySelector('.hook'), hh = document.querySelector('.hero'); return !!k && !!hh && !!(k.compareDocumentPosition(hh) & Node.DOCUMENT_POSITION_FOLLOWING); }), hook);
-  check('the hook: 3 days in a row, ' + n + ' questions keep it, and its minutes', /3 ימים ברצף/.test(hook) && hook.includes(n + ' שאלות') && (await text(q, '.hook .btn')).includes(Math.max(1, Math.round(n * 0.5)) + ' דקות') && await href(q, '.hook .btn') === '#/practice', hook);
+  check('the hook: 3 days in a row, ' + n + ' questions keep it, and its minutes', /3 ימים ברצף/.test(hook) && hook.includes(n + ' שאלות') && (await text(q, '.hook .btn')).includes(Math.max(1, Math.round(n * 0.5)) + ' דקות') && await href(q, '.hook .btn') === '#/practice/go', hook);
   check('the greeting of the morning with the name', norm(await text(q, '.hello h1')) === 'בוקר טוב, נועה', await text(q, '.hello h1'));
   check('the streak in the top bar: 3 days (today not counted yet)', /3/.test(await text(q, '.cbar .streak')), await text(q, '.cbar .streak'));
   const cards = await q.locator('.courses .cc:not(.ghost)').evaluateAll((a) => a.map((e) => ({ t: e.innerText, h: e.getAttribute('href') })));
   check('my courses: only the digital Apollo, with its progress', cards.length === 1 && cards[0].t.includes('התהליך המבצעי') && cards[0].h === '#/course/apollo' && /1 מתוך 13/.test(cards[0].t) && /קורס דיגיטלי/.test(cards[0].t), JSON.stringify(cards));
-  check('more digital courses will show up next to it', /קורסים דיגיטליים נוספים/.test(await text(q, '.courses .cc.ghost')));
+  check('a course that is missing is one press away: the request for a new course', /חסר כאן קורס/.test(await text(q, '.courses .cc.ghost')) && await href(q, '.courses .cc.ghost') === '#/request-course', await text(q, '.courses .cc.ghost'));
   const all = await q.locator('#app').innerText();
   check('the in-person course is not among the courses, not even as a link to its system', !(await q.locator('.courses [href*="apollo-system"]').count()) && !all.includes('הכשרת חלל'));
   check('no schedule and no attendance in the digital campus', !/לוח הזמנים של היום|נוכחות נרשמה|אני כאן/.test(all) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
-  check('the in-person courses are behind their own link', await href(q, '.side-link') === '#/in-person' && /קורסים פרונטליים/.test(await text(q, '.side-link')));
-  check('the side bar: home, the course, the daily practice, the in-person courses; the account at its foot', JSON.stringify(await q.locator('#sideNav .nav-g .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(['#/', '#/course/apollo', '#/practice', '#/sys']) && await href(q, '#sideNav > .nav-i') === '../account/index.html', JSON.stringify(await q.locator('#sideNav .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))));
-  check('the side bar marks the screen that is open; there is no row of links on top', await href(q, '#sideNav .nav-i.on[aria-current="page"]') === '#/' && !(await q.locator('.cbar a:not(.cbrand):not(.av), .pills').count()));
+  check('the systems of the in-person courses are an appendix of "my courses": a trainee goes straight into the system of the course', await href(q, '.side-link') === '#/sys' && /מערכת/.test(await text(q, '.side-link')), await text(q, '.side-link'));
+  check('the side bar: my courses, the streak, the personal area, and the two ways to write to the team; the user with the gear at its foot',
+    JSON.stringify(await q.locator('#sideNav .nav-g .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(['#/', '#/practice', '#/me', '#/contact', '#/request-course']) &&
+    await href(q, '#sideNav .uchip-me') === '#/me' && await href(q, '#sideNav a.uset') === '#/settings' && !(await q.locator('#sideNav a[href*="account/"]').count()),
+    JSON.stringify(await q.locator('#sideNav a').evaluateAll((a) => a.map((e) => e.getAttribute('href')))));
+  check('the side bar marks the screen that is open; there is no row of links on top', await href(q, '#sideNav .nav-i.on[aria-current="page"]') === '#/' && !(await q.locator('.cbar a:not(.cbrand):not(.av):not(.uset), .pills').count()));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await q.screenshot({ path: join(SHOTS, 'home-1440-dark.png'), fullPage: true });
   await q.click('.courses .cc[href="#/course/apollo"]');
@@ -270,13 +275,14 @@ console.log('3. the in-person courses');
   check('a page of their own, with the way back to the campus', norm(await text(p, '.hello h1')) === 'קורסים פרונטליים' && await href(p, '.back') === '#/');
   check('it explains that each in-person course has its own system', /מערכת משלו/.test(await text(p, '.hello p')) && /נוכחות/.test(await text(p, '.hello p')));
   check('a trainee: the Apollo system, marked as their course, opens in these screens', await href(p, '.row-cc') === '#/sys' && /הקורס שלך/.test(await text(p, '.row-cc')), await text(p, '.row-cc'));
-  check('the request for a system of an in-person course is "בקרוב"', /בקרוב/.test(await text(p, '.soon-card')));
+  check('a system for another in-person course is asked for in the request for a new course', await href(p, '.soon-card') === '#/request-course' && /לבקשה/.test(await text(p, '.soon-card')), await text(p, '.soon-card'));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
   const o = await open('/maslul/#/in-person', { note: LEARNER });
   check('someone outside the course: the system is for its trainees and staff', /לחניכי הקורס ולסגל/.test(await text(o.page, '.row-cc')));
   await o.ctx.close();
-  const h = await open('/maslul/');
+  const h = await open('/maslul/', { note: LEARNER });
+  check('who is not in an in-person course: the appendix of "my courses" explains what such a system is', await href(h.page, '.side-link') === '#/in-person' && /קורסים פרונטליים/.test(await text(h.page, '.side-link')), await text(h.page, '.side-link'));
   await h.page.click('.side-link');
   await h.page.waitForSelector('.row-cc', { timeout: 5000 }).catch(() => {});
   check('the link on the campus home opens it', new URL(h.page.url()).hash === '#/in-person' && await h.page.locator('.row-cc').count() === 1);
@@ -298,7 +304,7 @@ console.log('4. the course home');
   await p.click('.parts .part[data-part="2"]');
   check('a part chosen: the map shows its chapters', J(await p.$$eval('.wave a.st', (a) => a.map((e) => e.getAttribute('data-ch')))) === J(C.parts[2].ids) && await p.getAttribute('.parts .part.on', 'data-part') === '2');
   const side = await text(p, '#sideNav');
-  check('the side bar: the course, the daily practice with what waits, the account; no schedule, attendance', /חזרה יומית/.test(side) && /החשבון שלי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/course/apollo', side);
+  check('the side bar: my courses (a course is a part of it), the streak with what waits, the personal area; no schedule, attendance', /הקורסים שלי/.test(side) && /סטריק/.test(side) && /האזור האישי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/', side);
   check('the rail: the hook of the daily practice and the streak', await p.locator('.col-side .hook').count() === 1 && /הרצף שלך/.test(await text(p, '.col-side')));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-1440-dark.png'), fullPage: true });
   await p.click('.wave a.st[data-ch="' + C.parts[2].ids[1] + '"]');
@@ -615,15 +621,24 @@ console.log('6. the practice exam');
 /* ---------- 7. the daily practice of the campus ---------- */
 console.log('7. the daily practice');
 {
+  /* "סטריק" (#/practice) is a screen of the campus: the streak, what waits today and what the practice holds of each course.
+     The session itself is a focused screen (#/practice/go, #/practice/more); tools/e2e_campus.mjs checks the screen in full */
   const z = await open('/maslul/#/practice', { note: LEARNER });
-  check('before any lesson: what the practice is, and the way to the first lesson', /מתחילה אחרי השיעור הראשון/.test(await text(z.page, '.done-s')) && await href(z.page, '.done-a .btn') === lessonHash(ch1, ch1.lessons[0]), await text(z.page, '.done-s'));
+  check('before any lesson: the streak starts after the first lesson, with the way to it', /מתחיל אחרי השיעור הראשון/.test(await text(z.page, '.stk-now')) && await z.page.getAttribute('.stk-now', 'data-k') === 'new' && await href(z.page, '.stk-now .btn') === lessonHash(ch1, ch1.lessons[0]), await text(z.page, '.stk-now'));
   await z.ctx.close();
+  const z2 = await open('/maslul/#/practice/go', { note: LEARNER });
+  await z2.page.waitForSelector('.stk-now', { timeout: 5000 }).catch(() => {});
+  check('a session with nothing to ask goes back to the streak screen', new URL(z2.page.url()).hash === '#/practice' && await z2.page.locator('.stk-now').count() === 1, z2.page.url());
+  await z2.ctx.close();
 
   const other = { 'se0-r-1': { due: NOW.getTime() - DAY, topic: 'se0', seeded: NOW.getTime() - 2 * DAY } };
   const v = await open('/maslul/#/practice', { store: { 'etz7-state:solo': partway({ extra: other }) } });
   const p = v.page;
-  await p.waitForSelector('.q-t', { timeout: 10000 }).catch(() => {});
   const n = 12;
+  check('questions wait: the streak screen says how many, and starts the session', await p.getAttribute('.stk-now', 'data-k') === 'due' && (await text(p, '.stk-now')).includes(n + ' שאלות מחכות') && await href(p, '.stk-now .btn') === '#/practice/go' && /3 ימים ברצף/.test(await text(p, '.stk-c')), await text(p, '.stk-now'));
+  await p.click('.stk-now .btn');
+  await p.waitForSelector('.q-t', { timeout: 10000 }).catch(() => {});
+  check('the session is a focused screen: its close button goes back to the streak, and there is no navigation', new URL(p.url()).hash === '#/practice/go' && await href(p, '.ptop a.iconbtn') === '#/practice' && !(await p.locator('.tabbar, .cbar, #sideNav').count()), p.url());
   check('questions wait: ' + n + ' of them, one per screen', await p.locator('.steps i').count() === n && /1 מתוך/.test(await text(p, '.ptop .left')), await text(p, '.ptop .left'));
   check('each question says where it is from', /אפולו, פרק 1/.test(await text(p, '.kick')), await text(p, '.kick'));
   const a1 = await answer(p, CARDS, 'right');
@@ -647,9 +662,9 @@ console.log('7. the daily practice');
   await p.goto(BASE + '/maslul/'); await p.waitForSelector('.hero', { timeout: 5000 }).catch(() => {});
   check('back home: no hook, the practice of today is done', !(await p.locator('.hook').count()) && /הושלמה/.test(await text(p, '.tile.wide')), await text(p, '.tile.wide'));
   check('the streak in the top bar is 4', /4/.test(await text(p, '.cbar .streak')));
-  await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  check('the practice again today: "הושלמה", with five more on request', /החזרה של היום הושלמה/.test(await text(p, '.done-s')) && await href(p, '[data-more]') === '#/practice/more', await text(p, '.done-s'));
-  await p.click('[data-more]');
+  await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('.stk-now', { timeout: 5000 }).catch(() => {});
+  check('the streak screen again today: "הושלמה", with five more on request', await p.getAttribute('.stk-now', 'data-k') === 'done' && /החזרה של היום הושלמה/.test(await text(p, '.stk-now')) && await href(p, '.stk-now .btn') === '#/practice/more' && /4 ימים ברצף/.test(await text(p, '.stk-c')), await text(p, '.stk-now'));
+  await p.click('.stk-now .btn');
   await p.waitForSelector('.q-t', { timeout: 5000 }).catch(() => {});
   check('five more questions', await p.locator('.steps i').count() === 5);
   for (let k = 0; k < 5; k++) { await answer(p, CARDS, 'right'); await next(p); }
@@ -692,7 +707,8 @@ for (const scheme of ['dark', 'light']) {
   const h = await open('/maslul/', { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
   const hp = h.page;
   const bar = await hp.evaluate(() => { const t = document.querySelector('.tabbar'), r = t.getBoundingClientRect(); return { pos: getComputedStyle(t).position, bottom: Math.round(r.bottom), h: innerHeight, tabs: [...t.querySelectorAll('.tab')].map((x) => x.getAttribute('href')) }; });
-  check(scheme + ': the tab bar at the bottom: home, the path, the practice, me', bar.pos === 'fixed' && bar.bottom === bar.h && JSON.stringify(bar.tabs) === JSON.stringify(['#/', '#/course/apollo', '#/practice', '../account/index.html']), JSON.stringify(bar));
+  check(scheme + ': the tab bar at the bottom: my courses, the streak, the personal area', bar.pos === 'fixed' && bar.bottom === bar.h && JSON.stringify(bar.tabs) === JSON.stringify(['#/', '#/practice', '#/me']), JSON.stringify(bar));
+  check(scheme + ': the user button at the top, with the gear of the settings attached to it', await href(hp, '.cbar .upill .av') === '#/me' && await href(hp, '.cbar .upill a.uset') === '#/settings' && await hp.locator('.cbar .upill a.uset').isVisible());
   check(scheme + ': the practice tab shows what waits', /\d+/.test(await text(hp, '.tabbar .tab[href="#/practice"] .badge')));
   check(scheme + ': the hook is the first thing under the greeting', await hp.evaluate(() => { const k = document.querySelector('.hook'); return !!k && k.getBoundingClientRect().top < 260; }));
   const brand = await hp.evaluate(() => document.querySelector('.cbrand b').getBoundingClientRect().height < 34);
@@ -1443,7 +1459,7 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   check('me: the tile of the system home and the round button open the personal area here', await hm.page.locator('.tiles a.tile[href="#/sys/me"]').count() === 1 && await href(hm.page, '.cbar .av') === '#/sys/me', await href(hm.page, '.cbar .av'));
   await hm.ctx.close();
   const hc = await open('/maslul/', { note: IN });
-  check('me: in the campus the round button still opens the account', await href(hc.page, '.cbar .av') === '../account/index.html');
+  check('me: in the campus the round button opens the personal area of the campus', await href(hc.page, '.cbar .av') === '#/me', await href(hc.page, '.cbar .av'));
   await hc.ctx.close();
 
   /* a first visit: nothing learnt yet */

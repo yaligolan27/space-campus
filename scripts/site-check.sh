@@ -120,6 +120,10 @@ browser() {
   node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
   tail -1 "$logs/courses.log"
 
+  step "מעטפת הקמפוס: הקורסים שלי, סטריק, האזור האישי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
+  node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
+  tail -1 "$logs/campus.log"
+
   step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
   node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
   tail -1 "$logs/crawl.log"
@@ -140,6 +144,11 @@ browser() {
   local i; for i in $(seq 1 40); do curl -s -o /dev/null http://127.0.0.1:8787/ && curl -s -o /dev/null http://127.0.0.1:8788/ && break; sleep 0.5; done
   node tools/e2e_accounts.mjs --shots "$logs/accounts" > "$logs/accounts.log" 2>&1 || { cat "$logs/accounts.log"; exit 1; }
   tail -1 "$logs/accounts.log"
+
+  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס ועריכת הפרטים"
+  fresh_db
+  node tools/e2e_campus_db.mjs --shots "$logs/campus-db" > "$logs/campus-db.log" 2>&1 || { cat "$logs/campus-db.log"; exit 1; }
+  tail -1 "$logs/campus-db.log"
 
   step "לוח הבקרה: מה רואה כל תפקיד"
   fresh_db
