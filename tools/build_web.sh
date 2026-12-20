@@ -2,7 +2,7 @@
 # Assemble the public web root (dist/) for hosting (Vercel builds from this).
 #   maslul/          the site in its one design, "המסלול": the campus and the in-person system -> /maslul/ (/ opens it)
 #   hub/             the PREVIOUS version of the campus (original campus UI), at its own entrance -> /old/ (index.html) + /hub/
-#   courses/apollo/  the Apollo digital course as campus packs (tools/build_hub_apollo.py) -> /hub/packs/apollo/, /hub/apollo-sims/
+#   courses/<id>/    every digital course as campus packs (tools/build_hub_apollo.py) -> /hub/packs/<id>/, /hub/<id>-sims/
 #   site/apollo/     the Apollo course materials of the in-person system (our own chapter engine) -> /apollo/
 #   site/apollo-system/  Apollo in-person course system home                     -> /apollo-system/
 #   admin/           developer/admin dashboard                                -> /admin/
@@ -34,8 +34,11 @@ grep -q '<base href="../hub/">' dist/old/index.html || { echo "dist/old/index.ht
 cp hosting/site-root.html dist/index.html
 mkdir -p dist/classic && cp hosting/classic.html dist/classic/index.html   # the user's entrance to the previous Apollo chapter pages
 cp engine/maslul-tokens.css dist/hub/   # the tokens hub/maslul.css reads (a layer of the previous version that is never on now)
-# The Apollo digital course as a regular campus course: packs in the campus template, written from the course sources.
-python3 tools/build_hub_apollo.py --out dist/hub --quiet
+# Every digital course of the campus (courses/courses.json, kind "digital", status live or draft) as campus packs in the
+# campus template, written from the course sources (docs/adding-a-course.md). Apollo is the first of them.
+for cid in $(python3 tools/build_maslul.py --list-courses); do
+  python3 tools/build_hub_apollo.py --course "$cid" --out dist/hub --quiet
+done
 # The site in its one design, "המסלול": the campus of the digital courses and the in-person system (#/sys). It reads the
 # same progress records as the previous version. Its course data is a short summary of the packs above (tools/build_maslul.py).
 cp -R maslul dist/maslul

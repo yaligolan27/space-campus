@@ -41,8 +41,8 @@ fast() {
 
   step "מבנה הפרקים"
   local d
-  for d in courses/apollo/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
-  echo "$(ls -d courses/apollo/chapters/*/ | wc -l) פרקים תקינים"
+  for d in courses/*/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
+  echo "$(ls -d courses/*/chapters/*/ | wc -l) פרקים תקינים"
 
   step "קטלוג הקורסים שבשרת תואם לתוכן"
   # נושא, שאלה או מבחן שנוספו או נמחקו בתוכן צריכים להגיע גם לשרת: python3 tools/build_catalog.py --migration
@@ -78,10 +78,12 @@ browser() {
   logs="$(mktemp -d)"
 
   step "בדיקת עשן לכל פרק: כל סימולציה, כל שאלה, כל מבחן נושא"
-  local chapters="${SITE_CHECK_CHAPTERS:-$(ls courses/apollo/chapters)}"
+  # every chapter of every course (<course>/<slug>); SITE_CHECK_CHAPTERS may name slugs of Apollo alone
+  local chapters="${SITE_CHECK_CHAPTERS:-$(cd courses && for d in */chapters/*/; do [ -f "$d/chapter.json" ] && echo "${d%/}"; done | sed 's#/chapters/#/#')}"
   # shellcheck disable=SC2086
   printf '%s\n' $chapters | xargs -P "${SITE_CHECK_JOBS:-3}" -I{} sh -c \
-    'if node tools/smoke_test.js "$1" --no-shots > "$0/$1.log" 2>&1; then tail -2 "$0/$1.log" | head -1; else echo "נכשל: $1"; cat "$0/$1.log"; exit 255; fi' "$logs" {}
+    'case "$1" in */*) c="${1%%/*}"; s="${1#*/}";; *) c=apollo; s="$1";; esac
+     if node tools/smoke_test.js "$s" --course "$c" --no-shots > "$0/$c-$s.log" 2>&1; then tail -2 "$0/$c-$s.log" | head -1; else echo "נכשל: $1"; cat "$0/$c-$s.log"; exit 255; fi' "$logs" {}
 
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
@@ -113,6 +115,10 @@ browser() {
   step "צלילים ואפקטים: מתג ההשתקה, תשובה נכונה ושגויה, סיום נושא, חזרה יומית, מבחן, הפחתת תנועה, כל רוחב"
   node tools/e2e_fx.mjs > "$logs/fx.log" 2>&1 || { cat "$logs/fx.log"; exit 1; }
   tail -1 "$logs/fx.log"
+
+  step "קמפוס של קורסים רבים: קורס שני לדוגמה נבנה בכלים של קורס חדש, ומופיע לצד אפולו עם מפה, פרקים ותרגול יומי משותף"
+  node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
+  tail -1 "$logs/courses.log"
 
   step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
   node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
