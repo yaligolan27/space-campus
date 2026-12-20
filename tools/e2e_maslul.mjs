@@ -530,7 +530,7 @@ async function quizAll(page, form, how) {
       await tp.click('.rk-fab-b', { force: true }); await tp.click('.blog h1');
       check('Riki: a press outside closes the note', await tp.locator('#rkFabNote').isHidden());
       await tp.click('#toc .toc-s .toc-i >> nth=2');
-      await tp.waitForFunction((h) => location.hash === h, lessonHash(ch2, ch2.lessons[1]), { timeout: 8000 }).catch(() => {});
+      await tp.waitForFunction((h) => location.hash === h && document.querySelector('#toc .toc-i.on[href="' + h + '"]'), lessonHash(ch2, ch2.lessons[1]), { timeout: 8000 }).catch(() => {});
       check('contents: a stage opens from it, and it stays open there', new URL(tp.url()).hash === lessonHash(ch2, ch2.lessons[1]) && await tp.locator('#toc').isVisible() && /\bon\b/.test(await tp.getAttribute('#toc .toc-s .toc-i >> nth=2', 'class')));
       /* a tall simulation is drawn smaller, whole */
       const sim = tp.locator('.x-read .xsim').first();
