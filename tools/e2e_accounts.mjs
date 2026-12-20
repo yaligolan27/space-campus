@@ -87,9 +87,13 @@ try {
   {
     const lines = await pa.locator('details.pnl li').allTextContents();
     const own = lines.find(t => /^אחראי\/ת של קורס דיגיטלי/.test(t)) || '', cmd = lines.find(t => /^מפקד\/ת בקמפוס/.test(t)) || '';
+    const cls = lines.find(t => /^אחרי אישור לקורס פרונטלי/.test(t)) || '';
     const appJs = readFileSync(new URL('../maslul/app.js', import.meta.url), 'utf8');
     ok(own && cmd && appJs.includes("'" + own + "'") && appJs.includes("'" + cmd + "'"),
       'account page: "מה נשמר עליי" has the lines on the course owner and the campus commander, word for word as in the settings');
+    /* the wording the user approved (20.12.2026): the staff see every result, the daily practice too, and use them in the evaluation */
+    ok(/רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה\. אף תוצאה אינה ציון רשמי בקורס\./.test(cls) && /לרשום הערות, כמו פטורים ואישורים/.test(cls) && appJs.includes("'" + cls + "'"),
+      'account page: the line on a course in a classroom says that the staff see all results and use them, word for word as in the settings');
   }
   for (const c of await pa.locator('.f-check input').all()) await c.check();
   await pa.getByRole('button', { name: 'להשלים הרשמה' }).click();
