@@ -126,6 +126,8 @@
   IC.ext = '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>';
   IC.search = '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/>';
   IC.trophy = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>';
+  IC.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>';
+  IC.lock = IC.lock || '<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
   function ic(n, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
   }
@@ -934,15 +936,25 @@
     return PACKS[cid];
   }
   function fixHtml(h) { return String(h || '').replace(/src="([a-z][a-z0-9]*-sims)\//g, 'src="../hub/$1/'); }   /* <course>-sims/ of the pack */
-  /* the simulations of a step: their frames take the height they report, and the links in the text set them */
+  /* the simulations of a step: their frames take the height they report, and the links in the text set them.
+     A simulation taller than a little over half the screen is drawn smaller, whole (the user, 2026-12-20: they filled the
+     screen and were hard to use): the frame keeps its own width and height inside, and is scaled as one piece. */
+  function simFit(x) {
+    if (!x.h) return;
+    var fr = x.f.parentNode, W = x.f.closest('.xsim').clientWidth, k = innerWidth > 760 ? Math.max(0.75, Math.min(1, innerHeight * 0.56 / x.h)) : 1;
+    x.f.style.height = x.h + 'px';
+    if (k < 0.99 && W) { x.f.style.width = W + 'px'; x.f.style.transform = 'scale(' + k.toFixed(3) + ')'; fr.style.width = Math.floor(W * k) + 'px'; fr.style.height = Math.floor(x.h * k) + 'px'; }
+    else { x.f.style.width = ''; x.f.style.transform = ''; fr.style.width = ''; fr.style.height = ''; }
+  }
   function wireSims(host) {
     var frames = {};
+    function onSize() { Object.keys(frames).forEach(function (id) { simFit(frames[id]); }); }
     [].forEach.call(host.querySelectorAll('.xsim iframe'), function (f) { var id = f.closest('.xsim').getAttribute('data-sim'); frames[id] = { f: f, ready: false, wait: null }; f.loading = 'eager'; });
     function send(x, id, st) { try { x.f.contentWindow.postMessage({ apolloSimSet: id, state: st }, '*'); } catch (e) {} }
     function onMsg(e) {
       var d = e.data || {}, x = frames[d.apolloSim];
       if (!x || e.source !== x.f.contentWindow) return;
-      if (d.h > 0) x.f.style.height = Math.ceil(d.h) + 'px';
+      if (d.h > 0) { x.h = Math.ceil(d.h); simFit(x); }
       if (d.ready) { x.ready = true; x.f.closest('.xsim').classList.add('on'); if (x.wait) send(x, d.apolloSim, x.wait); x.wait = null; }
     }
     function onClick(e) {
@@ -953,15 +965,15 @@
       if (x.ready) send(x, a.getAttribute('data-sim'), st); else x.wait = st;
       var r = x.f.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) x.f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    window.addEventListener('message', onMsg); host.addEventListener('click', onClick);
-    CLEAN.push(function () { window.removeEventListener('message', onMsg); });
+    window.addEventListener('message', onMsg); host.addEventListener('click', onClick); window.addEventListener('resize', onSize); window.addEventListener('maslul:fit', onSize);
+    CLEAN.push(function () { window.removeEventListener('message', onMsg); window.removeEventListener('resize', onSize); window.removeEventListener('maslul:fit', onSize); });
   }
   /* ---------- the glossary of the chapter: tap a marked word in the text and its card opens at the side ----------
      The words come from the pack (pk.terms: t, en, d, id, k, l, f, s, a, r, v); the marks in the text are
      <span class="xt" data-term="id"> (tools/build_hub_apollo.py). The panel stays open from step to step until it is
      closed, so it goes along with the reading; on a phone it is a sheet from below. */
   var GL = { pk: null, cid: null, open: false, sel: null, q: '', f: 'all', step: [] };
-  try { GL.open = localStorage.getItem('maslul:gl') === '1' && innerWidth > 1100; } catch (e) {}
+  try { var glv = localStorage.getItem('maslul:gl'); GL.open = innerWidth > 1100 && (glv === '1' || (glv == null && innerWidth > 1280)); } catch (e) {}   /* open beside the reading on a wide screen, until it is closed */
   function glTerm(id) { return GL.pk && (GL.pk.terms || []).filter(function (t) { return t.id === id; })[0]; }
   function glIds(host) {                           /* the words marked in a step, in order, once each */
     var seen = {}, out = [];
@@ -1009,7 +1021,7 @@
     var g = document.getElementById('gl'), sc = document.querySelector('.gl-scrim'), b = document.querySelector('[data-gl-toggle]');
     if (g) g.hidden = !GL.open; if (sc) sc.hidden = !GL.open;
     if (b) b.setAttribute('aria-pressed', String(GL.open));
-    document.body.classList.toggle('gl-open', !!GL.open && !!g);
+    document.body.classList.toggle('gl-open', !!GL.open && !!g); window.dispatchEvent(new Event('maslul:fit'));
     [].forEach.call(document.querySelectorAll('.xt[data-term]'), function (x) { x.classList.toggle('on', GL.open && x.getAttribute('data-term') === GL.sel); });
     try { localStorage.setItem('maslul:gl', GL.open ? '1' : '0'); } catch (e) {}
   }
@@ -1055,6 +1067,68 @@
     while ((m = re.exec(html))) if (!seen[m[1]]) { seen[m[1]] = 1; out.push(m[1]); }
     return out;
   }
+
+  /* ---------- the contents of the whole course, beside the chapter (the user, 2026-12-20) ----------
+     Every part and chapter of the course; the chapter being read is open with its stages and the stage on the screen is
+     marked. On a wide screen it stands at the side (the glossary at the other side) and can be closed; on a narrow one it
+     is a drawer that the button at the top opens. Its foot: the podcast and the slides of the chapter. */
+  var TOC = { open: false };
+  function tocWide() { return innerWidth > 1100; }
+  try { TOC.open = tocWide() && localStorage.getItem('maslul:toc') !== '0'; } catch (e) {}
+  function tocHtml(s, ch, key) {
+    var h = C.parts.map(function (P) {
+      return '<section class="toc-p"><h3>' + esc(P.n.replace(' · ', ': ')) + '</h3><ol>' + P.ids.map(chapter).filter(Boolean).map(function (c) {
+        var p = progress(s, c), here = c.id === ch.id, st = p.proven ? 'done' : here ? 'now' : p.started || p.done ? 'part' : 'todo';
+        var row = '<a class="toc-c ' + st + (here ? ' here' : '') + '" href="' + (here ? stageHref(c, 'open') : chHref(s, c)) + '"' + (here ? ' aria-current="true"' : '') + '><span class="toc-n">' + (p.proven ? ic('check') : c.num) + '</span><span class="toc-t">' + esc(c.short) + (here ? '<small>כאן נמצאים</small>' : p.proven ? '' : p.done ? '<small>' + p.done + ' מתוך ' + p.of + ' נושאים</small>' : '') + '</span></a>';
+        if (!here) return '<li>' + row + '</li>';
+        var items = [{ k: 'open', n: 'פתיחה', d: !!openSeen()[c.id] || p.done > 0 || p.started }]
+          .concat(c.lessons.map(function (L) { return { k: L.id, n: L.n, d: !!lessonRec(s, c.id, L.id).done }; }))
+          .concat([{ k: 'sum', n: 'סיכום ומבחן', d: p.passed }]);
+        return '<li>' + row + '<ol class="toc-s">' + items.map(function (x) {
+          var on = x.k === key;
+          return '<li><a class="toc-i' + (x.d ? ' done' : '') + (on ? ' on' : '') + '" href="' + stageHref(c, x.k) + '"' + (on ? ' aria-current="step"' : '') + '><i aria-hidden="true">' + (x.d ? ic('check') : '') + '</i><span>' + esc(x.n) + '</span></a></li>';
+        }).join('') + '</ol></li>';
+      }).join('') + '</ol></section>';
+    }).join('');
+    return '<div class="toc-scrim" data-toc-x' + (TOC.open ? '' : ' hidden') + '></div><aside class="toc" id="toc" aria-label="תוכן העניינים של הקורס"' + (TOC.open ? '' : ' hidden') + '>' +
+      '<div class="gl-top"><span class="gl-ic">' + ic('list') + '</span><div class="grow"><b>תוכן העניינים</b><small>' + esc(C.n || 'כל הקורס') + '</small></div>' +
+      '<button type="button" class="iconbtn" data-toc-x aria-label="סגירת תוכן העניינים">' + ic('x') + '</button></div>' +
+      '<nav class="toc-body" aria-label="פרקי הקורס">' + h + '</nav>' +
+      '<div class="toc-md"><b>חומרי הפרק</b><a href="' + mdHref(ch.id, 'podcast') + '" data-toc-md="podcast">' + ic('headphones') + '<span>פודקאסט</span></a><a href="' + mdHref(ch.id, 'slides') + '" data-toc-md="slides">' + ic('slides') + '<span>מצגת</span></a></div></aside>';
+  }
+  function tocSync(keep) {
+    var t = document.getElementById('toc'), sc = document.querySelector('.toc-scrim'), b = document.querySelector('[data-toc-toggle]');
+    if (t) t.hidden = !TOC.open; if (sc) sc.hidden = !TOC.open;
+    if (b) b.setAttribute('aria-pressed', String(TOC.open));
+    document.body.classList.toggle('toc-open', !!TOC.open && !!t); window.dispatchEvent(new Event('maslul:fit'));
+    if (keep && tocWide()) try { localStorage.setItem('maslul:toc', TOC.open ? '1' : '0'); } catch (e) {}
+    if (TOC.open && t) { var on = t.querySelector('.toc-i.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-toc-toggle],[data-toc-x]'); if (!t || !document.getElementById('toc')) return;
+    TOC.open = t.hasAttribute('data-toc-toggle') ? !TOC.open : false; tocSync(true);
+    if (!TOC.open && t.hasAttribute('data-toc-x')) { var b = document.querySelector('[data-toc-toggle]'); if (b) b.focus(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && TOC.open && !tocWide() && document.getElementById('toc')) { TOC.open = false; tocSync(); } });
+
+  /* ---------- Riki, the circle at the bottom corner ----------
+     Locked for now (the user, 2026-12-20): a press opens a short note, and a second press, Escape or a press outside
+     closes it. Only a class changes: no address, no redraw. One listener for every screen that shows it; the height
+     from the bottom is --fab-bottom, so a screen with a tab bar can lift it. */
+  function rikiFab() {
+    return '<div class="rk-fab" id="rkFab"><button type="button" class="rk-fab-b" aria-disabled="true" aria-expanded="false" aria-controls="rkFabNote" aria-label="ריקי, נעולה כרגע">' + ic('chat') + '<span class="rk-fab-l">' + ic('lock') + '</span></button>' +
+      '<p class="rk-fab-n" id="rkFabNote" role="status" hidden><b>ריקי עוד לא כאן</b>בקרוב אפשר יהיה ללמד אותה את מה שלמדת.</p></div>';
+  }
+  function rikiFabSet(on) {
+    var f = document.getElementById('rkFab'); if (!f) return;
+    f.classList.toggle('on', on); f.querySelector('.rk-fab-n').hidden = !on; f.querySelector('.rk-fab-b').setAttribute('aria-expanded', String(on));
+  }
+  document.addEventListener('click', function (e) {
+    var f = document.getElementById('rkFab'); if (!f) return;
+    if (e.target.closest && e.target.closest('.rk-fab-b')) rikiFabSet(!f.classList.contains('on'));
+    else if (f.classList.contains('on') && !(e.target.closest && e.target.closest('.rk-fab-n'))) rikiFabSet(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') rikiFabSet(false); });
 
   /* ---------- a chapter, stage by stage ----------
      The user (2026-12-20): the long chapter page of the previous system (a blog), cut into stages on one axis, one topic on
@@ -1189,10 +1263,15 @@
       }
       APP.innerHTML = '<div class="player chap">' +
         '<header class="ptop chap-top"><a class="iconbtn" href="' + close + '" aria-label="סגירה, ההתקדמות נשמרת">' + ic('x') + '</a><b class="ptop-t">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</b><span class="grow"></span>' +
+        '<a class="iconbtn only-d" href="' + mdHref(ch.id, 'podcast') + '" data-top-md="podcast" aria-label="פודקאסט הפרק" title="פודקאסט הפרק">' + ic('headphones') + '</a><a class="iconbtn only-d" href="' + mdHref(ch.id, 'slides') + '" data-top-md="slides" aria-label="מצגת הפרק" title="מצגת הפרק">' + ic('slides') + '</a>' +
+        '<button class="iconbtn" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה" title="בהיר / כהה">' + ic(document.documentElement.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>' +
+        '<button type="button" class="glbtn" data-toc-toggle aria-pressed="' + TOC.open + '" aria-controls="toc">' + ic('list') + '<span>תוכן עניינים</span></button>' +
         (GL.pk ? '<button type="button" class="glbtn" data-gl-toggle aria-pressed="' + GL.open + '" aria-controls="gl">' + ic('book') + '<span>מילון</span></button>' : '') + axis(s, ch, key) + '</header>' +
         '<main class="stage" id="main"><article class="idea blog">' + body + '</article></main>' +
         '<footer class="chap-nav"><div class="chap-nav-in">' + (prevK ? '<a class="btn ghost" href="' + stageHref(ch, prevK) + '">' + ic('chev', 'flip') + '<span>' + esc(stName(prevK)) + '</span></a>' : '<span></span>') +
-        (nextK ? '<a class="btn pri" href="' + stageHref(ch, nextK) + '" data-next><span>' + esc(nextK === 'sum' ? 'לסיכום ולמבחן' : 'לנושא הבא: ' + stName(nextK)) + '</span>' + ic('chev') + '</a>' : '<a class="btn pri" href="' + close + '">חזרה למפה</a>') + '</div></footer></div>' + glHtml();
+        (nextK ? '<a class="btn pri" href="' + stageHref(ch, nextK) + '" data-next><span>' + esc(nextK === 'sum' ? 'לסיכום ולמבחן' : 'לנושא הבא: ' + stName(nextK)) + '</span>' + ic('chev') + '</a>' : '<a class="btn pri" href="' + close + '">חזרה למפה</a>') + '</div></footer></div>' + tocHtml(s, ch, key) + glHtml() + rikiFab();
+      if (!tocWide()) TOC.open = false;
+      tocSync();
       var host = document.getElementById('main');
       wireSims(host);
       GL.step = glIds(host); glBody();
@@ -1206,7 +1285,7 @@
       var stop = L0 ? topicWire(ch, Li, L0, pkL, pk, R, host) : null;
       LEAVE = function () {
         if (stop) stop();
-        document.body.classList.remove('in-player', 'gl-open'); GL.pk = null;
+        document.body.classList.remove('in-player', 'gl-open', 'toc-open'); GL.pk = null;
         var mins = Math.min((Date.now() - t0) / 60000, 60);
         if (mins >= 0.5) change(function (st) { st.topic = cid; st.course = C.id; addMinutes(st, mins); });
       };
@@ -1252,30 +1331,59 @@
         var fb = box.querySelector('[data-fin]'); if (fb) fb.addEventListener('click', function () { finish(0, 0, true); quiz(); });
         return;
       }
+      /* one question on the screen at a time, with a way back to change an answer; nothing is marked and no result is
+         shown until the last one is sent (the user, 2026-12-20). Then: the result, and every question with its answer. */
       var prev = r.test && r.test.of ? 'בפעם הקודמת: ' + r.test.score + ' מתוך ' + r.test.of + (r.test.pass ? ', עברת. ' : '. ') : '';
-      box.innerHTML = '<p class="bq-say">' + esc(prev + form.length + ' שאלות על כל הנושא. כל תשובה נבדקת מיד, ועוברים מ-' + pkL.test.pass + ' נכונות.') + '</p>' +
-        form.map(function (q, k) { return '<div class="ck bq-q" data-bq="' + k + '"><span class="kick">' + esc('שאלה ' + (k + 1) + ' מתוך ' + form.length) + '</span></div>'; }).join('') +
-        '<div class="bq-r" id="bqR" hidden></div>';
-      var got = [], left = form.length;
-      form.forEach(function (q, k) {
-        var el = box.querySelector('[data-bq="' + k + '"]'), wrap = document.createElement('div');
-        el.appendChild(wrap);
-        inlineQ(wrap, q, function (Q) {
-          got[k] = Q.ok; left--;
-          if (left) return;
-          var right = got.filter(Boolean).length, pass = right >= pkL.test.pass;
-          finish(right, form.length, pass);
-          var res = document.getElementById('bqR'), nx = ch.lessons[Li + 1];
-          res.hidden = false;
-          res.className = 'bq-r ' + (pass ? 'ok' : 'no');
-          res.innerHTML = '<span class="done-ic ' + (pass ? 'ok' : 'sun') + '">' + ic(pass ? 'check' : 'repeat') + '</span><div class="grow"><b class="num">' + right + ' מתוך ' + form.length + '</b>' +
-            '<p>' + (pass ? 'הנושא הושלם. ' + (SP.sys ? 'הוא נכנס לתרגול היומי של הקורס.' : 'שאלות ממנו יחזרו בחזרה היומית, ביום שבו הן עומדות להישכח.') : 'הנושא נשמר. עוברים מ-' + pkL.test.pass + ': כדאי לחזור על מה שטעית בו ולנסות שאלות אחרות.') + '</p>' +
-            '<div class="bq-a">' + (pass ? '' : '<button type="button" class="btn ok sm" data-again>לנסות שוב, שאלות אחרות</button>') +
-            '<a class="btn ' + (pass ? 'pri' : 'ghost') + ' sm" href="' + (nx ? lessonHref(ch, nx) : stageHref(ch, 'sum')) + '">' + esc(nx ? 'לנושא הבא' : 'לסיכום ולמבחן') + '</a>' + (pass ? '<button type="button" class="link" data-again>לנסות שוב</button>' : '') + '</div></div>';
-          [].forEach.call(res.querySelectorAll('[data-again]'), function (b) { b.addEventListener('click', function () { quiz(); box.scrollIntoView({ block: 'start' }); }); });
-          res.scrollIntoView({ behavior: smooth(), block: 'nearest' });
+      var Qs = form.map(function (q) { return Question(q); }), at = 0;
+      box.innerHTML = '<p class="bq-say">' + esc(prev + form.length + ' שאלות על כל הנושא, אחת בכל פעם. אפשר לחזור ולשנות תשובה, והתוצאה מוצגת בסוף. עוברים מ-' + pkL.test.pass + ' נכונות.') + '</p>' +
+        '<div class="ck bq-q" id="bqQ"></div>';
+      var card = document.getElementById('bqQ');
+      function put(Q, el) {                      /* the answer chosen before, back on the screen */
+        if (Q.picked == null) return;
+        if (Q.q.type === 'mcq') [].forEach.call(el.querySelectorAll('[data-opt]'), function (x) { var on = +x.getAttribute('data-opt') === Q.picked; x.classList.toggle('sel', on); x.setAttribute('aria-checked', String(on)); });
+        else { var inp = el.querySelector('.numin input'); if (inp) inp.value = Q.picked; }
+      }
+      function show(move) {
+        var Q = Qs[at], last = at === form.length - 1;
+        card.setAttribute('data-bq', at);
+        card.innerHTML = '<div class="bq-h"><span class="kick">' + esc('שאלה ' + (at + 1) + ' מתוך ' + form.length) + '</span><span class="bq-dots" aria-hidden="true">' + Qs.map(function (x, i) { return '<i class="' + (i === at ? 'on' : x.picked != null ? 'got' : '') + '"></i>'; }).join('') + '</span></div>' +
+          '<div class="q">' + Q.html() + '</div><div class="bq-f">' +
+          (at ? '<button type="button" class="btn ghost sm" data-bqa="back">' + ic('chev', 'flip') + '<span>לשאלה הקודמת</span></button>' : '<span></span>') +
+          '<button type="button" class="btn ' + (last ? 'ok' : 'pri') + ' sm" data-bqa="next"' + (Q.picked == null ? ' disabled' : '') + '><span>' + (last ? 'סיום הבוחן' : 'לשאלה הבאה') + '</span>' + (last ? '' : ic('chev')) + '</button></div>';
+        var qh = card.querySelector('.q'), nb = card.querySelector('[data-bqa="next"]');
+        Q.wire(qh, function () { nb.disabled = Q.picked == null; });
+        put(Q, qh);
+        var inp = qh.querySelector('.numin input');
+        if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && Q.picked != null) { e.preventDefault(); go(1); } });
+        if (move) { var t = card.querySelector('.q-t'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } card.scrollIntoView({ behavior: smooth(), block: 'nearest' }); }
+      }
+      function go(d) {
+        if (d > 0 && Qs[at].picked == null) return;
+        if (d > 0 && at === form.length - 1) { end(); return; }
+        at = Math.max(0, at + d); show(true);
+      }
+      card.addEventListener('click', function (e) { var b = e.target.closest('[data-bqa]'); if (b && !b.disabled) go(b.getAttribute('data-bqa') === 'back' ? -1 : 1); });
+      function end() {
+        var nx = ch.lessons[Li + 1];
+        box.innerHTML = '<div class="bq-r" id="bqR"></div><h3 class="bq-k">השאלות והתשובות</h3>' +
+          Qs.map(function (Q, k) { return '<div class="ck bq-q" data-bq="' + k + '"><span class="kick">' + esc('שאלה ' + (k + 1) + ' מתוך ' + form.length) + '</span><div class="q">' + Q.html() + '</div><div class="ck-f"></div></div>'; }).join('');
+        Qs.forEach(function (Q, k) {
+          var el = box.querySelector('[data-bq="' + k + '"]'), qh = el.querySelector('.q');
+          Q.wire(qh); put(Q, qh); Q.check(false);
+          el.querySelector('.ck-f').innerHTML = feedback(Q.ok, Q.why(), false); el.classList.add(Q.ok ? 'ok' : 'no');
         });
-      });
+        var right = Qs.filter(function (Q) { return Q.ok; }).length, pass = right >= pkL.test.pass;
+        finish(right, form.length, pass);
+        var res = document.getElementById('bqR');
+        res.className = 'bq-r ' + (pass ? 'ok' : 'no');
+        res.innerHTML = '<span class="done-ic ' + (pass ? 'ok' : 'sun') + '">' + ic(pass ? 'check' : 'repeat') + '</span><div class="grow"><b class="num">' + right + ' מתוך ' + form.length + '</b>' +
+          '<p>' + (pass ? 'הנושא הושלם. ' + (SP.sys ? 'הוא נכנס לתרגול היומי של הקורס.' : 'שאלות ממנו יחזרו בחזרה היומית, ביום שבו הן עומדות להישכח.') : 'הנושא נשמר. עוברים מ-' + pkL.test.pass + ': כדאי לחזור על מה שטעית בו ולנסות שאלות אחרות.') + '</p>' +
+          '<div class="bq-a">' + (pass ? '' : '<button type="button" class="btn ok sm" data-again>לנסות שוב, שאלות אחרות</button>') +
+          '<a class="btn ' + (pass ? 'pri' : 'ghost') + ' sm" href="' + (nx ? lessonHref(ch, nx) : stageHref(ch, 'sum')) + '">' + esc(nx ? 'לנושא הבא' : 'לסיכום ולמבחן') + '</a>' + (pass ? '<button type="button" class="link" data-again>לנסות שוב</button>' : '') + '</div></div>';
+        [].forEach.call(res.querySelectorAll('[data-again]'), function (b) { b.addEventListener('click', function () { quiz(); box.scrollIntoView({ block: 'start' }); }); });
+        document.getElementById('bqh').scrollIntoView({ behavior: smooth(), block: 'start' });
+      }
+      show(false);
     }
     function finish(right, of, pass) {
       change(function (s) {
