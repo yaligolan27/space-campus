@@ -192,6 +192,7 @@
         m.email = (s.user && s.user.email) || (m.profile && m.profile.email) || '';
         var p = m.profile || {}, name = String(p.full_name || p.display_name || '').trim();
         var mine = p.status === 'blocked' ? [] : (m.enrollments || []), staff = m.staff || [];
+        var cz = m.campus || null;         /* the digital campus (campus.me().campus); absent until its migration is installed */
         lsSet(HINT_KEY, JSON.stringify({
           n: name.split(/\s+/)[0] || '',
           r: !!p.registered_at,
@@ -202,6 +203,10 @@
           g: staff.some(function (x) { return x.role === 'lecturer'; }),
           t: mine.some(function (e) { return e.status === 'approved'; }),
           k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
+          o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
+          cm: !!(cz && cz.commander),                                  /* a commander of the campus: "האנשים שלי" in the management screens */
+          ib: (cz && m.is_admin && +cz.inbox) || 0,                    /* an admin: inquiries and accounts that wait */
+          cz: cz ? { o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] } : null,   /* course ids only */
           at: Date.now()
         }));
         paintEntries();                 /* the account button on this page follows what the database just said */
@@ -212,6 +217,9 @@
     return meP;
   }
   function hint() { if (!lsGet(TOKEN_KEY)) return null; try { return JSON.parse(lsGet(HINT_KEY) || 'null'); } catch (e) { return null; } }
+  /* Whose sign-in this browser holds, read from the saved session without waiting for it (empty when signed out). The new
+     screens use it to tell a learner's own progress from one that another account left on a shared browser. */
+  function uid() { try { var t = JSON.parse(lsGet(TOKEN_KEY) || 'null'); return String((t && t.user && t.user.id) || ''); } catch (e) { return ''; } }
 
   /* Is Google sign-in switched on in the campus project? (a public setting) */
   function googleReady() {
@@ -255,6 +263,21 @@
     [/cohorts_name_key/, 'כבר יש מחזור בשם הזה.'],
     [/form is a list|invalid form field|select field needs/, 'הגדרת הטופס לא תקינה: לכל שדה צריך שם, ולשדה בחירה צריך אפשרויות.'],
     [/state quota/, 'נגמר המקום לשמירת ההתקדמות בחשבון הזה.'],
+    [/too many owners/, 'לקורס אחד אפשר למנות עד 20 אחראים.'],
+    [/between 1 and 200 emails/, 'אפשר להזמין בין כתובת אחת ל-200 כתובות בכל פעם.'],
+    [/not enrolled/, 'הכתובת הזו לא רשומה לקורס ולא הוזמנה אליו.'],
+    [/invalid course id/, 'המזהה של קורס נכתב באנגלית: אות קטנה ואחריה אותיות קטנות או ספרות, בלי רווחים.'],
+    [/invalid title/, 'לקורס צריך שם, עד 200 תווים.'],
+    [/comes from its content/, 'השם של קורס שכבר יש בו תוכן מגיע מקובצי התוכן, ואי אפשר לשנות אותו מכאן.'],
+    [/the course is in use/, 'אי אפשר למחוק קורס שכבר יש בו תוכן, לומדים או מחזור. אפשר להסתיר אותו.'],
+    [/course not found/, 'הקורס לא נמצא. ייתכן שנמחק.'],
+    [/already joined/, 'האדם הזה כבר נכנס לאתר. את החשבון שלו מנהלים ברשימת האנשים.'],
+    [/invite not found/, 'לא נמצאה הזמנה לכתובת הזו.'],
+    [/course is unclassified/, 'כדי לשלוח את הבקשה צריך לאשר שהקורס בלתי מסווג.'],
+    [/empty inquiry/, 'הפנייה ריקה. צריך למלא את השדות.'],
+    [/text is too long/, 'הטקסט ארוך מדי, עד 2,000 תווים.'],
+    [/inquiry not found/, 'הפנייה לא נמצאה.'],
+    [/user not found/, 'החשבון לא נמצא.'],
     [/admin only|staff only|not allowed|permission denied/, 'אין לך הרשאה לפעולה הזו.'],
     [/Failed to fetch|NetworkError|Load failed|auth_lib/i, 'אין חיבור לשרת. כדאי לבדוק את הרשת ולנסות שוב.']
   ];
@@ -272,7 +295,7 @@
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
     wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, door: door,
-    rpc: rpc, table: table, me: me, hint: hint, googleReady: googleReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON
+    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON
   };
 
   /* ---------- the account button and its menu ----------
@@ -334,6 +357,7 @@
       rows.push([m + 'sys/admin' + (h.a ? '' : '/course'), 'chart', h.a ? 'לוח בקרה' : 'סטטיסטיקת הקורס']);
       groups.push({ t: 'ניהול הקורס', rows: rows });
     }
+    if (h && (h.a || h.o || h.cm)) groups.push({ t: 'ניהול הקמפוס', rows: [[m + 'manage', 'key', h.a ? 'אנשים, קורסים ופניות' : h.o ? 'הקורסים שבאחריותי' : 'האנשים שלי']] });
     var learn = [[ROOT + 'maslul/', 'book', 'הקמפוס']];
     if (h && (h.c || h.t || h.s || h.a)) learn.push([m + 'sys', 'book', 'מערכת אפולו']);
     if (h && (h.c || h.t || h.s)) learn.push([m + 'sys/schedule', 'cal', 'לוח הזמנים']);

@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "id": "spaceeng-01",
+    "title": "מסלולי גופים בחלל",
+    "guiding_question": "מה מחזיק לוויין במסלול, ואיך בוחרים לו מסלול?",
+    "version": "1.0",
+    "video_language": {
+      "narration": "en",
+      "labels": "en",
+      "captions": "he"
+    }
+  },
+  "objectives": [
+    "לנסח את שלושת חוקי ניוטון ואת חוק הכבידה, ולהסביר למה בגובה של לוויין נשאר רוב הכבידה",
+    "להסביר למה לוויין הוא גוף שנופל כל הזמן ומחטיא את כדור הארץ, ולמה אסטרונאוטים מרחפים",
+    "לחשב מהירות מסלולית וזמן מחזור במסלול מעגלי, ולהשתמש בחוקי קפלר כדי לקשור בין גודל המסלול לקצב שלו",
+    "לתאר מסלול בשישה אלמנטים, ולומר מה כל אחד מהם קובע: הגודל, הצורה, המישור, כיוון האליפסה ומקום הלוויין",
+    "לקרוא עקבת קרקע: אילו קווי רוחב היא מכסה, ולמה היא זזה מערבה מהקפה להקפה",
+    "למיין מסלול ל-LEO, MEO, GEO או HEO, ולהסביר מה הגובה נותן ומה הוא עולה",
+    "להסביר איזו בעיה פותר כל אחד מהמסלולים החשובים (גאוסטציונרי, קוטבי, הליוסינכרוני ומולניה), ומה הוא דורש מהלוויין",
+    "להסביר איך מעבירים לוויין ממסלול למסלול, לחשב Δv של שינוי נטייה, ולנמק למה שינוי מישור הוא התמרון היקר",
+    "למנות את ההפרעות העיקריות למסלול, לומר מי מהן שולטת באיזה גובה, ולהסביר איך תקציב ה-Δv קובע את אורך החיים של הלוויין"
+  ],
+  "videos": {
+    "opening": {
+      "title": "סרטון פתיחה: למה לוויין לא נופל?",
+      "minutes": 3,
+      "outline": "התותח של ניוטון, ותחנת החלל שנופלת כבר יותר מ-25 שנה ולא פוגעת. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/opening-he.mp4",
+      "poster": "videos/opening-he-poster.jpg",
+      "script": "courses/apollo/chapters/01-orbital-mechanics/videos/opening.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/opening-he.mp4",
+          "poster": "videos/opening-he-poster.jpg"
+        }
+      ]
+    },
+    "t1": {
+      "title": "סרטון: כוחות וחוקי ניוטון",
+      "minutes": 4,
+      "outline": "כוח וכוח שקול, שלושת חוקי ניוטון בשלוש תמונות מהחלל, וההבדל בין מסה למשקל. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t1-he.mp4",
+      "poster": "videos/t1-he-poster.jpg",
+      "script": "courses/apollo/chapters/01-orbital-mechanics/videos/t2.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t1-he.mp4",
+          "poster": "videos/t1-he-poster.jpg"
+        }
+      ]
+    },
+    "t2": {
+      "title": "סרטון: תנועה מעגלית ותנועת לוויין",
+      "minutes": 3,
+      "outline": "אבן על חוט, תאוצה אל המרכז, המהירות המסלולית וזמן המחזור, ולמה לוויין גבוה יותר נע לאט יותר. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t2-he.mp4",
+      "poster": "videos/t2-he-poster.jpg",
+      "script": "courses/apollo/chapters/01-orbital-mechanics/videos/t4.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t2-he.mp4",
+          "poster": "videos/t2-he-poster.jpg"
+        }
+      ]
+    },
+    "t3": {
+      "title": "סרטון: האליפסה",
+      "minutes": 3,
+      "outline": "דחיפה במסלול מעגלי מותחת אותו לאליפסה; חוט ושני נעצים; a ו-e; פריגיאה ואפוגיאה במספרים של לוויינים אמיתיים. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t3-en.mp4",
+      "poster": "videos/t3-en-poster.jpg",
+      "script": "courses/apollo/chapters/02-orbital-elements/videos/t1.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t3-en.mp4",
+          "poster": "videos/t3-en-poster.jpg"
+        }
+      ]
+    },
+    "t4": {
+      "title": "סרטון: מישור המסלול",
+      "minutes": 3,
+      "outline": "הדף והשולחן: אינקלינציה, מסלול ישר ומסלול נסוג, ולמה צריך זווית שנייה שנמדדת מכיוון קבוע בשמיים. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t4-en.mp4",
+      "poster": "videos/t4-en-poster.jpg",
+      "script": "courses/apollo/chapters/02-orbital-elements/videos/t3.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t4-en.mp4",
+          "poster": "videos/t4-en-poster.jpg"
+        }
+      ]
+    },
+    "t5": {
+      "title": "סרטון: נדיר, זניט ועקבת הקרקע",
+      "minutes": 3,
+      "outline": "מהקו שיורד מהלוויין אל הקרקע ועד הגל שעל המפה: למה מעגל נראה כגל, ואיך הנטייה קובעת את קווי הרוחב. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t5-en.mp4",
+      "poster": "videos/t5-en-poster.jpg",
+      "script": "courses/apollo/chapters/03-ground-track-and-passes/videos/t1.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t5-en.mp4",
+          "poster": "videos/t5-en-poster.jpg"
+        }
+      ]
+    },
+    "t6": {
+      "title": "סרטון: איך בוחרים מסלול למשימה?",
+      "minutes": 3,
+      "outline": "שלושה לוויינים, שלוש משימות ושלושה מסלולים שונים לגמרי, ולמה אין מסלול אחד שמתאים לכולם. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t6-en.mp4",
+      "poster": "videos/t6-en-poster.jpg",
+      "script": "courses/apollo/chapters/04-orbit-types/videos/opening.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t6-en.mp4",
+          "poster": "videos/t6-en-poster.jpg"
+        }
+      ]
+    },
+    "t7": {
+      "title": "סרטון: תמרונים ו-Δv",
+      "minutes": 3,
+      "outline": "Δv כמטבע. שתי פעימות להעלאת גובה, משולש המהירויות של שינוי נטייה, ולמה מעלה אחת עולה כמו מאות קילומטרים של גובה. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t7-en.mp4",
+      "poster": "videos/t7-en-poster.jpg",
+      "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t4.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t7-en.mp4",
+          "poster": "videos/t7-en-poster.jpg"
+        }
+      ]
+    },
+    "t8": {
+      "title": "סרטון: למה מסלול לא נשאר במקומו?",
+      "minutes": 3,
+      "outline": "תחנת החלל מאבדת גובה, מישור המסלול שלה מסתובב, ולוויין תקשורת שורף דלק רק כדי לעמוד במקום. מי מזיז את המסלולים, וכמה עולה להחזיר אותם. הסרטון הופק לקורס אפולו, ומספרי הפרק והנושא שמופיעים בו הם של אפולו.",
+      "src": "videos/t8-en.mp4",
+      "poster": "videos/t8-en-poster.jpg",
+      "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/opening.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t8-en.mp4",
+          "poster": "videos/t8-en-poster.jpg"
+        }
+      ]
+    }
+  },
+  "exam": {
+    "title": "מבחן תרגול מסכם: מסלולי גופים בחלל",
+    "count": 24,
+    "minutes": 35,
+    "pass": 0.7
+  }
+}

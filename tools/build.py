@@ -253,6 +253,21 @@ def strip_keys(q: dict, keep: bool = None) -> dict:
     return out
 
 
+def linked_media(ch: Path, rel: str, up: str) -> str:
+    """Where a page finds a media file of its chapter. A file that is a link to a file of another chapter (a course that
+    reuses a video of another course) is not copied into the site: the page plays the original, so every video is published
+    once. `up` leads from the page to the root of the site."""
+    f = ch / rel
+    if rel and f.is_symlink() and f.is_file():
+        try:
+            parts = f.resolve().relative_to(ROOT / "courses").parts
+        except ValueError:
+            return rel
+        if len(parts) >= 4 and parts[1] == "chapters":
+            return up + "/".join((parts[0],) + parts[2:])
+    return rel
+
+
 def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     cid, slug = course["id"], entry["slug"]
     ch = ROOT / "courses" / cid / "chapters" / slug
@@ -274,6 +289,14 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
         if grading["unit_exam"] == "server":
             hide |= set((data.get("exam") or {}).get("pool", []))
         page_data = dict(data, questions={qid: strip_keys(x) if qid in hide else x for qid, x in data.get("questions", {}).items()})
+    videos = json.loads(json.dumps(data.get("videos") or {}))
+    for v in videos.values():
+        for x in [v] + list(v.get("versions") or []):
+            for key in ("src", "poster", "captions"):
+                if x.get(key):
+                    x[key] = linked_media(ch, x[key], "../../")
+    if videos != (data.get("videos") or {}):
+        page_data = dict(page_data, videos=videos)
     by_slug = {e["slug"]: e for e in course["chapters"]}
     i = built_slugs.index(slug) if slug in built_slugs else -1
     nav = {"course": {"href": f"../index.html#ch-{entry['n']}", "title": course["name"] + " · כל הפרקים"}}
@@ -317,7 +340,7 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     if (ch / "videos").is_dir():
         (out / "videos").mkdir(exist_ok=True)
         for f in (ch / "videos").iterdir():
-            if f.suffix.lower() in MEDIA:
+            if f.suffix.lower() in MEDIA and linked_media(ch, "videos/" + f.name, "") == "videos/" + f.name:
                 shutil.copy2(f, out / "videos" / f.name)
 
     q = data.get("questions", {})

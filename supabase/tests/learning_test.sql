@@ -482,7 +482,7 @@ select t.ok(t.denied($$select campus.admin_set_course('zz', '{"title":"x"}')$$) 
             'ערכים לא מוכרים, קורס או משתמש שלא קיימים נדחים');
 create temp table st as select campus.admin_learning_status() as j;
 select t.ok((select (j ->> 'derive_on')::boolean and (j -> 'rows' ->> 'topic_progress')::int >= 6 and (j -> 'rows' ->> 'assessment_attempts')::int >= 6
-                    and (j ->> 'unknown_unit_keys')::int = 1 and (j ->> 'errors_7d')::int = 0 and jsonb_array_length(j -> 'catalog') = 3
+                    and (j ->> 'unknown_unit_keys')::int = 1 and (j ->> 'errors_7d')::int = 0 and jsonb_array_length(j -> 'catalog') = (select count(*) from campus.courses)
                from st),
             'תמונת מצב למנהל: שורות בכל טבלה, מפתחות בלי יחידה בקטלוג, ותקלות');
 select t.ok((select count(*) > 0 from campus.memory_items where user_id = t.u(3)) and (campus.my_learning('apollo', t.u(5)) ->> 'user_id') = t.u(5)::text,

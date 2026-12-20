@@ -8,8 +8,9 @@
    a small stand-in (the real one steps aside when window.CampusAuth is already there). No database is needed. The clock is
    fixed at Monday 14.12.2026, 10:20 in Israel. The answers come from the course content itself (the campus packs).
      1. the way in: the new design opens /maslul/, the current design is sent back to the campus, the switch is there
-     2. the campus home: digital courses only, "continue", the daily practice as the first thing when it waits (the hook of
-        the streak), the in-person courses behind their own link, never a schedule or attendance
+     2. the campus home ("הקורסים שלי"): digital courses only, "continue", the daily practice as the first thing when it
+        waits (the hook of the streak), the systems of the in-person courses as an appendix, never a schedule or
+        attendance; the side bar of the campus (my courses, the streak, the personal area, the user with the gear)
      3. the in-person courses: apart, each with its own system; what a member and someone outside see
      4. the course home: the map (parts, a wave of chapter stations), a station opens its chapter at once, no schedule or
         attendance
@@ -17,8 +18,9 @@
         video, the checks in the reading, the short quiz, Riki, back up to the video), what is kept (where the learner
         stopped, the result, the questions that join the daily practice), the opening, the summary, the glossary
      6. the practice exam of a chapter: from 70, the result kept, "מבחן תרגול" and "תוצאה", never "ציון"
-     7. the daily practice of the campus: before any lesson, questions waiting (the same spaced-repetition schedule as the
-        campus), done for today, five more on request; questions of other courses are not counted
+     7. the daily practice of the campus: the streak screen (#/practice) before any lesson, with questions waiting and when
+        done for today; the session (#/practice/go: the same spaced-repetition schedule as the campus), five more on
+        request; questions of other courses are not counted. The screens of the campus in full: tools/e2e_campus.mjs
      8. day / night: the device's setting at first, the choice is kept for the whole site
      9. on a phone: the tab bar with the practice waiting, the path from top to bottom, the lesson with its button at the bottom
     10. the in-person system (#/sys), "a campus of one course" in the same screens: the way in from /apollo-system/, what someone
@@ -157,7 +159,8 @@ const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 /* the rule of the practice exams: never "ציון", except in the one sentence that says the result is not one */
 const NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';
 const SYS_NOTE = 'התוצאה אינה ציון רשמי בקורס. הסגל רואה אותה ונעזר בה בהערכה.';   // in the in-person system the staff see every result (user, 20.12)
-const noGrade = (t) => !/ציון/.test(norm(t).split(NOTE).join('').split(SYS_NOTE).join(''));
+const SEEN = 'הסגל רואה את כל התוצאות, גם של התרגול היומי, ונעזר בהן בהערכה.';
+const noGrade = (t) => !/ציון/.test(norm(t).split(NOTE).join('').split(SYS_NOTE).join('').split('אף אחת מהן אינה ציון רשמי בקורס').join(''));
 
 /* the question on the screen, found in the course content; answers it right or wrong (or presses "לא בטוח") */
 async function answer(page, pool, how) {
@@ -233,18 +236,21 @@ console.log('2. the campus home');
   const n = 12;                                                                 /* 12 questions wait (partway) */
   const hook = await text(q, '.hook');
   check('questions wait: the hook of the streak comes first, before "continue"', await q.evaluate(() => { const k = document.querySelector('.hook'), hh = document.querySelector('.hero'); return !!k && !!hh && !!(k.compareDocumentPosition(hh) & Node.DOCUMENT_POSITION_FOLLOWING); }), hook);
-  check('the hook: 3 days in a row, ' + n + ' questions keep it, and its minutes', /3 ימים ברצף/.test(hook) && hook.includes(n + ' שאלות') && (await text(q, '.hook .btn')).includes(Math.max(1, Math.round(n * 0.5)) + ' דקות') && await href(q, '.hook .btn') === '#/practice', hook);
+  check('the hook: 3 days in a row, ' + n + ' questions keep it, and its minutes', /3 ימים ברצף/.test(hook) && hook.includes(n + ' שאלות') && (await text(q, '.hook .btn')).includes(Math.max(1, Math.round(n * 0.5)) + ' דקות') && await href(q, '.hook .btn') === '#/practice/go', hook);
   check('the greeting of the morning with the name', norm(await text(q, '.hello h1')) === 'בוקר טוב, נועה', await text(q, '.hello h1'));
   check('the streak in the top bar: 3 days (today not counted yet)', /3/.test(await text(q, '.cbar .streak')), await text(q, '.cbar .streak'));
   const cards = await q.locator('.courses .cc:not(.ghost)').evaluateAll((a) => a.map((e) => ({ t: e.innerText, h: e.getAttribute('href') })));
   check('my courses: only the digital Apollo, with its progress', cards.length === 1 && cards[0].t.includes('התהליך המבצעי') && cards[0].h === '#/course/apollo' && /1 מתוך 13/.test(cards[0].t) && /קורס דיגיטלי/.test(cards[0].t), JSON.stringify(cards));
-  check('more digital courses will show up next to it', /קורסים דיגיטליים נוספים/.test(await text(q, '.courses .cc.ghost')));
+  check('a course that is missing is one press away: the request for a new course', /חסר כאן קורס/.test(await text(q, '.courses .cc.ghost')) && await href(q, '.courses .cc.ghost') === '#/request-course', await text(q, '.courses .cc.ghost'));
   const all = await q.locator('#app').innerText();
   check('the in-person course is not among the courses, not even as a link to its system', !(await q.locator('.courses [href*="apollo-system"]').count()) && !all.includes('הכשרת חלל'));
   check('no schedule and no attendance in the digital campus', !/לוח הזמנים של היום|נוכחות נרשמה|אני כאן/.test(all) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
-  check('the in-person courses are behind their own link', await href(q, '.side-link') === '#/in-person' && /קורסים פרונטליים/.test(await text(q, '.side-link')));
-  check('the side bar: home, the course, the daily practice, the in-person courses; the account at its foot', JSON.stringify(await q.locator('#sideNav .nav-g .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(['#/', '#/course/apollo', '#/practice', '#/sys']) && await href(q, '#sideNav > .nav-i') === '../account/index.html', JSON.stringify(await q.locator('#sideNav .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))));
-  check('the side bar marks the screen that is open; there is no row of links on top', await href(q, '#sideNav .nav-i.on[aria-current="page"]') === '#/' && !(await q.locator('.cbar a:not(.cbrand):not(.av), .pills').count()));
+  check('the systems of the in-person courses are an appendix of "my courses": a trainee goes straight into the system of the course', await href(q, '.side-link') === '#/sys' && /מערכת/.test(await text(q, '.side-link')), await text(q, '.side-link'));
+  check('the side bar: my courses, the streak, the personal area, and the two ways to write to the team; the user with the gear at its foot',
+    JSON.stringify(await q.locator('#sideNav .nav-g .nav-i').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(['#/', '#/practice', '#/me', '#/contact', '#/request-course']) &&
+    await href(q, '#sideNav .uchip-me') === '#/me' && await href(q, '#sideNav a.uset') === '#/settings' && !(await q.locator('#sideNav a[href*="account/"]').count()),
+    JSON.stringify(await q.locator('#sideNav a').evaluateAll((a) => a.map((e) => e.getAttribute('href')))));
+  check('the side bar marks the screen that is open; there is no row of links on top', await href(q, '#sideNav .nav-i.on[aria-current="page"]') === '#/' && !(await q.locator('.cbar a:not(.cbrand):not(.av):not(.uset), .pills').count()));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await q.screenshot({ path: join(SHOTS, 'home-1440-dark.png'), fullPage: true });
   await q.click('.courses .cc[href="#/course/apollo"]');
@@ -271,13 +277,14 @@ console.log('3. the in-person courses');
   check('a page of their own, with the way back to the campus', norm(await text(p, '.hello h1')) === 'קורסים פרונטליים' && await href(p, '.back') === '#/');
   check('it explains that each in-person course has its own system', /מערכת משלו/.test(await text(p, '.hello p')) && /נוכחות/.test(await text(p, '.hello p')));
   check('a trainee: the Apollo system, marked as their course, opens in these screens', await href(p, '.row-cc') === '#/sys' && /הקורס שלך/.test(await text(p, '.row-cc')), await text(p, '.row-cc'));
-  check('the request for a system of an in-person course is "בקרוב"', /בקרוב/.test(await text(p, '.soon-card')));
+  check('a system for another in-person course is asked for in the request for a new course', await href(p, '.soon-card') === '#/request-course' && /לבקשה/.test(await text(p, '.soon-card')), await text(p, '.soon-card'));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
   const o = await open('/maslul/#/in-person', { note: LEARNER });
   check('someone outside the course: the system is for its trainees and staff', /לחניכי הקורס ולסגל/.test(await text(o.page, '.row-cc')));
   await o.ctx.close();
-  const h = await open('/maslul/');
+  const h = await open('/maslul/', { note: LEARNER });
+  check('who is not in an in-person course: the appendix of "my courses" explains what such a system is', await href(h.page, '.side-link') === '#/in-person' && /קורסים פרונטליים/.test(await text(h.page, '.side-link')), await text(h.page, '.side-link'));
   await h.page.click('.side-link');
   await h.page.waitForSelector('.row-cc', { timeout: 5000 }).catch(() => {});
   check('the link on the campus home opens it', new URL(h.page.url()).hash === '#/in-person' && await h.page.locator('.row-cc').count() === 1);
@@ -299,7 +306,7 @@ console.log('4. the course home');
   await p.click('.parts .part[data-part="2"]');
   check('a part chosen: the map shows its chapters', J(await p.$$eval('.wave a.st', (a) => a.map((e) => e.getAttribute('data-ch')))) === J(C.parts[2].ids) && await p.getAttribute('.parts .part.on', 'data-part') === '2');
   const side = await text(p, '#sideNav');
-  check('the side bar: the course, the daily practice with what waits, the account; no schedule, attendance', /חזרה יומית/.test(side) && /החשבון שלי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/course/apollo', side);
+  check('the side bar: my courses (a course is a part of it), the streak with what waits, the personal area; no schedule, attendance', /הקורסים שלי/.test(side) && /סטריק/.test(side) && /האזור האישי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/', side);
   check('the rail: the hook of the daily practice and the streak', await p.locator('.col-side .hook').count() === 1 && /הרצף שלך/.test(await text(p, '.col-side')));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-1440-dark.png'), fullPage: true });
   await p.click('.wave a.st[data-ch="' + C.parts[2].ids[1] + '"]');
@@ -321,10 +328,20 @@ async function answerIn(box, pool, how) {
   await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
   return { found: true, q };
 }
+/* the short quiz of a topic: one question on the screen at a time, "לשאלה הבאה", and the last one ends it */
+async function quizOne(page, form, how) {
+  const box = page.locator('#bqQ'), t = norm(await box.locator('.q-t').innerText()), q = form.find((x) => norm(x.q) === t);
+  if (!q) return false;
+  if (q.type === 'num') await box.locator('.numin input').fill(how === 'right' ? String(q.answer) : '987654');
+  else await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
+  return true;
+}
 async function quizAll(page, form, how) {
   let found = 0;
-  const n = await page.locator('#bqBody .bq-q').count();
-  for (let k = 0; k < n; k++) { const b = await answerIn(page.locator('#bqBody .bq-q').nth(k), form, typeof how === 'function' ? how(k) : how); if (b.found) found++; }
+  for (let k = 0; k < form.length && await page.locator('#bqQ').count(); k++) {
+    if (await quizOne(page, form, typeof how === 'function' ? how(k) : how)) found++;
+    await page.click('#bqQ [data-bqa="next"]');
+  }
   return found;
 }
 {
@@ -361,8 +378,19 @@ async function quizAll(page, form, how) {
   let r = await record(p);
   check('reading on is kept: past the reading, every sub-topic counts as read, and how far never goes back', r.topics[ch2.id].lessons[L3.id].mstep === P3.sections.length + 1 && r.topics[ch2.id].lessons[L3.id].parts.pos.maslul >= 0.4, J(r.topics[ch2.id].lessons[L3.id]));
   const form = P3.test.forms[0];
-  check('at the end: a short quiz on the topic, its questions together', await p.locator('#bqBody .bq-q').count() === form.length && new RegExp('עוברים מ-' + P3.test.pass).test(await text(p, '.bq-say')));
+  /* the quiz (the user, 2026-12-20): one question at a time, a way back, and nothing marked or counted until the end */
+  check('at the end: a short quiz on the topic, one question on the screen', await p.locator('#bqBody .bq-q').count() === 1 && (await text(p, '#bqQ .kick')).includes('שאלה 1 מתוך ' + form.length) && new RegExp('עוברים מ-' + P3.test.pass).test(await text(p, '.bq-say')));
+  check('the quiz: no way on before an answer, no way back on the first question', await p.locator('#bqQ [data-bqa="next"]').isDisabled() && !(await p.locator('#bqQ [data-bqa="back"]').count()));
+  await quizOne(p, form, 'wrong');
+  check('the quiz: an answer is only chosen, not marked, and no result yet', await p.locator('#bqQ .opt.sel, #bqQ .numin input').count() >= 1 && !(await p.locator('#bqQ .right, #bqQ .wrong, #bqQ .fb, #bqR').count()) && await p.locator('#bqQ [data-bqa="next"]').isEnabled());
+  const q1 = norm(await text(p, '#bqQ .q-t'));
+  await p.click('#bqQ [data-bqa="next"]');
+  check('the quiz: the next question, with a way back', (await text(p, '#bqQ .kick')).includes('שאלה 2 מתוך ' + form.length) && norm(await text(p, '#bqQ .q-t')) !== q1 && await p.locator('#bqQ [data-bqa="back"]').count() === 1 && await p.locator('#bqQ [data-bqa="next"]').isDisabled());
+  await p.click('#bqQ [data-bqa="back"]');
+  check('the quiz: back shows the question with the answer that was chosen, to change it', norm(await text(p, '#bqQ .q-t')) === q1 && (await p.locator('#bqQ .opt.sel').count() === 1 || await p.inputValue('#bqQ .numin input').catch(() => '') === '987654') && await p.locator('#bqQ [data-bqa="next"]').isEnabled());
+  check('the quiz: nothing is kept in the record before it ends', !(await record(p)).topics[ch2.id].lessons[L3.id].done);
   const found = await quizAll(p, form, 'right');
+  check('the quiz ends with every question and its answer, each marked', await p.locator('#bqBody .bq-q[data-bq]').count() === form.length && await p.locator('#bqBody .bq-q .fb').count() === form.length && !(await p.locator('#bqQ').count()));
   check('every question of the quiz is from the first form of the topic', found === form.length, found + '/' + form.length);
   const res = norm(await text(p, '#bqR'));
   check('the quiz: the result, done, and the way to the next topic', res.includes(form.length + ' מתוך ' + form.length) && /הנושא הושלם/.test(res) && await href(p, '#bqR .btn.pri') === lessonHash(ch2, ch2.lessons[3]), res.slice(0, 160));
@@ -374,10 +402,10 @@ async function quizAll(page, form, how) {
   check('the questions of the topic join the daily practice from tomorrow', seeded.length > 0 && seeded.every((id) => r.cards[id] && r.cards[id].due === NOW.getTime() + DAY && r.cards[id].topic === ch2.id), seeded.filter((id) => !r.cards[id]).join(','));
   check('the evidence of the topic is kept', r.evidence.some((e) => e.kind === 'lesson' && e.ok));
   check('the axis marks the topic done', /done/.test(await p.getAttribute('.stg-i.on', 'class')));
-  check('after the quiz: Riki (a member of the course) and the way back up to the video', await href(p, '.tend a.tend-a') === '#/sys/riki/apollo-02/t3' && /לחזור לסרטון/.test(await text(p, '.tend [data-up]')));
+  check('after the quiz: the way back up to the video; Riki is the locked circle at the corner, not a second link', !(await p.locator('.tend a.tend-a').count()) && await p.locator('.rk-fab .rk-fab-b').count() === 1 && /לחזור לסרטון/.test(await text(p, '.tend [data-up]')));
   await p.click('.tend [data-up]'); await p.waitForTimeout(1200);
   check('"לחזור לסרטון" goes up to the video', await p.evaluate(() => { const r = document.getElementById('tvid').getBoundingClientRect(); return r.top > -20 && r.top < innerHeight / 2; }));
-  check('the foot: the topic before and the next one', await href(p, '.chap-nav .btn.ghost') === lessonHash(ch2, ch2.lessons[1]) && await href(p, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]) && /לנושא הבא/.test(await text(p, '.chap-nav .btn.pri')));
+  check('the foot: one way on, to the next topic', await p.locator('.chap-nav a').count() === 1 && await href(p, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]) && /לנושא הבא/.test(await text(p, '.chap-nav .btn.pri')));
   check('no errors in the whole topic', v.errors.length === 0, v.errors.join(' | '));
   await p.click('.ptop .iconbtn');
   await p.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
@@ -412,8 +440,8 @@ async function quizAll(page, form, how) {
   const op = o.page;
   await op.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
   check('the opening: the chapter, its video, what the chapter opens with', norm(await text(op, '.blog h1')) === ch3.n && (await op.locator('#tvid video source').getAttribute('src')).includes('/opening-') && await op.locator('.blog .x-read .xp').count() >= 2 && await op.getAttribute('.stg-i.on a', 'href') === '#/lesson/' + ch3.id + '/open');
-  check('the opening: what you will be able to do, and the stages of the chapter', await op.locator('.plan ul li').count() === (pk3.cans || []).length && await op.locator('.stg-list li').count() === ch3.lessons.length + 2);
-  check('the opening: the podcast and the slides of the chapter to choose', await op.locator('.md-box[data-md="' + ch3.id + '"] [data-media="podcast"]').count() === 1 && await op.locator('.md-box [data-media="slides"]').count() === 1);
+  check('the opening: what you will be able to do; the stages are on the axis only', await op.locator('.plan ul li').count() === (pk3.cans || []).length && !(await op.locator('.stg-list').count()) && new RegExp(ch3.lessons.length + ' נושאים').test(await text(op, '.open-say')) && /לנושא הראשון/.test(await text(op, '.chap-nav .btn.pri')));
+  check('the podcast and the slides of the chapter: one place, at the foot of the contents', await op.locator('.md-box').count() === 1 && await op.locator('#toc .md-box[data-md="' + ch3.id + '"] [data-media="podcast"]').count() === 1 && await op.locator('#toc .md-box [data-media="slides"]').count() === 1);
   check('the opening: on to topic 1', await href(op, '.chap-nav .btn.pri') === lessonHash(ch3, ch3.lessons[0]));
   check('an opening seen is kept (the map then goes on at topic 1)', /"ap03":1/.test(await op.evaluate(() => localStorage.getItem('maslul:open') || '')));
   check('the opening: no errors', o.errors.length === 0, o.errors.join(' | '));
@@ -423,7 +451,7 @@ async function quizAll(page, form, how) {
   await sm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
   check('the summary: its video and its reading', (await sm.page.locator('#tvid video source').getAttribute('src')).includes('/summary-') && await sm.page.locator('.blog .x-read .xp').count() >= 2);
   check('the summary: the practice exam waits for the quizzes of the topics, with links to the ones left', await sm.page.locator('.bq .tp.exam.lock').count() === 1 && await sm.page.locator('.bq a.link').count() === ch2.lessons.length - 2);
-  check('the summary: the podcast and slides here too, and no next stage', await sm.page.locator('.md-box').count() === 1 && /חזרה למפה/.test(await text(sm.page, '.chap-nav .btn.pri')));
+  check('the summary: the last stage, no way on at the foot', await sm.page.locator('.md-box').count() === 1 && !(await sm.page.locator('.chap-nav').count()));
   await sm.ctx.close();
   const s1 = await open('/maslul/#/lesson/' + ch1.id + '/sum', { store: { 'etz7-state:solo': partway() } });
   await s1.page.waitForSelector('.bq .tp.exam', { timeout: 10000 }).catch(() => {});
@@ -440,47 +468,143 @@ async function quizAll(page, form, how) {
     check('a place in a topic (/s2) opens at that sub-topic', await gpg.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 260 && r.top > -40; }));
     const marks = await gpg.$$eval('.x-read .xt[data-term]', (a) => a.map((x) => [x.getAttribute('data-term'), x.getAttribute('role'), x.getAttribute('tabindex')]));
     check('glossary: the words of the course are marked in the text, each a button', marks.length >= 2 && marks.every((m) => m[1] === 'button' && m[2] === '0' && gp.terms.some((t) => t.id === m[0])), J(marks.slice(0, 4)));
-    check('glossary: closed at first, a button "מילון" at the top', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle]').count() === 1);
+    check('glossary: always there beside the reading on a wide screen, with no button at the top that opens or closes it', await gpg.locator('#gl').isVisible() && await gpg.locator('.ptop [data-gl-toggle]').count() === 0 && await gpg.locator('.ptop [data-toc-toggle]').isHidden() && await gpg.locator('#gl [data-gl-x]').isHidden());
     const id0 = marks[0][0], t0 = gp.terms.find((t) => t.id === id0);
-    await gpg.locator('.x-read .xt[data-term="' + id0 + '"]').first().click();
-    await gpg.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
-    const card = norm(await text(gpg, '#gl .gl-card'));
-    check('glossary: a tap on a word opens its card: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
+    const all0 = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
+    check('glossary: every word of the chapter is a card, the words of this screen first', all0.length === gp.terms.length && new Set(all0).size === all0.length && all0[0] === id0 && /במסך הזה/.test(await text(gpg, '#glBody')), all0.length + '/' + gp.terms.length);
+    const c0 = norm(await text(gpg, '#glBody .gl-card[data-gl-id="' + id0 + '"]'));
+    check('glossary: a card says the word, its English and what it is', c0.includes(t0.t) && (!t0.en || c0.includes(t0.en)) && c0.includes(norm(t0.d).slice(0, 30)), c0.slice(0, 120));
+    /* the pointer on a word in the text: a short explanation beside it (as the previous chapter page did) */
+    const w0 = gpg.locator('.x-read .xt[data-term="' + id0 + '"]').first();
+    await w0.scrollIntoViewIfNeeded(); await w0.hover();
+    const tip = norm(await text(gpg, '#xtTip'));
+    check('a word under the pointer: a small window with its name, English and short explanation', await gpg.locator('#xtTip').isVisible() && tip.includes(t0.t) && (!t0.en || tip.includes(t0.en)) && tip.includes(norm(t0.d).slice(0, 30)) && /לחיצה פותחת את המונח במילון/.test(tip) && await w0.getAttribute('aria-describedby') === 'xtTip', tip.slice(0, 120));
+    await gpg.mouse.move(700, 5);
+    check('a word under the pointer: the window goes when the pointer leaves', await gpg.locator('#xtTip').isHidden() && await w0.getAttribute('aria-describedby') === null);
+    await w0.click();
+    await gpg.waitForSelector('#gl .gl-card.on', { timeout: 5000 }).catch(() => {});
+    const card = norm(await text(gpg, '#gl .gl-card.on'));
+    check('glossary: a tap on a word opens its card at the head: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#xtTip').isHidden() && await gpg.locator('#gl .gl-card.on').count() === 1 && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
     check('glossary: the word is marked in the text while its card is open', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
-    check('glossary: on a computer the panel is at the side and the reading moves over, nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect(); return gl.left < 5 && st.left >= gl.right - 1; }));
+    check('glossary: a card at the right of the reading, under the top bar, and nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), bl = document.querySelector('.chap .blog').getBoundingClientRect(), top = document.querySelector('.chap-top').getBoundingClientRect(); return gl.right > innerWidth - 40 && gl.right < innerWidth && bl.right <= gl.left && gl.top >= top.bottom && parseFloat(getComputedStyle(document.getElementById('gl')).borderTopLeftRadius) >= 12; }));
     const rel = (t0.r || [])[0];
     if (rel) {
-      await gpg.click('#gl .gl-card .gl-l [data-gl="' + rel + '"]');
-      check('glossary: a related word opens its own card', norm(await text(gpg, '#gl .gl-card h3')) === gp.terms.find((t) => t.id === rel).t);
+      await gpg.click('#gl .gl-card.on .gl-l [data-gl="' + rel + '"]');
+      check('glossary: a related word opens its own card', norm(await text(gpg, '#gl .gl-card.on h3')) === gp.terms.find((t) => t.id === rel).t);
     }
     await gpg.fill('#gl [data-gl-q]', 'zzzz');
-    check('glossary: a search with no match says so', /לא נמצאה/.test(await text(gpg, '#glBody')) && !(await gpg.locator('#glBody .gl-row').count()));
+    check('glossary: a search with no match says so', /לא נמצא מונח/.test(await text(gpg, '#glBody')) && !(await gpg.locator('#glBody .gl-card').count()));
     const fo = gp.terms.find((t) => t.k === 'formula');
     await gpg.fill('#gl [data-gl-q]', '');
     if (fo) {
       await gpg.click('#gl [data-gl-f="formula"]');
-      const rows = await gpg.$$eval('#glBody .gl-rows:last-of-type .gl-row', (a) => a.map((x) => x.getAttribute('data-gl')));
-      check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id), J(rows));
-      await gpg.click('#gl .gl-row[data-gl="' + fo.id + '"]');
-      check('glossary: a formula shows its formula and its symbols', await gpg.locator('#gl .gl-card .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card .gl-s li').count() === fo.s.length));
+      const rows = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
+      check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id) && await gpg.getAttribute('#gl [data-gl-f="formula"]', 'aria-pressed') === 'true', J(rows));
+      check('glossary: a formula shows its formula and its symbols in its card', await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-s li').count() === fo.s.length));
+      await gpg.click('#gl .gl-t[data-gl="' + fo.id + '"]');
+      check('glossary: a press on the name of a card opens it at the head', await gpg.getAttribute('#gl .gl-card.on', 'data-gl-id') === fo.id && await gpg.locator('#gl .gl-card.on .gl-f math').count() === 1);
       await gpg.click('#gl [data-gl-f="all"]');
     }
     await gpg.click('.chap-nav .btn.pri');
     await gpg.waitForFunction(() => /\/L2$/.test(location.hash) && document.querySelector('.chap .blog'), null, { timeout: 8000 }).catch(() => {});
-    check('glossary: it stays open on the next topic, and goes along with the reading', await gpg.locator('#gl').isVisible() && /\/L2$/.test(new URL(gpg.url()).hash));
+    check('glossary: it is there on the next topic too, and goes along with the reading', await gpg.locator('#gl').isVisible() && /\/L2$/.test(new URL(gpg.url()).hash));
     await gpg.keyboard.press('Escape');
-    check('glossary: Escape closes it', await gpg.locator('#gl').isHidden() && await gpg.locator('.ptop [data-gl-toggle][aria-pressed="false"]').count() === 1);
-    await gpg.click('.ptop [data-gl-toggle]');
-    check('glossary: the button opens the whole glossary of the chapter, with search', await gpg.locator('#gl').isVisible() && await gpg.locator('#glBody .gl-row').count() >= gp.terms.length);
-    await gpg.click('#gl .gl-top [data-gl-x]');
-    check('glossary: closed by its button', await gpg.locator('#gl').isHidden());
+    check('glossary: at the side it does not close (Escape), all the words of the chapter stay listed', await gpg.locator('#gl').isVisible() && await gpg.locator('#glBody .gl-card').count() === gp.terms.length);
     check('glossary: no errors', g.errors.length === 0, g.errors.join(' | '));
+    /* the sides of the chapter (the user, 2026-12-20 19:21 IL: as in the previous chapter page, in the new design): the
+       glossary a card at the right, the contents a card at the left with the topics of the chapter and their
+       sub-topics, both always there with no button that opens or closes them; day and night at the top; the podcast
+       and the slides at the foot of the contents; Riki, locked, at the corner */
+    {
+      const t = await open('/maslul/' + lessonHash(ch2, L1), { store: { 'etz7-state:solo': partway() } });
+      const tp = t.page;
+      await tp.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+      const box = (sel) => tp.locator(sel).first().boundingBox();
+      const tb = await box('#toc'), gb = await box('#gl'), ab = await box('.chap .blog'), hb = await box('.chap-top');
+      check('the glossary at the right, the contents at the left, the reading between them, all under the top bar', !!tb && !!gb && !!ab && gb.x + gb.width >= 1400 && tb.x <= 40 && tb.x > 0 && ab.x >= tb.x + tb.width && ab.x + ab.width <= gb.x + 1 && tb.y >= hb.y + hb.height && gb.y >= hb.y + hb.height, J([tb, gb, ab]));
+      const gs = await tp.locator('#toc .toc-g').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href'), t: e.textContent.trim(), cur: e.getAttribute('aria-current') })));
+      check('contents: the stages of the chapter: the opening, every topic by its name, the summary', gs.length === ch2.lessons.length + 2 && gs[0].h === '#/lesson/' + ch2.id + '/open' && gs[gs.length - 1].h === '#/lesson/' + ch2.id + '/sum' && ch2.lessons.every((L, i) => gs[i + 1].h === lessonHash(ch2, L) && gs[i + 1].t === L.n), J(gs.slice(0, 3)));
+      check('contents: the topic on the screen is marked, only it', gs.filter((x) => / on\b/.test(x.c)).length === 1 && / on\b/.test(gs[1].c) && gs[1].cur === 'step');
+      const subs = await tp.locator('#toc .toc-s').evaluateAll((a) => a.map((e) => ({ hid: e.hidden, n: e.querySelectorAll('.toc-i').length, h: (e.querySelector('.toc-i') || {}).getAttribute ? e.querySelector('.toc-i').getAttribute('href') : '' })));
+      const secs1 = await tp.locator('.x-read h2.x-sec').count();
+      check('contents: under the topic on the screen its sub-topics, each a place in it; the other topics are folded', subs.length === ch2.lessons.length && !subs[0].hid && subs[0].n === secs1 && subs[0].h === lessonHash(ch2, L1) + '/s1' && subs.slice(1).every((x) => x.hid && x.n >= 1), J(subs));
+      await tp.click('#toc [data-toc-tw] >> nth=1');
+      check('contents: a folded topic opens in place and shows its sub-topics', await tp.locator('#toc .toc-s >> nth=1').isVisible() && await tp.getAttribute('#toc [data-toc-tw] >> nth=1', 'aria-expanded') === 'true' && /\/L1$/.test(new URL(tp.url()).hash));
+      await tp.click('#toc [data-toc-tw] >> nth=1');
+      await tp.evaluate(() => { document.querySelector('.chap .blog').setAttribute('data-kept', '1'); });
+      await tp.click('#toc .toc-i[data-sec="2"]');
+      await tp.waitForFunction(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40; }, null, { timeout: 5000 }).catch(() => {});
+      await tp.waitForSelector('#toc .toc-i.on[data-sec="2"]', { timeout: 3000 }).catch(() => {});
+      check('contents: a sub-topic of this topic rolls the reading to it, nothing is drawn again, and it is marked', await tp.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40 && document.querySelector('.chap .blog').getAttribute('data-kept') === '1'; }) && await tp.locator('#toc .toc-i.on').count() === 1 && await tp.locator('#toc .toc-i.on[data-sec="2"]').count() === 1 && /\/L1$/.test(new URL(tp.url()).hash));
+      check('contents: the whole course is under it, folded', await tp.locator('#toc details.toc-all').count() === 1 && !(await tp.evaluate(() => document.querySelector('#toc details.toc-all').open)) && await tp.locator('#toc .toc-c').first().isHidden());
+      await tp.click('#toc .toc-all summary');
+      const rows = await tp.locator('#toc .toc-c').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href') })));
+      check('contents: every chapter of the course, each a link into it', await tp.locator('#toc .toc-c').first().isVisible() && rows.length === C.chapters.length && rows.every((r, i) => r.h.indexOf('#/lesson/' + C.chapters[i].id + '/') === 0), rows.length + '/' + C.chapters.length);
+      check('contents: the chapter being read is marked, the one before it done', /here/.test(rows[1].c) && /done/.test(rows[0].c) && rows.filter((r) => /here/.test(r.c)).length === 1 && await tp.getAttribute('#toc .toc-c.here', 'aria-current') === 'true', J(rows.slice(0, 3)));
+      const here = norm(await text(tp, '#toc .toc-c.here'));
+      check('contents: where one is in the course, in words', /כאן נמצאים/.test(here) && here.includes('נושא 1 מתוך ' + ch2.lessons.length), here);
+      const tops = await tp.locator('.ptop > a, .ptop > button').evaluateAll((a) => a.filter((e) => e.offsetParent && !e.classList.contains('fx-btn')).map((e) => e.id || e.className));
+      check('the top bar: back to the system and day and night only (and the sound switch of the effects layer); no button opens or closes the sides', tops.length === 2 && /חזרה למערכת/.test(await text(tp, '.ptop .backbtn')) && await href(tp, '.ptop .backbtn') === '#/course/apollo' && await tp.locator('#toc [data-toc-x]').isHidden() && await tp.locator('#gl [data-gl-x]').isHidden() && await tp.locator('#toc .toc-glb').isHidden(), J(tops));
+      await tp.keyboard.press('Escape');
+      check('both sides are always there', await tp.locator('#gl').isVisible() && await tp.locator('#toc').isVisible());
+      const th0 = await tp.evaluate(() => document.documentElement.getAttribute('data-theme'));
+      await tp.click('.ptop #themeBtn');
+      const th1 = await tp.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('campus:theme')]);
+      check('day and night: one button at the top of the chapter, kept for the whole site', th1[0] !== th0 && th1[0] === th1[1] && ['light', 'dark'].includes(th1[0]) && await tp.locator('#themeBtn').count() === 1, th0 + ' -> ' + J(th1));
+      const h0 = tp.url();
+      const fb = await box('.rk-fab-b'), tb2 = await box('#toc');
+      check('Riki: a locked circle at the bottom corner, under the contents', await tp.locator('.rk-fab .rk-fab-b[aria-disabled="true"]').count() === 1 && await tp.locator('#rkFabNote').isHidden() && fb.y > 760 && fb.y >= tb2.y + tb2.height, J([fb, tb2]));
+      await tp.click('.rk-fab-b', { force: true });
+      check('Riki: a press says she is not here yet, on the same screen', await tp.locator('#rkFabNote').isVisible() && /ריקי עוד לא כאן/.test(await text(tp, '#rkFabNote')) && tp.url() === h0 && await tp.getAttribute('.rk-fab-b', 'aria-expanded') === 'true');
+      await tp.keyboard.press('Escape');
+      check('Riki: Escape closes the note', await tp.locator('#rkFabNote').isHidden());
+      await tp.click('.rk-fab-b', { force: true }); await tp.click('.blog h1');
+      check('Riki: a press outside closes the note', await tp.locator('#rkFabNote').isHidden());
+      await tp.click('#toc .toc-c >> nth=0');
+      await tp.waitForFunction((c) => location.hash.indexOf('#/lesson/' + c + '/') === 0 && document.querySelector('#toc .toc-c.here[href^="#/lesson/' + c + '/"]'), ch1.id, { timeout: 8000 }).catch(() => {});
+      check('contents: another chapter opens from it, with its own topics', new URL(tp.url()).hash.indexOf('#/lesson/' + ch1.id + '/') === 0 && await tp.locator('#toc').isVisible() && /here/.test(await tp.getAttribute('#toc .toc-c >> nth=0', 'class')) && await tp.locator('#toc .toc-g').count() === ch1.lessons.length + 2);
+      /* a tall simulation is drawn smaller, whole */
+      await tp.goto(BASE + '/maslul/' + lessonHash(ch2, ch2.lessons[1])); await tp.waitForSelector('.x-read .xsim', { timeout: 10000 }).catch(() => {});
+      const sim = tp.locator('.x-read .xsim').first();
+      if (await sim.count()) {
+        await sim.scrollIntoViewIfNeeded(); await tp.waitForFunction(() => { const f = document.querySelector('.x-read .xsim.on iframe'); return f && parseFloat(f.style.height) > 0; }, null, { timeout: 10000 }).catch(() => {});
+        const m = await sim.evaluate((el) => { const f = el.querySelector('iframe'), fr = el.querySelector('.xsim-frame').getBoundingClientRect(), r = f.getBoundingClientRect(); return { own: parseFloat(f.style.height), fr: [fr.width, fr.height], r: [r.width, r.height], col: el.clientWidth }; });
+        check('a simulation takes a little over half the screen at most, drawn whole and smaller', m.own > 0 && m.fr[1] <= Math.max(900 * 0.56, m.own * 0.75) + 2 && Math.abs(m.r[1] - m.fr[1]) <= 3 && m.fr[0] <= m.col + 1, J(m));
+      }
+      check('the sides of the chapter: no errors', t.errors.length === 0, t.errors.join(' | '));
+      await t.ctx.close();
+      /* a laptop, 1280 wide: the two cards still stand at the sides, nothing wider than the screen */
+      const tl = await open('/maslul/' + lessonHash(ch2, L1), { width: 1280, store: { 'etz7-state:solo': partway() } });
+      await tl.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+      check('1280 wide: both cards at the sides, the reading at least 560 wide, no sideways scroll', await tl.page.evaluate(() => { const g = document.getElementById('gl').getBoundingClientRect(), c = document.getElementById('toc').getBoundingClientRect(), b = document.querySelector('.chap .blog').getBoundingClientRect(), q = document.querySelector('#gl .gl-search').getBoundingClientRect(); return g.width > 240 && c.width > 240 && b.width >= 560 && b.left >= c.right && b.right <= g.left && q.left >= g.left && q.right <= g.right && document.documentElement.scrollWidth <= innerWidth + 1; }) && tl.errors.length === 0, tl.errors.join(' | '));
+      await tl.ctx.close();
+      /* a tablet, 1100 wide: no room at the sides, so both are drawers behind the one button at the top */
+      const tw = await open('/maslul/' + lessonHash(ch2, L1), { width: 1100, store: { 'etz7-state:solo': partway() } });
+      await tw.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+      check('1100 wide: the sides are closed, one button at the top opens the contents', await tw.page.locator('#toc').isHidden() && await tw.page.locator('#gl').isHidden() && await tw.page.locator('.ptop [data-toc-toggle]').isVisible());
+      await tw.page.setViewportSize({ width: 1300, height: 900 });
+      await tw.page.waitForFunction(() => !document.getElementById('toc').hidden && !document.getElementById('gl').hidden, null, { timeout: 3000 }).catch(() => {});
+      check('the window grows wide: the two cards take their places at the sides, the button goes', await tw.page.locator('#toc').isVisible() && await tw.page.locator('#gl').isVisible() && await tw.page.locator('.ptop [data-toc-toggle]').isHidden() && tw.errors.length === 0, tw.errors.join(' | '));
+      await tw.ctx.close();
+      const tm = await open('/maslul/' + lessonHash(ch2, L1), { width: 390, store: { 'etz7-state:solo': partway() } });
+      await tm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
+      check('on a phone: the contents and the glossary are closed at first, the reading has the screen', await tm.page.locator('#toc').isHidden() && await tm.page.locator('#gl').isHidden() && await tm.page.locator('.ptop [data-toc-toggle]').isVisible() && await tm.page.locator('.ptop #themeBtn').isVisible() && await tm.page.locator('.ptop [data-gl-toggle]').count() === 0);
+      await tm.page.click('.ptop [data-toc-toggle]');
+      check('on a phone: the contents open as a drawer over the reading', await tm.page.locator('#toc').isVisible() && await tm.page.locator('.toc-scrim').isVisible() && await tm.page.locator('#toc .toc-g').count() === ch2.lessons.length + 2 && await tm.page.getAttribute('.ptop [data-toc-toggle]', 'aria-expanded') === 'true');
+      await tm.page.click('#toc [data-toc-x]');
+      check('on a phone: closed, and nothing wider than the screen', await tm.page.locator('#toc').isHidden() && await tm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await tm.page.click('.ptop [data-toc-toggle]'); await tm.page.click('#toc .toc-glb');
+      check('on a phone: the glossary opens from a row in the contents, as a sheet, and the drawer closes', await tm.page.locator('#gl').isVisible() && await tm.page.locator('#toc').isHidden() && await tm.page.locator('#glBody .gl-card').count() === gp.terms.length);
+      await tm.page.click('#gl [data-gl-x]');
+      check('on a phone: the sheet closes by its own button', await tm.page.locator('#gl').isHidden() && tm.errors.length === 0, tm.errors.join(' | '));
+      await tm.ctx.close();
+    }
     if (SHOTS) { await gpg.locator('.x-read .xt[data-term]').first().click(); await gpg.waitForTimeout(1500); await gpg.screenshot({ path: join(SHOTS, 'glossary-1440.png') }); }
     await g.ctx.close();
     const gm = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { width: 390, store: { 'etz7-state:solo': partway() } });
     await gm.page.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
     await gm.page.locator('.x-read .xt[data-term]').first().click();
-    await gm.page.waitForSelector('#gl .gl-card', { timeout: 5000 }).catch(() => {});
+    await gm.page.waitForSelector('#gl .gl-card.on', { timeout: 5000 }).catch(() => {});
     check('glossary on a phone: a sheet from below, over a dimmed page', await gm.page.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && r.width === innerWidth && r.top > 80; }) && await gm.page.locator('.gl-scrim').isVisible());
     if (SHOTS) await gm.page.screenshot({ path: join(SHOTS, 'glossary-390.png') });
     await gm.page.click('.gl-scrim', { position: { x: 20, y: 20 } });
@@ -539,15 +663,24 @@ console.log('6. the practice exam');
 /* ---------- 7. the daily practice of the campus ---------- */
 console.log('7. the daily practice');
 {
+  /* "סטריק" (#/practice) is a screen of the campus: the streak, what waits today and what the practice holds of each course.
+     The session itself is a focused screen (#/practice/go, #/practice/more); tools/e2e_campus.mjs checks the screen in full */
   const z = await open('/maslul/#/practice', { note: LEARNER });
-  check('before any lesson: what the practice is, and the way to the first lesson', /מתחילה אחרי השיעור הראשון/.test(await text(z.page, '.done-s')) && await href(z.page, '.done-a .btn') === lessonHash(ch1, ch1.lessons[0]), await text(z.page, '.done-s'));
+  check('before any lesson: the streak starts after the first lesson, with the way to it', /מתחיל אחרי השיעור הראשון/.test(await text(z.page, '.stk-now')) && await z.page.getAttribute('.stk-now', 'data-k') === 'new' && await href(z.page, '.stk-now .btn') === lessonHash(ch1, ch1.lessons[0]), await text(z.page, '.stk-now'));
   await z.ctx.close();
+  const z2 = await open('/maslul/#/practice/go', { note: LEARNER });
+  await z2.page.waitForSelector('.stk-now', { timeout: 5000 }).catch(() => {});
+  check('a session with nothing to ask goes back to the streak screen', new URL(z2.page.url()).hash === '#/practice' && await z2.page.locator('.stk-now').count() === 1, z2.page.url());
+  await z2.ctx.close();
 
   const other = { 'se0-r-1': { due: NOW.getTime() - DAY, topic: 'se0', seeded: NOW.getTime() - 2 * DAY } };
   const v = await open('/maslul/#/practice', { store: { 'etz7-state:solo': partway({ extra: other }) } });
   const p = v.page;
-  await p.waitForSelector('.q-t', { timeout: 10000 }).catch(() => {});
   const n = 12;
+  check('questions wait: the streak screen says how many, and starts the session', await p.getAttribute('.stk-now', 'data-k') === 'due' && (await text(p, '.stk-now')).includes(n + ' שאלות מחכות') && await href(p, '.stk-now .btn') === '#/practice/go' && /3 ימים ברצף/.test(await text(p, '.stk-c')), await text(p, '.stk-now'));
+  await p.click('.stk-now .btn');
+  await p.waitForSelector('.q-t', { timeout: 10000 }).catch(() => {});
+  check('the session is a focused screen: its close button goes back to the streak, and there is no navigation', new URL(p.url()).hash === '#/practice/go' && await href(p, '.ptop a.iconbtn') === '#/practice' && !(await p.locator('.tabbar, .cbar, #sideNav').count()), p.url());
   check('questions wait: ' + n + ' of them, one per screen', await p.locator('.steps i').count() === n && /1 מתוך/.test(await text(p, '.ptop .left')), await text(p, '.ptop .left'));
   check('each question says where it is from', /אפולו, פרק 1/.test(await text(p, '.kick')), await text(p, '.kick'));
   const a1 = await answer(p, CARDS, 'right');
@@ -571,9 +704,9 @@ console.log('7. the daily practice');
   await p.goto(BASE + '/maslul/'); await p.waitForSelector('.hero', { timeout: 5000 }).catch(() => {});
   check('back home: no hook, the practice of today is done', !(await p.locator('.hook').count()) && /הושלמה/.test(await text(p, '.tile.wide')), await text(p, '.tile.wide'));
   check('the streak in the top bar is 4', /4/.test(await text(p, '.cbar .streak')));
-  await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  check('the practice again today: "הושלמה", with five more on request', /החזרה של היום הושלמה/.test(await text(p, '.done-s')) && await href(p, '[data-more]') === '#/practice/more', await text(p, '.done-s'));
-  await p.click('[data-more]');
+  await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('.stk-now', { timeout: 5000 }).catch(() => {});
+  check('the streak screen again today: "הושלמה", with five more on request', await p.getAttribute('.stk-now', 'data-k') === 'done' && /החזרה של היום הושלמה/.test(await text(p, '.stk-now')) && await href(p, '.stk-now .btn') === '#/practice/more' && /4 ימים ברצף/.test(await text(p, '.stk-c')), await text(p, '.stk-now'));
+  await p.click('.stk-now .btn');
   await p.waitForSelector('.q-t', { timeout: 5000 }).catch(() => {});
   check('five more questions', await p.locator('.steps i').count() === 5);
   for (let k = 0; k < 5; k++) { await answer(p, CARDS, 'right'); await next(p); }
@@ -616,7 +749,8 @@ for (const scheme of ['dark', 'light']) {
   const h = await open('/maslul/', { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
   const hp = h.page;
   const bar = await hp.evaluate(() => { const t = document.querySelector('.tabbar'), r = t.getBoundingClientRect(); return { pos: getComputedStyle(t).position, bottom: Math.round(r.bottom), h: innerHeight, tabs: [...t.querySelectorAll('.tab')].map((x) => x.getAttribute('href')) }; });
-  check(scheme + ': the tab bar at the bottom: home, the path, the practice, me', bar.pos === 'fixed' && bar.bottom === bar.h && JSON.stringify(bar.tabs) === JSON.stringify(['#/', '#/course/apollo', '#/practice', '../account/index.html']), JSON.stringify(bar));
+  check(scheme + ': the tab bar at the bottom: my courses, the streak, the personal area', bar.pos === 'fixed' && bar.bottom === bar.h && JSON.stringify(bar.tabs) === JSON.stringify(['#/', '#/practice', '#/me']), JSON.stringify(bar));
+  check(scheme + ': the user button at the top, with the gear of the settings attached to it', await href(hp, '.cbar .upill .av') === '#/me' && await href(hp, '.cbar .upill a.uset') === '#/settings' && await hp.locator('.cbar .upill a.uset').isVisible());
   check(scheme + ': the practice tab shows what waits', /\d+/.test(await text(hp, '.tabbar .tab[href="#/practice"] .badge')));
   check(scheme + ': the hook is the first thing under the greeting', await hp.evaluate(() => { const k = document.querySelector('.hook'); return !!k && k.getBoundingClientRect().top < 260; }));
   const brand = await hp.evaluate(() => document.querySelector('.cbrand b').getBoundingClientRect().height < 34);
@@ -801,6 +935,7 @@ console.log('10. the in-person system');
   const lp = l.page;
   await lp.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
   check('a topic of the system closes back to the system\'s course', await href(lp, '.ptop .iconbtn') === '#/sys/course');
+  check('in the system Riki is a working link at the end of a topic, so there is no locked circle', !(await lp.locator('.rk-fab').count()) && /חזרה למערכת/.test(await text(lp, '.ptop .backbtn')));
   check('it opens at its top (the part read on the chapter page counts, the place does not)', norm(await text(lp, '.blog h1')) === L3.n && await lp.evaluate(() => scrollY) < 5);
   const lastNow = await lp.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:last')));
   check('opening it: the system knows where the trainee is', lastNow.chapter === 'apollo-02');
@@ -1177,6 +1312,7 @@ for (const c of RIDX.chapters) for (const it of JSON.parse(await readFile(join(R
   const z = await pr('/maslul/#/sys/practice', { store: {} });
   check('practice before any lesson: when it starts, and the way to the first lesson', /התרגול מתחיל אחרי השיעור הראשון/.test(await text(z.page, '.rv-go')) && await href(z.page, '.rv-go .btn') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[0].id, await text(z.page, '.rv-go'));
   check('practice before any lesson: only what helps to start (the method is open, no empty charts)', await z.page.locator('.rv-stats, .rv-bars, .rv-rows').count() === 0 && await z.page.locator('.rv-how[open]').count() === 1);
+  check('practice: the method says the staff see every result, daily practice too', norm(await text(z.page, '.rv-how')).includes(SEEN));
   check('practice before any lesson: the side bar marks it', await z.page.locator('#sideNav .nav-i.on[href="#/sys/practice"]').count() === 1);
   await z.ctx.close();
 
@@ -1366,7 +1502,7 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   check('me: the tile of the system home and the round button open the personal area here', await hm.page.locator('.tiles a.tile[href="#/sys/me"]').count() === 1 && await href(hm.page, '.cbar .av') === '#/sys/me', await href(hm.page, '.cbar .av'));
   await hm.ctx.close();
   const hc = await open('/maslul/', { note: IN });
-  check('me: in the campus the round button still opens the account', await href(hc.page, '.cbar .av') === '../account/index.html');
+  check('me: in the campus the round button opens the personal area of the campus', await href(hc.page, '.cbar .av') === '#/me', await href(hc.page, '.cbar .av'));
   await hc.ctx.close();
 
   /* a first visit: nothing learnt yet */

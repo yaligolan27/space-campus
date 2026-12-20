@@ -45,10 +45,13 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASE = 'http://127.0.0.1:' + server.address().port;
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
-/* the account kinds (the note's letters: r registered, t trainee, c in the course, k attendance on, s staff, l senior, a admin) */
+/* the account kinds (the note's letters: r registered, t trainee, c in the course, k attendance on, s staff, l senior, a admin,
+   o owner of a digital course of the campus with cz.o = its courses, cm a commander of the campus) */
 const ROLES = {
   newcomer: { n: 'דנה', r: false },
   learner: { n: 'רון', r: true },
+  owner: { n: 'מיכל', r: true, o: 1, cz: { o: ['apollo'], h: [], x: [], e: ['apollo'] } },
+  campus_commander: { n: 'גל', r: true, cm: true, cz: { o: [], h: [], x: [], e: ['apollo'] } },
   trainee: { n: 'נועה', r: true, t: true, c: true, k: true },
   commander: { n: 'אבי', r: true, s: true, c: true },
   admin: { n: 'יהלי', r: true, a: true, s: true, c: true, t: true, l: true },
