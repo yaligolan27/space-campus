@@ -61,6 +61,7 @@
 | `courses`, `course_units`, `course_topics`, `course_atoms`, `course_assessments` | אין | קטלוג הקורסים, קריאה לכל חשבון מאושר |
 | `course_enrollments`, `assessment_attempts`, `assessment_results`, `memory_items`, `review_sessions`, `study_days` | אין | רשומת הלמידה המשותפת. קריאה של עצמך (ושל מי שרשאי לראות אותך), כתיבה רק מהשרת. קוראים דרך `rpc('my_courses')` ו-`rpc('my_learning', {p_course})`: [learning-model.md](learning-model.md) |
 | `settings`, `enrollments`, `course_staff`, `trainee_notes`, `attendance`, `checkin_attempts` | אין | נעולות. רק דרך הפונקציות שב-[command-system.md](command-system.md) |
+| `course_owners`, `course_invites`, `inquiries` | אין | נעולות. תפקידי הקמפוס (אחראי קורס), הזמנה לקורס לפי מייל, ופניות. רק דרך הפונקציות שב-[campus-roles.md](campus-roles.md) |
 | `streak_pauses` | הוספה ומחיקה של עצמך | "מצב שטח", עד 60 יום להשהיה |
 | `audit_log` | אין | קריאה למנהל |
 | `streaks` | אין | שמורה לשימוש עתידי (הקפאות). הסטריק עצמו מגיע מהפונקציה |
@@ -69,7 +70,7 @@
 
 פונקציות ההרשאה (`is_active`, `is_staff`, `is_admin`, `staff_role`, `can_view_user`, `can_view_enrollment`) נמצאות בסכמה `campus_private`, שלא נחשפת ל-API. מיגרציות חדשות יכולות להשתמש בהן בתוך policies.
 
-בדיקות: `supabase/tests/access_test.sql` (51), `command_test.sql` (258), `admin_dashboard_test.sql` (53), `dashboard_scope_test.sql` (52), `ai_usage_test.sql` (30), `backup_test.sql` (74), `learning_test.sql` (98). כל טבלה חדשה צריכה RLS ובדיקה.
+בדיקות: `supabase/tests/access_test.sql` (51), `command_test.sql` (258), `admin_dashboard_test.sql` (53), `dashboard_scope_test.sql` (52), `ai_usage_test.sql` (30), `backup_test.sql` (74), `learning_test.sql` (98), `roles_test.sql` (71). כל טבלה חדשה צריכה RLS ובדיקה.
 
 ### מה עוד לא נבנה
 - תיקון רצף תוך 48 שעות.
