@@ -279,6 +279,16 @@ select t.ok(t.state(2, 'apollo-01') = 'closed', 'אחרי הסגירה: מי ש�
 select t.login(t.u(2));
 select t.ok(t.fails($$select campus.attempt_start('apollo-01')$$, 'exam_closed'), 'מבחן סגור לא מתחיל');
 reset role;
+-- מי שלא נבחן כי החלון נסגר (למשל היה חולה) מקבל מועד ב מהמפקד שלו
+select t.login(t.u(13));
+insert into t.s values ('g3', campus.staff_grant_retake(t.enr(2, :ca), 'apollo-01', 'לא היה ביום המבחן'));
+reset role;
+select t.ok(t.state(2, 'apollo-01') = 'retake', 'מועד ב למי שלא נבחן בחלון');
+select t.login(t.u(2));
+insert into t.s values ('b1', campus.attempt_start('apollo-01'));
+select campus.attempt_submit((v ->> 'attempt')::bigint, t.answers(v, 14)) from t.s where k = 'b1';
+select t.ok(t.fails($$select campus.attempt_start('apollo-01')$$, 'exam_used'), 'גם מועד ב כזה הוא ניסיון אחד');
+reset role;
 -- פתיחה מחדש (שעת פתיחה חדשה): כל המחזור מקבל ניסיון חדש, ומועד ב הקודם כבר לא נספר
 select t.login(t.u(11));
 select campus.staff_open_exam(:ca, 'apollo-01', now() + interval '1 minute', now() + interval '1 day');

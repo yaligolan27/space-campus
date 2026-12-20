@@ -312,6 +312,16 @@ body.in-player .uisw{bottom:96px}
 .score{font-size:34px!important;font-weight:800;color:var(--ink)!important;line-height:1.1}
 .done-s .week{width:min(360px,100%);margin:6px 0}
 .done-a{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px;width:min(420px,100%)}
+/* the questions of an exam checked on the server, after it was sent (#/sys) */
+.ex-rev{width:min(640px,100%);text-align:start;border:1px solid var(--line);border-radius:16px;background:var(--sf);padding:12px 16px}
+.ex-rev summary{cursor:pointer;font-weight:700;font-size:16px;min-height:32px;display:flex;align-items:center}
+.ex-rev ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.ex-rev li{border-inline-start:4px solid var(--line2);padding:4px 12px;display:grid;gap:4px}
+.ex-rev li.ok{border-color:var(--ok)}
+.ex-rev li.no{border-color:var(--sun)}
+.ex-rev li b{font-size:15.5px;line-height:1.45;font-weight:600}
+.ex-rev li small{font-size:14px;color:var(--mut)}
+.ex-rev li p{font-size:15px;color:var(--ink2);line-height:1.5;margin:0;max-width:none}
 .done-a .btn{width:100%;white-space:normal;text-align:center;line-height:1.3;padding-block:10px}
 
 /* ---- the reading of a step: the blocks of the course (written by tools/build_hub_apollo.py) ---- */

@@ -9,6 +9,7 @@
 -- הסגל עצמו ומנהלים לא נעולים ולא נספרים: נכנסים למבחן בכל עת, כדי לראות אותו.
 -- מי שלא חניך מאושר באף מחזור של הקורס (לומד בקמפוס הדיגיטלי) לא נעול: אצלו זה מבחן תרגול.
 -- פתיחה מחדש (שעת פתיחה חדשה) נותנת לכל המחזור ניסיון חדש: הניסיונות נספרים מתחילת החלון הנוכחי.
+-- מועד ב ניתן גם למי שהחלון נסגר בלי שנבחן (למשל היה חולה). מועד ב שלא נוצל ונסגר: אפשר לתת חדש.
 
 -- ===============================================================
 -- 1. טבלאות (נעולות, רק דרך הפונקציות למטה)
@@ -76,8 +77,8 @@ $$;
 --   locked     הסגל עוד לא פתח אותו למחזור
 --   scheduled  נקבע, ייפתח ב-opens_at
 --   open       פתוח עכשיו, ועוד לא נבחן
---   closed     החלון נסגר והוא לא נבחן (או שמועד ב שלו נסגר)
---   used       נבחן, וכל הניסיונות שלו נוצלו
+--   closed     החלון נסגר והוא לא נבחן (או שמועד ב שלו נסגר בלי שנבחן בו)
+--   used       נבחן בחלון (או במועד ב האחרון שקיבל)
 --   retake     מועד ב פתוח עכשיו
 --   retake_scheduled  מועד ב נקבע לזמן מאוחר יותר
 create or replace function campus_private.exam_gate(p_user uuid, p_assessment text)
@@ -116,22 +117,26 @@ begin
    where a.user_id = p_user and a.assessment_id = x.assessment_id and a.graded_by = 'server' and a.started_at >= w.opens_at;
   select count(*) into v_extra from campus.exam_retakes er
    where er.user_id = p_user and er.assessment_id = x.assessment_id and er.revoked_at is null and er.granted_at >= w.opens_at;
-
-  if v_used >= 1 + v_extra then
-    v_state := 'used';
-  elsif v_used = 0 then
-    v_state := case when now() < w.opens_at then 'scheduled' when now() < w.closes_at then 'open' else 'closed' end;
-  else
-    -- נבחן, ויש לו מועד ב שעוד לא נוצל: החלון של מועד ב קובע
-    select er.* into r from campus.exam_retakes er
-     where er.user_id = p_user and er.assessment_id = x.assessment_id and er.revoked_at is null and er.granted_at >= w.opens_at
-     order by er.closes_at desc limit 1;
-    v_state := case when now() < r.opens_at then 'retake_scheduled' when now() < r.closes_at then 'retake' else 'closed' end;
+  -- מועד ב (האחרון שניתן בחלון הזה) קובע: ניסיון אחד בחלון שלו, ונוצל כשהתחיל ניסיון אחרי שניתן
+  select er.* into r from campus.exam_retakes er
+   where er.user_id = p_user and er.assessment_id = x.assessment_id and er.revoked_at is null and er.granted_at >= w.opens_at
+   order by er.granted_at desc, er.id desc limit 1;
+  if found then
+    if exists (select 1 from campus.assessment_attempts a where a.user_id = p_user and a.assessment_id = x.assessment_id
+                  and a.graded_by = 'server' and a.started_at >= r.granted_at) then
+      v_state := 'used';
+    else
+      v_state := case when now() < r.opens_at then 'retake_scheduled' when now() < r.closes_at then 'retake' else 'closed' end;
+    end if;
+    return jsonb_build_object('state', v_state, 'used', v_used, 'allowed', 1 + v_extra, 'opens_at', r.opens_at, 'closes_at', r.closes_at);
   end if;
-
-  return jsonb_build_object('state', v_state, 'used', v_used, 'allowed', 1 + v_extra,
-                            'opens_at', case when v_state in ('retake', 'retake_scheduled') or (v_state = 'closed' and v_used > 0) then r.opens_at else w.opens_at end,
-                            'closes_at', case when v_state in ('retake', 'retake_scheduled') or (v_state = 'closed' and v_used > 0) then r.closes_at else w.closes_at end);
+  -- בלי מועד ב: ניסיון אחד בחלון של המחזור
+  if v_used > 0 then
+    v_state := 'used';
+  else
+    v_state := case when now() < w.opens_at then 'scheduled' when now() < w.closes_at then 'open' else 'closed' end;
+  end if;
+  return jsonb_build_object('state', v_state, 'used', v_used, 'allowed', 1, 'opens_at', w.opens_at, 'closes_at', w.closes_at);
 end;
 $$;
 
@@ -406,7 +411,7 @@ begin
 end;
 $$;
 
--- מועד ב: עוד ניסיון אחד לחניך שכבר ניצל את הניסיונות שלו (מנהל, מפקד בכיר, או המפקד האישי שלו)
+-- מועד ב: עוד ניסיון אחד לחניך שנבחן, או שהחלון נסגר בלי שנבחן (מנהל, מפקד בכיר, או המפקד האישי שלו)
 create or replace function campus.staff_grant_retake(p_enrollment uuid, p_assessment text, p_reason text default null,
                                                      p_closes timestamptz default null, p_opens timestamptz default null)
 returns jsonb
@@ -430,7 +435,7 @@ begin
     raise exception 'unknown_assessment' using errcode = 'P0002';
   end if;
   v_gate := campus_private.exam_gate(e.user_id, p_assessment);
-  if v_gate ->> 'state' <> 'used' then
+  if v_gate ->> 'state' not in ('used', 'closed') then          -- נבחן, או שהחלון נסגר בלי שנבחן (למשל היה חולה)
     raise exception 'retake_not_needed: %', v_gate ->> 'state' using errcode = '55000';
   end if;
   v_end := coalesce(p_closes, greatest(v_open, now()) + interval '3 days');

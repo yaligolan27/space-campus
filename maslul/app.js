@@ -280,9 +280,10 @@
     return { done: done, of: ch.lessons.length, next: next, passed: passed, proven: passed, started: done > 0 || (!!next && lessonF(lessonRec(s, ch.id, next.id)) > 0) };
   }
   function current(s) {                          /* the chapter to continue: the one the learner is in, else the first not passed */
-    var want = s.topic && chapter(s.topic);
-    if (want && CH_OF[want.id] === C && !progress(s, want).proven) return want;
-    return C.chapters.filter(function (c) { return !progress(s, c).proven; })[0] || C.chapters[C.chapters.length - 1];
+    var want = s.topic && chapter(s.topic);      /* (in #/sys a chapter read through whose exam the staff have not opened yet waits, and the path goes on) */
+    function open(c) { return !progress(s, c).proven && !waitsExam(s, c); }
+    if (want && CH_OF[want.id] === C && open(want)) return want;
+    return C.chapters.filter(open)[0] || C.chapters.filter(function (c) { return !progress(s, c).proven; })[0] || C.chapters[C.chapters.length - 1];
   }
   function nowStep(s) {
     var ch = current(s), pr = progress(s, ch), L = pr.next;
@@ -515,6 +516,11 @@
     var head = where === 'campus' ? (any ? 'ממשיכים מכאן: ' : 'מתחילים כאן: ') + C.name + ', פרק ' + ch.num
       : (any ? 'ממשיכים מכאן: ' : 'מתחילים כאן: ') + 'פרק ' + ch.num + (n.L ? ', נושא ' + n.i + ' מתוך ' + ch.lessons.length : '');
     var go = n.L && stageNow(s, ch) === 'open' ? stageHref(ch, 'open') : n.L ? lessonHref(ch, n.L) : '';
+    if (!n.L && waitsExam(s, ch)) {               /* #/sys: everything read, the exam is not open for this trainee now */
+      return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small><h2>כל הנושאים שעלו מאחורייך</h2>' +
+        '<p>' + esc('מבחן התרגול של הפרק: ' + exsText(exsOf(sysId(ch.id))) + '. בינתיים, התרגול היומי שומר את החומר טרי.') + '</p>' +
+        '<a class="btn white" href="' + SP.practice + '">לתרגול היומי</a></div></section>';
+    }
     if (!n.L) {
       var all = courseDone(s) === C.chapters.length;
       return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small><h2>' + (all ? 'סיימת את כל הפרקים' : 'מבחן התרגול של הפרק') + '</h2>' +
@@ -575,7 +581,7 @@
     function stSmall(ch) {
       var p = progress(s, ch), st = stState(ch), k = stageNow(s, ch);
       if (st === 'done') return 'הושלם';
-      if (k === 'sum') return 'נשאר מבחן התרגול';
+      if (k === 'sum') { var xe = SP.sys ? exsOf(sysId(ch.id)) : null; return xe && xe.state !== 'free' ? exsText(xe) : 'נשאר מבחן התרגול'; }
       if (k === 'open') return st === 'now' ? 'מתחילים בפתיחה' : ch.lessons.length + ' נושאים';
       return 'נושא ' + (ch.lessons.map(function (L) { return L.id; }).indexOf(k) + 1) + ' מתוך ' + ch.lessons.length + (st !== 'now' && p.done ? ', ' + p.done + ' נעשו' : '');
     }
@@ -1163,8 +1169,11 @@
       } else if (key === 'sum') {
         R = readOf(parts.sum, pk);
         var sp = progress(s, ch), xt = (s.topics[ch.id] || {}).test || {}, xr = xt.of ? xt.score + ' מתוך ' + xt.of : xt.pct != null ? 'תוצאה ' + xt.pct : '';
-        var missing = ch.lessons.filter(function (L) { return !lessonRec(s, ch.id, L.id).done; });
-        var exam = !missing.length
+        var missing = ch.lessons.filter(function (L) { return !lessonRec(s, ch.id, L.id).done; }), ex = SP.sys ? exsOf(sysId(ch.id)) : null;
+        if (SP.sys) exsLoad();                       /* a fresher state of the exam into its card (exsPaint) */
+        var exam = ex && ex.state !== 'free'     /* opened by the staff (#/sys), whatever was read */
+          ? exsCard(ex, SP.exam + ch.id, 'מבחן התרגול של הפרק', (pk.test || []).length + ' שאלות על כל הפרק. עוברים מ-70')
+          : !missing.length
           ? '<a class="tp exam' + (sp.passed ? ' done' : ' now') + '" href="' + SP.exam + ch.id + '"><span class="tp-n">' + ic(sp.passed ? 'check' : 'trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc(sp.passed ? 'עברת' + (xr ? ': ' + xr : '') + '. אפשר לנסות שוב' : xr ? 'התוצאה האחרונה ' + xr + '. עוברים מ-70' : (pk.test || []).length + ' שאלות על כל הפרק. עוברים מ-70') + '</small></span></a>'
           : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc('נפתח אחרי הבוחן של ' + ch.lessons.length + ' הנושאים. נשארו ' + missing.length) + '</small></span></div>' +
             '<p class="mut">' + missing.map(function (L) { return '<a class="link" href="' + lessonHref(ch, L) + '">' + esc(L.n) + '</a>'; }).join(' · ') + '</p>';
@@ -1298,7 +1307,23 @@
     if (!ch) { location.replace(close); return; }
     close = stageHref(ch, 'sum');                /* the exam is the last stage of its chapter */
     shell(close, 'מבחן תרגול, פרק ' + ch.num, '<p class="mut">טוען את המבחן…</p>');
-    pack(cid).then(function (pk) {
+    if (SP.sys && !PEEK) {                       /* the in-person system: checked on the server when the course says so */
+      var at = location.hash, aid = sysId(cid);
+      exsLoad(true).then(function () {
+        if (location.hash !== at) return;
+        if (!exsOf(aid)) return local();
+        srvExam({ aid: aid, title: 'מבחן התרגול של פרק ' + ch.num, kick: 'פרק ' + ch.num + ': ' + ch.short, close: close, result: function (r, mins) {
+          change(function (s) {
+            var t = topicOf(s, cid), prev = t.test || {};
+            t.test = { pass: !!r.passed || !!prev.pass, score: +r.right || 0, of: +r.total || 0, at: new Date().toISOString() };
+            addMinutes(s, mins); addEvidence(s, { topic: cid, kind: 'exam', text: 'מבחן תרגול: ' + ch.short, ok: !!r.passed });
+          });
+        } });
+      });
+      return;
+    }
+    local();
+    function local() { pack(cid).then(function (pk) {
       var pool = (pk.test || []).filter(function (q) { return q.type === 'mcq' || q.type === 'num'; });
       if (!pool.length) throw new Error('no exam');
       var qs = [], steps = [];
@@ -1330,7 +1355,7 @@
           '<a class="link" href="' + close + '">חזרה לפרק</a></div></div>');
         var again = document.querySelector('[data-again]'); if (again) again.addEventListener('click', function (e) { e.preventDefault(); route(true); });
       } });
-    }).catch(function () { shell(close, 'מבחן תרגול', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); });
+    }).catch(function () { shell(close, 'מבחן תרגול', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); }); }
   }
 
   /* ---------- the practice exam of a part of the course (#/sys/exam/part/pN) ----------
@@ -1339,9 +1364,22 @@
      keys the personal area and the commanders' system read. One question on a screen, with the answer right after it, as the
      exam of a chapter. [Apollo adaptation] */
   function partExam(pid) {
-    var close = SYS.course;
+    var close = SYS.course, at = location.hash, aid = 'apollo-' + pid;
     shell(close, 'מבחן תרגול מסכם', '<p class="mut">טוען את המבחן…</p>');
-    meData().then(function (d) {
+    (PEEK ? Promise.resolve(null) : exsLoad(true)).then(function () {
+      if (location.hash !== at) return;
+      var e = exsOf(aid);
+      if (!e) return local();
+      srvExam({ aid: aid, title: e.title || 'מבחן תרגול מסכם', kick: 'מבחן מסכם של חלק מהקורס', close: close,
+        unitName: function (u) { var c = chapter('ap' + String(u).slice(-2)); return c ? 'פרק ' + c.num + ' (' + c.short + ')' : ''; },
+        result: function (r, mins) {
+          var x = +r.score || 0, key = 'campus:' + aid + ':', prev = ls(key + 'exam') || {}, d0 = sysDay();
+          put(key + 'exam', { score: x, day: d0, best: Math.max(x, +prev.best || 0), passed: !!r.passed || !!prev.passed });
+          var hs = ls(key + 'hist') || {}; hs.exam = (hs.exam || []).concat([{ d: d0, s: x, c: r.breakdown || {} }]).slice(-12); put(key + 'hist', hs);
+          change(function (s) { addMinutes(s, mins); addEvidence(s, { topic: 'ap' + (Object.keys(r.breakdown || {})[0] || '-01').slice(-2), kind: 'exam', text: e.title || 'מבחן תרגול מסכם', ok: !!r.passed }); });
+        } });
+    });
+    function local() { meData().then(function (d) {
       var p = (d.parts || []).filter(function (x) { return x.x && x.x.id === 'apollo-' + pid; })[0];
       if (!p) throw new Error('no part');
       return Promise.all(p.ids.map(function (id) { return pack(id).then(function (pk) { return { id: id, pk: pk }; }, function () { return null; }); })).then(function (got) {
@@ -1382,16 +1420,22 @@
           var again = document.querySelector('[data-again]'); if (again) again.addEventListener('click', function (e) { e.preventDefault(); route(true); });
         } });
       });
-    }).catch(function () { shell(close, 'מבחן תרגול מסכם', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); });
+    }).catch(function () { shell(close, 'מבחן תרגול מסכם', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); }); }
   }
   /* the part exam on the path: open once every chapter of the part is passed, as on the course page of the previous system */
   function partExamRows() {
     if (!SP.sys || !document.querySelector('.px[data-px]')) return;
-    meData().then(function (d) {
-      var s = state();
+    Promise.all([meData(), exsLoad().catch(function () {})]).then(function (got) {
+      var d = got[0], s = state();
       C.parts.forEach(function (P, pi) {
         var el = document.querySelector('.px[data-px="' + pi + '"]'), p = (d.parts || [])[pi];
         if (!el || !p || !p.x) return;
+        var e = exsOf(p.x.id);
+        if (e && e.state !== 'free') {                /* opened by the staff, whatever was passed */
+          el.innerHTML = exsCard(e, SYS.exam + 'part/' + p.x.id.replace(/^apollo-/, ''), p.x.t, (p.x.n || 20) + ' שאלות מכל הפרקים של החלק');
+          el.hidden = false;
+          return;
+        }
         var passed = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, open = passed === P.ids.length;
         var res = ls('campus:' + p.x.id + ':exam'), pid = p.x.id.replace(/^apollo-/, '');
         var sm = res ? (res.passed ? 'עברת · ' : '') + 'התוצאה הטובה: ' + Math.round(100 * (+res.best || +res.score || 0)) : open ? (p.x.n || 20) + ' שאלות מכל הפרקים של החלק · עוברים מ-70' : 'נפתח אחרי מבחני התרגול של ' + P.ids.length + ' הפרקים (' + passed + ' עברו)';
@@ -1403,6 +1447,213 @@
     }, function () {});
   }
 
+  /* ---------- exams that the staff open, checked on the server (#/sys) [Apollo adaptation] ----------
+     The user, 2026-12-20: in the in-person system the staff open each chapter exam and part exam for the cohort, in a time
+     window; a trainee takes it once, and a commander can give a second chance ("מועד ב"). Who may open, and when a trainee
+     may start, is decided in the database (supabase/migrations/…_campus_exam_windows.sql, docs/practice-exams.md).
+     When the course checks a kind of exam on the server (campus.grading_mode), the exam of that kind comes from the server:
+     campus.attempt_start picks the questions (data/apollo-exams/<chapter>.json, tools/build_maslul.py), the answers are saved
+     as they are picked (attempt_save) and checked only at the end (attempt_submit); the result and the explanations come after.
+     Otherwise the exam stays the practice of the browser, as before. The state of each exam for the trainee is
+     campus.my_exams(), kept on this browser (maslul:exs, not synced) so a screen draws it at once; a fresher answer is drawn
+     into the exam cards ([data-exc]) of the screen that is open, never by drawing the screen again. */
+  var EXS = { at: 0, p: null, d: ls('maslul:exs') };
+  function exsLoad(force) {
+    var A = window.CampusAuth;
+    if (!SP.sys || !A || !A.rpc || !member() || PEEK) return Promise.resolve(null);
+    if (EXS.p) return EXS.p;
+    if (!force && EXS.at && Date.now() - EXS.at < 60000) return Promise.resolve(EXS.d);
+    EXS.at = Date.now();
+    EXS.p = Promise.resolve(A.rpc('grading_mode', { p_course: 'apollo' })).then(function (g) {
+      if (!g || (g.unit_exam !== 'server' && g.part_exam !== 'server')) return { grading: g || {}, exams: [] };
+      return A.rpc('my_exams', { p_course: 'apollo' });
+    }).then(function (d) { EXS.d = d || null; lsSet('maslul:exs', EXS.d); return EXS.d; }, function () { EXS.at = 0; return EXS.d; })
+      .then(function (d) { EXS.p = null; exsPaint(); return d; });
+    return EXS.p;
+  }
+  function exsOf(aid) {                          /* the state of an exam for this trainee, when the server checks its kind */
+    var d = EXS.d, e = d && d.exams ? d.exams.filter(function (x) { return x.assessment === aid; })[0] : null;
+    return e && d.grading && d.grading[e.kind] === 'server' ? e : null;
+  }
+  function exsCan(e) { return !!e && (e.in_progress || e.state === 'free' || e.state === 'open' || e.state === 'retake'); }
+  function exsWaits(e) { return !!e && !exsCan(e) && e.state !== 'free'; }      /* locked, not open yet, taken, closed */
+  function exsMs(x) { return x ? new Date(x).getTime() : 0; }
+  function exsText(e) {                          /* one line about the exam, for the path and the summary of a chapter */
+    if (!e) return '';
+    var last = e.last && e.last.score != null ? (e.last.passed ? 'עברת, ' : 'נבחנת, ') + 'תוצאה ' + pct(e.last.score) : '';
+    if (e.in_progress) return 'התחלת את המבחן. אפשר להמשיך עד סוף הזמן';
+    switch (e.state) {
+      case 'locked': return 'הסגל יפתח את המבחן למחזור, ואז אפשר להיבחן';
+      case 'scheduled': return 'ייפתח ' + whenOf(exsMs(e.opens_at)) + ' · ניסיון אחד';
+      case 'open': return 'פתוח עד ' + whenOf(exsMs(e.closes_at)) + ' · ניסיון אחד';
+      case 'retake': return 'מועד ב פתוח עד ' + whenOf(exsMs(e.closes_at));
+      case 'retake_scheduled': return 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at));
+      case 'used': return last || 'נבחנת במבחן הזה';
+      case 'closed': return last ? last + ' · המבחן נסגר' : 'המבחן נסגר';
+    }
+    return '';
+  }
+  function exsCard(e, href, title, fallback) {   /* the exam on the path: a link when it can be taken or has a result, else locked */
+    var done = !!(e.last && e.last.passed), d = ' data-exc="' + esc(e.assessment) + '" data-href="' + esc(href) + '" data-title="' + esc(title) + '" data-fb="' + esc(fallback || '') + '"';
+    var t = '<span>' + esc(title) + '<small>' + esc(exsText(e) || fallback) + '</small></span>';
+    return exsCan(e) || e.last
+      ? '<a class="tp exam' + (done ? ' done' : exsCan(e) ? ' now' : '') + '" href="' + href + '"' + d + '><span class="tp-n">' + ic(done ? 'check' : 'trophy') + '</span>' + t + '</a>'
+      : '<div class="tp exam lock"' + d + '><span class="tp-n">' + ic('trophy') + '</span>' + t + '</div>';
+  }
+  function exsPaint() {                          /* a fresher state into the cards that show it, on the screen that is open */
+    [].forEach.call(document.querySelectorAll('[data-exc]'), function (el) {
+      var e = exsOf(el.getAttribute('data-exc')), x;
+      if (!e) return;
+      x = exsCard(e, el.getAttribute('data-href'), el.getAttribute('data-title'), el.getAttribute('data-fb'));
+      if (el.outerHTML !== x) el.outerHTML = x;
+    });
+  }
+  /* a chapter whose topics are all done and whose exam waits for the staff: the path goes on to the next chapter meanwhile */
+  function waitsExam(s, ch) { return SP.sys && !progress(s, ch).next && !progress(s, ch).proven && exsWaits(exsOf(sysId(ch.id))); }
+
+  /* the exam itself. o: {aid, kind, title, kick, close, unitName(unit), result(r, mins)} */
+  var EXB = {};                                  /* the questions of a chapter, as the server serves them */
+  function exBank(unit) {
+    if (!EXB[unit]) {
+      EXB[unit] = fetch('data/apollo-exams/' + unit + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      EXB[unit].catch(function () { delete EXB[unit]; });
+    }
+    return EXB[unit];
+  }
+  function srvExam(o) {
+    var A = window.CampusAuth;
+    shell(o.close, o.title, '<p class="mut">טוען את המבחן…</p>');
+    function fail(e) {
+      var c = String((e && e.message) || '');
+      if (/exam_(locked|scheduled|closed|used|retake_scheduled)/.test(c)) { EXS.at = 0; exsLoad(true).then(function () { srvExam(o); }); return; }
+      shell(o.close, o.title, '<div class="empty"><h2>המבחן לא נטען</h2><p>' + esc((e && e.text) || 'כדאי לנסות שוב בעוד רגע.') + '</p><a class="btn pri" href="" data-again>לנסות שוב</a></div>');
+      var b = document.querySelector('[data-again]'); if (b) b.addEventListener('click', function (ev) { ev.preventDefault(); route(true); });
+    }
+    exsLoad(true).then(function () {
+      var e = exsOf(o.aid);
+      if (!e) throw new Error('no exam');
+      if (!exsCan(e)) return info(e);
+      intro(e);
+    }).catch(fail);
+
+    function info(e) {                           /* not now: why, and until when */
+      var h = { locked: 'המבחן עוד סגור', scheduled: 'המבחן עוד לא נפתח', retake_scheduled: 'מועד ב עוד לא נפתח', used: e.last && e.last.passed ? 'עברת את המבחן' : 'נבחנת במבחן הזה', closed: 'המבחן נסגר' }[e.state] || 'המבחן סגור';
+      var p = { locked: 'הסגל פותח כל מבחן למחזור בזמן שנקבע. כשהוא ייפתח, הוא יופיע כאן עם השעה שבה הוא נסגר.',
+        scheduled: 'המבחן ייפתח ' + whenOf(exsMs(e.opens_at)) + ' ויהיה פתוח עד ' + whenOf(exsMs(e.closes_at)) + '. יש בו ניסיון אחד.',
+        retake_scheduled: 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at)) + ' ויהיה פתוח עד ' + whenOf(exsMs(e.closes_at)) + '.',
+        used: 'בכל מבחן יש ניסיון אחד. אם צריך עוד הזדמנות, המפקד יכול לתת מועד ב.',
+        closed: e.last ? 'הזמן של המבחן עבר. אם צריך עוד הזדמנות, המפקד יכול לתת מועד ב.' : 'הזמן של המבחן עבר ולא נבחנת בו. כדאי לדבר עם המפקד על מועד ב.' }[e.state] || '';
+      shell(o.close, o.title, '<div class="done-s"><span class="done-ic ' + (e.last && e.last.passed ? 'ok' : 'sun') + '">' + ic(e.last && e.last.passed ? 'trophy' : 'calendar') + '</span><h1>' + esc(h) + '</h1>' +
+        (e.last && e.last.score != null ? '<p class="score num">' + pct(e.last.score) + '</p><p>התוצאה שלך' + (e.best != null && e.best > e.last.score ? ', והטובה ביותר ' + pct(e.best) : '') + '. עוברים מ-' + pct(e.pass_mark || 0.7) + '.</p>' : '') +
+        '<p>' + esc(p) + '</p><p class="mut small">לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.</p>' +
+        '<div class="done-a"><a class="btn ok" href="' + o.close + '">חזרה</a></div></div>');
+    }
+
+    function intro(e) {
+      var ctl = e.state === 'open' || e.state === 'retake', n = e.items || 20, pm = pct(e.pass_mark || 0.7);
+      var li = ['המבחן נבדק בשרת: התוצאה וההסברים מגיעים בסוף, אחרי ההגשה.',
+        e.minutes ? 'יש ' + minText(e.minutes) + ' מהרגע שמתחילים. השעון ממשיך גם כשיוצאים, וכשחוזרים ממשיכים מאותו מקום.' : 'אין הגבלת זמן.',
+        'אפשר לדלג על שאלה ולחזור אליה לפני ההגשה.'];
+      if (ctl) li.push(e.state === 'retake' ? 'זה מועד ב: ניסיון אחד נוסף, פתוח עד ' + whenOf(exsMs(e.closes_at)) + '.' : 'יש ניסיון אחד. המבחן פתוח עד ' + whenOf(exsMs(e.closes_at)) + '.');
+      shell(o.close, o.title, '<div class="idea"><span class="kick">' + esc(o.kick) + '</span><h1>' + esc(o.title) + '</h1><p class="lead">' + n + ' שאלות. עוברים מ-' + pm + '.</p>' +
+        '<div class="plan"><b>לפני שמתחילים</b><ul>' + li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="done-a"><button type="button" class="btn ok" data-go>' + (e.in_progress ? 'ממשיכים במבחן' : 'מתחילים') + '</button><a class="link" href="' + o.close + '">לא עכשיו</a></div></div>');
+      var b = document.querySelector('[data-go]');
+      b.addEventListener('click', function () {
+        b.disabled = true; b.textContent = 'רגע…';
+        A.rpc('attempt_start', { p_assessment: o.aid }).then(run).catch(fail);
+      });
+    }
+
+    function run(v) {
+      var units = (v.items || []).map(function (x) { return x.unit; }).filter(function (u, i, a) { return a.indexOf(u) === i; });
+      return Promise.all(units.map(exBank)).then(function (banks) {
+        var B = {}; banks.forEach(function (b) { Object.keys(b.items).forEach(function (k) { B[k] = b.items[k]; }); });
+        var Q = v.items.map(function (x) {
+          var f = (B[x.id] || [])[x.v || 0];
+          if (!f) throw new Error('missing question');
+          return { id: x.id, unit: x.unit, q: f.t === 'mcq' ? { type: 'mcq', q: f.q, options: f.o } : { type: 'num', q: f.q, unit: f.u } };
+        });
+        play(v, Q);
+      });
+    }
+
+    function play(v, Q) {
+      var BK = 'maslul:exa', mine = ls(BK), ans = Object.assign({}, v.answers || {}, mine && mine.a === v.attempt ? mine.x || {} : {});
+      var end = v.seconds_left != null ? Date.now() + v.seconds_left * 1000 : 0, saveT = null, tick = null, gone = false, sent = false, steps = [];
+      function keep() { lsSet(BK, { a: v.attempt, x: ans }); clearTimeout(saveT); saveT = setTimeout(save, 1200); }
+      function save() { saveT = null; return A.rpc('attempt_save', { p_attempt: v.attempt, p_answers: ans }).catch(function () {}); }
+      function left(i) {
+        if (!end) return i != null && i < Q.length ? (i + 1) + ' מתוך ' + Q.length : '';
+        var s = Math.max(0, Math.round((end - Date.now()) / 1000));
+        return 'נשארו ' + Math.floor(s / 60) + ':' + p2(s % 60);
+      }
+      function count() { return Q.filter(function (x) { return ans[x.id]; }).length; }
+      Q.forEach(function (x, k) {
+        steps.push({ kind: 'exam', next: k === Q.length - 1 ? 'לסיום' : 'לשאלה הבאה', back: k ? 'לשאלה הקודמת' : '', render: function (host) {
+          var q = Question(x.q, { keep: true }), a = ans[x.id];      /* the order of the key: unrelated to the right one, and the same when coming back */
+          host.innerHTML = '<div class="quizq"><span class="kick">' + esc('שאלה ' + (k + 1) + ' מתוך ' + Q.length + (o.unitName ? ' · ' + o.unitName(x.unit) : '')) + '</span>' + q.html() + '</div>';
+          if (a && a.choice != null) { var ob = host.querySelector('[data-opt="' + a.choice + '"]'); if (ob) { ob.classList.add('sel'); ob.setAttribute('aria-checked', 'true'); q.picked = a.choice; } }
+          if (a && a.value != null) { var inp = host.querySelector('.numin input'); if (inp) inp.value = String(a.value); }
+          q.wire(host, function () {
+            if (x.q.type === 'mcq') ans[x.id] = { choice: q.picked };
+            else { var nv = numOf(q.picked); if (isFinite(nv)) ans[x.id] = { value: nv }; else delete ans[x.id]; }
+            keep();
+          });
+          return {};
+        } });
+      });
+      var last = { kind: 'open', next: 'הגשה', hot: true, back: 'חזרה לשאלות', backTo: 0, render: function (host) {
+        var n = count(), miss = Q.map(function (x, k) { return ans[x.id] ? 0 : k + 1; }).filter(Boolean);
+        last.backTo = miss.length ? miss[0] - 1 : Q.length - 1;          /* back to the first question without an answer */
+        host.innerHTML = '<div class="idea"><span class="kick">' + esc(o.title) + '</span><h1>' + (miss.length ? 'כמעט סיימת' : 'סיימת לענות') + '</h1>' +
+          '<p class="lead">ענית על ' + n + ' מתוך ' + Q.length + ' שאלות.' + (miss.length ? ' בלי תשובה: ' + miss.join(', ') + '.' : '') + '</p>' +
+          '<div class="plan"><ul><li>אחרי ההגשה אי אפשר לשנות תשובות.</li><li>שאלה בלי תשובה נספרת כטעות.</li></ul></div></div>';
+        return {};
+      } };
+      steps.push(last);
+      player({ close: o.close, label: 'ההתקדמות במבחן', steps: steps, at: 0, left: left, done: function (mins) { submit(mins); } });
+      var lv = LEAVE;
+      LEAVE = function () { gone = true; clearInterval(tick); if (saveT) { clearTimeout(saveT); save(); } if (lv) lv(); };
+      if (end) tick = setInterval(function () {
+        var el = document.querySelector('.ptop .left'); if (el) el.textContent = left();
+        if (Date.now() >= end && !gone) submit(0);                     /* the time is up: what was answered is sent */
+      }, 1000);
+      function submit(mins) {
+        if (sent) return;
+        sent = gone = true; clearInterval(tick); clearTimeout(saveT); saveT = null;
+        shell(o.close, o.title, '<p class="mut">בודק את המבחן…</p>');
+        A.rpc('attempt_submit', { p_attempt: v.attempt, p_answers: ans }).then(function (r) {
+          lsSet(BK, null); EXS.at = 0; exsLoad(true);
+          o.result(r, mins);
+          result(r, Q);
+        }).catch(function (e) {
+          shell(o.close, o.title, '<div class="empty"><h2>ההגשה לא הגיעה לשרת</h2><p>' + esc((e && e.text) || 'התשובות שמורות. כדאי לבדוק את החיבור ולנסות שוב.') + '</p><button type="button" class="btn pri" data-again>לשלוח שוב</button></div>');
+          var b = document.querySelector('[data-again]'); if (b) b.addEventListener('click', function () { sent = false; submit(mins); });
+        });
+      }
+    }
+
+    function result(r, Q) {
+      var ok = !!r.passed, right = +r.right || 0, of = +r.total || Q.length, txt = {};
+      Q.forEach(function (x) { txt[x.id] = x; });
+      var weak = Object.keys(r.breakdown || {}).filter(function (k) { var b = r.breakdown[k]; return b && b[1] && b[0] / b[1] < (+r.pass_mark || 0.7); });
+      var rows = (r.items || []).map(function (it, k) {
+        var x = txt[it.id], q = x ? x.q : null, a = it.answer || {}, mine = '', key = '';
+        if (q && q.type === 'mcq') { mine = a.choice != null && q.options[a.choice] != null ? q.options[a.choice] : ''; if (it.key && it.key.choice != null) key = q.options[it.key.choice] || ''; }
+        else { mine = a.value != null ? String(a.value) + (q && q.unit ? ' ' + q.unit : '') : ''; if (it.key && it.key.answer != null) key = String(it.key.answer) + (it.key.unit ? ' ' + it.key.unit : ''); }
+        return '<li class="' + (it.correct ? 'ok' : 'no') + '"><b>' + (k + 1) + '. ' + esc(q ? q.q : '') + '</b>' +
+          '<small>' + (it.correct ? 'נכון' : mine ? 'התשובה שלך: ' + esc(mine) : 'בלי תשובה') + (key && !it.correct ? ' · התשובה: ' + esc(key) : '') + '</small>' +
+          (it.why && !it.correct ? '<p>' + esc(it.why) + '</p>' : '') + (it.exp ? '<p>' + esc(it.exp) + '</p>' : '') + '</li>';
+      }).join('');
+      shell(o.close, o.title, '<div class="done-s"><span class="done-ic ' + (ok ? 'ok' : 'sun') + '">' + ic(ok ? 'trophy' : 'repeat') + '</span><h1>' + (ok ? 'עברת את ' + esc(o.title) : 'עוד לא הפעם') + '</h1>' +
+        '<p class="score num">' + right + ' מתוך ' + of + '</p>' +
+        '<p>' + (r.late ? 'הזמן נגמר, ונבדקו התשובות שנשמרו עד אז. ' : '') + (weak.length && o.unitName ? 'כדאי לחזור על ' + weak.map(function (u) { return o.unitName(u); }).join(', ') + '.' : ok ? 'התוצאה נשמרה, והסגל רואה אותה.' : 'התוצאה ' + pct(r.score) + ', ועוברים מ-' + pct(r.pass_mark || 0.7) + '. התוצאה נשמרה, והסגל רואה אותה.') + '</p>' +
+        '<p class="mut small">לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.</p>' +
+        (rows ? '<details class="ex-rev"><summary>לעבור על השאלות וההסברים</summary><ol>' + rows + '</ol></details>' : '') +
+        '<div class="done-a"><a class="btn ok" href="' + o.close + '">חזרה</a></div></div>');
+    }
+  }
 
   /* ---------- the daily practice of the campus: one practice for all the digital courses ---------- */
   function cards() {
@@ -2785,6 +3036,7 @@
     if (failed) return { k: 'בדיקה קצרה', t: 'לנסות שוב את הבדיקה של השיעור', d: 'פרק ' + failed.ch.num + ' · ' + failed.L.n + '. התוצאה הטובה שלך ' + pct(failed.best) + ', ועוברים מ-' + pct(failed.pass) + '.', href: lessonHref(failed.ch, failed.L), b: 'לשיעור' };
     var n = nowStep(state());
     if (n.L) return { k: n.f > 0 ? 'ממשיכים' : 'השיעור הבא', t: n.L.n, d: 'פרק ' + n.ch.num + ' · שיעור ' + n.i + ' מתוך ' + n.ch.lessons.length + ', בערך ' + minText(n.left) + '.', href: lessonHref(n.ch, n.L), b: n.f > 0 ? 'להמשיך' : 'להתחיל' };
+    if (waitsExam(state(), n.ch)) return { k: 'מחכים למבחן', t: 'מבחן התרגול של פרק ' + n.ch.num, d: exsText(exsOf(sysId(n.ch.id))) + '. בינתיים, התרגול היומי שומר את החומר טרי.', href: SYS.practice, b: 'לתרגול' };
     if (courseDone(state()) < C.chapters.length) return { k: 'מבחן תרגול', t: 'מבחן התרגול של פרק ' + n.ch.num, d: 'כל השיעורים בפרק מאחורייך. המבחן סוגר אותו, ועוברים מ-70.', href: SYS.exam + n.ch.id, b: 'למבחן' };
     return { k: 'מצוין', t: 'עברת את כל מה שעלה עד עכשיו', d: 'התרגול היומי שומר את החומר טרי עד הפרקים הבאים.', href: SYS.practice, b: 'לתרגול היומי' };
   }
