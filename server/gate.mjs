@@ -91,10 +91,12 @@ function page(status, title, text, extra = {}) {
 /* The campus address opened by a visitor goes to the landing page (see the top of this file); null for anything else. */
 function landingFor(request, url, reason) {
   if (reason !== 'signin' || !opensPage(request)) return null;
-  if (url.pathname !== '/' && url.pathname !== '/index.html') return null;
-  if (url.search && url.search !== '?to=sys') return null;
-  if (new RegExp('(?:^|;\\s*)' + KNOWN + '=1\\s*(?:;|$)').test(String(request.headers.get('cookie') || ''))) return null;
-  return LANDING_PAGE + url.search;
+  if (!isShell(url.pathname) || !/(?:^|\/|index\.html)$/.test(url.pathname)) return null;   /* "/" or the app's page */
+  /* ?to=<screen> travels along. Vercel hands the query over with "/" written as %2F, so it is read, not compared as text */
+  const keys = [...url.searchParams.keys()], to = url.searchParams.get('to');
+  if (keys.length && !(keys.length === 1 && to && /^[\w\/-]+$/.test(to))) return null;
+  if (knownBrowser(request)) return null;
+  return LANDING_PAGE + (to ? '?to=' + to : '');
 }
 
 function refuse(request, url, reason) {
@@ -126,11 +128,54 @@ export function inForce(request, env = {}) {
   return /(?:^|;\s*)campus_gate=on\s*(?:;|$)/.test(String(request.headers.get('cookie') || ''));
 }
 
+/* The site's screens (the address "/" and the app at /maslul/: its page, scripts and styles) hold no course material:
+   everything they show comes from /maslul/data/, the packs and the simulations, which stay closed. So a browser that
+   has signed in here before (campus_known) gets them without the account check, also after the door's cookie ran out:
+   the app renews the cookie itself (CampusAuth.door) before it asks for any material, instead of a trip through the
+   account page and back. campus_known is only a hint (anyone can write it), so whatever passes thanks to it is in
+   effect open to all: only these files, never a folder below /maslul/. A plain visitor still goes to the landing page. */
+const SHELL = /^\/(?:index\.html)?$|^\/maslul\/(?:index\.html|[\w.-]+\.(?:js|css))?$/;
+export function isShell(pathname) { return SHELL.test(String(pathname || '')); }
+function knownBrowser(request) { return new RegExp('(?:^|;\\s*)' + KNOWN + '=1\\s*(?:;|$)').test(String(request.headers.get('cookie') || '')); }
+
+/* The previous version's pages of the in-person system (its chapter pages, course map, practice, personal area, Riki,
+   part exams, the system's entrance, schedule, attendance, commanders, and the dashboard's page) live on in the build,
+   but the site has ONE version: a browser that opens one of them (a bookmark, an old link) lands on the same screen in
+   the site's design. Only a page opened by the browser itself (Sec-Fetch-Dest: document), never a frame or a fetch, and
+   never a file (Riki's data.json, videos, the dashboard's scripts and /admin/media.html stay as they are). A developer
+   who needs an old page sends the cookie campus_old=1. Returns the new address, or null. */
+export function newScreenFor(pathname) {
+  let p;
+  try { p = decodeURIComponent(String(pathname || '')); } catch { return null; }
+  p = p.replace(/index\.html$/, '');
+  if (!p.endsWith('/')) return null;
+  const to = (r) => '/maslul/?to=' + r;
+  let m;
+  if (p === '/apollo-system/') return to('sys');
+  if ((m = /^\/apollo-system\/(schedule|checkin)\/$/.exec(p))) return to('sys/' + m[1]);
+  if (p === '/apollo-system/staff/') return to('sys/staff/today');
+  if (p === '/admin/') return to('sys/admin');
+  if (p === '/apollo/' || p === '/apollo/map/') return to('sys/course');
+  if ((m = /^\/apollo\/(practice|me|riki)\/$/.exec(p))) return to('sys/' + m[1]);
+  if ((m = /^\/apollo\/exam-(p\d)\/$/.exec(p))) return to('sys/exam/part/' + m[1]);
+  if ((m = /^\/apollo\/(\d\d)-[\w-]+\/$/.exec(p))) return to('sys/lesson/ap' + m[1] + '/L1');
+  return null;
+}
+function wantsOld(request) { return /(?:^|;\s*)campus_old=1\s*(?:;|$)/.test(String(request.headers.get('cookie') || '')); }
+
 /* One request in, one answer out: pass() to let Vercel serve the file, or the response that closes the door. */
 export async function gate(request, env = {}) {
-  if (!inForce(request, env)) return pass();
   const url = new URL(request.url);
+  if (opensPage(request) && !wantsOld(request)) {
+    const to = newScreenFor(url.pathname);
+    if (to) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store', 'X-Campus-Gate': 'moved' } });
+  }
+  if (!inForce(request, env)) return pass();
   if (isPublic(url.pathname)) return pass();
+  if (isShell(url.pathname)) {
+    if (tokenFrom(request) || knownBrowser(request)) return pass();       /* the app checks the sign-in itself before any material */
+    return refuse(request, url, 'signin');                                /* a visitor: the landing page */
+  }
 
   const token = tokenFrom(request);
   if (!token) return refuse(request, url, 'signin');

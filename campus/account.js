@@ -22,12 +22,18 @@
     var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
     if (!q) return;
     try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
+    /* back from Google: the address carries the sign-in itself (#access_token=… or ?code=…), which the sign-in library
+       reads a moment later. It must stay in the address, and it is not a place in the page that was asked for. */
+    var fromGoogle = /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search);
     if (inside(to)) {
-      if (location.hash.length > 1 && !wantsJoin) to += location.hash;      /* the browser carries "#topic" over the redirect */
+      if (location.hash.length > 1 && !wantsJoin && !fromGoogle) to += location.hash;      /* the browser carries "#topic" over the redirect */
       var was = readNext(), again = was && was.to === to && Date.now() - (was.last || 0) < 20000;
       saveNext({ to: to, at: Date.now(), tries: again ? was.tries || 0 : 0, last: again ? was.last : 0 });
     }
-    try { history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : '')); } catch (e) { /* ignore */ }
+    try {
+      if (fromGoogle) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])next=[^&#]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
+      else history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : ''));
+    } catch (e) { /* ignore */ }
   })();
   var WAITING = !!readNext();                /* the sign-in card says why the person is here */
   /* true when the page is leaving for the page that was asked for */
@@ -179,7 +185,7 @@
 
   function courses() {
     var list = h('div', { class: 'rows' });
-    list.appendChild(h('a', { class: 'row', href: D.root + 'apollo/index.html' }, [
+    list.appendChild(h('a', { class: 'row', href: D.root + 'maslul/#/course/apollo' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
     (ME.enrollments || []).forEach(function (e) { list.appendChild(enrollment(e)); });
@@ -217,16 +223,16 @@
     } else if (e.status === 'approved') {
       kids.push(h('p', {}, ['הבקשה אושרה, ומערכת הקורס פתוחה לך.', e.commander ? ' המפקד/ת האישי/ת שלך: ' + e.commander + '.' : '']));
       if (formIncomplete(e)) kids.push(h('div', { class: 'note-box warn' }, 'חסרים פרטים שמפקדי הקורס צריכים (למשל צוות, דרגה או גיל). כדאי להשלים אותם עכשיו.'));
-      link('למערכת הקורס', D.root + 'apollo-system/index.html', '');
-      if (e.attendance_on) link('נוכחות', D.root + 'apollo-system/checkin/index.html');
-      link('לוח הזמנים', D.root + 'apollo-system/schedule/index.html');
+      link('למערכת הקורס', D.root + 'maslul/#/sys', '');
+      if (e.attendance_on) link('נוכחות', D.root + 'maslul/#/sys/checkin');
+      link('לוח הזמנים', D.root + 'maslul/#/sys/schedule');
       act(formIncomplete(e) ? 'להשלים פרטים' : 'לעדכן את הפרטים', 'ghost', edit);
     } else if (e.status === 'staff') {
       var sr = staffRoleIn(e.cohort_id) || role;
       kids.push(h('p', {}, 'הבקשה אושרה. את/ה בסגל הקורס בתפקיד ' + (App.STAFF[sr] || App.ROLE[sr] || sr) + '.'));
-      if (sr === 'lead' || sr === 'commander') link('למערכת המפקדים', D.root + 'apollo-system/staff/index.html', '');
-      else link('למערכת הקורס', D.root + 'apollo-system/index.html', '');
-      link('לוח הזמנים', D.root + 'apollo-system/schedule/index.html');
+      if (sr === 'lead' || sr === 'commander') link('למערכת המפקדים', D.root + 'maslul/#/sys/staff', '');
+      else link('למערכת הקורס', D.root + 'maslul/#/sys', '');
+      link('לוח הזמנים', D.root + 'maslul/#/sys/schedule');
     } else if (e.status === 'rejected') {
       kids.push(h('p', {}, ['הבקשה לא אושרה.', e.decision_note ? ' ההסבר של מפקדי הקורס: ' + e.decision_note : '']));
       act('לשלוח בקשה מחדש', '', edit);
@@ -300,10 +306,10 @@
   }
 
   function staffPanel() {
-    var rows = [h('a', { class: 'row', href: D.root + 'apollo-system/staff/index.html' }, [
+    var rows = [h('a', { class: 'row', href: D.root + 'maslul/#/sys/staff' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : commandStaff().map(function (s) { return s.cohort + ' · ' + (App.STAFF[s.role] || s.role); }).join(' · '))]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')])];
-    if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'admin/index.html' }, [
+    if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'maslul/#/sys/admin' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'לוח הבקרה למפתחים'), h('small', {}, 'מצב המערכת, שימוש ותקלות')]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
     return h('section', { class: 'card pnl' }, [h('h2', {}, 'סגל וניהול'), h('div', { class: 'rows', style: 'margin-top:10px' }, rows)]);

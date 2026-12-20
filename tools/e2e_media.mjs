@@ -55,9 +55,7 @@ async function open(browser, o = {}) {
   await context.route(SB + '/**', (route) => forward(route, calls));
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
   if (o.light || o.dark) await context.addInitScript((t) => { try { localStorage.setItem('campus:theme', t); } catch (e) { /* ignore */ } }, o.light ? 'light' : 'dark');
-  /* TEMPORARY with the design switch (engine/ui.js): the new design "המסלול" on this browser */
-  /* the new design opens the new experience (/maslul/) instead of the campus; campus-ui-hub keeps the campus, in its new colours */
-  if (o.ui) await context.addInitScript((v) => { try { localStorage.setItem('campus-ui', v); sessionStorage.setItem('campus-ui-hub', '1'); } catch (e) { /* ignore */ } }, o.ui);
+  /* o.ui is no longer used: there is one site (the new screens at /), and the previous campus lives at /old/, with no switch between them */
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push((o.name || 'page') + ' error: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push((o.name || 'page') + ' console: ' + m.text().slice(0, 200)); });
@@ -81,13 +79,10 @@ async function makeDeck(browser) {
   await p.close();
   return { name: 'apollo-01-slides.pdf', mimeType: 'application/pdf', buffer };
 }
-/* the campus (hub): into the Apollo course and to the sheet of one chapter */
+/* the previous campus (the hub, at its own address /old/): into the Apollo course and to the sheet of one chapter */
 async function chapterSheet(page, pack) {
-  await page.goto(WEB + '/');
-  /* the current design opens on a welcome screen; the new design ("המסלול") goes straight to the courses */
-  const isNew = await page.evaluate(() => document.documentElement.getAttribute('data-ui') === 'new');
-  if (!isNew) await page.getByText('לקורסים שלי').first().click();
-  else await page.locator('#wlEnter').waitFor({ state: 'detached' });       // the gate is only the moment of loading
+  await page.goto(WEB + '/old/');
+  await page.getByText('לקורסים שלי').first().click();
   await page.getByText('המסלול', { exact: true }).first().click();
   await page.locator(`[data-topic="${pack}"]:visible`).first().click();
   await page.locator(`[data-cm-rows="${pack}"]`).waitFor();
@@ -263,69 +258,13 @@ try {
   await shot(pp, 'learner-06-phone-notebook');
   await LP.context.close();
 
-  /* ============ 3b. the same chapter in the new design "המסלול" (TEMPORARY, while the two designs are compared) ============ */
-  console.log('3b. learner in the new design: night and day, desktop and phone');
-  for (const theme of ['night', 'day']) {
-    const N = await open(browser, { name: 'learner new ' + theme, session: S.dana, ui: 'new', light: theme === 'day', dark: theme === 'night' }), pn = N.page;
-    await chapterSheet(pn, 'ap01');
-    ok((await pn.evaluate(() => document.documentElement.getAttribute('data-ui'))) === 'new', `new design (${theme}): the campus is in the new design`);
-    await pn.locator('[data-cmedia="notebook"]').waitFor();           // the rows are drawn again once the uploads are known
-    await pn.locator('[data-cm-rows="ap01"]').scrollIntoViewIfNeeded();
-    await pn.waitForTimeout(500);
-    await shot(pn, `new-${theme}-01-chapter-rows`);
-    await pn.locator('[data-cmedia="podcast"]').click();
-    await pn.locator('.pp-topics .pp-topic').nth(2).waitFor();
-    await pn.waitForFunction(() => { const a = document.querySelector('audio'); return a && a.readyState >= 1 && a.duration > 500; }, null, { timeout: 20000 });
-    await pn.locator('.pp-topics .pp-topic').nth(1).click();
-    await pn.waitForFunction(() => { const a = document.querySelector('audio'); return a && a.currentTime >= 90; }, null, { timeout: 10000 });
-    await pn.evaluate(() => document.querySelector('audio').pause());
-    await pn.waitForTimeout(400);                                   // the mark of the topic fades in
-    const look = await pn.evaluate(() => {
-      const cur = document.querySelector('.pp-topic[aria-current="true"]'), other = document.querySelector('.pp-topic:not([aria-current="true"])');
-      const cs = (e) => getComputedStyle(e), probe = document.createElement('i');
-      probe.style.color = 'var(--m-sun)'; cur.appendChild(probe); const sun = cs(probe).color; probe.remove();
-      return { font: cs(cur).fontFamily, curShadow: cs(cur).boxShadow, otherBg: cs(other).backgroundColor, curBg: cs(cur).backgroundColor, sun };
-    });
-    ok(/Rubik/.test(look.font), `new design (${theme}): the topic list is in the new typeface (${look.font})`);
-    ok(look.curBg !== look.otherBg && look.curShadow.includes(look.sun), `new design (${theme}): the topic playing now has the sun ("where you are now"): ${look.curShadow}`);
-    await shot(pn, `new-${theme}-02-player-topics`);
-    await chapterSheet(pn, 'ap01');
-    await pn.locator('[data-cmedia="slides"]').click();
-    await pn.waitForFunction(() => Array.from(document.images).some((i) => /course-media/.test(i.src) && i.naturalWidth === 1600), null, { timeout: 15000 });
-    await pn.waitForTimeout(500);
-    await shot(pn, `new-${theme}-03-slides`);
-    await chapterSheet(pn, 'ap01');
-    await pn.locator('[data-cmedia="notebook"]').click();
-    await pn.locator('.nbk').waitFor();
-    await pn.waitForTimeout(600);
-    const btn = await pn.evaluate(() => { const b = document.querySelector('.nbk a.btn'), c = getComputedStyle(b); return { bg: c.backgroundColor, shadow: c.boxShadow, under: c.textDecorationLine }; });
-    ok(/rgb\(\d+, \d+, \d+\) 0px 4px 0px/.test(btn.shadow) && btn.under === 'none', `new design (${theme}): the notebook button is the main button of the new design (${btn.shadow})`);
-    await shot(pn, `new-${theme}-04-notebook-notice`);
-    await N.context.close();
-
-    const NP = await open(browser, { name: 'learner new phone ' + theme, session: S.dana, ui: 'new', light: theme === 'day', dark: theme === 'night', phone: true }), pq = NP.page;
-    await chapterSheet(pq, 'ap01');
-    await pq.locator('[data-cmedia="podcast"]').click();
-    await pq.locator('.pp-topics .pp-topic').nth(2).waitFor();
-    await pq.waitForTimeout(600);
-    await fits(pq, `new design (${theme}): player with topics, 390`);
-    await shot(pq, `new-${theme}-05-phone-player`);
-    await chapterSheet(pq, 'ap01');
-    await pq.locator('[data-cmedia="notebook"]').click();
-    await pq.locator('.nbk').waitFor();
-    await pq.waitForTimeout(600);
-    await fits(pq, `new design (${theme}): notebook notice, 390`);
-    await shot(pq, `new-${theme}-06-phone-notebook`);
-    await NP.context.close();
-  }
-
   /* ============ 3c. the new front end "המסלול" (/maslul/): the course screen and the three full screens ============ */
   console.log('3c. learner in the new screens (/maslul/): course, podcast, slides, notebook');
   const mdRows = (page, ch) => page.locator(`[data-md="${ch}"]`);
   const toChapter = async (page, ch) => {
     await page.goto(WEB + '/maslul/#/course/apollo');
-    await page.locator('[data-md]').first().waitFor();
-    if (!(await mdRows(page, ch).count())) await page.locator(`[data-ch="${ch}"]:visible`).first().click();   // on a phone the chapter "now" is a card of its own
+    await page.locator(`a[data-ch="${ch}"]:visible`).first().click();      // a press on the map opens the chapter
+    if (!/\/open$/.test(new URL(page.url()).hash)) await page.goto(WEB + '/maslul/#/lesson/' + ch + '/open');   // the podcast and slides are chosen in its opening
     await mdRows(page, ch).waitFor();
   };
   for (const theme of ['night', 'day']) {
@@ -333,7 +272,7 @@ try {
     await toChapter(pm, 'ap01');
     await mdRows(pm, 'ap01').locator('a[data-media="notebook"]').waitFor();   // the rows are drawn again once the uploads are known
     const rows = await mdRows(pm, 'ap01').innerText();
-    ok(!/בקרוב/.test(rows) && (await mdRows(pm, 'ap01').locator('a[data-media]').count()) === 3 && /חומרי הפרק/.test(rows), `maslul (${theme}): chapter 1 has its three outputs under the lessons, none says "בקרוב"`);
+    ok(!/בקרוב/.test(rows) && (await mdRows(pm, 'ap01').locator('a[data-media]').count()) === 3 && /חומרי הפרק/.test(rows), `maslul (${theme}): the opening of chapter 1 has its three outputs, none says "בקרוב"`);
     ok(/9:19/.test(rows) && /3 נושאים/.test(rows) && /3 שקפים/.test(rows), `maslul (${theme}): the rows tell the length, the topics and the slides`);
     await mdRows(pm, 'ap01').scrollIntoViewIfNeeded();
     await pm.waitForTimeout(400);
@@ -359,7 +298,7 @@ try {
     await shot(pm, `maslul-${theme}-02-podcast`, true);
     await pm.locator('.ptop a.iconbtn').click();
     await mdRows(pm, 'ap01').waitFor();
-    ok(pm.url().endsWith('#/course/apollo') && (await pm.locator('[data-ch="ap01"].sel').count()) >= 1, `maslul (${theme}): closing goes back to the course screen, on the same chapter`);
+    ok(pm.url().endsWith('#/lesson/ap01/open') && (await pm.locator('.stg-i.on').count()) === 1, `maslul (${theme}): closing goes back to the opening of the chapter`);
     await mdRows(pm, 'ap01').locator('a[data-media="podcast"]').click();
     await pm.waitForFunction(() => { const a = document.querySelector('.md-pod audio'); return a && a.readyState >= 1 && a.currentTime >= 90; }, null, { timeout: 15000 });
     ok(true, `maslul (${theme}): the podcast goes on from where it stopped`);
@@ -436,7 +375,7 @@ try {
   ok(/בקרוב/.test(await W.page.locator('[data-cm-rows="ap01"]').innerText()), 'a waiting account sees "בקרוב", as if nothing was uploaded');
   await W.context.close();
   const V2 = await open(browser, { name: 'visitor in the campus' });
-  await V2.page.goto(WEB + '/');
+  await V2.page.goto(WEB + '/old/');
   await V2.page.waitForTimeout(1200);
   ok(!V2.calls.some((c) => /course_media|storage/.test(c)), 'a visitor in the campus causes no call for outputs');
   await V2.context.close();

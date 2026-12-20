@@ -194,16 +194,34 @@ try {
     ok(!(await V.door()) && !(await V.context.cookies(WEB)).some((c) => c.name === 'campus_known'), 'a visitor gets no cookie');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor.png') });
     await V.page.goto(WEB + '/apollo/04-orbit-types/#x-test'); await settle(V.page);
-    ok(V.path() === '/account/', 'a chapter address leads to the sign-in page');
-    ok((await V.page.evaluate(() => JSON.parse(sessionStorage.getItem('campus-next') || '{}').to)) === '/apollo/04-orbit-types/#x-test', 'the page that was asked for is remembered, with the place inside it');
+    ok(V.path() === '/welcome/' && new URL(V.page.url()).search === '?to=sys/lesson/ap04/L1', 'an old chapter address moves to its screen of the site, and a visitor lands on the landing page with it');
+    ok(/next=%2F%3Fto%3Dsys%2Flesson%2Fap04%2FL1$/.test(await V.page.locator('[data-signin]').first().getAttribute('href')), 'whose sign-in buttons continue to that screen');
+    await V.page.goto(WEB + '/maslul/#/lesson/ap04/L2'); await settle(V.page);
+    ok(V.path() === '/welcome/', 'a screen of the site leads a visitor to the landing page');
+    ok(/next=%2F%3Fto%3Dlesson%2Fap04%2FL2$/.test(await V.page.locator('[data-signin]').first().getAttribute('href')), 'and the sign-in buttons keep the screen (#/lesson/ap04/L2)');
+    await V.page.goto(WEB + '/old/#x-test'); await settle(V.page);
+    ok(V.path() === '/account/', 'a closed page leads to the sign-in page');
+    ok((await V.page.evaluate(() => JSON.parse(sessionStorage.getItem('campus-next') || '{}').to)) === '/old/#x-test', 'the page that was asked for is remembered, with the place inside it');
     const video = await firstVideo();
     for (const p of ['/hub/packs/apollo/domain.json', '/hub/packs/apollo/ap04.json', '/hub/app.js', '/hub/courses.json', '/apollo/riki/data.json', '/apollo/course-data.js', '/courses/courses.json', video].filter(Boolean)) {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0 });
       ok(r.status() === 401, `closed to a visitor: ${p} (${r.status()})`);
     }
-    for (const p of ['/apollo/', '/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/apollo/practice/', '/apollo/me/', '/apollo/riki/', '/hub/apollo-sims/04-orbit-types.html', '/demos/review/', '/?x=1']) {
+    for (const p of ['/hub/apollo-sims/04-orbit-types.html', '/demos/review/', '/?x=1', '/old/', '/hub/']) {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
       ok(r.status() === 302 && String(r.headers().location).startsWith('/account/?next='), `a visitor is sent to sign in: ${p} (${r.status()})`);
+    }
+    for (const p of ['/apollo/', '/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/apollo/practice/', '/apollo/me/', '/apollo/riki/', '/apollo-system/', '/admin/']) {
+      const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
+      ok(r.status() === 302 && String(r.headers().location).startsWith('/maslul/?to=sys'), `a page of the previous version moves to the site: ${p} (${r.headers().location})`);
+    }
+    for (const p of ['/maslul/', '/maslul/?to=sys']) {
+      const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
+      ok(r.status() === 302 && String(r.headers().location).startsWith('/welcome/'), `the site's screens send a visitor to the landing page: ${p} (${r.headers().location})`);
+    }
+    for (const p of ['/maslul/data/apollo.json', '/maslul/data/apollo-cards.json']) {
+      const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { cookie: 'campus_known=1' } });
+      ok(r.status() === 401, `the site's data stays closed, also to a browser that says it signed in before: ${p} (${r.status()})`);
     }
     for (const p of ['/robots.txt', '/account/', '/assets/campus-auth.js', '/apollo-system/', '/apollo-system/schedule/', '/admin/']) {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0 });
@@ -215,9 +233,9 @@ try {
   console.log('2. first sign-in: Google, the registration form, and then the page that was asked for');
   {
     const V = await open(null);
-    await V.page.goto(WEB + '/apollo/04-orbit-types/#x-test'); await settle(V.page);
+    await V.page.goto(WEB + '/maslul/#/lesson/ap04/L2'); await settle(V.page);
     google = PEOPLE.noam;
-    await V.page.locator('.signin button').click();
+    await V.page.locator('[data-signin]').first().click();
     await V.page.locator('form.f').waitFor();
     ok(V.path() === '/account/' && /השלמת הרשמה/.test(await V.page.locator('h1').first().innerText()), 'after Google: the registration form, still on the account page');
     ok(!!(await V.door()), 'the cookie is written at sign-in');
@@ -227,9 +245,9 @@ try {
     await inputs.nth(0).fill('נועם כהן'); await inputs.nth(1).fill('0501234567');
     for (const c of await V.page.locator('form.f input[type=checkbox]').all()) await c.check();
     await V.page.locator('form.f button[type=submit]').click();
-    await V.page.waitForURL(WEB + '/apollo/04-orbit-types/#x-test');
-    await V.page.locator('main').first().waitFor();
-    ok(V.path() === '/apollo/04-orbit-types/' && new URL(V.page.url()).hash === '#x-test', 'registration done: straight to the chapter, at the place that was asked for');
+    await V.page.waitForURL(WEB + '/maslul/#/lesson/ap04/L2');
+    await V.page.locator('#app:not([aria-busy]) .player').waitFor();
+    ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/lesson/ap04/L2', 'registration done: straight to the lesson that was asked for');
     ok((await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 })).status() === 200, 'and the materials are open');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-after-register.png') });
     await V.context.close();
@@ -239,16 +257,29 @@ try {
   {
     const V = await open(PEOPLE.dana);
     await V.page.goto(WEB + '/');
-    await V.page.getByRole('button', { name: 'לקורסים שלי' }).click();          /* the campus greets with one button; the courses are behind it */
-    await V.page.locator('.ccard').first().waitFor();
-    ok(V.path() === '/', 'the campus opens');
-    ok(V.seen.filter((p) => p === '/account/').length === 1, 'through the account page once, without anything to click there');
+    await V.page.locator('#sideNav').waitFor();                                   /* the main address is the new campus (/maslul/) */
+    ok(V.path() === '/maslul/', 'the campus opens');
+    ok(!V.seen.includes('/account/'), 'straight in: the campus renews the door cookie itself, no trip through the account page (' + V.seen.join(' > ') + ')');
+    ok(!!(await V.door()), 'and the door cookie is in place');
     ok(V.refused.length === 0, 'every part of the campus arrived: ' + [...new Set(V.refused)].join(', '));
+    V.seen.length = 0;
+    await V.page.goto(WEB + '/old/');                                             /* the previous campus, at its own address */
+    await V.page.getByRole('button', { name: 'לקורסים שלי' }).click();          /* it greets with one button; the courses are behind it */
+    await V.page.locator('.ccard').first().waitFor();
+    ok(V.path() === '/old/' && !V.seen.includes('/account/'), 'the previous campus opens at its own address');
+    ok(V.refused.length === 0, 'every part of the previous campus arrived: ' + [...new Set(V.refused)].join(', '));
     const packs = await V.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.name.includes('/hub/packs/')).length);
     ok(packs >= 13, 'the course packs were loaded (' + packs + ')');
     V.seen.length = 0;
+    await V.page.goto(WEB + '/apollo/01-orbital-mechanics/'); await V.page.locator('#app:not([aria-busy])').waitFor(); await settle(V.page);
+    ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/sys/lesson/ap01/L1' && !V.seen.includes('/account/'), 'an old chapter address opens its screen of the site (' + V.page.url() + ')');
+    V.seen.length = 0;
+    await V.page.goto(WEB + '/classic/'); await V.page.waitForURL(/\/apollo\/$/); await V.page.locator('main').first().waitFor(); await settle(V.page);
+    ok(V.path() === '/apollo/' && !V.seen.includes('/account/'), 'the entrance /classic/ opens the previous course page (' + V.page.url() + ')');
+    ok((await V.context.cookies(WEB)).some((c) => c.name === 'campus_old' && c.value === '1'), 'and keeps the previous pages open with campus_old=1');
+    V.seen.length = 0;
     await V.page.goto(WEB + '/apollo/01-orbital-mechanics/'); await V.page.locator('main').first().waitFor(); await settle(V.page);
-    ok(V.path() === '/apollo/01-orbital-mechanics/' && !V.seen.includes('/account/'), 'from then on pages open directly');
+    ok(V.path() === '/apollo/01-orbital-mechanics/' && !V.seen.includes('/account/'), 'with campus_old=1 the previous page itself opens directly');
     const video = await firstVideo();
     if (video) ok((await V.page.request.get(WEB + video, { maxRedirects: 0, headers: { range: 'bytes=0-99' } })).status() === 200, 'a chapter video is served');
     ok(counts.access <= 4, 'the database was asked a handful of times for all of this (' + counts.access + ')');
@@ -285,7 +316,7 @@ try {
     const V = await open(PEOPLE.dana, { ttl: -120 });                 /* a returning browser: the door cookie ran out long ago */
     await V.page.goto(WEB + '/');
     const where = await home(V);
-    ok(where !== '' && !V.seen.includes('/welcome/'), 'a returning browser goes from the campus address straight in, never through the landing page (' + V.seen.join(' > ') + ')');
+    ok(where !== '' && !V.seen.includes('/welcome/') && !V.seen.includes('/account/'), 'a returning browser goes from the campus address straight in, through neither the landing page nor the account page (' + V.seen.join(' > ') + ')');
     await V.context.close();
   }
 
@@ -293,17 +324,17 @@ try {
   {
     const V = await open(PEOPLE.dana, { ttl: -120 });
     const was = counts.renewals;
-    await V.page.goto(WEB + '/apollo/#x-here');
-    await V.page.waitForURL(WEB + '/apollo/#x-here'); await V.page.locator('main').first().waitFor();
-    ok(V.path() === '/apollo/' && new URL(V.page.url()).hash === '#x-here', 'the course page opens after a silent renewal');
+    await V.page.goto(WEB + '/maslul/#/course/apollo');
+    await V.page.locator('#app:not([aria-busy]) #main').waitFor(); await V.page.waitForTimeout(600);
+    ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/course/apollo' && !V.seen.includes('/account/'), 'the course screen opens after a silent renewal, in place (' + V.seen.join(' > ') + ')');
     ok(counts.renewals > was, 'the token was renewed');
     await V.context.close();
   }
   {
     const V = await open(PEOPLE.dana, { ttl: 200, cookie: true });
     const was = counts.renewals, now = Math.floor(Date.now() / 1000);
-    await V.page.goto(WEB + '/apollo/'); await V.page.locator('main').first().waitFor();
-    ok(V.path() === '/apollo/' && !V.seen.includes('/account/'), 'a sign-in with a few minutes left opens the page directly');
+    await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.locator('#app:not([aria-busy]) #main').waitFor();
+    ok(V.path() === '/maslul/' && !V.seen.includes('/account/'), 'a sign-in with a few minutes left opens the screen directly');
     await V.page.waitForFunction((name) => { const m = new RegExp(name + '=([^;]+)').exec(document.cookie); try { return m && JSON.parse(atob(m[1].split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp > Date.now() / 1000 + 3000; } catch (e) { return false; } }, COOKIE, { timeout: 8000 }).catch(() => {});
     const c = await V.door();
     ok(!!c && claimsOf(c.value).exp > now + 3000 && counts.renewals === was + 1, 'and renews itself while the page is open, once');
@@ -329,23 +360,23 @@ try {
     const shut = await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 });
     ok(shut.status() === 403 && (await shut.json()).error === 'register', 'and the materials stay closed to it');
     await V.page.waitForTimeout(800);
-    ok(V.seen.filter((p) => p === '/apollo/04-orbit-types/').length === 0, 'and it is not sent around in circles');
+    ok(V.seen.filter((p) => p === '/maslul/').length <= 1, 'and it is not sent around in circles (' + V.seen.join(' > ') + ')');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-waiting-approval.png') });
     PEOPLE.tal.status = 'active';                                              /* an admin approves */
-    await V.page.goto(WEB + '/apollo/04-orbit-types/');
-    await V.page.locator('main').first().waitFor();
-    ok(V.path() === '/apollo/04-orbit-types/', 'the moment an admin approves, the chapter opens');
+    await V.page.goto(WEB + '/maslul/#/lesson/ap04/L1');
+    await V.page.locator('#app:not([aria-busy]) .player').waitFor();
+    ok(V.path() === '/maslul/', 'the moment an admin approves, the lesson opens');
     PEOPLE.tal.status = 'pending';
     await V.context.close();
   }
   {
     const V = await open(PEOPLE.odd);
-    await V.page.goto(WEB + '/apollo/');
+    await V.page.goto(WEB + '/maslul/#/course/apollo');
     await V.page.getByText('העמוד לא נפתח').waitFor({ timeout: 15000 });
     await V.page.waitForTimeout(1200);
     const tries = V.seen.filter((p) => p === '/account/').length;
     ok(V.path() === '/account/' && tries >= 2 && tries <= 4, 'when the door will not open, the page stops after two tries and explains (' + tries + ' visits to the account page)');
-    ok((await V.page.locator('a.btn', { hasText: 'לנסות שוב' }).getAttribute('href')) === '/apollo/', 'with a way to try again');
+    ok((await V.page.locator('a.btn', { hasText: 'לנסות שוב' }).getAttribute('href')) === '/maslul/#/course/apollo', 'with a way to try again');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-stuck.png') });
     await V.context.close();
   }
@@ -363,7 +394,7 @@ try {
   console.log('8. on a phone');
   {
     const V = await open(null, { width: 390, height: 844 });
-    await V.page.goto(WEB + '/apollo/04-orbit-types/'); await settle(V.page);
+    await V.page.goto(WEB + '/old/'); await settle(V.page);
     ok(V.path() === '/account/' && (await V.page.locator('.signin button').isVisible()), 'the sign-in card is shown');
     ok(!(await V.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'nothing scrolls sideways');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor-phone.png') });

@@ -9,12 +9,6 @@
 <style>
 {{CSS}}
 </style>
-<script>
-/* TEMPORARY, while the two designs are compared: in the new design attendance is a screen of the in-person system in the
-   new front end (/maslul/#/sys/checkin). campus-ui-hub (this tab only) keeps this page, for the checks of its skin.
-   A return from Google sign-in to this page is left to finish here. */
-(function () { try { if (document.documentElement.getAttribute('data-ui') === 'new' && !sessionStorage.getItem('campus-ui-hub') && !/[#&](access_token|error_description)=/.test(location.hash) && !/[?&]code=/.test(location.search)) location.replace('{{ROOT}}maslul/#/sys/checkin'); } catch (e) {} })();
-</script>
 </head>
 <body class="app-page has-tabs has-side">
 <header class="topbar">

@@ -26,7 +26,7 @@ started=$SECONDS
 fast() {
   step "תחביר של כל הסקריפטים"
   local f
-  for f in campus/*.js engine/*.js admin/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
+  for f in campus/*.js engine/*.js admin/*.js maslul/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
   for f in scripts/*.sh tools/*.sh; do bash -n "$f"; done
   python3 -m py_compile tools/*.py
   echo "תקין"
@@ -41,8 +41,8 @@ fast() {
 
   step "מבנה הפרקים"
   local d
-  for d in courses/apollo/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
-  echo "$(ls -d courses/apollo/chapters/*/ | wc -l) פרקים תקינים"
+  for d in courses/*/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
+  echo "$(ls -d courses/*/chapters/*/ | wc -l) פרקים תקינים"
 
   step "קטלוג הקורסים שבשרת תואם לתוכן"
   # נושא, שאלה או מבחן שנוספו או נמחקו בתוכן צריכים להגיע גם לשרת: python3 tools/build_catalog.py --migration
@@ -55,7 +55,7 @@ fast() {
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
 
-  step "העיצוב החדש (זמני, לצד הנוכחי): שום כלל שלו לא חל כשהמתג כבוי"
+  step "שכבת העיצוב החדש (עמוד החשבון): כל כלל שלה חל רק על עמוד בעיצוב החדש, והעמודים הקודמים נשארים כמו שהם"
   python3 tools/maslul_recolor.py --check
 }
 
@@ -82,10 +82,12 @@ browser() {
   # בדיקות העשן פותחות את הדפים מקובץ, בלי שרת. לכן הן רצות על בנייה שבה הדפדפן בודק את המבחנים (CAMPUS_GRADING=client),
   # גם בקורס שנבדק בשרת: כך כל שאלה וכל מבחן עדיין נבדקים מקצה לקצה. הבדיקה בשרת עצמה נבדקת ב-e2e_grading למטה.
   client_build=1; CAMPUS_GRADING=client python3 tools/build.py > /dev/null
-  local chapters="${SITE_CHECK_CHAPTERS:-$(ls courses/apollo/chapters)}"
+  # every chapter of every course (<course>/<slug>); SITE_CHECK_CHAPTERS may name slugs of Apollo alone
+  local chapters="${SITE_CHECK_CHAPTERS:-$(cd courses && for d in */chapters/*/; do [ -f "$d/chapter.json" ] && echo "${d%/}"; done | sed 's#/chapters/#/#')}"
   # shellcheck disable=SC2086
   printf '%s\n' $chapters | xargs -P "${SITE_CHECK_JOBS:-3}" -I{} sh -c \
-    'if node tools/smoke_test.js "$1" --no-shots > "$0/$1.log" 2>&1; then tail -2 "$0/$1.log" | head -1; else echo "נכשל: $1"; cat "$0/$1.log"; exit 255; fi' "$logs" {}
+    'case "$1" in */*) c="${1%%/*}"; s="${1#*/}";; *) c=apollo; s="$1";; esac
+     if node tools/smoke_test.js "$s" --course "$c" --no-shots > "$0/$c-$s.log" 2>&1; then tail -2 "$0/$c-$s.log" | head -1; else echo "נכשל: $1"; cat "$0/$c-$s.log"; exit 255; fi' "$logs" {}
 
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
@@ -107,13 +109,21 @@ browser() {
   node tools/e2e_landing.mjs --shots "$logs/landing" > "$logs/landing.log" 2>&1 || { cat "$logs/landing.log"; exit 1; }
   tail -1 "$logs/landing.log"
 
-  step "המתג הזמני בין העיצוב הנוכחי לחדש: מי רואה אותו, שהעיצוב הנוכחי לא זז, ושהחדש עובד בכל עמוד"
-  node tools/e2e_ui_switch.mjs --shots "$logs/ui" > "$logs/ui.log" 2>&1 || { cat "$logs/ui.log"; exit 1; }
+  step "אתר אחד: הכתובת הראשית בעיצוב החדש, הגרסה הקודמת בכתובת משלה, בלי מתג ובלי מעבר ביניהן"
+  node tools/e2e_one_site.mjs --shots "$logs/ui" > "$logs/ui.log" 2>&1 || { cat "$logs/ui.log"; exit 1; }
   tail -1 "$logs/ui.log"
 
   step "הקמפוס החדש (המסלול): קורסים דיגיטליים בלבד, שיעור צעד אחר צעד, מבחן תרגול, חזרה יומית אחת לקמפוס"
   node tools/e2e_maslul.mjs --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
   tail -1 "$logs/maslul.log"
+
+  step "קמפוס של קורסים רבים: קורס שני לדוגמה נבנה בכלים של קורס חדש, ומופיע לצד אפולו עם מפה, פרקים ותרגול יומי משותף"
+  node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
+  tail -1 "$logs/courses.log"
+
+  step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
+  node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
+  tail -1 "$logs/crawl.log"
 
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
 

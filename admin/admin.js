@@ -441,7 +441,7 @@
         items.map(function (i) {
           var q = (bank[i.chapter_id] || {})[i.item_id], ch = chById[i.chapter_id];
           var where = (ch ? 'פרק ' + ch.n : i.chapter_id) + (q && q.t ? ' · ' + q.t : '');
-          var href = q && ch && ch.slug && !DEMO ? SITE + stats.course_id + '/' + ch.slug + '/index.html' + (q.a ? '#' + q.a : '') : null;
+          var href = q && ch && ch.slug && !DEMO && !MNT ? SITE + stats.course_id + '/' + ch.slug + '/index.html' + (q.a ? '#' + q.a : '') : null;
           return h('tr', null,
             h('td', { class: 'q-cell' }, q ? h('span', { class: 'q-text', dir: 'auto' }, q.p) : h('code', null, i.item_id),
               h('div', { class: 'sm' }, href ? h('a', { href: href, target: '_blank', rel: 'noopener' }, where) : where)),

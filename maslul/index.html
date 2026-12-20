@@ -1,15 +1,14 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-sync-live>
 <head>
 <meta charset="utf-8">
-<!-- "המסלול": the new experience of the campus, TEMPORARY behind the old / new switch (engine/ui.js, copied here by
-     tools/build_web.sh). The current campus stays at / and is the default; this page is the new one, drawn from the same
-     course content and the same progress. A browser on the current design is sent back to it. -->
+<!-- "המסלול": the site in its one design. The campus of the digital courses (#/) and the in-person Apollo system (#/sys),
+     drawn from the course content and the progress records. The site's address (/) opens this page. ui.js (copied here by
+     tools/build_web.sh) only clears what the old design switch left in a browser. -->
 <script src="ui.js"></script>
 <script>
 (function () {
   var r = document.documentElement, t = null;
-  if (r.getAttribute('data-ui') !== 'new') { location.replace('../'); return; }
   try { t = localStorage.getItem('campus:theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   r.setAttribute('data-theme', t);

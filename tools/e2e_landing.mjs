@@ -159,14 +159,8 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   const asked = await v.page.evaluate(() => window.__asked);
   check('way in: one press starts the sign-in with Google, coming back to the account page', asked.length === 1 && asked[0].redirectTo === WANT, JSON.stringify(asked));
   check('way in: the pressed button shows it is working, and the page stays', await v.page.getAttribute('.lhero .btn.pri', 'aria-busy') === 'true' && v.page.url() === PAGE);
-  check('way in: whoever comes in through this page gets the new design', await v.page.evaluate(() => localStorage.getItem('campus-ui')) === 'new');
+  check('way in: no choice of design is written (the site has one design, and /account/?next=%2F leads to it)', await v.page.evaluate(() => localStorage.getItem('campus-ui')) === null);
   await v.ctx.close();
-  const chose = await open();                                 /* a browser that already chose the current design with the temporary switch keeps it */
-  await chose.page.evaluate(() => localStorage.setItem('campus-ui', 'old'));
-  await chose.page.click('.lhero .btn.pri');
-  await chose.page.waitForTimeout(150);
-  check('way in: a design already chosen with the switch is kept', await chose.page.evaluate(() => localStorage.getItem('campus-ui')) === 'old');
-  await chose.ctx.close();
 
   const f = await open({ auth: { mode: 'fail', note: null } });
   const asks = [];                                            /* the account page tidies ?next= out of the address, so look at what was asked for */

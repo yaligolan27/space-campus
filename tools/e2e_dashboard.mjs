@@ -90,7 +90,8 @@ try {
     S[k] = await session(email, name);
     await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000000' + (10 + Object.keys(S).length), p_org: { org: 'מנהלת החלל' }, p_accept: true });
   }
-  const dayN = Math.floor(Date.now() / 86400000), today = home.today;
+  /* the day number of the server's today (Israel time), not of UTC: between 00:00 and 02:00 in Israel the two differ */
+  const today = home.today, dayN = Math.round(Date.parse(String(today).slice(0, 10) + 'T00:00:00Z') / 86400000);
   /* key, name, commander, part-1 exam, chapter-1 exam, study days {days ago: seconds}, first try on q-t1-c2 */
   const people = [
     ['yoav', 'יואב כהן', 'cmdA', 0.9, 0.85, { 0: 1500, 1: 1200 }, 0], ['noa', 'נועה מזרחי', 'cmdA', 0.8, 0.9, { 0: 900, 2: 600 }, 0],
@@ -361,11 +362,10 @@ try {
   const ready = async (page) => { await page.locator('.adm #view .page-title').waitFor(); await page.waitForFunction(() => !document.querySelector('.adm #view').classList.contains('loading')); };
   const Na = await open(browser, { name: 'new admin', store: Object.assign({ 'campus:theme': 'dark' }, NEW), session: S.admin }), pn = Na.page, away = [];
   pn.on('request', (r) => { const u = r.url(); if (!u.startsWith(WEB) && !u.startsWith(SB) && !u.startsWith('https://api.github.com/') && !u.startsWith('data:') && !u.startsWith('blob:')) away.push(u); });
-  await pn.goto(WEB + '/admin/#course');
-  await pn.waitForURL(/\/maslul\/#\/sys\/admin\/course$/);
+  await pn.goto(WEB + '/maslul/' + B8 + 'course');
   await ready(pn);
-  ok(true, 'new: the old address of a screen opens the same screen in the new screens');
-  ok((await pn.locator('.cbar .pill[aria-current="page"]').innerText()) === 'לוח בקרה', 'new: the top bar of the system, with the dashboard marked');
+  ok(true, 'new: a screen of the dashboard opens at its address in the new screens');
+  ok((await pn.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'לוח בקרה', 'new: the side bar of the system, with the dashboard marked');
   ok((await ntabs(pn)).join() === 'סקירה,קורס,תקינות,מבנה', 'new: the four screens of an admin');
   const nh = await pn.locator('.adm #tabs a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   ok(nh.slice(0, 4).every((x) => x.startsWith(B8)) && nh[4] === '#/sys/staff', 'new: the screens live under #/sys/admin/, and the commanders\' system is a screen of the same app', nh.join(' '));
@@ -403,15 +403,15 @@ try {
   }
   await pn.locator('.adm .live-bar').waitFor();
   ok(true, 'new, backend: the live structure of the backend');
-  for (const w of [1024, 800]) {        /* the top bar of an admin holds two more pills (commanders, dashboard) */
+  for (const w of [1024, 800]) {        /* the side bar of an admin holds the management rows too; at these widths it is a rail of icons */
     await pn.setViewportSize({ width: w, height: 900 });
     await pn.waitForTimeout(200);
     await fits(pn, 'new backend, ' + w);
-    ok(await pn.evaluate(() => { const b = document.querySelector('.cbar'); return b.scrollWidth <= b.clientWidth + 1; }), 'new: the top bar fits at ' + w);
+    ok(await pn.evaluate(() => { const b = document.getElementById('sideNav'); return !!b && b.scrollWidth <= b.clientWidth + 1; }), 'new: the side bar fits at ' + w);
   }
   await pn.setViewportSize({ width: 1280, height: 900 });
   /* leaving the backend screen stops asking the database every 10 seconds */
-  await pn.locator('.cbrand').click();
+  await pn.locator('#sideNav .brand').click();
   await pn.locator('a.tile[href="#/sys/admin"]').waitFor();
   const asked = Na.calls.filter((c) => /admin_structure/.test(c)).length;
   await pn.waitForTimeout(10600);
@@ -454,14 +454,13 @@ try {
   await ready(pnd);
   ok((await ntabs(pnd)).join() === 'קורס', 'new, lead: the course screen only');
   ok((await pnd.locator('.adm .scope-line').innerText()).indexOf(cohortName) >= 0, 'new, lead: of the cohort');
-  ok((await pnd.locator('.cbar .pill[aria-current="page"]').innerText()) === 'מפקדים', 'new, lead: the top bar marks the commanders\' system, where it came from');
-  ok((await pnd.locator('.cbar .pill', { hasText: 'לוח בקרה' }).count()) === 0, 'new, lead: no dashboard in the top bar');
+  ok((await pnd.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'סטטיסטיקת הקורס', 'new, lead: the side bar marks the course statistics');
+  ok((await pnd.locator('#sideNav .nav-i', { hasText: 'לוח בקרה' }).count()) === 0, 'new, lead: no dashboard in the side bar');
   await Nd.context.close();
 
-  /* a personal commander on a phone, through the old address of the menu */
+  /* a personal commander on a phone */
   const Nc = await open(browser, { name: 'new commander', phone: true, store: NEW, session: S.cmdA }), pnc = Nc.page;
-  await pnc.goto(WEB + '/admin/index.html#course');
-  await pnc.waitForURL(/\/maslul\/#\/sys\/admin\/course$/);
+  await pnc.goto(WEB + '/maslul/' + B8 + 'course');
   await ready(pnc);
   ok(/מוצגים רק 4 החניכים שהוצמדו אליך/.test(await pnc.locator('.adm .scope-line').innerText()), 'new, commander: only the trainees given to them');
   await fits(pnc, 'new commander course, 390');
@@ -480,10 +479,10 @@ try {
   await pnv.waitForTimeout(1200);
   ok(!Nv.files.some((u) => /dashboard\.js/.test(u)) && (await pnv.locator('#adm').count()) === 0, 'new, visitor: the dashboard is not even loaded');
   await Nv.context.close();
-  const Nh = await open(browser, { name: 'new, old page kept', store: NEW, sess: { 'campus-ui-hub': '1' }, session: S.admin }), pnh = Nh.page;
+  const Nh = await open(browser, { name: 'new, old page kept', store: NEW, session: S.admin }), pnh = Nh.page;
   await pnh.goto(WEB + '/admin/#health');
   await pnh.locator('#view .page-title').waitFor();
-  ok(/\/admin\/#health$/.test(pnh.url()), 'campus-ui-hub keeps the old page');
+  ok(/\/admin\/#health$/.test(pnh.url()), 'the page of the previous version stays itself (the site has no switch any more)');
   await Nh.context.close();
   const Nm = await open(browser, { name: 'new, demo', store: NEW }), pnm = Nm.page;
   await pnm.goto(WEB + '/admin/?demo');

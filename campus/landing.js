@@ -24,20 +24,29 @@
      Every button is a link to the account page, where the sign-in with Google lives, and ?next=/ continues to the campus
      once the account is ready. Where the account script is here, one press goes straight to Google and comes back to
      that same address. The buttons always say sign-up and sign-in (asked by the owner, 2026-12-14): for somebody who is
-     already signed in the same press simply goes in, with no stop at Google.
-     Whoever comes in through this page gets the new design ("המסלול"), the one this page is drawn in, unless that
-     browser already chose a design with the temporary switch (engine/ui.js keeps the choice under campus-ui). */
+     already signed in the same press simply goes in, with no stop at Google. The site (/) is the new design, the one this
+     page is drawn in. */
   var links = document.querySelectorAll('[data-signin]');
   function each(fn) { Array.prototype.forEach.call(links, fn); }
+  /* ?to=<screen>: somebody opened a screen of the site (or an old address of it) before signing in. After the sign-in
+     the same buttons continue to that screen instead of the campus home. */
+  (function () {
+    var m = /[?&]to=([\w%\/-]+)/.exec(location.search) || /^#\/([\w\/-]+)$/.exec(location.hash); if (!m) return;
+    try { m[1] = decodeURIComponent(m[1]); } catch (e) { return; }
+    if (!/^[\w\/-]+$/.test(m[1])) return;   /* /maslul/#/x sent here keeps its #/x */
+    var home = '/?to=' + m[1];
+    each(function (a) {
+      a.setAttribute('href', a.getAttribute('href').replace(/next=%2F$/, 'next=' + encodeURIComponent(home)));
+      a.setAttribute('data-home', a.getAttribute('data-home').replace(/\/?$/, '/') + '?to=' + m[1]);
+    });
+  })();
   function signedIn() { try { return !!(window.CampusAuth && window.CampusAuth.hint()); } catch (e) { return false; } }
-  function newDesign() { try { if (!localStorage.getItem('campus-ui')) localStorage.setItem('campus-ui', 'new'); } catch (e) { /* private mode */ } }
   function welcomeBack() {
     if (!signedIn()) return;
     each(function (a) { a.setAttribute('href', a.getAttribute('data-home')); a.removeAttribute('data-signin'); });
   }
   each(function (a) {
     a.addEventListener('click', function (ev) {
-      newDesign();
       if (!a.hasAttribute('data-signin') || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       var A = window.CampusAuth;
       if (!A || !A.signIn) return;                           /* no script: the link itself does the work */

@@ -23,7 +23,11 @@ window.Campus = (function () {
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   /* ---------- storage: browser storage can be missing or throw, so everything falls back to memory ---------- */
-  var mem = {};
+  /* `mem` stands in for storage only for a key this browser could not save (private mode, a full disk). A key that is
+     simply missing from storage was removed on purpose, for example when another account signed in on this browser
+     (campus/sync.js clears the previous person's progress, also under a page open in another tab): reading it back
+     from memory would write the previous person's values into the new account. */
+  var mem = {}, memOnly = {};
   function skey(k) { return 'campus:' + ((DATA.meta && DATA.meta.id) || 'chapter') + ':' + k; }
   /* A commander looking at a trainee's progress (?view=1): the state comes from the commanders' system through sessionStorage,
      and nothing is read from or written to this browser's own progress. */
@@ -32,9 +36,9 @@ window.Campus = (function () {
   if (VIEW && (!VIEW.state || typeof VIEW.state !== 'object')) VIEW = null;
   function rawGet(key, d) {
     if (VIEW) return key in mem ? mem[key] : (key in VIEW.state ? VIEW.state[key] : d);
-    try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); } catch (e) {} return key in mem ? mem[key] : d;
+    try { var v = localStorage.getItem(key); if (v != null) return JSON.parse(v); if (!memOnly[key]) return d; } catch (e) {} return key in mem ? mem[key] : d;
   }
-  function rawSet(key, v) { mem[key] = v; if (VIEW) return; try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  function rawSet(key, v) { mem[key] = v; if (VIEW) return; try { localStorage.setItem(key, JSON.stringify(v)); delete memOnly[key]; } catch (e) { memOnly[key] = 1; } }
   var store = { get: function (k, d) { return rawGet(skey(k), d); }, set: function (k, v) { rawSet(skey(k), v); } };
   /* Course-level state is shared by every chapter of the course and by the course page. */
   function ckey(k) { return 'campus:course:' + ((DATA.meta && DATA.meta.course_id) || 'course') + ':' + k; }
@@ -314,7 +318,7 @@ window.Campus = (function () {
   function mountSim(fig) {
     if (fig._api || fig._tried) return fig._api;
     fig._tried = true;
-    var id = fig.dataset.sim, def = simDefs[id];
+    var id = fig.dataset.sim, def = simDefs[id] || glossDefs[id];       /* a glossary drawing can stand alone too (the glossary of the new screens) */
     if (!def) { fig.insertBefore(el('div', { class: 'sim-missing' }, 'סימולציה חסרה: ' + id), fig.firstChild); return null; }
     fig._api = simApis[id] = mountInto(fig, def, id);
     return fig._api;

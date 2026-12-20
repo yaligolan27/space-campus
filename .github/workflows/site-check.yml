@@ -7,21 +7,9 @@ name: בדיקות האתר
 #             הרשמה, מערכת המפקדים, נוכחות ולוח הבקרה. שום דבר לא נוגע בענן.
 # PR שמשנה רק תוכן של פרקים בודק בדפדפן רק את הפרקים שהשתנו, כדי לא לבזבז דקות ריצה.
 on:
+  # בלי סינון לפי תיקיות: הבדיקה הזו חובה לפני מיזוג ל-main (הגנת הענף), ולכן היא רצה בכל PR. PR של תוכן או מסמכים בלבד
+  # עובר את השלב המהיר ומדלג על הדפדפן (ראו "מה השתנה" למטה), כך שהוא לא מחכה סתם.
   pull_request:
-    paths:
-      - "campus/**"
-      - "engine/**"
-      - "admin/**"
-      - "hub/**"
-      - "courses/**"
-      - "server/**"
-      - "api/**"
-      - "tools/**"
-      - "scripts/**"
-      - "supabase/**"
-      - "site/**"
-      - "vercel.json"
-      - ".github/workflows/site-check.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  site-check:
+    name: site-check
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
