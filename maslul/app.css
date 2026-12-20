@@ -1557,3 +1557,230 @@ a.md-row:hover{border-color:var(--pri)}
   .chap-nav .btn.ghost span{display:none}
 }
 .bq-r .done-ic{border-radius:14px;margin:0;box-shadow:none} .bq-r .done-ic .ic{width:24px;height:24px}
+
+/* ---- the campus shell [core]: the user button with its gear, "my courses", the streak, the personal area, the settings,
+        the forms of the inquiries (2026-12-20) ---- */
+/* the settings are not one more row of the navigation: a round gear attached to the user button */
+.uchip{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px;border-radius:18px;background:var(--sf2)}
+.uchip-me{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:2px;border-radius:14px}
+.uchip-me .av{width:36px;height:36px;font-size:15.5px}
+.uchip-me .av .ic{width:18px;height:18px}
+.uchip-t{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.uchip-t b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uchip-t small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uchip-me:hover b{text-decoration:underline}
+.uset{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:var(--sf);border:1px solid var(--line2);transition:transform .2s}
+.uset .ic{width:20px;height:20px}
+.uset:hover{color:var(--ink);border-color:var(--pri)}
+.uset:hover .ic{transform:rotate(30deg);transition:transform .2s}
+.uset.on{background:var(--pris);color:var(--prii);border-color:var(--pri)}
+.uset:focus-visible,.uchip-me:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.upill{display:inline-flex;align-items:center;flex:none}
+.upill .upill-set{display:none}                 /* a wide screen: the gear is at the foot of the side bar */
+@media (prefers-reduced-motion:reduce){.uset:hover .ic{transform:none}}
+@media (min-width:761px) and (max-width:1100px){
+  .uchip{flex-direction:column;padding:6px 4px;gap:8px;background:none}
+  .uchip-t{display:none}
+  .uchip-me{flex:none;padding:0}
+}
+@media (max-width:760px){
+  .upill{gap:0;padding:3px;border-radius:99px;background:var(--sf);border:1px solid var(--line2)}
+  .upill .av{width:34px;height:34px;font-size:15px}
+  .upill .upill-set{display:grid;width:34px;height:34px;border:0;background:none;margin-inline-start:2px}
+}
+
+/* my courses */
+a.cc.ghost{color:var(--ink2)}
+a.cc.ghost:hover{border-color:var(--pri);border-style:solid;color:var(--ink)}
+a.cc.ghost b{display:block;color:var(--ink);font-size:16px}
+a.cc.ghost small{display:block;font-size:14px}
+.cc.lock{opacity:.78;cursor:default}
+.cc.lock:hover{border-color:var(--line2)}
+.cc.lock .cc-art{filter:grayscale(.6)}
+a.soon-card{display:block}
+a.soon-card:hover{border-color:var(--pri)}
+
+/* the streak screen */
+.stk-c{display:flex;flex-direction:column;gap:18px;padding:24px}
+.stk-top{display:flex;align-items:center;gap:20px}
+.stk-top .done-ic{flex:none;margin-bottom:10px}
+.stk-n{display:block;font-size:26px;font-weight:800;line-height:1.2}
+.stk-top small{display:block;font-size:15px;color:var(--mut)}
+.stk-now{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+.stk-now h2{font-size:20px;font-weight:800;line-height:1.3}
+.stk-now p{font-size:15.5px;color:var(--ink2);line-height:1.55}
+.stk-now .done-a{align-items:stretch;margin-top:8px}
+a.mini:hover b{text-decoration:underline}
+.mini .chip{background:var(--sf2);color:var(--ink2)}
+.mini .chip.sun{background:var(--suns);color:var(--suni)}
+details.how>summary{cursor:pointer;font-weight:700;font-size:15.5px}
+details.how ul{margin:12px 0 0;padding-inline-start:20px;display:grid;gap:6px;font-size:14.5px;color:var(--ink2);line-height:1.55}
+
+/* the personal area of the campus */
+.my-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.my-c{display:flex;flex-direction:column;gap:12px}
+.my-h{display:flex;align-items:center;gap:12px}
+.my-h b{display:block;font-size:18px;font-weight:800;line-height:1.3}
+.my-h small{display:block;font-size:13.5px;color:var(--mut)}
+.my-h .btn{flex:none}
+.my-c .meter{margin-top:0}
+.my-d>summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--prii)}
+.my-l{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
+.my-ch{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.my-ch b{display:block;font-size:14.5px;font-weight:700;line-height:1.35}
+.my-ch small{display:block;font-size:12.5px;color:var(--mut)}
+.my-n{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--sf2);color:var(--ink2)}
+.my-ch.ok .my-n{background:var(--oks);color:var(--oki)}
+.my-ch.now .my-n{background:var(--suns);color:var(--suni)}
+.my-n .ic{width:17px;height:17px}
+.my-ch .chip{padding:2px 10px;font-size:12.5px}
+.my-none{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.my-none b{font-size:17px;font-weight:800}
+.me-acts .btn .ic{width:17px;height:17px}
+@media (max-width:1100px){.my-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .stk-c{padding:18px}
+  .stk-top{gap:14px}
+  .stk-top .done-ic.big-flame{width:84px;height:84px}
+  .stk-top .done-ic.big-flame .ic{width:40px;height:40px}
+  .stk-n{font-size:22px}
+  .my-h{flex-wrap:wrap}
+  .my .col-side{max-width:none}
+  /* one column on a phone, in the order of the page: the numbers, the courses, the week, the details */
+  .me.my .me-stats,.me.my #me-week,.me.my #me-det,.me.my .me-foot{order:0}
+  .my-stats .me-st:first-child{grid-column:auto}
+  .side-link.only-m{display:flex;margin-top:12px}
+  a.cc.ghost{justify-content:flex-start;text-align:start;gap:14px}
+}
+
+/* the settings */
+.set-l{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.set-l b{display:block;font-size:15.5px;font-weight:700}
+.set-l small{display:block;font-size:13.5px;color:var(--mut)}
+.set-l .seg{margin:0;min-width:220px}
+.rowl{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 6px;border-top:1px solid var(--line);border-radius:12px}
+.rowl:hover{background:var(--sf2)}
+.rowl b{display:block;font-size:15.5px;font-weight:700}
+.rowl small{display:block;font-size:13.5px;color:var(--mut);line-height:1.4}
+.rowl>.ic:first-child{color:var(--prii)}
+.rowl>.ic:last-child{width:18px;height:18px;color:var(--mut)}
+.set .me-id{margin-bottom:8px}
+.set .me-acts{margin-bottom:0}
+
+/* forms: the questionnaires of the campus (an inquiry, the request for a course, my details) */
+.cf{display:flex;flex-direction:column;gap:14px}
+.f-row{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f-row label{font-size:14.5px;font-weight:700}
+.req{color:var(--corali)}
+.in{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:var(--sf);border:2px solid var(--line2);border-radius:14px;padding:10px 12px}
+textarea.in{resize:vertical;min-height:110px;line-height:1.55}
+select.in{appearance:auto}
+.in:focus{border-color:var(--pri);outline:none}
+.in:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.in[aria-invalid="true"]{border-color:var(--coral)}
+.f-help{font-size:13px;color:var(--mut);line-height:1.45}
+.f-err{font-size:13.5px;font-weight:600;color:var(--corali)}
+.f-err[hidden],.f-msg[hidden]{display:none}
+.f-msg{font-size:14.5px;font-weight:600;color:var(--ink2)}
+.f-msg.bad{color:var(--corali)}
+.f-msg.ok{color:var(--oki)}
+.f-check{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:14px;background:var(--sf2);font-size:14.5px;line-height:1.5;cursor:pointer}
+.f-check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--pri)}
+.f-actions{display:flex;flex-wrap:wrap;gap:10px}
+.me-card .cf{gap:12px}
+.inq-n,.inq-ok{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.inq-n>b,.inq-ok>b{font-size:18px;font-weight:800}
+.inq-ok .done-ic{width:56px;height:56px;border-radius:18px;box-shadow:0 4px 0 var(--okd)}
+.inq-ok .done-ic .ic{width:28px;height:28px}
+.inq-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.inq-l li{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.inq-l li:first-child{border-top:0;padding-top:0}
+.inq-l b{font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.inq-l small{font-size:12.5px;color:var(--mut)}
+.inq-r{font-size:14.5px;line-height:1.55;background:var(--sf2);border-radius:12px;padding:10px 12px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:760px){ .f-actions .btn{flex:1 1 auto} }
+
+/* the management of the campus (maslul/manage.js): courses and their learners, people and permissions, the inbox */
+#mng{display:flex;flex-direction:column;gap:18px;min-width:0}
+.mng-tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto}
+.mng-tab{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;font-weight:700;font-size:15.5px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.mng-tab:hover{color:var(--ink)}
+.mng-tab.on{color:var(--prii);border-bottom-color:var(--pri)}
+.mng-tab .badge{margin:0}
+.mng-note{padding:10px 14px;border-radius:12px;background:var(--oks)}
+.mng-note.bad{background:var(--corals)}
+.mng-msg{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.mng-msg>b{font-size:18px;font-weight:800}
+.mng-msg .rv-dim{margin-top:0}
+.mng-list{display:flex;flex-direction:column;gap:12px}
+a.mng-c{display:flex;align-items:center;gap:16px}
+a.mng-c:hover{border-color:var(--pri)}
+.mng-c b{display:block;font-size:17.5px;font-weight:800;line-height:1.3}
+.mng-c small{display:block;font-size:13.5px;color:var(--mut)}
+.mng-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mng-chips .chip{padding:2px 10px;font-size:12.5px}
+.chip.mng-off{background:var(--sf2);color:var(--ink2)}
+.mng-own{margin-top:6px}
+.mng-nums{display:flex;gap:20px;flex:none}
+.mng-nums span{display:flex;flex-direction:column;align-items:center;font-size:12.5px;color:var(--mut)}
+.mng-nums b{font-size:22px;font-weight:800;color:var(--ink);line-height:1.15}
+.mng-c>.ic{width:18px;height:18px;color:var(--mut);flex:none}
+.mng-acts{display:flex;flex-wrap:wrap;gap:10px}
+.mng-acts .btn .ic{width:18px;height:18px}
+.mng-ch h2{font-size:24px;font-weight:800;line-height:1.25}
+.mng-ch .rv-dim{margin-top:2px}
+.mng-cols .col-side{max-width:440px;flex-basis:340px}
+.mng-pl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mng-p{display:flex;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.mng-p[hidden]{display:none}
+.mng-pl>.mng-p:first-child{border-top:0}
+.mng-p>.grow{flex:1 1 180px}
+.mng-p .av{width:36px;height:36px;font-size:15px}
+.mng-p .av .ic{width:18px;height:18px}
+.mng-p b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.mng-p small{display:block;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
+.mng-p .chip{padding:2px 10px;font-size:12.5px}
+.mng-x{background:none;border:0;min-height:44px;padding:0 8px;font:inherit;font-size:13.5px;font-weight:700;color:var(--mut);text-decoration:underline;text-underline-offset:3px;border-radius:10px}
+.mng-x:hover{color:var(--corali)}
+.mng-x.warn{background:var(--corals);color:var(--corali);text-decoration:none;padding:0 12px}
+.btn.ghost.warn{color:var(--corali);border-color:var(--coral)}
+.mng-q{margin:4px 0 6px}
+.mng-inv{margin-bottom:6px}
+.mng-res{background:var(--sf2);border-radius:12px;padding:10px 14px;font-size:14.5px;margin:6px 0 10px}
+.mng-res ul{margin:6px 0 0;padding-inline-start:18px;font-size:13.5px;color:var(--ink2)}
+.mng-row{display:flex;align-items:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+.mng-row .grow{flex:1 1 200px}
+.mng-lb{display:block;font-size:14.5px;font-weight:700;margin-bottom:6px}
+.mng-more{flex:none}
+.mng-more>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 10px;font-size:13.5px;font-weight:700;color:var(--prii);border-radius:10px;list-style:none}
+.mng-more>summary::-webkit-details-marker{display:none}
+.mng-more[open]{flex:1 1 100%}
+.mng-more-b{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 6px}
+.mng-wait{border-color:var(--sun);border-width:2px}
+.seg.mng-f{align-self:flex-start;margin:0;min-width:300px}
+#mngSet .set-l{padding:10px 0;border-top:1px solid var(--line)}
+#mngSet .card-h+.set-l{border-top:0;padding-top:0}
+#mngSet .set-l .seg{min-width:170px}
+#mngSet .mng-form{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+#mngSet .f-actions{align-items:center;justify-content:space-between}
+.mng-inq{display:flex;flex-direction:column;gap:10px}
+.mng-inq .row{flex-wrap:wrap}
+.mng-inq .row b{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.mng-from{font-size:13px;color:var(--mut);line-height:1.7}
+.mng-from .chip{padding:1px 8px;font-size:12px}
+.mng-kv{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:6px 16px;margin:0;font-size:14.5px;background:var(--sf2);border-radius:14px;padding:12px 14px}
+.mng-kv dt{color:var(--mut)}
+.mng-kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mng-form{gap:12px}
+.mng-inq .mng-form{border:2px solid var(--line2)}
+.mng-ans{border-top:1px solid var(--line);padding-top:12px;gap:12px}
+@media (max-width:760px){
+  a.mng-c{flex-wrap:wrap}
+  .mng-nums{order:3;width:100%;justify-content:flex-start;gap:22px}
+  .mng-nums span{flex-direction:row;gap:6px;align-items:baseline}
+  .mng-c>.ic{display:none}
+  .mng-kv{grid-template-columns:minmax(0,1fr);gap:2px}
+  .mng-kv dt{font-size:12.5px;margin-top:6px}
+  .mng-cols .col-side{max-width:none}
+  .seg.mng-f{align-self:stretch;min-width:0}
+}

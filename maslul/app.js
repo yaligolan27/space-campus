@@ -1,13 +1,19 @@
 /* "המסלול": the new experience of the campus, the home of the DIGITAL courses (TEMPORARY behind the old / new switch,
    engine/ui.js, until the whole site moves to it at once).
    Screens, as in the approved mockups (maslul-design), with the way of learning from the research:
-     #/                       the campus home: hello, the daily practice when it waits, one "continue", my courses
-     #/course/apollo          the course home: the map, a wave of chapter stations for each part; a station opens its chapter
+     #/                       "הקורסים שלי", the campus home: hello, the daily practice when it waits, one "continue", my
+                              courses, the other courses of the campus, and (an appendix) the systems of in-person courses
+     #/course/<course>        the course home: the map, a wave of chapter stations for each part; a station opens its chapter
      #/lesson/<chapter>/<stage>   a chapter, stage by stage on one axis (the chapter page of the previous system, cut by
                               topic): open (its opening), L<k> (one topic read top to bottom: its video, the reading with
                               its checks, a short quiz, Riki, back up to the video), sum (the summary and the practice exam)
      #/exam/<chapter>         the practice exam of a chapter ("מבחן תרגול", from 70)
-     #/practice               the daily practice of the CAMPUS: one practice for all the digital courses, with the streak
+     #/practice               "סטריק": the daily practice of the CAMPUS, one for all the digital courses: the streak, what
+                              waits today and in each course; /go runs today's session, /more five more questions
+     #/me                     the personal area: the progress in every course, my details (edited here), my roles
+     #/settings               the settings (the gear attached to the user button): display, account, help, privacy
+     #/contact, #/request-course   a message to the campus team, and the request for a new course (a short questionnaire)
+     #/manage                 for admins and course owners: people and permissions, courses, inquiries (maslul/manage.js)
      #/in-person              the in-person courses, kept apart: each has its own system (schedule, attendance, practice)
    The in-person system of Apollo is "a campus of one course" in the same screens, under #/sys:
      #/sys                    its home: what is on now (the course calendar), today's attendance, the course's own daily
@@ -48,14 +54,28 @@
   var SYS_COURSE = 'apollo';                      /* [Apollo adaptation] the course of the in-person system */
   var COURSES = {};                               /* course id -> outline (with .cat, its catalog row) */
   var CH_OF = {};                                 /* chapter id -> the outline of its course */
-  function seen(c) { return !!c && (c.cat.status === 'live' || (c.cat.status === 'draft' && !!(hint() || {}).a)); }
-  function digCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(seen); }
+  /* The account note (campus-auth.js) carries what the database says of the courses: h hidden, x by invitation, e the ones
+     this account is enrolled in, o the ones it is responsible for. A hidden course is drawn for its managers only, and a
+     course by invitation is locked to who was not invited. Both are a matter of display: the door of the materials is
+     the same for every course (docs/campus-roles.md). Until the note has them, the catalog alone decides. */
+  function cz() { return (hint() || {}).cz || {}; }
+  function has(list, id) { return (list || []).indexOf(id) >= 0; }
+  function runs(c) { return !!(hint() || {}).a || has(cz().o, c.cat.id); }          /* an admin, or responsible for this course */
+  function seen(c) {
+    if (!c) return false;
+    if (c.cat.status === 'draft') return !!(hint() || {}).a;
+    return c.cat.status === 'live' && (!has(cz().h, c.cat.id) || runs(c));
+  }
+  function locked(c) { return !!c && has(cz().x, c.cat.id) && !has(cz().e, c.cat.id) && !runs(c); }
+  function manages() { var h = hint() || {}; return !!(h.a || h.o); }               /* the management screens (#/manage) */
+  function digCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(function (c) { return seen(c) && !locked(c); }); }
+  function shownCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(seen); }   /* with the locked ones, for the list */
   function use(c) { if (c) { C = c; DIG.course = '#/course/' + c.id; } return C; }
   function courseNow(s) {                         /* the course the learner is in: of the last chapter, else the first open */
     var c = s && s.topic && CH_OF[s.topic];
-    if (seen(c)) return c;
+    if (seen(c) && !locked(c)) return c;
     c = s && s.course && COURSES[s.course];
-    return seen(c) ? c : digCourses()[0] || COURSES.apollo || C;
+    return seen(c) && !locked(c) ? c : digCourses()[0] || COURSES[SYS_COURSE] || C;
   }
   function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
@@ -126,6 +146,13 @@
   IC.ext = '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>';
   IC.search = '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/>';
   IC.trophy = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>';
+  IC.gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+  IC.mail = '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>';
+  IC.plus = '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>';
+  IC.lock = '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+  IC.out = '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 16.5 19.5 12 15 7.5"/><path d="M19.5 12H9"/>';
+  IC.inbox = '<path d="M3 13.5 5.5 5h13L21 13.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5"/>';
+  IC.edit = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>';
   function ic(n, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
   }
@@ -151,10 +178,27 @@
     var n = (hint() || {}).n;
     return n ? w + ', ' + n : w;
   }
-  function avatar() {                            /* in the system: its personal area, where my details are too */
+  function avatar() {                            /* the user button: the personal area of the space, where my details are too */
     var n = (hint() || {}).n || '', sys = SP && SP.sys;
-    return '<a class="av" href="' + (sys ? SYS_LINKS.me : '../account/index.html') + '" aria-label="' + esc(sys ? 'האזור האישי' : n ? 'החשבון של ' + n : 'החשבון שלי') + '">' + (n ? esc(n.trim().charAt(0)) : ic('user')) + '</a>';
+    return '<a class="av" href="' + (sys ? SYS_LINKS.me : '#/me') + '" aria-label="' + esc(n ? 'האזור האישי של ' + n : 'האזור האישי') + '">' + (n ? esc(n.trim().charAt(0)) : ic('user')) + '</a>';
   }
+  /* The settings button (the user, 2026-12-20): not one more row of the navigation, but the gear every digital system has,
+     attached to the user button: at the foot of the side bar on a wide screen, beside the user button at the top of a phone. */
+  function setHref() { return SP && SP.sys ? '#/sys/settings' : '#/settings'; }
+  function roleWord() {
+    var h = hint() || {};
+    if (SP && SP.sys) return h.a ? 'מנהל/ת מערכת' : h.l ? 'סגל בכיר' : h.s ? 'מפקד/ת' : h.g ? 'מרצה' : h.t ? 'חניך/ה' : '';
+    return h.a ? 'מנהל/ת מערכת' : h.o ? 'אחראי/ת קורס' : 'לומד/ת';
+  }
+  function gear(cls, on) {
+    return '<a class="uset' + (cls ? ' ' + cls : '') + (on ? ' on" aria-current="page' : '') + '" href="' + setHref() + '" aria-label="הגדרות" title="הגדרות">' + ic('gear') + '</a>';
+  }
+  function userChip(here) {                      /* the foot of the side bar: who is signed in, and the gear */
+    var h = hint() || {}, n = h.n || '', w = roleWord();
+    return '<div class="uchip"><a class="uchip-me" href="' + (SP.sys ? SYS_LINKS.me : '#/me') + '" title="האזור האישי"><span class="av" aria-hidden="true">' + (n ? esc(n.trim().charAt(0)) : ic('user')) + '</span>' +
+      '<span class="uchip-t"><b>' + esc(n || 'החשבון שלי') + '</b>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</span></a>' + gear('', here === setHref()) + '</div>';
+  }
+  function userPill() { return '<span class="upill">' + avatar() + gear('upill-set') + '</span>'; }     /* the top of a screen */
 
   /* ---------- the record: the same one as the current campus (hub/app.js store) ---------- */
   function dayKey(d) { var x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
@@ -437,13 +481,18 @@
         g.push(['ניהול הקורס', rows]);
       }
     } else {
-      g.push(['לימוד', [['#/', 'home', 'הבית']].concat(digCourses().map(function (o) { return ['#/course/' + o.id, 'path', o.name]; })).concat([
-        ['#/practice', 'flame', 'חזרה יומית', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : '']])]);
-      g.push(['קורסים פרונטליים', [member() ? ['#/sys', 'users', 'מערכת אפולו', '#/in-person'] : ['#/in-person', 'users', 'קורסים פרונטליים']]]);
+      /* the campus (the user, 2026-12-20): my courses (a course is opened from its card there, so the bar stays short with
+         many courses, and the systems of the in-person courses are an appendix of that screen), the streak, the personal
+         area; management for who manages; and the two ways to write to the team that builds the courses */
+      g.push(['לימוד', [['#/', 'book', 'הקורסים שלי'],
+        ['#/practice', 'flame', 'סטריק', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : ''],
+        ['#/me', 'user', 'האזור האישי']]]);
+      if (manages()) g.push(['ניהול', [['#/manage', 'key', 'ניהול הקמפוס', '', inboxBadge()]]]);
+      g.push(['פניות', [['#/contact', 'mail', 'יצירת קשר'], ['#/request-course', 'plus', 'בקשה לקורס חדש']]]);
     }
     var here = navHere(), best = null, top = 0;
     g.forEach(function (x) { x[1].forEach(function (r) { var k = navScore(here, r[0], r[3]); if (k > top) { top = k; best = r; } }); });
-    var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : ['../account/index.html', 'user', h.n && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי'];
+    var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : null;
     return '<nav class="side only-d" id="sideNav" aria-label="ניווט ראשי">' +
       (SP.sys ? '<a class="brand" href="#/sys">' + LOGOS + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>'
         : '<a class="brand" href="#/">' + LOGOS + '<b>קמפוס חלל</b><small>הקורסים הדיגיטליים</small></a>') +
@@ -453,21 +502,26 @@
         }).join('') + '</div>';
       }).join('') +
       '<span class="grow"></span>' + themeSeg() + themeBtn() +
-      '<a class="nav-i" href="' + foot[0] + '" title="' + esc(foot[2]) + '">' + ic(foot[1]) + '<span>' + esc(foot[2]) + '</span></a></nav>';
+      (foot ? '<a class="nav-i" href="' + foot[0] + '" title="' + esc(foot[2]) + '">' + ic(foot[1]) + '<span>' + esc(foot[2]) + '</span></a>' : '') + userChip(here) + '</nav>';
   }
-  /* the address whose row the navigation marks: the commanders' view of a trainee belongs to the commanders' system, and
-     the in-person system seen by somebody not in its course (its join card, drawn in the campus) to "קורסים פרונטליים" */
+  function inboxBadge() {                        /* an admin: inquiries and accounts that wait (the account note) */
+    var h = hint() || {}, n = h.a ? +h.ib || 0 : 0;
+    return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
+  }
+  /* the address whose row the navigation marks: the commanders' view of a trainee belongs to the commanders' system; in
+     the campus a course, the in-person courses and their system seen by somebody not in its course (its join card) are
+     all reached from "הקורסים שלי" and belong to it */
   function navHere() {
     var h = location.hash || '#/';
     if (h === VIEW_HASH) return SYS_LINKS.staff;
-    if (!SP.sys && /^#\/sys(\/|$)/.test(h)) return '#/in-person';
+    if (!SP.sys && (/^#\/sys(\/|$)/.test(h) || /^#\/course\//.test(h) || h === '#/in-person')) return '#/';
     return h;
   }
   function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : h === m || h.indexOf(m + '/') === 0 ? m.length : 0; }
   function markNav() {
     var nav = document.getElementById('sideNav'); if (!nav) return;
     var h = navHere(), best = null, top = 0;
-    [].forEach.call(nav.querySelectorAll('.nav-i'), function (a) {
+    [].forEach.call(nav.querySelectorAll('.nav-i,.uset'), function (a) {       /* the gear is the row of the settings screen */
       var k = navScore(h, a.getAttribute('href'), a.getAttribute('data-m'));
       if (k > top) { top = k; best = a; }
       a.classList.remove('on'); a.removeAttribute('aria-current');
@@ -477,16 +531,17 @@
   function tabbar(on, pr) {
     var hn = hint() || {}, cmd = SP.sys && hn.s && !hn.t;   /* the course staff: the commanders' system is their daily tool, in place of the practice */
     var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], cmd ? [SYS_LINKS.staff, 'users', 'מפקדים'] : [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
-      : [['#/', 'home', 'הבית'], ['#/course/' + C.id, 'path', 'המסלול'], ['#/practice', 'flame', 'חזרה'], ['../account/index.html', 'user', 'אני']];
+      : [['#/', 'book', 'הקורסים שלי'], ['#/practice', 'flame', 'סטריק'], ['#/me', 'user', 'האזור האישי']].concat(manages() ? [['#/manage', 'key', 'ניהול']] : []);
+    if (!SP.sys && (/^#\/course\//.test(on || '') || on === '#/in-person')) on = '#/';      /* a course is a part of "my courses" */
     return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + t.map(function (x) {
-      var me = x[0] === on, badge = x[1] === 'flame' && pr && pr.k === 'due'
+      var me = x[0] === on, badge = x[1] === 'key' ? inboxBadge() : x[1] === 'flame' && pr && pr.k === 'due'
         ? (SP.sys ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>') : '';
       return '<a class="tab' + (me ? ' on' : '') + '" href="' + x[0] + '"' + (me ? ' aria-current="page"' : '') + '>' + ic(x[1]) + x[2] + badge + '</a>';
     }).join('') + '</nav>';
   }
   function cbar(on, s, pr) {                     /* the top of a screen of the campus: on a wide screen the side bar holds the navigation */
     return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/">' + LOGOS + '<b>קמפוס חלל</b></a>' +
-      '<span class="grow"></span>' + streakPill(s) + avatar() + '</header>';
+      '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
   }
   /* the daily practice, where it waits: the first thing on the home screen (the hook of the streak) */
   function hook(s, pr, where) {
@@ -503,7 +558,7 @@
         : (n ? daysWord(n) + ' ברצף. היום אין שאלות שעומדות להישכח, וחמש שאלות מהשיעורים שומרות עליו.' : 'חמש שאלות מהשיעורים שלמדת מתחילות רצף חדש.');
       return '<section class="hook ' + where + '" aria-label="החזרה היומית"><span class="hook-ic">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
         '<div class="grow"><b>החזרה היומית</b><p>' + esc(lead) + '</p></div>' +
-        '<a class="btn sun" href="#/practice">' + (pr.k === 'due' ? 'לחזרה, ' + minText(pr.min) : 'לחמש שאלות') + '</a></section>';
+        '<a class="btn sun" href="' + (pr.k === 'due' ? '#/practice/go' : '#/practice/more') + '">' + (pr.k === 'due' ? 'לחזרה, ' + minText(pr.min) : 'לחמש שאלות') + '</a></section>';
     }
     return '';
   }
@@ -527,27 +582,47 @@
       '<a class="btn white" href="' + go + '">' + (n.f > 0 ? 'ממשיכים, ' : go.slice(-5) === '/open' ? 'מתחילים בפתיחת הפרק' : 'מתחילים, ') + (go.slice(-5) === '/open' ? '' : minText(n.left)) + '</a></div></section>';
   }
 
-  /* ---------- the campus home ---------- */
+  /* ---------- the campus home: "הקורסים שלי" ----------
+     Hello, the daily practice when it waits, one "continue", then the courses: the ones this learner is in ("הקורסים שלי"),
+     the other courses of the campus once there are some, the request for a new course, and, as an appendix, the systems
+     of the in-person courses. */
+  function courseCard(s, o) {
+    return inCourse(o, function () {
+      var lock = locked(o), first = C.chapters[0] && C.chapters[0].lessons[0], dn = courseDone(s), st = anyStarted(s), nn = st ? nowStep(s) : null, pct = C.chapters.length ? Math.round(100 * dn / C.chapters.length) : 0;
+      var chip = C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, C.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : lock ? 'בהזמנה בלבד' : 'קורס דיגיטלי, לימוד עצמי';
+      var body = ART.digital + '<span class="cc-b"><span class="chip ' + (lock ? 'vio' : 'teal') + '">' + (lock ? ic('lock') : '') + chip + '</span><b>' + esc(C.n || C.name) + '</b>' +
+        '<small>' + (lock ? 'הקורס נפתח למי שאחראי הקורס הזמין אליו.' : st ? dn + ' מתוך ' + C.chapters.length + ' פרקים' + (nn.L ? ' · עכשיו בפרק ' + nn.ch.num : '') : first ? 'עוד לא התחלת. שיעור ראשון: ' + minText(first.min) : 'הפרקים בדרך') + '</small>' +
+        (lock ? '' : '<span class="meter" role="img" aria-label="' + pct + ' אחוז"><i style="width:' + pct + '%"></i></span>') + '</span>';
+      return lock ? '<div class="cc lock" data-course="' + C.id + '">' + body + '</div>' : '<a class="cc" href="#/course/' + C.id + '" data-course="' + C.id + '">' + body + '</a>';
+    });
+  }
+  function mineOf(s, o) { return !locked(o) && (has(cz().e, o.id) || inCourse(o, function () { return anyStarted(s); })); }
+  /* the appendix of "my courses": the systems of the in-person courses. Who is in such a course goes straight into its
+     system; the others get the screen that explains what a system is. [Apollo adaptation] one system so far, Apollo's. */
+  function systems() {
+    var o = COURSES[SYS_COURSE], mine = member();
+    return '<div class="sec-h"><h2>מערכות של קורסים פרונטליים</h2></div>' +
+      '<a class="side-link" href="' + (mine ? '#/sys' : '#/in-person') + '">' + ic('users') + '<span class="grow"><b>' + esc(mine ? 'מערכת ' + o.name : 'קורסים פרונטליים') + '</b><small>' +
+      (mine ? 'המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס' : 'לקורס שמתקיים בכיתה יש מערכת משלו, לחניכי הקורס ולסגל') + '</small></span>' + ic('chev') + '</a>';
+  }
   function campus() {
     var s = state(), n = nowStep(s), pr = practice(s), started = anyStarted(s);
     var line = !started ? 'הקורס הראשון שלך מחכה. שיעור ראשון: ' + minText(C.chapters[0].lessons[0].min) + '.'
       : n.L ? 'להיום: ' + (pr.k === 'due' ? 'חזרה קצרה, ועוד ' : '') + 'שיעור אחד ב' + C.name + ', בערך ' + minText(n.left) + '.' : 'כל השיעורים שעלו עד עכשיו מאחורייך. החזרה שומרת אותם בזיכרון.';
-    var all = digCourses(), cards = all.map(function (o) {        /* a card for every digital course of the campus */
-      return inCourse(o, function () {
-        var first = C.chapters[0] && C.chapters[0].lessons[0], dn = courseDone(s), st = anyStarted(s), nn = st ? nowStep(s) : null, pct = C.chapters.length ? Math.round(100 * dn / C.chapters.length) : 0;
-        return '<a class="cc" href="#/course/' + C.id + '" data-course="' + C.id + '">' + ART.digital + '<span class="cc-b"><span class="chip teal">' + (C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : 'קורס דיגיטלי, לימוד עצמי') + '</span><b>' + esc(C.n || C.name) + '</b>' +
-          '<small>' + (st ? dn + ' מתוך ' + C.chapters.length + ' פרקים' + (nn.L ? ' · עכשיו בפרק ' + nn.ch.num : '') : first ? 'עוד לא התחלת. שיעור ראשון: ' + minText(first.min) : 'הפרקים בדרך') + '</small>' +
-          '<span class="meter" role="img" aria-label="' + pct + ' אחוז"><i style="width:' + pct + '%"></i></span></span></a>';
-      });
-    }).join('') + (all.length < 2 ? '<div class="cc ghost">' + ic('grid') + '<span>קורסים דיגיטליים נוספים יופיעו כאן<br>כשייפתחו</span></div>' : '');
+    var all = shownCourses(), mine = all.filter(function (o) { return mineOf(s, o); }), rest = all.filter(function (o) { return mine.indexOf(o) < 0; });
+    if (!mine.length) { mine = rest; rest = []; }         /* nothing started yet: every open course is waiting for this learner */
+    function cards(list) { return list.map(function (o) { return courseCard(s, o); }).join(''); }
+    var ask = '<a class="cc ghost" href="#/request-course">' + ic('plus') + '<span><b>חסר כאן קורס?</b><small>בקשה לקורס חדש</small></span></a>';
     var wk = week(s), soft = pr.k === 'done' ? 'החזרה של היום הושלמה' : pr.k === 'new' ? 'מתחילה אחרי השיעור הראשון' : wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום שומרים על הרצף';
     APP.innerHTML = cbar('#/', s) +
       '<main class="wrap" id="main"><div class="hello"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p></div>' +
       hook(s, pr, 'top') + hero(s, 'campus') +
       (hook(s, pr, 'top') ? '' : '<a class="tile wide" href="#/practice"><span class="tile-n" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'flame') + '</span><span class="grow"><b>החזרה היומית</b><small>' + esc(soft) + '</small></span>' +
         '<span class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</span></a>') +
-      '<div class="sec-h"><h2>הקורסים שלי</h2></div><div class="courses">' + cards + '</div>' +
-      '<a class="side-link" href="#/in-person">' + ic('users') + '<span class="grow"><b>קורסים פרונטליים</b><small>' + (member() ? 'המערכת של הקורס שלך, עם לוח הזמנים והנוכחות' : 'לקורס שמתקיים בכיתה יש מערכת משלו') + '</small></span>' + ic('chev') + '</a>' +
+      '<div class="sec-h"><h2>הקורסים שלי</h2></div><div class="courses" id="myCourses">' + cards(mine) + (rest.length ? '' : ask) + '</div>' +
+      (rest.length ? '<div class="sec-h"><h2>עוד קורסים בקמפוס</h2></div><div class="courses" id="moreCourses">' + cards(rest) + ask + '</div>' : '') +
+      systems() +
+      '<a class="side-link only-m" href="#/contact">' + ic('mail') + '<span class="grow"><b>יצירת קשר</b><small>שאלה, תקלה או רעיון לצוות הקמפוס</small></span>' + ic('chev') + '</a>' +
       '</main>' + tabbar('#/', pr);
   }
 
@@ -556,12 +631,12 @@
     var s = state(), pr = practice(s), h = hint() || {};
     var mine = !!(h.t || h.s || h.a);
     APP.innerHTML = cbar('', s) + '<main class="wrap narrow" id="main">' +
-      '<a class="back" href="#/">' + ic('chev', 'flip') + 'לקמפוס</a>' +
+      '<a class="back" href="#/">' + ic('chev', 'flip') + 'לקורסים שלי</a>' +
       '<div class="hello"><h1>קורסים פרונטליים</h1><p>קורס שמתקיים בכיתה מקבל מערכת משלו: לוח הזמנים של הקורס, נוכחות, תרגול יומי של הקורס וחומרי הלימוד. כל מערכת נבנית יחד עם היחידה, ופתוחה לחניכי הקורס ולסגל.</p></div>' +
       '<a class="cc row-cc" href="#/sys">' + ART.system + '<span class="cc-b"><span class="chip pri">' + (mine ? 'הקורס שלך' : 'לחניכי הקורס ולסגל') + '</span><b>אפולו: לוויינות וחלל</b>' +
       '<small>מחזור י״ח. לוח הזמנים, נוכחות, תרגול יומי וחומרי הקורס המלאים.</small><span class="btn pri sm">' + (mine ? 'למערכת הקורס' : 'כניסה למערכת') + '</span></span></a>' +
-      '<div class="card soon-card"><div class="row"><span class="mini-ic" style="background:var(--vios);color:var(--vioi)">' + ic('bulb') + '</span><div class="grow"><b>יש לכם קורס פרונטלי?</b><small>בקרוב אפשר יהיה לבקש מכאן מערכת לקורס: מה הקורס צריך, ומי ילמד בו.</small></div><span class="chip vio">בקרוב</span></div></div>' +
-      '</main>' + tabbar('', pr);
+      '<a class="card soon-card" href="#/request-course"><span class="row"><span class="mini-ic" style="background:var(--vios);color:var(--vioi)">' + ic('bulb') + '</span><span class="grow"><b>יש לכם קורס פרונטלי?</b><small>אפשר לבקש מכאן מערכת לקורס: מה הקורס צריך, ומי ילמד בו.</small></span><span class="chip vio">לבקשה</span></span></a>' +
+      '</main>' + tabbar('#/', pr);
   }
 
   /* ---------- the course home ---------- */
@@ -1414,20 +1489,68 @@
     CARDS.catch(function () { CARDS = null; });
     return CARDS;
   }
-  function practiceScreen(more) {                 /* more: five questions of what was learnt, also when nothing waits */
-    var s = state(), pr = practice(s), close = '#/';
-    if (more && pr.k !== 'new' && pr.k !== 'due') pr = { k: 'free' };
-    if (pr.k === 'new') {          /* nothing to practise yet: a screen of the campus (with its navigation), not the player */
-      var n0 = nowStep(s);
-      dropLeave();
-      APP.innerHTML = cbar('#/practice', s) + '<main class="wrap narrow" id="main"><div class="done-s"><span class="done-ic sun">' + ic('flame') + '</span><h1>החזרה היומית מתחילה אחרי השיעור הראשון</h1>' +
-        '<p>כל שיעור שמסיימים מוסיף לכאן שאלות קצרות. כל יום חוזרים רק על מה שעומד להישכח, כחמש דקות, ויום כזה שומר על הרצף.</p>' +
-        '<div class="done-a">' + (n0.L ? '<a class="btn ok" href="' + lessonHref(n0.ch, n0.L) + '">' + (anyStarted(s) ? 'ממשיכים בשיעור' : 'לשיעור הראשון') + '</a>' : '') + '<a class="link" href="#/">לקמפוס</a></div></div></main>' + tabbar('#/practice', pr);
-      return;
+  /* "סטריק" (#/practice), a screen of the campus: the streak and its week, what waits today, and what the practice holds
+     of each course. One practice for every digital course the learner is in: a lesson that is finished adds its
+     questions, and each comes back on the day it is about to be forgotten (FSRS, above), so the practice follows WHEN
+     the material was learnt. The session itself runs on a focused screen (#/practice/go, #/practice/more). */
+  function byCourse(s) {
+    var now = Date.now(), ids = Object.keys(s.cards || {});
+    return digCourses().map(function (o) {
+      var r = { o: o, n: 0, due: 0, next: 0 };
+      ids.forEach(function (id) { var c = s.cards[id]; if (!c || CH_OF[c.topic] !== o) return; r.n++; if (c.due <= now) r.due++; else if (!r.next || c.due < r.next) r.next = c.due; });
+      return r;
+    }).filter(function (r) { return r.n; });
+  }
+  function dueWord(ms) {
+    var d = Math.round((new Date(dayKey(ms) + 'T12:00').getTime() - new Date(dayKey(Date.now()) + 'T12:00').getTime()) / DAY);
+    return d <= 0 ? 'היום' : d === 1 ? 'מחר' : d === 2 ? 'בעוד יומיים' : 'בעוד ' + d + ' ימים';
+  }
+  function streakScreen() {
+    var s = state(), pr = practice(s), n = streak(s), wk = week(s), n0 = nowStep(s), rows = byCourse(s), total = 0, head, text, act;
+    rows.forEach(function (r) { total += r.n; });
+    if (pr.k === 'new') {
+      head = 'הסטריק מתחיל אחרי השיעור הראשון';
+      text = 'כל שיעור שמסיימים מוסיף לכאן שאלות קצרות. כל יום חוזרים רק על מה שעומד להישכח, כחמש דקות, ויום כזה שומר על הרצף.';
+      act = n0.L ? '<a class="btn ok" href="' + lessonHref(n0.ch, n0.L) + '">' + (anyStarted(s) ? 'ממשיכים בשיעור' : 'לשיעור הראשון') + '</a>' : '';
+    } else if (pr.k === 'due') {
+      head = pr.n === 1 ? 'שאלה אחת מחכה לך היום' : pr.n + ' שאלות מחכות לך היום';
+      text = 'אלה השאלות שעומדות להישכח, מכל הקורסים שלך. ' + (wk.today ? 'היום כבר נספר ברצף, והחזרה שומרת את החומר בזיכרון.' : 'החזרה של היום שומרת על הרצף.');
+      act = '<a class="btn sun" href="#/practice/go">מתחילים, ' + minText(pr.min) + '</a>';
+    } else if (pr.k === 'done') {
+      head = 'החזרה של היום הושלמה';
+      text = 'השאלות הבאות יחזרו ביום שבו הן עומדות להישכח.';
+      act = '<a class="btn ghost" href="#/practice/more">עוד חמש שאלות</a>';
+    } else {
+      head = 'אין היום שאלות שעומדות להישכח';
+      text = wk.today ? 'היום כבר נספר ברצף. מי שרוצה, חמש שאלות מהשיעורים שנלמדו.' : 'חמש שאלות מהשיעורים שלמדת שומרות על הרצף גם היום.';
+      act = '<a class="btn ' + (wk.today ? 'ghost' : 'sun') + '" href="#/practice/more">' + (wk.today ? 'עוד חמש שאלות' : 'לחמש שאלות') + '</a>';
     }
+    var soft = wk.today ? 'היום כבר נספר' : n ? 'שיעור או חזרה היום שומרים עליו' : 'יום עם שיעור או חזרה מתחיל רצף';
+    APP.innerHTML = cbar('#/practice', s, pr) + '<main class="wrap narrow stk" id="main">' +
+      '<div class="hello"><h1>סטריק</h1><p>חזרה יומית קצרה על מה שלמדת בכל הקורסים שלך, בדיוק כשהחומר עומד להישכח.</p></div>' +
+      '<section class="card stk-c" aria-label="הרצף שלי"><div class="stk-top"><span class="done-ic sun big-flame">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
+        '<div class="grow"><b class="stk-n">' + (n ? daysWord(n) + ' ברצף' : 'עוד אין רצף') + '</b><small>' + esc(soft) + '</small></div></div>' +
+        '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
+        '<div class="stk-now" data-k="' + pr.k + '"><h2>' + esc(head) + '</h2><p>' + esc(text) + '</p>' + (act ? '<div class="done-a">' + act + '</div>' : '') + '</div></section>' +
+      (rows.length ? '<section class="card" aria-label="החזרה לפי קורס"><div class="card-h"><h2>מה מחכה בכל קורס</h2><small class="num">' + total + ' שאלות בחזרה</small></div>' +
+        rows.map(function (r, i) {
+          return '<a class="mini' + (i ? '' : ' first') + '" href="#/course/' + r.o.id + '" data-stk="' + r.o.id + '"><span class="mini-ic" style="background:var(--pris);color:var(--prii)">' + ic('book') + '</span>' +
+            '<span class="grow"><b>' + esc(r.o.n || r.o.name) + '</b><small class="num">' + r.n + ' שאלות מהשיעורים שסיימת' + (r.due ? ' · ' + r.due + ' מחכות היום' : '') + '</small></span>' +
+            (r.due ? '<span class="chip sun">היום</span>' : r.next ? '<span class="chip">הבאה ' + dueWord(r.next) + '</span>' : '') + '</a>';
+        }).join('') + '</section>' : '') +
+      '<details class="card how"><summary>איך הסטריק עובד</summary><ul>' +
+        '<li>כל שיעור שמסיימים מוסיף כמה שאלות קצרות לחזרה, מכל קורס שלומדים.</li>' +
+        '<li>שאלה חוזרת ביום שבו היא עומדת להישכח: תשובה נכונה מרחיקה את החזרה הבאה, וטעות מקרבת אותה.</li>' +
+        '<li>יום עם שיעור או עם חזרה נספר ברצף. כחמש דקות ביום מספיקות.</li></ul></details>' +
+      '</main>' + tabbar('#/practice', pr);
+  }
+  function practiceScreen(more) {                 /* more: five questions of what was learnt, also when nothing waits */
+    var s = state(), pr = practice(s), close = PREV === '#/practice' ? '#/practice' : '#/';
+    if (more && pr.k !== 'new' && pr.k !== 'due') pr = { k: 'free' };
+    if (pr.k === 'new' || (!more && pr.k !== 'due')) { location.replace('#/practice'); return; }   /* no session now: the streak screen says why */
     shell(close, 'החזרה היומית', '<p class="mut">טוען את השאלות…</p>');
     cards().then(function (all) {
-      if (!/^#\/practice/.test(location.hash)) return;
+      if (!/^#\/practice\//.test(location.hash)) return;
       var st = state(), now = Date.now(), ids;
       var known = Object.keys(st.cards).filter(function (id) { return all[id]; });
       if (pr.k === 'due') ids = known.filter(function (id) { return st.cards[id].due <= now; }).sort(function (a, b) { return st.cards[a].due - st.cards[b].due; }).slice(0, REVIEW_CAP);
@@ -1448,12 +1571,12 @@
   }
   function practiceDone(right, of, nothing, kind) {
     var s = state(), n = streak(s), wk = week(s), nw = nowStep(s), doneToday = practice(s).k === 'done';
-    shell('#/', 'החזרה היומית', '<div class="done-s"><span class="done-ic sun big-flame">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
+    shell(PREV === '#/practice' ? '#/practice' : '#/', 'החזרה היומית', '<div class="done-s"><span class="done-ic sun big-flame">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
       '<h1>' + (nothing ? (doneToday ? 'החזרה של היום הושלמה' : 'אין היום שאלות לחזרה') : kind === 'free' ? 'עוד חמש שאלות מאחורייך' : wk.today ? 'הרצף נשמר: ' + daysWord(n) : 'החזרה הושלמה') + '</h1>' +
       (of ? '<p class="score num">' + right + ' מתוך ' + of + '</p><p>' + (right === of ? 'כל השאלות ישבו. הן יחזרו בעוד כמה ימים.' : 'מה שלא ישב יחזור כבר מחר, ומה שישב יחזור בעוד כמה ימים.') + '</p>' : '<p>השאלות הבאות יחזרו ביום שבו הן עומדות להישכח.</p>') +
       '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
       '<div class="done-a">' + (nw.L ? '<a class="btn ok" href="' + lessonHref(nw.ch, nw.L) + '">ממשיכים בשיעור, ' + minText(nw.left) + '</a>' : '') +
-      (Object.keys(s.cards).length ? '<a class="btn ghost" href="#/practice/more" data-more>עוד חמש שאלות</a>' : '') + '<a class="link" href="#/">לקמפוס</a></div></div>');
+      (Object.keys(s.cards).length ? '<a class="btn ghost" href="#/practice/more" data-more>עוד חמש שאלות</a>' : '') + '<a class="link" href="#/practice">לסטריק</a></div></div>');
     var mo = document.querySelector('[data-more]');
     if (mo && location.hash === '#/practice/more') mo.addEventListener('click', function (e) { e.preventDefault(); route(true); });
   }
@@ -1481,7 +1604,7 @@
   }
   function sbar(on, s, pr) {                     /* the same for a screen of the in-person system */
     return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + LOGOS + '<b>אפולו</b></a>' +
-      '<span class="grow"></span>' + streakPill(s) + avatar() + '</header>';
+      '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
   }
   /* the schedule: now (and what follows it today), else the next session */
   function calTile(b) {
@@ -3012,9 +3135,8 @@
       var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
     }
-    var kv = [['שם מלא', esc(p.full_name || name)], ['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
+    var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
     ((m.forms && m.forms.profile) || []).forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
-    kv.push(['חשבון Google', mail]);
     var rows = [];
     (m.enrollments || []).forEach(function (e) {
       var s = ENR[e.status] || [e.status, ''], role = e.requested_role || 'trainee';
@@ -3658,6 +3780,346 @@
     });
   }
 
+  /* ---------- the campus account, as these screens read it [core] ----------
+     campus.me() through campus-auth.js: the profile, the forms kept in the database, the roles. Read once and kept; the
+     screens paint what they hold and ask again only when something was saved. */
+  var MY = { st: 'load', me: null, p: null, edit: false };
+  function acct(force) {
+    var A = window.CampusAuth;
+    if (!A || !A.me || (A.wanted && !A.wanted())) { MY.st = 'out'; MY.me = null; return Promise.resolve(null); }
+    if (MY.p && !force) return MY.p;
+    MY.p = A.me(force).then(function (m) { MY.st = m ? 'ok' : 'out'; MY.me = m || null; return MY.me; }, function () { MY.st = 'err'; return null; });
+    MY.p.then(function () { MY.p = null; });
+    return MY.p;
+  }
+  function rpc(fn, args) {
+    var A = window.CampusAuth;
+    if (!A || !A.rpc) { var e = new Error('no account'); e.text = 'אין חיבור לחשבון כרגע. כדאי לנסות שוב בעוד רגע.'; return Promise.reject(e); }
+    return A.rpc(fn, args);
+  }
+  function errText(e) { var A = window.CampusAuth; return (e && e.text) || (A && A.explain ? A.explain(e) : 'משהו לא עבד. כדאי לנסות שוב בעוד רגע.'); }
+  function dateOf(at) { var t = Date.parse(at); return isFinite(t) ? fmtT(t, { day: 'numeric', month: 'numeric', year: 'numeric' }) : ''; }
+
+  /* ---------- forms: the fields of a questionnaire kept in the database, in the shape of the registration form ----------
+     [{key, label, type: text | textarea | number | select, required, options, max, min, help}] (campus_private.check_form).
+     fField draws one, fRead returns the answers or marks what is missing, fFail shows the server's answer by its field. */
+  function fField(d, v, pre) {
+    var id = pre + d.key, a = ' id="' + esc(id) + '" name="' + esc(d.key) + '"' + (d.required ? ' aria-required="true"' : '') + (d.help ? ' aria-describedby="' + esc(id) + 'h"' : '');
+    var inp = d.type === 'select'
+      ? '<select class="in"' + a + '><option value="">בחירה…</option>' + (d.options || []).map(function (o) { return '<option' + (String(v) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'
+      : d.type === 'textarea' ? '<textarea class="in" rows="4" maxlength="' + (+d.max || 1000) + '"' + a + '>' + esc(v == null ? '' : v) + '</textarea>'
+      : '<input class="in" type="' + (d.type === 'number' ? 'number' : d.input || 'text') + '"' + (d.type === 'number' ? ' inputmode="numeric"' : ' maxlength="' + (+d.max || 120) + '"') +
+        (d.dir ? ' dir="' + esc(d.dir) + '"' : '') + (d.autocomplete ? ' autocomplete="' + esc(d.autocomplete) + '"' : '') + (d.placeholder ? ' placeholder="' + esc(d.placeholder) + '"' : '') + ' value="' + esc(v == null ? '' : v) + '"' + a + '>';
+    return '<div class="f-row" data-f="' + esc(d.key) + '"><label for="' + esc(id) + '">' + esc(d.label) + (d.required ? '<span class="req" aria-hidden="true"> *</span>' : '') + '</label>' + inp +
+      (d.help ? '<small class="f-help" id="' + esc(id) + 'h">' + esc(d.help) + '</small>' : '') + '<small class="f-err" role="alert" hidden></small></div>';
+  }
+  function fMark(form, key, msg) {
+    var row = null; [].forEach.call(form.querySelectorAll('.f-row'), function (r) { if (r.getAttribute('data-f') === key) row = r; });
+    if (!row) return false;
+    var er = row.querySelector('.f-err'), inp = row.querySelector('.in');
+    er.hidden = !msg; er.textContent = msg || '';
+    if (inp) { if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }
+    return true;
+  }
+  function fRead(form, defs) {
+    var out = {}, bad = null;
+    (defs || []).forEach(function (d) {
+      var inp = form.elements[d.key], v = inp ? String(inp.value || '').trim() : '';
+      fMark(form, d.key, '');
+      if (!v) { if (d.required) { fMark(form, d.key, 'שדה חובה'); bad = bad || inp; } return; }
+      if (d.type === 'number') {
+        var n = +v;
+        if (!isFinite(n) || n !== Math.floor(n) || (d.min != null && n < d.min) || (d.max != null && n > d.max)) { fMark(form, d.key, 'מספר שלם' + (d.min != null && d.max != null ? ' בין ' + d.min + ' ל-' + d.max : '')); bad = bad || inp; return; }
+        out[d.key] = n;
+      } else out[d.key] = v;
+    });
+    if (bad) { try { bad.focus(); } catch (e) {} return null; }
+    return out;
+  }
+  function fFail(form, e, say) {                 /* the server's answer: beside its field when it names one, else in the form's line */
+    var A = window.CampusAuth, k = A && A.fieldOf ? A.fieldOf(e) : '', msg = errText(e);
+    if (k && fMark(form, k, msg)) { var inp = form.elements[k]; try { inp.focus(); } catch (x) {} return; }
+    fSay(form, msg, 'bad');
+  }
+  function fSay(form, msg, tone) { var n = form.querySelector('.f-msg'); if (n) { n.hidden = !msg; n.textContent = msg || ''; n.className = 'f-msg' + (tone ? ' ' + tone : ''); } }
+  function fBusy(form, on) { [].forEach.call(form.querySelectorAll('button'), function (b) { b.disabled = !!on; }); }
+
+  /* ---------- the personal area of the campus (#/me) [core] ----------
+     Everything about the learner in one place (the user, 2026-12-20): the progress in every course, and the personal
+     details with their editing. The progress is read from the campus record of this browser; the details from the
+     account, and saved to it (campus.register, as on the account page). */
+  function myStats(s) {
+    var L = 0, of = 0, X = 0, cards = 0;
+    digCourses().forEach(function (o) { o.chapters.forEach(function (ch) { var p = progress(s, ch); L += p.done; of += p.of; if (p.passed) X++; }); });
+    Object.keys(s.cards || {}).forEach(function (id) { if (s.cards[id] && CH_OF[s.cards[id].topic]) cards++; });
+    return { lessons: L, of: of, exams: X, cards: cards };
+  }
+  function myCourse(s, o) {
+    return inCourse(o, function () {
+      var done = 0, of = 0, st = anyStarted(s), nn = nowStep(s), dn = courseDone(s);
+      var rows = C.chapters.map(function (ch) {
+        var p = progress(s, ch), t = (s.topics[ch.id] || {}).test, res = t && t.of ? Math.round(100 * t.score / t.of) : t && t.pct != null ? t.pct : null;
+        done += p.done; of += p.of;
+        return '<li class="my-ch' + (p.passed ? ' ok' : p.started ? ' now' : '') + '"><span class="my-n num">' + (p.passed ? ic('check') : esc(ch.num)) + '</span>' +
+          '<span class="grow"><b>' + esc(ch.short || ch.name || '') + '</b><small class="num">' + p.done + ' מתוך ' + p.of + ' שיעורים' + (res != null ? ' · תוצאה במבחן התרגול: ' + res : '') + '</small></span>' +
+          (p.passed ? '<span class="chip ok">הושלם</span>' : p.started ? '<span class="chip sun">בלמידה</span>' : '') + '</li>';
+      }).join('');
+      var pct = of ? Math.round(100 * done / of) : 0, go = nn.L ? lessonHref(nn.ch, nn.L) : '#/course/' + C.id;
+      return '<section class="card my-c" data-my="' + C.id + '"><div class="my-h"><span class="grow"><b>' + esc(C.n || C.name) + '</b>' +
+        '<small class="num">' + (st ? done + ' מתוך ' + of + ' שיעורים · ' + dn + ' מתוך ' + C.chapters.length + ' פרקים הושלמו' : 'עוד לא התחלת') + '</small></span>' +
+        '<a class="btn ' + (st ? 'pri' : 'ghost') + ' sm" href="' + (st ? go : '#/course/' + C.id) + '">' + (st ? (nn.L ? 'ממשיכים' : 'למפת הקורס') : 'לקורס') + '</a></div>' +
+        '<span class="meter" role="img" aria-label="' + pct + ' אחוז מהשיעורים"><i style="width:' + pct + '%"></i></span>' +
+        (st ? '<details class="my-d"' + (digCourses().length === 1 ? ' open' : '') + '><summary>פרק אחרי פרק</summary><ul class="my-l">' + rows + '</ul>' +
+          '<p class="practice-note">' + PRACTICE_NOTE + '</p></details>' : '') + '</section>';
+    });
+  }
+  function myRoles(m) {
+    var rows = [], z = (m && m.campus) || {};
+    if (m.is_admin) rows.push(['קמפוס חלל', 'מנהל/ת מערכת', 'sun']);
+    (z.owner_of || []).forEach(function (id) { var o = COURSES[id]; rows.push([o ? o.n || o.name : id, 'אחראי/ת קורס', 'pri']); });
+    (m.staff || []).forEach(function (r) { rows.push(['קורס פרונטלי · ' + r.cohort, STAFF_W[r.role] || r.role, 'sun']); });
+    (m.enrollments || []).forEach(function (e) {
+      var st = ENR[e.status] || [e.status, ''];
+      if (e.status === 'staff' && (m.staff || []).some(function (r) { return r.cohort_id === e.cohort_id; })) return;
+      rows.push(['קורס פרונטלי · ' + e.cohort, st[0], st[1]]);
+    });
+    return rows.length ? '<div class="me-in"><small>התפקידים שלי</small><ul>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><span class="chip ' + r[2] + '">' + esc(r[1]) + '</span></li>'; }).join('') + '</ul></div>' : '';
+  }
+  var MY_BASE = [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
+    { key: 'phone', label: 'טלפון נייד', required: true, max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
+  function myAcct() {
+    var m = MY.me, p = (m && m.profile) || {}, name = String(p.full_name || p.display_name || '').trim() || (hint() || {}).n || '', page = '../account/index.html';
+    var out = '<button class="btn ghost sm" type="button" data-my="out">יציאה מהחשבון</button>';
+    if (MY.st === 'load') return '<p class="rv-dim">טוען את הפרטים מהחשבון…</p>';
+    if (MY.st === 'err') return '<p><b>הפרטים לא נטענו</b></p><p class="rv-dim">לא הצלחנו להגיע לחשבון כרגע. ההתקדמות נשמרת כרגיל.</p><div class="me-acts"><button class="btn ghost sm" type="button" data-my="again">לנסות שוב</button></div>';
+    if (MY.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">הפרטים האישיים נשמרים בחשבון. נכנסים עם Google.</p><div class="me-acts"><a class="btn pri sm" href="' + page + '">כניסה</a></div>';
+    var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
+    if (!p.registered_at || p.status !== 'active') {
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
+    }
+    var org = (m.forms && m.forms.profile) || [];
+    if (MY.edit) {
+      return '<form class="cf" id="myForm" novalidate data-hold>' + MY_BASE.map(function (d) { return fField(d, p[d.key], 'my-'); }).join('') +
+        org.map(function (d) { return fField(d, (p.org || {})[d.key], 'my-o-'); }).join('') +
+        '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">לשמור</button><button class="btn ghost sm" type="button" data-my="cancel">ביטול</button></div></form>';
+    }
+    var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
+    org.forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
+    return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
+      '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' + myRoles(m) +
+      '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + out + '</div>' +
+      '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס רואה רק את השם והמייל של מי שרשום לקורס שלו.</p>';
+  }
+  function paintMy(note) {
+    var n = document.getElementById('myAcct'); if (!n) return;
+    n.innerHTML = myAcct();
+    if (note) { var d = document.createElement('p'); d.className = 'f-msg ok'; d.setAttribute('role', 'status'); d.textContent = note; n.insertBefore(d, n.firstChild); }
+    var f = document.getElementById('myForm'); if (!f) return;
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var m = MY.me, org = (m.forms && m.forms.profile) || [], b = fRead(f, MY_BASE), o = fRead(f, org);
+      if (!b || !o) return;
+      fBusy(f, true); fSay(f, 'שומר…');
+      rpc('register', { p_full_name: b.full_name, p_phone: b.phone, p_org: o, p_accept: false }).then(function (nm) {
+        nm.email = m.email; MY.me = nm; MY.edit = false; paintMy('הפרטים עודכנו.');
+        var A = window.CampusAuth; if (A && A.me) A.me(true).catch(function () {});          /* the name in the navigation follows */
+      }, function (e) {
+        fBusy(f, false); fSay(f, '');
+        if (/invalid phone/.test(e.message)) fMark(f, 'phone', errText(e)); else if (/invalid name/.test(e.message)) fMark(f, 'full_name', errText(e)); else fFail(f, e);
+      });
+    });
+    var first = f.querySelector('.in'); if (first) try { first.focus(); } catch (e) {}
+  }
+  function myScreen() {
+    var s = state(), pr = practice(s), st = myStats(s), n = streak(s), wk = week(s), h = hint() || {}, all = digCourses();
+    var mine = all.filter(function (o) { return mineOf(s, o); }), rest = all.filter(function (o) { return mine.indexOf(o) < 0; });
+    function stat(tone, icn, big, label, sm) { return '<div class="me-st ' + tone + '">' + ic(icn) + '<b class="num">' + big + '</b><span>' + label + '</span><small>' + sm + '</small></div>'; }
+    MY.edit = false;
+    APP.innerHTML = cbar('#/me', s, pr) + '<main class="wrap me my" id="main">' +
+      '<div class="hello"><h1>האזור האישי</h1><p>' + esc((h.n ? h.n + ', ' : '') + 'ההתקדמות שלך בכל הקורסים, והפרטים שלך.') + '</p></div>' +
+      '<div class="cols"><div class="col-main">' +
+      '<section class="me-stats my-stats" aria-label="הלמידה שלי במספרים">' +
+        stat('fl', 'flame', n, n === 1 ? 'יום ברצף' : 'ימים ברצף', wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום') +
+        stat('pri', 'book', st.lessons, 'שיעורים שסיימת', 'מתוך ' + st.of + ' בקורסים שלך') +
+        stat('teal', 'trophy', st.exams, 'פרקים שהושלמו', 'עם מבחן התרגול שלהם') +
+        stat('sun', 'repeat', st.cards, 'שאלות בחזרה', pr.k === 'due' ? pr.n + ' מחכות היום' : 'חוזרות כשצריך') + '</section>' +
+      '<div class="sec-h"><h2>ההתקדמות שלי בקורסים</h2></div>' +
+      (mine.length ? mine.map(function (o) { return myCourse(s, o); }).join('')
+        : '<section class="card my-none"><b>עוד לא התחלת קורס</b><p class="rv-dim">בוחרים קורס מהרשימה, והשיעור הראשון לוקח כמה דקות.</p><a class="btn pri sm" href="#/">לקורסים שלי</a></section>') +
+      (mine.length && rest.length ? '<a class="side-link" href="#/">' + ic('book') + '<span class="grow"><b>עוד קורסים בקמפוס</b><small>' + rest.length + (rest.length === 1 ? ' קורס שעוד לא התחלת' : ' קורסים שעוד לא התחלת') + '</small></span>' + ic('chev') + '</a>' : '') +
+      '</div><div class="col-side">' +
+      '<section class="card me-card" id="me-week"><div class="card-h"><h2>השבוע שלי</h2></div><div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
+        '<p class="rv-dim">' + esc(wk.say) + '.</p><a class="link" href="#/practice">לסטריק</a></section>' +
+      '<section class="card me-card" id="me-det"><div class="card-h"><h2>הפרטים שלי</h2></div><div id="myAcct">' + myAcct() + '</div></section>' +
+      '<p class="me-foot">ההתקדמות בקורסים הדיגיטליים נשמרת כרגע בדפדפן הזה, ולכן במכשיר אחר היא מתחילה מחדש. הפרטים האישיים נשמרים בחשבון.</p>' +
+      '</div></div></main>' + tabbar('#/me', pr);
+    APP.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-my]'); if (!b || !b.hasAttribute('type')) return;
+      var w = b.getAttribute('data-my');
+      if (w === 'edit') { MY.edit = true; paintMy(); }
+      else if (w === 'cancel') { MY.edit = false; paintMy(); }
+      else if (w === 'again') { MY.st = 'load'; paintMy(); acct(true).then(function () { paintMy(); }); }
+      else if (w === 'out' && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
+    };
+    var at = location.hash;
+    acct(false).then(function () { if (location.hash === at && !MY.edit) paintMy(); });
+  }
+
+  /* ---------- the settings (#/settings, and #/sys/settings in the in-person system) [core] ----------
+     What an account sets for itself, and the ways out: how the screens look, the account, writing to the team, and what
+     is kept about the learner. Opened by the gear attached to the user button. */
+  var PRIVACY = [
+    'פרטי ההרשמה: שם מלא, טלפון, שיוך וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
+    'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
+    'בקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים גם תוצאות של מבחני התרגול, התקדמות ונוכחות.',
+    'ההתקדמות בקורסים הדיגיטליים נשמרת כרגע בדפדפן הזה. ההתקדמות במערכת של קורס פרונטלי נשמרת בחשבון ועוברת בין מכשירים.',
+    'פנייה לצוות ובקשה לקורס חדש: רואים אותן מנהלי הקמפוס.',
+    'אין במערכת מידע מסווג, ואסור להזין כזה.',
+    'למחיקת החשבון והמידע שנשמר עליו כותבים לצוות, דרך "יצירת קשר".'];
+  function setRow(href, icn, title, sm) { return '<a class="rowl" href="' + href + '">' + ic(icn) + '<span class="grow"><b>' + esc(title) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>' + ic('chev') + '</a>'; }
+  function settingsScreen() {
+    var s = state(), pr = practice(s), h = hint() || {}, sys = SP.sys, me = sys ? SYS_LINKS.me : '#/me';
+    APP.innerHTML = (sys ? sbar(setHref(), s, pr) : cbar(setHref(), s, pr)) + '<main class="wrap narrow set" id="main">' +
+      '<div class="hello"><h1>הגדרות</h1><p>התצוגה, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
+      '<section class="card" aria-label="תצוגה"><div class="card-h"><h2>תצוגה</h2></div><div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. הבחירה נשמרת במכשיר הזה.</small></span>' + themeSeg() + '</div></section>' +
+      '<section class="card" aria-label="החשבון"><div class="card-h"><h2>החשבון</h2></div>' +
+        '<div class="me-id"><span class="av big" aria-hidden="true">' + (h.n ? esc(h.n.trim().charAt(0)) : ic('user')) + '</span><span class="grow"><b>' + esc(h.n || 'החשבון שלי') + '</b><small id="setMail">' + esc(roleWord()) + '</small></span></div>' +
+        setRow(me, 'user', 'האזור האישי', 'ההתקדמות שלי, הפרטים שלי ועריכה שלהם') +
+        (sys ? '' : setRow('#/in-person', 'users', 'קורסים פרונטליים', 'בקשת הצטרפות למערכת של קורס שמתקיים בכיתה')) +
+        '<div class="me-acts"><button class="btn ghost sm" type="button" data-set="out">' + ic('out') + 'יציאה מהחשבון</button></div></section>' +
+      '<section class="card" aria-label="פנייה לצוות"><div class="card-h"><h2>פנייה לצוות הקמפוס</h2></div>' +
+        setRow('#/contact', 'mail', 'יצירת קשר', 'שאלה, תקלה באתר, חשבון והרשאות, רעיון לשיפור') +
+        setRow('#/request-course', 'plus', 'בקשה לקורס חדש', 'שאלון קצר על הקורס שרוצים להוסיף לקמפוס') + '</section>' +
+      '<details class="card how"><summary>מה נשמר עליי, ומי רואה את זה</summary><ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' +
+      '</main>' + tabbar(sys ? SYS_LINKS.me : '#/me', pr);
+    APP.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-set="out"]');
+      if (b && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
+    };
+    var at = location.hash;
+    acct(false).then(function (m) { var n = document.getElementById('setMail'); if (n && m && m.email && location.hash === at) n.innerHTML = '<bdi>' + esc(m.email) + '</bdi>' + (roleWord() ? ' · ' + esc(roleWord()) : ''); });
+  }
+
+  /* ---------- writing to the campus team: a message (#/contact), the request for a new course (#/request-course) [core] ----------
+     New courses are built by the campus team, so whoever wants one fills a short questionnaire (which unclassified course,
+     its field, the unit, who learns). Both questionnaires are kept in the database (settings form:contact and
+     form:course_request, edited by an admin with no change of code) and sent with campus.send_inquiry; the answer of the
+     team shows in the list under the form (campus.my_inquiries). */
+  var INQ_ST = { 'new': ['התקבלה', 'sun'], in_work: ['בטיפול', 'pri'], done: ['טופלה', 'ok'] };
+  var INQ_OK = 'הקורס שאני מבקש/ת בלתי מסווג (בלמ״ס), ולא כתבתי כאן מידע מסווג, מספרי יחידות או שמות מבצעיים.';
+  function inqTitle(q) {
+    var d = q.details || {};
+    return q.kind === 'course' ? String(d.title || 'בקשה לקורס חדש') : String(d.topic || 'פנייה') + (d.text ? ': ' + String(d.text).slice(0, 70) + (String(d.text).length > 70 ? '…' : '') : '');
+  }
+  function inqList(list, kind) {
+    var mine = (list || []).filter(function (q) { return q.kind === kind; });
+    if (!mine.length) return '';
+    return '<section class="card" aria-label="הפניות שלי"><div class="card-h"><h2>' + (kind === 'course' ? 'הבקשות שלי' : 'הפניות שלי') + '</h2></div><ul class="inq-l">' + mine.map(function (q) {
+      var st = INQ_ST[q.status] || [q.status, ''];
+      return '<li data-inq="' + (+q.id || 0) + '"><div class="row"><b class="grow">' + esc(inqTitle(q)) + '</b><span class="chip ' + st[1] + '">' + esc(st[0]) + '</span></div><small class="num">' + esc('נשלחה ב-' + dateOf(q.created_at)) + '</small>' +
+        (q.reply ? '<p class="inq-r"><b>תשובת הצוות: </b>' + esc(q.reply) + '</p>' : '') + '</li>';
+    }).join('') + '</ul></section>';
+  }
+  function inquiryScreen(kind) {
+    var s = state(), pr = practice(s), at = location.hash, course = kind === 'course';
+    APP.innerHTML = cbar(at, s, pr) + '<main class="wrap narrow inq" id="main">' +
+      '<div class="hello"><h1>' + (course ? 'בקשה לקורס חדש' : 'יצירת קשר') + '</h1><p>' + (course
+        ? 'קורסים חדשים בקמפוס נבנים יחד עם צוות הקמפוס. כמה שאלות קצרות על הקורס, והצוות חוזר אליך עם תשובה כאן.'
+        : 'שאלה, תקלה או רעיון: כותבים כאן לצוות הקמפוס, והתשובה מופיעה בעמוד הזה.') + '</p></div>' +
+      '<div id="inq"><p class="mut">טוען את הטופס…</p></div><div id="inqMine"></div></main>' + tabbar('', pr);
+    var box = document.getElementById('inq'), mineBox = document.getElementById('inqMine');
+    function gone() { return location.hash !== at || !box.isConnected; }
+    function note(title, text, more) { box.innerHTML = '<section class="card inq-n"><b>' + esc(title) + '</b><p class="rv-dim">' + esc(text) + '</p>' + (more || '') + '</section>'; }
+    function list() { return rpc('my_inquiries').then(function (l) { if (!gone()) mineBox.innerHTML = inqList(l, kind); }, function () {}); }
+    function form(m) {
+      var defs = (m.forms && m.forms[course ? 'course_request' : 'contact']) || [], p = m.profile || {};
+      if (!defs.length) return note('הטופס ייפתח בקרוב', 'תיבת הפניות של הקמפוס עוד בהקמה. בינתיים אפשר לפנות לצוות בדרך שבה קיבלת את הקישור לאתר.');
+      if (p.status === 'blocked') return note('החשבון חסום', 'אי אפשר לשלוח פניות מהחשבון הזה.');
+      if (course && (p.status !== 'active' || !p.registered_at)) return note('הבקשה נפתחת אחרי אישור החשבון', 'בקשה לקורס חדש שולחים מחשבון רשום ומאושר. שאלות אפשר לשלוח כבר עכשיו.', '<div class="me-acts"><a class="btn ghost sm" href="#/contact">ליצירת קשר</a></div>');
+      box.innerHTML = '<form class="card cf" id="inqForm" novalidate data-hold>' + defs.map(function (d) { return fField(d, '', 'inq-'); }).join('') +
+        (course ? '<label class="f-check" data-f="_ok"><input type="checkbox" name="_ok"><span>' + esc(INQ_OK) + '</span></label><small class="f-err" role="alert" id="inqOkErr" hidden></small>' : '') +
+        '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri" type="submit">' + (course ? 'לשלוח את הבקשה' : 'לשלוח') + '</button></div>' +
+        '<p class="rv-dim">' + (course ? 'הבקשה מגיעה למנהלי הקמפוס, יחד עם השם והמייל שלך.' : 'הפנייה מגיעה למנהלי הקמפוס, יחד עם השם והמייל שלך.') + '</p></form>';
+      var f = document.getElementById('inqForm');
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var ans = fRead(f, defs), okErr = document.getElementById('inqOkErr'), ok = !course || f.elements._ok.checked;
+        if (okErr) { okErr.hidden = ok; okErr.textContent = ok ? '' : 'כדי לשלוח צריך לסמן את האישור.'; }
+        if (!ans || !ok) { if (ans && !ok) f.elements._ok.focus(); return; }
+        fBusy(f, true); fSay(f, 'שולח…');
+        rpc('send_inquiry', { p_kind: kind, p_answers: ans, p_confirm: !!course }).then(function () {
+          if (gone()) return;
+          box.innerHTML = '<section class="card inq-ok" role="status"><span class="done-ic ok">' + ic('check') + '</span><b>' + (course ? 'הבקשה נשלחה' : 'הפנייה נשלחה') + '</b>' +
+            '<p class="rv-dim">' + (course ? 'צוות הקמפוס יעבור על הבקשה ויחזור אליך. התשובה תופיע כאן, ברשימת הבקשות שלך.' : 'צוות הקמפוס יענה כאן, ברשימת הפניות שלך.') + '</p>' +
+            '<div class="me-acts"><button class="btn ghost sm" type="button" id="inqMore">' + (course ? 'בקשה נוספת' : 'פנייה נוספת') + '</button><a class="btn ghost sm" href="#/">לקורסים שלי</a></div></section>';
+          document.getElementById('inqMore').addEventListener('click', function () { form(m); });
+          list();
+        }, function (e) { if (gone()) return; fBusy(f, false); fSay(f, ''); fFail(f, e); });
+      });
+    }
+    acct(false).then(function (m) {
+      if (gone()) return;
+      if (MY.st === 'err') return note('הטופס לא נטען', 'לא הצלחנו להגיע לחשבון כרגע.', '<div class="me-acts"><a class="btn ghost sm" href="">לנסות שוב</a></div>');
+      if (!m) return note('כדי לכתוב לצוות צריך להיכנס לחשבון', 'הפנייה נשלחת מהחשבון שלך, כדי שנדע למי לענות.', '<div class="me-acts"><a class="btn pri sm" href="../account/index.html">כניסה</a></div>');
+      form(m); list();
+    });
+  }
+
+  /* ---------- the management of the campus (#/manage/…) [core] ----------
+     For an admin: people and permissions, the courses, the inquiries. For who is responsible for a course: the learners
+     of that course. The screens are maslul/manage.js, loaded only for who manages and drawn inside these screens; it routes
+     its own tabs under #/manage (it listens to the address), so while it is open the router leaves it alone. Who may do
+     what is decided by the database (docs/campus-roles.md); the account note only decides whether the row is shown. */
+  var MNG = { root: null, p: null };
+  function mngOpen() { return !!(MNG.root && MNG.root.isConnected); }
+  function mngLoad() {
+    if (window.CampusManage) return Promise.resolve();
+    if (MNG.p) return MNG.p;
+    MNG.p = new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = 'manage.js';
+      sc.onload = function () { if (window.CampusManage) ok(); else no(new Error('manage')); };
+      sc.onerror = function () { sc.remove(); no(new Error('manage')); };
+      document.head.appendChild(sc);
+    });
+    MNG.p.catch(function () { MNG.p = null; });
+    return MNG.p;
+  }
+  /* the management screens handled something: the number beside their row follows, in place (nothing is drawn again),
+     and the account note is read again so the next screen shows the same number */
+  function inboxShow(n) {
+    [].forEach.call(document.querySelectorAll('#sideNav .nav-i[href="#/manage"],.tabbar .tab[href="#/manage"]'), function (a) {
+      var b = a.querySelector('.badge');
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'badge'; a.appendChild(b); }
+      if (b.textContent !== String(n)) { b.textContent = n; b.setAttribute('aria-label', n + ' מחכים לטיפול'); }
+    });
+    var h = hint() || {}, A = window.CampusAuth;
+    if ((+h.ib || 0) !== n && A && A.me) A.me(true).catch(function () {});
+  }
+  function manageScreen() {
+    if (mngOpen()) return;
+    var s = state(), pr = practice(s);
+    if (!manages()) {            /* the address without the role: say so, with the way back (the database would refuse anyway) */
+      APP.innerHTML = cbar('#/manage', s, pr) + '<main class="wrap narrow" id="main"><div class="empty"><span class="done-ic sun">' + ic('key') + '</span><h1>מסכי הניהול פתוחים למנהלי הקמפוס ולאחראי קורס</h1>' +
+        '<p>אם קיבלת תפקיד כזה ועוד לא רואים אותו כאן, יציאה וכניסה מחדש לחשבון מרעננת את ההרשאות.</p><a class="btn pri" href="#/">לקורסים שלי</a></div></main>' + tabbar('', pr);
+      return;
+    }
+    APP.innerHTML = cbar('#/manage', s, pr) + '<main class="wrap mng" id="main"><div id="mng" aria-busy="true"><p class="app-load">טוען את מסכי הניהול…</p></div></main>' + tabbar('#/manage', pr);
+    var el = MNG.root = document.getElementById('mng');
+    mngLoad().then(function () {
+      if (!el.isConnected) return;
+      el.removeAttribute('aria-busy');
+      window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow,
+        courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; } });
+    }, function () {
+      if (!el.isConnected) return;
+      el.removeAttribute('aria-busy');
+      el.innerHTML = '<div class="empty"><h1>מסכי הניהול לא נטענו</h1><p>כדאי לבדוק את החיבור ולנסות שוב.</p><button type="button" class="btn pri" data-mng-retry>לנסות שוב</button></div>';
+      el.querySelector('[data-mng-retry]').addEventListener('click', function () { MNG.root = null; manageScreen(); });
+    });
+  }
+
   /* ---------- the router ---------- */
   function route(force) {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch;
@@ -3669,10 +4131,10 @@
     use(sys ? COURSES[SYS_COURSE] : courseNow(digState()));
     if ((m = /^#\/(?:sys\/)?(?:lesson|exam|media)\/([a-z]{2,3}\d\d)\//.exec(h + '/'))) {
       ch = CH_OF[m[1]];
-      if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch)) { location.replace(sys ? '#/sys/course' : '#/'); return; }   /* a chapter of no course here */
+      if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch) || locked(ch)) { location.replace(sys ? '#/sys/course' : '#/'); return; }   /* a chapter of no course here */
       use(ch);
     } else if ((m = /^#\/course\/([a-z][a-z0-9]*)$/.exec(h))) {
-      if (!seen(COURSES[m[1]])) { location.replace('#/'); return; }
+      if (!seen(COURSES[m[1]]) || locked(COURSES[m[1]])) { location.replace('#/'); return; }
       use(COURSES[m[1]]);
     }
     if (SP !== was || C !== wasC) VIEW = { part: null, chapter: null };
@@ -3693,17 +4155,25 @@
     else if ((m = /^#\/sys\/riki\/(apollo-\d\d)\/(t\d+)$/.exec(h))) rkScreen(m[1], m[2]);
     else if (h === SYS_LINKS.staff || h.indexOf(SYS_LINKS.staff + '/') === 0) staffScreen();
     else if (h === SYS_LINKS.admin || h.indexOf(SYS_LINKS.admin + '/') === 0) adminScreen();
+    else if (h === '#/settings' || h === '#/sys/settings') settingsScreen();
     else if (sys) sysHome();
-    else if (h === '#/practice' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
+    else if (h === '#/practice') streakScreen();
+    else if (h === '#/practice/go' || h === '#/practice/more') practiceScreen(h === '#/practice/more');
+    else if (h === '#/me') myScreen();
+    else if (h === '#/contact') inquiryScreen('contact');
+    else if (h === '#/request-course') inquiryScreen('course');
+    else if (h === '#/manage' || h.indexOf('#/manage/') === 0) manageScreen();
     else if (h === '#/in-person') inPerson();
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
     markNav();
     APP.removeAttribute('aria-busy');
   }
-  var lastHash = null;
-  function go() { var h = location.hash; if (h !== lastHash) { lastHash = h; window.scrollTo(0, 0); } route(); }
-  function quiet() { return !document.body.classList.contains('in-player') && !RK.S && !stfOpen() && !admOpen(); }   /* a lesson, a talk with Riki, the commanders' system or the dashboard in the middle is not drawn again */
+  var lastHash = null, PREV = '';                 /* PREV: the screen before this one (a practice session closes back to it) */
+  function go() { var h = location.hash; if (h !== lastHash) { PREV = lastHash || ''; lastHash = h; window.scrollTo(0, 0); } route(); }
+  /* a lesson, a talk with Riki, the commanders' system, the dashboard or the management of the campus in the middle is not
+     drawn again, and neither is a screen with a form somebody is filling (data-hold) */
+  function quiet() { return !document.body.classList.contains('in-player') && !RK.S && !stfOpen() && !admOpen() && !mngOpen() && !document.querySelector('[data-hold]'); }
   /* The screens hold no course material; data/ does, and the server's door opens it only with a current sign-in. A browser
      that signed in before gets these screens at once, also after the door's cookie ran out (an hour), and the cookie is
      renewed here, in the background, instead of a trip through the account page and back. */
