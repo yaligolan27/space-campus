@@ -23,7 +23,9 @@ jobs:
   site-check:
     name: site-check
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # תקרת זמן נגד ריצה שנתקעה, לא חלק מהבדיקה. ריצה מלאה לוקחת היום 27 עד 30 דקות (20.12.2026), ולכן תקרה של 30
+    # ביטלה ריצה שכל הבדיקות שלה עברו. כשהריצה מתקרבת שוב לתקרה: לקצר את הבדיקות או להריץ חלק מהן במקביל.
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:17
