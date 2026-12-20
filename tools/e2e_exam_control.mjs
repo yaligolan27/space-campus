@@ -139,7 +139,7 @@ ok(await h1(tp, /סיימת לענות|כמעט סיימת/), 'before sending: h
 await shot(tp, '04-before-send');
 await tp.locator('#pfoot [data-act="next"]').click();
 ok(await until(tp, () => /מתוך 20/.test(document.querySelector('.done-s .score')?.innerText || ''), null, 15000), 'the result from the server: right answers out of 20', await text(tp, '#main'));
-ok(/לתרגול בלבד/.test(await text(tp, '.done-s')) && await tp.locator('details.ex-rev li').count() === 20, 'the result says it is practice, and the 20 questions can be gone over with their explanations');
+ok(/אינה ציון רשמי בקורס. הסגל רואה אותה/.test(await text(tp, '.done-s')) && await tp.locator('details.ex-rev li').count() === 20, 'the result says it is not an official grade and that the staff see it, and the 20 questions can be gone over with their explanations');
 await shot(tp, '05-result');
 ok(sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}' and assessment_id = 'apollo-01' and graded_by = 'server' and status = 'submitted'`) === '1', 'one attempt, checked by the server');
 await again(tp, '#/sys/exam/ap01');
