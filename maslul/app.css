@@ -1576,6 +1576,8 @@ a.md-row:hover{border-color:var(--pri)}
 .toc-c.here{background:var(--suns);color:var(--ink)}
 .toc-c.here .toc-n{background:var(--sun);border-color:var(--sun);color:#3D2A00}
 .toc-c.here small{color:var(--ink2)}
+.toc-c.soon,.toc-c.soon:hover{background:none;color:var(--mut);cursor:default}
+.toc-c.soon .toc-n{background:var(--sf2);border-style:dashed;color:var(--mut)}
 /* a chapter still in preparation: grey, not a link, on the course map; it lights up when it is built */
 .st.soon,.vs.soon{cursor:default}
 .st.soon .st-c,.vs.soon .st-c{background:var(--sf2);border:3px dashed var(--line2);box-shadow:none;color:var(--mut)}
@@ -1916,90 +1918,97 @@ a.mng-c:hover{border-color:var(--pri)}
 .sw:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
 
-/* ---------- the sides of the chapter, as in the previous chapter page (the user, 2026-12-20 19:21 IL) ----------
-   The glossary is a card at the right of the reading and the contents a card at its left; on a wide screen both are
-   always there, under the top bar, with no button that opens or closes them. Below 1200px they are drawers. */
+/* ---------- the sides of the chapter (the user, 2026-12-20 19:21 IL, 2026-12-21) ----------
+   Built as the previous chapter page had them (engine/campus.css: .panel, .gl-tools, .gl-entry, .map-tree, #tip), in
+   the colours and the letters of this design. The glossary is a panel at the right of the reading and the contents a
+   panel at its left; on a wide screen both are always there, under the top bar, with no button that opens or closes
+   them. Below 1200px they are drawers. */
 .gl-rows,.gl-row{display:none}
-.gl-top small,.toc-top small{font-size:13px;color:var(--mut)}
-.gl-tools{grid-template-columns:minmax(0,1fr)}
+.gl,.toc{font-size:15px;line-height:1.6}
+.gl-top small{font-size:13px;color:var(--mut)}
+/* the glossary: the search and the kinds at its head, then every word of the chapter as a card */
+.gl-tools{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.gl-search{flex:1 1 100%;min-width:0;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--sf2)}
+.gl-search .ic{display:none}
+.gl-search input{font-size:15px}
 .gl-chips{display:flex;flex-wrap:wrap;gap:6px}
-.gl-chips button{height:32px;padding:0 14px;border-radius:99px;background:var(--sf);border:1.5px solid var(--line2);color:var(--ink2);font-size:13.5px;font-weight:700}
+.gl-chips button{height:26px;padding:0 12px;border-radius:99px;background:none;border:1px solid var(--line2);color:var(--ink2);font-size:13px;font-weight:600}
 .gl-chips button:hover{border-color:var(--prii);color:var(--prii)}
-.gl-chips button[aria-pressed="true"]{background:var(--pris);border-color:var(--prii);color:var(--prii)}
-.gl-k{margin:10px 2px 0}
-.gl-card{gap:8px;padding:14px;border-radius:16px;background:var(--sf2);border:1px solid var(--line)}
-.gl-card.on{background:var(--sf);border:2px solid var(--prii);box-shadow:0 6px 20px color-mix(in srgb,var(--pri) 14%,transparent)}
-.gl-h{gap:2px 8px}
-.gl-h h3{font-size:16.5px;color:var(--ink)}
-.gl-card.on .gl-h h3{font-size:19px;color:var(--prii)}
-.gl-t{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:start}
-.gl-t:hover{color:var(--prii);text-decoration:underline;text-underline-offset:4px}
-.gl-h bdi{font-size:13px}
-.gl-card p{font-size:14.5px;line-height:1.65;color:var(--ink2)}
-.gl-card.on p{font-size:15px;color:var(--ink)}
-.gl-card .gl-f{background:var(--sf);padding:8px 10px}
-.gl-card.on .gl-f{background:var(--sf2)}
-.gl-card .gl-f math{font-size:1.2em}
-.gl-card .gl-s{list-style:none;padding:0;font-size:13px;color:var(--mut)}
-.gl-l{gap:4px 12px;font-size:13.5px}
-.gl-w{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-weight:700}
-.gl-w .ic{width:14px;height:14px}
-.gl-l a,.gl-l button{padding:2px 0;border:0;background:none;font:inherit;font-weight:600;color:var(--prii);text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--prii) 35%,transparent)}
+.gl-chips button[aria-pressed="true"]{border-color:var(--prii);color:var(--prii);box-shadow:inset 0 0 0 1px var(--prii)}
+.gl-body{position:relative;display:block;padding:10px 14px 16px}
+.gl-card{display:block;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--sf2);border:0;box-shadow:inset 0 0 0 1px var(--line)}
+.gl-card.hit{box-shadow:inset 0 0 0 1.5px var(--prii),0 0 0 3px color-mix(in srgb,var(--prii) 18%,transparent)}
+.gl-h{display:block}
+.gl-he{font-size:16px;font-weight:700;color:var(--ink)}
+.gl-en{font-size:13px;color:var(--mut)}
+.gl-card p{margin:6px 0;font-size:15px;line-height:1.6;color:var(--ink)}
+.gl-card .gl-f{margin:8px 0;padding:0;background:none;font-size:1.1em}
+.gl-card .gl-s{list-style:none;margin:4px 0;padding:0;font-size:13px;line-height:1.6;color:var(--mut)}
+.gl-card .gl-v{margin:8px 0;border-radius:8px}
+.gl-card .gl-v:empty{min-height:200px}
+.gl-l{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:13px}
+.gl-l a,.gl-l button{padding:0;border:0;background:none;font:inherit;font-weight:400;color:var(--prii);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--prii) 40%,transparent)}
 .gl-l a:hover,.gl-l button:hover{text-decoration-color:var(--prii)}
-/* the short explanation over a word in the text */
-.xt-tip{position:fixed;z-index:60;width:min(360px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:var(--sf);border:1.5px solid var(--prii);box-shadow:0 12px 32px rgba(5,8,24,.28);pointer-events:none;display:grid;gap:4px}
+.gl-none{margin:6px 2px;color:var(--mut)}
+/* a marked word: one of another chapter looks the same; the one whose small window is open is lit */
+.x-read .xt.tip{background:var(--pris);text-decoration-style:solid}
+/* the small window of a marked word */
+.xt-tip{position:absolute;z-index:60;width:max-content;max-width:min(320px,calc(100vw - 24px));padding:10px 12px;border-radius:12px;background:var(--sf);box-shadow:inset 0 0 0 1px var(--prii),0 12px 34px rgba(5,8,24,.3);font-size:15px;line-height:1.55;pointer-events:none}
+.xt-tip.pin{pointer-events:auto}
 .xt-tip[hidden]{display:none}
-.xt-tip-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
-.xt-tip-h b{font-size:16px;font-weight:800;color:var(--prii)}
+.xt-tip-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.xt-tip-h b{font-weight:700;color:var(--prii)}
 .xt-tip-h i{font-style:normal;color:var(--mut)}
-.xt-tip-h bdi{font-size:14px;color:var(--ink2)}
-.xt-tip p{font-size:14.5px;line-height:1.6;color:var(--ink)}
-.xt-tip small{font-size:12.5px;color:var(--mut)}
-/* the contents: the topics of the chapter, their sub-topics, and under them the whole course */
-.toc-top{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
-.toc-top .grow{display:flex;flex-direction:column;min-width:0}
-.toc-top b{font-size:16px;font-weight:800;color:var(--prii)}
-.toc-top small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toc-body{padding:2px 12px 16px}
-.toc-o{gap:1px!important}
-.toc-r{display:flex;align-items:center;gap:2px}
-.toc-g{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:10px;color:var(--ink);font-size:14.5px;font-weight:800;line-height:1.35}
-.toc-g span{flex:1;min-width:0}
-.toc-g .ic{width:15px;height:15px;stroke-width:3;color:var(--ok)}
-.toc-g:hover,.toc-tw:hover{background:var(--sf2)}
-.toc-g.on{background:var(--suns)}
-.toc-tw{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--mut)}
-.toc-tw .ic{width:15px;height:15px;transition:transform .15s}
-.toc-tw[aria-expanded="true"] .ic{transform:rotate(-90deg)}
-.toc-s{margin:0 0 6px!important;padding-inline-start:10px!important;gap:0!important}
-.toc-s[hidden]{display:none}
-.toc-i{display:block;min-height:0;padding:6px 12px;border-radius:0 8px 8px 0;border-inline-start:2px solid var(--line2);color:var(--ink2);font-size:14px;font-weight:500;line-height:1.4}
-.toc-i.on{border-inline-start-color:var(--sun);background:none;color:var(--ink);font-weight:800}
-.toc-all{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
-.toc-all summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:10px;list-style:none;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--mut)}
+.xt-tip-h bdi{color:var(--ink2)}
+.xt-tip p{color:var(--ink)}
+.xt-tip small{display:block;margin-top:4px;font-size:12px;color:var(--mut)}
+.xt-tip-a{display:inline-block;margin-top:6px;padding:4px 0;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--prii);text-decoration:underline;text-underline-offset:3px}
+/* the contents: the tree of the chapter */
+.toc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 6px}
+.toc-top h2{margin:0;font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--prii)}
+.toc-x{width:30px;height:30px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:99px;background:none;color:var(--mut);font-size:20px;line-height:1}
+.toc-x:hover{background:var(--sf2);color:var(--ink)}
+.toc-body{padding:0 14px 14px}
+.toc-tree,.toc-tree ul{list-style:none;margin:0;padding:0;display:block}
+.toc-tree ul{padding-inline-start:16px}
+.toc-tree li.closed>ul{display:none}
+.toc-tree .node{display:flex;align-items:flex-start;gap:4px;margin:2px 0}
+.toc-tree .node a{flex:1;min-width:0;padding:2px 8px;border-radius:8px;color:var(--ink2)}
+.toc-tree .lvl-1>.node>a{font-weight:700;color:var(--ink)}
+.toc-tree .node a:hover{background:var(--sf2);color:var(--ink)}
+.toc-tree .node.current>a{background:color-mix(in srgb,var(--sun) 20%,transparent);color:var(--ink);font-weight:600}
+.toc-tree .lvl-1>.node.current>a{font-weight:700}
+.toc-tree .node.done>a::after{content:" ✓";color:var(--ok)}
+.toc-tree .tw{width:20px;flex:none;padding:0;border:0;border-radius:6px;background:none;color:var(--mut);font-size:13px;line-height:1.85;text-align:center}
+.toc-tree button.tw:hover{background:var(--sf2);color:var(--ink)}
+/* under the tree, quietly: the whole course, the materials of the chapter */
+.toc-more{margin-top:14px;padding-top:8px;border-top:1px solid var(--line)}
+.toc-all summary{display:flex;align-items:flex-start;gap:4px;padding:2px 8px;border-radius:8px;list-style:none;cursor:pointer;font-weight:600;color:var(--ink2)}
+.toc-all summary span{flex:1}
+.toc-all summary i{font-style:normal;font-size:13px;line-height:1.85;color:var(--mut)}
+.toc-all[open] summary i{transform:rotate(-90deg)}
 .toc-all summary::-webkit-details-marker{display:none}
 .toc-all summary:hover{background:var(--sf2);color:var(--ink)}
-.toc-all summary .ic{width:14px;height:14px;transition:transform .15s}
-.toc-all[open] summary .ic{transform:rotate(-90deg)}
-.toc-glb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:6px 12px;border-radius:12px;background:var(--sf);border:2px solid var(--line2);color:var(--ink);font-size:14.5px;font-weight:700;text-align:start}
+.toc-more .toc-md{padding:0;border-top:0}
+.toc-more .toc-md .md-box{padding-top:8px}
+.toc-more .toc-md .md-h h3{padding-inline:8px;font-size:13px}
+.toc-glb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:6px 12px;border-radius:12px;background:var(--sf);border:1px solid var(--line2);color:var(--ink);font-size:14.5px;font-weight:700;text-align:start}
 .toc-glb .ic{width:18px;height:18px;color:var(--prii)}
-@media (prefers-reduced-motion:reduce){ .toc-tw .ic,.toc-all summary .ic{transition:none} }
 @media (min-width:1200px){
-  :root{--pw:clamp(256px,22vw,340px)}                /* the width of a card at the side of the chapter */
-  .chap ~ .gl,.chap ~ .toc{top:calc(var(--chap-h,120px) + 14px);bottom:16px;width:var(--pw);z-index:15;border:1px solid var(--line2);border-radius:20px;background:var(--sf);box-shadow:0 10px 30px rgba(5,8,24,.10);overflow:hidden}
+  :root{--pw:clamp(264px,20vw,372px)}                /* the width of a panel at the side of the chapter */
+  .chap ~ .gl,.chap ~ .toc{top:calc(var(--chap-h,120px) + 12px);bottom:16px;width:var(--pw);z-index:15;border:0;border-radius:16px;background:var(--sf);box-shadow:inset 0 0 0 1px var(--line2);overflow:hidden}
   .chap ~ .gl{inset-inline:16px auto}
   .chap ~ .toc{inset-inline:auto 16px}
   .chap ~ .toc.with-fab{bottom:92px}
   .chap ~ .gl .gl-top,.chap ~ .toc [data-toc-x],.chap ~ .toc .toc-glb,.chap-top [data-toc-toggle]{display:none}
-  .chap ~ .gl .gl-tools{padding:14px 14px 12px}
-  .chap ~ .gl .gl-search{background:var(--sf2)}
-  .chap ~ .gl .gl-body{padding:4px 12px 20px}
-  .chap ~ .toc .toc-md{padding-bottom:12px}
   .chap .stage{max-width:none;padding-inline:calc(var(--pw) + 44px)}
   .chap .chap-nav{background:none;border-top:0;padding-inline:calc(var(--pw) + 44px);padding-bottom:28px}
 }
 @media (max-width:1199px){
-  .toc-top{border-bottom:1px solid var(--line)}
+  .toc-top{padding-block:12px 10px;border-bottom:1px solid var(--line)}
+  .toc-top h2{font-size:16px;letter-spacing:0}
+  .toc-body{padding-top:10px}
+  .gl-search input{font-size:16px}
 }
 
 /* the video "למה חמש דקות ביום?" on the daily practice (whyCard / whyHow in app.js) */
