@@ -81,10 +81,15 @@
   function use(c) { if (c) { C = c; DIG.course = '#/course/' + c.id; } return C; }
   function courseNow(s) {                         /* the course the learner is in: of the last chapter, else the first open */
     function here(c) { return seen(c) && !locked(c) && !away(c); }      /* a course learnt in its system is the last choice */
+    function begun(c) { return !!(s && s.topics) && c.chapters.some(function (ch) { var p = progress(s, ch); return p.done || p.started; }); }
     var c = s && s.topic && CH_OF[s.topic];
     if (here(c)) return c;
     c = s && s.course && COURSES[s.course];
-    return here(c) ? c : digCourses().filter(here)[0] || digCourses()[0] || COURSES[SYS_COURSE] || C;
+    if (here(c)) return c;
+    var open = digCourses().filter(here), sys = COURSES[SYS_COURSE];
+    /* ...but it stays this learner's course, and the home leads to its system, until they start another course of the campus */
+    if (away(sys) && seen(sys) && !locked(sys) && !open.some(begun)) return sys;
+    return open[0] || digCourses()[0] || sys || C;
   }
   function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
@@ -743,8 +748,8 @@
     var go = n.L && stageNow(s, ch) === 'open' ? stageHref(ch, 'open') : n.L ? lessonHref(ch, n.L) : '';
     if (!n.L) {
       var all = courseDone(s) === C.chapters.length;
-      return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small><h2>' + (all ? 'סיימת את כל הפרקים' : 'מבחן התרגול של הפרק') + '</h2>' +
-        '<p>' + (all ? (SP.sys ? 'התרגול היומי של הקורס שומר את החומר טרי.' : 'החזרה היומית שומרת את החומר טרי.') : 'כל השיעורים בפרק מאחורייך. מבחן התרגול סוגר אותו, ועוברים מ-70.') + '</p>' +
+      return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small><h2>' + (all ? (C.cat.building && !SP.sys ? 'סיימת את הפרקים שכבר כאן' : 'סיימת את כל הפרקים') : 'מבחן התרגול של הפרק') + '</h2>' +
+        '<p>' + (all ? (SP.sys ? 'התרגול היומי של הקורס שומר את החומר טרי.' : C.cat.building ? 'הקורס בבנייה ופרקים נוספים בדרך. בינתיים החזרה היומית שומרת את החומר טרי.' : 'החזרה היומית שומרת את החומר טרי.') : 'כל השיעורים בפרק מאחורייך. מבחן התרגול סוגר אותו, ועוברים מ-70.') + '</p>' +
         '<a class="btn white" href="' + (all ? SP.practice : SP.exam + ch.id) + '">' + (all ? (SP.sys ? 'לתרגול היומי' : 'לחזרה היומית') : 'למבחן התרגול') + '</a></div></section>';
     }
     return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc(head) + '</small><h2>' + esc(n.L.n) + '</h2>' +
@@ -771,8 +776,8 @@
     }
     return inCourse(o, function () {
       var lock = locked(o), first = C.chapters[0] && C.chapters[0].lessons[0], dn = courseDone(s), st = anyStarted(s), nn = st ? nowStep(s) : null, pct = C.chapters.length ? Math.round(100 * dn / C.chapters.length) : 0;
-      var chip = C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, C.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : lock ? 'בהזמנה בלבד' : 'קורס דיגיטלי, לימוד עצמי';
-      var body = ART.digital + '<span class="cc-b"><span class="chip ' + (lock ? 'vio' : 'teal') + '">' + (lock ? ic('lock') : '') + chip + '</span><b>' + esc(C.n || C.name) + '</b>' +
+      var chip = C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, C.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : lock ? 'בהזמנה בלבד' : C.cat.building ? 'בבנייה, פרקים נוספים בדרך' : 'קורס דיגיטלי, לימוד עצמי';
+      var body = ART.digital + '<span class="cc-b"><span class="chip ' + (lock ? 'vio' : chip.indexOf('בבנייה') === 0 ? 'sun' : 'teal') + '">' + (lock ? ic('lock') : '') + chip + '</span><b>' + esc(C.n || C.name) + '</b>' +
         '<small>' + (lock ? 'הקורס נפתח למי שאחראי הקורס הזמין אליו.' : st ? dn + ' מתוך ' + C.chapters.length + ' פרקים' + (nn.L ? ' · עכשיו בפרק ' + nn.ch.num : '') : first ? 'עוד לא התחלת. שיעור ראשון: ' + minText(first.min) : 'הפרקים בדרך') + '</small>' +
         (lock ? '' : '<span class="meter" role="img" aria-label="' + pct + ' אחוז"><i style="width:' + pct + '%"></i></span>') + '</span>';
       return lock ? '<div class="cc lock" data-course="' + C.id + '">' + body + '</div>' : '<a class="cc" href="#/course/' + C.id + '" data-course="' + C.id + '">' + body + '</a>';
@@ -881,6 +886,7 @@
       '<div class="cols"><div class="col-main">' +
       '<div class="only-d">' + hero(s, 'course') + '</div>' +
       '<div class="only-m">' + hook(s, pr, 'top') + '</div>' +
+      (C.cat.building && !SP.sys ? '<p class="building" data-building><span class="chip sun">בבנייה</span><span>פרקים נוספים בדרך. כל פרק חדש יופיע כאן במפה כשיהיה מוכן.</span></p>' : '') +
       '<div class="parts only-d" role="group" aria-label="חלקי הקורס">' + parts + '</div>' +
       '<section class="card only-d map" aria-label="' + esc('מפת הקורס: ' + P.n) + '"><div class="card-h"><h2>' + esc(P.n.replace(' · ', ': ')) + '</h2><small>לוחצים על פרק ונכנסים אליו</small></div>' + wave + '</section>' +
       '<div class="only-m"><div class="ptabs" role="group" aria-label="חלקי הקורס">' + ptabs + '</div>' +
@@ -4222,8 +4228,8 @@
      details with their editing. The progress is read from the campus record of this browser; the details from the
      account, and saved to it (campus.register, as on the account page). */
   function myStats(s) {
-    var L = 0, of = 0, X = 0, cards = 0;
-    digCourses().forEach(function (o) {
+    var L = 0, of = 0, X = 0, cards = 0, all = digCourses(), mine = all.filter(function (o) { return mineOf(s, o); });
+    (mine.length ? mine : all).forEach(function (o) {      /* "your courses": the ones this screen lists as the learner's; all the open ones while none is started */
       if (away(o) && !inCourse(o, function () { return anyStarted(s); })) return;      /* learnt in its system, and nothing of it in the campus: not counted here */
       o.chapters.forEach(function (ch) { var p = progress(s, ch); L += p.done; of += p.of; if (p.passed) X++; });
     });
@@ -4252,7 +4258,7 @@
         '<small class="num">' + (st ? done + ' מתוך ' + of + ' שיעורים · ' + dn + ' מתוך ' + C.chapters.length + ' פרקים הושלמו' : 'עוד לא התחלת') + '</small></span>' +
         '<a class="btn ' + (st ? 'pri' : 'ghost') + ' sm" href="' + (st ? go : '#/course/' + C.id) + '">' + (st ? (nn.L ? 'ממשיכים' : 'למפת הקורס') : 'לקורס') + '</a></div>' +
         '<span class="meter" role="img" aria-label="' + pct + ' אחוז מהשיעורים"><i style="width:' + pct + '%"></i></span>' +
-        (st ? '<details class="my-d"' + (digCourses().length === 1 ? ' open' : '') + '><summary>פרק אחרי פרק</summary><ul class="my-l">' + rows + '</ul>' +
+        (st ? '<details class="my-d"' + (digCourses().filter(function (x) { return mineOf(s, x); }).length === 1 ? ' open' : '') + '><summary>פרק אחרי פרק</summary><ul class="my-l">' + rows + '</ul>' +
           '<p class="practice-note">' + PRACTICE_NOTE + '</p></details>' : '') + '</section>';
     });
   }
