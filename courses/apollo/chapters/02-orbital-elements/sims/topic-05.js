@@ -315,7 +315,7 @@
       say('<span class="c-a">n</span> של <b>' + n.toFixed(3) + ' הקפות ביממה</b>. הקפה אחת נמשכת 1,440 דקות חלקי n, כלומר <b>' + fmtMin(T) + '</b>. מהחוק השלישי של קפלר מתקבל <span class="c-a">a</span> של <b>' + fmt(a) + ' ק"מ</b>: גובה ממוצע של <b>' + fmt(altOf(a)) + ' ק"מ</b>.' + (near ? ' ' + near.he : ''));
     }
     api.onDraw(draw);
-    api.loop(function (dt) { day = (day + dt / 28) % 1; draw(); });
+    api.loop(function (dt) { day = ((day + dt / 28) % 1 + 1) % 1; draw(); });
   });
 
   /* =====================================================================================
@@ -482,7 +482,7 @@
       seg(ctx, bx + bw * day, by - 4, bx + bw * day, by + bh + 4, C.you, 2);
     }
     api.onDraw(draw);
-    api.loop(function (dt) { day = (day + dt / 24) % 1; draw(); });
+    api.loop(function (dt) { day = ((day + dt / 24) % 1 + 1) % 1; draw(); });
   });
 
   /* A propagator: from where the satellite was at the epoch to where it is now. */

@@ -236,7 +236,7 @@
       K.tag(ctx, on ? 'חלון קשר' : 'אין קשר', cx, 12, on ? C.c : C.d, K.SMALL, 'center', true);
     }
     api.onDraw(draw);
-    api.loop(function (dt) { th = (th + dt * TAU / 10) % TAU; draw(); });
+    api.loop(function (dt) { th = ((th + dt * TAU / 10) % TAU + TAU) % TAU; draw(); });
   });
   /* TT&C and payload data: a thin pipe and a thick pipe. */
   Campus.gloss('g-ttc', function (host, api) {

@@ -275,7 +275,8 @@ try {
     await mdRows(pm, 'ap01').locator('a[data-media="notebook"]').waitFor();   // the rows are drawn again once the uploads are known
     const rows = await mdRows(pm, 'ap01').innerText();
     ok(!/בקרוב/.test(rows) && (await mdRows(pm, 'ap01').locator('a[data-media]').count()) === 3 && /חומרי הפרק/.test(rows), `maslul (${theme}): the opening of chapter 1 has its three outputs, none says "בקרוב"`);
-    ok(/9:19/.test(rows) && /3 נושאים/.test(rows) && /3 שקפים/.test(rows), `maslul (${theme}): the rows tell the length, the topics and the slides`);
+    const tips = (await mdRows(pm, 'ap01').locator('a[data-media]').evaluateAll((as) => as.map((a) => a.title))).join(' | ');
+    ok(/9:19/.test(tips) && /3 נושאים/.test(tips) && /3 שקפים/.test(tips), `maslul (${theme}): the small row tells the length, the topics and the slides in the tips (${tips})`);
     await mdRows(pm, 'ap01').scrollIntoViewIfNeeded();
     await pm.waitForTimeout(400);
     await shot(pm, `maslul-${theme}-01-course`);

@@ -2149,8 +2149,47 @@ window.Campus = (function () {
   }
   function frame(ts) {
     var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
-    if (!paused) { clock += dt; live.forEach(function (r) { if (r.visible) r.loops.forEach(function (fn) { fn(dt, clock); }); }); }
+    if (!paused) clock += dt;
+    live.forEach(function (r) {
+      if (!r.visible) return;
+      if (r.own) { if (!r.hold && (!paused || r.play)) step(r, dt); }   /* a drawing whose time the learner holds (timeHold) */
+      else if (!paused) r.loops.forEach(function (fn) { fn(dt, clock); });
+    });
     requestAnimationFrame(frame);
+  }
+  /* Runs the loops of one drawing d seconds on (or back, d < 0), in steps of at most 0.05 s as the frames do, and never back
+     before its start, so its own time stays at 0 or more. */
+  function step(r, d) {
+    if (d < 0) d = Math.max(d, -r.T);
+    var n = Math.ceil(Math.abs(d) / 0.05), s = n ? d / n : 0;
+    for (var i = 0; i < n; i++) { r.T += s; r.loops.forEach(function (fn) { fn(s, r.T); }); }
+  }
+  /* A drawing of the glossary in a frame of the new screens (?gl=): its time is in the learner's hands (the user, 2026-12-21:
+     "smaller, and interactive like the old version"). A drawing that moves gets a small pause button in a row under it
+     (never on the picture: a label or the 2D/3D switch may stand in its corners), and a sideways drag on it runs its time
+     on or back (to the right: on); once dragged it stays at that moment until play is pressed. A drawing that already turns
+     or scrubs by dragging keeps its own drag and gets the button only, beside its own hint. When the screen asks for less
+     motion the drawing starts still, and play starts it. */
+  function timeHold(fig, api) {
+    var r = api.rec, stage = fig.querySelector('.sim-stage'), c = stage && stage.querySelector('canvas');
+    if (!c || !r.loops.length || r.own) return;
+    r.own = true; r.T = 0; r.hold = paused; r.play = false;
+    var b = el('button', { type: 'button', class: 'tm-pp' });
+    function show() { var on = !r.hold && (!paused || r.play); b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'עצירת ההמחשה' : 'הפעלת ההמחשה'); b.setAttribute('aria-pressed', String(!on)); }
+    b.addEventListener('click', function () { var on = !r.hold && (!paused || r.play); r.hold = on; r.play = !on; show(); });
+    var bar = el('div', { class: 'tm-bar' }, [b]);
+    [].forEach.call(stage.querySelectorAll('.orbit-hint, .scrub-hint'), function (h) { bar.appendChild(h); });
+    stage.classList.add('tm-stage'); stage.appendChild(bar); show();
+    if (/\b(orbit|scrub)-stage\b/.test(stage.className)) return;
+    var x0 = 0;
+    stage.classList.add('scrub-stage', 'scrub-x');
+    bar.appendChild(el('div', { class: 'grab-hint scrub-hint', 'aria-hidden': 'true' }, '↔ גררו להרצת הזמן'));
+    api.drag({ el: c }, {
+      low: true, tap: false,
+      start: function (x) { x0 = x; r.hold = true; show(); stage.classList.add('grab-held', 'scrub-used'); return true; },
+      move: function (x) { step(r, (x - x0) * 0.04); x0 = x; },
+      end: function () { stage.classList.remove('grab-held'); }
+    });
   }
 
   /* ---------- navigation ---------- */
@@ -2775,7 +2814,8 @@ window.Campus = (function () {
   function embed(fig) {
     readColors(); tip = $('#tip');
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
-    watch(fig, mountSim);
+    var gl = document.documentElement.classList.contains('gl');
+    watch(fig, function (f) { var a = mountSim(f); if (a && gl && glossDefs[f.dataset.sim]) timeHold(f, a); });
     requestAnimationFrame(frame);
     fontsThenRedraw();
     return { set: function (s) { var api = mountSim(fig); if (api) { try { api.setState(s); } catch (e) { console.error('bad state for simulation', e); } } } };

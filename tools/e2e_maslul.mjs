@@ -500,7 +500,10 @@ async function quizAll(page, form, how) {
   await op.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
   check('the opening: the chapter, its video, what the chapter opens with', norm(await text(op, '.blog h1')) === ch3.n && (await op.locator('#tvid video source').getAttribute('src')).includes('/opening-') && await op.locator('.blog .x-read .xp').count() >= 2 && await op.getAttribute('.stg-i.on a', 'href') === '#/lesson/' + ch3.id + '/open');
   check('the opening: what you will be able to do; the stages are on the axis only', await op.locator('.plan ul li').count() === (pk3.cans || []).length && !(await op.locator('.stg-list').count()) && new RegExp(ch3.lessons.length + ' נושאים').test(await text(op, '.open-say')) && /לנושא הראשון/.test(await text(op, '.chap-nav .btn.pri')));
-  check('the podcast and the slides of the chapter: one place, at the foot of the contents', await op.locator('.md-box').count() === 1 && await op.locator('#toc .md-box[data-md="' + ch3.id + '"] [data-media="podcast"]').count() === 1 && await op.locator('#toc .md-box [data-media="slides"]').count() === 1);
+  const strip = await op.evaluate(() => { const m = document.querySelector('#toc .toc-foot .md-strip'), r = m && m.getBoundingClientRect(), b = document.querySelector('#toc .toc-body'); return m && { top: r.top, bottom: r.bottom, h: r.height, inBody: b.contains(m), vh: innerHeight }; });
+  check('the podcast, the slides and the notebook of the chapter: one small row at the foot of the contents, in sight without scrolling (the user, 2026-12-21)',
+    await op.locator('.md-strip, .md-box').count() === 1 && await op.locator('#toc .toc-foot .md-strip[data-md="' + ch3.id + '"] [data-media="podcast"]').count() === 1 && await op.locator('#toc .md-strip [data-media="slides"]').count() === 1 &&
+    !!strip && !strip.inBody && strip.top > 0 && strip.bottom <= strip.vh && strip.h < 90, J(strip));
   check('the opening: on to topic 1', await href(op, '.chap-nav .btn.pri') === lessonHash(ch3, ch3.lessons[0]));
   check('an opening seen is kept (the map then goes on at topic 1)', /"ap03":1/.test(await op.evaluate(() => localStorage.getItem('maslul:open') || '')));
   check('the opening: no errors', o.errors.length === 0, o.errors.join(' | '));
@@ -510,7 +513,7 @@ async function quizAll(page, form, how) {
   await sm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
   check('the summary: its video and its reading', (await sm.page.locator('#tvid video source').getAttribute('src')).includes('/summary-') && await sm.page.locator('.blog .x-read .xp').count() >= 2);
   check('the summary: the practice exam waits for the quizzes of the topics, with links to the ones left', await sm.page.locator('.bq .tp.exam.lock').count() === 1 && await sm.page.locator('.bq a.link').count() === ch2.lessons.length - 2);
-  check('the summary: the last stage, no way on at the foot', await sm.page.locator('.md-box').count() === 1 && !(await sm.page.locator('.chap-nav').count()));
+  check('the summary: the last stage, no way on at the foot', await sm.page.locator('.md-strip').count() === 1 && !(await sm.page.locator('.chap-nav').count()));
   await sm.ctx.close();
   const s1 = await open('/maslul/#/lesson/' + ch1.id + '/sum', { store: { 'etz7-state:solo': partway() } });
   await s1.page.waitForSelector('.bq .tp.exam', { timeout: 10000 }).catch(() => {});
@@ -561,6 +564,34 @@ async function quizAll(page, form, how) {
       const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
       const d1 = await simFrame('dark');
       check('glossary: a drawing has no box of its own and takes the colours of the dark theme', !!d1 && d1.c === 'gl gl-dark' && clear(d1.fig) && clear(d1.body) && d1.pad === '0px' && d1.ink === '#F2F5FF' && d1.drawn && clear(await gpg.evaluate(() => getComputedStyle(document.querySelector('#glBody .gl-v')).backgroundColor)), J(d1));
+      /* small, and its time in the learner's hands (the user, 2026-12-21: "smaller, and interactive like the old version") */
+      {
+        const tp = await gpg.context().newPage(), terr = [];
+        tp.on('pageerror', (e) => terr.push(e.message)); tp.on('console', (m) => { if (m.type() === 'error') terr.push(m.text()); });
+        await tp.goto(BASE + '/hub/apollo-sims/01-orbital-mechanics.html?gl=light#g-accel-in');
+        await tp.waitForSelector('#fig .sim-stage canvas', { timeout: 8000 }).catch(() => {});
+        const look = () => tp.evaluate(() => { const c = document.querySelector('#fig canvas'), b = document.querySelector('#fig .tm-pp'), st = document.querySelector('#fig .sim-stage');
+          return { w: Math.round(c.getBoundingClientRect().width), sw: Math.round(st.getBoundingClientRect().width), b: b && b.textContent, lab: b && b.getAttribute('aria-label'), used: st.classList.contains('scrub-used'), hint: !!st.querySelector('.scrub-hint'), px: c.toDataURL() }; });
+        const a0 = await look();
+        check('glossary drawing: small (230 px at most) and still while the screen asks for less motion, with a play button and a hint to drag', a0.w <= 230 && a0.sw <= 230 && a0.b === '▶' && a0.lab === 'הפעלת ההמחשה' && a0.hint && !a0.used, J({ ...a0, px: 0 }));
+        const box = await tp.locator('#fig canvas').boundingBox(), y = box.y + box.height * 0.3, x = box.x + box.width * 0.3;
+        await tp.mouse.move(x, y); await tp.mouse.down(); await tp.mouse.move(x + 70, y, { steps: 6 }); await tp.mouse.up();
+        const a1 = await look();
+        await tp.mouse.move(x + 70, y); await tp.mouse.down(); await tp.mouse.move(x - 120, y, { steps: 8 }); await tp.mouse.up();
+        const a2 = await look();
+        check('glossary drawing: a sideways drag runs its time on, and back no further than its start', a1.px !== a0.px && a1.used && a1.b === '▶' && a2.px === a0.px, J([a1.b, a1.used, a1.px !== a0.px, a2.px === a0.px]));
+        await tp.click('#fig .tm-pp'); await tp.waitForTimeout(400);
+        const a3 = await look();
+        check('glossary drawing: play starts it (also when the screen asks for less motion), and the button says it now stops it', a3.b === '❚❚' && a3.lab === 'עצירת ההמחשה' && a3.px !== a2.px, J([a3.b, a3.lab]));
+        await tp.goto(BASE + '/hub/apollo-sims/01-orbital-mechanics.html?gl=light#g-triad'); await tp.reload();
+        await tp.waitForSelector('#fig .sim-stage canvas', { timeout: 8000 }).catch(() => {});
+        check('glossary drawing that turns by dragging: keeps its own drag, gets the button only', await tp.locator('#fig .tm-pp').count() === 1 && await tp.locator('#fig .scrub-hint').count() === 0 && await tp.locator('#fig .orbit-hint').count() === 1);
+        await tp.goto(BASE + '/hub/apollo-sims/01-orbital-mechanics.html#t1-velocity'); await tp.reload();
+        await tp.waitForSelector('#fig .sim-stage canvas', { timeout: 8000 }).catch(() => {});
+        check('a simulation in the reading (no ?gl=) is left as it was: no button of the glossary', await tp.locator('#fig .tm-pp').count() === 0);
+        check('glossary drawing: no errors', terr.length === 0, terr.join(' | '));
+        await tp.close();
+      }
       await gpg.click('.ptop #themeBtn');
       const d2 = await simFrame('light');
       check('glossary: day and night draws the drawings again, dark lines on the light card', !!d2 && d2.c === 'gl gl-light' && clear(d2.fig) && d2.ink === '#141B3D' && d2.drawn && await gpg.locator('#glBody .gl-v iframe[src*="?gl=dark#"]').count() === 0, J(d2));
