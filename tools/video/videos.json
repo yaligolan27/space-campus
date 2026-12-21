@@ -264,5 +264,19 @@
     "timeline": "tools/video/streak_why",
     "out": "streak-why",
     "poster": {"row": "c4", "frac": 0.95}
+  },
+  "hn02_opening": {
+    "title": "הנדסת חלל · פרק 2 · סרטון פתיחה: הנעה רקטית",
+    "page": "hn02_opening.html",
+    "timeline": "courses/spaceeng/chapters/02-propulsion/videos/opening",
+    "out": "opening",
+    "poster": {"row": "b5", "frac": 0.8}
+  },
+  "hn02_t1": {
+    "title": "הנדסת חלל · פרק 2 · נושא 1 · סרטון סיכום: איך רקטה דוחפת",
+    "page": "hn02_t1.html",
+    "timeline": "courses/spaceeng/chapters/02-propulsion/videos/t1",
+    "out": "t1",
+    "poster": {"row": "d4", "frac": 0.8}
   }
 }

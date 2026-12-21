@@ -23,7 +23,19 @@
   "opening": {
    "title": "סרטון פתיחה: איך רקטה זזה בריק?",
    "minutes": 3,
-   "outline": "התיקון של הניו יורק טיימס מ-1969, אסטרונאוטית שזורקת כדורים, ומה עולה הדרך למסלול. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+   "outline": "התיקון של הניו יורק טיימס מ-1969, אסטרונאוטית שזורקת כדורים, ומה עולה הדרך למסלול.",
+   "src": "videos/opening-he.mp4",
+   "poster": "videos/opening-he-poster.jpg",
+   "script": "courses/spaceeng/chapters/02-propulsion/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/opening-he.mp4",
+     "poster": "videos/opening-he-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סרטון סיכום: איך רקטה דוחפת",
