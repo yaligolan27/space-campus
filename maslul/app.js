@@ -1516,6 +1516,31 @@
     return '<figure class="vid" id="tvid"><video controls preload="metadata" playsinline' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + '><source src="' + esc(v.file) + '" type="video/mp4"></video>' +
       '<figcaption>' + ic('play') + '<span><b>' + esc(label) + '</b>' + esc(v.n + (v.length ? ' · ' + v.length : '')) + '</span></figcaption></figure>';
   }
+  /* ---- the video "למה חמש דקות ביום?" (made with tools/video, streak_why): why the daily practice works ----
+     The first time a learner opens the streak (#/practice) or the in-person daily practice (#/sys/practice) it waits on top
+     of the screen; once played or put aside ("הבנתי") it lives in "how it works". Seen = on this browser
+     (campus:streak:why); one video for both. While it plays the screen holds still (data-hold, see quiet()). */
+  var WHY_V = { file: 'media/streak-why.mp4', poster: 'media/streak-why-poster.jpg', n: 'למה התרגול היומי עובד, ומה אומר המחקר', length: '1:54' };
+  var WHY_KEY = 'campus:streak:why';
+  function whySeen() { return !!ls(WHY_KEY); }
+  function whyVid(lazy) {
+    return vidHtml(WHY_V, 'סרטון קצר').replace('id="tvid"', 'data-why-v').replace('preload="metadata"', lazy ? 'preload="none"' : 'preload="metadata"');
+  }
+  function whyCard() {
+    if (whySeen()) return '';
+    return '<section class="card why" aria-label="למה חמש דקות ביום"><div class="card-h"><h2>למה חמש דקות ביום?</h2></div>' +
+      '<p class="mut">פעם ראשונה כאן? שתי דקות על המחקר שמאחורי התרגול: למה שוכחים, למה שליפה מהזיכרון עובדת, ולמה החזרות מתרחקות.</p>' +
+      whyVid(false) + '<div class="done-a"><button type="button" class="btn ghost sm" data-why="ok">הבנתי, אפשר להסתיר</button></div></section>';
+  }
+  function whyHow() { return whySeen() ? '<div class="why-in">' + whyVid(true) + '</div>' : ''; }
+  function whyWire(again) {                        /* again: draws the screen anew after "הבנתי" (the user's own action) */
+    var v = APP.querySelector('[data-why-v] video'), b = APP.querySelector('[data-why="ok"]');
+    if (v) {
+      v.addEventListener('play', function () { v.closest('figure').setAttribute('data-hold', ''); put(WHY_KEY, Date.now()); });
+      ['pause', 'ended'].forEach(function (ev) { v.addEventListener(ev, function () { v.closest('figure').removeAttribute('data-hold'); }); });
+    }
+    if (b) b.addEventListener('click', function () { put(WHY_KEY, Date.now()); again(); });
+  }
   /* the axis of the stages of a chapter: done, here, ahead; every stage can be opened */
   function axis(s, ch, key) {
     var p = progress(s, ch);
@@ -1894,7 +1919,7 @@
     }
     var soft = wk.today ? 'היום כבר נספר' : n ? 'שיעור או חזרה היום שומרים עליו' : 'יום עם שיעור או חזרה מתחיל רצף';
     APP.innerHTML = cbar('#/practice', s, pr) + '<main class="wrap narrow stk" id="main">' +
-      '<div class="hello"><h1>סטריק</h1><p>חזרה יומית קצרה על מה שלמדת בכל הקורסים שלך, בדיוק כשהחומר עומד להישכח.</p></div>' +
+      '<div class="hello"><h1>סטריק</h1><p>חזרה יומית קצרה על מה שלמדת בכל הקורסים שלך, בדיוק כשהחומר עומד להישכח.</p></div>' + whyCard() +
       '<section class="card stk-c" aria-label="הרצף שלי"><div class="stk-top"><span class="done-ic sun big-flame">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
         '<div class="grow"><b class="stk-n">' + (n ? daysWord(n) + ' ברצף' : 'עוד אין רצף') + '</b><small>' + esc(soft) + '</small></div></div>' +
         '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
@@ -1908,8 +1933,9 @@
       '<details class="card how"><summary>איך הסטריק עובד</summary><ul>' +
         '<li>כל שיעור שמסיימים מוסיף כמה שאלות קצרות לחזרה, מכל קורס שלומדים.</li>' +
         '<li>שאלה חוזרת ביום שבו היא עומדת להישכח: תשובה נכונה מרחיקה את החזרה הבאה, וטעות מקרבת אותה.</li>' +
-        '<li>יום עם שיעור או עם חזרה נספר ברצף. כחמש דקות ביום מספיקות.</li></ul></details>' +
+        '<li>יום עם שיעור או עם חזרה נספר ברצף. כחמש דקות ביום מספיקות.</li></ul>' + whyHow() + '</details>' +
       '</main>' + tabbar('#/practice', pr);
+    whyWire(streakScreen);
   }
   function practiceScreen(more) {                 /* more: five questions of what was learnt, also when nothing waits */
     var s = state(), pr = practice(s), close = PREV === '#/practice' ? '#/practice' : '#/';
@@ -2991,7 +3017,7 @@
       'רעיון שלא נשלף חוזר מחר. שני פספוסים ברצף מורידים אותו תחנה אחת.',
       'יום נספר ברצף אחרי מפגש שלם של כ-' + RV_TARGET + ' שאלות, כחמש דקות. מפגש שנקטע נשמר, ואפשר להמשיך אותו באותו יום.',
       SEEN_NOTE
-    ].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+    ].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + whyHow() + '</details>';
   }
   function rvFail(retry) {
     return '<div class="empty"><h2>התרגול לא נטען</h2><p>השאלות לא הגיעו. כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="' + retry + '">לנסות שוב</a></div>';
@@ -3003,8 +3029,8 @@
       if (location.hash !== at) return;
       var t = sysDay(), st = rvStreak(s), sess = rvBuild(s), infos = RV.I.chapters.map(function (c, ci) { return rvInfo(ci, s); });
       put(SK + 'streak', { n: st.n, best: st.best, day: st.today ? t : t - 1 });     /* the home pages read this */
-      if (!Object.keys(s.atoms).length && !Object.keys(s.days).length) rvShell('<div class="cols"><div class="col-main">' + rvMission(s, st, sess, t) + rvHow(true) + '</div></div>');
-      else rvShell('<div class="cols"><div class="col-main">' + rvMission(s, st, sess, t) + rvStats(s, st, infos) + rvBoard(s, infos, t) + rvHow() + '</div>' +
+      if (!Object.keys(s.atoms).length && !Object.keys(s.days).length) rvShell('<div class="cols"><div class="col-main">' + whyCard() + rvMission(s, st, sess, t) + rvHow(true) + '</div></div>');
+      else rvShell('<div class="cols"><div class="col-main">' + whyCard() + rvMission(s, st, sess, t) + rvStats(s, st, infos) + rvBoard(s, infos, t) + rvHow() + '</div>' +
         '<div class="col-side">' + rvWeeks(s, st, t) + rvForecast(s, t) + rvRecent(s, t) + rvRemind() + '</div></div>');
       var inp = document.getElementById('rvAt'), g = document.getElementById('rvG');
       if (inp) {
@@ -3012,6 +3038,7 @@
         inp.addEventListener('change', function () { if (inp.value) put(SK + 'remindAt', inp.value); g.href = rvGcal(inp.value); });
       }
       APP.onclick = function (e) { var b = e.target.closest && e.target.closest('[data-rv="ics"]'); if (b) rvIcs(inp ? inp.value : ''); };
+      whyWire(practiceSys);
     }).catch(function () { if (location.hash === at) rvShell(rvFail('#/sys/practice')); });
   }
 

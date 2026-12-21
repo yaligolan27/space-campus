@@ -1990,3 +1990,7 @@ a.mng-c:hover{border-color:var(--pri)}
   .toc-top{border-bottom:1px solid var(--line)}
 }
 
+/* the video "למה חמש דקות ביום?" on the daily practice (whyCard / whyHow in app.js) */
+.card.why .vid{margin-top:12px}
+.card.why .done-a{margin-top:12px}
+.why-in{margin-top:14px}
