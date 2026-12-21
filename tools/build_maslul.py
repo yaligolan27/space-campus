@@ -352,6 +352,8 @@ def main():
                         "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover(Path(a.courses), cid, regs.index(reg), out)})
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
             catalog[-1]["building"] = True
+        if str(reg.get("spotify", "")).startswith("https://open.spotify.com/"):   # the course podcast is also on Spotify
+            catalog[-1]["spotify"] = reg["spotify"]
         soon = sum(len(p.get("soon", [])) for p in c["parts"])
         if soon:                         # chapters still in preparation: grey stations on the course map
             catalog[-1]["soon"] = soon
