@@ -552,7 +552,7 @@ async function quizAll(page, form, how) {
     {
       await gpg.waitForSelector('#glBody .gl-v iframe', { timeout: 8000 }).catch(() => {});
       const simFrame = async (th) => { await gpg.waitForFunction((t) => { const f = document.querySelector('#glBody .gl-v iframe'); return f && f.getAttribute('src').includes('.html?gl=' + t + '#'); }, th, { timeout: 8000 }).catch(() => {});
-        /* the new src is set at once, the frame reaches its new address a moment later: wait for it, not one look */
+        /* the src is set first and the frame loads a moment later (the cards are drawn again when they come in sight) */
         let fr = null;
         for (let i = 0; i < 40 && !fr; i++) { fr = gpg.frames().find((f) => f.url().includes('-sims/') && f.url().includes('?gl=' + th + '#')); if (!fr) await gpg.waitForTimeout(200); }
         if (!fr) return null;
