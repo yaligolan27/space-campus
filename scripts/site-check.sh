@@ -55,6 +55,9 @@ fast() {
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
 
+  step "הפיד הציבורי של פודקאסט הקורס (לספוטיפיי): כתובות, פרקים, XML תקין, הפניה לקובץ"
+  node tools/test_podcast_feed.mjs | tail -1
+
   step "שכבת העיצוב החדש (עמוד החשבון): כל כלל שלה חל רק על עמוד בעיצוב החדש, והעמודים הקודמים נשארים כמו שהם"
   python3 tools/maslul_recolor.py --check
 }
