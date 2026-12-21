@@ -4914,10 +4914,33 @@
       return all;
     });
   }
+  /* ---------- a new version of the site (asked 2026-12-21) ----------
+     The app is one page that never loads again by itself, so a tab opened before a deploy kept showing the old code.
+     The build writes its id into <meta name="campus-build"> (tools/build_web.sh). When the tab comes back to the front,
+     and now and then on a change of screen, the page's own address is asked again (no-store) and the two ids compared.
+     A new version is never applied under the hand: the page loads again only on a change of screen that lands on a
+     regular screen (quiet(): no lesson, exam or practice session open, nothing held), after the progress is sent. */
+  var FRESH = { id: (document.querySelector('meta[name="campus-build"]') || {}).content || '', at: 0, stale: false, busy: false, going: false };
+  function freshCheck(gap) {
+    if (!FRESH.id || FRESH.id === 'dev' || FRESH.stale || FRESH.busy || Date.now() - FRESH.at < gap) return;
+    FRESH.busy = true; FRESH.at = Date.now();
+    fetch('./?build=' + FRESH.at, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /<meta name="campus-build" content="([\w.-]+)"/.exec(t || '');
+      if (m && m[1] !== FRESH.id && m[1] !== 'dev') FRESH.stale = true;
+    }).catch(function () {}).then(function () { FRESH.busy = false; });
+  }
+  function freshApply() {
+    if (!FRESH.stale || FRESH.going || !quiet()) return false;
+    FRESH.going = true;
+    var sent = window.CampusSync && window.CampusSync.flush ? window.CampusSync.flush() : null;
+    Promise.race([Promise.resolve(sent).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () { location.reload(); });
+    return true;
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') freshCheck(30000); });
   function start() {
     loadData().then(function (d) {
       digBind(); use(courseNow(digState())); go();
-      window.addEventListener('hashchange', go);
+      window.addEventListener('hashchange', function () { go(); if (!freshApply()) freshCheck(180000); });
       document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('[data-theme-set],[data-theme-flip]'); if (!b) return;
         setTheme(b.hasAttribute('data-theme-flip') ? (R.getAttribute('data-theme') === 'light' ? 'dark' : 'light') : b.getAttribute('data-theme-set'));
