@@ -443,7 +443,7 @@ console.log('2. my courses');
     const { page, done } = await open('/', { note, admin });
     check(who + ', also a trainee: the digital course stays', await page.getAttribute('#myCourses a.cc[data-course="apollo"]', 'href') === '#/course/apollo' && await count(page, '[data-away]') === 0);
     await go(page, '/course/apollo');
-    check(who + ', also a trainee: the course home of the campus opens', await page.evaluate(() => location.hash) === '#/course/apollo' && await count(page, 'main .wave') === 1);
+    check(who + ', also a trainee: the course home of the campus opens', await page.evaluate(() => location.hash) === '#/course/apollo' && await count(page, 'main .wheel') === 1);
     await done('my courses, ' + who);
   }
 }

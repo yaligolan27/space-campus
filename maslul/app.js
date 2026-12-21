@@ -3,7 +3,7 @@
    Screens, as in the approved mockups (maslul-design), with the way of learning from the research:
      #/                       "הקורסים שלי", the campus home: hello, the daily practice when it waits, one "continue", my
                               courses, the other courses of the campus, and (an appendix) the systems of in-person courses
-     #/course/<course>        the course home: the map, a wave of chapter stations for each part; a station opens its chapter
+     #/course/<course>        the course home: the wheel of the chapters of all the parts; a chapter opens straight away
      #/lesson/<chapter>/<stage>   a chapter, stage by stage on one axis (the chapter page of the previous system, cut by
                               topic): open (its opening), L<k> (one topic read top to bottom: its video, the reading with
                               its checks, a short quiz, Riki, back up to the video), sum (the summary and the practice exam)
@@ -843,10 +843,9 @@
   /* ---------- the course home ---------- */
   function course() {
     var s = state(), n = nowStep(s), pr = practice(s);
-    /* the map of the course (the user, 2026-12-20: the map as it was, a wave of stations for each part, and a press on a
-       chapter goes straight into it, to the stage where it goes on, with no second button). The tabs choose the part. */
-    var curPart = partOf(n.ch.id), pi = VIEW.part != null ? VIEW.part : curPart;
-    var P = C.parts[pi], chs = stations(P);
+    /* the map of the course: the wheel of the chapters (below), on the phone and on the computer (the user, 2026-12-21).
+       A press on a chapter goes straight into it, to the stage where it goes on (2026-12-20). */
+    var pi = partOf(n.ch.id);
     function stState(ch) { if (ch.soon) return 'soon'; var p = progress(s, ch); return p.proven ? 'done' : ch.id === n.ch.id ? 'now' : 'todo'; }
     function stSmall(ch) {
       if (ch.soon) return 'בהכנה';
@@ -857,28 +856,6 @@
       return 'נושא ' + (ch.lessons.map(function (L) { return L.id; }).indexOf(k) + 1) + ' מתוך ' + ch.lessons.length + (st !== 'now' && p.done ? ', ' + p.done + ' נעשו' : '');
     }
     function label(c) { return 'פרק ' + c.num + ': ' + c.short + ', ' + stSmall(c); }
-    var parts = C.parts.map(function (p, i) {
-      var all = stations(p), dots = all.map(function (c) { var st = stState(c); return '<i class="' + (st === 'done' ? 'd-pri' : st === 'now' ? 'd-now' : st === 'soon' ? 'd-soon' : '') + '"></i>'; }).join('');
-      var dn = p.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
-      return '<button type="button" class="part' + (i === pi ? ' on' : '') + '" data-part="' + i + '" aria-pressed="' + (i === pi) + '"><b>' + esc(p.n.replace(' · ', ': ')) + '</b><span class="dots" aria-hidden="true">' + dots + '</span><small>' + (dn ? dn + ' מתוך ' + all.length + ' פרקים' : p.ids.length ? esc(p.w) : 'בהכנה') + '</small></button>';
-    }).join('');
-    var k = chs.length, Wd = 1200, xs = chs.map(function (c, i) { return Wd - (i + 0.5) * Wd / k; }), ys = chs.map(function (c, i) { return i % 2 ? 80 : 40; });
-    function pathTo(m) {
-      var d = 'M' + xs[0] + ' ' + ys[0];
-      for (var i = 1; i <= m; i++) { var mx = (xs[i - 1] + xs[i]) / 2; d += 'C' + mx + ' ' + ys[i - 1] + ' ' + mx + ' ' + ys[i] + ' ' + xs[i] + ' ' + ys[i]; }
-      return d;
-    }
-    var reach = -1; chs.forEach(function (c, i) { var st = stState(c); if (st === 'done' || st === 'now') reach = i; });
-    var wave = '<div class="wave" style="--n:' + k + '"><svg class="wave-line" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">' +
-      (k > 1 ? '<path d="' + pathTo(k - 1) + '" fill="none" stroke="var(--line2)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" vector-effect="non-scaling-stroke"/>' : '') +
-      (reach > 0 ? '<path d="' + pathTo(reach) + '" fill="none" stroke="var(--pri)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : '') + '</svg>' +
-      chs.map(function (c, i) {
-        var st = stState(c);
-        if (c.soon) return '<span class="st soon' + (i % 2 ? ' lo' : ' hi') + '" data-soon="' + c.num + '" title="' + esc(c.why) + '"><span class="st-c">' + ic('soon') + '</span><b>' + esc(c.short) + '</b><small>בהכנה</small></span>';
-        return '<a class="st ' + st + (i % 2 ? ' lo' : ' hi') + '" href="' + chHref(s, c) + '" data-ch="' + c.id + '" aria-label="' + esc(label(c)) + '">' +
-          '<span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
-          (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc(c.short) + '</b><small>' + esc(stSmall(c)) + '</small></a>';
-      }).join('') + '</div>';
     /* on a phone, the chapters of the WHOLE course on a wheel (the user, 2026-12-21: "instead of the buttons of the parts on
        top, I move the chapters themselves up and down, like a game on the phone, with the tick tick of a wheel of fortune;
        not the whole screen, the chapters themselves"). The wheel scrolls inside its own box, the chapter in the window in
@@ -903,7 +880,6 @@
             : '<a class="wh-i ' + st + '" href="' + chHref(s, c) + '" data-ch="' + c.id + '" data-wi="' + k + '" data-pi="' + i + '" aria-label="' + esc(label(c)) + '">' + body + ic('chev', 'wh-go') + '</a>') + '</li>';
         }).join('');
     }).join('');
-    var dn = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, ready = P.ids.length;
     var nav = sideNav(pr);
     var wk = week(s), sn = streak(s);
     var rail = '<aside class="col-side only-d" aria-label="הרצף והחזרה">' + hook(s, pr, 'rail') +
@@ -925,13 +901,7 @@
       '<p class="wh-hint">' + (innerWidth > 760 ? 'מסובבים את הגלגל בגלגלת של העכבר או בחיצים, ולוחצים על פרק כדי להיכנס' : 'מסובבים את הגלגל ולוחצים על פרק כדי להיכנס') + '</p></section>' +
       (SP.sys ? C.parts.map(function (x, i) { return '<div class="px' + (i === pi ? '' : ' px-off') + '" data-px="' + i + '" hidden></div>'; }).join('') : '') +
       '</div>' + rail + '</div></main></div>' + tabbar(SP.sys ? '#/sys/course' : '#/course/' + C.id, pr);
-    APP.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('[data-part]');
-      if (!b) return;
-      VIEW.part = +b.getAttribute('data-part');
-      var y = window.scrollY; course(); window.scrollTo(0, y);
-      var f = document.querySelector('[data-part="' + VIEW.part + '"]' + (innerWidth <= 760 ? ':not(.part)' : '.part')); if (f) f.focus({ preventScroll: true });
-    };
+    APP.onclick = null;
     partExamRows();
     wheel();
   }
@@ -994,7 +964,8 @@
     box.addEventListener('scroll', ask, { passive: true });
     ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) { box.addEventListener(ev, function () { touched = true; }, { passive: true }); });
     window.addEventListener('resize', ask);
-    var start = VIEW.wheel && VIEW.wheel[key] != null ? VIEW.wheel[key] : Math.max(0, +box.getAttribute('data-here'));
+    var back = VIEW.back ? box.querySelector('.wh-i[data-ch="' + VIEW.back + '"]') : null; VIEW.back = null;
+    var start = back ? +back.getAttribute('data-wi') : VIEW.wheel && VIEW.wheel[key] != null ? VIEW.wheel[key] : Math.max(0, +box.getAttribute('data-here'));
     to(Math.min(start, items.length - 1)); draw();
     box.addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest('.wh-i'); if (el) { touched = true; box.scrollTo({ top: centerOf(el) - box.clientHeight / 2, behavior: 'smooth' }); } });
   }
@@ -1851,7 +1822,7 @@
     var Li = -1; if (ch) ch.lessons.forEach(function (L, i) { if (L.id === key) Li = i; });
     if (!ch || (key !== 'open' && key !== 'sum' && Li < 0)) { location.replace(close); return; }
     var L0 = Li >= 0 ? ch.lessons[Li] : null;
-    VIEW.part = partOf(cid);                     /* closing shows the part of this chapter on the map */
+    VIEW.part = partOf(cid); VIEW.back = cid;     /* closing turns the wheel of the map to this chapter */
     shell(close, 'פרק ' + ch.num + ': ' + ch.short, '<p class="mut">טוען את הפרק…</p>');
     Promise.all([pack(cid), courseTerms(cid)]).then(function (got) {
       if (location.hash !== at0) return;

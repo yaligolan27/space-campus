@@ -262,25 +262,18 @@ console.log('2. the campus home');
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await q.screenshot({ path: join(SHOTS, 'home-1440-dark.png'), fullPage: true });
   await q.click('.courses .cc[href="#/course/apollo"]');
-  await q.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
-  check('the course card opens the course home', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.wave').count() === 1, q.url());
+  await q.waitForSelector('.wheel', { timeout: 5000 }).catch(() => {});
+  check('the course card opens the course home', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.wheel').count() === 1, q.url());
   await q.goBack(); await q.waitForSelector('.hero', { timeout: 5000 }).catch(() => {});
   check('back goes back to the campus home', new URL(q.url()).hash === '' && await q.locator('#myCourses').count() === 1, q.url());
   check('a course that is complete has no "being built" line above its map', !(await q.evaluate(async () => { location.hash = '#/course/apollo'; await new Promise((r) => setTimeout(r, 300)); return document.querySelectorAll('[data-building]').length; })));
   for (const e of OTHERS.filter((x) => x.building)) {                           /* open while more chapters are on the way: the map says so */
     await q.evaluate((id) => { location.hash = '#/course/' + id; }, e.id);
     await q.waitForSelector('[data-building]', { timeout: 5000 }).catch(() => {});
-    check('a course that is still being built says so above its map: more chapters are on the way', new URL(q.url()).hash === '#/course/' + e.id && (e.soon ? /בבנייה[\s\S]*באפור עוד בהכנה/ : /בבנייה[\s\S]*פרקים נוספים בדרך/).test(await text(q, '[data-building]')) && await q.locator('.wave').count() === 1 && v.errors.length === 0, e.id + ' ' + v.errors.join(' | '));
+    check('a course that is still being built says so above its map: more chapters are on the way', new URL(q.url()).hash === '#/course/' + e.id && (e.soon ? /בבנייה[\s\S]*באפור עוד בהכנה/ : /בבנייה[\s\S]*פרקים נוספים בדרך/).test(await text(q, '[data-building]')) && await q.locator('.wheel').count() === 1 && v.errors.length === 0, e.id + ' ' + v.errors.join(' | '));
     if (!e.soon) continue;
-    const soon = await q.evaluate(async () => {                                 /* every part of the course, one tab after the other */
-      const out = [], n = document.querySelectorAll('.parts .part').length;
-      for (let i = 0; i < n; i++) {
-        document.querySelectorAll('.parts .part')[i].click(); await new Promise((r) => setTimeout(r, 200));
-        document.querySelectorAll('.wave .st.soon').forEach((x) => out.push({ part: i, tag: x.tagName, href: x.getAttribute('href'), t: x.textContent.trim() }));
-      }
-      return out;
-    });
-    check('the chapters still in preparation are grey stations on the map of their part, each saying so, and none is a link', soon.length === e.soon && soon.every((x) => x.tag === 'SPAN' && !x.href && /בהכנה$/.test(x.t)), JSON.stringify(soon));
+    const soon = await q.evaluate(() => [...document.querySelectorAll('.wh-list .wh-i.soon')].map((x) => ({ part: x.getAttribute('data-pi'), tag: x.tagName, href: x.getAttribute('href'), t: x.textContent.trim() })));
+    check('the chapters still in preparation are grey stations on the wheel, each saying so, and none is a link', soon.length === e.soon && soon.every((x) => x.tag === 'SPAN' && !x.href && /בהכנה$/.test(x.t)), JSON.stringify(soon));
     const O = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8'));
     await q.evaluate((id) => { location.hash = '#/lesson/' + id + '/L1'; }, O.chapters[0].id);
     await q.waitForSelector('#toc details.toc-all', { timeout: 8000 }).catch(() => {});
@@ -314,8 +307,8 @@ console.log('2. the campus home');
   await tp.goBack(); await tp.waitForSelector('.courses', { timeout: 5000 }).catch(() => {});
   await tp.evaluate(() => { location.hash = '#/course/apollo'; });
   await tp.waitForFunction(() => location.hash === '#/sys/course', null, { timeout: 5000 }).catch(() => {});
-  await tp.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
-  check('a trainee: the address of the digital course opens the map of the course in its system', new URL(tp.url()).hash === '#/sys/course' && await tp.locator('.wave').count() === 1, tp.url());
+  await tp.waitForSelector('.wheel', { timeout: 5000 }).catch(() => {});
+  check('a trainee: the address of the digital course opens the map of the course in its system', new URL(tp.url()).hash === '#/sys/course' && await tp.locator('.wheel').count() === 1, tp.url());
   await tp.goBack(); await tp.waitForSelector('.courses', { timeout: 5000 }).catch(() => {});
   check('a trainee: back returns to the campus home, with no bounce', new URL(tp.url()).hash === '' && await tp.locator('#myCourses').count() === 1, tp.url());
   await tp.evaluate((x) => { location.hash = x; }, lessonHash(ch2, ch2.lessons[2]));
@@ -356,19 +349,26 @@ console.log('4. the course home');
   const J = JSON.stringify;
   const v = await open('/maslul/#/course/apollo', { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  check('the four parts at the top, the part of the current chapter chosen', await p.locator('.parts .part').count() === 4 && await p.getAttribute('.parts .part.on', 'data-part') === '0');
-  const st = await p.locator('.wave a.st').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href'), t: e.innerText })));
-  check('the map: a station for every chapter of the part, in order', J(st.map((s) => s.id)) === J(C.parts[0].ids), J(st.map((s) => s.id)));
+  const st = await p.locator('.wh-list a.wh-i').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href'), t: e.innerText, pi: e.getAttribute('data-pi') })));
+  const allIds = C.parts.flatMap((P) => P.ids);
+  check('the wheel: every chapter of the course, part after part, in order', J(st.map((s) => s.id)) === J(allIds) && J(st.map((s) => +s.pi)) === J(C.parts.flatMap((P, i) => P.ids.map(() => i))), J(st.map((s) => s.id)));
+  check('the parts are signs on the wheel', await p.locator('.wh-list .wh-p').count() === C.parts.length);
   check('chapter 1 done, chapter 2 "המיקום שלך", the rest ahead', /\bdone\b/.test(st[0].c) && /\bnow\b/.test(st[1].c) && st[1].t.includes('המיקום שלך') && st.slice(2).every((s) => /\btodo\b/.test(s.c)), J(st.map((s) => s.c)));
-  check('a station is a link straight into its chapter: where it goes on, no second button', st[1].h === lessonHash(ch2, ch2.lessons[2]) && st[0].h === '#/lesson/' + ch1.id + '/open' && st[2].h === '#/lesson/' + C.parts[0].ids[2] + '/open', J(st.map((s) => s.h)));
-  check('no list of lessons on the map', !(await p.locator('.chl, .chr-x, .mlessons').count()));
-  await p.click('.parts .part[data-part="2"]');
-  check('a part chosen: the map shows its chapters', J(await p.$$eval('.wave a.st', (a) => a.map((e) => e.getAttribute('data-ch')))) === J(C.parts[2].ids) && await p.getAttribute('.parts .part.on', 'data-part') === '2');
+  check('a chapter is a link straight into it: where it goes on, no second button', st[1].h === lessonHash(ch2, ch2.lessons[2]) && st[0].h === '#/lesson/' + ch1.id + '/open' && st[2].h === '#/lesson/' + allIds[2] + '/open', J(st.map((s) => s.h)));
+  check('the wheel opens on "המיקום שלך": in the window, its part over the wheel, its card beside it', /\bnow\b/.test(await p.getAttribute('.wh-i.on', 'class')) && await text(p, '[data-wh-part]') === C.parts[0].n.replace(' · ', ': ') && await p.locator('.wh-d:not([hidden])').count() === 1 && await p.getAttribute('.wh-d:not([hidden]) .btn.pri', 'href') === lessonHash(ch2, ch2.lessons[2]));
+  check('the card of the chapter: its topics, each a link to its topic, the ones done marked', await p.locator('.wh-d:not([hidden]) .wh-ls li').count() === ch2.lessons.length && await p.locator('.wh-d:not([hidden]) .wh-ls li.done').count() === 2 && await p.getAttribute('.wh-d:not([hidden]) .wh-ls li:nth-child(4) a', 'href') === lessonHash(ch2, ch2.lessons[3]));
+  const turned = await p.evaluate(async (id) => {                      /* the wheel turns inside its box: the page stays, the part over it changes */
+    const b = document.querySelector('.wh-list'), el = document.querySelector('.wh-i[data-ch="' + id + '"]'), y = scrollY;
+    b.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); b.scrollTop = el.parentNode.offsetTop + el.parentNode.offsetHeight / 2 - b.clientHeight / 2;
+    await new Promise((r) => setTimeout(r, 300));
+    return { on: document.querySelector('.wh-i.on').getAttribute('data-ch'), part: document.querySelector('[data-wh-part]').textContent, card: document.querySelector('.wh-d:not([hidden]) h3').textContent, page: scrollY === y, tick: (window.CampusFx.log || []).includes('tick') };
+  }, C.parts[2].ids[1]);
+  check('the wheel turned to a chapter of part 3: it is in the window, the part over the wheel and the card follow, the page stays, it ticks', turned.on === C.parts[2].ids[1] && turned.part === C.parts[2].n.replace(' · ', ': ') && turned.card === C.chapters.find((c) => c.id === C.parts[2].ids[1]).n && turned.page && turned.tick, J(turned));
   const side = await text(p, '#sideNav');
   check('the side bar: my courses (a course is a part of it), the streak with what waits, the personal area; no schedule, attendance', /הקורסים שלי/.test(side) && /סטריק/.test(side) && /האזור האישי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/', side);
   check('the rail: the hook of the daily practice and the streak', await p.locator('.col-side .hook').count() === 1 && /הרצף שלך/.test(await text(p, '.col-side')));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-1440-dark.png'), fullPage: true });
-  await p.click('.wave a.st[data-ch="' + C.parts[2].ids[1] + '"]');
+  await p.click('.wh-list a.wh-i[data-ch="' + C.parts[2].ids[1] + '"]');
   await p.waitForSelector('.chap .stg', { timeout: 10000 }).catch(() => {});
   check('a press on a chapter opens it at once, at its opening', new URL(p.url()).hash === '#/lesson/' + C.parts[2].ids[1] + '/open' && await p.locator('.stg-i.on').count() === 1);
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
@@ -467,8 +467,8 @@ async function quizAll(page, form, how) {
   check('the foot: one way on, to the next topic', await p.locator('.chap-nav a').count() === 1 && await href(p, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]) && /לנושא הבא/.test(await text(p, '.chap-nav .btn.pri')));
   check('no errors in the whole topic', v.errors.length === 0, v.errors.join(' | '));
   await p.click('.ptop .iconbtn');
-  await p.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
-  check('closed: back on the map, chapter 2 goes on at topic 4', await href(p, '.wave a.st[data-ch="' + ch2.id + '"]') === lessonHash(ch2, ch2.lessons[3]));
+  await p.waitForSelector('.wheel', { timeout: 5000 }).catch(() => {});
+  check('closed: back on the map, chapter 2 goes on at topic 4, in the window of the wheel', await href(p, '.wh-list a.wh-i[data-ch="' + ch2.id + '"]') === lessonHash(ch2, ch2.lessons[3]) && await p.getAttribute('.wh-i.on', 'data-ch') === ch2.id);
   await v.ctx.close();
 
   /* a quiz not passed, then tried again with the other form */
@@ -878,12 +878,15 @@ for (const scheme of ['dark', 'light']) {
   await h.ctx.close();
   const v = await open('/maslul/#/course/apollo', { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  const vs = await p.locator('.vpath a.vs').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href') })));
-  check(scheme + ': the map from top to bottom, a station for every chapter of the part', JSON.stringify(vs.map((x) => x.id)) === JSON.stringify(C.parts[0].ids), JSON.stringify(vs));
-  check(scheme + ': the chapter "now" is a link straight to where it goes on', vs[1] && /\bnow\b/.test(vs[1].c) && vs[1].h === lessonHash(ch2, ch2.lessons[2]) && /המיקום שלך/.test(await text(p, '.vs.now')) && await p.locator('.vs.now').isVisible(), JSON.stringify(vs[1]));
+  const vs = await p.locator('.wh-list a.wh-i').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href') })));
+  check(scheme + ': the wheel of the chapters: every chapter of the course, in order', JSON.stringify(vs.map((x) => x.id)) === JSON.stringify(C.parts.flatMap((P) => P.ids)), JSON.stringify(vs));
+  check(scheme + ': the chapter "now" is a link straight to where it goes on, in the window of the wheel', vs[1] && /\bnow\b/.test(vs[1].c) && /\bon\b/.test(vs[1].c) && vs[1].h === lessonHash(ch2, ch2.lessons[2]) && /המיקום שלך/.test(await text(p, '.wh-i.now')) && await p.locator('.wh-i.now').isVisible(), JSON.stringify(vs[1]));
   check(scheme + ': the side bar of the computer is hidden, and leaves no room', !(await p.locator('#sideNav').isVisible()) && await p.evaluate(() => getComputedStyle(document.getElementById('app')).paddingInlineStart) === '0px');
-  await p.click('.ptabs [data-part="1"]');
-  check(scheme + ': a tab of a part shows its chapters', JSON.stringify(await p.$$eval('.vpath a.vs', (a) => a.map((e) => e.getAttribute('data-ch')))) === JSON.stringify(C.parts[1].ids));
+  check(scheme + ': no buttons of parts, no card of the computer', await p.locator('.ptabs, .parts').count() === 0 && !(await p.locator('.wh-det').isVisible()));
+  const box = await p.evaluate(() => { const b = document.querySelector('.wh-list'), r = b.getBoundingClientRect(); return { scroller: b.scrollHeight > b.clientHeight + 200, inView: r.bottom <= innerHeight, over: getComputedStyle(b).overscrollBehaviorY, snap: getComputedStyle(b).scrollSnapType }; });
+  check(scheme + ': the chapters turn inside their own box (it does not pull the page), with a stop at every chapter', box.scroller && box.over === 'contain' && /y/.test(box.snap) && /mandatory/.test(box.snap), JSON.stringify(box));
+  await p.evaluate(async (id) => { const b = document.querySelector('.wh-list'), el = document.querySelector('.wh-i[data-ch="' + id + '"]'); b.dispatchEvent(new Event('touchstart')); b.scrollTop = el.parentNode.offsetTop + el.parentNode.offsetHeight / 2 - b.clientHeight / 2; await new Promise((r) => setTimeout(r, 300)); }, C.parts[1].ids[0]);
+  check(scheme + ': turned by the finger: the chapter in the window, its part on top, and it ticks', await p.getAttribute('.wh-i.on', 'data-ch') === C.parts[1].ids[0] && await text(p, '[data-wh-part]') === C.parts[1].n.replace(' · ', ': ') && await p.evaluate(() => window.CampusFx.log.includes('tick')));
   check(scheme + ': the rows of the path fit the screen', await sideways(p) <= 0);
   check(scheme + ': no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-390-' + scheme + '.png'), fullPage: true });
@@ -1008,7 +1011,7 @@ console.log('10. the in-person system');
   const c = await sys('/maslul/#/sys/course');
   const cp = c.page;
   check('the course screen of the system: the same side bar, with the path marked', await cp.locator('#sideNav a[href="#/sys/schedule"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/checkin"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/practice"]').count() === 1 && await href(cp, '#sideNav .brand') === '#/sys' && await href(cp, '#sideNav .nav-i.on') === '#/sys/course');
-  const sts = await cp.$$eval('.wave a.st', (a) => a.map((x) => x.className + '|' + x.getAttribute('href')));
+  const sts = await cp.$$eval('.wh-list a.wh-i', (a) => a.map((x) => x.className + '|' + x.getAttribute('href')));
   check('the chapters a trainee went through on the chapter pages: done, and the current one goes on at its next topic', /done/.test(sts[0]) && /now/.test(sts[1]) && sts[1].endsWith('|#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id), sts.slice(0, 3).join(' || '));
   check('the rail: the streak of the course\'s practice', /יום עם מפגש תרגול מלא נספר/.test(await text(cp, '.col-side')));
   check('no errors', c.errors.length === 0, c.errors.join(' | '));
@@ -1020,12 +1023,14 @@ console.log('10. the in-person system');
   await c1.ctx.close();
 
   /* the practice exam of a part: opens once every chapter of the part is passed, as on the course page of the previous system */
-  const pxl = norm(await (async () => { const x = await sys('/maslul/#/sys/course'); await x.page.waitForSelector('.px[data-px="0"]:not([hidden])', { timeout: 5000 }).catch(() => {}); const t = await text(x.page, '.px[data-px="0"]') + '|' + await x.page.locator('.px[data-px="0"] .tp.exam.lock').count() + '|' + await x.page.locator('.px:not([hidden])').count(); await x.ctx.close(); return t; })());
+  const pxl = norm(await (async () => { const x = await sys('/maslul/#/sys/course'); await x.page.waitForSelector('.px[data-px="0"]:not([hidden])', { timeout: 5000 }).catch(() => {}); const t = await text(x.page, '.px[data-px="0"]') + '|' + await x.page.locator('.px[data-px="0"] .tp.exam.lock').count() + '|' + await x.page.locator('.px:not([hidden]):not(.px-off)').count(); await x.ctx.close(); return t; })());
   check('the practice exam of the part chosen on the map waits for the exams of its chapters, and says how many passed', /נפתח אחרי מבחני התרגול של 5 הפרקים \(1 עברו\)/.test(pxl) && /\|1\|1$/.test(pxl), pxl);
   const P1 = C.parts[0].ids, allx = {};
   P1.forEach((id) => { allx['campus:apollo-' + id.slice(2) + ':exam'] = J({ score: 0.8, best: 0.8, passed: true, day: T - 2 }); });
   const px = await sys('/maslul/#/sys/course', { rec: { extra: allx } });
-  await px.page.click('.parts .part[data-part="0"]');                 /* the map opens on the part of the current chapter (part 2 now) */
+  await px.page.evaluate(async () => {                               /* the wheel opens on the current chapter (part 2 now): turn it to part 1 */
+    const b = document.querySelector('.wh-list'), el = document.querySelector('.wh-i[data-pi="0"]');
+    b.scrollTop = el.parentNode.offsetTop + el.parentNode.offsetHeight / 2 - b.clientHeight / 2; await new Promise((r) => setTimeout(r, 300)); });
   await px.page.waitForSelector('.px[data-px="0"] a.tp', { timeout: 5000 }).catch(() => {});
   check('every chapter of the part passed: the exam of the part opens, 30 questions', await href(px.page, '.px[data-px="0"] a.tp') === '#/sys/exam/part/p1' && /30 שאלות/.test(await text(px.page, '.px[data-px="0"]')), await text(px.page, '.px[data-px="0"]'));
   await px.page.click('.px[data-px="0"] a.tp');

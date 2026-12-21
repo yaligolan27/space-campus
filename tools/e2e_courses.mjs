@@ -165,10 +165,10 @@ console.log('2. the campus home');
 console.log('3. a course of its own');
 {
   const o = await open('/maslul/#/course/demo');
-  const st = await o.page.$$eval('.wave .st', (a) => a.map((x) => x.getAttribute('href')));
+  const st = await o.page.$$eval('.wh-list .wh-i', (a) => a.map((x) => x.getAttribute('href')));
   check('its map: its own chapters', st.length === 2 && st.every((h) => /^#\/lesson\/dm0[12]\//.test(h)), st.join(','));
   check('a course is a part of "my courses": that row stays marked in the side bar', (await o.page.getAttribute('#sideNav .nav-i.on', 'href')) === '#/');
-  await o.page.click('.wave .st[data-ch="dm01"]');
+  await o.page.click('.wh-list .wh-i[data-ch="dm01"]');
   await o.page.waitForSelector('.stg', { timeout: 15000 }).catch(() => {});
   check('a station opens its chapter, from the pack of its course', /^#\/lesson\/dm01\//.test(await o.page.evaluate(() => location.hash)) && /מכניקה מסלולית/.test(await text(o.page, '#app')));
   await o.page.goto(BASE + '/maslul/#/lesson/dm01/L1');
@@ -237,7 +237,7 @@ console.log('6. a draft');
   const a = await open('/maslul/#/', { note: ADMIN });
   check('an admin: the draft, marked "טיוטה"', /טיוטה/.test(await text(a.page, '.courses a[data-course="demo"]')));
   await a.page.goto(BASE + '/maslul/#/course/demo'); await a.page.waitForTimeout(600);
-  check('an admin: its map opens', await a.page.locator('.wave .st[data-ch="dm01"]').count() === 1);
+  check('an admin: its map opens', await a.page.locator('.wh-list .wh-i[data-ch="dm01"]').count() === 1);
   await a.done('draft, admin');
   await setStatus('live'); build();
 }
@@ -248,7 +248,7 @@ console.log('7. the in-person system');
   const o = await open('/maslul/#/sys/lesson/dm01/open', { note: TRAINEE });
   await o.page.waitForTimeout(400);
   check('a chapter of another course is not opened in the in-person system', await o.page.evaluate(() => location.hash) === '#/sys/course');
-  check('its map is Apollo\'s', /^#\/sys\/lesson\/ap01\//.test((await o.page.getAttribute('.wave .st', 'href').catch(() => '')) || ''));
+  check('its map is Apollo\'s', /^#\/sys\/lesson\/ap01\//.test((await o.page.getAttribute('.wh-list .wh-i', 'href').catch(() => '')) || ''));
   await o.done('sys');
 }
 
