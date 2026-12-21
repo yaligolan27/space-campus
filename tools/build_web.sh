@@ -48,6 +48,11 @@ done
 # The site in its one design, "המסלול": the campus of the digital courses and the in-person system (#/sys). It reads the
 # same progress records as the previous version. Its course data is a short summary of the packs above (tools/build_maslul.py).
 cp -R maslul dist/maslul
+# The build's id in the app's page: an open tab compares it with the site's and loads the new version on the next change
+# of screen (maslul/app.js, FRESH). Vercel gives the commit; elsewhere git, or the time.
+build_id="${VERCEL_GIT_COMMIT_SHA:-$(git rev-parse HEAD 2>/dev/null || date -u +%Y%m%d%H%M%S)}"
+sed -i "s#<meta name=\"campus-build\" content=\"dev\">#<meta name=\"campus-build\" content=\"${build_id:0:12}\">#" dist/maslul/index.html
+! grep -q '<meta name="campus-build" content="dev">' dist/maslul/index.html || { echo "dist/maslul/index.html: the build id was not set" >&2; exit 1; }
 cp engine/ui.js engine/maslul-tokens.css dist/maslul/
 python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul
 cp -R admin dist/admin
