@@ -96,7 +96,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .sec-h h2{font-size:21px;font-weight:800}
 .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
 .cc{display:flex;flex-direction:column;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:22px;overflow:hidden}
-.cc-art{display:block;width:100%;height:128px}
+.cc-art{display:block;width:100%;height:128px;object-fit:cover;background:#16307F}
 .cc-b{padding:14px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
 .cc-b b{font-size:17.5px;font-weight:700;line-height:1.3}
 .cc-b small{font-size:14px;color:var(--mut);line-height:1.4}
