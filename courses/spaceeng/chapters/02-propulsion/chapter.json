@@ -40,12 +40,36 @@
   "t1": {
    "title": "סרטון סיכום: איך רקטה דוחפת",
    "minutes": 5,
-   "outline": "פעולה ותגובה, שימור התנע, דחף כקצב זרימה כפול מהירות פליטה, ומתקף. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+   "outline": "פעולה ותגובה, שימור התנע, דחף כקצב זרימה כפול מהירות פליטה, ומתקף.",
+   "src": "videos/t1-he.mp4",
+   "poster": "videos/t1-he-poster.jpg",
+   "script": "courses/spaceeng/chapters/02-propulsion/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t1-he.mp4",
+     "poster": "videos/t1-he-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סרטון סיכום: הדחף הסגולי",
    "minutes": 5,
-   "outline": "שני מנועים באותו דחף, הדחף הסגולי כמדד לחיסכון, הדחף לפי הגובה, והפשרה בין דחף לחיסכון. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+   "outline": "שני מנועים באותו דחף, הדחף הסגולי כמדד לחיסכון, הדחף לפי הגובה, והפשרה בין דחף לחיסכון.",
+   "src": "videos/t2-he.mp4",
+   "poster": "videos/t2-he-poster.jpg",
+   "script": "courses/spaceeng/chapters/02-propulsion/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t2-he.mp4",
+     "poster": "videos/t2-he-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סרטון סיכום: תא השריפה והנחיר",

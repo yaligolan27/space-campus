@@ -278,5 +278,12 @@
     "timeline": "courses/spaceeng/chapters/02-propulsion/videos/t1",
     "out": "t1",
     "poster": {"row": "d4", "frac": 0.8}
+  },
+  "hn02_t2": {
+    "title": "הנדסת חלל · פרק 2 · נושא 2 · סרטון סיכום: מהירות הפליטה והדחף הסגולי",
+    "page": "hn02_t2.html",
+    "timeline": "courses/spaceeng/chapters/02-propulsion/videos/t2",
+    "out": "t2",
+    "poster": {"row": "d4", "frac": 0.8}
   }
 }

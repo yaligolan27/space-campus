@@ -55,7 +55,7 @@ ROWS = [
     dict(id="b5", he="לא היה כאן אוויר, ולא קיר. היא נשענה על הכדור עצמו. וזה בדיוק מה שמנוע רקטי עושה עם הגז.",
          cues=dict(he=["אוויר", "קיר", "היא", "וזה"]), hold=0.3),
     dict(id="b6", he="והאוויר רק מפריע: הוא מאט את הרקטה בגרר, ולוחץ על פתח היציאה של המנוע.",
-         say="והאוויר רק מפריע: הוא מאט את הרקטה בִּגְרָר, ולוחץ על פֶּתַח היציאה של המנוע.",
+         say="והאוויר רק מפריע: הוא מאט את הָרָקֶטָה בִּגְרָר, ולוחץ על פֶּתַח היציאה של המנוע.",
          cues=dict(he=["מאט", "ולוחץ"]), hold=0.6),
     # ---- C · momentum
     dict(id="T3", dur=0.4),
@@ -144,13 +144,13 @@ TAKES = {
     }
 }
 
-STT_SAME = {"he": []}
+STT_SAME = {"he": [("לכונן", "לְכַוְנֵן"), ("הכל", "הכול"), ("של הקדימה", "שלה קדימה"), ("בניוטון אחד", "בכניוטון אחד"), ("התנא", "הַתְּנַע"), ("הרקט הבגרר", "הָרָקֶטָה בִּגְרָר")]}
 
 VOICE = {"he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 MARKED = [("בָּרִיק", "ba-rik, in a vacuum"), ("הֲנָעָה", "hana'a"), ("מְשַׁגֵּר", "meshager, a launcher"), ("מְפַנֶּה", "mefane, clears"),
           ("בַּקָּרַת הַמַּצָּב", "bakarat ha-matzav, attitude control"), ("לְכַוְנֵן", "lechavnen"), ("מִשְׁטָח", "mishtach"),
-          ("שַׂק", "sak, a sack"), ("בִּגְרָר", "bi-grar, by drag"), ("פֶּתַח", "petach"), ("תְּנַע", "tena, momentum"),
+          ("שַׂק", "sak, a sack"), ("בִּגְרָר", "bi-grar, by drag"), ("פֶּתַח", "petach"), ("הָרָקֶטָה", "ha-raketa"), ("תְּנַע", "tena, momentum"),
           ("דַּחַף", "dachaf, thrust"), ("דַּפֵּי", "dapei"), ("מִתְקָף", "mitkaf, impulse"), ("לָשֵׂאת", "laset, to carry"),
           ("הַדְלָקָה", "hadlaka, a burn")]
 
