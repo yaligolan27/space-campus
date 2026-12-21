@@ -879,13 +879,30 @@
           '<span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
           (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc(c.short) + '</b><small>' + esc(stSmall(c)) + '</small></a>';
       }).join('') + '</div>';
-    var vpath = chs.map(function (c) {
-      var st = stState(c);
-      if (c.soon) return '<span class="vs soon" data-soon="' + c.num + '"><span class="st-c">' + ic('soon') + '</span><span class="vs-t"><b>' + esc('פרק ' + c.num + ': ' + c.short) + '</b><small>בהכנה</small></span></span>';
-      return '<a class="vs ' + st + '" href="' + chHref(s, c) + '" data-ch="' + c.id + '" aria-label="' + esc(label(c)) + '"><span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
-        '<span class="' + (st === 'now' ? 'bub' : 'vs-t') + '">' + (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc('פרק ' + c.num + ': ' + c.short) + '</b><small>' + esc(stSmall(c)) + '</small></span>' + ic('chev', 'vs-c') + '</a>';
+    /* on a phone, the chapters of the WHOLE course on a wheel (the user, 2026-12-21: "instead of the buttons of the parts on
+       top, I move the chapters themselves up and down, like a game on the phone, with the tick tick of a wheel of fortune;
+       not the whole screen, the chapters themselves"). The wheel scrolls inside its own box, the chapter in the window in
+       the middle is the chosen one, every chapter that passes the window ticks (wheel() below). A press on any chapter goes
+       straight into it, as on the map of the computer. The parts are signs on the wheel and the name over it. */
+    var wi = 0, here = -1, dets = [];
+    var whl = C.parts.map(function (p, i) {
+      var all = stations(p), dn = p.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
+      return '<li class="wh-p" data-wp="' + i + '" aria-hidden="true"><b>' + esc(p.n.replace(' · ', ': ')) + '</b><small>' + (p.ids.length ? dn + ' מתוך ' + all.length : 'בהכנה') + '</small></li>' +
+        all.map(function (c) {
+          var st = c.soon ? 'soon' : stState(c), k = wi++;
+          if (st === 'now' && here < 0) here = k;
+          var body = '<span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.soon ? 'soon' : c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
+            '<span class="wh-t">' + (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc('פרק ' + c.num + ': ' + c.short) + '</b><small>' + esc(stSmall(c)) + '</small></span>';
+          dets.push('<div class="wh-d" data-wd="' + k + '"' + (k ? ' hidden' : '') + '><span class="st-c ' + st + '">' + ic(c.soon ? 'soon' : c.id) + '</span>' +
+            '<small class="wh-dn">' + esc('פרק ' + c.num + ' · ' + p.n.replace(' · ', ': ')) + '</small><h3>' + esc(c.n || c.short) + '</h3>' + (c.why && !c.soon ? '<p class="wh-q">' + esc(c.why) + '</p>' : '') +
+            (c.soon ? '<p class="wh-q">' + esc(c.why || 'הפרק בהכנה') + '</p><span class="chip">בהכנה</span>' :
+              '<ol class="wh-ls">' + c.lessons.map(function (L, j) { var d = lessonRec(s, c.id, L.id).done;
+                return '<li class="' + (d ? 'done' : '') + '"><a href="' + stageHref(c, L.id) + '"><i>' + (d ? ic('check') : j + 1) + '</i><span>' + esc(L.n) + '</span>' + (L.min ? '<small>' + L.min + ' דק׳</small>' : '') + '</a></li>'; }).join('') + '</ol>' +
+              '<a class="btn pri" href="' + chHref(s, c) + '">' + (st === 'done' ? 'לחזור לפרק' : st === 'now' ? 'להמשיך מאיפה שעצרתי' : 'להיכנס לפרק') + '</a>') + '</div>');
+          return '<li class="wh-s">' + (c.soon ? '<span class="wh-i soon" data-wi="' + k + '" data-pi="' + i + '" data-soon="' + c.num + '" title="' + esc(c.why || '') + '">' + body + '</span>'
+            : '<a class="wh-i ' + st + '" href="' + chHref(s, c) + '" data-ch="' + c.id + '" data-wi="' + k + '" data-pi="' + i + '" aria-label="' + esc(label(c)) + '">' + body + ic('chev', 'wh-go') + '</a>') + '</li>';
+        }).join('');
     }).join('');
-    var ptabs = C.parts.map(function (p, i) { return '<button type="button" data-part="' + i + '" class="' + (i === pi ? 'on' : '') + '" aria-pressed="' + (i === pi) + '">' + esc(p.short) + '</button>'; }).join('');
     var dn = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, ready = P.ids.length;
     var nav = sideNav(pr);
     var wk = week(s), sn = streak(s);
@@ -902,11 +919,11 @@
       '<div class="only-d">' + hero(s, 'course') + '</div>' +
       '<div class="only-m">' + hook(s, pr, 'top') + '</div>' +
       (C.cat.building && !SP.sys ? '<p class="building" data-building><span class="chip sun">בבנייה</span><span>' + (C.cat.soon ? 'הפרקים באפור עוד בהכנה. כל פרק נדלק כאן במפה כשהוא מוכן.' : 'פרקים נוספים בדרך. כל פרק חדש יופיע כאן במפה כשיהיה מוכן.') + '</span></p>' : '') +
-      '<div class="parts only-d" role="group" aria-label="חלקי הקורס">' + parts + '</div>' +
-      '<section class="card only-d map" aria-label="' + esc('מפת הקורס: ' + P.n) + '"><div class="card-h"><h2>' + esc(P.n.replace(' · ', ': ')) + '</h2><small>' + (ready ? 'לוחצים על פרק ונכנסים אליו' : 'הפרקים של החלק הזה בהכנה') + '</small></div>' + wave + '</section>' +
-      '<div class="only-m"><div class="ptabs" role="group" aria-label="חלקי הקורס">' + ptabs + '</div>' +
-      '<div class="phead"><b>' + esc(P.n.replace(' · ', ': ')) + '</b><small>' + (ready ? dn + ' מתוך ' + chs.length : 'בהכנה') + '</small></div><div class="vpath">' + vpath + '</div></div>' +
-      (SP.sys ? '<div class="px" data-px="' + pi + '" hidden></div>' : '') +
+      '<section class="wheel" aria-label="הפרקים של הקורס"><div class="wh-head"><b data-wh-part></b><small data-wh-n></small></div>' +
+      '<div class="wh-grid"><div class="wh-box"><span class="wh-win" aria-hidden="true"><i class="wh-flap"></i></span><ol class="wh-list" data-here="' + here + '">' + whl + '</ol></div>' +
+      '<div class="wh-det only-d" aria-live="polite">' + dets.join('') + '</div></div>' +
+      '<p class="wh-hint">' + (innerWidth > 760 ? 'מסובבים את הגלגל בגלגלת של העכבר או בחיצים, ולוחצים על פרק כדי להיכנס' : 'מסובבים את הגלגל ולוחצים על פרק כדי להיכנס') + '</p></section>' +
+      (SP.sys ? C.parts.map(function (x, i) { return '<div class="px' + (i === pi ? '' : ' px-off') + '" data-px="' + i + '" hidden></div>'; }).join('') : '') +
       '</div>' + rail + '</div></main></div>' + tabbar(SP.sys ? '#/sys/course' : '#/course/' + C.id, pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-part]');
@@ -916,6 +933,70 @@
       var f = document.querySelector('[data-part="' + VIEW.part + '"]' + (innerWidth <= 760 ? ':not(.part)' : '.part')); if (f) f.focus({ preventScroll: true });
     };
     partExamRows();
+    wheel();
+  }
+
+  /* The wheel of the chapters on a phone (course() above): native scrolling inside the box, with a snap to every chapter,
+     so it spins with the finger and the momentum of the phone. Each frame draws the chapters on a drum (they lean back
+     and shrink away from the window), a chapter that enters the window ticks and shakes the flapper, and the name of its
+     part goes over the wheel. Nothing here draws the screen again: the place of the wheel is kept for the next visit. */
+  function wheel() {
+    var box = document.querySelector('.wheel .wh-list');
+    if (!box) return;
+    var items = [].slice.call(box.querySelectorAll('.wh-i')), signs = [].slice.call(box.querySelectorAll('.wh-p'));
+    var head = document.querySelector('[data-wh-part]'), cnt = document.querySelector('[data-wh-n]'), flap = document.querySelector('.wh-flap');
+    var key = (SP.sys ? 'sys:' : '') + C.id, cur = -1, raf = 0, last = 0, touched = false;
+    if (!items.length) return;
+    function mid() { return box.scrollTop + box.clientHeight / 2; }
+    function centerOf(el) { var li = el.tagName === 'LI' ? el : el.parentNode; return li.offsetTop + li.offsetHeight / 2; }
+    function to(k) { var el = items[k]; if (el) box.scrollTop = centerOf(el) - box.clientHeight / 2; }
+    function nearest() {
+      var m = mid(), best = 0, bd = Infinity;
+      items.forEach(function (el, k) { var d = Math.abs(centerOf(el) - m); if (d < bd) { bd = d; best = k; } });
+      return best;
+    }
+    function tick() {
+      var now = Date.now();
+      if (now - last < 32 || !touched) return;      /* only a wheel that the learner turns ticks (not the first place) */
+      last = now;
+      if (window.CampusFx) { CampusFx.play('tick'); CampusFx.buzz && CampusFx.buzz(4); }
+      if (flap) { flap.classList.remove('hit'); void flap.offsetWidth; flap.classList.add('hit'); }
+    }
+    function choose(k) {
+      if (k === cur) return;
+      if (cur >= 0) tick();
+      cur = k;
+      items.forEach(function (el, j) { el.classList.toggle('on', j === k); });
+      [].forEach.call(document.querySelectorAll('.wh-d'), function (d) { d.hidden = +d.getAttribute('data-wd') !== k; });
+      var pi = +items[k].getAttribute('data-pi'), P = C.parts[pi], all = stations(P), n = all.length;
+      var pos = items.filter(function (el) { return +el.getAttribute('data-pi') === pi; }).indexOf(items[k]) + 1;
+      if (head) head.textContent = P.n.replace(' · ', ': ');
+      if (cnt) cnt.textContent = 'פרק ' + pos + ' מתוך ' + n + ' בחלק';
+      VIEW.wheel = VIEW.wheel || {}; VIEW.wheel[key] = k;
+      [].forEach.call(document.querySelectorAll('.px[data-px]'), function (x) { x.classList.toggle('px-off', +x.getAttribute('data-px') !== pi); });
+    }
+    function draw() {
+      raf = 0;
+      var m = mid(), h = items[0].parentNode.offsetHeight || 84, flat = !(window.CampusFx ? CampusFx.motion() : true);
+      var R = h / 0.26;                                      /* the radius of the drum: a chapter turns it by 0.26 rad */
+      function lean(el) {
+        var px = centerOf(el) - m, d = px / h, a = px / R;
+        if (flat) { el.style.transform = ''; el.style.opacity = Math.abs(d) > 3.2 ? '.45' : ''; return; }
+        if (Math.abs(a) > 1.3) { el.style.opacity = '0'; return; }      /* behind the drum */
+        var dy = 0.8 * (R * Math.sin(a) - px);               /* on a drum: closer together away from the window */
+        el.style.transform = 'translateY(' + dy.toFixed(1) + 'px) rotateX(' + (-a * 57.3).toFixed(1) + 'deg) scale(' + (1 - Math.min(Math.abs(d), 3) * 0.05).toFixed(3) + ')';
+        el.style.opacity = Math.max(0, Math.cos(a) * 1.3 - 0.3).toFixed(2);
+      }
+      items.forEach(lean); signs.forEach(lean);
+      choose(nearest());
+    }
+    function ask() { if (!raf) raf = requestAnimationFrame(draw); }
+    box.addEventListener('scroll', ask, { passive: true });
+    ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) { box.addEventListener(ev, function () { touched = true; }, { passive: true }); });
+    window.addEventListener('resize', ask);
+    var start = VIEW.wheel && VIEW.wheel[key] != null ? VIEW.wheel[key] : Math.max(0, +box.getAttribute('data-here'));
+    to(Math.min(start, items.length - 1)); draw();
+    box.addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest('.wh-i'); if (el) { touched = true; box.scrollTo({ top: centerOf(el) - box.clientHeight / 2, behavior: 'smooth' }); } });
   }
 
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
