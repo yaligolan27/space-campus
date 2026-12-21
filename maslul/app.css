@@ -1947,11 +1947,12 @@ a.mng-c:hover{border-color:var(--pri)}
 .gl-card p{margin:6px 0;font-size:15px;line-height:1.6;color:var(--ink)}
 .gl-card .gl-f{margin:8px 0;padding:0;background:none;font-size:1.1em}
 .gl-card .gl-s{list-style:none;margin:4px 0;padding:0;font-size:13px;line-height:1.6;color:var(--mut)}
-.gl-card .gl-v{margin:8px 0;border-radius:8px}
+.gl-card .gl-v{margin:8px 0;border:0;border-radius:0;background:none;overflow:visible}
+.gl-card .gl-v iframe{height:200px;color-scheme:inherit}
 .gl-card .gl-v:empty{min-height:200px}
-.gl-l{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:13px}
-.gl-l a,.gl-l button{padding:0;border:0;background:none;font:inherit;font-weight:400;color:var(--prii);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--prii) 40%,transparent)}
-.gl-l a:hover,.gl-l button:hover{text-decoration-color:var(--prii)}
+.gl-l{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:13px}
+.gl-l a,.gl-l button{padding:0;border:0;background:none;font:inherit;font-weight:400;color:var(--prii);text-decoration:none}
+.gl-l a:hover,.gl-l button:hover{text-decoration:underline;text-underline-offset:3px}
 .gl-none{margin:6px 2px;color:var(--mut)}
 /* a marked word: one of another chapter looks the same; the one whose small window is open is lit */
 .x-read .xt.tip{background:var(--pris);text-decoration-style:solid}

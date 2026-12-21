@@ -1020,10 +1020,38 @@ body::before,body::after{display:none}
 figure.sim{margin:0!important}
 figure.sim.locked .sim-stage,figure.sim.locked .sim-controls{filter:none;pointer-events:auto;opacity:1}
 figure.sim.locked::after{display:none}
+/* a drawing inside a card of the glossary (the address carries ?gl=light or ?gl=dark, the theme of the screen around it):
+   as the chapter pages drew it (.gl-viz in campus.css), straight on the card with no box of its own, small, its controls
+   in small type; and in the colours of the screen, so in the light theme its lines are dark on the light card */
+html.gl figure.sim{padding:0;background:none;box-shadow:none;border-radius:0}
+html.gl body{font-family:"Rubik","Noto Sans Hebrew","Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;color:var(--text)}
+html.gl .sim-stage canvas{border-radius:8px}
+html.gl .sim-controls{gap:6px 12px;margin-top:6px}
+html.gl .ctl{flex-basis:100%;font-size:13px;gap:8px}
+html.gl .ctl input[type=range]{min-width:0}
+html.gl .ctl-val{min-width:0;font-size:16px}
+html.gl .sim-readout,html.gl figure.sim figcaption,html.gl .sim-btn{font-size:13px}
+html.gl figure.sim figcaption{margin-top:4px}
+html.gl-dark{color-scheme:dark}
+html.gl-dark,html.gl-dark .theme-dark,html.gl-dark figure.sim{
+  --bg:#1C2656;--bg2:#1C2656;--panel:#151D45;--panel-3:#27316A;--line:#3A4688;--sky-sunk:#1C2656;
+  --text:#F2F5FF;--ink-2:#D5DBF5;--muted:#A1ABD6;--you:#FFC233;--star:#FFC233;--star-hot:#FFD978;--accent:#9DB6FF;
+}
+html.gl-light{color-scheme:light}
+html.gl-light,html.gl-light .theme-dark,html.gl-light figure.sim{
+  --bg:#EBF0FA;--bg2:#EBF0FA;--panel:#FFFFFF;--panel-3:#E0E6F3;--line:#B9C4DE;--sky-sunk:#EBF0FA;--sky:#EBF0FA;--sheet:#FFFFFF;
+  --hair:rgba(20,27,61,.11);--hair-2:rgba(20,27,61,.2);--lip:rgba(255,255,255,.8);--shadow:rgba(40,44,70,.22);
+  --text:#141B3D;--ink-2:#353E63;--muted:#59628A;
+  --star:#B97A00;--star-hot:#6E4B00;--star-deep:#C88A00;--on-star:#FFFFFF;--flare:#A9371B;--ice:#1F4BD0;
+  --a:#196B9C;--b:#A94717;--c:#0E745A;--d:#B83453;--e:#7046C4;--you:#895700;
+  --accent:#1F4BD0;--ok:#0F9153;--bad:#BD2E45;
+}
 """
 EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells the campus page how tall it is. */
 (function () {
   var id = decodeURIComponent(location.hash.slice(1)), fig = document.getElementById('fig');
+  var gl = /[?&]gl=(light|dark)(&|$)/.exec(location.search);       /* a drawing inside a card of the glossary, in the theme of the screen */
+  if (gl) document.documentElement.className = 'gl gl-' + gl[1];
   fig.setAttribute('data-sim', id);
   var api = window.Campus.embed(fig), last = 0;
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }

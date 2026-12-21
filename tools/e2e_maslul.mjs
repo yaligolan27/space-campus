@@ -547,6 +547,23 @@ async function quizAll(page, form, how) {
     check('glossary: a press on a word rolls the list to its card and lights it: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#xtTip').isHidden() && await gpg.locator('#gl .gl-card.hit').count() === 1 && await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
     check('glossary: the lit card is in sight inside the list, and the list keeps its order', await gpg.evaluate(() => { const b = document.getElementById('glBody').getBoundingClientRect(), c = document.querySelector('#gl .gl-card.hit').getBoundingClientRect(); return c.top >= b.top - 2 && c.top < b.bottom - 40; }) && J(await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')))) === J(all0));
     if (t0.v) { await gpg.waitForSelector('#gl .gl-card.hit .gl-v iframe', { timeout: 5000 }).catch(() => {}); check('glossary: the card of a word with a drawing shows it', await gpg.locator('#gl .gl-card.hit .gl-v iframe').count() === 1); }
+    /* the drawings of the glossary stand straight on their cards, in the colours of the theme (the user, 2026-12-21: as the
+       previous chapter page drew them, not in a dark box) */
+    {
+      await gpg.waitForSelector('#glBody .gl-v iframe', { timeout: 8000 }).catch(() => {});
+      const simFrame = async (th) => { await gpg.waitForFunction((t) => { const f = document.querySelector('#glBody .gl-v iframe'); return f && f.getAttribute('src').includes('.html?gl=' + t + '#'); }, th, { timeout: 8000 }).catch(() => {});
+        const fr = gpg.frames().find((f) => f.url().includes('-sims/') && f.url().includes('?gl=' + th + '#')); if (!fr) return null;
+        await fr.waitForSelector('#fig .sim-stage, #fig .sim-missing', { timeout: 8000 }).catch(() => {});
+        return fr.evaluate(() => ({ c: document.documentElement.className, fig: getComputedStyle(document.getElementById('fig')).backgroundColor, body: getComputedStyle(document.body).backgroundColor, pad: getComputedStyle(document.getElementById('fig')).paddingTop, ink: getComputedStyle(document.getElementById('fig')).getPropertyValue('--text').trim(), drawn: !!document.querySelector('#fig .sim-stage canvas') })); };
+      const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+      const d1 = await simFrame('dark');
+      check('glossary: a drawing has no box of its own and takes the colours of the dark theme', !!d1 && d1.c === 'gl gl-dark' && clear(d1.fig) && clear(d1.body) && d1.pad === '0px' && d1.ink === '#F2F5FF' && d1.drawn && clear(await gpg.evaluate(() => getComputedStyle(document.querySelector('#glBody .gl-v')).backgroundColor)), J(d1));
+      await gpg.click('.ptop #themeBtn');
+      const d2 = await simFrame('light');
+      check('glossary: day and night draws the drawings again, dark lines on the light card', !!d2 && d2.c === 'gl gl-light' && clear(d2.fig) && d2.ink === '#141B3D' && d2.drawn && await gpg.locator('#glBody .gl-v iframe[src*="?gl=dark#"]').count() === 0, J(d2));
+      await gpg.click('.ptop #themeBtn');
+      await gpg.waitForFunction(() => document.documentElement.getAttribute('data-theme') !== 'light', null, { timeout: 3000 }).catch(() => {});
+    }
     check('glossary: the word is marked in the text while its card is lit', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
     /* every word of the glossary is marked where it is read (the user, 2026-12-21: "many new words were not marked") */
     const NAMES = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-terms.json'), 'utf8')).terms;
