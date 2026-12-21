@@ -261,6 +261,8 @@ def main():
         catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
                         "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards)})
+        if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
+            catalog[-1]["building"] = True
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
     (out / "catalog.json").write_text(json.dumps({"courses": catalog}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):

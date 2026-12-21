@@ -415,7 +415,7 @@ reset role;
 select t.login(t.u(3));
 create temp table mc as select campus.my_courses() as j;
 grant select on mc to authenticated;
-select t.ok((select jsonb_array_length(j) = 2 from mc)
+select t.ok((select jsonb_array_length(j) = (select count(*) from campus.courses where status = 'active') from mc)   -- אפולו, קורס הבדיקה zz, וכל קורס אמיתי שנפתח
             and (select (c ->> 'units')::int = 13 and (c ->> 'topics')::int = 69 and c -> 'enrollment' ->> 'status' = 'active'
                         and (c ->> 'topics_started')::int = 5 and (c ->> 'topics_read')::int = 4 and (c ->> 'topics_passed')::int = 3
                         and (c ->> 'topics_remembered')::int = 0 and (c ->> 'exams_passed')::int = 1 and (c ->> 'seconds')::int = 7100
@@ -491,9 +491,9 @@ select t.login(t.u(5));
 select t.ok(t.denied($$select campus.enroll_course('apollo')$$)
             and (select status = 'active' from campus.course_enrollments where user_id = t.u(5) and course_id = 'zz'),
             'מי שהוסר לא חוזר לבד, ומי שכבר רשום לקורס שהוסתר נשאר רשום');
-select t.ok((select jsonb_array_length(campus.my_courses()) = 2), 'קורס מוסתר עדיין מופיע למי שרשום אליו');
+select t.ok((select jsonb_array_length(campus.my_courses()) = (select count(*) from campus.courses where status = 'active') + 1), 'קורס מוסתר עדיין מופיע למי שרשום אליו');
 select t.login(t.u(4));
-select t.ok((select jsonb_array_length(campus.my_courses()) = 1) and t.denied($$select campus.enroll_course('zz')$$), 'ולא מופיע למי שלא, וגם אי אפשר להירשם אליו');
+select t.ok((select jsonb_array_length(campus.my_courses()) = (select count(*) from campus.courses where status = 'active')) and t.denied($$select campus.enroll_course('zz')$$), 'ולא מופיע למי שלא, וגם אי אפשר להירשם אליו');
 reset role;
 
 -- ===============================================================
