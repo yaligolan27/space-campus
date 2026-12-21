@@ -698,6 +698,27 @@ console.log('7. the daily practice');
   const z = await open('/maslul/#/practice', { note: LEARNER });
   check('before any lesson: the streak starts after the first lesson, with the way to it', /מתחיל אחרי השיעור הראשון/.test(await text(z.page, '.stk-now')) && await z.page.getAttribute('.stk-now', 'data-k') === 'new' && await href(z.page, '.stk-now .btn') === lessonHash(ch1, ch1.lessons[0]), await text(z.page, '.stk-now'));
   await z.ctx.close();
+  /* the video "למה חמש דקות ביום?": on top the first time, in "how it works" once played or put aside */
+  {
+    const w = await open('/maslul/#/practice', { note: LEARNER }), q = w.page;
+    const src = await q.getAttribute('.card.why video source', 'src').catch(() => null);
+    check('first visit: the video on why the practice works waits on top of the streak', await q.locator('.hello + .card.why video').count() === 1 && src === 'media/streak-why.mp4', src);
+    const vr = await q.request.get(BASE + '/maslul/' + src).catch(() => null), pr = await q.request.get(BASE + '/maslul/media/streak-why-poster.jpg').catch(() => null);
+    check('the video and its poster are files of the site', vr && vr.ok() && (await vr.body()).length > 1e6 && pr && pr.ok());
+    await q.click('[data-why="ok"]');
+    check('"הבנתי" puts it aside: no card, the video in "how it works", kept on this browser', !(await q.locator('.card.why').count()) && await q.locator('details.how [data-why-v] video').count() === 1 && !!(await q.evaluate(() => localStorage.getItem('campus:streak:why'))));
+    await q.reload(); await q.waitForSelector('.stk-now');
+    check('the next visit: no card on top', !(await q.locator('.card.why').count()) && await q.locator('details.how [data-why-v]').count() === 1);
+    await w.ctx.close();
+    const x = await open('/maslul/#/sys/practice', { store: { 'campus:streak:why': '1797835000000' } });
+    await x.page.waitForSelector('.rv-how', { timeout: 8000 }).catch(() => {});
+    check('the in-person daily practice shares it: seen once, it waits only in "how it works"', !(await x.page.locator('.card.why').count()) && await x.page.locator('.rv-how [data-why-v]').count() === 1);
+    await x.ctx.close();
+    const y = await open('/maslul/#/sys/practice'), yq = y.page;
+    await yq.waitForSelector('.rv-how', { timeout: 8000 }).catch(() => {});
+    check('first visit of the in-person daily practice: the video on top', await yq.locator('.col-main > .card.why:first-child video').count() === 1);
+    await y.ctx.close();
+  }
   const z2 = await open('/maslul/#/practice/go', { note: LEARNER });
   await z2.page.waitForSelector('.stk-now', { timeout: 5000 }).catch(() => {});
   check('a session with nothing to ask goes back to the streak screen', new URL(z2.page.url()).hash === '#/practice' && await z2.page.locator('.stk-now').count() === 1, z2.page.url());
