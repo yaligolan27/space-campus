@@ -3,8 +3,9 @@
      #/manage                 the courses: for an admin all of them, for who is responsible for a course their own
      #/manage/course/<id>     one course: its learners (invite by email, up to 200 at once; remove), who is responsible
                               for it, and for an admin its settings (shown or hidden, open or by invitation)
-     #/manage/people          an admin: accounts that wait for approval, every account with its roles, approval ahead
-                              by email, another admin, and who was invited and has not signed in yet
+     #/manage/people          an admin: accounts that wait for approval, every account with its roles, who gets into
+                              the campus (the registration: open, by approval, by invitation), approval ahead by email,
+                              another admin, and who was invited and has not signed in yet
      #/manage/inbox           an admin: what was written to the team (a message, the request for a new course), the
                               answer to the sender, and opening a planned course from a request
      #/manage/team            a commander of the campus: their own people (added by email, up to 200 at once), each with
@@ -23,7 +24,7 @@
   function fresh() {
     return { st: 'load', err: '', admin: false, courses: [], people: null, perr: '', inbox: null, ierr: '', forms: null,
       cid: '', cp: null, cst: '', cerr: '', note: null, keep: false, res: null, q: '', f: 'open', add: false, qc: 0,
-      cmd: false, tkey: null, team: null, tst: '', terr: '' };
+      cmd: false, tkey: null, team: null, tst: '', terr: '', mode: '' };
   }
   function esc(v) { return K.esc(v == null ? '' : String(v)); }
   function alive(tok) { return EL === tok && tok.isConnected; }
@@ -91,6 +92,7 @@
       /* the account as the database sees it now: the forms of the inquiries (an admin), and whether it is a commander */
       if (K.acct) return K.acct(false).then(function (m) {
         ST.forms = (m && m.forms) || null;
+        ST.mode = (m && m.registration_mode) || '';                 /* who gets in: open, approval or invite */
         if (!(ST.people && ST.people.commanders)) ST.cmd = !!(m && m.campus && m.campus.commander);
       }, function () {});
     }).then(function () {
@@ -261,13 +263,13 @@
     var plan = planned(c);
     var settings = !adm ? '' : '<section class="card" id="mngSet"><div class="card-h"><h2>הגדרות הקורס</h2></div>' +
       seg('status', c.status, [['active', 'מוצג'], ['hidden', 'מוסתר']], ['הצגה בקמפוס', 'קורס מוסתר לא מופיע ברשימת הקורסים של הלומדים.']) +
-      seg('enroll_mode', c.enroll_mode === 'open' ? 'open' : 'staff', [['open', 'פתוח'], ['staff', 'בהזמנה']], ['מי יכול ללמוד', 'פתוח: כל חשבון מאושר. בהזמנה: רק מי שהוזמן לקורס.']) +
+      seg('enroll_mode', c.enroll_mode === 'open' ? 'open' : 'staff', [['open', 'פתוח'], ['staff', 'בהזמנה']], ['מי יכול ללמוד', 'פתוח: כל חשבון רשום. בהזמנה: רק מי שהוזמן לקורס.']) +
       (plan ? '<form class="cf mng-form" data-form="rename" novalidate><div class="f-row"><label for="mngT">שם הקורס</label><input class="in" id="mngT" name="title" maxlength="200" value="' + esc(c.title || '') + '"></div>' +
         '<div class="f-row"><label for="mngS">שורת משנה</label><input class="in" id="mngS" name="subtitle" maxlength="200" value="' + esc(c.subtitle || '') + '"></div>' +
         '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn ghost sm" type="submit">לשמור את השם</button>' +
         '<button class="mng-x" type="button" data-act="del-course" data-sure="למחוק את הקורס?">מחיקת הקורס</button></div></form>' +
         '<p class="rv-dim">הקורס בהקמה: התוכן שלו עוד לא באתר, ולכן הלומדים עוד לא רואים אותו. כשהתוכן ייבנה, השם יגיע מקובצי התוכן.</p>' : '') +
-      '<p class="rv-dim">הסתרה והזמנה קובעות מה מוצג בקמפוס. קובצי התוכן של כל הקורסים פתוחים לכל חשבון מאושר, וכל התוכן בקמפוס בלתי מסווג.</p></section>';
+      '<p class="rv-dim">הסתרה והזמנה קובעות מה מוצג בקמפוס. קובצי התוכן של כל הקורסים פתוחים לכל חשבון רשום, וכל התוכן בקמפוס בלתי מסווג.</p></section>';
     return back + head + '<div class="cols mng-cols"><div class="col-main">' + learners + '</div><div class="col-side">' + owners + settings + '</div></div>';
   }
 
@@ -318,6 +320,21 @@
       '<form class="mng-row" data-form="commander" novalidate><label class="grow"><span class="mng-lb">מינוי מפקד/ת לפי מייל</span><input class="in" name="email" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"></label><button class="btn ghost sm" type="submit">למנות</button></form><p class="f-msg" role="status" hidden></p>' +
       '<p class="rv-dim">מפקד/ת מוסיף/ה את האנשים שלו/ה לפי מייל, ורואה את ההתקדמות שלהם בקורסים הדיגיטליים: שיעורים ופרקים, ימי הלימוד האחרונים והרצף. אפשר למנות גם מי שעוד לא נכנס לאתר.</p></section>';
   }
+  /* Who gets into the campus: the one setting of the registration (campus.settings registration_mode), for an admin.
+     Open since 2026-12-21 by the user's decision. A change is asked twice, as every step here that is hard to take back. */
+  var REG = { open: ['פתוחה', 'כל מי שנכנס עם Google וממלא את טופס ההרשמה נכנס מיד לקמפוס, בלי אישור.', 'לפתוח לכולם?', 'ההרשמה פתוחה: מי שנרשם נכנס מיד.'],
+    approval: ['באישור', 'מי שנרשם מחכה עד שמנהל/ת מערכת מאשר/ת את החשבון. מי שאושר מראש לפי מייל נכנס מיד.', 'להעביר לאישור?', 'ההרשמה באישור: מי שנרשם מחכה לאישור כאן.'],
+    invite: ['בהזמנה', 'נרשם רק מי שאושר או הוזמן מראש לפי מייל.', 'רק בהזמנה?', 'ההרשמה בהזמנה בלבד.'] };
+  function regCard() {
+    var cur = REG[ST.mode];
+    if (!cur) return '';                                          /* the account did not say: nothing to show, nothing to press */
+    return '<section class="card" id="mngReg"><div class="card-h"><h2>ההרשמה לקמפוס</h2></div>' +
+      '<div class="set-l"><span class="grow"><b>מי נכנס לקמפוס</b><small>' + esc(cur[1]) + '</small></span><div class="seg" role="group" aria-label="מי נכנס לקמפוס">' +
+      ['open', 'approval', 'invite'].map(function (k) {
+        return '<button type="button" data-act="set-reg" data-v="' + k + '" aria-pressed="' + (k === ST.mode) + '"' + (k === ST.mode ? '' : ' data-sure="' + esc(REG[k][2]) + '"') + '>' + esc(REG[k][0]) + '</button>';
+      }).join('') + '</div></div>' +
+      '<p class="rv-dim">ההגדרה קובעת מי נכנס לקמפוס ולקורסים הדיגיטליים. לקורס פרונטלי מצטרפים בבקשה נפרדת, וסגל הקורס מאשר אותה.</p></section>';
+  }
   function peoplePage() {
     if (!ST.people) return '<section class="card mng-msg"><b>רשימת האנשים לא נטענה</b><p class="rv-dim">' + esc(ST.perr) + '</p><button class="btn ghost sm" type="button" data-act="people-again">לנסות שוב</button></section>';
     var P = ST.people.people, I = ST.people.invited, wait = waitingAccounts();
@@ -326,10 +343,10 @@
       return '<li class="mng-p" data-person="' + esc(p.id) + '"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(p.email) + '</bdi>' + esc(' · נרשם/ה ב-' + K.dateOf(p.created_at)) + '</small></span>' +
         '<button class="btn pri sm" type="button" data-act="user-status" data-id="' + esc(p.id) + '" data-v="active">לאשר</button>' +
         '<button class="mng-x" type="button" data-act="user-status" data-id="' + esc(p.id) + '" data-v="blocked" data-sure="לחסום את החשבון?">לחסום</button></li>';
-    }).join('') + '</ul></section>' : '';
+    }).join('') + '</ul>' + (ST.mode === 'open' ? '<p class="rv-dim">ההרשמה פתוחה עכשיו. מי שנרשם לפני כן נכנס בלחיצה אחת מדף החשבון שלו, ואפשר גם לאשר כאן.</p>' : '') + '</section>' : '';
     var ahead = '<section class="card" id="mngAhead"><div class="card-h"><h2>אישור מראש לפי מייל</h2></div>' +
       '<form class="cf" data-form="ahead" novalidate><div class="f-row"><label for="mngAh">כתובות מייל</label><textarea class="in" id="mngAh" name="emails" rows="3" dir="ltr" spellcheck="false" placeholder="name@example.com" aria-describedby="mngAhH"></textarea>' +
-      '<small class="f-help" id="mngAhH">כתובת בכל שורה, או מופרדות בפסיק. עד 200 בפעם אחת. מי שברשימה נכנס עם Google ומאושר מיד, בלי לחכות.</small></div>' +
+      '<small class="f-help" id="mngAhH">כתובת בכל שורה, או מופרדות בפסיק. עד 200 בפעם אחת. ' + (ST.mode === 'open' ? 'כל עוד ההרשמה פתוחה אין בזה צורך: כל מי שנרשם נכנס מיד.' : 'מי שברשימה נכנס עם Google ומאושר מיד, בלי לחכות.') + '</small></div>' +
       '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">לאשר מראש</button></div></form>' +
       (ST.res && ST.res.k === 'ahead' ? resultLine(ST.res.r, { active: 'אושרו עכשיו', invited: 'יאושרו בכניסה הראשונה', blocked: 'חסומים', invalid: 'לא תקינות' }) : '') +
       '<form class="mng-row" data-form="admin" novalidate><label class="grow"><span class="mng-lb">מנהל/ת מערכת נוסף/ת, לפי מייל</span><input class="in" name="email" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"></label><button class="btn ghost sm" type="submit" data-sure="למנות למנהל/ת מערכת?">למנות</button></form><p class="f-msg" role="status" hidden></p>' +
@@ -348,7 +365,7 @@
       return '<li class="mng-p"><span class="av" aria-hidden="true">' + K.ic('mail') + '</span><span class="grow"><b><bdi>' + esc(w.email) + '</bdi></b><small>' + esc(what.join(' · ') + (w.created_at ? ' · מ-' + K.dateOf(w.created_at) : '')) + '</small></span>' +
         '<button class="mng-x" type="button" data-act="cancel-invite" data-mail="' + esc(w.email) + '" data-sure="לבטל את כל מה שמחכה לכתובת?">ביטול</button></li>';
     }).join('') + '</ul></section>' : '';
-    return '<div class="cols mng-cols"><div class="col-main">' + waitCard + all + '</div><div class="col-side">' + ahead + commandersCard() + inv + '</div></div>';
+    return '<div class="cols mng-cols"><div class="col-main">' + waitCard + all + '</div><div class="col-side">' + regCard() + ahead + commandersCard() + inv + '</div></div>';
   }
 
   /* ---------- the people of a commander ---------- */
@@ -505,6 +522,14 @@
       if (b.getAttribute('aria-pressed') === 'true') return;
       var patch = {}; patch[b.getAttribute('data-k')] = v;
       run(document.getElementById('mngSet'), 'admin_save_course', { p_course: ST.cid, p: patch }, reCourse, function () { say('ההגדרה נשמרה.'); });
+    }
+    else if (act === 'set-reg') {
+      if (b.getAttribute('aria-pressed') === 'true' || !REG[v]) return;
+      /* the rest of the app reads the mode from the account, so the account is read again with it */
+      run(document.getElementById('mngReg'), 'admin_set_setting', { p_key: 'registration_mode', p_value: v }, function () {
+        ST.mode = v;
+        return Promise.all([readPeople(), K.acct ? K.acct(true).catch(function () {}) : null]);
+      }, function () { say(REG[v][3]); });
     }
     else if (act === 'del-course') run(document.getElementById('mngSet'), 'admin_delete_course', { p_course: ST.cid }, function () { return Promise.all([readCourses(), readInbox()]); }, function () { say('הקורס נמחק.'); ST.keep = true; location.hash = '#/manage'; });
     else if (act === 'user-status') run(row, 'admin_set_user', { p_user: id, p_status: v }, rePeople, function () { say(v === 'blocked' ? 'החשבון נחסם.' : 'החשבון מאושר.'); });
