@@ -339,7 +339,7 @@
   VIEWS.trainees = function () {
     return load.roster().then(function (R) {
       var c = C(), list = h('div', { class: 'rows' }), count = h('p', { class: 'muted small', style: 'margin:0 0 8px' });
-      var q = h('input', { class: 'in grow', type: 'search', placeholder: 'חיפוש לפי שם, צוות או טלפון', 'aria-label': 'חיפוש חניך', value: S.q });
+      var q = h('input', { class: 'in grow', type: 'search', placeholder: asks('enroll', 'team') ? 'חיפוש לפי שם, צוות או טלפון' : 'חיפוש לפי שם או טלפון', 'aria-label': 'חיפוש חניך', value: S.q });
       var cmd = senior() && R.commanders.length ? cmdSelect(R.commanders, S.fCmd, 'כל המפקדים') : null;
       if (cmd) { cmd.insertBefore(h('option', { value: '-', selected: S.fCmd === '-' }, 'בלי מפקד/ת'), cmd.children[1] || null); }
       var sort = h('select', { class: 'in', 'aria-label': 'מיון' }, [['name', 'לפי שם'], ['read', 'לפי התקדמות'], ['exam', 'לפי תוצאות התרגול'], ['absent', 'לפי חיסורים']].map(function (o) { return h('option', { value: o[0], selected: S.sort === o[0] }, o[1]); }));
@@ -509,7 +509,7 @@
       kids.push(h('h3', {}, 'מפקד/ת אישי/ת')); kids.push(cmd);
       if (!((R && R.commanders) || []).length) kids.push(h('p', { class: 'f-help' }, ['עוד אין סגל במחזור. מוסיפים בלשונית ', h('a', { href: L('team') }, 'סגל'), '.']));
       kids.push(h('div', { class: 'u-acts', style: 'margin-top:14px' }, [
-        link('עריכת פרטי הבקשה', function () { return editAnswers(t); }),
+        ((S.me.forms || {}).enroll || []).length ? link('עריכת פרטי הבקשה', function () { return editAnswers(t); }) : null,
         link('הסרה מהקורס', function () {
           return App.ask({ title: 'להסיר את ' + t.name + ' מהקורס?', text: 'הגישה ללוח הזמנים ולסימון הנוכחות תיסגר. הנתונים נשמרים, ואפשר להחזיר מלשונית בקשות.', input: 'area', label: 'סיבה (לא חובה, תוצג לחניך/ה)', ok: 'להסיר' })
             .then(function (a) { if (a) return A.rpc('staff_remove', { p_enrollment: t.enrollment_id, p_note: a.text }).then(function () { App.toast('החניך/ה הוסר/ה מהקורס.', 'ok'); drop(PEOPLE); return A.rpc('staff_home'); }).then(function (hm) { S.home = hm; location.hash = L('trainees'); }); });
@@ -931,7 +931,7 @@
       mode.addEventListener('change', function () { App.run(mode, function () { return A.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: mode.value }).then(function () { drop(/^settings$/); App.toast('מצב ההרשמה עודכן.', 'ok'); }); }); });
       box.appendChild(panel('הרשמה לקמפוס', [fr('מי יכול להירשם', mode, 'הרשמה לקמפוס לא נותנת גישה לקורס הפרונטלי. לשם צריך בקשה שהסגל מאשר.')]));
       box.appendChild(formEditor('form:profile', 'טופס ההרשמה לקמפוס', 'השדות שמופיעים אחרי שם וטלפון. ההרשמה שואלת היום רק שם וטלפון, ולא מוסיפים לה שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שנרשם או מעדכן פרטים מעכשיו.', ST['form:profile']));
-      box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף. הסרת שדה לא מוחקת תשובות שכבר ניתנו.', ST['form:enroll']));
+      box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף, מעבר לבחירת התפקיד. הבקשה לא שואלת היום שום שדה, ולא מוסיפים לה שדות של שיוך (יחידה, דרגה). הסרת שדה לא מוחקת תשובות שכבר ניתנו, והן מפסיקות להופיע במסכים.', ST['form:enroll']));
       box.appendChild(newCohortPanel());
       return box;
     });

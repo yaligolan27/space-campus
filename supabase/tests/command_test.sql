@@ -71,8 +71,8 @@ select t.signup('t1');
 select t.login(t.u('t1'));
 select t.ok(campus.me() -> 'profile' ->> 'status' = 'pending' and campus.me() ->> 'registration_mode' = 'open'
             and campus.me() -> 'profile' ->> 'registered_at' is null, 'אחרי כניסה עם Google: ממתין להשלמת פרטים');
-select t.ok(jsonb_array_length(campus.me() -> 'forms' -> 'profile') = 0 and jsonb_array_length(campus.me() -> 'forms' -> 'enroll') = 4,
-            'האתר מקבל את הגדרת הטפסים: ההרשמה שואלת רק שם וטלפון, בלי שדות של שיוך');
+select t.ok(jsonb_array_length(campus.me() -> 'forms' -> 'profile') = 0 and jsonb_array_length(campus.me() -> 'forms' -> 'enroll') = 0,
+            'האתר מקבל את הגדרת הטפסים: ההרשמה שואלת רק שם וטלפון, ובקשת ההצטרפות רק תפקיד, בלי שדות');
 select t.ok(jsonb_array_length(campus.me() -> 'cohorts') = 0, 'מי שלא השלים הרשמה לא רואה מחזורים');
 select t.ok(t.state($$select campus.register('דנה כהן', '050-1234567', '{}', false)$$) = '22023', 'אין הרשמה בלי אישור התנאים');
 select t.ok(t.state($$select campus.register('דנה כהן', '12', '{}', true)$$) = '22023', 'טלפון לא תקין נדחה');
@@ -190,6 +190,18 @@ select t.signup('t2'); select t.signup('t3'); select t.signup('t4');
 select t.login(t.u('t2')); select campus.register('חניך שתיים', '0502222222', '{}', true); reset role;
 select t.login(t.u('t3')); select campus.register('חניכה שלוש', '0503333333', '{}', true); reset role;
 select t.login(t.u('t4')); select campus.register('חניך ארבע', '0504444444', '{}', true); reset role;
+
+-- טופס הבקשה ריק מאז 21.12.2026: בבקשה בוחרים רק תפקיד, ומה שדפדפן ישן שולח (צוות, דרגה, גיל) לא נשמר.
+select t.ok((select value = '[]'::jsonb from campus.settings where key = 'form:enroll'), 'טופס בקשת ההצטרפות ריק: בלי צוות, דרגה, גיל והערה');
+select t.ok(campus_private.clean_answers(campus_private.setting('form:enroll', '[]'::jsonb), '{"team":"אלפא","rank":"סמל","age":20,"note":"הערה"}'::jsonb) = '{}'::jsonb,
+            'בקשה עם הטופס הריק שומרת {} גם כששולחים לה צוות, דרגה, גיל והערה');
+-- מכאן הבדיקות רצות עם טופס לדוגמה (צוות, דרגה, גיל, הערה), כדי לבדוק את המנגנון: שדות חובה, טווח, רשימת בחירה, ניקוי, עריכה והצגה לסגל.
+update campus.settings set value = $json$[
+    {"key":"team","label":"צוות","type":"text","required":true,"max":60},
+    {"key":"rank","label":"דרגה","type":"select","required":true,"options":["טוראי","רב״ט","סמל","סמ״ר","סגן","אחר"]},
+    {"key":"age","label":"גיל","type":"number","required":true,"min":17,"max":70},
+    {"key":"note","label":"הערה","type":"textarea","required":false,"max":400}
+  ]$json$::jsonb where key = 'form:enroll';
 
 select t.login(t.u('t1'));
 select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{"team":"אלפא","rank":"סמל","age":12}')$$) = '22023', 'גיל מחוץ לטווח נדחה');
