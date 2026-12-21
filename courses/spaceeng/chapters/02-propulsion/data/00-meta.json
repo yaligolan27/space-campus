@@ -40,22 +40,70 @@
     "t1": {
       "title": "סרטון סיכום: איך רקטה דוחפת",
       "minutes": 5,
-      "outline": "פעולה ותגובה, שימור התנע, דחף כקצב זרימה כפול מהירות פליטה, ומתקף. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+      "outline": "פעולה ותגובה, שימור התנע, דחף כקצב זרימה כפול מהירות פליטה, ומתקף.",
+      "src": "videos/t1-he.mp4",
+      "poster": "videos/t1-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t1.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t1-he.mp4",
+          "poster": "videos/t1-he-poster.jpg"
+        }
+      ]
     },
     "t2": {
       "title": "סרטון סיכום: הדחף הסגולי",
       "minutes": 5,
-      "outline": "שני מנועים באותו דחף, הדחף הסגולי כמדד לחיסכון, הדחף לפי הגובה, והפשרה בין דחף לחיסכון. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+      "outline": "שני מנועים באותו דחף, הדחף הסגולי כמדד לחיסכון, הדחף לפי הגובה, והפשרה בין דחף לחיסכון.",
+      "src": "videos/t2-he.mp4",
+      "poster": "videos/t2-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t2.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t2-he.mp4",
+          "poster": "videos/t2-he-poster.jpg"
+        }
+      ]
     },
     "t3": {
       "title": "סרטון סיכום: תא השריפה והנחיר",
       "minutes": 5,
-      "outline": "מחום למהירות, למה גז חם וקל, הנחיר המתכנס-מתבדר, ויחס ההתפשטות. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+      "outline": "מחום למהירות, למה גז חם וקל, הנחיר המתכנס-מתבדר, ויחס ההתפשטות.",
+      "src": "videos/t3-he.mp4",
+      "poster": "videos/t3-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t3.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t3-he.mp4",
+          "poster": "videos/t3-he-poster.jpg"
+        }
+      ]
     },
     "t4": {
       "title": "סרטון סיכום: משוואת הרקטה",
       "minutes": 5,
-      "outline": "הדלק שמאיץ את עצמו, משוואת ציולקובסקי, הקיר המעריכי, ומתקציב Δv לדלק. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+      "outline": "הדלק שמאיץ את עצמו, משוואת ציולקובסקי, הקיר המעריכי, ומתקציב Δv לדלק.",
+      "src": "videos/t4-he.mp4",
+      "poster": "videos/t4-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t4.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t4-he.mp4",
+          "poster": "videos/t4-he-poster.jpg"
+        }
+      ]
     },
     "t5": {
       "title": "סרטון סיכום: הדרך למסלול",

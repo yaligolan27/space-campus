@@ -552,7 +552,10 @@ async function quizAll(page, form, how) {
     {
       await gpg.waitForSelector('#glBody .gl-v iframe', { timeout: 8000 }).catch(() => {});
       const simFrame = async (th) => { await gpg.waitForFunction((t) => { const f = document.querySelector('#glBody .gl-v iframe'); return f && f.getAttribute('src').includes('.html?gl=' + t + '#'); }, th, { timeout: 8000 }).catch(() => {});
-        const fr = gpg.frames().find((f) => f.url().includes('-sims/') && f.url().includes('?gl=' + th + '#')); if (!fr) return null;
+        /* the src is set first and the frame loads a moment later (the cards are drawn again when they come in sight) */
+        let fr = null;
+        for (let i = 0; i < 40 && !fr; i++) { fr = gpg.frames().find((f) => f.url().includes('-sims/') && f.url().includes('?gl=' + th + '#')); if (!fr) await gpg.waitForTimeout(200); }
+        if (!fr) return null;
         await fr.waitForSelector('#fig .sim-stage, #fig .sim-missing', { timeout: 8000 }).catch(() => {});
         return fr.evaluate(() => ({ c: document.documentElement.className, fig: getComputedStyle(document.getElementById('fig')).backgroundColor, body: getComputedStyle(document.body).backgroundColor, pad: getComputedStyle(document.getElementById('fig')).paddingTop, ink: getComputedStyle(document.getElementById('fig')).getPropertyValue('--text').trim(), drawn: !!document.querySelector('#fig .sim-stage canvas') })); };
       const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
