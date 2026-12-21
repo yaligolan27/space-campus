@@ -82,7 +82,6 @@ try {
   await pa.goto(WEB + '/account/');
   await pa.getByRole('heading', { name: 'השלמת הרשמה' }).waitFor();
   await pa.getByLabel('טלפון נייד').fill('0500000001');
-  await pa.getByLabel('גוף').selectOption('מנהלת החלל');
   /* who sees what is said before the details are saved, and it names everyone the database shows them to:
      the owner of a digital course and a commander of the campus too (the same lines as the settings of the app) */
   ok(/מנהלי הקמפוס/.test(await pa.locator('.f-check').first().innerText()) && /אחראי\/ת הקורס והמפקד\/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי/.test(await pa.locator('.f-check').first().innerText()),
@@ -143,9 +142,12 @@ try {
   await pt.getByRole('heading', { name: 'השלמת הרשמה' }).waitFor();
   ok((await pt.getByLabel('שם מלא').inputValue()) === 'דנה לוי', 'registration: the name from the Google account is filled in');
   await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
-  ok((await pt.locator('.f-err:visible').count()) >= 2, 'registration: missing fields are marked');
+  ok((await pt.locator('.f-err:visible').count()) >= 1, 'registration: a missing field is marked');
+  /* the registration asks for a name and a phone, and nothing about where the person serves or works (the user, 2026-12-21) */
+  ok((await pt.locator('form.f .f-row label').allTextContents()).map((t) => t.replace(/\s*\*\s*$/, '').trim()).join('|') === 'שם מלא|טלפון נייד'
+    && (await pt.locator('form.f select').count()) === 0, 'registration: the form asks for a full name and a phone only');
+  ok(!/שיוך/.test(await txt(pt)), 'registration: no word about an affiliation on the page');
   await pt.getByLabel('טלפון נייד').fill('050-000 0002');
-  await pt.getByLabel('גוף').selectOption('חיל האוויר');
   await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
   await pt.getByText('כדי להירשם צריך לסמן').waitFor();
   for (const c of await pt.locator('.f-check input').all()) await c.check();
@@ -177,14 +179,14 @@ try {
   const S = {};
   for (const [k, email, name, phone] of [['cmdA', 'cmd.a@example.com', 'רון אברהם', '0500000011'], ['cmdB', 'cmd.b@example.com', 'שירה דהן', '0500000012'], ['lead', 'lead@example.com', 'יעל שחר', '0500000013']]) {
     S[k] = await session(email, name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'מנהלת החלל' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: {}, p_accept: true });
   }
   const people = [['yoav', 'יואב כהן', 'אלפא', 'רב״ט', 19, true], ['noa', 'נועה מזרחי', 'אלפא', 'סמל', 20, true], ['omer', 'עומר פרץ', 'בטא', 'סמ״ר', 21, true],
     ['maya', 'מאיה ביטון', 'בטא', 'סגן', 23, false], ['itay', 'איתי אזולאי', 'גמא', 'טוראי', 19, true], ['tal', 'טל שפירא', 'גמא', 'סמל', 20, true]];
   const home0 = await rpc(await session('yahli@example.com'), 'staff_home'), cohort = home0.cohorts[0].id;
   for (const [k, name, team, rank, age, consent] of people) {
     S[k] = await session(k + '@example.com', name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.findIndex((p) => p[0] === k)), p_org: { org: 'חיל האוויר' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.findIndex((p) => p[0] === k)), p_org: {}, p_accept: true });
     await rpc(S[k], 'request_enrollment', { p_cohort: cohort, p_answers: { team, rank, age }, p_location_consent: consent });
   }
   S.dana = await session('dana@example.com');
@@ -464,7 +466,7 @@ try {
   console.log('10. requests with a role');
   for (const [k, email, name, phone] of [['roni', 'roni@example.com', 'רוני גולן', '0500000031'], ['eli', 'eli@example.com', 'אלי נחום', '0500000032'], ['gil', 'gil@example.com', 'גיל רמון', '0500000033']]) {
     S[k] = await session(email, name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'חיל האוויר' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: {}, p_accept: true });
   }
   const Rq = await open(browser, { name: 'role request', phone: true, session: S.roni }), pr = Rq.page;
   await pr.goto(WEB + '/account/');
@@ -596,7 +598,7 @@ try {
 
   /* a permission given while the person is studying reaches the menu without a visit to the account page */
   S.zvi = await session('zvi@example.com', 'צבי לוי');
-  await rpc(S.zvi, 'register', { p_full_name: 'צבי לוי', p_phone: '0500000041', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  await rpc(S.zvi, 'register', { p_full_name: 'צבי לוי', p_phone: '0500000041', p_org: {}, p_accept: true });
   const M6 = await open(browser, { name: 'menu refresh', session: S.zvi }), pz = M6.page;
   await pz.goto(WEB + '/apollo/');
   await pz.waitForTimeout(3500);
@@ -695,6 +697,21 @@ try {
   }
   ok((await pw.locator('.tabbar .tab[aria-current="page"]').innerText()).trim() === 'מפקדים', 'new, phone: the staff\'s tab bar holds the commanders\' system, and it is marked');
   ok(away.length === 0, 'new: nothing is loaded from another site', [...new Set(away)].join(' '));
+
+  /* a field that was taken off the join request: what was answered to it leaves the lists and the cards, the rest stays */
+  const formWas = (await rpc(S.admin, 'me')).forms.enroll;
+  await rpc(S.admin, 'admin_set_setting', { p_key: 'form:enroll', p_value: formWas.filter((f) => f.key === 'team' || f.key === 'note') });
+  await pw.setViewportSize({ width: 1280, height: 900 });
+  await pw.goto(WEB + '/maslul/' + B12 + 't/' + noaE.enrollment_id);
+  await pw.reload();
+  await pw.locator('.stf .tc-chips').first().waitFor();
+  const cardNow = await pw.locator('.stf #view').innerText();
+  ok(/צוות אלפא/.test(cardNow) && !/סמל|גיל 20|דרגה/.test(cardNow), 'a field taken off the join request: the trainee card keeps the team and drops the rank and the age', cardNow.slice(0, 300));
+  await pw.goto(WEB + '/maslul/' + B12 + 'trainees');
+  await pw.locator('.stf .t-row').first().waitFor();
+  const listNow = await pw.locator('.stf #view').innerText();
+  ok(/אלפא/.test(listNow) && !/סמל|סמ״ר|רב״ט|טוראי/.test(listNow), 'a field taken off the join request: the list of trainees shows no rank', listNow.slice(0, 300));
+  await rpc(S.admin, 'admin_set_setting', { p_key: 'form:enroll', p_value: formWas });
   await Nw.context.close();
 
   /* a personal commander on a phone: own trainees only, the same marks */

@@ -42,7 +42,7 @@ const refused = (p) => p.then(() => false, () => true);
 async function person(email, name, phone) {                        /* signs in for the first time and fills the registration */
   const s = await session(email, name);
   const me = await rpc(s, 'me');
-  if (!me.profile || !me.profile.registered_at) await rpc(s, 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'מנהלת החלל' }, p_accept: true });
+  if (!me.profile || !me.profile.registered_at) await rpc(s, 'register', { p_full_name: name, p_phone: phone, p_org: {}, p_accept: true });
   return s;
 }
 

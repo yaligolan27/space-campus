@@ -1440,7 +1440,10 @@
      closes it. Only a class changes: no address, no redraw. One listener for every screen that shows it; the height
      from the bottom is --fab-bottom, so a screen with a tab bar can lift it. */
   function rikiFab() {
-    return '<div class="rk-fab" id="rkFab"><button type="button" class="rk-fab-b" aria-disabled="true" aria-expanded="false" aria-controls="rkFabNote" aria-label="ריקי, נעולה כרגע">' + ic('chat') + '<span class="rk-fab-l">' + ic('lock') + '</span></button>' +
+    /* her face, round, in place of the mark that looked like a message (the user, 2026-12-21). The same drawing as on her
+       screens (rkFaceSvg), framed on the head and standing still: a locked door does not wave. */
+    var face = rkFaceSvg('fab').replace(/^<svg [^>]*>/, '<svg viewBox="46 42 228 228" aria-hidden="true" focusable="false">');
+    return '<div class="rk-fab" id="rkFab"><button type="button" class="rk-fab-b" aria-disabled="true" aria-expanded="false" aria-controls="rkFabNote" aria-label="ריקי, נעולה כרגע"><span class="rk-fab-p nova" data-emotion="happy">' + face + '</span><span class="rk-fab-l">' + ic('lock') + '</span></button>' +
       '<p class="rk-fab-n" id="rkFabNote" role="status" hidden><b>ריקי עוד לא כאן</b>בקרוב אפשר יהיה ללמד אותה את מה שלמדת.</p></div>';
   }
   function rikiFabSet(on) {
@@ -3532,7 +3535,7 @@
     if (a.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.</p><div class="me-acts"><a class="btn pri sm" href="' + acct + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
     }
     var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
@@ -4312,7 +4315,7 @@
     if (MY.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">הפרטים האישיים נשמרים בחשבון. נכנסים עם Google.</p><div class="me-acts"><a class="btn pri sm" href="' + page + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
     }
     var org = (m.forms && m.forms.profile) || [];
@@ -4387,7 +4390,7 @@
      What an account sets for itself, and the ways out: how the screens look, the account, writing to the team, and what
      is kept about the learner. Opened by the gear attached to the user button. */
   var PRIVACY = [
-    'פרטי ההרשמה: שם מלא, טלפון, שיוך וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
+    'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
     'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',

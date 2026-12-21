@@ -1495,8 +1495,8 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
 {
   const J = JSON.stringify, T = Math.floor((NOW.getTime() + 2 * 36e5) / DAY);
   const IN = { n: 'נועה', r: 1, c: true, t: true, k: true };
-  const ME_ACCT = { email: 'noa@example.com', profile: { full_name: 'נועה לוי', phone: '050-0000000', registered_at: '2026-12-01', status: 'active', org: { unit: 'יחידה 1' } },
-    forms: { profile: [{ key: 'unit', label: 'יחידה' }] }, enrollments: [{ status: 'approved', requested_role: 'trainee', cohort: 'מחזור י״ח', cohort_id: 1 }], staff: [] };
+  const ME_ACCT = { email: 'noa@example.com', profile: { full_name: 'נועה לוי', phone: '050-0000000', registered_at: '2026-12-01', status: 'active', org: { org: 'גוף ישן' } },   /* saved before 2026-12-21: the form asks for a name and a phone only, so it is never shown */
+    forms: { profile: [] }, enrollments: [{ status: 'approved', requested_role: 'trainee', cohort: 'מחזור י״ח', cohort_id: 1 }], staff: [] };
   const A = (ci, tk) => MED.ch['ap0' + ci].t[+tk.slice(1) - 1].a.map((x) => x[0]);
   const steps = (c, k) => c.lessons[k - 1].steps;
   const allRead = (c, ks) => Object.fromEntries(ks.flatMap((k) => Array.from({ length: steps(c, k) }, (_, j) => ['t' + k + '-s' + (j + 1), 1])));
@@ -1598,7 +1598,7 @@ const MED = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-me.json'), 
   check('me: a patch for each part, none yet', await p.locator('#me-ach .me-patch').count() === MED.parts.length && await p.locator('#me-ach .me-patch.got').count() === 0);
   await p.waitForSelector('#meAcct .me-kv', { timeout: 5000 }).catch(() => {});
   const ac = norm(await text(p, '#meAcct'));
-  check('me: my details from the account: name, phone, unit, the course approved', /נועה לוי/.test(ac) && /050-0000000/.test(ac) && /יחידה 1/.test(ac) && /אושרה/.test(ac) && await href(p, '#meAcct a.btn') === '../account/index.html', ac.slice(0, 120));
+  check('me: my details from the account: name, phone, the course approved, and nothing about an affiliation', /נועה לוי/.test(ac) && /050-0000000/.test(ac) && !/גוף ישן|שיוך/.test(ac) && /אושרה/.test(ac) && await href(p, '#meAcct a.btn') === '../account/index.html', ac.slice(0, 120));
   const dl = p.waitForEvent('download', { timeout: 5000 }).catch(() => null);
   await p.click('[data-me="save"]');
   const file = await dl;
