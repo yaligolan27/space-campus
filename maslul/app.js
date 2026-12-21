@@ -168,6 +168,7 @@
   IC.edit = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>';
   IC.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>';
   IC.lock = IC.lock || '<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+  IC.soon = '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>';
   function ic(n, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
   }
@@ -505,6 +506,12 @@
     return { ch: ch, L: L, f: f, left: Math.max(1, Math.round(L.min * (1 - f))), i: ch.lessons.indexOf(L) + 1, test: false };
   }
   function partOf(id) { for (var i = 0; i < C.parts.length; i++) if (C.parts[i].ids.indexOf(id) >= 0) return i; return 0; }
+  /* the stations of a part: its chapters, and the chapters still in preparation (grey, not a link) in the order of their
+     numbers. A chapter in preparation lights up by itself when it is built (tools/build_maslul.py, soon_parts). */
+  function stations(P) {
+    return P.ids.map(chapter).filter(Boolean).concat((P.soon || []).map(function (x) { return { soon: true, num: x.num, n: x.n, short: x.short, why: x.why }; }))
+      .sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); });
+  }
   function courseDone(s) { return C.chapters.filter(function (c) { return progress(s, c).proven; }).length; }
   function lessonHref(ch, L) { return SP.lesson + ch.id + '/' + L.id; }
   function anyStarted(s) { return C.chapters.some(function (c) { var p = progress(s, c); return p.done || p.started; }); }
@@ -839,9 +846,10 @@
     /* the map of the course (the user, 2026-12-20: the map as it was, a wave of stations for each part, and a press on a
        chapter goes straight into it, to the stage where it goes on, with no second button). The tabs choose the part. */
     var curPart = partOf(n.ch.id), pi = VIEW.part != null ? VIEW.part : curPart;
-    var P = C.parts[pi], chs = P.ids.map(chapter).filter(Boolean);
-    function stState(ch) { var p = progress(s, ch); return p.proven ? 'done' : ch.id === n.ch.id ? 'now' : 'todo'; }
+    var P = C.parts[pi], chs = stations(P);
+    function stState(ch) { if (ch.soon) return 'soon'; var p = progress(s, ch); return p.proven ? 'done' : ch.id === n.ch.id ? 'now' : 'todo'; }
     function stSmall(ch) {
+      if (ch.soon) return 'בהכנה';
       var p = progress(s, ch), st = stState(ch), k = stageNow(s, ch);
       if (st === 'done') return 'הושלם';
       if (k === 'sum') return 'נשאר מבחן התרגול';
@@ -850,9 +858,9 @@
     }
     function label(c) { return 'פרק ' + c.num + ': ' + c.short + ', ' + stSmall(c); }
     var parts = C.parts.map(function (p, i) {
-      var dots = p.ids.map(function (id) { var c = chapter(id), st = c ? stState(c) : 'todo'; return '<i class="' + (st === 'done' ? 'd-pri' : st === 'now' ? 'd-now' : '') + '"></i>'; }).join('');
+      var all = stations(p), dots = all.map(function (c) { var st = stState(c); return '<i class="' + (st === 'done' ? 'd-pri' : st === 'now' ? 'd-now' : st === 'soon' ? 'd-soon' : '') + '"></i>'; }).join('');
       var dn = p.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
-      return '<button type="button" class="part' + (i === pi ? ' on' : '') + '" data-part="' + i + '" aria-pressed="' + (i === pi) + '"><b>' + esc(p.n.replace(' · ', ': ')) + '</b><span class="dots" aria-hidden="true">' + dots + '</span><small>' + (dn ? dn + ' מתוך ' + p.ids.length + ' פרקים' : esc(p.w)) + '</small></button>';
+      return '<button type="button" class="part' + (i === pi ? ' on' : '') + '" data-part="' + i + '" aria-pressed="' + (i === pi) + '"><b>' + esc(p.n.replace(' · ', ': ')) + '</b><span class="dots" aria-hidden="true">' + dots + '</span><small>' + (dn ? dn + ' מתוך ' + all.length + ' פרקים' : p.ids.length ? esc(p.w) : 'בהכנה') + '</small></button>';
     }).join('');
     var k = chs.length, Wd = 1200, xs = chs.map(function (c, i) { return Wd - (i + 0.5) * Wd / k; }), ys = chs.map(function (c, i) { return i % 2 ? 80 : 40; });
     function pathTo(m) {
@@ -866,17 +874,19 @@
       (reach > 0 ? '<path d="' + pathTo(reach) + '" fill="none" stroke="var(--pri)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : '') + '</svg>' +
       chs.map(function (c, i) {
         var st = stState(c);
+        if (c.soon) return '<span class="st soon' + (i % 2 ? ' lo' : ' hi') + '" data-soon="' + c.num + '" title="' + esc(c.why) + '"><span class="st-c">' + ic('soon') + '</span><b>' + esc(c.short) + '</b><small>בהכנה</small></span>';
         return '<a class="st ' + st + (i % 2 ? ' lo' : ' hi') + '" href="' + chHref(s, c) + '" data-ch="' + c.id + '" aria-label="' + esc(label(c)) + '">' +
           '<span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
           (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc(c.short) + '</b><small>' + esc(stSmall(c)) + '</small></a>';
       }).join('') + '</div>';
     var vpath = chs.map(function (c) {
       var st = stState(c);
+      if (c.soon) return '<span class="vs soon" data-soon="' + c.num + '"><span class="st-c">' + ic('soon') + '</span><span class="vs-t"><b>' + esc('פרק ' + c.num + ': ' + c.short) + '</b><small>בהכנה</small></span></span>';
       return '<a class="vs ' + st + '" href="' + chHref(s, c) + '" data-ch="' + c.id + '" aria-label="' + esc(label(c)) + '"><span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
         '<span class="' + (st === 'now' ? 'bub' : 'vs-t') + '">' + (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc('פרק ' + c.num + ': ' + c.short) + '</b><small>' + esc(stSmall(c)) + '</small></span>' + ic('chev', 'vs-c') + '</a>';
     }).join('');
     var ptabs = C.parts.map(function (p, i) { return '<button type="button" data-part="' + i + '" class="' + (i === pi ? 'on' : '') + '" aria-pressed="' + (i === pi) + '">' + esc(p.short) + '</button>'; }).join('');
-    var dn = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
+    var dn = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, ready = P.ids.length;
     var nav = sideNav(pr);
     var wk = week(s), sn = streak(s);
     var rail = '<aside class="col-side only-d" aria-label="הרצף והחזרה">' + hook(s, pr, 'rail') +
@@ -891,11 +901,11 @@
       '<div class="cols"><div class="col-main">' +
       '<div class="only-d">' + hero(s, 'course') + '</div>' +
       '<div class="only-m">' + hook(s, pr, 'top') + '</div>' +
-      (C.cat.building && !SP.sys ? '<p class="building" data-building><span class="chip sun">בבנייה</span><span>פרקים נוספים בדרך. כל פרק חדש יופיע כאן במפה כשיהיה מוכן.</span></p>' : '') +
+      (C.cat.building && !SP.sys ? '<p class="building" data-building><span class="chip sun">בבנייה</span><span>' + (C.cat.soon ? 'הפרקים באפור עוד בהכנה. כל פרק נדלק כאן במפה כשהוא מוכן.' : 'פרקים נוספים בדרך. כל פרק חדש יופיע כאן במפה כשיהיה מוכן.') + '</span></p>' : '') +
       '<div class="parts only-d" role="group" aria-label="חלקי הקורס">' + parts + '</div>' +
-      '<section class="card only-d map" aria-label="' + esc('מפת הקורס: ' + P.n) + '"><div class="card-h"><h2>' + esc(P.n.replace(' · ', ': ')) + '</h2><small>לוחצים על פרק ונכנסים אליו</small></div>' + wave + '</section>' +
+      '<section class="card only-d map" aria-label="' + esc('מפת הקורס: ' + P.n) + '"><div class="card-h"><h2>' + esc(P.n.replace(' · ', ': ')) + '</h2><small>' + (ready ? 'לוחצים על פרק ונכנסים אליו' : 'הפרקים של החלק הזה בהכנה') + '</small></div>' + wave + '</section>' +
       '<div class="only-m"><div class="ptabs" role="group" aria-label="חלקי הקורס">' + ptabs + '</div>' +
-      '<div class="phead"><b>' + esc(P.n.replace(' · ', ': ')) + '</b><small>' + dn + ' מתוך ' + P.ids.length + '</small></div><div class="vpath">' + vpath + '</div></div>' +
+      '<div class="phead"><b>' + esc(P.n.replace(' · ', ': ')) + '</b><small>' + (ready ? dn + ' מתוך ' + chs.length : 'בהכנה') + '</small></div><div class="vpath">' + vpath + '</div></div>' +
       (SP.sys ? '<div class="px" data-px="' + pi + '" hidden></div>' : '') +
       '</div>' + rail + '</div></main></div>' + tabbar(SP.sys ? '#/sys/course' : '#/course/' + C.id, pr);
     APP.onclick = function (e) {

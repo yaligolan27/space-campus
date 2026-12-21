@@ -62,16 +62,43 @@ def short(name: str) -> str:
     return name.split(":")[0].strip()
 
 
-def course(packs: Path, cid: str):
+def soon_parts(courses_dir: Path, cid: str, parts: list, built: dict) -> list:
+    """The parts of the course map with the chapters still in preparation. A chapter listed in course.json whose folder
+    is not built yet (the user, 2026-12-21: show the rest of the chapters in grey, "in preparation"; each one lights up
+    when it is built) becomes a grey station ("soon": number, name and question) in its part, after its built chapters
+    when its number is higher. built: slug -> pack id of the built chapters. With nothing in preparation the parts of
+    the pack stay as they are."""
+    cj = courses_dir / cid / "course.json"
+    if not cj.is_file():
+        return parts
+    src = json.loads(cj.read_text(encoding="utf-8"))
+    by = {e["slug"]: e for e in src.get("chapters", [])}
+    if all(s in built for p in src.get("parts", []) for s in p.get("chapters", []) if s in by):
+        return parts
+    out = []
+    for p in src.get("parts", []):
+        slugs = [s for s in p.get("chapters", []) if s in by]
+        soon = [{"num": by[s]["n"], "n": by[s]["title"], "short": short(by[s]["title"]), "why": plain(by[s].get("guiding_question", ""))}
+                for s in slugs if s not in built]
+        ids = [built[s] for s in slugs if s in built]
+        if not ids and not soon:
+            continue
+        n = plain(p["title"])
+        out.append({"n": n, "short": n.split("·")[-1].strip(), "w": plain(p.get("sub", "")), "ids": ids, **({"soon": soon} if soon else {})})
+    return out
+
+
+def course(packs: Path, cid: str, courses_dir: Path = None):
     dom = json.loads((packs / cid / "domain.json").read_text(encoding="utf-8"))
     topics = {t["id"]: t for b in dom.get("branches", []) for t in b.get("topics", [])}
-    chapters, cards = [], []
+    chapters, cards, built = [], [], {}
     for p in dom.get("parts", []):
         for pid in p["ids"]:
             f = packs / cid / f"{pid}.json"
             if not f.exists():
                 continue
             pk = json.loads(f.read_text(encoding="utf-8"))
+            built[pk.get("slug") or pid] = pid
             t = topics.get(pid, {})
             lessons = []
             for L in pk.get("lessons", []):
@@ -89,6 +116,8 @@ def course(packs: Path, cid: str):
                     continue
                 cards.append({k: c[k] for k in ("id", "sec", "q", "options", "ok", "why", "a", "explain") if k in c} | {"ch": pid})
     parts = [{"n": p["n"], "short": p["n"].split("·")[-1].strip(), "w": p.get("w", ""), "ids": p["ids"]} for p in dom.get("parts", [])]
+    if courses_dir:
+        parts = soon_parts(courses_dir, cid, parts, built)
     outline = {"id": cid, "name": dom.get("name"), "add": dom.get("add"), "n": dom.get("n"), "parts": parts, "chapters": chapters}
     return outline, cards
 
@@ -303,7 +332,7 @@ def main():
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
             raise SystemExit(f"maslul: no packs for course '{cid}' in {a.packs} (tools/build_hub_apollo.py --course {cid})")
-        c, cards = course(Path(a.packs), cid)
+        c, cards = course(Path(a.packs), cid, Path(a.courses))
         if not c["chapters"]:
             print(f"maslul: {cid} has no built chapter yet, left out of the campus until it has one")
             continue
@@ -316,6 +345,9 @@ def main():
                         "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover(Path(a.courses), cid, regs.index(reg), out)})
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
             catalog[-1]["building"] = True
+        soon = sum(len(p.get("soon", [])) for p in c["parts"])
+        if soon:                         # chapters still in preparation: grey stations on the course map
+            catalog[-1]["soon"] = soon
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
     (out / "catalog.json").write_text(json.dumps({"courses": catalog}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):
