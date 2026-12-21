@@ -108,12 +108,36 @@
     "t5": {
       "title": "סרטון סיכום: הדרך למסלול",
       "minutes": 5,
-      "outline": "שלבים, הפסד הכבידה, פנייה בכבידה ולחץ דינמי מרבי, ניהוג, ואתר השיגור. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+      "outline": "שלבים, הפסד הכבידה, פנייה בכבידה ולחץ דינמי מרבי, ניהוג, ואתר השיגור.",
+      "src": "videos/t5-he.mp4",
+      "poster": "videos/t5-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t5.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t5-he.mp4",
+          "poster": "videos/t5-he-poster.jpg"
+        }
+      ]
     },
     "t6": {
       "title": "סרטון סיכום: איזה מנוע לאיזו משימה",
       "minutes": 5,
-      "outline": "מקור האנרגיה והחומר הנפלט, מוצק ונוזלי, הנעת לוויינים, הנעה חשמלית, ובחירת הנעה. הסרטון עוד לא הופק: ההפקה ממתינה לאישור."
+      "outline": "מקור האנרגיה והחומר הנפלט, מוצק ונוזלי, הנעת לוויינים, הנעה חשמלית, ובחירת הנעה.",
+      "src": "videos/t6-he.mp4",
+      "poster": "videos/t6-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t6.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t6-he.mp4",
+          "poster": "videos/t6-he-poster.jpg"
+        }
+      ]
     }
   },
   "exam": {
