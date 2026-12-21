@@ -113,6 +113,7 @@ async function start(extra = {}) {
       ANTHROPIC_API_KEY: 'sk-ant-e2e-not-a-real-key', ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`,
       RIKI_DATA_URL: `http://127.0.0.1:${FAKE}/broken/{course}/riki/data.json,http://127.0.0.1:${FAKE}/{course}/riki/data.json`,
       RIKI_LIMIT_USER: '6', RIKI_LIMIT_IP: '400', RIKI_LIMIT_DAY: '1500', RIKI_MONTH_USD: '30', RIKI_SALT: 'e2e',
+      RIKI_ACCESS: 'everyone',                              // most checks below talk as a registered account outside the course
       ...extra,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -251,9 +252,10 @@ try {
     psql(`update campus.profiles set status = 'active' where id = '${WHO.other}'`);
   });
 
-  // ---------------- member mode (a setting, off by default)
-  await start({ RIKI_ACCESS: 'member' });
-  await ok('מצב member: רשום שאינו בקורס נדחה (not_member), חניך מאושר מקבל את ריקי', async () => {
+  // ---------------- locked to the course's people: the default since 2026-12-21; the old value "active" does not open it
+  for (const mode of ['member', 'active', 'x']) {
+  await start({ RIKI_ACCESS: mode });
+  await ok('ריקי נעולה (' + mode + '): רשום שאינו בקורס נדחה (not_member), חניך מאושר מקבל את ריקי', async () => {
     const auth = 'Bearer ' + (await token(WHO.other));
     assert.equal((await call(STATUS(), { auth })).body.why, 'not_member');
     const r = await call(TURN(), { auth });
@@ -261,6 +263,8 @@ try {
     const t = await call(TURN(), { auth: 'Bearer ' + (await token(WHO.trainee)) });
     assert.equal(t.status, 200, JSON.stringify(t.body)); assert.equal(t.body.left, 5);
   });
+  psql(`delete from campus_private.ai_usage where feature = 'riki'`);
+  }
 
   // ---------------- no key yet
   await start({ ANTHROPIC_API_KEY: '' });

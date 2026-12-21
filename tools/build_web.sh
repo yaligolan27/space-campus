@@ -30,6 +30,12 @@ cp -R hub dist/hub
 mkdir -p dist/old
 sed 's#<base href="hub/">#<base href="../hub/">#' dist/hub/index.html > dist/old/index.html
 rm dist/hub/index.html
+# Only the courses of the campus list (courses/courses.json) are published: a course kept in the previous version but not
+# in the campus (e.g. "הכשרת חלל", hidden since 2026-12-14) stays in the repository and is not on the site at all.
+for d in dist/hub/packs/*/; do
+  id="$(basename "$d")"
+  python3 -c 'import json,sys; sys.exit(0 if any(c.get("id")==sys.argv[1] for c in json.load(open("courses/courses.json"))["courses"]) else 1)' "$id" || rm -rf "$d"
+done
 grep -q '<base href="../hub/">' dist/old/index.html || { echo "dist/old/index.html: the base address was not set" >&2; exit 1; }
 cp hosting/site-root.html dist/index.html
 mkdir -p dist/classic && cp hosting/classic.html dist/classic/index.html   # the user's entrance to the previous Apollo chapter pages
