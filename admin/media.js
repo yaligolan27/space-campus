@@ -107,6 +107,7 @@
     }).then(function () {
       $('gate').hidden = true; $('app').hidden = false;
       window.addEventListener('hashchange', fromHash);
+      dropAnywhere();
       fromHash();
     }).catch(function (e) {
       gate('אין נתונים', 'רשימת הפרקים לא נטענה. אם האתר רק עכשיו התעדכן, ניסיון נוסף בעוד דקה יעזור.', [retryBtn()], (e && e.message) || '');
@@ -120,7 +121,7 @@
         state.missing = /PGRST202|PGRST106/.test(String(e.code)) || /could not find the function/i.test(e.message || '');
         if (!state.missing) throw e;
       });
-    }).then(render);
+    }).then(function () { bulk.items = []; renderBulk(); render(); });
   }
   function fromHash() {
     var id = decodeURIComponent((location.hash || '').slice(1));
@@ -149,6 +150,7 @@
     add(box, h('div', { class: 'seg', role: 'group', 'aria-label': 'קורס' }, state.courses.map(function (c) {
       return btn(c.name, '', function () {
         if (c.id === state.course) return;
+        if (bulk.running) return toast('ההעלאה עוד רצה. אפשר לעבור קורס כשהיא תסתיים.');
         stopAudio(); state.course = c.id; state.open = ''; state.drafts = {};
         loadCourse().catch(function (e) { toast(M.explain(e)); });
       }, { 'aria-pressed': String(c.id === state.course) });
@@ -201,6 +203,7 @@
     else delete state.media[ch.id][kind];
     delete state.drafts[ch.id + ':' + kind];
     redraw(ch, kind);
+    if (!bulk.running) drawBulk();
   }
 
   // ---------------------------------------------------------------- דף ההפקה
@@ -332,13 +335,14 @@
       a.src = url;
     });
   }
+  /* מחזיר הבטחה: true כשהפודקאסט נשמר, false כשלא (וההסבר כבר כתוב ב-ctx.status). ctx.quiet: בלי הודעה קופצת, לרשימת הקבצים. */
   function uploadPodcast(ctx, file) {
     var e = ext(file);
-    if (!AUDIO_TYPE[e]) return failed(ctx, { text: 'צריך קובץ שמע: m4a (כמו ש-NotebookLM מוריד), mp3 או wav.' });
-    if (file.size > MAX_FILE) return failed(ctx, { text: 'הקובץ שוקל ' + size(file.size) + '. אפשר להעלות עד 50MB לקובץ.' });
+    if (!AUDIO_TYPE[e]) { failed(ctx, { text: 'צריך קובץ שמע: m4a (כמו ש-NotebookLM מוריד), mp3 או wav.' }); return Promise.resolve(false); }
+    if (file.size > MAX_FILE) { failed(ctx, { text: 'הקובץ שוקל ' + size(file.size) + '. אפשר להעלות עד 50MB לקובץ.' }); return Promise.resolve(false); }
     var old = dataOf(ctx.ch.id, 'podcast'), path = M.pathFor(state.course, ctx.ch.id, 'podcast') + '.' + e;
     ctx.status.className = 'm-status'; busy(ctx, true); progress(ctx, 0, 'מעלה את הקובץ…');
-    duration(file).then(function (sec) {
+    return duration(file).then(function (sec) {
       return M.upload(path, file, { type: AUDIO_TYPE[e], onProgress: function (p) { progress(ctx, p, 'מעלה את הקובץ… ' + Math.round(p * 100) + '%'); } }).then(function () {
         var data = { path: path, bytes: file.size, name: file.name };
         if (sec) data.seconds = sec;
@@ -347,8 +351,9 @@
       });
     }).then(function (saved) {
       setData(ctx.ch, 'podcast', saved);
-      toast(old && (old.topics || []).length ? 'הקובץ הוחלף. כדאי לבדוק שזמני הנושאים עדיין מתאימים.' : 'הפודקאסט נשמר. נשאר לסמן מתי מתחיל כל נושא.');
-    }).catch(function (err) { failed(ctx, err); });
+      if (!ctx.quiet) toast(old && (old.topics || []).length ? 'הקובץ הוחלף. כדאי לבדוק שזמני הנושאים עדיין מתאימים.' : 'הפודקאסט נשמר. נשאר לסמן מתי מתחיל כל נושא.');
+      return true;
+    }).catch(function (err) { failed(ctx, err); return false; });
   }
   function podcastCard(ctx, d) {
     var c = ctx.card;
@@ -476,15 +481,16 @@
     }
     return Promise.resolve(next());
   }
+  /* כמו uploadPodcast: הבטחה של true או false */
   function uploadSlides(ctx, files) {
     var pdf = files.length === 1 && (ext(files[0]) === 'pdf' || files[0].type === 'application/pdf') ? files[0] : null;
     var images = files.filter(function (f) { return /^image\/(png|jpeg|webp)$/.test(f.type); });
-    if (!pdf && images.length !== files.length) return failed(ctx, { text: 'צריך קובץ PDF אחד (כך NotebookLM מוריד מצגת), או תמונות של השקפים. קובץ PowerPoint לא נפתח בדפדפן: מורידים מ-NotebookLM כ-PDF.' });
+    if (!pdf && images.length !== files.length) { failed(ctx, { text: 'צריך קובץ PDF אחד (כך NotebookLM מוריד מצגת), או תמונות של השקפים. קובץ PowerPoint לא נפתח בדפדפן: מורידים מ-NotebookLM כ-PDF.' }); return Promise.resolve(false); }
     var base = M.pathFor(state.course, ctx.ch.id, 'slides'), done = [], total = 0;
     ctx.status.className = 'm-status'; busy(ctx, true); progress(ctx, 0, 'מכין את השקפים…');
     var making = pdf ? pagesOfPdf(pdf, function (i, n) { progress(ctx, 0.4 * i / n, 'מכין את השקפים… ' + i + ' מתוך ' + n); })
       : pagesOfImages(images, function (i, n) { progress(ctx, 0.4 * i / n, 'מכין את השקפים… ' + i + ' מתוך ' + n); });
-    making.then(function (blobs) {
+    return making.then(function (blobs) {
       if (!blobs.length) throw { text: 'לא נמצאו עמודים בקובץ.' };
       var i = 0, extra = pdf && pdf.size <= MAX_FILE ? 1 : 0;
       function next() {
@@ -507,10 +513,13 @@
       data.bytes = total;
       return M.save(state.course, ctx.ch.id, 'slides', data);
     }).then(function (saved) {
-      setData(ctx.ch, 'slides', saved); toast(savedText('slides'));
+      setData(ctx.ch, 'slides', saved);
+      if (!ctx.quiet) toast(savedText('slides'));
+      return true;
     }).catch(function (err) {
       if (!(err && (err.text || err.code))) try { console.warn('slides:', err); } catch (e) { /* אין קונסולה */ }
-      M.removeFiles(done).then(function () { failed(ctx, err && (err.text || err.code) ? err : { text: 'הקובץ לא נפתח. כדאי לוודא שזה PDF תקין ולנסות שוב.' }); });
+      var fail = function () { failed(ctx, err && (err.text || err.code) ? err : { text: 'הקובץ לא נפתח. כדאי לוודא שזה PDF תקין ולנסות שוב.' }); return false; };
+      return M.removeFiles(done).then(fail, fail);
     });
   }
   function slidesCard(ctx, d) {
@@ -548,6 +557,164 @@
       h('p', { class: 'm-fine' }, 'מתקבל רק קישור של Google (notebooklm.google.com או notebook.google.com). לפני המעבר הלומדים רואים הבהרה: המחברת נפתחת אצל Google, צריך חשבון Google אישי, והשאלות נשלחות ל-Google ולא נשמרות אצלנו.')]);
     if (d) add(c, [meta([day(d.updated_at) ? 'עודכן ' + day(d.updated_at) : '']),
       h('div', { class: 'm-actions end' }, h('a', { class: 'btn ghost sm', href: d.url, target: '_blank', rel: 'noopener noreferrer' }, 'לפתוח לבדיקה ↗'), deleteButton(ctx, 'הקישור למחברת נמחק מהפרק.'))]);
+  }
+
+  // ---------------------------------------------------------------- כל הקבצים בבת אחת
+  /* גוררים את כל מה שירד מ-NotebookLM אל מלבן אחד. כל קובץ משויך לפרק לפי המספר שבשם שלו ("apollo-03 פודקאסט", "פרק 3"),
+     ולסוג לפי הסיומת: שמע הוא פודקאסט, PDF הוא מצגת. קובץ בלי מספר פרק מקבל רשימה לבחירה, ומה שכבר באתר לא מוחלף בלי אישור בשורה שלו.
+     ההעלאה עצמה היא אותה העלאה של הכרטיסים (uploadPodcast, uploadSlides), קובץ אחרי קובץ. באותו מקום: קישור אחד למחברת לכל הפרקים. */
+  var bulk = { items: [], running: false, list: null, go: null, clear: null, sum: null };
+  function chapters() { return (state.sheet && state.sheet.chapters) || []; }
+  function chapterOfName(name) {
+    var base = String(name || '').replace(/\.[a-z0-9]{2,5}$/i, '');
+    var id = state.course.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var m = new RegExp('(?:^|[^a-z])' + id + '[\\s_.-]*0*(\\d{1,3})(?!\\d)', 'i').exec(base) || /פרק[\s_.-]*0*(\d{1,3})(?!\d)/.exec(base);
+    return m ? chapters().filter(function (c) { return +c.n === +m[1]; })[0] || null : null;
+  }
+  function bulkItem(file) {
+    var e = ext(file), it = { file: file, kind: '', why: '', ch: chapterOfName(file.name), replace: false, state: '', msg: '' };
+    if (AUDIO_TYPE[e] && e !== 'mp4') it.kind = 'podcast';
+    else if (e === 'pdf') it.kind = 'slides';
+    else if (e === 'mp4' || /^video\//.test(file.type)) it.why = 'קובץ וידאו לא עולה כאן. כאן עולים פודקאסט (שמע) ומצגת (PDF).';
+    else if (/^(png|jpe?g|webp)$/.test(e)) it.why = 'תמונות של שקפים מעלים בכרטיס המצגת של הפרק, כולן יחד.';
+    else if (/\.pptx?$/i.test(file.name)) it.why = 'קובץ PowerPoint לא נפתח בדפדפן. מורידים את המצגת מ-NotebookLM כ-PDF.';
+    else it.why = 'הסוג של הקובץ לא מוכר. כאן עולים קובץ שמע (m4a, mp3, wav) ו-PDF.';
+    if (it.kind && file.size > MAX_FILE) { it.why = 'הקובץ שוקל ' + size(file.size) + '. אפשר להעלות עד 50MB לקובץ.'; it.kind = ''; }
+    return it;
+  }
+  /* למה שורה לא תעלה עכשיו: '' כשהיא מוכנה, 'replace' כשצריך אישור להחלפה */
+  function problem(it) {
+    if (!it.kind) return it.why;
+    if (!it.ch) return 'צריך לבחור לאיזה פרק הקובץ שייך.';
+    var i = bulk.items.indexOf(it);
+    for (var j = 0; j < i; j++) {
+      var o = bulk.items[j];
+      if (o.state !== 'done' && o.kind === it.kind && o.ch === it.ch) return 'קובץ אחר ברשימה כבר הולך ל' + KINDS[it.kind] + ' של פרק ' + it.ch.n + '. כדאי לבחור פרק אחר או לנקות את הרשימה.';
+    }
+    if (dataOf(it.ch.id, it.kind) && !it.replace) return 'replace';
+    return '';
+  }
+  function addFiles(files) {
+    if (state.missing || bulk.running) return;
+    var seen = bulk.items.map(function (it) { return it.file.name + '|' + it.file.size + '|' + it.file.lastModified; });
+    Array.prototype.forEach.call(files || [], function (f) {
+      var key = f.name + '|' + f.size + '|' + f.lastModified;
+      if (seen.indexOf(key) < 0) { seen.push(key); bulk.items.push(bulkItem(f)); }
+    });
+    drawBulk();
+    var box = $('bulk'); if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }
+  function bulkRow(it) {
+    var done = it.state === 'done', p = done ? '' : problem(it);
+    var status = h('p', { class: 'm-status' + (done ? ' ok' : it.state === 'fail' || (p && p !== 'replace' && !it.kind) ? ' bad' : '') });
+    status.textContent = done ? 'עלה ✓' : it.state === 'fail' ? it.msg : p === 'replace' ? '' : p;
+    var row = h('li', { class: 'm-bk-row' + (done ? ' done' : '') });
+    var info = h('div', { class: 'm-bk-file' }, h('b', { dir: 'auto' }, it.file.name),
+      h('span', null, (it.kind ? KINDS[it.kind] : 'לא יעלה') + (it.file.size ? ' · ' + size(it.file.size) : '')));
+    var sel = h('select', { class: 'm-in', 'aria-label': 'לאיזה פרק שייך ' + it.file.name, disabled: done || !it.kind,
+      on: { change: function () { it.ch = chapter(sel.value); it.replace = false; it.state = ''; drawBulk(); } } },
+      h('option', { value: '' }, 'לבחור פרק…'),
+      chapters().map(function (c) { return h('option', { value: c.id, selected: it.ch === c }, 'פרק ' + c.n + ' · ' + c.title); }));
+    add(row, [info, sel]);
+    if (p === 'replace') {
+      var box = h('input', { type: 'checkbox', on: { change: function () { it.replace = box.checked; drawBulk(); } } });
+      add(row, h('label', { class: 'm-bk-rep' }, h('span', null, 'יחליף את מה שכבר באתר: בפרק ' + it.ch.n + ' כבר יש ' + KINDS[it.kind] + '.'),
+        h('span', { class: 'm-bk-yes' }, box, 'כן, להחליף')));
+    }
+    add(row, status);
+    it.row = row; it.status = status;
+    return row;
+  }
+  function drawBulk() {
+    if (!bulk.list) return;
+    bulk.list.textContent = '';
+    bulk.items.forEach(function (it) { bulk.list.appendChild(bulkRow(it)); });
+    var ready = bulk.items.filter(function (it) { return it.state !== 'done' && !problem(it); }).length;
+    bulk.go.textContent = 'להעלות הכול' + (ready ? ' (' + ready + ')' : '');
+    bulk.go.disabled = !ready || bulk.running;
+    bulk.go.parentNode.hidden = !bulk.items.length;
+    bulk.clear.disabled = bulk.running;
+  }
+  function runBulk() {
+    if (bulk.running) return;
+    var course = state.course, todo = bulk.items.filter(function (it) { return it.state !== 'done' && !problem(it); });
+    if (!todo.length) return;
+    bulk.running = true; drawBulk();
+    bulk.list.querySelectorAll('select,input').forEach(function (x) { x.disabled = true; });
+    bulk.sum.className = 'm-status'; bulk.sum.textContent = 'מעלה ' + todo.length + ' קבצים. לא לסגור את הלשונית עד שכל השורות יגידו "עלה".';
+    var ok = 0, i = 0;
+    function next() {
+      if (i >= todo.length || state.course !== course) return Promise.resolve();
+      var it = todo[i++], ctx = { ch: it.ch, kind: it.kind, card: it.row, status: it.status, bar: null, quiet: true };
+      it.state = 'up';
+      return (it.kind === 'podcast' ? uploadPodcast(ctx, it.file) : uploadSlides(ctx, [it.file])).then(function (saved) {
+        if (ctx.bar) { ctx.bar.remove(); ctx.bar = null; }
+        if (saved) { ok++; it.state = 'done'; ctx.status.className = 'm-status ok'; ctx.status.textContent = 'עלה ✓'; it.row.classList.add('done'); }
+        else { it.state = 'fail'; it.msg = ctx.status.textContent; }
+      }).then(next);
+    }
+    next().then(function () {
+      bulk.running = false; drawBulk();
+      var bad = todo.length - ok;
+      bulk.sum.className = 'm-status' + (bad ? ' bad' : ' ok');
+      bulk.sum.textContent = ok + ' מתוך ' + todo.length + ' קבצים עלו.' + (bad ? ' ליד מה שלא עלה כתוב למה.' : ' הם כבר מופיעים בפרקים.');
+      toast(bulk.sum.textContent);
+    });
+  }
+  function notebookAll(input, status, go) {
+    var url = input.value.trim();
+    status.className = 'm-status';
+    if (!/^https:\/\/\S+$/.test(url)) { status.className = 'm-status bad'; status.textContent = 'צריך כתובת מלאה שמתחילה ב-https.'; input.focus(); return; }
+    var course = state.course, todo = chapters().filter(function (c) { return !dataOf(c.id, 'notebook'); }), n = 0;
+    if (!todo.length) { status.textContent = 'בכל הפרקים כבר יש מחברת. כדי להחליף קישור בפרק אחד, פותחים את הפרק.'; return; }
+    input.disabled = go.disabled = true; status.textContent = 'שומר…';
+    function next() {
+      if (n >= todo.length || state.course !== course) return Promise.resolve();
+      var c = todo[n];
+      return M.save(course, c.id, 'notebook', { url: url }).then(function (saved) { setData(c, 'notebook', saved); n++; status.textContent = 'שומר… ' + n + ' מתוך ' + todo.length; return next(); });
+    }
+    next().then(function () {
+      status.className = 'm-status ok'; status.textContent = 'הקישור נשמר ב-' + n + ' פרקים ✓';
+    }, function (e) {
+      status.className = 'm-status bad'; status.textContent = (n ? 'נשמר ב-' + n + ' פרקים, ואז נעצר: ' : '') + ((e && e.text) || M.explain(e));
+    }).then(function () { input.disabled = go.disabled = false; });
+  }
+  function renderBulk() {
+    var box = $('bulk'); if (!box) return;
+    box.textContent = '';
+    box.hidden = state.missing || !chapters().length;
+    if (box.hidden) { bulk.list = null; return; }
+    var drop = h('div', { class: 'm-drop' }, h('b', null, 'גוררים לכאן את כל הקבצים'),
+      h('span', null, 'כל קובץ שבשם שלו יש מספר פרק (למשל ' + state.course + '-03) הולך לפרק הזה. שמע הוא פודקאסט, PDF הוא מצגת.'),
+      fileButton('או לבחור קבצים', 'audio/*,.m4a,.mp3,.wav,.pdf,application/pdf', true, addFiles, 'btn ghost sm'));
+    drop.addEventListener('dragover', function (e) { if (hasFiles(e)) { e.preventDefault(); drop.classList.add('over'); } });
+    drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+    drop.addEventListener('drop', function (e) { drop.classList.remove('over'); if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); addFiles(e.dataTransfer.files); });
+    bulk.list = h('ol', { class: 'm-bk-list', 'aria-label': 'הקבצים שנבחרו' });
+    bulk.go = btn('להעלות הכול', 'btn', runBulk);
+    bulk.clear = btn('לנקות את הרשימה', 'btn ghost sm', function () { if (bulk.running) return; bulk.items = []; bulk.sum.textContent = ''; drawBulk(); });
+    bulk.sum = h('p', { class: 'm-status', role: 'status', 'aria-live': 'polite' });
+    var nbIn = h('input', { type: 'url', class: 'm-in', dir: 'ltr', id: 'nb-all', placeholder: 'https://notebooklm.google.com/notebook/…', autocomplete: 'off', spellcheck: 'false' });
+    var nbStatus = h('p', { class: 'm-status', role: 'status', 'aria-live': 'polite' });
+    var nbGo = h('button', { class: 'btn sm', type: 'submit' }, 'לשמור בכל הפרקים שאין בהם מחברת');
+    var nb = h('form', { class: 'm-bk-nb', on: { submit: function (e) { e.preventDefault(); notebookAll(nbIn, nbStatus, nbGo); } } },
+      h('label', { for: 'nb-all' }, h('b', null, 'קישור המחברת לכל הפרקים')),
+      h('p', { class: 'm-fine' }, 'כשיש מחברת אחת לכל הקורס: מדביקים את קישור השיתוף שלה פעם אחת, והוא נשמר בכל פרק שעוד אין בו מחברת. פרק שכבר יש בו קישור לא משתנה.'),
+      h('div', { class: 'm-row' }, nbIn, nbGo), nbStatus);
+    add(box, [h('h2', { id: 'bulk-h' }, 'כל הקבצים בבת אחת'),
+      h('p', { class: 'sub' }, 'אחרי ההפקה ב-NotebookLM: גוררים לכאן את כל מה שירד, בודקים שכל קובץ קיבל את הפרק שלו, ולוחצים "להעלות הכול". מה שכבר באתר לא מוחלף בלי אישור בשורה שלו.'),
+      drop, bulk.list, h('div', { class: 'm-actions m-bk-go' }, bulk.go, bulk.clear), bulk.sum, nb]);
+    drawBulk();
+  }
+  function hasFiles(e) { return !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0); }
+  /* קובץ שנזרק בכל מקום אחר בדף לא פותח את הקובץ במקום האתר: הוא נכנס לרשימה */
+  function dropAnywhere() {
+    window.addEventListener('dragover', function (e) { if (hasFiles(e)) e.preventDefault(); });
+    window.addEventListener('drop', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (!$('app').hidden && $('bulk') && !$('bulk').hidden) addFiles(e.dataTransfer.files);
+    });
   }
 
   start();

@@ -443,7 +443,74 @@ try {
   ok((await card(pa, 'podcast').locator('audio').count()) === 0 && (await pa.locator('#ch-apollo-01 .m-chips .chip.ok').count()) === 2, 'delete: the podcast is gone from the screen');
   const left = await rpc(S.dana, 'course_media', { p_course: 'apollo' });
   ok(left.length === 2 && (await sign(S.dana, [byKind.podcast.path])).body[0].error, 'delete: gone from the list and from the store');
+
+  /* ============ 6. all the files at once, and one notebook link for every chapter ============ */
+  console.log('6. admin: drop every file at once, one notebook link for all chapters');
+  const bulkBox = pa.locator('#bulk');
+  ok(await bulkBox.isVisible() && /גוררים לכאן את כל הקבצים/.test(await bulkBox.innerText()), 'bulk: the drop area is on the screen');
+  ok(await bulkBox.locator('.m-bk-go').isHidden(), 'bulk: no upload button before any file is chosen');
+  const as = (name, from, type) => ({ name, mimeType: type || from.mimeType, buffer: from.buffer });
+  await bulkBox.locator('input[type=file]').setInputFiles([
+    as('apollo-03 פודקאסט.m4a', sound), as('apollo-03 מצגת.pdf', deck), as('apollo-01 מצגת.pdf', deck),
+    as('סיכום הקורס.m4a', sound), as('apollo-03 סרטון.mp4', sound, 'video/mp4'), as('פרק 3 - עוד גרסה.m4a', sound)]);
+  const bkRows = bulkBox.locator('.m-bk-row');
+  await bkRows.nth(5).waitFor();
+  const chosen = await bkRows.locator('select').evaluateAll((a) => a.map((x) => x.value));
+  ok(chosen.join() === 'apollo-03,apollo-03,apollo-01,,apollo-03,apollo-03', 'bulk: each file goes to the chapter in its name ("apollo-03", "פרק 3"); a name without a number waits for a choice');
+  ok(/מצגת/.test(await bkRows.nth(1).locator('.m-bk-file').innerText()) && /פודקאסט/.test(await bkRows.nth(0).locator('.m-bk-file').innerText()), 'bulk: sound is a podcast, a PDF is a deck');
+  ok(/יחליף את מה שכבר באתר/.test(await bkRows.nth(2).innerText()) && !(await bkRows.nth(2).locator('input[type=checkbox]').isChecked()), 'bulk: a deck for a chapter that has one asks before replacing it');
+  ok(await bkRows.nth(4).locator('select').isDisabled() && /וידאו/.test(await bkRows.nth(4).innerText()), 'bulk: a video file is not uploaded, and the row says why');
+  ok(/כבר הולך לפודקאסט של פרק 3/.test(await bkRows.nth(5).innerText()), 'bulk: a second podcast for the same chapter is held back');
+  ok(/להעלות הכול \(2\)/.test(await bulkBox.locator('.m-bk-go .btn').first().innerText()), 'bulk: the button counts only the files that are ready');
+  await bkRows.nth(3).locator('select').selectOption('apollo-04');
+  ok(/להעלות הכול \(3\)/.test(await bulkBox.locator('.m-bk-go .btn').first().innerText()), 'bulk: choosing a chapter makes the file ready');
+  /* dropped on the area, and dropped anywhere else on the page: both land in the list, the page never opens the file */
+  const dropIt = (where, name, type, b64) => pa.evaluate(({ where, name, type, b64 }) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), dt = new DataTransfer();
+    dt.items.add(new File([bytes], name, { type }));
+    const el = document.querySelector(where);
+    el.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    return el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, { where, name, type, b64 });
+  await dropIt('#bulk .m-drop', 'apollo-05 מצגת.pdf', 'application/pdf', deck.buffer.toString('base64'));
+  await dropIt('.m-head h1', 'הערות.txt', 'text/plain', Buffer.from('x').toString('base64'));
+  ok((await bkRows.count()) === 8 && (await bkRows.nth(6).locator('select').inputValue()) === 'apollo-05', 'bulk: a file dropped on the area joins the list with its chapter');
+  ok(/לא מוכר/.test(await bkRows.nth(7).innerText()) && pa.url().includes('/admin/media.html'), 'bulk: a file dropped elsewhere joins the list too, and the page stays');
+  await shot(pa, 'admin-06-bulk-list', true);
+  await bulkBox.locator('.m-bk-go .btn').first().click();
+  await bulkBox.locator('.m-status[role=status]').filter({ hasText: /קבצים עלו/ }).waitFor({ timeout: 90000 });
+  ok(/4 מתוך 4 קבצים עלו/.test(await bulkBox.locator('.m-status[role=status]').first().innerText()), 'bulk: four files went up, one after another');
+  ok((await bulkBox.locator('.m-bk-row.done').count()) === 4 && (await bulkBox.locator('.m-bk-row.done .m-status.ok').allInnerTexts()).every((t) => /עלה/.test(t)), 'bulk: every uploaded row says "עלה"');
+  ok(/יחליף את מה שכבר באתר/.test(await bkRows.nth(5).innerText()), 'bulk: the second podcast of chapter 3 now asks before replacing the one just uploaded');
+  const bulkRows = Object.fromEntries((await rpc(S.dana, 'course_media', { p_course: 'apollo' })).map((r) => [r.chapter + ':' + r.kind, r.data]));
+  ok(bulkRows['apollo-03:podcast'] && /apollo\/apollo-03\/podcast-\d+\.m4a$/.test(bulkRows['apollo-03:podcast'].path) && bulkRows['apollo-03:podcast'].seconds > 0, 'bulk: chapter 3 has its podcast, with its length');
+  ok(bulkRows['apollo-03:slides'] && bulkRows['apollo-03:slides'].pages.length === 3 && bulkRows['apollo-05:slides'] && bulkRows['apollo-04:podcast'], 'bulk: the decks of chapters 3 and 5 and the podcast of chapter 4 are saved');
+  ok(bulkRows['apollo-01:slides'].pages[0] === after.slides.pages[0], 'bulk: the deck of chapter 1 was not replaced without a yes');
+  ok((await pa.locator('#ch-apollo-03 .m-chips .chip.ok, #ch-apollo-03 .m-chips .chip.warn').count()) === 2, 'bulk: the chips of chapter 3 show both outputs at once');
+  // one notebook link for every chapter that has none
+  const nbAll = bulkBox.locator('.m-bk-nb');
+  await nbAll.locator('input[type=url]').fill('https://example.com/notebook/1');
+  await nbAll.getByRole('button', { name: 'לשמור בכל הפרקים שאין בהם מחברת' }).click();
+  await nbAll.locator('.m-status.bad').waitFor();
+  ok(/Google/.test(await nbAll.locator('.m-status').innerText()), 'notebook for all: an address that is not Google\'s is refused');
+  await nbAll.locator('input[type=url]').fill(NOTEBOOK);
+  await nbAll.getByRole('button', { name: 'לשמור בכל הפרקים שאין בהם מחברת' }).click();
+  await nbAll.locator('.m-status.ok').waitFor({ timeout: 30000 });
+  ok(/נשמר ב-12 פרקים/.test(await nbAll.locator('.m-status').innerText()), 'notebook for all: saved in the 12 chapters that had none, chapter 1 kept its own');
+  const nbRows = (await rpc(S.dana, 'course_media', { p_course: 'apollo' })).filter((r) => r.kind === 'notebook');
+  ok(nbRows.length === 13 && nbRows.every((r) => r.data.url === NOTEBOOK), 'notebook for all: every chapter has the link');
+  ok((await pa.locator('#list .m-chips .chip.ok').filter({ hasText: 'מחברת' }).count()) === 13, 'notebook for all: every chapter shows the notebook chip');
+  await fits(pa, 'upload screen with the list, 1280');
+  await shot(pa, 'admin-07-bulk-done', true);
   await A.context.close();
+  const AB = await open(browser, { name: 'admin phone, bulk', session: S.admin, phone: true });
+  await AB.page.goto(WEB + '/admin/media.html');
+  await AB.page.locator('#bulk .m-drop').waitFor();
+  await AB.page.locator('#bulk input[type=file]').setInputFiles([as('apollo-06 פודקאסט.m4a', sound), as('בלי מספר.pdf', deck)]);
+  await AB.page.locator('#bulk .m-bk-row').nth(1).waitFor();
+  await fits(AB.page, 'upload screen with the list, 390');
+  await shot(AB.page, 'admin-08-bulk-phone', true);
+  await AB.context.close();
 } finally {
   await browser.close();
 }
