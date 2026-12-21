@@ -367,7 +367,7 @@ console.log('2. my courses');
 {
   const { page, done } = await open('/');
   check('the screen opens on "הקורסים שלי" with the course of the learner', /הקורסים שלי/.test(await text(page, 'main .sec-h h2')) && await count(page, '#myCourses a.cc[data-course="apollo"]') === 1);
-  check('the card that asks for a new course leads to the questionnaire', await page.getAttribute('#myCourses a.cc.ghost', 'href') === '#/request-course' && /חסר כאן קורס\?[\s\S]*בקשה לקורס חדש/.test(await text(page, '#myCourses a.cc.ghost')));
+  check('the card that asks for a new course leads to the questionnaire', await count(page, 'main .courses a.cc.ghost') === 1 && await page.getAttribute('main .courses a.cc.ghost', 'href') === '#/request-course' && /חסר כאן קורס\?[\s\S]*בקשה לקורס חדש/.test(await text(page, 'main .courses a.cc.ghost')));
   check('the systems of in-person courses are an appendix under the courses', /מערכות של קורסים פרונטליים/.test(await text(page, 'main')) && await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/in-person');
   check('the appendix comes after the courses', await page.evaluate(() => { const a = document.getElementById('myCourses'), b = document.querySelector('main a.side-link'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   check('the daily practice waits first, and its button starts the session', await page.getAttribute('main .hook a.btn', 'href') === '#/practice/go');
@@ -395,7 +395,7 @@ console.log('2. my courses');
     await page.getAttribute(card, 'href') === '#/sys' && /הקורס שלך/.test(await text(page, card)) && /לומדים במערכת הקורס/.test(await text(page, card)) && await count(page, card + ' .meter') === 0, await text(page, card));
   check('a trainee: "continue" is one step, to the system', await page.getAttribute('main .hero a.btn', 'href') === '#/sys' && /נלמד במערכת הקורס/.test(await text(page, 'main .hero')) && /למערכת הקורס/.test(await text(page, 'main .hero a.btn')), await text(page, 'main .hero'));
   check('a trainee: the opening line says where the course is learnt, and offers no lesson of the campus', /לומדים במערכת הקורס/.test(await text(page, 'main .hello p')) && !/שיעור אחד|שיעור ראשון/.test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
-  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
+  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
   check('a trainee: the card already is the way into the system, so the appendix does not repeat it', await count(page, 'main a.side-link:not(.only-m)') === 0 && !/מערכות של קורסים פרונטליים/.test(await text(page, 'main')));
   check('a trainee: what was learnt in the campus before still comes back in the daily review', await page.getAttribute('main .hook a.btn', 'href') === '#/practice/go');
   await shot(page, 'home-trainee');

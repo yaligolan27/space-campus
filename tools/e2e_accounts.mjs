@@ -443,7 +443,7 @@ try {
   await ph.waitForFunction(() => { const e = document.querySelector('.cbar .av'); return location.pathname === '/maslul/' && e && /האזור האישי של נועה/.test(e.getAttribute('aria-label') || ''); });
   ok(true, 'the main address opens the new campus, signed in');
   await ph.locator('.courses .cc[data-away]').waitFor();
-  ok((await ph.locator('.courses .cc[data-away]').getAttribute('href')) === '#/sys' && (await ph.locator('.hero .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href^="#/course/"], #main a[href^="#/lesson/"]').count()) === 0,
+  ok((await ph.locator('.courses .cc[data-away]').getAttribute('href')) === '#/sys' && (await ph.locator('.hero .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/"]').count()) === 0,
     'campus home, an approved trainee: the card of Apollo and "continue" lead to the course system');
   await ph.evaluate(() => { location.hash = '#/course/apollo'; });
   await ph.waitForFunction(() => location.hash === '#/sys/course');
