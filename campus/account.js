@@ -208,6 +208,8 @@
     (ME.enrollments || []).forEach(function (e) { mine[e.cohort_id] = 1; });
     return (ME.cohorts || []).filter(function (c) { return !mine[c.id]; });
   }
+  /* the join request asks for the role alone since 21.12.2026; the wording follows the form, in case a field is added to it */
+  function asksMore() { return ((ME && ME.forms && ME.forms.enroll) || []).length > 0; }
   function formIncomplete(e) {
     return (ME.forms.enroll || []).some(function (f) { return f.required && (e.answers || {})[f.key] == null; });
   }
@@ -253,7 +255,7 @@
       kids.push(h('p', {}, staffReq
         ? 'בקשה להצטרף לסגל הקורס בתפקיד ' + App.ROLE[role] + '. נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מנהלי הקורס.'
         : 'הבקשה נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מפקדי הקורס.'));
-      act('לעדכן את הפרטים', 'ghost', edit);
+      act(asksMore() ? 'לעדכן את הפרטים' : 'לעדכן את הבקשה', 'ghost', edit);
       act('לבטל את הבקשה', 'ghost', function (b) {
         App.ask({ title: 'לבטל את הבקשה?', text: 'אפשר יהיה לשלוח בקשה חדשה בכל רגע.', ok: 'לבטל את הבקשה', no: 'להשאיר' }).then(function (yes) {
           if (yes) App.run(b, function () { return A.rpc('withdraw_enrollment', { p_enrollment: e.id }).then(function (m) { took(m); App.toast('הבקשה בוטלה.'); }); });
@@ -261,11 +263,11 @@
       });
     } else if (e.status === 'approved') {
       kids.push(h('p', {}, ['הבקשה אושרה, ומערכת הקורס פתוחה לך.', e.commander ? ' המפקד/ת האישי/ת שלך: ' + e.commander + '.' : '']));
-      if (formIncomplete(e)) kids.push(h('div', { class: 'note-box warn' }, 'חסרים פרטים שמפקדי הקורס צריכים (למשל צוות, דרגה או גיל). כדאי להשלים אותם עכשיו.'));
+      if (formIncomplete(e)) kids.push(h('div', { class: 'note-box warn' }, 'חסרים פרטים שמפקדי הקורס צריכים. כדאי להשלים אותם עכשיו.'));
       link('למערכת הקורס', D.root + 'maslul/#/sys', '');
       if (e.attendance_on) link('נוכחות', D.root + 'maslul/#/sys/checkin');
       link('לוח הזמנים', D.root + 'maslul/#/sys/schedule');
-      act(formIncomplete(e) ? 'להשלים פרטים' : 'לעדכן את הפרטים', 'ghost', edit);
+      act(formIncomplete(e) ? 'להשלים פרטים' : asksMore() ? 'לעדכן את הפרטים' : 'הסכמה לבדיקת מיקום', 'ghost', edit);
     } else if (e.status === 'staff') {
       var sr = staffRoleIn(e.cohort_id) || role;
       kids.push(h('p', {}, 'הבקשה אושרה. את/ה בסגל הקורס בתפקיד ' + (App.STAFF[sr] || App.ROLE[sr] || sr) + '.'));
@@ -313,7 +315,7 @@
       roleNote.hidden = trainee;
       roleNote.textContent = trainee ? '' : 'בקשה להצטרף לסגל מאשרים מנהלי הקורס. ' + (role === 'lecturer'
         ? 'מרצה רואה את לוח הזמנים ואת חומרי הקורס, בלי מידע אישי על חניכים.'
-        : 'אחרי האישור נפתחת לך מערכת המפקדים, לפי התפקיד.') + ' השדות למטה לא חובה.';
+        : 'אחרי האישור נפתחת לך מערכת המפקדים, לפי התפקיד.') + (asksMore() ? ' השדות למטה לא חובה.' : '');
     }
     var send = h('button', { class: 'btn', type: 'submit' }, e && (e.status === 'requested' || e.status === 'approved') ? 'לשמור' : 'לשלוח בקשה');
     var cancel = h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
@@ -321,7 +323,7 @@
     var f = h('form', { class: 'f', novalidate: true }, [
       pick ? h('div', { class: 'f-row' }, [h('label', { for: 'join-cohort' }, 'מחזור'), pick]) : null,
       roles, roleNote,
-      h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })),
+      asksMore() ? h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })) : null,
       fm.nodes.filter(function (n, i) { return ME.forms.enroll[i].type === 'textarea'; }),
       consentRow,
       h('div', { class: 'f-actions' }, [send, cancel])
@@ -339,8 +341,10 @@
     });
     fit();
     return h('section', { class: 'card pnl', id: 'join' }, [
-      h('h2', {}, e ? 'הפרטים שלי בקורס ' + e.cohort : 'בקשת הצטרפות לקורס אפולו הפרונטלי'),
-      h('p', { class: 'lead' }, e && e.status === 'approved' ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'בוחרים את התפקיד שלך בקורס וממלאים את הפרטים. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר מערכת הקורס.'),
+      h('h2', {}, !e ? 'בקשת הצטרפות לקורס אפולו הפרונטלי' : asksMore() ? 'הפרטים שלי בקורס ' + e.cohort : e.status === 'approved' ? 'בדיקת המיקום בקורס ' + e.cohort : 'הבקשה שלי לקורס ' + e.cohort),
+      h('p', { class: 'lead' }, e && e.status === 'approved'
+        ? (asksMore() ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'כאן משנים את ההסכמה לבדיקת מיקום בזמן סימון נוכחות.')
+        : 'בוחרים את התפקיד שלך בקורס' + (asksMore() ? ' וממלאים את הפרטים' : '') + '. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר מערכת הקורס.'),
       f]);
   }
 
@@ -377,7 +381,7 @@
            settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
         h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.'),
         h('li', {}, 'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.'),
-        h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: הצוות, הדרגה, הגיל ומה שכתבת. רואים אותה מפקדי הקורס.'),
+        h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: התפקיד שביקשת' + (asksMore() ? ' ומה שמילאת בה' : '') + '. רואים אותה מפקדי הקורס.'),
         h('li', {}, 'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.'),
         h('li', {}, 'נוכחות: נשמר רק אם סומנת באזור הבסיס ומתי. המיקום עצמו לא נשמר, ואין מעקב אחרי המיקום שלך.'),
         h('li', {}, 'ההתקדמות בלמידה נשמרת בחשבון כדי שתעבור איתך בין מכשירים. השיחות עם ריקי נשארות במכשיר.'),
