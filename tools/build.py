@@ -74,8 +74,8 @@ PHONE_HEAD = (
     '<meta name="theme-color" content="#060a19">\n'
     '<meta name="format-detection" content="telephone=no">\n'
     '<meta name="apple-mobile-web-app-title" content="{{APP_NAME}}">\n'
-    '<link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}assets/img/app-icon-192.png">\n'
-    '<link rel="apple-touch-icon" href="{{ROOT}}assets/img/app-icon-180.png">'
+    '<link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}assets/img/campus-icon-192.png">\n'
+    '<link rel="apple-touch-icon" href="{{ROOT}}assets/img/campus-icon-180.png">'
 )
 
 
