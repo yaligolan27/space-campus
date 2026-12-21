@@ -65,7 +65,7 @@ def short(name: str) -> str:
 def course(packs: Path, cid: str):
     dom = json.loads((packs / cid / "domain.json").read_text(encoding="utf-8"))
     topics = {t["id"]: t for b in dom.get("branches", []) for t in b.get("topics", [])}
-    chapters, cards = [], []
+    chapters, cards, terms = [], [], []
     for p in dom.get("parts", []):
         for pid in p["ids"]:
             f = packs / cid / f"{pid}.json"
@@ -84,13 +84,19 @@ def course(packs: Path, cid: str):
                 "id": pid, "num": pk.get("num"), "n": pk["n"], "short": short(pk["n"]), "why": pk.get("why") or t.get("what", ""),
                 "hours": pk.get("hours"), "lessons": lessons,
             })
+            # the words of the glossary of the chapter, short: the chapter screen marks them in the text of every chapter of
+            # the course, and its small window says the word, what it is and where it is explained (lesson, sub-topic)
+            for g in pk.get("terms", []):
+                at = next(((L["id"], L["sections"].index(g["a"]) + 1) for L in pk.get("lessons", []) if g.get("a") in (L.get("sections") or [])), None)
+                terms.append({"id": g["id"], "t": g["t"], "d": g.get("d", ""), "ch": pid} | ({"en": g["en"]} if g.get("en") else {})
+                             | ({"L": at[0], "s": at[1]} if at else {}))
             for c in pk.get("cards", []):
                 if c.get("type") != "mcq" or not c.get("options"):
                     continue
                 cards.append({k: c[k] for k in ("id", "sec", "q", "options", "ok", "why", "a", "explain") if k in c} | {"ch": pid})
     parts = [{"n": p["n"], "short": p["n"].split("·")[-1].strip(), "w": p.get("w", ""), "ids": p["ids"]} for p in dom.get("parts", [])]
     outline = {"id": cid, "name": dom.get("name"), "add": dom.get("add"), "n": dom.get("n"), "parts": parts, "chapters": chapters}
-    return outline, cards
+    return outline, cards, terms
 
 
 LTR = re.compile(r"<span class=['\"]ltr['\"]>(.*?)</span>", re.S)
@@ -303,13 +309,14 @@ def main():
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
             raise SystemExit(f"maslul: no packs for course '{cid}' in {a.packs} (tools/build_hub_apollo.py --course {cid})")
-        c, cards = course(Path(a.packs), cid)
+        c, cards, terms = course(Path(a.packs), cid)
         if not c["chapters"]:
             print(f"maslul: {cid} has no built chapter yet, left out of the campus until it has one")
             continue
         c["status"] = reg["status"]
         (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
         catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
