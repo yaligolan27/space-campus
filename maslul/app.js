@@ -1240,10 +1240,13 @@
      The words come from the pack (pk.terms: t, en, d, id, k, l, f, s, a, r, v); the marks in the text are
      <span class="xt" data-term="id"> (tools/build_hub_apollo.py). The panel stays open from step to step until it is
      closed, so it goes along with the reading; on a phone it is a sheet from below.
-     In a chapter (the user, 2026-12-20 19:21 IL: "as in the previous chapter page, in the new design"): on a wide
-     screen the glossary is a card that always stands at the right of the reading and the contents a card at its left,
-     with no button that opens or closes them; every word is a full card, and a word in the text shows a short
-     explanation when the pointer stands on it. On a narrow screen both are drawers. */
+     In a chapter (the user, 2026-12-20 19:21 IL and 2026-12-21: "back to how it looked, only in the colours and letters
+     of the new design"): the glossary and the contents are built as the previous chapter page had them (engine/campus.js,
+     buildGlossary / buildMap). On a wide screen the glossary always stands at the right of the reading and the contents
+     at its left, with no button that opens or closes them. The glossary lists every word of the chapter in its order,
+     each a full card with its drawing; a press on a word in the text rolls the glossary to its card and lights it. A
+     word under the pointer shows a short explanation in a small window. On a narrow screen both are drawers, and a
+     press on a word opens that small window beside it, so the reading stays in view. */
   var GL = { pk: null, cid: null, open: false, sel: null, q: '', f: 'all', step: [] };
   function sideWide() { return innerWidth >= 1200; }                     /* room for a card at each side of the reading */
   function chapOn() { return !!document.querySelector('.player.chap'); }
@@ -1259,34 +1262,24 @@
     var L = (GL.pk.lessons || []).filter(function (l) { return (l.sections || []).indexOf(t.a) >= 0; })[0];
     return L ? (SP.sys ? '#/sys' : '#') + '/lesson/' + GL.cid + '/' + L.id + '/s' + (L.sections.indexOf(t.a) + 1) : null;
   }
-  function glCard(t, on) {                         /* a word: its name, English, explanation, formula and symbols; the chosen one also its drawing */
-    var w = glWhere(t), sec = w && (GL.pk.sections || []).filter(function (x) { return x.id === t.a; })[0];
-    var rel = (t.r || []).map(glTerm).filter(Boolean);
-    return '<article class="gl-card' + (on ? ' on' : '') + '" data-gl-id="' + esc(t.id) + '" aria-label="' + esc(t.t) + '"><div class="gl-h">' +
-      (on ? '<h3 tabindex="-1">' + esc(t.t) + '</h3>' : '<h3><button type="button" class="gl-t" data-gl="' + esc(t.id) + '">' + esc(t.t) + '</button></h3>') +
-      (t.en ? '<bdi dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div>' +
-      '<p>' + (on ? t.l || esc(t.d) : esc(t.d)) + '</p>' +
+  function glCard(t) {                             /* a word: name, English, the full explanation, formula, symbols, its drawing, where it is explained, the words beside it */
+    var w = glWhere(t), rel = (t.r || []).map(glTerm).filter(Boolean);
+    return '<article class="gl-card' + (t.id === GL.sel ? ' hit' : '') + '" data-gl-id="' + esc(t.id) + '" aria-label="' + esc(t.t) + '">' +
+      '<div class="gl-h"><b class="gl-he">' + esc(t.t) + '</b>' + (t.en ? ' <bdi class="gl-en" dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div>' +
+      '<p>' + (t.l || esc(t.d)) + '</p>' +
       (t.f ? '<div class="gl-f" dir="ltr">' + t.f + '</div>' : '') +
       (t.s && t.s.length ? '<ul class="gl-s">' + t.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
-      (on && t.v && GL.pk.slug ? '<div class="gl-v"><iframe title="' + esc('ציור: ' + t.t) + '" scrolling="no" src="../hub/' + esc((GL.pk.domain || 'apollo') + '-sims/') + esc(GL.pk.slug) + '.html#' + esc(t.v) + '"></iframe></div>' : '') +
-      (w || rel.length ? '<div class="gl-l">' + (w ? '<span class="gl-w">איפה זה מוסבר ' + ic('arrow') + '</span><a href="' + w + '">' + esc(sec ? sec.n : 'בנושא') + '</a>' : '') +
+      (t.v && GL.pk.slug ? '<div class="gl-v" data-v="' + esc(t.v) + '" data-n="' + esc(t.t) + '"></div>' : '') +
+      (w || rel.length ? '<div class="gl-l">' + (w ? '<a href="' + w + '">איפה זה מוסבר ←</a>' : '') +
         rel.map(function (r) { return '<button type="button" data-gl="' + esc(r.id) + '">' + esc(r.t) + '</button>'; }).join('') + '</div>' : '') +
       '</article>';
   }
   function glList() {
-    var all = (GL.pk && GL.pk.terms) || [], q = GL.q.trim().toLowerCase(), sel = glTerm(GL.sel), inStep = {};
-    function fits(t) { return GL.f === 'all' || (GL.f === 'formula') === (t.k === 'formula'); }
-    function cards(a) { return a.map(function (t) { return glCard(t, false); }).join(''); }
-    if (q) {
-      var hit = all.filter(function (t) { return fits(t) && (t.t + ' ' + (t.en || '') + ' ' + t.d).toLowerCase().indexOf(q) >= 0; });
-      return '<h4 class="gl-k">' + (hit.length ? hit.length + ' מונחים נמצאו' : 'לא נמצא מונח כזה בפרק') + '</h4>' + cards(hit);
-    }
-    var step = GL.step.map(glTerm).filter(function (t) { return t && t !== sel && fits(t); });
-    step.forEach(function (t) { inStep[t.id] = 1; });
-    var rest = all.filter(function (t) { return t !== sel && !inStep[t.id] && fits(t); });
-    return (sel && fits(sel) ? glCard(sel, true) : '') +
-      (step.length ? '<h4 class="gl-k">במסך הזה</h4>' + cards(step) : '') +
-      (rest.length ? '<h4 class="gl-k">' + (step.length ? 'שאר המונחים בפרק' : 'כל המונחים בפרק') + '</h4>' + cards(rest) : '');
+    var q = GL.q.trim().toLowerCase();
+    var hit = ((GL.pk && GL.pk.terms) || []).filter(function (t) {
+      return (GL.f === 'all' || (GL.f === 'formula') === (t.k === 'formula')) && (!q || (t.t + ' ' + (t.en || '') + ' ' + t.d).toLowerCase().indexOf(q) >= 0);
+    });
+    return hit.length ? hit.map(glCard).join('') : '<p class="gl-none">לא נמצא מונח כזה בפרק</p>';
   }
   function glHtml() {
     if (!GL.pk) return '';
@@ -1297,6 +1290,22 @@
       '<div class="gl-chips" role="group" aria-label="סוג">' + [['all', 'הכל'], ['term', 'מונחים'], ['formula', 'נוסחאות']].map(function (x) { return '<button type="button" data-gl-f="' + x[0] + '" aria-pressed="' + (GL.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="gl-body" id="glBody">' + glList() + '</div></aside>';
   }
+  /* the drawing of a word is a frame of the simulations page: it is put in when its card comes near the part of the
+     glossary on the screen and taken out when it goes far, so a long glossary never runs dozens of drawings at once */
+  var glIO = null;
+  function glViz() {
+    if (glIO) { glIO.disconnect(); glIO = null; }
+    var b = document.getElementById('glBody'); if (!b || !GL.pk || !window.IntersectionObserver) return;
+    var src = '../hub/' + (GL.pk.domain || 'apollo') + '-sims/' + GL.pk.slug + '.html#';
+    glIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target, f = v.querySelector('iframe');
+        if (e.isIntersecting && !f) v.innerHTML = '<iframe title="' + esc('ציור: ' + v.getAttribute('data-n')) + '" scrolling="no" src="' + esc(src + v.getAttribute('data-v')) + '"></iframe>';
+        else if (!e.isIntersecting && f) { v.style.minHeight = v.offsetHeight + 'px'; v.classList.remove('on'); v.innerHTML = ''; }
+      });
+    }, { root: b, rootMargin: '400px 0px' });
+    [].forEach.call(b.querySelectorAll('.gl-v[data-v]'), function (v) { glIO.observe(v); });
+  }
   function glSync() {                              /* the panel, the button and the marks in the text agree */
     var g = document.getElementById('gl'), sc = document.querySelector('.gl-scrim'), b = document.querySelector('[data-gl-toggle]');
     if (g) g.hidden = !GL.open; if (sc) sc.hidden = !GL.open;
@@ -1304,69 +1313,191 @@
     document.body.classList.toggle('gl-open', !!GL.open && !!g); window.dispatchEvent(new Event('maslul:fit'));
     [].forEach.call(document.querySelectorAll('.xt[data-term]'), function (x) { x.classList.toggle('on', GL.open && x.getAttribute('data-term') === GL.sel); });
   }
-  function glBody() { var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); b.scrollTop = 0; } glSync(); }
-  function glOpen(id) {
-    if (id && glTerm(id)) { GL.sel = id; GL.q = ''; }
+  function glBody() { var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); b.scrollTop = 0; } glViz(); glSync(); }
+  function glOpen(id) {                            /* the glossary; with a word: rolled to its card, which is lit */
+    var t = id && glTerm(id), g = document.getElementById('gl'), was = GL.open;
     GL.open = true;
-    var g = document.getElementById('gl');
-    if (g) { var q = g.querySelector('[data-gl-q]'); if (q) q.value = GL.q; }
-    glBody();
-    var h = document.querySelector('#gl .gl-card h3'); if (h && id) h.focus({ preventScroll: true });
+    if (t) {
+      GL.sel = id;
+      if (GL.q || GL.f !== 'all') {                /* the card must be in the list */
+        GL.q = ''; GL.f = 'all';
+        if (g) { var q = g.querySelector('[data-gl-q]'); if (q) q.value = ''; [].forEach.call(g.querySelectorAll('[data-gl-f]'), function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-gl-f') === 'all')); }); }
+        glBody();
+      }
+    }
+    glSync();
+    var b = document.getElementById('glBody'); if (!b || !t) return;
+    [].forEach.call(b.querySelectorAll('.gl-card'), function (c) {
+      var on = c.getAttribute('data-gl-id') === id; c.classList.toggle('hit', on);
+      if (on) { var top = Math.max(0, c.offsetTop - 8); if (b.scrollTo) b.scrollTo({ top: top, behavior: was ? smooth() : 'auto' }); else b.scrollTop = top; }
+    });
   }
   function glClose() {
-    if (sideDocked()) return;                      /* a card at the side of the chapter: always there */
+    if (sideDocked()) return;                      /* at the side of the chapter: always there */
     var had = document.activeElement && document.activeElement.closest && document.activeElement.closest('#gl'); GL.open = false; glSync();
     if (had) { var b = document.querySelector('.ptop [data-gl-toggle], .ptop [data-toc-toggle]'); if (b) b.focus(); }
   }
+  var XTSEL = '.xt[data-term],.xt[data-xt]';
+  function termPress(x) {                          /* a marked word is pressed */
+    var id = x.getAttribute('data-term');
+    if (id && (sideDocked() || !chapOn())) { tipHide(); glOpen(id); }   /* the glossary is beside the reading: it rolls to the word */
+    else if (tipFor === x && tipPin) tipHide();
+    else tipShow(x, true);                         /* no glossary in view (a phone), or a word of another chapter: the small window */
+  }
   document.addEventListener('click', function (e) {
     if (!GL.pk || !e.target.closest) return;
-    var x = e.target.closest('.xt[data-term]');
-    if (x) { e.preventDefault(); glOpen(x.getAttribute('data-term')); return; }
+    var x = e.target.closest(XTSEL);
+    if (x) { e.preventDefault(); termPress(x); return; }
     var t = e.target.closest('[data-gl],[data-gl-x],[data-gl-toggle],[data-gl-f]'); if (!t) return;
-    if (t.hasAttribute('data-gl')) glOpen(t.getAttribute('data-gl'));
+    if (t.hasAttribute('data-gl')) { tipHide(); glOpen(t.getAttribute('data-gl')); }
     else if (t.hasAttribute('data-gl-x')) glClose();
     else if (t.hasAttribute('data-gl-toggle')) { if (GL.open) glClose(); else { glOpen(null); var q = document.querySelector('#gl [data-gl-q]'); if (q && innerWidth > 760) q.focus(); } }
     else { GL.f = t.getAttribute('data-gl-f'); [].forEach.call(document.querySelectorAll('#gl [data-gl-f]'), function (b) { b.setAttribute('aria-pressed', String(b === t)); }); glBody(); }
   });
-  document.addEventListener('input', function (e) { if (GL.pk && e.target.matches && e.target.matches('[data-gl-q]')) { GL.q = e.target.value; var b = document.getElementById('glBody'); if (b) b.innerHTML = glList(); } });
+  document.addEventListener('input', function (e) { if (GL.pk && e.target.matches && e.target.matches('[data-gl-q]')) { GL.q = e.target.value; var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); glViz(); } } });
   document.addEventListener('keydown', function (e) {
     if (!GL.pk) return;
-    if (e.key === 'Escape') tipHide();
+    if (e.key === 'Escape' && tipFor) { tipHide(); return; }
     if (e.key === 'Escape' && GL.open && !sideDocked()) { glClose(); return; }
-    var x = e.target.closest && e.target.closest('.xt[data-term]');
-    if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); glOpen(x.getAttribute('data-term')); }
+    var x = e.target.closest && e.target.closest(XTSEL);
+    if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); termPress(x); }
   }, true);
   window.addEventListener('message', function (e) {   /* the drawing of a word takes the height it reports */
-    var f = document.querySelector('#gl .gl-v iframe'), d = e.data || {};
-    if (f && e.source === f.contentWindow && d.h > 0) f.style.height = Math.ceil(d.h) + 'px';
-    if (f && e.source === f.contentWindow && d.ready) f.closest('.gl-v').classList.add('on');
+    var d = e.data || {};
+    [].forEach.call(document.querySelectorAll('#gl .gl-v iframe'), function (f) {
+      if (e.source !== f.contentWindow) return;
+      if (d.h > 0) { f.style.height = Math.ceil(d.h) + 'px'; f.parentNode.style.minHeight = ''; }
+      if (d.ready) f.parentNode.classList.add('on');
+    });
   });
-  /* a word in the text under the pointer (or the keyboard): its name, English and short explanation in a small window
-     beside it, as the previous chapter page did. Only a window over the page: nothing is redrawn, no address changes. */
-  var TIP = null, tipFor = null;
-  function tipHide() { if (TIP) TIP.hidden = true; if (tipFor) { tipFor.removeAttribute('aria-describedby'); tipFor = null; } }
-  function tipShow(x) {
-    var t = glTerm(x.getAttribute('data-term')); if (!t) return;
-    if (!TIP) { TIP = document.createElement('div'); TIP.id = 'xtTip'; TIP.className = 'xt-tip'; TIP.setAttribute('role', 'tooltip'); document.body.appendChild(TIP); }
+  /* the small window of a marked word: its name, English and short explanation, as the previous chapter page showed it
+     under the pointer. Under the pointer or the keyboard it only tells; pressed (a phone, or a word of another
+     chapter) it stays until a press elsewhere, stands above the word so the next lines stay readable, and carries one
+     way on: to the card in the glossary, or to the chapter that explains the word. It lies on the page, so it goes
+     with the reading. Nothing is redrawn, no address changes. */
+  var TIP = null, tipFor = null, tipPin = false;
+  function tipHide() { if (TIP) TIP.hidden = true; tipPin = false; if (tipFor) { tipFor.removeAttribute('aria-describedby'); tipFor.classList.remove('tip'); tipFor = null; } }
+  function tipOf(x) {
+    var t = x.hasAttribute('data-term') ? glTerm(x.getAttribute('data-term')) : null;
+    if (t) return { t: t.t, en: t.en, d: t.d, own: t };
+    var o = (GL.xt || [])[+x.getAttribute('data-xt')], c = o && chapter(o.ch);
+    return o ? { t: o.t, en: o.en, d: o.d, from: c, href: c ? stageHref(c, o.L || 'open', o.L ? o.s : 0) : '' } : null;
+  }
+  function tipShow(x, pin) {
+    var d = tipOf(x); if (!d) return;
+    if (!TIP) { TIP = document.createElement('div'); TIP.id = 'xtTip'; document.body.appendChild(TIP); }
     tipHide();
-    TIP.innerHTML = '<div class="xt-tip-h"><b>' + esc(t.t) + '</b>' + (t.en ? '<i aria-hidden="true">·</i><bdi dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div><p>' + esc(t.d) + '</p>' +
-      '<small>' + (t.v ? 'לחיצה פותחת את המונח במילון, עם המחשה' : 'לחיצה פותחת את המונח במילון') + '</small>';
-    TIP.hidden = false; tipFor = x; x.setAttribute('aria-describedby', 'xtTip');
-    var r = x.getClientRects()[0] || x.getBoundingClientRect(), w = TIP.offsetWidth, h = TIP.offsetHeight;
-    var top = r.bottom + 10; if (top + h > innerHeight - 12) top = Math.max(12, r.top - h - 10);
-    TIP.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.right - w))) + 'px'; TIP.style.top = Math.round(top) + 'px';
+    var where = d.from ? 'מוסבר בפרק ' + d.from.num + ': ' + d.from.short : '';
+    TIP.className = 'xt-tip' + (pin ? ' pin' : ''); TIP.setAttribute('role', pin ? 'group' : 'tooltip'); TIP.setAttribute('aria-label', d.t);
+    TIP.innerHTML = '<div class="xt-tip-h"><b>' + esc(d.t) + '</b>' + (d.en ? '<i aria-hidden="true">·</i><bdi dir="ltr">' + esc(d.en) + '</bdi>' : '') + '</div><p>' + esc(d.d) + '</p>' +
+      (d.own ? pin ? '<button type="button" class="xt-tip-a" data-gl="' + esc(d.own.id) + '">' + (d.own.v ? 'לפתוח במילון, עם המחשה' : 'לפתוח במילון') + '</button>'
+                   : '<small>' + (d.own.v ? 'לחיצה פותחת את המונח במילון, עם המחשה' : 'לחיצה פותחת את המונח במילון') + '</small>'
+             : where ? pin && d.href ? '<a class="xt-tip-a" href="' + d.href + '">' + esc(where) + ' ←</a>' : '<small>' + esc(where) + '</small>' : '');
+    TIP.hidden = false; tipFor = x; tipPin = !!pin; x.setAttribute('aria-describedby', 'xtTip'); x.classList.add('tip');
+    var r = x.getClientRects()[0] || x.getBoundingClientRect(), w = TIP.offsetWidth, h = TIP.offsetHeight, top = r.bottom + 8;
+    var bar = document.querySelector('.ptop'), min = (bar ? bar.getBoundingClientRect().bottom : 0) + 8;
+    /* a pinned window stands above the word, over lines already read, so the next lines stay in sight; with no room
+       above, the page moves down by the little that is missing. A hovering one stands under the word, as it always did. */
+    var gap = min - (r.top - h - 8);
+    if (pin ? gap <= 0 || window.scrollY >= gap : top + h > innerHeight - 12 && gap <= 0) top = r.top - h - 8;
+    TIP.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + window.scrollX) + 'px'; TIP.style.top = Math.round(top + window.scrollY) + 'px';
+    if (pin && gap > 0 && top < r.top) window.scrollBy({ top: -gap, behavior: smooth() });
   }
   document.addEventListener('mouseover', function (e) {
-    if (!GL.pk) return;
-    var x = e.target.closest && e.target.closest('.x-read .xt[data-term]');
+    if (!GL.pk || tipPin) return;
+    var x = e.target.closest && e.target.closest(XTSEL);
     if (!x) { if (tipFor && !(document.activeElement === tipFor && tipFor.matches(':focus-visible'))) tipHide(); return; }
-    if (x !== tipFor && matchMedia('(hover: hover)').matches) tipShow(x);
+    if (x !== tipFor && matchMedia('(hover: hover)').matches) tipShow(x, false);
   });
-  document.addEventListener('focusin', function (e) { var x = GL.pk && e.target.closest && e.target.closest('.x-read .xt[data-term]'); if (x && x.matches(':focus-visible')) tipShow(x); });
-  document.addEventListener('focusout', function (e) { if (tipFor && e.target === tipFor) tipHide(); });
-  document.addEventListener('click', tipHide, true);
-  window.addEventListener('scroll', function () { if (tipFor) tipHide(); }, { passive: true, capture: true });
+  document.addEventListener('focusin', function (e) { var x = GL.pk && !tipPin && e.target.closest && e.target.closest(XTSEL); if (x && x.matches(':focus-visible')) tipShow(x, false); });
+  document.addEventListener('focusout', function (e) { if (tipFor && !tipPin && e.target === tipFor) tipHide(); });
+  document.addEventListener('click', function (e) { if (tipFor && !(e.target.closest && e.target.closest(XTSEL))) tipHide(); }, true);
+  window.addEventListener('scroll', function () { if (tipFor && !tipPin) tipHide(); }, { passive: true, capture: true });
   window.addEventListener('hashchange', tipHide);
+  /* ---------- every word of the glossary is marked wherever it is read (the user, 2026-12-21) ----------
+     The chapter pages marked a word only where its author did, mostly at its first appearance in the whole chapter. A
+     topic is now a screen of its own, so a word met there for the first time often had no line under it. Here every word
+     of the glossary of the chapter, and of the glossaries of the other chapters of the course (data/<course>-terms.json,
+     tools/build_maslul.py), is marked at its first appearance in every sub-topic of the screen: as written, or after
+     the short Hebrew prefixes (ה, ו, ב, ל, כ, ש, מה; never a bare מ, which makes another word: מחליפה, מרכיבים). A word of this chapter is a mark like the author's; a word of
+     another chapter (.xx, data-xt) opens the small window with the way to the chapter that explains it. Headings,
+     links, buttons, formulas, simulations and questions are left as they are. */
+  var NOAUTO = { 'אות': 1, 'ריק': 1, 'נדיר': 1, 'מזין': 1 };   /* everyday words as well: marked only where the author marked them */
+  /* words with an everyday sense as well as the one their chapter gives them: marked in their own chapter, not in the others */
+  var XNO = {}; 'גל הד מתח חזית טווח מוקד ערוץ הטלה חידוד קיזוז קיפול רוויה נעילה דממה חליפה פיזור רכיבים גלגול התנגדות ליקוי שיוט דחיסה דגימה הכוון משקל אופק רעש פעימה השהיה שבח נפיצה העתק מחזיר'.split(' ').forEach(function (n) { XNO[n] = 1; });
+  /* a word is also known by its name without the brackets (נטייה (אינקלינציה)), by an acronym inside them (SAR), and, in
+     its own chapter, by the wording its author marked (גרר for גרר אטמוספרי); wordings that are plain words stay out */
+  var ALNO = {}; 'נוסחה המחיר מצטבר דועך תיבה סילוק מאזן חלון חיתוך חיזוי פס פסים מפתח פקודה מקטעים קטלוג'.split(' ').forEach(function (n) { ALNO[n] = 1; });
+  function nameAl(n) {
+    var m = /^(.+?)\s*\(([^)]+)\)\s*$/.exec(n), out = [];
+    if (m) { out.push(m[1]); if (/^[A-Za-z][A-Za-z0-9&.\-]+$/.test(m[2])) out.push(m[2]); }
+    return out;
+  }
+  function aliases(pk) {
+    if (pk._al) return pk._al;
+    var al = {}, ids = {};
+    function put(n, id) { if (n.length < 2 || ALNO[n] || NOAUTO[n]) return; if (al[n] == null) al[n] = id; else if (al[n] !== id) al[n] = 0; }
+    (pk.terms || []).forEach(function (t) { ids[t.id] = 1; });
+    (pk.terms || []).forEach(function (t) { nameAl(t.t).forEach(function (n) { put(n, t.id); }); });
+    (function walk(o) {
+      if (typeof o === 'string') {
+        if (o.indexOf('data-term') < 0) return;
+        var re = /data-term="([^"]+)"[^>]*>([^<]+)</g, m;
+        while ((m = re.exec(o))) if (ids[m[1]]) put(m[2].replace(/\s+/g, ' ').trim(), m[1]);
+      } else if (o && typeof o === 'object') for (var k in o) walk(o[k]);
+    })([pk.lessons, pk.sections]);
+    return (pk._al = al);
+  }
+  var XTERMS = {};
+  function courseTerms(cid) {                      /* the words of every chapter of the course, in the order of the chapters; none if the file is not there */
+    var co = (CH_OF[cid] || C).id;
+    if (!XTERMS[co]) XTERMS[co] = fetch('data/' + co + '-terms.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { terms: [] }; }).then(function (d) { return d.terms || []; }).catch(function () { delete XTERMS[co]; return []; });
+    return XTERMS[co];
+  }
+  function markTerms(root, pk, xt, cid) {
+    var by = {}, list = [], L = 'A-Za-z0-9\u05D0-\u05EA';
+    (pk.terms || []).forEach(function (t) { if (!by[t.t]) { by[t.t] = { id: t.id }; list.push(t.t); } });
+    var al = aliases(pk);
+    Object.keys(al).forEach(function (n) { if (al[n] && !by[n]) { by[n] = { id: al[n] }; list.push(n); } });
+    (xt || []).forEach(function (t, i) {
+      if (t.ch === cid) return;
+      [t.t].concat(nameAl(t.t)).forEach(function (n) { if (!by[n] && !XNO[n] && !ALNO[n]) { by[n] = { x: i }; list.push(n); } });
+    });
+    list = list.filter(function (n) { return n.length > 1 && !NOAUTO[n]; }).sort(function (a, b) { return b.length - a.length; });
+    if (!list.length) return;
+    var alt = list.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&').replace(/\s+/g, '\\s+'); }).join('|');
+    var re = new RegExp('(^|[^' + L + '])(?:(' + alt + ')|([\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{1,2})(' + alt + '))(?![' + L + '])', 'g');
+    var scope = 0, jobs = [], seen = {}, SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio)$/i;
+    (function walk(el) {
+      for (var c = el.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) { if (c.nodeValue.length > 1) jobs.push([c, scope]); continue; }
+        if (c.nodeType !== 1) continue;
+        var cl = c.classList;
+        if (cl.contains('x-sec')) { scope++; continue; }
+        if (cl.contains('xt')) { if (c.getAttribute('data-term')) seen[scope + '|o' + c.getAttribute('data-term')] = 1; continue; }
+        if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
+        walk(c);
+      }
+    })(root);
+    jobs.forEach(function (j) {
+      var node = j[0], s = node.nodeValue, m, last = 0, frag = null;
+      re.lastIndex = 0;
+      while ((m = re.exec(s))) {
+        var name = m[2] || m[4], pf = m[2] ? '' : m[3], b = by[name.replace(/\s+/g, ' ')];
+        if (!b || (pf && (/^[A-Za-z0-9]/.test(name) || /\u05DE$/.test(pf) || (name.length <= 3 && !/^(\u05D4|\u05D5|\u05D5\u05D4)$/.test(pf))))) { re.lastIndex = m.index + m[1].length + 1; continue; }
+        var k = j[1] + '|' + (b.id != null ? 'o' + b.id : 'x' + b.x);
+        if (seen[k]) continue;
+        seen[k] = 1;
+        var from = m.index + m[1].length, to = m.index + m[0].length, sp = document.createElement('span');
+        if (!frag) frag = document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(s.slice(last, from)));
+        sp.className = b.id != null ? 'xt' : 'xt xx'; sp.setAttribute(b.id != null ? 'data-term' : 'data-xt', b.id != null ? b.id : b.x);
+        sp.setAttribute('role', 'button'); sp.setAttribute('tabindex', '0'); sp.textContent = s.slice(from, to);
+        frag.appendChild(sp); last = to;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); node.parentNode.replaceChild(frag, node); }
+    });
+  }
   function termsBox(ids) {                         /* the words of a step, under its reading or its question: each opens its card */
     var ts = ids.map(glTerm).filter(Boolean);
     if (!ts.length) return '';
@@ -1378,25 +1509,23 @@
     return out;
   }
 
-  /* ---------- the contents, beside the chapter (the user, 2026-12-20) ----------
-     As in the previous chapter page: the outline of the chapter being read, its topics and under each its sub-topics;
-     the topic on the screen is open and the sub-topic at the top of the screen is marked. Under it, closed, every
-     chapter of the course ("where am I" in the whole course), and at its foot the podcast and the slides of the chapter.
-     On a wide screen it is a card that always stands at the left of the reading (the glossary at the right); on a
-     narrow one it is a drawer that the one button at the top opens, and the glossary opens from a row in it. */
+  /* ---------- the contents, beside the chapter (the user, 2026-12-20, 2026-12-21) ----------
+     Built as the chapter map of the previous chapter page (engine/campus.js, buildMap): a tree of the topics of the
+     chapter, under each its sub-topics, all open; the mark at the end of a row folds a topic (▾ open, ◂ folded, · no
+     more under it). One row is lit: the sub-topic at the top of the screen, or the topic itself above its first one. A
+     topic that is done carries ✓. Under the tree, quietly: every chapter of the course (folded), and the podcast and the
+     slides of the chapter. On a wide screen it always stands at the left of the reading (the glossary at the right); on
+     a narrow one it is a drawer that the one button at the top opens, and the glossary opens from a row in it. */
   var TOC = { open: false };
   function tocHtml(s, ch, key, parts) {
-    function row(k, name, done, extra) {
-      return '<a class="toc-g' + (k === key ? ' on' : '') + (done ? ' done' : '') + '" href="' + stageHref(ch, k) + '"' + (k === key ? ' aria-current="step"' : '') + '><span>' + esc(name) + '</span>' + (done ? ic('check') : '') + '</a>' + (extra || '');
-    }
-    var out = '<li>' + row('open', 'פתיחה', false) + '</li>' + ch.lessons.map(function (L, i) {
+    var tree = ch.lessons.map(function (L, i) {
       var subs = ((parts.topics || {})[L.id] || []).filter(function (b) { return b.t === 'h' && b.sec; }), on = L.id === key, id = 'tocS' + (i + 1);
-      return '<li class="toc-li">' + '<div class="toc-r">' + row(L.id, L.n, lessonRec(s, ch.id, L.id).done,
-        subs.length ? '<button type="button" class="toc-tw" data-toc-tw aria-expanded="' + on + '" aria-controls="' + id + '" aria-label="' + esc('תתי הנושאים של ' + L.n) + '">' + ic('chev') + '</button>' : '') + '</div>' +
-        (subs.length ? '<ol class="toc-s" id="' + id + '"' + (on ? '' : ' hidden') + '>' + subs.map(function (b, k) {
-          return '<li><a class="toc-i" href="' + stageHref(ch, L.id, k + 1) + '"' + (on ? ' data-sec="' + (k + 1) + '"' : '') + '>' + esc(b.text) + '</a></li>';
-        }).join('') + '</ol>' : '') + '</li>';
-    }).join('') + '<li>' + row('sum', 'סיכום ומבחן', progress(s, ch).passed) + '</li>';
+      return '<li class="lvl-1"><div class="node' + (on ? ' at current' : '') + (lessonRec(s, ch.id, L.id).done ? ' done' : '') + '">' + (subs.length ? '<button type="button" class="tw" data-toc-tw aria-expanded="true" aria-controls="' + id + '" aria-label="' + esc('תתי הנושאים של ' + L.n) + '">▾</button>' : '<span class="tw" aria-hidden="true">·</span>') +
+        '<a href="' + stageHref(ch, L.id) + '"' + (on ? ' aria-current="step"' : '') + '>' + esc(L.n) + '</a></div>' +
+        (subs.length ? '<ul id="' + id + '">' + subs.map(function (b, k) {
+          return '<li class="lvl-2"><div class="node"><span class="tw" aria-hidden="true">·</span><a href="' + stageHref(ch, L.id, k + 1) + '"' + (on ? ' data-sec="' + (k + 1) + '"' : '') + '>' + esc(b.text) + '</a></div></li>';
+        }).join('') + '</ul>' : '') + '</li>';
+    }).join('');
     var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
     var place = key === 'open' ? 'פתיחה' : key === 'sum' ? 'סיכום ומבחן' : 'נושא ' + ki + ' מתוך ' + ch.lessons.length;
     var all = C.parts.map(function (P) {
@@ -1406,25 +1535,25 @@
       }).join('') + '</ol></section>';
     }).join('');
     return '<div class="toc-scrim" data-toc-x' + (TOC.open ? '' : ' hidden') + '></div><aside class="toc' + (SP.sys ? '' : ' with-fab') + '" id="toc" aria-label="תוכן העניינים"' + (TOC.open ? '' : ' hidden') + '>' +
-      '<div class="toc-top"><div class="grow"><b>תוכן עניינים</b><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small></div>' +
-      '<button type="button" class="iconbtn sm" data-toc-x aria-label="סגירת תוכן העניינים">' + ic('x') + '</button></div>' +
-      '<nav class="toc-body" aria-label="נושאי הפרק"><ol class="toc-o">' + out + '</ol>' +
-      '<details class="toc-all"><summary>' + ic('chev') + '<span>כל פרקי הקורס</span></summary>' + all + '</details></nav>' +
-      '<div class="toc-md">' + (GL.pk ? '<button type="button" class="toc-glb" data-gl-toggle>' + ic('book') + '<span>מילון המושגים</span></button>' : '') + mdBlock(ch) + '</div></aside>';
+      '<div class="toc-top"><h2>תוכן עניינים</h2><button type="button" class="toc-x" data-toc-x aria-label="סגירת תוכן העניינים">×</button></div>' +
+      '<nav class="toc-body" aria-label="נושאי הפרק"><ul class="toc-tree">' + tree + '</ul>' +
+      '<div class="toc-more"><details class="toc-all"><summary><span>כל פרקי הקורס</span><i aria-hidden="true">◂</i></summary>' + all + '</details>' +
+      (GL.pk ? '<button type="button" class="toc-glb" data-gl-toggle>' + ic('book') + '<span>מילון המושגים</span></button>' : '') +
+      '<div class="toc-md">' + mdBlock(ch) + '</div></div></nav></aside>';
   }
   function tocSync() {
     var t = document.getElementById('toc'), sc = document.querySelector('.toc-scrim'), b = document.querySelector('.ptop [data-toc-toggle]');
     if (t) t.hidden = !TOC.open; if (sc) sc.hidden = !TOC.open;
     if (b) b.setAttribute('aria-expanded', String(TOC.open));
     document.body.classList.toggle('toc-open', !!TOC.open && !!t); window.dispatchEvent(new Event('maslul:fit'));
-    if (TOC.open && t) { var on = t.querySelector('.toc-g.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
+    if (TOC.open && t) { var on = t.querySelector('.node.current'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !document.getElementById('toc')) return;
     var tw = e.target.closest('[data-toc-tw]');
-    if (tw) {                                      /* the sub-topics of a topic open and close in place */
-      var ol = document.getElementById(tw.getAttribute('aria-controls')), was = tw.getAttribute('aria-expanded') === 'true';
-      tw.setAttribute('aria-expanded', String(!was)); if (ol) ol.hidden = was;
+    if (tw) {                                      /* the sub-topics of a topic fold and open in place */
+      var was = tw.getAttribute('aria-expanded') === 'true';
+      tw.setAttribute('aria-expanded', String(!was)); tw.textContent = was ? '◂' : '▾'; tw.closest('li').classList.toggle('closed', was);
       return;
     }
     var a = e.target.closest('#toc a[href], #gl a[href]');
@@ -1575,12 +1704,12 @@
     var L0 = Li >= 0 ? ch.lessons[Li] : null;
     VIEW.part = partOf(cid);                     /* closing shows the part of this chapter on the map */
     shell(close, 'פרק ' + ch.num + ': ' + ch.short, '<p class="mut">טוען את הפרק…</p>');
-    pack(cid).then(function (pk) {
+    Promise.all([pack(cid), courseTerms(cid)]).then(function (got) {
       if (location.hash !== at0) return;
-      var parts = split(pk), s = state(), t0 = Date.now();
+      var pk = got[0], parts = split(pk), s = state(), t0 = Date.now();
       dropLeave();
       document.body.classList.add('in-player');
-      GL.pk = pk; GL.cid = cid; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
+      GL.pk = pk; GL.cid = cid; GL.xt = got[1]; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
       GL.open = TOC.open = sideWide();             /* cards at the sides on a wide screen, drawers (closed) on a narrow one */
       var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
       var nextK = keys[ki + 1];
@@ -1632,15 +1761,17 @@
       var host = document.getElementById('main'), top = document.querySelector('.chap-top'), ro = null, spy = 0;
       function topH() { document.documentElement.style.setProperty('--chap-h', top.offsetHeight + 'px'); }   /* the cards stand under the top bar */
       topH(); if (window.ResizeObserver) { ro = new ResizeObserver(topH); ro.observe(top); }
-      function onSpy() {                           /* the sub-topic at the top of the screen is marked in the contents */
+      function onSpy() {                           /* one row of the contents is lit: the sub-topic at the top of the screen, or the topic above its first one */
         if (spy) return;
         spy = requestAnimationFrame(function () {
-          spy = 0; var k = 1;
-          [].forEach.call(host.querySelectorAll('h2.x-sec[data-sec]'), function (h) { if (h.getBoundingClientRect().top < innerHeight * 0.4) k = +h.getAttribute('data-sec'); });
-          [].forEach.call(document.querySelectorAll('#toc .toc-i[data-sec]'), function (a) { a.classList.toggle('on', +a.getAttribute('data-sec') === k); });
+          spy = 0; var k = 0, edge = top.getBoundingClientRect().bottom + 60, here = document.querySelector('#toc .node.at');
+          [].forEach.call(host.querySelectorAll('h2.x-sec[data-sec]'), function (h) { if (h.getBoundingClientRect().top < edge) k = +h.getAttribute('data-sec'); });
+          [].forEach.call(document.querySelectorAll('#toc a[data-sec]'), function (a) { a.parentNode.classList.toggle('current', +a.getAttribute('data-sec') === k); });
+          if (here) here.classList.toggle('current', !k);
         });
       }
       if (L0) { window.addEventListener('scroll', onSpy, { passive: true }); onSpy(); }
+      [].forEach.call(host.querySelectorAll('.x-read'), function (r) { markTerms(r, pk, got[1], cid); });
       wireSims(host);
       GL.step = glIds(host); glBody();
       /* the checks inside the reading */
@@ -1651,9 +1782,12 @@
       var up = host.querySelector('[data-up]');
       if (up) up.addEventListener('click', function () { var tg = document.getElementById('tvid') || host.querySelector('h1'); tg.scrollIntoView({ behavior: smooth(), block: 'start' }); });
       var stop = L0 ? topicWire(ch, Li, L0, pkL, pk, R, host) : null;
+      var vids = [].slice.call(host.querySelectorAll('video'));
       LEAVE = function () {
         if (stop) stop();
-        if (ro) ro.disconnect(); window.removeEventListener('scroll', onSpy); tipHide();
+        /* a video that was drawn keeps its connection to the server after its screen is gone; six of them and the next chapter waits */
+        vids.forEach(function (v) { try { v.pause(); [].forEach.call(v.querySelectorAll('source'), function (x) { x.remove(); }); v.removeAttribute('src'); v.load(); } catch (e) {} });
+        if (ro) ro.disconnect(); if (glIO) { glIO.disconnect(); glIO = null; } window.removeEventListener('scroll', onSpy); tipHide();
         document.body.classList.remove('in-player', 'gl-open', 'toc-open'); GL.pk = null;
         var mins = Math.min((Date.now() - t0) / 60000, 60);
         if (mins >= 0.5) change(function (st) { st.topic = cid; st.course = C.id; addMinutes(st, mins); });

@@ -514,7 +514,7 @@ async function quizAll(page, form, how) {
     check('glossary: always there beside the reading on a wide screen, with no button at the top that opens or closes it', await gpg.locator('#gl').isVisible() && await gpg.locator('.ptop [data-gl-toggle]').count() === 0 && await gpg.locator('.ptop [data-toc-toggle]').isHidden() && await gpg.locator('#gl [data-gl-x]').isHidden());
     const id0 = marks[0][0], t0 = gp.terms.find((t) => t.id === id0);
     const all0 = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
-    check('glossary: every word of the chapter is a card, the words of this screen first', all0.length === gp.terms.length && new Set(all0).size === all0.length && all0[0] === id0 && /במסך הזה/.test(await text(gpg, '#glBody')), all0.length + '/' + gp.terms.length);
+    check('glossary: every word of the chapter is a card, in the order of the glossary (as the previous chapter page listed them)', all0.length === gp.terms.length && J(all0) === J(gp.terms.map((t) => t.id)), all0.length + '/' + gp.terms.length);
     const c0 = norm(await text(gpg, '#glBody .gl-card[data-gl-id="' + id0 + '"]'));
     check('glossary: a card says the word, its English and what it is', c0.includes(t0.t) && (!t0.en || c0.includes(t0.en)) && c0.includes(norm(t0.d).slice(0, 30)), c0.slice(0, 120));
     /* the pointer on a word in the text: a short explanation beside it (as the previous chapter page did) */
@@ -525,15 +525,41 @@ async function quizAll(page, form, how) {
     await gpg.mouse.move(700, 5);
     check('a word under the pointer: the window goes when the pointer leaves', await gpg.locator('#xtTip').isHidden() && await w0.getAttribute('aria-describedby') === null);
     await w0.click();
-    await gpg.waitForSelector('#gl .gl-card.on', { timeout: 5000 }).catch(() => {});
-    const card = norm(await text(gpg, '#gl .gl-card.on'));
-    check('glossary: a tap on a word opens its card at the head: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#xtTip').isHidden() && await gpg.locator('#gl .gl-card.on').count() === 1 && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
-    check('glossary: the word is marked in the text while its card is open', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
+    await gpg.waitForSelector('#gl .gl-card.hit', { timeout: 5000 }).catch(() => {});
+    await gpg.waitForTimeout(700);
+    const card = norm(await text(gpg, '#gl .gl-card.hit'));
+    check('glossary: a press on a word rolls the list to its card and lights it: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#xtTip').isHidden() && await gpg.locator('#gl .gl-card.hit').count() === 1 && await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
+    check('glossary: the lit card is in sight inside the list, and the list keeps its order', await gpg.evaluate(() => { const b = document.getElementById('glBody').getBoundingClientRect(), c = document.querySelector('#gl .gl-card.hit').getBoundingClientRect(); return c.top >= b.top - 2 && c.top < b.bottom - 40; }) && J(await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')))) === J(all0));
+    if (t0.v) { await gpg.waitForSelector('#gl .gl-card.hit .gl-v iframe', { timeout: 5000 }).catch(() => {}); check('glossary: the card of a word with a drawing shows it', await gpg.locator('#gl .gl-card.hit .gl-v iframe').count() === 1); }
+    check('glossary: the word is marked in the text while its card is lit', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
+    /* every word of the glossary is marked where it is read (the user, 2026-12-21: "many new words were not marked") */
+    const NAMES = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-terms.json'), 'utf8')).terms;
+    const solo = gp.terms.filter((t) => t.t.length > 1 && !['אות', 'ריק', 'נדיר', 'מזין'].includes(t.t) && !NAMES.some((o) => o.t !== t.t && o.t.includes(t.t)) && !gp.terms.some((o) => o.t !== t.t && o.t.includes(t.t))).map((t) => [t.id, t.t]);
+    const missed = await gpg.evaluate((solo) => {
+      const SK = 'a,button,h1,h2,h3,h4,math,svg,iframe,script,style,code,kbd,summary,label,select,textarea,input,video,audio,.ck,.xsim,.ltr,[dir=ltr],.xt', out = [];
+      document.querySelectorAll('.x-read').forEach((root) => {
+        const heads = [...root.querySelectorAll('.x-sec')], txt = {}, has = {};
+        const scope = (n) => heads.filter((h) => h.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING).length;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.parentElement.closest(SK)) continue; const s = scope(n); txt[s] = (txt[s] || '') + ' ' + n.nodeValue + ' '; }
+        root.querySelectorAll('.xt[data-term]').forEach((x) => { has[scope(x) + '|' + x.getAttribute('data-term')] = 1; });
+        Object.keys(txt).forEach((s) => solo.forEach(([id, name]) => { const i = txt[s].indexOf(name); if (i < 0 || has[s + '|' + id]) return; const L = /[A-Za-z0-9\u05D0-\u05EA]/; if (!L.test(txt[s][i - 1] || ' ') && !L.test(txt[s][i + name.length] || ' ')) out.push(s + ':' + name); }));
+      });
+      return out;
+    }, solo);
+    check('glossary: every sub-topic that says a word of the chapter has it marked, not only where its author marked it', solo.length >= 5 && missed.length === 0, J(missed.slice(0, 6)));
+    const xw = gpg.locator('.x-read .xt.xx[data-xt]').first();
+    check('glossary: words of the other chapters are marked too, each a button', await xw.count() === 1 && await xw.getAttribute('role') === 'button' && await xw.getAttribute('tabindex') === '0');
+    await xw.scrollIntoViewIfNeeded(); await xw.click();
+    const xtip = norm(await text(gpg, '#xtTip')), xh = await href(gpg, '#xtTip a.xt-tip-a') || '';
+    check('a word of another chapter: a press opens a small window that says what it is and leads to the chapter that explains it', await gpg.locator('#xtTip.pin').isVisible() && /מוסבר בפרק \d+/.test(xtip) && /^#\/lesson\/[a-z0-9]+\/(open|L\d+)/.test(xh) && xh.indexOf('#/lesson/' + ch2.id + '/') !== 0 && await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0, xtip.slice(0, 100) + ' ' + xh);
+    await gpg.keyboard.press('Escape');
+    check('a word of another chapter: Escape closes the small window', await gpg.locator('#xtTip').isHidden());
     check('glossary: a card at the right of the reading, under the top bar, and nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), bl = document.querySelector('.chap .blog').getBoundingClientRect(), top = document.querySelector('.chap-top').getBoundingClientRect(); return gl.right > innerWidth - 40 && gl.right < innerWidth && bl.right <= gl.left && gl.top >= top.bottom && parseFloat(getComputedStyle(document.getElementById('gl')).borderTopLeftRadius) >= 12; }));
     const rel = (t0.r || [])[0];
     if (rel) {
-      await gpg.click('#gl .gl-card.on .gl-l [data-gl="' + rel + '"]');
-      check('glossary: a related word opens its own card', norm(await text(gpg, '#gl .gl-card.on h3')) === gp.terms.find((t) => t.id === rel).t);
+      await gpg.click('#gl .gl-card.hit .gl-l [data-gl="' + rel + '"]');
+      check('glossary: a related word lights its own card', await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === rel && await gpg.locator('#gl .gl-card.hit').count() === 1 && norm(await text(gpg, '#gl .gl-card.hit .gl-he')) === gp.terms.find((t) => t.id === rel).t);
     }
     await gpg.fill('#gl [data-gl-q]', 'zzzz');
     check('glossary: a search with no match says so', /לא נמצא מונח/.test(await text(gpg, '#glBody')) && !(await gpg.locator('#glBody .gl-card').count()));
@@ -544,8 +570,10 @@ async function quizAll(page, form, how) {
       const rows = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
       check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id) && await gpg.getAttribute('#gl [data-gl-f="formula"]', 'aria-pressed') === 'true', J(rows));
       check('glossary: a formula shows its formula and its symbols in its card', await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-s li').count() === fo.s.length));
-      await gpg.click('#gl .gl-t[data-gl="' + fo.id + '"]');
-      check('glossary: a press on the name of a card opens it at the head', await gpg.getAttribute('#gl .gl-card.on', 'data-gl-id') === fo.id && await gpg.locator('#gl .gl-card.on .gl-f math').count() === 1);
+      if (t0.k !== 'formula') {
+        await w0.scrollIntoViewIfNeeded(); await w0.click();
+        check('glossary: a word pressed in the text while the list is narrowed brings the whole list back, at its card', await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && await gpg.getAttribute('#gl [data-gl-f="all"]', 'aria-pressed') === 'true' && await gpg.locator('#glBody .gl-card').count() === gp.terms.length);
+      }
       await gpg.click('#gl [data-gl-f="all"]');
     }
     await gpg.click('.chap-nav .btn.pri');
@@ -565,20 +593,21 @@ async function quizAll(page, form, how) {
       const box = (sel) => tp.locator(sel).first().boundingBox();
       const tb = await box('#toc'), gb = await box('#gl'), ab = await box('.chap .blog'), hb = await box('.chap-top');
       check('the glossary at the right, the contents at the left, the reading between them, all under the top bar', !!tb && !!gb && !!ab && gb.x + gb.width >= 1400 && tb.x <= 40 && tb.x > 0 && ab.x >= tb.x + tb.width && ab.x + ab.width <= gb.x + 1 && tb.y >= hb.y + hb.height && gb.y >= hb.y + hb.height, J([tb, gb, ab]));
-      const gs = await tp.locator('#toc .toc-g').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href'), t: e.textContent.trim(), cur: e.getAttribute('aria-current') })));
-      check('contents: the stages of the chapter: the opening, every topic by its name, the summary', gs.length === ch2.lessons.length + 2 && gs[0].h === '#/lesson/' + ch2.id + '/open' && gs[gs.length - 1].h === '#/lesson/' + ch2.id + '/sum' && ch2.lessons.every((L, i) => gs[i + 1].h === lessonHash(ch2, L) && gs[i + 1].t === L.n), J(gs.slice(0, 3)));
-      check('contents: the topic on the screen is marked, only it', gs.filter((x) => / on\b/.test(x.c)).length === 1 && / on\b/.test(gs[1].c) && gs[1].cur === 'step');
-      const subs = await tp.locator('#toc .toc-s').evaluateAll((a) => a.map((e) => ({ hid: e.hidden, n: e.querySelectorAll('.toc-i').length, h: (e.querySelector('.toc-i') || {}).getAttribute ? e.querySelector('.toc-i').getAttribute('href') : '' })));
+      const gs = await tp.locator('#toc .toc-tree > li.lvl-1 > .node').evaluateAll((a) => a.map((e) => { const l = e.querySelector('a'); return { c: e.className, h: l.getAttribute('href'), t: l.textContent.trim(), cur: l.getAttribute('aria-current'), first: e.firstElementChild.className }; }));
+      check('contents: a tree of the topics of the chapter by their names, the fold arrow before each name (as the previous chapter page)', gs.length === ch2.lessons.length && ch2.lessons.every((L, i) => gs[i].h === lessonHash(ch2, L) && gs[i].t === L.n && gs[i].first === 'tw'), J(gs.slice(0, 3)));
+      check('contents: the topic on the screen is marked, only it', gs.filter((x) => /\bcurrent\b/.test(x.c)).length === 1 && /\bcurrent\b/.test(gs[0].c) && gs[0].cur === 'step' && await tp.locator('#toc .node.current').count() === 1);
+      const subs = await tp.locator('#toc .toc-tree > li.lvl-1').evaluateAll((a) => a.map((e) => { const u = e.querySelector('ul'), l = u && u.querySelector('a'); return { vis: !!u && u.offsetParent !== null, n: u ? u.querySelectorAll('li.lvl-2').length : 0, h: l ? l.getAttribute('href') : '' }; }));
       const secs1 = await tp.locator('.x-read h2.x-sec').count();
-      check('contents: under the topic on the screen its sub-topics, each a place in it; the other topics are folded', subs.length === ch2.lessons.length && !subs[0].hid && subs[0].n === secs1 && subs[0].h === lessonHash(ch2, L1) + '/s1' && subs.slice(1).every((x) => x.hid && x.n >= 1), J(subs));
+      check('contents: under every topic its sub-topics, all open, each a place in its topic', subs.length === ch2.lessons.length && subs[0].n === secs1 && subs[0].h === lessonHash(ch2, L1) + '/s1' && subs.every((x) => x.vis && x.n >= 1), J(subs));
       await tp.click('#toc [data-toc-tw] >> nth=1');
-      check('contents: a folded topic opens in place and shows its sub-topics', await tp.locator('#toc .toc-s >> nth=1').isVisible() && await tp.getAttribute('#toc [data-toc-tw] >> nth=1', 'aria-expanded') === 'true' && /\/L1$/.test(new URL(tp.url()).hash));
+      check('contents: the arrow folds a topic in place', await tp.locator('#toc .toc-tree > li.lvl-1 >> nth=1').locator('ul').isHidden() && await tp.getAttribute('#toc [data-toc-tw] >> nth=1', 'aria-expanded') === 'false' && /\/L1$/.test(new URL(tp.url()).hash));
       await tp.click('#toc [data-toc-tw] >> nth=1');
+      check('contents: and opens it again', await tp.locator('#toc .toc-tree > li.lvl-1 >> nth=1').locator('ul').isVisible() && await tp.getAttribute('#toc [data-toc-tw] >> nth=1', 'aria-expanded') === 'true');
       await tp.evaluate(() => { document.querySelector('.chap .blog').setAttribute('data-kept', '1'); });
-      await tp.click('#toc .toc-i[data-sec="2"]');
+      await tp.click('#toc a[data-sec="2"]');
       await tp.waitForFunction(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40; }, null, { timeout: 5000 }).catch(() => {});
-      await tp.waitForSelector('#toc .toc-i.on[data-sec="2"]', { timeout: 3000 }).catch(() => {});
-      check('contents: a sub-topic of this topic rolls the reading to it, nothing is drawn again, and it is marked', await tp.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40 && document.querySelector('.chap .blog').getAttribute('data-kept') === '1'; }) && await tp.locator('#toc .toc-i.on').count() === 1 && await tp.locator('#toc .toc-i.on[data-sec="2"]').count() === 1 && /\/L1$/.test(new URL(tp.url()).hash));
+      await tp.waitForSelector('#toc .node.current > a[data-sec="2"]', { timeout: 3000 }).catch(() => {});
+      check('contents: a sub-topic of this topic rolls the reading to it, nothing is drawn again, and it alone is marked', await tp.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40 && document.querySelector('.chap .blog').getAttribute('data-kept') === '1'; }) && await tp.locator('#toc .node.current').count() === 1 && await tp.locator('#toc .node.current > a[data-sec="2"]').count() === 1 && /\/L1$/.test(new URL(tp.url()).hash));
       check('contents: the whole course is under it, folded', await tp.locator('#toc details.toc-all').count() === 1 && !(await tp.evaluate(() => document.querySelector('#toc details.toc-all').open)) && await tp.locator('#toc .toc-c').first().isHidden());
       await tp.click('#toc .toc-all summary');
       const rows = await tp.locator('#toc .toc-c').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href') })));
@@ -605,7 +634,7 @@ async function quizAll(page, form, how) {
       check('Riki: a press outside closes the note', await tp.locator('#rkFabNote').isHidden());
       await tp.click('#toc .toc-c >> nth=0');
       await tp.waitForFunction((c) => location.hash.indexOf('#/lesson/' + c + '/') === 0 && document.querySelector('#toc .toc-c.here[href^="#/lesson/' + c + '/"]'), ch1.id, { timeout: 8000 }).catch(() => {});
-      check('contents: another chapter opens from it, with its own topics', new URL(tp.url()).hash.indexOf('#/lesson/' + ch1.id + '/') === 0 && await tp.locator('#toc').isVisible() && /here/.test(await tp.getAttribute('#toc .toc-c >> nth=0', 'class')) && await tp.locator('#toc .toc-g').count() === ch1.lessons.length + 2);
+      check('contents: another chapter opens from it, with its own topics', new URL(tp.url()).hash.indexOf('#/lesson/' + ch1.id + '/') === 0 && await tp.locator('#toc').isVisible() && /here/.test(await tp.getAttribute('#toc .toc-c >> nth=0', 'class')) && await tp.locator('#toc .toc-tree > li.lvl-1').count() === ch1.lessons.length);
       /* a tall simulation is drawn smaller, whole */
       await tp.goto(BASE + '/maslul/' + lessonHash(ch2, ch2.lessons[1])); await tp.waitForSelector('.x-read .xsim', { timeout: 10000 }).catch(() => {});
       const sim = tp.locator('.x-read .xsim').first();
@@ -633,7 +662,7 @@ async function quizAll(page, form, how) {
       await tm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
       check('on a phone: the contents and the glossary are closed at first, the reading has the screen', await tm.page.locator('#toc').isHidden() && await tm.page.locator('#gl').isHidden() && await tm.page.locator('.ptop [data-toc-toggle]').isVisible() && await tm.page.locator('.ptop #themeBtn').isVisible() && await tm.page.locator('.ptop [data-gl-toggle]').count() === 0);
       await tm.page.click('.ptop [data-toc-toggle]');
-      check('on a phone: the contents open as a drawer over the reading', await tm.page.locator('#toc').isVisible() && await tm.page.locator('.toc-scrim').isVisible() && await tm.page.locator('#toc .toc-g').count() === ch2.lessons.length + 2 && await tm.page.getAttribute('.ptop [data-toc-toggle]', 'aria-expanded') === 'true');
+      check('on a phone: the contents open as a drawer over the reading', await tm.page.locator('#toc').isVisible() && await tm.page.locator('.toc-scrim').isVisible() && await tm.page.locator('#toc .toc-tree > li.lvl-1').count() === ch2.lessons.length && await tm.page.getAttribute('.ptop [data-toc-toggle]', 'aria-expanded') === 'true');
       await tm.page.click('#toc [data-toc-x]');
       check('on a phone: closed, and nothing wider than the screen', await tm.page.locator('#toc').isHidden() && await tm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await tm.page.click('.ptop [data-toc-toggle]'); await tm.page.click('#toc .toc-glb');
@@ -646,8 +675,18 @@ async function quizAll(page, form, how) {
     await g.ctx.close();
     const gm = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { width: 390, store: { 'etz7-state:solo': partway() } });
     await gm.page.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
-    await gm.page.locator('.x-read .xt[data-term]').first().click();
-    await gm.page.waitForSelector('#gl .gl-card.on', { timeout: 5000 }).catch(() => {});
+    /* on a phone a tap on a word opens a small window above it, over lines already read, so the reading goes on under it
+       (the user, 2026-12-21); the glossary sheet opens from the window, not at once */
+    const gw = gm.page.locator('.x-read p .xt[data-term]').first(), gid = await gw.getAttribute('data-term'), gt = gp.terms.find((t) => t.id === gid);
+    await gw.scrollIntoViewIfNeeded(); await gw.click(); await gm.page.waitForTimeout(700);
+    const gtip = norm(await text(gm.page, '#xtTip'));
+    check('on a phone: a tap on a word opens a small window with its name and short explanation, and the glossary stays closed', await gm.page.locator('#xtTip.pin').isVisible() && gtip.includes(gt.t) && gtip.includes(norm(gt.d).slice(0, 30)) && await gm.page.locator('#xtTip .xt-tip-a[data-gl="' + gid + '"]').count() === 1 && await gm.page.locator('#gl').isHidden(), gtip.slice(0, 120));
+    check('on a phone: the small window stands above the word, inside the screen, and hides no line after it', await gm.page.evaluate((id) => { const t = document.getElementById('xtTip').getBoundingClientRect(), w = document.querySelector('.x-read .xt.tip').getBoundingClientRect(), bar = document.querySelector('.ptop').getBoundingClientRect(); return t.bottom <= w.top + 1 && t.top >= bar.bottom - 1 && t.left >= 0 && t.right <= innerWidth && t.width <= 340; }, gid), J(await gm.page.evaluate(() => { const t = document.getElementById('xtTip').getBoundingClientRect(), w = document.querySelector('.x-read .xt.tip'); return [t.top, t.bottom, w && w.getBoundingClientRect().top]; })));
+    await gw.click();
+    check('on a phone: a second tap on the word closes the small window', await gm.page.locator('#xtTip').isHidden() && await gw.getAttribute('aria-describedby') === null);
+    await gw.click(); await gm.page.click('#xtTip .xt-tip-a');
+    await gm.page.waitForSelector('#gl .gl-card.hit', { timeout: 5000 }).catch(() => {});
+    check('on a phone: the window leads to the word in the glossary', await gm.page.locator('#gl').isVisible() && await gm.page.getAttribute('#gl .gl-card.hit', 'data-gl-id') === gid && await gm.page.locator('#xtTip').isHidden());
     check('glossary on a phone: a sheet from below, over a dimmed page', await gm.page.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && r.width === innerWidth && r.top > 80; }) && await gm.page.locator('.gl-scrim').isVisible());
     if (SHOTS) await gm.page.screenshot({ path: join(SHOTS, 'glossary-390.png') });
     await gm.page.click('.gl-scrim', { position: { x: 20, y: 20 } });
