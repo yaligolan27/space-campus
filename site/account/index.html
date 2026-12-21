@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#060a19">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="אפולו">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/app-icon-192.png">
-<link rel="apple-touch-icon" href="../assets/img/app-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-icon-192.png">
+<link rel="apple-touch-icon" href="../assets/img/campus-icon-180.png">
 <title>החשבון שלי · קמפוס חלל</title>
 <meta name="claude:search" content="האזור האישי בקמפוס חלל: כניסה עם Google, השלמת פרטי הרשמה (שם, טלפון, שיוך), בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
@@ -2182,7 +2182,8 @@ var App = (function () {
       if (p.status === 'pending' && ME.registration_mode === 'invite') return root.appendChild(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + ME.email + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
       return root.appendChild(registerForm());
     }
-    if (p.status === 'pending') return root.appendChild(message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
+    if (p.status === 'pending') return root.appendChild(ME.registration_mode === 'open' ? opened()
+      : message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
     if (goNext()) return;
     home();
   }
@@ -2191,8 +2192,10 @@ var App = (function () {
     var box = h('div', {}, [
       App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
-        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך. אחרי שמנהלי הקמפוס מאשרים את החשבון נפתחים חומרי הלימוד, ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
-        foot: 'חומרי הלימוד של הקמפוס פתוחים לחשבונות רשומים ומאושרים בלבד. ההרשמה לוקחת דקה, ומי שהוזמן מראש נכנס מיד.'
+        /* the registration is open (the user, 2026-12-21): who registers gets in at once. Whoever moves the setting back
+           to "approval" changes these two lines and the two on the landing page with it (docs/access.md). */
+        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך, וחומרי הלימוד נפתחים מיד. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
+        foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנרשם. ההרשמה לוקחת דקה.'
       }),
       privacy(false)
     ]);
@@ -2202,6 +2205,32 @@ var App = (function () {
   function message(title, text) {
     return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]);
   }
+
+  /* An account that registered while every registration waited for an admin, and the registration has been opened
+     since: nobody has to approve it any more. campus.register lets a waiting account in when the mode is "open", so one
+     press sends the details the account already has, and the campus opens. Nothing is asked again, unless a detail the
+     form asks for today is missing: then the form itself is shown, and saving it lets the account in. */
+  function opened() {
+    var p = ME.profile, box = h('section', { class: 'card pnl' });
+    var go = h('button', { class: 'btn', type: 'button', 'data-enter': '' }, 'להיכנס לקמפוס');
+    go.addEventListener('click', function () {
+      App.run(go, function () {
+        return A.rpc('register', { p_full_name: p.full_name || p.display_name || '', p_phone: p.phone || '', p_org: p.org || {}, p_accept: false }).then(function (m) {
+          took(m);
+          if (m.profile.status === 'active') App.toast('ברוכים הבאים לקמפוס.', 'ok');
+        }, function () {
+          App.clear(box);
+          [h('h2', {}, 'נשאר לעדכן את הפרטים'), h('p', { class: 'lead' }, 'אחד הפרטים חסר או לא מתאים לטופס של היום. מעדכנים, שומרים, והקמפוס נפתח.'),
+            detailsForm(false), outRow()].forEach(function (n) { box.appendChild(n); });
+        });
+      });
+    });
+    [h('h2', {}, 'ההרשמה לקמפוס נפתחה'),
+      h('p', { class: 'lead' }, 'מאז שנרשמת כבר לא צריך אישור של מנהלי הקמפוס. הפרטים שלך שמורים, ונשאר רק להיכנס.'),
+      h('div', { class: 'f-actions' }, [go]), outRow()].forEach(function (n) { box.appendChild(n); });
+    return box;
+  }
+
   function outRow() {
     var out = h('button', { class: 'btn ghost sm', type: 'button' }, 'יציאה מהחשבון');
     var other = h('button', { class: 'btn ghost sm', type: 'button' }, 'כניסה עם חשבון אחר');

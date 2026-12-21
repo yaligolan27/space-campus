@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#060a19">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="אפולו">
-<link rel="icon" type="image/png" sizes="192x192" href="../../assets/img/app-icon-192.png">
-<link rel="apple-touch-icon" href="../../assets/img/app-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/img/campus-icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/img/campus-icon-180.png">
 <title>האזור האישי · הנדסת חלל</title>
 <meta name="claude:search" content="האזור האישי בקורס הנדסת חלל: הפרטים שלי בקמפוס וההתקדמות שלי, אילו נושאים סיימתי, מה כבר קראתי, תוצאות במבחני התרגול, רמת ההבנה בכל נושא, חוזק הזיכרון בחזרות, רצף, זמן למידה והישגים. דף בעברית.">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
@@ -3920,7 +3920,7 @@ window.Campus = (function () {
     }
     var mail = el('bdi', {}, m.email || '');
     if (!p.registered_at || p.status !== 'active') {                 /* signed in, but registration is not finished, waits for approval, or is blocked */
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       fill(whoNode, [mail, sep(), toDetails]);
       fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, ['נכנסת עם ', mail.cloneNode(true)]), el('p', {}, txt)]),
         el('div', { class: 'ma-acts' }, [el('a', { class: p.registered_at ? 'btn ghost sm' : 'btn', href: ACCOUNT }, p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה'), out])]);

@@ -36,7 +36,7 @@ const PEOPLE = {
   ron: { sub: 'u-ron', email: 'ron@example.com', name: 'רון בר', status: 'active', registered: true },             // registered to the campus only
   noam: { sub: 'u-noam', email: 'noam@example.com', name: '', status: 'pending', registered: false },            // signs in for the first time
   gal: { sub: 'u-gal', email: 'gal@example.com', name: 'גל שחר', status: 'blocked', registered: true },
-  tal: { sub: 'u-tal', email: 'tal@example.com', name: 'טל אורן', status: 'pending', registered: true },           // filled the form, waits for an admin to approve (registration mode "approval")
+  tal: { sub: 'u-tal', email: 'tal@example.com', name: 'טל אורן', status: 'pending', registered: true, mode: 'approval' },   // filled the form, waits for an admin to approve (registration mode "approval")
   odd: { sub: 'u-odd', email: 'odd@example.com', name: 'עדי רון', status: 'active', registered: true, door: 'none' },   // the door never accepts this one
 };
 const bySub = Object.fromEntries(Object.values(PEOPLE).map((p) => [p.sub, p]));
@@ -59,7 +59,7 @@ function meOf(p) {
   return {
     profile: { id: p.sub, email: p.email, display_name: p.name || p.email.split('@')[0], full_name: p.registered ? p.name : null, phone: p.registered ? '0501234567' : null,
       org: {}, avatar_url: null, role: 'student', status: p.status, registered_at: p.registered ? '2026-12-01T08:00:00Z' : null },
-    is_admin: false, registration_mode: 'open', forms: { profile: [], enroll: [] }, cohorts: [], enrollments: [], staff: [],
+    is_admin: false, registration_mode: p.mode || 'open', forms: { profile: [], enroll: [] }, cohorts: [], enrollments: [], staff: [],
   };
 }
 
@@ -189,7 +189,8 @@ try {
     ok(V.path() === '/account/', 'any other closed address leads to the sign-in page');
     ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
     ok(/כדי לפתוח את העמוד צריך להיכנס/.test(await V.page.locator('.signin h1').innerText()), 'the card says why the person is here');
-    ok(/לחשבונות רשומים ומאושרים בלבד/.test(await V.page.locator('.signin').innerText()), 'and that the materials are for registered, approved accounts');
+    ok(/חומרי הלימוד נפתחים מיד/.test(await V.page.locator('.signin').innerText()) && /פתוחים לכל מי שנרשם/.test(await V.page.locator('.signin').innerText()), 'and that the materials open to whoever registers, at once');
+    ok(!/מאשרים את החשבון|מאושרים בלבד/.test(await V.page.locator('.signin').innerText()), 'with no word about waiting for an approval (the registration is open since 2026-12-21)');
     ok(!/פתוח גם בלי כניסה/.test(await V.page.locator('body').innerText()), 'the old promise of open materials is gone');
     ok(V.refused.length === 0, 'the sign-in page itself loads whole: ' + V.refused.join(', '));
     ok(!(await V.door()) && !(await V.context.cookies(WEB)).some((c) => c.name === 'campus_known'), 'a visitor gets no cookie');
@@ -386,6 +387,21 @@ try {
     await V.page.locator('#app:not([aria-busy]) .player').waitFor();
     ok(V.path() === '/maslul/', 'the moment an admin approves, the lesson opens');
     PEOPLE.tal.status = 'pending';
+    await V.context.close();
+  }
+  {
+    /* the registration was opened while this account waited: nobody approves it any more, one press lets it in */
+    PEOPLE.tal.mode = 'open';
+    const V = await open(PEOPLE.tal);
+    await V.page.goto(WEB + '/maslul/#/lesson/ap04/L1'); await settle(V.page);
+    const txt = await V.page.locator('#app').innerText();
+    ok(V.path() === '/account/' && /ההרשמה לקמפוס נפתחה/.test(txt) && !/מחכה לאישור/.test(txt) && await V.page.locator('[data-enter]').count() === 1,
+      'a waiting account, after the registration was opened, is told so and gets a button to enter');
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-registration-opened.png') });
+    await V.page.click('[data-enter]');
+    await V.page.locator('#app:not([aria-busy]) .player').waitFor();
+    ok(V.path() === '/maslul/' && PEOPLE.tal.status === 'active', 'one press on it, and the lesson that was asked for opens');
+    PEOPLE.tal.status = 'pending'; PEOPLE.tal.mode = 'approval';
     await V.context.close();
   }
   {
