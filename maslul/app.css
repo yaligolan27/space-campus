@@ -1428,6 +1428,8 @@ a.md-row:hover{border-color:var(--pri)}
 .dots i.d-pri{background:var(--pri)}
 .dots i.d-now{background:var(--sun);box-shadow:0 0 0 3px var(--suns)}
 .map .card-h small{font-weight:600}
+/* a course that is open while more chapters are on the way (courses.json "building"): one line above its map */
+.building{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--sf);border:2px solid var(--line);font-size:15px;color:var(--ink2)}
 .wave{position:relative;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));padding:6px 0 0}
 .wave-line{position:absolute;top:6px;inset-inline:0;width:100%;height:150px}
 .st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:0 6px 8px;color:inherit;text-decoration:none;border-radius:18px}
@@ -1990,3 +1992,7 @@ a.mng-c:hover{border-color:var(--pri)}
   .toc-top{border-bottom:1px solid var(--line)}
 }
 
+/* the video "למה חמש דקות ביום?" on the daily practice (whyCard / whyHow in app.js) */
+.card.why .vid{margin-top:12px}
+.card.why .done-a{margin-top:12px}
+.why-in{margin-top:14px}

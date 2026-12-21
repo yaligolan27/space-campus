@@ -74,6 +74,8 @@ const NOW = new Date('2026-12-14T08:20:00Z');                                  /
 const DAY = 864e5, TODAY = '2026-12-14';
 const ago = (days) => new Date(NOW.getTime() - days * DAY).toISOString();
 const ch1 = C.chapters[0], ch2 = C.chapters[1];
+/* the other courses of the campus that are open to every learner: none of them is named in this test */
+const OTHERS = JSON.parse(await readFile(join(ROOT, 'maslul/data/catalog.json'), 'utf8')).courses.filter((e) => e.id !== 'apollo' && e.status === 'live');
 
 /* the campus record (etz7-state:solo, the same as the current campus) of a learner partway: chapter 1 done and its exam
    passed, chapter 2: two lessons done, the third 40% in (stopped at its second idea), three days of learning before today */
@@ -242,8 +244,11 @@ console.log('2. the campus home');
   check('the hook: 3 days in a row, ' + n + ' questions keep it, and its minutes', /3 ימים ברצף/.test(hook) && hook.includes(n + ' שאלות') && (await text(q, '.hook .btn')).includes(Math.max(1, Math.round(n * 0.5)) + ' דקות') && await href(q, '.hook .btn') === '#/practice/go', hook);
   check('the greeting of the morning with the name', norm(await text(q, '.hello h1')) === 'בוקר טוב, נועה', await text(q, '.hello h1'));
   check('the streak in the top bar: 3 days (today not counted yet)', /3/.test(await text(q, '.cbar .streak')), await text(q, '.cbar .streak'));
-  const cards = await q.locator('.courses .cc:not(.ghost)').evaluateAll((a) => a.map((e) => ({ t: e.innerText, h: e.getAttribute('href') })));
+  const cards = await q.locator('#myCourses .cc:not(.ghost)').evaluateAll((a) => a.map((e) => ({ t: e.innerText, h: e.getAttribute('href') })));
   check('my courses: only the digital Apollo, with its progress', cards.length === 1 && cards[0].t.includes('התהליך המבצעי') && cards[0].h === '#/course/apollo' && /1 מתוך 13/.test(cards[0].t) && /קורס דיגיטלי/.test(cards[0].t), JSON.stringify(cards));
+  const more = await q.locator('#moreCourses .cc:not(.ghost)').evaluateAll((a) => a.map((e) => ({ t: e.innerText, h: e.getAttribute('href'), id: e.getAttribute('data-course') })));
+  check('the other open courses of the campus wait below, each with the way into it; one that is still being built says so',
+    JSON.stringify(more.map((c) => c.h)) === JSON.stringify(OTHERS.map((e) => '#/course/' + e.id)) && OTHERS.every((e, i) => /בבנייה, פרקים נוספים בדרך/.test(more[i].t) === !!e.building), JSON.stringify(more));
   check('a course that is missing is one press away: the request for a new course', /חסר כאן קורס/.test(await text(q, '.courses .cc.ghost')) && await href(q, '.courses .cc.ghost') === '#/request-course', await text(q, '.courses .cc.ghost'));
   const all = await q.locator('#app').innerText();
   check('the in-person course is not among the courses, not even as a link to its system', !(await q.locator('.courses [href*="apollo-system"]').count()) && !all.includes('הכשרת חלל'));
@@ -260,7 +265,13 @@ console.log('2. the campus home');
   await q.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
   check('the course card opens the course home', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.wave').count() === 1, q.url());
   await q.goBack(); await q.waitForSelector('.hero', { timeout: 5000 }).catch(() => {});
-  check('back goes back to the campus home', new URL(q.url()).hash === '' && await q.locator('.courses').count() === 1, q.url());
+  check('back goes back to the campus home', new URL(q.url()).hash === '' && await q.locator('#myCourses').count() === 1, q.url());
+  check('a course that is complete has no "being built" line above its map', !(await q.evaluate(async () => { location.hash = '#/course/apollo'; await new Promise((r) => setTimeout(r, 300)); return document.querySelectorAll('[data-building]').length; })));
+  for (const e of OTHERS.filter((x) => x.building)) {                           /* open while more chapters are on the way: the map says so */
+    await q.evaluate((id) => { location.hash = '#/course/' + id; }, e.id);
+    await q.waitForSelector('[data-building]', { timeout: 5000 }).catch(() => {});
+    check('a course that is still being built says so above its map: more chapters are on the way', new URL(q.url()).hash === '#/course/' + e.id && /בבנייה[\s\S]*פרקים נוספים בדרך/.test(await text(q, '[data-building]')) && await q.locator('.wave').count() === 1 && v.errors.length === 0, e.id + ' ' + v.errors.join(' | '));
+  }
   await v.ctx.close();
 
   const d = await open('/maslul/', { store: { 'etz7-state:solo': partway({ cards: 'later', today: true }) } });
@@ -278,7 +289,9 @@ console.log('2. the campus home');
 {
   const t = await open('/maslul/', { note: TRAINEE, store: { 'etz7-state:solo': partway() } }), tp = t.page;
   check('a trainee: the card of Apollo and "continue" lead to the course system', await href(tp, '.courses .cc[data-course="apollo"]') === '#/sys' && await href(tp, '.hero .btn') === '#/sys' && /נלמד במערכת הקורס/.test(await text(tp, '.hero')), await text(tp, '.hero'));
-  check('a trainee: no link of the home opens the digital copy, and the appendix does not repeat the card', !(await tp.locator('#main a[href^="#/course/"], #main a[href^="#/lesson/"], #main .side-link:not(.only-m)').count()));
+  check('a trainee: no link of the home opens the digital copy, and the appendix does not repeat the card', !(await tp.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/"], #main .side-link:not(.only-m)').count()));
+  check('a trainee: the other open courses of the campus are cards below, and none of them takes the place of "continue"',
+    JSON.stringify(await tp.locator('#moreCourses .cc:not(.ghost)').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === JSON.stringify(OTHERS.map((e) => '#/course/' + e.id)) && await tp.locator('#myCourses .cc:not(.ghost)').count() === 1);
   await tp.click('.courses .cc[data-course="apollo"]');
   await tp.waitForFunction(() => location.hash === '#/sys' && !!document.querySelector('#sideNav a.nav-i[href="#/sys/course"]'), null, { timeout: 5000 }).catch(() => {});
   check('a trainee: the card opens the home of the course system', new URL(tp.url()).hash === '#/sys' && await href(tp, '#sideNav .nav-i.on[aria-current="page"]') === '#/sys', tp.url());
@@ -288,7 +301,7 @@ console.log('2. the campus home');
   await tp.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
   check('a trainee: the address of the digital course opens the map of the course in its system', new URL(tp.url()).hash === '#/sys/course' && await tp.locator('.wave').count() === 1, tp.url());
   await tp.goBack(); await tp.waitForSelector('.courses', { timeout: 5000 }).catch(() => {});
-  check('a trainee: back returns to the campus home, with no bounce', new URL(tp.url()).hash === '' && await tp.locator('.courses').count() === 1, tp.url());
+  check('a trainee: back returns to the campus home, with no bounce', new URL(tp.url()).hash === '' && await tp.locator('#myCourses').count() === 1, tp.url());
   await tp.evaluate((x) => { location.hash = x; }, lessonHash(ch2, ch2.lessons[2]));
   await tp.waitForFunction((x) => location.hash === x, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, { timeout: 5000 }).catch(() => {});
   check('a trainee: the address of a lesson of the digital copy opens the same lesson in the system', new URL(tp.url()).hash === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id, tp.url());
@@ -698,6 +711,27 @@ console.log('7. the daily practice');
   const z = await open('/maslul/#/practice', { note: LEARNER });
   check('before any lesson: the streak starts after the first lesson, with the way to it', /מתחיל אחרי השיעור הראשון/.test(await text(z.page, '.stk-now')) && await z.page.getAttribute('.stk-now', 'data-k') === 'new' && await href(z.page, '.stk-now .btn') === lessonHash(ch1, ch1.lessons[0]), await text(z.page, '.stk-now'));
   await z.ctx.close();
+  /* the video "למה חמש דקות ביום?": on top the first time, in "how it works" once played or put aside */
+  {
+    const w = await open('/maslul/#/practice', { note: LEARNER }), q = w.page;
+    const src = await q.getAttribute('.card.why video source', 'src').catch(() => null);
+    check('first visit: the video on why the practice works waits on top of the streak', await q.locator('.hello + .card.why video').count() === 1 && src === 'media/streak-why.mp4', src);
+    const vr = await q.request.get(BASE + '/maslul/' + src).catch(() => null), pr = await q.request.get(BASE + '/maslul/media/streak-why-poster.jpg').catch(() => null);
+    check('the video and its poster are files of the site', vr && vr.ok() && (await vr.body()).length > 1e6 && pr && pr.ok());
+    await q.click('[data-why="ok"]');
+    check('"הבנתי" puts it aside: no card, the video in "how it works", kept on this browser', !(await q.locator('.card.why').count()) && await q.locator('details.how [data-why-v] video').count() === 1 && !!(await q.evaluate(() => localStorage.getItem('campus:streak:why'))));
+    await q.reload(); await q.waitForSelector('.stk-now');
+    check('the next visit: no card on top', !(await q.locator('.card.why').count()) && await q.locator('details.how [data-why-v]').count() === 1);
+    await w.ctx.close();
+    const x = await open('/maslul/#/sys/practice', { store: { 'campus:streak:why': '1797835000000' } });
+    await x.page.waitForSelector('.rv-how', { timeout: 8000 }).catch(() => {});
+    check('the in-person daily practice shares it: seen once, it waits only in "how it works"', !(await x.page.locator('.card.why').count()) && await x.page.locator('.rv-how [data-why-v]').count() === 1);
+    await x.ctx.close();
+    const y = await open('/maslul/#/sys/practice'), yq = y.page;
+    await yq.waitForSelector('.rv-how', { timeout: 8000 }).catch(() => {});
+    check('first visit of the in-person daily practice: the video on top', await yq.locator('.col-main > .card.why:first-child video').count() === 1);
+    await y.ctx.close();
+  }
   const z2 = await open('/maslul/#/practice/go', { note: LEARNER });
   await z2.page.waitForSelector('.stk-now', { timeout: 5000 }).catch(() => {});
   check('a session with nothing to ask goes back to the streak screen', new URL(z2.page.url()).hash === '#/practice' && await z2.page.locator('.stk-now').count() === 1, z2.page.url());

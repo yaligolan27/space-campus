@@ -257,5 +257,12 @@
     "timeline": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary",
     "out": "summary",
     "poster": {"row": "e2", "frac": 0.9}
+  },
+  "streak_why": {
+    "title": "Campus · why the daily practice works (first visit of the streak)",
+    "page": "streak_why.html",
+    "timeline": "tools/video/streak_why",
+    "out": "streak-why",
+    "poster": {"row": "c4", "frac": 0.95}
   }
 }
