@@ -206,7 +206,8 @@ function angleArc(cx, cy, r, th0, th1, col, p) {   // an arc from th0 to th1 (cl
 /* ------------------------------------------------------------------ formulas */
 // A formula is a list of items, always set left to right (also in Hebrew): 'v' 'GM' (Latin letters, italic),
 // '=' '+' '−' '×' (operators, spaced), '2' 'Δ' 'π' '(' (upright), '~−' (unary minus), '^2' (superscript), '_1' (subscript),
-// ['/', [numerator], [denominator]] and ['√', [items]]. formula() draws it with its math axis (the fraction bars) at y.
+// ['/', [numerator], [denominator]] and ['√', [items]], 'ṁ' (an italic m with a dot) and '!ln' (Latin set upright).
+// formula() draws it with its math axis (the fraction bars) at y.
 const FX_I = (s) => 'italic 400 ' + s + 'px "STIX Two Text"', FX_R = (s) => '400 ' + s + 'px "STIX Two Text"';
 function mBox(n, sz) {
   if (Array.isArray(n) && n[0] === '/') {
@@ -230,9 +231,14 @@ function mBox(n, sz) {
     const sup = n[0] === '^', b = mBox(n.slice(1), sz * 0.62), dy = sup ? -sz * 0.4 : sz * 0.26;
     return { w: b.w + sz * 0.05, up: sup ? b.up - dy : 0, dn: sup ? 0 : b.dn + dy, draw: (x, y, col) => b.draw(x + sz * 0.03, y + dy, col) };
   }
+  if (n === 'ṁ') {                                  // 'ṁ' (mass flow rate): an italic m with a dot above (STIX here has no U+1E41)
+    const m = mBox('m', sz);
+    return { w: m.w, up: m.up + sz * 0.24, dn: m.dn, draw: (x, y, col) => { m.draw(x, y, col); dot(x + m.w * 0.56, y - sz * 0.6, Math.max(1.6, sz * 0.055), col); } };
+  }
   if (n[0] === '~') n = n.slice(1);                 // '~−': an upright sign without the operator spacing (a unary minus)
+  else if (n[0] === '!' && n.length > 1) { n = n.slice(1); var upright = true; }   // '!ln': Latin letters set upright (a function name)
   else var op = /^[=+−×·≈<>]$/.test(n);
-  const latin = /^[A-Za-z]+$/.test(n), font = latin ? FX_I(sz) : FX_R(sz), px = op ? sz * 0.26 : latin ? sz * 0.03 : 0;
+  const latin = /^[A-Za-z]+$/.test(n) && !upright, font = latin ? FX_I(sz) : FX_R(sz), px = op ? sz * 0.26 : latin ? sz * 0.03 : upright ? sz * 0.06 : 0;
   const w = measure(n, font) + 2 * px;
   return { w: w, up: sz * 0.46, dn: sz * 0.3, draw: (x, y, col) => {
     ctx.save(); ctx.font = font; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'ltr';
