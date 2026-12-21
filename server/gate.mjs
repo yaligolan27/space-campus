@@ -26,6 +26,19 @@
    second cookie, `campus_known` (it holds only "1", and goes at sign-out), and such a browser goes through the sign-in
    page, which renews the door cookie and comes straight back without a stop.
 
+   Open to every registered account: the campus screens (/maslul/, "/") and what they read. That is the digital courses.
+   The rest of what a registered account could open before is now for the people of the in-person Apollo course
+   (approved trainees, its staff) and the admins only (`membersOnly`, asked by the user on 2026-12-21 before handing the
+   campus out: "everything locked except the two digital courses"):
+     /old/, /hub/       the previous version of the campus (its app, its media), except the course packs and simulations
+                        under /hub/packs/<course>/ and /hub/<course>-sims/ that the campus screens read
+     /apollo/, /classic/  the in-person course's previous chapter pages, exams, Riki's data; except the chapter videos
+                        under /apollo/NN-…/videos/ that the digital Apollo course plays
+     /spaceeng/         the previous chapter pages of a digital course (the campus screens never open them)
+     /demos/            an old demo
+   Such an account opening one of these pages goes to the campus; a file answers 403 not_member.
+   A course that is not in the campus list (courses/courses.json) is not published at all (tools/build_web.sh).
+
    Everything else is closed, including any folder added later. A path that tries to climb out of an open folder
    ("..", an encoded slash) is treated as closed.
 
@@ -37,6 +50,16 @@ export const COOKIE = 'campus_at';
 export const SIGN_IN_PAGE = '/account/';
 export const LANDING_PAGE = '/welcome/';
 export const KNOWN = 'campus_known';
+/* only the in-person Apollo course's people and the admins (see the top of this file) */
+const MEMBER_DIRS = ['/old/', '/hub/', '/apollo/', '/classic/', '/spaceeng/', '/demos/'];
+const FOR_EVERY_ACCOUNT = [/^\/hub\/packs\/[a-z][a-z0-9]*\//, /^\/hub\/[a-z][a-z0-9]*-sims\//, /^\/apollo\/\d\d-[a-z0-9-]+\/videos\//];
+export function membersOnly(pathname) {
+  let p;
+  try { p = decodeURIComponent(String(pathname || '/')); } catch { return true; }
+  if (p.includes('..') || p.includes('\\') || /%2f/i.test(String(pathname))) return true;
+  if (!MEMBER_DIRS.some(d => p === d.slice(0, -1) || p.startsWith(d))) return false;
+  return !FOR_EVERY_ACCOUNT.some(r => r.test(p));
+}
 const OPEN_FILES = new Set(['/robots.txt', '/favicon.ico']);
 const OPEN_DIRS = ['/account/', '/welcome/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
 
@@ -101,12 +124,17 @@ function landingFor(request, url, reason) {
 
 function refuse(request, url, reason) {
   const headers = closedHeaders(reason);
+  if (reason === 'not_member' && opensPage(request)) {
+    headers.Location = '/maslul/';
+    return new Response(null, { status: 302, headers });
+  }
   if (opensPage(request)) {
     headers.Location = landingFor(request, url, reason) || SIGN_IN_PAGE + '?next=' + encodeURIComponent(url.pathname + url.search);
     return new Response(null, { status: 302, headers });
   }
-  const status = reason === 'register' || reason === 'blocked' ? 403 : 401;
+  const status = reason === 'register' || reason === 'blocked' || reason === 'not_member' ? 403 : 401;
   if (request.headers.get('sec-fetch-dest') === 'iframe') {
+    if (reason === 'not_member') return page(status, 'החלק הזה סגור', 'החלק הזה של העמוד פתוח רק לאנשי הקורס הפרונטלי.', headers);
     return page(status, 'צריך להיכנס מחדש', 'החלק הזה של העמוד נפתח רק לחשבון רשום ומחובר.', headers);
   }
   headers['Content-Type'] = 'application/json; charset=utf-8';
@@ -187,5 +215,6 @@ export async function gate(request, env = {}) {
     headers['Content-Type'] = 'application/json; charset=utf-8';
     return new Response(JSON.stringify({ error: 'unavailable' }), { status: 503, headers });
   }
-  return who.ok ? pass() : refuse(request, url, who.reason);
+  if (!who.ok) return refuse(request, url, who.reason);
+  return membersOnly(url.pathname) && !who.member ? refuse(request, url, 'not_member') : pass();
 }

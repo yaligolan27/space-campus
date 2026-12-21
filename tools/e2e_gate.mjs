@@ -32,7 +32,8 @@ const doors = [].concat(JSON.parse(await readFile(join(here, 'vercel.json'), 'ut
 
 /* ---------- made-up accounts ---------- */
 const PEOPLE = {
-  dana: { sub: 'u-dana', email: 'dana@example.com', name: 'דנה לוי', status: 'active', registered: true },
+  dana: { sub: 'u-dana', email: 'dana@example.com', name: 'דנה לוי', status: 'active', registered: true, member: true },   // in the in-person course (the door's answer)
+  ron: { sub: 'u-ron', email: 'ron@example.com', name: 'רון בר', status: 'active', registered: true },             // registered to the campus only
   noam: { sub: 'u-noam', email: 'noam@example.com', name: '', status: 'pending', registered: false },            // signs in for the first time
   gal: { sub: 'u-gal', email: 'gal@example.com', name: 'גל שחר', status: 'blocked', registered: true },
   tal: { sub: 'u-tal', email: 'tal@example.com', name: 'טל אורן', status: 'pending', registered: true, mode: 'approval' },   // filled the form, waits for an admin to approve (registration mode "approval")
@@ -71,7 +72,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/sb/rest/v1/rpc/course_access') {
       counts.access++;
       const p = bySub[claimsOf(String(req.headers.authorization || '').split(' ')[1]).sub];
-      return send(200, 'application/json', JSON.stringify({ status: p ? p.door || p.status : 'none', member: false, role: null }));
+      return send(200, 'application/json', JSON.stringify({ status: p ? p.door || p.status : 'none', member: !!(p && p.member), role: p && p.member ? 'trainee' : null }));
     }
     if (doors.some((re) => re.test(url.pathname))) {
       const headers = new Headers();
@@ -240,7 +241,7 @@ try {
     await V.page.locator('form.f').waitFor();
     ok(V.path() === '/account/' && /השלמת הרשמה/.test(await V.page.locator('h1').first().innerText()), 'after Google: the registration form, still on the account page');
     ok(!!(await V.door()), 'the cookie is written at sign-in');
-    const before = await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 });
+    const before = await V.page.request.get(WEB + '/hub/packs/apollo/domain.json', { maxRedirects: 0 });
     ok(before.status() === 403 && (await before.json()).error === 'register', 'signed in but not registered: the materials are still closed');
     const inputs = V.page.locator('form.f input:not([type=checkbox])');
     await inputs.nth(0).fill('נועם כהן'); await inputs.nth(1).fill('0501234567');
@@ -249,8 +250,26 @@ try {
     await V.page.waitForURL(WEB + '/maslul/#/lesson/ap04/L2');
     await V.page.locator('#app:not([aria-busy]) .player').waitFor();
     ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/lesson/ap04/L2', 'registration done: straight to the lesson that was asked for');
-    ok((await V.page.request.get(WEB + '/hub/courses.json', { maxRedirects: 0 })).status() === 200, 'and the materials are open');
+    ok((await V.page.request.get(WEB + '/hub/packs/apollo/domain.json', { maxRedirects: 0 })).status() === 200, 'and the materials are open');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-after-register.png') });
+    await V.context.close();
+  }
+
+  console.log('2b. a registered account outside the in-person course reaches the digital courses only');
+  {
+    const V = await open(PEOPLE.ron);
+    await V.page.goto(WEB + '/');
+    await V.page.locator('#sideNav').waitFor();
+    ok(V.path() === '/maslul/' && V.refused.length === 0, 'the campus opens, every part of it arrived: ' + [...new Set(V.refused)].join(', '));
+    for (const p of ['/hub/packs/apollo/domain.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html'])
+      ok((await V.page.request.get(WEB + p, { maxRedirects: 0 })).status() === 200, 'open: ' + p);
+    for (const p of ['/hub/app.js', '/hub/courses.json', '/apollo/riki/data.json', '/apollo/course-data.js', '/apollo/exam-p1/']) {
+      const r = await V.page.request.get(WEB + p, { maxRedirects: 0 });
+      ok(r.status() === 403 && (await r.json()).error === 'not_member', 'closed: ' + p + ' (' + r.status() + ')');
+    }
+    V.seen.length = 0;
+    await V.page.goto(WEB + '/old/'); await V.page.locator('#sideNav').waitFor();
+    ok(V.path() === '/maslul/' && !V.seen.includes('/account/'), 'the previous campus sends it to the campus, not around through sign-in (' + V.seen.join(' > ') + ')');
     await V.context.close();
   }
 

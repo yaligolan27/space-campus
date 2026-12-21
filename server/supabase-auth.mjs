@@ -175,7 +175,7 @@ export async function checkAccount(token, env = {}) {
     }
     const status = access && access.status;
     let result, ttl = 0;
-    if (status === 'active') { result = { ok: true, sub: who.sub, exp: who.exp }; ttl = ACCOUNT_TTL_MS; }
+    if (status === 'active') { result = { ok: true, sub: who.sub, exp: who.exp, member: access.member === true, role: access.role || '' }; ttl = ACCOUNT_TTL_MS; }
     else if (status === 'blocked') { result = { ok: false, reason: 'blocked' }; ttl = BLOCKED_TTL_MS; }
     else result = { ok: false, reason: 'register' };
 
