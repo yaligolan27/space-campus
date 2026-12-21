@@ -1430,6 +1430,7 @@ a.md-row:hover{border-color:var(--pri)}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--line2);display:block}
 .dots i.d-pri{background:var(--pri)}
 .dots i.d-now{background:var(--sun);box-shadow:0 0 0 3px var(--suns)}
+.dots i.d-soon{background:transparent;border:2px dashed var(--line2)}
 .map .card-h small{font-weight:600}
 /* a course that is open while more chapters are on the way (courses.json "building"): one line above its map */
 .building{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--sf);border:2px solid var(--line);font-size:15px;color:var(--ink2)}
@@ -1578,6 +1579,13 @@ a.md-row:hover{border-color:var(--pri)}
 .toc-c.here{background:var(--suns);color:var(--ink)}
 .toc-c.here .toc-n{background:var(--sun);border-color:var(--sun);color:#3D2A00}
 .toc-c.here small{color:var(--ink2)}
+.toc-c.soon,.toc-c.soon:hover{background:none;color:var(--mut);cursor:default}
+.toc-c.soon .toc-n{background:var(--sf2);border-style:dashed;color:var(--mut)}
+/* a chapter still in preparation: grey, not a link, on the course map; it lights up when it is built */
+.st.soon,.vs.soon{cursor:default}
+.st.soon .st-c,.vs.soon .st-c{background:var(--sf2);border:3px dashed var(--line2);box-shadow:none;color:var(--mut)}
+.st.soon:hover .st-c,.vs.soon:hover .st-c{transform:none}
+.st.soon b,.vs.soon b,.st.soon:hover b{color:var(--mut);font-weight:600}
 .toc-s{margin:2px 0 8px!important;padding-inline-start:21px!important;border-inline-start:0}
 .toc-i{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 8px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;border-inline-start:3px solid var(--line2);border-start-start-radius:0;border-end-start-radius:0}
 .toc-i i{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center}

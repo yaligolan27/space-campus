@@ -270,7 +270,23 @@ console.log('2. the campus home');
   for (const e of OTHERS.filter((x) => x.building)) {                           /* open while more chapters are on the way: the map says so */
     await q.evaluate((id) => { location.hash = '#/course/' + id; }, e.id);
     await q.waitForSelector('[data-building]', { timeout: 5000 }).catch(() => {});
-    check('a course that is still being built says so above its map: more chapters are on the way', new URL(q.url()).hash === '#/course/' + e.id && /בבנייה[\s\S]*פרקים נוספים בדרך/.test(await text(q, '[data-building]')) && await q.locator('.wave').count() === 1 && v.errors.length === 0, e.id + ' ' + v.errors.join(' | '));
+    check('a course that is still being built says so above its map: more chapters are on the way', new URL(q.url()).hash === '#/course/' + e.id && (e.soon ? /בבנייה[\s\S]*באפור עוד בהכנה/ : /בבנייה[\s\S]*פרקים נוספים בדרך/).test(await text(q, '[data-building]')) && await q.locator('.wave').count() === 1 && v.errors.length === 0, e.id + ' ' + v.errors.join(' | '));
+    if (!e.soon) continue;
+    const soon = await q.evaluate(async () => {                                 /* every part of the course, one tab after the other */
+      const out = [], n = document.querySelectorAll('.parts .part').length;
+      for (let i = 0; i < n; i++) {
+        document.querySelectorAll('.parts .part')[i].click(); await new Promise((r) => setTimeout(r, 200));
+        document.querySelectorAll('.wave .st.soon').forEach((x) => out.push({ part: i, tag: x.tagName, href: x.getAttribute('href'), t: x.textContent.trim() }));
+      }
+      return out;
+    });
+    check('the chapters still in preparation are grey stations on the map of their part, each saying so, and none is a link', soon.length === e.soon && soon.every((x) => x.tag === 'SPAN' && !x.href && /בהכנה$/.test(x.t)), JSON.stringify(soon));
+    const O = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8'));
+    await q.evaluate((id) => { location.hash = '#/lesson/' + id + '/L1'; }, O.chapters[0].id);
+    await q.waitForSelector('#toc details.toc-all', { timeout: 8000 }).catch(() => {});
+    const rows = await q.evaluate(() => { const d = document.querySelector('#toc details.toc-all'); if (d) d.open = true;
+      return [...document.querySelectorAll('#toc .toc-c')].map((x) => ({ tag: x.tagName, href: x.getAttribute('href'), soon: x.classList.contains('soon'), t: x.textContent.trim() })); });
+    check('the contents of a lesson list the whole course: the chapters still in preparation are grey rows saying so, not links', rows.length === O.chapters.length + e.soon && rows.filter((x) => x.soon).length === e.soon && rows.filter((x) => x.soon).every((x) => x.tag === 'SPAN' && !x.href && /בהכנה$/.test(x.t)) && rows.filter((x) => !x.soon).every((x) => x.tag === 'A' && x.href.indexOf('#/lesson/') === 0) && v.errors.length === 0, JSON.stringify(rows) + ' ' + v.errors.join(' | '));
   }
   await v.ctx.close();
 
