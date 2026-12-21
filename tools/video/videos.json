@@ -299,5 +299,19 @@
     "timeline": "courses/spaceeng/chapters/02-propulsion/videos/t4",
     "out": "t4",
     "poster": {"row": "a4", "frac": 0.95}
+  },
+  "hn02_t5": {
+    "title": "הנדסת חלל · פרק 2 · נושא 5 · סרטון סיכום: משגרים, שלבים, הפסדים ומסלול השיגור",
+    "page": "hn02_t5.html",
+    "timeline": "courses/spaceeng/chapters/02-propulsion/videos/t5",
+    "out": "t5",
+    "poster": {"row": "c2b", "frac": 0.95}
+  },
+  "hn02_t6": {
+    "title": "הנדסת חלל · פרק 2 · נושא 6 · סרטון סיכום: מקורות אנרגיה להנעה, איזה מנוע לאיזו משימה",
+    "page": "hn02_t6.html",
+    "timeline": "courses/spaceeng/chapters/02-propulsion/videos/t6",
+    "out": "t6",
+    "poster": {"row": "a4", "frac": 0.9}
   }
 }
