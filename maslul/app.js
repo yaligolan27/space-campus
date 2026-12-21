@@ -1106,13 +1106,62 @@
       if (kind === 'notebook') { mdNotebook(host, d.url); return; }
       return CM.resolve(kind, d).then(function (r) {
         if (location.hash !== at0) return;
-        if (kind === 'podcast') stop = mdPodcast(host, r, k.chapter); else if (r.link) { host.innerHTML = '<div class="card md-say"><p>המצגת נמצאת באתר אחר.</p><a class="btn pri" href="' + esc(r.link) + '" target="_blank" rel="noopener">לפתוח את המצגת ' + ic('ext') + '</a></div>'; } else stop = mdSlides(host, r);
+        if (kind === 'podcast') stop = mdPodcast(host, r, k.chapter, { chapter: 'פרק ' + ch.num + ' · ' + ch.n, course: (CH_OF[cid] || C).n || (CH_OF[cid] || C).name || '', spotify: ((CH_OF[cid] || C).cat || {}).spotify || '' }); else if (r.link) { host.innerHTML = '<div class="card md-say"><p>המצגת נמצאת באתר אחר.</p><a class="btn pri" href="' + esc(r.link) + '" target="_blank" rel="noopener">לפתוח את המצגת ' + ic('ext') + '</a></div>'; } else stop = mdSlides(host, r);
       });
     }).catch(function (e) { if (location.hash === at0) say((e && e.text) || 'הקובץ לא נטען. אפשר לנסות שוב בעוד רגע.'); });
   }
   /* the podcast: play, 15 seconds back and on, speed, and the topics of the chapter as marks on the track and a list that
-     jumps to each; the topic playing now has the sun ("where you are now"). It resumes where it stopped. */
-  function mdPodcast(host, r, key) {
+     jumps to each; the topic playing now has the sun ("where you are now"). It resumes where it stopped. On a phone it
+     goes on with the screen locked, and the lock screen and earphones control it (mdSession); a link downloads the file
+     for listening without a network. */
+  function mdFileName(r, key) {                  /* an ASCII name for the downloaded file (a browser may drop a Hebrew one) */
+    var ext = (/\.([a-z0-9]{2,4})(?:$|\?)/i.exec(String(r.file || '').split('?')[0]) || [])[1] || 'm4a';
+    return key + '-podcast.' + ext.toLowerCase();
+  }
+  function mdDownload(r, key) {                  /* a file of the store: its signed link, asked to arrive as a download */
+    var f = String(r.file || '');
+    if (!/\/storage\/v1\/object\/sign\//.test(f)) return '';
+    return f + (f.indexOf('?') < 0 ? '?' : '&') + 'download=' + encodeURIComponent(mdFileName(r, key));
+  }
+  /* The lock screen, a watch and earphones: what is playing (the topic now, the chapter, the course), play and pause, 15
+     seconds back and on, a place on the track, and the topic before and after. Returns a function that hands them back. */
+  function mdSession(A, T, info, jump) {
+    var ms = navigator.mediaSession, last = -2, art;
+    if (!ms || typeof window.MediaMetadata !== 'function') return { topic: function () {}, place: function () {}, off: function () {} };
+    art = [192, 512].map(function (n) { return { src: new URL('../assets/img/campus-icon-' + n + '.png', location.href).href, sizes: n + 'x' + n, type: 'image/png' }; });
+    function set(a, f) { try { ms.setActionHandler(a, f); } catch (e) { /* this browser has no such button */ } }
+    function topic(k) {                          /* the title follows the topic playing now */
+      if (k === last) return;
+      last = k;
+      try { ms.metadata = new window.MediaMetadata({ title: k >= 0 && T[k] ? T[k].n : info.chapter, artist: info.chapter, album: info.course || 'פודקאסט הפרק', artwork: art }); } catch (e) { /* ignore */ }
+    }
+    function place() {
+      try { ms.playbackState = A.paused ? 'paused' : 'playing'; } catch (e) { /* ignore */ }
+      var d = A.duration;
+      if (ms.setPositionState && isFinite(d) && d > 0) { try { ms.setPositionState({ duration: d, playbackRate: A.playbackRate || 1, position: Math.min(Math.max(A.currentTime || 0, 0), d) }); } catch (e) { /* ignore */ } }
+    }
+    set('play', function () { A.play().catch(function () {}); });
+    set('pause', function () { A.pause(); });
+    set('seekbackward', function (d) { jump((A.currentTime || 0) - ((d && d.seekOffset) || 15)); });
+    set('seekforward', function (d) { jump((A.currentTime || 0) + ((d && d.seekOffset) || 15)); });
+    set('seekto', function (d) { if (d && isFinite(d.seekTime)) jump(d.seekTime); });
+    if (T.length > 1) {
+      set('previoustrack', function () {     /* to the start of this topic, or to the one before when it has just begun */
+        var t = A.currentTime || 0, k = -1, i;
+        for (i = 0; i < T.length; i++) if (T[i].t <= t + 0.5) k = i;
+        jump(k > 0 && t - T[k].t < 3 ? T[k - 1].t : k >= 0 ? T[k].t : 0);
+      });
+      set('nexttrack', function () {
+        var t = A.currentTime || 0, i;
+        for (i = 0; i < T.length; i++) if (T[i].t > t + 0.5) { jump(T[i].t); return; }
+      });
+    }
+    return { topic: topic, place: place, off: function () {
+      ['play', 'pause', 'seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack'].forEach(function (a) { set(a, null); });
+      try { ms.metadata = null; ms.playbackState = 'none'; } catch (e) { /* ignore */ }
+    } };
+  }
+  function mdPodcast(host, r, key, info) {
     var T = (r.topics || []).slice().sort(function (a, b) { return a.t - b.t; }), dur = r.seconds || 0, pos = ls(MD_POS) || {};
     host.innerHTML = '<section class="card md-pod">' +
       '<audio preload="metadata" src="' + esc(r.file) + '"></audio>' +
@@ -1123,13 +1172,19 @@
       '<button type="button" class="md-play" data-play aria-label="להשמיע">' + ic('play') + '</button>' +
       '<button type="button" class="iconbtn md-skip" data-skip="15" aria-label="15 שניות קדימה">' + ic('rw') + '<b class="num">15</b></button></div>' +
       '<div class="seg md-speed" role="group" aria-label="מהירות">' + [1, 1.25, 1.5, 2].map(function (v) { return '<button type="button" data-rate="' + v + '" aria-pressed="' + (v === 1) + '"><span dir="ltr">' + v + '×</span></button>'; }).join('') + '</div>' +
+      (mdDownload(r, key) || (info && info.spotify) ? '<p class="md-dl md-more">' +
+        (mdDownload(r, key) ? '<a class="link" data-dl href="' + esc(mdDownload(r, key)) + '" download="' + esc(mdFileName(r, key)) + '">להורדת הפודקאסט, להאזנה בלי רשת</a>' : '') +
+        (info && info.spotify ? '<a class="link" data-spotify href="' + esc(info.spotify) + '" target="_blank" rel="noopener">להאזנה בספוטיפיי ' + ic('ext') + '</a>' : '') + '</p>' : '') +
       (T.length ? '<h2 class="md-sub">הנושאים בפודקאסט</h2><ol class="md-topics">' + T.map(function (t, i) { return '<li><button type="button" class="md-topic" data-at="' + t.t + '" data-i="' + i + '"><span class="num">' + mdClock(t.t) + '</span><span class="grow">' + esc(t.n) + '</span></button></li>'; }).join('') + '</ol>' : '') +
       '</section>';
     var A = host.querySelector('audio'), seek = host.querySelector('.md-seek'), cur = host.querySelector('[data-cur]'), dl = host.querySelector('[data-dur]'), play = host.querySelector('[data-play]'), dragging = false, saved = 0;
     var start = +pos[key] || 0;
     function topicAt(t) { var k = -1; for (var i = 0; i < T.length; i++) if (T[i].t <= t + 0.5) k = i; return k; }
+    function jump(t) { A.currentTime = Math.min(Math.max(t, 0), dur || 1e9); paint(); }
+    var MS = mdSession(A, T, info || { chapter: '', course: '' }, jump);
     function paint() {
       var t = A.currentTime || 0, k = topicAt(t);
+      MS.topic(k);
       if (!dragging) { seek.value = Math.round(t); seek.style.setProperty('--p', (dur ? Math.min(t / dur, 1) * 100 : 0).toFixed(2) + '%'); }
       cur.textContent = mdClock(t);
       [].forEach.call(host.querySelectorAll('.md-topic'), function (b, i) { if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
@@ -1139,20 +1194,21 @@
     A.addEventListener('loadedmetadata', function () {
       if (isFinite(A.duration) && A.duration > 0) { dur = A.duration; seek.max = Math.floor(dur); dl.textContent = mdClock(dur); }
       if (start > 5 && start < dur - 5) A.currentTime = start;
-      paint();
+      paint(); MS.place();
     });
     ['timeupdate', 'play', 'pause', 'ended'].forEach(function (ev) { A.addEventListener(ev, paint); });
+    ['play', 'pause', 'seeked', 'ratechange', 'ended'].forEach(function (ev) { A.addEventListener(ev, MS.place); });
     seek.addEventListener('input', function () { dragging = true; cur.textContent = mdClock(+seek.value); seek.style.setProperty('--p', (+seek.value / (+seek.max || 1) * 100).toFixed(2) + '%'); });
     seek.addEventListener('change', function () { dragging = false; A.currentTime = +seek.value; paint(); });
     host.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-play')) { if (A.paused) A.play().catch(function () {}); else A.pause(); }
-      else if (b.hasAttribute('data-skip')) { A.currentTime = Math.min(Math.max((A.currentTime || 0) + +b.getAttribute('data-skip'), 0), dur || 1e9); }
+      else if (b.hasAttribute('data-skip')) { jump((A.currentTime || 0) + +b.getAttribute('data-skip')); }
       else if (b.hasAttribute('data-rate')) { A.playbackRate = +b.getAttribute('data-rate'); [].forEach.call(host.querySelectorAll('[data-rate]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
       else if (b.hasAttribute('data-at')) { A.currentTime = +b.getAttribute('data-at'); if (A.paused) A.play().catch(function () {}); }
       paint();
     });
-    return function () { try { A.pause(); } catch (e) {} };
+    return function () { try { A.pause(); } catch (e) {} MS.off(); };
   }
   /* the slide deck: one slide at a time, with arrows, the keyboard and a swipe; the thumbnails below; the PDF to download */
   function mdSlides(host, r) {

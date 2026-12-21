@@ -323,6 +323,8 @@ def main():
                         "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover(Path(a.courses), cid, regs.index(reg), out)})
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
             catalog[-1]["building"] = True
+        if str(reg.get("spotify", "")).startswith("https://open.spotify.com/"):   # the course podcast is also on Spotify
+            catalog[-1]["spotify"] = reg["spotify"]
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
     (out / "catalog.json").write_text(json.dumps({"courses": catalog}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):

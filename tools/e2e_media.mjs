@@ -297,9 +297,17 @@ try {
     ok(look.play === 'להשמיע', `maslul (${theme}): the play button says what it does`);
     await pm.locator('[data-rate="1.5"]').click();
     ok((await pm.evaluate(() => document.querySelector('.md-pod audio').playbackRate)) === 1.5 && (await pm.locator('[data-rate="1.5"]').getAttribute('aria-pressed')) === 'true', `maslul (${theme}): the speed changes`);
+    const ms = await pm.evaluate(() => { const S = navigator.mediaSession, m = S && S.metadata; return m ? { title: m.title, artist: m.artist, album: m.album, art: m.artwork.map((a) => a.sizes + ' ' + a.src), state: S.playbackState } : null; });
+    ok(ms && ms.title === firstTopic && /^פרק 1 · /.test(ms.artist) && ms.album === 'אפולו · התהליך המבצעי' && ms.art.length === 2 && /campus-icon-512\.png$/.test(ms.art[1]) && ms.state === 'paused',
+      `maslul (${theme}): the lock screen and earphones get the topic playing now, the chapter and the course (${ms && ms.title} · ${ms && ms.album} · ${ms && ms.state})`);
+    const dl = await pm.locator('.md-pod a[data-dl]').getAttribute('href');
+    ok(/\/storage\/v1\/object\/sign\/course-media\/.+token=.+&download=apollo-01-podcast\.m4a$/.test(dl || '') && (await pm.locator('.md-pod a[data-dl]').getAttribute('download')) === 'apollo-01-podcast.m4a', `maslul (${theme}): a link downloads the podcast for listening without a network, under an ASCII name`);
+    ok([200, 206].includes(await pm.evaluate(async (h) => (await fetch(h, { headers: { range: 'bytes=0-1' } })).status, dl)), `maslul (${theme}): the download link answers`);
+    ok((await pm.locator('.md-pod a[data-spotify]').count()) === 0, `maslul (${theme}): no Spotify link while the course has none`);
     await shot(pm, `maslul-${theme}-02-podcast`, true);
     await pm.locator('.ptop a.iconbtn').click();
     await mdRows(pm, 'ap01').waitFor();
+    ok(await pm.evaluate(() => !navigator.mediaSession || (navigator.mediaSession.metadata === null && navigator.mediaSession.playbackState === 'none')), `maslul (${theme}): leaving the podcast hands the lock screen back`);
     ok(pm.url().endsWith('#/lesson/ap01/open') && (await pm.locator('.stg-i.on').count()) === 1, `maslul (${theme}): closing goes back to the opening of the chapter`);
     await mdRows(pm, 'ap01').locator('a[data-media="podcast"]').click();
     await pm.waitForFunction(() => { const a = document.querySelector('.md-pod audio'); return a && a.readyState >= 1 && a.currentTime >= 90; }, null, { timeout: 15000 });
@@ -353,6 +361,23 @@ try {
       await shot(pmp, `maslul-${theme}-06-phone-${kind}`, true);
     }
     await MP.context.close();
+    if (theme === 'day') {      // a course whose podcast is also on Spotify (courses/courses.json "spotify"): the podcast screen links there
+      const SPOT = 'https://open.spotify.com/show/0000000000000000000000';
+      const MS = await open(browser, { name: 'maslul spotify', session: S.dana, light: true, phone: true }), ps = MS.page;
+      await MS.context.route('**/maslul/data/catalog.json*', async (route) => {
+        const r = await route.fetch(), j = await r.json();
+        j.courses.forEach((c) => { if (c.id === 'apollo') c.spotify = SPOT; });
+        await route.fulfill({ response: r, json: j });
+      });
+      await ps.goto(WEB + '/maslul/#/media/ap01/podcast');
+      await ps.locator('.md-pod a[data-spotify]').waitFor();
+      const a = ps.locator('.md-pod a[data-spotify]');
+      ok((await a.getAttribute('href')) === SPOT && (await a.getAttribute('target')) === '_blank' && (await ps.locator('.md-pod a[data-dl]').count()) === 1, 'maslul: a course whose podcast is on Spotify links there from the podcast screen, next to the download');
+      await ps.waitForTimeout(400);
+      await fits(ps, 'maslul: the podcast screen with the Spotify link, 390');
+      await shot(ps, 'maslul-day-07-phone-spotify', true);
+      await MS.context.close();
+    }
   }
 
   /* ============ 4. who gets a file ============ */
