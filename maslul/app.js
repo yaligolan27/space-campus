@@ -621,6 +621,10 @@
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'light' ? '#F3F6FD' : '#0A0F26');
     [].forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === t)); });
     var tb = document.getElementById('themeBtn'); if (tb) tb.innerHTML = ic(t === 'light' ? 'moon' : 'sun');
+    if (GL && GL.pk && document.getElementById('glBody')) {                   /* the drawings of the glossary are drawn again in the new colours */
+      [].forEach.call(document.querySelectorAll('#glBody .gl-v[data-v]'), function (v) { if (v.firstChild) { v.style.minHeight = v.offsetHeight + 'px'; v.innerHTML = ''; } });
+      glViz();
+    }
   }
   function themeBtn() { return '<button class="iconbtn nav-flip" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה">' + ic(R.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>'; }   /* the narrow side bar */
   function themeSeg() {
@@ -1306,7 +1310,8 @@
   function glViz() {
     if (glIO) { glIO.disconnect(); glIO = null; }
     var b = document.getElementById('glBody'); if (!b || !GL.pk || !window.IntersectionObserver) return;
-    var src = '../hub/' + (GL.pk.domain || 'apollo') + '-sims/' + GL.pk.slug + '.html#';
+    /* the drawing stands straight on its card, in the colours of the theme (?gl=, tools/build_hub_apollo.py) */
+    var src = '../hub/' + (GL.pk.domain || 'apollo') + '-sims/' + GL.pk.slug + '.html?gl=' + (R.getAttribute('data-theme') === 'light' ? 'light' : 'dark') + '#';
     glIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target, f = v.querySelector('iframe');
