@@ -122,11 +122,13 @@
     ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
   };
+  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
+  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = rtl ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };

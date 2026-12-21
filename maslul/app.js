@@ -1135,7 +1135,25 @@
     return null;
   }
   function mdRefresh() {                         /* the answer arrived after the course screen was drawn */
-    [].forEach.call(document.querySelectorAll('[data-md]'), function (el) { var ch = chapter(el.getAttribute('data-md')); if (ch) el.outerHTML = mdBlock(ch); });
+    [].forEach.call(document.querySelectorAll('[data-md]'), function (el) { var ch = chapter(el.getAttribute('data-md')); if (ch) el.outerHTML = el.classList.contains('md-strip') ? mdStrip(ch) : mdBlock(ch); });
+  }
+  /* In the chapter screen: one quiet row at the foot of the contents, always in sight, never scrolled away (the user,
+     2026-12-21: "easy to reach, but not too bold, they are not the main thing"). Small icons with a word; what was not
+     uploaded yet is pale; the length and the number of slides are in the tip of each. */
+  function mdStrip(ch) {
+    var live = mdLive(ch.id), M = live || {}, pod = M.podcast, sl = M.slides, nb = M.notebook, slOut = sl && sl.url, any = pod || sl || nb;
+    function chip(kind, word, tip, href, out) {
+      var inner = ic(MD[kind][1]) + '<span>' + esc(word) + '</span>';
+      if (!href) return '<span class="md-chip lock" data-media="' + kind + '" title="' + esc(MD[kind][0] + ' · ' + (live ? 'בקרוב' : 'רגע…')) + '">' + inner + '</span>';
+      return '<a class="md-chip" data-media="' + kind + '" href="' + esc(href) + '" title="' + esc(tip) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>';
+    }
+    var nt = pod && pod.topics ? pod.topics.length : 0;
+    var podTip = pod ? [MD.podcast[0], pod.seconds ? mdClock(pod.seconds) : '', nt > 1 ? nt + ' נושאים' : 'כל הפרק בהאזנה אחת'].filter(Boolean).join(' · ') : '';
+    var slTip = sl ? MD.slides[0] + ' · ' + (slOut ? 'נפתחת באתר אחר' : (sl.pages || []).length + ' שקפים') : '';
+    return '<div class="md-strip" data-md="' + ch.id + '"><b>חומרי הפרק' + (any ? '' : '<small>' + (live ? 'בקרוב' : 'רגע…') + '</small>') + '</b><div class="md-chips">' +
+      chip('podcast', 'פודקאסט', podTip, pod ? mdHref(ch.id, 'podcast') : '') +
+      chip('slides', 'מצגת', slTip, sl ? (slOut ? sl.url : mdHref(ch.id, 'slides')) : '', !!slOut) +
+      (nb ? chip('notebook', 'NotebookLM', 'לשאול את המחברת של הפרק · נפתחת ב-Google', mdHref(ch.id, 'notebook')) : '') + '</div></div>';
   }
   function mdBlock(ch) {                         /* under the lessons of a chapter, in the course screen */
     var live = mdLive(ch.id), M = live || {}, pod = M.podcast, sl = M.slides, nb = M.notebook, soon = live ? 'בקרוב' : 'רגע…';
@@ -1636,8 +1654,8 @@
      Built as the chapter map of the previous chapter page (engine/campus.js, buildMap): a tree of the topics of the
      chapter, under each its sub-topics, all open; the mark at the end of a row folds a topic (▾ open, ◂ folded, · no
      more under it). One row is lit: the sub-topic at the top of the screen, or the topic itself above its first one. A
-     topic that is done carries ✓. Under the tree, quietly: every chapter of the course (folded), and the podcast and the
-     slides of the chapter. On a wide screen it always stands at the left of the reading (the glossary at the right); on
+     topic that is done carries ✓. Under the tree, quietly: every chapter of the course (folded); at the foot of the card,
+     never scrolled away, one small row with the podcast, the slides and the notebook of the chapter (mdStrip). On a wide screen it always stands at the left of the reading (the glossary at the right); on
      a narrow one it is a drawer that the one button at the top opens, and the glossary opens from a row in it. */
   var TOC = { open: false };
   function tocHtml(s, ch, key, parts) {
@@ -1664,7 +1682,7 @@
       '<nav class="toc-body" aria-label="נושאי הפרק"><ul class="toc-tree">' + tree + '</ul>' +
       '<div class="toc-more"><details class="toc-all"><summary><span>כל פרקי הקורס</span><i aria-hidden="true">◂</i></summary>' + all + '</details>' +
       (GL.pk ? '<button type="button" class="toc-glb" data-gl-toggle>' + ic('book') + '<span>מילון המושגים</span></button>' : '') +
-      '<div class="toc-md">' + mdBlock(ch) + '</div></div></nav></aside>';
+      '</div></nav><div class="toc-foot">' + mdStrip(ch) + '</div></aside>';
   }
   function tocSync() {
     var t = document.getElementById('toc'), sc = document.querySelector('.toc-scrim'), b = document.querySelector('.ptop [data-toc-toggle]');

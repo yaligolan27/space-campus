@@ -1610,11 +1610,6 @@ a.md-row:hover{border-color:var(--pri)}
 .toc-i span{min-width:0}
 .toc-i.on{border-inline-start-color:var(--sun);background:var(--sf);color:var(--ink);font-weight:800}
 .toc-i.on i{border-color:var(--sun)}
-.toc-md{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-.toc-md b{flex:1 0 100%;font-size:13px;color:var(--mut)}
-.toc-md a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;background:var(--sf);border:2px solid var(--line2);color:var(--ink2);text-decoration:none;font-weight:700;font-size:14px}
-.toc-md a:hover{border-color:var(--prii);color:var(--prii)}
-.toc-md .ic{width:18px;height:18px}
 .chap-top .iconbtn{width:40px;height:40px;border-radius:12px;text-decoration:none}
 .chap-top .iconbtn .ic{width:19px;height:19px}
 .chap-top{gap:10px}
@@ -1666,13 +1661,6 @@ a.md-row:hover{border-color:var(--pri)}
 .chap-top .backbtn .ic{width:17px;height:17px;color:var(--prii)}
 .chap-nav-in{justify-content:flex-end}
 .open-say{font-size:14.5px}
-.toc-md{display:block;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-.toc-md .md-box{margin-top:0;padding-top:12px;border-top:0}
-.toc-md .md-h{margin-bottom:8px}
-.toc-md .md-h h3{font-size:13px;color:var(--mut)}
-.toc-md .md-h small{display:none}
-.toc-md .md-list{grid-template-columns:1fr;gap:6px}
-.toc-md .md-row{min-height:48px;padding:6px 10px;border-radius:12px;font-size:14px}
 @media (max-width:760px){
   .chap .ptop-t{display:none}
   .chap-top .backbtn{margin-inline-end:auto;width:auto}
@@ -1964,8 +1952,8 @@ a.mng-c:hover{border-color:var(--pri)}
 .gl-card .gl-f{margin:8px 0;padding:0;background:none;font-size:1.1em}
 .gl-card .gl-s{list-style:none;margin:4px 0;padding:0;font-size:13px;line-height:1.6;color:var(--mut)}
 .gl-card .gl-v{margin:8px 0;border:0;border-radius:0;background:none;overflow:visible}
-.gl-card .gl-v iframe{height:200px;color-scheme:inherit}
-.gl-card .gl-v:empty{min-height:200px}
+.gl-card .gl-v iframe{height:190px;color-scheme:inherit}
+.gl-card .gl-v:empty{min-height:190px}
 .gl-l{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:13px}
 .gl-l a,.gl-l button{padding:0;border:0;background:none;font:inherit;font-weight:400;color:var(--prii);text-decoration:none}
 .gl-l a:hover,.gl-l button:hover{text-decoration:underline;text-underline-offset:3px}
@@ -2009,9 +1997,16 @@ a.mng-c:hover{border-color:var(--pri)}
 .toc-all[open] summary i{transform:rotate(-90deg)}
 .toc-all summary::-webkit-details-marker{display:none}
 .toc-all summary:hover{background:var(--sf2);color:var(--ink)}
-.toc-more .toc-md{padding:0;border-top:0}
-.toc-more .toc-md .md-box{padding-top:8px}
-.toc-more .toc-md .md-h h3{padding-inline:8px;font-size:13px}
+/* at the foot of the contents, always in sight: the podcast, the slides and the notebook of the chapter, small and quiet */
+.toc-foot{flex:none;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.md-strip b{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:600;color:var(--mut)}
+.md-strip b small{font-size:12px;font-weight:400}
+.md-chips{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:2px;margin-inline-start:-8px}
+.md-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:2px 8px;border-radius:8px;color:var(--ink2);font-size:13.5px;font-weight:600;text-decoration:none}
+.md-chip .ic{width:16px;height:16px;color:var(--prii)}
+a.md-chip:hover,a.md-chip:focus-visible{background:var(--sf2);color:var(--ink)}
+.md-chip.lock{opacity:.5;cursor:default}
+.md-chip.lock .ic{color:var(--mut)}
 .toc-glb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:6px 12px;border-radius:12px;background:var(--sf);border:1px solid var(--line2);color:var(--ink);font-size:14.5px;font-weight:700;text-align:start}
 .toc-glb .ic{width:18px;height:18px;color:var(--prii)}
 @media (min-width:1200px){

@@ -205,6 +205,12 @@ API and rules: the skill's `references/simulations.md`. Extra rules here:
   only get presses that no handle took. Freeze the zoom while dragging when the scale depends on the value (see ch1 `t4-two-sats`).
   On world maps, hide 2D handles in 3D (`off: function () { return V.is3d; }`). Judgment: skip it where it adds nothing or competes with
   an animation the learner should watch (a falling object, a push), and never add a handle for a value the picture does not show.
+- **Glossary drawings in the new screens (user, 2026-12-21: "smaller, and interactive like the old version").** A `Campus.gloss`
+  drawing shown on a glossary card (`?gl=light|dark`) stands at most 230 px wide, and the engine gives every one that has an
+  `api.loop` a pause button and a sideways drag that runs its time on or back (`timeHold` in `engine/campus.js`; nothing to write in
+  the chapter). So a loop must stand being run backwards: keep its own time in `[0, P)` with a positive modulo,
+  `t = ((t + dt) % P + P) % P`, never `t = (t + dt) % P`. Labels on a plate use the kit's `K.tag` (its plate turns light on a light card),
+  not a hard-coded dark rectangle. A drawing with `api.orbit` or `api.scrub` keeps its own drag and gets the button only.
 - Phones: the page must work at 360 px wide. Wide `table.data` and block formulas scroll inside their own box automatically; keep tables to
   four columns where you can, and never put a fixed pixel width on anything. Controls stack under each other on a phone.
   The phone layer is `engine/mobile.css` + `engine/feel.js` (section 13); a simulation gets it for free if it follows these rules:

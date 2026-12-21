@@ -1026,6 +1026,18 @@ figure.sim.locked::after{display:none}
 html.gl figure.sim{padding:0;background:none;box-shadow:none;border-radius:0}
 html.gl body{font-family:"Rubik","Noto Sans Hebrew","Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;color:var(--text)}
 html.gl .sim-stage canvas{border-radius:8px}
+/* small (the user, 2026-12-21: "make them smaller"): at most 230 px wide, in the middle of the card */
+html.gl .sim-stage{position:relative;max-width:230px;margin-inline:auto}
+/* its time in the learner's hands (Campus.embed, timeHold): a small row under the picture, the pause button and the hint */
+html.gl .tm-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+html.gl .tm-pp{flex:none;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);font:12px/1 "Rubik",sans-serif;cursor:pointer;opacity:.85}
+html.gl .tm-pp:hover,html.gl .tm-pp:focus-visible{opacity:1;color:var(--text);border-color:var(--accent)}
+html.gl .tm-pp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+html.gl .sim-stage .grab-hint,html.gl .sim-stage .orbit-hint{position:static;width:fit-content;max-width:100%;margin:4px auto 0;padding:0 8px;
+  font-size:11.5px;line-height:1.6;color:var(--muted);background:none;box-shadow:none}
+html.gl .sim-stage .tm-bar .grab-hint,html.gl .sim-stage .tm-bar .orbit-hint{margin:0}
+html.gl .grab-stage.grab-used .grab-hint:not(.scrub-hint),html.gl .scrub-stage.scrub-used .scrub-hint,html.gl .orbit-stage.orbit-used .orbit-hint{opacity:.5}
 html.gl .sim-controls{gap:6px 12px;margin-top:6px}
 html.gl .ctl{flex-basis:100%;font-size:13px;gap:8px}
 html.gl .ctl input[type=range]{min-width:0}
