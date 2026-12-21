@@ -4192,7 +4192,7 @@
   /* ---------- the campus account, as these screens read it [core] ----------
      campus.me() through campus-auth.js: the profile, the forms kept in the database, the roles. Read once and kept; the
      screens paint what they hold and ask again only when something was saved. */
-  var MY = { st: 'load', me: null, p: null, edit: false };
+  var MY = { st: 'load', me: null, p: null, edit: false, said: null };
   function acct(force) {
     var A = window.CampusAuth;
     if (!A || !A.me || (A.wanted && !A.wanted())) { MY.st = 'out'; MY.me = null; return Promise.resolve(null); }
@@ -4337,10 +4337,14 @@
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
   }
+  /* The line that says the details were saved is kept for a few seconds, not only painted once. Saving asks the account
+     again (the name in the navigation follows), that answer draws the screen again (campus:acct), and the line was gone
+     some 40 ms after it came: nobody saw it. Now every drawing inside those seconds carries it. */
+  function mySaid() { return MY.said && !MY.edit && Date.now() - MY.said.at < 6000 ? '<p class="f-msg ok" role="status">' + esc(MY.said.t) + '</p>' : ''; }
   function paintMy(note) {
     var n = document.getElementById('myAcct'); if (!n) return;
-    n.innerHTML = myAcct();
-    if (note) { var d = document.createElement('p'); d.className = 'f-msg ok'; d.setAttribute('role', 'status'); d.textContent = note; n.insertBefore(d, n.firstChild); }
+    if (note) MY.said = { t: note, at: Date.now() };
+    n.innerHTML = mySaid() + myAcct();
     var f = document.getElementById('myForm'); if (!f) return;
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -4377,15 +4381,15 @@
       '</div><div class="col-side">' +
       '<section class="card me-card" id="me-week"><div class="card-h"><h2>השבוע שלי</h2></div><div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
         '<p class="rv-dim">' + esc(wk.say) + '.</p><a class="link" href="#/practice">לסטריק</a></section>' +
-      '<section class="card me-card" id="me-det"><div class="card-h"><h2>הפרטים שלי</h2></div><div id="myAcct">' + myAcct() + '</div></section>' +
+      '<section class="card me-card" id="me-det"><div class="card-h"><h2>הפרטים שלי</h2></div><div id="myAcct">' + mySaid() + myAcct() + '</div></section>' +
       '<p class="me-foot">ההתקדמות בקורסים הדיגיטליים והפרטים האישיים נשמרים בחשבון שלך, ולכן הם איתך בכל מכשיר שנכנסים ממנו.</p>' +
       '</div></div></main>' + tabbar('#/me', pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-my]'); if (!b || !b.hasAttribute('type')) return;
       var w = b.getAttribute('data-my');
-      if (w === 'edit') { MY.edit = true; paintMy(); }
-      else if (w === 'cancel') { MY.edit = false; paintMy(); }
-      else if (w === 'again') { MY.st = 'load'; paintMy(); acct(true).then(function () { paintMy(); }); }
+      if (w === 'edit') { MY.edit = true; MY.said = null; paintMy(); }
+      else if (w === 'cancel') { MY.edit = false; MY.said = null; paintMy(); }
+      else if (w === 'again') { MY.st = 'load'; MY.said = null; paintMy(); acct(true).then(function () { paintMy(); }); }
       else if (w === 'out' && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
     };
     var at = location.hash;
