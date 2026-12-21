@@ -3920,7 +3920,7 @@ window.Campus = (function () {
     }
     var mail = el('bdi', {}, m.email || '');
     if (!p.registered_at || p.status !== 'active') {                 /* signed in, but registration is not finished, waits for approval, or is blocked */
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       fill(whoNode, [mail, sep(), toDetails]);
       fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, ['נכנסת עם ', mail.cloneNode(true)]), el('p', {}, txt)]),
         el('div', { class: 'ma-acts' }, [el('a', { class: p.registered_at ? 'btn ghost sm' : 'btn', href: ACCOUNT }, p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה'), out])]);

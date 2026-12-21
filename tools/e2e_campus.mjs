@@ -93,8 +93,8 @@ const FORMS = {
     { key: 'learners', label: 'כמה לומדים בשנה, בערך?', type: 'number', min: 1, max: 100000 },
     { key: 'goal', label: 'מה הלומדים צריכים לדעת לעשות בסוף הקורס?', type: 'textarea', required: true, max: 1500 }]
 };
-function meOf(note, { campus = {}, profile = {}, forms = FORMS, admin = false } = {}) {
-  return { email: 'dana@example.org', is_admin: admin, staff: [], enrollments: [], forms,
+function meOf(note, { campus = {}, profile = {}, forms = FORMS, admin = false, mode = 'approval' } = {}) {
+  return { email: 'dana@example.org', is_admin: admin, staff: [], enrollments: [], forms, registration_mode: mode,
     profile: { full_name: note.n, phone: '0501234567', status: 'active', registered_at: '2026-12-01T10:00:00Z', org: { unit: 'מנהלת החלל', job: 'הדרכה' }, ...profile },
     campus: forms === FORMS ? { owner_of: [], hidden: [], closed: [], enrolled: ['apollo'], inbox: 0, ...campus } : undefined };
 }
@@ -206,6 +206,7 @@ function standIn(cfg) {
       else if (fn === 'admin_delete_course') { db.courses = db.courses.filter(function (x) { return x.course_id !== a.p_course; }); out = { ok: true }; }
       else if (fn === 'manage_people') out = db.people;
       else if (fn === 'admin_set_user') { db.people.people.forEach(function (p) { if (p.id === a.p_user) { if (a.p_status) p.status = a.p_status; if (a.p_role) p.role = a.p_role; } }); out = { ok: true }; }
+      else if (fn === 'admin_set_setting') { if (a.p_key === 'registration_mode') me.registration_mode = a.p_value; out = { ok: true }; }
       else if (fn === 'admin_add_admin') out = { ok: true, invited: true };
       else if (fn === 'admin_invite') out = { results: a.p_emails.map(function (m) { return { email: m, result: /^[^@\s]+@[^@\s]+\.[a-z]+$/.test(m) ? 'invited' : 'invalid' }; }) };
       else if (fn === 'admin_cancel_invite') { db.people.invited = db.people.invited.filter(function (w) { return w.email !== a.p_email; }); out = { ok: true, removed: 1 }; }
@@ -616,7 +617,7 @@ console.log('6. writing to the team');
 }
 {
   const a = await open('/request-course', { me: meOf(LEARNER, { profile: { status: 'pending' } }) });
-  check('an account that is not approved yet cannot ask for a course, and is sent to the contact form', /אחרי אישור החשבון/.test(await text(a.page, '#inq')) && await count(a.page, '#inqForm') === 0 && await count(a.page, '#inq a[href="#/contact"]') === 1);
+  check('an account that is not active yet cannot ask for a course, and is sent to the contact form', /הבקשה נפתחת לחשבון רשום[\s\S]*אחרי שההרשמה הושלמה והחשבון פעיל/.test(await text(a.page, '#inq')) && await count(a.page, '#inqForm') === 0 && await count(a.page, '#inq a[href="#/contact"]') === 1);
   await a.done('request, pending');
   const b = await open('/contact', { me: meOf(LEARNER, { forms: { profile: FORMS.profile } }), failAll: 'PGRST202' });
   check('before the database has the questionnaires the screen says so plainly', /הטופס ייפתח בקרוב/.test(await text(b.page, '#inq')) && await count(b.page, '#inqForm') === 0);
@@ -719,7 +720,7 @@ console.log('8. management of a course');
   await page.click('#mngSet [data-k="status"][data-v="hidden"]');
   check('pressing what is already chosen sends nothing', (await rpcs(page, 'admin_save_course')).length === n);
   check('a built course has no renaming and no deleting here', await count(page, '#mngSet [data-form="rename"]') === 0 && await count(page, '[data-act="del-course"]') === 0);
-  check('it says what hiding does and does not do', /קובצי התוכן של כל הקורסים פתוחים לכל חשבון מאושר/.test(await text(page, '#mngSet')));
+  check('it says what hiding does and does not do', /קובצי התוכן של כל הקורסים פתוחים לכל חשבון רשום/.test(await text(page, '#mngSet')) && /פתוח: כל חשבון רשום/.test(await text(page, '#mngSet')));
   await page.click('#mng a.back'); await drawn(page);
   check('"לכל הקורסים" goes back to the list', await page.evaluate(() => location.hash) === '#/manage' && await count(page, 'a.mng-c') === 2);
   /* a new planned course */
@@ -799,6 +800,39 @@ console.log('9. management of people');
   await page.waitForFunction(() => document.querySelectorAll('#mngInvited .mng-p').length === 1);
   check('cancelling what waits for an address, after the question (campus.admin_cancel_invite)', same(await lastRpc(page, 'admin_cancel_invite'), { p_email: 'noa@example.org' }));
   await done('manage, people');
+}
+{
+  /* who gets into the campus: the setting of the registration, read from the account and changed by an admin */
+  const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: DB() });
+  const pressed = () => page.$$eval('#mngReg .seg button', (l) => l.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.getAttribute('data-v')).join());
+  check('the people screen says who gets into the campus, as the account reports it', await count(page, '#mngReg') === 1 && await pressed() === 'approval' && /מי שנרשם מחכה עד שמנהל\/ת מערכת מאשר\/ת/.test(await text(page, '#mngReg')), await text(page, '#mngReg'));
+  check('and that joining an in-person course is a separate request', /לקורס פרונטלי מצטרפים בבקשה נפרדת/.test(await text(page, '#mngReg')));
+  check('by approval: approval ahead lets an address in at once', /מאושר מיד, בלי לחכות/.test(await text(page, '#mngAhH')) && !/ההרשמה פתוחה עכשיו/.test(await text(page, '#mngWait')));
+  const mes = await page.evaluate(() => window.__me);
+  const openB = page.locator('#mngReg [data-act="set-reg"][data-v="open"]');
+  await page.click('#mngReg [data-act="set-reg"][data-v="approval"]');
+  check('pressing the mode that is already on sends nothing', (await rpcs(page, 'admin_set_setting')).length === 0);
+  await openB.click();
+  check('opening the registration asks first', /לפתוח לכולם\?/.test(await openB.innerText()) && (await rpcs(page, 'admin_set_setting')).length === 0);
+  await openB.click(); await drawn(page);
+  await page.waitForSelector('.mng-note');
+  check('and then sets it (campus.admin_set_setting)', same(await lastRpc(page, 'admin_set_setting'), { p_key: 'registration_mode', p_value: 'open' }) && await pressed() === 'open' && /ההרשמה פתוחה: מי שנרשם נכנס מיד/.test(await text(page, '.mng-note')), await text(page, '.mng-note'));
+  check('the card now says that who registers gets in at once', /נכנס מיד לקמפוס, בלי אישור/.test(await text(page, '#mngReg')));
+  check('the account is read again, so the rest of the app knows the mode', await page.evaluate(() => window.__me) > mes);
+  check('open: who still waits from before is explained, and can still be approved here', /ההרשמה פתוחה עכשיו/.test(await text(page, '#mngWait')) && await count(page, '#mngWait [data-act="user-status"][data-v="active"]') === 1);
+  check('open: approval ahead says it is not needed', /אין בזה צורך: כל מי שנרשם נכנס מיד/.test(await text(page, '#mngAhH')));
+  await shot(page, 'manage-people-open');
+  const inv = page.locator('#mngReg [data-act="set-reg"][data-v="invite"]');
+  await inv.click(); await page.click('#mngAll h2');
+  check('a press elsewhere takes the question back', /^בהזמנה$/.test((await inv.innerText()).trim()) && (await rpcs(page, 'admin_set_setting')).length === 1);
+  await done('manage, registration');
+  const ph = await open('/manage/people', { note: ADMIN, admin: true, db: DB(), width: 390, me: meOf(ADMIN, { admin: true, mode: 'open' }) });
+  check('on a phone the three modes fit the card', await ph.page.evaluate(() => { const c = document.querySelector('#mngReg').getBoundingClientRect(), g = document.querySelector('#mngReg .seg').getBoundingClientRect(); return g.left >= c.left - 1 && g.right <= c.right + 1; }));
+  await shot(ph.page, 'manage-people-open-phone');
+  await ph.done('manage, registration, phone');
+  const no = await open('/manage/people', { note: ADMIN, admin: true, db: DB(), meFails: true });
+  check('when the account does not answer there is no setting to press', await count(no.page, '#mngReg') === 0 && await count(no.page, '#mngAll .mng-p') === 5);
+  await no.done('manage, registration, no account');
 }
 
 /* ---------- 10. the inbox ---------- */
