@@ -148,6 +148,8 @@ console.log('2. the campus home');
   check('a card for each digital course, in the order of the catalog', cards.join(',') === '#/course/apollo,#/course/demo', cards.join(','));
   check('after the courses: one card that asks for a course that is missing', await o.page.locator('.courses .cc.ghost').count() === 1 && (await o.page.getAttribute('.courses .cc.ghost', 'href')) === '#/request-course');
   check('the card says the course name', /קורס לדוגמה/.test(await text(o.page, '.courses a[data-course="demo"]')));
+  const pics = await o.page.$$eval('.courses a.cc:not(.ghost) img.cc-art', (a) => a.map((x) => [x.getAttribute('src'), x.complete && x.naturalWidth > 0]));
+  check('each course has a picture of its own on its card (its cover.svg, or one drawn from its id), and it loads', pics.length === 2 && pics[0][0] !== pics[1][0] && pics.every((x) => /^data\/covers\/\w+\.svg\?v=\w{8}$/.test(x[0]) && x[1]), JSON.stringify(pics));
   const rows = await o.page.$$eval('#sideNav .nav-i', (a) => a.map((x) => x.getAttribute('href')));
   /* the campus shell (2026-12-20): a course is opened from its card in "my courses", so the side bar stays the same with any number of courses */
   check('the side bar stays short with many courses: no row per course', rows.join(',') === '#/,#/practice,#/me,#/contact,#/request-course', rows.join(','));

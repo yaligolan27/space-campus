@@ -42,7 +42,7 @@ const refused = (p) => p.then(() => false, () => true);
 async function person(email, name, phone) {                        /* signs in for the first time and fills the registration */
   const s = await session(email, name);
   const me = await rpc(s, 'me');
-  if (!me.profile || !me.profile.registered_at) await rpc(s, 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'מנהלת החלל' }, p_accept: true });
+  if (!me.profile || !me.profile.registered_at) await rpc(s, 'register', { p_full_name: name, p_phone: phone, p_org: {}, p_accept: true });
   return s;
 }
 
@@ -84,7 +84,7 @@ async function fillRest(page) {
 }
 
 const M = { learner: 'campus.learner@example.com', owner: 'campus.owner@example.com', fresh: 'campus.new@example.com', wait: 'campus.wait@example.com', ahead: 'campus.ahead@example.com', second: 'campus.second@example.com',
-  cmd: 'campus.commander@example.com', tnew: 'campus.team.new@example.com' };
+  cmd: 'campus.commander@example.com', tnew: 'campus.team.new@example.com', late: 'campus.late@example.com', open: 'campus.open@example.com' };
 
 /* the record of the digital campus on a device (maslul/app.js): the working copy, the copy the account keeps, its summary */
 const REC = 'etz7-state:solo', COPY = 'campus:dig:solo', SUMK = 'campus:dig:sum';
@@ -318,6 +318,9 @@ try {
   await lp.fill('#my-phone', '0500000099');
   await lp.click('#myForm button[type="submit"]');
   await lp.waitForSelector('#myAcct .f-msg.ok');
+  /* saving reads the account again, and that answer draws the screen again: the line that says "saved" has to outlive it */
+  await lp.waitForTimeout(700);
+  ok((await lp.locator('#myAcct .f-msg.ok').count()) === 1 && /הפרטים עודכנו/.test(await text(lp, '#myAcct')), 'the line that says the details were saved stays on the screen after the account is read again', await text(lp, '#myAcct'));
   ok(/0500000099/.test(await text(lp, '#myAcct')) && (await rpc(S.learner, 'me')).profile.phone === '0500000099', 'the details are edited from the personal area, and kept in the account', await text(lp, '#myAcct'));
   await lp.goto(WEB + '/maslul/#/manage');
   await lp.waitForSelector('#main .empty, #mng');
@@ -495,6 +498,29 @@ try {
   await cp.waitForSelector('#myCourses');
   ok(await cp.locator('#sideNav a[href="#/manage"]').count() === 0, 'and the management row is gone from the navigation');
   await CM.context.close();
+
+  /* ============ 8. the registration is opened to everyone (the user's decision of 2026-12-21) ============ */
+  console.log('8. the registration is opened: who registers gets in at once');
+  S.late = await person(M.late, 'ליה מאחרת', '0500000009');          /* registers while every account still waits for an admin */
+  const waits = await rpc(S.late, 'me');
+  ok(waits.profile.status === 'pending' && waits.registration_mode === 'approval', 'setup: registered under approval, the account waits');
+  await a2.goto(WEB + '/maslul/#/manage/people');
+  await a2.waitForSelector('#mngReg .seg button[data-v="approval"][aria-pressed="true"]');
+  ok(/מי שנרשם מחכה/.test(await text(a2, '#mngReg')), 'people: the card says the registration is by approval, as the database holds it', await text(a2, '#mngReg'));
+  await a2.click('#mngReg button[data-act="set-reg"][data-v="open"]');
+  ok((await rpc(S.late, 'me')).registration_mode === 'approval', 'opening the registration asks first: one press changes nothing');
+  await a2.click('#mngReg button[data-act="set-reg"][data-v="open"]');
+  await a2.waitForSelector('#mngReg .seg button[data-v="open"][aria-pressed="true"]');
+  ok(/ההרשמה פתוחה: מי שנרשם נכנס מיד/.test(await text(a2, '.mng-note')) && /ההרשמה פתוחה עכשיו/.test(await text(a2, '#mngWait')), 'the second press opens it, and the card of who waits explains what happens to them', await text(a2, '.mng-note'));
+  await fits(a2, 'management, people, registration open');
+  await shot(a2, 'db-08-registration-open');
+  const still = await rpc(S.late, 'me');
+  ok(still.registration_mode === 'open' && still.profile.status === 'pending', 'who waited from before is not let in behind their back: the account reports the open registration');
+  const entered = await rpc(S.late, 'register', { p_full_name: still.profile.full_name, p_phone: still.profile.phone, p_org: still.profile.org, p_accept: false });
+  ok(entered.profile.status === 'active', 'the button of the account page (the same details, sent again) lets the account in with no approval');
+  S.open = await person(M.open, 'נועם חדש', '0500000010');
+  ok((await rpc(S.open, 'me')).profile.status === 'active', 'a new account that registers now is active at once');
+  ok(await refused(rpc(S.open, 'admin_set_setting', { p_key: 'registration_mode', p_value: 'invite' })), 'and only an admin changes who gets in');
   await A2.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);

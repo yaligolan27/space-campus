@@ -12,7 +12,8 @@
 //   ANTHROPIC_API_KEY   חובה. בלי מפתח השירות עונה not_configured והעמוד עובד במצב תרגול עצמי.
 //   RIKI_MODEL          לא חובה. ברירת מחדל claude-opus-5-5. זול בהרבה: claude-sonnet-5-5 או claude-haiku-5-5.
 //   RIKI_JUDGE_MODEL    לא חובה. ברירת מחדל = RIKI_MODEL.
-//   RIKI_ACCESS         לא חובה. active (ברירת מחדל): כל חשבון רשום ופעיל. member: רק חניך מאושר, סגל או מנהל של הקורס.
+//   RIKI_ACCESS         לא חובה. ריקי נעולה לכל מי שאינו חניך מאושר, סגל או מנהל של הקורס (בקשת המשתמשת, 2026-12-21, לפני
+//                       הפצת הקמפוס). רק הערך everyone פותח אותה לכל חשבון רשום ופעיל; כל ערך אחר, גם active הישן, משאיר אותה נעולה.
 //   RIKI_LIMIT_USER / RIKI_LIMIT_IP / RIKI_LIMIT_DAY   יחידות ליום (תור שיחה = 1, שיפוט = 3). ברירות מחדל 60 / 400 / 1500.
 //                       (RIKI_LIMIT_DEVICE, השם הישן של התקרה האישית, עדיין נקרא אם RIKI_LIMIT_USER לא הוגדר.)
 //   RIKI_MONTH_USD      תקרת הוצאה חודשית בדולרים. ברירת מחדל 30.
@@ -43,7 +44,7 @@ const LIMIT_DAY = num('RIKI_LIMIT_DAY', 1500);
 const MONTH_USD = num('RIKI_MONTH_USD', 30);
 // האתר החי (שתי הכתובות של אותה פריסה). לא GitHub Pages ולא הריפו: השירות לא תלוי בכך שהריפו ציבורי.
 const DATA_URL = env('RIKI_DATA_URL', 'https://space-campus.vercel.app/{course}/riki/data.json,https://apollo-course-il.vercel.app/{course}/riki/data.json');
-const ACCESS_MODE = env('RIKI_ACCESS', 'active') === 'member' ? 'member' : 'active';
+const ACCESS_MODE = env('RIKI_ACCESS', 'member') === 'everyone' ? 'active' : 'member';
 const SB_URL = env('SUPABASE_URL').replace(/\/+$/, '');
 const ISSUER = SB_URL ? SB_URL + '/auth/v1' : '';      // who signs the sign-in tokens of this project
 const EXTRA_ORIGINS = env('RIKI_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean);

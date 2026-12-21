@@ -71,31 +71,49 @@ select t.signup('t1');
 select t.login(t.u('t1'));
 select t.ok(campus.me() -> 'profile' ->> 'status' = 'pending' and campus.me() ->> 'registration_mode' = 'open'
             and campus.me() -> 'profile' ->> 'registered_at' is null, 'אחרי כניסה עם Google: ממתין להשלמת פרטים');
-select t.ok(jsonb_array_length(campus.me() -> 'forms' -> 'profile') = 2 and jsonb_array_length(campus.me() -> 'forms' -> 'enroll') = 4, 'האתר מקבל את הגדרת הטפסים');
+select t.ok(jsonb_array_length(campus.me() -> 'forms' -> 'profile') = 0 and jsonb_array_length(campus.me() -> 'forms' -> 'enroll') = 0,
+            'האתר מקבל את הגדרת הטפסים: ההרשמה שואלת רק שם וטלפון, ובקשת ההצטרפות רק תפקיד, בלי שדות');
 select t.ok(jsonb_array_length(campus.me() -> 'cohorts') = 0, 'מי שלא השלים הרשמה לא רואה מחזורים');
-select t.ok(t.state($$select campus.register('דנה כהן', '050-1234567', '{"org":"חיל האוויר"}', false)$$) = '22023', 'אין הרשמה בלי אישור התנאים');
-select t.ok(t.state($$select campus.register('דנה כהן', '12', '{"org":"חיל האוויר"}', true)$$) = '22023', 'טלפון לא תקין נדחה');
-select t.ok(t.state($$select campus.register('דנה כהן', '050-1234567', '{"org":"משהו שלא ברשימה"}', true)$$) = '22023', 'אפשרות שלא ברשימה נדחית');
-select t.ok(t.state($$select campus.register('דנה כהן', '050-1234567', '{}', true)$$) = '22023', 'שדה חובה חסר נדחה');
-select t.ok(t.state($$select campus.register('ד', '050-1234567', '{"org":"חיל האוויר"}', true)$$) = '22023', 'שם קצר מדי נדחה');
+select t.ok(t.state($$select campus.register('דנה כהן', '050-1234567', '{}', false)$$) = '22023', 'אין הרשמה בלי אישור התנאים');
+select t.ok(t.state($$select campus.register('דנה כהן', '12', '{}', true)$$) = '22023', 'טלפון לא תקין נדחה');
+select t.ok(t.state($$select campus.register('ד', '050-1234567', '{}', true)$$) = '22023', 'שם קצר מדי נדחה');
 select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{"team":"אלפא","rank":"סמל","age":20}')$$) = '42501', 'אין בקשת הצטרפות לפני הרשמה');
-select t.ok((campus.register('  דנה   כהן ', '050-123 4567', '{"org":"חיל האוויר","role":"מפעילה","hack":"x"}', true) -> 'profile' ->> 'status') = 'active', 'הרשמה מלאה מפעילה את החשבון');
+-- דפדפן עם גרסה ישנה של האתר עוד שולח את השדות שהורדו מהטופס. ההרשמה מצליחה, והם לא נשמרים.
+select t.ok((campus.register('  דנה   כהן ', '050-123 4567', '{"org":"גוף כלשהו","role":"תפקיד כלשהו","hack":"x"}', true) -> 'profile' ->> 'status') = 'active', 'הרשמה עם שם וטלפון בלבד מפעילה את החשבון');
 select t.ok((select full_name = 'דנה כהן' and display_name = 'דנה כהן' and phone = '0501234567'
-                    and org = '{"org":"חיל האוויר","role":"מפעילה"}'::jsonb and registered_at is not null and terms_at is not null
-               from campus.profiles where id = t.u('t1')), 'הפרטים נשמרים נקיים, בלי שדות לא מוכרים');
+                    and org = '{}'::jsonb and registered_at is not null and terms_at is not null
+               from campus.profiles where id = t.u('t1')), 'נשמרים רק שם וטלפון: שיוך שנשלח מגרסה ישנה של האתר לא נשמר');
 select t.ok(jsonb_array_length(campus.me() -> 'cohorts') >= 2, 'משתמש רשום רואה את המחזורים הפתוחים');
 select t.ok(t.denied($$update campus.profiles set phone = '0500000000' where id = t.u('t1')$$), 'אי אפשר לשנות טלפון ישירות בטבלה');
 select t.ok(t.denied($$update campus.profiles set registered_at = null where id = t.u('t1')$$), 'אי אפשר לאפס את ההרשמה ישירות');
 select t.ok(t.denied($$update campus.profiles set role = 'admin' where id = t.u('t1')$$), 'נרשם לא יכול להפוך את עצמו למנהל');
-select t.ok((campus.register('דנה כהן-לוי', '+972501234567', '{"org":"מנהלת החלל"}') -> 'profile' ->> 'phone') = '+972501234567', 'עדכון פרטים אחרי ההרשמה, בלי לאשר תנאים שוב');
+select t.ok((campus.register('דנה כהן-לוי', '+972501234567', '{}') -> 'profile' ->> 'phone') = '+972501234567', 'עדכון פרטים אחרי ההרשמה, בלי לאשר תנאים שוב');
 select t.ok((select count(*) = 1 from campus.profiles), 'נרשם רואה רק את הפרופיל שלו');
 reset role;
 select t.ok((select count(*) = 1 from campus.audit_log where action = 'registered' and target_user = t.u('t1')), 'ההרשמה נרשמת ביומן הביקורת פעם אחת');
 
+-- המנגנון של שדות נוספים בטופס ההרשמה נשאר, למקרה שמנהל יוסיף שדה: שדה חובה, אפשרות מרשימה, וניקוי של מה שלא בטופס.
+-- הבדיקה מגדירה טופס משלה, ובסוף מחזירה את הטופס הריק. חשבון שכבר נרשם ומעדכן פרטים מול טופס ריק מאבד את התשובות הישנות.
+update campus.settings set value = $json$[
+  {"key":"track","label":"מסלול לימוד","type":"select","required":true,"options":["בוקר","ערב"]},
+  {"key":"about","label":"כמה מילים עליי","type":"text","required":false,"max":80}
+]$json$::jsonb where key = 'form:profile';
+select t.login(t.u('t1'));
+select t.ok(t.state($$select campus.register('דנה כהן-לוי', '+972501234567', '{}')$$) = '22023', 'טופס עם שדה חובה: שדה חובה חסר נדחה');
+select t.ok(t.state($$select campus.register('דנה כהן-לוי', '+972501234567', '{"track":"לילה"}')$$) = '22023', 'אפשרות שלא ברשימה נדחית');
+select campus.register('דנה כהן-לוי', '+972501234567', '{"track":"ערב","about":"לומדת בערבים","hack":"x"}');
+reset role;
+select t.ok((select org = '{"track":"ערב","about":"לומדת בערבים"}'::jsonb from campus.profiles where id = t.u('t1')), 'התשובות נשמרות נקיות, בלי שדות לא מוכרים');
+update campus.settings set value = '[]'::jsonb where key = 'form:profile';
+select t.login(t.u('t1'));
+select campus.register('דנה כהן-לוי', '+972501234567', '{"track":"ערב"}');
+reset role;
+select t.ok((select org = '{}'::jsonb from campus.profiles where id = t.u('t1')), 'שדה שהורד מהטופס נמחק מהחשבון בעדכון הפרטים הבא');
+
 -- אורח לא מחובר
 select set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);
 select t.ok(t.state($$select campus.me()$$) = '42501', 'אורח לא מחובר לא יכול לקרוא לפונקציות');
-select t.ok(t.state($$select campus.register('אורח', '0501234567', '{"org":"אחר"}', true)$$) = '42501', 'אורח לא מחובר לא יכול להירשם');
+select t.ok(t.state($$select campus.register('אורח', '0501234567', '{}', true)$$) = '42501', 'אורח לא מחובר לא יכול להירשם');
 select t.ok(t.state($$select campus.staff_home()$$) = '42501', 'אורח לא מחובר לא נכנס למערכת המפקדים');
 reset role;
 
@@ -110,7 +128,7 @@ select t.ok((campus.admin_set_setting('registration_mode', '"approval"') ->> 'ok
 reset role;
 select t.signup('stranger');
 select t.login(t.u('stranger'));
-select t.ok((campus.register('אורי זר', '0521112233', '{"org":"תעשייה"}', true) -> 'profile' ->> 'status') = 'pending', 'במצב אישור: נרשם נשאר ממתין');
+select t.ok((campus.register('אורי זר', '0521112233', '{}', true) -> 'profile' ->> 'status') = 'pending', 'במצב אישור: נרשם נשאר ממתין');
 select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{"team":"אלפא","rank":"סמל","age":20}')$$) = '42501', 'ממתין לאישור לא יכול לבקש להצטרף לקורס');
 select t.ok(t.denied($$insert into campus.user_state (key, value) values ('campus:x', '1')$$), 'ממתין לאישור לא כותב נתונים');
 reset role;
@@ -124,13 +142,13 @@ select t.ok(campus.me() -> 'profile' ->> 'status' = 'active', 'הנרשם שאו
 reset role;
 select t.signup('other');
 select t.login(t.u('other'));
-select t.ok(t.state($$select campus.register('נועם אחר', '0531112233', '{"org":"אקדמיה"}', true)$$) = '42501', 'במצב הזמנה בלבד: מי שלא הוזמן לא נרשם');
+select t.ok(t.state($$select campus.register('נועם אחר', '0531112233', '{}', true)$$) = '42501', 'במצב הזמנה בלבד: מי שלא הוזמן לא נרשם');
 reset role;
 select t.login(t.u('yahli'));
 select campus.admin_set_setting('registration_mode', '"open"');
 reset role;
 select t.login(t.u('other'));
-select t.ok((campus.register('נועם אחר', '0531112233', '{"org":"אקדמיה"}', true) -> 'profile' ->> 'status') = 'active', 'חזרה למצב פתוח: ההרשמה עובדת');
+select t.ok((campus.register('נועם אחר', '0531112233', '{}', true) -> 'profile' ->> 'status') = 'active', 'חזרה למצב פתוח: ההרשמה עובדת');
 reset role;
 
 -- ===================== סגל: מנהלים, סגל בכיר ומפקדים אישיים =====================
@@ -152,7 +170,7 @@ select t.ok((select role = 'admin' and status = 'active' from campus.profiles wh
 select t.signup('cmda');
 select t.signup('cmdb');
 select t.login(t.u('cmda'));
-select campus.register('מפקד א', '0541112233', '{"org":"חיל האוויר"}', true);
+select campus.register('מפקד א', '0541112233', '{}', true);
 reset role;
 select t.login(t.u('yahli'));
 select t.ok(not (campus.admin_set_staff(:c1, 'cmda@example.com', 'commander') ->> 'invited')::boolean, 'מינוי מפקד שכבר רשום נכנס מיד');
@@ -169,9 +187,21 @@ select t.ok((select status = 'approved' from campus.enrollments where user_id = 
 
 -- ===================== בקשות הצטרפות =====================
 select t.signup('t2'); select t.signup('t3'); select t.signup('t4');
-select t.login(t.u('t2')); select campus.register('חניך שתיים', '0502222222', '{"org":"חיל האוויר"}', true); reset role;
-select t.login(t.u('t3')); select campus.register('חניכה שלוש', '0503333333', '{"org":"חיל האוויר"}', true); reset role;
-select t.login(t.u('t4')); select campus.register('חניך ארבע', '0504444444', '{"org":"חיל אחר בצה״ל"}', true); reset role;
+select t.login(t.u('t2')); select campus.register('חניך שתיים', '0502222222', '{}', true); reset role;
+select t.login(t.u('t3')); select campus.register('חניכה שלוש', '0503333333', '{}', true); reset role;
+select t.login(t.u('t4')); select campus.register('חניך ארבע', '0504444444', '{}', true); reset role;
+
+-- טופס הבקשה ריק מאז 21.12.2026: בבקשה בוחרים רק תפקיד, ומה שדפדפן ישן שולח (צוות, דרגה, גיל) לא נשמר.
+select t.ok((select value = '[]'::jsonb from campus.settings where key = 'form:enroll'), 'טופס בקשת ההצטרפות ריק: בלי צוות, דרגה, גיל והערה');
+select t.ok(campus_private.clean_answers(campus_private.setting('form:enroll', '[]'::jsonb), '{"team":"אלפא","rank":"סמל","age":20,"note":"הערה"}'::jsonb) = '{}'::jsonb,
+            'בקשה עם הטופס הריק שומרת {} גם כששולחים לה צוות, דרגה, גיל והערה');
+-- מכאן הבדיקות רצות עם טופס לדוגמה (צוות, דרגה, גיל, הערה), כדי לבדוק את המנגנון: שדות חובה, טווח, רשימת בחירה, ניקוי, עריכה והצגה לסגל.
+update campus.settings set value = $json$[
+    {"key":"team","label":"צוות","type":"text","required":true,"max":60},
+    {"key":"rank","label":"דרגה","type":"select","required":true,"options":["טוראי","רב״ט","סמל","סמ״ר","סגן","אחר"]},
+    {"key":"age","label":"גיל","type":"number","required":true,"min":17,"max":70},
+    {"key":"note","label":"הערה","type":"textarea","required":false,"max":400}
+  ]$json$::jsonb where key = 'form:enroll';
 
 select t.login(t.u('t1'));
 select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{"team":"אלפא","rank":"סמל","age":12}')$$) = '22023', 'גיל מחוץ לטווח נדחה');
@@ -469,7 +499,7 @@ select t.ok((campus.request_enrollment(:c1, '{"team":"גמא","track":"ב","rank
 reset role;
 select t.login(t.u('stranger'));
 select t.ok(campus.me() -> 'profile' ->> 'status' = 'blocked' and jsonb_array_length(campus.me() -> 'cohorts') = 0, 'משתמש חסום רואה שהוא חסום ולא יותר');
-select t.ok(t.state($$select campus.register('אורי זר', '0521112233', '{"org":"תעשייה"}', true)$$) = '42501', 'משתמש חסום לא יכול להירשם מחדש');
+select t.ok(t.state($$select campus.register('אורי זר', '0521112233', '{}', true)$$) = '42501', 'משתמש חסום לא יכול להירשם מחדש');
 select t.ok(campus.course_access() ->> 'status' = 'blocked' and not (campus.course_access() ->> 'member')::boolean, 'משתמש חסום לא שייך לקורס');
 reset role;
 select t.login(t.u('yael'));
@@ -511,8 +541,8 @@ reset role;
 -- ===================== הזמנה למי שכבר נרשם =====================
 -- ההרשמה פתוחה, אז אנשים נרשמים לפני שמזמינים אותם. הזמנה מאוחרת מעלה תפקיד, לא מורידה, ולא משחררת חסימה.
 select t.signup('late'); select t.signup('late2');
-select t.login(t.u('late')); select campus.register('מנהלת מאוחרת', '0505555555', '{"org":"חיל האוויר"}', true); reset role;
-select t.login(t.u('late2')); select campus.register('מדריך מאוחר', '0506666666', '{"org":"חיל האוויר"}', true); reset role;
+select t.login(t.u('late')); select campus.register('מנהלת מאוחרת', '0505555555', '{}', true); reset role;
+select t.login(t.u('late2')); select campus.register('מדריך מאוחר', '0506666666', '{}', true); reset role;
 select t.ok((select bool_and(role = 'student' and status = 'active') from campus.profiles where id in (t.u('late'), t.u('late2'))), 'מי שנרשם בלי הזמנה הוא חניך פעיל');
 insert into campus.invites (email, role) values ('late@example.com', 'admin');
 select t.ok((select role = 'admin' and status = 'active' from campus.profiles where id = t.u('late')), 'הזמנת מנהל למי שכבר נרשם הופכת אותו למנהל');
@@ -538,11 +568,11 @@ select t.ok((select accepted_at is null from campus.invites where email = 'stran
 -- ===================== בקשת הצטרפות עם תפקיד =====================
 -- המבקש/ת בוחר/ת: חניך/ה, מפקד/ת, מרצה או מפקד/ת בכיר/ה. תפקיד סגל מאשר רק מנהל. מנהל וסגל בכיר מתקנים תפקיד לפני ההחלטה.
 select t.signup('rc'); select t.signup('rl'); select t.signup('rs'); select t.signup('ro'); select t.signup('rk');
-select t.login(t.u('rc')); select campus.register('מפקדת חדשה', '0507000001', '{"org":"חיל האוויר"}', true); reset role;
-select t.login(t.u('rl')); select campus.register('מרצה אורח', '0507000002', '{"org":"תעשייה"}', true); reset role;
-select t.login(t.u('rs')); select campus.register('מפקד בכיר חדש', '0507000003', '{"org":"חיל האוויר"}', true); reset role;
-select t.login(t.u('ro')); select campus.register('חניך מבולבל', '0507000004', '{"org":"חיל האוויר"}', true); reset role;
-select t.login(t.u('rk')); select campus.register('חניכה בגרסה ישנה', '0507000005', '{"org":"חיל האוויר"}', true); reset role;
+select t.login(t.u('rc')); select campus.register('מפקדת חדשה', '0507000001', '{}', true); reset role;
+select t.login(t.u('rl')); select campus.register('מרצה אורח', '0507000002', '{}', true); reset role;
+select t.login(t.u('rs')); select campus.register('מפקד בכיר חדש', '0507000003', '{}', true); reset role;
+select t.login(t.u('ro')); select campus.register('חניך מבולבל', '0507000004', '{}', true); reset role;
+select t.login(t.u('rk')); select campus.register('חניכה בגרסה ישנה', '0507000005', '{}', true); reset role;
 
 select t.login(t.u('rc'));
 select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{}', false, 'boss')$$) = '22023', 'תפקיד לא מוכר נדחה');

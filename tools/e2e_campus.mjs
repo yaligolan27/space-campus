@@ -84,7 +84,7 @@ const DONE1 = ch1.lessons.length + 2;
 
 /* ---------- what the database answers ---------- */
 const FORMS = {
-  profile: [{ key: 'unit', label: 'יחידה / שיוך', type: 'text', required: true, max: 80 }, { key: 'job', label: 'תפקיד', type: 'text', max: 80 }],
+  profile: [],     /* the registration asks for a name and a phone only (the user, 2026-12-21); EXTRA below stands for a field an admin may add */
   contact: [{ key: 'topic', label: 'נושא הפנייה', type: 'select', required: true, options: ['שאלה על קורס', 'תקלה באתר', 'חשבון והרשאות', 'רעיון לשיפור', 'אחר'] },
     { key: 'text', label: 'מה רצית לכתוב לנו?', type: 'textarea', required: true, max: 2000 }],
   course_request: [{ key: 'title', label: 'שם הקורס', type: 'text', required: true, max: 120 },
@@ -93,13 +93,18 @@ const FORMS = {
     { key: 'learners', label: 'כמה לומדים בשנה, בערך?', type: 'number', min: 1, max: 100000 },
     { key: 'goal', label: 'מה הלומדים צריכים לדעת לעשות בסוף הקורס?', type: 'textarea', required: true, max: 1500 }]
 };
-function meOf(note, { campus = {}, profile = {}, forms = FORMS, admin = false } = {}) {
-  return { email: 'dana@example.org', is_admin: admin, staff: [], enrollments: [], forms,
-    profile: { full_name: note.n, phone: '0501234567', status: 'active', registered_at: '2026-12-01T10:00:00Z', org: { unit: 'מנהלת החלל', job: 'הדרכה' }, ...profile },
-    campus: forms === FORMS ? { owner_of: [], hidden: [], closed: [], enrolled: ['apollo'], inbox: 0, ...campus } : undefined };
+const EXTRA = [{ key: 'city', label: 'עיר מגורים', type: 'text', required: true, max: 80 }, { key: 'about', label: 'כמה מילים עליי', type: 'text', max: 80 }];
+function meOf(note, { campus = {}, profile = {}, forms = FORMS, admin = false, mode = 'approval', extra = null } = {}) {
+  const whole = forms === FORMS;
+  if (extra) forms = { ...forms, profile: extra };
+  return { email: 'dana@example.org', is_admin: admin, staff: [], enrollments: [], forms, registration_mode: mode,
+    /* org: what an account that registered before 2026-12-21 still has saved. A field that is no longer on the form is never shown. */
+    profile: { full_name: note.n, phone: '0501234567', status: 'active', registered_at: '2026-12-01T10:00:00Z', org: { org: 'גוף ישן', role: 'תפקיד ישן' }, ...profile },
+    campus: whole ? { owner_of: [], hidden: [], closed: [], enrolled: ['apollo'], inbox: 0, ...campus } : undefined };
 }
 const LEARNER = { n: 'דנה לוי', r: 1 };
 const TRAINEE = { n: 'נועה', r: 1, t: 1, c: true };
+const STAFF = { n: 'אבי', r: 1, s: true, c: true };            /* a personal commander of the in-person course */
 const OWNER = { n: 'יואב כהן', r: 1, o: true, cz: { o: ['apollo'], h: [], x: [], e: ['apollo'] } };
 const ADMIN = { n: 'מאיה', r: 1, a: true, ib: 2, cz: { o: [], h: [], x: [], e: ['apollo'] } };
 const COMMANDER = { n: 'גל שחר', r: 1, cm: true, cz: { o: [], h: [], x: [], e: ['apollo'] } };
@@ -205,6 +210,7 @@ function standIn(cfg) {
       else if (fn === 'admin_delete_course') { db.courses = db.courses.filter(function (x) { return x.course_id !== a.p_course; }); out = { ok: true }; }
       else if (fn === 'manage_people') out = db.people;
       else if (fn === 'admin_set_user') { db.people.people.forEach(function (p) { if (p.id === a.p_user) { if (a.p_status) p.status = a.p_status; if (a.p_role) p.role = a.p_role; } }); out = { ok: true }; }
+      else if (fn === 'admin_set_setting') { if (a.p_key === 'registration_mode') me.registration_mode = a.p_value; out = { ok: true }; }
       else if (fn === 'admin_add_admin') out = { ok: true, invited: true };
       else if (fn === 'admin_invite') out = { results: a.p_emails.map(function (m) { return { email: m, result: /^[^@\s]+@[^@\s]+\.[a-z]+$/.test(m) ? 'invited' : 'invalid' }; }) };
       else if (fn === 'admin_cancel_invite') { db.people.invited = db.people.invited.filter(function (w) { return w.email !== a.p_email; }); out = { ok: true, removed: 1 }; }
@@ -303,6 +309,13 @@ console.log('1. the navigation');
   const { page, done } = await open('/');
   const fab = page.locator('#rkFab .rk-fab-b');
   check('Riki: one circle at the corner, a real button that says it is locked', await count(page, '.rk-fab') === 1 && await fab.getAttribute('aria-disabled') === 'true' && /נעולה/.test(await fab.getAttribute('aria-label')) && await count(page, '#rkFab .rk-fab-l svg') === 1);
+  check('Riki: the circle shows her face, round and still, with the lock on it, and no mark of a message', await page.evaluate(() => {
+    const b = document.querySelector('#rkFab .rk-fab-b'), p = b.querySelector('.rk-fab-p'), r = p.getBoundingClientRect(), svg = p.querySelector('svg');
+    const still = Array.from(p.querySelectorAll('*')).every((n) => getComputedStyle(n).animationName === 'none');
+    return !!svg && !!svg.querySelector('.eye-white') && !!svg.querySelector('.mouth-line') && svg.getAttribute('aria-hidden') === 'true' && !b.querySelector(':scope > svg')
+      && Math.abs(r.width - r.height) < 1 && r.width >= 40 && getComputedStyle(p).borderRadius === '50%' && getComputedStyle(p).overflow === 'hidden' && still
+      && getComputedStyle(svg.querySelector('.star')).display === 'none';
+  }));
   check('Riki: the circle is fixed at the bottom corner, away from the side bar', await page.evaluate(() => { const b = document.querySelector('#rkFab .rk-fab-b').getBoundingClientRect(), n = document.getElementById('sideNav').getBoundingClientRect();
     return getComputedStyle(document.getElementById('rkFab')).position === 'fixed' && innerHeight - b.bottom < 60 && b.left < 80 && n.left > b.right; }));
   check('Riki: its note is closed until a press', await page.locator('#rkFabNote').isHidden());
@@ -365,7 +378,7 @@ console.log('2. my courses');
 {
   const { page, done } = await open('/');
   check('the screen opens on "הקורסים שלי" with the course of the learner', /הקורסים שלי/.test(await text(page, 'main .sec-h h2')) && await count(page, '#myCourses a.cc[data-course="apollo"]') === 1);
-  check('the card that asks for a new course leads to the questionnaire', await page.getAttribute('#myCourses a.cc.ghost', 'href') === '#/request-course' && /חסר כאן קורס\?[\s\S]*בקשה לקורס חדש/.test(await text(page, '#myCourses a.cc.ghost')));
+  check('the card that asks for a new course leads to the questionnaire', await count(page, 'main .courses a.cc.ghost') === 1 && await page.getAttribute('main .courses a.cc.ghost', 'href') === '#/request-course' && /חסר כאן קורס\?[\s\S]*בקשה לקורס חדש/.test(await text(page, 'main .courses a.cc.ghost')));
   check('the systems of in-person courses are an appendix under the courses', /מערכות של קורסים פרונטליים/.test(await text(page, 'main')) && await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/in-person');
   check('the appendix comes after the courses', await page.evaluate(() => { const a = document.getElementById('myCourses'), b = document.querySelector('main a.side-link'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   check('the daily practice waits first, and its button starts the session', await page.getAttribute('main .hook a.btn', 'href') === '#/practice/go');
@@ -375,9 +388,64 @@ console.log('2. my courses');
   await done('my courses');
 }
 {
-  const { page, done } = await open('/', { note: TRAINEE });
-  check('a member of an in-person course goes straight into its system', await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/sys' && /מערכת/.test(await text(page, 'main a.side-link:not(.only-m)')));
+  /* the staff of an in-person course keep the digital course, and its system is the appendix */
+  const { page, done } = await open('/', { note: STAFF });
+  check('the staff of an in-person course go straight into its system from the appendix', await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/sys' && /מערכת/.test(await text(page, 'main a.side-link:not(.only-m)')));
+  check('the staff of an in-person course keep the digital course: its card and "continue" stay in the campus',
+    await page.getAttribute('#myCourses a.cc[data-course="apollo"]', 'href') === '#/course/apollo' && /^#\/lesson\//.test(await page.getAttribute('main .hero a.btn', 'href')) && await count(page, '[data-away]') === 0);
+  await done('my courses, staff');
+}
+/* A trainee of the in-person course learns its course in the course system only (the user, 2026-12-20: trainees and
+   self-learners are two separate audiences, and the staff see only the record of the system). The campus's copy of that
+   course leads to the system from every place; what the trainee learnt in the campus before stays as it is. */
+{
+  const before = partway();
+  const { page, done } = await open('/', { note: TRAINEE, store: before });
+  const card = '#myCourses a.cc[data-course="apollo"]';
+  check('a trainee: the card of the course is the way into its system, marked as their course, with no progress of the campus on it',
+    await page.getAttribute(card, 'href') === '#/sys' && /הקורס שלך/.test(await text(page, card)) && /לומדים במערכת הקורס/.test(await text(page, card)) && await count(page, card + ' .meter') === 0, await text(page, card));
+  check('a trainee: "continue" is one step, to the system', await page.getAttribute('main .hero a.btn', 'href') === '#/sys' && /נלמד במערכת הקורס/.test(await text(page, 'main .hero')) && /למערכת הקורס/.test(await text(page, 'main .hero a.btn')), await text(page, 'main .hero'));
+  check('a trainee: the opening line says where the course is learnt, and offers no lesson of the campus', /לומדים במערכת הקורס/.test(await text(page, 'main .hello p')) && !/שיעור אחד|שיעור ראשון/.test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
+  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
+  check('a trainee: the card already is the way into the system, so the appendix does not repeat it', await count(page, 'main a.side-link:not(.only-m)') === 0 && !/מערכות של קורסים פרונטליים/.test(await text(page, 'main')));
+  check('a trainee: what was learnt in the campus before still comes back in the daily review', await page.getAttribute('main .hook a.btn', 'href') === '#/practice/go');
+  await shot(page, 'home-trainee');
+  /* every address of the digital copy opens the same screen of the system */
+  for (const [from, to] of [['/course/apollo', '#/sys/course'], ['/lesson/' + ch2.id + '/' + ch2.lessons[2].id, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id],
+    ['/lesson/' + ch1.id + '/open', '#/sys/lesson/' + ch1.id + '/open'], ['/exam/' + ch1.id, '#/sys/exam/' + ch1.id], ['/media/' + ch1.id + '/podcast', '#/sys/media/' + ch1.id + '/podcast']]) {
+    await page.evaluate((x) => { location.hash = '#' + x; }, from);
+    await page.waitForFunction((x) => location.hash === x, to, { timeout: 5000 }).catch(() => {});
+    check('a trainee: ' + from + ' opens ' + to, await page.evaluate(() => location.hash) === to, await page.evaluate(() => location.hash));
+  }
+  await go(page, '/practice');
+  check('a trainee: the streak screen lists what was learnt in the campus, and its row leads to the system', await page.getAttribute('main a.mini[data-stk="apollo"]', 'href') === '#/sys');
+  await go(page, '/me');
+  const mine = 'main .my-c[data-my="apollo"]';
+  check('a trainee: the personal area says the progress of the course is in its system, and keeps what was learnt in the campus',
+    await page.getAttribute(mine + ' .my-h a.btn', 'href') === '#/sys/me' && /לומדים במערכת הקורס/.test(await text(page, mine)) && await count(page, mine + ' details.my-d .my-ch') === C.chapters.length && /סגל הקורס רואה רק את מה שלומדים במערכת הקורס/.test(await page.locator(mine + ' details.my-d').evaluate((d) => { d.open = true; return d.innerText; })), await text(page, mine));
+  check('a trainee: the record of the campus is not moved and not deleted', await page.evaluate(() => localStorage.getItem('etz7-state:solo')) !== null &&
+    same(await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('etz7-state:solo')); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; }), (() => { const r = JSON.parse(before['etz7-state:solo']); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; })()));
   await done('my courses, trainee');
+}
+{
+  /* a trainee who never learnt in the campus: nothing there asks for a first lesson of the campus */
+  const { page, done } = await open('/', { note: TRAINEE, store: {} });
+  check('a new trainee: the home is the way to the system, with no review tile that waits for a first lesson', await page.getAttribute('main .hero a.btn', 'href') === '#/sys' && await count(page, 'main .hook, main a.tile.wide') === 0);
+  await go(page, '/practice');
+  check('a new trainee: the streak screen says the daily practice is in the course system, and leads there', /התרגול היומי שלך נמצא במערכת הקורס/.test(await text(page, 'main .stk-now')) && await page.getAttribute('main .stk-now a.btn', 'href') === '#/sys/practice' && await count(page, 'main a[href^="#/lesson/"]') === 0, await text(page, 'main .stk-now'));
+  await go(page, '/me');
+  check('a new trainee: the personal area leads to the progress in the system, and counts no lessons of the campus', await page.getAttribute('main .my-c[data-my="apollo"] .my-h a.btn', 'href') === '#/sys/me' && await count(page, 'main .my-c[data-my="apollo"] details') === 0 && /בקורסים הדיגיטליים/.test(await text(page, 'main .my-stats')), await text(page, 'main .my-stats'));
+  await done('my courses, new trainee');
+}
+{
+  /* an admin who is also on the list of trainees, and who is responsible for the digital course, keep both */
+  for (const [who, note, admin] of [['an admin', { ...ADMIN, t: 1 }, true], ['who is responsible for the digital course', { n: 'נועה', r: 1, t: 1, c: true, o: true, cz: { o: ['apollo'], h: [], x: [], e: [] } }, false]]) {
+    const { page, done } = await open('/', { note, admin });
+    check(who + ', also a trainee: the digital course stays', await page.getAttribute('#myCourses a.cc[data-course="apollo"]', 'href') === '#/course/apollo' && await count(page, '[data-away]') === 0);
+    await go(page, '/course/apollo');
+    check(who + ', also a trainee: the course home of the campus opens', await page.evaluate(() => location.hash) === '#/course/apollo' && await count(page, 'main .wave') === 1);
+    await done('my courses, ' + who);
+  }
 }
 {
   const closed = { n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: ['apollo'], e: [] } };
@@ -450,27 +518,38 @@ console.log('4. the personal area');
   check('the lessons are counted out of all the courses of the learner', new RegExp('מתוך ' + LESSONS).test(await text(page, '.my-stats')));
   check('every course with its progress and a way to continue', await count(page, 'section.my-c[data-my="apollo"]') === 1 && /^#\/lesson\//.test(await page.getAttribute('section.my-c[data-my="apollo"] a.btn', 'href')));
   check('chapter after chapter, with the result of the practice exam', await count(page, '.my-l .my-ch') === C.chapters.length && /תוצאה במבחן התרגול: 85/.test(await text(page, '.my-l .my-ch.ok')) && !/ציון/.test((await text(page, '.my-l')).replace('ציון רשמי', '')));
-  check('the details of the account: name, phone, the fields of the registration form, the address', /דנה לוי[\s\S]*dana@example\.org[\s\S]*0501234567[\s\S]*יחידה \/ שיוך[\s\S]*מנהלת החלל/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
+  check('the details of the account: name, phone and the address, and no word about an affiliation (also not one saved in the past)', /דנה לוי[\s\S]*dana@example\.org[\s\S]*0501234567/.test(await text(page, '#myAcct')) && !/שיוך|גוף|תפקיד/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
   check('it says where the progress is kept: in the account, on every device', /נשמרים בחשבון שלך[\s\S]*בכל מכשיר/.test(await text(page, '.me-foot')));
   check('a learner on nobody\'s list is shown no commander', await count(page, '#myCmd') === 0);
   await shot(page, 'me');
   await page.click('#myAcct [data-my="edit"]');
-  check('"עריכת הפרטים" opens the form in place, filled', await page.inputValue('#myForm [name="full_name"]') === 'דנה לוי' && await page.inputValue('#myForm [name="phone"]') === '0501234567' && await page.inputValue('#myForm [name="unit"]') === 'מנהלת החלל');
+  check('"עריכת הפרטים" opens the form in place, filled: a full name and a phone, and no other field', await page.inputValue('#myForm [name="full_name"]') === 'דנה לוי' && await page.inputValue('#myForm [name="phone"]') === '0501234567'
+    && same(await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)), ['full_name', 'phone']), await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)));
   await page.fill('#myForm [name="full_name"]', '');
   await page.click('#myForm button[type="submit"]');
   check('a required field left empty is marked, and nothing is sent', /שדה חובה/.test(await text(page, '#myForm [data-f="full_name"] .f-err')) && (await rpcs(page, 'register')).length === 0);
   await page.fill('#myForm [name="full_name"]', 'דנה לוי כהן');
-  await page.fill('#myForm [name="unit"]', 'יחידת החלל');
   await page.click('#myForm button[type="submit"]');
   await page.waitForSelector('#myAcct .f-msg.ok');
-  check('saving sends the details to the account (campus.register), without accepting the terms again', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי כהן', p_phone: '0501234567', p_org: { unit: 'יחידת החלל', job: 'הדרכה' }, p_accept: false }), await lastRpc(page, 'register'));
-  check('and the card shows the new details', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן[\s\S]*יחידת החלל/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
+  check('saving sends the name and the phone alone (campus.register), without accepting the terms again', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי כהן', p_phone: '0501234567', p_org: {}, p_accept: false }), await lastRpc(page, 'register'));
+  check('and the card shows the new details', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
   await page.click('#myAcct [data-my="edit"]');
   await page.click('#myForm [data-my="cancel"]');
   check('"ביטול" closes the form and sends nothing more', await count(page, '#myForm') === 0 && (await rpcs(page, 'register')).length === 1);
   await page.click('#myAcct [data-my="out"]');
   check('"יציאה מהחשבון" signs out', await page.evaluate(() => window.__out) === 1);
   await done('personal area');
+}
+{
+  /* the form is still a setting: a field an admin adds is shown and edited with the rest, and an answer to a field that is gone is not */
+  const { page, done } = await open('/me', { me: meOf(LEARNER, { extra: EXTRA, profile: { org: { city: 'חיפה', about: 'לומדת בערבים', org: 'גוף ישן' } } }) });
+  check('a field added to the registration form is shown in the details, and an old answer to a field that is gone is not', /עיר מגורים[\s\S]*חיפה/.test(await text(page, '#myAcct')) && !/גוף ישן/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
+  await page.click('#myAcct [data-my="edit"]');
+  await page.fill('#myForm [name="city"]', 'עכו');
+  await page.click('#myForm button[type="submit"]');
+  await page.waitForSelector('#myAcct .f-msg.ok');
+  check('and it is saved with the name and the phone, without the old answer', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי', p_phone: '0501234567', p_org: { city: 'עכו', about: 'לומדת בערבים' }, p_accept: false }), await lastRpc(page, 'register'));
+  await done('personal area, a form with added fields');
 }
 {
   const { page, done } = await open('/me', { store: {} });
@@ -560,7 +639,7 @@ console.log('6. writing to the team');
 }
 {
   const a = await open('/request-course', { me: meOf(LEARNER, { profile: { status: 'pending' } }) });
-  check('an account that is not approved yet cannot ask for a course, and is sent to the contact form', /אחרי אישור החשבון/.test(await text(a.page, '#inq')) && await count(a.page, '#inqForm') === 0 && await count(a.page, '#inq a[href="#/contact"]') === 1);
+  check('an account that is not active yet cannot ask for a course, and is sent to the contact form', /הבקשה נפתחת לחשבון רשום[\s\S]*אחרי שההרשמה הושלמה והחשבון פעיל/.test(await text(a.page, '#inq')) && await count(a.page, '#inqForm') === 0 && await count(a.page, '#inq a[href="#/contact"]') === 1);
   await a.done('request, pending');
   const b = await open('/contact', { me: meOf(LEARNER, { forms: { profile: FORMS.profile } }), failAll: 'PGRST202' });
   check('before the database has the questionnaires the screen says so plainly', /הטופס ייפתח בקרוב/.test(await text(b.page, '#inq')) && await count(b.page, '#inqForm') === 0);
@@ -663,7 +742,7 @@ console.log('8. management of a course');
   await page.click('#mngSet [data-k="status"][data-v="hidden"]');
   check('pressing what is already chosen sends nothing', (await rpcs(page, 'admin_save_course')).length === n);
   check('a built course has no renaming and no deleting here', await count(page, '#mngSet [data-form="rename"]') === 0 && await count(page, '[data-act="del-course"]') === 0);
-  check('it says what hiding does and does not do', /קובצי התוכן של כל הקורסים פתוחים לכל חשבון מאושר/.test(await text(page, '#mngSet')));
+  check('it says what hiding does and does not do', /קובצי התוכן של כל הקורסים פתוחים לכל חשבון רשום/.test(await text(page, '#mngSet')) && /פתוח: כל חשבון רשום/.test(await text(page, '#mngSet')));
   await page.click('#mng a.back'); await drawn(page);
   check('"לכל הקורסים" goes back to the list', await page.evaluate(() => location.hash) === '#/manage' && await count(page, 'a.mng-c') === 2);
   /* a new planned course */
@@ -743,6 +822,39 @@ console.log('9. management of people');
   await page.waitForFunction(() => document.querySelectorAll('#mngInvited .mng-p').length === 1);
   check('cancelling what waits for an address, after the question (campus.admin_cancel_invite)', same(await lastRpc(page, 'admin_cancel_invite'), { p_email: 'noa@example.org' }));
   await done('manage, people');
+}
+{
+  /* who gets into the campus: the setting of the registration, read from the account and changed by an admin */
+  const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: DB() });
+  const pressed = () => page.$$eval('#mngReg .seg button', (l) => l.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.getAttribute('data-v')).join());
+  check('the people screen says who gets into the campus, as the account reports it', await count(page, '#mngReg') === 1 && await pressed() === 'approval' && /מי שנרשם מחכה עד שמנהל\/ת מערכת מאשר\/ת/.test(await text(page, '#mngReg')), await text(page, '#mngReg'));
+  check('and that joining an in-person course is a separate request', /לקורס פרונטלי מצטרפים בבקשה נפרדת/.test(await text(page, '#mngReg')));
+  check('by approval: approval ahead lets an address in at once', /מאושר מיד, בלי לחכות/.test(await text(page, '#mngAhH')) && !/ההרשמה פתוחה עכשיו/.test(await text(page, '#mngWait')));
+  const mes = await page.evaluate(() => window.__me);
+  const openB = page.locator('#mngReg [data-act="set-reg"][data-v="open"]');
+  await page.click('#mngReg [data-act="set-reg"][data-v="approval"]');
+  check('pressing the mode that is already on sends nothing', (await rpcs(page, 'admin_set_setting')).length === 0);
+  await openB.click();
+  check('opening the registration asks first', /לפתוח לכולם\?/.test(await openB.innerText()) && (await rpcs(page, 'admin_set_setting')).length === 0);
+  await openB.click(); await drawn(page);
+  await page.waitForSelector('.mng-note');
+  check('and then sets it (campus.admin_set_setting)', same(await lastRpc(page, 'admin_set_setting'), { p_key: 'registration_mode', p_value: 'open' }) && await pressed() === 'open' && /ההרשמה פתוחה: מי שנרשם נכנס מיד/.test(await text(page, '.mng-note')), await text(page, '.mng-note'));
+  check('the card now says that who registers gets in at once', /נכנס מיד לקמפוס, בלי אישור/.test(await text(page, '#mngReg')));
+  check('the account is read again, so the rest of the app knows the mode', await page.evaluate(() => window.__me) > mes);
+  check('open: who still waits from before is explained, and can still be approved here', /ההרשמה פתוחה עכשיו/.test(await text(page, '#mngWait')) && await count(page, '#mngWait [data-act="user-status"][data-v="active"]') === 1);
+  check('open: approval ahead says it is not needed', /אין בזה צורך: כל מי שנרשם נכנס מיד/.test(await text(page, '#mngAhH')));
+  await shot(page, 'manage-people-open');
+  const inv = page.locator('#mngReg [data-act="set-reg"][data-v="invite"]');
+  await inv.click(); await page.click('#mngAll h2');
+  check('a press elsewhere takes the question back', /^בהזמנה$/.test((await inv.innerText()).trim()) && (await rpcs(page, 'admin_set_setting')).length === 1);
+  await done('manage, registration');
+  const ph = await open('/manage/people', { note: ADMIN, admin: true, db: DB(), width: 390, me: meOf(ADMIN, { admin: true, mode: 'open' }) });
+  check('on a phone the three modes fit the card', await ph.page.evaluate(() => { const c = document.querySelector('#mngReg').getBoundingClientRect(), g = document.querySelector('#mngReg .seg').getBoundingClientRect(); return g.left >= c.left - 1 && g.right <= c.right + 1; }));
+  await shot(ph.page, 'manage-people-open-phone');
+  await ph.done('manage, registration, phone');
+  const no = await open('/manage/people', { note: ADMIN, admin: true, db: DB(), meFails: true });
+  check('when the account does not answer there is no setting to press', await count(no.page, '#mngReg') === 0 && await count(no.page, '#mngAll .mng-p') === 5);
+  await no.done('manage, registration, no account');
 }
 
 /* ---------- 10. the inbox ---------- */

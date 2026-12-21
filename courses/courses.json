@@ -14,7 +14,8 @@
     {
       "id": "spaceeng",
       "kind": "digital",
-      "status": "draft",
+      "status": "live",
+      "building": true,
       "name": "הנדסת חלל",
       "add": "מערכות הלוויין",
       "en": "",

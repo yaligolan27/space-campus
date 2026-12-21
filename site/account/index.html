@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#060a19">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="אפולו">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/app-icon-192.png">
-<link rel="apple-touch-icon" href="../assets/img/app-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-icon-192.png">
+<link rel="apple-touch-icon" href="../assets/img/campus-icon-180.png">
 <title>החשבון שלי · קמפוס חלל</title>
-<meta name="claude:search" content="האזור האישי בקמפוס חלל: כניסה עם Google, השלמת פרטי הרשמה (שם, טלפון, שיוך), בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
+<meta name="claude:search" content="האזור האישי בקמפוס חלל: כניסה עם Google, השלמת פרטי הרשמה (שם וטלפון), בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>
 /* The site has one design: the new one ("המסלול", /maslul/). There is no old / new switch any more (removed 2026-12-14,
@@ -2184,7 +2184,8 @@ var App = (function () {
       if (p.status === 'pending' && ME.registration_mode === 'invite') return root.appendChild(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + ME.email + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
       return root.appendChild(registerForm());
     }
-    if (p.status === 'pending') return root.appendChild(message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
+    if (p.status === 'pending') return root.appendChild(ME.registration_mode === 'open' ? opened()
+      : message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
     if (goNext()) return;
     home();
   }
@@ -2193,8 +2194,10 @@ var App = (function () {
     var box = h('div', {}, [
       App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
-        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך. אחרי שמנהלי הקמפוס מאשרים את החשבון נפתחים חומרי הלימוד, ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
-        foot: 'חומרי הלימוד של הקמפוס פתוחים לחשבונות רשומים ומאושרים בלבד. ההרשמה לוקחת דקה, ומי שהוזמן מראש נכנס מיד.'
+        /* the registration is open (the user, 2026-12-21): who registers gets in at once. Whoever moves the setting back
+           to "approval" changes these two lines and the two on the landing page with it (docs/access.md). */
+        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם וטלפון, וחומרי הלימוד נפתחים מיד. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
+        foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנרשם. ההרשמה לוקחת דקה.'
       }),
       privacy(false)
     ]);
@@ -2204,6 +2207,32 @@ var App = (function () {
   function message(title, text) {
     return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]);
   }
+
+  /* An account that registered while every registration waited for an admin, and the registration has been opened
+     since: nobody has to approve it any more. campus.register lets a waiting account in when the mode is "open", so one
+     press sends the details the account already has, and the campus opens. Nothing is asked again, unless a detail the
+     form asks for today is missing: then the form itself is shown, and saving it lets the account in. */
+  function opened() {
+    var p = ME.profile, box = h('section', { class: 'card pnl' });
+    var go = h('button', { class: 'btn', type: 'button', 'data-enter': '' }, 'להיכנס לקמפוס');
+    go.addEventListener('click', function () {
+      App.run(go, function () {
+        return A.rpc('register', { p_full_name: p.full_name || p.display_name || '', p_phone: p.phone || '', p_org: p.org || {}, p_accept: false }).then(function (m) {
+          took(m);
+          if (m.profile.status === 'active') App.toast('ברוכים הבאים לקמפוס.', 'ok');
+        }, function () {
+          App.clear(box);
+          [h('h2', {}, 'נשאר לעדכן את הפרטים'), h('p', { class: 'lead' }, 'אחד הפרטים חסר או לא מתאים לטופס של היום. מעדכנים, שומרים, והקמפוס נפתח.'),
+            detailsForm(false), outRow()].forEach(function (n) { box.appendChild(n); });
+        });
+      });
+    });
+    [h('h2', {}, 'ההרשמה לקמפוס נפתחה'),
+      h('p', { class: 'lead' }, 'מאז שנרשמת כבר לא צריך אישור של מנהלי הקמפוס. הפרטים שלך שמורים, ונשאר רק להיכנס.'),
+      h('div', { class: 'f-actions' }, [go]), outRow()].forEach(function (n) { box.appendChild(n); });
+    return box;
+  }
+
   function outRow() {
     var out = h('button', { class: 'btn ghost sm', type: 'button' }, 'יציאה מהחשבון');
     var other = h('button', { class: 'btn ghost sm', type: 'button' }, 'כניסה עם חשבון אחר');
@@ -2233,7 +2262,7 @@ var App = (function () {
     var f = h('form', { class: 'f', novalidate: true }, [
       h('div', { class: 'f-two' }, base.nodes),
       org.nodes.length ? h('div', { class: 'f-two' }, org.nodes) : null,
-      isNew ? h('label', { class: 'f-check' }, [c1, h('span', {}, [h('b', {}, 'הפרטים שלי יישמרו במערכת הקמפוס'), 'השם, הטלפון והשיוך נשמרים כדי לנהל את הלמידה והקורסים. רואים אותם מנהלי הקמפוס, ואם אצטרף לקורס פרונטלי, גם מפקדי הקורס שלי. בקורסים הדיגיטליים, אחראי/ת הקורס והמפקד/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי.'])]) : null,
+      isNew ? h('label', { class: 'f-check' }, [c1, h('span', {}, [h('b', {}, 'הפרטים שלי יישמרו במערכת הקמפוס'), 'השם והטלפון נשמרים כדי לנהל את הלמידה והקורסים. רואים אותם מנהלי הקמפוס, ואם אצטרף לקורס פרונטלי, גם מפקדי הקורס שלי. בקורסים הדיגיטליים, אחראי/ת הקורס והמפקד/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי.'])]) : null,
       isNew ? h('label', { class: 'f-check' }, [c2, h('span', {}, [h('b', {}, 'לא אזין כאן מידע מסווג'), 'האתר פתוח באינטרנט. כותבים בו רק מידע בלתי מסווג: בלי מספרי יחידות, בלי שמות מבצעיים ובלי פרטים רגישים.'])]) : null,
       h('div', { class: 'f-actions' }, [save, cancel])
     ]);
@@ -2292,14 +2321,26 @@ var App = (function () {
     (ME.enrollments || []).forEach(function (e) { mine[e.cohort_id] = 1; });
     return (ME.cohorts || []).filter(function (c) { return !mine[c.id]; });
   }
+  /* the join request asks for the role alone since 21.12.2026; the wording follows the form, in case a field is added to it */
+  function asksMore() { return ((ME && ME.forms && ME.forms.enroll) || []).length > 0; }
   function formIncomplete(e) {
     return (ME.forms.enroll || []).some(function (f) { return f.required && (e.answers || {})[f.key] == null; });
   }
 
+  /* [Apollo adaptation] A trainee of the in-person course learns Apollo in the course system only (the user, 2026-12-20:
+     trainees and self-learners are two separate audiences, and the staff see only the record of the system). The staff,
+     an admin and who is responsible for the digital course keep the row of the digital course. The same rule as away()
+     in maslul/app.js, with the name and the line the campus gives the system there (systems()). */
+  function traineeOnly() {
+    var z = ME.campus || {};
+    return (ME.enrollments || []).some(function (e) { return e.status === 'approved'; }) && !ME.is_admin && !(ME.staff || []).length && (z.owner_of || []).indexOf('apollo') < 0;
+  }
   function courses() {
-    var list = h('div', { class: 'rows' });
-    list.appendChild(h('a', { class: 'row', href: D.root + 'maslul/#/course/apollo' }, [
-      h('span', { class: 'row-t' }, [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
+    var list = h('div', { class: 'rows' }), sys = traineeOnly();
+    list.appendChild(h('a', { class: 'row', href: D.root + (sys ? 'maslul/#/sys' : 'maslul/#/course/apollo') }, [
+      h('span', { class: 'row-t' }, sys
+        ? [h('b', {}, 'מערכת אפולו'), h('small', {}, 'המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס')]
+        : [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
     (ME.enrollments || []).forEach(function (e) { list.appendChild(enrollment(e)); });
     var open = openCohorts(), none = !(ME.enrollments || []).length;
@@ -2327,7 +2368,7 @@ var App = (function () {
       kids.push(h('p', {}, staffReq
         ? 'בקשה להצטרף לסגל הקורס בתפקיד ' + App.ROLE[role] + '. נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מנהלי הקורס.'
         : 'הבקשה נשלחה ב-' + App.fmtStamp(e.updated_at || e.created_at) + ' ומחכה לאישור של מפקדי הקורס.'));
-      act('לעדכן את הפרטים', 'ghost', edit);
+      act(asksMore() ? 'לעדכן את הפרטים' : 'לעדכן את הבקשה', 'ghost', edit);
       act('לבטל את הבקשה', 'ghost', function (b) {
         App.ask({ title: 'לבטל את הבקשה?', text: 'אפשר יהיה לשלוח בקשה חדשה בכל רגע.', ok: 'לבטל את הבקשה', no: 'להשאיר' }).then(function (yes) {
           if (yes) App.run(b, function () { return A.rpc('withdraw_enrollment', { p_enrollment: e.id }).then(function (m) { took(m); App.toast('הבקשה בוטלה.'); }); });
@@ -2335,11 +2376,11 @@ var App = (function () {
       });
     } else if (e.status === 'approved') {
       kids.push(h('p', {}, ['הבקשה אושרה, ומערכת הקורס פתוחה לך.', e.commander ? ' המפקד/ת האישי/ת שלך: ' + e.commander + '.' : '']));
-      if (formIncomplete(e)) kids.push(h('div', { class: 'note-box warn' }, 'חסרים פרטים שמפקדי הקורס צריכים (למשל צוות, דרגה או גיל). כדאי להשלים אותם עכשיו.'));
+      if (formIncomplete(e)) kids.push(h('div', { class: 'note-box warn' }, 'חסרים פרטים שמפקדי הקורס צריכים. כדאי להשלים אותם עכשיו.'));
       link('למערכת הקורס', D.root + 'maslul/#/sys', '');
       if (e.attendance_on) link('נוכחות', D.root + 'maslul/#/sys/checkin');
       link('לוח הזמנים', D.root + 'maslul/#/sys/schedule');
-      act(formIncomplete(e) ? 'להשלים פרטים' : 'לעדכן את הפרטים', 'ghost', edit);
+      act(formIncomplete(e) ? 'להשלים פרטים' : asksMore() ? 'לעדכן את הפרטים' : 'הסכמה לבדיקת מיקום', 'ghost', edit);
     } else if (e.status === 'staff') {
       var sr = staffRoleIn(e.cohort_id) || role;
       kids.push(h('p', {}, 'הבקשה אושרה. את/ה בסגל הקורס בתפקיד ' + (App.STAFF[sr] || App.ROLE[sr] || sr) + '.'));
@@ -2387,7 +2428,7 @@ var App = (function () {
       roleNote.hidden = trainee;
       roleNote.textContent = trainee ? '' : 'בקשה להצטרף לסגל מאשרים מנהלי הקורס. ' + (role === 'lecturer'
         ? 'מרצה רואה את לוח הזמנים ואת חומרי הקורס, בלי מידע אישי על חניכים.'
-        : 'אחרי האישור נפתחת לך מערכת המפקדים, לפי התפקיד.') + ' השדות למטה לא חובה.';
+        : 'אחרי האישור נפתחת לך מערכת המפקדים, לפי התפקיד.') + (asksMore() ? ' השדות למטה לא חובה.' : '');
     }
     var send = h('button', { class: 'btn', type: 'submit' }, e && (e.status === 'requested' || e.status === 'approved') ? 'לשמור' : 'לשלוח בקשה');
     var cancel = h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
@@ -2395,7 +2436,7 @@ var App = (function () {
     var f = h('form', { class: 'f', novalidate: true }, [
       pick ? h('div', { class: 'f-row' }, [h('label', { for: 'join-cohort' }, 'מחזור'), pick]) : null,
       roles, roleNote,
-      h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })),
+      asksMore() ? h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })) : null,
       fm.nodes.filter(function (n, i) { return ME.forms.enroll[i].type === 'textarea'; }),
       consentRow,
       h('div', { class: 'f-actions' }, [send, cancel])
@@ -2413,8 +2454,10 @@ var App = (function () {
     });
     fit();
     return h('section', { class: 'card pnl', id: 'join' }, [
-      h('h2', {}, e ? 'הפרטים שלי בקורס ' + e.cohort : 'בקשת הצטרפות לקורס אפולו הפרונטלי'),
-      h('p', { class: 'lead' }, e && e.status === 'approved' ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'בוחרים את התפקיד שלך בקורס וממלאים את הפרטים. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר מערכת הקורס.'),
+      h('h2', {}, !e ? 'בקשת הצטרפות לקורס אפולו הפרונטלי' : asksMore() ? 'הפרטים שלי בקורס ' + e.cohort : e.status === 'approved' ? 'בדיקת המיקום בקורס ' + e.cohort : 'הבקשה שלי לקורס ' + e.cohort),
+      h('p', { class: 'lead' }, e && e.status === 'approved'
+        ? (asksMore() ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'כאן משנים את ההסכמה לבדיקת מיקום בזמן סימון נוכחות.')
+        : 'בוחרים את התפקיד שלך בקורס' + (asksMore() ? ' וממלאים את הפרטים' : '') + '. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר מערכת הקורס.'),
       f]);
   }
 
@@ -2446,12 +2489,13 @@ var App = (function () {
     return h('details', { class: 'card pnl' }, [
       h('summary', { style: 'cursor:pointer;font-weight:700' }, 'מה נשמר עליי, ומי רואה את זה'),
       h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
-        h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון, שיוך, וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
-        /* the same two lines as the list in the settings of the app (PRIVACY in maslul/app.js): keep them alike */
+        h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
+        /* these two lines, and the one on a course in a classroom below, are word for word the lines of the list in the
+           settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
         h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.'),
         h('li', {}, 'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.'),
-        h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: הצוות, הדרגה, הגיל ומה שכתבת. רואים אותה מפקדי הקורס.'),
-        h('li', {}, 'אחרי אישור לקורס: המפקד/ת האישי/ת שלך והסגל הבכיר רואים גם תוצאות של מבחני התרגול, התקדמות בלמידה ונוכחות, ויכולים לרשום הערות כמו פטורים ואישורים.'),
+        h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: התפקיד שביקשת' + (asksMore() ? ' ומה שמילאת בה' : '') + '. רואים אותה מפקדי הקורס.'),
+        h('li', {}, 'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.'),
         h('li', {}, 'נוכחות: נשמר רק אם סומנת באזור הבסיס ומתי. המיקום עצמו לא נשמר, ואין מעקב אחרי המיקום שלך.'),
         h('li', {}, 'ההתקדמות בלמידה נשמרת בחשבון כדי שתעבור איתך בין מכשירים. השיחות עם ריקי נשארות במכשיר.'),
         h('li', {}, 'אין במערכת מידע מסווג, ואסור להזין כזה.'),

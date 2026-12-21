@@ -340,7 +340,7 @@ select t.ok((select campus.me() -> 'campus' -> 'hidden') ? 'space2' and not (sel
             'לומד מקבל אילו קורסים מוסתרים, אילו סגורים ולאילו הוא רשום, ובלי מונה של המנהל');
 select t.ok((select jsonb_array_length(campus.me() -> 'forms' -> 'course_request')) = 10
             and (select jsonb_array_length(campus.me() -> 'forms' -> 'contact')) = 2
-            and (select jsonb_array_length(campus.me() -> 'forms' -> 'profile')) > 0
+            and (select jsonb_typeof(campus.me() -> 'forms' -> 'profile')) = 'array' and (select jsonb_typeof(campus.me() -> 'forms' -> 'enroll')) = 'array'
             and (select campus.me() ? 'cohorts' and campus.me() ? 'enrollments' and campus.me() ? 'staff'),
             '"מי אני" מחזירה גם את טופס הבקשה לקורס ואת טופס יצירת הקשר, וכל מה שהיה בה קודם');
 reset role;
@@ -422,7 +422,7 @@ reset role;
 
 -- חשבון שהשלים הרשמה ומחכה לאישור נספר במונה של המנהל
 select t.login(t.u('l4'));
-select campus.register('לומד רביעי', '0501234567', '{"org":"אחר"}'::jsonb, true);
+select campus.register('לומד רביעי', '0501234567', '{}'::jsonb, true);
 reset role;
 select t.login(t.u('boss'));
 select t.ok((select (campus.me() -> 'campus' ->> 'inbox')::int) = 5, 'המונה של המנהל סופר גם חשבון שהשלים הרשמה ומחכה לאישור');

@@ -87,12 +87,19 @@
     return { off: 'סימון הנוכחות כבוי במחזור', not_course_day: 'היום לא יום קורס', before: 'הסימון נפתח ב-' + a.from, open: 'הסימון פתוח עד ' + a.until,
       late: 'סימון באיחור עד ' + a.late_until, closed: 'חלון הסימון של היום נסגר' }[a.state] || '';
   }
+  /* One rule for every list and card here: an answer is shown only while its field is on the form. What a form stopped
+     asking (the affiliation of the registration, a field taken off the join request) stays out of the screens. */
   function answersKV(defs, values) {
-    var out = [], seen = {}, v = values || {};
-    (defs || []).forEach(function (d) { seen[d.key] = 1; if (v[d.key] != null && v[d.key] !== '') out.push([d.label, String(v[d.key])]); });
-    Object.keys(v).forEach(function (k) { if (!seen[k] && v[k] != null && v[k] !== '') out.push([k, String(v[k])]); });
+    var out = [], v = values || {};
+    (defs || []).forEach(function (d) { if (v[d.key] != null && v[d.key] !== '') out.push([d.label, String(v[d.key])]); });
     return out;
   }
+  function asked(name, values) {
+    var out = {}, v = values || {};
+    (((S.me || {}).forms || {})[name] || []).forEach(function (d) { if (v[d.key] != null && v[d.key] !== '') out[d.key] = v[d.key]; });
+    return out;
+  }
+  function asks(name, key) { return (((S.me || {}).forms || {})[name] || []).some(function (d) { return d.key === key; }); }
   function kv(pairs) {
     var dl = h('dl', { class: 'kv' });
     pairs.forEach(function (p) { if (p && p[1] != null && p[1] !== '') { dl.appendChild(h('dt', {}, p[0])); dl.appendChild(h('dd', {}, p[1])); } });
@@ -215,7 +222,7 @@
   function insights(R, c) {
     var out = [], today = R.today, a = c.attendance, req = ((S.me.forms || {}).enroll || []).filter(function (d) { return d.required; });
     R.trainees.forEach(function (t) {
-      var add = function (sev, text) { out.push({ sev: sev, t: t, text: text }); }, s = t.summary, att = t.att || {}, ans = t.answers || {};
+      var add = function (sev, text) { out.push({ sev: sev, t: t, text: text }); }, s = t.summary, att = t.att || {}, ans = asked('enroll', t.answers);
       if (!t.today && t.outside_today > 0) add(2, 'ניסיון לסמן נוכחות מחוץ לאזור הבסיס' + (t.outside_today > 1 ? ' (' + t.outside_today + ' ניסיונות)' : ''));
       else if (!t.today && a.on && a.state === 'closed') add(2, 'אין סימון נוכחות להיום');
       if (att.absent >= 2) add(att.absent >= 4 ? 2 : 1, att.absent + ' חיסורים ב-30 הימים האחרונים');
@@ -321,7 +328,7 @@
   /* ================= חניכים ================= */
   function examAvg(t) { var b = (t.exams || []).map(function (x) { return +x.best || 0; }); return b.length ? avg(b) : null; }
   function traineeRow(t, c) {
-    var ans = t.answers || {}, ex = examAvg(t), pct = t.summary ? App.pct(t.summary.read) : null, n = (t.notes || []).filter(function (x) { return x.kind !== 'note'; }).length;
+    var ans = asked('enroll', t.answers), ex = examAvg(t), pct = t.summary ? App.pct(t.summary.read) : null, n = (t.notes || []).filter(function (x) { return x.kind !== 'note'; }).length;
     var sub = [ans.team, ans.rank, senior() ? (t.commander || 'בלי מפקד/ת') : null].filter(Boolean).join(' · ');
     return h('a', { class: 'row t-row', href: L('t/') + t.enrollment_id }, [
       h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
@@ -336,7 +343,7 @@
   VIEWS.trainees = function () {
     return load.roster().then(function (R) {
       var c = C(), list = h('div', { class: 'rows' }), count = h('p', { class: 'muted small', style: 'margin:0 0 8px' });
-      var q = h('input', { class: 'in grow', type: 'search', placeholder: 'חיפוש לפי שם, צוות או טלפון', 'aria-label': 'חיפוש חניך', value: S.q });
+      var q = h('input', { class: 'in grow', type: 'search', placeholder: asks('enroll', 'team') ? 'חיפוש לפי שם, צוות או טלפון' : 'חיפוש לפי שם או טלפון', 'aria-label': 'חיפוש חניך', value: S.q });
       var cmd = senior() && R.commanders.length ? cmdSelect(R.commanders, S.fCmd, 'כל המפקדים') : null;
       if (cmd) { cmd.insertBefore(h('option', { value: '-', selected: S.fCmd === '-' }, 'בלי מפקד/ת'), cmd.children[1] || null); }
       var sort = h('select', { class: 'in', 'aria-label': 'מיון' }, [['name', 'לפי שם'], ['read', 'לפי התקדמות'], ['exam', 'לפי תוצאות התרגול'], ['absent', 'לפי חיסורים']].map(function (o) { return h('option', { value: o[0], selected: S.sort === o[0] }, o[1]); }));
@@ -345,7 +352,7 @@
         var rows = R.trainees.filter(function (t) {
           if (S.fCmd && (S.fCmd === '-' ? t.commander_id : t.commander_id !== S.fCmd)) return false;
           if (!needle) return true;
-          return [t.name, (t.answers || {}).team, t.phone, t.email].some(function (x) { return String(x || '').toLowerCase().indexOf(needle) >= 0; });
+          return [t.name, asked('enroll', t.answers).team, t.phone, t.email].some(function (x) { return String(x || '').toLowerCase().indexOf(needle) >= 0; });
         });
         var by = { read: function (t) { return t.summary ? -t.summary.read : 1; }, exam: function (t) { var e = examAvg(t); return e == null ? 1 : -e; }, absent: function (t) { return -((t.att || {}).absent || 0); } }[S.sort];
         if (by) rows = rows.slice().sort(function (a, b) { return by(a) - by(b); });
@@ -373,7 +380,7 @@
     });
   }
   function traineeCard(t, R, sen) {
-    var ans = t.answers || {}, ok = t.status === 'approved', box = h('div');
+    var ans = asked('enroll', t.answers), ok = t.status === 'approved', box = h('div');
     box.appendChild(h('a', { class: 'back', href: ok ? L('trainees') : L('requests') }, ['→ ', ok ? 'לרשימת החניכים' : 'לבקשות']));
     box.appendChild(h('section', { class: 'card pnl' }, [h('div', { class: 'tc-head' }, [
       h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
@@ -506,7 +513,7 @@
       kids.push(h('h3', {}, 'מפקד/ת אישי/ת')); kids.push(cmd);
       if (!((R && R.commanders) || []).length) kids.push(h('p', { class: 'f-help' }, ['עוד אין סגל במחזור. מוסיפים בלשונית ', h('a', { href: L('team') }, 'סגל'), '.']));
       kids.push(h('div', { class: 'u-acts', style: 'margin-top:14px' }, [
-        link('עריכת פרטי הבקשה', function () { return editAnswers(t); }),
+        ((S.me.forms || {}).enroll || []).length ? link('עריכת פרטי הבקשה', function () { return editAnswers(t); }) : null,
         link('הסרה מהקורס', function () {
           return App.ask({ title: 'להסיר את ' + t.name + ' מהקורס?', text: 'הגישה ללוח הזמנים ולסימון הנוכחות תיסגר. הנתונים נשמרים, ואפשר להחזיר מלשונית בקשות.', input: 'area', label: 'סיבה (לא חובה, תוצג לחניך/ה)', ok: 'להסיר' })
             .then(function (a) { if (a) return A.rpc('staff_remove', { p_enrollment: t.enrollment_id, p_note: a.text }).then(function () { App.toast('החניך/ה הוסר/ה מהקורס.', 'ok'); drop(PEOPLE); return A.rpc('staff_home'); }).then(function (hm) { S.home = hm; location.hash = L('trainees'); }); });
@@ -614,7 +621,7 @@
       var perm = (x.notes || []).filter(function (p) { return (!p.from || p.from <= day) && (!p.until || p.until >= day); });
       return h('div', { class: 'a-row' }, [
         h('div', { class: 'row-t' }, [h('a', { href: L('t/') + x.enrollment_id, style: 'color:inherit;text-decoration:none' }, h('b', {}, x.name || 'ללא שם')),
-          h('div', { class: 'a-meta' }, [x.team ? h('span', {}, x.team) : null, m ? h('span', {}, sourceText(m)) : null,
+          h('div', { class: 'a-meta' }, [x.team && asks('enroll', 'team') ? h('span', {}, x.team) : null, m ? h('span', {}, sourceText(m)) : null,
             out ? chip(out === 1 ? 'ניסיון אחד מחוץ לאזור' : out + ' ניסיונות מחוץ לאזור', 'bad') : null].concat(perm.map(function (p) { return chip(p.title, App.NOTE_CHIP[p.kind]); })))]),
         seg(m && m.status, x.enrollment_id, function (next) { return markDay(x.enrollment_id, day, next); })]);
     }));
@@ -646,11 +653,12 @@
   function exportCsv(R, rows) {
     var days = R.days || [];
     function cell(v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
-    var lines = [['שם', 'צוות'].concat(days).concat(['נוכחות', 'איחורים', 'חיסורים', 'מוצדקים'])];
+    var team = asks('enroll', 'team');
+    var lines = [['שם'].concat(team ? ['צוות'] : []).concat(days).concat(['נוכחות', 'איחורים', 'חיסורים', 'מוצדקים'])];
     rows.forEach(function (x) {
       var n = { present: 0, late: 0, absent: 0, excused: 0 };
       var marks = days.map(function (d) { var m = x.marks[d]; if (m) n[m.status]++; return m ? App.ATT[m.status] : ''; });
-      lines.push([x.name, x.team].concat(marks).concat([n.present, n.late, n.absent, n.excused]));
+      lines.push([x.name].concat(team ? [x.team] : []).concat(marks).concat([n.present, n.late, n.absent, n.excused]));
     });
     var text = '﻿' + lines.map(function (l) { return l.map(cell).join(','); }).join('\r\n');
     var url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
@@ -715,7 +723,7 @@
           var st = App.ENR[e.status] || [e.status, ''], r = roleOf(e), trainee = r === 'trainee';
           var label = e.status === 'staff' ? 'צורף/ה לסגל · ' + (App.STAFF[e.staff_role] || App.ROLE[r]) : st[0];
           return h('div', { class: 'u-row' }, [
-            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, e.name || 'ללא שם'), h('small', {}, [trainee ? null : 'ביקש/ה: ' + App.ROLE[r], (e.answers || {}).team, App.fmtStamp(e.decided_at || e.requested_at)].filter(Boolean).join(' · '))]), chip(label, st[1])]),
+            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, e.name || 'ללא שם'), h('small', {}, [trainee ? null : 'ביקש/ה: ' + App.ROLE[r], asked('enroll', e.answers).team, App.fmtStamp(e.decided_at || e.requested_at)].filter(Boolean).join(' · '))]), chip(label, st[1])]),
             e.decision_note ? h('p', { class: 'muted small', style: 'margin:0' }, e.decision_note) : null,
             h('div', { class: 'u-acts' }, [
               e.status === 'removed' ? link(trainee ? 'להחזיר לקורס' : 'להחזיר לתור הבקשות', function () { return A.rpc('staff_remove', { p_enrollment: e.enrollment_id, p_restore: true }).then(function () { App.toast(trainee ? e.name + ' חזר/ה לקורס.' : 'הבקשה חזרה לתור.', 'ok'); return again(PEOPLE, true); }); }) : null,
@@ -1045,8 +1053,8 @@
       var mode = h('select', { class: 'in' }, [['open', 'פתוחה: כל מי שנכנס עם Google וממלא את הטופס'], ['approval', 'באישור: נרשמים, ומנהל/ת מאשר/ת כל אחד'], ['invite', 'בהזמנה בלבד: רק כתובות שהוזמנו מראש']].map(function (o) { return h('option', { value: o[0], selected: ST.registration_mode === o[0] }, o[1]); }));
       mode.addEventListener('change', function () { App.run(mode, function () { return A.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: mode.value }).then(function () { drop(/^settings$/); App.toast('מצב ההרשמה עודכן.', 'ok'); }); }); });
       box.appendChild(panel('הרשמה לקמפוס', [fr('מי יכול להירשם', mode, 'הרשמה לקמפוס לא נותנת גישה לקורס הפרונטלי. לשם צריך בקשה שהסגל מאשר.')]));
-      box.appendChild(formEditor('form:profile', 'טופס ההרשמה לקמפוס', 'השדות שמופיעים אחרי שם וטלפון. שינוי חל על מי שנרשם או מעדכן פרטים מעכשיו.', ST['form:profile']));
-      box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף. הסרת שדה לא מוחקת תשובות שכבר ניתנו.', ST['form:enroll']));
+      box.appendChild(formEditor('form:profile', 'טופס ההרשמה לקמפוס', 'השדות שמופיעים אחרי שם וטלפון. ההרשמה שואלת היום רק שם וטלפון, ולא מוסיפים לה שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שנרשם או מעדכן פרטים מעכשיו.', ST['form:profile']));
+      box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף, מעבר לבחירת התפקיד. הבקשה לא שואלת היום שום שדה, ולא מוסיפים לה שדות של שיוך (יחידה, דרגה). הסרת שדה לא מוחקת תשובות שכבר ניתנו, והן מפסיקות להופיע במסכים.', ST['form:enroll']));
       box.appendChild(newCohortPanel());
       return box;
     });
@@ -1066,7 +1074,8 @@
         App.clear(list);
         rows.forEach(function (u) {
           var me = u.id === S.home.me, st = U_STATUS[u.status] || [u.status, ''];
-          var org = Object.keys(u.org || {}).map(function (k) { return u.org[k]; }).filter(Boolean).join(' · ');
+          /* only what the registration form asks for today: an answer to a field that was taken off the form is not shown */
+          var org = ((S.me.forms || {}).profile || []).map(function (f) { return (u.org || {})[f.key]; }).filter(Boolean).join(' · ');
           list.appendChild(h('div', { class: 'u-row' }, [
             h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), h('small', {}, [u.email, u.phone, org].filter(Boolean).join(' · '))]),
               h('div', { class: 'tc-chips' }, [u.registered_at ? chip(st[0], st[1]) : chip('לא השלים/ה הרשמה'), u.role === 'admin' ? chip('מנהל/ת', 'gold') : null]

@@ -96,9 +96,9 @@ try {
   console.log('0. seeding (made-up people)');
   const S = {};
   S.admin = await session('yahli@example.com', 'יהלי גולן');
-  await rpc(S.admin, 'register', { p_full_name: 'יהלי גולן', p_phone: '0500000001', p_org: { org: 'מנהלת החלל' }, p_accept: true });
+  await rpc(S.admin, 'register', { p_full_name: 'יהלי גולן', p_phone: '0500000001', p_org: {}, p_accept: true });
   S.dana = await session('dana@example.com', 'דנה לוי');
-  await rpc(S.dana, 'register', { p_full_name: 'דנה לוי', p_phone: '0500000002', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  await rpc(S.dana, 'register', { p_full_name: 'דנה לוי', p_phone: '0500000002', p_org: {}, p_accept: true });
   S.pending = await session('new@example.com', 'אורי נחום');                       // signed in with Google, never registered
   const deck = await makeDeck(browser);
   /* given as bytes, not as a path: only then the test's stand-in for Supabase can see the body of the upload */

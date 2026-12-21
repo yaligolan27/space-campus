@@ -33,6 +33,9 @@ const getState = (s, key) => fetch(BE + '/rest/v1/user_state?select=key,value&us
   .then((r) => r.json()).then((rows) => ((Array.isArray(rows) ? rows : []).find((r) => r.key === key) || {}).value || null);
 const putState = (s, rows) => post('/rest/v1/user_state', rows.map((r) => ({ user_id: s.user.id, key: r[0], value: r[1] })), { authorization: 'Bearer ' + s.access_token });
 
+/* the first row of "הקורסים שלי" on the account page: the digital course, or, for a trainee of the in-person course, its system */
+const myRow = async (p) => { const a = p.locator('section.pnl', { has: p.getByRole('heading', { name: 'הקורסים שלי' }) }).locator('a.row').first(); return { href: await a.getAttribute('href'), text: await a.innerText() }; };
+
 async function forward(route) {
   const req = route.request(), u = new URL(req.url()), headers = {};
   for (const k of ['authorization', 'content-profile', 'accept-profile', 'prefer', 'content-type']) { const v = await req.headerValue(k); if (v) headers[k] = v; }
@@ -79,7 +82,6 @@ try {
   await pa.goto(WEB + '/account/');
   await pa.getByRole('heading', { name: 'השלמת הרשמה' }).waitFor();
   await pa.getByLabel('טלפון נייד').fill('0500000001');
-  await pa.getByLabel('גוף').selectOption('מנהלת החלל');
   /* who sees what is said before the details are saved, and it names everyone the database shows them to:
      the owner of a digital course and a commander of the campus too (the same lines as the settings of the app) */
   ok(/מנהלי הקמפוס/.test(await pa.locator('.f-check').first().innerText()) && /אחראי\/ת הקורס והמפקד\/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי/.test(await pa.locator('.f-check').first().innerText()),
@@ -87,14 +89,19 @@ try {
   {
     const lines = await pa.locator('details.pnl li').allTextContents();
     const own = lines.find(t => /^אחראי\/ת של קורס דיגיטלי/.test(t)) || '', cmd = lines.find(t => /^מפקד\/ת בקמפוס/.test(t)) || '';
+    const cls = lines.find(t => /^אחרי אישור לקורס פרונטלי/.test(t)) || '';
     const appJs = readFileSync(new URL('../maslul/app.js', import.meta.url), 'utf8');
     ok(own && cmd && appJs.includes("'" + own + "'") && appJs.includes("'" + cmd + "'"),
       'account page: "מה נשמר עליי" has the lines on the course owner and the campus commander, word for word as in the settings');
+    /* the wording the user approved (20.12.2026): the staff see every result, the daily practice too, and use them in the evaluation */
+    ok(/רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה\. אף תוצאה אינה ציון רשמי בקורס\./.test(cls) && /לרשום הערות, כמו פטורים ואישורים/.test(cls) && appJs.includes("'" + cls + "'"),
+      'account page: the line on a course in a classroom says that the staff see all results and use them, word for word as in the settings');
   }
   for (const c of await pa.locator('.f-check input').all()) await c.check();
   await pa.getByRole('button', { name: 'להשלים הרשמה' }).click();
   await pa.getByRole('heading', { name: /שלום, יהלי/ }).waitFor();
   ok(/סגל וניהול/.test(await txt(pa)), 'account: an admin sees the way to the commanders\' system');
+  { const r = await myRow(pa); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: an admin keeps the row of the digital course'); }
 
   await pa.goto(WEB + '/apollo-system/staff/#settings');
   await pa.getByRole('heading', { name: 'אזור הבסיס' }).waitFor();
@@ -135,9 +142,12 @@ try {
   await pt.getByRole('heading', { name: 'השלמת הרשמה' }).waitFor();
   ok((await pt.getByLabel('שם מלא').inputValue()) === 'דנה לוי', 'registration: the name from the Google account is filled in');
   await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
-  ok((await pt.locator('.f-err:visible').count()) >= 2, 'registration: missing fields are marked');
+  ok((await pt.locator('.f-err:visible').count()) >= 1, 'registration: a missing field is marked');
+  /* the registration asks for a name and a phone, and nothing about where the person serves or works (the user, 2026-12-21) */
+  ok((await pt.locator('form.f .f-row label').allTextContents()).map((t) => t.replace(/\s*\*\s*$/, '').trim()).join('|') === 'שם מלא|טלפון נייד'
+    && (await pt.locator('form.f select').count()) === 0, 'registration: the form asks for a full name and a phone only');
+  ok(!/שיוך/.test(await txt(pt)), 'registration: no word about an affiliation on the page');
   await pt.getByLabel('טלפון נייד').fill('050-000 0002');
-  await pt.getByLabel('גוף').selectOption('חיל האוויר');
   await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
   await pt.getByText('כדי להירשם צריך לסמן').waitFor();
   for (const c of await pt.locator('.f-check input').all()) await c.check();
@@ -146,13 +156,12 @@ try {
   await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
   await pt.getByRole('heading', { name: /שלום, דנה/ }).waitFor();
   ok(!/סגל וניהול/.test(await txt(pt)), 'account: a trainee sees no staff area');
+  { const r = await myRow(pt); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: before a request is approved, "הקורסים שלי" opens the digital course'); }
   await pt.getByRole('button', { name: 'בקשת הצטרפות לקורס אפולו הפרונטלי' }).click();
-  await pt.getByLabel('צוות').fill('אלפא');
-  await pt.getByLabel('דרגה').selectOption('סמל');
-  await pt.getByLabel('גיל').fill('12');
-  await pt.getByRole('button', { name: 'לשלוח בקשה' }).click();
-  ok(await pt.getByText(/מספר שלם בין 17 ל-70/).isVisible(), 'request: an impossible age is refused next to the field');
-  await pt.getByLabel('גיל').fill('20');
+  /* the join request asks for the role in the course and nothing else: no team, rank, age or note (the user, 2026-12-21) */
+  ok((await pt.locator('#join input:not([type=radio]):not([type=checkbox]), #join select, #join textarea').count()) === 0
+    && (await pt.locator('#join input[name="join-role"]').count()) === 4 && !/צוות|דרגה|גיל|ממלאים/.test(await pt.locator('#join').innerText()),
+    'request: the form asks for the role in the course only, and says nothing about a team, a rank or an age', (await pt.locator('#join').innerText()).slice(0, 300));
   await pt.locator('#join .f-check input').check();
   await fits(pt, 'join form, 390');
   await shot(pt, 'phone-03-join', true);
@@ -168,14 +177,14 @@ try {
   const S = {};
   for (const [k, email, name, phone] of [['cmdA', 'cmd.a@example.com', 'רון אברהם', '0500000011'], ['cmdB', 'cmd.b@example.com', 'שירה דהן', '0500000012'], ['lead', 'lead@example.com', 'יעל שחר', '0500000013']]) {
     S[k] = await session(email, name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'מנהלת החלל' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: {}, p_accept: true });
   }
   const people = [['yoav', 'יואב כהן', 'אלפא', 'רב״ט', 19, true], ['noa', 'נועה מזרחי', 'אלפא', 'סמל', 20, true], ['omer', 'עומר פרץ', 'בטא', 'סמ״ר', 21, true],
     ['maya', 'מאיה ביטון', 'בטא', 'סגן', 23, false], ['itay', 'איתי אזולאי', 'גמא', 'טוראי', 19, true], ['tal', 'טל שפירא', 'גמא', 'סמל', 20, true]];
   const home0 = await rpc(await session('yahli@example.com'), 'staff_home'), cohort = home0.cohorts[0].id;
   for (const [k, name, team, rank, age, consent] of people) {
     S[k] = await session(k + '@example.com', name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.findIndex((p) => p[0] === k)), p_org: { org: 'חיל האוויר' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.findIndex((p) => p[0] === k)), p_org: {}, p_accept: true });
     await rpc(S[k], 'request_enrollment', { p_cohort: cohort, p_answers: { team, rank, age }, p_location_consent: consent });
   }
   S.dana = await session('dana@example.com');
@@ -281,8 +290,11 @@ try {
   await pa.goto(WEB + '/apollo-system/staff/#trainees');
   await pa.locator('.t-row').first().waitFor();
   ok((await pa.locator('.t-row').count()) === 6, 'trainees: six approved trainees');
-  await pa.getByLabel('חיפוש חניך').fill('בטא');
-  ok((await pa.locator('.t-row').count()) === 2, 'trainees: search by team');
+  await pa.getByLabel('חיפוש חניך').fill('מזרחי');
+  ok((await pa.locator('.t-row').count()) === 1, 'trainees: search by name');
+  await pa.getByLabel('חיפוש חניך').fill('אלפא');
+  ok((await pa.locator('.t-row').count()) === 0 && (await pa.getByLabel('חיפוש חניך').getAttribute('placeholder')) === 'חיפוש לפי שם או טלפון'
+    && !/אלפא|בטא|גמא|סמל|סגן|טוראי/.test(await pa.locator('#view').innerText()), 'trainees: no team and no rank in the list or in the search, though the seed sent them');
   await pa.getByLabel('חיפוש חניך').fill('');
   await pa.locator('.tools').getByLabel('מפקד/ת אישי/ת').selectOption({ label: 'רון אברהם' });
   ok((await pa.locator('.t-row').count()) === 3, 'trainees: filter by commander');
@@ -345,10 +357,14 @@ try {
   await fe.locator('.fe-row').last().getByLabel('שם השדה').fill('מספר אישי של הרכב');
   await fe.getByRole('button', { name: 'לשמור את הטופס' }).click();
   await pa.getByText('הטופס נשמר.').waitFor();
-  ok((await rpc(S.dana, 'me')).forms.enroll.length === 5, 'settings: a field added to the request form reaches the trainees\' form');
+  const feNow = (await rpc(S.dana, 'me')).forms.enroll;
+  ok(feNow.length === 1 && feNow[0].label === 'מספר אישי של הרכב', 'settings: a field added to the request form reaches the trainees\' form');
   await fe.locator('.fe-row').last().getByRole('button', { name: /הסרה|להסיר/ }).click();
   await fe.getByRole('button', { name: 'לשמור את הטופס' }).click();
   await pa.getByText('הטופס נשמר.').waitFor();
+  let feLeft = 1;
+  for (let i = 0; i < 40 && feLeft; i++) { feLeft = (await rpc(S.dana, 'me')).forms.enroll.length; if (feLeft) await pa.waitForTimeout(150); }
+  ok(feLeft === 0, 'settings: with the field removed, the request asks only for the role again');
   await shot(pa, 'desk-08-settings', true);
   await pa.goto(WEB + '/apollo-system/staff/#users');
   await pa.locator('.u-row').first().waitFor();
@@ -418,6 +434,10 @@ try {
   await ph.goto(WEB + '/account/');
   await ph.getByRole('heading', { name: /שלום, נועה/ }).waitFor();
   ok(/המפקד\/ת האישי\/ת שלך: רון אברהם/.test(await txt(ph)), 'account: an approved trainee sees who the personal commander is');
+  /* an approved trainee learns Apollo in the course system only (the user, 2026-12-20) */
+  { const r = await myRow(ph);
+    ok(/maslul\/#\/sys$/.test(r.href) && /מערכת אפולו/.test(r.text) && /המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס/.test(r.text), 'account: for an approved trainee the first row of "הקורסים שלי" is the course system');
+    ok((await ph.locator('a[href*="#/course/"]').count()) === 0 && !/הקורס הדיגיטלי/.test(r.text), 'account: an approved trainee has no link to the digital copy of the course'); }
   await shot(ph, 'phone-12-account-approved', true);
   await ph.goto(WEB + '/apollo-system/');
   await ph.waitForTimeout(3000);            // the first visit on a new device reloads once, after progress arrives from the account
@@ -429,6 +449,14 @@ try {
   await ph.goto(WEB + '/');                 // the main address: the new campus, with the account of the person who signed in
   await ph.waitForFunction(() => { const e = document.querySelector('.cbar .av'); return location.pathname === '/maslul/' && e && /האזור האישי של נועה/.test(e.getAttribute('aria-label') || ''); });
   ok(true, 'the main address opens the new campus, signed in');
+  await ph.locator('.courses .cc[data-away]').waitFor();
+  ok((await ph.locator('.courses .cc[data-away]').getAttribute('href')) === '#/sys' && (await ph.locator('.hero .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/"]').count()) === 0,
+    'campus home, an approved trainee: the card of Apollo and "continue" lead to the course system');
+  await ph.evaluate(() => { location.hash = '#/course/apollo'; });
+  await ph.waitForFunction(() => location.hash === '#/sys/course');
+  ok(true, 'campus, an approved trainee: the address of the digital course opens the map of the course in its system');
+  await ph.evaluate(() => { location.hash = '#/'; });
+  await ph.locator('.courses .cc[data-away]').waitFor();
   await fits(ph, 'campus home, 390');
   await shot(ph, 'phone-14-campus-home');
   await ph.goto(WEB + '/account/');
@@ -443,7 +471,7 @@ try {
   console.log('10. requests with a role');
   for (const [k, email, name, phone] of [['roni', 'roni@example.com', 'רוני גולן', '0500000031'], ['eli', 'eli@example.com', 'אלי נחום', '0500000032'], ['gil', 'gil@example.com', 'גיל רמון', '0500000033']]) {
     S[k] = await session(email, name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'חיל האוויר' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: phone, p_org: {}, p_accept: true });
   }
   const Rq = await open(browser, { name: 'role request', phone: true, session: S.roni }), pr = Rq.page;
   await pr.goto(WEB + '/account/');
@@ -575,7 +603,7 @@ try {
 
   /* a permission given while the person is studying reaches the menu without a visit to the account page */
   S.zvi = await session('zvi@example.com', 'צבי לוי');
-  await rpc(S.zvi, 'register', { p_full_name: 'צבי לוי', p_phone: '0500000041', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  await rpc(S.zvi, 'register', { p_full_name: 'צבי לוי', p_phone: '0500000041', p_org: {}, p_accept: true });
   const M6 = await open(browser, { name: 'menu refresh', session: S.zvi }), pz = M6.page;
   await pz.goto(WEB + '/apollo/');
   await pz.waitForTimeout(3500);
@@ -612,8 +640,8 @@ try {
   ok(nT >= 6 && (await pw.locator('.stf .t-row').count()) === nT, 'new: every approved trainee of the cohort, as the database lists them');
   const hrefs = await pw.locator('.stf .tabs .tab').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   ok(hrefs.slice(0, -1).every((x) => x.startsWith(B12)) && hrefs.length === 9 && hrefs[hrefs.length - 1] === '#/sys/admin', 'new: all eight screens of an admin live under #/sys/staff/, and the dashboard is in the same screens (#/sys/admin)', hrefs.join(' '));
-  await pw.getByLabel('חיפוש חניך').fill('בטא');
-  ok((await pw.locator('.stf .t-row').count()) === 2, 'new: the search works here too');
+  await pw.getByLabel('חיפוש חניך').fill('ביטון');
+  ok((await pw.locator('.stf .t-row').count()) === 1, 'new: the search works here too');
   await pw.getByLabel('חיפוש חניך').fill('');
   await pw.locator('.stf .t-row', { hasText: 'נועה מזרחי' }).click();
   await pw.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();
@@ -674,6 +702,27 @@ try {
   }
   ok((await pw.locator('.tabbar .tab[aria-current="page"]').innerText()).trim() === 'מפקדים', 'new, phone: the staff\'s tab bar holds the commanders\' system, and it is marked');
   ok(away.length === 0, 'new: nothing is loaded from another site', [...new Set(away)].join(' '));
+
+  /* the form is still a setting: an answer is shown while its field is on the form, and leaves the screens with the field */
+  const formWas = (await rpc(S.admin, 'me')).forms.enroll;
+  ok(formWas.length === 0 && Object.keys((await rpc(S.admin, 'staff_trainee', { p_enrollment: noaE.enrollment_id })).answers || {}).length === 0,
+    'the join request has no fields, and nothing of what the seed sent (team, rank, age) was stored');
+  await rpc(S.admin, 'admin_set_setting', { p_key: 'form:enroll', p_value: [{ key: 'team', label: 'צוות', type: 'text', required: false }] });
+  await rpc(S.admin, 'staff_update_answers', { p_enrollment: noaE.enrollment_id, p_answers: { team: 'אלפא' } });
+  await pw.setViewportSize({ width: 1280, height: 900 });
+  await pw.goto(WEB + '/maslul/' + B12 + 't/' + noaE.enrollment_id);
+  await pw.reload();
+  await pw.locator('.stf .tc-chips').first().waitFor();
+  const cardWith = await pw.locator('.stf #view').innerText();
+  ok(/צוות אלפא/.test(cardWith) && /עריכת פרטי הבקשה/.test(cardWith), 'a field added to the join request: its answer shows on the trainee card, and the staff can edit it', cardWith.slice(0, 300));
+  await rpc(S.admin, 'admin_set_setting', { p_key: 'form:enroll', p_value: formWas });
+  await pw.reload();
+  await pw.locator('.stf .tc-chips').first().waitFor();
+  const cardNow = await pw.locator('.stf #view').innerText();
+  ok(!/אלפא/.test(cardNow) && !/עריכת פרטי הבקשה/.test(cardNow), 'the field is taken off again: the stored answer leaves the trainee card, and there is nothing to edit', cardNow.slice(0, 300));
+  await pw.goto(WEB + '/maslul/' + B12 + 'trainees');
+  await pw.locator('.stf .t-row').first().waitFor();
+  ok(!/אלפא/.test(await pw.locator('.stf #view').innerText()), 'and it leaves the list of trainees');
   await Nw.context.close();
 
   /* a personal commander on a phone: own trainees only, the same marks */

@@ -96,7 +96,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .sec-h h2{font-size:21px;font-weight:800}
 .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
 .cc{display:flex;flex-direction:column;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:22px;overflow:hidden}
-.cc-art{display:block;width:100%;height:128px}
+.cc-art{display:block;width:100%;height:128px;object-fit:cover;background:#16307F}
 .cc-b{padding:14px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
 .cc-b b{font-size:17.5px;font-weight:700;line-height:1.3}
 .cc-b small{font-size:14px;color:var(--mut);line-height:1.4}
@@ -1438,6 +1438,8 @@ a.md-row:hover{border-color:var(--pri)}
 .dots i.d-pri{background:var(--pri)}
 .dots i.d-now{background:var(--sun);box-shadow:0 0 0 3px var(--suns)}
 .map .card-h small{font-weight:600}
+/* a course that is open while more chapters are on the way (courses.json "building"): one line above its map */
+.building{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--sf);border:2px solid var(--line);font-size:15px;color:var(--ink2)}
 .wave{position:relative;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));padding:6px 0 0}
 .wave-line{position:absolute;top:6px;inset-inline:0;width:100%;height:150px}
 .st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:0 6px 8px;color:inherit;text-decoration:none;border-radius:18px}
@@ -1607,8 +1609,12 @@ a.md-row:hover{border-color:var(--pri)}
 }
 .rk-fab{--fab-bottom:20px;position:fixed;z-index:30;bottom:calc(var(--fab-bottom) + env(safe-area-inset-bottom,0px));inset-inline-end:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .rk-fab>*{pointer-events:auto}
-.rk-fab-b{order:2;position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;color:var(--mut);box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer}
-.rk-fab-b>.ic{width:24px;height:24px}
+.rk-fab-b{order:2;position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--sf);border:2px solid var(--line2);color:var(--mut);box-shadow:0 2px 0 var(--line2),0 6px 20px rgba(0,0,0,.22);cursor:pointer}
+.rk-fab-p{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,var(--rk-night2),var(--rk-night) 70%);filter:saturate(.8)}
+.rk-fab-p svg{width:100%;height:100%;overflow:hidden}
+.rk-fab-p .star,.rk-fab-p .o-ticks,.rk-fab-p .o-track,.rk-fab-p .sat-arm{display:none}
+.rk-fab-p *{animation:none!important;transition:none!important}
+.rk-fab.on .rk-fab-p{filter:none}
 .rk-fab-l{position:absolute;top:-4px;inset-inline-end:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);border:2px solid var(--line2);color:var(--ink2)}
 .rk-fab-l .ic{width:11px;height:11px;stroke-width:2.6}
 .rk-fab.on .rk-fab-b{border-color:var(--prii);color:var(--prii)}
@@ -2000,3 +2006,7 @@ a.mng-c:hover{border-color:var(--pri)}
   .toc-top{border-bottom:1px solid var(--line)}
 }
 
+/* the video "למה חמש דקות ביום?" on the daily practice (whyCard / whyHow in app.js) */
+.card.why .vid{margin-top:12px}
+.card.why .done-a{margin-top:12px}
+.why-in{margin-top:14px}
