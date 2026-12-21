@@ -83,7 +83,7 @@
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who registers gets in at once. Whoever moves the setting back
            to "approval" changes these two lines and the two on the landing page with it (docs/access.md). */
-        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם, טלפון ושיוך, וחומרי הלימוד נפתחים מיד. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
+        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם וטלפון, וחומרי הלימוד נפתחים מיד. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
         foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנרשם. ההרשמה לוקחת דקה.'
       }),
       privacy(false)
@@ -149,7 +149,7 @@
     var f = h('form', { class: 'f', novalidate: true }, [
       h('div', { class: 'f-two' }, base.nodes),
       org.nodes.length ? h('div', { class: 'f-two' }, org.nodes) : null,
-      isNew ? h('label', { class: 'f-check' }, [c1, h('span', {}, [h('b', {}, 'הפרטים שלי יישמרו במערכת הקמפוס'), 'השם, הטלפון והשיוך נשמרים כדי לנהל את הלמידה והקורסים. רואים אותם מנהלי הקמפוס, ואם אצטרף לקורס פרונטלי, גם מפקדי הקורס שלי. בקורסים הדיגיטליים, אחראי/ת הקורס והמפקד/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי.'])]) : null,
+      isNew ? h('label', { class: 'f-check' }, [c1, h('span', {}, [h('b', {}, 'הפרטים שלי יישמרו במערכת הקמפוס'), 'השם והטלפון נשמרים כדי לנהל את הלמידה והקורסים. רואים אותם מנהלי הקמפוס, ואם אצטרף לקורס פרונטלי, גם מפקדי הקורס שלי. בקורסים הדיגיטליים, אחראי/ת הקורס והמפקד/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי.'])]) : null,
       isNew ? h('label', { class: 'f-check' }, [c2, h('span', {}, [h('b', {}, 'לא אזין כאן מידע מסווג'), 'האתר פתוח באינטרנט. כותבים בו רק מידע בלתי מסווג: בלי מספרי יחידות, בלי שמות מבצעיים ובלי פרטים רגישים.'])]) : null,
       h('div', { class: 'f-actions' }, [save, cancel])
     ]);
@@ -372,7 +372,7 @@
     return h('details', { class: 'card pnl' }, [
       h('summary', { style: 'cursor:pointer;font-weight:700' }, 'מה נשמר עליי, ומי רואה את זה'),
       h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
-        h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון, שיוך, וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
+        h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
         /* these two lines, and the one on a course in a classroom below, are word for word the lines of the list in the
            settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
         h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.'),

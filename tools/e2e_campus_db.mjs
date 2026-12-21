@@ -42,7 +42,7 @@ const refused = (p) => p.then(() => false, () => true);
 async function person(email, name, phone) {                        /* signs in for the first time and fills the registration */
   const s = await session(email, name);
   const me = await rpc(s, 'me');
-  if (!me.profile || !me.profile.registered_at) await rpc(s, 'register', { p_full_name: name, p_phone: phone, p_org: { org: 'מנהלת החלל' }, p_accept: true });
+  if (!me.profile || !me.profile.registered_at) await rpc(s, 'register', { p_full_name: name, p_phone: phone, p_org: {}, p_accept: true });
   return s;
 }
 
@@ -318,6 +318,9 @@ try {
   await lp.fill('#my-phone', '0500000099');
   await lp.click('#myForm button[type="submit"]');
   await lp.waitForSelector('#myAcct .f-msg.ok');
+  /* saving reads the account again, and that answer draws the screen again: the line that says "saved" has to outlive it */
+  await lp.waitForTimeout(700);
+  ok((await lp.locator('#myAcct .f-msg.ok').count()) === 1 && /הפרטים עודכנו/.test(await text(lp, '#myAcct')), 'the line that says the details were saved stays on the screen after the account is read again', await text(lp, '#myAcct'));
   ok(/0500000099/.test(await text(lp, '#myAcct')) && (await rpc(S.learner, 'me')).profile.phone === '0500000099', 'the details are edited from the personal area, and kept in the account', await text(lp, '#myAcct'));
   await lp.goto(WEB + '/maslul/#/manage');
   await lp.waitForSelector('#main .empty, #mng');

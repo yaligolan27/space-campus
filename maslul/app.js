@@ -1451,7 +1451,10 @@
      closes it. Only a class changes: no address, no redraw. One listener for every screen that shows it; the height
      from the bottom is --fab-bottom, so a screen with a tab bar can lift it. */
   function rikiFab() {
-    return '<div class="rk-fab" id="rkFab"><button type="button" class="rk-fab-b" aria-disabled="true" aria-expanded="false" aria-controls="rkFabNote" aria-label="ריקי, נעולה כרגע">' + ic('chat') + '<span class="rk-fab-l">' + ic('lock') + '</span></button>' +
+    /* her face, round, in place of the mark that looked like a message (the user, 2026-12-21). The same drawing as on her
+       screens (rkFaceSvg), framed on the head and standing still: a locked door does not wave. */
+    var face = rkFaceSvg('fab').replace(/^<svg [^>]*>/, '<svg viewBox="46 42 228 228" aria-hidden="true" focusable="false">');
+    return '<div class="rk-fab" id="rkFab"><button type="button" class="rk-fab-b" aria-disabled="true" aria-expanded="false" aria-controls="rkFabNote" aria-label="ריקי, נעולה כרגע"><span class="rk-fab-p nova" data-emotion="happy">' + face + '</span><span class="rk-fab-l">' + ic('lock') + '</span></button>' +
       '<p class="rk-fab-n" id="rkFabNote" role="status" hidden><b>ריקי עוד לא כאן</b>בקרוב אפשר יהיה ללמד אותה את מה שלמדת.</p></div>';
   }
   function rikiFabSet(on) {
@@ -3543,7 +3546,7 @@
     if (a.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.</p><div class="me-acts"><a class="btn pri sm" href="' + acct + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
     }
     var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
@@ -4194,7 +4197,7 @@
   /* ---------- the campus account, as these screens read it [core] ----------
      campus.me() through campus-auth.js: the profile, the forms kept in the database, the roles. Read once and kept; the
      screens paint what they hold and ask again only when something was saved. */
-  var MY = { st: 'load', me: null, p: null, edit: false };
+  var MY = { st: 'load', me: null, p: null, edit: false, said: null };
   function acct(force) {
     var A = window.CampusAuth;
     if (!A || !A.me || (A.wanted && !A.wanted())) { MY.st = 'out'; MY.me = null; return Promise.resolve(null); }
@@ -4323,7 +4326,7 @@
     if (MY.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">הפרטים האישיים נשמרים בחשבון. נכנסים עם Google.</p><div class="me-acts"><a class="btn pri sm" href="' + page + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא, טלפון ושיוך.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
     }
     var org = (m.forms && m.forms.profile) || [];
@@ -4339,10 +4342,14 @@
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
   }
+  /* The line that says the details were saved is kept for a few seconds, not only painted once. Saving asks the account
+     again (the name in the navigation follows), that answer draws the screen again (campus:acct), and the line was gone
+     some 40 ms after it came: nobody saw it. Now every drawing inside those seconds carries it. */
+  function mySaid() { return MY.said && !MY.edit && Date.now() - MY.said.at < 6000 ? '<p class="f-msg ok" role="status">' + esc(MY.said.t) + '</p>' : ''; }
   function paintMy(note) {
     var n = document.getElementById('myAcct'); if (!n) return;
-    n.innerHTML = myAcct();
-    if (note) { var d = document.createElement('p'); d.className = 'f-msg ok'; d.setAttribute('role', 'status'); d.textContent = note; n.insertBefore(d, n.firstChild); }
+    if (note) MY.said = { t: note, at: Date.now() };
+    n.innerHTML = mySaid() + myAcct();
     var f = document.getElementById('myForm'); if (!f) return;
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -4379,15 +4386,15 @@
       '</div><div class="col-side">' +
       '<section class="card me-card" id="me-week"><div class="card-h"><h2>השבוע שלי</h2></div><div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>' +
         '<p class="rv-dim">' + esc(wk.say) + '.</p><a class="link" href="#/practice">לסטריק</a></section>' +
-      '<section class="card me-card" id="me-det"><div class="card-h"><h2>הפרטים שלי</h2></div><div id="myAcct">' + myAcct() + '</div></section>' +
+      '<section class="card me-card" id="me-det"><div class="card-h"><h2>הפרטים שלי</h2></div><div id="myAcct">' + mySaid() + myAcct() + '</div></section>' +
       '<p class="me-foot">ההתקדמות בקורסים הדיגיטליים והפרטים האישיים נשמרים בחשבון שלך, ולכן הם איתך בכל מכשיר שנכנסים ממנו.</p>' +
       '</div></div></main>' + tabbar('#/me', pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-my]'); if (!b || !b.hasAttribute('type')) return;
       var w = b.getAttribute('data-my');
-      if (w === 'edit') { MY.edit = true; paintMy(); }
-      else if (w === 'cancel') { MY.edit = false; paintMy(); }
-      else if (w === 'again') { MY.st = 'load'; paintMy(); acct(true).then(function () { paintMy(); }); }
+      if (w === 'edit') { MY.edit = true; MY.said = null; paintMy(); }
+      else if (w === 'cancel') { MY.edit = false; MY.said = null; paintMy(); }
+      else if (w === 'again') { MY.st = 'load'; MY.said = null; paintMy(); acct(true).then(function () { paintMy(); }); }
       else if (w === 'out' && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
     };
     var at = location.hash;
@@ -4398,7 +4405,7 @@
      What an account sets for itself, and the ways out: how the screens look, the account, writing to the team, and what
      is kept about the learner. Opened by the gear attached to the user button. */
   var PRIVACY = [
-    'פרטי ההרשמה: שם מלא, טלפון, שיוך וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
+    'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
     'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',

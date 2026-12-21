@@ -84,7 +84,7 @@ const DONE1 = ch1.lessons.length + 2;
 
 /* ---------- what the database answers ---------- */
 const FORMS = {
-  profile: [{ key: 'unit', label: 'יחידה / שיוך', type: 'text', required: true, max: 80 }, { key: 'job', label: 'תפקיד', type: 'text', max: 80 }],
+  profile: [],     /* the registration asks for a name and a phone only (the user, 2026-12-21); EXTRA below stands for a field an admin may add */
   contact: [{ key: 'topic', label: 'נושא הפנייה', type: 'select', required: true, options: ['שאלה על קורס', 'תקלה באתר', 'חשבון והרשאות', 'רעיון לשיפור', 'אחר'] },
     { key: 'text', label: 'מה רצית לכתוב לנו?', type: 'textarea', required: true, max: 2000 }],
   course_request: [{ key: 'title', label: 'שם הקורס', type: 'text', required: true, max: 120 },
@@ -93,10 +93,14 @@ const FORMS = {
     { key: 'learners', label: 'כמה לומדים בשנה, בערך?', type: 'number', min: 1, max: 100000 },
     { key: 'goal', label: 'מה הלומדים צריכים לדעת לעשות בסוף הקורס?', type: 'textarea', required: true, max: 1500 }]
 };
-function meOf(note, { campus = {}, profile = {}, forms = FORMS, admin = false, mode = 'approval' } = {}) {
+const EXTRA = [{ key: 'city', label: 'עיר מגורים', type: 'text', required: true, max: 80 }, { key: 'about', label: 'כמה מילים עליי', type: 'text', max: 80 }];
+function meOf(note, { campus = {}, profile = {}, forms = FORMS, admin = false, mode = 'approval', extra = null } = {}) {
+  const whole = forms === FORMS;
+  if (extra) forms = { ...forms, profile: extra };
   return { email: 'dana@example.org', is_admin: admin, staff: [], enrollments: [], forms, registration_mode: mode,
-    profile: { full_name: note.n, phone: '0501234567', status: 'active', registered_at: '2026-12-01T10:00:00Z', org: { unit: 'מנהלת החלל', job: 'הדרכה' }, ...profile },
-    campus: forms === FORMS ? { owner_of: [], hidden: [], closed: [], enrolled: ['apollo'], inbox: 0, ...campus } : undefined };
+    /* org: what an account that registered before 2026-12-21 still has saved. A field that is no longer on the form is never shown. */
+    profile: { full_name: note.n, phone: '0501234567', status: 'active', registered_at: '2026-12-01T10:00:00Z', org: { org: 'גוף ישן', role: 'תפקיד ישן' }, ...profile },
+    campus: whole ? { owner_of: [], hidden: [], closed: [], enrolled: ['apollo'], inbox: 0, ...campus } : undefined };
 }
 const LEARNER = { n: 'דנה לוי', r: 1 };
 const TRAINEE = { n: 'נועה', r: 1, t: 1, c: true };
@@ -305,6 +309,13 @@ console.log('1. the navigation');
   const { page, done } = await open('/');
   const fab = page.locator('#rkFab .rk-fab-b');
   check('Riki: one circle at the corner, a real button that says it is locked', await count(page, '.rk-fab') === 1 && await fab.getAttribute('aria-disabled') === 'true' && /נעולה/.test(await fab.getAttribute('aria-label')) && await count(page, '#rkFab .rk-fab-l svg') === 1);
+  check('Riki: the circle shows her face, round and still, with the lock on it, and no mark of a message', await page.evaluate(() => {
+    const b = document.querySelector('#rkFab .rk-fab-b'), p = b.querySelector('.rk-fab-p'), r = p.getBoundingClientRect(), svg = p.querySelector('svg');
+    const still = Array.from(p.querySelectorAll('*')).every((n) => getComputedStyle(n).animationName === 'none');
+    return !!svg && !!svg.querySelector('.eye-white') && !!svg.querySelector('.mouth-line') && svg.getAttribute('aria-hidden') === 'true' && !b.querySelector(':scope > svg')
+      && Math.abs(r.width - r.height) < 1 && r.width >= 40 && getComputedStyle(p).borderRadius === '50%' && getComputedStyle(p).overflow === 'hidden' && still
+      && getComputedStyle(svg.querySelector('.star')).display === 'none';
+  }));
   check('Riki: the circle is fixed at the bottom corner, away from the side bar', await page.evaluate(() => { const b = document.querySelector('#rkFab .rk-fab-b').getBoundingClientRect(), n = document.getElementById('sideNav').getBoundingClientRect();
     return getComputedStyle(document.getElementById('rkFab')).position === 'fixed' && innerHeight - b.bottom < 60 && b.left < 80 && n.left > b.right; }));
   check('Riki: its note is closed until a press', await page.locator('#rkFabNote').isHidden());
@@ -507,27 +518,38 @@ console.log('4. the personal area');
   check('the lessons are counted out of all the courses of the learner', new RegExp('מתוך ' + LESSONS).test(await text(page, '.my-stats')));
   check('every course with its progress and a way to continue', await count(page, 'section.my-c[data-my="apollo"]') === 1 && /^#\/lesson\//.test(await page.getAttribute('section.my-c[data-my="apollo"] a.btn', 'href')));
   check('chapter after chapter, with the result of the practice exam', await count(page, '.my-l .my-ch') === C.chapters.length && /תוצאה במבחן התרגול: 85/.test(await text(page, '.my-l .my-ch.ok')) && !/ציון/.test((await text(page, '.my-l')).replace('ציון רשמי', '')));
-  check('the details of the account: name, phone, the fields of the registration form, the address', /דנה לוי[\s\S]*dana@example\.org[\s\S]*0501234567[\s\S]*יחידה \/ שיוך[\s\S]*מנהלת החלל/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
+  check('the details of the account: name, phone and the address, and no word about an affiliation (also not one saved in the past)', /דנה לוי[\s\S]*dana@example\.org[\s\S]*0501234567/.test(await text(page, '#myAcct')) && !/שיוך|גוף|תפקיד/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
   check('it says where the progress is kept: in the account, on every device', /נשמרים בחשבון שלך[\s\S]*בכל מכשיר/.test(await text(page, '.me-foot')));
   check('a learner on nobody\'s list is shown no commander', await count(page, '#myCmd') === 0);
   await shot(page, 'me');
   await page.click('#myAcct [data-my="edit"]');
-  check('"עריכת הפרטים" opens the form in place, filled', await page.inputValue('#myForm [name="full_name"]') === 'דנה לוי' && await page.inputValue('#myForm [name="phone"]') === '0501234567' && await page.inputValue('#myForm [name="unit"]') === 'מנהלת החלל');
+  check('"עריכת הפרטים" opens the form in place, filled: a full name and a phone, and no other field', await page.inputValue('#myForm [name="full_name"]') === 'דנה לוי' && await page.inputValue('#myForm [name="phone"]') === '0501234567'
+    && same(await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)), ['full_name', 'phone']), await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)));
   await page.fill('#myForm [name="full_name"]', '');
   await page.click('#myForm button[type="submit"]');
   check('a required field left empty is marked, and nothing is sent', /שדה חובה/.test(await text(page, '#myForm [data-f="full_name"] .f-err')) && (await rpcs(page, 'register')).length === 0);
   await page.fill('#myForm [name="full_name"]', 'דנה לוי כהן');
-  await page.fill('#myForm [name="unit"]', 'יחידת החלל');
   await page.click('#myForm button[type="submit"]');
   await page.waitForSelector('#myAcct .f-msg.ok');
-  check('saving sends the details to the account (campus.register), without accepting the terms again', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי כהן', p_phone: '0501234567', p_org: { unit: 'יחידת החלל', job: 'הדרכה' }, p_accept: false }), await lastRpc(page, 'register'));
-  check('and the card shows the new details', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן[\s\S]*יחידת החלל/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
+  check('saving sends the name and the phone alone (campus.register), without accepting the terms again', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי כהן', p_phone: '0501234567', p_org: {}, p_accept: false }), await lastRpc(page, 'register'));
+  check('and the card shows the new details', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
   await page.click('#myAcct [data-my="edit"]');
   await page.click('#myForm [data-my="cancel"]');
   check('"ביטול" closes the form and sends nothing more', await count(page, '#myForm') === 0 && (await rpcs(page, 'register')).length === 1);
   await page.click('#myAcct [data-my="out"]');
   check('"יציאה מהחשבון" signs out', await page.evaluate(() => window.__out) === 1);
   await done('personal area');
+}
+{
+  /* the form is still a setting: a field an admin adds is shown and edited with the rest, and an answer to a field that is gone is not */
+  const { page, done } = await open('/me', { me: meOf(LEARNER, { extra: EXTRA, profile: { org: { city: 'חיפה', about: 'לומדת בערבים', org: 'גוף ישן' } } }) });
+  check('a field added to the registration form is shown in the details, and an old answer to a field that is gone is not', /עיר מגורים[\s\S]*חיפה/.test(await text(page, '#myAcct')) && !/גוף ישן/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
+  await page.click('#myAcct [data-my="edit"]');
+  await page.fill('#myForm [name="city"]', 'עכו');
+  await page.click('#myForm button[type="submit"]');
+  await page.waitForSelector('#myAcct .f-msg.ok');
+  check('and it is saved with the name and the phone, without the old answer', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי', p_phone: '0501234567', p_org: { city: 'עכו', about: 'לומדת בערבים' }, p_accept: false }), await lastRpc(page, 'register'));
+  await done('personal area, a form with added fields');
 }
 {
   const { page, done } = await open('/me', { store: {} });

@@ -83,12 +83,12 @@ try {
   console.log('0. seeding (made-up people)');
   const S = {};
   S.admin = await session('yahli@example.com', 'יהלי גולן');
-  await rpc(S.admin, 'register', { p_full_name: 'יהלי גולן', p_phone: '0500000001', p_org: { org: 'מנהלת החלל' }, p_accept: true });
+  await rpc(S.admin, 'register', { p_full_name: 'יהלי גולן', p_phone: '0500000001', p_org: {}, p_accept: true });
   const home = await rpc(S.admin, 'staff_home'), cohort = home.cohorts[0].id, cohortName = home.cohorts[0].name;
   for (const [k, email, name, role] of [['lead', 'lead@example.com', 'יעל שחר', 'lead'], ['cmdA', 'cmd.a@example.com', 'רון אברהם', 'commander'], ['cmdB', 'cmd.b@example.com', 'שירה דהן', 'commander']]) {
     await rpc(S.admin, 'admin_set_staff', { p_cohort: cohort, p_email: email, p_role: role });
     S[k] = await session(email, name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000000' + (10 + Object.keys(S).length), p_org: { org: 'מנהלת החלל' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000000' + (10 + Object.keys(S).length), p_org: {}, p_accept: true });
   }
   /* the day number of the server's today (Israel time), not of UTC: between 00:00 and 02:00 in Israel the two differ */
   const today = home.today, dayN = Math.round(Date.parse(String(today).slice(0, 10) + 'T00:00:00Z') / 86400000);
@@ -109,7 +109,7 @@ try {
   for (const p of people) {
     const [k, name, cmd] = p;
     S[k] = await session(k + '@example.com', name);
-    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.indexOf(p)), p_org: { org: 'חיל האוויר' }, p_accept: true });
+    await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.indexOf(p)), p_org: {}, p_accept: true });
     await rpc(S[k], 'request_enrollment', { p_cohort: cohort, p_answers: { team: 'אלפא', rank: 'סמל', age: 20 }, p_location_consent: false });
     const req = (await rpc(S.admin, 'staff_requests', { p_cohort: cohort })).find((r) => r.name === name);
     await rpc(S.admin, 'staff_decide', { p_enrollment: req.enrollment_id, p_approve: true, p_commander: cmd ? S[cmd].user.id : null });
@@ -117,10 +117,10 @@ try {
   }
   /* a learner without a cohort (studies at home), one who registered and never studied, and one who only signed in */
   S.adi = await session('adi@example.com', 'עדי נחום');
-  await rpc(S.adi, 'register', { p_full_name: 'עדי נחום', p_phone: '0500000031', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  await rpc(S.adi, 'register', { p_full_name: 'עדי נחום', p_phone: '0500000031', p_org: {}, p_accept: true });
   await putState(S.adi, stateOf(['adi', '', null, 0.95, 0.9, { 0: 1200 }, 0]));
   S.ben = await session('ben@example.com', 'בן חורי');
-  await rpc(S.ben, 'register', { p_full_name: 'בן חורי', p_phone: '0500000032', p_org: { org: 'חיל האוויר' }, p_accept: true });
+  await rpc(S.ben, 'register', { p_full_name: 'בן חורי', p_phone: '0500000032', p_org: {}, p_accept: true });
   S.guest = await session('guest@example.com', 'אורח');
   await rpc(S.yoav, 'log_client_error', { p_message: 'e2e: made-up fault from the seed', p_source: 'page', p_page: '/apollo/' });
 
