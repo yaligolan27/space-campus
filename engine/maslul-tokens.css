@@ -27,3 +27,18 @@
   --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;
   --m-glow:none;--m-stars:none;
 }
+
+/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+   everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
+   around when the logo is pointed at or reached with the keyboard. */
+:root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
+:root[data-theme="light"]{--lg-a:#14162B}
+.logo{display:block;flex:none;overflow:visible}
+.logo-word{height:46px;aspect-ratio:3.416}
+.logo-mark{width:36px;height:36px}
+.logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
+@media (prefers-reduced-motion:no-preference){
+  a:is(:hover,:focus-visible)>.logo .logo-t1{transform:rotate(360deg);transition:transform 1.5s cubic-bezier(.45,.05,.2,1)}
+  a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
+  a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
+}

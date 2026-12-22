@@ -13,10 +13,11 @@
   try { t = localStorage.getItem('campus:theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   r.setAttribute('data-theme', t);
-  try {                                                                      /* the colours and the font picked in the settings (campus:look; app.js, "the look") */
+  try {                                                                      /* the colours, the font and the sky picked in the settings (campus:look; app.js, "the look") */
     var k = JSON.parse(localStorage.getItem('campus:look') || 'null') || {}, ok = /^[a-z]{2,12}$/;
     if (ok.test(k.c) && k.c !== 'campus') r.setAttribute('data-look', k.c);
     if (ok.test(k.f) && k.f !== 'rubik') r.setAttribute('data-font', k.f);
+    if (ok.test(k.b) && k.b !== 'none') r.setAttribute('data-sky', k.b);
   } catch (e) {}
   if (/iPhone|iPod/.test(navigator.userAgent)) r.classList.add('iphone');   /* the tab bar of an iPhone looks and moves as the system's own (app.css, "the tab bar of an iPhone") */
 })();
@@ -24,12 +25,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>קמפוס חלל</title>
 <meta name="theme-color" content="#0A0F26">
-<!-- The icon a phone puts on the home screen when the site is saved there as an app (campus/assets/img/campus-icon.svg is the drawing) -->
+<!-- The icon a phone puts on the home screen when the site is saved there as an app (campus/assets/img/campus-logo.svg is the drawing) -->
 <meta name="apple-mobile-web-app-title" content="קמפוס חלל">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/campus-icon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../assets/img/campus-icon-512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/campus-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/campus-logo-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-logo-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/img/campus-logo-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/campus-logo-180.png">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="maslul-tokens.css">
 <link rel="stylesheet" href="looks.css"><!-- the colour sets a learner can pick, written by tools/build_looks.py -->
@@ -38,6 +39,10 @@
 <link rel="stylesheet" href="fx.css">
 </head>
 <body>
+<!-- the logo: the word (the samekh is three orbits), and its sign alone beside another name. Drawn in engine/logo-word.svg and engine/logo-mark.svg -->
+<template id="lgWord">{{LOGO_WORD}}</template><template id="lgMark">{{LOGO_MARK}}</template>
+<!-- the drawing of the "continue" card in the colours of the look (engine/art-orbits.svg; app.js, heroArt) -->
+<template id="artOrbits">{{ART_ORBITS}}</template>
 <div id="app" aria-busy="true"></div>
 <script src="app.js"></script>
 <script src="fx.js"></script>

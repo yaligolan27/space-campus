@@ -5,6 +5,7 @@
 #   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, עמוד הנחיתה, המתג בין העיצובים,
 #                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות, לוח הבקרה ותוצרי הפרקים.
 #   scripts/site-check.sh             שניהם.
+#   scripts/site-check.sh browser <חלק>  חלק אחד מבדיקות הדפדפן. ב-PR כל חלק רץ על מחשב אחר, וכולם במקביל. החלקים: PARTS למטה.
 #
 # מה צריך בשביל browser (הכול מקומי, שום דבר לא נוגע בענן):
 #   - Playwright עם Chromium (בבדיקה האוטומטית: npm install --no-save playwright ואז npx playwright install chromium)
@@ -20,6 +21,11 @@ cd "$(dirname "$0")/.."
 
 MODE="${1:-all}"
 case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh [fast|browser|all]" >&2; exit 2 ;; esac
+# חלקי הדפדפן, בערך שווים באורך. אותה רשימה בדיוק כתובת ב-matrix של site-check.yml (fast בודק ששום חלק לא נשכח שם).
+PARTS="chapters pages maslul crawl-learners crawl-course crawl-staff db"
+PART="${2:-}"
+CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"; CRAWL_STAFF="commander,admin"   # סוגי החשבונות של tools/e2e_crawl.mjs
+[ -z "$PART" ] || { [ "$MODE" = browser ] && case " $PARTS " in *" $PART "*) ;; *) false ;; esac; } || { echo "אין חלק כזה: $PART. החלקים: $PARTS" >&2; exit 2; }
 step() { printf '\n== %s ==\n' "$*"; }
 started=$SECONDS
 
@@ -29,6 +35,15 @@ fast() {
   for f in campus/*.js engine/*.js admin/*.js maslul/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
   for f in scripts/*.sh tools/*.sh; do bash -n "$f"; done
   python3 -m py_compile tools/*.py
+  echo "תקין"
+
+  step "הבדיקה המחולקת: כל חלק של הדפדפן רץ ב-PR, וכל סוג חשבון נמצא באחד החלקים"
+  local want="part: [${PARTS// /, }]"
+  grep -qF "$want" .github/workflows/site-check.yml || { echo "ב-site-check.yml צריך להיות: $want" >&2; exit 1; }
+  node -e '
+    const fs = require("fs"), roles = fs.readFileSync("tools/e2e_crawl.mjs", "utf8").match(/const ROLES = \{([\s\S]*?)\n\};/)[1].match(/^  \w+(?=:)/gm).map((x) => x.trim()).sort().join();
+    const mine = process.argv.slice(1).join().split(",").sort().join();
+    if (roles !== mine) { console.error("סוגי החשבונות ב-tools/e2e_crawl.mjs: " + roles + "\nובחלקים כאן: " + mine); process.exit(1); }' "$CRAWL_LEARNERS" "$CRAWL_COURSE" "$CRAWL_STAFF"
   echo "תקין"
 
   step "בניית האתר מהמקורות"
@@ -75,11 +90,7 @@ fresh_db() {   # a brand-new local database with every migration and one made-up
   psql "$E2E_DB" -q -v ON_ERROR_STOP=1 -c "insert into campus.invites (email, role) values ('yahli@example.com','admin')"
 }
 
-browser() {
-  [ -d dist ] || { echo "אין dist/. להריץ קודם scripts/site-check.sh fast" >&2; exit 2; }
-  (cd tools && node -e "require('playwright')") 2>/dev/null || { echo "Playwright לא מותקן (npm install --no-save playwright && npx playwright install chromium)" >&2; exit 2; }
-  logs="$(mktemp -d)"
-
+part_chapters() {
   step "בדיקת עשן לכל פרק: כל סימולציה, כל שאלה, כל מבחן נושא"
   # every chapter of every course (<course>/<slug>); SITE_CHECK_CHAPTERS may name slugs of Apollo alone
   local chapters="${SITE_CHECK_CHAPTERS:-$(cd courses && for d in */chapters/*/; do [ -f "$d/chapter.json" ] && echo "${d%/}"; done | sed 's#/chapters/#/#')}"
@@ -91,6 +102,28 @@ browser() {
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
 
+  step "צלילים ואפקטים: מתג ההשתקה, תשובה נכונה ושגויה, סיום נושא, חזרה יומית, מבחן, הפחתת תנועה, כל רוחב"
+  node tools/e2e_fx.mjs > "$logs/fx.log" 2>&1 || { cat "$logs/fx.log"; exit 1; }
+  tail -1 "$logs/fx.log"
+
+  step "קמפוס של קורסים רבים: קורס שני לדוגמה נבנה בכלים של קורס חדש, ומופיע לצד אפולו עם מפה, פרקים ותרגול יומי משותף"
+  node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
+  tail -1 "$logs/courses.log"
+
+  step "מעטפת הקמפוס: הקורסים שלי, סטריק, האזור האישי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
+  node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
+  tail -1 "$logs/campus.log"
+
+  step "ההתקדמות בקורסים הדיגיטליים והחשבון: שני מכשירים של לומד אחד, חשבון אחר באותו דפדפן, התקציר שמפקד רואה"
+  node tools/e2e_record.mjs > "$logs/record.log" 2>&1 || { cat "$logs/record.log"; exit 1; }
+  tail -1 "$logs/record.log"
+
+  step "גרסה חדשה של האתר: לשונית פתוחה נטענת מחדש במעבר המסך הבא, אף פעם לא באמצע שיעור"
+  node tools/e2e_fresh.mjs > "$logs/fresh.log" 2>&1 || { cat "$logs/fresh.log"; exit 1; }
+  tail -1 "$logs/fresh.log"
+}
+
+part_pages() {
   step "שער הכניסה: מבקר לא רואה חומרי לימוד, ומי שנרשם מגיע לעמוד שביקש"
   node tools/e2e_gate.mjs --shots "$logs/gate" | tail -1
 
@@ -110,35 +143,26 @@ browser() {
   step "אתר אחד: הכתובת הראשית בעיצוב החדש, הגרסה הקודמת בכתובת משלה, בלי מתג ובלי מעבר ביניהן"
   node tools/e2e_one_site.mjs --shots "$logs/ui" > "$logs/ui.log" 2>&1 || { cat "$logs/ui.log"; exit 1; }
   tail -1 "$logs/ui.log"
+}
 
+part_maslul() {
   step "הקמפוס החדש (המסלול): קורסים דיגיטליים בלבד, שיעור צעד אחר צעד, מבחן תרגול, חזרה יומית אחת לקמפוס"
   node tools/e2e_maslul.mjs --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
   tail -1 "$logs/maslul.log"
+}
 
-  step "צלילים ואפקטים: מתג ההשתקה, תשובה נכונה ושגויה, סיום נושא, חזרה יומית, מבחן, הפחתת תנועה, כל רוחב"
-  node tools/e2e_fx.mjs > "$logs/fx.log" 2>&1 || { cat "$logs/fx.log"; exit 1; }
-  tail -1 "$logs/fx.log"
-
-  step "קמפוס של קורסים רבים: קורס שני לדוגמה נבנה בכלים של קורס חדש, ומופיע לצד אפולו עם מפה, פרקים ותרגול יומי משותף"
-  node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
-  tail -1 "$logs/courses.log"
-
-  step "מעטפת הקמפוס: הקורסים שלי, סטריק, האזור האישי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
-  node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
-  tail -1 "$logs/campus.log"
-
-  step "ההתקדמות בקורסים הדיגיטליים והחשבון: שני מכשירים של לומד אחד, חשבון אחר באותו דפדפן, התקציר שמפקד רואה"
-  node tools/e2e_record.mjs > "$logs/record.log" 2>&1 || { cat "$logs/record.log"; exit 1; }
-  tail -1 "$logs/record.log"
-
-  step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
-  node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
+# $1: סוגי החשבונות
+crawl() {
+  step "כל האתר כמו משתמש ($1): כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
+  node tools/e2e_crawl.mjs --quick --roles "$1" --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
   tail -1 "$logs/crawl.log"
+}
 
-  step "גרסה חדשה של האתר: לשונית פתוחה נטענת מחדש במעבר המסך הבא, אף פעם לא באמצע שיעור"
-  node tools/e2e_fresh.mjs > "$logs/fresh.log" 2>&1 || { cat "$logs/fresh.log"; exit 1; }
-  tail -1 "$logs/fresh.log"
+part_crawl_learners() { crawl "$CRAWL_LEARNERS"; }
+part_crawl_course() { crawl "$CRAWL_COURSE"; }
+part_crawl_staff() { crawl "$CRAWL_STAFF"; }
 
+part_db() {
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
 
   E2E_PG="${E2E_PG:-postgresql://postgres:postgres@127.0.0.1:5432/postgres}"
@@ -179,6 +203,14 @@ browser() {
   node tools/e2e_grading.mjs --db "$E2E_DB" --shots "$logs/grading" > "$logs/grading.log" 2>&1 || { cat "$logs/grading.log"; exit 1; }
   tail -1 "$logs/grading.log"
   bash tools/build_web.sh > /dev/null
+}
+
+browser() {
+  [ -d dist ] || { echo "אין dist/. להריץ קודם scripts/site-check.sh fast" >&2; exit 2; }
+  (cd tools && node -e "require('playwright')") 2>/dev/null || { echo "Playwright לא מותקן (npm install --no-save playwright && npx playwright install chromium)" >&2; exit 2; }
+  logs="$(mktemp -d)"
+
+  local part; for part in ${PART:-$PARTS}; do "part_${part//-/_}"; done
 }
 
 [ "$MODE" = "browser" ] || fast

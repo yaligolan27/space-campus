@@ -40,9 +40,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .lwrap{width:100%;max-width:1200px;margin:0 auto;padding:0 34px;padding-inline:max(34px,env(safe-area-inset-left)) max(34px,env(safe-area-inset-right))}
 .lbar{display:flex;align-items:center;gap:12px;min-height:76px;padding:8px 0}
 .cbrand{display:flex;align-items:center;gap:12px}
-.cbrand b{font-size:21px;font-weight:800;white-space:nowrap}
-.logos{display:flex;align-items:center;gap:8px}
-.logos img{width:34px;height:34px;object-fit:contain}
 .pills{display:flex;gap:4px;margin-inline-start:14px}
 .pill{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:12px;font-weight:500;font-size:15.5px;color:var(--m-ink2)}
 @media (hover:hover){.pill:hover{background:var(--m-pris);color:var(--m-prii)}}
@@ -104,7 +101,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .ticks .ic{width:18px;height:18px;margin-top:2px;color:var(--m-oki);stroke-width:3}
 .courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px;margin-top:24px}
 .cc{display:flex;flex-direction:column;background:var(--m-sf);border:1px solid var(--m-line);border-radius:22px;overflow:hidden}
-.cc-art{width:100%;height:128px}
+.cc-art{display:block;width:100%;height:128px;object-fit:cover;background:#05070F}
 .cc-b{padding:14px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
 .cc-b b{font-size:17.5px;font-weight:700;line-height:1.3}
 .cc-b small{font-size:14px;color:var(--m-mut);line-height:1.45}
@@ -124,9 +121,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .lwrap{padding:0 18px;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
   .lbar{min-height:60px;gap:8px}
   .cbrand{gap:8px}
-  .cbrand b{font-size:19px}
-  .logos{gap:5px}
-  .logos img{width:28px;height:28px}
+  .cbrand .logo-word{height:38px}
   .lhero{padding:10px 0 34px;gap:24px}
   .lhero h1{font-size:36px}
   .lhero-t>p{font-size:16.5px}
@@ -162,5 +157,5 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .signup .btn{width:100%}
   .lfoot{padding-top:24px;margin-top:28px}
 }
-@media (max-width:359px){.cbrand b{font-size:17px}}
+@media (max-width:359px){.cbrand .logo-word{height:32px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.iconbtn{transition:none}}

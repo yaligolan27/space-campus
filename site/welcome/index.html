@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#0A0F26">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="קמפוס חלל">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-icon-192.png">
-<link rel="apple-touch-icon" href="../assets/img/campus-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-logo-192.png">
+<link rel="apple-touch-icon" href="../assets/img/campus-logo-180.png">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>
 /* day or night before the first paint: the choice kept by the site (campus:theme), otherwise the device's own setting */
@@ -51,6 +51,21 @@
   --m-ok:#0F9153;--m-okd:#0A6B3D;--m-oks:#DBF5E7;--m-oki:#0A6B3D;
   --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;
   --m-glow:none;--m-stars:none;
+}
+
+/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+   everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
+   around when the logo is pointed at or reached with the keyboard. */
+:root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
+:root[data-theme="light"]{--lg-a:#14162B}
+.logo{display:block;flex:none;overflow:visible}
+.logo-word{height:46px;aspect-ratio:3.416}
+.logo-mark{width:36px;height:36px}
+.logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
+@media (prefers-reduced-motion:no-preference){
+  a:is(:hover,:focus-visible)>.logo .logo-t1{transform:rotate(360deg);transition:transform 1.5s cubic-bezier(.45,.05,.2,1)}
+  a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
+  a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
 
 /* The landing page of Space Campus (/welcome/): what the campus is, why it is needed, and the way in.
@@ -95,9 +110,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .lwrap{width:100%;max-width:1200px;margin:0 auto;padding:0 34px;padding-inline:max(34px,env(safe-area-inset-left)) max(34px,env(safe-area-inset-right))}
 .lbar{display:flex;align-items:center;gap:12px;min-height:76px;padding:8px 0}
 .cbrand{display:flex;align-items:center;gap:12px}
-.cbrand b{font-size:21px;font-weight:800;white-space:nowrap}
-.logos{display:flex;align-items:center;gap:8px}
-.logos img{width:34px;height:34px;object-fit:contain}
 .pills{display:flex;gap:4px;margin-inline-start:14px}
 .pill{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:12px;font-weight:500;font-size:15.5px;color:var(--m-ink2)}
 @media (hover:hover){.pill:hover{background:var(--m-pris);color:var(--m-prii)}}
@@ -159,7 +171,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .ticks .ic{width:18px;height:18px;margin-top:2px;color:var(--m-oki);stroke-width:3}
 .courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px;margin-top:24px}
 .cc{display:flex;flex-direction:column;background:var(--m-sf);border:1px solid var(--m-line);border-radius:22px;overflow:hidden}
-.cc-art{width:100%;height:128px}
+.cc-art{display:block;width:100%;height:128px;object-fit:cover;background:#05070F}
 .cc-b{padding:14px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
 .cc-b b{font-size:17.5px;font-weight:700;line-height:1.3}
 .cc-b small{font-size:14px;color:var(--m-mut);line-height:1.45}
@@ -179,9 +191,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .lwrap{padding:0 18px;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
   .lbar{min-height:60px;gap:8px}
   .cbrand{gap:8px}
-  .cbrand b{font-size:19px}
-  .logos{gap:5px}
-  .logos img{width:28px;height:28px}
+  .cbrand .logo-word{height:38px}
   .lhero{padding:10px 0 34px;gap:24px}
   .lhero h1{font-size:36px}
   .lhero-t>p{font-size:16.5px}
@@ -217,7 +227,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .signup .btn{width:100%}
   .lfoot{padding-top:24px;margin-top:28px}
 }
-@media (max-width:359px){.cbrand b{font-size:17px}}
+@media (max-width:359px){.cbrand .logo-word{height:32px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.iconbtn{transition:none}}
 
 </style>
@@ -226,7 +236,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <a class="skip" href="#main">דילוג לתוכן</a>
 <div class="lwrap">
 <header class="lbar">
-<a class="cbrand" href="#main" aria-label="קמפוס חלל"><span class="logos"><img src="../assets/img/campus-icon-192.png" alt="" width="34" height="34"></span><b>קמפוס חלל</b></a>
+<a class="cbrand" href="#main"><svg class="logo logo-word" viewBox="0 -77.25 345.9 101.25" role="img" aria-label="קמפוס"><g transform="translate(-6 -82.25)"><g class="logo-t1"><path d="M81.62,27.86A38.6 38.6 0 1 1 73.76,19.58" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="73.76" cy="19.58" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t2"><path d="M70.01,74.71A31.8 31.8 0 1 1 77.54,65.9" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="77.54" cy="65.9" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t3"><path d="M25.08,51.96A25 25 0 1 1 28.35,62.5" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="28.35" cy="62.5" r="6.2" fill="var(--lg-b)"/></g></g><path transform="translate(95.5 0)" d="M213.3 0L230.8 -48.2L187.2 -48.2L187.2 -61.2L245.8 -61.2L245.8 -48.2L228.6 0ZM187.2 21.6L187.2 -33.5L201.6 -33.5L201.6 21.6ZM144.2 1.1Q141.7 1.1 139.3 0.6Q136.9 0.1 134.8 -0.6L134.8 -12.9Q136.8 -12.2 139 -11.75Q141.2 -11.3 143.7 -11.3Q148.9 -11.3 152.65 -13.4Q156.4 -15.5 158.45 -19.9Q160.5 -24.3 160.5 -31.2Q160.5 -38.4 158.15 -42.45Q155.8 -46.5 152.1 -48.2Q148.4 -49.9 144.5 -49.9Q139.6 -49.9 135.9 -47.8Q132.2 -45.7 129.55 -41Q126.9 -36.3 125.1 -28.5L118.5 0L103.6 0L111.4 -35.4L103.1 -61.2L117.5 -61.2L121.7 -48.1L122.5 -48.1Q124.6 -52.6 127.55 -55.9Q130.5 -59.2 134.95 -61Q139.4 -62.8 146 -62.8Q151.5 -62.8 156.65 -60.9Q161.8 -59 165.9 -55.1Q170 -51.2 172.45 -45.25Q174.9 -39.3 174.9 -31.2Q174.9 -22.4 171.25 -15.05Q167.6 -7.7 160.75 -3.3Q153.9 1.1 144.2 1.1ZM41.3 0L41.3 -13L60.7 -13Q67.5 -13 71.65 -15.4Q75.8 -17.8 77.75 -22.1Q79.7 -26.4 79.7 -32Q79.7 -37.8 77.4 -41.85Q75.1 -45.9 71.2 -48Q67.3 -50.1 62.4 -50.1Q59 -50.1 56.55 -49.45Q54.1 -48.8 52.6 -47.7Q51.1 -46.6 50.4 -45.1Q49.7 -43.6 49.7 -41.8Q49.7 -38.5 51.9 -36.55Q54.1 -34.6 58.5 -34.6L61.4 -34.6L61.4 -22.9L58.1 -22.9Q50.4 -22.9 45.45 -25.4Q40.5 -27.9 38.15 -32.15Q35.8 -36.4 35.8 -41.8Q35.8 -46.8 37.85 -50.75Q39.9 -54.7 43.5 -57.4Q47.1 -60.1 51.95 -61.55Q56.8 -63 62.4 -63Q71.5 -63 78.55 -59Q85.6 -55 89.65 -48.05Q93.7 -41.1 93.7 -32Q93.7 -23 89.95 -15.75Q86.2 -8.5 78.85 -4.25Q71.5 0 60.7 0ZM8 0L8 -61.2L22.4 -61.2L22.4 0Z" fill="var(--lg-a)"/></svg></a>
 <nav class="pills only-d" aria-label="בעמוד הזה"><a class="pill" href="#why">למה צריך את זה</a><a class="pill" href="#kinds">הקורסים</a><a class="pill" href="#courses">מה לומדים</a></nav>
 <span class="grow"></span>
 <button class="iconbtn" id="l-theme" type="button" aria-label="מעבר למצב בהיר"><svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
@@ -319,11 +329,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <h2>מה אפשר ללמוד עכשיו</h2>
 <div class="courses">
 <div class="cc">
-<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#16307F"></rect><circle cx="201.7" cy="4.9" r="0.6" fill="#FFFFFF" opacity="0.39"></circle><circle cx="213.6" cy="61.6" r="0.6" fill="#FFFFFF" opacity="0.44"></circle><circle cx="73.7" cy="70.7" r="0.6" fill="#FFFFFF" opacity="0.40"></circle><circle cx="199.9" cy="61.0" r="0.9" fill="#FFFFFF" opacity="0.83"></circle><circle cx="90.6" cy="88.4" r="0.6" fill="#FFFFFF" opacity="0.72"></circle><circle cx="147.4" cy="106.5" r="0.9" fill="#FFFFFF" opacity="0.36"></circle><circle cx="245.7" cy="39.7" r="1.3" fill="#FFE9B0" opacity="0.77"></circle><circle cx="117.8" cy="91.5" r="0.6" fill="#FFFFFF" opacity="0.55"></circle><circle cx="202.4" cy="0.2" r="0.6" fill="#FFFFFF" opacity="0.61"></circle><circle cx="241.7" cy="77.2" r="0.9" fill="#FFFFFF" opacity="0.78"></circle><circle cx="163.6" cy="74.5" r="0.6" fill="#FFFFFF" opacity="0.55"></circle><circle cx="148.7" cy="107.3" r="0.6" fill="#FFFFFF" opacity="0.61"></circle><circle cx="139.1" cy="73.1" r="0.9" fill="#FFFFFF" opacity="0.82"></circle><circle cx="186.1" cy="47.7" r="0.9" fill="#FFFFFF" opacity="0.73"></circle><circle cx="130.6" cy="125.3" r="1.3" fill="#BFD4FF" opacity="0.74"></circle><circle cx="189.6" cy="121.9" r="0.9" fill="#FFFFFF" opacity="0.38"></circle><circle cx="18.5" cy="68.8" r="1.3" fill="#BFD4FF" opacity="0.54"></circle><circle cx="151.3" cy="37.1" r="0.6" fill="#FFFFFF" opacity="0.65"></circle><circle cx="161.8" cy="50.1" r="0.9" fill="#FFFFFF" opacity="0.45"></circle><circle cx="266.7" cy="82.3" r="0.9" fill="#FFFFFF" opacity="0.77"></circle><circle cx="17.1" cy="52.8" r="0.6" fill="#FFFFFF" opacity="0.73"></circle><circle cx="216.7" cy="79.5" r="1.3" fill="#FFE9B0" opacity="0.89"></circle><circle cx="140" cy="190" r="110" fill="#3F78F5"></circle><path d="M70 120c18-16 44-18 60-8 12 8 4 20-10 22-20 4-30 14-48 8-10-4-12-14-2-22zM170 112c12-6 28-2 34 8 4 10-8 18-20 16-12-2-22-16-14-24z" fill="#8EEBC0" opacity=".9"></path><circle cx="140" cy="190" r="110" fill="none" stroke="#BFD4FF" stroke-width="3" opacity=".7"></circle><ellipse cx="140" cy="84" rx="124" ry="34" fill="none" stroke="#FFD978" stroke-width="2" stroke-dasharray="4 6" transform="rotate(-10 140 84)"></ellipse><g transform="translate(218 44) rotate(-30)"><rect x="-22" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"></rect><rect x="8" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"></rect><rect x="-7" y="-8" width="14" height="16" rx="3.5" fill="#FFB81C" stroke="#FFFFFF" stroke-width="1.8"></rect></g></svg>
+<img class="cc-art" src="../assets/covers/levant.webp" alt="" width="900" height="412" loading="lazy" decoding="async">
 <span class="cc-b"><b>אפולו: התהליך המבצעי</b><small>איך לוויין נשאר במסלול, מה הוא רואה ומודד משם, ואיך המידע מגיע לקרקע. 13 פרקים, כקורס דיגיטלי ללמידה עצמית.</small></span>
 </div>
 <div class="cc">
-<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#2B1F6B"></rect><circle cx="193.1" cy="98.9" r="0.6" fill="#FFFFFF" opacity="0.69"></circle><circle cx="23.8" cy="75.8" r="0.9" fill="#FFFFFF" opacity="0.60"></circle><circle cx="253.6" cy="29.4" r="0.9" fill="#FFFFFF" opacity="0.76"></circle><circle cx="185.0" cy="1.8" r="0.6" fill="#FFFFFF" opacity="0.52"></circle><circle cx="251.0" cy="36.9" r="0.9" fill="#FFFFFF" opacity="0.75"></circle><circle cx="71.0" cy="2.4" r="0.9" fill="#FFFFFF" opacity="0.46"></circle><circle cx="76.3" cy="15.8" r="0.6" fill="#FFFFFF" opacity="0.90"></circle><circle cx="68.7" cy="10.4" r="0.9" fill="#BFD4FF" opacity="0.52"></circle><circle cx="114.1" cy="126.2" r="0.6" fill="#FFFFFF" opacity="0.56"></circle><circle cx="60.8" cy="111.3" r="0.9" fill="#FFFFFF" opacity="0.83"></circle><circle cx="143.2" cy="103.0" r="0.9" fill="#FFFFFF" opacity="0.43"></circle><circle cx="178.1" cy="73.9" r="0.6" fill="#FFFFFF" opacity="0.78"></circle><circle cx="170.6" cy="1.0" r="1.3" fill="#FFE9B0" opacity="0.54"></circle><circle cx="98.0" cy="111.9" r="0.6" fill="#FFFFFF" opacity="0.45"></circle><circle cx="233.4" cy="35.7" r="1.3" fill="#FFE9B0" opacity="0.36"></circle><circle cx="98.3" cy="97.1" r="0.6" fill="#FFFFFF" opacity="0.71"></circle><circle cx="21.5" cy="10.2" r="0.9" fill="#FFFFFF" opacity="0.64"></circle><circle cx="71.0" cy="119.0" r="0.6" fill="#FFFFFF" opacity="0.75"></circle><circle cx="20" cy="20" r="54" fill="#FFB81C"></circle><circle cx="20" cy="20" r="70" fill="none" stroke="#FFD978" stroke-width="2" opacity=".6"></circle><path d="M84 20h40M78 52l34 18M52 78l18 34" stroke="#FFD978" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"></path><circle cx="212" cy="80" r="22" fill="#5E8BFF"></circle><path d="M196 34c40 10 62 50 30 92M178 46c-22 22-22 56 8 80" fill="none" stroke="#C6BAFF" stroke-width="2.2"></path><path d="M186 26c58 8 92 60 50 108" fill="none" stroke="#C6BAFF" stroke-width="1.6" opacity=".6"></path></svg>
+<img class="cc-art" src="../assets/covers/dish.webp" alt="" width="900" height="412" loading="lazy" decoding="async">
 <span class="cc-b"><b>מערכת אפולו: הקורס הפרונטלי</b><small>לחניכי הקורס שמתקיים בכיתה ולסגל: לוח הזמנים, נוכחות, חומרי הקורס המלאים ותרגול יומי.</small></span>
 </div>
 <div class="cc soon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>קורסים נוספים בדרך</span></div>
@@ -337,7 +347,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 </main>
 
 <footer class="lfoot">
-<span class="logos"><img src="../assets/img/campus-icon-192.png" alt="" width="34" height="34"></span>
+<svg class="logo logo-mark" viewBox="5 5 90 90" aria-hidden="true"><g class="logo-t1"><path d="M81.62,27.86A38.6 38.6 0 1 1 73.76,19.58" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="73.76" cy="19.58" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t2"><path d="M70.01,74.71A31.8 31.8 0 1 1 77.54,65.9" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="77.54" cy="65.9" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t3"><path d="M25.08,51.96A25 25 0 1 1 28.35,62.5" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="28.35" cy="62.5" r="6.2" fill="var(--lg-b)"/></g></svg>
 <span class="grow">קמפוס חלל. כל התוכן באתר בלתי מסווג.</span>
 </footer>
 </div>
