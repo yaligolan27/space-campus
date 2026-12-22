@@ -184,7 +184,7 @@
   var PEEK = null;
   function minText(m) { m = Math.max(1, Math.round(m)); return m === 1 ? 'דקה' : m + ' דקות'; }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
-  var LOGO = document.getElementById('lgWord').innerHTML, MARK = document.getElementById('lgMark').innerHTML;   /* the logo is drawn once, in engine/logo-word.svg and engine/logo-mark.svg */
+  var LOGO = document.getElementById('lgWord').innerHTML, MARK = document.getElementById('lgMark').innerHTML, EMBLEMS = document.getElementById('emblems').innerHTML;   /* the logo is drawn once, in engine/logo-word.svg and engine/logo-mark.svg */
   var LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
   /* ---------- who: the account note of the campus (campus-auth.js), never a permission ---------- */
@@ -634,18 +634,17 @@
   }
 
   /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
-     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font, p: picture of the "continue"
-     card}, so campus-sync.js carries it to the account and the look is the same on every device; day or night stays with the
+     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font},
+     so campus-sync.js carries it to the account and the look is the same on every device; day or night stays with the
      device (campus:theme). The colours are looks.css (engine/looks.json) under data-look, the sky is a picture there under
      data-sky, the font is --m-font under data-font (app.css): a look never changes a screen, a size or a word, and the logo
-     is one for everybody. A world is colours, a sky and a picture that go together, with their day or night, in one press.
+     is one for everybody. A world is colours and a sky that go together, with their day or night, in one press. The pictures
+     of the courses are not a part of it: each course has its own (coverArt).
      index.html sets all of it before the first paint. How to add any of these: docs/looks.md. */
   var LOOK_KEY = 'campus:look';
   var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the next two */
   var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
   var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
-  var PICS = [{ id: 'earth', n: 'כדור הארץ' }, { id: 'moon', n: 'הירח' }, { id: 'station', n: 'תחנת החלל' },
-    { id: 'saturn', n: 'שבתאי' }, { id: 'jupiter', n: 'צדק' }, { id: 'mars', n: 'מאדים' }, { id: 'orbits', n: 'מסלולים' }];
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
   function lookRaw() { try { return localStorage.getItem(LOOK_KEY) || ''; } catch (e) { return ''; } }
   function lookNow() {
@@ -653,14 +652,14 @@
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
     function known(list, id) { return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
-    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), p: known(PICS, o.p) };
+    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f) };
   }
   function lookShow() {
     var k = lookNow(); LOOK_SEEN = lookRaw();
     [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
     barColor(); lookMark(k);
   }
-  function worldOn(k, w) { return k.c === w.c && k.b === w.b && k.p === w.p; }
+  function worldOn(k, w) { return k.c === w.c && k.b === w.b; }
   function lookMark(k) {                                                     /* the samples of what is picked are marked */
     [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
       var v = b.getAttribute('data-pick').split(':');
@@ -675,7 +674,7 @@
   /* a pick is marked at once and shows spreading from the finger; the screen itself is not drawn again */
   function lookPick(what, id, x, y) {
     var k = lookNow(), w = what === 'w' && WORLDS.filter(function (o) { return o.id === id; })[0];
-    if (w) lookSet({ c: w.c, b: w.b, f: k.f, p: w.p }, w.t, x, y);
+    if (w) lookSet({ c: w.c, b: w.b, f: k.f }, w.t, x, y);
     else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, null, x, y); }
   }
   var LOOK_N = 0, LOOK_T = null;                                              /* the last pick wins, whichever sky arrives first; the day or night of a world that is on its way */
@@ -714,11 +713,11 @@
       return '<button type="button" class="lk c" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
-  /* a world: its sky on its own ground, by its own day or night, and the "continue" card in its colours with its picture */
+  /* a world: its sky on its own ground, by its own day or night, and the "continue" card in its colours */
   function worldTiles() {
     var k = lookNow();
     return '<div class="lk-g four" role="group" aria-label="עולמות">' + WORLDS.map(function (w) {
-      return '<button type="button" class="lk" data-pick="w:' + esc(w.id) + '" aria-pressed="' + worldOn(k, w) + '"><span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"' + (w.t ? ' data-m="' + esc(w.t) + '" style="background-color:' + esc(w.g) + '"' : '') + '></i><i class="h">' + heroArt(w.p) + '</i></span><b>' + esc(w.n) + '</b>' + ic('check') + '</button>';
+      return '<button type="button" class="lk" data-pick="w:' + esc(w.id) + '" aria-pressed="' + worldOn(k, w) + '"><span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"' + (w.t ? ' data-m="' + esc(w.t) + '" style="background-color:' + esc(w.g) + '"' : '') + '></i><i class="h"></i></span><b>' + esc(w.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
   function skyTiles() {
@@ -733,31 +732,17 @@
       return '<button type="button" class="lk f" data-pick="f:' + f.id + '" aria-pressed="' + (k.f === f.id) + '"><span class="lk-f" data-font="' + f.id + '" aria-hidden="true">אבג 123</span><b>' + esc(f.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
-  function picTiles() {
-    var k = lookNow();
-    return '<div class="lk-g four" role="group" aria-label="התמונה בכרטיס ממשיכים">' + PICS.map(function (p) {
-      return '<button type="button" class="lk p" data-pick="p:' + p.id + '" aria-pressed="' + (k.p === p.id) + '"><span class="lk-p" aria-hidden="true">' + heroArt(p.id) + '</span><b>' + esc(p.n) + '</b>' + ic('check') + '</button>';
-    }).join('') + '</div>';
-  }
 
   /* ---------- pictures ---------- */
-  /* the picture of the "continue" card: real photographs cut out on the colour of the look, Earth for whoever did not choose
-     (the user, 12-22: the photographs stay, the drawing that was here does not come back), or the drawn orbits (NASA, public domain: Earth AS17-148-22727, the Moon AS11-44-6667, the station S102E5363, Skylab SL4-143-4706, Mars PIA00407,
-     Jupiter PIA26077, Saturn PIA11141) */
-  var PHOTOS = { earth: ['earth', 'iss'], moon: ['moon', 'skylab'], station: ['station'], saturn: ['saturn'], jupiter: ['jupiter'], mars: ['mars'] };
-  var ORBITS = document.getElementById('artOrbits').innerHTML;                /* drawn once, in engine/art-orbits.svg */
-  function heroArt(pic) {
-    pic = pic || lookNow().p;
-    var ph = PHOTOS[pic];
-    if (pic === 'orbits') return ORBITS;
-    return '<span class="hero-art hero-ph" data-ph="' + ph[0] + '" aria-hidden="true">' + ph.map(function (f, i) { return '<img class="' + (i ? 's' : 'e') + '" src="media/look/' + f + '.webp" alt="" decoding="async" draggable="false">'; }).join('') + '</span>';
-  }
-  /* The photograph on the card of a course (campus/assets/covers): its own, named in courses.json and written to the catalog by
-     tools/build_maslul.py, so no two courses look the same (the user, 12-21), and always a photograph (12-22). The card of
-     the in-person system has the ground station. */
-  function coverImg(src) { return '<img class="cc-art" src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
+  /* Every course has one photograph of its own (campus/assets/covers), named in courses.json and written to the catalog by
+     tools/build_maslul.py. It is on the card of the course and on the "continue" card, the same for every learner, and nobody
+     changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
+     system has the ground station. */
+  var SYS_COVER = '../assets/covers/dish.webp';
+  function coverImg(src, cls) { return '<img class="' + (cls || 'cc-art') + '" src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
   function coverArt(cat) { return coverImg(cat.cover); }
-  var ART = { system: coverImg('../assets/covers/dish.webp') };
+  function heroArt(sys) { return coverImg(sys || SP.sys ? SYS_COVER : C.cat.cover, 'hero-art'); }
+  var ART = { system: coverImg(SYS_COVER) };
   /* ---------- pieces shared by the screens ---------- */
   /* The main navigation of a wide screen: one side bar, the same on every screen of the space. The user (12-14, 21:54 and
      21:56 IL): the options stand at the side as in the previous system, never a row that jumps to the top, and the bar joins
@@ -792,8 +777,8 @@
     g.forEach(function (x) { x[1].forEach(function (r) { var k = navScore(here, r[0], r[3]); if (k > top) { top = k; best = r; } }); });
     var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : null;
     return '<nav class="side only-d" id="sideNav" aria-label="ניווט ראשי">' +
-      (SP.sys ? '<a class="brand" href="#/sys">' + MARK + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>'
-        : '<a class="brand" href="#/">' + LOGO + MARK + '<small>הקורסים הדיגיטליים</small></a>') +
+      (SP.sys ? '<a class="brand" href="#/sys">' + MARK + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small>' + EMBLEMS + '</a>'
+        : '<a class="brand" href="#/">' + LOGO + MARK + '<small>הקורסים הדיגיטליים</small>' + EMBLEMS + '</a>') +
       g.map(function (x) {
         return '<div class="nav-g" role="group" aria-label="' + esc(x[0]) + '"><span class="nav-t">' + esc(x[0]) + '</span>' + x[1].map(function (r) {
           return '<a class="nav-i' + (r === best ? ' on" aria-current="page' : '') + '" href="' + r[0] + '"' + (r[3] ? ' data-m="' + r[3] + '"' : '') + ' title="' + esc(r[2]) + '">' + ic(r[1]) + '<span>' + esc(r[2]) + '</span>' + (r[4] || '') + '</a>';
@@ -954,7 +939,7 @@
 
   /* the same place on the home screen for a course that is learnt in its system [Apollo adaptation, away()]: one step, to the system */
   function awayHero() {
-    return '<section class="hero" data-away aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>הקורס שלך</small><h2>' + esc(C.name) + ' נלמד במערכת הקורס</h2>' +
+    return '<section class="hero" data-away aria-label="הצעד הבא">' + heroArt(true) + '<div class="hero-t"><small>הקורס שלך</small><h2>' + esc(C.name) + ' נלמד במערכת הקורס</h2>' +
       '<p>שם השיעורים, מבחני התרגול והתרגול היומי, יחד עם לוח הזמנים והנוכחות של המחזור.</p>' +
       '<a class="btn white" href="#/sys">למערכת הקורס</a></div></section>';
   }
@@ -998,7 +983,7 @@
     var ask = '<a class="cc ghost" href="#/request-course">' + ic('plus') + '<span><b>חסר כאן קורס?</b><small>בקשה לקורס חדש</small></span></a>';
     var wk = week(s), soft = pr.k === 'done' ? 'החזרה של היום הושלמה' : pr.k === 'new' ? 'מתחילה אחרי השיעור הראשון' : wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום שומרים על הרצף';
     APP.innerHTML = cbar('#/', s) +
-      '<main class="wrap" id="main"><div class="hello"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p></div>' +
+      '<main class="wrap" id="main"><div class="hello home"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p>' + EMBLEMS + '</div>' +
       hook(s, pr, 'top') + (out ? awayHero() : hero(s, 'campus')) +
       (hook(s, pr, 'top') || (out && pr.k === 'new') ? '' : '<a class="tile wide" href="#/practice"><span class="tile-n" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'flame') + '</span><span class="grow"><b>החזרה היומית</b><small>' + esc(soft) + '</small></span>' +
         '<span class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</span></a>') +
@@ -2471,7 +2456,7 @@
       (k ? '<small class="k">' + esc(k) + '</small>' : '') + '<b>' + esc(t) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>';
   }
   function sbar(on, s, pr) {                     /* the same for a screen of the in-person system */
-    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + MARK + '<b>אפולו</b></a>' +
+    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + MARK + '<b>אפולו</b>' + EMBLEMS + '</a>' +
       '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
   }
   /* the schedule: now (and what follows it today), else the next session */
@@ -4880,12 +4865,11 @@
     APP.innerHTML = (sys ? sbar(setHref(), s, pr) : cbar(setHref(), s, pr)) + '<main class="wrap narrow set" id="main">' +
       '<div class="hello"><h1>הגדרות</h1><p>העיצוב שלי, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
       '<section class="card" id="mylook" aria-label="העיצוב שלי"><div class="card-h"><h2>העיצוב שלי</h2></div>' +
-        '<div class="set-l set-any"><span class="grow"><b>עולמות</b><small>צבעים, רקע ותמונה שמתאימים זה לזה, בלחיצה אחת.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
+        '<div class="set-l set-any"><span class="grow"><b>עולמות</b><small>צבעים ורקע שמתאימים זה לזה, בלחיצה אחת.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
         '<div class="set-l"><span class="grow"><b>צבעים</b></span></div>' + lookTiles() +
         '<div class="set-l"><span class="grow"><b>רקע</b><small>מאחורי המסכים. בשיעור ובמבחן הרקע נשאר חלק.</small></span></div>' + skyTiles() +
         '<div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. נשמר במכשיר הזה.</small></span>' + themeSeg() + '</div>' +
         '<div class="set-l"><span class="grow"><b>גופן</b></span></div>' + fontTiles() +
-        '<div class="set-l"><span class="grow"><b>התמונה בכרטיס "ממשיכים"</b></span></div>' + picTiles() +
         '<p class="set-src">העיצוב נשמר בחשבון ומופיע בכל מכשיר. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p></section>' +
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
         (window.CampusFx ? '<section class="card" aria-label="צלילים"><div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
@@ -5164,7 +5148,7 @@
         var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k = lookNow();
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
         function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
-        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f, p: any(PICS, k.p) }, null, x, y);          /* a surprise: colours, a sky and a picture */
+        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f }, null, x, y);          /* a surprise: colours and a sky */
       });
       document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never

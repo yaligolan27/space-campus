@@ -296,13 +296,13 @@
     {"id": "orbits", "n": "מסלולים"}
   ],
   "worlds": [
-    {"id": "winter", "n": "שמי החורף", "c": "night", "b": "stars", "p": "saturn", "t": "dark"},
-    {"id": "galaxy", "n": "שביל החלב", "c": "purple", "b": "milky", "p": "station", "t": "dark"},
-    {"id": "moon", "n": "על הירח", "c": "mono", "b": "moon", "p": "moon", "t": "light"},
-    {"id": "mars", "n": "מאדים", "c": "mars", "b": "mars", "p": "mars", "t": "light"},
-    {"id": "earth", "n": "כדור הארץ בלילה", "c": "sky", "b": "earth", "p": "earth", "t": "dark"},
-    {"id": "jupiter", "n": "צדק", "c": "mint", "b": "jupiter", "p": "jupiter", "t": "dark"},
-    {"id": "orbits", "n": "מסלולים", "c": "navy", "b": "orbits", "p": "orbits", "t": "light"},
-    {"id": "campus", "n": "כמו בהתחלה", "c": "campus", "b": "none", "p": "earth"}
+    {"id": "winter", "n": "שמי החורף", "c": "night", "b": "stars", "t": "dark"},
+    {"id": "galaxy", "n": "שביל החלב", "c": "purple", "b": "milky", "t": "dark"},
+    {"id": "moon", "n": "על הירח", "c": "mono", "b": "moon", "t": "light"},
+    {"id": "mars", "n": "מאדים", "c": "mars", "b": "mars", "t": "light"},
+    {"id": "earth", "n": "כדור הארץ בלילה", "c": "sky", "b": "earth", "t": "dark"},
+    {"id": "jupiter", "n": "צדק", "c": "mint", "b": "jupiter", "t": "dark"},
+    {"id": "orbits", "n": "מסלולים", "c": "navy", "b": "orbits", "t": "light"},
+    {"id": "campus", "n": "כמו בהתחלה", "c": "campus", "b": "none"}
   ]
 }
