@@ -837,7 +837,7 @@ def build_pack(entry, built):
         f = ch / "content" / f"topic-{j + 1:02d}.html"
         deep = Deep(slug, set(secs_of[tid]), check_sec)
         if j == 0 and opening is not None:
-            intro = [k for k in opening.els() if k.tag == "p"]
+            intro = [k for k in opening.els() if k.tag == "p" or (k.tag == "div" and "callout" in k.cls)]
             if intro:
                 deep.head("על מה הפרק")
                 deep.walk(intro)
