@@ -142,8 +142,20 @@
   },
   "summary": {
    "title": "סיכום הפרק: מהמדידה לגל ובחזרה",
-   "minutes": 5,
-   "outline": "השרשרת המלאה בחמש דקות: דגימה וכימוי, ביטים, אפנון, אנטנה, חלל, רעש, מסנן, קורלציה, החלטה, ושוב מספרים. ואיפה בכל שלב נכנסת שגיאה."
+   "minutes": 3,
+   "outline": "השרשרת המלאה בחמש דקות: דגימה וכימוי, ביטים, אפנון, אנטנה, חלל, רעש, מסנן, קורלציה, החלטה, ושוב מספרים. ואיפה בכל שלב נכנסת שגיאה.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/09-signals-and-rf/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {
