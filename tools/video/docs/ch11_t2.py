@@ -1,0 +1,52 @@
+TITLE = 'סיכום נושא 2: היסט השעון וארבעה לוויינים (Chapter 11, topic 2 summary video)'
+DATE = '2026-12-22'
+META_ID = 't2'
+POSTER = 'the flat map with towers A, B and C: three enlarged circles that left a small triangle collapse to one gold point as the guessed bias reaches 10 μs, with the readouts "b = 10 μs" and "position" ticked'
+POSTER_ROW = ('a6', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
+STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+DOES = [
+    "It sums up topic 2 in the topic's order: a clock that is wrong and the pseudorange; the fourth satellite; how the receiver solves (guess, check, correct); atomic clocks and relativity; the receiver as a clock.",
+    'The formula ρk = √((xk − x)² + (yk − y)² + (zk − z)²) + c · b is shown with every symbol (x, y, z and b unknown; the satellite position from the navigation message), with the worked example of the topic: a clock 10 microseconds ahead grows every circle by 3 km and leaves a triangle; only one guess of the bias closes it.',
+    'It corrects the course book as the chapter does: three satellites are enough only with a perfect clock; in three dimensions with a receiver clock it takes four (a ship that knows its height can make do with three).',
+    'It gives the relativity numbers of GPS (ahead 45 μs a day from gravity, behind 7 from speed, net 38; over 11 km a day uncorrected; the effects cancel near 3,200 km; the clock is tuned to 10.22999999543 MHz before launch), the time transfer of the solved receiver, three takeaways, and the bridge to topic 3.',
+]
+SCENES = [
+    ('Title', 'S0, s1', 's1', "Kicker 'Chapter 11 · Topic 2 · Summary', the title 'Clock bias and four satellites' and the question 'If the clock is wrong, how is the position right?'"),
+    ('A · A clock that is wrong: the pseudorange', 'a1 to a8', 'a6', "An atomic clock beside a quartz crystal of a few shekels; 1 ms = 300 km; the bias joins x, y, z as an unknown; on the map of topic 1 every circle grows by the same violet rim; 'clock bias' and 'pseudorange'; 10 μs, 3 km, a triangle; the guessed bias closes it to one point; the formula and its glossary."),
+    ('B · The fourth satellite', 'T1, b1 to b5', 'b1', 'Four unknowns, four equations, four satellites (the fourth violet); in the plane three transmitters; the course book callout (three are enough only with a perfect clock); a ship that knows its height; the atomic accuracy borrowed through the fourth satellite: a cheap chip will do.'),
+    ('C · How the receiver solves', 'T2, c1 to c4', 'c3', 'The square root glows: not linear; a guess point corrected toward the truth; expected against measured pseudoranges; log bars shrinking tens of times per step to under a millimeter; ten and more satellites, the best fit, one thrown out.'),
+    ('D · Atomic clocks and relativity', 'T3, d1 to d7', 'd4', 'Satellite clocks in step, cesium and rubidium; a drift of up to a millisecond corrected through the navigation message; general and special relativity; the bars ahead 45, behind 7, net 38 μs a day; over 11 km a day uncorrected; the graph against altitude with the station and the 3,200 km crossing; the clock tuned low before launch.'),
+    ('E · The receiver as a clock', 'T4, e1, e2', 'e1', "A bonus: the solved receiver knows the time to about 100 ns; 'time transfer' with a cell tower, a power-line pylon and a financial building; many need only the time."),
+    ('F · Three things to take away; the next topic', 'T5, f1 to f5, END', 'f4', "Three takeaways; the clocks are solved but the dot still wanders by meters, by tens between tall buildings; a signal path bending through layers, a sky plot, and 'Next topic: error sources and geometry'."),
+]
+SCREEN_NOTE = "Two versions: every word on screen comes from the video's dictionary (English and Hebrew); the symbols of the formula (ρk, x, y, z, xk, yk, zk, c, b) and the name GPS stay in Latin letters in both, as in the chapter. Layouts that follow reading order are mirrored with X(): the title card, chips and readouts, the two clocks of a1, the formula glossary lines, the table of expected and measured, the relativity bars, the three icons of e2, the takeaways and the next-topic card. The map, the sky plot and the relativity graph are not mirrored. Signs are written as words ('ahead 45 μs a day' / 'מקדים 45 מיקרו-שניות ביום'); the tuned frequency is shown exactly (10.22999999543 MHz) but not read aloud."
+FACTS = [
+    ('f1', "A satellite's atomic clock is good to nanoseconds; a phone's quartz crystal costs a few shekels and can be off by milliseconds; a millisecond is 300 km (rows a1, a2)", 'ns; ms = 300 km', 'Chapter 11, content/topic-02.html (opening paragraph)', 'Fact log f2', ''),
+    ('f2', 'A receiver clock running ahead makes every distance too long by the same amount; that offset is the clock bias and the distance measured with it the pseudorange (rows a3, a4)', 'same amount for all', 'Chapter 11, content/topic-02.html (section "שעון שטועה: פסאודו-טווח"); glossary data/30-glossary-t2.json', '', ''),
+    ('f3', 'Example: a clock 10 microseconds ahead grows every circle by 3 km; the circles no longer meet and a triangle is left; only one guess of the bias closes it to a point (rows a5, a6)', '10 μs; 3 km', 'Chapter 11, content/topic-02.html ("מקדים ב-10 מיקרו-שניות"); simulation t2-bias', 'Computed: 10 μs × 299.8 m/μs = 3.0 km', ''),
+    ('f4', 'ρk = √((xk − x)² + (yk − y)² + (zk − z)²) + c · b: x, y, z the receiver position, xk, yk, zk the satellite position from the navigation message, b the clock bias (rows a7, a8)', 'the formula', 'Chapter 11, content/topic-02.html (the pseudorange equation)', '', ''),
+    ('f5', 'Four unknowns, three for the position and one for the clock, need four equations: at least four satellites; in the plane three transmitters were enough (rows b1, b2)', '4; 3 in the plane', 'Chapter 11, content/topic-02.html (section "הלוויין הרביעי")', '', ''),
+    ('f6', 'The course book says three satellites are enough; that holds only with a perfect clock; in three dimensions it takes four (row b3)', 'course book difference', 'Chapter 11, content/topic-02.html (the course book box, "בספר הקורס כתוב שצריך לפחות שלושה לווייני GNSS")', '', 'Said the way the chapter says it.'),
+    ('f7', 'A receiver that knows its height, for example a ship at sea, can make do with three (row b4)', '3', 'Chapter 11, content/topic-02.html', '', ''),
+    ('f8', "The receiver borrows the atomic clocks' accuracy through the fourth satellite, so a small cheap chip will do (row b5)", '', 'Chapter 11, content/topic-02.html', '', ''),
+    ('f9', 'The equations are not linear because of the square root; the receiver guesses, checks and corrects, starting from its last position (rows c1, c2)', '', 'Chapter 11, content/topic-02.html (section "איך המקלט פותר")', '', ''),
+    ('f10', 'Each step cuts the error tens of times; after three or four steps it is under a millimeter (row c3)', 'tens of times; < 1 mm', 'Chapter 11, content/topic-02.html; simulation t2-solve', '', 'The bars on screen are illustrative, on a log scale.'),
+    ('f11', 'In practice ten satellites and more are in view; the receiver takes the best fit and throws out a satellite that disagrees (row c4)', '10 and more', 'Chapter 11, content/topic-02.html', '', ''),
+    ('f12', 'Each satellite carries several atomic clocks, cesium or rubidium; they drift too, sometimes up to a millisecond, and the control segment broadcasts the correction in the navigation message (rows d1, d2)', 'up to 1 ms', 'Fact log f14', 'Chapter 11, content/topic-02.html (section "שעונים אטומיים ויחסות")', 'Galileo also flies hydrogen masers; the video names cesium and rubidium only.'),
+    ('f13', 'General relativity: weaker gravity higher up makes the clock run fast; special relativity: speed makes it run slow (row d3)', 'mechanism', 'Chapter 11, content/topic-02.html', 'Fact log f15', ''),
+    ('f14', 'At GPS altitude: ahead 45 microseconds a day from gravity, behind 7 from speed, net 38 a day (row d4)', '45, 7, 38 μs/day', 'Fact log f15', 'Chapter 11, content/topic-02.html', ''),
+    ('f15', 'Times 300 m that is over 11 km a day; uncorrected, the position would be off by kilometers (row d5)', '> 11 km/day', 'Fact log f16', 'Computed: 38 × 299.8 m = 11.4 km', ''),
+    ('f16', 'On the space station speed wins; at about 3,200 km the two effects cancel (row d6)', 'about 3,200 km', 'Fact log f18 (3,190 km)', 'Chapter 11, content/topic-02.html; simulation t2-rel', ''),
+    ('f17', 'The fix is made before launch: the clock is tuned slightly low and in orbit it ticks just right (row d7)', '10.22999999543 MHz instead of 10.23', 'Fact log f17', 'Chapter 11, content/topic-02.html', 'The frequency is on screen only.'),
+    ('f18', 'The solved receiver knows the time to about 100 nanoseconds; every navigation receiver is also a clock (row e1)', 'about 100 ns', 'Fact log f51', 'Chapter 11, content/topic-02.html (section "המקלט כשעון")', ''),
+    ('f19', 'Time transfer is used by cellular networks, power grids and financial firms; many GPS users need only the time (row e2)', '', 'Chapter 11, content/topic-02.html ("רשתות חשמל... ומוסדות פיננסיים")', 'Fact log f51', 'The chapter says "מוסדות פיננסיים"; the English says "financial firms".'),
+    ('f20', 'The three takeaways of the topic (rows f1 to f3)', '', 'Chapter 11, content/topic-02.html (section "שלושה דברים לקחת מהנושא")', '', ''),
+    ('f21', "A phone's position still wanders by meters, near tall buildings by tens (row f4)", 'meters; tens of meters', 'Chapter 11, content/topic-03.html (opening)', 'Fact log f12', ''),
+]
+CHECKS = [
+    'Every number and claim was checked against the chapter itself on 2026-12-22 (content/topic-02.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
+    'Both languages pass build_timeline.py --estimate under 5:00 (English 4:41, Hebrew 4:14 by word count); every row has the same number of cue words in both languages, in the same order.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+]
+TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
+COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'

@@ -1,0 +1,430 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 289.53,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.474,
+   "cap": "סיכום הנושא החמישי: איפה הקרינה מסוכנת, ומה היא עושה ללוויין?",
+   "say": "Topic five in short: where is radiation dangerous, and what does it do to a satellite?",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 8.474,
+   "d": 10.9,
+   "cap": "חלקיק טעון נע בסליל סביב קו שדה. ליד הקטבים השדה מתחזק, והחלקיק נעצר וחוזר לאחור: זו נקודת מראה.",
+   "say": "A charged particle spirals around a field line. Near the poles the field grows stronger, and the particle stops and turns back: a mirror point.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    9.672
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 19.374,
+   "d": 10.072,
+   "cap": "שלוש תנועות בבת אחת: הוא מסתובב סביב הקו, קופץ בין שתי נקודות מראה, וסוחף לאט סביב כדור הארץ. פרוטונים מערבה, אלקטרונים מזרחה.",
+   "say": "Three motions at once: it circles the line, bounces between two mirror points, and drifts slowly around the Earth. Protons westward, electrons eastward.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.446,
+   "d": 13.384,
+   "cap": "פרוטון של 10 MeV מסתובב 130 פעם בשנייה, קופץ הלוך וחזור בפחות משנייה, ומקיף את כדור הארץ בכשלוש דקות. כך הוא לכוד שנים.",
+   "say": "A ten-MeV proton circles a hundred thirty times a second, bounces back and forth in under a second, and rounds the Earth in about three minutes. It stays trapped for years.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    2.22,
+    4.29,
+    10.086
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 42.83,
+   "d": 13.798,
+   "cap": "מיליארדי חלקיקים לכודים יוצרים את חגורות ואן אלן. הפנימית: פרוטונים, מכ-1,000 עד 6,000 ק״מ, והיא יציבה. החיצונית: אלקטרונים, מכ-13,000 עד 60,000, והיא סוערת.",
+   "say": "Billions of trapped particles form the Van Allen belts. The inner: protons, from about a thousand to six thousand kilometers, stable. The outer: electrons, from about thirteen thousand to sixty thousand, stormy.",
+   "voice": [
+    0.15,
+    13.248
+   ],
+   "cues": [
+    3.048,
+    4.29,
+    9.258
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 56.628,
+   "d": 14.198,
+   "cap": "ואיפה הלוויינים? הנמוכים מתחת לחגורה הפנימית. לווייני הניווט, ב-20,200 ק״מ, בלב החגורה החיצונית. והגאוסטציונריים בחלק החיצוני שלה.",
+   "say": "And the satellites? Low ones fly below the inner belt. Navigation satellites, at twenty thousand two hundred kilometers, sit in the heart of the outer belt. Geostationary ones, in its outer part.",
+   "voice": [
+    0.15,
+    13.648
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    10.914
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 70.826,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 71.426,
+   "d": 11.314,
+   "cap": "אבל המגנט של כדור הארץ מוסט מהמרכז, בכמה מאות קילומטרים. לכן מעל דרום אמריקה ודרום האוקיינוס האטלנטי השדה חלש יותר.",
+   "say": "But the Earth's magnet is offset from the center, by a few hundred kilometers. So over South America and the South Atlantic the field is weaker.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    2.22,
+    10.5
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 82.74,
+   "d": 15.04,
+   "cap": "בגובה 420 ק״מ: כ-19,000 ננו-טסלה, במקום כ-24,600. בשדה חלש החגורה הפנימית יורדת, עד כ-200 ק״מ. זו האנומליה הדרום-אטלנטית.",
+   "say": "At four hundred twenty kilometers: about nineteen thousand nanotesla, instead of some twenty-four thousand six hundred. In a weak field the inner belt dips to about two hundred kilometers. This is the South Atlantic Anomaly.",
+   "voice": [
+    0.15,
+    14.49
+   ],
+   "cues": [
+    2.634,
+    9.672,
+    14.226
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 97.78,
+   "d": 12.142,
+   "cap": "לוויין נמוך עובר בה כמה פעמים ביום, לכמה דקות, ושם הוא סופג את רוב הקרינה שלו. לכן מכשירים רגישים כבויים במעבר.",
+   "say": "A low satellite crosses it several times a day, for a few minutes, and takes most of its radiation there. So sensitive instruments are switched off in passing.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    1.392,
+    6.36,
+    10.5
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 109.922,
+   "d": 12.956,
+   "cap": "ומה פוגע שם ברכיבים? הפרוטונים של החגורה, ולא מטען שמצטבר על הלוויין. והאנומליה משתנה: היא גדלה, נסחפת מערבה ומתפצלת לשניים.",
+   "say": "And what does the damage there? The belt's protons, not charge building up on the satellite. The anomaly also changes: it grows, drifts west, and is splitting in two.",
+   "voice": [
+    0.15,
+    12.406
+   ],
+   "cues": [
+    3.462,
+    8.844,
+    9.672,
+    11.742
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 122.878,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 123.478,
+   "d": 11.728,
+   "cap": "לקרינה שלושה מקורות. חלקיקים לכודים בחגורות. חלקיקים אנרגטיים מהשמש, באירועים של שעות עד ימים. וקרינה קוסמית גלקטית, מפיצוצים של כוכבים.",
+   "say": "Radiation has three sources. Particles trapped in the belts. Energetic particles from the Sun, in events of hours to days. And galactic cosmic rays, from exploding stars.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 135.206,
+   "d": 7.988,
+   "cap": "הקרינה הגלקטית חלשה דווקא כשהשמש פעילה, וכמעט שום מיגון אינו עוצר אותה.",
+   "say": "The galactic kind is weaker precisely when the Sun is active, and almost no shield stops it.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    1.806,
+    5.946
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 143.194,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 143.794,
+   "d": 13.384,
+   "cap": "שלושה סוגי נזק. מינון מצטבר: שחיקה לאורך שנים, שנמדדת ב-rad. רכיב מסחרי עומד באלפים עד עשרות אלפי rad. רכיב מוקשח, במאה אלף ויותר.",
+   "say": "Three kinds of damage. Total dose: wear over years, measured in rad. A commercial part stands thousands to tens of thousands of rad. A hardened one, a hundred thousand and more.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    10.086
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 157.178,
+   "d": 10.9,
+   "cap": "אירוע בודד: חלקיק אחד הופך ביט בזיכרון מאפס לאחת. או גרוע מזה, נעילה: זרם גדול שעלול לשרוף את הרכיב.",
+   "say": "A single event: one particle flips a memory bit from zero to one. Or worse, a latch-up: a large current that can burn the part.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.564,
+    2.22,
+    6.774
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 168.078,
+   "d": 12.542,
+   "cap": "וטעינה חשמלית: אלקטרונים מצטברים על הלוויין ובתוכו, עד שנוצר ניצוץ. כך יצאו מפעולה שני לווייני תקשורת ביום אחד, בינואר 1994.",
+   "say": "And charging: electrons build up on the satellite and inside it, until a spark jumps. That knocked out two communications satellites in one day, in January nineteen ninety-four.",
+   "voice": [
+    0.15,
+    11.992
+   ],
+   "cues": [
+    0.564,
+    5.532,
+    7.602
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 180.62,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 181.22,
+   "d": 10.486,
+   "cap": "ההגנה בנויה בשכבות. הראשונה: מיגון. במסלול נמוך, מאחורי 5 מ״מ אלומיניום, רכיב סופג כ-430 rad בשנה.",
+   "say": "Protection comes in layers. First, shielding. In low orbit, behind five millimeters of aluminum, a part takes about four hundred thirty rad a year.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    7.602
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 191.706,
+   "d": 18.766,
+   "cap": "דוגמה: רכיב מסחרי שעומד ב-10,000 rad יחזיק שם 10,000 חלקי 430: כ-23 שנים. במסלול הגאוסטציונרי המינון גבוה פי 14, ובמסלול ההעברה אליו פי יותר ממאה: שם הרכיב אינו שורד אפילו שנה.",
+   "say": "For example: a commercial part that stands ten thousand rad lasts there ten thousand over four hundred thirty: about twenty-three years. The geostationary dose is fourteen times higher, and the transfer-orbit dose over a hundred times: there the part does not last a year.",
+   "voice": [
+    0.15,
+    18.216
+   ],
+   "cues": [
+    8.016,
+    10.5,
+    14.226
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 210.472,
+   "d": 10.9,
+   "cap": "ומיגון עבה יותר? במילימטר אחד במקום חמישה, המינון במסלול הגאוסטציונרי קופץ פי 50. בעשרה מילימטרים הוא יורד רק בחצי. כל מילימטר נוסף עוזר פחות.",
+   "say": "And thicker shielding? With one millimeter instead of five, the geostationary dose jumps fifty-fold. With ten millimeters it only halves. Each extra millimeter helps less.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    5.118,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 221.372,
+   "d": 8.002,
+   "cap": "לכן באות עוד שכבות: רכיבים מוקשחים, יתירות והצבעת רוב, קוד לתיקון שגיאות, הגנה מנעילה, ומצב בטוח.",
+   "say": "So more layers follow: hardened parts, redundancy with majority voting, error-correcting code, latch-up protection, and a safe mode.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    4.704,
+    5.118,
+    6.774
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 229.374,
+   "d": 14.712,
+   "cap": "והתמונה כולה תלויה בגובה. ב-400 ק״מ: גרר חזק וקרינה נמוכה. ב-800: שיא הפסולת. במסלולי הניווט ובמסלול הגאוסטציונרי: אין גרר, אבל קרינה וטעינה גבוהות.",
+   "say": "And the whole picture depends on altitude. At four hundred kilometers: strong drag, low radiation. At eight hundred: the debris peak. In navigation and geostationary orbits: no drag, but high radiation and charging.",
+   "voice": [
+    0.15,
+    14.162
+   ],
+   "cues": [
+    3.462,
+    6.774,
+    9.258
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 244.086,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 244.686,
+   "d": 10.9,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: השדה של כדור הארץ לוכד חלקיקים בשתי חגורות, פנימית של פרוטונים וחיצונית של אלקטרונים.",
+   "say": "Three things to take away. One: the Earth's field traps particles in two belts, an inner one of protons and an outer one of electrons.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    2.22,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 255.586,
+   "d": 12.97,
+   "cap": "שניים: באנומליה הדרום-אטלנטית השדה חלש, והחגורה הפנימית יורדת עד כ-200 ק״מ. שם לוויין נמוך סופג את רוב הקרינה שלו.",
+   "say": "Two: in the South Atlantic Anomaly the field is weak, and the inner belt comes down to about two hundred kilometers. There a low satellite takes most of its radiation.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    0.15,
+    7.602
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 268.556,
+   "d": 10.158,
+   "cap": "שלושה: שלושה סוגי נזק, מינון מצטבר, אירוע בודד וטעינה, והגנה בשכבות: מיגון, רכיבים מוקשחים, יתירות ותיקון שגיאות.",
+   "say": "Three: three kinds of damage, total dose, single events and charging, and protection in layers: shielding, hardened parts, redundancy and error correction.",
+   "voice": [
+    0.15,
+    9.608
+   ],
+   "cues": [
+    0.15,
+    5.946
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 278.714,
+   "d": 10.016,
+   "cap": "פגשנו את כל מה שמחכה ללוויין שם למעלה. בסרטון הבא: הפרק כולו, בסיכום אחד.",
+   "say": "We have now met everything that waits for a satellite up there. Next: the whole chapter, in one summary.",
+   "voice": [
+    0.15,
+    9.466
+   ],
+   "cues": [
+    1.806,
+    5.118
+   ]
+  },
+  {
+   "id": "END",
+   "t": 288.73,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

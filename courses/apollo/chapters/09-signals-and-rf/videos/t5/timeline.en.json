@@ -1,0 +1,550 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 288.262,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.888,
+   "cap": "סיכום קצר של הנושא החמישי: איך מוצאים אות מוכר שחלש מהרעש?",
+   "say": "A short summary of topic five: how to find a known signal that's weaker than the noise.",
+   "voice": [
+    0.15,
+    7.338
+   ],
+   "cues": [
+    5.532
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 8.888,
+   "d": 9.658,
+   "cap": "אות GPS מגיע לטלפון חלש מהרעש פי 60 עד 80, באותם תדרים. מסנן לא יעזור.",
+   "say": "A GPS signal reaches a phone sixty to eighty times weaker than the noise, in the same frequencies. A filter won't help.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.564,
+    2.634,
+    8.016
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.546,
+   "d": 6.76,
+   "cap": "אבל המקלט יודע איך האות אמור להיראות, ומחפש את הצורה הזו. הכלי הוא קרוס-קורלציה.",
+   "say": "But the receiver knows the signal's shape, and searches for it. The tool is cross-correlation.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    1.392,
+    2.634,
+    5.946
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 25.306,
+   "d": 8.83,
+   "cap": "מניחים תבנית על האות, כופלים נקודה בנקודה ומחברים. מזיזים בדגימה אחת, וחוזרים.",
+   "say": "Lay the template on the signal, multiply point by point and add up. Then shift by one sample, and repeat.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.978,
+    2.634,
+    4.704,
+    5.946
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 34.136,
+   "d": 8.002,
+   "cap": "הסכומים הם הקורלציה. כאן x הוא האות שהתקבל, p התבנית, ו-s ההזזה.",
+   "say": "The sums form the correlation. Here x is the received signal, p the template, and s the shift.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    4.704,
+    6.36
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 42.138,
+   "d": 8.83,
+   "cap": "בהדגמה התבנית היא קוד של 31 ביטים, פלוס ומינוס 1. ברוב ההזזות המכפלות מתבטלות.",
+   "say": "In the demo the template is a thirty-one-bit code of plus and minus ones. At most shifts the products cancel.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.048,
+    8.016
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 50.968,
+   "d": 9.658,
+   "cap": "רק בהזזה 57 התבנית יושבת על העותק שלה: כל המכפלות הן פלוס 1, והסכום קופץ ל-31.",
+   "say": "Only at shift fifty-seven does the template sit on its copy: every product is plus one, and the sum jumps to thirty-one.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.392,
+    5.118,
+    8.016
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 60.626,
+   "d": 6.346,
+   "cap": "השיא מגלה שהאות שם, ומתי הוא התחיל. גם כשמוסיפים רעש.",
+   "say": "The peak shows the signal is there, and when it began, even under noise.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    2.634,
+    3.462,
+    5.532
+   ]
+  },
+  {
+   "id": "a8",
+   "t": 66.972,
+   "d": 10.158,
+   "cap": "ותיקון לספר הקורס: השיא לא בנקודת האפס, אלא בהזזה שבה התבנית מתיישרת עם העותק.",
+   "say": "And a correction to the course book: the peak isn't at zero, but at the shift where the template meets its copy.",
+   "voice": [
+    0.15,
+    9.608
+   ],
+   "cues": [
+    0.978,
+    4.704,
+    8.016
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 77.13,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 77.73,
+   "d": 8.416,
+   "cap": "למה הרעש לא הרס את השיא? כל ביט של האות מוסיף באותו כיוון: פי 31.",
+   "say": "Why didn't the noise ruin the peak? Every bit of the signal adds in the same direction: thirty-one times.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.392,
+    6.36,
+    7.188
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 86.146,
+   "d": 8.83,
+   "cap": "הרעש אקראי ומבטל את עצמו בחלקו: הוא גדל רק לשורש של 31, כ-5.6.",
+   "say": "The noise is random and partly cancels: it grows only to the square root of thirty-one, about five point six.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.392,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 94.976,
+   "d": 9.244,
+   "cap": "כל ביט של קוד כזה נקרא שבב. עם N שבבים, יחס ההספקים של האות והרעש משתפר פי N. זה רווח העיבוד.",
+   "say": "Each bit of such a code is a chip. N chips improve the signal-to-noise power ratio N times: the processing gain.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.462,
+    3.876,
+    8.016
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 104.22,
+   "d": 6.76,
+   "cap": "עם 31 שבבים מוסיפים 15 דציבל, ועם 1,023 מוסיפים 30 דציבל: פי 1,000 בהספק.",
+   "say": "Thirty-one chips add fifteen decibels. A thousand twenty-three add thirty: a thousand times in power.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.15,
+    2.634
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 110.98,
+   "d": 10.9,
+   "cap": "דוגמה: בכל שבב האות חלש מהרעש פי 10. ב-31 שבבים הוא נבלע, וב-1,023 הוא עומד פי 10 מעל הרעש.",
+   "say": "An example: per chip, the signal is ten times weaker than the noise. Thirty-one chips lose it; a thousand twenty-three put it ten times above.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    3.048,
+    6.36,
+    10.086
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 121.88,
+   "d": 10.9,
+   "cap": "וזה GPS: קוד של 1,023 שבבים בכל אלפית שנייה. בכל שבב האות חלש מהרעש פי 40 בערך, ובכל זאת השיא עומד פי 5 מעליו.",
+   "say": "That's GPS: a thousand twenty-three chips every millisecond. Per chip it's about forty times weaker than the noise, yet the peak stands five times above.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.564,
+    5.118,
+    9.258
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 132.78,
+   "d": 7.26,
+   "cap": "אות שחלש מהרעש אינו אבוד, אם יודעים מה לחפש.",
+   "say": "A signal weaker than the noise isn't lost, if you know what to look for.",
+   "voice": [
+    0.15,
+    6.71
+   ],
+   "cues": [
+    3.048,
+    5.532
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 140.04,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 140.64,
+   "d": 9.244,
+   "cap": "למה קוד, ולא סינוס? סינוס דומה לעצמו אחרי כל מחזור, ולכן בקורלציה שלו יש שיאים רבים כמעט שווים.",
+   "say": "Why a code, not a sine? A sine looks like itself after every cycle, so its correlation has many near-equal peaks.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 149.884,
+   "d": 5.518,
+   "cap": "מעט רעש, והשיא הגבוה ביותר קופץ למחזור הלא נכון.",
+   "say": "A little noise, and the highest peak lands a whole cycle off.",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": [
+    0.978,
+    4.704
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 155.402,
+   "d": 8.002,
+   "cap": "לקוד פסאודו-אקראי יש שיא אחד, חד: הוא נראה אקראי, ולכן לא דומה לעצמו בשום הזזה אחרת.",
+   "say": "A pseudo-random code has one sharp peak: it looks random, so it resembles itself at no other shift.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.564,
+    1.806,
+    6.774
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 163.404,
+   "d": 7.588,
+   "cap": "אבל מעגל פשוט של תאי זיכרון מייצר אותו, ולכן המשדר והמקלט מייצרים את אותו קוד.",
+   "say": "Yet a simple circuit of memory cells makes it, so transmitter and receiver make the same code.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    4.29
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 170.992,
+   "d": 8.916,
+   "cap": "וקודים שונים כמעט לא דומים זה לזה. כך כל לווייני GPS חולקים תדר אחד, כל אחד בקוד משלו.",
+   "say": "And different codes hardly resemble each other. So all GPS satellites share one frequency, each with its own code.",
+   "voice": [
+    0.15,
+    8.366
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    7.188
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 179.908,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 180.508,
+   "d": 8.416,
+   "cap": "השיא אומר גם מתי האות הגיע. זמן הדרך, כפול מהירות האור, הוא המרחק.",
+   "say": "The peak also tells when the signal arrived. The travel time, times the speed of light, is the distance.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.806,
+    5.532
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 188.924,
+   "d": 12.97,
+   "cap": "שבב של GPS נמשך כמיליונית שנייה: 300 מטר של דרך האור. מוצאים את השיא בדיוק של חלק קטן משבב, והמרחק מדויק למטרים.",
+   "say": "A GPS chip lasts about a microsecond: three hundred meters of light travel. Find the peak to a small part of a chip, and the range is good to meters.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    2.634,
+    3.048,
+    3.876
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 201.894,
+   "d": 8.83,
+   "cap": "דוגמה: לוויין במרחק 20,200 ק״מ. ב-300,000 ק״מ בשנייה, זה כ-67 אלפיות שנייה.",
+   "say": "An example: a satellite twenty thousand two hundred kilometers away. At three hundred thousand kilometers a second: about sixty-seven milliseconds.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    4.704,
+    7.602
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 210.724,
+   "d": 11.314,
+   "cap": "הקוד חזר בדרך 67 פעמים, ולכן השיא נותן רק את המקום בתוך מחזור אחד. מידע שהלוויין משדר משלים את השאר.",
+   "say": "The code repeated sixty-seven times on the way, so the peak gives only the place within one period; data from the satellite fills in the rest.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.978,
+    6.774,
+    7.602
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 222.038,
+   "d": 11.314,
+   "cap": "מכ״ם מחפש את ההד של אות מוכר. ההד הולך וחוזר, ולכן המרחק הוא מהירות האור כפול הזמן, חלקי 2.",
+   "say": "Radar looks for the echo of a known signal. It travels there and back, so the range is the speed of light times the time, halved.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.15,
+    5.532,
+    10.5
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 233.352,
+   "d": 9.244,
+   "cap": "הד אחרי אלפית שנייה בא ממרחק 150 ק״מ. וניווט משתמש בארבעה לוויינים לפחות, למקום ולשגיאת השעון.",
+   "say": "An echo after a millisecond comes from a hundred fifty kilometers. Navigation needs at least four satellites: position plus clock error.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.806,
+    4.704,
+    8.016
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 242.596,
+   "d": 6.018,
+   "cap": "ובפרק 10, על מכ״ם, הרעיון יחזור בשם דחיסת פולס.",
+   "say": "In chapter ten, on radar, the same idea returns as pulse compression.",
+   "voice": [
+    0.15,
+    5.468
+   ],
+   "cues": [
+    0.978,
+    4.704
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 248.614,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 249.214,
+   "d": 10.072,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: קורלציה מחליקה תבנית על האות, כופלת וסוכמת. השיא נמצא איפה שהם מתיישרים.",
+   "say": "Three things to take away. One: correlation slides a template along the signal, multiplies and adds. The peak is where they line up.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 259.286,
+   "d": 7.174,
+   "cap": "שניים: N שבבים משפרים את יחס האות לרעש פי N. ו-1,023 שבבים הם 30 דציבל.",
+   "say": "Two: N chips improve the signal-to-noise ratio N times. A thousand twenty-three chips are thirty decibels.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.15,
+    5.946
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 266.46,
+   "d": 9.33,
+   "cap": "שלושה: קוד פסאודו-אקראי נותן שיא אחד, וקודים שונים חולקים תדר. מקום השיא הוא זמן ההגעה.",
+   "say": "Three: a pseudo-random code gives one peak, different codes share a frequency, and the peak's place is the arrival time.",
+   "voice": [
+    0.15,
+    8.78
+   ],
+   "cues": [
+    0.15,
+    3.876,
+    7.602
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 275.79,
+   "d": 11.672,
+   "cap": "אבל בין הלוויין לקרקע אין כבל. בנושא הבא: איך זרם הופך לגל, ואיך שמים עליו ביטים.",
+   "say": "But a satellite has no cable to the ground. Next topic: how a current becomes a wave, and how bits ride on it.",
+   "voice": [
+    0.15,
+    11.122
+   ],
+   "cues": [
+    2.22,
+    3.876,
+    8.016
+   ]
+  },
+  {
+   "id": "END",
+   "t": 287.462,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

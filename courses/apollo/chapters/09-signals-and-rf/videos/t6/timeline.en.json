@@ -1,0 +1,480 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 287.026,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 8.716,
+   "cap": "סיכום קצר של הנושא השישי: איך שמים ביטים על גל רדיו ושולחים אותם לחלל?",
+   "say": "A short summary of topic six: how to put bits on a radio wave, and send them into space.",
+   "voice": [
+    0.15,
+    8.166
+   ],
+   "cues": [
+    3.876
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 9.716,
+   "d": 7.174,
+   "cap": "כשמטען זז, השינוי בשדה שלו מתפשט החוצה במהירות האור.",
+   "say": "When a charge moves, the change in its field spreads outward at the speed of light.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.392,
+    6.36
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 16.89,
+   "d": 12.556,
+   "cap": "זרם חילופין בתיל, מאות מיליוני תנודות בשנייה, שולח את השינויים החוצה כמו אדוות. זה גל אלקטרומגנטי, והתיל הוא אנטנה.",
+   "say": "An alternating current in a wire, hundreds of millions of swings a second, sends the changes out like ripples. That's an electromagnetic wave, and the wire is an antenna.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    0.564,
+    7.602,
+    11.742
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.446,
+   "d": 11.728,
+   "cap": "שדה חשמלי ושדה מגנטי, מאונכים זה לזה, ממשיכים זה את זה בלי תווך. בדיפול, השדה החשמלי מקביל למוטות.",
+   "say": "An electric and a magnetic field, at right angles, keep each other going with no medium. In a dipole, the electric field is parallel to the rods.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    1.806,
+    6.36,
+    7.602
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 41.174,
+   "d": 8.916,
+   "cap": "ותיקון לספר הקורס: גל רדיו לא נישא על פוטונים. הוא נוצר ממטענים שמאיצים.",
+   "say": "And a correction to the course book: a radio wave isn't carried by photons. It comes from accelerating charges.",
+   "voice": [
+    0.15,
+    8.366
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 50.09,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 50.69,
+   "d": 12.142,
+   "cap": "כל תדר מתקדם במהירות האור, c. במחזור אחד הגל עובר אורך גל אחד, ולכן λ = c/f, כש-f הוא התדר.",
+   "say": "Every frequency moves at the speed of light, c. In one cycle the wave covers one wavelength, so lambda equals c over f, where f is the frequency.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    2.22,
+    6.774,
+    7.602
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 62.832,
+   "d": 9.244,
+   "cap": "ב-100 מגה-הרץ, רדיו FM, אורך הגל 3 מטרים, ודיפול של חצי ממנו, 1.4 מטר. ב-GPS אורך הגל 19 ס״מ.",
+   "say": "A hundred megahertz, FM radio, gives three meters, and a dipole of half that, one point four meters. GPS: nineteen centimeters.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.564,
+    5.118,
+    8.016
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 72.076,
+   "d": 8.83,
+   "cap": "לתחומים יש שמות: VHF עד 300 מגה-הרץ, UHF עד 3,000, ומעל גיגה-הרץ אותיות, מ-L ועד Ka.",
+   "say": "The bands have names: VHF up to three hundred megahertz, UHF to three thousand, then letters from L to Ka.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 80.906,
+   "d": 9.658,
+   "cap": "ממסר החובבים של תחנת החלל נמצא ב-VHF. לווייני תצפית מורידים נתונים בתחום X, וטלוויזיה מלוויין מגיעה ב-Ku.",
+   "say": "The space station's ham-radio relay is in VHF. Observation satellites send their data in X band, and satellite TV comes in Ku.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    7.602
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 90.564,
+   "d": 13.056,
+   "cap": "זו פשרה. מתחת לכמה עשרות מגה-הרץ היונוספרה מחזירה את הגל. למעלה יש מקום לפסים רחבים, אבל מעל כ-10 גיגה-הרץ הגשם בולע.",
+   "say": "It's a trade-off. Below a few tens of megahertz the ionosphere bends the wave back. Higher up there's room for wide bands, but above about ten gigahertz, rain absorbs.",
+   "voice": [
+    0.15,
+    12.506
+   ],
+   "cues": [
+    4.29,
+    8.43,
+    11.328
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 103.62,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 104.22,
+   "d": 10.486,
+   "cap": "גל נושא בתדר קבוע חוזר על עצמו, ולכן הוא אומר רק: אני כאן. כדי להעביר מידע משנים אחת מהתכונות שלו: אפנון.",
+   "say": "A carrier at a fixed frequency repeats forever, so it says only: I'm here. To send data, you change one of its properties: modulation.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    0.564,
+    5.532,
+    9.672
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 114.706,
+   "d": 10.9,
+   "cap": "ב-AM משנים את האמפליטודה: דולק ל-1, כבוי ל-0. ב-FM משנים את התדר. וב-PSK משנים את הפאזה: ל-0 הגל הפוך.",
+   "say": "AM changes the amplitude: on for one, off for zero. FM changes the frequency. And PSK changes the phase: for zero, the wave is flipped.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.15,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 125.606,
+   "d": 12.556,
+   "cap": "המקלט כופל וסוכם, כמו בנושא החמישי. ב-PSK שתי הצורות הפוכות; ב-AM אחת מהן שקט, ורעש לבדו נראה כמו גל.",
+   "say": "The receiver multiplies and adds, as in topic five. In PSK the two shapes are opposite; in AM one is silence, and noise alone can look like a wave.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    0.978,
+    6.36,
+    8.43
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 138.162,
+   "d": 9.244,
+   "cap": "לכן באותו הספק שיא, FM צריך 3 דציבל יותר מ-PSK כדי לשגות באותה מידה, ו-AM צריך 6.",
+   "say": "So at the same peak power, FM needs three decibels more than PSK for the same errors, and AM needs six.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.462,
+    8.43
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 147.406,
+   "d": 11.314,
+   "cap": "דוגמה, ב-6 דציבל: PSK שוגה בביט אחד מכל 420 בערך, FM באחד מ-43, ו-AM באחד מ-13.",
+   "say": "An example at six decibels: PSK errs on about one bit in four hundred twenty, FM on one in forty-three, and AM on one in thirteen.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.392,
+    5.118,
+    8.016,
+    10.5
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 158.72,
+   "d": 10.158,
+   "cap": "לכן תקשורת לוויינית משתמשת בעיקר במשפחת PSK. וב-AM, רצף אפסים נראה בדיוק כמו קישור שנפל.",
+   "say": "That's why satellite links use mostly the PSK family. And in AM, a run of zeros looks just like a lost link.",
+   "voice": [
+    0.15,
+    9.608
+   ],
+   "cues": [
+    3.462,
+    6.36
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 168.878,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 169.478,
+   "d": 10.9,
+   "cap": "כמה ביטים בשנייה? כל פרק זמן במצב אחד נקרא סמל, ובפולסים מלבניים האונה הראשית רחבה פי 2 מקצב הסמלים.",
+   "say": "How many bits a second? Each stretch in one state is a symbol, and with rectangular pulses the main lobe is twice the symbol rate.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    5.118,
+    8.016,
+    8.844
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 180.378,
+   "d": 10.9,
+   "cap": "דוגמה: 10 מגה-ביט בשנייה באפנון BPSK תופסים 20 מגה-הרץ, ונכנסים לערוץ של 36 מגה-הרץ. קצב כפול דורש 40, ולא נכנס.",
+   "say": "An example: ten megabits a second in BPSK take twenty megahertz, and fit a thirty-six megahertz channel. Double the rate needs forty, and doesn't fit.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.978,
+    3.876,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 191.278,
+   "d": 10.072,
+   "cap": "שתי דרכים לצאת מזה. באפנון QPSK יש שני ביטים בכל סמל, והפס נחצה כמעט בחינם. ופולסים מעוצבים דוחסים את הספקטרום.",
+   "say": "Two ways out. QPSK puts two bits in each symbol and halves the band, almost for free. And shaped pulses squeeze the spectrum.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    7.602
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 201.35,
+   "d": 10.986,
+   "cap": "מ-8PSK והלאה כל ביט דורש יחס אות לרעש גבוה יותר. כך 560 מגה-ביט בשנייה ב-375 מגה-הרץ עולים בהספק ובאנטנות.",
+   "say": "From 8PSK on, every bit needs more signal-to-noise. So five hundred sixty megabits a second in three hundred seventy-five megahertz cost power and antennas.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    8.43
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 212.336,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 212.936,
+   "d": 11.314,
+   "cap": "ועכשיו לשאלת הפרק, ממידע לגל ובחזרה. אור הופך למתח ולביטים, עם תיקון שגיאות וסנכרון, על הפאזה של גל נושא בתחום X.",
+   "say": "Now the chapter's question: information to a wave, and back. Light becomes voltage and bits, with error-correction and sync, on the phase of an X-band carrier.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    3.876,
+    5.118,
+    7.602,
+    8.844
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 224.25,
+   "d": 13.384,
+   "cap": "בדרך הגל נחלש, ורעש תרמי מצטרף. המקלט מסנן, מוצא את הסנכרון בקורלציה, מחליט, והקוד מתקן. הביטים חוזרים למספרים, ולתמונה.",
+   "say": "On the way the wave weakens and picks up thermal noise. The receiver filters, finds the sync by correlation, decides, and the code fixes flips. Bits become numbers, and an image.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    7.602,
+    11.328
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 237.634,
+   "d": 9.744,
+   "cap": "בכל חוליה יש פשרה: ביטים לדגימה מול קצב נתונים, פס רחב מול רעש, קצב גבוה מול הספק.",
+   "say": "Each link has a trade-off: bits per sample against data rate, a wide band against noise, a high rate against power.",
+   "voice": [
+    0.15,
+    9.194
+   ],
+   "cues": [
+    3.048,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 247.378,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 247.978,
+   "d": 12.556,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: זרם מתנודד באנטנה יוצר גל אלקטרומגנטי. λ = c/f, ודיפול ארוך כחצי ממנו.",
+   "say": "Three things to take away. One: an oscillating current in an antenna makes an electromagnetic wave. Lambda is c over f, and a dipole is about half of it.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    2.22,
+    6.774
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 260.534,
+   "d": 7.174,
+   "cap": "שניים: אפנון משנה אמפליטודה, תדר או פאזה, ובאותו הספק שיא PSK שוגה הכי מעט.",
+   "say": "Two: modulation changes amplitude, frequency or phase, and at the same peak power PSK errs least.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.15,
+    6.36
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 267.708,
+   "d": 8.088,
+   "cap": "שלושה: קצב דורש פס. QPSK חוצה אותו כמעט בחינם; מעבר לו, כל ביט עולה ביחס אות לרעש.",
+   "say": "Three: a rate needs a band. QPSK halves it almost free; beyond it, every bit costs signal-to-noise.",
+   "voice": [
+    0.15,
+    7.538
+   ],
+   "cues": [
+    0.15,
+    4.29
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 275.796,
+   "d": 10.43,
+   "cap": "זו השרשרת כולה. בסיכום הפרק: מתכננים אותה בעצמנו, להורדת תמונה מלוויין קטן.",
+   "say": "That's the whole chain. In the chapter summary: planning it ourselves, to bring down an image from a small satellite.",
+   "voice": [
+    0.15,
+    9.88
+   ],
+   "cues": [
+    1.392,
+    3.048,
+    6.36
+   ]
+  },
+  {
+   "id": "END",
+   "t": 286.226,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}
