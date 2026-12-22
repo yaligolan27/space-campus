@@ -161,7 +161,6 @@
     function land() { root.classList.remove('vt'); }
     /* a page that does not take part (another site, an older page) ends the transition early: that is not an error */
     if (vt && vt.ready) vt.ready.then(hush, hush);
-    if (vt && vt.updateCallbackDone) vt.updateCallbackDone.then(hush, hush);
     if (vt && vt.finished) vt.finished.then(land, land); else land();
   }
   W.addEventListener('pagehide', leave);

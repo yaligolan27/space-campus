@@ -161,7 +161,6 @@
     function land() { root.classList.remove('vt'); }
     /* a page that does not take part (another site, an older page) ends the transition early: that is not an error */
     if (vt && vt.ready) vt.ready.then(hush, hush);
-    if (vt && vt.updateCallbackDone) vt.updateCallbackDone.then(hush, hush);
     if (vt && vt.finished) vt.finished.then(land, land); else land();
   }
   W.addEventListener('pagehide', leave);
@@ -2185,6 +2184,9 @@ var App = (function () {
     }
     n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
     App.clear(root).appendChild(h('p', { class: 'app-load' }, 'פותחים את העמוד…'));
+    /* the campus does not take part in the change-of-page animation of a phone (engine/feel.js), and a browser reports one
+       that is left half way as an error there: so none is started on the way in */
+    window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
     var go = function () { location.replace(n.to); };
     A.door().then(go, go);
     return true;

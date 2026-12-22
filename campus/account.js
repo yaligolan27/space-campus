@@ -58,6 +58,9 @@
     }
     n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
     App.clear(root).appendChild(h('p', { class: 'app-load' }, 'פותחים את העמוד…'));
+    /* the campus does not take part in the change-of-page animation of a phone (engine/feel.js), and a browser reports one
+       that is left half way as an error there: so none is started on the way in */
+    window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
     var go = function () { location.replace(n.to); };
     A.door().then(go, go);
     return true;
