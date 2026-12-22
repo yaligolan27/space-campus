@@ -914,6 +914,57 @@ for (const scheme of ['light', 'dark']) {
   await v.ctx.close();
 }
 
+/* ---------- 8b. the look: colours, font and picture that each learner picks (settings) ---------- */
+console.log('8b. the look');
+{
+  const root = (q) => q.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r); return { look: r.getAttribute('data-look'), font: r.getAttribute('data-font'), pri: c.getPropertyValue('--m-pri').trim(),
+    bg: getComputedStyle(document.body).backgroundColor, face: getComputedStyle(document.body).fontFamily.split(',')[0].replace(/"/g, ''), bar: document.querySelector('meta[name="theme-color"]').content, kept: localStorage.getItem('campus:look') }; });
+  const LOOKS = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')).looks, green = LOOKS.find((l) => l.id === 'green');
+  const v = await open('/maslul/#/settings', { scheme: 'light' }), p = v.page;
+  const a = await root(p);
+  check('nobody picked: the campus as it is, and nothing is kept', !a.look && !a.font && a.kept === null && a.face === 'Rubik', JSON.stringify(a));
+  const tiles = await p.locator('#mylook [data-pick^="c:"]').evaluateAll((b) => b.map((x) => [x.getAttribute('data-pick').slice(2), x.innerText.trim(), x.getAttribute('aria-pressed')]));
+  check('the settings offer every look by name, the campus\' own first and marked', tiles.length === LOOKS.length + 1 && tiles[0][0] === 'campus' && tiles[0][2] === 'true' && LOOKS.every((l, i) => tiles[i + 1][0] === l.id && tiles[i + 1][1] === l.n && tiles[i + 1][2] === 'false'), JSON.stringify(tiles));
+  check('each sample is in its own colours', new Set(await p.locator('#mylook .lk-s .a').evaluateAll((e) => e.map((x) => getComputedStyle(x).backgroundColor))).size === tiles.length);
+  await p.evaluate(() => { window.__h1 = document.querySelector('#main h1'); });
+  await p.click('[data-pick="c:green"]');
+  const b = await root(p);
+  check('a press on a look: the colours change at once, the browser\'s bar with them', b.look === 'green' && b.pri === green.day.pri && b.bar === green.day.bg && b.bg !== a.bg, JSON.stringify(b));
+  check('the screen itself is not drawn again', await p.evaluate(() => window.__h1 === document.querySelector('#main h1')));
+  check('it is kept as one JSON value, the kind the account sync carries', JSON.parse(b.kept).c === 'green', b.kept);
+  check('the mark moves to the look that was picked', await p.locator('[data-pick^="c:"][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).join()) === 'c:green');
+  await p.click('[data-pick="f:heebo"]'); await p.click('[data-pick="p:earth"]');
+  const c = await root(p);
+  check('the font changes on the whole site, from the site\'s own files', c.font === 'heebo' && c.face === 'Heebo' && c.look === 'green' && await p.evaluate(() => document.fonts.load('700 20px Heebo', 'א').then((f) => f.length > 0)), JSON.stringify(c));
+  await p.click('#sideNav [data-theme-set="dark"]');
+  const d = await root(p);
+  check('at night: the same look in its night colours', d.look === 'green' && d.pri === green.night.pri && d.bar === green.night.bg, JSON.stringify(d));
+  await p.goto(BASE + '/maslul/#/'); await p.reload({ waitUntil: 'commit' });
+  await p.waitForFunction(() => document.body);
+  check('the next visit opens in the look, before anything is drawn', await p.evaluate(() => [document.documentElement.getAttribute('data-look'), document.documentElement.getAttribute('data-font')].join()) === 'green,heebo');
+  await p.waitForSelector('.hero .hero-ph img');
+  check('the picture that was picked is on the "continue" card', await p.waitForFunction(() => { const i = document.querySelector('.hero .hero-ph img.e'); return i && i.complete && i.naturalWidth > 0 && /earth/.test(i.src); }, null, { timeout: 5000 }).then(() => true, () => false));
+  check('the logo is the same for everybody', await p.locator('.logos img').first().getAttribute('src') === '../assets/img/campus-icon-192.png');
+  await p.evaluate(() => { localStorage.setItem('campus:look', JSON.stringify({ c: 'pink' })); location.hash = '#/me'; });
+  await p.waitForFunction(() => document.documentElement.getAttribute('data-look') === 'pink', null, { timeout: 3000 }).catch(() => {});
+  const e = await root(p);
+  check('a look that arrives from another device shows on the next change of screen', e.look === 'pink' && !e.font, JSON.stringify(e));
+  await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('[data-pick-any]');
+  await p.click('[data-pick-any]');
+  const f = await root(p);
+  check('"surprise": another look, never the one that is on', f.look !== 'pink' && JSON.parse(f.kept).c === (f.look || 'campus'), JSON.stringify(f));
+  await p.click('[data-pick="c:campus"]');
+  check('and back to the campus\' own colours', (await root(p)).look === null);
+  check('no errors, nothing from outside', !v.errors.length && !v.outside.length, v.errors.concat(v.outside).join(' | '));
+  await v.ctx.close();
+  const w = await open('/maslul/#/sys/settings', { width: 390, scheme: 'dark', store: { 'campus:look': '{"c":"nosuch","f":"google","p":"moon"}' } });
+  const g = await root(w.page);
+  check('a look that no longer exists: the campus\' own colours, the rest as picked', g.look === null && g.font === 'google', JSON.stringify(g));
+  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === LOOKS.length + 1 + 4 + 4 && await sideways(w.page) <= 0);
+  if (SHOTS) await w.page.screenshot({ path: join(SHOTS, 'look-390.png'), fullPage: true });
+  await w.ctx.close();
+}
+
 /* ---------- 9. on a phone ---------- */
 console.log('9. on a phone');
 for (const scheme of ['dark', 'light']) {

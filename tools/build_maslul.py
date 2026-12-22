@@ -9,6 +9,8 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
   <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline), for every course
   <out>/data/<course>-cards.json  the review questions of every chapter, for the daily practice of the campus (one
                                 practice for all the digital courses)
+                                and the names of the looks a learner can pick
+  <out>/looks.css               the colours of those looks (tools/build_looks.py, from engine/looks.json)
   <out>/data/covers/<course>.svg  the picture of the course on its card: courses/<course>/cover.svg, or, for a course that
                                 has none yet, one drawn here from its id, so no two courses share a picture
 
@@ -42,6 +44,8 @@ import html
 import json
 import re
 from pathlib import Path
+
+import build_looks
 
 
 
@@ -358,7 +362,8 @@ def main():
         if soon:                         # chapters still in preparation: grey stations on the course map
             catalog[-1]["soon"] = soon
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
-    (out / "catalog.json").write_text(json.dumps({"courses": catalog}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    looks = build_looks.write(Path(a.out))      # looks.css, beside the app's own styles; the settings list them by name
+    (out / "catalog.json").write_text(json.dumps({"courses": catalog, "looks": looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):
         return
     # [Apollo adaptation] the in-person system of Apollo (#/sys)

@@ -117,6 +117,7 @@
     pin: '<path d="M12 21.5s7-6 7-11.5a7 7 0 1 0-14 0c0 5.5 7 11.5 7 11.5z"/><path d="m9.2 10.2 2 2 3.6-3.8"/>',
     home: '<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    mix: '<path d="M4 7h3.5c5 0 5 10 10 10H20M4 17h3.5c1.6 0 2.7-1 3.5-2.4M14 9.2C14.8 7.9 15.9 7 17.5 7H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
     moon: '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>',
     star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',
@@ -618,7 +619,7 @@
   function setTheme(t) {
     R.setAttribute('data-theme', t);
     try { localStorage.setItem('campus:theme', t); } catch (e) {}
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'light' ? '#F3F6FD' : '#0A0F26');
+    barColor();
     [].forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === t)); });
     var tb = document.getElementById('themeBtn'); if (tb) tb.innerHTML = ic(t === 'light' ? 'moon' : 'sun');
     if (GL && GL.pk && document.getElementById('glBody')) {                   /* the drawings of the glossary are drawn again in the new colours */
@@ -631,17 +632,89 @@
     return '<div class="seg" role="group" aria-label="מצב תצוגה"><button type="button" data-theme-set="light" aria-pressed="' + (R.getAttribute('data-theme') === 'light') + '">' + ic('sun') + 'בהיר</button><button type="button" data-theme-set="dark" aria-pressed="' + (R.getAttribute('data-theme') !== 'light') + '">' + ic('moon') + 'כהה</button></div>';
   }
 
+  /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
+     Kept as one JSON value, campus:look = {c: colours, f: font, p: picture of the "continue" card}, so campus-sync.js carries
+     it to the account and the look is the same on every device; day or night stays with the device (campus:theme). The colours
+     are looks.css (engine/looks.json) under data-look, the font is --m-font under data-font (app.css): a look never changes
+     a screen, a size or a word, and the logo is one for everybody. index.html sets both before the first paint. */
+  var LOOK_KEY = 'campus:look';
+  var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData) */
+  var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
+  var PICS = [{ id: 'draw', n: 'ציור' }, { id: 'earth', n: 'כדור הארץ' }, { id: 'moon', n: 'הירח' }, { id: 'station', n: 'תחנת החלל' }];
+  var LOOK_SEEN = null;                                                       /* the value the screen shows now */
+  function lookRaw() { try { return localStorage.getItem(LOOK_KEY) || ''; } catch (e) { return ''; } }
+  function lookNow() {
+    var o = null;
+    try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
+    function known(list, id) { return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
+    o = o || {};
+    return { c: known(LOOKS, o.c), f: known(FONTS, o.f), p: known(PICS, o.p) };
+  }
+  function lookShow() {
+    var k = lookNow(); LOOK_SEEN = lookRaw();
+    [['data-look', k.c, 'campus'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
+    barColor();
+    [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) { var v = b.getAttribute('data-pick').split(':'); b.setAttribute('aria-pressed', String(k[v[0]] === v[1])); });
+  }
+  function barColor() {                                                      /* the browser's own bar takes the ground of the screen */
+    var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(R).getPropertyValue('--m-bg').trim();
+    if (m && c) m.setAttribute('content', c);
+  }
+  /* a pick shows at once, spreading from the finger; the screen itself is not drawn again */
+  function lookPick(what, id, x, y) {
+    var k = lookNow(), was = k[what]; k[what] = id;
+    if (was === id) return;
+    try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
+    if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush();
+    if (what === 'c') spread(lookShow, x, y); else lookShow();
+  }
+  function spread(paint, x, y) {
+    if (!document.startViewTransition || !R.animate || x == null || matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(); return; }
+    var far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    R.classList.add('spread');
+    var t = document.startViewTransition(paint);
+    t.ready.then(function () {
+      R.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + far + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 420, easing: 'cubic-bezier(.3,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(function () {});
+    t.finished.catch(function () {}).then(function () { R.classList.remove('spread'); });
+  }
+  /* the samples in the settings: each is a small home screen in the look's own colours (data-look on the sample) */
+  function lookTiles() {
+    var k = lookNow();
+    return '<div class="lk-g" role="group" aria-label="צבעים">' + LOOKS.map(function (l) {
+      return '<button type="button" class="lk" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
+    }).join('') + '</div>';
+  }
+  function fontTiles() {
+    var k = lookNow();
+    return '<div class="lk-g four" role="group" aria-label="גופן">' + FONTS.map(function (f) {
+      return '<button type="button" class="lk f" data-pick="f:' + f.id + '" aria-pressed="' + (k.f === f.id) + '"><span class="lk-f" data-font="' + f.id + '" aria-hidden="true">אבג 123</span><b>' + esc(f.n) + '</b>' + ic('check') + '</button>';
+    }).join('') + '</div>';
+  }
+  function picTiles() {
+    var k = lookNow();
+    return '<div class="lk-g four" role="group" aria-label="התמונה בכרטיס ממשיכים">' + PICS.map(function (p) {
+      return '<button type="button" class="lk p" data-pick="p:' + p.id + '" aria-pressed="' + (k.p === p.id) + '"><span class="lk-p" aria-hidden="true">' + heroArt(p.id) + '</span><b>' + esc(p.n) + '</b>' + ic('check') + '</button>';
+    }).join('') + '</div>';
+  }
+
   /* ---------- pictures ---------- */
-  function heroArt() {
+  /* the picture of the "continue" card: the drawing in the colours of the look, or real photographs cut out on them (NASA,
+     public domain: Earth AS17-148-22727, the Moon AS11-44-6667, the station S102E5363, Skylab SL4-143-4706) */
+  var PHOTOS = { earth: ['earth', 'iss'], moon: ['moon', 'skylab'], station: ['station'] };
+  function heroArt(pic) {
+    var ph = PHOTOS[pic || lookNow().p];
+    if (ph) return '<span class="hero-art hero-ph" data-ph="' + ph[0] + '" aria-hidden="true">' + ph.map(function (f, i) { return '<img class="' + (i ? 's' : 'e') + '" src="media/look/' + f + '.webp" alt="" decoding="async" draggable="false">'; }).join('') + '</span>';
     return '<svg class="hero-art" viewBox="0 0 460 200" preserveAspectRatio="xMinYMid slice" aria-hidden="true">' +
-      '<g fill="#FFFFFF"><circle cx="300" cy="30" r="1.2" opacity=".7"/><circle cx="380" cy="120" r="1" opacity=".5"/><circle cx="250" cy="170" r="1.3" opacity=".6"/><circle cx="420" cy="60" r="1" opacity=".6"/><circle cx="330" cy="90" r="1" opacity=".4"/></g>' +
-      '<circle cx="120" cy="150" r="150" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2"/>' +
-      '<circle cx="120" cy="150" r="96" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 7"/>' +
-      '<circle cx="120" cy="150" r="44" fill="#5E8BFF"/>' +
-      '<path d="M92 128c8-8 22-10 30-4 6 5 2 13-6 15-9 2-12 10-20 8-7-2-9-13-4-19zM128 158c7-3 15 0 17 7 2 8-6 14-13 12-7-3-10-15-4-19z" fill="#9DF0C8" fill-opacity=".85"/>' +
-      '<circle cx="120" cy="150" r="44" fill="none" stroke="#CFE0FF" stroke-opacity=".7" stroke-width="3"/>' +
-      '<path d="M146.5 114.6 226 44" stroke="#FFD978" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/><circle cx="146.5" cy="114.6" r="5" fill="#FFD978"/>' +
-      '<g transform="translate(226 44) rotate(-42)"><rect x="-26" y="-6" width="18" height="12" rx="2" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.5"/><rect x="8" y="-6" width="18" height="12" rx="2" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.5"/><rect x="-8" y="-9" width="16" height="18" rx="4" fill="#FFB81C" stroke="#FFFFFF" stroke-width="2"/></g></svg>';
+      '<g class="ha-l"><circle cx="300" cy="30" r="1.2" opacity=".7"/><circle cx="380" cy="120" r="1" opacity=".5"/><circle cx="250" cy="170" r="1.3" opacity=".6"/><circle cx="420" cy="60" r="1" opacity=".6"/><circle cx="330" cy="90" r="1" opacity=".4"/></g>' +
+      '<circle cx="120" cy="150" r="150" class="ha-c" stroke-opacity=".5" stroke-width="2"/>' +
+      '<circle cx="120" cy="150" r="96" class="ha-c" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 7"/>' +
+      '<circle cx="120" cy="150" r="44" class="ha-p"/>' +
+      '<path d="M92 128c8-8 22-10 30-4 6 5 2 13-6 15-9 2-12 10-20 8-7-2-9-13-4-19zM128 158c7-3 15 0 17 7 2 8-6 14-13 12-7-3-10-15-4-19z" class="ha-g"/>' +
+      '<circle cx="120" cy="150" r="44" fill="none" class="ha-r" stroke-opacity=".7" stroke-width="3"/>' +
+      '<path d="M146.5 114.6 226 44" class="ha-o" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/><circle cx="146.5" cy="114.6" r="5" class="ha-d"/>' +
+      '<g transform="translate(226 44) rotate(-42)"><rect x="-26" y="-6" width="18" height="12" rx="2" class="ha-w" stroke-width="1.5"/><rect x="8" y="-6" width="18" height="12" rx="2" class="ha-w" stroke-width="1.5"/><rect x="-8" y="-9" width="16" height="18" rx="4" class="ha-b" stroke-width="2"/></g></svg>';
   }
   var ART = {
     digital: '<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#16307F"/><g fill="#FFFFFF" opacity=".6"><circle cx="30" cy="20" r="1.1"/><circle cx="90" cy="40" r="1"/><circle cx="250" cy="24" r="1.2"/><circle cx="200" cy="12" r="1"/></g><circle cx="140" cy="190" r="110" fill="#3F78F5"/><path d="M70 120c18-16 44-18 60-8 12 8 4 20-10 22-20 4-30 14-48 8-10-4-12-14-2-22zM170 112c12-6 28-2 34 8 4 10-8 18-20 16-12-2-22-16-14-24z" fill="#8EEBC0" opacity=".9"/><circle cx="140" cy="190" r="110" fill="none" stroke="#BFD4FF" stroke-width="3" opacity=".7"/><ellipse cx="140" cy="84" rx="124" ry="34" fill="none" stroke="#FFD978" stroke-width="2" stroke-dasharray="4 6" transform="rotate(-10 140 84)"/><g transform="translate(218 44) rotate(-30)"><rect x="-22" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"/><rect x="8" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"/><rect x="-7" y="-8" width="14" height="16" rx="3.5" fill="#FFB81C" stroke="#FFFFFF" stroke-width="1.8"/></g></svg>',
@@ -4766,12 +4839,15 @@
   function settingsScreen() {
     var s = state(), pr = practice(s), h = hint() || {}, sys = SP.sys, me = sys ? SYS_LINKS.me : '#/me';
     APP.innerHTML = (sys ? sbar(setHref(), s, pr) : cbar(setHref(), s, pr)) + '<main class="wrap narrow set" id="main">' +
-      '<div class="hello"><h1>הגדרות</h1><p>התצוגה, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
-      '<section class="card" aria-label="תצוגה וצלילים"><div class="card-h"><h2>תצוגה וצלילים</h2></div><div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. הבחירה נשמרת במכשיר הזה.</small></span>' + themeSeg() + '</div>' +
+      '<div class="hello"><h1>הגדרות</h1><p>העיצוב שלי, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
+      '<section class="card" id="mylook" aria-label="העיצוב שלי"><div class="card-h"><h2>העיצוב שלי</h2></div>' +
+        '<div class="set-l set-any"><span class="grow"><b>צבעים</b><small>הצבעים, הגופן והתמונה נשמרים בחשבון ומופיעים בכל מכשיר.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + lookTiles() +
+        '<div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. נשמר במכשיר הזה.</small></span>' + themeSeg() + '</div>' +
+        '<div class="set-l"><span class="grow"><b>גופן</b></span></div>' + fontTiles() +
+        '<div class="set-l"><span class="grow"><b>התמונה בכרטיס "ממשיכים"</b><small>הצילומים: נאס״א.</small></span></div>' + picTiles() + '</section>' +
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
-        (window.CampusFx ? '<div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
-          '<button type="button" class="sw" data-fx-sound aria-pressed="' + (window.CampusFx.sound() ? 'true' : 'false') + '" aria-label="' + (window.CampusFx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div>' : '') +
-        '</section>' +
+        (window.CampusFx ? '<section class="card" aria-label="צלילים"><div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
+          '<button type="button" class="sw" data-fx-sound aria-pressed="' + (window.CampusFx.sound() ? 'true' : 'false') + '" aria-label="' + (window.CampusFx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div></section>' : '') +
       '<section class="card" aria-label="החשבון"><div class="card-h"><h2>החשבון</h2></div>' +
         '<div class="me-id"><span class="av big" aria-hidden="true">' + (h.n ? esc(h.n.trim().charAt(0)) : ic('user')) + '</span><span class="grow"><b>' + esc(h.n || 'החשבון שלי') + '</b><small id="setMail">' + esc(roleWord()) + '</small></span></div>' +
         setRow(me, 'user', 'האזור האישי', 'ההתקדמות שלי, הפרטים שלי ועריכה שלהם') +
@@ -4962,7 +5038,11 @@
     APP.removeAttribute('aria-busy');
   }
   var lastHash = null, PREV = '';                 /* PREV: the screen before this one (a practice session closes back to it) */
-  function go() { var h = location.hash; if (h !== lastHash) { PREV = lastHash || ''; lastHash = h; window.scrollTo(0, 0); } route(); }
+  function go() {
+    var h = location.hash; if (h !== lastHash) { PREV = lastHash || ''; lastHash = h; window.scrollTo(0, 0); }
+    if (lookRaw() !== LOOK_SEEN) lookShow();                                  /* picked on another device, and arrived with the sync */
+    route();
+  }
   /* a lesson, a talk with Riki, the commanders' system, the dashboard or the management of the campus in the middle is not
      drawn again, and neither is a screen with a form somebody is filling (data-hold) */
   function quiet() { return !document.body.classList.contains('in-player') && !RK.S && !stfOpen() && !admOpen() && !mngOpen() && !document.querySelector('[data-hold]'); }
@@ -4990,6 +5070,7 @@
         });
       });
     }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (cat) {
+      LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []);
       /* then the outline of every course in it (a few KB each) */
       return Promise.all((cat.courses || []).map(function (e) {
         return fetch('data/' + e.id + '.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -5001,6 +5082,7 @@
         x.o.chapters.forEach(function (ch) { ch.course = x.e.id; CH_OF[ch.id] = x.o; });
       });
       if (!COURSES[SYS_COURSE]) throw new Error('no ' + SYS_COURSE);
+      lookShow();
       return all;
     });
   }
@@ -5035,13 +5117,21 @@
         var b = e.target.closest && e.target.closest('[data-theme-set],[data-theme-flip]'); if (!b) return;
         setTheme(b.hasAttribute('data-theme-flip') ? (R.getAttribute('data-theme') === 'light' ? 'dark' : 'light') : b.getAttribute('data-theme-set'));
       });
+      document.addEventListener('click', function (e) {                       /* the settings, "העיצוב שלי" */
+        var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any]'); if (!b) return;
+        var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k;
+        if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
+        k = lookNow(); v = LOOKS.filter(function (l) { return l.id !== k.c; });
+        lookPick('c', v[Math.floor(Math.random() * v.length)].id, x, y);
+      });
       document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never
          reloaded under the hand; a lesson in the middle holds the record it opened with, so it alone starts again from it */
-      document.addEventListener('campus:restored', function () { digBind(); if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
+      document.addEventListener('campus:restored', function () { lookShow(); digBind(); if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
       window.addEventListener('pageshow', function (e) { if (e.persisted && quiet()) route(); });
       window.addEventListener('storage', function (e) {
         if (e.key === 'campus:theme' && e.newValue) setTheme(e.newValue);
+        else if (e.key === LOOK_KEY) lookShow();
         else if ((e.key === STATE_KEY || e.key === DIG_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
       });
     }).catch(function (e) { console.error(e && e.stack);

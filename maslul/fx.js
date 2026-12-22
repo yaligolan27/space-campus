@@ -135,7 +135,11 @@
   }
 
   /* ---------- visual effects ---------- */
-  var COLORS = ['#FFC233', '#12A160', '#3D6BF2', '#9C86FF', '#FF7D5C', '#FFFFFF'];
+  var OWN = ['#FFC233', '#12A160', '#3D6BF2', '#9C86FF', '#FF7D5C', '#FFFFFF'];
+  function lookColors() {                                 /* the confetti in the colours the learner picked (data-look), or the campus' own */
+    var st = D.documentElement.hasAttribute('data-look') ? getComputedStyle(D.documentElement) : null;
+    return st ? ['sun', 'ok', 'pri', 'vio', 'hero', 'coral'].map(function (n, i) { return st.getPropertyValue('--m-' + n).trim() || OWN[i]; }) : OWN;
+  }
   function layer() {
     var l = D.getElementById('fx-layer');
     if (!l) { l = D.createElement('div'); l.id = 'fx-layer'; l.setAttribute('aria-hidden', 'true'); D.body.appendChild(l); }
@@ -150,7 +154,7 @@
   /* a few stars fly out of an element: a right answer */
   function burst(el, n) {
     if (!motion() || !el || !el.animate) return;
-    var c = center(el), l = layer(), k, p, a, d, s;
+    var c = center(el), l = layer(), k, p, a, d, s, COLORS = lookColors();
     if (c.y < -40 || c.y > W.innerHeight + 40) return;
     n = n || 9;
     for (k = 0; k < n; k++) {
@@ -170,7 +174,7 @@
     if (!motion()) return;
     if (RAIN) RAIN();
     var cv = D.createElement('canvas'), g = cv.getContext && cv.getContext('2d'); if (!g) return;
-    var dpr = Math.min(W.devicePixelRatio || 1, 2), w = W.innerWidth, h = W.innerHeight, ps = [], raf = 0, t0 = 0, life = big ? 2600 : 1500, k, c = center(from);
+    var dpr = Math.min(W.devicePixelRatio || 1, 2), w = W.innerWidth, h = W.innerHeight, ps = [], raf = 0, t0 = 0, life = big ? 2600 : 1500, k, c = center(from), COLORS = lookColors();
     cv.className = 'fx-rain'; cv.width = w * dpr; cv.height = h * dpr;
     layer().appendChild(cv); g.scale(dpr, dpr);
     function add(x, y, ang, spread, speed, n) {
