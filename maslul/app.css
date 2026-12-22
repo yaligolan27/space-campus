@@ -98,10 +98,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .hero-t h2{font-size:27px;font-weight:800;line-height:1.2}
 .hero-t p{font-size:16px;color:var(--hsub2)}
 .hero-art{position:absolute;inset-inline-end:0;top:0;height:100%;width:46%}
-/* its picture: the drawing in the colours of the card, or photographs cut out on it (app.js, heroArt) */
-.ha-l{fill:var(--m-hink,#FFFFFF)}.ha-c{fill:none;stroke:var(--m-hink,#FFFFFF)}
-.ha-p{fill:var(--m-h-p,#5E8BFF)}.ha-g{fill:var(--m-h-g,#9DF0C8);fill-opacity:.85}.ha-r{stroke:var(--m-h-r,#CFE0FF)}
-.ha-o{stroke:var(--m-h-o,#FFD978)}.ha-d{fill:var(--m-h-o,#FFD978)}.ha-w{fill:var(--m-h-w,#8FB4FF);stroke:var(--m-hink,#FFFFFF)}.ha-b{fill:var(--m-h-b,#FFB81C);stroke:var(--m-hink,#FFFFFF)}
+/* its picture: photographs cut out on the card, or the orbits drawn in its colours (app.js, heroArt) */
 .hero>svg.hero-art{top:auto;bottom:0;height:auto;max-height:100%;aspect-ratio:13/10}          /* on a narrow card the drawing gets smaller, not cut */
 .hero-ph{overflow:hidden;pointer-events:none;container-type:size}
 .hero-ph img{--u:min(1cqh,.49cqw);position:absolute;display:block;max-width:none}               /* one hundredth of the height of the card, less where it is narrow, so a picture is never cut at the words */
@@ -132,7 +129,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .sec-h h2{font-size:21px;font-weight:800}
 .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
 .cc{display:flex;flex-direction:column;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:22px;overflow:hidden}
-.cc-art{display:block;width:100%;height:128px;object-fit:cover;background:#16307F}
+.cc-art{display:block;width:100%;height:128px;object-fit:cover;background:#05070F}
 .cc-b{padding:14px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
 .cc-b b{font-size:17.5px;font-weight:700;line-height:1.3}
 .cc-b small{font-size:14px;color:var(--mut);line-height:1.4}

@@ -51,12 +51,10 @@ def check(look: dict) -> list[str]:
 
 
 def declare(t: dict) -> str:
-    """The values of one mode. The rest of the roles follow from them: the drawing on the "continue" card is made of the
-    card's own colour and ink, and the ground is plain (the stars and the glow belong to the campus' own night). hero2, the
+    """The values of one mode. The ground is plain (the stars and the glow belong to the campus' own night). hero2, the
     second tone of a card that is folded in two, is written for every look, so a sample never takes the one of the page."""
     own = "".join(f"--m-{NAMES.get(k, k)}:{v};" for k, v in {"hero2": t["hero"], **t}.items())
-    mix = lambda name, p: f"--m-h-{name}:color-mix(in srgb,{t['hink']} {p}%,{t['hero']});"
-    return own + "--m-todo:var(--m-mut);--m-glow:none;--m-stars:none;" + mix("p", 26) + mix("g", 58) + mix("r", 80) + mix("w", 40) + mix("o", 72) + f"--m-h-b:{t['hbtn']};"
+    return own + "--m-todo:var(--m-mut);--m-glow:none;--m-stars:none;"
 
 
 def tokens() -> tuple[str, str]:

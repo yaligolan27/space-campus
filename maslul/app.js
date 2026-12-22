@@ -644,7 +644,7 @@
   var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the next two */
   var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
   var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
-  var PICS = [{ id: 'draw', n: 'ציור' }, { id: 'earth', n: 'כדור הארץ' }, { id: 'moon', n: 'הירח' }, { id: 'station', n: 'תחנת החלל' },
+  var PICS = [{ id: 'earth', n: 'כדור הארץ' }, { id: 'moon', n: 'הירח' }, { id: 'station', n: 'תחנת החלל' },
     { id: 'saturn', n: 'שבתאי' }, { id: 'jupiter', n: 'צדק' }, { id: 'mars', n: 'מאדים' }, { id: 'orbits', n: 'מסלולים' }];
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
   function lookRaw() { try { return localStorage.getItem(LOOK_KEY) || ''; } catch (e) { return ''; } }
@@ -741,8 +741,8 @@
   }
 
   /* ---------- pictures ---------- */
-  /* the picture of the "continue" card: a drawing in the colours of the look, or real photographs cut out on them (NASA,
-     public domain: Earth AS17-148-22727, the Moon AS11-44-6667, the station S102E5363, Skylab SL4-143-4706, Mars PIA00407,
+  /* the picture of the "continue" card: real photographs cut out on the colour of the look, Earth for whoever did not choose
+     (the user, 12-22: the photographs stay, the drawing that was here does not come back), or the drawn orbits (NASA, public domain: Earth AS17-148-22727, the Moon AS11-44-6667, the station S102E5363, Skylab SL4-143-4706, Mars PIA00407,
      Jupiter PIA26077, Saturn PIA11141) */
   var PHOTOS = { earth: ['earth', 'iss'], moon: ['moon', 'skylab'], station: ['station'], saturn: ['saturn'], jupiter: ['jupiter'], mars: ['mars'] };
   var ORBITS = document.getElementById('artOrbits').innerHTML;                /* drawn once, in engine/art-orbits.svg */
@@ -750,26 +750,14 @@
     pic = pic || lookNow().p;
     var ph = PHOTOS[pic];
     if (pic === 'orbits') return ORBITS;
-    if (ph) return '<span class="hero-art hero-ph" data-ph="' + ph[0] + '" aria-hidden="true">' + ph.map(function (f, i) { return '<img class="' + (i ? 's' : 'e') + '" src="media/look/' + f + '.webp" alt="" decoding="async" draggable="false">'; }).join('') + '</span>';
-    return '<svg class="hero-art" viewBox="0 0 460 200" preserveAspectRatio="xMinYMid slice" aria-hidden="true">' +
-      '<g class="ha-l"><circle cx="300" cy="30" r="1.2" opacity=".7"/><circle cx="380" cy="120" r="1" opacity=".5"/><circle cx="250" cy="170" r="1.3" opacity=".6"/><circle cx="420" cy="60" r="1" opacity=".6"/><circle cx="330" cy="90" r="1" opacity=".4"/></g>' +
-      '<circle cx="120" cy="150" r="150" class="ha-c" stroke-opacity=".5" stroke-width="2"/>' +
-      '<circle cx="120" cy="150" r="96" class="ha-c" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 7"/>' +
-      '<circle cx="120" cy="150" r="44" class="ha-p"/>' +
-      '<path d="M92 128c8-8 22-10 30-4 6 5 2 13-6 15-9 2-12 10-20 8-7-2-9-13-4-19zM128 158c7-3 15 0 17 7 2 8-6 14-13 12-7-3-10-15-4-19z" class="ha-g"/>' +
-      '<circle cx="120" cy="150" r="44" fill="none" class="ha-r" stroke-opacity=".7" stroke-width="3"/>' +
-      '<path d="M146.5 114.6 226 44" class="ha-o" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/><circle cx="146.5" cy="114.6" r="5" class="ha-d"/>' +
-      '<g transform="translate(226 44) rotate(-42)"><rect x="-26" y="-6" width="18" height="12" rx="2" class="ha-w" stroke-width="1.5"/><rect x="8" y="-6" width="18" height="12" rx="2" class="ha-w" stroke-width="1.5"/><rect x="-8" y="-9" width="16" height="18" rx="4" class="ha-b" stroke-width="2"/></g></svg>';
+    return '<span class="hero-art hero-ph" data-ph="' + ph[0] + '" aria-hidden="true">' + ph.map(function (f, i) { return '<img class="' + (i ? 's' : 'e') + '" src="media/look/' + f + '.webp" alt="" decoding="async" draggable="false">'; }).join('') + '</span>';
   }
-  var ART = {
-    digital: '<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#16307F"/><g fill="#FFFFFF" opacity=".6"><circle cx="30" cy="20" r="1.1"/><circle cx="90" cy="40" r="1"/><circle cx="250" cy="24" r="1.2"/><circle cx="200" cy="12" r="1"/></g><circle cx="140" cy="190" r="110" fill="#3F78F5"/><path d="M70 120c18-16 44-18 60-8 12 8 4 20-10 22-20 4-30 14-48 8-10-4-12-14-2-22zM170 112c12-6 28-2 34 8 4 10-8 18-20 16-12-2-22-16-14-24z" fill="#8EEBC0" opacity=".9"/><circle cx="140" cy="190" r="110" fill="none" stroke="#BFD4FF" stroke-width="3" opacity=".7"/><ellipse cx="140" cy="84" rx="124" ry="34" fill="none" stroke="#FFD978" stroke-width="2" stroke-dasharray="4 6" transform="rotate(-10 140 84)"/><g transform="translate(218 44) rotate(-30)"><rect x="-22" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"/><rect x="8" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"/><rect x="-7" y="-8" width="14" height="16" rx="3.5" fill="#FFB81C" stroke="#FFFFFF" stroke-width="1.8"/></g></svg>',
-    system: '<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#0B4F58"/><g fill="#FFFFFF" opacity=".55"><circle cx="24" cy="18" r="1.1"/><circle cx="260" cy="30" r="1"/><circle cx="40" cy="110" r="1.2"/></g><circle cx="140" cy="64" r="16" fill="#5E8BFF"/><circle cx="140" cy="64" r="16" fill="none" stroke="#BFD4FF" stroke-width="2"/><ellipse cx="140" cy="64" rx="44" ry="20" fill="none" stroke="#7BE6D9" stroke-width="2"/><ellipse cx="140" cy="64" rx="84" ry="36" fill="none" stroke="#FFD978" stroke-width="2" stroke-dasharray="3 6"/><ellipse cx="140" cy="64" rx="126" ry="52" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".5"/><circle cx="184" cy="64" r="5" fill="#7BE6D9"/><circle cx="68" cy="45" r="5" fill="#FFD978"/><circle cx="246" cy="92" r="5" fill="#FFFFFF"/></svg>'
-  };
-  /* the picture of a digital course on its card: its own, from the catalog (tools/build_maslul.py writes data/covers/<id>.svg,
-     drawn for the course or, when it has none yet, drawn from its id), so no two courses look the same (the user, 12-21) */
-  function coverArt(cat) {
-    return cat && cat.cover ? '<img class="cc-art" src="' + esc(cat.cover) + '" alt="" decoding="async" draggable="false">' : ART.digital;
-  }
+  /* The photograph on the card of a course (campus/assets/covers): its own, named in courses.json and written to the catalog by
+     tools/build_maslul.py, so no two courses look the same (the user, 12-21), and always a photograph (12-22). The card of
+     the in-person system has the ground station. */
+  function coverImg(src) { return '<img class="cc-art" src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
+  function coverArt(cat) { return coverImg(cat.cover); }
+  var ART = { system: coverImg('../assets/covers/dish.webp') };
   /* ---------- pieces shared by the screens ---------- */
   /* The main navigation of a wide screen: one side bar, the same on every screen of the space. The user (12-14, 21:54 and
      21:56 IL): the options stand at the side as in the previous system, never a row that jumps to the top, and the bar joins

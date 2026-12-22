@@ -303,6 +303,6 @@
     {"id": "earth", "n": "כדור הארץ בלילה", "c": "sky", "b": "earth", "p": "earth", "t": "dark"},
     {"id": "jupiter", "n": "צדק", "c": "mint", "b": "jupiter", "p": "jupiter", "t": "dark"},
     {"id": "orbits", "n": "מסלולים", "c": "navy", "b": "orbits", "p": "orbits", "t": "light"},
-    {"id": "campus", "n": "כמו בהתחלה", "c": "campus", "b": "none", "p": "draw"}
+    {"id": "campus", "n": "כמו בהתחלה", "c": "campus", "b": "none", "p": "earth"}
   ]
 }
