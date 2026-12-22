@@ -9,8 +9,8 @@ on:
     branches: ["claude/**"]
     paths: ["tools/video/render-queue.json"]
 
-concurrency:                 # הפקה אחת בכל רגע; הבאה מחכה בתור
-  group: render-videos
+concurrency:                 # הפקה אחת בכל רגע לכל ענף; הבאה של אותו ענף מחכה בתור
+  group: render-videos-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -36,11 +36,19 @@ jobs:
             /tools/video/videos.json
             /courses/**/videos/**/timeline.*.json
           sparse-checkout-cone-mode: false
+      # ענף חדש שנדחף עם אותה רשימה שכבר ב-main לא ביקש הפקה: אין מה לצייר
+      - id: new
+        run: |
+          git fetch -q --depth=1 origin main
+          git show FETCH_HEAD:tools/video/render-queue.json > "$RUNNER_TEMP/main-queue.json" || true
+          if cmp -s tools/video/render-queue.json "$RUNNER_TEMP/main-queue.json"; then echo "yes=0" >> "$GITHUB_OUTPUT"; else echo "yes=1" >> "$GITHUB_OUTPUT"; fi
       - id: q
         shell: python
+        env:
+          NEW: ${{ steps.new.outputs.yes }}
         run: |
           import json, math, os
-          q = json.load(open('tools/video/render-queue.json')); reg = json.load(open('tools/video/videos.json')); chunks, videos = [], []
+          q = json.load(open('tools/video/render-queue.json')); q['videos'] = q['videos'] if os.environ['NEW'] == '1' else []; reg = json.load(open('tools/video/videos.json')); chunks, videos = [], []
           for v in q['videos']:
               n = math.ceil(json.load(open(f"{reg[v]['timeline']}/timeline.{q['lang']}.json"))['duration'] / 45)
               videos.append(dict(video=v, n=n)); chunks += [dict(video=v, i=i, n=n) for i in range(n)]

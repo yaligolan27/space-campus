@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 'opening'
 POSTER = 'the whole mission chain in one picture: a request card on the left, commands going up to a satellite that images the ground, bits falling to a dish and on to a flood map on a tablet at the right (blue water with its edge, blocked roads, three ringed villages), and under it the eight round signs of the chain, request to deliver, with the numbers of the course chapters behind each link'
 POSTER_ROW = ('b5', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It opens the last chapter with the chapter's own story: a river floods in the morning, by noon an emergency authority asks for a map, and by evening the map from satellite images is on the rescue teams' screens.",
     "It walks the chain between the request and the map, link by link, as the chapter's opening tells it, and says that every link is a topic of the course.",
@@ -32,7 +32,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json, sims/*.js and the fact log plan/01-sources.md); the fact list above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 2:59, Hebrew 2:22 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '4 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

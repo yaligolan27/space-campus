@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 'summary'
 POSTER = 'two cameras side by side over a real picture of Europe from space: in a gold magnifier the car in its 30 cm pixels, "sees a car", and wide blue strips that fill the continent, "maps a continent", joined by a green plus and the words "they complement each other"'
 POSTER_ROW = ('c3', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It goes back to the car that opened the chapter and answers its question in one line, as the chapter summary does: collect enough light, at a small enough angle, and fast enough. The five topics are the links of the chain that leads there, from the car, through the mirror, to the number written in the pixel.",
     "It walks the chain link by link with the one number or formula that carries each link: light as an electromagnetic wave at about 300,000 km/s that also comes in countable photons; pinhole, lens and mirror, folded as a Cassegrain; reflected sunlight by day and emitted heat in the thermal infrared, windows, signatures and false color; 3.6 millionths of a radian for a car, 1.22 λ/D, a mirror of about a meter, a focal length of about 13 m for an 8 micrometer detector, the coarser of pixel and diffraction; 42.5 microseconds per line, a few hundred electrons, noise as the square root, half the pixel for eight times less light, and what brings the light back.",
@@ -41,7 +41,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:33, Hebrew 3:54 by word count; 448 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '4 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'
