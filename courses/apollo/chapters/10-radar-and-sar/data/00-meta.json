@@ -187,13 +187,37 @@
   },
   "t6": {
    "title": "סיכום נושא 6: קיטוב ואינטרפרומטריה",
-   "minutes": 5,
-   "outline": "HH, HV ו-VV מספרים אם הגל פגע במשטח, בצמחייה או בפינה. הפאזה היא סרגל של חצי אורך גל: פסי צבע של 2.8 ס\"מ מעל הר געש, ונציה ששוקעת מילימטר בשנה, ומפת גובה של העולם משתי אנטנות."
+   "minutes": 4,
+   "outline": "HH, HV ו-VV מספרים אם הגל פגע במשטח, בצמחייה או בפינה, ותמונה צבעונית היא צבע מדומה. הפאזה היא סרגל של חצי אורך גל: שתי תמונות מאותו מקום בזמנים שונים מודדות תזוזה, פס של 2.8 ס",
+   "src": "videos/t6-en.mp4",
+   "poster": "videos/t6-en-poster.jpg",
+   "script": "courses/apollo/chapters/10-radar-and-sar/videos/t6.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t6-en.mp4",
+     "poster": "videos/t6-en-poster.jpg"
+    }
+   ]
   },
   "summary": {
    "title": "סיכום הפרק: מזמן של הד לתמונה של העולם",
-   "minutes": 5,
-   "outline": "כל השרשרת בחמש דקות: הד וזמן, פולסים ועמימות, chirp ואלומה, מבט לצד ודופלר, כללי הפענוח, והפאזה. והתשובה לשאלה: רואים בלילה ודרך עננים כי מביאים את האור, וחדים כי הלוויין בונה אנטנה מהתנועה שלו."
+   "minutes": 3,
+   "outline": "כל השרשרת פעם אחת: הד וזמן, פולסים ועמימות, chirp ואלומה, מבט לצד ודופלר, כללי הפענוח, והפאזה. רואים בלילה ודרך עננים כי מביאים את האור, וחדים כי הלוויין בונה אנטנה מהתנועה שלו. כל שלב פתר בעיה של השלב שלפניו.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/10-radar-and-sar/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {
