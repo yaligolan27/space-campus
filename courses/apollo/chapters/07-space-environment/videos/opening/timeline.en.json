@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 180.71,
+ "duration": 129.831,
  "rows": [
   {
    "id": "S0",
@@ -14,328 +14,328 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 8.716,
+   "d": 7.143,
    "cap": "מהחלון של תחנת החלל הכול נראה שקט. שחור למעלה, כדור הארץ כחול למטה, ושום דבר לא זז.",
    "say": "From the window of the space station, everything looks quiet. Black above, the blue Earth below, and nothing moves.",
    "voice": [
-    0.15,
-    8.166
+    0.12,
+    6.533
    ],
    "cues": [
-    4.29,
-    5.946,
-    7.602
+    3.507,
+    4.807,
+    6.108
    ]
   },
   {
    "id": "a1",
-   "t": 9.916,
-   "d": 8.83,
+   "t": 8.343,
+   "d": 5.48,
    "cap": "קל לחשוב שלוויין שהגיע למסלול הגיע למקום ריק, שבו שום דבר כבר לא נוגע בו.",
    "say": "It's easy to think that a satellite in orbit has reached an empty place, where nothing touches it any more.",
    "voice": [
-    0.15,
-    8.28
+    0.052,
+    5.164
    ],
    "cues": [
-    5.118
+    2.802
    ]
   },
   {
    "id": "a2",
-   "t": 18.746,
-   "d": 10.072,
+   "t": 13.823,
+   "d": 6.456,
    "cap": "אבל בלוחות הסולריים של התחנה יש נקבים קטנים. ומדי פעם היא מזיזה את עצמה, כדי שמשהו לא יפגע בה.",
    "say": "But the station's solar panels have small holes in them. And now and then it moves itself, so that something won't hit it.",
    "voice": [
-    0.15,
-    9.522
+    0.047,
+    6.147
    ],
    "cues": [
-    3.048,
-    6.36
+    2.035,
+    3.959
    ]
   },
   {
    "id": "a3",
-   "t": 28.818,
-   "d": 10.9,
+   "t": 20.278,
+   "d": 7.867,
    "cap": "הצד המואר של לוויין חם ממים רותחים. הצד המוצל שלו קר מכל מקום על פני כדור הארץ. באותו רגע.",
    "say": "The sunlit side of a satellite is hotter than boiling water. Its shaded side is colder than any place on Earth. At the same moment.",
    "voice": [
-    0.15,
-    10.35
+    0.054,
+    7.554
    ],
    "cues": [
-    3.048,
-    6.36,
-    10.086
+    1.817,
+    4.579,
+    7.18
    ]
   },
   {
    "id": "a4",
-   "t": 39.718,
-   "d": 10.486,
+   "t": 28.146,
+   "d": 8.36,
    "cap": "בפברואר 2022 שוגרו 49 לוויינים, ו-38 מהם נפלו בתוך ימים, בגלל סערה שהתחילה על השמש.",
    "say": "In February twenty twenty-two, forty-nine satellites were launched, and thirty-eight of them fell within days, because of a storm that began on the Sun.",
    "voice": [
-    0.15,
-    9.936
+    0.049,
+    8.049
    ],
    "cues": [
-    1.806,
-    3.876,
-    7.602
+    1.787,
+    4.049,
+    6.574
    ]
   },
   {
    "id": "a5",
-   "t": 50.204,
-   "d": 7.774,
+   "t": 36.505,
+   "d": 7.165,
    "cap": "ומעל דרום האוקיינוס האטלנטי מכבים בלוויינים מכשירים רגישים, פעם אחר פעם, בכל מעבר.",
    "say": "And over the South Atlantic, operators switch off sensitive instruments, again and again, on every pass.",
    "voice": [
-    0.15,
-    7.224
+    0.053,
+    6.115
    ],
    "cues": [
-    1.392,
-    2.634
+    0.54,
+    2.303
    ]
   },
   {
    "id": "T1",
-   "t": 57.978,
+   "t": 43.67,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 58.578,
-   "d": 7.174,
+   "t": 44.27,
+   "d": 5.507,
    "cap": "הריק אינו ריק. יש בו שאריות של אוויר, ואור שמש בלי שום מסנן.",
    "say": "The vacuum is not empty. It holds leftover air, and sunlight with no filter at all.",
    "voice": [
-    0.15,
-    6.624
+    0.12,
+    5.195
    ],
    "cues": [
-    1.392,
-    3.048,
-    4.29
+    1.008,
+    2.445,
+    3.582
    ]
   },
   {
    "id": "b2",
-   "t": 65.752,
-   "d": 8.416,
+   "t": 49.777,
+   "d": 6.312,
    "cap": "יש בו גרגרים שנעים מהר פי עשרה מקליע, וחלקיקים טעונים שכלואים בשדה המגנטי של כדור הארץ.",
    "say": "It holds grains moving ten times faster than a bullet, and charged particles trapped in the Earth's magnetic field.",
    "voice": [
-    0.15,
-    7.866
+    0.05,
+    6.001
    ],
    "cues": [
-    0.978,
-    4.704
+    0.538,
+    3.325
    ]
   },
   {
    "id": "b3",
-   "t": 74.168,
-   "d": 4.676,
+   "t": 56.088,
+   "d": 3.171,
    "cap": "לכל אלה יחד קוראים סביבת החלל.",
    "say": "All of these together are called the space environment.",
    "voice": [
-    0.15,
-    4.126
+    0.052,
+    2.464
    ],
    "cues": [
-    3.048
+    1.477
    ]
   },
   {
    "id": "b4",
-   "t": 78.844,
-   "d": 11.4,
+   "t": 59.259,
+   "d": 7.606,
    "cap": "בפרקים הקודמים הלוויין היה נקודה שנעה במסלול. בפרק הזה נשאל מה קורה לה בדרך.",
    "say": "In the earlier chapters the satellite was a point moving along an orbit. In this chapter we ask what happens to it on the way.",
    "voice": [
-    0.15,
-    10.85
+    0.056,
+    6.656
    ],
    "cues": [
-    3.462,
-    8.016
+    2.243,
+    5.518
    ]
   },
   {
    "id": "T2",
-   "t": 90.244,
+   "t": 66.865,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 90.844,
-   "d": 12.97,
+   "t": 67.465,
+   "d": 8.404,
    "cap": "נעלה מפני הקרקע אל גובה הלוויינים, בחמישה נושאים. בכל אחד נגלה עוד משהו שנמצא בריק, ומה מהנדסים עושים נגדו.",
    "say": "We'll climb from the ground to the altitude of satellites, in five topics. In each we'll find one more thing that's in the vacuum, and what engineers do about it.",
    "voice": [
-    0.15,
-    12.42
+    0.12,
+    8.045
    ],
    "cues": [
-    0.564,
-    4.704,
-    10.914
+    0.37,
+    2.882,
+    7.045
    ]
   },
   {
    "id": "c2",
-   "t": 103.814,
-   "d": 5.932,
+   "t": 75.869,
+   "d": 3.812,
    "cap": "הראשון: היכן מתחיל החלל, ומה נשאר שם מהאוויר?",
    "say": "First: where does space begin, and what's left of the air up there?",
    "voice": [
-    0.15,
-    5.382
+    0.003,
+    3.491
    ],
    "cues": []
   },
   {
    "id": "c3",
-   "t": 109.746,
-   "d": 6.346,
+   "t": 79.682,
+   "d": 4.192,
    "cap": "השני: למה לוויין חם בצד אחד וקר בצד אחר?",
    "say": "Second: why is a satellite hot on one side and cold on the other?",
    "voice": [
-    0.15,
-    5.796
+    0.041,
+    3.853
    ],
    "cues": []
   },
   {
    "id": "c4",
-   "t": 116.092,
-   "d": 5.518,
+   "t": 83.873,
+   "d": 3.806,
    "cap": "השלישי: מה עוד נע שם, וכמה זה מסוכן?",
    "say": "Third: what else is moving up there, and how dangerous is it?",
    "voice": [
-    0.15,
-    4.968
+    0.024,
+    3.462
    ],
    "cues": []
   },
   {
    "id": "c5",
-   "t": 121.61,
-   "d": 5.518,
+   "t": 87.68,
+   "d": 4.002,
    "cap": "הרביעי: מי שולח את החלקיקים הטעונים, ומה עומד בדרכם?",
    "say": "Fourth: who sends the charged particles, and what stands in their way?",
    "voice": [
-    0.15,
-    4.968
+    0.017,
+    3.692
    ],
    "cues": []
   },
   {
    "id": "c6",
-   "t": 127.128,
-   "d": 6.846,
+   "t": 91.682,
+   "d": 5.241,
    "cap": "והחמישי: איפה הקרינה מסוכנת, ומה היא עושה ללוויין?",
    "say": "And fifth: where is radiation dangerous, and what does it do to a satellite?",
    "voice": [
-    0.15,
-    6.296
+    0.053,
+    4.291
    ],
    "cues": []
   },
   {
    "id": "T3",
-   "t": 133.974,
+   "t": 96.923,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 134.574,
-   "d": 11.728,
+   "t": 97.523,
+   "d": 7.505,
    "cap": "בסוף הפרק תדעו להסביר מה קובע את הטמפרטורה של לוויין, ולהעריך כמה מסוכן רסיס לפי הגודל והמהירות שלו.",
    "say": "By the end you'll be able to explain what sets a satellite's temperature, and to judge how dangerous a fragment is from its size and its speed.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    7.195
    ],
    "cues": [
-    5.118,
-    8.016
+    2.958,
+    5.095
    ]
   },
   {
    "id": "d2",
-   "t": 146.302,
-   "d": 9.244,
+   "t": 105.028,
+   "d": 5.739,
    "cap": "תדעו לקשור סערה על השמש למה שקורה ללוויין, ולהתאים לכל מסלול את הסכנות העיקריות שלו.",
    "say": "You'll connect a storm on the Sun to what happens to a satellite, and match each orbit with its main hazards.",
    "voice": [
-    0.15,
-    8.694
+    0.052,
+    5.428
    ],
    "cues": [
-    1.392,
-    6.774
+    0.652,
+    4.052
    ]
   },
   {
    "id": "d3",
-   "t": 155.546,
-   "d": 8.83,
+   "t": 110.768,
+   "d": 7.471,
    "cap": "הכול נשען על מה שכבר למדתם: מהירות מסלולית וזמן מחזור, ומשפחות המסלולים LEO, MEO ו-GEO.",
    "say": "It all rests on what you already know: orbital velocity and period, and the orbit families LEO, MEO and GEO.",
    "voice": [
-    0.15,
-    8.28
+    0.05,
+    7.162
    ],
    "cues": [
-    3.876,
-    6.36
+    2.55,
+    4.625
    ]
   },
   {
    "id": "d4",
-   "t": 164.376,
-   "d": 8.416,
+   "t": 118.239,
+   "d": 5.452,
    "cap": "הנוסחאות מחכות בצד, למי שרוצה. אפשר להבין את הפרק כולו גם בלעדיהן.",
    "say": "The formulas wait on the side, for those who want them. You can follow the whole chapter without them.",
    "voice": [
-    0.15,
-    7.866
+    0.054,
+    5.142
    ],
    "cues": [
-    0.564
+    0.242
    ]
   },
   {
    "id": "d5",
-   "t": 172.792,
-   "d": 7.118,
+   "t": 123.691,
+   "d": 5.34,
    "cap": "מתחילים מהשאלה הפשוטה ביותר: איפה בכלל מתחיל החלל?",
    "say": "We start with the simplest question: where does space begin at all?",
    "voice": [
-    0.15,
-    6.568
+    0.052,
+    3.29
    ],
    "cues": [
-    2.634
+    2.027
    ]
   },
   {
    "id": "END",
-   "t": 179.91,
+   "t": 129.031,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

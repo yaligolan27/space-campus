@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 272.992,
+ "duration": 212.72,
  "rows": [
   {
    "id": "S0",
@@ -14,428 +14,428 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 9.13,
+   "d": 6.394,
    "cap": "כל הפרק השמיני כשרשרת אחת: איך מצלמים מגובה 500 ק״מ ורואים מכונית?",
    "say": "All of chapter eight as one chain: how do you photograph from five hundred kilometers up, and see a car?",
    "voice": [
-    0.15,
-    8.58
+    0.12,
+    5.783
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 10.13,
-   "d": 7.174,
+   "t": 7.394,
+   "d": 5.434,
    "cap": "התשובה בשורה אחת: אוספים מספיק אור, בזווית קטנה מספיק, ומהר מספיק.",
    "say": "The answer in one line: collect enough light, at a small enough angle, and fast enough.",
    "voice": [
-    0.15,
-    6.624
+    0.051,
+    5.126
    ],
    "cues": [
-    3.048,
-    5.118,
-    5.946
+    2.251,
+    3.738,
+    4.414
    ]
   },
   {
    "id": "a2",
-   "t": 17.304,
-   "d": 8.816,
+   "t": 12.828,
+   "d": 6.067,
    "cap": "חמשת הנושאים הם החוליות של השרשרת: מהמכונית, דרך המראה, ועד המספר שנרשם בפיקסל.",
    "say": "The five topics are its links: from the car, through the mirror, to the number written in the pixel.",
    "voice": [
-    0.15,
-    8.266
+    0.054,
+    5.217
    ],
    "cues": [
-    3.462,
-    4.704,
-    5.946
+    2.242,
+    3.217,
+    4.105
    ]
   },
   {
    "id": "T1",
-   "t": 26.12,
+   "t": 18.895,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 26.72,
-   "d": 13.798,
+   "t": 19.495,
+   "d": 11.176,
    "cap": "הראשונה: מהמכונית יוצא אור, גל אלקטרומגנטי שנע כ-300,000 ק״מ בשנייה, גם בריק. והוא מגיע במנות, פוטונים, שאפשר לספור.",
    "say": "Link one: what leaves the car is light, an electromagnetic wave at about three hundred thousand kilometers a second, even in vacuum. And it comes in portions, photons, that can be counted.",
    "voice": [
-    0.15,
-    13.248
+    0.12,
+    10.858
    ],
    "cues": [
-    3.048,
-    5.532,
-    11.328
+    1.933,
+    4.396,
+    9.345
    ]
   },
   {
    "id": "b2",
-   "t": 40.518,
-   "d": 12.442,
+   "t": 30.671,
+   "d": 9.929,
    "cap": "השנייה: נקב חד אבל חשוך, ועדשה מפרידה צבעים וכבדה. לכן טלסקופ של לוויין בנוי ממראות, מקופלות בתצורת קסגרן.",
    "say": "Link two: a pinhole is sharp but dark, and a lens splits colors and is heavy. So a satellite's telescope is built from mirrors, folded as a Cassegrain.",
    "voice": [
-    0.15,
-    11.892
+    0.045,
+    9.319
    ],
    "cues": [
-    1.392,
-    4.29,
-    9.672,
-    11.328
+    0.957,
+    2.944,
+    7.357,
+    8.645
    ]
   },
   {
    "id": "b3",
-   "t": 52.96,
-   "d": 9.244,
+   "t": 40.6,
+   "d": 7.742,
    "cap": "השלישית: ביום המצלמה רואה אור שמש מוחזר. באינפרה-אדום התרמי, חום שהקרקע עצמה פולטת, גם בלילה.",
    "say": "Link three: by day the camera sees reflected sunlight. In the thermal infrared, heat the ground itself emits, even at night.",
    "voice": [
-    0.15,
-    8.694
+    0.053,
+    7.428
    ],
    "cues": [
-    3.048,
-    5.532,
-    8.43
+    2.315,
+    5.178,
+    7.103
    ]
   },
   {
    "id": "b4",
-   "t": 62.204,
-   "d": 11.614,
+   "t": 48.342,
+   "d": 10.261,
    "cap": "האטמוספרה משאירה חלונות, ובתוכם לכל חומר חתימה משלו. צמחייה בריאה מחזירה חזק אינפרה-אדום קרוב, ולכן היא אדומה בצבע כוזב.",
    "say": "The atmosphere leaves windows, and inside them every material has its own signature. Healthy vegetation reflects the near infrared strongly, so it's red in false color.",
    "voice": [
-    0.15,
-    11.064
+    0.048,
+    9.511
    ],
    "cues": [
-    1.392,
-    5.118,
-    9.258
+    1.124,
+    4.011,
+    8.461
    ]
   },
   {
    "id": "b5",
-   "t": 73.818,
-   "d": 14.212,
+   "t": 58.603,
+   "d": 11.18,
    "cap": "הרביעית, לב השאלה: מכונית ברוחב 1.8 מטר, מגובה 500 ק״מ, היא 3.6 מיליוניות רדיאן. פי 80 פחות ממה שהעין מבחינה.",
    "say": "Link four, the heart of the question: a car one point eight meters wide, from five hundred kilometers, is three point six millionths of a radian. Eighty times less than the eye resolves.",
    "voice": [
-    0.15,
-    13.662
+    0.12,
+    10.858
    ],
    "cues": [
-    3.462,
-    8.016,
-    10.914
+    2.458,
+    6.608,
+    9.008
    ]
   },
   {
    "id": "b6",
-   "t": 88.03,
-   "d": 12.142,
+   "t": 69.783,
+   "d": 9.384,
    "cap": "העקיפה הופכת כל נקודה לכתם של 1.22 λ/D. לכן לפרט של 30 ס״מ צריך מראה של כמטר, וזום לא יעזור.",
    "say": "Diffraction turns each point into a spot, one point two two lambda over D. So thirty centimeters needs a mirror about a meter wide, and zoom won't help.",
    "voice": [
-    0.15,
-    11.592
+    0.04,
+    9.065
    ],
    "cues": [
-    2.634,
-    9.258,
-    10.5
+    1.852,
+    7.052,
+    8.315
    ]
   },
   {
    "id": "b7",
-   "t": 100.172,
-   "d": 12.442,
+   "t": 79.168,
+   "d": 9.583,
    "cap": "בשביל זה, גלאי של 8 מיקרומטר צריך אורך מוקד של כ-13 מטר. והגס מבין הפיקסל וגבול העקיפה קובע מה באמת רואים.",
    "say": "For that, an eight-micrometer detector needs a focal length of about thirteen meters. And the coarser of the pixel and the diffraction limit decides what you really see.",
    "voice": [
-    0.15,
-    11.892
+    0.043,
+    8.968
    ],
    "cues": [
-    1.392,
-    4.704,
-    6.36
+    0.956,
+    3.668,
+    5.369
    ]
   },
   {
    "id": "b8",
-   "t": 112.614,
-   "d": 12.556,
+   "t": 88.75,
+   "d": 10.395,
    "cap": "החמישית: הופכים את האור למספרים. שורת גלאים סורקת תוך כדי טיסה, ולפיקסל של 30 ס״מ יש רק 42.5 מיקרו-שניות לשורה.",
    "say": "Link five: turn the light into numbers. A row of detectors scans as the satellite flies, and a thirty-centimeter pixel has only forty-two and a half microseconds per line.",
    "voice": [
-    0.15,
-    12.006
+    0.048,
+    10.086
    ],
    "cues": [
-    2.634,
-    3.462,
-    9.258
+    1.786,
+    2.861,
+    7.573
    ]
   },
   {
    "id": "b9",
-   "t": 125.17,
-   "d": 11.728,
+   "t": 99.145,
+   "d": 7.851,
    "cap": "בזמן כזה הוא אוסף רק כמה מאות אלקטרונים, והרעש הוא שורש המספר. פיקסל קטן פי 2 מקבל פי 8 פחות אור.",
    "say": "In that time it collects only a few hundred electrons, and the noise is the square root of the count. Half the pixel, eight times less light.",
    "voice": [
-    0.15,
-    11.178
+    0.053,
+    7.54
    ],
    "cues": [
-    3.462,
-    6.774,
-    9.672
+    2.041,
+    4.416,
+    6.578
    ]
   },
   {
    "id": "b10",
-   "t": 136.898,
-   "d": 9.644,
+   "t": 106.996,
+   "d": 7.727,
    "cap": "לכן אי אפשר פשוט להקטין את הפיקסל. TDI, קיזוז, מראה גדולה ומסלול נמוך מחזירים את האור.",
    "say": "So you can't just shrink the pixel. TDI, scan compensation, a big mirror and a low orbit bring the light back.",
    "voice": [
-    0.15,
-    9.094
+    0.052,
+    6.877
    ],
    "cues": [
-    1.806,
-    3.048,
-    8.43
+    0.889,
+    2.002,
+    6.552
    ]
   },
   {
    "id": "T2",
-   "t": 146.542,
+   "t": 114.723,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 147.142,
-   "d": 10.9,
+   "t": 115.323,
+   "d": 7.875,
    "cap": "ועל כל חוליה משלמים בחוליה אחרת. פרט קטן יותר דורש מראה כבדה יותר או מסלול נמוך יותר, ומקבל פחות אור בכל פיקסל.",
    "say": "And every link is paid for in another. Finer detail needs a heavier mirror or a lower orbit, and gets less light in every pixel.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    7.557
    ],
    "cues": [
-    1.806,
-    5.532,
-    8.844
+    1.058,
+    4.082,
+    6.47
    ]
   },
   {
    "id": "c2",
-   "t": 158.042,
-   "d": 12.556,
+   "t": 123.198,
+   "d": 9.848,
    "cap": "והמצלמה מכסה פס צר: 10 עד 15 ק״מ במצלמות שרואות מכוניות, מול 185 ק״מ ב-Landsat ו-290 ב-Sentinel-2.",
    "say": "And the camera covers a narrow strip: ten to fifteen kilometers for cameras that see cars, against a hundred eighty-five on Landsat and two hundred ninety on Sentinel Two.",
    "voice": [
-    0.15,
-    12.006
+    0.045,
+    9.533
    ],
    "cues": [
-    2.634,
-    3.048,
-    8.844
+    1.432,
+    2.157,
+    6.87
    ]
   },
   {
    "id": "c3",
-   "t": 170.598,
-   "d": 10.472,
+   "t": 133.046,
+   "d": 7.127,
    "cap": "לכן מצלמה שרואה מכונית ומצלמה שממפה יבשת הן שתי מצלמות שונות, שמשלימות זו את זו.",
    "say": "So a camera that sees a car and a camera that maps a continent are two different cameras, and they complement each other.",
    "voice": [
-    0.15,
-    9.922
+    0.047,
+    6.41
    ],
    "cues": [
-    2.634,
-    5.532,
-    8.43
+    1.297,
+    3.047,
+    5.434
    ]
   },
   {
    "id": "c4",
-   "t": 181.07,
-   "d": 13.37,
+   "t": 140.173,
+   "d": 9.806,
    "cap": "ויש מחיר שעוד לא שילמנו: כ-800 מיליון פיקסלים בכל שנייה של צילום. איך מקטינים אותם ומורידים לקרקע? בפרקים 12 ו-13.",
    "say": "And one price is still unpaid: about eight hundred million pixels for every second of imaging. How to shrink them and send them down is for chapters twelve and thirteen.",
    "voice": [
-    0.15,
-    12.82
+    0.045,
+    9.095
    ],
    "cues": [
-    0.978,
-    3.048,
-    11.328
+    0.47,
+    2.495,
+    7.907
    ]
   },
   {
    "id": "d1",
-   "t": 194.44,
-   "d": 10.072,
+   "t": 149.979,
+   "d": 8.438,
    "cap": "בנינו את כל זה מחלקים פשוטים: רק רעש פוטונים, אופטיקה מושלמת, בלי רעידות ובלי טשטוש. במציאות הכתם גדול יותר.",
    "say": "We built all this from simple parts: photon noise only, perfect optics, no jitter and no blur. In reality the spot is bigger.",
    "voice": [
-    0.15,
-    9.522
+    0.052,
+    8.126
    ],
    "cues": [
-    2.22,
-    4.704,
-    9.258
+    1.089,
+    4.039,
+    7.714
    ]
   },
   {
    "id": "d2",
-   "t": 204.512,
-   "d": 11.814,
+   "t": 158.418,
+   "d": 10.1,
    "cap": "ומחוץ לפרק נשארו עיבוד התמונה, בפרק 12, ועננים, שמכסים כשני שלישים מכדור הארץ. דרכם רואים במכ״ם, בפרק 10.",
    "say": "Left outside the chapter: image processing, in chapter twelve, and clouds, which cover about two thirds of the Earth. Radar sees through them, in chapter ten.",
    "voice": [
-    0.15,
-    11.264
+    0.05,
+    9.15
    ],
    "cues": [
-    2.22,
-    4.29,
-    8.016
+    1.913,
+    4.1,
+    7.087
    ]
   },
   {
    "id": "T3",
-   "t": 216.326,
+   "t": 168.518,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 216.926,
-   "d": 9.244,
+   "t": 169.118,
+   "d": 6.604,
    "cap": "ועכשיו תורכם: חברה אזרחית רוצה לספור מכוניות בחניונים, ומבקשת מכם מצלמה של לוויין.",
    "say": "Now it's your turn: a civilian company wants to count cars in parking lots, and asks you for a satellite camera.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    6.27
    ],
    "cues": [
-    1.392,
-    3.876,
-    8.43
+    0.62,
+    2.683,
+    5.807
    ]
   },
   {
    "id": "e2",
-   "t": 226.17,
-   "d": 9.658,
+   "t": 175.722,
+   "d": 8.676,
    "cap": "שלוש דרישות: פרטים של 40 ס״מ לכל היותר, יחס אות לרעש של 50 לפחות, ולוויין קל ככל האפשר.",
    "say": "Three requirements: details of forty centimeters at most, a signal-to-noise ratio of at least fifty, and a satellite as light as possible.",
    "voice": [
-    0.15,
-    9.108
+    0.028,
+    8.366
    ],
    "cues": [
-    1.806,
-    5.946,
-    8.016
+    2.053,
+    5.766,
+    7.428
    ]
   },
   {
    "id": "e3",
-   "t": 235.828,
-   "d": 9.658,
+   "t": 184.398,
+   "d": 8.281,
    "cap": "כתבו הצעה קצרה: באיזה גובה, איזו מראה, איזה פיקסל ואורך מוקד, כמה שלבי TDI, ועל מה אתם מוותרים.",
    "say": "Write a short proposal: what altitude, which mirror, which pixel and focal length, how many TDI stages, and what you give up.",
    "voice": [
-    0.15,
-    9.108
+    0.052,
+    7.965
    ],
    "cues": [
-    2.22,
-    3.048,
-    6.36,
-    8.43
+    1.765,
+    2.827,
+    5.728,
+    7.515
    ]
   },
   {
    "id": "e4",
-   "t": 245.486,
-   "d": 5.604,
+   "t": 192.68,
+   "d": 3.745,
    "cap": "ונסו אותה קודם בארגז החול שבדף הסיכום.",
    "say": "And try it first in the sandbox on the summary page.",
    "voice": [
-    0.15,
-    5.054
+    0.045,
+    2.795
    ],
    "cues": [
-    2.634
+    1.083
    ]
   },
   {
    "id": "T4",
-   "t": 251.09,
+   "t": 196.425,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 251.69,
-   "d": 10.072,
+   "t": 197.025,
+   "d": 6.043,
    "cap": "ועוד דבר. בסוף השרשרת האור הפך לסיביות, ואותן צריך להוריד לקרקע על גל רדיו.",
    "say": "One more thing. At the end of the chain the light became bits, and they must reach the ground on a radio wave.",
    "voice": [
-    0.15,
-    9.522
+    0.12,
+    5.732
    ],
    "cues": [
-    5.118,
-    8.844
+    2.945,
+    4.92
    ]
   },
   {
    "id": "f2",
-   "t": 261.762,
-   "d": 10.43,
+   "t": 203.068,
+   "d": 8.852,
    "cap": "אז איך הופכים מידע לגל רדיו, ובחזרה? זה הפרק הבא: אותות ותקשורת RF.",
    "say": "So how do you turn information into a radio wave, and back? That's the next chapter: signals and RF communication.",
    "voice": [
-    0.15,
-    9.88
+    0.052,
+    6.802
    ],
    "cues": [
-    2.22,
-    4.704,
-    5.946
+    0.877,
+    2.739,
+    3.864
    ]
   },
   {
    "id": "END",
-   "t": 272.192,
+   "t": 211.92,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

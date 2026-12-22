@@ -161,7 +161,7 @@ TAKES = {
 # variant): the words it heard -> the script words they stand for. Empty until the takes are recorded and checked.
 STT_SAME = {"en": [], "he": []}
 
-VOICE = {"en": "TBD (recorded later)",
+VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
          "he": "TBD (recorded later)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word

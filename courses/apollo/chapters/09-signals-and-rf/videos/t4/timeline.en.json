@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 284.312,
+ "duration": 221.5,
  "rows": [
   {
    "id": "S0",
@@ -14,444 +14,444 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 8.302,
+   "d": 5.607,
    "cap": "סיכום קצר של הנושא הרביעי: איך מפרידים בין אות לרעש כשהם מעורבבים זה בזה?",
    "say": "A short summary of topic four: how do you separate a signal from noise when they're mixed together?",
    "voice": [
-    0.15,
-    7.752
+    0.12,
+    4.995
    ],
    "cues": [
-    6.774
+    4.283
    ]
   },
   {
    "id": "a1",
-   "t": 9.302,
-   "d": 10.9,
+   "t": 6.607,
+   "d": 7.938,
    "cap": "קליד בפסנתר נותן צליל שקרוב לסינוס, בתדירות אחת. אקורד של שלושה קלידים הוא שלושה סינוסים שמתחברים, נקודה בנקודה.",
    "say": "A piano key gives a tone close to a sine, at one frequency. A chord of three keys is three sines, added point by point.",
    "voice": [
-    0.15,
-    10.35
+    0.051,
+    7.6
    ],
    "cues": [
-    0.978,
-    5.946,
-    8.844
+    0.663,
+    4.263,
+    6.525
    ]
   },
   {
    "id": "a2",
-   "t": 20.202,
-   "d": 9.244,
+   "t": 14.545,
+   "d": 7.924,
    "cap": "הרעיון של פורייה: כמעט כל אות אפשר לבנות כסכום של סינוסים, כל אחד בתדירות, באמפליטודה ובפאזה משלו.",
    "say": "Fourier's idea: almost any signal can be built as a sum of sines, each with its own frequency, amplitude and phase.",
    "voice": [
-    0.15,
-    8.694
+    0.025,
+    7.613
    ],
    "cues": [
-    0.15,
-    4.29,
-    7.188
+    0.025,
+    3.475,
+    5.325
    ]
   },
   {
    "id": "a3",
-   "t": 29.446,
-   "d": 14.626,
+   "t": 22.47,
+   "d": 10.374,
    "cap": "דוגמה: גל ריבועי של 200 הרץ. הוא סינוס של 200, ועוד שליש בגובה ב-600, חמישית ב-1,000, שביעית ב-1,400.",
    "say": "An example: a square wave of two hundred hertz. It's a sine at two hundred, plus a third of the height at six hundred, a fifth at a thousand, a seventh at fourteen hundred.",
    "voice": [
-    0.15,
-    14.076
+    0.05,
+    10.063
    ],
    "cues": [
-    1.392,
-    2.634,
-    7.188,
-    10.5,
-    12.57
+    1.075,
+    1.85,
+    5.312,
+    7.237,
+    8.612
    ]
   },
   {
    "id": "a4",
-   "t": 44.072,
-   "d": 8.83,
+   "t": 32.844,
+   "d": 6.924,
    "cap": "כל סינוס נוסף מחדד את הפינות. פינה חדה היא שינוי מהיר, ושינוי מהיר דורש תדרים גבוהים.",
    "say": "Each added sine sharpens the corners. A sharp corner is a fast change, and a fast change needs high frequencies.",
    "voice": [
-    0.15,
-    8.28
+    0.051,
+    6.614
    ],
    "cues": [
-    1.392,
-    3.462,
-    7.602
+    0.876,
+    2.838,
+    5.639
    ]
   },
   {
    "id": "a5",
-   "t": 52.902,
-   "d": 9.23,
+   "t": 39.768,
+   "d": 7.239,
    "cap": "הכפולות של התדר הבסיסי נקראות הרמוניות, והפירוק של אות לסינוסים הוא התמרת פורייה.",
    "say": "The multiples of the base frequency are called harmonics, and breaking a signal into its sines is the Fourier transform.",
    "voice": [
-    0.15,
-    8.68
+    0.052,
+    6.389
    ],
    "cues": [
-    3.462,
-    8.016
+    2.227,
+    5.802
    ]
   },
   {
    "id": "T1",
-   "t": 62.132,
+   "t": 47.007,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 62.732,
-   "d": 12.97,
+   "t": 47.607,
+   "d": 10.168,
    "cap": "גרף שמראה כמה מכל תדר יש באות נקרא ספקטרום. הציר האופקי שלו הוא תדר, לא זמן. סינוס, שבזמן הוא גל שלא נגמר, הוא שם קו אחד.",
    "say": "A graph of how much of each frequency a signal holds is its spectrum. Its horizontal axis is frequency, not time. A sine, endless in time, is one line there.",
    "voice": [
-    0.15,
-    12.42
+    0.12,
+    9.858
    ],
    "cues": [
-    5.532,
-    7.602,
-    11.742
+    3.02,
+    5.245,
+    9.32
    ]
   },
   {
    "id": "b2",
-   "t": 75.702,
-   "d": 12.142,
+   "t": 57.775,
+   "d": 8.862,
    "cap": "למה זה שימושי? דוגמה: צליל של 0.2 וולט ב-1,000 הרץ, בתוך רעש של חצי וולט. בזמן, אי אפשר למצוא אותו.",
    "say": "Why is that useful? An example: a tone of point two volts at a thousand hertz, inside noise of half a volt. In time, you can't find it.",
    "voice": [
-    0.15,
-    11.592
+    0.052,
+    8.552
    ],
    "cues": [
-    3.048,
-    7.188,
-    10.914
+    2.402,
+    5.577,
+    8.09
    ]
   },
   {
    "id": "b3",
-   "t": 87.844,
-   "d": 12.142,
+   "t": 66.637,
+   "d": 9.518,
    "cap": "בספקטרום הצליל הוא קו שבולט כ-16 דציבל מעל השאר. כל ההספק שלו נמצא בתדר אחד, וההספק של הרעש מפוזר על מאות תדרים.",
    "say": "In the spectrum the tone is a line, about sixteen decibels above the rest. All its power sits at one frequency; the noise's power is spread over hundreds.",
    "voice": [
-    0.15,
-    11.592
+    0.052,
+    9.202
    ],
    "cues": [
-    3.048,
-    3.876,
-    8.016,
-    10.5
+    1.428,
+    2.452,
+    5.928,
+    8.09
    ]
   },
   {
    "id": "b4",
-   "t": 99.986,
-   "d": 11.814,
+   "t": 76.155,
+   "d": 9.135,
    "cap": "רעש שהספקטרום שלו שטוח, באותו גובה בכל התדרים, נקרא רעש לבן. הרעש התרמי הוא רעש לבן, ולכן ההספק שלו גדל עם רוחב הפס.",
    "say": "Noise with a flat spectrum, the same at every frequency, is called white noise. Thermal noise is white: that's why its power grows with the bandwidth.",
    "voice": [
-    0.15,
-    11.264
+    0.047,
+    8.185
    ],
    "cues": [
-    1.392,
-    5.118,
-    5.946,
-    10.5
+    0.648,
+    3.635,
+    4.698,
+    7.598
    ]
   },
   {
    "id": "T2",
-   "t": 111.8,
+   "t": 85.289,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 112.4,
-   "d": 12.142,
+   "t": 85.889,
+   "d": 10.18,
    "cap": "מסנן משאיר תחום תדרים אחד ומחליש את השאר. מעביר נמוכים משאיר את מה שמתחת לתדר מסוים, מעביר גבוהים את מה שמעליו, ומעביר פס את מה שבין שני קצוות.",
    "say": "A filter keeps one range of frequencies and weakens the rest. A low-pass keeps what's below some frequency, a high-pass what's above, a band-pass what's between two edges.",
    "voice": [
-    0.15,
-    11.592
+    0.12,
+    9.87
    ],
    "cues": [
-    0.564,
-    5.118,
-    8.016,
-    9.672
+    0.295,
+    3.92,
+    6.382,
+    7.97
    ]
   },
   {
    "id": "c2",
-   "t": 124.542,
-   "d": 5.518,
+   "t": 96.069,
+   "d": 3.875,
    "cap": "רוחב התחום שהמסנן מעביר, בהרץ, הוא רוחב הסרט שלו.",
    "say": "The width of the range that passes, in hertz, is the bandwidth.",
    "voice": [
-    0.15,
-    4.968
+    0.053,
+    3.565
    ],
    "cues": [
-    0.564,
-    4.704
+    0.24,
+    3.002
    ]
   },
   {
    "id": "c3",
-   "t": 130.06,
-   "d": 13.798,
+   "t": 99.944,
+   "d": 12.75,
    "cap": "דוגמה: הקלטה שיש בה דיבור בין 400 ל-3,000 הרץ, צפצוף ב-6,000, זמזום נמוך, ורעש לבן בכל התדרים. יחס האות לרעש: מינוס 1.3 דציבל.",
    "say": "An example: a recording with speech between four hundred and three thousand hertz, a beep at six thousand, a low hum, and white noise everywhere. Signal-to-noise ratio: minus one point three decibels.",
    "voice": [
-    0.15,
-    13.248
+    0.053,
+    12.44
    ],
    "cues": [
-    2.22,
-    5.946,
-    8.43,
-    9.258,
-    11.328
+    1.79,
+    5.065,
+    6.715,
+    7.503,
+    10.665
    ]
   },
   {
    "id": "c4",
-   "t": 143.858,
-   "d": 11.728,
+   "t": 112.694,
+   "d": 9.265,
    "cap": "מסנן בפס של הטלפון, 300 עד 3,400 הרץ, מעלה אותו ל-11 דציבל: פי 16 בהספק. הצפצוף והזמזום נעלמו.",
    "say": "A filter on the phone band, three hundred to thirty-four hundred hertz, lifts it to eleven decibels: sixteen times better. The beep and the hum are gone.",
    "voice": [
-    0.15,
-    11.178
+    0.052,
+    8.953
    ],
    "cues": [
-    2.22,
-    6.36,
-    7.188,
-    10.914
+    1.153,
+    4.602,
+    5.915,
+    8.54
    ]
   },
   {
    "id": "c5",
-   "t": 155.586,
-   "d": 7.588,
+   "t": 121.959,
+   "d": 5.072,
    "cap": "אבל הרעש הלבן שבתוך הפס נשאר: שם המסנן לא יכול להבדיל בינו לבין הדיבור.",
    "say": "But the white noise inside the band stays: there, the filter can't tell it from the speech.",
    "voice": [
-    0.15,
-    7.038
+    0.05,
+    4.762
    ],
    "cues": [
-    1.806,
-    4.704
+    0.888,
+    3.463
    ]
   },
   {
    "id": "c6",
-   "t": 163.174,
-   "d": 15.126,
+   "t": 127.031,
+   "d": 11.366,
    "cap": "ופס צר יותר? נכנס פחות רעש, אבל המסנן חותך את הדיבור עצמו, והיחס צונח אל מתחת לדציבל אחד. הכלל: הפס צריך להיות רחב בדיוק כמו האות.",
    "say": "And a narrower band? Less noise gets in, but the filter cuts the speech itself, and the ratio drops below one decibel. The rule: the band should be exactly as wide as the signal.",
    "voice": [
-    0.15,
-    14.576
+    0.053,
+    10.416
    ],
    "cues": [
-    0.978,
-    4.704,
-    7.602,
-    11.742
+    0.291,
+    3.416,
+    5.503,
+    8.69
    ]
   },
   {
    "id": "T3",
-   "t": 178.3,
+   "t": 138.397,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 178.9,
-   "d": 9.658,
+   "t": 138.997,
+   "d": 7.207,
    "cap": "ממה בונים מסנן? מספיקים נגד וקבל. הקבל צריך זמן כדי להיטען דרך הנגד.",
    "say": "What is a filter made of? A resistor and a capacitor are enough. The capacitor needs time to charge through the resistor.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    6.895
    ],
    "cues": [
-    3.048,
-    4.29,
-    6.774
+    1.845,
+    2.695,
+    5.283
    ]
   },
   {
    "id": "d2",
-   "t": 188.558,
-   "d": 10.9,
+   "t": 146.204,
+   "d": 9.078,
    "cap": "אות איטי עובר: הקבל מספיק להיטען. אות מהיר מתהפך לפני שהקבל נטען, והיציאה קטנה. זה מעביר נמוכים.",
    "say": "A slow signal gets through: the capacitor keeps up. A fast one flips before the capacitor charges, and the output is small. A low-pass filter.",
    "voice": [
-    0.15,
-    10.35
+    0.05,
+    8.763
    ],
    "cues": [
-    0.564,
-    4.29,
-    8.844,
-    9.672
+    0.213,
+    3.513,
+    6.913,
+    7.825
    ]
   },
   {
    "id": "d3",
-   "t": 199.458,
-   "d": 14.626,
+   "t": 155.283,
+   "d": 13.007,
    "cap": "תדר הקיטעון שלו הוא 1 חלקי 2 פאי, כפול R, כפול C. בדוגמה הוא 1,000 הרץ: שם עוברים 71 אחוז מהאמפליטודה, חצי מההספק. ב-10,000 הרץ, רק 10 אחוז.",
    "say": "Its cutoff frequency is one over two pi, times R, times C. Here it's a thousand hertz: there, seventy-one percent of the amplitude passes, half the power. At ten thousand hertz, only ten percent.",
    "voice": [
-    0.15,
-    14.076
+    0.046,
+    12.696
    ],
    "cues": [
-    0.564,
-    6.36,
-    7.602,
-    10.086,
-    11.742
+    0.272,
+    4.897,
+    6.859,
+    9.284,
+    10.534
    ]
   },
   {
    "id": "d4",
-   "t": 214.084,
-   "d": 7.588,
+   "t": 168.289,
+   "d": 5.463,
    "cap": "משרן וקבל יחד מעבירים פס צר סביב תדר אחד: כך מכשיר רדיו מתכוונן לתחנה.",
    "say": "An inductor with a capacitor passes one narrow band: that's how a radio tunes to a station.",
    "voice": [
-    0.15,
-    7.038
+    0.053,
+    5.153
    ],
    "cues": [
-    0.564,
-    3.048,
-    5.118
+    0.253,
+    2.266,
+    3.59
    ]
   },
   {
    "id": "d5",
-   "t": 221.672,
-   "d": 11.814,
+   "t": 173.753,
+   "d": 8.664,
    "cap": "וכשהאות כבר דיגיטלי, מסננים במחשב: עוברים לספקטרום, מאפסים את התדרים שלא רוצים, וחוזרים לזמן.",
    "say": "And once the signal is digital, you filter in a computer: go to the spectrum, zero the frequencies you don't want, and go back to time.",
    "voice": [
-    0.15,
-    11.264
+    0.052,
+    7.714
    ],
    "cues": [
-    4.29,
-    5.946,
-    6.36,
-    9.672
+    2.564,
+    3.814,
+    4.714,
+    7.001
    ]
   },
   {
    "id": "T4",
-   "t": 233.486,
+   "t": 182.417,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 234.086,
-   "d": 8.416,
+   "t": 183.017,
+   "d": 6.962,
    "cap": "שלושה דברים לקחת מהנושא. אחד: כל אות הוא סכום של סינוסים, ופינות חדות דורשות תדרים גבוהים.",
    "say": "Three things to take away. One: every signal is a sum of sines, and sharp corners need high frequencies.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    6.645
    ],
    "cues": [
-    2.22,
-    4.29,
-    6.36
+    1.683,
+    3.42,
+    4.97
    ]
   },
   {
    "id": "e2",
-   "t": 242.502,
-   "d": 13.384,
+   "t": 189.979,
+   "d": 9.534,
    "cap": "שניים: הספקטרום מראה כמה מכל תדר יש באות. סינוס הוא קו אחד, ורעש לבן הוא רצפה שטוחה. לכן צליל שנבלע בזמן בולט בתדר.",
    "say": "Two: the spectrum shows how much of each frequency there is. A sine is one line, white noise a flat floor: so a tone lost in time stands out in frequency.",
    "voice": [
-    0.15,
-    12.834
+    0.045,
+    9.171
    ],
    "cues": [
-    0.15,
-    6.36,
-    8.43,
-    11.328
+    0.045,
+    4.195,
+    5.746,
+    7.921
    ]
   },
   {
    "id": "e3",
-   "t": 255.886,
-   "d": 10.986,
+   "t": 199.514,
+   "d": 8.198,
    "cap": "שלושה: מסנן מסיר את מה שמחוץ לפס, אבל לא את הרעש שבתוכו. הפס צריך להיות רחב בדיוק כמו האות.",
    "say": "Three: a filter removes what's outside the band, but not the noise inside it. The band should be exactly as wide as the signal.",
    "voice": [
-    0.15,
-    10.436
+    -0.002,
+    7.386
    ],
    "cues": [
-    0.15,
-    2.22,
-    5.118,
-    8.43
+    -0.002,
+    1.923,
+    4.011,
+    6.41
    ]
   },
   {
    "id": "e4",
-   "t": 266.872,
-   "d": 16.64,
+   "t": 207.712,
+   "d": 12.988,
    "cap": "אבל אות GPS חלש מהרעש פי 60 עד 80, בדיוק באותם תדרים. מסנן לא יעזור. המקלט יודע משהו אחר: איך האות אמור להיראות. על זה, בנושא הבא.",
    "say": "But a GPS signal is sixty to eighty times weaker than the noise, in the very same frequencies. A filter won't help. But the receiver knows what the signal looks like. That's the next topic.",
    "voice": [
-    0.15,
-    16.09
+    0.05,
+    10.938
    ],
    "cues": [
-    0.978,
-    8.016,
-    12.156,
-    13.812
+    0.275,
+    6.037,
+    9.0,
+    10.276
    ]
   },
   {
    "id": "END",
-   "t": 283.512,
+   "t": 220.7,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

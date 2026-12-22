@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 177.156,
+ "duration": 128.242,
  "rows": [
   {
    "id": "S0",
@@ -14,352 +14,352 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 6.646,
+   "d": 4.355,
    "cap": "פתחו תמונה של לוויין צילום מסחרי, והגדילו אותה עד הסוף.",
    "say": "Open a picture from a commercial imaging satellite, and zoom in all the way.",
    "voice": [
-    0.15,
-    6.096
+    0.12,
+    3.745
    ],
    "cues": [
-    0.978,
-    3.876
+    0.532,
+    2.908
    ]
   },
   {
    "id": "a1",
-   "t": 7.846,
-   "d": 10.072,
+   "t": 5.555,
+   "d": 6.928,
    "cap": "ברחוב חונות מכוניות, ואפשר לראות את הצורה של כל אחת: מכסה המנוע, השמשה הקדמית, והצל שהיא מטילה.",
    "say": "Cars are parked along the street, and you can see the shape of each one: the hood, the windshield, the shadow it casts.",
    "voice": [
-    0.15,
-    9.522
+    0.053,
+    6.615
    ],
    "cues": [
-    4.704,
-    6.774,
-    7.602,
-    8.43
+    2.59,
+    3.903,
+    4.715,
+    5.553
    ]
   },
   {
    "id": "a2",
-   "t": 17.918,
-   "d": 8.83,
+   "t": 12.483,
+   "d": 7.042,
    "cap": "הלוויין שצילם אותן חלף מעליהן בגובה של יותר מ-500 ק״מ, במהירות של 7.6 ק״מ בשנייה.",
    "say": "The satellite that took the picture passed more than five hundred kilometers overhead, at seven point six kilometers a second.",
    "voice": [
-    0.15,
-    8.28
+    0.049,
+    6.725
    ],
    "cues": [
-    3.876,
-    5.946
+    2.337,
+    4.65
    ]
   },
   {
    "id": "a3",
-   "t": 26.748,
-   "d": 8.388,
+   "t": 19.525,
+   "d": 7.007,
    "cap": "פרט של 30 ס״מ מגובה כזה הוא כמו מילימטר אחד, שרואים ממרחק של 1.7 ק״מ.",
    "say": "A thirty-centimeter detail from that height is like one millimeter, seen from one point seven kilometers away.",
    "voice": [
-    0.15,
-    7.838
+    0.045,
+    5.757
    ],
    "cues": [
-    0.564,
-    3.876
+    0.233,
+    2.77
    ]
   },
   {
    "id": "T1",
-   "t": 35.136,
+   "t": 26.532,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 35.736,
-   "d": 8.416,
+   "t": 27.132,
+   "d": 5.117,
    "cap": "אילו הייתם שם למעלה בעצמכם, העין שלכם הייתה מבחינה רק בפרטים של כ-150 מטר.",
    "say": "If you were up there yourself, your eye would only make out details of about a hundred fifty meters.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    4.795
    ],
    "cues": [
-    3.048,
-    6.774
+    1.708,
+    3.558
    ]
   },
   {
    "id": "b2",
-   "t": 44.152,
-   "d": 3.034,
+   "t": 32.249,
+   "d": 3.369,
    "cap": "אצטדיון הייתם רואים. מכונית, לא.",
    "say": "A stadium, yes. A car, no.",
    "voice": [
-    0.15,
-    2.484
+    0.041,
+    3.065
    ],
    "cues": [
-    0.564,
-    1.806
+    0.215,
+    2.065
    ]
   },
   {
    "id": "b3",
-   "t": 47.186,
-   "d": 10.072,
+   "t": 35.617,
+   "d": 5.687,
    "cap": "אז מה יש במצלמה שאין בעין? ולמה אי אפשר פשוט להוסיף זום, עד שרואים לוחית רישוי?",
    "say": "So what does the camera have that the eye doesn't? And why not just add zoom, until you can read a license plate?",
    "voice": [
-    0.15,
-    9.522
+    0.06,
+    5.373
    ],
    "cues": [
-    1.806,
-    6.36,
-    9.258
+    0.648,
+    3.16,
+    5.023
    ]
   },
   {
    "id": "b4",
-   "t": 57.258,
-   "d": 11.7,
+   "t": 41.304,
+   "d": 10.11,
    "cap": "מתברר שכל דבר במצלמה כזאת הוא פשרה: בין חדות לכמות האור, בין גודל המראה למשקל הלוויין, בין פרט קטן לשטח גדול.",
    "say": "It turns out everything in such a camera is a trade-off: sharpness against light, mirror size against the satellite's weight, fine detail against wide area.",
    "voice": [
-    0.15,
-    11.15
+    0.047,
+    8.86
    ],
    "cues": [
-    4.704,
-    5.946,
-    8.844
+    3.223,
+    4.672,
+    7.335
    ]
   },
   {
    "id": "T2",
-   "t": 68.958,
+   "t": 51.414,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 69.558,
-   "d": 7.174,
+   "t": 52.014,
+   "d": 4.723,
    "cap": "הפרק בנוי כשרשרת, מהמכונית אל התמונה, ובה חמש חוליות.",
    "say": "The chapter is built as a chain, from the car to the picture, with five links.",
    "voice": [
-    0.15,
-    6.624
+    0.12,
+    4.37
    ],
    "cues": [
-    2.634,
-    5.946
+    1.295,
+    3.558
    ]
   },
   {
    "id": "c2",
-   "t": 76.732,
-   "d": 7.588,
+   "t": 56.737,
+   "d": 5.716,
    "cap": "הראשונה: מה יוצא מהמכונית? אור, שהוא גל, וגם זרם של מנות.",
    "say": "First: what leaves the car? Light, which is a wave, and also a stream of small portions.",
    "voice": [
-    0.15,
-    7.038
+    0.01,
+    5.397
    ],
    "cues": [
-    0.15,
-    3.876,
-    6.774
+    0.01,
+    3.047,
+    4.822
    ]
   },
   {
    "id": "c3",
-   "t": 84.32,
-   "d": 8.416,
+   "t": 62.454,
+   "d": 5.959,
    "cap": "השנייה: איך אוספים את האור לתמונה חדה? בנקב, בעדשה ובמראה.",
    "say": "Second: how do you gather that light into a sharp image? With a pinhole, a lens and a mirror.",
    "voice": [
-    0.15,
-    7.866
+    0.043,
+    5.58
    ],
    "cues": [
-    0.15,
-    5.532,
-    6.36,
-    7.602
+    0.043,
+    3.78,
+    4.605,
+    5.142
    ]
   },
   {
    "id": "c4",
-   "t": 92.736,
-   "d": 8.002,
+   "t": 68.413,
+   "d": 4.582,
    "cap": "השלישית: איזה אור כדאי למדוד, ומה הוא מספר על מה שפגש בדרך?",
    "say": "Third: which light is worth measuring, and what does it tell about what it met on the way?",
    "voice": [
-    0.15,
-    7.452
+    -0.016,
+    4.246
    ],
    "cues": [
-    0.15,
-    4.29
+    -0.016,
+    2.883
    ]
   },
   {
    "id": "c5",
-   "t": 100.738,
-   "d": 5.104,
+   "t": 72.995,
+   "d": 3.588,
    "cap": "הרביעית: מה קובע את הפרט הקטן ביותר שאפשר לראות מהחלל?",
    "say": "Fourth: what sets the smallest detail you can see from space?",
    "voice": [
-    0.15,
-    4.554
+    0.027,
+    3.277
    ],
    "cues": [
-    0.15,
-    1.806
+    0.027,
+    1.277
    ]
   },
   {
    "id": "c6",
-   "t": 105.842,
-   "d": 11.086,
+   "t": 76.583,
+   "d": 7.039,
    "cap": "והחמישית: איך שורה של גלאים הופכת אור למספרים, ולמה דווקא כמות האור מגבילה את הזום?",
    "say": "And fifth: how does a row of detectors turn light into numbers, and why is it the amount of light that limits the zoom?",
    "voice": [
-    0.15,
-    10.536
+    0.051,
+    5.989
    ],
    "cues": [
-    0.564,
-    4.704,
-    8.844
+    0.263,
+    2.963,
+    5.288
    ]
   },
   {
    "id": "T3",
-   "t": 116.928,
+   "t": 83.622,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 117.528,
-   "d": 8.83,
+   "t": 84.222,
+   "d": 6.078,
    "cap": "בסוף הפרק תדעו למקם אורך גל על הספקטרום, ולהסביר למה טלסקופ של לוויין בנוי ממראות.",
    "say": "By the end you'll place a wavelength on the spectrum, and explain why a satellite's telescope is built from mirrors.",
    "voice": [
-    0.15,
-    8.28
+    0.12,
+    5.77
    ],
    "cues": [
-    3.876,
-    8.016
+    1.895,
+    5.283
    ]
   },
   {
    "id": "d2",
-   "t": 126.358,
-   "d": 7.174,
+   "t": 90.3,
+   "d": 4.191,
    "cap": "תדעו לקרוא תמונה בצבע כוזב, ולחשב את גודל הפיקסל על הקרקע.",
    "say": "You'll read a false-color image, and work out the size of a pixel on the ground.",
    "voice": [
-    0.15,
-    6.624
+    0.054,
+    3.88
    ],
    "cues": [
-    1.392,
-    5.118
+    0.492,
+    2.88
    ]
   },
   {
    "id": "d3",
-   "t": 133.532,
-   "d": 5.104,
+   "t": 94.491,
+   "d": 3.012,
    "cap": "ותדעו להסביר למה אי אפשר פשוט להקטין את הפיקסל עוד ועוד.",
    "say": "And you'll explain why you can't just keep shrinking the pixel.",
    "voice": [
-    0.15,
-    4.554
+    0.051,
+    2.701
    ],
    "cues": [
-    3.462
+    1.776
    ]
   },
   {
    "id": "d4",
-   "t": 138.636,
-   "d": 7.574,
+   "t": 97.502,
+   "d": 6.188,
    "cap": "הפרק הזה הוא גם הבסיס לפרקים הבאים: לאותות, למכ״ם ולעיבוד תמונה.",
    "say": "This chapter is also the base for the ones that follow: signals, radar and image processing.",
    "voice": [
-    0.15,
-    7.024
+    0.052,
+    5.478
    ],
    "cues": [
-    4.704,
-    5.118,
-    5.946
+    2.952,
+    3.752,
+    4.502
    ]
   },
   {
    "id": "d5",
-   "t": 146.21,
-   "d": 11.314,
+   "t": 103.691,
+   "d": 8.839,
    "cap": "הכול נשען על מה שכבר למדתם: מהירות במסלול נמוך, עקבת קרקע, מסלול הליוסינכרוני, והעובדה שכל גוף קורן חום.",
    "say": "It all rests on what you already know: speed in low orbit, the ground track, the sun-synchronous orbit, and the fact that every body radiates heat.",
    "voice": [
-    0.15,
-    10.764
+    0.052,
+    8.526
    ],
    "cues": [
-    3.462,
-    5.532,
-    6.774,
-    10.5
+    2.177,
+    3.639,
+    4.752,
+    8.226
    ]
   },
   {
    "id": "d6",
-   "t": 157.524,
-   "d": 9.23,
+   "t": 112.529,
+   "d": 7.453,
    "cap": "והמתמטיקה: כפל, חילוק וחזקות של 10. חישובים כבדים יותר מחכים בצד, למי שרוצה.",
    "say": "The math is multiplying, dividing and powers of ten. Heavier calculations wait on the side, for those who want them.",
    "voice": [
-    0.15,
-    8.68
+    0.051,
+    6.738
    ],
    "cues": [
-    2.634,
-    3.876
+    2.301,
+    3.551
    ]
   },
   {
    "id": "d7",
-   "t": 166.754,
-   "d": 9.602,
+   "t": 119.982,
+   "d": 7.46,
    "cap": "מתחילים ממה שיוצא מהמכונית. וכדי להבין אור, נתחיל מדבר פשוט יותר: חבל.",
    "say": "We start with what leaves the car. And to understand light, we begin with something simpler: a rope.",
    "voice": [
-    0.15,
-    9.052
+    0.047,
+    5.41
    ],
    "cues": [
-    2.634,
-    7.188
+    1.21,
+    5.073
    ]
   },
   {
    "id": "END",
-   "t": 176.356,
+   "t": 127.442,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

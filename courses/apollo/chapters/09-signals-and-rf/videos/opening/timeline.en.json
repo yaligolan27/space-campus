@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 159.602,
+ "duration": 116.926,
  "rows": [
   {
    "id": "S0",
@@ -14,302 +14,302 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 5.404,
+   "d": 4.535,
    "cap": "לוויין GPS נמצא כ-20,000 ק״מ מעל הראש שלך.",
    "say": "A GPS satellite is about twenty thousand kilometers above your head.",
    "voice": [
-    0.15,
-    4.854
+    0.12,
+    3.92
    ],
    "cues": [
-    2.22
+    1.92
    ]
   },
   {
    "id": "a1",
-   "t": 6.604,
-   "d": 9.658,
+   "t": 5.735,
+   "d": 5.283,
    "cap": "כשהאות שלו מגיע לטלפון, נשארת ממנו בערך עשירית של מיליונית של מיליארדית וואט.",
    "say": "By the time its signal reaches your phone, about a tenth of a millionth of a billionth of a watt is left.",
    "voice": [
-    0.15,
-    9.108
+    0.048,
+    4.973
    ],
    "cues": [
-    3.048,
-    4.29
+    1.548,
+    2.498
    ]
   },
   {
    "id": "a2",
-   "t": 16.262,
-   "d": 8.83,
+   "t": 11.018,
+   "d": 6.29,
    "cap": "כל כך מעט, שהרעש שהמקלט של הטלפון מייצר בעצמו, רק מפני שהוא חם, חזק מהאות פי עשרות.",
    "say": "So little that the noise the phone's receiver makes by itself, just because it's warm, is tens of times stronger.",
    "voice": [
-    0.15,
-    8.28
+    0.052,
+    5.977
    ],
    "cues": [
-    1.806,
-    5.946,
-    6.774
+    0.814,
+    3.914,
+    4.677
    ]
   },
   {
    "id": "a3",
-   "t": 25.092,
-   "d": 10.158,
+   "t": 17.308,
+   "d": 6.9,
    "cap": "ובכל זאת הטלפון מוצא את האות בתוך שניות, ומודד את זמן ההגעה שלו בדיוק של כמה עשרות מיליארדיות שנייה.",
    "say": "And yet the phone finds the signal within seconds, and times its arrival to a few tens of billionths of a second.",
    "voice": [
-    0.15,
-    9.608
+    0.05,
+    5.95
    ],
    "cues": [
-    3.462,
-    5.118
+    2.049,
+    3.4
    ]
   },
   {
    "id": "T1",
-   "t": 35.25,
+   "t": 24.208,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 35.85,
-   "d": 6.346,
+   "t": 24.808,
+   "d": 5.33,
    "cap": "באותו רגע, לוויין צילום כמו Sentinel-2 חולף מעל תחנת קרקע.",
    "say": "At the same moment, an imaging satellite like Sentinel-2 passes over a ground station.",
    "voice": [
-    0.15,
-    5.796
+    0.12,
+    5.02
    ],
    "cues": [
-    3.462,
-    5.532
+    2.495,
+    4.558
    ]
   },
   {
    "id": "b2",
-   "t": 42.196,
-   "d": 8.83,
+   "t": 30.138,
+   "d": 5.765,
    "cap": "ובדקות הספורות שבהן הוא מעל האופק, הוא שופך אליה תמונות בקצב של מאות מגה-ביט בשנייה.",
    "say": "In the few minutes it's above the horizon, it pours images down to it at hundreds of megabits a second.",
    "voice": [
-    0.15,
-    8.28
+    0.053,
+    5.315
    ],
    "cues": [
-    3.048,
-    6.36
+    1.39,
+    3.665
    ]
   },
   {
    "id": "b3",
-   "t": 51.026,
-   "d": 12.142,
+   "t": 35.903,
+   "d": 8.319,
    "cap": "כל פיקסל בתמונות היה פעם כמות אור על חיישן. הוא הפך למתח, למספר, לרצף ביטים ולשינויים זעירים בגל רדיו.",
    "say": "Every pixel was once an amount of light on a sensor. It became a voltage, a number, a string of bits, and tiny changes in a radio wave.",
    "voice": [
-    0.15,
-    11.592
+    0.12,
+    8.008
    ],
    "cues": [
-    3.048,
-    5.946,
-    6.774,
-    8.43,
-    10.914
+    1.72,
+    3.558,
+    4.307,
+    5.507,
+    7.208
    ]
   },
   {
    "id": "b4",
-   "t": 63.168,
-   "d": 5.19,
+   "t": 44.222,
+   "d": 3.089,
    "cap": "ובתחנה, הוא עבר את כל הדרך בחזרה.",
    "say": "And at the station, it went all the way back.",
    "voice": [
-    0.15,
-    4.64
+    0.051,
+    2.139
    ],
    "cues": [
-    3.876
+    1.776
    ]
   },
   {
    "id": "T2",
-   "t": 68.358,
+   "t": 47.311,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 68.958,
-   "d": 10.986,
+   "t": 47.911,
+   "d": 7.835,
    "cap": "הפרק הזה הוא השפה של הדרך הזו. ושאלה אחת עוברת בו: איך הופכים מידע לגל רדיו, ובחזרה?",
    "say": "This chapter is the language of that path. One question runs through it: how do you turn information into a radio wave, and back?",
    "voice": [
-    0.15,
-    10.436
+    0.12,
+    7.02
    ],
    "cues": [
-    1.806,
-    3.876
+    1.02,
+    2.758
    ]
   },
   {
    "id": "c2",
-   "t": 79.944,
-   "d": 5.932,
+   "t": 55.746,
+   "d": 6.446,
    "cap": "שישה נושאים. קודם, מה זורם בכבל: מטען, שדה, מתח וזרם.",
    "say": "Six topics. First, what flows in a cable: charge, field, voltage and current.",
    "voice": [
-    0.15,
-    5.382
+    0.047,
+    6.135
    ],
    "cues": [
-    0.15,
-    3.048
+    0.047,
+    2.885
    ]
   },
   {
    "id": "c3",
-   "t": 85.876,
-   "d": 5.932,
+   "t": 62.192,
+   "d": 3.999,
    "cap": "אחר כך, איך אות רציף הופך למספרים, ומה הרעש עושה להם.",
    "say": "Then how a continuous signal becomes numbers, and what noise does to them.",
    "voice": [
-    0.15,
-    5.382
+    0.051,
+    3.689
    ],
    "cues": [
-    2.634,
-    3.876
+    1.801,
+    2.889
    ]
   },
   {
    "id": "c4",
-   "t": 91.808,
-   "d": 6.346,
+   "t": 66.191,
+   "d": 3.375,
    "cap": "איך מסתכלים על אות כעל אוסף של תדרים, כדי לנקות אותו.",
    "say": "How to look at a signal as a set of frequencies, to clean it.",
    "voice": [
-    0.15,
-    5.796
+    0.052,
+    3.065
    ],
    "cues": [
-    4.29,
-    5.118
+    1.69,
+    2.627
    ]
   },
   {
    "id": "c5",
-   "t": 98.154,
-   "d": 9.33,
+   "t": 69.566,
+   "d": 5.59,
    "cap": "איך מוצאים אות מוכר שחלש מהרעש. ואיך שמים ביטים על גל רדיו.",
    "say": "How to find a known signal that's weaker than the noise. And how to put bits on a radio wave.",
    "voice": [
-    0.15,
-    8.78
+    0.052,
+    4.64
    ],
    "cues": [
-    3.048,
-    6.36
+    1.553,
+    3.49
    ]
   },
   {
    "id": "T3",
-   "t": 107.484,
+   "t": 75.156,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 108.084,
-   "d": 11.728,
+   "t": 75.756,
+   "d": 7.932,
    "cap": "בסוף הפרק נדע להסביר את שני הסיפורים. ופרקי המכ״ם, הניווט ותחנת הקרקע יישענו על מה שנלמד כאן.",
    "say": "By the end we'll be able to explain both stories. And the chapters on radar, navigation and the ground station will lean on what we learn here.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    7.62
    ],
    "cues": [
-    3.462,
-    5.946
+    1.832,
+    3.882
    ]
   },
   {
    "id": "d2",
-   "t": 119.812,
-   "d": 7.174,
+   "t": 83.688,
+   "d": 6.923,
    "cap": "נחשב יחס אות לרעש בדציבלים, נקרא ספקטרום, ונשווה בין AM, FM ו-PSK.",
    "say": "We'll compute a signal-to-noise ratio in decibels, read a spectrum, and compare AM, FM and PSK.",
    "voice": [
-    0.15,
-    6.624
+    0.051,
+    6.613
    ],
    "cues": [
-    2.634,
-    3.876,
-    4.704
+    2.138,
+    3.201,
+    4.113
    ]
   },
   {
    "id": "d3",
-   "t": 126.986,
-   "d": 10.486,
+   "t": 90.611,
+   "d": 10.196,
    "cap": "מה צריך: חשבון של בית ספר, ומפרק 8: גל, תדירות, אורך גל ומהירות האור. לוגריתמים לא צריך: את הדציבלים סופרים באפסים.",
    "say": "What you need: school math, and from chapter eight, wave, frequency, wavelength and the speed of light. No logarithms: decibels are counted in zeros.",
    "voice": [
-    0.15,
-    9.936
+    0.052,
+    9.89
    ],
    "cues": [
-    1.392,
-    3.462,
-    9.672
+    1.128,
+    2.828,
+    9.328
    ]
   },
   {
    "id": "d4",
-   "t": 137.472,
-   "d": 12.142,
+   "t": 100.807,
+   "d": 8.938,
    "cap": "המתמטיקה של פורייה ושל הקורלציה מחכה בתיבות העמקה, ואפשר לדלג עליה. זה כשעתיים, ועוד כשעה למבחני התרגול.",
    "say": "The math of Fourier and of correlation waits in deep-dive boxes, and you can skip it. It takes about two hours, plus about an hour of practice quizzes.",
    "voice": [
-    0.15,
-    11.592
+    0.056,
+    8.632
    ],
    "cues": [
-    1.392,
-    5.946,
-    8.016
+    0.632,
+    4.269,
+    5.769
    ]
   },
   {
    "id": "d5",
-   "t": 149.614,
-   "d": 9.188,
+   "t": 109.745,
+   "d": 6.381,
    "cap": "מתחילים בשאלה פשוטה: מה זז בתוך כבל כשעובר בו אות?",
    "say": "We start with a simple question: what moves inside a cable when a signal goes through it?",
    "voice": [
-    0.15,
-    8.638
+    0.056,
+    4.331
    ],
    "cues": [
-    3.048,
-    4.29
+    2.056,
+    2.731
    ]
   },
   {
    "id": "END",
-   "t": 158.802,
+   "t": 116.126,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

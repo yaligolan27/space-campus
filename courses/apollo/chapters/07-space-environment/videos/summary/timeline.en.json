@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 279.21,
+ "duration": 223.207,
  "rows": [
   {
    "id": "S0",
@@ -14,448 +14,448 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 6.232,
+   "d": 4.192,
    "cap": "כל הפרק השביעי בתמונה אחת: מה מחכה ללוויין שם למעלה?",
    "say": "All of chapter seven in one picture: what awaits a satellite up there?",
    "voice": [
-    0.15,
-    5.682
+    0.12,
+    3.582
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 7.232,
-   "d": 8.83,
+   "t": 5.192,
+   "d": 6.364,
    "cap": "חוזרים לחלון של תחנת החלל. הריק שבחוץ מלא, וכל נושא בפרק הוסיף לתמונה שכבה.",
    "say": "Back to the space station's window. The vacuum outside is full, and each topic added a layer to the picture.",
    "voice": [
-    0.15,
-    8.28
+    0.053,
+    6.053
    ],
    "cues": [
-    2.22,
-    4.29,
-    6.774
+    1.365,
+    3.391,
+    5.103
    ]
   },
   {
    "id": "a2",
-   "t": 16.062,
-   "d": 11.728,
+   "t": 11.556,
+   "d": 8.911,
    "cap": "השכבה הראשונה: אוויר. אין לו קצה, וקו קרמן הוא מוסכמה: 100 ק״מ ברוב העולם, 80 בארצות הברית.",
    "say": "The first layer: air. It has no edge, and the Kármán line is an agreement: a hundred kilometers in most of the world, eighty in the US.",
    "voice": [
-    0.15,
-    11.178
+    0.052,
+    8.603
    ],
    "cues": [
-    1.392,
-    4.29,
-    9.672
+    1.427,
+    3.339,
+    7.589
    ]
   },
   {
    "id": "a3",
-   "t": 27.79,
-   "d": 11.2,
+   "t": 20.467,
+   "d": 9.453,
    "cap": "בגובה 400 ק״מ נשאר גז שבולם את הלוויין, וחמצן אטומרי ששוחק את החזית. וכשהשמש פעילה, כמות הגז גדלה פי עשרה ויותר.",
    "say": "At four hundred kilometers, gas still brakes the satellite, and atomic oxygen erodes its front. With an active Sun, the gas grows tenfold and more.",
    "voice": [
-    0.15,
-    10.65
+    0.053,
+    8.841
    ],
    "cues": [
-    2.634,
-    4.704,
-    9.258
+    2.216,
+    4.165,
+    7.878
    ]
   },
   {
    "id": "a4",
-   "t": 38.99,
-   "d": 9.658,
+   "t": 29.92,
+   "d": 7.94,
    "cap": "השכבה השנייה: חום וקור. בלי אוויר אין הסעה, והטמפרטורה היא מאזן בין קרינה שנבלעת לקרינה שנפלטת.",
    "say": "The second layer: heat and cold. With no air there's no convection, and temperature is a balance of radiation absorbed and emitted.",
    "voice": [
-    0.15,
-    9.108
+    0.05,
+    7.625
    ],
    "cues": [
-    1.392,
-    4.704,
-    6.774
+    1.313,
+    3.488,
+    5.262
    ]
   },
   {
    "id": "a5",
-   "t": 48.648,
-   "d": 14.612,
+   "t": 37.86,
+   "d": 10.935,
    "cap": "משטח כהה מול השמש מגיע ל-120 מעלות, ובצל ליותר מ-100 מתחת לאפס. ולוויין נמוך עובר בין אור לצל כ-16 פעמים ביממה.",
    "say": "A dark surface facing the Sun reaches a hundred twenty degrees; in shadow, more than a hundred below zero. And a low satellite goes from light to shadow about sixteen times a day.",
    "voice": [
-    0.15,
-    14.062
+    0.048,
+    10.085
    ],
    "cues": [
-    3.462,
-    5.118,
-    12.156
+    2.122,
+    3.747,
+    8.935
    ]
   },
   {
    "id": "T1",
-   "t": 63.26,
+   "t": 48.795,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 63.86,
-   "d": 10.486,
+   "t": 49.395,
+   "d": 9.548,
    "cap": "השכבה השלישית: גרגרים. מטאורואידים, וזבל חללי שנשאר במסלול. גרגר של סנטימטר, ב-10 ק״מ בשנייה, פוגע כמו מכונית נוסעת.",
    "say": "The third layer: grains. Meteoroids, and debris that stays in orbit. A one-centimeter grain at ten kilometers per second hits like a moving car.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    9.232
    ],
    "cues": [
-    1.392,
-    2.634,
-    9.672
+    1.332,
+    3.395,
+    8.845
    ]
   },
   {
    "id": "b2",
-   "t": 74.346,
-   "d": 13.27,
+   "t": 58.943,
+   "d": 12.331,
    "cap": "נכון לסוף 2026: כ-47,500 עצמים במעקב, וכמיליון וחצי בגודל 1 עד 10 ס״מ. התשובות: התחמקות, מיגון וצמצום פסולת.",
    "say": "As of late twenty twenty-six: about forty-seven thousand five hundred tracked objects, and one and a half million of one to ten centimeters. The answers: avoidance, shielding and debris mitigation.",
    "voice": [
-    0.15,
-    12.72
+    0.047,
+    11.709
    ],
    "cues": [
-    2.634,
-    7.188,
-    10.5
+    2.034,
+    6.134,
+    9.234
    ]
   },
   {
    "id": "b3",
-   "t": 87.616,
-   "d": 12.556,
+   "t": 71.274,
+   "d": 10.264,
    "cap": "השכבה הרביעית: השמש. אור, רוח שמש וסערות, במחזור של כ-11 שנים. מחזור 25 הגיע לשיא באוקטובר 2024, ועכשיו הוא בירידה.",
    "say": "The fourth layer: the Sun. Light, the solar wind and storms, in a cycle of about eleven years. Cycle twenty-five peaked in October twenty twenty-four, and is now declining.",
    "voice": [
-    0.15,
-    12.006
+    0.041,
+    9.953
    ],
    "cues": [
-    1.806,
-    6.774,
-    11.742
+    1.191,
+    4.666,
+    9.453
    ]
   },
   {
    "id": "b4",
-   "t": 100.172,
-   "d": 10.786,
+   "t": 81.539,
+   "d": 8.95,
    "cap": "מטען שנע בשדה מגנטי מסתובב סביב קו השדה. לכן השדה של כדור הארץ מסיט את רוב החלקיקים, ובונה סביבנו בועה: המגנטוספרה.",
    "say": "A moving charge circles a magnetic field line. So the Earth's field turns most particles away, and builds a bubble around us: the magnetosphere.",
    "voice": [
-    0.15,
-    10.236
+    0.052,
+    8.339
    ],
    "cues": [
-    1.392,
-    6.36,
-    9.672
+    0.839,
+    4.976,
+    7.502
    ]
   },
   {
    "id": "b5",
-   "t": 110.958,
-   "d": 14.626,
+   "t": 90.488,
+   "d": 11.111,
    "cap": "השכבה החמישית היא המחיר של המגן הזה: חלקיקים שנלכדו בו יוצרים את חגורות ואן אלן. ובאנומליה הדרום-אטלנטית, מעל דרום אמריקה, החגורה הפנימית יורדת עד כ-200 ק״מ.",
    "say": "The fifth layer is the price of that shield: trapped particles form the Van Allen belts. And in the South Atlantic Anomaly, over South America, the inner belt dips to about two hundred kilometers.",
    "voice": [
-    0.15,
-    14.076
+    0.052,
+    10.802
    ],
    "cues": [
-    2.22,
-    3.876,
-    8.844
+    1.052,
+    2.402,
+    6.277
    ]
   },
   {
    "id": "b6",
-   "t": 125.584,
-   "d": 11.714,
+   "t": 101.6,
+   "d": 8.841,
    "cap": "והקרינה פוגעת בשלוש דרכים: מינון מצטבר ששוחק רכיבים, חלקיק בודד שהופך ביט, ומטען שמצטבר ומתפרק בניצוץ.",
    "say": "Radiation harms in three ways: a total dose that wears parts out, one particle that flips a bit, and charge that builds up into a spark.",
    "voice": [
-    0.15,
-    11.164
+    0.053,
+    7.991
    ],
    "cues": [
-    3.048,
-    7.188,
-    10.5
+    2.715,
+    5.59,
+    7.528
    ]
   },
   {
    "id": "T2",
-   "t": 137.298,
+   "t": 110.44,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 137.898,
-   "d": 10.9,
+   "t": 111.04,
+   "d": 8.62,
    "cap": "אבל הסכנות קשורות, והשמש קושרת אותן. סערה מהשמש מנפחת את האטמוספרה ומורידה לוויינים, כמו בפברואר 2022.",
    "say": "But the hazards are linked, and the Sun links them. A solar storm swells the atmosphere and brings satellites down, as in February twenty twenty-two.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    8.307
    ],
    "cues": [
-    1.806,
-    5.532,
-    9.258
+    0.895,
+    3.607,
+    6.82
    ]
   },
   {
    "id": "c2",
-   "t": 148.798,
-   "d": 7.16,
+   "t": 119.66,
+   "d": 5.75,
    "cap": "והיא משנה מסלולים של אלפי עצמים, ולכן קשה יותר לחזות התנגשויות.",
    "say": "It also shifts the orbits of thousands of objects, so collisions are harder to predict.",
    "voice": [
-    0.15,
-    6.61
+    0.05,
+    4.9
    ],
    "cues": [
-    1.806,
-    4.29
+    1.062,
+    3.312
    ]
   },
   {
    "id": "T3",
-   "t": 155.958,
+   "t": 125.41,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 156.558,
-   "d": 11.314,
+   "t": 126.01,
+   "d": 8.679,
    "cap": "עכשיו נעלה במסלולים של פרק 4. ב-LEO הנמוך, כמו תחנת החלל, שולטים האוויר והחמצן האטומרי, והשמש קובעת כמה.",
    "say": "Now let's climb the orbits of chapter four. In low LEO, like the space station, air and atomic oxygen rule, and the Sun decides how much.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    8.369
    ],
    "cues": [
-    0.978,
-    4.29,
-    9.258
+    0.569,
+    2.969,
+    7.144
    ]
   },
   {
    "id": "d2",
-   "t": 167.872,
-   "d": 8.83,
+   "t": 134.689,
+   "d": 6.616,
    "cap": "בגובה 800 ק״מ האוויר כמעט נעלם, אבל שם צפיפות הפסולת הגבוהה ביותר, והאנומליה גדולה יותר.",
    "say": "At eight hundred kilometers the air is almost gone, but the debris is densest there, and the anomaly is larger.",
    "voice": [
-    0.15,
-    8.28
+    0.053,
+    6.303
    ],
    "cues": [
-    0.564,
-    4.704,
-    7.188
+    0.353,
+    3.303,
+    5.14
    ]
   },
   {
    "id": "d3",
-   "t": 176.702,
-   "d": 9.658,
+   "t": 141.305,
+   "d": 7.337,
    "cap": "מסלולי הניווט, בגובה 20,200 ק״מ, עוברים בלב החגורה החיצונית: שם המינון המצטבר הוא האויב העיקרי.",
    "say": "Navigation orbits, at twenty thousand two hundred kilometers, run through the heart of the outer belt: total dose is the main enemy.",
    "voice": [
-    0.15,
-    9.108
+    0.049,
+    7.024
    ],
    "cues": [
-    0.15,
-    4.704,
-    7.188
+    0.049,
+    4.112,
+    5.824
    ]
   },
   {
    "id": "d4",
-   "t": 186.36,
-   "d": 10.986,
+   "t": 148.642,
+   "d": 8.488,
    "cap": "וב-GEO אין אוויר והפסולת מעטה. אבל אלקטרונים טוענים את הלוויין, וסערה חזקה יכולה לדחוס את המגנטוספרה עד מתחת לגובה שלו.",
    "say": "In GEO there's no air and little debris. But electrons charge the satellite, and a strong storm can push the magnetosphere in below it.",
    "voice": [
-    0.15,
-    10.436
+    0.05,
+    7.538
    ],
    "cues": [
-    1.806,
-    3.876,
-    6.774
+    1.175,
+    2.725,
+    5.25
    ]
   },
   {
    "id": "T4",
-   "t": 197.346,
+   "t": 157.13,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 197.946,
-   "d": 9.658,
+   "t": 157.73,
+   "d": 8.505,
    "cap": "שלושה דברים לקחת מהפרק. אחד: הריק איננו ריק: אוויר, חום וקור, גרגרים וחלקיקים טעונים.",
    "say": "Three things to take away from the chapter. One: the vacuum is not empty: air, heat and cold, grains and charged particles.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    8.195
    ],
    "cues": [
-    3.462,
-    5.532
+    2.332,
+    4.045
    ]
   },
   {
    "id": "e2",
-   "t": 207.604,
-   "d": 7.174,
+   "t": 166.235,
+   "d": 5.476,
    "cap": "שניים: לכל מסלול סביבה משלו, ולכן ההגנה מתחילה מהמסלול ומהמשימה.",
    "say": "Two: every orbit has its own environment, so protection starts from the orbit and the mission.",
    "voice": [
-    0.15,
-    6.624
+    0.052,
+    5.127
    ],
    "cues": [
-    0.15,
-    2.22,
-    3.462
+    0.052,
+    1.815,
+    3.027
    ]
   },
   {
    "id": "e3",
-   "t": 214.778,
-   "d": 10.572,
+   "t": 171.71,
+   "d": 7.802,
    "cap": "שלושה: השמש מזיזה את כל התמונה, במחזור של כ-11 שנים, ובסערות שמגיעות גם כשהמחזור בירידה.",
    "say": "Three: the Sun moves the whole picture, in a cycle of about eleven years, and in storms that come even as it declines.",
    "voice": [
-    0.15,
-    10.022
+    0.015,
+    6.852
    ],
    "cues": [
-    0.15,
-    6.774
+    0.015,
+    4.94
    ]
   },
   {
    "id": "T5",
-   "t": 225.35,
+   "t": 179.512,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 225.95,
-   "d": 11.728,
+   "t": 180.112,
+   "d": 10.002,
    "cap": "ועכשיו תורכם. חברה קטנה תשגר ב-2027 לוויין תצפית למסלול הליוסינכרוני בגובה 550 ק״מ, לחמש שנים.",
    "say": "Now it's your turn. In twenty twenty-seven, a small company will launch an observation satellite into a sun-synchronous orbit at five hundred fifty kilometers, for five years.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    9.695
    ],
    "cues": [
-    1.392,
-    7.188,
-    10.914
+    0.582,
+    5.52,
+    9.282
    ]
   },
   {
    "id": "f2",
-   "t": 237.678,
-   "d": 8.83,
+   "t": 190.114,
+   "d": 6.678,
    "cap": "כדי לחסוך הוא בנוי מרכיבים מסחריים רגילים, והדופן שלו דקה: כ-2 מ״מ אלומיניום.",
    "say": "To save money it is built from ordinary commercial parts, and its wall is thin: about two millimeters of aluminum.",
    "voice": [
-    0.15,
-    8.28
+    0.056,
+    6.368
    ],
    "cues": [
-    3.462,
-    5.118
+    2.093,
+    3.543
    ]
   },
   {
    "id": "f3",
-   "t": 246.508,
-   "d": 12.228,
+   "t": 196.792,
+   "d": 8.943,
    "cap": "כתבו לחברה דוח סביבה: שלוש הסכנות העיקריות, מספר והגנה לכל אחת, ומה ישנה מחזור השמש במהלך המשימה.",
    "say": "Write the company an environment report: the three main hazards, a number and a protection for each, and what the solar cycle will change during the mission.",
    "voice": [
-    0.15,
-    11.678
+    0.053,
+    8.127
    ],
    "cues": [
-    2.22,
-    4.704,
-    5.946,
-    8.43
+    1.365,
+    3.64,
+    4.365,
+    6.077
    ]
   },
   {
    "id": "f4",
-   "t": 258.736,
-   "d": 8.83,
+   "t": 205.735,
+   "d": 7.452,
    "cap": "והלוויין הזה נבנה כדי לצלם. גם המצלמה שלו חשופה: הקרינה משאירה בגלאי שלה פיקסלים פגומים.",
    "say": "And this satellite is built to take pictures. Its camera is exposed too: radiation leaves bad pixels in its detector.",
    "voice": [
-    0.15,
-    8.28
+    0.047,
+    7.147
    ],
    "cues": [
-    3.048,
-    3.876,
-    6.774
+    1.697,
+    2.86,
+    5.934
    ]
   },
   {
    "id": "f5",
-   "t": 267.566,
-   "d": 10.844,
+   "t": 213.187,
+   "d": 9.22,
    "cap": "אז איך מצלמים מגובה 500 קילומטר ורואים מכונית? זה הפרק הבא: אופטיקה וחישה אלקטרו-אופטית.",
    "say": "So how do you photograph from five hundred kilometers and see a car? That's the next chapter: optics and electro-optical sensing.",
    "voice": [
-    0.15,
-    10.294
+    0.058,
+    7.17
    ],
    "cues": [
-    1.806,
-    5.118,
-    6.36
+    0.658,
+    3.07,
+    4.182
    ]
   },
   {
    "id": "END",
-   "t": 278.41,
+   "t": 222.407,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }
