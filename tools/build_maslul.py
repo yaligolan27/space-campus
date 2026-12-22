@@ -293,12 +293,13 @@ def digital_courses(courses_dir: Path) -> list:
 
 def logo(page: Path):
     """The logo of the campus goes into the page itself: it is on the first thing a screen draws, and its colours follow day and
-    night. So does the drawing of the "continue" card that is made of the colours of the look (engine/art-orbits.svg)."""
+    night."""
     if not page.is_file():                                             # data alone was asked for, with no page beside it
         return
     s = page.read_text(encoding="utf-8")
-    for name in ("logo-word", "logo-mark", "art-orbits"):
-        s = s.replace("{{" + name.upper().replace("-", "_") + "}}", (Path(__file__).resolve().parent.parent / "engine" / f"{name}.svg").read_text(encoding="utf-8").strip())
+    for name in ("logo-word.svg", "logo-mark.svg", "emblems.html"):
+        art = (Path(__file__).resolve().parent.parent / "engine" / name).read_text(encoding="utf-8").strip().replace("{{ROOT}}", "../")
+        s = s.replace("{{" + name.split(".")[0].upper().replace("-", "_") + "}}", art)
     page.write_text(s, encoding="utf-8")
 
 

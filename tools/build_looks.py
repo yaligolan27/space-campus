@@ -8,8 +8,8 @@ data-look="campus" only for the sample of them in the settings.
 A look with text that is hard to read does not build: every pair below is checked for contrast (4.5:1 for text, 3:1 for a
 filled shape and for a mark on it).
 
-The same file lists the skies (the pictures behind the screens, maslul/media/sky/) and the worlds (colours, a sky and the
-picture of the "continue" card that go together, picked in one press). A sky has six files: <id>-nw, -nt and -ns for the night
+The same file lists the skies (the pictures behind the screens, maslul/media/sky/) and the worlds (colours and a sky that
+go together, picked in one press). A sky has six files: <id>-nw, -nt and -ns for the night
 (wide, tall, and the small sample in the settings) and -dw, -dt, -ds for the day. The files hold no colours of a look: the
 night ones are light added to the ground (blend mode screen), the day ones are ink on it (multiply), see app.css, "the sky".
 How to add any of these: docs/looks.md.
