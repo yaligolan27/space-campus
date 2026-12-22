@@ -159,6 +159,12 @@ The narration itself is not in the repo. A short look at motion (`PART=20,24`) i
   `build_timeline.py`). The service drops some requests: the tool retries and keeps takes already recorded.
 - `stt_check.py`: transcribes recorded English takes on this machine (faster-whisper, free) and prints where the transcript
   differs from the script.
+- `align_he.py`: Hebrew narration, free: transcribes a recording on this machine (`ivrit-ai/whisper-large-v3-turbo-ct2`),
+  compares every word with the script and writes the word timing of each take. A whole video can be recorded in one go
+  (all takes, a blank line between them) as `ALL.mp3`; it is cut into takes in the pauses. Numbers in digits and spellings
+  that sound the same are accepted and printed; any other difference stops it until it was listened to.
+- `vowels_he.py`: Hebrew narration, free: a phoneme recogniser checks that every word written with niqqud was read with
+  those vowels (it caught 7 of 10 wrong readings planted in a test). `--say` prints the sounds of any stretch.
 - `make_doc.py`: writes a video's script document from its script module, its timelines and `docs/<name>.py`.
 - `video_cfg.js`: reads `videos.json` and opens a video page in Chromium (used by the three tools below).
 - `render_video.js`, `snap.js`, `poster.js`, `sheet.py`: rendering, stills for checking, the poster, contact sheets.
@@ -180,7 +186,7 @@ from `videos.<id>.versions` in the chapter's `data/00-meta.json`. Both show a la
 
 - Record one take per group of rows (`generations_count` 1) and check every take with real speech-to-text before using it (ElevenLabs Scribe on the audio file itself). The word list that comes back with a generated take is the alignment of the input text, so it always "matches" and proves nothing.
 - `build_timeline.py` refuses a take whose transcript differs from the script, so a mispronounced or skipped word is caught before rendering. When the voice says a different but correct word, change the caption to what is said (the `he` field) and keep the text sent to the voice in `say`. When only the transcript's spelling differs (it writes "300" for "three hundred"), add the pair to `STT_SAME`; every use is printed.
-- Speech-to-text cannot hear a Hebrew homograph: both readings are spelled the same, so the check passes. Before recording, look for words with a common second reading and send them with niqqud in `say` (the bare הקפה was read "ha-kafe", the coffee; `הַקָּפָה` is read right). The transcript check and the cue words ignore niqqud. To confirm a vowel, compare the formants of the word's last vowel with words of the same take that end in /a/ and in /e/.
+- Speech-to-text cannot hear a Hebrew homograph: both readings are spelled the same, so the check passes. Before recording, look for words with a common second reading and send them with niqqud in `say` (the bare הקפה was read "ha-kafe", the coffee; `הַקָּפָה` is read right). The transcript check and the cue words ignore niqqud. `vowels_he.py` checks the vowels of every pointed word. To confirm one by hand, compare the formants of the word's last vowel with words of the same take that end in /a/ and in /e/.
 - `--estimate` builds a timeline from word counts, to draw before any narration exists.
 - Preview single frames while editing: `node tools/video/snap.js he /tmp/frames 12.5 @m3 @f8:0.9 --video <name>` (seconds, or a row: `@id` is 70% into the row, `@id:0.2` is 20% into it).
 - `<name>.html` loads the renderer and the campus fonts; open it with a timeline to scrub by hand (`VIDEO.init(tl, 1)`, `VIDEO.draw(t)`; the course opening uses `OPENING`).
