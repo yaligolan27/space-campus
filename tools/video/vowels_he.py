@@ -101,14 +101,16 @@ def main():
             print(f"{a}-{b}: {out}")
         return
     video, base = sys.argv[1], sys.argv[2] + "/he/"
-    takes = sys.argv[3:] or sorted(f[:-4] for f in os.listdir(base) if re.fullmatch(r"[A-Z]\.mp3", f)); n = 0
+    takes = sys.argv[3:] or sorted(f[:-4] for f in os.listdir(base) if re.fullmatch(r"[A-Z][0-9]?\.mp3", f)); n = 0
     for k in takes:
         words = json.load(open(base + k + ".json", encoding="utf-8"))["words"]; x = load(base + k + ".mp3"); ph = sounds(x, words)
         for w in words:
             if not POINTED.search(w["text"]): continue
             n += 1; want = wanted(w["text"]).replace("~", "")
             near = [(t, p) for t, p in ph if w["start"] - 0.06 <= t <= w["end"] + 0.02]; v = [(p, formants(x, t)) for t, p in near if p in VOWEL]
-            extra = tuple(.1 if t < w["start"] + 0.02 or t > w["end"] - 0.03 else .6 for t, p in near if p in VOWEL)        # a neighbour's vowel at the edge
+            parts = w["text"].split("-"); size = (w["end"] - w["start"]) / max(1, len(w["text"])); on = [i for i, q in enumerate(parts) if POINTED.search(q)]
+            a = w["start"] + 0.02 + size * len("-".join(parts[:on[0]])); b = w["end"] - 0.03 - size * len("-".join(parts[on[-1] + 1:]))       # only the pointed part of תַּת-הלוויין
+            extra = tuple(.1 if t < a or t > b else .6 for t, p in near if p in VOWEL)        # a neighbour's vowel at the edge
             if distance(want, tuple(can_be(VOWEL[p], f) for p, f in v), extra) < 0.95: continue
             print(f"{video} {k} {w['start']:6.2f}  {w['text']}  want {wanted(w['text'])}  heard {''.join(VOWEL[p] for p, _ in v)}  [{''.join(p for _, p in near)}]  " + " ".join(f"{p}:{'/'.join(map(str, f))}" for p, f in v))
     print(f"{video}: {n} pointed words checked")

@@ -234,7 +234,8 @@ function t5SceneB4(t) {
     dot(sx, sy, 10, C.star); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; line(sx + 13 * Math.cos(a), sy + 13 * Math.sin(a), sx + 18 * Math.cos(a), sy + 18 * Math.sin(a), C.star, 1.6); }
     earth(ex, ey, 16);
     if (beta > 1) { ctx.save(); ctx.strokeStyle = C.star; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ex, ey, 62, Math.PI, Math.PI + b); ctx.stroke(); ctx.restore(); }
-    text('β = ' + Math.round(beta) + '°', ex - 76 * Math.cos(b / 2) - 4, ey - 76 * Math.sin(b / 2) - 4, C.star, F.SN(20), 'right');
+    const lx = -90 + 85 * clamp(b / 1.3);             // above the line to the Sun, clear of the Sun at every angle
+    text('β = ' + Math.round(beta) + '°', ex + lx, ey + lx * Math.tan(Math.min(b, 1.35)) - 22, C.star, F.SN(20), 'left');
     plate('beta angle', px + 150, ey + 66, C.star, 20);
   });
   // b5: the night of the lap, as the angle grows
