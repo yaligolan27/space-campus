@@ -31,6 +31,8 @@ The recipe is a Python file (see courses/spaceeng/chapters/01-orbits/plan/recipe
   EXTRA_SIMS   {(key, simulation id): new id} simulations of a source that the hand-written pages show (the summary)
   JSUBS        [(old, new)] replacements in the text of the simulation files (each must be found)
 
+  DETACHED     a sentence saying since when and why the chapter is edited by hand; the tool then refuses to run on it
+
 What it writes (and nothing else): content/topic-NN.html, sims/a<key>-*.js, and data/10-atoms.json, 20-map.json,
 30-glossary.json, 40-checks-tN.json, 50-quiz-tN.json, 60-exam.json, 70-review-tN.json.
 By hand, and never touched here: content/opening.html, content/summary.html, data/00-meta.json, data/90-own.json
@@ -169,6 +171,8 @@ def main():
     spec = importlib.util.spec_from_file_location("recipe", rp)
     R = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(R)
+    if getattr(R, "DETACHED", ""):
+        sys.exit(f"{rp.parent.parent.name} is edited by hand now, and this tool would overwrite it.\n{R.DETACHED}")
     out = rp.parent.parent
     srcs = {k: Src(R.SRC_COURSE, k, slug) for k, slug in R.SOURCES.items()}
     no_q = set(getattr(R, "NO_Q", set()))

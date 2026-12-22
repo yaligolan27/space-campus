@@ -382,6 +382,15 @@ body.in-player .uisw{bottom:96px}
 .x-read .xdeep>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--prii)}
 .x-read .xdeep-b{display:grid;gap:10px;padding:0 16px 14px}
 .x-read .xdeep-b ul,.x-read .xdeep-b ol{margin:0;padding-inline-start:22px}
+/* a question of the text and its answer: closed until it is tapped (data: details.ans in the chapter) */
+.x-read .xans>summary{cursor:pointer;list-style:none;position:relative;padding:8px 0;padding-inline-end:34px}
+.x-read .xans>summary::-webkit-details-marker{display:none}
+.x-read .xans>summary::after{content:"";position:absolute;inset-inline-end:10px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--prii);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .18s}
+.x-read .xans[open]>summary::after{transform:rotate(225deg);margin-top:-2px}
+.x-read .xans>summary:hover{color:var(--prii)}
+.x-read .xans-b{display:grid;gap:8px;margin:2px 0 8px;padding:10px 14px;border-radius:12px;background:var(--sf);color:var(--ink)}
+.x-read .xaside .xans>summary{font-weight:700;color:var(--ink)}
+.x-read .xaside .xans-b{padding:0;background:none;color:inherit}
 .x-read .xtblw{overflow-x:auto}
 .x-read .xtbl{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
 .x-read .xtbl th,.x-read .xtbl td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--line)}

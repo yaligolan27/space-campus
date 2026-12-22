@@ -149,7 +149,7 @@
     var wS = api.slider({ label: 'ארגומנט הפריגיאה', min: 0, max: 360, step: 1, value: 270, unit: '°', digits: 0 });
     var yaw = api.slider({ label: 'סיבוב המבט', min: -180, max: 180, step: 1, value: 35, unit: '°', digits: 0 });
     var out = api.readout(), say = quiet(out);
-    api.note('כדור הארץ והמסלול בקנה מידה: מסלול מסוג מולניה, עם אינקלינציה של 63.4° ואקסצנטריות 0.74. הזמן מואץ. אפשר לגרור את התמונה כדי לסובב את המבט.');
+    api.note('כדור הארץ והמסלול בקנה מידה: מסלול מסוג מולניה, עם נטייה של 63.4° ואקסצנטריות 0.74. הזמן מואץ. אפשר לגרור את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.w != null) wS.set(s.w); if (s.yaw != null) yaw.set(s.yaw); });
     spin(api, cv, yaw);
     function vw() { return mkView(cv, yaw.value, 0.38, 16.6, 16, 0); }
@@ -197,7 +197,7 @@
     var C = api.colors, cv = api.canvas(0.6), f = 25, run = false, syncing = false;
     var fs = api.slider({ label: 'זמן מהפריגיאה', min: 0, max: 100, step: 0.5, value: 25, unit: '%', digits: 1, onInput: function (v) { if (!syncing) f = v; } });
     var ecc = api.slider({ label: 'אקסצנטריות', min: 0, max: 0.8, step: 0.01, value: 0.74, digits: 2 });
-    var tg = api.toggle({ label: 'הפעל', value: false, onChange: function (on) { run = on; } });
+    var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
     var out = api.readout();
     api.note('לא בקנה מידה: כדור הארץ מוקטן. הזמן נמדד באחוזים מזמן המחזור. הנקודות האפורות מסמנות את מקום הלוויין ב-12 רגעים במרווחי זמן שווים.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); if (s.f != null) { tg.set(false); fs.set(s.f); } });
@@ -244,13 +244,13 @@
     var C = api.colors, cv = api.canvas(0.74), yawDeg = 30, run = false, syncing = false, Mrun = 0;
     var aS = api.slider({ label: 'חצי הציר a', min: 6600, max: 45000, step: 1, value: A_MOL, unit: 'ק"מ', format: function (v) { return fmt(v); } });
     var eS = api.slider({ label: 'אקסצנטריות e', min: 0, max: 0.75, step: 0.01, value: 0.74, digits: 2 });
-    var iS = api.slider({ label: 'אינקלינציה i', min: 0, max: 180, step: 0.1, value: I_MOL, unit: '°', digits: 1 });
+    var iS = api.slider({ label: 'נטייה i', min: 0, max: 180, step: 0.1, value: I_MOL, unit: '°', digits: 1 });
     var OS = api.slider({ label: 'זווית Ω', min: 0, max: 360, step: 1, value: 30, unit: '°', digits: 0 });
     var wS = api.slider({ label: 'ארגומנט הפריגיאה ω', min: 0, max: 360, step: 1, value: 270, unit: '°', digits: 0 });
     var nS = api.slider({ label: 'אנומליה אמיתית ν', min: 0, max: 360, step: 1, value: 120, unit: '°', digits: 0, onInput: function (v) { if (!syncing) Mrun = mOfNu(v * DEG, eff().e); } });
-    var tg = api.toggle({ label: 'הפעל', value: false, onChange: function (on) { run = on; if (on) Mrun = mOfNu(nS.value * DEG, eff().e); } });
+    var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; if (on) Mrun = mOfNu(nS.value * DEG, eff().e); } });
     var out = api.readout();
-    api.note('כדור הארץ והמסלול בקנה מידה, והתמונה מתרחקת כשהמסלול גדל. אם הפריגיאה יורדת מתחת ל-200 ק"מ, האקסצנטריות מוגבלת. גרור את התמונה כדי לסובב את המבט.');
+    api.note('כדור הארץ והמסלול בקנה מידה, והתמונה מתרחקת כשהמסלול גדל. אם הפריגיאה יורדת מתחת ל-200 ק"מ, האקסצנטריות מוגבלת. גררו את התמונה כדי לסובב את המבט.');
     api.onState(function (s) {
       tg.set(false);
       if (s.a != null) aS.set(s.a); if (s.e != null) eS.set(s.e); if (s.i != null) iS.set(s.i);

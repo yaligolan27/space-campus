@@ -69,10 +69,10 @@
     var C = api.colors, F = api.fonts, cv = api.canvas(0.6);
     var f1 = [40, 0], f2 = [0, 40], f3 = [-30, -20], three = false;
     var tg = api.toggle({ label: 'כוח שלישי', value: false, onChange: function (v) { three = v; } });
-    api.button('אזן את הכוחות', function () {
+    api.button('אזנו את הכוחות', function () {
       if (three) { f1 = [40, 0]; f2 = [-20, 30]; f3 = [-20, -30]; } else { f2 = [-f1[0], -f1[1]]; }
     });
-    api.button('התחל מחדש', function () { f1 = [40, 0]; f2 = [0, 40]; f3 = [-30, -20]; });
+    api.button('התחילו מחדש', function () { f1 = [40, 0]; f2 = [0, 40]; f3 = [-30, -20]; });
     var out = api.readout();
     api.note('כל משבצת היא 10 ניוטון. אפשר לגרור את ראשי החצים.');
     api.onState(function (s) { if (s.f1) f1 = s.f1.slice(); if (s.f2) f2 = s.f2.slice(); if (s.f3) f3 = s.f3.slice(); if (s.three != null) tg.set(s.three); });
@@ -122,7 +122,7 @@
     var C = api.colors, F = api.fonts, cv = api.canvas(0.6), t = 0, hold = 0;
     function again() { t = 0; hold = 0; }
     var mu = api.slider({ label: 'מקדם החיכוך', min: 0, max: 0.3, step: 0.01, value: 0.1, digits: 2, onInput: again });
-    api.button('דחוף שוב', again);
+    api.button('דחפו שוב', again);
     var out = api.readout();
     api.note('הדחיפה זהה בכל פעם: הדיסקית יוצאת ב-4 מ\'/ש. המסילה באורך 40 מ\'. בלי התנגדות אוויר.');
     api.onState(function (s) { if (s.mu != null) mu.set(s.mu); });
@@ -221,7 +221,7 @@
     var C = api.colors, F = api.fonts, cv = api.canvas(0.46), t = 0, hold = 0;
     function again() { t = 0; hold = 0; }
     var mb = api.slider({ label: 'מסת התיק', min: 5, max: 200, step: 5, value: 20, unit: 'ק"ג', digits: 0, onInput: again });
-    api.button('דחוף שוב', again);
+    api.button('דחפו שוב', again);
     var out = api.readout();
     api.note('המסות והכוח להמחשה: אסטרונאוט עם חליפה 200 ק"ג, דחיפה של 200 ניוטון במשך חצי שנייה. החצים הסגולים מוצגים רק בזמן הדחיפה.');
     api.onState(function (s) { if (s.m != null) mb.set(s.m); });

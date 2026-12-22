@@ -74,7 +74,7 @@
     var COL = [C.b, C.a, C.c, C.e];
     var num = api.slider({ label: 'מספר לוויינים', min: 1, max: 4, step: 1, value: 1, digits: 0 });
     var out = api.readout();
-    api.note('כל הלוויינים על אותה עקבה, במרווחי זמן שווים. הפס התחתון: השעות ביממה שבהן לוויין נראה מהתחנה גבוה מ-40° מעל האופק. שנייה בהדגמה היא שעה וחצי. נדידת המסלול לא מוצגת. ב-3D הלוויינים מצוירים בגובה שלהם (מוקטן): גבוה ליד האפוגיאה, נמוך ליד הפריגיאה.');
+    api.note('כל הלוויינים על אותה עקבה, במרווחי זמן שווים. הפס התחתון: השעות ביממה שבהן לוויין נראה מהתחנה גבוה מ-40° מעל האופק. שנייה בסימולציה היא שעה וחצי. נדידת המסלול לא מוצגת. ב-3D הלוויינים מצוירים בגובה שלהם (מוקטן): גבוה ליד האפוגיאה, נמוך ליד הפריגיאה.');
     var V = window.ApolloView.add(api, cv, { lat0: 45, lon0: 60 });
     api.onState(function (s) { if (s.n != null) num.set(s.n); });
     var ORB = { a: A_MOL, e: E_MOL, inc: I_MOL, node: 0, argp: 270, M0: 180 };          // apogee over 90 E at t = 0, and over 90 W half a day later
@@ -133,7 +133,7 @@
     var C = api.colors, cv = api.canvas(0.66), yr = 0, hold = 0, SPAN = 6;
     var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: function () { yr = 0; hold = 0; } });
     var out = api.readout();
-    api.note('מבט ניצב על מישור המסלול, בקנה מידה. צורת האליפסה קבועה (מסלול מולניה), ורק הנטייה משתנה. שנייה בהדגמה היא חצי שנה. מוצגת רק ההשפעה של הפחיסות של כדור הארץ.');
+    api.note('מבט ניצב על מישור המסלול, בקנה מידה. צורת האליפסה קבועה (מסלול מולניה), ורק הנטייה משתנה. שנייה בסימולציה היא חצי שנה. מוצגת רק ההשפעה של הפחיסות של כדור הארץ.');
     api.onState(function (s) { if (s.inc != null) inc.set(s.inc); });
     function ell(ctx, cx, cy, k, rot, color, wd, dash) {
       var j, q, c = Math.cos(rot), s = Math.sin(rot);
