@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 284.47,
+ "duration": 243.57,
  "rows": [
   {
    "id": "S0",
@@ -14,465 +14,465 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 8.716,
+   "d": 5.964,
    "cap": "סיכום הנושא החמישי: איפה מציבים תחנות, איך הן עובדות יחד, ומי רשאי לעשות מה?",
    "say": "Topic five in brief: where do you put stations, how do they work together, and who may do what?",
    "voice": [
-    0.15,
-    8.166
+    0.12,
+    5.345
    ],
    "cues": []
   },
   {
    "id": "s2",
-   "t": 9.716,
-   "d": 10.072,
+   "t": 6.964,
+   "d": 8.031,
    "cap": "תחנה אחת בקו רוחב בינוני מורידה רק רבע מהצילומים, וצלחת גדולה לא מוסיפה זמן קשר. הפתרון הוא גאוגרפי.",
    "say": "One mid-latitude station brings down only a quarter of the images, and a bigger dish adds no contact time. The answer is geography.",
    "voice": [
-    0.15,
-    9.522
+    0.044,
+    7.581
    ],
    "cues": [
-    3.048,
-    5.946,
-    9.258
+    2.493,
+    4.331,
+    6.918
    ]
   },
   {
    "id": "T1",
-   "t": 19.788,
+   "t": 14.995,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "a1",
-   "t": 20.388,
-   "d": 7.174,
+   "t": 15.595,
+   "d": 5.808,
    "cap": "לוויין במסלול מסונכרן שמש עובר ליד שני הקטבים בכל הקפה. אז איפה כדאי להציב תחנה?",
    "say": "A sun-synchronous satellite passes near both poles on every orbit. So where should a station stand?",
    "voice": [
-    0.15,
-    6.624
+    0.12,
+    5.494
    ],
    "cues": [
-    2.634,
-    5.946
+    2.544,
+    4.682
    ]
   },
   {
    "id": "a2",
-   "t": 27.562,
-   "d": 10.9,
+   "t": 21.403,
+   "d": 9.935,
    "cap": "בקו המשווה: כ-3.7 חליפות ביממה, כ-36 דקות, פחות משלושה אחוזים מהזמן. במאטרה, בקו רוחב 41: כחמש.",
    "say": "On the equator: about three point seven passes a day, some thirty-six minutes, under three percent of the time. At Matera, forty-one degrees: about five.",
    "voice": [
-    0.15,
-    10.35
+    0.049,
+    9.624
    ],
    "cues": [
-    0.978,
-    4.704,
-    8.43
+    0.349,
+    3.699,
+    6.887
    ]
   },
   {
    "id": "a3",
-   "t": 38.462,
-   "d": 11.314,
+   "t": 31.338,
+   "d": 9.387,
    "cap": "ובסבאלברד, ב-78: כמעט כל 14 ההקפות, כ-150 דקות ביממה. כל המסלולים של לוויין קוטבי מתכנסים ליד הקוטב.",
    "say": "And at Svalbard, seventy-eight degrees: almost all fourteen orbits, about a hundred fifty minutes a day. All of a polar satellite's orbits meet near the pole.",
    "voice": [
-    0.15,
-    10.764
+    0.051,
+    9.077
    ],
    "cues": [
-    0.978,
-    4.704,
-    10.5
+    0.376,
+    4.689,
+    8.689
    ]
   },
   {
    "id": "a4",
-   "t": 49.776,
-   "d": 9.658,
+   "t": 40.725,
+   "d": 8.441,
    "cap": "לכן תחנה קוטבית היא הנכס היקר ביותר של משימה קוטבית: ב-SvalSat, ב-78 צפון, יש יותר מ-160 אנטנות.",
    "say": "So a polar station is a polar mission's most precious asset: SvalSat, at seventy-eight north, has more than a hundred sixty antennas.",
    "voice": [
-    0.15,
-    9.108
+    0.052,
+    8.127
    ],
    "cues": [
-    3.876,
-    8.016
+    2.477,
+    6.69
    ]
   },
   {
    "id": "a5",
-   "t": 59.434,
-   "d": 10.058,
+   "t": 49.167,
+   "d": 7.735,
    "cap": "אבל רק ללוויין קוטבי: תחנה קוטבית לא תראה לעולם לוויין משווני נמוך. התחנה הטובה ביותר תלויה במסלול.",
    "say": "But only for a polar satellite: a polar station never sees a low equatorial one. The best station depends on the orbit.",
    "voice": [
-    0.15,
-    9.508
+    0.047,
+    6.885
    ],
    "cues": [
-    0.564,
-    3.876,
-    7.602
+    0.26,
+    2.873,
+    5.947
    ]
   },
   {
    "id": "T2",
-   "t": 69.492,
+   "t": 56.902,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 70.092,
-   "d": 6.346,
+   "t": 57.502,
+   "d": 5.164,
    "cap": "משימות מחברות תחנות לרשת, והמדד החשוב הוא הפער הארוך ביותר בלי קשר.",
    "say": "Missions join stations into networks, and what counts is the longest gap without contact.",
    "voice": [
-    0.15,
-    5.796
+    0.12,
+    4.845
    ],
    "cues": [
-    1.806,
-    4.29
+    1.495,
+    3.145
    ]
   },
   {
    "id": "b2",
-   "t": 76.438,
-   "d": 14.212,
+   "t": 62.666,
+   "d": 11.327,
    "cap": "שלוש תחנות הליבה של סנטינל 2, מאטרה, מספלומס וסבאלברד, נותנות כ-230 דקות ביממה, והפער הארוך כשעה וחצי. זה יותר ממה שהוא מצלם.",
    "say": "Sentinel-2's three core stations, Matera, Maspalomas and Svalbard, give about two hundred thirty minutes a day, and the longest gap is about an hour and a half. That is more than it images.",
    "voice": [
-    0.15,
-    13.662
+    0.044,
+    11.019
    ],
    "cues": [
-    0.564,
-    5.118,
-    9.672,
-    12.156
+    0.869,
+    5.594,
+    8.344,
+    9.993
    ]
   },
   {
    "id": "b3",
-   "t": 90.65,
-   "d": 7.588,
+   "t": 73.993,
+   "d": 6.057,
    "cap": "בלי סבאלברד, זמן הקשר יורד לכ-80 דקות, והפער הארוך מתארך לכמעט שמונה שעות.",
    "say": "Without Svalbard, contact drops to about eighty minutes, and the longest gap grows to almost eight hours.",
    "voice": [
-    0.15,
-    7.038
+    0.053,
+    5.74
    ],
    "cues": [
-    0.564,
-    2.634,
-    6.36
+    0.466,
+    2.49,
+    5.128
    ]
   },
   {
    "id": "b4",
-   "t": 98.238,
-   "d": 12.142,
+   "t": 80.051,
+   "d": 10.954,
    "cap": "אף אחד לא בונה רשת לבד, ותקני CCSDS מאפשרים לשתף: ESTRACK האירופית משרתת יותר מ-20 משימות, וה-DSN של NASA מחזיקה שלושה אתרים, 120 מעלות זה מזה.",
    "say": "Nobody builds this alone, and CCSDS lets them share: ESA's ESTRACK serves over twenty missions, and NASA's Deep Space Network has three sites, a hundred twenty degrees apart.",
    "voice": [
-    0.15,
-    11.592
+    0.046,
+    10.646
    ],
    "cues": [
-    1.392,
-    2.22,
-    4.29,
-    8.844
+    0.959,
+    1.846,
+    4.358,
+    8.134
    ]
   },
   {
    "id": "b5",
-   "t": 110.38,
-   "d": 12.97,
+   "t": 91.004,
+   "d": 11.652,
    "cap": "רשתות מסחריות משכירות דקות אנטנה, בהזמנה של רבע שעה עד שבוע מראש: תחנת קרקע כשירות. ו-SatNOGS, רשת פתוחה של חובבים, מונה יותר מ-500 תחנות.",
    "say": "Commercial networks rent antenna minutes, booked a quarter of an hour to a week ahead: ground station as a service. SatNOGS, an open amateur network, has over five hundred stations.",
    "voice": [
-    0.15,
-    12.42
+    0.056,
+    11.343
    ],
    "cues": [
-    1.806,
-    8.016,
-    8.43
+    1.718,
+    6.043,
+    6.968
    ]
   },
   {
    "id": "b7",
-   "t": 123.35,
-   "d": 15.868,
+   "t": 102.656,
+   "d": 12.366,
    "cap": "או בלי קרקע: ממסר גאוסטציונרי רואה את הלוויין הנמוך כ-70% מהיממה, ושניים כמעט את כולה. EDRS האירופית שולחת בלייזר עד 1.8 ג׳יגה-ביט בשנייה.",
    "say": "Or skip the ground: a geostationary relay sees the low satellite about seventy percent of the day, and two see nearly all of it. Europe's EDRS sends up to one point eight gigabits per second by laser.",
    "voice": [
-    0.15,
-    15.318
+    0.054,
+    12.054
    ],
    "cues": [
-    2.634,
-    5.118,
-    7.602,
-    10.5
+    2.416,
+    4.416,
+    6.129,
+    8.379
    ]
   },
   {
    "id": "b8",
-   "t": 139.218,
-   "d": 8.816,
+   "t": 115.023,
+   "d": 7.511,
    "cap": "המחיר: לוויין נוסף ויקר, ומסוף שצריך לכוון בדיוק לנקודה במרחק 40,000 ק״מ.",
    "say": "The price: an extra, costly satellite, and a terminal that must point at a spot forty thousand kilometers away.",
    "voice": [
-    0.15,
-    8.266
+    0.049,
+    6.661
    ],
    "cues": [
-    0.564,
-    6.36
+    0.236,
+    5.024
    ]
   },
   {
    "id": "T3",
-   "t": 148.034,
+   "t": 122.534,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 148.634,
-   "d": 5.518,
+   "t": 123.134,
+   "d": 5.644,
    "cap": "הספר ממיין תחנות לפי הרשאות. GCS, תחנת השליטה, עושה הכול.",
    "say": "The book sorts stations by permissions. GCS, the control station, does everything.",
    "voice": [
-    0.15,
-    4.968
+    0.12,
+    5.332
    ],
    "cues": [
-    0.564,
-    2.634,
-    4.704
+    0.307,
+    2.445,
+    4.87
    ]
   },
   {
    "id": "c2",
-   "t": 154.152,
-   "d": 10.9,
+   "t": 128.778,
+   "d": 9.904,
    "cap": "GRS רק קולטת ומעבדת. היא לא שולחת פקודות, ומזמינה צילומים מהמפעיל: היום, עד כ-45 דקות לפני החליפה.",
    "say": "GRS only receives and processes. It sends no commands, and orders images from the operator: today, as late as about forty-five minutes before the pass.",
    "voice": [
-    0.15,
-    10.35
+    0.051,
+    9.589
    ],
    "cues": [
-    0.15,
-    3.462,
-    8.43
+    0.051,
+    3.388,
+    7.614
    ]
   },
   {
    "id": "c3",
-   "t": 165.052,
-   "d": 9.244,
+   "t": 138.681,
+   "d": 8.508,
    "cap": "SOP מקבלת הרשאות מבצעיות מהמפעיל הראשי: מתכננת יעפים ושולחת פיקוד מבצעי, אבל השרידות נשארת אצלו.",
    "say": "SOP gets operational permissions from the main operator: it plans passes and sends operational commands, but survival stays with the operator.",
    "voice": [
-    0.15,
-    8.694
+    0.048,
+    8.198
    ],
    "cues": [
-    0.15,
-    3.876,
-    6.774
+    0.048,
+    3.461,
+    6.535
    ]
   },
   {
    "id": "c4",
-   "t": 174.296,
-   "d": 14.212,
+   "t": 147.189,
+   "d": 10.53,
    "cap": "UCS הוא החלק המבצעי בתוך התחנה הראשית, עם כל ההרשאות. ומה שהספר קורא Buck Data Buy הוא בפועל רכישת נתונים או הזמנה מהארכיון: בלי תחנה.",
    "say": "UCS is the operational part inside the main station, with all permissions. And what the book calls Buck Data Buy is really a data buy or an archive order: no station at all.",
    "voice": [
-    0.15,
-    13.662
+    0.052,
+    10.215
    ],
    "cues": [
-    0.15,
-    7.188,
-    11.328
+    0.052,
+    5.765,
+    8.04
    ]
   },
   {
    "id": "c5",
-   "t": 188.508,
-   "d": 12.556,
+   "t": 157.719,
+   "d": 12.063,
    "cap": "התשובה בספר על SOP מול UCS משווה בפועל בין SOP ל-GRS. ההבדל האמיתי: UCS בפנים, עם כל ההרשאות; SOP שותף חיצוני עם הרשאות מוגבלות.",
    "say": "The book's answer on SOP versus UCS really compares SOP with GRS. The real difference: UCS is inside, with every permission; SOP is an outside partner with limited ones.",
    "voice": [
-    0.15,
-    12.006
+    0.047,
+    11.747
    ],
    "cues": [
-    0.978,
-    3.048,
-    5.532
+    0.473,
+    2.448,
+    5.135
    ]
   },
   {
    "id": "c6",
-   "t": 201.064,
-   "d": 12.128,
+   "t": 169.781,
+   "d": 10.723,
    "cap": "סולם אחד: יותר שליטה פירושה תמונה מהירה ומדויקת יותר, במחיר ובאחריות גבוהים יותר. הארכיון הכי זול, אבל יש בו רק מה שכבר צולם.",
    "say": "One ladder: more control means a faster, more tailored image, at a higher price and responsibility. The archive is cheapest, but holds only what was already taken.",
    "voice": [
-    0.15,
-    11.578
+    0.048,
+    9.873
    ],
    "cues": [
-    0.564,
-    5.532,
-    7.188
+    0.335,
+    4.435,
+    6.498
    ]
   },
   {
    "id": "T4",
-   "t": 213.192,
+   "t": 180.504,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 213.792,
-   "d": 7.174,
+   "t": 181.104,
+   "d": 5.732,
    "cap": "גם בקרקע, אף כשל יחיד לא אמור לעצור את המשימה. רשת היא כבר יתירות.",
    "say": "On the ground too, no single failure may stop the mission. A network is already redundancy.",
    "voice": [
-    0.15,
-    6.624
+    0.12,
+    5.42
    ],
    "cues": [
-    2.22,
-    6.36
+    1.345,
+    4.708
    ]
   },
   {
    "id": "d2",
-   "t": 220.966,
-   "d": 7.588,
+   "t": 186.836,
+   "d": 8.247,
    "cap": "ועוד: מרכז גיבוי רחוק, תחנות ניידות על משאיות, גנרטורים, שני קווי תקשורת, ופקודות מאומתות ומוצפנות.",
    "say": "Add a distant backup center, mobile stations on trucks, generators, two separate lines, and authenticated, encrypted commands.",
    "voice": [
-    0.15,
-    7.038
+    0.051,
+    7.938
    ],
    "cues": [
-    1.392,
-    2.22,
-    6.36
+    0.7,
+    1.763,
+    6.863
    ]
   },
   {
    "id": "d3",
-   "t": 228.554,
-   "d": 9.23,
+   "t": 195.083,
+   "d": 7.078,
    "cap": "כל שכבה עולה כסף: לוויין מזג אוויר שמדינה שלמה תלויה בו מקבל יותר מניסוי של אוניברסיטה.",
    "say": "Each layer costs money: a weather satellite a whole country relies on gets more of it than a university experiment.",
    "voice": [
-    0.15,
-    8.68
+    0.053,
+    6.228
    ],
    "cues": [
-    1.392,
-    2.22,
-    7.602
+    1.028,
+    1.753,
+    4.903
    ]
   },
   {
    "id": "T5",
-   "t": 237.784,
+   "t": 202.162,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 238.384,
-   "d": 15.04,
+   "t": 202.762,
+   "d": 12.646,
    "cap": "שלושה דברים לקחת מהנושא. אחד: לוויין קוטבי עובר ליד הקטבים בכל הקפה, ולכן התחנה הטובה תלויה במסלול: כ-4 חליפות ביום בקו המשווה, כמעט 14 ב-78.",
    "say": "Three things to take away. One: a polar satellite passes the poles every orbit, so the best station depends on the orbit: about four passes a day at the equator, almost fourteen at seventy-eight degrees.",
    "voice": [
-    0.15,
-    14.49
+    0.12,
+    12.332
    ],
    "cues": [
-    2.22,
-    5.532,
-    9.672,
-    12.984
+    1.683,
+    4.658,
+    7.932,
+    10.557
    ]
   },
   {
    "id": "e2",
-   "t": 253.424,
-   "d": 7.174,
+   "t": 215.408,
+   "d": 6.221,
    "cap": "שניים: רשתות משותפות שמדברות CCSDS מקצרות את הפער הארוך, וממסר מקצר אותו עוד.",
    "say": "Two: shared networks that speak CCSDS shorten the longest gap, and a relay shortens it more.",
    "voice": [
-    0.15,
-    6.624
+    0.049,
+    5.862
    ],
    "cues": [
-    0.15,
-    5.118
+    0.049,
+    4.649
    ]
   },
   {
    "id": "e3",
-   "t": 260.598,
-   "d": 11.4,
+   "t": 221.629,
+   "d": 11.163,
    "cap": "שלושה: GCS עושה הכול, GRS רק קולטת, SOP מקבלת הרשאות מבצעיות, UCS הוא החלק המבצעי בפנים, ורכישת נתונים לא צריכה תחנה.",
    "say": "Three: GCS does it all, GRS only receives, SOP gets operational rights, UCS is the operational part inside, and a data buy needs no station.",
    "voice": [
-    0.15,
-    10.85
+    0.003,
+    10.353
    ],
    "cues": [
-    0.15,
-    0.564,
-    8.43
+    0.003,
+    0.803,
+    8.853
    ]
   },
   {
    "id": "e4",
-   "t": 271.998,
-   "d": 11.672,
+   "t": 232.793,
+   "d": 9.977,
    "cap": "תחנות, רשתות, הרשאות. בנושא הבא, האחרון בקורס: השרשרת כולה, מבקשת הלקוח ועד התמונה על המסך.",
    "say": "Stations, networks, permissions. Next topic, the last of the course: the whole chain, from a customer's request to the image on the screen.",
    "voice": [
-    0.15,
-    11.122
+    0.051,
+    7.927
    ],
    "cues": [
-    2.634,
-    6.774,
-    9.258
+    3.601,
+    6.427,
+    7.576
    ]
   },
   {
    "id": "END",
-   "t": 283.67,
+   "t": 242.77,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

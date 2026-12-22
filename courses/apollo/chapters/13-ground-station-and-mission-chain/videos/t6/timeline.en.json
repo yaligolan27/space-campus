@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 284.884,
+ "duration": 249.665,
  "rows": [
   {
    "id": "S0",
@@ -14,440 +14,440 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 8.302,
+   "d": 5.67,
    "cap": "סיכום הנושא השישי: מבקשה ועד תמונה על המסך, ואיפה הולך הזמן.",
    "say": "Topic six in brief: from a request to an image on the screen, and where the time goes.",
    "voice": [
-    0.15,
-    7.752
+    0.12,
+    4.92
    ],
    "cues": []
   },
   {
    "id": "T1",
-   "t": 9.302,
+   "t": 6.67,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "a1",
-   "t": 9.902,
-   "d": 9.244,
+   "t": 7.27,
+   "d": 9.316,
    "cap": "חקלאים בעמק הפו, בקו רוחב 45, מבקשים תמונה של השדות בחודש הקרוב: אזור, פרק זמן, רזולוציה, וכמה עננים מותר.",
    "say": "Farmers in Italy's Po Valley, forty-five degrees north, want an image of their fields this month: area, window, resolution, cloud limit.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    8.969
    ],
    "cues": [
-    1.392,
-    6.774,
-    8.016
+    1.144,
+    5.857,
+    8.269
    ]
   },
   {
    "id": "a2",
-   "t": 19.146,
-   "d": 9.658,
+   "t": 16.586,
+   "d": 8.27,
    "cap": "השאלה הראשונה: מתי אפשר לצלם בכלל? יעף קרוב מספיק, המטרה ברוחב הפס, ביום: זו הזדמנות צילום.",
    "say": "First question: when is imaging possible at all? A pass close enough, the target in the swath, in daylight: an imaging opportunity.",
    "voice": [
-    0.15,
-    9.108
+    0.016,
+    7.954
    ],
    "cues": [
-    2.22,
-    8.844
+    1.829,
+    7.329
    ]
   },
   {
    "id": "a3",
-   "t": 28.804,
-   "d": 10.072,
+   "t": 24.856,
+   "d": 9.753,
    "cap": "סנטינל 2, שמצלם רק אנכית: שלוש הזדמנויות בחודש, פעם בעשרה ימים. עם סיכוי של חצי לעננים, כתמונה וחצי שימושיות.",
    "say": "Sentinel-2, looking straight down: three opportunities a month, one every ten days. With fifty percent cloud, about one and a half usable images.",
    "voice": [
-    0.15,
-    9.522
+    0.046,
+    9.434
    ],
    "cues": [
-    1.806,
-    6.36
+    2.646,
+    6.746
    ]
   },
   {
    "id": "a4",
-   "t": 38.876,
-   "d": 9.658,
+   "t": 34.609,
+   "d": 11.088,
    "cap": "לוויין זריז מטה את עצמו הצידה. עד 15 מעלות: 9 ימים מתוך 30. עד 30: 21. עד 45: כל יום. המחיר: פיקסל גדול יותר על הקרקע.",
    "say": "An agile satellite rolls sideways. Fifteen degrees: nine days of thirty. Thirty: twenty-one. Forty-five: every day. The price: a bigger ground pixel.",
    "voice": [
-    0.15,
-    9.108
+    0.043,
+    10.78
    ],
    "cues": [
-    2.22,
-    4.704,
-    8.844
+    2.505,
+    5.193,
+    10.38
    ]
   },
   {
    "id": "a5",
-   "t": 48.534,
-   "d": 8.816,
+   "t": 45.697,
+   "d": 8.005,
    "cap": "ועוד אילוצים: עננים, שרק מכ\"ם רואה דרכם; אור, ולכן רק המעברים של 10:30 בבוקר; זיכרון ואנרגיה.",
    "say": "Plus clouds, which only radar sees through; light, so only the ten-thirty morning passes count; and memory and energy.",
    "voice": [
-    0.15,
-    8.266
+    0.055,
+    7.155
    ],
    "cues": [
-    0.564,
-    3.048,
-    6.774
+    0.355,
+    2.843,
+    6.105
    ]
   },
   {
    "id": "T2",
-   "t": 57.35,
+   "t": 53.702,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 57.95,
-   "d": 13.798,
+   "t": 54.302,
+   "d": 12.075,
    "cap": "ביעף יש בדרך כלל הרבה בקשות, ובין צילום לצילום הלוויין מסתובב ומתייצב. שתי דקות, תשע בקשות, 1.5 מעלות בשנייה: נכנסות חמש, ושלוש החשובות ביניהן.",
    "say": "A pass usually meets many requests, and between shots the satellite turns and settles. Two minutes, nine requests, one and a half degrees a second: five fit, all three important ones included.",
    "voice": [
-    0.15,
-    13.248
+    0.12,
+    11.733
    ],
    "cues": [
-    1.806,
-    4.704,
-    6.774,
-    10.5
+    1.282,
+    4.007,
+    6.145,
+    9.258
    ]
   },
   {
    "id": "b2",
-   "t": 71.748,
-   "d": 8.002,
+   "t": 66.376,
+   "d": 7.955,
    "cap": "מילוי לפי הסדר ביעף: שוב חמש, אבל מטרה חשובה יוצאת. פי שניים מהר: שש. איטי: שלוש.",
    "say": "Fill in pass order: five again, but an important one drops out. Twice as fast: six. Slow: three.",
    "voice": [
-    0.15,
-    7.452
+    0.02,
+    7.645
    ],
    "cues": [
-    1.392,
-    5.118,
-    6.774
+    0.795,
+    4.157,
+    6.258
    ]
   },
   {
    "id": "b3",
-   "t": 79.75,
-   "d": 11.714,
+   "t": 74.332,
+   "d": 10.378,
    "cap": "זה תכנון משימה: החשוב קודם, ועדכון כל יום לפי תחזית העננים. סנטינל 2 לא מקבל בקשות: הוא מצלם כל יבשה לפי תכנית קבועה.",
    "say": "That is mission planning: the most important first, updated daily with the cloud forecast. Sentinel-2 takes no requests: it images all land on a fixed plan.",
    "voice": [
-    0.15,
-    11.164
+    0.052,
+    9.528
    ],
    "cues": [
-    1.392,
-    5.532,
-    5.946
+    0.728,
+    4.478,
+    5.478
    ]
   },
   {
    "id": "T3",
-   "t": 91.464,
+   "t": 84.71,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 92.064,
-   "d": 10.9,
+   "t": 85.31,
+   "d": 10.568,
    "cap": "התכנית הופכת לפקודות מתוזמנות: בשעה כזאת להסתובב, לפתוח את המצלמה לשמונה שניות, לשדר מעל תחנה. השעונים על UTC או זמן GPS.",
    "say": "The plan becomes time-tagged commands: at this time, turn; open the camera for eight seconds; transmit over a station. Clocks keep UTC or GPS time.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    10.258
    ],
    "cues": [
-    1.392,
-    4.704,
-    8.844
+    1.032,
+    4.545,
+    8.42
    ]
   },
   {
    "id": "c2",
-   "t": 102.964,
-   "d": 10.486,
+   "t": 95.878,
+   "d": 9.136,
    "cap": "הן עולות בחליפה, בתחום S, אחרי שהטלמטריה מראה שהכול תקין. מכאן הלוויין לבד: מסתובב, מצלם, דוחס ושומר.",
    "say": "They go up in S band during a pass, after telemetry shows all is well. Then the satellite works alone: turns, images, compresses, stores.",
    "voice": [
-    0.15,
-    9.936
+    0.052,
+    8.815
    ],
    "cues": [
-    1.806,
-    4.29,
-    8.016
+    0.665,
+    2.364,
+    5.239
    ]
   },
   {
    "id": "c3",
-   "t": 113.45,
-   "d": 16.696,
+   "t": 105.014,
+   "d": 12.002,
    "cap": "טעות נפוצה: התמונה לא יורדת ברגע הצילום. לרוב אין תחנה בטווח, אז היא מחכה בזיכרון לחליפה הבאה, ויורדת בתחום X ב-560 מגה-ביט בשנייה.",
    "say": "A common mistake: the image is not sent as it is taken. Usually no station is in range, so it waits in memory for the next pass, then goes down in X band: five hundred sixty megabits a second.",
    "voice": [
-    0.15,
-    16.146
+    0.041,
+    11.691
    ],
    "cues": [
-    0.978,
-    9.258,
-    12.984
+    0.553,
+    6.316,
+    8.728
    ]
   },
   {
    "id": "c4",
-   "t": 130.146,
-   "d": 11.3,
+   "t": 117.016,
+   "d": 9.564,
    "cap": "עם תחנה קוטבית ההמתנה קצרה משעה בממוצע; בלעדיה, שעות. ממסר גאוסטציונרי או תחנת קליטה של לקוח מקצרים אותה כמעט לאפס.",
    "say": "With a polar station the wait averages under an hour; without one, hours. A geostationary relay or a customer's station cuts it to almost nothing.",
    "voice": [
-    0.15,
-    10.75
+    0.052,
+    8.714
    ],
    "cues": [
-    0.978,
-    6.36,
-    7.602
+    0.351,
+    5.889,
+    6.614
    ]
   },
   {
    "id": "T4",
-   "t": 141.446,
+   "t": 126.58,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 142.046,
-   "d": 7.588,
+   "t": 127.18,
+   "d": 7.833,
    "cap": "בקרקע המקלט מפענח, מתקן שגיאות ומפרק את מנות ה-CCSDS. משם, רמות עיבוד.",
    "say": "On the ground, the receiver decodes, corrects errors and unpacks the CCSDS packets. Then come processing levels.",
    "voice": [
-    0.15,
-    7.038
+    0.12,
+    7.52
    ],
    "cues": [
-    4.704,
-    6.774
+    4.182,
+    7.045
    ]
   },
   {
    "id": "d2",
-   "t": 149.634,
-   "d": 15.868,
+   "t": 135.013,
+   "d": 15.332,
    "cap": "L0: גולמי ודחוס. L1A ו-L1B: מכוילים. L1C: כל פיקסל במקומו על המפה, בראש האטמוספרה, באריחים של 100 ק\"מ. L2A: אחרי תיקון אטמוספרי, הקרקע עצמה, מה שהחקלאי משווה.",
    "say": "L zero: raw and compressed. L one A and B: calibrated. L one C: each pixel on the map, top of atmosphere, in hundred-kilometer tiles. L two A: atmosphere corrected, the ground itself, what a farmer compares.",
    "voice": [
-    0.15,
-    15.318
+    0.049,
+    15.024
    ],
    "cues": [
-    0.564,
-    4.29,
-    7.602,
-    10.914
+    0.3,
+    4.112,
+    6.962,
+    10.687
    ]
   },
   {
    "id": "d3",
-   "t": 165.502,
-   "d": 10.9,
+   "t": 150.345,
+   "d": 8.18,
    "cap": "כדי למקם פיקסל: מיקום מ-GNSS, הכוון מעוקב הכוכבים. עשירית מעלה של טעות מזיזה אותו בכ-1.4 ק\"מ.",
    "say": "To place a pixel: position from GNSS, pointing from the star tracker. A tenth of a degree off moves it about one point four kilometers.",
    "voice": [
-    0.15,
-    10.35
+    0.055,
+    7.867
    ],
    "cues": [
-    2.634,
-    4.29,
-    5.532
+    1.955,
+    3.567,
+    4.83
    ]
   },
   {
    "id": "d4",
-   "t": 176.402,
-   "d": 9.244,
+   "t": 158.525,
+   "d": 8.024,
    "cap": "המוצרים נשמרים בארכיון עם קטלוג. מוצרי סנטינל 2 חינם בפורטל של קופרניקוס, ותמונה מהעבר צריכה רק חיפוש.",
    "say": "Products are archived with a catalogue. Sentinel-2 products are free on a Copernicus portal; a past image needs only a search.",
    "voice": [
-    0.15,
-    8.694
+    0.05,
+    7.713
    ],
    "cues": [
-    0.978,
-    3.876,
-    8.43
+    0.713,
+    3.887,
+    7.25
    ]
   },
   {
    "id": "d5",
-   "t": 185.646,
-   "d": 16.682,
+   "t": 166.549,
+   "d": 16.289,
    "cap": "באסון השרשרת מתקצרת: מיפוי החירום של קופרניקוס נותן דיווח ראשון כ-4 שעות מההפעלה, ומזמין צילומים עד 48 שעות מראש. האמנה הבין-לאומית לאסונות, 17 סוכנויות, הופעלה בפעם ה-1,000 בנובמבר 2025.",
    "say": "In a disaster the chain shortens: Copernicus emergency mapping gives a first report about four hours after activation, and can order images forty-eight hours ahead. The International Charter, seventeen agencies, reached its thousandth activation in November twenty twenty-five.",
    "voice": [
-    0.15,
-    16.132
+    0.051,
+    15.439
    ],
    "cues": [
-    0.978,
-    5.946,
-    9.258,
-    11.328
+    0.276,
+    4.814,
+    7.751,
+    10.138
    ]
   },
   {
    "id": "T5",
-   "t": 202.328,
+   "t": 182.838,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 202.928,
-   "d": 13.384,
+   "t": 183.438,
+   "d": 10.333,
    "cap": "השרשרת כולה על ציר זמן אחד: בהדגמה היעף הבא מגיע אחרי 20 שעות, והתמונה אצל הלקוח אחרי כ-25 וחצי. העיבוד: שעה וחצי.",
    "say": "On one time line: in the demo the next pass comes after twenty hours, and the customer has the image after about twenty-five and a half. Processing: one and a half.",
    "voice": [
-    0.15,
-    12.834
+    0.12,
+    10.02
    ],
    "cues": [
-    1.392,
-    5.118,
-    6.774,
-    10.914
+    0.907,
+    3.295,
+    4.47,
+    7.92
    ]
   },
   {
    "id": "e2",
-   "t": 216.312,
-   "d": 12.556,
+   "t": 193.771,
+   "d": 10.512,
    "cap": "בלי תחנה קוטבית: עוד כחמש וחצי שעות. יעף מיד: פחות משש שעות. מהארכיון: כשעתיים, אבל רק ממה שכבר צולם.",
    "say": "No polar station: about five and a half hours more. A pass right away: under six hours. The archive: about two hours, but only for what was already imaged.",
    "voice": [
-    0.15,
-    12.006
+    0.05,
+    10.199
    ],
    "cues": [
-    0.564,
-    5.532,
-    7.602
+    0.3,
+    4.275,
+    6.462
    ]
   },
   {
    "id": "e3",
-   "t": 228.868,
-   "d": 14.712,
+   "t": 204.283,
+   "d": 13.025,
    "cap": "העיבוד הוא לא החוליה האיטית; ההמתנה היא, להזדמנות או לחליפה. לכן מקצרים בעוד לוויינים, הטיה מהירה, תחנות קוטביות, ממסרים והזמנה מראש, לא במחשב מהיר יותר.",
    "say": "Processing is not the slow link; waiting is, for an opportunity or a pass. So shorten the chain with more satellites, fast tilting, polar stations, relays and ordering ahead, not a faster computer.",
    "voice": [
-    0.15,
-    14.162
+    0.05,
+    12.075
    ],
    "cues": [
-    1.806,
-    2.634,
-    8.43,
-    13.398
+    1.225,
+    2.15,
+    6.213,
+    11.6
    ]
   },
   {
    "id": "T6",
-   "t": 243.58,
+   "t": 217.308,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 244.18,
-   "d": 11.314,
+   "t": 217.908,
+   "d": 9.531,
    "cap": "שלושה דברים לקחת מהנושא. אחד: מצלמים מטרה רק ביעף קרוב מספיק, ביום ובלי עננים; הטיה מוסיפה הזדמנויות ועולה ברזולוציה.",
    "say": "Three things to take away. One: a target is imaged only on a pass close enough, by day, without cloud; tilting adds chances but costs resolution.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    9.22
    ],
    "cues": [
-    2.22,
-    8.43
+    1.683,
+    7.02
    ]
   },
   {
    "id": "f2",
-   "t": 255.494,
-   "d": 8.83,
+   "t": 227.439,
+   "d": 6.837,
    "cap": "שניים: התכנון בוחר לפי עדיפות ומעלה פקודות מתוזמנות בחליפה; התמונה יורדת רק בחליפה הבאה.",
    "say": "Two: planning chooses by priority and uploads time-tagged commands in a pass; the image comes down at the next pass.",
    "voice": [
-    0.15,
-    8.28
+    0.051,
+    6.477
    ],
    "cues": [
-    0.15,
-    5.532
+    0.051,
+    4.789
    ]
   },
   {
    "id": "f3",
-   "t": 264.324,
-   "d": 9.33,
+   "t": 234.276,
+   "d": 7.269,
    "cap": "שלושה: ביטים הופכים למוצרים, מ-L0 עד L2A, והחוליה האיטית היא ההמתנה, לא העיבוד.",
    "say": "Three: bits become products, L zero to L two A, and the slow link is the wait, not the processing.",
    "voice": [
-    0.15,
-    8.78
+    0.002,
+    6.452
    ],
    "cues": [
-    0.15,
-    5.118
+    0.002,
+    3.977
    ]
   },
   {
    "id": "f4",
-   "t": 273.654,
-   "d": 10.43,
+   "t": 241.545,
+   "d": 7.32,
    "cap": "זה היה הנושא האחרון. בסיכום: בקשת צילום אחת מתחילתה ועד סופה, והקורס כולו בתוכה.",
    "say": "That was the last topic. In the summary: one request from start to finish, with the whole course in it.",
    "voice": [
-    0.15,
-    9.88
+    0.046,
+    5.27
    ],
    "cues": [
-    1.392,
-    3.048,
-    7.188
+    0.47,
+    1.845,
+    4.758
    ]
   },
   {
    "id": "END",
-   "t": 284.084,
+   "t": 248.865,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

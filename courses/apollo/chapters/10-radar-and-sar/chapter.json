@@ -85,8 +85,20 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: איך רואים בלילה ודרך עננים?",
-   "minutes": 4,
-   "outline": "אותו אזור מוצף, פעם בתמונה אופטית מכוסה עננים ופעם בתמונת מכ\"ם חדה בלילה. מכ\"ם מביא את האור שלו, בגל שעובר דרך עננים. מה הוא מודד, ואיך מזמן של הד בונים תמונה ברזולוציה של מטרים מגובה 700 ק\"מ."
+   "minutes": 2,
+   "outline": "נהר עולה על גדותיו בלילה, מתחת לענן כבד. לוויין צילום רואה רק את ראש הענן, ובכל זאת בבוקר יש מפת הצפה ברזולוציה של מטרים: מלוויין מכ",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/10-radar-and-sar/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: עקרון המכ\"ם",

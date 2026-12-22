@@ -23,8 +23,20 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: מה לוויין באמת שולח?",
-   "minutes": 4,
-   "outline": "מתקרבים לתמונת לוויין של כפר ושדות עד שהיא מתפרקת לריבועים, ובכל ריבוע מספר. לוויין אחד מייצר יותר ממיליארד מספרים כאלה בשנייה, וערוץ ההורדה שלו מעביר פחות ממחציתם. מה עושים עם המספרים, ואיך מכניסים אותם לערוץ."
+   "minutes": 2,
+   "outline": "מתקרבים לתמונת לוויין של כפר ושדות עד שהיא מתפרקת לריבועים, ובכל ריבוע מספר. לוויין אחד מייצר כ-1.3 מיליארד ביטים בשנייה, וערוץ ההורדה שלו מעביר פחות ממחציתם. מה עושים עם המספרים, ואיך מכניסים אותם לערוץ.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: תמונה היא טבלה של מספרים",
