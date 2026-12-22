@@ -8,7 +8,7 @@
      lists follow reading order (chain8 does it by itself). To leave room for words at the reading-order start, move the ground under them: ground8(.., {cx: SX(-6)}).
    - Colours: light and the result C.star, optics C.a, spectrum and the invisible C.e, sharpness and the smallest detail C.c, detectors and numbers C.b, limits and errors C.d. The five topics: LINK8[k].col.
    - Nothing about a ray or a blur is drawn by eye: use geom8, bundle8, teleRays8, gsd8, airy8, K8.diffGround, K8.electrons. Units: metres, nanometres where a name says nm, height in km (Hkm).
-   - The ground pictures are true to scale. px per metre = width of the box / m. They are photographs from an aircraft with 30 cm pixels (the same pixel as a good commercial imaging satellite): say 'a real picture, 30 cm pixels', never
+   - The ground pictures are true to scale. px per metre = width of the box / m. They are photographs from an aircraft with 30 cm pixels (the same pixel as a good commercial imaging satellite): say 'aerial photograph with the same 30 cm pixel', never
      'a satellite picture'. port.jpg alone is a satellite picture (Landsat, 30 m).
    - Cost of a frame at scale 1: one tele8 or fly8, or one ground8 with sig or gsd over the whole frame, is fine; keep the many small ones small. Everything is a function of t only.
 
@@ -27,7 +27,7 @@
      chase({lat, lon, hdg, r, u, cam, look, fov, sun, dx, dy, k, sat, earth})      a satellite and the ground it flies over, one camera -> {P, B, T}
      layer8(key, fn, w, h) -> {cv, r}            draws fn on a clear sheet (w, h: real pixels, no scale; left out = the frame)
      count8(s, full, x, y, size, col, align)     a running number that does not jump; full = its longest form
-     note8(s, x, y, align)                       the small 26 px note. Ready in Hebrew: 'not to scale', 'illustration', 'altitude to scale', 'height not to scale', 'the strip is to scale', 'a real picture, 30 cm pixels'
+     note8(s, x, y, align)                       the small 26 px note. Ready in Hebrew: 'not to scale', 'illustration', 'altitude to scale', 'height not to scale', 'the strip is to scale', 'aerial photograph with the same 30 cm pixel'
      pill8(s, x, y, col, {size, max, ink, fill}) a name on a dark pill -> its width
      mag8(fx, fy, fr, cx, cy, r, fn, col)        a magnifier: a circle of radius r at (cx, cy) with what fn draws, two thin lines from the small place (fx, fy, radius fr); fr 0 = no lines
      brace8(x1, y1, x2, y2, p, col, {w, tick})   a measure between two points, grown to p
@@ -76,7 +76,7 @@
 const ltr = (s) => '\u2066' + s + '\u2069';
 Object.assign(DICT, {
   'not to scale': 'לא בקנה מידה', 'illustration': 'איור להמחשה', 'altitude to scale': 'הגובה בקנה מידה', 'height not to scale': 'הגובה לא בקנה מידה', 'the strip is to scale': 'הרצועה בקנה מידה',
-  'a real picture, 30 cm pixels': 'צילום אמיתי, פיקסל של 30 ס״מ',
+  'aerial photograph with the same 30 cm pixel': 'צילום מהאוויר, עם אותו פיקסל של 30 ס״מ',
   'radio': 'רדיו', 'microwave': 'מיקרוגל', 'infrared': 'אינפרה-אדום', 'visible': 'אור נראה', 'ultraviolet': 'אולטרה-סגול', 'X-rays': 'קרני X', 'gamma': 'גמא',
   'What leaves the car?': 'מה יוצא מהמכונית?', 'How is a sharp image made?': 'איך נוצרת תמונה חדה?', 'Which light is worth measuring?': 'איזה אור כדאי למדוד?', 'What sets the smallest detail?': 'מה קובע את הפרט הקטן ביותר?', 'How does light become numbers?': 'איך אור הופך למספרים?',
   'visible window': 'חלון האור הנראה', 'near-infrared window': 'חלון האינפרה-אדום הקרוב', '1.6 micrometer window': 'החלון של 1.6 מיקרומטר', '2.2 micrometer window': 'החלון של 2.2 מיקרומטר', '3 to 5 micrometer window': 'החלון של 3 עד 5 מיקרומטר', 'thermal window, 8 to 14 micrometers': 'החלון התרמי, 8 עד 14 מיקרומטר', 'edge of the ultraviolet': 'קצה האולטרה-סגול'

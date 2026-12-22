@@ -9,6 +9,10 @@ on:
     branches: ["claude/**"]
     paths: ["tools/video/render-queue.json"]
 
+concurrency:                 # הפקה אחת בכל רגע; הבאה מחכה בתור
+  group: render-videos
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -51,7 +55,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 13          # משאיר מקום לבדיקות של PR אחרים, שרצות על אותה מכסה
+      max-parallel: 14          # משאיר מקום לבדיקות של PR אחרים, שרצות על אותה מכסה
       matrix:
         c: ${{ fromJSON(needs.list.outputs.chunks) }}
     steps:

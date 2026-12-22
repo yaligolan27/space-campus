@@ -53,7 +53,7 @@ function o8zoomTop(t, z) {
   const L = [5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2].find((v) => v * px < 300) || 2, b = Math.min(lin(t, k + 0.25, 0.3), 1 - lin(t, cue('a1', 1) - 0.5, 0.3)); if (b > 0) grp(b, () => scaleBar8(X(1040), 556, px, L, L >= 1000 ? L / 1000 + ' ' + T('km') : L + ' ' + T('m')));
   const s = cue('a1', 0) - 0.15, r = u01(t, s, 0.5), q = 1 - lin(t, cue('a1', 1) - 0.55, 0.3); if (r > 0 && q > 0) grp(r * q, () => [[0, 0], [0.0, -5.6], [0, 6.4]].forEach(([x, y], i) => { const g = lin(t, s + i * 0.14, 0.3); if (g > 0) grp(g, () => { ctx.save(); ctx.shadowColor = C.star; ctx.shadowBlur = 16 * K; ctx.strokeStyle = C.star; ctx.lineWidth = 5; rrect(640 + (x - 1.4) * px, 360 + (z.cy - y - 2.7) * px, 2.8 * px, 5.4 * px, 14); ctx.stroke(); ctx.restore(); }); }));
   const Y = (n) => 360 + (z.cy - n) * px, w = (i) => lin(t, cue('a1', i) - 0.15, 0.6); o8callout(640 + 0.1 * px, Y(-1.7), 872, 452, 'hood', C.star, w(1), 'left'); o8callout(640 + 0.1 * px, Y(-0.75), 872, 250, 'windshield', C.star, w(2), 'left'); o8callout(640 - 1.36 * px, Y(-3.95), 404, 452, 'shadow', C.star, w(3), 'right');
-  rise(t, cue('a1', 1) + 0.1, () => note8('a real picture, 30 cm pixels', 640, 584));
+  rise(t, cue('a1', 1) + 0.1, () => note8('aerial photograph with the same 30 cm pixel', 640, 584));
 }
 function o8limb(t) { return limb8(t, 0.13 * (1 - io(t, S('a2') - 0.1, 2.3)), { t0: S('a2') + 3.6, clouds: 0.22, dx: 0, dy: 6 }); }
 function o8limbTop(t, L) {
