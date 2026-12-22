@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 199.506,
+ "duration": 146.199,
  "rows": [
   {
    "id": "S0",
@@ -14,396 +14,396 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 8.302,
+   "d": 6.469,
    "cap": "סירת דייגים קטנה, הרחק מהחוף, בלילה. המנוע מת, והמים נכנסים.",
    "say": "A small fishing boat, far from shore, at night. The engine is dead, and water is coming in.",
    "voice": [
-    0.15,
-    7.752
+    0.12,
+    5.858
    ],
    "cues": [
-    3.462,
-    4.29,
-    5.946
+    2.857,
+    3.732,
+    4.858
    ]
   },
   {
    "id": "a1",
-   "t": 9.502,
-   "d": 5.518,
+   "t": 7.669,
+   "d": 3.79,
    "cap": "הדייג מפעיל משואת מצוקה בגודל של טלפון.",
    "say": "The fisherman switches on a distress beacon, the size of a phone.",
    "voice": [
-    0.15,
-    4.968
+    0.051,
+    3.476
    ],
    "cues": [
-    2.634
+    1.814
    ]
   },
   {
    "id": "a2",
-   "t": 15.02,
-   "d": 6.76,
+   "t": 11.458,
+   "d": 5.511,
    "cap": "תוך דקות ספורות, מרכז חילוץ במרחק מאות קילומטרים יודע שיש מצוקה.",
    "say": "Within minutes, a rescue center hundreds of kilometers away knows that someone is in distress.",
    "voice": [
-    0.15,
-    6.21
+    0.05,
+    5.199
    ],
    "cues": [
-    0.564,
-    1.392
+    0.462,
+    1.05
    ]
   },
   {
    "id": "a3",
-   "t": 21.78,
-   "d": 9.658,
+   "t": 16.969,
+   "d": 6.221,
    "cap": "ותוך פחות מרבע שעה הוא יודע גם איפה: נקודה על המפה, בדיוק של קילומטרים בודדים.",
    "say": "Within less than a quarter of an hour, it also knows where: a point on the map, to within a few kilometers.",
    "voice": [
-    0.15,
-    9.108
+    0.051,
+    5.914
    ],
    "cues": [
-    1.806,
-    5.532,
-    8.43
+    0.926,
+    3.426,
+    4.989
    ]
   },
   {
    "id": "a4",
-   "t": 31.438,
-   "d": 6.018,
+   "t": 23.19,
+   "d": 4.805,
    "cap": "ואם יש במשואה מקלט ניווט, בדיוק רב עוד יותר.",
    "say": "And if the beacon carries a navigation receiver, even closer than that.",
    "voice": [
-    0.15,
-    5.468
+    0.055,
+    3.855
    ],
    "cues": [
-    3.048
+    1.917
    ]
   },
   {
    "id": "T1",
-   "t": 37.456,
+   "t": 27.995,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 38.056,
-   "d": 11.314,
+   "t": 28.595,
+   "d": 8.8,
    "cap": "המיקום יכול להגיע בשתי דרכים. בדרך הראשונה המשואה עצמה יודעת איפה היא, כי יש בה מקלט ניווט, כמו בכל טלפון.",
    "say": "The position can arrive in two ways. In the first, the beacon itself knows where it is, because it has a navigation receiver, like every phone.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    8.495
    ],
    "cues": [
-    2.22,
-    3.876,
-    10.5
+    1.445,
+    2.783,
+    8.07
    ]
   },
   {
    "id": "b2",
-   "t": 49.37,
-   "d": 11.314,
+   "t": 37.395,
+   "d": 8.792,
    "cap": "מקלט כזה לא שולח כלום. הוא מקשיב לעשרות לוויינים בגובה של כ-20 אלף ק״מ, שמשדרים כל הזמן את השעה ואת מקומם.",
    "say": "Such a receiver sends nothing. It listens to dozens of satellites, about twenty thousand kilometers up, that broadcast the time and their position all the time.",
    "voice": [
-    0.15,
-    10.764
+    0.058,
+    8.47
    ],
    "cues": [
-    1.806,
-    2.634,
-    8.016
+    1.083,
+    2.02,
+    6.67
    ]
   },
   {
    "id": "b3",
-   "t": 60.684,
-   "d": 10.058,
+   "t": 46.187,
+   "d": 5.903,
    "cap": "מהם הוא מחשב את מקומו. כך הטלפון יודע איפה אתם, בדיוק של מטרים בודדים.",
    "say": "From them it works out where it is. That is how your phone knows where you are, to within a few meters.",
    "voice": [
-    0.15,
-    9.508
+    0.041,
+    5.19
    ],
    "cues": [
-    1.392,
-    5.118
+    0.565,
+    2.541
    ]
   },
   {
    "id": "b4",
-   "t": 70.742,
-   "d": 5.104,
+   "t": 52.09,
+   "d": 4.173,
    "cap": "בדרך השנייה המשואה לא יודעת כלום. היא רק משדרת.",
    "say": "In the second way, the beacon knows nothing. It only transmits.",
    "voice": [
-    0.15,
-    4.554
+    0.05,
+    3.85
    ],
    "cues": [
-    0.978,
-    4.29
+    0.312,
+    3.113
    ]
   },
   {
    "id": "b5",
-   "t": 75.846,
-   "d": 11.4,
+   "t": 56.263,
+   "d": 8.002,
    "cap": "לוויינים שקולטים את השידור, כל אחד במקום אחר ובזמן מעט אחר, מגלים מההפרשים מאיפה הוא יצא.",
    "say": "Satellites that pick up the signal, each in a different place and at a slightly different time, find from the differences where it came from.",
    "voice": [
-    0.15,
-    10.85
+    0.04,
+    7.052
    ],
    "cues": [
-    0.978,
-    8.43
+    0.877,
+    5.777
    ]
   },
   {
    "id": "T2",
-   "t": 87.246,
+   "t": 64.265,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 87.846,
-   "d": 8.416,
+   "t": 64.865,
+   "d": 6.417,
    "cap": "שתי הדרכים נשענות על אותו רעיון. אות רדיו נע במהירות האור, ולכן זמן הוא מרחק.",
    "say": "Both ways rest on one idea. A radio signal travels at the speed of light, so time is distance.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    6.107
    ],
    "cues": [
-    2.22,
-    5.946,
-    7.602
+    1.307,
+    4.269,
+    5.519
    ]
   },
   {
    "id": "c2",
-   "t": 96.262,
-   "d": 5.932,
+   "t": 71.282,
+   "d": 4.788,
    "cap": "במיליונית שנייה, מיקרו-שנייה אחת, האור עובר 300 מטר.",
    "say": "In one millionth of a second, one microsecond, light covers three hundred meters.",
    "voice": [
-    0.15,
-    5.382
+    0.053,
+    4.478
    ],
    "cues": [
-    0.978,
-    4.29
+    0.415,
+    3.453
    ]
   },
   {
    "id": "c3",
-   "t": 102.194,
-   "d": 8.502,
+   "t": 76.07,
+   "d": 5.514,
    "cap": "לכן מיקום בדיוק של מטרים דורש שעונים בדיוק של מיליארדיות שנייה.",
    "say": "So a position good to a few meters needs clocks good to a few billionths of a second.",
    "voice": [
-    0.15,
-    7.952
+    0.052,
+    4.564
    ],
    "cues": [
-    3.048,
-    5.946
+    1.515,
+    3.39
    ]
   },
   {
    "id": "T3",
-   "t": 110.696,
+   "t": 81.584,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 111.296,
-   "d": 6.76,
+   "t": 82.184,
+   "d": 5.289,
    "cap": "נבנה את הרעיון צעד אחרי צעד, בחמישה נושאים. כל נושא עונה על שאלה.",
    "say": "We'll build the idea step by step, in five topics. Each one answers a question.",
    "voice": [
-    0.15,
-    6.21
+    0.12,
+    4.982
    ],
    "cues": [
-    1.806,
-    3.462
+    1.157,
+    2.382
    ]
   },
   {
    "id": "d2",
-   "t": 118.056,
-   "d": 8.002,
+   "t": 87.473,
+   "d": 5.367,
    "cap": "הראשונה: איך מרחקים הופכים למיקום, ואיך מודדים מרחק ללוויין?",
    "say": "One: how do distances turn into a position, and how do you measure the distance to a satellite?",
    "voice": [
-    0.15,
-    7.452
+    0.056,
+    5.056
    ],
    "cues": [
-    1.392,
-    5.118
+    1.018,
+    3.419
    ]
   },
   {
    "id": "d3",
-   "t": 126.058,
-   "d": 8.002,
+   "t": 92.84,
+   "d": 6.401,
    "cap": "השנייה: אם השעון של המקלט טועה, איך המיקום מדויק? ולמה ארבעה לוויינים ולא שלושה?",
    "say": "Two: if the receiver's clock is wrong, how is the position right? And why four satellites, not three?",
    "voice": [
-    0.15,
-    7.452
+    0.052,
+    6.039
    ],
    "cues": [
-    1.806,
-    5.946
+    1.439,
+    4.464
    ]
   },
   {
    "id": "d4",
-   "t": 134.06,
-   "d": 5.104,
+   "t": 99.241,
+   "d": 3.449,
    "cap": "השלישית: למה המיקום בטלפון זז במטרים?",
    "say": "Three: why does the position on your phone wander by meters?",
    "voice": [
-    0.15,
-    4.554
+    0.001,
+    3.113
    ],
    "cues": [
-    3.462
+    2.163
    ]
   },
   {
    "id": "d5",
-   "t": 139.164,
-   "d": 6.346,
+   "t": 102.69,
+   "d": 4.187,
    "cap": "הרביעית: איך מגיעים לסנטימטרים, ומי בכלל משדר?",
    "say": "Four: how do you get down to centimeters, and who is broadcasting at all?",
    "voice": [
-    0.15,
-    5.796
+    0.026,
+    3.877
    ],
    "cues": [
-    3.048,
-    4.704
+    1.502,
+    2.789
    ]
   },
   {
    "id": "d6",
-   "t": 145.51,
-   "d": 8.088,
+   "t": 106.877,
+   "d": 6.114,
    "cap": "והחמישית: ומה אם המשדר לא מודיע מתי שידר? שם נהפוך את הבעיה.",
    "say": "And five: what if the transmitter doesn't say when it transmitted? There we turn the problem around.",
    "voice": [
-    0.15,
-    7.538
+    0.052,
+    5.164
    ],
    "cues": [
-    2.22,
-    6.774
+    1.277,
+    4.727
    ]
   },
   {
    "id": "T4",
-   "t": 153.598,
+   "t": 112.991,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 154.198,
-   "d": 9.658,
+   "t": 113.591,
+   "d": 5.891,
    "cap": "בסוף הפרק תדעו לחשב מרחק מזמן הגעה, ולהסביר למה מקלט רק מקשיב.",
    "say": "By the end you'll be able to work out a distance from an arrival time, and explain why a receiver only listens.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    5.582
    ],
    "cues": [
-    4.29,
-    8.844
+    1.758,
+    5.07
    ]
   },
   {
    "id": "e2",
-   "t": 163.856,
-   "d": 10.486,
+   "t": 119.482,
+   "d": 6.667,
    "cap": "תדעו להעריך מפיזור הלוויינים כמה טוב יהיה המיקום, וכמה מקלטים צריך כדי לאתר משדר.",
    "say": "You'll judge from the layout of the satellites how good a position will be, and how many receivers it takes to locate a transmitter.",
    "voice": [
-    0.15,
-    9.936
+    0.054,
+    6.354
    ],
    "cues": [
-    1.806,
-    7.188
+    0.804,
+    4.166
    ]
   },
   {
    "id": "e3",
-   "t": 174.342,
-   "d": 7.588,
+   "t": 126.148,
+   "d": 7.801,
    "cap": "הכול נשען על פרקים קודמים: מסלולי ביניים, זמן GPS, קורלציה וזמן הגעה, ואפקט דופלר.",
    "say": "It rests on earlier chapters: medium orbits, GPS time, correlation and arrival time, and the Doppler effect.",
    "voice": [
-    0.15,
-    7.038
+    0.051,
+    7.488
    ],
    "cues": [
-    2.634,
-    3.876,
-    6.36
+    2.438,
+    4.425,
+    6.638
    ]
   },
   {
    "id": "e4",
-   "t": 181.93,
-   "d": 6.76,
+   "t": 133.95,
+   "d": 4.914,
    "cap": "מספיק חשבון פשוט. האלגברה מחכה בצד, למי שרוצה.",
    "say": "Simple arithmetic is enough. The algebra waits on the side, for those who want it.",
    "voice": [
-    0.15,
-    6.21
+    0.048,
+    4.599
    ],
    "cues": [
-    0.564,
-    2.22
+    0.486,
+    2.199
    ]
   },
   {
    "id": "e5",
-   "t": 188.69,
-   "d": 10.016,
+   "t": 138.863,
+   "d": 6.536,
    "cap": "מתחילים מהשאלה הפשוטה ביותר: אם אתם יודעים כמה אתם רחוקים ממגדל אחד, איפה אתם?",
    "say": "We start with the simplest question: if you know how far you are from one tower, where are you?",
    "voice": [
-    0.15,
-    9.466
+    0.048,
+    4.486
    ],
    "cues": [
-    6.36,
-    6.774
+    3.323,
+    4.036
    ]
   },
   {
    "id": "END",
-   "t": 198.706,
+   "t": 145.399,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

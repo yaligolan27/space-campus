@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 224.594,
+ "duration": 175.421,
  "rows": [
   {
    "id": "S0",
@@ -14,331 +14,331 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 7.474,
+   "d": 5.547,
    "cap": "כל הפרק התשיעי במעבר אחד: איך הופכים מידע לגל רדיו, ובחזרה?",
    "say": "Chapter nine in one pass: how do you turn information into a radio wave, and back?",
    "voice": [
-    0.15,
-    6.924
+    0.12,
+    4.932
    ],
    "cues": [
-    1.806
+    1.133
    ]
   },
   {
    "id": "a1",
-   "t": 8.674,
-   "d": 9.744,
+   "t": 6.747,
+   "d": 7.211,
    "cap": "התשובה: שרשרת של המרות, ובכל אחת מהן מוותרים על משהו. ששת הנושאים של הפרק הם החוליות שלה.",
    "say": "The answer: a chain of conversions, and at each one you give something up. The chapter's six topics are its links.",
    "voice": [
-    0.15,
-    9.194
+    0.048,
+    6.261
    ],
    "cues": [
-    1.392,
-    4.704,
-    6.774
+    1.023,
+    3.048,
+    4.773
    ]
   },
   {
    "id": "T1",
-   "t": 18.418,
+   "t": 13.958,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 19.018,
-   "d": 11.728,
+   "t": 14.558,
+   "d": 8.002,
    "cap": "זה מתחיל בכבל: מטענים דוחפים זה את זה דרך השדה, מתח דוחף זרם, ומתח שמשתנה בזמן הוא אות.",
    "say": "It starts in a cable: charges push each other through the field, a voltage pushes a current, and a voltage that changes in time is a signal.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    7.695
    ],
    "cues": [
-    1.806,
-    5.532,
-    10.914
+    0.82,
+    3.758,
+    7.245
    ]
   },
   {
    "id": "b2",
-   "t": 30.746,
-   "d": 12.142,
+   "t": 22.56,
+   "d": 7.773,
    "cap": "כדי לשמור אות במחשב, דוגמים אותו מהר יותר מפעמיים התדר הגבוה שבו, ומעגלים כל ערך לאחת מ-2ⁿ רמות.",
    "say": "To keep a signal in a computer, we sample it faster than twice its highest frequency, and round each value to one of two to the n levels.",
    "voice": [
-    0.15,
-    11.592
+    0.056,
+    7.456
    ],
    "cues": [
-    3.462,
-    5.118,
-    7.188
+    1.956,
+    3.093,
+    5.118
    ]
   },
   {
    "id": "b3",
-   "t": 42.888,
-   "d": 10.9,
+   "t": 30.333,
+   "d": 8.705,
    "cap": "בדרך מצטרף רעש, ויחס האות לרעש קובע כמה ביטים יתהפכו: מ-7 ל-10 דציבל, השגיאות יורדות פי 200.",
    "say": "Noise joins on the way, and the signal-to-noise ratio decides how many bits flip: from seven to ten decibels, the errors drop two hundred times.",
    "voice": [
-    0.15,
-    10.35
+    0.045,
+    8.395
    ],
    "cues": [
-    0.15,
-    6.36,
-    9.672
+    0.045,
+    5.095,
+    7.582
    ]
   },
   {
    "id": "b4",
-   "t": 53.788,
-   "d": 10.486,
+   "t": 39.038,
+   "d": 8.015,
    "cap": "אחר כך למדנו להפריד. בספקטרום, צליל ורעש נראים שונים, ומסנן זורק את מה שמחוץ לפס של האות.",
    "say": "Then we learned to separate. In the spectrum, a tone and noise look different, and a filter throws away what's outside the signal's band.",
    "voice": [
-    0.15,
-    9.936
+    0.053,
+    7.565
    ],
    "cues": [
-    3.048,
-    6.774
+    1.928,
+    4.865
    ]
   },
   {
    "id": "b5",
-   "t": 64.274,
-   "d": 14.212,
+   "t": 47.053,
+   "d": 10.608,
    "cap": "כשהרעש בתוך הפס וחזק מהאות, קורלציה עם צורה מוכרת מצברת את האות: 1,023 שבבים הם 30 דציבל, ומקום השיא הוא זמן ההגעה.",
    "say": "When the noise is inside the band and stronger, correlation with a known shape builds the signal up: a thousand twenty-three chips give thirty decibels, and the peak's place is the arrival time.",
    "voice": [
-    0.15,
-    13.662
+    0.12,
+    10.27
    ],
    "cues": [
-    1.806,
-    8.016,
-    12.984
+    0.82,
+    5.47,
+    9.395
    ]
   },
   {
    "id": "b6",
-   "t": 78.486,
-   "d": 16.368,
+   "t": 57.661,
+   "d": 12.162,
    "cap": "ולבסוף, זרם מתנודד באנטנה הפך לגל במהירות האור, ואפנון שם עליו את הביטים. באפנון PSK השגיאות הכי מעטות באותו הספק, וכל ביט נוסף בשנייה דורש פס.",
    "say": "Finally, an oscillating current in an antenna became a wave at the speed of light, and modulation put the bits on it. PSK errs least at the same power, and every extra bit a second needs band.",
    "voice": [
-    0.15,
-    15.818
+    0.025,
+    11.212
    ],
    "cues": [
-    2.634,
-    6.774,
-    15.054
+    2.062,
+    4.787,
+    10.799
    ]
   },
   {
    "id": "T2",
-   "t": 94.854,
+   "t": 69.823,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 95.454,
-   "d": 9.244,
+   "t": 70.423,
+   "d": 7.204,
    "cap": "בכל חוליה קיבלנו משהו ושילמנו במשהו אחר: דיוק מול קצב נתונים, פס מול רעש, קצב מול הספק.",
    "say": "At every link we got something and paid with something else: precision against data rate, band against noise, rate against power.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    6.895
    ],
    "cues": [
-    4.704,
-    6.36,
-    7.602
+    3.044,
+    4.769,
+    6.07
    ]
   },
   {
    "id": "c2",
-   "t": 104.698,
-   "d": 10.9,
+   "t": 77.627,
+   "d": 7.849,
    "cap": "מהנדס תקשורת לא מחפש את השרשרת המושלמת, אלא שרשרת שמעבירה מספיק ביטים, נכונים מספיק, בפס ובהספק שיש לו.",
    "say": "A communications engineer doesn't look for the perfect chain, but for one that carries enough bits, correct enough, in the band and power at hand.",
    "voice": [
-    0.15,
-    10.35
+    0.053,
+    7.541
    ],
    "cues": [
-    3.048,
-    5.946
+    2.14,
+    4.266
    ]
   },
   {
    "id": "c3",
-   "t": 115.598,
-   "d": 13.056,
+   "t": 85.476,
+   "d": 11.942,
    "cap": "הפרק פישט כמעט כל חוליה: רעש לבן, מסננים אידאליים, גל נושא איטי. כמה הספק מגיע לקרקע, נחשב בפרק 13, בתקציב הקישור.",
    "say": "The chapter simplified almost every link: white noise, ideal filters, a slow carrier. How much power reaches the ground, we'll work out in chapter thirteen, in the link budget.",
    "voice": [
-    0.15,
-    12.506
+    0.054,
+    10.992
    ],
    "cues": [
-    0.978,
-    10.086
+    0.629,
+    9.317
    ]
   },
   {
    "id": "T3",
-   "t": 128.654,
+   "t": 97.418,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 129.254,
-   "d": 9.244,
+   "t": 98.018,
+   "d": 7.657,
    "cap": "ועכשיו, התוצר של הפרק. לוויין זעיר צילם תמונה של 1,024 על 1,024 פיקסלים, 8 ביטים לכל פיקסל.",
    "say": "Now, the chapter's product. A CubeSat took an image of a thousand twenty-four by a thousand twenty-four pixels, eight bits each.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    7.345
    ],
    "cues": [
-    1.392,
-    4.704,
-    7.602
+    1.208,
+    3.495,
+    6.632
    ]
   },
   {
    "id": "d2",
-   "t": 138.498,
-   "d": 10.9,
+   "t": 105.675,
+   "d": 8.858,
    "cap": "המשדר שלו ב-UHF, ב-435 מגה-הרץ, בערוץ ברוחב 25 קילו-הרץ, ותחנת הקרקע רואה אותו כשמונה דקות בכל מעבר.",
    "say": "Its UHF transmitter is at four hundred thirty-five megahertz, in a twenty-five kilohertz channel, and the station sees it for about eight minutes a pass.",
    "voice": [
-    0.15,
-    10.35
+    0.051,
+    8.551
    ],
    "cues": [
-    0.564,
-    4.704,
-    8.844
+    0.301,
+    4.238,
+    7.538
    ]
   },
   {
    "id": "d3",
-   "t": 149.398,
-   "d": 11.314,
+   "t": 114.533,
+   "d": 8.892,
    "cap": "תכננו את ההורדה: כמה ביטים, איזה אפנון ובאיזה קצב כדי להיכנס לערוץ, ואיזה יחס אות לרעש לתמונה כמעט בלי שגיאות.",
    "say": "Plan the download: how many bits, which modulation and what rate to fit the channel, and what signal-to-noise ratio for an image almost free of errors.",
    "voice": [
-    0.15,
-    10.764
+    0.055,
+    8.58
    ],
    "cues": [
-    2.22,
-    3.048,
-    7.188
+    1.73,
+    2.48,
+    5.418
    ]
   },
   {
    "id": "d4",
-   "t": 160.712,
-   "d": 13.884,
+   "t": 123.424,
+   "d": 10.276,
    "cap": "מה יקרה אם הקישור יאבד 3 דציבל, ואיך התחנה תמצא את תחילת התמונה? ההדגמות של נושאים 3, 5 ו-6 יעזרו לבדוק את המספרים.",
    "say": "What happens if the link loses three decibels, and how does the station find the start of the image? The demonstrations of topics three, five and six help check the numbers.",
    "voice": [
-    0.15,
-    13.334
+    0.051,
+    9.326
    ],
    "cues": [
-    2.634,
-    6.36,
-    8.43
+    1.375,
+    3.913,
+    5.313
    ]
   },
   {
    "id": "T4",
-   "t": 174.596,
+   "t": 133.701,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 175.196,
-   "d": 10.486,
+   "t": 134.301,
+   "d": 8.008,
    "cap": "שלושה דברים לקחת מהפרק. אחד: מידע מגיע לגל רדיו ובחזרה דרך שרשרת של המרות, ובכל אחת מוותרים על משהו.",
    "say": "Three things to take away. One: information reaches a radio wave and back through a chain of conversions, and each one gives something up.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    7.695
    ],
    "cues": [
-    2.22,
-    6.36
+    1.683,
+    5.057
    ]
   },
   {
    "id": "e2",
-   "t": 185.682,
-   "d": 13.384,
+   "t": 142.309,
+   "d": 11.562,
    "cap": "שניים: רעש יש תמיד. יחס האות לרעש קובע את השגיאות, מסנן מסיר רעש שמחוץ לפס, וקורלציה מוציאה אות מוכר גם מרעש שבתוך הפס.",
    "say": "Two: noise is always there. The signal-to-noise ratio sets the errors, a filter removes noise outside the band, and correlation pulls a known signal even out of noise inside the band.",
    "voice": [
-    0.15,
-    12.834
+    0.049,
+    11.174
    ],
    "cues": [
-    0.15,
-    5.118,
-    8.016
+    0.049,
+    4.987,
+    7.587
    ]
   },
   {
    "id": "e3",
-   "t": 199.066,
-   "d": 9.33,
+   "t": 153.871,
+   "d": 7.817,
    "cap": "שלושה: אין שרשרת מושלמת. כל ביט נוסף בשנייה עולה בפס או בהספק, והמהנדס בוחר את הפשרה.",
    "say": "Three: there's no perfect chain. Every extra bit a second costs band or power, and the engineer picks the trade-off.",
    "voice": [
-    0.15,
-    8.78
+    -0.025,
+    6.987
    ],
    "cues": [
-    0.15,
-    8.016
+    -0.025,
+    6.4
    ]
   },
   {
    "id": "e4",
-   "t": 208.396,
-   "d": 15.398,
+   "t": 161.688,
+   "d": 12.933,
    "cap": "מכאן והלאה, הלוויין ישלח אות משלו ויקשיב להד. המרחק יבוא מזמן ההגעה, והקורלציה תחזור בשם דחיסת פולס. בפרק הבא: מכ״ם.",
    "say": "From here on, the satellite sends a signal of its own and listens for the echo. The range comes from the arrival time, and correlation returns as pulse compression. Next chapter: radar.",
    "voice": [
-    0.15,
-    14.848
+    0.033,
+    10.883
    ],
    "cues": [
-    6.36,
-    8.844,
-    11.742,
-    12.984
+    3.783,
+    5.646,
+    8.421,
+    10.421
    ]
   },
   {
    "id": "END",
-   "t": 223.794,
+   "t": 174.621,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }
