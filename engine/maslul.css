@@ -326,3 +326,5 @@
   :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
   :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
+@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:34px}}
+@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:28px}}

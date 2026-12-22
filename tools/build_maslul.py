@@ -365,6 +365,16 @@ def exam_bank(courses_dir: Path, cid: str) -> dict:
     return out
 
 
+def logo(page: Path):
+    """The logo of the campus goes into the page itself: it is on the first thing a screen draws, and its colours follow day and night."""
+    if not page.is_file():                                             # data alone was asked for, with no page beside it
+        return
+    s = page.read_text(encoding="utf-8")
+    for name in ("word", "mark"):
+        s = s.replace("{{LOGO_" + name.upper() + "}}", (Path(__file__).resolve().parent.parent / "engine" / f"logo-{name}.svg").read_text(encoding="utf-8").strip())
+    page.write_text(s, encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--packs", default="dist/hub/packs")
@@ -378,6 +388,7 @@ def main():
     if a.list_courses:
         print("\n".join(c["id"] for c in regs))
         return
+    logo(Path(a.out) / "index.html")
     out = Path(a.out) / "data"
     out.mkdir(parents=True, exist_ok=True)
     catalog = []
