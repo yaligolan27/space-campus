@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 230.502,
+ "duration": 231.002,
  "rows": [
   {
    "id": "S0",
@@ -387,7 +387,7 @@
   {
    "id": "e1",
    "t": 176.374,
-   "d": 5.976,
+   "d": 5.975,
    "cap": "כל מה שעשינו שינה מספרים כדי שהעין תראה טוב יותר. כשמסתכלים, זה רצוי. לפני שמודדים, זה אסור.",
    "say": "All this changed numbers to help the eye. For looking, that's welcome. Before measuring, it's forbidden.",
    "voice": [
@@ -402,24 +402,24 @@
   },
   {
    "id": "e2",
-   "t": 182.35,
-   "d": 6.666,
-   "cap": "המיפוי תלוי בתמונה: אותו שדה יכול לקבל 104, ושבוע אחר כך 180, רק בגלל יותר עננים.",
-   "say": "The mapping depends on the image: one field may get one hundred four, and a week later one-eighty, just from more clouds.",
+   "t": 182.349,
+   "d": 7.167,
+   "cap": "המיפוי תלוי בתמונה: אותו שדה יכול לקבל 180, ושבוע אחר כך 104, רק בגלל יותר עננים.",
+   "say": "The mapping depends on the image: one field may get one hundred eighty, and a week later one hundred four, just from more clouds.",
    "voice": [
-    0.044,
-    6.356
+    0.045,
+    6.857
    ],
    "cues": [
-    0.219,
-    2.769,
-    3.969,
-    5.769
+    0.22,
+    2.82,
+    3.97,
+    6.295
    ]
   },
   {
    "id": "e3",
-   "t": 189.016,
+   "t": 189.516,
    "d": 9.778,
    "cap": "ומדד צמחייה, אדום מול אינפרה-אדום, מאבד משמעות אם כל ערוץ נמתח אחרת. לכן מותחים על המסך, ומודדים על המספרים המקוריים.",
    "say": "And a vegetation index, red against infrared, means nothing if each band was stretched differently. So stretch on screen; measure on the original numbers.",
@@ -435,14 +435,14 @@
   },
   {
    "id": "T6",
-   "t": 198.794,
+   "t": 199.294,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 199.294,
-   "d": 7.768,
+   "t": 199.794,
+   "d": 7.769,
    "cap": "שלושה דברים לקחת מהנושא. אחד: ההיסטוגרמה סופרת כמה פיקסלים יש בכל ערך. היא מראה בהירות וניגודיות, לא איפה.",
    "say": "Three things to take away. One: a histogram counts the pixels at each value; it shows brightness and contrast, not where.",
    "voice": [
@@ -455,35 +455,35 @@
   },
   {
    "id": "f2",
-   "t": 207.062,
+   "t": 207.563,
    "d": 8.264,
    "cap": "שניים: מתיחה פורשת את a עד b על כל הסקאלה וחותכת את השאר. השוואה מותחת הכי הרבה איפה שהפיקסלים צפופים, גם את הרעש.",
    "say": "Two: a stretch spreads a to b over the whole scale and clips the rest; equalization stretches most where pixels crowd, noise included.",
    "voice": [
-    0.052,
-    7.915
+    0.051,
+    7.914
    ],
    "cues": [
-    0.052
+    0.051
    ]
   },
   {
    "id": "f3",
-   "t": 215.326,
-   "d": 5.726,
+   "t": 215.827,
+   "d": 5.725,
    "cap": "שלושה: אף אחת מהן לא מוסיפה מידע. משפרים כדי להציג, ומודדים על המספרים המקוריים.",
    "say": "Three: neither adds information. Enhance to display; measure on the original numbers.",
    "voice": [
-    0.013,
-    4.913
+    0.012,
+    4.912
    ],
    "cues": [
-    0.013
+    0.012
    ]
   },
   {
    "id": "f4",
-   "t": 221.052,
+   "t": 221.552,
    "d": 8.65,
    "cap": "המתיחה הרחיקה גם את הרעש. בנושא הבא: שני סוגי רעש, וניקוי כל פיקסל בעזרת השכנים שלו.",
    "say": "The stretch pulled the noise apart too. Next: two kinds of noise, and cleaning each pixel with help from its neighbors.",
@@ -499,7 +499,7 @@
   },
   {
    "id": "END",
-   "t": 229.702,
+   "t": 230.202,
    "d": 0.8,
    "cap": ""
   }
