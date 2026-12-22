@@ -2277,7 +2277,7 @@ var App = (function () {
   function draw() {
     App.clear(root); root.removeAttribute('aria-busy');
     if (!ME) return root.appendChild(App.signInCard({ title: 'נוכחות', text: 'נכנסים עם חשבון Google כדי לסמן נוכחות בקורס ולראות את היסטוריית הנוכחות שלך.' }));
-    if (!AT) return root.appendChild(card('קודם משלימים הרשמה', 'הנוכחות פתוחה לחניכי הקורס. משלימים את ההרשמה באזור האישי, ושולחים משם בקשת הצטרפות לקורס.', [h('a', { class: 'btn', href: D.root + 'account/index.html#join' }, 'לאזור האישי')]));
+    if (!AT) return root.appendChild(card('קודם נכנסים לקמפוס', 'הנוכחות פתוחה לחניכי הקורס. נכנסים לאזור האישי, ושולחים משם בקשת הצטרפות לקורס.', [h('a', { class: 'btn', href: D.root + 'account/index.html#join' }, 'לאזור האישי')]));
     if (!AT.enrolled) return root.appendChild(card('הנוכחות פתוחה לחניכי הקורס', 'החשבון הזה עוד לא שייך לקורס הפרונטלי. שולחים בקשת הצטרפות באזור האישי, ומפקדי הקורס מאשרים אותה.', [h('a', { class: 'btn', href: D.root + 'account/index.html#join' }, 'לבקשת הצטרפות')]));
     root.appendChild(today());
     root.appendChild(how());

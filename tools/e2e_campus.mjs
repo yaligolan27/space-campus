@@ -639,7 +639,7 @@ console.log('6. writing to the team');
 }
 {
   const a = await open('/request-course', { me: meOf(LEARNER, { profile: { status: 'pending' } }) });
-  check('an account that is not active yet cannot ask for a course, and is sent to the contact form', /הבקשה נפתחת לחשבון רשום[\s\S]*אחרי שההרשמה הושלמה והחשבון פעיל/.test(await text(a.page, '#inq')) && await count(a.page, '#inqForm') === 0 && await count(a.page, '#inq a[href="#/contact"]') === 1);
+  check('an account that is not active yet cannot ask for a course, and is sent to the contact form', /הבקשה נפתחת לחשבון רשום[\s\S]*אחרי שהחשבון פעיל/.test(await text(a.page, '#inq')) && await count(a.page, '#inqForm') === 0 && await count(a.page, '#inq a[href="#/contact"]') === 1);
   await a.done('request, pending');
   const b = await open('/contact', { me: meOf(LEARNER, { forms: { profile: FORMS.profile } }), failAll: 'PGRST202' });
   check('before the database has the questionnaires the screen says so plainly', /הטופס ייפתח בקרוב/.test(await text(b.page, '#inq')) && await count(b.page, '#inqForm') === 0);

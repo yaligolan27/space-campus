@@ -16,7 +16,7 @@
     var t = el('gate-account-t'), s = el('gate-account-s');
     if (!t || !s) return;
     t.textContent = hint && hint.n ? 'החשבון של ' + hint.n : 'החשבון שלי';
-    s.textContent = !hint ? 'כניסה עם Google, הרשמה ובקשה להצטרף לקורס' : !hint.r ? 'נשאר להשלים את ההרשמה' : hint.t ? 'הפרטים שלי, הקורסים והנוכחות' : 'הפרטים שלי ובקשה להצטרף לקורס';
+    s.textContent = !hint ? 'כניסה עם Google, הרשמה ובקשה להצטרף לקורס' : !hint.r ? 'נשאר רק להיכנס לקמפוס' : hint.t ? 'הפרטים שלי, הקורסים והנוכחות' : 'הפרטים שלי ובקשה להצטרף לקורס';
   }
   document.addEventListener('DOMContentLoaded', byAccount);
   document.addEventListener('campus:acct', byAccount);

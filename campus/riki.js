@@ -86,7 +86,7 @@
   var ACCOUNT = {
     sign_in: 'כדי לדבר עם ריקי צריך להיכנס עם Google.',
     expired: 'פג תוקף הכניסה. צריך להיכנס שוב עם Google כדי לדבר עם ריקי.',
-    register: 'כדי לדבר עם ריקי צריך להשלים את ההרשמה באזור האישי.',
+    register: 'כדי לדבר עם ריקי צריך להיכנס קודם לקמפוס מדף החשבון.',
     blocked: 'הגישה של החשבון הזה נחסמה, ולכן ריקי לא זמינה בו.',
     not_member: 'ריקי פתוחה כרגע לחניכי הקורס ולסגל בלבד.'
   };
@@ -102,7 +102,7 @@
           .catch(function () { b.disabled = false; location.href = accountHref(); });
       } }, 'כניסה עם Google');
     }
-    if (code === 'register') return el('a', { class: cls, href: accountHref() }, 'להשלמת ההרשמה');
+    if (code === 'register') return el('a', { class: cls, href: accountHref() }, 'להיכנס לקמפוס');
     return null;
   }
   var ERR = {

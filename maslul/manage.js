@@ -279,7 +279,7 @@
     var who = p.name || p.email, tags = '';
     if (p.me) tags += '<span class="chip mng-off">זה החשבון שלך</span>';
     if (p.status === 'blocked') tags += '<span class="chip coral">חסום</span>';
-    else if (p.status === 'pending') tags += '<span class="chip sun">' + (p.registered ? 'מחכה לאישור' : 'לא השלים/ה הרשמה') + '</span>';
+    else if (p.status === 'pending') tags += '<span class="chip sun">' + (p.registered ? 'מחכה לאישור' : 'עוד לא נרשם/ה') + '</span>';
     if (p.role === 'admin') tags += '<span class="chip sun">מנהל/ת מערכת</span>';
     (p.owner_of || []).forEach(function (id) { tags += '<span class="chip pri">אחראי/ת: ' + esc(nameOf(id)) + '</span>'; });
     if (p.commander) tags += '<span class="chip vio">' + esc('מפקד/ת בקמפוס · ' + plural(+p.team || 0, 'אדם אחד', 'אנשים')) + '</span>';

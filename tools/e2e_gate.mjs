@@ -189,7 +189,7 @@ try {
     ok(V.path() === '/account/', 'any other closed address leads to the sign-in page');
     ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
     ok(/כדי לפתוח את העמוד צריך להיכנס/.test(await V.page.locator('.signin h1').innerText()), 'the card says why the person is here');
-    ok(/חומרי הלימוד נפתחים מיד/.test(await V.page.locator('.signin').innerText()) && /פתוחים לכל מי שנרשם/.test(await V.page.locator('.signin').innerText()), 'and that the materials open to whoever registers, at once');
+    ok(/חומרי הלימוד נפתחים מיד/.test(await V.page.locator('.signin').innerText()) && /פתוחים לכל מי שנכנס/.test(await V.page.locator('.signin').innerText()), 'and that the materials open to whoever registers, at once');
     ok(!/מאשרים את החשבון|מאושרים בלבד/.test(await V.page.locator('.signin').innerText()), 'with no word about waiting for an approval (the registration is open since 2026-12-21)');
     ok(!/פתוח גם בלי כניסה/.test(await V.page.locator('body').innerText()), 'the old promise of open materials is gone');
     ok(V.refused.length === 0, 'the sign-in page itself loads whole: ' + V.refused.join(', '));
@@ -232,24 +232,16 @@ try {
     await V.context.close();
   }
 
-  console.log('2. first sign-in: Google, the registration form, and then the page that was asked for');
+  console.log('2. first sign-in: Google, no form, and straight on to the page that was asked for');
   {
     const V = await open(null);
     await V.page.goto(WEB + '/maslul/#/lesson/ap04/L2'); await settle(V.page);
     google = PEOPLE.noam;
     await V.page.locator('[data-signin]').first().click();
-    await V.page.locator('form.f').waitFor();
-    ok(V.path() === '/account/' && /השלמת הרשמה/.test(await V.page.locator('h1').first().innerText()), 'after Google: the registration form, still on the account page');
-    ok(!!(await V.door()), 'the cookie is written at sign-in');
-    const before = await V.page.request.get(WEB + '/hub/packs/apollo/domain.json', { maxRedirects: 0 });
-    ok(before.status() === 403 && (await before.json()).error === 'register', 'signed in but not registered: the materials are still closed');
-    const inputs = V.page.locator('form.f input:not([type=checkbox])');
-    await inputs.nth(0).fill('נועם כהן'); await inputs.nth(1).fill('0501234567');
-    for (const c of await V.page.locator('form.f input[type=checkbox]').all()) await c.check();
-    await V.page.locator('form.f button[type=submit]').click();
     await V.page.waitForURL(WEB + '/maslul/#/lesson/ap04/L2');
     await V.page.locator('#app:not([aria-busy]) .player').waitFor();
-    ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/lesson/ap04/L2', 'registration done: straight to the lesson that was asked for');
+    ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/lesson/ap04/L2', 'the account is registered by itself: straight to the lesson that was asked for');
+    ok(!!(await V.door()), 'the cookie is written at sign-in');
     ok((await V.page.request.get(WEB + '/hub/packs/apollo/domain.json', { maxRedirects: 0 })).status() === 200, 'and the materials are open');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-after-register.png') });
     await V.context.close();

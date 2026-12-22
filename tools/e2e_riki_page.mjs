@@ -160,7 +160,7 @@ try {
   /* ============ 3. an account the service turns down ============ */
   console.log('3. an account the service turns down');
   const TURNED = [
-    { why: 'register', answer: { json: { ready: false, why: 'register' } }, text: 'צריך להשלים את ההרשמה באזור האישי', step: 'a', label: 'להשלמת ההרשמה' },
+    { why: 'register', answer: { json: { ready: false, why: 'register' } }, text: 'צריך להיכנס קודם לקמפוס', step: 'a', label: 'להיכנס לקמפוס' },
     { why: 'blocked', answer: { json: { ready: false, why: 'blocked' } }, text: 'הגישה של החשבון הזה נחסמה', step: null },
     { why: 'not_member', answer: { json: { ready: false, why: 'not_member' } }, text: 'ריקי פתוחה כרגע לחניכי הקורס ולסגל בלבד', step: null },
     { why: 'expired', answer: { status: 401, json: { error: 'expired' } }, text: 'פג תוקף הכניסה', step: 'button', label: 'כניסה עם Google' },

@@ -3002,8 +3002,8 @@ main:focus{outline:none}
     var off = S.googleReady === false;
     var h = '<h2>לוח הזמנים של הקורס</h2>';
     if (r === 'not_registered') {
-      h += '<p>החשבון ' + mail + ' נכנס, אבל ההרשמה לקמפוס עוד לא הושלמה. משלימים פרטים באזור האישי, ומשם שולחים בקשת הצטרפות לקורס.</p>' +
-        '<div class="row"><a class="btn" href="' + ACCOUNT + '">להשלמת ההרשמה</a><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
+      h += '<p>החשבון ' + mail + ' עוד לא נכנס לקמפוס. נכנסים מהאזור האישי, ומשם שולחים בקשת הצטרפות לקורס.</p>' +
+        '<div class="row"><a class="btn" href="' + ACCOUNT + '">להיכנס לקמפוס</a><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';
     } else if (r === 'not_member' || r === 'not_invited') {
       h += '<p>החשבון ' + mail + ' רשום בקמפוס, אבל עוד לא שייך לקורס הפרונטלי, ולכן הלוח האמיתי סגור בפניו. שולחים בקשת הצטרפות באזור האישי, ומפקדי הקורס מאשרים אותה. אם יש לך חשבון אחר שכבר בקורס, אפשר להיכנס איתו.</p>' +
         '<div class="row"><a class="btn" href="' + ACCOUNT + '#join">לבקשת הצטרפות</a><button class="btn ghost" type="button" id="sc-gother">' + G_ICON + 'חשבון אחר</button><button class="btn ghost" type="button" id="sc-gout">יציאה</button></div>';

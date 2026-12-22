@@ -2942,7 +2942,7 @@
   function schedGate() {
     var w = SC.why, t, act = '';
     if (SC.need !== 'google') { t = 'הלוח פתוח לחניכי הקורס ולסגל.'; }
-    else if (w === 'not_registered') { t = 'ההרשמה של החשבון הזה לקמפוס עוד לא הושלמה. משלימים פרטים בחשבון, ומשם שולחים בקשת הצטרפות לקורס.'; act = '<a class="btn pri" href="../account/index.html">להשלמת ההרשמה</a>'; }
+    else if (w === 'not_registered') { t = 'החשבון הזה עוד לא נכנס לקמפוס. נכנסים מדף החשבון, ומשם שולחים בקשת הצטרפות לקורס.'; act = '<a class="btn pri" href="../account/index.html#join">להיכנס לקמפוס</a>'; }
     else if (w === 'not_member' || w === 'not_invited') { t = 'החשבון הזה רשום בקמפוס, אבל עוד לא שייך לקורס הפרונטלי, ולכן הלוח האמיתי סגור בפניו. שולחים בקשת הצטרפות מהחשבון, וסגל הקורס מאשר אותה.'; act = '<a class="btn pri" href="../account/index.html#join">לבקשת הצטרפות</a>'; }
     else if (w === 'blocked') t = 'הגישה של החשבון הזה לקורס נחסמה. לשאלות פונים לצוות הקורס.';
     else { t = (w === 'expired' ? 'פג תוקף הכניסה. ' : '') + 'הלוח פתוח לחניכי הקורס ולסגל, אחרי כניסה עם חשבון Google.'; act = '<a class="btn pri" href="../account/index.html">לכניסה</a>'; }
@@ -4001,10 +4001,10 @@
     if (a.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.</p><div class="me-acts"><a class="btn pri sm" href="' + acct + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
-      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס') + '</a>' + out + '</div>';
     }
-    var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
+    var kv = p.phone ? [['טלפון', '<bdi>' + esc(p.phone) + '</bdi>']] : [];
     ((m.forms && m.forms.profile) || []).forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
     var rows = [];
     (m.enrollments || []).forEach(function (e) {
@@ -4015,7 +4015,7 @@
     if (m.is_admin) rows.push(['קמפוס חלל', STAFF_W.admin, 'sun']);
     (m.staff || []).forEach(function (r) { rows.push(['סגל · ' + r.cohort, STAFF_W[r.role] || r.role, 'sun']); });
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
-      '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+      (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') +
       (rows.length ? '<div class="me-in"><small>הקורסים והתפקידים שלי</small><ul>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><span class="chip ' + r[2] + '">' + esc(r[1]) + '</span></li>'; }).join('') + '</ul></div>' : '') +
       '<div class="me-acts"><a class="btn ghost sm" href="' + acct + '">עריכת הפרטים</a>' + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס ומפקדי הקורס שלך. עריכה ובקשת הצטרפות נעשות בדף החשבון.</p>';
@@ -4107,7 +4107,7 @@
   var RK_ACCOUNT = {
     sign_in: 'כדי לדבר עם ריקי צריך להיכנס עם Google.',
     expired: 'פג תוקף הכניסה. צריך להיכנס שוב עם Google כדי לדבר עם ריקי.',
-    register: 'כדי לדבר עם ריקי צריך להשלים את ההרשמה באזור האישי.',
+    register: 'כדי לדבר עם ריקי צריך להיכנס קודם לקמפוס מדף החשבון.',
     blocked: 'הגישה של החשבון הזה נחסמה, ולכן ריקי לא זמינה בו.',
     not_member: 'ריקי פתוחה כרגע לחניכי הקורס ולסגל בלבד.'
   };
@@ -4187,7 +4187,7 @@
   }
   function rkStep(code) {
     if (code === 'sign_in' || code === 'expired') return '<button class="btn sm ghost" type="button" data-rk="signin">כניסה עם Google</button>';
-    if (code === 'register') return '<a class="btn sm ghost" href="../account/index.html">להשלמת ההרשמה</a>';
+    if (code === 'register') return '<a class="btn sm ghost" href="../account/index.html">להיכנס לקמפוס</a>';
     return '';
   }
   function rkStatusHtml() {
@@ -4772,7 +4772,7 @@
       '<p class="rv-dim">' + (names.length === 1 ? 'רואה' : 'רואים') + ' את ההתקדמות שלך בקורסים הדיגיטליים: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. לא תשובות ולא תוצאות.</p></div>' : '';
   }
   var MY_BASE = [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
-    { key: 'phone', label: 'טלפון נייד', required: true, max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
+    { key: 'phone', label: 'טלפון נייד (לא חובה)', max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
   function myAcct() {
     var m = MY.me, p = (m && m.profile) || {}, name = String(p.full_name || p.display_name || '').trim() || (hint() || {}).n || '', page = '../account/index.html';
     var out = '<button class="btn ghost sm" type="button" data-my="out">יציאה מהחשבון</button>';
@@ -4781,8 +4781,8 @@
     if (MY.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">הפרטים האישיים נשמרים בחשבון. נכנסים עם Google.</p><div class="me-acts"><a class="btn pri sm" href="' + page + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
-      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס') + '</a>' + out + '</div>';
     }
     var org = (m.forms && m.forms.profile) || [];
     if (MY.edit) {
@@ -4790,10 +4790,10 @@
         org.map(function (d) { return fField(d, (p.org || {})[d.key], 'my-o-'); }).join('') +
         '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">לשמור</button><button class="btn ghost sm" type="button" data-my="cancel">ביטול</button></div></form>';
     }
-    var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
+    var kv = p.phone ? [['טלפון', '<bdi>' + esc(p.phone) + '</bdi>']] : [];
     org.forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
-      '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' + myRoles(m) + myCommanders(m) +
+      (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') + myRoles(m) + myCommanders(m) +
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
   }
@@ -4811,7 +4811,7 @@
       var m = MY.me, org = (m.forms && m.forms.profile) || [], b = fRead(f, MY_BASE), o = fRead(f, org);
       if (!b || !o) return;
       fBusy(f, true); fSay(f, 'שומר…');
-      rpc('register', { p_full_name: b.full_name, p_phone: b.phone, p_org: o, p_accept: false }).then(function (nm) {
+      rpc('register', { p_full_name: b.full_name, p_phone: b.phone || '', p_org: o, p_accept: false }).then(function (nm) {
         nm.email = m.email; MY.me = nm; MY.edit = false; paintMy('הפרטים עודכנו.');
         var A = window.CampusAuth; if (A && A.me) A.me(true).catch(function () {});          /* the name in the navigation follows */
       }, function (e) {
@@ -4860,7 +4860,7 @@
      What an account sets for itself, and the ways out: how the screens look, the account, writing to the team, and what
      is kept about the learner. Opened by the gear attached to the user button. */
   var PRIVACY = [
-    'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
+    'השם וכתובת המייל של חשבון Google, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
     'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
@@ -4937,7 +4937,7 @@
       var defs = (m.forms && m.forms[course ? 'course_request' : 'contact']) || [], p = m.profile || {};
       if (!defs.length) return note('הטופס ייפתח בקרוב', 'תיבת הפניות של הקמפוס עוד בהקמה. בינתיים אפשר לפנות לצוות בדרך שבה קיבלת את הקישור לאתר.');
       if (p.status === 'blocked') return note('החשבון חסום', 'אי אפשר לשלוח פניות מהחשבון הזה.');
-      if (course && (p.status !== 'active' || !p.registered_at)) return note('הבקשה נפתחת לחשבון רשום', 'בקשה לקורס חדש שולחים אחרי שההרשמה הושלמה והחשבון פעיל. שאלות אפשר לשלוח כבר עכשיו.', '<div class="me-acts"><a class="btn ghost sm" href="#/contact">ליצירת קשר</a></div>');
+      if (course && (p.status !== 'active' || !p.registered_at)) return note('הבקשה נפתחת לחשבון רשום', 'בקשה לקורס חדש שולחים אחרי שהחשבון פעיל. שאלות אפשר לשלוח כבר עכשיו.', '<div class="me-acts"><a class="btn ghost sm" href="#/contact">ליצירת קשר</a></div>');
       box.innerHTML = '<form class="card cf" id="inqForm" novalidate data-hold>' + defs.map(function (d) { return fField(d, '', 'inq-'); }).join('') +
         (course ? '<label class="f-check" data-f="_ok"><input type="checkbox" name="_ok"><span>' + esc(INQ_OK) + '</span></label><small class="f-err" role="alert" id="inqOkErr" hidden></small>' : '') +
         '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri" type="submit">' + (course ? 'לשלוח את הבקשה' : 'לשלוח') + '</button></div>' +
