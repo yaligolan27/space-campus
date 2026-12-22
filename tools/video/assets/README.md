@@ -9,6 +9,7 @@ All of them are NASA material, free to use with credit (https://www.nasa.gov/nas
 | `earth-clouds.jpg` | The clouds of one real day, 2024-09-22 | NOAA-20 VIIRS corrected reflectance, NASA GIBS / Worldview (EOSDIS) |
 | `stars.jpg` | The real star sky, 1.7 billion stars, faint haze removed | Deep Star Maps 2020. NASA Goddard Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC |
 | `port.jpg` | A port city from above, 2560 x 1440, 40 x 22.5 km (32 px to a km on the 1280 x 720 frame) | Harmonized Landsat and Sentinel-2 (HLS L30), Landsat, 2024-07-11, NASA GIBS / Worldview (EOSDIS) |
+| `port-radar.jpg` | The same port as `port.jpg`, the same 40 x 22.5 km, seen by a radar satellite (chapter 10): a real SAR picture, 1280 x 720, 31 m to a pixel, grey (the mean of the VV and VH channels) | OPERA Radiometric Terrain Corrected SAR Backscatter from Sentinel-1 (RTC-S1), 2025-07-12, NASA GIBS / Worldview (EOSDIS), produced by NASA JPL OPERA. Contains modified Copernicus Sentinel data 2025. Box 41.24205 to 41.44462 N, 1.96450 to 2.44301 E |
 
 ## Pictures of the ground from chapter 8 on (`ch08_kit.js`)
 

@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't3'
 POSTER = 'one real place twice, side by side: in true color (dark green round fields, a dark river) and in false color (the healthy fields bright red, the river almost black), a healthy field and the river ringed in both, with the band-to-color key under the second (near infrared to red, red to green, green to blue)'
 POSTER_ROW = ('d3', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 3 in the topic's order: remote sensing and the two sources of radiation (reflected sunlight up to about 3 μm, the ground's own heat above about 5 μm), passive and active payloads; the atmosphere (scattering, absorption, windows, clouds); the spectral signature; bands, true color and false color, and the NDVI; the four kinds of resolution and how they compete for the same light.",
     "It works the topic's numbers: at 10 μm the heat is about 500 times the reflected sunlight; blue scatters about 9 times more than red; clouds cover about two thirds of the Earth; vegetation reflects 5 % in red, 11 % in green and almost half (48 %) of the near infrared; NDVI = (NIR − Red) / (NIR + Red) = 43 / 53, about 0.8 for a healthy leaf, about 0.1 for bare soil, negative for water; a 34 cm panchromatic pixel against 1.36 m (4 times) in the narrow bands; a swath of about 10 km against 290 km.",
@@ -51,7 +51,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:36, Hebrew 4:19 by word count; 497 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

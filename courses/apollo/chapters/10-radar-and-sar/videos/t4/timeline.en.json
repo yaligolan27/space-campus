@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 283.756,
+ "duration": 239.931,
  "rows": [
   {
    "id": "S0",
@@ -14,451 +14,451 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 7.06,
+   "d": 5.504,
    "cap": "סיכום קצר של הנושא הרביעי: איך אנטנה של 12 מטר מצלמת כמו אנטנה של 4 קילומטרים?",
    "say": "Topic four in short: how does a twelve-meter antenna image like one four kilometers long?",
    "voice": [
-    0.15,
-    6.51
+    0.12,
+    4.895
    ],
    "cues": [
-    3.048,
-    5.532
+    1.933,
+    3.933
    ]
   },
   {
    "id": "a1",
-   "t": 8.06,
-   "d": 9.658,
+   "t": 6.504,
+   "d": 7.604,
    "cap": "ב-1951 הציע מהנדס ב-Goodyear דרך לעקוף את הקיר: במקום אנטנה ארוכה, אנטנה קצרה שזזה.",
    "say": "In 1951, an engineer at Goodyear proposed a way around the wall: instead of a long antenna, a short one that moves.",
    "voice": [
-    0.15,
-    9.108
+    0.053,
+    7.291
    ],
    "cues": [
-    0.564,
-    4.704,
-    8.844
+    0.483,
+    3.679,
+    6.828
    ]
   },
   {
    "id": "a2",
-   "t": 17.718,
-   "d": 9.244,
+   "t": 14.108,
+   "d": 8.41,
    "cap": "זה מכ״ם מפתח סינתטי, SAR. המפתח הוא האנטנה, וסינתטי אומר שהאורך שלה מדומה, בנוי מהתנועה.",
    "say": "That's synthetic aperture radar, SAR. The aperture is the antenna, and synthetic means its length is simulated, built from the motion.",
    "voice": [
-    0.15,
-    8.694
+    0.05,
+    8.099
    ],
    "cues": [
-    1.806,
-    2.634,
-    4.704,
-    8.43
+    1.9,
+    3.075,
+    4.762,
+    7.7
    ]
   },
   {
    "id": "a3",
-   "t": 26.962,
-   "d": 11.2,
+   "t": 22.518,
+   "d": 10.364,
    "cap": "ה-SAR האזרחי הראשון בחלל, Seasat, טס ב-1978, 105 ימים. היום יש עשרות, חלקם קלים מ-100 ק״ג.",
    "say": "The first civilian SAR in space, Seasat, flew in 1978 for a hundred five days. Today there are dozens, some lighter than a hundred kilograms.",
    "voice": [
-    0.15,
-    10.65
+    0.052,
+    9.614
    ],
    "cues": [
-    2.634,
-    7.602,
-    9.672
+    2.377,
+    7.09,
+    8.502
    ]
   },
   {
    "id": "T1",
-   "t": 38.162,
+   "t": 32.882,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 38.762,
-   "d": 13.384,
+   "t": 33.482,
+   "d": 10.966,
    "cap": "מצלמה מביטה ישר למטה. SAR כמעט אף פעם לא, כי מכ״ם ממיין לפי מרחק, ובמבט ישר למטה יש שתי נקודות בכל מרחק, אחת מכל צד של העקבה. ההדים שלהן מגיעים יחד.",
    "say": "A camera looks straight down; SAR almost never does. Radar sorts by distance, and straight down there are two points at every distance, one each side of the track, echoing together.",
    "voice": [
-    0.15,
-    12.834
+    0.12,
+    10.657
    ],
    "cues": [
-    0.564,
-    4.29,
-    7.602,
-    12.57
+    0.308,
+    4.233,
+    6.383,
+    10.195
    ]
   },
   {
    "id": "b2",
-   "t": 52.146,
-   "d": 8.002,
+   "t": 44.448,
+   "d": 5.979,
    "cap": "במבט לצד, כל טבעת טווח חותכת את האלומה פעם אחת, והקרקע מתמיינת לפי מרחק.",
    "say": "Looking to one side, every range ring cuts the beam once, and the ground sorts itself by distance.",
    "voice": [
-    0.15,
-    7.452
+    0.054,
+    5.529
    ],
    "cues": [
-    1.392,
-    4.29,
-    5.946
+    0.704,
+    3.029,
+    4.129
    ]
   },
   {
    "id": "b3",
-   "t": 60.148,
-   "d": 13.384,
+   "t": 50.427,
+   "d": 11.003,
    "cap": "ארבעה מונחים: טווח משופע, הקו הישר שהמכ״ם מודד; טווח קרקע, על הקרקע מהעקבה; זווית המבט, בלוויין; וזווית הפגיעה, בקרקע.",
    "say": "Four terms: slant range, the straight line the radar measures; ground range, along the ground from the track; the look angle, at the satellite; and the incidence angle, at the ground.",
    "voice": [
-    0.15,
-    12.834
+    0.12,
+    10.695
    ],
    "cues": [
-    0.978,
-    4.29,
-    8.016,
-    10.914
+    1.095,
+    4.033,
+    6.745,
+    9.008
    ]
   },
   {
    "id": "b4",
-   "t": 73.532,
-   "d": 9.23,
+   "t": 61.43,
+   "d": 9.005,
    "cap": "ליד האנך תאי הקרקע נמתחים, ולכן SAR מביט הרחק ממנו: Sentinel-1 בזוויות פגיעה של 29 עד 46 מעלות.",
    "say": "Near the vertical, ground cells stretch, so SAR looks well off it: Sentinel-1, at twenty-nine to forty-six degrees of incidence.",
    "voice": [
-    0.15,
-    8.68
+    0.054,
+    8.155
    ],
    "cues": [
-    2.22,
-    5.946,
-    6.774
+    1.779,
+    5.729,
+    6.404
    ]
   },
   {
    "id": "T2",
-   "t": 82.762,
+   "t": 70.435,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 83.362,
-   "d": 13.798,
+   "t": 71.035,
+   "d": 12.067,
    "cap": "בטווח SAR ממיין לפי זמן ההד, ולאורך המסלול לפי אפקט דופלר: כשהמרחק מתקצר התדר של ההד עולה מעט, וכשהוא מתארך הוא יורד, כמו צפירה חולפת.",
    "say": "In range, SAR sorts by echo time; along the track, by the Doppler effect. As the distance shrinks, the echo's frequency rises slightly; as it grows, it falls, like a passing siren.",
    "voice": [
-    0.15,
-    13.248
+    0.12,
+    11.757
    ],
    "cues": [
-    3.876,
-    5.118,
-    8.844,
-    11.328,
-    12.984
+    3.158,
+    4.158,
+    7.707,
+    9.983,
+    11.32
    ]
   },
   {
    "id": "c2",
-   "t": 97.16,
-   "d": 11.314,
+   "t": 83.102,
+   "d": 11.436,
    "cap": "נקודה לפני הלוויין מתקרבת, מולו נשארת רגע במרחק קבוע, ומאחוריו מתרחקת. ההיסט עובר מחיובי לאפס ולשלילי, בקו כמעט ישר.",
    "say": "Ahead of the satellite a point approaches; abeam, its distance briefly holds; behind, it recedes. The shift goes positive, zero, negative, in a nearly straight line.",
    "voice": [
-    0.15,
-    10.764
+    0.053,
+    11.128
    ],
    "cues": [
-    0.15,
-    5.118,
-    7.602,
-    8.43,
-    10.086
+    0.053,
+    4.89,
+    7.603,
+    9.278,
+    10.491
    ]
   },
   {
    "id": "c3",
-   "t": 108.474,
-   "d": 12.97,
+   "t": 94.538,
+   "d": 10.705,
    "cap": "ההיסט הוא פעמיים קצב השינוי של המרחק, חלקי אורך הגל. והוא זעיר: ב-Sentinel-1 עד כ-600 הרץ, מתוך תדר של 5.4 מיליארד הרץ.",
    "say": "The shift is twice the rate at which the range changes, over the wavelength. It's tiny: for Sentinel-1, up to about six hundred hertz, out of five point four billion.",
    "voice": [
-    0.15,
-    12.42
+    0.055,
+    10.255
    ],
    "cues": [
-    1.392,
-    5.532,
-    8.844,
-    12.156
+    0.78,
+    3.467,
+    7.479,
+    9.867
    ]
   },
   {
    "id": "c4",
-   "t": 121.444,
-   "d": 9.644,
+   "t": 105.243,
+   "d": 6.018,
    "cap": "לכן כל נקודה לאורך המסלול חתומה בהיסט משלה, כמו כל רגע ב-chirp בתדירות משלו.",
    "say": "So each point along the track is signed by its own shift, like each moment of a chirp by its frequency.",
    "voice": [
-    0.15,
-    9.094
+    0.12,
+    5.307
    ],
    "cues": [
-    3.048,
-    7.188
+    1.745,
+    4.033
    ]
   },
   {
    "id": "c5",
-   "t": 131.088,
-   "d": 14.612,
+   "t": 111.261,
+   "d": 11.54,
    "cap": "בספר הקורס ההיסט מוסבר בכבידה קבועה, או בתנועת הלוויין בזמן שהפולס באוויר. אבל הוא זז רק כ-43 מטר: ההיסט הוא גיאומטריה, קצב השינוי של המרחק.",
    "say": "The course book blames constant gravity, or the satellite moving while the pulse is out. But it moves only about forty-three meters: the shift is geometry, the rate at which the range changes.",
    "voice": [
-    0.15,
-    14.062
+    0.052,
+    10.69
    ],
    "cues": [
-    0.978,
-    2.22,
-    8.43,
-    10.5
+    0.564,
+    1.639,
+    6.115,
+    7.99
    ]
   },
   {
    "id": "T3",
-   "t": 145.7,
+   "t": 122.801,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 146.3,
-   "d": 17.11,
+   "t": 123.401,
+   "d": 13.468,
    "cap": "עכשיו מחברים. נקודה נשארת באלומה כל עוד הלוויין עובר קטע באורך רוחב האלומה, λR/D. ב-Sentinel-1: 3.8 ק״מ, כחצי שנייה, ומאות פולסים.",
    "say": "Put it together. A point stays in the beam while the satellite flies a stretch as long as the beam is wide, lambda R over D. For Sentinel-1, three point eight kilometers: about half a second, and hundreds of pulses.",
    "voice": [
-    0.15,
-    16.56
+    0.12,
+    13.158
    ],
    "cues": [
-    0.978,
-    9.258,
-    11.742,
-    13.812,
-    15.468
+    0.408,
+    6.045,
+    9.195,
+    11.032,
+    12.17
    ]
   },
   {
    "id": "d2",
-   "t": 163.41,
-   "d": 11.314,
+   "t": 136.869,
+   "d": 9.427,
    "cap": "המעבד מצרף את ההדים שלה, ומתקן לכל אחד היסט ופאזה, כאילו קלטה אותם אנטנה אחת באורך 3.8 ק״מ: מפתח סינתטי.",
    "say": "The processor combines its echoes, correcting each one's shift and phase, as if one antenna three point eight kilometers long had caught them: a synthetic aperture.",
    "voice": [
-    0.15,
-    10.764
+    0.052,
+    9.077
    ],
    "cues": [
-    0.978,
-    4.29,
-    5.532,
-    10.086
+    0.852,
+    3.602,
+    4.564,
+    8.015
    ]
   },
   {
    "id": "d3",
-   "t": 174.724,
-   "d": 8.416,
+   "t": 146.296,
+   "d": 7.575,
    "cap": "הפתעה ראשונה: הטווח לא משנה. רחוק יותר האלומה מתרחבת, והמפתח הסינתטי מתארך באותו יחס.",
    "say": "First surprise: range doesn't matter. Farther away the beam widens, and the synthetic aperture grows by the same factor.",
    "voice": [
-    0.15,
-    7.866
+    0.013,
+    7.125
    ],
    "cues": [
-    0.15,
-    3.876,
-    7.188
+    0.013,
+    3.738,
+    6.287
    ]
   },
   {
    "id": "d4",
-   "t": 183.14,
-   "d": 10.9,
+   "t": 153.871,
+   "d": 9.917,
    "cap": "השנייה: אנטנה קטנה חדה יותר. האלומה הרחבה שלה מאירה כל נקודה זמן רב יותר, והמפתח הסינתטי גדל. הרזולוציה כחצי אורך האנטנה.",
    "say": "Second: a smaller antenna is sharper. Its wider beam lights each point longer, and the synthetic aperture grows. Resolution is about half the antenna length.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    9.57
    ],
    "cues": [
-    0.15,
-    3.048,
-    8.844
+    0.12,
+    3.107,
+    8.358
    ]
   },
   {
    "id": "d5",
-   "t": 194.04,
-   "d": 11.714,
+   "t": 163.787,
+   "d": 10.178,
    "cap": "ב-Sentinel-1 זה כ-6 מטרים, ואחרי עיבוד מצהירים על 5. ולמה לא אנטנה זעירה? כי היא אוספת מעט מדי מהד שגם ככה חלש.",
    "say": "For Sentinel-1, that's about six meters; five are stated after processing. Why not a tiny antenna? It collects too little of an echo that's already faint.",
    "voice": [
-    0.15,
-    11.164
+    0.015,
+    9.329
    ],
    "cues": [
-    1.806,
-    2.634,
-    5.946,
-    10.5
+    1.953,
+    3.078,
+    5.615,
+    8.915
    ]
   },
   {
    "id": "T4",
-   "t": 205.754,
+   "t": 173.966,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 206.354,
-   "d": 9.244,
+   "t": 174.566,
+   "d": 9.143,
    "cap": "Sentinel-1 טס בגובה 693 ק״מ, במסלול קוטבי שחוזר כל 12 ימים. ועם שני לוויינים, כל 6.",
    "say": "Sentinel-1 flies at six hundred ninety-three kilometers, on a polar orbit that repeats every twelve days. With two satellites, every six.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    8.833
    ],
    "cues": [
-    1.392,
-    5.946,
-    7.188
+    1.683,
+    5.67,
+    7.008
    ]
   },
   {
    "id": "e2",
-   "t": 215.598,
-   "d": 12.556,
+   "t": 183.709,
+   "d": 9.69,
    "cap": "האנטנה שלו מביטה ימינה. במעבר עולה, צפונה, הרצועה ממזרח לעקבה; במעבר יורד, דרומה, ממערב. כך כל מקום נראה פעמיים, ממערב וממזרח.",
    "say": "Its antenna looks right. Heading north, the swath lies east of the track; heading south, west. So each place is seen twice, from the west and from the east.",
    "voice": [
-    0.15,
-    12.006
+    0.053,
+    9.378
    ],
    "cues": [
-    1.392,
-    3.876,
-    6.36,
-    8.844
+    0.965,
+    3.316,
+    5.466,
+    7.415
    ]
   },
   {
    "id": "e3",
-   "t": 228.154,
-   "d": 10.158,
+   "t": 193.398,
+   "d": 7.001,
    "cap": "ו-SAR לא מחכה ליום בהיר: כשנהר עולה על גדותיו בלילה גשום, הלוויין הבא שעובר מעליו מצלם אותו.",
    "say": "And SAR doesn't wait for a clear day: when a river floods on a rainy night, the next satellite overhead images it.",
    "voice": [
-    0.15,
-    9.608
+    0.051,
+    6.051
    ],
    "cues": [
-    2.634,
-    4.704,
-    7.188
+    1.351,
+    2.688,
+    4.239
    ]
   },
   {
    "id": "T5",
-   "t": 238.312,
+   "t": 200.399,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 238.912,
-   "d": 8.416,
+   "t": 200.999,
+   "d": 6.742,
    "cap": "שלושה דברים לקחת מהנושא. אחד: SAR מביט לצד, כי במבט ישר למטה יש שתי נקודות בכל מרחק.",
    "say": "Three things to take away. One: SAR looks sideways, because straight down there are two points at every distance.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    6.433
    ],
    "cues": [
-    2.22,
-    3.462
+    1.683,
+    2.97
    ]
   },
   {
    "id": "f2",
-   "t": 247.328,
-   "d": 10.486,
+   "t": 207.741,
+   "d": 9.657,
    "cap": "שניים: כשהלוויין חולף, ההד של כל נקודה מוסט בדופלר, חיובי, אפס ואז שלילי, וההיסט מסמן את מקומה לאורך המסלול.",
    "say": "Two: as the satellite passes, each point's echo is Doppler shifted, positive, zero, then negative, and the shift marks its place along the track.",
    "voice": [
-    0.15,
-    9.936
+    0.053,
+    9.278
    ],
    "cues": [
-    0.15,
-    3.876,
-    7.602
+    0.053,
+    3.478,
+    7.79
    ]
   },
   {
    "id": "f3",
-   "t": 257.814,
-   "d": 11.814,
+   "t": 217.398,
+   "d": 10.906,
    "cap": "שלושה: צירוף ההדים בונה אנטנה מדומה באורך λR/D. הרזולוציה כחצי האנטנה האמיתית, בכל מרחק: אנטנה קטנה, תמונה חדה.",
    "say": "Three: combining the echoes builds an antenna lambda R over D long. Resolution is about half the real antenna, at any range: small antenna, sharp image.",
    "voice": [
-    0.15,
-    11.264
+    -0.016,
+    10.096
    ],
    "cues": [
-    0.15,
-    6.36,
-    10.086
+    -0.016,
+    5.496,
+    9.433
    ]
   },
   {
    "id": "f4",
-   "t": 269.628,
-   "d": 13.328,
+   "t": 228.304,
+   "d": 10.827,
    "cap": "בנושא הבא: התמונה נראית כמו צילום בשחור-לבן, אבל היא לא. למה הרים נוטים אל המכ״ם, למה מים שקטים שחורים, ולמה עיר בוהקת.",
    "say": "Next topic: the image looks like a black-and-white photo, but it isn't. Why mountains lean toward the radar, why calm water is black, and why cities shine.",
    "voice": [
-    0.15,
-    12.778
+    0.052,
+    8.777
    ],
    "cues": [
-    3.462,
-    5.532,
-    8.43,
-    10.5
+    2.565,
+    4.403,
+    6.64,
+    8.165
    ]
   },
   {
    "id": "END",
-   "t": 282.956,
+   "t": 239.131,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

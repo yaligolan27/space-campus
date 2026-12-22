@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't5'
 POSTER = "the camera that sees a car, all its parts named: the telescope cut open with the light folded between its mirrors, a magnifier on the rows of detectors, a small round view of the satellite 500 km over the edge of the Earth, and the list 'about 1 m', 'about 13 m', 'tens of thousands', 'TDI', '500 km'"
 POSTER_ROW = ('e1', 0.96)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 5 in the topic's order: from the photon to a number (silicon squares, quantum efficiency, the well, bits, saturation); pushbroom scanning and the line time; slowing the scan (scan compensation); noise, and why the pixel cannot simply shrink (TDI); the full picture of a camera that sees a car, and its price.",
     "It works the topic's numbers: more than half of the photons free an electron in a good detector; silicon is blind above about 1.1 μm; 8 bits give 256 levels and 11 bits 2,048; T_line = GSD / V_scan = 0.3 m / 7,060 m/s = 42.5 μs, over 23,000 lines a second; at half the scan speed twice the light and 21 km instead of 42 in six seconds; 100 electrons give a signal-to-noise ratio of 10 and 10,000 give 100; the 30 cm pixel collects about 470 electrons (ratio about 22); half the pixel, 8 times less light (about 60, ratio about 8); 16 TDI rows give 16 times the light and a ratio about 86; 35,000 detectors of 30 cm cover 10.5 km, against 185 and 290 km.",
@@ -41,7 +41,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:45, Hebrew 4:16 by word count; 496 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet. Row f4 was changed on 2026-12-22 from the singular "ותתכנן מצלמה בעצמך" to the plural "ותתכננו מצלמה בעצמכם", as the other videos address the viewers.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Row f4 was changed on 2026-12-22 from the singular "ותתכנן מצלמה בעצמך" to the plural "ותתכננו מצלמה בעצמכם", as the other videos address the viewers.',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

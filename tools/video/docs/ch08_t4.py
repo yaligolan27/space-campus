@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't4'
 POSTER = 'four real aerial pictures side by side, each in its own pixels: green fields at 30 m, a city at 10 m, a parked car as a ringed blob of a few pixels at 1 m, and the same car with its shape, measured 15 by 6 pixels, at 30 cm; the pixel size in orange and a few words under each picture'
 POSTER_ROW = ('e2', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 4 in the topic's order: from an angle to a size on the ground (size = distance × angle, microradians); diffraction and the diffraction limit (θ ≈ 1.22 λ/D); the GSD, the detector's footprint (GSD = p·H/f) and how altitude and an oblique view stretch it; GSD against GRD; what can be seen at each resolution.",
     "It works the topic's numbers: one microradian is 1 mm from 1 km and half a meter from 500 km; the eye's 300 microradians are 150 m; a car spans 3.6 microradians, 80 times less; 30 cm needs 0.6; from 1,000 km the same angle covers 60 cm; 30 cm from 500 km in green light needs a mirror of about 1.1 m, which separates only about 5.5 m in the thermal infrared; an 8 μm detector, 500 km and a 13.3 m focal length give 30 cm; 30° off nadir stretches the pixel by 1.15 and 1.33; at 30 cm a car is 15 by 6 pixels.",
@@ -41,7 +41,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:40, Hebrew 4:20 by word count; 503 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'
