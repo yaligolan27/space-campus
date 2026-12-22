@@ -5,6 +5,8 @@ name: בדיקות האתר
 #   fast      תחביר, בנייה, מבנה הפרקים, לוגיקה. פחות מדקה, בכל PR.
 #   browser   דפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, ומול בסיס נתונים מקומי עם אנשים בדויים:
 #             הרשמה, מערכת המפקדים, נוכחות ולוח הבקרה. שום דבר לא נוגע בענן.
+# הדפדפן מחולק לחלקים (PARTS ב-scripts/site-check.sh), וכל חלק רץ על מחשב משלו, כולם במקביל. התוצאה אחת: site-check, הבדיקה
+# שחייבת לעבור לפני מיזוג, ירוקה רק כשכל החלקים עברו. חלק חדש: מוסיפים ל-PARTS ולרשימה part כאן (fast נכשל אם שכחו).
 # PR שמשנה רק תוכן של פרקים בודק בדפדפן רק את הפרקים שהשתנו, כדי לא לבזבז דקות ריצה.
 on:
   # בלי סינון לפי תיקיות: הבדיקה הזו חובה לפני מיזוג ל-main (הגנת הענף), ולכן היא רצה בכל PR. PR של תוכן או מסמכים בלבד
@@ -20,15 +22,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  site-check:
-    name: site-check
+  part:
+    name: part (${{ matrix.part }})
     runs-on: ubuntu-latest
-    # תקרת זמן נגד ריצה שנתקעה, לא חלק מהבדיקה. ריצה מלאה לוקחת היום 27 עד 30 דקות (20.12.2026), ולכן תקרה של 30
-    # ביטלה ריצה שכל הבדיקות שלה עברו. כשהריצה מתקרבת שוב לתקרה: לקצר את הבדיקות או להריץ חלק מהן במקביל.
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false      # כשחלק אחד נכשל האחרים ממשיכים, כדי לראות את כל מה שצריך לתקן בבת אחת
+      matrix:
+        part: [chapters, pages, maslul, crawl-learners, crawl-course, crawl-staff, db]
+    # תקרת זמן נגד ריצה שנתקעה, לא חלק מהבדיקה. החלק הארוך (maslul) לוקח בערך 8 דקות.
+    timeout-minutes: 25
     services:
       postgres:
-        image: postgres:17
+        image: ${{ matrix.part == 'db' && 'postgres:17' || '' }}      # שם ריק: השירות לא עולה. רק חלק אחד צריך אותו
         env:
           POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
@@ -75,4 +80,18 @@ jobs:
           E2E_PG: postgresql://postgres:postgres@127.0.0.1:5432/postgres
           SITE_CHECK_CHAPTERS: ${{ steps.scope.outputs.chapters }}
           SITE_CHECK_SKIP_DB: ${{ steps.scope.outputs.skip_db }}
-        run: scripts/site-check.sh browser
+        run: scripts/site-check.sh browser "${{ matrix.part }}"
+
+  site-check:
+    name: site-check
+    needs: part
+    if: always()            # גם כשחלק נכשל או בוטל: אז הבדיקה הזאת אדומה, ולא "דולגה"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: כל החלקים עברו
+        env:
+          RESULT: ${{ needs.part.result }}
+        run: |
+          echo "תוצאת החלקים: $RESULT"
+          [ "$RESULT" = "success" ]
