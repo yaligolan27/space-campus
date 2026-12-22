@@ -75,6 +75,7 @@ jobs:
           sparse-checkout: |
             /tools/video/
             /campus/assets/fonts/
+            /courses/**/sims/00-*.js
             /courses/**/videos/**/timeline.*.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4

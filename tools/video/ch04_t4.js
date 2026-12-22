@@ -491,7 +491,7 @@ function columnD(t) {
     const rs = window01(t, cue('d3', 0), cue('d4', 0), 0.4, 0.4);   // «המסלול»: radar satellites
     if (rs > 0) grp(rs, () => iconChip('radar satellites', COL, 554, C.a, null, { stroke: C.a, font: F.UI(20, 700) }));
     const sh = pop(t, cue('d4', 2), 0.4);           // «כשליש»
-    if (sh.on) popAt(sh, COL, 522, () => readout(T('in shadow'), T('34 min of 100'), COL, 522, C.d, 250));
+    if (sh.on) popAt(sh, COL, 522, () => readout(T('in shadow'), T('34 min of 100'), COL, 522, C.d, HE ? 316 : 250));
   });
 }
 

@@ -102,7 +102,7 @@ ROWS = [
     dict(id="T3", dur=0.6),
     dict(id="d1", en="Now the formats. Local time is UTC plus a whole number of hours: in Israel two in winter, three in summer.",
          he="ועכשיו הפורמטים. זמן מקומי הוא UTC ועוד היסט של שעות שלמות: בישראל שעתיים בחורף, שלוש בקיץ.",
-         say="ועכשיו הַפוֹרְמָטִים. זמן מקומי הוא יו טי סי ועוד היסט של שעות שְׁלֵמוֹת: בישראל שעתיים בחורף, שלוש בקיץ.",
+         say="ועכשיו הַפוֹרְמָטִים. זמן מקומי הוא יו טי סי ועוד הֶיסֵּט של שעות שְׁלֵמוֹת: בישראל שעתיים בחורף, שלוש בקיץ.",
          cues=dict(en=["Local", "two", "three"], he=["מקומי", "שעתיים", "שלוש"])),
     dict(id="d2", en="A computer prefers one number that runs forward. The Julian date, JD, counts days, with a fraction of a day.",
          he="למחשב נוח מספר אחד שרץ קדימה. התאריך היוליאני, JD, סופר ימים, כולל שבר של יום.",
@@ -229,6 +229,7 @@ MARKED = [
     ("e3", "וּפוֹרְמָט", "loanword: format", "u-format"),
     ("e3", "אֶם", "a Latin letter said by its name", "em (the letter M)"),
     ("e3", "מִסְפָּר", "homograph: mispar (number) vs mesaper (tells)", "mispar"),
+    ("d1", "הֶיסֵּט", "homograph: heset (offset) vs hisit (incited)", "heset"),
 ]
 
 

@@ -29,7 +29,7 @@ ROWS = [
          cues=dict(en=["command", "simple", "three"], he=["לפקודה", "פשוטה", "שלוש"])),
     dict(id="a2", en="What time? There is no single clock. UT1 follows the Earth's rotation, and TAI counts steady atomic seconds.",
          he="מה השעה? אין שעון אחד. UT1 עוקב אחרי סיבוב כדור הארץ, ו-TAI סופר שניות אטומיות קבועות.",
-         say="מה השעה? אין שעון אחד. יו טי אחת עוקב אחרי סיבוב כדור הארץ, וטי אֵיי אַיי סופר שניות אֲטוֹמִיּוֹת קבועות.",
+         say="מה השעה? אין שעון אחד. יו טי אחת עוקב אחרי סיבוב כדור הארץ, וטי אֵיי אַיי סוֹפֵר שניות אֲטוֹמִיּוֹת קבועות.",
          cues=dict(en=["What", "UT1", "TAI"], he=["מה", "יו", "וטי"])),
     dict(id="a3", en="UTC is TAI shifted by thirty-seven seconds, continuous since May twentieth, twenty twenty-seven. GPS time runs eighteen seconds ahead of it, and MJD keeps each moment as one number.",
          he="UTC הוא TAI שהוזז ב-37 שניות, ומ-20 במאי 2027 הוא רציף. זמן GPS מקדים אותו ב-18 שניות, ו-MJD שומר כל רגע כמספר אחד.",
@@ -55,11 +55,11 @@ ROWS = [
          cues=dict(en=["looking", "Attitude", "roll"], he=["מסתכל", "ההכוון", "גלגול"])),
     dict(id="b4", en="A star tracker and a gyroscope tell the satellite where it faces, and reaction wheels turn it without fuel, until their momentum must be dumped.",
          he="עוקב כוכבים וג׳ירוסקופ אומרים ללוויין לאן הוא פונה, וגלגלי תנע מסובבים אותו בלי דלק, עד שצריך לפרוק את התנע.",
-         say="עוקב כוכבים וְג׳ִירוֹסְקוֹפּ אומרים ללוויין לאן הוא פּוֹנֶה, וְגַלְגַּלֵּי תנע מסובבים אותו בלי דלק, עד שצריך לפרוק את התנע.",
+         say="עוקב כוכבים וְג׳ִירוֹסְקוֹפּ אומרים ללוויין לאן הוא פּוֹנֶה, וְגַלְגַּלֵּי תֶּנַע מסובבים אותו בלי דלק, עד שצריך לפרוק את הַתֶּנַע.",
          cues=dict(en=["star", "wheels", "dumped"], he=["עוקב", "וגלגלי", "לפרוק"])),
     dict(id="b5", en="And the Sun: beta decides if the satellite is in shadow, alpha how much power, and gamma whether the target is lit. The attitude mode is the compromise.",
          he="והשמש: בטא קובעת אם הלוויין בצל, אלפא כמה חשמל, וגמא אם המטרה מוארת. מצב ההכוון הוא הפשרה.",
-         say="והשמש: בֵּטָא קובעת אִם הלוויין בצל, אַלְפָא כמה חשמל, וְגַמָּא אִם המטרה מוּאֶרֶת. מצב הַהֶכְוֵון הוא הַפְּשָׁרָה.",
+         say="והשמש: בֵּטָא קובעת אִם הלוויין בַּצֵּל, אַלְפָא כמה חשמל, וְגַמָּא אִם המטרה מוּאֶרֶת. מצב הַהֶכְוֵון הוא הַפְּשָׁרָה.",
          cues=dict(en=["beta", "alpha", "gamma", "compromise"], he=["בטא", "אלפא", "וגמא", "הפשרה"]), hold=0.4),
     # ---- C · The command file
     dict(id="T2", dur=0.6),
@@ -168,6 +168,10 @@ MARKED = [
     ("d2", "וְהֶכְוֵון", "homograph: hekhven (attitude, the chapter's term) vs ha-kivun (the direction)", "ve-hekhven"),
     ("d2", "אַחֵר", "homograph: acher (another) vs achar (after)", "acher"),
     ("d3", "הַקָּפָה", "homograph: hakafa (lap, orbit) vs ha-kafe (the coffee)", "hakafa"),
+    ("b5", "בַּצֵּל", "homograph: tsel (shadow) with a prefix vs batsal (onion)", "ba-tsel"),
+    ("a2", "סוֹפֵר", "homograph: sofer (counts) vs super", "sofer"),
+    ("b4", "תֶּנַע", "homograph: tena (momentum) vs tana", "tena"),
+    ("b4", "הַתֶּנַע", "homograph: tena (momentum) vs tana", "ha-tena"),
 ]
 
 def spoken(rid, lang):
