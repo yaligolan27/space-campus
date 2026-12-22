@@ -914,12 +914,12 @@ for (const scheme of ['light', 'dark']) {
   await v.ctx.close();
 }
 
-/* ---------- 8b. the look: colours, font and picture that each learner picks (settings) ---------- */
+/* ---------- 8b. the look: colours, sky, font and picture that each learner picks (settings) ---------- */
 console.log('8b. the look');
 {
   const root = (q) => q.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r); return { look: r.getAttribute('data-look'), font: r.getAttribute('data-font'), pri: c.getPropertyValue('--m-pri').trim(),
     bg: getComputedStyle(document.body).backgroundColor, face: getComputedStyle(document.body).fontFamily.split(',')[0].replace(/"/g, ''), bar: document.querySelector('meta[name="theme-color"]').content, kept: localStorage.getItem('campus:look') }; });
-  const LOOKS = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')).looks, green = LOOKS.find((l) => l.id === 'green');
+  const { looks: LOOKS, skies: SKIES, worlds: WORLDS } = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')), green = LOOKS.find((l) => l.id === 'green');
   const v = await open('/maslul/#/settings', { scheme: 'light' }), p = v.page;
   const a = await root(p);
   check('nobody picked: the campus as it is, and nothing is kept', !a.look && !a.font && a.kept === null && a.face === 'Rubik', JSON.stringify(a));
@@ -950,17 +950,54 @@ console.log('8b. the look');
   const e = await root(p);
   check('a look that arrives from another device shows on the next change of screen', e.look === 'pink' && !e.font, JSON.stringify(e));
   await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('[data-pick-any]');
+  const PICS = await p.$$eval('#mylook [data-pick^="p:"]', (a) => a.map((x) => x.dataset.pick.slice(2)));
   await p.click('[data-pick-any]');
   const f = await root(p);
-  check('"surprise": another look, never the one that is on', f.look !== 'pink' && JSON.parse(f.kept).c === (f.look || 'campus'), JSON.stringify(f));
-  await p.click('[data-pick="c:campus"]');
-  check('and back to the campus\' own colours', (await root(p)).look === null);
+  const any = JSON.parse(f.kept);
+  check('"surprise": other colours, a sky and another picture, never the ones that are on', any.c !== 'pink' && SKIES.some((x) => x.id === any.b) && PICS.includes(any.p) && any.p !== 'earth' && any.f === 'rubik', f.kept);
+  await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, any.b, { timeout: 4000 }).catch(() => {});
+  check('and they show', await p.evaluate(() => (document.documentElement.getAttribute('data-look') || 'campus') + ' ' + document.documentElement.getAttribute('data-sky')) === any.c + ' ' + any.b);
+  await p.click('[data-pick="w:campus"]');
+  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-sky'), null, { timeout: 4000 }).catch(() => {});
+  const own = await root(p);
+  check('and back to the campus as it was, in one press', own.look === null && own.bg === 'rgb(10, 15, 38)' && JSON.parse(own.kept).p === 'earth', JSON.stringify(own));
+  /* the worlds: colours, a sky and a picture together, with their own day or night */
+  const sky = (q) => q.evaluate(() => { const c = getComputedStyle(document.body, '::before'); return { on: document.documentElement.getAttribute('data-sky'), t: document.documentElement.getAttribute('data-theme'), img: (c.backgroundImage.match(/sky\/([\w-]+)\.webp/) || [])[1] || '', box: c.position, blend: c.backgroundBlendMode }; });
+  check('the settings offer every world and every sky by name', JSON.stringify(await p.locator('#mylook [data-pick^="w:"] b').allInnerTexts()) === JSON.stringify(WORLDS.map((x) => x.n)) && JSON.stringify(await p.locator('#mylook [data-pick^="b:"] b').allInnerTexts()) === JSON.stringify(['חלק'].concat(SKIES.map((x) => x.n))));
+  for (const x of WORLDS.filter((o) => o.t)) {
+    await p.click(`[data-pick="w:${x.id}"]`);
+    await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, x.b, { timeout: 4000 }).catch(() => {});
+    const s = await sky(p), k = JSON.parse((await root(p)).kept);
+    check(`the world "${x.n}": its colours, sky, picture and ${x.t === 'light' ? 'day' : 'night'}, and it is marked`, k.c === x.c && k.b === x.b && k.p === x.p && s.t === x.t && s.img === x.b + (x.t === 'light' ? '-dw' : '-nw') && s.box === 'fixed' && s.blend === (x.t === 'light' ? 'multiply' : 'screen') &&
+      await p.locator('[data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((b) => b.getAttribute('data-pick')).sort().join()) === ['b:' + x.b, 'c:' + x.c, 'f:rubik', 'p:' + x.p, 'w:' + x.id].sort().join(), JSON.stringify([k, s]));
+  }
+  await p.click('[data-pick="b:earth"]');
+  await p.waitForFunction(() => document.documentElement.getAttribute('data-sky') === 'earth', null, { timeout: 4000 }).catch(() => {});
+  check('a sky alone: the colours stay, and no world is marked', JSON.parse((await root(p)).kept).c === 'navy' && await p.locator('[data-pick^="w:"][aria-pressed="true"]').count() === 0);
   check('no errors, nothing from outside', !v.errors.length && !v.outside.length, v.errors.concat(v.outside).join(' | '));
   await v.ctx.close();
+  /* words that stand on the sky itself, with no surface behind them, have the soft edge that keeps them readable (app.css, "the sky") */
+  const bare = (q) => q.evaluate(() => { const out = new Set(), t = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n;
+    while ((n = t.nextNode())) { const e = n.parentElement, c = getComputedStyle(e); if (!n.data.trim() || c.visibility === 'hidden' || !e.getClientRects().length || c.textShadow !== 'none') continue;
+      let x = e; for (; x && x !== document.body; x = x.parentElement) { const s = getComputedStyle(x), m = s.backgroundColor.match(/[\d.]+/g) || []; if (x.tagName === 'svg' || s.backgroundImage !== 'none' || m.length < 4 || +m[3] > .5) break; }
+      if (x === document.body) out.add(e.tagName.toLowerCase() + '.' + e.className + ' "' + n.data.trim().slice(0, 30) + '"'); }
+    return [...out]; });
+  for (const width of [1280, 390]) {
+    const o = await open('/maslul/', { width, scheme: 'dark', store: { 'campus:look': '{"c":"night","b":"stars","f":"rubik","p":"saturn"}', 'etz7-state:solo': partway(), 'campus-acct': JSON.stringify({ n: 'נועה', r: true, c: 1, s: 1, a: 1 }) } }), q = o.page, lost = [];
+    check(`${width}: the sky opens with the page, in the shape of the screen`, (await sky(q)).img === (width > 800 ? 'stars-nw' : 'stars-nt'), JSON.stringify(await sky(q)));
+    for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo', '#/contact', '#/request-course', '#/in-person', '#/manage', '#/sys', '#/sys/me', '#/sys/practice', '#/sys/schedule', '#/sys/staff']) {
+      await q.evaluate((x) => { location.hash = x; }, h); await q.waitForTimeout(160);
+      for (const b of await bare(q)) lost.push(h + ' ' + b);
+    }
+    check(`${width}: every word on the sky itself has its edge`, !lost.length, lost.slice(0, 6).join(' | '));
+    await q.evaluate((x) => { location.hash = x; }, '#/lesson/' + ch1.id + '/open'); await q.waitForSelector('body.in-player', { timeout: 5000 }).catch(() => {});
+    check(`${width}: a lesson stays plain`, (await sky(q)).img === '' && await q.locator('#sideNav').count() === 0, JSON.stringify(await sky(q)));
+    await o.ctx.close();
+  }
   const w = await open('/maslul/#/sys/settings', { width: 390, scheme: 'dark', store: { 'campus:look': '{"c":"nosuch","f":"google","p":"moon"}' } });
   const g = await root(w.page);
   check('a look that no longer exists: the campus\' own colours, the rest as picked', g.look === null && g.font === 'google', JSON.stringify(g));
-  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === LOOKS.length + 1 + 4 + 4 && await sideways(w.page) <= 0);
+  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === WORLDS.length + LOOKS.length + 1 + SKIES.length + 1 + 4 + 7 && await sideways(w.page) <= 0);
   if (SHOTS) await w.page.screenshot({ path: join(SHOTS, 'look-390.png'), fullPage: true });
   await w.ctx.close();
 }

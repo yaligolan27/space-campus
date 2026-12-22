@@ -9,10 +9,8 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
   <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline), for every course
   <out>/data/<course>-cards.json  the review questions of every chapter, for the daily practice of the campus (one
                                 practice for all the digital courses)
-                                and the names of the looks a learner can pick
+                                and the looks a learner can pick (colours, skies, worlds)
   <out>/looks.css               the colours of those looks (tools/build_looks.py, from engine/looks.json)
-  <out>/data/covers/<course>.svg  the picture of the course on its card: courses/<course>/cover.svg, or, for a course that
-                                has none yet, one drawn here from its id, so no two courses share a picture
 
 Adding a course: docs/adding-a-course.md. Nothing here names a course but Apollo's in-person system below.
 
@@ -248,54 +246,25 @@ def dashboard() -> str:
 STATUS = ("live", "draft")          # built into the campus; "hidden" (or no status) is not
 
 
-# the drawn picture of a course with no cover.svg of its own: a planet with a ring, its moon and a satellite, in colours
-# and places taken from the course id, so every course gets a picture of its own (the user, 2026-12-21: "לכל אחד יהיה
-# תמונה אחרת"). Same size and style as the covers drawn by hand (280 x 128, flat, no text).
-COVER_LOOKS = [  # sky top, sky bottom, planet, its bands, ring
-    ("#2A1257", "#5B2A9E", "#F2A65A", "#FFD08A", "#FFE6A3"),
-    ("#062F3A", "#0D6B73", "#7BE6D9", "#3CC2B4", "#FFD978"),
-    ("#3A0E2E", "#8A2353", "#FF8A6B", "#FFC2A8", "#FFD978"),
-    ("#0B1A3F", "#24407F", "#B9A1FF", "#8E72F0", "#7BE6D9"),
-    ("#12341E", "#2C6E45", "#FFD978", "#F2B66D", "#CFE0FF"),
-    ("#1B1F3B", "#3B4A8F", "#FF6F91", "#FFB3C6", "#9DF0C8"),
-]
+# The photograph on the card of a course: real pictures, never a drawing (the user, 2026-12-22: "אהבתי את התמונות הראליסטיות").
+# One folder for all of them, campus/assets/covers (served at /assets/covers/, open to everyone, so the landing page shows the
+# same ones); a course names its own in courses.json ("cover"), and one that names none gets a photograph nobody else has.
+COVERS = Path(__file__).resolve().parent.parent / "campus" / "assets" / "covers"
+SYSTEM_COVER = "dish"                       # the in-person system (ART.system in maslul/app.js, and the landing page)
 
 
-def drawn_cover(cid: str, k: int) -> str:
-    """k: the place of the course in courses.json, so the colours differ from course to course; the id moves the rest."""
-    h = hashlib.sha1(cid.encode()).digest()
-    sky, sky2, planet, band, ring = COVER_LOOKS[k % len(COVER_LOOKS)]
-    px = 116 + h[1] % 48                       # the planet stays near the middle (the phone shows the middle only)
-    py = 58 + h[2] % 20
-    r = 26 + h[3] % 10
-    tilt = -24 + h[4] % 48
-    mx, my = (px + 70 + h[5] % 40) % 270 + 5, 16 + h[6] % 30
-    sx, sy = 30 + h[7] % 50, 82 + h[8] % 30
-    stars = "".join(f'<circle cx="{3 + h[9 + i] % 274}" cy="{3 + h[(14 + i) % 20] % 122}" r="{0.8 + (h[(5 + i) % 20] % 5) / 10:.1f}" opacity=".{5 + h[(8 + i) % 20] % 4}"/>' for i in range(10))
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice">'
-            f'<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sky}"/><stop offset="1" stop-color="{sky2}"/></linearGradient>'
-            f'<clipPath id="p"><circle cx="{px}" cy="{py}" r="{r}"/></clipPath></defs>'
-            f'<rect width="280" height="128" fill="url(#s)"/><g fill="#FFFFFF">{stars}</g>'
-            f'<g transform="rotate({tilt} {px} {py})">'
-            f'<path d="M{px - r * 2.1} {py}a{r * 2.1} {r * 0.62} 0 0 1 {r * 4.2} 0" fill="none" stroke="{ring}" stroke-width="3" opacity=".9"/>'
-            f'<circle cx="{px}" cy="{py}" r="{r}" fill="{planet}"/>'
-            f'<g clip-path="url(#p)" fill="{band}" opacity=".75"><rect x="{px - r}" y="{py - r * 0.5}" width="{2 * r}" height="{r * 0.28:.1f}"/><rect x="{px - r}" y="{py + r * 0.15:.1f}" width="{2 * r}" height="{r * 0.4:.1f}"/></g>'
-            f'<circle cx="{px}" cy="{py}" r="{r}" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2"/>'
-            f'<path d="M{px - r * 2.1} {py}a{r * 2.1} {r * 0.62} 0 0 0 {r * 4.2} 0" fill="none" stroke="{ring}" stroke-width="3"/></g>'
-            f'<circle cx="{mx}" cy="{my}" r="7" fill="#E8ECF8"/><circle cx="{mx - 2}" cy="{my - 1}" r="1.8" fill="#C3CAE0"/><circle cx="{mx + 2.5}" cy="{my + 2.5}" r="1.2" fill="#C3CAE0"/>'
-            f'<g transform="translate({sx} {sy}) rotate(-24)"><rect x="-20" y="-4.5" width="13" height="9" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.2"/>'
-            f'<rect x="7" y="-4.5" width="13" height="9" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.2"/>'
-            f'<rect x="-6" y="-7" width="12" height="14" rx="3" fill="#FFB81C" stroke="#FFFFFF" stroke-width="1.6"/></g></svg>\n')
-
-
-def cover(courses_dir: Path, cid: str, k: int, out: Path) -> str:
-    """Writes the picture of a course to <out>/covers/<id>.svg and returns its address from the app, with the hash of the
-    picture, so a new picture is not hidden by the cache of the browser."""
-    own = courses_dir / cid / "cover.svg"
-    svg = own.read_text(encoding="utf-8") if own.is_file() else drawn_cover(cid, k)
-    (out / "covers").mkdir(exist_ok=True)
-    (out / "covers" / f"{cid}.svg").write_text(svg, encoding="utf-8")
-    return f"data/covers/{cid}.svg?v={hashlib.sha1(svg.encode()).hexdigest()[:8]}"
+def covers(regs: list[dict]) -> dict:
+    """course id -> the address of its photograph from the app, with the hash of the file, so a new picture is not hidden by
+    the cache of the browser."""
+    have = sorted(p.stem for p in COVERS.glob("*.webp"))
+    named = {c["id"]: c["cover"] for c in regs if c.get("cover")}
+    lost = [f"{k}: {v}" for k, v in named.items() if v not in have]
+    if lost:
+        raise SystemExit(f"maslul: no such photograph in campus/assets/covers ({', '.join(lost)}). There are: {', '.join(have)}")
+    free = [p for p in have if p != SYSTEM_COVER and p not in named.values()]
+    rest = [c["id"] for c in regs if c["id"] not in named]
+    pick = named | {cid: free[k % len(free)] for k, cid in enumerate(rest)}
+    return {cid: f"../assets/covers/{p}.webp?v={hashlib.sha1((COVERS / f'{p}.webp').read_bytes()).hexdigest()[:8]}" for cid, p in pick.items()}
 
 
 def digital_courses(courses_dir: Path) -> list:
@@ -323,12 +292,13 @@ def digital_courses(courses_dir: Path) -> list:
 
 
 def logo(page: Path):
-    """The logo of the campus goes into the page itself: it is on the first thing a screen draws, and its colours follow day and night."""
+    """The logo of the campus goes into the page itself: it is on the first thing a screen draws, and its colours follow day and
+    night. So does the drawing of the "continue" card that is made of the colours of the look (engine/art-orbits.svg)."""
     if not page.is_file():                                             # data alone was asked for, with no page beside it
         return
     s = page.read_text(encoding="utf-8")
-    for name in ("word", "mark"):
-        s = s.replace("{{LOGO_" + name.upper() + "}}", (Path(__file__).resolve().parent.parent / "engine" / f"logo-{name}.svg").read_text(encoding="utf-8").strip())
+    for name in ("logo-word", "logo-mark", "art-orbits"):
+        s = s.replace("{{" + name.upper().replace("-", "_") + "}}", (Path(__file__).resolve().parent.parent / "engine" / f"{name}.svg").read_text(encoding="utf-8").strip())
     page.write_text(s, encoding="utf-8")
 
 
@@ -348,7 +318,7 @@ def main():
     logo(Path(a.out) / "index.html")
     out = Path(a.out) / "data"
     out.mkdir(parents=True, exist_ok=True)
-    catalog = []
+    catalog, photos = [], covers(regs)
     for reg in regs:
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
@@ -364,7 +334,7 @@ def main():
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
         catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
-                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover(Path(a.courses), cid, regs.index(reg), out)})
+                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": photos[cid]})
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
             catalog[-1]["building"] = True
         if str(reg.get("spotify", "")).startswith("https://open.spotify.com/"):   # the course podcast is also on Spotify
@@ -374,7 +344,7 @@ def main():
             catalog[-1]["soon"] = soon
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
     looks = build_looks.write(Path(a.out))      # looks.css, beside the app's own styles; the settings list them by name
-    (out / "catalog.json").write_text(json.dumps({"courses": catalog, "looks": looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "catalog.json").write_text(json.dumps({"courses": catalog, **looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):
         return
     # [Apollo adaptation] the in-person system of Apollo (#/sys)
