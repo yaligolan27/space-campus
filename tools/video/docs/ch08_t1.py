@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't1'
 POSTER = 'the spectrum from radio to gamma as a thin bar at the top, a beam that opens from its narrow visible slit to a wide rainbow marked 700 nanometers and 400 nanometers, the infrared and the ultraviolet beside it, and an open eye above'
 POSTER_ROW = ('c4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 1 in the topic's order: a wave (a rope; amplitude, wavelength, frequency and phase; speed equals wavelength times frequency; transverse and longitudinal); light as an electromagnetic wave (fields that feed each other, about 300,000 km/s in vacuum, c = λ·f); the spectrum (radio to gamma at one speed, the eye's 400 to 700 nm, the near and the thermal infrared); the photon (E = h·f); light meeting matter (reflected, transmitted, absorbed, scattered).",
     'Every formula is said symbol by symbol (v = λ·f, c = λ·f, E = h·f), with worked numbers: a 100 MHz radio station has a 3 m wave; light crosses the 500 km from the car to the satellite in 1.7 thousandths of a second; a thermal-infrared photon carries 18 times less energy than a green one.',
@@ -47,7 +47,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:43, Hebrew 4:20 by word count; 493 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

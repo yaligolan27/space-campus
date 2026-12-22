@@ -253,8 +253,20 @@
   },
   "summary": {
    "title": "סיכום הפרק: הריק איננו ריק",
-   "minutes": 5,
-   "outline": "חוזרים לחלון של תחנת החלל ומוסיפים שכבה אחרי שכבה את כל מה שלמדנו לראות, ואז עולים מ-LEO דרך MEO ל-GEO ורואים איך התמונה משתנה עם הגובה."
+   "minutes": 4,
+   "outline": "חוזרים לחלון של תחנת החלל ומוסיפים שכבה אחרי שכבה את כל מה שלמדנו לראות, ואז עולים מ-LEO דרך MEO ל-GEO ורואים איך התמונה משתנה עם הגובה.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/07-space-environment/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {

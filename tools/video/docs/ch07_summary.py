@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 'summary'
 POSTER = 'a strong storm on a geostationary satellite: a cloud of gas from the Sun presses the bubble of the Earth\'s magnetic field until its nose is inside the GEO orbit, and the satellite is left on the outside with a red alarm ring under the title "outside the shield"; on the side the altitude ruler of the climb, 400 km, 800 km, 20,200 km and GEO, each stop with the icons of its own hazards'
 POSTER_ROW = ('d4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It sums up the whole chapter in one pass, as the chapter summary page does: back at the window of the space station, each topic adds a layer to the picture (air; heat and cold; grains; the Sun and the magnetosphere; the belts and the three kinds of radiation damage), each with its key numbers.',
     'It shows how the topics connect: the Sun ties the hazards together (a storm swells the atmosphere, brings satellites down as in February 2022, and shifts the orbits of thousands of objects, so collisions are harder to predict).',
@@ -50,7 +50,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:39, Hebrew 3:56 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '4 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'
