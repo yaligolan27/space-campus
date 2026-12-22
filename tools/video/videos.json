@@ -354,7 +354,7 @@
     "page": "ch06_t5.html",
     "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/t5",
     "out": "t5",
-    "poster": {"row": "a2", "frac": 0.95}
+    "poster": {"row": "a3", "frac": 0.85}
   },
   "ch06_summary": {
     "title": "Apollo · סיכום הפרק: שעון, צירים והכוון",
@@ -368,7 +368,7 @@
     "page": "ch07_opening.html",
     "timeline": "courses/apollo/chapters/07-space-environment/videos/opening",
     "out": "opening",
-    "poster": {"row": "b2", "frac": 0.9}
+    "poster": {"row": "b3", "frac": 0.7}
   },
   "ch07_t1": {
     "title": "Apollo · סיכום נושא 1: גבול החלל והאטמוספרה השיורית",

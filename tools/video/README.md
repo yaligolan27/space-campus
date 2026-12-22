@@ -51,6 +51,13 @@ always Hebrew.
 | `ch06_t4` | `courses/apollo/chapters/06-time-frames-attitude/videos/t4.script.md` | `ch06_t4_script.py` | `ch06_t4.js` + `ch06_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
 | `ch06_t5` | `courses/apollo/chapters/06-time-frames-attitude/videos/t5.script.md` | `ch06_t5_script.py` | `ch06_t5.js` + `ch06_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
 | `ch06_summary` | `courses/apollo/chapters/06-time-frames-attitude/videos/summary.script.md` | `ch06_summary_script.py` | `ch06_summary.js` + `ch06_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
+| `ch07_opening` | `courses/apollo/chapters/07-space-environment/videos/opening.script.md` | `ch07_opening_script.py` | `ch07_opening.js` + `ch07_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
+| `ch07_t1` | `courses/apollo/chapters/07-space-environment/videos/t1.script.md` | `ch07_t1_script.py` | `ch07_t1.js` + `ch07_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
+| `ch07_t2` | `courses/apollo/chapters/07-space-environment/videos/t2.script.md` | `ch07_t2_script.py` | `ch07_t2.js` + `ch07_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
+| `ch07_t3` | `courses/apollo/chapters/07-space-environment/videos/t3.script.md` | `ch07_t3_script.py` | `ch07_t3.js` + `ch07_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
+| `ch07_t4` | `courses/apollo/chapters/07-space-environment/videos/t4.script.md` | `ch07_t4_script.py` | `ch07_t4.js` + `ch07_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
+| `ch07_t5` | `courses/apollo/chapters/07-space-environment/videos/t5.script.md` | `ch07_t5_script.py` | `ch07_t5.js` + `ch07_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
+| `ch07_summary` | `courses/apollo/chapters/07-space-environment/videos/summary.script.md` | `ch07_summary_script.py` | `ch07_summary.js` + `ch07_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
 | `hn02_opening` | `courses/spaceeng/chapters/02-propulsion/videos/opening.script.md` (course הנדסת חלל, Hebrew only) | `hn02_opening_script.py` | `hn02_opening.js` + `hn02_opening.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t1` | `courses/spaceeng/chapters/02-propulsion/videos/t1.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t1_script.py` | `hn02_t1.js` + `hn02_t1.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t2` | `courses/spaceeng/chapters/02-propulsion/videos/t2.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t2_script.py` | `hn02_t2.js` + `hn02_t2.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
@@ -82,7 +89,7 @@ Better pictures and larger words, asked for by the user on 2026-12-22. Chapters 
 
 ### Rendering on GitHub (from 2026-12-22)
 
-Full renders run on GitHub, every video on its own machine: list the videos in `render-queue.json` and push the working branch.
+Full renders run on GitHub, every video cut into parts of about 45 seconds and each part on its own machine: list the videos in `render-queue.json` and push the working branch.
 `.github/workflows/render-videos.yml` draws them without sound and keeps `<name>-<lang>` as an artifact for a week. Then, here:
 
 ```

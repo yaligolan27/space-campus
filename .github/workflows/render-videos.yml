@@ -1,6 +1,7 @@
 name: הפקת סרטונים
 
-# מצייר את הסרטונים שרשומים ב-tools/video/render-queue.json, כל אחד על מחשב משלו, ושומר את התוצאה כקובץ להורדה (שבוע).
+# מצייר את הסרטונים שרשומים ב-tools/video/render-queue.json ושומר כל אחד כקובץ להורדה (שבוע). כל סרטון מחולק לקטעים של כ-45 שניות,
+# כל קטע מצויר על מחשב משלו, ובסוף הקטעים מחוברים ומקודדים פעם אחת.
 # רץ רק כשדוחפים לענף עבודה שינוי ברשימה הזאת. לא נוגע באתר ולא כותב לענף: הסרטון יוצא בלי קול, והקריינות והבדיקה מתווספות
 # אחר כך (tools/video/add_sound.sh ואז publish_video.py). פירוט: tools/video/README.md.
 on:
@@ -11,37 +12,52 @@ on:
 permissions:
   contents: read
 
+env:
+  PLAYWRIGHT_VERSION: "1.63.0"
+
 jobs:
   list:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      chunks: ${{ steps.q.outputs.chunks }}
       videos: ${{ steps.q.outputs.videos }}
       lang: ${{ steps.q.outputs.lang }}
     steps:
       - uses: actions/checkout@v4
         with:
           filter: blob:none
-          sparse-checkout: tools/video/render-queue.json
+          sparse-checkout: |
+            /tools/video/render-queue.json
+            /tools/video/videos.json
+            /courses/**/videos/**/timeline.*.json
           sparse-checkout-cone-mode: false
       - id: q
+        shell: python
         run: |
-          echo "videos=$(jq -c .videos tools/video/render-queue.json)" >> "$GITHUB_OUTPUT"
-          echo "lang=$(jq -r .lang tools/video/render-queue.json)" >> "$GITHUB_OUTPUT"
+          import json, math, os
+          q = json.load(open('tools/video/render-queue.json')); reg = json.load(open('tools/video/videos.json')); chunks, videos = [], []
+          for v in q['videos']:
+              n = math.ceil(json.load(open(f"{reg[v]['timeline']}/timeline.{q['lang']}.json"))['duration'] / 45)
+              videos.append(dict(video=v, n=n)); chunks += [dict(video=v, i=i, n=n) for i in range(n)]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"chunks={json.dumps(chunks)}\nvideos={json.dumps(videos)}\nlang={q['lang']}\n")
 
-  render:
-    name: render (${{ matrix.video }})
+  draw:
+    name: draw (${{ matrix.c.video }}, ${{ matrix.c.i }})
     needs: list
     if: needs.list.outputs.videos != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 12          # משאיר מקום לבדיקות של PR אחרים, שרצות על אותה מכסה
       matrix:
-        video: ${{ fromJSON(needs.list.outputs.videos) }}
+        c: ${{ fromJSON(needs.list.outputs.chunks) }}
     steps:
       # רק מה שהציור צריך: הכלים, הגופנים ולוחות הזמנים של הסרטונים (בלי קובצי הסרטונים עצמם)
-      - uses: actions/checkout@v4
+      - &checkout
+        uses: actions/checkout@v4
         with:
           filter: blob:none
           sparse-checkout: |
@@ -54,23 +70,67 @@ jobs:
           node-version: "22"
       - name: דפדפן וקידוד
         run: |
-          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
           sudo apt-get install -y -q ffmpeg
       - name: ציור
         shell: bash
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
-          MUTE: "1"
-          VIDEO: ${{ matrix.video }}
+          CHUNK: ${{ matrix.c.i }}/${{ matrix.c.n }}
+          VIDEO: ${{ matrix.c.video }}
           VLANG: ${{ needs.list.outputs.lang }}
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           node tools/video/render_video.js "$VLANG" "$RUNNER_TEMP/out" 1.5 "$(nproc)" --video "$VIDEO" 2>&1 | grep -v "GPU stall\|deprecated"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.c.video }}-${{ matrix.c.i }}
+          path: |
+            ${{ runner.temp }}/out/*-chunk*.mp4
+            ${{ runner.temp }}/out/*-poster.jpg
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+
+  join:
+    name: join (${{ matrix.v.video }})
+    needs: [list, draw]
+    if: always() && needs.list.result == 'success' && needs.list.outputs.videos != '[]'      # קטע שנכשל עוצר רק את הסרטון שלו
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ${{ fromJSON(needs.list.outputs.videos) }}
+    steps:
+      - *checkout
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: קידוד
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
+          sudo apt-get install -y -q ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-${{ matrix.v.video }}-*
+          path: ${{ runner.temp }}/out
+          merge-multiple: true
+      - name: חיבור הקטעים
+        shell: bash
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          MUTE: "1"
+          JOIN: ${{ matrix.v.n }}
+          VIDEO: ${{ matrix.v.video }}
+          VLANG: ${{ needs.list.outputs.lang }}
+        run: |
+          node tools/video/render_video.js "$VLANG" "$RUNNER_TEMP/out" --video "$VIDEO"
           ls -la "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.video }}-${{ needs.list.outputs.lang }}
+          name: ${{ matrix.v.video }}-${{ needs.list.outputs.lang }}
           path: |
             ${{ runner.temp }}/out/*-mute.mp4
             ${{ runner.temp }}/out/*-poster.jpg
