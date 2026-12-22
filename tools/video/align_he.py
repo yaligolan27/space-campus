@@ -63,14 +63,19 @@ def number(ws):                                     # Hebrew number words, or di
         n = UNITS[k]
         if frac and n == 10 and re.fullmatch(r"0*[1-9]", frac): frac = frac[:-1] + str(10 + int(frac[-1])); continue
         if frac is not None: frac = frac[:-1] + str(n) if re.search(r"[1-9]0$", frac) and 0 < n < 10 else frac + str(n); continue
-        if n in (1000, 2000) and big: close()
-        if n >= 1000 and n != 2000: big += (cur or 1) * n if cur is not None else n; cur = None
+        if (n in (1000, 2000) and big) or (n == 2000 and cur is not None): close()
+        if n >= 1000: big += (cur or 1) * n if cur is not None else n; cur = None
         elif cur is None: cur = n
         elif cur == 0: close(); cur = n
         elif (cur % 100 == 0 and n < 100) or (cur % 10 == 0 and cur % 100 and n < 10) or (0 < cur % 100 < 10 and n == 10): cur += n
         else: close(); cur = n
     close()
     return [p for x in out for p in x.split(".")] or None     # 7.66 is also heard as "7" and "66"
+
+
+def same_number(A, B):                               # one value, or two numbers read one after the other ("92.8", "15.5")
+    b = number(B)
+    return bool(b) and (number(A) == b or any((number(A[:k]) or []) + (number(A[k:]) or []) == b for k in range(1, len(A))))
 
 
 def canon(ws):                                      # sounds, with every number written as its value
@@ -103,6 +108,8 @@ def align(name, script, heard, ok):
         if w["text"].endswith("%"):
             if len(w["text"]) > 1: one.append({**w, "text": w["text"][:-1]})
             w = {**w, "text": "אחוזים", "start": (w["start"] + w["end"]) / 2}
+        if one and re.match(r"[-–]\d", w["text"]) and re.search(r"\d$", one[-1]["text"]):      # "14-16" is read "14 to 16"
+            one.append({**w, "text": "עד", "start": one[-1]["end"], "end": w["start"]})
         if not norm(w["text"]): continue
         if one and re.match(r"[.,]\d", w["text"]) and re.search(r"\d$", one[-1]["text"]): one[-1] = {**one[-1], "text": one[-1]["text"] + w["text"], "end": w["end"]}
         else: one.append(w)
@@ -124,7 +131,7 @@ def align(name, script, heard, ok):
         while len(A) > 1 and len(B) > 1 and sound(A[:1]) == sound(B[:1]): A, B = A[1:], B[1:]          # only the part that differs
         while len(A) > 1 and len(B) > 1 and sound(A[-1:]) == sound(B[-1:]): A, B = A[:-1], B[:-1]
         why = ("sounds the same" if A and B and sound(A) == sound(B) else
-               "number" if A and B and (number(A) and number(A) == number(B) or canon(A) == canon(B)) else
+               "number" if A and B and (same_number(A, B) or canon(A) == canon(B)) else
                "accepted" if (" ".join(B), " ".join(A)) in ok else None)
         print(f"  {name} {s:7.2f}s  script {' '.join(A)!r}  heard {' '.join(B)!r}  {why or 'CHECK'}")
         if why is None: bad.append((A, B, s))

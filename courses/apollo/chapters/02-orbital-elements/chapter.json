@@ -135,10 +135,17 @@
    "title": "סרטון פתיחה: שישה מספרים",
    "minutes": 3,
    "outline": "שורת מספרים אחת מתוך TLE, והבטחה: בסוף הפרק כל מספר בה יהפוך לתמונה. מהמעגל של פרק 1 אל האליפסה, אל המישור ואל הלוויין שעליה.",
-   "src": "videos/opening-en.mp4",
-   "poster": "videos/opening-en-poster.jpg",
+   "src": "videos/opening-he.mp4",
+   "poster": "videos/opening-he-poster.jpg",
    "script": "courses/apollo/chapters/02-orbital-elements/videos/opening.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/opening-he.mp4",
+     "poster": "videos/opening-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -150,12 +157,19 @@
   },
   "t1": {
    "title": "סיכום נושא 1: האליפסה",
-   "minutes": 3,
+   "minutes": 4,
    "outline": "דחיפה במסלול מעגלי מותחת אותו לאליפסה; חוט ושני נעצים; a ו-e; פריגיאה ואפוגיאה במספרים של לוויינים אמיתיים.",
-   "src": "videos/t1-en.mp4",
-   "poster": "videos/t1-en-poster.jpg",
+   "src": "videos/t1-he.mp4",
+   "poster": "videos/t1-he-poster.jpg",
    "script": "courses/apollo/chapters/02-orbital-elements/videos/t1.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t1-he.mp4",
+     "poster": "videos/t1-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -169,10 +183,17 @@
    "title": "סיכום נושא 2: חוקי קפלר",
    "minutes": 3,
    "outline": "שלושת החוקים על מסלול אחד: שטחים שווים, עשרה קילומטרים בשנייה בפריגיאה מול קילומטר וחצי באפוגיאה, וזמן מחזור שתלוי רק ב-a.",
-   "src": "videos/t2-en.mp4",
-   "poster": "videos/t2-en-poster.jpg",
+   "src": "videos/t2-he.mp4",
+   "poster": "videos/t2-he-poster.jpg",
    "script": "courses/apollo/chapters/02-orbital-elements/videos/t2.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t2-he.mp4",
+     "poster": "videos/t2-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -186,10 +207,17 @@
    "title": "סיכום נושא 3: מישור המסלול",
    "minutes": 3,
    "outline": "הדף והשולחן: אינקלינציה, מסלול פרוגרדי ורטרוגרדי, ולמה צריך זווית שנייה שנמדדת מכיוון קבוע בשמיים.",
-   "src": "videos/t3-en.mp4",
-   "poster": "videos/t3-en-poster.jpg",
+   "src": "videos/t3-he.mp4",
+   "poster": "videos/t3-he-poster.jpg",
    "script": "courses/apollo/chapters/02-orbital-elements/videos/t3.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t3-he.mp4",
+     "poster": "videos/t3-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -203,10 +231,17 @@
    "title": "סיכום נושא 4: ששת האלמנטים",
    "minutes": 3,
    "outline": "ω מסובבת את האליפסה, האנומליה מציבה את הלוויין, והשישה יחד בונים מסלול שלם. אותו מידע בדיוק כמו מיקום ומהירות.",
-   "src": "videos/t4-en.mp4",
-   "poster": "videos/t4-en-poster.jpg",
+   "src": "videos/t4-he.mp4",
+   "poster": "videos/t4-he-poster.jpg",
    "script": "courses/apollo/chapters/02-orbital-elements/videos/t4.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t4-he.mp4",
+     "poster": "videos/t4-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -218,12 +253,19 @@
   },
   "t5": {
    "title": "סיכום נושא 5: TLE ופרופגטורים",
-   "minutes": 3,
+   "minutes": 4,
    "outline": "קוראים TLE שדה אחרי שדה, מחלצים את גודל המסלול מהתנועה הממוצעת, ורואים איך תחזית מתיישנת.",
-   "src": "videos/t5-en.mp4",
-   "poster": "videos/t5-en-poster.jpg",
+   "src": "videos/t5-he.mp4",
+   "poster": "videos/t5-he-poster.jpg",
    "script": "courses/apollo/chapters/02-orbital-elements/videos/t5.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t5-he.mp4",
+     "poster": "videos/t5-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -237,10 +279,17 @@
    "title": "סיכום הפרק: מהמספרים אל המסלול",
    "minutes": 3,
    "outline": "בונים מסלול אחד משישה מספרים, צעד אחרי צעד: צורה, מישור, כיוון, מיקום. ואז השאלה שפותחת את פרק 3: מה רואים מהקרקע?",
-   "src": "videos/summary-en.mp4",
-   "poster": "videos/summary-en-poster.jpg",
+   "src": "videos/summary-he.mp4",
+   "poster": "videos/summary-he-poster.jpg",
    "script": "courses/apollo/chapters/02-orbital-elements/videos/summary.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/summary-he.mp4",
+     "poster": "videos/summary-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
