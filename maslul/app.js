@@ -184,7 +184,7 @@
   var PEEK = null;
   function minText(m) { m = Math.max(1, Math.round(m)); return m === 1 ? 'דקה' : m + ' דקות'; }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
-  var LOGOS = '<span class="logos"><img src="../assets/img/campus-icon-192.png" alt=""></span>';
+  var LOGO = document.getElementById('lgWord').innerHTML, MARK = document.getElementById('lgMark').innerHTML;   /* the logo is drawn once, in engine/logo-word.svg and engine/logo-mark.svg */
   var LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
   /* ---------- who: the account note of the campus (campus-auth.js), never a permission ---------- */
@@ -759,8 +759,8 @@
     g.forEach(function (x) { x[1].forEach(function (r) { var k = navScore(here, r[0], r[3]); if (k > top) { top = k; best = r; } }); });
     var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : null;
     return '<nav class="side only-d" id="sideNav" aria-label="ניווט ראשי">' +
-      (SP.sys ? '<a class="brand" href="#/sys">' + LOGOS + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>'
-        : '<a class="brand" href="#/">' + LOGOS + '<b>קמפוס חלל</b><small>הקורסים הדיגיטליים</small></a>') +
+      (SP.sys ? '<a class="brand" href="#/sys">' + MARK + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>'
+        : '<a class="brand" href="#/">' + LOGO + MARK + '<small>הקורסים הדיגיטליים</small></a>') +
       g.map(function (x) {
         return '<div class="nav-g" role="group" aria-label="' + esc(x[0]) + '"><span class="nav-t">' + esc(x[0]) + '</span>' + x[1].map(function (r) {
           return '<a class="nav-i' + (r === best ? ' on" aria-current="page' : '') + '" href="' + r[0] + '"' + (r[3] ? ' data-m="' + r[3] + '"' : '') + ' title="' + esc(r[2]) + '">' + ic(r[1]) + '<span>' + esc(r[2]) + '</span>' + (r[4] || '') + '</a>';
@@ -877,7 +877,7 @@
     }).join('') + '</nav>' + (SP.sys ? '' : rikiFab());      /* the campus: Riki's circle at the corner, locked for now (the system has its own Riki screen) */
   }
   function cbar(on, s, pr) {                     /* the top of a screen of the campus: on a wide screen the side bar holds the navigation */
-    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/">' + LOGOS + '<b>קמפוס חלל</b></a>' +
+    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/">' + LOGO + '</a>' +
       '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
   }
   /* the daily practice, where it waits: the first thing on the home screen (the hook of the streak) */
@@ -1039,7 +1039,7 @@
       '</aside>';
     APP.innerHTML = '<div class="app">' + nav + '<main class="main" id="main">' +
       '<div class="topline only-d"><div class="grow"><h1>' + esc(hello()) + '</h1><p>' + esc(n.L ? 'להיום: נושא אחד, בערך ' + minText(n.left) + (pr.k === 'due' ? (SP.sys ? ', והתרגול של הקורס.' : ', וחזרה קצרה.') : '.') : 'כל הנושאים שעלו מאחורייך.') + '</p></div>' + streakPill(s) + avatar() + '</div>' +
-      '<div class="mtop only-m"><a href="' + SP.home + '" class="mtop-b" aria-label="' + (SP.sys ? 'לבית המערכת' : 'לקמפוס') + '">' + LOGOS + '<b>' + (SP.sys ? 'אפולו' : esc(C.name)) + '</b></a><span class="grow"></span>' + streakPill(s, true) + avatar() + '</div>' +
+      '<div class="mtop only-m"><a href="' + SP.home + '" class="mtop-b" aria-label="' + (SP.sys ? 'לבית המערכת' : 'לקמפוס') + '">' + MARK + '<b>' + (SP.sys ? 'אפולו' : esc(C.name)) + '</b></a><span class="grow"></span>' + streakPill(s, true) + avatar() + '</div>' +
       '<div class="cols"><div class="col-main">' +
       '<div class="only-d">' + hero(s, 'course') + '</div>' +
       '<div class="only-m">' + hook(s, pr, 'top') + '</div>' +
@@ -1357,7 +1357,7 @@
   function mdSession(A, T, info, jump) {
     var ms = navigator.mediaSession, last = -2, art;
     if (!ms || typeof window.MediaMetadata !== 'function') return { topic: function () {}, place: function () {}, off: function () {} };
-    art = [192, 512].map(function (n) { return { src: new URL('../assets/img/campus-icon-' + n + '.png', location.href).href, sizes: n + 'x' + n, type: 'image/png' }; });
+    art = [192, 512].map(function (n) { return { src: new URL('../assets/img/campus-logo-' + n + '.png', location.href).href, sizes: n + 'x' + n, type: 'image/png' }; });
     function set(a, f) { try { ms.setActionHandler(a, f); } catch (e) { /* this browser has no such button */ } }
     function topic(k) {                          /* the title follows the topic playing now */
       if (k === last) return;
@@ -2432,7 +2432,7 @@
       (k ? '<small class="k">' + esc(k) + '</small>' : '') + '<b>' + esc(t) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>';
   }
   function sbar(on, s, pr) {                     /* the same for a screen of the in-person system */
-    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + LOGOS + '<b>אפולו</b></a>' +
+    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + MARK + '<b>אפולו</b></a>' +
       '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
   }
   /* the schedule: now (and what follows it today), else the next session */

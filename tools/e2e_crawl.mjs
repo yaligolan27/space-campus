@@ -3,7 +3,7 @@
    for every kind of account, on a computer and on a phone. A guard against "the site jumps between screens" (the user,
    2026-12-15): one app, one navigation, no dead ends, no screen that leaves the app for a page of the previous version.
 
-     node tools/e2e_crawl.mjs [--shots DIR] [--quick]        (run tools/build_web.sh first; reads dist/)
+     node tools/e2e_crawl.mjs [--shots DIR] [--quick] [--roles learner,admin]        (run tools/build_web.sh first; reads dist/)
 
    The script serves dist/ itself (no door, no database). Nobody signs in: each account kind is the small note
    campus/auth.js keeps (localStorage "campus-acct"), and the sign-in library is kept from loading. From each start it
@@ -29,6 +29,7 @@ const here = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const SHOTS = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
 const QUICK = args.includes('--quick');
+const ONLY = args.includes('--roles') ? args[args.indexOf('--roles') + 1].split(',') : null;   /* some of the accounts, to run parts side by side */
 const ROOT = resolve(here, 'dist'), TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
@@ -70,6 +71,7 @@ function check(name, ok, detail) { if (ok) pass++; else { fails.push(name + (det
 const browser = await chromium.launch();
 const navLists = {};                     // role@width@space -> the navigation's list of addresses, as first seen
 for (const [role, note] of Object.entries(ROLES)) for (const width of WIDTHS) {
+  if (ONLY && !ONLY.includes(role)) continue;
   const phone = width <= 760, who = role + '@' + width;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
   await ctx.addInitScript(([n, key]) => {

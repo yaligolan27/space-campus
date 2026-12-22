@@ -59,8 +59,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
 .card-h h2,.card-h h3{font-size:17px;font-weight:700}
 .card-h small{font-size:13.5px;color:var(--mut);font-weight:500}
-.logos{display:flex;align-items:center;gap:8px}
-.logos img{width:34px;height:34px;object-fit:contain}
 .streak{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:99px;background:var(--suns);color:var(--suni);font-weight:700;font-size:15px;white-space:nowrap}
 .streak .ic{color:var(--sund);width:20px;height:20px}
 :root:not([data-theme="light"]) .streak .ic{color:var(--sun)}
@@ -124,9 +122,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 /* the side bar: the same on every screen of a wide screen, in its place (it never moves to a row on top) */
 .side{width:244px;background:var(--sf);border-inline-end:1px solid var(--line);padding:18px 14px 14px;display:flex;flex-direction:column;gap:2px;position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:25;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #app:has(#sideNav){padding-inline-start:244px}
-.brand{display:flex;flex-direction:column;gap:10px;padding:4px 8px 12px}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:4px 8px 12px}
 .brand b{font-size:24px;font-weight:800;line-height:1.1}
 .brand small{font-size:13px;color:var(--mut);font-weight:500}
+.brand .logo-mark{width:44px;height:44px}
+.brand .logo-word+.logo-mark{display:none}   /* the narrow bar shows the sign alone */
 .nav-g{display:flex;flex-direction:column;gap:2px;padding-top:6px}
 .nav-t{font-size:13px;font-weight:700;color:var(--mut);padding:6px 12px 4px}
 .nav-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15.5px;color:var(--ink2);background:none;border:0;width:100%;text-align:start}
@@ -384,7 +384,7 @@ body.in-player .uisw{bottom:96px}
   .main{padding:0 16px 24px}
   .mtop{display:flex;align-items:center;gap:10px;height:60px}
   .mtop b{font-size:21px;font-weight:800}
-  .mtop .logos img{width:28px;height:28px}
+  .mtop .logo-mark{width:30px;height:30px}
   .streak{height:38px;padding:0 12px;font-size:14.5px}
   .av{width:38px;height:38px}
   .topics{grid-template-columns:1fr}
@@ -397,7 +397,8 @@ body.in-player .uisw{bottom:96px}
   .cbar{min-height:60px;padding:8px 16px;gap:10px;max-width:none}
   .cbrand b{font-size:19px;white-space:nowrap}
   .streak-w{display:none}
-  .cbrand .logos img{width:28px;height:28px}
+  .cbrand .logo-mark{width:30px;height:30px}
+  .cbrand .logo-word{height:36px}
   .wrap{padding:6px 16px 24px;gap:14px}
   .hello h1{font-size:23px}
   .hello p{font-size:15px}
@@ -436,7 +437,9 @@ body.in-player .uisw{bottom:96px}
   .side .nav-i{justify-content:center;padding:0}
   .side .nav-i .badge{position:absolute;margin:0;transform:translate(-14px,-14px)}
   .side .nav-i{position:relative}
-  .side .logos{flex-direction:column}
+  .side .brand{align-items:center;padding-inline:0}
+  .side .brand .logo-word{display:none}
+  .side .brand .logo-word+.logo-mark{display:block}
   .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .col-side{max-width:none}
 }

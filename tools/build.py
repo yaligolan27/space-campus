@@ -74,8 +74,8 @@ PHONE_HEAD = (
     '<meta name="theme-color" content="#060a19">\n'
     '<meta name="format-detection" content="telephone=no">\n'
     '<meta name="apple-mobile-web-app-title" content="{{APP_NAME}}">\n'
-    '<link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}assets/img/campus-icon-192.png">\n'
-    '<link rel="apple-touch-icon" href="{{ROOT}}assets/img/campus-icon-180.png">'
+    '<link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}assets/img/campus-logo-192.png">\n'
+    '<link rel="apple-touch-icon" href="{{ROOT}}assets/img/campus-logo-180.png">'
 )
 
 
@@ -155,7 +155,7 @@ SKIP_CSS = (".skip-link{position:fixed;inset-block-start:8px;inset-inline-start:
 
 
 def fill(page: str, parts: dict) -> str:
-    parts = dict(ICONS, APP_NAME="אפולו", **parts)
+    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), **parts)
     if "NAV" in parts:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
@@ -603,6 +603,8 @@ def build_landing(cdatas: dict):
     page = read(CAMPUS / "landing.html")
     parts = {
         "ROOT": "../",
+        "LOGO_WORD": read(ENGINE / "logo-word.svg").strip(),
+        "LOGO_MARK": read(ENGINE / "logo-mark.svg").strip(),
         "CSS": read(ENGINE / "maslul-tokens.css") + "\n" + read(CAMPUS / "landing.css"),
         "JS": read(CAMPUS / "landing.js"),
         "TOPICS": str(sum(len(c.get("topics", [])) for c in chs)),
