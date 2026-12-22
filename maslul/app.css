@@ -34,9 +34,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 :root[data-sky] body:has(#sideNav)::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
 :root[data-sky] body:has(#sideNav)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
 :root[data-sky][data-theme="light"] body:has(#sideNav)::before,:root[data-theme="light"] .sky-s:not([data-m="dark"]),.sky-s[data-m="light"]{background-blend-mode:multiply}
-:root[data-sky] :is(.hello,.topline,.sec-h,.me-foot,.wh-hint,.back,.mtop-b){text-shadow:var(--edge)}
+:root[data-sky] :is(.hello,.topline,.sec-h,.me-foot,.wh-hint,.back,.mtop-b,.cbrand,.rk-foot){text-shadow:var(--edge)}
 :root[data-sky] :is(.hello,.topline,.sec-h) :is(.av,.streak,.btn,.chip,.iconbtn){text-shadow:none}
 :root[data-sky] :is(.cc.ghost,.side-link){background:var(--sf)}
+:root[data-sky] .px .tp.exam:not(.now,.done){background:var(--sf);opacity:1}
 :root[data-sky] body:has(#sideNav) .empty{background:var(--sf);border-radius:20px;padding-inline:20px;text-shadow:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ic{width:22px;height:22px;flex:none;display:block}
@@ -1483,7 +1484,7 @@ a.md-row:hover{border-color:var(--pri)}
 }
 
 /* the wheel of the chapters (course(), wheel() in app.js): the chapters turn inside the box, the window in the middle */
-.wheel{margin-top:10px;--whh:clamp(330px,calc(100svh - 360px),540px);--whi:84px}
+.wheel{container:wheel/inline-size;margin-top:10px;--whh:clamp(330px,calc(100svh - 360px),540px);--whi:84px}
 @media (min-width:761px){.wheel{--whh:540px;margin-top:22px}}
 .wh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pri);color:var(--on-pri);border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 var(--prid);min-height:46px}
 .wh-head b{font-size:15.5px;font-weight:700}
@@ -1527,7 +1528,7 @@ a.md-row:hover{border-color:var(--pri)}
 /* on the computer: the wheel beside the card of the chapter in the window (its topics, the way in) */
 .wh-grid{display:block}
 @media (min-width:761px){
-  .wh-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;margin-top:12px;align-items:stretch}
+  .wh-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(min(290px,54%),1fr);gap:18px;margin-top:12px;align-items:stretch}
   .wh-grid .wh-box{margin-top:0}
   .wh-det{background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:26px;padding:24px 26px;height:var(--whh);overflow:auto}
   .wh-d{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -1549,6 +1550,8 @@ a.md-row:hover{border-color:var(--pri)}
   .wh-ls small{color:var(--mut);font-size:13px;font-weight:500}
   .wh-d .btn{margin-top:auto}
 }
+/* beside the side column a small computer has no room for both: the card goes under the wheel */
+@container wheel (max-width:600px){.wh-grid{grid-template-columns:minmax(0,1fr)}.wh-det{height:auto}}
 
 /* ---- a chapter, stage by stage: the axis of its stages on top, one topic read top to bottom ---- */
 .chap-top{flex-wrap:wrap;row-gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
