@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 283.77,
+ "duration": 233.885,
  "rows": [
   {
    "id": "S0",
@@ -14,480 +14,480 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 9.13,
+   "d": 6.818,
    "cap": "הנושא החמישי, בקיצור: מאיפה השמש מאירה? על המסלול, על הפאנלים ועל המטרה.",
    "say": "Topic five, in short: where does the Sun shine from? On the orbit, on the panels, and on the target.",
    "voice": [
-    0.15,
-    8.58
+    0.12,
+    6.208
    ],
    "cues": [
-    5.118,
-    6.36,
-    8.016
+    3.933,
+    4.708,
+    5.745
    ]
   },
   {
    "id": "a1",
-   "t": 10.13,
-   "d": 10.072,
+   "t": 7.818,
+   "d": 7.87,
    "cap": "חוזרים לפקודה. לפני הצילום, שלוש שאלות: האם הלוויין באור? האם הפאנלים מקבלים שמש? והאם המטרה מוארת?",
    "say": "Back to the command. Before the shot, three questions: is the satellite in sunlight? Do the panels get Sun? Is the target lit?",
    "voice": [
-    0.15,
-    9.522
+    0.052,
+    7.552
    ],
    "cues": [
-    1.392,
-    5.532,
-    6.774,
-    9.258
+    0.477,
+    4.365,
+    5.477,
+    7.327
    ]
   },
   {
    "id": "a2",
-   "t": 20.202,
-   "d": 15.04,
+   "t": 15.688,
+   "d": 12.774,
    "cap": "לכל אחת זווית משלה. בטא: בין השמש למישור המסלול. אלפא: בין השמש לניצב לפאנלים, ציר X של הגוף. גמא: בין השמש לאנך במטרה.",
    "say": "Each has its own angle. Beta: between the Sun and the orbit plane. Alpha: between the Sun and the panels' normal, the body's X axis. Gamma: between the Sun and the vertical at the target.",
    "voice": [
-    0.15,
-    14.49
+    0.044,
+    12.457
    ],
    "cues": [
-    2.22,
-    5.532,
-    10.5
+    1.607,
+    4.607,
+    9.295
    ]
   },
   {
    "id": "a3",
-   "t": 35.242,
-   "d": 7.16,
+   "t": 28.462,
+   "d": 5.72,
    "cap": "רק אלפא תלויה בהכוון. בטא שייכת למסלול, וגמא לקרקע.",
    "say": "Only alpha depends on attitude. Beta belongs to the orbit, and gamma to the ground.",
    "voice": [
-    0.15,
-    6.61
+    0.046,
+    4.87
    ],
    "cues": [
-    0.564,
-    2.22,
-    4.704
+    0.408,
+    2.17,
+    3.92
    ]
   },
   {
    "id": "T1",
-   "t": 42.402,
+   "t": 34.182,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 43.002,
-   "d": 10.486,
+   "t": 34.782,
+   "d": 8.045,
    "cap": "בטא נקבעת מהשמש וממישור המסלול, ושניהם נעים לאט. הלוויין יכול להסתובב איך שירצה, ובטא לא תזוז.",
    "say": "Beta is set by the Sun and the orbit plane, and both move slowly. The satellite can turn however it likes; beta won't move.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    7.595
    ],
    "cues": [
-    2.22,
-    3.876,
-    9.258
+    1.12,
+    2.183,
+    7.033
    ]
   },
   {
    "id": "b2",
-   "t": 53.488,
-   "d": 12.556,
+   "t": 42.827,
+   "d": 9.473,
    "cap": "בתחנת החלל היא מתנדנדת במחזור של כ-60 יום, עד 75 מעלות לכל צד. מעל 69.7 מעלות אין ליקוי בכלל.",
    "say": "For the space station it swings in a cycle of about sixty days, up to seventy-five degrees each way. Above sixty-nine point seven, there is no eclipse at all.",
    "voice": [
-    0.15,
-    12.006
+    0.12,
+    9.158
    ],
    "cues": [
-    1.392,
-    6.36,
-    10.914
+    0.807,
+    4.057,
+    8.37
    ]
   },
   {
    "id": "b3",
-   "t": 66.044,
-   "d": 9.658,
+   "t": 52.3,
+   "d": 8.658,
    "cap": "בהליוסינכרוני של 10:30 בטא כמעט קבועה, בין 17 ל-27 מעלות, וכ-34 דקות מכל 100 עוברות בצל.",
    "say": "In the ten-thirty sun-synchronous orbit beta barely moves, seventeen to twenty-seven degrees, and about thirty-four minutes of every hundred are in shadow.",
    "voice": [
-    0.15,
-    9.108
+    0.047,
+    8.347
    ],
    "cues": [
-    1.392,
-    3.462,
-    5.946
+    0.772,
+    3.397,
+    5.922
    ]
   },
   {
    "id": "b4",
-   "t": 75.702,
-   "d": 11.3,
+   "t": 60.958,
+   "d": 9.326,
    "cap": "במסלול דמדומים היא גבוהה, 58 עד 87 מעלות. רק סביב 21 ביוני יש ליקוי, עד 19 דקות בהקפה.",
    "say": "In a dawn-dusk orbit it stays high, fifty-eight to eighty-seven degrees. Only around June twenty-first is there an eclipse, up to nineteen minutes a lap.",
    "voice": [
-    0.15,
-    10.75
+    0.052,
+    8.476
    ],
    "cues": [
-    0.978,
-    5.532,
-    8.844
+    0.302,
+    5.014,
+    7.276
    ]
   },
   {
    "id": "T2",
-   "t": 87.002,
+   "t": 70.284,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 87.602,
-   "d": 9.658,
+   "t": 70.884,
+   "d": 7.866,
    "cap": "פאנל נוטה רואה אלומה צרה יותר. ההספק שווה להספק המרבי, כשהשמש פוגעת חזיתית, כפול קוסינוס אלפא.",
    "say": "A tilted panel sees a narrower beam. Power, P, is the maximum power, with the Sun head-on, times the cosine of alpha.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    7.558
    ],
    "cues": [
-    2.22,
-    4.704,
-    8.016
+    1.333,
+    3.783,
+    6.532
    ]
   },
   {
    "id": "c2",
-   "t": 97.26,
-   "d": 8.83,
+   "t": 78.75,
+   "d": 9.604,
    "cap": "לכן ב-45 מעלות הפאנל נותן 71%, ולא חצי. ב-30 מעלות 87%, ב-60 חצי, וב-90 כלום.",
    "say": "So at forty-five degrees a panel gives seventy-one percent, not half. At thirty, eighty-seven; at sixty, half; at ninety, nothing.",
    "voice": [
-    0.15,
-    8.28
+    0.054,
+    9.154
    ],
    "cues": [
-    0.978,
-    3.876,
-    5.118,
-    7.602
+    0.404,
+    3.416,
+    4.592,
+    7.942
    ]
   },
   {
    "id": "c3",
-   "t": 106.09,
-   "d": 10.9,
+   "t": 88.354,
+   "d": 9.517,
    "cap": "לוויין שמביט תמיד לנדיר מסתובב פעם בהקפה, ולכן אלפא משתנה כל הזמן. פאנל שפונה קדימה עובד רק מהזריחה עד הצהריים: 22% בממוצע.",
    "say": "A nadir-pointing satellite turns once a lap, so alpha keeps changing. A panel facing forward works only from sunrise to noon: twenty-two percent on average.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    9.208
    ],
    "cues": [
-    0.564,
-    4.29,
-    5.946,
-    8.844
+    0.283,
+    3.545,
+    5.22,
+    7.795
    ]
   },
   {
    "id": "c4",
-   "t": 116.99,
-   "d": 13.384,
+   "t": 97.871,
+   "d": 9.982,
    "cap": "במסלול דמדומים, סבסוב של 270 מעלות מפנה את הפאנלים הצידה, ישר לשמש: 100% כל ההקפה, והמצלמה עדיין על הנדיר.",
    "say": "In a dawn-dusk orbit, a yaw of two hundred seventy degrees turns the panels sideways, straight at the Sun: a hundred percent all lap, with the camera still on the nadir.",
    "voice": [
-    0.15,
-    12.834
+    0.053,
+    9.666
    ],
    "cues": [
-    2.22,
-    7.602,
-    8.43,
-    10.914
+    1.466,
+    5.64,
+    6.403,
+    8.353
    ]
   },
   {
    "id": "c5",
-   "t": 130.374,
-   "d": 5.504,
+   "t": 107.853,
+   "d": 4.833,
    "cap": "ובכל הסיבובים האלה בטא לא השתנתה. רק אלפא.",
    "say": "And through all those turns, beta never changed. Only alpha did.",
    "voice": [
-    0.15,
-    4.954
+    0.046,
+    3.983
    ],
    "cues": [
-    2.22,
-    3.876
+    1.559,
+    3.358
    ]
   },
   {
    "id": "T3",
-   "t": 135.878,
+   "t": 112.686,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 136.478,
-   "d": 14.212,
+   "t": 113.286,
+   "d": 11.822,
    "cap": "גמא נקבעת על הקרקע: לפי השעה, העונה וקו הרוחב. ב-21 ביוני ב-10:30 בתל אביב היא 21.6 מעלות: בניין של 10 מטרים מטיל צל של 4 מטרים.",
    "say": "Gamma is set on the ground, by hour, season and latitude. On June twenty-first at ten thirty in Tel Aviv it is twenty-one point six degrees: a ten-meter building casts a four-meter shadow.",
    "voice": [
-    0.15,
-    13.662
+    0.12,
+    11.508
    ],
    "cues": [
-    2.22,
-    5.118,
-    9.258,
-    11.742
+    0.995,
+    4.395,
+    7.107,
+    9.632
    ]
   },
   {
    "id": "d2",
-   "t": 150.69,
-   "d": 12.97,
+   "t": 125.108,
+   "d": 10.261,
    "cap": "בצהריים היא יורדת ל-8.6 מעלות, אבל לא לאפס. בצהריים, גמא שווה לקו הרוחב פחות נטיית השמש: קו הרוחב שהשמש עומדת בדיוק מעליו.",
    "say": "At noon it drops to eight point six degrees, but never to zero. At noon, gamma is the latitude minus the Sun's declination: the latitude the Sun stands straight above.",
    "voice": [
-    0.15,
-    12.42
+    0.048,
+    9.811
    ],
    "cues": [
-    2.22,
-    4.29,
-    7.602,
-    9.258
+    0.998,
+    2.798,
+    5.198,
+    6.698
    ]
   },
   {
    "id": "d3",
-   "t": 163.66,
-   "d": 14.212,
+   "t": 135.369,
+   "d": 12.77,
    "cap": "תל אביב בקו רוחב 32, צפונית ל-23.44, ולכן השמש לעולם לא בדיוק מעליה. בדצמבר גמא בצהריים 55.5 מעלות: צל של 14.6 מטרים.",
    "say": "Tel Aviv is at thirty-two degrees, north of twenty-three point four four, so the Sun is never straight overhead. In December, noon gamma is fifty-five point five: a fourteen point six meter shadow.",
    "voice": [
-    0.15,
-    13.662
+    0.12,
+    12.458
    ],
    "cues": [
-    1.806,
-    6.774,
-    8.43,
-    11.742
+    0.97,
+    5.245,
+    7.045,
+    10.508
    ]
   },
   {
    "id": "d4",
-   "t": 177.872,
-   "d": 10.886,
+   "t": 148.139,
+   "d": 9.162,
    "cap": "בספר הקורס כתוב שבצהריים גמא היא אפס. זה נכון רק בין קווי הרוחב 23.44 צפון ודרום. בתל אביב, אף פעם.",
    "say": "The course book says gamma is zero at noon. That holds only between twenty-three point four four north and south. In Tel Aviv, never.",
    "voice": [
-    0.15,
-    10.336
+    0.05,
+    8.312
    ],
    "cues": [
-    0.978,
-    4.704,
-    9.672
+    0.537,
+    3.325,
+    7.95
    ]
   },
   {
    "id": "T4",
-   "t": 188.758,
+   "t": 157.301,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 189.358,
-   "d": 10.486,
+   "t": 157.901,
+   "d": 8.379,
    "cap": "עכשיו הכול נפגש: המצלמה רוצה את המטרה, הפאנלים את השמש, ובמסלול נמוך הגרר מעניש כל משטח שפונה קדימה.",
    "say": "Now it all meets: the camera wants the target, the panels want the Sun, and in low orbit, drag punishes every surface facing forward.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    8.07
    ],
    "cues": [
-    2.22,
-    4.29,
-    7.602
+    1.42,
+    2.995,
+    5.67
    ]
   },
   {
    "id": "e2",
-   "t": 199.844,
-   "d": 10.9,
+   "t": 166.28,
+   "d": 8.55,
    "cap": "בבטא של 20 מעלות, בהכוון צילום המצלמה על הנדיר, אבל החשמל 21% בלבד, והגרר מרבי.",
    "say": "At a beta of twenty degrees, in imaging attitude the camera is on the nadir, but power is only twenty-one percent, and drag is maximal.",
    "voice": [
-    0.15,
-    10.35
+    0.054,
+    8.241
    ],
    "cues": [
-    3.048,
-    8.016,
-    9.258
+    2.054,
+    5.628,
+    7.079
    ]
   },
   {
    "id": "e3",
-   "t": 210.744,
-   "d": 8.002,
+   "t": 174.831,
+   "d": 7.49,
    "cap": "במקסימום שמש החשמל קופץ ל-63%, יותר מפי שלושה, אבל המצלמה מביטה הצידה.",
    "say": "In maximum-Sun attitude power jumps to sixty-three percent, over three times as much, but the camera looks sideways.",
    "voice": [
-    0.15,
-    7.452
+    0.053,
+    7.04
    ],
    "cues": [
-    0.564,
-    2.634,
-    7.188
+    0.252,
+    2.29,
+    6.34
    ]
   },
   {
    "id": "e4",
-   "t": 218.746,
-   "d": 10.072,
+   "t": 182.321,
+   "d": 7.649,
    "cap": "במינימום גרר הפאנלים מקבילים לתנועה והמצלמה חוזרת לנדיר, אבל החשמל יורד ל-22%.",
    "say": "In minimum-drag attitude the panels lie along the motion and the camera is back on the nadir, but power drops to twenty-two percent.",
    "voice": [
-    0.15,
-    9.522
+    0.12,
+    7.332
    ],
    "cues": [
-    0.564,
-    6.774,
-    8.844
+    0.32,
+    4.695,
+    6.408
    ]
   },
   {
    "id": "e5",
-   "t": 228.818,
-   "d": 9.244,
+   "t": 189.97,
+   "d": 7.136,
    "cap": "ובשיוט החשמל כמו במקסימום שמש, והגרר קטן בכשליש, כי בצל הפאנלים מסתובבים לקצה.",
    "say": "And in cruise, power matches maximum Sun while drag falls by about a third, because in shadow the panels turn edge-on.",
    "voice": [
-    0.15,
-    8.694
+    0.046,
+    6.821
    ],
    "cues": [
-    0.978,
-    5.532,
-    8.43
+    0.371,
+    3.946,
+    6.383
    ]
   },
   {
    "id": "e6",
-   "t": 238.062,
-   "d": 9.644,
+   "t": 197.105,
+   "d": 6.948,
    "cap": "כל מצב משפר דבר אחד ומקריב אחר. ואפילו את אלפא לבדה אי אפשר לחשב בלי שעון, מערכת צירים והכוון.",
    "say": "Each mode gains one thing and gives up another. And even alpha alone needs a clock, a frame and an attitude.",
    "voice": [
-    0.15,
-    9.094
+    0.048,
+    6.098
    ],
    "cues": [
-    0.978,
-    6.36,
-    7.188,
-    8.43
+    0.586,
+    4.036,
+    4.836,
+    5.573
    ]
   },
   {
    "id": "T5",
-   "t": 247.706,
+   "t": 204.053,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 248.306,
-   "d": 8.416,
+   "t": 204.653,
+   "d": 6.459,
    "cap": "שלושה דברים לקחת. אחד: בטא קובעת את הליקוי, אלפא את החשמל, וגמא את האור במטרה.",
    "say": "Three things to take. One: beta sets the eclipse, alpha the power, and gamma the light on the target.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    6.145
    ],
    "cues": [
-    1.806,
+    1.52,
     2.22,
-    3.876,
-    5.532
+    3.695,
+    4.87
    ]
   },
   {
    "id": "f2",
-   "t": 256.722,
-   "d": 7.588,
+   "t": 211.112,
+   "d": 6.773,
    "cap": "שניים: בטא תלויה רק במסלול ובתאריך. אלפא תלויה בהכוון, וההספק יחסי לקוסינוס שלה.",
    "say": "Two: beta depends only on orbit and date. Alpha depends on attitude, and power follows its cosine.",
    "voice": [
-    0.15,
-    7.038
+    0.049,
+    6.398
    ],
    "cues": [
-    0.15,
-    3.462,
-    6.774
+    0.049,
+    3.099,
+    5.849
    ]
   },
   {
    "id": "f3",
-   "t": 264.31,
-   "d": 9.23,
+   "t": 217.885,
+   "d": 8.273,
    "cap": "שלושה: גמא הכי קטנה בצהריים, ובתל אביב אף פעם לא אפס. ומצבי ההכוון הם פשרה בין המצלמה, החשמל והגרר.",
    "say": "Three: gamma is smallest at noon, and never zero in Tel Aviv. And attitude modes trade camera, power and drag.",
    "voice": [
-    0.15,
-    8.68
+    -0.012,
+    7.563
    ],
    "cues": [
-    0.15,
-    2.22,
-    5.946
+    -0.012,
+    1.926,
+    5.063
    ]
   },
   {
    "id": "f4",
-   "t": 273.54,
-   "d": 9.43,
+   "t": 226.158,
+   "d": 6.927,
    "cap": "בסיכום הפרק נחזור לפקודה ונבנה אותה מההתחלה: מתי, איפה, ולאן להביט.",
    "say": "In the chapter summary we return to the command and build it from scratch: when, where, and where to look.",
    "voice": [
-    0.15,
-    8.88
+    0.053,
+    5.877
    ],
    "cues": [
-    1.392,
-    5.946,
-    6.36,
-    8.016
+    0.703,
+    3.902,
+    4.502,
+    5.54
    ]
   },
   {
    "id": "END",
-   "t": 282.97,
+   "t": 233.085,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

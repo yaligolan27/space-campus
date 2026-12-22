@@ -44,6 +44,13 @@ always Hebrew.
 | `ch05_t5` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t5.script.md` | `ch05_t5_script.py` | `ch05_t5.js` + `ch05_t5.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
 | `ch05_t6` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t6.script.md` | `ch05_t6_script.py` | `ch05_t6.js` + `ch05_t6.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
 | `ch05_summary` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary.script.md` | `ch05_summary_script.py` | `ch05_summary.js` + `ch05_summary.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `ch06_opening` | `courses/apollo/chapters/06-time-frames-attitude/videos/opening.script.md` | `ch06_opening_script.py` | `ch06_opening.js` + `ch06_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
+| `ch06_t1` | `courses/apollo/chapters/06-time-frames-attitude/videos/t1.script.md` | `ch06_t1_script.py` | `ch06_t1.js` + `ch06_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
+| `ch06_t2` | `courses/apollo/chapters/06-time-frames-attitude/videos/t2.script.md` | `ch06_t2_script.py` | `ch06_t2.js` + `ch06_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
+| `ch06_t3` | `courses/apollo/chapters/06-time-frames-attitude/videos/t3.script.md` | `ch06_t3_script.py` | `ch06_t3.js` + `ch06_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
+| `ch06_t4` | `courses/apollo/chapters/06-time-frames-attitude/videos/t4.script.md` | `ch06_t4_script.py` | `ch06_t4.js` + `ch06_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
+| `ch06_t5` | `courses/apollo/chapters/06-time-frames-attitude/videos/t5.script.md` | `ch06_t5_script.py` | `ch06_t5.js` + `ch06_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
+| `ch06_summary` | `courses/apollo/chapters/06-time-frames-attitude/videos/summary.script.md` | `ch06_summary_script.py` | `ch06_summary.js` + `ch06_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch06_kit.js` |
 | `hn02_opening` | `courses/spaceeng/chapters/02-propulsion/videos/opening.script.md` (course הנדסת חלל, Hebrew only) | `hn02_opening_script.py` | `hn02_opening.js` + `hn02_opening.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t1` | `courses/spaceeng/chapters/02-propulsion/videos/t1.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t1_script.py` | `hn02_t1.js` + `hn02_t1.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t2` | `courses/spaceeng/chapters/02-propulsion/videos/t2.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t2_script.py` | `hn02_t2.js` + `hn02_t2.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
@@ -57,6 +64,34 @@ Chapters 2 to 5 (2026-12-09): the English version is recorded first, with a free
 narration will be recorded later (its `say` text, with niqqud on the words in `MARKED`, is ready). Each chapter has a
 storyboard, `courses/apollo/chapters/<chapter>/videos/plan.md`, and a drawing kit, `chNN_kit.js`. Every scene draws in both
 languages: English strings in the code go through `T()`, their Hebrew sits in a `DICT` block of the same file.
+
+## The look from chapter 6 on (2026-12-22)
+
+Better pictures and larger words, asked for by the user on 2026-12-22. Chapters 1 to 5 stay as they are.
+
+- `space3d.js` (`G3`): the Earth with real satellite pictures (day, night lights, clouds, air on the limb), the real star sky and
+  one PBR satellite model that turns, opens (`xray`) and spins its wheels. WebGL on the software renderer of Chromium
+  (`LAUNCH` in `video_cfg.js`), so every machine draws the same frames. Call `await G3.load()` in `VIDEO.prepare`.
+- `hq.js`: the words and surfaces on top of the pictures (`head`, `say`, `rise`, `big`, `glass`, `glowArrow`, `clockFace`, `scene`...).
+- `assets/`: the pictures and their credits; `vendor/`: three.js.
+- Rules: a picture fills the frame and the words sit on it; words 26 px or larger on the 1280 x 720 frame; the captions own
+  everything below y = 612; the words of one scene leave before the next ones come in; at most one new idea on screen at a time;
+  what moves is the thing being explained. Axis colours: X orange, Y green, Z blue. The satellite's camera looks along +Z.
+- Check stills in both languages (`snap.js en ...`, `snap.js he ...`) before a render; a 2-minute video renders in 6 to 10 minutes on 4 cores.
+
+
+### Rendering on GitHub (from 2026-12-22)
+
+Full renders run on GitHub, every video on its own machine: list the videos in `render-queue.json` and push the working branch.
+`.github/workflows/render-videos.yml` draws them without sound and keeps `<name>-<lang>` as an artifact for a week. Then, here:
+
+```
+gh api repos/<owner>/<repo>/actions/artifacts/<id>/zip > x.zip      # unpack into an empty folder
+tools/video/add_sound.sh <that folder> <takes>/en <out> en           # adds narration.wav, the picture is not encoded again
+python3 tools/video/publish_video.py <name> en <takes>/en            # after watching it
+```
+
+The narration itself is not in the repo. A short look at motion (`PART=20,24`) is still done here.
 
 ## Files
 
