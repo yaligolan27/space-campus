@@ -14,7 +14,8 @@ The recipe is a Python file (see courses/spaceeng/chapters/01-orbits/plan/recipe
   TOPICS       the topics of the new chapter, each {title, sub, intro, sections, recap, recall, next}
                a section is {title, sum?, parts}; a part is ("new", html) or ("src", key, anchor, {options})
                options: from / until (keep from / up to a marker), deep=False (drop the "העמקה" boxes), drop=[regex],
-               sub=[(old, new)], no_q=[question ids of the source to leave out]
+               sub=[(old, new)], move=[(regex, marker)] (a passage goes to just before the marker, after the subs),
+               no_q=[question ids of the source to leave out]
   SUBS         [(old, new)] exact replacements in the finished text (each must match exactly once), or
                ("re", pattern, new) for a sentence with markup inside (also exactly once; --subs prints what it replaced)
   DSUBS        [(old, new)] or ("re", pattern, new): replacements in every text of the data files (questions, ideas,
@@ -112,6 +113,14 @@ def take(src, anchor, opt):
         if h.count(old) != 1:
             sys.exit(f"{src.key}:{anchor}: 'sub' text found {h.count(old)} times: {old[:60]}")
         h = h.replace(old, new)
+    for pat, marker in opt.get("move", []):
+        found = list(re.finditer(pat, h, flags=re.S))
+        if len(found) != 1:
+            sys.exit(f"{src.key}:{anchor}: 'move' pattern found {len(found)} times: {pat[:60]}")
+        rest = h[:found[0].start()] + h[found[0].end():]
+        if rest.count(marker) != 1:
+            sys.exit(f"{src.key}:{anchor}: 'move' marker found {rest.count(marker)} times: {marker[:60]}")
+        h = rest.replace(marker, found[0].group(0) + marker)
     for q in opt.get("no_q", []):
         h, n = re.subn(r'<div class="check" data-q="%s"></div>\s*' % re.escape(q), "", h)
         if n != 1:
