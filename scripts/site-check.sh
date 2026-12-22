@@ -55,6 +55,9 @@ fast() {
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
 
+  step "הפיד הציבורי של פודקאסט הקורס (לספוטיפיי): כתובות, פרקים, XML תקין, הפניה לקובץ"
+  node tools/test_podcast_feed.mjs | tail -1
+
   step "שכבת העיצוב החדש (עמוד החשבון): כל כלל שלה חל רק על עמוד בעיצוב החדש, והעמודים הקודמים נשארים כמו שהם"
   python3 tools/maslul_recolor.py --check
 }
@@ -136,6 +139,10 @@ browser() {
   step "כל האתר כמו משתמש: כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
   node tools/e2e_crawl.mjs --quick --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
   tail -1 "$logs/crawl.log"
+
+  step "גרסה חדשה של האתר: לשונית פתוחה נטענת מחדש במעבר המסך הבא, אף פעם לא באמצע שיעור"
+  node tools/e2e_fresh.mjs > "$logs/fresh.log" 2>&1 || { cat "$logs/fresh.log"; exit 1; }
+  tail -1 "$logs/fresh.log"
 
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi
 

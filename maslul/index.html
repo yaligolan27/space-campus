@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl" data-sync-live>
 <head>
 <meta charset="utf-8">
+<meta name="campus-build" content="dev"><!-- the build's id, written by tools/build_web.sh; app.js reloads on the next screen change once the site has a newer one -->
 <!-- "המסלול": the site in its one design. The campus of the digital courses (#/) and the in-person Apollo system (#/sys),
      drawn from the course content and the progress records. The site's address (/) opens this page. ui.js (copied here by
      tools/build_web.sh) only clears what the old design switch left in a browser. -->
@@ -12,6 +13,12 @@
   try { t = localStorage.getItem('campus:theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   r.setAttribute('data-theme', t);
+  try {                                                                      /* the colours and the font picked in the settings (campus:look; app.js, "the look") */
+    var k = JSON.parse(localStorage.getItem('campus:look') || 'null') || {}, ok = /^[a-z]{2,12}$/;
+    if (ok.test(k.c) && k.c !== 'campus') r.setAttribute('data-look', k.c);
+    if (ok.test(k.f) && k.f !== 'rubik') r.setAttribute('data-font', k.f);
+  } catch (e) {}
+  if (/iPhone|iPod/.test(navigator.userAgent)) r.classList.add('iphone');   /* the tab bar of an iPhone looks and moves as the system's own (app.css, "the tab bar of an iPhone") */
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -25,6 +32,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/campus-icon-180.png">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="maslul-tokens.css">
+<link rel="stylesheet" href="looks.css"><!-- the colour sets a learner can pick, written by tools/build_looks.py -->
 <link rel="stylesheet" href="app.css">
 <!-- fx: the sounds and the visual effects of the whole site, one layer beside the screens (fx.js, fx.css) -->
 <link rel="stylesheet" href="fx.css">

@@ -364,7 +364,6 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .topbar{position:sticky;top:0;z-index:30;display:flex;gap:12px;align-items:center;padding:10px 20px;background:rgba(6,10,25,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--hair)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none}
 .brand img{height:34px;width:auto;display:block}
-.brand i{width:1px;height:24px;background:var(--hair-2)}
 .brand b{font-family:var(--f-display);font-size:28px;line-height:1;font-weight:700;white-space:nowrap}
 .brand:hover b{color:var(--star-hot)}
 .crumbs{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--muted);margin:0;font-weight:400}
@@ -597,7 +596,7 @@ body.toc-open .toc-tab{display:none}
 }
 @media (max-width:400px){
   .topbar{padding:8px 10px;gap:8px}
-  .brand{gap:7px}.brand img{height:28px}.brand i{height:20px}
+  .brand{gap:7px}.brand img{height:28px}
   .tb-group{padding:3px;gap:2px}.tb-btn{padding:6px 8px;font-size:12.5px}
   .tb-cmap .tb-x{display:none}
 }
@@ -806,7 +805,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   html{scroll-padding-top:calc(var(--top-h) + var(--sat) + 12px)}
   body{font-size:17px;line-height:1.75}
 
-  /* top bar: where you are. The crests lead to the campus, the title to the course.
+  /* top bar: where you are. The icon leads to the campus, the title to the course.
      It is a translucent material: clear while the page is at its top, frosted once something scrolls under it, with a
      hairline that appears at the same moment (.scrolled comes from feel.js). The material is a layer of its own (::before),
      not a filter on the bar itself: a filter there would make the bar the frame of reference of the tab bar, which lives
@@ -824,10 +823,9 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
      has scrolled under (.lt / .lt-in from feel.js) */
   .lt .tb-title,.lt .crumbs strong{opacity:0;transform:translateY(7px);transition:opacity .22s,transform .4s cubic-bezier(.32,.72,0,1)}
   .lt.lt-in .tb-title,.lt.lt-in .crumbs strong{opacity:1;transform:none}
-  .brand{gap:8px}.brand img{height:30px}.brand i{height:20px}.brand b,.brand-sub{display:none}
+  .brand{gap:8px}.brand img{height:30px}.brand b,.brand-sub{display:none}
   /* Riki's status line: one flowing sentence, not a narrow label beside it */
   .rk-status{display:block}.rk-status i{display:inline-block;margin-inline-end:8px}
-  .topbar .brand img+i,.topbar .brand i+img{display:block}
   .tb-title{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-family:var(--f-display);font-size:27px;line-height:1;font-weight:700;color:var(--text);text-decoration:none;padding-block:6px}
   .crumbs{display:block;flex:1;min-width:0;font-size:0}
@@ -1003,12 +1001,11 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 
 /* a small phone on its side: thin bars, and the top one scrolls away with the page */
 /* ---------- the narrowest phones (under 360px) ---------- */
-/* A top bar that also holds a pair of buttons (the course system: schedule | materials) has no room for two crests. */
+/* A top bar that also holds a pair of buttons (the course system: schedule | materials) is tight here. */
 @media (max-width:359px){
   .topbar{gap:6px;padding-left:max(10px,var(--sal));padding-right:max(10px,var(--sar))}
   .topbar>.tb-group:not(.tb-tabs){min-width:0}
   .topbar>.tb-group:not(.tb-tabs) .tb-btn{padding-left:9px;padding-right:9px;font-size:12.5px;min-width:0}
-  .topbar:has(>.tb-group:not(.tb-tabs)) .brand img+i,.topbar:has(>.tb-group:not(.tb-tabs)) .brand i+img{display:none}
 }
 
 @media (max-width:760px) and (max-height:480px){
@@ -1113,7 +1110,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-coral:#FF7D5C;--m-corals:#47221B;--m-corali:#FFAD98;
   --m-vio:#9C86FF;--m-vios:#2B2365;--m-vioi:#C6BAFF;
   --m-ok:#12A160;--m-okd:#0B7444;--m-oks:#0F3B2C;--m-oki:#6BE3A8;
-  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;--m-logobg:#FFFFFF;
+  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;
   --m-glow:radial-gradient(900px 420px at 70% -120px,#1B2B78 0%,transparent 70%);
   --m-stars:radial-gradient(1.2px 1.2px at 40px 60px,#ffffffb0 50%,transparent 51%),radial-gradient(1px 1px at 150px 210px,#ffffff80 50%,transparent 51%),radial-gradient(1.4px 1.4px at 260px 90px,#cfe0ffb0 50%,transparent 51%),radial-gradient(1px 1px at 330px 300px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 440px 170px,#ffffff90 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90px 380px,#ffe9b0a0 50%,transparent 51%),radial-gradient(1px 1px at 210px 450px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 480px 420px,#ffffff80 50%,transparent 51%),radial-gradient(1px 1px at 380px 30px,#ffffff60 50%,transparent 51%),radial-gradient(1px 1px at 20px 250px,#ffffff60 50%,transparent 51%);
   --m-font:"Rubik","Noto Sans Hebrew","Segoe UI","Arial Hebrew",Arial,sans-serif;
@@ -1126,7 +1123,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-coral:#F0623E;--m-corals:#FFE6DE;--m-corali:#A9371B;
   --m-vio:#7355F0;--m-vios:#ECE8FF;--m-vioi:#4A35B5;
   --m-ok:#0F9153;--m-okd:#0A6B3D;--m-oks:#DBF5E7;--m-oki:#0A6B3D;
-  --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;--m-logobg:transparent;
+  --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;
   --m-glow:none;--m-stars:none;
 }
 
@@ -1227,7 +1224,6 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .topbar{background:var(--m-bg);background:color-mix(in srgb,var(--m-bg) 90%,transparent);box-shadow:0 1px 0 var(--m-line)}
 :root[data-ui=new] .brand b{font-size:22px;font-weight:800;letter-spacing:-.01em}
 :root[data-ui=new] .brand:hover b{color:var(--m-prii)}
-:root[data-ui=new] .brand i{background:var(--m-line2)}
 :root[data-ui=new] .crumbs a:hover{color:var(--m-prii)}
 @media (min-width:761px){
   :root[data-ui=new] .tb-group{background:var(--m-sf2);box-shadow:none;border-radius:14px}
@@ -1517,7 +1513,7 @@ main:focus{outline:none}
 <a class="skip-link" href="#article" onclick="var m=document.getElementById('article');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <div id="progress"></div>
 <header class="topbar">
-  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/iaf.png" alt=""><i></i><img src="../../assets/img/space-directorate.png" alt=""><b>אפולו</b></a>
+  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-icon-192.png" alt=""><b>אפולו</b></a>
   <h1 class="crumbs"><strong>פרק 2 · גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים</strong></h1>
   <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
        table of contents opens from the first tab, and the last tab leads back to the course map, open on this chapter. -->
@@ -2409,8 +2405,47 @@ window.Campus = (function () {
   }
   function frame(ts) {
     var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
-    if (!paused) { clock += dt; live.forEach(function (r) { if (r.visible) r.loops.forEach(function (fn) { fn(dt, clock); }); }); }
+    if (!paused) clock += dt;
+    live.forEach(function (r) {
+      if (!r.visible) return;
+      if (r.own) { if (!r.hold && (!paused || r.play)) step(r, dt); }   /* a drawing whose time the learner holds (timeHold) */
+      else if (!paused) r.loops.forEach(function (fn) { fn(dt, clock); });
+    });
     requestAnimationFrame(frame);
+  }
+  /* Runs the loops of one drawing d seconds on (or back, d < 0), in steps of at most 0.05 s as the frames do, and never back
+     before its start, so its own time stays at 0 or more. */
+  function step(r, d) {
+    if (d < 0) d = Math.max(d, -r.T);
+    var n = Math.ceil(Math.abs(d) / 0.05), s = n ? d / n : 0;
+    for (var i = 0; i < n; i++) { r.T += s; r.loops.forEach(function (fn) { fn(s, r.T); }); }
+  }
+  /* A drawing of the glossary in a frame of the new screens (?gl=): its time is in the learner's hands (the user, 2026-12-21:
+     "smaller, and interactive like the old version"). A drawing that moves gets a small pause button in a row under it
+     (never on the picture: a label or the 2D/3D switch may stand in its corners), and a sideways drag on it runs its time
+     on or back (to the right: on); once dragged it stays at that moment until play is pressed. A drawing that already turns
+     or scrubs by dragging keeps its own drag and gets the button only, beside its own hint. When the screen asks for less
+     motion the drawing starts still, and play starts it. */
+  function timeHold(fig, api) {
+    var r = api.rec, stage = fig.querySelector('.sim-stage'), c = stage && stage.querySelector('canvas');
+    if (!c || !r.loops.length || r.own) return;
+    r.own = true; r.T = 0; r.hold = paused; r.play = false;
+    var b = el('button', { type: 'button', class: 'tm-pp' });
+    function show() { var on = !r.hold && (!paused || r.play); b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'עצירת ההמחשה' : 'הפעלת ההמחשה'); b.setAttribute('aria-pressed', String(!on)); }
+    b.addEventListener('click', function () { var on = !r.hold && (!paused || r.play); r.hold = on; r.play = !on; show(); });
+    var bar = el('div', { class: 'tm-bar' }, [b]);
+    [].forEach.call(stage.querySelectorAll('.orbit-hint, .scrub-hint'), function (h) { bar.appendChild(h); });
+    stage.classList.add('tm-stage'); stage.appendChild(bar); show();
+    if (/\b(orbit|scrub)-stage\b/.test(stage.className)) return;
+    var x0 = 0;
+    stage.classList.add('scrub-stage', 'scrub-x');
+    bar.appendChild(el('div', { class: 'grab-hint scrub-hint', 'aria-hidden': 'true' }, '↔ גררו להרצת הזמן'));
+    api.drag({ el: c }, {
+      low: true, tap: false,
+      start: function (x) { x0 = x; r.hold = true; show(); stage.classList.add('grab-held', 'scrub-used'); return true; },
+      move: function (x) { step(r, (x - x0) * 0.04); x0 = x; },
+      end: function () { stage.classList.remove('grab-held'); }
+    });
   }
 
   /* ---------- navigation ---------- */
@@ -3038,7 +3073,8 @@ window.Campus = (function () {
   function embed(fig) {
     readColors(); tip = $('#tip');
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
-    watch(fig, mountSim);
+    var gl = document.documentElement.classList.contains('gl');
+    watch(fig, function (f) { var a = mountSim(f); if (a && gl && glossDefs[f.dataset.sim]) timeHold(f, a); });
     requestAnimationFrame(frame);
     fontsThenRedraw();
     return { set: function (s) { var api = mountSim(fig); if (api) { try { api.setState(s); } catch (e) { console.error('bad state for simulation', e); } } } };
@@ -3645,7 +3681,7 @@ window.Campus = (function () {
         (Math.abs(p - 1) < 0.004 ? 'זה המסלול של תחנת החלל.' : 'לעומת תחנת החלל המסלול ' + (p > 1 ? 'גדול' : 'קטן') + ' <b>פי ' + fmt(p > 1 ? p : 1 / p, 2) + '</b>, וההקפה ' + (p > 1 ? 'ארוכה' : 'קצרה') + ' <b>פי ' + fmt(q > 1 ? q : 1 / q, 2) + '</b>: היחס הראשון בחזקת 1.5.'));
     }
     api.onDraw(draw);
-    api.loop(function (dt) { ang = (ang + dt * TWO_PI / (period(sa.value) / 3600 * 0.6)) % TWO_PI; draw(); });
+    api.loop(function (dt) { ang = ((ang + dt * TWO_PI / (period(sa.value) / 3600 * 0.6)) % TWO_PI + TWO_PI) % TWO_PI; draw(); });
   });
 
   /* =====================================================================================
@@ -4806,7 +4842,7 @@ window.Campus = (function () {
       say('<span class="c-a">n</span> של <b>' + n.toFixed(3) + ' הקפות ביממה</b>. הקפה אחת נמשכת 1,440 דקות חלקי n, כלומר <b>' + fmtMin(T) + '</b>. מהחוק השלישי של קפלר מתקבל <span class="c-a">a</span> של <b>' + fmt(a) + ' ק"מ</b>: גובה ממוצע של <b>' + fmt(altOf(a)) + ' ק"מ</b>.' + (near ? ' ' + near.he : ''));
     }
     api.onDraw(draw);
-    api.loop(function (dt) { day = (day + dt / 28) % 1; draw(); });
+    api.loop(function (dt) { day = ((day + dt / 28) % 1 + 1) % 1; draw(); });
   });
 
   /* =====================================================================================
@@ -4973,7 +5009,7 @@ window.Campus = (function () {
       seg(ctx, bx + bw * day, by - 4, bx + bw * day, by + bh + 4, C.you, 2);
     }
     api.onDraw(draw);
-    api.loop(function (dt) { day = (day + dt / 24) % 1; draw(); });
+    api.loop(function (dt) { day = ((day + dt / 24) % 1 + 1) % 1; draw(); });
   });
 
   /* A propagator: from where the satellite was at the epoch to where it is now. */

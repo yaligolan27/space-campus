@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "id": "spaceeng-02",
+    "title": "הנעה רקטית",
+    "guiding_question": "איך רקטה מאיצה בריק, וכמה דלק צריך כדי להגיע למסלול?",
+    "version": "1.0",
+    "video_language": {
+      "narration": "he",
+      "labels": "he",
+      "captions": "he"
+    }
+  },
+  "objectives": [
+    "להסביר איך רקטה מאיצה בריק בעזרת החוק השלישי של ניוטון ושימור התנע, ולחשב דחף מקצב הזרימה וממהירות הפליטה",
+    "להבחין בין דחף, מתקף ודחף סגולי, ולהסביר למה דחף גדול אינו אומר מנוע חסכוני",
+    "להסביר איך הלחץ ביציאת הנחיר והלחץ בחוץ משנים את הדחף, ולמה מנוע עובד טוב יותר בריק",
+    "להסביר מה קובע את מהירות הפליטה: חום, מסה מולקולרית ונחיר מתכנס-מתבדר, ולבחור יחס התפשטות לפי הגובה",
+    "להשתמש במשוואת הרקטה כדי להפוך תקציב Δv למסת דלק, ולהסביר למה הדלק גדל מעריכית עם Δv",
+    "להסביר למה משגרים בנויים משלבים, לאן הולכים 1.5 עד 2 ק\"מ בשנייה בדרך למסלול, ואיך אתר השיגור משפיע על Δv ועל הנטייה",
+    "להשוות בין הנעה מוצקה, נוזלית, חד-רכיבית, אגירה, חשמלית ואחרות, ולבחור הנעה למשימה לפי Δv, דחף, זמן והספק"
+  ],
+  "videos": {
+    "opening": {
+      "title": "סרטון פתיחה: איך רקטה זזה בריק?",
+      "minutes": 3,
+      "outline": "התיקון של הניו יורק טיימס מ-1969, אסטרונאוטית שזורקת כדורים, ומה עולה הדרך למסלול.",
+      "src": "videos/opening-he.mp4",
+      "poster": "videos/opening-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/opening.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/opening-he.mp4",
+          "poster": "videos/opening-he-poster.jpg"
+        }
+      ]
+    },
+    "t1": {
+      "title": "סרטון סיכום: איך רקטה דוחפת",
+      "minutes": 5,
+      "outline": "פעולה ותגובה, שימור התנע, דחף כקצב זרימה כפול מהירות פליטה, ומתקף.",
+      "src": "videos/t1-he.mp4",
+      "poster": "videos/t1-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t1.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t1-he.mp4",
+          "poster": "videos/t1-he-poster.jpg"
+        }
+      ]
+    },
+    "t2": {
+      "title": "סרטון סיכום: הדחף הסגולי",
+      "minutes": 5,
+      "outline": "שני מנועים באותו דחף, הדחף הסגולי כמדד לחיסכון, הדחף לפי הגובה, והפשרה בין דחף לחיסכון.",
+      "src": "videos/t2-he.mp4",
+      "poster": "videos/t2-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t2.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t2-he.mp4",
+          "poster": "videos/t2-he-poster.jpg"
+        }
+      ]
+    },
+    "t3": {
+      "title": "סרטון סיכום: תא השריפה והנחיר",
+      "minutes": 5,
+      "outline": "מחום למהירות, למה גז חם וקל, הנחיר המתכנס-מתבדר, ויחס ההתפשטות.",
+      "src": "videos/t3-he.mp4",
+      "poster": "videos/t3-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t3.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t3-he.mp4",
+          "poster": "videos/t3-he-poster.jpg"
+        }
+      ]
+    },
+    "t4": {
+      "title": "סרטון סיכום: משוואת הרקטה",
+      "minutes": 5,
+      "outline": "הדלק שמאיץ את עצמו, משוואת ציולקובסקי, הקיר המעריכי, ומתקציב Δv לדלק.",
+      "src": "videos/t4-he.mp4",
+      "poster": "videos/t4-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t4.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t4-he.mp4",
+          "poster": "videos/t4-he-poster.jpg"
+        }
+      ]
+    },
+    "t5": {
+      "title": "סרטון סיכום: הדרך למסלול",
+      "minutes": 5,
+      "outline": "שלבים, הפסד הכבידה, פנייה בכבידה ולחץ דינמי מרבי, ניהוג, ואתר השיגור.",
+      "src": "videos/t5-he.mp4",
+      "poster": "videos/t5-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t5.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t5-he.mp4",
+          "poster": "videos/t5-he-poster.jpg"
+        }
+      ]
+    },
+    "t6": {
+      "title": "סרטון סיכום: איזה מנוע לאיזו משימה",
+      "minutes": 5,
+      "outline": "מקור האנרגיה והחומר הנפלט, מוצק ונוזלי, הנעת לוויינים, הנעה חשמלית, ובחירת הנעה.",
+      "src": "videos/t6-he.mp4",
+      "poster": "videos/t6-he-poster.jpg",
+      "script": "courses/spaceeng/chapters/02-propulsion/videos/t6.script.md",
+      "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t6-he.mp4",
+          "poster": "videos/t6-he-poster.jpg"
+        }
+      ]
+    }
+  },
+  "exam": {
+    "title": "מבחן תרגול מסכם: הנעה רקטית",
+    "count": 18,
+    "minutes": 30,
+    "pass": 0.7
+  }
+}

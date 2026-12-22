@@ -181,12 +181,12 @@
   Campus.gloss('g-eci', function (host, api) {
     var C = api.colors, cv = api.canvas(0.62), t = 0;
     function draw() { var ctx = cv.ctx; ctx.clearRect(0, 0, cv.w, cv.h); framesScene(ctx, cv.w, cv.h, C, t, false, { small: true }); }
-    api.onDraw(draw); api.loop(function (dt) { t = (t + dt * 1.5) % 24; draw(); });
+    api.onDraw(draw); api.loop(function (dt) { t = ((t + dt * 1.5) % 24 + 24) % 24; draw(); });
   });
   Campus.gloss('g-ecef', function (host, api) {
     var C = api.colors, cv = api.canvas(0.62), t = 0;
     function draw() { var ctx = cv.ctx; ctx.clearRect(0, 0, cv.w, cv.h); framesScene(ctx, cv.w, cv.h, C, t, true, { small: true }); }
-    api.onDraw(draw); api.loop(function (dt) { t = (t + dt * 1.5) % 24; draw(); });
+    api.onDraw(draw); api.loop(function (dt) { t = ((t + dt * 1.5) % 24 + 24) % 24; draw(); });
   });
   window.CH06.bodyScene = bodyScene;
 })();

@@ -239,7 +239,7 @@
     function af(th) { var N = nn.value, psi = Math.PI * Math.sin(th) - ph.value * D2R, den = N * Math.sin(psi / 2); return Math.abs(den) < 1e-9 ? 1 : Math.pow(Math.sin(N * psi / 2) / den, 2); }
     var hand = api.grab(cv, [{ color: C.you, at: function () { var L = lay(), a = th0(); return [L.xa + L.Rp * Math.cos(a), L.yc - L.Rp * Math.sin(a)]; },
       set: function (x, y) { var L = lay(), a = Math.atan2(L.yc - y, Math.max(1, x - L.xa)); ph.set(H.step(180 * Math.sin(a), 1, -180, 180)); } }], { hint: 'גררו את קצה האלומה' });
-    api.loop(function (dt) { t = (t + dt * 0.7) % 1000; api.redraw(); });
+    api.loop(function (dt) { t = ((t + dt * 0.7) % 1000 + 1000) % 1000; api.redraw(); });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, L = lay(), N = nn.value, dp = ph.value, lam = 2 * L.spc, k, m, r, yn;
       ctx.clearRect(0, 0, w, h);

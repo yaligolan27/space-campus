@@ -31,8 +31,8 @@
 /* a press: the surface answers the finger */
 .fx-on .opt,.fx-on .tile,.fx-on .cc,.fx-on .tp,.fx-on .nav-i,.fx-on .fx-nav,.fx-on .tab{transition:transform .12s ease-out,border-color .12s,background-color .12s}
 .fx-on .opt:active:not([disabled]),.fx-on .tile:active,.fx-on .cc:active,.fx-on .tp:active{transform:scale(.985)}
-.fx-on .nav-i:active,.fx-on .tab:active{transform:scale(.96)}
-.fx-on #app:has(#main.fx-enter) .nav-i.on .ic,.fx-on #app:has(#main.fx-enter) .tab.on .ic{animation:fx-pop .32s cubic-bezier(.3,1.5,.5,1)}
+.fx-on .nav-i:active,html:not(.iphone).fx-on .tab:active{transform:scale(.96)}
+.fx-on #app:has(#main.fx-enter) .nav-i.on .ic,html:not(.iphone).fx-on #app:has(#main.fx-enter) .tab.on .ic{animation:fx-pop .32s cubic-bezier(.3,1.5,.5,1)}
 
 /* an answer: the right one lifts, a wrong one shakes its head, the feedback rises into place */
 .fx-on .opt.right,.fx-on .numin.right{animation:fx-right .42s cubic-bezier(.3,1.4,.5,1)}

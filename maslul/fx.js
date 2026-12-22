@@ -56,9 +56,19 @@
     o.connect(g); g.connect(OUT);
     o.start(s); o.stop(s + d + 0.03);
   }
+  var NOISE = null;                              /* a short burst of noise, made once: the body of the tick */
+  function click() {
+    var a = AC, k, d;
+    if (!NOISE) { NOISE = a.createBuffer(1, Math.ceil(a.sampleRate * 0.02), a.sampleRate); d = NOISE.getChannelData(0); for (k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / d.length, 4); }
+    var src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + 0.002;
+    src.buffer = NOISE; bp.type = 'bandpass'; bp.frequency.value = 3200 + Math.random() * 500; bp.Q.value = 1.2; g.gain.value = 0.55;
+    src.connect(bp); bp.connect(g); g.connect(OUT); src.start(s);
+  }
   function bell(f, t, d, v) { note(f, t, d, v, 'triangle'); note(f * 2, t, d * 0.6, v * 0.28, 'sine'); }
   var SOUNDS = {
     tap: function () { note(660, 0, 0.055, 0.10, 'sine', 500); },
+    /* the wheel of the chapters (#/course on a phone): the flapper of a wheel of fortune hitting a peg, "tick" */
+    tick: function () { click(); note(1900, 0, 0.018, 0.05, 'square', 1200); },
     nav: function () { note(520, 0, 0.05, 0.07, 'sine', 430); },
     pick: function () { note(587, 0, 0.06, 0.10, 'triangle', 540); },
     on: function () { bell(659, 0, 0.12, 0.14); bell(880, 0.08, 0.2, 0.14); },
@@ -125,7 +135,11 @@
   }
 
   /* ---------- visual effects ---------- */
-  var COLORS = ['#FFC233', '#12A160', '#3D6BF2', '#9C86FF', '#FF7D5C', '#FFFFFF'];
+  var OWN = ['#FFC233', '#12A160', '#3D6BF2', '#9C86FF', '#FF7D5C', '#FFFFFF'];
+  function lookColors() {                                 /* the confetti in the colours the learner picked (data-look), or the campus' own */
+    var st = D.documentElement.hasAttribute('data-look') ? getComputedStyle(D.documentElement) : null;
+    return st ? ['sun', 'ok', 'pri', 'vio', 'hero', 'coral'].map(function (n, i) { return st.getPropertyValue('--m-' + n).trim() || OWN[i]; }) : OWN;
+  }
   function layer() {
     var l = D.getElementById('fx-layer');
     if (!l) { l = D.createElement('div'); l.id = 'fx-layer'; l.setAttribute('aria-hidden', 'true'); D.body.appendChild(l); }
@@ -140,7 +154,7 @@
   /* a few stars fly out of an element: a right answer */
   function burst(el, n) {
     if (!motion() || !el || !el.animate) return;
-    var c = center(el), l = layer(), k, p, a, d, s;
+    var c = center(el), l = layer(), k, p, a, d, s, COLORS = lookColors();
     if (c.y < -40 || c.y > W.innerHeight + 40) return;
     n = n || 9;
     for (k = 0; k < n; k++) {
@@ -160,7 +174,7 @@
     if (!motion()) return;
     if (RAIN) RAIN();
     var cv = D.createElement('canvas'), g = cv.getContext && cv.getContext('2d'); if (!g) return;
-    var dpr = Math.min(W.devicePixelRatio || 1, 2), w = W.innerWidth, h = W.innerHeight, ps = [], raf = 0, t0 = 0, life = big ? 2600 : 1500, k, c = center(from);
+    var dpr = Math.min(W.devicePixelRatio || 1, 2), w = W.innerWidth, h = W.innerHeight, ps = [], raf = 0, t0 = 0, life = big ? 2600 : 1500, k, c = center(from), COLORS = lookColors();
     cv.className = 'fx-rain'; cv.width = w * dpr; cv.height = h * dpr;
     layer().appendChild(cv); g.scale(dpr, dpr);
     function add(x, y, ang, spread, speed, n) {
@@ -276,5 +290,5 @@
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', watch); else watch();
 
-  W.CampusFx = { play: play, burst: burst, celebrate: celebrate, sound: function () { return ON; }, setSound: setSound, motion: motion, control: control, log: LOG };
+  W.CampusFx = { play: play, burst: burst, celebrate: celebrate, sound: function () { return ON; }, setSound: setSound, motion: motion, control: control, buzz: buzz, log: LOG };
 })();

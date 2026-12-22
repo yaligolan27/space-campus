@@ -23,6 +23,7 @@
         request; questions of other courses are not counted. The screens of the campus in full: tools/e2e_campus.mjs
      8. day / night: the device's setting at first, the choice is kept for the whole site
      9. on a phone: the tab bar with the practice waiting, the path from top to bottom, the lesson with its button at the bottom
+    9b. on an iPhone: the floating glass tab bar, its lens (press, drag, leave), and the ordinary bar on any other phone
     10. the in-person system (#/sys), "a campus of one course" in the same screens: the way in from /apollo-system/, what someone
         outside the course sees, what is on now (the course calendar), today's attendance, the course's own daily practice
         and its streak, the course and a lesson and an exam kept in the record its chapter pages keep (so its commanders see it)
@@ -127,10 +128,10 @@ const SELF = { n: 'נועה', r: 1 };                        /* who learns alone
    as somebody who learns alone, and the screens of the system as a trainee, unless a check names its account. */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null } = {}) {
+async function open(path, { width = 1440, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce' } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
-    reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
+    reducedMotion: motion, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(ua ? { userAgent: ua } : {}), ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
   await ctx.addInitScript(([u, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
     sessionStorage.setItem('e2e-seeded', '1');
@@ -262,15 +263,24 @@ console.log('2. the campus home');
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await q.screenshot({ path: join(SHOTS, 'home-1440-dark.png'), fullPage: true });
   await q.click('.courses .cc[href="#/course/apollo"]');
-  await q.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
-  check('the course card opens the course home', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.wave').count() === 1, q.url());
+  await q.waitForSelector('.wheel', { timeout: 5000 }).catch(() => {});
+  check('the course card opens the course home', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.wheel').count() === 1, q.url());
   await q.goBack(); await q.waitForSelector('.hero', { timeout: 5000 }).catch(() => {});
   check('back goes back to the campus home', new URL(q.url()).hash === '' && await q.locator('#myCourses').count() === 1, q.url());
   check('a course that is complete has no "being built" line above its map', !(await q.evaluate(async () => { location.hash = '#/course/apollo'; await new Promise((r) => setTimeout(r, 300)); return document.querySelectorAll('[data-building]').length; })));
   for (const e of OTHERS.filter((x) => x.building)) {                           /* open while more chapters are on the way: the map says so */
     await q.evaluate((id) => { location.hash = '#/course/' + id; }, e.id);
     await q.waitForSelector('[data-building]', { timeout: 5000 }).catch(() => {});
-    check('a course that is still being built says so above its map: more chapters are on the way', new URL(q.url()).hash === '#/course/' + e.id && /בבנייה[\s\S]*פרקים נוספים בדרך/.test(await text(q, '[data-building]')) && await q.locator('.wave').count() === 1 && v.errors.length === 0, e.id + ' ' + v.errors.join(' | '));
+    check('a course that is still being built says so above its map: more chapters are on the way', new URL(q.url()).hash === '#/course/' + e.id && (e.soon ? /בבנייה[\s\S]*באפור עוד בהכנה/ : /בבנייה[\s\S]*פרקים נוספים בדרך/).test(await text(q, '[data-building]')) && await q.locator('.wheel').count() === 1 && v.errors.length === 0, e.id + ' ' + v.errors.join(' | '));
+    if (!e.soon) continue;
+    const soon = await q.evaluate(() => [...document.querySelectorAll('.wh-list .wh-i.soon')].map((x) => ({ part: x.getAttribute('data-pi'), tag: x.tagName, href: x.getAttribute('href'), t: x.textContent.trim() })));
+    check('the chapters still in preparation are grey stations on the wheel, each saying so, and none is a link', soon.length === e.soon && soon.every((x) => x.tag === 'SPAN' && !x.href && /בהכנה$/.test(x.t)), JSON.stringify(soon));
+    const O = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8'));
+    await q.evaluate((id) => { location.hash = '#/lesson/' + id + '/L1'; }, O.chapters[0].id);
+    await q.waitForSelector('#toc details.toc-all', { timeout: 8000 }).catch(() => {});
+    const rows = await q.evaluate(() => { const d = document.querySelector('#toc details.toc-all'); if (d) d.open = true;
+      return [...document.querySelectorAll('#toc .toc-c')].map((x) => ({ tag: x.tagName, href: x.getAttribute('href'), soon: x.classList.contains('soon'), t: x.textContent.trim() })); });
+    check('the contents of a lesson list the whole course: the chapters still in preparation are grey rows saying so, not links', rows.length === O.chapters.length + e.soon && rows.filter((x) => x.soon).length === e.soon && rows.filter((x) => x.soon).every((x) => x.tag === 'SPAN' && !x.href && /בהכנה$/.test(x.t)) && rows.filter((x) => !x.soon).every((x) => x.tag === 'A' && x.href.indexOf('#/lesson/') === 0) && v.errors.length === 0, JSON.stringify(rows) + ' ' + v.errors.join(' | '));
   }
   await v.ctx.close();
 
@@ -298,8 +308,8 @@ console.log('2. the campus home');
   await tp.goBack(); await tp.waitForSelector('.courses', { timeout: 5000 }).catch(() => {});
   await tp.evaluate(() => { location.hash = '#/course/apollo'; });
   await tp.waitForFunction(() => location.hash === '#/sys/course', null, { timeout: 5000 }).catch(() => {});
-  await tp.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
-  check('a trainee: the address of the digital course opens the map of the course in its system', new URL(tp.url()).hash === '#/sys/course' && await tp.locator('.wave').count() === 1, tp.url());
+  await tp.waitForSelector('.wheel', { timeout: 5000 }).catch(() => {});
+  check('a trainee: the address of the digital course opens the map of the course in its system', new URL(tp.url()).hash === '#/sys/course' && await tp.locator('.wheel').count() === 1, tp.url());
   await tp.goBack(); await tp.waitForSelector('.courses', { timeout: 5000 }).catch(() => {});
   check('a trainee: back returns to the campus home, with no bounce', new URL(tp.url()).hash === '' && await tp.locator('#myCourses').count() === 1, tp.url());
   await tp.evaluate((x) => { location.hash = x; }, lessonHash(ch2, ch2.lessons[2]));
@@ -340,19 +350,26 @@ console.log('4. the course home');
   const J = JSON.stringify;
   const v = await open('/maslul/#/course/apollo', { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  check('the four parts at the top, the part of the current chapter chosen', await p.locator('.parts .part').count() === 4 && await p.getAttribute('.parts .part.on', 'data-part') === '0');
-  const st = await p.locator('.wave a.st').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href'), t: e.innerText })));
-  check('the map: a station for every chapter of the part, in order', J(st.map((s) => s.id)) === J(C.parts[0].ids), J(st.map((s) => s.id)));
+  const st = await p.locator('.wh-list a.wh-i').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href'), t: e.innerText, pi: e.getAttribute('data-pi') })));
+  const allIds = C.parts.flatMap((P) => P.ids);
+  check('the wheel: every chapter of the course, part after part, in order', J(st.map((s) => s.id)) === J(allIds) && J(st.map((s) => +s.pi)) === J(C.parts.flatMap((P, i) => P.ids.map(() => i))), J(st.map((s) => s.id)));
+  check('the parts are signs on the wheel', await p.locator('.wh-list .wh-p').count() === C.parts.length);
   check('chapter 1 done, chapter 2 "המיקום שלך", the rest ahead', /\bdone\b/.test(st[0].c) && /\bnow\b/.test(st[1].c) && st[1].t.includes('המיקום שלך') && st.slice(2).every((s) => /\btodo\b/.test(s.c)), J(st.map((s) => s.c)));
-  check('a station is a link straight into its chapter: where it goes on, no second button', st[1].h === lessonHash(ch2, ch2.lessons[2]) && st[0].h === '#/lesson/' + ch1.id + '/open' && st[2].h === '#/lesson/' + C.parts[0].ids[2] + '/open', J(st.map((s) => s.h)));
-  check('no list of lessons on the map', !(await p.locator('.chl, .chr-x, .mlessons').count()));
-  await p.click('.parts .part[data-part="2"]');
-  check('a part chosen: the map shows its chapters', J(await p.$$eval('.wave a.st', (a) => a.map((e) => e.getAttribute('data-ch')))) === J(C.parts[2].ids) && await p.getAttribute('.parts .part.on', 'data-part') === '2');
+  check('a chapter is a link straight into it: where it goes on, no second button', st[1].h === lessonHash(ch2, ch2.lessons[2]) && st[0].h === '#/lesson/' + ch1.id + '/open' && st[2].h === '#/lesson/' + allIds[2] + '/open', J(st.map((s) => s.h)));
+  check('the wheel opens on "המיקום שלך": in the window, its part over the wheel, its card beside it', /\bnow\b/.test(await p.getAttribute('.wh-i.on', 'class')) && await text(p, '[data-wh-part]') === C.parts[0].n.replace(' · ', ': ') && await p.locator('.wh-d:not([hidden])').count() === 1 && await p.getAttribute('.wh-d:not([hidden]) .btn.pri', 'href') === lessonHash(ch2, ch2.lessons[2]));
+  check('the card of the chapter: its topics, each a link to its topic, the ones done marked', await p.locator('.wh-d:not([hidden]) .wh-ls li').count() === ch2.lessons.length && await p.locator('.wh-d:not([hidden]) .wh-ls li.done').count() === 2 && await p.getAttribute('.wh-d:not([hidden]) .wh-ls li:nth-child(4) a', 'href') === lessonHash(ch2, ch2.lessons[3]));
+  const turned = await p.evaluate(async (id) => {                      /* the wheel turns inside its box: the page stays, the part over it changes */
+    const b = document.querySelector('.wh-list'), el = document.querySelector('.wh-i[data-ch="' + id + '"]'), y = scrollY;
+    b.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); b.scrollTop = el.parentNode.offsetTop + el.parentNode.offsetHeight / 2 - b.clientHeight / 2;
+    await new Promise((r) => setTimeout(r, 300));
+    return { on: document.querySelector('.wh-i.on').getAttribute('data-ch'), part: document.querySelector('[data-wh-part]').textContent, card: document.querySelector('.wh-d:not([hidden]) h3').textContent, page: scrollY === y, tick: (window.CampusFx.log || []).includes('tick') };
+  }, C.parts[2].ids[1]);
+  check('the wheel turned to a chapter of part 3: it is in the window, the part over the wheel and the card follow, the page stays, it ticks', turned.on === C.parts[2].ids[1] && turned.part === C.parts[2].n.replace(' · ', ': ') && turned.card === C.chapters.find((c) => c.id === C.parts[2].ids[1]).n && turned.page && turned.tick, J(turned));
   const side = await text(p, '#sideNav');
   check('the side bar: my courses (a course is a part of it), the streak with what waits, the personal area; no schedule, attendance', /הקורסים שלי/.test(side) && /סטריק/.test(side) && /האזור האישי/.test(side) && !/לוח הזמנים|נוכחות/.test(side) && /\d/.test(await text(p, '#sideNav .badge')) && await href(p, '#sideNav .nav-i.on') === '#/', side);
   check('the rail: the hook of the daily practice and the streak', await p.locator('.col-side .hook').count() === 1 && /הרצף שלך/.test(await text(p, '.col-side')));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-1440-dark.png'), fullPage: true });
-  await p.click('.wave a.st[data-ch="' + C.parts[2].ids[1] + '"]');
+  await p.click('.wh-list a.wh-i[data-ch="' + C.parts[2].ids[1] + '"]');
   await p.waitForSelector('.chap .stg', { timeout: 10000 }).catch(() => {});
   check('a press on a chapter opens it at once, at its opening', new URL(p.url()).hash === '#/lesson/' + C.parts[2].ids[1] + '/open' && await p.locator('.stg-i.on').count() === 1);
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
@@ -451,8 +468,8 @@ async function quizAll(page, form, how) {
   check('the foot: one way on, to the next topic', await p.locator('.chap-nav a').count() === 1 && await href(p, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]) && /לנושא הבא/.test(await text(p, '.chap-nav .btn.pri')));
   check('no errors in the whole topic', v.errors.length === 0, v.errors.join(' | '));
   await p.click('.ptop .iconbtn');
-  await p.waitForSelector('.wave', { timeout: 5000 }).catch(() => {});
-  check('closed: back on the map, chapter 2 goes on at topic 4', await href(p, '.wave a.st[data-ch="' + ch2.id + '"]') === lessonHash(ch2, ch2.lessons[3]));
+  await p.waitForSelector('.wheel', { timeout: 5000 }).catch(() => {});
+  check('closed: back on the map, chapter 2 goes on at topic 4, in the window of the wheel', await href(p, '.wh-list a.wh-i[data-ch="' + ch2.id + '"]') === lessonHash(ch2, ch2.lessons[3]) && await p.getAttribute('.wh-i.on', 'data-ch') === ch2.id);
   await v.ctx.close();
 
   /* a quiz not passed, then tried again with the other form */
@@ -484,7 +501,10 @@ async function quizAll(page, form, how) {
   await op.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
   check('the opening: the chapter, its video, what the chapter opens with', norm(await text(op, '.blog h1')) === ch3.n && (await op.locator('#tvid video source').getAttribute('src')).includes('/opening-') && await op.locator('.blog .x-read .xp').count() >= 2 && await op.getAttribute('.stg-i.on a', 'href') === '#/lesson/' + ch3.id + '/open');
   check('the opening: what you will be able to do; the stages are on the axis only', await op.locator('.plan ul li').count() === (pk3.cans || []).length && !(await op.locator('.stg-list').count()) && new RegExp(ch3.lessons.length + ' נושאים').test(await text(op, '.open-say')) && /לנושא הראשון/.test(await text(op, '.chap-nav .btn.pri')));
-  check('the podcast and the slides of the chapter: one place, at the foot of the contents', await op.locator('.md-box').count() === 1 && await op.locator('#toc .md-box[data-md="' + ch3.id + '"] [data-media="podcast"]').count() === 1 && await op.locator('#toc .md-box [data-media="slides"]').count() === 1);
+  const strip = await op.evaluate(() => { const m = document.querySelector('#toc .toc-foot .md-strip'), r = m && m.getBoundingClientRect(), b = document.querySelector('#toc .toc-body'); return m && { top: r.top, bottom: r.bottom, h: r.height, inBody: b.contains(m), vh: innerHeight }; });
+  check('the podcast, the slides and the notebook of the chapter: one small row at the foot of the contents, in sight without scrolling (the user, 2026-12-21)',
+    await op.locator('.md-strip, .md-box').count() === 1 && await op.locator('#toc .toc-foot .md-strip[data-md="' + ch3.id + '"] [data-media="podcast"]').count() === 1 && await op.locator('#toc .md-strip [data-media="slides"]').count() === 1 &&
+    !!strip && !strip.inBody && strip.top > 0 && strip.bottom <= strip.vh && strip.h < 90, J(strip));
   check('the opening: on to topic 1', await href(op, '.chap-nav .btn.pri') === lessonHash(ch3, ch3.lessons[0]));
   check('an opening seen is kept (the map then goes on at topic 1)', /"ap03":1/.test(await op.evaluate(() => localStorage.getItem('maslul:open') || '')));
   check('the opening: no errors', o.errors.length === 0, o.errors.join(' | '));
@@ -494,7 +514,7 @@ async function quizAll(page, form, how) {
   await sm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
   check('the summary: its video and its reading', (await sm.page.locator('#tvid video source').getAttribute('src')).includes('/summary-') && await sm.page.locator('.blog .x-read .xp').count() >= 2);
   check('the summary: the practice exam waits for the quizzes of the topics, with links to the ones left', await sm.page.locator('.bq .tp.exam.lock').count() === 1 && await sm.page.locator('.bq a.link').count() === ch2.lessons.length - 2);
-  check('the summary: the last stage, no way on at the foot', await sm.page.locator('.md-box').count() === 1 && !(await sm.page.locator('.chap-nav').count()));
+  check('the summary: the last stage, no way on at the foot', await sm.page.locator('.md-strip').count() === 1 && !(await sm.page.locator('.chap-nav').count()));
   await sm.ctx.close();
   const s1 = await open('/maslul/#/lesson/' + ch1.id + '/sum', { store: { 'etz7-state:solo': partway() } });
   await s1.page.waitForSelector('.bq .tp.exam', { timeout: 10000 }).catch(() => {});
@@ -514,7 +534,7 @@ async function quizAll(page, form, how) {
     check('glossary: always there beside the reading on a wide screen, with no button at the top that opens or closes it', await gpg.locator('#gl').isVisible() && await gpg.locator('.ptop [data-gl-toggle]').count() === 0 && await gpg.locator('.ptop [data-toc-toggle]').isHidden() && await gpg.locator('#gl [data-gl-x]').isHidden());
     const id0 = marks[0][0], t0 = gp.terms.find((t) => t.id === id0);
     const all0 = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
-    check('glossary: every word of the chapter is a card, the words of this screen first', all0.length === gp.terms.length && new Set(all0).size === all0.length && all0[0] === id0 && /במסך הזה/.test(await text(gpg, '#glBody')), all0.length + '/' + gp.terms.length);
+    check('glossary: every word of the chapter is a card, in the order of the glossary (as the previous chapter page listed them)', all0.length === gp.terms.length && J(all0) === J(gp.terms.map((t) => t.id)), all0.length + '/' + gp.terms.length);
     const c0 = norm(await text(gpg, '#glBody .gl-card[data-gl-id="' + id0 + '"]'));
     check('glossary: a card says the word, its English and what it is', c0.includes(t0.t) && (!t0.en || c0.includes(t0.en)) && c0.includes(norm(t0.d).slice(0, 30)), c0.slice(0, 120));
     /* the pointer on a word in the text: a short explanation beside it (as the previous chapter page did) */
@@ -525,15 +545,89 @@ async function quizAll(page, form, how) {
     await gpg.mouse.move(700, 5);
     check('a word under the pointer: the window goes when the pointer leaves', await gpg.locator('#xtTip').isHidden() && await w0.getAttribute('aria-describedby') === null);
     await w0.click();
-    await gpg.waitForSelector('#gl .gl-card.on', { timeout: 5000 }).catch(() => {});
-    const card = norm(await text(gpg, '#gl .gl-card.on'));
-    check('glossary: a tap on a word opens its card at the head: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#xtTip').isHidden() && await gpg.locator('#gl .gl-card.on').count() === 1 && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
-    check('glossary: the word is marked in the text while its card is open', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
+    await gpg.waitForSelector('#gl .gl-card.hit', { timeout: 5000 }).catch(() => {});
+    await gpg.waitForTimeout(700);
+    const card = norm(await text(gpg, '#gl .gl-card.hit'));
+    check('glossary: a press on a word rolls the list to its card and lights it: the word, English, the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#xtTip').isHidden() && await gpg.locator('#gl .gl-card.hit').count() === 1 && await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && card.includes(t0.t) && (!t0.en || card.includes(t0.en)) && card.includes(norm((t0.l || t0.d).replace(/<[^>]+>/g, '')).slice(0, 30)), card.slice(0, 160));
+    check('glossary: the lit card is in sight inside the list, and the list keeps its order', await gpg.evaluate(() => { const b = document.getElementById('glBody').getBoundingClientRect(), c = document.querySelector('#gl .gl-card.hit').getBoundingClientRect(); return c.top >= b.top - 2 && c.top < b.bottom - 40; }) && J(await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')))) === J(all0));
+    if (t0.v) { await gpg.waitForSelector('#gl .gl-card.hit .gl-v iframe', { timeout: 5000 }).catch(() => {}); check('glossary: the card of a word with a drawing shows it', await gpg.locator('#gl .gl-card.hit .gl-v iframe').count() === 1); }
+    /* the drawings of the glossary stand straight on their cards, in the colours of the theme (the user, 2026-12-21: as the
+       previous chapter page drew them, not in a dark box) */
+    {
+      await gpg.waitForSelector('#glBody .gl-v iframe', { timeout: 8000 }).catch(() => {});
+      const simFrame = async (th) => { await gpg.waitForFunction((t) => { const f = document.querySelector('#glBody .gl-v iframe'); return f && f.getAttribute('src').includes('.html?gl=' + t + '#'); }, th, { timeout: 8000 }).catch(() => {});
+        /* the src is set first and the frame loads a moment later (the cards are drawn again when they come in sight) */
+        let fr = null;
+        for (let i = 0; i < 40 && !fr; i++) { fr = gpg.frames().find((f) => f.url().includes('-sims/') && f.url().includes('?gl=' + th + '#')); if (!fr) await gpg.waitForTimeout(200); }
+        if (!fr) return null;
+        await fr.waitForSelector('#fig .sim-stage, #fig .sim-missing', { timeout: 8000 }).catch(() => {});
+        return fr.evaluate(() => ({ c: document.documentElement.className, fig: getComputedStyle(document.getElementById('fig')).backgroundColor, body: getComputedStyle(document.body).backgroundColor, pad: getComputedStyle(document.getElementById('fig')).paddingTop, ink: getComputedStyle(document.getElementById('fig')).getPropertyValue('--text').trim(), drawn: !!document.querySelector('#fig .sim-stage canvas') })); };
+      const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+      const d1 = await simFrame('dark');
+      check('glossary: a drawing has no box of its own and takes the colours of the dark theme', !!d1 && d1.c === 'gl gl-dark' && clear(d1.fig) && clear(d1.body) && d1.pad === '0px' && d1.ink === '#F2F5FF' && d1.drawn && clear(await gpg.evaluate(() => getComputedStyle(document.querySelector('#glBody .gl-v')).backgroundColor)), J(d1));
+      /* small, and its time in the learner's hands (the user, 2026-12-21: "smaller, and interactive like the old version") */
+      {
+        const tp = await gpg.context().newPage(), terr = [];
+        tp.on('pageerror', (e) => terr.push(e.message)); tp.on('console', (m) => { if (m.type() === 'error') terr.push(m.text()); });
+        await tp.goto(BASE + '/hub/apollo-sims/01-orbital-mechanics.html?gl=light#g-accel-in');
+        await tp.waitForSelector('#fig .sim-stage canvas', { timeout: 8000 }).catch(() => {});
+        const look = () => tp.evaluate(() => { const c = document.querySelector('#fig canvas'), b = document.querySelector('#fig .tm-pp'), st = document.querySelector('#fig .sim-stage');
+          return { w: Math.round(c.getBoundingClientRect().width), sw: Math.round(st.getBoundingClientRect().width), b: b && b.textContent, lab: b && b.getAttribute('aria-label'), used: st.classList.contains('scrub-used'), hint: !!st.querySelector('.scrub-hint'), px: c.toDataURL() }; });
+        const a0 = await look();
+        check('glossary drawing: small (230 px at most) and still while the screen asks for less motion, with a play button and a hint to drag', a0.w <= 230 && a0.sw <= 230 && a0.b === '▶' && a0.lab === 'הפעלת ההמחשה' && a0.hint && !a0.used, J({ ...a0, px: 0 }));
+        const box = await tp.locator('#fig canvas').boundingBox(), y = box.y + box.height * 0.3, x = box.x + box.width * 0.3;
+        await tp.mouse.move(x, y); await tp.mouse.down(); await tp.mouse.move(x + 70, y, { steps: 6 }); await tp.mouse.up();
+        const a1 = await look();
+        await tp.mouse.move(x + 70, y); await tp.mouse.down(); await tp.mouse.move(x - 120, y, { steps: 8 }); await tp.mouse.up();
+        const a2 = await look();
+        check('glossary drawing: a sideways drag runs its time on, and back no further than its start', a1.px !== a0.px && a1.used && a1.b === '▶' && a2.px === a0.px, J([a1.b, a1.used, a1.px !== a0.px, a2.px === a0.px]));
+        await tp.click('#fig .tm-pp'); await tp.waitForTimeout(400);
+        const a3 = await look();
+        check('glossary drawing: play starts it (also when the screen asks for less motion), and the button says it now stops it', a3.b === '❚❚' && a3.lab === 'עצירת ההמחשה' && a3.px !== a2.px, J([a3.b, a3.lab]));
+        await tp.goto(BASE + '/hub/apollo-sims/01-orbital-mechanics.html?gl=light#g-triad'); await tp.reload();
+        await tp.waitForSelector('#fig .sim-stage canvas', { timeout: 8000 }).catch(() => {});
+        check('glossary drawing that turns by dragging: keeps its own drag, gets the button only', await tp.locator('#fig .tm-pp').count() === 1 && await tp.locator('#fig .scrub-hint').count() === 0 && await tp.locator('#fig .orbit-hint').count() === 1);
+        await tp.goto(BASE + '/hub/apollo-sims/01-orbital-mechanics.html#t1-velocity'); await tp.reload();
+        await tp.waitForSelector('#fig .sim-stage canvas', { timeout: 8000 }).catch(() => {});
+        check('a simulation in the reading (no ?gl=) is left as it was: no button of the glossary', await tp.locator('#fig .tm-pp').count() === 0);
+        check('glossary drawing: no errors', terr.length === 0, terr.join(' | '));
+        await tp.close();
+      }
+      await gpg.click('.ptop #themeBtn');
+      const d2 = await simFrame('light');
+      check('glossary: day and night draws the drawings again, dark lines on the light card', !!d2 && d2.c === 'gl gl-light' && clear(d2.fig) && d2.ink === '#141B3D' && d2.drawn && await gpg.locator('#glBody .gl-v iframe[src*="?gl=dark#"]').count() === 0, J(d2));
+      await gpg.click('.ptop #themeBtn');
+      await gpg.waitForFunction(() => document.documentElement.getAttribute('data-theme') !== 'light', null, { timeout: 3000 }).catch(() => {});
+    }
+    check('glossary: the word is marked in the text while its card is lit', await gpg.locator('.x-read .xt.on[data-term="' + id0 + '"]').count() >= 1);
+    /* every word of the glossary is marked where it is read (the user, 2026-12-21: "many new words were not marked") */
+    const NAMES = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-terms.json'), 'utf8')).terms;
+    const solo = gp.terms.filter((t) => t.t.length > 1 && !['אות', 'ריק', 'נדיר', 'מזין'].includes(t.t) && !NAMES.some((o) => o.t !== t.t && o.t.includes(t.t)) && !gp.terms.some((o) => o.t !== t.t && o.t.includes(t.t))).map((t) => [t.id, t.t]);
+    const missed = await gpg.evaluate((solo) => {
+      const SK = 'a,button,h1,h2,h3,h4,math,svg,iframe,script,style,code,kbd,summary,label,select,textarea,input,video,audio,.ck,.xsim,.ltr,[dir=ltr],.xt', out = [];
+      document.querySelectorAll('.x-read').forEach((root) => {
+        const heads = [...root.querySelectorAll('.x-sec')], txt = {}, has = {};
+        const scope = (n) => heads.filter((h) => h.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING).length;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.parentElement.closest(SK)) continue; const s = scope(n); txt[s] = (txt[s] || '') + ' ' + n.nodeValue + ' '; }
+        root.querySelectorAll('.xt[data-term]').forEach((x) => { has[scope(x) + '|' + x.getAttribute('data-term')] = 1; });
+        Object.keys(txt).forEach((s) => solo.forEach(([id, name]) => { const i = txt[s].indexOf(name); if (i < 0 || has[s + '|' + id]) return; const L = /[A-Za-z0-9\u05D0-\u05EA]/; if (!L.test(txt[s][i - 1] || ' ') && !L.test(txt[s][i + name.length] || ' ')) out.push(s + ':' + name); }));
+      });
+      return out;
+    }, solo);
+    check('glossary: every sub-topic that says a word of the chapter has it marked, not only where its author marked it', solo.length >= 5 && missed.length === 0, J(missed.slice(0, 6)));
+    const xw = gpg.locator('.x-read .xt.xx[data-xt]').first();
+    check('glossary: words of the other chapters are marked too, each a button', await xw.count() === 1 && await xw.getAttribute('role') === 'button' && await xw.getAttribute('tabindex') === '0');
+    await xw.scrollIntoViewIfNeeded(); await xw.click();
+    const xtip = norm(await text(gpg, '#xtTip')), xh = await href(gpg, '#xtTip a.xt-tip-a') || '';
+    check('a word of another chapter: a press opens a small window that says what it is and leads to the chapter that explains it', await gpg.locator('#xtTip.pin').isVisible() && /מוסבר בפרק \d+/.test(xtip) && /^#\/lesson\/[a-z0-9]+\/(open|L\d+)/.test(xh) && xh.indexOf('#/lesson/' + ch2.id + '/') !== 0 && await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0, xtip.slice(0, 100) + ' ' + xh);
+    await gpg.keyboard.press('Escape');
+    check('a word of another chapter: Escape closes the small window', await gpg.locator('#xtTip').isHidden());
     check('glossary: a card at the right of the reading, under the top bar, and nothing is covered', await gpg.evaluate(() => { const gl = document.getElementById('gl').getBoundingClientRect(), bl = document.querySelector('.chap .blog').getBoundingClientRect(), top = document.querySelector('.chap-top').getBoundingClientRect(); return gl.right > innerWidth - 40 && gl.right < innerWidth && bl.right <= gl.left && gl.top >= top.bottom && parseFloat(getComputedStyle(document.getElementById('gl')).borderTopLeftRadius) >= 12; }));
     const rel = (t0.r || [])[0];
     if (rel) {
-      await gpg.click('#gl .gl-card.on .gl-l [data-gl="' + rel + '"]');
-      check('glossary: a related word opens its own card', norm(await text(gpg, '#gl .gl-card.on h3')) === gp.terms.find((t) => t.id === rel).t);
+      await gpg.click('#gl .gl-card.hit .gl-l [data-gl="' + rel + '"]');
+      check('glossary: a related word lights its own card', await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === rel && await gpg.locator('#gl .gl-card.hit').count() === 1 && norm(await text(gpg, '#gl .gl-card.hit .gl-he')) === gp.terms.find((t) => t.id === rel).t);
     }
     await gpg.fill('#gl [data-gl-q]', 'zzzz');
     check('glossary: a search with no match says so', /לא נמצא מונח/.test(await text(gpg, '#glBody')) && !(await gpg.locator('#glBody .gl-card').count()));
@@ -544,8 +638,10 @@ async function quizAll(page, form, how) {
       const rows = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
       check('glossary: "נוסחאות" lists only the formulas', rows.length === gp.terms.filter((t) => t.k === 'formula').length && rows.includes(fo.id) && await gpg.getAttribute('#gl [data-gl-f="formula"]', 'aria-pressed') === 'true', J(rows));
       check('glossary: a formula shows its formula and its symbols in its card', await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-s li').count() === fo.s.length));
-      await gpg.click('#gl .gl-t[data-gl="' + fo.id + '"]');
-      check('glossary: a press on the name of a card opens it at the head', await gpg.getAttribute('#gl .gl-card.on', 'data-gl-id') === fo.id && await gpg.locator('#gl .gl-card.on .gl-f math').count() === 1);
+      if (t0.k !== 'formula') {
+        await w0.scrollIntoViewIfNeeded(); await w0.click();
+        check('glossary: a word pressed in the text while the list is narrowed brings the whole list back, at its card', await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && await gpg.getAttribute('#gl [data-gl-f="all"]', 'aria-pressed') === 'true' && await gpg.locator('#glBody .gl-card').count() === gp.terms.length);
+      }
       await gpg.click('#gl [data-gl-f="all"]');
     }
     await gpg.click('.chap-nav .btn.pri');
@@ -565,20 +661,21 @@ async function quizAll(page, form, how) {
       const box = (sel) => tp.locator(sel).first().boundingBox();
       const tb = await box('#toc'), gb = await box('#gl'), ab = await box('.chap .blog'), hb = await box('.chap-top');
       check('the glossary at the right, the contents at the left, the reading between them, all under the top bar', !!tb && !!gb && !!ab && gb.x + gb.width >= 1400 && tb.x <= 40 && tb.x > 0 && ab.x >= tb.x + tb.width && ab.x + ab.width <= gb.x + 1 && tb.y >= hb.y + hb.height && gb.y >= hb.y + hb.height, J([tb, gb, ab]));
-      const gs = await tp.locator('#toc .toc-g').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href'), t: e.textContent.trim(), cur: e.getAttribute('aria-current') })));
-      check('contents: the stages of the chapter: the opening, every topic by its name, the summary', gs.length === ch2.lessons.length + 2 && gs[0].h === '#/lesson/' + ch2.id + '/open' && gs[gs.length - 1].h === '#/lesson/' + ch2.id + '/sum' && ch2.lessons.every((L, i) => gs[i + 1].h === lessonHash(ch2, L) && gs[i + 1].t === L.n), J(gs.slice(0, 3)));
-      check('contents: the topic on the screen is marked, only it', gs.filter((x) => / on\b/.test(x.c)).length === 1 && / on\b/.test(gs[1].c) && gs[1].cur === 'step');
-      const subs = await tp.locator('#toc .toc-s').evaluateAll((a) => a.map((e) => ({ hid: e.hidden, n: e.querySelectorAll('.toc-i').length, h: (e.querySelector('.toc-i') || {}).getAttribute ? e.querySelector('.toc-i').getAttribute('href') : '' })));
+      const gs = await tp.locator('#toc .toc-tree > li.lvl-1 > .node').evaluateAll((a) => a.map((e) => { const l = e.querySelector('a'); return { c: e.className, h: l.getAttribute('href'), t: l.textContent.trim(), cur: l.getAttribute('aria-current'), first: e.firstElementChild.className }; }));
+      check('contents: a tree of the topics of the chapter by their names, the fold arrow before each name (as the previous chapter page)', gs.length === ch2.lessons.length && ch2.lessons.every((L, i) => gs[i].h === lessonHash(ch2, L) && gs[i].t === L.n && gs[i].first === 'tw'), J(gs.slice(0, 3)));
+      check('contents: the topic on the screen is marked, only it', gs.filter((x) => /\bcurrent\b/.test(x.c)).length === 1 && /\bcurrent\b/.test(gs[0].c) && gs[0].cur === 'step' && await tp.locator('#toc .node.current').count() === 1);
+      const subs = await tp.locator('#toc .toc-tree > li.lvl-1').evaluateAll((a) => a.map((e) => { const u = e.querySelector('ul'), l = u && u.querySelector('a'); return { vis: !!u && u.offsetParent !== null, n: u ? u.querySelectorAll('li.lvl-2').length : 0, h: l ? l.getAttribute('href') : '' }; }));
       const secs1 = await tp.locator('.x-read h2.x-sec').count();
-      check('contents: under the topic on the screen its sub-topics, each a place in it; the other topics are folded', subs.length === ch2.lessons.length && !subs[0].hid && subs[0].n === secs1 && subs[0].h === lessonHash(ch2, L1) + '/s1' && subs.slice(1).every((x) => x.hid && x.n >= 1), J(subs));
+      check('contents: under every topic its sub-topics, all open, each a place in its topic', subs.length === ch2.lessons.length && subs[0].n === secs1 && subs[0].h === lessonHash(ch2, L1) + '/s1' && subs.every((x) => x.vis && x.n >= 1), J(subs));
       await tp.click('#toc [data-toc-tw] >> nth=1');
-      check('contents: a folded topic opens in place and shows its sub-topics', await tp.locator('#toc .toc-s >> nth=1').isVisible() && await tp.getAttribute('#toc [data-toc-tw] >> nth=1', 'aria-expanded') === 'true' && /\/L1$/.test(new URL(tp.url()).hash));
+      check('contents: the arrow folds a topic in place', await tp.locator('#toc .toc-tree > li.lvl-1 >> nth=1').locator('ul').isHidden() && await tp.getAttribute('#toc [data-toc-tw] >> nth=1', 'aria-expanded') === 'false' && /\/L1$/.test(new URL(tp.url()).hash));
       await tp.click('#toc [data-toc-tw] >> nth=1');
+      check('contents: and opens it again', await tp.locator('#toc .toc-tree > li.lvl-1 >> nth=1').locator('ul').isVisible() && await tp.getAttribute('#toc [data-toc-tw] >> nth=1', 'aria-expanded') === 'true');
       await tp.evaluate(() => { document.querySelector('.chap .blog').setAttribute('data-kept', '1'); });
-      await tp.click('#toc .toc-i[data-sec="2"]');
+      await tp.click('#toc a[data-sec="2"]');
       await tp.waitForFunction(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40; }, null, { timeout: 5000 }).catch(() => {});
-      await tp.waitForSelector('#toc .toc-i.on[data-sec="2"]', { timeout: 3000 }).catch(() => {});
-      check('contents: a sub-topic of this topic rolls the reading to it, nothing is drawn again, and it is marked', await tp.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40 && document.querySelector('.chap .blog').getAttribute('data-kept') === '1'; }) && await tp.locator('#toc .toc-i.on').count() === 1 && await tp.locator('#toc .toc-i.on[data-sec="2"]').count() === 1 && /\/L1$/.test(new URL(tp.url()).hash));
+      await tp.waitForSelector('#toc .node.current > a[data-sec="2"]', { timeout: 3000 }).catch(() => {});
+      check('contents: a sub-topic of this topic rolls the reading to it, nothing is drawn again, and it alone is marked', await tp.evaluate(() => { const r = document.getElementById('sec-2').getBoundingClientRect(); return r.top < 300 && r.top > -40 && document.querySelector('.chap .blog').getAttribute('data-kept') === '1'; }) && await tp.locator('#toc .node.current').count() === 1 && await tp.locator('#toc .node.current > a[data-sec="2"]').count() === 1 && /\/L1$/.test(new URL(tp.url()).hash));
       check('contents: the whole course is under it, folded', await tp.locator('#toc details.toc-all').count() === 1 && !(await tp.evaluate(() => document.querySelector('#toc details.toc-all').open)) && await tp.locator('#toc .toc-c').first().isHidden());
       await tp.click('#toc .toc-all summary');
       const rows = await tp.locator('#toc .toc-c').evaluateAll((a) => a.map((e) => ({ c: e.className, h: e.getAttribute('href') })));
@@ -605,7 +702,7 @@ async function quizAll(page, form, how) {
       check('Riki: a press outside closes the note', await tp.locator('#rkFabNote').isHidden());
       await tp.click('#toc .toc-c >> nth=0');
       await tp.waitForFunction((c) => location.hash.indexOf('#/lesson/' + c + '/') === 0 && document.querySelector('#toc .toc-c.here[href^="#/lesson/' + c + '/"]'), ch1.id, { timeout: 8000 }).catch(() => {});
-      check('contents: another chapter opens from it, with its own topics', new URL(tp.url()).hash.indexOf('#/lesson/' + ch1.id + '/') === 0 && await tp.locator('#toc').isVisible() && /here/.test(await tp.getAttribute('#toc .toc-c >> nth=0', 'class')) && await tp.locator('#toc .toc-g').count() === ch1.lessons.length + 2);
+      check('contents: another chapter opens from it, with its own topics', new URL(tp.url()).hash.indexOf('#/lesson/' + ch1.id + '/') === 0 && await tp.locator('#toc').isVisible() && /here/.test(await tp.getAttribute('#toc .toc-c >> nth=0', 'class')) && await tp.locator('#toc .toc-tree > li.lvl-1').count() === ch1.lessons.length);
       /* a tall simulation is drawn smaller, whole */
       await tp.goto(BASE + '/maslul/' + lessonHash(ch2, ch2.lessons[1])); await tp.waitForSelector('.x-read .xsim', { timeout: 10000 }).catch(() => {});
       const sim = tp.locator('.x-read .xsim').first();
@@ -633,7 +730,7 @@ async function quizAll(page, form, how) {
       await tm.page.waitForSelector('.chap .blog', { timeout: 10000 }).catch(() => {});
       check('on a phone: the contents and the glossary are closed at first, the reading has the screen', await tm.page.locator('#toc').isHidden() && await tm.page.locator('#gl').isHidden() && await tm.page.locator('.ptop [data-toc-toggle]').isVisible() && await tm.page.locator('.ptop #themeBtn').isVisible() && await tm.page.locator('.ptop [data-gl-toggle]').count() === 0);
       await tm.page.click('.ptop [data-toc-toggle]');
-      check('on a phone: the contents open as a drawer over the reading', await tm.page.locator('#toc').isVisible() && await tm.page.locator('.toc-scrim').isVisible() && await tm.page.locator('#toc .toc-g').count() === ch2.lessons.length + 2 && await tm.page.getAttribute('.ptop [data-toc-toggle]', 'aria-expanded') === 'true');
+      check('on a phone: the contents open as a drawer over the reading', await tm.page.locator('#toc').isVisible() && await tm.page.locator('.toc-scrim').isVisible() && await tm.page.locator('#toc .toc-tree > li.lvl-1').count() === ch2.lessons.length && await tm.page.getAttribute('.ptop [data-toc-toggle]', 'aria-expanded') === 'true');
       await tm.page.click('#toc [data-toc-x]');
       check('on a phone: closed, and nothing wider than the screen', await tm.page.locator('#toc').isHidden() && await tm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await tm.page.click('.ptop [data-toc-toggle]'); await tm.page.click('#toc .toc-glb');
@@ -646,8 +743,18 @@ async function quizAll(page, form, how) {
     await g.ctx.close();
     const gm = await open('/maslul/' + lessonHash(ch2, L1) + '/s2', { width: 390, store: { 'etz7-state:solo': partway() } });
     await gm.page.waitForSelector('.x-read .xt[data-term]', { timeout: 10000 }).catch(() => {});
-    await gm.page.locator('.x-read .xt[data-term]').first().click();
-    await gm.page.waitForSelector('#gl .gl-card.on', { timeout: 5000 }).catch(() => {});
+    /* on a phone a tap on a word opens a small window above it, over lines already read, so the reading goes on under it
+       (the user, 2026-12-21); the glossary sheet opens from the window, not at once */
+    const gw = gm.page.locator('.x-read p .xt[data-term]').first(), gid = await gw.getAttribute('data-term'), gt = gp.terms.find((t) => t.id === gid);
+    await gw.scrollIntoViewIfNeeded(); await gw.click(); await gm.page.waitForTimeout(700);
+    const gtip = norm(await text(gm.page, '#xtTip'));
+    check('on a phone: a tap on a word opens a small window with its name and short explanation, and the glossary stays closed', await gm.page.locator('#xtTip.pin').isVisible() && gtip.includes(gt.t) && gtip.includes(norm(gt.d).slice(0, 30)) && await gm.page.locator('#xtTip .xt-tip-a[data-gl="' + gid + '"]').count() === 1 && await gm.page.locator('#gl').isHidden(), gtip.slice(0, 120));
+    check('on a phone: the small window stands above the word, inside the screen, and hides no line after it', await gm.page.evaluate((id) => { const t = document.getElementById('xtTip').getBoundingClientRect(), w = document.querySelector('.x-read .xt.tip').getBoundingClientRect(), bar = document.querySelector('.ptop').getBoundingClientRect(); return t.bottom <= w.top + 1 && t.top >= bar.bottom - 1 && t.left >= 0 && t.right <= innerWidth && t.width <= 340; }, gid), J(await gm.page.evaluate(() => { const t = document.getElementById('xtTip').getBoundingClientRect(), w = document.querySelector('.x-read .xt.tip'); return [t.top, t.bottom, w && w.getBoundingClientRect().top]; })));
+    await gw.click();
+    check('on a phone: a second tap on the word closes the small window', await gm.page.locator('#xtTip').isHidden() && await gw.getAttribute('aria-describedby') === null);
+    await gw.click(); await gm.page.click('#xtTip .xt-tip-a');
+    await gm.page.waitForSelector('#gl .gl-card.hit', { timeout: 5000 }).catch(() => {});
+    check('on a phone: the window leads to the word in the glossary', await gm.page.locator('#gl').isVisible() && await gm.page.getAttribute('#gl .gl-card.hit', 'data-gl-id') === gid && await gm.page.locator('#xtTip').isHidden());
     check('glossary on a phone: a sheet from below, over a dimmed page', await gm.page.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && r.width === innerWidth && r.top > 80; }) && await gm.page.locator('.gl-scrim').isVisible());
     if (SHOTS) await gm.page.screenshot({ path: join(SHOTS, 'glossary-390.png') });
     await gm.page.click('.gl-scrim', { position: { x: 20, y: 20 } });
@@ -807,6 +914,57 @@ for (const scheme of ['light', 'dark']) {
   await v.ctx.close();
 }
 
+/* ---------- 8b. the look: colours, font and picture that each learner picks (settings) ---------- */
+console.log('8b. the look');
+{
+  const root = (q) => q.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r); return { look: r.getAttribute('data-look'), font: r.getAttribute('data-font'), pri: c.getPropertyValue('--m-pri').trim(),
+    bg: getComputedStyle(document.body).backgroundColor, face: getComputedStyle(document.body).fontFamily.split(',')[0].replace(/"/g, ''), bar: document.querySelector('meta[name="theme-color"]').content, kept: localStorage.getItem('campus:look') }; });
+  const LOOKS = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')).looks, green = LOOKS.find((l) => l.id === 'green');
+  const v = await open('/maslul/#/settings', { scheme: 'light' }), p = v.page;
+  const a = await root(p);
+  check('nobody picked: the campus as it is, and nothing is kept', !a.look && !a.font && a.kept === null && a.face === 'Rubik', JSON.stringify(a));
+  const tiles = await p.locator('#mylook [data-pick^="c:"]').evaluateAll((b) => b.map((x) => [x.getAttribute('data-pick').slice(2), x.innerText.trim(), x.getAttribute('aria-pressed')]));
+  check('the settings offer every look by name, the campus\' own first and marked', tiles.length === LOOKS.length + 1 && tiles[0][0] === 'campus' && tiles[0][2] === 'true' && LOOKS.every((l, i) => tiles[i + 1][0] === l.id && tiles[i + 1][1] === l.n && tiles[i + 1][2] === 'false'), JSON.stringify(tiles));
+  check('each sample is in its own colours', new Set(await p.locator('#mylook .lk-s .a').evaluateAll((e) => e.map((x) => getComputedStyle(x).backgroundColor))).size === tiles.length);
+  await p.evaluate(() => { window.__h1 = document.querySelector('#main h1'); });
+  await p.click('[data-pick="c:green"]');
+  const b = await root(p);
+  check('a press on a look: the colours change at once, the browser\'s bar with them', b.look === 'green' && b.pri === green.day.pri && b.bar === green.day.bg && b.bg !== a.bg, JSON.stringify(b));
+  check('the screen itself is not drawn again', await p.evaluate(() => window.__h1 === document.querySelector('#main h1')));
+  check('it is kept as one JSON value, the kind the account sync carries', JSON.parse(b.kept).c === 'green', b.kept);
+  check('the mark moves to the look that was picked', await p.locator('[data-pick^="c:"][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).join()) === 'c:green');
+  await p.click('[data-pick="f:heebo"]'); await p.click('[data-pick="p:earth"]');
+  const c = await root(p);
+  check('the font changes on the whole site, from the site\'s own files', c.font === 'heebo' && c.face === 'Heebo' && c.look === 'green' && await p.evaluate(() => document.fonts.load('700 20px Heebo', 'א').then((f) => f.length > 0)), JSON.stringify(c));
+  await p.click('#sideNav [data-theme-set="dark"]');
+  const d = await root(p);
+  check('at night: the same look in its night colours', d.look === 'green' && d.pri === green.night.pri && d.bar === green.night.bg, JSON.stringify(d));
+  await p.goto(BASE + '/maslul/#/'); await p.reload({ waitUntil: 'commit' });
+  await p.waitForFunction(() => document.body);
+  check('the next visit opens in the look, before anything is drawn', await p.evaluate(() => [document.documentElement.getAttribute('data-look'), document.documentElement.getAttribute('data-font')].join()) === 'green,heebo');
+  await p.waitForSelector('.hero .hero-ph img');
+  check('the picture that was picked is on the "continue" card', await p.waitForFunction(() => { const i = document.querySelector('.hero .hero-ph img.e'); return i && i.complete && i.naturalWidth > 0 && /earth/.test(i.src); }, null, { timeout: 5000 }).then(() => true, () => false));
+  check('the logo is the same for everybody', await p.locator('.logos img').first().getAttribute('src') === '../assets/img/campus-icon-192.png');
+  await p.evaluate(() => { localStorage.setItem('campus:look', JSON.stringify({ c: 'pink' })); location.hash = '#/me'; });
+  await p.waitForFunction(() => document.documentElement.getAttribute('data-look') === 'pink', null, { timeout: 3000 }).catch(() => {});
+  const e = await root(p);
+  check('a look that arrives from another device shows on the next change of screen', e.look === 'pink' && !e.font, JSON.stringify(e));
+  await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('[data-pick-any]');
+  await p.click('[data-pick-any]');
+  const f = await root(p);
+  check('"surprise": another look, never the one that is on', f.look !== 'pink' && JSON.parse(f.kept).c === (f.look || 'campus'), JSON.stringify(f));
+  await p.click('[data-pick="c:campus"]');
+  check('and back to the campus\' own colours', (await root(p)).look === null);
+  check('no errors, nothing from outside', !v.errors.length && !v.outside.length, v.errors.concat(v.outside).join(' | '));
+  await v.ctx.close();
+  const w = await open('/maslul/#/sys/settings', { width: 390, scheme: 'dark', store: { 'campus:look': '{"c":"nosuch","f":"google","p":"moon"}' } });
+  const g = await root(w.page);
+  check('a look that no longer exists: the campus\' own colours, the rest as picked', g.look === null && g.font === 'google', JSON.stringify(g));
+  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === LOOKS.length + 1 + 4 + 4 && await sideways(w.page) <= 0);
+  if (SHOTS) await w.page.screenshot({ path: join(SHOTS, 'look-390.png'), fullPage: true });
+  await w.ctx.close();
+}
+
 /* ---------- 9. on a phone ---------- */
 console.log('9. on a phone');
 for (const scheme of ['dark', 'light']) {
@@ -823,12 +981,15 @@ for (const scheme of ['dark', 'light']) {
   await h.ctx.close();
   const v = await open('/maslul/#/course/apollo', { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  const vs = await p.locator('.vpath a.vs').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href') })));
-  check(scheme + ': the map from top to bottom, a station for every chapter of the part', JSON.stringify(vs.map((x) => x.id)) === JSON.stringify(C.parts[0].ids), JSON.stringify(vs));
-  check(scheme + ': the chapter "now" is a link straight to where it goes on', vs[1] && /\bnow\b/.test(vs[1].c) && vs[1].h === lessonHash(ch2, ch2.lessons[2]) && /המיקום שלך/.test(await text(p, '.vs.now')) && await p.locator('.vs.now').isVisible(), JSON.stringify(vs[1]));
+  const vs = await p.locator('.wh-list a.wh-i').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), c: e.className, h: e.getAttribute('href') })));
+  check(scheme + ': the wheel of the chapters: every chapter of the course, in order', JSON.stringify(vs.map((x) => x.id)) === JSON.stringify(C.parts.flatMap((P) => P.ids)), JSON.stringify(vs));
+  check(scheme + ': the chapter "now" is a link straight to where it goes on, in the window of the wheel', vs[1] && /\bnow\b/.test(vs[1].c) && /\bon\b/.test(vs[1].c) && vs[1].h === lessonHash(ch2, ch2.lessons[2]) && /המיקום שלך/.test(await text(p, '.wh-i.now')) && await p.locator('.wh-i.now').isVisible(), JSON.stringify(vs[1]));
   check(scheme + ': the side bar of the computer is hidden, and leaves no room', !(await p.locator('#sideNav').isVisible()) && await p.evaluate(() => getComputedStyle(document.getElementById('app')).paddingInlineStart) === '0px');
-  await p.click('.ptabs [data-part="1"]');
-  check(scheme + ': a tab of a part shows its chapters', JSON.stringify(await p.$$eval('.vpath a.vs', (a) => a.map((e) => e.getAttribute('data-ch')))) === JSON.stringify(C.parts[1].ids));
+  check(scheme + ': no buttons of parts, no card of the computer', await p.locator('.ptabs, .parts').count() === 0 && !(await p.locator('.wh-det').isVisible()));
+  const box = await p.evaluate(() => { const b = document.querySelector('.wh-list'), r = b.getBoundingClientRect(); return { scroller: b.scrollHeight > b.clientHeight + 200, inView: r.bottom <= innerHeight, over: getComputedStyle(b).overscrollBehaviorY, snap: getComputedStyle(b).scrollSnapType }; });
+  check(scheme + ': the chapters turn inside their own box (it does not pull the page), with a stop at every chapter', box.scroller && box.over === 'contain' && /y/.test(box.snap) && /mandatory/.test(box.snap), JSON.stringify(box));
+  await p.evaluate(async (id) => { const b = document.querySelector('.wh-list'), el = document.querySelector('.wh-i[data-ch="' + id + '"]'); b.dispatchEvent(new Event('touchstart')); b.scrollTop = el.parentNode.offsetTop + el.parentNode.offsetHeight / 2 - b.clientHeight / 2; await new Promise((r) => setTimeout(r, 300)); }, C.parts[1].ids[0]);
+  check(scheme + ': turned by the finger: the chapter in the window, its part on top, and it ticks', await p.getAttribute('.wh-i.on', 'data-ch') === C.parts[1].ids[0] && await text(p, '[data-wh-part]') === C.parts[1].n.replace(' · ', ': ') && await p.evaluate(() => window.CampusFx.log.includes('tick')));
   check(scheme + ': the rows of the path fit the screen', await sideways(p) <= 0);
   check(scheme + ': no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-390-' + scheme + '.png'), fullPage: true });
@@ -839,6 +1000,48 @@ for (const scheme of ['dark', 'light']) {
   check(scheme + ': a topic on a phone: the quiz after the reading, the way on at the foot', await l.page.evaluate(() => document.getElementById('bqh').getBoundingClientRect().top > document.querySelector('.x-read').getBoundingClientRect().top) && await href(l.page, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]));
   if (SHOTS) await l.page.screenshot({ path: join(SHOTS, 'lesson-390-' + scheme + '.png') });
   await l.ctx.close();
+}
+
+/* ---------- 9b. on an iPhone: the tab bar of the system ---------- */
+console.log('9b. on an iPhone');
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1';
+for (const scheme of ['dark', 'light']) {
+  const h = await open('/maslul/', { width: 390, scheme, ua: IPHONE, motion: 'no-preference', note: { n: 'נועה', r: 1, a: 1, ib: 2 }, store: { 'etz7-state:solo': partway() } });
+  const p = h.page, cdp = await h.ctx.newCDPSession(p);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } }).catch(() => {});
+  const shot = async (n) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, 'iphone-' + scheme + '-' + n + '.png') }); };
+  const bar = () => p.evaluate(() => { const q = (s) => document.querySelector(s), b = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+    return { bar: b(q('.tabbar')), lens: q('.tab-lens').hidden ? null : b(q('.tab-lens')), on: q('.tabbar .tab.on') && b(q('.tabbar .tab.on')), tabs: [...document.querySelectorAll('.tabbar .tab')].map((t) => ({ ...b(t), href: t.getAttribute('href'), cut: t.scrollWidth > t.clientWidth + 1 })), fab: q('.rk-fab-b') && b(q('.rk-fab-b')), H: innerHeight, W: innerWidth, hash: location.hash || '#/' }; });
+  const under = (x) => x.lens && x.on && Math.abs(x.lens.l - x.on.l) < 1.5 && Math.abs(x.lens.w - x.on.w) < 1.5;
+  let x = await bar(); await shot('home');
+  check(scheme + ': the bar floats: space at its sides and below it', x.bar.l >= 10 && x.W - x.bar.r >= 10 && x.H - x.bar.b >= 10 && x.H - x.bar.b < 30, JSON.stringify(x.bar));
+  check(scheme + ': the lens is under the open tab, every tab is a finger wide and no name is cut', under(x) && x.tabs.length === 4 && x.tabs.every((t) => t.w >= 44 && t.h >= 44 && !t.cut), JSON.stringify(x));
+  check(scheme + ': Riki stands above the bar', x.fab && x.fab.b <= x.bar.t - 4);
+  const touch = (type, X, Y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: X, y: Y }] });
+  const mid = (i) => (x.tabs[i].l + x.tabs[i].r) / 2, y = (x.bar.t + x.bar.b) / 2;
+  await touch('touchStart', mid(1), y); await touch('touchEnd'); await p.waitForFunction(() => location.hash === '#/practice', null, { timeout: 3000 }).catch(() => {});
+  const early = await bar(); await p.waitForTimeout(900); let z = await bar();
+  check(scheme + ': a press opens the tab, and the lens travels to it', z.hash === '#/practice' && under(z) && Math.abs(early.lens.l - z.lens.l) > 2, JSON.stringify([early.lens, z.lens, z.on]));
+  await touch('touchStart', mid(1), y); for (let k = 1; k <= 8; k++) { await touch('touchMove', mid(1) + (mid(3) - mid(1)) * k / 8 + 6, y); await p.waitForTimeout(16); }
+  await p.waitForTimeout(350); z = await bar(); await shot('drag');
+  check(scheme + ': the lens follows a finger that slides along the bar, and nothing opens yet', z.hash === '#/practice' && Math.abs((z.lens.l + z.lens.r) / 2 - mid(3) - 6) < 8, JSON.stringify(z.lens));
+  await touch('touchMove', mid(2), y); await touch('touchEnd'); await p.waitForTimeout(1000); z = await bar();
+  check(scheme + ': the tab under the finger opens when it lifts', z.hash === '#/me' && under(z), z.hash);
+  await touch('touchStart', mid(2), y); await touch('touchMove', mid(1), y); await touch('touchMove', mid(1), y - 200); await touch('touchEnd'); await p.waitForTimeout(1000); z = await bar();
+  check(scheme + ': a finger that leaves the bar opens nothing, and the lens goes back', z.hash === '#/me' && under(z) && await p.locator('.tabbar.press, .tabbar[data-hold]').count() === 0, z.hash);
+  await touch('touchStart', mid(2), y); await touch('touchEnd'); await p.waitForTimeout(900); z = await bar();
+  check(scheme + ': a press on the open tab leaves everything in place', z.hash === '#/me' && under(z) && await p.locator('.tabbar.press, .tabbar[data-hold]').count() === 0);
+  await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(200); await shot('end');
+  check(scheme + ': the end of the page clears the bar', await p.evaluate(() => { const m = document.getElementById('main'); return m.lastElementChild.getBoundingClientRect().bottom <= document.querySelector('.tabbar').getBoundingClientRect().top; }));
+  check(scheme + ': nothing scrolls sideways, no errors', await sideways(p) <= 0 && !h.errors.length, h.errors.join(' | '));
+  await h.ctx.close();
+}
+{
+  const s = await open('/maslul/#/sys', { width: 320, ua: IPHONE }), a = await open('/maslul/', { width: 390 });
+  check('the system on a small iPhone: five tabs, no name is cut, nothing scrolls sideways', await s.page.$$eval('.tabbar .tab', (t) => t.length === 5 && t.every((x) => x.scrollWidth <= x.clientWidth + 1)) && await sideways(s.page) <= 0);
+  if (SHOTS) await s.page.screenshot({ path: join(SHOTS, 'iphone-system-320.png') });
+  check('another phone keeps the ordinary bar', await a.page.locator('.tab-lens').count() === 0 && await a.page.evaluate(() => Math.round(document.querySelector('.tabbar').getBoundingClientRect().bottom) === innerHeight));
+  await s.ctx.close(); await a.ctx.close();
 }
 
 /* ---------- 10. the in-person system (#/sys): "a campus of one course" in the same screens ---------- */
@@ -953,7 +1156,7 @@ console.log('10. the in-person system');
   const c = await sys('/maslul/#/sys/course');
   const cp = c.page;
   check('the course screen of the system: the same side bar, with the path marked', await cp.locator('#sideNav a[href="#/sys/schedule"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/checkin"]').count() === 1 && await cp.locator('#sideNav a[href="#/sys/practice"]').count() === 1 && await href(cp, '#sideNav .brand') === '#/sys' && await href(cp, '#sideNav .nav-i.on') === '#/sys/course');
-  const sts = await cp.$$eval('.wave a.st', (a) => a.map((x) => x.className + '|' + x.getAttribute('href')));
+  const sts = await cp.$$eval('.wh-list a.wh-i', (a) => a.map((x) => x.className + '|' + x.getAttribute('href')));
   check('the chapters a trainee went through on the chapter pages: done, and the current one goes on at its next topic', /done/.test(sts[0]) && /now/.test(sts[1]) && sts[1].endsWith('|#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id), sts.slice(0, 3).join(' || '));
   check('the rail: the streak of the course\'s practice', /יום עם מפגש תרגול מלא נספר/.test(await text(cp, '.col-side')));
   check('no errors', c.errors.length === 0, c.errors.join(' | '));
@@ -965,12 +1168,14 @@ console.log('10. the in-person system');
   await c1.ctx.close();
 
   /* the practice exam of a part: opens once every chapter of the part is passed, as on the course page of the previous system */
-  const pxl = norm(await (async () => { const x = await sys('/maslul/#/sys/course'); await x.page.waitForSelector('.px[data-px="0"]:not([hidden])', { timeout: 5000 }).catch(() => {}); const t = await text(x.page, '.px[data-px="0"]') + '|' + await x.page.locator('.px[data-px="0"] .tp.exam.lock').count() + '|' + await x.page.locator('.px:not([hidden])').count(); await x.ctx.close(); return t; })());
+  const pxl = norm(await (async () => { const x = await sys('/maslul/#/sys/course'); await x.page.waitForSelector('.px[data-px="0"]:not([hidden])', { timeout: 5000 }).catch(() => {}); const t = await text(x.page, '.px[data-px="0"]') + '|' + await x.page.locator('.px[data-px="0"] .tp.exam.lock').count() + '|' + await x.page.locator('.px:not([hidden]):not(.px-off)').count(); await x.ctx.close(); return t; })());
   check('the practice exam of the part chosen on the map waits for the exams of its chapters, and says how many passed', /נפתח אחרי מבחני התרגול של 5 הפרקים \(1 עברו\)/.test(pxl) && /\|1\|1$/.test(pxl), pxl);
   const P1 = C.parts[0].ids, allx = {};
   P1.forEach((id) => { allx['campus:apollo-' + id.slice(2) + ':exam'] = J({ score: 0.8, best: 0.8, passed: true, day: T - 2 }); });
   const px = await sys('/maslul/#/sys/course', { rec: { extra: allx } });
-  await px.page.click('.parts .part[data-part="0"]');                 /* the map opens on the part of the current chapter (part 2 now) */
+  await px.page.evaluate(async () => {                               /* the wheel opens on the current chapter (part 2 now): turn it to part 1 */
+    const b = document.querySelector('.wh-list'), el = document.querySelector('.wh-i[data-pi="0"]');
+    b.scrollTop = el.parentNode.offsetTop + el.parentNode.offsetHeight / 2 - b.clientHeight / 2; await new Promise((r) => setTimeout(r, 300)); });
   await px.page.waitForSelector('.px[data-px="0"] a.tp', { timeout: 5000 }).catch(() => {});
   check('every chapter of the part passed: the exam of the part opens, 30 questions', await href(px.page, '.px[data-px="0"] a.tp') === '#/sys/exam/part/p1' && /30 שאלות/.test(await text(px.page, '.px[data-px="0"]')), await text(px.page, '.px[data-px="0"]'));
   await px.page.click('.px[data-px="0"] a.tp');

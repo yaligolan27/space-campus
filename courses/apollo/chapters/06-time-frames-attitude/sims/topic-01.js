@@ -250,7 +250,7 @@
         K.text(ctx, r[1] ? '+' + r[1] : '', 16, y, r[2], K.NUM, 'left');
       });
     }
-    api.onDraw(draw); api.loop(function (dt) { t = (t + dt) % 20; draw(); });
+    api.onDraw(draw); api.loop(function (dt) { t = ((t + dt) % 20 + 20) % 20; draw(); });
   });
   Campus.gloss('g-leap', function (host, api) {
     var C = api.colors, cv = api.canvas(0.5);

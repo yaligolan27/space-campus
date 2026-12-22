@@ -9,6 +9,8 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
   <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline), for every course
   <out>/data/<course>-cards.json  the review questions of every chapter, for the daily practice of the campus (one
                                 practice for all the digital courses)
+                                and the names of the looks a learner can pick
+  <out>/looks.css               the colours of those looks (tools/build_looks.py, from engine/looks.json)
   <out>/data/covers/<course>.svg  the picture of the course on its card: courses/<course>/cover.svg, or, for a course that
                                 has none yet, one drawn here from its id, so no two courses share a picture
 
@@ -52,6 +54,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_looks  # noqa: E402
 
 
 
@@ -72,16 +75,43 @@ def short(name: str) -> str:
     return name.split(":")[0].strip()
 
 
-def course(packs: Path, cid: str):
+def soon_parts(courses_dir: Path, cid: str, parts: list, built: dict) -> list:
+    """The parts of the course map with the chapters still in preparation. A chapter listed in course.json whose folder
+    is not built yet (the user, 2026-12-21: show the rest of the chapters in grey, "in preparation"; each one lights up
+    when it is built) becomes a grey station ("soon": number, name and question) in its part, after its built chapters
+    when its number is higher. built: slug -> pack id of the built chapters. With nothing in preparation the parts of
+    the pack stay as they are."""
+    cj = courses_dir / cid / "course.json"
+    if not cj.is_file():
+        return parts
+    src = json.loads(cj.read_text(encoding="utf-8"))
+    by = {e["slug"]: e for e in src.get("chapters", [])}
+    if all(s in built for p in src.get("parts", []) for s in p.get("chapters", []) if s in by):
+        return parts
+    out = []
+    for p in src.get("parts", []):
+        slugs = [s for s in p.get("chapters", []) if s in by]
+        soon = [{"num": by[s]["n"], "n": by[s]["title"], "short": short(by[s]["title"]), "why": plain(by[s].get("guiding_question", ""))}
+                for s in slugs if s not in built]
+        ids = [built[s] for s in slugs if s in built]
+        if not ids and not soon:
+            continue
+        n = plain(p["title"])
+        out.append({"n": n, "short": n.split("·")[-1].strip(), "w": plain(p.get("sub", "")), "ids": ids, **({"soon": soon} if soon else {})})
+    return out
+
+
+def course(packs: Path, cid: str, courses_dir: Path = None):
     dom = json.loads((packs / cid / "domain.json").read_text(encoding="utf-8"))
     topics = {t["id"]: t for b in dom.get("branches", []) for t in b.get("topics", [])}
-    chapters, cards = [], []
+    chapters, cards, terms, built = [], [], [], {}
     for p in dom.get("parts", []):
         for pid in p["ids"]:
             f = packs / cid / f"{pid}.json"
             if not f.exists():
                 continue
             pk = json.loads(f.read_text(encoding="utf-8"))
+            built[pk.get("slug") or pid] = pid
             t = topics.get(pid, {})
             lessons = []
             for L in pk.get("lessons", []):
@@ -94,13 +124,21 @@ def course(packs: Path, cid: str):
                 "id": pid, "num": pk.get("num"), "n": pk["n"], "short": short(pk["n"]), "why": pk.get("why") or t.get("what", ""),
                 "hours": pk.get("hours"), "lessons": lessons,
             })
+            # the words of the glossary of the chapter, short: the chapter screen marks them in the text of every chapter of
+            # the course, and its small window says the word, what it is and where it is explained (lesson, sub-topic)
+            for g in pk.get("terms", []):
+                at = next(((L["id"], L["sections"].index(g["a"]) + 1) for L in pk.get("lessons", []) if g.get("a") in (L.get("sections") or [])), None)
+                terms.append({"id": g["id"], "t": g["t"], "d": g.get("d", ""), "ch": pid} | ({"en": g["en"]} if g.get("en") else {})
+                             | ({"L": at[0], "s": at[1]} if at else {}))
             for c in pk.get("cards", []):
                 if c.get("type") != "mcq" or not c.get("options"):
                     continue
                 cards.append({k: c[k] for k in ("id", "sec", "q", "options", "ok", "why", "a", "explain") if k in c} | {"ch": pid})
     parts = [{"n": p["n"], "short": p["n"].split("·")[-1].strip(), "w": p.get("w", ""), "ids": p["ids"]} for p in dom.get("parts", [])]
+    if courses_dir:
+        parts = soon_parts(courses_dir, cid, parts, built)
     outline = {"id": cid, "name": dom.get("name"), "add": dom.get("add"), "n": dom.get("n"), "parts": parts, "chapters": chapters}
-    return outline, cards
+    return outline, cards, terms
 
 
 LTR = re.compile(r"<span class=['\"]ltr['\"]>(.*?)</span>", re.S)
@@ -347,21 +385,28 @@ def main():
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
             raise SystemExit(f"maslul: no packs for course '{cid}' in {a.packs} (tools/build_hub_apollo.py --course {cid})")
-        c, cards = course(Path(a.packs), cid)
+        c, cards, terms = course(Path(a.packs), cid, Path(a.courses))
         if not c["chapters"]:
             print(f"maslul: {cid} has no built chapter yet, left out of the campus until it has one")
             continue
         c["status"] = reg["status"]
         (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
         catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
                         "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover(Path(a.courses), cid, regs.index(reg), out)})
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
             catalog[-1]["building"] = True
+        if str(reg.get("spotify", "")).startswith("https://open.spotify.com/"):   # the course podcast is also on Spotify
+            catalog[-1]["spotify"] = reg["spotify"]
+        soon = sum(len(p.get("soon", [])) for p in c["parts"])
+        if soon:                         # chapters still in preparation: grey stations on the course map
+            catalog[-1]["soon"] = soon
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
-    (out / "catalog.json").write_text(json.dumps({"courses": catalog}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    looks = build_looks.write(Path(a.out))      # looks.css, beside the app's own styles; the settings list them by name
+    (out / "catalog.json").write_text(json.dumps({"courses": catalog, "looks": looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):
         return
     # [Apollo adaptation] the in-person system of Apollo (#/sys)

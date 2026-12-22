@@ -11,7 +11,7 @@
   --m-coral:#FF7D5C;--m-corals:#47221B;--m-corali:#FFAD98;
   --m-vio:#9C86FF;--m-vios:#2B2365;--m-vioi:#C6BAFF;
   --m-ok:#12A160;--m-okd:#0B7444;--m-oks:#0F3B2C;--m-oki:#6BE3A8;
-  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;--m-logobg:#FFFFFF;
+  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;
   --m-glow:radial-gradient(900px 420px at 70% -120px,#1B2B78 0%,transparent 70%);
   --m-stars:radial-gradient(1.2px 1.2px at 40px 60px,#ffffffb0 50%,transparent 51%),radial-gradient(1px 1px at 150px 210px,#ffffff80 50%,transparent 51%),radial-gradient(1.4px 1.4px at 260px 90px,#cfe0ffb0 50%,transparent 51%),radial-gradient(1px 1px at 330px 300px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 440px 170px,#ffffff90 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90px 380px,#ffe9b0a0 50%,transparent 51%),radial-gradient(1px 1px at 210px 450px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 480px 420px,#ffffff80 50%,transparent 51%),radial-gradient(1px 1px at 380px 30px,#ffffff60 50%,transparent 51%),radial-gradient(1px 1px at 20px 250px,#ffffff60 50%,transparent 51%);
   --m-font:"Rubik","Noto Sans Hebrew","Segoe UI","Arial Hebrew",Arial,sans-serif;
@@ -24,6 +24,6 @@
   --m-coral:#F0623E;--m-corals:#FFE6DE;--m-corali:#A9371B;
   --m-vio:#7355F0;--m-vios:#ECE8FF;--m-vioi:#4A35B5;
   --m-ok:#0F9153;--m-okd:#0A6B3D;--m-oks:#DBF5E7;--m-oki:#0A6B3D;
-  --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;--m-logobg:transparent;
+  --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;
   --m-glow:none;--m-stars:none;
 }

@@ -82,7 +82,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   html{scroll-padding-top:calc(var(--top-h) + var(--sat) + 12px)}
   body{font-size:17px;line-height:1.75}
 
-  /* top bar: where you are. The crests lead to the campus, the title to the course.
+  /* top bar: where you are. The icon leads to the campus, the title to the course.
      It is a translucent material: clear while the page is at its top, frosted once something scrolls under it, with a
      hairline that appears at the same moment (.scrolled comes from feel.js). The material is a layer of its own (::before),
      not a filter on the bar itself: a filter there would make the bar the frame of reference of the tab bar, which lives
@@ -100,10 +100,9 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
      has scrolled under (.lt / .lt-in from feel.js) */
   .lt .tb-title,.lt .crumbs strong{opacity:0;transform:translateY(7px);transition:opacity .22s,transform .4s cubic-bezier(.32,.72,0,1)}
   .lt.lt-in .tb-title,.lt.lt-in .crumbs strong{opacity:1;transform:none}
-  .brand{gap:8px}.brand img{height:30px}.brand i{height:20px}.brand b,.brand-sub{display:none}
+  .brand{gap:8px}.brand img{height:30px}.brand b,.brand-sub{display:none}
   /* Riki's status line: one flowing sentence, not a narrow label beside it */
   .rk-status{display:block}.rk-status i{display:inline-block;margin-inline-end:8px}
-  .topbar .brand img+i,.topbar .brand i+img{display:block}
   .tb-title{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-family:var(--f-display);font-size:27px;line-height:1;font-weight:700;color:var(--text);text-decoration:none;padding-block:6px}
   .crumbs{display:block;flex:1;min-width:0;font-size:0}
@@ -279,12 +278,11 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 
 /* a small phone on its side: thin bars, and the top one scrolls away with the page */
 /* ---------- the narrowest phones (under 360px) ---------- */
-/* A top bar that also holds a pair of buttons (the course system: schedule | materials) has no room for two crests. */
+/* A top bar that also holds a pair of buttons (the course system: schedule | materials) is tight here. */
 @media (max-width:359px){
   .topbar{gap:6px;padding-left:max(10px,var(--sal));padding-right:max(10px,var(--sar))}
   .topbar>.tb-group:not(.tb-tabs){min-width:0}
   .topbar>.tb-group:not(.tb-tabs) .tb-btn{padding-left:9px;padding-right:9px;font-size:12.5px;min-width:0}
-  .topbar:has(>.tb-group:not(.tb-tabs)) .brand img+i,.topbar:has(>.tb-group:not(.tb-tabs)) .brand i+img{display:none}
 }
 
 @media (max-width:760px) and (max-height:480px){

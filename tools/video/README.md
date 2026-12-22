@@ -44,6 +44,13 @@ always Hebrew.
 | `ch05_t5` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t5.script.md` | `ch05_t5_script.py` | `ch05_t5.js` + `ch05_t5.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
 | `ch05_t6` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t6.script.md` | `ch05_t6_script.py` | `ch05_t6.js` + `ch05_t6.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
 | `ch05_summary` | `courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary.script.md` | `ch05_summary_script.py` | `ch05_summary.js` + `ch05_summary.html`, on `core.js` + `ch01_kit.js` + `ch05_kit.js` |
+| `hn02_opening` | `courses/spaceeng/chapters/02-propulsion/videos/opening.script.md` (course הנדסת חלל, Hebrew only) | `hn02_opening_script.py` | `hn02_opening.js` + `hn02_opening.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
+| `hn02_t1` | `courses/spaceeng/chapters/02-propulsion/videos/t1.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t1_script.py` | `hn02_t1.js` + `hn02_t1.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
+| `hn02_t2` | `courses/spaceeng/chapters/02-propulsion/videos/t2.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t2_script.py` | `hn02_t2.js` + `hn02_t2.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
+| `hn02_t3` | `courses/spaceeng/chapters/02-propulsion/videos/t3.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t3_script.py` | `hn02_t3.js` + `hn02_t3.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
+| `hn02_t4` | `courses/spaceeng/chapters/02-propulsion/videos/t4.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t4_script.py` | `hn02_t4.js` + `hn02_t4.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
+| `hn02_t5` | `courses/spaceeng/chapters/02-propulsion/videos/t5.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t5_script.py` | `hn02_t5.js` + `hn02_t5.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
+| `hn02_t6` | `courses/spaceeng/chapters/02-propulsion/videos/t6.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t6_script.py` | `hn02_t6.js` + `hn02_t6.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `streak_why` | `tools/video/streak_why/script.md` (Hebrew only, campus-wide: the first visit of the daily practice) | `streak_why_script.py` | `streak_why.js` + `streak_why.html`, on `core.js` |
 
 Chapters 2 to 5 (2026-12-09): the English version is recorded first, with a free Microsoft neural voice; the Hebrew
