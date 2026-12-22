@@ -9,7 +9,7 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
   <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline), for every course
   <out>/data/<course>-cards.json  the review questions of every chapter, for the daily practice of the campus (one
                                 practice for all the digital courses)
-                                and the names of the looks a learner can pick
+                                and the looks a learner can pick (colours, skies, worlds)
   <out>/looks.css               the colours of those looks (tools/build_looks.py, from engine/looks.json)
   <out>/data/covers/<course>.svg  the picture of the course on its card: courses/<course>/cover.svg, or, for a course that
                                 has none yet, one drawn here from its id, so no two courses share a picture
@@ -323,12 +323,13 @@ def digital_courses(courses_dir: Path) -> list:
 
 
 def logo(page: Path):
-    """The logo of the campus goes into the page itself: it is on the first thing a screen draws, and its colours follow day and night."""
+    """The logo of the campus goes into the page itself: it is on the first thing a screen draws, and its colours follow day and
+    night. So does the drawing of the "continue" card that is made of the colours of the look (engine/art-orbits.svg)."""
     if not page.is_file():                                             # data alone was asked for, with no page beside it
         return
     s = page.read_text(encoding="utf-8")
-    for name in ("word", "mark"):
-        s = s.replace("{{LOGO_" + name.upper() + "}}", (Path(__file__).resolve().parent.parent / "engine" / f"logo-{name}.svg").read_text(encoding="utf-8").strip())
+    for name in ("logo-word", "logo-mark", "art-orbits"):
+        s = s.replace("{{" + name.upper().replace("-", "_") + "}}", (Path(__file__).resolve().parent.parent / "engine" / f"{name}.svg").read_text(encoding="utf-8").strip())
     page.write_text(s, encoding="utf-8")
 
 
@@ -374,7 +375,7 @@ def main():
             catalog[-1]["soon"] = soon
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
     looks = build_looks.write(Path(a.out))      # looks.css, beside the app's own styles; the settings list them by name
-    (out / "catalog.json").write_text(json.dumps({"courses": catalog, "looks": looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "catalog.json").write_text(json.dumps({"courses": catalog, **looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):
         return
     # [Apollo adaptation] the in-person system of Apollo (#/sys)

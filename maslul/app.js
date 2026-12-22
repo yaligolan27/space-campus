@@ -617,6 +617,7 @@
 
   /* ---------- the theme: one choice for the whole site (campus:theme) ---------- */
   function setTheme(t) {
+    LOOK_T = null;
     R.setAttribute('data-theme', t);
     try { localStorage.setItem('campus:theme', t); } catch (e) {}
     barColor();
@@ -633,14 +634,18 @@
   }
 
   /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
-     Kept as one JSON value, campus:look = {c: colours, f: font, p: picture of the "continue" card}, so campus-sync.js carries
-     it to the account and the look is the same on every device; day or night stays with the device (campus:theme). The colours
-     are looks.css (engine/looks.json) under data-look, the font is --m-font under data-font (app.css): a look never changes
-     a screen, a size or a word, and the logo is one for everybody. index.html sets both before the first paint. */
+     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font, p: picture of the "continue"
+     card}, so campus-sync.js carries it to the account and the look is the same on every device; day or night stays with the
+     device (campus:theme). The colours are looks.css (engine/looks.json) under data-look, the sky is a picture there under
+     data-sky, the font is --m-font under data-font (app.css): a look never changes a screen, a size or a word, and the logo
+     is one for everybody. A world is colours, a sky and a picture that go together, with their day or night, in one press.
+     index.html sets all of it before the first paint. How to add any of these: docs/looks.md. */
   var LOOK_KEY = 'campus:look';
-  var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData) */
+  var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the next two */
+  var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
   var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
-  var PICS = [{ id: 'draw', n: 'ציור' }, { id: 'earth', n: 'כדור הארץ' }, { id: 'moon', n: 'הירח' }, { id: 'station', n: 'תחנת החלל' }];
+  var PICS = [{ id: 'draw', n: 'ציור' }, { id: 'earth', n: 'כדור הארץ' }, { id: 'moon', n: 'הירח' }, { id: 'station', n: 'תחנת החלל' },
+    { id: 'saturn', n: 'שבתאי' }, { id: 'jupiter', n: 'צדק' }, { id: 'mars', n: 'מאדים' }, { id: 'orbits', n: 'מסלולים' }];
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
   function lookRaw() { try { return localStorage.getItem(LOOK_KEY) || ''; } catch (e) { return ''; } }
   function lookNow() {
@@ -648,25 +653,48 @@
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
     function known(list, id) { return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
-    return { c: known(LOOKS, o.c), f: known(FONTS, o.f), p: known(PICS, o.p) };
+    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), p: known(PICS, o.p) };
   }
   function lookShow() {
     var k = lookNow(); LOOK_SEEN = lookRaw();
-    [['data-look', k.c, 'campus'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
-    barColor();
-    [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) { var v = b.getAttribute('data-pick').split(':'); b.setAttribute('aria-pressed', String(k[v[0]] === v[1])); });
+    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
+    barColor(); lookMark(k);
+  }
+  function worldOn(k, w) { return k.c === w.c && k.b === w.b && k.p === w.p; }
+  function lookMark(k) {                                                     /* the samples of what is picked are marked */
+    [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
+      var v = b.getAttribute('data-pick').split(':');
+      b.setAttribute('aria-pressed', String(v[0] === 'w' ? WORLDS.some(function (w) { return w.id === v[1] && worldOn(k, w); }) : k[v[0]] === v[1]));
+    });
   }
   function barColor() {                                                      /* the browser's own bar takes the ground of the screen */
-    var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(R).getPropertyValue('--m-bg').trim();
-    if (m && c) m.setAttribute('content', c);
+    var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.body).backgroundColor, v = (c.match(/[\d.]+/g) || []).slice(0, 3);
+    /* a mixed colour (the ground under a sky) reads as color(srgb 0.1 0.2 0.3), which the bar does not take */
+    if (m && v.length === 3) m.setAttribute('content', '#' + v.map(function (n) { return ('0' + Math.round(/^color/.test(c) ? n * 255 : +n).toString(16)).slice(-2); }).join('').toUpperCase());
   }
-  /* a pick shows at once, spreading from the finger; the screen itself is not drawn again */
+  /* a pick is marked at once and shows spreading from the finger; the screen itself is not drawn again */
   function lookPick(what, id, x, y) {
-    var k = lookNow(), was = k[what]; k[what] = id;
-    if (was === id) return;
+    var k = lookNow(), w = what === 'w' && WORLDS.filter(function (o) { return o.id === id; })[0];
+    if (w) lookSet({ c: w.c, b: w.b, f: k.f, p: w.p }, w.t, x, y);
+    else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, null, x, y); }
+  }
+  var LOOK_N = 0, LOOK_T = null;                                              /* the last pick wins, whichever sky arrives first; the day or night of a world that is on its way */
+  function lookSet(k, theme, x, y) {
+    var was = lookNow(), now = R.getAttribute('data-theme'), n = ++LOOK_N;
+    if (theme) LOOK_T = theme === now ? null : theme;
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
     if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush();
-    if (what === 'c') spread(lookShow, x, y); else lookShow();
+    lookMark(k);
+    if (was.c === k.c && was.b === k.b && !LOOK_T) { lookShow(); return; }
+    skyReady(k.b, LOOK_T || now, function () { if (n === LOOK_N) spread(function () { if (LOOK_T) setTheme(LOOK_T); lookShow(); }, x, y); });
+  }
+  /* the picture of the sky is brought before it shows, so it comes in whole; a slow network does not hold the pick */
+  function skyReady(id, theme, then) {
+    if (id === 'none') { then(); return; }
+    var im = new Image(), done = false;
+    function go() { if (!done) { done = true; then(); } }
+    im.onload = im.onerror = go; setTimeout(go, 1500);
+    im.src = 'media/sky/' + id + '-' + (theme === 'light' ? 'd' : 'n') + (matchMedia('(max-aspect-ratio:4/5)').matches ? 't' : 'w') + '.webp';
   }
   function spread(paint, x, y) {
     if (!document.startViewTransition || !R.animate || x == null || matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(); return; }
@@ -683,7 +711,20 @@
   function lookTiles() {
     var k = lookNow();
     return '<div class="lk-g" role="group" aria-label="צבעים">' + LOOKS.map(function (l) {
-      return '<button type="button" class="lk" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
+      return '<button type="button" class="lk c" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
+    }).join('') + '</div>';
+  }
+  /* a world: its sky on its own ground, by its own day or night, and the "continue" card in its colours with its picture */
+  function worldTiles() {
+    var k = lookNow();
+    return '<div class="lk-g four" role="group" aria-label="עולמות">' + WORLDS.map(function (w) {
+      return '<button type="button" class="lk" data-pick="w:' + esc(w.id) + '" aria-pressed="' + worldOn(k, w) + '"><span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"' + (w.t ? ' data-m="' + esc(w.t) + '" style="background-color:' + esc(w.g) + '"' : '') + '></i><i class="h">' + heroArt(w.p) + '</i></span><b>' + esc(w.n) + '</b>' + ic('check') + '</button>';
+    }).join('') + '</div>';
+  }
+  function skyTiles() {
+    var k = lookNow();
+    return '<div class="lk-g four" role="group" aria-label="רקע">' + SKIES.map(function (b) {
+      return '<button type="button" class="lk" data-pick="b:' + esc(b.id) + '" aria-pressed="' + (k.b === b.id) + '"><span class="lk-b sky-s" data-b="' + esc(b.id) + '" aria-hidden="true"></span><b>' + esc(b.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
   function fontTiles() {
@@ -700,11 +741,15 @@
   }
 
   /* ---------- pictures ---------- */
-  /* the picture of the "continue" card: the drawing in the colours of the look, or real photographs cut out on them (NASA,
-     public domain: Earth AS17-148-22727, the Moon AS11-44-6667, the station S102E5363, Skylab SL4-143-4706) */
-  var PHOTOS = { earth: ['earth', 'iss'], moon: ['moon', 'skylab'], station: ['station'] };
+  /* the picture of the "continue" card: a drawing in the colours of the look, or real photographs cut out on them (NASA,
+     public domain: Earth AS17-148-22727, the Moon AS11-44-6667, the station S102E5363, Skylab SL4-143-4706, Mars PIA00407,
+     Jupiter PIA26077, Saturn PIA11141) */
+  var PHOTOS = { earth: ['earth', 'iss'], moon: ['moon', 'skylab'], station: ['station'], saturn: ['saturn'], jupiter: ['jupiter'], mars: ['mars'] };
+  var ORBITS = document.getElementById('artOrbits').innerHTML;                /* drawn once, in engine/art-orbits.svg */
   function heroArt(pic) {
-    var ph = PHOTOS[pic || lookNow().p];
+    pic = pic || lookNow().p;
+    var ph = PHOTOS[pic];
+    if (pic === 'orbits') return ORBITS;
     if (ph) return '<span class="hero-art hero-ph" data-ph="' + ph[0] + '" aria-hidden="true">' + ph.map(function (f, i) { return '<img class="' + (i ? 's' : 'e') + '" src="media/look/' + f + '.webp" alt="" decoding="async" draggable="false">'; }).join('') + '</span>';
     return '<svg class="hero-art" viewBox="0 0 460 200" preserveAspectRatio="xMinYMid slice" aria-hidden="true">' +
       '<g class="ha-l"><circle cx="300" cy="30" r="1.2" opacity=".7"/><circle cx="380" cy="120" r="1" opacity=".5"/><circle cx="250" cy="170" r="1.3" opacity=".6"/><circle cx="420" cy="60" r="1" opacity=".6"/><circle cx="330" cy="90" r="1" opacity=".4"/></g>' +
@@ -4841,10 +4886,13 @@
     APP.innerHTML = (sys ? sbar(setHref(), s, pr) : cbar(setHref(), s, pr)) + '<main class="wrap narrow set" id="main">' +
       '<div class="hello"><h1>הגדרות</h1><p>העיצוב שלי, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
       '<section class="card" id="mylook" aria-label="העיצוב שלי"><div class="card-h"><h2>העיצוב שלי</h2></div>' +
-        '<div class="set-l set-any"><span class="grow"><b>צבעים</b><small>הצבעים, הגופן והתמונה נשמרים בחשבון ומופיעים בכל מכשיר.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + lookTiles() +
+        '<div class="set-l set-any"><span class="grow"><b>עולמות</b><small>צבעים, רקע ותמונה שמתאימים זה לזה, בלחיצה אחת.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
+        '<div class="set-l"><span class="grow"><b>צבעים</b></span></div>' + lookTiles() +
+        '<div class="set-l"><span class="grow"><b>רקע</b><small>מאחורי המסכים. בשיעור ובמבחן הרקע נשאר חלק.</small></span></div>' + skyTiles() +
         '<div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. נשמר במכשיר הזה.</small></span>' + themeSeg() + '</div>' +
         '<div class="set-l"><span class="grow"><b>גופן</b></span></div>' + fontTiles() +
-        '<div class="set-l"><span class="grow"><b>התמונה בכרטיס "ממשיכים"</b><small>הצילומים: נאס״א.</small></span></div>' + picTiles() + '</section>' +
+        '<div class="set-l"><span class="grow"><b>התמונה בכרטיס "ממשיכים"</b></span></div>' + picTiles() +
+        '<p class="set-src">העיצוב נשמר בחשבון ומופיע בכל מכשיר. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p></section>' +
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
         (window.CampusFx ? '<section class="card" aria-label="צלילים"><div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
           '<button type="button" class="sw" data-fx-sound aria-pressed="' + (window.CampusFx.sound() ? 'true' : 'false') + '" aria-label="' + (window.CampusFx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div></section>' : '') +
@@ -5070,7 +5118,7 @@
         });
       });
     }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (cat) {
-      LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []);
+      LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []); SKIES = SKIES.slice(0, 1).concat(cat.skies || []); WORLDS = cat.worlds || [];
       /* then the outline of every course in it (a few KB each) */
       return Promise.all((cat.courses || []).map(function (e) {
         return fetch('data/' + e.id + '.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -5119,10 +5167,10 @@
       });
       document.addEventListener('click', function (e) {                       /* the settings, "העיצוב שלי" */
         var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any]'); if (!b) return;
-        var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k;
+        var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k = lookNow();
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
-        k = lookNow(); v = LOOKS.filter(function (l) { return l.id !== k.c; });
-        lookPick('c', v[Math.floor(Math.random() * v.length)].id, x, y);
+        function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
+        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f, p: any(PICS, k.p) }, null, x, y);          /* a surprise: colours, a sky and a picture */
       });
       document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never

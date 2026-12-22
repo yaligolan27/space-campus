@@ -23,6 +23,21 @@ h1,h2,h3,h4,p{margin:0}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* ---- the sky: the picture a learner picks to stand behind the screens (settings, "רקע"; the files are named in looks.css) ----
+   It lies on the ground of the look: the night files are light added to it (screen), the day files are ink on it (multiply),
+   so every sky goes with every colour. Only behind the screens with the menu; a lesson, an exam and a practice round stay
+   plain. Words that stand on the ground itself get a soft edge of its colour, and words in the quiet colour come closer to
+   the ink; a new screen with such words adds them to the list here (tools/e2e_maslul.mjs looks for ones that are missing). */
+:root[data-sky]{--mut:color-mix(in srgb,var(--m-mut) 50%,var(--m-ink2));--edge:0 0 2px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg),0 0 20px var(--bg)}
+:root[data-sky]:not([data-theme="light"]){--bg:color-mix(in srgb,var(--m-bg) 62%,#000000)}
+:root[data-sky] body{background-image:none}
+:root[data-sky] body:has(#sideNav)::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
+:root[data-sky] body:has(#sideNav)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
+:root[data-sky][data-theme="light"] body:has(#sideNav)::before,:root[data-theme="light"] .sky-s:not([data-m="dark"]),.sky-s[data-m="light"]{background-blend-mode:multiply}
+:root[data-sky] :is(.hello,.topline,.sec-h,.me-foot,.wh-hint,.back,.mtop-b){text-shadow:var(--edge)}
+:root[data-sky] :is(.hello,.topline,.sec-h) :is(.av,.streak,.btn,.chip,.iconbtn){text-shadow:none}
+:root[data-sky] :is(.cc.ghost,.side-link){background:var(--sf)}
+:root[data-sky] body:has(#sideNav) .empty{background:var(--sf);border-radius:20px;padding-inline:20px;text-shadow:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ic{width:22px;height:22px;flex:none;display:block}
 .grow{flex:1 1 auto;min-width:0}
@@ -76,8 +91,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .hello p{font-size:16px;color:var(--mut)}
 
 /* ---- "continue": the one primary action of a home screen ---- */
-.hero{position:relative;overflow:hidden;background:var(--hero);border-radius:26px;box-shadow:0 6px 0 var(--herod);color:var(--hink);padding:26px 30px;display:flex;align-items:center;gap:20px;min-height:196px}
-.hero-t{position:relative;flex:1 1 auto;max-width:560px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:1}
+.hero{position:relative;overflow:hidden;background:var(--hero) linear-gradient(112deg,transparent 58%,var(--m-hero2,var(--hero)) calc(58% + .7px));border-radius:26px;box-shadow:0 6px 0 var(--herod);color:var(--hink);padding:26px 30px;display:flex;align-items:center;gap:20px;min-height:196px}
+.hero-t{position:relative;flex:1 1 auto;max-width:min(560px,54%);display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:1}
 .hero-t small{font-size:14.5px;font-weight:600;color:var(--hsub)}
 .hero-t h2{font-size:27px;font-weight:800;line-height:1.2}
 .hero-t p{font-size:16px;color:var(--hsub2)}
@@ -86,13 +101,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .ha-l{fill:var(--m-hink,#FFFFFF)}.ha-c{fill:none;stroke:var(--m-hink,#FFFFFF)}
 .ha-p{fill:var(--m-h-p,#5E8BFF)}.ha-g{fill:var(--m-h-g,#9DF0C8);fill-opacity:.85}.ha-r{stroke:var(--m-h-r,#CFE0FF)}
 .ha-o{stroke:var(--m-h-o,#FFD978)}.ha-d{fill:var(--m-h-o,#FFD978)}.ha-w{fill:var(--m-h-w,#8FB4FF);stroke:var(--m-hink,#FFFFFF)}.ha-b{fill:var(--m-h-b,#FFB81C);stroke:var(--m-hink,#FFFFFF)}
+.hero>svg.hero-art{top:auto;bottom:0;height:auto;max-height:100%;aspect-ratio:13/10}          /* on a narrow card the drawing gets smaller, not cut */
 .hero-ph{overflow:hidden;pointer-events:none;container-type:size}
-.hero-ph img{position:absolute;display:block;max-width:none}
-.hero-ph .e{width:200cqh;left:-46cqh;top:-14cqh}
-.hero-ph .s{width:82cqh;left:122cqh;top:6cqh;transform:rotate(8deg)}
-.hero-ph[data-ph="moon"] .e{width:176cqh;left:-52cqh;top:14cqh}
-.hero-ph[data-ph="moon"] .s{width:100cqh;left:88cqh;top:-4cqh;transform:none}
-.hero-ph[data-ph="station"] .e{width:176cqh;left:-10cqh;top:-26cqh;transform:rotate(-6deg)}
+.hero-ph img{--u:min(1cqh,.49cqw);position:absolute;display:block;max-width:none}               /* one hundredth of the height of the card, less where it is narrow, so a picture is never cut at the words */
+.hero-ph .e{width:calc(200*var(--u));left:calc(-46*var(--u));top:calc(-14*var(--u))}
+.hero-ph .s{width:calc(82*var(--u));left:calc(122*var(--u));top:calc(6*var(--u));transform:rotate(8deg)}
+.hero-ph[data-ph="moon"] .e{width:calc(176*var(--u));left:calc(-52*var(--u));top:calc(14*var(--u))}
+.hero-ph[data-ph="moon"] .s{width:calc(100*var(--u));left:calc(88*var(--u));top:calc(-4*var(--u));transform:none}
+.hero-ph[data-ph="station"] .e{--u:min(1cqh,.6cqw);width:calc(176*var(--u));left:calc(-10*var(--u));top:calc(-26*var(--u));transform:rotate(-6deg)}
+.hero-ph[data-ph="saturn"] .e{width:calc(218*var(--u));left:calc(-16*var(--u));top:50%;transform:translateY(-50%) rotate(-12deg)}
+.hero-ph[data-ph="jupiter"] .e{--u:min(1cqh,.55cqw);width:calc(226*var(--u));left:calc(-46*var(--u));top:auto;bottom:calc(-24*var(--u))}
+.hero-ph[data-ph="mars"] .e{--u:min(1cqh,.7cqw);width:calc(184*var(--u));left:calc(-46*var(--u));top:calc(14*var(--u))}
+/* and the drawing of the globe with its orbits (engine/art-orbits.svg): flat, two tones of the ink of the card, the lines in the colour of its button */
+.ho-g{fill:color-mix(in srgb,var(--m-hink,#FFFFFF) 17%,var(--hero))}.ho-e{fill:color-mix(in srgb,var(--m-hink,#FFFFFF) 40%,var(--hero))}
+.hero>svg.ho{aspect-ratio:3/2;-webkit-mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 14%);mask-composite:intersect}
+.ho-l,.ho-s{fill:var(--m-hbtn,#FFFFFF)}.ho-a{fill:var(--m-hink,#FFFFFF)}.ho-b{fill:color-mix(in srgb,var(--m-hink,#FFFFFF) 62%,var(--hero))}
 .pbar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--hink) 26%,transparent);width:100%;max-width:380px;margin:8px 0 12px;overflow:hidden;display:flex}
 .pbar i{display:block;height:100%;border-radius:99px;background:var(--hink);min-width:10px}
 
@@ -403,14 +426,16 @@ body.in-player .uisw{bottom:96px}
   .hello h1{font-size:23px}
   .hello p{font-size:15px}
   .hero{padding:18px;min-height:0;border-radius:22px}
+  .hero-t{max-width:none}
   .hero-t h2{font-size:20.5px}
   .hero-t p{font-size:15px}
-  .hero>.hero-art{top:auto;bottom:0;height:88px;width:50%}
-  .hero>.hero-ph .e{width:176cqh;left:-60cqh;top:6cqh}
-  .hero>.hero-ph .s{width:60cqh;left:92cqh;top:-2cqh}
+  .hero>.hero-art,.hero>svg.hero-art{top:auto;bottom:0;height:88px;width:50%;aspect-ratio:auto}
+  .hero>.hero-ph[data-ph="earth"] .e{width:176cqh;left:-60cqh;top:6cqh}
+  .hero>.hero-ph[data-ph="earth"] .s{width:60cqh;left:92cqh;top:-2cqh}
   .hero>.hero-ph[data-ph="moon"] .e{width:176cqh;left:-60cqh;top:10cqh}
   .hero>.hero-ph[data-ph="moon"] .s{width:78cqh;left:82cqh;top:0}
   .hero>.hero-ph[data-ph="station"] .e{width:160cqh;left:-26cqh;top:-14cqh}
+  .hero>.hero-ph[data-ph="mars"] .e{width:170cqh;left:-52cqh;top:12cqh}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .tile{padding:10px 12px;gap:10px;border-radius:18px}
   .tile b{font-size:14.5px}
@@ -2116,10 +2141,21 @@ a.md-chip:hover,a.md-chip:focus-visible{background:var(--sf2);color:var(--ink)}
 .lk-s .c{background:var(--m-pri)}
 .lk-s .d{background:var(--m-sf)}
 .lk-f{display:grid;place-items:center;height:62px;border-radius:13px;background:var(--sf2);font-family:var(--m-font);font-size:24px;font-weight:700;white-space:nowrap}
+.lk-b,.lk-w,.lk-w .sky-s{display:block;border-radius:13px}
+.lk-b{height:76px;box-shadow:inset 0 0 0 1px var(--line)}
+.lk-w{position:relative;height:116px;overflow:hidden;--hero:var(--m-hero)}
+.lk-w .sky-s{position:absolute;inset:0}
+.lk-w .h{position:absolute;inset-inline:9px;bottom:9px;height:56px;border-radius:10px;overflow:hidden;background:var(--hero) linear-gradient(112deg,transparent 58%,var(--m-hero2,var(--hero)) calc(58% + .7px))}
+.lk-w .h::after{content:"";position:absolute;inset-inline-start:8px;bottom:8px;width:26px;height:10px;border-radius:5px;background:var(--m-hbtn,#FFFFFF)}
+.set-src{margin-top:18px;font-size:13px;color:var(--mut)}
 .lk-p{position:relative;display:block;height:76px;border-radius:13px;overflow:hidden;background:var(--hero)}
-.lk-p .hero-art{display:block;width:100%}
+.lk-p .hero-art,.lk-w .hero-art{display:block;width:100%}
 @media (max-width:760px){
-  .set .lk-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .set .lk-g{gap:8px}
+  .lk.c{padding:5px 4px 8px}
+  .lk.c b{font-size:12.5px}
+  .lk.c .lk-s{grid-template:36px 14px / 14px 1fr 1fr;gap:6px 4px;padding:6px}
+  .lk-s .a u{width:22px;height:9px}
   .set .lk-g.four{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lk b{font-size:13px}
   .lk-f{height:54px}
