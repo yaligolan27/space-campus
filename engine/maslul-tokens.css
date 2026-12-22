@@ -28,13 +28,13 @@
   --m-glow:none;--m-stars:none;
 }
 
-/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+/* The logo: the name "קמפוס חלל", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
    everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
    around when the logo is pointed at or reached with the keyboard. */
 :root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
 :root[data-theme="light"]{--lg-a:#14162B}
 .logo{display:block;flex:none;overflow:visible}
-.logo-word{height:46px;aspect-ratio:3.416}
+.logo-word{height:42px;aspect-ratio:4.792}
 .logo-mark{width:36px;height:36px}
 .logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
 @media (prefers-reduced-motion:no-preference){
@@ -42,3 +42,9 @@
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
+/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
+   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+.emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
+.emblems img{display:block;width:auto;height:32px;flex:none}
+:root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}
+@media (max-width:1100px){.topbar .emblems{display:none}}

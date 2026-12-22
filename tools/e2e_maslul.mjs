@@ -937,7 +937,7 @@ for (const scheme of ['light', 'dark']) {
   await v.ctx.close();
 }
 
-/* ---------- 8b. the look: colours, sky, font and picture that each learner picks (settings) ---------- */
+/* ---------- 8b. the look: colours, sky and font that each learner picks (settings) ---------- */
 console.log('8b. the look');
 {
   const root = (q) => q.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r); return { look: r.getAttribute('data-look'), font: r.getAttribute('data-font'), pri: c.getPropertyValue('--m-pri').trim(),
@@ -956,7 +956,8 @@ console.log('8b. the look');
   check('the screen itself is not drawn again', await p.evaluate(() => window.__h1 === document.querySelector('#main h1')));
   check('it is kept as one JSON value, the kind the account sync carries', JSON.parse(b.kept).c === 'green', b.kept);
   check('the mark moves to the look that was picked', await p.locator('[data-pick^="c:"][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).join()) === 'c:green');
-  await p.click('[data-pick="f:heebo"]'); await p.click('[data-pick="p:earth"]');
+  check('no picture to pick: the picture of a course is fixed', await p.locator('#mylook [data-pick^="p:"]').count() === 0);
+  await p.click('[data-pick="f:heebo"]');
   const c = await root(p);
   check('the font changes on the whole site, from the site\'s own files', c.font === 'heebo' && c.face === 'Heebo' && c.look === 'green' && await p.evaluate(() => document.fonts.load('700 20px Heebo', 'א').then((f) => f.length > 0)), JSON.stringify(c));
   await p.click('#sideNav [data-theme-set="dark"]');
@@ -965,34 +966,34 @@ console.log('8b. the look');
   await p.goto(BASE + '/maslul/#/'); await p.reload({ waitUntil: 'commit' });
   await p.waitForFunction(() => document.body);
   check('the next visit opens in the look, before anything is drawn', await p.evaluate(() => [document.documentElement.getAttribute('data-look'), document.documentElement.getAttribute('data-font')].join()) === 'green,heebo');
-  await p.waitForSelector('.hero .hero-ph img');
-  check('the picture that was picked is on the "continue" card', await p.waitForFunction(() => { const i = document.querySelector('.hero .hero-ph img.e'); return i && i.complete && i.naturalWidth > 0 && /earth/.test(i.src); }, null, { timeout: 5000 }).then(() => true, () => false));
-  check('the logo is the same for everybody, whatever colours were picked', await p.evaluate(() => { const l = document.querySelector('#sideNav .brand .logo-word'), c = l && l.querySelector('circle'); return !!l && l.getAttribute('aria-label') === 'קמפוס' && l.getBoundingClientRect().height > 30 && getComputedStyle(c).fill === 'rgb(255, 178, 26)'; }));
+  /* the picture of a course is its own, on its card and on the "continue" card: nobody picks another (the user, 2026-12-22) */
+  const own1 = await p.waitForFunction(() => { const i = document.querySelector('.hero img.hero-art'); return i && i.complete && i.naturalWidth > 0 && i.getAttribute('src'); }, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => '');
+  check('the "continue" card shows the photograph of its course, the same one as the course\'s card', /covers\/[\w-]+\.webp(\?|$)/.test(own1) && own1 === await p.locator('#myCourses .cc-art').first().getAttribute('src'), own1);
+  check('the logo is the same for everybody, whatever colours were picked', await p.evaluate(() => { const l = document.querySelector('#sideNav .brand .logo-word'), c = l && l.querySelector('circle'); return !!l && l.getAttribute('aria-label') === 'קמפוס חלל' && l.getBoundingClientRect().height > 30 && getComputedStyle(c).fill === 'rgb(255, 178, 26)'; }));
   await p.evaluate(() => { localStorage.setItem('campus:look', JSON.stringify({ c: 'pink' })); location.hash = '#/me'; });
   await p.waitForFunction(() => document.documentElement.getAttribute('data-look') === 'pink', null, { timeout: 3000 }).catch(() => {});
   const e = await root(p);
   check('a look that arrives from another device shows on the next change of screen', e.look === 'pink' && !e.font, JSON.stringify(e));
   await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('[data-pick-any]');
-  const PICS = await p.$$eval('#mylook [data-pick^="p:"]', (a) => a.map((x) => x.dataset.pick.slice(2)));
   await p.click('[data-pick-any]');
   const f = await root(p);
   const any = JSON.parse(f.kept);
-  check('"surprise": other colours, a sky and another picture, never the ones that are on', any.c !== 'pink' && SKIES.some((x) => x.id === any.b) && PICS.includes(any.p) && any.p !== 'earth' && any.f === 'rubik', f.kept);
+  check('"surprise": other colours and a sky, never the ones that are on, and the font stays', any.c !== 'pink' && SKIES.some((x) => x.id === any.b) && any.f === 'rubik', f.kept);
   await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, any.b, { timeout: 4000 }).catch(() => {});
   check('and they show', await p.evaluate(() => (document.documentElement.getAttribute('data-look') || 'campus') + ' ' + document.documentElement.getAttribute('data-sky')) === any.c + ' ' + any.b);
   await p.click('[data-pick="w:campus"]');
   await p.waitForFunction(() => !document.documentElement.hasAttribute('data-sky'), null, { timeout: 4000 }).catch(() => {});
   const own = await root(p);
-  check('and back to the campus as it was, in one press', own.look === null && own.bg === 'rgb(10, 15, 38)' && JSON.parse(own.kept).p === 'earth', JSON.stringify(own));
-  /* the worlds: colours, a sky and a picture together, with their own day or night */
+  check('and back to the campus as it was, in one press', own.look === null && own.bg === 'rgb(10, 15, 38)' && !('p' in JSON.parse(own.kept)), JSON.stringify(own));
+  /* the worlds: colours and a sky together, with their own day or night */
   const sky = (q) => q.evaluate(() => { const c = getComputedStyle(document.body, '::before'); return { on: document.documentElement.getAttribute('data-sky'), t: document.documentElement.getAttribute('data-theme'), img: (c.backgroundImage.match(/sky\/([\w-]+)\.webp/) || [])[1] || '', box: c.position, blend: c.backgroundBlendMode }; });
   check('the settings offer every world and every sky by name', JSON.stringify(await p.locator('#mylook [data-pick^="w:"] b').allInnerTexts()) === JSON.stringify(WORLDS.map((x) => x.n)) && JSON.stringify(await p.locator('#mylook [data-pick^="b:"] b').allInnerTexts()) === JSON.stringify(['חלק'].concat(SKIES.map((x) => x.n))));
   for (const x of WORLDS.filter((o) => o.t)) {
     await p.click(`[data-pick="w:${x.id}"]`);
     await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, x.b, { timeout: 4000 }).catch(() => {});
     const s = await sky(p), k = JSON.parse((await root(p)).kept);
-    check(`the world "${x.n}": its colours, sky, picture and ${x.t === 'light' ? 'day' : 'night'}, and it is marked`, k.c === x.c && k.b === x.b && k.p === x.p && s.t === x.t && s.img === x.b + (x.t === 'light' ? '-dw' : '-nw') && s.box === 'fixed' && s.blend === (x.t === 'light' ? 'multiply' : 'screen') &&
-      await p.locator('[data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((b) => b.getAttribute('data-pick')).sort().join()) === ['b:' + x.b, 'c:' + x.c, 'f:rubik', 'p:' + x.p, 'w:' + x.id].sort().join(), JSON.stringify([k, s]));
+    check(`the world "${x.n}": its colours, sky and ${x.t === 'light' ? 'day' : 'night'}, and it is marked`, k.c === x.c && k.b === x.b && s.t === x.t && s.img === x.b + (x.t === 'light' ? '-dw' : '-nw') && s.box === 'fixed' && s.blend === (x.t === 'light' ? 'multiply' : 'screen') &&
+      await p.locator('[data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((b) => b.getAttribute('data-pick')).sort().join()) === ['b:' + x.b, 'c:' + x.c, 'f:rubik', 'w:' + x.id].sort().join(), JSON.stringify([k, s]));
   }
   await p.click('[data-pick="b:earth"]');
   await p.waitForFunction(() => document.documentElement.getAttribute('data-sky') === 'earth', null, { timeout: 4000 }).catch(() => {});
@@ -1020,7 +1021,7 @@ console.log('8b. the look');
   const w = await open('/maslul/#/sys/settings', { width: 390, scheme: 'dark', store: { 'campus:look': '{"c":"nosuch","f":"google","p":"moon"}' } });
   const g = await root(w.page);
   check('a look that no longer exists: the campus\' own colours, the rest as picked', g.look === null && g.font === 'google', JSON.stringify(g));
-  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === WORLDS.length + LOOKS.length + 1 + SKIES.length + 1 + 4 + 7 && await sideways(w.page) <= 0);
+  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === WORLDS.length + LOOKS.length + 1 + SKIES.length + 1 + 4 && await sideways(w.page) <= 0);
   if (SHOTS) await w.page.screenshot({ path: join(SHOTS, 'look-390.png'), fullPage: true });
   await w.ctx.close();
 }
@@ -1037,6 +1038,7 @@ for (const scheme of ['dark', 'light']) {
   check(scheme + ': the hook is the first thing under the greeting', await hp.evaluate(() => { const k = document.querySelector('.hook'); return !!k && k.getBoundingClientRect().top < 260; }));
   const brand = await hp.evaluate(() => { const l = document.querySelector('.cbrand .logo-word'), r = l && l.getBoundingClientRect(), n = document.querySelector('.cbar .upill').getBoundingClientRect(); return !!r && r.height > 24 && r.width > 70 && r.left > n.right; });
   check(scheme + ': the logo of the campus is in the top bar, clear of the buttons', brand);
+  check(scheme + ': the three emblems stand beside the greeting, on one line with it and clear of it', await hp.evaluate(() => { const e = document.querySelector('.hello.home .emblems'), r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.hello.home h1')); const t = g.getBoundingClientRect(); return e.querySelectorAll('img[alt]').length === 3 && [...e.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth) && r.right < t.left && r.top < t.bottom && r.bottom > t.top; }));
   if (SHOTS) await hp.screenshot({ path: join(SHOTS, 'home-390-' + scheme + '.png'), fullPage: true });
   await h.ctx.close();
   const v = await open('/maslul/#/course/apollo', { width: 390, scheme, store: { 'etz7-state:solo': partway() } });

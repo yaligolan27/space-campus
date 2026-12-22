@@ -63,7 +63,7 @@
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
   function draw() {
-    App.clear(root); root.removeAttribute('aria-busy');
+    App.clear(root); root.removeAttribute('aria-busy'); document.body.classList.remove('at-door');
     if (!ME) return root.appendChild(signedOut());
     var p = ME.profile;
     if (p.status === 'blocked') return root.appendChild(message('הגישה נחסמה', 'הגישה של החשבון ' + ME.email + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
@@ -78,14 +78,17 @@
   }
 
   function signedOut() {
+    document.body.classList.add('at-door');
     var box = h('div', {}, [
-      App.signInCard({
+      h('div', { class: 'door' }, [App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who registers gets in at once. Whoever moves the setting back
            to "approval" changes these two lines and the two on the landing page with it (docs/access.md). */
         text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם וטלפון, וחומרי הלימוד נפתחים מיד. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
         foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנרשם. ההרשמה לוקחת דקה.'
-      }),
+      }), h('div', { class: 'door-v', 'aria-hidden': 'true' }, [
+        h('img', { class: 'v-earth', src: D.root + 'assets/entry/earth.webp', alt: '', width: 1100, height: 1099 }),
+        h('img', { class: 'v-iss', src: D.root + 'assets/entry/iss.webp', alt: '', width: 760, height: 715 })])]),
       privacy(false)
     ]);
     return box;

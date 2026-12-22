@@ -7,8 +7,9 @@
    small stand-in that records what the page asked of it. No database is needed.
      1. a visitor, on a computer and on a phone, by day and by night: no errors, no sideways scroll, and every file the page
         loads comes from the folders that stay open to visitors (welcome/, assets/)
-     2. day / night: the device's own setting at first, the button flips it and the site's shared choice is kept
-     3. the simulation: the numbers are right, the slider, the keyboard and a drag of the satellite all move it
+     2. one look for everybody, the default one: no button, and neither the device nor a choice made inside changes it; the
+        same on the sign-in page
+     3. the place of the film and the courses; the simulation: the numbers are right, the slider, the keyboard and a drag of the satellite all move it
      4. the way in: every button leads to the account page with ?next=/, one press goes straight to Google,
         a failed sign-in falls back to the plain link, and a signed-in person just continues to the campus
      5. 16 widths from a small phone to a wide screen: nothing is cut and nothing scrolls sideways */
@@ -54,16 +55,17 @@ function standIn({ mode, note }) {
 }
 
 const browser = await chromium.launch();
-async function open({ width = 1440, height = 900, scheme = 'light', phone = false, auth = { mode: 'go', note: null }, stored = null } = {}) {
+async function open({ width = 1440, height = 900, scheme = 'light', phone = false, auth = { mode: 'go', note: null }, kept = null, path = '/welcome/' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, hasTouch: phone, isMobile: phone, reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   const errors = [], paths = [], outside = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE) outside.push(r.url()); else paths.push(u.pathname); });
-  await page.addInitScript(standIn, auth);
-  if (stored) await page.addInitScript((t) => { try { localStorage.setItem('campus:theme', t); } catch (e) { /* ignore */ } }, stored);
-  await page.goto(PAGE, { waitUntil: 'networkidle' });
+  if (auth && path === '/welcome/') await page.addInitScript(standIn, auth);
+  if (kept) await page.addInitScript((k) => { for (const x in k) try { localStorage.setItem(x, k[x]); } catch (e) { /* ignore */ } }, kept);
+  if (path !== '/welcome/') await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.goto(BASE + path, { waitUntil: 'networkidle' });
   return { ctx, page, errors, paths, outside };
 }
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -77,11 +79,12 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   check(name + ': nothing loads from another site', v.outside.length === 0, v.outside.join(' '));
   const closed = v.paths.filter((p) => !OPEN.test(p));
   check(name + ': every file is in a folder open to visitors', closed.length === 0, closed.join(' '));
-  check(name + ': the theme follows the device', await v.page.evaluate(() => document.documentElement.getAttribute('data-theme')) === scheme);
   check(name + ': no sideways scroll', await sideways(v.page) <= 0);
   check(name + ': one main heading', await v.page.locator('h1').count() === 1);
   const fonts = await v.page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('700 20px Rubik')));
   check(name + ': the Rubik font is loaded from the site', fonts && v.paths.some((p) => /\/assets\/fonts\/Rubik-hebrew/.test(p)));
+  await v.page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); } scrollTo({ top: 0, behavior: 'instant' }); });   /* the pictures further down load on the way */
+  await v.page.waitForLoadState('networkidle');
   const imgs = await v.page.evaluate(() => Array.from(document.images).filter((i) => !i.complete || !i.naturalWidth).map((i) => i.getAttribute('src')));
   check(name + ': every picture loaded', imgs.length === 0, imgs.join(' '));
   const small = await v.page.evaluate(() => Array.from(document.querySelectorAll('a.btn,button,.pill')).filter((b) => b.getClientRects().length && b.getBoundingClientRect().height < 44).map((b) => b.textContent.trim()));
@@ -90,22 +93,33 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   await v.ctx.close();
 }
 
-/* ---------- 2. day / night ---------- */
+/* ---------- 2. one look, the default one ---------- */
 {
-  const v = await open({ scheme: 'light' });
-  const theme = () => v.page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('campus:theme'), getComputedStyle(document.body).backgroundColor]);
-  const before = await theme();
-  check('theme: day at first, nothing saved yet', before[0] === 'light' && before[1] === null && before[2] === 'rgb(243, 246, 253)', before.join(' '));
-  await v.page.click('#l-theme');
-  const night = await theme();
-  check('theme: the button turns the page to night and keeps the choice', night[0] === 'dark' && night[1] === 'dark' && night[2] === 'rgb(10, 15, 38)', night.join(' '));
-  check('theme: the button says what it will do', await v.page.getAttribute('#l-theme', 'aria-label') === 'מעבר למצב בהיר');
-  await v.page.click('#l-theme');
-  check('theme: and back to day', (await theme())[0] === 'light');
+  const look = (p) => p.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-look') || 'campus', getComputedStyle(document.documentElement).getPropertyValue('--m-bg')].join(' '));
+  const PLAIN = 'light campus #F3F6FD', kept = { 'campus:theme': 'dark', 'campus:look': '{"c":"purple","b":"milky","f":"heebo"}' };
+  for (const [name, path] of [['the landing page', '/welcome/'], ['the sign-in page', '/account/']]) {
+    const v = await open({ scheme: 'dark', kept, path });
+    check(name + ': the default look, whatever the device and the settings inside the campus say', await look(v.page) === PLAIN, await look(v.page));
+    check(name + ': no button to change it', await v.page.locator('#l-theme, #theme-toggle, [data-theme-set]').count() === 0);
+    check(name + ': the name of the campus and the three emblems at the top', await v.page.evaluate(() => { const h = document.querySelector('header'), l = h.querySelector('.logo-word'); return l.getAttribute('aria-label') === 'קמפוס חלל' && [...h.querySelectorAll('.emblems img')].filter((i) => i.naturalWidth && i.alt && i.getClientRects().length).length === 3; }));
+    await v.ctx.close();
+  }
+  const s = await open({ path: '/account/', phone: true, width: 390, height: 844, auth: null });
+  await s.page.waitForSelector('.door .signin .btn', { timeout: 8000 }).catch(() => {});
+  check('the sign-in page: the way in and the real Earth beside it, nothing scrolls sideways', await s.page.locator('.door .signin .btn').isVisible() && await s.page.evaluate(() => [...document.querySelectorAll('.door-v img')].every((i) => i.complete && i.naturalWidth)) && await sideways(s.page) <= 0);
+  if (SHOTS) await s.page.screenshot({ path: join(SHOTS, 'account-390.png'), fullPage: true });
+  await s.ctx.close();
+}
+
+/* ---------- the film and the courses ---------- */
+{
+  const v = await open(), film = await stat(join(ROOT, 'assets/entry/campus-film.mp4')).then(() => true, () => false);
+  const f = await v.page.evaluate(() => { const b = document.querySelector('.film').getBoundingClientRect(), x = document.querySelector('.film video'); return { shape: +(b.width / b.height).toFixed(2), wide: b.width, video: !!x && x.controls && x.querySelector('source').getAttribute('src'), soon: (document.querySelector('.film-soon') || {}).textContent || '' }; });
+  check('the place of the film, wide and 16:9: a player when the file is there, otherwise a line that says it is coming', f.shape === 1.78 && f.wide > 600 && (film ? /campus-film\.mp4$/.test(f.video) && !f.soon : !f.video && /סרטון/.test(f.soon)), JSON.stringify(f));
+  const live = JSON.parse(await readFile(join(here, 'courses/courses.json'), 'utf8')).courses.filter((c) => c.status === 'live' && c.kind === 'digital');
+  const cards = await v.page.evaluate(() => [...document.querySelectorAll('.courses .cc')].map((c) => [c.querySelector('h3').textContent, c.querySelector('img').getAttribute('src'), c.querySelector('.cc-n').textContent]));
+  check('every open digital course has a card, with its own photograph and its numbers', cards.length === live.length && live.every((c, i) => cards[i][0].startsWith(c.name) && cards[i][1].endsWith('/' + c.cover + '.webp') && /^[1-9]\d* פרקים, [1-9]\d* נושאים, [1-9]\d* סימולציות/.test(cards[i][2])), JSON.stringify(cards));
   await v.ctx.close();
-  const kept = await open({ scheme: 'light', stored: 'dark' });
-  check('theme: a choice made elsewhere on the site wins over the device', await kept.page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark');
-  await kept.ctx.close();
 }
 
 /* ---------- 3. the simulation ---------- */
@@ -113,6 +127,7 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   const v = await open();
   const p = v.page, read = async () => ({ alt: await text(p, '#ls-val'), period: await text(p, '#ls-period'), verdict: await text(p, '#ls-verdict'), good: await p.evaluate(() => document.getElementById('ls-vbox').classList.contains('good')) });
   const set = (n) => p.evaluate((x) => { const r = document.getElementById('ls-range'); r.value = x; r.dispatchEvent(new Event('input', { bubbles: true })); }, n);
+  await p.evaluate(() => document.getElementById('ls-box').scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(150);
   let s = await read();
   check('sim: starts at the height of the navigation satellites', s.alt === '20,200 ק״מ' && s.period === '11:58:42' && s.verdict === 'מקדים, 2 הקפות' && !s.good, JSON.stringify(s));
   const a1 = await p.getAttribute('#ls-st', 'transform'); await p.waitForTimeout(400); const a2 = await p.getAttribute('#ls-st', 'transform');
@@ -154,11 +169,11 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   const v = await open();
   const links = await v.page.evaluate(() => Array.from(document.querySelectorAll('[data-signin]')).map((a) => a.href));
   check('way in: six buttons, each a link to the account page that continues to the campus', links.length === 6 && links.every((h) => h === WANT), links.join(' '));
-  await v.page.click('.lhero .btn.pri');
+  await v.page.click('.lhero .btn.white');
   await v.page.waitForTimeout(150);
   const asked = await v.page.evaluate(() => window.__asked);
   check('way in: one press starts the sign-in with Google, coming back to the account page', asked.length === 1 && asked[0].redirectTo === WANT, JSON.stringify(asked));
-  check('way in: the pressed button shows it is working, and the page stays', await v.page.getAttribute('.lhero .btn.pri', 'aria-busy') === 'true' && v.page.url() === PAGE);
+  check('way in: the pressed button shows it is working, and the page stays', await v.page.getAttribute('.lhero .btn.white', 'aria-busy') === 'true' && v.page.url() === PAGE);
   check('way in: no choice of design is written (the site has one design, and /account/?next=%2F leads to it)', await v.page.evaluate(() => localStorage.getItem('campus-ui')) === null);
   await v.ctx.close();
 
@@ -173,7 +188,7 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   await f.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
-  const back = await m.page.evaluate(() => { const a = document.querySelector('.lhero .btn.pri'), s = document.querySelector('.lhero .btn.ghost'); return { label: a.textContent.trim(), href: a.href, second: s.textContent.trim(), secondHref: s.href, shown: s.getClientRects().length > 0, left: document.querySelectorAll('[data-signin]').length,
+  const back = await m.page.evaluate(() => { const a = document.querySelector('.lhero .btn.white'), s = document.querySelector('.lhero .btn.plain'); return { label: a.textContent.trim(), href: a.href, second: s.textContent.trim(), secondHref: s.href, shown: s.getClientRects().length > 0, left: document.querySelectorAll('[data-signin]').length,
     all: [...document.querySelectorAll('a.btn')].map((b) => b.textContent.trim()) }; });
   check('way in: a signed-in person goes straight in with the same press', back.href === BASE + '/' && back.secondHref === BASE + '/' && back.left === 0, JSON.stringify(back));
   check('way in: the buttons still say sign-up and sign-in, never "to the campus"', /הרשמה/.test(back.label) && /כניסה/.test(back.second) && back.shown && !back.all.some((t) => /לקמפוס/.test(t)), JSON.stringify(back));
@@ -182,7 +197,7 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
   /* without scripts at all the page still explains itself and the buttons still lead in */
   const bare = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const n = await bare.newPage(); await n.goto(PAGE);
-  check('way in: works without scripts', await n.locator('h1').isVisible() && (await n.getAttribute('.lhero .btn.pri', 'href')) === '../account/?next=%2F');
+  check('way in: works without scripts', await n.locator('h1').isVisible() && (await n.getAttribute('.lhero .btn.white', 'href')) === '../account/?next=%2F');
   await bare.close();
 }
 
@@ -194,7 +209,7 @@ for (const [name, width, height, scheme, phone] of [['computer-day', 1440, 900, 
     await v.page.waitForTimeout(60);
     const r = await v.page.evaluate(() => {
       const vw = document.documentElement.clientWidth, cut = [];
-      document.querySelectorAll('h1,h2,h3,.btn,.pill,.fact,.sim,.chip,.need-i,.kind,.cc').forEach((e) => {
+      document.querySelectorAll('h1,h2,h3,.btn,.pill,.emblems,.logo-word,.film,.sim,.chip,.shot,.shot-v,.cc,.inperson,.worlds').forEach((e) => {
         if (!e.getClientRects().length) return;
         const b = e.getBoundingClientRect();
         if (b.left < -0.5 || b.right > vw + 0.5) cut.push(e.className || e.tagName);
