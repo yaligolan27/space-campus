@@ -392,6 +392,10 @@ body.in-player .uisw{bottom:96px}
 .x-read .xaside .xans>summary{font-weight:700;color:var(--ink)}
 .x-read .xaside .xans-b{padding:0;background:none;color:inherit}
 /* a worked calculation, then one the learner finishes (data: div.worked in the chapter) */
+.x-read .xstop{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;font-size:15px;line-height:1.6;color:var(--ink2);text-align:center}
+.x-read .xstop::before,.x-read .xstop::after{content:"";width:clamp(16px,6vw,56px);border-top:2px dashed var(--line2)}
+.x-read .xstop p{margin:0}
+.x-read .xstop b{color:var(--ink)}
 .x-read .xworked{display:grid;gap:10px;padding:18px 20px;border-radius:18px;background:var(--sf);border:2px solid var(--line2);font-size:16.5px;line-height:1.7}
 .x-read .xworked ol{margin:0;padding-inline-start:24px;display:grid;gap:8px}
 .x-read .xworked .xb-h b{font-size:18px;font-weight:800;color:var(--prii)}
