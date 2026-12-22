@@ -13,6 +13,7 @@
   try { t = localStorage.getItem('campus:theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   r.setAttribute('data-theme', t);
+  if (/iPhone|iPod/.test(navigator.userAgent)) r.classList.add('iphone');   /* the tab bar of an iPhone looks and moves as the system's own (app.css, "the tab bar of an iPhone") */
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

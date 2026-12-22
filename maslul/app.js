@@ -720,15 +720,87 @@
     });
     if (best) { best.classList.add('on'); best.setAttribute('aria-current', 'page'); }
   }
+  /* ---------- the tab bar of an iPhone ----------
+     The user (2026-12-22): on an iPhone only, the bar of Apple's UI kit. Apple has no kit for web pages, so this is its look
+     and its behaviour drawn here: a floating glass bar, filled icons (ours, SF Symbols are not for the web), and a lens
+     under the open tab that springs to the next one, lifts under the finger and can be dragged along the bar. Everywhere
+     else the bar stays as it was. The lens stands at --at, counted in tabs from the right; app.css does the rest. */
+  var IPHONE = document.documentElement.classList.contains('iphone');
+  var IC_FULL = {
+    book: '<path d="M11.1 6.5C9.6 5.2 7.3 4.4 4.2 4.3A1.75 1.75 0 0 0 2.4 6.05v10.6c0 .95.75 1.7 1.7 1.75 2.9.15 5.2.85 7 2.2zM12.9 6.5c1.5-1.3 3.8-2.1 6.9-2.2a1.75 1.75 0 0 1 1.8 1.75v10.6c0 .95-.75 1.7-1.7 1.75-2.9.15-5.2.85-7 2.2z"/>',
+    user: '<circle cx="12" cy="7.6" r="4.4"/><path d="M3.4 19.9c0-3.9 3.8-6.4 8.6-6.4s8.6 2.5 8.6 6.4c0 .9-.6 1.5-1.5 1.5H4.9c-.9 0-1.5-.6-1.5-1.5z"/>',
+    users: '<circle cx="9" cy="8" r="3.9"/><path d="M1.6 19.2c0-3.5 3.2-5.7 7.4-5.7s7.4 2.2 7.4 5.7c0 .9-.6 1.4-1.4 1.4H3c-.8 0-1.4-.5-1.4-1.4zM15.2 11.7a3.5 3.5 0 1 0 0-6.8 6 6 0 0 1 0 6.8zM18.2 20.6h2.9c.8 0 1.4-.5 1.4-1.3 0-2.9-2.4-4.9-5.8-5.2 1.2 1.3 1.9 3 1.9 5 0 .5-.1 1-.4 1.5z"/>',
+    home: '<path fill-rule="evenodd" d="M10.8 3.4a1.9 1.9 0 0 1 2.4 0l7.1 5.8c.5.4.7.9.7 1.5V19a2 2 0 0 1-2 2h-4.3v-5.2c0-.7-.5-1.2-1.2-1.2h-3c-.7 0-1.2.5-1.2 1.2V21H5a2 2 0 0 1-2-2v-8.3c0-.6.2-1.1.7-1.5z"/>',
+    calendar: '<path fill-rule="evenodd" d="M8 2.2c.6 0 1.1.5 1.1 1.1V4h5.8v-.7a1.1 1.1 0 0 1 2.2 0V4h.7A3.2 3.2 0 0 1 21 7.2v10.6a3.2 3.2 0 0 1-3.2 3.2H6.2A3.2 3.2 0 0 1 3 17.8V7.2A3.2 3.2 0 0 1 6.2 4h.7v-.7c0-.6.5-1.1 1.1-1.1zM5 9.6v8.1c0 .7.6 1.3 1.3 1.3h11.4c.7 0 1.3-.6 1.3-1.3V9.6zM7 11.6h3v2.6H7zM12 11.6h3v2.6h-3z"/>',
+    key: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.9" cy="16.1" r="3.7" stroke-width="3.3"/><path d="M11.3 12.7 20 4M16 8l3.2 3.2" stroke-width="2.8"/></g>',
+    path: '<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></g><circle cx="5.8" cy="19" r="3.2"/><circle cx="18.2" cy="5" r="3.2"/>'
+  };
+  IC_FULL.flame = '<g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">' + IC.flame + '</g>';
+  function tabIcon(n) { return IPHONE && IC_FULL[n] ? '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + IC_FULL[n] + '</svg>' : ic(n); }
+  function lensAt(bar) {                          /* where the lens is seen now, also in the middle of a move; null: no lens */
+    var l = bar && bar.querySelector('.tab-lens'); if (!l || l.hidden) return null;
+    var a = bar.querySelector('.tab').getBoundingClientRect(), b = l.getBoundingClientRect();
+    return a.width ? (a.right - b.right) / a.width : null;
+  }
+  function lens(i) {                              /* the new screen's lens starts from where the one before it stands */
+    if (!IPHONE) return '';
+    var from = i < 0 ? null : lensAt(document.querySelector('.tabbar')), mv = from != null && Math.abs(from - i) > .02;
+    return '<i class="tab-lens' + (mv ? ' mv' : '') + '" aria-hidden="true"' + (i < 0 ? ' hidden' : '') + ' style="--at:' + Math.max(i, 0) + (mv ? ';--from:' + from.toFixed(3) : '') + '"></i>';
+  }
+  if (IPHONE) (function () {
+    var P = null, swallow = 0;                    /* P: the finger on the bar */
+    function tabs(bar) { return [].slice.call(bar.querySelectorAll('.tab')); }
+    function put(p, at) {
+      p.lens.style.setProperty('--at', at);
+      var n = Math.round(at); p.tabs.forEach(function (t, i) { t.classList.toggle('near', i === n); });
+      p.near = n;
+    }
+    function drop(p) {                            /* the lens rests under the open tab, or goes when no tab is open */
+      if (!p.bar.isConnected || (P && P.bar === p.bar)) return;
+      var i = p.tabs.findIndex(function (t) { return t.classList.contains('on'); });
+      p.lens.hidden = i < 0; put(p, Math.max(i, 0)); p.bar.classList.remove('press');
+      p.tabs.forEach(function (t) { t.classList.remove('near'); });
+    }
+    function end(e, off) {
+      var p = P; if (!p || e.pointerId !== p.id) return;
+      P = null; p.bar.removeAttribute('data-hold'); p.bar.classList.remove('lift', 'drag');
+      if (off) { drop(p); return; }
+      if (p.moved) {                              /* a drag ends on the tab under the finger; the browser's own press after it is not a second one */
+        put(p, p.near); swallow = 0; p.tabs[p.near].click(); swallow = Date.now();
+      }
+      setTimeout(function () { drop(p); }, 400);  /* the same tab again, or a press that opened nothing */
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var bar = e.target.closest && e.target.closest('.tabbar'); if (!bar || P || e.button) return;
+      var l = bar.querySelector('.tab-lens'), t = tabs(bar), r = t[0].getBoundingClientRect(), at = lensAt(bar);
+      if (at != null) { l.classList.remove('mv'); l.style.transition = 'none'; l.style.setProperty('--at', at); void l.offsetWidth; l.style.transition = ''; }
+      P = { id: e.pointerId, bar: bar, lens: l, tabs: t, right: r.right, w: r.width, x: e.clientX, moved: false };
+      l.hidden = false; swallow = 0;
+      bar.setAttribute('data-hold', '');          /* nothing is drawn again under the finger */
+      bar.classList.add('press', 'lift');
+      put(P, Math.max(0, Math.min(t.length - 1, Math.floor((r.right - e.clientX) / r.width))));
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!P || e.pointerId !== P.id) return;
+      if (!P.moved && Math.abs(e.clientX - P.x) < 8) return;
+      P.moved = true; P.bar.classList.add('drag');
+      put(P, Math.max(0, Math.min(P.tabs.length - 1, (P.right - e.clientX) / P.w - .5)));
+    });
+    document.addEventListener('pointerup', function (e) { end(e, P && P.moved && e.clientY < P.bar.getBoundingClientRect().top - 60); });   /* the finger left the bar: nothing opens */
+    document.addEventListener('pointercancel', function (e) { end(e, true); });
+    document.addEventListener('click', function (e) {
+      if (swallow && Date.now() - swallow < 350 && e.target.closest && e.target.closest('.tabbar')) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  })();
   function tabbar(on, pr) {
     var hn = hint() || {}, cmd = SP.sys && hn.s && !hn.t;   /* the course staff: the commanders' system is their daily tool, in place of the practice */
     var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], cmd ? [SYS_LINKS.staff, 'users', 'מפקדים'] : [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
       : [['#/', 'book', 'הקורסים שלי'], ['#/practice', 'flame', 'סטריק'], ['#/me', 'user', 'האזור האישי']].concat(manages() ? [['#/manage', 'key', manageWord(false)]] : []);
     if (!SP.sys && (/^#\/course\//.test(on || '') || on === '#/in-person')) on = '#/';      /* a course is a part of "my courses" */
-    return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + t.map(function (x) {
+    return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + lens(t.findIndex(function (x) { return x[0] === on; })) + t.map(function (x) {
       var me = x[0] === on, badge = x[1] === 'key' ? inboxBadge() : x[1] === 'flame' && pr && pr.k === 'due'
         ? (SP.sys ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>') : '';
-      return '<a class="tab' + (me ? ' on' : '') + '" href="' + x[0] + '"' + (me ? ' aria-current="page"' : '') + '>' + ic(x[1]) + x[2] + badge + '</a>';
+      return '<a class="tab' + (me ? ' on' : '') + '" href="' + x[0] + '"' + (me ? ' aria-current="page"' : '') + '>' + tabIcon(x[1]) + x[2] + badge + '</a>';
     }).join('') + '</nav>' + (SP.sys ? '' : rikiFab());      /* the campus: Riki's circle at the corner, locked for now (the system has its own Riki screen) */
   }
   function cbar(on, s, pr) {                     /* the top of a screen of the campus: on a wide screen the side bar holds the navigation */
