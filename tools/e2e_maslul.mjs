@@ -23,6 +23,7 @@
         request; questions of other courses are not counted. The screens of the campus in full: tools/e2e_campus.mjs
      8. day / night: the device's setting at first, the choice is kept for the whole site
      9. on a phone: the tab bar with the practice waiting, the path from top to bottom, the lesson with its button at the bottom
+    9b. on an iPhone: the floating glass tab bar, its lens (press, drag, leave), and the ordinary bar on any other phone
     10. the in-person system (#/sys), "a campus of one course" in the same screens: the way in from /apollo-system/, what someone
         outside the course sees, what is on now (the course calendar), today's attendance, the course's own daily practice
         and its streak, the course and a lesson and an exam kept in the record its chapter pages keep (so its commanders see it)
@@ -127,10 +128,10 @@ const SELF = { n: 'נועה', r: 1 };                        /* who learns alone
    as somebody who learns alone, and the screens of the system as a trainee, unless a check names its account. */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null } = {}) {
+async function open(path, { width = 1440, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce' } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
-    reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
+    reducedMotion: motion, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(ua ? { userAgent: ua } : {}), ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
   await ctx.addInitScript(([u, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
     sessionStorage.setItem('e2e-seeded', '1');
@@ -948,6 +949,48 @@ for (const scheme of ['dark', 'light']) {
   check(scheme + ': a topic on a phone: the quiz after the reading, the way on at the foot', await l.page.evaluate(() => document.getElementById('bqh').getBoundingClientRect().top > document.querySelector('.x-read').getBoundingClientRect().top) && await href(l.page, '.chap-nav .btn.pri') === lessonHash(ch2, ch2.lessons[3]));
   if (SHOTS) await l.page.screenshot({ path: join(SHOTS, 'lesson-390-' + scheme + '.png') });
   await l.ctx.close();
+}
+
+/* ---------- 9b. on an iPhone: the tab bar of the system ---------- */
+console.log('9b. on an iPhone');
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1';
+for (const scheme of ['dark', 'light']) {
+  const h = await open('/maslul/', { width: 390, scheme, ua: IPHONE, motion: 'no-preference', note: { n: 'נועה', r: 1, a: 1, ib: 2 }, store: { 'etz7-state:solo': partway() } });
+  const p = h.page, cdp = await h.ctx.newCDPSession(p);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } }).catch(() => {});
+  const shot = async (n) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, 'iphone-' + scheme + '-' + n + '.png') }); };
+  const bar = () => p.evaluate(() => { const q = (s) => document.querySelector(s), b = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+    return { bar: b(q('.tabbar')), lens: q('.tab-lens').hidden ? null : b(q('.tab-lens')), on: q('.tabbar .tab.on') && b(q('.tabbar .tab.on')), tabs: [...document.querySelectorAll('.tabbar .tab')].map((t) => ({ ...b(t), href: t.getAttribute('href'), cut: t.scrollWidth > t.clientWidth + 1 })), fab: q('.rk-fab-b') && b(q('.rk-fab-b')), H: innerHeight, W: innerWidth, hash: location.hash || '#/' }; });
+  const under = (x) => x.lens && x.on && Math.abs(x.lens.l - x.on.l) < 1.5 && Math.abs(x.lens.w - x.on.w) < 1.5;
+  let x = await bar(); await shot('home');
+  check(scheme + ': the bar floats: space at its sides and below it', x.bar.l >= 10 && x.W - x.bar.r >= 10 && x.H - x.bar.b >= 10 && x.H - x.bar.b < 30, JSON.stringify(x.bar));
+  check(scheme + ': the lens is under the open tab, every tab is a finger wide and no name is cut', under(x) && x.tabs.length === 4 && x.tabs.every((t) => t.w >= 44 && t.h >= 44 && !t.cut), JSON.stringify(x));
+  check(scheme + ': Riki stands above the bar', x.fab && x.fab.b <= x.bar.t - 4);
+  const touch = (type, X, Y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: X, y: Y }] });
+  const mid = (i) => (x.tabs[i].l + x.tabs[i].r) / 2, y = (x.bar.t + x.bar.b) / 2;
+  await touch('touchStart', mid(1), y); await touch('touchEnd'); await p.waitForFunction(() => location.hash === '#/practice', null, { timeout: 3000 }).catch(() => {});
+  const early = await bar(); await p.waitForTimeout(900); let z = await bar();
+  check(scheme + ': a press opens the tab, and the lens travels to it', z.hash === '#/practice' && under(z) && Math.abs(early.lens.l - z.lens.l) > 2, JSON.stringify([early.lens, z.lens, z.on]));
+  await touch('touchStart', mid(1), y); for (let k = 1; k <= 8; k++) { await touch('touchMove', mid(1) + (mid(3) - mid(1)) * k / 8 + 6, y); await p.waitForTimeout(16); }
+  await p.waitForTimeout(350); z = await bar(); await shot('drag');
+  check(scheme + ': the lens follows a finger that slides along the bar, and nothing opens yet', z.hash === '#/practice' && Math.abs((z.lens.l + z.lens.r) / 2 - mid(3) - 6) < 8, JSON.stringify(z.lens));
+  await touch('touchMove', mid(2), y); await touch('touchEnd'); await p.waitForTimeout(1000); z = await bar();
+  check(scheme + ': the tab under the finger opens when it lifts', z.hash === '#/me' && under(z), z.hash);
+  await touch('touchStart', mid(2), y); await touch('touchMove', mid(1), y); await touch('touchMove', mid(1), y - 200); await touch('touchEnd'); await p.waitForTimeout(1000); z = await bar();
+  check(scheme + ': a finger that leaves the bar opens nothing, and the lens goes back', z.hash === '#/me' && under(z) && await p.locator('.tabbar.press, .tabbar[data-hold]').count() === 0, z.hash);
+  await touch('touchStart', mid(2), y); await touch('touchEnd'); await p.waitForTimeout(900); z = await bar();
+  check(scheme + ': a press on the open tab leaves everything in place', z.hash === '#/me' && under(z) && await p.locator('.tabbar.press, .tabbar[data-hold]').count() === 0);
+  await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(200); await shot('end');
+  check(scheme + ': the end of the page clears the bar', await p.evaluate(() => { const m = document.getElementById('main'); return m.lastElementChild.getBoundingClientRect().bottom <= document.querySelector('.tabbar').getBoundingClientRect().top; }));
+  check(scheme + ': nothing scrolls sideways, no errors', await sideways(p) <= 0 && !h.errors.length, h.errors.join(' | '));
+  await h.ctx.close();
+}
+{
+  const s = await open('/maslul/#/sys', { width: 320, ua: IPHONE }), a = await open('/maslul/', { width: 390 });
+  check('the system on a small iPhone: five tabs, no name is cut, nothing scrolls sideways', await s.page.$$eval('.tabbar .tab', (t) => t.length === 5 && t.every((x) => x.scrollWidth <= x.clientWidth + 1)) && await sideways(s.page) <= 0);
+  if (SHOTS) await s.page.screenshot({ path: join(SHOTS, 'iphone-system-320.png') });
+  check('another phone keeps the ordinary bar', await a.page.locator('.tab-lens').count() === 0 && await a.page.evaluate(() => Math.round(document.querySelector('.tabbar').getBoundingClientRect().bottom) === innerHeight));
+  await s.ctx.close(); await a.ctx.close();
 }
 
 /* ---------- 10. the in-person system (#/sys): "a campus of one course" in the same screens ---------- */

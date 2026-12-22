@@ -1915,6 +1915,45 @@ a.mng-c:hover{border-color:var(--pri)}
   body:has(.tabbar + .rk-fab){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 }
 
+/* ---------- the tab bar of an iPhone (html.iphone, index.html) ----------
+   As the bar of the system since iOS 26: a capsule of glass that floats above the page, filled icons, and a lens under the
+   open tab that springs, lifts and follows the finger (app.js, beside tabbar()). Safari does not bend light for web pages,
+   so the glass is blur, colour and a bright rim. --tb-b: the space under the bar, --tb-t: where its top is. */
+@media (max-width:760px){
+  html.iphone{--tb-b:max(12px,calc(env(safe-area-inset-bottom,0px) - 13px));--tb-t:calc(var(--tb-b) + 62px);
+    --gl:rgba(255,255,255,.72);--gl-rim:rgba(255,255,255,.95);--gl-edge:rgba(20,27,61,.1);--gl-lens:rgba(118,124,150,.17);--gl-lift:rgba(255,255,255,.5);--gl-sh:0 8px 30px rgba(20,27,61,.16),0 1px 4px rgba(20,27,61,.08)}
+  html.iphone:not([data-theme="light"]){--gl:rgba(27,35,76,.72);--gl-rim:rgba(255,255,255,.22);--gl-edge:rgba(255,255,255,.1);--gl-lens:rgba(190,202,255,.17);--gl-lift:rgba(150,168,240,.24);--gl-sh:0 8px 30px rgba(0,0,0,.45)}
+  html.iphone body{padding-bottom:calc(var(--tb-t) + 20px)}
+  html.iphone body:has(.tabbar + .rk-fab){padding-bottom:calc(var(--tb-t) + 76px)}
+  html.iphone .tabbar + .rk-fab{bottom:calc(var(--tb-t) + 12px)}
+  html.iphone .sc-pop,html.iphone .sc-pop.in,html.iphone .rk-form{bottom:calc(var(--tb-t) + 8px)}
+  html.iphone .toast{bottom:calc(var(--tb-t) + 16px)}
+  html.iphone .tabbar{bottom:var(--tb-b);inset-inline:14px;max-width:460px;margin-inline:auto;height:62px;padding:4px;gap:0;background:none;border:0;border-radius:31px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  html.iphone .tabbar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--gl);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);box-shadow:inset 0 1px 0 var(--gl-rim),inset 0 0 0 .5px var(--gl-edge),var(--gl-sh)}
+  /* the page fades out behind the bar, down to the edge of the screen */
+  html.iphone .tabbar::after{content:"";position:fixed;inset-inline:0;bottom:0;height:calc(var(--tb-t) + 14px);z-index:-2;pointer-events:none;background:linear-gradient(to top,var(--bg) 8%,transparent);opacity:.8}
+  html.iphone .tabbar .tab{z-index:1;gap:2px;padding-top:2px;border-radius:27px;font-family:-apple-system,system-ui,var(--m-font);font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--ink);background:none;-webkit-user-drag:none;-webkit-touch-callout:none;transform:none;transition:color .15s}
+  html.iphone .tabbar .tab.on,html.iphone .tabbar .tab.near{color:var(--prii)}
+  html.iphone .tabbar.press .tab.on:not(.near){color:var(--ink)}
+  html.iphone .tabbar .tab .ic{width:27px;height:27px;animation:none;transition:transform .25s ease-out}
+  html.iphone .tabbar.lift .tab.near .ic{transform:scale(1.1)}
+  html.iphone .tabbar .tab .badge{top:1px;inset-inline:calc(50% + 5px) auto;min-width:18px;height:18px;padding:0 5px;font-size:11px}
+  html.iphone .tabbar .tab .badge.dot{top:5px;min-width:10px;width:10px;height:10px;padding:0}
+  .tab-lens{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px)/var(--tabs));pointer-events:none;transform:translateX(calc(var(--at)*-100%));transition:transform .6s cubic-bezier(.3,1.3,.5,1);transition-timing-function:linear(0,0.075,0.237,0.421,0.59,0.73,0.836,0.911,0.96,0.99,1.006,1.013,1.015,1.014,1.012,1.009,1.006,1.004,1.002,1.001,1.001,1,1,1,1)}
+  .tab-lens[hidden]{display:none}
+  .tab-lens.mv{animation:tab-lens .6s cubic-bezier(.3,1.3,.5,1);animation-timing-function:linear(0,0.075,0.237,0.421,0.59,0.73,0.836,0.911,0.96,0.99,1.006,1.013,1.015,1.014,1.012,1.009,1.006,1.004,1.002,1.001,1.001,1,1,1,1)}
+  .tabbar.drag .tab-lens{transition:transform .06s linear}
+  .tab-lens::before,.tab-lens::after{content:"";position:absolute;inset:0;border-radius:27px;transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+  .tab-lens::before{background:var(--gl-lens)}
+  .tab-lens::after{opacity:0;background:linear-gradient(to bottom,var(--gl-lift),transparent 45%,var(--gl-lift));box-shadow:inset 0 1px 1px var(--gl-rim),inset 0 -1px 1px var(--gl-rim),inset 0 0 0 .5px var(--gl-edge),0 6px 18px rgba(10,15,38,.18)}
+  .tabbar.lift .tab-lens::before{opacity:.35}
+  .tabbar.lift .tab-lens::after{opacity:1}
+  .tabbar.lift .tab-lens::before,.tabbar.lift .tab-lens::after{transform:scale(1.06,1.2)}
+}
+@keyframes tab-lens{from{transform:translateX(calc(var(--from)*-100%))}}
+@media (prefers-reduced-motion:reduce){.tab-lens,.tab-lens::before,.tab-lens::after,html.iphone .tabbar .tab .ic{transition:none!important;animation:none!important}.tabbar.lift .tab-lens::before,.tabbar.lift .tab-lens::after,html.iphone .tabbar.lift .tab.near .ic{transform:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.iphone .tabbar::before{background:var(--sf);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--line2)}}
+
 /* the settings: a switch (the sounds of the site) */
 .set .set-l + .set-l{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .set-l.set-sw{flex-wrap:nowrap} .set-l.set-sw .grow{min-width:0}
