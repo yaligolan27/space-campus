@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 'opening'
 POSTER = 'an imaging satellite at the upper left and a large ground dish at the right under an evening sky, joined by a radio wave that carries ones and zeros, over the question "How do you turn information into a radio wave, and back?"'
 POSTER_ROW = ('c1', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It opens with the two stories the chapter opens with: a GPS signal that reaches a phone as about a tenth of a millionth of a billionth of a watt, tens of times weaker than the noise the warm receiver makes by itself, yet found within seconds and timed to a few tens of billionths of a second; and an imaging satellite such as Sentinel-2 that sends images to a ground station at hundreds of megabits a second in the few minutes it is above the horizon.',
     'It follows one pixel along the whole path (light, voltage, number, bits, tiny changes in a radio wave, and all the way back), and names the guiding question: how do you turn information into a radio wave, and back?',
@@ -34,7 +34,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 2:40, Hebrew 2:17 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '3 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

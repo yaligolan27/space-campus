@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 'opening'
 POSTER = 'the landscape zoomed in until every pixel is a square with its number, on the edge of a white concrete roof (232 to 255) and its black shadow (22), the tag "concrete roof, above 230", and over it the scale of greys from 0 to 255 with the marks water, road and roof'
 POSTER_ROW = ('a2', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It opens the chapter with the picture of the opening page: a landscape seen from above (fields, a river, a road, a small village) that breaks into squares as we zoom in, and every square holds a number. What reaches the ground station is a stream of numbers, not a picture.",
     'It gives the problem in the numbers of a real satellite: Sentinel-2 images a 290 km strip in 13 bands, about 1.3 billion bits are born every second, the downlink carries less than half of that and only during contact, and yet more than 1.5 TB come down every day: someone decided what may be given up.',
@@ -41,7 +41,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 2:53, Hebrew 2:22 by word count; 261 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '3 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

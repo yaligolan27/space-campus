@@ -66,6 +66,12 @@ always Hebrew.
 | `ch07_summary` | `courses/apollo/chapters/07-space-environment/videos/summary.script.md` | `ch07_summary_script.py` | `ch07_summary.js` + `ch07_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
 | `ch08_summary` | `courses/apollo/chapters/08-optics-and-eo-imaging/videos/summary.script.md` | `ch08_summary_script.py` | `ch08_summary.js` + `ch08_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch08_kit.js` |
 | `ch09_opening` | `courses/apollo/chapters/09-signals-and-rf/videos/opening.script.md` | `ch09_opening_script.py` | `ch09_opening.js` + `ch09_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t1` | `courses/apollo/chapters/09-signals-and-rf/videos/t1.script.md` | `ch09_t1_script.py` | `ch09_t1.js` + `ch09_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t2` | `courses/apollo/chapters/09-signals-and-rf/videos/t2.script.md` | `ch09_t2_script.py` | `ch09_t2.js` + `ch09_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t3` | `courses/apollo/chapters/09-signals-and-rf/videos/t3.script.md` | `ch09_t3_script.py` | `ch09_t3.js` + `ch09_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t4` | `courses/apollo/chapters/09-signals-and-rf/videos/t4.script.md` | `ch09_t4_script.py` | `ch09_t4.js` + `ch09_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t5` | `courses/apollo/chapters/09-signals-and-rf/videos/t5.script.md` | `ch09_t5_script.py` | `ch09_t5.js` + `ch09_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t6` | `courses/apollo/chapters/09-signals-and-rf/videos/t6.script.md` | `ch09_t6_script.py` | `ch09_t6.js` + `ch09_t6.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
 | `ch10_opening` | `courses/apollo/chapters/10-radar-and-sar/videos/opening.script.md` | `ch10_opening_script.py` | `ch10_opening.js` + `ch10_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
 | `ch11_opening` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/opening.script.md` | `ch11_opening_script.py` | `ch11_opening.js` + `ch11_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
 | `ch12_opening` | `courses/apollo/chapters/12-image-processing-and-compression/videos/opening.script.md` | `ch12_opening_script.py` | `ch12_opening.js` + `ch12_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
@@ -102,6 +108,7 @@ Better pictures and larger words, asked for by the user on 2026-12-22. Chapters 
 ### Rendering on GitHub (from 2026-12-22)
 
 Full renders run on GitHub, every video cut into parts of about 45 seconds and each part on its own machine: list the videos in `render-queue.json` and push the working branch.
+Every branch has its own queue: one run at a time, and a newer push replaces the one that waits. A list equal to the one on `main` renders nothing (a new branch carries it along); to draw the same list again, change its `note`.
 `.github/workflows/render-videos.yml` draws them without sound and keeps `<name>-<lang>` as an artifact for a week. Then, here:
 
 ```
