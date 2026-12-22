@@ -495,7 +495,7 @@ async function quizAll(page, form, how) {
   await w.ctx.close();
 
   /* a guess before a simulation (<div class="check guess"> in the text): in the campus every one of them is on the screen, and it is no test */
-  for (const e of OTHERS) {
+  for (const e of [{ id: 'apollo' }, ...OTHERS]) {
     const dir = join(ROOT, 'hub/packs', e.id), lost = []; let one = null;
     for (const f of (await readdir(dir)).filter((x) => x !== 'domain.json' && x.endsWith('.json'))) {
       const pg = JSON.parse(await readFile(join(dir, f), 'utf8')), src = join(here, 'courses', e.id, 'chapters', pg.slug, 'content');
