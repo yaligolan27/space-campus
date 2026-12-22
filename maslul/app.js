@@ -819,7 +819,7 @@
   var IPHONE = document.documentElement.classList.contains('iphone');
   var IC_FULL = {
     book: '<path d="M11.1 6.5C9.6 5.2 7.3 4.4 4.2 4.3A1.75 1.75 0 0 0 2.4 6.05v10.6c0 .95.75 1.7 1.7 1.75 2.9.15 5.2.85 7 2.2zM12.9 6.5c1.5-1.3 3.8-2.1 6.9-2.2a1.75 1.75 0 0 1 1.8 1.75v10.6c0 .95-.75 1.7-1.7 1.75-2.9.15-5.2.85-7 2.2z"/>',
-    user: '<circle cx="12" cy="7.6" r="4.4"/><path d="M3.4 19.9c0-3.9 3.8-6.4 8.6-6.4s8.6 2.5 8.6 6.4c0 .9-.6 1.5-1.5 1.5H4.9c-.9 0-1.5-.6-1.5-1.5z"/>',
+    user: '<path fill-rule="evenodd" d="M12 1.9a10.1 10.1 0 1 0 0 20.2 10.1 10.1 0 0 0 0-20.2zM12 5.9a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM5.9 17.3c1-2 3.3-3.2 6.1-3.2s5.1 1.2 6.1 3.2a7.9 7.9 0 0 1-12.2 0z"/>',
     users: '<circle cx="9" cy="8" r="3.9"/><path d="M1.6 19.2c0-3.5 3.2-5.7 7.4-5.7s7.4 2.2 7.4 5.7c0 .9-.6 1.4-1.4 1.4H3c-.8 0-1.4-.5-1.4-1.4zM15.2 11.7a3.5 3.5 0 1 0 0-6.8 6 6 0 0 1 0 6.8zM18.2 20.6h2.9c.8 0 1.4-.5 1.4-1.3 0-2.9-2.4-4.9-5.8-5.2 1.2 1.3 1.9 3 1.9 5 0 .5-.1 1-.4 1.5z"/>',
     home: '<path fill-rule="evenodd" d="M10.8 3.4a1.9 1.9 0 0 1 2.4 0l7.1 5.8c.5.4.7.9.7 1.5V19a2 2 0 0 1-2 2h-4.3v-5.2c0-.7-.5-1.2-1.2-1.2h-3c-.7 0-1.2.5-1.2 1.2V21H5a2 2 0 0 1-2-2v-8.3c0-.6.2-1.1.7-1.5z"/>',
     calendar: '<path fill-rule="evenodd" d="M8 2.2c.6 0 1.1.5 1.1 1.1V4h5.8v-.7a1.1 1.1 0 0 1 2.2 0V4h.7A3.2 3.2 0 0 1 21 7.2v10.6a3.2 3.2 0 0 1-3.2 3.2H6.2A3.2 3.2 0 0 1 3 17.8V7.2A3.2 3.2 0 0 1 6.2 4h.7v-.7c0-.6.5-1.1 1.1-1.1zM5 9.6v8.1c0 .7.6 1.3 1.3 1.3h11.4c.7 0 1.3-.6 1.3-1.3V9.6zM7 11.6h3v2.6H7zM12 11.6h3v2.6h-3z"/>',
@@ -830,9 +830,10 @@
   function tabIcon(n) { return IPHONE && IC_FULL[n] ? '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + IC_FULL[n] + '</svg>' : ic(n); }
   function lensAt(bar) {                          /* where the lens is seen now, also in the middle of a move; null: no lens */
     var l = bar && bar.querySelector('.tab-lens'); if (!l || l.hidden) return null;
-    var a = bar.querySelector('.tab').getBoundingClientRect(), b = l.getBoundingClientRect();
-    return a.width ? (a.right - b.right) / a.width : null;
+    var b = l.getBoundingClientRect();
+    return b.width ? (tabsRight(bar) - b.right) / b.width : null;
   }
+  function tabsRight(bar) { return bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight); }   /* not from a tab: the one under the finger is drawn larger */
   function lens(i) {                              /* the new screen's lens starts from where the one before it stands */
     if (!IPHONE) return '';
     var from = i < 0 ? null : lensAt(document.querySelector('.tabbar')), mv = from != null && Math.abs(from - i) > .02;
@@ -863,7 +864,7 @@
     }
     document.addEventListener('pointerdown', function (e) {
       var bar = e.target.closest && e.target.closest('.tabbar'); if (!bar || P || e.button) return;
-      var l = bar.querySelector('.tab-lens'), t = tabs(bar), r = t[0].getBoundingClientRect(), at = lensAt(bar);
+      var l = bar.querySelector('.tab-lens'), t = tabs(bar), r = { right: tabsRight(bar), width: t[0].offsetWidth }, at = lensAt(bar);
       if (at != null) { l.classList.remove('mv'); l.style.transition = 'none'; l.style.setProperty('--at', at); void l.offsetWidth; l.style.transition = ''; }
       P = { id: e.pointerId, bar: bar, lens: l, tabs: t, right: r.right, w: r.width, x: e.clientX, moved: false };
       l.hidden = false; swallow = 0;
