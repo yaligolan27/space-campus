@@ -15,7 +15,8 @@ function videoArgs(argv) {
   return { v: v, rest: rest };
 }
 // 3-D videos (chapter 6 on) draw with WebGL on the processor and read their pictures from files next to the page
-const LAUNCH = { args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
+const LAUNCH = { args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+  '--disable-accelerated-2d-canvas'] };   // the 2-D canvas in plain memory: on GitHub's machines reading it back from the software GPU took 2.5 of every 2.7 seconds
 // in the page: load the pictures of a 3-D video and the fonts, then init the renderer
 async function openRenderer(page, v, tl, scale) {
   await page.goto('file://' + v.pageFile);
