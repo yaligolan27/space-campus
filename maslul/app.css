@@ -9,7 +9,7 @@
   --coral:var(--m-coral);--corals:var(--m-corals);--corali:var(--m-corali);
   --vio:var(--m-vio);--vios:var(--m-vios);--vioi:var(--m-vioi);
   --ok:var(--m-ok);--okd:var(--m-okd);--oks:var(--m-oks);--oki:var(--m-oki);
-  --hero:var(--m-hero);--herod:var(--m-herod);--todo:var(--m-todo);--logobg:var(--m-logobg);--glow:var(--m-glow);--stars:var(--m-stars);
+  --hero:var(--m-hero);--herod:var(--m-herod);--todo:var(--m-todo);--glow:var(--m-glow);--stars:var(--m-stars);
   color-scheme:dark;
 }
 :root[data-theme="light"]{color-scheme:light}
@@ -57,7 +57,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .card-h h2,.card-h h3{font-size:17px;font-weight:700}
 .card-h small{font-size:13.5px;color:var(--mut);font-weight:500}
 .logos{display:flex;align-items:center;gap:8px}
-.logos img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:var(--logobg);padding:1px}
+.logos img{width:34px;height:34px;object-fit:contain}
 .streak{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:99px;background:var(--suns);color:var(--suni);font-weight:700;font-size:15px;white-space:nowrap}
 .streak .ic{color:var(--sund);width:20px;height:20px}
 :root:not([data-theme="light"]) .streak .ic{color:var(--sun)}

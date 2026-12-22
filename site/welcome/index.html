@@ -36,7 +36,7 @@
   --m-coral:#FF7D5C;--m-corals:#47221B;--m-corali:#FFAD98;
   --m-vio:#9C86FF;--m-vios:#2B2365;--m-vioi:#C6BAFF;
   --m-ok:#12A160;--m-okd:#0B7444;--m-oks:#0F3B2C;--m-oki:#6BE3A8;
-  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;--m-logobg:#FFFFFF;
+  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;
   --m-glow:radial-gradient(900px 420px at 70% -120px,#1B2B78 0%,transparent 70%);
   --m-stars:radial-gradient(1.2px 1.2px at 40px 60px,#ffffffb0 50%,transparent 51%),radial-gradient(1px 1px at 150px 210px,#ffffff80 50%,transparent 51%),radial-gradient(1.4px 1.4px at 260px 90px,#cfe0ffb0 50%,transparent 51%),radial-gradient(1px 1px at 330px 300px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 440px 170px,#ffffff90 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90px 380px,#ffe9b0a0 50%,transparent 51%),radial-gradient(1px 1px at 210px 450px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 480px 420px,#ffffff80 50%,transparent 51%),radial-gradient(1px 1px at 380px 30px,#ffffff60 50%,transparent 51%),radial-gradient(1px 1px at 20px 250px,#ffffff60 50%,transparent 51%);
   --m-font:"Rubik","Noto Sans Hebrew","Segoe UI","Arial Hebrew",Arial,sans-serif;
@@ -49,7 +49,7 @@
   --m-coral:#F0623E;--m-corals:#FFE6DE;--m-corali:#A9371B;
   --m-vio:#7355F0;--m-vios:#ECE8FF;--m-vioi:#4A35B5;
   --m-ok:#0F9153;--m-okd:#0A6B3D;--m-oks:#DBF5E7;--m-oki:#0A6B3D;
-  --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;--m-logobg:transparent;
+  --m-hero:#2A5DE8;--m-herod:#1B43B8;--m-todo:#8A93B5;
   --m-glow:none;--m-stars:none;
 }
 
@@ -97,7 +97,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .cbrand{display:flex;align-items:center;gap:12px}
 .cbrand b{font-size:21px;font-weight:800;white-space:nowrap}
 .logos{display:flex;align-items:center;gap:8px}
-.logos img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:var(--m-logobg);padding:1px}
+.logos img{width:34px;height:34px;object-fit:contain}
 .pills{display:flex;gap:4px;margin-inline-start:14px}
 .pill{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:12px;font-weight:500;font-size:15.5px;color:var(--m-ink2)}
 @media (hover:hover){.pill:hover{background:var(--m-pris);color:var(--m-prii)}}
@@ -217,7 +217,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .signup .btn{width:100%}
   .lfoot{padding-top:24px;margin-top:28px}
 }
-@media (max-width:359px){.logos img:nth-child(3){display:none}.cbrand b{font-size:17px}}
+@media (max-width:359px){.cbrand b{font-size:17px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.iconbtn{transition:none}}
 
 </style>
@@ -226,7 +226,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <a class="skip" href="#main">דילוג לתוכן</a>
 <div class="lwrap">
 <header class="lbar">
-<a class="cbrand" href="#main" aria-label="קמפוס חלל"><span class="logos"><img src="../assets/img/space-directorate.png" alt="מנהלת החלל" width="34" height="34"><img src="../assets/img/iaf.png" alt="חיל האוויר" width="34" height="34"><img src="../assets/img/unit-9900.png" alt="יחידה 9900" width="34" height="34"></span><b>קמפוס חלל</b></a>
+<a class="cbrand" href="#main" aria-label="קמפוס חלל"><span class="logos"><img src="../assets/img/campus-icon-192.png" alt="" width="34" height="34"></span><b>קמפוס חלל</b></a>
 <nav class="pills only-d" aria-label="בעמוד הזה"><a class="pill" href="#why">למה צריך את זה</a><a class="pill" href="#kinds">הקורסים</a><a class="pill" href="#courses">מה לומדים</a></nav>
 <span class="grow"></span>
 <button class="iconbtn" id="l-theme" type="button" aria-label="מעבר למצב בהיר"><svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
@@ -337,7 +337,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 </main>
 
 <footer class="lfoot">
-<span class="logos"><img src="../assets/img/space-directorate.png" alt="" width="34" height="34"><img src="../assets/img/iaf.png" alt="" width="34" height="34"><img src="../assets/img/unit-9900.png" alt="" width="34" height="34"></span>
+<span class="logos"><img src="../assets/img/campus-icon-192.png" alt="" width="34" height="34"></span>
 <span class="grow">קמפוס חלל. כל התוכן באתר בלתי מסווג.</span>
 </footer>
 </div>

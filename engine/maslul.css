@@ -47,7 +47,6 @@
 :root[data-ui=new] .topbar{background:var(--m-bg);background:color-mix(in srgb,var(--m-bg) 90%,transparent);box-shadow:0 1px 0 var(--m-line)}
 :root[data-ui=new] .brand b{font-size:22px;font-weight:800;letter-spacing:-.01em}
 :root[data-ui=new] .brand:hover b{color:var(--m-prii)}
-:root[data-ui=new] .brand i{background:var(--m-line2)}
 :root[data-ui=new] .crumbs a:hover{color:var(--m-prii)}
 @media (min-width:761px){
   :root[data-ui=new] .tb-group{background:var(--m-sf2);box-shadow:none;border-radius:14px}

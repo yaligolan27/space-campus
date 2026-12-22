@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .cbrand{display:flex;align-items:center;gap:12px}
 .cbrand b{font-size:21px;font-weight:800;white-space:nowrap}
 .logos{display:flex;align-items:center;gap:8px}
-.logos img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:var(--m-logobg);padding:1px}
+.logos img{width:34px;height:34px;object-fit:contain}
 .pills{display:flex;gap:4px;margin-inline-start:14px}
 .pill{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:12px;font-weight:500;font-size:15.5px;color:var(--m-ink2)}
 @media (hover:hover){.pill:hover{background:var(--m-pris);color:var(--m-prii)}}
@@ -162,5 +162,5 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .signup .btn{width:100%}
   .lfoot{padding-top:24px;margin-top:28px}
 }
-@media (max-width:359px){.logos img:nth-child(3){display:none}.cbrand b{font-size:17px}}
+@media (max-width:359px){.cbrand b{font-size:17px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.iconbtn{transition:none}}
