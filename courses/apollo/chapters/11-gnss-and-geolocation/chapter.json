@@ -206,13 +206,37 @@
   },
   "t5": {
    "title": "סיכום נושא 5: איכון משדרים",
-   "minutes": 6,
-   "outline": "הבעיה ההפוכה: המקלטים ידועים, המשדר לא, ולא ידוע מתי שידר. הפרש זמני הגעה משאיר היפרבולה, שלושה מקלטים נותנים נקודה, ותנועה מוסיפה הפרש תדרים. כך Cospas-Sarsat מוצאת משואות מצוקה."
+   "minutes": 4,
+   "outline": "הבעיה ההפוכה: המקלטים ידועים, המשדר לא, ולא ידוע מתי שידר. הפרש זמני הגעה משאיר היפרבולה, שלושה מקלטים נותנים נקודה, ותנועה מוסיפה הפרש תדרים. כך Cospas-Sarsat מוצאת משואות מצוקה.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/apollo/chapters/11-gnss-and-geolocation/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "summary": {
    "title": "סיכום הפרק: אותה משוואה, בשני כיוונים",
-   "minutes": 5,
-   "outline": "כל השרשרת בחמש דקות: מרחק מזמן, שעון ולוויין רביעי, שגיאות וגאומטריה, תיקונים, ואיכון בהפרשים. והתשובה לשאלה: בניווט המשדרים ידועים והמקלט מחשב; באיכון המקלטים ידועים והמשדר נמצא."
+   "minutes": 3,
+   "outline": "כל השרשרת בחמש דקות: מרחק מזמן, שעון ולוויין רביעי, שגיאות וגאומטריה, תיקונים, ואיכון בהפרשים. והתשובה לשאלה: בניווט המשדרים ידועים והמקלט מחשב; באיכון המקלטים ידועים והמשדר נמצא.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/11-gnss-and-geolocation/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {
