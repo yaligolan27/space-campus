@@ -145,22 +145,70 @@
   "t1": {
    "title": "סיכום נושא 1: תחנת הקרקע ותכולותיה",
    "minutes": 4,
-   "outline": "לוויין נמוך רואה תחנה כמה דקות בכל הקפה. בדקות האלה: קודם טלמטריה ושרידות, אחר כך פקודות משימה והורדת נתונים. שני ערוצים: S איטי ואמין לשליטה, X מהיר לתמונות. בשאר הזמן הלוויין עובד לבד."
+   "outline": "לוויין נמוך רואה תחנה כמה דקות בכל הקפה. בדקות האלה: קודם טלמטריה ושרידות, אחר כך פקודות משימה והורדת נתונים. שני ערוצים: S איטי ואמין לשליטה, X מהיר לתמונות. בשאר הזמן הלוויין עובד לבד.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סיכום נושא 2: אנטנות",
-   "minutes": 5,
-   "outline": "אנטנה ממירה זרם לגל. הצלחת היא מראה שמרכזת את הגל למוקד. שבח הוא ריכוז ולא הגברה: צלחת כפולה בקוטר, פי ארבעה שבח ואלומה צרה בחצי. נצילות, אונות צד, וקיטוב מעגלי שלא אכפת לו מסיבוב."
+   "minutes": 4,
+   "outline": "אנטנה ממירה זרם לגל. הצלחת היא מראה שמרכזת את הגל למוקד. שבח הוא ריכוז ולא הגברה: צלחת כפולה בקוטר, פי ארבעה שבח ואלומה צרה בחצי. נצילות, אונות צד, וקיטוב מעגלי שלא אכפת לו מסיבוב.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סיכום נושא 3: מעקב",
    "minutes": 4,
-   "outline": "אזימוט והגבהה משתנים בכל שנייה של החליפה. ליד הזניט האזימוט מסתובב מהר מדי: בור המנעול. חיזוי מסלול מכוון את הצלחת, האות מתקן אותה, והמקלט עוקב גם אחרי תזוזת התדר בדופלר."
+   "outline": "אזימוט והגבהה משתנים בכל שנייה של החליפה. ליד הזניט האזימוט מסתובב מהר מדי: בור המנעול. חיזוי מסלול מכוון את הצלחת, האות מתקן אותה, והמקלט עוקב גם אחרי תזוזת התדר בדופלר.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סיכום נושא 4: תקציב קישור",
-   "minutes": 5,
-   "outline": "הספק של עשירית וואט, מרחק של 1,400 ק\"מ, הפסד של 162 דציבל. מחברים שבחים, מחסירים הפסדים, משווים לרעש, ומקבלים מרווח. קצב כפול עולה 3 דציבל. נפח = קצב כפול דקות קשר."
+   "minutes": 4,
+   "outline": "הספק של עשירית וואט, מרחק של 1,400 ק\"מ, הפסד של 162 דציבל. מחברים שבחים, מחסירים הפסדים, משווים לרעש, ומקבלים מרווח. קצב כפול עולה 3 דציבל. נפח = קצב כפול דקות קשר.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סיכום נושא 5: סוגי תחנות ורשתות",
