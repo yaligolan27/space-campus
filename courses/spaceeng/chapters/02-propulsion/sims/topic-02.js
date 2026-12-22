@@ -132,10 +132,10 @@
   /* =====================================================================================
      4. A fixed electric power: faster exhaust means less thrust. F = 2 eta P / ve.
      ===================================================================================== */
-  var REAL = [   // [name, power W, thrust N, Isp s]
-    ['מנוע הול קטן', 1350, 0.083, 1600],
-    ['מנוע יונים של גשושית', 2300, 0.092, 3100],
-    ['מנוע הול גדול', 4500, 0.29, 1800]
+  var REAL = [   // [name, power W, thrust N, Isp s, side of the dot the label stands on, label shift in px, name on a phone]
+    ['מנוע הול קטן', 1350, 0.083, 1600, 'left', 14],
+    ['מנוע יונים של גשושית', 2300, 0.092, 3100, 'right', -12, 'מנוע יונים'],
+    ['מנוע הול גדול', 4500, 0.29, 1800, 'right', -10]
   ];
   Campus.sim('t2-power', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.58);
@@ -159,7 +159,12 @@
       var pts = [], v;
       for (v = Math.log10(200); v <= 4.0001; v += 0.02) { var s = Math.pow(10, v); pts.push([P.X(s), P.Y(2 * ETA * pw.value / (s * H.G0))]); }
       H.curve(ctx, pts, C.c, 3);
-      REAL.forEach(function (r) { K.dot(ctx, P.X(r[3]), P.Y(r[2]), 5, C.d); K.text(ctx, r[0] + ', ' + K.fmt(r[1] / 1000, 1) + ' קו"ט', P.X(r[3]) + 8, P.Y(r[2]) - 10, C.d, K.NUMS, 'left', true); });
+      REAL.forEach(function (r) {                        // no two labels meet, and none runs past the frame on a phone
+        var x = P.X(r[3]), y = P.Y(r[2]), s = (w < 520 && r[6] || r[0]) + ', ' + K.fmt(r[1] / 1000, 1) + ' קו"ט', end;
+        K.dot(ctx, x, y, 5, C.d); ctx.font = K.NUMS;
+        end = r[4] === 'left' ? x - 8 : Math.min(o.x1 - 4, x + 8 + ctx.measureText(s).width);
+        K.text(ctx, s, end, y + r[5], C.d, K.NUMS, 'right', true);
+      });
       K.dot(ctx, P.X(isp.value), P.Y(F), 7, C.you); hand.paint(ctx);
       var days = 1000 * 1000 / F / 86400;   // one tonne, 1,000 m/s, thrust held constant
       out.set('בהספק של ' + K.fmt(pw.value) + ' ואט ובדחף סגולי ' + K.fmt(isp.value) + ' שניות: דחף של <b>' + (F < 1 ? K.fmt(F * 1000, 0) + ' מיליניוטון' : K.fmt(F, 2) + ' ניוטון') + '</b>. ללוויין של טון, 1,000 מ/ש לוקחים כ-<b>' + K.fmt(days, days < 10 ? 1 : 0) + ' ימים</b> של דחיפה רצופה.');
