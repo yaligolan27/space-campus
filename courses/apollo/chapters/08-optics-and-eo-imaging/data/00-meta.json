@@ -23,8 +23,20 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: מכונית מגובה 500 קילומטר",
-   "minutes": 4,
-   "outline": "מכונית ברחוב, ומעליה, בגובה של תל אביב עד אילת, לוויין שחולף ב-7.6 ק\"מ בשנייה. כמה קטנה המכונית משם, ומה צריך כדי לראות אותה: אור, מראה, פיקסל ומספיק פוטונים."
+   "minutes": 2,
+   "outline": "תמונה של לוויין מסחרי: צורת המכונית מגובה של יותר מ-500 ק״מ. העין הייתה רואה רק 150 מטר. כל דבר במצלמה כזאת הוא פשרה. חמש חוליות, מהמכונית אל התמונה.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: גלים, אור והספקטרום",

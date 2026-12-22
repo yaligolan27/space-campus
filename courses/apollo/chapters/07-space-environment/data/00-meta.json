@@ -169,27 +169,87 @@
   "t1": {
    "title": "סיכום נושא 1: גבול החלל והאטמוספרה השיורית",
    "minutes": 4,
-   "outline": "עמוד אוויר שמתדלדל בלי סוף, הרעיון של קרמן והמספרים 100 ו-80, שאריות הגז בגובה הלוויינים שמתנפחות עם השמש, וחמצן אטומרי ששוחק את החזית."
+   "outline": "עמוד אוויר שמתדלדל בלי סוף, הרעיון של קרמן והמספרים 100 ו-80, שאריות הגז בגובה הלוויינים שמתנפחות עם השמש, וחמצן אטומרי ששוחק את החזית.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/apollo/chapters/07-space-environment/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סיכום נושא 2: ריק וטמפרטורות",
-   "minutes": 5,
-   "outline": "כוס תה באוויר ובריק, לוח אחד מול השמש בארבעה ציפויים, הקפה שלמה של אור וצל, ושמיכה תרמית שנבנית שכבה אחרי שכבה."
+   "minutes": 4,
+   "outline": "קובייה חמה שמתקררת לאט יותר בריק, לוח אחד מול השמש בשלושה ציפויים (129°C, 3°C מתחת לאפס,\n245°C), הקפה שלמה של אור וצל (מאתיים מעלות בכל הקפה), ושמיכה תרמית שמבודדת לשני הכיוונים.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/apollo/chapters/07-space-environment/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סיכום נושא 3: מיקרומטאורואידים וזבל חללי",
-   "minutes": 5,
-   "outline": "גרגר של סנטימטר מול לוח אלומיניום, פירמידת הגדלים מ-47,500 עצמים במעקב ועד מאות מיליוני גרגרים, תגובת השרשרת של קסלר, ותמרון של סנטימטר בשנייה שמזיז לוויין בקילומטרים."
+   "minutes": 4,
+   "outline": "כדור אלומיניום של סנטימטר שפוגע כמו מכונית, פירמידת הגדלים מ-47,500 עצמים במעקב ועד מאות\nמיליוני גרגרים, תגובת השרשרת של קסלר, ודחיפה של סנטימטר בשנייה שמזיזה לוויין 2.6 ק״מ.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/apollo/chapters/07-space-environment/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סיכום נושא 4: השמש והשדה המגנטי של כדור הארץ",
-   "minutes": 5,
-   "outline": "התפרצות אחת ושלושה גלים שמגיעים בזמנים שונים, שלושים שנה של כתמי שמש עד דצמבר 2026, מטען שמסתובב בשדה מגנטי, והבועה המגנטית של כדור הארץ שנדחסת בסערה."
+   "minutes": 4,
+   "outline": "התפרצות אחת ושלושה גלים שמגיעים בזמנים שונים, ארבעה מחזורים של כתמי שמש\nעד נובמבר 2026, מטען שמסתובב בשדה מגנטי, והבועה המגנטית של כדור הארץ שנדחסת בסערה אל מתחת למסלול הגאוסטציונרי.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/apollo/chapters/07-space-environment/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סיכום נושא 5: קרינה בחלל והשפעתה על לוויינים",
-   "minutes": 6,
-   "outline": "חלקיק לכוד שקופץ בין שתי נקודות מראה, חתך של שתי החגורות עם המסלולים המוכרים, השקע מעל דרום האוקיינוס האטלנטי, ושלושה סוגי נזק עם ההגנה לכל אחד."
+   "minutes": 4,
+   "outline": "חלקיק לכוד שקופץ בין שתי נקודות מראה, חתך של שתי החגורות עם המסלולים המוכרים, השקע מעל\nדרום האוקיינוס האטלנטי, שלושה מקורות של קרינה, ושלושה סוגי נזק עם ההגנה בשכבות.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/apollo/chapters/07-space-environment/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "summary": {
    "title": "סיכום הפרק: הריק איננו ריק",

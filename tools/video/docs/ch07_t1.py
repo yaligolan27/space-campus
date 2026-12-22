@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't1'
 POSTER = 'the Kármán graph over a slice of the real sky, altitude up and speed across: the speed that a wing needs, a blue curve for a heavy airplane and a green one for a light glider, meets the orange line of orbital speed at 63 km and at 85 km; a gold band and a bracket join the two heights, "a matter of agreement"'
 POSTER_ROW = ('b5', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 1 in the topic's order: an atmosphere with no edge; the Kármán line; the residual atmosphere and the Sun; atomic oxygen.",
     'The formulas are shown symbol by symbol: the barometric formula ρ = ρ₀·e^(−h/H) with a scale height of about 7 km, and Kármán\'s condition, lift equals weight, which gives the speed a wing needs. Worked examples with the topic\'s numbers: the air 3.5 times thinner at 11 km and 2.4 million times at 100 km; at 400 km still about 150 million particles per cubic centimeter; the wing meets orbital speed at 63 km (heavy airplane) or 85 km (light glider); bare Kapton loses about 97 microns a year at 400 km.',
@@ -44,7 +44,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:45, Hebrew 4:15 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'
