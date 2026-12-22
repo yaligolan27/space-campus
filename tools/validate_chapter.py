@@ -6,12 +6,54 @@ Usage: python3 validate_chapter.py <chapter-dir>
 Errors mean something on the page will not work (a term with no glossary entry, a map node pointing nowhere,
 a core idea that no question tests). Warnings mean a budget from the method is off (topic too long, too few
 simulations). Exit code is 1 when there are errors.
+
+A right answer must not be recognisable by its length: it may not be 1.2 times (or more) as long as the longest wrong
+option, and it may be the longest option in at most 40% of the topic quizzes, of the exam pool, of the review deck and
+of the checks in the text. The reason an answer is right belongs in its "why", not in the option. Courses written before
+this rule (LENGTH_RULE_SINCE) only get a warning.
 """
 import json
 import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+
+
+LENGTH_RATIO = 1.2       # right option / longest wrong option
+LENGTH_SLACK = 3         # characters: "2.7" against "10" is not a hint
+LENGTH_SHARE = 0.4       # chance is 0.25 with four options
+LENGTH_RULE_SINCE = {"apollo", "space2"}  # courses older than the rule: a warning, not an error
+
+
+def visible(text):
+    return len(re.sub(r"<[^>]+>", "", text or "").strip())
+
+
+def length_hints(groups, questions):
+    """[(group, message)] for right answers that can be guessed because they are the longest option."""
+    out = []
+    for group, ids in groups.items():
+        longest = total = 0
+        for qid in ids:
+            q = questions.get(qid)
+            if not q:
+                continue
+            for v in [q] + q.get("variants", []):
+                if v.get("type", q.get("type")) not in ("mcq", "predict"):
+                    continue
+                opts = v.get("options", q.get("options", []))
+                right = [visible(o.get("text")) for o in opts if o.get("correct")]
+                wrong = [visible(o.get("text")) for o in opts if not o.get("correct")]
+                if len(right) != 1 or not wrong:
+                    continue
+                total += 1
+                longest += right[0] > max(wrong)
+                if right[0] >= LENGTH_RATIO * max(wrong) and right[0] - max(wrong) > LENGTH_SLACK:
+                    out.append((group, f"question '{qid}': the right option is {right[0]} characters and the longest wrong one {max(wrong)}; "
+                                       "shorten it (the reason goes in its 'why') or fill out a wrong one"))
+        if total >= 12 and longest > LENGTH_SHARE * total:
+            out.append((group, f"{group}: the right option is the longest one in {longest} of {total} questions; at most {LENGTH_SHARE:.0%}"))
+    return out
 
 
 class Scan(HTMLParser):
@@ -255,6 +297,20 @@ def main():
             st = (questions[qid].get("review") or {}).get("stage")
             if st not in range(1, len(schedule) + 1):
                 E(f"review: item '{qid}' needs review.stage between 1 and {len(schedule)}")
+
+    # ---- right answers that give themselves away by their length ----
+    hints = length_hints({
+        "checks in the text": [q for s in scans.values() for q in s.checks],
+        "topic quizzes": [q for z in quizzes.values() for q in z.get("questions", [])],
+        "exam pool": pool,
+        "review deck": review.get("items", []),
+    }, questions)
+    if ch.parent.parent.name in LENGTH_RULE_SINCE:
+        if hints:
+            W(f"answer length: {len(hints)} hints; the right option is often the longest one (the course is older than this rule)")
+    else:
+        for _, m in hints:
+            E(m)
 
     # ---- coverage of core atoms ----
     def atoms_of(ids):

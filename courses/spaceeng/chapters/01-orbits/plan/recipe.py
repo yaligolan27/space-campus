@@ -6,6 +6,9 @@ plane and place), 1.3 = topics 6-7 (important orbits, moving between orbits), 1.
 classification) and topic 8 (secondary effects). Ground track comes before the important orbits because the
 geostationary, the polar and the Molniya orbits are explained through it.
 """
+# Since 2026-12-22 the chapter is edited by hand (content/, data/, sims/): plural address, one name per term, new answer
+# options and the answers of "נסו מהזיכרון" are in the files only. The recipe stays as the record of what came from where.
+DETACHED = "Since 2026-12-22 content/, data/ and sims/ are the source: edit them directly, then run tools/assemble.py."
 SRC_COURSE = "apollo"
 SOURCES = {"1": "01-orbital-mechanics", "2": "02-orbital-elements", "3": "03-ground-track-and-passes", "4": "04-orbit-types",
            "5": "05-perturbations-and-maneuvers", "6": "06-time-frames-attitude"}

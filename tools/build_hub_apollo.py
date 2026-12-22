@@ -255,6 +255,8 @@ def ihtml(kids):
             out.append(math_html(k))
         elif t in ("ul", "ol"):
             out.append(list_html(k, top=False))
+        elif t == "details":
+            out.append(details_html(k, top=False))
         elif t == "p":
             out.append(f"<p>{ihtml(k.kids)}</p>")
         elif t in ("code", "kbd"):
@@ -322,6 +324,8 @@ def inner_blocks(n):
 
 def details_html(n, top=True):
     s = next((k for k in n.els() if k.tag == "summary"), None)
+    if "ans" in n.cls:                    # the answer to a question of the text ("נסו מהזיכרון", "עצרו וחשבו"): closed until it is tapped
+        return f'<details class="xans"><summary>{ihtml(s.kids) if s else "התשובה"}</summary><div class="xans-b">{inner_blocks(n)}</div></details>'
     cls = ' class="xdeep"' if top else ' class="xdeep in"'
     return f'<details{cls}><summary>{ihtml(s.kids) if s else "העמקה"}</summary><div class="xdeep-b">{inner_blocks(n)}</div></details>'
 
