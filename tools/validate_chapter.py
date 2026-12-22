@@ -61,7 +61,7 @@ class Scan(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.ids, self.terms, self.sims, self.checks = [], [], [], []
+        self.ids, self.terms, self.sims, self.checks, self.guesses = [], [], [], [], []
         self.quizzes, self.videos, self.locked, self.sim_links = [], [], [], []
         self.external, self.text, self.classes = [], [], []
         self.recap_items, self._in_recap, self._skip = [], 0, 0
@@ -87,6 +87,8 @@ class Scan(HTMLParser):
             self.sim_links.append((a.get("data-sim"), a.get("data-state")))
         if "check" in cls and "data-q" in a:
             self.checks.append(a["data-q"])
+            if "guess" in cls:
+                self.guesses.append(a["data-q"])
         if "data-quiz" in a:
             self.quizzes.append(a["data-quiz"])
         if "data-video" in a:
@@ -269,6 +271,8 @@ def main():
         for qid in s.checks:
             if qid not in questions:
                 E(f"{name}: check '{qid}' is not in chapter.json questions")
+            elif (questions[qid].get("type") == "predict") != (qid in s.guesses):
+                E(f"{name}: '{qid}': a question of type predict stands in <div class=\"check guess\">, and only it; without the mark the campus may drop it")
         for qid in s.locked:
             if qid not in placed_checks:
                 E(f"{name}: a simulation is locked by '{qid}' but that question is not placed as a check")
