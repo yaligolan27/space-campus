@@ -153,7 +153,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (recorded later)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
