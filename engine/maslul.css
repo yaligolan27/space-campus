@@ -331,28 +331,28 @@
 
 /* the sign-in screen of the account page: the hero of the landing page once more (campus/landing.css), so that the way in
    is one place: the words on campus blue, the real Earth and the station beside them */
-.at-door .topbar .tb-group{display:none}
-.at-door .topbar .emblems{display:inline-flex}
-.at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
-.at-door .wrap.app{max-width:1132px}
-.door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
+:root[data-ui=new] .at-door .topbar .tb-group{display:none}
+:root[data-ui=new] .at-door .topbar .emblems{display:inline-flex}
+:root[data-ui=new] .at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
+:root[data-ui=new] .at-door .wrap.app{max-width:1132px}
+:root[data-ui=new] .door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
 :root[data-ui=new] .door .signin{position:relative;z-index:1;flex:0 1 530px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:46px 52px 48px;background:none;border:0;box-shadow:none;color:#FFFFFF}
 :root[data-ui=new] .door .signin h1{font-size:46px;letter-spacing:-.02em;text-wrap:balance;color:#FFFFFF}
-.door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
-.door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
+:root[data-ui=new] .door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
+:root[data-ui=new] .door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
 :root[data-ui=new] .door .signin .btn{min-height:54px;background:#FFFFFF;color:#1B43B8;box-shadow:0 4px 0 rgba(8,20,70,.35)}
-.door-v img{position:absolute;height:auto;max-width:none}
-.door-v .v-earth{width:600px;left:-110px;top:92px}
-.door-v .v-iss{width:262px;left:236px;top:22px}
+:root[data-ui=new] .door-v img{position:absolute;height:auto;max-width:none}
+:root[data-ui=new] .door-v .v-earth{width:600px;left:-110px;top:92px}
+:root[data-ui=new] .door-v .v-iss{width:262px;left:236px;top:22px}
 @media (max-width:860px){
-  .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
+  :root[data-ui=new] .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
   :root[data-ui=new] .door .signin{flex:none;padding:30px 24px 0}
   :root[data-ui=new] .door .signin h1{font-size:36px}
-  .door .signin p{font-size:17px}
+  :root[data-ui=new] .door .signin p{font-size:17px}
   :root[data-ui=new] .door .signin .btn{align-self:stretch}
-  .door-v{position:relative;height:210px;margin-top:22px}
-  .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
-  .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
-  .at-door .topbar .emblems{gap:6px}
-  .at-door .topbar .emblems img{height:24px}
+  :root[data-ui=new] .door-v{position:relative;height:210px;margin-top:22px}
+  :root[data-ui=new] .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
+  :root[data-ui=new] .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
+  :root[data-ui=new] .at-door .topbar .emblems{gap:6px}
+  :root[data-ui=new] .at-door .topbar .emblems img{height:24px}
 }
