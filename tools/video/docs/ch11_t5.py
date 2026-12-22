@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't5'
 POSTER = 'three receivers A, B and C on the map, the hyperbolas A-B (orange) and A-C (green) crossing at the gold transmitter'
 POSTER_ROW = ('b1', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 5 in the topic's order: the inverse problem (the receivers are known, the transmitter and its moment of transmission are not) with a time difference and a hyperbola; three receivers and more; frequency differences, FDOA and Doppler; how many satellites are needed; the civil uses and the answer to the chapter's question.",
     'The relations are shown with their symbols: Δt = (dB − dA) / c, and the one-way Doppler shift Δf = v / λ (no factor of two, unlike radar in chapter 10). The worked examples: B hears the signal 10 microseconds after A, so its path is 3 km longer; at 406 MHz the wavelength is 74 cm, and a low satellite closing at 7.4 km/s gives about 10 kHz.',
@@ -45,7 +45,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/topic-05.html, the simulations of sims/topic-05.js and the fact log plan/01-sources.md); the fact log above names the place of each. Nothing beyond the chapter\'s public text is added.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:45, Hebrew 4:26 by word count; data/00-meta.json plans 6 minutes, the brief caps the video at 5); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

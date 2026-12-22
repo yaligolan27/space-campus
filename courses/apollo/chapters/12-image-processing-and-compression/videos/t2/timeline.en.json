@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 285.756,
+ "duration": 230.502,
  "rows": [
   {
    "id": "S0",
@@ -14,495 +14,495 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 10.472,
+   "d": 7.945,
    "cap": "נושא 2: היסטוגרמה ושיפור ניגודיות. איך רואים פרטים בתמונה שכל הפיקסלים בה כמעט באותו גוון?",
    "say": "Topic two: the histogram and contrast enhancement. How do you see detail in an image where every pixel is nearly the same shade?",
    "voice": [
-    0.15,
-    9.922
+    0.12,
+    7.095
    ],
    "cues": [
-    1.392,
-    4.704
+    1.208,
+    4.007
    ]
   },
   {
    "id": "T1",
-   "t": 11.472,
+   "t": 8.945,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "a1",
-   "t": 11.972,
-   "d": 9.658,
+   "t": 9.445,
+   "d": 7.096,
    "cap": "אי אפשר לקרוא 19,200 מספרים, אבל אפשר לספור אותם: היסטוגרמה סופרת כמה פיקסלים יש בכל ערך.",
    "say": "You can't read nineteen thousand two hundred numbers, but you can count them: a histogram counts how many pixels have each value.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    6.782
    ],
    "cues": [
-    4.704,
-    5.946
+    3.244,
+    4.157
    ]
   },
   {
    "id": "a2",
-   "t": 21.63,
-   "d": 9.244,
+   "t": 16.541,
+   "d": 6.471,
    "cap": "על הציר האופקי הערכים מ-0 עד 255, וגובה כל עמודה הוא מספר הפיקסלים בערך הזה.",
    "say": "Along the bottom, the values zero to two fifty-five; the height of each bar is how many pixels have that value.",
    "voice": [
-    0.15,
-    8.694
+    0.049,
+    6.161
    ],
    "cues": [
-    1.806,
-    4.29
+    1.248,
+    3.511
    ]
   },
   {
    "id": "a3",
-   "t": 30.874,
-   "d": 10.072,
+   "t": 23.012,
+   "d": 8.249,
    "cap": "בנוף שלנו, הגבעה הגבוהה והצרה סביב 74 היא השדות הירוקים. מימינה השדות היבשים והאדמה החרושה, ובקצה הגגות.",
    "say": "In our landscape, the tall narrow hill near seventy-four is the green fields; to its right, dry fields and plowed soil, then roofs.",
    "voice": [
-    0.15,
-    9.522
+    0.053,
+    7.94
    ],
    "cues": [
-    2.634,
-    6.774,
-    9.258
+    1.853,
+    5.377,
+    7.49
    ]
   },
   {
    "id": "a4",
-   "t": 40.946,
-   "d": 9.244,
+   "t": 31.261,
+   "d": 7.637,
    "cap": "עכשיו נדליק את הפיקסלים שסביב 50: נדלקים הנהר והחורש. מים ועצים, בשני מקומות רחוקים, באותן עמודות.",
    "say": "Now light up every pixel near fifty: the river and the woods. Water and trees, far apart, share the same bars.",
    "voice": [
-    0.15,
-    8.694
+    0.054,
+    7.316
    ],
    "cues": [
-    2.634,
-    3.462,
-    8.016
+    1.578,
+    2.516,
+    6.554
    ]
   },
   {
    "id": "a5",
-   "t": 50.19,
-   "d": 9.23,
+   "t": 38.898,
+   "d": 7.279,
    "cap": "ההיסטוגרמה אומרת כמה, לא איפה: ערבבו את הפיקסלים כמו קלפים, ויוצא רעש עם אותה היסטוגרמה בדיוק.",
    "say": "The histogram says how many, not where: shuffle the pixels like cards and you get noise, with the same histogram.",
    "voice": [
-    0.15,
-    8.68
+    0.041,
+    6.429
    ],
    "cues": [
-    1.806,
-    2.634,
-    3.048,
-    7.602
+    1.142,
+    2.041,
+    2.742,
+    5.541
    ]
   },
   {
    "id": "T2",
-   "t": 59.42,
+   "t": 46.177,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 59.92,
-   "d": 8.002,
+   "t": 46.677,
+   "d": 6.401,
    "cap": "ניגודיות היא המרחק בין הגוונים הכהים לבהירים. בהיסטוגרמה רואים אותה ברוחב שהגבעות תופסות.",
    "say": "Contrast is the distance between dark and bright shades. In the histogram, it's how wide the hills spread.",
    "voice": [
-    0.15,
-    7.452
+    0.12,
+    6.095
    ],
    "cues": [
-    0.15,
-    5.946
+    0.12,
+    4.983
    ]
   },
   {
    "id": "b2",
-   "t": 67.922,
-   "d": 11.728,
+   "t": 53.078,
+   "d": 7.704,
    "cap": "בתמונה כהה הכול דחוק שמאלה. בתמונה בהירה, ימינה. ובתמונה אפורה נשארת גבעה צרה אחת באמצע.",
    "say": "In a dark image everything is pushed left; in a bright one, right; and in a grey one, a single narrow hill is left in the middle.",
    "voice": [
-    0.15,
-    11.178
+    0.057,
+    7.394
    ],
    "cues": [
-    0.978,
-    4.29,
-    6.774
+    0.319,
+    2.669,
+    4.494
    ]
   },
   {
    "id": "b3",
-   "t": 79.65,
-   "d": 9.244,
+   "t": 60.782,
+   "d": 8.145,
    "cap": "בתמונת האובך של הפרק כל הפיקסלים בין 106 ל-165, ורק 46 גוונים שונים מתוך 256.",
    "say": "In the chapter's hazy image every pixel lies between one hundred six and one sixty-five: just forty-six shades of two fifty-six.",
    "voice": [
-    0.15,
-    8.694
+    0.052,
+    7.828
    ],
    "cues": [
-    1.392,
-    6.774
+    0.778,
+    5.752
    ]
   },
   {
    "id": "b4",
-   "t": 88.894,
-   "d": 10.072,
+   "t": 68.927,
+   "d": 7.15,
    "cap": "זה שכיח מהחלל: האטמוספרה מוסיפה לכל פיקסל בערך אותה כמות אור, והגבעות זזות ימינה ונדחסות.",
    "say": "Haze is common from space: the atmosphere adds about the same light to every pixel, so the hills shift right and squeeze together.",
    "voice": [
-    0.15,
-    9.522
+    0.045,
+    6.832
    ],
    "cues": [
-    2.634,
-    7.602
+    1.907,
+    5.308
    ]
   },
   {
    "id": "b5",
-   "t": 98.966,
-   "d": 11.3,
+   "t": 76.077,
+   "d": 8.682,
    "cap": "וסימן אזהרה: עמודה גבוהה בודדת ב-0 או ב-255. הפיקסלים שם הגיעו לקצה הסקאלה, והערך האמיתי שלהם אבד.",
    "say": "A warning sign: a lone tall bar at zero or two fifty-five. Those pixels hit the end of the scale; their true values are lost.",
    "voice": [
-    0.15,
-    10.75
+    0.045,
+    7.832
    ],
    "cues": [
-    2.22,
-    6.774
+    1.695,
+    5.432
    ]
   },
   {
    "id": "T3",
-   "t": 110.266,
+   "t": 84.759,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 110.766,
-   "d": 11.728,
+   "t": 85.259,
+   "d": 8.904,
    "cap": "התיקון הראשון, מתיחה ליניארית: גבול תחתון a הולך ל-0, גבול עליון b הולך ל-255, וכל מה שביניהם בקו ישר.",
    "say": "The first fix, the linear stretch: send a lower limit a to zero, an upper limit b to two fifty-five, and everything between along a straight line.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    8.595
    ],
    "cues": [
-    2.22,
-    3.462,
-    10.5
+    1.732,
+    2.795,
+    7.932
    ]
   },
   {
    "id": "c2",
-   "t": 122.494,
-   "d": 10.9,
+   "t": 94.163,
+   "d": 10.415,
    "cap": "הערך החדש: 255 כפול v פחות a, חלקי b פחות a, כאשר v הוא הערך הישן. מתחת ל-a יוצא 0, ומעל b יוצא 255.",
    "say": "The new value: two fifty-five times v minus a, over b minus a, with v the old value. Below a, zero; above b, two fifty-five.",
    "voice": [
-    0.15,
-    10.35
+    0.054,
+    10.104
    ],
    "cues": [
-    0.564,
-    7.602,
-    8.844
+    0.229,
+    6.666,
+    8.378
    ]
   },
   {
    "id": "c3",
-   "t": 133.394,
-   "d": 10.072,
+   "t": 104.577,
+   "d": 8.821,
    "cap": "עם גבולות בקצות הגבעה, 106 ו-165, כל הפרש גדל פי 4.3: הפרש של 10 רמות הופך ל-43.",
    "say": "With limits at the hill's edges, one hundred six and one sixty-five, every difference grows four point three times: ten levels become forty-three.",
    "voice": [
-    0.15,
-    9.522
+    0.052,
+    8.514
    ],
    "cues": [
-    2.22,
-    6.36,
-    8.016
+    1.115,
+    5.202,
+    6.902
    ]
   },
   {
    "id": "c4",
-   "t": 143.466,
-   "d": 10.072,
+   "t": 113.399,
+   "d": 8.658,
    "cap": "גבולות צרים יותר, 110 ו-145, מוסיפים ניגודיות, אבל חותכים 3% מהפיקסלים לשחור או ללבן ומוחקים את ההבדלים ביניהם.",
    "say": "Narrower limits, one ten and one forty-five, add contrast but clip three percent of the pixels to black or white, erasing their differences.",
    "voice": [
-    0.15,
-    9.522
+    0.055,
+    8.342
    ],
    "cues": [
-    0.15,
-    4.704,
-    8.43
+    0.055,
+    4.455,
+    7.168
    ]
   },
   {
    "id": "c5",
-   "t": 153.538,
-   "d": 7.588,
+   "t": 122.057,
+   "d": 5.269,
    "cap": "לכן חותכים בדרך כלל בערך 2% מכל קצה, וכך עושות תוכנות רבות כברירת מחדל.",
    "say": "So the usual choice clips about two percent at each end. Many programs do this by default.",
    "voice": [
-    0.15,
-    7.038
+    0.047,
+    4.96
    ],
    "cues": [
-    2.634,
-    5.118
+    1.66,
+    3.459
    ]
   },
   {
    "id": "c6",
-   "t": 161.126,
-   "d": 7.988,
+   "t": 127.326,
+   "d": 7.503,
    "cap": "ונספור: 36 גוונים במקום 46. מתיחה מרחיקה גוונים זה מזה, אבל לא יוצרת גוון חדש.",
    "say": "Then count: thirty-six shades, not forty-six. A stretch pulls shades apart, but never creates a new one.",
    "voice": [
-    0.15,
-    7.438
+    0.053,
+    6.653
    ],
    "cues": [
-    0.564,
-    0.978,
-    5.118
+    0.328,
+    1.015,
+    5.44
    ]
   },
   {
    "id": "T4",
-   "t": 169.114,
+   "t": 134.829,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 169.614,
-   "d": 10.072,
+   "t": 135.329,
+   "d": 8.405,
    "cap": "החולשה: המתיחה מותחת הכול באותה מידה. תמונה כהה עם כפר בהיר כבר פרושה מ-4 עד 244, ואין מה למתוח.",
    "say": "Its weakness: it stretches everything equally. A dark image with a bright village already spans four to two forty-four; there's nothing to stretch.",
    "voice": [
-    0.15,
-    9.522
+    0.12,
+    8.095
    ],
    "cues": [
-    0.564,
-    3.048,
-    8.43
+    0.345,
+    3.145,
+    7.245
    ]
   },
   {
    "id": "d2",
-   "t": 179.686,
-   "d": 6.76,
+   "t": 143.734,
+   "d": 6.212,
    "cap": "הספר מציע שוויון היסטוגרמה; השם המקובל הוא השוואת היסטוגרמה. המיפוי שלה הוא ההיסטוגרמה המצטברת.",
    "say": "The course book's answer is histogram equalization, which maps every value through the cumulative histogram.",
    "voice": [
-    0.15,
-    6.21
+    0.053,
+    5.878
    ],
    "cues": [
-    2.634,
-    5.532
+    2.002,
+    4.652
    ]
   },
   {
    "id": "d3",
-   "t": 186.446,
-   "d": 12.556,
+   "t": 149.946,
+   "d": 8.242,
    "cap": "לכל ערך היא נותנת את חלק הפיקסלים שכהים ממנו או שווים לו. פיקסל שכהה מ-30% מהתמונה מקבל 30% מהדרך ל-255.",
    "say": "For each value, it gives the share of pixels as dark or darker: a pixel darker than thirty percent of the image goes thirty percent of the way up.",
    "voice": [
-    0.15,
-    12.006
+    0.028,
+    7.928
    ],
    "cues": [
-    2.634,
-    7.188
+    1.591,
+    5.04
    ]
   },
   {
    "id": "d4",
-   "t": 199.002,
-   "d": 10.072,
+   "t": 158.188,
+   "d": 8.694,
    "cap": "ערך 20 הופך ל-106, כי 42% מהפיקסלים כהים ממנו או שווים לו. איפה שהפיקסלים צפופים העקומה תלולה, והטווח נמתח.",
    "say": "Value twenty becomes one hundred six, since forty-two percent of pixels are that dark or darker. Where pixels crowd, the curve is steep.",
    "voice": [
-    0.15,
-    9.522
+    0.048,
+    8.386
    ],
    "cues": [
-    0.564,
-    3.048,
-    9.258
+    0.536,
+    2.673,
+    7.998
    ]
   },
   {
    "id": "d5",
-   "t": 209.074,
-   "d": 10.886,
+   "t": 166.883,
+   "d": 8.991,
    "cap": "התוצאה שטוחה בערך, הגוונים שוב יורדים, מ-124 ל-78, וגם הרעש נמתח: המים נראים מגורענים.",
    "say": "The result is roughly flat, the shades drop again, from one twenty-four to seventy-eight, and the noise is stretched too: the water looks grainy.",
    "voice": [
-    0.15,
-    10.336
+    0.053,
+    8.141
    ],
    "cues": [
-    1.806,
-    5.532,
-    6.774
+    1.204,
+    4.254,
+    5.528
    ]
   },
   {
    "id": "T5",
-   "t": 219.96,
+   "t": 175.874,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 220.46,
-   "d": 7.174,
+   "t": 176.374,
+   "d": 5.976,
    "cap": "כל מה שעשינו שינה מספרים כדי שהעין תראה טוב יותר. כשמסתכלים, זה רצוי. לפני שמודדים, זה אסור.",
    "say": "All this changed numbers to help the eye. For looking, that's welcome. Before measuring, it's forbidden.",
    "voice": [
-    0.15,
-    6.624
+    0.12,
+    5.657
    ],
    "cues": [
-    3.048,
-    3.876,
-    5.532
+    1.77,
+    2.57,
+    4.445
    ]
   },
   {
    "id": "e2",
-   "t": 227.634,
-   "d": 9.658,
+   "t": 182.35,
+   "d": 6.666,
    "cap": "המיפוי תלוי בתמונה: אותו שדה יכול לקבל 104, ושבוע אחר כך 180, רק בגלל יותר עננים.",
    "say": "The mapping depends on the image: one field may get one hundred four, and a week later one-eighty, just from more clouds.",
    "voice": [
-    0.15,
-    9.108
+    0.044,
+    6.356
    ],
    "cues": [
-    0.564,
-    4.704,
-    6.36,
-    8.844
+    0.219,
+    2.769,
+    3.969,
+    5.769
    ]
   },
   {
    "id": "e3",
-   "t": 237.292,
-   "d": 10.986,
+   "t": 189.016,
+   "d": 9.778,
    "cap": "ומדד צמחייה, אדום מול אינפרה-אדום, מאבד משמעות אם כל ערוץ נמתח אחרת. לכן מותחים על המסך, ומודדים על המספרים המקוריים.",
    "say": "And a vegetation index, red against infrared, means nothing if each band was stretched differently. So stretch on screen; measure on the original numbers.",
    "voice": [
-    0.15,
-    10.436
+    0.053,
+    8.828
    ],
    "cues": [
-    0.978,
-    7.602,
-    9.258
+    0.29,
+    6.603,
+    7.853
    ]
   },
   {
    "id": "T6",
-   "t": 248.278,
+   "t": 198.794,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 248.778,
-   "d": 9.244,
+   "t": 199.294,
+   "d": 7.768,
    "cap": "שלושה דברים לקחת מהנושא. אחד: ההיסטוגרמה סופרת כמה פיקסלים יש בכל ערך. היא מראה בהירות וניגודיות, לא איפה.",
    "say": "Three things to take away. One: a histogram counts the pixels at each value; it shows brightness and contrast, not where.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    7.458
    ],
    "cues": [
-    2.22
+    1.683
    ]
   },
   {
    "id": "f2",
-   "t": 258.022,
-   "d": 10.072,
+   "t": 207.062,
+   "d": 8.264,
    "cap": "שניים: מתיחה פורשת את a עד b על כל הסקאלה וחותכת את השאר. השוואה מותחת הכי הרבה איפה שהפיקסלים צפופים, גם את הרעש.",
    "say": "Two: a stretch spreads a to b over the whole scale and clips the rest; equalization stretches most where pixels crowd, noise included.",
    "voice": [
-    0.15,
-    9.522
+    0.052,
+    7.915
    ],
    "cues": [
-    0.15
+    0.052
    ]
   },
   {
    "id": "f3",
-   "t": 268.094,
-   "d": 6.018,
+   "t": 215.326,
+   "d": 5.726,
    "cap": "שלושה: אף אחת מהן לא מוסיפה מידע. משפרים כדי להציג, ומודדים על המספרים המקוריים.",
    "say": "Three: neither adds information. Enhance to display; measure on the original numbers.",
    "voice": [
-    0.15,
-    5.468
+    0.013,
+    4.913
    ],
    "cues": [
-    0.15
+    0.013
    ]
   },
   {
    "id": "f4",
-   "t": 274.112,
-   "d": 10.844,
+   "t": 221.052,
+   "d": 8.65,
    "cap": "המתיחה הרחיקה גם את הרעש. בנושא הבא: שני סוגי רעש, וניקוי כל פיקסל בעזרת השכנים שלו.",
    "say": "The stretch pulled the noise apart too. Next: two kinds of noise, and cleaning each pixel with help from its neighbors.",
    "voice": [
-    0.15,
-    10.294
+    0.05,
+    6.6
    ],
    "cues": [
-    1.806,
-    3.462,
-    8.43
+    0.975,
+    3.05,
+    6.1
    ]
   },
   {
    "id": "END",
-   "t": 284.956,
+   "t": 229.702,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

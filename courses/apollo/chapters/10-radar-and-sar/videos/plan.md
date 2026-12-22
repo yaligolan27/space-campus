@@ -724,8 +724,8 @@ Outline in `data/00-meta.json`: The meta outline fits. The video uses the page's
 **C · Foreshortening**
 
 - `T2` (silent, 0.6 s). Cross-fade to the front slope, with the image strip under the section.
-- `c1` «המדרון הקדמי, שפונה אל המכ״ם, נמשך 2.8 ק״מ על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר, כי הראש שלו קרוב יותר למכ״ם מהתחתית. זה קיצור חזיתי.»
-  - EN: "The front slope, facing the radar, runs two point eight kilometers on the ground, but under one in the image: its top is nearer the radar than its foot. That's foreshortening."
+- `c1` «המדרון הקדמי, שפונה אל המכ״ם, נמשך 2.8 ק״מ על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר, כי הראש שלו גבוה, ולכן קרוב למכ״ם יותר מהקרקע שמתחתיו. זה קיצור חזיתי.»
+  - EN: "The front slope, facing the radar, runs two point eight kilometers on the ground, but under one in the image: its high top is nearer the radar than the ground below it. That's foreshortening."
   - The front slope faces the satellite. **@הקדמי / front:** the slope highlighted: 'front slope' / 'מדרון קדמי'. **@שתיים / two:** its ground length '2.8 km' / '2.8 ק״מ'. **@פחות / under:** in the image strip it takes '< 1 km' / 'פחות מקילומטר': range arcs to its foot and to its top are close together. **@חזיתי / foreshortening:** label 'foreshortening' / 'קיצור חזיתי'.
 - `c2` «והרצועה גם בוהקת: כל האנרגיה של המדרון נאספת לפחות פיקסלים.»
   - EN: "The squeezed strip is also bright: all the slope's energy lands in fewer pixels."

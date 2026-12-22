@@ -21,29 +21,126 @@
     "לתאר את שרשרת המשימה מהבקשה לצילום ועד המוצר, לזהות את החוליה האיטית בה ולקשר כל חוליה לפרק שבו נלמדה"
   ],
   "sources": [
-    {"id": "s-book", "title": "ספר הקורס, פרק 5: תחנת הקרקע ושרשרת המשימה", "tier": 0, "role": "base"},
-    {"id": "s-esa-estrack", "title": "ESA: ESTRACK ground station network", "tier": 1, "role": "facts"},
-    {"id": "s-esa-s2ops", "title": "ESA: Sentinel-2 operations and ground segment", "tier": 1, "role": "facts"},
-    {"id": "s-sentiwiki", "title": "Copernicus SentiWiki: Sentinel-2 mission, data downlink and processing levels", "tier": 1, "role": "facts"},
-    {"id": "s-esa-edrs", "title": "ESA: European Data Relay System (EDRS)", "tier": 1, "role": "facts"},
-    {"id": "s-nasa-dsn", "title": "NASA / JPL: Deep Space Network", "tier": 1, "role": "facts"},
-    {"id": "s-nasa-nsn", "title": "NASA: Near Space Network", "tier": 1, "role": "facts"},
-    {"id": "s-ksat", "title": "KSAT: SvalSat and TrollSat ground stations", "tier": 1, "role": "facts"},
-    {"id": "s-aws-gs", "title": "AWS Ground Station: user guide", "tier": 1, "role": "facts"},
-    {"id": "s-satnogs", "title": "Libre Space Foundation: SatNOGS network", "tier": 1, "role": "facts"},
-    {"id": "s-ccsds", "title": "CCSDS: about the committee and cross support", "tier": 1, "role": "facts"},
-    {"id": "s-cems", "title": "Copernicus Emergency Management Service: rapid mapping", "tier": 1, "role": "facts"},
-    {"id": "s-charter", "title": "International Charter Space and Major Disasters", "tier": 1, "role": "facts"},
-    {"id": "s-unoosa", "title": "UNOOSA: link budget example for small satellites", "tier": 1, "role": "teaching"},
-    {"id": "s-itu", "title": "ITU-R recommendations P.531 and S.580", "tier": 1, "role": "facts"},
-    {"id": "s-pratt", "title": "Pratt, Bostian and Allnutt, Satellite Communications", "tier": 2, "role": "teaching"},
-    {"id": "s-calc", "title": "חישוב ישיר מהקבועים המשותפים של הקורס ומ-sims/00-shared.js", "tier": 0, "role": "check"}
+    {
+      "id": "s-book",
+      "title": "ספר הקורס, פרק 5: תחנת הקרקע ושרשרת המשימה",
+      "tier": 0,
+      "role": "base"
+    },
+    {
+      "id": "s-esa-estrack",
+      "title": "ESA: ESTRACK ground station network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-esa-s2ops",
+      "title": "ESA: Sentinel-2 operations and ground segment",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-sentiwiki",
+      "title": "Copernicus SentiWiki: Sentinel-2 mission, data downlink and processing levels",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-esa-edrs",
+      "title": "ESA: European Data Relay System (EDRS)",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-nasa-dsn",
+      "title": "NASA / JPL: Deep Space Network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-nasa-nsn",
+      "title": "NASA: Near Space Network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-ksat",
+      "title": "KSAT: SvalSat and TrollSat ground stations",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-aws-gs",
+      "title": "AWS Ground Station: user guide",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-satnogs",
+      "title": "Libre Space Foundation: SatNOGS network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-ccsds",
+      "title": "CCSDS: about the committee and cross support",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-cems",
+      "title": "Copernicus Emergency Management Service: rapid mapping",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-charter",
+      "title": "International Charter Space and Major Disasters",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-unoosa",
+      "title": "UNOOSA: link budget example for small satellites",
+      "tier": 1,
+      "role": "teaching"
+    },
+    {
+      "id": "s-itu",
+      "title": "ITU-R recommendations P.531 and S.580",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-pratt",
+      "title": "Pratt, Bostian and Allnutt, Satellite Communications",
+      "tier": 2,
+      "role": "teaching"
+    },
+    {
+      "id": "s-calc",
+      "title": "חישוב ישיר מהקבועים המשותפים של הקורס ומ-sims/00-shared.js",
+      "tier": 0,
+      "role": "check"
+    }
   ],
   "videos": {
     "opening": {
       "title": "סרטון פתיחה: מה קורה בין הבקשה לצילום לבין התמונה על המסך?",
-      "minutes": 4,
-      "outline": "שיטפון פורץ בבוקר, ועד הערב יש מפה מלוויין על המסך של צוותי החירום. מה קרה בדרך: בקשה, תכנון, פקודה שעלתה בחליפה קצרה, צילום מגובה 786 ק\"מ, הורדה לצלחת בסבאלברד, עיבוד והפצה. הפרק האחרון מחבר את כל הקורס לשרשרת אחת."
+      "minutes": 2,
+      "outline": "שיטפון פורץ בבוקר, ועד הערב יש מפה מלוויין על המסכים של צוותי ההצלה. בדרך: בקשה, תכנון, פקודה שעלתה בחליפה קצרה, צילום לבד, הורדה לצלחת ליד הקוטב, עיבוד ומפה. שש שאלות, אחת לכל נושא, והפרק האחרון מחבר את כל הקורס לשרשרת אחת.",
+      "src": "videos/opening-en.mp4",
+      "poster": "videos/opening-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/opening.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/opening-en.mp4",
+          "poster": "videos/opening-en-poster.jpg"
+        }
+      ]
     },
     "t1": {
       "title": "סיכום נושא 1: תחנת הקרקע ותכולותיה",
