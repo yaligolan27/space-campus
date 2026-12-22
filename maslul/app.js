@@ -183,7 +183,7 @@
   var PEEK = null;
   function minText(m) { m = Math.max(1, Math.round(m)); return m === 1 ? 'דקה' : m + ' דקות'; }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
-  var LOGOS = '<span class="logos"><img src="../assets/img/space-directorate.png" alt="מנהלת החלל"><img src="../assets/img/iaf.png" alt="חיל האוויר"><img class="only-d" src="../assets/img/unit-9900.png" alt="יחידה 9900"></span>';
+  var LOGOS = '<span class="logos"><img src="../assets/img/campus-icon-192.png" alt=""></span>';
   var LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
   /* ---------- who: the account note of the campus (campus-auth.js), never a permission ---------- */
