@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't6'
 POSTER = 'the chain demo as three time lines in hours (through the operator, direct reception, from the archive): the operator line with a long grey "waiting for a pass over the target" block of 20 h boxed in white, a short orange processing block of 1.5 h, and the end marker "about 25.5 h"'
 POSTER_ROW = ('e1', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 6 in the topic's order: planning an image (requests, imaging opportunities, constraints); priorities and conflicts in one pass; from command to image (time-tagged commands, upload in S band after a telemetry check, imaging, storage, download); from bits to product (processing levels, pixel location, archive, disaster services); the whole chain on one time line.",
     "It works the chapter's examples: the Po Valley at 45 degrees with three nadir opportunities a month and about 1.5 usable images at a half chance of cloud, 9, 21 and 30 days with 15, 30 and 45 degrees of roll; one two-minute pass with nine requests at 1.5 degrees a second (five fit; six twice as fast; three slow); a tenth of a degree off moves a pixel about 1.4 km; the chain demo, about 25.5 h with processing 1.5 h.",
@@ -43,7 +43,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json, sims/*.js and the fact log plan/01-sources.md); the fact list above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:45, Hebrew 4:26 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

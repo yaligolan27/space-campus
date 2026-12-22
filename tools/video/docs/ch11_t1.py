@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't1'
 POSTER = 'three towers A, B and C on the foggy map, their three circles crossing at the boat, with the term "trilateration" and the chips "distances only" and "no angles"'
 POSTER_ROW = ('a4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 1 in the topic's order: one distance and its locus (a circle; two circles leave two points, three leave one: trilateration, and the trap of towers on one line); distance from time with a one-way signal; three dimensions (spheres, and rings on the globe); where the satellite is (the navigation message and the three segments).",
     'The formula ρ = c · Δt is shown symbol by symbol, with the worked example of the topic (a tower transmits at 12:00:00 and the signal arrives 100 microseconds later: 30 km) and the ladder a microsecond 300 m, a nanosecond 30 cm, a millisecond 300 km; a GPS satellite is 67 ms away overhead and 86 ms at the horizon.',
@@ -43,7 +43,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/topic-01.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:44, Hebrew 4:20 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

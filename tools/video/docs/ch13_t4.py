@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't4'
 POSTER = 'the decibel budget as columns left to right: 20 dBm, 23 after cable and antenna, the drop of 162.5 dB, the dish adding 32, the arrival at minus 107.4 dBm, and beside it the needed line with a green bracket "margin about 10 dB"'
 POSTER_ROW = ('c4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 4 in the topic's order: free-space path loss; the station's side (EIRP, dish gain, system temperature, G/T); the link margin; rate, bandwidth and data volume.",
     "Every formula is shown symbol by symbol: Lfs = (4πd/λ)², d the distance and λ the wavelength; an isotropic antenna's catching area λ²/4π; G/T; Volume = rate × time. The worked example is the chapter's UNOOSA link: 20 dBm, EIRP 23 dBm, 162.5 dB at 1,407 km in S band, a 2.4 m dish of 32 dBi, 135 K, G/T 10.7 dB/K, Eb/N0 of 9.6 dB for BPSK, minus 107.4 dBm arriving, about 10 dB of margin.",
@@ -42,7 +42,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json, sims/*.js and the fact log plan/01-sources.md); the fact list above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:45, Hebrew 4:32 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

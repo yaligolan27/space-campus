@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 277.582,
+ "duration": 236.659,
  "rows": [
   {
    "id": "S0",
@@ -14,446 +14,446 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 9.23,
+   "d": 7.432,
    "cap": "נושא 5: דחיסה מאבדת ועל הלוויין. על מה מוותרים כשרוצים להקטין פי עשרה, ומי מחליט?",
    "say": "Topic five: lossy compression, and on the satellite. What do you give up to shrink ten times, and who decides?",
    "voice": [
-    0.15,
-    8.68
+    0.12,
+    6.582
    ],
    "cues": [
-    0.978,
-    8.016
+    1.345,
+    5.932
    ]
   },
   {
    "id": "T1",
-   "t": 10.23,
+   "t": 8.432,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "a1",
-   "t": 10.73,
-   "d": 11.314,
+   "t": 8.932,
+   "d": 9.012,
    "cap": "תמונת טלפון של 36 מגה-בייט נשמרת בכמה מגה-בייט בלבד: פי 10 פחות, ויותר. הסוד: לשמור רק את מה שהעין באמת רואה.",
    "say": "A phone photo of thirty-six megabytes is saved as just a few: ten times smaller, or more. The secret: keep only what the eye really sees.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    8.695
    ],
    "cues": [
-    1.806,
-    4.704,
-    9.672
+    1.107,
+    3.257,
+    7.695
    ]
   },
   {
    "id": "a2",
-   "t": 22.044,
-   "d": 10.9,
+   "t": 17.944,
+   "d": 7.485,
    "cap": "הספר מונה שתי תכונות של הראייה: העין פחות רגישה לפרטים עדינים, ויותר רגישה לבהירות מאשר לצבע.",
    "say": "The course book names two traits of vision: the eye is less sensitive to fine detail, and far more sensitive to brightness than to color.",
    "voice": [
-    0.15,
-    10.35
+    0.046,
+    7.17
    ],
    "cues": [
-    6.36,
-    8.844
+    4.033,
+    6.058
    ]
   },
   {
    "id": "a3",
-   "t": 32.944,
-   "d": 10.486,
+   "t": 25.43,
+   "d": 9.622,
    "cap": "לכן JPEG מפריד בהירות מצבע: Y = 0.299R + 0.587G + 0.114B היא הבהירות, ועוד שני מספרים שומרים את הצבע.",
    "say": "So JPEG splits brightness from color. Brightness, Y, is about thirty percent red, fifty-nine green and eleven blue; two more numbers hold the color.",
    "voice": [
-    0.15,
-    9.936
+    0.047,
+    9.309
    ],
    "cues": [
-    2.634,
-    5.946,
-    9.672
+    2.547,
+    6.222,
+    8.909
    ]
   },
   {
    "id": "a4",
-   "t": 43.43,
-   "d": 12.542,
+   "t": 35.052,
+   "d": 11.938,
    "cap": "דגימת צבע מופחתת שומרת את הצבע גס יותר. בריבועים של 4 על 4, צבע גס שומר 38% מהנתונים ונראה כמעט כמו המקור, ובהירות גסה שומרת 69% ונראית מלאה ריבועים.",
    "say": "Chroma subsampling stores the color coarser. With four-by-four squares, coarse color keeps thirty-eight percent of the data and looks almost original; coarse brightness keeps sixty-nine, and looks blocky.",
    "voice": [
-    0.15,
-    11.992
+    0.05,
+    11.088
    ],
    "cues": [
-    2.22,
-    5.118,
-    10.086
+    1.887,
+    5.213,
+    9.162
    ]
   },
   {
    "id": "T2",
-   "t": 55.972,
+   "t": 46.99,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 56.472,
-   "d": 9.658,
+   "t": 47.49,
+   "d": 8.27,
    "cap": "לפרטים, JPEG מחלק את התמונה לבלוקים של 8 על 8, וכל בלוק הוא סכום של 64 דוגמאות קבועות: מאחידה ועד גלים מהירים.",
    "say": "For detail, JPEG cuts the image into eight-by-eight blocks, each a sum of sixty-four fixed patterns, from flat to ever faster waves.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    7.82
    ],
    "cues": [
-    3.462,
-    5.532,
-    8.844
+    3.082,
+    4.307,
+    7.395
    ]
   },
   {
    "id": "b2",
-   "t": 66.13,
-   "d": 9.244,
+   "t": 55.76,
+   "d": 6.505,
    "cap": "החשבון שמוצא כמה מכל דוגמה יש בבלוק הוא DCT, והוא נותן 64 מקדמים.",
    "say": "The math that finds how much of each pattern is in a block is the D-C-T, and it gives sixty-four coefficients.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    6.195
    ],
    "cues": [
-    6.36,
-    8.43
+    3.22,
+    5.345
    ]
   },
   {
    "id": "b3",
-   "t": 75.374,
-   "d": 10.9,
+   "t": 62.265,
+   "d": 9.288,
    "cap": "בבלוק חלק של שדה, 6 מקדמים מחזירים אותו בשגיאה של כ-4 רמות. בבלוק של הכפר צריך יותר: הפרטים נמצאים במקדמים הגבוהים.",
    "say": "In a smooth field block, six coefficients rebuild it within about four levels. A village block needs more: its details live in the high coefficients.",
    "voice": [
-    0.15,
-    10.35
+    0.052,
+    8.978
    ],
    "cues": [
-    2.22,
-    5.946
+    1.715,
+    5.19
    ]
   },
   {
    "id": "b4",
-   "t": 86.274,
-   "d": 11.3,
+   "t": 71.553,
+   "d": 10.502,
    "cap": "לפי הספר, DCT היא שיטה מאבדת. זה לא מדויק: 64 מספרים נכנסים, 64 יוצאים, והבלוק חוזר בדיוק. האובדן קורה בשלב הבא.",
    "say": "The course book calls the DCT lossy. Not quite: sixty-four numbers go in, sixty-four come out, and the block returns exactly. The loss comes next.",
    "voice": [
-    0.15,
-    10.75
+    0.052,
+    9.652
    ],
    "cues": [
-    0.978,
-    3.876,
-    10.086
+    0.552,
+    3.539,
+    9.227
    ]
   },
   {
    "id": "T3",
-   "t": 97.574,
+   "t": 82.055,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 98.074,
-   "d": 9.658,
+   "t": 82.555,
+   "d": 8.21,
    "cap": "JPEG מכמת: מחלק כל מקדם במספר מטבלה קבועה ומעגל לשלם, ולדוגמאות המהירות המחלק גדול.",
    "say": "JPEG quantizes: it divides each coefficient by a number from a fixed table and rounds, with large divisors for the fast patterns.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    7.87
    ],
    "cues": [
-    0.564,
-    8.43
+    0.644,
+    6.97
    ]
   },
   {
    "id": "c2",
-   "t": 107.732,
-   "d": 12.97,
+   "t": 90.765,
+   "d": 11.835,
    "cap": "37 חלקי 16 הם 2.31: נשמר 2, וחוזר 32, שגיאה של 5. ו-5 חלקי 24: נשמר 0, והדוגמה נעלמת.",
    "say": "Thirty-seven over a divisor of sixteen is two point three one: stored as two, back as thirty-two, an error of five. Five over twenty-four: stored as zero, the pattern gone.",
    "voice": [
-    0.15,
-    12.42
+    0.022,
+    11.385
    ],
    "cues": [
-    0.15,
-    9.672,
-    12.156
+    0.022,
+    8.434,
+    10.997
    ]
   },
   {
    "id": "c3",
-   "t": 120.702,
-   "d": 10.072,
+   "t": 102.6,
+   "d": 9.595,
    "cap": "כאן, ורק כאן, המידע הולך לאיבוד. האפסים יוצרים רצפים ארוכים, שנכתבים כמו RLE. זה JPEG, התקן מ-1992.",
    "say": "Here, and only here, information is lost. The zeros form long runs, written much like RLE. That's JPEG, the standard from nineteen ninety-two.",
    "voice": [
-    0.15,
-    9.522
+    0.12,
+    9.283
    ],
    "cues": [
-    0.978,
-    3.462,
-    8.016
+    0.82,
+    3.382,
+    7.582
    ]
   },
   {
    "id": "c4",
-   "t": 130.774,
-   "d": 13.798,
+   "t": 112.195,
+   "d": 12.092,
    "cap": "באיכות 50 מתאפסים 87% מהמקדמים: קטן פי 7.5, ושגיאה של 3.4 רמות. באיכות 10, פי 21, ורואים בלוקים.",
    "say": "At quality fifty, eighty-seven percent of the coefficients are zero: seven and a half times smaller, with an error of three point four levels. At quality ten, twenty-one times, and blocks show.",
    "voice": [
-    0.15,
-    13.248
+    0.05,
+    11.775
    ],
    "cues": [
-    0.978,
-    4.29,
-    10.914
+    0.7,
+    4.175,
+    9.325
    ]
   },
   {
    "id": "c5",
-   "t": 144.572,
-   "d": 5.918,
+   "t": 124.287,
+   "d": 4.671,
    "cap": "ואיכות 50 היא לא חצי מכלום: היא רק מכוונת את הטבלה.",
    "say": "And quality fifty isn't half of anything: it only tunes the table.",
    "voice": [
-    0.15,
-    5.368
+    0.046,
+    3.822
    ],
    "cues": [
-    1.806,
-    3.876
+    1.421,
+    3.034
    ]
   },
   {
    "id": "T4",
-   "t": 150.49,
+   "t": 128.958,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 150.99,
-   "d": 11.314,
+   "t": 129.458,
+   "d": 9.932,
    "cap": "ועל הלוויין: Sentinel-2 מייצר כ-1.3 גיגה-ביט בשנייה, אבל ערוץ ההורדה בתחום X מעביר 560 מגה-ביט בשנייה, ורק בזמן קשר.",
    "say": "On the satellite: Sentinel two makes about one point three billion bits a second, but its X-band downlink carries five hundred sixty million, only during contact.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    9.482
    ],
    "cues": [
-    1.392,
-    8.016,
-    10.5
+    1.32,
+    6.433,
+    8.895
    ]
   },
   {
    "id": "d2",
-   "t": 162.304,
-   "d": 13.384,
+   "t": 139.39,
+   "d": 12.74,
    "cap": "ב-17 דקות צילום בכל הקפה נאספים כ-1,326 גיגה-ביט. דחיסה של פי 2.9 הופכת אותם ל-13.6 דקות הורדה. בלי דחיסה: כמעט 40.",
    "say": "Seventeen minutes of imaging per orbit collect about one thousand three hundred twenty-six gigabits. Compressed about two point nine times, that's thirteen point six minutes of downlink; without compression, almost forty.",
    "voice": [
-    0.15,
-    12.834
+    0.12,
+    12.42
    ],
    "cues": [
-    0.15,
-    6.774,
-    8.844,
-    11.328
+    0.12,
+    6.432,
+    8.133,
+    10.495
    ]
   },
   {
    "id": "d4",
-   "t": 175.688,
-   "d": 8.416,
+   "t": 152.13,
+   "d": 6.791,
    "cap": "ב-Sentinel-2 הדחיסה היא התמרת גלים מאבדת, מהמשפחה של תקן CCSDS 122, ויחס הדחיסה מכוון לכל ערוץ.",
    "say": "Sentinel two uses a lossy wavelet method from the C-C-S-D-S one twenty-two family, its ratio tuned for each band.",
    "voice": [
-    0.15,
-    7.866
+    0.042,
+    6.48
    ],
    "cues": [
-    2.22,
-    7.602
+    1.692,
+    6.092
    ]
   },
   {
    "id": "d5",
-   "t": 184.104,
-   "d": 10.986,
+   "t": 158.92,
+   "d": 9.465,
    "cap": "הספר קורא ליתרונות הדחיסה חד משמעיים. על הלוויין יש לה מחיר: חישוב עם מעט חשמל, וביט שגוי אחד משבש את כל מה שאחריו.",
    "say": "The book calls compression's advantages clear-cut. In orbit there's a price: computing with little power, and one wrong bit can spoil everything after it.",
    "voice": [
-    0.15,
-    10.436
+    0.052,
+    8.515
    ],
    "cues": [
-    4.29,
-    7.602
+    3.653,
+    6.815
    ]
   },
   {
    "id": "T5",
-   "t": 195.09,
+   "t": 168.385,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 195.59,
-   "d": 10.9,
+   "t": 168.885,
+   "d": 8.196,
    "cap": "תמונת לוויין היא מדידה, ולעתים קוראים אותה חישובים, שרואים גם מה שהעין מפספסת. לכן הקריטריון הוא רעש החיישן, לא העין.",
    "say": "A satellite image is a measurement, often read by calculations that see what the eye misses. So the criterion is sensor noise, not the eye.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    7.883
    ],
    "cues": [
-    2.22,
-    7.602
+    1.245,
+    5.658
    ]
   },
   {
    "id": "e2",
-   "t": 206.49,
-   "d": 10.072,
+   "t": 177.081,
+   "d": 9.262,
    "cap": "הספר כותב שתמונות נדחסות לרוב לפי העין. זה נכון לצפייה. למדידה: משמרת, כמעט משמרת, או מאבדת לפי רעש החיישן.",
    "say": "The book says images are usually compressed for the eye. True for viewing. For measurement: lossless, near-lossless, or lossy tuned to sensor noise.",
    "voice": [
-    0.15,
-    9.522
+    0.05,
+    8.812
    ],
    "cues": [
-    0.564,
-    5.118,
-    5.946
+    0.262,
+    3.437,
+    4.349
    ]
   },
   {
    "id": "e3",
-   "t": 216.562,
-   "d": 12.97,
+   "t": 186.343,
+   "d": 11.017,
    "cap": "משמרת, כמו בלנדסט 8 ו-9, מגיעה לפי 1.5 עד 3. כמעט משמרת שומרת כל פיקסל בתוך כמות קבועה, קטנה מרעש החיישן, ומגיעה לפי 3 בערך.",
    "say": "Lossless, as on Landsat eight and nine, reaches one and a half to three. Near-lossless keeps every pixel within a set amount, below the sensor noise, and reaches about three.",
    "voice": [
-    0.15,
-    12.42
+    0.12,
+    10.708
    ],
    "cues": [
-    0.15,
-    5.946,
-    11.742
+    0.12,
+    5.22,
+    10.057
    ]
   },
   {
    "id": "e4",
-   "t": 229.532,
-   "d": 10.572,
+   "t": 197.36,
+   "d": 7.241,
    "cap": "החלטה על דחיסה היא תמיד החלטה על מטרה: מי ישתמש בתמונה, ומה הוא צריך לראות בה.",
    "say": "A decision about compression is always a decision about purpose: who will use the image, and what they need to see in it.",
    "voice": [
-    0.15,
-    10.022
+    0.053,
+    6.291
    ],
    "cues": [
-    3.876,
-    8.43
+    2.966,
+    5.791
    ]
   },
   {
    "id": "T6",
-   "t": 240.104,
+   "t": 204.601,
    "d": 0.5,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 240.604,
-   "d": 8.416,
+   "t": 205.101,
+   "d": 6.962,
    "cap": "שלושה דברים לקחת מהנושא. אחד: דחיסה מאבדת מוותרת על מה שהעין רואה פחות: צבע, ופרטים עדינים.",
    "say": "Three things to take away. One: lossy compression gives up what the eye sees least: color, and fine detail.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    6.645
    ],
    "cues": [
-    2.22
+    1.682
    ]
   },
   {
    "id": "f2",
-   "t": 249.02,
-   "d": 8.002,
+   "t": 212.063,
+   "d": 7.321,
    "cap": "שניים: ב-JPEG ה-DCT לא מאבדת דבר. האובדן קורה בכימוי, שבו רוב המקדמים מתעגלים לאפס.",
    "say": "Two: in JPEG the DCT loses nothing; the loss is in quantization, where most coefficients round to zero.",
    "voice": [
-    0.15,
-    7.452
+    0.046,
+    6.958
    ],
    "cues": [
-    0.15
+    0.046
    ]
   },
   {
    "id": "f3",
-   "t": 257.022,
-   "d": 8.916,
+   "t": 219.384,
+   "d": 7.39,
    "cap": "שלושה: על הלוויין הדחיסה היא חלק מתקציב הנתונים, ולתמונות מדידה הקריטריון הוא רעש החיישן.",
    "say": "Three: on a satellite, compression is part of the data budget, and for measurement, the criterion is sensor noise.",
    "voice": [
-    0.15,
-    8.366
+    -0.001,
+    6.575
    ],
    "cues": [
-    0.15
+    -0.001
    ]
   },
   {
    "id": "f4",
-   "t": 265.938,
-   "d": 10.844,
+   "t": 226.773,
+   "d": 9.086,
    "cap": "זו כל הדרך מהנוף אל הקובץ. בסיכום הפרק תתכננו בעצמכם את הדחיסה וההורדה של לוויין צילום.",
    "say": "That's the whole road from landscape to file. In the chapter summary, you'll plan an imaging satellite's compression and downlink yourself.",
    "voice": [
-    0.15,
-    10.294
+    0.048,
+    7.036
    ],
    "cues": [
-    1.392,
-    4.704,
-    5.532
+    0.748,
+    3.16,
+    3.823
    ]
   },
   {
    "id": "END",
-   "t": 276.782,
+   "t": 235.859,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

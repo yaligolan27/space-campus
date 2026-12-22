@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 226.15,
+ "duration": 171.762,
  "rows": [
   {
    "id": "S0",
@@ -14,324 +14,324 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 8.302,
+   "d": 5.22,
    "cap": "סיכום הפרק: מה קורה בין הבקשה לצילום לבין התמונה על המסך?",
    "say": "The chapter in brief: what happens between the request for an image and the image on the screen?",
    "voice": [
-    0.15,
-    7.752
+    0.12,
+    4.607
    ],
    "cues": []
   },
   {
    "id": "s2",
-   "t": 9.502,
-   "d": 9.744,
+   "t": 6.42,
+   "d": 6.525,
    "cap": "התשובה הקצרה: שרשרת של חוליות, ורוב הזמן בה הוא המתנה. ששת הנושאים הם הדרך אליה.",
    "say": "The short answer: a chain of links, and most of its time is waiting. The six topics are the way there.",
    "voice": [
-    0.15,
-    9.194
+    0.05,
+    5.575
    ],
    "cues": [
-    1.806,
-    5.532,
-    6.36
+    1.225,
+    3.25,
+    4.188
    ]
   },
   {
    "id": "T1",
-   "t": 19.246,
+   "t": 12.945,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "a1",
-   "t": 19.846,
-   "d": 12.556,
+   "t": 13.545,
+   "d": 10.593,
    "cap": "בנושא הראשון: לוויין נמוך בקשר עם תחנה רק בחליפות של דקות, ובכל חליפה השרידות קודמת: קודם טלמטריה, ורק אחר כך פקודות מתוזמנות ותמונות.",
    "say": "Topic one: a low satellite talks to a station only in passes of a few minutes, and in every pass survival comes first: telemetry, then time-tagged commands and images.",
    "voice": [
-    0.15,
-    12.006
+    0.12,
+    10.282
    ],
    "cues": [
-    4.704,
-    8.43,
-    10.914
+    3.607,
+    6.107,
+    9.22
    ]
   },
   {
    "id": "a2",
-   "t": 32.402,
-   "d": 8.83,
+   "t": 24.138,
+   "d": 7.124,
    "cap": "לשני הצרכים שני ערוצים: ערוץ שליטה איטי ואמין בתחום S, וערוץ נתונים מהיר בתחום X.",
    "say": "Two needs, two channels: a slow, reliable control channel in S band, and a fast data channel in X band.",
    "voice": [
-    0.15,
-    8.28
+    0.052,
+    6.814
    ],
    "cues": [
-    4.29,
-    7.602
+    4.089,
+    6.239
    ]
   },
   {
    "id": "a3",
-   "t": 41.232,
-   "d": 9.244,
+   "t": 31.262,
+   "d": 7.313,
    "cap": "בנושא השני: הצלחת לא מגבירה את האות, אלא מרכזת אותו. קוטר כפול נותן פי ארבעה שבח, ואלומה צרה בחצי.",
    "say": "Topic two: a dish does not amplify, it concentrates. Twice the diameter gives four times the gain and half the beam.",
    "voice": [
-    0.15,
-    8.694
+    0.053,
+    7.003
    ],
    "cues": [
-    2.634,
-    5.532,
-    7.602
+    1.827,
+    5.203,
+    6.34
    ]
   },
   {
    "id": "a4",
-   "t": 50.476,
-   "d": 12.542,
+   "t": 38.575,
+   "d": 8.927,
    "cap": "בנושא השלישי, המחיר של אלומה צרה: לעקוב בדיוק אחרי לוויין שחוצה את השמיים בדקות, להתמודד עם בור המנעול ליד הזניט, ולתקן את הדופלר.",
    "say": "Topic three is the price of a narrow beam: follow a satellite across the sky in minutes, deal with the keyhole near the zenith, and correct for Doppler.",
    "voice": [
-    0.15,
-    11.992
+    0.052,
+    8.077
    ],
    "cues": [
-    1.806,
-    8.43,
-    11.328
+    1.077,
+    5.577,
+    7.627
    ]
   },
   {
    "id": "T2",
-   "t": 63.018,
+   "t": 47.502,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 63.618,
-   "d": 15.454,
+   "t": 48.102,
+   "d": 10.312,
    "cap": "בנושא הרביעי חיברנו הכול לתקציב קישור: מעשירית וואט בלוויין מגיע לצלחת פחות ממיליונית של מיליונית, ועדיין נשארים כ-10 דציבל מרווח.",
    "say": "Topic four put it all into a link budget: from a tenth of a watt on the satellite, less than a millionth of a millionth reaches the dish, and about ten decibels of margin still remain.",
    "voice": [
-    0.15,
-    14.904
+    0.12,
+    9.995
    ],
    "cues": [
-    4.704,
-    8.844,
-    13.812
+    2.82,
+    4.995,
+    8.845
    ]
   },
   {
    "id": "b2",
-   "t": 79.072,
-   "d": 13.798,
+   "t": 58.414,
+   "d": 11.309,
    "cap": "בנושא החמישי: המקום חשוב לא פחות מהצלחת. תחנה ליד הקוטב רואה לוויין קוטבי כמעט בכל הקפה, ורשתות משותפות, תחנות כשירות ולווייני ממסר מקצרים את הפערים.",
    "say": "Topic five: place matters as much as the dish. A station near the pole sees a polar satellite on almost every orbit, and shared networks, service stations and relays shorten the gaps.",
    "voice": [
-    0.15,
-    13.248
+    0.046,
+    10.996
    ],
    "cues": [
-    0.978,
-    5.532,
-    10.086
+    1.12,
+    4.095,
+    7.758
    ]
   },
   {
    "id": "b3",
-   "t": 92.87,
-   "d": 17.196,
+   "t": 69.723,
+   "d": 12.049,
    "cap": "ובנושא השישי חיברנו את החוליות לשרשרת אחת. בהדגמה התמונה מגיעה אחרי כ-25 וחצי שעות, ומתוכן העיבוד שעה וחצי: החוליה האיטית היא ההמתנה ליעף ולחליפה.",
    "say": "Topic six joined the links into one chain. In the demo the image arrives after about twenty-five and a half hours, and processing is one and a half of them: the slow link is the wait for a pass.",
    "voice": [
-    0.15,
-    16.646
+    0.049,
+    11.099
    ],
    "cues": [
-    3.048,
-    6.774,
-    9.258,
-    12.984
+    1.824,
+    4.649,
+    6.786,
+    9.286
    ]
   },
   {
    "id": "T3",
-   "t": 110.066,
+   "t": 81.772,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 110.666,
-   "d": 7.588,
+   "t": 82.372,
+   "d": 4.145,
    "cap": "זה גם סוף הקורס, וכל חוליה בשרשרת הייתה פרק.",
    "say": "This is also the end of the course, and every link of the chain was a chapter.",
    "voice": [
-    0.15,
-    7.038
+    0.12,
+    3.832
    ],
    "cues": [
-    3.048,
-    6.774
+    1.282,
+    3.345
    ]
   },
   {
    "id": "c2",
-   "t": 118.254,
-   "d": 12.142,
+   "t": 86.517,
+   "d": 8.63,
    "cap": "המסלול והעקבה קבעו מתי אפשר לצלם. ההכוון והמצלמה קבעו מה רואים. סביבת החלל קבעה מה הלוויין צריך לשרוד.",
    "say": "The orbit and the ground track set when you can image. Pointing and the camera set what you see. The space environment sets what the satellite must survive.",
    "voice": [
-    0.15,
-    11.592
+    0.05,
+    8.325
    ],
    "cues": [
-    0.564,
-    4.704,
-    8.844
+    0.275,
+    2.95,
+    5.937
    ]
   },
   {
    "id": "c3",
-   "t": 130.396,
-   "d": 13.798,
+   "t": 95.147,
+   "d": 9.655,
    "cap": "הקישור והדחיסה קבעו כמה יורד, והעיבוד והמיקום הפכו ביטים למפה. מי שמבין את השרשרת יודע איפה לחפש כשמשהו בה מתעכב.",
    "say": "The link and compression set how much comes down, and processing and location turn bits into a map. Whoever understands the chain knows where to look when something in it is late.",
    "voice": [
-    0.15,
-    13.248
+    0.057,
+    9.345
    ],
    "cues": [
-    0.564,
-    4.29,
-    12.984
+    0.257,
+    2.833,
+    9.02
    ]
   },
   {
    "id": "c4",
-   "t": 144.194,
-   "d": 14.712,
+   "t": 104.802,
+   "d": 13.915,
    "cap": "התמונה שבנינו פשוטה מהמציאות: מסלולים מעגליים, כדור ארץ כדורי, תקציב קישור אחד בלי גשם, וזמנים טיפוסיים. רישוי תדרים, אבטחת סייבר של מערך הקרקע ותוכנת התזמון הם עולמות בפני עצמם.",
    "say": "Our picture was simpler than reality: circular orbits, a spherical Earth, one example budget without rain, typical times. Frequency licensing, ground cyber security and scheduling software are each a world of their own.",
    "voice": [
-    0.15,
-    14.162
+    0.052,
+    12.965
    ],
    "cues": [
-    1.392,
-    7.602
+    0.753,
+    7.703
    ]
   },
   {
    "id": "T4",
-   "t": 158.906,
+   "t": 118.717,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 159.506,
-   "d": 11.314,
+   "t": 119.317,
+   "d": 9.548,
    "cap": "שלושה דברים לקחת מהפרק. אחד: לוויין נמוך מדבר עם הקרקע רק בחליפות של דקות: קודם שרידות, אחר כך המשימה, בשני ערוצים.",
    "say": "Three things to take away. One: a low satellite talks to the ground only in passes of minutes: survival first, then the mission, over two channels.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    9.233
    ],
    "cues": [
-    2.22,
-    7.602
+    1.683,
+    6.045
    ]
   },
   {
    "id": "d2",
-   "t": 170.82,
-   "d": 8.83,
+   "t": 128.865,
+   "d": 7.122,
    "cap": "שניים: צלחת מרכזת ולא מגבירה, ותקציב הקישור מחבר שבחים, מחסיר הפסדים ובודק את המרווח.",
    "say": "Two: a dish concentrates and does not amplify, and the link budget adds gains, subtracts losses and checks the margin.",
    "voice": [
-    0.15,
-    8.28
+    0.047,
+    6.76
    ],
    "cues": [
-    0.15,
-    4.704
+    0.047,
+    3.634
    ]
   },
   {
    "id": "d3",
-   "t": 179.65,
-   "d": 10.986,
+   "t": 135.987,
+   "d": 9.678,
    "cap": "שלושה: השרשרת מהירה כמו החוליה האיטית שלה, וזו כמעט תמיד ההמתנה. מקצרים אותה בגאוגרפיה, ברשתות, בממסרים ובהזמנה מראש.",
    "say": "Three: the chain is as fast as its slowest link, and that is almost always waiting. Geography, networks, relays and ordering ahead shorten it.",
    "voice": [
-    0.15,
-    10.436
+    0.0,
+    8.862
    ],
    "cues": [
-    0.15,
-    6.36
+    0.0,
+    4.6
    ]
   },
   {
    "id": "e1",
-   "t": 190.636,
-   "d": 10.072,
+   "t": 145.665,
+   "d": 8.122,
    "cap": "התוצר שלך: נהר בצפון איטליה צפוי לעלות על גדותיו בעוד כיומיים, ורשות ההגנה האזרחית פונה לשירות מיפוי החירום של קופרניקוס.",
    "say": "Your product: a river in northern Italy is expected to flood in about two days, and civil protection turns to Copernicus emergency mapping.",
    "voice": [
-    0.15,
-    9.522
+    0.047,
+    7.81
    ],
    "cues": [
-    0.564,
-    1.392,
-    8.43
+    0.285,
+    1.147,
+    6.222
    ]
   },
   {
    "id": "e2",
-   "t": 200.708,
-   "d": 13.798,
+   "t": 153.787,
+   "d": 9.017,
    "cap": "בשמונה עד שתים עשרה משפטים, עקוב אחרי הבקשה עד המפה: מה קורה בכל חוליה, מה קובע את הזמן שלה, איפה למדת עליה, ואיך תקצר את הארוכה.",
    "say": "In eight to twelve sentences, follow the request to the map: what happens in each link, what sets its time, where you learned it, and how you would shorten the longest one.",
    "voice": [
-    0.15,
-    13.248
+    0.05,
+    8.7
    ],
    "cues": [
-    0.564,
-    5.946,
-    12.57
+    0.275,
+    3.925,
+    7.975
    ]
   },
   {
    "id": "e3",
-   "t": 214.506,
-   "d": 10.844,
+   "t": 162.805,
+   "d": 8.158,
    "cap": "כאן הקורס נגמר: מהמסלול הראשון ועד המפה על המסך של צוות ההצלה, כל החוליות עכשיו אצלך.",
    "say": "Here the course ends: from the first orbit to a map on a rescue team's screen, every link is now yours.",
    "voice": [
-    0.15,
-    10.294
+    0.046,
+    6.108
    ],
    "cues": []
   },
   {
    "id": "END",
-   "t": 225.35,
+   "t": 170.962,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

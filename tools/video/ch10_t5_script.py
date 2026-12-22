@@ -55,9 +55,9 @@ ROWS = [
          cues=dict(en=["thirty", "sixty", "other"], he=["בשלושים", "שישים", "השני"]), hold=0.4),
     # ---- C · Foreshortening
     dict(id="T2", dur=0.6),
-    dict(id="c1", en="The front slope, facing the radar, runs two point eight kilometers on the ground, but under one in the image: its top is nearer the radar than its foot. That's foreshortening.",
-         he="המדרון הקדמי, שפונה אל המכ״ם, נמשך 2.8 ק״מ על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר, כי הראש שלו קרוב יותר למכ״ם מהתחתית. זה קיצור חזיתי.",
-         say="המדרון הקדמי, שפונה אֶל הַמַּכָּם, נמשך שתיים נקודה שמונה קילומטר על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר, כי הראש שלו קרוב יותר לַמַּכָּם מהתחתית. זה קיצור חזיתי.",
+    dict(id="c1", en="The front slope, facing the radar, runs two point eight kilometers on the ground, but under one in the image: its high top is nearer the radar than the ground below it. That's foreshortening.",
+         he="המדרון הקדמי, שפונה אל המכ״ם, נמשך 2.8 ק״מ על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר, כי הראש שלו גבוה, ולכן קרוב למכ״ם יותר מהקרקע שמתחתיו. זה קיצור חזיתי.",
+         say="המדרון הקדמי, שפונה אֶל הַמַּכָּם, נמשך שתיים נקודה שמונה קילומטר על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר, כי הראש שלו גבוה, ולכן קרוב לַמַּכָּם יותר מהקרקע שמתחתיו. זה קיצור חזיתי.",
          cues=dict(en=["front", "two", "under", "foreshortening"], he=["הקדמי", "שתיים", "פחות", "חזיתי"])),
     dict(id="c2", en="The squeezed strip is also bright: all the slope's energy lands in fewer pixels.",
          he="והרצועה גם בוהקת: כל האנרגיה של המדרון נאספת לפחות פיקסלים.",

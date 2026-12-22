@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't3'
 POSTER = 'the sky dome seen from above, north up, with a near-zenith pass cutting across the centre, the red keyhole circle around the zenith and the azimuth-rate readout "10 degrees a second at 87, 30 at 89"'
 POSTER_ROW = ('b3', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 3 in the topic's order: azimuth and elevation and an easy pass; the zenith pass and the keyhole; program track, TLE accuracy and pointing loss, then autotrack; Doppler; the geostationary case.",
     "Every number is the chapter's: a third of a degree beam and a pass under 13 minutes; under half a degree a second of azimuth at a 40 degree peak; about 10 degrees a second at 87 and 30 at 89; a TLE about a kilometre off on day one, growing 1 to 3 km a day, 1 km at 1,000 km being 0.06 degrees; the 2.4 m S dish (almost 4 degrees) against the 7.5 m X dish (3 km costs 3 dB) and Ka (0.1 degree beam); Doppler up to 6.6 km/s, plus or minus 179 kHz in X and about 50 in S, 1.7 kHz a second at a zenith pass.",
@@ -36,7 +36,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json, sims/*.js and the fact log plan/01-sources.md); the fact list above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:44, Hebrew 4:25 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 'summary'
 POSTER = 'the whole chain in one strip, from the detector to the file: measure, number, image for the eye, clean, compress, down the downlink pipe, each station with a small "kept / lost" tag'
 POSTER_ROW = ('c4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It answers the chapter's guiding question in one story, from the sensor to the ground station: an image is a table of numbers (pixels, 2^n levels, 12 to 14 bits to measure, three numbers of light, bands); numbers become an image the eye understands (histogram, stretch and equalization add no shade, enhance to display and measure on the original, noise fixed from the neighbours, sharpening adds no detail); and making it smaller (lossless stops at about 1.5 to 3 because of noise; lossy gives up colour and high coefficients, the quantization erases; on the satellite compression is part of the budget).",
     'It names what may be lost: for the eye, it must look the same; for measurement, the error must be smaller than the noise the sensor adds anyway. Then three things from the whole chapter.',
@@ -37,7 +37,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 3:43, Hebrew 3:19 by word count; 376 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '3 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

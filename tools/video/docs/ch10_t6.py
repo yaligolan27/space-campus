@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't6'
 POSTER = 'an interferogram over a swelling volcano: concentric rainbow fringes on a 40 by 40 km map, beside a cross-section with a dashed line at every half wavelength, and the readout "1 fringe = 2.8 cm (C)"'
 POSTER_ROW = ('c2', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 6 in the topic's order: polarization (H, V and the four channels; surface, volume and double bounce; false colour); phase as a ruler (half a wavelength per turn, the two limits); interferometry of motion (InSAR, the volcano example, Landers and Venice, line of sight only, coherence); height maps from two antennas (fringe height, SRTM); which band to choose.",
     'It names the misconceptions: colour SAR images are false colour; InSAR measures motion along the line of sight, not vertical motion; a fringe is half a wavelength, not a full one; not every pair of images can be compared (coherence).',
@@ -42,7 +42,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact list above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:34, Hebrew 4:21 by word count; 508 Hebrew words in say); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings, letter names in acronyms (פִּי אָר אֶף) and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings, letter names in acronyms (פִּי אָר אֶף) and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'
