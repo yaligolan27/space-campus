@@ -24,38 +24,122 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: מה השעה, איפה אני ולאן אני מסתכל?",
-   "minutes": 4,
-   "outline": "לוויין צילום מקבל פקודה: צלם את הנמל הזה, ברגע הזה. שלוש שאלות שהוא חייב לענות עליהן בעצמו, בלי אדם ובלי חלון: מה השעה, איפה אני, ולאן אני פונה. למה כל אחת מהן קשה יותר ממה שנדמה."
+   "minutes": 2,
+   "outline": "תחנת קרקע שולחת ללוויין צילום פקודה: בשעה 10:30:00 הטה את המצלמה 20 מעלות ימינה וצלם. בפקודה מסתתרות שלוש שאלות: לפי איזה שעון, ימינה ביחס למה, ואיך מסתובבים בריק. מפת חמשת הנושאים, ומה תדעו לעשות בסוף הפרק.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/06-time-frames-attitude/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: סקאלות זמן ופורמטי זמן",
-   "minutes": 5,
-   "outline": "שלושה שעונים על מסך אחד: כדור הארץ (UT1), האטום (TAI) והפשרה (UTC). המדרגות של השניות המעוברות עד 37, ההחלטה לעצור אותן ב-2027, זמן GPS שלא קופץ, ו-MJD כמספר אחד לכל רגע."
+   "minutes": 4,
+   "outline": "שגיאת שעון היא שגיאת מקום: 7 מטרים לכל אלפית שנייה. שלושה שעונים: כדור הארץ (UT1), האטום (TAI) והפשרה (UTC), המדרגות של השניות המעוברות עד 37 והעצירה שלהן ב-20 במאי 2027. זמן GPS שמקדים את UTC ב-18 שניות, ו-MJD כמספר אחד לכל רגע, עם דוגמה.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/apollo/chapters/06-time-frames-attitude/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סיכום נושא 2: סיבוב כדור הארץ, עונות השנה ונקודת האביב",
-   "minutes": 5,
-   "outline": "כדור הארץ מסתובב 360 מעלות ועדיין לא צהריים: ארבע הדקות של היממה השמשית. הציר הנטוי שיוצר את העונות, המילקה שחוצה את המשווה, והחץ אל נקודת האביב שממנו מודדים הכול."
+   "minutes": 4,
+   "outline": "כדור הארץ מסתובב 360 מעלות ועדיין לא צהריים: ארבע הדקות של היממה השמשית. הציר הנטוי שיוצר את העונות, המילקה שחוצה את המשווה, החץ אל נקודת האביב, והזמן הכוכבי: הזווית מנקודת האביב אל גריניץ׳.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/apollo/chapters/06-time-frames-attitude/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סיכום נושא 3: מערכות צירים",
-   "minutes": 5,
-   "outline": "אותו לוויין בארבע מערכות: עומד ב-ECEF, חג ב-ECI, יושב בראשית של המערכת המסלולית ושל מערכת הגוף. מה כל מערכת רואה כקבוע, ולאיזו עבודה היא משמשת."
+   "minutes": 4,
+   "outline": "מערכת צירים היא ראשית ושלושה צירים, ואותה נקודה מקבלת מספרים אחרים בכל מערכת. ארבע מערכות: האינרציאלית (ECI) קבועה בין הכוכבים, ECEF מסתובבת עם הקרקע (ובה לוויין גאוסטציונרי עומד), המסלולית מסתובבת פעם בהקפה, ומערכת הגוף צמודה למבנה. מה כל מערכת מחזיקה קבוע, ולאיזו עבודה היא משמשת.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/apollo/chapters/06-time-frames-attitude/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סיכום נושא 4: הכוון הלוויין",
-   "minutes": 6,
-   "outline": "גלגול, עלרוד וסבסוב על דגם אחד, ולמה הסדר קובע. חיישן שמש שלא מרגיש סיבוב סביב קו השמש, ג'ירוסקופ שסוחף, וגלגל תנע שמסובב את הלוויין הפוך עד שהוא מגיע לרוויה."
+   "minutes": 4,
+   "outline": "גלגול, עלרוד וסבסוב על דגם אחד, ולמה הסדר קובע. חיישן שמש שלא מרגיש סיבוב סביב קו השמש, עוקב כוכבים מדויק וג׳ירוסקופ שסוחף, וגלגל תנע שמסובב את הלוויין הפוך עד שהוא מגיע לרוויה, ואז פורקים את התנע במוט מגנטי או במנוע.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/apollo/chapters/06-time-frames-attitude/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סיכום נושא 5: זוויות שמש ומצבי הכוון",
-   "minutes": 5,
-   "outline": "שלוש זוויות ושלוש שאלות: β והליקוי, α והחשמל, γ והאור במטרה. הקפה אחת בשלושה מצבי הכוון, ומה כל אחד מקריב."
+   "minutes": 4,
+   "outline": "שלוש זוויות ושלוש שאלות: β והליקוי, α והחשמל, γ והאור במטרה. הקפה אחת בארבעה מצבי הכוון (צילום, מקסימום שמש, מינימום גרר ושיוט), ומה כל אחד מקריב.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/apollo/chapters/06-time-frames-attitude/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "summary": {
    "title": "סיכום הפרק: שעון, צירים והכוון",
-   "minutes": 5,
-   "outline": "חוזרים לפקודת הצילום מהפתיחה ועוברים עליה שלב אחרי שלב: הרגע ב-UTC וב-MJD, המטרה ב-ECEF, המסלול ב-ECI, ההכוון בגלגול, עלרוד וסבסוב, והשמש שקובעת אם יש חשמל ואור."
+   "minutes": 3,
+   "outline": "חוזרים לפקודת הצילום מהפתיחה ועוברים עליה שלב אחרי שלב: הרגע ב-UTC ובזמן GPS, הזמן הכוכבי שמעביר את המטרה מ-ECEF לאינרציאלית, ההכוון כגלגול של מינוס 20 מעלות, והשמש שקובעת אם יש חשמל ואור. בסוף: מה הפרק פישט, והגשר לסביבת החלל.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/06-time-frames-attitude/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {

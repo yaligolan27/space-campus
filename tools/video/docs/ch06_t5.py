@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't5'
 POSTER = 'three strips side by side, one picture for each Sun angle: beta (violet) between the sunlight and the orbit plane around the Earth, "β = 28°" locked with "the orbit"; alpha (gold) on the satellite between the sunlight and the panel normal X, its value turning with "the attitude"; gamma (green) on the ground between the vertical beside a building and the sunlight, "γ = 22°" locked with "the ground"'
 POSTER_ROW = ('a3', 0.85)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 5 in the topic's order: the three Sun angles (beta, alpha, gamma) and the frame each belongs to, beta through the year, alpha and the panels, gamma and the light on the target, and the attitude modes.",
     'Beta is shown for the three orbits of the topic (the space station swinging up to 75 degrees in about 60 days, no eclipse above 69.7; the 10:30 sun-synchronous orbit at 17 to 27 degrees, 34 of 100 minutes in shadow; the dawn-dusk orbit at 58 to 87 degrees, eclipses of up to 19 minutes around 21 June). P = Pmax x cos(alpha) is explained in words and worked (45 degrees 71 percent, 30 degrees 87, 60 half, 90 nothing; a forward panel on a nadir-pointing satellite 22 percent on average; yaw 270 in a dawn-dusk orbit 100 percent). Gamma is worked for Tel Aviv (21 June 10:30: 21.6 degrees and a 4 m shadow of a 10 m building; noon 8.6; December noon 55.5 and 14.6 m) with gamma at noon = latitude minus solar declination.',
@@ -40,7 +40,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:44, Hebrew 4:16 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

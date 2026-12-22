@@ -22,3 +22,5 @@ All of them are aerial photographs of the National Agriculture Imagery Program (
 | `fields.jpg`, `fields-nir.jpg` | Farm fields in Nebraska, 3.2 km wide, 1280 x 720: the visible colours, and the real near-infrared band of the same picture | 40.62 N, 98.20 W, 2022-07-18 (tile m_4009831_nw_14_060_20220718), unchanged |
 
 `../vendor/three.min.js` is three.js r158 (MIT, licence beside it), loaded from disk so that a render needs no network.
+
+`noto-sans-mu.woff2` holds one letter, the micro sign (µ, μ) of Noto Sans (Google Fonts, SIL Open Font License 1.1), because the campus font does not have it. `hq.js` loads it.

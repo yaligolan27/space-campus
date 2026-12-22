@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 'summary'
 POSTER = 'the finished command file beside the satellite, tilted 20° to the right with its camera beam on, over the Earth: the file is full (Tuesday, 7 December 2027, 08:30:00 UTC, GPS 08:30:18, week 2,500 · 203,418 s, MJD 61,746.3542; 203.4°, ECEF to inertial to orbital; roll −20° about X, 183 km right of the track; γ 57°, shadow 15 m, shot on batteries), and under the satellite a strip of three: maximum Sun or cruise, the shot with a battery, maximum Sun or cruise'
 POSTER_ROW = ('c6', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     'It goes through the whole chapter in one pass, as the answers to the three questions of the command: what time is it (UT1, TAI, UTC 37 s behind TAI and continuous from 20 May 2027, GPS 18 s ahead, MJD; one second is 7 km), where am I (the vernal equinox, about 361 degrees a day, sidereal time; the inertial frame for the orbit, ECEF for the target, the orbital frame for "right", the body frame for the camera and panels), and where am I looking (attitude as roll, pitch and yaw; star tracker, gyroscope and reaction wheels; beta, alpha and gamma; the attitude mode as a compromise).',
     'It works the command file of the chapter summary with its numbers: Tuesday 7 December 2027, 10:30 Israel time = 08:30 UTC = GPS 08:30:18, week 2,500, 203,418 s (MJD 61,746.3542 on screen); forgetting the 18 s moves the image 127 km; sidereal time 203.4 degrees takes the target from ECEF to the inertial frame; a roll of -20 degrees about X aims the camera 183 km from the track; gamma about 57 degrees and a 15 m shadow of a 10 m building (noon only 54.7); batteries during the shot, maximum Sun or cruise around it.',
@@ -42,7 +42,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 3:41, Hebrew 3:26 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '4 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

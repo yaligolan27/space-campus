@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't4'
 POSTER = 'the satellite seen from above through its transparent body: the reaction wheel inside turns one way, "the wheel 3,000 rpm", and the whole satellite has turned the other way from its dashed starting position, "the satellite 3° a second"; under them two equal and opposite bars of angular momentum with the total 0'
 POSTER_ROW = ('d3', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 4 in the topic's order: attitude and the Euler angles (roll, pitch, yaw), the order of the turns, the attitude sensors, reaction wheels, and saturation with the two ways to dump momentum.",
     'Every angle is shown with its effect on the ground: a roll of -20 degrees aims the camera 183 km right; a pitch of 30 degrees aims it about 40 seconds ahead; a yaw of 90 degrees leaves the camera on the nadir and turns only the panels. The sensors are compared by what their accuracy is worth from 500 km (8 arcseconds = 19 m, 0.1 degree = 870 m, 1 degree = 8.7 km), and the gyroscope drift is worked out (0.15 degree an hour: 2.1 km after a lap, under 130 m with a fix every 5 minutes).',
@@ -43,7 +43,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:44, Hebrew 4:32 by word count); every row has the same number of cue words in both languages, in the same order. data/00-meta.json plans 6 minutes for this video; the brief caps every video at 5:00, so the script was cut to fit (Kepler, the quaternion and the horizon sensor are on screen or left out).',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

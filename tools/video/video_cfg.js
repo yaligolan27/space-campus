@@ -22,7 +22,7 @@ async function openRenderer(page, v, tl, scale) {
   await page.goto('file://' + v.pageFile);
   return page.evaluate(async ([tl, k, fonts]) => {
     const V = window.VIDEO || window.OPENING; if (V.prepare) await V.prepare(); const r = V.init(tl, k);
-    for (const f of fonts) await document.fonts.load(f, 'Aא1√'); await document.fonts.ready; return r;
+    for (const f of fonts) await document.fonts.load(f, 'Aא1√θλµμ'); await document.fonts.ready; return r;
   }, [tl, scale, FONTS]);
 }
 module.exports = { videoArgs, openRenderer, FONTS, LAUNCH };

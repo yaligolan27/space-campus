@@ -6,6 +6,7 @@
    - words of one scene are gone before the words of the next come in; only pictures dissolve into each other (scene());
    - what moves explains: a turn, a slide, a light; nothing floats for decoration. */
 'use strict';
+document.fonts.add(new FontFace('Noto Sans Hebrew', 'url(assets/noto-sans-mu.woff2)', { weight: '100 900', unicodeRange: 'U+B5, U+3BC' }));   // the campus font has no micro sign (the weight range must equal the one in fonts.css, or only one of the two is used)
 const SX = (v) => HE ? -v : v;                                      // an offset that follows reading order
 const u01 = (t, t0, d) => eo3(lin(t, t0, d === undefined ? 0.5 : d));
 const io = (t, t0, d) => eio3(lin(t, t0, d));

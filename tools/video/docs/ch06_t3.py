@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't3'
 POSTER = 'the question "What stands still?" over four small films side by side, one camera each, all four lit with their pins: "the orbit" (inertial frame, ECI: the orbit and the axes stand, the Earth turns inside them), "targets" (ECEF: the Earth and three targets stand, the orbit and the stars turn), "the nadir" (orbital frame, LVLH: the satellite and its line to the Earth stand, the ground rolls under it) and "the parts" (body frame: the satellite and its parts stand, the horizon rocks)'
 POSTER_ROW = ('e6', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 3 in the topic's order: what a coordinate frame is (an origin and three perpendicular axes; the same point gets other numbers in another frame), the inertial frame (IF in the course book, ECI), ECEF, the orbital frame (RF in the course book, LVLH), the body frame (BF), and a frame for every job.",
     'The demonstration of the topic is worked with its numbers: the point (4, 3) becomes (5.0, 0.6) when the axes turn 30 degrees and (2, 0) when the origin moves; in six hours the Earth turns 90 degrees, Tel Aviv moves at 0.39 km/s and the geostationary satellite at 3.07 km/s in the inertial frame; the orbital frame turns 3.8 degrees a minute at 500 km; a 20-degree body tilt aims the camera 183 km right of the track.',
@@ -45,7 +45,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:47, Hebrew 4:13 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). The axis letters are read איקס, וואי, זֶד. Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). The axis letters are read איקס, וואי, זֶד.',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

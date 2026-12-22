@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't2'
 POSTER = 'the title "vernal equinox" over the celestial sphere: the equator (blue) and the ecliptic (violet) tilted 23.44° to it, the Earth in the middle, the Sun crossing the equator "south to north" on "20 March", and the gold arrow from the Earth\'s centre along that direction'
 POSTER_ROW = ('c4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 2 in the topic's order: the solar day and the sidereal day, the tilt of the axis and the seasons, the ecliptic and the vernal equinox, and sidereal time.",
     'The four minutes are built from their cause (the Earth moves almost a degree around the Sun each day, a degree of turning takes almost four minutes), and add up to 366 turns and 365 sunrises a year. The seasons get Tel Aviv\'s numbers (14 hours and a noon Sun at 81 degrees in June; under 10 hours and 34.5 degrees in December).',
@@ -39,7 +39,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:42, Hebrew 4:01 by word count); every row has the same number of cue words in both languages, in the same order. Row d4 was changed on 2026-12-22: "10:30 UTC" in both languages, and its second English cue is "thousand" (it used to fire on "ten thirty").',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'
