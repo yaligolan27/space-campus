@@ -1,0 +1,520 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 226.803,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.14,
+   "cap": "סיכום הנושא השני: איך אוספים את האור לתמונה חדה?",
+   "say": "Topic two in brief: how do you gather light into a sharp image?",
+   "voice": [
+    0.12,
+    3.533
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.14,
+   "d": 4.743,
+   "cap": "כדי לקבל תמונה צריך לסדר את האור: שהאור מכל נקודה ברחוב ינחת בנקודה משלו.",
+   "say": "To make an image, light has to be sorted: each point of the street to a point of its own.",
+   "voice": [
+    0.055,
+    4.43
+   ],
+   "cues": [
+    1.58,
+    2.592
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 9.883,
+   "d": 8.054,
+   "cap": "הדרך הוותיקה ביותר היא לשכה אפלה: קופסה חשוכה ובה נקב קטן. האור נע בקווים ישרים, ועל הדופן שמול הנקב נוצרת דמות הפוכה.",
+   "say": "The oldest way is the camera obscura: a dark box with a small hole. Light travels straight, so an upside-down image forms on the back wall.",
+   "voice": [
+    0.05,
+    7.737
+   ],
+   "cues": [
+    2.699,
+    3.587,
+    4.937,
+    5.862
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 17.937,
+   "d": 7.1,
+   "cap": "מקטינים את הנקב מ-8 מילימטר לחצי מילימטר: הדמות מתחדדת, אבל נכנס פי 256 פחות אור.",
+   "say": "Shrink the hole from eight millimeters to half a millimeter: the image sharpens, but two hundred fifty-six times less light gets in.",
+   "voice": [
+    0.046,
+    6.783
+   ],
+   "cues": [
+    0.046,
+    3.321,
+    5.858
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 25.037,
+   "d": 6.0,
+   "cap": "ונקב קטן יותר אינו תמיד טוב יותר: בנקב זעיר באמת הדמות שוב מיטשטשת. זו עקיפה.",
+   "say": "And smaller is not always better: a truly tiny hole blurs the image again. That is diffraction.",
+   "voice": [
+    0.045,
+    5.683
+   ],
+   "cues": [
+    2.67,
+    5.058
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 31.037,
+   "d": 5.908,
+   "cap": "חד או בהיר, לא שניהם. כדי לקבל גם וגם צריך פתח גדול, וצריך לכופף את הקרניים.",
+   "say": "Sharp or bright, not both. For both you need a wide opening, and rays that bend.",
+   "voice": [
+    0.045,
+    5.058
+   ],
+   "cues": [
+    0.045,
+    4.721
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 36.945,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 37.545,
+   "d": 8.559,
+   "cap": "דרך אחת לכופף קרן: להחזיר אותה. לפי חוק ההחזרה, זווית ההחזרה שווה לזווית הפגיעה, ושתיהן נמדדות מהאנך.",
+   "say": "One way to bend a ray: reflect it. By the law of reflection, the angle of reflection equals the angle of incidence, both measured from the normal.",
+   "voice": [
+    0.12,
+    8.245
+   ],
+   "cues": [
+    1.545,
+    5.082,
+    7.858
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 46.104,
+   "d": 9.658,
+   "cap": "הדרך השנייה: שבירה. בתוך חומר האור איטי יותר, לפי מקדם השבירה שלו: 1.33 במים, 1.5 בזכוכית.",
+   "say": "The other way: refraction. Inside a material light is slower, by its refractive index: one point three three in water, one point five in glass.",
+   "voice": [
+    0.049,
+    9.348
+   ],
+   "cues": [
+    1.186,
+    3.461,
+    7.236,
+    8.798
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 55.762,
+   "d": 4.576,
+   "cap": "קרן שחוצה את הגבול בזווית מסתובבת, כמו עגלה שגלגל אחד שלה עולה על חול.",
+   "say": "A ray crossing the boundary at an angle turns, like a cart with one wheel on sand.",
+   "voice": [
+    0.053,
+    4.265
+   ],
+   "cues": [
+    2.091,
+    2.916
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 60.339,
+   "d": 8.004,
+   "cap": "חוק סנל: מקדם השבירה הראשון כפול סינוס זווית הפגיעה, שווה למקדם השני כפול סינוס זווית השבירה.",
+   "say": "Snell's law: the first index times the sine of the angle of incidence equals the second index times the sine of the angle of refraction.",
+   "voice": [
+    0.051,
+    7.688
+   ],
+   "cues": [
+    1.164,
+    3.576,
+    4.651,
+    7.063
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 68.342,
+   "d": 9.581,
+   "cap": "דוגמה: מאוויר למים ב-30 מעלות. סינוס 30 הוא חצי, חלקי 1.33: הקרן יוצאת ב-22 מעלות, קרוב יותר לאנך.",
+   "say": "Air into water at thirty degrees: sine thirty is one half, divided by one point three three. The ray leaves at twenty-two degrees, closer to the normal.",
+   "voice": [
+    0.048,
+    9.273
+   ],
+   "cues": [
+    1.048,
+    3.248,
+    6.998
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 77.923,
+   "d": 8.276,
+   "cap": "ביציאה מזכוכית הקרן מתרחקת מהאנך. ומעבר לזווית הקריטית, 41.8 מעלות, כל האור מוחזר פנימה.",
+   "say": "Leaving glass, the ray bends away from the normal. Past the critical angle, forty-one point eight degrees, all the light is reflected back in.",
+   "voice": [
+    0.055,
+    7.967
+   ],
+   "cues": [
+    1.805,
+    3.517,
+    7.004
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 86.2,
+   "d": 6.303,
+   "cap": "ומה עם הצבע? המהירות ואורך הגל קטנים, אבל התדירות נשמרת. ירוק נשאר ירוק.",
+   "say": "And the color? Speed and wavelength shrink, but the frequency stays. Green stays green.",
+   "voice": [
+    0.053,
+    5.453
+   ],
+   "cues": [
+    2.153,
+    3.053,
+    4.465
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 92.503,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 93.103,
+   "d": 5.848,
+   "cap": "מקדם השבירה תלוי מעט באורך הגל: כחול נשבר קצת יותר מאדום. זו נפיצה.",
+   "say": "The index depends slightly on wavelength: blue bends a little more than red. That is dispersion.",
+   "voice": [
+    0.12,
+    5.533
+   ],
+   "cues": [
+    2.745,
+    4.97
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 98.951,
+   "d": 5.334,
+   "cap": "לכן מנסרה פורשת אור לבן למניפה של צבעים. לתמונה חדה, זו בעיה.",
+   "say": "So a prism fans white light into colors. For a sharp image, that is a problem.",
+   "voice": [
+    0.047,
+    4.484
+   ],
+   "cues": [
+    0.385,
+    4.035
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 104.285,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 104.885,
+   "d": 7.283,
+   "cap": "עדשה מרכזת שוברת קרניים מקבילות אל נקודה אחת, המוקד. המרחק מהעדשה אל המוקד הוא אורך המוקד.",
+   "say": "A converging lens bends parallel rays to one point, the focus. The distance from lens to focus is the focal length.",
+   "voice": [
+    0.12,
+    6.97
+   ],
+   "cues": [
+    1.383,
+    3.332,
+    6.183
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 112.168,
+   "d": 5.925,
+   "cap": "קרניים שמגיעות בזווית נפגשות בנקודה אחרת. כל כיוון מקבל נקודה משלו, וזו התמונה.",
+   "say": "Rays arriving at an angle meet at another point. Every direction gets its own point: that is the image.",
+   "voice": [
+    0.049,
+    5.612
+   ],
+   "cues": [
+    1.012,
+    3.049,
+    5.212
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 118.093,
+   "d": 3.587,
+   "cap": "הכלל: גודל הדמות שווה לאורך המוקד כפול הזווית.",
+   "say": "The rule: image size equals focal length times angle.",
+   "voice": [
+    0.049,
+    3.275
+   ],
+   "cues": [
+    1.124,
+    1.887,
+    2.862
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 121.68,
+   "d": 11.838,
+   "cap": "מכונית ברוחב 1.8 מטר, ממרחק 500 ק״מ, היא זווית של 3.6 מיליוניות. באורך מוקד של 20 ס״מ הדמות שלה היא עשירית מגלאי אחד. צריך מטרים רבים.",
+   "say": "A car one point eight meters wide, five hundred kilometers away, spans three point six millionths. With a twenty-centimeter focal length its image is a tenth of one detector. You need many meters.",
+   "voice": [
+    0.05,
+    11.525
+   ],
+   "cues": [
+    4.462,
+    6.612,
+    10.625
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 133.517,
+   "d": 7.988,
+   "cap": "ולעדשה יש סטיות. סטייה כדורית: השוליים שוברים חזק מדי. סטייה כרומטית: כל צבע מתמקד במקום אחר.",
+   "say": "And lenses have aberrations. Spherical: the edges bend too strongly. Chromatic: each color focuses somewhere else.",
+   "voice": [
+    0.05,
+    7.138
+   ],
+   "cues": [
+    1.826,
+    4.525
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 141.505,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 142.105,
+   "d": 8.423,
+   "cap": "מראה קעורה מרכזת אור כמו עדשה, ויש לה ארבעה יתרונות. אין לה סטייה כרומטית: ההחזרה זהה בכל אורך גל.",
+   "say": "A concave mirror focuses light like a lens, with four advantages. No chromatic aberration: reflection is the same at every wavelength.",
+   "voice": [
+    0.12,
+    8.108
+   ],
+   "cues": [
+    0.745,
+    2.857,
+    4.42
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 150.528,
+   "d": 8.337,
+   "cap": "מלטשים בה רק צד אחד. היא קלה: חלולה מבפנים ונתמכת מאחור. והיא מחזירה גם אורכי גל שזכוכית בולעת.",
+   "say": "Only one side is polished. It is light: hollow inside, supported from behind. And it reflects wavelengths that glass absorbs.",
+   "voice": [
+    0.047,
+    8.022
+   ],
+   "cues": [
+    0.397,
+    2.347,
+    7.435
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 158.866,
+   "d": 8.288,
+   "cap": "לכן הטלסקופים הגדולים בנויים ממראות: 2.4 מטר בהאבל, 6.5 בג׳יימס וב. וכמה אור מוחזר תלוי בציפוי.",
+   "say": "So big telescopes are mirrors: two point four meters in Hubble, six point five in James Webb. And how much they reflect depends on the coating.",
+   "voice": [
+    0.047,
+    7.971
+   ],
+   "cues": [
+    3.209,
+    5.197,
+    7.596
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 167.154,
+   "d": 8.544,
+   "cap": "ואורך המוקד? בטלסקופ קסגרן המראה הראשית שולחת את האור אל מראה משנית קטנה, והיא מחזירה אותו דרך חור במראה הראשית.",
+   "say": "And the focal length? In a Cassegrain telescope the primary mirror sends the light to a small secondary, which returns it through a hole in the primary.",
+   "voice": [
+    0.046,
+    8.234
+   ],
+   "cues": [
+    2.921,
+    5.196,
+    7.083
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 175.698,
+   "d": 8.927,
+   "cap": "הדרך מקופלת: אורך מוקד של 13 מטר נכנס לטלסקופ של קצת יותר משני מטרים, והמכונית מתפרשת על כ-15 גלאים.",
+   "say": "The path is folded: thirteen meters of focal length fit in a telescope just over two meters long, and the car spreads over some fifteen detectors.",
+   "voice": [
+    0.052,
+    8.477
+   ],
+   "cues": [
+    0.677,
+    1.489,
+    7.327
+   ]
+  },
+  {
+   "id": "e6",
+   "t": 184.625,
+   "d": 6.583,
+   "cap": "והטלסקופ אינו דוחס אור משטח של קילומטרים. הוא אוסף רק את מה שנכנס בפתח שלו.",
+   "say": "And a telescope does not squeeze light from kilometers of ground. It collects only what enters its opening.",
+   "voice": [
+    0.12,
+    5.633
+   ],
+   "cues": [
+    1.42,
+    5.233
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 191.208,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 191.808,
+   "d": 9.346,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: נקב כופה בחירה בין חד לבהיר. כדי לקבל גם וגם מכופפים קרניים, בהחזרה או בשבירה.",
+   "say": "Three things to take away. One: a pinhole forces a choice, sharp or bright. For both, bend the rays, by reflection or refraction.",
+   "voice": [
+    0.12,
+    9.032
+   ],
+   "cues": [
+    1.682,
+    6.52
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 201.154,
+   "d": 8.284,
+   "cap": "שניים: לפי חוק סנל, קרן שנכנסת לחומר צפוף יותר מתקרבת לאנך. ומקדם השבירה תלוי מעט באורך הגל: נפיצה.",
+   "say": "Two: by Snell's law, a ray entering a denser material bends toward the normal. And the index depends slightly on wavelength: dispersion.",
+   "voice": [
+    0.049,
+    7.924
+   ],
+   "cues": [
+    0.049,
+    7.361
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 209.438,
+   "d": 8.367,
+   "cap": "שלושה: גודל הדמות הוא אורך המוקד כפול הזווית. וטלסקופ של לוויין בנוי ממראות, מקופלות בתצורת קסגרן.",
+   "say": "Three: image size is focal length times angle. And a satellite's telescope is built from mirrors, folded as a Cassegrain.",
+   "voice": [
+    0.003,
+    7.553
+   ],
+   "cues": [
+    0.003,
+    5.553
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 217.805,
+   "d": 8.198,
+   "cap": "יש לנו תמונה חדה. אבל איזה אור הטלסקופ אוסף, ומה האור הזה מספר? זה הנושא הבא.",
+   "say": "Now we have a sharp image. But which light does the telescope collect, and what does it tell? That is the next topic.",
+   "voice": [
+    0.048,
+    6.148
+   ],
+   "cues": [
+    0.636,
+    1.885,
+    5.448
+   ]
+  },
+  {
+   "id": "END",
+   "t": 226.003,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

@@ -160,8 +160,8 @@
     headP = h('p', {}, c.name + ' · ' + ROLE_T[c.role]);
     root.appendChild(h('div', { class: 'st-head' }, [h('div', {}, [h('h1', {}, 'מערכת המפקדים'), headP]), sel]));
     if (!S.me.profile.registered_at) {
-      root.appendChild(h('p', { class: 'note-box', style: 'margin-bottom:14px' }, ['כדי שהחניכים והסגל יראו את השם והטלפון שלך, כדאי ',
-        h('a', { href: SITE + 'account/index.html' }, 'להשלים את הפרטים באזור האישי'), '.']));
+      root.appendChild(h('p', { class: 'note-box', style: 'margin-bottom:14px' }, ['כדי שהחניכים והסגל יראו את השם שלך, כדאי ',
+        h('a', { href: SITE + 'account/index.html' }, 'להיכנס פעם אחת לאזור האישי'), '.']));
     }
     tabsEl = h('nav', { class: 'tabs', 'aria-label': 'אזורי המערכת' }); view = h('div', { id: 'view' });
     root.appendChild(tabsEl); root.appendChild(view);
@@ -864,7 +864,7 @@
           role.addEventListener('change', function () { App.run(role, function () { return A.rpc('admin_set_staff', { p_cohort: S.cohort, p_email: s.email, p_role: role.value }).then(function () { App.toast('התפקיד עודכן.', 'ok'); return again(ALL, true); }); }); });
         }
         return h('div', { class: 'u-row' }, [
-          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || s.email), h('small', {}, [s.email, s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא השלים/ה הרשמה'].filter(Boolean).join(' · '))]),
+          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || s.email), h('small', {}, [s.email, s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא נרשם/ה'].filter(Boolean).join(' · '))]),
             role || chip(App.STAFF[s.role] || s.role, s.role === 'lead' ? 'gold' : s.role === 'lecturer' ? '' : 'info')]),
           adm ? h('div', { class: 'u-acts' }, [link('להסיר מהסגל', function () {
             return App.ask({ title: 'להסיר את ' + (s.name || s.email) + ' מהסגל?', text: s.trainees ? s.trainees + ' החניכים שמוצמדים אליו/ה יישארו בלי מפקד/ת אישי/ת עד שיוצמדו מחדש.' : s.role === 'lecturer' ? 'הגישה ללוח הזמנים ולמערכת הקורס במחזור הזה תיסגר.' : 'הגישה למערכת המפקדים במחזור הזה תיסגר.', ok: 'להסיר' })
@@ -1050,10 +1050,10 @@
       box.appendChild(areaPanel(c));
 
       /* registration */
-      var mode = h('select', { class: 'in' }, [['open', 'פתוחה: כל מי שנכנס עם Google וממלא את הטופס'], ['approval', 'באישור: נרשמים, ומנהל/ת מאשר/ת כל אחד'], ['invite', 'בהזמנה בלבד: רק כתובות שהוזמנו מראש']].map(function (o) { return h('option', { value: o[0], selected: ST.registration_mode === o[0] }, o[1]); }));
+      var mode = h('select', { class: 'in' }, [['open', 'פתוחה: כל מי שנכנס עם Google'], ['approval', 'באישור: נרשמים, ומנהל/ת מאשר/ת כל אחד'], ['invite', 'בהזמנה בלבד: רק כתובות שהוזמנו מראש']].map(function (o) { return h('option', { value: o[0], selected: ST.registration_mode === o[0] }, o[1]); }));
       mode.addEventListener('change', function () { App.run(mode, function () { return A.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: mode.value }).then(function () { drop(/^settings$/); App.toast('מצב ההרשמה עודכן.', 'ok'); }); }); });
       box.appendChild(panel('הרשמה לקמפוס', [fr('מי יכול להירשם', mode, 'הרשמה לקמפוס לא נותנת גישה לקורס הפרונטלי. לשם צריך בקשה שהסגל מאשר.')]));
-      box.appendChild(formEditor('form:profile', 'טופס ההרשמה לקמפוס', 'השדות שמופיעים אחרי שם וטלפון. ההרשמה שואלת היום רק שם וטלפון, ולא מוסיפים לה שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שנרשם או מעדכן פרטים מעכשיו.', ST['form:profile']));
+      box.appendChild(formEditor('form:profile', 'הפרטים שלי: שדות נוספים', 'נכנסים לקמפוס בלי טופס. השדות שכאן מופיעים רק בעריכת הפרטים באזור האישי, אחרי שם וטלפון, ולא מוסיפים להם שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שמעדכן פרטים מעכשיו.', ST['form:profile']));
       box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף, מעבר לבחירת התפקיד. הבקשה לא שואלת היום שום שדה, ולא מוסיפים לה שדות של שיוך (יחידה, דרגה). הסרת שדה לא מוחקת תשובות שכבר ניתנו, והן מפסיקות להופיע במסכים.', ST['form:enroll']));
       box.appendChild(newCohortPanel());
       return box;
@@ -1078,7 +1078,7 @@
           var org = ((S.me.forms || {}).profile || []).map(function (f) { return (u.org || {})[f.key]; }).filter(Boolean).join(' · ');
           list.appendChild(h('div', { class: 'u-row' }, [
             h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), h('small', {}, [u.email, u.phone, org].filter(Boolean).join(' · '))]),
-              h('div', { class: 'tc-chips' }, [u.registered_at ? chip(st[0], st[1]) : chip('לא השלים/ה הרשמה'), u.role === 'admin' ? chip('מנהל/ת', 'gold') : null]
+              h('div', { class: 'tc-chips' }, [u.registered_at ? chip(st[0], st[1]) : chip('עוד לא נרשם/ה'), u.role === 'admin' ? chip('מנהל/ת', 'gold') : null]
                 .concat((u.staff || []).map(function (s) { return chip(App.STAFF[s.role], 'info'); }))
                 .concat((u.courses || []).map(function (c) { return chip((App.ENR[c.status] || [c.status])[0] === 'אושרה' ? 'חניך/ה' : 'בקשה: ' + (App.ENR[c.status] || [c.status])[0]); })))]),
             me ? null : h('div', { class: 'u-acts' }, [

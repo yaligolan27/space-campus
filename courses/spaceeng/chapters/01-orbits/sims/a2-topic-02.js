@@ -140,7 +140,7 @@
     var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54);
     var a = A_MOL, e = E_MOL, T = period(a), TH = T / 3600, tNow = 2, run = false, syncing = false, i;
     var ts = api.slider({ label: 'זמן מהפריגיאה', min: 0, max: 11.96, step: 0.02, value: 2, unit: 'שעות', digits: 2, onInput: function (v) { if (!syncing) tNow = v; } });
-    var tg = api.toggle({ label: 'הפעל', value: false, onChange: function (on) { run = on; } });
+    var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
     var out = api.readout();
     api.note('המסלול וכדור הארץ בקנה מידה: פריגיאה בגובה 500 ק"מ, אפוגיאה בגובה 39,880 ק"מ, כמו לווייני מולניה. החצים מראים מהירות, ואורכם באותו קנה מידה זה לזה.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); ts.set(s.t); } });

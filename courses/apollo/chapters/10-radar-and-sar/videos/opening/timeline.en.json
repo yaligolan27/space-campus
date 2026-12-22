@@ -1,0 +1,295 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 167.738,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.846,
+   "cap": "פרק 10: מכ״ם ו-SAR. איך רואים בלילה, ודרך עננים?",
+   "say": "Chapter ten: radar and SAR. How do you see at night, and through clouds?",
+   "voice": [
+    0.15,
+    6.296
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    5.532
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 7.846,
+   "d": 8.002,
+   "cap": "נהר עולה על גדותיו בלילה, בסערה. ענן כבד מכסה את כל האזור, ויכסה אותו עוד כמה ימים.",
+   "say": "A river overflows at night, in a storm. Heavy cloud covers the whole area, and will for days.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    7.188
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.848,
+   "d": 8.816,
+   "cap": "לוויין צילום שחולף מעל רואה דבר אחד: את החלק העליון של הענן. ובלילה, אפילו לא את זה.",
+   "say": "An imaging satellite passing overhead sees one thing: the top of the cloud. And at night, not even that.",
+   "voice": [
+    0.15,
+    8.266
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    6.36
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 24.664,
+   "d": 13.056,
+   "cap": "ובכל זאת, למחרת בבוקר יש בידי צוותי ההצלה מפה של השטח המוצף, שצולמה בחושך ודרך הענן, ברזולוציה של מטרים בודדים.",
+   "say": "Yet by the next morning, rescue teams hold a map of the flooded area, taken in the dark and through the cloud, at a resolution of a few meters.",
+   "voice": [
+    0.15,
+    12.506
+   ],
+   "cues": [
+    1.806,
+    3.876,
+    7.188,
+    11.742
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 37.72,
+   "d": 15.454,
+   "cap": "המפה הזאת הגיעה מלוויין מכ״ם. הוא לא מחכה לשמש: הוא מביא אור משלו, גל רדיו קצר שעובר דרך העננים כאילו אינם, פוגע בקרקע וחוזר.",
+   "say": "That map came from a radar satellite. It doesn't wait for sunlight: it brings its own light, a short radio wave that passes through clouds as if they weren't there, hits the ground and comes back.",
+   "voice": [
+    0.15,
+    14.904
+   ],
+   "cues": [
+    2.22,
+    6.36,
+    10.086,
+    14.64
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 53.174,
+   "d": 15.04,
+   "cap": "בפרק 8 ראינו שמצלמה צריכה שמש ושמיים נקיים, ושבדרך כלל כשני שלישים מכדור הארץ מכוסים בעננים. חיישן שמביא אור משלו פותר את שתי הבעיות בבת אחת.",
+   "say": "In chapter eight we saw that a camera needs sunlight and clear skies, and that about two-thirds of the Earth is usually under cloud. A sensor that brings its own light solves both at once.",
+   "voice": [
+    0.15,
+    14.49
+   ],
+   "cues": [
+    0.978,
+    6.774,
+    13.398
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 68.214,
+   "d": 13.47,
+   "cap": "אבל מכ״ם לא מצלם. הוא מודד זמן: כמה זמן לקח להד לחזור. בפרק הזה נבנה, צעד אחרי צעד, את הדרך מזמן של הד לתמונה.",
+   "say": "But radar doesn't take pictures. It measures time: how long the echo took to return. This chapter builds, step by step, the road from an echo's time to an image.",
+   "voice": [
+    0.15,
+    12.92
+   ],
+   "cues": [
+    1.806,
+    3.048,
+    7.602,
+    12.156
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 81.684,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 82.284,
+   "d": 10.9,
+   "cap": "שישה נושאים. אחד: המכ״ם הפשוט ביותר, שאומר רק ״יש שם משהו, במרחק כזה״. טווח מזמן ההד, וכיוון מהאלומה.",
+   "say": "Six topics. One: the simplest radar, which says only: something is there, this far away. Range from the echo's time, and direction from the beam.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.15,
+    1.806,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 93.184,
+   "d": 13.384,
+   "cap": "שניים: למה מכ״ם משדר בפולסים, ומה זה עולה: אזור עיוור מקרוב, ״רוחות״ מרחוק, והד שנחלש עם המרחק בחזקה רביעית.",
+   "say": "Two: why a radar transmits in pulses, and what that costs: a blind zone up close, ghosts from far away, and an echo that fades with distance to the fourth power.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    0.15,
+    2.634,
+    5.118,
+    6.774,
+    12.156
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 106.568,
+   "d": 8.002,
+   "cap": "שלושה: רזולוציה. כדי לצלם מטר אחד מגובה של מאות קילומטרים, צריך אנטנה באורך 15 קילומטרים.",
+   "say": "Three: resolution. To image one meter from hundreds of kilometers up, you'd need an antenna fifteen kilometers long.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.15,
+    2.22,
+    6.36
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 114.57,
+   "d": 5.518,
+   "cap": "ארבעה: איך לווייני SAR בונים אנטנה כזאת מהתנועה שלהם.",
+   "say": "Four: how SAR satellites build such an antenna from their own motion.",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": [
+    0.15,
+    4.704
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 120.088,
+   "d": 8.002,
+   "cap": "חמישה: לקרוא את התמונה המוזרה שמתקבלת, שבה הרים נוטים אל הלוויין ומים שקטים נראים שחורים.",
+   "say": "Five: reading the strange image that results, where mountains lean toward the satellite and calm water looks black.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    7.188
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 128.09,
+   "d": 7.26,
+   "cap": "ושישה: מה עוד מספר הגל שחוזר, עד תזוזות של מילימטרים בקרקע.",
+   "say": "And six: what more the returning wave can tell, down to ground movements of millimeters.",
+   "voice": [
+    0.15,
+    6.71
+   ],
+   "cues": [
+    0.564,
+    5.946
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 135.35,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 135.95,
+   "d": 10.9,
+   "cap": "בסוף הפרק תחשבו מרחק מזמן ההד ורזולוציה מהאלומה, ותפענחו תמונת SAR: צל, קיצור חזיתי, הטלה ובהירות.",
+   "say": "By the end, you'll calculate range from an echo's time and resolution from the beam, and read a SAR image: shadow, foreshortening, layover and brightness.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.978,
+    2.22,
+    7.602,
+    10.086
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 146.85,
+   "d": 9.658,
+   "cap": "תצטרכו אורך גל וחיישן אקטיבי מפרק 8, ורוחב סרט, קורלציה ופאזה מפרק 9. כל מושג מהם יקבל כאן שורת תזכורת.",
+   "say": "You'll need wavelength and active sensors from chapter eight, and bandwidth, correlation and phase from chapter nine. Each gets a one-line reminder.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.462,
+    6.774,
+    8.844
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 156.508,
+   "d": 10.43,
+   "cap": "כשעתיים של טקסט והדגמות, ועוד מבחני תרגול. נתחיל במכ״ם הפשוט ביותר: הד.",
+   "say": "About two hours of reading and demos, plus practice tests. Let's start with the simplest radar of all: an echo.",
+   "voice": [
+    0.15,
+    9.88
+   ],
+   "cues": [
+    0.564,
+    3.462,
+    8.016
+   ]
+  },
+  {
+   "id": "END",
+   "t": 166.938,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

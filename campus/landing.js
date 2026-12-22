@@ -1,24 +1,8 @@
-/* The landing page (/welcome/): the day / night button, the simulation in the hero, and the sign-in buttons.
+/* The landing page (/welcome/): the simulation, and the sign-in buttons.
    The page works without this file too: the buttons are plain links to the account page, and the simulation stays a still picture. */
 (function () {
   'use strict';
-  var root = document.documentElement;
   function $(id) { return document.getElementById(id); }
-
-  /* ---------- day / night (the choice is the same one the rest of the site keeps, campus:theme) ---------- */
-  var tb = $('l-theme');
-  function paintTheme() {
-    var light = root.getAttribute('data-theme') === 'light', mc = document.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute('content', light ? '#F3F6FD' : '#0A0F26');
-    if (tb) { tb.setAttribute('aria-pressed', String(!light)); tb.setAttribute('aria-label', light ? 'מעבר למצב כהה' : 'מעבר למצב בהיר'); tb.title = light ? 'מצב כהה' : 'מצב בהיר'; }
-  }
-  if (tb) tb.addEventListener('click', function () {
-    var t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    root.setAttribute('data-theme', t);
-    try { localStorage.setItem('campus:theme', t); } catch (e) { /* private mode */ }
-    paintTheme();
-  });
-  paintTheme();
 
   /* ---------- the way in ----------
      Every button is a link to the account page, where the sign-in with Google lives, and ?next=/ continues to the campus

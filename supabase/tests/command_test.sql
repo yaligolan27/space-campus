@@ -33,7 +33,7 @@ create function t.login(uid uuid) returns void language sql as $$
 $$;
 create function t.u(n text) returns uuid language sql immutable as $$
   select ('b0000000-0000-0000-0000-' || lpad(array_position(
-    array['yahli','yael','lead','cmda','cmdb','t1','t2','t3','t4','stranger','other','pre','late','late2','rc','rl','rs','ro','rk'], n)::text, 12, '0'))::uuid;
+    array['yahli','yael','lead','cmda','cmdb','t1','t2','t3','t4','stranger','other','pre','late','late2','rc','rl','rs','ro','rk','noform'], n)::text, 12, '0'))::uuid;
 $$;
 create function t.signup(n text) returns void language sql as $$
   insert into auth.users (id, email, raw_user_meta_data) values (t.u(n), n || '@example.com', jsonb_build_object('name', n));
@@ -70,13 +70,11 @@ select t.ok((select count(*) >= 1 from campus.cohorts where course_id = 'apollo'
 select t.signup('t1');
 select t.login(t.u('t1'));
 select t.ok(campus.me() -> 'profile' ->> 'status' = 'pending' and campus.me() ->> 'registration_mode' = 'open'
-            and campus.me() -> 'profile' ->> 'registered_at' is null, 'אחרי כניסה עם Google: ממתין להשלמת פרטים');
+            and campus.me() -> 'profile' ->> 'registered_at' is null, 'אחרי כניסה עם Google, לפני שהאתר רשם את החשבון: ממתין');
 select t.ok(jsonb_array_length(campus.me() -> 'forms' -> 'profile') = 0 and jsonb_array_length(campus.me() -> 'forms' -> 'enroll') = 0,
-            'האתר מקבל את הגדרת הטפסים: ההרשמה שואלת רק שם וטלפון, ובקשת ההצטרפות רק תפקיד, בלי שדות');
+            'האתר מקבל את הגדרת הטפסים: בהרשמה אין שדות, ובבקשת ההצטרפות רק תפקיד');
 select t.ok(jsonb_array_length(campus.me() -> 'cohorts') = 0, 'מי שלא השלים הרשמה לא רואה מחזורים');
-select t.ok(t.state($$select campus.register('דנה כהן', '050-1234567', '{}', false)$$) = '22023', 'אין הרשמה בלי אישור התנאים');
 select t.ok(t.state($$select campus.register('דנה כהן', '12', '{}', true)$$) = '22023', 'טלפון לא תקין נדחה');
-select t.ok(t.state($$select campus.register('ד', '050-1234567', '{}', true)$$) = '22023', 'שם קצר מדי נדחה');
 select t.ok(t.state($$select campus.request_enrollment('c1000000-0000-0000-0000-000000000001', '{"team":"אלפא","rank":"סמל","age":20}')$$) = '42501', 'אין בקשת הצטרפות לפני הרשמה');
 -- דפדפן עם גרסה ישנה של האתר עוד שולח את השדות שהורדו מהטופס. ההרשמה מצליחה, והם לא נשמרים.
 select t.ok((campus.register('  דנה   כהן ', '050-123 4567', '{"org":"גוף כלשהו","role":"תפקיד כלשהו","hack":"x"}', true) -> 'profile' ->> 'status') = 'active', 'הרשמה עם שם וטלפון בלבד מפעילה את החשבון');
@@ -87,6 +85,7 @@ select t.ok(jsonb_array_length(campus.me() -> 'cohorts') >= 2, 'משתמש רש�
 select t.ok(t.denied($$update campus.profiles set phone = '0500000000' where id = t.u('t1')$$), 'אי אפשר לשנות טלפון ישירות בטבלה');
 select t.ok(t.denied($$update campus.profiles set registered_at = null where id = t.u('t1')$$), 'אי אפשר לאפס את ההרשמה ישירות');
 select t.ok(t.denied($$update campus.profiles set role = 'admin' where id = t.u('t1')$$), 'נרשם לא יכול להפוך את עצמו למנהל');
+select t.ok(t.state($$select campus.register('ד', '050-1234567', '{}')$$) = '22023', 'בעדכון פרטים, שם קצר מדי נדחה');
 select t.ok((campus.register('דנה כהן-לוי', '+972501234567', '{}') -> 'profile' ->> 'phone') = '+972501234567', 'עדכון פרטים אחרי ההרשמה, בלי לאשר תנאים שוב');
 select t.ok((select count(*) = 1 from campus.profiles), 'נרשם רואה רק את הפרופיל שלו');
 reset role;
@@ -109,6 +108,20 @@ select t.login(t.u('t1'));
 select campus.register('דנה כהן-לוי', '+972501234567', '{"track":"ערב"}');
 reset role;
 select t.ok((select org = '{}'::jsonb from campus.profiles where id = t.u('t1')), 'שדה שהורד מהטופס נמחק מהחשבון בעדכון הפרטים הבא');
+
+-- הכניסה הראשונה בלי טופס (22.12.2026): בלי טלפון, בלי אישור סעיפים, ושם שמגיע מהפרופיל אם לא נשלח שם
+update campus.settings set value = '[{"key":"track","label":"מסלול","type":"text","required":true}]'::jsonb where key = 'form:profile';
+select t.signup('noform');
+select t.login(t.u('noform'));
+select t.ok((campus.register('', '', '{}', false) -> 'profile' ->> 'status') = 'active', 'כניסה ראשונה בלי טלפון ובלי אישור סעיפים מפעילה את החשבון, גם כשיש בטופס שדה חובה');
+select t.ok((select phone is null and terms_at is null and registered_at is not null and char_length(full_name) >= 2 and org = '{}'::jsonb
+               from campus.profiles where id = t.u('noform')), 'נשמר שם מהפרופיל, בלי טלפון ובלי תאריך אישור שלא היה');
+reset role;
+update campus.settings set value = '[]'::jsonb where key = 'form:profile';
+select t.login(t.u('noform'));
+select t.ok((campus.register('נועה בלי טלפון', '050-7654321', '{}') -> 'profile' ->> 'phone') = '0507654321', 'טלפון אפשר להוסיף אחר כך');
+select t.ok((campus.register('נועה בלי טלפון', null, '{}') -> 'profile' ->> 'phone') is null, 'ואפשר גם למחוק אותו');
+reset role;
 
 -- אורח לא מחובר
 select set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

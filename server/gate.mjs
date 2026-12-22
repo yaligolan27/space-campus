@@ -2,7 +2,7 @@
 
    Vercel runs this before it serves any file (vercel.json: proxy -> server/gate-proxy.ts). A visitor who is not signed
    in reaches the sign-in page and nothing else; the campus, the chapters, the exams, the videos, the simulations and the
-   course packs open only for a registered, active account. Registration itself is open (Google sign-in and a short form),
+   course packs open only for a registered, active account. Registration itself is open (a Google sign-in, no form),
    so the rule is "known person", not "approved trainee": the in-person course system keeps its own, stricter checks.
 
    How a browser proves who it is: campus/auth.js copies the account's access token (the one Supabase issues at sign-in)

@@ -3,7 +3,7 @@
    for every kind of account, on a computer and on a phone. A guard against "the site jumps between screens" (the user,
    2026-12-15): one app, one navigation, no dead ends, no screen that leaves the app for a page of the previous version.
 
-     node tools/e2e_crawl.mjs [--shots DIR] [--quick] [--roles learner,admin]        (run tools/build_web.sh first; reads dist/)
+     node tools/e2e_crawl.mjs [--shots DIR] [--quick] [--roles learner,admin] [--look '{"b":"stars"}']        (run tools/build_web.sh first; reads dist/)
 
    The script serves dist/ itself (no door, no database). Nobody signs in: each account kind is the small note
    campus/auth.js keeps (localStorage "campus-acct"), and the sign-in library is kept from loading. From each start it
@@ -14,6 +14,8 @@
        a focused screen (a lesson, an exam, a practice session) has instead a way out (the close button)
      - it does not redraw by itself once drawn (nothing "jumps" under the hand)
      - nothing scrolls sideways
+     - with --look (what a learner picked in the settings, campus:look) and a sky in it: every word that stands on the sky
+       itself, with no surface behind it, has the soft edge that keeps it readable (app.css, "the sky")
      - every link stays in the site's one version: the app, the account page, the landing page, the chapter media
        screen of the admins; never a page of the previous version (/apollo/…, /apollo-system/…, /admin/, /old/, /hub/)
    And across screens: the navigation is the same list on every screen of the campus, and on every screen of the system. */
@@ -30,6 +32,7 @@ const args = process.argv.slice(2);
 const SHOTS = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
 const QUICK = args.includes('--quick');
 const ONLY = args.includes('--roles') ? args[args.indexOf('--roles') + 1].split(',') : null;   /* some of the accounts, to run parts side by side */
+const LOOK = args.includes('--look') ? args[args.indexOf('--look') + 1] : null;
 const ROOT = resolve(here, 'dist'), TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
@@ -74,12 +77,13 @@ for (const [role, note] of Object.entries(ROLES)) for (const width of WIDTHS) {
   if (ONLY && !ONLY.includes(role)) continue;
   const phone = width <= 760, who = role + '@' + width;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
-  await ctx.addInitScript(([n, key]) => {
+  await ctx.addInitScript(([n, key, look]) => {
     try {
       if (sessionStorage.getItem('e2e-seeded')) return; sessionStorage.setItem('e2e-seeded', '1');
       localStorage.setItem('campus-acct', JSON.stringify(n)); localStorage.setItem(key, JSON.stringify({ user: { email: 'someone@example.com' } }));
+      if (look) localStorage.setItem('campus:look', look);
     } catch (e) { /* about:blank */ }
-  }, [note, TOKEN_KEY]);
+  }, [note, TOKEN_KEY, LOOK]);
   await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const page = await ctx.newPage();
@@ -130,6 +134,15 @@ for (const [role, note] of Object.entries(ROLES)) for (const width of WIDTHS) {
     }
     check(at + ': does not redraw by itself', redraws === 0, redraws + ' redraws');
     check(at + ': nothing scrolls sideways', s.wide <= 1, s.wide + 'px');
+    if (LOOK && s.nav) {
+      const lost = await page.evaluate(() => { const out = new Set(), t = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n;
+        if (!document.documentElement.hasAttribute('data-sky')) return [];
+        while ((n = t.nextNode())) { const e = n.parentElement, c = getComputedStyle(e); if (!n.data.trim() || c.visibility === 'hidden' || !e.getClientRects().length || c.textShadow !== 'none') continue;
+          let x = e; for (; x && x !== document.body; x = x.parentElement) { const k = getComputedStyle(x), m = k.backgroundColor.match(/[\d.]+/g) || []; if (x.tagName === 'svg' || k.backgroundImage !== 'none' || m.length < 4 || +m[3] > .5) break; }
+          if (x === document.body) out.add(e.tagName.toLowerCase() + '.' + e.className + ' "' + n.data.trim().slice(0, 30) + '"'); }
+        return [...out]; });
+      check(at + ': every word on the sky itself has its edge', !lost.length, lost.slice(0, 4).join(' | '));
+    }
     if (!s.player && s.list && !phone) {
       const k = who + (s.sys ? ' system' : ' campus');
       if (!navLists[k]) navLists[k] = s.list;

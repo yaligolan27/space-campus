@@ -1,0 +1,459 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 230.358,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.859,
+   "cap": "סיכום הנושא הרביעי: מה קובע את הפרט הקטן ביותר שרואים מהחלל?",
+   "say": "Topic four in brief: what sets the smallest detail you can see from space?",
+   "voice": [
+    0.12,
+    4.245
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.859,
+   "d": 7.06,
+   "cap": "עצם רחוק נראה קטן כי הוא תופס זווית קטנה. הקשר פשוט: גודל שווה למרחק כפול זווית.",
+   "say": "A far object looks small because it spans a small angle. The link is simple: size equals distance times angle.",
+   "voice": [
+    0.049,
+    6.748
+   ],
+   "cues": [
+    2.761,
+    4.811,
+    5.561
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 12.919,
+   "d": 8.398,
+   "cap": "מודדים במיקרו-רדיאן. מיקרו-רדיאן אחד הוא מילימטר אחד ממרחק קילומטר, או חצי מטר מגובה 500 ק״מ.",
+   "say": "We count in microradians. One microradian is one millimeter seen from a kilometer away, or half a meter from five hundred kilometers.",
+   "voice": [
+    0.051,
+    8.089
+   ],
+   "cues": [
+    3.401,
+    5.876
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 21.317,
+   "d": 8.28,
+   "cap": "העין מבחינה בכ-300 מיקרו-רדיאן. מגובה 500 ק״מ זה 150 מטר: מגרש כדורגל, לא מכונית.",
+   "say": "The eye resolves about three hundred microradians. From five hundred kilometers that is a hundred fifty meters: a soccer field, not a car.",
+   "voice": [
+    0.053,
+    7.965
+   ],
+   "cues": [
+    1.041,
+    5.09,
+    7.528
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 29.596,
+   "d": 8.429,
+   "cap": "מכונית תופסת 3.6 מיקרו-רדיאן, פי 80 פחות ממה שהעין מבחינה. ופרט של 30 ס״מ דורש 0.6 מיקרו-רדיאן.",
+   "say": "A car spans three point six microradians, eighty times less than the eye resolves. And a thirty-centimeter detail needs zero point six.",
+   "voice": [
+    0.049,
+    8.111
+   ],
+   "cues": [
+    0.874,
+    2.874,
+    6.912
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 38.026,
+   "d": 7.019,
+   "cap": "מגובה 1,000 ק״מ אותה זווית מכסה 60 ס״מ. לכן לווייני צילום טסים נמוך.",
+   "say": "From a thousand kilometers the same angle covers sixty centimeters. That is why imaging satellites fly low.",
+   "voice": [
+    0.044,
+    6.169
+   ],
+   "cues": [
+    2.606,
+    5.856
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 45.045,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 45.645,
+   "d": 8.16,
+   "cap": "מה מגביל את הזווית? עקיפה: אור שעובר דרך פתח מתפשט מעט לצדדים, כי הוא גל. וכל מראה היא פתח.",
+   "say": "What limits the angle? Diffraction: light passing through an opening spreads slightly, because it is a wave. And every mirror is an opening.",
+   "voice": [
+    0.12,
+    7.845
+   ],
+   "cues": [
+    1.532,
+    3.908,
+    6.832
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 53.805,
+   "d": 5.593,
+   "cap": "לכן גם מראה מושלמת הופכת כל נקודה לכתם: דיסקה בהירה, ומסביבה טבעות חלשות.",
+   "say": "So even a perfect mirror turns each point into a spot: a bright disc with faint rings around it.",
+   "voice": [
+    0.048,
+    5.285
+   ],
+   "cues": [
+    2.66,
+    4.598
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 59.399,
+   "d": 8.139,
+   "cap": "גבול הדיפרקציה: הזווית הקטנה ביותר שמראה מפרידה היא בערך 1.22 כפול אורך הגל, חלקי קוטר המראה.",
+   "say": "The diffraction limit: the smallest angle a mirror separates is about one point two two times the wavelength, divided by the mirror's diameter.",
+   "voice": [
+    0.053,
+    7.828
+   ],
+   "cues": [
+    2.066,
+    5.179,
+    7.179
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 67.537,
+   "d": 7.091,
+   "cap": "מראה גדולה פי 2 נותנת כתם קטן פי 2. וזום לא עוזר: הגדלה של הדמות מגדילה גם את הכתם.",
+   "say": "A mirror twice as wide gives a spot half the size. And zoom does not help: enlarging the image enlarges the spot too.",
+   "voice": [
+    0.053,
+    6.778
+   ],
+   "cues": [
+    0.465,
+    3.453
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 74.628,
+   "d": 8.947,
+   "cap": "דוגמה: כדי להפריד 30 ס״מ מגובה 500 ק״מ באור ירוק, הנוסחה דורשת מראה בקוטר של כ-1.1 מטר.",
+   "say": "An example. To separate thirty centimeters from five hundred kilometers in green light, the formula asks for a mirror about one point one meters wide.",
+   "voice": [
+    0.049,
+    8.637
+   ],
+   "cues": [
+    1.775,
+    4.325,
+    7.124
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 83.575,
+   "d": 9.853,
+   "cap": "והכתם גדל עם אורך הגל. באינפרה-אדום התרמי, ארוך פי 18 מירוק, אותה מראה מפרידה רק כ-5.5 מטר.",
+   "say": "And the spot grows with wavelength. In the thermal infrared, eighteen times longer than green, the same mirror separates only about five and a half meters.",
+   "voice": [
+    0.052,
+    9.003
+   ],
+   "cues": [
+    0.615,
+    3.615,
+    7.44
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 93.428,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 94.028,
+   "d": 8.967,
+   "cap": "מאחורי הטלסקופ יושב מערך גלאים, וכל גלאי רואה חלקת קרקע קטנה. הגודל שלה הוא ה-GSD: היטל הגלאי על הקרקע.",
+   "say": "Behind the telescope sits an array of detectors, and each one sees a small patch of ground. Its size is the GSD: the detector's footprint on the ground.",
+   "voice": [
+    0.12,
+    8.658
+   ],
+   "cues": [
+    1.945,
+    3.958,
+    7.595
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 102.995,
+   "d": 8.08,
+   "cap": "נותנים אותו שני משולשים דומים: בתוך המצלמה, הגלאי ואורך המוקד; ובחוץ, הפיקסל על הקרקע והגובה.",
+   "say": "Two similar triangles give it: inside the camera, the detector and the focal length; outside, the ground pixel and the altitude.",
+   "voice": [
+    0.053,
+    7.765
+   ],
+   "cues": [
+    0.666,
+    1.978,
+    5.215
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 111.076,
+   "d": 5.458,
+   "cap": "לכן ה-GSD שווה לגודל הגלאי כפול הגובה, חלקי אורך המוקד.",
+   "say": "So the GSD equals the detector size times the altitude, divided by the focal length.",
+   "voice": [
+    0.047,
+    5.147
+   ],
+   "cues": [
+    1.547,
+    2.835,
+    4.434
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 116.534,
+   "d": 10.234,
+   "cap": "במספרים: גלאי של 8 מיקרומטר, גובה של 500 ק״מ, אורך מוקד של 13.3 מטר. התוצאה: 30 ס״מ.",
+   "say": "With numbers: an eight-micrometer detector, five hundred kilometers of altitude, a focal length of thirteen point three meters. The result: thirty centimeters.",
+   "voice": [
+    0.052,
+    9.927
+   ],
+   "cues": [
+    1.226,
+    2.776,
+    5.964,
+    8.914
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 126.768,
+   "d": 11.33,
+   "cap": "גובה כפול, פיקסל כפול. וגם הטיה של המבט ב-30 מעלות הצידה מגדילה את הפיקסל: פי 1.15 בניצב להטיה, ופי 1.33 בכיוון ההטיה.",
+   "say": "Twice the altitude, twice the pixel. And tilting the view thirty degrees to the side stretches the pixel: by one point one five across the tilt, and one point three three along it.",
+   "voice": [
+    0.055,
+    10.48
+   ],
+   "cues": [
+    0.055,
+    2.742,
+    7.58,
+    9.93
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 138.098,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 138.698,
+   "d": 8.933,
+   "cap": "בפרסומות מציינים את ה-GSD. אבל זה רק מרחק הדגימה. מה שבאמת מובחן בתמונה הוא ה-GRD, והוא אף פעם לא קטן מה-GSD.",
+   "say": "Ads quote the GSD. But that is only the sampling distance. What the image really separates is the GRD, and it is never smaller than the GSD.",
+   "voice": [
+    0.12,
+    8.62
+   ],
+   "cues": [
+    2.607,
+    5.608,
+    6.882
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 147.631,
+   "d": 8.844,
+   "cap": "מקטינים את הפיקסל ל-10 ס״מ מאחורי אותה מראה: פי 3 פיקסלים בכל כיוון, אבל התמונה לא נעשית חדה יותר. העקיפה קובעת.",
+   "say": "Shrink the pixel to ten centimeters behind the same mirror: three times more pixels each way, but the picture gets no sharper. Diffraction decides.",
+   "voice": [
+    0.05,
+    8.537
+   ],
+   "cues": [
+    0.937,
+    3.425,
+    7.299
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 156.475,
+   "d": 9.655,
+   "cap": "ופיקסל של מטר מבזבז את המראה. הכלל: הגס מבין השניים, הפיקסל או גבול העקיפה, קובע. לכן מתכננים אותם קרובים זה לזה.",
+   "say": "And a one-meter pixel wastes the mirror. The rule: the coarser of the two, pixel or diffraction limit, decides. So designers keep them close.",
+   "voice": [
+    0.055,
+    8.805
+   ],
+   "cues": [
+    1.205,
+    3.293,
+    8.305
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 166.13,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 166.73,
+   "d": 8.183,
+   "cap": "ומה רואים? כדי לגלות שעצם קיים מספיקים פיקסל או שניים. כדי לזהות את הצורה שלו צריך כמה פיקסלים לרוחבו.",
+   "say": "And what do you see? To detect that something exists, one or two pixels are enough. To recognize its shape you need several pixels across it.",
+   "voice": [
+    0.12,
+    7.87
+   ],
+   "cues": [
+    1.507,
+    5.058
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 174.913,
+   "d": 12.625,
+   "cap": "ב-30 מטר: שדות וכבישים ראשיים. ב-10 מטר: כבישים ובניינים גדולים. במטר אחד מכונית היא כתם. וב-30 ס״מ יש לה צורה: 15 פיקסלים על 6.",
+   "say": "At thirty meters: fields and main roads. At ten: roads and big buildings. At one meter a car is a blob. At thirty centimeters it has a shape: fifteen pixels by six.",
+   "voice": [
+    0.05,
+    11.675
+   ],
+   "cues": [
+    0.275,
+    3.3,
+    6.987,
+    9.212
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 187.538,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 188.138,
+   "d": 11.096,
+   "cap": "שלושה דברים לקחת. אחד: גודל על הקרקע הוא מרחק כפול זווית. מכונית מגובה 500 ק״מ היא 3.6 מיקרו-רדיאן, והעין מבחינה רק בכ-300.",
+   "say": "Three takeaways. One: size on the ground is distance times angle. A car from five hundred kilometers spans three point six microradians, and the eye resolves about three hundred.",
+   "voice": [
+    0.12,
+    10.783
+   ],
+   "cues": [
+    1.42,
+    4.87
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 199.234,
+   "d": 7.174,
+   "cap": "שניים: עקיפה הופכת כל נקודה לכתם. מראה גדולה יותר נותנת כתם קטן יותר, וזום לא עוזר.",
+   "say": "Two: diffraction turns every point into a spot. A bigger mirror gives a smaller spot, and zoom does not help.",
+   "voice": [
+    0.049,
+    6.812
+   ],
+   "cues": [
+    0.049,
+    5.874
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 206.407,
+   "d": 11.918,
+   "cap": "שלושה: ה-GSD הוא גודל הגלאי כפול הגובה, חלקי אורך המוקד. ומה שבאמת מובחן, ה-GRD, נקבע לפי הגס מבין הפיקסל וגבול העקיפה.",
+   "say": "Three: the GSD is detector size times altitude, divided by focal length. And what you really separate, the GRD, is set by the coarser: the pixel or the diffraction limit.",
+   "voice": [
+    0.0,
+    11.113
+   ],
+   "cues": [
+    0.0,
+    8.65
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 218.325,
+   "d": 11.233,
+   "cap": "אז צריך מראה גדולה, אורך מוקד ארוך ומסלול נמוך. נשארה שאלה אחת: האם מגיע מספיק אור לכל פיקסל קטן כזה? זה הנושא הבא.",
+   "say": "So we need a big mirror, a long focal length and a low orbit. One question is left: does enough light reach each of these tiny pixels? That is the next topic.",
+   "voice": [
+    0.058,
+    9.183
+   ],
+   "cues": [
+    0.895,
+    5.92,
+    8.483
+   ]
+  },
+  {
+   "id": "END",
+   "t": 229.558,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

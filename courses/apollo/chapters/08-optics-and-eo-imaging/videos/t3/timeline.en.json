@@ -1,0 +1,502 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 233.379,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.573,
+   "cap": "סיכום הנושא השלישי: איזה אור כדאי למדוד, ומה הוא מספר?",
+   "say": "Topic three in brief: which light is worth measuring, and what does it tell?",
+   "voice": [
+    0.12,
+    3.97
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.573,
+   "d": 6.242,
+   "cap": "חישה מרחוק: להשיג מידע על עצם בלי לגעת בו. מלוויין עושים את זה בגלים אלקטרומגנטיים.",
+   "say": "Remote sensing: learning about something without touching it. From a satellite, with electromagnetic waves.",
+   "voice": [
+    0.059,
+    5.935
+   ],
+   "cues": [
+    2.547,
+    5.472
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 11.814,
+   "d": 7.656,
+   "cap": "לקרינה יש שני מקורות. הראשון: אור שמש שהקרקע מחזירה. השני: חום שהקרקע פולטת בעצמה.",
+   "say": "The radiation has two sources. One: sunlight that the ground reflects. Two: heat that the ground itself emits.",
+   "voice": [
+    0.056,
+    7.344
+   ],
+   "cues": [
+    2.98,
+    5.868
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 19.47,
+   "d": 7.191,
+   "cap": "הכלל: עד כ-3 מיקרומטר רואים אור שמש מוחזר. מעל כ-5 מיקרומטר רואים את החום של כדור הארץ.",
+   "say": "The rule: up to about three micrometers you see reflected sunlight. Above about five micrometers, the Earth's own heat.",
+   "voice": [
+    0.05,
+    6.875
+   ],
+   "cues": [
+    1.362,
+    4.65
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 26.661,
+   "d": 9.607,
+   "cap": "ב-10 מיקרומטר החום חזק פי 500 בערך מהאור המוחזר. ובלילה האור המוחזר נעלם והחום נשאר: מצלמה תרמית מצלמת גם בחושך.",
+   "say": "At ten micrometers the heat is about five hundred times the reflected light. And at night the reflected light is gone but the heat stays: a thermal camera works in the dark.",
+   "voice": [
+    0.046,
+    9.297
+   ],
+   "cues": [
+    2.009,
+    4.584,
+    7.572
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 36.268,
+   "d": 10.989,
+   "cap": "המכשיר שבשבילו בנו את הלוויין הוא המטע״ד. מטע״ד פסיבי קולט קרינה שמקור אחר יצר. מטע״ד אקטיבי, כמו מכ״ם, משדר וקולט את ההחזר.",
+   "say": "The instrument a satellite is built for is its payload. A passive payload collects radiation another source made. An active one, like radar, transmits and collects the echo.",
+   "voice": [
+    0.052,
+    10.139
+   ],
+   "cues": [
+    2.215,
+    3.264,
+    6.677
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 47.257,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 47.857,
+   "d": 4.4,
+   "cap": "בדרך האור חוצה את האטמוספרה פעמיים, וקורים לו שני דברים.",
+   "say": "On its way the light crosses the atmosphere twice, and two things happen to it.",
+   "voice": [
+    0.12,
+    4.082
+   ],
+   "cues": [
+    2.195
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 52.257,
+   "d": 9.547,
+   "cap": "פיזור: האור פוגע במולקולה ומשנה כיוון. אור כחול מתפזר פי 9 בערך מאור אדום. לכן השמיים כחולים, והערוץ הכחול הוא המעורפל ביותר.",
+   "say": "Scattering: light hits a molecule and changes direction. Blue scatters about nine times more than red, so the sky is blue and the blue band is the haziest.",
+   "voice": [
+    0.045,
+    9.232
+   ],
+   "cues": [
+    0.045,
+    4.632,
+    6.608
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 61.804,
+   "d": 9.246,
+   "cap": "בליעה: כל גז בולע אורכי גל מסוימים. אוזון בולע את האולטרה-סגול. אדי מים ופחמן דו-חמצני בולעים פסים שלמים באינפרה-אדום.",
+   "say": "Absorption: each gas swallows certain wavelengths. Ozone, the ultraviolet. Water vapor and carbon dioxide, whole bands of infrared.",
+   "voice": [
+    0.048,
+    8.936
+   ],
+   "cues": [
+    0.048,
+    3.398,
+    5.723
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 71.05,
+   "d": 5.055,
+   "cap": "מה שנשאר פתוח הם החלונות האטמוספריים, ואת ערוצי הלוויין בוחרים בתוכם.",
+   "say": "What stays open are the atmospheric windows, and a satellite's bands are chosen inside them.",
+   "voice": [
+    0.052,
+    4.74
+   ],
+   "cues": [
+    1.877,
+    3.339
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 76.105,
+   "d": 7.672,
+   "cap": "ועננים חוסמים את האור הנראה. בממוצע הם מכסים כשני שלישים מכדור הארץ, ולכן לוויין צילום אופטי מחכה לשמיים בהירים.",
+   "say": "And clouds block visible light. On average they cover about two thirds of the Earth, so an optical satellite waits for clear sky.",
+   "voice": [
+    0.047,
+    6.822
+   ],
+   "cues": [
+    0.26,
+    3.56
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 83.777,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 84.377,
+   "d": 6.254,
+   "cap": "כל חומר מחזיר כל אורך גל אחרת. העקומה הזאת היא החתימה הספקטרלית שלו, כמו טביעת אצבע.",
+   "say": "Every material reflects each wavelength differently. That curve is its spectral signature, like a fingerprint.",
+   "voice": [
+    0.12,
+    5.944
+   ],
+   "cues": [
+    2.169,
+    4.257
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 90.631,
+   "d": 9.49,
+   "cap": "צמחייה מחזירה רק 5% באדום, 11% בירוק, ומעט אחרי 0.7 מיקרומטר היא מזנקת: כמעט חצי מהאינפרה-אדום הקרוב.",
+   "say": "Vegetation reflects only five percent in red, eleven in green, and just past zero point seven micrometers it jumps: almost half of the near-infrared.",
+   "voice": [
+    0.053,
+    9.04
+   ],
+   "cues": [
+    1.553,
+    3.078,
+    6.853,
+    7.991
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 100.121,
+   "d": 7.419,
+   "cap": "מים בולעים את האינפרה-אדום. שלג לבן בנראה, אבל כהה ב-1.6 מיקרומטר: כך מבדילים בין שלג לענן.",
+   "say": "Water absorbs the infrared. Snow is white in the visible but dark at one point six micrometers: that tells snow from cloud.",
+   "voice": [
+    0.12,
+    7.107
+   ],
+   "cues": [
+    0.12,
+    2.02,
+    6.632
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 107.54,
+   "d": 8.889,
+   "cap": "מצלמה מודדת את זה בכמה ערוצים ספקטרליים: 11 ב-Landsat, 13 ב-Sentinel-2. כל פיקסל מקבל ערך לכל ערוץ.",
+   "say": "A camera measures this in several spectral bands: eleven on Landsat, thirteen on Sentinel Two. Each pixel gets a value per band.",
+   "voice": [
+    0.051,
+    8.039
+   ],
+   "cues": [
+    2.176,
+    2.926,
+    4.326,
+    6.376
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 116.429,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 117.029,
+   "d": 6.855,
+   "cap": "למסך יש שלושה צבעים: אדום, ירוק וכחול. בצבע אמיתי כל ערוץ מוצג בצבע שלו.",
+   "say": "A screen has three colors: red, green and blue. In true color each band is shown in its own color.",
+   "voice": [
+    0.12,
+    6.545
+   ],
+   "cues": [
+    0.82,
+    4.183
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 123.883,
+   "d": 6.339,
+   "cap": "בצבע כוזב מציגים ערוץ שהעין לא רואה: האינפרה-אדום הקרוב באדום, האדום בירוק, והירוק בכחול.",
+   "say": "In false color you show a band the eye cannot see: near-infrared in red, red in green, green in blue.",
+   "voice": [
+    0.052,
+    6.027
+   ],
+   "cues": [
+    0.253,
+    2.965,
+    4.503,
+    5.715
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 130.222,
+   "d": 6.252,
+   "cap": "לכן שדה בריא נדלק באדום בוהק, ונהר כמעט שחור: מים בולעים את האינפרה-אדום.",
+   "say": "So a healthy field lights up bright red, and a river is almost black: water absorbs the infrared.",
+   "voice": [
+    0.052,
+    5.802
+   ],
+   "cues": [
+    0.689,
+    2.552
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 136.474,
+   "d": 6.443,
+   "cap": "אדום כאן פירושו צמחייה בריאה, לא אש. והנתונים אמיתיים ומדודים: רק הצבעים הוחלפו.",
+   "say": "Red here means healthy plants, not fire. And the data are real and measured: only the colors were swapped.",
+   "voice": [
+    0.12,
+    6.132
+   ],
+   "cues": [
+    1.895,
+    3.533,
+    5.695
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 142.917,
+   "d": 8.311,
+   "cap": "מספר אחד לכל פיקסל מסכם את זה, מדד הצמחייה NDVI: אינפרה-אדום קרוב פחות אדום, חלקי אינפרה-אדום קרוב ועוד אדום.",
+   "say": "One number per pixel sums it up, the vegetation index NDVI: near-infrared minus red, divided by near-infrared plus red.",
+   "voice": [
+    0.052,
+    8.002
+   ],
+   "cues": [
+    2.765,
+    4.977,
+    7.364
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 151.229,
+   "d": 11.353,
+   "cap": "עלה בריא: 48 פחות 5 הם 43, חלקי 53: בערך 0.8. אדמה חשופה: כ-0.1. מים: שלילי.",
+   "say": "A healthy leaf: forty-eight minus five is forty-three, divided by fifty-three: about zero point eight. Bare soil: about zero point one. Water: negative.",
+   "voice": [
+    0.052,
+    10.503
+   ],
+   "cues": [
+    2.515,
+    6.165,
+    7.04,
+    9.227
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 162.582,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 163.182,
+   "d": 9.694,
+   "cap": "רזולוציה היא היכולת להפריד בין דברים, ויש ארבעה סוגים. מרחבית: הפרט הקטן ביותר על הקרקע. ספקטרלית: כמה ערוצים, וכמה הם צרים.",
+   "say": "Resolution means telling things apart, and there are four kinds. Spatial: the smallest detail on the ground. Spectral: how many bands, and how narrow.",
+   "voice": [
+    0.12,
+    9.382
+   ],
+   "cues": [
+    2.708,
+    3.895,
+    6.745
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 172.876,
+   "d": 6.076,
+   "cap": "רדיומטרית: כמה רמות בהירות. זמנית: כל כמה זמן חוזרים לאותו מקום.",
+   "say": "Radiometric: how many brightness levels. Temporal: how often you return to the same place.",
+   "voice": [
+    0.051,
+    5.626
+   ],
+   "cues": [
+    0.051,
+    2.926
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 178.952,
+   "d": 9.145,
+   "cap": "הן מתחרות על אותו אור. ערוץ צר אוסף פחות אור, ולכן צריך פיקסל גדול יותר: 34 ס״מ בערוץ הרחב, ופי 4 בערוצים הצרים.",
+   "say": "They compete for the same light. A narrow band collects less, so it needs a bigger pixel: thirty-four centimeters in the wide band, four times that in the narrow ones.",
+   "voice": [
+    0.12,
+    8.832
+   ],
+   "cues": [
+    0.32,
+    2.033,
+    7.408
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 188.097,
+   "d": 6.925,
+   "cap": "ופרטים קטנים פירושם רצועה צרה: כ-10 ק״מ, מול 290 ק״מ ב-Sentinel-2.",
+   "say": "And fine detail means a narrow strip: about ten kilometers, against two hundred ninety on Sentinel Two.",
+   "voice": [
+    0.05,
+    5.975
+   ],
+   "cues": [
+    1.725,
+    2.7,
+    4.725
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 195.022,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 195.622,
+   "d": 10.936,
+   "cap": "שלושה דברים לקחת. אחד: מצלמה היא מטע״ד פסיבי. עד כ-3 מיקרומטר היא רואה אור שמש מוחזר, ומעל כ-5 את החום של הקרקע, גם בלילה.",
+   "say": "Three takeaways. One: a camera is a passive payload. Up to about three micrometers it sees reflected sunlight; above about five, the ground's heat, even at night.",
+   "voice": [
+    0.12,
+    10.619
+   ],
+   "cues": [
+    1.419,
+    9.369
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 206.558,
+   "d": 7.927,
+   "cap": "שניים: האטמוספרה מפזרת גל קצר ובולעת פסים שלמים. ערוצי הלוויין יושבים בחלונות, ועננים חוסמים את האור הנראה.",
+   "say": "Two: the atmosphere scatters short waves and absorbs whole bands. Satellite bands sit in the windows, and clouds block visible light.",
+   "voice": [
+    0.046,
+    7.571
+   ],
+   "cues": [
+    0.046,
+    5.346
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 214.484,
+   "d": 8.055,
+   "cap": "שלושה: לכל חומר חתימה ספקטרלית. צמחייה בריאה אדומה בוהקת בצבע כוזב, והנתונים אמיתיים.",
+   "say": "Three: every material has a spectral signature. Healthy vegetation is bright red in false color, and the data are real.",
+   "voice": [
+    0.007,
+    7.245
+   ],
+   "cues": [
+    0.007,
+    5.194
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 222.54,
+   "d": 10.039,
+   "cap": "יודעים איזה אור לאסוף. עכשיו השאלה המנחה עצמה: כמה פרט אפשר לראות מגובה 500 ק״מ? זה הנושא הבא.",
+   "say": "We know which light to collect. Now the guiding question itself: how much detail can you see from five hundred kilometers? That is the next topic.",
+   "voice": [
+    0.051,
+    7.989
+   ],
+   "cues": [
+    0.489,
+    4.114,
+    7.289
+   ]
+  },
+  {
+   "id": "END",
+   "t": 232.579,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

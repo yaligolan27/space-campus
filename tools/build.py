@@ -11,6 +11,7 @@ Everything is plain files with relative links: the site opens from disk (file://
 """
 import argparse
 import hashlib
+import html
 import json
 import os
 import re
@@ -154,8 +155,13 @@ SKIP_CSS = (".skip-link{position:fixed;inset-block-start:8px;inset-inline-start:
             ".skip-link:focus{transform:none}\nmain:focus{outline:none}")
 
 
+def emblems(root: str) -> str:
+    """The three emblems beside the name of the campus, the same on every page."""
+    return read(ENGINE / "emblems.html").strip().replace("{{ROOT}}", root)
+
+
 def fill(page: str, parts: dict) -> str:
-    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), **parts)
+    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
     if "NAV" in parts:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
@@ -594,22 +600,42 @@ def build_home(courses: list, cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
-def build_landing(cdatas: dict):
-    """The landing page of the campus: site/welcome/index.html. What the campus is, why it is needed, and the way in.
+def landing_course(c: dict, cd: dict) -> str:
+    """A digital course on the landing page: its own photograph, name and words (courses/courses.json), counted from the built course."""
+    chs = [ch for ch in cd.get("chapters", []) if ch.get("built")]
+    n, topics, sims = len(chs), sum(len(ch.get("topics", [])) for ch in chs), sum(ch.get("sims", 0) for ch in chs)
+    hours = round(sum(ch.get("minutes") or 0 for ch in chs) / 60)
+    chip = '<span class="chip sun">בבנייה, פרקים נוספים בדרך</span>' if c.get("building") else '<span class="chip teal">קורס דיגיטלי, לימוד עצמי</span>'
+    return (f'<article class="cc"><img class="cc-art" src="../assets/covers/{c["cover"]}.webp" alt="" width="900" height="412" loading="lazy" decoding="async">'
+            f'<div class="cc-b">{chip}<h3>{html.escape(c["name"])}: {html.escape(c["add"])}</h3><p>{html.escape(c["what"])}</p>'
+            f'<span class="cc-n">{n} פרקים, {topics} נושאים, {sims} סימולציות, כ-{hours} שעות</span></div></article>')
+
+
+def landing_film() -> str:
+    """The film about the campus (docs/campus-film.md). The day campus/assets/entry/campus-film.mp4 is in the repository its
+    place on the page becomes a player; until then the place says that a film is on its way."""
+    root = "../assets/entry/"
+    poster = "campus-film.webp" if (CAMPUS / "assets" / "entry" / "campus-film.webp").exists() else "film.webp"
+    if (CAMPUS / "assets" / "entry" / "campus-film.mp4").exists():
+        return f'<video controls preload="none" playsinline poster="{root}{poster}" aria-label="סרטון על הקמפוס"><source src="{root}campus-film.mp4" type="video/mp4"></video>'
+    return f'<img src="{root}film.webp" alt="ערים מוארות בלילה, צילום מתחנת החלל" width="1400" height="788" decoding="async"><p class="film-soon">בקרוב כאן: סרטון קצר על הקמפוס</p>'
+
+
+def build_landing(courses: list, cdatas: dict):
+    """The landing page of the campus: site/welcome/index.html. What the campus is, how one learns in it, and the way in.
     The one page a visitor sees before signing in (server/gate.mjs keeps it open), so it holds no learning material and
     loads files only from assets/. Written in the new design language (engine/maslul-tokens.css + campus/landing.css).
-    The numbers of the Apollo course are counted from the built course, so they never go stale."""
-    chs = (cdatas.get("apollo") or {}).get("chapters", [])
+    The courses come from courses/courses.json and their numbers from the built course, so they never go stale."""
     page = read(CAMPUS / "landing.html")
     parts = {
         "ROOT": "../",
         "LOGO_WORD": read(ENGINE / "logo-word.svg").strip(),
         "LOGO_MARK": read(ENGINE / "logo-mark.svg").strip(),
+        "EMBLEMS": emblems("../"),
         "CSS": read(ENGINE / "maslul-tokens.css") + "\n" + read(CAMPUS / "landing.css"),
         "JS": read(CAMPUS / "landing.js"),
-        "TOPICS": str(sum(len(c.get("topics", [])) for c in chs)),
-        "SIMS": str(sum(c.get("sims", 0) for c in chs)),
-        "HOURS": str(round(sum(c.get("minutes") or 0 for c in chs) / 60)),
+        "FILM": landing_film(),
+        "COURSES": "\n".join(landing_course(c, cdatas.get(c["id"]) or {}) for c in courses if c.get("status") == "live" and c.get("kind") == "digital"),
     }
     out = SITE / "welcome"
     out.mkdir(parents=True, exist_ok=True)
@@ -707,7 +733,7 @@ def main():
             cdatas[c["id"]] = build_course(json.loads(read(cj)))
     build_home(courses, cdatas)
     print("built site/apollo-system/index.html")
-    build_landing(cdatas)
+    build_landing(courses, cdatas)
     print("built site/welcome/index.html")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")

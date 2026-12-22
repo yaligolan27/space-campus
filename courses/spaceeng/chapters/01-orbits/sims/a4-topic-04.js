@@ -20,7 +20,7 @@
     var A = K.RE + H_POLAR, T = K.period(A), NODE = -50;
     var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.5, value: 30, unit: '°', digits: 1, onInput: function () { t0 = t; } });
     var out = api.readout();
-    api.note('בקנה מידה: מסלול מעגלי בגובה 800 ק"מ. הטבעת הכתומה קבועה במרחב, וכדור הארץ מסתובב מתחתיה. הקו הצהוב הוא העקבה שהלוויין השאיר ביממה האחרונה. שנייה בהדגמה היא 40 דקות.');
+    api.note('בקנה מידה: מסלול מעגלי בגובה 800 ק"מ. הטבעת הכתומה קבועה במרחב, וכדור הארץ מסתובב מתחתיה. הקו הצהוב הוא העקבה שהלוויין השאיר ביממה האחרונה. שנייה בסימולציה היא 40 דקות.');
     api.onState(function (s) { if (s.inc != null) inc.set(s.inc); });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value, R = Math.min(w * 0.3, h * 0.4), cx = w / 2, cy = h / 2, lm = i <= 90 ? i : 180 - i, p;
@@ -47,7 +47,7 @@
       if (lm < 0.3) out.set('נטייה של <b>' + fmt(i, 1) + '°</b>: הלוויין נשאר מעל קו המשווה, ולא עובר מעל שום מקום אחר.');
       else out.set('בנטייה של <b>' + fmt(i, 1) + '°</b> הלוויין עובר מעל קווי הרוחב שבין <b>' + fmt(lm, 1) + '° צפון</b> ל-<b>' + fmt(lm, 1) + '° דרום</b>: <b>' + fmt(pct) + '%</b> משטח כדור הארץ.' +
         (lm < HOME.lat ? ' הוא אף פעם לא עובר מעל ישראל.' : '') +
-        (Math.abs(i - 90) < 2.6 ? ' זה <b>מסלול קוטבי</b>: בתוך יממה כל כדור הארץ עובר מתחתיו.' : i > 90 ? ' זה מסלול נסוג: הלוויין נע נגד כיוון הסיבוב של כדור הארץ.' : ''));
+        (Math.abs(i - 90) < 2.6 ? ' זה <b>מסלול קוטבי</b>: בתוך יממה כל כדור הארץ עובר מתחתיו.' : i > 90 ? ' זה מסלול רטרוגרדי: הלוויין נע נגד כיוון הסיבוב של כדור הארץ.' : ''));
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt * 2400; draw(); });
@@ -106,7 +106,7 @@
     var C = api.colors, cv = api.canvas(0.56), YMAX = 9;                                 // deg/day, half-range of the vertical axis
     var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.01, value: 51.6, unit: '°', digits: 1 });
     var alt = api.slider({ label: 'גובה', min: 300, max: 1500, step: 1, value: 700, unit: 'ק"מ', digits: 0 });
-    api.button('קפוץ לנטייה ההליוסינכרונית', function () { inc.set(Math.round(K.ssoInc(alt.value) * 100) / 100); });
+    api.button('קפצו לנטייה ההליוסינכרונית', function () { inc.set(Math.round(K.ssoInc(alt.value) * 100) / 100); });
     var out = api.readout();
     api.note('מסלול מעגלי. מוצגת רק ההשפעה של הפחיסות של כדור הארץ, בקירוב מסדר ראשון. המנגנון שמאחורי העקומה הוא הנושא של פרק 5.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); });
@@ -122,8 +122,8 @@
       ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, ph); ctx.restore();
       for (v = -8; v <= 8; v += 4) { K.line(ctx, x0, Y(v), x1, Y(v), v ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.3)', 1); K.text(ctx, (v > 0 ? '+' : '') + v + '°', x0 - 6, Y(v), C.muted, K.NUMS, 'right'); }
       for (v = 0; v <= 180; v += 30) { K.line(ctx, X(v), y1, X(v), y1 + 4, C.muted, 1); K.text(ctx, v + '°', X(v), y1 + 14, C.muted, K.NUMS); }
-      K.text(ctx, 'מסלול ישר', X(45), y1 + 31, C.a, K.SMALL, 'center', true);
-      K.text(ctx, 'מסלול נסוג', X(135), y1 + 31, C.e, K.SMALL, 'center', true);
+      K.text(ctx, 'מסלול פרוגרדי', X(45), y1 + 31, C.a, K.SMALL, 'center', true);
+      K.text(ctx, 'מסלול רטרוגרדי', X(135), y1 + 31, C.e, K.SMALL, 'center', true);
       K.text(ctx, 'נטייה', X(90), y1 + 31, C.muted, K.SMALL, 'center', true);
       K.text(ctx, 'המישור מסתובב מזרחה', x1 - 8, y0 + 13, C.muted, K.SMALL, 'right', true);
       K.text(ctx, 'המישור מסתובב מערבה', x1 - 8, y1 - 12, C.muted, K.SMALL, 'right', true);

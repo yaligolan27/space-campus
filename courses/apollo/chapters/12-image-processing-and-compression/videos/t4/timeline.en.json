@@ -1,0 +1,422 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 270.928,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 8.402,
+   "cap": "נושא 4: דחיסה משמרת. איך מקטינים קובץ ומחזירים אותו בדיוק, ביט אחרי ביט?",
+   "say": "Topic four: lossless compression. How do you shrink a file and get it back exactly, bit for bit?",
+   "voice": [
+    0.15,
+    7.852
+   ],
+   "cues": [
+    0.978,
+    5.946
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 9.402,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "a1",
+   "t": 9.902,
+   "d": 8.83,
+   "cap": "לוויין צילום מייצר יותר ביטים משהוא יכול לשדר. הפתרון הראשון: לכתוב את אותם מספרים בפחות ביטים.",
+   "say": "A satellite makes more bits than it can send down. The first answer: write the same numbers in fewer bits.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.392,
+    7.602
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.732,
+   "d": 9.244,
+   "cap": "זה אפשרי כי בנתונים יש יתירות, ובלשון הספר: סדר. שדה הוא מאות פיקסלים כמעט באותו ערך.",
+   "say": "That works because data has redundancy, or in the course book's words, order: a field is hundreds of nearly equal pixels.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    2.22,
+    5.118,
+    5.946
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 27.976,
+   "d": 10.072,
+   "cap": "יחס הדחיסה הוא הגודל לפני חלקי הגודל אחרי: 8 ביט לפיקסל שנדחסו ל-4 הם פי 2.",
+   "say": "The compression ratio is the size before over the size after: eight bits per pixel squeezed to four is a ratio of two.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.978,
+    9.258
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 38.048,
+   "d": 8.83,
+   "cap": "דחיסה משמרת מחזירה כל ביט. דחיסה מאבדת מקטינה יותר, אבל משהו אובד לתמיד. בנושא הזה הכול משמר.",
+   "say": "Lossless compression gives back every bit; lossy compression shrinks more, but loses something for good. This topic is all lossless.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.15,
+    2.634
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 46.878,
+   "d": 9.644,
+   "cap": "ואין שיטה משמרת שמקטינה כל קובץ: יש 1,024 קבצים של 10 ביטים, ורק 1,023 קבצים קצרים יותר.",
+   "say": "And no lossless method shrinks every file: there are one thousand twenty-four ten-bit files, but only one thousand twenty-three shorter ones.",
+   "voice": [
+    0.15,
+    9.094
+   ],
+   "cues": [
+    4.704,
+    7.602
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 56.522,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 57.022,
+   "d": 12.97,
+   "cap": "הדוגמה של הספר: אותיות שחוזרות ברצף נכתבות כאות ומספר: A2B4C3D5E2. זה קידוד אורך רצף, RLE.",
+   "say": "The book's example: letters that repeat in runs are written as a letter and a count, A two, B four, C three, D five, E two. That's run-length encoding, R-L-E.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    3.048,
+    6.36,
+    11.328
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 69.992,
+   "d": 10.486,
+   "cap": "גם המספרים תופסים ביטים: 7 לכל סמל במקום 6 לכל אות. ובכל זאת 96 ביט הופכים ל-70, פי 1.37.",
+   "say": "The counts cost bits too, seven per symbol instead of six per letter, yet ninety-six bits become seventy: one point three seven times smaller.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    5.946
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 80.478,
+   "d": 12.97,
+   "cap": "ועכשיו שורה מתמונת לוויין, עם ערך ומונה של 8 ביט. שכנים כמעט אף פעם לא שווים בדיוק, ולכן 36 ערכים יוצרים 26 רצפים, והקובץ גדל פי 1.44.",
+   "say": "Now a satellite row, with an eight-bit value and count. Neighbors are rarely exactly equal, so thirty-six values make twenty-six runs, and the file grows one point four four times.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    0.978,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 93.448,
+   "d": 16.268,
+   "cap": "במפה מצוירת של אותה שורה יש 6 רצפים: קטן פי 3. הכלל: RLE מרוויח רק אם הרצף הממוצע ארוך משניים, כמו במפות, במסכות עננים, ובהמשך ברצפי האפסים של JPEG.",
+   "say": "A drawn map of the same row has six runs: three times smaller. The rule: RLE wins only if the average run is longer than two, as in maps, cloud masks, and later, JPEG's runs of zeros.",
+   "voice": [
+    0.15,
+    15.718
+   ],
+   "cues": [
+    0.978,
+    5.946,
+    15.054
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 109.716,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 110.216,
+   "d": 11.314,
+   "cap": "בכפר חוזרת דוגמה שלמה: גג, צל, חצר, ושוב גג. LZ77, השיטה של למפל וזיו מ-1977, מצביעה אליה אחורה.",
+   "say": "In a village, a whole pattern repeats: roof, shadow, yard, and roof again. L-Z seventy-seven, Lempel and Ziv's method from nineteen seventy-seven, points back to it.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    9.672
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 121.53,
+   "d": 10.486,
+   "cap": "בתוך חלון של הערכים האחרונים, המקודד כותב שלישייה: כמה צעדים אחורה, כמה ערכים להעתיק, ואת הערך הבא.",
+   "say": "Inside a window of recent values, the encoder writes a triple: how many steps back, how many values to copy, and the next value.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    8.016
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 132.016,
+   "d": 10.9,
+   "cap": "במפה המצוירת: 14, 8, 173. חזור 14, העתק 8, הוסף 173. עשר שלישיות: 170 ביט במקום 288.",
+   "say": "On the drawn map: fourteen, eight, one seventy-three. Back fourteen, copy eight, add one seventy-three. Ten triples: one hundred seventy bits instead of two eighty-eight.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    6.36
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 142.916,
+   "d": 10.9,
+   "cap": "חלון של 4 כבר לא רואה את הבתים הקודמים: 17 שלישיות. ובתמונת הלוויין אין שני גגות זהים: 26 שלישיות, יותר מהמקור.",
+   "say": "A window of four misses the earlier houses: seventeen triples. And on the satellite image no two roofs match: twenty-six triples, bigger than the original.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.392,
+    5.532
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 153.816,
+   "d": 12.542,
+   "cap": "LZ77 הוא הבסיס של DEFLATE, השיטה של ZIP ושל PNG. ו-ZIP על קובץ שכבר כווץ כמעט לא חוסך: את הסדר שלו כבר ניצלו.",
+   "say": "L-Z seventy-seven is the core of DEFLATE, the method of ZIP and PNG. And zipping a file that's already zipped saves almost nothing: its order is used up.",
+   "voice": [
+    0.15,
+    11.992
+   ],
+   "cues": [
+    2.634,
+    5.946
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 166.358,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 166.858,
+   "d": 12.142,
+   "cap": "בתמונה שנמדדה שכנים קרובים אבל לא שווים. אז חוזים כל פיקסל מהשכן שמשמאל, וכותבים רק את ההפרש. המפענח מוסיף אותו בחזרה.",
+   "say": "In a measured image, neighbors are close but not equal. So predict each pixel from its left neighbor and write only the difference; the decoder adds it back.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    4.704,
+    9.258,
+    10.086
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 179.0,
+   "d": 8.83,
+   "cap": "הערכים פרושים מכמעט 30 עד כמעט 250, וההפרשים צפופים סביב 0: ב-81% מהם, עד 8 רמות.",
+   "say": "The values spread from about thirty to two fifty; the differences crowd around zero: eighty-one percent are within eight levels.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.564,
+    4.29,
+    5.946
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 187.83,
+   "d": 10.9,
+   "cap": "האנטרופיה, מספר הביטים הממוצע כשערך שכיח מקבל קוד קצר, יורדת מ-6.4 ל-4.8: פי 1.7.",
+   "say": "Entropy, the average bits per number when common values get short codes, drops from six point four to four point eight: one point seven times.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.15,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 198.73,
+   "d": 11.314,
+   "cap": "עם רעש של 5 רמות נשאר רק פי 1.4, ועם 20 רמות פי 1.1. רעש הוא אקראי, ואין בו סדר לחזות.",
+   "say": "Add noise of five levels and only one point four is left; at twenty levels, one point one. Noise is random: there's no order to predict.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.392,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 210.044,
+   "d": 18.438,
+   "cap": "לכן רעש החיישן הוא הגבול: בתמונות אמיתיות, בערך פי 1.5 עד 3. לנדסט 8 ו-9 דוחסים על הלוויין בערך פי 1.5, ותקן CCSDS 123 הגיע לפי 2.7 בתמונות הבדיקה שלו.",
+   "say": "So sensor noise sets the limit: about one and a half to three times on real images. Landsat eight and nine get about one and a half on board; the C-C-S-D-S one twenty-three standard reached two point seven on its test images.",
+   "voice": [
+    0.15,
+    17.888
+   ],
+   "cues": [
+    2.22,
+    7.188,
+    13.812
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 228.482,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 228.982,
+   "d": 8.002,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: דחיסה משמרת מחזירה כל ביט. היא רק כותבת את אותו סדר קצר יותר.",
+   "say": "Three things to take away. One: lossless compression returns every bit; it only writes the same order shorter.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.22
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 236.984,
+   "d": 8.83,
+   "cap": "שניים: RLE כותב רצפים, ו-LZ77 מצביע אחורה לחזרות. שתיהן מצוינות לתמונות מצוירות, ומפסידות בתמונות שנמדדו.",
+   "say": "Two: RLE writes runs, L-Z seventy-seven points back to repeats. Both shine on drawn images and lose on measured ones.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 245.814,
+   "d": 12.228,
+   "cap": "שלושה: בתמונה שנמדדה חוזים וכותבים את ההפרש. הרעש לא ניתן לחיזוי, ולכן הוא הגבול: בערך פי 1.5 עד 3.",
+   "say": "Three: in a measured image, predict and write the difference. Noise can't be predicted, so it sets the limit: about one and a half to three times.",
+   "voice": [
+    0.15,
+    11.678
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 258.042,
+   "d": 12.086,
+   "cap": "זה הרבה, אבל לעתים קרובות לא מספיק. בנושא הבא נוותר על מה שהעין לא רואה, ונראה איך JPEG מקטין פי 10.",
+   "say": "That's a lot, but often not enough. Next we give up what the eye doesn't see, and watch JPEG shrink an image ten times.",
+   "voice": [
+    0.15,
+    11.536
+   ],
+   "cues": [
+    2.634,
+    5.532,
+    7.602
+   ]
+  },
+  {
+   "id": "END",
+   "t": 270.128,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

@@ -1,0 +1,540 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 283.908,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 9.958,
+   "cap": "סיכום קצר של הנושא הראשון: איך מרחקים הופכים למיקום, ואיך מודדים מרחק ללוויין שאף פעם לא נוגעים בו?",
+   "say": "A short summary of topic one: how do distances become a position, and how do you measure the distance to a satellite?",
+   "voice": [
+    0.15,
+    9.408
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 10.958,
+   "d": 7.174,
+   "cap": "השם הכללי הוא GNSS, מערכת ניווט לוויינית. GPS היא רק אחת מכמה מערכות.",
+   "say": "The general name is GNSS, a global navigation satellite system. GPS is only one of several.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.806,
+    6.36
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.132,
+   "d": 8.83,
+   "cap": "אתם בסירה בערפל, ושומעים שאתם בדיוק 30 ק״מ ממגדל A. איפה אתם?",
+   "say": "You're on a boat in fog, and you hear that you're exactly thirty kilometers from tower A. Where are you?",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 26.962,
+   "d": 8.416,
+   "cap": "בכל נקודה במרחק 30 ק״מ מהמגדל: על מעגל. לקבוצת מקומות כזאת קוראים מקום גאומטרי.",
+   "say": "Anywhere thirty kilometers from the tower: on a circle. A set of places like that is called a locus.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.462,
+    7.602
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 35.378,
+   "d": 10.9,
+   "cap": "מוסיפים 45 ק״מ ממגדל B, ונשארות שתי נקודות. מרחק שלישי משאיר אחת. זו טרילטרציה: רק מרחקים, בלי אף זווית.",
+   "say": "Add forty-five kilometers from tower B, and two points are left. A third distance leaves one. That is trilateration: only distances, not a single angle.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.564,
+    5.118,
+    7.602
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 46.278,
+   "d": 9.23,
+   "cap": "מלכודת: כשהמגדלים על קו ישר אחד, גם הנקודה המשתקפת מעבר לקו מתאימה. הגאומטריה חשובה.",
+   "say": "A trap: when the towers stand on one straight line, the mirror point across the line fits too. Geometry matters.",
+   "voice": [
+    0.15,
+    8.68
+   ],
+   "cues": [
+    3.876,
+    4.704,
+    7.602
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 55.508,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 56.108,
+   "d": 11.728,
+   "cap": "אי אפשר למתוח סרט מדידה ללוויין, אבל אפשר למדוד זמן. מגדל משדר ב-12:00:00 בדיוק, והאות מגיע אחרי 100 מיקרו-שניות.",
+   "say": "You can't stretch a tape to a satellite, but you can measure time. A tower transmits at exactly noon, and the signal arrives a hundred microseconds later.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    1.806,
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 67.836,
+   "d": 7.174,
+   "cap": "במהירות האור, כ-300 אלף ק״מ בשנייה, זה 30 ק״מ.",
+   "say": "At the speed of light, about three hundred thousand kilometers a second, that is thirty kilometers.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.806,
+    5.946
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 75.01,
+   "d": 7.174,
+   "cap": "המרחק שווה למהירות האור כפול הזמן מהשידור ועד הקליטה. מסמנים אותו באות היוונית רו.",
+   "say": "Distance equals the speed of light times the travel time. Its symbol is rho, for range.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.564,
+    2.634,
+    5.532
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 82.184,
+   "d": 6.76,
+   "cap": "מיקרו-שנייה היא 300 מטר, ננו-שנייה 30 ס״מ, ואלפית שנייה 300 ק״מ.",
+   "say": "A microsecond is three hundred meters, a nanosecond thirty centimeters, a millisecond three hundred kilometers.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.564,
+    3.048,
+    4.704
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 88.944,
+   "d": 7.16,
+   "cap": "לכן מיקום בדיוק של מטרים דורש זמן בדיוק של כמה ננו-שניות.",
+   "say": "So a position good to a few meters needs time good to a few nanoseconds.",
+   "voice": [
+    0.15,
+    6.61
+   ],
+   "cues": [
+    3.048,
+    5.946
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 96.104,
+   "d": 7.588,
+   "cap": "לוויין GPS מעל הראש נמצא 20,200 ק״מ מכם: 67 אלפיות שנייה. באופק, 86.",
+   "say": "A GPS satellite overhead is twenty thousand two hundred kilometers away: sixty-seven milliseconds. At the horizon, eighty-six.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    6.36
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 103.692,
+   "d": 8.83,
+   "cap": "שימו לב מי מדבר. הלוויין משדר את השעה ואת מקומו, והמקלט רק מקשיב. המערכת חד-כיוונית.",
+   "say": "Notice who talks. The satellite broadcasts the time and its position, and the receiver only listens. The system is one-way.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    5.532,
+    8.016
+   ]
+  },
+  {
+   "id": "b8",
+   "t": 112.522,
+   "d": 8.416,
+   "cap": "לכן אין גבול למספר המשתמשים, והלוויין לא יודע מי משתמש בו ואיפה.",
+   "say": "So there's no limit to the number of users, and the satellite doesn't know who uses it, or where.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.392,
+    5.532
+   ]
+  },
+  {
+   "id": "b9",
+   "t": 120.938,
+   "d": 8.002,
+   "cap": "ספר הקורס אומר שהמכשיר משדר ללוויינים והם מחזירים אות. זה מכ״ם, מפרק 10, לא GNSS.",
+   "say": "The course book says the device transmits and the satellites answer. That's radar, from chapter ten, not GNSS.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    5.118
+   ]
+  },
+  {
+   "id": "b10",
+   "t": 128.94,
+   "d": 11.4,
+   "cap": "מכ״ם מחלק ב-2, כי הגל הולך וחוזר. כאן האות עובר פעם אחת. המחיר: שני שעונים, בלוויין ובמקלט, שצריכים להסכים.",
+   "say": "Radar divides by two: the wave goes there and back. Here it goes one way. The price: two clocks, satellite and receiver, that must agree.",
+   "voice": [
+    0.15,
+    10.85
+   ],
+   "cues": [
+    0.564,
+    5.532,
+    6.774
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 140.34,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 140.94,
+   "d": 4.69,
+   "cap": "בחלל, מרחק אחד משאיר כדור, לא מעגל.",
+   "say": "In space, one distance leaves a sphere, not a circle.",
+   "voice": [
+    0.15,
+    4.14
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 145.63,
+   "d": 8.83,
+   "cap": "שני כדורים נחתכים במעגל, ושלושה בשתי נקודות: המקלט, ועוד נקודה רחוק בחלל.",
+   "say": "Two spheres cut in a circle, and three in two points: the receiver, and another point far out in space.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.15,
+    3.048,
+    5.946
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 154.46,
+   "d": 10.072,
+   "cap": "על פני הקרקע כל כדור הוא טבעת. לוויין GPS רואה כ-38% מכדור הארץ, ולכן הטבעות ענקיות.",
+   "say": "On the ground, each sphere is a ring. A GPS satellite sees about thirty-eight percent of the Earth, so the rings are huge.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.048,
+    5.532,
+    9.258
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 164.532,
+   "d": 8.83,
+   "cap": "שתי טבעות נחתכות בשתי נקודות רחוקות זו מזו, ושלוש משאירות אחת. ההנחה שאנחנו על הקרקע היא בעצם מדידה נוספת.",
+   "say": "Two rings cross at two distant points; three leave one. Assuming we're on the ground is really one more measurement.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.15,
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 173.362,
+   "d": 7.574,
+   "cap": "מטוס, רחפן או לוויין נמוך לא יכולים להניח את זה. הם צריכים את הכדורים המלאים.",
+   "say": "An aircraft, a drone or a low satellite can't assume that. They need the full spheres.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    0.564,
+    5.946
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 180.936,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 181.536,
+   "d": 11.314,
+   "cap": "אבל איפה הלוויין? לווייני GPS נעים כמעט 4 ק״מ בשנייה. אם המקלט טועה במקום הלוויין, הוא טועה גם במקום שלו.",
+   "say": "But where is the satellite? GPS satellites move at almost four kilometers a second. A receiver wrong about the satellite's place is wrong about its own.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.564,
+    4.29,
+    6.774
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 192.85,
+   "d": 10.072,
+   "cap": "לכן כל לוויין משדר גם הודעת ניווט: אפמריס, תיאור מדויק של המסלול שלו, תיקון לשעון שלו, ומצב הלוויינים האחרים.",
+   "say": "So each satellite also broadcasts a navigation message: its ephemeris, an exact description of its orbit, a clock correction, and the others' status.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.048,
+    3.876,
+    7.188,
+    9.258
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 202.922,
+   "d": 11.314,
+   "cap": "ההודעה איטית, 50 סיביות בשנייה: לקרוא אותה מאפס לוקח כחצי דקה. טלפונים מורידים את אותו מידע מהרשת הסלולרית.",
+   "say": "The message is slow, fifty bits a second: reading it from scratch takes about half a minute. Phones download the same data over the cellular network.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.392,
+    5.946,
+    10.086
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 214.236,
+   "d": 7.588,
+   "cap": "לכל מערכת שלושה מקטעים. מקטע החלל: הלוויינים, ב-GPS יותר משלושים, בשישה מישורי מסלול.",
+   "say": "Each system has three segments. Space: the satellites, more than thirty in GPS, in six orbital planes.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    2.22,
+    5.946
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 221.824,
+   "d": 9.244,
+   "cap": "מקטע הבקרה: תחנות קרקע שעוקבות אחרי הלוויינים, מחשבות מסלולים ושעונים, ומעלות הודעות מעודכנות. ומקטע המשתמש: כל המקלטים, בלי הגבלה.",
+   "say": "Control: ground stations that track the satellites, compute orbits and clocks, and upload fresh messages. And users: every receiver, without limit.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.15,
+    5.118,
+    6.774
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 231.068,
+   "d": 10.572,
+   "cap": "מסלול GPS בגובה 20,200 ק״מ, וזמן המחזור 11 שעות ו-58 דקות: חצי יממה כוכבית.",
+   "say": "A GPS orbit is twenty thousand two hundred kilometers high, with a period of eleven hours and fifty-eight minutes: half a sidereal day.",
+   "voice": [
+    0.15,
+    10.022
+   ],
+   "cues": [
+    1.806,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 241.64,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 242.24,
+   "d": 9.658,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: כל מרחק משאיר מעגל, ובמרחב כדור. שלושה מרחקים משאירים נקודה אחת.",
+   "say": "Three things to take away. One: each distance leaves a circle, and in space a sphere. Three distances leave a single point.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    2.22,
+    6.36
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 251.898,
+   "d": 7.588,
+   "cap": "שניים: המרחק הוא מהירות האור כפול זמן ההגעה. מיקרו-שנייה היא 300 מטר.",
+   "say": "Two: distance is the speed of light times the travel time. A microsecond is three hundred meters.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    0.15,
+    5.118
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 259.486,
+   "d": 6.846,
+   "cap": "שלושה: GNSS חד-כיווני. הלוויינים משדרים, והמקלט רק מקשיב ומחשב.",
+   "say": "Three: GNSS is one-way. The satellites broadcast, and the receiver only listens and computes.",
+   "voice": [
+    0.15,
+    6.296
+   ],
+   "cues": [
+    0.15,
+    4.704
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 266.332,
+   "d": 9.244,
+   "cap": "אבל שעון הקוורץ הזול בטלפון יכול לטעות באלפית שנייה. זה 300 ק״מ.",
+   "say": "But the cheap quartz clock in a phone can be off by a thousandth of a second. That's three hundred kilometers.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.392,
+    7.602
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 275.576,
+   "d": 7.532,
+   "cap": "בנושא הבא: היסט השעון, ולמה המקלט צריך לוויין רביעי.",
+   "say": "Next topic: the clock bias, and why a receiver needs a fourth satellite.",
+   "voice": [
+    0.15,
+    6.982
+   ],
+   "cues": [
+    1.392,
+    4.704
+   ]
+  },
+  {
+   "id": "END",
+   "t": 283.108,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

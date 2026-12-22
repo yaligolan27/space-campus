@@ -31,12 +31,16 @@
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
-   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark.
+   The way into the site (<html data-entry>, the account page) has one look for everybody, the default one, by day, and no
+   button. Only somebody who is already signed in sees it in the light they chose inside. */
 (function () {
   var KEY = 'campus:theme', root = document.documentElement;
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var ENTRY = root.hasAttribute('data-entry');
+  function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  function read() { if (ENTRY && !known()) return 'light'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
@@ -63,7 +67,7 @@
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
-    if (document.getElementById('theme-toggle')) return;
+    if (ENTRY || document.getElementById('theme-toggle')) { apply(read()); return; }
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
@@ -494,6 +498,11 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .quiz .q,.exam .q,.modal-card .q{background:var(--bg2)}
 .recap h4{color:var(--accent)}.recall h4{color:var(--b)}.capstone h4{color:var(--star)}
 .recap ol,.recall ol{margin:0;padding-inline-start:22px}
+.recap .keys{margin:12px 0 0;font-size:.95em}
+.stop{margin:30px 0;padding:14px 0;border-block:1px dashed var(--hair);text-align:center;color:var(--muted);font-size:.95em}
+.stop p{margin:0}
+.worked{border:2px solid var(--hair);border-radius:var(--radius);padding:18px 20px;margin:28px 0}.worked h4{margin:0 0 8px;font-size:17px;color:var(--b)}.worked h5{margin:16px 0 6px;font-size:16px}.worked ol{margin:8px 0;padding-inline-start:22px}
+.ans>summary{cursor:pointer;padding:5px 0}.ans>summary:hover{color:var(--b)}.ans>p{margin:2px 0 10px;color:var(--b)}.ans-hint{margin:0 0 6px;font-size:15px;opacity:.8}
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
@@ -1127,13 +1136,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-glow:none;--m-stars:none;
 }
 
-/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+/* The logo: the name "קמפוס חלל", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
    everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
    around when the logo is pointed at or reached with the keyboard. */
 :root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
 :root[data-theme="light"]{--lg-a:#14162B}
 .logo{display:block;flex:none;overflow:visible}
-.logo-word{height:46px;aspect-ratio:3.416}
+.logo-word{height:42px;aspect-ratio:4.792}
 .logo-mark{width:36px;height:36px}
 .logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
 @media (prefers-reduced-motion:no-preference){
@@ -1141,6 +1150,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
+/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
+   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+.emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
+.emblems img{display:block;width:auto;height:32px;flex:none}
+:root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}
+@media (max-width:1100px){.topbar .emblems{display:none}}
 
 /* GENERATED by tools/maslul_recolor.py: do not edit. The literal golds of the current design, in the blue of the new
    one, for pages under <html data-ui="new">. engine/maslul.css comes after this file and decides where they differ. */
@@ -1518,8 +1533,36 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
   :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
-@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:34px}}
-@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:28px}}
+@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:30px}}
+@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:27px}}
+
+/* the sign-in screen of the account page: the hero of the landing page once more (campus/landing.css), so that the way in
+   is one place: the words on campus blue, the real Earth and the station beside them */
+:root[data-ui=new] .at-door .topbar .tb-group{display:none}
+:root[data-ui=new] .at-door .topbar .emblems{display:inline-flex}
+:root[data-ui=new] .at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
+:root[data-ui=new] .at-door .wrap.app{max-width:1132px}
+:root[data-ui=new] .door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
+:root[data-ui=new] .door .signin{position:relative;z-index:1;flex:0 1 530px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:46px 52px 48px;background:none;border:0;box-shadow:none;color:#FFFFFF}
+:root[data-ui=new] .door .signin h1{font-size:46px;letter-spacing:-.02em;text-wrap:balance;color:#FFFFFF}
+:root[data-ui=new] .door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
+:root[data-ui=new] .door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
+:root[data-ui=new] .door .signin .btn{min-height:54px;background:#FFFFFF;color:#1B43B8;box-shadow:0 4px 0 rgba(8,20,70,.35)}
+:root[data-ui=new] .door-v img{position:absolute;height:auto;max-width:none}
+:root[data-ui=new] .door-v .v-earth{width:600px;left:-110px;top:92px}
+:root[data-ui=new] .door-v .v-iss{width:262px;left:236px;top:22px}
+@media (max-width:860px){
+  :root[data-ui=new] .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
+  :root[data-ui=new] .door .signin{flex:none;padding:30px 24px 0}
+  :root[data-ui=new] .door .signin h1{font-size:36px}
+  :root[data-ui=new] .door .signin p{font-size:17px}
+  :root[data-ui=new] .door .signin .btn{align-self:stretch}
+  :root[data-ui=new] .door-v{position:relative;height:210px;margin-top:22px}
+  :root[data-ui=new] .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
+  :root[data-ui=new] .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
+  :root[data-ui=new] .at-door .topbar .emblems{gap:6px}
+  :root[data-ui=new] .at-door .topbar .emblems img{height:24px}
+}
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}
 .skip-link:focus{transform:none}
@@ -1530,7 +1573,7 @@ main:focus{outline:none}
 <a class="skip-link" href="#article" onclick="var m=document.getElementById('article');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <div id="progress"></div>
 <header class="topbar">
-  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b></a>
+  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b><span class="emblems"><img src="../../assets/img/space-directorate.png" alt="מנהלת החלל" width="224" height="210"><img src="../../assets/img/iaf.png" alt="חיל האוויר" width="218" height="223"><img src="../../assets/img/aman.png" alt="אגף המודיעין" width="224" height="224"></span></a>
   <h1 class="crumbs"><strong>פרק 8 · אופטיקה וחישה אלקטרו-אופטית</strong></h1>
   <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
        table of contents opens from the first tab, and the last tab leads back to the course map, open on this chapter. -->
@@ -1617,7 +1660,7 @@ main:focus{outline:none}
 
 <h3 id="t1-s3">הספקטרום האלקטרומגנטי</h3>
 <p>אור נראה הוא רק פס צר אחד מתוך משפחה רחבה. כל הגלים האלקטרומגנטיים נבדלים זה מזה רק באורך הגל, ואיתו בתדירות. לפני שנעבור על המשפחה, ניחוש.</p>
-<div class="check" data-q="q-t1-p1"></div>
+<div class="check guess" data-q="q-t1-p1"></div>
 <figure class="sim" data-sim="t1-spectrum" data-locked-by="q-t1-p1"><figcaption>הספקטרום האלקטרומגנטי, מגלי רדיו משמאל עד קרני גמא מימין. גרור את הסמן הצהוב. למעלה: שני הבזקים שיצאו יחד מהשמש.</figcaption></figure>
 <p>שני ההבזקים מגיעים יחד, בכל אורך גל. לכל המשפחה, מגלי רדיו ועד קרני גמא, יש מהירות אחת בריק, וזה מה שהופך אותה למשפחה. מה שמשתנה לאורך הסרגל הוא אורך הגל, ובעקבותיו התדירות וגם האנרגיה, שנגיע אליה בעוד רגע. כך נראה <span class="term" data-term="em-spectrum">הספקטרום האלקטרומגנטי</span> (Electromagnetic spectrum), מהגלים הארוכים לקצרים. מיקרומטר הוא מיליונית המטר, כלומר אלף ננומטר:</p>
 <table class="data">
@@ -1655,7 +1698,7 @@ main:focus{outline:none}
 </ul>
 <p>לשלוש האלה נוסיף רביעית, שנחזור אליה באטמוספרה: <b>פיזור</b> (Scattering), החזרה לכל הכיוונים על ידי חלקיקים קטנים, כמו מולקולות אוויר או טיפות של ענן. יחד הן נקראות <span class="term" data-term="interactions">האינטראקציות של אור עם חומר</span>.</p>
 <p>החלוקה בין האפשרויות תלויה בחומר, ותלויה גם באורך הגל. זה העיקר. ניחוש לפני ההדגמה:</p>
-<div class="check" data-q="q-t1-p2"></div>
+<div class="check guess" data-q="q-t1-p2"></div>
 <figure class="sim" data-sim="t1-matter" data-locked-by="q-t1-p2"><figcaption>כמה מהאור מוחזר (כחול), עובר (ירוק) ונבלע (כתום), לפי אורך הגל. בחר חומר וגרור את הקו הצהוב.</figcaption></figure>
 <p>הבט ב<a class="sim-set" data-sim="t1-matter" data-state='{"mat":"leaf","lam":0.55}'>עלה באור ירוק</a>: הוא מחזיר רק 12% ובולע את רוב השאר. העלה "ירוק" כי מבין הצבעים הוא מחזיר ירוק יותר מכחול ומאדום, ולא כי יש בו משהו ירוק. <a class="sim-set" data-sim="t1-matter" data-state='{"mat":"leaf","lam":0.85}'>עכשיו עבור לאינפרה-אדום הקרוב</a>: העלה מחזיר כמחצית מהאור. לו ראינו באינפרה-אדום, עצים היו בוהקים, בהירים בהרבה מאדמה ומכביש. בנושא 3 נשתמש בעובדה הזאת כדי לזהות צמחייה מהחלל.</p>
 <p>כך נולד צבע: עצם נראה בצבע של מה שהוא מחזיר מתוך האור שמאיר אותו. כשהאור לבן, כל הצבעים זמינים, והעצם בוחר מה להחזיר. <a class="sim-set" data-sim="t1-matter" data-state='{"mat":"glass","lam":10}'>וזכוכית באינפרה-אדום התרמי</a> מראה את אותו רעיון מהכיוון השני: שקופה לעין, ואטומה לגמרי לחום.</p>
@@ -1696,7 +1739,7 @@ main:focus{outline:none}
 <h3 id="t2-s2">החזרה ושבירה: חוק סנל</h3>
 <p>יש שתי דרכים לכופף קרן אור. הראשונה היא להחזיר אותה. במשטח חלק מתקיים <span class="term" data-term="reflection-law">חוק ההחזרה</span>: זווית ההחזרה שווה לזווית הפגיעה, ושתיהן נמדדות מהאנך למשטח. כשאתה מסתכל במראה מישורית, הקרניים המוחזרות נראות כאילו הן יוצאות מנקודה שמאחורי המראה. שם אתה רואה את עצמך, אבל אין שם כלום. לכן זו נקראת דמות מדומה.</p>
 <p>הדרך השנייה היא לשבור אותה. בתוך חומר האור איטי יותר מבריק: במים הוא נע כ-225,000 ק"מ בשנייה, ובזכוכית כ-200,000. היחס בין מהירות האור בריק למהירותו בחומר נקרא <span class="term" data-term="refractive-index">מקדם השבירה</span> (Refractive index), ומסמנים אותו n. לאוויר 1.0003, כמעט 1; למים 1.33; לזכוכית 1.5; ליהלום 2.42. כשקרן חוצה גבול בין שני חומרים בזווית, הצד שלה שנכנס ראשון לחומר האיטי מואט ראשון, והקרן כולה מסתובבת, כמו עגלה שגלגל אחד שלה עולה על חול. זו שבירה. לפני שנראה אותה, ניחוש.</p>
-<div class="check" data-q="q-t2-p1"></div>
+<div class="check guess" data-q="q-t2-p1"></div>
 <figure class="sim" data-sim="t2-snell" data-locked-by="q-t2-p1"><figcaption>קרן אור פוגעת בגבול בין שני חומרים. גרור את הקרן הצהובה, החלף חומר והפוך את הכיוון.</figcaption></figure>
 <p>ב<a class="sim-set" data-sim="t2-snell" data-state='{"a":30,"mat":"water","dir":"in"}'>מעבר מאוויר למים בזווית של 30°</a>, הקרן הנשברת יוצאת ב-22°: היא מתקרבת לאנך. <a class="sim-set" data-sim="t2-snell" data-state='{"a":30,"mat":"glass","dir":"in"}'>בזכוכית</a> היא מתקרבת עוד יותר, ל-19.5°. הכלל מנוסח ב<span class="term" data-term="f-snell">חוק סנל</span> (Snell's law):</p>
 <math class="formula" display="block"><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>·</mo><mi>sin</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>n</mi><mn>2</mn></msub><mo>·</mo><mi>sin</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow></math>
@@ -1801,7 +1844,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s4">ערוצים, צבע אמיתי וצבע כוזב</h3>
 <p>מסך יודע להציג רק שלושה צבעים: אדום, ירוק וכחול. מכל צירוף שלהם הוא בונה את כל השאר. כדי להראות תמונה רב-ערוצית בוחרים שלושה ערוצים, ומציגים כל אחד באחד מצבעי המסך. בתמונה <b>בצבע אמיתי</b> הערוץ האדום מוצג באדום, הירוק בירוק והכחול בכחול, והתמונה נראית כמו מה שהעין הייתה רואה. בתמונה <b>ב<span class="term" data-term="false-color">צבע כוזב</span></b> (False color) מציגים ערוץ שהעין לא רואה באחד מצבעי המסך. הצירוף הנפוץ ביותר: האינפרה-אדום הקרוב באדום, הערוץ האדום בירוק והערוץ הירוק בכחול. כל ערוץ זז צבע אחד למטה, ובמקום הפנוי נכנס האינפרה-אדום. לפני שנראה תמונה כזו, ניחוש.</p>
-<div class="check" data-q="q-t3-p1"></div>
+<div class="check guess" data-q="q-t3-p1"></div>
 <figure class="sim" data-sim="t3-falsecolor" data-locked-by="q-t3-p1"><figcaption>נוף סינתטי של שדות, עיירה ונהר, מצולם בארבעה ערוצים ומוצג בשלוש דרכים. גרור את הכוונת על התמונה.</figcaption></figure>
 <p>ב<a class="sim-set" data-sim="t3-falsecolor" data-state='{"mode":"true"}'>צבע אמיתי</a> השדות ירוקים או ירוקים-חומים, וההבדל בין שדה חי לשדה שהתייבש עדין. עבור ל<a class="sim-set" data-sim="t3-falsecolor" data-state='{"mode":"false"}'>צבע כוזב</a>. כל שדה בריא נדלק באדום בוהק, כי בערוץ שמוצג באדום הוא מחזיר כמעט חצי מהאור. שדה יבש או חולה מחזיר פחות אינפרה-אדום, ונראה אדום-חום עמום. הנהר כמעט שחור: מים בולעים את האינפרה-אדום, ומחזירים מעט גם באדום ובירוק. ובעיירה בולטות הגינות בין הגגות האפורים.</p>
 <div class="pause">אתה מסתכל על תמונה בצבע כוזב של עיר. רוב התמונה אפורה, ובאמצע יש מלבן אדום בוהק. מה יש שם?</div>
@@ -1861,7 +1904,7 @@ main:focus{outline:none}
 <p>בנושא 2 ראינו שבלשכה אפלה נקב זעיר מטשטש שוב את התמונה. זו <span class="term" data-term="diffraction">עקיפה</span> (Diffraction): אור שעובר דרך פתח מתפשט מעט לצדדים, כי הוא גל. וכל עדשה או מראה הן פתח. לכן גם מראה מושלמת, בלי שום סטייה, לא מרכזת אור מנקודה אחת לנקודה. היא יוצרת כתם: דיסקה בהירה ומסביבה טבעות חלשות. הזווית מהמרכז עד הטבעת הכהה הראשונה היא <span class="term" data-term="f-diffraction">גבול הדיפרקציה</span>:</p>
 <math class="formula" display="block"><mrow><mi>θ</mi><mo>≈</mo><mn>1.22</mn><mo>·</mo><mfrac><mi>λ</mi><mi>D</mi></mfrac></mrow></math>
 <p>λ הוא אורך הגל ו-D קוטר המראה. שתי נקודות נפרדות זו מזו כשמרכז הכתם של האחת נופל לפחות על הטבעת הכהה של השנייה. זה קריטריון ריילי, ולכן θ היא גם הזווית הקטנה ביותר שהמראה מפרידה. לפני שנראה את זה, ניחוש.</p>
-<div class="check" data-q="q-t4-p1"></div>
+<div class="check guess" data-q="q-t4-p1"></div>
 <figure class="sim" data-sim="t4-airy" data-locked-by="q-t4-p1"><figcaption>שתי נקודות אור על הקרקע, כפי שמראה עגולה מושלמת רואה אותן מגובה 500 ק"מ. גרור את שולי המראה.</figcaption></figure>
 <p>ב<a class="sim-set" data-sim="t4-airy" data-state='{"D":0.5,"s":0.5,"lam":"g"}'>מראה של 50 ס"מ</a> שתי נקודות במרחק 50 ס"מ מתמזגות לכתם אחד. <a class="sim-set" data-sim="t4-airy" data-state='{"D":1.1,"s":0.5,"lam":"g"}'>הגדל אותה ל-1.1 מ'</a>, והכתם מתכווץ פי 2.2: שתי הנקודות נפרדות. מראה גדולה לא רק אוספת יותר אור. היא גם מחדדת. <a class="sim-set" data-sim="t4-airy" data-state='{"D":1.1,"s":0.3,"lam":"g"}'>ב-30 ס"מ</a> הן בדיוק על הגבול. מכאן התשובה לחצי הראשון של השאלה המנחה: כדי להפריד פרטים של 30 ס"מ מגובה 500 ק"מ באור נראה, צריך מראה בקוטר של כמטר.</p>
 <table class="data">
@@ -1966,7 +2009,7 @@ main:focus{outline:none}
 <h3 id="t5-s4">רעש, ולמה אי אפשר פשוט להקטין את הפיקסל</h3>
 <p>פוטונים לא מגיעים בקצב קבוע. הם מגיעים באקראי, כמו טיפות גשם על אריח. פיקסל שמקבל בממוצע 100 פוטונים יקבל פעם 90 ופעם 110. הפיזור הזה, הרעש, הוא בערך השורש של המספר: עבור 100 הוא 10. לכן <span class="term" data-term="snr">יחס האות לרעש</span> הוא 100 חלקי 10, כלומר 10. ב-10,000 אלקטרונים הרעש הוא 100, והיחס 100. ככל שהבאר מלאה יותר, הרעש היחסי קטן.</p>
 <p>הפיקסל של 30 ס"מ שלנו, על קרקע רגילה ובשמש של צהריים, אוסף בזמן שורה אחד רק כ-470 אלקטרונים. יחס האות לרעש כ-22. עכשיו נקטין את הפיקסל. ניחוש קודם.</p>
-<div class="check" data-q="q-t5-p1"></div>
+<div class="check guess" data-q="q-t5-p1"></div>
 <figure class="sim" data-sim="t5-snr" data-locked-by="q-t5-p1"><figcaption>אותו רחוב, מגובה 500 ק"מ דרך מראה של 1.1 מ'. האור בכל פיקסל מחושב, והרעש מוגרל לפי המספר. גרור על התמונה כדי לשנות את גודל הפיקסל.</figcaption></figure>
 <p>ב<a class="sim-set" data-sim="t5-snr" data-state='{"g":0.15,"tdi":1}'>פיקסל של 15 ס"מ</a> נשארים כ-60 אלקטרונים, ויחס האות לרעש כ-8. המכונית הכהה כמעט נבלעת בכביש. הסיבה: פיקסל קטן פי 2 בצלע רואה שטח קטן פי 4, וזמן השורה שלו קצר פי 2. ביחד, פי 8 פחות אור. זו הסיבה שאי אפשר פשוט להקטין את הפיקסל, גם אם מוסיפים מראה גדולה מספיק כדי שהעקיפה תאפשר זאת.</p>
 <p>הפתרון הוא <span class="term" data-term="tdi">TDI</span>, אינטגרציה בהשהיה. במקום שורה אחת של גלאים שמים כמה שורות זו אחרי זו לאורך המסלול. הדמות של נקודה על הקרקע עוברת על פני כל השורות, והמטען עובר משורה לשורה באותו קצב, כך שהוא מצטבר. עם <a class="sim-set" data-sim="t5-snr" data-state='{"g":0.3,"tdi":16}'>16 שורות</a> כל נקודה נאספת 16 פעמים: פי 16 אור, ויחס אות לרעש טוב פי 4, כ-86. ו<a class="sim-set" data-sim="t5-snr" data-state='{"g":0.15,"tdi":64}'>פיקסל של 15 ס"מ עם 64 שורות</a> אוסף בערך כמו פיקסל של 60 ס"מ בלי TDI.</p>

@@ -145,7 +145,7 @@ async function topicQuiz(page, how) {
 if (forms.length) {
   const v = await open(lesson), p = v.page;
   await p.waitForSelector('#bqBody .bq-q', { timeout: 10000 });
-  const cks = p.locator('.ck[data-ckq]'), nck = await cks.count();
+  const cks = p.locator('.ck[data-ckq]:not(.guess)'), nck = await cks.count(), gss = p.locator('.ck.guess');
   check('the topic has checks inside its reading', nck >= 1, String(nck));
   if (nck >= 1) {
     await cks.nth(0).scrollIntoViewIfNeeded();
@@ -166,6 +166,14 @@ if (forms.length) {
     await cks.nth(2).scrollIntoViewIfNeeded();
     await answerIn(cks.nth(2), allQ, 'reveal'); await tick(p, 60);
     check('"show me" stays neutral', J(await log(p)) === J(['reveal']), J(await log(p)));
+  }
+  /* a guess before a simulation is no test: pressing an answer ticks like any choice, right or wrong, with no stars */
+  check('the topic has a guess before a simulation', await gss.count() >= 1);
+  if (await gss.count()) {
+    await clear(p);
+    await gss.first().scrollIntoViewIfNeeded();
+    await gss.first().locator('.opt').first().click(); await tick(p, 60);
+    check('a guess only ticks: no chime, no low sound, no stars', J(await log(p)) === J(['pick']) && await stars(p) === 0 && await gss.first().locator('.gfb').count() === 1, J(await log(p)));
   }
   await clear(p);
   await topicQuiz(p, 'wrong');

@@ -31,12 +31,16 @@
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
-   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark.
+   The way into the site (<html data-entry>, the account page) has one look for everybody, the default one, by day, and no
+   button. Only somebody who is already signed in sees it in the light they chose inside. */
 (function () {
   var KEY = 'campus:theme', root = document.documentElement;
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var ENTRY = root.hasAttribute('data-entry');
+  function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  function read() { if (ENTRY && !known()) return 'light'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
@@ -63,7 +67,7 @@
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
-    if (document.getElementById('theme-toggle')) return;
+    if (ENTRY || document.getElementById('theme-toggle')) { apply(read()); return; }
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
@@ -494,6 +498,11 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .quiz .q,.exam .q,.modal-card .q{background:var(--bg2)}
 .recap h4{color:var(--accent)}.recall h4{color:var(--b)}.capstone h4{color:var(--star)}
 .recap ol,.recall ol{margin:0;padding-inline-start:22px}
+.recap .keys{margin:12px 0 0;font-size:.95em}
+.stop{margin:30px 0;padding:14px 0;border-block:1px dashed var(--hair);text-align:center;color:var(--muted);font-size:.95em}
+.stop p{margin:0}
+.worked{border:2px solid var(--hair);border-radius:var(--radius);padding:18px 20px;margin:28px 0}.worked h4{margin:0 0 8px;font-size:17px;color:var(--b)}.worked h5{margin:16px 0 6px;font-size:16px}.worked ol{margin:8px 0;padding-inline-start:22px}
+.ans>summary{cursor:pointer;padding:5px 0}.ans>summary:hover{color:var(--b)}.ans>p{margin:2px 0 10px;color:var(--b)}.ans-hint{margin:0 0 6px;font-size:15px;opacity:.8}
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
@@ -1127,13 +1136,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-glow:none;--m-stars:none;
 }
 
-/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+/* The logo: the name "קמפוס חלל", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
    everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
    around when the logo is pointed at or reached with the keyboard. */
 :root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
 :root[data-theme="light"]{--lg-a:#14162B}
 .logo{display:block;flex:none;overflow:visible}
-.logo-word{height:46px;aspect-ratio:3.416}
+.logo-word{height:42px;aspect-ratio:4.792}
 .logo-mark{width:36px;height:36px}
 .logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
 @media (prefers-reduced-motion:no-preference){
@@ -1141,6 +1150,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
+/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
+   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+.emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
+.emblems img{display:block;width:auto;height:32px;flex:none}
+:root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}
+@media (max-width:1100px){.topbar .emblems{display:none}}
 
 /* GENERATED by tools/maslul_recolor.py: do not edit. The literal golds of the current design, in the blue of the new
    one, for pages under <html data-ui="new">. engine/maslul.css comes after this file and decides where they differ. */
@@ -1518,8 +1533,36 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
   :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
-@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:34px}}
-@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:28px}}
+@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:30px}}
+@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:27px}}
+
+/* the sign-in screen of the account page: the hero of the landing page once more (campus/landing.css), so that the way in
+   is one place: the words on campus blue, the real Earth and the station beside them */
+:root[data-ui=new] .at-door .topbar .tb-group{display:none}
+:root[data-ui=new] .at-door .topbar .emblems{display:inline-flex}
+:root[data-ui=new] .at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
+:root[data-ui=new] .at-door .wrap.app{max-width:1132px}
+:root[data-ui=new] .door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
+:root[data-ui=new] .door .signin{position:relative;z-index:1;flex:0 1 530px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:46px 52px 48px;background:none;border:0;box-shadow:none;color:#FFFFFF}
+:root[data-ui=new] .door .signin h1{font-size:46px;letter-spacing:-.02em;text-wrap:balance;color:#FFFFFF}
+:root[data-ui=new] .door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
+:root[data-ui=new] .door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
+:root[data-ui=new] .door .signin .btn{min-height:54px;background:#FFFFFF;color:#1B43B8;box-shadow:0 4px 0 rgba(8,20,70,.35)}
+:root[data-ui=new] .door-v img{position:absolute;height:auto;max-width:none}
+:root[data-ui=new] .door-v .v-earth{width:600px;left:-110px;top:92px}
+:root[data-ui=new] .door-v .v-iss{width:262px;left:236px;top:22px}
+@media (max-width:860px){
+  :root[data-ui=new] .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
+  :root[data-ui=new] .door .signin{flex:none;padding:30px 24px 0}
+  :root[data-ui=new] .door .signin h1{font-size:36px}
+  :root[data-ui=new] .door .signin p{font-size:17px}
+  :root[data-ui=new] .door .signin .btn{align-self:stretch}
+  :root[data-ui=new] .door-v{position:relative;height:210px;margin-top:22px}
+  :root[data-ui=new] .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
+  :root[data-ui=new] .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
+  :root[data-ui=new] .at-door .topbar .emblems{gap:6px}
+  :root[data-ui=new] .at-door .topbar .emblems img{height:24px}
+}
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}
 .skip-link:focus{transform:none}
@@ -1530,7 +1573,7 @@ main:focus{outline:none}
 <a class="skip-link" href="#article" onclick="var m=document.getElementById('article');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <div id="progress"></div>
 <header class="topbar">
-  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b></a>
+  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b><span class="emblems"><img src="../../assets/img/space-directorate.png" alt="מנהלת החלל" width="224" height="210"><img src="../../assets/img/iaf.png" alt="חיל האוויר" width="218" height="223"><img src="../../assets/img/aman.png" alt="אגף המודיעין" width="224" height="224"></span></a>
   <h1 class="crumbs"><strong>פרק 1 · מכניקה מסלולית: כוחות, כבידה ותנועה במסלול</strong></h1>
   <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
        table of contents opens from the first tab, and the last tab leads back to the course map, open on this chapter. -->
@@ -1604,7 +1647,7 @@ main:focus{outline:none}
 
 <h3 id="t1-s2">חיבור וחיסור וקטורים</h3>
 <p>סקלרים מחברים כמו שלמדנו בכיתה א׳: שתי דקות ועוד שלוש דקות הן חמש דקות. עם וקטורים זה פחות פשוט, והנה מקרה שבו זה משנה.</p>
-<div class="check" data-q="q-t1-p1"></div>
+<div class="check guess" data-q="q-t1-p1"></div>
 <p>בהדגמה, <span class="c-a">החץ הכחול a</span> הוא מהירות המטוס ביחס לאוויר, ו<span class="c-b">החץ הכתום b</span> הוא מהירות הרוח. <span class="c-c">החץ הירוק</span> הוא הסכום שלהם, כלומר מהירות המטוס ביחס לקרקע. גרור את ראשי החצים וראה מה קורה לירוק.</p>
 <figure class="sim" data-sim="t1-vec-add" data-locked-by="q-t1-p1"><figcaption>חיבור וקטורים: מעתיקים את הזנב של b אל הראש של a, ומותחים חץ חדש מההתחלה אל הסוף.</figcaption></figure>
 <p>שים לב ל<span class="c-b">חץ הכתום המקווקו</span>. זה אותו b בדיוק, שהוזז כך שהזנב שלו יושב על הראש של a. מותר להזיז וקטור ממקום למקום, כל עוד לא מסובבים אותו ולא מותחים אותו: הגודל והכיוון נשארים, ולכן זה אותו וקטור. זו כל השיטה של <span class="term" data-term="vec-add">חיבור וקטורים</span>: זנב אל ראש, ואז חץ אחד מהזנב הראשון אל הראש האחרון.</p>
@@ -1648,7 +1691,7 @@ main:focus{outline:none}
 <div class="callout book">בספר הקורס התאוצה מוגדרת כ"קצב שינוי המיקום", אבל הנוסחה שמופיעה שם לצד ההגדרה היא שינוי המהירות חלקי הזמן. ההגדרה המדויקת היא קצב שינוי המהירות: קצב שינוי המיקום הוא המהירות עצמה.</div>
 <p>מכונית משפחתית שמגיעה מעמידה ל-100 קמ"ש בעשר שניות מוסיפה למהירות שלה כ-2.8 מטר בשנייה בכל שנייה. כותבים זאת 2.8 מ'/ש². כשהתאוצה קבועה, המהירות גדלה בקצב אחיד: <math><mrow><mover><mi>v</mi><mo>→</mo></mover><mo>=</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mn>0</mn></msub><mo>+</mo><mover><mi>a</mi><mo>→</mo></mover><mi>t</mi></mrow></math>. גם בלימה היא תאוצה, בכיוון הפוך לכיוון התנועה.</p>
 <p>עד כאן אין הפתעות. אבל המהירות היא וקטור, ולווקטור אפשר לשנות גם את הכיוון. האם שינוי של כיוון בלבד נחשב תאוצה?</p>
-<div class="check" data-q="q-t1-p2"></div>
+<div class="check guess" data-q="q-t1-p2"></div>
 <p>בהדגמה מסומנות מהירויות התחנה בשני רגעים, <span class="c-b">v₁ ו-v₂</span>. בעיגול שבפינה הן מצוירות מאותה נקודה, זנב אל זנב, ו<span class="c-d">החץ הוורוד Δv</span> הוא ההפרש שביניהן. הקטן את חלון הזמן ושים לב לכיוון של <span class="c-d">a</span>.</p>
 <figure class="sim" data-sim="t1-accel" data-locked-by="q-t1-p2"><figcaption>גודל המהירות קבוע, אבל הכיוון שלה מסתובב. ההפרש בין שתי המהירויות, ולכן גם התאוצה, פונה אל מרכז כדור הארץ.</figcaption></figure>
 <p>שני <span class="c-b">החצים הכתומים</span> באותו אורך, ובכל זאת הם לא אותו וקטור, כי הכיוון שונה. ההפרש ביניהם, <span class="c-d">Δv</span>, אינו אפס. חלק אותו בזמן שעבר ותקבל תאוצה. כשחלון הזמן קטן <a class="sim-set" data-sim="t1-accel" data-state='{"dt":1}'>לדקה אחת</a>, התאוצה מתייצבת על 8.64 מ'/ש², והיא פונה תמיד לאותו מקום: אל מרכז כדור הארץ.</p>
@@ -1693,7 +1736,7 @@ main:focus{outline:none}
 
 <h3 id="t2-s2">החוק הראשון של ניוטון: התמדה</h3>
 <p>ומה עושה גוף שהכוח השקול עליו אפס? הניסיון היומיומי עונה מיד: הוא נעצר. כדור שמגלגלים על הרצפה נעצר, ומכונית שמורידים בה את הרגל מהגז מאטה. כך חשבו כמעט אלפיים שנה, מאז אריסטו: כדי שגוף ימשיך לנוע, צריך לדחוף אותו כל הזמן.</p>
-<div class="check" data-q="q-t2-p1"></div>
+<div class="check guess" data-q="q-t2-p1"></div>
 <p>בהדגמה דיסקית מקבלת דחיפה אחת, תמיד באותה עוצמה, ומחליקה על משטח. הקטן את <span class="c-e">החיכוך</span> בהדרגה עד אפס, ועקוב אחרי <span class="c-b">קו המהירות</span> בגרף.</p>
 <figure class="sim" data-sim="t2-inertia" data-locked-by="q-t2-p1"><figcaption>אותה דחיפה, פחות ופחות חיכוך. ככל שהכוח המעכב קטן, המהירות נשמרת זמן רב יותר.</figcaption></figure>
 <p>שים לב למגמה. ככל שהמשטח חלק יותר, הדיסקית מגיעה רחוק יותר, והקו בגרף יורד לאט יותר. כש<a class="sim-set" data-sim="t2-inertia" data-state='{"mu":0}'>החיכוך מתאפס</a> הקו נעשה אופקי: המהירות לא משתנה, והדיסקית לא נעצרת. זה היה הטיעון של גלילאו גליליי. מה שעוצר את הכדור על הרצפה אינו "טבעה של התנועה" אלא כוח, החיכוך. בלי כוח אין סיבה שהמהירות תשתנה.</p>
@@ -1719,7 +1762,7 @@ main:focus{outline:none}
 
 <h3 id="t2-s4">החוק השלישי של ניוטון: פעולה ותגובה</h3>
 <p>אסטרונאוט יצא לעבוד מחוץ לתחנה, והכבל שמחבר אותו אליה השתחרר. הוא מרחף בלי תנועה, שלושה מטרים מהתחנה, ובידו תיק כלים. אין לו במה לאחוז ואין לו במה לדחוף.</p>
-<div class="check" data-q="q-t2-p2"></div>
+<div class="check guess" data-q="q-t2-p2"></div>
 <p>בהדגמה <span class="c-you">האסטרונאוט</span> דוחף את <span class="c-b">התיק</span>. שים לב ל<span class="c-e">חצים הסגולים</span> בזמן הדחיפה, ולמה שקורה לכל אחד מהשניים אחריה. שנה את מסת התיק ונסה שוב.</p>
 <figure class="sim" data-sim="t2-recoil" data-locked-by="q-t2-p2"><figcaption>שני הכוחות שווים בגודלם והפוכים בכיוונם, וכל אחד פועל על גוף אחר.</figcaption></figure>
 <p>בזמן שהאסטרונאוט דוחף את התיק ימינה, התיק דוחף אותו שמאלה, באותה עוצמה בדיוק. זה <span class="term" data-term="newton-3">החוק השלישי של ניוטון</span>: כשגוף אחד מפעיל כוח על גוף שני, הגוף השני מפעיל על הראשון כוח שווה בגודלו והפוך בכיוונו.</p>
@@ -1777,7 +1820,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s1">תאוצת הכובד</h3>
 <p>ב-2 באוגוסט 1971, בסוף ההליכה האחרונה של משימת אפולו 15 על הירח, נעמד האסטרונאוט דיוויד סקוט מול המצלמה. ביד אחת החזיק פטיש גיאולוגי של 1.32 ק"ג, ובשנייה נוצה של בז. הוא הרים את שניהם לגובה של כמטר וחצי, ושחרר אותם באותו רגע.</p>
-<div class="check" data-q="q-t3-p1"></div>
+<div class="check guess" data-q="q-t3-p1"></div>
 <p>בהדגמה אותו ניסוי על כדור הארץ, מגובה של 5 מטרים. הפעל אותו פעם עם אוויר ופעם בלעדיו, ועקוב אחרי <span class="c-d">חצי התאוצה</span> של <span class="c-a">הפטיש</span> ושל <span class="c-you">הנוצה</span>.</p>
 <figure class="sim" data-sim="t3-drop" data-locked-by="q-t3-p1"><figcaption>עם אוויר הנוצה מפגרת. בלי אוויר הפטיש והנוצה נופלים יחד, באותה תאוצה.</figcaption></figure>
 <p>על הירח אין אוויר, והפטיש והנוצה של סקוט פגעו בקרקע באותו רגע. כך טען גלילאו גליליי יותר משלוש מאות שנה קודם: <a class="sim-set" data-sim="t3-drop" data-state='{"vac":true}'>בלי אוויר</a> כל הגופים נופלים באותה תאוצה, כבדים וקלים. על הקרקע הנוצה מפגרת רק בגלל התנגדות האוויר.</p>
@@ -1803,7 +1846,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s3">הכבידה בגובה לוויין</h3>
 <p>נשארה השאלה שפתחה את הנושא: כמה מהכבידה מגיע לגובה של תחנת החלל? האסטרונאוטים שם מרחפים, ורבים מסיקים מכך שבחלל אין כבידה.</p>
-<div class="check" data-q="q-t3-p2"></div>
+<div class="check guess" data-q="q-t3-p2"></div>
 <p>בהדגמה הכול מצויר בקנה מידה אמיתי. הזז את <span class="c-you">הלוויין</span> מהקרקע ועד לגובה של לווייני התקשורת הרחוקים, ועקוב אחרי <span class="c-d">העקומה</span>.</p>
 <figure class="sim" data-sim="t3-g-altitude" data-locked-by="q-t3-p2"><figcaption>תאוצת הכובד קטנה עם ריבוע המרחק ממרכז כדור הארץ. בגובה של תחנת החלל היא כמעט כמו על הקרקע.</figcaption></figure>
 <p>בגובה 420 ק"מ תאוצת הכובד היא 8.64 מ'/ש², 88% מהערך על הקרקע. זה בדיוק המספר שמדדנו בנושא הראשון, כשחישבנו את התאוצה של התחנה מתוך התנועה שלה. החשוד אותר: התאוצה של תחנת החלל היא תאוצת הכובד בגובה שלה.</p>
@@ -1872,7 +1915,7 @@ main:focus{outline:none}
 
 <h3 id="t4-s1">תנועה מעגלית קצובה</h3>
 <p>אבן קשורה בחוט ומסתובבת על משטח קרח חלק. גודל המהירות שלה קבוע, והמרחק שלה מהמרכז קבוע. לתנועה כזאת קוראים <span class="term" data-term="ucm">תנועה מעגלית קצובה</span> (Uniform circular motion).</p>
-<div class="check" data-q="q-t4-p1"></div>
+<div class="check guess" data-q="q-t4-p1"></div>
 <p>ההדגמה מראה את האבן במבט מלמעלה. שנה את <span class="c-b">המהירות</span> ואת אורך החוט, ואז חתוך את החוט.</p>
 <figure class="sim" data-sim="t4-string" data-locked-by="q-t4-p1"><figcaption>המהירות משיקה למעגל, והתאוצה פונה אל המרכז. כשהחוט נחתך האבן ממשיכה בקו ישר.</figcaption></figure>
 <p>האבן לא נזרקת החוצה מהמרכז, וגם לא ממשיכה להסתובב. היא ממשיכה בקו ישר, בכיוון שבו נעה ברגע החיתוך: לאורך המשיק למעגל. זה החוק הראשון של ניוטון. ברגע שהחוט נחתך אין כוח, ובלי כוח המהירות לא משתנה, לא בגודל ולא בכיוון.</p>
@@ -1910,7 +1953,7 @@ main:focus{outline:none}
 
 <h3 id="t4-s4">זמן המחזור</h3>
 <p>הנוסחה מנבאת משהו שקל לבדוק. מה קורה למהירות כשהמסלול גבוה יותר?</p>
-<div class="check" data-q="q-t4-p2"></div>
+<div class="check guess" data-q="q-t4-p2"></div>
 <p>בהדגמה <span class="c-a">תחנת החלל</span> ולצידה <span class="c-you">לוויין שני</span>. שנה את הגובה שלו, והשווה בין המהירויות ובין מספר ההקפות.</p>
 <figure class="sim" data-sim="t4-two-sats" data-locked-by="q-t4-p2"><figcaption>ככל שהמסלול גבוה יותר, הלוויין נע לאט יותר וההקפה שלו ארוכה יותר.</figcaption></figure>
 <p>הנמוך מהיר יותר. בנוסחה r נמצא במכנה, ולכן רדיוס גדול יותר נותן מהירות קטנה יותר. ההסבר הפיזיקלי פשוט: רחוק מכדור הארץ הכבידה חלשה, והיא מסוגלת לעקם למעגל רק דרך של לוויין איטי. לוויין שינוע שם מהר מדי פשוט יתרחק. <a class="sim-set" data-sim="t4-two-sats" data-state='{"h":20200}'>בגובה 20,200 ק"מ</a> המהירות היא 3.87 ק"מ בשנייה, כמחצית מזו של תחנת החלל.</p>

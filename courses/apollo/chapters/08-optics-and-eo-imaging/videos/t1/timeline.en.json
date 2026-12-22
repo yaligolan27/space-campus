@@ -1,0 +1,564 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 229.696,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.507,
+   "cap": "סיכום הנושא הראשון: מה בעצם מגיע מהמכונית אל הלוויין?",
+   "say": "Topic one in brief: what actually travels from the car to the satellite?",
+   "voice": [
+    0.12,
+    3.895
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.507,
+   "d": 6.24,
+   "cap": "שום חומר לא עובר מהמכונית אל הלוויין. עובר אור. וכדי להבין אור, מתחילים מחבל.",
+   "say": "No matter passes from the car to the satellite. Light does. To understand light, start with a rope.",
+   "voice": [
+    0.05,
+    5.926
+   ],
+   "cues": [
+    0.288,
+    2.751,
+    5.563
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 11.747,
+   "d": 5.596,
+   "cap": "מנענעים את הקצה, ולאורך החבל רצות פסגות. אבל כל נקודה בו רק עולה ויורדת במקומה.",
+   "say": "Shake one end, and crests run along the rope. But each point only moves up and down in place.",
+   "voice": [
+    0.048,
+    5.286
+   ],
+   "cues": [
+    1.21,
+    3.186
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 17.342,
+   "d": 4.866,
+   "cap": "זה גל: הפרעה שמתקדמת ומעבירה אנרגיה, בלי להעביר חומר.",
+   "say": "That is a wave: a disturbance that travels and carries energy, but no matter.",
+   "voice": [
+    0.053,
+    4.553
+   ],
+   "cues": [
+    0.44,
+    3.091
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 22.209,
+   "d": 8.551,
+   "cap": "משרעת היא גובה הפסגה. אורך גל, למדא, הוא המרחק בין שתי פסגות. תדירות היא מספר הפסגות שעוברות בשנייה.",
+   "say": "Amplitude is the height of a crest. Wavelength, lambda, is the distance between crests. Frequency is how many crests pass each second.",
+   "voice": [
+    0.049,
+    8.236
+   ],
+   "cues": [
+    0.049,
+    2.111,
+    5.711
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 30.76,
+   "d": 2.535,
+   "cap": "ומופע הוא השלב במחזור שבו נמצאת נקודה.",
+   "say": "And phase is where in its cycle a point is.",
+   "voice": [
+    0.048,
+    2.222
+   ],
+   "cues": [
+    0.26
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 33.294,
+   "d": 5.71,
+   "cap": "בזמן מחזור אחד הגל מתקדם אורך גל אחד. לכן המהירות שלו היא אורך הגל כפול התדירות.",
+   "say": "In one period the wave advances one wavelength. So its speed is wavelength times frequency.",
+   "voice": [
+    0.051,
+    5.401
+   ],
+   "cues": [
+    0.488,
+    3.451
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 39.005,
+   "d": 8.025,
+   "cap": "מקצרים את אורך הגל לחצי, והתדירות מוכפלת. מגדילים את המשרעת, והתדירות לא זזה: גל חזק יותר אינו גל מהיר יותר.",
+   "say": "Halve the wavelength, and the frequency doubles. Raise the amplitude, and nothing moves: a stronger wave is not a faster wave.",
+   "voice": [
+    0.052,
+    7.315
+   ],
+   "cues": [
+    0.052,
+    3.127,
+    5.165
+   ]
+  },
+  {
+   "id": "a8",
+   "t": 47.03,
+   "d": 8.515,
+   "cap": "בחבל ההפרעה ניצבת לכיוון ההתקדמות: זה גל רוחבי. בקול היא לאורך הכיוון: גל אורכי.",
+   "say": "On a rope the disturbance is across the direction of travel: a transverse wave. In sound it is along it: a longitudinal wave.",
+   "voice": [
+    0.052,
+    7.665
+   ],
+   "cues": [
+    3.39,
+    6.502
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 55.545,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 56.145,
+   "d": 7.982,
+   "cap": "גל בחבל צריך חבל, וקול צריך אוויר. אבל אור השמש חוצה 150 מיליון ק״מ של ריק. מה מתנודד בו?",
+   "say": "A rope wave needs a rope, and sound needs air. But sunlight crosses a hundred fifty million kilometers of vacuum. What is waving?",
+   "voice": [
+    0.12,
+    7.67
+   ],
+   "cues": [
+    0.27,
+    2.482,
+    6.17
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 64.127,
+   "d": 7.685,
+   "cap": "שדה חשמלי ושדה מגנטי, שמזינים זה את זה ומתקדמים יחד. זה גל אלקטרומגנטי, וגם הוא גל רוחבי.",
+   "say": "An electric field and a magnetic field, feeding each other as they go. That is an electromagnetic wave, and it is transverse too.",
+   "voice": [
+    0.05,
+    7.376
+   ],
+   "cues": [
+    0.251,
+    1.288,
+    4.626
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 71.812,
+   "d": 8.063,
+   "cap": "בריק הוא נע כ-300,000 ק״מ בשנייה. מהמכונית אל הלוויין: 1.7 אלפיות שנייה.",
+   "say": "In vacuum it covers about three hundred thousand kilometers a second. From the car to the satellite: one point seven thousandths of a second.",
+   "voice": [
+    0.053,
+    7.74
+   ],
+   "cues": [
+    1.503,
+    4.391
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 79.875,
+   "d": 4.952,
+   "cap": "והקשר מהחבל נכון גם כאן: מהירות האור שווה לאורך הגל כפול התדירות.",
+   "say": "The rope's rule holds here too: the speed of light equals wavelength times frequency.",
+   "voice": [
+    0.04,
+    4.615
+   ],
+   "cues": [
+    1.94,
+    3.115,
+    3.99
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 84.827,
+   "d": 10.7,
+   "cap": "דוגמה: תחנת רדיו משדרת 100 מיליון תנודות בשנייה. 300 מיליון מטר בשנייה חלקי 100 מיליון: אורך הגל 3 מטר.",
+   "say": "For example, a radio station sends a hundred million oscillations a second. Three hundred million meters a second, divided by a hundred million: a three-meter wave.",
+   "voice": [
+    0.026,
+    9.85
+   ],
+   "cues": [
+    2.263,
+    6.913,
+    8.9
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 95.527,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 96.127,
+   "d": 4.932,
+   "cap": "אור נראה הוא רק פס צר אחד ממשפחה רחבה: הספקטרום האלקטרומגנטי.",
+   "say": "Visible light is one narrow band of a wide family: the electromagnetic spectrum.",
+   "voice": [
+    0.12,
+    4.62
+   ],
+   "cues": [
+    1.595,
+    4.12
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 101.059,
+   "d": 8.101,
+   "cap": "מהגל הארוך לקצר: רדיו, מיקרוגל, אינפרה-אדום, אור נראה, אולטרה-סגול, קרני X וקרני גמא.",
+   "say": "From long waves to short: radio, microwave, infrared, visible light, ultraviolet, X-rays and gamma rays.",
+   "voice": [
+    0.051,
+    7.788
+   ],
+   "cues": [
+    1.738,
+    2.601,
+    3.513,
+    4.338,
+    5.363,
+    6.451,
+    7.038
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 109.159,
+   "d": 7.96,
+   "cap": "גלי רדיו אינם איטיים מאור, וקרני X אינן מהירות ממנו. לכולם מהירות אחת בריק, והם נבדלים רק באורך הגל.",
+   "say": "Radio waves are not slower than light, and X-rays are not faster. All share one speed in vacuum, and differ only in wavelength.",
+   "voice": [
+    0.05,
+    7.651
+   ],
+   "cues": [
+    1.201,
+    4.851,
+    7.05
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 117.119,
+   "d": 3.354,
+   "cap": "העין רואה מכל זה רק בין 400 ל-700 ננומטר.",
+   "say": "The eye sees only four hundred to seven hundred nanometers.",
+   "voice": [
+    0.053,
+    3.04
+   ],
+   "cues": [
+    0.24
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 120.473,
+   "d": 6.834,
+   "cap": "מיד אחרי האדום בא האינפרה-אדום. החלק הקרוב מתנהג כמו אור: השמש מאירה בו, והחומרים מחזירים אותו.",
+   "say": "Just past red comes the infrared. Its near part behaves like light: the Sun shines in it, and materials reflect it.",
+   "voice": [
+    0.049,
+    6.524
+   ],
+   "cues": [
+    1.212,
+    2.386
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 127.307,
+   "d": 5.965,
+   "cap": "בחלק הרחוק, סביב 10 מיקרומטר, כל גוף בטמפרטורת החדר זורח בעצמו.",
+   "say": "In the far part, around ten micrometers, every body at room temperature glows on its own.",
+   "voice": [
+    0.052,
+    5.115
+   ],
+   "cues": [
+    1.402,
+    4.265
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 133.272,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 133.872,
+   "d": 9.297,
+   "cap": "ועוד דבר: האור נבלע במנות, והן נקראות פוטונים. לכן תמונה באור חלש יוצאת גרעינית, וגלאי של מצלמה סופר מנות.",
+   "say": "One more thing: light is absorbed in portions, called photons. That is why a dim-light photo comes out grainy, and why a camera's detector counts portions.",
+   "voice": [
+    0.12,
+    8.983
+   ],
+   "cues": [
+    2.082,
+    3.058,
+    5.983,
+    8.095
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 143.169,
+   "d": 3.771,
+   "cap": "אנרגיית הפוטון שווה לקבוע פלאנק כפול התדירות.",
+   "say": "A photon's energy equals Planck's constant times the frequency.",
+   "voice": [
+    0.048,
+    3.461
+   ],
+   "cues": [
+    0.836,
+    1.561,
+    2.848
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 146.939,
+   "d": 8.454,
+   "cap": "תדירות גבוהה יותר, פוטון חזק יותר: כחול נושא יותר מאדום. ופוטון אינפרה-אדום תרמי נושא פי 18 פחות מפוטון ירוק.",
+   "say": "Higher frequency, stronger photon: blue carries more than red. And a thermal-infrared photon carries eighteen times less than a green one.",
+   "voice": [
+    0.053,
+    8.141
+   ],
+   "cues": [
+    2.465,
+    4.366,
+    6.265
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 155.394,
+   "d": 8.126,
+   "cap": "לכן אור חזק אינו אור אנרגטי. אור אדום חזק הוא הרבה פוטונים, וכל אחד מהם חלש. כוויית שמש נגרמת מפוטונים של אולטרה-סגול.",
+   "say": "So bright light is not energetic light. Bright red light is many photons, each one weak. Sunburn takes ultraviolet photons.",
+   "voice": [
+    0.048,
+    7.81
+   ],
+   "cues": [
+    2.786,
+    5.686
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 163.52,
+   "d": 6.885,
+   "cap": "והפוטון אינו חלקיק שרוכב על הגל. הגל והפוטונים הם שני תיאורים של אותו אור.",
+   "say": "And a photon is not a particle riding the wave. Wave and photons are two descriptions of the same light.",
+   "voice": [
+    0.047,
+    6.035
+   ],
+   "cues": [
+    1.86,
+    4.322
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 170.405,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 171.005,
+   "d": 7.806,
+   "cap": "מה קורה לאור שפוגש חומר? הוא מוחזר, עובר דרכו או נבלע. וחלקיקים קטנים מפזרים אותו לכל הכיוונים.",
+   "say": "What happens when light meets matter? It is reflected, transmitted or absorbed. And small particles scatter it in all directions.",
+   "voice": [
+    0.12,
+    7.495
+   ],
+   "cues": [
+    2.308,
+    3.145,
+    4.17,
+    6.045
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 178.811,
+   "d": 7.993,
+   "cap": "החלוקה תלויה בחומר, וגם באורך הגל. עלה מחזיר רק 12% מהאור הירוק, אבל כמחצית מהאינפרה-אדום הקרוב.",
+   "say": "The split depends on the material, and on the wavelength. A leaf reflects only twelve percent of green light, but about half of the near infrared.",
+   "voice": [
+    0.052,
+    7.677
+   ],
+   "cues": [
+    2.289,
+    4.452,
+    6.577
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 186.803,
+   "d": 6.822,
+   "cap": "הצבע של עצם הוא מה שהוא מחזיר מהאור שמאיר אותו. מכונית אדומה בחניון שמואר רק בנורות ירוקות נראית כמעט שחורה.",
+   "say": "An object's color is what it reflects of the light falling on it. A red car under green lamps looks almost black.",
+   "voice": [
+    0.047,
+    5.872
+   ],
+   "cues": [
+    0.747,
+    3.572,
+    5.46
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 193.625,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 194.225,
+   "d": 7.257,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: גל מתקדם בלי להעביר חומר, והמהירות שלו היא אורך הגל כפול התדירות.",
+   "say": "Three things to take away. One: a wave travels without carrying matter, and its speed is wavelength times frequency.",
+   "voice": [
+    0.12,
+    6.946
+   ],
+   "cues": [
+    1.683,
+    4.933
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 201.482,
+   "d": 7.803,
+   "cap": "שניים: אור הוא גל אלקטרומגנטי. כל הספקטרום נע בריק באותה מהירות, ואנרגיית הפוטון גדלה עם התדירות.",
+   "say": "Two: light is an electromagnetic wave. The whole spectrum shares one speed in vacuum, and a photon's energy grows with frequency.",
+   "voice": [
+    0.051,
+    7.438
+   ],
+   "cues": [
+    0.051,
+    5.389
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 209.286,
+   "d": 7.994,
+   "cap": "שלושה: אור שפוגש חומר מוחזר, עובר, נבלע או מתפזר, לפי החומר ולפי אורך הגל.",
+   "say": "Three: light meeting matter is reflected, transmitted, absorbed or scattered, depending on the material and the wavelength.",
+   "voice": [
+    -0.003,
+    7.185
+   ],
+   "cues": [
+    -0.003
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 217.28,
+   "d": 6.881,
+   "cap": "האור מוחזר מהמכונית לכל הכיוונים, ורק חלק זעיר ממנו פוגע בלוויין. איך הופכים אותו לתמונה חדה?",
+   "say": "Light leaves the car in all directions, and only a tiny part reaches the satellite. How do you turn it into a sharp image?",
+   "voice": [
+    0.053,
+    6.565
+   ],
+   "cues": [
+    1.29,
+    2.578,
+    5.79
+   ]
+  },
+  {
+   "id": "f5",
+   "t": 224.161,
+   "d": 4.735,
+   "cap": "בנושא הבא: נקב, עדשה ומראה.",
+   "say": "Next: a pinhole, a lens and a mirror.",
+   "voice": [
+    0.047,
+    2.685
+   ],
+   "cues": [
+    0.909,
+    1.747,
+    2.272
+   ]
+  },
+  {
+   "id": "END",
+   "t": 228.896,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

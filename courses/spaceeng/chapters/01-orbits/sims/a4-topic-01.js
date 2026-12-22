@@ -18,6 +18,88 @@
   /* =====================================================================================
      1. One altitude ruler, to scale: where the families sit and how the period stretches.
      ===================================================================================== */
+  Campus.sim('t5-ruler', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 0.74 : 0.6), zoom = false, ph = 0;
+    var alt = K.altSlider(api, { min: 200, max: 40000, value: 420, label: 'גובה הלוויין' });
+    var tg = api.toggle({ label: 'הגדילו את ה-LEO', value: false, onChange: function (v) { zoom = v; } });
+    var out = api.readout();
+    api.note('בקנה מידה. הקשת הצהובה היא הדרך שהלוויין עובר ב-10 דקות (במבט המוגדל: בדקה אחת).');
+    api.onState(function (s) { if (s.zoom != null) tg.set(s.zoom); if (s.h != null) alt.set(s.h); });
+    function rx() {                                       // where altitude 0 sits on the ruler, and pixels per km, in the current mode
+      var w = cv.w, h = cv.h, cy = Math.round(h * 0.44);
+      if (zoom) { var kz = (w - 70) / 2100; return { x0: 40, k: kz, cy: cy, max: 2080 }; }
+      var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+      return { x0: 18 + 2 * K.RE * k, k: k, cy: cy, max: 40000 };
+    }
+    var hand = api.grab(cv, [{ off: function () { return zoom && alt.h > 2080; }, at: function () { var g = rx(); return [g.x0 + alt.h * g.k, g.cy]; },
+      set: function (x) { var g = rx(), v = K.clamp((x - g.x0) / g.k, 200, g.max); alt.set(v < 2000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100); } }],
+      { hint: 'גררו את הלוויין לאורך הסרגל' });
+
+    function ticks(ctx, list, X, cy, levels) {
+      list.forEach(function (s, k) {
+        var x = X(s[1]), y = cy + 40 + (levels[k] || 0) * 22;
+        K.line(ctx, x, cy + 5, x, y - 10, C.muted, 1);
+        K.dot(ctx, x, cy, 3, C.text);
+        K.tag(ctx, s[0] + ' ' + fmt(s[1]), x + (s[2] || 0), y, C.text, K.SMALL, 'center', true);
+      });
+    }
+    function draw() {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, cy = Math.round(h * 0.44), hs = alt.h, r = K.rOf(hs), v = K.vcirc(r), T = K.period(r), i, x;
+      ctx.clearRect(0, 0, w, h);
+      if (!zoom) {
+        var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+        var cx = 18 + K.RE * k, x0 = cx + K.RE * k, X = function (a) { return x0 + a * k; };
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, (K.RE + K.H_GEO) * k, 0, 7); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.fillStyle = C.a + '14'; ctx.fill('evenodd');
+        ctx.beginPath(); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.arc(cx, cy, K.RE * k, 0, 7); ctx.fillStyle = C.c + '55'; ctx.fill('evenodd');
+        ctx.restore();
+        K.ring(ctx, cx, cy, (K.RE + K.H_GEO) * k, C.b, 2);
+        /* the HEO example: a Molniya ellipse with one focus at Earth's centre */
+        var a = K.RE + (MOL_HP + MOL_HA) / 2, c = a - (K.RE + MOL_HP), b = Math.sqrt(a * a - c * c);
+        ctx.save(); ctx.strokeStyle = C.e; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.ellipse(cx + c * k, cy, a * k, b * k, 0, 0, 7); ctx.stroke(); ctx.restore();
+        K.earthDisc(ctx, cx, cy, K.RE * k, C);
+        K.line(ctx, x0, cy, X(40000), cy, C.muted, 1.5);
+        for (i = 0; i <= 40000; i += 5000) {
+          x = X(i); K.line(ctx, x, cy - (i % 10000 ? 3 : 5), x, cy + (i % 10000 ? 3 : 5), C.muted, 1.5);
+          if (i % 10000 === 0 && i) K.text(ctx, fmt(i), x, cy + 16, C.muted, K.NUMS);
+        }
+        ticks(ctx, FAR, X, cy, w > 520 ? [0, 0, 1, 0] : [0, 1, 2, 0]);
+        K.line(ctx, X(1000), cy + 5, X(1000), cy + 52, C.c, 1); K.tag(ctx, 'LEO', X(1000), cy + 62, C.c, K.SMALL);
+        if (legW) K.legend(ctx, [[C.c, 'LEO: עד 2,000 ק"מ'], [C.a + '55', 'MEO: בין LEO ל-GEO'], [C.b, 'GEO: 35,786 ק"מ'], [C.e, 'HEO: אליפסה מוארכת']], w - 10, 16, C);
+        var ang = v * 600 / r;
+        ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, -ang, true); ctx.stroke(); ctx.restore();
+        K.dot(ctx, cx + r * k * Math.cos(ang * ph), cy - r * k * Math.sin(ang * ph), 3, C.text);
+        K.sat(ctx, X(hs), cy, C); hand.paint(ctx);
+      } else {
+        var kz = (w - 70) / 2100, xz = 40, Rz = K.RE * kz, cz = xz - Rz, Xz = function (q) { return xz + q * kz; };
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+        ctx.beginPath(); ctx.arc(cz, cy, (K.RE + LEO_TOP) * kz, 0, 7); ctx.arc(cz, cy, Rz, 0, 7); ctx.fillStyle = C.c + '2a'; ctx.fill('evenodd');
+        ctx.beginPath(); ctx.arc(cz, cy, Rz, 0, 7); ctx.fillStyle = C.a + '66'; ctx.fill(); ctx.strokeStyle = C.a; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+        K.ring(ctx, cz, cy, (K.RE + LEO_TOP) * kz, C.c + '99', 1.5);
+        K.text(ctx, 'כדור הארץ', 8, cy - h * 0.3, C.a, K.SMALL, 'left', true);
+        K.text(ctx, 'סוף ה-LEO', Xz(LEO_TOP) - 8, 14, C.c, K.SMALL, 'right', true);
+        K.line(ctx, xz, cy, Xz(2100), cy, C.muted, 1.5);
+        for (i = 0; i <= 2000; i += 250) {
+          x = Xz(i); K.line(ctx, x, cy - (i % 500 ? 3 : 5), x, cy + (i % 500 ? 3 : 5), C.muted, 1.5);
+          if (i % 500 === 0 && i) K.text(ctx, fmt(i), x, cy + 16, C.muted, K.NUMS);
+        }
+        ticks(ctx, NEAR, Xz, cy, w > 520 ? [0, 1, 2, 0, 0] : [0, 1, 2, 3, 0]);
+        if (hs <= 2080) {
+          var az = v * 60 / r;
+          ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cz, cy, r * kz, 0, -az, true); ctx.stroke(); ctx.restore();
+          K.dot(ctx, cz + r * kz * Math.cos(az * ph), cy - r * kz * Math.sin(az * ph), 3, C.text);
+          K.sat(ctx, Xz(hs), cy, C); hand.paint(ctx);
+        } else {
+          K.arrow(ctx, w - 60, cy - 30, w - 16, cy - 30, C.you, 3);
+          K.text(ctx, 'הלוויין רחוק מכאן: ' + fmt(hs) + ' ק"מ', w - 68, cy - 30, C.you, K.SMALL, 'right', true);
+        }
+      }
+      out.set('גובה <b>' + fmt(hs) + ' ק"מ</b>, ' + className(hs) + ': מהירות <b>' + fmt(v, 2) + ' ק"מ בשנייה</b>, הקפה אחת ב-<b>' + K.dur(T) + '</b>, <b>' + fmt(86400 / T, 1) + ' הקפות</b> ביממה.');
+    }
+    api.onDraw(draw);
+    api.loop(function (dt) { ph = ((ph + dt / 2.2) % 1 + 1) % 1; draw(); });
+  });
 
   /* =====================================================================================
      2. How much of the Earth a satellite sees: the visible cap grows with altitude, never to a half.

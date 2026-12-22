@@ -1,0 +1,47 @@
+TITLE = 'סיכום הפרק: אותה משוואה, בשני כיוונים (Chapter 11 summary video)'
+DATE = '2026-12-22'
+META_ID = 'summary'
+POSTER = '"ρ = c · Δt" in the middle; on one side a receiver listening to four satellites ("navigation"), on the other three satellites listening to a beacon ("locating")'
+POSTER_ROW = ('d4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
+STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+DOES = [
+    "It returns to the chapter's question (how does a satellite tell you where you are, and how do you find someone who transmits?) and to the one fact under both answers: time is distance, a microsecond is 300 m; everything else is who knows what.",
+    'It runs the chain of the five topics in one pass: the receiver only listens and each satellite gives a sphere; the wrong receiver clock and the fourth satellite; atomic clocks corrected for relativity (38 μs a day) and the receiver as a clock (about 100 ns); the errors on the way and DOP; the corrections (SBAS to 3 m, RTK to 1 or 2 cm) and the four systems; the problem turned around (time and frequency differences, a hyperbola, Cospas-Sarsat on the navigation satellites).',
+    "It works through the chapter's own product: the boat 300 km from shore with a GNSS receiver and a 406 MHz beacon (the receiver transmits nothing and knows its place to a few meters from at least four satellites; the beacon is located from bursts heard through three satellites or more, within minutes, to a few kilometers; one geostationary satellite cannot locate it).",
+    'It ends with three takeaways, names what the chapter simplified (flat simulations, ideal constellations, a representative error budget), and bridges to chapter 12: how an image becomes numbers, and how to shrink it without losing it.',
+]
+SCENES = [
+    ('Title', 'S0, s1', 's1', "Kicker 'Chapter 11 · Summary', the title 'The same equation, both ways', and two halves: satellites above a phone ('Where am I?') and a beacon sending rings to satellites ('Where is it?')."),
+    ('A · Time is distance; who knows what; the chain', 'a1 to a3', 'a3', "A wavefront on a ruler, 'time is distance', a microsecond 300 m; the two-column table 'who knows what'; the five links of the chapter lighting one per topic."),
+    ('B · Navigation: listening, four satellites, clocks', 'T1, b1 to b3', 'b2', 'Satellites broadcasting time and position, the receiver that only listens, a sphere of places; the wrong clock grows all spheres by one rim and a violet fourth satellite closes them; an atomic clock ahead 38 μs a day, corrected; the receiver as a clock, about 100 ns.'),
+    ('C · Errors, corrections and systems', 'T2, c1 to c3', 'c2', 'The error stack (ionosphere, troposphere, multipath, noise) and DOP with the spread and bunched sky plots; the accuracy ladder with the reference station, SBAS at 3 m and RTK at 1 to 2 cm; four system badges and a sky plot filling with dots.'),
+    ('D · The problem turned around', 'T3, d1 to d4', 'd4', 'The arrows flip: known receivers, an unknown transmitter, differences; the TDOA hyperbola and the FDOA curve; Cospas-Sarsat repeaters on the navigation satellites; ρ = c · Δt between the two sides, navigation and locating.'),
+    ('E · Back to the boat', 'T4, e1 to e4', 'e3', 'The boat 300 km from the coast with a receiver and a 406 MHz beacon; the receiver transmits nothing, hears four satellites, a few meters; the burst with no known moment, three satellites, minutes, a few km; a geostationary satellite with almost no Doppler and no second receiver.'),
+    ('F · Three things to take away; the next chapter', 'T5, f1 to f5, END', 'f5', "Three takeaways; a muted card of what the chapter simplified; a picture breaking into numbered pixels and shrinking; 'Chapter 12: Image processing and compression'."),
+]
+SCREEN_NOTE = "Two versions: every word on screen comes from the video's dictionary (English and Hebrew); the symbols (ρ, c, Δt) and the names GNSS, GPS, GLONASS, Galileo, BeiDou, SBAS, RTK, DOP, MEOSAR and Cospas-Sarsat stay in Latin letters in both, as in the chapter. Layouts that follow reading order are mirrored with X(): the two halves of s1, the table 'who knows what', the chain of five links, the two sides of d4 (navigation at the reading-order start), the takeaways, the card of simplifications and the next-chapter card. The map of the boat, the sky plots, the hyperbola picture and the ladder are not mirrored. Every picture here is one the viewer met in a topic video, drawn smaller."
+FACTS = [
+    ('f1', "The chapter's question, and the one fact under both answers: a radio signal moves at the speed of light, so time is distance; a microsecond is 300 m; everything else is who knows what (rows s1 to a2)", '300 m per μs', 'Chapter 11, content/summary.html (first paragraph)', 'Fact log f1, f2', ''),
+    ('f2', 'In navigation the satellites know where they are and what time it is and broadcast both; the receiver only listens and each satellite gives it a distance, a sphere of possible places (row b1)', '', 'Chapter 11, content/summary.html; topic 1', '', ''),
+    ('f3', "The receiver's clock is wrong and adds the same distance to every measurement; a fourth satellite solves it: four satellites, not three (row b2)", '4', 'Chapter 11, content/summary.html; topic 2', '', ''),
+    ('f4', "The satellites' clocks are atomic and corrected for relativity, 38 microseconds a day; the solved receiver knows the time to about 100 ns (row b3)", '38 μs/day; about 100 ns', 'Fact log f15, f51', 'Chapter 11, content/summary.html; topic 2', ''),
+    ('f5', 'The meters come from the ionosphere, the troposphere, reflections and noise, and geometry multiplies the range error by DOP (row c1)', '', 'Chapter 11, content/summary.html; topic 3', 'Fact log f19 to f26', ''),
+    ('f6', 'A reference station cancels what is shared; SBAS does it for a continent, to within 3 m; RTK measures the carrier wave itself and reaches 1 or 2 cm (row c2)', '3 m; 1 to 2 cm', 'Chapter 11, content/summary.html; topic 4', 'Fact log f27, f28', 'The summary page says "to centimeters"; the video gives the topic\'s "1 to 2 cm".'),
+    ('f7', 'Four global systems, GPS, GLONASS, Galileo and BeiDou, fill the sky (row c3)', '4', 'Chapter 11, content/summary.html; topic 4', 'Fact log f31 to f33', ''),
+    ('f8', 'Turned around: when the transmitter is unknown and does not say when it transmitted, one measures differences; a time difference of arrival leaves a hyperbola, moving receivers add a frequency difference; Cospas-Sarsat finds distress beacons through repeaters on the same navigation satellites (rows d1 to d3)', '', 'Chapter 11, content/summary.html; topic 5', 'Fact log f36, f39', ''),
+    ('f9', "Navigation and locating are the same equation, once from the receiver's side and once from the transmitter's (row d4)", '', 'Chapter 11, content/summary.html', '', ''),
+    ('f10', "The boat 300 km from shore with a GNSS receiver and a distress beacon at 406 MHz (row e1)", '300 km; 406 MHz', 'Chapter 11, content/summary.html (the product: "סירת דיג נמצאת 300 ק״מ מהחוף")', '', ''),
+    ('f11', 'Its receiver transmits nothing, listens to at least four satellites and in open sea knows its place to a few meters (row e2)', 'a few meters', 'Chapter 11, content/summary.html (the sample answer)', 'Fact log f12', ''),
+    ('f12', 'The beacon has no known moment of transmission; its burst, heard through three satellites or more, is located from time and frequency differences within minutes, to a few kilometers (row e3)', '3 or more; minutes; a few km', 'Chapter 11, content/summary.html (the rubric and the sample answer)', 'Fact log f37, f38, f50', ''),
+    ('f13', 'One geostationary satellite that hears it cannot locate it: it barely moves, so there is almost no Doppler, and it has no second receiver (row e4)', '', 'Chapter 11, content/summary.html (the rubric)', 'Fact log f56', ''),
+    ('f14', 'The three takeaways of the chapter (rows f1 to f3)', '', 'Chapter 11, content/summary.html; the takeaways of topics 1 to 5', '', ''),
+    ('f15', 'The chapter simplified a lot: most simulations are flat, the constellations are ideal, and the error budget is representative, not measured (row f4)', '', 'Chapter 11, content/summary.html ("הפרק פישט הרבה")', '', 'The video names three of the page\'s simplifications; it says nothing about material outside the chapter.'),
+    ('f16', 'Next chapter: how an image becomes numbers, and how to shrink it without losing it (row f5)', 'chapter 12', 'Chapter 12, data/00-meta.json (guiding question)', '', ''),
+]
+CHECKS = [
+    'Every number and claim was checked against the chapter itself on 2026-12-22 (content/summary.html, the topic pages and the fact log plan/01-sources.md); the fact log above names the place of each.',
+    'Both languages pass build_timeline.py --estimate under 5:00 (English 3:43, Hebrew 3:12 by word count); every row has the same number of cue words in both languages, in the same order.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+]
+TAKES = '4 takes per language, the same grouping in both (planned; nothing is recorded yet).'
+COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'

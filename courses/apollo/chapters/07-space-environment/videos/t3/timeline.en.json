@@ -1,0 +1,447 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 245.112,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 4.792,
+   "cap": "סיכום הנושא השלישי: מה עוד נע שם, וכמה זה מסוכן?",
+   "say": "Topic three in short: what else is moving up there, and how dangerous is it?",
+   "voice": [
+    0.12,
+    4.183
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 5.792,
+   "d": 9.912,
+   "cap": "שני סוגי עצמים פוגעים בלוויינים. מטאורואידים: גרגרים טבעיים של שביטים ואסטרואידים, במהירות 11 עד 72 ק״מ בשנייה. הם חולפים פעם אחת.",
+   "say": "Two kinds of objects hit satellites. Meteoroids: natural grains from comets and asteroids, at eleven to seventy-two kilometers per second. They pass once.",
+   "voice": [
+    0.053,
+    9.603
+   ],
+   "cues": [
+    2.453,
+    5.978,
+    8.815
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.705,
+   "d": 8.348,
+   "cap": "וזבל חללי, פסולת חלל: לוויינים מתים, שלבי טילים, ובעיקר רסיסים. הוא נשאר במסלול, והכמות שלו גדלה.",
+   "say": "And space debris: dead satellites, rocket stages and, above all, fragments. It stays in orbit, and it keeps growing.",
+   "voice": [
+    0.053,
+    8.04
+   ],
+   "cues": [
+    0.603,
+    4.815,
+    6.015
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 24.052,
+   "d": 10.391,
+   "cap": "במסלול נמוך כל עצם נע בכ-7.7 ק״מ בשנייה. פגיעה חזיתית: 15. פגיעה טיפוסית: כ-10, מהר פי עשרה מקליע של רובה.",
+   "say": "In low orbit everything moves at about seven point seven kilometers per second. Head-on, that is fifteen. A typical hit: about ten, ten times a rifle bullet.",
+   "voice": [
+    0.056,
+    10.08
+   ],
+   "cues": [
+    2.093,
+    5.693,
+    7.968
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 34.444,
+   "d": 6.189,
+   "cap": "והאנרגיה? חצי המסה כפול ריבוע המהירות. מהירות פי עשרה, אנרגיה פי מאה.",
+   "say": "And the energy? Half the mass times the speed squared. Ten times the speed, a hundred times the energy.",
+   "voice": [
+    0.051,
+    5.851
+   ],
+   "cues": [
+    1.076,
+    4.751
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 40.632,
+   "d": 12.097,
+   "cap": "דוגמה: כדור אלומיניום בקוטר סנטימטר שוקל 1.4 גרם. ב-10 ק״מ בשנייה יש לו 71 קילוג׳אול, כמו מכונית של 1.4 טון ב-36 קמ״ש.",
+   "say": "For example: a one-centimeter aluminum ball weighs one point four grams. At ten kilometers per second it carries seventy-one kilojoules, like a one-point-four-ton car at thirty-six kilometers per hour.",
+   "voice": [
+    0.025,
+    11.788
+   ],
+   "cues": [
+    2.55,
+    6.813,
+    9.538
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 52.73,
+   "d": 9.74,
+   "cap": "גרגר של מילימטר מנקב דופן דקה. גוש של 10 ס״מ מפרק לוויין לאלפי רסיסים. כלומר, גם הזעירים מסוכנים.",
+   "say": "A one-millimeter grain punctures a thin wall. A ten-centimeter lump shatters a satellite into thousands of fragments. So the tiny ones are dangerous too.",
+   "voice": [
+    0.052,
+    8.89
+   ],
+   "cues": [
+    1.327,
+    4.065,
+    7.402
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 62.47,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 63.07,
+   "d": 8.085,
+   "cap": "כמה יש? לפי סוכנות החלל האירופית, נכון לנובמבר 2026: כ-47,500 עצמים במעקב.",
+   "say": "How many? The European Space Agency's count for November twenty twenty-six: about forty-seven thousand five hundred tracked objects.",
+   "voice": [
+    0.12,
+    7.77
+   ],
+   "cues": [
+    4.995
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 71.155,
+   "d": 6.824,
+   "cap": "רק כ-15,700 מהם הם לוויינים פועלים. רובם רסיסים, של התפוצצויות ושל התנגשויות.",
+   "say": "Only some fifteen thousand seven hundred of them are working satellites. Most are fragments of explosions and collisions.",
+   "voice": [
+    0.048,
+    6.497
+   ],
+   "cues": [
+    0.585,
+    4.51
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 77.979,
+   "d": 7.518,
+   "cap": "מהקרקע עוקבים רק אחרי עצמים של כ-10 ס״מ ומעלה. כאלה יש כ-68 אלף: אחריהם עוקבים, ומהם מתחמקים.",
+   "say": "From the ground we track only objects of about ten centimeters and up: some sixty-eight thousand. We track those, and dodge.",
+   "voice": [
+    0.036,
+    7.198
+   ],
+   "cues": [
+    2.361,
+    4.186,
+    6.686
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 85.497,
+   "d": 5.891,
+   "cap": "ממילימטר עד סנטימטר יש כ-230 מיליון. מפניהם ממגנים.",
+   "say": "From a millimeter to a centimeter there are about two hundred thirty million. Against those, we shield.",
+   "voice": [
+    0.043,
+    5.58
+   ],
+   "cues": [
+    2.305,
+    5.18
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 91.388,
+   "d": 8.773,
+   "cap": "ובאמצע, 1 עד 10 ס״מ: כמיליון וחצי. קטנים מכדי לעקוב אחריהם, וגדולים מכדי שמגן יעצור אותם. זו הקבוצה המסוכנת ביותר.",
+   "say": "And in between, one to ten centimeters: about one and a half million. Too small to track, too big to shield. This is the most dangerous group.",
+   "voice": [
+    0.052,
+    8.464
+   ],
+   "cues": [
+    3.589,
+    4.965,
+    7.689
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 100.162,
+   "d": 13.053,
+   "cap": "איפה? בעיקר מתחת ל-2,000 ק״מ, והשיא בין 750 ל-1,000. מתחת ל-600 ק״מ הגרר מנקה בתוך שנים. בגובה 800 ק״מ רסיס נשאר מאות שנים.",
+   "say": "Where? Mostly below two thousand kilometers, peaking between seven hundred fifty and a thousand. Below six hundred, drag cleans up within years. At eight hundred, a fragment stays for centuries.",
+   "voice": [
+    0.053,
+    12.203
+   ],
+   "cues": [
+    1.515,
+    6.528,
+    9.753
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 113.215,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 113.815,
+   "d": 9.192,
+   "cap": "בפברואר 2009, בגובה 789 ק״מ, לוויין תקשורת פעיל התנגש בלוויין שיצא משימוש. לקטלוג נוספו יותר מ-2,000 רסיסים.",
+   "say": "In February two thousand nine, at seven hundred eighty-nine kilometers, a working satellite hit a dead one. More than two thousand fragments joined the catalog.",
+   "voice": [
+    0.12,
+    8.883
+   ],
+   "cues": [
+    5.358,
+    6.795
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 123.007,
+   "d": 10.489,
+   "cap": "כבר ב-1978 הזהירו דונלד קסלר ועמיתו מתהליך שמזין את עצמו: התנגשויות יוצרות רסיסים, ורסיסים יוצרים התנגשויות. זו תסמונת קסלר.",
+   "say": "In nineteen seventy-eight Donald Kessler and a colleague warned of a process that feeds itself: collisions make fragments, and fragments make more collisions. This is the Kessler syndrome.",
+   "voice": [
+    0.053,
+    10.178
+   ],
+   "cues": [
+    1.728,
+    5.941,
+    9.715
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 133.496,
+   "d": 9.386,
+   "cap": "במודל פשוט, בגובה 800 ק״מ, גם אם מפסיקים לשגר היום, מספר הרסיסים מוכפל בתוך 200 שנה. הקליפה עברה את הצפיפות הקריטית.",
+   "say": "In a simple model at eight hundred kilometers, even if launches stop today, the fragments double within two hundred years. The shell has passed the critical density.",
+   "voice": [
+    0.051,
+    9.077
+   ],
+   "cues": [
+    3.464,
+    5.039,
+    8.176
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 142.882,
+   "d": 10.365,
+   "cap": "בגובה 550 ק״מ הרסיסים כמעט נעלמים: הגרר מוריד אותם מהר משהם נוצרים. כלומר, קובע לא כמה משגרים, אלא מה נשאר מאחור.",
+   "say": "At five hundred fifty kilometers the fragments almost vanish: drag removes them faster than they form. What matters is not how much we launch, but what is left behind.",
+   "voice": [
+    0.053,
+    9.515
+   ],
+   "cues": [
+    2.966,
+    7.54,
+    8.728
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 153.247,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 153.847,
+   "d": 10.298,
+   "cap": "שלוש קבוצות גודל, שלוש תשובות. הראשונה: התחמקות. דחיפה של סנטימטר בשנייה, יממה לפני המפגש, מזיזה את הלוויין 2.6 ק״מ.",
+   "say": "Three size groups, three answers. First: avoidance. A push of one centimeter per second, a day ahead, moves the satellite two point six kilometers.",
+   "voice": [
+    0.12,
+    9.983
+   ],
+   "cues": [
+    3.37,
+    4.533,
+    8.42
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 164.145,
+   "d": 11.326,
+   "cap": "הכלל: ההזזה היא בערך שלוש פעמים שינוי המהירות כפול הזמן. הקפה אחת לפני המפגש, אותה דחיפה מזיזה רק 169 מטר. קובעת ההתראה המוקדמת, לא מנוע חזק.",
+   "say": "The rule: the shift is about three times the speed change times the time. One lap ahead, the same push gives only a hundred sixty-nine meters. Early warning decides, not engine power.",
+   "voice": [
+    0.047,
+    11.01
+   ],
+   "cues": [
+    1.66,
+    6.822,
+    9.16
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 175.471,
+   "d": 10.376,
+   "cap": "השנייה: מיגון. מגן וויפל הוא לוח דק לפני הדופן. הגרגר מתנדף עליו, והענן מתפזר. כך נעצרים גרגרים של עד סנטימטר בערך.",
+   "say": "Second: shielding. A Whipple shield is a thin plate ahead of the wall. The grain vaporizes on it, and the cloud spreads out. That stops grains up to about a centimeter.",
+   "voice": [
+    0.046,
+    9.996
+   ],
+   "cues": [
+    0.934,
+    3.121,
+    6.834
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 185.847,
+   "d": 9.98,
+   "cap": "השלישית: צמצום פסולת. לא משחררים חלקים, מרוקנים דלק וסוללות בסוף החיים, ומפנים את המסלול: לא בתוך 25 שנה, אלא בתוך 5.",
+   "say": "Third: debris mitigation. Release no parts, empty fuel and batteries at the end of life, and clear the orbit: not within twenty-five years, but within five.",
+   "voice": [
+    -0.018,
+    9.67
+   ],
+   "cues": [
+    1.195,
+    3.582,
+    6.158,
+    9.208
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 195.827,
+   "d": 7.765,
+   "cap": "לוויין גאוסטציונרי אינו יכול לרדת. הוא עולה למסלול קבורה, כ-300 ק״מ מעל.",
+   "say": "A geostationary satellite cannot come down. It climbs to a graveyard orbit, about three hundred kilometers higher.",
+   "voice": [
+    0.053,
+    6.815
+   ],
+   "cues": [
+    3.178,
+    5.228
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 203.592,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 204.192,
+   "d": 9.808,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: זבל חללי פוגע בכ-10 ק״מ בשנייה, והאנרגיה גדלה כמו ריבוע המהירות. כדור של סנטימטר פוגע כמו מכונית נוסעת.",
+   "say": "Three things to take away. One: debris hits at about ten kilometers per second, and energy grows as the speed squared. A one-centimeter ball hits like a moving car.",
+   "voice": [
+    0.12,
+    9.495
+   ],
+   "cues": [
+    1.683,
+    9.095
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 214.0,
+   "d": 9.301,
+   "cap": "שניים: מהגדולים מתחמקים, מפני הקטנים ממגנים, ונגד הקבוצה האמצעית אין הגנה: כמיליון וחצי עצמים בגודל 1 עד 10 ס״מ.",
+   "say": "Two: we dodge the big ones, shield against the small, and have no defense against the middle group: about one and a half million objects of one to ten centimeters.",
+   "voice": [
+    0.05,
+    8.937
+   ],
+   "cues": [
+    0.05,
+    3.7
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 223.301,
+   "d": 10.633,
+   "cap": "שלושה: תסמונת קסלר. מעל צפיפות קריטית הפסולת גדלה מעצמה. לכן מרוקנים לוויינים בסוף חייהם, ומפנים אותם מהמסלול בתוך שנים ספורות.",
+   "say": "Three: the Kessler syndrome. Above a critical density, debris grows by itself. So satellites are emptied at the end of life, and cleared from orbit within a few years.",
+   "voice": [
+    -0.002,
+    9.824
+   ],
+   "cues": [
+    -0.002
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 233.935,
+   "d": 10.377,
+   "cap": "ירדנו מגושים לגרגרים. נשאר הקטן מכולם: חלקיקים טעונים שמגיעים מהשמש. בנושא הבא: השמש, והשדה המגנטי.",
+   "say": "We went down from lumps to grains. The smallest remain: charged particles that come from the Sun. Next topic: the Sun, and the magnetic field.",
+   "voice": [
+    0.052,
+    8.327
+   ],
+   "cues": [
+    1.19,
+    5.589
+   ]
+  },
+  {
+   "id": "END",
+   "t": 244.312,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

@@ -77,7 +77,7 @@ function prng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79
 function grp(a, fn) { if (a <= 0.002) return; ctx.save(); ctx.globalAlpha *= clamp(a); fn(); ctx.restore(); }
 function popAt(p, x, y, fn) { if (!p.on || p.a <= 0.002) return; ctx.save(); ctx.globalAlpha *= p.a; ctx.translate(x, y); ctx.scale(p.s, p.s); ctx.translate(-x, -y); fn(); ctx.restore(); }
 function dot(x, y, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); }
-function circle(x, y, r, col, w, dash) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w || 1.5; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+function circle(x, y, r, col, w, dash) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w || 1.5; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
 function line(x1, y1, x2, y2, col, w, dash, off) {
   ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w || 1.5; ctx.lineCap = 'round';
   if (dash) { ctx.setLineDash(dash); ctx.lineDashOffset = off || 0; }

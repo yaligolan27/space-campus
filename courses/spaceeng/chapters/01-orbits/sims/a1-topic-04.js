@@ -87,8 +87,8 @@
     var v = api.slider({ label: 'מהירות', min: 2, max: 5, step: 0.1, value: 4, unit: 'מ\'/ש', digits: 1 });
     var r = api.slider({ label: 'אורך החוט', min: 0.6, max: 1.4, step: 0.05, value: 1, unit: 'מ\'', digits: 2 });
     function doCut() { if (!cut) { cut = { x: r.value * Math.cos(th), y: r.value * Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), v: v.value }; tc = 0; } }
-    api.button('חתוך את החוט', doCut);
-    api.button('חבר מחדש', function () { cut = null; });
+    api.button('חתכו את החוט', doCut);
+    api.button('חברו מחדש', function () { cut = null; });
     var out = api.readout();
     api.note('מבט מלמעלה: אבן של 200 גרם מחליקה על משטח קרח חלק, קשורה בחוט לנקודה קבועה. אין חיכוך.');
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
@@ -133,7 +133,7 @@
     var C = api.colors, F = api.fonts, cv = api.canvas(0.62), st, trail, hold;
     function reset() { st = { x: 5, y: 0, s: PUSH_V0, phi: Math.PI / 2 }; trail = []; hold = 0; }
     var ang = api.slider({ label: 'זווית הכוח', min: 75, max: 105, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
-    api.button('התחל מחדש', reset);
+    api.button('התחילו מחדש', reset);
     var out = api.readout();
     api.note('כוח בגודל קבוע, שהזווית בינו לבין המהירות נשמרת כל הזמן. המעגל המקווקו הוא המסלול בזווית של 90°. המספרים להמחשה בלבד.');
     api.onState(function (s) { if (s.ang != null) ang.set(s.ang); });
@@ -256,7 +256,7 @@
   Campus.sim('t2-two-sats', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), aI = 0, aS = 0, TS = period(R0) / 6, sc = altScale(200, H_GPS, [H_ISS, H_GPS]);
     var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); } });
-    api.button('אפס הקפות', function () { aI = 0; aS = 0; });
+    api.button('אפסו הקפות', function () { aI = 0; aS = 0; });
     var out = api.readout();
     api.note('קנה המידה אמיתי, והתצוגה מתרחקת ככל שהלוויין עולה. הזמן מואץ: הקפה של תחנת החלל, 92.8 דקות, נמשכת כאן 6 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });

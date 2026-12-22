@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-ui="new" data-depth="2">
+<!-- data-entry: the way into the campus has one look, the default one, and no day / night button (engine/theme.js) -->
+<html lang="he" dir="rtl" data-ui="new" data-entry>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-logo-192.png">
 <link rel="apple-touch-icon" href="../assets/img/campus-logo-180.png">
 <title>החשבון שלי · קמפוס חלל</title>
-<meta name="claude:search" content="האזור האישי בקמפוס חלל: כניסה עם Google, השלמת פרטי הרשמה (שם וטלפון), בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
+<meta name="claude:search" content="האזור האישי בקמפוס חלל: כניסה עם Google, בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>
 /* The site has one design: the new one ("המסלול", /maslul/). There is no old / new switch any more (removed 2026-12-14,
@@ -31,12 +32,16 @@
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
-   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark.
+   The way into the site (<html data-entry>, the account page) has one look for everybody, the default one, by day, and no
+   button. Only somebody who is already signed in sees it in the light they chose inside. */
 (function () {
   var KEY = 'campus:theme', root = document.documentElement;
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var ENTRY = root.hasAttribute('data-entry');
+  function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  function read() { if (ENTRY && !known()) return 'light'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
@@ -63,7 +68,7 @@
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
-    if (document.getElementById('theme-toggle')) return;
+    if (ENTRY || document.getElementById('theme-toggle')) { apply(read()); return; }
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
@@ -494,6 +499,11 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .quiz .q,.exam .q,.modal-card .q{background:var(--bg2)}
 .recap h4{color:var(--accent)}.recall h4{color:var(--b)}.capstone h4{color:var(--star)}
 .recap ol,.recall ol{margin:0;padding-inline-start:22px}
+.recap .keys{margin:12px 0 0;font-size:.95em}
+.stop{margin:30px 0;padding:14px 0;border-block:1px dashed var(--hair);text-align:center;color:var(--muted);font-size:.95em}
+.stop p{margin:0}
+.worked{border:2px solid var(--hair);border-radius:var(--radius);padding:18px 20px;margin:28px 0}.worked h4{margin:0 0 8px;font-size:17px;color:var(--b)}.worked h5{margin:16px 0 6px;font-size:16px}.worked ol{margin:8px 0;padding-inline-start:22px}
+.ans>summary{cursor:pointer;padding:5px 0}.ans>summary:hover{color:var(--b)}.ans>p{margin:2px 0 10px;color:var(--b)}.ans-hint{margin:0 0 6px;font-size:15px;opacity:.8}
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
@@ -651,7 +661,8 @@ body.toc-open .toc-tab{display:none}
 .gate::before{content:"";position:absolute;inset:auto -10% -62% -10%;height:110%;border-radius:50%;background:#01030b center 18%/cover no-repeat;background-image:var(--gate-photo);box-shadow:0 0 0 2px rgba(119,201,243,.35),0 -30px 120px rgba(119,201,243,.25);z-index:0}
 .gate>*{position:relative;z-index:1}
 .gate-crests{display:flex;gap:26px;align-items:center}
-.gate-crests img{height:86px}
+.gate-crests .emblems{gap:18px;padding:12px 20px;border-radius:20px}
+.gate-crests .emblems img{height:56px;filter:none}
 .gate h1{font-family:var(--f-display);font-weight:700;font-size:clamp(72px,12vw,112px);line-height:.9;margin:0;background:linear-gradient(180deg,var(--star-hot),var(--star) 55%,var(--star-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .gate-card{padding:26px 40px 28px;width:min(560px,100%);background:rgba(10,17,33,.88);border-radius:var(--r-xl);box-shadow:inset 0 0 0 1px var(--hair-2)}
 .gate-card h2{font-family:var(--f-display);font-size:34px;line-height:1;margin:0 0 14px}
@@ -1534,13 +1545,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-glow:none;--m-stars:none;
 }
 
-/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+/* The logo: the name "קמפוס חלל", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
    everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
    around when the logo is pointed at or reached with the keyboard. */
 :root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
 :root[data-theme="light"]{--lg-a:#14162B}
 .logo{display:block;flex:none;overflow:visible}
-.logo-word{height:46px;aspect-ratio:3.416}
+.logo-word{height:42px;aspect-ratio:4.792}
 .logo-mark{width:36px;height:36px}
 .logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
 @media (prefers-reduced-motion:no-preference){
@@ -1548,6 +1559,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
+/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
+   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+.emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
+.emblems img{display:block;width:auto;height:32px;flex:none}
+:root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}
+@media (max-width:1100px){.topbar .emblems{display:none}}
 
 /* GENERATED by tools/maslul_recolor.py: do not edit. The literal golds of the current design, in the blue of the new
    one, for pages under <html data-ui="new">. engine/maslul.css comes after this file and decides where they differ. */
@@ -1925,8 +1942,36 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
   :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
-@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:34px}}
-@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:28px}}
+@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:30px}}
+@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:27px}}
+
+/* the sign-in screen of the account page: the hero of the landing page once more (campus/landing.css), so that the way in
+   is one place: the words on campus blue, the real Earth and the station beside them */
+:root[data-ui=new] .at-door .topbar .tb-group{display:none}
+:root[data-ui=new] .at-door .topbar .emblems{display:inline-flex}
+:root[data-ui=new] .at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
+:root[data-ui=new] .at-door .wrap.app{max-width:1132px}
+:root[data-ui=new] .door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
+:root[data-ui=new] .door .signin{position:relative;z-index:1;flex:0 1 530px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:46px 52px 48px;background:none;border:0;box-shadow:none;color:#FFFFFF}
+:root[data-ui=new] .door .signin h1{font-size:46px;letter-spacing:-.02em;text-wrap:balance;color:#FFFFFF}
+:root[data-ui=new] .door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
+:root[data-ui=new] .door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
+:root[data-ui=new] .door .signin .btn{min-height:54px;background:#FFFFFF;color:#1B43B8;box-shadow:0 4px 0 rgba(8,20,70,.35)}
+:root[data-ui=new] .door-v img{position:absolute;height:auto;max-width:none}
+:root[data-ui=new] .door-v .v-earth{width:600px;left:-110px;top:92px}
+:root[data-ui=new] .door-v .v-iss{width:262px;left:236px;top:22px}
+@media (max-width:860px){
+  :root[data-ui=new] .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
+  :root[data-ui=new] .door .signin{flex:none;padding:30px 24px 0}
+  :root[data-ui=new] .door .signin h1{font-size:36px}
+  :root[data-ui=new] .door .signin p{font-size:17px}
+  :root[data-ui=new] .door .signin .btn{align-self:stretch}
+  :root[data-ui=new] .door-v{position:relative;height:210px;margin-top:22px}
+  :root[data-ui=new] .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
+  :root[data-ui=new] .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
+  :root[data-ui=new] .at-door .topbar .emblems{gap:6px}
+  :root[data-ui=new] .at-door .topbar .emblems img{height:24px}
+}
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}
 .skip-link:focus{transform:none}
@@ -1936,7 +1981,7 @@ main:focus{outline:none}
 <body class="app-page">
 <a class="skip-link" href="#app" onclick="var m=document.getElementById('app');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <header class="topbar">
-  <a class="brand" href="../maslul/" aria-label="קמפוס, לדף הבית של הקמפוס"><svg class="logo logo-word" viewBox="0 -77.25 345.9 101.25" role="img" aria-label="קמפוס"><g transform="translate(-6 -82.25)"><g class="logo-t1"><path d="M81.62,27.86A38.6 38.6 0 1 1 73.76,19.58" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="73.76" cy="19.58" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t2"><path d="M70.01,74.71A31.8 31.8 0 1 1 77.54,65.9" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="77.54" cy="65.9" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t3"><path d="M25.08,51.96A25 25 0 1 1 28.35,62.5" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="28.35" cy="62.5" r="6.2" fill="var(--lg-b)"/></g></g><path transform="translate(95.5 0)" d="M213.3 0L230.8 -48.2L187.2 -48.2L187.2 -61.2L245.8 -61.2L245.8 -48.2L228.6 0ZM187.2 21.6L187.2 -33.5L201.6 -33.5L201.6 21.6ZM144.2 1.1Q141.7 1.1 139.3 0.6Q136.9 0.1 134.8 -0.6L134.8 -12.9Q136.8 -12.2 139 -11.75Q141.2 -11.3 143.7 -11.3Q148.9 -11.3 152.65 -13.4Q156.4 -15.5 158.45 -19.9Q160.5 -24.3 160.5 -31.2Q160.5 -38.4 158.15 -42.45Q155.8 -46.5 152.1 -48.2Q148.4 -49.9 144.5 -49.9Q139.6 -49.9 135.9 -47.8Q132.2 -45.7 129.55 -41Q126.9 -36.3 125.1 -28.5L118.5 0L103.6 0L111.4 -35.4L103.1 -61.2L117.5 -61.2L121.7 -48.1L122.5 -48.1Q124.6 -52.6 127.55 -55.9Q130.5 -59.2 134.95 -61Q139.4 -62.8 146 -62.8Q151.5 -62.8 156.65 -60.9Q161.8 -59 165.9 -55.1Q170 -51.2 172.45 -45.25Q174.9 -39.3 174.9 -31.2Q174.9 -22.4 171.25 -15.05Q167.6 -7.7 160.75 -3.3Q153.9 1.1 144.2 1.1ZM41.3 0L41.3 -13L60.7 -13Q67.5 -13 71.65 -15.4Q75.8 -17.8 77.75 -22.1Q79.7 -26.4 79.7 -32Q79.7 -37.8 77.4 -41.85Q75.1 -45.9 71.2 -48Q67.3 -50.1 62.4 -50.1Q59 -50.1 56.55 -49.45Q54.1 -48.8 52.6 -47.7Q51.1 -46.6 50.4 -45.1Q49.7 -43.6 49.7 -41.8Q49.7 -38.5 51.9 -36.55Q54.1 -34.6 58.5 -34.6L61.4 -34.6L61.4 -22.9L58.1 -22.9Q50.4 -22.9 45.45 -25.4Q40.5 -27.9 38.15 -32.15Q35.8 -36.4 35.8 -41.8Q35.8 -46.8 37.85 -50.75Q39.9 -54.7 43.5 -57.4Q47.1 -60.1 51.95 -61.55Q56.8 -63 62.4 -63Q71.5 -63 78.55 -59Q85.6 -55 89.65 -48.05Q93.7 -41.1 93.7 -32Q93.7 -23 89.95 -15.75Q86.2 -8.5 78.85 -4.25Q71.5 0 60.7 0ZM8 0L8 -61.2L22.4 -61.2L22.4 0Z" fill="var(--lg-a)"/></svg></a>
+  <a class="brand" href="../maslul/" aria-label="קמפוס חלל, לדף הבית של הקמפוס"><svg class="logo logo-word" viewBox="0 -94 565.4 118" role="img" aria-label="קמפוס חלל"><path d="M172.5 0L172.5 -32.1Q172.5 -38 171.1 -41.55Q169.7 -45.1 166.45 -46.65Q163.2 -48.2 157.5 -48.2L129.8 -48.2L129.8 -61.2L157.5 -61.2Q168 -61.2 174.5 -57.7Q181 -54.2 183.95 -47.7Q186.9 -41.2 186.9 -32L186.9 0ZM128.8 0L128.8 -61.2L143.2 -61.2L143.2 0ZM82.5 0L99.9 -48.2L65.4 -48.2L65.4 -79L79.8 -79L79.8 -61.2L115 -61.2L115 -48.2L97.8 0ZM22.1 0L39.5 -48.2L5 -48.2L5 -79L19.4 -79L19.4 -61.2L54.6 -61.2L54.6 -48.2L37.4 0Z" fill="var(--lg-a)"/><g transform="translate(213.5 -82.25)"><g class="logo-t1"><path d="M81.62,27.86A38.6 38.6 0 1 1 73.76,19.58" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="73.76" cy="19.58" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t2"><path d="M70.01,74.71A31.8 31.8 0 1 1 77.54,65.9" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="77.54" cy="65.9" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t3"><path d="M25.08,51.96A25 25 0 1 1 28.35,62.5" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="28.35" cy="62.5" r="6.2" fill="var(--lg-b)"/></g></g><path transform="translate(315 0)" d="M213.3 0L230.8 -48.2L187.2 -48.2L187.2 -61.2L245.8 -61.2L245.8 -48.2L228.6 0ZM187.2 21.6L187.2 -33.5L201.6 -33.5L201.6 21.6ZM144.2 1.1Q141.7 1.1 139.3 0.6Q136.9 0.1 134.8 -0.6L134.8 -12.9Q136.8 -12.2 139 -11.75Q141.2 -11.3 143.7 -11.3Q148.9 -11.3 152.65 -13.4Q156.4 -15.5 158.45 -19.9Q160.5 -24.3 160.5 -31.2Q160.5 -38.4 158.15 -42.45Q155.8 -46.5 152.1 -48.2Q148.4 -49.9 144.5 -49.9Q139.6 -49.9 135.9 -47.8Q132.2 -45.7 129.55 -41Q126.9 -36.3 125.1 -28.5L118.5 0L103.6 0L111.4 -35.4L103.1 -61.2L117.5 -61.2L121.7 -48.1L122.5 -48.1Q124.6 -52.6 127.55 -55.9Q130.5 -59.2 134.95 -61Q139.4 -62.8 146 -62.8Q151.5 -62.8 156.65 -60.9Q161.8 -59 165.9 -55.1Q170 -51.2 172.45 -45.25Q174.9 -39.3 174.9 -31.2Q174.9 -22.4 171.25 -15.05Q167.6 -7.7 160.75 -3.3Q153.9 1.1 144.2 1.1ZM41.3 0L41.3 -13L60.7 -13Q67.5 -13 71.65 -15.4Q75.8 -17.8 77.75 -22.1Q79.7 -26.4 79.7 -32Q79.7 -37.8 77.4 -41.85Q75.1 -45.9 71.2 -48Q67.3 -50.1 62.4 -50.1Q59 -50.1 56.55 -49.45Q54.1 -48.8 52.6 -47.7Q51.1 -46.6 50.4 -45.1Q49.7 -43.6 49.7 -41.8Q49.7 -38.5 51.9 -36.55Q54.1 -34.6 58.5 -34.6L61.4 -34.6L61.4 -22.9L58.1 -22.9Q50.4 -22.9 45.45 -25.4Q40.5 -27.9 38.15 -32.15Q35.8 -36.4 35.8 -41.8Q35.8 -46.8 37.85 -50.75Q39.9 -54.7 43.5 -57.4Q47.1 -60.1 51.95 -61.55Q56.8 -63 62.4 -63Q71.5 -63 78.55 -59Q85.6 -55 89.65 -48.05Q93.7 -41.1 93.7 -32Q93.7 -23 89.95 -15.75Q86.2 -8.5 78.85 -4.25Q71.5 0 60.7 0ZM8 0L8 -61.2L22.4 -61.2L22.4 0Z" fill="var(--lg-a)"/></svg></a><span class="emblems"><img src="../assets/img/space-directorate.png" alt="מנהלת החלל" width="224" height="210"><img src="../assets/img/iaf.png" alt="חיל האוויר" width="218" height="223"><img src="../assets/img/aman.png" alt="אגף המודיעין" width="224" height="224"></span>
   <span class="tb-spacer"></span>
   <nav class="tb-group" aria-label="ניווט ראשי">
     <a class="tb-btn" href="../maslul/">הקמפוס</a>
@@ -2122,7 +2167,8 @@ var App = (function () {
 })();
 
 /* The account page (/account/): the main way into the campus.
-   Signed out: sign in with Google. First time: finish registering (full name, phone, organization).
+   Signed out: sign in with Google. The first sign-in IS the registration: no form and nothing to confirm (the user,
+   2026-12-22), the name comes from the Google account and the person goes straight on to the campus.
    After that: my details, my courses, and the request to join the in-person Apollo course, which goes to the course commanders.
    Everything is read and written through the database functions campus.me / register / request_enrollment (campus/auth.js). */
 (function () {
@@ -2143,7 +2189,13 @@ var App = (function () {
   }
   (function () {
     var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
-    if (!q) return;
+    if (!q) {
+      /* the person already went on to that page, and now came to the account page by choice: they stay here. When the door
+         sends somebody back, the address always carries ?next= again. */
+      var done = readNext();
+      if (done && done.tries) saveNext(null);
+      return;
+    }
     try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
     /* back from Google: the address carries the sign-in itself (#access_token=… or ?code=…), which the sign-in library
        reads a moment later. It must stay in the address, and it is not a place in the page that was asked for. */
@@ -2174,6 +2226,9 @@ var App = (function () {
     }
     n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
     App.clear(root).appendChild(h('p', { class: 'app-load' }, 'פותחים את העמוד…'));
+    /* the campus does not take part in the change-of-page animation of a phone (engine/feel.js), and a browser reports one
+       that is left half way as an error there: so none is started on the way in */
+    window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
     var go = function () { location.replace(n.to); };
     A.door().then(go, go);
     return true;
@@ -2186,13 +2241,13 @@ var App = (function () {
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
   function draw() {
-    App.clear(root); root.removeAttribute('aria-busy');
+    App.clear(root); root.removeAttribute('aria-busy'); document.body.classList.remove('at-door');
     if (!ME) return root.appendChild(signedOut());
     var p = ME.profile;
     if (p.status === 'blocked') return root.appendChild(message('הגישה נחסמה', 'הגישה של החשבון ' + ME.email + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
     if (!p.registered_at) {
       if (p.status === 'pending' && ME.registration_mode === 'invite') return root.appendChild(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + ME.email + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
-      return root.appendChild(registerForm());
+      return enter();
     }
     if (p.status === 'pending') return root.appendChild(ME.registration_mode === 'open' ? opened()
       : message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
@@ -2200,15 +2255,31 @@ var App = (function () {
     home();
   }
 
+  /* The first sign-in: the account is registered by itself and the person goes on to the page that was asked for, or to
+     the campus. Whoever signed in while there was still a form and never sent it gets in the same way. */
+  function enter() {
+    var p = ME.profile;
+    root.setAttribute('aria-busy', 'true');
+    root.appendChild(h('p', { class: 'app-load' }, 'נכנסים לקמפוס…'));
+    A.rpc('register', { p_full_name: p.full_name || p.display_name || '', p_phone: p.phone || '', p_org: {}, p_accept: false }).then(function (m) {
+      if (!m.profile.registered_at) throw new Error('not registered');          /* never in a loop, whatever the server answers */
+      if (m.profile.status === 'active' && !wantsJoin && !readNext()) saveNext({ to: new URL(D.root + 'maslul/', location.href).pathname, at: Date.now(), tries: 0, last: 0 });
+      took(m);
+    }).catch(drawError);
+  }
+
   function signedOut() {
+    document.body.classList.add('at-door');
     var box = h('div', {}, [
-      App.signInCard({
+      h('div', { class: 'door' }, [App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
-        /* the registration is open (the user, 2026-12-21): who registers gets in at once. Whoever moves the setting back
+        /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
            to "approval" changes these two lines and the two on the landing page with it (docs/access.md). */
-        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם וטלפון, וחומרי הלימוד נפתחים מיד. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
-        foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנרשם. ההרשמה לוקחת דקה.'
-      }),
+        text: 'נכנסים עם חשבון Google. חומרי הלימוד נפתחים מיד, בלי טופס הרשמה. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
+        foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנכנס. בכניסה נשמרים השם והמייל מחשבון Google. האתר בלתי מסווג, ולא כותבים בו מידע מסווג.'
+      }), h('div', { class: 'door-v', 'aria-hidden': 'true' }, [
+        h('img', { class: 'v-earth', src: D.root + 'assets/entry/earth.webp', alt: '', width: 1100, height: 1099 }),
+        h('img', { class: 'v-iss', src: D.root + 'assets/entry/iss.webp', alt: '', width: 760, height: 715 })])]),
       privacy(false)
     ]);
     return box;
@@ -2233,7 +2304,7 @@ var App = (function () {
         }, function () {
           App.clear(box);
           [h('h2', {}, 'נשאר לעדכן את הפרטים'), h('p', { class: 'lead' }, 'אחד הפרטים חסר או לא מתאים לטופס של היום. מעדכנים, שומרים, והקמפוס נפתח.'),
-            detailsForm(false), outRow()].forEach(function (n) { box.appendChild(n); });
+            detailsForm(), outRow()].forEach(function (n) { box.appendChild(n); });
         });
       });
     });
@@ -2257,34 +2328,30 @@ var App = (function () {
     root.appendChild(h('section', { class: 'card pnl' }, [h('h2', {}, 'החשבון לא נטען'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)), h('div', { class: 'f-actions' }, [again]), h('div', { style: 'margin-top:12px' }, outRow())]));
   }
 
-  /* ---------- registration + editing my details ---------- */
-  function detailsForm(isNew) {
+  /* ---------- editing my details ---------- */
+  function detailsForm() {
     var p = ME.profile, guess = p.full_name || (/\s/.test(p.display_name || '') ? p.display_name : '');
     var base = App.form([
       { key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
-      { key: 'phone', label: 'טלפון נייד', required: true, max: 20, input: 'tel', inputmode: 'tel', autocomplete: 'tel', dir: 'ltr', placeholder: '0501234567' }
+      { key: 'phone', label: 'טלפון נייד (לא חובה)', max: 20, input: 'tel', inputmode: 'tel', autocomplete: 'tel', dir: 'ltr', placeholder: '0501234567' }
     ], { full_name: guess, phone: p.phone });
     var org = App.form(ME.forms.profile, p.org || {});
-    var c1 = h('input', { type: 'checkbox' }), c2 = h('input', { type: 'checkbox' });
-    var save = h('button', { class: 'btn', type: 'submit' }, isNew ? 'להשלים הרשמה' : 'לשמור');
-    var cancel = isNew ? null : h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
-    if (cancel) cancel.addEventListener('click', function () { editing = false; draw(); });
+    var save = h('button', { class: 'btn', type: 'submit' }, 'לשמור');
+    var cancel = h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
+    cancel.addEventListener('click', function () { editing = false; draw(); });
     var f = h('form', { class: 'f', novalidate: true }, [
       h('div', { class: 'f-two' }, base.nodes),
       org.nodes.length ? h('div', { class: 'f-two' }, org.nodes) : null,
-      isNew ? h('label', { class: 'f-check' }, [c1, h('span', {}, [h('b', {}, 'הפרטים שלי יישמרו במערכת הקמפוס'), 'השם והטלפון נשמרים כדי לנהל את הלמידה והקורסים. רואים אותם מנהלי הקמפוס, ואם אצטרף לקורס פרונטלי, גם מפקדי הקורס שלי. בקורסים הדיגיטליים, אחראי/ת הקורס והמפקד/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי.'])]) : null,
-      isNew ? h('label', { class: 'f-check' }, [c2, h('span', {}, [h('b', {}, 'לא אזין כאן מידע מסווג'), 'האתר פתוח באינטרנט. כותבים בו רק מידע בלתי מסווג: בלי מספרי יחידות, בלי שמות מבצעיים ובלי פרטים רגישים.'])]) : null,
       h('div', { class: 'f-actions' }, [save, cancel])
     ]);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var b = base.read(), o = org.read();
       if (!b || !o) return;
-      if (isNew && !(c1.checked && c2.checked)) return App.toast('כדי להירשם צריך לסמן את שני הסעיפים שבתחתית הטופס.', 'bad');
       App.run(save, function () {
-        return A.rpc('register', { p_full_name: b.full_name, p_phone: b.phone, p_org: o, p_accept: isNew }).then(function (m) {
+        return A.rpc('register', { p_full_name: b.full_name, p_phone: b.phone || '', p_org: o, p_accept: false }).then(function (m) {
           editing = false; took(m);
-          App.toast(isNew ? (m.profile.status === 'active' ? 'ההרשמה הושלמה. ברוכים הבאים לקמפוס.' : 'הפרטים נשמרו.') : 'הפרטים עודכנו.', 'ok');
+          App.toast('הפרטים עודכנו.', 'ok');
         }, function (e) {
           if (/invalid phone/.test(e.message)) base.mark('phone', e.text);
           else if (/invalid name/.test(e.message)) base.mark('full_name', e.text);
@@ -2293,14 +2360,6 @@ var App = (function () {
       });
     });
     return f;
-  }
-  function registerForm() {
-    return h('div', {}, [
-      h('div', { class: 'app-h' }, [h('div', {}, [h('h1', {}, 'השלמת הרשמה'), h('p', {}, ['נכנסת עם ', h('bdi', {}, ME.email), '. עוד כמה פרטים, פעם אחת, והחשבון מוכן.'])])]),
-      h('section', { class: 'card pnl' }, [detailsForm(true)]),
-      h('div', { style: 'margin:0 0 16px' }, outRow()),
-      privacy(false)
-    ]);
   }
 
   /* ---------- the signed-in home ---------- */
@@ -2483,8 +2542,9 @@ var App = (function () {
 
   function myDetails() {
     var p = ME.profile;
-    if (editing) return h('section', { class: 'card pnl' }, [h('h2', {}, 'הפרטים שלי'), h('div', { style: 'margin-top:12px' }, detailsForm(false))]);
-    var dl = h('dl', { class: 'kv' }, [h('dt', {}, 'שם מלא'), h('dd', {}, p.full_name || ''), h('dt', {}, 'טלפון'), h('dd', {}, h('bdi', {}, p.phone || ''))]);
+    if (editing) return h('section', { class: 'card pnl' }, [h('h2', {}, 'הפרטים שלי'), h('div', { style: 'margin-top:12px' }, detailsForm())]);
+    var dl = h('dl', { class: 'kv' }, [h('dt', {}, 'שם מלא'), h('dd', {}, p.full_name || '')]);
+    if (p.phone) { dl.appendChild(h('dt', {}, 'טלפון')); dl.appendChild(h('dd', {}, h('bdi', {}, p.phone))); }
     (ME.forms.profile || []).forEach(function (f) {
       var v = (p.org || {})[f.key];
       if (v != null && v !== '') { dl.appendChild(h('dt', {}, f.label)); dl.appendChild(h('dd', {}, String(v))); }
@@ -2499,7 +2559,7 @@ var App = (function () {
     return h('details', { class: 'card pnl' }, [
       h('summary', { style: 'cursor:pointer;font-weight:700' }, 'מה נשמר עליי, ומי רואה את זה'),
       h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
-        h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
+        h('li', {}, 'השם וכתובת המייל של חשבון Google, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס.'),
         /* these two lines, and the one on a course in a classroom below, are word for word the lines of the list in the
            settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
         h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.'),

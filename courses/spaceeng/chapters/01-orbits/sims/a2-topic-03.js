@@ -152,7 +152,7 @@
      ===================================================================================== */
   Campus.sim('t4-incl', function (host, api) {
     var C = api.colors, cv = api.canvas(0.66), tAnim = 0;
-    var inc = api.slider({ label: 'אינקלינציה', min: 0, max: 180, step: 0.1, value: I_ISS, unit: '°', digits: 1 });
+    var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.1, value: I_ISS, unit: '°', digits: 1 });
     var yaw = api.slider({ label: 'סיבוב המבט', min: -180, max: 180, step: 1, value: 40, unit: '°', digits: 0 });
     var out = api.readout(), say = quiet(out);
     api.note('לא בקנה מידה: המסלול מצויר רחוק מכדור הארץ, כדי שיהיה קל לראות את המישור. גם קצב הסיבוב של כדור הארץ אינו בקנה מידה. אפשר לגרור את התמונה כדי לסובב את המבט.');
@@ -179,7 +179,7 @@
       arrow(ctx, q[0].x, q[0].y, q[1].x, q[1].y, C.a, 2.5);                             // direction of the Earth's rotation: eastward
       plane3(ctx, api, C, view, o, false);
       labels3(ctx, api, C, view, o); hand.paint(ctx, C.c);
-      var head = 'אינקלינציה <span class="c-c">i</span> של <b>' + deg.toFixed(1) + '°</b>: ';
+      var head = 'נטייה <span class="c-c">i</span> של <b>' + deg.toFixed(1) + '°</b>: ';
       if (deg < 0.05) say(head + 'מסלול משווני. מישור המסלול מתלכד עם מישור המשווה, והלוויין נע עם כיוון הסיבוב של כדור הארץ.');
       else if (deg > 179.95) say(head + 'מסלול משווני רטרוגרדי. המישור הוא שוב מישור המשווה, אבל הלוויין נע נגד כיוון הסיבוב של כדור הארץ, והנורמל <span class="c-c">h</span> פונה דרומה.');
       else if (Math.abs(deg - 90) < 0.05) say(head + 'מסלול קוטבי. המישור מאונך למשווה, והלוויין עובר מעל שני הקטבים.');
@@ -199,7 +199,7 @@
     var yaw = api.slider({ label: 'סיבוב המבט', min: -180, max: 180, step: 1, value: 20, unit: '°', digits: 0 });
     var tg = api.toggle({ label: 'מישורים נוספים', value: false, onChange: function (on) { ghosts = on; } });
     var out = api.readout(), say = quiet(out);
-    api.note('לא בקנה מידה. האינקלינציה קבועה כאן, 51.6°, כמו של תחנת החלל. הקו המקווקו הוא קו הצמתים. אפשר לגרור את התמונה כדי לסובב את המבט.');
+    api.note('לא בקנה מידה. הנטייה קבועה כאן, 51.6°, כמו של תחנת החלל. הקו המקווקו הוא קו הצמתים. אפשר לגרור את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.Om != null) om.set(s.Om); if (s.yaw != null) yaw.set(s.yaw); if (s.ghosts != null) tg.set(s.ghosts); });
     spin(api, cv, yaw);
     function vw() { return mkView(cv, yaw.value, 0.5, 5.6, 4.5, 0.1); }
@@ -220,8 +220,8 @@
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
       labels3(ctx, api, C, view, o); hand.paint(ctx, C.b);
-      say('ה<span class="c-b">צומת העולה</span> נמצא <b>' + om.value.toFixed(0) + '°</b> מזרחה מנקודת האביב, הכיוון הקבוע בשמיים. זו הזווית <span class="c-b">Ω</span>. האינקלינציה נשארה <b>51.6°</b>. מה שמשתנה הוא הכיוון שאליו המישור פונה במרחב.' +
-        (ghosts ? ' המסלולים האפורים: אותה אינקלינציה בדיוק, עם <span class="c-b">Ω</span> גדולה ב-<b>90°</b>, ב-<b>180°</b> וב-<b>270°</b>.' : ''));
+      say('ה<span class="c-b">צומת העולה</span> נמצא <b>' + om.value.toFixed(0) + '°</b> מזרחה מנקודת האביב, הכיוון הקבוע בשמיים. זו הזווית <span class="c-b">Ω</span>. הנטייה נשארה <b>51.6°</b>. מה שמשתנה הוא הכיוון שאליו המישור פונה במרחב.' +
+        (ghosts ? ' המסלולים האפורים: אותה נטייה בדיוק, עם <span class="c-b">Ω</span> גדולה ב-<b>90°</b>, ב-<b>180°</b> וב-<b>270°</b>.' : ''));
     }
     api.onDraw(draw);
     api.loop(function (dt) { tAnim += dt; draw(); });
@@ -253,7 +253,7 @@
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
       labels3(ctx, api, C, view, { R: 1, RO: RO, RD: RO * 1.12, i: I_GPS * DEG, Om: 0, fixed: true });
       for (k = 0; k < n; k++) list.push('<b>' + (k * 60) + '°</b>');
-      say((n === 1 ? 'מישור אחד' : '<b>' + n + '</b> מישורים') + ', באינקלינציה של <b>55°</b>.' + (n > 1 ? ' ההבדל היחיד ביניהם הוא <span class="c-b">Ω</span>: ' + list.join(', ') + '.' : '') +
+      say((n === 1 ? 'מישור אחד' : '<b>' + n + '</b> מישורים') + ', בנטייה של <b>55°</b>.' + (n > 1 ? ' ההבדל היחיד ביניהם הוא <span class="c-b">Ω</span>: ' + list.join(', ') + '.' : '') +
         ' בכל מישור 4 לוויינים, ובסך הכול <b>' + (4 * n) + '</b>.' + (n === 6 ? ' זה המבנה הבסיסי של מערכת ה-GPS: 24 לוויינים בשישה מישורים.' : ''));
     }
     api.onDraw(draw);
@@ -266,7 +266,7 @@
   Campus.sim('t4-inertial', function (host, api) {
     var C = api.colors, cv = api.canvas(0.7), RATE = 360 / T_SID_H, OM = 40, tNow = 0, run = false, syncing = false;
     var ts = api.slider({ label: 'שעות שעברו', min: 0, max: 24, step: 0.1, value: 0, unit: 'שעות', digits: 1, onInput: function (v) { if (!syncing) tNow = v; } });
-    var tg = api.toggle({ label: 'הפעל', value: false, onChange: function (on) { run = on; } });
+    var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
     var out = api.readout();
     api.note('לא בקנה מידה. ברגע ההתחלה קו גריניץ\' פונה אל נקודת האביב. מישור המסלול מוצג כאן כקבוע לגמרי; בפועל הוא נסחף לאט, כמה מעלות ביום, ועל כך בפרק 5.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); ts.set(s.t); } });

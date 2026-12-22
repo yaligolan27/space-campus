@@ -31,12 +31,16 @@
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
-   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark.
+   The way into the site (<html data-entry>, the account page) has one look for everybody, the default one, by day, and no
+   button. Only somebody who is already signed in sees it in the light they chose inside. */
 (function () {
   var KEY = 'campus:theme', root = document.documentElement;
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var ENTRY = root.hasAttribute('data-entry');
+  function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  function read() { if (ENTRY && !known()) return 'light'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
@@ -63,7 +67,7 @@
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
-    if (document.getElementById('theme-toggle')) return;
+    if (ENTRY || document.getElementById('theme-toggle')) { apply(read()); return; }
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
@@ -494,6 +498,11 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .quiz .q,.exam .q,.modal-card .q{background:var(--bg2)}
 .recap h4{color:var(--accent)}.recall h4{color:var(--b)}.capstone h4{color:var(--star)}
 .recap ol,.recall ol{margin:0;padding-inline-start:22px}
+.recap .keys{margin:12px 0 0;font-size:.95em}
+.stop{margin:30px 0;padding:14px 0;border-block:1px dashed var(--hair);text-align:center;color:var(--muted);font-size:.95em}
+.stop p{margin:0}
+.worked{border:2px solid var(--hair);border-radius:var(--radius);padding:18px 20px;margin:28px 0}.worked h4{margin:0 0 8px;font-size:17px;color:var(--b)}.worked h5{margin:16px 0 6px;font-size:16px}.worked ol{margin:8px 0;padding-inline-start:22px}
+.ans>summary{cursor:pointer;padding:5px 0}.ans>summary:hover{color:var(--b)}.ans>p{margin:2px 0 10px;color:var(--b)}.ans-hint{margin:0 0 6px;font-size:15px;opacity:.8}
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
@@ -1127,13 +1136,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-glow:none;--m-stars:none;
 }
 
-/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+/* The logo: the name "קמפוס חלל", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
    everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
    around when the logo is pointed at or reached with the keyboard. */
 :root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
 :root[data-theme="light"]{--lg-a:#14162B}
 .logo{display:block;flex:none;overflow:visible}
-.logo-word{height:46px;aspect-ratio:3.416}
+.logo-word{height:42px;aspect-ratio:4.792}
 .logo-mark{width:36px;height:36px}
 .logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
 @media (prefers-reduced-motion:no-preference){
@@ -1141,6 +1150,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
+/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
+   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+.emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
+.emblems img{display:block;width:auto;height:32px;flex:none}
+:root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}
+@media (max-width:1100px){.topbar .emblems{display:none}}
 
 /* GENERATED by tools/maslul_recolor.py: do not edit. The literal golds of the current design, in the blue of the new
    one, for pages under <html data-ui="new">. engine/maslul.css comes after this file and decides where they differ. */
@@ -1518,8 +1533,36 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
   :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
-@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:34px}}
-@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:28px}}
+@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:30px}}
+@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:27px}}
+
+/* the sign-in screen of the account page: the hero of the landing page once more (campus/landing.css), so that the way in
+   is one place: the words on campus blue, the real Earth and the station beside them */
+:root[data-ui=new] .at-door .topbar .tb-group{display:none}
+:root[data-ui=new] .at-door .topbar .emblems{display:inline-flex}
+:root[data-ui=new] .at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
+:root[data-ui=new] .at-door .wrap.app{max-width:1132px}
+:root[data-ui=new] .door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
+:root[data-ui=new] .door .signin{position:relative;z-index:1;flex:0 1 530px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:46px 52px 48px;background:none;border:0;box-shadow:none;color:#FFFFFF}
+:root[data-ui=new] .door .signin h1{font-size:46px;letter-spacing:-.02em;text-wrap:balance;color:#FFFFFF}
+:root[data-ui=new] .door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
+:root[data-ui=new] .door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
+:root[data-ui=new] .door .signin .btn{min-height:54px;background:#FFFFFF;color:#1B43B8;box-shadow:0 4px 0 rgba(8,20,70,.35)}
+:root[data-ui=new] .door-v img{position:absolute;height:auto;max-width:none}
+:root[data-ui=new] .door-v .v-earth{width:600px;left:-110px;top:92px}
+:root[data-ui=new] .door-v .v-iss{width:262px;left:236px;top:22px}
+@media (max-width:860px){
+  :root[data-ui=new] .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
+  :root[data-ui=new] .door .signin{flex:none;padding:30px 24px 0}
+  :root[data-ui=new] .door .signin h1{font-size:36px}
+  :root[data-ui=new] .door .signin p{font-size:17px}
+  :root[data-ui=new] .door .signin .btn{align-self:stretch}
+  :root[data-ui=new] .door-v{position:relative;height:210px;margin-top:22px}
+  :root[data-ui=new] .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
+  :root[data-ui=new] .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
+  :root[data-ui=new] .at-door .topbar .emblems{gap:6px}
+  :root[data-ui=new] .at-door .topbar .emblems img{height:24px}
+}
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}
 .skip-link:focus{transform:none}
@@ -1530,7 +1573,7 @@ main:focus{outline:none}
 <a class="skip-link" href="#article" onclick="var m=document.getElementById('article');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <div id="progress"></div>
 <header class="topbar">
-  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b></a>
+  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b><span class="emblems"><img src="../../assets/img/space-directorate.png" alt="מנהלת החלל" width="224" height="210"><img src="../../assets/img/iaf.png" alt="חיל האוויר" width="218" height="223"><img src="../../assets/img/aman.png" alt="אגף המודיעין" width="224" height="224"></span></a>
   <h1 class="crumbs"><strong>פרק 5 · הפרעות מסלול ותמרונים</strong></h1>
   <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
        table of contents opens from the first tab, and the last tab leads back to the course map, open on this chapter. -->
@@ -1621,7 +1664,7 @@ main:focus{outline:none}
 
 <h3 id="t1-s3">פרצסיה: המישור מסתובב ולא נופל</h3>
 <p>יש לנו כוח קטן שמושך את הלוויין תמיד אל מישור המשווה. מה הוא יעשה למסלול נטוי, אחרי אלפי הקפות? נחש לפני שתבדוק.</p>
-<div class="check" data-q="q-t1-p1"></div>
+<div class="check guess" data-q="q-t1-p1"></div>
 <p>בהדגמה הלוויין משלים שלוש הקפות סביב כדור ארץ שהפחיסות שלו הוגזמה פי 40. המסלול לא מצויר לפי נוסחה מוכנה: הוא מחושב צעד אחרי צעד מהכוחות, כולל המשיכה של החגורה. <span class="c-d">הנקודות הוורודות</span> מסמנות איפה הלוויין חוצה את קו המשווה בדרכו צפונה.</p>
 <figure class="sim" data-sim="t1-kick" data-locked-by="q-t1-p1"><figcaption>שלוש הקפות, מבט ממערכת שלא מסתובבת עם כדור הארץ. עקוב אחרי נקודות החצייה ואחרי הנטייה.</figcaption></figure>
 <p>המסלול לא נשכב על קו המשווה. הנטייה בסוף ההקפה השלישית זהה כמעט לנטייה בהתחלה. מה שהשתנה הוא מקום החצייה: כל חצייה נופלת מערבה מקודמתה. המישור כולו מסתובב סביב הציר של כדור הארץ, כמו דלת על ציר, בלי לשנות את השיפוע שלו.</p>
@@ -1710,7 +1753,7 @@ main:focus{outline:none}
 
 <h3 id="t2-s5">מי שולט באיזה גובה</h3>
 <p>לפני שתפתח את ההדמיה הבאה, נסה לנחש.</p>
-<div class="check" data-q="q-t2-p1"></div>
+<div class="check guess" data-q="q-t2-p1"></div>
 <figure class="sim" data-sim="t2-who" data-locked-by="q-t2-p1"><figcaption>הגודל של כל הפרעה מול הגובה, ביחס לכבידה של כדור הארץ (הקו המקווקו). כל שנתה בציר האנכי: פי 100.</figcaption></figure>
 <p>התמונה משתנה עם הגובה. <a class="sim-set" data-sim="t2-who" data-state='{"h":420}'>בגובה של תחנת החלל</a> הפחיסות גדולה מכל השאר פי אלפים. ככל שעולים היא נחלשת מהר, והשמש והירח מתחזקים לאט. <a class="sim-set" data-sim="t2-who" data-state='{"h":20200}'>בגובה של לווייני GPS</a> הפחיסות עדיין מובילה, אבל רק פי 11 מהירח. <a class="sim-set" data-sim="t2-who" data-state='{"h":35786}'>בגובה הגאוסטציונרי</a> הירח כמעט משתווה לה, והירח והשמש יחד כבר עולים עליה.</p>
 <p>והגרר? עבור אל <a class="sim-set" data-sim="t2-who" data-state='{"h":800,"f":"mid"}'>גובה 800 ק"מ</a>. הירח מושך שם את הלוויין חזק פי 100 משאריות האוויר.</p>
@@ -1764,7 +1807,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s2">צפיפות האוויר: גובה, שמש, יום ולילה</h3>
 <p>המהירות של לוויינים נמוכים כמעט זהה, והשטח נקבע בתכנון. מה שמשתנה, ובסדרי גודל, הוא הצפיפות. ספר הקורס מונה ארבעה דברים שהיא תלויה בהם: הגובה, יום ולילה, עונות השנה ומחזור השמש. נתחיל בניחוש.</p>
-<div class="check" data-q="q-t3-p1"></div>
+<div class="check guess" data-q="q-t3-p1"></div>
 <figure class="sim" data-sim="t3-density" data-locked-by="q-t3-p1"><figcaption>צפיפות האוויר מול הגובה. הקו הכתום: הפעילות שבחרת. הרצועה הכחולה: כל הטווח, משמש שקטה עד שמש סוערת.</figcaption></figure>
 <p><b>הגובה.</b> האטמוספרה לא נגמרת בקו ברור. היא הולכת ומידלדלת, ובגובה של לוויינים נמוכים הצפיפות נחתכת בחצי בכל 40 עד 50 ק"מ. לכן הבדל של 100 ק"מ בגובה הוא הבדל של פי ארבעה ויותר בגרר.</p>
 <p><b>השמש.</b> האוויר בגבהים האלה מתחמם מהקרינה העל-סגולה ומקרינת הרנטגן של השמש. אוויר חם מתפשט, ולאטמוספרה יש רק כיוון אחד להתפשט אליו: למעלה. לכן כשהשמש פעילה יותר, האטמוספרה כולה מתנפחת, ובגובה קבוע יש יותר אוויר. השמש עוברת <span class="term" data-term="solar-cycle">מחזור פעילות</span> של כ-11 שנים, ומודדים אותו במדד שנקרא <span class="term" data-term="f107">F10.7</span>. <a class="sim-set" data-sim="t3-density" data-state='{"h":400,"f":65}'>בשפל המחזור</a> ו<a class="sim-set" data-sim="t3-density" data-state='{"h":400,"f":250}'>בשיא חזק</a> הצפיפות בגובה 400 ק"מ שונה פי 20 ויותר. ככל שעולים ההבדל גדל: <a class="sim-set" data-sim="t3-density" data-state='{"h":800,"f":140}'>בגובה 800 ק"מ</a> הרצועה הכחולה רחבה פי כמה.</p>
@@ -1844,7 +1887,7 @@ main:focus{outline:none}
 
 <h3 id="t4-s2">העלאת גובה בשתי פעימות: מעבר הוהמן</h3>
 <p>נחזור ללוויין שבגובה 420 ק"מ. לפני שתפתח את ההדמיה, ענה.</p>
-<div class="check" data-q="q-t4-p1"></div>
+<div class="check guess" data-q="q-t4-p1"></div>
 <figure class="sim" data-sim="t4-hohmann" data-locked-by="q-t4-p1"><figcaption>מעבר ממסלול מעגלי בגובה 420 ק"מ למסלול מעגלי גבוה יותר. בחר שלב וראה איך המסלול משתנה אחרי כל פעימה.</figcaption></figure>
 <p>עבור על השלבים לפי הסדר. <a class="sim-set" data-sim="t4-hohmann" data-state='{"h":4500,"stage":1}'>אחרי פעימה אחת</a> של 839 מטר בשנייה, המסלול הוא אליפסה. הנקודה שבה ניתנה הפעימה היא עכשיו הפריגיאה, בגובה 420 ק"מ, והצד הנגדי הוא האפוגיאה, בגובה 4,500 ק"מ. זה בדיוק הכלל השני והשלישי. אם לא נעשה דבר, הלוויין יחזור ל-420 ק"מ בכל הקפה.</p>
 <p>כדי להישאר למעלה צריך פעימה שנייה, והמקום שלה הוא האפוגיאה. שם הלוויין נע לאט מדי בשביל מסלול מעגלי: 5.31 ק"מ בשנייה, כשנדרשים 6.06. <a class="sim-set" data-sim="t4-hohmann" data-state='{"h":4500,"stage":2}'>פעימה שנייה</a> של 745 מטר בשנייה, שוב בכיוון התנועה, מרימה את הצד הנגדי, שהוא הפריגיאה, עד שגם היא בגובה 4,500 ק"מ. ספר הקורס מתאר את אותו רצף: תיקון ראשון, התפקידים של האפוגיאה והפריגיאה מתהפכים, ותיקון שני בנקודה הגבוהה החדשה.</p>
@@ -1942,7 +1985,7 @@ main:focus{outline:none}
 <li>סוכנות החלל האירופית מחייבת את המשימות שלה ב-5 שנים מאז סוף 2023, ודורשת סיכוי של 90% לפחות שהפינוי יצליח.</li>
 </ul>
 <p>איך עומדים בזה? נסה לנחש לפני שתפתח את ההדמיה.</p>
-<div class="check" data-q="q-t5-p1"></div>
+<div class="check guess" data-q="q-t5-p1"></div>
 <figure class="sim" data-sim="t5-disposal" data-locked-by="q-t5-p1"><figcaption>כמה זמן נשאר הלוויין במסלול אחרי פעימת בלימה אחת, מול גודל הפעימה. הקווים המקווקווים: 5 שנים ו-25 שנים.</figcaption></figure>
 <p>לא צריך להוריד את כל המסלול. מספיקה פעימה אחת נגד כיוון התנועה, שמורידה את הצד הנגדי: הפריגיאה. משם הגרר ממשיך לבד, כמו בנושא 3: הוא בולם בפריגיאה, והאפוגיאה יורדת. <a class="sim-set" data-sim="t5-disposal" data-state='{"alt":800,"dv":0}'>לוויין שנעזב בגובה 800 ק"מ</a> יישאר שם כ-280 שנה. <a class="sim-set" data-sim="t5-disposal" data-state='{"alt":800,"dv":116}'>פעימה של 116 מטר בשנייה</a>, כ-5% מהמסה שלו, מקצרת את זה ל-5 שנים. <a class="sim-set" data-sim="t5-disposal" data-state='{"alt":800,"dv":200}'>פעימה של 200</a> מכניסה אותו לאטמוספרה מיד: זו הכניסה המבוקרת מנושא 3. ושים לב ל<a class="sim-set" data-sim="t5-disposal" data-state='{"alt":600,"dv":0}'>גובה 600 ק"מ</a>: שם לוויין טיפוסי עומד בהנחיית 25 השנים בלי לעשות דבר, אבל לא בכלל 5 השנים.</p>
 <p><b>מסלול גאוסטציונרי: להעלות.</b> משם אי אפשר לחזור לאטמוספרה: זה היה עולה כ-1,500 מטר בשנייה, פי 30 מהתקציב של שנה. במקום זה מעלים את הלוויין ב-300 ק"מ בערך מעל הטבעת, אל <span class="term" data-term="graveyard">מסלול קבורה</span> (Graveyard orbit). המחיר הוא 11 מטר בשנייה, כמו שלושה חודשים של תחזוקת עמדה. שם אין גרר, והלוויין יישאר לנצח, אבל מחוץ לטבעת שכולם משתמשים בה.</p>
@@ -1980,7 +2023,7 @@ main:focus{outline:none}
 <h3 id="t6-s1">מסלול הליוסינכרוני: החישוב</h3>
 <p>תזכורת מפרק 4: ב<span class="term" data-term="sso">מסלול הליוסינכרוני</span> (Sun-synchronous orbit) הלוויין חוצה את קו המשווה בכל יום באותה <span class="term" data-term="local-time">שעה מקומית</span>, למשל 10:30, ולכן מצלם כל מקום באותו אור. לשם כך הזווית בין מישור המסלול לבין הכיוון אל השמש צריכה להישאר קבועה.</p>
 <p>ספר הקורס מונה שני דברים שמשנים את הזווית הזאת. הראשון: כדור הארץ מקיף את השמש, ולכן הכיוון אל השמש מתקדם מזרחה, 360° בשנה, שהם 0.9856° ביום. השני: הפרצסיה מסובבת את מישור המסלול. כדי שהזווית לא תשתנה, המישור צריך להסתובב 0.9856° ביום מזרחה, יחד עם השמש. לפני שתראה איזה מסלול עושה את זה, נחש.</p>
-<div class="check" data-q="q-t6-p1"></div>
+<div class="check guess" data-q="q-t6-p1"></div>
 <p>בהדגמה <span class="c-b">הקו הכתום</span> הוא מישור המסלול, במבט מעל הקוטב הצפוני, והגרף מראה את השעה המקומית שבה הלוויין חוצה את קו המשווה, לאורך השנה. הגובה 600 ק"מ, כמו בדוגמה של הספר. הזז את הנטייה וחפש את המקום שבו הקו בגרף ישר.</p>
 <figure class="sim" data-sim="t6-sso" data-locked-by="q-t6-p1"><figcaption>הקו האפור המקווקו: המישור בהתחלה, כשהשעה המקומית במעבר היא 10:30. הקו הכתום: המישור אחרי מספר החודשים שבחרת.</figcaption></figure>
 <p>התחל <a class="sim-set" data-sim="t6-sso" data-state='{"h":600,"inc":90,"t":3}'>במסלול קוטבי</a>. בנטייה של 90° המישור לא מסתובב כלל, השמש מתרחקת ממנו, ושעת המעבר מקדימה בשעתיים בכל חודש: אחרי שלושה חודשים, 4:30 לפנות בוקר. כדי שהמישור יסתובב מזרחה צריך <span class="term" data-term="retrograde">מסלול נסוג</span>, נטייה גדולה מ-90°. אבל רק מעט מעבר לה: בגובה הזה המישור יכול להסתובב עד 7° ביום, ואנחנו צריכים פחות ממעלה. <a class="sim-set" data-sim="t6-sso" data-state='{"h":600,"inc":97.79,"t":12}'>בנטייה של 97.79°</a> הקו בגרף ישר: שנה שלמה, והלוויין עדיין עובר ב-10:30.</p>

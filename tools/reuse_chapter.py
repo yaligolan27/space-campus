@@ -14,7 +14,8 @@ The recipe is a Python file (see courses/spaceeng/chapters/01-orbits/plan/recipe
   TOPICS       the topics of the new chapter, each {title, sub, intro, sections, recap, recall, next}
                a section is {title, sum?, parts}; a part is ("new", html) or ("src", key, anchor, {options})
                options: from / until (keep from / up to a marker), deep=False (drop the "העמקה" boxes), drop=[regex],
-               sub=[(old, new)], no_q=[question ids of the source to leave out]
+               sub=[(old, new)], move=[(regex, marker)] (a passage goes to just before the marker, after the subs),
+               no_q=[question ids of the source to leave out]
   SUBS         [(old, new)] exact replacements in the finished text (each must match exactly once), or
                ("re", pattern, new) for a sentence with markup inside (also exactly once; --subs prints what it replaced)
   DSUBS        [(old, new)] or ("re", pattern, new): replacements in every text of the data files (questions, ideas,
@@ -29,6 +30,8 @@ The recipe is a Python file (see courses/spaceeng/chapters/01-orbits/plan/recipe
   QUIZ_FIRST   {(key, question id)} quiz questions to prefer
   EXTRA_SIMS   {(key, simulation id): new id} simulations of a source that the hand-written pages show (the summary)
   JSUBS        [(old, new)] replacements in the text of the simulation files (each must be found)
+
+  DETACHED     a sentence saying since when and why the chapter is edited by hand; the tool then refuses to run on it
 
 What it writes (and nothing else): content/topic-NN.html, sims/a<key>-*.js, and data/10-atoms.json, 20-map.json,
 30-glossary.json, 40-checks-tN.json, 50-quiz-tN.json, 60-exam.json, 70-review-tN.json.
@@ -112,6 +115,14 @@ def take(src, anchor, opt):
         if h.count(old) != 1:
             sys.exit(f"{src.key}:{anchor}: 'sub' text found {h.count(old)} times: {old[:60]}")
         h = h.replace(old, new)
+    for pat, marker in opt.get("move", []):
+        found = list(re.finditer(pat, h, flags=re.S))
+        if len(found) != 1:
+            sys.exit(f"{src.key}:{anchor}: 'move' pattern found {len(found)} times: {pat[:60]}")
+        rest = h[:found[0].start()] + h[found[0].end():]
+        if rest.count(marker) != 1:
+            sys.exit(f"{src.key}:{anchor}: 'move' marker found {rest.count(marker)} times: {marker[:60]}")
+        h = rest.replace(marker, found[0].group(0) + marker)
     for q in opt.get("no_q", []):
         h, n = re.subn(r'<div class="check" data-q="%s"></div>\s*' % re.escape(q), "", h)
         if n != 1:
@@ -160,6 +171,8 @@ def main():
     spec = importlib.util.spec_from_file_location("recipe", rp)
     R = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(R)
+    if getattr(R, "DETACHED", ""):
+        sys.exit(f"{rp.parent.parent.name} is edited by hand now, and this tool would overwrite it.\n{R.DETACHED}")
     out = rp.parent.parent
     srcs = {k: Src(R.SRC_COURSE, k, slug) for k, slug in R.SOURCES.items()}
     no_q = set(getattr(R, "NO_Q", set()))

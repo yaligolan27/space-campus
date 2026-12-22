@@ -1,0 +1,547 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 280.74,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 9.13,
+   "cap": "סיכום קצר של הנושא השני: אם השעון בטלפון טועה באלפית שנייה, איך המיקום יוצא מדויק?",
+   "say": "A short summary of topic two: if the phone's clock is off by a millisecond, how is the position right?",
+   "voice": [
+    0.15,
+    8.58
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 10.13,
+   "d": 9.658,
+   "cap": "בלוויין יש שעון אטומי, מדויק לננו-שניות. בטלפון יש גביש קוורץ של כמה שקלים, שיכול לטעות באלפיות שנייה.",
+   "say": "The satellite's atomic clock is good to nanoseconds. A phone's quartz crystal costs a few shekels, and can be off by milliseconds.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    8.844
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 19.788,
+   "d": 10.058,
+   "cap": "ואלפית שנייה היא 300 ק״מ. אבל לא צריך שעון טוב: את הטעות שלו מודדים יחד עם המקום.",
+   "say": "And a millisecond is three hundred kilometers. But you don't need a good clock: its error is measured along with the position.",
+   "voice": [
+    0.15,
+    9.508
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    7.602
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.846,
+   "d": 8.002,
+   "cap": "שעון מקלט שמקדים מאריך את כל המרחקים, וכולם באותה כמות, כי זה אותו שעון.",
+   "say": "A receiver clock running ahead makes every distance too long, all by the same amount: it's one clock.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.806,
+    5.532
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 37.848,
+   "d": 8.002,
+   "cap": "להפרש הזה קוראים היסט שעון, ולמרחק שנמדד איתו, פסאודו-טווח: ״כמעט מרחק״.",
+   "say": "That offset is the clock bias, and the distance measured with it is a pseudorange: almost a range.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.22,
+    5.946
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 45.85,
+   "d": 8.83,
+   "cap": "דוגמה: שעון שמקדים ב-10 מיקרו-שניות מגדיל כל מעגל ב-3 ק״מ. המעגלים כבר לא נפגשים, ונשאר משולש.",
+   "say": "Example: a clock ten microseconds ahead grows every circle by three kilometers. They no longer meet; a triangle is left.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    7.188
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 54.68,
+   "d": 10.472,
+   "cap": "המקלט מנחש את ההיסט, ורק ניחוש אחד מכווץ את המשולש לנקודה. הוא נותן גם את ההיסט וגם את המקום.",
+   "say": "The receiver guesses the bias, and only one guess shrinks the triangle to a point. It gives both the bias and the position.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    7.188
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 65.152,
+   "d": 9.244,
+   "cap": "בנוסחה: כל פסאודו-טווח שנמדד הוא המרחק האמיתי ללוויין k, ועוד היסט השעון כפול מהירות האור.",
+   "say": "In symbols: each measured pseudorange is the true distance to satellite k, plus the clock bias times the speed of light.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.048,
+    6.36
+   ]
+  },
+  {
+   "id": "a8",
+   "t": 74.396,
+   "d": 7.574,
+   "cap": "המקום של המקלט הוא x, y, z. המקום של הלוויין מגיע מהודעת הניווט, ו-b הוא ההיסט.",
+   "say": "x, y, z: the receiver's position. The satellite's comes from the navigation message. b: the bias.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    1.806,
+    3.048,
+    6.36
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 81.97,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 82.57,
+   "d": 8.002,
+   "cap": "ארבעה נעלמים, שלושה למקום ואחד לשעון, דורשים ארבע משוואות: ארבעה לוויינים לפחות.",
+   "say": "Four unknowns, three for the position and one for the clock, need four equations: at least four satellites.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.15,
+    5.532,
+    6.774
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 90.572,
+   "d": 6.346,
+   "cap": "במישור יש רק שני נעלמים למקום, ולכן הספיקו שלושה משדרים.",
+   "say": "In the plane, the position has only two unknowns, so three transmitters were enough.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    0.978,
+    4.29
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 96.918,
+   "d": 9.244,
+   "cap": "ספר הקורס אומר ששלושה לוויינים מספיקים. זה נכון רק עם שעון מושלם. במרחב צריך ארבעה.",
+   "say": "The course book says three satellites are enough. That's true only with a perfect clock. In three dimensions you need four.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 106.162,
+   "d": 5.104,
+   "cap": "ספינה, שיודעת את הגובה שלה, יכולה להסתפק בשלושה.",
+   "say": "A ship, which knows its height, can make do with three.",
+   "voice": [
+    0.15,
+    4.554
+   ],
+   "cues": [
+    0.564,
+    4.29
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 111.266,
+   "d": 10.986,
+   "cap": "וההפתעה: המקלט לא צריך שעון מדויק. הוא שואל את הדיוק של השעונים האטומיים דרך הלוויין הרביעי, ולכן שבב זול מספיק.",
+   "say": "The surprise: the receiver needs no accurate clock. It borrows the atomic clocks' accuracy through the fourth satellite, so a cheap chip will do.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    8.844
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 122.252,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 122.852,
+   "d": 9.244,
+   "cap": "המשוואות לא ליניאריות, בגלל השורש. אז המקלט מנחש, בודק כמה הוא טועה, ומתקן.",
+   "say": "The equations aren't linear, because of the square root. So the receiver guesses, checks how far off it is, and corrects.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.462,
+    5.118,
+    8.43
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 132.096,
+   "d": 8.83,
+   "cap": "הוא מתחיל מהמקום האחרון שלו, משווה את הפסאודו-טווחים הצפויים למדודים, ומתקן מקום ושעון יחד.",
+   "say": "It starts from its last position, compares the expected pseudoranges with the measured ones, and corrects position and clock together.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    8.016
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 140.926,
+   "d": 8.002,
+   "cap": "כל צעד מקטין את הטעות פי עשרות. אחרי שלושה או ארבעה צעדים היא קטנה ממילימטר.",
+   "say": "Each step cuts the error tens of times. After three or four steps, it's smaller than a millimeter.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.22,
+    7.188
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 148.928,
+   "d": 10.472,
+   "cap": "בפועל רואים עשרה לוויינים ויותר. המקלט בוחר את הפתרון שמתאים לכולם הכי טוב, ולוויין שלא מסתדר עם האחרים נפסל.",
+   "say": "In practice, ten satellites and more are in view. The receiver takes the best fit, and a satellite that disagrees is thrown out.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    8.016
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 159.4,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 160.0,
+   "d": 8.416,
+   "cap": "כל זה נשען על שעוני לוויינים שמסכימים לננו-שניות: כמה שעונים אטומיים בכל לוויין, של צזיום או רובידיום.",
+   "say": "All this rests on satellite clocks that agree to nanoseconds: several atomic clocks in each satellite, cesium or rubidium.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.048,
+    4.704,
+    6.774
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 168.416,
+   "d": 8.83,
+   "cap": "גם הם סוטים, לפעמים עד אלפית שנייה, ומקטע הבקרה משדר את התיקון בהודעת הניווט.",
+   "say": "They drift too, sometimes by up to a millisecond, and the control segment broadcasts the correction in the navigation message.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.564,
+    4.704
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 177.246,
+   "d": 10.072,
+   "cap": "ויש יחסות. לפי היחסות הכללית, כבידה חלשה, למעלה, מקדימה את השעון. לפי הפרטית, מהירות מאטה אותו.",
+   "say": "Then there's relativity. By general relativity, weaker gravity higher up makes a clock run fast. By special relativity, speed makes it run slow.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    6.774
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 187.318,
+   "d": 8.002,
+   "cap": "בגובה של GPS: 45 מיקרו-שניות ביום קדימה מהכבידה, 7 אחורה מהמהירות. בסך הכול 38 ביום.",
+   "say": "At GPS altitude: forty-five microseconds a day ahead from gravity, seven behind from speed. Net, thirty-eight a day.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 195.32,
+   "d": 8.402,
+   "cap": "כפול 300 מטר, זה יותר מ-11 ק״מ ביום. בלי תיקון, המיקום היה בורח בקילומטרים.",
+   "say": "Times three hundred meters, that's over eleven kilometers a day. Uncorrected, the position would be off by kilometers.",
+   "voice": [
+    0.15,
+    7.852
+   ],
+   "cues": [
+    2.634,
+    4.29
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 203.722,
+   "d": 7.174,
+   "cap": "בתחנת החלל המהירות מנצחת, ובגובה של כ-3,200 ק״מ שתי ההשפעות מתקזזות.",
+   "say": "On the space station, speed wins. At about three thousand two hundred kilometers, the two cancel.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.392,
+    3.462
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 210.896,
+   "d": 8.816,
+   "cap": "את התיקון עושים לפני השיגור: מכוונים את השעון לתדר נמוך מעט, ובחלל הוא מתקתק בדיוק נכון.",
+   "say": "The fix is made before launch: the clock is tuned slightly low, and in orbit it ticks just right.",
+   "voice": [
+    0.15,
+    8.266
+   ],
+   "cues": [
+    2.22,
+    4.704,
+    7.602
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 219.712,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 220.312,
+   "d": 9.244,
+   "cap": "ותוצאת לוואי: אחרי הפתרון המקלט יודע את השעה בדיוק של כמאה ננו-שניות. כל מקלט ניווט הוא גם שעון מצוין.",
+   "say": "A bonus: the solved receiver knows the time to about a hundred nanoseconds. Every navigation receiver is also an excellent clock.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.564,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 229.556,
+   "d": 8.916,
+   "cap": "לזה קוראים העברת זמן. רשתות סלולריות, רשתות חשמל ומוסדות פיננסיים נשענים עליה, ורבים צריכים מ-GPS רק את השעה.",
+   "say": "That's time transfer, used by cellular networks, power grids and financial firms. Many GPS users need only the time.",
+   "voice": [
+    0.15,
+    8.366
+   ],
+   "cues": [
+    0.978,
+    2.22,
+    6.774
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 238.472,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 239.072,
+   "d": 8.416,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: טעות בשעון המקלט מוסיפה אותו מרחק לכל המדידות: פסאודו-טווח.",
+   "say": "Three things to take away. One: the receiver's clock error adds the same distance to every measurement: a pseudorange.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 247.488,
+   "d": 8.416,
+   "cap": "שניים: ארבעה נעלמים, ולכן ארבעה לוויינים לפחות. המקלט פותר בניחוש ותיקון, בלי שעון יקר.",
+   "say": "Two: four unknowns, so at least four satellites. The receiver solves by guessing and correcting, with no costly clock.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.15,
+    0.564,
+    5.118
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 255.904,
+   "d": 6.846,
+   "cap": "שלושה: שעוני הלוויינים אטומיים, ומתוקנים גם ליחסות: 38 מיקרו-שניות ביום.",
+   "say": "Three: the satellite clocks are atomic, and corrected for relativity: thirty-eight microseconds a day.",
+   "voice": [
+    0.15,
+    6.296
+   ],
+   "cues": [
+    0.15,
+    4.29
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 262.75,
+   "d": 7.588,
+   "cap": "השעונים פתורים. ובכל זאת המיקום בטלפון זז במטרים, וליד בניינים גבוהים בעשרות מטרים.",
+   "say": "The clocks are solved. Yet a phone's position still wanders by meters, near tall buildings by tens.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    5.946
+   ]
+  },
+  {
+   "id": "f5",
+   "t": 270.338,
+   "d": 9.602,
+   "cap": "בנושא הבא: מה קורה לאות בדרך, ולמה הסידור של הלוויינים בשמיים חשוב.",
+   "say": "Next topic: what happens to the signal on its way, and why the layout of the satellites matters.",
+   "voice": [
+    0.15,
+    9.052
+   ],
+   "cues": [
+    2.634,
+    5.532
+   ]
+  },
+  {
+   "id": "END",
+   "t": 279.94,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

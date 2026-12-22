@@ -27,7 +27,7 @@
     var rot = api.slider({ label: 'סיבוב הצירים', min: -90, max: 90, step: 5, value: 0, unit: '°', digits: 0 });
     api.button('איפוס', function () { O = [0, 0]; rot.set(0); });
     var out = api.readout();
-    api.note('גרור את הראשית כדי להזיז אותה, או את ציר X כדי לסובב את הצירים. הנקודה הצהובה והרשת האפורה קבועות: הן "המציאות", והצירים הם רק הדרך שלנו לתאר אותה.');
+    api.note('גררו את הראשית כדי להזיז אותה, או את ציר X כדי לסובב את הצירים. הנקודה הצהובה והרשת האפורה קבועות: הן "המציאות", והצירים הם רק הדרך שלנו לתאר אותה.');
     api.onState(function (s) { if (s.ox != null) O[0] = s.ox; if (s.oy != null) O[1] = s.oy; if (s.rot != null) rot.set(s.rot); });
     function lay() { var w = cv.w, h = cv.h, u = Math.min(w / 12.4, h / 7.6); return { u: u, x0: (w - 12 * u) / 2, y1: h - (h - 7.5 * u) / 2 - 2 }; }
     function scr(g, p) { return [g.x0 + (p[0] + 3) * g.u, g.y1 - (p[1] + 1.5) * g.u]; }
@@ -105,7 +105,7 @@
     var time = api.slider({ label: 'זמן', min: 0, max: 24, step: 0.25, value: 2, unit: 'שעות', digits: 2 });
     var frame = api.choice({ label: 'נקודת מבט', value: 'eci', options: [{ value: 'eci', label: 'אינרציאלית' }, { value: 'ecef', label: 'ECEF' }] });
     var out = api.readout();
-    api.note('מבט מעל הקוטב הצפוני, בקנה מידה נכון: הטבעת המקווקוות היא הגובה הגאוסטציונרי. בזמן אפס שתי המערכות מתלכדות, והציר השלישי של שתיהן, Z, יוצא מהמסך אליך. אין כאן נקיפה ואין נדידת קטבים.');
+    api.note('מבט מעל הקוטב הצפוני, בקנה מידה נכון: הטבעת המקווקוות היא הגובה הגאוסטציונרי. בזמן אפס שתי המערכות מתלכדות, והציר השלישי של שתיהן, Z, יוצא מהמסך אליכם. אין כאן נקיפה ואין נדידת קטבים.');
     api.onState(function (s) { if (s.t != null) time.set(s.t); if (s.frame != null) frame.set(s.frame); });
     /* What moves in each view is what can be dragged: the geostationary satellite in the inertial view, the vernal equinox in ECEF.
        Its angle gives the time; past a full turn the time keeps going the same way. */

@@ -38,7 +38,7 @@
     11. widths from a small phone to a wide screen, every screen: no errors, nothing scrolls sideways, every file from the site */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { readFile, stat, mkdir } from 'node:fs/promises';
+import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -494,6 +494,29 @@ async function quizAll(page, form, how) {
   check('no errors', w.errors.length === 0, w.errors.join(' | '));
   await w.ctx.close();
 
+  /* a guess before a simulation (<div class="check guess"> in the text): in the campus every one of them is on the screen, and it is no test */
+  for (const e of [{ id: 'apollo' }, ...OTHERS]) {
+    const dir = join(ROOT, 'hub/packs', e.id), lost = []; let one = null;
+    for (const f of (await readdir(dir)).filter((x) => x !== 'domain.json' && x.endsWith('.json'))) {
+      const pg = JSON.parse(await readFile(join(dir, f), 'utf8')), src = join(here, 'courses', e.id, 'chapters', pg.slug, 'content');
+      const asked = (await Promise.all((await readdir(src)).map((x) => readFile(join(src, x), 'utf8')))).join('').match(/class="check guess"/g) || [];
+      const got = pg.lessons.flatMap((l) => l.deep.blocks.filter((b) => b.t === 'guess' && b.q).map((b) => ({ l, q: b.q })));
+      if (asked.length !== got.length) lost.push(pg.id + ': ' + got.length + ' / ' + asked.length);
+      one = one || (got.length ? { id: pg.id, ...got[0] } : null);
+    }
+    check('guesses: every one that the text of ' + e.id + ' asks reaches the campus', lost.length === 0, lost.join(', '));
+    if (!one) continue;
+    const g = await open('/maslul/' + lessonHash({ id: one.id }, one.l)), gp = g.page;
+    await gp.waitForSelector('.x-read .ck.guess .opt', { timeout: 10000 }).catch(() => {});
+    const box = gp.locator('.x-read .ck.guess').first(), before = J((await record(gp) || {}).evidence || []);
+    check('a guess: named so, and the next thing to do after it is its simulation', await box.evaluate((x) => { let n = x.nextElementSibling; while (n && n.matches('p')) n = n.nextElementSibling; return /מנחשים/.test(getComputedStyle(x, '::before').content) && !!n && n.matches('.xsim'); }));
+    const said = await answerIn(box, [one.q], 'wrong');
+    check('a guess: a wrong one is not marked as a mistake, it says what happens and sends to the simulation', said.found && !(await box.locator('.fb').count()) && !/\b(ok|no)\b/.test(await box.getAttribute('class')) && norm(await box.locator('.gfb').innerText()).includes(norm(one.q.options[one.q.ok])) && /בסימולציה/.test(await box.locator('.gfb').innerText()));
+    check('a guess: nothing of it is kept in the record', J((await record(gp) || {}).evidence || []) === before);
+    check('a guess: no errors', g.errors.length === 0, g.errors.join(' | '));
+    await g.ctx.close();
+  }
+
   /* the opening of a chapter and its summary */
   const ch3 = C.chapters[2], pk3 = await pack(ch3.id);
   const o = await open('/maslul/#/lesson/' + ch3.id + '/open', { store: { 'etz7-state:solo': partway() } });
@@ -914,12 +937,12 @@ for (const scheme of ['light', 'dark']) {
   await v.ctx.close();
 }
 
-/* ---------- 8b. the look: colours, font and picture that each learner picks (settings) ---------- */
+/* ---------- 8b. the look: colours, sky and font that each learner picks (settings) ---------- */
 console.log('8b. the look');
 {
   const root = (q) => q.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r); return { look: r.getAttribute('data-look'), font: r.getAttribute('data-font'), pri: c.getPropertyValue('--m-pri').trim(),
     bg: getComputedStyle(document.body).backgroundColor, face: getComputedStyle(document.body).fontFamily.split(',')[0].replace(/"/g, ''), bar: document.querySelector('meta[name="theme-color"]').content, kept: localStorage.getItem('campus:look') }; });
-  const LOOKS = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')).looks, green = LOOKS.find((l) => l.id === 'green');
+  const { looks: LOOKS, skies: SKIES, worlds: WORLDS } = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')), green = LOOKS.find((l) => l.id === 'green');
   const v = await open('/maslul/#/settings', { scheme: 'light' }), p = v.page;
   const a = await root(p);
   check('nobody picked: the campus as it is, and nothing is kept', !a.look && !a.font && a.kept === null && a.face === 'Rubik', JSON.stringify(a));
@@ -933,7 +956,8 @@ console.log('8b. the look');
   check('the screen itself is not drawn again', await p.evaluate(() => window.__h1 === document.querySelector('#main h1')));
   check('it is kept as one JSON value, the kind the account sync carries', JSON.parse(b.kept).c === 'green', b.kept);
   check('the mark moves to the look that was picked', await p.locator('[data-pick^="c:"][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).join()) === 'c:green');
-  await p.click('[data-pick="f:heebo"]'); await p.click('[data-pick="p:earth"]');
+  check('no picture to pick: the picture of a course is fixed', await p.locator('#mylook [data-pick^="p:"]').count() === 0);
+  await p.click('[data-pick="f:heebo"]');
   const c = await root(p);
   check('the font changes on the whole site, from the site\'s own files', c.font === 'heebo' && c.face === 'Heebo' && c.look === 'green' && await p.evaluate(() => document.fonts.load('700 20px Heebo', 'א').then((f) => f.length > 0)), JSON.stringify(c));
   await p.click('#sideNav [data-theme-set="dark"]');
@@ -942,9 +966,10 @@ console.log('8b. the look');
   await p.goto(BASE + '/maslul/#/'); await p.reload({ waitUntil: 'commit' });
   await p.waitForFunction(() => document.body);
   check('the next visit opens in the look, before anything is drawn', await p.evaluate(() => [document.documentElement.getAttribute('data-look'), document.documentElement.getAttribute('data-font')].join()) === 'green,heebo');
-  await p.waitForSelector('.hero .hero-ph img');
-  check('the picture that was picked is on the "continue" card', await p.waitForFunction(() => { const i = document.querySelector('.hero .hero-ph img.e'); return i && i.complete && i.naturalWidth > 0 && /earth/.test(i.src); }, null, { timeout: 5000 }).then(() => true, () => false));
-  check('the logo is the same for everybody, whatever colours were picked', await p.evaluate(() => { const l = document.querySelector('#sideNav .brand .logo-word'), c = l && l.querySelector('circle'); return !!l && l.getAttribute('aria-label') === 'קמפוס' && l.getBoundingClientRect().height > 30 && getComputedStyle(c).fill === 'rgb(255, 178, 26)'; }));
+  /* the picture of a course is its own, on its card and on the "continue" card: nobody picks another (the user, 2026-12-22) */
+  const own1 = await p.waitForFunction(() => { const i = document.querySelector('.hero img.hero-art'); return i && i.complete && i.naturalWidth > 0 && i.getAttribute('src'); }, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => '');
+  check('the "continue" card shows the photograph of its course, the same one as the course\'s card', /covers\/[\w-]+\.webp(\?|$)/.test(own1) && own1 === await p.locator('#myCourses .cc-art').first().getAttribute('src'), own1);
+  check('the logo is the same for everybody, whatever colours were picked', await p.evaluate(() => { const l = document.querySelector('#sideNav .brand .logo-word'), c = l && l.querySelector('circle'); return !!l && l.getAttribute('aria-label') === 'קמפוס חלל' && l.getBoundingClientRect().height > 30 && getComputedStyle(c).fill === 'rgb(255, 178, 26)'; }));
   await p.evaluate(() => { localStorage.setItem('campus:look', JSON.stringify({ c: 'pink' })); location.hash = '#/me'; });
   await p.waitForFunction(() => document.documentElement.getAttribute('data-look') === 'pink', null, { timeout: 3000 }).catch(() => {});
   const e = await root(p);
@@ -952,15 +977,51 @@ console.log('8b. the look');
   await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('[data-pick-any]');
   await p.click('[data-pick-any]');
   const f = await root(p);
-  check('"surprise": another look, never the one that is on', f.look !== 'pink' && JSON.parse(f.kept).c === (f.look || 'campus'), JSON.stringify(f));
-  await p.click('[data-pick="c:campus"]');
-  check('and back to the campus\' own colours', (await root(p)).look === null);
+  const any = JSON.parse(f.kept);
+  check('"surprise": other colours and a sky, never the ones that are on, and the font stays', any.c !== 'pink' && SKIES.some((x) => x.id === any.b) && any.f === 'rubik', f.kept);
+  await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, any.b, { timeout: 4000 }).catch(() => {});
+  check('and they show', await p.evaluate(() => (document.documentElement.getAttribute('data-look') || 'campus') + ' ' + document.documentElement.getAttribute('data-sky')) === any.c + ' ' + any.b);
+  await p.click('[data-pick="w:campus"]');
+  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-sky'), null, { timeout: 4000 }).catch(() => {});
+  const own = await root(p);
+  check('and back to the campus as it was, in one press', own.look === null && own.bg === 'rgb(10, 15, 38)' && !('p' in JSON.parse(own.kept)), JSON.stringify(own));
+  /* the worlds: colours and a sky together, with their own day or night */
+  const sky = (q) => q.evaluate(() => { const c = getComputedStyle(document.body, '::before'); return { on: document.documentElement.getAttribute('data-sky'), t: document.documentElement.getAttribute('data-theme'), img: (c.backgroundImage.match(/sky\/([\w-]+)\.webp/) || [])[1] || '', box: c.position, blend: c.backgroundBlendMode }; });
+  check('the settings offer every world and every sky by name', JSON.stringify(await p.locator('#mylook [data-pick^="w:"] b').allInnerTexts()) === JSON.stringify(WORLDS.map((x) => x.n)) && JSON.stringify(await p.locator('#mylook [data-pick^="b:"] b').allInnerTexts()) === JSON.stringify(['חלק'].concat(SKIES.map((x) => x.n))));
+  for (const x of WORLDS.filter((o) => o.t)) {
+    await p.click(`[data-pick="w:${x.id}"]`);
+    await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, x.b, { timeout: 4000 }).catch(() => {});
+    const s = await sky(p), k = JSON.parse((await root(p)).kept);
+    check(`the world "${x.n}": its colours, sky and ${x.t === 'light' ? 'day' : 'night'}, and it is marked`, k.c === x.c && k.b === x.b && s.t === x.t && s.img === x.b + (x.t === 'light' ? '-dw' : '-nw') && s.box === 'fixed' && s.blend === (x.t === 'light' ? 'multiply' : 'screen') &&
+      await p.locator('[data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((b) => b.getAttribute('data-pick')).sort().join()) === ['b:' + x.b, 'c:' + x.c, 'f:rubik', 'w:' + x.id].sort().join(), JSON.stringify([k, s]));
+  }
+  await p.click('[data-pick="b:earth"]');
+  await p.waitForFunction(() => document.documentElement.getAttribute('data-sky') === 'earth', null, { timeout: 4000 }).catch(() => {});
+  check('a sky alone: the colours stay, and no world is marked', JSON.parse((await root(p)).kept).c === 'navy' && await p.locator('[data-pick^="w:"][aria-pressed="true"]').count() === 0);
   check('no errors, nothing from outside', !v.errors.length && !v.outside.length, v.errors.concat(v.outside).join(' | '));
   await v.ctx.close();
+  /* words that stand on the sky itself, with no surface behind them, have the soft edge that keeps them readable (app.css, "the sky") */
+  const bare = (q) => q.evaluate(() => { const out = new Set(), t = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n;
+    while ((n = t.nextNode())) { const e = n.parentElement, c = getComputedStyle(e); if (!n.data.trim() || c.visibility === 'hidden' || !e.getClientRects().length || c.textShadow !== 'none') continue;
+      let x = e; for (; x && x !== document.body; x = x.parentElement) { const s = getComputedStyle(x), m = s.backgroundColor.match(/[\d.]+/g) || []; if (x.tagName === 'svg' || s.backgroundImage !== 'none' || m.length < 4 || +m[3] > .5) break; }
+      if (x === document.body) out.add(e.tagName.toLowerCase() + '.' + e.className + ' "' + n.data.trim().slice(0, 30) + '"'); }
+    return [...out]; });
+  for (const width of [1280, 390]) {
+    const o = await open('/maslul/', { width, scheme: 'dark', store: { 'campus:look': '{"c":"night","b":"stars","f":"rubik","p":"saturn"}', 'etz7-state:solo': partway(), 'campus-acct': JSON.stringify({ n: 'נועה', r: true, c: 1, s: 1, a: 1 }) } }), q = o.page, lost = [];
+    check(`${width}: the sky opens with the page, in the shape of the screen`, (await sky(q)).img === (width > 800 ? 'stars-nw' : 'stars-nt'), JSON.stringify(await sky(q)));
+    for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo', '#/contact', '#/request-course', '#/in-person', '#/manage', '#/sys', '#/sys/me', '#/sys/practice', '#/sys/schedule', '#/sys/staff']) {
+      await q.evaluate((x) => { location.hash = x; }, h); await q.waitForTimeout(160);
+      for (const b of await bare(q)) lost.push(h + ' ' + b);
+    }
+    check(`${width}: every word on the sky itself has its edge`, !lost.length, lost.slice(0, 6).join(' | '));
+    await q.evaluate((x) => { location.hash = x; }, '#/lesson/' + ch1.id + '/open'); await q.waitForSelector('body.in-player', { timeout: 5000 }).catch(() => {});
+    check(`${width}: a lesson stays plain`, (await sky(q)).img === '' && await q.locator('#sideNav').count() === 0, JSON.stringify(await sky(q)));
+    await o.ctx.close();
+  }
   const w = await open('/maslul/#/sys/settings', { width: 390, scheme: 'dark', store: { 'campus:look': '{"c":"nosuch","f":"google","p":"moon"}' } });
   const g = await root(w.page);
   check('a look that no longer exists: the campus\' own colours, the rest as picked', g.look === null && g.font === 'google', JSON.stringify(g));
-  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === LOOKS.length + 1 + 4 + 4 && await sideways(w.page) <= 0);
+  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === WORLDS.length + LOOKS.length + 1 + SKIES.length + 1 + 4 && await sideways(w.page) <= 0);
   if (SHOTS) await w.page.screenshot({ path: join(SHOTS, 'look-390.png'), fullPage: true });
   await w.ctx.close();
 }
@@ -977,6 +1038,7 @@ for (const scheme of ['dark', 'light']) {
   check(scheme + ': the hook is the first thing under the greeting', await hp.evaluate(() => { const k = document.querySelector('.hook'); return !!k && k.getBoundingClientRect().top < 260; }));
   const brand = await hp.evaluate(() => { const l = document.querySelector('.cbrand .logo-word'), r = l && l.getBoundingClientRect(), n = document.querySelector('.cbar .upill').getBoundingClientRect(); return !!r && r.height > 24 && r.width > 70 && r.left > n.right; });
   check(scheme + ': the logo of the campus is in the top bar, clear of the buttons', brand);
+  check(scheme + ': the three emblems stand beside the greeting, on one line with it and clear of it', await hp.evaluate(() => { const e = document.querySelector('.hello.home .emblems'), r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.hello.home h1')); const t = g.getBoundingClientRect(); return e.querySelectorAll('img[alt]').length === 3 && [...e.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth) && r.right < t.left && r.top < t.bottom && r.bottom > t.top; }));
   if (SHOTS) await hp.screenshot({ path: join(SHOTS, 'home-390-' + scheme + '.png'), fullPage: true });
   await h.ctx.close();
   const v = await open('/maslul/#/course/apollo', { width: 390, scheme, store: { 'etz7-state:solo': partway() } });
@@ -2008,7 +2070,7 @@ const RKD = JSON.parse(await readFile(join(ROOT, 'apollo/riki/data.json'), 'utf8
   /* an account the service does not take yet */
   const a = await rk('/maslul/#/sys/riki', { status: { error: 'register' } });
   await a.page.waitForSelector('.rk-status.off', { timeout: 5000 }).catch(() => {});
-  check('Riki: an account to complete: what to do, and the link', /להשלים את ההרשמה/.test(await text(a.page, '.rk-status')) && await href(a.page, '.rk-status a.btn') === '../account/index.html');
+  check('Riki: an account to complete: what to do, and the link', /להיכנס קודם לקמפוס/.test(await text(a.page, '.rk-status')) && await href(a.page, '.rk-status a.btn') === '../account/index.html');
   await a.ctx.close();
   const u = await rk('/maslul/#/sys/riki/apollo-01/t99');
   await u.page.waitForFunction(() => location.hash === '#/sys/riki', null, { timeout: 5000 }).catch(() => {});

@@ -1,0 +1,459 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 211.875,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.886,
+   "cap": "הנושא השני, בקיצור: ביחס למה כדור הארץ מסתובב, ואיפה יש בשמיים כיוון שלא זז?",
+   "say": "Topic two, in short: what does the Earth turn relative to, and where in the sky is a direction that does not move?",
+   "voice": [
+    0.12,
+    6.27
+   ],
+   "cues": [
+    2.507,
+    4.895
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 7.886,
+   "d": 8.187,
+   "cap": "כדור הארץ מסתובב סיבוב שלם, 360 מעלות, והצופה שוב מול אותו כוכב רחוק. אבל עדיין לא צהריים.",
+   "say": "The Earth makes one full turn, three hundred sixty degrees, and the observer faces the same distant star again. But it is not noon yet.",
+   "voice": [
+    0.046,
+    7.872
+   ],
+   "cues": [
+    1.246,
+    5.759,
+    7.372
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 16.073,
+   "d": 7.937,
+   "cap": "בינתיים הוא התקדם כמעט מעלה אחת סביב השמש. כדי לחזור אל מתחת לשמש צריך להסתובב עוד כמעלה, וזה לוקח כמעט ארבע דקות.",
+   "say": "Meanwhile it moved almost one degree around the Sun. To get back under the Sun it must turn about one degree more, and that takes almost four minutes.",
+   "voice": [
+    0.047,
+    7.622
+   ],
+   "cues": [
+    1.572,
+    5.347,
+    6.959
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 24.01,
+   "d": 9.658,
+   "cap": "מכאן שתי יממות. יממה כוכבית, ביחס לכוכבים: 23 שעות ו-56 דקות. יממה שמשית, מצהריים עד צהריים: 24 שעות.",
+   "say": "So there are two days. A sidereal day, relative to the stars: twenty-three hours fifty-six minutes. A solar day, noon to noon: twenty-four hours.",
+   "voice": [
+    0.048,
+    9.348
+   ],
+   "cues": [
+    1.723,
+    6.535
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 33.668,
+   "d": 8.902,
+   "cap": "ארבע הדקות מצטברות: בשנה אחת כדור הארץ מסתובב 366 פעמים, אבל השמש זורחת רק 365 פעמים.",
+   "say": "The four minutes add up: in one year the Earth turns three hundred sixty-six times, but the Sun rises only three hundred sixty-five times.",
+   "voice": [
+    0.052,
+    8.052
+   ],
+   "cues": [
+    1.889,
+    3.427,
+    6.79
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 42.57,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 43.17,
+   "d": 8.679,
+   "cap": "ציר הסיבוב נוטה ב-23.44 מעלות מהאנך למישור המסלול סביב השמש, ושומר על הכיוון שלו במרחב כל השנה.",
+   "say": "The rotation axis is tilted twenty-three point four four degrees from the perpendicular to the orbit plane, and keeps its direction in space all year.",
+   "voice": [
+    0.12,
+    8.37
+   ],
+   "cues": [
+    1.407,
+    4.033,
+    6.432
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 51.849,
+   "d": 7.29,
+   "cap": "ביוני הצפון מוטה אל השמש: בתל אביב היום נמשך 14 שעות, והשמש מגיעה בצהריים לגובה 81 מעלות.",
+   "say": "In June the north leans toward the Sun: in Tel Aviv the day lasts fourteen hours, and the noon Sun climbs to eighty-one degrees.",
+   "voice": [
+    0.054,
+    6.978
+   ],
+   "cues": [
+    0.241,
+    3.529,
+    5.978
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 59.139,
+   "d": 7.226,
+   "cap": "בדצמבר הצפון מוטה ממנה: היום נמשך פחות מ-10 שעות, והשמש מגיעה רק ל-34.5 מעלות.",
+   "say": "In December the north leans away: the day lasts under ten hours, and the Sun reaches only thirty-four and a half degrees.",
+   "voice": [
+    0.051,
+    6.913
+   ],
+   "cues": [
+    0.239,
+    2.888,
+    5.063
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 66.365,
+   "d": 7.955,
+   "cap": "והמרחק מהשמש? דווקא בינואר כדור הארץ הכי קרוב אליה, ובישראל חורף. העונות נובעות מהנטייה, לא מהמרחק.",
+   "say": "And the distance from the Sun? The Earth is closest in January, when Israel has winter. The seasons come from the tilt, not the distance.",
+   "voice": [
+    0.05,
+    7.637
+   ],
+   "cues": [
+    0.337,
+    2.825,
+    6.137
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 74.32,
+   "d": 8.182,
+   "cap": "שימו לב: הנטייה לא נמדדת ביחס לקו המשווה, כמו שכתוב בספר הקורס. הציר תמיד ניצב למשווה.",
+   "say": "Note: the tilt is not measured from the equator, as the course book says. The axis is always perpendicular to the equator.",
+   "voice": [
+    0.045,
+    7.332
+   ],
+   "cues": [
+    2.158,
+    5.795
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 82.502,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 83.102,
+   "d": 7.996,
+   "cap": "מכדור הארץ נראה שהשמש היא שנעה: כמעלה ביום על רקע הכוכבים. המסלול שהיא מציירת בשמיים הוא מישור המילקה.",
+   "say": "Seen from the Earth, it is the Sun that moves: about a degree a day against the stars. The path it draws in the sky is the ecliptic plane.",
+   "voice": [
+    0.12,
+    7.682
+   ],
+   "cues": [
+    1.545,
+    2.958,
+    6.795
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 91.098,
+   "d": 6.608,
+   "cap": "המילקה והמשווה השמימי נוטים זה מזה באותה זווית, ולכן הם נחתכים בקו ישר אחד.",
+   "say": "The ecliptic and the celestial equator are tilted to each other by the same angle, so they cross along one straight line.",
+   "voice": [
+    0.049,
+    6.299
+   ],
+   "cues": [
+    1.724,
+    3.936,
+    5.987
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 97.706,
+   "d": 5.962,
+   "cap": "השמש חוצה את הקו הזה פעמיים בשנה, בימי השוויון: ב-20 במרץ וב-23 בספטמבר.",
+   "say": "The Sun crosses that line twice a year, at the equinoxes: March twentieth and September twenty-third.",
+   "voice": [
+    0.053,
+    5.654
+   ],
+   "cues": [
+    1.478,
+    3.604,
+    4.553
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 103.667,
+   "d": 7.629,
+   "cap": "נקודת האביב היא הכיוון ממרכז כדור הארץ אל השמש, ברגע שבו היא חוצה את המשווה מדרום לצפון, במרץ.",
+   "say": "The vernal equinox is the direction from the Earth's center to the Sun, at the moment it crosses the equator from south to north, in March.",
+   "voice": [
+    0.055,
+    7.317
+   ],
+   "cues": [
+    1.393,
+    4.342,
+    6.855
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 111.297,
+   "d": 10.875,
+   "cap": "למרות השם, זו לא נקודה בחלל. זה כיוון, כמו צפון. ספר הקורס מתאר קו, אבל הקו קיים רק רגע בשנה, והכיוון קבוע תמיד.",
+   "say": "It is not a point in space. It is a direction, like north. The course book describes a line, but the line exists for one moment a year, and the direction is always fixed.",
+   "voice": [
+    0.05,
+    10.025
+   ],
+   "cues": [
+    0.65,
+    2.35,
+    5.275,
+    9.625
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 122.172,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 122.772,
+   "d": 6.842,
+   "cap": "נשאר לקשור את הכיוון הזה לקרקע. הזמן הכוכבי הוא הזווית מנקודת האביב אל קו האורך של גריניץ׳.",
+   "say": "It remains to tie this direction to the ground. Sidereal time is the angle from the vernal equinox to the Greenwich meridian.",
+   "voice": [
+    0.12,
+    6.533
+   ],
+   "cues": [
+    1.857,
+    3.895,
+    5.708
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 129.614,
+   "d": 6.938,
+   "cap": "הוא גדל בקצב קבוע: קצת יותר מ-15 מעלות בשעה, וסיבוב שלם ועוד מעלה אחת ב-24 שעות.",
+   "say": "It grows at a steady rate: a little over fifteen degrees an hour, and a full turn plus one degree in twenty-four hours.",
+   "voice": [
+    0.053,
+    6.628
+   ],
+   "cues": [
+    2.34,
+    4.416,
+    4.99
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 136.552,
+   "d": 8.178,
+   "cap": "הנוסחה: θ היא כ-280 מעלות, ועוד כמעט 361 מעלות לכל יום שעבר מאז J2000.",
+   "say": "The formula: theta is about two hundred eighty degrees, plus almost three hundred sixty-one degrees for every day since J2000.",
+   "voice": [
+    0.052,
+    7.865
+   ],
+   "cues": [
+    1.115,
+    3.603,
+    6.915
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 144.73,
+   "d": 11.938,
+   "cap": "דוגמה: ב-7 בדצמבר 2027, בשעה 10:30 UTC, עברו קצת יותר מ-10,000 ימים. מורידים סיבובים שלמים, ונשארות 233.5 מעלות.",
+   "say": "An example: on December seventh, twenty twenty-seven, at ten thirty UTC, a little over ten thousand days have passed. Remove the whole turns, and two hundred thirty-three and a half degrees remain.",
+   "voice": [
+    0.05,
+    11.624
+   ],
+   "cues": [
+    1.037,
+    5.524,
+    7.149,
+    11.187
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 156.668,
+   "d": 7.714,
+   "cap": "ולמחרת, באותה שעה: 234.5 מעלות. מעלה אחת יותר. זו אותה מעלה של ארבע הדקות.",
+   "say": "And the next day, at the same hour: two hundred thirty-four and a half. One degree more. It is the same degree as the four minutes.",
+   "voice": [
+    0.049,
+    7.399
+   ],
+   "cues": [
+    0.312,
+    4.111,
+    6.711
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 164.382,
+   "d": 8.698,
+   "cap": "למה זה חשוב ללוויין? המסלול שלו מתואר ביחס לכוכבים, והמטרה שלו על הקרקע. הזמן הכוכבי מחבר ביניהם.",
+   "say": "Why does a satellite care? Its orbit is described relative to the stars, and its target is on the ground. Sidereal time connects the two.",
+   "voice": [
+    0.048,
+    7.848
+   ],
+   "cues": [
+    1.96,
+    4.56,
+    7.035
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 173.08,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 173.68,
+   "d": 8.874,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: יממה כוכבית קצרה בארבע דקות מיממה שמשית, כי כדור הארץ מתקדם בינתיים סביב השמש.",
+   "say": "Three things to take from this topic. One: a sidereal day is four minutes shorter than a solar day, because the Earth moves on around the Sun meanwhile.",
+   "voice": [
+    0.12,
+    8.557
+   ],
+   "cues": [
+    2.12,
+    4.095,
+    7.733
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 182.554,
+   "d": 7.698,
+   "cap": "שניים: הציר נוטה 23.44 מעלות ושומר על כיוונו. מכאן העונות, ולא מהמרחק.",
+   "say": "Two: the axis is tilted twenty-three point four four degrees and keeps its direction. That makes the seasons, not the distance.",
+   "voice": [
+    0.046,
+    7.334
+   ],
+   "cues": [
+    0.046,
+    5.796
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 190.252,
+   "d": 7.878,
+   "cap": "שלושה: נקודת האביב היא כיוון קבוע בין הכוכבים, והזמן הכוכבי הוא הזווית ממנה אל קו גריניץ׳.",
+   "say": "Three: the vernal equinox is a fixed direction among the stars, and sidereal time is the angle from it to the Greenwich meridian.",
+   "voice": [
+    -0.002,
+    7.161
+   ],
+   "cues": [
+    -0.002,
+    5.436
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 198.13,
+   "d": 5.243,
+   "cap": "יש לנו שעון, ויש לנו כיוון קבוע בשמיים. עכשיו אפשר לענות על השאלה איפה.",
+   "say": "We have a clock, and we have a fixed direction in the sky. Now we can answer the question where.",
+   "voice": [
+    0.045,
+    4.932
+   ],
+   "cues": [
+    0.445,
+    1.932,
+    4.658
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 203.373,
+   "d": 7.702,
+   "cap": "בנושא הבא: ארבע מערכות צירים. אותו לוויין עומד במקום באחת, וטס במהירות עצומה באחרת.",
+   "say": "Next topic: four sets of axes. The same satellite stands still in one, and flies at enormous speed in another.",
+   "voice": [
+    0.052,
+    6.652
+   ],
+   "cues": [
+    1.015,
+    3.74,
+    4.814
+   ]
+  },
+  {
+   "id": "END",
+   "t": 211.075,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

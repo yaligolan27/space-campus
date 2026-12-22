@@ -232,15 +232,14 @@
   var TEXT = [
     [/not signed in|JWT expired|invalid JWT/i, 'פג תוקף הכניסה. צריך להיכנס שוב עם Google.'],
     [/account is blocked/, 'הגישה של החשבון הזה נחסמה. לשאלות אפשר לפנות לצוות הקורס.'],
-    [/account is not active/, 'החשבון עוד לא פעיל. צריך להשלים את ההרשמה באזור האישי.'],
+    [/account is not active/, 'החשבון עוד לא פעיל. צריך להיכנס קודם לקמפוס מדף החשבון.'],
     [/by invitation only/, 'ההרשמה לקמפוס כרגע בהזמנה בלבד.'],
     [/invalid name/, 'צריך שם מלא, בין 2 ל-80 תווים.'],
-    [/terms not accepted/, 'כדי להירשם צריך לאשר את שני הסעיפים שבתחתית הטופס.'],
     [/invalid phone/, 'מספר הטלפון לא תקין. ספרות בלבד, למשל 0501234567.'],
     [/missing field/, 'חסר שדה חובה.'],
     [/invalid number|number out of range/, 'המספר שהוזן מחוץ לטווח המותר.'],
     [/invalid option/, 'צריך לבחור אחת מהאפשרויות שברשימה.'],
-    [/complete the registration first/, 'קודם משלימים את ההרשמה לקמפוס, ואז אפשר לבקש להצטרף לקורס.'],
+    [/complete the registration first/, 'קודם נכנסים לקמפוס מדף החשבון, ואז אפשר לבקש להצטרף לקורס.'],
     [/not accepting requests/, 'המחזור הזה לא מקבל כרגע בקשות הצטרפות.'],
     [/closed this enrollment/, 'סגל הקורס סגר את ההרשמה הזו. לפרטים אפשר לפנות למפקדי הקורס.'],
     [/too many requests/, 'יש כבר יותר מדי בקשות פתוחות מהחשבון הזה.'],
@@ -343,7 +342,7 @@
     if (h && (h.c || h.t || h.s)) course.push([sys + 'schedule/index.html', 'cal', 'לוח הזמנים']);
     if (h && h.k) course.push([sys + 'checkin/index.html', 'pin', 'נוכחות']);
     groups.push({ t: 'קורס אפולו', rows: course });
-    groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי']] });
+    groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להיכנס לקמפוס' : 'החשבון שלי']] });
     return groups;
   }
   /* A page of the site itself (the account page, in the new design): the same areas, in the new screens (/maslul/).
@@ -363,7 +362,7 @@
     if (h && (h.c || h.t || h.s)) learn.push([m + 'sys/schedule', 'cal', 'לוח הזמנים']);
     if (h && h.k) learn.push([m + 'sys/checkin', 'pin', 'נוכחות']);
     groups.push({ t: 'לימוד', rows: learn });
-    groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להשלים את ההרשמה' : 'החשבון שלי']] });
+    groups.push({ t: '', rows: [[ROOT + 'account/index.html', 'user', h && !h.r ? 'להיכנס לקמפוס' : 'החשבון שלי']] });
     return groups;
   }
   /* is this link the page (and, in the commanders' system, the screen) that is open now? */

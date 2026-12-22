@@ -1,0 +1,347 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 179.227,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.566,
+   "cap": "כל הפרק השישי בסיפור אחד: איך הלוויין יודע מה השעה, איפה הוא, ולאן הוא מסתכל?",
+   "say": "All of chapter six in one story: how does a satellite know what time it is, where it is, and where it is looking?",
+   "voice": [
+    0.12,
+    5.958
+   ],
+   "cues": [
+    3.42,
+    4.332,
+    5.658
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 7.566,
+   "d": 7.62,
+   "cap": "חוזרים לפקודה: ב-10:30:00 להטות את המצלמה 20 מעלות ימינה ולצלם. היא נראתה פשוטה. מסתתרות בה שלוש שאלות.",
+   "say": "Back to the command: at ten thirty, tilt the camera twenty degrees right and shoot. It looked simple. It hides three questions.",
+   "voice": [
+    0.054,
+    7.304
+   ],
+   "cues": [
+    0.491,
+    5.242,
+    6.516
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.186,
+   "d": 7.545,
+   "cap": "מה השעה? אין שעון אחד. UT1 עוקב אחרי סיבוב כדור הארץ, ו-TAI סופר שניות אטומיות קבועות.",
+   "say": "What time? There is no single clock. UT1 follows the Earth's rotation, and TAI counts steady atomic seconds.",
+   "voice": [
+    0.046,
+    7.234
+   ],
+   "cues": [
+    0.046,
+    2.672,
+    5.159
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 22.731,
+   "d": 12.015,
+   "cap": "UTC הוא TAI שהוזז ב-37 שניות, ומ-20 במאי 2027 הוא רציף. זמן GPS מקדים אותו ב-18 שניות, ו-MJD שומר כל רגע כמספר אחד.",
+   "say": "UTC is TAI shifted by thirty-seven seconds, continuous since May twentieth, twenty twenty-seven. GPS time runs eighteen seconds ahead of it, and MJD keeps each moment as one number.",
+   "voice": [
+    0.051,
+    11.701
+   ],
+   "cues": [
+    0.051,
+    6.327,
+    9.502
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 34.745,
+   "d": 5.363,
+   "cap": "והשעון חייב להיות מדויק, כי שנייה אחת היא 7 ק״מ על הקרקע.",
+   "say": "And the clock must be exact, because one second is seven kilometers on the ground.",
+   "voice": [
+    0.05,
+    4.513
+   ],
+   "cues": [
+    1.025,
+    2.937
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 40.108,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 40.708,
+   "d": 10.295,
+   "cap": "איפה אני? נקודת האביב נותנת כיוון שלא זז. כדור הארץ מסתובב ביחס אליה כ-361 מעלות ביממה, והזווית שלו היא הזמן הכוכבי.",
+   "say": "Where am I? The vernal equinox gives a direction that does not move. The Earth turns about three hundred sixty-one degrees a day against it, and its angle is sidereal time.",
+   "voice": [
+    0.12,
+    9.845
+   ],
+   "cues": [
+    0.12,
+    1.233,
+    5.345,
+    8.87
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 51.003,
+   "d": 11.254,
+   "cap": "המסלול מחושב במערכת האינרציאלית, המטרה קבועה ב-ECEF, והזמן הכוכבי מחבר ביניהן. ״ימינה״ מוגדר במערכת המסלולית, והמצלמה והפאנלים במערכת הגוף.",
+   "say": "The orbit is computed in the inertial frame, the target is fixed in ECEF, and sidereal time links them. Right is defined in the orbital frame, and the camera and panels in the body frame.",
+   "voice": [
+    0.12,
+    10.945
+   ],
+   "cues": [
+    1.445,
+    3.708,
+    6.608,
+    10.307
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 62.257,
+   "d": 7.763,
+   "cap": "לאן אני מסתכל? ההכוון הוא מערכת הגוף ביחס למסלולית. ״20 מעלות ימינה״ הוא גלגול של מינוס 20 מעלות.",
+   "say": "Where am I looking? Attitude is the body frame relative to the orbital frame. Twenty degrees right is a roll of minus twenty degrees.",
+   "voice": [
+    0.053,
+    7.454
+   ],
+   "cues": [
+    0.441,
+    1.129,
+    5.754
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 70.02,
+   "d": 8.112,
+   "cap": "עוקב כוכבים וג׳ירוסקופ אומרים ללוויין לאן הוא פונה, וגלגלי תנע מסובבים אותו בלי דלק, עד שצריך לפרוק את התנע.",
+   "say": "A star tracker and a gyroscope tell the satellite where it faces, and reaction wheels turn it without fuel, until their momentum must be dumped.",
+   "voice": [
+    0.053,
+    7.803
+   ],
+   "cues": [
+    0.228,
+    4.478,
+    7.453
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 78.133,
+   "d": 9.815,
+   "cap": "והשמש: בטא קובעת אם הלוויין בצל, אלפא כמה חשמל, וגמא אם המטרה מוארת. מצב ההכוון הוא הפשרה.",
+   "say": "And the Sun: beta decides if the satellite is in shadow, alpha how much power, and gamma whether the target is lit. The attitude mode is the compromise.",
+   "voice": [
+    0.053,
+    8.965
+   ],
+   "cues": [
+    1.065,
+    3.665,
+    5.215,
+    8.178
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 87.948,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 88.548,
+   "d": 7.757,
+   "cap": "ועכשיו תיק הפקודה. יום שלישי, 7 בדצמבר 2027, 10:30 שעון ישראל, הן 08:30 UTC.",
+   "say": "Now the command file. Tuesday, December seventh, twenty twenty-seven, ten thirty Israel time, is eight thirty UTC.",
+   "voice": [
+    0.12,
+    7.307
+   ],
+   "cues": [
+    0.807,
+    2.169,
+    6.07
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 96.305,
+   "d": 13.508,
+   "cap": "בזמן GPS: 08:30:18, שבוע 2,500, 203,418 שניות מתחילתו. מי ששוכח את 18 השניות מזיז את התמונה כ-127 ק״מ.",
+   "say": "In GPS time that is eight thirty and eighteen seconds: week two thousand five hundred, two hundred three thousand four hundred eighteen seconds in. Forget the eighteen seconds, and the image moves a hundred twenty-seven kilometers.",
+   "voice": [
+    0.12,
+    13.195
+   ],
+   "cues": [
+    0.332,
+    3.695,
+    8.845
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 109.814,
+   "d": 11.187,
+   "cap": "הזמן הכוכבי בגריניץ׳ הוא 203.4 מעלות: הסיבוב שמעביר את המטרה מ-ECEF לאינרציאלית. ומשם למערכת המסלולית, שבה ״ימינה״ מוגדר.",
+   "say": "Sidereal time at Greenwich is two hundred three point four degrees: the turn that takes the target from ECEF to the inertial frame. From there, into the orbital frame, where right is defined.",
+   "voice": [
+    0.049,
+    10.874
+   ],
+   "cues": [
+    1.149,
+    5.598,
+    8.737
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 121.0,
+   "d": 8.434,
+   "cap": "גלגול של מינוס 20 מעלות סביב X מטה את המצלמה 183 ק״מ מהעקבה. עוקב הכוכבים מודד, והגלגלים מסובבים.",
+   "say": "A roll of minus twenty degrees about X tilts the camera a hundred eighty-three kilometers off the track. The star tracker measures it, and the wheels turn it.",
+   "voice": [
+    0.05,
+    8.125
+   ],
+   "cues": [
+    0.225,
+    2.988,
+    5.738,
+    7.35
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 129.435,
+   "d": 12.253,
+   "cap": "השמש: גמא במטרה כ-57 מעלות. המטרה מוארת, אבל בניין של 10 מטרים מטיל צל של כ-15 מטרים. גם בצהריים, רק 54.7.",
+   "say": "The Sun: gamma at the target is about fifty-seven degrees. The target is lit, but a ten-meter building casts a fifteen-meter shadow. Even at noon, gamma only falls to fifty-four point seven.",
+   "voice": [
+    0.053,
+    11.803
+   ],
+   "cues": [
+    0.903,
+    5.915,
+    8.852
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 141.688,
+   "d": 7.982,
+   "cap": "בזמן הצילום המצלמה קובעת את ההכוון, והמצברים מכסים את החשמל. לפניו ואחריו, מקסימום שמש או שיוט.",
+   "say": "During the shot the camera sets the attitude and the batteries cover the power. Before and after it, maximum Sun or cruise.",
+   "voice": [
+    0.12,
+    7.132
+   ],
+   "cues": [
+    0.945,
+    2.658,
+    4.307
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 149.67,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 150.27,
+   "d": 11.042,
+   "cap": "הפרק פישט: המעבר האמיתי צריך גם את תנודות הציר של כדור הארץ ואת UT1, מחשבי לוויינים עובדים בקווטרניונים, ותורת היחסות מחכה לפרק 11.",
+   "say": "The chapter simplified: the real transformation also needs the slow wobble of the Earth's axis and UT1, satellite computers use quaternions, and relativity waits for chapter eleven.",
+   "voice": [
+    0.12,
+    10.732
+   ],
+   "cues": [
+    0.67,
+    7.695,
+    8.945
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 161.312,
+   "d": 6.118,
+   "cap": "שעון, מערכות צירים והכוון: טעות באחד מהם היא תמונה של מקום אחר.",
+   "say": "A clock, frames and an attitude: a mistake in any one of them is a picture of somewhere else.",
+   "voice": [
+    0.053,
+    5.403
+   ],
+   "cues": [
+    0.228,
+    2.69,
+    4.69
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 167.43,
+   "d": 10.997,
+   "cap": "אבל הלוויין לא לבד שם למעלה. שאריות אטמוספרה, קרינה, חלקיקים מהשמש ושדה מגנטי פוגשים אותו בכל הקפה. בפרק הבא: סביבת החלל.",
+   "say": "But the satellite is not alone up there. Leftover air, radiation, particles from the Sun and a magnetic field meet it every lap. Next chapter: the space environment.",
+   "voice": [
+    0.048,
+    9.947
+   ],
+   "cues": [
+    1.285,
+    3.46,
+    7.91
+   ]
+  },
+  {
+   "id": "END",
+   "t": 178.427,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

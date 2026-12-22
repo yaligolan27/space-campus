@@ -1,0 +1,456 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.834,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.574,
+   "cap": "נושא 3: רעש, סינון וחידוד. איך מנקים תמונה בלי למחוק את הפרטים?",
+   "say": "Topic three: noise, filtering and sharpening. How do you clean an image without erasing its details?",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    0.978,
+    3.876
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 8.574,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "a1",
+   "t": 9.074,
+   "d": 10.072,
+   "cap": "כל פיקסל הוא מדידה עם טעות קטנה. פיקסל עם רעש הוא מספר שגוי, ואת הנכון אנחנו לא יודעים.",
+   "say": "Every pixel is a measurement with a small error. A noisy pixel is a wrong number, and we don't know the right one.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    5.946
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 19.146,
+   "d": 12.142,
+   "cap": "רעש גאוסי מזיז כל פיקסל קצת, למעלה או למטה, לפי עקומת פעמון: סטיות קטנות שכיחות, וגדולות נדירות. זה הרעש של האלקטרוניקה בחיישן, מפרק 9.",
+   "say": "Gaussian noise moves every pixel a little, up or down, on a bell curve: small steps common, big ones rare. It's the sensor's electronic noise, from chapter nine.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    0.15,
+    5.118,
+    9.672
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 31.288,
+   "d": 12.97,
+   "cap": "רעש מלח ופלפל שולח פיקסלים אקראיים ל-0 או ל-255, והשאר מדויקים: גלאי פגום, או ביט גבוה שהתהפך בשידור, ששווה 128 רמות.",
+   "say": "Salt-and-pepper noise sends a few random pixels to zero or two fifty-five and leaves the rest exact: a dead detector, or a flipped high bit, worth one hundred twenty-eight levels.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 44.258,
+   "d": 11.714,
+   "cap": "לאורך שורה אחת: בגאוסי הקו רועד לכל אורכו, ובמלח ופלפל הוא מדויק, עם כמה קוצים עד הרצפה או התקרה.",
+   "say": "Along one row: Gaussian noise makes the line tremble everywhere; salt and pepper leaves it exact, with a few spikes to the floor or the ceiling.",
+   "voice": [
+    0.15,
+    11.164
+   ],
+   "cues": [
+    3.462,
+    8.016
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 55.972,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 56.472,
+   "d": 8.002,
+   "cap": "הרעיון מאחורי כל המסננים: פיקסלים שכנים בדרך כלל דומים, והרעש אקראי, ובכל פיקסל הוא אחר.",
+   "say": "The idea behind every filter: neighboring pixels are usually alike, while noise is random, different in each one.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.22,
+    5.532
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 64.474,
+   "d": 11.314,
+   "cap": "הכלי הוא חלון, או גרעין, בדרך כלל 3 על 3 סביב הפיקסל. מעבירים אותו על התמונה, ובכל מקום מחשבים מספר אחד לתמונה חדשה.",
+   "say": "The tool is a window, or kernel, usually three by three. It slides across the image, computing one number at each place into a new image.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 75.788,
+   "d": 10.072,
+   "cap": "מסנן ממוצע לוקח את הממוצע של החלון. מסנן חציוני, בלשון הספר פילטר חציוני, מסדר את תשעת הערכים ולוקח את החמישי, האמצעי.",
+   "say": "A mean filter takes the average of the window. A median filter sorts the nine values and takes the middle one, the fifth.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.564,
+    4.29,
+    9.258
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 85.86,
+   "d": 8.002,
+   "cap": "דוגמה: שלוש פעמים 93, פעמיים 85, שלוש פעמים 77, ובמרכז 0 של רעש.",
+   "say": "An example: ninety-three three times, eighty-five twice, seventy-seven three times, and in the middle, a zero of noise.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    6.36
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 93.862,
+   "d": 9.658,
+   "cap": "הסכום 680, והממוצע 75.6. בסדר עולה, החמישי הוא 85: בדיוק הערך בלי רעש.",
+   "say": "The sum is six hundred eighty; the mean, seventy-five point six. Sorted, the fifth value is eighty-five, exactly the value without noise.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.564,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 103.52,
+   "d": 11.714,
+   "cap": "פיקסל רעש אחד משך את הממוצע כמעט עשר רמות למטה, ואת החציון לא הזיז בכלל: האפס נשאר בקצה הרשימה.",
+   "say": "One noisy pixel pulled the mean down almost ten levels, and didn't move the median at all: the zero stays at the end of the list.",
+   "voice": [
+    0.15,
+    11.164
+   ],
+   "cues": [
+    2.22,
+    5.946
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 115.234,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 115.734,
+   "d": 7.974,
+   "cap": "עכשיו נחשו: כש-10% מהפיקסלים הם מלח ופלפל, איזה מסנן של 3 על 3 ינקה טוב יותר, ממוצע או חציון?",
+   "say": "Now guess: with ten percent salt and pepper, which three-by-three filter cleans better, mean or median?",
+   "voice": [
+    0.15,
+    7.424
+   ],
+   "cues": [
+    0.564
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 123.708,
+   "d": 10.486,
+   "cap": "הממוצע מורח כל נקודה לבנה לכתם אפור: השגיאה יורדת מ-43 רמות ל-16. החציון: לפחות מ-6. הנקודות פשוט נעלמות.",
+   "say": "The mean smears each white dot into a grey stain: error from forty-three levels to sixteen. The median: under six. The dots just vanish.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    0.978,
+    6.36,
+    7.188
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 134.194,
+   "d": 12.556,
+   "cap": "ברעש גאוסי זה מתהפך: הממוצע מוריד את השגיאה מ-20 לפחות מ-9, והחציון קצת פחות, כי טעויות קטנות לכל הכיוונים מתקזזות בממוצע.",
+   "say": "With Gaussian noise it flips: the mean takes the error from twenty to under nine, the median a bit less: small errors in all directions cancel in an average.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    0.564,
+    4.704,
+    10.5
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 146.75,
+   "d": 12.556,
+   "cap": "והחציון שומר על קצוות: על גבול בין שדות הממוצע נותן ערך ביניים ומורח אותו, והחציון בוחר מהקבוצה הגדולה בחלון, והגבול נשאר חד.",
+   "say": "And the median keeps edges: at a border between fields, the mean smears an in-between value, while the median picks from the larger group, so the edge stays sharp.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    3.048,
+    5.118,
+    11.742
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 159.306,
+   "d": 12.542,
+   "cap": "חלון גדול מנקה יותר רעש ומוחק יותר פרטים: ב-9 על 9 נעלמים גם הבתים. 3 על 3 נותן את התוצאה הטובה ביותר. בוחרים את החלון הקטן שמספיק.",
+   "say": "A bigger window removes more noise and more detail: at nine by nine the houses vanish too. Three by three does best; choose the smallest window that's enough.",
+   "voice": [
+    0.15,
+    11.992
+   ],
+   "cues": [
+    0.564,
+    4.29,
+    7.188
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 171.848,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 172.348,
+   "d": 9.244,
+   "cap": "הבעיה ההפוכה היא טשטוש: כל אופטיקה מורחת את האור, והקצוות רכים מכפי שהם בנוף. חידוד מנסה להחזיר את החדות.",
+   "say": "The opposite problem is blur: optics smear light, so edges are softer than in the landscape. Sharpening tries to restore them.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.806,
+    6.774
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 181.592,
+   "d": 8.83,
+   "cap": "השיטה הנפוצה היא מסכה לא חדה: מטשטשים את התמונה בכוונה, מחסרים את הגרסה המטושטשת מהמקורית, ונשארים רק הקצוות.",
+   "say": "The common method, unsharp masking: blur the image on purpose and subtract the blurred copy; only the edges are left.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    7.188
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 190.422,
+   "d": 13.384,
+   "cap": "ואת ההפרש מוסיפים בחזרה פי k: g שווה f ועוד k כפול f פחות f̄. כאן f̄ הגרסה המטושטשת, k עוצמת החידוד, ו-g התוצאה.",
+   "say": "Then add that difference back, k times: g equals f plus k times, f minus f bar, where f bar is the blurred copy, k the strength, and g the result.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    9.258,
+    10.914
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 203.806,
+   "d": 14.626,
+   "cap": "אבל כאשר k שווה 1, הקו בגרף עולה מעל השדה ויורד מתחת למים: פס בהיר ופס כהה, הילה. כאשר k שווה 3, סביב הגגות, הוא עובר את 255 ונחתך.",
+   "say": "But at k equals one, the profile overshoots by the river bank: a bright band, a dark band, a halo. At k equals three, around the roofs, it passes two fifty-five and is clipped.",
+   "voice": [
+    0.15,
+    14.076
+   ],
+   "cues": [
+    3.048,
+    8.016,
+    9.672,
+    13.812
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 218.432,
+   "d": 9.658,
+   "cap": "והחידוד לא מבדיל בין קצה לרעש, שגם הוא משתנה מהר: בשדה הירוק הרעש כמעט מוכפל כבר כאשר k שווה 1.",
+   "say": "And sharpening can't tell edges from noise, which also changes fast: on the green field, noise nearly doubles at k equals one.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    2.634,
+    7.188
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 228.09,
+   "d": 10.986,
+   "cap": "וחידוד לא מוסיף פרטים. לוחית הרישוי מהסרטים לא תופיע: מה שקטן מפיקסל, או שהטשטוש מחק, לא נמצא במספרים.",
+   "say": "Nor does it add detail. The movie license plate won't appear: what's smaller than a pixel, or erased by blur, isn't in the numbers.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    9.672
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 239.076,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 239.576,
+   "d": 10.486,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: רעש גאוסי מזיז כל פיקסל קצת. מלח ופלפל זורק פיקסלים בודדים ל-0 או ל-255.",
+   "say": "Three things to take away. One: Gaussian noise moves every pixel a little; salt and pepper throws a few to zero or two fifty-five.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 250.062,
+   "d": 11.728,
+   "cap": "שניים: מסנן מחשב כל פיקסל מהשכנים שלו. ממוצע לרעש גאוסי, חציון למלח ופלפל, והוא שומר על קצוות. והחלון: הקטן שמספיק.",
+   "say": "Two: a filter computes each pixel from its neighbors: mean for Gaussian noise, median for salt and pepper, which keeps edges, in the smallest window that's enough.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 261.79,
+   "d": 7.674,
+   "cap": "שלושה: חידוד מחדד קצוות, יוצר הילות ומגביר רעש, ולא מוסיף אף פרט שלא נקלט.",
+   "say": "Three: sharpening sharpens edges, creates halos and amplifies noise, and adds no detail that wasn't captured.",
+   "voice": [
+    0.15,
+    7.124
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 269.464,
+   "d": 14.57,
+   "cap": "התמונה נקייה, ועכשיו צריך לשלוח אותה. בנושא הבא: הסדר שבתמונה, ואיך כותבים אותה קצר יותר, ומקבלים בחזרה את אותם מספרים בדיוק.",
+   "say": "The image is clean; now it must be sent. Next: the order inside an image, and how to write it shorter yet get back the same numbers, bit for bit.",
+   "voice": [
+    0.15,
+    14.02
+   ],
+   "cues": [
+    3.462,
+    4.704,
+    10.5
+   ]
+  },
+  {
+   "id": "END",
+   "t": 284.034,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

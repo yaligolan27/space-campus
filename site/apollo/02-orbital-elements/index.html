@@ -31,12 +31,16 @@
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
-   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark.
+   The way into the site (<html data-entry>, the account page) has one look for everybody, the default one, by day, and no
+   button. Only somebody who is already signed in sees it in the light they chose inside. */
 (function () {
   var KEY = 'campus:theme', root = document.documentElement;
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var ENTRY = root.hasAttribute('data-entry');
+  function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  function read() { if (ENTRY && !known()) return 'light'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
@@ -63,7 +67,7 @@
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
-    if (document.getElementById('theme-toggle')) return;
+    if (ENTRY || document.getElementById('theme-toggle')) { apply(read()); return; }
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
@@ -494,6 +498,11 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .quiz .q,.exam .q,.modal-card .q{background:var(--bg2)}
 .recap h4{color:var(--accent)}.recall h4{color:var(--b)}.capstone h4{color:var(--star)}
 .recap ol,.recall ol{margin:0;padding-inline-start:22px}
+.recap .keys{margin:12px 0 0;font-size:.95em}
+.stop{margin:30px 0;padding:14px 0;border-block:1px dashed var(--hair);text-align:center;color:var(--muted);font-size:.95em}
+.stop p{margin:0}
+.worked{border:2px solid var(--hair);border-radius:var(--radius);padding:18px 20px;margin:28px 0}.worked h4{margin:0 0 8px;font-size:17px;color:var(--b)}.worked h5{margin:16px 0 6px;font-size:16px}.worked ol{margin:8px 0;padding-inline-start:22px}
+.ans>summary{cursor:pointer;padding:5px 0}.ans>summary:hover{color:var(--b)}.ans>p{margin:2px 0 10px;color:var(--b)}.ans-hint{margin:0 0 6px;font-size:15px;opacity:.8}
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
@@ -1127,13 +1136,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-glow:none;--m-stars:none;
 }
 
-/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+/* The logo: the name "קמפוס חלל", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
    everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
    around when the logo is pointed at or reached with the keyboard. */
 :root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
 :root[data-theme="light"]{--lg-a:#14162B}
 .logo{display:block;flex:none;overflow:visible}
-.logo-word{height:46px;aspect-ratio:3.416}
+.logo-word{height:42px;aspect-ratio:4.792}
 .logo-mark{width:36px;height:36px}
 .logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
 @media (prefers-reduced-motion:no-preference){
@@ -1141,6 +1150,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
+/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
+   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+.emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
+.emblems img{display:block;width:auto;height:32px;flex:none}
+:root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}
+@media (max-width:1100px){.topbar .emblems{display:none}}
 
 /* GENERATED by tools/maslul_recolor.py: do not edit. The literal golds of the current design, in the blue of the new
    one, for pages under <html data-ui="new">. engine/maslul.css comes after this file and decides where they differ. */
@@ -1518,8 +1533,36 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
   :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
-@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:34px}}
-@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:28px}}
+@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:30px}}
+@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:27px}}
+
+/* the sign-in screen of the account page: the hero of the landing page once more (campus/landing.css), so that the way in
+   is one place: the words on campus blue, the real Earth and the station beside them */
+:root[data-ui=new] .at-door .topbar .tb-group{display:none}
+:root[data-ui=new] .at-door .topbar .emblems{display:inline-flex}
+:root[data-ui=new] .at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
+:root[data-ui=new] .at-door .wrap.app{max-width:1132px}
+:root[data-ui=new] .door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
+:root[data-ui=new] .door .signin{position:relative;z-index:1;flex:0 1 530px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:46px 52px 48px;background:none;border:0;box-shadow:none;color:#FFFFFF}
+:root[data-ui=new] .door .signin h1{font-size:46px;letter-spacing:-.02em;text-wrap:balance;color:#FFFFFF}
+:root[data-ui=new] .door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
+:root[data-ui=new] .door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
+:root[data-ui=new] .door .signin .btn{min-height:54px;background:#FFFFFF;color:#1B43B8;box-shadow:0 4px 0 rgba(8,20,70,.35)}
+:root[data-ui=new] .door-v img{position:absolute;height:auto;max-width:none}
+:root[data-ui=new] .door-v .v-earth{width:600px;left:-110px;top:92px}
+:root[data-ui=new] .door-v .v-iss{width:262px;left:236px;top:22px}
+@media (max-width:860px){
+  :root[data-ui=new] .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
+  :root[data-ui=new] .door .signin{flex:none;padding:30px 24px 0}
+  :root[data-ui=new] .door .signin h1{font-size:36px}
+  :root[data-ui=new] .door .signin p{font-size:17px}
+  :root[data-ui=new] .door .signin .btn{align-self:stretch}
+  :root[data-ui=new] .door-v{position:relative;height:210px;margin-top:22px}
+  :root[data-ui=new] .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
+  :root[data-ui=new] .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
+  :root[data-ui=new] .at-door .topbar .emblems{gap:6px}
+  :root[data-ui=new] .at-door .topbar .emblems img{height:24px}
+}
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}
 .skip-link:focus{transform:none}
@@ -1530,7 +1573,7 @@ main:focus{outline:none}
 <a class="skip-link" href="#article" onclick="var m=document.getElementById('article');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <div id="progress"></div>
 <header class="topbar">
-  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b></a>
+  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b><span class="emblems"><img src="../../assets/img/space-directorate.png" alt="מנהלת החלל" width="224" height="210"><img src="../../assets/img/iaf.png" alt="חיל האוויר" width="218" height="223"><img src="../../assets/img/aman.png" alt="אגף המודיעין" width="224" height="224"></span></a>
   <h1 class="crumbs"><strong>פרק 2 · גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים</strong></h1>
   <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
        table of contents opens from the first tab, and the last tab leads back to the course map, open on this chapter. -->
@@ -1594,7 +1637,7 @@ main:focus{outline:none}
 <p>אבל "בדיוק" הוא דרישה קשה. שום משגר לא מכבה את המנוע בספרה העשרונית הנכונה. ולפעמים בכלל לא רוצים מעגל. אז מה קורה ללוויין שהמהירות שלו קצת גבוהה מהמעגלית, או קצת נמוכה ממנה? זו השאלה שבה נעצרנו, וממנה נתחיל.</p>
 
 <h3 id="t1-s1">ממעגל לאליפסה</h3>
-<div class="check" data-q="q-t1-p1"></div>
+<div class="check guess" data-q="q-t1-p1"></div>
 <p>בהדמיה, לוויין מקיף את כדור הארץ במעגל בגובה 420 ק"מ. בנקודה אחת, המסומנת בטבעת, אפשר לשנות לו את המהירות בבת אחת, כמו הפעלה קצרה של מנוע. הזז את המחוון למעלה, ועקוב אחרי שני דברים: הטבעת, והצד הנגדי של המסלול.</p>
 <figure class="sim" data-sim="t1-launch" data-locked-by="q-t1-p1"><figcaption>שינוי מהירות בנקודה אחת של מסלול מעגלי. העיגול המקווקו הוא המסלול המקורי.</figcaption></figure>
 <p>שים לב לשלושה דברים. הראשון: המסלול נסגר. הלוויין לא מתרחק בספירלה ולא בורח. הוא משלים סיבוב וחוזר, שוב ושוב, על אותו קו בדיוק.</p>
@@ -1696,7 +1739,7 @@ main:focus{outline:none}
 <div class="callout honest">"הכוח היחיד הוא הכבידה" הוא תנאי, ולוויין אמיתי מקיים אותו רק בקירוב. שאריות האטמוספרה, הצורה הלא כדורית של כדור הארץ, השמש והירח מזיזים את המסלול לאט. לכן חוקי קפלר מתארים היטב הקפה אחת, ופחות טוב חודש שלם. נחזור לזה בסוף הפרק, ובפרק 5.</div>
 
 <h3 id="t2-s2">החוק השני: שטחים שווים בזמנים שווים</h3>
-<div class="check" data-q="q-t2-p1"></div>
+<div class="check guess" data-q="q-t2-p1"></div>
 <p>בהדמיה, לוויין נע במסלול מוארך סביב כדור הארץ. ההקפה מחולקת ל-12 פרוסות, שכולן יוצאות ממרכז כדור הארץ. את כל אחת מהן הלוויין עובר באותו פרק זמן, כשעה. עקוב אחרי <span class="c-b">חץ המהירות</span>, ואחרי הצורה של <span class="c-d">הפרוסה שליד הפריגיאה</span> לעומת <span class="c-e">הפרוסה שליד האפוגיאה</span>.</p>
 <figure class="sim" data-sim="t2-areas" data-locked-by="q-t2-p1"><figcaption>הקפה אחת, מחולקת ל-12 פרקי זמן שווים. לכל הפרוסות אותו שטח.</figcaption></figure>
 <p>שים לב שהפרוסות נראות שונות מאוד, ובכל זאת השטח של כולן זהה. זה <span class="term" data-term="kepler-second-law">החוק השני של קפלר</span>: הקו מכדור הארץ אל הלוויין מכסה שטחים שווים בזמנים שווים.</p>
@@ -1804,7 +1847,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t3-c2"></div>
 
 <h3 id="t3-s3">קו הצמתים והצומת העולה</h3>
-<div class="check" data-q="q-t3-p1"></div>
+<div class="check guess" data-q="q-t3-p1"></div>
 <p>בהדמיה האינקלינציה נעולה על 51.6°. המחוון משנה דבר אחר: הוא מסובב את המישור כולו סביב ציר כדור הארץ, כמו דלת מסתובבת.</p>
 <figure class="sim" data-sim="t3-raan" data-locked-by="q-t3-p1"><figcaption>אותה אינקלינציה, מישורים שונים. הנקודה הכתומה היא הצומת העולה, והכוכב הלבן מסמן כיוון קבוע בשמיים.</figcaption></figure>
 <p>שים לב שבכל מצב של המחוון הזווית בין המישור למשווה נשארת אותה זווית בדיוק, ובכל זאת מתקבל מישור אחר. לאינקלינציה אחת מתאימים אינסוף מישורים. לחץ על <a class="sim-set" data-sim="t3-raan" data-state='{"ghosts":true}'>מישורים נוספים</a> כדי לראות ארבעה מהם יחד. האינקלינציה לבדה לא קובעת את מישור המסלול, וצריך מספר שני.</p>
@@ -1874,7 +1917,7 @@ main:focus{outline:none}
 <h3 id="t4-s2">האנומליה: איפה הלוויין עכשיו</h3>
 <p>חמשת המספרים שבידינו מתארים את המסלול עד הסוף: מסילה קבועה בחלל. אבל מסילה היא לא רכבת. הלוויין נמצא בכל רגע בנקודה אחת על המסילה, והמספר השישי אומר איפה.</p>
 <p>גם המספר הזה הוא זווית. שמה <span class="term" data-term="true-anomaly">האנומליה האמיתית</span> (True anomaly), והיא מסומנת <span class="c-you">ν</span>, האות היוונית ני. היא נמדדת במרכז כדור הארץ, במישור המסלול ובכיוון התנועה, מהפריגיאה אל הלוויין. בפריגיאה היא 0°, באפוגיאה 180°, ואחרי הקפה שלמה היא חוזרת ל-0°. השם "אנומליה" הוא ירושה מאסטרונומים קדומים, שכך קראו לזווית שמתארת את מקומו של כוכב לכת במסלולו. אין בה שום דבר חריג.</p>
-<div class="check" data-q="q-t4-p1"></div>
+<div class="check guess" data-q="q-t4-p1"></div>
 <figure class="sim" data-sim="t4-anomaly" data-locked-by="q-t4-p1"><figcaption>הקו הזהוב מצביע אל הלוויין: זו האנומליה האמיתית. המחוג הסגול המקווקו מסתובב בקצב קבוע: זו האנומליה הממוצעת.</figcaption></figure>
 <p>אחרי <a class="sim-set" data-sim="t4-anomaly" data-state='{"e":0.74,"f":25}'>רבע מזמן המחזור</a> הלוויין כבר 157° אחרי הפריגיאה, כמעט באפוגיאה. את 23° שנותרו לו הוא יעבור ברבע מחזור נוסף. זה החוק השני של קפלר בפעולה: ליד הפריגיאה הלוויין מהיר והזווית רצה, וליד האפוגיאה הוא איטי והזווית זוחלת. את 90° הראשונות הוא גומע בפחות מ-4% מזמן המחזור, כ-27 דקות מתוך כמעט 12 שעות.</p>
 <p>האנומליה האמיתית אומרת איפה הלוויין, אבל היא לא מתקדמת בקצב קבוע, ולכן קשה לחשב איתה זמנים. בשביל זה יש זווית שנייה, <span class="term" data-term="mean-anomaly">האנומליה הממוצעת</span> (Mean anomaly), שמסומנת <span class="c-e">M</span>. היא החלק מזמן המחזור שעבר מאז הפריגיאה, כשכותבים אותו כזווית:</p>
@@ -2004,7 +2047,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s5">שגיאה שגדלה עם הזמן</h3>
 <p>סט אלמנטים נכון לרגע אחד, ה-epoch. ככל שמתרחקים ממנו, התחזית מתרחקת מהלוויין. בכמה? נחש לפני שתבדוק.</p>
-<div class="check" data-q="q-t5-p1"></div>
+<div class="check guess" data-q="q-t5-p1"></div>
 <figure class="sim" data-sim="t5-error" data-locked-by="q-t5-p1"><figcaption>בתמונה: התחזית (טבעת ורודה) והלוויין האמיתי (זהוב) על קטע מהמסלול. בגרף: השגיאה לאורך המסלול מול גיל ה-TLE.</figcaption></figure>
 <p>ירידה איטית של 70 מטר ביום מצטברת בתוך <a class="sim-set" data-sim="t5-error" data-state='{"d":14,"drag":false}'>שבועיים</a> לקילומטר אחד בלבד בגובה. אבל במקום הלוויין לאורך המסלול היא הופכת באותם שבועיים לשגיאה של כ-1,000 ק"מ. ההסבר נמצא בחוק השלישי של קפלר. מסלול נמוך יותר הוא מסלול קצר יותר: כל קילומטר של ירידה מקצר את ההקפה של תחנת החלל ב-1.2 שניות. בזמן הזה היא עוברת 9.4 ק"מ. זה נשמע מעט, אבל בשבועיים יש 217 הקפות, והפער מצטבר מהקפה להקפה. הלוויין מגיע לכל נקודה מוקדם יותר ויותר ביחס לתחזית.</p>
 <p>מכאן שתי מסקנות. הראשונה: השגיאה היא בעיקר לאורך המסלול. הפרופגטור יודע היטב איפה המסלול עובר, והוא טועה בשאלה מתי הלוויין מגיע. השנייה: כשהפרופגטור לא יודע על הירידה, השגיאה לא גדלה בקצב קבוע. היא גדלה כמו ריבוע הזמן, כי גם הירידה עצמה הולכת וגדלה. TLE בן שבוע טועה פי ארבעה מ-TLE בן שלושה ימים וחצי.</p>

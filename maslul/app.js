@@ -184,7 +184,7 @@
   var PEEK = null;
   function minText(m) { m = Math.max(1, Math.round(m)); return m === 1 ? 'דקה' : m + ' דקות'; }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
-  var LOGO = document.getElementById('lgWord').innerHTML, MARK = document.getElementById('lgMark').innerHTML;   /* the logo is drawn once, in engine/logo-word.svg and engine/logo-mark.svg */
+  var LOGO = document.getElementById('lgWord').innerHTML, MARK = document.getElementById('lgMark').innerHTML, EMBLEMS = document.getElementById('emblems').innerHTML;   /* the logo is drawn once, in engine/logo-word.svg and engine/logo-mark.svg */
   var LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 
   /* ---------- who: the account note of the campus (campus-auth.js), never a permission ---------- */
@@ -618,6 +618,7 @@
 
   /* ---------- the theme: one choice for the whole site (campus:theme) ---------- */
   function setTheme(t) {
+    LOOK_T = null;
     R.setAttribute('data-theme', t);
     try { localStorage.setItem('campus:theme', t); } catch (e) {}
     barColor();
@@ -634,14 +635,17 @@
   }
 
   /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
-     Kept as one JSON value, campus:look = {c: colours, f: font, p: picture of the "continue" card}, so campus-sync.js carries
-     it to the account and the look is the same on every device; day or night stays with the device (campus:theme). The colours
-     are looks.css (engine/looks.json) under data-look, the font is --m-font under data-font (app.css): a look never changes
-     a screen, a size or a word, and the logo is one for everybody. index.html sets both before the first paint. */
+     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font},
+     so campus-sync.js carries it to the account and the look is the same on every device; day or night stays with the
+     device (campus:theme). The colours are looks.css (engine/looks.json) under data-look, the sky is a picture there under
+     data-sky, the font is --m-font under data-font (app.css): a look never changes a screen, a size or a word, and the logo
+     is one for everybody. A world is colours and a sky that go together, with their day or night, in one press. The pictures
+     of the courses are not a part of it: each course has its own (coverArt).
+     index.html sets all of it before the first paint. How to add any of these: docs/looks.md. */
   var LOOK_KEY = 'campus:look';
-  var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData) */
+  var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the next two */
+  var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
   var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
-  var PICS = [{ id: 'draw', n: 'ציור' }, { id: 'earth', n: 'כדור הארץ' }, { id: 'moon', n: 'הירח' }, { id: 'station', n: 'תחנת החלל' }];
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
   function lookRaw() { try { return localStorage.getItem(LOOK_KEY) || ''; } catch (e) { return ''; } }
   function lookNow() {
@@ -649,25 +653,48 @@
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
     function known(list, id) { return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
-    return { c: known(LOOKS, o.c), f: known(FONTS, o.f), p: known(PICS, o.p) };
+    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f) };
   }
   function lookShow() {
     var k = lookNow(); LOOK_SEEN = lookRaw();
-    [['data-look', k.c, 'campus'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
-    barColor();
-    [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) { var v = b.getAttribute('data-pick').split(':'); b.setAttribute('aria-pressed', String(k[v[0]] === v[1])); });
+    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
+    barColor(); lookMark(k);
+  }
+  function worldOn(k, w) { return k.c === w.c && k.b === w.b; }
+  function lookMark(k) {                                                     /* the samples of what is picked are marked */
+    [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
+      var v = b.getAttribute('data-pick').split(':');
+      b.setAttribute('aria-pressed', String(v[0] === 'w' ? WORLDS.some(function (w) { return w.id === v[1] && worldOn(k, w); }) : k[v[0]] === v[1]));
+    });
   }
   function barColor() {                                                      /* the browser's own bar takes the ground of the screen */
-    var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(R).getPropertyValue('--m-bg').trim();
-    if (m && c) m.setAttribute('content', c);
+    var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.body).backgroundColor, v = (c.match(/[\d.]+/g) || []).slice(0, 3);
+    /* a mixed colour (the ground under a sky) reads as color(srgb 0.1 0.2 0.3), which the bar does not take */
+    if (m && v.length === 3) m.setAttribute('content', '#' + v.map(function (n) { return ('0' + Math.round(/^color/.test(c) ? n * 255 : +n).toString(16)).slice(-2); }).join('').toUpperCase());
   }
-  /* a pick shows at once, spreading from the finger; the screen itself is not drawn again */
+  /* a pick is marked at once and shows spreading from the finger; the screen itself is not drawn again */
   function lookPick(what, id, x, y) {
-    var k = lookNow(), was = k[what]; k[what] = id;
-    if (was === id) return;
+    var k = lookNow(), w = what === 'w' && WORLDS.filter(function (o) { return o.id === id; })[0];
+    if (w) lookSet({ c: w.c, b: w.b, f: k.f }, w.t, x, y);
+    else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, null, x, y); }
+  }
+  var LOOK_N = 0, LOOK_T = null;                                              /* the last pick wins, whichever sky arrives first; the day or night of a world that is on its way */
+  function lookSet(k, theme, x, y) {
+    var was = lookNow(), now = R.getAttribute('data-theme'), n = ++LOOK_N;
+    if (theme) LOOK_T = theme === now ? null : theme;
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
     if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush();
-    if (what === 'c') spread(lookShow, x, y); else lookShow();
+    lookMark(k);
+    if (was.c === k.c && was.b === k.b && !LOOK_T) { lookShow(); return; }
+    skyReady(k.b, LOOK_T || now, function () { if (n === LOOK_N) spread(function () { if (LOOK_T) setTheme(LOOK_T); lookShow(); }, x, y); });
+  }
+  /* the picture of the sky is brought before it shows, so it comes in whole; a slow network does not hold the pick */
+  function skyReady(id, theme, then) {
+    if (id === 'none') { then(); return; }
+    var im = new Image(), done = false;
+    function go() { if (!done) { done = true; then(); } }
+    im.onload = im.onerror = go; setTimeout(go, 1500);
+    im.src = 'media/sky/' + id + '-' + (theme === 'light' ? 'd' : 'n') + (matchMedia('(max-aspect-ratio:4/5)').matches ? 't' : 'w') + '.webp';
   }
   function spread(paint, x, y) {
     if (!document.startViewTransition || !R.animate || x == null || matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(); return; }
@@ -684,7 +711,20 @@
   function lookTiles() {
     var k = lookNow();
     return '<div class="lk-g" role="group" aria-label="צבעים">' + LOOKS.map(function (l) {
-      return '<button type="button" class="lk" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
+      return '<button type="button" class="lk c" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
+    }).join('') + '</div>';
+  }
+  /* a world: its sky on its own ground, by its own day or night, and the "continue" card in its colours */
+  function worldTiles() {
+    var k = lookNow();
+    return '<div class="lk-g four" role="group" aria-label="עולמות">' + WORLDS.map(function (w) {
+      return '<button type="button" class="lk" data-pick="w:' + esc(w.id) + '" aria-pressed="' + worldOn(k, w) + '"><span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"' + (w.t ? ' data-m="' + esc(w.t) + '" style="background-color:' + esc(w.g) + '"' : '') + '></i><i class="h"></i></span><b>' + esc(w.n) + '</b>' + ic('check') + '</button>';
+    }).join('') + '</div>';
+  }
+  function skyTiles() {
+    var k = lookNow();
+    return '<div class="lk-g four" role="group" aria-label="רקע">' + SKIES.map(function (b) {
+      return '<button type="button" class="lk" data-pick="b:' + esc(b.id) + '" aria-pressed="' + (k.b === b.id) + '"><span class="lk-b sky-s" data-b="' + esc(b.id) + '" aria-hidden="true"></span><b>' + esc(b.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
   function fontTiles() {
@@ -693,39 +733,17 @@
       return '<button type="button" class="lk f" data-pick="f:' + f.id + '" aria-pressed="' + (k.f === f.id) + '"><span class="lk-f" data-font="' + f.id + '" aria-hidden="true">אבג 123</span><b>' + esc(f.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
-  function picTiles() {
-    var k = lookNow();
-    return '<div class="lk-g four" role="group" aria-label="התמונה בכרטיס ממשיכים">' + PICS.map(function (p) {
-      return '<button type="button" class="lk p" data-pick="p:' + p.id + '" aria-pressed="' + (k.p === p.id) + '"><span class="lk-p" aria-hidden="true">' + heroArt(p.id) + '</span><b>' + esc(p.n) + '</b>' + ic('check') + '</button>';
-    }).join('') + '</div>';
-  }
 
   /* ---------- pictures ---------- */
-  /* the picture of the "continue" card: the drawing in the colours of the look, or real photographs cut out on them (NASA,
-     public domain: Earth AS17-148-22727, the Moon AS11-44-6667, the station S102E5363, Skylab SL4-143-4706) */
-  var PHOTOS = { earth: ['earth', 'iss'], moon: ['moon', 'skylab'], station: ['station'] };
-  function heroArt(pic) {
-    var ph = PHOTOS[pic || lookNow().p];
-    if (ph) return '<span class="hero-art hero-ph" data-ph="' + ph[0] + '" aria-hidden="true">' + ph.map(function (f, i) { return '<img class="' + (i ? 's' : 'e') + '" src="media/look/' + f + '.webp" alt="" decoding="async" draggable="false">'; }).join('') + '</span>';
-    return '<svg class="hero-art" viewBox="0 0 460 200" preserveAspectRatio="xMinYMid slice" aria-hidden="true">' +
-      '<g class="ha-l"><circle cx="300" cy="30" r="1.2" opacity=".7"/><circle cx="380" cy="120" r="1" opacity=".5"/><circle cx="250" cy="170" r="1.3" opacity=".6"/><circle cx="420" cy="60" r="1" opacity=".6"/><circle cx="330" cy="90" r="1" opacity=".4"/></g>' +
-      '<circle cx="120" cy="150" r="150" class="ha-c" stroke-opacity=".5" stroke-width="2"/>' +
-      '<circle cx="120" cy="150" r="96" class="ha-c" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 7"/>' +
-      '<circle cx="120" cy="150" r="44" class="ha-p"/>' +
-      '<path d="M92 128c8-8 22-10 30-4 6 5 2 13-6 15-9 2-12 10-20 8-7-2-9-13-4-19zM128 158c7-3 15 0 17 7 2 8-6 14-13 12-7-3-10-15-4-19z" class="ha-g"/>' +
-      '<circle cx="120" cy="150" r="44" fill="none" class="ha-r" stroke-opacity=".7" stroke-width="3"/>' +
-      '<path d="M146.5 114.6 226 44" class="ha-o" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/><circle cx="146.5" cy="114.6" r="5" class="ha-d"/>' +
-      '<g transform="translate(226 44) rotate(-42)"><rect x="-26" y="-6" width="18" height="12" rx="2" class="ha-w" stroke-width="1.5"/><rect x="8" y="-6" width="18" height="12" rx="2" class="ha-w" stroke-width="1.5"/><rect x="-8" y="-9" width="16" height="18" rx="4" class="ha-b" stroke-width="2"/></g></svg>';
-  }
-  var ART = {
-    digital: '<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#16307F"/><g fill="#FFFFFF" opacity=".6"><circle cx="30" cy="20" r="1.1"/><circle cx="90" cy="40" r="1"/><circle cx="250" cy="24" r="1.2"/><circle cx="200" cy="12" r="1"/></g><circle cx="140" cy="190" r="110" fill="#3F78F5"/><path d="M70 120c18-16 44-18 60-8 12 8 4 20-10 22-20 4-30 14-48 8-10-4-12-14-2-22zM170 112c12-6 28-2 34 8 4 10-8 18-20 16-12-2-22-16-14-24z" fill="#8EEBC0" opacity=".9"/><circle cx="140" cy="190" r="110" fill="none" stroke="#BFD4FF" stroke-width="3" opacity=".7"/><ellipse cx="140" cy="84" rx="124" ry="34" fill="none" stroke="#FFD978" stroke-width="2" stroke-dasharray="4 6" transform="rotate(-10 140 84)"/><g transform="translate(218 44) rotate(-30)"><rect x="-22" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"/><rect x="8" y="-5" width="14" height="10" rx="1.5" fill="#8FB4FF" stroke="#FFFFFF" stroke-width="1.3"/><rect x="-7" y="-8" width="14" height="16" rx="3.5" fill="#FFB81C" stroke="#FFFFFF" stroke-width="1.8"/></g></svg>',
-    system: '<svg class="cc-art" viewBox="0 0 280 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="280" height="128" fill="#0B4F58"/><g fill="#FFFFFF" opacity=".55"><circle cx="24" cy="18" r="1.1"/><circle cx="260" cy="30" r="1"/><circle cx="40" cy="110" r="1.2"/></g><circle cx="140" cy="64" r="16" fill="#5E8BFF"/><circle cx="140" cy="64" r="16" fill="none" stroke="#BFD4FF" stroke-width="2"/><ellipse cx="140" cy="64" rx="44" ry="20" fill="none" stroke="#7BE6D9" stroke-width="2"/><ellipse cx="140" cy="64" rx="84" ry="36" fill="none" stroke="#FFD978" stroke-width="2" stroke-dasharray="3 6"/><ellipse cx="140" cy="64" rx="126" ry="52" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".5"/><circle cx="184" cy="64" r="5" fill="#7BE6D9"/><circle cx="68" cy="45" r="5" fill="#FFD978"/><circle cx="246" cy="92" r="5" fill="#FFFFFF"/></svg>'
-  };
-  /* the picture of a digital course on its card: its own, from the catalog (tools/build_maslul.py writes data/covers/<id>.svg,
-     drawn for the course or, when it has none yet, drawn from its id), so no two courses look the same (the user, 12-21) */
-  function coverArt(cat) {
-    return cat && cat.cover ? '<img class="cc-art" src="' + esc(cat.cover) + '" alt="" decoding="async" draggable="false">' : ART.digital;
-  }
+  /* Every course has one photograph of its own (campus/assets/covers), named in courses.json and written to the catalog by
+     tools/build_maslul.py. It is on the card of the course and on the "continue" card, the same for every learner, and nobody
+     changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
+     system has the ground station. */
+  var SYS_COVER = '../assets/covers/dish.webp';
+  function coverImg(src, cls) { return '<img class="' + (cls || 'cc-art') + '" src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
+  function coverArt(cat) { return coverImg(cat.cover); }
+  function heroArt(sys) { return coverImg(sys || SP.sys ? SYS_COVER : C.cat.cover, 'hero-art'); }
+  var ART = { system: coverImg(SYS_COVER) };
   /* ---------- pieces shared by the screens ---------- */
   /* The main navigation of a wide screen: one side bar, the same on every screen of the space. The user (12-14, 21:54 and
      21:56 IL): the options stand at the side as in the previous system, never a row that jumps to the top, and the bar joins
@@ -760,8 +778,8 @@
     g.forEach(function (x) { x[1].forEach(function (r) { var k = navScore(here, r[0], r[3]); if (k > top) { top = k; best = r; } }); });
     var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : null;
     return '<nav class="side only-d" id="sideNav" aria-label="ניווט ראשי">' +
-      (SP.sys ? '<a class="brand" href="#/sys">' + MARK + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small></a>'
-        : '<a class="brand" href="#/">' + LOGO + MARK + '<small>הקורסים הדיגיטליים</small></a>') +
+      (SP.sys ? '<a class="brand" href="#/sys">' + MARK + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small>' + EMBLEMS + '</a>'
+        : '<a class="brand" href="#/">' + LOGO + MARK + '<small>הקורסים הדיגיטליים</small>' + EMBLEMS + '</a>') +
       g.map(function (x) {
         return '<div class="nav-g" role="group" aria-label="' + esc(x[0]) + '"><span class="nav-t">' + esc(x[0]) + '</span>' + x[1].map(function (r) {
           return '<a class="nav-i' + (r === best ? ' on" aria-current="page' : '') + '" href="' + r[0] + '"' + (r[3] ? ' data-m="' + r[3] + '"' : '') + ' title="' + esc(r[2]) + '">' + ic(r[1]) + '<span>' + esc(r[2]) + '</span>' + (r[4] || '') + '</a>';
@@ -802,7 +820,7 @@
   var IPHONE = document.documentElement.classList.contains('iphone');
   var IC_FULL = {
     book: '<path d="M11.1 6.5C9.6 5.2 7.3 4.4 4.2 4.3A1.75 1.75 0 0 0 2.4 6.05v10.6c0 .95.75 1.7 1.7 1.75 2.9.15 5.2.85 7 2.2zM12.9 6.5c1.5-1.3 3.8-2.1 6.9-2.2a1.75 1.75 0 0 1 1.8 1.75v10.6c0 .95-.75 1.7-1.7 1.75-2.9.15-5.2.85-7 2.2z"/>',
-    user: '<circle cx="12" cy="7.6" r="4.4"/><path d="M3.4 19.9c0-3.9 3.8-6.4 8.6-6.4s8.6 2.5 8.6 6.4c0 .9-.6 1.5-1.5 1.5H4.9c-.9 0-1.5-.6-1.5-1.5z"/>',
+    user: '<path fill-rule="evenodd" d="M12 1.9a10.1 10.1 0 1 0 0 20.2 10.1 10.1 0 0 0 0-20.2zM12 5.9a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM5.9 17.3c1-2 3.3-3.2 6.1-3.2s5.1 1.2 6.1 3.2a7.9 7.9 0 0 1-12.2 0z"/>',
     users: '<circle cx="9" cy="8" r="3.9"/><path d="M1.6 19.2c0-3.5 3.2-5.7 7.4-5.7s7.4 2.2 7.4 5.7c0 .9-.6 1.4-1.4 1.4H3c-.8 0-1.4-.5-1.4-1.4zM15.2 11.7a3.5 3.5 0 1 0 0-6.8 6 6 0 0 1 0 6.8zM18.2 20.6h2.9c.8 0 1.4-.5 1.4-1.3 0-2.9-2.4-4.9-5.8-5.2 1.2 1.3 1.9 3 1.9 5 0 .5-.1 1-.4 1.5z"/>',
     home: '<path fill-rule="evenodd" d="M10.8 3.4a1.9 1.9 0 0 1 2.4 0l7.1 5.8c.5.4.7.9.7 1.5V19a2 2 0 0 1-2 2h-4.3v-5.2c0-.7-.5-1.2-1.2-1.2h-3c-.7 0-1.2.5-1.2 1.2V21H5a2 2 0 0 1-2-2v-8.3c0-.6.2-1.1.7-1.5z"/>',
     calendar: '<path fill-rule="evenodd" d="M8 2.2c.6 0 1.1.5 1.1 1.1V4h5.8v-.7a1.1 1.1 0 0 1 2.2 0V4h.7A3.2 3.2 0 0 1 21 7.2v10.6a3.2 3.2 0 0 1-3.2 3.2H6.2A3.2 3.2 0 0 1 3 17.8V7.2A3.2 3.2 0 0 1 6.2 4h.7v-.7c0-.6.5-1.1 1.1-1.1zM5 9.6v8.1c0 .7.6 1.3 1.3 1.3h11.4c.7 0 1.3-.6 1.3-1.3V9.6zM7 11.6h3v2.6H7zM12 11.6h3v2.6h-3z"/>',
@@ -813,9 +831,10 @@
   function tabIcon(n) { return IPHONE && IC_FULL[n] ? '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + IC_FULL[n] + '</svg>' : ic(n); }
   function lensAt(bar) {                          /* where the lens is seen now, also in the middle of a move; null: no lens */
     var l = bar && bar.querySelector('.tab-lens'); if (!l || l.hidden) return null;
-    var a = bar.querySelector('.tab').getBoundingClientRect(), b = l.getBoundingClientRect();
-    return a.width ? (a.right - b.right) / a.width : null;
+    var b = l.getBoundingClientRect();
+    return b.width ? (tabsRight(bar) - b.right) / b.width : null;
   }
+  function tabsRight(bar) { return bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight); }   /* not from a tab: the one under the finger is drawn larger */
   function lens(i) {                              /* the new screen's lens starts from where the one before it stands */
     if (!IPHONE) return '';
     var from = i < 0 ? null : lensAt(document.querySelector('.tabbar')), mv = from != null && Math.abs(from - i) > .02;
@@ -846,7 +865,7 @@
     }
     document.addEventListener('pointerdown', function (e) {
       var bar = e.target.closest && e.target.closest('.tabbar'); if (!bar || P || e.button) return;
-      var l = bar.querySelector('.tab-lens'), t = tabs(bar), r = t[0].getBoundingClientRect(), at = lensAt(bar);
+      var l = bar.querySelector('.tab-lens'), t = tabs(bar), r = { right: tabsRight(bar), width: t[0].offsetWidth }, at = lensAt(bar);
       if (at != null) { l.classList.remove('mv'); l.style.transition = 'none'; l.style.setProperty('--at', at); void l.offsetWidth; l.style.transition = ''; }
       P = { id: e.pointerId, bar: bar, lens: l, tabs: t, right: r.right, w: r.width, x: e.clientX, moved: false };
       l.hidden = false; swallow = 0;
@@ -927,7 +946,7 @@
 
   /* the same place on the home screen for a course that is learnt in its system [Apollo adaptation, away()]: one step, to the system */
   function awayHero() {
-    return '<section class="hero" data-away aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>הקורס שלך</small><h2>' + esc(C.name) + ' נלמד במערכת הקורס</h2>' +
+    return '<section class="hero" data-away aria-label="הצעד הבא">' + heroArt(true) + '<div class="hero-t"><small>הקורס שלך</small><h2>' + esc(C.name) + ' נלמד במערכת הקורס</h2>' +
       '<p>שם השיעורים, מבחני התרגול והתרגול היומי, יחד עם לוח הזמנים והנוכחות של המחזור.</p>' +
       '<a class="btn white" href="#/sys">למערכת הקורס</a></div></section>';
   }
@@ -971,7 +990,7 @@
     var ask = '<a class="cc ghost" href="#/request-course">' + ic('plus') + '<span><b>חסר כאן קורס?</b><small>בקשה לקורס חדש</small></span></a>';
     var wk = week(s), soft = pr.k === 'done' ? 'החזרה של היום הושלמה' : pr.k === 'new' ? 'מתחילה אחרי השיעור הראשון' : wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום שומרים על הרצף';
     APP.innerHTML = cbar('#/', s) +
-      '<main class="wrap" id="main"><div class="hello"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p></div>' +
+      '<main class="wrap" id="main"><div class="hello home"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p>' + EMBLEMS + '</div>' +
       hook(s, pr, 'top') + (out ? awayHero() : hero(s, 'campus')) +
       (hook(s, pr, 'top') || (out && pr.k === 'new') ? '' : '<a class="tile wide" href="#/practice"><span class="tile-n" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'flame') + '</span><span class="grow"><b>החזרה היומית</b><small>' + esc(soft) + '</small></span>' +
         '<span class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</span></a>') +
@@ -1178,6 +1197,10 @@
   }
   function feedback(ok, w, reveal) {
     return '<div class="fb ' + (ok ? 'ok' : 'no') + '" role="status"><span class="fb-i ' + (ok ? 'ok' : 'no') + '">' + ic(ok ? 'check' : 'x') + '</span><div class="grow"><b>' + (ok ? 'נכון' : reveal ? 'התשובה: ' + esc(w.right) : 'לא בדיוק. התשובה: ' + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '</div></div>';
+  }
+  /* after a guess: what will be seen in the simulation below, and why */
+  function guessed(ok, w, reveal) {
+    return '<div class="gfb" role="status"><b>' + (ok ? 'ניחוש נכון' : (reveal ? 'התשובה: ' : 'מפתיע, אבל לא: ') + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '<p class="gfb-n">עכשיו בדקו את זה בסימולציה שמתחת.</p></div>';
   }
 
   /* ---------- the player: a lesson, an exam or the practice, one screen per step, full screen ---------- */
@@ -1928,16 +1951,18 @@
       if (b.t === 'h') h += b.sec ? '<h2 class="x-sec" id="sec-' + (++n) + '" data-sec="' + n + '">' + esc(b.text) + '</h2>' : '<h3 class="x-h">' + esc(b.text) + '</h3>';
       else if (b.t === 'html') h += b.html;
       else if (b.t === 'check') { var c = (sections[b.sec] || {}).check; if (c) { h += '<div class="ck" data-ckq="' + checks.length + '"></div>'; checks.push(c); } }
+      else if (b.t === 'guess' && b.q) { h += '<div class="ck guess" data-ckq="' + checks.length + '"></div>'; checks.push(b.q); }
     });
     return { html: fixHtml(h), checks: checks, n: n };
   }
-  /* one question inside the reading: an answer is checked the moment it is chosen (a number: with "בדיקה") */
+  /* one question inside the reading: an answer is checked the moment it is chosen (a number: with "בדיקה").
+     A guess before a simulation (.ck.guess) is no test: it has no right-or-wrong colours or sounds, and nothing is recorded */
   function inlineQ(host, q, onDone) {
-    var Q = Question(q);
+    var Q = Question(q), guess = host.classList.contains('guess');
     host.innerHTML = '<div class="q">' + Q.html() + '</div><div class="ck-f">' +
       '<button type="button" class="link" data-cka="reveal">לא בטוח, להראות לי</button>' + (q.type === 'mcq' ? '' : '<button type="button" class="btn ok sm" data-cka="check" disabled>בדיקה</button>') + '</div>';
     var f = host.querySelector('.ck-f');
-    function done(reveal) { if (Q.checked) return; Q.check(reveal); f.innerHTML = feedback(Q.ok, Q.why(), reveal); host.classList.add(Q.ok ? 'ok' : 'no'); onDone && onDone(Q); }
+    function done(reveal) { if (Q.checked) return; Q.check(reveal); f.innerHTML = guess ? guessed(Q.ok, Q.why(), reveal) : feedback(Q.ok, Q.why(), reveal); host.classList.add(guess ? 'done' : Q.ok ? 'ok' : 'no'); onDone && onDone(Q); }
     Q.wire(host.querySelector('.q'), function () {
       if (Q.checked) return;
       if (q.type === 'mcq') { if (Q.picked != null) done(false); }
@@ -2074,7 +2099,7 @@
       /* the checks inside the reading */
       [].forEach.call(host.querySelectorAll('.ck[data-ckq]'), function (el) {
         var q = R.checks[+el.getAttribute('data-ckq')];
-        inlineQ(el, q, function (Q) { if (Q.ok && L0) change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); });
+        inlineQ(el, q, function (Q) { if (Q.ok && L0 && !el.classList.contains('guess')) change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); });
       });
       var up = host.querySelector('[data-up]');
       if (up) up.addEventListener('click', function () { var tg = document.getElementById('tvid') || host.querySelector('h1'); tg.scrollIntoView({ behavior: smooth(), block: 'start' }); });
@@ -2683,7 +2708,7 @@
       (k ? '<small class="k">' + esc(k) + '</small>' : '') + '<b>' + esc(t) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>';
   }
   function sbar(on, s, pr) {                     /* the same for a screen of the in-person system */
-    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + MARK + '<b>אפולו</b></a>' +
+    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + MARK + '<b>אפולו</b>' + EMBLEMS + '</a>' +
       '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
   }
   /* the schedule: now (and what follows it today), else the next session */
@@ -3160,7 +3185,7 @@
   function schedGate() {
     var w = SC.why, t, act = '';
     if (SC.need !== 'google') { t = 'הלוח פתוח לחניכי הקורס ולסגל.'; }
-    else if (w === 'not_registered') { t = 'ההרשמה של החשבון הזה לקמפוס עוד לא הושלמה. משלימים פרטים בחשבון, ומשם שולחים בקשת הצטרפות לקורס.'; act = '<a class="btn pri" href="../account/index.html">להשלמת ההרשמה</a>'; }
+    else if (w === 'not_registered') { t = 'החשבון הזה עוד לא נכנס לקמפוס. נכנסים מדף החשבון, ומשם שולחים בקשת הצטרפות לקורס.'; act = '<a class="btn pri" href="../account/index.html#join">להיכנס לקמפוס</a>'; }
     else if (w === 'not_member' || w === 'not_invited') { t = 'החשבון הזה רשום בקמפוס, אבל עוד לא שייך לקורס הפרונטלי, ולכן הלוח האמיתי סגור בפניו. שולחים בקשת הצטרפות מהחשבון, וסגל הקורס מאשר אותה.'; act = '<a class="btn pri" href="../account/index.html#join">לבקשת הצטרפות</a>'; }
     else if (w === 'blocked') t = 'הגישה של החשבון הזה לקורס נחסמה. לשאלות פונים לצוות הקורס.';
     else { t = (w === 'expired' ? 'פג תוקף הכניסה. ' : '') + 'הלוח פתוח לחניכי הקורס ולסגל, אחרי כניסה עם חשבון Google.'; act = '<a class="btn pri" href="../account/index.html">לכניסה</a>'; }
@@ -4222,10 +4247,10 @@
     if (a.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.</p><div class="me-acts"><a class="btn pri sm" href="' + acct + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
-      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס') + '</a>' + out + '</div>';
     }
-    var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
+    var kv = p.phone ? [['טלפון', '<bdi>' + esc(p.phone) + '</bdi>']] : [];
     ((m.forms && m.forms.profile) || []).forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
     var rows = [];
     (m.enrollments || []).forEach(function (e) {
@@ -4236,7 +4261,7 @@
     if (m.is_admin) rows.push(['קמפוס חלל', STAFF_W.admin, 'sun']);
     (m.staff || []).forEach(function (r) { rows.push(['סגל · ' + r.cohort, STAFF_W[r.role] || r.role, 'sun']); });
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
-      '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+      (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') +
       (rows.length ? '<div class="me-in"><small>הקורסים והתפקידים שלי</small><ul>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><span class="chip ' + r[2] + '">' + esc(r[1]) + '</span></li>'; }).join('') + '</ul></div>' : '') +
       '<div class="me-acts"><a class="btn ghost sm" href="' + acct + '">עריכת הפרטים</a>' + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס ומפקדי הקורס שלך. עריכה ובקשת הצטרפות נעשות בדף החשבון.</p>';
@@ -4328,7 +4353,7 @@
   var RK_ACCOUNT = {
     sign_in: 'כדי לדבר עם ריקי צריך להיכנס עם Google.',
     expired: 'פג תוקף הכניסה. צריך להיכנס שוב עם Google כדי לדבר עם ריקי.',
-    register: 'כדי לדבר עם ריקי צריך להשלים את ההרשמה באזור האישי.',
+    register: 'כדי לדבר עם ריקי צריך להיכנס קודם לקמפוס מדף החשבון.',
     blocked: 'הגישה של החשבון הזה נחסמה, ולכן ריקי לא זמינה בו.',
     not_member: 'ריקי פתוחה כרגע לחניכי הקורס ולסגל בלבד.'
   };
@@ -4408,7 +4433,7 @@
   }
   function rkStep(code) {
     if (code === 'sign_in' || code === 'expired') return '<button class="btn sm ghost" type="button" data-rk="signin">כניסה עם Google</button>';
-    if (code === 'register') return '<a class="btn sm ghost" href="../account/index.html">להשלמת ההרשמה</a>';
+    if (code === 'register') return '<a class="btn sm ghost" href="../account/index.html">להיכנס לקמפוס</a>';
     return '';
   }
   function rkStatusHtml() {
@@ -4993,7 +5018,7 @@
       '<p class="rv-dim">' + (names.length === 1 ? 'רואה' : 'רואים') + ' את ההתקדמות שלך בקורסים הדיגיטליים: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. לא תשובות ולא תוצאות.</p></div>' : '';
   }
   var MY_BASE = [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
-    { key: 'phone', label: 'טלפון נייד', required: true, max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
+    { key: 'phone', label: 'טלפון נייד (לא חובה)', max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
   function myAcct() {
     var m = MY.me, p = (m && m.profile) || {}, name = String(p.full_name || p.display_name || '').trim() || (hint() || {}).n || '', page = '../account/index.html';
     var out = '<button class="btn ghost sm" type="button" data-my="out">יציאה מהחשבון</button>';
@@ -5002,8 +5027,8 @@
     if (MY.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">הפרטים האישיים נשמרים בחשבון. נכנסים עם Google.</p><div class="me-acts"><a class="btn pri sm" href="' + page + '">כניסה</a></div>';
     var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
-      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה') + '</a>' + out + '</div>';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס') + '</a>' + out + '</div>';
     }
     var org = (m.forms && m.forms.profile) || [];
     if (MY.edit) {
@@ -5011,10 +5036,10 @@
         org.map(function (d) { return fField(d, (p.org || {})[d.key], 'my-o-'); }).join('') +
         '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">לשמור</button><button class="btn ghost sm" type="button" data-my="cancel">ביטול</button></div></form>';
     }
-    var kv = [['טלפון', '<bdi>' + esc(p.phone || '') + '</bdi>']];
+    var kv = p.phone ? [['טלפון', '<bdi>' + esc(p.phone) + '</bdi>']] : [];
     org.forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
-      '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' + myRoles(m) + myCommanders(m) +
+      (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') + myRoles(m) + myCommanders(m) +
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
   }
@@ -5032,7 +5057,7 @@
       var m = MY.me, org = (m.forms && m.forms.profile) || [], b = fRead(f, MY_BASE), o = fRead(f, org);
       if (!b || !o) return;
       fBusy(f, true); fSay(f, 'שומר…');
-      rpc('register', { p_full_name: b.full_name, p_phone: b.phone, p_org: o, p_accept: false }).then(function (nm) {
+      rpc('register', { p_full_name: b.full_name, p_phone: b.phone || '', p_org: o, p_accept: false }).then(function (nm) {
         nm.email = m.email; MY.me = nm; MY.edit = false; paintMy('הפרטים עודכנו.');
         var A = window.CampusAuth; if (A && A.me) A.me(true).catch(function () {});          /* the name in the navigation follows */
       }, function (e) {
@@ -5081,7 +5106,7 @@
      What an account sets for itself, and the ways out: how the screens look, the account, writing to the team, and what
      is kept about the learner. Opened by the gear attached to the user button. */
   var PRIVACY = [
-    'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.',
+    'השם וכתובת המייל של חשבון Google, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
     'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
@@ -5095,10 +5120,12 @@
     APP.innerHTML = (sys ? sbar(setHref(), s, pr) : cbar(setHref(), s, pr)) + '<main class="wrap narrow set" id="main">' +
       '<div class="hello"><h1>הגדרות</h1><p>העיצוב שלי, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
       '<section class="card" id="mylook" aria-label="העיצוב שלי"><div class="card-h"><h2>העיצוב שלי</h2></div>' +
-        '<div class="set-l set-any"><span class="grow"><b>צבעים</b><small>הצבעים, הגופן והתמונה נשמרים בחשבון ומופיעים בכל מכשיר.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + lookTiles() +
+        '<div class="set-l set-any"><span class="grow"><b>עולמות</b><small>צבעים ורקע שמתאימים זה לזה, בלחיצה אחת.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
+        '<div class="set-l"><span class="grow"><b>צבעים</b></span></div>' + lookTiles() +
+        '<div class="set-l"><span class="grow"><b>רקע</b><small>מאחורי המסכים. בשיעור ובמבחן הרקע נשאר חלק.</small></span></div>' + skyTiles() +
         '<div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. נשמר במכשיר הזה.</small></span>' + themeSeg() + '</div>' +
         '<div class="set-l"><span class="grow"><b>גופן</b></span></div>' + fontTiles() +
-        '<div class="set-l"><span class="grow"><b>התמונה בכרטיס "ממשיכים"</b><small>הצילומים: נאס״א.</small></span></div>' + picTiles() + '</section>' +
+        '<p class="set-src">העיצוב נשמר בחשבון ומופיע בכל מכשיר. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p></section>' +
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
         (window.CampusFx ? '<section class="card" aria-label="צלילים"><div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
           '<button type="button" class="sw" data-fx-sound aria-pressed="' + (window.CampusFx.sound() ? 'true' : 'false') + '" aria-label="' + (window.CampusFx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div></section>' : '') +
@@ -5155,7 +5182,7 @@
       var defs = (m.forms && m.forms[course ? 'course_request' : 'contact']) || [], p = m.profile || {};
       if (!defs.length) return note('הטופס ייפתח בקרוב', 'תיבת הפניות של הקמפוס עוד בהקמה. בינתיים אפשר לפנות לצוות בדרך שבה קיבלת את הקישור לאתר.');
       if (p.status === 'blocked') return note('החשבון חסום', 'אי אפשר לשלוח פניות מהחשבון הזה.');
-      if (course && (p.status !== 'active' || !p.registered_at)) return note('הבקשה נפתחת לחשבון רשום', 'בקשה לקורס חדש שולחים אחרי שההרשמה הושלמה והחשבון פעיל. שאלות אפשר לשלוח כבר עכשיו.', '<div class="me-acts"><a class="btn ghost sm" href="#/contact">ליצירת קשר</a></div>');
+      if (course && (p.status !== 'active' || !p.registered_at)) return note('הבקשה נפתחת לחשבון רשום', 'בקשה לקורס חדש שולחים אחרי שהחשבון פעיל. שאלות אפשר לשלוח כבר עכשיו.', '<div class="me-acts"><a class="btn ghost sm" href="#/contact">ליצירת קשר</a></div>');
       box.innerHTML = '<form class="card cf" id="inqForm" novalidate data-hold>' + defs.map(function (d) { return fField(d, '', 'inq-'); }).join('') +
         (course ? '<label class="f-check" data-f="_ok"><input type="checkbox" name="_ok"><span>' + esc(INQ_OK) + '</span></label><small class="f-err" role="alert" id="inqOkErr" hidden></small>' : '') +
         '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri" type="submit">' + (course ? 'לשלוח את הבקשה' : 'לשלוח') + '</button></div>' +
@@ -5324,7 +5351,7 @@
         });
       });
     }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (cat) {
-      LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []);
+      LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []); SKIES = SKIES.slice(0, 1).concat(cat.skies || []); WORLDS = cat.worlds || [];
       /* then the outline of every course in it (a few KB each) */
       return Promise.all((cat.courses || []).map(function (e) {
         return fetch('data/' + e.id + '.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -5373,10 +5400,10 @@
       });
       document.addEventListener('click', function (e) {                       /* the settings, "העיצוב שלי" */
         var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any]'); if (!b) return;
-        var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k;
+        var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k = lookNow();
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
-        k = lookNow(); v = LOOKS.filter(function (l) { return l.id !== k.c; });
-        lookPick('c', v[Math.floor(Math.random() * v.length)].id, x, y);
+        function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
+        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f }, null, x, y);          /* a surprise: colours and a sky */
       });
       document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never

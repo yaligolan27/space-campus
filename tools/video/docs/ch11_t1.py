@@ -1,0 +1,49 @@
+TITLE = 'סיכום נושא 1: מדידת מרחק מזמן הגעה (Chapter 11, topic 1 summary video)'
+DATE = '2026-12-22'
+META_ID = 't1'
+POSTER = 'three towers A, B and C on the foggy map, their three circles crossing at the boat, with the term "trilateration" and the chips "distances only" and "no angles"'
+POSTER_ROW = ('a4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
+STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+DOES = [
+    "It sums up topic 1 in the topic's order: one distance and its locus (a circle; two circles leave two points, three leave one: trilateration, and the trap of towers on one line); distance from time with a one-way signal; three dimensions (spheres, and rings on the globe); where the satellite is (the navigation message and the three segments).",
+    'The formula ρ = c · Δt is shown symbol by symbol, with the worked example of the topic (a tower transmits at 12:00:00 and the signal arrives 100 microseconds later: 30 km) and the ladder a microsecond 300 m, a nanosecond 30 cm, a millisecond 300 km; a GPS satellite is 67 ms away overhead and 86 ms at the horizon.',
+    'It corrects the course book as the chapter does: the device does not transmit and the satellites do not answer; that is radar (chapter 10), which divides by two. GNSS is one-way, so the number of users is unlimited, and the price is two clocks that must agree.',
+    'It ends with the three takeaways of the topic and the bridge to topic 2: a cheap quartz clock off by a millisecond is 300 km, so the receiver needs a fourth satellite.',
+]
+SCENES = [
+    ('Title', 'S0, s1', 's1', "Kicker 'Chapter 11 · Topic 1 · Summary', the title 'Measuring distance from arrival time' and the question 'How do distances become a position?'"),
+    ('A · One distance, one locus', 'a1 to a5', 'a4', "GNSS and four system badges; the foggy map with the boat; the 30 km circle around tower A (a locus); B's 45 km circle leaves two points and C's circle one (trilateration: distances only); the three towers on a line leave a mirror point."),
+    ('B · Distance from time: a one-way signal', 'T1, b1 to b10', 'b3', 'A struck tape measure, a stopwatch, the clocks at 12:00:00.000000 and 12:00:00.000100; 100 μs × 300,000 km/s = 30 km; the formula card ρ = c · Δt with its symbols; the microsecond, nanosecond and millisecond ladder; GPS overhead and at the horizon; the satellite broadcasting to many phones; the course book callout struck (that is radar); radar divides by two, GNSS does not; two clocks that must agree.'),
+    ('C · Three dimensions: spheres', 'T2, c1 to c5', 'c2', 'A wire sphere around a satellite; two spheres meet in a circle, three in two points (one far in space); on the globe each sphere is a ring and a GPS satellite sees 38% of the Earth; two rings cross far apart, three leave one; being on the ground is one more measurement, which aircraft and low satellites cannot use.'),
+    ('D · Where is the satellite: the navigation message', 'T3, d1 to d6', 'd2', 'A GPS satellite moving at almost 4 km/s; the navigation message card (ephemeris, clock correction, status); 50 bits a second and half a minute, or a quick hop over the cellular network; the three segments; the altitude ruler with GPS at 20,200 km and the period 11 h 58 min, half a sidereal day.'),
+    ('E · Three things to take away; the next topic', 'T4, e1 to e5, END', 'e4', "Three takeaways; a quartz crystal off by a millisecond swells every circle by 300 km; a fourth satellite in violet and 'Next topic: clock bias and four satellites'."),
+]
+SCREEN_NOTE = "Two versions: every word on screen comes from the video's dictionary (English and Hebrew); the symbols of the formula (ρ, c, Δt) and the names GNSS, GPS, GLONASS, Galileo, BeiDou stay in Latin letters in both, as in the chapter; the tower letters A, B, C too. Layouts that follow reading order are mirrored with X(): the title card, chips and readouts beside a picture, the unit ladder of b4, the two mini diagrams of b10, the three segment columns, the takeaways and the next-topic card. Maps, the globe, the limb view and the 3D spheres are not mirrored. Numbers on screen are the chapter's own (20,200 km, almost 25,800 km, 67 and 86 ms, 38%). Units outside a formula are words or Hebrew abbreviations; μs and ms are written out in Hebrew."
+FACTS = [
+    ('f1', 'GNSS is the general name for global navigation satellite systems; GPS is one of several (row a1)', 'four global systems', 'Chapter 11, content/topic-01.html (opening paragraph)', 'Topic 4 (the systems)', ''),
+    ('f2', '30 km from tower A leaves a circle, a locus; 45 km from tower B leaves two points; a third distance leaves one: trilateration, distances only and no angles (rows a2 to a4)', '30 km, 45 km', 'Chapter 11, content/topic-01.html (section "מרחק אחד, מקום גאומטרי אחד"); simulation t1-circles', '', 'The same numbers as the topic text.'),
+    ('f3', 'Towers on one straight line leave a mirror point across the line (row a5)', 'geometry', 'Chapter 11, content/topic-01.html', '', ''),
+    ('f4', 'A tower transmits at 12:00:00 exactly and the signal arrives 100 microseconds later; at about 300,000 km/s it travelled 30 km (rows b1, b2)', '100 μs, 30 km', 'Chapter 11, content/topic-01.html (section "מרחק מזמן: אות בכיוון אחד")', 'Computed: 299,792.458 km/s × 100·10⁻⁶ s = 29.98 km', ''),
+    ('f5', 'ρ = c · Δt: distance is the speed of light times the travel time; the symbol rho for range (row b3)', 'the formula', 'Chapter 11, content/topic-01.html; glossary data/30-glossary-t1.json', 'Fact log f1', ''),
+    ('f6', 'A microsecond is 300 m, a nanosecond 30 cm, a millisecond 300 km; meters need nanoseconds (rows b4, b5)', '299.8 m, 30 cm, 300 km', 'Fact log f2', 'Computed from c', ''),
+    ('f7', 'A GPS satellite overhead is 20,200 km away, 67 ms; at the horizon almost 25,800 km, 86 ms (row b6)', '20,200 km / 67 ms; 25,800 km / 86 ms', 'Fact log f5', 'Computed: 20,200 / 299,792 = 67.4 ms; 25,800 / 299,792 = 86.1 ms', ''),
+    ('f8', 'The satellite broadcasts the time and its position and the receiver only listens: GNSS is one-way; no limit on users, the satellite does not know who uses it (rows b7, b8)', 'one-way', 'Chapter 11, content/topic-01.html', '', ''),
+    ('f9', 'The course book says the device transmits and the satellites answer; that is radar (chapter 10), which divides by two because the wave goes there and back (rows b9, b10)', 'course book difference', 'Chapter 11, content/topic-01.html (the course book box, "בספר הקורס כתוב...")', 'Chapter 10 (radar range)', 'Said the way the chapter says it.'),
+    ('f10', 'The price of one-way: two clocks, the satellite\'s and the receiver\'s, must agree (row b10)', '', 'Chapter 11, content/topic-01.html', 'Topic 2', ''),
+    ('f11', 'In space one distance leaves a sphere; two spheres meet in a circle, three in two points, one of them far out in space (rows c1, c2)', 'geometry', 'Chapter 11, content/topic-01.html (section "שלושה ממדים: כדורים")', '', ''),
+    ('f12', 'On the ground each sphere is a ring; a GPS satellite sees about 38% of the Earth, so the rings are huge (row c3)', '38%', 'Fact log f59', 'Computed: (1 − 6,371 / 26,571) / 2 = 0.380', ''),
+    ('f13', 'Two rings cross at two distant points, three leave one; being on the ground is one more measurement; an aircraft, a drone or a low satellite needs the full spheres (rows c4, c5)', '', 'Chapter 11, content/topic-01.html; simulation t1-earth', '', ''),
+    ('f14', 'GPS satellites move at almost 4 km/s; a receiver wrong about the satellite\'s place is wrong about its own (row d1)', '3.87 km/s', 'Fact log f49', 'Computed: √(398,600.4418 / 26,571) = 3.87 km/s', ''),
+    ('f15', 'Each satellite broadcasts a navigation message: its ephemeris, a clock correction and the status of the others; 50 bits a second, about half a minute from scratch; phones download it over the cellular network (rows d2, d3)', '50 bit/s; 30 s', 'Fact log f48', 'Chapter 11, content/topic-01.html (section "איפה הלוויין: הודעת הניווט")', 'A frame of 1,500 bits every 30 seconds.'),
+    ('f16', 'Three segments: space (more than 30 GPS satellites in 6 orbital planes), control (ground stations that track, compute orbits and clocks and upload messages), user (every receiver, without limit) (rows d4, d5)', 'more than 30; 6 planes', 'Chapter 11, content/topic-01.html ("ב-GPS יש יותר משלושים לוויינים")', 'Fact log f3, f6', ''),
+    ('f17', 'A GPS orbit is 20,200 km high with a period of 11 h 58 min, half a sidereal day (row d6)', '20,200 km; 11 h 58 min', 'Fact log f3, f4', 'Computed: T = 2π √(26,571³ / 398,600.4418) = 43,105 s = 11 h 58 min', ''),
+    ('f18', 'The three takeaways of the topic (rows e1 to e3)', '', 'Chapter 11, content/topic-01.html (section "שלושה דברים לקחת מהנושא")', '', ''),
+    ('f19', 'A cheap quartz clock in a phone can be off by a millisecond: 300 km (row e4)', '1 ms = 300 km', 'Chapter 11, content/topic-01.html (end) and content/topic-02.html (opening)', 'Fact log f2', ''),
+]
+CHECKS = [
+    'Every number and claim was checked against the chapter itself on 2026-12-22 (content/topic-01.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
+    'Both languages pass build_timeline.py --estimate under 5:00 (English 4:44, Hebrew 4:20 by word count); every row has the same number of cue words in both languages, in the same order.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+]
+TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
+COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'

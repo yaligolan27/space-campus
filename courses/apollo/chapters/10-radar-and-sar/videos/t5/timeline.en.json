@@ -1,0 +1,437 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 283.77,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 9.958,
+   "cap": "סיכום קצר של הנושא החמישי: למה הר בתמונת מכ״ם נוטה אל המכ״ם, ומה עושה פיקסל לבהיר?",
+   "say": "Topic five in short: why does a mountain in a radar image lean toward the radar, and what makes a pixel bright?",
+   "voice": [
+    0.15,
+    9.408
+   ],
+   "cues": [
+    5.118,
+    8.844
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 10.958,
+   "d": 12.556,
+   "cap": "תמונת SAR נראית כמו צילום, אבל כל פיקסל בה ממוקם לפי מרחק ולפי דופלר. המכ״ם לא יודע גובה, רק כמה רחוק.",
+   "say": "A SAR image looks like a photo, but each pixel is placed by distance and by Doppler. The radar doesn't know a point's height, only how far it is.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    2.634,
+    6.774,
+    9.672
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 23.514,
+   "d": 12.128,
+   "cap": "ראש של מגדל קרוב ללוויין יותר מהבסיס שלו, ולכן מופיע קודם. זה הכלל של כל הנושא: מה שקרוב יותר למכ״ם מופיע קודם.",
+   "say": "A tower's top is nearer the satellite than its base, so it appears first. That's the rule of this whole topic: what's nearer the radar appears first.",
+   "voice": [
+    0.15,
+    11.578
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    6.774
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 35.642,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 36.242,
+   "d": 15.454,
+   "cap": "קחו הר, והגלים מגיעים בזווית פגיעה של 40 מעלות: הקרן יורדת בשיפוע של 50 מעלות מהאופק. המדרון האחורי, 53 מעלות, תלול ממנה, והגל לא מגיע אליו: צל מכ״ם, שחור לגמרי.",
+   "say": "Take a mountain, with waves arriving at forty degrees of incidence: the ray descends at fifty from the horizon. The back slope, at fifty-three, is steeper, and the wave cannot reach it. Radar shadow, completely black.",
+   "voice": [
+    0.15,
+    14.904
+   ],
+   "cues": [
+    3.048,
+    6.36,
+    9.672,
+    13.812
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 51.696,
+   "d": 11.314,
+   "cap": "בניגוד לצל של שמש, שהשמיים ממלאים באור מפוזר, לצל של מכ״ם אין מקור אחר: אין הד, אין מידע, רק רעש של המקלט.",
+   "say": "Unlike a shadow in sunlight, which the sky fills with scattered light, a radar shadow has no other source: no echo, no information, only receiver noise.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.806,
+    7.602,
+    10.5
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 63.01,
+   "d": 11.714,
+   "cap": "בשלושים מעלות הקרן יורדת בשיפוע של 60, והצל נעלם. וצלע שבצל במעבר אחד מוארת במעבר השני.",
+   "say": "At thirty degrees the ray descends at sixty, and the shadow is gone. And a slope in shadow on one pass is lit on the other.",
+   "voice": [
+    0.15,
+    11.164
+   ],
+   "cues": [
+    0.564,
+    3.048,
+    10.5
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 74.724,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 75.324,
+   "d": 13.384,
+   "cap": "המדרון הקדמי, שפונה אל המכ״ם, נמשך 2.8 ק״מ על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר, כי הראש שלו קרוב יותר למכ״ם מהתחתית. זה קיצור חזיתי.",
+   "say": "The front slope, facing the radar, runs two point eight kilometers on the ground, but under one in the image: its top is nearer the radar than its foot. That's foreshortening.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    0.564,
+    3.048,
+    6.36,
+    12.57
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 88.708,
+   "d": 6.346,
+   "cap": "והרצועה גם בוהקת: כל האנרגיה של המדרון נאספת לפחות פיקסלים.",
+   "say": "The squeezed strip is also bright: all the slope's energy lands in fewer pixels.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    2.22,
+    3.876
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 95.054,
+   "d": 7.574,
+   "cap": "וכשהשיפוע שווה בדיוק לזווית הפגיעה, המדרון כולו נופל לקו אחד.",
+   "say": "And when the slope equals the incidence angle, the whole slope falls into a single line.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    1.806,
+    6.36
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 102.628,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 103.228,
+   "d": 16.696,
+   "cap": "ואם המדרון תלול עוד יותר, הראש קרוב יותר מהבסיס, והסדר מתהפך: הפסגה מופיעה לפני הבסיס. זו הטלה. בזווית פגיעה של 25 מעלות הפסגה מופיעה כ-1.5 ק״מ לפני הבסיס.",
+   "say": "Steeper still, and the top is nearer than the base: the order flips, and the peak appears before the base. That's layover. At twenty-five degrees of incidence, the peak lands about one and a half kilometers before its base.",
+   "voice": [
+    0.15,
+    16.146
+   ],
+   "cues": [
+    0.15,
+    5.118,
+    8.844,
+    9.672,
+    12.984
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 119.924,
+   "d": 13.384,
+   "cap": "בניינים תמיד בהטלה, כי קיר הוא מדרון של 90 מעלות. בניין של 80 מטר ״שוכב״ עד 114 מטר אל המכ״ם, הפוך מצילום אלכסוני, ומאחוריו צל של 56 מטר.",
+   "say": "Buildings always lay over: a wall is a ninety-degree slope. An eighty-meter building lies up to a hundred fourteen meters toward the radar, unlike an oblique photo, with a fifty-six-meter shadow.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    3.462,
+    4.704,
+    8.43,
+    12.57
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 133.308,
+   "d": 10.472,
+   "cap": "זו פשרה. זווית פגיעה קטנה: מעט צל, הרבה קיצור והטלה. זווית גדולה: להפך. ה-29 עד 46 מעלות של Sentinel-1 הן פשרה.",
+   "say": "It's a trade-off. Small incidence: little shadow, much foreshortening and layover. Large incidence: the reverse. Sentinel-1's twenty-nine to forty-six degrees is a compromise.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.978,
+    1.392,
+    4.704,
+    9.258
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 143.78,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 144.38,
+   "d": 12.97,
+   "cap": "ועכשיו בהירות: כמה מהגל חזר מהתא, פיזור לאחור. לא צבע ולא חום. שלושה דברים קובעים אותה: חספוס ביחס לאורך הגל, צורה ולחות.",
+   "say": "Now brightness: how much of the wave came back from the cell, called backscatter. Not color, not heat. Three things set it: roughness relative to the wavelength, shape, and moisture.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    0.564,
+    5.532,
+    6.36,
+    9.258,
+    12.156
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 157.35,
+   "d": 10.9,
+   "cap": "מים שקטים הם מראה: הם מחזירים את הגל הלאה, הרחק מהמכ״ם, ונראים שחורים. רוח יוצרת גלים בגובה סנטימטר בערך, והם מחספסים את המשטח.",
+   "say": "Calm water is a mirror: it sends the wave onward, away from the radar, and looks black. Wind ripples about a centimeter high roughen it.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.806,
+    6.774,
+    7.188,
+    9.672
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 168.25,
+   "d": 13.384,
+   "cap": "לכן הצפה נראית כאזור שחור במקום שבו היה שדה בהיר, גם בלילה סוער. וכתם נפט מרסן את הגלים, ונראה כהה על ים מחוספס.",
+   "say": "So a flood is a black patch where a field was bright, even on a stormy night. And an oil slick calms the ripples: a dark patch on a rough sea.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    0.978,
+    6.36,
+    8.016
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 181.634,
+   "d": 14.212,
+   "cap": "חלק ומחוספס נמדדים ביחס לאורך הגל: שדה חרוש כהה יותר בתחום L, בגל של 24 ס״מ, מאשר ב-C. וביער הגל מתפזר שוב ושוב: פיזור בנפח.",
+   "say": "Smooth and rough are relative to the wavelength: a plowed field is darker in L band, at twenty-four centimeters, than in C. In a forest, the wave scatters again and again: volume scattering.",
+   "voice": [
+    0.15,
+    13.662
+   ],
+   "cues": [
+    1.806,
+    7.188,
+    10.086,
+    12.984
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 195.846,
+   "d": 15.026,
+   "cap": "קרקע רטובה מחזירה יותר, ולכן שדות מבהירים אחרי גשם. ובעיר, קיר והקרקע לידו יוצרים פינה, כמו המחזיר הפינתי: החזרה כפולה, ישר בחזרה. לכן ערים בוהקות.",
+   "say": "Wet ground returns more, so fields brighten after rain. And in a city, a wall and the ground form a corner, like the corner reflector: a double bounce, straight back. That's why cities shine.",
+   "voice": [
+    0.15,
+    14.476
+   ],
+   "cues": [
+    0.15,
+    8.43,
+    10.914,
+    13.812
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 210.872,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 211.472,
+   "d": 13.384,
+   "cap": "מקרוב, שדה אחיד מנומר: זו גרעיניות. בכל תא מפזרים רבים, וההדים שלהם מגיעים בפאזות שונות, מחזקים או מבטלים. מפזר אחד זז מילימטר, והבהירות קופצת.",
+   "say": "Up close, an even field is mottled: speckle. Each cell holds many scatterers whose echoes arrive in different phases, adding or canceling. Move one by a millimeter, and the brightness jumps.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    2.634,
+    3.048,
+    7.602,
+    12.57
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 224.856,
+   "d": 16.368,
+   "cap": "הפתרון הוא מיצוע: מחלקים את המפתח הסינתטי לכמה מבטים וממצעים. 4 מבטים מקטינים את הקפיצות לחצי, ו-16 לרבע, אבל הפיקסל גדל פי 16. הכלל: לפי השורש של מספר המבטים.",
+   "say": "The fix is averaging: split the synthetic aperture into several looks and average. Four looks halve the jumps, sixteen quarter them, but the pixel grows sixteen times. The rule: the square root of the number of looks.",
+   "voice": [
+    0.15,
+    15.818
+   ],
+   "cues": [
+    1.392,
+    5.532,
+    7.602,
+    12.984
+   ]
+  },
+  {
+   "id": "T6",
+   "t": 241.224,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "g1",
+   "t": 241.824,
+   "d": 12.556,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: התמונה מסודרת לפי מרחק. לכן פסגות נוטות אל המכ״ם, מדרונות קדמיים נדחסים ובוהקים, ומדרונות תלולים מאחור שחורים.",
+   "say": "Three things to take away. One: the image is ordered by distance, so peaks lean toward the radar, front slopes squeeze and shine, and steep back slopes are black.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    2.22,
+    5.946,
+    11.742
+   ]
+  },
+  {
+   "id": "g2",
+   "t": 254.38,
+   "d": 8.416,
+   "cap": "שניים: בהירות היא כמה מהגל חזר. חלק הוא שחור; קרקע מחוספסת, יער ופינות בוהקים; לחות מבהירה.",
+   "say": "Two: brightness is how much wave came back. Smooth is black; rough ground, forest and corners shine; moisture brightens.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    7.188
+   ]
+  },
+  {
+   "id": "g3",
+   "t": 262.796,
+   "d": 8.916,
+   "cap": "שלושה: גרעיניות נוצרת ממפזרים רבים בתא אחד. מיצוע מבטים מחליק אותה, במחיר פיקסל גדול יותר.",
+   "say": "Three: speckle comes from many scatterers in one cell. Averaging looks smooths it, at the cost of bigger pixels.",
+   "voice": [
+    0.15,
+    8.366
+   ],
+   "cues": [
+    0.15,
+    0.564,
+    7.188
+   ]
+  },
+  {
+   "id": "g4",
+   "t": 271.712,
+   "d": 11.258,
+   "cap": "בנושא הבא: עוד שתי תכונות של הגל החוזר. הכיוון שבו הוא מתנודד, והפאזה שלו, שמודדת מילימטרים ממסלול.",
+   "say": "Next topic: two more properties of the returning wave. The direction it vibrates in, and its phase, which measures millimeters from orbit.",
+   "voice": [
+    0.15,
+    10.708
+   ],
+   "cues": [
+    0.15,
+    5.118,
+    6.774,
+    8.016
+   ]
+  },
+  {
+   "id": "END",
+   "t": 282.97,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

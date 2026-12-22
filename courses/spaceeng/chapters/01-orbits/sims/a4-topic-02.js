@@ -15,10 +15,10 @@
   Campus.sim('t6-sync', function (host, api) {
     var C = api.colors, cv = api.canvas(0.7), ground = false, th = 0, sat = 0.5;      // th: elapsed hours; sat: satellite angle (rad)
     var alt = api.slider({ label: 'גובה הלוויין', min: 20000, max: 50000, step: 2, value: 20200, unit: 'ק"מ', format: function (v) { return fmt(v); } });
-    api.button('קפוץ ל-35,786', function () { alt.set(K.H_GEO); sat = W_E * th * 3600; });      // and place the satellite above the station
+    api.button('קפצו ל-35,786', function () { alt.set(K.H_GEO); sat = W_E * th * 3600; });      // and place the satellite above the station
     var tg = api.toggle({ label: 'מבט מהקרקע', value: false, onChange: function (v) { ground = v; } });
     var out = api.readout();
-    api.note('מבט מעל הקוטב הצפוני, בקנה מידה. שנייה אחת בהדגמה היא שעתיים. הכוכבים ברקע קבועים במרחב.');
+    api.note('מבט מעל הקוטב הצפוני, בקנה מידה. שנייה אחת בסימולציה היא שעתיים. הכוכבים ברקע קבועים במרחב.');
     api.onState(function (s) { if (s.h != null) { alt.set(s.h); if (s.h === K.H_GEO) sat = W_E * th * 3600; } if (s.ground != null) tg.set(s.ground); });
     function sk() { return (Math.min(cv.w, cv.h) / 2 - 18) / (RQ + 50000); }
     function vw() { return ground ? W_E * th * 3600 : 0; }
@@ -70,7 +70,7 @@
     var ecc = api.slider({ label: 'אקסצנטריות', min: 0, max: 0.4, step: 0.005, value: opt.ecc, digits: 3 });
     (opt.presets || []).forEach(function (q) { api.button(q.label, function () { lon = q.lon; mark = q.mark; inc.set(q.inc); ecc.set(q.ecc); }); });
     var out = api.readout();
-    api.note('זמן המחזור קבוע: יממה כוכבית. כשהמסלול אליפטי, האפוגיאה בצפון. כל נקודה על העקבה היא שעה. שנייה אחת בהדגמה היא שעתיים.');
+    api.note('זמן המחזור קבוע: יממה כוכבית. כשהמסלול אליפטי, האפוגיאה בצפון. כל נקודה על העקבה היא שעה. שנייה אחת בסימולציה היא שעתיים.');
     var V = window.ApolloView.add(api, cv);
     api.onState(function (s) {
       if (s.preset != null && opt.presets) s = opt.presets[s.preset];

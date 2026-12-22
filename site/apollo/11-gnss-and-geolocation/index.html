@@ -31,12 +31,16 @@
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
-   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark.
+   The way into the site (<html data-entry>, the account page) has one look for everybody, the default one, by day, and no
+   button. Only somebody who is already signed in sees it in the light they chose inside. */
 (function () {
   var KEY = 'campus:theme', root = document.documentElement;
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var ENTRY = root.hasAttribute('data-entry');
+  function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  function read() { if (ENTRY && !known()) return 'light'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
@@ -63,7 +67,7 @@
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
-    if (document.getElementById('theme-toggle')) return;
+    if (ENTRY || document.getElementById('theme-toggle')) { apply(read()); return; }
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
@@ -494,6 +498,11 @@ figure.sim.locked::after{content:"קודם מנחשים: ענה על השאלה 
 .quiz .q,.exam .q,.modal-card .q{background:var(--bg2)}
 .recap h4{color:var(--accent)}.recall h4{color:var(--b)}.capstone h4{color:var(--star)}
 .recap ol,.recall ol{margin:0;padding-inline-start:22px}
+.recap .keys{margin:12px 0 0;font-size:.95em}
+.stop{margin:30px 0;padding:14px 0;border-block:1px dashed var(--hair);text-align:center;color:var(--muted);font-size:.95em}
+.stop p{margin:0}
+.worked{border:2px solid var(--hair);border-radius:var(--radius);padding:18px 20px;margin:28px 0}.worked h4{margin:0 0 8px;font-size:17px;color:var(--b)}.worked h5{margin:16px 0 6px;font-size:16px}.worked ol{margin:8px 0;padding-inline-start:22px}
+.ans>summary{cursor:pointer;padding:5px 0}.ans>summary:hover{color:var(--b)}.ans>p{margin:2px 0 10px;color:var(--b)}.ans-hint{margin:0 0 6px;font-size:15px;opacity:.8}
 .score{font-family:var(--f-gauge);font-size:40px;font-weight:700;line-height:1.2}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;font-family:var(--f-ui);vertical-align:middle}
 .badge.pass{background:rgba(102,220,158,.18);color:var(--ok)}.badge.fail{background:rgba(255,125,142,.18);color:var(--bad)}
@@ -1127,13 +1136,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   --m-glow:none;--m-stars:none;
 }
 
-/* The logo: the word "קמפוס", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
+/* The logo: the name "קמפוס חלל", whose samekh is three orbits (logo-word.svg), and that sign alone (logo-mark.svg). One logo for
    everybody: its two colours do not follow the colours a learner picks, only day and night. The three satellites go once
    around when the logo is pointed at or reached with the keyboard. */
 :root{--lg-a:#FFFFFF;--lg-b:#FFB21A}
 :root[data-theme="light"]{--lg-a:#14162B}
 .logo{display:block;flex:none;overflow:visible}
-.logo-word{height:46px;aspect-ratio:3.416}
+.logo-word{height:42px;aspect-ratio:4.792}
 .logo-mark{width:36px;height:36px}
 .logo-t1,.logo-t2,.logo-t3{transform-origin:50px 50px}
 @media (prefers-reduced-motion:no-preference){
@@ -1141,6 +1150,12 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
+/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
+   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+.emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
+.emblems img{display:block;width:auto;height:32px;flex:none}
+:root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}
+@media (max-width:1100px){.topbar .emblems{display:none}}
 
 /* GENERATED by tools/maslul_recolor.py: do not edit. The literal golds of the current design, in the blue of the new
    one, for pages under <html data-ui="new">. engine/maslul.css comes after this file and decides where they differ. */
@@ -1518,8 +1533,36 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new] .tb-pill{background:var(--m-pris);box-shadow:none}
   :root[data-ui=new] .tb-tabs .tb-btn[aria-pressed="true"]{background:var(--m-pris)}
 }
-@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:34px}}
-@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:28px}}
+@media (max-width:760px){:root[data-ui=new] .brand .logo-word{height:30px}}
+@media (max-width:480px){:root[data-ui=new] .brand .logo-word{height:27px}}
+
+/* the sign-in screen of the account page: the hero of the landing page once more (campus/landing.css), so that the way in
+   is one place: the words on campus blue, the real Earth and the station beside them */
+:root[data-ui=new] .at-door .topbar .tb-group{display:none}
+:root[data-ui=new] .at-door .topbar .emblems{display:inline-flex}
+:root[data-ui=new] .at-door .topbar{padding-inline:max(18px,calc(50% - 546px))}
+:root[data-ui=new] .at-door .wrap.app{max-width:1132px}
+:root[data-ui=new] .door{position:relative;display:flex;align-items:center;min-height:470px;margin:14px 0 26px;border-radius:28px;overflow:hidden;background:var(--m-hero);box-shadow:0 6px 0 var(--m-herod)}
+:root[data-ui=new] .door .signin{position:relative;z-index:1;flex:0 1 530px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:46px 52px 48px;background:none;border:0;box-shadow:none;color:#FFFFFF}
+:root[data-ui=new] .door .signin h1{font-size:46px;letter-spacing:-.02em;text-wrap:balance;color:#FFFFFF}
+:root[data-ui=new] .door .signin p{margin:0 0 20px;font-size:18px;color:#EDF2FF}
+:root[data-ui=new] .door .signin .f-help{margin:16px 0 0;font-size:14.5px;color:#DCE6FF}
+:root[data-ui=new] .door .signin .btn{min-height:54px;background:#FFFFFF;color:#1B43B8;box-shadow:0 4px 0 rgba(8,20,70,.35)}
+:root[data-ui=new] .door-v img{position:absolute;height:auto;max-width:none}
+:root[data-ui=new] .door-v .v-earth{width:600px;left:-110px;top:92px}
+:root[data-ui=new] .door-v .v-iss{width:262px;left:236px;top:22px}
+@media (max-width:860px){
+  :root[data-ui=new] .door{flex-direction:column;align-items:stretch;min-height:0;border-radius:24px}
+  :root[data-ui=new] .door .signin{flex:none;padding:30px 24px 0}
+  :root[data-ui=new] .door .signin h1{font-size:36px}
+  :root[data-ui=new] .door .signin p{font-size:17px}
+  :root[data-ui=new] .door .signin .btn{align-self:stretch}
+  :root[data-ui=new] .door-v{position:relative;height:210px;margin-top:22px}
+  :root[data-ui=new] .door-v .v-earth{width:min(118%,600px);left:50%;top:44px;transform:translateX(-50%)}
+  :root[data-ui=new] .door-v .v-iss{width:min(42%,220px);left:8%;top:0}
+  :root[data-ui=new] .at-door .topbar .emblems{gap:6px}
+  :root[data-ui=new] .at-door .topbar .emblems img{height:24px}
+}
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}
 .skip-link:focus{transform:none}
@@ -1530,7 +1573,7 @@ main:focus{outline:none}
 <a class="skip-link" href="#article" onclick="var m=document.getElementById('article');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <div id="progress"></div>
 <header class="topbar">
-  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b></a>
+  <a class="brand" href="../../apollo-system/index.html" aria-label="אפולו, לדף הבית של מערכת הקורס"><img src="../../assets/img/campus-logo-192.png" alt=""><b>אפולו</b><span class="emblems"><img src="../../assets/img/space-directorate.png" alt="מנהלת החלל" width="224" height="210"><img src="../../assets/img/iaf.png" alt="חיל האוויר" width="218" height="223"><img src="../../assets/img/aman.png" alt="אגף המודיעין" width="224" height="224"></span></a>
   <h1 class="crumbs"><strong>פרק 11 · ניווט לווייני ואיכון משדרים</strong></h1>
   <!-- Wide screens: pills in the top bar. Phones: a tab bar at the bottom of the screen (engine/mobile.css); there the
        table of contents opens from the first tab, and the last tab leads back to the course map, open on this chapter. -->
@@ -1597,7 +1640,7 @@ main:focus{outline:none}
 <h3 id="t1-s1">מרחק אחד, מקום גאומטרי אחד</h3>
 <p>נניח שאתה בסירה בערפל, ומישהו אומר לך ברדיו: "אתה בדיוק 30 ק"מ מהמגדל A". איפה אתה? לא בנקודה אחת. כל נקודה שנמצאת 30 ק"מ מהמגדל מתאימה, וכל הנקודות האלה יחד הן מעגל סביב המגדל. לקבוצה של כל המקומות שמקיימים תנאי מסוים קוראים <span class="term" data-term="locus">מקום גאומטרי</span> (Locus). בפרק 1 כבר ראינו את זה: מרחק לבד משאיר טבעת שלמה של אפשרויות.</p>
 <p>עכשיו מישהו מוסיף: "ואתה 45 ק"מ ממגדל B". מה זה עושה למספר המקומות האפשריים?</p>
-<div class="check" data-q="q-t1-p1"></div>
+<div class="check guess" data-q="q-t1-p1"></div>
 <p>בהדמיה שלושה מגדלים במקומות ידועים, ו<span class="c-you">המקלט</span> שלך. הוסף מרחק אחרי מרחק בכפתורים, וגרור את המקלט ואת המגדלים.</p>
 <figure class="sim" data-sim="t1-circles" data-locked-by="q-t1-p1"><figcaption>מרחק אחד משאיר מעגל, שניים משאירים שתי נקודות, שלושה משאירים נקודה אחת.</figcaption></figure>
 <p>שני מעגלים נחתכים בשתי נקודות, והמרחקים לבדם לא יכולים להבחין ביניהן. לפעמים אפשר לפסול אחת מהן מסיבה אחרת, למשל כי היא באמצע היבשה ואתה בים. מרחק שלישי פותר את העניין: רק אחת משתי הנקודות נמצאת גם על המעגל השלישי. לקביעת מקום ממרחקים קוראים <span class="term" data-term="trilateration">טרילטרציה</span> (Trilateration). שים לב שלא מדדנו אף זווית ולא כיוון: רק מרחקים.</p>
@@ -1663,7 +1706,7 @@ main:focus{outline:none}
 <h3 id="t2-s1">שעון שטועה: פסאודו-טווח</h3>
 <p>המקלט מודד את זמן ההגעה בשעון שלו. אם השעון שלו מקדים, כל אות נראה כאילו הגיע מאוחר יותר ממה שהגיע באמת, וכל מרחק יוצא ארוך מדי. ההבדל החשוב: הטעות זהה בכל המדידות, כי זה אותו שעון. להפרש הקבוע הזה בין שעון המקלט לשעון המערכת קוראים <span class="term" data-term="clock-bias">היסט שעון</span> (Clock bias), ולמרחק שנמדד עם השעון הזה, לפני שמתקנים אותו, קוראים <span class="term" data-term="pseudorange">פסאודו-טווח</span> (Pseudorange): "כמעט מרחק".</p>
 <p>נחזור למישור ולשלושת המגדלים מהנושא הקודם, ונניח שהשעון של המקלט מקדים ב-10 מיקרו-שניות. מה יקרה למעגלים?</p>
-<div class="check" data-q="q-t2-p1"></div>
+<div class="check guess" data-q="q-t2-p1"></div>
 <p>בהדמיה המקלט לא יודע את ההיסט, ולכן הוא מנחש. כל מעגל מצויר ברדיוס של הפסאודו-טווח פחות מה שהניחוש אומר. שנה את הניחוש במחוון, או גרור את השפה של אחד המעגלים, עד שהמעגלים נפגשים. אחר כך לחץ "שעון חדש" ונסה שוב.</p>
 <figure class="sim" data-sim="t2-bias" data-locked-by="q-t2-p1"><figcaption>טעות בשעון מגדילה או מקטינה את כל המעגלים יחד. רק ניחוש אחד גורם להם להיפגש בנקודה.</figcaption></figure>
 <p>כשהניחוש שגוי, המעגלים לא נפגשים. החיתוכים שלהם יוצרים משולש, וככל שהניחוש רחוק יותר מההיסט האמיתי, המשולש גדל. רק בניחוש אחד המשולש מתכווץ לנקודה. זה מה שהופך את הטעות לניתנת למדידה: מבין כל ההיסטים האפשריים, רק אחד נותן תשובה עקבית. המקלט מוצא אותו, ואיתו את המקום. בכתיבה מתמטית, כל פסאודו-טווח הוא המרחק האמיתי ועוד הטעות של השעון, כפול מהירות האור; זו <span class="term" data-term="f-pseudorange">משוואת הפסאודו-טווח</span>:</p>
@@ -1752,7 +1795,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s4">גאומטריה: זווית החיתוך</h3>
 <p>עד עכשיו דיברנו על השגיאה של כל לוויין לחוד. אבל אותה שגיאת טווח יכולה לתת שגיאת מיקום קטנה או גדולה, לפי הכיוונים של הלוויינים. נחזור למישור. כל מרחק נמדד עם שגיאה, ולכן הוא לא משאיר קו דק אלא פס ברוחב השגיאה. המקלט נמצא איפשהו בחיתוך של הפסים. נניח ששני משדרים מודדים באותה שגיאה בדיוק. מתי אזור החיתוך יהיה הכי קטן?</p>
-<div class="check" data-q="q-t3-p1"></div>
+<div class="check guess" data-q="q-t3-p1"></div>
 <p>בהדמיה הגדלה גדולה של האזור שסביב המקלט. המשדר הראשון משמאל, ואת השני אפשר לגרור סביב.</p>
 <figure class="sim" data-sim="t3-bands" data-locked-by="q-t3-p1"><figcaption>כששני הכיוונים ניצבים, החיתוך הוא ריבוע קטן. כשהם קרובים, או כמעט מנוגדים, החיתוך נמתח לאורך.</figcaption></figure>
 <p>כשהכיוונים <a class="sim-set" data-sim="t3-bands" data-state='{"a":90}'>ניצבים</a>, החיתוך קטן ככל האפשר. כשהמשדרים <a class="sim-set" data-sim="t3-bands" data-state='{"a":12}'>כמעט באותו כיוון</a>, הפסים כמעט מקבילים, והחיתוך נמתח לאורך עשרות מטרים, אף שכל מדידה טועה רק ב-5. זה בדיוק מה שראינו בנושא 1 עם שלושה מגדלים על קו אחד, רק בגרסה חלקית: הגאומטריה לא יוצרת שגיאה, היא מגדילה את השגיאות שכבר קיימות.</p>
@@ -1803,7 +1846,7 @@ main:focus{outline:none}
 <h3 id="t4-s3">RTK: סרגל של 19 סנטימטרים</h3>
 <p>עם כל התיקונים, המדידה שתיארנו עד עכשיו מגיעה לכמטר, לא לסנטימטר. כדי לרדת עוד צריך למדוד משהו אחר. עד עכשיו המקלט מדד את זמן ההגעה של הקוד: הדפוס הדיגיטלי שהלוויין מאפנן על האות, שאותו המקלט מזהה בקורלציה (פרק 9). אבל הקוד רכוב על <span class="term" data-term="carrier-phase">גל נושא</span> (Carrier wave), והגל עצמו הוא סרגל עדין בהרבה. בתדר של L1, הגל חוזר על עצמו כל 19 סנטימטרים. מקלט טוב מודד את השלב שבו הגל נמצא, הפאזה, בדיוק של כאחוז מאורך הגל: כשני מילימטרים.</p>
 <p>יש בעיה אחת. הפאזה אומרת איפה אנחנו בתוך הגל הנוכחי, אבל לא כמה גלים שלמים יש בין הלוויין למקלט. גל של 19 ס"מ נראה בדיוק אותו דבר אם יש בדרך מאה מיליון גלים או מאה מיליון ועוד אחד. למספר הגלים השלמים שלא ידוע קוראים <span class="term" data-term="ambiguity">עמימות שלמה</span> (Integer ambiguity). מדידת הקוד אמנם יודעת בערך כמה גלים יש, אבל רק בתוך הטווח של השגיאה שלה. נניח שהקוד מודד את המרחק בשגיאה של מטר לכל צד, וידוע שהמרחק מתאים לפאזה שנמדדה. כמה אפשרויות נשארות?</p>
-<div class="check" data-q="q-t4-p1"></div>
+<div class="check guess" data-q="q-t4-p1"></div>
 <p>בהדמיה המרחק ללוויין אחד, סביב המרחק האמיתי. הפס הכתום הוא מה שמדידת הקוד מרשה. כל נקודה על הציר היא מקום שבו הגל מתאים לפאזה שנמדדה. גרור את קצה הפס כדי לשנות את שגיאת הקוד, ונסה גם את התדר השני.</p>
 <figure class="sim" data-sim="t4-carrier" data-locked-by="q-t4-p1"><figcaption>בתוך פס הקוד יש מועמד כל 19 ס"מ. תדר שני משאיר רק את המקומות שבהם שני הגלים מתאימים, כל 75 ס"מ בערך. כשנשאר מועמד אחד, המרחק ידוע במילימטרים.</figcaption></figure>
 <p>עם <a class="sim-set" data-sim="t4-carrier" data-state='{"f":1,"s":1}'>שגיאת קוד של מטר</a> יש בפס כעשרה מועמדים, והמקלט לא יכול לבחור ביניהם. יש שלוש דרכים לצמצם אותם. הראשונה: תיקון דיפרנציאלי מתחנה קרובה מקטין מאוד את שגיאת הקוד, ואיתה את הפס. השנייה: <a class="sim-set" data-sim="t4-carrier" data-state='{"f":2,"s":1}'>תדר שני</a>. אות L5 בתדר אחר מתאים לפאזה שלו במקומות אחרים, ושני הגלים מתאימים יחד רק כל 75 ס"מ בערך, כך שנשארים <a class="sim-set" data-sim="t4-carrier" data-state='{"f":2,"s":0.35}'>מועמדים מעטים, או אחד</a>. השלישית: הזמן. הלוויינים זזים בשמיים, וככל שעובר הזמן רק המועמד הנכון ממשיך להתאים לכל הלוויינים יחד.</p>
@@ -1863,7 +1906,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s1">הבעיה ההפוכה: הפרש זמנים והיפרבולה</h3>
 <p>נניח שני מקלטים, A ו-B, במקומות ידועים, עם שעונים מתואמים. כל אחד רושם מתי האות הגיע אליו. בלי לדעת מתי האות יצא, זמן הגעה אחד לא אומר כלום על המרחק. אבל שני זמני הגעה כן אומרים משהו: האות יצא לשני המקלטים באותו רגע, ולכן ההפרש בין זמני ההגעה שווה להפרש בין אורכי הדרכים, חלקי מהירות האור. מיקרו-שנייה של הפרש היא 300 מטר של הפרש בדרך. לכן מודדים <span class="term" data-term="tdoa">הפרש זמני הגעה</span> (TDOA, Time Difference of Arrival). ומה הוא משאיר?</p>
-<div class="check" data-q="q-t5-p1"></div>
+<div class="check guess" data-q="q-t5-p1"></div>
 <p>בהדמיה שני מקלטים ומשדר במישור. גרור את המשדר, והזז את הפרש הזמנים.</p>
 <figure class="sim" data-sim="t5-hyper" data-locked-by="q-t5-p1"><figcaption>כל הנקודות שנותנות אותו הפרש זמנים יושבות על עקומה אחת שמתעקלת סביב המקלט הקרוב: היפרבולה.</figcaption></figure>
 <p>העקומה הזאת היא <span class="term" data-term="hyperbola">היפרבולה</span> (Hyperbola): המקום הגאומטרי של כל הנקודות שהפרש המרחקים שלהן משתי נקודות קבועות, המוקדים, קבוע. כאן המוקדים הם המקלטים. כשההפרש <a class="sim-set" data-sim="t5-hyper" data-state='{"dt":0}'>אפס</a>, המשדר במרחק שווה משניהם, והעקומה היא האנך האמצעי. ככל ש<a class="sim-set" data-sim="t5-hyper" data-state='{"dt":140}'>ההפרש גדל</a>, העקומה מתהדקת סביב המקלט הקרוב. ההפרש לא יכול לעבור את המרחק בין המקלטים: בהפרש הזה המשדר נמצא על הקו שמחבר אותם, מאחורי המקלט הקרוב. ועוד דבר: רחוק מהמקלטים ההיפרבולה כמעט ישרה. הפרש זמנים ממשדר רחוק אומר בעיקר <b>מאיזה כיוון</b> הוא, ופחות כמה הוא רחוק. במרחב המקום הגאומטרי הוא משטח, היפרבולואיד, שנראה כמו קערה סביב המקלט הקרוב.</p>

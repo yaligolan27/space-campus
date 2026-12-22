@@ -2,7 +2,7 @@
 // A time is seconds (12.5) or a row of the timeline: @m3 (70% into row m3) or @m3:0.2 (20% into it).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { videoArgs, openRenderer } = require('./video_cfg');
+const { videoArgs, openRenderer, LAUNCH } = require('./video_cfg');
 (async () => {
   const { v, rest } = videoArgs(process.argv.slice(2));
   const [lang, out, ...specs] = rest;
@@ -14,7 +14,7 @@ const { videoArgs, openRenderer } = require('./video_cfg');
     if (!r) throw new Error('no row ' + id);
     return { t: r.t + r.d * (f === undefined ? 0.7 : +f), tag: '_' + id + (f === undefined ? '' : '-' + f) };
   });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('console', (m) => console.log('console:', m.text()));
   page.on('pageerror', (e) => console.log('pageerror:', e.message));

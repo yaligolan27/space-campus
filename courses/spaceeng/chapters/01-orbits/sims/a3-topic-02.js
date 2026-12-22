@@ -40,7 +40,7 @@
     var time = api.slider({ label: 'זמן', min: 0, max: 300, step: 1, value: 70, unit: 'דקות', digits: 0 });
     var step = K.stepper(time, 14, 300);
     var tgSpin = api.toggle({ label: 'כדור הארץ מסתובב', value: true, onChange: function (v) { spin = v; } });
-    var tgRun = api.toggle({ label: 'הרץ', value: false, onChange: function (v) { run = v; } });
+    var tgRun = api.toggle({ label: 'הריצו', value: false, onChange: function (v) { run = v; } });
     var out = api.readout();
     api.note('גובה המסלול מוגזם בציור. מישור המסלול מצויר קבוע במרחב; בפועל הוא נודד מעט, ונגיע לכך בהמשך הנושא.');
     var V = window.ApolloView.add(api, cv);

@@ -14,12 +14,15 @@ function videoArgs(argv) {
   v.posterTime = (tl) => { const r = tl.rows.find((x) => x.id === v.poster.row); return v.poster.frac !== undefined ? r.t + r.d * v.poster.frac : r.t + r.d + (v.poster.end || 0); };
   return { v: v, rest: rest };
 }
-// in the page: load the fonts, then init the renderer
+// 3-D videos (chapter 6 on) draw with WebGL on the processor and read their pictures from files next to the page
+const LAUNCH = { args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+  '--disable-accelerated-2d-canvas'] };   // the 2-D canvas in plain memory: on GitHub's machines reading it back from the software GPU took 2.5 of every 2.7 seconds
+// in the page: load the pictures of a 3-D video and the fonts, then init the renderer
 async function openRenderer(page, v, tl, scale) {
   await page.goto('file://' + v.pageFile);
   return page.evaluate(async ([tl, k, fonts]) => {
-    const V = window.VIDEO || window.OPENING; const r = V.init(tl, k);
-    for (const f of fonts) await document.fonts.load(f, 'Aא1√'); await document.fonts.ready; return r;
+    const V = window.VIDEO || window.OPENING; if (V.prepare) await V.prepare(); const r = V.init(tl, k);
+    for (const f of fonts) await document.fonts.load(f, 'Aא1√θλµμ'); await document.fonts.ready; return r;
   }, [tl, scale, FONTS]);
 }
-module.exports = { videoArgs, openRenderer, FONTS };
+module.exports = { videoArgs, openRenderer, FONTS, LAUNCH };
