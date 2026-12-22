@@ -1206,6 +1206,10 @@
   function feedback(ok, w, reveal) {
     return '<div class="fb ' + (ok ? 'ok' : 'no') + '" role="status"><span class="fb-i ' + (ok ? 'ok' : 'no') + '">' + ic(ok ? 'check' : 'x') + '</span><div class="grow"><b>' + (ok ? 'נכון' : reveal ? 'התשובה: ' + esc(w.right) : 'לא בדיוק. התשובה: ' + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '</div></div>';
   }
+  /* after a guess: what will be seen in the simulation below, and why */
+  function guessed(ok, w, reveal) {
+    return '<div class="gfb" role="status"><b>' + (ok ? 'ניחוש נכון' : (reveal ? 'התשובה: ' : 'מפתיע, אבל לא: ') + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '<p class="gfb-n">עכשיו בדקו את זה בסימולציה שמתחת.</p></div>';
+  }
 
   /* ---------- the player: a lesson, an exam or the practice, one screen per step, full screen ---------- */
   function player(o) {
@@ -1955,16 +1959,18 @@
       if (b.t === 'h') h += b.sec ? '<h2 class="x-sec" id="sec-' + (++n) + '" data-sec="' + n + '">' + esc(b.text) + '</h2>' : '<h3 class="x-h">' + esc(b.text) + '</h3>';
       else if (b.t === 'html') h += b.html;
       else if (b.t === 'check') { var c = (sections[b.sec] || {}).check; if (c) { h += '<div class="ck" data-ckq="' + checks.length + '"></div>'; checks.push(c); } }
+      else if (b.t === 'guess' && b.q) { h += '<div class="ck guess" data-ckq="' + checks.length + '"></div>'; checks.push(b.q); }
     });
     return { html: fixHtml(h), checks: checks, n: n };
   }
-  /* one question inside the reading: an answer is checked the moment it is chosen (a number: with "בדיקה") */
+  /* one question inside the reading: an answer is checked the moment it is chosen (a number: with "בדיקה").
+     A guess before a simulation (.ck.guess) is no test: it has no right-or-wrong colours or sounds, and nothing is recorded */
   function inlineQ(host, q, onDone) {
-    var Q = Question(q);
+    var Q = Question(q), guess = host.classList.contains('guess');
     host.innerHTML = '<div class="q">' + Q.html() + '</div><div class="ck-f">' +
       '<button type="button" class="link" data-cka="reveal">לא בטוח, להראות לי</button>' + (q.type === 'mcq' ? '' : '<button type="button" class="btn ok sm" data-cka="check" disabled>בדיקה</button>') + '</div>';
     var f = host.querySelector('.ck-f');
-    function done(reveal) { if (Q.checked) return; Q.check(reveal); f.innerHTML = feedback(Q.ok, Q.why(), reveal); host.classList.add(Q.ok ? 'ok' : 'no'); onDone && onDone(Q); }
+    function done(reveal) { if (Q.checked) return; Q.check(reveal); f.innerHTML = guess ? guessed(Q.ok, Q.why(), reveal) : feedback(Q.ok, Q.why(), reveal); host.classList.add(guess ? 'done' : Q.ok ? 'ok' : 'no'); onDone && onDone(Q); }
     Q.wire(host.querySelector('.q'), function () {
       if (Q.checked) return;
       if (q.type === 'mcq') { if (Q.picked != null) done(false); }
@@ -2098,7 +2104,7 @@
       /* the checks inside the reading */
       [].forEach.call(host.querySelectorAll('.ck[data-ckq]'), function (el) {
         var q = R.checks[+el.getAttribute('data-ckq')];
-        inlineQ(el, q, function (Q) { if (Q.ok && L0) change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); });
+        inlineQ(el, q, function (Q) { if (Q.ok && L0 && !el.classList.contains('guess')) change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); });
       });
       var up = host.querySelector('[data-up]');
       if (up) up.addEventListener('click', function () { var tg = document.getElementById('tvid') || host.querySelector('h1'); tg.scrollIntoView({ behavior: smooth(), block: 'start' }); });

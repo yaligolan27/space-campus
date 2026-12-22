@@ -391,6 +391,15 @@ body.in-player .uisw{bottom:96px}
 .x-read .xans-b{display:grid;gap:8px;margin:2px 0 8px;padding:10px 14px;border-radius:12px;background:var(--sf);color:var(--ink)}
 .x-read .xaside .xans>summary{font-weight:700;color:var(--ink)}
 .x-read .xaside .xans-b{padding:0;background:none;color:inherit}
+/* a worked calculation, then one the learner finishes (data: div.worked in the chapter) */
+.x-read .xstop{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;font-size:15px;line-height:1.6;color:var(--ink2);text-align:center}
+.x-read .xstop::before,.x-read .xstop::after{content:"";width:clamp(16px,6vw,56px);border-top:2px dashed var(--line2)}
+.x-read .xstop p{margin:0}
+.x-read .xstop b{color:var(--ink)}
+.x-read .xworked{display:grid;gap:10px;padding:18px 20px;border-radius:18px;background:var(--sf);border:2px solid var(--line2);font-size:16.5px;line-height:1.7}
+.x-read .xworked ol{margin:0;padding-inline-start:24px;display:grid;gap:8px}
+.x-read .xworked .xb-h b{font-size:18px;font-weight:800;color:var(--prii)}
+.x-read .xworked .xans-b{background:var(--pris)}
 .x-read .xtblw{overflow-x:auto}
 .x-read .xtbl{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
 .x-read .xtbl th,.x-read .xtbl td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--line)}
@@ -1591,6 +1600,15 @@ a.md-row:hover{border-color:var(--pri)}
 .ck{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:18px;background:var(--sf);border:2px solid var(--line2)}
 .ck::before{content:"בודקים שזה ישב";align-self:flex-start;font-size:13px;font-weight:700;color:var(--vioi);background:var(--vios);padding:2px 10px;border-radius:99px}
 .ck.bq-q::before{content:none}
+/* a guess before a simulation: no right-or-wrong colours, only what to look for */
+.ck.guess{border-style:dashed;border-color:color-mix(in srgb,var(--vio) 45%,transparent)}
+.ck.guess::before{content:"מנחשים לפני הסימולציה"}
+.ck.guess .opt.wrong{border-color:var(--vio);background:var(--vios)}
+.ck.guess .opt.wrong i{background:var(--vio);border-color:var(--vio);color:var(--on-vio)}
+.gfb{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
+.gfb b{font-size:16.5px;font-weight:800;line-height:1.4;color:var(--vioi)}
+.gfb p{font-size:15px;line-height:1.55;color:var(--ink2)}
+.gfb .gfb-n{font-weight:700;color:var(--ink)}
 .ck.ok{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
 .ck.no{border-color:color-mix(in srgb,var(--coral) 55%,transparent)}
 .ck .q{display:flex;flex-direction:column;gap:12px}
