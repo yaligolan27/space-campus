@@ -20,10 +20,10 @@
 .stf .tabs::-webkit-scrollbar{display:none}
 .stf .tabs .tab{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;height:auto;padding:0 16px;border-radius:14px;background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);color:var(--ink2);font-size:15.5px;font-weight:600;white-space:nowrap;position:static}
 .stf .tabs .tab:hover{border-color:var(--pri)}
-.stf .tabs .tab[aria-current="page"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:#FFFFFF;font-weight:700}
+.stf .tabs .tab[aria-current="page"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:var(--on-pri);font-weight:700}
 .stf .tabs .tab:last-child{margin-inline-start:auto;border-style:dashed;border-bottom-width:2px;color:var(--mut)}
-.stf .tabs .tab .n{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--coral);color:#FFFFFF}
-.stf .tabs .tab[aria-current="page"] .n{background:#FFFFFF;color:var(--corali)}
+.stf .tabs .tab .n{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--coral);color:var(--on-coral)}
+.stf .tabs .tab[aria-current="page"] .n{background:var(--sf);color:var(--corali)}
 
 /* ---- surfaces ---- */
 .stf .card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px}
@@ -116,7 +116,7 @@
 /* ---- a trainee's card ---- */
 .stf .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-weight:700;color:var(--prii);font-size:15.5px;min-height:44px}
 .stf .tc-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.stf .tc-head .ava-i{width:64px;height:64px;font-size:24px;background:var(--vio);color:#FFFFFF}
+.stf .tc-head .ava-i{width:64px;height:64px;font-size:24px;background:var(--vio);color:var(--on-vio)}
 .stf .tc-head h2{font-size:28px;font-weight:800;line-height:1.2;margin:0 0 6px}
 .stf .tc-chips{display:flex;gap:6px;flex-wrap:wrap}
 .stf .quick{display:flex;gap:8px;flex-wrap:wrap}
@@ -129,10 +129,10 @@
 .stf .seg button{flex:none;min-width:62px;height:auto;min-height:44px;padding:0 12px;border-radius:12px;font-size:14.5px;font-weight:700;color:var(--ink2);background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);box-shadow:none}
 .stf .seg button:hover{border-color:var(--pri);color:var(--ink)}
 .stf .seg button:active{border-bottom-width:2px;transform:translateY(2px)}
-.stf .seg button[aria-pressed="true"]{color:#FFFFFF}
-.stf .seg button[aria-pressed="true"].present{background:var(--ok);border-color:var(--ok);border-bottom-color:var(--okd)}
-.stf .seg button[aria-pressed="true"].late{background:var(--sun);border-color:var(--sun);border-bottom-color:var(--sund);color:#3D2A00}
-.stf .seg button[aria-pressed="true"].absent{background:var(--coral);border-color:var(--coral);border-bottom-color:var(--corali)}
+.stf .seg button[aria-pressed="true"]{color:var(--on-pri)}
+.stf .seg button[aria-pressed="true"].present{background:var(--ok);color:var(--on-ok);border-color:var(--ok);border-bottom-color:var(--okd)}
+.stf .seg button[aria-pressed="true"].late{background:var(--sun);border-color:var(--sun);border-bottom-color:var(--sund);color:var(--on-sun)}
+.stf .seg button[aria-pressed="true"].absent{background:var(--coral);color:var(--on-coral);border-color:var(--coral);border-bottom-color:var(--corali)}
 .stf .seg button[aria-pressed="true"].excused{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid)}
 .stf .a-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--sf);border:2px solid var(--line2)}
 .stf .pnl>.a-row{background:var(--sf2);border-color:transparent}
@@ -151,8 +151,8 @@
 .stf .days::-webkit-scrollbar{display:none}
 .stf .days .d{flex:1 0 50px;min-height:58px;border-radius:14px;display:grid;place-items:center;align-content:center;gap:0;font-size:12.5px;line-height:1.25;color:var(--mut);background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge)}
 .stf .days .d b{font-size:16px;font-weight:800;color:var(--ink)}
-.stf .days .d[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:#DCE6FF}
-.stf .days .d[aria-pressed="true"] b{color:#FFFFFF}
+.stf .days .d[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:var(--m-on-pri,#DCE6FF)}
+.stf .days .d[aria-pressed="true"] b{color:var(--on-pri)}
 .stf .days .d.off,.stf .days .d:disabled{opacity:.45;cursor:default}
 .stf .days .nav{flex:none;width:44px;min-height:58px;border-radius:14px;color:var(--ink2);background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);font-size:18px}
 .stf .days .nav:disabled{opacity:.4;cursor:default}
@@ -179,7 +179,7 @@
 
 /* ---- buttons and forms (here and in the system's dialog) ---- */
 .stf .btn,.dlg .btn{min-height:48px;padding:0 22px;font-size:16px;border-radius:14px}
-.stf .btn:not(.ghost),.dlg .btn:not(.ghost){background:var(--pri);color:#FFFFFF;box-shadow:0 4px 0 var(--prid)}
+.stf .btn:not(.ghost),.dlg .btn:not(.ghost){background:var(--pri);color:var(--on-pri);box-shadow:0 4px 0 var(--prid)}
 .stf .btn:not(.ghost):active,.dlg .btn:not(.ghost):active{box-shadow:0 1px 0 var(--prid)}
 .stf .btn.ghost,.dlg .btn.ghost{background:var(--sf);color:var(--ink);border:2px solid var(--line2);border-bottom-width:var(--edge,4px)}
 .stf .btn.sm,.dlg .btn.sm{min-height:42px;padding:0 16px;font-size:15px}
@@ -215,7 +215,7 @@
 .stf .dayboxes{display:flex;gap:6px;flex-wrap:wrap}
 .stf .dayboxes label{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;font-weight:700;color:var(--ink2);background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);cursor:pointer;position:relative}
 .stf .dayboxes input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
-.stf .dayboxes label:has(input:checked){color:#FFFFFF;background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid)}
+.stf .dayboxes label:has(input:checked){color:var(--on-pri);background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid)}
 .stf .dayboxes label:has(input:focus-visible){outline:3px solid var(--sun);outline-offset:2px}
 .stf .fe{display:grid;gap:8px}
 .stf .fe-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px;border-radius:14px;background:var(--sf2)}

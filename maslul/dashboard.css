@@ -18,12 +18,12 @@
 .adm .tb-btn,.adm .tb-link{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);color:var(--ink2);font-size:15.5px;font-weight:600;white-space:nowrap;text-decoration:none}
 .adm .tb-btn:hover,.adm .tb-link:hover{border-color:var(--pri);color:var(--ink)}
 .adm .tb-btn:active,.adm .tb-link:active{border-bottom-width:2px;transform:translateY(2px)}
-.adm .tb-btn[aria-current="page"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:#FFFFFF;font-weight:700}
+.adm .tb-btn[aria-current="page"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:var(--on-pri);font-weight:700}
 .adm .tb-link{border-style:dashed;border-bottom-width:2px;color:var(--mut)}
 .adm #to-staff{margin-inline-start:auto}
-.adm .tb-badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--coral);color:#FFFFFF}
-.adm .tb-badge.warn{background:var(--sun);color:#3D2A00}
-.adm .tb-btn[aria-current="page"] .tb-badge{background:#FFFFFF;color:var(--corali)}
+.adm .tb-badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--coral);color:var(--on-coral)}
+.adm .tb-badge.warn{background:var(--sun);color:var(--on-sun)}
+.adm .tb-btn[aria-current="page"] .tb-badge{background:var(--sf);color:var(--corali)}
 .adm .adm-upd{flex:none;display:flex;align-items:center;gap:10px;margin-inline-start:auto}
 .adm .updated{font-size:13.5px;color:var(--mut);white-space:nowrap}
 .adm .demo-banner{margin:0 0 16px;padding:12px 16px;border-radius:16px;font-size:15px;line-height:1.6;color:var(--ink2);background:var(--suns);border:2px solid var(--sun)}
@@ -54,11 +54,11 @@
 .adm .status{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:16px;border-radius:20px;background:var(--sf);border:2px solid var(--line2)}
 .adm .status .dot{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px}
 .adm .status.ok{background:var(--oks);border-color:var(--ok)}
-.adm .status.ok .dot{background:var(--ok);color:#FFFFFF}
+.adm .status.ok .dot{background:var(--ok);color:var(--on-ok)}
 .adm .status.warn{background:var(--suns);border-color:var(--sun)}
-.adm .status.warn .dot{background:var(--sun);color:#3D2A00}
+.adm .status.warn .dot{background:var(--sun);color:var(--on-sun)}
 .adm .status.bad{background:var(--corals);border-color:var(--coral)}
-.adm .status.bad .dot{background:var(--coral);color:#FFFFFF}
+.adm .status.bad .dot{background:var(--coral);color:var(--on-coral)}
 .adm .status b{display:block;font-size:17px;font-weight:800;color:var(--ink)}
 .adm .status span{color:var(--ink2);font-size:14.5px;line-height:1.5}
 .adm .status .btn{margin-inline-start:auto;flex:none}
@@ -93,7 +93,7 @@
 .adm .seg button{flex:none;min-height:44px;height:auto;padding:0 14px;border-radius:12px;font-size:14.5px;font-weight:700;color:var(--ink2);background:var(--sf);border:2px solid var(--line2);border-bottom-width:var(--edge);box-shadow:none}
 .adm .seg button:hover{border-color:var(--pri);color:var(--ink)}
 .adm .seg button:active{border-bottom-width:2px;transform:translateY(2px)}
-.adm .seg button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:#FFFFFF}
+.adm .seg button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);border-bottom-color:var(--prid);color:var(--on-pri)}
 .adm .seg.scope{max-width:100%}
 .adm .scope-line{font-size:15px;line-height:1.6;color:var(--ink2);margin:0 0 20px;max-width:80ch}
 .adm .scope-line a{font-weight:600;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
@@ -175,7 +175,7 @@
 
 /* ---- buttons ---- */
 .adm .btn{min-height:48px;padding:0 22px;font-size:16px;border-radius:14px;text-decoration:none}
-.adm .btn:not(.ghost){background:var(--pri);color:#FFFFFF;box-shadow:0 4px 0 var(--prid)}
+.adm .btn:not(.ghost){background:var(--pri);color:var(--on-pri);box-shadow:0 4px 0 var(--prid)}
 .adm .btn:not(.ghost):active{box-shadow:0 1px 0 var(--prid)}
 .adm .btn.ghost{background:var(--sf);color:var(--ink);border:2px solid var(--line2);border-bottom-width:var(--edge)}
 .adm .btn.sm{min-height:42px;padding:0 16px;font-size:15px}
