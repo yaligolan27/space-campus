@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't5'
 POSTER = 'the Earth between its two radiation belts, the inner one pink and the outer one violet, with the navigation orbit through the heart of the outer belt and the geostationary orbit through its outer part, and three cards that name the low orbits (below the inner belt), navigation at 20,200 km and geostationary'
 POSTER_ROW = ('a5', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 5 in the topic's order: the Van Allen belts; the South Atlantic Anomaly; cosmic rays; what radiation does to a satellite; protection, and the whole picture of the environment by altitude.",
     'The numbers are worked through as the topic does: a trapped 10 MeV proton circles 130 times a second, bounces in under a second and drifts around the Earth in about three minutes; at 420 km the field over the anomaly is about 19,000 nT instead of about 24,600; behind 5 mm of aluminum a part in low orbit takes about 430 rad a year, so a commercial part rated for 10,000 rad lasts 10,000 / 430, about 23 years, while the geostationary dose is 14 times higher and the transfer-orbit dose over a hundred times; one millimeter instead of five multiplies the geostationary dose by 50, ten millimeters only halve it.',
@@ -59,7 +59,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:50, Hebrew 4:16 by word count); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

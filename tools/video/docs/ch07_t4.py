@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't4'
 POSTER = 'the solar wind and an orange plasma cloud come from the left and press the violet bubble of the magnetosphere to 5.7 Earth radii, shown by a ruler from the Earth; the golden ring of the geostationary orbit sticks out of it on the day side, and a lens shows a satellite in the wind, "outside the shield", under the title "A geomagnetic storm"'
 POSTER_ROW = ('d5', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 4 in the topic's order: the Sun's light, wind and eruptions; sunspots and the solar cycle; magnetism and the force on a moving charge; the Earth's field and the magnetosphere.",
     'The formula for the radius of a charge\'s circle, r = m·v⊥ / (q·B), is shown symbol by symbol, with the rule that the force is at right angles to both the velocity and the field. Worked examples with the topic\'s numbers: a cloud at 2,000 km/s crosses 150 million km in 21 hours, one at 450 km/s in about four days; cycle 25 peaked at 161 in October 2024 and fell to 67 by November 2026; a solar-wind proton at 400 km/s in 50 nT circles with a radius of 84 km once every 1.3 s; the field at geostationary orbit, 6.6 times farther, is about 290 times weaker.',
@@ -46,5 +46,5 @@ CHECKS = [
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:49, Hebrew 4:30 by word count); every row has the same number of cue words in both languages, in the same order.',
     'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded yet.',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

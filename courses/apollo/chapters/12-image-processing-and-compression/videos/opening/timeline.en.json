@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 173.472,
+ "duration": 124.955,
  "rows": [
   {
    "id": "S0",
@@ -14,314 +14,314 @@
   {
    "id": "s1",
    "t": 1.2,
-   "d": 8.716,
+   "d": 7.092,
    "cap": "הנה נוף שצולם מלמעלה: שדות, נהר, כביש וכפר קטן. בואו נתקרב אליו.",
    "say": "Here is a landscape seen from above: fields, a river, a road and a small village. Let's zoom in.",
    "voice": [
-    0.15,
-    8.166
+    0.12,
+    6.482
    ],
    "cues": [
-    3.048,
-    7.188
+    2.345,
+    6.07
    ]
   },
   {
    "id": "a1",
-   "t": 9.916,
-   "d": 8.416,
+   "t": 8.292,
+   "d": 6.275,
    "cap": "מקרוב הנוף מתפרק לריבועים, ובכל ריבוע גוון אחד. עוד קצת, ובכל ריבוע מופיע מספר.",
    "say": "Up close it breaks into squares, each one a single shade. Closer still, and every square holds a number.",
    "voice": [
-    0.15,
-    7.866
+    0.053,
+    5.966
    ],
    "cues": [
-    2.22,
-    7.602
+    1.128,
+    5.566
    ]
   },
   {
    "id": "a2",
-   "t": 18.332,
-   "d": 11.314,
+   "t": 14.567,
+   "d": 9.192,
    "cap": "המים כהים, סביב 50. הכביש בהיר יותר, סביב 100. וגג בטון בכפר כמעט לבן, מעל 230.",
    "say": "The water is dark, around fifty. The road is brighter, around a hundred. A concrete roof in the village is almost white, above two hundred thirty.",
    "voice": [
-    0.15,
-    10.764
+    0.053,
+    8.878
    ],
    "cues": [
-    0.564,
-    3.048,
-    6.36
+    0.24,
+    2.649,
+    5.603
    ]
   },
   {
    "id": "a3",
-   "t": 29.646,
-   "d": 9.43,
+   "t": 23.759,
+   "d": 6.811,
    "cap": "לתחנת הקרקע לא מגיעה תמונה. מגיע רצף ארוך של מספרים, כתובים באפסים ובאחדות.",
    "say": "What reaches the ground station is not a picture. It's a long stream of numbers, written in zeros and ones.",
    "voice": [
-    0.15,
-    8.88
+    0.049,
+    5.761
    ],
    "cues": [
-    3.462,
-    5.118,
-    7.188
+    1.961,
+    3.348,
+    4.736
    ]
   },
   {
    "id": "T1",
-   "t": 39.076,
+   "t": 30.57,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 39.676,
-   "d": 10.072,
+   "t": 31.17,
+   "d": 8.132,
    "cap": "הלוויין Sentinel-2 מצלם רצועה ברוחב 290 קילומטר, ב-13 צבעים, וחלקם צבעים שהעין לא רואה.",
    "say": "The Sentinel two satellite images a strip two hundred ninety kilometers wide, in thirteen colors, some of them colors the eye can't see.",
    "voice": [
-    0.15,
-    9.522
+    0.12,
+    7.82
    ],
    "cues": [
-    2.634,
-    5.532,
-    8.43
+    1.97,
+    4.72,
+    6.995
    ]
   },
   {
    "id": "b2",
-   "t": 49.748,
-   "d": 6.346,
+   "t": 39.302,
+   "d": 4.49,
    "cap": "בכל שנייה של צילום נולדים אצלו כ-1.3 מיליארד ביטים.",
    "say": "Every second of imaging, about one point three billion bits are born on board.",
    "voice": [
-    0.15,
-    5.796
+    0.05,
+    4.175
    ],
    "cues": [
-    0.564,
-    3.462
+    0.4,
+    2.626
    ]
   },
   {
    "id": "b3",
-   "t": 56.094,
-   "d": 12.142,
+   "t": 43.792,
+   "d": 7.209,
    "cap": "אבל ערוץ הרדיו שמוריד אותם לקרקע מעביר פחות מחצי מזה, ורק בדקות שבהן יש ללוויין קשר עם הקרקע.",
    "say": "But the radio link that brings them down carries less than half of that, and only in the minutes when the satellite is in contact with the ground.",
    "voice": [
-    0.15,
-    11.592
+    0.048,
+    6.898
    ],
    "cues": [
-    1.392,
-    4.704,
-    10.086
+    0.736,
+    2.736,
+    5.71
    ]
   },
   {
    "id": "b4",
-   "t": 68.236,
-   "d": 9.33,
+   "t": 51.001,
+   "d": 5.649,
    "cap": "אילו הלוויין היה שולח את כל הביטים כמו שהם, רוב התמונות היו נשארות בזיכרון שלו ונמחקות.",
    "say": "If it sent every bit as it is, most of the images would stay in its memory and be erased.",
    "voice": [
-    0.15,
-    8.78
+    0.052,
+    4.839
    ],
    "cues": [
-    1.392,
-    6.774
+    0.627,
+    3.477
    ]
   },
   {
    "id": "b5",
-   "t": 77.566,
-   "d": 13.384,
+   "t": 56.65,
+   "d": 9.538,
    "cap": "ובכל זאת, בכל יום יורדים לקרקע יותר מטרה-בייט וחצי של תמונות משני הלוויינים, וחקלאים וחוקרי אקלים מודדים מהן בלי לחשוב פעמיים.",
    "say": "And yet every day more than one and a half terabytes of images come down from the two satellites, and farmers and climate researchers measure from them without a second thought.",
    "voice": [
-    0.15,
-    12.834
+    0.052,
+    9.228
    ],
    "cues": [
-    4.29,
-    8.43
+    2.228,
+    5.415
    ]
   },
   {
    "id": "b6",
-   "t": 90.95,
-   "d": 10.458,
+   "t": 66.188,
+   "d": 7.814,
    "cap": "המספרים שהם מקבלים אינם בדיוק המספרים שהחיישן מדד, אבל הם קרובים מספיק. מישהו החליט על מה מותר לוותר.",
    "say": "The numbers they get aren't exactly the ones the sensor measured, but they're close enough. Someone decided what may be given up.",
    "voice": [
-    0.15,
-    9.908
+    0.052,
+    6.564
    ],
    "cues": [
-    2.22,
-    5.532,
-    6.774
+    1.152,
+    3.564,
+    5.04
    ]
   },
   {
    "id": "T2",
-   "t": 101.408,
+   "t": 74.002,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 102.008,
-   "d": 8.816,
+   "t": 74.602,
+   "d": 5.806,
    "cap": "זו השאלה של הפרק: איך תמונה הופכת למספרים, ואיך מקטינים אותה בלי לאבד אותה?",
    "say": "That's the chapter's question: how does an image become numbers, and how do you shrink it without losing it?",
    "voice": [
-    0.15,
-    8.266
+    0.12,
+    5.095
    ],
    "cues": [
-    3.876,
-    5.946
+    2.757,
+    3.908
    ]
   },
   {
    "id": "c2",
-   "t": 110.824,
-   "d": 7.174,
+   "t": 80.408,
+   "d": 4.973,
    "cap": "נענה עליה בחמישה צעדים. הראשון: איך תמונה הופכת לטבלה של מספרים?",
    "say": "We'll answer it in five steps. First: how does an image become a table of numbers?",
    "voice": [
-    0.15,
-    6.624
+    0.052,
+    4.652
    ],
    "cues": [
-    1.806,
-    2.634
+    0.789,
+    1.914
    ]
   },
   {
    "id": "c3",
-   "t": 117.998,
-   "d": 7.588,
+   "t": 85.381,
+   "d": 4.868,
    "cap": "השני: איך רואים פרטים בתמונה שכל הפיקסלים בה כמעט באותו גוון?",
    "say": "Second: how do you see detail in an image where every pixel is nearly the same shade?",
    "voice": [
-    0.15,
-    7.038
+    0.041,
+    4.504
    ],
    "cues": [
-    0.15
+    0.041
    ]
   },
   {
    "id": "c4",
-   "t": 125.586,
-   "d": 6.346,
+   "t": 90.249,
+   "d": 4.324,
    "cap": "השלישי: איך מנקים תמונה מרעש בלי למחוק את הפרטים?",
    "say": "Third: how do you clean noise out of an image without erasing its detail?",
    "voice": [
-    0.15,
-    5.796
+    -0.002,
+    3.998
    ],
    "cues": [
-    0.15
+    -0.002
    ]
   },
   {
    "id": "c5",
-   "t": 131.932,
-   "d": 6.76,
+   "t": 94.573,
+   "d": 4.421,
    "cap": "הרביעי: איך מקטינים קובץ ומחזירים אותו בדיוק, ביט אחרי ביט?",
    "say": "Fourth: how do you shrink a file and get it back exactly, bit for bit?",
    "voice": [
-    0.15,
-    6.21
+    0.036,
+    4.111
    ],
    "cues": [
-    0.15
+    0.036
    ]
   },
   {
    "id": "c6",
-   "t": 138.692,
-   "d": 6.946,
+   "t": 98.994,
+   "d": 4.853,
    "cap": "והחמישי: על מה מוותרים כשרוצים להקטין פי עשרה, ומי מחליט?",
    "say": "And fifth: what do you give up to shrink it tenfold, and who decides?",
    "voice": [
-    0.15,
-    6.396
+    0.053,
+    3.803
    ],
    "cues": [
-    0.564,
-    5.532
+    0.266,
+    3.153
    ]
   },
   {
    "id": "T3",
-   "t": 145.638,
+   "t": 103.847,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 146.238,
-   "d": 10.486,
+   "t": 104.447,
+   "d": 6.118,
    "cap": "בסוף נחזור ללוויין, ונחשב בעצמנו כמה הוא חייב לדחוס כדי להוריד את מה שצילם.",
    "say": "At the end we'll come back to the satellite, and work out ourselves how much it must compress to bring down what it imaged.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    5.808
    ],
    "cues": [
-    3.462,
-    7.188
+    1.383,
+    4.108
    ]
   },
   {
    "id": "d2",
-   "t": 156.724,
-   "d": 8.416,
+   "t": 110.565,
+   "d": 7.488,
    "cap": "צריך רק חשבון של בית ספר, ותזכורת מפרקים 8 ו-9: פיקסלים, ערוצים, ביטים ורעש.",
    "say": "All it takes is school arithmetic, plus a reminder from chapters eight and nine: pixels, bands, bits and noise.",
    "voice": [
-    0.15,
-    7.866
+    0.053,
+    7.177
    ],
    "cues": [
-    2.22,
-    4.704
+    1.14,
+    3.69
    ]
   },
   {
    "id": "d3",
-   "t": 165.14,
-   "d": 7.532,
+   "t": 118.053,
+   "d": 6.102,
    "cap": "מתחילים מהשאלה הפשוטה ביותר: מה בעצם כתוב בתוך פיקסל אחד?",
    "say": "We start with the simplest question: what is actually written inside one pixel?",
    "voice": [
-    0.15,
-    6.982
+    0.052,
+    4.052
    ],
    "cues": [
-    1.806,
-    5.118
+    0.714,
+    3.602
    ]
   },
   {
    "id": "END",
-   "t": 172.672,
+   "t": 124.155,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }
