@@ -339,14 +339,15 @@
     }
     var mail = el('bdi', {}, m.email || '');
     if (!p.registered_at || p.status !== 'active') {                 /* signed in, but registration is not finished, waits for approval, or is blocked */
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר להשלים את ההרשמה: שם מלא וטלפון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
+      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה לקמפוס נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       fill(whoNode, [mail, sep(), toDetails]);
       fill(acctNode, [el('div', { class: 'ma-t' }, [el('b', {}, ['נכנסת עם ', mail.cloneNode(true)]), el('p', {}, txt)]),
-        el('div', { class: 'ma-acts' }, [el('a', { class: p.registered_at ? 'btn ghost sm' : 'btn', href: ACCOUNT }, p.registered_at ? 'לדף החשבון' : 'להשלמת ההרשמה'), out])]);
+        el('div', { class: 'ma-acts' }, [el('a', { class: p.registered_at ? 'btn ghost sm' : 'btn', href: ACCOUNT }, p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס'), out])]);
       return;
     }
     fill(whoNode, [el('b', {}, name), sep(), mail, sep(), toDetails]);
-    var dl = el('dl', { class: 'ma-kv' }, [el('dt', {}, 'שם מלא'), el('dd', {}, p.full_name || name), el('dt', {}, 'טלפון'), el('dd', {}, el('bdi', {}, p.phone || ''))]);
+    var dl = el('dl', { class: 'ma-kv' }, [el('dt', {}, 'שם מלא'), el('dd', {}, p.full_name || name)]);
+    if (p.phone) { dl.appendChild(el('dt', {}, 'טלפון')); dl.appendChild(el('dd', {}, el('bdi', {}, p.phone))); }
     ((m.forms && m.forms.profile) || []).forEach(function (f) {
       var v = (p.org || {})[f.key];
       if (v != null && v !== '') { dl.appendChild(el('dt', {}, f.label)); dl.appendChild(el('dd', {}, String(v))); }

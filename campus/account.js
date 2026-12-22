@@ -1,5 +1,6 @@
 /* The account page (/account/): the main way into the campus.
-   Signed out: sign in with Google. First time: finish registering (full name, phone, organization).
+   Signed out: sign in with Google. The first sign-in IS the registration: no form and nothing to confirm (the user,
+   2026-12-22), the name comes from the Google account and the person goes straight on to the campus.
    After that: my details, my courses, and the request to join the in-person Apollo course, which goes to the course commanders.
    Everything is read and written through the database functions campus.me / register / request_enrollment (campus/auth.js). */
 (function () {
@@ -20,7 +21,13 @@
   }
   (function () {
     var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
-    if (!q) return;
+    if (!q) {
+      /* the person already went on to that page, and now came to the account page by choice: they stay here. When the door
+         sends somebody back, the address always carries ?next= again. */
+      var done = readNext();
+      if (done && done.tries) saveNext(null);
+      return;
+    }
     try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
     /* back from Google: the address carries the sign-in itself (#access_token=… or ?code=…), which the sign-in library
        reads a moment later. It must stay in the address, and it is not a place in the page that was asked for. */
@@ -51,6 +58,9 @@
     }
     n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
     App.clear(root).appendChild(h('p', { class: 'app-load' }, 'פותחים את העמוד…'));
+    /* the campus does not take part in the change-of-page animation of a phone (engine/feel.js), and a browser reports one
+       that is left half way as an error there: so none is started on the way in */
+    window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
     var go = function () { location.replace(n.to); };
     A.door().then(go, go);
     return true;
@@ -69,7 +79,7 @@
     if (p.status === 'blocked') return root.appendChild(message('הגישה נחסמה', 'הגישה של החשבון ' + ME.email + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
     if (!p.registered_at) {
       if (p.status === 'pending' && ME.registration_mode === 'invite') return root.appendChild(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + ME.email + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
-      return root.appendChild(registerForm());
+      return enter();
     }
     if (p.status === 'pending') return root.appendChild(ME.registration_mode === 'open' ? opened()
       : message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
@@ -77,15 +87,28 @@
     home();
   }
 
+  /* The first sign-in: the account is registered by itself and the person goes on to the page that was asked for, or to
+     the campus. Whoever signed in while there was still a form and never sent it gets in the same way. */
+  function enter() {
+    var p = ME.profile;
+    root.setAttribute('aria-busy', 'true');
+    root.appendChild(h('p', { class: 'app-load' }, 'נכנסים לקמפוס…'));
+    A.rpc('register', { p_full_name: p.full_name || p.display_name || '', p_phone: p.phone || '', p_org: {}, p_accept: false }).then(function (m) {
+      if (!m.profile.registered_at) throw new Error('not registered');          /* never in a loop, whatever the server answers */
+      if (m.profile.status === 'active' && !wantsJoin && !readNext()) saveNext({ to: new URL(D.root + 'maslul/', location.href).pathname, at: Date.now(), tries: 0, last: 0 });
+      took(m);
+    }).catch(drawError);
+  }
+
   function signedOut() {
     document.body.classList.add('at-door');
     var box = h('div', {}, [
       h('div', { class: 'door' }, [App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
-        /* the registration is open (the user, 2026-12-21): who registers gets in at once. Whoever moves the setting back
+        /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
            to "approval" changes these two lines and the two on the landing page with it (docs/access.md). */
-        text: 'נכנסים עם חשבון Google. בכניסה הראשונה משלימים שם וטלפון, וחומרי הלימוד נפתחים מיד. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
-        foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנרשם. ההרשמה לוקחת דקה.'
+        text: 'נכנסים עם חשבון Google. חומרי הלימוד נפתחים מיד, בלי טופס הרשמה. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
+        foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנכנס. בכניסה נשמרים השם והמייל מחשבון Google. האתר בלתי מסווג, ולא כותבים בו מידע מסווג.'
       }), h('div', { class: 'door-v', 'aria-hidden': 'true' }, [
         h('img', { class: 'v-earth', src: D.root + 'assets/entry/earth.webp', alt: '', width: 1100, height: 1099 }),
         h('img', { class: 'v-iss', src: D.root + 'assets/entry/iss.webp', alt: '', width: 760, height: 715 })])]),
@@ -113,7 +136,7 @@
         }, function () {
           App.clear(box);
           [h('h2', {}, 'נשאר לעדכן את הפרטים'), h('p', { class: 'lead' }, 'אחד הפרטים חסר או לא מתאים לטופס של היום. מעדכנים, שומרים, והקמפוס נפתח.'),
-            detailsForm(false), outRow()].forEach(function (n) { box.appendChild(n); });
+            detailsForm(), outRow()].forEach(function (n) { box.appendChild(n); });
         });
       });
     });
@@ -137,34 +160,30 @@
     root.appendChild(h('section', { class: 'card pnl' }, [h('h2', {}, 'החשבון לא נטען'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)), h('div', { class: 'f-actions' }, [again]), h('div', { style: 'margin-top:12px' }, outRow())]));
   }
 
-  /* ---------- registration + editing my details ---------- */
-  function detailsForm(isNew) {
+  /* ---------- editing my details ---------- */
+  function detailsForm() {
     var p = ME.profile, guess = p.full_name || (/\s/.test(p.display_name || '') ? p.display_name : '');
     var base = App.form([
       { key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
-      { key: 'phone', label: 'טלפון נייד', required: true, max: 20, input: 'tel', inputmode: 'tel', autocomplete: 'tel', dir: 'ltr', placeholder: '0501234567' }
+      { key: 'phone', label: 'טלפון נייד (לא חובה)', max: 20, input: 'tel', inputmode: 'tel', autocomplete: 'tel', dir: 'ltr', placeholder: '0501234567' }
     ], { full_name: guess, phone: p.phone });
     var org = App.form(ME.forms.profile, p.org || {});
-    var c1 = h('input', { type: 'checkbox' }), c2 = h('input', { type: 'checkbox' });
-    var save = h('button', { class: 'btn', type: 'submit' }, isNew ? 'להשלים הרשמה' : 'לשמור');
-    var cancel = isNew ? null : h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
-    if (cancel) cancel.addEventListener('click', function () { editing = false; draw(); });
+    var save = h('button', { class: 'btn', type: 'submit' }, 'לשמור');
+    var cancel = h('button', { class: 'btn ghost', type: 'button' }, 'ביטול');
+    cancel.addEventListener('click', function () { editing = false; draw(); });
     var f = h('form', { class: 'f', novalidate: true }, [
       h('div', { class: 'f-two' }, base.nodes),
       org.nodes.length ? h('div', { class: 'f-two' }, org.nodes) : null,
-      isNew ? h('label', { class: 'f-check' }, [c1, h('span', {}, [h('b', {}, 'הפרטים שלי יישמרו במערכת הקמפוס'), 'השם והטלפון נשמרים כדי לנהל את הלמידה והקורסים. רואים אותם מנהלי הקמפוס, ואם אצטרף לקורס פרונטלי, גם מפקדי הקורס שלי. בקורסים הדיגיטליים, אחראי/ת הקורס והמפקד/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי.'])]) : null,
-      isNew ? h('label', { class: 'f-check' }, [c2, h('span', {}, [h('b', {}, 'לא אזין כאן מידע מסווג'), 'האתר פתוח באינטרנט. כותבים בו רק מידע בלתי מסווג: בלי מספרי יחידות, בלי שמות מבצעיים ובלי פרטים רגישים.'])]) : null,
       h('div', { class: 'f-actions' }, [save, cancel])
     ]);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var b = base.read(), o = org.read();
       if (!b || !o) return;
-      if (isNew && !(c1.checked && c2.checked)) return App.toast('כדי להירשם צריך לסמן את שני הסעיפים שבתחתית הטופס.', 'bad');
       App.run(save, function () {
-        return A.rpc('register', { p_full_name: b.full_name, p_phone: b.phone, p_org: o, p_accept: isNew }).then(function (m) {
+        return A.rpc('register', { p_full_name: b.full_name, p_phone: b.phone || '', p_org: o, p_accept: false }).then(function (m) {
           editing = false; took(m);
-          App.toast(isNew ? (m.profile.status === 'active' ? 'ההרשמה הושלמה. ברוכים הבאים לקמפוס.' : 'הפרטים נשמרו.') : 'הפרטים עודכנו.', 'ok');
+          App.toast('הפרטים עודכנו.', 'ok');
         }, function (e) {
           if (/invalid phone/.test(e.message)) base.mark('phone', e.text);
           else if (/invalid name/.test(e.message)) base.mark('full_name', e.text);
@@ -173,14 +192,6 @@
       });
     });
     return f;
-  }
-  function registerForm() {
-    return h('div', {}, [
-      h('div', { class: 'app-h' }, [h('div', {}, [h('h1', {}, 'השלמת הרשמה'), h('p', {}, ['נכנסת עם ', h('bdi', {}, ME.email), '. עוד כמה פרטים, פעם אחת, והחשבון מוכן.'])])]),
-      h('section', { class: 'card pnl' }, [detailsForm(true)]),
-      h('div', { style: 'margin:0 0 16px' }, outRow()),
-      privacy(false)
-    ]);
   }
 
   /* ---------- the signed-in home ---------- */
@@ -363,8 +374,9 @@
 
   function myDetails() {
     var p = ME.profile;
-    if (editing) return h('section', { class: 'card pnl' }, [h('h2', {}, 'הפרטים שלי'), h('div', { style: 'margin-top:12px' }, detailsForm(false))]);
-    var dl = h('dl', { class: 'kv' }, [h('dt', {}, 'שם מלא'), h('dd', {}, p.full_name || ''), h('dt', {}, 'טלפון'), h('dd', {}, h('bdi', {}, p.phone || ''))]);
+    if (editing) return h('section', { class: 'card pnl' }, [h('h2', {}, 'הפרטים שלי'), h('div', { style: 'margin-top:12px' }, detailsForm())]);
+    var dl = h('dl', { class: 'kv' }, [h('dt', {}, 'שם מלא'), h('dd', {}, p.full_name || '')]);
+    if (p.phone) { dl.appendChild(h('dt', {}, 'טלפון')); dl.appendChild(h('dd', {}, h('bdi', {}, p.phone))); }
     (ME.forms.profile || []).forEach(function (f) {
       var v = (p.org || {})[f.key];
       if (v != null && v !== '') { dl.appendChild(h('dt', {}, f.label)); dl.appendChild(h('dd', {}, String(v))); }
@@ -379,7 +391,7 @@
     return h('details', { class: 'card pnl' }, [
       h('summary', { style: 'cursor:pointer;font-weight:700' }, 'מה נשמר עליי, ומי רואה את זה'),
       h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
-        h('li', {}, 'פרטי ההרשמה: שם מלא, טלפון וכתובת המייל של חשבון Google. רואים אותם מנהלי הקמפוס.'),
+        h('li', {}, 'השם וכתובת המייל של חשבון Google, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס.'),
         /* these two lines, and the one on a course in a classroom below, are word for word the lines of the list in the
            settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
         h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.'),

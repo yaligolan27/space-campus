@@ -2070,7 +2070,7 @@ const RKD = JSON.parse(await readFile(join(ROOT, 'apollo/riki/data.json'), 'utf8
   /* an account the service does not take yet */
   const a = await rk('/maslul/#/sys/riki', { status: { error: 'register' } });
   await a.page.waitForSelector('.rk-status.off', { timeout: 5000 }).catch(() => {});
-  check('Riki: an account to complete: what to do, and the link', /להשלים את ההרשמה/.test(await text(a.page, '.rk-status')) && await href(a.page, '.rk-status a.btn') === '../account/index.html');
+  check('Riki: an account to complete: what to do, and the link', /להיכנס קודם לקמפוס/.test(await text(a.page, '.rk-status')) && await href(a.page, '.rk-status a.btn') === '../account/index.html');
   await a.ctx.close();
   const u = await rk('/maslul/#/sys/riki/apollo-01/t99');
   await u.page.waitForFunction(() => location.hash === '#/sys/riki', null, { timeout: 5000 }).catch(() => {});

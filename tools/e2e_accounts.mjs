@@ -77,15 +77,14 @@ try {
   await pa.locator('.tabs').waitFor();
   ok(!/access_token/.test(pa.url()), 'the address is cleaned after returning from Google');
   ok(/הרשאה מלאה/.test(await txt(pa)), 'the invited admin lands in the commanders\' system with full access');
-  ok(/להשלים את הפרטים/.test(await txt(pa)), 'an admin without details is nudged to the account page');
+  ok(/להיכנס פעם אחת לאזור האישי/.test(await txt(pa)), 'an admin without details is nudged to the account page');
 
+  /* an account that signed in before and never finished: the account page registers it by itself and goes on to the campus */
   await pa.goto(WEB + '/account/');
-  await pa.getByRole('heading', { name: 'השלמת הרשמה' }).waitFor();
-  await pa.getByLabel('טלפון נייד').fill('0500000001');
-  /* who sees what is said before the details are saved, and it names everyone the database shows them to:
-     the owner of a digital course and a commander of the campus too (the same lines as the settings of the app) */
-  ok(/מנהלי הקמפוס/.test(await pa.locator('.f-check').first().innerText()) && /אחראי\/ת הקורס והמפקד\/ת שלי בקמפוס רואים רק את השם, המייל וההתקדמות שלי/.test(await pa.locator('.f-check').first().innerText()),
-    'sign-up: the consent says that a course owner and a campus commander see the name, the email and the progress only');
+  await pa.waitForURL(/\/maslul\//);
+  await pa.locator('#app:not([aria-busy]) main h1').first().waitFor(); await pa.waitForTimeout(600);        /* the campus is drawn and at rest */
+  await pa.goto(WEB + '/account/');
+  await pa.getByRole('heading', { name: /שלום, יהלי/ }).waitFor();
   {
     const lines = await pa.locator('details.pnl li').allTextContents();
     const own = lines.find(t => /^אחראי\/ת של קורס דיגיטלי/.test(t)) || '', cmd = lines.find(t => /^מפקד\/ת בקמפוס/.test(t)) || '';
@@ -97,9 +96,6 @@ try {
     ok(/רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה\. אף תוצאה אינה ציון רשמי בקורס\./.test(cls) && /לרשום הערות, כמו פטורים ואישורים/.test(cls) && appJs.includes("'" + cls + "'"),
       'account page: the line on a course in a classroom says that the staff see all results and use them, word for word as in the settings');
   }
-  for (const c of await pa.locator('.f-check input').all()) await c.check();
-  await pa.getByRole('button', { name: 'להשלים הרשמה' }).click();
-  await pa.getByRole('heading', { name: /שלום, יהלי/ }).waitFor();
   ok(/סגל וניהול/.test(await txt(pa)), 'account: an admin sees the way to the commanders\' system');
   { const r = await myRow(pa); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: an admin keeps the row of the digital course'); }
 
@@ -139,22 +135,27 @@ try {
   await shot(pt, 'phone-01-account-signin');
   await post('/dev/next-login', { email: 'dana@example.com', name: 'דנה לוי' });
   await pt.getByRole('button', { name: /כניסה עם Google/ }).click();
-  await pt.getByRole('heading', { name: 'השלמת הרשמה' }).waitFor();
-  ok((await pt.getByLabel('שם מלא').inputValue()) === 'דנה לוי', 'registration: the name from the Google account is filled in');
-  await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
-  ok((await pt.locator('.f-err:visible').count()) >= 1, 'registration: a missing field is marked');
-  /* the registration asks for a name and a phone, and nothing about where the person serves or works (the user, 2026-12-21) */
-  ok((await pt.locator('form.f .f-row label').allTextContents()).map((t) => t.replace(/\s*\*\s*$/, '').trim()).join('|') === 'שם מלא|טלפון נייד'
-    && (await pt.locator('form.f select').count()) === 0, 'registration: the form asks for a full name and a phone only');
-  ok(!/שיוך/.test(await txt(pt)), 'registration: no word about an affiliation on the page');
-  await pt.getByLabel('טלפון נייד').fill('050-000 0002');
-  await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
-  await pt.getByText('כדי להירשם צריך לסמן').waitFor();
-  for (const c of await pt.locator('.f-check input').all()) await c.check();
-  await fits(pt, 'registration form, 390');
-  await shot(pt, 'phone-02-register', true);
-  await pt.getByRole('button', { name: 'להשלים הרשמה' }).click();
+  /* no form, no phone and nothing to confirm on the way in (the user, 2026-12-22) */
+  await pt.waitForURL(/\/maslul\//);
+  await pt.locator('#app:not([aria-busy]) main h1').first().waitFor(); await pt.waitForTimeout(600);        /* the campus is drawn and at rest */
+  ok(true, 'first sign-in: straight to the campus, without a form');
+  await pt.goto(WEB + '/account/');
   await pt.getByRole('heading', { name: /שלום, דנה/ }).waitFor();
+  const mine = pt.locator('section', { has: pt.getByRole('heading', { name: 'הפרטים שלי' }) });
+  ok(/דנה לוי/.test(await mine.innerText()) && !/טלפון/.test(await mine.innerText()), 'my details: the name came from the Google account, and there is no empty phone line');
+  await mine.getByRole('button', { name: 'עריכה' }).click();
+  await mine.getByRole('button', { name: 'לשמור' }).click();
+  await pt.getByText('הפרטים עודכנו.').waitFor();
+  ok(true, 'my details: saved without a phone');
+  await mine.getByRole('button', { name: 'עריכה' }).click();
+  await mine.getByLabel('טלפון נייד').fill('12');
+  await mine.getByRole('button', { name: 'לשמור' }).click();
+  await mine.locator('.f-err:visible').waitFor();
+  await mine.getByLabel('טלפון נייד').fill('050-000 0002');
+  await fits(pt, 'my details, 390');
+  await mine.getByRole('button', { name: 'לשמור' }).click();
+  await mine.getByText('0500000002').waitFor();
+  ok(true, 'my details: a wrong phone is marked, a right one is kept');
   ok(!/סגל וניהול/.test(await txt(pt)), 'account: a trainee sees no staff area');
   { const r = await myRow(pt); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: before a request is approved, "הקורסים שלי" opens the digital course'); }
   await pt.getByRole('button', { name: 'בקשת הצטרפות לקורס אפולו הפרונטלי' }).click();
