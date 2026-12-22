@@ -394,6 +394,8 @@ class Deep:
                     self.add(b)
                 else:
                     self.add(aside("שימו לב", k, "note"))
+            elif t == "div" and "worked" in c:      # a calculation solved step by step, then one the learner finishes
+                self.add(hblock(f'<div class="xworked">{inner_blocks(k)}</div>'))
             elif t == "div" and c & {"recap", "recall"}:
                 kind = "recap" if "recap" in c else "recall"
                 self.add(hblock(f'<div class="xbox x-{kind}">{inner_blocks(k)}</div>'))
