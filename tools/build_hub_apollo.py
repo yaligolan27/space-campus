@@ -348,8 +348,8 @@ def aside(label, n, kind=""):
 class Deep:
     """Collects the blocks of one lesson's deep reading."""
 
-    def __init__(self, slug, secs, check_sec):
-        self.slug, self.secs, self.check_sec = slug, secs, check_sec
+    def __init__(self, slug, secs, check_sec, guesses=None):
+        self.slug, self.secs, self.check_sec, self.guesses = slug, secs, check_sec, guesses or {}
         self.blocks, self.sims, self.placed = [], [], set()
 
     def add(self, b):
@@ -375,8 +375,13 @@ class Deep:
                 cls = "xp x-lead" if c & {"topic-sub", "guiding-q"} else "xp x-next" if "next-up" in c else "xp"
                 self.add(hblock(f'<p class="{cls}">{ihtml(k.kids)}</p>'))
             elif t == "div" and "check" in c:
-                sec = self.check_sec.get(k.attrs.get("data-q"))
-                if sec and sec not in self.placed:
+                qid = k.attrs.get("data-q")
+                sec = self.check_sec.get(qid)
+                if "guess" in c and qid in self.guesses:      # a guess before a simulation: next to the check of its section, never instead of it
+                    self.add({"t": "guess", "q": self.guesses[qid]})
+                    if sec:
+                        self.placed.add(sec)
+                elif sec and sec not in self.placed:
                     self.placed.add(sec)
                     self.add({"t": "check", "sec": sec})
             elif t == "figure" and "sim" in c:
@@ -831,11 +836,13 @@ def build_pack(entry, built):
     # --- lessons
     opening = parse((ch / "content" / "opening.html").read_text(encoding="utf-8")) if (ch / "content" / "opening.html").is_file() else None
     summary = topic_root((ch / "content" / "summary.html").read_text(encoding="utf-8")) if (ch / "content" / "summary.html").is_file() else None
+    # the guesses of the text (<div class="check guess">): asked before a simulation, never graded or recorded
+    guesses = {k: {"id": f"{pid}-{k}", **item(q)} for k, q in Q.items() if q.get("type") == "predict" and item(q)}
     lessons, problems, all_sims = [], [], []
     for j, t in enumerate(topics):
         tid = t["id"]
         f = ch / "content" / f"topic-{j + 1:02d}.html"
-        deep = Deep(slug, set(secs_of[tid]), check_sec)
+        deep = Deep(slug, set(secs_of[tid]), check_sec, guesses)
         if j == 0 and opening is not None:
             intro = [k for k in opening.els() if k.tag == "p" or (k.tag == "div" and "callout" in k.cls)]
             if intro:
