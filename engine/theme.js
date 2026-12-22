@@ -1,12 +1,16 @@
 /* Light / dark mode. Runs in <head> before the page paints, so a light page never flashes dark.
    Default is dark (the night-sky design). The choice is kept under campus:theme, like every other learner setting
    (the backend sync mirrors campus:* keys as they are), and every open tab follows a change.
-   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark. */
+   The toggle button is added to the page's .topbar; pages without one (the entry gate) stay dark.
+   The way into the site (<html data-entry>, the account page) has one look for everybody, the default one, by day, and no
+   button. Only somebody who is already signed in sees it in the light they chose inside. */
 (function () {
   var KEY = 'campus:theme', root = document.documentElement;
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
-  function read() { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+  var ENTRY = root.hasAttribute('data-entry');
+  function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  function read() { if (ENTRY && !known()) return 'light'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
     /* the phone's own status bar follows the page: night sky, or paper where the page has a top bar to switch from */
@@ -33,7 +37,7 @@
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
-    if (document.getElementById('theme-toggle')) return;
+    if (ENTRY || document.getElementById('theme-toggle')) { apply(read()); return; }
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'theme-toggle'; b.className = 'tb-theme';
     b.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); });
