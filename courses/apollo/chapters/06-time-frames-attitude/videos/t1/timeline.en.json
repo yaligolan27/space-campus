@@ -1,0 +1,520 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 272.814,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.474,
+   "cap": "הנושא הראשון, בקיצור: איזה שעון קובע מה השעה, כשכדור הארץ עצמו לא מדייק?",
+   "say": "Topic one, in short: which clock sets the time, when the Earth itself is not exact?",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": [
+    2.22,
+    4.704
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 8.474,
+   "d": 10.072,
+   "cap": "לוויין הצילום שלנו עובר 7 ק״מ על הקרקע בכל שנייה. לכן שגיאת שעון היא שגיאת מקום: אלפית שנייה היא 7 מטרים.",
+   "say": "Our imaging satellite covers seven kilometers of ground every second. So a clock error is a position error: one millisecond is seven meters.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    5.532,
+    8.016
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.546,
+   "d": 11.314,
+   "cap": "סקאלת זמן קובעת איך מודדים: כמה ארוכה שנייה, ומאיזה רגע סופרים. פורמט זמן קובע רק איך מציגים את הרגע.",
+   "say": "A time scale sets how we measure: how long a second is, and from when we count. A time format only sets how we display it.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    6.774,
+    8.016
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.86,
+   "d": 7.588,
+   "cap": "השעון הראשון, UT1, הוא כדור הארץ עצמו: יממה אחת, שמחולקת ל-86,400 שניות.",
+   "say": "The first clock, UT1, is the Earth itself: one day, divided into eighty-six thousand four hundred seconds.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 37.448,
+   "d": 12.97,
+   "cap": "אבל כדור הארץ שעון איטי. במאה העשרים היממה הייתה ארוכה מזה באלפית שנייה עד שתיים, ובפחות משנתיים זה מצטבר לשנייה שלמה.",
+   "say": "But the Earth runs slow. In the twentieth century the day was one to two milliseconds too long, and in under two years that adds up to a whole second.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    1.806,
+    6.36,
+    12.156
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 50.418,
+   "d": 10.472,
+   "cap": "זה לא שעון שהולך ומאט. זה שעון שכבר איטי, ולכן הוא צובר פיגור בכל יום.",
+   "say": "It is not a clock that keeps slowing down. It is a clock that is already slow, so it falls behind every day.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.978,
+    6.36,
+    8.43
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 60.89,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 61.49,
+   "d": 8.002,
+   "cap": "השעון השני, TAI, הוא הזמן האטומי: שנייה היא יותר מ-9 מיליארד מחזורים של קרינת צסיום, תמיד.",
+   "say": "The second clock, TAI, is atomic time: a second is over nine billion cycles of cesium radiation, always.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    7.188
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 69.492,
+   "d": 6.76,
+   "cap": "הוא אדיש לכדור הארץ, ולכן מתרחק ממנו לאט: כבר 37 שניות.",
+   "say": "It ignores the Earth, so it slowly drifts away from it: thirty-seven seconds so far.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    3.048,
+    4.704
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 76.252,
+   "d": 8.002,
+   "cap": "השלישי, UTC, הוא הזמן שהעולם חי לפיו. זו פשרה: השנייה שלו אטומית.",
+   "say": "The third, UTC, is the time the world lives by. It is a compromise: its second is atomic.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 84.254,
+   "d": 10.072,
+   "cap": "ומדי פעם מוסיפים לו שנייה מעוברת, כדי שלא יתרחק מכדור הארץ ביותר מ-0.9 שניות.",
+   "say": "And now and then a leap second is added, so that it never strays more than zero point nine seconds from the Earth.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    7.602
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 94.326,
+   "d": 9.244,
+   "cap": "עד היום נוספו 27 שניות מעוברות. עם 10 השניות של ההתחלה, UTC מפגר אחרי הזמן האטומי ב-37 שניות.",
+   "say": "Twenty-seven leap seconds were added so far. With the ten seconds it started with, UTC is thirty-seven seconds behind atomic time.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.15,
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 103.57,
+   "d": 9.244,
+   "cap": "אבל דקה של 61 שניות מפילה תוכנות. לכן הוחלט: מ-20 במאי 2027 אין עוד שניות מעוברות.",
+   "say": "But a minute of sixty-one seconds crashes software. So it was decided: from May twentieth, twenty twenty-seven, no more leap seconds.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.806,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 112.814,
+   "d": 7.16,
+   "cap": "ו-UTC איננו השעון של לונדון. הוא שעון אטומי, שהוזז בשניות שלמות.",
+   "say": "And UTC is not London's clock. It is an atomic clock, shifted by whole seconds.",
+   "voice": [
+    0.15,
+    6.61
+   ],
+   "cues": [
+    1.806,
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 119.974,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 120.574,
+   "d": 8.416,
+   "cap": "ללוויינים יש שעון רביעי: זמן GPS. גם הוא אטומי, והוא רציף: לא היו בו שניות מעוברות אף פעם.",
+   "say": "Satellites have a fourth clock: GPS time. It is atomic too, and continuous: it never had a leap second.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 128.99,
+   "d": 7.588,
+   "cap": "הוא הופעל ב-1980, ומאז הוא מפגר אחרי הזמן האטומי ב-19 שניות בדיוק.",
+   "say": "It was started in nineteen eighty, and ever since it is exactly nineteen seconds behind atomic time.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 136.578,
+   "d": 5.518,
+   "cap": "מחסרים: 37 פחות 19. זמן GPS מקדים את UTC ב-18 שניות.",
+   "say": "Subtract: thirty-seven minus nineteen. GPS time is eighteen seconds ahead of UTC.",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": [
+    0.564,
+    3.048
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 142.096,
+   "d": 6.332,
+   "cap": "לוויין ששוכח אותן מצלם 127 ק״מ מהמטרה.",
+   "say": "A satellite that forgets them shoots a hundred twenty-seven kilometers from the target.",
+   "voice": [
+    0.15,
+    5.782
+   ],
+   "cues": [
+    1.392,
+    3.048
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 148.428,
+   "d": 9.244,
+   "cap": "בשידור, למספר השבוע יש רק 10 סיביות, ולכן הוא מתאפס כל 1,024 שבועות: כמעט 20 שנים.",
+   "say": "In the broadcast, the week number has only ten bits, so it resets every one thousand twenty-four weeks: almost twenty years.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.462,
+    5.118,
+    8.016
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 157.672,
+   "d": 9.644,
+   "cap": "זה קרה כבר פעמיים, ויקרה שוב ב-2038. הסקאלה תקינה. התקלה כולה בפורמט.",
+   "say": "It happened twice, and will happen again in twenty thirty-eight. The scale is fine. The fault is all in the format.",
+   "voice": [
+    0.15,
+    9.094
+   ],
+   "cues": [
+    0.978,
+    2.634,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 167.316,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 167.916,
+   "d": 9.244,
+   "cap": "ועכשיו הפורמטים. זמן מקומי הוא UTC ועוד היסט של שעות שלמות: בישראל שעתיים בחורף, שלוש בקיץ.",
+   "say": "Now the formats. Local time is UTC plus a whole number of hours: in Israel two in winter, three in summer.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.392,
+    6.36,
+    7.602
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 177.16,
+   "d": 8.83,
+   "cap": "למחשב נוח מספר אחד שרץ קדימה. התאריך היוליאני, JD, סופר ימים, כולל שבר של יום.",
+   "say": "A computer prefers one number that runs forward. The Julian date, JD, counts days, with a fraction of a day.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 185.99,
+   "d": 8.83,
+   "cap": "ה-MJD הוא התאריך היוליאני פחות 2,400,000.5: מספר קצר יותר, שמתחלף בחצות.",
+   "say": "MJD is the Julian date minus two million four hundred thousand, point five: a shorter number, that changes at midnight.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.15,
+    2.22,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 194.82,
+   "d": 10.072,
+   "cap": "דוגמה: 10 בינואר 2000 בתשע בבוקר. בחצות של אותו יום המספר הוא 51,553.",
+   "say": "An example: January tenth, two thousand, at nine in the morning. At midnight that day the number is fifty-one thousand, five hundred fifty-three.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.978,
+    5.118,
+    7.602
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 204.892,
+   "d": 9.658,
+   "cap": "תשע שעות הן 9 חלקי 24, כלומר 0.375 של יממה. את השבר הזה כותבים אחרי הנקודה.",
+   "say": "Nine hours are nine over twenty-four, that is zero point three seven five of a day. That fraction goes after the point.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    8.016
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 214.55,
+   "d": 12.956,
+   "cap": "ובספר הקורס התשובה היא 8.875. זה מספר הימים מאז J2000, צהרי 1 בינואר 2000, ולא ה-MJD.",
+   "say": "In the course book the answer is eight point eight seven five. That is the number of days since J2000, noon on January first, two thousand, not the MJD.",
+   "voice": [
+    0.15,
+    12.406
+   ],
+   "cues": [
+    3.048,
+    8.016,
+    10.914
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 227.506,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 228.106,
+   "d": 10.9,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: UT1 צמוד לכדור הארץ, TAI אטומי, ו-UTC הוא שעון אטומי שהוזז ב-37 שניות.",
+   "say": "Three things to take from this topic. One: UT1 follows the Earth, TAI is atomic, and UTC is an atomic clock shifted by thirty-seven seconds.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    3.048,
+    5.118,
+    6.774
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 239.006,
+   "d": 5.104,
+   "cap": "שניים: זמן GPS רציף, ומקדים את UTC ב-18 שניות.",
+   "say": "Two: GPS time is continuous, and eighteen seconds ahead of UTC.",
+   "voice": [
+    0.15,
+    4.554
+   ],
+   "cues": [
+    0.15,
+    2.634
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 244.11,
+   "d": 10.472,
+   "cap": "שלושה: סקאלה קובעת איך מודדים, ופורמט רק איך מציגים. MJD הוא מספר רץ של ימים, מאז 1858.",
+   "say": "Three: a scale sets how we measure, a format only how we display. MJD is a running count of days, since eighteen fifty-eight.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    5.532
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 254.582,
+   "d": 8.002,
+   "cap": "יש לנו שעון מוסכם. אבל סיבוב נמדד תמיד ביחס למשהו: לשמש, או לכוכבים?",
+   "say": "We have an agreed clock. But rotation is always measured relative to something: the Sun, or the stars?",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.806,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 262.584,
+   "d": 9.43,
+   "cap": "בנושא הבא: שתי התשובות שונות בארבע דקות, ובהבדל הזה מסתתר כיוון קבוע בשמיים.",
+   "say": "Next topic: the two answers differ by four minutes, and in that difference hides a fixed direction in the sky.",
+   "voice": [
+    0.15,
+    8.88
+   ],
+   "cues": [
+    3.048,
+    6.774
+   ]
+  },
+  {
+   "id": "END",
+   "t": 272.014,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

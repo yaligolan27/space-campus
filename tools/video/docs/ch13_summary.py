@@ -1,0 +1,39 @@
+TITLE = 'סיכום הפרק והקורס: מהבקשה ועד התמונה (Chapter 13 summary video)'
+DATE = '2026-12-22'
+META_ID = 'summary'
+POSTER = 'the whole mission chain as one row of links, request to map, with the chapter numbers of the course under each link and the slowest link (waiting for a pass) highlighted'
+POSTER_ROW = ('c3', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
+STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+DOES = [
+    "It answers the chapter's guiding question in one sentence, as the chapter's summary does: a chain of links, and most of its time is waiting.",
+    'It walks the six topics in order, each with its key number, and links them the way the summary does: survival in passes of minutes and two channels; a dish concentrates (twice the diameter, four times the gain, half the beam); the price of a narrow beam is tracking; everything joins in a link budget (a tenth of a watt, less than a millionth of a millionth at the dish, about 10 dB of margin); place matters as much as the dish; the links join into one chain whose slow link is waiting (about 25.5 h, of which processing is 1.5).',
+    'It closes the course: every link of the chain was a chapter (orbit and ground track, pointing and camera, the space environment, link and compression, processing and location), and it says what the chapter simplified and left out.',
+    "It gives three takeaways and ends with the chapter's product task (a river in northern Italy expected to flood in about two days; a plan of eight to twelve sentences), and one line that closes the course.",
+]
+SCENES = [
+    ('Title and the short answer', 'S0, s1, s2', 's1', 'Kicker "Chapter 13 · Summary", the title and the guiding question; the chain as a row of links, most of its length grey (waiting); six topic chips under it.'),
+    ('A · Topics 1 to 3', 'T1, a1 to a4', 'a1', 'Topic 1: an orbit with a short green pass, survival first, then commands and images; two pipes, S slow and reliable, X fast. Topic 2: the dish cross-section, twice the diameter, four times the gain, half the beam. Topic 3: a sky dome with a pass, the keyhole near the zenith and a Doppler curve.'),
+    ('B · Topics 4 to 6', 'T2, b1 to b3', 'b1', 'Topic 4: the decibel columns from 0.1 W to the dish, and the margin bracket of about 10 dB. Topic 5: the polar view with converging tracks and Svalbard, then a network, a service station and a relay. Topic 6: the chain time line with about 25.5 h, the processing block of 1.5 h and the waiting block boxed.'),
+    ('C · Every link was a chapter', 'T3, c1 to c4', 'c1', 'The chain again with the course chapters under each link, lighting in turn: orbit and ground track (chapters 1 to 5), pointing and camera (6 and 8, radar 10), the space environment (7), link and compression (9 and 12, topics 2 to 4), passes over stations (3, topic 5), processing and location (6, 8, 11, 12). Then a card of simplifications (circular orbits, a spherical Earth, one budget without rain, typical times) and of what was left out (frequency licensing, ground cyber security, scheduling software).'),
+    ('D · Three things to take away; the product; the end of the course', 'T4, d1 to d3, e1 to e3, END', 'd1', 'Three takeaway cards. The product card: a river in northern Italy, two days ahead, civil protection and Copernicus emergency mapping, "8 to 12 sentences", and the four things to write for each link. Last, the first orbit of the course and the map on a rescue team\'s screen joined by the chain.'),
+]
+SCREEN_NOTE = 'Two versions: every word on screen comes from the video\'s dictionary (English strings in the code, Hebrew from DICT); symbols inside formulas (G, η, π, D, λ, L, d, e, θ, Eb/N0, G/T) and the names S, X, Ka, UHF, TT&C, CCSDS, TLE, EIRP, dBi, dBm, UTC, GPS, GNSS, L0, L1A, L1B, L1C, L2A, GCS, GRS, SOP, UCS, ESTRACK, DSN, EDRS, SatNOGS and UNOOSA stay in Latin letters in both, as in the chapter; outside a formula a unit is a word (\'dB\' / \'דציבל\', \'km\' / \'ק"מ\', \'Mbit/s\' / \'מגה-ביט בשנייה\'). Layouts that follow reading order are mirrored with X(): the title card, chips and readouts beside a picture, lists, tables, side-by-side panels, the takeaways and the next-topic card. Diagrams, maps and graphs are not mirrored: a map has north up and east to the right, the sky dome has north up with the zenith in the centre, time and distance grow to the right, power and decibels grow upward, and the mission chain runs from the request on the left to the product on the right in both versions. A number with a unit is written per language through one helper, and no lone degree sign, comparison sign or arrow character is set next to Hebrew text: the word is written (\'מעלות\') or the arrow is drawn.'
+FACTS = [
+    ('f1', 'The short answer: a chain of links, and most of its time is waiting (s2)', 'statement', 'Chapter 13 summary (content/summary.html), first paragraph', '', ''),
+    ('f2', 'Topic 1: passes of minutes, survival first (telemetry, then time-tagged commands and images); S slow and reliable for control, X fast for data (a1, a2)', 'statement', 'Chapter 13 summary; topic 1', '', ''),
+    ('f3', 'Topic 2: the dish concentrates, it does not amplify; twice the diameter, four times the gain, half the beam (a3)', '×4; ×½', 'Chapter 13 summary; topic 2', 'Fact log f25, f26', ''),
+    ('f4', 'Topic 3: the price of a narrow beam: tracking, the keyhole near the zenith, Doppler (a4)', 'statement', 'Chapter 13 summary; topic 3', '', ''),
+    ('f5', 'Topic 4: from a tenth of a watt, less than a millionth of a millionth reaches the dish, and about 10 dB of margin remains (b1)', '0.1 W; 10 dB', 'Chapter 13 summary; topic 4', 'Fact log f37', ''),
+    ('f6', 'Topic 5: a station near the pole sees a polar satellite on almost every orbit; shared networks, service stations and relays shorten the gaps (b2)', 'statement', 'Chapter 13 summary; topic 5', 'Fact log f10', ''),
+    ('f7', 'Topic 6: in the demo the image arrives after about 25.5 h, of which processing is 1.5 h; the slow link is waiting for a pass over the target and over a station (b3)', '25.5 h; 1.5 h', 'Chapter 13, topic 6 (simulation t6-chain)', '', 'The summary page states the slow link in words; the numbers come from topic 6.'),
+    ('f8', 'Every link was a chapter: orbit and ground track, pointing and camera, the space environment, link and compression, processing and location (c1 to c3)', 'statement', 'Chapter 13 summary, "זה גם סוף הקורס"; the table of links and chapters in topic 6', '', ''),
+    ('f9', 'Simplifications and what was left out (c4)', 'statement', 'Chapter 13 summary, fourth paragraph', '', ''),
+    ('f10', 'The product task: a river in northern Italy expected to flood in about two days; civil protection turns to Copernicus emergency mapping; a plan of eight to twelve sentences: each link, what sets its time, where it was learned, the longest link and how to shorten it (e1, e2)', 'statement', 'Chapter 13 summary, "התוצר שלך"', '', ''),
+]
+CHECKS = [
+    'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json, sims/*.js and the fact log plan/01-sources.md); the fact list above names the place of each.',
+    'Both languages pass build_timeline.py --estimate under 5:00 (English 3:46, Hebrew 3:12 by word count); every row has the same number of cue words in both languages, in the same order.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+]
+TAKES = '4 takes per language, the same grouping in both (planned; nothing is recorded yet).'
+COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'

@@ -47,6 +47,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COURSE = ROOT / "courses" / "apollo"   # the course being built (main() sets it from --course)
+WHOLE_TIME = False                     # course.json, campus.study_time "whole": the minutes of a topic count everything in it
 CID, PREFIX, SIMS = "apollo", "ap", "apollo-sims"   # its id, the prefix of its pack ids (ap01) and its simulations folder
 HUB = ROOT / "hub"
 ENGINE = ROOT / "engine"
@@ -338,6 +339,19 @@ def hblock(markup, fig=False):
     return b
 
 
+def study_minutes(blocks):
+    """Minutes of work in the blocks of a topic: the text (without the boxes that are optional), the simulations, the questions."""
+    n = m = 0
+    for b in blocks:
+        if b["t"] in ("check", "guess"):
+            m += 0.5
+        elif b.get("fig"):
+            m += 1.25
+        elif b["t"] == "html":
+            n += words(plain(re.sub(r'<details class="xdeep.*?</details>', " ", b["html"], flags=re.S)))
+    return n / 160 + m
+
+
 def aside(label, n, kind=""):
     body = inner_blocks(n)
     lab = f'<b class="xa-l">{esc(label)}</b> '
@@ -348,8 +362,8 @@ def aside(label, n, kind=""):
 class Deep:
     """Collects the blocks of one lesson's deep reading."""
 
-    def __init__(self, slug, secs, check_sec):
-        self.slug, self.secs, self.check_sec = slug, secs, check_sec
+    def __init__(self, slug, secs, check_sec, guesses=None):
+        self.slug, self.secs, self.check_sec, self.guesses = slug, secs, check_sec, guesses or {}
         self.blocks, self.sims, self.placed = [], [], set()
 
     def add(self, b):
@@ -375,8 +389,13 @@ class Deep:
                 cls = "xp x-lead" if c & {"topic-sub", "guiding-q"} else "xp x-next" if "next-up" in c else "xp"
                 self.add(hblock(f'<p class="{cls}">{ihtml(k.kids)}</p>'))
             elif t == "div" and "check" in c:
-                sec = self.check_sec.get(k.attrs.get("data-q"))
-                if sec and sec not in self.placed:
+                qid = k.attrs.get("data-q")
+                sec = self.check_sec.get(qid)
+                if "guess" in c and qid in self.guesses:      # a guess before a simulation: next to the check of its section, never instead of it
+                    self.add({"t": "guess", "q": self.guesses[qid]})
+                    if sec:
+                        self.placed.add(sec)
+                elif sec and sec not in self.placed:
                     self.placed.add(sec)
                     self.add({"t": "check", "sec": sec})
             elif t == "figure" and "sim" in c:
@@ -394,6 +413,10 @@ class Deep:
                     self.add(b)
                 else:
                     self.add(aside("שימו לב", k, "note"))
+            elif t == "div" and "worked" in c:      # a calculation solved step by step, then one the learner finishes
+                self.add(hblock(f'<div class="xworked">{inner_blocks(k)}</div>'))
+            elif t == "div" and "stop" in c:        # a good place to stop in a long topic
+                self.add(hblock(f'<div class="xstop">{inner_blocks(k)}</div>'))
             elif t == "div" and c & {"recap", "recall"}:
                 kind = "recap" if "recap" in c else "recall"
                 self.add(hblock(f'<div class="xbox x-{kind}">{inner_blocks(k)}</div>'))
@@ -798,7 +821,7 @@ def build_pack(entry, built):
         sections.append(s)
 
     # --- videos (the Hebrew version when there is one)
-    videos, video_of = [], {}
+    videos, video_of, video_min = [], {}, {}
     for t in topics:
         v = (data.get("videos") or {}).get(t["id"]) or {}
         ver = next((x for x in v.get("versions", []) if x.get("lang") == "he"), None) or v
@@ -810,6 +833,7 @@ def build_pack(entry, built):
             vid["poster"] = media_url(ch, ver["poster"], CID, slug)
         videos.append(vid)
         video_of[t["id"]] = vid["id"]
+        video_min[t["id"]] = (media_seconds(ch / src) or 0) / 60
     # the opening and the summary videos of the chapter (the first and last stage of a chapter in the new screens)
     stage_videos = {}
     for key, name in (("opening", "open"), ("summary", "sum")):
@@ -829,21 +853,25 @@ def build_pack(entry, built):
     # --- lessons
     opening = parse((ch / "content" / "opening.html").read_text(encoding="utf-8")) if (ch / "content" / "opening.html").is_file() else None
     summary = topic_root((ch / "content" / "summary.html").read_text(encoding="utf-8")) if (ch / "content" / "summary.html").is_file() else None
+    # the guesses of the text (<div class="check guess">): asked before a simulation, never graded or recorded
+    guesses = {k: {"id": f"{pid}-{k}", **item(q)} for k, q in Q.items() if q.get("type") == "predict" and item(q)}
     lessons, problems, all_sims = [], [], []
     for j, t in enumerate(topics):
         tid = t["id"]
         f = ch / "content" / f"topic-{j + 1:02d}.html"
-        deep = Deep(slug, set(secs_of[tid]), check_sec)
+        deep = Deep(slug, set(secs_of[tid]), check_sec, guesses)
         if j == 0 and opening is not None:
-            intro = [k for k in opening.els() if k.tag == "p"]
+            intro = [k for k in opening.els() if k.tag == "p" or (k.tag == "div" and "callout" in k.cls)]
             if intro:
                 deep.head("על מה הפרק")
                 deep.walk(intro)
                 deep.head(plain(t["title"]))
+        own = len(deep.blocks)
         if f.is_file():
             deep.walk(topic_root(f.read_text(encoding="utf-8")).kids)
         else:
             warn(f"{slug}: {f.name} is missing")
+        whole_min = study_minutes(deep.blocks[own:])
         if j == len(topics) - 1 and summary is not None:
             deep.head("סיכום הפרק")
             deep.walk(summary.kids)
@@ -910,6 +938,8 @@ def build_pack(entry, built):
             L["podcast"] = {**media["lessons"][j + 1], "n": L["n"]}
         read_w = sum(words(" ".join([s["sum"]["lead"]] + s["sum"]["paras"])) for s in sections if s["id"] in L["sections"])
         L["minutes"] = max(3, round(read_w / 160)) + (max(5, round(len(ids) * 1.1)) if ids else 0) + (10 if form_a else 0)
+        if WHOLE_TIME:      # the time the topic really takes: also its reading in full, its simulations and its video
+            L["minutes"] = round(whole_min + 0.75 * len(form_a or []) + video_min.get(tid, 0))
         lessons.append(L)
 
     # --- review cards: one per atom; the later review stages are its variants
@@ -1119,9 +1149,10 @@ def main():
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
     out = Path(args.out).resolve()
-    global COURSE, CID, PREFIX, SIMS
+    global COURSE, CID, PREFIX, SIMS, WHOLE_TIME
     COURSE = Path(args.courses).resolve() / args.course
     course = json.loads((COURSE / "course.json").read_text(encoding="utf-8"))
+    WHOLE_TIME = (course.get("campus") or {}).get("study_time") == "whole"
     CID = course.get("id") or args.course
     CAMPUS.clear()
     CAMPUS.update(course.get("campus") or {})

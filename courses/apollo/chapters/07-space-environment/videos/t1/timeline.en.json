@@ -1,0 +1,486 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.656,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.888,
+   "cap": "סיכום הנושא הראשון: היכן מתחיל החלל, ומה נשאר שם מהאוויר?",
+   "say": "Topic one in short: where does space begin, and what is left of the air up there?",
+   "voice": [
+    0.15,
+    7.338
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 8.888,
+   "d": 7.174,
+   "cap": "רוב האנשים יענו שהחלל מתחיל במקום שבו נגמר האוויר. אבל האוויר לא נגמר בשום מקום.",
+   "say": "Most people would say space begins where the air ends. But the air doesn't end anywhere.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    3.876,
+    4.29
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 16.062,
+   "d": 8.83,
+   "cap": "האוויר שלמעלה לוחץ על האוויר שלמטה. לכן הוא דחוס ליד הקרקע, ומתדלדל ככל שעולים.",
+   "say": "The air above presses on the air below. So it is dense near the ground, and thins as you climb.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    6.774
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 24.892,
+   "d": 10.072,
+   "cap": "בגובה 11 ק״מ, שבו טסים מטוסי נוסעים, הוא דליל פי 3.5. בגובה 100 ק״מ, פי 2.4 מיליון.",
+   "say": "At eleven kilometers, where airliners fly, it is three and a half times thinner. At a hundred kilometers, two point four million times.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.564,
+    6.774
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 34.964,
+   "d": 5.104,
+   "cap": "במאה הקילומטרים הראשונים הצפיפות יורדת בממוצע פי שניים בכל 5 ק״מ.",
+   "say": "Over the first hundred kilometers, density halves about every five kilometers.",
+   "voice": [
+    0.15,
+    4.554
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 40.068,
+   "d": 8.83,
+   "cap": "זו הנוסחה הברומטרית: הצפיפות בגובה פני הים, כפול e בחזקת מינוס הגובה חלקי גובה הסקאלה, כ-7 ק״מ.",
+   "say": "The barometric formula: density at sea level, times e to the minus altitude over the scale height, about seven kilometers.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    5.118,
+    7.602
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 48.898,
+   "d": 12.542,
+   "cap": "והעקומה לא מגיעה לאפס. בגובה 400 ק״מ האוויר דליל יותר מפי 300 מיליארד, ועדיין יש בכל סנטימטר מעוקב כ-150 מיליון חלקיקים.",
+   "say": "And it never reaches zero. At four hundred kilometers the air is three hundred billion times thinner, yet each cubic centimeter still holds a hundred fifty million particles.",
+   "voice": [
+    0.15,
+    11.992
+   ],
+   "cues": [
+    2.634,
+    8.016
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 61.44,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 62.04,
+   "d": 8.83,
+   "cap": "אם לאוויר אין קצה, איפה מעבירים את הקו? המהנדס תיאודור פון קרמן הציע רעיון.",
+   "say": "If the air has no edge, where do you draw the line? The engineer Theodore von Kármán had an idea.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    4.704,
+    6.774
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 70.87,
+   "d": 8.002,
+   "cap": "מטוס נשען על האוויר. כשהאוויר דליל יותר, הוא חייב לטוס מהר יותר כדי לקבל אותו עילוי.",
+   "say": "An airplane leans on the air. In thinner air it must fly faster to get the same lift.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    5.118
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 78.872,
+   "d": 8.002,
+   "cap": "התנאי: עילוי ששווה למשקל. מכאן המהירות שהכנף צריכה, והיא גדלה ככל שהצפיפות יורדת.",
+   "say": "The condition: lift equals weight. That gives the speed the wing needs, and it grows as density drops.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    3.462,
+    5.946
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 86.874,
+   "d": 10.072,
+   "cap": "בגובה מסוים היא משתווה למהירות המסלולית, כ-7.8 ק״מ בשנייה. מעליו הכנף לא מוסיפה דבר: שם נגמרת התעופה.",
+   "say": "At some altitude it equals orbital speed, about seven point eight kilometers a second. Above that the wing adds nothing: flight ends there.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 96.946,
+   "d": 10.9,
+   "cap": "הגובה תלוי במטוס: 63 ק״מ למטוס כבד, 85 לדאון קל. לכן המספר הוא עניין של הסכמה.",
+   "say": "The altitude depends on the aircraft: sixty-three kilometers for a heavy airplane, eighty-five for a light glider. So the number is a matter of agreement.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    2.634,
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 107.846,
+   "d": 10.9,
+   "cap": "100 ק״מ לפי FAI, הפדרציה האווירונאוטית הבין-לאומית: זה קו קרמן המקובל. 80 ק״מ בארצות הברית. והחוק הבין-לאומי אינו קובע גבול.",
+   "say": "A hundred kilometers, by the International Aeronautical Federation, the FAI: the accepted Kármán line. Eighty in the United States. And international law sets no boundary.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.564,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 118.746,
+   "d": 10.472,
+   "cap": "וזה אינו הגובה שבו אפשר להקיף את כדור הארץ: לוויין בגובה 100 ק״מ היה נבלם ונופל כמעט מיד.",
+   "say": "And it is not the altitude where you can orbit: a satellite at a hundred kilometers would brake and fall almost at once.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    3.876,
+    7.188
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 129.218,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 129.818,
+   "d": 7.588,
+   "cap": "לגז הדליל שנשאר בגובה הלוויינים קוראים האטמוספרה השיורית, ולשכבה שלו תרמוספרה.",
+   "say": "The thin gas left at satellite altitudes is the residual atmosphere, and its layer is the thermosphere.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 137.406,
+   "d": 12.556,
+   "cap": "לוויין חוצה אותו ב-7.7 ק״מ בשנייה, וכל מטר רבוע בחזית שלו פוגע בשנה בכמעט קילוגרם של גז. זה מקור הגרר.",
+   "say": "A satellite crosses it at seven point seven kilometers a second. Each square meter of its front meets almost a kilogram of gas a year: the source of drag.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    0.978,
+    8.43,
+    11.742
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 149.962,
+   "d": 8.416,
+   "cap": "וכמות הגז אינה קבועה: קרינה אולטרה-סגולה וקרני X מהשמש מחממות את התרמוספרה, והיא מתנפחת כלפי מעלה.",
+   "say": "And the amount isn't constant: ultraviolet light and X-rays from the Sun heat the thermosphere, and it swells upward.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.806,
+    5.118,
+    7.188
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 158.378,
+   "d": 11.314,
+   "cap": "בגובה 400 ק״מ הצפיפות בשמש ממוצעת גדולה כמעט פי 7 מאשר בשמש שקטה. בשמש סוערת מאוד, פי 89.",
+   "say": "At four hundred kilometers, the density under an average Sun is almost seven times that of a quiet Sun. Under a very stormy Sun, eighty-nine times.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 169.692,
+   "d": 11.728,
+   "cap": "כך אבדו 38 מתוך 49 לוויינים בפברואר 2022: סערה מהשמש ניפחה את האטמוספרה בגובה של כ-210 ק״מ.",
+   "say": "That is how thirty-eight of forty-nine satellites were lost in February twenty twenty-two: a storm from the Sun swelled the atmosphere at about two hundred ten kilometers.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    1.392,
+    5.946
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 181.42,
+   "d": 14.612,
+   "cap": "הגז שם חם מאות מעלות, ובשמש סוערת יותר מאלף, ובכל זאת לוויין לא נשרף בו. טמפרטורה אינה חום: כמעט אין שם חלקיקים שימסרו אותו.",
+   "say": "The gas there is hundreds of degrees, over a thousand under a stormy Sun, yet a satellite doesn't burn. Temperature is not heat: there are almost no particles to hand the heat over.",
+   "voice": [
+    0.15,
+    14.062
+   ],
+   "cues": [
+    3.876,
+    8.844
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 196.032,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 196.632,
+   "d": 7.174,
+   "cap": "ממה עשוי הגז? הקרינה האולטרה-סגולה מפרקת מולקולות חמצן לאטומים בודדים: חמצן אטומרי.",
+   "say": "What is the gas made of? Ultraviolet light splits oxygen molecules into single atoms: atomic oxygen.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    3.462,
+    5.946
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 203.806,
+   "d": 6.76,
+   "cap": "בין 180 ל-650 ק״מ בערך הוא המרכיב העיקרי של האטמוספרה השיורית.",
+   "say": "Between about a hundred eighty and six hundred fifty kilometers, it is the main component.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    5.532
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 210.566,
+   "d": 10.486,
+   "cap": "הלוויין פוגש את האטומים מלפנים, בצד שפונה לכיוון התנועה: החזית. כל אטום מתרכב עם החומר, ושוחק אותו.",
+   "say": "The satellite meets the atoms head-on, on the side facing its motion: the ram side. Each atom combines with the material, and erodes it.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    9.258
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 221.052,
+   "d": 9.658,
+   "cap": "בגובה 400 ק״מ נשחקים מקפטון חשוף כ-97 מיקרון בשנה. יריעה של 25 מיקרון הייתה נעלמת בתוך שלושה חודשים.",
+   "say": "At four hundred kilometers, bare Kapton loses about ninety-seven microns a year. A twenty-five micron sheet would be gone in three months.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.462,
+    8.43
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 230.71,
+   "d": 10.158,
+   "cap": "לכן בוחרים לחזית חומרים שאינם מתחמצנים, ומצפים חומרים רגישים בשכבה דקה של תחמוצת צורן: בעצם, זכוכית.",
+   "say": "So the ram side gets materials that don't oxidize, and sensitive ones get a thin coat of silicon oxide: in fact, glass.",
+   "voice": [
+    0.15,
+    9.608
+   ],
+   "cues": [
+    3.462,
+    8.844
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 240.868,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 241.468,
+   "d": 13.384,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: לאטמוספרה אין קצה, וקו קרמן הוא הסכמה: 100 ק״מ ברוב העולם, 80 בארצות הברית.",
+   "say": "Three things to take away. One: the atmosphere has no edge, and the Kármán line is an agreement: a hundred kilometers in most of the world, eighty in the United States.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    2.22,
+    8.016
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 254.852,
+   "d": 10.072,
+   "cap": "שניים: בגובה הלוויינים נשאר גז דליל, וכשהשמש פעילה הצפיפות שלו גדלה פי כמה ועד פי עשרות.",
+   "say": "Two: a thin gas remains at satellite altitudes, and when the Sun is active its density grows several-fold, up to tens of times.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.15,
+    5.532
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 264.924,
+   "d": 7.674,
+   "cap": "שלושה: חמצן אטומרי שוחק את חזית הלוויין, ולכן מתחשבים בו כבר בתכנון.",
+   "say": "Three: atomic oxygen erodes the satellite's ram side, so it is designed for from the start.",
+   "voice": [
+    0.15,
+    7.124
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 272.598,
+   "d": 11.258,
+   "cap": "גז דליל כל כך כמעט אינו מוסר חום. אז מה קובע את הטמפרטורה של לוויין? זה הנושא הבא: ריק וטמפרטורות.",
+   "say": "A gas this thin hardly passes any heat. So what sets a satellite's temperature? That is the next topic: vacuum and temperatures.",
+   "voice": [
+    0.15,
+    10.708
+   ],
+   "cues": [
+    3.048,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "END",
+   "t": 283.856,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

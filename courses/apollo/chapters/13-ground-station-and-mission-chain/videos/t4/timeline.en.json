@@ -1,0 +1,468 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 285.462,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 9.13,
+   "cap": "סיכום הנושא הרביעי: כמה חלש מגיע האות, וכמה ביטים אפשר להוציא ממנו?",
+   "say": "Topic four in brief: how weak does the signal arrive, and how many bits can we get out of it?",
+   "voice": [
+    0.15,
+    8.58
+   ],
+   "cues": []
+  },
+  {
+   "id": "s2",
+   "t": 10.13,
+   "d": 10.9,
+   "cap": "לוויין קטן משדר עשירית וואט, ולצלחת מגיע פחות ממיליונית של מיליונית מזה. האם זה מספיק? זה תקציב הקישור.",
+   "say": "A small satellite sends a tenth of a watt; less than a millionth of a millionth reaches the dish. Enough? That is the link budget.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    2.22,
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 21.03,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "a1",
+   "t": 21.63,
+   "d": 10.9,
+   "cap": "האנרגיה מתפרשת על כדור, ששטחו גדל עם ריבוע המרחק. במרחק כפול: רבע לכל מטר רבוע, 6 דציבל פחות.",
+   "say": "Energy spreads over a sphere, whose area grows with the square of the distance. Twice as far: a quarter per square meter, six decibels less.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.806,
+    5.946,
+    7.602,
+    9.258
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 32.53,
+   "d": 11.614,
+   "cap": "האינטואיציה אומרת פי שניים רחוק, פי שניים חלש. הגאומטריה אומרת רבע: משבצת אחת ב-500 ק״מ, ארבע ב-1,000, שש עשרה ב-2,000.",
+   "say": "Intuition says twice as far, half as strong. Geometry says a quarter: one square at five hundred kilometers, four at a thousand, sixteen at two thousand.",
+   "voice": [
+    0.15,
+    11.064
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    6.36,
+    9.258
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 44.144,
+   "d": 10.486,
+   "cap": "במספר אחד, הפסד המרחב החופשי: L שווה 4πd חלקי λ, בריבוע. d הוא המרחק, λ אורך הגל.",
+   "say": "In one number, the free-space path loss: L equals four pi d over lambda, squared, where d is the distance and lambda the wavelength.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    8.016
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 54.63,
+   "d": 10.486,
+   "cap": "בתחום S, במרחק 1,407 ק״מ, זה 162.5 דציבל: חלק אחד מכ-18 מיליון מיליארד.",
+   "say": "In S band, at fourteen hundred and seven kilometers, that is a hundred sixty-two point five decibels: one part in about eighteen million billion.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.806,
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 65.116,
+   "d": 10.886,
+   "cap": "ואורך הגל? תדר גבוה לא הולך לאיבוד בחלל. הוא נכנס כי השטח האפקטיבי של אנטנה איזוטרופית, λ² חלקי 4π, קטן.",
+   "say": "And the wavelength? High frequencies don't get lost in space. It enters because an isotropic antenna's catching area, lambda squared over four pi, shrinks.",
+   "voice": [
+    0.15,
+    10.336
+   ],
+   "cues": [
+    3.048,
+    7.188
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 76.002,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 76.602,
+   "d": 10.9,
+   "cap": "מה מפצה? הדוגמה הפתורה של UNOOSA: לוויין בגובה 500 ק״מ משדר בתחום S לצלחת של 2.4 מטר.",
+   "say": "What makes up for it? The chapter's worked example, from UNOOSA: a satellite at five hundred kilometers sends in S band to a two-point-four-meter dish.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    4.29,
+    5.946,
+    9.672
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 87.502,
+   "d": 10.486,
+   "cap": "עשירית וואט היא 20 dBm. פחות 1 לכבל, ועוד 4 לאנטנת הלוויין: EIRP של 23 dBm.",
+   "say": "A tenth of a watt is twenty dBm. Minus one for the cable, plus four for the satellite's antenna: an EIRP of twenty-three dBm.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.634,
+    5.118,
+    8.43
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 97.988,
+   "d": 11.314,
+   "cap": "הצלחת מוסיפה 32 dBi. כל הרעש מסוכם בטמפרטורת מערכת אחת, 135 קלווין, כשהקרקע החמה נכנסת דרך אונות הצד.",
+   "say": "The dish adds thirty-two dBi. All the noise adds up to one system temperature, a hundred thirty-five kelvin, with warm ground leaking in through side lobes.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.392,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 109.302,
+   "d": 10.486,
+   "cap": "השבח חלקי הטמפרטורה, G/T: 32 פחות 21.3, כלומר 10.7 דציבל לקלווין. זה מדד האיכות של תחנה קולטת.",
+   "say": "Gain over temperature, G over T: thirty-two minus twenty-one point three, ten point seven decibels per kelvin. That is a receiving station's quality mark.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.392,
+    3.048,
+    9.258
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 119.788,
+   "d": 11.3,
+   "cap": "בתחום X ההפסד גדל ב-11 דציבל, אבל אותה צלחת מקבלת בדיוק 11 יותר: התדר מתקזז. המחיר האמיתי שלו הוא גשם.",
+   "say": "In X band the loss grows by eleven decibels, but the same dish gains exactly eleven more: frequency cancels out. Its real price is rain.",
+   "voice": [
+    0.15,
+    10.75
+   ],
+   "cues": [
+    3.048,
+    4.704,
+    7.602,
+    10.086
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 131.088,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 131.688,
+   "d": 15.04,
+   "cap": "כמה צריך? תלוי בקצב: Eb/N0, אנרגיה לביט מול הרעש, קובע כמה ביטים יתהפכו. ב-BPSK צריך 9.6 דציבל לשגיאה אחת מכל 100,000.",
+   "say": "How much is needed depends on the rate: Eb over N zero, energy per bit over noise, sets how many bits flip. BPSK needs nine point six decibels for one error in a hundred thousand.",
+   "voice": [
+    0.15,
+    14.49
+   ],
+   "cues": [
+    3.048,
+    3.462,
+    8.844,
+    10.086
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 146.728,
+   "d": 9.244,
+   "cap": "מחברים: 23, פחות 162.5, ועוד 32. מגיעים לכ-107.4 dBm מתחת למיליוואט.",
+   "say": "Add it up: twenty-three, minus a hundred sixty-two point five, plus thirty-two. About a hundred seven dBm below a milliwatt arrives.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 155.972,
+   "d": 7.588,
+   "cap": "ההפרש בין מה שמגיע לבין מה שנדרש הוא מרווח הקישור. כאן, כ-10 דציבל.",
+   "say": "The gap between what arrives and what is needed is the link margin. Here, about ten decibels.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    0.564,
+    5.118,
+    6.36
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 163.56,
+   "d": 9.658,
+   "cap": "קצב פי 10, והמרווח כמעט נעלם. בהגבהה של 5 מעלות הולכים עוד כ-3.4 דציבל.",
+   "say": "Ten times the rate, and the margin is nearly gone. At five degrees elevation, about three point four decibels more are lost.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.15,
+    4.704,
+    6.36
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 173.218,
+   "d": 12.128,
+   "cap": "למה צריך מרווח? הצבעה, קיטוב, גשם והזדקנות לוקחים עוד. ומרווח שלילי הוא לא שקט: הוא יותר שגיאות ממה שהמשימה מקבלת.",
+   "say": "Why keep a margin? Pointing, polarization, rain and aging take more. And a negative margin is not silence: it is more bit errors than the mission accepts.",
+   "voice": [
+    0.15,
+    11.578
+   ],
+   "cues": [
+    1.392,
+    2.634,
+    5.532
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 185.346,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 185.946,
+   "d": 10.9,
+   "cap": "קצב כפול עולה 3 דציבל, וקצב פי 10 עולה 10. ביטים נוספים משלמים במקום אחר: צלחת גדולה, משדר חזק, קוד יעיל.",
+   "say": "Double the rate costs three decibels, ten times costs ten. More bits are paid for elsewhere: a bigger dish, a stronger transmitter, a better code.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.15,
+    2.634,
+    7.602
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 196.846,
+   "d": 8.83,
+   "cap": "וצריך רוחב סרט: פחות מ-100 מגה-הרץ בתחום S, ו-375 בתחום X. לכן התמונות יורדות ב-X.",
+   "say": "Bandwidth too: under a hundred megahertz in S band, three hundred seventy-five in X. So the images go in X.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.15,
+    1.806,
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 205.676,
+   "d": 10.9,
+   "cap": "החצי השני הוא זמן. נפח שווה קצב כפול זמן קשר: 560 מגה-ביט בשנייה במשך 10 דקות הם 336 ג׳יגה-ביט.",
+   "say": "The other half is time. Volume equals rate times contact time: five hundred sixty megabits per second for ten minutes is three hundred thirty-six gigabits.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.806,
+    2.22,
+    8.844
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 216.576,
+   "d": 12.556,
+   "cap": "מאטרה, בקו רוחב 41, רואה את סנטינל 2 כ-50 דקות ביממה: כ-1.6 טרה-ביט, רבע ממה שהוא מצלם. סבאלברד, ב-78, כ-150 דקות.",
+   "say": "Matera, at forty-one degrees, sees Sentinel-2 about fifty minutes a day: one point six terabits, a quarter of what it images. Svalbard, at seventy-eight, about a hundred fifty minutes.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    0.15,
+    3.048,
+    4.704,
+    6.774,
+    8.844
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 229.132,
+   "d": 9.23,
+   "cap": "הגבהה מינימלית גבוהה יותר מקצצת זמן בשני קצות החליפה: בהגבהה נמוכה הקישור חלש יותר, אבל ארוך יותר.",
+   "say": "A higher minimum elevation cuts time at both ends of the pass: low elevation gives a weaker link, but longer.",
+   "voice": [
+    0.15,
+    8.68
+   ],
+   "cues": [
+    1.806,
+    6.774
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 238.362,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 238.962,
+   "d": 12.97,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: במרחק כפול מגיע רבע, 6 דציבל פחות. בין לוויין נמוך לתחנה ההפסד הוא 160 דציבל ויותר.",
+   "say": "Three things to take away. One: twice the distance, a quarter of the power, six decibels less. From a low satellite to a station, a hundred sixty decibels and more.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    2.22,
+    4.29,
+    10.5
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 251.932,
+   "d": 11.314,
+   "cap": "שניים: התקציב מחבר הכול בדציבלים, והמרווח הוא מה שנשאר מעל ה-Eb/N0 הנדרש, עם רזרבה.",
+   "say": "Two: the budget adds everything in decibels, and the margin is what is left above the needed Eb over N zero, with some kept in reserve.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.15,
+    3.876,
+    10.5
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 263.246,
+   "d": 10.986,
+   "cap": "שלושה: קצב כפול עולה 3 דציבל, ונפח הוא קצב כפול זמן קשר. לכן מיקום התחנה חשוב כמו הצלחת.",
+   "say": "Three: double the rate costs three decibels, and volume is rate times contact time. Where the station stands matters as much as the dish.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    6.774
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 274.232,
+   "d": 10.43,
+   "cap": "תחנה אחת בקו רוחב בינוני מורידה רבע ממה שהלוויין מצלם. בנושא הבא: רשתות של תחנות, ואיפה להציב אותן.",
+   "say": "One mid-latitude station brings down a quarter of a day's images. Next topic: station networks, and where to put them.",
+   "voice": [
+    0.15,
+    9.88
+   ],
+   "cues": [
+    2.634,
+    5.946
+   ]
+  },
+  {
+   "id": "END",
+   "t": 284.662,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

@@ -1,0 +1,460 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 288.524,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.646,
+   "cap": "סיכום הנושא הרביעי: מי שולח את החלקיקים, ומה עומד בדרכם?",
+   "say": "Topic four in short: who sends the particles, and what stands in their way?",
+   "voice": [
+    0.15,
+    6.096
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.646,
+   "d": 8.002,
+   "cap": "השמש היא כדור של פלזמה: גז חם של חלקיקים טעונים. היא שולחת לחלל שלושה דברים.",
+   "say": "The Sun is a ball of plasma: a hot gas of charged particles. It sends out three things.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.634,
+    6.774
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.648,
+   "d": 10.072,
+   "cap": "אור, שמגיע בתוך 8.3 דקות. ורוח השמש: זרם קבוע של חלקיקים, בכ-400 ק״מ בשנייה.",
+   "say": "Light, arriving in eight point three minutes. And the solar wind: a steady stream of particles at about four hundred kilometers per second.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.15,
+    4.29,
+    7.602
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 25.72,
+   "d": 7.588,
+   "cap": "והתפרצויות: התלקחות שמבזיקה בקרני X, חלקיקים אנרגטיים, וענן ענק של פלזמה: פליטת מסה כלילית.",
+   "say": "And eruptions: a flare of X-rays, energetic particles, and a huge plasma cloud, a coronal mass ejection.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    2.634,
+    5.118
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 33.308,
+   "d": 11.728,
+   "cap": "לכן התפרצות אחת מגיעה בשלושה גלים: קרני ה-X אחרי 8.3 דקות, החלקיקים בתוך שעה, והענן אחרי חצי יום עד ארבעה ימים.",
+   "say": "So one eruption arrives in three waves: X-rays after eight point three minutes, particles within an hour, and the cloud after half a day to four days.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    3.048,
+    5.532,
+    8.016
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 45.036,
+   "d": 11.314,
+   "cap": "דוגמה: ענן של 2,000 ק״מ בשנייה עובר את 150 מיליון הקילומטרים בתוך 21 שעות. ענן של 450: כארבעה ימים.",
+   "say": "For example: a cloud at two thousand kilometers per second crosses the hundred fifty million kilometers in twenty-one hours. At four hundred fifty, about four days.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    7.188,
+    8.43
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 56.35,
+   "d": 9.644,
+   "cap": "ההבדל בזמנים הוא ההבדל באזהרה: מפני קרני ה-X אין אזהרה, ומפני הענן יש חצי יום ויותר.",
+   "say": "The gap in time is the gap in warning: none against the X-rays, half a day or more against the cloud.",
+   "voice": [
+    0.15,
+    9.094
+   ],
+   "cues": [
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 65.994,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 66.594,
+   "d": 10.486,
+   "cap": "את פעילות השמש מודדים בכתמי שמש: אזורים של שדה מגנטי חזק, שנראים כהים. המספר שלהם עולה ויורד במחזור של כ-11 שנים.",
+   "say": "Solar activity is counted in sunspots: dark regions of strong magnetic field. Their number rises and falls in a cycle of about eleven years.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    9.258
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 77.08,
+   "d": 9.244,
+   "cap": "מחזור 25 הגיע לשיא של 161 באוקטובר 2024. בנובמבר 2026 נספרו רק 67 כתמים: המחזור בירידה.",
+   "say": "Cycle twenty-five peaked at a hundred sixty-one in October twenty twenty-four. By November twenty twenty-six the count had fallen to sixty-seven.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    8.43
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 86.324,
+   "d": 9.244,
+   "cap": "בין מינימום לשיא האור הנראה כמעט אינו משתנה. אבל האולטרה-סגול משתנה פי כמה, וקרני ה-X פי מאות. זה מזג האוויר בחלל.",
+   "say": "From minimum to peak, visible light hardly changes, but ultraviolet changes severalfold and X-rays hundreds of times. This is space weather.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.806,
+    3.876,
+    8.43
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 95.568,
+   "d": 10.472,
+   "cap": "טעות נפוצה: סערות קורות רק בשנת השיא. לא נכון. הסערות הגדולות של 2003 הגיעו שנתיים אחרי השיא.",
+   "say": "A common mistake: storms come only at the peak. Not so: the great storms of two thousand three came two years after it.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.978,
+    6.36
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 106.04,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 106.64,
+   "d": 12.142,
+   "cap": "חלקיקים טעונים מרגישים שדה מגנטי. על מטען שעומד השדה אינו פועל. על מטען שנע פועל כוח, שניצב גם למהירות וגם לשדה.",
+   "say": "Charged particles feel a magnetic field. A charge at rest feels nothing. A moving charge feels a force, at right angles to both its velocity and the field.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    3.876,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 118.782,
+   "d": 8.83,
+   "cap": "את הכיוון נותן כלל יד ימין, למטען חיובי. על מטען שלילי, כמו אלקטרון, הכוח הפוך.",
+   "say": "The right-hand rule gives its direction for a positive charge. For a negative one, like an electron, it is reversed.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.564,
+    5.118
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 127.612,
+   "d": 10.072,
+   "cap": "כוח כזה אינו מאיץ את המטען ואינו בולם אותו. הוא רק מסובב אותו. התוצאה: מעגל, במהירות קבועה.",
+   "say": "Such a force neither speeds the charge up nor slows it down. It only turns it. The result: a circle, at constant speed.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 137.684,
+   "d": 10.072,
+   "cap": "רדיוס המעגל: המסה כפול המהירות שניצבת לשדה, חלקי המטען כפול עוצמת השדה. שדה חזק פי שניים, מעגל קטן פי שניים.",
+   "say": "The radius of the circle: mass times the speed across the field, over charge times field strength. Twice the field, half the circle.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 147.756,
+   "d": 13.384,
+   "cap": "דוגמה: פרוטון של רוח השמש, ב-400 ק״מ בשנייה ובשדה של 50 ננו-טסלה, מסתובב במעגל שרדיוסו 84 ק״מ, פעם ב-1.3 שניות.",
+   "say": "For example: a solar-wind proton, at four hundred kilometers per second in a field of fifty nanotesla, turns in a circle of radius eighty-four kilometers, once every one point three seconds.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    1.806,
+    9.672,
+    10.5
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 161.14,
+   "d": 12.128,
+   "cap": "ואם המטען נע באלכסון, המעגל נפתח לסליל סביב קו השדה. כלומר, חלקיק טעון אינו חוצה קווי שדה בקלות: הוא נע לאורכם.",
+   "say": "At a slant, the circle opens into a helix around the field line. So a charged particle does not cross field lines easily: it moves along them.",
+   "voice": [
+    0.15,
+    11.578
+   ],
+   "cues": [
+    3.462,
+    10.5
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 173.268,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 173.868,
+   "d": 12.556,
+   "cap": "לכדור הארץ יש שדה משלו. הוא נוצר בגלעין החיצוני, כ-2,900 ק״מ מתחת לרגליים: ברזל נוזלי שזורם ויוצר זרמים. זה הדינמו.",
+   "say": "The Earth has its own field, made in the outer core, about two thousand nine hundred kilometers down: liquid iron that flows and drives currents. This is the dynamo.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    4.29,
+    11.742
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 186.424,
+   "d": 9.244,
+   "cap": "מרחוק הוא דומה לשדה של מגנט מוט, דיפול, שנוטה כ-9 מעלות מציר הסיבוב.",
+   "say": "From afar it looks like the field of a bar magnet, a dipole, tilted about nine degrees from the spin axis.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    5.118,
+    6.36
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 195.668,
+   "d": 13.798,
+   "cap": "שדה של דיפול נחלש כמו החזקה השלישית של המרחק מהמרכז. המסלול הגאוסטציונרי רחוק פי 6.6, ולכן השדה שם חלש פי 290 בערך.",
+   "say": "A dipole field weakens as the cube of the distance from the center. Geostationary orbit is six point six times farther, so the field there is about two hundred ninety times weaker.",
+   "voice": [
+    0.15,
+    13.248
+   ],
+   "cues": [
+    2.634,
+    6.774,
+    11.328
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 209.466,
+   "d": 10.9,
+   "cap": "השדה הזה מסיט את רוח השמש, ויוצר סביב כדור הארץ בועה: המגנטוספרה. בצד השמש הגבול שלה כ-10 רדיוסים של כדור הארץ מהמרכז.",
+   "say": "This field deflects the solar wind, making a bubble around the Earth: the magnetosphere. Its sunward edge is about ten Earth radii from the center.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    8.016
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 220.366,
+   "d": 12.142,
+   "cap": "ענן פלזמה מהיר וצפוף דוחף את הגבול עד 5.7 רדיוסים. המסלול הגאוסטציונרי, ב-6.6, נשאר בחוץ. כך מתחילה סערה גאומגנטית.",
+   "say": "A fast, dense plasma cloud pushes that edge in to five point seven radii. Geostationary orbit, at six point six, is left outside. So begins a geomagnetic storm.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    4.29,
+    9.258,
+    11.328
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 232.508,
+   "d": 14.298,
+   "cap": "המגנטוספרה היא מגן, אבל לא קיר. אור וקרני X עוברים, כי אין להם מטען. וליד הקטבים חלקיקים מחליקים פנימה לאורך קווי השדה, והשמיים זוהרים: הזוהר הצפוני.",
+   "say": "The magnetosphere is a shield, not a wall. Light and X-rays pass: they carry no charge. Near the poles, particles slide in along the field lines and the sky glows: the aurora.",
+   "voice": [
+    0.15,
+    13.748
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    7.602,
+    12.984
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 246.806,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 247.406,
+   "d": 10.072,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: התפרצות מגיעה בשלושה גלים, בהפרש של דקות עד ימים. רק מפני ענן הפלזמה יש אזהרה של ממש.",
+   "say": "Three things to take away. One: an eruption arrives in three waves, minutes to days apart. Only the plasma cloud gives real warning.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    6.774
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 257.478,
+   "d": 9.658,
+   "cap": "שניים: פעילות השמש עולה ויורדת במחזור של כ-11 שנים, אבל סערות חזקות קורות גם בירידה.",
+   "say": "Two: solar activity rises and falls in a cycle of about eleven years, but strong storms also come on the way down.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.15,
+    6.36
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 267.136,
+   "d": 11.814,
+   "cap": "שלושה: מטען בשדה מגנטי נע בסליל סביב קו השדה. השדה של כדור הארץ, דיפול נטוי, יוצר את המגנטוספרה, שמסיטה את רוח השמש.",
+   "say": "Three: a charge in a magnetic field spirals around the field line. The Earth's field, a tilted dipole, makes the magnetosphere, which deflects the solar wind.",
+   "voice": [
+    0.15,
+    11.264
+   ],
+   "cues": [
+    0.15,
+    8.43
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 278.95,
+   "d": 8.774,
+   "cap": "אבל חלק מהחלקיקים אינו מוסט החוצה. הוא נלכד בפנים. בנושא הבא: קרינה בחלל.",
+   "say": "But some particles are not turned away. They are trapped inside. Next topic: radiation in space.",
+   "voice": [
+    0.15,
+    8.224
+   ],
+   "cues": [
+    3.876,
+    4.704
+   ]
+  },
+  {
+   "id": "END",
+   "t": 287.724,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

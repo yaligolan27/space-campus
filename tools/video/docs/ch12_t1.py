@@ -1,0 +1,47 @@
+TITLE = 'סיכום נושא 1: תמונה היא טבלה של מספרים (Chapter 12, topic 1 summary video)'
+DATE = '2026-12-22'
+META_ID = 't1'
+POSTER = 'the four-band stack of the landscape beside two screens, true colour and false colour with the green fields turned bright red, and the three lamps R, G and B between them'
+POSTER_ROW = ('d4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
+STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+DOES = [
+    "It sums up topic 1 in the topic's order: pixels and the image as a matrix (120 rows by 160 columns, 19,200 numbers; the course book's three goals); bit depth (L = 2^n, banding, bits are not detail, 12 and 14 bits on observation satellites); colour as three numbers of light; bands and multispectral images (true and false colour); and how many bits an image takes (S = rows × columns × bands × bits).",
+    'Every formula is said symbol by symbol (L = 2^n, S = M × N × c × n), with worked numbers: a 12-megapixel phone photo is 288 million bits, 36 MB; Sentinel-2 makes about 1.3 billion bits a second against a 560 million bit downlink.',
+    'It corrects the misconceptions the topic targets: more bits do not mean more detail; red and green light make yellow, not brown; false colour fakes nothing. Where the chapter notes a difference from the course book ((0,0,0) is black, not white), the video says it the chapter\'s way.',
+    'It ends with the three takeaways and the bridge to topic 2 (count the numbers: why an image looks grey and flat). Difference from the outline: the outline speaks of "stripes in the sky"; the chapter\'s simulation t1-bits shows banding on the fields and on a 0 to 255 ramp, so the video draws those.',
+]
+SCENES = [
+    ('Title', 'S0, s1', 's1', 'Kicker "Chapter 12 · Topic 1 · Summary", the title "An image is a table of numbers" and the question "How does a picture become a table of numbers?"'),
+    ('A · Pixels and the matrix', 'T1, a1 to a4', 'a1', "A magnifier over the landscape: squares appear, one is outlined as a pixel. Numbers fill the squares (0 black, 255 white; water about 50, road about 100). The image shrinks into a 120 × 160 grid with the count 19,200. Three chips: enhance, draw conclusions, compress."),
+    ('B · Bit depth', 'T2, b1 to b6', 'b1', 'An 8-cell bit strip under a value. L = 2^n with its two symbols labelled; a slider of n: 8 bits 256 levels, 4 bits 16, 1 bit black and white, applied to a 0 to 255 ramp and to the fields (banding appears). The road and the houses stay sharp at every n. A ruler of 4,096 and 16,384 levels beside the screen\'s 256; very dark water and very bright cloud both fit.'),
+    ('C · Colour: three numbers of light', 'T3, c1 to c5', 'c1', 'A pixel opened into three columns R, G, B (0 to 255). A guess card: full red and full green, no blue. A paint palette (brown, crossed out) against three sub-pixel lamps adding light: yellow. (0,0,0) all lamps off: black; (255,255,255) white; a chip "book: reversed". Equal values: grey; the count 16,777,216 in 24 bits.'),
+    ('D · Bands and multispectral images', 'T4, d1 to d5', 'd1', "The landscape split into a stack of four matrices (blue, green, red, near infrared), with 13 thin slices for Sentinel-2. Three wires from three bands to the three lamps: true colour, then near infrared to the red lamp: false colour, the fields bright red. The numbers under one pixel stay the same while the wires swap."),
+    ('E · How many bits', 'T5, e1 to e4', 'e1', 'S = M × N × c × n with each symbol labelled. A phone photo: 4,000 × 3,000 × 3 × 8 = 288 million bits = 36 MB. Sentinel-2 over its 290 km strip, 13 bands of 12 bits: a counter to about 1.3 billion bits a second, and a downlink pipe of 560 million, open only during contact.'),
+    ('F · Three things to take away; the next topic', 'T6, f1 to f4, END', 'f1', '"Three things to take away" with a mini number grid, a mini 2^n ruler and a mini RGB pixel beside a band stack. Then a grey, flat image with a question mark and the next-topic card "Histogram and contrast".'),
+]
+SCREEN_NOTE = "Two versions: every word on screen comes from the video's dictionary (English strings in the code, Hebrew from DICT); pixel values, symbols and formulas (0, 255, n, L, S, M, N, c, R, G, B, (0,0,0)) and the names RGB, Sentinel-2 and Landsat stay in Latin letters and digits in both, as in the chapter; outside a formula a unit is a word ('bits' / 'ביט', 'MB' / 'מגה-בייט', 'km' / 'ק״מ'). Layouts that follow reading order are mirrored with X(): the title card, chips and readouts beside a picture, the three goal chips, side-by-side panels (paint against light, true against false colour), the takeaways and the next-topic card. Pictures and graphs are not mirrored: the landscape is a map and is never flipped, a matrix keeps row 0 at the top and column 0 at the left, the 0 to 255 ramp runs from black on the left to white on the right, the bit strip keeps its most significant bit on the left, the RGB columns stay in the order R, G, B, and the band stack keeps blue at the back and near infrared at the front. A number with a unit is written per language through one helper, and no lone degree sign, comparison sign or arrow character is set next to Hebrew text: the word is written or the arrow is drawn."
+FACTS = [
+    ('f1', 'Up close an image is squares of one shade, pixels (picture elements), each holding a number: 0 black, 255 white; water about 50, the road about 100 (rows a1, a2)', '0 to 255; about 50; about 100', 'Chapter 12, topic 1 (simulation t1-zoom)', 'sims/00-shared.js (H.scene)', ''),
+    ('f2', "A greyscale image is a matrix; the chapter's image is 120 rows by 160 columns (row a3)", '19,200 numbers', 'Computed: 120 × 160 = 19,200', 'Chapter 12, topic 1', ''),
+    ('f3', "The course book's three goals of image processing: enhance, draw conclusions, compress (row a4)", 'three goals', 'Chapter 12, topic 1', 'The course book', ''),
+    ('f4', '8 bits per value give 0 to 255; n bits give L = 2^n levels; 4 bits give 16, 1 bit black and white (rows b1, b2)', '256; 16; 2', 'Chapter 12, topic 1; fact log f1', '', ''),
+    ('f5', 'Few levels make bands where the shade changes slowly; bit depth sets the shades, not the detail (rows b3, b4)', 'statement', 'Chapter 12, topic 1 (simulation t1-bits); misconception in data', '', 'The outline speaks of stripes in the sky; the video shows the fields and the ramp, as the simulation does.'),
+    ('f6', 'Sentinel-2 and Landsat 8 keep 12 bits, 4,096 levels; Landsat 9 keeps 14 bits, more than 16,000 (row b5)', '4,096; 16,384', 'Chapter 12, topic 1; fact log f2, f3', '', ''),
+    ('f7', 'A screen shows 256 levels; the extra bits are for measuring (row b6)', '256', 'Chapter 12, topic 1', '', ''),
+    ('f8', 'A colour pixel is an RGB vector of three numbers 0 to 255; full red and full green give yellow, not brown: a screen adds light (rows c1 to c3)', 'statement', 'Chapter 12, topic 1 (simulation t1-rgb); fact log f40', '', ''),
+    ('f9', '(0,0,0) is black and (255,255,255) white (row c4)', 'statement', 'Chapter 12, topic 1 (note "הבדל מספר הקורס"); fact log f4', '', 'Difference from the course book: the book has it reversed; the video says so in one clause.'),
+    ('f10', 'Three equal values give grey; 24 bits give more than 16 million colours (row c5)', '16,777,216', 'Computed: 2^24 = 16,777,216; fact log f4', '', ''),
+    ('f11', 'A band per wavelength range, each a matrix; a stack is a multispectral image; Sentinel-2 has 13 bands, the landscape 4 including near infrared (rows d1, d2)', '13; 4', 'Chapter 12, topic 1 (simulation t1-bands); fact log f5', '', ''),
+    ('f12', 'A screen lights only R, G and B, so every display picks three bands; in false colour the near infrared goes to the red lamp and green fields turn bright red; false colour fakes nothing (rows d3 to d5)', 'statement', 'Chapter 12, topic 1', '', ''),
+    ('f13', 'Image size S = rows × columns × bands × bits per value (row e1)', 'formula', 'Chapter 12, topic 1', '', ''),
+    ('f14', 'A 12-megapixel phone photo: 4,000 × 3,000 × 3 × 8 = 288 million bits, 36 MB (row e2)', '288,000,000 bits; 36 MB', 'Computed: 4,000 × 3,000 × 3 × 8 = 288·10⁶; ÷ 8 = 36·10⁶ bytes; fact log f38', '', ''),
+    ('f15', 'Sentinel-2: a 290 km strip, 13 bands of 12 bits, about 1.3 billion bits a second (row e3)', '290 km; 13; 12; 1.3 Gbit/s', 'Chapter 12, topic 1; fact log f5, f6', '', 'The ground speed of about 6.6 km/s that the topic also gives is left out of the narration for time.'),
+    ('f16', 'The downlink carries 560 million bits a second, only during contact (row e4)', '560 Mbit/s', 'Chapter 12, topic 1; fact log f8', '', ''),
+]
+CHECKS = [
+    'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
+    'Both languages pass build_timeline.py --estimate under 5:00 (English 4:44, Hebrew 4:37 by word count; 534 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+]
+TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
+COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'

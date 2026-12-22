@@ -1,0 +1,537 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 287.476,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.06,
+   "cap": "הנושא השלישי, בקיצור: איפה הלוויין? תלוי ביחס למה מודדים.",
+   "say": "Topic three, in short: where is the satellite? It depends on what you measure from.",
+   "voice": [
+    0.15,
+    6.51
+   ],
+   "cues": [
+    1.806,
+    5.532
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 8.06,
+   "d": 12.556,
+   "cap": "הלוויין 500 ק״מ מעל תל אביב, 6,871 ק״מ ממרכז כדור הארץ, והמטרה מתחתיו ומעט ימינה.",
+   "say": "The satellite is five hundred kilometers above Tel Aviv, six thousand eight hundred seventy-one kilometers from the Earth's center, and the target is below, a little to the right.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    3.048,
+    7.602,
+    11.742
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 20.616,
+   "d": 10.9,
+   "cap": "כל תיאור מודד מנקודה שונה. מערכת צירים היא ראשית ושלושה צירים ניצבים: X, Y ו-Z. מקום הוא שלושה מספרים.",
+   "say": "Each measures from somewhere else. A frame is an origin and three axes at right angles: X, Y and Z. A place is three numbers.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.806,
+    3.876,
+    6.774,
+    9.672
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 31.516,
+   "d": 12.142,
+   "cap": "נקודה על דף: 4 ו-3. מסובבים את הצירים ב-30 מעלות: 5.0 ו-0.6. מזיזים את הראשית: 2 ו-0. הנקודה לא זזה.",
+   "say": "A point on a page: four and three. Turn the axes thirty degrees: five and zero point six. Move the origin: two and zero. The point never moved.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    7.602,
+    10.914
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 43.658,
+   "d": 9.23,
+   "cap": "לכן מספרים בלי המערכת שלהם חסרי משמעות. ובחלל יש עוד שאלה: עם מה הצירים מסתובבים?",
+   "say": "So numbers without their frame mean nothing. In space there is one more question: what do the axes turn with?",
+   "voice": [
+    0.15,
+    8.68
+   ],
+   "cues": [
+    0.978,
+    7.602
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 52.888,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 53.488,
+   "d": 10.9,
+   "cap": "המערכת הראשונה: האינרציאלית, ECI. הראשית במרכז כדור הארץ, ציר Z לקוטב הצפוני, ציר X לנקודת האביב, וציר Y משלים.",
+   "say": "First, the inertial frame, ECI. Origin at the Earth's center, Z to the north pole, X to the vernal equinox, and Y completing the set.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.978,
+    2.22,
+    4.29,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 64.388,
+   "d": 8.83,
+   "cap": "הצירים לא מסתובבים עם כדור הארץ. הם קבועים ביחס לכוכבים הרחוקים, וכדור הארץ מסתובב בתוכם.",
+   "say": "The axes don't turn with the Earth. They are fixed among the distant stars, and the Earth spins inside them.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 73.218,
+   "d": 6.76,
+   "cap": "בה ציירנו מסלולים מאז פרק 1, ובה מוגדרים האלמנטים של המסלול.",
+   "say": "We have drawn orbits here since chapter one, and the orbital elements are defined here.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    1.392,
+    4.704
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 79.978,
+   "d": 11.3,
+   "cap": "בספר הקורס כתוב שהכיוונים קבועים ביחס לשמש. הם קבועים ביחס לכוכבים: השמש נעה בה כמעלה ביום.",
+   "say": "The course book says fixed to the Sun. In fact, fixed to the stars: the Sun moves through this frame about a degree a day.",
+   "voice": [
+    0.15,
+    10.75
+   ],
+   "cues": [
+    3.048,
+    5.532,
+    9.258
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 91.278,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 91.878,
+   "d": 9.244,
+   "cap": "אבל עיר נעה במערכת הזאת כל הזמן. לכן יש מערכת שנייה, ECEF, שקבועה בכדור הארץ ומסתובבת איתו.",
+   "say": "But a city keeps moving through it. So a second frame, ECEF, is fixed to the Earth and turns with it.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    4.704,
+    7.602
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 101.122,
+   "d": 10.486,
+   "cap": "ציר Z לקוטב, כמו קודם. ציר X עובר בקו המשווה בקו אורך 0, במפרץ גינאה. לכל מקום יש בה שלושה מספרים קבועים.",
+   "say": "Z to the pole, as before; X through the equator at longitude zero, in the Gulf of Guinea. Every place gets three fixed numbers.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    0.15,
+    2.634,
+    7.188,
+    9.258
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 111.608,
+   "d": 11.314,
+   "cap": "צופים בשתיהן שש שעות. באינרציאלית כדור הארץ מסתובב 90 מעלות, ותל אביב נעה ב-0.39 ק״מ בשנייה.",
+   "say": "Watch both for six hours. In the inertial frame the Earth turns ninety degrees, and Tel Aviv moves at zero point three nine kilometers a second.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.392,
+    5.118,
+    6.36
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 122.922,
+   "d": 8.002,
+   "cap": "ולוויין גאוסטציונרי טס בה ב-3.07 ק״מ בשנייה. ב-ECEF שניהם קפואים במקום.",
+   "say": "A geostationary satellite flies there at three point zero seven kilometers a second. In ECEF, both are frozen.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.564,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 130.924,
+   "d": 5.932,
+   "cap": "לוויין גאוסטציונרי לא עומד. הוא עומד ב-ECEF.",
+   "say": "So a geostationary satellite does not stand still. It stands still in ECEF.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 136.856,
+   "d": 7.988,
+   "cap": "והזווית בין שני צירי ה-X, מנקודת האביב לגריניץ׳, היא הזמן הכוכבי.",
+   "say": "And the angle between the two X axes, from the vernal equinox to Greenwich, is sidereal time.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    5.532,
+    6.36
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 144.844,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 145.444,
+   "d": 5.932,
+   "cap": "הלוויין עצמו צריך לדעת איפה למטה ואיפה קדימה. לכך יש את המערכת המסלולית.",
+   "say": "The satellite itself cares about down and forward: that is the orbital frame.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    2.22,
+    3.048,
+    4.704
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 151.376,
+   "d": 9.658,
+   "cap": "הראשית בלוויין. ציר Z למרכז כדור הארץ: הנדיר. ציר X קדימה, בכיוון התנועה. ציר Y ניצב למישור המסלול.",
+   "say": "Origin at the satellite. Z to the Earth's center: the nadir. X forward, along the motion. Y perpendicular to the orbit plane.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.15,
+    1.806,
+    4.704,
+    6.774
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 161.034,
+   "d": 13.384,
+   "cap": "המערכת נוסעת עם הלוויין ומסתובבת איתו: רבע הקפה, 90 מעלות. הקפה שלמה, סיבוב שלם. ב-500 ק״מ זה 3.8 מעלות בדקה.",
+   "say": "It travels with the satellite and turns as it goes: a quarter lap, ninety degrees; a whole lap, a whole turn. At five hundred kilometers, three point eight degrees a minute.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    4.704,
+    6.774,
+    10.5
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 174.418,
+   "d": 9.244,
+   "cap": "לכן לוויין שהמצלמה שלו תמיד למטה נראה יציב לגמרי. אבל הוא מסתובב בלי הפסקה: סיבוב כל 94.5 דקות.",
+   "say": "So a satellite whose camera always looks down seems steady. But it turns nonstop: once every ninety-four and a half minutes.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.876,
+    5.118,
+    6.774
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 183.662,
+   "d": 11.3,
+   "cap": "זהירות: X בכיוון המהירות רק במסלול מעגלי. באליפסה שומרים את Z על הנדיר, ו-X ניצב לו.",
+   "say": "One caution: X lies along the velocity only in a circular orbit. In an ellipse, Z stays on the nadir and X perpendicular to it.",
+   "voice": [
+    0.15,
+    10.75
+   ],
+   "cues": [
+    4.29,
+    5.946
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 194.962,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 195.562,
+   "d": 5.518,
+   "cap": "המערכת הרביעית, מערכת הגוף, מודבקת למבנה הלוויין.",
+   "say": "The fourth frame, the body frame, is glued to the satellite's structure.",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": [
+    1.806,
+    3.048
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 201.08,
+   "d": 11.314,
+   "cap": "בספר הקורס ציר X יוצא מהצד הרגיש של הפאנלים, Z לאורך קו הראייה של המטען, המצלמה, וציר Y לאורך הפאנלים.",
+   "say": "In the course book, X points out of the panels' sensitive side, Z along the payload's line of sight, the camera, and Y along the panels.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.806,
+    5.118,
+    8.43,
+    9.258
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 212.394,
+   "d": 5.932,
+   "cap": "לכל רכיב יש בה מספרים קבועים, מהיום שבו הורכב.",
+   "say": "Every part has fixed numbers in it, from the day it was mounted.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    1.392,
+    5.118
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 218.326,
+   "d": 3.862,
+   "cap": "כשהגוף לא מוטה, שתי המערכות שעל הלוויין מתלכדות.",
+   "say": "Untilted, the two frames on the satellite coincide.",
+   "voice": [
+    0.15,
+    3.312
+   ],
+   "cues": [
+    0.15,
+    3.048
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 222.188,
+   "d": 12.956,
+   "cap": "מטים אותו 20 מעלות ימינה, כמו בפקודה. מערכת הגוף מסתובבת, המסלולית נשארת, והמצלמה מביטה 183 ק״מ מימין לעקבה.",
+   "say": "Tilt it twenty degrees right, as in the command: the body frame turns, the orbital frame stays, and the camera looks a hundred eighty-three kilometers right of the track.",
+   "voice": [
+    0.15,
+    12.406
+   ],
+   "cues": [
+    0.978,
+    5.118,
+    6.774,
+    9.258
+   ]
+  },
+  {
+   "id": "e6",
+   "t": 235.144,
+   "d": 12.956,
+   "cap": "ארבע המערכות לא מתחרות. כל אחת נבחרה כי משהו עומד בה במקום: המסלול באינרציאלית, המטרות ב-ECEF, הנדיר במסלולית, והרכיבים בגוף.",
+   "say": "The four frames don't compete. Each holds something still: the orbit in the inertial frame, targets in ECEF, the nadir in the orbital frame, parts in the body frame.",
+   "voice": [
+    0.15,
+    12.406
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    6.36,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 248.1,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 248.7,
+   "d": 8.416,
+   "cap": "שלושה דברים לקחת. אחד: אותה נקודה מקבלת מספרים אחרים בכל מערכת, ולכן תמיד אומרים באיזו.",
+   "say": "Three things to take. One: the same point gets other numbers in each frame, so always name the frame.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    6.774
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 257.116,
+   "d": 11.314,
+   "cap": "שניים: במרכז כדור הארץ, האינרציאלית קבועה בין הכוכבים ו-ECEF מסתובבת עם הקרקע. הזווית ביניהן היא הזמן הכוכבי.",
+   "say": "Two: at the Earth's center, the inertial frame is fixed among the stars, ECEF turns with the ground, and the angle between them is sidereal time.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.15,
+    2.634,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 268.43,
+   "d": 9.23,
+   "cap": "שלושה: על הלוויין, המסלולית מסתובבת פעם בהקפה, ומערכת הגוף צמודה למבנה.",
+   "say": "Three: on the satellite, the orbital frame turns once a lap, and the body frame is glued to the structure.",
+   "voice": [
+    0.15,
+    8.68
+   ],
+   "cues": [
+    0.15,
+    2.22,
+    5.532
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 277.66,
+   "d": 9.016,
+   "cap": "כשהלוויין מטה את המצלמה, שתי המערכות שעליו נפרדות. לזווית ביניהן קוראים הכוון, והיא הנושא הבא.",
+   "say": "When the satellite tilts its camera, those two frames part. The angle between them is attitude: the next topic.",
+   "voice": [
+    0.15,
+    8.466
+   ],
+   "cues": [
+    1.392,
+    3.876,
+    6.36,
+    7.188
+   ]
+  },
+  {
+   "id": "END",
+   "t": 286.676,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

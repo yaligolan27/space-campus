@@ -1,0 +1,564 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 283.622,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 10.372,
+   "cap": "הנושא הרביעי, בקיצור: איך הלוויין יודע לאן הוא פונה, ואיך הוא מסתובב בלי במה להיאחז?",
+   "say": "Topic four, in short: how does a satellite know where it faces, and how does it turn with nothing to hold on to?",
+   "voice": [
+    0.15,
+    9.822
+   ],
+   "cues": [
+    3.462,
+    6.774
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 11.372,
+   "d": 10.072,
+   "cap": "הכוון הוא המצב של מערכת הגוף ביחס למסלולית. הוא לא מקום: באותה נקודה הלוויין יכול לפנות לכל כיוון.",
+   "say": "Attitude is the body frame relative to the orbital frame. Not a place: at the same point, a satellite can face any way.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.15,
+    4.29,
+    8.844
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 21.444,
+   "d": 6.346,
+   "cap": "מתארים אותו בשלוש זוויות אוילר: גלגול סביב X, עלרוד סביב Y, וסבסוב סביב Z.",
+   "say": "Three Euler angles describe it: roll about X, pitch about Y, yaw about Z.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    4.704
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 27.79,
+   "d": 5.104,
+   "cap": "כששלושתן אפס, המערכות מתלכדות: המצלמה לנדיר, והפאנלים קדימה.",
+   "say": "At zero, the frames coincide: camera at the nadir, panels forward.",
+   "voice": [
+    0.15,
+    4.554
+   ],
+   "cues": [
+    0.564,
+    3.462,
+    3.876
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 32.894,
+   "d": 10.9,
+   "cap": "גלגול של מינוס 20 מעלות מטה את המצלמה 183 ק״מ ימינה. עלרוד של 30 מעלות מטה אותה קדימה, לנקודה שהלוויין יגיע אליה בעוד כ-40 שניות.",
+   "say": "A roll of minus twenty degrees tilts the camera a hundred eighty-three kilometers right. A pitch of thirty tilts it forward, about forty seconds ahead.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.564,
+    6.36,
+    9.258
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 43.794,
+   "d": 10.886,
+   "cap": "וסבסוב של 90 מעלות? המצלמה מסתובבת סביב קו הראייה שלה, ונשארת על הנדיר. רק הפאנלים פונים הצידה.",
+   "say": "And a yaw of ninety? The camera spins about its own line of sight and stays on the nadir. Only the panels turn sideways.",
+   "voice": [
+    0.15,
+    10.336
+   ],
+   "cues": [
+    0.978,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 54.68,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 55.28,
+   "d": 7.174,
+   "cap": "אבל יש מלכודת. שני לוויינים זהים מבצעים אותם שני סיבובים של 90 מעלות, רק בסדר הפוך.",
+   "say": "But there's a trap. Two identical satellites make the same two ninety-degree turns in opposite order.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.392,
+    3.876,
+    5.946
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 62.454,
+   "d": 6.76,
+   "cap": "הם מסיימים 120 מעלות זה מזה. סיבובים לא מתחברים כמו מספרים: הסדר שלהם קובע.",
+   "say": "They end up a hundred twenty degrees apart. Turns don't add like numbers: order counts.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    1.806,
+    5.532
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 69.214,
+   "d": 10.472,
+   "cap": "בעשר מעלות ההבדל הוא 1.7, ובחמש פחות מחצי מעלה. לכן מסכימים על סדר: סבסוב, עלרוד, ואז גלגול.",
+   "say": "At ten degrees the gap is one point seven; at five, under half a degree. So the agreed order is yaw, pitch, roll.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.564,
+    4.29,
+    8.43
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 79.686,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 80.286,
+   "d": 7.588,
+   "cap": "אין מכשיר שמודד הכוון ישירות. מודדים כיוון למשהו ידוע: השמש, כדור הארץ, כוכב.",
+   "say": "No instrument measures attitude directly. Sensors measure directions to known things: the Sun, the Earth, the stars.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    0.15,
+    3.048,
+    5.118,
+    6.774
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 87.874,
+   "d": 8.002,
+   "cap": "חיישן שמש לבדו לא מספיק: מסובבים את הלוויין סביב הקו לשמש, והוא לא רואה שינוי.",
+   "say": "A Sun sensor alone won't do: turn the satellite about the Sun line, and it sees no change.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.564,
+    2.634,
+    6.774
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 95.876,
+   "d": 7.174,
+   "cap": "חיישן שני, לכיוון כדור הארץ, משלים את התמונה. הכלל: צריך שני כיוונים שונים.",
+   "say": "Add a sensor toward the Earth, and the picture is complete. The rule: two different directions.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    2.22,
+    5.118,
+    5.532
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 103.05,
+   "d": 14.626,
+   "cap": "מגובה 500 ק״מ, עוקב כוכבים של 8 שניות קשת מכוון ל-19 מטרים. חיישן שמש של עשירית מעלה, 870 מטרים. מגנטומטר של מעלה, 8.7 ק״מ.",
+   "say": "From five hundred kilometers: a star tracker of eight arcseconds, nineteen meters. A Sun sensor of a tenth of a degree, eight hundred seventy meters. A magnetometer of one degree, eight point seven kilometers.",
+   "voice": [
+    0.15,
+    14.076
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    10.914
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 117.676,
+   "d": 10.9,
+   "cap": "הג׳ירוסקופ שונה. הוא לא מביט החוצה, ולכן עובד תמיד, גם בצל. אבל הוא מודד רק קצב סיבוב, והשגיאה שלו מצטברת.",
+   "say": "The gyroscope differs: it doesn't look outside, so it always works, even in shadow. But it measures only turn rate, and its error builds up.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    8.016,
+    9.258
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 128.576,
+   "d": 12.142,
+   "cap": "בסחיפה של 0.15 מעלה בשעה ותיקון פעם בהקפה, הטעות מגיעה ל-2.1 ק״מ. בתיקון כל חמש דקות, פחות מ-130 מטרים.",
+   "say": "Drifting zero point one five degrees an hour, fixed once a lap, it misses by two point one kilometers. Fixed every five minutes, under a hundred thirty meters.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    0.15,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "c7",
+   "t": 140.718,
+   "d": 7.574,
+   "cap": "לכן הג׳ירוסקופ נותן רצף, ועוקב הכוכבים מאפס את השגיאה שלו בכל פעם שהוא רואה שמיים.",
+   "say": "So the gyro gives continuity, and the star tracker resets it whenever it sees the sky.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    1.806,
+    3.876
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 148.292,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 148.892,
+   "d": 6.346,
+   "cap": "עכשיו, להסתובב. בחלל אין במה לדחוף, אבל יש חוק שימור.",
+   "say": "Now, turning. In space there's nothing to push on, but there's a conservation law.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    2.22,
+    5.118
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 155.238,
+   "d": 9.244,
+   "cap": "תנע זוויתי, L, שווה I כפול אומגה: מומנט ההתמדה כפול קצב הסיבוב. בלי מומנט מבחוץ, הסכום הכולל לא משתנה.",
+   "say": "Angular momentum, L, is I times omega: moment of inertia times turn rate. With no outside torque, the total stays fixed.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    1.806,
+    2.634,
+    6.774
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 164.482,
+   "d": 10.9,
+   "cap": "לכן שמים בו גלגל עם מנוע. מאיצים אותו ל-3,000 סיבובים בדקה, והלוויין מסתובב לצד השני, ב-3 מעלות בשנייה.",
+   "say": "So put a motorized wheel inside. Spin it to three thousand turns a minute, and the satellite turns the other way, three degrees a second.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.806,
+    3.876,
+    8.016
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 175.382,
+   "d": 6.76,
+   "cap": "בולמים את הגלגל, והלוויין נעצר בזווית החדשה. בלי דלק, רק חשמל.",
+   "say": "Stop the wheel, and the satellite stops at its new angle. No fuel, only electricity.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.15,
+    5.118
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 182.142,
+   "d": 10.486,
+   "cap": "למה לאט? מומנט ההתמדה של הלוויין גדול פי 6,000. הגלגל לא צריך להיות כבד: הוא מפצה במהירות.",
+   "say": "Why so slow? The satellite's moment of inertia is six thousand times the wheel's. The wheel needn't be heavy: it makes up with speed.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    0.978,
+    3.876,
+    7.602
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 192.628,
+   "d": 7.988,
+   "cap": "בטלסקופ האבל ארבעה גלגלים של 45 ק״ג מסובבים 11 טון. גלגל לכל ציר: שלושה, ולרוב גם רזרבי.",
+   "say": "On Hubble, four forty-five-kilogram wheels turn eleven tonnes. One wheel per axis: three, plus usually a spare.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    0.564,
+    2.634,
+    4.704
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 200.616,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 201.216,
+   "d": 6.346,
+   "cap": "אבל מומנט מבחוץ יש, קטן וקבוע: שאריות אוויר, לחץ אור השמש, כוח המשיכה והשדה המגנטי.",
+   "say": "But small, steady outside torques exist: leftover air, sunlight pressure, gravity, the magnetic field.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    3.462,
+    5.118
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 207.562,
+   "d": 8.002,
+   "cap": "הגלגל סופג אותו ומאיץ עוד ועוד, עד המהירות המרבית. אז הוא מפסיק לשלוט: רוויה.",
+   "say": "The wheel absorbs them, spinning faster and faster up to its top speed. Then it loses control: saturation.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    4.704,
+    7.188
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 215.564,
+   "d": 8.002,
+   "cap": "בהפרעה של 100 מיליוניות ניוטון·מטר זה קורה אחרי 17.5 שעות, כ-11 הקפות.",
+   "say": "At a hundred millionths of a newton meter, that takes seventeen and a half hours: about eleven laps.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    6.774
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 223.566,
+   "d": 10.072,
+   "cap": "לכן פורקים את התנע. מוט מגנטי נאחז בשדה של כדור הארץ ועולה רק חשמל, אבל הוא חלש: כלי למסלולים נמוכים.",
+   "say": "So the momentum is dumped. A magnetorquer grips the Earth's field for electricity alone, but it is weak: a tool for low orbits.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    7.188
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 233.638,
+   "d": 6.76,
+   "cap": "מנוע הכוון חזק בכל מסלול, אבל שורף דלק, והדלק קובע את אורך החיים.",
+   "say": "A thruster is strong in any orbit, but burns fuel, and fuel sets the lifetime.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    5.946
+   ]
+  },
+  {
+   "id": "e6",
+   "t": 240.398,
+   "d": 8.816,
+   "cap": "וזו הלולאה: חיישנים מודדים, המחשב משווה, הגלגלים מתקנים, והמוטות או המנועים מרוקנים אותם, כמה פעמים בשנייה.",
+   "say": "The loop: sensors measure, the computer compares, wheels correct, and magnetorquers or thrusters empty them, several times a second.",
+   "voice": [
+    0.15,
+    8.266
+   ],
+   "cues": [
+    0.978,
+    2.22,
+    3.048,
+    5.532
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 249.214,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 249.814,
+   "d": 7.588,
+   "cap": "שלושה דברים לקחת. אחד: הכוון הוא גלגול, עלרוד וסבסוב, ורק בסדר מוסכם.",
+   "say": "Three things to take. One: attitude is roll, pitch and yaw, and only in an agreed order.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.806,
+    3.048,
+    6.774
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 257.402,
+   "d": 8.416,
+   "cap": "שניים: מודדים אותו משני כיוונים לפחות. עוקב הכוכבים מדויק, והג׳ירוסקופ ממלא את הרצף.",
+   "say": "Two: it is measured from two directions at least. The star tracker is precise; the gyroscope fills the gaps.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.15,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 265.818,
+   "d": 7.574,
+   "cap": "שלושה: גלגלים מסובבים את הלוויין בלי דלק, עד רוויה, ואז פורקים את התנע.",
+   "say": "Three: wheels turn the satellite without fuel, up to saturation, and then the momentum is dumped.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    0.15,
+    3.876,
+    6.36
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 273.392,
+   "d": 9.43,
+   "cap": "עכשיו הלוויין יכול לפנות לאן שירצה. לאן כדאי לו? זה תלוי כמעט תמיד בדבר אחד: היכן השמש.",
+   "say": "Now it can face anywhere. But where should it? That almost always depends on one thing: where the Sun is.",
+   "voice": [
+    0.15,
+    8.88
+   ],
+   "cues": [
+    1.806,
+    3.048,
+    7.602
+   ]
+  },
+  {
+   "id": "END",
+   "t": 282.822,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

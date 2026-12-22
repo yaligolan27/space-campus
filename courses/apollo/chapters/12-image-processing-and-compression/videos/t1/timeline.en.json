@@ -1,0 +1,513 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.086,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.988,
+   "cap": "נושא 1: ייצוג תמונה במחשב. איך תמונה הופכת לטבלה של מספרים? הנה כל הנושא, בקיצור.",
+   "say": "Topic one: how does a picture become a table of numbers? Here's the whole topic, in short.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    3.462,
+    5.532
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 8.988,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "a1",
+   "t": 9.488,
+   "d": 9.244,
+   "cap": "מגדילים תמונת לוויין, והנוף מתפרק לריבועים. כל ריבוע הוא פיקסל, רכיב תמונה, ובכל אחד גוון אחד.",
+   "say": "Zoom into a satellite image and it breaks into squares. Each square is a pixel, a picture element, with one shade.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    3.876,
+    5.946
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.732,
+   "d": 10.486,
+   "cap": "ובתוך כל פיקסל יש מספר: 0 לשחור, 255 ללבן, וביניהם כל גווני האפור. המים סביב 50, הכביש סביב 100.",
+   "say": "And each pixel holds a number: zero for black, two fifty-five for white, greys between. Water is around fifty, the road around a hundred.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    2.634,
+    6.36
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.218,
+   "d": 12.142,
+   "cap": "תמונה בגווני אפור היא מטריצה, טבלה של מספרים. בתמונה של הפרק 120 שורות ו-160 עמודות: 19,200 מספרים.",
+   "say": "A greyscale image is a matrix, a table of numbers. The chapter's image is a hundred twenty rows by a hundred sixty columns: nineteen thousand two hundred numbers.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    2.22,
+    7.188,
+    9.672
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 41.36,
+   "d": 12.228,
+   "cap": "למחשב אין נהר ואין כביש, רק מספרים. ולפי הספר, לעיבוד תמונה שלוש מטרות: לשפר, להסיק מסקנות ולדחוס.",
+   "say": "The computer has no river and no road, only numbers. And the book's three goals of image processing are to enhance, to draw conclusions and to compress.",
+   "voice": [
+    0.15,
+    11.678
+   ],
+   "cues": [
+    1.806,
+    8.43,
+    9.672,
+    10.914
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 53.588,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 54.088,
+   "d": 10.072,
+   "cap": "למה דווקא 0 עד 255? כי כל מספר נשמר ב-8 ביטים. מספר הביטים לכל ערך נקרא עומק סיביות.",
+   "say": "Why zero to two fifty-five? Because each number is stored in eight bits. The number of bits per value is the bit depth.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    4.704,
+    9.258
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 64.16,
+   "d": 11.728,
+   "cap": "מספר הרמות, L, הוא 2 בחזקת n, ו-n הוא מספר הביטים. שמונה ביטים נותנים 256 רמות, וארבעה ביטים רק 16.",
+   "say": "The number of levels, L, is two to the power n, where n is the number of bits. Eight bits give two fifty-six levels; four bits, sixteen.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    1.392,
+    3.876,
+    7.602,
+    10.086
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 75.888,
+   "d": 10.486,
+   "cap": "עם מעט רמות, איפה שהגוון משתנה לאט מופיעים פסים: גבולות חדים שאין בנוף. בביט אחד נשארים רק שחור ולבן.",
+   "say": "With few levels, bands appear where the shade changes slowly: sharp edges that aren't in the landscape. One bit leaves only black and white.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.392,
+    7.188
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 86.374,
+   "d": 11.2,
+   "cap": "אבל הכביש, הנהר והבתים נשארים באותו מקום ובאותו גודל. עומק הסיביות קובע כמה גוונים יש, לא כמה פרטים.",
+   "say": "But the road, the river and the houses keep their place and size. Bit depth sets how many shades there are, not how much detail.",
+   "voice": [
+    0.15,
+    10.65
+   ],
+   "cues": [
+    0.978,
+    7.602,
+    10.086
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 97.574,
+   "d": 9.244,
+   "cap": "לווייני תצפית שומרים יותר: Sentinel-2 ו-Landsat 8 ב-12 ביטים, 4,096 רמות, ו-Landsat 9 ב-14, יותר מ-16,000.",
+   "say": "Observation satellites keep more: Sentinel two and Landsat eight twelve bits, four thousand ninety-six levels; Landsat nine fourteen, over sixteen thousand.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.806,
+    4.704,
+    7.188
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 106.818,
+   "d": 10.472,
+   "cap": "המסך מציג רק 256 רמות. הביטים הנוספים הם למדידה: מקום גם למים כהים מאוד וגם לעננים בהירים.",
+   "say": "A screen shows only two fifty-six levels. The extra bits are for measuring: room for very dark water and very bright clouds alike.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    0.564,
+    5.118,
+    7.188,
+    8.844
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 117.29,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 117.79,
+   "d": 8.416,
+   "cap": "בצבע, כל פיקסל הוא וקטור RGB: שלושה מספרים, אדום, ירוק וכחול, כל אחד מ-0 עד 255.",
+   "say": "In color, a pixel is an RGB vector: three numbers, red, green and blue, each zero to two fifty-five.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.634,
+    4.29,
+    4.704,
+    5.532
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 126.206,
+   "d": 8.002,
+   "cap": "נחשו: מה נותנים אדום מלא, ירוק מלא, ובלי כחול בכלל? לא חום, כמו בצבעי גואש. צהוב.",
+   "say": "Guess: what do full red and full green, with no blue, make? Not brown, as with paints. Yellow.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.15,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 134.208,
+   "d": 10.486,
+   "cap": "המסך לא מערבב צבעים, הוא מדליק אור: בכל פיקסל שלוש נורות זעירות, ואור אדום ועוד אור ירוק נקלטים בעין כצהוב.",
+   "say": "A screen doesn't mix paint, it adds light: three tiny lamps per pixel, and red light plus green light reach the eye as yellow.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    3.048,
+    3.462,
+    9.672
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 144.694,
+   "d": 12.556,
+   "cap": "לכן אפס בשלושתם הוא שחור, כל הנורות כבויות, ו-255 בשלושתם לבן. בספר הקורס כתוב ההפך, אבל אפס אור הוא שחור.",
+   "say": "So zero in all three is black, every lamp off, and two fifty-five in all three is white. The course book has it reversed, but zero light is black.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    2.634,
+    7.188,
+    8.43
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 157.25,
+   "d": 6.746,
+   "cap": "שלושה ערכים שווים נותנים אפור. ובסך הכול, יותר מ-16 מיליון צבעים, ב-24 ביטים.",
+   "say": "Three equal values give grey. In all, over sixteen million colors, in twenty-four bits.",
+   "voice": [
+    0.15,
+    6.196
+   ],
+   "cues": [
+    1.806,
+    3.462
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 163.996,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 164.496,
+   "d": 8.83,
+   "cap": "לוויין תצפית מודד יותר משלושה צבעים. כל תחום אורך גל הוא ערוץ, וכל ערוץ הוא מטריצה משלו.",
+   "say": "A satellite measures more than three colors. Each wavelength range is a band, and each band is its own matrix.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    5.118,
+    8.016
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 173.326,
+   "d": 8.83,
+   "cap": "ערימה של מטריצות כאלה היא תמונה רב-ספקטרלית. ב-Sentinel-2 יש 13 ערוצים; בנוף של הפרק ארבעה, כולל אינפרה-אדום קרוב.",
+   "say": "A stack of them is a multispectral image. Sentinel two has thirteen bands; the chapter's landscape four, including near infrared.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.564,
+    4.704,
+    6.774
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 182.156,
+   "d": 10.072,
+   "cap": "אבל המסך מדליק רק אדום, ירוק וכחול. לכן כל תצוגה היא בחירה: אילו שלושה ערוצים לשלוח לשלוש הנורות.",
+   "say": "But a screen lights only red, green and blue. So every display is a choice: which three bands go to the three lamps.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.978,
+    5.946
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 192.228,
+   "d": 9.658,
+   "cap": "בצבע אמיתי האדום הולך לנורה האדומה. בצבע כוזב שולחים לשם את האינפרה-אדום, והשדות הירוקים נצבעים באדום בוהק.",
+   "say": "In true color, red goes to the red lamp. In false color the infrared goes there, and green fields turn bright red.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.564,
+    4.29,
+    8.844
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 201.886,
+   "d": 6.332,
+   "cap": "צבע כוזב לא מזייף דבר: המספרים לא השתנו, רק השיוך שלהם לנורות.",
+   "say": "False color fakes nothing: the numbers are the same, only their lamps changed.",
+   "voice": [
+    0.15,
+    5.782
+   ],
+   "cues": [
+    1.392,
+    2.22
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 208.218,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 208.718,
+   "d": 8.83,
+   "cap": "גודל התמונה בביטים, S, הוא מספר השורות, כפול מספר העמודות, כפול מספר הערוצים, כפול הביטים לכל ערך.",
+   "say": "An image's size in bits, S, is the rows, times the columns, times the bands, times the bits per value.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.462,
+    4.704,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 217.548,
+   "d": 9.244,
+   "cap": "דוגמה: צילום טלפון של 12 מגה-פיקסל, 4,000 על 3,000, בשלושה צבעים של 8 ביטים: 288 מיליון ביטים, 36 מגה-בייט.",
+   "say": "A twelve-megapixel phone photo, four thousand by three thousand, three colors of eight bits: two hundred eighty-eight million bits, thirty-six megabytes.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    1.806,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 226.792,
+   "d": 12.556,
+   "cap": "ולוויין? Sentinel-2 צופה ברצועה של 290 קילומטר, ב-13 ערוצים של 12 ביטים, ומייצר כ-1.3 מיליארד ביטים בשנייה.",
+   "say": "And a satellite? Sentinel two sees a strip two hundred ninety kilometers wide, in thirteen bands of twelve bits, and makes about one point three billion bits a second.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    3.048,
+    5.946,
+    10.5
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 239.348,
+   "d": 6.846,
+   "cap": "וערוץ ההורדה מעביר רק 560 מיליון בשנייה, ורק בדקות של קשר.",
+   "say": "The downlink carries only five hundred sixty million a second, and only during contact.",
+   "voice": [
+    0.15,
+    6.296
+   ],
+   "cues": [
+    0.564,
+    5.532
+   ]
+  },
+  {
+   "id": "T6",
+   "t": 246.194,
+   "d": 0.5,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 246.694,
+   "d": 8.416,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: תמונה היא מטריצה של מספרים, וכל עיבוד הוא חשבון עליהם.",
+   "say": "Three things to take away. One: an image is a matrix of numbers, and processing is arithmetic on them.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.22
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 255.11,
+   "d": 6.346,
+   "cap": "שניים: n ביטים נותנים 2 בחזקת n רמות: עוד גוונים, לא עוד פרטים.",
+   "say": "Two: n bits give two to the n levels: more shades, not more detail.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 261.456,
+   "d": 10.986,
+   "cap": "שלושה: פיקסל צבעוני הוא שלושה מספרים של אור, ולכן אפס הוא שחור. ותמונה רב-ספקטרלית היא ערימה, שהמסך מציג שלוש מתוכה.",
+   "say": "Three: a color pixel is three numbers of light, so zero is black; a multispectral image is a stack, and a screen shows three.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.15
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 272.442,
+   "d": 10.844,
+   "cap": "בנושא הבא נספור את המספרים, ונגלה למה תמונה נראית אפורה ושטוחה, ואיך מחזירים לה ניגודיות.",
+   "say": "Next, we count the numbers: why does an image look grey and flat, and how do you bring its contrast back?",
+   "voice": [
+    0.15,
+    10.294
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    8.016
+   ]
+  },
+  {
+   "id": "END",
+   "t": 283.286,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

@@ -38,7 +38,7 @@
     11. widths from a small phone to a wide screen, every screen: no errors, nothing scrolls sideways, every file from the site */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { readFile, stat, mkdir } from 'node:fs/promises';
+import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -493,6 +493,29 @@ async function quizAll(page, form, how) {
   check('passed on the second try', r4.test.pass === true && r4.mtries === 2, J(r4.test));
   check('no errors', w.errors.length === 0, w.errors.join(' | '));
   await w.ctx.close();
+
+  /* a guess before a simulation (<div class="check guess"> in the text): in the campus every one of them is on the screen, and it is no test */
+  for (const e of OTHERS) {
+    const dir = join(ROOT, 'hub/packs', e.id), lost = []; let one = null;
+    for (const f of (await readdir(dir)).filter((x) => x !== 'domain.json' && x.endsWith('.json'))) {
+      const pg = JSON.parse(await readFile(join(dir, f), 'utf8')), src = join(here, 'courses', e.id, 'chapters', pg.slug, 'content');
+      const asked = (await Promise.all((await readdir(src)).map((x) => readFile(join(src, x), 'utf8')))).join('').match(/class="check guess"/g) || [];
+      const got = pg.lessons.flatMap((l) => l.deep.blocks.filter((b) => b.t === 'guess' && b.q).map((b) => ({ l, q: b.q })));
+      if (asked.length !== got.length) lost.push(pg.id + ': ' + got.length + ' / ' + asked.length);
+      one = one || (got.length ? { id: pg.id, ...got[0] } : null);
+    }
+    check('guesses: every one that the text of ' + e.id + ' asks reaches the campus', lost.length === 0, lost.join(', '));
+    if (!one) continue;
+    const g = await open('/maslul/' + lessonHash({ id: one.id }, one.l)), gp = g.page;
+    await gp.waitForSelector('.x-read .ck.guess .opt', { timeout: 10000 }).catch(() => {});
+    const box = gp.locator('.x-read .ck.guess').first(), before = J((await record(gp) || {}).evidence || []);
+    check('a guess: named so, and the next thing to do after it is its simulation', await box.evaluate((x) => { let n = x.nextElementSibling; while (n && n.matches('p')) n = n.nextElementSibling; return /מנחשים/.test(getComputedStyle(x, '::before').content) && !!n && n.matches('.xsim'); }));
+    const said = await answerIn(box, [one.q], 'wrong');
+    check('a guess: a wrong one is not marked as a mistake, it says what happens and sends to the simulation', said.found && !(await box.locator('.fb').count()) && !/\b(ok|no)\b/.test(await box.getAttribute('class')) && norm(await box.locator('.gfb').innerText()).includes(norm(one.q.options[one.q.ok])) && /בסימולציה/.test(await box.locator('.gfb').innerText()));
+    check('a guess: nothing of it is kept in the record', J((await record(gp) || {}).evidence || []) === before);
+    check('a guess: no errors', g.errors.length === 0, g.errors.join(' | '));
+    await g.ctx.close();
+  }
 
   /* the opening of a chapter and its summary */
   const ch3 = C.chapters[2], pk3 = await pack(ch3.id);

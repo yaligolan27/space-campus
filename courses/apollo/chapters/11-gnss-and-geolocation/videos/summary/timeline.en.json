@@ -1,0 +1,411 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 223.454,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.2,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.2,
+   "d": 9.13,
+   "cap": "סיכום הפרק: איך לוויין אומר לך איפה אתה, ואיך מגלים איפה מי שמשדר?",
+   "say": "The chapter summary: how does a satellite tell you where you are, and how do you find someone who transmits?",
+   "voice": [
+    0.15,
+    8.58
+   ],
+   "cues": [
+    2.634,
+    8.016
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 10.33,
+   "d": 10.9,
+   "cap": "שתי התשובות נשענות על עובדה אחת: אות רדיו נע במהירות האור, ולכן זמן הוא מרחק. מיקרו-שנייה היא 300 מטר.",
+   "say": "Both answers rest on one fact: a radio signal travels at the speed of light, so time is distance. A microsecond is three hundred meters.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    5.946,
+    7.602,
+    8.43
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 21.23,
+   "d": 4.276,
+   "cap": "כל השאר הוא שאלה של מי יודע מה.",
+   "say": "Everything else is a question of who knows what.",
+   "voice": [
+    0.15,
+    3.726
+   ],
+   "cues": [
+    2.634
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 25.506,
+   "d": 11.3,
+   "cap": "חמישה נושאים, שרשרת אחת: מרחק מזמן, לוויין רביעי בשביל השעון, השגיאות בדרך, התיקונים, והבעיה ההפוכה.",
+   "say": "Five topics, one chain: distance from time, a fourth satellite for the clock, the errors on the way, the corrections, and the problem turned around.",
+   "voice": [
+    0.15,
+    10.75
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    5.946,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 36.806,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 37.406,
+   "d": 13.798,
+   "cap": "בניווט הלוויינים יודעים איפה הם ומה השעה, ומשדרים את שניהם. המקלט רק מקשיב, ומכל לוויין מקבל מרחק: כדור של מקומות אפשריים.",
+   "say": "In navigation, the satellites know where they are and what time it is, and broadcast both. The receiver only listens, and each satellite gives it a distance: a sphere of possible places.",
+   "voice": [
+    0.15,
+    13.248
+   ],
+   "cues": [
+    5.946,
+    8.016,
+    11.742
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 51.204,
+   "d": 9.658,
+   "cap": "השעון של המקלט טועה, ומוסיף את אותו מרחק לכל המדידות. הלוויין הרביעי פותר את זה: ארבעה לוויינים, לא שלושה.",
+   "say": "The receiver's clock is wrong, and adds the same distance to every measurement. A fourth satellite solves it: four satellites, not three.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.978,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 60.862,
+   "d": 12.542,
+   "cap": "שעוני הלוויינים אטומיים, ומתוקנים אפילו ליחסות: 38 מיקרו-שניות ביום. ואחרי הפתרון גם המקלט יודע את השעה, בדיוק של כמאה ננו-שניות.",
+   "say": "The satellites' clocks are atomic, and corrected even for relativity: thirty-eight microseconds a day. And once solved, the receiver itself knows the time to about a hundred nanoseconds.",
+   "voice": [
+    0.15,
+    11.992
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    10.914
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 73.404,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 74.004,
+   "d": 8.416,
+   "cap": "המטרים באים מהיונוספרה, מהטרופוספרה, מההחזרים ומהרעש. והגאומטריה מכפילה את שגיאת הטווח ב-DOP.",
+   "say": "The meters come from the ionosphere, the troposphere, reflections and noise. And geometry multiplies the range error by DOP.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    7.602
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 82.42,
+   "d": 12.142,
+   "cap": "תחנת ייחוס מבטלת את מה שמשותף, SBAS עושה זאת ליבשת, עד 3 מטרים, ו-RTK מודד את הגל הנושא עצמו ומגיע לסנטימטר או שניים.",
+   "say": "A reference station cancels what's shared. SBAS does it for a continent, to within three meters. RTK measures the carrier wave itself, and reaches a centimeter or two.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    0.564,
+    2.634,
+    6.774
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 94.562,
+   "d": 5.918,
+   "cap": "וארבע מערכות עולמיות, GPS, GLONASS, Galileo ו-BeiDou, ממלאות את השמיים.",
+   "say": "And four global systems, GPS, GLONASS, Galileo and BeiDou, fill the sky.",
+   "voice": [
+    0.15,
+    5.368
+   ],
+   "cues": [
+    0.564,
+    4.704
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 100.48,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 101.08,
+   "d": 8.83,
+   "cap": "ואז הפכנו את הבעיה. כשהמשדר לא ידוע ולא מודיע מתי שידר, מודדים הפרשים.",
+   "say": "Then we turned the problem around. When the transmitter is unknown and doesn't say when it transmitted, you measure differences.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    2.22,
+    8.016
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 109.91,
+   "d": 6.76,
+   "cap": "הפרש זמני הגעה משאיר היפרבולה, ומקלטים נעים מוסיפים הפרש תדרים.",
+   "say": "A time difference of arrival leaves a hyperbola, and moving receivers add a frequency difference.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    3.048,
+    5.532
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 116.67,
+   "d": 6.346,
+   "cap": "כך Cospas-Sarsat מוצאת משואות מצוקה, דרך ממסרים שעל אותם לווייני ניווט.",
+   "say": "That's how Cospas-Sarsat finds distress beacons, through repeaters on the very same navigation satellites.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    0.978,
+    3.048
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 123.016,
+   "d": 7.674,
+   "cap": "ניווט ואיכון הם אותה משוואה, פעם מצד המקלט ופעם מצד המשדר.",
+   "say": "Navigation and locating are the same equation: once from the receiver's side, once from the transmitter's.",
+   "voice": [
+    0.15,
+    7.124
+   ],
+   "cues": [
+    2.22,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 130.69,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 131.29,
+   "d": 9.658,
+   "cap": "נחזור לסירה: 300 ק״מ מהחוף, עם מקלט GNSS ומשואת מצוקה ב-406 מגה-הרץ.",
+   "say": "Back to the boat: three hundred kilometers from shore, with a GNSS receiver and a distress beacon at four hundred six megahertz.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.806,
+    5.118,
+    6.774
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 140.948,
+   "d": 9.658,
+   "cap": "המקלט שלה לא משדר כלום. הוא מקשיב לארבעה לוויינים לפחות, ובים פתוח יודע את מקומו בדיוק של כמה מטרים.",
+   "say": "Its receiver transmits nothing. It listens to at least four satellites, and in open sea knows its place to a few meters.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.392,
+    3.876,
+    8.43
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 150.606,
+   "d": 12.556,
+   "cap": "למשואה אין רגע שידור ידוע. ההתפרצות שלה, שנקלטת דרך שלושה לוויינים או יותר, מאותרת מהפרשי זמנים ותדרים, בתוך דקות, בדיוק של קילומטרים.",
+   "say": "The beacon has no known moment of transmission. Its burst, heard through three satellites or more, is located from time and frequency differences, within minutes, to a few kilometers.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    2.22,
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 163.162,
+   "d": 10.986,
+   "cap": "ולוויין גאוסטציונרי אחד ששומע אותה לא מאתר אותה: הוא כמעט לא זז, אז כמעט אין דופלר, ואין לו מקלט שני.",
+   "say": "And one geostationary satellite that hears it can't locate it: it barely moves, so there's almost no Doppler, and it has no second receiver.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.978,
+    7.188,
+    9.258
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 174.148,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 174.748,
+   "d": 12.556,
+   "cap": "שלושה דברים לקחת מהפרק. אחד: זמן הוא מרחק, ומקלט שרק מקשיב צריך ארבעה לוויינים, שלושה למקום ואחד לשעון.",
+   "say": "Three things to take away from the chapter. One: time is distance, and a receiver that only listens needs four satellites: three for its place, one for its clock.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    3.462,
+    8.016
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 187.304,
+   "d": 9.244,
+   "cap": "שניים: השגיאות באות מהדרך ומהגאומטריה, ותיקונים מתחנות קרובות או מרשת עולמית מורידים ממטרים לסנטימטרים.",
+   "say": "Two: errors come from the path and from geometry, and corrections from nearby or global stations take meters down to centimeters.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.15,
+    4.29
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 196.548,
+   "d": 8.502,
+   "cap": "שלושה: כדי למצוא משדר מודדים הפרשים, של זמנים ושל תדרים. היפרבולה, לא פרבולה.",
+   "say": "Three: to find a transmitter, you measure differences, of time and of frequency. A hyperbola, not a parabola.",
+   "voice": [
+    0.15,
+    7.952
+   ],
+   "cues": [
+    0.15,
+    5.946
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 205.05,
+   "d": 9.244,
+   "cap": "הפרק פישט הרבה: רוב ההדמיות במישור, הקונסטלציות אחידות, ותקציב השגיאות מייצג, לא מדידה.",
+   "say": "The chapter simplified a lot: most simulations are flat, the constellations are ideal, and the error budget is representative, not measured.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    6.774
+   ]
+  },
+  {
+   "id": "f5",
+   "t": 214.294,
+   "d": 8.36,
+   "cap": "בפרק הבא: איך תמונה הופכת למספרים, ואיך מקטינים אותה בלי לאבד אותה.",
+   "say": "Next chapter: how an image becomes numbers, and how to shrink it without losing it.",
+   "voice": [
+    0.15,
+    7.81
+   ],
+   "cues": [
+    1.806,
+    4.29
+   ]
+  },
+  {
+   "id": "END",
+   "t": 222.654,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

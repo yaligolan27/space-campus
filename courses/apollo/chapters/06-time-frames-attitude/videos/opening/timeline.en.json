@@ -1,0 +1,365 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 180.566,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.2,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.2,
+   "d": 10.786,
+   "cap": "תחנת קרקע שולחת ללוויין צילום פקודה קצרה: בשעה 10:30:00 הטה את המצלמה 20 מעלות ימינה, וצלם.",
+   "say": "A ground station sends an imaging satellite a short command: at ten thirty and zero seconds, tilt the camera twenty degrees right, and shoot.",
+   "voice": [
+    0.15,
+    10.236
+   ],
+   "cues": [
+    3.876,
+    6.774,
+    9.672
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 11.986,
+   "d": 10.9,
+   "cap": "הלוויין טס בגובה 500 ק״מ, בכמעט 8 ק״מ בשנייה, ואין איתו אף אחד. את הפקודה הוא צריך לבצע לבד.",
+   "say": "The satellite is five hundred kilometers up, flying at almost eight kilometers a second, with nobody on board. It must carry out the command alone.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    10.086
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 22.886,
+   "d": 5.09,
+   "cap": "זה נשמע פשוט. אבל בתוך הפקודה הזאת מסתתרות שלוש שאלות.",
+   "say": "It sounds simple. But three questions hide inside this command.",
+   "voice": [
+    0.15,
+    4.54
+   ],
+   "cues": [
+    1.806
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 27.976,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 28.576,
+   "d": 5.104,
+   "cap": "השאלה הראשונה: 10:30:00 לפי איזה שעון?",
+   "say": "The first question: ten thirty and zero seconds, by which clock?",
+   "voice": [
+    0.15,
+    4.554
+   ],
+   "cues": [
+    4.29
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 33.68,
+   "d": 7.588,
+   "cap": "שעון שטועה בשנייה אחת מזיז את התמונה 7 ק״מ. המטרה כבר לא בתמונה.",
+   "say": "A clock one second off moves the picture seven kilometers. The target is out of the frame.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    4.704
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 41.268,
+   "d": 8.002,
+   "cap": "השאלה השנייה: ימינה ביחס למה? בחלל אין רצפה, אין צפון ואין אופק.",
+   "say": "The second question: right relative to what? In space there is no floor, no north and no horizon.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.392,
+    5.118,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 49.27,
+   "d": 6.346,
+   "cap": "ימינה צריך להיות מוגדר לפי משהו שגם הלוויין וגם המתכננים מסכימים עליו.",
+   "say": "Right must be defined by something both the satellite and the planners agree on.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    5.118
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 55.616,
+   "d": 9.644,
+   "cap": "והשאלה השלישית: איך בכלל מסתובבים בריק, כשאין במה להיאחז ואין במה לדחוף?",
+   "say": "And the third: how do you turn at all in a vacuum, with nothing to hold and nothing to push against?",
+   "voice": [
+    0.15,
+    9.094
+   ],
+   "cues": [
+    2.634,
+    8.016
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 65.26,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 65.86,
+   "d": 8.416,
+   "cap": "בפרקים הקודמים הלוויין היה נקודה שנעה במסלול. בפרק הזה הוא מפסיק להיות נקודה.",
+   "say": "Until now the satellite was a point moving along an orbit. In this chapter it stops being a point.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.634,
+    6.36
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 74.276,
+   "d": 12.97,
+   "cap": "נבנה לו שעון. נבנה מערכות צירים, שלפיהן מודדים מקום וכיוון. ונראה איך הוא מודד לאן הוא פונה, ואיך הוא משנה את זה.",
+   "say": "We will build it a clock, and sets of axes for measuring place and direction. And we will see how it measures where it points, and how it changes that.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    2.22,
+    3.876,
+    10.086
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 87.246,
+   "d": 6.346,
+   "cap": "בנושא הראשון: איזה שעון קובע מה השעה, כשכדור הארץ עצמו לא מדייק?",
+   "say": "Topic one: which clock sets the time, when the Earth itself is not exact?",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    1.392,
+    3.876
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 93.592,
+   "d": 9.244,
+   "cap": "בנושא השני: ביחס למה כדור הארץ מסתובב, ואיפה יש בשמיים כיוון שלא זז?",
+   "say": "Topic two: what does the Earth turn relative to, and where in the sky is a direction that does not move?",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    2.634,
+    6.774
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 102.836,
+   "d": 8.83,
+   "cap": "בנושא השלישי: איפה הלוויין? תלוי ביחס למה מודדים. נכיר ארבע מערכות צירים.",
+   "say": "Topic three: where is the satellite? That depends on what you measure from. We will meet four sets of axes.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.978,
+    6.774
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 111.666,
+   "d": 8.416,
+   "cap": "בנושא הרביעי: איך הלוויין יודע לאן הוא פונה, ואיך הוא מסתובב בלי להיאחז בדבר?",
+   "say": "Topic four: how does the satellite know where it points, and how does it turn with nothing to hold?",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.634,
+    5.946
+   ]
+  },
+  {
+   "id": "c7",
+   "t": 120.082,
+   "d": 7.988,
+   "cap": "ובנושא החמישי: מאיפה השמש מאירה, על המסלול, על הפאנלים ועל המטרה?",
+   "say": "And topic five: where does the Sun shine from, on the orbit, the panels and the target?",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    4.704,
+    5.532,
+    6.774
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 128.07,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 128.67,
+   "d": 9.244,
+   "cap": "בסוף הפרק תדעו להמיר שעה משעון לשעון, ולכתוב רגע אחד כמספר אחד.",
+   "say": "By the end you will convert a time from one clock to another, and write one moment as a single number.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    2.22,
+    8.43
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 137.914,
+   "d": 8.002,
+   "cap": "תדעו לבחור מערכת צירים לכל עבודה, ולתאר הכוון בשלוש זוויות: גלגול, עלרוד וסבסוב.",
+   "say": "You will choose axes for each job, and describe an attitude with three angles: roll, pitch and yaw.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.392,
+    5.946,
+    6.36,
+    7.188
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 145.916,
+   "d": 8.416,
+   "cap": "ותדעו לומר, לפי שלוש זוויות שמש, אם יש ללוויין חשמל ואם המטרה מוארת.",
+   "say": "And from three Sun angles you will tell whether the satellite has power and whether the target is lit.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.392,
+    5.118,
+    7.602
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 154.332,
+   "d": 10.072,
+   "cap": "הפרק נשען על מה שכבר למדתם: מהירות וזמן מחזור, מישור המסלול, עקבת הקרקע והליקוי, והמסלול ההליוסינכרוני.",
+   "say": "The chapter rests on what you know: speed and period, the orbital plane, the ground track and the eclipse, and the sun-synchronous orbit.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.048,
+    5.118,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 164.404,
+   "d": 10.072,
+   "cap": "בסוף נחזור לפקודה הזאת, ותכתבו לה תיק פקודה: מתי בדיוק, לפי אילו צירים, ואיזה סיבוב.",
+   "say": "At the end we return to this command, and you will write its command file: when exactly, in which axes, and which rotation.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.048,
+    6.36,
+    8.016,
+    9.258
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 174.476,
+   "d": 5.29,
+   "cap": "מתחילים בשאלה הראשונה. מה השעה?",
+   "say": "We start with the first question. What time is it?",
+   "voice": [
+    0.15,
+    4.74
+   ],
+   "cues": [
+    3.048
+   ]
+  },
+  {
+   "id": "END",
+   "t": 179.766,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

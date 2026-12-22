@@ -1,0 +1,537 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 285.086,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.474,
+   "cap": "סיכום קצר של הנושא הרביעי: איך מגיעים ממטרים לסנטימטרים, ומי משדר את כל האותות?",
+   "say": "A short summary of topic four: from meters to centimeters, and who broadcasts all those signals?",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 8.474,
+   "d": 9.658,
+   "cap": "כמה מטרים מספיקים לרכב, אבל לא למודד, לטרקטור או לרחפן שנוחת על משטח קטן.",
+   "say": "A few meters are fine for a car, not for a surveyor, a tractor, or a drone landing on a small pad.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.048,
+    4.704,
+    6.774
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.132,
+   "d": 8.716,
+   "cap": "רוב השגיאות נוצרות בדרך, ולכן הן שייכות לאזור: מקלט קרוב רואה כמעט אותן.",
+   "say": "Most errors arise on the way, so they belong to the area: a nearby receiver sees almost the same.",
+   "voice": [
+    0.15,
+    8.166
+   ],
+   "cues": [
+    4.704,
+    5.532
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 26.848,
+   "d": 11.728,
+   "cap": "תחנת ייחוס במקום ידוע מחשבת את המרחק הנכון לכל לוויין, ומשווה למרחק שהיא מודדת. ההפרש הוא השגיאה, כאן ועכשיו.",
+   "say": "A reference station at a known spot computes each satellite's true distance and compares it with the measured one. The difference is the error, here and now.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    0.564,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 38.576,
+   "d": 6.346,
+   "cap": "היא משדרת את השגיאות, ומקלט קרוב מחסיר אותן. זה תיקון דיפרנציאלי.",
+   "say": "It broadcasts these errors, and a nearby receiver subtracts them. That's a differential correction.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    0.564,
+    5.118
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 44.922,
+   "d": 8.83,
+   "cap": "ליד התחנה שגיאת הטווח יורדת מכמעט 4 מטרים לכמטר, לא לאפס: ריבוי נתיבים ורעש הם מקומיים.",
+   "say": "Near it, the range error drops from almost four meters to about one, not zero: multipath and noise are local.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.462,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 53.752,
+   "d": 4.676,
+   "cap": "ורחוק מהתחנה, מתחת ליונוספרה אחרת, התיקון נחלש.",
+   "say": "Far away, under a different ionosphere, the fix weakens.",
+   "voice": [
+    0.15,
+    4.126
+   ],
+   "cues": [
+    0.15,
+    3.462
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 58.428,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 59.028,
+   "d": 10.486,
+   "cap": "כדי לתקן יבשת, רשת תחנות ומרכז חישוב מחשבים תיקון למסלול ולשעון של כל לוויין, ומפה של היונוספרה.",
+   "say": "For a whole continent, a network of stations and a computing center work out orbit and clock corrections, and a map of the ionosphere.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.392,
+    5.946,
+    8.43
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 69.514,
+   "d": 8.83,
+   "cap": "התיקונים יורדים דרך לוויין גאוסטציונרי בתדר של GPS, כך שמקלט רגיל קולט אותם. זו מערכת תיקונים לוויינית, SBAS.",
+   "say": "They come down through a geostationary satellite on the GPS frequency, so an ordinary receiver picks them up. That's SBAS.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    8.016
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 78.344,
+   "d": 8.002,
+   "cap": "בצפון אמריקה פועלת WAAS, ובאירופה EGNOS, עם כ-40 תחנות. היא מתחייבת לעד 3 מטרים באופק ו-4 בגובה.",
+   "say": "North America has WAAS, Europe EGNOS, with about forty stations. It commits to three meters horizontally, four vertically.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    4.704
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 86.346,
+   "d": 7.574,
+   "cap": "והיא מתריעה כשלוויין משדר נתונים שגויים, ולכן מטוסים משתמשים בה בגישה לנחיתה.",
+   "say": "And it warns when a satellite sends bad data, so aircraft use it on landing approaches.",
+   "voice": [
+    0.15,
+    7.024
+   ],
+   "cues": [
+    0.978,
+    4.29
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 93.92,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 94.52,
+   "d": 8.83,
+   "cap": "עם כל התיקונים, מדידת הקוד מגיעה לכמטר. לסנטימטרים מודדים את הגל הנושא שעליו רכוב הקוד.",
+   "say": "With all that, the code gets to about a meter. For centimeters, you measure the carrier wave under the code.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.876,
+    6.36
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 103.35,
+   "d": 8.83,
+   "cap": "בתדר L1 הגל חוזר כל 19 ס״מ, ואת הפאזה שלו מודדים בדיוק של כאחוז: כ-2 מילימטרים.",
+   "say": "At L-one the wave repeats every nineteen centimeters, and its phase is measured to about one percent: some two millimeters.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    2.634,
+    4.29,
+    7.602
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 112.18,
+   "d": 10.072,
+   "cap": "אבל הפאזה לא אומרת כמה גלים שלמים יש בדרך: מאה מיליון, או מאה מיליון ועוד אחד? זו העמימות השלמה.",
+   "say": "But the phase doesn't say how many whole waves lie on the way: a hundred million, or one more? That's the integer ambiguity.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.048,
+    5.946,
+    9.258
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 122.252,
+   "d": 5.932,
+   "cap": "עם שגיאת קוד של מטר לכל צד, מתאימים כעשרה מועמדים.",
+   "say": "With a code error of a meter either way, about ten candidates fit.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    2.634,
+    4.29
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 128.184,
+   "d": 11.728,
+   "cap": "תחנה קרובה מקטינה את שגיאת הקוד, תדר שני משאיר התאמה רק כל 75 ס״מ, והזמן, כשהלוויינים זזים, משאיר את הנכון.",
+   "say": "A nearby station shrinks the code error, a second frequency leaves a match only every seventy-five centimeters, and time, as the satellites move, leaves the right one.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    0.978,
+    6.36,
+    7.602
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 139.912,
+   "d": 9.658,
+   "cap": "בזמן אמת זו שיטת RTK: תחנת בסיס שולחת את המדידות שלה, כולל הפאזה, והמקלט מגיע לסנטימטר או שניים.",
+   "say": "In real time, that's RTK: a base station sends its measurements, phase included, and the receiver gets to a centimeter or two.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    8.844
+   ]
+  },
+  {
+   "id": "c7",
+   "t": 149.57,
+   "d": 8.816,
+   "cap": "הבסיס צריך להיות קרוב, עד 10 או 20 ק״מ, כי השגיאה גדלה בכמילימטר לכל קילומטר.",
+   "say": "The base must be close, ten or twenty kilometers at most: the error grows about a millimeter per kilometer.",
+   "voice": [
+    0.15,
+    8.266
+   ],
+   "cues": [
+    2.22,
+    6.774
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 158.386,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 158.986,
+   "d": 9.658,
+   "cap": "בלב ים אין בסיס קרוב. אז רשת עולמית מחשבת מסלולים ושעונים בדיוק של סנטימטרים, ומקלט דו-תדרי עושה את השאר.",
+   "say": "At sea there's no base. So a global network computes orbits and clocks to centimeters, and a dual-frequency receiver does the rest.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    0.564,
+    3.048,
+    7.188
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 168.644,
+   "d": 9.244,
+   "cap": "זה מיקום נקודתי מדויק, PPP: עשרות סנטימטרים, אחרי זמן התכנסות. ומאז ינואר 2023 Galileo משדרת שירות כזה בחינם, HAS.",
+   "say": "That's precise point positioning, PPP: tens of centimeters after a convergence time. Since January twenty twenty-three, Galileo's H-A-S offers it free.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.806,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 177.888,
+   "d": 10.072,
+   "cap": "סולם הדיוק: טלפון, כ-5 מטרים. SBAS, עד 3. PPP ו-HAS, עשרות סנטימטרים. RTK, סנטימטר או שניים.",
+   "say": "The accuracy ladder: a phone, about five meters. SBAS, up to three. PPP and H-A-S, tens of centimeters. RTK, one or two centimeters.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    3.462,
+    5.118,
+    7.602
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 187.96,
+   "d": 6.432,
+   "cap": "ואף אחת מהן לא מתקנת ריבוי נתיבים: הוא נוצר בקירות שליד המקלט.",
+   "say": "None of them fixes multipath: it's born in the walls beside the receiver.",
+   "voice": [
+    0.15,
+    5.882
+   ],
+   "cues": [
+    0.15,
+    1.806,
+    3.876
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 194.392,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 194.992,
+   "d": 4.276,
+   "cap": "פועלות היום ארבע מערכות עולמיות, כולן במסלול בינוני.",
+   "say": "Four global systems fly today, all in medium orbits.",
+   "voice": [
+    0.15,
+    3.726
+   ],
+   "cues": [
+    0.15,
+    3.048
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 199.268,
+   "d": 12.142,
+   "cap": "GPS האמריקאית ב-20,200 ק״מ, GLONASS הרוסית ב-19,100, Galileo האירופית בכ-23,200, ו-BeiDou הסינית בכ-21,500.",
+   "say": "GPS at twenty thousand two hundred kilometers, GLONASS at nineteen thousand one hundred, Galileo at about twenty-three thousand two hundred, and BeiDou at about twenty-one thousand five hundred.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    3.048,
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 211.41,
+   "d": 14.212,
+   "cap": "ספר הקורס אומר 20 עד 30 אלף ק״מ ו-12 שעות. בפועל זמני המחזור הם מכ-11 ורבע עד כ-14 שעות, ורק GPS מקיפה בדיוק פעמיים ביממה כוכבית.",
+   "say": "The course book says twenty to thirty thousand kilometers and twelve hours. In fact, periods run from about eleven and a quarter to fourteen hours; only GPS circles exactly twice a sidereal day.",
+   "voice": [
+    0.15,
+    13.662
+   ],
+   "cues": [
+    0.978,
+    7.602,
+    12.156
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 225.622,
+   "d": 8.416,
+   "cap": "ל-BeiDou יש גם לוויינים שנשארים מעל אסיה, ויש שתי מערכות אזוריות: QZSS של יפן ו-NavIC של הודו.",
+   "say": "BeiDou also has satellites that stay over Asia, and there are two regional systems: Japan's QZSS and India's NavIC.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.048,
+    6.36,
+    7.602
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 234.038,
+   "d": 10.986,
+   "cap": "מקלט רב-מערכתי, כמו כמעט כל טלפון חדש, רואה 20 עד 35 לוויינים במקום 5 עד 10, וגם ברחוב צר יש לו מספיק.",
+   "say": "A multi-GNSS receiver, like almost every new phone, sees twenty to thirty-five satellites instead of five to ten: enough even in a narrow street.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    9.672
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 245.024,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 245.624,
+   "d": 10.072,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: תחנת ייחוס מבטלת את השגיאות המשותפות, לא את המקומיות, והתיקון נחלש עם המרחק.",
+   "say": "Three things to take away. One: a reference station cancels the shared errors, not the local ones, and the fix weakens with distance.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 255.696,
+   "d": 8.416,
+   "cap": "שניים: הפאזה מודדת מילימטרים, אבל מספר הגלים השלמים לא ידוע. RTK פותר אותו בעזרת בסיס קרוב.",
+   "say": "Two: phase measures millimeters, but the number of whole waves is unknown. RTK solves it with a nearby base.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    5.118
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 264.112,
+   "d": 7.26,
+   "cap": "שלושה: ארבע מערכות עולמיות ושתיים אזוריות. מקלט רב-מערכתי רואה עשרות לוויינים.",
+   "say": "Three: four global systems and two regional ones. A multi-system receiver sees dozens of satellites.",
+   "voice": [
+    0.15,
+    6.71
+   ],
+   "cues": [
+    0.15,
+    2.634,
+    5.118
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 271.372,
+   "d": 12.914,
+   "cap": "עד עכשיו המשדרים היו ידועים. בנושא האחרון נהפוך את הבעיה, ונחפש משדר שלא מודיע מתי שידר.",
+   "say": "So far the transmitters were known. In the last topic we turn the problem around, and look for a transmitter that doesn't say when it transmitted.",
+   "voice": [
+    0.15,
+    12.364
+   ],
+   "cues": [
+    2.22,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "END",
+   "t": 284.286,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}
