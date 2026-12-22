@@ -1,0 +1,469 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.72,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.474,
+   "cap": "סיכום קצר של הנושא השני: איך הופכים מדידה למספרים, ובחזרה?",
+   "say": "A short summary of topic two: how do you turn a measurement into numbers, and back?",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": [
+    5.532
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 8.474,
+   "d": 8.83,
+   "cap": "אות אנלוגי יכול לקבל כל ערך, בכל רגע. כמו הכספית במדחום ישן: היא עולה ברציפות.",
+   "say": "An analog signal can take any value, at any moment. Like the mercury in an old thermometer: it rises smoothly.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.564,
+    5.118
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 17.304,
+   "d": 10.486,
+   "cap": "מדחום עם ספרות מראה ערך חדש פעם בשנייה, מתוך רשימה סגורה. זה אות דיגיטלי: רשימה של מספרים.",
+   "say": "A thermometer with digits shows a new value once a second, out of a closed list. That's a digital signal: a list of numbers.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    7.602
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 27.79,
+   "d": 10.886,
+   "cap": "למה לטרוח? כי מספרים אפשר לשמור, להעתיק ולשלוח בלי שישתנו. העתק של קובץ זהה למקור עד הביט האחרון.",
+   "say": "Why bother? Because numbers can be stored, copied and sent without changing. A copy of a file is identical down to the last bit.",
+   "voice": [
+    0.15,
+    10.336
+   ],
+   "cues": [
+    1.392,
+    5.532
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 38.676,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 39.276,
+   "d": 8.83,
+   "cap": "כל מספר נשמר כשורה של ביטים. ביט הוא בחירה בין שתי אפשרויות: 0 או 1.",
+   "say": "Every number is stored as a row of bits. A bit is a choice between two options: zero or one.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.462,
+    5.532,
+    7.188
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 48.106,
+   "d": 11.728,
+   "cap": "כל ביט נוסף מכפיל: מספר הצירופים הוא 2 בחזקת מספר הביטים. שמונה ביטים, בייט, נותנים 256 צירופים.",
+   "say": "Each extra bit doubles the count: the number of combinations is two to the power of the number of bits. A byte, eight bits, gives two fifty-six.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    1.392,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 59.834,
+   "d": 10.9,
+   "cap": "כדי לקרוא שורה כמספר: כל ביט שווה פי שניים מהביט שמימינו. 101001 הוא 32 ועוד 8 ועוד 1, כלומר 41.",
+   "say": "To read a row as a number, each bit is worth twice the bit to its right. One-zero-one-zero-zero-one is thirty-two plus eight plus one: forty-one.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    4.704,
+    8.016,
+    10.086
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 70.734,
+   "d": 12.642,
+   "cap": "ואותם שמונה ביטים יכולים להיות המספר 65, האות A, או פיקסל אפור כהה. מה שקובע איך לקרוא אותם הוא הפורמט.",
+   "say": "And the same eight bits can be the number sixty-five, the letter A, or a dark gray pixel. What tells you how to read them is the format.",
+   "voice": [
+    0.15,
+    12.092
+   ],
+   "cues": [
+    3.876,
+    5.118,
+    7.188,
+    11.328
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 83.376,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 83.976,
+   "d": 10.486,
+   "cap": "הצעד הראשון הוא דגימה: מודדים את האות ברגעים קבועים, ושומרים רק את הערכים האלה. מספר המדידות בשנייה הוא קצב הדגימה.",
+   "say": "The first step is sampling: measure the signal at fixed moments, and keep only those values. The measurements per second are the sample rate.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    9.672
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 94.462,
+   "d": 10.9,
+   "cap": "דוגמה: צליל טהור של 1,000 הרץ. ב-4,000 דגימות בשנייה השחזור מחזיר אותו בדיוק. גם ב-2,200 זה עובד.",
+   "say": "An example: a pure tone of a thousand hertz. At four thousand samples a second, the rebuilt signal is exact. At twenty-two hundred, still fine.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    8.844
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 105.362,
+   "d": 10.9,
+   "cap": "אבל ב-1,100 דגימות בשנייה, הדגימות יושבות בדיוק על סינוס איטי של 100 הרץ, שלא היה באות בכלל.",
+   "say": "But at eleven hundred samples a second, the samples sit exactly on a slow sine of one hundred hertz, which was never in the signal.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.978,
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 116.262,
+   "d": 10.072,
+   "cap": "דגימה איטית מדי לא רק מטשטשת פרטים. היא יוצרת תדר מזויף, ואי אפשר לדעת שהוא מזויף. לתופעה קוראים קיפול.",
+   "say": "Sampling too slowly doesn't just blur the details. It creates a false frequency, and nobody can tell it's false. This is called aliasing.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    4.704,
+    9.258
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 126.334,
+   "d": 10.9,
+   "cap": "כמו גלגל בסרט: הוא מסתובב 25 פעמים בשנייה, המצלמה מצלמת 24 תמונות, ונראה שהוא מסתובב פעם אחת בשנייה.",
+   "say": "Like a wheel in a film: it turns twenty-five times a second, the camera takes twenty-four frames, and it seems to turn once a second.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.978,
+    3.462,
+    6.36,
+    9.258
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 137.234,
+   "d": 12.642,
+   "cap": "הכלל הוא תנאי נייקוויסט: דוגמים ביותר מפעמיים התדר הגבוה ביותר שבאות. לצליל של 1,000 הרץ, יותר מ-2,000 דגימות בשנייה.",
+   "say": "The rule is the Nyquist criterion: sample at more than twice the highest frequency in the signal. For a thousand hertz, more than two thousand samples a second.",
+   "voice": [
+    0.15,
+    12.092
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    9.672
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 149.876,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 150.476,
+   "d": 8.83,
+   "cap": "הצעד השני הוא כימוי: מעגלים כל ערך לרמה הקרובה ביותר, מתוך מספר קבוע של רמות.",
+   "say": "The second step is quantization: each value is rounded to the nearest level, out of a fixed number of levels.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    4.704
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 159.306,
+   "d": 11.728,
+   "cap": "עם שני ביטים יש רק ארבע רמות, והאות הופך למדרגות גסות. השגיאה מגיעה עד חצי מדרגה: כאן, רבע וולט.",
+   "say": "With two bits there are only four levels, and the signal turns into coarse steps. The error reaches half a step: here, a quarter of a volt.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    2.634,
+    5.946,
+    7.602
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 171.034,
+   "d": 10.072,
+   "cap": "עם שישה ביטים יש 64 רמות. כל ביט נוסף מחלק את השגיאה בשניים. אבל היא לא מתאפסת לעולם: הדיגיטלי הוא תמיד קירוב.",
+   "say": "With six bits there are sixty-four levels. Each extra bit halves the error. But it never reaches zero: digital is always an approximation.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 181.106,
+   "d": 13.056,
+   "cap": "שימו לב: דגימה וכימוי הם שני צעדים נפרדים. הדגימה חותכת את הזמן, והכימוי מעגל את הערך. שתי החלטות: כמה פעמים בשנייה למדוד, וכמה ביטים לתת לכל מדידה.",
+   "say": "Mind the difference: sampling and quantization are two separate steps. Sampling cuts time; quantization rounds the value. Two decisions: how often to measure, and how many bits per measurement.",
+   "voice": [
+    0.15,
+    12.506
+   ],
+   "cues": [
+    3.462,
+    5.118,
+    6.774,
+    7.602
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 194.162,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 194.762,
+   "d": 10.072,
+   "cap": "ביחד, ההמרה היא ארבעה שלבים: לוקחים את האות, מחלקים את הזמן למקטעים קבועים, מודדים את הערך בכל מקטע, ומעגלים אותו.",
+   "say": "Together, the conversion has four stages: take the signal, cut time into equal slots, measure the value in each slot, and round it.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    5.532,
+    5.946,
+    8.844
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 204.834,
+   "d": 8.83,
+   "cap": "כמה ביטים יוצאים? קצב הנתונים הוא קצב הדגימה כפול מספר הביטים בכל דגימה.",
+   "say": "How many bits come out? The data rate is the sample rate times the number of bits in each sample.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    2.634,
+    4.29,
+    6.774
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 213.664,
+   "d": 10.072,
+   "cap": "דוגמה: טלפון דיגיטלי דוגם 8,000 פעמים בשנייה, ב-8 ביטים. 8,000 כפול 8: 64,000 ביטים בשנייה.",
+   "say": "An example: a digital phone samples eight thousand times a second, with eight bits. Eight thousand times eight: sixty-four thousand bits a second.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    2.634,
+    7.602
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 223.736,
+   "d": 15.126,
+   "cap": "והדרך חזרה, השחזור, מדויקת רק אם אין באות תדרים מעל חצי קצב הדגימה. לכן מסננים את התדרים הגבוהים לפני הדגימה: בטלפון, כל מה שמעל 3,400 הרץ בערך.",
+   "say": "The way back, reconstruction, is exact only if nothing in the signal is above half the sample rate. So high frequencies are filtered out before sampling: in a phone, above about thirty-four hundred hertz.",
+   "voice": [
+    0.15,
+    14.576
+   ],
+   "cues": [
+    0.978,
+    5.946,
+    9.258,
+    11.742
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 238.862,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 239.462,
+   "d": 10.9,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: אות דיגיטלי הוא רשימה של מספרים. ביטים הם רק בחירות, והפורמט קובע מה הם אומרים.",
+   "say": "Three things to take away. One: a digital signal is a list of numbers. Bits are just choices, and the format says what they mean.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    8.43
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 250.362,
+   "d": 11.314,
+   "cap": "שניים: ההמרה היא שני צעדים, דגימה בזמן וכימוי בערך. דוגמים ביותר מפעמיים התדר הגבוה, אחרת נוצר תדר מזויף.",
+   "say": "Two: the conversion is two steps, sampling in time and quantization in value. Sample at more than twice the highest frequency, or a false frequency appears.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.15,
+    2.634,
+    7.188,
+    9.672
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 261.676,
+   "d": 8.088,
+   "cap": "שלושה: קצב הנתונים הוא קצב הדגימה כפול הביטים לדגימה. ולפני שדוגמים, מסננים.",
+   "say": "Three: the data rate is the sample rate times the bits per sample. And before sampling, filter.",
+   "voice": [
+    0.15,
+    7.538
+   ],
+   "cues": [
+    0.15,
+    3.462,
+    6.774
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 269.764,
+   "d": 14.156,
+   "cap": "יש לנו ביטים. עכשיו הם יוצאים לדרך, ובדרך מחכה להם רעש. בנושא הבא: מה הרעש עושה לאות, ומתי הביטים מתחילים לטעות.",
+   "say": "We have bits. Now they set out, and on the way noise is waiting. Next topic: what noise does to a signal, and when bits start to go wrong.",
+   "voice": [
+    0.15,
+    13.606
+   ],
+   "cues": [
+    0.978,
+    4.704,
+    5.946
+   ]
+  },
+  {
+   "id": "END",
+   "t": 283.92,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

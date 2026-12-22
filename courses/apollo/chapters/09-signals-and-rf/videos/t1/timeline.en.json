@@ -1,0 +1,511 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 270.652,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.474,
+   "cap": "סיכום קצר של הנושא הראשון: מה זז בתוך כבל כשעובר בו אות?",
+   "say": "A short summary of topic one: what moves inside a cable when a signal passes through?",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": [
+    4.29
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 8.474,
+   "d": 6.76,
+   "cap": "למטען חשמלי יש שני סוגים: חיובי, כמו של פרוטון, ושלילי, כמו של אלקטרון.",
+   "say": "Electric charge comes in two kinds: positive, like a proton's, and negative, like an electron's.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    2.22,
+    2.634,
+    4.704
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.234,
+   "d": 3.448,
+   "cap": "מטענים מאותו סימן דוחים זה את זה, ומטענים מסימנים שונים מושכים.",
+   "say": "Like charges repel, and opposite charges attract.",
+   "voice": [
+    0.15,
+    2.898
+   ],
+   "cues": [
+    0.978,
+    2.634
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 18.682,
+   "d": 7.174,
+   "cap": "את גודל הכוח קובע חוק קולון: קבוע, כפול שני המטענים, חלקי ריבוע המרחק.",
+   "say": "Coulomb's law gives the force: a constant, times the two charges, divided by the distance squared.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.15,
+    2.634,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 25.856,
+   "d": 9.658,
+   "cap": "דוגמה: שני כדורים, על כל אחד מיקרו-קולון, במרחק 10 ס״מ. הכוח הוא 0.9 ניוטון, כמו המשקל של 92 גרם.",
+   "say": "An example: two balls, a microcoulomb on each, ten centimeters apart. The force is point nine newtons, the weight of ninety-two grams.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    6.774,
+    7.602
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 35.514,
+   "d": 7.174,
+   "cap": "מרחיקים אותם ל-20 ס״מ. הכוח לא יורד לחצי, אלא לרבע.",
+   "say": "Move them to twenty centimeters. The force doesn't drop to a half, but to a quarter.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    6.36
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 42.688,
+   "d": 9.744,
+   "cap": "ובמרחק פי שלושה, תשיעית. זה הריבוע שבמכנה: מרחק כפול, כוח קטן פי ארבעה.",
+   "say": "At three times the distance, a ninth. That's the square in the denominator: double the distance, a quarter of the force.",
+   "voice": [
+    0.15,
+    9.194
+   ],
+   "cues": [
+    2.634,
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 52.432,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 53.032,
+   "d": 8.002,
+   "cap": "כשיש כמה מטענים, כל אחד פועל כאילו האחרים לא קיימים, והכוחות מתחברים כמו חצים: סופרפוזיציה.",
+   "say": "With several charges, each acts as if the others weren't there, and the forces add like arrows: superposition.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.564,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 61.034,
+   "d": 10.486,
+   "cap": "נוח יותר לשאול מה מטען עושה למקום שסביבו. התשובה היא השדה החשמלי: חץ בכל נקודה במרחב.",
+   "say": "It's handier to ask what a charge does to the space around it. The answer is the electric field: an arrow at every point.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    4.29,
+    7.602,
+    8.43
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 71.52,
+   "d": 11.314,
+   "cap": "הכוח על מטען שמציבים שם הוא המטען כפול השדה. השדה פונה החוצה ממטען חיובי, ופנימה אל מטען שלילי.",
+   "say": "The force on a charge placed there is the charge times the field. The field points away from a positive charge, and toward a negative one.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    4.29,
+    6.774,
+    9.258
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 82.834,
+   "d": 10.486,
+   "cap": "בין מטען חיובי למטען שלילי החצים פונים לאותו צד, והשדה חזק. בין שני מטענים חיוביים הם מבטלים זה את זה.",
+   "say": "Between a positive and a negative charge the arrows point the same way, and the field is strong. Between two positive charges they cancel.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    4.704,
+    7.188,
+    9.672
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 93.32,
+   "d": 13.47,
+   "cap": "למה צריך שדה? כי הוא הדבר שזז: כשמטענים מתנודדים באנטנה, השינוי בשדה מתרחק במהירות האור. זה גל רדיו.",
+   "say": "Why a field? Because it's the thing that moves: when charges swing in an antenna, the change in the field travels away at the speed of light. A radio wave.",
+   "voice": [
+    0.15,
+    12.92
+   ],
+   "cues": [
+    3.462,
+    5.946,
+    10.914,
+    11.742
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 106.79,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 107.39,
+   "d": 8.002,
+   "cap": "במתכת חלק מהאלקטרונים חופשיים. שדה דוחף אותם, והם זורמים במעגל סגור.",
+   "say": "In a metal some electrons are free. A field pushes them, and they flow around a closed circuit.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.634,
+    3.876,
+    7.188
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 115.392,
+   "d": 12.97,
+   "cap": "מתח הוא הדחיפה: האנרגיה שכל קולון מקבל, בוולט. זרם הוא המטען שעובר בכל שנייה, באמפר. והתנגדות, באום, אומרת כמה קשה לעבור.",
+   "say": "Voltage is the push: the energy each coulomb gets, in volts. Current is the charge passing each second, in amperes. Resistance, in ohms, is how hard it is to pass.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    0.15,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 128.362,
+   "d": 4.99,
+   "cap": "חוק אום מקשר ביניהם: המתח שווה לזרם כפול ההתנגדות.",
+   "say": "Ohm's law ties them together: voltage equals current times resistance.",
+   "voice": [
+    0.15,
+    4.44
+   ],
+   "cues": [
+    0.15,
+    2.22,
+    3.048,
+    3.876
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 133.352,
+   "d": 9.658,
+   "cap": "דוגמה: סוללה של 9 וולט ונגד של 450 אום. הזרם הוא 9 חלקי 450: 20 מיליאמפר.",
+   "say": "An example: a nine-volt battery on a resistor of four hundred fifty ohms. The current is nine over four fifty: twenty milliamperes.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    1.806,
+    3.048,
+    7.188,
+    8.43
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 143.01,
+   "d": 8.416,
+   "cap": "הנגד לא \"צורך\" זרם: מה שנכנס אליו גם יוצא ממנו. מה שנשאר בנגד הוא אנרגיה, שהופכת לחום.",
+   "say": "The resistor doesn't use up current: what goes in comes out. What stays behind is energy, turned to heat.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    6.36
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 151.426,
+   "d": 8.088,
+   "cap": "קצב האנרגיה הזאת הוא ההספק: מתח כפול זרם, בוואט. כאן: 0.18 וואט.",
+   "say": "The rate of that energy is power: voltage times current, in watts. Here: point one eight watts.",
+   "voice": [
+    0.15,
+    7.538
+   ],
+   "cues": [
+    2.634,
+    3.462,
+    5.118
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 159.514,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 160.114,
+   "d": 12.142,
+   "cap": "עד כאן המתח היה קבוע. במיקרופון הוא עולה ויורד עם הקול. מתח שמשתנה בזמן ונושא מידע הוא אות.",
+   "say": "So far the voltage was constant. In a microphone it rises and falls with the sound. A voltage that changes in time and carries information is a signal.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    11.328
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 172.256,
+   "d": 7.174,
+   "cap": "האות הפשוט ביותר הוא סינוס, ושלושה מספרים מתארים אותו. אמפליטודה: הגובה המרבי שלו, בוולט.",
+   "say": "The simplest signal is a sine, described by three numbers. Amplitude: its greatest height, in volts.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    4.29
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 179.43,
+   "d": 11.728,
+   "cap": "תדירות: מספר המחזורים בשנייה, בהרץ. זמן המחזור הוא 1 חלקי התדירות. ופאזה: היכן במחזור הגל מתחיל, במעלות.",
+   "say": "Frequency: the number of cycles per second, in hertz. The period is one over the frequency. And phase: where in its cycle the wave starts, in degrees.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    0.15,
+    4.29,
+    7.188
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 191.158,
+   "d": 8.83,
+   "cap": "דוגמה: התו לה, 440 הרץ. מחזור אחד נמשך קצת יותר משתי אלפיות שנייה.",
+   "say": "An example: the note A, four hundred forty hertz. One cycle lasts a little over two thousandths of a second.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    4.29,
+    6.774
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 199.988,
+   "d": 9.544,
+   "cap": "תדירות כפולה: צליל גבוה יותר. אמפליטודה כפולה: צליל חזק יותר, באותו גובה. שני דברים שונים.",
+   "say": "Double the frequency, and the tone is higher. Double the amplitude, and it's louder, at the same pitch. Two different things.",
+   "voice": [
+    0.15,
+    8.994
+   ],
+   "cues": [
+    0.978,
+    4.29,
+    8.016
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 209.532,
+   "d": 11.314,
+   "cap": "והפתעה: האות עובר בכבל ב-200,000 ק״מ בשנייה ויותר, והאלקטרונים זזים בפחות ממילימטר בשנייה.",
+   "say": "A surprise: the signal crosses the cable at two hundred thousand kilometers a second or more, while the electrons creep at under a millimeter a second.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    7.602
+   ]
+  },
+  {
+   "id": "d7",
+   "t": 220.846,
+   "d": 11.4,
+   "cap": "הכבל מלא אלקטרונים, כמו צינור מלא מים. מה שרץ הוא השינוי בשדה, שדוחף את כולם כמעט יחד.",
+   "say": "The cable is full of electrons, like a pipe full of water. What runs is the change in the field, pushing them all at once.",
+   "voice": [
+    0.15,
+    10.85
+   ],
+   "cues": [
+    3.462,
+    6.774,
+    9.258
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 232.246,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 232.846,
+   "d": 9.658,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: הכוח בין מטענים נחלש עם ריבוע המרחק, ושדות מתחברים כמו חצים.",
+   "say": "Three things to take away. One: the force between charges falls with the square of the distance, and fields add like arrows.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    7.602
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 242.504,
+   "d": 5.518,
+   "cap": "שניים: המתח שווה לזרם כפול ההתנגדות, וההספק הוא מתח כפול זרם.",
+   "say": "Two: voltage equals current times resistance, and power is voltage times current.",
+   "voice": [
+    0.15,
+    4.968
+   ],
+   "cues": [
+    0.15,
+    2.22,
+    3.048
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 248.022,
+   "d": 9.33,
+   "cap": "שלושה: אות הוא מתח שמשתנה בזמן. לסינוס יש אמפליטודה, תדירות ופאזה.",
+   "say": "Three: a signal is a voltage that changes in time. A sine has an amplitude, a frequency and a phase.",
+   "voice": [
+    0.15,
+    8.78
+   ],
+   "cues": [
+    0.15,
+    4.704
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 257.352,
+   "d": 12.5,
+   "cap": "אבל מחשב שומר רק מספרים שלמים. בנושא הבא: איך אות רציף הופך לרשימה של ביטים, ומה הולך לאיבוד בדרך.",
+   "say": "But a computer stores only whole numbers. Next topic: how a continuous signal becomes a list of bits, and what is lost on the way.",
+   "voice": [
+    0.15,
+    11.95
+   ],
+   "cues": [
+    2.634,
+    3.048,
+    7.188
+   ]
+  },
+  {
+   "id": "END",
+   "t": 269.852,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

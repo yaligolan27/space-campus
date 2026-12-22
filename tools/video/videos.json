@@ -313,5 +313,418 @@
     "timeline": "courses/spaceeng/chapters/02-propulsion/videos/t6",
     "out": "t6",
     "poster": {"row": "a4", "frac": 0.9}
+  },
+  "ch06_opening": {
+    "title": "Apollo · סרטון פתיחה: מה השעה, איפה אני ולאן אני מסתכל?",
+    "page": "ch06_opening.html",
+    "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/opening",
+    "out": "opening",
+    "poster": {"row": "b5", "frac": 0.9}
+  },
+  "ch06_t1": {
+    "title": "Apollo · סיכום נושא 1: סקאלות זמן ופורמטי זמן",
+    "page": "ch06_t1.html",
+    "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/t1",
+    "out": "t1",
+    "poster": {"row": "b5", "frac": 0.9}
+  },
+  "ch06_t2": {
+    "title": "Apollo · סיכום נושא 2: סיבוב כדור הארץ, עונות השנה ונקודת האביב",
+    "page": "ch06_t2.html",
+    "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/t2",
+    "out": "t2",
+    "poster": {"row": "c4", "frac": 0.9}
+  },
+  "ch06_t3": {
+    "title": "Apollo · סיכום נושא 3: מערכות צירים",
+    "page": "ch06_t3.html",
+    "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/t3",
+    "out": "t3",
+    "poster": {"row": "c4", "frac": 0.95}
+  },
+  "ch06_t4": {
+    "title": "Apollo · סיכום נושא 4: הכוון הלוויין",
+    "page": "ch06_t4.html",
+    "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/t4",
+    "out": "t4",
+    "poster": {"row": "d3", "frac": 0.9}
+  },
+  "ch06_t5": {
+    "title": "Apollo · סיכום נושא 5: זוויות שמש ומצבי הכוון",
+    "page": "ch06_t5.html",
+    "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/t5",
+    "out": "t5",
+    "poster": {"row": "a2", "frac": 0.95}
+  },
+  "ch06_summary": {
+    "title": "Apollo · סיכום הפרק: שעון, צירים והכוון",
+    "page": "ch06_summary.html",
+    "timeline": "courses/apollo/chapters/06-time-frames-attitude/videos/summary",
+    "out": "summary",
+    "poster": {"row": "c6", "frac": 0.9}
+  },
+  "ch07_opening": {
+    "title": "Apollo · סרטון פתיחה: מה מחכה ללוויין שם למעלה?",
+    "page": "ch07_opening.html",
+    "timeline": "courses/apollo/chapters/07-space-environment/videos/opening",
+    "out": "opening",
+    "poster": {"row": "b2", "frac": 0.9}
+  },
+  "ch07_t1": {
+    "title": "Apollo · סיכום נושא 1: גבול החלל והאטמוספרה השיורית",
+    "page": "ch07_t1.html",
+    "timeline": "courses/apollo/chapters/07-space-environment/videos/t1",
+    "out": "t1",
+    "poster": {"row": "b5", "frac": 0.95}
+  },
+  "ch07_t2": {
+    "title": "Apollo · סיכום נושא 2: ריק וטמפרטורות",
+    "page": "ch07_t2.html",
+    "timeline": "courses/apollo/chapters/07-space-environment/videos/t2",
+    "out": "t2",
+    "poster": {"row": "b7", "frac": 0.9}
+  },
+  "ch07_t3": {
+    "title": "Apollo · סיכום נושא 3: מיקרומטאורואידים וזבל חללי",
+    "page": "ch07_t3.html",
+    "timeline": "courses/apollo/chapters/07-space-environment/videos/t3",
+    "out": "t3",
+    "poster": {"row": "b5", "frac": 0.9}
+  },
+  "ch07_t4": {
+    "title": "Apollo · סיכום נושא 4: השמש והשדה המגנטי של כדור הארץ",
+    "page": "ch07_t4.html",
+    "timeline": "courses/apollo/chapters/07-space-environment/videos/t4",
+    "out": "t4",
+    "poster": {"row": "d5", "frac": 0.9}
+  },
+  "ch07_t5": {
+    "title": "Apollo · סיכום נושא 5: קרינה בחלל והשפעתה על לוויינים",
+    "page": "ch07_t5.html",
+    "timeline": "courses/apollo/chapters/07-space-environment/videos/t5",
+    "out": "t5",
+    "poster": {"row": "a5", "frac": 0.9}
+  },
+  "ch07_summary": {
+    "title": "Apollo · סיכום הפרק: הריק איננו ריק",
+    "page": "ch07_summary.html",
+    "timeline": "courses/apollo/chapters/07-space-environment/videos/summary",
+    "out": "summary",
+    "poster": {"row": "d4", "frac": 0.9}
+  },
+  "ch08_opening": {
+    "title": "Apollo · סרטון פתיחה: מכונית מגובה 500 קילומטר",
+    "page": "ch08_opening.html",
+    "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/opening",
+    "out": "opening",
+    "poster": {"row": "c6", "frac": 0.95}
+  },
+  "ch08_t1": {
+    "title": "Apollo · סיכום נושא 1: גלים, אור והספקטרום",
+    "page": "ch08_t1.html",
+    "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/t1",
+    "out": "t1",
+    "poster": {"row": "c4", "frac": 0.9}
+  },
+  "ch08_t2": {
+    "title": "Apollo · סיכום נושא 2: מנקב בקופסה לטלסקופ",
+    "page": "ch08_t2.html",
+    "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/t2",
+    "out": "t2",
+    "poster": {"row": "e5", "frac": 0.9}
+  },
+  "ch08_t3": {
+    "title": "Apollo · סיכום נושא 3: איזה אור מודדים",
+    "page": "ch08_t3.html",
+    "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/t3",
+    "out": "t3",
+    "poster": {"row": "d3", "frac": 0.9}
+  },
+  "ch08_t4": {
+    "title": "Apollo · סיכום נושא 4: הפרט הקטן ביותר",
+    "page": "ch08_t4.html",
+    "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/t4",
+    "out": "t4",
+    "poster": {"row": "e2", "frac": 0.95}
+  },
+  "ch08_t5": {
+    "title": "Apollo · סיכום נושא 5: מהפוטון לתמונה",
+    "page": "ch08_t5.html",
+    "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/t5",
+    "out": "t5",
+    "poster": {"row": "e1", "frac": 0.95}
+  },
+  "ch08_summary": {
+    "title": "Apollo · סיכום הפרק: המצלמה שרואה מכונית",
+    "page": "ch08_summary.html",
+    "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/summary",
+    "out": "summary",
+    "poster": {"row": "c3", "frac": 0.9}
+  },
+  "ch09_opening": {
+    "title": "Apollo · סרטון פתיחה: איך תמונה מהחלל מגיעה למסך?",
+    "page": "ch09_opening.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/opening",
+    "out": "opening",
+    "poster": {"row": "c1", "frac": 0.9}
+  },
+  "ch09_t1": {
+    "title": "Apollo · סיכום נושא 1: מטען, שדה, מתח וזרם",
+    "page": "ch09_t1.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/t1",
+    "out": "t1",
+    "poster": {"row": "a5", "frac": 0.95}
+  },
+  "ch09_t2": {
+    "title": "Apollo · סיכום נושא 2: מאנלוגי לדיגיטלי",
+    "page": "ch09_t2.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/t2",
+    "out": "t2",
+    "poster": {"row": "b4", "frac": 0.95}
+  },
+  "ch09_t3": {
+    "title": "Apollo · סיכום נושא 3: רעש, SNR ושגיאות ביטים",
+    "page": "ch09_t3.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/t3",
+    "out": "t3",
+    "poster": {"row": "d4", "frac": 0.95}
+  },
+  "ch09_t4": {
+    "title": "Apollo · סיכום נושא 4: מרחב התדר ומסננים",
+    "page": "ch09_t4.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/t4",
+    "out": "t4",
+    "poster": {"row": "b3", "frac": 0.95}
+  },
+  "ch09_t5": {
+    "title": "Apollo · סיכום נושא 5: קרוס-קורלציה",
+    "page": "ch09_t5.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/t5",
+    "out": "t5",
+    "poster": {"row": "a6", "frac": 0.9}
+  },
+  "ch09_t6": {
+    "title": "Apollo · סיכום נושא 6: הגל האלקטרומגנטי ואפנון",
+    "page": "ch09_t6.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/t6",
+    "out": "t6",
+    "poster": {"row": "c5", "frac": 0.95}
+  },
+  "ch09_summary": {
+    "title": "Apollo · סיכום הפרק: מהמדידה לגל ובחזרה",
+    "page": "ch09_summary.html",
+    "timeline": "courses/apollo/chapters/09-signals-and-rf/videos/summary",
+    "out": "summary",
+    "poster": {"row": "c1", "frac": 0.9}
+  },
+  "ch10_opening": {
+    "title": "Apollo · סרטון פתיחה: איך רואים בלילה ודרך עננים?",
+    "page": "ch10_opening.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/opening",
+    "out": "opening",
+    "poster": {"row": "b1", "frac": 0.9}
+  },
+  "ch10_t1": {
+    "title": "Apollo · סיכום נושא 1: עקרון המכ\"ם",
+    "page": "ch10_t1.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/t1",
+    "out": "t1",
+    "poster": {"row": "b2", "frac": 0.9}
+  },
+  "ch10_t2": {
+    "title": "Apollo · סיכום נושא 2: פולסים, עמימות ומשוואת המכ\"ם",
+    "page": "ch10_t2.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/t2",
+    "out": "t2",
+    "poster": {"row": "d4", "frac": 0.9}
+  },
+  "ch10_t3": {
+    "title": "Apollo · סיכום נושא 3: רזולוציה",
+    "page": "ch10_t3.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/t3",
+    "out": "t3",
+    "poster": {"row": "b3", "frac": 0.9}
+  },
+  "ch10_t4": {
+    "title": "Apollo · סיכום נושא 4: מכ\"ם מפתח סינתטי",
+    "page": "ch10_t4.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/t4",
+    "out": "t4",
+    "poster": {"row": "d2", "frac": 0.9}
+  },
+  "ch10_t5": {
+    "title": "Apollo · סיכום נושא 5: פענוח תמונת SAR",
+    "page": "ch10_t5.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/t5",
+    "out": "t5",
+    "poster": {"row": "d1", "frac": 0.9}
+  },
+  "ch10_t6": {
+    "title": "Apollo · סיכום נושא 6: קיטוב ואינטרפרומטריה",
+    "page": "ch10_t6.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/t6",
+    "out": "t6",
+    "poster": {"row": "c2", "frac": 0.9}
+  },
+  "ch10_summary": {
+    "title": "Apollo · סיכום הפרק: מזמן של הד לתמונה של העולם",
+    "page": "ch10_summary.html",
+    "timeline": "courses/apollo/chapters/10-radar-and-sar/videos/summary",
+    "out": "summary",
+    "poster": {"row": "b3", "frac": 0.9}
+  },
+  "ch11_opening": {
+    "title": "Apollo · סרטון פתיחה: איך לוויין אומר לך איפה אתה?",
+    "page": "ch11_opening.html",
+    "timeline": "courses/apollo/chapters/11-gnss-and-geolocation/videos/opening",
+    "out": "opening",
+    "poster": {"row": "b5", "frac": 0.9}
+  },
+  "ch11_t1": {
+    "title": "Apollo · סיכום נושא 1: מדידת מרחק מזמן הגעה",
+    "page": "ch11_t1.html",
+    "timeline": "courses/apollo/chapters/11-gnss-and-geolocation/videos/t1",
+    "out": "t1",
+    "poster": {"row": "a4", "frac": 0.9}
+  },
+  "ch11_t2": {
+    "title": "Apollo · סיכום נושא 2: היסט השעון וארבעה לוויינים",
+    "page": "ch11_t2.html",
+    "timeline": "courses/apollo/chapters/11-gnss-and-geolocation/videos/t2",
+    "out": "t2",
+    "poster": {"row": "a6", "frac": 0.9}
+  },
+  "ch11_t3": {
+    "title": "Apollo · סיכום נושא 3: מקורות שגיאה וגאומטריה",
+    "page": "ch11_t3.html",
+    "timeline": "courses/apollo/chapters/11-gnss-and-geolocation/videos/t3",
+    "out": "t3",
+    "poster": {"row": "e4", "frac": 0.9}
+  },
+  "ch11_t4": {
+    "title": "Apollo · סיכום נושא 4: תיקונים ומערכות הניווט",
+    "page": "ch11_t4.html",
+    "timeline": "courses/apollo/chapters/11-gnss-and-geolocation/videos/t4",
+    "out": "t4",
+    "poster": {"row": "d3", "frac": 0.95}
+  },
+  "ch11_t5": {
+    "title": "Apollo · סיכום נושא 5: איכון משדרים",
+    "page": "ch11_t5.html",
+    "timeline": "courses/apollo/chapters/11-gnss-and-geolocation/videos/t5",
+    "out": "t5",
+    "poster": {"row": "b1", "frac": 0.9}
+  },
+  "ch11_summary": {
+    "title": "Apollo · סיכום הפרק: אותה משוואה, בשני כיוונים",
+    "page": "ch11_summary.html",
+    "timeline": "courses/apollo/chapters/11-gnss-and-geolocation/videos/summary",
+    "out": "summary",
+    "poster": {"row": "d4", "frac": 0.9}
+  },
+  "ch12_opening": {
+    "title": "Apollo · סרטון פתיחה: מה לוויין באמת שולח?",
+    "page": "ch12_opening.html",
+    "timeline": "courses/apollo/chapters/12-image-processing-and-compression/videos/opening",
+    "out": "opening",
+    "poster": {"row": "a2", "frac": 0.9}
+  },
+  "ch12_t1": {
+    "title": "Apollo · סיכום נושא 1: תמונה היא טבלה של מספרים",
+    "page": "ch12_t1.html",
+    "timeline": "courses/apollo/chapters/12-image-processing-and-compression/videos/t1",
+    "out": "t1",
+    "poster": {"row": "d4", "frac": 0.9}
+  },
+  "ch12_t2": {
+    "title": "Apollo · סיכום נושא 2: היסטוגרמה וניגודיות",
+    "page": "ch12_t2.html",
+    "timeline": "courses/apollo/chapters/12-image-processing-and-compression/videos/t2",
+    "out": "t2",
+    "poster": {"row": "c3", "frac": 0.9}
+  },
+  "ch12_t3": {
+    "title": "Apollo · סיכום נושא 3: רעש, סינון וחידוד",
+    "page": "ch12_t3.html",
+    "timeline": "courses/apollo/chapters/12-image-processing-and-compression/videos/t3",
+    "out": "t3",
+    "poster": {"row": "c2", "frac": 0.9}
+  },
+  "ch12_t4": {
+    "title": "Apollo · סיכום נושא 4: דחיסה משמרת",
+    "page": "ch12_t4.html",
+    "timeline": "courses/apollo/chapters/12-image-processing-and-compression/videos/t4",
+    "out": "t4",
+    "poster": {"row": "d3", "frac": 0.9}
+  },
+  "ch12_t5": {
+    "title": "Apollo · סיכום נושא 5: דחיסה מאבדת ועל הלוויין",
+    "page": "ch12_t5.html",
+    "timeline": "courses/apollo/chapters/12-image-processing-and-compression/videos/t5",
+    "out": "t5",
+    "poster": {"row": "d2", "frac": 0.9}
+  },
+  "ch12_summary": {
+    "title": "Apollo · סיכום הפרק: מהגלאי לקובץ",
+    "page": "ch12_summary.html",
+    "timeline": "courses/apollo/chapters/12-image-processing-and-compression/videos/summary",
+    "out": "summary",
+    "poster": {"row": "c4", "frac": 0.9}
+  },
+  "ch13_opening": {
+    "title": "Apollo · סרטון פתיחה: מה קורה בין הבקשה לצילום לבין התמונה על המסך?",
+    "page": "ch13_opening.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/opening",
+    "out": "opening",
+    "poster": {"row": "b5", "frac": 0.9}
+  },
+  "ch13_t1": {
+    "title": "Apollo · סיכום נושא 1: תחנת הקרקע ותכולותיה",
+    "page": "ch13_t1.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t1",
+    "out": "t1",
+    "poster": {"row": "d5", "frac": 0.9}
+  },
+  "ch13_t2": {
+    "title": "Apollo · סיכום נושא 2: אנטנות",
+    "page": "ch13_t2.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t2",
+    "out": "t2",
+    "poster": {"row": "c5", "frac": 0.9}
+  },
+  "ch13_t3": {
+    "title": "Apollo · סיכום נושא 3: מעקב",
+    "page": "ch13_t3.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t3",
+    "out": "t3",
+    "poster": {"row": "b3", "frac": 0.9}
+  },
+  "ch13_t4": {
+    "title": "Apollo · סיכום נושא 4: תקציב קישור",
+    "page": "ch13_t4.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t4",
+    "out": "t4",
+    "poster": {"row": "c4", "frac": 0.9}
+  },
+  "ch13_t5": {
+    "title": "Apollo · סיכום נושא 5: סוגי תחנות ורשתות",
+    "page": "ch13_t5.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t5",
+    "out": "t5",
+    "poster": {"row": "a3", "frac": 0.9}
+  },
+  "ch13_t6": {
+    "title": "Apollo · סיכום נושא 6: תכנון משימה ושרשרת המשימה",
+    "page": "ch13_t6.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t6",
+    "out": "t6",
+    "poster": {"row": "e1", "frac": 0.9}
+  },
+  "ch13_summary": {
+    "title": "Apollo · סיכום הפרק והקורס: מהבקשה ועד התמונה",
+    "page": "ch13_summary.html",
+    "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/summary",
+    "out": "summary",
+    "poster": {"row": "c3", "frac": 0.9}
   }
 }

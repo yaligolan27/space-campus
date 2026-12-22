@@ -1,0 +1,463 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.406,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 10.372,
+   "cap": "סיכום הנושא השלישי: איך מכוונים צלחת צרה אל לוויין שחולף בשמיים במהירות 7 ק״מ בשנייה?",
+   "say": "Topic three in brief: how do you point a narrow dish at a satellite racing across the sky at seven kilometers a second?",
+   "voice": [
+    0.15,
+    9.822
+   ],
+   "cues": []
+  },
+  {
+   "id": "s2",
+   "t": 11.372,
+   "d": 11.728,
+   "cap": "האלומה של צלחת גדולה בתחום X רחבה כשליש מעלה, צרה מהירח, והלוויין חוצה את השמיים בפחות מ-13 דקות.",
+   "say": "The beam of a big X-band dish is a third of a degree, narrower than the Moon, and the satellite crosses the sky in under thirteen minutes.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    3.876,
+    6.774,
+    10.5
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 23.1,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "a1",
+   "t": 23.7,
+   "d": 6.76,
+   "cap": "כדי לכוון צריך שתי זוויות: הגבהה מעל האופק, ואזימוט לאורכו, מהצפון בכיוון השעון.",
+   "say": "Pointing takes two angles: elevation above the horizon, and azimuth along it, from north, clockwise.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.978,
+    1.806,
+    3.876,
+    5.532
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 30.46,
+   "d": 3.862,
+   "cap": "רוב הצלחות מסתובבות בדיוק על שני הצירים האלה.",
+   "say": "Most dishes turn on exactly these two axes.",
+   "voice": [
+    0.15,
+    3.312
+   ],
+   "cues": [
+    3.048
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 34.322,
+   "d": 11.314,
+   "cap": "בחליפה עם שיא של 40 מעלות שתי הזוויות משתנות לאט: האזימוט מסתובב בפחות מחצי מעלה בשנייה. כל מנוע עומד בזה.",
+   "say": "In a pass that peaks at forty degrees, both angles change slowly: the azimuth turns under half a degree a second. Any motor can do that.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    2.634,
+    6.774,
+    9.258
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 45.636,
+   "d": 8.302,
+   "cap": "ולפי לוח החליפות, הצלחת מחכה באזימוט הנכון עוד לפני שהלוויין מופיע.",
+   "say": "And from the pass schedule, the dish is already waiting at the right azimuth before the satellite appears.",
+   "voice": [
+    0.15,
+    7.752
+   ],
+   "cues": [
+    1.806,
+    3.876
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 53.938,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 54.538,
+   "d": 8.83,
+   "cap": "החליפה הטובה ביותר לקישור עוברת ממש מעל הראש: טווח קצר, אטמוספרה דקה. והיא גם הקשה ביותר למעקב.",
+   "say": "The best pass for the link goes straight overhead: short range, thin air. It is also the hardest to track.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.462,
+    7.188
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 63.368,
+   "d": 11.314,
+   "cap": "בשיא של 87 מעלות, באמצע החליפה הצלחת צריכה להסתובב כעשר מעלות בשנייה. ב-89, שלושים. ובדיוק דרך הזניט, האזימוט קופץ ב-180 ברגע אחד.",
+   "say": "At an eighty-seven-degree peak, the dish must turn about ten degrees a second mid-pass; at eighty-nine, thirty. Through the zenith, the azimuth jumps one-eighty at once.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.978,
+    3.876,
+    6.36,
+    8.016
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 74.682,
+   "d": 13.384,
+   "cap": "צלחת של כמה טונות לא מסתובבת כך. האזור ליד הזניט, שבו מנוע האזימוט לא עומד בקצב, נקרא בור המנעול. ככל שהלוויין נמוך יותר, הוא רחב יותר.",
+   "say": "A dish of several tons can't turn that fast. The area near the zenith where the azimuth motor falls behind is the keyhole. The lower the satellite, the wider it gets.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    1.806,
+    9.258,
+    10.086
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 88.066,
+   "d": 10.058,
+   "cap": "הפתרונות: לוותר על כמה שניות, להוסיף ציר שלישי, או צלחת X-Y שמעבירה את בור המנעול לאופק.",
+   "say": "The fixes: lose a few seconds, add a third axis, or use an X-Y mount, which moves the keyhole to the horizon.",
+   "voice": [
+    0.15,
+    9.508
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    8.844
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 98.124,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 98.724,
+   "d": 7.588,
+   "cap": "לאן לכוון? מעקב לפי תכנית: אזימוט והגבהה לכל שנייה, שחושבו מראש מהמסלול.",
+   "say": "Where to point? Program track: azimuth and elevation for every second, computed in advance from the orbit.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    1.392,
+    5.532
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 106.312,
+   "d": 12.556,
+   "cap": "ב-TLE השגיאה כקילומטר ביום הפרסום, וגדלה בקילומטר עד שלושה ביום. קילומטר במרחק 1,000 ק״מ הוא 0.06 מעלות.",
+   "say": "With a TLE, the error is about a kilometer on day one, growing one to three kilometers a day. One kilometer at a thousand is point zero six degrees.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    0.978,
+    5.118,
+    10.5
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 118.868,
+   "d": 7.588,
+   "cap": "האם זה הרבה? לצלחת של 2.4 מטר בתחום S, עם אלומה של כמעט 4 מעלות, זה לא משנה.",
+   "say": "Is that a lot? A two-point-four-meter S-band dish, with a beam of almost four degrees, doesn't mind.",
+   "voice": [
+    0.15,
+    7.038
+   ],
+   "cues": [
+    2.22,
+    5.532
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 126.456,
+   "d": 14.212,
+   "cap": "בצלחת של 7.5 מטר בתחום X, שלושה קילומטרים כבר עולים חצי מהאות, 3 דציבל. בתחום Ka, עם אלומה של עשירית מעלה, גם קילומטר אחד עולה יותר מ-3 דציבל.",
+   "say": "On the seven-and-a-half-meter X-band dish, three kilometers already cost half the signal, three decibels. At Ka band, with a beam a tenth of a degree wide, even one kilometer costs more than three.",
+   "voice": [
+    0.15,
+    13.662
+   ],
+   "cues": [
+    2.22,
+    6.36,
+    11.328
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 140.668,
+   "d": 12.97,
+   "cap": "זה הפסד הצבעה: בקירוב 12 כפול e חלקי θ, בריבוע, בדציבלים. e היא שגיאת ההצבעה, θ רוחב האלומה. שגיאה של חצי רוחב אלומה עולה 3 דציבל.",
+   "say": "That is pointing loss: about twelve times e over theta, squared, in decibels, where e is the pointing error and theta the beamwidth. Half a beamwidth off costs three decibels.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    0.978,
+    2.22,
+    9.672
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 153.638,
+   "d": 11.714,
+   "cap": "לכן צלחות גדולות מוסיפות מעקב עצמי: המזין מודד לאיזה צד של האלומה הלוויין נמצא, והמנועים מתקנים לפי האות. משתמשים בשניהם.",
+   "say": "So big dishes add autotrack: the feed senses which side of the beam the satellite is on, and the motors follow the signal. Stations use both.",
+   "voice": [
+    0.15,
+    11.164
+   ],
+   "cues": [
+    1.806,
+    3.876,
+    10.5
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 165.352,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 165.952,
+   "d": 11.728,
+   "cap": "גם כשהכיוון מושלם, האות מגיע בתדר אחר: דופלר. הלוויין מתקרב עד אמצע החליפה ואז מתרחק, במהירות של עד 6.6 ק״מ בשנייה לאורך קו הראייה.",
+   "say": "And the signal arrives shifted: Doppler. The satellite approaches until mid-pass, then recedes, at up to six point six kilometers a second along the line of sight.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    2.22,
+    3.462,
+    6.774
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 177.68,
+   "d": 13.798,
+   "cap": "בתחום X ההסטה מגיעה ל-179 קילו-הרץ לכל כיוון, ובתחום S לכ-50. היא משתנה הכי מהר באמצע החליפה: בחליפת זניט כ-1.7 קילו-הרץ בכל שנייה.",
+   "say": "In X band the shift reaches a hundred seventy-nine kilohertz each way; in S band, about fifty. It changes fastest mid-pass: about one point seven kilohertz every second on a zenith pass.",
+   "voice": [
+    0.15,
+    13.248
+   ],
+   "cues": [
+    3.048,
+    6.774,
+    8.016,
+    9.258
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 191.478,
+   "d": 8.416,
+   "cap": "המקלט ננעל על התדר הנודד בלולאה. ובשידור ללוויין, התחנה מזיזה את התדר שלה מראש.",
+   "say": "The receiver locks onto the moving frequency with a loop. Uplinking, the station shifts its own frequency in advance.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    3.876,
+    4.29
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 199.894,
+   "d": 13.784,
+   "cap": "ולדופלר יש גם צד מועיל: מההסטה המדויקת מחשבים את מהירות הלוויין לאורך קו הראייה. זה ה-Tracking שב-TT&C, אחד הכלים לקביעת המסלול.",
+   "say": "And Doppler is useful too: the exact shift gives the satellite's speed along the line of sight. That is the Tracking in TT&C, one of the tools that fix the orbit.",
+   "voice": [
+    0.15,
+    13.234
+   ],
+   "cues": [
+    1.392,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 213.678,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 214.278,
+   "d": 14.212,
+   "cap": "כל זה נכון ללוויין נמוך. לוויין גאוסטציונרי עומד במקום בשמיים: מכוונים פעם אחת, אין חליפות וכמעט אין דופלר. לכן צלחת טלוויזיה על הגג לא זזה.",
+   "say": "All this is for a low satellite. A geostationary one stands still in the sky: point once, no passes, almost no Doppler. That is why a TV dish on a roof never moves.",
+   "voice": [
+    0.15,
+    13.662
+   ],
+   "cues": [
+    3.462,
+    6.774,
+    10.914
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 228.49,
+   "d": 10.886,
+   "cap": "צלחות גדולות עוד מתקנות לאט בגלל שמינייה קטנה בשמיים: שבריר מעלה ביום, לא מרוץ של עשר דקות.",
+   "say": "Big dishes still correct slowly for a small figure eight in the sky: a fraction of a degree a day, not a ten-minute race.",
+   "voice": [
+    0.15,
+    10.336
+   ],
+   "cues": [
+    3.876,
+    5.946
+   ]
+  },
+  {
+   "id": "T6",
+   "t": 239.376,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 239.976,
+   "d": 8.83,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: מכוונים צלחת באזימוט ובהגבהה, וליד הזניט יש בור מנעול.",
+   "say": "Three things to take away. One: a dish points in azimuth and elevation, and near the zenith lies the keyhole.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    2.22,
+    8.016
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 248.806,
+   "d": 10.486,
+   "cap": "שניים: מעקב לפי תכנית מכוון לפי חיזוי, ומעקב עצמי מתקן לפי האות. צלחת צרה צריכה את שניהם: חצי רוחב אלומה עולה 3 דציבל.",
+   "say": "Two: program track points by prediction, and autotrack corrects by the signal. A narrow dish needs both: half a beamwidth off costs three decibels.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    0.15,
+    3.048,
+    7.188
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 259.292,
+   "d": 10.986,
+   "cap": "שלושה: הדופלר מזיז את התדר בעשרות עד מאות קילו-הרץ, הכי מהר באמצע החליפה. המקלט עוקב אחריו, והמדידה עוזרת לקבוע את המסלול.",
+   "say": "Three: Doppler shifts the frequency by tens to hundreds of kilohertz, fastest mid-pass. The receiver tracks it, and the shift helps fix the orbit.",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    0.15,
+    5.946
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 270.278,
+   "d": 13.328,
+   "cap": "הצלחת מכוונת והמקלט נעול. בנושא הבא, תקציב הקישור: כמה אות בכלל מגיע, והאם הוא מספיק ל-560 מגה-ביט בשנייה?",
+   "say": "The dish points, the receiver is locked. Next topic, the link budget: how much signal arrives, and is it enough for five hundred sixty megabits per second?",
+   "voice": [
+    0.15,
+    12.778
+   ],
+   "cues": [
+    2.634,
+    4.704,
+    8.844
+   ]
+  },
+  {
+   "id": "END",
+   "t": 283.606,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}

@@ -1,0 +1,432 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.562,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.646,
+   "cap": "סיכום הנושא החמישי: מהפוטון לתמונה. האם יש מספיק אור?",
+   "say": "Topic five in brief: from the photon to the picture. Is there enough light?",
+   "voice": [
+    0.15,
+    6.096
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 7.646,
+   "d": 10.072,
+   "cap": "גלאי הוא משטח של סיליקון, מחולק לריבועים זעירים, אחד לכל פיקסל. פוטון שפוגע בריבוע יכול לשחרר בו אלקטרון.",
+   "say": "A detector is a silicon surface cut into tiny squares, one per pixel. A photon that hits a square can free an electron.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    3.876,
+    5.946,
+    9.258
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 17.718,
+   "d": 11.728,
+   "cap": "לא כל פוטון מצליח: בגלאים טובים, יותר מחצי. ומעל כ-1.1 מיקרומטר הסיליקון עיוור, ולאינפרה-אדום צריך חומרים אחרים.",
+   "say": "Not every photon succeeds: in good detectors, more than half do. And above about one point one micrometers silicon is blind, so the infrared needs other materials.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    3.876,
+    8.43
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.446,
+   "d": 8.416,
+   "cap": "האלקטרונים נאספים בבאר. בסוף החשיפה סופרים אותם, והספירה הופכת למספר.",
+   "say": "The electrons gather in a well. When the exposure ends they are counted, and the count becomes a number.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.22,
+    5.118,
+    7.602
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 37.862,
+   "d": 9.658,
+   "cap": "ב-n סיביות יש 2 בחזקת n רמות: 256 ב-8 סיביות, 2,048 ב-11 סיביות.",
+   "say": "With n bits there are two to the power n levels: two hundred fifty-six in eight bits, two thousand forty-eight in eleven.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    4.29,
+    6.36,
+    8.844
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 47.52,
+   "d": 12.542,
+   "cap": "סיביות קובעות כמה דרגות של אפור יש, לא כמה התמונה חדה. ובאר מלאה היא רוויה: אור נוסף כבר לא משנה את המספר.",
+   "say": "Bits set how many shades of gray there are, not how sharp the picture is. And a full well is saturation: more light no longer changes the number.",
+   "voice": [
+    0.15,
+    11.992
+   ],
+   "cues": [
+    2.634,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 60.062,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 60.662,
+   "d": 12.97,
+   "cap": "ואיך נבנית התמונה? במצלמת pushbroom יש שורה ארוכה אחת של גלאים, לרוחב המסלול. תנועת הלוויין דוחפת אותה קדימה, והתמונה נבנית שורה אחרי שורה.",
+   "say": "How is the picture built? A pushbroom camera has one long row of detectors, across the track. The satellite's motion pushes it forward, and the picture grows line by line.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    4.704,
+    9.258,
+    11.328
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 73.632,
+   "d": 10.9,
+   "cap": "כל שורה צריך לקרוא בדיוק כשהקרקע זזה פיקסל אחד. לכן זמן השורה שווה ל-GSD חלקי מהירות הסריקה.",
+   "say": "Each line must be read exactly when the ground has moved one pixel. So the line time equals the GSD divided by the scan speed.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    4.704,
+    6.774,
+    10.086
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 84.532,
+   "d": 10.486,
+   "cap": "במספרים: 30 ס״מ חלקי 7,060 מטר בשנייה הם 42.5 מיקרו-שניות. יותר מ-23,000 שורות בכל שנייה.",
+   "say": "With numbers: thirty centimeters divided by seven thousand sixty meters per second gives forty-two and a half microseconds. Over twenty-three thousand lines every second.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    0.978,
+    2.634,
+    5.532,
+    8.844
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 95.018,
+   "d": 8.816,
+   "cap": "זמן שורה ארוך פי 2 דוחס את התמונה לאורך המסלול. זמן שורה קצר מדי מותח אותה.",
+   "say": "A line time twice too long squeezes the picture along the track. A line time too short stretches it.",
+   "voice": [
+    0.15,
+    8.266
+   ],
+   "cues": [
+    2.634,
+    7.188
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 103.834,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 104.434,
+   "d": 13.384,
+   "cap": "ומה עושים בתאורה חלשה? אי אפשר פשוט להאריך את זמן השורה: התמונה תידחס. במקום זה הלוויין מסתובב בזמן הצילום, והשורה נעה על הקרקע לאט יותר.",
+   "say": "And in poor light? You cannot simply lengthen the line time: the picture would be squeezed. Instead the satellite rotates while imaging, and the line moves over the ground more slowly.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    3.048,
+    8.016,
+    12.57
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 117.818,
+   "d": 12.142,
+   "cap": "בחצי ממהירות הסריקה זמן השורה כפול: פי 2 אור בכל פיקסל. המחיר: בשש שניות מצלמים רצועה של 21 ק״מ במקום 42.",
+   "say": "At half the scan speed the line time doubles: twice the light in every pixel. The price: in six seconds, a strip of twenty-one kilometers instead of forty-two.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    0.564,
+    3.876,
+    9.672
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 129.96,
+   "d": 7.988,
+   "cap": "זה נקרא קיזוז: מאטים את הסריקה ומקבלים יותר אור, על חשבון השטח.",
+   "say": "This is called scan compensation: you slow the scan and gain light, at the cost of area.",
+   "voice": [
+    0.15,
+    7.438
+   ],
+   "cues": [
+    1.806,
+    6.774
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 137.948,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 138.548,
+   "d": 9.658,
+   "cap": "ויש מספיק אור? פוטונים מגיעים באקראי, כמו טיפות גשם. לכן יש רעש, בערך השורש של מספר הפוטונים.",
+   "say": "And is there enough light? Photons arrive at random, like raindrops. So there is noise, about the square root of the count.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.462,
+    5.946,
+    7.602
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 148.206,
+   "d": 11.728,
+   "cap": "100 אלקטרונים: רעש של 10, ויחס אות לרעש של 10. 10,000 אלקטרונים: יחס של 100. ככל שהבאר מלאה יותר, התמונה נקייה יותר.",
+   "say": "A hundred electrons: noise of ten, a signal-to-noise ratio of ten. Ten thousand electrons: a ratio of a hundred. The fuller the well, the cleaner the picture.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    0.564,
+    3.462,
+    5.118,
+    10.086
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 159.934,
+   "d": 8.416,
+   "cap": "הפיקסל שלנו, 30 ס״מ, אוסף בזמן שורה אחד רק כ-470 אלקטרונים: יחס אות לרעש של כ-22.",
+   "say": "Our thirty-centimeter pixel collects only about four hundred seventy electrons in one line time: a ratio of about twenty-two.",
+   "voice": [
+    0.15,
+    7.866
+   ],
+   "cues": [
+    2.634,
+    7.602
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 168.35,
+   "d": 14.212,
+   "cap": "אז למה לא פשוט להקטין את הפיקסל? חצי צלע היא רבע שטח וחצי זמן שורה: פי 8 פחות אור. כ-60 אלקטרונים, ויחס של כ-8.",
+   "say": "So why not just shrink the pixel? Half the side means a quarter of the area and half the line time: eight times less light. About sixty electrons, a ratio of about eight.",
+   "voice": [
+    0.15,
+    13.662
+   ],
+   "cues": [
+    1.806,
+    5.118,
+    8.844,
+    10.914
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 182.562,
+   "d": 15.026,
+   "cap": "הפתרון הוא TDI: כמה שורות גלאים זו אחרי זו, והמטען נע יחד עם הדמות. 16 שורות אוספות פי 16 אור, ויחס האות לרעש משתפר פי 4, לכ-86.",
+   "say": "The fix is TDI: several rows of detectors one after another, with the charge moving along with the image. Sixteen rows collect sixteen times the light, and the ratio improves fourfold, to about eighty-six.",
+   "voice": [
+    0.15,
+    14.476
+   ],
+   "cues": [
+    2.22,
+    5.532,
+    8.016,
+    12.57
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 197.588,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 198.188,
+   "d": 15.868,
+   "cap": "אז מה צריכה מצלמה שרואה מכונית? מראה של כמטר. אורך מוקד של כ-13 מטר, מקופל. שורה של עשרות אלפי גלאים. TDI. ומסלול נמוך.",
+   "say": "So what does a camera that sees a car need? A mirror about a meter wide. A focal length of about thirteen meters, folded. A row of tens of thousands of detectors. TDI. And a low orbit.",
+   "voice": [
+    0.15,
+    15.318
+   ],
+   "cues": [
+    4.704,
+    7.188,
+    10.5,
+    13.398,
+    15.054
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 214.056,
+   "d": 16.368,
+   "cap": "ויש מחיר. 35,000 גלאים של 30 ס״מ מכסים פס של 10.5 ק״מ בלבד. מצלמות מיפוי מוותרות על הפרט ומרוויחות שטח: 185 ק״מ, ואפילו 290.",
+   "say": "And there is a price. Thirty-five thousand detectors of thirty centimeters cover a strip only ten and a half kilometers wide. Mapping cameras give up detail and gain area: a hundred eighty-five kilometers, even two hundred ninety.",
+   "voice": [
+    0.15,
+    15.818
+   ],
+   "cues": [
+    1.806,
+    6.36,
+    8.844,
+    15.054
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 230.424,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 231.024,
+   "d": 12.142,
+   "cap": "שלושה דברים לקחת. אחד: פוטונים משחררים אלקטרונים בבאר של כל פיקסל, והספירה הופכת למספר. סיביות הן רמות בהירות, לא חדות, ובאר מלאה היא רוויה.",
+   "say": "Three takeaways. One: photons free electrons in each pixel's well, and the count becomes a number. Bits are brightness levels, not sharpness, and a full well is saturation.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    0.978,
+    6.774
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 243.166,
+   "d": 12.556,
+   "cap": "שניים: מצלמת pushbroom בונה את התמונה שורה אחרי שורה. זמן השורה הוא ה-GSD חלקי מהירות הסריקה: 42.5 מיקרו-שניות בפיקסל שלנו.",
+   "say": "Two: a pushbroom camera builds the picture line by line. The line time is the GSD divided by the scan speed: forty-two and a half microseconds for our pixel.",
+   "voice": [
+    0.15,
+    12.006
+   ],
+   "cues": [
+    0.15,
+    5.118
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 255.722,
+   "d": 17.61,
+   "cap": "שלושה: הרעש הוא שורש מספר הפוטונים. פיקסל קטן פי 2 מקבל פי 8 פחות אור. TDI ומראה גדולה מחזירים את האור, והמחיר של רזולוציה גבוהה הוא פס צר.",
+   "say": "Three: the noise is the square root of the photon count. A pixel half the size gets eight times less light. TDI and a big mirror bring the light back, and the price of fine detail is a narrow strip.",
+   "voice": [
+    0.15,
+    17.06
+   ],
+   "cues": [
+    0.15,
+    13.398
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 273.332,
+   "d": 10.43,
+   "cap": "זה היה הנושא האחרון. בסיכום הפרק נחבר את הכול, ותתכננו מצלמה בעצמכם.",
+   "say": "That was the last topic. In the chapter summary we tie it all together, and you design a camera yourself.",
+   "voice": [
+    0.15,
+    9.88
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    6.774
+   ]
+  },
+  {
+   "id": "END",
+   "t": 283.762,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

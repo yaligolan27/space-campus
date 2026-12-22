@@ -1,0 +1,463 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 282.1,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 9.958,
+   "cap": "סיכום קצר של הנושא השלישי: מה הרעש עושה לאות, ומתי הביטים מתחילים לטעות?",
+   "say": "A short summary of topic three: what does noise do to a signal, and when do the bits start to go wrong?",
+   "voice": [
+    0.15,
+    9.408
+   ],
+   "cues": [
+    3.462
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 10.958,
+   "d": 9.244,
+   "cap": "רעש הוא כל מה שהמקלט קולט ולא נשלח מהמקור: כמו אנשים שמדברים ברקע בזמן שיחה עם חבר.",
+   "say": "Noise is whatever the receiver picks up that the source didn't send: like people talking behind you while a friend speaks.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.15,
+    5.532
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 20.202,
+   "d": 9.658,
+   "cap": "יש רעש שאי אפשר לברוח ממנו: בכל מוליך, האלקטרונים החופשיים רוטטים מהחום. זה רעש תרמי, והוא נמצא בכל נגד, כבל ומגבר.",
+   "say": "Some noise can't be escaped: in every conductor, free electrons jitter with heat. That's thermal noise, in every resistor, cable and amplifier.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.048,
+    5.946,
+    7.602
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 29.86,
+   "d": 10.486,
+   "cap": "ההספק שלו גדל עם הטמפרטורה, ועם רוחב הפס שהמקלט מקשיב לו. פס רחב פי 10 אוסף פי 10 רעש.",
+   "say": "Its power grows with the temperature, and with the band the receiver listens to. A band ten times wider collects ten times the noise.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    3.876,
+    6.774
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 40.346,
+   "d": 10.472,
+   "cap": "הערכים שלו אקראיים, אבל רובם קרובים לאפס, וערכים גדולים נדירים: צורת פעמון, שהרוחב שלה הוא עוצמת הרעש.",
+   "say": "Its values are random, but most are near zero and large ones are rare: a bell shape, whose width is the noise strength.",
+   "voice": [
+    0.15,
+    9.922
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    6.36,
+    7.602
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 50.818,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 51.418,
+   "d": 10.9,
+   "cap": "כמה רעש זה הרבה? תלוי באות. מה שקובע הוא היחס: יחס אות לרעש, הספק האות חלקי הספק הרעש.",
+   "say": "How much noise is a lot? It depends on the signal. What counts is the signal-to-noise ratio: the signal's power divided by the noise's power.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    4.29,
+    6.774,
+    8.43
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 62.318,
+   "d": 12.142,
+   "cap": "דוגמה: לסינוס של וולט אחד יש הספק של חצי וואט. לרעש של 0.3 וולט, 0.09 וואט. היחס: פי 5.6.",
+   "say": "An example: a sine of one volt has a power of half a watt. Noise of point three volts has point zero nine. The ratio: five point six.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    1.392,
+    5.946,
+    10.086
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 74.46,
+   "d": 12.97,
+   "cap": "הפתרון המתבקש הוא להגביר. אבל מגבר מגדיל הכול פי 10, את האות ואת הרעש יחד. היחס לא משתפר, והמגבר אף מוסיף רעש משלו.",
+   "say": "The obvious fix is to amplify. But an amplifier makes everything ten times bigger, signal and noise together. The ratio doesn't improve; the amplifier even adds noise of its own.",
+   "voice": [
+    0.15,
+    12.42
+   ],
+   "cues": [
+    2.22,
+    7.188,
+    8.844,
+    10.5
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 87.43,
+   "d": 10.158,
+   "cap": "את היחס משפרים רק לפני שהרעש מתערבב באות: משדר חזק יותר, אנטנה גדולה יותר, מקלט קר יותר, פס צר יותר.",
+   "say": "The ratio is improved only before the noise mixes in: a stronger transmitter, a bigger antenna, a colder receiver, a narrower band.",
+   "voice": [
+    0.15,
+    9.608
+   ],
+   "cues": [
+    2.22,
+    5.118,
+    6.36,
+    7.602,
+    8.844
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 97.588,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 98.188,
+   "d": 10.9,
+   "cap": "היחסים בתקשורת לוויינים נעים מחלקי מאה ועד פי מיליון. לכן כותבים אותם בדציבלים: סופרים אפסים וכופלים ב-10.",
+   "say": "The ratios in satellite links run from one hundredth to a million. So engineers write them in decibels: count the zeros and multiply by ten.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    4.704,
+    7.188,
+    8.43
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 109.088,
+   "d": 10.072,
+   "cap": "פי 10 הוא 10 דציבל. פי 100 הוא 20. פי מיליון, 60. ולחלוקה מוסיפים מינוס: חלקי 1,000 הוא מינוס 30.",
+   "say": "Times ten is ten decibels. Times a hundred, twenty. Times a million, sixty. And dividing gives a minus: one thousandth is minus thirty.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    0.564,
+    3.048,
+    4.704,
+    7.188
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 119.16,
+   "d": 10.072,
+   "cap": "ועוד כלל אחד: פי 2 הוא 3 דציבל. וכפל של יחסים הופך לחיבור של דציבלים: פי 2,000 הוא 30 ועוד 3, כלומר 33 דציבל.",
+   "say": "One more rule: times two is three decibels. And multiplying ratios becomes adding decibels: times two thousand is thirty plus three. Thirty-three decibels.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    1.806,
+    5.118,
+    6.774,
+    8.844
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 129.232,
+   "d": 12.228,
+   "cap": "ואות GPS מגיע למקלט ביחס של מינוס 19 דציבל בערך: הוא חלש מהרעש פי 60 עד 80. בנושא 5 נראה איך המקלט מוצא אותו בכל זאת.",
+   "say": "And a GPS signal arrives at about minus nineteen decibels: sixty to eighty times weaker than the noise. Topic five shows how the receiver still finds it.",
+   "voice": [
+    0.15,
+    11.678
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 141.46,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 142.06,
+   "d": 10.9,
+   "cap": "כשהאות הוא ביטים, השאלה המעשית היא כמה מהם מתהפכים. נניח ש-1 נשלח כמתח של פלוס וולט, ו-0 כמינוס וולט.",
+   "say": "With bits, the practical question is how many flip. Say a one is sent as plus one volt, and a zero as minus one volt.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    3.462,
+    4.704,
+    8.43
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 152.96,
+   "d": 10.9,
+   "cap": "המקלט מודד את המתח באמצע כל ביט, ומשווה אותו לסף החלטה: מעל אפס, 1. מתחת, 0.",
+   "say": "The receiver measures the voltage in the middle of each bit, and compares it with a decision threshold: above zero, a one. Below, a zero.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    3.048,
+    7.188,
+    7.602,
+    9.258
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 163.86,
+   "d": 11.314,
+   "cap": "שגיאה קורית כשהרעש, ברגע המדידה, דוחף את הערך אל הצד הלא נכון של הסף. החלק של הביטים שמתהפכים הוא קצב שגיאות הביטים.",
+   "say": "An error happens when the noise, at that moment, pushes the value across the threshold. The share of bits that flip is the bit error rate.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.564,
+    5.118,
+    10.5
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 175.174,
+   "d": 13.798,
+   "cap": "והעקומה תלולה מאוד. ב-7 דציבל, ביט אחד מכל 1,300 שגוי. ב-10 דציבל, הספק כפול בלבד, אחד מכל 260,000: פי מאתיים פחות.",
+   "say": "And the curve is very steep. At seven decibels, one bit in thirteen hundred is wrong. At ten, only twice the power, one in two hundred sixty thousand: two hundred times fewer.",
+   "voice": [
+    0.15,
+    13.248
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    7.188,
+    12.984
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 188.972,
+   "d": 14.298,
+   "cap": "למה? שגיאה דורשת רעש רחוק, בזנב של הפעמון, והזנב יורד מהר. לכן מתחת לרמה מסוימת הקישור לא שמיש, וכמה דציבלים מעליה הוא כמעט מושלם.",
+   "say": "Why? An error needs noise far out in the bell's tail, and the tail drops fast. So below a certain level the link is useless, and a few decibels above, almost perfect.",
+   "voice": [
+    0.15,
+    13.748
+   ],
+   "cues": [
+    4.29,
+    6.36,
+    10.086,
+    12.984
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 203.27,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 203.87,
+   "d": 11.314,
+   "cap": "בדרך ארוכה האות עובר דרך תחנות ממסר. ממסר אנלוגי מגביר ומשדר הלאה הכול, כולל הרעש, והרעש מצטבר מקטע לקטע.",
+   "say": "On a long path the signal passes through relays. An analog relay amplifies and passes on everything, noise included, so noise piles up hop after hop.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    3.462,
+    4.29,
+    8.844
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 215.184,
+   "d": 13.384,
+   "cap": "ממסר דיגיטלי מחליט מה היה כל ביט, ושולח הלאה ביט חדש ונקי. אחרי עשרה קטעים: באנלוגי, ביט אחד מכל שבעה שגוי. בדיגיטלי, אחד מכל 230.",
+   "say": "A digital relay decides what each bit was, and sends on a fresh, clean bit. After ten hops: analog, one bit in seven is wrong. Digital, one in two hundred thirty.",
+   "voice": [
+    0.15,
+    12.834
+   ],
+   "cues": [
+    0.564,
+    5.532,
+    6.774,
+    9.258,
+    12.57
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 228.568,
+   "d": 10.158,
+   "cap": "ואת השגיאות שנשארו אפשר לתקן: קוד לתיקון שגיאות מוסיף לפני השידור ביטים מחושבים, והמקלט מתקן בעזרתם.",
+   "say": "And the remaining errors can be corrected: an error-correcting code adds computed bits before sending, and the receiver uses them to repair.",
+   "voice": [
+    0.15,
+    9.608
+   ],
+   "cues": [
+    2.634,
+    3.876,
+    8.844
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 238.726,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 239.326,
+   "d": 10.486,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: רעש תרמי קיים בכל מקלט. מה שקובע הוא יחס האות לרעש, ומגבר לא משפר אותו.",
+   "say": "Three things to take away. One: thermal noise is in every receiver. What counts is the signal-to-noise ratio, and an amplifier doesn't improve it.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    2.22,
+    7.188,
+    8.43
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 249.812,
+   "d": 7.174,
+   "cap": "שניים: דציבלים סופרים אפסים. פי 10 הוא 10, פי 2 הוא 3, וכפל הופך לחיבור.",
+   "say": "Two: decibels count zeros. Times ten is ten, times two is three, and multiplying becomes adding.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    0.15,
+    2.22,
+    3.876,
+    6.36
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 256.986,
+   "d": 12.228,
+   "cap": "שלושה: ביט מתהפך כשהרעש חוצה את סף ההחלטה, וקצב השגיאות יורד בתלילות. ממסר דיגיטלי משחזר את הביטים ולא צובר רעש.",
+   "say": "Three: a bit flips when noise crosses the decision threshold, and the error rate falls steeply. A digital relay rebuilds the bits and piles up no noise.",
+   "voice": [
+    0.15,
+    11.678
+   ],
+   "cues": [
+    0.15,
+    3.876,
+    6.36,
+    7.602
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 269.214,
+   "d": 12.086,
+   "cap": "בגרף של מתח מול זמן אי אפשר להפריד בין הרעש לאות. אבל הם שונים בתדרים שלהם. בנושא הבא: מסתכלים על אות דרך התדרים שלו.",
+   "say": "Against time, noise and signal can't be pulled apart. But they differ in their frequencies. Next topic: looking at a signal through its frequencies.",
+   "voice": [
+    0.15,
+    11.536
+   ],
+   "cues": [
+    0.564,
+    5.946,
+    6.36
+   ]
+  },
+  {
+   "id": "END",
+   "t": 281.3,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

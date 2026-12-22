@@ -1,0 +1,315 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 159.602,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.2,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.2,
+   "d": 5.404,
+   "cap": "לוויין GPS נמצא כ-20,000 ק״מ מעל הראש שלך.",
+   "say": "A GPS satellite is about twenty thousand kilometers above your head.",
+   "voice": [
+    0.15,
+    4.854
+   ],
+   "cues": [
+    2.22
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 6.604,
+   "d": 9.658,
+   "cap": "כשהאות שלו מגיע לטלפון, נשארת ממנו בערך עשירית של מיליונית של מיליארדית וואט.",
+   "say": "By the time its signal reaches your phone, about a tenth of a millionth of a billionth of a watt is left.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 16.262,
+   "d": 8.83,
+   "cap": "כל כך מעט, שהרעש שהמקלט של הטלפון מייצר בעצמו, רק מפני שהוא חם, חזק מהאות פי עשרות.",
+   "say": "So little that the noise the phone's receiver makes by itself, just because it's warm, is tens of times stronger.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    1.806,
+    5.946,
+    6.774
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 25.092,
+   "d": 10.158,
+   "cap": "ובכל זאת הטלפון מוצא את האות בתוך שניות, ומודד את זמן ההגעה שלו בדיוק של כמה עשרות מיליארדיות שנייה.",
+   "say": "And yet the phone finds the signal within seconds, and times its arrival to a few tens of billionths of a second.",
+   "voice": [
+    0.15,
+    9.608
+   ],
+   "cues": [
+    3.462,
+    5.118
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 35.25,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 35.85,
+   "d": 6.346,
+   "cap": "באותו רגע, לוויין צילום כמו Sentinel-2 חולף מעל תחנת קרקע.",
+   "say": "At the same moment, an imaging satellite like Sentinel-2 passes over a ground station.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    3.462,
+    5.532
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 42.196,
+   "d": 8.83,
+   "cap": "ובדקות הספורות שבהן הוא מעל האופק, הוא שופך אליה תמונות בקצב של מאות מגה-ביט בשנייה.",
+   "say": "In the few minutes it's above the horizon, it pours images down to it at hundreds of megabits a second.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.048,
+    6.36
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 51.026,
+   "d": 12.142,
+   "cap": "כל פיקסל בתמונות היה פעם כמות אור על חיישן. הוא הפך למתח, למספר, לרצף ביטים ולשינויים זעירים בגל רדיו.",
+   "say": "Every pixel was once an amount of light on a sensor. It became a voltage, a number, a string of bits, and tiny changes in a radio wave.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    3.048,
+    5.946,
+    6.774,
+    8.43,
+    10.914
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 63.168,
+   "d": 5.19,
+   "cap": "ובתחנה, הוא עבר את כל הדרך בחזרה.",
+   "say": "And at the station, it went all the way back.",
+   "voice": [
+    0.15,
+    4.64
+   ],
+   "cues": [
+    3.876
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 68.358,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 68.958,
+   "d": 10.986,
+   "cap": "הפרק הזה הוא השפה של הדרך הזו. ושאלה אחת עוברת בו: איך הופכים מידע לגל רדיו, ובחזרה?",
+   "say": "This chapter is the language of that path. One question runs through it: how do you turn information into a radio wave, and back?",
+   "voice": [
+    0.15,
+    10.436
+   ],
+   "cues": [
+    1.806,
+    3.876
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 79.944,
+   "d": 5.932,
+   "cap": "שישה נושאים. קודם, מה זורם בכבל: מטען, שדה, מתח וזרם.",
+   "say": "Six topics. First, what flows in a cable: charge, field, voltage and current.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    0.15,
+    3.048
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 85.876,
+   "d": 5.932,
+   "cap": "אחר כך, איך אות רציף הופך למספרים, ומה הרעש עושה להם.",
+   "say": "Then how a continuous signal becomes numbers, and what noise does to them.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    2.634,
+    3.876
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 91.808,
+   "d": 6.346,
+   "cap": "איך מסתכלים על אות כעל אוסף של תדרים, כדי לנקות אותו.",
+   "say": "How to look at a signal as a set of frequencies, to clean it.",
+   "voice": [
+    0.15,
+    5.796
+   ],
+   "cues": [
+    4.29,
+    5.118
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 98.154,
+   "d": 9.33,
+   "cap": "איך מוצאים אות מוכר שחלש מהרעש. ואיך שמים ביטים על גל רדיו.",
+   "say": "How to find a known signal that's weaker than the noise. And how to put bits on a radio wave.",
+   "voice": [
+    0.15,
+    8.78
+   ],
+   "cues": [
+    3.048,
+    6.36
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 107.484,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 108.084,
+   "d": 11.728,
+   "cap": "בסוף הפרק נדע להסביר את שני הסיפורים. ופרקי המכ״ם, הניווט ותחנת הקרקע יישענו על מה שנלמד כאן.",
+   "say": "By the end we'll be able to explain both stories. And the chapters on radar, navigation and the ground station will lean on what we learn here.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    3.462,
+    5.946
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 119.812,
+   "d": 7.174,
+   "cap": "נחשב יחס אות לרעש בדציבלים, נקרא ספקטרום, ונשווה בין AM, FM ו-PSK.",
+   "say": "We'll compute a signal-to-noise ratio in decibels, read a spectrum, and compare AM, FM and PSK.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    2.634,
+    3.876,
+    4.704
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 126.986,
+   "d": 10.486,
+   "cap": "מה צריך: חשבון של בית ספר, ומפרק 8: גל, תדירות, אורך גל ומהירות האור. לוגריתמים לא צריך: את הדציבלים סופרים באפסים.",
+   "say": "What you need: school math, and from chapter eight, wave, frequency, wavelength and the speed of light. No logarithms: decibels are counted in zeros.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    9.672
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 137.472,
+   "d": 12.142,
+   "cap": "המתמטיקה של פורייה ושל הקורלציה מחכה בתיבות העמקה, ואפשר לדלג עליה. זה כשעתיים, ועוד כשעה למבחני התרגול.",
+   "say": "The math of Fourier and of correlation waits in deep-dive boxes, and you can skip it. It takes about two hours, plus about an hour of practice quizzes.",
+   "voice": [
+    0.15,
+    11.592
+   ],
+   "cues": [
+    1.392,
+    5.946,
+    8.016
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 149.614,
+   "d": 9.188,
+   "cap": "מתחילים בשאלה פשוטה: מה זז בתוך כבל כשעובר בו אות?",
+   "say": "We start with a simple question: what moves inside a cable when a signal goes through it?",
+   "voice": [
+    0.15,
+    8.638
+   ],
+   "cues": [
+    3.048,
+    4.29
+   ]
+  },
+  {
+   "id": "END",
+   "t": 158.802,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+}

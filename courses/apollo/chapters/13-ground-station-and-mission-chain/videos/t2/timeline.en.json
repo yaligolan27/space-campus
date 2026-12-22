@@ -1,0 +1,519 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 284.95,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.474,
+   "cap": "סיכום הנושא השני: איך צלחת אחת שומעת לחישה מלוויין במרחק אלפי קילומטרים?",
+   "say": "Topic two in brief: how does one dish hear a whisper from thousands of kilometers away?",
+   "voice": [
+    0.15,
+    6.924
+   ],
+   "cues": []
+  },
+  {
+   "id": "a1",
+   "t": 8.474,
+   "d": 10.072,
+   "cap": "לוויין משדר וואטים בודדים, כמו נורת לד, ממרחק של עד שלושת אלפים ק״מ. אם האנרגיה תתפזר לכל הכיוונים, יגיע מעט מדי.",
+   "say": "A satellite sends a few watts, like an LED bulb, from up to three thousand kilometers. Spread every way, too little would arrive.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    2.22,
+    5.946,
+    7.188
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 18.546,
+   "d": 7.174,
+   "cap": "אנטנה ממירה זרם חשמלי משתנה לגל, ובקליטה, גל לזרם.",
+   "say": "An antenna turns an alternating current into a wave, and a received wave back into current.",
+   "voice": [
+    0.15,
+    6.624
+   ],
+   "cues": [
+    2.22,
+    4.704
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 25.72,
+   "d": 6.76,
+   "cap": "מוט באורך חצי גל משדר כמעט לכל הצדדים. רוב האנטנות בעולם הן כאלה, בלי צלחת.",
+   "say": "A half-wave rod sends almost every way. Most antennas are like that, with no dish.",
+   "voice": [
+    0.15,
+    6.21
+   ],
+   "cues": [
+    0.978,
+    3.048
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 32.48,
+   "d": 10.786,
+   "cap": "כדי לשדר לכיוון אחד, אנטנה צריכה להיות גדולה ביחס לאורך הגל: 3.7 ס״מ בתחום X. הדרך הזולה היא מראה.",
+   "say": "To beam one way, an antenna must be large against the wavelength, three point seven centimeters in X band. The cheap way: a mirror.",
+   "voice": [
+    0.15,
+    10.236
+   ],
+   "cues": [
+    3.462,
+    5.118,
+    9.672
+   ]
+  },
+  {
+   "id": "T1",
+   "t": 43.266,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "b1",
+   "t": 43.866,
+   "d": 8.83,
+   "cap": "במוקד הצלחת יש קופסה קטנה, המזין. היא האנטנה עצמה, והצלחת היא מחזיר: מראה פרבולית.",
+   "say": "At the focus sits a small box, the feed: the antenna itself. The dish is a reflector, a parabolic mirror.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    3.462,
+    6.774
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 52.696,
+   "d": 10.9,
+   "cap": "גל שמגיע לאורך הציר מגיע למוקד באותו מופע, כי הדרך של כל קרן שווה. האות הוא סכום של כל הצלחת.",
+   "say": "Along the axis every ray travels the same distance, so all reach the focus in phase. The signal is the sum of the whole dish.",
+   "voice": [
+    0.15,
+    10.35
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    8.43
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 63.596,
+   "d": 9.244,
+   "cap": "בהטיה של ארבע מעלות הסכום יורד ביותר מחצי. הצלחת שומעת היטב רק את הכיוון שאליו היא מכוונת.",
+   "say": "Tilt the wave four degrees, and the sum falls by more than half. The dish hears well only where it points.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    1.392,
+    7.188
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 72.84,
+   "d": 13.784,
+   "cap": "הספר כותב שלרוב האנטנות יש צלחת, ושהיא מפזרת את הגלים. בפועל לרובן אין, והצלחת מרכזת: היא הופכת את מה שהמזין מפזר לאלומה צרה.",
+   "say": "The book says most antennas have a dish, and that it scatters waves. In fact most have none, and the dish concentrates: it turns the feed's spread into a narrow beam.",
+   "voice": [
+    0.15,
+    13.234
+   ],
+   "cues": [
+    0.564,
+    7.188,
+    12.57
+   ]
+  },
+  {
+   "id": "T2",
+   "t": 86.624,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "c1",
+   "t": 87.224,
+   "d": 8.83,
+   "cap": "שבח: פי כמה האנטנה משדרת חזק יותר לכיוון הטוב ביותר, לעומת אנטנה איזוטרופית שמשדרת שווה לכל הכיוונים.",
+   "say": "Gain: how many times stronger an antenna sends in its best direction than an isotropic one, sending equally every way.",
+   "voice": [
+    0.15,
+    8.28
+   ],
+   "cues": [
+    0.15,
+    5.946
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 96.054,
+   "d": 8.716,
+   "cap": "השבח לא מוסיף אנרגיה. אנטנה היא לא מגבר: מה שהולך לכיוון אחד נלקח מכל השאר.",
+   "say": "Gain adds no energy; an antenna is no amplifier. What goes one way is taken from all the others.",
+   "voice": [
+    0.15,
+    8.166
+   ],
+   "cues": [
+    1.392,
+    3.462,
+    5.946
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 104.77,
+   "d": 11.314,
+   "cap": "לצלחת: G שווה η כפול πD חלקי λ, בריבוע: D הקוטר, λ אורך הגל, η הנצילות. ביחידות dBi: דציבלים ביחס לאיזוטרופית.",
+   "say": "For a dish, G equals eta times pi D over lambda, squared: D the diameter, lambda the wavelength, eta the efficiency. In dBi: decibels over isotropic.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    1.806,
+    5.946,
+    9.258
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 116.084,
+   "d": 8.002,
+   "cap": "רוחב האלומה: הזווית בין שתי נקודות חצי העוצמה, 3 דציבל מתחת לשיא: בערך 70λ/D מעלות.",
+   "say": "Beamwidth is the angle between the half-power points, three decibels down: about seventy lambda over D, in degrees.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    2.634,
+    5.118
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 124.086,
+   "d": 9.244,
+   "cap": "דוגמה: צלחת של 7.5 מטר בתחום X היא 200 אורכי גל. השבח שלה כ-54 dBi: ריכוז של פי רבע מיליון.",
+   "say": "Example: a seven-and-a-half-meter dish in X band spans two hundred wavelengths. Gain: about fifty-four dBi, a quarter of a million times.",
+   "voice": [
+    0.15,
+    8.694
+   ],
+   "cues": [
+    0.978,
+    3.462,
+    5.532,
+    6.774
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 133.33,
+   "d": 8.002,
+   "cap": "האלומה שלה רחבה כשליש מעלה: במרחק 1,000 ק״מ, עיגול בקוטר של כשישה קילומטרים.",
+   "say": "Its beam is a third of a degree: at a thousand kilometers, a circle some six kilometers across.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    1.806,
+    6.36
+   ]
+  },
+  {
+   "id": "c7",
+   "t": 141.332,
+   "d": 10.486,
+   "cap": "חצי מהקוטר: רבע מהשבח, 6 דציבל פחות, ואלומה רחבה פי שניים. בתחום S אותה צלחת נותנת 43 dBi.",
+   "say": "Half the diameter: a quarter of the gain, six decibels less, and twice the beam. In S band the same dish gives forty-three dBi.",
+   "voice": [
+    0.15,
+    9.936
+   ],
+   "cues": [
+    1.806,
+    5.118,
+    9.258
+   ]
+  },
+  {
+   "id": "c8",
+   "t": 151.818,
+   "d": 4.262,
+   "cap": "לכן צלחת גדולה צריך לכוון בדיוק.",
+   "say": "So a big dish must be pointed precisely.",
+   "voice": [
+    0.15,
+    3.712
+   ],
+   "cues": [
+    3.048
+   ]
+  },
+  {
+   "id": "T3",
+   "t": 156.08,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "d1",
+   "t": 156.68,
+   "d": 11.314,
+   "cap": "אף צלחת לא מנצלת את כל השטח: ההארה לא אחידה, והזרועות מסתירות. הנצילות, החלק שעובד, היא בדרך כלל 55% עד 70%.",
+   "say": "No dish uses all its area: the lighting is uneven, and the arms block some. Efficiency, the share that works, is usually fifty-five to seventy percent.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    2.22,
+    5.118,
+    9.258
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 167.994,
+   "d": 7.888,
+   "cap": "הספר מגדיר יעילות כמה שמתבזבז. זה הפוך: בנצילות של 60%, הולכים לאיבוד 40%.",
+   "say": "The book calls efficiency the waste. It is the reverse: at sixty percent, forty percent is lost.",
+   "voice": [
+    0.15,
+    7.338
+   ],
+   "cues": [
+    2.22,
+    5.532
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 175.882,
+   "d": 5.932,
+   "cap": "עקום הקרינה, בדציבלים: אונה ראשית, ולצידה אונות צד.",
+   "say": "The radiation pattern, in decibels: a main lobe, and beside it, side lobes.",
+   "voice": [
+    0.15,
+    5.382
+   ],
+   "cues": [
+    0.978,
+    2.634,
+    4.704
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 181.814,
+   "d": 11.728,
+   "cap": "בהארה אחידה אונת הצד הראשונה נמוכה ב-17.6 דציבל: בצלחת של 7.5 מטר זה עדיין כ-38 dBi לכיוון לא רצוי. משם נכנס רעש.",
+   "say": "With even lighting the first side lobe is seventeen point six decibels down: on our dish, still thirty-eight dBi toward where we don't want. Noise gets in.",
+   "voice": [
+    0.15,
+    11.178
+   ],
+   "cues": [
+    3.462,
+    7.188,
+    10.086
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 193.542,
+   "d": 11.3,
+   "cap": "החלשה בשוליים מורידה את אונות הצד ל-24.6 דציבל, אבל הנצילות יורדת ל-75% והאלומה מתרחבת. זו פשרה.",
+   "say": "Weaken the rim, and side lobes fall to twenty-four point six decibels down, but efficiency drops to seventy-five percent and the beam widens. A trade-off.",
+   "voice": [
+    0.15,
+    10.75
+   ],
+   "cues": [
+    0.978,
+    3.462,
+    7.188,
+    10.086
+   ]
+  },
+  {
+   "id": "T4",
+   "t": 204.842,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "e1",
+   "t": 205.442,
+   "d": 8.002,
+   "cap": "ולבסוף, קיטוב: הכיוון שבו השדה החשמלי מתנודד. ליניארי, לאורך קו, או מעגלי, שמסתובב פעם בכל מחזור.",
+   "say": "Last, polarization: the direction the electric field swings. Linear, along one line, or circular, turning once a cycle.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.564,
+    3.462,
+    5.532
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 213.444,
+   "d": 10.072,
+   "cap": "אנטנה ליניארית בזווית לגל מאבדת כמו ריבוע הקוסינוס: חצי ב-45 מעלות, 3 דציבל, וכמעט הכול ב-90.",
+   "say": "A linear antenna at an angle to the wave loses as cosine squared: half at forty-five degrees, three decibels; almost all at ninety.",
+   "voice": [
+    0.15,
+    9.522
+   ],
+   "cues": [
+    4.704,
+    6.36,
+    9.258
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 223.516,
+   "d": 11.314,
+   "cap": "והיונוספרה מסובבת את הקיטוב: סיבוב פאראדיי. ב-UHF יותר מסיבוב וחצי, בתחום S כ-20 מעלות, ובתחום X פחות משתיים.",
+   "say": "And the ionosphere turns the polarization: Faraday rotation. At UHF, over a turn and a half; in S band, about twenty degrees; in X, under two.",
+   "voice": [
+    0.15,
+    10.764
+   ],
+   "cues": [
+    0.978,
+    2.634,
+    3.876,
+    9.672
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 234.83,
+   "d": 11.714,
+   "cap": "הפתרון: קיטוב מעגלי. לשדה שמסתובב אין זווית לפספס, בתנאי שכיוון הסיבוב מתאים. לכן תחנות בונות מזינים לשני הכיוונים.",
+   "say": "The fix is circular polarization: a turning field has no angle to miss, if the sense of turning matches. So stations build feeds for both senses.",
+   "voice": [
+    0.15,
+    11.164
+   ],
+   "cues": [
+    1.392,
+    4.29,
+    10.086
+   ]
+  },
+  {
+   "id": "T5",
+   "t": 246.544,
+   "d": 0.6,
+   "cap": ""
+  },
+  {
+   "id": "f1",
+   "t": 247.144,
+   "d": 9.658,
+   "cap": "שלושה דברים לקחת מהנושא. אחד: האנטנה היא המזין, והצלחת היא מראה. שבח הוא ריכוז, לא הגברה.",
+   "say": "Three things to take away. One: the antenna is the feed, and the dish is a mirror. Gain is concentration, not amplification.",
+   "voice": [
+    0.15,
+    9.108
+   ],
+   "cues": [
+    2.22,
+    7.188
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 256.802,
+   "d": 8.002,
+   "cap": "שניים: קוטר כפול או תדר כפול נותנים פי ארבעה שבח, 6 דציבל, ואלומה צרה בחצי.",
+   "say": "Two: double the diameter or the frequency, and gain grows four times, six decibels, as the beam halves.",
+   "voice": [
+    0.15,
+    7.452
+   ],
+   "cues": [
+    0.15,
+    4.29,
+    7.188
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 264.804,
+   "d": 8.088,
+   "cap": "שלושה: אונות צד הן מחיר, וקיטוב מעגלי חסין לסיבוב הלוויין ולסיבוב פאראדיי.",
+   "say": "Three: side lobes are a price, and circular polarization ignores both the satellite's spin and Faraday rotation.",
+   "voice": [
+    0.15,
+    7.538
+   ],
+   "cues": [
+    0.15,
+    3.048
+   ]
+  },
+  {
+   "id": "f4",
+   "t": 272.892,
+   "d": 11.258,
+   "cap": "בנושא הבא: מעקב. איך אלומה של שליש מעלה עוקבת אחרי לוויין שחוצה את השמיים, ומה קורה בדיוק מעל הראש.",
+   "say": "Next topic: tracking. How a beam a third of a degree wide follows a satellite across the sky, and what happens overhead.",
+   "voice": [
+    0.15,
+    10.708
+   ],
+   "cues": [
+    0.978,
+    3.048,
+    8.844
+   ]
+  },
+  {
+   "id": "END",
+   "t": 284.15,
+   "d": 0.8,
+   "cap": ""
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+}
