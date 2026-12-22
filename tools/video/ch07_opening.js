@@ -199,7 +199,7 @@ function o7t3(t) {
 }
 function o7t3Top(t) { o7head(t, 2, 'What else is moving up there?'); rise(t, at('c4', 0.56), () => pill7('how dangerous?', X(1010), 556, C.d, { size: 44 })); }
 function o7t4(t) {
-  const u = t - S('c5'), b = io(t, at('c5', 0.50), 1.0), D = 74, c = { cam: [0, 9, D], look: [0, 0, 0], fov: 40, sun: [-1, 0, 0], spin: 1.2 + 0.03 * u, dx: 280, dy: 34 }, P = G3.earth(c); let F0; if (b > 0) F0 = grp7(b, () => bubble7(c, P, { r0: 10, spin: c.spin, w: 2.4, lines: b })); else F0 = sunFrame7(c.sun, axis7(c.spin));
+  const u = t - S('c5'), b = io(t, at('c5', 0.50), 1.0), D = 74, c = { cam: [0, 9, D], look: [0, 0, 0], fov: 40, sun: [-1, 0, 0], spin: 1.2 + 0.03 * u, dx: 280, dy: 34 }, P = G3.earth(c); let F0; if (b > 0) F0 = grp7(b, () => bubble7(c, P, { r0: 10, spin: c.spin, w: 2.4, lines: b })); F0 = F0 || sunFrame7(c.sun, axis7(c.spin));
   wind7(P, F0, t, { r0: 10 * Math.max(0.12, b), n: 340, from: 56, to: -26, b: 26, speed: 13, len: 2.2, w: 3 }); star7(76, 392, 236, t, { fl: 0.35 + 0.3 * Math.sin(t * 2.2), fa: 0.35, fd: 0.7 }); const q = P([0, 0, 0]); grp(1 - b, () => circle(q.x, q.y, 34, C.a, 3)); return { q: q, b: b };
 }
 function o7t4Top(t, st) { o7head(t, 3, 'Who sends the particles?'); rise(t, at('c5', 0.52), () => pill7('what stands in the way?', 880, 560, C.e, { size: 40 })); rise(t, S('c5') + 0.6, () => note7('not to scale', 380, 588)); }

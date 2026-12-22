@@ -51,7 +51,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 12          # משאיר מקום לבדיקות של PR אחרים, שרצות על אותה מכסה
+      max-parallel: 13          # משאיר מקום לבדיקות של PR אחרים, שרצות על אותה מכסה
       matrix:
         c: ${{ fromJSON(needs.list.outputs.chunks) }}
     steps:

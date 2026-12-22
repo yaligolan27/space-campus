@@ -98,6 +98,7 @@ tools/video/add_sound.sh <that folder> <takes>/en <out> en           # adds narr
 python3 tools/video/publish_video.py <name> en <takes>/en            # after watching it
 ```
 
+Before pushing, `node tools/video/check_frames.js en --video <name>` draws every frame small and lists the ones that throw.
 The narration itself is not in the repo. A short look at motion (`PART=20,24`) is still done here.
 
 ## Files

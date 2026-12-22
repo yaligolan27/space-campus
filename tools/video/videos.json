@@ -396,7 +396,7 @@
     "page": "ch07_t4.html",
     "timeline": "courses/apollo/chapters/07-space-environment/videos/t4",
     "out": "t4",
-    "poster": {"row": "d5", "frac": 0.9}
+    "poster": {"row": "d5", "frac": 0.95}
   },
   "ch07_t5": {
     "title": "Apollo · סיכום נושא 5: קרינה בחלל והשפעתה על לוויינים",
@@ -417,7 +417,7 @@
     "page": "ch08_opening.html",
     "timeline": "courses/apollo/chapters/08-optics-and-eo-imaging/videos/opening",
     "out": "opening",
-    "poster": {"row": "c6", "frac": 0.95}
+    "poster": {"row": "c1", "frac": 0.9}
   },
   "ch08_t1": {
     "title": "Apollo · סיכום נושא 1: גלים, אור והספקטרום",
