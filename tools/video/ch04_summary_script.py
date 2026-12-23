@@ -55,7 +55,7 @@ ROWS = [
          cues=dict(en=["circular", "equator", "north"], he=["מעגלי", "המשווה", "והצפון"]), hold=0.3),
     dict(id="b3", en="Third need: to serve the north. We give up standing still. The Molniya orbit, a long, narrow ellipse inclined at sixty-three point four degrees, lingers for hours over the north.",
          he="צורך שלישי: לשרת את הצפון. מוותרים על העמידה. מסלול מולניה, אליפסה ארוכה וצרה בנטייה של 63.4°, מתעכב שעות מעל הצפון.",
-         say="צורך שלישי: לשרת את הצפון. מוותרים על העמידה. מסלול מוֹלְנִיָה, אֶלִיפְּסָה ארוכה וצרה בנטייה של שישים ושלוש נקודה ארבע מעלות, מתעכב שעות מעל הצפון.",
+         say="צורך שלישי: לשרת את הצפון. מוותרים על העמידה. מסלול מוֹלְנִיָה, אליפסה ארוכה וצרה בנטייה של שישים ושלוש נקודה ארבע מעלות, מתעכב שעות מעל הצפון.",
          cues=dict(en=["north", "Molniya", "sixty-three", "lingers"], he=["הצפון", "מולניה", "שישים", "מתעכב"])),
     dict(id="b4", en="The price: it doesn't stand still. You need three satellites, one after another, and antennas that track them.",
          he="המחיר: הוא לא עומד. צריך שלושה לוויינים בזה אחר זה, ואנטנות שעוקבות אחריהם.",
@@ -147,7 +147,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (the user is choosing the voice)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
@@ -162,7 +162,6 @@ MARKED = [
     ("b1", "הַהַקָּפָה", "homograph: hakafa (lap, orbit) vs ha-kafe (the coffee)", "ha-hakafa"),
     ("b2", "רוֹאֶה", "gender homograph: ro'e (he sees) vs ro'a (she sees)", "ro'e"),
     ("b3", "מוֹלְנִיָה", "Russian name (Molniya)", "molniya"),
-    ("b3", "אֶלִיפְּסָה", "loanword (ellipse)", "elipsa"),
     ("b4", "אַחַר", "homograph: achar (after), in 'one after the other', vs acher (other)", "achar"),
     ("c1", "קוֹטְבִּי", "technical term: kotbi (polar); the bare word can be read kutbi", "kotbi"),
     ("c2", "מְסוֹבֶבֶת", "homograph: mesovev (turns something, active) vs mesuvav (turned)", "mesovevet"),

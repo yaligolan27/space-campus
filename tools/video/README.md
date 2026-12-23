@@ -2,8 +2,9 @@
 
 The Apollo course videos are drawn in code: every frame is a pure function of time, in a 1280x720 design space, with the
 campus tokens and fonts. Nothing here calls a video model. Each video exists in two versions, English (narration in English,
-Hebrew captions) and Hebrew (narration and captions in Hebrew). The timeline's `lang` picks every word on screen; captions are
-always Hebrew.
+Hebrew captions) and Hebrew (narration and captions in Hebrew). The timeline's `lang` picks every word on screen, unless its
+`screen` names another language (`finish(R, screen="he")` in the script, or `SCREEN = "he"`); captions are always Hebrew.
+**How a new video teaches (pace, thinking time, recall, words on screen): `METHOD.md`.** First read it, then write the script.
 
 | video (`--video`) | script document | script rows | scenes |
 |---|---|---|---|
@@ -64,6 +65,45 @@ always Hebrew.
 | `ch08_t4` | `courses/apollo/chapters/08-optics-and-eo-imaging/videos/t4.script.md` | `ch08_t4_script.py` | `ch08_t4.js` + `ch08_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch08_kit.js` |
 | `ch08_t5` | `courses/apollo/chapters/08-optics-and-eo-imaging/videos/t5.script.md` | `ch08_t5_script.py` | `ch08_t5.js` + `ch08_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch08_kit.js` |
 | `ch07_summary` | `courses/apollo/chapters/07-space-environment/videos/summary.script.md` | `ch07_summary_script.py` | `ch07_summary.js` + `ch07_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch07_kit.js` |
+| `ch08_summary` | `courses/apollo/chapters/08-optics-and-eo-imaging/videos/summary.script.md` | `ch08_summary_script.py` | `ch08_summary.js` + `ch08_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch08_kit.js` |
+| `ch09_opening` | `courses/apollo/chapters/09-signals-and-rf/videos/opening.script.md` | `ch09_opening_script.py` | `ch09_opening.js` + `ch09_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t1` | `courses/apollo/chapters/09-signals-and-rf/videos/t1.script.md` | `ch09_t1_script.py` | `ch09_t1.js` + `ch09_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t2` | `courses/apollo/chapters/09-signals-and-rf/videos/t2.script.md` | `ch09_t2_script.py` | `ch09_t2.js` + `ch09_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t3` | `courses/apollo/chapters/09-signals-and-rf/videos/t3.script.md` | `ch09_t3_script.py` | `ch09_t3.js` + `ch09_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t4` | `courses/apollo/chapters/09-signals-and-rf/videos/t4.script.md` | `ch09_t4_script.py` | `ch09_t4.js` + `ch09_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t5` | `courses/apollo/chapters/09-signals-and-rf/videos/t5.script.md` | `ch09_t5_script.py` | `ch09_t5.js` + `ch09_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_t6` | `courses/apollo/chapters/09-signals-and-rf/videos/t6.script.md` | `ch09_t6_script.py` | `ch09_t6.js` + `ch09_t6.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch09_summary` | `courses/apollo/chapters/09-signals-and-rf/videos/summary.script.md` | `ch09_summary_script.py` | `ch09_summary.js` + `ch09_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch09_kit.js` |
+| `ch10_opening` | `courses/apollo/chapters/10-radar-and-sar/videos/opening.script.md` | `ch10_opening_script.py` | `ch10_opening.js` + `ch10_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch10_t1` | `courses/apollo/chapters/10-radar-and-sar/videos/t1.script.md` | `ch10_t1_script.py` | `ch10_t1.js` + `ch10_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch10_t2` | `courses/apollo/chapters/10-radar-and-sar/videos/t2.script.md` | `ch10_t2_script.py` | `ch10_t2.js` + `ch10_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch10_t3` | `courses/apollo/chapters/10-radar-and-sar/videos/t3.script.md` | `ch10_t3_script.py` | `ch10_t3.js` + `ch10_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch10_t4` | `courses/apollo/chapters/10-radar-and-sar/videos/t4.script.md` | `ch10_t4_script.py` | `ch10_t4.js` + `ch10_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch10_t5` | `courses/apollo/chapters/10-radar-and-sar/videos/t5.script.md` | `ch10_t5_script.py` | `ch10_t5.js` + `ch10_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch10_t6` | `courses/apollo/chapters/10-radar-and-sar/videos/t6.script.md` | `ch10_t6_script.py` | `ch10_t6.js` + `ch10_t6.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch10_summary` | `courses/apollo/chapters/10-radar-and-sar/videos/summary.script.md` | `ch10_summary_script.py` | `ch10_summary.js` + `ch10_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch10_kit.js` |
+| `ch11_opening` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/opening.script.md` | `ch11_opening_script.py` | `ch11_opening.js` + `ch11_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
+| `ch11_t1` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/t1.script.md` | `ch11_t1_script.py` | `ch11_t1.js` + `ch11_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
+| `ch11_t2` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/t2.script.md` | `ch11_t2_script.py` | `ch11_t2.js` + `ch11_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
+| `ch11_t3` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/t3.script.md` | `ch11_t3_script.py` | `ch11_t3.js` + `ch11_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
+| `ch11_t4` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/t4.script.md` | `ch11_t4_script.py` | `ch11_t4.js` + `ch11_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
+| `ch11_t5` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/t5.script.md` | `ch11_t5_script.py` | `ch11_t5.js` + `ch11_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
+| `ch11_summary` | `courses/apollo/chapters/11-gnss-and-geolocation/videos/summary.script.md` | `ch11_summary_script.py` | `ch11_summary.js` + `ch11_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch11_kit.js` |
+| `ch12_opening` | `courses/apollo/chapters/12-image-processing-and-compression/videos/opening.script.md` | `ch12_opening_script.py` | `ch12_opening.js` + `ch12_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
+| `ch12_t1` | `courses/apollo/chapters/12-image-processing-and-compression/videos/t1.script.md` | `ch12_t1_script.py` | `ch12_t1.js` + `ch12_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
+| `ch12_t2` | `courses/apollo/chapters/12-image-processing-and-compression/videos/t2.script.md` | `ch12_t2_script.py` | `ch12_t2.js` + `ch12_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
+| `ch12_t3` | `courses/apollo/chapters/12-image-processing-and-compression/videos/t3.script.md` | `ch12_t3_script.py` | `ch12_t3.js` + `ch12_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
+| `ch12_t4` | `courses/apollo/chapters/12-image-processing-and-compression/videos/t4.script.md` | `ch12_t4_script.py` | `ch12_t4.js` + `ch12_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
+| `ch12_t5` | `courses/apollo/chapters/12-image-processing-and-compression/videos/t5.script.md` | `ch12_t5_script.py` | `ch12_t5.js` + `ch12_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
+| `ch12_summary` | `courses/apollo/chapters/12-image-processing-and-compression/videos/summary.script.md` | `ch12_summary_script.py` | `ch12_summary.js` + `ch12_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch12_kit.js` |
+| `ch13_opening` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/opening.script.md` | `ch13_opening_script.py` | `ch13_opening.js` + `ch13_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
+| `ch13_t1` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t1.script.md` | `ch13_t1_script.py` | `ch13_t1.js` + `ch13_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
+| `ch13_t2` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t2.script.md` | `ch13_t2_script.py` | `ch13_t2.js` + `ch13_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
+| `ch13_t3` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t3.script.md` | `ch13_t3_script.py` | `ch13_t3.js` + `ch13_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
+| `ch13_t4` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t4.script.md` | `ch13_t4_script.py` | `ch13_t4.js` + `ch13_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
+| `ch13_t5` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t5.script.md` | `ch13_t5_script.py` | `ch13_t5.js` + `ch13_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
+| `ch13_t6` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t6.script.md` | `ch13_t6_script.py` | `ch13_t6.js` + `ch13_t6.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
+| `ch13_summary` | `courses/apollo/chapters/13-ground-station-and-mission-chain/videos/summary.script.md` | `ch13_summary_script.py` | `ch13_summary.js` + `ch13_summary.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `ch13_kit.js` |
 | `hn02_opening` | `courses/spaceeng/chapters/02-propulsion/videos/opening.script.md` (course הנדסת חלל, Hebrew only) | `hn02_opening_script.py` | `hn02_opening.js` + `hn02_opening.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t1` | `courses/spaceeng/chapters/02-propulsion/videos/t1.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t1_script.py` | `hn02_t1.js` + `hn02_t1.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t2` | `courses/spaceeng/chapters/02-propulsion/videos/t2.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t2_script.py` | `hn02_t2.js` + `hn02_t2.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
@@ -71,6 +111,13 @@ always Hebrew.
 | `hn02_t4` | `courses/spaceeng/chapters/02-propulsion/videos/t4.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t4_script.py` | `hn02_t4.js` + `hn02_t4.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t5` | `courses/spaceeng/chapters/02-propulsion/videos/t5.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t5_script.py` | `hn02_t5.js` + `hn02_t5.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
 | `hn02_t6` | `courses/spaceeng/chapters/02-propulsion/videos/t6.script.md` (course הנדסת חלל, Hebrew only) | `hn02_t6_script.py` | `hn02_t6.js` + `hn02_t6.html`, on `core.js` + `ch01_kit.js` + `hn02_kit.js` |
+| `hn03_opening` | `courses/spaceeng/chapters/03-power/videos/opening.script.md` (course הנדסת חלל, English first) | `hn03_opening_script.py` | `hn03_opening.js` + `hn03_opening.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `hn03_kit.js` |
+| `hn03_t1` | `courses/spaceeng/chapters/03-power/videos/t1.script.md` (course הנדסת חלל, English first) | `hn03_t1_script.py` | `hn03_t1.js` + `hn03_t1.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `hn03_kit.js` |
+| `hn03_t2` | `courses/spaceeng/chapters/03-power/videos/t2.script.md` (course הנדסת חלל, English first) | `hn03_t2_script.py` | `hn03_t2.js` + `hn03_t2.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `hn03_kit.js` |
+| `hn03_t3` | `courses/spaceeng/chapters/03-power/videos/t3.script.md` (course הנדסת חלל, English first) | `hn03_t3_script.py` | `hn03_t3.js` + `hn03_t3.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `hn03_kit.js` |
+| `hn03_t4` | `courses/spaceeng/chapters/03-power/videos/t4.script.md` (course הנדסת חלל, English first) | `hn03_t4_script.py` | `hn03_t4.js` + `hn03_t4.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `hn03_kit.js` |
+| `hn03_t5` | `courses/spaceeng/chapters/03-power/videos/t5.script.md` (course הנדסת חלל, English first) | `hn03_t5_script.py` | `hn03_t5.js` + `hn03_t5.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `hn03_kit.js` |
+| `hn03_t6` | `courses/spaceeng/chapters/03-power/videos/t6.script.md` (course הנדסת חלל, English first) | `hn03_t6_script.py` | `hn03_t6.js` + `hn03_t6.html`, on `core.js` + `ch01_kit.js` + `hq.js` + `space3d.js` + `hn03_kit.js` |
 | `streak_why` | `tools/video/streak_why/script.md` (Hebrew only, campus-wide: the first visit of the daily practice) | `streak_why_script.py` | `streak_why.js` + `streak_why.html`, on `core.js` |
 
 Chapters 2 to 5 (2026-12-09): the English version is recorded first, with a free Microsoft neural voice; the Hebrew
@@ -96,6 +143,7 @@ Better pictures and larger words, asked for by the user on 2026-12-22. Chapters 
 ### Rendering on GitHub (from 2026-12-22)
 
 Full renders run on GitHub, every video cut into parts of about 45 seconds and each part on its own machine: list the videos in `render-queue.json` and push the working branch.
+Every branch has its own queue: one run at a time, and a newer push replaces the one that waits. A list equal to the one on `main` renders nothing (a new branch carries it along); to draw the same list again, change its `note`.
 `.github/workflows/render-videos.yml` draws them without sound and keeps `<name>-<lang>` as an artifact for a week. Then, here:
 
 ```
@@ -119,6 +167,12 @@ The narration itself is not in the repo. A short look at motion (`PART=20,24`) i
   `build_timeline.py`). The service drops some requests: the tool retries and keeps takes already recorded.
 - `stt_check.py`: transcribes recorded English takes on this machine (faster-whisper, free) and prints where the transcript
   differs from the script.
+- `align_he.py`: Hebrew narration, free: transcribes a recording on this machine (`ivrit-ai/whisper-large-v3-turbo-ct2`),
+  compares every word with the script and writes the word timing of each take. A whole video can be recorded in one go
+  (all takes, a blank line between them) as `ALL.mp3`; it is cut into takes in the pauses. Numbers in digits and spellings
+  that sound the same are accepted and printed; any other difference stops it until it was listened to.
+- `vowels_he.py`: Hebrew narration, free: a phoneme recogniser checks that every word written with niqqud was read with
+  those vowels (it caught 7 of 10 wrong readings planted in a test). `--say` prints the sounds of any stretch.
 - `make_doc.py`: writes a video's script document from its script module, its timelines and `docs/<name>.py`.
 - `video_cfg.js`: reads `videos.json` and opens a video page in Chromium (used by the three tools below).
 - `render_video.js`, `snap.js`, `poster.js`, `sheet.py`: rendering, stills for checking, the poster, contact sheets.
@@ -140,7 +194,7 @@ from `videos.<id>.versions` in the chapter's `data/00-meta.json`. Both show a la
 
 - Record one take per group of rows (`generations_count` 1) and check every take with real speech-to-text before using it (ElevenLabs Scribe on the audio file itself). The word list that comes back with a generated take is the alignment of the input text, so it always "matches" and proves nothing.
 - `build_timeline.py` refuses a take whose transcript differs from the script, so a mispronounced or skipped word is caught before rendering. When the voice says a different but correct word, change the caption to what is said (the `he` field) and keep the text sent to the voice in `say`. When only the transcript's spelling differs (it writes "300" for "three hundred"), add the pair to `STT_SAME`; every use is printed.
-- Speech-to-text cannot hear a Hebrew homograph: both readings are spelled the same, so the check passes. Before recording, look for words with a common second reading and send them with niqqud in `say` (the bare הקפה was read "ha-kafe", the coffee; `הַקָּפָה` is read right). The transcript check and the cue words ignore niqqud. To confirm a vowel, compare the formants of the word's last vowel with words of the same take that end in /a/ and in /e/.
+- Speech-to-text cannot hear a Hebrew homograph: both readings are spelled the same, so the check passes. Before recording, look for words with a common second reading and send them with niqqud in `say` (the bare הקפה was read "ha-kafe", the coffee; `הַקָּפָה` is read right). The transcript check and the cue words ignore niqqud. `vowels_he.py` checks the vowels of every pointed word. To confirm one by hand, compare the formants of the word's last vowel with words of the same take that end in /a/ and in /e/.
 - `--estimate` builds a timeline from word counts, to draw before any narration exists.
 - Preview single frames while editing: `node tools/video/snap.js he /tmp/frames 12.5 @m3 @f8:0.9 --video <name>` (seconds, or a row: `@id` is 70% into the row, `@id:0.2` is 20% into it).
 - `<name>.html` loads the renderer and the campus fonts; open it with a timeline to scrub by hand (`VIDEO.init(tl, 1)`, `VIDEO.draw(t)`; the course opening uses `OPENING`).

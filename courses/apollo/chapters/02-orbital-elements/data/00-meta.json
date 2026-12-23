@@ -4,7 +4,11 @@
     "title": "גאומטריית מסלולים: חוקי קפלר והאלמנטים המסלוליים",
     "guiding_question": "איך מתארים מסלול שלם בשישה מספרים?",
     "version": "1.0",
-    "video_language": { "narration": "en", "labels": "en", "captions": "he" }
+    "video_language": {
+      "narration": "en",
+      "labels": "en",
+      "captions": "he"
+    }
   },
   "objectives": [
     "להסביר מה קורה למסלול כשהמהירות גדולה או קטנה מהמהירות המעגלית, ולזהות את הפריגיאה ואת האפוגיאה",
@@ -17,34 +21,131 @@
     "להסביר מהו פרופגטור, למה שגיאת התחזית גדלה עם הזמן, ולמה משתמשים ב-TLE טרי"
   ],
   "sources": [
-    { "id": "s-book", "title": "ספר הקורס, סעיפים 2.1, 2.2.1, 2.2.2, 2.2.4, 2.2.5", "tier": 0, "role": "base" },
-    { "id": "s-bmw", "title": "Bate, Mueller, White, Fundamentals of Astrodynamics", "tier": 1, "role": "facts" },
-    { "id": "s-vallado", "title": "Vallado, Fundamentals of Astrodynamics and Applications", "tier": 1, "role": "facts" },
-    { "id": "s-sellers", "title": "Sellers, Understanding Space, chapter 5", "tier": 1, "role": "teaching" },
-    { "id": "s-nasa-kepler", "title": "NASA Science, Orbits and Kepler's Laws", "tier": 1, "role": "facts" },
-    { "id": "s-nasa-eo", "title": "NASA Earth Observatory, Catalog of Earth Satellite Orbits", "tier": 1, "role": "teaching" },
-    { "id": "s-nssdc-earth", "title": "NASA NSSDC, Earth Fact Sheet", "tier": 1, "role": "facts" },
-    { "id": "s-nssdc-moon", "title": "NASA NSSDC, Moon Fact Sheet", "tier": 1, "role": "facts" },
-    { "id": "s-celestrak-tle", "title": "CelesTrak, NORAD Two-Line Element Set Format", "tier": 2, "role": "facts" },
-    { "id": "s-celestrak-gp", "title": "CelesTrak, A New Way to Obtain GP Data (aka TLEs)", "tier": 2, "role": "facts" },
-    { "id": "s-str3", "title": "Hoots, Roehrich, Spacetrack Report No. 3; Vallado et al., Revisiting Spacetrack Report #3", "tier": 1, "role": "facts" },
-    { "id": "s-levit", "title": "Levit, Marshall, Improved orbit predictions using two-line elements", "tier": 2, "role": "facts" },
-    { "id": "s-sentiwiki", "title": "Copernicus SentiWiki, S2 Mission", "tier": 1, "role": "facts" },
-    { "id": "s-gpsgov", "title": "GPS.gov, Space Segment", "tier": 1, "role": "facts" },
-    { "id": "s-navipedia", "title": "ESA Navipedia, GPS Space Segment", "tier": 1, "role": "facts" },
-    { "id": "s-nasa-iss", "title": "NASA, International Space Station Frequently Asked Questions", "tier": 1, "role": "facts" },
-    { "id": "s-wmo-noaa14", "title": "WMO OSCAR, Satellite NOAA-14", "tier": 1, "role": "facts" },
-    { "id": "s-yu2010", "title": "Yu, Sahami, Denn, Student Ideas about Kepler's Laws and Planetary Orbital Motions", "tier": 2, "role": "misconceptions" }
+    {
+      "id": "s-book",
+      "title": "ספר הקורס, סעיפים 2.1, 2.2.1, 2.2.2, 2.2.4, 2.2.5",
+      "tier": 0,
+      "role": "base"
+    },
+    {
+      "id": "s-bmw",
+      "title": "Bate, Mueller, White, Fundamentals of Astrodynamics",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-vallado",
+      "title": "Vallado, Fundamentals of Astrodynamics and Applications",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-sellers",
+      "title": "Sellers, Understanding Space, chapter 5",
+      "tier": 1,
+      "role": "teaching"
+    },
+    {
+      "id": "s-nasa-kepler",
+      "title": "NASA Science, Orbits and Kepler's Laws",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-nasa-eo",
+      "title": "NASA Earth Observatory, Catalog of Earth Satellite Orbits",
+      "tier": 1,
+      "role": "teaching"
+    },
+    {
+      "id": "s-nssdc-earth",
+      "title": "NASA NSSDC, Earth Fact Sheet",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-nssdc-moon",
+      "title": "NASA NSSDC, Moon Fact Sheet",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-celestrak-tle",
+      "title": "CelesTrak, NORAD Two-Line Element Set Format",
+      "tier": 2,
+      "role": "facts"
+    },
+    {
+      "id": "s-celestrak-gp",
+      "title": "CelesTrak, A New Way to Obtain GP Data (aka TLEs)",
+      "tier": 2,
+      "role": "facts"
+    },
+    {
+      "id": "s-str3",
+      "title": "Hoots, Roehrich, Spacetrack Report No. 3; Vallado et al., Revisiting Spacetrack Report #3",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-levit",
+      "title": "Levit, Marshall, Improved orbit predictions using two-line elements",
+      "tier": 2,
+      "role": "facts"
+    },
+    {
+      "id": "s-sentiwiki",
+      "title": "Copernicus SentiWiki, S2 Mission",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-gpsgov",
+      "title": "GPS.gov, Space Segment",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-navipedia",
+      "title": "ESA Navipedia, GPS Space Segment",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-nasa-iss",
+      "title": "NASA, International Space Station Frequently Asked Questions",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-wmo-noaa14",
+      "title": "WMO OSCAR, Satellite NOAA-14",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-yu2010",
+      "title": "Yu, Sahami, Denn, Student Ideas about Kepler's Laws and Planetary Orbital Motions",
+      "tier": 2,
+      "role": "misconceptions"
+    }
   ],
   "videos": {
     "opening": {
       "title": "סרטון פתיחה: שישה מספרים",
       "minutes": 3,
       "outline": "שורת מספרים אחת מתוך TLE, והבטחה: בסוף הפרק כל מספר בה יהפוך לתמונה. מהמעגל של פרק 1 אל האליפסה, אל המישור ואל הלוויין שעליה.",
-      "src": "videos/opening-en.mp4",
-      "poster": "videos/opening-en-poster.jpg",
+      "src": "videos/opening-he.mp4",
+      "poster": "videos/opening-he-poster.jpg",
       "script": "courses/apollo/chapters/02-orbital-elements/videos/opening.script.md",
       "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/opening-he.mp4",
+          "poster": "videos/opening-he-poster.jpg"
+        },
         {
           "lang": "en",
           "label": "English",
@@ -56,12 +157,19 @@
     },
     "t1": {
       "title": "סיכום נושא 1: האליפסה",
-      "minutes": 3,
+      "minutes": 4,
       "outline": "דחיפה במסלול מעגלי מותחת אותו לאליפסה; חוט ושני נעצים; a ו-e; פריגיאה ואפוגיאה במספרים של לוויינים אמיתיים.",
-      "src": "videos/t1-en.mp4",
-      "poster": "videos/t1-en-poster.jpg",
+      "src": "videos/t1-he.mp4",
+      "poster": "videos/t1-he-poster.jpg",
       "script": "courses/apollo/chapters/02-orbital-elements/videos/t1.script.md",
       "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t1-he.mp4",
+          "poster": "videos/t1-he-poster.jpg"
+        },
         {
           "lang": "en",
           "label": "English",
@@ -75,10 +183,17 @@
       "title": "סיכום נושא 2: חוקי קפלר",
       "minutes": 3,
       "outline": "שלושת החוקים על מסלול אחד: שטחים שווים, עשרה קילומטרים בשנייה בפריגיאה מול קילומטר וחצי באפוגיאה, וזמן מחזור שתלוי רק ב-a.",
-      "src": "videos/t2-en.mp4",
-      "poster": "videos/t2-en-poster.jpg",
+      "src": "videos/t2-he.mp4",
+      "poster": "videos/t2-he-poster.jpg",
       "script": "courses/apollo/chapters/02-orbital-elements/videos/t2.script.md",
       "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t2-he.mp4",
+          "poster": "videos/t2-he-poster.jpg"
+        },
         {
           "lang": "en",
           "label": "English",
@@ -92,10 +207,17 @@
       "title": "סיכום נושא 3: מישור המסלול",
       "minutes": 3,
       "outline": "הדף והשולחן: אינקלינציה, מסלול פרוגרדי ורטרוגרדי, ולמה צריך זווית שנייה שנמדדת מכיוון קבוע בשמיים.",
-      "src": "videos/t3-en.mp4",
-      "poster": "videos/t3-en-poster.jpg",
+      "src": "videos/t3-he.mp4",
+      "poster": "videos/t3-he-poster.jpg",
       "script": "courses/apollo/chapters/02-orbital-elements/videos/t3.script.md",
       "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t3-he.mp4",
+          "poster": "videos/t3-he-poster.jpg"
+        },
         {
           "lang": "en",
           "label": "English",
@@ -109,10 +231,17 @@
       "title": "סיכום נושא 4: ששת האלמנטים",
       "minutes": 3,
       "outline": "ω מסובבת את האליפסה, האנומליה מציבה את הלוויין, והשישה יחד בונים מסלול שלם. אותו מידע בדיוק כמו מיקום ומהירות.",
-      "src": "videos/t4-en.mp4",
-      "poster": "videos/t4-en-poster.jpg",
+      "src": "videos/t4-he.mp4",
+      "poster": "videos/t4-he-poster.jpg",
       "script": "courses/apollo/chapters/02-orbital-elements/videos/t4.script.md",
       "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t4-he.mp4",
+          "poster": "videos/t4-he-poster.jpg"
+        },
         {
           "lang": "en",
           "label": "English",
@@ -124,12 +253,19 @@
     },
     "t5": {
       "title": "סיכום נושא 5: TLE ופרופגטורים",
-      "minutes": 3,
+      "minutes": 4,
       "outline": "קוראים TLE שדה אחרי שדה, מחלצים את גודל המסלול מהתנועה הממוצעת, ורואים איך תחזית מתיישנת.",
-      "src": "videos/t5-en.mp4",
-      "poster": "videos/t5-en-poster.jpg",
+      "src": "videos/t5-he.mp4",
+      "poster": "videos/t5-he-poster.jpg",
       "script": "courses/apollo/chapters/02-orbital-elements/videos/t5.script.md",
       "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/t5-he.mp4",
+          "poster": "videos/t5-he-poster.jpg"
+        },
         {
           "lang": "en",
           "label": "English",
@@ -143,10 +279,17 @@
       "title": "סיכום הפרק: מהמספרים אל המסלול",
       "minutes": 3,
       "outline": "בונים מסלול אחד משישה מספרים, צעד אחרי צעד: צורה, מישור, כיוון, מיקום. ואז השאלה שפותחת את פרק 3: מה רואים מהקרקע?",
-      "src": "videos/summary-en.mp4",
-      "poster": "videos/summary-en-poster.jpg",
+      "src": "videos/summary-he.mp4",
+      "poster": "videos/summary-he-poster.jpg",
       "script": "courses/apollo/chapters/02-orbital-elements/videos/summary.script.md",
       "versions": [
+        {
+          "lang": "he",
+          "label": "עברית",
+          "note": "קריינות וכתוביות בעברית",
+          "src": "videos/summary-he.mp4",
+          "poster": "videos/summary-he-poster.jpg"
+        },
         {
           "lang": "en",
           "label": "English",
@@ -157,5 +300,10 @@
       ]
     }
   },
-  "exam": { "title": "מבחן תרגול מסכם: גאומטריית מסלולים", "count": 20, "minutes": 30, "pass": 0.7 }
+  "exam": {
+    "title": "מבחן תרגול מסכם: גאומטריית מסלולים",
+    "count": 20,
+    "minutes": 30,
+    "pass": 0.7
+  }
 }

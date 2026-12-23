@@ -84,6 +84,22 @@ check() {
 # the way a browser asks for a page (the door tells a page from a file by these)
 BROWSER=(-H 'Accept: text/html,application/xhtml+xml' -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate')
 
+# סגור לשיפוצים (server/lock.mjs): מבקר מקבל בכל עמוד את עמוד השיפוצים ותשובה 503, וזה המצב התקין.
+# אחרי פתיחה מחדש (LOCKED = false) הבדיקות הרגילות חוזרות לבד.
+if grep -q '^export const LOCKED = true;' server/lock.mjs; then
+  echo "האתר סגור לשיפוצים: כל עמוד מציג את עמוד השיפוצים"
+  for site in $SITES; do
+    host="${site#https://}"
+    for p in / /welcome/ /account/ /maslul/ /apollo/ /apollo-system/ /admin/; do
+      SHUT=1; [ "$p" = / ] && SHUT=""      # בכתובת של אפולו דף הבית מפנה קודם ל-/?to=sys
+      SHUT="$SHUT" check "$host · $p" 503 'האתר עובר שיפוצים רציניים' -- "${BROWSER[@]}" "$site$p"
+    done
+    SHUT=1 check "$host · חבילות הקורס סגורות" 401 'sign_in' -- "$site/hub/packs/apollo/domain.json"
+    SHUT=1 check "$host · סרטון סגור" 401 'sign_in' -- -H 'Range: bytes=0-99' "$site/apollo/videos/opening-he.mp4"
+    SHUT=1 check "$host · ה-API של לוח הזמנים סגור למבקר" 401 '"need":"' -- "$site/api/apollo-schedule/"
+  done
+  SHUT=""
+else
 echo "האתר"
 for site in $SITES; do
   host="${site#https://}"
@@ -127,6 +143,8 @@ for site in $SITES; do
   SHUT=1 check "$host · סרטון" 401 'sign_in' -- -H 'Range: bytes=0-99' "$site/apollo/videos/opening-he.mp4"
   SHUT=1 check "$host · נתוני הנושאים של ריקי" 401 'sign_in' -- "$site/apollo/riki/data.json"
 done
+
+fi   # LOCKED
 
 # Until 14.12.2026 GitHub Pages held a full public copy of the site. It now holds one page that points here
 # (.github/workflows/pages.yml). If the copy ever comes back, the materials are open to everyone again.

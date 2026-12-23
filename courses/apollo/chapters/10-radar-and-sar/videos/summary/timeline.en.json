@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 201.622,
+ "duration": 162.947,
  "rows": [
   {
    "id": "S0",
@@ -14,271 +14,271 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 8.502,
+   "d": 5.977,
    "cap": "סיכום פרק 10: איך רואים בלילה ודרך עננים? מביאים את האור איתנו.",
    "say": "Chapter ten in short: how do you see at night, and through clouds? You bring your own light.",
    "voice": [
-    0.15,
-    7.952
+    0.12,
+    5.158
    ],
    "cues": [
-    3.876,
-    6.774
+    2.22,
+    4.67
    ]
   },
   {
    "id": "a1",
-   "t": 9.502,
-   "d": 14.626,
+   "t": 6.977,
+   "d": 12.22,
    "cap": "בנושא הראשון בנינו את המכ״ם הפשוט ביותר: גל רדיו של סנטימטרים, שעובר דרך עננים ולא צריך שמש. זמן ההד נותן מרחק, 150 מטר לכל מיקרו-שנייה, והאלומה נותנת כיוון.",
    "say": "Topic one built the simplest radar: a radio wave of centimeters that crosses clouds and needs no sun. The echo's time gives distance, a hundred fifty meters per microsecond, and the beam gives direction.",
    "voice": [
-    0.15,
-    14.076
+    0.043,
+    11.905
    ],
    "cues": [
-    0.564,
-    5.532,
-    10.086,
-    13.812
+    0.53,
+    4.58,
+    8.468,
+    11.38
    ]
   },
   {
    "id": "a2",
-   "t": 24.128,
-   "d": 12.142,
+   "t": 19.197,
+   "d": 9.011,
    "cap": "בנושא השני ראינו מה עולה לשדר בפולסים: אזור עיוור קרוב, הדי ״רוח״ של מטרות רחוקות, והד שנחלש כמו R בחזקה רביעית.",
    "say": "Topic two showed what transmitting in pulses costs: a blind zone up close, ghost echoes from far targets, and an echo that fades like R to the fourth.",
    "voice": [
-    0.15,
-    11.592
+    0.048,
+    8.698
    ],
    "cues": [
-    0.564,
-    3.876,
-    5.532,
-    11.328
+    0.486,
+    3.261,
+    4.71,
+    8.248
    ]
   },
   {
    "id": "a3",
-   "t": 36.27,
-   "d": 16.696,
+   "t": 28.208,
+   "d": 14.162,
    "cap": "בנושא השלישי שאלנו כמה חדה התמונה. בטווח פתרנו ב-chirp ובקורלציה: הרזולוציה תלויה ברוחב הסרט, לא באורך הפולס. לרוחב האלומה זה לא עזר: מלוויין דרושה אנטנה של 15 ק״מ.",
    "say": "Topic three asked how sharp the image is. In range, the chirp and correlation solved it: resolution depends on bandwidth, not on pulse length. Across the beam it didn't help: from orbit, the antenna would be fifteen kilometers long.",
    "voice": [
-    0.15,
-    16.146
+    0.05,
+    13.712
    ],
    "cues": [
-    0.564,
-    4.704,
-    8.016,
-    15.054
+    0.487,
+    3.524,
+    6.537,
+    12.2
    ]
   },
   {
    "id": "a4",
-   "t": 52.966,
-   "d": 12.556,
+   "t": 42.37,
+   "d": 9.817,
    "cap": "בנושא הרביעי הלוויין בנה את האנטנה מהתנועה שלו. הוא מביט לצד, כדי שלכל מרחק תהיה נקודה אחת, ודופלר מסמן כל נקודה לאורך המסלול.",
    "say": "In topic four, the satellite built that antenna from its own motion. It looks sideways, so each distance holds one point, and Doppler marks each point along the track.",
    "voice": [
-    0.15,
-    12.006
+    0.12,
+    9.507
    ],
    "cues": [
-    0.978,
-    4.704,
-    5.946,
-    9.258
+    0.67,
+    3.232,
+    4.395,
+    7.42
    ]
   },
   {
    "id": "a5",
-   "t": 65.522,
-   "d": 9.23,
+   "t": 52.187,
+   "d": 7.578,
    "cap": "מאות הדים מצטרפים לאנטנה מדומה, והרזולוציה כחצי האנטנה האמיתית, בכל מרחק.",
    "say": "Hundreds of echoes join into one simulated antenna, and the resolution is about half the real antenna, at any range.",
    "voice": [
-    0.15,
-    8.68
+    0.053,
+    6.728
    ],
    "cues": [
-    0.15,
-    5.532,
-    8.016
+    0.053,
+    4.403,
+    6.265
    ]
   },
   {
    "id": "T1",
-   "t": 74.752,
+   "t": 59.765,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 75.352,
-   "d": 15.454,
+   "t": 60.365,
+   "d": 12.582,
    "cap": "בנושא החמישי למדנו לקרוא את התמונה. הכול מסודר לפי מרחק, ולכן הרים נוטים אל הלוויין ומאחוריהם צל; מים שקטים שחורים, ערים בוהקות, ושדה אחיד מנומר.",
    "say": "Topic five taught us to read the image. Everything is ordered by distance, so mountains lean toward the satellite with shadow behind them; calm water is black, cities shine, and even a uniform field is mottled.",
    "voice": [
-    0.15,
-    14.904
+    0.12,
+    12.27
    ],
    "cues": [
-    0.564,
-    5.118,
-    8.43,
-    10.914,
-    14.64
+    0.545,
+    3.633,
+    6.283,
+    8.445,
+    11.808
    ]
   },
   {
    "id": "b2",
-   "t": 90.806,
-   "d": 12.542,
+   "t": 72.948,
+   "d": 11.138,
    "cap": "ובנושא השישי השתמשנו בשתי תכונות של ההד שזנחנו: הקיטוב, שמספר איך הגל התפזר, והפאזה, סרגל של חצי אורך גל שמודד מילימטרים.",
    "say": "And topic six used two properties of the echo we had set aside: polarization, which tells how the wave scattered, and phase, a half-wavelength ruler that measures millimeters.",
    "voice": [
-    0.15,
-    11.992
+    0.05,
+    10.288
    ],
    "cues": [
-    0.978,
-    5.532,
-    8.844,
-    11.328
+    0.663,
+    4.026,
+    6.976,
+    9.538
    ]
   },
   {
    "id": "b3",
-   "t": 103.348,
-   "d": 14.712,
+   "t": 84.086,
+   "d": 10.813,
    "cap": "כל שלב פתר בעיה של השלב שלפניו. לכן כדאי לזכור את השרשרת, לא רק את הנוסחאות: מי שזוכר למה SAR מביט לצד ולמה צריך דופלר, יבין גם למה הרים נוטים.",
    "say": "Each step solved the problem of the one before. So remember the chain, not just the formulas: if you know why SAR looks sideways and needs Doppler, you'll also see why mountains lean.",
    "voice": [
-    0.15,
-    14.162
+    0.12,
+    9.995
    ],
    "cues": [
-    0.15,
-    5.118,
-    9.672,
-    13.398
+    0.12,
+    3.32,
+    6.608,
+    9.67
    ]
   },
   {
    "id": "b4",
-   "t": 118.06,
-   "d": 17.196,
+   "t": 94.899,
+   "d": 15.32,
    "cap": "ובכנות, התמונה שבנינו פשוטה מהמציאות. בכל תא יש אלפי מפזרים, ובאינטרפרומטריה אמיתית אדי מים ושגיאות קטנות במיקום הלוויין מוסיפים פסים מדומים. לכן מפה טובה דורשת הרבה תמונות, לא שתיים.",
    "say": "Honestly, our picture is simpler than reality. Every cell holds thousands of scatterers, and in real interferometry, water vapor and small errors in the satellite's position add false fringes. That's why a good map needs many images, not two.",
    "voice": [
-    0.15,
-    16.646
+    0.045,
+    14.37
    ],
    "cues": [
-    1.806,
-    4.29,
-    7.602,
-    14.64
+    1.557,
+    3.957,
+    7.457,
+    12.669
    ]
   },
   {
    "id": "T2",
-   "t": 135.256,
+   "t": 110.219,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 135.856,
-   "d": 10.072,
+   "t": 110.819,
+   "d": 7.523,
    "cap": "שלושה דברים לקחת מהפרק. אחד: מכ״ם רואה בלילה ודרך עננים כי הוא מביא את האור שלו, בגלים של סנטימטרים.",
    "say": "Three things to take away. One: radar sees at night and through clouds because it brings its own light, in waves of centimeters.",
    "voice": [
-    0.15,
-    9.522
+    0.12,
+    7.207
    ],
    "cues": [
-    2.22,
-    7.188
+    1.682,
+    5.22
    ]
   },
   {
    "id": "c2",
-   "t": 145.928,
-   "d": 10.072,
+   "t": 118.342,
+   "d": 8.76,
    "cap": "שניים: הוא מודד זמן, לא תמונה. הזמן נותן טווח, ה-chirp מחדד אותו, והתנועה של הלוויין בונה אנטנה של קילומטרים.",
    "say": "Two: it measures time, not a picture. Time gives range, the chirp sharpens it, and the satellite's motion builds an antenna kilometers long.",
    "voice": [
-    0.15,
-    9.522
+    0.047,
+    8.31
    ],
    "cues": [
-    0.15,
-    1.392,
-    4.704,
-    8.844
+    0.047,
+    1.159,
+    4.147,
+    7.36
    ]
   },
   {
    "id": "c3",
-   "t": 156.0,
-   "d": 12.228,
+   "t": 127.102,
+   "d": 9.67,
    "cap": "שלושה: התמונה מסודרת לפי מרחק, ולכן קוראים אותה כמו המכ״ם: כמה רחוק, וכמה חזר. והפאזה שלה מודדת מילימטרים.",
    "say": "Three: the image is ordered by distance, so read it the way the radar does: how far, and how much came back. And its phase measures millimeters.",
    "voice": [
-    0.15,
-    11.678
+    0.12,
+    8.858
    ],
    "cues": [
-    0.15,
-    6.774,
-    10.086
+    0.12,
+    4.858,
+    7.345
    ]
   },
   {
    "id": "c4",
-   "t": 168.228,
-   "d": 15.126,
+   "t": 136.772,
+   "d": 11.513,
    "cap": "ועכשיו תורכם: תוכנית מכ״ם לרשות חירום, עם מפת הצפה בתוך יום ומעקב של שנים אחרי עיר חוף ששוקעת. בחרו תחום וקיטוב לכל מוצר.",
    "say": "Now it's your turn: a radar plan for an emergency authority, with a flood map within a day and years of tracking a sinking coastal city. Choose a band and a polarization for each.",
    "voice": [
-    0.15,
-    14.576
+    0.05,
+    10.7
    ],
    "cues": [
-    1.392,
-    5.532,
-    9.672,
-    11.742
+    0.55,
+    4.112,
+    6.825,
+    8.75
    ]
   },
   {
    "id": "c5",
-   "t": 183.354,
-   "d": 17.468,
+   "t": 148.285,
+   "d": 13.862,
    "cap": "בפרק הבא: ניווט לווייני ואיכון משדרים. איך לוויין אומר לך איפה אתה, ואיך מגלים איפה מי שמשדר? כאן מדדנו זמן של הד, ושם הזמן מגיע מהלוויין.",
    "say": "Next chapter: satellite navigation and locating transmitters. How does a satellite tell you where you are, and how do you find where a transmitter is? Here we timed an echo; there, the time comes from the satellite.",
    "voice": [
-    0.15,
-    16.918
+    0.049,
+    11.812
    ],
    "cues": [
-    1.392,
-    5.532,
-    11.328,
-    15.054
+    1.724,
+    5.512,
+    8.912,
+    11.237
    ]
   },
   {
    "id": "END",
-   "t": 200.822,
+   "t": 162.147,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

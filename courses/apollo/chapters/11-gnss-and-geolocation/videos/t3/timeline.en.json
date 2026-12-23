@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 282.224,
+ "duration": 232.957,
  "rows": [
   {
    "id": "S0",
@@ -14,538 +14,538 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 6.646,
+   "d": 4.993,
    "cap": "סיכום קצר של הנושא השלישי: למה המיקום בטלפון זז במטרים, וליד בניינים בעשרות מטרים?",
    "say": "A short summary of topic three: why does a phone's position wander by meters?",
    "voice": [
-    0.15,
-    6.096
+    0.12,
+    4.382
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 7.646,
-   "d": 12.442,
+   "t": 5.993,
+   "d": 9.432,
    "cap": "בשמיים פתוחים טלפון יודע את מקומו בתוך כ-5 מטרים, ובין בניינים הנקודה קופצת לרחוב הסמוך. המטרים באים מהדרך של האות, ומהסידור של הלוויינים.",
    "say": "In open sky a phone is good to about five meters; between buildings the dot jumps streets. The meters come from the signal's path and the satellites' layout.",
    "voice": [
-    0.15,
-    11.892
+    0.052,
+    8.815
    ],
    "cues": [
-    3.876,
-    6.36,
-    9.672,
-    11.328
+    2.002,
+    4.364,
+    6.964,
+    8.352
    ]
   },
   {
    "id": "a2",
-   "t": 20.088,
-   "d": 6.76,
+   "t": 15.425,
+   "d": 4.931,
    "cap": "מלמעלה למטה: תחזית המסלול והשעון טועה מעט, עד 2 מטרים לפי ההתחייבות של GPS.",
    "say": "Top to bottom: the orbit and clock forecast errs a little, up to two meters.",
    "voice": [
-    0.15,
-    6.21
+    0.045,
+    4.62
    ],
    "cues": [
-    3.048,
-    5.532
+    2.107,
+    3.87
    ]
   },
   {
    "id": "a3",
-   "t": 26.848,
-   "d": 10.9,
+   "t": 20.356,
+   "d": 8.711,
    "cap": "היונוספרה, מכ-60 ועד מעל 1,000 ק״מ, מעכבת את האות בעד עשרות מטרים: השגיאה הגדולה במקלט פשוט.",
    "say": "The ionosphere, sixty to over a thousand kilometers up, delays the signal by up to tens of meters: the biggest error in a simple receiver.",
    "voice": [
-    0.15,
-    10.35
+    0.052,
+    8.401
    ],
    "cues": [
-    0.564,
-    6.36,
-    8.016
+    0.239,
+    5.252,
+    6.514
    ]
   },
   {
    "id": "a4",
-   "t": 37.748,
-   "d": 8.002,
+   "t": 29.067,
+   "d": 6.566,
    "cap": "הטרופוספרה מוסיפה כ-2.3 מטרים מעל הראש, ופי כמה באופק, אבל מודל מוריד את רובה.",
    "say": "The troposphere adds about two point three meters overhead, more at the horizon, but a model removes most.",
    "voice": [
-    0.15,
-    7.452
+    0.053,
+    6.253
    ],
    "cues": [
-    0.564,
-    5.118,
-    6.36
+    0.241,
+    3.89,
+    5.003
    ]
   },
   {
    "id": "a5",
-   "t": 45.75,
-   "d": 6.76,
+   "t": 35.632,
+   "d": 5.937,
    "cap": "ואחר כך החזרים ורעש המקלט. לוויין נמוך סובל יותר: האות שלו עושה דרך ארוכה יותר באטמוספרה.",
    "say": "Then reflections and receiver noise. Low satellites suffer more: a longer path through the air.",
    "voice": [
-    0.15,
-    6.21
+    0.05,
+    5.625
    ],
    "cues": [
-    0.564,
-    1.806,
-    2.22
+    0.3,
+    1.663,
+    2.463
    ]
   },
   {
    "id": "a6",
-   "t": 52.51,
-   "d": 10.072,
+   "t": 41.569,
+   "d": 6.898,
    "cap": "השגיאות בלתי תלויות, ולכן מצרפים אותן כמו צלעות של משולש ישר זווית: שורש סכום הריבועים, כשכל סיגמה היא שגיאה אחת במטרים.",
    "say": "Independent errors add like the sides of a right triangle: the root of the sum of squares, each sigma one error in meters.",
    "voice": [
-    0.15,
-    9.522
+    0.05,
+    6.588
    ],
    "cues": [
-    0.15,
-    3.876,
-    7.602
+    0.05,
+    2.401,
+    5.05
    ]
   },
   {
    "id": "a7",
-   "t": 62.582,
-   "d": 12.142,
+   "t": 48.467,
+   "d": 11.632,
    "cap": "דוגמה: לוויין 45 מעלות מעל האופק, מקלט חד-תדר. מטר של מסלול, 3.4 של יונוספרה, ופחות ממטר לכל השאר. יחד, כ-3.7 מטרים.",
    "say": "Example: a satellite forty-five degrees up, one frequency. A meter of orbit, three point four of ionosphere, under a meter for the rest. Together, about three point seven.",
    "voice": [
-    0.15,
-    11.592
+    0.053,
+    11.316
    ],
    "cues": [
-    1.392,
-    6.774,
-    9.672
+    1.591,
+    6.503,
+    9.24
    ]
   },
   {
    "id": "a8",
-   "t": 74.724,
-   "d": 5.918,
+   "t": 60.1,
+   "d": 5.27,
    "cap": "עננים וגשם כמעט לא משפיעים: גל של 19 ס״מ עובר אותם בלי קושי.",
    "say": "Clouds and rain hardly matter: a nineteen-centimeter wave goes right through them.",
    "voice": [
-    0.15,
-    5.368
+    0.045,
+    4.42
    ],
    "cues": [
-    0.15,
-    2.634
+    0.045,
+    2.158
    ]
   },
   {
    "id": "T1",
-   "t": 80.642,
+   "t": 65.37,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 81.242,
-   "d": 6.346,
+   "t": 65.97,
+   "d": 4.625,
    "cap": "ליונוספרה יש חולשה: ההשהיה שלה תלויה בתדר, כאחת חלקי ריבוע התדר.",
    "say": "The ionosphere has a weakness: its delay goes as one over the frequency squared.",
    "voice": [
-    0.15,
-    5.796
+    0.12,
+    4.307
    ],
    "cues": [
-    1.806,
-    5.532
+    1.183,
+    3.857
    ]
   },
   {
    "id": "b2",
-   "t": 87.588,
-   "d": 8.002,
+   "t": 70.595,
+   "d": 5.561,
    "cap": "לכן האות L5, בתדר נמוך יותר, מתעכב פי 1.8 מהאות L1.",
    "say": "So the L-five signal, at a lower frequency, is delayed one point eight times as much as L-one.",
    "voice": [
-    0.15,
-    7.452
+    0.045,
+    5.245
    ],
    "cues": [
-    0.978,
-    3.876,
-    7.188
+    0.382,
+    2.795,
+    4.87
    ]
   },
   {
    "id": "b3",
-   "t": 95.59,
-   "d": 6.346,
+   "t": 76.156,
+   "d": 5.561,
    "cap": "מקלט חד-תדר נעזר במודל מהודעת הניווט, שמוריד כמחצית מהשגיאה.",
    "say": "A single-frequency receiver uses a model from the navigation message, which removes about half.",
    "voice": [
-    0.15,
-    5.796
+    0.047,
+    5.246
    ],
    "cues": [
-    0.564,
-    5.532
+    0.234,
+    4.846
    ]
   },
   {
    "id": "b4",
-   "t": 101.936,
-   "d": 10.486,
+   "t": 81.717,
+   "d": 9.831,
    "cap": "מקלט דו-תדרי מודד בשני תדרים. ההפרש ביניהם כולו יונוספרה, ולכן אפשר לחשב את ההשהיה ולהוריד יותר מ-99.9% ממנה.",
    "say": "A dual-frequency receiver measures on two frequencies. The difference is all ionosphere, so it computes the delay and removes over ninety-nine point nine percent.",
    "voice": [
-    0.15,
-    9.936
+    0.048,
+    9.523
    ],
    "cues": [
-    0.564,
-    3.462,
-    8.43
+    0.236,
+    3.623,
+    7.848
    ]
   },
   {
    "id": "b5",
-   "t": 112.422,
-   "d": 10.058,
+   "t": 91.548,
+   "d": 7.642,
    "cap": "המחיר: קצת יותר רעש. בדוגמה שלנו השגיאה יורדת מ-3.7 ל-1.6 מטרים בערך.",
    "say": "The price: a little more noise. In our example, the error drops from three point seven to about one point six meters.",
    "voice": [
-    0.15,
-    9.508
+    0.055,
+    6.792
    ],
    "cues": [
-    0.564,
-    5.532,
-    7.602
+    0.242,
+    4.017,
+    5.467
    ]
   },
   {
    "id": "T2",
-   "t": 122.48,
+   "t": 99.19,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 123.08,
-   "d": 7.588,
+   "t": 99.79,
+   "d": 6.53,
    "cap": "אות רדיו מוחזר מקירות, מזכוכית ומהקרקע, ועושה דרך ארוכה יותר. זה ריבוי נתיבים.",
    "say": "A radio signal bounces off walls, glass and the ground, and takes a longer path. That's multipath.",
    "voice": [
-    0.15,
-    7.038
+    0.12,
+    6.22
    ],
    "cues": [
-    2.22,
-    5.532,
-    6.774
+    1.72,
+    4.095,
+    5.52
    ]
   },
   {
    "id": "c2",
-   "t": 130.668,
-   "d": 12.142,
+   "t": 106.32,
+   "d": 9.441,
    "cap": "כשגם האות הישיר מגיע, הנזק קטן. הקשה הוא לוויין מוסתר: רק ההחזר מגיע, והמקלט מודד בביטחון את הדרך הארוכה.",
    "say": "If the direct signal arrives too, the harm is small. The hard case is a hidden satellite: only the reflection arrives, and the receiver trusts the long path.",
    "voice": [
-    0.15,
-    11.592
+    0.052,
+    9.128
    ],
    "cues": [
-    0.978,
-    6.36,
-    10.086
+    0.34,
+    4.203,
+    7.902
    ]
   },
   {
    "id": "c3",
-   "t": 142.81,
-   "d": 9.244,
+   "t": 115.761,
+   "d": 7.235,
    "cap": "קיר במרחק 20 מטר ולוויין 30 מעלות מעל האופק: שגיאה של יותר מ-30 מטרים. כך קופצת הנקודה הכחולה.",
    "say": "A wall twenty meters away, a satellite thirty degrees up: an error of over thirty meters. That's the jumping blue dot.",
    "voice": [
-    0.15,
-    8.694
+    0.049,
+    6.924
    ],
    "cues": [
-    0.564,
-    4.704,
-    7.602
+    0.224,
+    3.811,
+    6.037
    ]
   },
   {
    "id": "c4",
-   "t": 152.054,
-   "d": 7.16,
+   "t": 122.996,
+   "d": 5.089,
    "cap": "וזו השגיאה הקשה ביותר לתיקון: היא משתנה כשהמקלט זז מטר אחד.",
    "say": "And it's the hardest error to correct: it changes when the receiver moves one meter.",
    "voice": [
-    0.15,
-    6.61
+    0.052,
+    4.239
    ],
    "cues": [
-    1.392,
-    5.118
+    0.514,
+    3.264
    ]
   },
   {
    "id": "T3",
-   "t": 159.214,
+   "t": 128.085,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 159.814,
-   "d": 7.588,
+   "t": 128.685,
+   "d": 6.553,
    "cap": "ועכשיו הגאומטריה. אותה שגיאת טווח יכולה לתת שגיאת מיקום קטנה או גדולה, לפי הכיוונים ללוויינים.",
    "say": "Now geometry. The same range error can give a small or large position error, depending on directions.",
    "voice": [
-    0.15,
-    7.038
+    0.12,
+    6.245
    ],
    "cues": [
-    0.564,
-    6.774
+    0.382,
+    5.607
    ]
   },
   {
    "id": "d2",
-   "t": 167.402,
-   "d": 8.416,
+   "t": 135.238,
+   "d": 5.913,
    "cap": "עם שגיאה, כל מרחק הוא פס ולא קו, והמקלט נמצא בחיתוך הפסים.",
    "say": "With an error, each distance is a band, not a line, and the receiver is where the bands cross.",
    "voice": [
-    0.15,
-    7.866
+    0.054,
+    5.604
    ],
    "cues": [
-    3.048,
-    7.602
+    1.917,
+    5.016
    ]
   },
   {
    "id": "d3",
-   "t": 175.818,
-   "d": 9.658,
+   "t": 141.152,
+   "d": 7.765,
    "cap": "בכיוונים ניצבים החיתוך הוא ריבוע קטן. בכיוונים כמעט זהים הוא נמתח לעשרות מטרים, אף שכל מדידה טועה רק ב-5.",
    "say": "Perpendicular directions give a small square. Nearly the same direction stretches it over tens of meters, though each errs by only five.",
    "voice": [
-    0.15,
-    9.108
+    0.053,
+    7.452
    ],
    "cues": [
-    0.15,
-    3.462,
-    5.532
+    0.053,
+    3.24,
+    4.827
    ]
   },
   {
    "id": "d4",
-   "t": 185.476,
-   "d": 5.09,
+   "t": 148.916,
+   "d": 5.063,
    "cap": "הגאומטריה לא יוצרת שגיאה. היא מגדילה את השגיאות שכבר קיימות.",
    "say": "Geometry doesn't create error. It magnifies the errors already there.",
    "voice": [
-    0.15,
-    4.54
+    0.051,
+    4.213
    ],
    "cues": [
-    0.978,
-    2.22
+    1.114,
+    2.364
    ]
   },
   {
    "id": "T4",
-   "t": 190.566,
+   "t": 153.979,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 191.166,
-   "d": 8.83,
+   "t": 154.579,
+   "d": 7.867,
    "cap": "במרחב זה הופך למספר אחד: דילול דיוק, DOP. שגיאת המיקום היא בערך DOP כפול שגיאת הטווח.",
    "say": "In space it becomes one number, the dilution of precision, DOP. Position error is about DOP times the range error.",
    "voice": [
-    0.15,
-    8.28
+    0.12,
+    7.558
    ],
    "cues": [
-    2.22,
-    4.29,
-    6.774
+    1.482,
+    3.57,
+    6.358
    ]
   },
   {
    "id": "e2",
-   "t": 199.996,
-   "d": 9.658,
+   "t": 162.446,
+   "d": 8.945,
    "cap": "הוא תלוי רק בכיוונים ללוויינים, ולכן ידוע מראש. יש HDOP לשגיאה האופקית, VDOP לאנכית ו-PDOP לשתיהן.",
    "say": "It depends only on the directions, so it's known in advance. HDOP is for the horizontal error, VDOP the vertical, PDOP both.",
    "voice": [
-    0.15,
-    9.108
+    0.053,
+    8.628
    ],
    "cues": [
-    2.22,
-    4.29,
-    6.36
+    1.165,
+    2.616,
+    4.578
    ]
   },
   {
    "id": "e3",
-   "t": 209.654,
-   "d": 8.002,
+   "t": 171.391,
+   "d": 7.108,
    "cap": "לוויינים פזורים: HDOP קרוב ל-1. עם שגיאת טווח של 4 מטרים, כ-4.4 מטרים על המפה.",
    "say": "Spread satellites: HDOP near one. With a four-meter range error, about four point four meters on the map.",
    "voice": [
-    0.15,
-    7.452
+    0.045,
+    6.796
    ],
    "cues": [
-    0.15,
-    1.392,
-    3.048
+    0.045,
+    2.108,
+    3.196
    ]
   },
   {
    "id": "e4",
-   "t": 217.656,
-   "d": 8.416,
+   "t": 178.499,
+   "d": 7.197,
    "cap": "מקובצים בפינה אחת של השמיים: HDOP קרוב ל-15, כ-60 מטרים, אף שכל לוויין נקלט היטב.",
    "say": "Bunched in one corner of the sky: HDOP near fifteen, about sixty meters, though each satellite is received well.",
    "voice": [
-    0.15,
-    7.866
+    0.05,
+    6.887
    ],
    "cues": [
-    0.15,
-    3.876,
-    4.704
+    0.05,
+    2.888,
+    4.025
    ]
   },
   {
    "id": "e5",
-   "t": 226.072,
-   "d": 13.056,
+   "t": 185.696,
+   "d": 9.353,
    "cap": "ברחוב צר נשארת שורת לוויינים לאורך הרחוב, והשגיאה לרוחבו גדלה. והגובה פחות מדויק מהמפה, כי כל הלוויינים מעלינו.",
    "say": "In a narrow street only a row along the street is left, and the error across it grows. Height is worse than map position: every satellite is above us.",
    "voice": [
-    0.15,
-    12.506
+    0.053,
+    8.403
    ],
    "cues": [
-    1.392,
-    6.36,
-    7.602,
-    11.328
+    0.578,
+    3.578,
+    4.916,
+    7.728
    ]
   },
   {
    "id": "T5",
-   "t": 239.128,
+   "t": 195.049,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 239.728,
-   "d": 10.9,
+   "t": 195.649,
+   "d": 10.407,
    "cap": "שלושה דברים לקחת מהנושא. אחד: האות מתעכב ביונוספרה ובטרופוספרה, מוחזר ונמדד ברעש. במקלט פשוט היונוספרה היא השגיאה הגדולה.",
    "say": "Three things to take away. One: the signal is delayed in the ionosphere and troposphere, reflected, and noisy. For a simple receiver, the ionosphere dominates.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    10.095
    ],
    "cues": [
-    2.22,
-    8.43
+    1.683,
+    7.645
    ]
   },
   {
    "id": "f2",
-   "t": 250.628,
-   "d": 6.76,
+   "t": 206.056,
+   "d": 6.669,
    "cap": "שניים: מקלט דו-תדרי מודד את היונוספרה ומבטל אותה. ריבוי נתיבים הוא השגיאה הקשה ביותר.",
    "say": "Two: a dual-frequency receiver measures the ionosphere and removes it. Multipath is the hardest error.",
    "voice": [
-    0.15,
-    6.21
+    0.051,
+    6.288
    ],
    "cues": [
-    0.15,
-    4.29
+    0.051,
+    4.463
    ]
   },
   {
    "id": "f3",
-   "t": 257.388,
-   "d": 7.674,
+   "t": 212.726,
+   "d": 7.43,
    "cap": "שלושה: שגיאת המיקום היא בערך DOP כפול שגיאת הטווח. לוויינים פזורים טובים, מקובצים גרועים.",
    "say": "Three: position error is about DOP times range error. Spread satellites are good, bunched ones bad.",
    "voice": [
-    0.15,
-    7.124
+    -0.019,
+    6.618
    ],
    "cues": [
-    0.15,
-    2.22,
-    3.876
+    -0.019,
+    1.868,
+    3.893
    ]
   },
   {
    "id": "f4",
-   "t": 265.062,
-   "d": 6.346,
+   "t": 220.156,
+   "d": 4.239,
    "cap": "אבל מקלט קרוב, שעומד במקום ידוע, רואה כמעט אותן שגיאות.",
    "say": "But a nearby receiver standing at a known spot sees almost the same errors.",
    "voice": [
-    0.15,
-    5.796
+    0.051,
+    3.925
    ],
    "cues": [
-    3.048,
-    5.118
+    1.763,
+    3.163
    ]
   },
   {
    "id": "f5",
-   "t": 271.408,
-   "d": 10.016,
+   "t": 224.395,
+   "d": 7.762,
    "cap": "בנושא הבא: איך תחנה כזאת מקטינה את השגיאה, איך מגיעים לסנטימטרים, ואילו מערכות ניווט פועלות.",
    "say": "Next topic: how such a station cuts the error, how to reach centimeters, and which systems are up there.",
    "voice": [
-    0.15,
-    9.466
+    0.049,
+    5.712
    ],
    "cues": [
-    2.22,
-    5.118,
-    6.36
+    1.499,
+    3.462,
+    4.712
    ]
   },
   {
    "id": "END",
-   "t": 281.424,
+   "t": 232.157,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

@@ -23,38 +23,122 @@
  "videos": {
   "opening": {
    "title": "סרטון פתיחה: מה לוויין באמת שולח?",
-   "minutes": 4,
-   "outline": "מתקרבים לתמונת לוויין של כפר ושדות עד שהיא מתפרקת לריבועים, ובכל ריבוע מספר. לוויין אחד מייצר יותר ממיליארד מספרים כאלה בשנייה, וערוץ ההורדה שלו מעביר פחות ממחציתם. מה עושים עם המספרים, ואיך מכניסים אותם לערוץ."
+   "minutes": 2,
+   "outline": "מתקרבים לתמונת לוויין של כפר ושדות עד שהיא מתפרקת לריבועים, ובכל ריבוע מספר. לוויין אחד מייצר כ-1.3 מיליארד ביטים בשנייה, וערוץ ההורדה שלו מעביר פחות ממחציתם. מה עושים עם המספרים, ואיך מכניסים אותם לערוץ.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סיכום נושא 1: תמונה היא טבלה של מספרים",
    "minutes": 4,
-   "outline": "זכוכית מגדלת על פיקסלים, עומק סיביות ופסים בשמיים, שלושה עמודים של אדום, ירוק וכחול שנותנים צהוב, וערימה של ערוצים שמתוכה המסך מציג שלושה."
+   "outline": "זכוכית מגדלת על פיקסלים, עומק סיביות ופסים שמופיעים בשדות, שלושה עמודים של אדום, ירוק וכחול שנותנים צהוב, ערימה של ערוצים שמתוכה המסך מציג שלושה, וחשבון הגודל של תמונה.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סיכום נושא 2: היסטוגרמה וניגודיות",
    "minutes": 4,
-   "outline": "סופרים פיקסלים לפי ערך, מזהים תמונת אובך לפי גבעה צרה, מותחים אותה בין שני גבולות, ומשווים את ההיסטוגרמה בעזרת העקומה המצטברת. ותזכורת: משפרים לעין, מודדים על המקור."
+   "outline": "סופרים פיקסלים לפי ערך, מזהים תמונת אובך לפי גבעה צרה, מותחים אותה בין שני גבולות, ומשווים את ההיסטוגרמה בעזרת העקומה המצטברת. ותזכורת: משפרים לעין, מודדים על המקור.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סיכום נושא 3: רעש, סינון וחידוד",
    "minutes": 4,
-   "outline": "רעש גאוסי מול מלח ופלפל, חלון שזז על התמונה, ממוצע שמורח וחציון שמעלים, וחידוד שמגביר קצוות וגם רעש."
+   "outline": "רעש גאוסי מול מלח ופלפל, חלון שזז על התמונה, ממוצע שמורח וחציון שמעלים, וחידוד שמגביר קצוות וגם רעש.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סיכום נושא 4: דחיסה משמרת",
-   "minutes": 5,
-   "outline": "A2B4C3D5E2 של הספר, שורת פיקסלים ב-RLE ושורה רועשת שגדלה, מצביעים אחורה של LZ77, והפרשים בין שכנים. ולמה רעש החיישן עוצר את הדחיסה המשמרת בסביבות פי 1.5 עד 3."
+   "minutes": 4,
+   "outline": "A2B4C3D5E2 של הספר, שורת פיקסלים ב-RLE ושורה רועשת שגדלה, מצביעים אחורה של LZ77, והפרשים בין שכנים. ולמה רעש החיישן עוצר את הדחיסה המשמרת בסביבות פי 1.5 עד 3.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סיכום נושא 5: דחיסה מאבדת ועל הלוויין",
-   "minutes": 5,
-   "outline": "צבע ברבע רזולוציה שאף אחד לא רואה, 64 דוגמאות של DCT, כימוי שמאפס את רוב המקדמים, ובלוקים של JPEG. ותקציב הלוויין: 1.3 גיגה-ביט בשנייה, ערוץ של 560 מגה-ביט בשנייה, ודחיסה של כמעט פי 3."
+   "minutes": 4,
+   "outline": "צבע ברבע רזולוציה שאף אחד לא רואה, 64 דוגמאות של DCT, כימוי שמאפס את רוב המקדמים, ובלוקים של JPEG. ותקציב הלוויין: 1.3 גיגה-ביט בשנייה, ערוץ של 560 מגה-ביט בשנייה, ודחיסה של כמעט פי 3.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "summary": {
    "title": "סיכום הפרק: מהגלאי לקובץ",
-   "minutes": 5,
-   "outline": "השרשרת כולה: מדידה שהופכת למספר, מספרים שהופכים לתמונה שהעין מבינה, ניקוי ושיפור, ודחיסה שמכניסה את הכול לערוץ ההורדה. ובכל שלב, מה נשמר ומה הולך לאיבוד."
+   "minutes": 3,
+   "outline": "השרשרת כולה: מדידה שהופכת למספר, מספרים שהופכים לתמונה שהעין מבינה, ניקוי ושיפור, ודחיסה שמכניסה את הכול לערוץ ההורדה. ובכל שלב, מה נשמר ומה הולך לאיבוד.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/apollo/chapters/12-image-processing-and-compression/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {

@@ -21,64 +21,245 @@
     "לתאר את שרשרת המשימה מהבקשה לצילום ועד המוצר, לזהות את החוליה האיטית בה ולקשר כל חוליה לפרק שבו נלמדה"
   ],
   "sources": [
-    {"id": "s-book", "title": "ספר הקורס, פרק 5: תחנת הקרקע ושרשרת המשימה", "tier": 0, "role": "base"},
-    {"id": "s-esa-estrack", "title": "ESA: ESTRACK ground station network", "tier": 1, "role": "facts"},
-    {"id": "s-esa-s2ops", "title": "ESA: Sentinel-2 operations and ground segment", "tier": 1, "role": "facts"},
-    {"id": "s-sentiwiki", "title": "Copernicus SentiWiki: Sentinel-2 mission, data downlink and processing levels", "tier": 1, "role": "facts"},
-    {"id": "s-esa-edrs", "title": "ESA: European Data Relay System (EDRS)", "tier": 1, "role": "facts"},
-    {"id": "s-nasa-dsn", "title": "NASA / JPL: Deep Space Network", "tier": 1, "role": "facts"},
-    {"id": "s-nasa-nsn", "title": "NASA: Near Space Network", "tier": 1, "role": "facts"},
-    {"id": "s-ksat", "title": "KSAT: SvalSat and TrollSat ground stations", "tier": 1, "role": "facts"},
-    {"id": "s-aws-gs", "title": "AWS Ground Station: user guide", "tier": 1, "role": "facts"},
-    {"id": "s-satnogs", "title": "Libre Space Foundation: SatNOGS network", "tier": 1, "role": "facts"},
-    {"id": "s-ccsds", "title": "CCSDS: about the committee and cross support", "tier": 1, "role": "facts"},
-    {"id": "s-cems", "title": "Copernicus Emergency Management Service: rapid mapping", "tier": 1, "role": "facts"},
-    {"id": "s-charter", "title": "International Charter Space and Major Disasters", "tier": 1, "role": "facts"},
-    {"id": "s-unoosa", "title": "UNOOSA: link budget example for small satellites", "tier": 1, "role": "teaching"},
-    {"id": "s-itu", "title": "ITU-R recommendations P.531 and S.580", "tier": 1, "role": "facts"},
-    {"id": "s-pratt", "title": "Pratt, Bostian and Allnutt, Satellite Communications", "tier": 2, "role": "teaching"},
-    {"id": "s-calc", "title": "חישוב ישיר מהקבועים המשותפים של הקורס ומ-sims/00-shared.js", "tier": 0, "role": "check"}
+    {
+      "id": "s-book",
+      "title": "ספר הקורס, פרק 5: תחנת הקרקע ושרשרת המשימה",
+      "tier": 0,
+      "role": "base"
+    },
+    {
+      "id": "s-esa-estrack",
+      "title": "ESA: ESTRACK ground station network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-esa-s2ops",
+      "title": "ESA: Sentinel-2 operations and ground segment",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-sentiwiki",
+      "title": "Copernicus SentiWiki: Sentinel-2 mission, data downlink and processing levels",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-esa-edrs",
+      "title": "ESA: European Data Relay System (EDRS)",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-nasa-dsn",
+      "title": "NASA / JPL: Deep Space Network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-nasa-nsn",
+      "title": "NASA: Near Space Network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-ksat",
+      "title": "KSAT: SvalSat and TrollSat ground stations",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-aws-gs",
+      "title": "AWS Ground Station: user guide",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-satnogs",
+      "title": "Libre Space Foundation: SatNOGS network",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-ccsds",
+      "title": "CCSDS: about the committee and cross support",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-cems",
+      "title": "Copernicus Emergency Management Service: rapid mapping",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-charter",
+      "title": "International Charter Space and Major Disasters",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-unoosa",
+      "title": "UNOOSA: link budget example for small satellites",
+      "tier": 1,
+      "role": "teaching"
+    },
+    {
+      "id": "s-itu",
+      "title": "ITU-R recommendations P.531 and S.580",
+      "tier": 1,
+      "role": "facts"
+    },
+    {
+      "id": "s-pratt",
+      "title": "Pratt, Bostian and Allnutt, Satellite Communications",
+      "tier": 2,
+      "role": "teaching"
+    },
+    {
+      "id": "s-calc",
+      "title": "חישוב ישיר מהקבועים המשותפים של הקורס ומ-sims/00-shared.js",
+      "tier": 0,
+      "role": "check"
+    }
   ],
   "videos": {
     "opening": {
       "title": "סרטון פתיחה: מה קורה בין הבקשה לצילום לבין התמונה על המסך?",
-      "minutes": 4,
-      "outline": "שיטפון פורץ בבוקר, ועד הערב יש מפה מלוויין על המסך של צוותי החירום. מה קרה בדרך: בקשה, תכנון, פקודה שעלתה בחליפה קצרה, צילום מגובה 786 ק\"מ, הורדה לצלחת בסבאלברד, עיבוד והפצה. הפרק האחרון מחבר את כל הקורס לשרשרת אחת."
+      "minutes": 2,
+      "outline": "שיטפון פורץ בבוקר, ועד הערב יש מפה מלוויין על המסכים של צוותי ההצלה. בדרך: בקשה, תכנון, פקודה שעלתה בחליפה קצרה, צילום לבד, הורדה לצלחת ליד הקוטב, עיבוד ומפה. שש שאלות, אחת לכל נושא, והפרק האחרון מחבר את כל הקורס לשרשרת אחת.",
+      "src": "videos/opening-en.mp4",
+      "poster": "videos/opening-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/opening.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/opening-en.mp4",
+          "poster": "videos/opening-en-poster.jpg"
+        }
+      ]
     },
     "t1": {
       "title": "סיכום נושא 1: תחנת הקרקע ותכולותיה",
       "minutes": 4,
-      "outline": "לוויין נמוך רואה תחנה כמה דקות בכל הקפה. בדקות האלה: קודם טלמטריה ושרידות, אחר כך פקודות משימה והורדת נתונים. שני ערוצים: S איטי ואמין לשליטה, X מהיר לתמונות. בשאר הזמן הלוויין עובד לבד."
+      "outline": "לוויין נמוך רואה תחנה כמה דקות בכל הקפה. בדקות האלה: קודם טלמטריה ושרידות, אחר כך פקודות משימה והורדת נתונים. שני ערוצים: S איטי ואמין לשליטה, X מהיר לתמונות. בשאר הזמן הלוויין עובד לבד.",
+      "src": "videos/t1-en.mp4",
+      "poster": "videos/t1-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t1.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t1-en.mp4",
+          "poster": "videos/t1-en-poster.jpg"
+        }
+      ]
     },
     "t2": {
       "title": "סיכום נושא 2: אנטנות",
-      "minutes": 5,
-      "outline": "אנטנה ממירה זרם לגל. הצלחת היא מראה שמרכזת את הגל למוקד. שבח הוא ריכוז ולא הגברה: צלחת כפולה בקוטר, פי ארבעה שבח ואלומה צרה בחצי. נצילות, אונות צד, וקיטוב מעגלי שלא אכפת לו מסיבוב."
+      "minutes": 4,
+      "outline": "אנטנה ממירה זרם לגל. הצלחת היא מראה שמרכזת את הגל למוקד. שבח הוא ריכוז ולא הגברה: צלחת כפולה בקוטר, פי ארבעה שבח ואלומה צרה בחצי. נצילות, אונות צד, וקיטוב מעגלי שלא אכפת לו מסיבוב.",
+      "src": "videos/t2-en.mp4",
+      "poster": "videos/t2-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t2.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t2-en.mp4",
+          "poster": "videos/t2-en-poster.jpg"
+        }
+      ]
     },
     "t3": {
       "title": "סיכום נושא 3: מעקב",
       "minutes": 4,
-      "outline": "אזימוט והגבהה משתנים בכל שנייה של החליפה. ליד הזניט האזימוט מסתובב מהר מדי: בור המנעול. חיזוי מסלול מכוון את הצלחת, האות מתקן אותה, והמקלט עוקב גם אחרי תזוזת התדר בדופלר."
+      "outline": "אזימוט והגבהה משתנים בכל שנייה של החליפה. ליד הזניט האזימוט מסתובב מהר מדי: בור המנעול. חיזוי מסלול מכוון את הצלחת, האות מתקן אותה, והמקלט עוקב גם אחרי תזוזת התדר בדופלר.",
+      "src": "videos/t3-en.mp4",
+      "poster": "videos/t3-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t3.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t3-en.mp4",
+          "poster": "videos/t3-en-poster.jpg"
+        }
+      ]
     },
     "t4": {
       "title": "סיכום נושא 4: תקציב קישור",
-      "minutes": 5,
-      "outline": "הספק של עשירית וואט, מרחק של 1,400 ק\"מ, הפסד של 162 דציבל. מחברים שבחים, מחסירים הפסדים, משווים לרעש, ומקבלים מרווח. קצב כפול עולה 3 דציבל. נפח = קצב כפול דקות קשר."
+      "minutes": 4,
+      "outline": "הספק של עשירית וואט, מרחק של 1,400 ק\"מ, הפסד של 162 דציבל. מחברים שבחים, מחסירים הפסדים, משווים לרעש, ומקבלים מרווח. קצב כפול עולה 3 דציבל. נפח = קצב כפול דקות קשר.",
+      "src": "videos/t4-en.mp4",
+      "poster": "videos/t4-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t4.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t4-en.mp4",
+          "poster": "videos/t4-en-poster.jpg"
+        }
+      ]
     },
     "t5": {
       "title": "סיכום נושא 5: סוגי תחנות ורשתות",
-      "minutes": 5,
-      "outline": "מקו המשווה רואים לוויין הליוסינכרוני כארבע פעמים ביום, ומסבאלברד בכל אחת מ-14 ההקפות. רשתות של סוכנויות, חברות ורדיו חובבים; לווייני ממסר. סוגי התחנות של הספר לפי מה שהן רשאיות לעשות, ומערך קרקע שאין בו נקודת כשל אחת."
+      "minutes": 4,
+      "outline": "מקו המשווה רואים לוויין הליוסינכרוני כארבע פעמים ביום, ומסבאלברד בכל אחת מ-14 ההקפות. רשתות של סוכנויות, חברות ורדיו חובבים; לווייני ממסר. סוגי התחנות של הספר לפי מה שהן רשאיות לעשות, ומערך קרקע שאין בו נקודת כשל אחת.",
+      "src": "videos/t5-en.mp4",
+      "poster": "videos/t5-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t5.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t5-en.mp4",
+          "poster": "videos/t5-en-poster.jpg"
+        }
+      ]
     },
     "t6": {
       "title": "סיכום נושא 6: תכנון משימה ושרשרת המשימה",
-      "minutes": 5,
-      "outline": "מבקשה להזדמנות, מהזדמנות לתכנית, מתכנית לפקודה, מצילום לזיכרון, מהורדה לעיבוד ומעיבוד למוצר. החוליה האיטית היא בדרך כלל ההמתנה לחליפה, לא החישוב."
+      "minutes": 4,
+      "outline": "מבקשה להזדמנות, מהזדמנות לתכנית, מתכנית לפקודה, מצילום לזיכרון, מהורדה לעיבוד ומעיבוד למוצר. החוליה האיטית היא בדרך כלל ההמתנה לחליפה, לא החישוב.",
+      "src": "videos/t6-en.mp4",
+      "poster": "videos/t6-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/t6.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/t6-en.mp4",
+          "poster": "videos/t6-en-poster.jpg"
+        }
+      ]
     },
     "summary": {
       "title": "סיכום הפרק והקורס: מהבקשה ועד התמונה",
-      "minutes": 6,
-      "outline": "השרשרת כולה בשש דקות, וכל חוליה מחזירה לפרק שלה: מסלול וחליפות, הכוון, סביבה, חיישן, אותות, עיבוד ודחיסה, אנטנה וקישור, תחנות ותכנון. והתשובה לשאלה המנחה: בין הבקשה לתמונה יש שרשרת, והיא חזקה כמו החוליה האיטית שלה."
+      "minutes": 3,
+      "outline": "השרשרת כולה, וכל חוליה מחזירה לפרק שלה: מסלול וחליפות, הכוון, סביבה, חיישן, אותות, עיבוד ודחיסה, אנטנה וקישור, תחנות ותכנון. והתשובה לשאלה המנחה: בין הבקשה לתמונה יש שרשרת, והיא מהירה כמו החוליה האיטית שלה, שהיא כמעט תמיד המתנה. בסוף: התוצר של הפרק, תוכנית לשרשרת משימה בשיטפון.",
+      "src": "videos/summary-en.mp4",
+      "poster": "videos/summary-en-poster.jpg",
+      "script": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/summary.script.md",
+      "versions": [
+        {
+          "lang": "en",
+          "label": "English",
+          "note": "קריינות באנגלית, כתוביות בעברית",
+          "src": "videos/summary-en.mp4",
+          "poster": "videos/summary-en-poster.jpg"
+        }
+      ]
     }
   },
   "exam": {

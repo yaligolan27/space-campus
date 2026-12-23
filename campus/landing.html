@@ -1,145 +1,77 @@
 <!DOCTYPE html>
-<!-- The way into the campus has one look, the default one, for everybody (the user, 2026-12-22): no day / night button, and
-     the choices a learner makes in the settings stay inside the campus. -->
+<!-- The way into the campus: one picture that moves with the scroll, and very few words (the user, 2026-12-23). One look for
+     everybody, no button to change it.
+     The words are about space and about the campus. The page shows no course: no name, no list, no screen that says one
+     (the user, 2026-12-23).
+     html.trip = the moving picture (campus/landing-trip.js). Without WebGL, without scripts, or for somebody who asked for less
+     motion the same parts stand one under the other, each on a still photograph of its moment. -->
 <html lang="he" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>קמפוס חלל · לומדים חלל בידיים</title>
-<meta name="description" content="קמפוס חלל: מקום אחד ללמוד לוויינות וחלל, עם נושאים קצרים, סימולציות שמזיזים בידיים ותרגול יומי קצר. הרשמה וכניסה עם חשבון Google.">
-<meta name="claude:search" content="עמוד הנחיתה של קמפוס חלל: מה הקמפוס, למה צריך אותו, סרטון היכרות, איך לומדים, הקורסים שאפשר ללמוד עכשיו והמערכת לקורס הפרונטלי, והרשמה או כניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
+<title>קמפוס חלל · לומדים חלל מכל מקום</title>
+<meta name="description" content="קמפוס חלל: קמפוס דיגיטלי ללימוד בלתי מסווג. כניסה עם חשבון Google.">
+<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ עם כמה מילים על הלימוד בקמפוס, מסכים מתוך הקמפוס וכניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F3F6FD">
+<meta name="theme-color" content="#02040B">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="קמפוס חלל">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}assets/img/campus-logo-192.png">
 <link rel="apple-touch-icon" href="{{ROOT}}assets/img/campus-logo-180.png">
 <link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
+<script>if (window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('trip');</script>
 <style>
 {{CSS}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">דילוג לתוכן</a>
-<div class="lwrap">
+<a class="skip" href="#enter">דילוג לכניסה</a>
 <header class="lbar">
 <a class="cbrand" href="#main">{{LOGO_WORD}}</a>
 {{EMBLEMS}}
-<nav class="pills" aria-label="בעמוד הזה"><a class="pill" href="#about">על הקמפוס</a><a class="pill" href="#how">איך לומדים</a><a class="pill" href="#courses">הקורסים</a></nav>
 <span class="grow"></span>
-<a class="btn ghost sm" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}"><span data-t>כניסה</span></a>
-<a class="btn pri sm only-d" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}"><span data-t>הרשמה</span></a>
+<a class="in" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה</a>
 </header>
 
 <main id="main">
-<section class="lhero">
-<div class="lhero-t">
-<h1>לומדים חלל בידיים</h1>
-<p>קורסים דיגיטליים בלוויינות ובחלל, מהטלפון או מהמחשב. נושאים קצרים, סימולציות שמזיזים, וחזרה של חמש דקות ביום.</p>
-<div class="cta"><a class="btn white" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}"><span class="gmark" aria-hidden="true">G</span><span data-t>הרשמה עם חשבון Google</span></a><a class="btn plain" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}"><span data-t>יש לי חשבון, כניסה</span></a></div>
-<span class="fine">נכנסים עם חשבון Google, בלי טופס, וחומרי הלימוד נפתחים מיד. כל התוכן בלתי מסווג.</span>
-</div>
-<div class="lhero-v" aria-hidden="true"><img class="v-earth" src="{{ROOT}}assets/entry/earth.webp" alt="" width="1100" height="1099" fetchpriority="high"><img class="v-iss" src="{{ROOT}}assets/entry/iss.webp" alt="" width="760" height="715"></div>
+<div class="stage" id="stage">
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<section class="part first" data-at="0">
+<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/open-m.webp"><img src="{{ROOT}}assets/entry/open.webp" alt="" fetchpriority="high"></picture>
+<img class="iss" id="iss" src="{{ROOT}}assets/entry/iss.webp" alt="" width="760" height="715">
+<div class="say up"><h1>לומדים חלל מכל מקום</h1>
+<div class="row"><a class="go" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה עם Google</a>{{FILM}}</div></div>
+</section>
+<section class="part" data-at="1">
+<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/orbits-m.webp"><img src="{{ROOT}}assets/entry/orbits.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>בקצב שלך</h2></div>
+</section>
+<section class="part" data-at="2">
+<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/pass-m.webp"><img src="{{ROOT}}assets/entry/pass.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say dn"><h2>רואים איך זה עובד</h2></div>
+</section>
+<section class="part" data-at="3">
+<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/downlink-m.webp"><img src="{{ROOT}}assets/entry/downlink.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2></div>
+</section>
+<section class="part campus" data-at="4" aria-label="הקמפוס מבפנים">
+<div class="scr" id="scr"><img src="{{ROOT}}assets/entry/screen-lesson.webp" alt="נושא בקמפוס: הסבר לצד הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
+<div class="phn" id="phn"><img src="{{ROOT}}assets/entry/phone-streak.webp" alt="סוף התרגול היומי בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
+</section>
+<section class="part last" id="enter" data-at="5">
+<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/whole-m.webp"><img src="{{ROOT}}assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>אפשר להתחיל עכשיו</h2>
+<div class="row"><a class="go" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div></div>
+<small class="credit" id="credit">צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
 </section>
 
-<section class="about" id="about">
-<div class="film">{{FILM}}</div>
-<div class="about-t">
-<h2>מה זה קמפוס חלל</h2>
-<p>מקום אחד ללמוד בו איך לוויין נשאר במסלול, מה הוא רואה משם, ואיך המידע מגיע לקרקע. כל הקורסים עובדים באותה שיטה, וההתקדמות נשמרת בחשבון: מתחילים בטלפון וממשיכים במחשב.</p>
-<p>מי שלומד בקורס פרונטלי מקבל גם מערכת לקורס עצמו, עם לוח הזמנים, הנוכחות והחומרים.</p>
+<nav class="dots" id="dots" aria-label="מעבר בין חלקי הדף"></nav>
+<i class="cue" id="cue" aria-hidden="true"></i>
 </div>
-</section>
-
-<section class="lsec" id="how">
-<h2>איך לומדים כאן</h2>
-<div class="try">
-<div class="sim" id="ls-box">
-<div class="sim-v">
-<svg id="ls" viewBox="0 14 560 332" style="direction:ltr" role="img" aria-label="סימולציה, מבט מעל הקוטב הצפוני: כדור הארץ מסתובב עם תחנת קרקע, ולוויין מקיף אותו בגובה שנבחר במחוון">
-<defs>
-<radialGradient id="ls-sky" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#121C4D"></stop><stop offset="1" stop-color="#070B1D"></stop></radialGradient>
-<clipPath id="ls-ec"><circle cx="280" cy="180" r="20"></circle></clipPath>
-</defs>
-<rect width="560" height="360" fill="url(#ls-sky)"></rect>
-<circle cx="286.5" cy="190.8" r="0.9" fill="#FFFFFF" opacity="0.67"></circle><circle cx="476.4" cy="193.7" r="0.6" fill="#FFFFFF" opacity="0.64"></circle><circle cx="340.3" cy="162.1" r="0.6" fill="#FFFFFF" opacity="0.81"></circle><circle cx="235.2" cy="241.3" r="0.9" fill="#FFFFFF" opacity="0.44"></circle><circle cx="100.0" cy="99.4" r="0.6" fill="#FFFFFF" opacity="0.56"></circle><circle cx="326.2" cy="45.9" r="0.9" fill="#FFFFFF" opacity="0.67"></circle><circle cx="234.3" cy="303.9" r="0.9" fill="#BFD4FF" opacity="0.77"></circle><circle cx="177.9" cy="224.3" r="0.6" fill="#FFFFFF" opacity="0.38"></circle><circle cx="414.9" cy="352.0" r="0.6" fill="#FFFFFF" opacity="0.43"></circle><circle cx="416.4" cy="125.0" r="0.9" fill="#FFFFFF" opacity="0.67"></circle><circle cx="473.5" cy="51.6" r="0.9" fill="#BFD4FF" opacity="0.80"></circle><circle cx="215.4" cy="9.1" r="0.6" fill="#FFFFFF" opacity="0.81"></circle><circle cx="278.5" cy="189.4" r="0.6" fill="#FFFFFF" opacity="0.63"></circle><circle cx="411.2" cy="32.0" r="0.9" fill="#FFFFFF" opacity="0.37"></circle><circle cx="248.9" cy="228.5" r="1.3" fill="#FFE9B0" opacity="0.59"></circle><circle cx="261.1" cy="127.0" r="0.6" fill="#FFFFFF" opacity="0.75"></circle><circle cx="234.9" cy="273.4" r="0.6" fill="#FFFFFF" opacity="0.66"></circle><circle cx="194.8" cy="303.3" r="0.6" fill="#FFFFFF" opacity="0.42"></circle><circle cx="352.9" cy="224.5" r="0.6" fill="#FFFFFF" opacity="0.55"></circle><circle cx="211.5" cy="337.4" r="1.3" fill="#BFD4FF" opacity="0.70"></circle><circle cx="230.1" cy="330.8" r="0.9" fill="#FFFFFF" opacity="0.59"></circle><circle cx="172.4" cy="185.2" r="0.6" fill="#FFFFFF" opacity="0.83"></circle><circle cx="168.9" cy="146.9" r="0.6" fill="#FFFFFF" opacity="0.39"></circle><circle cx="417.3" cy="196.0" r="0.9" fill="#FFFFFF" opacity="0.41"></circle><circle cx="313.4" cy="223.9" r="1.3" fill="#BFD4FF" opacity="0.88"></circle><circle cx="335.0" cy="217.3" r="0.9" fill="#FFFFFF" opacity="0.62"></circle><circle cx="52.9" cy="234.6" r="0.9" fill="#FFFFFF" opacity="0.90"></circle><circle cx="397.9" cy="48.6" r="0.6" fill="#FFFFFF" opacity="0.71"></circle><circle cx="544.4" cy="123.7" r="1.3" fill="#FFE9B0" opacity="0.56"></circle><circle cx="426.0" cy="235.4" r="0.6" fill="#FFFFFF" opacity="0.51"></circle><circle cx="371.8" cy="177.3" r="0.9" fill="#FFFFFF" opacity="0.47"></circle><circle cx="402.1" cy="113.4" r="0.6" fill="#FFFFFF" opacity="0.65"></circle><circle cx="213.3" cy="65.2" r="0.9" fill="#BFD4FF" opacity="0.86"></circle><circle cx="420.3" cy="1.8" r="0.6" fill="#FFFFFF" opacity="0.82"></circle><circle cx="318.8" cy="252.1" r="0.9" fill="#FFFFFF" opacity="0.35"></circle><circle cx="277.8" cy="176.8" r="0.6" fill="#FFFFFF" opacity="0.79"></circle><circle cx="35.7" cy="30.5" r="1.3" fill="#FFE9B0" opacity="0.69"></circle><circle cx="394.2" cy="300.5" r="1.3" fill="#FFE9B0" opacity="0.89"></circle><circle cx="28.3" cy="60.6" r="0.9" fill="#FFFFFF" opacity="0.57"></circle><circle cx="233.7" cy="191.9" r="0.6" fill="#FFFFFF" opacity="0.38"></circle><circle cx="259.0" cy="97.4" r="0.6" fill="#FFFFFF" opacity="0.75"></circle><circle cx="231.7" cy="121.7" r="0.9" fill="#FFFFFF" opacity="0.55"></circle><circle cx="546.2" cy="106.9" r="0.6" fill="#FFFFFF" opacity="0.48"></circle><circle cx="383.1" cy="114.2" r="0.9" fill="#FFFFFF" opacity="0.70"></circle><circle cx="1.6" cy="47.1" r="0.6" fill="#FFFFFF" opacity="0.80"></circle><circle cx="76.0" cy="294.1" r="0.6" fill="#FFFFFF" opacity="0.70"></circle><circle cx="462.3" cy="266.0" r="0.9" fill="#BFD4FF" opacity="0.40"></circle><circle cx="49.6" cy="267.9" r="0.6" fill="#FFFFFF" opacity="0.41"></circle><circle cx="191.9" cy="35.0" r="1.3" fill="#BFD4FF" opacity="0.70"></circle><circle cx="403.6" cy="208.0" r="0.9" fill="#FFFFFF" opacity="0.74"></circle><circle cx="214.9" cy="275.0" r="0.6" fill="#FFFFFF" opacity="0.46"></circle><circle cx="77.6" cy="225.1" r="0.6" fill="#FFFFFF" opacity="0.66"></circle><circle cx="540.9" cy="311.7" r="0.9" fill="#FFFFFF" opacity="0.83"></circle><circle cx="31.4" cy="190.1" r="0.9" fill="#FFFFFF" opacity="0.49"></circle><circle cx="550.4" cy="50.0" r="1.3" fill="#BFD4FF" opacity="0.61"></circle><circle cx="519.1" cy="356.6" r="0.6" fill="#FFFFFF" opacity="0.60"></circle><circle cx="244.0" cy="35.6" r="0.6" fill="#FFFFFF" opacity="0.40"></circle><circle cx="49.5" cy="337.3" r="0.9" fill="#FFFFFF" opacity="0.66"></circle><circle cx="129.7" cy="336.3" r="0.6" fill="#FFFFFF" opacity="0.81"></circle><circle cx="152.1" cy="22.7" r="0.6" fill="#FFFFFF" opacity="0.56"></circle><circle cx="78.5" cy="134.0" r="0.6" fill="#FFFFFF" opacity="0.84"></circle><circle cx="324.2" cy="165.9" r="1.3" fill="#FFE9B0" opacity="0.54"></circle><circle cx="318.7" cy="195.7" r="0.6" fill="#FFFFFF" opacity="0.63"></circle><circle cx="529.4" cy="108.6" r="0.6" fill="#FFFFFF" opacity="0.57"></circle><circle cx="71.4" cy="85.3" r="0.9" fill="#FFFFFF" opacity="0.36"></circle><circle cx="51.6" cy="266.9" r="0.6" fill="#FFFFFF" opacity="0.47"></circle><circle cx="241.9" cy="281.8" r="0.9" fill="#FFFFFF" opacity="0.68"></circle><circle cx="378.2" cy="136.0" r="0.9" fill="#FFFFFF" opacity="0.86"></circle><circle cx="184.2" cy="255.8" r="0.6" fill="#FFFFFF" opacity="0.42"></circle><circle cx="292.8" cy="245.5" r="0.6" fill="#FFFFFF" opacity="0.86"></circle>
-<circle cx="280" cy="180" r="83.2" fill="none" stroke="#9C86FF" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"></circle>
-<circle cx="280" cy="180" r="132" fill="none" stroke="#FFB81C" stroke-width="1.6" opacity=".75"></circle>
-<circle cx="280" cy="180" r="23.6" fill="none" stroke="#2CC7B5" stroke-width="1.6" opacity=".9"></circle>
-<g font-family="Rubik, Arial, sans-serif" font-weight="600" font-size="12.5" text-anchor="middle">
-<text x="280" y="40" fill="#FFD978">GEO · 35,786 km</text>
-<text x="280" y="279" fill="#C6BAFF">MEO · 20,200 km</text>
-<text x="238" y="216" fill="#7BE6D9">LEO</text>
-</g>
-<circle id="ls-orbit" cx="280" cy="180" r="83.2" fill="none" stroke="#FF7D5C" stroke-width="2.2" opacity=".85"></circle>
-<g id="ls-land" transform="rotate(-50 280 180)"><image href="{{ROOT}}assets/entry/earth-north.webp" x="260" y="160" width="40" height="40" transform="rotate(37 280 180)"></image></g>
-<path clip-path="url(#ls-ec)" d="M280 160a20 20 0 0 0 0 40z" fill="#040716" opacity=".5"></path>
-<circle cx="280" cy="180" r="21.5" fill="none" stroke="#9FDBFF" stroke-width="1.2" opacity=".5"></circle>
-<g id="ls-st" transform="rotate(-50 280 180)">
-<path id="ls-ray" d="M301 180H363.2" stroke="#FFD978" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round" fill="none"></path>
-<circle id="ls-zen" cx="363.2" cy="180" r="12" fill="none" stroke="#FFD978" stroke-width="1.8" stroke-dasharray="3 4"></circle>
-<circle cx="300" cy="180" r="4" fill="#FFD978" stroke="#070B1D" stroke-width="1.5"></circle>
-</g>
-<path id="ls-trail" d="M360.6 159.1A83.2 83.2 0 0 0 333.5 116.3" fill="none" stroke="#FF7D5C" stroke-width="5" stroke-linecap="round" opacity=".5"></path>
-<circle id="ls-glow" cx="333.5" cy="116.3" r="19" fill="#FF7D5C" opacity=".24"></circle>
-<g id="ls-sat" transform="translate(333.5 116.3) rotate(40) scale(.86)"><rect x="-25" y="-5.5" width="16" height="11" rx="1.5" fill="#4F86F7" stroke="#DCE8FF" stroke-width="1.2"></rect><rect x="9" y="-5.5" width="16" height="11" rx="1.5" fill="#4F86F7" stroke="#DCE8FF" stroke-width="1.2"></rect><path d="M-17-5.5v11M17-5.5v11" stroke="#DCE8FF" stroke-width="1"></path><rect x="-8" y="-8" width="16" height="16" rx="3.5" fill="#FF7D5C" stroke="#FFFFFF" stroke-width="1.8"></rect><circle cx="0" cy="0" r="2.6" fill="#FFFFFF"></circle></g>
-<circle id="ls-hit" cx="333.5" cy="116.3" r="34" fill="transparent" style="cursor:grab;touch-action:none"></circle>
-</svg>
-<span class="sim-hint"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-.5V4a1.5 1.5 0 0 1 3 0v7m0-4.5a1.5 1.5 0 0 1 3 0V12m0-2.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-4.7-2.3L4 16a1.6 1.6 0 0 1 2.3-2.2L8 15.5"/></svg>גוררים את הלוויין</span>
-</div>
-<div class="sim-c">
-<label for="ls-range">גובה הלוויין</label>
-<input id="ls-range" type="range" min="300" max="42000" step="2" value="20200" aria-label="גובה הלוויין בקילומטרים" style="background:linear-gradient(to left,#F0623E 47.7%,#2A3570 47.7%)">
-<span class="sim-val" id="ls-val">20,200 ק״מ</span>
-</div>
-<div class="sim-r"><span>זמן הקפה <b class="num" id="ls-period">11:58:42</b></span><span id="ls-vbox">אחרי יממה: <b id="ls-verdict">מקדים, 2 הקפות</b></span></div>
-</div>
-<div class="try-t">
-<h3>מזיזים, ורואים מה קורה</h3>
-<p>כך נראות הסימולציות בקורסים. גוררים את הלוויין למעלה ולמטה ומחפשים את הגובה שבו הוא נשאר תמיד מעל אותה תחנה.</p>
-<p class="sim-say" id="ls-say" aria-live="polite" hidden></p>
-</div>
-</div>
-<div class="pair">
-<div class="shot ask"><div class="shot-t"><h3>עונים תוך כדי</h3><p>בתוך כל נושא יש שאלות קצרות. עונים, ומיד רואים אם זה נכון ולמה.</p></div>
-<div class="shot-v"><img src="{{ROOT}}assets/entry/ask.webp" alt="שאלה מתוך נושא המכ״ם, עם התשובה הנכונה מסומנת בירוק והסבר מתחתיה" width="680" height="1468" loading="lazy" decoding="async"></div></div>
-<div class="shot streak"><div class="shot-t"><h3>חוזרים רגע לפני ששוכחים</h3><p>חמש דקות ביום. כל רעיון חוזר במרווחים שהולכים וגדלים, כשהוא מתחיל להישכח.</p></div>
-<div class="shot-v"><img src="{{ROOT}}assets/entry/streak.webp" alt="מסך הסטריק: 3 ימים ברצף, ו-8 שאלות שמחכות היום" width="744" height="1800" loading="lazy" decoding="async"></div></div>
-</div>
-</section>
-
-<section class="lsec" id="courses">
-<h2>הקורסים</h2>
-<div class="courses">
-{{COURSES}}
-</div>
-<div class="inperson">
-<img src="{{ROOT}}assets/covers/dish.webp" alt="" width="900" height="412" loading="lazy" decoding="async">
-<div class="inperson-t"><span class="chip pri">קורס פרונטלי</span><h3>מערכת אפולו, לקורס שבכיתה</h3>
-<p>לחניכים ולסגל. מגישים בקשת הצטרפות אחרי ההרשמה, והסגל מאשר.</p>
-<ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>לוח הזמנים, הנוכחות וחומרי הקורס המלאים</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>מבחנים ותרגול יומי שמותאמים לקורס</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>תמונת מצב למפקדים: מי התקדם ומי צריך עזרה</li></ul></div>
-</div>
-</section>
-
-<section class="lsec" id="worlds">
-<h2>כל אחד מעצב את הקמפוס שלו</h2>
-<p class="lead">בהגדרות בוחרים עולם: מאדים, שביל החלב, הירח, צדק ועוד. אפשר גם להרכיב לבד צבעים, רקע וגופן.</p>
-<img class="worlds" src="{{ROOT}}assets/entry/worlds.webp" alt="מסך הבית של הקמפוס, מחולק לחמש רצועות, וכל רצועה בעיצוב אחר: כחול קמפוס, מאדים, שביל החלב, הירח וצדק" width="1900" height="1031" loading="lazy" decoding="async">
-</section>
-
-<section class="signup" id="join">
-<div class="signup-t"><h2>נכנסים בלחיצה אחת</h2><p>נכנסים עם חשבון Google, בלי טופס הרשמה, וחומרי הלימוד נפתחים מיד. כל המידע באתר בלתי מסווג.</p></div>
-<div class="cta"><a class="btn white" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}"><span class="gmark" aria-hidden="true">G</span><span data-t>הרשמה עם חשבון Google</span></a><a class="btn plain" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}"><span data-t>כבר נרשמתי, כניסה</span></a></div>
-</section>
 </main>
-
-<footer class="lfoot">
-{{LOGO_WORD}}
-{{EMBLEMS}}
-<span class="grow"></span>
-<span>כל התוכן באתר בלתי מסווג.</span>
-</footer>
-</div>
+{{FILM_BOX}}
 <script src="{{ROOT}}assets/campus-auth.js" defer></script>
 <script>
 {{JS}}

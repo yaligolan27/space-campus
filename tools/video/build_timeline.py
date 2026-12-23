@@ -113,8 +113,8 @@ def main():
         rid = r["id"]
         cap = r.get("cap", r.get("he", ""))
         if "dur" in r:
-            timeline.append({"id": rid, "t": round(t, 3), "d": r["dur"], "cap": cap})
-            parts.append(("sil", r["dur"])); t += r["dur"]; continue
+            timeline.append({"id": rid, "t": round(t, 3), "d": r["dur"], "cap": cap, **({"think": True} if r.get("think") else {})})
+            parts.append(("tick" if r.get("think") else "sil", r["dur"])); t += r["dur"]; continue
         say = spoken(rid, lang)
         if estimate:
             n = len(say.split()); d = n * RATE[lang] + 0.55 + r.get("hold", 0)
@@ -145,7 +145,8 @@ def main():
         t += d
     total = t
     OUT.mkdir(parents=True, exist_ok=True)
-    meta = {"fps": 30, "w": 1280, "h": 720, "lang": lang, "duration": round(total, 3), "rows": timeline,
+    screen = getattr(_m, "SCREEN", None)                    # the language of the words on screen, when it is not the voice's
+    meta = {"fps": 30, "w": 1280, "h": 720, "lang": lang, **({"screen": screen} if screen else {}), "duration": round(total, 3), "rows": timeline,
             "voice": VOICE[lang] + ("" if not estimate else " (ESTIMATE: no audio yet)")}
     (OUT / f"timeline.{lang}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{lang}: total {total:.2f} s, {len(timeline)} rows" + (" (estimate)" if estimate else ""))
@@ -153,7 +154,12 @@ def main():
     files = []
     for i, p in enumerate(parts):
         f = base / f"part{i:03d}.wav"
-        if p[0] == "sil":
+        if p[0] == "tick":                                  # time to think: a soft tick every second and two quiet notes at the end
+            end = p[1] - 0.6
+            beat = f"0.05*sin(2*PI*620*t)*exp(-38*mod(t,1))*lt(t,{end:.3f})"
+            bell = "+".join(f"0.07*sin(2*PI*{hz}*t)*exp(-7*(t-{end + dt:.3f}))*gte(t,{end + dt:.3f})" for hz, dt in ((659, 0), (988, 0.16)))
+            cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"aevalsrc='{beat}+{bell}':s={SR}:c=mono", "-t", f"{p[1]:.6f}", "-c:a", "pcm_s16le", str(f)]
+        elif p[0] == "sil":
             cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=mono", "-t", f"{p[1]:.6f}", "-c:a", "pcm_s16le", str(f)]
         else:
             cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(base / f"{p[0]}.wav"), "-af", f"atrim=start={p[1]:.6f}:end={p[2]:.6f},asetpts=PTS-STARTPTS",

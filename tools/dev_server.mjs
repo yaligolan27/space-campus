@@ -7,7 +7,8 @@
 
    --gate   also run the door of the learning materials (server/gate.mjs) in front of the files, as Vercel does
             (vercel.json: proxy). Without it every page opens, which is what the page tests expect. With it, set
-            SUPABASE_URL to a sign-in service this machine can reach (tools/e2e_gate.mjs brings its own). */
+            SUPABASE_URL to a sign-in service this machine can reach (tools/e2e_gate.mjs brings its own).
+            The renovation lock (server/lock.mjs) is off here; CAMPUS_LOCK=on shows it. */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -35,7 +36,7 @@ createServer(async (req, res) => {
   if (doors.some(re => re.test(url.pathname))) {
     const headers = new Headers();
     for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
-    const r = await gate(new Request(url, { method: req.method, headers }), process.env);
+    const r = await gate(new Request(url, { method: req.method, headers }), { CAMPUS_LOCK: 'off', ...process.env });
     if (r.headers.get('x-middleware-next') !== '1') {
       res.writeHead(r.status, Object.fromEntries(r.headers));
       res.end(Buffer.from(await r.arrayBuffer()));

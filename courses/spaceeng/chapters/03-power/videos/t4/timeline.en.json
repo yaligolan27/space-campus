@@ -1,0 +1,423 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 221.239,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 0.8,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 0.8,
+   "d": 6.989,
+   "cap": "הלוויין שלנו יעבור 37,000 לילות. איזו סוללה יכולה לשרוד את זה?",
+   "say": "Our satellite will pass through thirty-seven thousand nights. What kind of battery can survive that?",
+   "voice": [
+    0.12,
+    5.695
+   ],
+   "cues": [
+    4.857
+   ]
+  },
+  {
+   "id": "s2",
+   "t": 7.789,
+   "d": 7.007,
+   "cap": "שלוש שאלות יובילו אותנו לתשובה: כמה עמוק, כמה גדול, ואיך יודעים שהכול בסדר.",
+   "say": "Three questions will take us there: how deep, how large, and how to know that all is well.",
+   "voice": [
+    0.018,
+    5.657
+   ],
+   "cues": [
+    2.419,
+    3.271,
+    5.345
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 14.796,
+   "d": 8.307,
+   "cap": "שאלה ראשונה. לילה אחד צורך 140 ואט-שעה. בסוללה של מחשב נייד טוב יש כ-70.",
+   "say": "First question. One night takes one hundred and forty watt-hours. A good laptop battery holds about seventy.",
+   "voice": [
+    0.12,
+    7.215
+   ],
+   "cues": [
+    2.329,
+    6.661
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 23.103,
+   "d": 5.443,
+   "cap": "אז שתיים כאלה אמורות להספיק. אבל מהנדסים מתקינים 800. למה?",
+   "say": "So two of them should be enough. But engineers install eight hundred. Why?",
+   "voice": [
+    0.02,
+    4.793
+   ],
+   "cues": [
+    0.332,
+    3.386
+   ]
+  },
+  {
+   "id": "AQ",
+   "t": 28.546,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "a3",
+   "t": 35.546,
+   "d": 9.469,
+   "cap": "בגלל מספר הלילות. טלפון טוענים בערך פעם ביום. הלוויין נכנס לצל כמעט 15 פעמים ביום.",
+   "say": "Because of the number of nights. We charge a phone about once a day. The satellite enters the shadow almost fifteen times a day.",
+   "voice": [
+    0.12,
+    7.89
+   ],
+   "cues": [
+    3.288,
+    6.64
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 45.015,
+   "d": 10.104,
+   "cap": "בתוך הסוללה יונים עוברים מצד לצד, והאלקטרונים עוברים מסביב, דרך החוט. כל הלוך ושוב שוחק אותה מעט.",
+   "say": "Inside the battery, ions move from side to side, and the electrons go around, through the wire. Every round trip wears it a little.",
+   "voice": [
+    0.033,
+    8.513
+   ],
+   "cues": [
+    1.567,
+    5.587,
+    8.073
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 55.119,
+   "d": 7.946,
+   "cap": "כמה? זה תלוי בעומק הפריקה: החלק מהסוללה שמרוקנים בכל פעם.",
+   "say": "How much? That depends on the depth of discharge: the part of the battery that we empty each time.",
+   "voice": [
+    0.021,
+    5.959
+   ],
+   "cues": [
+    2.024,
+    5.305
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 63.066,
+   "d": 5.815,
+   "cap": "מרוקנים 80% בכל פעם, והיא חיה כ-1,500 מחזורים.",
+   "say": "Empty eighty percent each time, and it lives about fifteen hundred cycles.",
+   "voice": [
+    0.024,
+    4.328
+   ],
+   "cues": [
+    0.478,
+    2.779
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 68.881,
+   "d": 9.707,
+   "cap": "מרוקנים רק 20%, והיא מגיעה ל-37,000. לגימה קטנה בכל פעם, וחיים ארוכים.",
+   "say": "Empty only twenty percent, and it reaches thirty-seven thousand. A small sip each time, and a long life.",
+   "voice": [
+    0.025,
+    6.857
+   ],
+   "cues": [
+    0.678,
+    2.539,
+    6.019
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 78.588,
+   "d": 10.844,
+   "cap": "שאלה שנייה. הלוויין צריך 140 ואט-שעה בלילה. חלק אובד בדרך, ולכן הסוללה נותנת 156.",
+   "say": "Second question. The satellite needs one hundred and forty watt-hours a night. Some is lost on the way, so the battery gives one hundred and fifty-six.",
+   "voice": [
+    0.12,
+    9.559
+   ],
+   "cues": [
+    7.868
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 89.431,
+   "d": 5.393,
+   "cap": "וזה יכול להיות רק 20% ממנה. אז כמה גדולה צריכה להיות הסוללה כולה?",
+   "say": "And that may be only twenty percent of it. So how large must the whole battery be?",
+   "voice": [
+    0.027,
+    4.742
+   ],
+   "cues": [
+    1.092,
+    3.691
+   ]
+  },
+  {
+   "id": "BQ",
+   "t": 94.824,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "b3",
+   "t": 101.824,
+   "d": 8.056,
+   "cap": "20% הם חלק אחד מחמישה. חמש פעמים 156 הם 780.",
+   "say": "Twenty percent is one part of five. Five times one hundred and fifty-six is seven hundred and eighty.",
+   "voice": [
+    0.12,
+    6.47
+   ],
+   "cues": [
+    1.754,
+    5.149
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 109.88,
+   "d": 7.522,
+   "cap": "מעגלים למעלה: 800 ואט-שעה. בליתיום-יון אלה כ-6 ק״ג.",
+   "say": "We round it up: eight hundred watt-hours. In lithium-ion, that is about six kilograms.",
+   "voice": [
+    0.026,
+    5.736
+   ],
+   "cues": [
+    1.333,
+    4.614
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 117.402,
+   "d": 8.401,
+   "cap": "ברוב הסוללה הזאת לא משתמשים אף פעם. היא שם כדי שהחלק הקטן יחיה שבע שנים.",
+   "say": "Most of this battery is never used. It is there to make the small part live for seven years.",
+   "voice": [
+    0.026,
+    5.551
+   ],
+   "cues": [
+    1.404,
+    4.728
+   ]
+  },
+  {
+   "id": "c1",
+   "t": 125.803,
+   "d": 9.961,
+   "cap": "שאלה שלישית. מכשיר אחד נשאר דולק בטעות, וצורך רק 10 ואט יותר. הסוללה כמעט מלאה, והכול עובד.",
+   "say": "Third question. One device stays on by mistake, and takes only ten watts more. The battery is almost full, and everything works.",
+   "voice": [
+    0.12,
+    8.777
+   ],
+   "cues": [
+    4.374,
+    7.797
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 135.764,
+   "d": 1.616,
+   "cap": "יש כאן בעיה?",
+   "say": "Is there a problem?",
+   "voice": [
+    0.028,
+    0.966
+   ],
+   "cues": [
+    0.483
+   ]
+  },
+  {
+   "id": "CQ",
+   "t": 137.38,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "c3",
+   "t": 144.38,
+   "d": 8.6,
+   "cap": "כן. בכל הקפה הלוחות חייבים להחזיר את מה שהצל לקח. עכשיו הם מחזירים קצת פחות.",
+   "say": "Yes. In every orbit, the panels must give back what the shadow took. Now they give back a little less.",
+   "voice": [
+    0.12,
+    6.91
+   ],
+   "cues": [
+    3.174,
+    6.086
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 152.98,
+   "d": 8.683,
+   "cap": "לכן כל לילה מתחיל קצת נמוך יותר מהקודם. אחרי כשלושה ימים הלוויין נכבה.",
+   "say": "So every night begins a little lower than the one before. After about three days, the satellite goes dark.",
+   "voice": [
+    0.021,
+    6.797
+   ],
+   "cues": [
+    1.74,
+    4.297
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 161.664,
+   "d": 6.104,
+   "cap": "זה מאזן האנרגיה. הוא חייב להיסגר בכל הקפה והקפה.",
+   "say": "This is the energy balance. It has to close in every single orbit.",
+   "voice": [
+    0.025,
+    4.315
+   ],
+   "cues": [
+    0.593,
+    3.207
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 167.768,
+   "d": 9.691,
+   "cap": "לכן הצוות עוקב אחרי מספר אחד: מצב הטעינה בסוף קטע האור. הוא חייב לחזור תמיד ל-100%.",
+   "say": "So the team watches one number: the charge at the end of the sunlight. It must always come back to one hundred percent.",
+   "voice": [
+    0.023,
+    6.841
+   ],
+   "cues": [
+    2.778,
+    5.761
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 177.459,
+   "d": 6.387,
+   "cap": "עכשיו תורכם, בלי להסתכל אחורה. למה הסוללה גדולה פי חמישה ממה שלילה אחד צורך?",
+   "say": "Now you, without looking back. Why is the battery five times larger than what one night takes?",
+   "voice": [
+    0.12,
+    5.837
+   ],
+   "cues": [
+    3.351
+   ]
+  },
+  {
+   "id": "EQ",
+   "t": 183.846,
+   "d": 5,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "e2",
+   "t": 188.846,
+   "d": 6.261,
+   "cap": "כדי שכל לילה ירוקן רק חלק קטן ממנה, והיא תחיה הרבה זמן.",
+   "say": "So that every night empties only a small part of it, and it lives long.",
+   "voice": [
+    0.12,
+    4.211
+   ],
+   "cues": [
+    1.938
+   ]
+  },
+  {
+   "id": "f1",
+   "t": 195.107,
+   "d": 6.557,
+   "cap": "הצל לוקח 100 ואט-שעה, והלוחות מחזירים 95. איך זה ייגמר?",
+   "say": "The shadow takes one hundred watt-hours, and the panels return ninety-five. How will this end?",
+   "voice": [
+    0.12,
+    6.007
+   ],
+   "cues": [
+    3.87
+   ]
+  },
+  {
+   "id": "FQ",
+   "t": 201.664,
+   "d": 5,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "f2",
+   "t": 206.664,
+   "d": 5.452,
+   "cap": "בסוללה ריקה. זה רק עניין של זמן.",
+   "say": "With an empty battery. It is only a matter of time.",
+   "voice": [
+    0.12,
+    3.402
+   ],
+   "cues": [
+    0.504
+   ]
+  },
+  {
+   "id": "g1",
+   "t": 212.116,
+   "d": 9.123,
+   "cap": "היה קל? הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר לאט על כל שלב.",
+   "say": "Was that easy? The quiz is at the bottom of the page. If not, the text goes slowly through every step.",
+   "voice": [
+    0.12,
+    7.073
+   ],
+   "cues": [
+    1.661,
+    5.667
+   ]
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

@@ -489,9 +489,9 @@ Outline in `data/00-meta.json`: The video follows the outline in its order: coun
 - `e1` «כל מה שעשינו שינה מספרים כדי שהעין תראה טוב יותר. כשמסתכלים, זה רצוי. לפני שמודדים, זה אסור.»
   - EN: "All this changed numbers to help the eye. For looking, that's welcome. Before measuring, it's forbidden."
   - **@שהעין / eye:** the eye with an enhanced image; **@כשמסתכלים / looking:** a check mark 'to look: welcome' / 'כדי להסתכל: רצוי'. **@שמודדים / measuring:** the ruler with a cross 'to measure: forbidden' / 'כדי למדוד: אסור'.
-- `e2` «המיפוי תלוי בתמונה: אותו שדה יכול לקבל 104, ושבוע אחר כך 180, רק בגלל יותר עננים.»
-  - EN: "The mapping depends on the image: one field may get one hundred four, and a week later one-eighty, just from more clouds."
-  - **@המיפוי / mapping:** two dates a week apart, the same field outlined in both. **@מאה / hundred:** after equalization: '104'. **@ושבוע / week:** '180'. **@עננים / clouds:** a cloud icon in the second image.
+- `e2` «המיפוי תלוי בתמונה: אותו שדה יכול לקבל 180, ושבוע אחר כך 104, רק בגלל יותר עננים.»
+  - EN: "The mapping depends on the image: one field may get one hundred eighty, and a week later one hundred four, just from more clouds."
+  - **@המיפוי / mapping:** two dates a week apart, the same field outlined in both. **@מאה / hundred:** after equalization: '180'. **@ושבוע / week:** '104'. **@עננים / clouds:** a cloud icon in the second image.
 - `e3` (hold 0.5 s) «ומדד צמחייה, אדום מול אינפרה-אדום, מאבד משמעות אם כל ערוץ נמתח אחרת. לכן מותחים על המסך, ומודדים על המספרים המקוריים.»
   - EN: "And a vegetation index, red against infrared, means nothing if each band was stretched differently. So stretch on screen; measure on the original numbers."
   - **@ומדד / vegetation:** a card 'vegetation index' / 'מדד צמחייה' with red and infrared bars, struck through when the bars were stretched differently. **@המסך / screen:** a screen icon 'stretch on screen' / 'מותחים על המסך'. **@המקוריים / original:** a file icon 'measure on the originals' / 'מודדים על המקוריים'.

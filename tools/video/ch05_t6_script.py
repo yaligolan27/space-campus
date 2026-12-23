@@ -78,7 +78,7 @@ ROWS = [
     dict(id="T2", dur=0.6),
     dict(id="c1", en="The ellipse turns too: near ninety-eight degrees the oblateness pushes perigee backward, almost three degrees a day, so the satellite passes the same place now low, now high.",
          he="גם האליפסה מסתובבת: בנטייה של כ-98° הפחיסות דוחפת את הפריגיאה אחורה, כמעט 3° ביום, והלוויין חולף מעל אותו מקום פעם נמוך ופעם גבוה.",
-         say="גם הָאֶלִיפְּסָה מסתובבת: בנטייה של כתשעים ושמונה מעלות הַפְּחִיסוּת דוחפת את הַפֶּרִיגֵיאָה אחורה, כמעט שלוש מעלות ביום, והלוויין חולף מעל אותו מקום פעם נמוך ופעם גבוה.",
+         say="גם האליפסה מסתובבת: בנטייה של כתשעים ושמונה מעלות הַפְּחִיסוּת דוחפת את הַפֶּרִיגֵיאָה אחורה, כמעט שלוש מעלות ביום, והלוויין חולף מעל אותו מקום פעם נמוך ופעם גבוה.",
          cues=dict(en=["turns", "backward", "low"], he=["מסתובבת", "אחורה", "נמוך"])),
     dict(id="c2", en="The Earth is also not symmetric north to south: it is slightly pear-shaped. J three measures that, four hundred thirty times smaller than J two.",
          he="כדור הארץ גם לא סימטרי בין צפון לדרום: הוא מעט בצורת אגס. את זה מודד J3, קטן פי 430 מ-J2.",
@@ -153,7 +153,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (recorded later)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
@@ -186,7 +186,6 @@ MARKED = [
     ("b4", "גּוֹבַהּ", "homograph: gova (altitude) vs gove (collects, collector)", "gova"),
     ("b4", "הַקָּפוֹת", "plural of hakafa; the bare word can be read ha-kupot / ha-kafot", "hakafot"),
     ("b4", "הֶלְיוֹסִינְכְרוֹנִית", "technical loanword (sun-synchronous), feminine", "helyo-sinkhronit"),
-    ("c1", "הָאֶלִיפְּסָה", "loanword (ellipse)", "ha-elipsa"),
     ("c1", "הַפְּחִיסוּת", "rare word: pkhisut (the Earth's flattening); can be read pachisot", "ha-pkhisut"),
     ("c1", "הַפֶּרִיגֵיאָה", "technical loanword (perigee)", "ha-perige'a"),
     ("c3", "כְּשֶׁהַפֶּרִיגֵיאָה", "technical loanword (perigee)", "kshe-ha-perige'a"),

@@ -342,7 +342,7 @@ function a63theta(t) {
 }
 function a63thetaTop(t, st) {
   const { c, th, a, len } = st, x = 1015, k = [1, 2, 3].map((i) => cue('c6', i) - 0.15); say('X', c[0] + len - 6, c[1] - 36, 44, C.b); say('ECI', c[0] + len + 40, c[1] - 36, 32, C.ink2, 'left'); const e = a63pt(a, 32, th); say('X', e[0], e[1], 44, C.b); say('ECEF', e[0] + 34, e[1], 32, C.ink2, 'left');
-  rise(t, k[0], () => a63say('vernal equinox', c[0] + len + 6, c[1] + 50, 280, 38, '#cfe6ff')); rise(t, k[1], () => say(T('Greenwich'), e[0] + 10, e[1] - 54, 38, C.a, 'center'));
+  rise(t, k[0], () => a63say('vernal equinox', c[0] + len + 6, c[1] + 50, 280, 38, '#cfe6ff')); rise(t, k[1], () => say(T('Greenwich'), e[0] - 34, e[1], 38, C.a, 'right'));
   rise(t, k[2] - 0.35, () => { head(T('sidereal time'), x, 486, fit(T('sidereal time'), 420, 104), C.star); const p = a63pt(c, st.th > 0 ? 134 : 0, th / 2); text('θ', p[0], p[1], C.starHot, 'italic 600 60px "STIX Two Text"'); });
 }
 

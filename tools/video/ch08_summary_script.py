@@ -93,7 +93,7 @@ ROWS = [
          cues=dict(en=["hundred", "root", "eight"], he=["מאות", "שורש", "שמונה"])),
     dict(id="b10", en="So you can't just shrink the pixel. TDI, scan compensation, a big mirror and a low orbit bring the light back.",
          he="לכן אי אפשר פשוט להקטין את הפיקסל. TDI, קיזוז, מראה גדולה ומסלול נמוך מחזירים את האור.",
-         say="לכן אי אפשר פשוט להקטין את הפיקסל. טי די איי, קיזוז, מַרְאָה גדולה ומסלול נמוך מחזירים את האור.",
+         say="לכן אי אפשר פשוט להקטין את הפיקסל. טִי דִי אַאי, קיזוז, מַרְאָה גדולה ומסלול נמוך מחזירים את האור.",
          cues=dict(en=["shrink", "TDI", "back"], he=["להקטין", "טי", "מחזירים"]), hold=0.4),
     # ---- C · Every link is paid for in another
     dict(id="T2", dur=0.6),
@@ -133,7 +133,7 @@ ROWS = [
          cues=dict(en=["forty", "fifty", "light"], he=["ארבעים", "חמישים", "קל"])),
     dict(id="e3", en="Write a short proposal: what altitude, which mirror, which pixel and focal length, how many TDI stages, and what you give up.",
          he="כתבו הצעה קצרה: באיזה גובה, איזו מראה, איזה פיקסל ואורך מוקד, כמה שלבי TDI, ועל מה אתם מוותרים.",
-         say="כִּתְבוּ הצעה קצרה: באיזה גּוֹבַהּ, איזו מַרְאָה, איזה פיקסל ואורך מוקד, כמה שלבי טי די איי, ועל מה אתם מוותרים.",
+         say="כִּתְבוּ הצעה קצרה: באיזה גּוֹבַהּ, איזו מַרְאָה, איזה פיקסל ואורך מוקד, כמה שלבי טִי דִי אַאי, ועל מה אתם מוותרים.",
          cues=dict(en=["altitude", "mirror", "TDI", "give"], he=["גובה", "מראה", "טי", "מוותרים"])),
     dict(id="e4", en="And try it first in the sandbox on the summary page.",
          he="ונסו אותה קודם בארגז החול שבדף הסיכום.",
@@ -227,6 +227,8 @@ MARKED = [
     ("f1", "הָפַךְ", "homograph: hafakh (became, turned) vs hefekh (the opposite)", "hafakh"),
     ("f2", "אַר", "the letter R as it is said (RF)", "ar"),
     ("f2", "אֶף", "the letter F as it is said (RF)", "ef"),
+    ("b10", "אַאי", "a Latin letter said by its name", "ai (the letter I)"),
+    ("e3", "אַאי", "a Latin letter said by its name", "ai (the letter I)"),
 ]
 
 

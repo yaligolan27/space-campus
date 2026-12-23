@@ -343,11 +343,12 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     out = SITE / cid / slug
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
-    if (ch / "videos").is_dir():
-        (out / "videos").mkdir(exist_ok=True)
-        for f in (ch / "videos").iterdir():
-            if f.suffix.lower() in MEDIA and linked_media(ch, "videos/" + f.name, "") == "videos/" + f.name:
-                shutil.copy2(f, out / "videos" / f.name)
+    for d in ("videos", "img"):                                    # img: the photographs of the questions that open a step (data-pic)
+        if (ch / d).is_dir():
+            (out / d).mkdir(exist_ok=True)
+            for f in (ch / d).iterdir():
+                if f.suffix.lower() in MEDIA and linked_media(ch, f"{d}/{f.name}", "") == f"{d}/{f.name}":
+                    shutil.copy2(f, out / d / f.name)
 
     q = data.get("questions", {})
     rv = data.get("review", {})
@@ -600,46 +601,43 @@ def build_home(courses: list, cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
-def landing_course(c: dict, cd: dict) -> str:
-    """A digital course on the landing page: its own photograph, name and words (courses/courses.json), counted from the built course."""
-    chs = [ch for ch in cd.get("chapters", []) if ch.get("built")]
-    n, topics, sims = len(chs), sum(len(ch.get("topics", [])) for ch in chs), sum(ch.get("sims", 0) for ch in chs)
-    hours = round(sum(ch.get("minutes") or 0 for ch in chs) / 60)
-    chip = '<span class="chip sun">בבנייה, פרקים נוספים בדרך</span>' if c.get("building") else '<span class="chip teal">קורס דיגיטלי, לימוד עצמי</span>'
-    return (f'<article class="cc"><img class="cc-art" src="../assets/covers/{c["cover"]}.webp" alt="" width="900" height="412" loading="lazy" decoding="async">'
-            f'<div class="cc-b">{chip}<h3>{html.escape(c["name"])}: {html.escape(c["add"])}</h3><p>{html.escape(c["what"])}</p>'
-            f'<span class="cc-n">{n} פרקים, {topics} נושאים, {sims} סימולציות, כ-{hours} שעות</span></div></article>')
+def landing_film() -> tuple:
+    """The film about the campus (docs/campus-film.md): the button on the first screen, and the player it opens. Both are on
+    the page from the day campus/assets/entry/campus-film.mp4 is in the repository; until then the page says nothing about it."""
+    entry = CAMPUS / "assets" / "entry"
+    if not (entry / "campus-film.mp4").exists():
+        return "", ""
+    poster = "campus-film.webp" if (entry / "campus-film.webp").exists() else "open.webp"
+    return ('<button class="film" type="button" id="film"><i></i>לסרטון</button>',
+            f'<dialog class="theater" id="theater" aria-label="סרטון על הקמפוס"><video controls preload="none" playsinline poster="../assets/entry/{poster}">'
+            '<source src="../assets/entry/campus-film.mp4" type="video/mp4"></video><button type="button">סגירה</button></dialog>')
 
 
-def landing_film() -> str:
-    """The film about the campus (docs/campus-film.md). The day campus/assets/entry/campus-film.mp4 is in the repository its
-    place on the page becomes a player; until then the place says that a film is on its way."""
-    root = "../assets/entry/"
-    poster = "campus-film.webp" if (CAMPUS / "assets" / "entry" / "campus-film.webp").exists() else "film.webp"
-    if (CAMPUS / "assets" / "entry" / "campus-film.mp4").exists():
-        return f'<video controls preload="none" playsinline poster="{root}{poster}" aria-label="סרטון על הקמפוס"><source src="{root}campus-film.mp4" type="video/mp4"></video>'
-    return f'<img src="{root}film.webp" alt="ערים מוארות בלילה, צילום מתחנת החלל" width="1400" height="788" decoding="async"><p class="film-soon">בקרוב כאן: סרטון קצר על הקמפוס</p>'
-
-
-def build_landing(courses: list, cdatas: dict):
-    """The landing page of the campus: site/welcome/index.html. What the campus is, how one learns in it, and the way in.
+def build_landing():
+    """The entry page of the campus: site/welcome/index.html. One picture that moves with the scroll, and the way in.
     The one page a visitor sees before signing in (server/gate.mjs keeps it open), so it holds no learning material and
     loads files only from assets/. Written in the new design language (engine/maslul-tokens.css + campus/landing.css).
-    The courses come from courses/courses.json and their numbers from the built course, so they never go stale."""
+    It names no course (the user, 2026-12-23): the campus is about space, and the courses are inside."""
     page = read(CAMPUS / "landing.html")
+    film, film_box = landing_film()
     parts = {
         "ROOT": "../",
         "LOGO_WORD": read(ENGINE / "logo-word.svg").strip(),
         "LOGO_MARK": read(ENGINE / "logo-mark.svg").strip(),
         "EMBLEMS": emblems("../"),
         "CSS": read(ENGINE / "maslul-tokens.css") + "\n" + read(CAMPUS / "landing.css"),
-        "JS": read(CAMPUS / "landing.js"),
-        "FILM": landing_film(),
-        "COURSES": "\n".join(landing_course(c, cdatas.get(c["id"]) or {}) for c in courses if c.get("status") == "live" and c.get("kind") == "digital"),
+        "JS": "\n".join(read(CAMPUS / f) for f in ("landing.js", "landing-earth.js", "landing-trip.js")),
+        "FILM": film,
+        "FILM_BOX": film_box,
     }
+    page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
+    # The screens of the campus on the page are photographed again whenever its design changes (tools/landing_shots.mjs).
+    # Browsers keep a picture for a week, so its address carries a mark of what is in the file.
+    page = re.sub(r"assets/entry/((?:screen|phone)-[\w-]+\.webp)", lambda m: m.group(0) + "?v=" + hashlib.sha256(
+        (CAMPUS / "assets" / "entry" / m.group(1)).read_bytes()).hexdigest()[:8], page)
     out = SITE / "welcome"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page), encoding="utf-8")
+    (out / "index.html").write_text(page, encoding="utf-8")
 
 
 def backend_config() -> dict:
@@ -733,7 +731,7 @@ def main():
             cdatas[c["id"]] = build_course(json.loads(read(cj)))
     build_home(courses, cdatas)
     print("built site/apollo-system/index.html")
-    build_landing(courses, cdatas)
+    build_landing()
     print("built site/welcome/index.html")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")

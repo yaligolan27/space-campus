@@ -5,6 +5,54 @@
   var K = window.ApolloKit, H = window.HN03, S = H.SAT, D2R = Math.PI / 180, TAU = Math.PI * 2;
 
   /* =====================================================================================
+     0. A panel that leans away from the Sun: how wide a slice of the light it catches.
+     ===================================================================================== */
+  Campus.sim('t3-tilt', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.5), t = 0;
+    var a = api.slider({ label: 'הלוח נטוי מהשמש', min: 0, max: 90, step: 0.5, value: 35, digits: 0, unit: '°' });
+    var say = H.say(api.readout());
+    api.note('מבט מהצד. השמש משמאל, והקרניים שלה מקבילות. הקו המקווקו הוא הניצב ללוח, והזווית נמדדת ממנו אל השמש.');
+    api.onState(function (s) { if (s.a != null) a.set(s.a); });
+    function geo() { var nar = cv.w < 520; return { cx: nar ? cv.w * 0.52 : cv.w * 0.3, cy: nar ? cv.h * 0.29 : cv.h * 0.5, L: nar ? Math.min(cv.h * 0.44, cv.w * 0.42) : Math.min(cv.h * 0.7, cv.w * 0.36), x0: 6, x1: nar ? cv.w - 6 : cv.w * 0.54, nar: nar }; }
+    function end(s) { var q = geo(), r = a.value * D2R; return [q.cx + s * Math.sin(r) * q.L / 2, q.cy - s * Math.cos(r) * q.L / 2]; }
+    var g = api.grab(cv, [{ at: function () { return end(1); }, set: function (x, y) { var q = geo(); a.set(K.clamp(Math.atan2(x - q.cx, q.cy - y) / D2R, 0, 90)); }, r: 22 }], { hint: 'גררו את קצה הלוח' });
+    H.alive(api, function (dt) { t += dt; });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, q = geo(), r = a.value * D2R, cs = Math.max(0, Math.cos(r)), half = q.L / 2 * cs, n = 15, k, i, A = end(1), B = end(-1);
+      ctx.clearRect(0, 0, w, h);
+      /* the slice of light that the panel catches, and the shade behind it */
+      var g1 = ctx.createLinearGradient(q.x0, 0, q.cx, 0); g1.addColorStop(0, C.you + '08'); g1.addColorStop(1, C.you + '3a');
+      ctx.save(); ctx.fillStyle = g1; ctx.beginPath(); ctx.moveTo(q.x0, A[1]); ctx.lineTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(q.x0, B[1]); ctx.closePath(); ctx.fill(); ctx.restore();
+      /* photons: they stop on the panel, or pass it by */
+      var top = q.cy - q.L * 0.62, gap = q.L * 1.24 / (n - 1);
+      for (k = 0; k < n; k++) for (i = 0; i < 3; i++) {
+        var jit = Math.sin(k * 12.9898 + 3) * 43758.5453, y = top + gap * k, hit = Math.abs(y - q.cy) < half - 0.5, xe = hit ? q.cx + (q.cy - y) * Math.tan(r) : q.x1, u = (t * 0.32 + i / 3 + jit - Math.floor(jit)) % 1, x = q.x0 + (q.x1 - q.x0) * u;
+        if (hit && x > xe) { var gone = (x - xe) / (q.x1 - q.x0); if (gone < 0.05) { ctx.save(); ctx.globalAlpha = 1 - gone / 0.05; K.dot(ctx, xe - 2, y, 3 + gone * 120, C.you + '66'); ctx.restore(); } continue; }
+        ctx.save(); ctx.globalAlpha = Math.min(1, 8 * u, 8 * (1 - u)) * (hit ? 1 : 0.45); K.line(ctx, Math.max(q.x0, x - 13), y, x, y, C.you, 2.2); ctx.restore();
+      }
+      /* the panel, from the side */
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = C.text; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.strokeStyle = cs > 0.02 ? '#4d97d6' : '#23568f'; ctx.lineWidth = 6; ctx.stroke(); ctx.restore();
+      /* the normal and the angle */
+      var nl = q.L * 0.36; K.line(ctx, q.cx, q.cy, q.cx - nl * Math.cos(r), q.cy - nl * Math.sin(r), C.text, 1.8, [5, 5]);
+      ctx.save(); ctx.strokeStyle = C.b; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(q.cx, q.cy, nl * 0.62, Math.PI, Math.PI + r); ctx.stroke(); ctx.restore();
+      if (a.value > 7) K.tag(ctx, K.fmt(a.value, a.value % 1 ? 1 : 0) + '°', q.cx - nl * 0.98 * Math.cos(r / 2) - 8, q.cy - nl * 0.98 * Math.sin(r / 2) - 2, C.b, '700 14px "Noto Sans Hebrew", sans-serif');
+      K.dot(ctx, q.cx, q.cy, 4, C.text); K.dot(ctx, A[0], A[1], 6, C.b); g.paint(ctx, C.b);
+      K.text(ctx, 'אור השמש', q.x0 + 12, Math.max(9, top - 12), C.you, K.SMALL, 'left', true);
+      /* how wide the slice is, against the whole panel */
+      var bx = q.x0 + 5; K.line(ctx, bx, q.cy - q.L / 2, bx, q.cy + q.L / 2, C.line, 5); if (half > 1) K.line(ctx, bx, q.cy - half, bx, q.cy + half, C.you, 5);
+      /* the cosine */
+      var o = { x0: q.nar ? 46 : w * 0.63, x1: w - 14, y0: q.nar ? h * 0.63 : 24, y1: h - H.foot(w), xmin: 0, xmax: 90, ymin: 0, ymax: 1 }, P = H.plot(o), pts = []; o.xt = [0, 30, 60, 90]; o.yt = [0, 0.5, 1];
+      H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, function (v) { return v + '°'; }, function (v) { return K.fmt(v * 100) + '%'; });
+      for (k = 0; k <= 60; k++) pts.push([P.X(k * 1.5), P.Y(Math.cos(k * 1.5 * D2R))]);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(o.x0, o.y1); pts.forEach(function (z) { if (z[0] <= P.X(a.value) + 0.5) ctx.lineTo(z[0], z[1]); }); ctx.lineTo(P.X(a.value), P.Y(cs)); ctx.lineTo(P.X(a.value), o.y1); ctx.closePath(); ctx.fillStyle = C.you + '22'; ctx.fill(); ctx.restore();
+      H.curve(ctx, pts, C.you, 3); K.line(ctx, P.X(a.value), P.Y(cs), P.X(a.value), o.y1, C.b, 1.5, [3, 4]); K.dot(ctx, P.X(a.value), P.Y(cs), 6.5, C.b);
+      K.text(ctx, 'כמה נשאר מההספק', o.x0 + 8, o.y1 - 12, C.muted, K.SMALL, 'left', true); K.text(ctx, 'הטיה מהשמש', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true);
+      var lost = (1 - cs) * 100;
+      say(a.value < 0.3 ? 'הלוח פונה ישר לשמש ותופס <b>את מלוא האור</b>.' : a.value > 89.7 ? 'האור מחליק לאורך הלוח. <b>הוא לא תופס כלום.</b>' : 'בהטיה של ' + K.fmt(a.value, a.value % 1 ? 1 : 0) + ' מעלות הלוח תופס <b>' + K.fmt(cs * 100, cs > 0.95 ? 1 : 0) + '%</b> מהאור, ומאבד ' + K.fmt(lost, lost < 5 ? 1 : 0) + '%.');
+    });
+  });
+
+  /* =====================================================================================
      1. The same area of cells, mounted in three ways, along one orbit.
      ===================================================================================== */
   /* Angle u along the orbit from the point under the Sun. For each mounting: the cosine of the Sun on the cells,
@@ -113,16 +161,20 @@
   Campus.sim('t3-distance', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.42), sel = 0;
     var ch = api.choice({ label: 'איפה הלוויין', options: PL.map(function (p, i) { return { value: i, label: p[0] }; }), value: 0, onChange: function (v) { sel = v; } });
-    var out = api.readout();
+    var out = { set: H.say(api.readout()) }, mt = 0;
     api.note('הלוחות של הלוויין שלנו, 2 מ"ר חדשים שפונים ישר לשמש. הריבוע הכחול הוא השטח שצריך שם כדי לקבל את אותו הספק, באותו קנה מידה כמו הריבוע הזהוב. בקור עמוק ובאור חלש תאים מתנהגים אחרת, והחישוב מתעלם מזה.');
     api.onState(function (s) { if (s.i != null) { sel = s.i; ch.set(s.i); } });
+    H.alive(api, function (dt) { mt += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, d = PL[sel][1], P0 = H.S0 * S.eff * H.PACK * S.area, A = S.area * d * d, sc = (h - 60) / Math.sqrt(S.area * 92), sA = Math.sqrt(A) * sc, s0 = Math.sqrt(S.area) * sc;
       ctx.clearRect(0, 0, w, h);
       var bx = w * 0.62, by = h - 34; H.rect(ctx, bx - sA / 2, by - sA, sA, sA, C.a + '66', C.a); H.rect(ctx, bx - sA / 2, by - s0, s0, s0, C.you, C.text);
       K.text(ctx, K.fmt(A, A < 10 ? 1 : 0) + ' מ"ר', bx, by + 15, C.a, K.LABEL, 'center', true);
       var sr = Math.max(3, h * 0.13 / d), sx = Math.max(72, w * 0.13); H.sun(ctx, sx, h * 0.42, sr, C); K.text(ctx, 'כך נראית השמש משם', sx, h * 0.42 + 2.2 * sr + 14, C.muted, K.SMALL, 'center', true);
-      out.set('הלוחות של הלוויין שלנו היו נותנים שם <b>' + K.fmt(P0 / d / d, P0 / d / d < 20 ? 1 : 0) + ' ואט</b> במקום ' + K.fmt(P0) + (d > 1 ? '. כדי לקבל אותו הספק צריך שטח גדול פי ' + K.fmt(d * d, d < 3 ? 1 : 0) + '.' : '.'));
+      /* light from the Sun to our two square metres: sparser with the distance (their number goes with the distance, not with its square, so that a few are still seen) */
+      var nn = Math.max(1, Math.round(14 / d)), xa = sx + sr * 1.3, ya = h * 0.42, k;
+      for (k = 0; k < nn; k++) { var c0 = mt * 0.3 + k / nn, u = c0 % 1, rr = Math.floor(c0) * 3 + k * 5, xb = bx - s0 * 0.42 + s0 * 0.84 * ((rr * 0.7549 + 0.2) % 1), yb = by - s0 * (0.12 + 0.76 * ((rr * 0.5698 + 0.4) % 1)), e = Math.max(0, u - 0.06); ctx.save(); ctx.globalAlpha = Math.min(1, 7 * u, 8 * (1 - u)); K.line(ctx, xa + (xb - xa) * e, ya + (yb - ya) * e, xa + (xb - xa) * u, ya + (yb - ya) * u, '#ffe9b0', 2.4); ctx.restore(); }
+      out.set(d === 1 ? 'ליד כדור הארץ הלוחות של הלוויין שלנו נותנים <b>' + K.fmt(P0) + ' ואט</b>, כשהם חדשים ופונים ישר לשמש.' : 'הלוחות של הלוויין שלנו היו נותנים שם <b>' + K.fmt(P0 / d / d, P0 / d / d < 20 ? 1 : 0) + ' ואט</b> במקום ' + K.fmt(P0) + '. כדי לקבל אותו הספק צריך שטח גדול פי ' + K.fmt(d * d, d < 3 ? 1 : 0) + '.');
     });
   });
 })();

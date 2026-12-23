@@ -160,7 +160,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (the user is choosing the voice)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # Every vocalized word of say: (row id, the word exactly as in say, why it is vocalized, the intended reading in Latin
 # letters). Listen to each of them in the take before it is used; the transcript check cannot tell a wrong reading.

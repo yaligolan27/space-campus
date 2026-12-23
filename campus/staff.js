@@ -110,7 +110,7 @@
   function gate(node) { App.clear(root); root.removeAttribute('aria-busy'); root.appendChild(node); }
   function outRow() {
     return h('div', { class: 'f-actions' }, [
-      h('a', { class: 'btn ghost sm', href: SITE + 'account/index.html' }, 'לאזור האישי'),
+      h('a', { class: 'btn ghost sm', href: SITE + 'account/index.html' }, 'לחשבון שלי'),
       btn('כניסה עם חשבון אחר', 'btn ghost sm', function () { return A.signIn({ other: true }); }),
       btn('יציאה מהחשבון', 'btn ghost sm', function () { return A.signOut(); })]);
   }
@@ -124,14 +124,14 @@
       S.me = m;
       if (!m) {
         return gate(App.signInCard({ title: 'מערכת המפקדים', text: 'המערכת פתוחה לסגל הקורס בלבד. נכנסים עם חשבון Google שמנהלי הקורס הוסיפו לסגל.',
-          foot: 'חניכים נכנסים דרך האזור האישי, ומשם מבקשים להצטרף לקורס.' }));
+          foot: 'חניכים נכנסים לעמוד החשבון שלהם, ומשם מבקשים להצטרף לקורס.' }));
       }
-      if (m.profile.status === 'blocked') return gate(message('הגישה נחסמה', 'הגישה של החשבון ' + m.email + ' נחסמה. לשאלות אפשר לפנות למנהלי הקורס.'));
+      if (m.profile.status === 'blocked') return gate(message('הגישה נחסמה', 'הגישה של החשבון ' + A.mail(m.email) + ' נחסמה. לשאלות אפשר לפנות למנהלי הקורס.'));
       var cmdStaff = (m.staff || []).filter(function (s) { return s.role === 'lead' || s.role === 'commander'; });
       if (!m.is_admin && !cmdStaff.length) {
         /* a lecturer is on the course staff, but the commanders' system holds the trainees' personal data */
         if ((m.staff || []).length) return gate(message('המערכת למפקדי הקורס', 'בתור מרצה יש לך את לוח הזמנים ואת חומרי הקורס. מערכת המפקדים, עם הפרטים האישיים של החניכים, פתוחה למפקדים בלבד.'));
-        return gate(message('לסגל הקורס בלבד', 'החשבון ' + m.email + ' לא מוגדר כסגל של הקורס. אם זו טעות, מנהלי הקורס יכולים להוסיף אותך לסגל לפי כתובת המייל הזו.'));
+        return gate(message('לסגל הקורס בלבד', 'החשבון ' + A.mail(m.email) + ' לא מוגדר כסגל של הקורס. אם זו טעות, מנהלי הקורס יכולים להוסיף אותך לסגל לפי כתובת המייל הזו.'));
       }
       return A.rpc('staff_home').then(function (hm) { S.home = hm; S.homeAt = Date.now(); pickCohort(); frame(); route(); });
     }).catch(function (e) { gate(errorCard(e, function () { location.reload(); })); });
@@ -161,7 +161,7 @@
     root.appendChild(h('div', { class: 'st-head' }, [h('div', {}, [h('h1', {}, 'מערכת המפקדים'), headP]), sel]));
     if (!S.me.profile.registered_at) {
       root.appendChild(h('p', { class: 'note-box', style: 'margin-bottom:14px' }, ['כדי שהחניכים והסגל יראו את השם שלך, כדאי ',
-        h('a', { href: SITE + 'account/index.html' }, 'להיכנס פעם אחת לאזור האישי'), '.']));
+        h('a', { href: SITE + 'account/index.html' }, 'להיכנס פעם אחת לחשבון'), '.']));
     }
     tabsEl = h('nav', { class: 'tabs', 'aria-label': 'אזורי המערכת' }); view = h('div', { id: 'view' });
     root.appendChild(tabsEl); root.appendChild(view);
@@ -499,7 +499,7 @@
   function detailsPanel(t, R, sen) {
     var forms = S.me.forms || {}, pairs = [
       ['טלפון', t.phone ? h('a', { href: 'tel:' + t.phone, dir: 'ltr' }, t.phone) : null],
-      ['מייל', t.email ? h('bdi', {}, t.email) : null]
+      ['מייל', t.email ? h('bdi', {}, A.mail(t.email)) : null]
     ].concat(answersKV(forms.profile, t.org)).concat(answersKV(forms.enroll, t.answers)).concat([
       ['הבקשה נשלחה', App.fmtStamp(t.requested_at)], t.status === 'approved' ? ['אושרה', App.fmtStamp(t.decided_at)] : null,
       t.decision_note ? ['הערת החלטה', t.decision_note] : null,
@@ -691,7 +691,7 @@
     var forms = S.me.forms || {}, r = roleOf(e), trainee = r === 'trainee';
     var cmd = trainee && R.commanders.length ? cmdSelect(R.commanders, '', 'בלי מפקד/ת אישי/ת בינתיים') : null;
     var no = btn('לדחות', 'btn ghost', function () {
-      return App.ask({ title: 'לדחות את הבקשה של ' + e.name + '?', text: 'אפשר לכתוב סיבה קצרה. היא תוצג למבקש/ת באזור האישי.', input: 'area', label: 'סיבה (לא חובה)', ok: 'לדחות' })
+      return App.ask({ title: 'לדחות את הבקשה של ' + e.name + '?', text: 'אפשר לכתוב סיבה קצרה. היא תוצג למבקש/ת בעמוד החשבון.', input: 'area', label: 'סיבה (לא חובה)', ok: 'לדחות' })
         .then(function (a) { if (a) return decide(e, false, a.text); });
     });
     var yes = trainee ? btn('לאשר', 'btn', function () { return decide(e, true, null, cmd && cmd.value); })
@@ -707,7 +707,7 @@
       h('div', { class: 'req-h' }, [h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(e.name)), h('div', {}, [h('b', {}, e.name || 'ללא שם'), h('small', {}, 'נשלחה ' + App.ago(e.requested_at) + ' · ' + App.fmtStamp(e.requested_at))]),
         trainee ? null : chip(App.ROLE[r], 'gold')]),
       fr('תפקיד בקורס', roleSelect(e), trainee ? null : admin() ? 'בקשה לתפקיד סגל. אם זו טעות, משנים כאן לחניך/ה ומאשרים.' : 'בקשה לתפקיד סגל מאשר/ת מנהל/ת. אם זו טעות, משנים כאן לחניך/ה ואז אפשר לאשר.'),
-      kv(answersKV(forms.enroll, e.answers).concat(answersKV(forms.profile, e.org)).concat([['טלפון', e.phone ? h('a', { href: 'tel:' + e.phone, dir: 'ltr' }, e.phone) : null], ['מייל', e.email ? h('bdi', {}, e.email) : null]])),
+      kv(answersKV(forms.enroll, e.answers).concat(answersKV(forms.profile, e.org)).concat([['טלפון', e.phone ? h('a', { href: 'tel:' + e.phone, dir: 'ltr' }, e.phone) : null], ['מייל', e.email ? h('bdi', {}, A.mail(e.email)) : null]])),
       h('div', { class: 'f-actions' }, [cmd, yes, no])]);
   }
   VIEWS.requests = function () {
@@ -716,7 +716,7 @@
       var box = h('div');
       if (c.requested !== open.length) { c.requested = open.length; paintTabs(false); }
       box.appendChild(panel('ממתינות להחלטה', [open.length ? h('div', { class: 'rows' }, open.map(function (e) { return reqCard(e, R); }))
-        : h('div', { class: 'empty' }, c.accepting ? 'אין בקשות שמחכות. בקשה חדשה תופיע כאן ברגע שתישלח מהאזור האישי.' : 'המחזור סגור כרגע לבקשות חדשות.')],
+        : h('div', { class: 'empty' }, c.accepting ? 'אין בקשות שמחכות. בקשה חדשה תופיע כאן ברגע שתישלח מעמוד החשבון.' : 'המחזור סגור כרגע לבקשות חדשות.')],
         'כל מבקש/ת בוחר/ת תפקיד: חניך/ה, מפקד/ת, מרצה או מפקד/ת בכיר/ה. חניך/ה שמאושר/ת נכנס/ת לרשימת החניכים. בקשה לתפקיד סגל מאשרים מנהלי הקורס, ואפשר לתקן את התפקיד לפני ההחלטה.'));
       if (rest.length) {
         box.appendChild(panel('בקשות שטופלו', [h('div', { class: 'rows' }, rest.map(function (e) {
@@ -864,24 +864,24 @@
           role.addEventListener('change', function () { App.run(role, function () { return A.rpc('admin_set_staff', { p_cohort: S.cohort, p_email: s.email, p_role: role.value }).then(function () { App.toast('התפקיד עודכן.', 'ok'); return again(ALL, true); }); }); });
         }
         return h('div', { class: 'u-row' }, [
-          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || s.email), h('small', {}, [s.email, s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא נרשם/ה'].filter(Boolean).join(' · '))]),
+          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || A.mail(s.email)), h('small', {}, [A.mail(s.email), s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא נרשם/ה'].filter(Boolean).join(' · '))]),
             role || chip(App.STAFF[s.role] || s.role, s.role === 'lead' ? 'gold' : s.role === 'lecturer' ? '' : 'info')]),
           adm ? h('div', { class: 'u-acts' }, [link('להסיר מהסגל', function () {
-            return App.ask({ title: 'להסיר את ' + (s.name || s.email) + ' מהסגל?', text: s.trainees ? s.trainees + ' החניכים שמוצמדים אליו/ה יישארו בלי מפקד/ת אישי/ת עד שיוצמדו מחדש.' : s.role === 'lecturer' ? 'הגישה ללוח הזמנים ולמערכת הקורס במחזור הזה תיסגר.' : 'הגישה למערכת המפקדים במחזור הזה תיסגר.', ok: 'להסיר' })
+            return App.ask({ title: 'להסיר את ' + (s.name || A.mail(s.email)) + ' מהסגל?', text: s.trainees ? s.trainees + ' החניכים שמוצמדים אליו/ה יישארו בלי מפקד/ת אישי/ת עד שיוצמדו מחדש.' : s.role === 'lecturer' ? 'הגישה ללוח הזמנים ולמערכת הקורס במחזור הזה תיסגר.' : 'הגישה למערכת המפקדים במחזור הזה תיסגר.', ok: 'להסיר' })
               .then(function (yes) { if (yes) return A.rpc('admin_remove_staff', { p_cohort: S.cohort, p_user: s.user_id }).then(function () { App.toast('הוסר/ה מהסגל.', 'ok'); return again(ALL, true); }); });
           }, 'bad')]) : null]);
       }));
       box.appendChild(panel('סגל המחזור', [T.staff.length ? staff : h('div', { class: 'empty' }, 'עוד אין סגל במחזור.')], c.name));
 
       if (adm) {
-        var email = h('input', { class: 'in', type: 'email', dir: 'ltr', placeholder: 'name@gmail.com', autocomplete: 'off', 'aria-label': 'כתובת Gmail' });
+        var email = h('input', { class: 'in', type: 'text', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', placeholder: 'name@gmail.com', autocomplete: 'off', 'aria-label': 'כתובת Gmail או שם משתמש' });
         var role = h('select', { class: 'in', 'aria-label': 'תפקיד' }, [h('option', { value: 'commander' }, App.STAFF.commander), h('option', { value: 'lead' }, App.STAFF.lead), h('option', { value: 'lecturer' }, App.STAFF.lecturer)]);
         var add = h('form', { class: 'tools', novalidate: true }, [email, role, h('button', { class: 'btn', type: 'submit' }, 'להוסיף לסגל')]);
         add.addEventListener('submit', function (ev) {
           ev.preventDefault();
-          if (!/.+@.+\..+/.test(email.value.trim())) { email.setAttribute('aria-invalid', 'true'); return email.focus(); }
+          if (!/.+@.+\..+/.test(A.addr(email.value))) { email.setAttribute('aria-invalid', 'true'); return email.focus(); }
           App.run(add.querySelector('button'), function () {
-            return A.rpc('admin_set_staff', { p_cohort: S.cohort, p_email: email.value.trim(), p_role: role.value }).then(function (r) {
+            return A.rpc('admin_set_staff', { p_cohort: S.cohort, p_email: A.addr(email.value), p_role: role.value }).then(function (r) {
               App.toast(r.invited ? 'נשמר. ההרשאה תיכנס לתוקף בכניסה הראשונה עם החשבון הזה.' : 'נוסף/ה לסגל.', 'ok'); return again(ALL, true);
             });
           });
@@ -890,22 +890,22 @@
           return h('div', { class: 'u-row' }, [h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, h('bdi', {}, i.email)), h('small', {}, 'עוד לא נכנס/ה · ' + App.STAFF[i.role])]),
             link('לבטל', function () { return A.rpc('admin_remove_staff', { p_cohort: S.cohort, p_email: i.email }).then(function () { return again(ALL); }); }, 'bad')])]);
         })) : null;
-        box.appendChild(panel('הוספת איש/אשת סגל', [add, inv], 'לפי כתובת ה-Gmail שאיתה נכנסים. מי שעוד לא נכנס/ה לאתר יקבל/תקבל את ההרשאה אוטומטית בכניסה הראשונה.'));
+        box.appendChild(panel('הוספת איש/אשת סגל', [add, inv], 'לפי כתובת ה-Gmail או שם המשתמש שאיתם נכנסים. מי שעוד לא נכנס/ה לאתר יקבל/תקבל את ההרשאה אוטומטית בכניסה הראשונה.'));
 
-        var aEmail = h('input', { class: 'in', type: 'email', dir: 'ltr', placeholder: 'name@gmail.com', autocomplete: 'off', 'aria-label': 'כתובת Gmail של מנהל/ת' });
+        var aEmail = h('input', { class: 'in', type: 'text', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', placeholder: 'name@gmail.com', autocomplete: 'off', 'aria-label': 'כתובת Gmail או שם משתמש של מנהל/ת' });
         var aForm = h('form', { class: 'tools', novalidate: true }, [aEmail, h('button', { class: 'btn ghost', type: 'submit' }, 'להוסיף מנהל/ת')]);
         aForm.addEventListener('submit', function (ev) {
           ev.preventDefault();
-          if (!/.+@.+\..+/.test(aEmail.value.trim())) { aEmail.setAttribute('aria-invalid', 'true'); return aEmail.focus(); }
+          if (!/.+@.+\..+/.test(A.addr(aEmail.value))) { aEmail.setAttribute('aria-invalid', 'true'); return aEmail.focus(); }
           App.ask({ title: 'לתת הרשאה מלאה?', text: 'מנהל/ת רואה ומשנה הכול: כל החניכים, הסגל, ההגדרות והמשתמשים. החשבון: ' + aEmail.value.trim(), ok: 'לתת הרשאה מלאה' }).then(function (yes) {
             if (!yes) return;
             return App.run(aForm.querySelector('button'), function () {
-              return A.rpc('admin_add_admin', { p_email: aEmail.value.trim() }).then(function (r) { App.toast(r.invited ? 'נשמר. ההרשאה תיכנס לתוקף בכניסה הראשונה.' : 'ההרשאה ניתנה.', 'ok'); return again(ALL); });
+              return A.rpc('admin_add_admin', { p_email: A.addr(aEmail.value) }).then(function (r) { App.toast(r.invited ? 'נשמר. ההרשאה תיכנס לתוקף בכניסה הראשונה.' : 'ההרשאה ניתנה.', 'ok'); return again(ALL); });
             });
           });
         });
         box.appendChild(panel('מנהלים (הרשאה מלאה)', [
-          h('div', { class: 'rows', style: 'margin-bottom:12px' }, T.admins.map(function (a) { return h('div', { class: 'row' }, [h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(a.name)), h('span', { class: 'row-t' }, [h('b', {}, a.name || a.email), h('small', {}, a.email)]), chip('מנהל/ת', 'gold')]); })),
+          h('div', { class: 'rows', style: 'margin-bottom:12px' }, T.admins.map(function (a) { return h('div', { class: 'row' }, [h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(a.name)), h('span', { class: 'row-t' }, [h('b', {}, a.name || A.mail(a.email)), h('small', {}, A.mail(a.email))]), chip('מנהל/ת', 'gold')]); })),
           aForm, h('p', { class: 'f-help' }, ['הסרת הרשאת ניהול נעשית בלשונית ', h('a', { href: L('users') }, 'משתמשים'), '. אי אפשר להסיר את עצמך.'])]));
       }
       box.appendChild(panel('מי רואה מה', [h('ul', { class: 'lvl' }, [
@@ -1026,7 +1026,7 @@
       var c = C(), a = c.attendance, box = h('div');
       /* the cohort */
       var name = inp('text', c.name, { maxlength: 80 }), from = inp('date', c.starts_on), to = inp('date', c.ends_on);
-      var acc = check('המחזור פתוח לבקשות הצטרפות', 'כשזה כבוי, המחזור לא מופיע בטופס הבקשה באזור האישי.', c.accepting);
+      var acc = check('המחזור פתוח לבקשות הצטרפות', 'כשזה כבוי, המחזור לא מופיע בטופס הבקשה שבעמוד החשבון.', c.accepting);
       var saveC = btn('לשמור', 'btn', function () {
         if (name.value.trim().length < 2) { name.setAttribute('aria-invalid', 'true'); return name.focus(); }
         return A.rpc('admin_save_cohort', { p_id: c.id, p: { name: name.value.trim(), starts_on: from.value, ends_on: to.value, accepting: acc.input.checked } })
@@ -1050,10 +1050,10 @@
       box.appendChild(areaPanel(c));
 
       /* registration */
-      var mode = h('select', { class: 'in' }, [['open', 'פתוחה: כל מי שנכנס עם Google'], ['approval', 'באישור: נרשמים, ומנהל/ת מאשר/ת כל אחד'], ['invite', 'בהזמנה בלבד: רק כתובות שהוזמנו מראש']].map(function (o) { return h('option', { value: o[0], selected: ST.registration_mode === o[0] }, o[1]); }));
+      var mode = h('select', { class: 'in' }, [['open', 'פתוחה: כל מי שנרשם'], ['approval', 'באישור: נרשמים, ומנהל/ת מאשר/ת כל אחד'], ['invite', 'בהזמנה בלבד: רק כתובות שהוזמנו מראש']].map(function (o) { return h('option', { value: o[0], selected: ST.registration_mode === o[0] }, o[1]); }));
       mode.addEventListener('change', function () { App.run(mode, function () { return A.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: mode.value }).then(function () { drop(/^settings$/); App.toast('מצב ההרשמה עודכן.', 'ok'); }); }); });
       box.appendChild(panel('הרשמה לקמפוס', [fr('מי יכול להירשם', mode, 'הרשמה לקמפוס לא נותנת גישה לקורס הפרונטלי. לשם צריך בקשה שהסגל מאשר.')]));
-      box.appendChild(formEditor('form:profile', 'הפרטים שלי: שדות נוספים', 'נכנסים לקמפוס בלי טופס. השדות שכאן מופיעים רק בעריכת הפרטים באזור האישי, אחרי שם וטלפון, ולא מוסיפים להם שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שמעדכן פרטים מעכשיו.', ST['form:profile']));
+      box.appendChild(formEditor('form:profile', 'הפרטים שלי: שדות נוספים', 'נכנסים לקמפוס בלי טופס. השדות שכאן מופיעים רק בעריכת הפרטים, אחרי שם וטלפון, ולא מוסיפים להם שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שמעדכן פרטים מעכשיו.', ST['form:profile']));
       box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף, מעבר לבחירת התפקיד. הבקשה לא שואלת היום שום שדה, ולא מוסיפים לה שדות של שיוך (יחידה, דרגה). הסרת שדה לא מוחקת תשובות שכבר ניתנו, והן מפסיקות להופיע במסכים.', ST['form:enroll']));
       box.appendChild(newCohortPanel());
       return box;
@@ -1077,7 +1077,7 @@
           /* only what the registration form asks for today: an answer to a field that was taken off the form is not shown */
           var org = ((S.me.forms || {}).profile || []).map(function (f) { return (u.org || {})[f.key]; }).filter(Boolean).join(' · ');
           list.appendChild(h('div', { class: 'u-row' }, [
-            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), h('small', {}, [u.email, u.phone, org].filter(Boolean).join(' · '))]),
+            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), h('small', {}, [A.mail(u.email), u.phone, org].filter(Boolean).join(' · '))]),
               h('div', { class: 'tc-chips' }, [u.registered_at ? chip(st[0], st[1]) : chip('עוד לא נרשם/ה'), u.role === 'admin' ? chip('מנהל/ת', 'gold') : null]
                 .concat((u.staff || []).map(function (s) { return chip(App.STAFF[s.role], 'info'); }))
                 .concat((u.courses || []).map(function (c) { return chip((App.ENR[c.status] || [c.status])[0] === 'אושרה' ? 'חניך/ה' : 'בקשה: ' + (App.ENR[c.status] || [c.status])[0]); })))]),
@@ -1085,10 +1085,10 @@
               u.status === 'pending' ? link('לאשר', function () { return set(u, { p_status: 'active' }, 'המשתמש/ת אושר/ה.'); }) : null,
               u.status === 'blocked' ? link('לבטל חסימה', function () { return set(u, { p_status: 'active' }, 'החסימה בוטלה.'); }) : null,
               u.status !== 'blocked' ? link('לחסום', function () {
-                return App.ask({ title: 'לחסום את ' + (u.name || u.email) + '?', text: 'חשבון חסום לא רואה שום דבר באתר שדורש כניסה. אפשר לבטל את החסימה בכל רגע.', ok: 'לחסום' }).then(function (yes) { if (yes) return set(u, { p_status: 'blocked' }, 'החשבון נחסם.'); });
+                return App.ask({ title: 'לחסום את ' + (u.name || A.mail(u.email)) + '?', text: 'חשבון חסום לא רואה שום דבר באתר שדורש כניסה. אפשר לבטל את החסימה בכל רגע.', ok: 'לחסום' }).then(function (yes) { if (yes) return set(u, { p_status: 'blocked' }, 'החשבון נחסם.'); });
               }, 'bad') : null,
               u.role === 'admin' ? link('להסיר הרשאת ניהול', function () {
-                return App.ask({ title: 'להסיר הרשאת ניהול?', text: (u.name || u.email) + ' לא יוכל/תוכל יותר לנהל סגל, הגדרות ומשתמשים.', ok: 'להסיר' }).then(function (yes) { if (yes) return set(u, { p_role: 'student' }, 'הרשאת הניהול הוסרה.'); });
+                return App.ask({ title: 'להסיר הרשאת ניהול?', text: (u.name || A.mail(u.email)) + ' לא יוכל/תוכל יותר לנהל סגל, הגדרות ומשתמשים.', ok: 'להסיר' }).then(function (yes) { if (yes) return set(u, { p_role: 'student' }, 'הרשאת הניהול הוסרה.'); });
               }) : (u.status === 'active' ? link('לתת הרשאה מלאה', function () {
                 return App.ask({ title: 'לתת הרשאה מלאה?', text: 'מנהל/ת רואה ומשנה הכול: כל החניכים, הסגל, ההגדרות והמשתמשים.', ok: 'לתת הרשאה מלאה' }).then(function (yes) { if (yes) return set(u, { p_role: 'admin' }, 'ההרשאה ניתנה.'); });
               }) : null)])]));

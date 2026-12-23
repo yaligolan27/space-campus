@@ -1,0 +1,422 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 236.593,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 0.8,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 0.8,
+   "d": 7.129,
+   "cap": "יש לנו לוחות, סוללה ומכשירים. עכשיו צריך לחבר אותם למערכת אחת.",
+   "say": "We have panels, a battery and devices. Now we have to connect them into one system.",
+   "voice": [
+    0.12,
+    5.837
+   ],
+   "cues": [
+    5.098
+   ]
+  },
+  {
+   "id": "s2",
+   "t": 7.929,
+   "d": 7.663,
+   "cap": "שלוש שאלות: מה עושים עם יותר מדי חשמל, איך מעבירים אותו, ומה קורה כשמשהו מתקלקל.",
+   "say": "Three questions: what to do with too much power, how to carry it, and what happens when something breaks.",
+   "voice": [
+    0.02,
+    6.313
+   ],
+   "cues": [
+    1.952,
+    3.571,
+    5.744
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 15.592,
+   "d": 9.401,
+   "cap": "שאלה ראשונה. זה היום הראשון במסלול, והלוחות חדשים. אחרי 44 דקות בשמש הסוללה מלאה.",
+   "say": "First question. It is the first day in orbit, and the panels are new. After forty-four minutes in the Sun, the battery is full.",
+   "voice": [
+    0.12,
+    8.309
+   ],
+   "cues": [
+    5.311,
+    7.882
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 24.993,
+   "d": 5.172,
+   "cap": "השמש תאיר עוד 19 דקות. לאן החשמל העודף יכול ללכת?",
+   "say": "The Sun will shine for nineteen more minutes. Where can the extra power go?",
+   "voice": [
+    0.02,
+    4.522
+   ],
+   "cues": [
+    1.312,
+    4.253
+   ]
+  },
+  {
+   "id": "AQ",
+   "t": 30.165,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "a3",
+   "t": 37.165,
+   "d": 6.2,
+   "cap": "לא לסוללה. מי שממשיך לטעון סוללה מלאה פוגע בה.",
+   "say": "Not into the battery. Pushing more charge into a full battery damages it.",
+   "voice": [
+    0.12,
+    4.609
+   ],
+   "cues": [
+    3.856
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 43.365,
+   "d": 9.184,
+   "cap": "לכן מוסיפים מווסת. הוא פותח נתיב צדדי, והופך את העודף לחום, שיוצא לחלל.",
+   "say": "So we add a regulator. It opens a side path, and turns the extra power into heat, that goes out to space.",
+   "voice": [
+    0.021,
+    7.393
+   ],
+   "cues": [
+    0.717,
+    5.277
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 52.548,
+   "d": 10.694,
+   "cap": "יש גם סוג חכם יותר. הוא מרחיק את הלוח מהנקודה הטובה שלו, ולוקח רק כמה שצריך. אבל זה עוד מכשיר שיכול להתקלקל.",
+   "say": "There is also a smarter kind. It moves the panel away from its best point, and takes only what we need. But it is one more device that can fail.",
+   "voice": [
+    0.022,
+    8.9
+   ],
+   "cues": [
+    5.391,
+    8.431
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 63.242,
+   "d": 8.122,
+   "cap": "בכל מקרה הכלל הוא אותו כלל. לעודף תמיד חייב להיות לאן ללכת.",
+   "say": "Either way, the rule is the same. The extra power must always have somewhere to go.",
+   "voice": [
+    0.018,
+    5.472
+   ],
+   "cues": [
+    4.634
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 71.364,
+   "d": 11.057,
+   "cap": "שאלה שנייה. 1,000 ואט עוברים בכבל. ב-28 וולט הזרם הוא 36 אמפר. ב-100 וולט, רק 10.",
+   "say": "Second question. One thousand watts go through a cable. At twenty-eight volts, the current is thirty-six amperes. At one hundred volts, only ten.",
+   "voice": [
+    0.12,
+    9.871
+   ],
+   "cues": [
+    4.061,
+    7.982
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 82.421,
+   "d": 7.011,
+   "cap": "הזרם מחמם את הכבל, והחום הזה הוא הספק אבוד. באיזה מקרה מאבדים יותר, ופי כמה?",
+   "say": "The current heats the cable, and this heat is lost power. In which case do we lose more, and how much more?",
+   "voice": [
+    0.026,
+    6.361
+   ],
+   "cues": [
+    2.299,
+    5.608
+   ]
+  },
+  {
+   "id": "BQ",
+   "t": 89.432,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "b3",
+   "t": 96.432,
+   "d": 7.105,
+   "cap": "ב-28 וולט מאבדים 64 ואט. ב-100, רק 5.",
+   "say": "At twenty-eight volts, we lose sixty-four watts. At one hundred, only five.",
+   "voice": [
+    0.12,
+    5.518
+   ],
+   "cues": [
+    1.995,
+    4.95
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 103.537,
+   "d": 10.856,
+   "cap": "הזרם גדול פי שלושה וחצי בערך. אבל ההפסד גדל לפי ריבוע הזרם, ולכן הוא גדול כמעט פי 13.",
+   "say": "The current is about three and a half times larger. But the loss grows with the square of the current, so it is almost thirteen times larger.",
+   "voice": [
+    0.025,
+    8.86
+   ],
+   "cues": [
+    1.104,
+    5.11,
+    7.298
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 114.393,
+   "d": 11.416,
+   "cap": "לכן לוויינים גדולים עובדים במתח גבוה. שלנו קטן. ב-28 וולט הוא מאבד רק כ-2%, וזה מספיק טוב.",
+   "say": "So large satellites use a high voltage. Ours is small. At twenty-eight volts it loses only about two percent, and that is good enough.",
+   "voice": [
+    0.016,
+    8.766
+   ],
+   "cues": [
+    1.621,
+    6.607
+   ]
+  },
+  {
+   "id": "c1",
+   "t": 125.809,
+   "d": 11.114,
+   "cap": "שאלה שלישית. אין טכנאי במסלול, ולכן החלקים החשובים מגיעים בזוגות. הסוללה שלנו היא בעצם שני חצאים, 400 ואט-שעה כל אחד.",
+   "say": "Third question. There is no technician in orbit, so the important parts come in pairs. Our battery is really two halves, of four hundred watt-hours each.",
+   "voice": [
+    0.12,
+    9.928
+   ],
+   "cues": [
+    4.956,
+    7.329
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 136.923,
+   "d": 6.798,
+   "cap": "לילה אחד לוקח 156. עכשיו חצי אחד מתקלקל. הלוויין יכול להמשיך?",
+   "say": "One night takes one hundred and fifty-six. Now one half fails. Can the satellite go on?",
+   "voice": [
+    0.026,
+    6.148
+   ],
+   "cues": [
+    3.762,
+    5.608
+   ]
+  },
+  {
+   "id": "CQ",
+   "t": 143.721,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "c3",
+   "t": 150.721,
+   "d": 4.768,
+   "cap": "כן. החצי השני מספיק ללילה לבד.",
+   "say": "Yes. The other half can carry the night alone.",
+   "voice": [
+    0.12,
+    3.373
+   ],
+   "cues": [
+    2.89
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 155.489,
+   "d": 7.524,
+   "cap": "אבל עכשיו הוא מתרוקן בכ-40% בכל פעם, ולא ב-20%. לכן הוא יישחק מוקדם יותר.",
+   "say": "But now it empties about forty percent each time, and not twenty. So it will wear out sooner.",
+   "voice": [
+    0.017,
+    5.628
+   ],
+   "cues": [
+    1.153,
+    4.704
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 163.014,
+   "d": 6.993,
+   "cap": "זה הכלל של כל המערכת. שום תקלה בודדת לא תסיים את המשימה.",
+   "say": "This is the rule of the whole system. No single failure may end the mission.",
+   "voice": [
+    0.014,
+    4.404
+   ],
+   "cues": [
+    2.586
+   ]
+  },
+  {
+   "id": "c6",
+   "t": 170.006,
+   "d": 10.923,
+   "cap": "ואם המצב באמת גרוע, הלוויין נכנס למצב בטוח. הוא פונה לשמש, מכבה את מה שאפשר, ומחכה לפקודות.",
+   "say": "And if things get really bad, the satellite enters safe mode. It turns to the Sun, switches off what it can, and waits for commands.",
+   "voice": [
+    0.024,
+    8.873
+   ],
+   "cues": [
+    3.007,
+    7.751
+   ]
+  },
+  {
+   "id": "d1",
+   "t": 180.929,
+   "d": 14.61,
+   "cap": "וזו המערכת שתכננו בפרק הזה. תקציב של 240 ואט. שני מטרים רבועים של לוחות. 800 ואט-שעה. ופס חשמל של 28 וולט.",
+   "say": "And here is the system that we designed in this chapter. A budget of two hundred and forty watts. Two square meters of panels. Eight hundred watt-hours. And a line of twenty-eight volts.",
+   "voice": [
+    0.12,
+    11.76
+   ],
+   "cues": [
+    4.033,
+    6.107,
+    8.309,
+    10.752
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 195.539,
+   "d": 8.361,
+   "cap": "עכשיו תורכם, בלי להסתכל אחורה. אותו כבל, אותו הספק, ומתח כפול. מה קורה להפסד?",
+   "say": "Now you, without looking back. The same cable, the same power, and twice the voltage. What happens to the loss?",
+   "voice": [
+    0.12,
+    7.811
+   ],
+   "cues": [
+    4.956
+   ]
+  },
+  {
+   "id": "EQ",
+   "t": 203.9,
+   "d": 6,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "e2",
+   "t": 209.9,
+   "d": 6.078,
+   "cap": "הוא קטן פי ארבעה. חצי מהזרם, בריבוע.",
+   "say": "It is four times smaller. Half the current, squared.",
+   "voice": [
+    0.12,
+    3.828
+   ],
+   "cues": [
+    0.461
+   ]
+  },
+  {
+   "id": "f1",
+   "t": 215.978,
+   "d": 4.072,
+   "cap": "לוויין נכנס למצב בטוח. מה הוא עושה קודם?",
+   "say": "A satellite enters safe mode. What does it do first?",
+   "voice": [
+    0.12,
+    3.522
+   ],
+   "cues": [
+    2.982
+   ]
+  },
+  {
+   "id": "FQ",
+   "t": 220.05,
+   "d": 4,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "f2",
+   "t": 224.05,
+   "d": 3.42,
+   "cap": "הוא פונה לשמש.",
+   "say": "It turns to the Sun.",
+   "voice": [
+    0.12,
+    1.37
+   ],
+   "cues": [
+    0.347
+   ]
+  },
+  {
+   "id": "g1",
+   "t": 227.47,
+   "d": 9.123,
+   "cap": "היה קל? הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר לאט על כל שלב.",
+   "say": "Was that easy? The quiz is at the bottom of the page. If not, the text goes slowly through every step.",
+   "voice": [
+    0.12,
+    7.073
+   ],
+   "cues": [
+    1.661,
+    5.667
+   ]
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

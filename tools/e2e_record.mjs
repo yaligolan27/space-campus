@@ -117,7 +117,9 @@ async function go(page, hash) { await page.evaluate((h) => { location.hash = h; 
 const raw = (page, k) => page.evaluate((key) => localStorage.getItem(key), k);
 const val = async (page, k) => { const r = await raw(page, k); try { return JSON.parse(r); } catch (e) { return null; } };
 const put = (page, pairs) => page.evaluate((o) => { for (const k of Object.keys(o)) localStorage.setItem(k, o[k]); }, pairs);
-const stats = (page) => page.$$eval('.my-stats .me-st b', (l) => l.map((b) => b.textContent.trim()));
+/* how many topics are done, as the progress page says it, and what it says to somebody who has not started */
+const topicsDone = async (page) => { const t = await page.locator('.my .hello p').innerText().catch(() => ''), m = /סיימת (?:(\d+) נושאים|נושא אחד)/.exec(t); return m ? +(m[1] || 1) : t ? 0 : -1; };
+const asNew = async (page) => await topicsDone(page) === 0 && /אחרי הנושא הראשון/.test(await page.locator('.my .hello p').innerText()) && await page.locator('.my .mc-l').count() === 0;
 const same = (a, b) => canon(a) === canon(b);
 const lessonsDone = (rec) => Object.keys(rec.topics || {}).reduce((n, c) => n + Object.values(rec.topics[c].lessons || {}).filter((l) => l.done).length, 0);
 
@@ -129,7 +131,7 @@ console.log('1. a record from before the account kept a copy');
   const p = await val(page, P), m = await val(page, M);
   check('the record of the device is copied to the key the account keeps', !!m && same(m, p) && await raw(page, M) === await raw(page, P), m);
   check('the copy says whose it is (the account this browser syncs with), and nothing else changed', p.acct === 'u-1' && same(without(p, 'acct'), legacy));
-  check('the screens show the same progress as before', (await stats(page))[1] === '2', await stats(page));
+  check('the screens show the same progress as before', await topicsDone(page) === 2, await topicsDone(page));
   check('the summary for a commander is written with it', !!(await val(page, SUM)));
   await done('legacy, signed in');
 }
@@ -145,7 +147,7 @@ console.log('1. a record from before the account kept a copy');
   await drawn(page);
   const p = await val(page, P);
   check('on the first sync the device\'s own record and the account\'s copy are joined', lessonsDone(p) === 4 && p.acct === 'u-1' && await raw(page, M) === await raw(page, P), p && p.topics);
-  check('and the screen follows', (await stats(page))[1] === '4', await stats(page));
+  check('and the screen follows', await topicsDone(page) === 4, await topicsDone(page));
   await done('legacy, first sync');
 }
 {
@@ -171,7 +173,7 @@ let merged1 = null;
   check('learning days are joined, the longer day kept', same(p.days, { '2026-12-10': 12, '2026-12-12': 20, '2026-12-13': 30 }), p.days);
   check('the place and the time of saving are the later device\'s; the start is the earlier one', p.topic === B && p.saved === T2 && p.started === '2026-12-10' && p.acct === 'u-1' && same(p.sims.slice().sort(), ['s1', 's2']));
   check('both keys hold the joined record, so it goes up to the account', await raw(page, M) === await raw(page, P));
-  check('the screen shows it', (await stats(page))[1] === '4', await stats(page));
+  check('the screen shows it', await topicsDone(page) === 4, await topicsDone(page));
   const before = [await raw(page, P), await raw(page, M), await raw(page, SUM)];
   await page.reload({ waitUntil: 'load' }); await drawn(page);
   await go(page, '/'); await go(page, '/me');
@@ -211,7 +213,7 @@ console.log('4. another person\'s record on this browser');
   /* the record on the device belongs to another account, and this account has no copy yet */
   const other = { ...X, acct: 'u-other' }, str = JSON.stringify(other);
   const { page, done } = await open({ [P]: str, [META]: meta('u-1') });
-  check('it is not shown: the screens open as for a new learner', /עוד לא התחלת קורס/.test(await page.locator('.my-none').innerText().catch(() => '')));
+  check('it is not shown: the screens open as for a new learner', await asNew(page));
   check('it is not copied into this account, and no summary of it is written', await raw(page, M) === null && await raw(page, SUM) === null && await raw(page, P) === str);
   await go(page, '/lesson/' + A + '/' + L3);
   await page.waitForFunction((k) => !!localStorage.getItem(k), M, { timeout: 8000 }).catch(() => {});
@@ -225,7 +227,7 @@ console.log('4. another person\'s record on this browser');
   const p = await val(page, P);
   check('the account\'s copy is taken as it is: nothing of the other person joins it', same(p, Y) && !p.topics[A].lessons[L1], p.topics[A].lessons);
   check('and it is not sent up again', await raw(page, M) === acct(Y));
-  check('the screen shows this account\'s progress', (await stats(page))[1] === '3', await stats(page));
+  check('the screen shows this account\'s progress', await topicsDone(page) === 3, await topicsDone(page));
   await done('another account, own copy');
 }
 
@@ -234,7 +236,7 @@ console.log('4. another person\'s record on this browser');
      record and its copy are still the previous learner's */
   const str = JSON.stringify(X);
   const { page, done } = await open({ [P]: str, [M]: str, [META]: meta('u-1') }, '/me', 'u-2');
-  check('from the first screen the newcomer is not shown the previous learner\'s progress', /עוד לא התחלת קורס/.test(await page.locator('.my-none').innerText().catch(() => '')));
+  check('from the first screen the newcomer is not shown the previous learner\'s progress', await asNew(page));
   check('and nothing of it is touched', await raw(page, P) === str && await raw(page, M) === str);
   await go(page, '/lesson/' + A + '/' + L3);
   await page.waitForFunction(([k, v]) => localStorage.getItem(k) !== v, [P, str], { timeout: 8000 }).catch(() => {});
@@ -249,19 +251,19 @@ console.log('4. another person\'s record on this browser');
   const { page, done } = await open({ [P]: legacy, [M]: legacy, [META]: meta('u-1') }, '/me', 'u-2');
   const p = await val(page, P);
   check('a record with no owner is marked as the last learner\'s while the page loads', p.acct === 'u-1' && same(without(p, 'acct'), without(X, 'acct')) && await raw(page, M) === await raw(page, P));
-  check('so the newcomer is not shown it, and does not inherit it', /עוד לא התחלת קורס/.test(await page.locator('.my-none').innerText().catch(() => '')) && await raw(page, SUM) === null);
+  check('so the newcomer is not shown it, and does not inherit it', await asNew(page) && await raw(page, SUM) === null);
   await done('another account, a record with no owner');
 }
 {
   /* the copy on the browser is still another account's, and this device has no record of its own */
   const { page, done } = await open({ [M]: JSON.stringify(X), [META]: meta('u-1') }, '/me', 'u-2');
-  check('another account\'s copy alone is never taken as this learner\'s record', await raw(page, P) === null && await raw(page, M) === JSON.stringify(X) && /עוד לא התחלת קורס/.test(await page.locator('.my-none').innerText().catch(() => '')));
+  check('another account\'s copy alone is never taken as this learner\'s record', await raw(page, P) === null && await raw(page, M) === JSON.stringify(X) && await asNew(page));
   await done('another account, the copy alone');
 }
 {
   /* the usual case: the saved session and the progress on the browser are the same account's */
   const { page, done } = await open({ [P]: JSON.stringify(X), [M]: acct(Y), [META]: meta('u-1') }, '/me', 'u-1');
-  check('the same account on both sides: the two copies are joined as on any second device', lessonsDone(await val(page, P)) === 4 && (await stats(page))[1] === '4');
+  check('the same account on both sides: the two copies are joined as on any second device', lessonsDone(await val(page, P)) === 4 && await topicsDone(page) === 4);
   await done('same account');
 }
 
@@ -302,7 +304,7 @@ console.log('7. a record too large for the account');
   const big = { ...without(X, 'acct'), evidence: Array.from({ length: 240 }, (_, i) => ({ t: '2026-12-12T09:30:00.000Z', topic: A, kind: 'check', text: 'ש'.repeat(1000) + i, ok: true })) };
   const { page, done } = await open({ [P]: JSON.stringify(big), [META]: meta('u-1') });
   check('it stays on the device and is not copied for the account', JSON.stringify(big).length > 230000 && await raw(page, M) === null);
-  check('the screens work, and the summary is still written', (await stats(page))[1] === '2' && !!(await val(page, SUM)));
+  check('the screens work, and the summary is still written', await topicsDone(page) === 2 && !!(await val(page, SUM)));
   await done('too large');
 }
 

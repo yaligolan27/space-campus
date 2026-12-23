@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 283.45,
+ "duration": 229.251,
  "rows": [
   {
    "id": "S0",
@@ -14,457 +14,457 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 7.888,
+   "d": 6.33,
    "cap": "סיכום קצר של הנושא השני: כמה מהר לשדר, ומה קורה למטרות קרובות ורחוקות מאוד?",
    "say": "Topic two in short: how fast to transmit, and what about targets very close or very far?",
    "voice": [
-    0.15,
-    7.338
+    0.12,
+    5.72
    ],
    "cues": [
-    2.22,
-    5.532
+    1.683,
+    4.382
    ]
   },
   {
    "id": "a1",
-   "t": 8.888,
-   "d": 13.798,
+   "t": 7.33,
+   "d": 11.777,
    "cap": "ההד חלש מאוד: ממטרה קטנה ב-100 ק״מ חוזר חלק אחד מעשרה מיליון מיליארד. לכן מכ״ם פולסים עובד בתורות: משדר פולס קצר, שותק ומקשיב.",
    "say": "The echo is faint: from a small target a hundred kilometers away, one part in ten million billion returns. So a pulse radar takes turns: send a short pulse, fall silent, listen.",
    "voice": [
-    0.15,
-    13.248
+    0.052,
+    11.452
    ],
    "cues": [
-    1.392,
-    7.188,
-    8.844,
-    12.984
+    0.865,
+    5.515,
+    7.19,
+    11.115
    ]
   },
   {
    "id": "a2",
-   "t": 22.686,
-   "d": 11.314,
+   "t": 19.106,
+   "d": 8.484,
    "cap": "הזמן בין פולס לפולס נקרא PRI, ומספר הפולסים בשנייה נקרא PRF. PRF של אלף הוא פולס כל אלפית שנייה.",
    "say": "The time between pulses is the PRI; the number of pulses per second is the PRF. A PRF of a thousand is a pulse every millisecond.",
    "voice": [
-    0.15,
-    10.764
+    0.039,
+    8.176
    ],
    "cues": [
-    2.634,
-    6.36,
-    8.43
+    1.526,
+    4.189,
+    5.952
    ]
   },
   {
    "id": "a3",
-   "t": 34.0,
-   "d": 10.472,
+   "t": 27.59,
+   "d": 8.855,
    "cap": "במכ״ם מזג האוויר הפולס נמשך 1.57 מיקרו-שניות, ב-Sentinel-1 עד 100, ושניהם כמעט כל הזמן מקשיבים.",
    "say": "The weather radar's pulse lasts one point five seven microseconds, Sentinel-1's up to a hundred, and both spend almost all their time listening.",
    "voice": [
-    0.15,
-    9.922
+    0.055,
+    8.005
    ],
    "cues": [
-    2.22,
-    4.29,
-    9.258
+    1.655,
+    4.018,
+    7.618
    ]
   },
   {
    "id": "T1",
-   "t": 44.472,
+   "t": 36.445,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 45.072,
-   "d": 13.798,
+   "t": 37.045,
+   "d": 10.337,
    "cap": "בזמן השידור המקלט סגור, והד שחוזר לפני שהפולס נגמר הולך לאיבוד. לכן הטווח העיוור הוא מהירות האור כפול משך הפולס, חלקי 2.",
    "say": "While it transmits, the receiver is shut, so an echo that returns before the pulse ends is lost. The blind range is the speed of light times the pulse duration, over two.",
    "voice": [
-    0.15,
-    13.248
+    0.12,
+    10.02
    ],
    "cues": [
-    2.634,
-    7.188,
-    8.016,
-    12.156,
-    12.984
+    2.157,
+    5.207,
+    6.245,
+    8.719,
+    9.694
    ]
   },
   {
    "id": "b2",
-   "t": 58.87,
-   "d": 11.314,
+   "t": 47.382,
+   "d": 10.432,
    "cap": "זו נוסחת הטווח, עם משך הפולס במקום זמן ההד. פולס של מיקרו-שנייה: 150 מטר עיוורים. במכ״ם מזג האוויר, כ-235.",
    "say": "That's the range formula, with the pulse duration for the echo time. One microsecond: a hundred fifty blind meters. The weather radar: about two hundred thirty-five.",
    "voice": [
-    0.15,
-    10.764
+    0.045,
+    9.982
    ],
    "cues": [
-    0.978,
-    5.118,
-    10.5
+    0.433,
+    3.783,
+    9.232
    ]
   },
   {
    "id": "b3",
-   "t": 70.184,
-   "d": 9.244,
+   "t": 57.814,
+   "d": 7.619,
    "cap": "ללוויין זה לא משנה: גם 15 ק״מ עיוורים נגמרים הרבה לפני שההד חוזר ממאות קילומטרים.",
    "say": "For a satellite it doesn't matter: even fifteen blind kilometers end long before the echo returns from hundreds of kilometers away.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    7.308
    ],
    "cues": [
-    0.978,
-    3.048,
-    7.188
+    0.432,
+    2.357,
+    5.832
    ]
   },
   {
    "id": "b4",
-   "t": 79.428,
-   "d": 10.472,
+   "t": 65.433,
+   "d": 7.214,
    "cap": "בספר הקורס הנוסחה כתובה T חלקי 2, בלי מהירות האור. אבל זמן חלקי 2 הוא עדיין זמן, לא מרחק.",
    "say": "The course book writes T over two, without the speed of light. But time over two is still a time, not a distance.",
    "voice": [
-    0.15,
-    9.922
+    0.051,
+    6.364
    ],
    "cues": [
-    0.978,
-    7.188
+    0.526,
+    4.614
    ]
   },
   {
    "id": "T2",
-   "t": 89.9,
+   "t": 72.647,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 90.5,
-   "d": 12.556,
+   "t": 73.247,
+   "d": 8.324,
    "cap": "ובקצה השני: הד שחוזר אחרי שכבר יצא פולס חדש נמדד מהפולס הלא נכון. הוא מופיע קרוב מדי, כ״רוח״, כמו מחוג של שעון שעבר את ה-12.",
    "say": "At the other end, an echo returning after the next pulse is timed from the wrong one. It appears too close, a ghost, like a clock hand past twelve.",
    "voice": [
-    0.15,
-    12.006
+    0.12,
+    8.007
    ],
    "cues": [
-    3.876,
-    6.36,
-    9.258,
-    10.5
+    2.357,
+    3.708,
+    6.007,
+    6.82
    ]
   },
   {
    "id": "c2",
-   "t": 103.056,
-   "d": 7.474,
+   "t": 81.571,
+   "d": 6.398,
    "cap": "זו עמימות טווח. מטרה רחוקה מדי לא נעלמת: היא מופיעה, במקום הלא נכון.",
    "say": "That's range ambiguity. A target that's too far doesn't vanish: it appears, in the wrong place.",
    "voice": [
-    0.15,
-    6.924
+    0.046,
+    5.783
    ],
    "cues": [
-    0.978,
-    3.876,
-    5.946
+    0.709,
+    3.334,
+    5.046
    ]
   },
   {
    "id": "c3",
-   "t": 110.53,
-   "d": 13.798,
+   "t": 87.969,
+   "d": 10.16,
    "cap": "הטווח החד-משמעי הוא מהירות האור חלקי פעמיים ה-PRF. ב-PRF של אלף הוא 150 ק״מ, ומטרה ב-200 ק״מ מופיעה ב-50.",
    "say": "The unambiguous range is the speed of light over twice the PRF. At a PRF of a thousand, that's a hundred fifty kilometers: a target at two hundred shows up at fifty.",
    "voice": [
-    0.15,
-    13.248
+    0.048,
+    9.71
    ],
    "cues": [
-    0.564,
-    3.876,
-    7.188,
-    10.914
+    0.26,
+    2.685,
+    4.96,
+    8.048
    ]
   },
   {
    "id": "c4",
-   "t": 124.328,
-   "d": 10.9,
+   "t": 98.129,
+   "d": 8.668,
    "cap": "כדי לראות סופות עד 460 ק״מ, מכ״ם מזג האוויר יורד ל-PRF של 318: טווח של 471 ק״מ.",
    "say": "To see storms out to four hundred sixty kilometers, the weather radar drops its PRF to three hundred eighteen: a range of four hundred seventy-one.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    8.358
    ],
    "cues": [
-    0.978,
-    7.602,
-    10.086
+    0.532,
+    5.595,
+    7.708
    ]
   },
   {
    "id": "c5",
-   "t": 135.228,
-   "d": 7.26,
+   "t": 106.797,
+   "d": 5.915,
    "cap": "אז אין PRF מושלם: גבוה מדי יוצר רוחות, ונמוך מדי משאיר מעט הדים על כל מטרה.",
    "say": "No PRF is perfect: too high makes ghosts, too low leaves few echoes per target.",
    "voice": [
-    0.15,
-    6.71
+    0.052,
+    4.965
    ],
    "cues": [
-    2.22,
-    3.876
+    1.877,
+    3.227
    ]
   },
   {
    "id": "T3",
-   "t": 142.488,
+   "t": 112.712,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 143.088,
-   "d": 11.314,
+   "t": 113.312,
+   "d": 6.72,
    "cap": "וכמה חזק ההד? הגל נחלש כמו R בריבוע בדרך הלוך, ושוב בדרך חזור: R בחזקה רביעית.",
    "say": "And how strong is the echo? The wave weakens like R squared on the way out, and again on the way back: R to the fourth.",
    "voice": [
-    0.15,
-    10.764
+    0.12,
+    6.407
    ],
    "cues": [
-    3.462,
-    7.188,
-    10.5
+    2.195,
+    4.295,
+    5.982
    ]
   },
   {
    "id": "d2",
-   "t": 154.402,
-   "d": 9.644,
+   "t": 120.032,
+   "d": 7.373,
    "cap": "מרחק כפול, הד חלש פי 16. לא פי 4, כמו אור של נורה, שעושה את הדרך פעם אחת.",
    "say": "Double the distance, and the echo is sixteen times weaker. Not four, like a bulb, whose light makes the trip once.",
    "voice": [
-    0.15,
-    9.094
+    0.05,
+    6.662
    ],
    "cues": [
-    3.048,
-    4.704
+    1.925,
+    3.838
    ]
   },
   {
    "id": "d3",
-   "t": 164.046,
-   "d": 11.728,
+   "t": 127.406,
+   "d": 11.739,
    "cap": "משוואת המכ״ם: ההספק שחוזר שווה להספק המשודר, כפול שבח האנטנה, כפול השטח שלה, כפול שטח החתך של המטרה, חלקי 4 פאי בריבוע כפול R בחזקה רביעית.",
    "say": "The radar equation: received power equals transmitted power, times antenna gain, times antenna area, times the target's cross-section, over four pi squared times R to the fourth.",
    "voice": [
-    0.15,
-    11.178
+    0.051,
+    11.289
    ],
    "cues": [
-    2.634,
-    4.29,
-    5.532,
-    7.188,
-    10.914
+    2.564,
+    4.751,
+    6.263,
+    7.876,
+    10.839
    ]
   },
   {
    "id": "d4",
-   "t": 175.774,
-   "d": 8.83,
+   "t": 139.145,
+   "d": 7.104,
    "cap": "מתוך 700 קילוואט ששודרו, מטרה של מטר רבוע ב-100 ק״מ מחזירה למכ״ם מזג האוויר פחות ממיליארדית וואט.",
    "say": "From seven hundred kilowatts sent, a one-square-meter target a hundred kilometers away returns less than a billionth of a watt.",
    "voice": [
-    0.15,
-    8.28
+    0.12,
+    6.795
    ],
    "cues": [
-    0.564,
-    0.978,
-    6.774
+    0.382,
+    0.72,
+    5.783
    ]
   },
   {
    "id": "d5",
-   "t": 184.604,
-   "d": 10.058,
+   "t": 146.249,
+   "d": 8.666,
    "cap": "מכאן ארבע דרכים לחזק הד, לפי הסדר: להתקרב, להגדיל אנטנה, להגביר הספק, או מטרה שמחזירה יותר.",
    "say": "So, four ways to a stronger echo, in order: get closer, a bigger antenna, more power, or a target that returns more.",
    "voice": [
-    0.15,
-    9.508
+    0.054,
+    7.816
    ],
    "cues": [
-    4.29,
-    5.532,
-    6.36,
-    7.602
+    3.129,
+    4.379,
+    5.453,
+    6.491
    ]
   },
   {
    "id": "T4",
-   "t": 194.662,
+   "t": 154.915,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 195.262,
-   "d": 10.9,
+   "t": 155.515,
+   "d": 9.093,
    "cap": "כמה המטרה מחזירה? זה שטח החתך המכ״מי, שח״מ. לא השטח האמיתי שלה, אלא שטח של מחזיר דמיוני שהיה מחזיר הד באותה עוצמה.",
    "say": "What a target returns is its radar cross-section, RCS: not its real area, but the area of an imaginary reflector that would echo as strongly.",
    "voice": [
-    0.15,
-    10.35
+    0.12,
+    8.783
    ],
    "cues": [
-    3.048,
-    4.704,
-    7.602
+    2.008,
+    4.358,
+    6.233
    ]
   },
   {
    "id": "e2",
-   "t": 206.162,
-   "d": 12.142,
+   "t": 164.608,
+   "d": 9.162,
    "cap": "כדור מחזיר אותו הד מכל כיוון. לוח שטוח בוהק כשהוא ניצב לגל, אבל מטים אותו בכמה מעלות, והשח״מ צונח פי מאות.",
    "say": "A sphere echoes the same from every side. A flat plate blazes when it faces the wave, but tilted a few degrees, its echo falls hundreds of times.",
    "voice": [
-    0.15,
-    11.592
+    0.053,
+    8.852
    ],
    "cues": [
-    0.564,
-    4.29,
-    7.602
+    0.227,
+    3.128,
+    5.477
    ]
   },
   {
    "id": "e3",
-   "t": 218.304,
-   "d": 11.614,
+   "t": 173.77,
+   "d": 11.041,
    "cap": "ומחזיר פינתי, שלושה משטחים ניצבים, מחזיר כל קרן בדיוק אל המקור. בצלע של 30 ס״מ ובגל של 3 ס״מ, הוא חזק פי 500 מכדור בגודלו.",
    "say": "A corner reflector, three perpendicular plates, sends every ray straight back. With thirty-centimeter sides at a three-centimeter wave, it's five hundred times a sphere its size.",
    "voice": [
-    0.15,
-    11.064
+    0.053,
+    10.291
    ],
    "cues": [
-    0.564,
-    3.876,
-    8.016
+    0.241,
+    4.041,
+    8.141
    ]
   },
   {
    "id": "e4",
-   "t": 229.918,
-   "d": 11.814,
+   "t": 184.811,
+   "d": 9.995,
    "cap": "בספר הקורס כתוב שמטרה גדולה יותר מחזירה יותר. זה נכון רק באותה צורה ובאותו כיוון: השח״מ תלוי בעיקר בצורה ובכיוון, לא בגודל.",
    "say": "The course book says a bigger target returns more. That holds only for the same shape and orientation: RCS depends mostly on those, not on size.",
    "voice": [
-    0.15,
-    11.264
+    0.12,
+    9.045
    ],
    "cues": [
-    2.22,
-    8.43,
-    10.5
+    1.145,
+    7.082,
+    8.495
    ]
   },
   {
    "id": "T5",
-   "t": 241.732,
+   "t": 194.806,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "f1",
-   "t": 242.332,
-   "d": 9.658,
+   "t": 195.406,
+   "d": 8.43,
    "cap": "שלושה דברים לקחת מהנושא. אחד: מכ״ם פולסים משדר, שותק ומקשיב, ובזמן השידור הוא עיוור למטרות קרובות.",
    "say": "Three things to take away. One: a pulse radar transmits, falls silent and listens, and while transmitting it's blind to close targets.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    8.12
    ],
    "cues": [
-    2.22,
-    7.602
+    1.683,
+    6.82
    ]
   },
   {
    "id": "f2",
-   "t": 251.99,
-   "d": 9.244,
+   "t": 203.836,
+   "d": 7.843,
    "cap": "שניים: הד שחוזר אחרי הפולס הבא מופיע קרוב מדי, כרוח. ככל שה-PRF גבוה יותר, הטווח החד-משמעי קצר יותר.",
    "say": "Two: an echo that returns after the next pulse appears too close. The higher the PRF, the shorter the unambiguous range.",
    "voice": [
-    0.15,
-    8.694
+    0.053,
+    7.478
    ],
    "cues": [
-    0.15,
-    4.704,
-    6.36
+    0.053,
+    3.303,
+    4.716
    ]
   },
   {
    "id": "f3",
-   "t": 261.234,
-   "d": 10.158,
+   "t": 211.679,
+   "d": 8.035,
    "cap": "שלושה: ההד נחלש כמו המרחק בחזקה רביעית, וכמה שהמטרה מחזירה תלוי בעיקר בצורה ובכיוון שלה.",
    "say": "Three: the echo fades with distance to the fourth power, and what a target returns depends mostly on its shape and orientation.",
    "voice": [
-    0.15,
-    9.608
+    -0.002,
+    7.222
    ],
    "cues": [
-    0.15,
-    8.016
+    -0.002,
+    5.847
    ]
   },
   {
    "id": "f4",
-   "t": 271.392,
-   "d": 11.258,
+   "t": 219.714,
+   "d": 8.737,
    "cap": "בנושא הבא: לגלות מטוס זה דבר אחד, ולצלם עיר זה דבר אחר. כמה קרובות יכולות להיות שתי מטרות, ועדיין להיראות שתיים?",
    "say": "Next: detecting a plane is one thing, imaging a city another. How close can two targets be and still look like two?",
    "voice": [
-    0.15,
-    10.708
+    0.05,
+    6.687
    ],
    "cues": [
-    1.392,
-    3.876,
-    5.118
+    1.313,
+    3.125,
+    4.381
    ]
   },
   {
    "id": "END",
-   "t": 282.65,
+   "t": 228.451,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

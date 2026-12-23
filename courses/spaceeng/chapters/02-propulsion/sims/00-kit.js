@@ -65,6 +65,9 @@
     return K.fmt(d / 30.44, d < 300 ? 1 : 0) + ' חודשים';
   };
 
+  /* The learner asked for less motion: no loop runs, so a scene that a button starts goes straight to its end. */
+  H.STILL = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
   /* ---- controls ---- */
   /* Logarithmic slider that keeps a value given through set() exactly; dragging rounds to two significant digits.
      o: { label, min, max, value, unit, digits or format(v), onInput(v) }. Returns { value (getter), set(v) }. */

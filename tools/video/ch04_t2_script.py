@@ -78,7 +78,7 @@ ROWS = [
          cues=dict(en=["center", "north", "south"], he=["במרכז", "מצפון", "מדרום"]), hold=0.3),
     dict(id="b4", en="Shape matters too: in an elliptical orbit the satellite pulls ahead near perigee and falls behind near apogee, swinging east and west.",
          he="גם הצורה חשובה: במסלול אליפטי הלוויין מקדים ליד הפריגיאה ומפגר ליד האפוגיאה, ומתנדנד מזרחה ומערבה.",
-         say="גם הצורה חשובה: במסלול אֶלִיפְּטִי הלוויין מקדים ליד הַפֶּרִיגֵיאָה ומפגר ליד הָאַפּוֹגֵיאָה, ומתנדנד מזרחה וּמַעֲרָבָה.",
+         say="גם הצורה חשובה: במסלול אליפטי הלוויין מקדים ליד הַפֶּרִיגֵיאָה ומפגר ליד הָאַפּוֹגֵיאָה, ומתנדנד מזרחה וּמַעֲרָבָה.",
          cues=dict(en=["elliptical", "pulls", "falls", "swinging"], he=["אליפטי", "מקדים", "ומפגר", "ומתנדנד"])),
     dict(id="b5", en="So there are two names. Geosynchronous: any orbit whose period is one sidereal day.",
          he="לכן יש שני שמות. גאוסינכרוני: כל מסלול שזמן המחזור שלו יממה כוכבית.",
@@ -169,7 +169,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (the user is choosing the voice)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
@@ -186,7 +186,6 @@ MARKED = [
     ("b2", "אֶל", "homograph: el (to) vs al (do not)", "el"),
     ("b2", "מֵעֵבֶר", "homograph: me'ever (beyond) vs ma'avar (a passage)", "me'ever"),
     ("b3", "מִצָּפוֹן", "homograph: mi-tsafon (north of) vs matspun (conscience)", "mi-tsafon"),
-    ("b4", "אֶלִיפְּטִי", "loanword (elliptical)", "elipti"),
     ("b4", "הַפֶּרִיגֵיאָה", "technical loanword (perigee)", "ha-perige'a"),
     ("b4", "הָאַפּוֹגֵיאָה", "technical loanword (apogee)", "ha-apoge'a"),
     ("b4", "וּמַעֲרָבָה", "westward; the bare word can be read me'arva / me'urbe", "u-ma'arava"),

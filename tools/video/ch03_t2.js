@@ -480,7 +480,8 @@ function sceneC1col(t) {
   const x = XC2(), k0 = cue('c1', 0), k1 = cue('c1', 1), kd = k0 + 0.42 * (k1 - k0);
   grp(window01(t, S('c1') - 0.4, S('c3') + 0.3, 0.4, 0.5), () => chip(T('space station'), X(40), 160, C.you, AL('left')));
   grp(window01(t, k0 - 0.1, S('c3') + 0.3, 0.4, 0.5), () => {
-    card(x - 178, 214, 356, 150, null, 'e0');
+    const cw = HE ? 404 : 356;                       // the Hebrew labels are wider
+    card(x - cw / 2, 214, cw, 150, null, 'e0');
     const f = F.SN(36), parts = [['1,440', 1, T('min per day')], ['÷', fade(t, kd, 0.35)], ['92.8', fade(t, kd, 0.35), T('min per lap')], ['=', fade(t, k1 - 0.05, 0.35)], ['15.5', fade(t, k1 - 0.05, 0.35), T('laps per day')]];
     const ws = parts.map((q) => measure(q[0], f) + (q[2] ? 0 : 0)), gap = 18, W = ws.reduce((s, w) => s + w, 0) + gap * (parts.length - 1);
     let cx = x - W / 2;

@@ -177,7 +177,7 @@ function a72cool(t) {
   waves7(276, 446, -0.12, 2, 62, t, C.b, { gap: 44, w: 5 }); waves7(120, 446, a72PI + 0.12, 2, 62, t, C.b, { gap: 44, w: 5 });
 }
 function a72coolTop(t) {
-  const m = a72mins(t), G = { x: 474, y: 74, w: 756, h: 446, x0: 0, x1: 135, y0: 0, y1: 105 }, c1 = cue('a4', 0) - 0.1, c2 = cue('a4', 1) - 0.1, z = cue('a5', 0) - 0.45, dm = lin(t, z, 0.4); say(T('in air'), 198, 72, 38, C.a); say(T('in vacuum'), 198, 346, 38, C.star); [[a72at(a72AIR, m), 282], [a72at(a72VAC, m), 556]].forEach(([c, y]) => say(a72cel(c), 198, y, 46, a72tint(c)));
+  const m = a72mins(t), G = { x: 484, y: 74, w: 746, h: 446, x0: 0, x1: 135, y0: 0, y1: 105 }, c1 = cue('a4', 0) - 0.1, c2 = cue('a4', 1) - 0.1, z = cue('a5', 0) - 0.45, dm = lin(t, z, 0.4); say(T('in air'), 198, 72, 38, C.a); say(T('in vacuum'), 198, 346, 38, C.star); [[a72at(a72AIR, m), 282], [a72at(a72VAC, m), 556]].forEach(([c, y]) => say(a72cel(c), 198, y, 46, a72tint(c)));
   glass(392, 40, 860, 552, { a: 0.72 }); a72axes(G, [[0, '0'], [30, '30'], [60, '60'], [90, '90'], [120, '120']], [[20, a72cel(20)], [60, a72cel(60)], [100, a72cel(100)]]); say(T('minutes'), G.x + G.w, G.y + G.h - 24, 28, C.ink2, 'right', { w: 600 });
   glowLine(G.x, G.Y(60), G.X(135), G.Y(60), C.star, 2.5, 1, [12, 10]); say(T('halfway'), G.X(134), G.Y(60) - 26, 32, C.star, 'right');
   a72curve(G, a72AIR, C.a, 7, { to: m }); a72curve(G, a72VAC, C.b, 7, { to: m }); a72pen(G.X(m), G.Y(a72at(a72AIR, m)), C.a); a72pen(G.X(m), G.Y(a72at(a72VAC, m)), C.b);

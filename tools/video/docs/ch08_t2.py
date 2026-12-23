@@ -3,7 +3,7 @@ DATE = '2026-12-22'
 META_ID = 't2'
 POSTER = 'a straight telescope with a focal length of 13 m drawn over the folded telescope that holds the same focal length in just over 2 m, both to one scale with their traced rays, and beside them the car spread over about 15 detectors'
 POSTER_ROW = ('e5', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: תסריט מוכן (2026-12-22). ההקלטה והציור בהמשך.'
+STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-22): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
 DOES = [
     "It sums up topic 2 in the topic's order: the camera obscura (sharp or bright); reflection and refraction with Snell's law and the critical angle; dispersion; lenses (focus, focal length, image size = focal length × angle, aberrations); mirrors, and why a satellite telescope is a folded Cassegrain of mirrors.",
     "Every rule is said symbol by symbol (the law of reflection, n = c/v, n₁·sin θ₁ = n₂·sin θ₂, image size = f·θ) with the topic's worked numbers: a hole from 8 mm to 0.5 mm lets in 256 times less light; air into water at 30° leaves at 22°; the critical angle of glass is 41.8°; a car 1.8 m wide at 500 km behind a 20 cm focal length is a tenth of one detector; a Cassegrain folds 13 m into a little over 2 m, and the car covers about 15 detectors.",
@@ -42,7 +42,7 @@ FACTS = [
 CHECKS = [
     'Every number and claim was checked against the chapter itself on 2026-12-22 (content/*.html, data/*.json and the fact log plan/01-sources.md); the fact log above names the place of each.',
     'Both languages pass build_timeline.py --estimate under 5:00 (English 4:46, Hebrew 4:23 by word count; 505 Hebrew words); every row has the same number of cue words in both languages, in the same order.',
-    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md). Nothing is recorded or drawn yet.',
+    'For the Hebrew recording: words with two readings and technical terms carry niqqud in `say` (listed in `MARKED`; the test text is in the chapter videos/plan.md).',
 ]
-TAKES = '5 takes per language, the same grouping in both (planned; nothing is recorded yet).'
-COST = 'No credits: script and storyboard only. No narration, no speech-to-text and no generation of any kind was run.'
+TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

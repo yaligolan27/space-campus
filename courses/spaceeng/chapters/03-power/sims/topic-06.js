@@ -123,7 +123,7 @@
   Campus.sim('t6-map', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.05 : 0.56), pt = { P: 0.24, T: 7 * 8766 }, cache = null, key = '';
     var mc = api.choice({ label: 'משימה לדוגמה', options: Object.keys(MIS).map(function (k) { return { value: k, label: MIS[k][0] }; }), value: 'our', onChange: function (v) { go(v); } });
-    var d = H.logSlider(api, { label: 'מרחק מהשמש', min: 0.4, max: 30, value: 1, unit: 'פעמים המרחק של כדור הארץ', format: function (v) { return K.fmt(v, v < 10 ? 1 : 0); }, onInput: function () { api.redraw(); } });
+    var d = H.logSlider(api, { label: 'מרחק מהשמש', min: 0.4, max: 30, value: 1, unit: 'מרחקי ארץ-שמש', format: function (v) { return K.fmt(v, v < 10 ? 1 : 0); }, onInput: function () { api.redraw(); } });
     var out = api.readout();
     function go(k) { var q = MIS[k]; pt.P = q[1]; pt.T = q[2]; d.set(q[3]); api.redraw(); }
     api.note('הצבע הוא המקור הקל ביותר, לפי מסות גסות של מערכת שלמה. שני הצירים בסולם לוגריתמי. המפה לא יודעת מחיר, זמינות ובטיחות: פלוטוניום נדיר, ולכן גם חלליות ליד צדק טסות עם לוחות.');
@@ -148,6 +148,64 @@
       var w0 = best(pt.P, pt.T, d.value), list = Object.keys(SRC).map(function (b) { return [b, SRC[b][2](pt.P, pt.T, d.value)]; }).filter(function (q) { return isFinite(q[1]); }).sort(function (a, b) { return a[1] - b[1]; });
       function kg(v) { return v < 1 ? 'פחות מק"ג' : v >= 1e4 ? K.fmt(v / 1000) + ' טון' : K.fmt(H.tidy2(v)) + ' ק"ג'; }
       out.set(H.watt(pt.P * 1000) + ' במשך ' + H.span(pt.T) + ': הקל ביותר הוא <b>' + SRC[w0][0] + ', כ-' + kg(list[0][1]) + '</b>. אחריו ' + SRC[list[1][0]][0] + ', ' + kg(list[1][1]) + '.');
+    });
+  });
+
+  /* =====================================================================================
+     5. Our satellite as a chain of decisions: what every number decided, and what moves when one of them changes.
+     The same formulas and the same rounding as the card of the summary (sims/summary.js).
+     ===================================================================================== */
+  var NODE = {        // name, column (0 = right, the causes), row
+    use: ['הצריכה', 0, 0], dark: ['צל בהקפה', 0, 1], yrs: ['המשימה', 0, 2], arr: ['הלוחות נותנים', 1, 0], cyc: ['הקפות', 1, 1], dod: ['פריקה מותרת', 1, 2], area: ['שטח הלוחות', 2, 0], bat: ['הסוללה', 2, 2]
+  }, EDGE = [['use', 'arr'], ['dark', 'arr'], ['yrs', 'cyc'], ['cyc', 'dod'], ['arr', 'area'], ['yrs', 'area'], ['dod', 'bat'], ['use', 'bat'], ['dark', 'bat']];
+  var CASE = { base: ['הלוויין שלנו', {}], cam: ['מצלמים פי שניים', { avg: 230 }], long: ['משימה של 12 שנים', { years: 12 }], hall: ['מנוע הול באור', { hall: 400 }] };
+  function design(o) {
+    var P = (o.avg || S.avg) * 1.2, y = o.years || S.years, need = H.pArray(P, S.te, S.td) + (o.hall || 0) / H.PATH_D, n = y * 365.25 * 1440 / S.T, dod = Math.round(H.dodFor(n) * 100) / 100, wh = P * S.te / 60 / 0.9 / dod;
+    return { use: P, dark: S.te, yrs: y, arr: need, cyc: n, dod: dod, area: need / (H.perM2(S.eff, S.sun) * H.life(S.deg, y)), bat: wh, hall: o.hall || 0 };
+  }
+  Campus.sim('t6-chain', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1.12 : 0.64), t = 0, cs = 'base', hi = null, box = {}, B = design({}), now = design({});
+    var cc = api.choice({ label: 'מה משנים', options: Object.keys(CASE).map(function (k) { return { value: k, label: CASE[k][0] }; }), value: 'base', onChange: function (v) { cs = v; hi = null; } });
+    var say = H.say(api.readout());
+    api.note('מימין הנתונים, משמאל מה שיצא מהם. לחצו על משבצת כדי לראות מה היא קבעה. בפרק עיגלנו את הלוחות ל-2 מ"ר ואת הסוללה ל-800 ואט-שעה.');
+    api.onState(function (s) { if (s.c) cc.set(s.c); hi = s.hi || null; });
+    api.drag(cv, { low: true, start: function (x, y) { for (var k in box) { var b = box[k]; if (x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]) { hi = hi === k ? null : k; break; } } return false; } });
+    H.alive(api, function (dt) { t += dt; var q = design(CASE[cs][1]), k; for (k in q) now[k] += Math.abs(q[k] - now[k]) < 0.002 * q[k] ? q[k] - now[k] : (q[k] - now[k]) * Math.min(1, dt * 4); });
+    var TXT = {
+      use: function (v) { return K.fmt(v) + ' ואט'; }, dark: function (v) { return K.fmt(v) + ' דקות'; }, yrs: function (v) { return K.fmt(v) + ' שנים'; }, arr: function (v) { return K.fmt(v) + ' ואט'; },
+      cyc: function (v) { return K.fmt(Math.round(v / 1000) * 1000); }, dod: function (v) { return K.fmt(v * 100) + '%'; }, area: function (v) { return K.fmt(v, 1) + ' מ"ר'; }, bat: function (v) { return K.fmt(Math.round(v / 10) * 10) + ' ואט-שעה'; }
+    };
+    function down(k) { var set = {}, go = [k]; while (go.length) { var a = go.pop(); set[a] = 1; EDGE.forEach(function (e) { if (e[0] === a && !set[e[1]]) go.push(e[1]); }); } return set; }
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, k, q = design(CASE[cs][1]), lit = {}, ch = {};
+      ctx.clearRect(0, 0, w, h);
+      for (k in NODE) ch[k] = TXT[k](q[k]) !== TXT[k](B[k]) || (k === 'use' && q.hall > 0);
+      if (hi) lit = down(hi); else if (cs !== 'base') lit = ch; var any = hi || cs !== 'base';
+      /* the satellite, to scale */
+      var top = h * (nar ? 0.27 : 0.32), sc = Math.min(w * 0.82 / 5.1, top * 0.62 / 1), cx = w / 2, cy = top * 0.52, L = now.area / 2;
+      var wl = (any && lit.area), bl = (any && lit.bat);
+      [-1, 1].forEach(function (d) { H.panel(ctx, cx + d * (0.5 * sc + L * sc / 2), cy, L * sc, sc, C, 1, Math.max(2, Math.round(L * 3)), 3); K.line(ctx, cx + d * 0.38 * sc, cy, cx + d * 0.5 * sc, cy, C.text, 3); if (wl) H.rect(ctx, cx + d * (0.5 * sc + L * sc / 2) - L * sc / 2 - 4, cy - sc / 2 - 4, L * sc + 8, sc + 8, null, C.b); });
+      H.round(ctx, cx - 0.38 * sc, cy - 0.5 * sc, 0.76 * sc, sc, 6, '#d9b45f', C.text, 1.5); var b2 = 0.42 * sc * Math.sqrt(now.bat / 800); H.battery(ctx, cx - b2 / 2, cy - b2 * 0.42 + 3, b2, b2 * 0.84, 1 - q.dod, bl ? C.b : C.c, C);
+      /* the chain, right to left */
+      var y0 = top + 4, rh = (h - y0 - 4) / 3, bw = nar ? w * 0.295 : w * 0.25, bh = Math.min(rh - (nar ? 14 : 16), 54), gx = (w - 3 * bw - 12) / 2;
+      box = {}; for (k in NODE) box[k] = [w - 6 - bw - NODE[k][1] * (bw + gx), y0 + rh * NODE[k][2] + (rh - bh) / 2, bw, bh];
+      EDGE.forEach(function (e, i) {
+        var a = box[e[0]], b = box[e[1]], on = !any || (lit[e[0]] && lit[e[1]]), pts, same = NODE[e[0]][1] === NODE[e[1]][1];
+        if (same) pts = [[a[0] + bw / 2, a[1] + bh], [b[0] + bw / 2, b[1]]];
+        else { var xa = a[0], ya = a[1] + bh / 2, xb = b[0] + bw, yb = b[1] + bh / 2, far = NODE[e[1]][1] - NODE[e[0]][1] > 1; pts = [[xa, ya]]; if (far) { var lane = e[0] === 'use' || e[0] === 'dark' ? y0 + rh * (e[0] === 'use' ? 1 : 2) + (e[0] === 'use' ? 0 : 0) : y0 + rh; pts.push([xa - gx * 0.35, lane]); pts.push([xb + gx * 0.35, lane]); } pts.push([xb, yb]); }
+        if (!same && pts.length > 2) { var P0 = pts; pts = []; for (var z = 0; z <= 40; z++) { var f = z / 40, m = P0.length - 1, s = f * m, n = Math.min(m - 1, Math.floor(s)), r = s - n, ez = r * r * (3 - 2 * r); pts.push([P0[n][0] + (P0[n + 1][0] - P0[n][0]) * r, P0[n][1] + (P0[n + 1][1] - P0[n][1]) * ez]); } }
+        H.curve(ctx, pts, on ? (any ? C.b + 'aa' : C.line) : C.line + '66', on && any ? 2.4 : 1.8);
+        if (on) H.flow(ctx, pts, t * 0.35 + i * 0.27, any ? 2 : 1, any ? C.b : C.you, 2.6);
+      });
+      for (k in NODE) {
+        var b = box[k], on = any && lit[k], f1 = '700 ' + (nar ? 13 : 16) + 'px "Noto Sans Hebrew", sans-serif'; H.round(ctx, b[0], b[1], bw, bh, 9, on ? '#3a2417' : '#121c30', on ? C.b : C.line, on ? 2 : 1.4);
+        K.text(ctx, NODE[k][0], b[0] + bw / 2, b[1] + bh * 0.3, C.muted, nar ? '600 11px "Noto Sans Hebrew", sans-serif' : K.SMALL, 'center', true);
+        K.text(ctx, k === 'use' && q.hall ? '240, באור עוד 400' : TXT[k](now[k]), b[0] + bw / 2, b[1] + bh * 0.68, on ? C.you : C.text, k === 'use' && q.hall ? '700 ' + (nar ? 11 : 14) + 'px "Noto Sans Hebrew", sans-serif' : f1, 'center', true);
+      }
+      var kids = hi ? Object.keys(NODE).filter(function (z) { return z !== hi && lit[z]; }).map(function (z) { return NODE[z][0]; }) : [];
+      say(hi ? '<b>' + NODE[hi][0] + ', ' + TXT[hi](q[hi]) + ':</b> ' + (kids.length ? 'מכאן נקבעו ' + kids.join(kids.length === 2 ? ' וגם ' : ', ') + '.' : 'תוצאה של כל מה שמוביל אליה.')
+        : cs === 'base' ? 'לוחות של <b>' + K.fmt(q.area, 1) + ' מ"ר</b> וסוללה של <b>' + TXT.bat(q.bat) + '</b>. כל אחד מהם הוא תוצאה של כמה החלטות.'
+        : 'הלוחות: <b>' + K.fmt(q.area, 1) + ' מ"ר</b> במקום ' + K.fmt(B.area, 1) + '. הסוללה: ' + (ch.bat ? '<b>' + TXT.bat(q.bat) + '</b> במקום ' + K.fmt(Math.round(B.bat / 10) * 10) + '.' : 'בלי שינוי.'));
     });
   });
 })();

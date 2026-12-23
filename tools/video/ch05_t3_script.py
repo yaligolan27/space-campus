@@ -82,7 +82,7 @@ ROWS = [
          cues=dict(en=["energy", "shrinks", "decay"], he=["אנרגיה", "מתקצר", "דעיכת"])),
     dict(id="c2", en="In an elliptical orbit nearly all the drag is concentrated near perigee, where the air is far denser.",
          he="במסלול אליפטי כמעט כל הגרר מתרכז ליד הפריגיאה, שם האוויר צפוף בהרבה.",
-         say="במסלול אֶלִיפְּטִי כמעט כל הַגְּרָר מתרכז ליד הַפֶּרִיגֵיאָה, שָׁם האוויר צפוף בהרבה.",
+         say="במסלול אליפטי כמעט כל הַגְּרָר מתרכז ליד הַפֶּרִיגֵיאָה, שָׁם האוויר צפוף בהרבה.",
          cues=dict(en=["elliptical", "perigee"], he=["אליפטי", "הפריגיאה"])),
     dict(id="c3", en="Braking at perigee lowers the apogee, while perigee itself hardly moves. So the orbit also becomes rounder.",
          he="בלימה בפריגיאה מורידה את האפוגיאה, והפריגיאה עצמה כמעט לא זזה. לכן המסלול גם מתעגל.",
@@ -165,7 +165,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (recorded later)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
@@ -184,7 +184,6 @@ MARKED = [
     ("b5", "הַקָּפָה", "homograph: hakafa (lap, orbit) vs ha-kafe (the coffee)", "hakafa"),
     ("b5", "הָאַטְמוֹסְפֵרָה", "loanword (atmosphere)", "ha-atmosfera"),
     ("c1", "הַגְּרָר", "homograph: grar (drag, noun) vs garar (he dragged)", "ha-grar"),
-    ("c2", "אֶלִיפְּטִי", "loanword (elliptical)", "elipti"),
     ("c2", "הַגְּרָר", "homograph: grar (drag, noun) vs garar (he dragged)", "ha-grar"),
     ("c2", "הַפֶּרִיגֵיאָה", "technical loanword (perigee)", "ha-perige'a"),
     ("c2", "שָׁם", "homograph: sham (there) vs shem (a name)", "sham"),

@@ -1,0 +1,534 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 270.244,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 0.8,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 0.8,
+   "d": 6.113,
+   "cap": "כמה חשמל לוויין צריך? ומה הוא עושה כשאין שמש?",
+   "say": "How much electricity does a satellite need? And what does it do when there is no Sun?",
+   "voice": [
+    0.12,
+    4.828
+   ],
+   "cues": [
+    4.402
+   ]
+  },
+  {
+   "id": "s2",
+   "t": 6.913,
+   "d": 6.718,
+   "cap": "נענה בשלוש שאלות. לפני כל תשובה יש כמה שניות לחשוב.",
+   "say": "We will answer with three questions. Before each answer, you get a few seconds to think.",
+   "voice": [
+    0.027,
+    5.368
+   ],
+   "cues": [
+    4.928
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 13.631,
+   "d": 8.149,
+   "cap": "שאלה ראשונה. מנורה קטנה של 10 ואט דולקת יממה שלמה. תנור של 200 ואט עובד שעה אחת.",
+   "say": "First question. A small lamp of ten watts is on for a whole day. A heater of two hundred watts is on for one hour.",
+   "voice": [
+    0.12,
+    7.158
+   ],
+   "cues": [
+    2.414,
+    5.169
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 21.78,
+   "d": 2.546,
+   "cap": "מי מהם צורך יותר חשמל?",
+   "say": "Which one uses more electricity?",
+   "voice": [
+    0.021,
+    1.896
+   ],
+   "cues": [
+    0.916
+   ]
+  },
+  {
+   "id": "AQ",
+   "t": 24.326,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "a3",
+   "t": 31.326,
+   "d": 6.273,
+   "cap": "כדי לענות צריך שתי מילים שקל לבלבל ביניהן: הספק, ואנרגיה.",
+   "say": "To answer, we need two words that are easy to mix up: power, and energy.",
+   "voice": [
+    0.12,
+    5.29
+   ],
+   "cues": [
+    3.827,
+    4.836
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 37.599,
+   "d": 8.13,
+   "cap": "הספק הוא הקצב שבו משתמשים בחשמל. חשבו על הזרימה בברז. מודדים אותו בוואט.",
+   "say": "Power is how fast we use electricity. Think of the flow from a tap. We measure it in watts.",
+   "voice": [
+    0.029,
+    6.237
+   ],
+   "cues": [
+    0.029,
+    5.74
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 45.729,
+   "d": 8.733,
+   "cap": "אנרגיה היא הכמות הכוללת. חשבו על המים שהצטברו בדלי. מודדים אותה בוואט-שעה.",
+   "say": "Energy is how much we used in total. Think of the water that collected in the bucket. We measure it in watt-hours.",
+   "voice": [
+    0.019,
+    6.837
+   ],
+   "cues": [
+    0.019,
+    6.155
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 54.462,
+   "d": 4.474,
+   "cap": "כלומר, אנרגיה היא הספק כפול זמן.",
+   "say": "So energy is power, times time.",
+   "voice": [
+    0.016,
+    2.388
+   ],
+   "cues": [
+    1.635
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 58.936,
+   "d": 7.296,
+   "cap": "המנורה: 10 ואט כפול 24 שעות. יחד 240 ואט-שעה.",
+   "say": "The lamp: ten watts, times twenty-four hours. That is two hundred and forty watt-hours.",
+   "voice": [
+    0.026,
+    5.807
+   ],
+   "cues": [
+    3.975
+   ]
+  },
+  {
+   "id": "a8",
+   "t": 66.232,
+   "d": 5.89,
+   "cap": "התנור: 200 ואט כפול שעה אחת. רק 200.",
+   "say": "The heater: two hundred watts, times one hour. Only two hundred.",
+   "voice": [
+    0.023,
+    4.398
+   ],
+   "cues": [
+    3.759
+   ]
+  },
+  {
+   "id": "a9",
+   "t": 72.122,
+   "d": 5.881,
+   "cap": "המנורה הקטנה צרכה יותר, כי גם הזמן נחשב.",
+   "say": "The small lamp used more, because time counts too.",
+   "voice": [
+    0.02,
+    3.031
+   ],
+   "cues": [
+    2.009
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 78.003,
+   "d": 10.078,
+   "cap": "שאלה שנייה. הנה שני מכשירים בלוויין שלנו. המצלמה צורכת 200 ואט, אבל עובדת רק 15% מהזמן.",
+   "say": "Second question. Here are two devices of our satellite. The camera takes two hundred watts, but it works only fifteen percent of the time.",
+   "voice": [
+    0.12,
+    8.99
+   ],
+   "cues": [
+    4.971,
+    7.314
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 88.081,
+   "d": 7.28,
+   "cap": "בקרת המצב, ששומרת על הכיוון של הלוויין, צורכת רק 60. אבל היא לא נחה לרגע.",
+   "say": "The attitude control, which keeps the satellite pointed, takes only sixty. But it never stops.",
+   "voice": [
+    0.024,
+    6.289
+   ],
+   "cues": [
+    4.115,
+    5.422
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 95.361,
+   "d": 3.171,
+   "cap": "בהקפה שלמה, מי משתיהן צורכת יותר?",
+   "say": "Over a whole orbit, which one uses more?",
+   "voice": [
+    0.021,
+    2.521
+   ],
+   "cues": [
+    2.194
+   ]
+  },
+  {
+   "id": "BQ",
+   "t": 98.532,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "b4",
+   "t": 105.532,
+   "d": 10.745,
+   "cap": "זה אותו רעיון, הספק כפול זמן. 200 כפול 15%: בממוצע המצלמה עולה רק 30 ואט.",
+   "say": "It is the same idea, power times time. Two hundred, times fifteen percent: on average, the camera costs only thirty watts.",
+   "voice": [
+    0.12,
+    9.055
+   ],
+   "cues": [
+    8.217
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 116.277,
+   "d": 5.742,
+   "cap": "בקרת המצב נשארת 60. זה פי שניים מהמצלמה.",
+   "say": "The attitude control stays at sixty. That is twice the camera.",
+   "voice": [
+    0.022,
+    4.156
+   ],
+   "cues": [
+    3.033
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 122.02,
+   "d": 5.91,
+   "cap": "החלק מהזמן שבו מכשיר עובד נקרא מקדם פעולה.",
+   "say": "The part of the time in which a device works is called its duty cycle.",
+   "voice": [
+    0.024,
+    3.917
+   ],
+   "cues": [
+    3.036
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 127.929,
+   "d": 8.708,
+   "cap": "עכשיו עושים אותו דבר לכל שבעת המכשירים, ומחברים. הממוצע הוא 200 ואט.",
+   "say": "Now we do the same for all seven devices, and add them up. The average is two hundred watts.",
+   "voice": [
+    0.019,
+    5.872
+   ],
+   "cues": [
+    1.568,
+    4.821
+   ]
+  },
+  {
+   "id": "b8",
+   "t": 136.637,
+   "d": 9.041,
+   "cap": "הערכות ראשונות כמעט תמיד גדלות. לכן מוסיפים מרווח של 20%, ומתכננים לפי 240 ואט.",
+   "say": "First estimates almost always grow. So we add a margin of twenty percent, and design for two hundred and forty.",
+   "voice": [
+    -0.024,
+    7.149
+   ],
+   "cues": [
+    3.399,
+    5.942
+   ]
+  },
+  {
+   "id": "b9",
+   "t": 145.678,
+   "d": 7.529,
+   "cap": "זה תקציב ההספק. לפיו קובעים את הגודל של כל חלק אחר במערכת החשמל.",
+   "say": "This is the power budget. Every other part of the power system is sized by it.",
+   "voice": [
+    0.02,
+    4.879
+   ],
+   "cues": [
+    0.56
+   ]
+  },
+  {
+   "id": "c1",
+   "t": 153.206,
+   "d": 9.119,
+   "cap": "שאלה שלישית. ליד כדור הארץ, מטר רבוע אחד שפונה לשמש מקבל 1,361 ואט של אור.",
+   "say": "Third question. Near the Earth, one square meter that faces the Sun receives one thousand three hundred and sixty-one watts of light.",
+   "voice": [
+    0.12,
+    8.025
+   ],
+   "cues": [
+    5.013
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 162.325,
+   "d": 6.207,
+   "cap": "זה יותר מפי חמישה ממה שצריך. אז למה הלוויין נושא גם סוללה?",
+   "say": "That is more than five times what we need. So why does the satellite also carry a battery?",
+   "voice": [
+    0.017,
+    5.557
+   ],
+   "cues": [
+    5.003
+   ]
+  },
+  {
+   "id": "CQ",
+   "t": 168.532,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "d1",
+   "t": 175.532,
+   "d": 7.052,
+   "cap": "בגלל הצל של כדור הארץ. לוויין נמוך עובר בו כמעט בכל הקפה.",
+   "say": "Because of the shadow of the Earth. A low satellite flies through it on almost every orbit.",
+   "voice": [
+    0.12,
+    5.468
+   ],
+   "cues": [
+    0.66
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 182.584,
+   "d": 8.119,
+   "cap": "הקפה אחת נמשכת 99 דקות. עד 35 מהן בחושך. זה בערך שליש.",
+   "say": "One orbit takes ninety-nine minutes. Up to thirty-five of them are dark. That is about a third.",
+   "voice": [
+    0.028,
+    6.235
+   ],
+   "cues": [
+    2.954,
+    5.695
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 190.703,
+   "d": 6.502,
+   "cap": "אז כמה אנרגיה צריכה לחכות בסוללה? 240 ואט, במשך 35 דקות.",
+   "say": "So how much energy must wait in the battery? Two hundred and forty watts, for thirty-five minutes.",
+   "voice": [
+    0.028,
+    5.852
+   ],
+   "cues": [
+    4.63
+   ]
+  },
+  {
+   "id": "DQ",
+   "t": 197.205,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "d4",
+   "t": 204.205,
+   "d": 10.273,
+   "cap": "35 דקות הן קצת יותר מחצי שעה, ולכן: 140 ואט-שעה. ובהקפה הבאה, שוב.",
+   "say": "Thirty-five minutes are a bit more than half an hour, so: one hundred and forty watt-hours. And on the next orbit, again.",
+   "voice": [
+    0.12,
+    8.06
+   ],
+   "cues": [
+    3.927,
+    7.662
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 214.478,
+   "d": 9.969,
+   "cap": "רחוק יותר, במסלול הגאוסטציונרי, הצל נדיר: כ-90 פעמים בשנה. אבל הוא יכול להימשך 70 דקות.",
+   "say": "Far away, in geostationary orbit, the shadow is rare: about ninety times a year. But it can last seventy minutes.",
+   "voice": [
+    -0.001,
+    8.081
+   ],
+   "cues": [
+    1.079,
+    7.187
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 224.447,
+   "d": 7.207,
+   "cap": "לכן מערכת חשמל צריכה מקור לזמן האור, ואגירה לזמן החושך.",
+   "say": "So a power system needs a source for the light, and storage for the dark.",
+   "voice": [
+    0.024,
+    4.357
+   ],
+   "cues": [
+    1.573,
+    3.164
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 231.654,
+   "d": 6.387,
+   "cap": "עכשיו תורכם, בלי להסתכל אחורה. בסוללה יש 800. ואט או ואט-שעה?",
+   "say": "Now you, without looking back. A battery holds eight hundred. Watts, or watt-hours?",
+   "voice": [
+    0.12,
+    5.837
+   ],
+   "cues": [
+    4.559
+   ]
+  },
+  {
+   "id": "EQ",
+   "t": 238.041,
+   "d": 4,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "e2",
+   "t": 242.041,
+   "d": 4.101,
+   "cap": "ואט-שעה. זו כמות.",
+   "say": "Watt-hours. It is an amount.",
+   "voice": [
+    0.12,
+    2.151
+   ],
+   "cues": [
+    0.12
+   ]
+  },
+  {
+   "id": "f1",
+   "t": 246.142,
+   "d": 6.643,
+   "cap": "משדר של 150 ואט עובד 10% מהזמן. כמה הוא מוסיף לממוצע?",
+   "say": "A transmitter of one hundred and fifty watts works ten percent of the time. What does it add to the average?",
+   "voice": [
+    0.12,
+    6.093
+   ],
+   "cues": [
+    5.084
+   ]
+  },
+  {
+   "id": "FQ",
+   "t": 252.785,
+   "d": 5,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "f2",
+   "t": 257.785,
+   "d": 3.336,
+   "cap": "15 ואט.",
+   "say": "Fifteen watts.",
+   "voice": [
+    0.12,
+    1.086
+   ],
+   "cues": [
+    0.12
+   ]
+  },
+  {
+   "id": "g1",
+   "t": 261.121,
+   "d": 9.123,
+   "cap": "היה קל? הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר לאט על כל שלב.",
+   "say": "Was that easy? The quiz is at the bottom of the page. If not, the text goes slowly through every step.",
+   "voice": [
+    0.12,
+    7.073
+   ],
+   "cues": [
+    1.661,
+    5.667
+   ]
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

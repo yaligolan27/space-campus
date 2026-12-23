@@ -3,9 +3,10 @@
    browser, against a LOCAL database (never the cloud). The course checks its chapter and part exams on the server and the
    staff control them (settings.exam_control):
 
-     1. a trainee: the chapter exam is locked (the exam screen, the summary of the chapter)
+     1. a trainee: the chapter exam is locked (the exam screen, the end of the chapter)
      2. the senior staff (lead) open it for the cohort, in the commanders' system (#/sys/staff/exams)
-     3. the trainee takes it: questions from the server, the answers kept across a reload, sent at the end, one attempt only
+     3. the trainee takes it (the home and the map say that it is open): questions from the server, the answers kept across a
+        reload, sent at the end, one attempt only, and a round of practice on what was missed
      4. the personal commander gives a second chance ("מועד ב"), and sees only their own trainees
      5. the trainee takes the second chance; the lead closes the exam; a trainee who did not take it sees it closed
      6. the screens of the staff fit a phone
@@ -68,17 +69,30 @@ async function open(who, o = {}) {
 const text = (page, sel) => page.locator(sel).first().innerText().catch(() => '');
 const until = async (page, fn, a, ms = 10000) => { try { await page.waitForFunction(fn, a, { timeout: ms }); return true; } catch (e) { return false; } };
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` }).catch(() => {});
-const h1 = (page, re) => until(page, (s) => new RegExp(s).test((document.querySelector('.stage h1, .done-s h1, .empty h2') || {}).innerText || ''), re.source);
+const h1 = (page, re) => until(page, (s) => new RegExp(s).test((document.querySelector('.stage h1') || {}).innerText || ''), re.source);
 
 /* answers every question of an exam that is open on the screen (the first option, or 1 for a number), from question `from` on */
 async function answer(page, n, stopAt = n) {
   for (let k = 0; k < stopAt; k++) {
-    await page.waitForSelector('#main .quizq');
+    await page.waitForSelector('#ask .q-t');
     if (await page.locator('#main .opt').count()) await page.locator('#main .opt').first().click();
     else await page.locator('#main .numin input').fill('1');
     await page.waitForTimeout(60);
-    await page.locator('#pfoot [data-act="next"]').click();
+    await page.locator('#pfoot .btn').click();
   }
+}
+/* the same screen in a low window of a computer and on two phones: nothing sideways, and a picture of each to look at */
+async function sizes(page, name) {
+  const was = page.viewportSize(), wide = [];
+  for (const [w, h] of [[1295, 600], [390, 844], [360, 640]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(350);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (over > 1) wide.push(`${w}: ${over}`);
+    await shot(page, `${name}-${w}`);
+  }
+  await page.setViewportSize(was);
+  ok(!wide.length, name + ': fits a low window and two phones', wide.join(', '));
 }
 
 /* the same address again: a person comes back to it from another screen */
@@ -90,10 +104,17 @@ const T = await open('tal'), tp = T.page;
 await tp.goto(WEB + '/maslul/#/sys/exam/ap01');
 ok(await h1(tp, /המבחן עוד סגור/), 'the chapter exam is locked for a trainee until the staff open it', await text(tp, '#main'));
 ok(/הסגל פותח כל מבחן למחזור/.test(await text(tp, '#main')), 'the screen says who opens it');
-await shot(tp, '01-locked');
+await sizes(tp, '01-locked');
 await tp.goto(WEB + '/maslul/#/sys/lesson/ap01/sum');
-await tp.waitForSelector('.tp.exam', { timeout: 15000 }).catch(() => {});
-ok(await tp.locator('.tp.exam.lock[data-exc="apollo-01"]').count() === 1 && /הסגל יפתח/.test(await text(tp, '.tp.exam')), 'the summary of the chapter shows the exam locked, and why', await text(tp, '.bq'));
+await tp.waitForSelector('[data-exc]', { state: 'attached', timeout: 20000 }).catch(() => {});
+const end = () => tp.evaluate(() => (document.querySelector('[data-exc]') || {}).textContent || '');
+ok(/המבחן עוד סגור.*הסגל פותח כל מבחן למחזור/.test(await end()), 'the end of the chapter says that the exam is closed, and who opens it', await end());
+ok(await tp.locator('[data-exc] a[href="#/sys/exam/ap01"]').count() === 0, 'and has no way into it');
+await tp.goto(WEB + '/maslul/#/sys/lesson/ap01/sum/s3');           // the exam is the third part of the end of this chapter
+await tp.waitForTimeout(1200);
+await sizes(tp, '02-end');
+await tp.goto(WEB + '/maslul/#/sys');
+ok(await until(tp, () => /./.test(document.querySelector('.home .lead h1')?.innerText || '')) && !/פתוח/.test(await text(tp, '.home .lead h1')), 'the home of the course goes on with the learning', await text(tp, '.home .lead'));
 const tries0 = sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}'`);
 ok(tries0 === '0', 'nothing was started on the server');
 
@@ -117,34 +138,64 @@ await shot(lp, '03-staff-opened');
 
 /* ---------- 3. the trainee takes it ---------- */
 console.log('3. חניך: נבחן פעם אחת, והתשובות נשמרות גם בטעינה מחדש');
+await tp.reload();
+ok(await until(tp, () => /מבחן התרגול של פרק 1 פתוח/.test(document.querySelector('.home .lead h1')?.innerText || '')), 'the home of the course now begins with the exam that is open, and until when', await text(tp, '.home .lead'));
+ok(await tp.locator('.home .lead .btn[href="#/sys/exam/ap01"]').count() === 1 && await tp.locator('.home .lead .lnk').count() === 1, 'one button into it, and a way to go on learning');
+await sizes(tp, '03-home');
+await tp.goto(WEB + '/maslul/#/sys/course');
+ok(await until(tp, () => /פתוח עכשיו/.test(document.querySelector('.course .tps')?.textContent || '')), 'the map of the course says that it is open', await text(tp, '.course .tps'));
+await shot(tp, '03-map');
+await tp.goto(WEB + '/maslul/#/sys/exam/part/p1');
+ok(await h1(tp, /המבחן עוד סגור/), 'the exam of a part is still closed', await text(tp, '#main'));
 await tp.goto(WEB + '/maslul/#/sys/exam/ap01');
 ok(await h1(tp, /מבחן התרגול של פרק 1/), 'the exam opens with what to know before it', await text(tp, '#main'));
-ok(/יש ניסיון אחד/.test(await text(tp, '.plan')) && /30 דקות/.test(await text(tp, '.plan')), 'one attempt, 30 minutes, until when', await text(tp, '.plan'));
+ok(/ויש ניסיון אחד/.test(await text(tp, '.done-s')) && /30 דקות/.test(await text(tp, '.done-s')) && /פתוח עד/.test(await text(tp, '.done-s .note')), 'one attempt, 30 minutes, until when', await text(tp, '.done-s'));
+await sizes(tp, '03-intro');
 await tp.click('[data-go]');
-await tp.waitForSelector('#main .quizq', { timeout: 15000 });
+await tp.waitForSelector('#ask .q-t', { timeout: 15000 });
 ok(/נשארו (29|30):\d\d/.test(await text(tp, '.ptop .left')), 'the clock of the server counts down in the header', await text(tp, '.ptop .left'));
 ok(await tp.locator('#pfoot [data-act="check"], #pfoot [data-act="reveal"]').count() === 0, 'no checking after each question: the result comes at the end');
 const first = await text(tp, '#main .q-t');
 await answer(tp, 20, 5);
+ok(await tp.locator('.ptop .steps i.d').count() === 5 && await tp.locator('.ptop .steps i.c').count() === 1, 'the line on top shows what was answered, and where we are');
+await sizes(tp, '04-question');
+await tp.locator('#pfoot .lnk').click();
+ok(await tp.locator('#main .opt.sel, #main .numin input').count() === 1 && /שאלה 5 מתוך 20/.test(await text(tp, '#ask .kick')), 'the way back to the question before, with its answer');
 await tp.waitForTimeout(1600);                                         // the answers are saved on the server
 await tp.reload();
-ok(await until(tp, () => /ממשיכים במבחן/.test(document.querySelector('[data-go]')?.innerText || '')), 'after a reload: the same attempt goes on', await text(tp, '#main'));
+ok(await until(tp, () => /להמשיך במבחן/.test(document.querySelector('[data-go]')?.innerText || '')), 'after a reload: the same attempt goes on', await text(tp, '#main'));
 await tp.click('[data-go]');
-await tp.waitForSelector('#main .quizq');
+await tp.waitForSelector('#ask .q-t');
 ok(await text(tp, '#main .q-t') === first && await tp.locator('#main .opt.sel, #main .numin input').count() === 1, 'the same questions, and the answer given is still marked');
 ok(sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}' and assessment_id = 'apollo-01'`) === '1', 'still one attempt in the database');
-await tp.locator('#pfoot [data-act="next"]').click();
-await answer(tp, 20, 19);
-ok(await h1(tp, /סיימת לענות|כמעט סיימת/), 'before sending: how many were answered', await text(tp, '#main'));
-await shot(tp, '04-before-send');
-await tp.locator('#pfoot [data-act="next"]').click();
-ok(await until(tp, () => /מתוך 20/.test(document.querySelector('.done-s .score')?.innerText || ''), null, 15000), 'the result from the server: right answers out of 20', await text(tp, '#main'));
-ok(/אינה ציון רשמי בקורס. הסגל רואה אותה/.test(await text(tp, '.done-s')) && await tp.locator('details.ex-rev li').count() === 20, 'the result says it is not an official grade and that the staff see it, and the 20 questions can be gone over with their explanations');
-await shot(tp, '05-result');
+for (let k = 0; k < 19; k++) await tp.locator('#pfoot .btn').click();        // the answers of the first five are kept, the others are skipped
+await tp.locator('#pfoot .btn').click();
+ok(await h1(tp, /נשארו 15 שאלות/), 'before sending: which questions have no answer yet', await text(tp, '#main'));
+await tp.locator('#pfoot .lnk').click();
+ok(/שאלה 6 מתוך 20/.test(await text(tp, '#ask .kick')), 'and a way to the first of them', await text(tp, '#ask .kick'));
+await answer(tp, 20, 15);
+ok(await h1(tp, /ענית על כל השאלות/), 'all of them were answered', await text(tp, '#main'));
+await sizes(tp, '05-before-send');
+await tp.locator('#pfoot [data-act="send"]').click();
+ok(await until(tp, () => /\d+ מתוך 20 תשובות נכונות/.test(document.querySelector('.done-s')?.innerText || ''), null, 15000), 'the result from the server: right answers out of 20', await text(tp, '#main'));
+ok(/אינה ציון רשמי בקורס. הסגל רואה אותה/.test(await text(tp, '.done-s')) && await tp.locator('.ex-rev li').count() === 20, 'the result says it is not an official grade and that the staff see it, and the 20 questions can be gone over with their explanations');
+ok(await tp.locator('.done-s .tally li').count() >= 4, 'how every topic went');
+await sizes(tp, '06-result');
+await tp.locator('.done-s .fold summary').click();
+await tp.waitForTimeout(300);
+await tp.screenshot({ path: `${SHOTS}/06-review.png`, fullPage: true });
 ok(sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}' and assessment_id = 'apollo-01' and graded_by = 'server' and status = 'submitted'`) === '1', 'one attempt, checked by the server');
 await again(tp, '#/sys/exam/ap01');
 ok(await h1(tp, /נבחנת במבחן הזה|עברת את המבחן/), 'opening it again: taken, with the result, and no second try', await text(tp, '#main'));
 ok(await tp.locator('[data-go]').count() === 0, 'no button to start it again');
+await sizes(tp, '07-taken');
+await tp.locator('.done-s .btn[href="#/sys/exam/ap01/gaps"]').click();
+await tp.waitForSelector('#ask .q-t');
+ok(/נושא \d, צעד \d/.test(await text(tp, '#ask .kick')) && await tp.locator('#pfoot [data-act="reveal"]').count() === 1, 'what was missed can be practised, with other questions on the same steps', await text(tp, '#main'));
+ok(sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}'`) === '1', 'and that is not another attempt');
+await tp.goto(WEB + '/maslul/#/sys/lesson/ap01/sum');
+await tp.waitForSelector('[data-exc]', { state: 'attached', timeout: 20000 }).catch(() => {});
+ok(/התוצאה שלך: \d+/.test(await end()) && await tp.locator('[data-exc] a[href="#/sys/exam/ap01"]').count() === 0, 'the end of the chapter shows the result, with no other try', await end());
 
 /* ---------- 4. the commander gives a second chance ---------- */
 console.log('4. מפקד אישי: מועד ב לחניך שלו');
@@ -165,11 +216,11 @@ await shot(mp, '06-retake');
 /* ---------- 5. the second chance, closing, and who missed it ---------- */
 console.log('5. חניך: מועד ב, ואחר כך סגירה');
 await again(tp, '#/sys/exam/ap01');
-ok(await until(tp, () => /מועד ב/.test(document.querySelector('.plan')?.innerText || '')), 'the exam says it is the second chance, and until when', await text(tp, '#main'));
+ok(await until(tp, () => /מועד ב.*\n*.*פתוח עד/s.test(document.querySelector('.done-s')?.innerText || '')), 'the exam says it is the second chance, and until when', await text(tp, '#main'));
 await tp.click('[data-go]');
 await answer(tp, 20);
-await tp.locator('#pfoot [data-act="next"]').click();
-ok(await until(tp, () => /מתוך 20/.test(document.querySelector('.done-s .score')?.innerText || ''), null, 15000), 'the second chance is checked and saved');
+await tp.locator('#pfoot [data-act="send"]').click();
+ok(await until(tp, () => /\d+ מתוך 20 תשובות נכונות/.test(document.querySelector('.done-s')?.innerText || ''), null, 15000), 'the second chance is checked and saved');
 ok(sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}' and assessment_id = 'apollo-01' and status = 'submitted'`) === '2', 'two attempts in all');
 await again(tp, '#/sys/exam/ap01');
 ok(await h1(tp, /נבחנת במבחן הזה|עברת את המבחן/), 'after the second chance there is no third');

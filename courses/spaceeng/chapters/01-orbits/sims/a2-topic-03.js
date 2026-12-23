@@ -81,9 +81,12 @@
   function earth3(ctx, api, view, C, R, rot, mark) {
     var c = api.project([0, 0, 0], view), rad = view.scale * R, g, m, lat, lon, pts;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, 7); ctx.fill();
+    var ph = window.Campus && Campus.earth && Campus.earth(ctx, c.x, c.y, rad, { lat0: view.pitch / DEG, lon0: (rot == null ? 30 : -90 - rot / DEG) - view.yaw / DEG });      /* the photograph, in a lesson */
+    if (!ph) {
     g = ctx.createRadialGradient(c.x - rad * 0.3, c.y - rad * 0.3, rad * 0.1, c.x, c.y, rad);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33'); ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    }
     if (rot != null) for (m = 0; m < 12; m++) {
       lon = rot + m * 30 * DEG; pts = [];
       for (lat = -90; lat <= 90; lat += 6) pts.push([R * Math.cos(lat * DEG) * Math.cos(lon), R * Math.cos(lat * DEG) * Math.sin(lon), R * Math.sin(lat * DEG)]);
@@ -138,7 +141,7 @@
       q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); text(ctx, 'h', q.x + 14, q.y + (n[2] < 0 ? 12 : -2), C.c, SYM);
       if (o.i > 0.2) { t = o.i / 2; q = api.project([o.L * 0.74 * Math.sin(t) * m[0], o.L * 0.74 * Math.sin(t) * m[1], o.L * 0.74 * Math.cos(t)], view); text(ctx, 'i', q.x, q.y, C.c, SYM); }
     }
-    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', q.x, q.y + 20, C.text, SMALL, 'center', true); }
+    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', Math.min(q.x, (ctx.canvas.clientWidth || 1e4) - 40), q.y + 20, C.text, SMALL, 'center', true); }
     if (o.nodes && o.nodeLabel !== false) {                                              // pushed outward from the Earth, and dropped when it would sit on the star
       q = api.project(pos(o.RO, o.i, o.Om, 0), view); var c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
       var lx = q.x + dx / len * 40, ly = q.y + dy / len * 20, st = api.project([o.RD * 0.97, 0, 0], view);

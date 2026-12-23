@@ -1,0 +1,364 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 164.373,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 0.8,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 0.8,
+   "d": 6.876,
+   "cap": "לוויין נכנס לצל של כדור הארץ. מאיפה מגיע החשמל שלו עכשיו?",
+   "say": "A satellite flies into the shadow of the Earth. Where does its electricity come from now?",
+   "voice": [
+    0.12,
+    5.226
+   ],
+   "cues": [
+    4.9
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 7.676,
+   "d": 8.558,
+   "cap": "אוקטובר 1957. ספוטניק 1, הלוויין הראשון, מצפצף מעל כל העולם.",
+   "say": "October, nineteen fifty-seven. Sputnik One, the first satellite, beeps over the whole world.",
+   "voice": [
+    0.12,
+    7.073
+   ],
+   "cues": [
+    2.968,
+    5.752
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 16.234,
+   "d": 5.434,
+   "cap": "הוא שוקל 84 ק״ג. 51 מהם הם סוללות.",
+   "say": "It weighs eighty-four kilograms. Fifty-one of them are batteries.",
+   "voice": [
+    0.027,
+    4.146
+   ],
+   "cues": [
+    0.552,
+    2.385
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 21.669,
+   "d": 3.713,
+   "cap": "עם כל כך הרבה סוללות, כמה זמן הוא המשיך לצפצף?",
+   "say": "With so many batteries, how long did it keep beeping?",
+   "voice": [
+    0.023,
+    3.063
+   ],
+   "cues": [
+    2.651
+   ]
+  },
+  {
+   "id": "AQ",
+   "t": 25.382,
+   "d": 6,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "a4",
+   "t": 31.382,
+   "d": 10.409,
+   "cap": "רק שלושה שבועות. הסוללות התרוקנו, ולא היה מה שימלא אותן שוב. עוד חודשיים הוא הקיף את כדור הארץ בשתיקה.",
+   "say": "Only three weeks. The batteries were empty, and nothing could fill them again. For two more months it circled the Earth in silence.",
+   "voice": [
+    0.12,
+    8.159
+   ],
+   "cues": [
+    0.517,
+    7.449
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 41.791,
+   "d": 8.242,
+   "cap": "חמישה חודשים אחריו מגיע Vanguard 1, בגודל אשכולית. יש בו שני משדרים.",
+   "say": "Five months after Sputnik came Vanguard One. It is the size of a grapefruit, and it carries two transmitters.",
+   "voice": [
+    0.12,
+    6.959
+   ],
+   "cues": [
+    1.938,
+    4.161
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 50.033,
+   "d": 7.747,
+   "cap": "אחד עובד על סוללה, ונדם עוד באותה שנה. השני עובד על שישה תאים סולריים קטנים.",
+   "say": "One runs on a battery, and falls silent the same year. The other runs on six small solar cells.",
+   "voice": [
+    0.029,
+    6.364
+   ],
+   "cues": [
+    0.839,
+    4.717
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 57.78,
+   "d": 4.796,
+   "cap": "הוא המשיך לשדר יותר משש שנים.",
+   "say": "That one kept transmitting for more than six years.",
+   "voice": [
+    0.029,
+    2.813
+   ],
+   "cues": [
+    2.018
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 62.576,
+   "d": 5.648,
+   "cap": "סוללה נגמרת. השמש ממשיכה לתת.",
+   "say": "A battery runs out. The Sun keeps giving.",
+   "voice": [
+    0.029,
+    2.998
+   ],
+   "cues": [
+    0.739,
+    2.329
+   ]
+  },
+  {
+   "id": "c1",
+   "t": 68.224,
+   "d": 7.007,
+   "cap": "אבל השמש לא תמיד שם. זה הלוויין שלנו, זה שמתכננים בקורס הזה.",
+   "say": "But the Sun is not always there. This is our satellite, the one we design in this course.",
+   "voice": [
+    0.12,
+    5.723
+   ],
+   "cues": [
+    2.925
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 75.231,
+   "d": 6.07,
+   "cap": "הקפה אחת נמשכת 99 דקות. עד 35 מהן בחושך.",
+   "say": "One orbit takes ninety-nine minutes. Up to thirty-five of them are dark.",
+   "voice": [
+    0.028,
+    4.588
+   ],
+   "cues": [
+    1.051,
+    2.954
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 81.301,
+   "d": 7.072,
+   "cap": "המשימה נמשכת שבע שנים. כמה פעמים הלוויין ייכנס לחושך? נסו להעריך.",
+   "say": "The mission lasts seven years. How many times will the satellite fly into the dark? Try to estimate.",
+   "voice": [
+    0.03,
+    6.422
+   ],
+   "cues": [
+    4.618
+   ]
+  },
+  {
+   "id": "CQ",
+   "t": 88.373,
+   "d": 8,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "c4",
+   "t": 96.373,
+   "d": 7.897,
+   "cap": "כמעט 15 פעמים ביום. בשבע שנים אלה בערך 37,000 לילות.",
+   "say": "Almost fifteen times a day. In seven years, that makes about thirty-seven thousand nights.",
+   "voice": [
+    0.12,
+    5.702
+   ],
+   "cues": [
+    0.631,
+    4.154
+   ]
+  },
+  {
+   "id": "c5",
+   "t": 104.27,
+   "d": 6.446,
+   "cap": "אז לא מספיק שיש חשמל. הוא צריך להגיע כל הזמן.",
+   "say": "So it is not enough to have electricity. It has to keep coming.",
+   "voice": [
+    0.017,
+    3.796
+   ],
+   "cues": [
+    3.156
+   ]
+  },
+  {
+   "id": "d1",
+   "t": 110.716,
+   "d": 5.546,
+   "cap": "שש שאלות יובילו אותנו לשם. כמה חשמל הלוויין צריך?",
+   "say": "Six questions will take us there. How much power does the satellite need?",
+   "voice": [
+    0.12,
+    4.36
+   ],
+   "cues": [
+    2.272
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 116.262,
+   "d": 4.165,
+   "cap": "איך תא סולרי הופך אור לחשמל?",
+   "say": "How does a solar cell turn light into electricity?",
+   "voice": [
+    0.026,
+    2.98
+   ],
+   "cues": [
+    0.48
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 120.427,
+   "d": 5.096,
+   "cap": "באיזה גודל צריכים להיות הלוחות, כדי שיספיקו גם ביום האחרון?",
+   "say": "How big should the panels be, so that they are enough on the last day too?",
+   "voice": [
+    0.027,
+    3.905
+   ],
+   "cues": [
+    0.766
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 125.523,
+   "d": 3.428,
+   "cap": "איזו סוללה שורדת את כל הלילות האלה?",
+   "say": "Which battery survives all those nights?",
+   "voice": [
+    0.021,
+    2.237
+   ],
+   "cues": [
+    0.319
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 128.951,
+   "d": 3.225,
+   "cap": "מה עושים במקום שאין בו שמש בכלל?",
+   "say": "What do we do where there is no Sun at all?",
+   "voice": [
+    0.021,
+    2.039
+   ],
+   "cues": [
+    1.086
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 132.175,
+   "d": 6.208,
+   "cap": "ואיך מחברים הכול, כך שתקלה אחת לא תסיים את המשימה?",
+   "say": "And how do we connect everything, so that one failure does not end the mission?",
+   "voice": [
+    0.025,
+    4.158
+   ],
+   "cues": [
+    2.326
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 138.384,
+   "d": 9.986,
+   "cap": "בסוף הפרק תחשבו בעצמכם לוחות וסוללה ללוויין, ותבחרו מקור חשמל לכל משימה.",
+   "say": "By the end of the chapter, you will size the panels and the battery of a satellite yourselves, and choose a power source for any mission.",
+   "voice": [
+    0.12,
+    7.975
+   ],
+   "cues": [
+    1.825,
+    5.901
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 148.37,
+   "d": 11.771,
+   "cap": "שלושה דברים מפרק 1 יעזרו לכם: זמן המחזור, המסלול הגאוסטציונרי, וחוק הריבוע ההפוך. לא בטוחים באחד מהם? כדאי להציץ בו שוב.",
+   "say": "Three things from chapter one will help you: the period, the geostationary orbit, and the inverse square law. Not sure about one of them? Take a quick look back.",
+   "voice": [
+    0.008,
+    9.979
+   ],
+   "cues": [
+    2.593,
+    3.545,
+    5.704
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 160.142,
+   "d": 4.231,
+   "cap": "ועכשיו, בואו נדליק את האור.",
+   "say": "Now, let's turn on the light.",
+   "voice": [
+    0.019,
+    1.781
+   ],
+   "cues": [
+    1.426
+   ]
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

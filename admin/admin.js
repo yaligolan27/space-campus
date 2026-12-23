@@ -122,7 +122,7 @@
   function studyTime(min) { return min === null || min === undefined ? ['–', null] : min < 60 ? [n(Math.round(min)), 'דקות'] : [nf.format(Math.round(min / 6) / 10), 'שעות']; }
   var ICON = { ok: '✓', good: '✓', warn: '!', bad: '✕', info: 'i', na: '–' };
   var AUDIT = {
-    signup_pending: 'נכנס עם Google, עוד לא נרשם', invite_created: 'נוספה הזמנה', invite_updated: 'עודכנה הזמנה', role_raised_by_invite: 'הזמנה העלתה תפקיד', invite_deleted: 'נמחקה הזמנה', invite_accepted: 'מוזמן נכנס למערכת', profile_access_changed: 'שונתה הרשאה',
+    signup_pending: 'נפתח חשבון חדש', password_reset: 'אופסה סיסמה', invite_created: 'נוספה הזמנה', invite_updated: 'עודכנה הזמנה', role_raised_by_invite: 'הזמנה העלתה תפקיד', invite_deleted: 'נמחקה הזמנה', invite_accepted: 'מוזמן נכנס למערכת', profile_access_changed: 'שונתה הרשאה',
     registered: 'נרשם לקמפוס', enrollment_requested: 'ביקש להצטרף לקורס', enrollment_withdrawn: 'ביטל בקשת הצטרפות', enrollment_approved: 'בקשת הצטרפות אושרה', enrollment_rejected: 'בקשת הצטרפות נדחתה',
     enrollment_removed: 'חניך הוסר מהמחזור', enrollment_restored: 'חניך הוחזר למחזור', enrollment_edited: 'פרטי חניך עודכנו', commander_assigned: 'הוצמד מפקד אישי',
     staff_set: 'נוסף איש סגל', staff_removed: 'הוסר איש סגל', attendance_marked: 'סומנה נוכחות', note_added: 'נוספה הערה על חניך', note_edited: 'נערכה הערה על חניך', note_archived: 'הערה הועברה לארכיון', note_restored: 'הערה הוחזרה מהארכיון',
@@ -382,7 +382,7 @@
     }
     var idle = t.learners - t.synced_users;
     if (idle > 0) push('info', plural(idle, 'לומד רשום אחד עוד לא התחיל', 'לומדים רשומים עוד לא התחילו') + ' ללמוד', 'יש להם חשבון בקמפוס, אבל עוד לא נשמרה מהם התקדמות בקורס.');
-    if (t.unregistered >= 2) push('info', n(t.unregistered) + ' נכנסו עם Google ולא השלימו הרשמה', 'הם עצרו בטופס הפרטים שבאזור האישי.');
+    if (t.unregistered >= 2) push('info', n(t.unregistered) + ' נכנסו עם Google ולא השלימו הרשמה', 'הם עצרו בטופס הפרטים שבעמוד החשבון.');
     var order = { bad: 0, warn: 1, good: 2, info: 3 };
     return out.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return order[a.x.tone] - order[b.x.tone] || a.i - b.i; }).map(function (o) { return o.x; });
   }
@@ -811,7 +811,7 @@
   function showError(err) {
     var code = err && err.code, msg = (err && err.message) || String(err);
     if (code === '42501' || /admin only|staff only|not allowed|permission denied/i.test(msg))
-      return gate('אין הרשאה', 'החשבון ' + ((state.me && state.me.email) || '') + ' לא מוגדר כמנהל או כסגל של הקורס. ההרשאות נקבעות במערכת המפקדים.', [otherAccount(), h('a', { class: 'btn ghost', href: SITE + 'account/index.html' }, 'לאזור האישי')]);
+      return gate('אין הרשאה', 'החשבון ' + ((state.me && state.me.email) || '') + ' לא מוגדר כמנהל או כסגל של הקורס. ההרשאות נקבעות במערכת המפקדים.', [otherAccount(), h('a', { class: 'btn ghost', href: SITE + 'account/index.html' }, 'לחשבון שלי')]);
     if (code === 'PGRST106' || /schema must be one of/i.test(msg))
       return gate('נדרשת הגדרה', 'הסכמה campus עוד לא נחשפה ל-API של Supabase. צריך להוסיף אותה תחת Project Settings ← Data API ← Exposed schemas.', retryBtn(), msg);
     if (code === 'PGRST202' || /could not find the function/i.test(msg))

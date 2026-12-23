@@ -114,7 +114,7 @@ ROWS = [
          cues=dict(en=["polar", "retrograde", "last"], he=["קוטבי", "נסוג", "האחרון"]), hold=0.3),
     dict(id="d5", en="Third, eccentricity: in a very elliptical orbit like Molniya, the rate is almost five times larger.",
          he="השלישי הוא האקסצנטריות: במסלול אליפטי מאוד כמו מולניה, הקצב גדול כמעט פי חמישה.",
-         say="השלישי הוא הָאֶקְסְצֶנְטְרִיּוּת: במסלול אֶלִיפְּטִי מאוד כמו מוֹלְנִיָה, הקצב גדול כמעט פי חמישה.",
+         say="השלישי הוא הָאֶקְסְצֶנְטְרִיּוּת: במסלול אליפטי מאוד כמו מוֹלְנִיָה, הקצב גדול כמעט פי חמישה.",
          cues=dict(en=["eccentricity", "five"], he=["האקסצנטריות", "חמישה"]), hold=0.3),
     dict(id="d6", en="Put in the space station: a semi-major axis of six thousand seven hundred ninety-eight kilometers, an inclination of fifty-one point six degrees. Out comes four point nine five degrees a day, westward.",
          he="מציבים את תחנת החלל: חצי ציר ראשי 6,798 ק״מ ונטייה 51.6°. יוצא 4.95° ביום, מערבה.",
@@ -140,7 +140,7 @@ ROWS = [
          cues=dict(en=["Three"], he=["שלושה"]), hold=0.5),
     dict(id="e4", en="But the station's small omega was moving too. The ellipse itself also turns, inside its own plane.",
          he="אבל אומגה קטנה של תחנת החלל זזה גם היא. גם האליפסה עצמה מסתובבת, בתוך המישור שלה.",
-         say="אבל אוֹמֶגָה קטנה של תחנת החלל זזה גם היא. גם הָאֶלִיפְּסָה עצמה מסתובבת, בתוך המישור שלה.",
+         say="אבל אוֹמֶגָה קטנה של תחנת החלל זזה גם היא. גם האליפסה עצמה מסתובבת, בתוך המישור שלה.",
          cues=dict(en=["small", "ellipse"], he=["קטנה", "האליפסה"])),
     dict(id="e5", en="Next topic: apsidal rotation, and who else pulls on the satellite besides the Earth.",
          he="בנושא הבא: סיבוב קו האפסידים, ומי עוד מושך את הלוויין חוץ מכדור הארץ.",
@@ -172,7 +172,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (recorded later)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
@@ -208,7 +208,6 @@ MARKED = [
     ("d4", "קוֹטְבִּי", "technical term: kotbi (polar); the bare word can be read kutbi", "kotbi"),
     ("d4", "נָסוֹג", "technical term: nasog (retrograde)", "nasog"),
     ("d5", "הָאֶקְסְצֶנְטְרִיּוּת", "technical loanword (eccentricity)", "ha-ektsentriyut"),
-    ("d5", "אֶלִיפְּטִי", "loanword (elliptical)", "elipti"),
     ("d5", "מוֹלְנִיָה", "Russian name (Molniya)", "molniya"),
     ("d6", "שֵׁשֶׁת", "construct state of six: sheshet (the six of)", "sheshet"),
     ("d6", "מַעֲרָבָה", "westward; the bare word can be read me'arva / me'urbe", "ma'arava"),
@@ -220,7 +219,6 @@ MARKED = [
     ("e3", "הַגּוֹבַהּ", "homograph: gova (altitude) vs gove (collects, collector)", "ha-gova"),
     ("e3", "קוֹטְבִּי", "technical term: kotbi (polar); the bare word can be read kutbi", "kotbi"),
     ("e4", "אוֹמֶגָה", "Greek letter name", "omega"),
-    ("e4", "הָאֶלִיפְּסָה", "loanword (ellipse)", "ha-elipsa"),
     ("e5", "הָאַפְּסִידִים", "technical loanword (apsides)", "ha-apsidim"),
 ]
 

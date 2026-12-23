@@ -50,7 +50,7 @@ ROWS = [
          cues=dict(en=["oblateness", "axis", "five"], he=["הפחיסות", "ציר", "כחמש"])),
     dict(id="b2", en="And it turns the ellipse inside its plane too, except at the critical inclination, sixty-three point four degrees.",
          he="והיא מסובבת גם את האליפסה בתוך המישור, חוץ מבנטייה הקריטית, 63.4°.",
-         say="והיא מְסוֹבֶבֶת גם את הָאֶלִיפְּסָה בתוך המישור, חוץ מבנטייה הקריטית, שישים ושלוש נקודה ארבע מעלות.",
+         say="והיא מְסוֹבֶבֶת גם את האליפסה בתוך המישור, חוץ מבנטייה הקריטית, שישים ושלוש נקודה ארבע מעלות.",
          cues=dict(en=["ellipse", "critical"], he=["האליפסה", "הקריטית"])),
     dict(id="b3", en="The Sun and the Moon tilt. In high orbits they slowly tilt the plane: about zero point eight five degrees a year for a geostationary satellite.",
          he="השמש והירח מטים. במסלולים הגבוהים הם מטים את המישור לאט: כ-0.85° בשנה אצל לוויין גאוסטציונרי.",
@@ -153,7 +153,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (recorded later)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
@@ -167,7 +167,6 @@ MARKED = [
     ("b1", "מְסוֹבֶבֶת", "homograph: mesovev (turns something, active) vs mesuvav (turned)", "mesovevet"),
     ("b1", "מְסוֹבֶבֶת", "homograph: mesovev (turns something, active) vs mesuvav (turned)", "mesovevet"),
     ("b2", "מְסוֹבֶבֶת", "homograph: mesovev (turns something, active) vs mesuvav (turned)", "mesovevet"),
-    ("b2", "הָאֶלִיפְּסָה", "loanword (ellipse)", "ha-elipsa"),
     ("b3", "מַטִּים", "homograph: matim (tilt, verb) vs metim (the dead)", "matim"),
     ("b3", "מַטִּים", "homograph: matim (tilt, verb) vs metim (the dead)", "matim"),
     ("b3", "גֵּאוֹסְטַצְיוֹנָרִי", "technical loanword (geostationary)", "ge'o-statsyonari"),

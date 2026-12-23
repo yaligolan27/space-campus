@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 272.456,
+ "duration": 220.488,
  "rows": [
   {
    "id": "S0",
@@ -14,422 +14,422 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 7.06,
+   "d": 5.07,
    "cap": "סיכום קצר של הנושא השלישי: כמה קרובות יכולות להיות שתי מטרות, ועדיין להיראות שתיים?",
    "say": "Topic three in short: how close can two targets be, and still look like two?",
    "voice": [
-    0.15,
-    6.51
+    0.12,
+    4.458
    ],
    "cues": [
-    2.22,
-    3.048
+    1.845,
+    2.283
    ]
   },
   {
    "id": "a1",
-   "t": 8.06,
-   "d": 10.9,
+   "t": 6.07,
+   "d": 7.51,
    "cap": "רזולוציה היא המרחק הקטן ביותר שבו שתי נקודות עדיין נראות שתיים. לאורך הטווח ולרוחבו, כל אחת נתקלת בקיר משלה.",
    "say": "Resolution is the smallest gap at which two points still look like two. Along the range and across it, each runs into its own wall.",
    "voice": [
-    0.15,
-    10.35
+    0.05,
+    7.2
    ],
    "cues": [
-    1.392,
-    3.048,
-    10.086
+    0.95,
+    2.15,
+    6.938
    ]
   },
   {
    "id": "a2",
-   "t": 18.96,
-   "d": 18.766,
+   "t": 13.58,
+   "d": 13.913,
    "cap": "שתי מטרות זו מאחורי זו. כל הד נמשך כמו הפולס, ואם ההדים חופפים הם מתמזגים לגוש אחד. הם נפרדים רק כשהמטרות רחוקות חצי מאורך הפולס: ההד השני עובר את המרחק הנוסף פעמיים.",
    "say": "Two targets, one behind the other. Each echo lasts as long as the pulse, and if the echoes overlap they merge into one lump. They separate only when the targets are half a pulse length apart: the second echo covers the extra distance twice.",
    "voice": [
-    0.15,
-    18.216
+    0.052,
+    13.602
    ],
    "cues": [
-    1.392,
-    8.43,
-    12.984,
-    17.952
+    1.165,
+    5.94,
+    9.302,
+    13.077
    ]
   },
   {
    "id": "a3",
-   "t": 37.726,
-   "d": 15.04,
+   "t": 27.494,
+   "d": 12.498,
    "cap": "לכן רזולוציית הטווח היא שוב cτ/2, כמו הטווח העיוור. פולס של מיקרו-שנייה מפריד מטרות במרחק 150 מטר: מספיק למטוסים, לא לבניינים.",
    "say": "So range resolution is again the speed of light times the pulse duration, over two, like the blind range. A microsecond pulse separates targets a hundred fifty meters apart: enough for planes, not for buildings.",
    "voice": [
-    0.15,
-    14.49
+    0.051,
+    12.188
    ],
    "cues": [
-    1.806,
-    7.188,
-    8.43,
-    12.984
+    1.351,
+    5.189,
+    6.451,
+    10.626
    ]
   },
   {
    "id": "a4",
-   "t": 52.766,
-   "d": 11.714,
+   "t": 39.992,
+   "d": 8.803,
    "cap": "למטר צריך פולס של 6.7 ננו-שניות, עם אנרגיה קטנה פי 150. ממסלול, ההד שלו ייבלע ברעש.",
    "say": "One meter would need a pulse of six point seven nanoseconds, with a hundred fifty times less energy. From orbit, its echo would drown in noise.",
    "voice": [
-    0.15,
-    11.164
+    0.053,
+    7.953
    ],
    "cues": [
-    0.564,
-    7.188,
-    10.5
+    0.353,
+    4.94,
+    7.516
    ]
   },
   {
    "id": "T1",
-   "t": 64.48,
+   "t": 48.795,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 65.08,
-   "d": 12.556,
+   "t": 49.395,
+   "d": 8.842,
    "cap": "הפתרון: פולס ארוך ומלא אנרגיה, עם חתימה. ב-chirp, על שם ציוץ של ציפור, התדירות עולה בקצב קבוע מתחילתו ועד סופו.",
    "say": "The way out is a long pulse, full of energy, with a signature. In a chirp, named after a bird's call, the frequency rises steadily from start to end.",
    "voice": [
-    0.15,
-    12.006
+    0.12,
+    8.532
    ],
    "cues": [
-    2.22,
-    8.016,
-    9.258
+    0.845,
+    5.37,
+    6.27
    ]
   },
   {
    "id": "b2",
-   "t": 77.636,
-   "d": 14.212,
+   "t": 58.237,
+   "d": 10.024,
    "cap": "במקלט עושים להד קורלציה עם עותק של הפולס, כמו בפרק 9. רק בהזזה המדויקת התדירויות מתאימות, והפולס הארוך נדחס לפסגה צרה.",
    "say": "The receiver correlates the echo with a copy of the pulse, as in chapter nine. Only at the exact shift do the frequencies match, and the long pulse compresses into one narrow peak.",
    "voice": [
-    0.15,
-    13.662
+    0.053,
+    9.716
    ],
    "cues": [
-    3.048,
-    7.602,
-    12.984
+    1.866,
+    4.84,
+    9.078
    ]
   },
   {
    "id": "b3",
-   "t": 91.848,
-   "d": 13.798,
+   "t": 68.262,
+   "d": 10.954,
    "cap": "רוחב הפסגה תלוי רק ברוחב הסרט B, טווח התדרים שנסרק: רזולוציית הטווח היא c חלקי 2B. משך הפולס יצא מהנוסחה, והוא חופשי לשאת אנרגיה.",
    "say": "The peak's width depends only on the bandwidth B, the span of frequencies swept: range resolution is c over twice B. The pulse duration has left the formula, free to carry energy.",
    "voice": [
-    0.15,
-    13.248
+    0.053,
+    10.641
    ],
    "cues": [
-    3.048,
-    4.29,
-    8.016,
-    11.742
+    1.778,
+    2.878,
+    6.178,
+    9.528
    ]
   },
   {
    "id": "b4",
-   "t": 105.646,
-   "d": 12.142,
+   "t": 79.216,
+   "d": 9.446,
    "cap": "ב-Sentinel-1 הפולסים נמשכים עד 100 מיקרו-שניות, 30 ק״מ של גל באוויר, ברוחב סרט של עד 100 מגה-הרץ: 1.5 מטר.",
    "say": "Sentinel-1's pulses last up to a hundred microseconds, thirty kilometers of wave in the air, with up to a hundred megahertz of bandwidth: one and a half meters.",
    "voice": [
-    0.15,
-    11.592
+    0.049,
+    9.137
    ],
    "cues": [
-    2.634,
-    3.462,
-    9.672
+    1.949,
+    3.436,
+    7.761
    ]
   },
   {
    "id": "b5",
-   "t": 117.788,
-   "d": 8.088,
+   "t": 88.662,
+   "d": 6.691,
    "cap": "ו-chirp ארוך יותר לא חד יותר: הוא מוסיף אנרגיה מול הרעש. החדות באה רק מרוחב הסרט.",
    "say": "And a longer chirp isn't sharper: it adds energy against the noise. Sharpness comes only from bandwidth.",
    "voice": [
-    0.15,
-    7.538
+    0.053,
+    5.741
    ],
    "cues": [
-    0.978,
-    3.462,
-    6.774
+    0.303,
+    2.403,
+    5.228
    ]
   },
   {
    "id": "T2",
-   "t": 125.876,
+   "t": 95.353,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 126.476,
-   "d": 11.728,
+   "t": 95.953,
+   "d": 9.542,
    "cap": "ועכשיו שתי מטרות באותו מרחק, זו לצד זו. ההדים מגיעים יחד, ורק הכיוון מפריד ביניהן. והאלומה רחבה כ-λ/D.",
    "say": "Now two targets at the same range, side by side. Their echoes arrive together; only direction separates them, and the beam is about lambda over D wide.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    9.233
    ],
    "cues": [
-    2.22,
-    6.36,
-    9.672
+    1.245,
+    5.557,
+    7.958
    ]
   },
   {
    "id": "c2",
-   "t": 138.204,
-   "d": 7.588,
+   "t": 105.495,
+   "d": 6.418,
    "cap": "רוחב הכתם של האלומה הוא רזולוציית האזימוט: המרחק, כפול אורך הגל, חלקי אורך האנטנה.",
    "say": "So the beam's footprint is the azimuth resolution: the range, times the wavelength, over the antenna length.",
    "voice": [
-    0.15,
-    7.038
+    0.053,
+    6.103
    ],
    "cues": [
-    2.634,
-    3.876,
-    5.118,
-    6.774
+    1.466,
+    2.953,
+    4.028,
+    5.765
    ]
   },
   {
    "id": "c3",
-   "t": 145.792,
-   "d": 11.314,
+   "t": 111.913,
+   "d": 11.697,
    "cap": "ב-Sentinel-1: אנטנה של 12.3 מטר, גל של 5.5 ס״מ, 850 ק״מ. הכתם: 3.8 ק״מ, כפר שלם.",
    "say": "Sentinel-1: a twelve point three meter antenna, a five point five centimeter wave, eight hundred fifty kilometers. The footprint: three point eight kilometers, a whole village.",
    "voice": [
-    0.15,
-    10.764
+    0.048,
+    11.385
    ],
    "cues": [
-    0.978,
-    3.462,
-    5.532,
-    8.016,
-    10.5
+    1.647,
+    3.835,
+    6.11,
+    8.973,
+    10.947
    ]
   },
   {
    "id": "c4",
-   "t": 157.106,
-   "d": 6.746,
+   "t": 123.61,
+   "d": 6.077,
    "cap": "ובניגוד לרזולוציית הטווח, זו תלויה במרחק: פי 2 רחוק יותר, פי 2 גרוע יותר.",
    "say": "Unlike range resolution, this one depends on distance: twice as far, twice as coarse.",
    "voice": [
-    0.15,
-    6.196
+    0.05,
+    5.363
    ],
    "cues": [
-    0.15,
-    3.048,
-    3.462
+    0.05,
+    2.5,
+    3.363
    ]
   },
   {
    "id": "c5",
-   "t": 163.852,
-   "d": 12.128,
+   "t": 129.688,
+   "d": 9.63,
    "cap": "ועל השמות: לגודל האנטנה, D, קוראים מפתח. בספר הקורס כך נקראת הזווית λ/D. כאן הזווית היא רוחב האלומה.",
    "say": "On names: the antenna's size, D, is its aperture. The course book gives that name to the angle lambda over D; here, that angle is the beamwidth.",
    "voice": [
-    0.15,
-    11.578
+    0.047,
+    8.922
    ],
    "cues": [
-    3.462,
-    4.704,
-    10.914
+    2.76,
+    4.147,
+    8.335
    ]
   },
   {
    "id": "c6",
-   "t": 175.98,
-   "d": 11.314,
+   "t": 139.318,
+   "d": 8.455,
    "cap": "איך משפרים? גל קצר יותר, אבל קצר מדי כבר לא עובר בעננים. או אנטנה גדולה יותר, אבל היא צריכה להיכנס לטיל.",
    "say": "To improve it: shorter waves, but too short and they stop passing through clouds. Or a bigger antenna, but it has to fit in a rocket.",
    "voice": [
-    0.15,
-    10.764
+    0.055,
+    8.005
    ],
    "cues": [
-    1.392,
-    5.532,
-    6.774,
-    10.5
+    1.23,
+    4.255,
+    5.53,
+    7.58
    ]
   },
   {
    "id": "T3",
-   "t": 187.294,
+   "t": 147.773,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 187.894,
-   "d": 14.212,
+   "t": 148.373,
+   "d": 10.146,
    "cap": "מערך מופע הוא שורה של רכיבים קטנים שמשדרים אותו גל. מזיזים את הפאזה של כל רכיב קצת יותר מהשכן, והחזית נוטה: האלומה פונה, ושום דבר לא זז.",
    "say": "A phased array is a row of small elements sending the same wave. Shift each one's phase a little more than its neighbor's, and the wavefront tilts: the beam turns, and nothing moves.",
    "voice": [
-    0.15,
-    13.662
+    0.12,
+    9.832
    ],
    "cues": [
-    0.564,
-    6.774,
-    10.914,
-    12.984
+    0.295,
+    4.645,
+    7.22,
+    9.133
    ]
   },
   {
    "id": "d2",
-   "t": 202.106,
-   "d": 9.644,
+   "t": 158.519,
+   "d": 8.44,
    "cap": "גם האנטנה של Sentinel-1 היא מערך כזה, ומכוונת את האלומה בגובה, בטווח של כ-25 מעלות. אבל כיוון לא מצר את האלומה.",
    "say": "Sentinel-1's antenna is such an array, steering its beam over about twenty-five degrees in elevation. But steering doesn't narrow the beam.",
    "voice": [
-    0.15,
-    9.094
+    0.049,
+    7.724
    ],
    "cues": [
-    2.22,
-    4.704,
-    7.602
+    1.812,
+    3.899,
+    6.999
    ]
   },
   {
    "id": "d3",
-   "t": 211.75,
-   "d": 10.9,
+   "t": 166.959,
+   "d": 10.154,
    "cap": "ועכשיו הקיר. מ-500 ק״מ, בגל של 3 ס״מ, פרטים של מטר דורשים אנטנה באורך המרחק כפול אורך הגל חלקי מטר: 15 קילומטרים.",
    "say": "Now the wall. From five hundred kilometers, at three centimeters, one-meter detail needs an antenna the range times the wavelength over one meter: fifteen kilometers.",
    "voice": [
-    0.15,
-    10.35
+    0.046,
+    9.846
    ],
    "cues": [
-    0.978,
-    1.806,
-    3.462,
-    9.672
+    0.396,
+    1.309,
+    2.859,
+    8.671
    ]
   },
   {
    "id": "d4",
-   "t": 222.65,
-   "d": 10.986,
+   "t": 177.113,
+   "d": 9.855,
    "cap": "האנטנות הגדולות ביותר ב-SAR היום, של NISAR ושל Biomass, הן רפלקטורים של 12 מטר. אבל הלוויין טס 7.5 ק״מ בשנייה.",
    "say": "The largest SAR antennas today, on NISAR and Biomass, are twelve-meter reflectors. But the satellite flies at seven and a half kilometers a second.",
    "voice": [
-    0.15,
-    10.436
+    0.055,
+    8.905
    ],
    "cues": [
-    0.564,
-    4.29,
-    7.188
+    0.255,
+    3.868,
+    6.742
    ]
   },
   {
    "id": "T4",
-   "t": 233.636,
+   "t": 186.968,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 234.236,
-   "d": 9.244,
+   "t": 187.568,
+   "d": 6.958,
    "cap": "שלושה דברים לקחת מהנושא. אחד: פולס פשוט מפריד חצי מאורכו באוויר. קצר הוא חד, אבל חלש.",
    "say": "Three things to take away. One: a simple pulse resolves half its length in the air. Short is sharp, but weak.",
    "voice": [
-    0.15,
-    8.694
+    0.12,
+    6.645
    ],
    "cues": [
-    2.22,
-    6.774
+    1.683,
+    5.145
    ]
   },
   {
    "id": "e2",
-   "t": 243.48,
-   "d": 7.588,
+   "t": 194.526,
+   "d": 5.687,
    "cap": "שניים: chirp דחוס מפריד c חלקי פעמיים רוחב הסרט, והאורך שלו חופשי לאנרגיה.",
    "say": "Two: a compressed chirp resolves c over twice the bandwidth, and its length is free for energy.",
    "voice": [
-    0.15,
-    7.038
+    0.049,
+    5.325
    ],
    "cues": [
-    0.15,
-    3.876
+    0.049,
+    2.925
    ]
   },
   {
    "id": "e3",
-   "t": 251.068,
-   "d": 9.744,
+   "t": 200.213,
+   "d": 8.741,
    "cap": "שלושה: באזימוט, אנטנה אמיתית מפרידה R·λ/D. ממסלול, לפרטים של מטר צריך קילומטרים של אנטנה.",
    "say": "Three: in azimuth, a real antenna resolves the range times lambda over D. From orbit, one meter needs kilometers of antenna.",
    "voice": [
-    0.15,
-    9.194
+    0.0,
+    7.925
    ],
    "cues": [
-    0.15,
-    5.946
+    0.0,
+    5.313
    ]
   },
   {
    "id": "e4",
-   "t": 260.812,
-   "d": 10.844,
+   "t": 208.954,
+   "d": 10.734,
    "cap": "בנושא הבא: איך אנטנה של 12 מטר מדמה אנטנה של קילומטרים, בעזרת התנועה של הלוויין ואפקט דופלר: מכ״ם מפתח סינתטי.",
    "say": "Next topic: how a twelve-meter antenna mimics one kilometers long, using the satellite's motion and the Doppler effect. Synthetic aperture radar.",
    "voice": [
-    0.15,
-    10.294
+    0.047,
+    8.684
    ],
    "cues": [
-    1.806,
-    6.774,
-    7.602
+    1.309,
+    5.896,
+    7.134
    ]
   },
   {
    "id": "END",
-   "t": 271.656,
+   "t": 219.688,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

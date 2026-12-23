@@ -3,22 +3,23 @@
    for every kind of account, on a computer and on a phone. A guard against "the site jumps between screens" (the user,
    2026-12-15): one app, one navigation, no dead ends, no screen that leaves the app for a page of the previous version.
 
-     node tools/e2e_crawl.mjs [--shots DIR] [--quick] [--roles learner,admin] [--look '{"b":"stars"}']        (run tools/build_web.sh first; reads dist/)
+     node tools/e2e_crawl.mjs [--shots DIR] [--quick] [--roles learner,admin] [--look '{"b":"stars"}'] [--list]        (run tools/build_web.sh first; reads dist/)
 
    The script serves dist/ itself (no door, no database). Nobody signs in: each account kind is the small note
    campus/auth.js keeps (localStorage "campus-acct"), and the sign-in library is kept from loading. From each start it
-   follows every link it can see, within the app by changing the address (#/...), as a press on the link does.
+   follows every link it can see, the rows of the menu under the user's letter, every course and chapter that is picked by
+   a round window, and the first step of a topic; within the app by changing the address (#/...), as a press does.
    On every screen:
      - no script error, and the screen is drawn (not stuck on "loading", not empty)
-     - a screen of the app has the navigation (side bar on a computer, tab bar on a phone) with exactly one row marked;
-       a focused screen (a lesson, an exam, a practice session) has instead a way out (the close button)
+     - a screen of the app has the navigation (the places in the bar on a computer, the tabs at the foot of a phone) with
+       exactly one row marked, a place or a row of the menu; the very first visit, which asks one question, has only the
+       menu; a focused screen (a lesson, an exam, a practice session) has instead a way out (the button that leads back)
      - it does not redraw by itself once drawn (nothing "jumps" under the hand)
      - nothing scrolls sideways
-     - with --look (what a learner picked in the settings, campus:look) and a sky in it: every word that stands on the sky
-       itself, with no surface behind it, has the soft edge that keeps it readable (app.css, "the sky")
      - every link stays in the site's one version: the app, the account page, the landing page, the chapter media
        screen of the admins; never a page of the previous version (/apollo/…, /apollo-system/…, /admin/, /old/, /hub/)
-   And across screens: the navigation is the same list on every screen of the campus, and on every screen of the system. */
+   And across screens: the navigation is the same list on every screen of the campus, and on every screen of the system.
+   --look walks the site in what a learner picked in the settings (campus:look), --list prints every address. */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat, mkdir } from 'node:fs/promises';
@@ -33,6 +34,7 @@ const SHOTS = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : nul
 const QUICK = args.includes('--quick');
 const ONLY = args.includes('--roles') ? args[args.indexOf('--roles') + 1].split(',') : null;   /* some of the accounts, to run parts side by side */
 const LOOK = args.includes('--look') ? args[args.indexOf('--look') + 1] : null;
+const LIST = args.includes('--list');
 const ROOT = resolve(here, 'dist'), TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
@@ -61,9 +63,9 @@ const ROLES = {
   admin: { n: 'יהלי', r: true, a: true, s: true, c: true, t: true, l: true },
 };
 const WIDTHS = QUICK ? [1280, 390] : [1440, 900, 390];
-/* a sample of the many alike screens: the stages of chapter 1 (its opening, first topic and summary), and the first exam,
-   media and Riki talk of a chapter, stand for the others */
-const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/ap\d\d\/L([2-9]|\d\d)|\/s\d+$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
+/* a sample of the many alike screens: the screens of chapter 1 of Apollo and of every chapter of the other courses (its opening,
+   its first topic with the first step of it, its summary), and the first exam, media and Riki talk of a chapter, stand for the others */
+const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/[a-z]+\d\d\/L([2-9]|\d\d)|\/s([2-9]|\d\d)$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
 /* where a link may lead outside the app */
 const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|admin\/media\.html|)$/;
 const OLD = /^\/(apollo|apollo-system|admin|old|hub)(\/|$)/;
@@ -73,8 +75,7 @@ function check(name, ok, detail) { if (ok) pass++; else { fails.push(name + (det
 
 const browser = await chromium.launch();
 const navLists = {};                     // role@width@space -> the navigation's list of addresses, as first seen
-for (const [role, note] of Object.entries(ROLES)) for (const width of WIDTHS) {
-  if (ONLY && !ONLY.includes(role)) continue;
+async function walk(role, note, width) {
   const phone = width <= 760, who = role + '@' + width;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
   await ctx.addInitScript(([n, key, look]) => {
@@ -108,42 +109,43 @@ for (const [role, note] of Object.entries(ROLES)) for (const width of WIDTHS) {
       const mo = new MutationObserver((l) => { for (const r of l) if (r.target === a) k++; });
       mo.observe(a, { childList: true }); setTimeout(() => { mo.disconnect(); ok(k); }, 900);
     }));
-    const s = await page.evaluate(() => {
+    const s = await page.evaluate((phone) => {
       const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-      const side = document.getElementById('sideNav'), tab = document.querySelector('.tabbar');
-      const navEl = vis(side) ? side : vis(tab) ? tab : null;
+      const all = (q) => [...document.querySelectorAll(q)], bar = document.getElementById('bar'), sys = /^#\/sys(\/|$)/.test(location.hash);
+      const step = /^#\/(?:sys\/)?lesson\/\w+\/L\d+$/.test(location.hash) ? [location.hash + '/s1'] : [], exam = /\/sum$/.test(location.hash) ? [location.hash.replace('/lesson/', '/exam/').replace('/sum', '')] : [];
       return {
         hash: location.hash, path: location.pathname, same: window.__samePage === 1, player: document.body.classList.contains('in-player'),
-        close: vis(document.querySelector('.ptop a.iconbtn, .ptop a[href^="#"]')),
-        nav: !!navEl, marked: navEl ? navEl.querySelectorAll('[aria-current="page"]').length : -1,
-        list: side ? [...side.querySelectorAll('a.nav-i')].map((a) => a.getAttribute('href')).join(' ') : '',
-        sys: /^#\/sys(\/|$)/.test(location.hash),
-        wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        links: [...document.querySelectorAll('a[href]')].filter(vis).map((a) => a.href),
+        close: vis(document.querySelector('.ptop a.back[href], .les-top a.les-back[href]')),
+        first: !!bar && !all('#bar .nav-i').length, menu: vis(document.querySelector('#bar [data-who]')) && all('#whoMenu a.menu-i').length > 0,
+        nav: phone ? vis(document.querySelector('.tabbar')) : all('#bar .nav-i').some(vis),
+        marked: all('#bar [aria-current="page"]').length, tabs: all('.tabbar [aria-current="page"]').length,
+        list: all('#bar .nav-i, #whoMenu a.menu-i').map((a) => a.getAttribute('href')).join(' '), sys,
+        wide: document.documentElement.scrollWidth - (phone ? screen.width : document.documentElement.clientWidth),
+        links: all('a[href]').filter((a) => vis(a) || a.matches('#whoMenu a, .tps a')).map((a) => a.href)
+          /* the topics of a chapter are folded on a phone; and what is picked by a round window has no address of its own on the
+             screen: a course of the home, a chapter of the wheel */
+          .concat(all('button[data-course]').map((b) => b.dataset.course === 'sys' ? '#/sys' : '#/course/' + b.dataset.course),
+            all('.chs button[data-ch]').map((b) => (sys ? '#/sys' : '#') + '/lesson/' + b.dataset.ch + '/open'), step, exam).map((x) => new URL(x, location.href).href),
       };
-    });
+    }, phone);
     const at = who + ' ' + h;
+    if (LIST) console.log('    ' + at + (drawn ? '' : '   NOT DRAWN'));
     check(at + ': drawn', drawn);
     check(at + ': no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
     check(at + ': stays in the app, in the same page', s.path === '/maslul/' && s.same, s.path + (s.same ? '' : ' (the page was loaded again)'));
     if (s.player) check(at + ': a focused screen has a way out', s.close);
     else {
-      check(at + ': has the navigation', s.nav);
-      /* the side bar marks the screen's row; a phone's tab bar has five tabs, so a screen without a tab of its own marks none */
-      check(at + ': exactly one row of the navigation is marked', phone ? s.marked <= 1 : s.marked === 1, 'marked ' + s.marked);
+      check(at + ': has the menu under the letter of the user', s.menu);
+      if (s.first) check(at + ': only the home, on the very first visit, has no places yet', (s.hash === '#/' || s.hash === '') && !s.nav);
+      else {
+        check(at + ': has the navigation', s.nav);
+        /* a place, or else a row of the menu. The tabs of a phone are the places alone, so a screen of the menu marks none */
+        check(at + ': exactly one row of the navigation is marked', s.marked === 1 && s.tabs <= 1, 'marked ' + s.marked + ', tabs ' + s.tabs);
+      }
     }
     check(at + ': does not redraw by itself', redraws === 0, redraws + ' redraws');
     check(at + ': nothing scrolls sideways', s.wide <= 1, s.wide + 'px');
-    if (LOOK && s.nav) {
-      const lost = await page.evaluate(() => { const out = new Set(), t = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n;
-        if (!document.documentElement.hasAttribute('data-sky')) return [];
-        while ((n = t.nextNode())) { const e = n.parentElement, c = getComputedStyle(e); if (!n.data.trim() || c.visibility === 'hidden' || !e.getClientRects().length || c.textShadow !== 'none') continue;
-          let x = e; for (; x && x !== document.body; x = x.parentElement) { const k = getComputedStyle(x), m = k.backgroundColor.match(/[\d.]+/g) || []; if (x.tagName === 'svg' || k.backgroundImage !== 'none' || m.length < 4 || +m[3] > .5) break; }
-          if (x === document.body) out.add(e.tagName.toLowerCase() + '.' + e.className + ' "' + n.data.trim().slice(0, 30) + '"'); }
-        return [...out]; });
-      check(at + ': every word on the sky itself has its edge', !lost.length, lost.slice(0, 4).join(' | '));
-    }
-    if (!s.player && s.list && !phone) {
+    if (!s.player && !s.first) {
       const k = who + (s.sys ? ' system' : ' campus');
       if (!navLists[k]) navLists[k] = s.list;
       check(at + ': the same navigation as every other screen of the ' + (s.sys ? 'system' : 'campus'), navLists[k] === s.list);
@@ -165,6 +167,8 @@ for (const [role, note] of Object.entries(ROLES)) for (const width of WIDTHS) {
   console.log(`  ${who}: ${n} screens`);
   await ctx.close();
 }
+/* one kind of account after the other, and its widths side by side */
+for (const [role, note] of Object.entries(ROLES)) if (!ONLY || ONLY.includes(role)) await Promise.all(WIDTHS.map((w) => walk(role, note, w)));
 await browser.close(); server.close();
 
 /* one line per kind of fault, with where it happened */

@@ -84,7 +84,7 @@
       if (m.profile && m.profile.status === 'blocked') return gate('הגישה נחסמה', 'הגישה של החשבון ' + m.email + ' נחסמה.', [otherAccount()]);
       if (!m.is_admin) {
         return gate('אין הרשאה', 'העלאת תוצרים פתוחה למנהלים בלבד. החשבון ' + (m.email || '') + ' אינו מוגדר כמנהל.',
-          [otherAccount(), h('a', { class: 'btn ghost', href: SITE + 'account/index.html' }, 'לאזור האישי')]);
+          [otherAccount(), h('a', { class: 'btn ghost', href: SITE + 'account/index.html' }, 'לחשבון שלי')]);
       }
       return enter();
     }).catch(function (e) {

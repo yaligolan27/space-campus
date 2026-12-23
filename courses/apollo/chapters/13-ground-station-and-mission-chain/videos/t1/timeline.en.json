@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 284.0,
+ "duration": 237.699,
  "rows": [
   {
    "id": "S0",
@@ -14,509 +14,509 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 9.544,
+   "d": 5.88,
    "cap": "סיכום הנושא הראשון: למה לוויין צריך תחנה על הקרקע, ומה היא עושה בשבילו?",
    "say": "Topic one in brief: why does a satellite need a station on the ground, and what does it do for it?",
    "voice": [
-    0.15,
-    8.994
+    0.12,
+    5.27
    ],
    "cues": []
   },
   {
    "id": "a1",
-   "t": 10.544,
-   "d": 10.072,
+   "t": 6.88,
+   "d": 8.632,
    "cap": "לוויין שאיש לא מדבר איתו הוא גוש מתכת יקר. בתחנת קרקע יש אנטנות, ציוד שידור וקליטה, ומערכות תכנון ועיבוד.",
    "say": "A satellite nobody talks to is an expensive lump of metal. A ground station has antennas, radio gear, and planning and processing systems.",
    "voice": [
-    0.15,
-    9.522
+    0.052,
+    8.315
    ],
    "cues": [
-    3.462,
-    6.36,
-    8.016
+    2.465,
+    4.602,
+    6.49
    ]
   },
   {
    "id": "a2",
-   "t": 20.616,
-   "d": 5.932,
+   "t": 15.512,
+   "d": 4.343,
    "cap": "ויש לה שני תפקידים: שהלוויין יחיה, ושיעשה את העבודה שלשמה שוגר.",
    "say": "It has two jobs: keep the satellite alive, and get its work done.",
    "voice": [
-    0.15,
-    5.382
+    0.046,
+    4.033
    ],
    "cues": [
-    3.048,
-    4.704
+    2.308,
+    3.445
    ]
   },
   {
    "id": "a3",
-   "t": 26.548,
-   "d": 10.486,
+   "t": 19.855,
+   "d": 7.912,
    "cap": "אבל הקשר לא רציף. לוויין נמוך נראה מהתחנה רק בזמן חליפה, ובשאר ההקפה יש דממה.",
    "say": "But contact is not continuous. A low satellite is seen from the station only during a pass. The rest of the orbit is silence.",
    "voice": [
-    0.15,
-    9.936
+    0.052,
+    7.603
    ],
    "cues": [
-    1.806,
-    6.774,
-    9.672
+    1.128,
+    4.99,
+    6.94
    ]
   },
   {
    "id": "a4",
-   "t": 37.034,
-   "d": 10.486,
+   "t": 27.767,
+   "d": 9.896,
    "cap": "בגובה של סנטינל 2, 786 ק״מ, הקפה נמשכת כ-100 דקות, והחליפה הארוכה ביותר כ-12.5 דקות: שמינית.",
    "say": "At Sentinel-2's altitude, seven hundred eighty-six kilometers, an orbit takes about a hundred minutes; the longest pass, about twelve and a half: one eighth.",
    "voice": [
-    0.15,
-    9.936
+    0.053,
+    9.591
    ],
    "cues": [
-    3.462,
-    6.36,
-    9.672
+    4.253,
+    6.178,
+    9.253
    ]
   },
   {
    "id": "a5",
-   "t": 47.52,
-   "d": 10.486,
+   "t": 37.663,
+   "d": 8.397,
    "cap": "ורוב החליפות קצרות יותר. תחנה בקו רוחב בינוני רואה את הלוויין כ-43 דקות ביום, מתוך 1,440.",
    "say": "Most passes are shorter. A station at a middle latitude sees the satellite about forty-three minutes a day, out of fourteen hundred and forty.",
    "voice": [
-    0.15,
-    9.936
+    0.057,
+    8.082
    ],
    "cues": [
-    1.392,
-    5.946,
-    8.43
+    0.969,
+    4.82,
+    6.67
    ]
   },
   {
    "id": "a6",
-   "t": 58.006,
-   "d": 8.83,
+   "t": 46.06,
+   "d": 6.556,
    "cap": "אז רוב הזמן הלוויין לבד. הוא מבצע פקודות מתוזמנות שעלו בחליפה: לצלם בשעה כזאת, להפעיל משדר בשעה אחרת.",
    "say": "So mostly it is alone, running time-tagged commands from the last pass: image at this time, transmit at that one.",
    "voice": [
-    0.15,
-    8.28
+    0.048,
+    6.222
    ],
    "cues": [
-    1.806,
-    2.634,
-    5.118
+    0.898,
+    1.948,
+    4.222
    ]
   },
   {
    "id": "a7",
-   "t": 66.836,
-   "d": 7.16,
+   "t": 52.616,
+   "d": 5.416,
    "cap": "כדי ששני השעונים יסכימו, שניהם עובדים באותה סקאלת זמן, כמו UTC.",
    "say": "For the two clocks to agree, both keep the same time scale, such as UTC.",
    "voice": [
-    0.15,
-    6.61
+    0.029,
+    4.566
    ],
    "cues": [
-    1.392,
-    5.946
+    0.566,
+    3.829
    ]
   },
   {
    "id": "T1",
-   "t": 73.996,
+   "t": 58.032,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 74.596,
-   "d": 8.416,
+   "t": 58.632,
+   "d": 7.414,
    "cap": "לוויין הוא יקר, ואי אפשר לתקן אותו בחלל. לכן יש כלל ברזל: שרידות קודמת למבצעיות.",
    "say": "A satellite is expensive, and nobody can repair it in space. Hence the iron rule: survival comes before operations.",
    "voice": [
-    0.15,
-    7.866
+    0.12,
+    7.107
    ],
    "cues": [
-    3.048,
-    6.36
+    2.558,
+    5.182
    ]
   },
   {
    "id": "b2",
-   "t": 83.012,
-   "d": 10.072,
+   "t": 66.046,
+   "d": 9.629,
    "cap": "הכלי הראשון הוא טלמטריה: מתח הסוללה, הזרם מהלוחות, טמפרטורות, הכוון. הכלי השני הוא פקודה, למשל מעבר ליחידת גיבוי.",
    "say": "The first tool is telemetry: battery voltage, panel current, temperatures, attitude. The second is the command, such as: switch to a backup unit.",
    "voice": [
-    0.15,
-    9.522
+    0.056,
+    9.319
    ],
    "cues": [
-    1.806,
-    3.876,
-    6.36
+    1.006,
+    4.056,
+    6.531
    ]
   },
   {
    "id": "b3",
-   "t": 93.084,
-   "d": 9.658,
+   "t": 75.675,
+   "d": 7.352,
    "cap": "ואם משהו מתקלקל בדממה, הלוויין לא מחכה: הוא נכנס למצב בטוח, מכבה את המטע״ד ומפנה את הלוחות לשמש.",
    "say": "And if something breaks in the silence, the satellite doesn't wait. It goes into safe mode: payload off, panels to the Sun.",
    "voice": [
-    0.15,
-    9.108
+    0.052,
+    7.039
    ],
    "cues": [
-    1.392,
-    5.946,
-    8.844
+    0.652,
+    4.152,
+    6.665
    ]
   },
   {
    "id": "b4",
-   "t": 102.742,
-   "d": 10.072,
+   "t": 83.027,
+   "d": 7.542,
    "cap": "בהדגמה של הפרק המערך הסולרי נפגע אחרי שלוש שעות. כשש שעות אחר כך הלוויין נכנס לבד למצב בטוח.",
    "say": "In the chapter's example the solar array fails three hours in. About six hours later, the satellite enters safe mode on its own.",
    "voice": [
-    0.15,
-    9.522
+    0.05,
+    7.225
    ],
    "cues": [
-    3.462,
-    5.118
+    2.538,
+    4.012
    ]
   },
   {
    "id": "b5",
-   "t": 112.814,
-   "d": 10.486,
+   "t": 90.569,
+   "d": 7.018,
    "cap": "אבל התחנה רואה אותו רק בארבע חליפות, ויש ביניהן הפסקה של כמעט עשר שעות. היא מגלה את התקלה כמעט תשע שעות אחריה.",
    "say": "But the station sees it in only four passes, with a gap of almost ten hours. It finds the fault almost nine hours late.",
    "voice": [
-    0.15,
-    9.936
+    0.045,
+    6.708
    ],
    "cues": [
-    3.048,
-    5.946,
-    8.844
+    1.471,
+    3.508,
+    5.883
    ]
   },
   {
    "id": "b6",
-   "t": 123.3,
-   "d": 7.174,
+   "t": 97.587,
+   "d": 5.477,
    "cap": "היא מאבחנת, עוברת לגיבוי, ורק אז מוציאה את הלוויין ממצב בטוח.",
    "say": "It diagnoses, switches to the backup, and only then takes the satellite out of safe mode.",
    "voice": [
-    0.15,
-    6.624
+    0.052,
+    5.165
    ],
    "cues": [
-    0.564,
-    3.048
+    0.265,
+    2.915
    ]
   },
   {
    "id": "b7",
-   "t": 130.474,
-   "d": 11.714,
+   "t": 103.064,
+   "d": 9.038,
    "cap": "אם התקלה קורית אחרי שעה אחת, החליפה הבאה תופסת אותה מיד. אותה תקלה, תוצאה אחרת: הכול תלוי בעיתוי ביחס לחליפות.",
    "say": "If the fault comes after one hour, the next pass catches it at once. Same fault, different outcome: it all depends on timing against the passes.",
    "voice": [
-    0.15,
-    11.164
+    0.05,
+    8.188
    ],
    "cues": [
-    2.22,
-    4.29,
-    5.946
+    1.213,
+    2.65,
+    4.001
    ]
   },
   {
    "id": "T2",
-   "t": 142.188,
+   "t": 112.102,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 142.788,
-   "d": 8.002,
+   "t": 112.702,
+   "d": 8.265,
    "cap": "הספר מונה ארבע תכולות מבצעיות: תכנון משימת הצילום, ופיקוד מבצעי שהופך את התכנית לפקודות מתוזמנות.",
    "say": "The book lists four operational functions. Mission planning. And operational command, which turns the plan into time-tagged commands.",
    "voice": [
-    0.15,
-    7.452
+    0.12,
+    7.958
    ],
    "cues": [
-    1.392,
-    3.048,
-    4.29
+    0.807,
+    3.257,
+    4.858
    ]
   },
   {
    "id": "c2",
-   "t": 150.79,
-   "d": 6.76,
+   "t": 120.967,
+   "d": 7.679,
    "cap": "עקיבה וקליטה: לכוון אנטנה ולקלוט. וטיפול בתמונה: עיבוד, ארכוב והפצה.",
    "say": "Tracking and reception: point the antenna and receive. And image handling: processing, archiving and distribution.",
    "voice": [
-    0.15,
-    6.21
+    0.055,
+    7.368
    ],
    "cues": [
-    0.15,
-    3.876
+    0.055,
+    3.843
    ]
   },
   {
    "id": "c3",
-   "t": 157.55,
-   "d": 10.486,
+   "t": 128.646,
+   "d": 8.939,
    "cap": "במשימה גדולה זו לא תחנה אחת. סנטינל 2 מופעל ממרכז בקרה בדרמשטאט, והפקודות עוברות בעיקר דרך קירונה שבשוודיה.",
    "say": "A big mission has no single station. Sentinel-2 is run from a control center in Darmstadt; its commands go mostly through Kiruna, in Sweden.",
    "voice": [
-    0.15,
-    9.936
+    0.051,
+    8.626
    ],
    "cues": [
-    2.22,
-    6.36,
-    8.844
+    1.213,
+    4.801,
+    7.189
    ]
   },
   {
    "id": "c4",
-   "t": 168.036,
-   "d": 7.988,
+   "t": 137.584,
+   "d": 7.088,
    "cap": "התמונות יורדות לסבאלברד, למאטרה ולמספלומס. תחנת הקרקע של המשימה היא רשת שלמה.",
    "say": "The images come down to Svalbard, Matera and Maspalomas. The mission's ground station is a whole network.",
    "voice": [
-    0.15,
-    7.438
+    0.051,
+    6.238
    ],
    "cues": [
-    2.22,
-    6.774
+    1.088,
+    5.725
    ]
   },
   {
    "id": "T3",
-   "t": 176.024,
+   "t": 144.672,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 176.624,
-   "d": 11.728,
+   "t": 145.272,
+   "d": 10.912,
    "cap": "לשתי העבודות צריך שני ערוצים. ערוץ השליטה, TT&C, חייב לעבוד גם במצב בטוח. לכן הוא איטי ואמין, בתחום S, סביב 2 ג׳יגה-הרץ.",
    "say": "The two jobs need two channels. The control channel, TT&C, must work even in safe mode, so it is slow and reliable: S band, around two gigahertz.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    10.595
    ],
    "cues": [
-    3.876,
-    8.016,
-    9.258
+    3.558,
+    6.858,
+    8.508
    ]
   },
   {
    "id": "d2",
-   "t": 188.352,
-   "d": 8.002,
+   "t": 156.184,
+   "d": 6.71,
    "cap": "התמונות עוברות בערוץ נתוני המטע״ד: מהיר, בתחום X, סביב 8 ג׳יגה-הרץ, עם אנטנה מכוונת.",
    "say": "The images go over the payload-data channel: fast, in X band around eight gigahertz, with a pointed antenna.",
    "voice": [
-    0.15,
-    7.452
+    0.046,
+    6.396
    ],
    "cues": [
-    2.22,
-    3.876
+    1.083,
+    3.37
    ]
   },
   {
    "id": "d3",
-   "t": 196.354,
-   "d": 9.658,
+   "t": 162.893,
+   "d": 7.846,
    "cap": "בסנטינל 2 ה-S עולה ב-64 קילו-ביט ויורד ב-2 מגה-ביט בשנייה. ה-X יורד ב-560.",
    "say": "On Sentinel-2, S goes up at sixty-four kilobits per second and down at two megabits. X comes down at five hundred sixty.",
    "voice": [
-    0.15,
-    9.108
+    0.049,
+    7.536
    ],
    "cues": [
-    2.634,
-    5.532,
-    8.43
+    1.986,
+    4.337,
+    6.774
    ]
   },
   {
    "id": "d4",
-   "t": 206.012,
-   "d": 5.104,
+   "t": 170.739,
+   "d": 4.82,
    "cap": "דוגמה: חליפה של עשר דקות. נפח שווה קצב כפול זמן.",
    "say": "A worked example: a ten-minute pass. Volume equals rate times time.",
    "voice": [
-    0.15,
-    4.554
+    0.053,
+    4.503
    ],
    "cues": [
-    1.806,
-    2.634
+    1.44,
+    2.666
    ]
   },
   {
    "id": "d5",
-   "t": 211.116,
-   "d": 12.142,
+   "t": 175.56,
+   "d": 10.112,
    "cap": "ה-S מוריד 1.2 ג׳יגה-ביט, כשביעית מצילום אחד. ה-X מוריד 336 ג׳יגה-ביט, כ-42 צילומים: פי 280.",
    "say": "S brings down one point two gigabits, about a seventh of one image. X brings down three hundred thirty-six gigabits, about forty-two images: two hundred eighty times more.",
    "voice": [
-    0.15,
-    11.592
+    0.044,
+    9.794
    ],
    "cues": [
-    1.392,
-    6.774,
-    10.5
+    0.92,
+    4.87,
+    8.92
    ]
   },
   {
    "id": "d6",
-   "t": 223.258,
-   "d": 9.658,
+   "t": 185.672,
+   "d": 7.582,
    "cap": "ובכל זאת, בערוץ ה-S עולים בחליפה כ-38 מגה-ביט של פקודות. פקודות קצרות, ולכן קצב נמוך מספיק לשליטה.",
    "say": "Still, up the S channel go about thirty-eight megabits of commands. Commands are short, so a slow rate is enough for control.",
    "voice": [
-    0.15,
-    9.108
+    0.045,
+    7.27
    ],
    "cues": [
-    3.048,
-    8.016
+    2.058,
+    6.395
    ]
   },
   {
    "id": "d7",
-   "t": 232.916,
-   "d": 11.714,
+   "t": 193.254,
+   "d": 10.663,
    "cap": "ושני הצדדים מדברים בשפה משותפת: תקני CCSDS, של ועדה בין-לאומית של סוכנויות חלל. בזכותם תחנה של סוכנות אחת משרתת לוויין של סוכנות אחרת.",
    "say": "And both sides speak a common language: the CCSDS standards, set by a committee of space agencies. With them, one agency's station can serve another's satellite.",
    "voice": [
-    0.15,
-    11.164
+    0.051,
+    9.813
    ],
    "cues": [
-    2.634,
-    3.462,
-    9.672
+    1.576,
+    2.338,
+    8.488
    ]
   },
   {
    "id": "T4",
-   "t": 244.63,
+   "t": 203.917,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 245.23,
-   "d": 12.142,
+   "t": 204.517,
+   "d": 9.392,
    "cap": "שלושה דברים לקחת מהנושא. אחד: לוויין נמוך מדבר עם תחנה רק בחליפות קצרות, ובשאר הזמן עובד לבד לפי פקודות מתוזמנות.",
    "say": "Three things to take away. One: a low satellite talks to a station only in short passes, and the rest of the time works alone, by time-tagged commands.",
    "voice": [
-    0.15,
-    11.592
+    0.12,
+    9.082
    ],
    "cues": [
-    2.22,
-    10.086
+    1.683,
+    7.095
    ]
   },
   {
    "id": "e2",
-   "t": 257.372,
-   "d": 2.62,
+   "t": 213.909,
+   "d": 3.047,
    "cap": "שניים: שרידות קודמת למבצעיות.",
    "say": "Two: survival comes before operations.",
    "voice": [
-    0.15,
-    2.07
+    0.053,
+    2.703
    ],
    "cues": [
-    0.15
+    0.053
    ]
   },
   {
    "id": "e3",
-   "t": 259.992,
-   "d": 6.432,
+   "t": 216.956,
+   "d": 6.775,
    "cap": "שלושה: TT&C איטי ואמין לשליטה, וערוץ מטע״ד מהיר לתמונות.",
    "say": "Three: slow, reliable TT&C for control, and a fast payload-data channel for images.",
    "voice": [
-    0.15,
-    5.882
+    0.019,
+    5.956
    ],
    "cues": [
-    0.15,
-    3.462
+    0.019,
+    3.944
    ]
   },
   {
    "id": "e4",
-   "t": 266.424,
-   "d": 8.83,
+   "t": 223.731,
+   "d": 6.619,
    "cap": "אבל איך מורידים 560 מגה-ביט בשנייה ממשדר של כמה וואטים, ממרחק של אלפי קילומטרים?",
    "say": "But how do you bring down five hundred sixty megabits per second from a few-watt transmitter, thousands of kilometers away?",
    "voice": [
-    0.15,
-    8.28
+    0.044,
+    6.306
    ],
    "cues": [
-    2.634,
-    5.946
+    1.056,
+    3.456
    ]
   },
   {
    "id": "e5",
-   "t": 275.254,
-   "d": 7.946,
+   "t": 230.349,
+   "d": 6.55,
    "cap": "בנושא הבא: אנטנות, וצלחת שמרכזת את כל האנרגיה לכיוון אחד.",
    "say": "Next topic: antennas, and a dish that gathers all the energy into one direction.",
    "voice": [
-    0.15,
-    7.396
+    0.05,
+    4.5
    ],
    "cues": [
-    0.978,
-    5.118
+    1.087,
+    3.825
    ]
   },
   {
    "id": "END",
-   "t": 283.2,
+   "t": 236.899,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

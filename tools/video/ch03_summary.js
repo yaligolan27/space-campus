@@ -271,7 +271,7 @@ function smSceneC2(t) {
   // [thousand] the ground distance to the sub-satellite point
   const da = smooth(t, cue('c2', 1) - 0.1, 0.7);
   if (da > 0) {
-    dim(ox + 4, oy + 26, Q[0] - 4, Q[1] + 26, da, '1,760 km', (ox + Q[0]) / 2, (oy + Q[1]) / 2 + 52, 'center', F.NUM(28), C.text);
+    dim(ox + 4, oy + 26, Q[0] - 4, Q[1] + 26, da, T('1,760 km'), (ox + Q[0]) / 2, (oy + Q[1]) / 2 + 52, 'center', F.NUM(28), C.text);
     grp(fade(t, cue('c2', 1) + 0.4, 0.4), () => plate('sub-satellite point', Q[0] + 18, Q[1] - 14, C.you, 16, 'left'));
   }
   ctx.restore();

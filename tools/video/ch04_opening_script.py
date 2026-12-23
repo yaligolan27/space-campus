@@ -119,7 +119,7 @@ ROWS = [
          cues=dict(en=["other", "mission", "proposal"], he=["ההפוך", "משימה", "הצעת"])),
     dict(id="d4", en="It all rests on what you already know: speed and period, the ellipse, and the ground track.",
          he="הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אליפסה, ועקבת קרקע.",
-         say="הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אֶלִיפְּסָה, וְעִקְבַת קרקע.",
+         say="הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אליפסה, וְעִקְבַת קרקע.",
          cues=dict(en=["speed", "ellipse", "ground"], he=["מהירות", "אליפסה", "ועקבת"])),
     dict(id="d5", en="All you need is simple arithmetic. The formulas wait on the side, if you want them.",
          he="כל מה שצריך זה חשבון פשוט. הנוסחאות מחכות בצד, למי שרוצה.",
@@ -151,7 +151,7 @@ TAKES = {
 STT_SAME = {"en": [], "he": []}
 
 VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
-         "he": "TBD (the user is choosing the voice)"}
+         "he": "ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg)"}
 
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
@@ -171,7 +171,6 @@ MARKED = [
     ("c2", "רוֹאֶה", "gender homograph: ro'e (he sees) vs ro'a (she sees)", "ro'e"),
     ("d1", "הֶלְיוֹסִינְכְרוֹנִי", "technical loanword (sun-synchronous)", "helyo-sinkhroni"),
     ("d3", "הַצָּעַת", "homograph: hatsa'at (a proposal of) vs hitsa'ta (you proposed)", "hatsa'at"),
-    ("d4", "אֶלִיפְּסָה", "loanword (ellipse)", "elipsa"),
     ("d4", "וְעִקְבַת", "construct state of ikva (ground track of)", "ve-ikvat"),
     ("d6", "הַגּוֹבַהּ", "homograph: gova (altitude) vs gove (collects, collector)", "ha-gova"),
 ]

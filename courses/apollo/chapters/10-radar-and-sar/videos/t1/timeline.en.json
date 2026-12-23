@@ -3,7 +3,7 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 279.63,
+ "duration": 221.55,
  "rows": [
   {
    "id": "S0",
@@ -14,437 +14,437 @@
   {
    "id": "s1",
    "t": 1.0,
-   "d": 7.06,
+   "d": 4.797,
    "cap": "סיכום קצר של הנושא הראשון: איך מכ״ם יודע כמה רחוק ובאיזה כיוון?",
    "say": "Topic one in short: how does a radar know how far, and in which direction?",
    "voice": [
-    0.15,
-    6.51
+    0.12,
+    4.182
    ],
    "cues": [
-    4.29,
-    5.946
+    2.632,
+    3.695
    ]
   },
   {
    "id": "a1",
-   "t": 8.06,
-   "d": 12.97,
+   "t": 5.797,
+   "d": 10.008,
    "cap": "צועקים מול מצוק, ואחרי שתי שניות חוזר הד. הקול נע 340 מטר בשנייה, הלוך וחזור, ולכן המצוק במרחק 340 מטר.",
    "say": "Shout at a cliff, and an echo returns two seconds later. Sound moves three hundred forty meters a second, there and back: the cliff is three hundred forty meters away.",
    "voice": [
-    0.15,
-    12.42
+    0.048,
+    9.698
    ],
    "cues": [
-    0.15,
-    2.634,
-    8.016,
-    9.672
+    0.048,
+    1.486,
+    6.348,
+    7.535
    ]
   },
   {
    "id": "a2",
-   "t": 21.03,
-   "d": 12.97,
+   "t": 15.805,
+   "d": 8.326,
    "cap": "מכ״ם עושה אותו דבר עם גל רדיו, במהירות האור. הוא חיישן אקטיבי: גם הפנס וגם העין. לכן לילה לא מפריע לו.",
    "say": "A radar does the same with a radio wave, at the speed of light. It's an active sensor, the flashlight and the eye at once, so night doesn't bother it.",
    "voice": [
-    0.15,
-    12.42
+    0.052,
+    8.015
    ],
    "cues": [
-    3.048,
-    6.774,
-    10.914
+    1.49,
+    4.09,
+    7.053
    ]
   },
   {
    "id": "a3",
-   "t": 34.0,
-   "d": 11.314,
+   "t": 24.131,
+   "d": 9.218,
    "cap": "ועננים? טיפת ענן היא כמאית מילימטר. אור נראה, באורך גל של כחצי מיקרון, מתפזר בה, ולכן הענן אטום.",
    "say": "And clouds? A cloud droplet is about a hundredth of a millimeter. Visible light, half a micron long, scatters off it, so the cloud is opaque.",
    "voice": [
-    0.15,
-    10.764
+    0.052,
+    8.902
    ],
    "cues": [
-    1.806,
-    5.118,
-    10.5
+    1.689,
+    4.264,
+    8.427
    ]
   },
   {
    "id": "a4",
-   "t": 45.314,
-   "d": 10.9,
+   "t": 33.349,
+   "d": 8.156,
    "cap": "מכ״מים של לוויינים משדרים בגלים של 3 עד 70 ס״מ, ארוכים פי אלפים מהטיפות. הם עוברים את הענן כאילו לא היה שם.",
    "say": "Satellite radars use waves of three to seventy centimeters, thousands of times longer than the drops. They cross the cloud as if it weren't there.",
    "voice": [
-    0.15,
-    10.35
+    0.046,
+    7.846
    ],
    "cues": [
-    2.22,
-    3.876,
-    7.188
+    1.821,
+    3.496,
+    6.071
    ]
   },
   {
    "id": "a5",
-   "t": 56.214,
-   "d": 9.644,
+   "t": 41.505,
+   "d": 7.944,
    "cap": "אבל לא דרך הכול: גשם כבד מאוד מחליש גלים של 3 עד 6 ס״מ. גל של 24 ס״מ עובר גם אותו.",
    "say": "But not through everything: very heavy rain weakens waves of three to six centimeters. A twenty-four-centimeter wave gets through even that.",
    "voice": [
-    0.15,
-    9.094
+    0.052,
+    7.228
    ],
    "cues": [
-    2.634,
-    6.36
+    2.078,
+    5.04
    ]
   },
   {
    "id": "a6",
-   "t": 65.858,
-   "d": 12.542,
+   "t": 49.449,
+   "d": 9.871,
    "cap": "הרעיון ותיק. ב-1904 צלצל על הריין מכשיר כשדוברה חלפה, כמה מאות מטרים ממנו. הוא נתן כיוון, אבל לא מרחק.",
    "say": "The idea is old: in nineteen-oh-four, a device on the Rhine rang a bell when a barge passed a few hundred meters away. It gave direction, not distance.",
    "voice": [
-    0.15,
-    11.992
+    0.046,
+    9.021
    ],
    "cues": [
-    4.29,
-    10.5,
-    11.328
+    3.559,
+    7.483,
+    8.459
    ]
   },
   {
    "id": "T1",
-   "t": 78.4,
+   "t": 59.32,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "b1",
-   "t": 79.0,
-   "d": 10.486,
+   "t": 59.92,
+   "d": 7.769,
    "cap": "הגל עובר את המרחק פעמיים, הלוך וחזור. לכן הטווח שווה למהירות האור כפול זמן ההד, חלקי 2.",
    "say": "The wave covers the distance twice, there and back. So the range equals the speed of light times the echo time, divided by two.",
    "voice": [
-    0.15,
-    9.936
+    0.12,
+    7.458
    ],
    "cues": [
-    2.22,
-    4.704,
-    6.774,
-    8.43,
-    9.672
+    1.345,
+    3.558,
+    4.832,
+    5.882,
+    7.095
    ]
   },
   {
    "id": "b2",
-   "t": 89.486,
-   "d": 12.028,
+   "t": 67.689,
+   "d": 9.038,
    "cap": "האור עובר 300 מטר במיקרו-שנייה. חצי מזה הוא כלל האצבע של הפרק: כל מיקרו-שנייה של המתנה היא 150 מטר של טווח.",
    "say": "Light covers three hundred meters in a microsecond. Half that is the chapter's rule of thumb: each microsecond of waiting is a hundred fifty meters of range.",
    "voice": [
-    0.15,
-    11.478
+    0.051,
+    8.426
    ],
    "cues": [
-    0.978,
-    3.462,
-    9.258
+    0.751,
+    2.939,
+    6.689
    ]
   },
   {
    "id": "b3",
-   "t": 101.514,
-   "d": 10.072,
+   "t": 76.727,
+   "d": 9.636,
    "cap": "הד אחרי 500 מיקרו-שניות: מטרה ב-75 ק״מ. מטרה ב-150 ק״מ: הד אחרי אלפית שנייה.",
    "say": "An echo after five hundred microseconds: a target at seventy-five kilometers. A target at a hundred fifty kilometers: an echo after one millisecond.",
    "voice": [
-    0.15,
-    9.522
+    0.051,
+    9.313
    ],
    "cues": [
-    1.392,
-    3.876,
-    6.36,
-    9.258
+    1.013,
+    3.376,
+    6.001,
+    8.638
    ]
   },
   {
    "id": "b4",
-   "t": 111.586,
-   "d": 8.716,
+   "t": 86.363,
+   "d": 5.821,
    "cap": "הטעות הנפוצה: לשכוח לחלק ב-2. ואז כל מטרה נראית רחוקה פי שניים ממה שהיא.",
    "say": "The common mistake is forgetting to divide by two. Then every target looks twice as far as it is.",
    "voice": [
-    0.15,
-    8.166
+    0.04,
+    5.202
    ],
    "cues": [
-    2.634,
-    5.532
+    1.602,
+    3.927
    ]
   },
   {
    "id": "b5",
-   "t": 120.302,
-   "d": 12.142,
+   "t": 92.184,
+   "d": 11.706,
    "cap": "ומהחלל: לוויין בגובה 700 ק״מ שמביט מעט הצידה נמצא כ-850 ק״מ מהקרקע. ההד חוזר אליו אחרי 5.7 אלפיות שנייה.",
    "say": "From space: a satellite seven hundred kilometers up, looking slightly aside, is about eight hundred fifty kilometers from the ground. Its echo returns after five point seven milliseconds.",
    "voice": [
-    0.15,
-    11.592
+    0.044,
+    11.256
    ],
    "cues": [
-    1.806,
-    5.532,
-    10.086
+    1.681,
+    5.506,
+    9.456
    ]
   },
   {
    "id": "T2",
-   "t": 132.444,
+   "t": 103.89,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "c1",
-   "t": 133.044,
-   "d": 11.728,
+   "t": 104.49,
+   "d": 8.165,
    "cap": "הד אחד אומר כמה רחוק, אבל לא מאיפה. בשביל כיוון צריך פנס, לא נורה חשופה: אנטנה שמקשיבה לכיוון אחד בכל פעם.",
    "say": "One echo tells how far, not from where. For direction you need a flashlight, not a bare bulb: an antenna that listens one way at a time.",
    "voice": [
-    0.15,
-    11.178
+    0.12,
+    7.857
    ],
    "cues": [
-    3.048,
-    5.532,
-    8.016
+    2.07,
+    3.808,
+    5.983
    ]
   },
   {
    "id": "c2",
-   "t": 144.772,
-   "d": 11.314,
+   "t": 112.655,
+   "d": 9.178,
    "cap": "מול האנטנה, הגלים מכל חלקיה מגיעים יחד ומתחזקים. בכיוונים אחרים חלקם מתבטלים. כך נוצרת אונה ראשית, האלומה, ולצידה אונות צד חלשות.",
    "say": "Straight ahead, the waves from all its parts add up; elsewhere, some cancel. The result is a main lobe, the beam, with weak sidelobes beside it.",
    "voice": [
-    0.15,
-    10.764
+    0.055,
+    8.867
    ],
    "cues": [
-    3.462,
-    5.118,
-    7.188,
-    9.672
+    2.267,
+    4.017,
+    5.593,
+    7.617
    ]
   },
   {
    "id": "c3",
-   "t": 156.086,
-   "d": 8.416,
+   "t": 121.833,
+   "d": 7.397,
    "cap": "רוחב האלומה הוא בערך אורך הגל חלקי גודל האנטנה, ברדיאנים. רדיאן אחד הוא כ-57 מעלות.",
    "say": "The beamwidth is about the wavelength divided by the antenna's size, in radians. One radian is about fifty-seven degrees.",
    "voice": [
-    0.15,
-    7.866
+    0.052,
+    7.09
    ],
    "cues": [
-    0.564,
-    2.22,
-    4.29,
-    5.946
+    0.239,
+    1.177,
+    3.014,
+    4.965
    ]
   },
   {
    "id": "c4",
-   "t": 164.502,
-   "d": 10.372,
+   "t": 129.23,
+   "d": 9.334,
    "cap": "מכ״ם מזג האוויר האמריקני: צלחת של 8.5 מטר בגל של 10.5 ס״מ, 81 אורכי גל. האלומה שלו קצת פחות ממעלה.",
    "say": "The American weather radar: an eight-and-a-half-meter dish at ten and a half centimeters, eighty-one wavelengths. Its beam is a little under one degree.",
    "voice": [
-    0.15,
-    9.822
+    0.055,
+    8.718
    ],
    "cues": [
-    2.634,
-    5.532,
-    9.258
+    2.968,
+    5.405,
+    8.293
    ]
   },
   {
    "id": "c5",
-   "t": 174.874,
-   "d": 11.314,
+   "t": 138.564,
+   "d": 7.837,
    "cap": "שימו לב לכיוון: אנטנה גדולה יותר נותנת אלומה צרה יותר, לא רחבה. ואותה צלחת בתדירות כפולה נותנת אלומה ברוחב חצי.",
    "say": "Note: a bigger antenna gives a narrower beam, not a wider one. And the same dish at double the frequency gives a beam half as wide.",
    "voice": [
-    0.15,
-    10.764
+    0.046,
+    7.521
    ],
    "cues": [
-    0.978,
-    2.634,
-    7.188,
-    10.5
+    0.896,
+    1.996,
+    5.184,
+    7.083
    ]
   },
   {
    "id": "c6",
-   "t": 186.188,
-   "d": 10.886,
+   "t": 146.401,
+   "d": 7.797,
    "cap": "המכ״ם מניח שכל הד הגיע מהאונה הראשית. לכן מטרה חזקה מאוד באונת צד יכולה להופיע בכיוון הלא נכון.",
    "say": "The radar assumes every echo came from the main lobe. So a very strong target in a sidelobe can appear in the wrong direction.",
    "voice": [
-    0.15,
-    10.336
+    0.047,
+    6.947
    ],
    "cues": [
-    3.462,
-    7.188,
-    9.258
+    2.184,
+    4.746,
+    6.146
    ]
   },
   {
    "id": "T3",
-   "t": 197.074,
+   "t": 154.198,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "d1",
-   "t": 197.674,
-   "d": 9.658,
+   "t": 154.798,
+   "d": 8.208,
    "cap": "זמן ההד נותן טווח, והכיוון של האלומה באותו רגע נותן כיוון. יחד, נקודה אחת. כדי לראות הכול, מסובבים את האלומה.",
    "say": "The echo time gives range, and where the beam pointed gives direction. Together, one point. To see everything, you turn the beam.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    7.895
    ],
    "cues": [
-    1.806,
-    4.704,
-    5.946,
-    8.016
+    1.232,
+    3.195,
+    5.145,
+    7.195
    ]
   },
   {
    "id": "d2",
-   "t": 207.332,
-   "d": 13.798,
+   "t": 163.006,
+   "d": 10.344,
    "cap": "מכ״ם של שדה תעופה מסובב את האלומה פעם ב-4.8 שניות, וממפה עד 110 ק״מ. בלי אנטנה כיוונית, כל מטרה הייתה טבעת, כמו בפרק 1.",
    "say": "An airport radar turns its beam every four point eight seconds, mapping out to a hundred ten kilometers. With no directional antenna, each target would be a ring, as in chapter one.",
    "voice": [
-    0.15,
-    13.248
+    0.05,
+    10.037
    ],
    "cues": [
-    3.048,
-    6.36,
-    11.328
+    2.187,
+    4.5,
+    8.649
    ]
   },
   {
    "id": "d3",
-   "t": 221.13,
-   "d": 15.126,
+   "t": 173.35,
+   "d": 11.955,
    "cap": "וגם אלומה צרה מורחת כל מטרה לקשת. ב-60 ק״מ, אלומה של מעלה וחצי מורחת אותה על כקילומטר וחצי. שתי מטרות במרחק כמה מאות מטרים ייראו כאחת.",
    "say": "Even a narrow beam smears a target into an arc: at sixty kilometers, a one-and-a-half-degree beam spreads it over a kilometer and a half. Two targets a few hundred meters apart merge into one.",
    "voice": [
-    0.15,
-    14.576
+    0.055,
+    11.005
    ],
    "cues": [
-    3.876,
-    4.704,
-    8.43,
-    13.812
+    2.381,
+    3.043,
+    6.43,
+    10.743
    ]
   },
   {
    "id": "T4",
-   "t": 236.256,
+   "t": 185.305,
    "d": 0.6,
    "cap": ""
   },
   {
    "id": "e1",
-   "t": 236.856,
-   "d": 9.658,
+   "t": 185.905,
+   "d": 7.733,
    "cap": "שלושה דברים לקחת מהנושא. אחד: מכ״ם מביא את הגל שלו, ולכן רואה בלילה, וגלים של סנטימטרים עוברים בעננים.",
    "say": "Three things to take away. One: radar brings its own wave, so it sees at night, and centimeter waves pass through clouds.",
    "voice": [
-    0.15,
-    9.108
+    0.12,
+    7.42
    ],
    "cues": [
-    2.22,
-    6.36,
-    8.844
+    1.683,
+    4.72,
+    6.82
    ]
   },
   {
    "id": "e2",
-   "t": 246.514,
-   "d": 10.486,
+   "t": 193.638,
+   "d": 8.211,
    "cap": "שניים: הטווח הוא מהירות האור כפול זמן ההד, חלקי 2, כי הדרך הלוך וחזור. כל מיקרו-שנייה היא 150 מטר.",
    "say": "Two: range is the speed of light times the echo time, over two, for the round trip. Each microsecond is a hundred fifty meters.",
    "voice": [
-    0.15,
-    9.936
+    0.05,
+    7.849
    ],
    "cues": [
-    0.15,
-    7.602
+    0.05,
+    5.599
    ]
   },
   {
    "id": "e3",
-   "t": 257.0,
-   "d": 9.744,
+   "t": 201.849,
+   "d": 8.774,
    "cap": "שלושה: רוחב האלומה הוא אורך הגל חלקי גודל האנטנה. אלומה צרה שמסתובבת בונה מפה, וכל מטרה נמרחת על רוחבה.",
    "say": "Three: beamwidth is wavelength over antenna size. A narrow, turning beam builds a map, and smears each target across its width.",
    "voice": [
-    0.15,
-    9.194
+    0.001,
+    7.963
    ],
    "cues": [
-    0.15,
-    5.532
+    0.001,
+    5.189
    ]
   },
   {
    "id": "e4",
-   "t": 266.744,
-   "d": 12.086,
+   "t": 210.623,
+   "d": 10.127,
    "cap": "בנושא הבא: למה מכ״ם משדר בפולסים, ומה זה עולה לו. מטרות קרובות שהוא לא רואה, ורחוקות שמופיעות במקום הלא נכון.",
    "say": "Next topic: why radars transmit in pulses, and what it costs them: close targets they can't see, and distant ones in the wrong place.",
    "voice": [
-    0.15,
-    11.536
+    0.052,
+    8.077
    ],
    "cues": [
-    2.634,
-    5.118,
-    7.602
+    2.465,
+    4.602,
+    6.602
    ]
   },
   {
    "id": "END",
-   "t": 278.83,
+   "t": 220.75,
    "d": 0.8,
    "cap": ""
   }
  ],
- "voice": "TBD (recorded later) (ESTIMATE: no audio yet)"
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
 }

@@ -23,37 +23,121 @@
   "opening": {
    "title": "סרטון פתיחה: שני לוויינים, שתי סוללות ריקות",
    "minutes": 3,
-   "outline": "ספוטניק 1 שנדם אחרי שלושה שבועות, Vanguard 1 ששידר שש שנים, ומה ההבדל ביניהם."
+   "outline": "ספוטניק 1 שנדם אחרי שלושה שבועות, Vanguard 1 ששידר שש שנים, ו-37,000 הלילות של הלוויין שלנו.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/03-power/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סרטון סיכום: כמה חשמל לוויין צריך",
    "minutes": 5,
-   "outline": "הספק ואנרגיה, תקציב ההספק של הלוויין שלנו, אור השמש והצל."
+   "outline": "הספק ואנרגיה, תקציב ההספק של הלוויין שלנו, אור השמש והצל.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/03-power/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "סרטון סיכום: התא הסולרי",
    "minutes": 5,
-   "outline": "פוטון ופער, תא משולש צומת, נקודת ההספק המרבי, חום ושרשרת תאים."
+   "outline": "פוטון ופער, תא משולש צומת, נקודת ההספק המרבי, חום ושרשרת תאים.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/03-power/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סרטון סיכום: לוחות השמש",
-   "minutes": 5,
-   "outline": "זווית הפגיעה, הרכבה, דעיכה, חישוב השטח ומרחק מהשמש."
+   "minutes": 4,
+   "outline": "זווית הפגיעה, הרכבה, דעיכה, חישוב השטח ומרחק מהשמש.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/03-power/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סרטון סיכום: סוללות",
-   "minutes": 5,
-   "outline": "עומק פריקה ומחזורים, חישוב הסוללה, ומאזן האנרגיה בכל הקפה."
+   "minutes": 4,
+   "outline": "עומק פריקה ומחזורים, חישוב הסוללה, ומאזן האנרגיה בכל הקפה.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/03-power/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סרטון סיכום: בלי שמש",
-   "minutes": 5,
-   "outline": "תא דלק, חום של איזוטופ, ממירים, כורים, ומתי מוותרים על השמש."
+   "minutes": 4,
+   "outline": "תא דלק, חום של איזוטופ, ממירים, כורים, ומתי מוותרים על השמש.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/03-power/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "t6": {
    "title": "סרטון סיכום: לחבר הכול",
-   "minutes": 5,
-   "outline": "עודף ומווסתים, מתח הפס, תקלות והגנות, ומפת המקורות."
+   "minutes": 4,
+   "outline": "עודף ומווסתים, מתח הפס, תקלה אחת ומצב בטוח, והמערכת השלמה.",
+   "src": "videos/t6-en.mp4",
+   "poster": "videos/t6-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/03-power/videos/t6.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t6-en.mp4",
+     "poster": "videos/t6-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {
