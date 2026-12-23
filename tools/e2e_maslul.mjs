@@ -869,25 +869,33 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
   await gpg.click('#gl [data-gl-x]');
   if (SHOTS) { await gpg.click('[data-gl-toggle]'); await gpg.waitForTimeout(1200); await gpg.screenshot({ path: join(SHOTS, 'glossary-1440.png') }); await gpg.keyboard.press('Escape'); }
 
-  /* every word of the glossary is marked where it is read (the user, 2026-12-21: "many new words were not marked") */
+  /* new and professional words are marked, each one once in a topic, where it is met first; a word that everybody knows
+     (courses/plain-words.txt, p in the pack) is not marked at all (the user, 2026-12-24: "an explanation on almost every word") */
   const NAMES = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-terms.json'), 'utf8')).terms;
-  const solo = gp.terms.filter((t) => t.t.length > 1 && !['אות', 'ריק', 'נדיר', 'מזין'].includes(t.t) && !NAMES.some((o) => o.t !== t.t && o.t.includes(t.t)) && !gp.terms.some((o) => o.t !== t.t && o.t.includes(t.t))).map((t) => [t.id, t.t]);
-  const missed = [], D2 = await LES(ch2.id); let passages = 0;
+  const easy = gp.terms.filter((t) => t.p).map((t) => t.id).concat(NAMES.map((t, i) => t.p ? 'x' + i : '').filter(Boolean));
+  const solo = gp.terms.filter((t) => !t.p && t.t.length > 1 && !['נדיר', 'מזין'].includes(t.t) && !NAMES.some((o) => o.t !== t.t && o.t.includes(t.t)) && !gp.terms.some((o) => o.t !== t.t && o.t.includes(t.t))).map((t) => [t.id, t.t]);
+  const missed = [], twice = [], known = [], D2 = await LES(ch2.id); let passages = 0, marks = 0;
   for (const L of ch2.lessons) {
     await toScreen(gpg, lessonHash(ch2, L));
-    const got = await gpg.evaluate((solo) => {
-      const SK = 'a,button,h1,h2,h3,h4,math,svg,iframe,script,style,code,kbd,summary,label,select,textarea,input,video,audio,.ck,.les-of,.ltr,[dir=ltr],.xt', out = [], all = [...document.querySelectorAll('.les-p:not(.k-score)')];
-      all.forEach((root, at) => {
-        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), has = new Set([...root.querySelectorAll('.xt[data-term]')].map((x) => x.getAttribute('data-term'))), said = [];
+    const got = await gpg.evaluate(({ solo, easy }) => {
+      const SK = 'a,button,h1,h2,h3,h4,math,svg,iframe,script,style,code,kbd,summary,label,select,textarea,input,video,audio,.ck,.les-of,.ltr,[dir=ltr]', all = [...document.querySelectorAll('.les-p:not(.k-score)')], at = {}, r = { out: [], twice: [], known: [], n: all.length, marks: 0 };
+      all.forEach((root, i) => root.querySelectorAll('.xt').forEach((x) => {
+        const k = x.getAttribute('data-term') || 'x' + x.getAttribute('data-xt'); r.marks++;
+        if (easy.includes(k)) r.known.push(x.textContent); if (k in at) r.twice.push(x.textContent); else at[k] = i;
+      }));
+      all.forEach((root, i) => {
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), said = [], L = /[A-Za-z0-9\u05D0-\u05EA]/;
         for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement.closest(SK)) said.push(n.nodeValue);
-        const txt = ' ' + said.join('  ') + ' ', L = /[A-Za-z0-9\u05D0-\u05EA]/;
-        solo.forEach(([id, name]) => { const i = txt.indexOf(name); if (i < 0 || has.has(id)) return; if (!L.test(txt[i - 1] || ' ') && !L.test(txt[i + name.length] || ' ')) out.push(root.className + ' ' + at + ' ' + name); });
+        const txt = ' ' + said.join('  ') + ' ';
+        solo.forEach(([id, name]) => { const j = txt.indexOf(name); if (j >= 0 && !(at[id] <= i) && !L.test(txt[j - 1] || ' ') && !L.test(txt[j + name.length] || ' ')) r.out.push(root.className + ' ' + i + ' ' + name); });
       });
-      return { out, n: all.length };
-    }, solo);
-    passages += got.n; missed.push(...got.out.map((x) => L.id + ' ' + x));
+      return r;
+    }, { solo, easy });
+    passages += got.n; marks += got.marks; for (const [to, of] of [[missed, got.out], [twice, got.twice], [known, got.known]]) to.push(...of.map((x) => L.id + ' ' + x));
   }
-  check('the words: every passage that says a word of the chapter has it marked, not only where its author marked it (' + passages + ' passages)', solo.length >= 5 && passages > 100 && missed.length === 0, missed.length + ' ' + J(missed.slice(0, 6)));
+  check('the words: a new word of the chapter is marked where the topic says it first, not only where its author marked it (' + passages + ' passages)', solo.length >= 5 && passages > 100 && marks > 20 && missed.length === 0, marks + ' ' + missed.length + ' ' + J(missed.slice(0, 6)));
+  check('the words: each is marked once in a topic (' + marks + ' in the chapter)', twice.length === 0, twice.length + ' ' + J(twice.slice(0, 8)));
+  check('the words: no line under a word that everybody knows', easy.length > 20 && known.length === 0, easy.length + ' ' + known.length + ' ' + J(known.slice(0, 8)));
   /* a word of another chapter */
   let far = false;
   for (const L of ch2.lessons) { if (far) break; await toScreen(gpg, lessonHash(ch2, L)); far = !!(await gpg.locator('.les-col .xt.xx[data-xt]').count()) && await see('.xt.xx[data-xt]'); }
