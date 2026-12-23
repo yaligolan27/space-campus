@@ -122,7 +122,7 @@
       var bx = w * 0.62, by = h - 34; H.rect(ctx, bx - sA / 2, by - sA, sA, sA, C.a + '66', C.a); H.rect(ctx, bx - sA / 2, by - s0, s0, s0, C.you, C.text);
       K.text(ctx, K.fmt(A, A < 10 ? 1 : 0) + ' מ"ר', bx, by + 15, C.a, K.LABEL, 'center', true);
       var sr = Math.max(3, h * 0.13 / d), sx = Math.max(72, w * 0.13); H.sun(ctx, sx, h * 0.42, sr, C); K.text(ctx, 'כך נראית השמש משם', sx, h * 0.42 + 2.2 * sr + 14, C.muted, K.SMALL, 'center', true);
-      out.set('הלוחות של הלוויין שלנו היו נותנים שם <b>' + K.fmt(P0 / d / d, P0 / d / d < 20 ? 1 : 0) + ' ואט</b> במקום ' + K.fmt(P0) + (d > 1 ? '. כדי לקבל אותו הספק צריך שטח גדול פי ' + K.fmt(d * d, d < 3 ? 1 : 0) + '.' : '.'));
+      out.set(d === 1 ? 'ליד כדור הארץ הלוחות של הלוויין שלנו נותנים <b>' + K.fmt(P0) + ' ואט</b>, כשהם חדשים ופונים ישר לשמש.' : 'הלוחות של הלוויין שלנו היו נותנים שם <b>' + K.fmt(P0 / d / d, P0 / d / d < 20 ? 1 : 0) + ' ואט</b> במקום ' + K.fmt(P0) + '. כדי לקבל אותו הספק צריך שטח גדול פי ' + K.fmt(d * d, d < 3 ? 1 : 0) + '.');
     });
   });
 })();

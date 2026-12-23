@@ -35,7 +35,7 @@
       var E = p.value * 24 * d.value, fuel = E * FC.perKWh, cell = p.value * FC.cell, bat = E * 1000 / FC.wh, X = w - 12, Bw = nar ? w - 24 : w * 0.42, x0 = X - Bw, y = nar ? h * 0.7 : h * 0.3, st = nar ? h * 0.15 : h * 0.3, lg = function (m) { return Math.log(Math.max(1, m)) / Math.log(1e6); };
       K.text(ctx, 'תא דלק: ' + K.fmt(cell + fuel) + ' ק"ג', X, y - 10, C.c, K.SMALL, 'right', true); H.bar(ctx, x0, y, Bw, 14, lg(cell + fuel), C.c, C);
       K.text(ctx, 'סוללה: ' + K.fmt(bat) + ' ק"ג', X, y + st - 10, C.d, K.SMALL, 'right', true); H.bar(ctx, x0, y + st, Bw, 14, lg(bat), C.d, C);
-      out.set('בסך הכול ' + K.fmt(E, E < 10 ? 1 : 0) + ' קילוואט-שעה. תא הדלק צורך <b>' + K.fmt(fuel, fuel < 10 ? 1 : 0) + ' ק"ג</b> של מימן וחמצן, ומשאיר אותה כמות של מים. סוללה חד-פעמית לאותה אנרגיה: ' + K.fmt(bat) + ' ק"ג.');
+      out.set('בסך הכול ' + K.fmt(E, E < 10 ? 1 : 0) + ' קילוואט-שעה. תא הדלק צורך <b>' + K.fmt(fuel, fuel < 10 ? 1 : 0) + ' ק"ג</b> של מימן וחמצן, ומשאיר אותה כמות של מים. סוללה לאותה אנרגיה, בפריקה אחת: ' + K.fmt(bat) + ' ק"ג.');
     });
   });
 
@@ -57,7 +57,7 @@
       Object.keys(ISO).forEach(function (k) { var pts = [], t; for (t = 0; t <= 50; t += 0.25) { var v = heat(k, t); if (v < 10) break; pts.push([P.X(t), P.Y(v)]); } H.curve(ctx, pts, C[ISO[k][3]] + (k === m ? '' : '66'), k === m ? 4 : 2); });
       [['po', 4.2, 14, -4, 'left'], ['sr', 24, 0, -14, 'center'], ['pu', 44, 0, 14, 'center'], ['am', 24, 0, 14, 'center']].forEach(function (q) { var X = P.X(q[1]) + q[2], Y = q[0] === 'po' ? P.Y(9000) : P.Y(heat(q[0], q[1])) + q[3]; if (q[0] === 'pu') { X = P.X(41); Y = P.Y(heat('pu', 41)) - 13; } K.text(ctx, ISO[q[0]][0], X, Y, C[ISO[q[0]][3]], K.SMALL, q[4], true); });
       K.line(ctx, P.X(y.value), o.y0, P.X(y.value), o.y1, C.text, 1, [4, 4]); var hv = heat(m, y.value); if (hv >= 10) K.dot(ctx, P.X(y.value), P.Y(hv), 7, C[ISO[m][3]]);
-      K.text(ctx, 'ואט של חום לק"ג', o.x0 + 8, o.y1 - 11, C.muted, K.SMALL, 'left', true); K.text(ctx, 'שנים', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'ואט של חום לק"ג', o.x1 - 8, o.y0 + 12, C.muted, K.SMALL, 'right', true); K.text(ctx, 'שנים', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true);
       var hl = ISO[m][2] < 1 ? '138 ימים' : K.fmt(ISO[m][2], ISO[m][2] < 100 ? 1 : 0) + ' שנים';
       out.set(ISO[m][0] + ', זמן מחצית חיים של ' + hl + '. ' + (y.value ? 'אחרי ' + K.fmt(y.value, y.value % 1 ? 1 : 0) + ' שנים' : 'ביום ההכנה') + ' ק"ג אחד נותן <b>' + (hv < 1 ? 'פחות מוואט אחד' : K.fmt(hv) + ' ואט</b> של חום') + (hv < 1 ? '</b>' : '') + (y.value ? ', ' + K.fmt(hv / ISO[m][1] * 100, hv / ISO[m][1] < 0.1 ? 1 : 0) + '% ממה שנתן בהתחלה.' : '.'));
     });

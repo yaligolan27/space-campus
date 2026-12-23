@@ -84,7 +84,7 @@
       K.text(ctx, 'מסה: ' + K.fmt(kg, 1) + ' ק"ג', X, y, C.text, K.SMALL, 'right', true); H.bar(ctx, bx, y + 10, Bw, 14, kg / 40, C.d, C);
       K.text(ctx, 'מחזורים שהסוללה שורדת: ' + K.fmt(H.tidy2(n)), X, y + h * 0.27, ok ? C.c : C.b, K.SMALL, 'right', true);
       var lg = function (v) { return Math.log(v / 300) / Math.log(4e5 / 300); }; H.bar(ctx, bx, y + h * 0.27 + 10, Bw, 14, lg(n), ok ? C.c : C.b, C);
-      var nx = bx + Bw * (1 - lg(need)); K.line(ctx, nx, y + h * 0.27 + 5, nx, y + h * 0.27 + 29, C.text, 2, [4, 3]); K.text(ctx, 'דרושים ' + K.fmt(need), nx, y + h * 0.27 + 39, C.text, K.SMALL, 'center', true);
+      var nx = bx + Bw * (1 - lg(need)); K.line(ctx, nx, y + h * 0.27 + 10, nx, y + h * 0.27 + 29, C.text, 2, [4, 3]); K.text(ctx, 'דרושים ' + K.fmt(need), nx, y + h * 0.27 + 39, C.text, K.SMALL, 'center', true);
       out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(H.tidy2(cap)) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
     });
   });

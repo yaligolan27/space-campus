@@ -276,9 +276,11 @@ def list_html(n, top=True):
 
 
 def table_html(n):
+    def span(c):                            # a heading row over the whole table (the design card groups its rows by chapter)
+        return f' colspan="{int(c.attrs["colspan"])}"' if c.attrs.get("colspan") else ""
     rows = []
     for tr in n.find_all(lambda x: x.tag == "tr"):
-        cells = "".join(f"<{c.tag}>{ihtml(c.kids)}</{c.tag}>" for c in tr.els() if c.tag in ("th", "td"))
+        cells = "".join(f"<{c.tag}{span(c)}>{ihtml(c.kids)}</{c.tag}>" for c in tr.els() if c.tag in ("th", "td"))
         rows.append(f"<tr>{cells}</tr>")
     cap = next(n.find_all(lambda x: x.tag == "caption"), None)
     return f'<div class="xtblw"><table class="xtbl">{f"<caption>{ihtml(cap.kids)}</caption>" if cap else ""}{"".join(rows)}</table></div>'
