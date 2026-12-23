@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""The lessons of the campus, cut into short parts and short moments, from the campus packs.
+
+A topic is written as one long page: about 1,600 words, four simulations and six questions. A learner meets it in parts of
+about three minutes, and inside a part in moments: a few lines, and the picture that belongs to them. Nothing is written
+again here. The text, the simulations, the links that set them and the questions are the ones of the chapter, in their
+order; this only finds where one moment ends and the next begins, and which picture each moment talks about.
+
+  <out>/lessons/<course>/<pack id>.json   {id, open: {q, m}, topics: {<lesson id>: {q, parts: [...], end: [moments]}}, sum: [{n, m}], src}
+
+  open    the opening of the chapter: q the question that the chapter answers, m its moments
+  topic   q the question that the topic answers, parts, and end: what closes it (take, recall, next)
+  part    {n: its name, sec: its number in the topic (the place saved in the learner's record), min, m: [moments]}
+  sum     the summary of the chapter in its sections (the first has no name), src the list of sources (html)
+  moment  {k: kind, h: html, v: the simulation beside it (its id; absent = the photograph of the course), s: the state its
+           text speaks about, w: words}
+          kinds: say     a few lines of the text (with the formula they lead to, when there is one)
+                 list    a list, table   a table, note   a remark with a name of its own (h starts with its label)
+                 think   a question to stop on, without an answer to mark
+                 more    an optional closer look, closed until it is asked for (n: its name)
+                 work    a worked example
+                 ask     a question of the chapter (q: "check:<sec>"), guess  a guess before a simulation (q: "guess:<n>")
+                 take    the three things to take from the topic, recall  the questions to answer from memory
+                 next    the last line, which leads to the next topic
+
+The build fails if a word of the text is lost on the way (check()).
+
+Usage: python3 tools/build_lessons.py --packs dist/hub/packs --out dist/maslul     (tools/build_web.sh runs it)
+       ... --stats    prints what came out: words in a moment, moments in a part, parts in a topic
+"""
+import argparse
+import html
+import json
+import re
+from pathlib import Path
+
+TOK = re.compile(r"<[^>]+>|[^<]+")
+VOID = {"br", "img", "hr", "wbr", "input", "source"}
+LONG, FULL, SHORT = 44, 34, 9        # words: a moment never passes LONG when it can be cut, is closed from FULL on, and is not left alone under SHORT
+
+
+def plain(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def words(s):
+    """How much there is to read: a formula in the line counts as two words."""
+    s = re.sub(r"<math\b.*?</math>", " x x ", s or "", flags=re.S)
+    return len(plain(s).split())
+
+
+def sentences(inner):
+    """The sentences of a paragraph, each with its own markup whole. A cut is made only outside every tag."""
+    out, cur, depth, last = [], "", 0, ""
+    for t in TOK.findall(inner):
+        if t.startswith("<"):
+            name = re.match(r"</?\s*([a-zA-Z0-9]+)", t)
+            name = name.group(1).lower() if name else ""
+            if t.startswith("</"):
+                depth = max(0, depth - 1)
+            elif name not in VOID and not t.endswith("/>"):
+                depth += 1
+            cur += t
+            continue
+        if depth:
+            cur += t
+            last = t.rstrip()[-1:] or last
+            continue
+        at = 0
+        for m in re.finditer(r"\s+", t):
+            before = (t[at:m.start()] or "").rstrip('"״”)\u2069')
+            end = before[-1:] if before else (last if m.start() == at else "")
+            if end and end in ".?!" and not re.search(r"(?:^|\s)[\u05d0-\u05ea]\.$|\d\.$" if m.end() < len(t) and t[m.end()].isdigit() else r"(?!)", before):
+                cur += t[at:m.start()]
+                out.append(cur.strip())
+                cur, at = "", m.end()
+        cur += t[at:]
+        last = t.rstrip()[-1:] or last
+    if cur.strip():
+        out.append(cur.strip())
+    return [x for x in out if plain(x) or "<" in x]
+
+
+def cut(inner):
+    """A paragraph -> its moments: whole sentences, together as long as they stay short."""
+    out = []
+    for s in sentences(inner):
+        n = words(s)
+        if out and (out[-1][1] + n <= FULL or out[-1][1] < SHORT or (n < SHORT and out[-1][1] + n <= LONG + 6)):
+            out[-1][0] += " " + s
+            out[-1][1] += n
+        else:
+            out.append([s, n])
+    if len(out) > 1 and out[-1][1] < SHORT:
+        s, n = out.pop()
+        out[-1][0] += " " + s
+        out[-1][1] += n
+    return out
+
+
+STATE = re.compile(r'<a class="apx-set"[^>]*data-sim="([^"]+)"[^>]*data-state="([^"]*)"')
+POINTS = re.compile(r"הדגמה|סימולציה|בתמונה|באיור|בתרשים|המחוון|גררו|גרור|הזיזו|הזז|לחצו על|לחץ על")
+
+
+def state_of(h):
+    """The picture and the state that a moment speaks about: the first link in it that sets a simulation."""
+    m = STATE.search(h)
+    if not m:
+        return None, None
+    try:
+        return m.group(1), json.loads(html.unescape(m.group(2)))
+    except ValueError:
+        return m.group(1), None
+
+
+def moments(blocks):
+    """The blocks of one part -> its moments, each with the simulation beside it."""
+    out, guess, shown = [], 0, None       # shown: the simulation that stands now
+    waiting = []                          # moments whose picture is not known yet: they may belong to the simulation that comes next
+
+    def put(m, wait=True):
+        out.append(m)
+        if wait:
+            waiting.append(m)
+
+    def settle(sim, last_only):
+        """The simulation has come: the moments that lead to it get it. A moment that belongs to the one before keeps it."""
+        nonlocal waiting
+        for i, m in enumerate(waiting):
+            near = i == len(waiting) - 1 or (i == len(waiting) - 2 and POINTS.search(plain(m.get("h", ""))))
+            m["v"] = sim if (not last_only or near) else m["v"]
+        waiting = []
+
+    for b in blocks:
+        t = b["t"]
+        if t == "h":
+            if not b.get("sec"):
+                put({"k": "say", "h": f'<p><b>{html.escape(b["text"], quote=False)}</b></p>', "w": words(b["text"]), "v": shown})
+            continue
+        if t in ("check", "guess"):
+            m = {"k": "ask" if t == "check" else "guess", "q": f'check:{b["sec"]}' if t == "check" else f'guess:{b["n"]}', "v": shown}
+            out.append(m)
+            waiting = []                  # what stood before a question does not wait for the simulation after it
+            continue
+        h = b["html"]
+        cls = re.match(r'\s*<(\w+)(?: class="([^"]*)")?', h)
+        tag, c = cls.group(1), (cls.group(2) or "").split()
+        if tag == "figure":
+            sim = re.search(r'data-sim="([^"]+)"', h).group(1)
+            settle(sim, shown is not None)
+            shown = sim
+            continue
+        if tag == "p":
+            inner = re.sub(r"^\s*<p[^>]*>|</p>\s*$", "", h)
+            if "x-next" in c:
+                out.append({"k": "next", "h": inner, "w": words(inner)})
+                continue
+            if "x-lead" in c:
+                continue                  # the question of the topic is its title
+            for s, n in cut(inner):
+                sim, st = state_of(s)
+                m = {"k": "say", "h": f"<p>{s}</p>", "w": n, "v": shown}
+                if st is not None:
+                    m["s"] = st
+                if sim and sim != shown:
+                    m["on"] = sim         # it speaks about a simulation that stands elsewhere in the topic
+                put(m)
+            continue
+        if "xeq" in c:                    # a formula belongs to the lines that lead to it
+            if out and out[-1]["k"] == "say":
+                out[-1]["h"] += h
+            else:
+                put({"k": "say", "h": h, "w": 2, "v": shown})
+            continue
+        if "xdeep" in c:
+            n = re.search(r"<summary>(.*?)</summary>", h, re.S)
+            body = re.sub(r"^\s*<details[^>]*>\s*<summary>.*?</summary>|</details>\s*$", "", h, flags=re.S)
+            out.append({"k": "more", "n": re.sub(r"^העמקה:\s*", "", plain(n.group(1)) if n else "העמקה"), "h": body, "w": 0, "v": shown})
+            continue
+        kind = ("take" if "x-recap" in c else "recall" if "x-recall" in c else "work" if "xworked" in c else "think" if "x-pause" in c
+                else "note" if "xaside" in c or "xstop" in c else "list" if "xlist" in c else "table" if "xtblw" in c else None)
+        if kind is None:
+            raise SystemExit(f"build_lessons: a block it does not know: {h[:120]}")
+        m = {"k": kind, "h": h, "w": words(h), "v": shown}
+        sim, st = state_of(h)
+        if st is not None:
+            m["s"] = st
+        put(m, kind in ("list", "table", "note", "think"))
+    for m in out:
+        if not m.get("v"):
+            m.pop("v", None)
+    return out
+
+
+def minutes(ms):
+    sims = len({m["v"] for m in ms if m.get("v")})
+    return max(1, round(sum(m.get("w", 0) for m in ms) / 160 + sims * 1.25 + 0.5 * sum(m["k"] in ("ask", "guess") for m in ms)))
+
+
+def lead(bl):
+    """The line under a title that says what will be answered, without a full stop at its end."""
+    return next((re.sub(r"\.$", "", plain(b["html"])) for b in bl if b["t"] == "html" and "x-lead" in b["html"][:30]), "")
+
+
+def ends(pk):
+    """The opening of the chapter and its summary, which the pack keeps in the first and in the last topic: screens of their own."""
+    Ls, op, su = pk.get("lessons") or [], [], []
+    if not Ls:
+        return op, su
+    a, z = ((L.get("deep") or {}).get("blocks") or [] for L in (Ls[0], Ls[-1]))
+    i = next((i for i, b in enumerate(a) if b["t"] == "h" and not b.get("sec") and b["text"] == Ls[0]["n"]), 0)
+    j = next((i for i, b in enumerate(z) if b["t"] == "h" and not b.get("sec") and b["text"] == "סיכום הפרק"), len(z))
+    op = a[:i]
+    return (op[1:] if op and op[0]["t"] == "h" else op), z[j + 1:]      # its heading, "על מה הפרק", says nothing that the screen does not
+
+
+def summary(where, bl):
+    """The summary in its sections: the first has no name, then what the learner makes, and last the sources."""
+    secs, src = [{"n": "", "b": []}], ""
+    for b in bl:
+        if b["t"] == "h":
+            secs.append({"n": b["text"], "b": []})
+        else:
+            secs[-1]["b"].append(b)
+    out = []
+    for x in secs:
+        if x["n"] == "מקורות להעמקה":
+            src = "".join(b["html"] for b in x["b"])
+        elif x["b"]:
+            out.append({"n": x["n"], "q": lead(x["b"]), "m": moments(x["b"])})
+            check(f"{where} {x['n']}", out[-1]["m"], x["b"])
+    return out, src
+
+
+def topic(pk, L, first, last):
+    """The parts of one topic."""
+    bl = list((L.get("deep") or {}).get("blocks") or [])
+    if first:
+        for i, b in enumerate(bl):
+            if b["t"] == "h" and not b.get("sec") and b["text"] == L["n"]:
+                bl = bl[i + 1:]
+                break
+    if last:
+        for i, b in enumerate(bl):
+            if b["t"] == "h" and not b.get("sec") and b["text"] == "סיכום הפרק":
+                bl = bl[:i]
+                break
+    n = 0
+    for b in bl:
+        if b["t"] == "guess":
+            b["n"] = n
+            n += 1
+    heads = [i for i, b in enumerate(bl) if b["t"] == "h" and b.get("sec")]
+    parts, tail = [], []
+    for k, i in enumerate(heads):
+        seg = bl[i + 1:heads[k + 1] if k + 1 < len(heads) else len(bl)]
+        if k == 0:
+            seg = bl[:i] + seg
+        if k == len(heads) - 1:           # what closes the topic is not a part of its last idea
+            j = next((x for x, b in enumerate(seg) if b["t"] == "html" and re.search(r'class="xbox x-re(cap|call)"|class="xp x-next"', b["html"][:60])), len(seg))
+            seg, tail = seg[:j], seg[j:]
+        ms = moments(seg)
+        parts.append({"n": bl[i]["text"], "sec": k + 1, "min": minutes(ms), "m": ms})
+    return {"q": lead(bl), "parts": parts, "end": moments(tail)}, bl
+
+
+def topic_minutes(pk):
+    """How long each topic of a chapter takes: its parts and its short quiz. The one number of minutes on every screen of
+    the campus (tools/build_maslul.py puts it in the outline of the course)."""
+    Ls, out = pk.get("lessons") or [], {}
+    for i, L in enumerate(Ls):
+        t, _ = topic(pk, L, i == 0, i == len(Ls) - 1)
+        forms = (L.get("test") or {}).get("forms") or []
+        out[L["id"]] = sum(p["min"] for p in t["parts"]) + round(0.75 * len(forms[0]) if forms else 0)
+    return out
+
+
+def check(where, ms, bl):
+    """Every word of the text is in the moments, once, in its order."""
+    want = " ".join(plain(b["html"]) for b in bl if b["t"] == "html" and not b["html"].lstrip().startswith("<figure") and "x-lead" not in b["html"][:30])
+    got = " ".join(plain((f'<summary>{m["n"]}</summary>' if m["k"] == "more" else "") + m.get("h", "")) for m in ms)
+    a, b = re.sub(r"\s+", "", want.replace("העמקה:", "")), re.sub(r"\s+", "", got.replace("העמקה:", ""))
+    sub = [x for x in bl if x["t"] == "h" and not x.get("sec")]
+    if not sub and a != b:
+        i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        raise SystemExit(f"build_lessons: {where}: the text changed on the way: ...{a[max(0, i - 40):i + 40]} | {b[max(0, i - 40):i + 40]}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--packs", default="dist/hub/packs")
+    ap.add_argument("--out", default="dist/maslul")
+    ap.add_argument("--stats", action="store_true")
+    a = ap.parse_args()
+    st = {"topics": 0, "parts": [], "m": [], "w": [], "min": [], "sims": 0, "nov": 0, "on": 0, "s": 0, "k": {}}
+    files = 0
+    for dom in sorted(Path(a.packs).glob("*/domain.json")):
+        cid = dom.parent.name
+        d = Path(a.out) / "lessons" / cid
+        d.mkdir(parents=True, exist_ok=True)
+        for f in sorted(dom.parent.glob("*.json")):
+            if f.name == "domain.json":
+                continue
+            pk = json.loads(f.read_text(encoding="utf-8"))
+            Ls, out = pk.get("lessons") or [], {}
+            for i, L in enumerate(Ls):
+                t, bl = topic(pk, L, i == 0, i == len(Ls) - 1)
+                check(f"{f.stem}/{L['id']}", [m for p in t["parts"] for m in p["m"]] + t["end"], bl)
+                out[L["id"]] = t
+                st["topics"] += 1
+                st["parts"].append(len(t["parts"]))
+                for p in t["parts"]:
+                    st["m"].append(len(p["m"]))
+                    st["min"].append(p["min"])
+                    for m in p["m"]:
+                        st["k"][m["k"]] = st["k"].get(m["k"], 0) + 1
+                        st["nov"] += "v" not in m
+                        st["on"] += "on" in m
+                        st["s"] += "s" in m
+                        if m["k"] == "say":
+                            st["w"].append(m["w"])
+            op, su = ends(pk)
+            opening = {"q": lead(op), "m": moments(op)}
+            check(f.stem + "/open", opening["m"], op)
+            sections, src = summary(f.stem + "/sum", su)
+            (d / f.name).write_text(json.dumps({"id": f.stem, "open": opening, "topics": out, "sum": sections, "src": src}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            files += 1
+    q = lambda v, k: sorted(v)[min(len(v) - 1, int(len(v) * k))] if v else 0
+    print(f"lessons: {files} chapters, {st['topics']} topics in {sum(st['parts'])} parts (about {q(st['min'], .5)} minutes each), {sum(st['m'])} moments -> {a.out}/lessons")
+    if a.stats:
+        print("parts in a topic", q(st["parts"], 0), q(st["parts"], .5), q(st["parts"], 1), "| minutes in a part", q(st["min"], 0), q(st["min"], .5), q(st["min"], .9), q(st["min"], 1))
+        print("moments in a part", q(st["m"], 0), q(st["m"], .5), q(st["m"], .9), q(st["m"], 1), "| words in a moment of text", q(st["w"], .1), q(st["w"], .5), q(st["w"], .9), q(st["w"], 1))
+        print("kinds", st["k"], "| with no picture of their own", st["nov"], "| with a state", st["s"], "| about a picture elsewhere", st["on"])
+
+
+if __name__ == "__main__":
+    main()

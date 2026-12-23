@@ -221,7 +221,7 @@
   function mark() { touched = Date.now(); }
   D.addEventListener('pointerdown', function () { byKey = false; mark(); }, true);
   D.addEventListener('keydown', function () { byKey = true; mark(); }, true);
-  var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .glbtn, .seg button, .av, .uset, .uchip-me, button, a.tile, a.cc, a.tp, a.part, a.stg-i, a.hook, a.rowl, a.side-link, [role="button"], summary';
+  var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .seg button, .av, .uset, .uchip-me, button, a.tile, a.cc, a.tp, a.part, a.hook, a.rowl, a.side-link, [role="button"], summary';
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(PRESS);
     if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
@@ -229,7 +229,7 @@
     if (b.matches('.seg button') && !byKey && motion()) slide(b);
     if (b.hasAttribute('data-fx-sound')) { setSound(!ON); return; }
     if (b.hasAttribute('data-fin')) { open = 0; setTimeout(function () { celebrate('done', b); }, 0); return; }
-    var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, .uset, .uchip-me, a.tile, a.cc, a.tp, a.part, a.stg-i, a.rowl, a.side-link') ? 'nav' : 'tap';
+    var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, .uset, .uchip-me, a.tile, a.cc, a.tp, a.part, a.rowl, a.side-link') ? 'nav' : 'tap';
     /* an answer that is checked on the press sounds its result, not the press: the screens answer before this runs */
     setTimeout(function () { if (Date.now() - answered > 120) play(name); }, 0);
   }, true);
@@ -320,7 +320,7 @@
   }
   function result(icn) {
     if (!once(icn) || !open || icn.closest('.empty')) return;   /* a result follows answers; the same mark on a screen that only opened says nothing */
-    var topic = icn.closest('.bq-r'), end = icn.closest('.done-s'), ok = icn.classList.contains('ok'), kind = null;
+    var topic = icn.matches('.les-score'), end = icn.closest('.done-s'), ok = icn.classList.contains('ok'), kind = null;
     if (topic) kind = ok ? 'done' : 'again';
     else if (end && icn.classList.contains('big-flame')) kind = 'streak';
     else if (end && icn.closest('.player')) kind = !ok ? 'again' : /עברת/.test((end.querySelector('h1') || {}).textContent || '') ? 'big' : 'done';
@@ -337,10 +337,10 @@
     if (n.nodeType !== 1) return;
     var k, l;
     if (n.matches('.fb')) fbs.push(n);
-    else if (n.matches('.done-ic')) ics.push(n);
+    else if (n.matches('.done-ic, .les-score')) ics.push(n);
     if (!n.firstElementChild) return;
     l = n.querySelectorAll('.fb'); for (k = 0; k < l.length; k++) fbs.push(l[k]);
-    l = n.querySelectorAll('.done-ic'); for (k = 0; k < l.length; k++) ics.push(l[k]);
+    l = n.querySelectorAll('.done-ic, .les-score'); for (k = 0; k < l.length; k++) ics.push(l[k]);
   }
   /* several answers shown at once are a quiz that kept its answers to the end: they count, and only its result sounds */
   function together(fbs) {

@@ -2120,10 +2120,11 @@ window.Campus = (function () {
   function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
 
   /* ---------- simulation API ---------- */
+  var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], home: [] }, redraw = null, stateFns = [];
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -2143,13 +2144,20 @@ window.Campus = (function () {
           var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
-          if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
+          rec.shape = a;
+          if (host.classList.contains('fill')) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
+            var bh = stage.clientHeight || h, lo = a * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
+            h = Math.round(Math.min(bh, sw * hi)); w = Math.min(sw, Math.round(h / lo));
+          }
+          else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
           c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
           ctx.setTransform(d, 0, 0, d, 0, 0); info.w = w; info.h = h; if (redraw) redraw();
         }
-        fit(); window.addEventListener('resize', fit); info.fit = fit; return info;
+        fit(); window.addEventListener('resize', fit); info.fit = fit;
+        if (host.classList.contains('fill') && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
+        return info;
       },
       onDraw: function (fn) { redraw = fn; fn(); },
       redraw: function () { if (redraw) redraw(); },
@@ -2174,7 +2182,9 @@ window.Campus = (function () {
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         show(cur()); fillTrack();
-        return { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
+        var me = { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
+        rec.sliders.push(me); rec.home.push(function () { if (Math.abs(cur() - o.value) > 1e-9) me.set(o.value); });
+        return me;
       },
       /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
       choice: function (o) {
@@ -2187,13 +2197,17 @@ window.Campus = (function () {
           btns.push(b); wrap.appendChild(b);
         });
         paint(); controls.appendChild(wrap);
-        return { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
+        var me = { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
+        rec.home.push(function () { if (now !== o.value) me.set(o.value); });
+        return me;
       },
       toggle: function (o) {
         var on = !!o.value, b = el('button', { class: 'sim-btn', type: 'button', 'aria-pressed': String(on) }, o.label);
         b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); });
         controls.appendChild(b);
-        return { get value() { return on; }, set: function (v) { on = !!v; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); } };
+        var me = { get value() { return on; }, set: function (v) { on = !!v; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); } };
+        rec.home.push(function () { if (on !== !!o.value) me.set(!!o.value); });
+        return me;
       },
       button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { fn(); if (redraw) redraw(); }); controls.appendChild(b); return b; },
       readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { r.innerHTML = html; } }; },
@@ -2354,6 +2368,30 @@ window.Campus = (function () {
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
       setState: function (s) { stateFns.forEach(function (f) { f(s); }); if (redraw) redraw(); },
+      home: function () { rec.home.forEach(function (f) { f(); }); if (redraw) redraw(); },      /* every slider and button as the figure was first shown */
+      /* The same state, reached the way a hand would reach it: every slider that the state moves travels to its new place, so
+         the eye sees what changed. A hand on the figure stops it. ms: how long (0: at once). */
+      glide: function (s, ms) {
+        var sl = rec.sliders, a = sl.map(function (x) { return x.value; }), t0 = 0;
+        if (rec.gl) cancelAnimationFrame(rec.gl);
+        rec.gl = 0;
+        api.setState(s);
+        var b = sl.map(function (x) { return x.value; }), go = [];
+        a.forEach(function (v, i) { if (isFinite(v) && isFinite(b[i]) && Math.abs(v - b[i]) > 1e-9) go.push(i); });
+        if (go.length && rec.pick) rec.pick(go[0]);
+        if (!go.length || !ms || paused) return;
+        function stop() { if (rec.gl) cancelAnimationFrame(rec.gl); rec.gl = 0; host.removeEventListener('pointerdown', stop, true); }
+        function step(t) {
+          if (!t0) t0 = t;
+          var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+          if (k >= 1) { stop(); api.setState(s); return; }
+          go.forEach(function (i) { sl[i].set(a[i] + (b[i] - a[i]) * e); });
+          rec.gl = requestAnimationFrame(step);
+        }
+        go.forEach(function (i) { sl[i].set(a[i]); });
+        host.addEventListener('pointerdown', stop, true);
+        rec.gl = requestAnimationFrame(step);
+      },
       /* Orthographic 3D helper. p=[x,y,z] with z up; view={yaw,pitch,scale,cx,cy}. Returns screen x,y and depth d (larger = farther). */
       project: function (p, v) {
         var cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
@@ -2386,12 +2424,47 @@ window.Campus = (function () {
     try { def(host, api); } catch (e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
     return api;
   }
+  /* The controls of a figure that fills the box its screen gives it (Campus.stage, or a frame with ?fill). The picture comes
+     first. On a wide box: the sliders in a row, the buttons under them, and one last line for the sentence with the numbers of
+     this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the slider
+     that the text moved last (or the buttons, when there is no slider), and a button that opens the figure on the whole
+     screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. */
+  function deck(fig, api) {
+    var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' });
+    var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
+    ctls.forEach(function (x) { slide.appendChild(x); });
+    var names = ctls.length > 1 ? el('div', { class: 'dk-names', role: 'group', 'aria-label': 'מה משנים' }) : null;
+    function pick(i) { ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
+    if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
+    if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
+    rest.forEach(function (n) { row.appendChild(n); });
+    var bar = el('div', { class: 'dk-bar' });
+    if (rest.length) c.appendChild(row);
+    say.forEach(function (n) { bar.appendChild(n); });
+    if (note.length) {
+      var box = el('div', { class: 'dk-note', hidden: '' }), i = el('button', { type: 'button', class: 'dk-i', 'aria-expanded': 'false', 'aria-label': 'מה פושט בהדגמה הזאת' }, 'i');
+      note.forEach(function (n) { box.appendChild(n); });
+      i.addEventListener('click', function () { box.hidden = !box.hidden; i.setAttribute('aria-expanded', String(!box.hidden)); });
+      stage.appendChild(box); bar.appendChild(i);
+    }
+    if (bar.firstChild) c.appendChild(bar);
+    fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
+    if (ctls.length || rest.length) {
+      var line = el('div', { class: 'dk-line' }), open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      open.addEventListener('click', function () { if (fig._open) fig._open(); });
+      c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+    }
+    if (say.length) fig._say = say[0];
+  }
   function mountSim(fig) {
     if (fig._api || fig._tried) return fig._api;
     fig._tried = true;
     var id = fig.dataset.sim, def = simDefs[id] || glossDefs[id];       /* a glossary drawing can stand alone too (the glossary of the new screens) */
     if (!def) { fig.insertBefore(el('div', { class: 'sim-missing' }, 'סימולציה חסרה: ' + id), fig.firstChild); return null; }
     fig._api = simApis[id] = mountInto(fig, def, id);
+    if (fig.classList.contains('fill')) deck(fig, fig._api);
     return fig._api;
   }
   function watch(node, onShow) {
@@ -3069,7 +3142,58 @@ window.Campus = (function () {
     watch(fig, function (f) { var a = mountSim(f); if (a && gl && glossDefs[f.dataset.sim]) timeHold(f, a); });
     requestAnimationFrame(frame);
     fontsThenRedraw();
-    return { set: function (s) { var api = mountSim(fig); if (api) { try { api.setState(s); } catch (e) { console.error('bad state for simulation', e); } } } };
+    return { set: function (s, ms) { var api = mountSim(fig); if (api) { try { if (ms) api.glide(s, ms); else api.setState(s); } catch (e) { console.error('bad state for simulation', e); } } } };
+  }
+  /* The stage of a lesson: one page holds every simulation of the chapter and shows one of them at a time, in the box that the
+     screen of the lesson gives it (maslul/lesson.js, in a frame made by tools/build_hub_apollo.py). A simulation is built when it
+     is first asked for and then stays as it was left, resting while another one is shown.
+       show(id, state, ms, fresh)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it began
+       tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
+                                   once it is built and when it comes, {sim, touch, say} when a hand moves it, with what it says then, and
+                                   {sim, open} when it is asked for on the whole screen */
+  function stage(host, tell) {
+    readColors(); tip = $('#tip');
+    if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
+    var figs = {}, now = '', said = '', W = 0, held = false;
+    requestAnimationFrame(frame); fontsThenRedraw();
+    function want(id) {
+      var f = figs[id]; if (!f || !f._api) return;
+      var c = f.querySelector('.sim-controls');
+      tell({ sim: id, want: Math.round(f.clientWidth * (f._api.rec.shape || 0.6)) + (c ? c.offsetHeight : 0) });
+    }
+    function speak(id) {
+      var f = figs[id], t = f._say ? f._say.innerHTML : '';
+      f.classList.add('said');
+      if (t !== said) { said = t; tell({ sim: id, touch: true, say: t }); }
+    }
+    function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
+    function make(id) {
+      if (figs[id]) return figs[id];
+      var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); host.appendChild(f);
+      var api = mountSim(f); if (api) api.rec.visible = false;
+      f._open = function () { tell({ sim: id, open: true }); };
+      function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open'); }
+      f.addEventListener('pointerdown', function (e) { if (mine(e)) { held = true; soon(id); } }, true);
+      f.addEventListener('pointermove', function () { if (held) soon(id); }, true);
+      ['input', 'click'].forEach(function (ev) { f.addEventListener(ev, function (e) { if (e.isTrusted && mine(e)) soon(id); }); });
+      return f;
+    }
+    window.addEventListener('pointerup', function () { held = false; });
+    window.addEventListener('pointercancel', function () { held = false; });
+    window.addEventListener('resize', function () { if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
+    return {
+      get now() { return now; },
+      ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
+      show: function (id, s, ms, fresh) {
+        var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
+        said = '';
+        Object.keys(figs).forEach(function (k) { var x = figs[k]; x.classList.toggle('on', k === id); x.classList.remove('said'); if (x._api) x._api.rec.visible = k === id; });
+        now = f ? id : '';
+        if (!api) return;
+        try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
+        if (!same) { W = host.clientWidth; want(id); }
+      }
+    };
   }
   function start() {
     try { DATA = JSON.parse($('#chapter-data').textContent); } catch (e) { console.error('chapter data is not valid JSON', e); DATA = {}; }
@@ -3124,7 +3248,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };

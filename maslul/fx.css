@@ -13,6 +13,7 @@
   --t-pop:.16s;                                  /* a small window; it leaves faster than it came */
   --t-move:.24s;                                 /* a screen, a fold, a question */
   --t-panel:.32s;                                /* a panel */
+  --t-scene:.5s;                                 /* the picture that fills a lesson changes behind the words */
 }
 
 /* the layer the stars fly in: above the screens, never in the way of a press */
@@ -27,7 +28,7 @@
 .fx-nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15.5px;color:var(--ink2);background:none;border:0;width:100%;text-align:start;flex:none}
 .fx-nav:hover{background:var(--sf2)}
 .fx-nav:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
-.fx-nav.fx-snd>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+:is(.fx-nav,.lnk).fx-snd>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 @media (min-width:761px) and (max-width:1100px){.fx-nav{justify-content:center;padding:0}.fx-nav.fx-snd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .fx-snd[aria-pressed="false"]{color:var(--mut)}
 .fx-btn.fx-end{margin-inline-start:auto}
@@ -54,9 +55,9 @@
 /* a press: the surface answers the finger */
 .fx-on .btn{transition:transform var(--t-press) var(--ease-out),box-shadow var(--t-press) var(--ease-out)}
 .fx-on .opt,.fx-on .tile,.fx-on .cc,.fx-on .tp,.fx-on .nav-i,.fx-on .fx-nav,.fx-on .tab{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),background-color var(--t-press)}
-.fx-on .iconbtn,.fx-on .fx-btn,.fx-on .glbtn,.fx-on .uset,.fx-on .rk-fab-b{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),color var(--t-press)}
+.fx-on .iconbtn,.fx-on .fx-btn,.fx-on .uset,.fx-on .rk-fab-b{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),color var(--t-press)}
 .fx-on .opt:active:not([disabled]),.fx-on .tile:active,.fx-on .cc:active,.fx-on .tp:active{transform:scale(.985)}
-.fx-on .nav-i:active,html:not(.iphone).fx-on .tab:active,.fx-on .fx-btn:active,.fx-on .glbtn:active,.fx-on .uset:active,.fx-on .rk-fab-b:active{transform:scale(.96)}
+.fx-on .nav-i:active,html:not(.iphone).fx-on .tab:active,.fx-on .fx-btn:active,.fx-on .uset:active,.fx-on .rk-fab-b:active{transform:scale(.96)}
 
 /* under a mouse: a course card lifts a little and its photograph comes closer */
 @media (hover:hover) and (pointer:fine){
@@ -74,36 +75,44 @@
   .fx-on details[open]::details-content{block-size:auto;opacity:1;overflow-y:visible;
     transition:block-size var(--t-move) var(--ease-out),opacity var(--t-move),content-visibility var(--t-move) allow-discrete,overflow-y 0s var(--t-move) allow-discrete}
 }
-.fx-on .toc-all summary i,.fx-on .xans>summary::after{transition:transform var(--t-move) var(--ease-out)}
+.fx-on .les-more>summary .ic{transition:transform var(--t-move) var(--ease-out)}
 
-/* a small window grows out of what opened it: a marked word (its origin is set in tipShow, app.js), Riki, a session of the schedule */
-.fx-on .xt-tip,.fx-on .rk-fab-n,.fx-on .sc-pop{transition:opacity var(--t-pop) var(--ease-out),transform var(--t-pop) var(--ease-out),display var(--t-pop) allow-discrete}
-.fx-on .xt-tip[hidden],.fx-on .rk-fab-n[hidden]{opacity:0;transform:scale(.97);transition-duration:.1s;pointer-events:none}
+/* a small window grows out of what opened it: Riki, a session of the schedule */
+.fx-on .rk-fab-n,.fx-on .sc-pop{transition:opacity var(--t-pop) var(--ease-out),transform var(--t-pop) var(--ease-out),display var(--t-pop) allow-discrete}
+.fx-on .rk-fab-n[hidden]{opacity:0;transform:scale(.97);transition-duration:.1s;pointer-events:none}
 .fx-on .rk-fab-n{transform-origin:left bottom}
 .fx-on .sc-pop.after{transform-origin:right top}
 .fx-on .sc-pop.before{transform-origin:left top}
 @starting-style{
-  .fx-on .xt-tip,.fx-on .rk-fab-n,.fx-on .sc-pop{opacity:0;transform:scale(.96)}
+  .fx-on .rk-fab-n,.fx-on .sc-pop{opacity:0;transform:scale(.96)}
 }
 
-/* the panels of a chapter, where they cover the text (on a wide screen they stand beside it, and simply appear) */
-@media (max-width:1199px){
-  .fx-on .gl,.fx-on .toc{transition:transform var(--t-panel) var(--ease-drawer),display var(--t-panel) allow-discrete}
-  .fx-on .gl-scrim,.fx-on .toc-scrim{transition:opacity var(--t-panel) var(--ease-out),display var(--t-panel) allow-discrete}
-  .fx-on .gl[hidden],.fx-on .toc[hidden],.fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{transition-duration:.2s;pointer-events:none}
-  .fx-on .gl[hidden]{transform:translateX(-100%)}
-  .fx-on .toc[hidden]{transform:translateX(100%)}
-  .fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{opacity:0}
-  @starting-style{
-    .fx-on .gl{transform:translateX(-100%)}
-    .fx-on .toc{transform:translateX(100%)}
-    .fx-on .gl-scrim,.fx-on .toc-scrim{opacity:0}
-  }
+/* the panels of a lesson: the contents come from the side of the words, the glossary from the side of the picture */
+.fx-on .gl,.fx-on .toc{transition:transform var(--t-panel) var(--ease-drawer),display var(--t-panel) allow-discrete}
+.fx-on .gl-scrim,.fx-on .toc-scrim{transition:opacity var(--t-panel) var(--ease-out),display var(--t-panel) allow-discrete}
+.fx-on :is(.gl,.toc,.gl-scrim,.toc-scrim)[hidden]{transition-duration:.2s;pointer-events:none}
+.fx-on .gl[hidden]{transform:translateX(-100%)}
+.fx-on .toc[hidden]{transform:translateX(100%)}
+.fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{opacity:0}
+@starting-style{
+  .fx-on .gl{transform:translateX(-100%)}
+  .fx-on .toc{transform:translateX(100%)}
+  .fx-on .gl-scrim,.fx-on .toc-scrim{opacity:0}
 }
-@media (max-width:760px){
-  .fx-on .gl[hidden]{transform:translateY(100%)}
-  @starting-style{.fx-on .gl{transform:translateY(100%)}}
-}
+
+/* a lesson (lesson.js): the reader's own scroll lights the passage that is read and changes the picture behind it. Both are
+   quiet, light only, so the eye stays on the words */
+.fx-on .les-bg,.fx-on .les-stage,.fx-on .les-film{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-p,.fx-on .les-col{transition:opacity var(--t-panel) var(--ease-out)}
+.fx-on .les-seg i::after{transition:transform var(--t-panel) var(--ease-out)}
+.fx-on .les-def{animation:fx-up var(--t-move) var(--ease-out)}
+.fx-on .les-say{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
+.fx-on .les .go,.fx-on .les-top :is(a,button),.fx-on .les-play{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press),opacity var(--t-press)}
+.fx-on .les .go:active:not([disabled]),.fx-on .les-top :is(a,button):active,.fx-on .les-film>button:active .les-play{transform:scale(.97)}
+.fx-on .ck .opt i{transition:background-color var(--t-press),border-color var(--t-press)}
+/* the first lesson ever: an arrow under the first words says that the page is rolled, three times and no more */
+.fx-on .hinting .les-p:first-child .les-in::after{animation:fx-dn 1.5s var(--ease-in-out) .8s 3}
+@keyframes fx-dn{50%{transform:translateY(8px)}}
 
 /* a choice between two or three: the mark slides to the one that was picked (fx.js moves it) */
 .fx-on .seg button.fx-slide{position:relative;isolation:isolate;background:none!important;box-shadow:none!important}
@@ -129,11 +138,10 @@
 @keyframes fx-step{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
 
 /* something finished: the mark springs in, and the words follow it */
-.fx-on .done-s .done-ic,.fx-on .bq-r .done-ic{animation:fx-spring .6s cubic-bezier(.25,1.7,.45,1) backwards}
+.fx-on .done-s .done-ic{animation:fx-spring .6s cubic-bezier(.25,1.7,.45,1) backwards}
 .fx-on .done-s .done-ic.big-flame .ic{animation:fx-flame 1.6s ease-in-out .5s 2;transform-origin:50% 90%}
 .fx-on .done-s h1{animation:fx-up .35s var(--ease-out) .12s backwards}
 .fx-on .done-s p,.fx-on .done-s .week,.fx-on .done-s .done-a{animation:fx-up .35s var(--ease-out) .2s backwards}
-.fx-on .bq-r{animation:fx-up .3s var(--ease-out)}
 @keyframes fx-spring{from{transform:scale(.8) rotate(-12deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 @keyframes fx-flame{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.06) rotate(3deg)}}
 

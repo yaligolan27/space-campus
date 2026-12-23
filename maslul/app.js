@@ -96,8 +96,6 @@
   var PACKS = {};                                 /* chapter id -> pack (promise), loaded when a lesson opens */
   var VIEW = { part: null, chapter: null };       /* what the course screen shows, when the learner picks a part or a chapter */
   var LEAVE = null;                               /* what the open screen must undo when another one opens */
-  var CLEAN = [];                                 /* what the open step must undo when the next step is drawn (listeners of its simulations) */
-  function flush() { CLEAN.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
   /* the two spaces of the same screens: the campus of the digital courses, and the system of the in-person course, with
      its own record, its own daily practice, the schedule, the attendance, Riki and, for its staff, the commanders' system
      and the dashboard. */
@@ -918,7 +916,7 @@
     }
     return '';
   }
-  function dropLeave() { flush(); if (LEAVE) { try { LEAVE(); } catch (e) {} LEAVE = null; } }
+  function dropLeave() { if (LEAVE) { try { LEAVE(); } catch (e) {} LEAVE = null; } }
 
   /* ---------- the "continue" hero ---------- */
   function hero(s, where) {
@@ -1194,7 +1192,7 @@
   }
   /* after a guess: what will be seen in the simulation below, and why */
   function guessed(ok, w, reveal) {
-    return '<div class="gfb" role="status"><b>' + (ok ? 'ניחוש נכון' : (reveal ? 'התשובה: ' : 'מפתיע, אבל לא: ') + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '<p class="gfb-n">עכשיו בדקו את זה בסימולציה שמתחת.</p></div>';
+    return '<div class="gfb" role="status"><b>' + (ok ? 'ניחוש נכון' : (reveal ? 'התשובה: ' : 'מפתיע, אבל לא: ') + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '<p class="gfb-n">עכשיו רואים את זה בסימולציה.</p></div>';
   }
 
   /* ---------- the player: a lesson, an exam or the practice, one screen per step, full screen ---------- */
@@ -1203,8 +1201,7 @@
     dropLeave();
     var i = Math.min(o.at || 0, o.steps.length - 1), cur = null, started = Date.now(), auto = null;
     document.body.classList.add('in-player');
-    if (!o.gloss) GL.pk = null;
-    LEAVE = function () { stopAuto(); document.body.classList.remove('in-player', 'gl-open'); document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', stopAuto); GL.pk = null; };
+    LEAVE = function () { stopAuto(); document.body.classList.remove('in-player'); document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', stopAuto); };
     /* after a right answer to a quiz that only checks (no result in the record), the next question comes by itself */
     function stopAuto() { if (auto) { clearTimeout(auto); auto = null; var b = document.querySelector('#pfoot .btn.auto'); if (b) b.classList.remove('auto'); } }
     document.addEventListener('pointerdown', stopAuto);
@@ -1213,16 +1210,13 @@
     }
     function draw() {
       var st = o.steps[i];
-      flush();
       APP.innerHTML = '<div class="player">' +
         '<header class="ptop"><a class="iconbtn" href="' + o.close + '" aria-label="יציאה, ההתקדמות נשמרת">' + ic('x') + '</a>' +
         '<div class="steps" role="progressbar" aria-label="' + esc(o.label) + '" aria-valuemin="1" aria-valuemax="' + o.steps.length + '" aria-valuenow="' + (i + 1) + '">' + bar() + '</div>' +
-        (o.gloss && GL.pk ? '<button type="button" class="glbtn" data-gl-toggle aria-pressed="' + GL.open + '" aria-controls="gl">' + ic('book') + '<span>מילון</span></button>' : '') +
         '<span class="left num">' + esc(o.left ? o.left(i) : (i + 1) + ' מתוך ' + o.steps.length) + '</span></header>' +
         '<main class="stage" id="main"></main>' +
-        '<footer class="pfoot"><div class="pfoot-in" id="pfoot"></div></footer></div>' + (o.gloss ? glHtml() : '');
+        '<footer class="pfoot"><div class="pfoot-in" id="pfoot"></div></footer></div>';
       cur = st.render(document.getElementById('main')) || {};
-      if (o.gloss && GL.pk) { GL.step = glIds(document.getElementById('main')); glBody(); }
       foot();
       window.scrollTo(0, 0);
       var h = document.querySelector('.stage h1, .stage h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -1511,60 +1505,13 @@
     PACKS[cid].catch(function () { delete PACKS[cid]; });
     return PACKS[cid];
   }
-  function fixHtml(h) { return String(h || '').replace(/src="([a-z][a-z0-9]*-sims)\//g, 'src="../hub/$1/'); }   /* <course>-sims/ of the pack */
-  /* the simulations of a step: their frames take the height they report, and the links in the text set them.
-     A simulation taller than a little over half the screen is drawn smaller, whole (the user, 2026-12-20: they filled the
-     screen and were hard to use): the frame keeps its own width and height inside, and is scaled as one piece. */
-  function simFit(x) {
-    if (!x.h) return;
-    var fr = x.f.parentNode, W = x.f.closest('.xsim').clientWidth, k = innerWidth > 760 ? Math.max(0.75, Math.min(1, innerHeight * 0.56 / x.h)) : 1;
-    x.f.style.height = x.h + 'px';
-    if (k < 0.99 && W) { x.f.style.width = W + 'px'; x.f.style.transform = 'scale(' + k.toFixed(3) + ')'; fr.style.width = Math.floor(W * k) + 'px'; fr.style.height = Math.floor(x.h * k) + 'px'; }
-    else { x.f.style.width = ''; x.f.style.transform = ''; fr.style.width = ''; fr.style.height = ''; }
-  }
-  function wireSims(host) {
-    var frames = {};
-    function onSize() { Object.keys(frames).forEach(function (id) { simFit(frames[id]); }); }
-    [].forEach.call(host.querySelectorAll('.xsim iframe'), function (f) { var id = f.closest('.xsim').getAttribute('data-sim'); frames[id] = { f: f, ready: false, wait: null }; f.loading = 'eager'; });
-    function send(x, id, st) { try { x.f.contentWindow.postMessage({ apolloSimSet: id, state: st }, '*'); } catch (e) {} }
-    function onMsg(e) {
-      var d = e.data || {}, x = frames[d.apolloSim];
-      if (!x || e.source !== x.f.contentWindow) return;
-      if (d.h > 0) { x.h = Math.ceil(d.h); simFit(x); }
-      if (d.ready) { x.ready = true; x.f.closest('.xsim').classList.add('on'); if (x.wait) send(x, d.apolloSim, x.wait); x.wait = null; }
-    }
-    function onClick(e) {
-      var a = e.target.closest && e.target.closest('a.apx-set'); if (!a || !host.contains(a)) return;
-      e.preventDefault();
-      var x = frames[a.getAttribute('data-sim')], st = null; if (!x) return;
-      try { st = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
-      if (x.ready) send(x, a.getAttribute('data-sim'), st); else x.wait = st;
-      var r = x.f.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) x.f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    window.addEventListener('message', onMsg); host.addEventListener('click', onClick); window.addEventListener('resize', onSize); window.addEventListener('maslul:fit', onSize);
-    CLEAN.push(function () { window.removeEventListener('message', onMsg); window.removeEventListener('resize', onSize); window.removeEventListener('maslul:fit', onSize); });
-  }
-  /* ---------- the glossary of the chapter: tap a marked word in the text and its card opens at the side ----------
-     The words come from the pack (pk.terms: t, en, d, id, k, l, f, s, a, r, v); the marks in the text are
-     <span class="xt" data-term="id"> (tools/build_hub_apollo.py). The panel stays open from step to step until it is
-     closed, so it goes along with the reading; on a phone it is a sheet from below.
-     In a chapter (the user, 2026-12-20 19:21 IL and 2026-12-21: "back to how it looked, only in the colours and letters
-     of the new design"): the glossary and the contents are built as the previous chapter page had them (engine/campus.js,
-     buildGlossary / buildMap). On a wide screen the glossary always stands at the right of the reading and the contents
-     at its left, with no button that opens or closes them. The glossary lists every word of the chapter in its order,
-     each a full card with its drawing; a press on a word in the text rolls the glossary to its card and lights it. A
-     word under the pointer shows a short explanation in a small window. On a narrow screen both are drawers, and a
-     press on a word opens that small window beside it, so the reading stays in view. */
-  var GL = { pk: null, cid: null, open: false, sel: null, q: '', f: 'all', step: [] };
-  function sideWide() { return innerWidth >= 1200; }                     /* room for a card at each side of the reading */
-  function chapOn() { return !!document.querySelector('.player.chap'); }
-  function sideDocked() { return chapOn() && sideWide(); }
+  /* ---------- the glossary of a chapter ----------
+     Every word and formula of the chapter in its order, with its drawing, in a panel that the button "מונחים" of a lesson
+     opens (lesson.js, lesson.css). In the text a marked word opens its meaning in place (word(), lesson.js), and from there
+     one press leads to its place here. The words come from the pack (pk.terms: t, en, d, id, k, l, f, s, a, r, v); the marks
+     in the text are <span class="xt" data-term="id"> (tools/build_hub_apollo.py) and the ones that markTerms() adds. */
+  var GL = { pk: null, cid: null, open: false, sel: null, q: '', f: 'all' };
   function glTerm(id) { return GL.pk && (GL.pk.terms || []).filter(function (t) { return t.id === id; })[0]; }
-  function glIds(host) {                           /* the words marked in a step, in order, once each */
-    var seen = {}, out = [];
-    [].forEach.call((host || document).querySelectorAll('.xt[data-term]'), function (x) { var id = x.getAttribute('data-term'); if (!seen[id] && glTerm(id)) { seen[id] = 1; out.push(id); } });
-    return out;
-  }
   function glWhere(t) {                            /* the lesson step that explains the word */
     if (!t.a || !GL.pk) return null;
     var L = (GL.pk.lessons || []).filter(function (l) { return (l.sections || []).indexOf(t.a) >= 0; })[0];
@@ -1573,12 +1520,12 @@
   function glCard(t) {                             /* a word: name, English, the full explanation, formula, symbols, its drawing, where it is explained, the words beside it */
     var w = glWhere(t), rel = (t.r || []).map(glTerm).filter(Boolean);
     return '<article class="gl-card' + (t.id === GL.sel ? ' hit' : '') + '" data-gl-id="' + esc(t.id) + '" aria-label="' + esc(t.t) + '">' +
-      '<div class="gl-h"><b class="gl-he">' + esc(t.t) + '</b>' + (t.en ? ' <bdi class="gl-en" dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</div>' +
+      '<h3 class="gl-h"><span class="gl-he">' + esc(t.t) + '</span>' + (t.en ? ' <bdi class="gl-en" dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</h3>' +
       '<p>' + (t.l || esc(t.d)) + '</p>' +
       (t.f ? '<div class="gl-f" dir="ltr">' + t.f + '</div>' : '') +
       (t.s && t.s.length ? '<ul class="gl-s">' + t.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
       (t.v && GL.pk.slug ? '<div class="gl-v" data-v="' + esc(t.v) + '" data-n="' + esc(t.t) + '"></div>' : '') +
-      (w || rel.length ? '<div class="gl-l">' + (w ? '<a href="' + w + '">איפה זה מוסבר ←</a>' : '') +
+      (w || rel.length ? '<div class="gl-l">' + (w ? '<a href="' + w + '">איפה זה מוסבר</a>' : '') +
         rel.map(function (r) { return '<button type="button" data-gl="' + esc(r.id) + '">' + esc(r.t) + '</button>'; }).join('') + '</div>' : '') +
       '</article>';
   }
@@ -1591,11 +1538,10 @@
   }
   function glHtml() {
     if (!GL.pk) return '';
-    return '<div class="gl-scrim" data-gl-x' + (GL.open ? '' : ' hidden') + '></div><aside class="gl" id="gl" aria-label="מילון המושגים של הפרק"' + (GL.open ? '' : ' hidden') + '>' +
-      '<div class="gl-top"><span class="gl-ic">' + ic('book') + '</span><div class="grow"><b>מילון המושגים</b><small>' + esc('פרק ' + GL.pk.num + ' · ' + ((GL.pk.terms || []).length) + ' מונחים') + '</small></div>' +
-      '<button type="button" class="iconbtn" data-gl-x aria-label="סגירת המילון">' + ic('x') + '</button></div>' +
-      '<div class="gl-tools"><label class="gl-search">' + ic('search') + '<span class="sr">חיפוש במילון</span><input type="search" placeholder="חיפוש מונח" value="' + esc(GL.q) + '" data-gl-q></label>' +
-      '<div class="gl-chips" role="group" aria-label="סוג">' + [['all', 'הכל'], ['term', 'מונחים'], ['formula', 'נוסחאות']].map(function (x) { return '<button type="button" data-gl-f="' + x[0] + '" aria-pressed="' + (GL.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+    return '<div class="gl-scrim" data-gl-x hidden></div><aside class="gl" id="gl" aria-label="המונחים של הפרק" hidden>' +
+      '<div class="gl-top"><button type="button" class="lnk" data-gl-x>' + ic('x') + '<span>לסגור</span></button><h2>מונחים</h2></div>' +
+      '<div class="gl-tools"><label class="gl-search">' + ic('search') + '<span class="sr">חיפוש מונח</span><input type="search" placeholder="חיפוש" value="' + esc(GL.q) + '" data-gl-q></label>' +
+      '<div class="gl-chips" role="group" aria-label="סוג">' + [['all', 'הכול'], ['term', 'מונחים'], ['formula', 'נוסחאות']].map(function (x) { return '<button type="button" data-gl-f="' + x[0] + '" aria-pressed="' + (GL.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="gl-body" id="glBody">' + glList() + '</div></aside>';
   }
   /* the drawing of a word is a frame of the simulations page: it is put in when its card comes near the part of the
@@ -1604,8 +1550,8 @@
   function glViz() {
     if (glIO) { glIO.disconnect(); glIO = null; }
     var b = document.getElementById('glBody'); if (!b || !GL.pk || !window.IntersectionObserver) return;
-    /* the drawing stands straight on its card, in the colours of the theme (?gl=, tools/build_hub_apollo.py) */
-    var src = '../hub/' + (GL.pk.domain || 'apollo') + '-sims/' + GL.pk.slug + '.html?gl=' + (R.getAttribute('data-theme') === 'light' ? 'light' : 'dark') + '#';
+    /* the drawing stands straight on the panel, in the colours of the lesson (?gl=dark, tools/build_hub_apollo.py) */
+    var src = '../hub/' + (GL.pk.domain || C.id) + '-sims/' + GL.pk.slug + '.html?gl=dark#';
     glIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target, f = v.querySelector('iframe');
@@ -1615,12 +1561,11 @@
     }, { root: b, rootMargin: '400px 0px' });
     [].forEach.call(b.querySelectorAll('.gl-v[data-v]'), function (v) { glIO.observe(v); });
   }
-  function glSync() {                              /* the panel, the button and the marks in the text agree */
+  function glSync() {                              /* the panel and its button agree */
     var g = document.getElementById('gl'), sc = document.querySelector('.gl-scrim'), b = document.querySelector('[data-gl-toggle]');
     if (g) g.hidden = !GL.open; if (sc) sc.hidden = !GL.open;
-    if (b && b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(GL.open));
-    document.body.classList.toggle('gl-open', !!GL.open && !!g); window.dispatchEvent(new Event('maslul:fit'));
-    [].forEach.call(document.querySelectorAll('.xt[data-term]'), function (x) { x.classList.toggle('on', GL.open && x.getAttribute('data-term') === GL.sel); });
+    if (b) b.setAttribute('aria-pressed', String(GL.open));
+    document.body.classList.toggle('gl-open', !!GL.open && !!g);
   }
   function glBody() { var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); b.scrollTop = 0; } glViz(); glSync(); }
   function glOpen(id) {                            /* the glossary; with a word: rolled to its card, which is lit */
@@ -1642,23 +1587,17 @@
     });
   }
   function glClose() {
-    if (sideDocked()) return;                      /* at the side of the chapter: always there */
     var had = document.activeElement && document.activeElement.closest && document.activeElement.closest('#gl'); GL.open = false; glSync();
-    if (had) { var b = document.querySelector('.ptop [data-gl-toggle], .ptop [data-toc-toggle]'); if (b) b.focus(); }
+    if (had) { var b = document.querySelector('.les-top [data-gl-toggle]'); if (b) b.focus(); }
   }
   var XTSEL = '.xt[data-term],.xt[data-xt]';
-  function termPress(x) {                          /* a marked word is pressed */
-    var id = x.getAttribute('data-term');
-    if (id && (sideDocked() || !chapOn())) { tipHide(); glOpen(id); }   /* the glossary is beside the reading: it rolls to the word */
-    else if (tipFor === x && tipPin) tipHide();
-    else tipShow(x, true);                         /* no glossary in view (a phone), or a word of another chapter: the small window */
-  }
+  function termPress(x) { if (LES) LES.word(x); }  /* a marked word is pressed: its meaning opens under the words it stands in */
   document.addEventListener('click', function (e) {
     if (!GL.pk || !e.target.closest) return;
     var x = e.target.closest(XTSEL);
     if (x) { e.preventDefault(); termPress(x); return; }
     var t = e.target.closest('[data-gl],[data-gl-x],[data-gl-toggle],[data-gl-f]'); if (!t) return;
-    if (t.hasAttribute('data-gl')) { tipHide(); glOpen(t.getAttribute('data-gl')); }
+    if (t.hasAttribute('data-gl')) glOpen(t.getAttribute('data-gl'));
     else if (t.hasAttribute('data-gl-x')) glClose();
     else if (t.hasAttribute('data-gl-toggle')) { if (GL.open) glClose(); else { glOpen(null); var q = document.querySelector('#gl [data-gl-q]'); if (q && innerWidth > 760) q.focus(); } }
     else { GL.f = t.getAttribute('data-gl-f'); [].forEach.call(document.querySelectorAll('#gl [data-gl-f]'), function (b) { b.setAttribute('aria-pressed', String(b === t)); }); glBody(); }
@@ -1666,8 +1605,7 @@
   document.addEventListener('input', function (e) { if (GL.pk && e.target.matches && e.target.matches('[data-gl-q]')) { GL.q = e.target.value; var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); glViz(); } } });
   document.addEventListener('keydown', function (e) {
     if (!GL.pk) return;
-    if (e.key === 'Escape' && tipFor) { tipHide(); return; }
-    if (e.key === 'Escape' && GL.open && !sideDocked()) { glClose(); return; }
+    if (e.key === 'Escape' && GL.open) { glClose(); return; }
     var x = e.target.closest && e.target.closest(XTSEL);
     if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); termPress(x); }
   }, true);
@@ -1679,58 +1617,20 @@
       if (d.ready) f.parentNode.classList.add('on');
     });
   });
-  /* the small window of a marked word: its name, English and short explanation, as the previous chapter page showed it
-     under the pointer. Under the pointer or the keyboard it only tells; pressed (a phone, or a word of another
-     chapter) it stays until a press elsewhere, stands above the word so the next lines stay readable, and carries one
-     way on: to the card in the glossary, or to the chapter that explains the word. It lies on the page, so it goes
-     with the reading. Nothing is redrawn, no address changes. */
-  var TIP = null, tipFor = null, tipPin = false;
-  function tipHide() { if (TIP) TIP.hidden = true; tipPin = false; if (tipFor) { tipFor.removeAttribute('aria-describedby'); tipFor.classList.remove('tip'); tipFor = null; } }
+  /* what a marked word says: a word of this chapter, or of another chapter of the course */
   function tipOf(x) {
     var t = x.hasAttribute('data-term') ? glTerm(x.getAttribute('data-term')) : null;
     if (t) return { t: t.t, en: t.en, d: t.d, own: t };
     var o = (GL.xt || [])[+x.getAttribute('data-xt')], c = o && chapter(o.ch);
     return o ? { t: o.t, en: o.en, d: o.d, from: c, href: c ? stageHref(c, o.L || 'open', o.L ? o.s : 0) : '' } : null;
   }
-  function tipShow(x, pin) {
-    var d = tipOf(x); if (!d) return;
-    if (!TIP) { TIP = document.createElement('div'); TIP.id = 'xtTip'; document.body.appendChild(TIP); }
-    tipHide();
-    var where = d.from ? 'מוסבר בפרק ' + d.from.num + ': ' + d.from.short : '';
-    TIP.className = 'xt-tip' + (pin ? ' pin' : ''); TIP.setAttribute('role', pin ? 'group' : 'tooltip'); TIP.setAttribute('aria-label', d.t);
-    TIP.innerHTML = '<div class="xt-tip-h"><b>' + esc(d.t) + '</b>' + (d.en ? '<i aria-hidden="true">·</i><bdi dir="ltr">' + esc(d.en) + '</bdi>' : '') + '</div><p>' + esc(d.d) + '</p>' +
-      (d.own ? pin ? '<button type="button" class="xt-tip-a" data-gl="' + esc(d.own.id) + '">' + (d.own.v ? 'לפתוח במילון, עם המחשה' : 'לפתוח במילון') + '</button>'
-                   : '<small>' + (d.own.v ? 'לחיצה פותחת את המונח במילון, עם המחשה' : 'לחיצה פותחת את המונח במילון') + '</small>'
-             : where ? pin && d.href ? '<a class="xt-tip-a" href="' + d.href + '">' + esc(where) + ' ←</a>' : '<small>' + esc(where) + '</small>' : '');
-    TIP.hidden = false; tipFor = x; tipPin = !!pin; x.setAttribute('aria-describedby', 'xtTip'); x.classList.add('tip');
-    var r = x.getClientRects()[0] || x.getBoundingClientRect(), w = TIP.offsetWidth, h = TIP.offsetHeight, top = r.bottom + 8;
-    var bar = document.querySelector('.ptop'), min = (bar ? bar.getBoundingClientRect().bottom : 0) + 8;
-    /* a pinned window stands above the word, over lines already read, so the next lines stay in sight; with no room
-       above, the page moves down by the little that is missing. A hovering one stands under the word, as it always did. */
-    var gap = min - (r.top - h - 8);
-    if (pin ? gap <= 0 || window.scrollY >= gap : top + h > innerHeight - 12 && gap <= 0) top = r.top - h - 8;
-    TIP.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + window.scrollX) + 'px'; TIP.style.top = Math.round(top + window.scrollY) + 'px';
-    TIP.style.transformOrigin = Math.round(r.left + r.width / 2 + window.scrollX - parseFloat(TIP.style.left)) + 'px ' + (top < r.top ? '100%' : '0');   /* it grows out of the word (fx.css) */
-    if (pin && gap > 0 && top < r.top) window.scrollBy({ top: -gap, behavior: smooth() });
-  }
-  document.addEventListener('mouseover', function (e) {
-    if (!GL.pk || tipPin) return;
-    var x = e.target.closest && e.target.closest(XTSEL);
-    if (!x) { if (tipFor && !(document.activeElement === tipFor && tipFor.matches(':focus-visible'))) tipHide(); return; }
-    if (x !== tipFor && matchMedia('(hover: hover)').matches) tipShow(x, false);
-  });
-  document.addEventListener('focusin', function (e) { var x = GL.pk && !tipPin && e.target.closest && e.target.closest(XTSEL); if (x && x.matches(':focus-visible')) tipShow(x, false); });
-  document.addEventListener('focusout', function (e) { if (tipFor && !tipPin && e.target === tipFor) tipHide(); });
-  document.addEventListener('click', function (e) { if (tipFor && !(e.target.closest && e.target.closest(XTSEL))) tipHide(); }, true);
-  window.addEventListener('scroll', function () { if (tipFor && !tipPin) tipHide(); }, { passive: true, capture: true });
-  window.addEventListener('hashchange', tipHide);
   /* ---------- every word of the glossary is marked wherever it is read (the user, 2026-12-21) ----------
      The chapter pages marked a word only where its author did, mostly at its first appearance in the whole chapter. A
      topic is now a screen of its own, so a word met there for the first time often had no line under it. Here every word
      of the glossary of the chapter, and of the glossaries of the other chapters of the course (data/<course>-terms.json,
-     tools/build_maslul.py), is marked at its first appearance in every sub-topic of the screen: as written, or after
+     tools/build_maslul.py), is marked at its first appearance in every part of a topic: as written, or after
      the short Hebrew prefixes (ה, ו, ב, ל, כ, ש, מה; never a bare מ, which makes another word: מחליפה, מרכיבים). A word of this chapter is a mark like the author's; a word of
-     another chapter (.xx, data-xt) opens the small window with the way to the chapter that explains it. Headings,
+     another chapter (.xx, data-xt) says its meaning too, with the way to the chapter that explains it. Headings,
      links, buttons, formulas, simulations and questions are left as they are. */
   var NOAUTO = { 'אות': 1, 'ריק': 1, 'נדיר': 1, 'מזין': 1 };   /* everyday words as well: marked only where the author marked them */
   /* words with an everyday sense as well as the one their chapter gives them: marked in their own chapter, not in the others */
@@ -1785,7 +1685,7 @@
         var cl = c.classList;
         if (cl.contains('x-sec')) { scope++; continue; }
         if (cl.contains('xt')) { if (c.getAttribute('data-term')) seen[scope + '|o' + c.getAttribute('data-term')] = 1; continue; }
-        if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
+        if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('les-of') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
         walk(c);
       }
     })(root);
@@ -1808,85 +1708,6 @@
       if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); node.parentNode.replaceChild(frag, node); }
     });
   }
-  function termsBox(ids) {                         /* the words of a step, under its reading or its question: each opens its card */
-    var ts = ids.map(glTerm).filter(Boolean);
-    if (!ts.length) return '';
-    return '<div class="terms"><span class="terms-k">' + ic('book') + 'מילים בצעד הזה</span><div class="terms-c">' + ts.map(function (t) { return '<button type="button" class="chip" data-gl="' + esc(t.id) + '">' + esc(t.t) + '</button>'; }).join('') + '</div></div>';
-  }
-  function idsOf(html) {
-    var seen = {}, out = [], re = /data-term="([^"]+)"/g, m;
-    while ((m = re.exec(html))) if (!seen[m[1]]) { seen[m[1]] = 1; out.push(m[1]); }
-    return out;
-  }
-
-  /* ---------- the contents, beside the chapter (the user, 2026-12-20, 2026-12-21) ----------
-     Built as the chapter map of the previous chapter page (engine/campus.js, buildMap): a tree of the topics of the
-     chapter, under each its sub-topics, all open; the mark at the end of a row folds a topic (▾ open, ◂ folded, · no
-     more under it). One row is lit: the sub-topic at the top of the screen, or the topic itself above its first one. A
-     topic that is done carries ✓. Under the tree, quietly: every chapter of the course (folded); at the foot of the card,
-     never scrolled away, one small row with the podcast, the slides and the notebook of the chapter (mdStrip). On a wide screen it always stands at the left of the reading (the glossary at the right); on
-     a narrow one it is a drawer that the one button at the top opens, and the glossary opens from a row in it. */
-  var TOC = { open: false };
-  function tocHtml(s, ch, key, parts) {
-    var tree = ch.lessons.map(function (L, i) {
-      var subs = ((parts.topics || {})[L.id] || []).filter(function (b) { return b.t === 'h' && b.sec; }), on = L.id === key, id = 'tocS' + (i + 1);
-      return '<li class="lvl-1"><div class="node' + (on ? ' at current' : '') + (lessonRec(s, ch.id, L.id).done ? ' done' : '') + '">' + (subs.length ? '<button type="button" class="tw" data-toc-tw aria-expanded="true" aria-controls="' + id + '" aria-label="' + esc('תתי הנושאים של ' + L.n) + '">▾</button>' : '<span class="tw" aria-hidden="true">·</span>') +
-        '<a href="' + stageHref(ch, L.id) + '"' + (on ? ' aria-current="step"' : '') + '>' + esc(L.n) + '</a></div>' +
-        (subs.length ? '<ul id="' + id + '">' + subs.map(function (b, k) {
-          return '<li class="lvl-2"><div class="node"><span class="tw" aria-hidden="true">·</span><a href="' + stageHref(ch, L.id, k + 1) + '"' + (on ? ' data-sec="' + (k + 1) + '"' : '') + '>' + esc(b.text) + '</a></div></li>';
-        }).join('') + '</ul>' : '') + '</li>';
-    }).join('');
-    var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
-    var place = key === 'open' ? 'פתיחה' : key === 'sum' ? 'סיכום ומבחן' : 'נושא ' + ki + ' מתוך ' + ch.lessons.length;
-    var all = C.parts.map(function (P) {
-      return '<section class="toc-p"><h3>' + esc(P.n.replace(' · ', ': ')) + '</h3><ol>' + stations(P).map(function (c) {
-        /* a chapter still in preparation: grey, not a link, like its station on the course map */
-        if (c.soon) return '<li><span class="toc-c soon" data-soon><span class="toc-n">' + esc(String(c.num)) + '</span><span class="toc-t">' + esc(c.short) + '<small>בהכנה</small></span></span></li>';
-        var p = progress(s, c), here = c.id === ch.id, st = p.proven ? 'done' : here ? 'now' : p.started || p.done ? 'part' : 'todo';
-        return '<li><a class="toc-c ' + st + (here ? ' here' : '') + '" href="' + (here ? stageHref(c, 'open') : chHref(s, c)) + '"' + (here ? ' aria-current="true"' : '') + '><span class="toc-n">' + (p.proven ? ic('check') : c.num) + '</span><span class="toc-t">' + esc(c.short) + (here ? '<small>' + esc('כאן נמצאים · ' + place) + '</small>' : p.proven ? '' : p.done ? '<small>' + p.done + ' מתוך ' + p.of + ' נושאים</small>' : '') + '</span></a></li>';
-      }).join('') + '</ol></section>';
-    }).join('');
-    return '<div class="toc-scrim" data-toc-x' + (TOC.open ? '' : ' hidden') + '></div><aside class="toc' + (SP.sys ? '' : ' with-fab') + '" id="toc" aria-label="תוכן העניינים"' + (TOC.open ? '' : ' hidden') + '>' +
-      '<div class="toc-top"><h2>תוכן עניינים</h2><button type="button" class="toc-x" data-toc-x aria-label="סגירת תוכן העניינים">×</button></div>' +
-      '<nav class="toc-body" aria-label="נושאי הפרק"><ul class="toc-tree">' + tree + '</ul>' +
-      '<div class="toc-more"><details class="toc-all"><summary><span>כל פרקי הקורס</span><i aria-hidden="true">◂</i></summary>' + all + '</details>' +
-      (GL.pk ? '<button type="button" class="toc-glb" data-gl-toggle>' + ic('book') + '<span>מילון המושגים</span></button>' : '') +
-      '</div></nav><div class="toc-foot">' + mdStrip(ch) + '</div></aside>';
-  }
-  function tocSync() {
-    var t = document.getElementById('toc'), sc = document.querySelector('.toc-scrim'), b = document.querySelector('.ptop [data-toc-toggle]');
-    if (t) t.hidden = !TOC.open; if (sc) sc.hidden = !TOC.open;
-    if (b) b.setAttribute('aria-expanded', String(TOC.open));
-    document.body.classList.toggle('toc-open', !!TOC.open && !!t); window.dispatchEvent(new Event('maslul:fit'));
-    if (TOC.open && t) { var on = t.querySelector('.node.current'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' }); }
-  }
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest || !document.getElementById('toc')) return;
-    var tw = e.target.closest('[data-toc-tw]');
-    if (tw) {                                      /* the sub-topics of a topic fold and open in place */
-      var was = tw.getAttribute('aria-expanded') === 'true';
-      tw.setAttribute('aria-expanded', String(!was)); tw.textContent = was ? '◂' : '▾'; tw.closest('li').classList.toggle('closed', was);
-      return;
-    }
-    var a = e.target.closest('#toc a[href], #gl a[href]');
-    if (a) {                                       /* a place in the topic on the screen: the reading rolls to it, nothing is redrawn */
-      var m = /^(#\/(?:sys\/)?lesson\/[^/]+\/[^/]+)\/s(\d+)$/.exec(a.getAttribute('href')), tg = m && document.getElementById('sec-' + m[2]);
-      if (tg && location.hash.replace(/\/s\d+$/, '') === m[1]) {
-        e.preventDefault();
-        if (!sideWide()) { TOC.open = false; tocSync(); glClose(); }
-        tg.scrollIntoView({ behavior: smooth(), block: 'start' });
-      }
-      return;
-    }
-    var t = e.target.closest('[data-toc-toggle],[data-toc-x],.toc-glb'); if (!t || sideDocked()) return;
-    TOC.open = t.hasAttribute('data-toc-toggle') ? !TOC.open : false; tocSync();
-    if (!TOC.open && t.hasAttribute('data-toc-x')) { var b = document.querySelector('.ptop [data-toc-toggle]'); if (b) b.focus(); }
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && TOC.open && !sideDocked() && document.getElementById('toc')) { TOC.open = false; tocSync(); } });
-  try {                                            /* the window crosses the width: the cards stand at the sides, or become drawers */
-    matchMedia('(min-width:1200px)').addEventListener('change', function (m) { if (!chapOn()) return; GL.open = TOC.open = m.matches; glSync(); tocSync(); });
-  } catch (e) { /* an old browser */ }
-
   /* ---------- Riki, the circle at the bottom corner ----------
      Locked for now (the user, 2026-12-20): a press opens a short note, and a second press, Escape or a press outside
      closes it. Only a class changes: no address, no redraw. One listener for every screen that shows it; the height
@@ -1909,12 +1730,10 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') rikiFabSet(false); });
 
-  /* ---------- a chapter, stage by stage ----------
-     The user (2026-12-20): the long chapter page of the previous system (a blog), cut into stages on one axis, one topic on
-     a screen instead of the whole chapter: 1 the opening of the chapter, then one stage per topic (its video at the top,
-     the reading with its checks, and at the end a short quiz, Riki and a way back up to the video), and last the summary
-     with the practice exam of the chapter. The podcast and the slides of the chapter can be chosen in the opening and the
-     summary. Address: #/lesson/<chapter>/<open|L<k>|sum>, a place in a topic /s<n> (#/sys/lesson/... in the system). */
+  /* ---------- a chapter ----------
+     The user (2026-12-20): one topic on a screen instead of the whole chapter in one long page: the opening of the chapter,
+     its topics, and the summary with the practice exam. Since 2026-12-23 a topic is read in parts of about three minutes
+     (maslul/lesson.js). Address: #/lesson/<chapter>/<open|L<k>|sum>, a part of a topic /s<n> (#/sys/lesson/... in the system). */
   function smooth() { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; }
   function stageHref(ch, key, sec) { return SP.lesson + ch.id + '/' + key + (sec ? '/s' + sec : ''); }
   function openSeen() { return ls(SP.sys ? 'maslul:sys-open' : 'maslul:open') || {}; }    /* the openings seen, on this browser */
@@ -1926,30 +1745,6 @@
     return p.next.id;
   }
   function chHref(s, ch) { return stageHref(ch, stageNow(s, ch)); }
-  /* the blocks of the chapter: the opening (at the head of topic 1), each topic, the summary (at the end of the last topic) */
-  function split(pk) {
-    var Ls = pk.lessons || [], out = { open: [], topics: {}, sum: [] };
-    Ls.forEach(function (L, i) {
-      var bl = (L.deep && L.deep.blocks) || [], from = 0, end = bl.length;
-      if (i === 0) for (var x = 0; x < bl.length; x++) if (bl[x].t === 'h' && !bl[x].sec && bl[x].text === L.n) { out.open = bl.slice(0, x); from = x + 1; break; }
-      if (i === Ls.length - 1) for (var y = from; y < bl.length; y++) if (bl[y].t === 'h' && !bl[y].sec && bl[y].text === 'סיכום הפרק') { out.sum = bl.slice(y + 1); end = y; break; }
-      out.topics[L.id] = bl.slice(from, end);
-    });
-    if (out.open[0] && out.open[0].t === 'h') out.open = out.open.slice(1);   /* "על מה הפרק": the stage has its own title */
-    return out;
-  }
-  /* blocks -> the reading: a sub-topic is a heading with a place (#sec-<n>), its check stands where the page had it */
-  function readOf(bl, pk) {
-    var sections = {}, h = '', checks = [], n = 0;
-    (pk.sections || []).forEach(function (x) { sections[x.id] = x; });
-    bl.forEach(function (b) {
-      if (b.t === 'h') h += b.sec ? '<h2 class="x-sec" id="sec-' + (++n) + '" data-sec="' + n + '">' + esc(b.text) + '</h2>' : '<h3 class="x-h">' + esc(b.text) + '</h3>';
-      else if (b.t === 'html') h += b.html;
-      else if (b.t === 'check') { var c = (sections[b.sec] || {}).check; if (c) { h += '<div class="ck" data-ckq="' + checks.length + '"></div>'; checks.push(c); } }
-      else if (b.t === 'guess' && b.q) { h += '<div class="ck guess" data-ckq="' + checks.length + '"></div>'; checks.push(b.q); }
-    });
-    return { html: fixHtml(h), checks: checks, n: n };
-  }
   /* one question inside the reading: an answer is checked the moment it is chosen (a number: with "בדיקה").
      A guess before a simulation (.ck.guess) is no test: it has no right-or-wrong colours or sounds, and nothing is recorded */
   function inlineQ(host, q, onDone) {
@@ -1998,223 +1793,116 @@
     }
     if (b) b.addEventListener('click', function () { put(WHY_KEY, Date.now()); again(); });
   }
-  /* the axis of the stages of a chapter: done, here, ahead; every stage can be opened */
-  function axis(s, ch, key) {
-    var p = progress(s, ch);
-    var items = [{ k: 'open', n: 'פתיחה', d: !!openSeen()[ch.id] || p.done > 0 || p.started }]
-      .concat(ch.lessons.map(function (L) { return { k: L.id, n: L.n, d: !!lessonRec(s, ch.id, L.id).done }; }))
-      .concat([{ k: 'sum', n: 'סיכום ומבחן', d: p.passed }]);
-    var at = 0; items.forEach(function (x, i) { if (x.k === key) at = i; });
-    return '<nav class="stg" aria-label="השלבים בפרק"><ol>' + items.map(function (x, i) {
-      var on = i === at;
-      return '<li class="stg-i' + (x.d ? ' done' : '') + (on ? ' on' : '') + '"><a href="' + stageHref(ch, x.k) + '"' + (on ? ' aria-current="step"' : '') + ' aria-label="' + esc('שלב ' + (i + 1) + ': ' + x.n + (x.d ? ', הושלם' : '')) + '">' +
-        '<span class="stg-n">' + (x.d && !on ? ic('check') : i + 1) + '</span><span class="stg-t">' + esc(x.n) + '</span></a></li>';
-    }).join('') + '</ol><p class="stg-now only-m">' + esc('שלב ' + (at + 1) + ' מתוך ' + items.length + ': ' + items[at].n) + '</p></nav>';
+  /* ---- the screen of a chapter ----
+     Its opening, its topics and its summary are one screen: a picture that fills it, and beside it a few words at a time
+     that move the picture (maslul/lesson.js, lesson.css; the parts and the moments: tools/build_lessons.py). A move inside
+     the chapter changes the words only: the screen stays (LES), so the simulations of the chapter are loaded once. With no
+     part in the address a topic goes on from the part that its reader reached. What was learnt is written here. */
+  var LES = null, LESP = null, PARTS = {};
+  function lesLoad() {
+    if (!LESP) LESP = new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = 'lesson.js';
+      sc.onload = function () { if (window.CampusLesson) ok(window.CampusLesson); else no(new Error('lesson')); };
+      sc.onerror = function () { sc.remove(); no(new Error('lesson')); };
+      document.head.appendChild(sc);
+    });
+    LESP.catch(function () { LESP = null; });
+    return LESP;
+  }
+  function lesParts(cid) {
+    if (!PARTS[cid]) PARTS[cid] = fetch('lessons/' + (CH_OF[cid] || C).id + '/' + cid + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    PARTS[cid].catch(function () { delete PARTS[cid]; });
+    return PARTS[cid];
+  }
+  function lesEnd() {
+    if (!LES) return;
+    LES.end(); LES = null; if (glIO) { glIO.disconnect(); glIO = null; }
+    document.body.classList.remove('in-player', 'in-les', 'gl-open'); GL.pk = null; GL.open = false; barColor();
+  }
+  function lesWait(ch, close, html) {            /* before the lesson is here: its photograph and its name, in their places */
+    dropLeave();
+    document.body.classList.add('in-player', 'in-les'); barColor();
+    LEAVE = function () { document.body.classList.remove('in-player', 'in-les'); barColor(); };
+    APP.innerHTML = '<div class="les"><div class="player les-page plain photo"><div class="les-scene"><div class="les-bg"><img src="' + esc(ch.pic) + '" alt=""></div></div>' +
+      '<header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
+      '<main class="les-col" id="main"><section class="les-p on"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + '</div></section></main></div></div>';
+  }
+  function lesLeave() {                          /* another screen, or another place in this chapter: the time is written, and there the picture stays */
+    var l = LES, m = l ? l.time() : 0; if (!l) return;
+    if (m >= 0.5) change(function (st) { st.topic = l.cid; st.course = l.course; addMinutes(st, m); });
+    if (location.hash.indexOf(l.base + '/') !== 0) lesEnd();
   }
   function chapterScreen(cid, key, at) {
-    var at0 = location.hash, ch = chapter(cid), close = SP.sys ? '#/sys/course' : '#/course/' + C.id;
-    var Li = -1; if (ch) ch.lessons.forEach(function (L, i) { if (L.id === key) Li = i; });
-    if (!ch || (key !== 'open' && key !== 'sum' && Li < 0)) { location.replace(close); return; }
-    var L0 = Li >= 0 ? ch.lessons[Li] : null;
+    var at0 = location.hash, ch = chapter(cid), close = SP.sys ? '#/sys/course' : '#/course/' + C.id, base = SP.lesson + cid, Li = -1;
+    if (ch) ch.lessons.forEach(function (L, i) { if (L.id === key) Li = i; });
+    if (!ch || (key !== 'open' && key !== 'sum' && Li < 0)) { lesEnd(); location.replace(close); return; }
     VIEW.part = partOf(cid); VIEW.back = cid;     /* closing turns the wheel of the map to this chapter */
-    shell(close, 'פרק ' + ch.num + ': ' + ch.short, '<p class="mut">טוען את הפרק…</p>');
-    Promise.all([pack(cid), courseTerms(cid)]).then(function (got) {
+    function rec(lid) { return lessonRec(state(), cid, lid); }
+    function place() { var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 1; }
+    function draw() { LES.go(key, place()); LEAVE = lesLeave; }
+    if (LES && LES.base === base) { draw(); return; }
+    lesWait(ch, close, '<p class="app-load">טוען…</p>');
+    Promise.all([pack(cid), courseTerms(cid), lesParts(cid), lesLoad()]).then(function (got) {
       if (location.hash !== at0) return;
-      var pk = got[0], parts = split(pk), s = state(), t0 = Date.now();
+      var pk = got[0], sys = SP.sys, me = { base: base, cid: cid, course: C.id };
       dropLeave();
-      document.body.classList.add('in-player');
-      GL.pk = pk; GL.cid = cid; GL.xt = got[1]; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
-      GL.open = TOC.open = sideWide();             /* cards at the sides on a wide screen, drawers (closed) on a narrow one */
-      var keys = ['open'].concat(ch.lessons.map(function (L) { return L.id; })).concat(['sum']), ki = keys.indexOf(key);
-      var nextK = keys[ki + 1];
-      function stName(k) { return k === 'open' ? 'פתיחת הפרק' : k === 'sum' ? 'סיכום ומבחן' : ch.lessons.filter(function (L) { return L.id === k; })[0].n; }
-      var body = '', R = null, pkL = L0 ? pk.lessons.filter(function (l) { return l.id === L0.id; })[0] : null;
-      if (L0 && !pkL) throw new Error('no lesson');
-      if (key === 'open') {
-        R = readOf(parts.open, pk);
-        var mins = ch.lessons.reduce(function (a, L) { return a + L.min; }, 0);
-        body = '<span class="kick">' + esc('פרק ' + ch.num + ' · פתיחה') + '</span><h1>' + esc(ch.n) + '</h1>' +
-          vidHtml((pk.stageVideos || {}).open, 'סרטון הפתיחה של הפרק') +
-          '<div class="x-read">' + R.html + '</div>' +
-          ((pk.cans || []).length ? '<div class="plan"><b>מה תדע לעשות בסוף הפרק</b><ul>' + pk.cans.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
-          '<p class="mut open-say">' + esc(ch.lessons.length + ' נושאים, ' + (mins >= 90 ? 'כ-' + Math.round(mins / 6) / 10 + ' שעות' : minText(mins)) + ' של לימוד. אפשר לעצור אחרי כל נושא, וההתקדמות נשמרת.') + '</p>';
-        if (!openSeen()[ch.id]) lsSet(SP.sys ? 'maslul:sys-open' : 'maslul:open', Object.assign(openSeen(), (function () { var o = {}; o[ch.id] = 1; return o; })()));
-      } else if (key === 'sum') {
-        R = readOf(parts.sum, pk);
-        var sp = progress(s, ch), xt = (s.topics[ch.id] || {}).test || {}, xr = xt.of ? xt.score + ' מתוך ' + xt.of : xt.pct != null ? 'תוצאה ' + xt.pct : '';
-        var missing = ch.lessons.filter(function (L) { return !lessonRec(s, ch.id, L.id).done; });
-        var exam = !missing.length
-          ? '<a class="tp exam' + (sp.passed ? ' done' : ' now') + '" href="' + SP.exam + ch.id + '"><span class="tp-n">' + ic(sp.passed ? 'check' : 'trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc(sp.passed ? 'עברת' + (xr ? ': ' + xr : '') + '. אפשר לנסות שוב' : xr ? 'התוצאה האחרונה ' + xr + '. עוברים מ-70' : (pk.test || []).length + ' שאלות על כל הפרק. עוברים מ-70') + '</small></span></a>'
-          : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>מבחן התרגול של הפרק<small>' + esc('נפתח אחרי הבוחן של ' + ch.lessons.length + ' הנושאים. נשארו ' + missing.length) + '</small></span></div>' +
-            '<p class="mut">' + missing.map(function (L) { return '<a class="link" href="' + lessonHref(ch, L) + '">' + esc(L.n) + '</a>'; }).join(' · ') + '</p>';
-        var i = C.chapters.indexOf(ch), nx = C.chapters[i + 1];
-        body = '<span class="kick">' + esc('פרק ' + ch.num + ' · סיכום ומבחן') + '</span><h1>סיכום הפרק</h1>' +
-          vidHtml((pk.stageVideos || {}).sum, 'סרטון הסיכום של הפרק') +
-          '<div class="x-read">' + R.html + '</div>' +
-          '<section class="bq" aria-labelledby="xh"><h2 id="xh">מבחן התרגול של הפרק</h2><div class="topics one">' + exam + '</div></section>' +
-          (sp.passed && nx ? '<a class="btn pri" href="' + chHref(s, nx) + '">' + esc('לפרק הבא: ' + nx.short) + '</a>' : '');
-      } else {
-        R = readOf(parts.topics[key] || [], pk);
-        var vids = {}; (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
-        var v = pkL.video && vids[pkL.video.id];
-        body = '<span class="kick">' + esc('פרק ' + ch.num + ' · נושא ' + (Li + 1) + ' מתוך ' + ch.lessons.length) + '</span><h1>' + esc(L0.n) + '</h1>' +
-          '<p class="meta">' + esc(minText(pkL.minutes || L0.min) + ' בערך · ' + R.n + ' חלקים') + '</p>' +
-          vidHtml(v, 'סרטון שמסכם את הנושא') +
-          '<div class="x-read">' + R.html + '</div>' +
-          '<section class="bq" aria-labelledby="bqh"><h2 id="bqh">בוחן קצר על הנושא</h2><div id="bqBody"></div></section>' +
-          '<div class="tend">' + (SP.sys ? '<a class="tend-a" href="' + rkHref(sysId(ch.id), 't' + (Li + 1)) + '">' + ic('chat') + '<span><b>ללמד את ריקי את הנושא</b><small>מסבירים לסטודנטית וירטואלית, ורואים מה עוד חסר</small></span></a>' : '') +
-          '<button type="button" class="tend-a" data-up>' + ic(v ? 'play' : 'arrow', 'up') + '<span><b>' + (v ? 'לחזור לסרטון של הנושא' : 'לחזור לתחילת הנושא') + '</b><small>' + (v ? 'למעלה, לצפות בו שוב' : 'לקרוא שוב מההתחלה') + '</small></span></button></div>';
-      }
-      APP.innerHTML = '<div class="player chap">' +
-        '<header class="ptop chap-top"><a class="iconbtn backbtn" href="' + close + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>חזרה למערכת</span></a><b class="ptop-t">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</b><span class="grow"></span>' +
-                '<button class="iconbtn" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה" title="בהיר / כהה">' + ic(document.documentElement.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>' +
-        '<button type="button" class="iconbtn toc-btn" data-toc-toggle aria-expanded="' + TOC.open + '" aria-controls="toc" aria-label="תוכן העניינים והמילון" title="תוכן העניינים והמילון">' + ic('list') + '</button>' + axis(s, ch, key) + '</header>' +
-        '<main class="stage" id="main"><article class="idea blog">' + body + '</article></main>' +
-        (nextK ? '<footer class="chap-nav"><div class="chap-nav-in"><a class="btn pri" href="' + stageHref(ch, nextK) + '" data-next><span>' + esc(nextK === 'sum' ? 'לסיכום ולמבחן' : (key === 'open' ? 'לנושא הראשון: ' : 'לנושא הבא: ') + stName(nextK)) + '</span>' + ic('chev') + '</a></div></footer>' : '') + '</div>' + tocHtml(s, ch, key, parts) + glHtml() + (SP.sys ? '' : rikiFab());
-      tocSync();
-      var host = document.getElementById('main'), top = document.querySelector('.chap-top'), ro = null, spy = 0;
-      function topH() { document.documentElement.style.setProperty('--chap-h', top.offsetHeight + 'px'); }   /* the cards stand under the top bar */
-      topH(); if (window.ResizeObserver) { ro = new ResizeObserver(topH); ro.observe(top); }
-      function onSpy() {                           /* one row of the contents is lit: the sub-topic at the top of the screen, or the topic above its first one */
-        if (spy) return;
-        spy = requestAnimationFrame(function () {
-          spy = 0; var k = 0, edge = top.getBoundingClientRect().bottom + 60, here = document.querySelector('#toc .node.at');
-          [].forEach.call(host.querySelectorAll('h2.x-sec[data-sec]'), function (h) { if (h.getBoundingClientRect().top < edge) k = +h.getAttribute('data-sec'); });
-          [].forEach.call(document.querySelectorAll('#toc a[data-sec]'), function (a) { a.parentNode.classList.toggle('current', +a.getAttribute('data-sec') === k); });
-          if (here) here.classList.toggle('current', !k);
-        });
-      }
-      if (L0) { window.addEventListener('scroll', onSpy, { passive: true }); onSpy(); }
-      [].forEach.call(host.querySelectorAll('.x-read'), function (r) { markTerms(r, pk, got[1], cid); });
-      wireSims(host);
-      GL.step = glIds(host); glBody();
-      /* the checks inside the reading */
-      [].forEach.call(host.querySelectorAll('.ck[data-ckq]'), function (el) {
-        var q = R.checks[+el.getAttribute('data-ckq')];
-        inlineQ(el, q, function (Q) { if (Q.ok && L0 && !el.classList.contains('guess')) change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); });
-      });
-      var up = host.querySelector('[data-up]');
-      if (up) up.addEventListener('click', function () { var tg = document.getElementById('tvid') || host.querySelector('h1'); tg.scrollIntoView({ behavior: smooth(), block: 'start' }); });
-      var stop = L0 ? topicWire(ch, Li, L0, pkL, pk, R, host) : null;
-      var vids = [].slice.call(host.querySelectorAll('video'));
-      LEAVE = function () {
-        if (stop) stop();
-        /* a video that was drawn keeps its connection to the server after its screen is gone; six of them and the next chapter waits */
-        vids.forEach(function (v) { try { v.pause(); [].forEach.call(v.querySelectorAll('source'), function (x) { x.remove(); }); v.removeAttribute('src'); v.load(); } catch (e) {} });
-        if (ro) ro.disconnect(); if (glIO) { glIO.disconnect(); glIO = null; } window.removeEventListener('scroll', onSpy); tipHide();
-        document.body.classList.remove('in-player', 'gl-open', 'toc-open'); GL.pk = null;
-        var mins = Math.min((Date.now() - t0) / 60000, 60);
-        if (mins >= 0.5) change(function (st) { st.topic = cid; st.course = C.id; addMinutes(st, mins); });
-      };
-      var aim = at ? document.getElementById('sec-' + at) : null;
-      if (!aim && L0) { var rec = lessonRec(s, cid, L0.id); if (!rec.done && rec.mstep > 1) aim = document.getElementById('sec-' + Math.min(rec.mstep, R.n)); }
-      if (aim) requestAnimationFrame(function () { aim.scrollIntoView({ block: 'start' }); });
-      else window.scrollTo(0, 0);
-      var h1 = host.querySelector('h1'); if (h1 && !aim) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
-    }).catch(function () {
-      shell(close, 'הפרק', '<div class="empty"><h2>הפרק לא נטען</h2><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p><a class="btn pri" href="">לנסות שוב</a></div>');
+      document.body.classList.add('in-player', 'in-les'); barColor();
+      GL.pk = pk; GL.cid = cid; GL.xt = got[1]; GL.open = false; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
+      LES = me;                                   /* before it is drawn: the glossary asks whether a lesson is open */
+      Object.assign(me, got[3].open(APP, {
+        esc: esc, ic: ic, minText: minText, pk: pk, ch: ch, data: got[2],
+        photo: ch.pic, stage: '../hub/' + (pk.domain || C.id) + '-sims/' + pk.slug + '.html?stage',
+        close: close, backTo: 'לפרק ' + ch.num, chapterName: 'פרק ' + ch.num + ': ' + ch.short,
+        href: function (k, n) { return stageHref(ch, k, n); }, rec: rec,
+        opened: function () { var p = progress(state(), ch); return !!openSeen()[cid] || p.done > 0 || p.started; },
+        closed: function () { return progress(state(), ch).passed; },
+        glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
+        mark: function (el) { markTerms(el, pk, GL.xt, cid); },
+        media: function () { return mdStrip(ch); },
+        sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
+        riki: sys ? function (i) { return rkHref(sysId(cid), 't' + (i + 1)); } : null,
+        Question: Question, feedback: feedback,
+        ask: function (el, q, counts) {           /* a question of the text; a guess is no test, and nothing is written */
+          inlineQ(el, q, function (Q) { if (Q.ok && counts) change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); });
+        },
+        arrived: function (k, n, of) {            /* the reader is at part n of topic k; the last one, of, is its end */
+          if (k === 'open' && !openSeen()[cid]) { var o = {}; o[cid] = 1; lsSet(sys ? 'maslul:sys-open' : 'maslul:open', Object.assign(openSeen(), o)); }
+          if (k === 'open' || k === 'sum') return;
+          change(function (st) {
+            st.topic = cid; st.course = C.id; if (n < 2) return;
+            var t = topicOf(st, cid), r = t.lessons[k] || (t.lessons[k] = {});
+            r.parts = r.parts || {}; r.parts.pos = r.parts.pos || {};
+            r.parts.pos.maslul = Math.max(r.parts.pos.maslul || 0, Math.min(0.95, (n - 1) / of));
+            if (!r.done) r.mstep = Math.max(r.mstep || 0, n);
+          });
+        },
+        finish: function (i, right, of, pass) {
+          var L = ch.lessons[i];
+          change(function (st) {
+            var t = topicOf(st, cid), r = t.lessons[L.id] || (t.lessons[L.id] = {});
+            r.done = r.done || new Date().toISOString(); r.mstep = 0;
+            if (of) { r.test = { pass: pass || !!(r.test && r.test.pass), score: right, of: of }; r.mtries = (r.mtries || 0) + 1; }
+            r.parts = r.parts || {}; r.parts.pos = r.parts.pos || {}; r.parts.pos.maslul = 1;
+            addEvidence(st, { topic: cid, kind: 'lesson', text: 'נושא: ' + L.n, ok: pass });
+          });
+          if (!sys) seedCards(pk, pk.lessons.filter(function (l) { return l.id === L.id; })[0]);   /* the in-person system opens a topic in its own practice when the quiz is passed */
+        },
+        passed: sys ? 'הוא נכנס לתרגול היומי של הקורס.' : 'שאלות ממנו יחזרו בתרגול היומי, ביום שבו הן עומדות להישכח.',
+        exam: function () {                       /* the practice exam at the end of the chapter: open, or what is still missing before it */
+          var st = state(), p = progress(st, ch), xt = (st.topics[cid] || {}).test || {};
+          return { href: SP.exam + cid, n: (pk.test || []).length, passed: p.passed, was: xt.of ? xt.score + ' מתוך ' + xt.of : xt.pct != null ? String(xt.pct) : '',
+            missing: ch.lessons.filter(function (L) { return !lessonRec(st, cid, L.id).done; }), next: C.chapters[C.chapters.indexOf(ch) + 1] || null,
+            nextHref: function (c) { return chHref(st, c); } };
+        }
+      }));
+      draw();
+    }).catch(function (e) {
+      if (location.hash !== at0) return;
+      if (e && e.stack) console.error(e.stack);
+      lesEnd();
+      lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p><div class="les-two"><button type="button" class="go" data-retry>לנסות שוב</button></div>');
+      APP.querySelector('[data-retry]').addEventListener('click', function () { route(); });
     });
-  }
-  /* a topic: where the reader is (the record of the lesson, as the steps of the player kept it), and the short quiz at its end */
-  function topicWire(ch, Li, L0, pkL, pk, R, host) {
-    var cid = ch.id, lid = L0.id, rec = lessonRec(state(), cid, lid), seen = Math.max(1, rec.mstep || 0), tick = null;
-    change(function (s) { s.topic = cid; s.course = C.id; });
-    function where() {                           /* the sub-topic at the top of the screen; past the reading: all of them */
-      var hs = host.querySelectorAll('h2.x-sec[data-sec]'), k = 1, bq = document.getElementById('bqh');
-      [].forEach.call(hs, function (h) { if (h.getBoundingClientRect().top < innerHeight * 0.4) k = +h.getAttribute('data-sec'); });
-      if (bq && bq.getBoundingClientRect().top < innerHeight * 0.8) k = R.n + 1;
-      return k;
-    }
-    function onScroll() {
-      if (tick) return;
-      tick = setTimeout(function () {
-        tick = null;
-        var k = where(); if (k <= seen) return;
-        seen = k;
-        change(function (s) {
-          var t = topicOf(s, cid), r = t.lessons[lid] || (t.lessons[lid] = {});
-          r.parts = r.parts || {}; r.parts.pos = r.parts.pos || {};
-          r.parts.pos.maslul = Math.max(r.parts.pos.maslul || 0, Math.min(0.95, (k - 1) / Math.max(1, R.n + 1)));
-          if (!r.done) r.mstep = k;
-        });
-      }, 400);
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    var forms = (pkL.test && pkL.test.forms) || [], box = document.getElementById('bqBody');
-    function quiz() {
-      var r = lessonRec(state(), cid, lid), form = forms.length ? forms[(r.mtries || 0) % forms.length] : null;
-      if (!form) {
-        box.innerHTML = r.done ? '<p class="mut">' + ic('check') + ' הנושא הושלם.</p>' : '<button type="button" class="btn ok" data-fin>סיימתי את הנושא</button>';
-        var fb = box.querySelector('[data-fin]'); if (fb) fb.addEventListener('click', function () { finish(0, 0, true); quiz(); });
-        return;
-      }
-      /* one question on the screen at a time, with a way back to change an answer; nothing is marked and no result is
-         shown until the last one is sent (the user, 2026-12-20). Then: the result, and every question with its answer. */
-      var prev = r.test && r.test.of ? 'בפעם הקודמת: ' + r.test.score + ' מתוך ' + r.test.of + (r.test.pass ? ', עברת. ' : '. ') : '';
-      var Qs = form.map(function (q) { return Question(q); }), at = 0;
-      box.innerHTML = '<p class="bq-say">' + esc(prev + form.length + ' שאלות על כל הנושא, אחת בכל פעם. אפשר לחזור ולשנות תשובה, והתוצאה מוצגת בסוף. עוברים מ-' + pkL.test.pass + ' נכונות.') + '</p>' +
-        '<div class="ck bq-q" id="bqQ"></div>';
-      var card = document.getElementById('bqQ');
-      function put(Q, el) {                      /* the answer chosen before, back on the screen */
-        if (Q.picked == null) return;
-        if (Q.q.type === 'mcq') [].forEach.call(el.querySelectorAll('[data-opt]'), function (x) { var on = +x.getAttribute('data-opt') === Q.picked; x.classList.toggle('sel', on); x.setAttribute('aria-checked', String(on)); });
-        else { var inp = el.querySelector('.numin input'); if (inp) inp.value = Q.picked; }
-      }
-      function show(move) {
-        var Q = Qs[at], last = at === form.length - 1;
-        card.setAttribute('data-bq', at);
-        card.innerHTML = '<div class="bq-h"><span class="kick">' + esc('שאלה ' + (at + 1) + ' מתוך ' + form.length) + '</span><span class="bq-dots" aria-hidden="true">' + Qs.map(function (x, i) { return '<i class="' + (i === at ? 'on' : x.picked != null ? 'got' : '') + '"></i>'; }).join('') + '</span></div>' +
-          '<div class="q">' + Q.html() + '</div><div class="bq-f">' +
-          (at ? '<button type="button" class="btn ghost sm" data-bqa="back">' + ic('chev', 'flip') + '<span>לשאלה הקודמת</span></button>' : '<span></span>') +
-          '<button type="button" class="btn ' + (last ? 'ok' : 'pri') + ' sm" data-bqa="next"' + (Q.picked == null ? ' disabled' : '') + '><span>' + (last ? 'סיום הבוחן' : 'לשאלה הבאה') + '</span>' + (last ? '' : ic('chev')) + '</button></div>';
-        var qh = card.querySelector('.q'), nb = card.querySelector('[data-bqa="next"]');
-        Q.wire(qh, function () { nb.disabled = Q.picked == null; });
-        put(Q, qh);
-        var inp = qh.querySelector('.numin input');
-        if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && Q.picked != null) { e.preventDefault(); go(1); } });
-        if (move) { var t = card.querySelector('.q-t'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } card.scrollIntoView({ behavior: smooth(), block: 'nearest' }); }
-      }
-      function go(d) {
-        if (d > 0 && Qs[at].picked == null) return;
-        if (d > 0 && at === form.length - 1) { end(); return; }
-        at = Math.max(0, at + d); show(true);
-      }
-      card.addEventListener('click', function (e) { var b = e.target.closest('[data-bqa]'); if (b && !b.disabled) go(b.getAttribute('data-bqa') === 'back' ? -1 : 1); });
-      function end() {
-        var nx = ch.lessons[Li + 1];
-        box.innerHTML = '<div class="bq-r" id="bqR"></div><h3 class="bq-k">השאלות והתשובות</h3>' +
-          Qs.map(function (Q, k) { return '<div class="ck bq-q" data-bq="' + k + '"><span class="kick">' + esc('שאלה ' + (k + 1) + ' מתוך ' + form.length) + '</span><div class="q">' + Q.html() + '</div><div class="ck-f"></div></div>'; }).join('');
-        Qs.forEach(function (Q, k) {
-          var el = box.querySelector('[data-bq="' + k + '"]'), qh = el.querySelector('.q');
-          Q.wire(qh); put(Q, qh); Q.check(false);
-          el.querySelector('.ck-f').innerHTML = feedback(Q.ok, Q.why(), false); el.classList.add(Q.ok ? 'ok' : 'no');
-        });
-        var right = Qs.filter(function (Q) { return Q.ok; }).length, pass = right >= pkL.test.pass;
-        finish(right, form.length, pass);
-        var res = document.getElementById('bqR');
-        res.className = 'bq-r ' + (pass ? 'ok' : 'no');
-        res.innerHTML = '<span class="done-ic ' + (pass ? 'ok' : 'sun') + '">' + ic(pass ? 'check' : 'repeat') + '</span><div class="grow"><b class="num">' + right + ' מתוך ' + form.length + '</b>' +
-          '<p>' + (pass ? 'הנושא הושלם. ' + (SP.sys ? 'הוא נכנס לתרגול היומי של הקורס.' : 'שאלות ממנו יחזרו בחזרה היומית, ביום שבו הן עומדות להישכח.') : 'הנושא נשמר. עוברים מ-' + pkL.test.pass + ': כדאי לחזור על מה שטעית בו ולנסות שאלות אחרות.') + '</p>' +
-          '<div class="bq-a">' + (pass ? '' : '<button type="button" class="btn ok sm" data-again>לנסות שוב, שאלות אחרות</button>') +
-          '<a class="btn ' + (pass ? 'pri' : 'ghost') + ' sm" href="' + (nx ? lessonHref(ch, nx) : stageHref(ch, 'sum')) + '">' + esc(nx ? 'לנושא הבא' : 'לסיכום ולמבחן') + '</a>' + (pass ? '<button type="button" class="link" data-again>לנסות שוב</button>' : '') + '</div></div>';
-        [].forEach.call(res.querySelectorAll('[data-again]'), function (b) { b.addEventListener('click', function () { quiz(); box.scrollIntoView({ block: 'start' }); }); });
-        document.getElementById('bqh').scrollIntoView({ behavior: smooth(), block: 'start' });
-      }
-      show(false);
-    }
-    function finish(right, of, pass) {
-      change(function (s) {
-        var t = topicOf(s, cid), r = t.lessons[lid] || (t.lessons[lid] = {});
-        r.done = r.done || new Date().toISOString(); r.mstep = 0;
-        if (of) { r.test = { pass: pass || !!(r.test && r.test.pass), score: right, of: of }; r.mtries = (r.mtries || 0) + 1; }
-        r.parts = r.parts || {}; r.parts.pos = r.parts.pos || {}; r.parts.pos.maslul = 1;
-        addEvidence(s, { topic: cid, kind: 'lesson', text: 'נושא: ' + L0.n, ok: pass });
-      });
-      if (!SP.sys) seedCards(pk, pkL);           /* the in-person system opens a topic in its own practice when the quiz is passed */
-      var a = document.querySelector('.stg-i.on'); if (a) a.classList.add('done');
-    }
-    quiz();
-    return function () { window.removeEventListener('scroll', onScroll); if (tick) clearTimeout(tick); };
   }
 
   /* ---------- the practice exam of a chapter ("מבחן תרגול", from 70) ---------- */

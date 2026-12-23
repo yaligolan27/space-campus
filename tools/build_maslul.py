@@ -44,6 +44,7 @@ import re
 from pathlib import Path
 
 import build_looks
+from build_lessons import topic_minutes
 
 
 
@@ -102,11 +103,11 @@ def course(packs: Path, cid: str, courses_dir: Path = None):
             pk = json.loads(f.read_text(encoding="utf-8"))
             built[pk.get("slug") or pid] = pid
             t = topics.get(pid, {})
-            lessons = []
+            lessons, time = [], topic_minutes(pk)
             for L in pk.get("lessons", []):
                 blocks = (L.get("deep") or {}).get("blocks") or []
                 lessons.append({
-                    "id": L["id"], "n": L["n"], "min": L.get("minutes") or 20, "lead": lead_of(blocks),
+                    "id": L["id"], "n": L["n"], "min": time[L["id"]] or 20, "lead": lead_of(blocks),
                     "steps": len(L.get("sections") or []),
                 })
             chapters.append({
@@ -267,6 +268,16 @@ def covers(regs: list[dict]) -> dict:
     return {cid: f"../assets/covers/{p}.webp?v={hashlib.sha1((COVERS / f'{p}.webp').read_bytes()).hexdigest()[:8]}" for cid, p in pick.items()}
 
 
+# The photograph of a chapter, which fills the screen of its lessons behind the words (maslul/lesson.js). One file with the id of
+# the chapter, campus/assets/chapters/<id>.webp; a chapter that has none yet stands on the photograph of its course.
+CHAPTERS = COVERS.parent / "chapters"
+
+
+def chapter_photo(pid: str, cover: str) -> str:
+    f = CHAPTERS / f"{pid}.webp"
+    return f"../assets/chapters/{pid}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}" if f.is_file() else cover
+
+
 def digital_courses(courses_dir: Path) -> list:
     """The digital courses to build, in the order of courses/courses.json, after checking what the campus relies on:
     a course.json, a unique id and a unique prefix of its chapter ids (ap01, ...), since one record and one daily practice
@@ -329,6 +340,8 @@ def main():
             print(f"maslul: {cid} has no built chapter yet, left out of the campus until it has one")
             continue
         c["status"] = reg["status"]
+        for ch in c["chapters"]:
+            ch["pic"] = chapter_photo(ch["id"], photos[cid])
         (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

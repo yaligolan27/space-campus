@@ -1056,6 +1056,55 @@ body::before,body::after{display:none}
 figure.sim{margin:0!important}
 figure.sim.locked .sim-stage,figure.sim.locked .sim-controls{filter:none;pointer-events:auto;opacity:1}
 figure.sim.locked::after{display:none}
+/* a simulation that fills the box its screen gives it: the stage of a lesson (?stage, every simulation of the chapter, one at a
+   time) or one simulation alone (?fill). The picture takes all the height that the controls leave, on the colour of the
+   screen behind it, with no frame and no caption of its own */
+html.fill{color-scheme:dark}      /* as the screen around it, else the browser paints a white page behind the drawing */
+html.fill,html.fill body{height:100%}
+html.fill figure.sim{height:100%;display:flex;flex-direction:column;padding:0;background:none;box-shadow:none;border-radius:0}
+html.fill .sim-stage{flex:1 1 0;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}
+html.fill .sim-stage canvas{border-radius:0;max-height:100%}
+html.fill .sim-controls{flex:none;margin:0;display:grid;gap:8px;padding:10px 0 0}
+html.fill figure.sim figcaption{display:none}
+html.fill .dk-line{display:flex;align-items:center;gap:10px;min-width:0}
+html.fill .dk-slide{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:4px 30px}
+html.fill .dk-names,html.fill .dk-open{display:none}
+html.fill .dk-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0}
+html.fill .dk-line>.dk-row{flex:1 1 0}
+html.fill .dk-bar{display:flex;align-items:center;gap:8px;min-height:50px}
+html.fill .dk-bar>.sim-readout{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0;line-height:1.5;visibility:hidden}
+html.fill .said .dk-bar>.sim-readout{visibility:visible}
+html.fill .dk-i,html.fill .dk-open{position:relative;flex:none;width:44px;height:44px;place-items:center;color:var(--ink-2)}
+html.fill .dk-i{display:grid;margin-inline-start:auto;font:600 15px/1 "Rubik",sans-serif}
+html.fill .dk-i::before{content:"";position:absolute;inset:9px;border:1.5px solid currentColor;border-radius:50%;opacity:.7}
+html.fill .dk-open svg{width:22px;height:22px}
+html.fill .dk-note{position:absolute;inset-inline:12px;inset-block-end:8px;z-index:3;background:rgba(10,14,30,.94);border-radius:14px;padding:12px 16px}
+html.fill .dk-note[hidden]{display:none}
+html.fill .dk-note .sim-note{color:var(--text);font-size:14px;line-height:1.55}
+html.fill .dk-note .sim-note::before{content:none}
+/* the stage: the simulations lie one on the other, and the one that is asked for is seen */
+html.stage #stage{position:absolute;inset:0;overflow:hidden}
+html.stage figure.sim{position:absolute;inset:0;height:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+html.stage figure.sim.on{opacity:1;visibility:visible}
+@media(max-width:560px){
+  html.stage .sim-controls,html.fill .sim-controls{padding-inline:16px 6px}
+  html.fill .ctl{flex-wrap:nowrap}
+  html.fill .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
+  html.fill .sim-readout{font-size:15px}
+  /* beside the reading: one line */
+  html.fill:not(.full) .sim-controls{padding-top:4px}
+  html.fill:not(.full) .dk-open{display:grid}
+  html.fill:not(.full) .dk-bar,html.fill:not(.full) .dk-line~.dk-row,html.fill:not(.full) .ctl:not(.on){display:none}
+  html.fill:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html.fill:not(.full) .dk-line>.dk-row>*{flex:none}
+  /* on the whole screen: everything, one slider at a time chosen by its name */
+  html.full .dk-many .dk-names{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  html.full .dk-name{flex:none;min-height:44px;padding:0 12px;font-size:15px;color:var(--muted);border-radius:99px;white-space:nowrap}
+  html.full .dk-name[aria-pressed=true]{color:var(--text);font-weight:600}
+  html.full .dk-many .ctl:not(.on),html.full .dk-many .ctl-name{display:none}
+  html.full .dk-bar>.sim-readout{-webkit-line-clamp:4;visibility:visible}
+}
+@media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
 /* a drawing inside a card of the glossary (the address carries ?gl=light or ?gl=dark, the theme of the screen around it):
    as the chapter pages drew it (.gl-viz in campus.css), straight on the card with no box of its own, small, its controls
    in small type; and in the colours of the screen, so in the light theme its lines are dark on the light card */
@@ -1095,21 +1144,43 @@ html.gl-light,html.gl-light .theme-dark,html.gl-light figure.sim{
   --accent:#1F4BD0;--ok:#0F9153;--bad:#BD2E45;
 }
 """
-EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells the campus page how tall it is. */
+EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells the campus page how tall it is, or is the stage of a lesson. */
 (function () {
   var id = decodeURIComponent(location.hash.slice(1)), fig = document.getElementById('fig');
   var gl = /[?&]gl=(light|dark)(&|$)/.exec(location.search);       /* a drawing inside a card of the glossary, in the theme of the screen */
   if (gl) document.documentElement.className = 'gl gl-' + gl[1];
+  function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
+  function mode(n) { return new RegExp('[?&]' + n + '(=|&|$)').test(location.search); }
+  if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
+    var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
+    document.documentElement.classList.add('fill', 'stage');
+    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); });
+    window.addEventListener('message', function (e) {
+      var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
+      if ('full' in d) document.documentElement.classList.toggle('full', !!d.full);
+      if ('ready' in d) st.ready(d.ready);
+      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh);
+    });
+    /* the keys that roll the reading work also when the hand is on the simulation */
+    document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^(ArrowDown|ArrowUp|PageDown|PageUp| |Escape)$/.test(e.key)) return;
+      if (e.key !== 'Escape' && e.target.closest && e.target.closest('input,button,select,a,[role=slider],[tabindex]')) return;
+      e.preventDefault(); post({ campusStage: 1, key: e.key, shift: e.shiftKey });
+    });
+    post({ campusStage: 1, ready: true });
+    return;
+  }
+  if (mode('fill')) { document.documentElement.classList.add('fill'); fig.classList.add('fill'); }
+  if (mode('full')) document.documentElement.classList.add('full');
   fig.setAttribute('data-sim', id);
   var api = window.Campus.embed(fig), last = 0;
-  function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
   /* the simulation is built when it comes near the screen; until then the frame keeps the height the campus page gave it */
   function size() { if (!fig.querySelector('.sim-stage, .sim-missing')) return; var h = Math.ceil(fig.getBoundingClientRect().height); if (h && h !== last) { last = h; post({ apolloSim: id, h: h }); } }
   if (window.ResizeObserver) new ResizeObserver(size).observe(fig);
   window.addEventListener('load', size); window.addEventListener('resize', size); size();
   window.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (e.source === window.parent && d.apolloSimSet === id && d.state && typeof d.state === 'object') api.set(d.state);
+    if (e.source === window.parent && d.apolloSimSet === id && d.state && typeof d.state === 'object') api.set(d.state, d.ms);      /* ms: how long the sliders travel to it */
   });
   post({ apolloSim: id, ready: true });
 })();

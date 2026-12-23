@@ -1,0 +1,269 @@
+/* The screen of a lesson (lesson.js): a picture that fills the screen and a few words that move it. Dark for everybody: the
+   simulations and the photographs are drawn on the dark of space. The names of the colours are the ones of the whole
+   campus (app.css), so a button, a question and an answer look right here with no colours of their own; every colour of
+   the screen is set in this first rule and nowhere else.
+   Two arrangements: beside each other on a wide window, and the picture above the words on a phone or a tall window (the
+   media query is the same line as STACK in lesson.js). What moves, and how fast: fx.css, "a lesson". */
+.les{
+  --bg:#02040B;--sf:#0C1122;--sf2:#171D33;--ink:#FFFFFF;--ink2:rgba(255,255,255,.88);--mut:rgba(255,255,255,.74);--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.3);
+  --pri:#FFFFFF;--prid:#C9D1EA;--pris:rgba(255,255,255,.12);--prii:#FFFFFF;--on-pri:#0B1230;
+  --sun:#FFB81C;--sund:#B38600;--suns:rgba(255,184,28,.18);--suni:#FFD98A;--on-sun:#2B1B00;
+  --ok:#7BE3A6;--okd:#3FA06C;--oks:rgba(123,227,166,.14);--oki:#7BE3A6;--on-ok:#06251A;
+  --coral:#FF9C8A;--corals:rgba(255,156,138,.14);--corali:#FF9C8A;--on-coral:#3A0B02;
+  --vio:#C4ACF2;--vios:rgba(196,172,242,.16);--vioi:#D9C9FA;--on-vio:#1A0F38;
+  --x-blue:#77C9F3;--x-orange:#FF935C;--x-green:#67DAB2;--x-rose:#F89DA8;--x-violet:#C4ACF2;--x-gold:#F4C767;
+  --veil:rgba(2,4,11,.9);--veil2:rgba(2,4,11,.78);--veil3:rgba(2,4,11,.5);--veil4:rgba(2,4,11,.22);--veil0:rgba(2,4,11,0);
+  --col:clamp(330px,39vw,600px);--gap:clamp(18px,3.4vw,52px);--barh:76px;
+  color-scheme:dark;color:var(--ink);background:var(--bg);min-height:100vh;min-height:100svh;-webkit-font-smoothing:antialiased;
+}
+body.in-les{background:#02040B}
+.les .les-page{display:block;min-height:0}
+.les :focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+.les [tabindex="-1"]:focus{outline:none}
+.les .ic{width:22px;height:22px}
+
+/* ---- the picture ---- */
+.les-scene{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+.les-bg{position:absolute;inset:0;opacity:0}
+.les-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.les-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--veil),var(--veil2) 20%,var(--veil3) 38%,var(--veil4) 56%,var(--veil0) 80%),linear-gradient(0deg,var(--veil2),var(--veil0) 34%),linear-gradient(180deg,var(--veil3),var(--veil0) 20%)}
+.photo .les-bg,.les-page:not(.staged) .les-bg{opacity:1}
+.les-stage{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline-end:clamp(12px,2vw,30px);width:calc(100vw - var(--col) - clamp(24px,4vw,60px));height:calc(100% - var(--barh) - 22px);border:0;background:transparent;color-scheme:dark;opacity:0}
+.staged:not(.photo) .les-stage{opacity:1}
+.photo .les-stage{pointer-events:none;visibility:hidden}
+.les-film{position:absolute;z-index:2;inset-block:0;inset-inline-end:clamp(16px,3.4vw,52px);width:min(54vw,calc((100vh - 190px)*16/9));height:max-content;aspect-ratio:16/9;margin-block:auto;border-radius:22px;overflow:hidden;background:#000000;box-shadow:0 0 0 1px var(--line);opacity:0;visibility:hidden}
+.les-film[hidden]{display:none}
+.filmed .les-film{opacity:1;visibility:visible}
+.les-film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.les-film>button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none}
+.les-play{position:absolute;inset:auto auto 22px 22px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--on-pri)}
+.les-play .ic{width:30px;height:30px}
+.les-say,.les-shut{display:none}
+
+/* ---- the bar ---- */
+.les-top{position:fixed;z-index:6;inset:0 0 auto;height:var(--barh);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 clamp(14px,2.6vw,40px);pointer-events:none}
+/* the words leave under the bar, on the side where they stand */
+.les-top::before{content:"";position:absolute;z-index:-1;inset-block:0 -34px;inset-inline-start:0;width:calc(var(--col) + 60px);background:linear-gradient(180deg,var(--bg) 58%,var(--veil0));-webkit-mask:linear-gradient(270deg,#000 76%,transparent);mask:linear-gradient(270deg,#000 76%,transparent)}
+.les-page:is(.photo,:not(.staged)) .les-top::before{width:100%;background:linear-gradient(180deg,var(--bg) 26%,var(--veil2) 64%,var(--veil0));-webkit-mask:none;mask:none}      /* over a photograph, the whole top darkens, not a corner of it */
+.les-top>*{pointer-events:auto}
+.les-top :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500;text-decoration:none;white-space:nowrap}
+.les-back{gap:8px}
+.les-back .flip{transform:scaleX(-1)}
+.les-at{flex:0 1 420px;flex-direction:column;justify-content:center;align-items:stretch!important;gap:5px}
+.les-n{display:flex;align-items:center;justify-content:center;gap:5px;font-size:16px;line-height:1.3}
+.les-n .ic{width:15px;height:15px;transform:rotate(-90deg);opacity:.75}
+.les-seg{display:flex;gap:5px}
+.les-seg i{flex:1;height:4px;border-radius:4px;background:var(--line2);overflow:hidden}
+.les-seg i::after{content:"";display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:right}
+.les-seg .d::after{transform:none}
+.les-seg .c::after{background:var(--sun);transform:scaleX(var(--f,0))}
+
+/* ---- the words ---- */
+.les-col{position:relative;z-index:4;box-sizing:border-box;width:var(--col);padding-inline-start:var(--gap);pointer-events:none}
+.les-in{pointer-events:auto;font-size:clamp(19px,1.5vw,23px);line-height:1.62}
+.les-p{padding-block:18vh;opacity:.5}
+.les-p.near{padding-top:4vh}
+.les-p:has(+.near){padding-bottom:12vh}
+.les-p:first-child{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding-top:var(--barh)}
+.les-p:last-child{padding-bottom:42vh}
+.les-p.on{opacity:1}
+.les-p.was{opacity:0}
+.les-p.les-end{opacity:1}      /* what closes a screen has a button: it never looks switched off */
+.les-in :is(h1,h2,p,ol,ul){margin:0}
+.les-in h1{font-weight:600;font-size:clamp(30px,3vw,46px);line-height:1.1;letter-spacing:-.012em;text-wrap:balance;margin-bottom:.55em}
+.les-in h1.big{font-size:clamp(34px,3.9vw,62px);line-height:1.05}
+.les-in h2{font-weight:600;font-size:clamp(25px,2.2vw,34px);line-height:1.16;text-wrap:balance;margin-bottom:.5em}
+.les-of{font-size:18px;line-height:1.4;color:var(--mut);margin-bottom:10px!important}
+.les-in p+p,.les-in p+:is(ol,ul){margin-top:.75em}
+.les-in :is(ol,ul){padding-inline-start:1.25em;display:grid;gap:.6em}
+.les-in li::marker{color:var(--sun);font-weight:600}
+.les-in bdi{color:var(--mut)}
+.les math{font-family:"STIX Two Math","STIX Two Text","Cambria Math",serif;font-size:1.12em;direction:ltr}
+.les-in .xeq{margin:.7em 0 .2em;text-align:center;font-size:clamp(24px,2.3vw,34px);line-height:1.3;overflow:hidden}
+.les-in .xeq math{font-size:1em}
+.les-in .xc{font-weight:600;color:var(--xc,var(--ink))}
+.les-in .x-gold{--xc:var(--x-gold)}.les-in .x-blue{--xc:var(--x-blue)}.les-in .x-orange{--xc:var(--x-orange)}.les-in .x-green{--xc:var(--x-green)}.les-in .x-violet{--xc:var(--x-violet)}.les-in .x-rose{--xc:var(--x-rose)}
+/* a number or a word that sets the simulation: the one amber line in the text */
+.les-in a.apx-set{font-weight:500;color:var(--ink);text-decoration:underline 2px var(--sun);text-underline-offset:5px;cursor:pointer;border-radius:4px}
+.les-a{color:var(--ink);text-decoration:underline 1px var(--line2);text-underline-offset:5px}
+.les-in .xt{cursor:pointer;text-decoration:underline dotted 2px var(--line2);text-underline-offset:6px;border-radius:4px}
+.les-in .xt.on{background:var(--pris);text-decoration-color:var(--ink)}
+@media (hover:hover){.les-in a.apx-set:hover{background:var(--suns)}.les-in .xt:hover{background:var(--pris)}.les-top :is(a,button):hover{color:var(--suni)}}
+/* the meaning of a word that was pressed, under the words it stands in */
+.les-def{margin-top:.7em;font-size:.86em;line-height:1.55;color:var(--mut)}
+.les-def p+p{margin-top:.2em}
+.les-def b{font-weight:600;color:var(--ink)}
+.les-def .lnk{min-height:40px}
+/* a closer look and the small remarks: one quiet line until it is asked for */
+.les-more{margin-top:.8em;font-size:.9em}
+.les-more+.les-more{margin-top:0}
+.les-more>summary{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;list-style:none;font-weight:500}
+.les-more>summary::-webkit-details-marker{display:none}
+.les-more>summary .ic{width:17px;height:17px;flex:none;transform:rotate(-90deg);opacity:.8}
+.les-more[open]>summary .ic{transform:rotate(-90deg) scaleX(-1)}
+.les-in-more{padding:4px 0 10px;color:var(--ink2);display:grid;gap:.75em}
+.les-in-more .xaside b.xa-l:first-child{display:none}
+.les-in-more .xeq{font-size:1.25em}
+/* the kinds of moments: none has a box of its own, they are lines of the same text */
+.les-in .xa-l{display:block;font-weight:600;color:var(--ink);margin-bottom:.15em}
+.les-in .xb-h b{font-weight:600;font-size:1.12em}
+.k-take .xb-h,.k-recall .xb-h{display:none}
+.k-take ol{gap:.85em}
+.les-can{list-style:none;padding:0!important}
+.les-can li{padding-block:.6em;border-top:1px solid var(--line)}
+.les-in .xans>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;text-decoration:underline 1px var(--line2);text-underline-offset:5px;list-style:none}
+.les-in .xans>summary::-webkit-details-marker{display:none}
+.les-in .xans-b{color:var(--ink2)}
+.les-in .xworked{display:grid;gap:.7em}
+.les-in .xtblw{overflow-x:auto}
+.les-in .xtbl{width:100%;border-collapse:collapse;font-size:.82em;line-height:1.36}
+.les-in .xtbl :is(th,td){text-align:start;vertical-align:top;padding:.55em 0 .55em .8em;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.les-in .xtbl tr:first-child :is(th,td){border-top:0}
+.les-in .xtbl th{font-weight:400;color:var(--mut)}
+.les-in .xtbl td:first-child{font-weight:500}
+.les-in .xtbl caption{caption-side:bottom;padding-top:.6em;text-align:start;color:var(--mut)}
+
+/* ---- the buttons ---- */
+.les .go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 32px;border:0;border-radius:99px;background:var(--pri);color:var(--on-pri);font-size:19px;font-weight:600;text-decoration:none;white-space:nowrap}
+.les .go[disabled]{opacity:.4;cursor:default}
+.les .lnk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500;text-decoration:none}
+@media (hover:hover){.les .go:hover:not([disabled]){background:var(--prid)}.les .lnk:hover{color:var(--ink);background:none}}
+.les-two{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:1.4em}
+
+/* ---- a question: thin lines and an empty circle, which the answer fills ---- */
+.ck .q-t{font-size:clamp(22px,1.9vw,29px);font-weight:500;line-height:1.3;text-wrap:pretty}
+.ck .q-t:focus{outline:none}
+.ck .opts{display:block;margin-top:.9em}
+.ck .opt{display:flex;align-items:flex-start;gap:14px;min-height:0;padding:.72em 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:.95em;font-weight:400;line-height:1.42;color:var(--ink);opacity:1}
+.ck .opt:last-child{border-bottom:1px solid var(--line)}
+.ck .opt i{width:25px;height:25px;margin-top:.12em;border:2px solid var(--mut);border-radius:50%;background:none;color:transparent;font-size:0}
+.ck .opt.sel i{border-color:var(--ink);background:radial-gradient(var(--ink) 42%,transparent 46%)}
+.ck .opt.right i{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306251A' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/19px no-repeat}
+.ck:not(.guess) .opt.wrong i{border-color:var(--coral);background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A0B02' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='m7.5 7.5 9 9M16.500 7.500l-9 9'/%3E%3C/svg%3E") center/19px no-repeat}
+.ck.guess .opt.wrong i{border-color:var(--ink);background:radial-gradient(var(--ink) 42%,transparent 46%)}
+.ck .opt[disabled]:not(.right):not(.wrong){opacity:.5}
+@media (hover:hover){.ck .opt:hover:not([disabled]) i{border-color:var(--sun)}}
+.ck .numin{max-width:320px;margin-top:1em;padding:0;border:0;border-bottom:2px solid var(--mut);border-radius:0;background:none}
+.ck .numin:focus-within{border-color:var(--sun)}
+.ck .numin input{height:58px;font-size:30px;font-weight:500}
+.ck .numin.right{border-color:var(--ok)}.ck .numin.wrong{border-color:var(--coral)}
+.ck-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:.7em}
+.ck-f .link{min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500;text-decoration:none}
+.ck-f .btn{min-height:52px;padding:0 28px;border-radius:99px;background:var(--pri);color:var(--on-pri);box-shadow:none;font-size:18px;font-weight:600}
+.ck-f .btn[disabled]{opacity:.4}
+.ck :is(.fb,.gfb){display:block;flex:1 1 100%;padding:0;border:0;background:none;font-size:.95em}
+.ck .fb-i{display:none}
+.ck :is(.fb,.gfb) b{font-size:1.1em;font-weight:600;line-height:1.4;color:var(--ink)}
+.ck .fb.ok b{color:var(--oki)}
+.ck .fb.no b{color:var(--corali)}
+.ck :is(.fb,.gfb) p{margin-top:.25em;font-size:1em;line-height:1.58;color:var(--ink2);max-height:none;overflow:visible}
+.les-in-more .ck{margin-top:1.2em}
+
+/* ---- the two panels: the contents over the words, the glossary from the other side ---- */
+.toc-scrim,.gl-scrim{position:fixed;inset:0;z-index:38;background:var(--veil3)}
+.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);padding:14px clamp(18px,2.6vw,40px) calc(30px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--sf)}
+.toc{inset-inline-start:0}
+.gl{inset-inline-end:0;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
+:is(.toc,.gl,.toc-scrim,.gl-scrim)[hidden]{display:none}
+.toc h2,.gl h2{margin:14px 0 10px;font-size:25px;font-weight:600;line-height:1.2}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a:not(.lnk):not(.md-chip){display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;font-size:18px;line-height:1.3;color:var(--mut);text-decoration:none}
+.toc li>a>i{width:18px;height:18px;flex:none;display:grid;place-items:center;border-radius:50%}
+.toc li>a>i:empty::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.toc li>a>i .ic{width:18px;height:18px;color:var(--ink)}
+.toc li>a small{margin-inline-start:auto;padding-inline-start:12px;font-size:15px;white-space:nowrap}
+.toc li.on>a{color:var(--ink);font-weight:500}
+.toc li.on>a>i:empty::before{width:12px;height:12px;background:var(--sun)}
+.toc li ol{padding-inline-start:30px;padding-bottom:8px}
+.toc li ol a{min-height:44px;font-size:17px}
+.toc [aria-current]{color:var(--ink)!important;font-weight:600}
+@media (hover:hover){.toc a:hover{color:var(--ink)!important}}
+.toc-foot{display:flex;flex-wrap:wrap;gap:0 30px;margin-top:6px}
+/* the podcast, the slides and the notebook of the chapter: quiet, at the foot of the contents */
+.md-strip{margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+.md-strip b{display:flex;align-items:baseline;gap:8px;font-size:16px;font-weight:500;color:var(--mut)}
+.md-strip b small{font-size:15px;font-weight:400}
+.md-chips{display:flex;flex-wrap:wrap;gap:2px 22px}
+.md-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:17px;font-weight:500;text-decoration:none}
+.les .md-chip .ic{width:19px;height:19px}
+.md-chip.lock{opacity:.5;cursor:default}
+/* the glossary: a line between a word and the next, and nothing around them */
+.gl-search{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--line2);color:var(--mut)}
+.gl-search:focus-within{border-color:var(--sun);color:var(--ink)}
+.gl-search .ic{flex:none}
+.gl-search input{flex:1;min-width:0;height:50px;border:0;background:none;font:inherit;font-size:19px;color:var(--ink)}
+.gl-search input:focus{outline:none}
+.gl-chips{display:flex;gap:22px}
+.gl-chips button{min-height:48px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500}
+.gl-chips button[aria-pressed="true"]{color:var(--ink);text-decoration:underline 2px var(--sun);text-underline-offset:7px}
+.gl-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:calc(-1*clamp(18px,2.6vw,40px));padding-inline:clamp(18px,2.6vw,40px);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.gl-card{padding-block:18px 14px;border-top:1px solid var(--line);font-size:17px;line-height:1.6;color:var(--ink2)}
+.gl-card :is(p,ul){margin:.3em 0 0}
+.gl-h{margin:0;line-height:1.3}
+.gl-he{font-size:21px;font-weight:600;color:var(--ink)}
+.gl-card.hit .gl-he{text-decoration:underline 2px var(--sun);text-underline-offset:7px}
+.gl-en{font-size:16px;font-weight:400;color:var(--mut)}
+.gl-f{margin:.8em 0;text-align:center;font-size:21px;color:var(--ink);overflow-x:auto}
+.gl-s{list-style:none;padding:0;font-size:16px;color:var(--mut)}
+.gl-v{margin:12px 0 4px}
+.gl-v iframe{display:block;width:100%;height:190px;border:0;background:transparent}
+.gl-v:empty{min-height:190px}
+.gl-l{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}
+.gl-l :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:16px;font-weight:400;text-decoration:underline 1px var(--line2);text-underline-offset:5px}
+.gl-none{padding-block:18px;color:var(--mut)}
+
+/* ---- the first visit: the words are rolled ---- */
+.hinting .les-p:first-child .les-in::after{content:"";display:block;width:34px;height:34px;margin-top:1.6em;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M5.500 13.500 12 20l6.500-6.500'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M5.500 13.500 12 20l6.500-6.500'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ================= the picture above the words: a phone, a tall window ================= */
+@media (max-width:620px),(max-aspect-ratio:1/1){
+  .les{--barh:52px;--col:100%}
+  .les .les-page{display:flex;flex-direction:column;
+    /* one height for the whole part: the tallest of its simulations, as long as the words keep 232px */
+    --scene:clamp(200px,var(--want,400px),calc(100svh - var(--barh) - 232px));--filmw:min(100vw - 32px,(var(--scene) - 26px)*16/9)}
+  .les .plain{--scene:36svh}
+  .les-top{order:-1;position:sticky;top:0;background:var(--bg);gap:12px;padding:0 14px 0 16px}
+  .les-top::before{content:none}
+  .les-top :is(a,button){font-size:16px}
+  .les-back{min-width:40px}
+  .les-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .les-n{font-size:15px}
+  .les-scene{position:sticky;top:var(--barh);inset-inline:auto;inset-block-end:auto;z-index:3;flex:none;width:100%;height:var(--scene);overflow:visible}
+  .les-bg::after{background:linear-gradient(0deg,var(--bg),var(--veil0) 40%)}
+  .les-stage{inset:0;width:100%;height:100%}
+  .plain .les-scene{position:relative;top:0}
+  .les-film{inset:10px 0 auto;width:var(--filmw);margin:0 auto;border-radius:16px}
+  .les-play{width:58px;height:58px;inset:auto auto 14px 14px}
+  .les-play .ic{width:25px;height:25px}
+  .les-col{position:static;z-index:auto;padding:0 20px;pointer-events:auto}      /* so a passage can stand under the picture or over it */
+  .sizing .les-col{opacity:0}
+  .les-in{font-size:19px;line-height:1.56}
+  .les-p,.les-p.near,.les-p:has(+.near){padding-block:22px}
+  .les-p:first-child{min-height:0;display:block;padding-top:20px}
+  .les-p:last-child{padding-bottom:calc(40svh + env(safe-area-inset-bottom))}
+  .les-p.was{opacity:.5}
+  /* it passes over the picture, on a ground of its own: what is taller than the room below, and the first words beside a
+     film, which begin right under it */
+  .les-p.over,.les-p.film{position:relative;z-index:4;background:var(--bg);margin-inline:-20px;padding-inline:20px}
+  .les-p.over{opacity:1}
+  .les-p.film{margin-top:min(0px,var(--filmw)*9/16 + 4px - var(--scene));padding-top:42px;background:linear-gradient(180deg,var(--veil0),var(--bg) 40px)}
+  .les-in h1{font-size:29px;margin-bottom:.45em}
+  .les-in h1.big{font-size:33px}
+  .les-in h2{font-size:25px}
+  .les-of{font-size:16px;margin-bottom:6px!important}
+  .les-in .xeq{font-size:26px}
+  .les .go{min-height:56px;font-size:18px;flex:1 1 auto}
+  .ck .q-t{font-size:22px}
+  /* what a hand on the simulation did, in the place of the words, until the page is rolled */
+  .les-say{display:block;position:absolute;z-index:5;inset:100% 0 auto;min-height:150px;padding:16px 20px;background:var(--bg);font-size:18px;line-height:1.5;opacity:0;visibility:hidden}
+  .saying .les-say{opacity:1;visibility:visible}
+  /* the simulation on the whole screen */
+  .full .les-scene{position:fixed;inset:0;z-index:30;height:100dvh;background:var(--bg)}
+  .full .les-stage{inset:56px 0 env(safe-area-inset-bottom);height:calc(100dvh - 56px - env(safe-area-inset-bottom))}
+  .full .les-shut{position:absolute;z-index:2;top:6px;inset-inline-start:12px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500}
+  .full .les-say{display:none}
+}
+@media (max-width:620px){
+  .les-two .lnk{flex:1 1 100%;justify-content:center}
+  .toc,.gl{width:100vw}
+}
