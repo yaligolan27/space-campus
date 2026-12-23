@@ -1130,30 +1130,35 @@ export class Actor {
         this.st.size *
         rnd(0.9, 1.12),
       T0 = this.clk;
-    for (let n = 0; n < 4; n++) {
-      let hit = 0;
-      yield () => {
-        const d = x - this.x;
-        if (this.mode !== 'ground' || Math.abs(d) < 5 || this.clk - T0 > (o.max || 12)) {
-          this.vx = 0;
-          return true;
-        }
-        const k = this.blocked(x);
-        if (k === 1) {
-          this.vx = 0;
-          return true;
-        }
-        if (k === 2) {
-          this.vx = 0;
-          if (this.st.other(this).vaulting) return false;
-          hit = 1;
-          return true;
-        }
-        this.vx = Math.sign(d) * Math.min(v, Math.abs(d) * 4 + 14);
-      };
-      this.vx = 0;
-      if (!hit || !(yield* this.vault(x))) break;
-      this.gait = o.gait || 'walk';
+    // whoever is called away in the middle of a walk stops walking
+    try {
+      for (let n = 0; n < 4; n++) {
+        let hit = 0;
+        yield () => {
+          const d = x - this.x;
+          if (this.mode !== 'ground' || Math.abs(d) < 5 || this.clk - T0 > (o.max || 12)) {
+            this.vx = 0;
+            return true;
+          }
+          const k = this.blocked(x);
+          if (k === 1) {
+            this.vx = 0;
+            return true;
+          }
+          if (k === 2) {
+            this.vx = 0;
+            if (this.st.other(this).vaulting) return false;
+            hit = 1;
+            return true;
+          }
+          this.vx = Math.sign(d) * Math.min(v, Math.abs(d) * 4 + 14);
+        };
+        this.vx = 0;
+        if (!hit || !(yield* this.vault(x))) break;
+        this.gait = o.gait || 'walk';
+      }
+    } finally {
+      if (this.mode === 'ground') this.vx = 0;
     }
     this.gait = 'walk';
   }
@@ -1563,7 +1568,7 @@ export class Actor {
       : s.c
         ? V.say(s.c, s.t, this.x / this.st.w)
         : s.en && V.canLive(this.name)
-          ? V.live(this.name, s.en.slice(s.t ? s.en.lastIndexOf(' ', Math.floor((s.t / s.d) * s.en.length)) + 1 : 0))
+          ? V.live(this.name, s.en.slice(s.t ? s.en.lastIndexOf(' ', Math.floor((s.t / s.d) * s.en.length)) + 1 : 0), this.body.want, this.x / this.st.w)
           : null;
     s.mute = !s.h && V.ready;
     s.wait = 0;

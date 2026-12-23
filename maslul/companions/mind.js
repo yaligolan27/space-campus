@@ -2288,7 +2288,7 @@ class Mind {
     const D = this.D;
     if (this.sulking) return this.do(this.sulk(), 4, 'נעלב/ת', 'sulk');
     if (D.toWrite.length && this.is('riki')) return this.do(this.write(), 3, 'רושם/ת במחברת', 'write');
-    if (D.quiet && this.is('riki') && D.front()) return this.do(this.attend(), 1, 'מקשיב/ה לכם', 'attend');
+    if (D.quiet && this.is(D.host) && D.front()) return this.do(this.attend(), 1, 'מקשיב/ה לכם', 'attend');
     if (D.quiet || D.calm) return this.do(this.rest(), 1, D.quiet ? 'יושב/ת בצד' : 'רגוע/ה', 'rest');
     if (this.left && this.st.time - this.left.t < 30) return this.do(this.goOn(), 1, 'ממשיך/ה מאיפה שעצר/ה', 'goon');
     this.left = null;
@@ -2341,7 +2341,7 @@ class Mind {
       D = this.D,
       s = D.front();
     yield* D.place(a);
-    if (a.ledge?.el !== s.el) {
+    if (!s || a.ledge?.el !== s.el) {
       yield 0.5;
       return;
     }
@@ -2450,7 +2450,7 @@ class Mind {
         return st.time - p.t < 6 && !p.touch ? p : { x: st.w / 2, y: st.h * 0.45 };
       };
       for (;;) {
-        if (this.is('riki') && D.front()) return;
+        if (this.is(D.host) && D.front()) return;
         a.nearT = D.close(a);
         a.sink = D.covers(a) ? 0.8 : st.cost(a.x, st.floor()) > 0.06 || st.w < 640 ? 0.3 : 0;
         if (Math.abs(spot() - a.x) > 40) return;
@@ -2904,6 +2904,7 @@ export class Director {
     this.pace = pace; // above 1: longer silences between sentences and between games
     this.st = st;
     this.deck = new Decks();
+    this.host = 'riki'; // who stands at the desk: the panel where somebody talks with one of them
     this.lastUser = 0;
     this.lastTalk = -99;
     this.gap = 9;
@@ -3048,9 +3049,13 @@ export class Director {
     if (!(yield* this.turn(a, must))) return;
     const o = this.st.other(a),
       t0 = this.st.time;
-    yield () => !o?.speaking || this.st.time - t0 > 12;
-    if (o?.speaking) o.mind.park(2);
-    const s = a.talk(text, { keep, en, log: must === true && !!this.desk && a.name === 'riki' });
+    // an answer to the learner does not wait: the other one stops in the middle and goes on later
+    yield () => !o?.speaking || must === true || this.st.time - t0 > 12;
+    if (o?.speaking) {
+      o.mind.park(2);
+      if (o.speaking) o.hush();
+    }
+    const s = a.talk(text, { keep, en, log: must === true && !!this.desk && a.name === this.host });
     this.lastTalk = this.st.time + s.d;
     this.gap = rnd(9, 20) * this.pace;
     let w = 0;
@@ -3323,7 +3328,7 @@ export class Director {
       };
     if (this.desk) {
       const r = this.desk.getBoundingClientRect();
-      return (this.side = r.width > st.w * 0.8 ? this.side || 1 : r.left + r.width / 2 > st.w / 2 ? 1 : -1);
+      return (this.side = r.width > st.w * 0.8 ? -1 : r.left + r.width / 2 > st.w / 2 ? 1 : -1);
     }
     const v = c(this.side || 1),
       u = c(-(this.side || 1));
@@ -3772,6 +3777,7 @@ export class Director {
     const D = this;
     this.user();
     this.setQuiet(true, true);
+    this.host = 'riki';
     this.desk = el;
     this.gabai.hush();
     this.gabai.mind.do(this.gabai.mind.rest(), 1, 'יושב בצד', 'rest');
@@ -3779,7 +3785,7 @@ export class Director {
   }
   // take the seat in the front row, once the page has stopped scrolling
   *place(a) {
-    if (this.desk && a.name === 'riki') {
+    if (this.desk && a.name === this.host) {
       let y = NaN;
       const T = this.st.time;
       yield () => {
@@ -3802,7 +3808,7 @@ export class Director {
     return this.corner() > 0 ? S * (0.42 + i * 0.74) : this.st.w - S * (0.42 + (1 - i) * 0.74);
   }
   close(a) {
-    return this.desk && a.name === 'riki' ? 1.4 : 1;
+    return this.desk && a.name === this.host ? 1.4 : 1;
   }
   tell(name, ctx, move) {
     const m = this[name].mind,

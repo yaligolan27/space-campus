@@ -1935,13 +1935,44 @@
       return fetch('../api/companion-key', { headers: { Authorization: 'Bearer ' + ((s && s.access_token) || '') }, cache: 'no-store' });
     }).then(function (r) { if (!r.ok) throw new Error('key ' + r.status); return r.json(); }).then(function (d) { return d.key; });
   }
+  /* what a talk with them needs (companions/talk.js): the service of Riki (rkCall, the same access and the same daily limit),
+     and where the learner is, in words and as a topic whose facts the service knows. Never the learner's name. */
+  function friendsWhere() {
+    var h = location.hash || '#/', m = /^#\/(?:sys\/)?lesson\/([^\/]+)\/([^\/]+)/.exec(h), ch = m && chapter(m[1]), out = { screen: 'מסך הבית של הקמפוס' };
+    if (ch) {
+      var o = CH_OF[ch.id], i = ch.lessons.map(function (L) { return L.id; }).indexOf(m[2]);
+      out.screen = (i < 0 ? 'פתיחה או סיכום' : 'שיעור "' + ch.lessons[i].n + '"') + ', פרק ' + ch.num + ': ' + ch.short + ', בקורס ' + o.name;
+      if (i >= 0 && RK.d && RK.d.course.id === o.id) { out.chapter = mdKey(ch.id).chapter; out.topic = 't' + (i + 1); }
+    } else [[/\/practice/, 'תרגול יומי'], [/\/course\//, 'עמוד של קורס'], [/\/me\b/, 'האזור האישי'], [/\/settings/, 'הגדרות'], [/^#\/sys/, 'מערכת הקורס']].some(function (x) { return x[0].test(h) && (out.screen = x[1]); });
+    return out;
+  }
+  function friendsSay(who, text, face) {          /* one new sentence, aloud: an mp3 from our server, null when it has no voice to give */
+    return rkToken().then(function (token) {
+      return token ? fetch('../api/riki-voice', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ who: who, text: text, face: face }) }) : null;
+    }).then(function (r) {
+      if (r && r.ok) return r.arrayBuffer();
+      if (!r || [401, 403, 404, 503].indexOf(r.status) >= 0) return null;
+      throw new Error('voice ' + r.status);
+    });
+  }
+  var FRIENDS_TALK = {
+    ready: function () { return rkData().then(rkCheck).then(function () { return RK.be.ready === true; }); },
+    ask: function (body) { return rkCall('talk', Object.assign(body, friendsWhere()), 40000); },
+    why: function (e) {
+      var c = (e && e.code) || '';
+      if (rkIsAccount(c)) return RK_ACCOUNT[c];
+      if (/^quota/.test(c)) return 'השיחות להיום נגמרו. אפשר להמשיך מחר.';
+      if (c === 'refused') return 'על זה אי אפשר לענות כאן. אפשר לנסח אחרת, ולהישאר בנושא.';
+      return 'התשובה לא הגיעה. מה שנכתב נשאר כאן, ואפשר לשלוח שוב.';
+    }
+  };
   function friends() {
     document.documentElement.classList.toggle('friends', !!FRIENDS.api && friendsOn());
     if (FRIENDS.api) { FRIENDS.api.refresh(); return; }
     if (!friendsOn() || FRIENDS.busy || !friendsCan()) return;
     FRIENDS.busy = true;
     setTimeout(function () {
-      import('./companions/index.js').then(function (m) { return m.start({ kind: friendsAt, key: friendsKey, sound: !window.CampusFx || CampusFx.sound() }); })
+      import('./companions/index.js').then(function (m) { return m.start({ kind: friendsAt, key: friendsKey, talk: FRIENDS_TALK, voice: friendsSay, sound: !window.CampusFx || CampusFx.sound() }); })
         .then(function (api) { FRIENDS.api = api; if (navigator.webdriver) window.__friends = api; friends(); }, function () { FRIENDS.failed = true; })
         .then(function () { FRIENDS.busy = false; });
     }, 1200);

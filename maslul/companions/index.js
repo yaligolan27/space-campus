@@ -1,6 +1,6 @@
 // Riki and Gabai in the campus: the one door between the screens (maslul/app.js) and the characters.
 //
-//   start({ kind, sound, key }) -> { moment(k), sound(on), refresh() }
+//   start({ kind, sound, key, talk, voice }) -> { moment(k), sound(on), refresh() }
 //   kind()    where the learner is, asked twice a second:
 //             'rest'    a screen with the menu: they walk about, play and talk, with long silences
 //             'lesson'  a focused screen: they sit at the side, small and quiet, and answer only what happens.
@@ -8,15 +8,18 @@
 //             'away'    an exam, the staff's screens, the switch in the settings is off: nobody is there
 //   key()     asks our server for the key of Gabai's figure: his file is locked (gabai.bin, server/companion-key.mjs),
 //             and only people with an account can open it
+//   talk      the service behind a talk with them (talk.js); without it there is no button for it
+//   voice(who, text, face)  asks our server to say a new sentence: an mp3, or null when it has no voice to give
 //   moment(k) something happened: 'right' | 'wrong' | 'again' | 'done' | 'big' | 'streak'
 //
 // They stand on the edges of cards and never catch a press meant for the page. Nothing here changes a screen or keeps progress.
 import { Stage } from './stage.js';
 import { Director } from './mind.js';
+import { Talk } from './talk.js';
 
 const PAGE = {
-  ledge: '#main .card, #main .hero, #main .c-card, .player .card',
-  keep: '#main h1, #main h2, #main h3, #main p, #main li, #main small, #main b, #main .btn, #main figure, #main canvas, .tabbar, .cbar, .ptop, .pfoot, .side',
+  ledge: '#main .card, #main .hero, #main .c-card, .player .card, .lv-talk',
+  keep: '#main h1, #main h2, #main h3, #main p, #main li, #main small, #main b, #main .btn, #main figure, #main canvas, .tabbar, .cbar, .ptop, .pfoot, .side, .lv-talk, .lv-open',
   read: '#main .card p',
   press: '.btn, .tab, .rowl',
 };
@@ -28,7 +31,7 @@ async function unlock(bytes, key) {
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, k, bytes.slice(12));
 }
 
-export async function start({ kind, sound, key }) {
+export async function start({ kind, sound, key, talk, voice }) {
   const secret = await key();      // first, so that nothing is loaded for who may not see them
   const css = document.createElement('link');
   css.rel = 'stylesheet';
@@ -40,6 +43,7 @@ export async function start({ kind, sound, key }) {
   const st = new Stage(base, PAGE);
   st.voice.ahead = 1;
   st.voice.on = !!sound;
+  st.voice.server = voice || null;
   try {
     await Promise.all([styled, st.add('riki'), st.add('gabai', 'gabai.bin', b => unlock(b, secret))]);
   } catch (e) {
@@ -48,7 +52,7 @@ export async function start({ kind, sound, key }) {
   }
   st.actors.sort((a, b) => (a.name < b.name ? 1 : -1));
   const D = new Director(st, 2.6);
-  let shown = null, until = 0, mode = null, fade = 0;
+  let shown = null, until = 0, mode = null, fade = 0, chat = null;
 
   /* a bar fixed to the bottom of the screen lifts the floor */
   function floor() {
@@ -57,7 +61,9 @@ export async function start({ kind, sound, key }) {
       const r = e.getBoundingClientRect(), p = getComputedStyle(e).position;
       if (r.height && (p === 'fixed' || p === 'sticky') && r.bottom > innerHeight - 40 && r.top > innerHeight * .7) top = Math.min(top, r.top);
     }
-    st.inset = Math.max(0, innerHeight - top);
+    const bar = Math.max(0, innerHeight - top);
+    chat?.place(kind() !== 'away', bar);
+    st.inset = Math.max(bar, chat?.wide || 0);
   }
   /* is there a free corner for the two of them, beside the words? */
   function room() {
@@ -85,10 +91,12 @@ export async function start({ kind, sound, key }) {
     floor();
     if (k === 'lesson' !== D.quiet && k !== 'away') D.setQuiet(k === 'lesson', true);
     if (k !== mode) { mode = k; until = 0; }
-    show(k === 'rest' || (k === 'lesson' && (room() || Date.now() < until)));
+    if (chat?.open) D.desk = chat.p;
+    show(k === 'rest' || (k === 'lesson' && (chat?.open || room() || Date.now() < until)));
   }
 
   D.quiet = false;
+  if (talk) chat = new Talk({ D, base, api: talk, onChange: () => look() });
   floor();
   if (kind() === 'lesson') D.setQuiet(true, true); else if (kind() === 'rest') D.hello();
   st.start();

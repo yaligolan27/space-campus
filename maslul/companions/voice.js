@@ -83,7 +83,7 @@ export class Voice {
     }
   }
   canLive(who) {
-    return this.on && !!(this.tts || this.same(who));
+    return this.on && !!(this.tts || this.server || this.same(who));
   }
   begin(h) {
     h.state = 'on';
@@ -100,7 +100,25 @@ export class Voice {
     }
     if (!h.dead) h.state = state;
   }
-  live(who, text) {
+  // our server says it in the very voice of the recordings (POST /api/riki-voice). server(who, text, face) gives an mp3;
+  // null means that it has no voice to give today, and then the words are only shown
+  spoken(who, text, face, x) {
+    const h = this.handle();
+    this.server(who, text, face)
+      .then((b) => {
+        if (!b) this.server = null;
+        return b && !h.dead ? new Promise((ok) => this.ac.decodeAudioData(b, ok, () => ok(null))) : null;
+      })
+      .then(
+        (b) => this.play(h, b, 0, x),
+        () => {
+          h.state = 'fail';
+        },
+      );
+    return h;
+  }
+  live(who, text, face, x) {
+    if (this.server && !this.same(who)) return this.spoken(who, text, face, x);
     const L = LIVE[who],
       v = this.same(who),
       h = (this.now = {
@@ -194,6 +212,16 @@ export class Voice {
   }
   // starts a line at `at` seconds. The caller waits for h.state to become 'on', so the mouth and the bubble start with the sound
   say(c, at = 0, x = 0.5) {
+    const h = this.handle();
+    this.clip(c).then(
+      (b) => this.play(h, b, at, x),
+      () => {
+        h.state = 'fail';
+      },
+    );
+    return h;
+  }
+  handle() {
     const h = {
       state: 'load',
       pos: () => this.ac.currentTime - h.t0,
@@ -210,44 +238,39 @@ export class Voice {
         }
       },
     };
-    this.clip(c).then(
-      (b) => {
-        if (h.dead) return;
-        if (!b || !this.ready) {
-          h.state = 'fail';
-          return;
-        }
-        const ac = this.ac,
-          s = (h.src = ac.createBufferSource()),
-          g = (h.g = ac.createGain()),
-          t = ac.currentTime + 0.01;
-        s.buffer = b;
-        let n = g;
-        if (ac.createStereoPanner) {
-          n = ac.createStereoPanner();
-          n.pan.value = Math.max(-0.35, Math.min(0.35, x * 0.8 - 0.4));
-          g.connect(n);
-        }
-        n.connect(this.say_);
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(1, t + (at ? 0.05 : 0.008));
-        s.connect(g);
-        s.start(t, at + LEAD);
-        h.t0 = t - at;
-        h.state = 'on';
-        this.talking++;
-        this.duck();
-        s.onended = () => {
-          h.state = 'end';
-          this.talking--;
-          this.duck();
-        };
-      },
-      () => {
-        h.state = 'fail';
-      },
-    );
     return h;
+  }
+  play(h, b, at, x = 0.5) {
+    if (h.dead) return;
+    if (!b || !this.ready) {
+      h.state = 'fail';
+      return;
+    }
+    const ac = this.ac,
+      s = (h.src = ac.createBufferSource()),
+      g = (h.g = ac.createGain()),
+      t = ac.currentTime + 0.01;
+    s.buffer = b;
+    let n = g;
+    if (ac.createStereoPanner) {
+      n = ac.createStereoPanner();
+      n.pan.value = Math.max(-0.35, Math.min(0.35, x * 0.8 - 0.4));
+      g.connect(n);
+    }
+    n.connect(this.say_);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(1, t + (at ? 0.05 : 0.008));
+    s.connect(g);
+    s.start(t, at + LEAD);
+    h.t0 = t - at;
+    h.state = 'on';
+    this.talking++;
+    this.duck();
+    s.onended = () => {
+      h.state = 'end';
+      this.talking--;
+      this.duck();
+    };
   }
   duck() {
     const t = this.ac.currentTime;

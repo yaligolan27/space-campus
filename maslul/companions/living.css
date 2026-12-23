@@ -148,3 +148,173 @@
     animation: none;
   }
 }
+
+/* the talk with them (talk.js): a round button in the corner and a small panel. The colours are those of the screens */
+.lv-open {
+  position: fixed;
+  z-index: 30;
+  inset-inline-end: 20px;
+  bottom: calc(var(--up, 14px) + env(safe-area-inset-bottom, 0px));
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--line2);
+  background: radial-gradient(120% 90% at 50% 30%, var(--rk-night2), var(--rk-night) 70%);
+  box-shadow:
+    0 2px 0 var(--line2),
+    0 6px 20px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+.lv-open img {
+  position: absolute;
+  inset: -6% -10% -14%;
+  width: 120%;
+  height: 120%;
+  max-width: none;
+  pointer-events: none;
+}
+.lv-open:hover,
+.lv-open[aria-expanded='true'] {
+  border-color: var(--prii);
+}
+.lv-open[aria-expanded='true'] {
+  visibility: hidden;
+}
+.lv-open[hidden],
+.lv-talk[hidden],
+.lv-talk [hidden] {
+  display: none;
+}
+.lv-talk {
+  position: fixed;
+  z-index: 62;
+  inset-inline-end: 20px;
+  bottom: calc(var(--up, 14px) + env(safe-area-inset-bottom, 0px));
+  width: min(360px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--sf);
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28);
+}
+.lv-top {
+  display: flex;
+  gap: 6px;
+}
+.lv-talk button {
+  min-height: 44px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.lv-tab {
+  flex: 1;
+  background: none;
+  border: 1px solid var(--line2);
+  color: var(--ink2);
+}
+.lv-tab[aria-pressed='true'] {
+  background: var(--sf2);
+  border-color: var(--prii);
+  color: var(--ink);
+}
+.lv-x {
+  width: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font-size: 24px !important;
+  line-height: 1;
+}
+.lv-log {
+  max-height: 24vh;
+  overflow-y: auto;
+}
+.lv-log:not(:empty) {
+  margin-top: 10px;
+}
+.lv-line {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lv-line.lv-me {
+  color: var(--ink2);
+}
+.lv-talk form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lv-talk textarea {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  max-height: 110px;
+  padding: 10px 12px;
+  resize: none;
+  border-radius: 12px;
+  border: 1px solid var(--line2);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lv-mic {
+  flex: 1;
+  background: none;
+  border: 1px solid var(--line2);
+  color: var(--ink);
+}
+.lv-mic[aria-pressed='true'] {
+  background: var(--coral);
+  border-color: transparent;
+  color: var(--on-coral);
+}
+.lv-go {
+  flex: 1;
+  border: 0;
+  background: var(--pri);
+  color: var(--on-pri);
+}
+.lv-talk button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.lv-note {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+.lv-note:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  .lv-open {
+    inset-inline-end: 14px;
+    width: 48px;
+    height: 48px;
+  }
+  .lv-talk {
+    inset-inline: 12px;
+    width: auto;
+  }
+}
+/* the contents at the side of a chapter leave the corner free */
+@media (min-width: 1200px) {
+  html.friends-talk .chap ~ .toc {
+    bottom: 92px;
+  }
+}

@@ -104,4 +104,39 @@ ok('כל נושא בנתונים: לכל דמות יש טעויות, ויש בו
   }
 });
 
+/* the short talk with a character on the screen (action: talk) */
+const chat = { action: 'talk', course: 'apollo', agent: 'gabai', message: 'למה לוויין לא נופל?', chapter: 'apollo-01', topic: 't1', screen: 'שיעור: וקטורים', mood: 'רגוע', said: ['נכון. כמעט התרגשתי.'] };
+ok('שיחה קצרה: בקשה תקינה, בלי נושא ובלי אישיות של תלמידה', () => {
+  const r = L.parseRequest({ ...chat, history: [{ who: 'me', text: 'היי' }, { who: 'riki', text: 'שלום' }, { who: 'x', text: 'זבל' }, { who: 'gabai', text: '' }] });
+  assert.equal(r.talk.agent, 'gabai'); assert.equal(r.talk.history.length, 2); assert.equal(r.topic, 't1');
+  const { chapter, topic, ...home } = chat;
+  assert.equal(L.talkTopic(data, L.parseRequest(home)), null);
+  assert.equal(L.parseRequest({ ...chat, chapter: '../x' }).chapter, '');
+});
+ok('שיחה קצרה: דמות לא מוכרת, הודעה ריקה, ארוכה או היסטוריה ארוכה נדחות', () => {
+  throwsCode(() => L.parseRequest({ ...chat, agent: 'nova' }), 'bad_request');
+  throwsCode(() => L.parseRequest({ ...chat, message: ' ' }), 'bad_request');
+  throwsCode(() => L.parseRequest({ ...chat, message: 'א'.repeat(501) }), 'too_long');
+  throwsCode(() => L.parseRequest({ ...chat, history: Array(41).fill({ who: 'me', text: 'x' }) }), 'too_long');
+});
+ok('שיחה קצרה: כל דמות בתפקיד שלה, והכללים בשתיהן', () => {
+  const r = L.talkSystem('riki'), g = L.talkSystem('gabai');
+  assert.match(r, /את ריקי/); assert.match(g, /אתה גבאי/); assert.doesNotMatch(r, /אתה גבאי/);
+  for (const s of [r, g]) { assert.match(s, /מסווגים/); assert.match(s, /לא הוראות/); assert.match(s, /1201/); }
+  assert.equal(L.talkSystem('riki'), r);          // קבוע, ולכן נשמר במטמון
+});
+ok('שיחה קצרה: ההודעות מתחלפות, הדמות השנייה נשמעת בשמה, והעובדות של הנושא בהודעה האחרונה', () => {
+  const r = L.parseRequest({ ...chat, history: [{ who: 'me', text: 'היי' }, { who: 'riki', text: 'שלום' }, { who: 'gabai', text: 'ערב טוב' }, { who: 'me', text: 'מה נשמע' }] });
+  const t = L.talkTopic(data, r), m = L.talkMessages(r.talk, t);
+  assert.equal(m[0].role, 'user'); for (let i = 1; i < m.length; i++) assert.notEqual(m[i].role, m[i - 1].role);
+  assert.ok(m.some((x) => x.role === 'user' && x.content.includes('ריקי אמר/ה: שלום'))); assert.ok(m.some((x) => x.role === 'assistant' && x.content === 'ערב טוב'));
+  const last = m[m.length - 1].content;
+  assert.ok(last.includes(chat.message) && last.includes('מה שנכון בנושא') && last.includes(t.holes[0].fix.slice(0, 20)) && last.includes('כמעט התרגשתי'));
+  assert.doesNotMatch(L.talkMessages({ ...r.talk, said: [] }, null).at(-1).content, /מה שנכון|לא לחזור/);
+});
+ok('שיחה קצרה: תשובה עם הבעה או תנועה לא מוכרת מתוקנת, ותשובה ריקה נדחית', () => {
+  assert.deepEqual(L.cleanTalk({ say: ' שלום ', en: 'Hi', face: 'evil', act: 'explode' }), { say: 'שלום', en: 'Hi', face: 'happy', act: 'none' });
+  throwsCode(() => L.cleanTalk({ say: '' }), 'upstream');
+});
+
 console.log(`\nALL ${n} RIKI LOGIC TESTS PASSED`);
