@@ -82,11 +82,12 @@ async function answer(page, n, stopAt = n) {
   }
 }
 /* the same screen in a low window of a computer and on two phones: nothing sideways, and a picture of each to look at */
-async function sizes(page, name) {
+async function sizes(page, name, wait) {                               // wait: a lesson, which is opened again in every size
   const was = page.viewportSize(), wide = [];
   for (const [w, h] of [[1295, 600], [390, 844], [360, 640]]) {
     await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(350);
+    if (wait) { await page.reload(); await page.waitForSelector(wait, { state: 'attached', timeout: 20000 }).catch(() => {}); }
+    await page.waitForTimeout(wait ? 700 : 350);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (over > 1) wide.push(`${w}: ${over}`);
     await shot(page, `${name}-${w}`);
@@ -110,9 +111,8 @@ await tp.waitForSelector('[data-exc]', { state: 'attached', timeout: 20000 }).ca
 const end = () => tp.evaluate(() => (document.querySelector('[data-exc]') || {}).textContent || '');
 ok(/המבחן עוד סגור.*הסגל פותח כל מבחן למחזור/.test(await end()), 'the end of the chapter says that the exam is closed, and who opens it', await end());
 ok(await tp.locator('[data-exc] a[href="#/sys/exam/ap01"]').count() === 0, 'and has no way into it');
-await tp.goto(WEB + '/maslul/#/sys/lesson/ap01/sum/s3');           // the exam is the third part of the end of this chapter
-await tp.waitForTimeout(1200);
-await sizes(tp, '02-end');
+await tp.goto(WEB + '/maslul/#/sys/lesson/ap01/sum/s4');           // the last part of the end of this chapter
+await sizes(tp, '02-end', '[data-exc]');
 await tp.goto(WEB + '/maslul/#/sys');
 ok(await until(tp, () => /./.test(document.querySelector('.home .lead h1')?.innerText || '')) && !/פתוח/.test(await text(tp, '.home .lead h1')), 'the home of the course goes on with the learning', await text(tp, '.home .lead'));
 const tries0 = sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}'`);

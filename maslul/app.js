@@ -2335,7 +2335,7 @@
       ended(o, { kind: ok ? 'big' : 'again', h: ok ? 'עברת את ' + name : 'עוד לא הפעם',
         p: [(r.late ? 'הזמן נגמר, ונבדק מה שנשמר עד אז. ' : '') + right + ' מתוך ' + of + ' תשובות נכונות.' + (ok ? '' : ' עוברים מ-' + Math.ceil(of * (+r.pass_mark || 0.7) - 1e-9) + '.'), weak.length ? 'כדאי לחזור על ' + weak.join('; ') + '.' : ''],
         more: (o.how ? o.how(its.map(function (it) { return (by[it.id] || {}).sec; }), its) : '') + (rows ? fold('השאלות וההסברים', '', '<ol class="ex-rev">' + rows + '</ol>') : ''),
-        go: miss ? [o.gaps, 'להשלים את מה שהתפספס'] : on, or: miss ? on : on !== back ? back : null, note: noteText() });
+        go: miss ? [o.gaps, 'להשלים את מה שהתפספס'] : on, or: !ok && exsCan(exsOf(o.aid)) ? [hash, 'לנסות שוב'] : miss ? on : on !== back ? back : null, note: noteText() });
     }
   }
 
