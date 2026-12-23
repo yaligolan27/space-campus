@@ -1157,8 +1157,10 @@
       var b = e.target.closest && e.target.closest('.chs button,.inf'); if (!b) return;
       if (b.classList.contains('inf')) { VIEW.open = lead.classList.toggle('tpo'); b.setAttribute('aria-expanded', String(VIEW.open)); return; }
       var i = +b.getAttribute('data-i');
-      /* the chosen one again: into it, as on the home. A second press on another one counts too, while the wheel still turns to it */
-      if (i === at || i === aim && Date.now() - aimed < 900) { into(i); return; }
+      /* the chosen one again: into it, as on the home. A second press on another one counts too, while the wheel still turns to it;
+         a double click means the window it began on, although by its second half another one may stand under the pointer */
+      var again = Date.now() - aimed < 900 && (i === aim || e.detail === 2);
+      if (again || i === at) { into(again ? aim : i); return; }
       aim = i; aimed = Date.now(); turn(i);
     };
   }

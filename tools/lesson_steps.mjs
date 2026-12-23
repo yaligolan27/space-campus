@@ -5,6 +5,22 @@ export const BTN = '.les-page .les-foot [data-act="0"]';                    /* t
 export const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 export const at = (page) => page.getAttribute('.les-page', 'data-k');        /* the kind of that passage */
 
+/* From the home of a course into one of its chapters, the way a learner goes: a press turns the wheel to its window, and a press on
+   the window in the middle goes in. The second press waits until the wheel stands: a robot that presses on a moving thing looks
+   for it again, and turns the wheel by itself. */
+export async function intoChapter(page, ch) {
+  const win = page.locator(`.chs button[data-ch="${ch}"]`);
+  await win.waitFor();
+  if (!(await win.evaluate((b) => b.classList.contains('on')))) await win.click();
+  await page.waitForFunction((id) => {
+    const b = document.querySelector(`.chs button[data-ch="${id}"]`), r = b.getBoundingClientRect(), at = Math.round(r.left) + ',' + Math.round(r.top), w = window;
+    if (w.__wheelAt !== at) { w.__wheelAt = at; w.__wheelSince = performance.now(); }
+    return b.classList.contains('on') && performance.now() - w.__wheelSince > 150;
+  }, ch, { polling: 'raf', timeout: 10000 });
+  await win.click();
+  await page.waitForSelector('.les-page[data-k]', { timeout: 15000 });
+}
+
 /* Turns the passages of this screen until one of a kind is on it (guess, see, ask, take, recall, quiz, exam, can). A question on
    the way is answered with "show me". false: the screen came to its end without one. */
 export async function turnTo(page, kind) {

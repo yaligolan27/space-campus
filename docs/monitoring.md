@@ -21,10 +21,10 @@
 scripts/site-check.sh fast       # פחות מדקה, בלי דפדפן
 scripts/site-check.sh browser    # דפדפן אמיתי ובסיס נתונים מקומי
 scripts/site-check.sh            # שניהם
-scripts/site-check.sh browser maslul   # חלק אחד מהדפדפן
+scripts/site-check.sh browser maslul-learn   # חלק אחד מהדפדפן
 ```
 
-ב-PR הדפדפן מחולק לשבעה חלקים (`PARTS` ב-`scripts/site-check.sh`), וכל חלק רץ על מחשב משלו במקביל לאחרים. אותן בדיקות בדיוק, בפחות זמן. הבדיקה `site-check` היא הסיכום: היא ירוקה רק כשכל החלקים עברו, והיא זו שחייבת לעבור לפני מיזוג. בדיקה חדשה מוסיפים לחלק קיים; חלק חדש רושמים גם ב-`PARTS` וגם ב-`part` שב-`site-check.yml`, וסוג חשבון חדש של `tools/e2e_crawl.mjs` באחד מ-`CRAWL_*`. השלב `fast` נכשל אם שכחו.
+ב-PR הדפדפן מחולק לתשעה חלקים (`PARTS` ב-`scripts/site-check.sh`), וכל חלק רץ על מחשב משלו במקביל לאחרים. אותן בדיקות בדיוק, בפחות זמן. הבדיקה `site-check` היא הסיכום: היא ירוקה רק כשכל החלקים עברו, והיא זו שחייבת לעבור לפני מיזוג. בדיקה חדשה מוסיפים לחלק קיים; חלק חדש רושמים גם ב-`PARTS` וגם ב-`part` שב-`site-check.yml`, סוג חשבון חדש של `tools/e2e_crawl.mjs` באחד מ-`CRAWL_*`, וסעיף חדש של `tools/e2e_maslul.mjs` באחד מ-`MASLUL_*`. השלב `fast` נכשל אם שכחו.
 
 **fast** בודק:
 - שכל קובץ JavaScript, Python ו-bash תקין תחבירית.

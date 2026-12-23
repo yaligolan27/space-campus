@@ -19,6 +19,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { intoChapter } from './lesson_steps.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -267,11 +268,7 @@ try {
   };
   const toChapter = async (page, ch) => {
     await page.goto(WEB + '/maslul/#/course/apollo');
-    const win = page.locator(`.chs button[data-ch="${ch}"]`);
-    await win.waitFor();
-    if (!(await win.evaluate((b) => b.classList.contains('on')))) await win.click();   // the wheel turns to the chapter
-    await win.click();                                                    // a press on the chosen window goes in
-    await page.locator('.les-page').waitFor();
+    await intoChapter(page, ch);
     if (!/\/open$/.test(new URL(page.url()).hash)) await page.goto(WEB + '/maslul/#/lesson/' + ch + '/open');
     await toContents(page, ch);
   };
