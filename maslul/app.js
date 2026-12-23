@@ -1190,7 +1190,7 @@
       box.scrollTo(o); if (now) { was = i; draw(); }
     }
     function draw() {
-      raf = 0;
+      raf = 0; if (!box.isConnected) return;         /* the screen was left while it turned */
       var up = wide.matches, m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = up ? 880 : 300, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
       items.forEach(function (b, k) {
         var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q));
