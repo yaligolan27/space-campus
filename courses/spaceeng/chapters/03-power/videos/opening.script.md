@@ -1,30 +1,28 @@
-# פרק 3: מקורות חשמל של לוויינים (Chapter 3 opening video)
+# פרק 3: מקורות חשמל של לוויינים (Chapter 3 opening video, second version)
 
-גרסה 1 (2026-12-23) · גרסה באנגלית: 1:54 (קריינות באנגלית, כתוביות בעברית). הקריינות בעברית תוקלט בהמשך; זמני העברית בטבלאות משוערים לפי מספר המילים.
+גרסה 1 (2026-12-23) · גרסה באנגלית: 2:44 (קריינות באנגלית, כתוביות בעברית). הקריינות בעברית תוקלט בהמשך; זמני העברית בטבלאות משוערים לפי מספר המילים.
 
-מצב: הגרסה באנגלית מוכנה (2026-12-23): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.
+מצב: הגרסה השנייה מוכנה (2026-12-23), לפי METHOD.md: קצב איטי יותר, שאלות עם זמן לחשוב, וכל הכיתוב במסך בעברית. הקריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך, בלי לשנות את הציור.
 
 ## What the video does
 
-- Opens the chapter: a story, the question of the chapter, our satellite and the six topics on the way.
-- It tells the story of two satellites: Sputnik 1, more than half batteries and silent after three weeks, and Vanguard 1, whose solar transmitter worked for six years.
-- It turns the story into the question of the chapter: power has to arrive all the time, in the shadow, in the seventh year, and when something breaks.
-- It shows our satellite, 240 W and 37,000 nights, then the six topics and what is worth remembering from chapter 1.
+- Makes the viewer curious and shows the road: a story, one estimate, and the six questions of the chapter (user rule, 2026-12-23: slow enough to follow, with thinking questions).
+- Two questions with quiet seconds before the answer: how long 51 kg of batteries lasted, and how many times our satellite will fly into the dark in seven years.
+- Says what the viewer will be able to do at the end, and what is worth remembering from chapter 1.
 - The video names no unit, branch or base and no product name. The site and the repository are public.
 
 ## Structure
 
 | scene | rows | English | Hebrew | on screen |
 |---|---|---|---|---|
-| Title | S0, s1 | 0:01 | 0:01 | Our satellite over the night side of the Earth; the name of the chapter and "and in the shadow?". |
-| A · Sputnik 1 | a1 to a3 | 0:09 | 0:08 | Sputnik 1 with its four antennas beside the Earth, rings of its beeps; its inside opens on the batteries, 51 of 84 kg; they run empty, "21 days", "silent". |
-| B · Vanguard 1 | b1 to b3 | 0:27 | 0:26 | A grapefruit, Vanguard 1 and Sputnik 1 to one scale. Two transmitters: one on a battery that falls silent, one on six cells. A time axis from 1958 to 1964 with three bars. |
-| C · The question; our satellite | c1, c2 | 0:44 | 0:45 | Three cards: in the shadow, in the seventh year, when something breaks. Our satellite over the Earth: 700 km, fields. |
-| D · Its numbers | d1 to d3 | 0:59 | 1:01 | 240 W as four old bulbs of 60 W; the orbit with its shadow, 99 and 35 minutes; 37,000 nights. |
-| E · Six topics | e1 to e6 | 1:12 | 1:16 | Six cards that light up one after the other, each with its picture. |
-| F · What you will do; what to remember | f1 to f3 | 1:36 | 1:45 | Sizing panels and a battery, choosing a source; the period, the geostationary orbit and the inverse square law; then sunrise over the satellite and the name of topic 1. |
+| Title | S0, s1 | 0:01 | 0:01 | Our satellite flies from the day into the night; "where does the electricity come from now?". |
+| A · Sputnik 1 | a1 to a4 | 0:08 | 0:08 | Sputnik 1 in front of the Earth, rings of its beeps; 84 kg, 51 of them batteries; the question; 6 quiet seconds. The days run to 21 while the batteries empty; the rings stop. |
+| B · Vanguard 1 | b1 to b4 | 0:42 | 0:45 | Sputnik, Vanguard and a grapefruit to one scale; two transmitters, one on a battery and one on six solar cells; the years on a line; "a battery runs out, the Sun keeps giving". |
+| C · Our satellite | c1 to c5 | 1:08 | 1:11 | Our satellite comes out of the dark; the orbit with its shadow to scale, 99 and 35 minutes, seven years; the question; 8 quiet seconds. Almost 15 orbits a day, times 365, times 7: 37,000 nights. Light and dark pass by, the need does not change: the electricity has to keep coming. |
+| D · Six questions | d1 to d6 | 1:51 | 1:54 | Six cards that open one after the other, each with its small drawing. |
+| E · What you will do; what to bring; the light | e1 to e3 | 2:18 | 2:26 | Sizing panels and a battery, choosing a source; three ideas from chapter 1; the Sun rises over the satellite: "topic 1". |
 
-Two versions: every word on screen is written in both languages in the code, L2(en, he). Layouts that follow reading order are mirrored with X(): the title card, lists, cards, equations, the takeaways and the closing card. Graphs, the Earth, the satellite, clocks and circuits are never mirrored; words beside a graph keep its side in both languages (X is not used there). Units are words (watts / ואט), and no lone degree sign, comparison sign or arrow character stands next to Hebrew text.
+Every word on screen is Hebrew in every narration language (screen "he" in the timeline), so the change to the Hebrew voice is only a recording and a render. Layouts are built from the right; graphs, the Earth, the satellite, circuits and clocks are never mirrored. Units are words (ואט, ואט-שעה), and no lone degree sign or arrow character stands next to Hebrew text. During a thinking row nothing moves but the ring, and the numbers of the case stay on screen.
 
 ## Narration and captions (both versions)
 
@@ -32,50 +30,55 @@ The Hebrew text is the Hebrew narration and also the burned-in Hebrew caption in
 
 | id | en | he | English narration | עברית: קריינות וכתובית |
 |---|---|---|---|---|
-| S0 | 0:00.0 | 0:00.0 | (1.0 s without narration) | |
-| s1 | 0:01.0 | 0:01.0 | Chapter three: electrical power. Where does a satellite get its electricity, and what happens when it enters the shadow? | פרק 3: מקורות חשמל. מאיפה לוויין מקבל חשמל, ומה קורה כשהוא נכנס לצל? |
-| a1 | 0:08.6 | 0:08.1 | October, nineteen fifty-seven. Sputnik One, the first satellite, beeps over the whole world. | אוקטובר 1957. ספוטניק 1, הלוויין הראשון, מצפצף מעל כל העולם. |
-| a2 | 0:15.1 | 0:13.3 | It weighs eighty-four kilograms. Fifty-one of them are batteries. | הוא שוקל 84 ק״ג. 51 מהם הם סוללות. |
-| a3 | 0:19.4 | 0:17.9 | After three weeks the batteries are empty, and Sputnik falls silent. It circles the Earth for two more months, without a word. | אחרי שלושה שבועות הסוללות ריקות, וספוטניק נדם. עוד חודשיים הוא מקיף את כדור הארץ בשתיקה. |
-| b1 | 0:27.1 | 0:25.9 | Five months later comes Vanguard One, the size of a grapefruit. It carries two radio transmitters. | חמישה חודשים אחריו מגיע Vanguard 1, בגודל אשכולית. יש בו שני משדרים. |
-| b2 | 0:33.3 | 0:32.1 | One runs on a battery, and dies the same year. The other runs on six small solar cells. | אחד עובד על סוללה, ונדם עוד באותה שנה. השני עובד על שישה תאים סולריים קטנים. |
-| b3 | 0:39.0 | 0:39.7 | That one keeps transmitting until nineteen sixty-four. More than six years. | הוא ממשיך לשדר עד 1964. יותר משש שנים. |
-| c1 | 0:44.3 | 0:44.5 | So it is not enough to have electricity. It has to keep coming: in the shadow, in the seventh year, and when something breaks. | אז לא מספיק שיש חשמל. הוא צריך להגיע כל הזמן: בצל, בשנה השביעית, וגם כשמשהו נשבר. |
-| c2 | 0:51.6 | 0:52.6 | In this course we design one satellite. It flies at seven hundred kilometers, and photographs farm fields for seven years. | בקורס הזה מתכננים לוויין אחד. הוא טס בגובה 700 ק״מ, ומצלם שדות חקלאיים במשך שבע שנים. |
-| d1 | 0:59.2 | 1:00.7 | It needs two hundred and forty watts. Like four old light bulbs. | הוא צריך 240 ואט. כמו ארבע נורות ישנות. |
-| d2 | 1:03.2 | 1:05.0 | But in every orbit of ninety-nine minutes, it spends up to thirty-five in the shadow of the Earth. | אבל בכל הקפה של 99 דקות הוא נמצא עד 35 דקות בצל של כדור הארץ. |
-| d3 | 1:08.2 | 1:12.6 | In seven years, that makes thirty-seven thousand nights. | בשבע שנים אלה 37,000 לילות. |
-| e1 | 1:12.2 | 1:16.1 | Six topics take us there. First, how much power the satellite needs, and when there is Sun. | שישה נושאים בדרך. קודם, כמה חשמל הלוויין צריך, ומתי יש שמש. |
-| e2 | 1:18.0 | 1:21.8 | Then the solar cell, and why it uses only about a third of the light. | אחר כך התא הסולרי, ולמה הוא מנצל רק כשליש מהאור. |
-| e3 | 1:21.9 | 1:27.0 | The panels: how many square meters are enough on the last day of the mission. | הלוחות: כמה מטרים רבועים יספיקו גם ביום האחרון של המשימה. |
-| e4 | 1:25.9 | 1:32.3 | The battery that survives all those nights. | הסוללה שתשרוד את כל הלילות האלה. |
-| e5 | 1:28.4 | 1:35.7 | What to do with no Sun at all: fuel cells, and nuclear heat. | מה עושים בלי שמש בכלל: תאי דלק וחום גרעיני. |
-| e6 | 1:32.4 | 1:40.4 | And one system, that a single failure cannot bring down. | ולבסוף מערכת אחת, שתקלה אחת לא תפיל אותה. |
-| f1 | 1:36.3 | 1:45.0 | By the end, you will size the panels and the battery of a satellite yourselves, and choose a power source for any mission. | בסוף הפרק תחשבו בעצמכם לוחות וסוללה ללוויין, ותבחרו מקור חשמל לכל משימה. |
-| f2 | 1:43.0 | 1:51.2 | From chapter one, remember the period, the geostationary orbit, and the inverse square law. Everything else starts from zero. | מפרק 1 כדאי לזכור את זמן המחזור, המסלול הגאוסטציונרי וחוק הריבוע ההפוך. כל השאר מתחיל מאפס. |
-| f3 | 1:50.6 | 1:59.3 | Let's turn on the light. | בואו נדליק את האור. |
+| S0 | 0:00.0 | 0:00.0 | (0.8 s without narration) | |
+| s1 | 0:00.8 | 0:00.8 | A satellite flies into the shadow of the Earth. Where does its electricity come from now? | לוויין נכנס לצל של כדור הארץ. מאיפה מגיע החשמל שלו עכשיו? |
+| a1 | 0:07.7 | 0:07.7 | October, nineteen fifty-seven. Sputnik One, the first satellite, beeps over the whole world. | אוקטובר 1957. ספוטניק 1, הלוויין הראשון, מצפצף מעל כל העולם. [אוקטובר אלף תשע מאות חמישים ושבע. ספוטניק אחת, הלוויין הראשון, מצפצף מעל כל העולם.] |
+| a2 | 0:16.2 | 0:15.9 | It weighs eighty-four kilograms. Fifty-one of them are batteries. | הוא שוקל 84 ק״ג. 51 מהם הם סוללות. [הוא שוקל שמונים וארבעה קילוגרם. חמישים ואחד מהם הם סוללות.] |
+| a3 | 0:21.7 | 0:22.1 | With so many batteries, how long did it keep beeping? | עם כל כך הרבה סוללות, כמה זמן הוא המשיך לצפצף? |
+| AQ | 0:25.4 | 0:27.6 | (6 s without narration) | |
+| a4 | 0:31.4 | 0:33.5 | Only three weeks. The batteries were empty, and nothing could fill them again. For two more months it circled the Earth in silence. | רק שלושה שבועות. הסוללות התרוקנו, ולא היה מה שימלא אותן שוב. עוד חודשיים הוא הקיף את כדור הארץ בשתיקה. |
+| b1 | 0:41.8 | 0:44.8 | Five months after Sputnik came Vanguard One. It is the size of a grapefruit, and it carries two transmitters. | חמישה חודשים אחריו מגיע Vanguard 1, בגודל אשכולית. יש בו שני משדרים. [חמישה חודשים אחריו מגיע ואנגארד אחת, בגודל אשכולית. יש בו שני משדרים.] |
+| b2 | 0:50.0 | 0:51.9 | One runs on a battery, and falls silent the same year. The other runs on six small solar cells. | אחד עובד על סוללה, ונדם עוד באותה שנה. השני עובד על שישה תאים סולריים קטנים. |
+| b3 | 0:57.8 | 1:00.5 | That one kept transmitting for more than six years. | הוא המשיך לשדר יותר משש שנים. |
+| b4 | 1:02.6 | 1:05.5 | A battery runs out. The Sun keeps giving. | סוללה נגמרת. השמש ממשיכה לתת. |
+| c1 | 1:08.2 | 1:10.6 | But the Sun is not always there. This is our satellite, the one we design in this course. | אבל השמש לא תמיד שם. זה הלוויין שלנו, זה שמתכננים בקורס הזה. |
+| c2 | 1:15.2 | 1:17.7 | One orbit takes ninety-nine minutes. Up to thirty-five of them are dark. | הקפה אחת נמשכת 99 דקות. עד 35 מהן בחושך. [הקפה אחת נמשכת תשעים ותשע דקות. עד שלושים וחמש מהן בחושך.] |
+| c3 | 1:21.3 | 1:24.5 | The mission lasts seven years. How many times will the satellite fly into the dark? Try to estimate. | המשימה נמשכת שבע שנים. כמה פעמים הלוויין ייכנס לחושך? נסו להעריך. |
+| CQ | 1:28.4 | 1:30.4 | (8 s without narration) | |
+| c4 | 1:36.4 | 1:38.4 | Almost fifteen times a day. In seven years, that makes about thirty-seven thousand nights. | כמעט 15 פעמים ביום. בשבע שנים אלה בערך 37,000 לילות. [כמעט חמש עשרה פעמים ביום. בשבע שנים אלה בערך שלושים ושבעה אלף לילות.] |
+| c5 | 1:44.3 | 1:46.9 | So it is not enough to have electricity. It has to keep coming. | אז לא מספיק שיש חשמל. הוא צריך להגיע כל הזמן. |
+| d1 | 1:50.7 | 1:54.3 | Six questions will take us there. How much power does the satellite need? | שש שאלות יובילו אותנו לשם. כמה חשמל הלוויין צריך? |
+| d2 | 1:56.3 | 1:59.9 | How does a solar cell turn light into electricity? | איך תא סולרי הופך אור לחשמל? |
+| d3 | 2:00.4 | 2:04.1 | How big should the panels be, so that they are enough on the last day too? | באיזה גודל צריכים להיות הלוחות, כדי שיספיקו גם ביום האחרון? |
+| d4 | 2:05.5 | 2:10.1 | Which battery survives all those nights? | איזו סוללה שורדת את כל הלילות האלה? |
+| d5 | 2:09.0 | 2:14.8 | What do we do where there is no Sun at all? | מה עושים במקום שאין בו שמש בכלל? |
+| d6 | 2:12.2 | 2:19.4 | And how do we connect everything, so that one failure does not end the mission? | ואיך מחברים הכול, כך שתקלה אחת לא תסיים את המשימה? |
+| e1 | 2:18.4 | 2:26.3 | By the end of the chapter, you will size the panels and the battery of a satellite yourselves, and choose a power source for any mission. | בסוף הפרק תחשבו בעצמכם לוחות וסוללה ללוויין, ותבחרו מקור חשמל לכל משימה. |
+| e2 | 2:28.4 | 2:34.1 | Three things from chapter one will help you: the period, the geostationary orbit, and the inverse square law. Not sure about one of them? Take a quick look back. | שלושה דברים מפרק 1 יעזרו לכם: זמן המחזור, המסלול הגאוסטציונרי, וחוק הריבוע ההפוך. לא בטוחים באחד מהם? כדאי להציץ בו שוב. [שלושה דברים מפרק אחד יעזרו לכם: זמן המחזור, המסלול הגאוסטציונרי, וחוק הריבוע ההפוך. לא בטוחים באחד מהם? כדאי להציץ בו שוב.] |
+| e3 | 2:40.1 | 2:45.9 | Now, let's turn on the light. | ועכשיו, בואו נדליק את האור. |
 
 ## Fact log
 
 | id | claim in the video | value used | source 1 | source 2 | notes |
 |---|---|---|---|---|---|
-| f1 | Sputnik 1: 4 October 1957, 83.6 kg, 51 kg of them batteries, silent after three weeks (rows a1 to a3) | 84 kg; 51 kg; 21 days | Chapter 3, opening | Fact log s-vanguard (NASA NSSDCA) | It stayed in orbit for three months in all. |
-| f2 | Vanguard 1: March 1958, six solar cells, a battery transmitter and a solar one that worked until May 1964 (rows b1 to b3) | 6 cells; 1964 | Chapter 3, opening | Fact log s-vanguard (NASA NSSDCA, NRL) |  |
-| f3 | Our satellite: 700 km, 7 years, 240 W, 98.6 minutes an orbit, up to 35 minutes of shadow (rows c2 to d2) | 240 W; 99 min; 35 min | Chapter 3, opening and topic 1 | Chapters 1 and 2 (the same satellite) |  |
-| f4 | About 37,000 shadows in 7 years (row d3) | 37,000 | Computed: 7 years / 98.6 minutes = 37,300 | Chapter 3, topic 4 |  |
+| f1 | Sputnik 1, 4 October 1957: 83.6 kg, 51 of them batteries; silent after three weeks, three months in orbit (rows a1 to a4) | 84; 51 kg; 21 days | Chapter 3, opening | Fact log (plan/01-sources.md) | Rounded in the narration to 84. |
+| f2 | Vanguard 1, March 1958: a ball of 16.5 cm, two transmitters; the one on a battery fell silent the same year, the one on six solar cells worked until May 1964 (rows b1 to b3) | 6 years | Chapter 3, opening | Fact log (plan/01-sources.md) |  |
+| f3 | One orbit at 700 km takes 98.6 minutes, up to 35 of them in the shadow (row c2) | 99; 35 min | sims/topic-01.js | Computed: a cylinder shadow at 700 km | Rounded in the narration to 99. |
+| f4 | 14.6 orbits a day for seven years, about 37,000 shadows (row c4) | 37,000 | Computed | Chapter 3, topic 4 | 14.6 × 365 × 7 = 37,300. |
 
 All checked on 2026-12-23.
 
 ## Checks done
 
-- Every number and claim was checked against the chapter itself on 2026-12-23 (content/*.html, sims/*.js and the fact log plan/01-sources.md).
-- check_frames.js: every frame of the English version drawn, none empty, no repeated still; check_fit.js: every word fits its card in both languages.
-- Stills of every row were looked at in both languages, and every recorded word was compared with the script by a local speech-to-text model.
+- Every number was checked against the chapter itself on 2026-12-23 (content/opening.html and the fact log plan/01-sources.md).
+- check_frames.js: every second frame drawn, none empty, no repeated still; check_fit.js: every word fits its card.
+- Stills of every row were looked at, and every recorded word was compared with the script by a local speech-to-text model.
+- Pace: 121 words a minute (the first version of the chapter: 171), the voice fills 68 percent of the time (was 91).
 
 ## Production (2026-12-23)
 
-- Output: `courses/spaceeng/chapters/03-power/videos/opening-en.mp4` (1:54), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; poster `opening-en-poster.jpg` (Sputnik 1 with empty batteries beside the Earth, "21 days" and "silent", no caption). The chapter page shows it through `videos.opening.versions` in `data/00-meta.json` (one version for now, so no language switch; the Hebrew version is added there when it is recorded).
-- English narration: Microsoft neural voice en-US-AndrewNeural (Edge read-aloud). Hebrew narration: not recorded yet (the `say` text, with niqqud on the words in `MARKED`, is ready). One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.
+- Output: `courses/spaceeng/chapters/03-power/videos/opening-en.mp4` (2:44), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; poster `opening-en-poster.jpg` (Sputnik 1 cut open in front of the Earth, 51 of its 84 kg are batteries: "how long did it keep beeping?", no caption). The chapter page shows it through `videos.opening.versions` in `data/00-meta.json` (one version for now, so no language switch; the Hebrew version is added there when it is recorded).
+- English narration: Microsoft neural voice en-US-AndrewNeural (Edge read-aloud). Hebrew narration: not recorded yet (the `say` text, with niqqud on the words in `MARKED`, is ready). One take per section; the English takes were recorded at rate -12% and checked with a local speech-to-text model, the Hebrew ones are planned.
 - Timing: `opening/timeline.en.json` next to this file, measured from the takes by `tools/video/build_timeline.py --video hn03_opening`; `opening/timeline.he.json` is still an estimate from word counts.
 - Pictures: drawn in code (`tools/video/vendor/three.min.js`, `tools/video/core.js`, `tools/video/ch01_kit.js`, `tools/video/hq.js`, `tools/video/space3d.js`, `tools/video/hn03_kit.js`, `tools/video/hn03_opening.js`); the timeline's language picks every word on screen. No video-model generation. Steps: `tools/video/README.md`.
 - Cost: No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).
