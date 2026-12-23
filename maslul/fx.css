@@ -47,18 +47,16 @@
 .fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
 .fx-on :is(.opt,.tile,.crs,.day):active:not([disabled]){transform:scale(.985)}
 
-/* the photograph behind the screen turns into the next one */
+/* the photograph behind the screen turns into the next one. When a round window was pressed, its photograph opens out of it: the
+   same picture grows from the place and the size of the window until it fills the screen (photo() in app.js measures them) */
 .fx-on #bg img{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg img.open{transition:none;animation:fx-open var(--t-scene) var(--ease-in-out)}
+@keyframes fx-open{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:circle(var(--r))}to{transform:none;clip-path:circle(var(--e))}}
 /* the words of a course or a chapter that was picked take the place of the ones before (swap() in app.js) */
 .fx-on .lead{transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
 .fx-on .lead.swap{opacity:0;transform:translateY(8px)}
-/* the chapter that was picked steps out of the list a little, toward its words */
-@media (min-width:761px){
-  .chs button.on{transform:translateX(10px)}
-  .fx-on .chs button{transition:transform var(--t-move) var(--ease-out),color var(--t-press)}
-}
 .fx-on .inf .ic{transition:transform var(--t-pop) var(--ease-out)}
-/* the first visit: the window under the pointer comes closer, and the others step back */
+/* the first visit and the wall of courses: the window under the pointer comes closer, and on the first visit the others step back */
 @media (hover:hover) and (pointer:fine){
   .fx-on .win{transition:opacity var(--t-panel) var(--ease-out)}
   .fx-on .win>img{transition:transform var(--t-scene) var(--ease-out)}
@@ -138,9 +136,6 @@
 .fx-on .btn.auto::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:color-mix(in srgb,currentColor 55%,transparent);transform-origin:right;animation:fx-auto 1.6s linear forwards}
 @keyframes fx-auto{from{transform:scaleX(0)}}
 
-/* the trip of the daily practice: with every answer a part of the ring lights and the satellite flies on to its end */
-.fx-on .trip path{transition:stroke var(--t-panel) var(--ease-out)}
-.fx-on:not(.fx-key) .trip .sat{transition:transform var(--t-scene) var(--ease-in-out)}
 .fx-on .fold>summary .ic{transition:transform var(--t-move) var(--ease-out)}
 
 /* the photograph behind a question steps back, and clears when the last one is answered */

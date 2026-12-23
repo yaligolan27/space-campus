@@ -342,6 +342,7 @@ def main():
         wall = photo_url("walls", photos[cid]) or photo_url("chapters", c["chapters"][0]["id"]) or cover
         for ch in c["chapters"]:
             ch["pic"] = photo_url("chapters", ch["id"]) or wall
+            ch["win"] = photo_url("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
         (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

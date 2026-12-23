@@ -245,7 +245,7 @@
   var SEEN = {};
   function grew(key, v) { var was = SEEN[key]; SEEN[key] = v; return was != null && v > was ? was : null; }
   function progress(app) {
-    [].forEach.call(app.querySelectorAll('.meter i, .chs .p i'), function (i) {
+    [].forEach.call(app.querySelectorAll('.meter i'), function (i) {
       var v = parseFloat(i.style.width), box = i.closest('[data-course], a, li') || i.parentNode, t = box.querySelector('h2, b, .t'), was;
       if (isNaN(v)) return;
       was = grew(location.hash + '|' + i.parentNode.className + '|' + (box.getAttribute('data-course') || (t && t.textContent) || ''), v);
@@ -306,14 +306,14 @@
      sounds only after answers: the same screen that was only opened says nothing */
   function result(el) {
     if (!once(el) || !open) return;
-    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), sat = D.querySelector('.trip .sat circle'), day;
+    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), sky = D.querySelector('.trip .moon'), day;
     open = 0;
     if (kind === 'streak' && motion()) {          /* the day that was just added to the week */
       day = el.querySelectorAll('.week i')[new Date().getDay()];
       if (day && day.classList.contains('d')) day.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 420, delay: 520, easing: OUT_E });
     }
     /* the last answer of a quiz sounds first; the result follows it */
-    setTimeout(function () { celebrate(kind, sat || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); }, Date.now() - answered < 400 ? 520 : 60);
+    setTimeout(function () { celebrate(kind, sky || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); }, Date.now() - answered < 400 ? 520 : 60);
   }
   function scan(n, fbs, ics) {
     if (n.nodeType !== 1) return;

@@ -707,18 +707,37 @@
   function coverImg(src) { return '<img src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
-     sides (a course), 'list' a long screen of rows. A screen that does not ask for one has the ground, or the sky the learner
+     sides (a course), 'list' a long screen of rows. from: the round window that was pressed: the photograph then opens out of
+     it until it fills the screen (fx.css, .open). A screen that does not ask for one has the ground, or the sky the learner
      picked (route). */
   var BG = document.getElementById('bg'), BG_ASKED = false;
-  function photo(src, how) {
+  function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key'); }     /* less motion was asked for, or the last press was on the keyboard */
+  function photo(src, how, from) {
     BG_ASKED = true;
     var last = BG.lastElementChild, was = [].slice.call(BG.children), im;
     BG.className = src ? 'on' + (how ? ' ' + how : '') : '';
     if (!src) { BG.textContent = ''; return; }
     if (last && last.getAttribute('src') === src) return;
-    function show() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 700); }
+    function show() {
+      var b = from && from.isConnected && !still() && from.getBoundingClientRect(), g, r;
+      if (b && b.width) {
+        g = im.getBoundingClientRect(); r = Math.min(g.width, g.height) / 2;
+        [['x', b.left + b.width / 2 - g.left - g.width / 2 + 'px'], ['y', b.top + b.height / 2 - g.top - g.height / 2 + 'px'], ['s', b.width / 2 / r], ['r', r + 'px'], ['e', Math.hypot(g.width, g.height) / 2 + 2 + 'px']]
+          .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
+      }
+      im.className = b && b.width ? 'on open' : 'on';
+      setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 760);
+    }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
+  }
+  /* A round window: the photograph of a course or of a chapter, and round it a ring of how far it is (f, 0 to 1). The same
+     window on the home, in the wheel of the chapters and among all the courses, so what is round and has a picture can always
+     be pressed and always leads into it. o: {off (in preparation, or closed), ic (an icon in place of the picture), n (words in it)} */
+  function porthole(pic, f, o) {
+    o = o || {};
+    return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' : '<img src="' + esc(pic) + '" alt="" decoding="async" draggable="false">') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
+      (f > 0 ? '<circle class="p" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="' + (f >= 1 ? '100 0' : (100 * f).toFixed(1) + ' 100') + '"/>' : '') + '</svg></span>';
   }
   /* ---------- pieces shared by the screens ---------- */
   /* ---------- the places ----------
@@ -773,7 +792,7 @@
   function navHere() {
     var h = location.hash || '#/';
     if (h === VIEW_HASH) return SYS_LINKS.staff;
-    if (!SP.sys && (/^#\/sys(\/|$)/.test(h) || /^#\/course\//.test(h))) return '#/';
+    if (!SP.sys && (/^#\/sys(\/|$)/.test(h) || /^#\/courses?(\/|$)/.test(h))) return '#/';
     return h;
   }
   function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : h === m || h.indexOf(m + '/') === 0 ? m.length : 0; }
@@ -908,7 +927,7 @@
   /* new words take the place of the old ones: they go, and the new ones come in (fx.css). Quick presses leave only the last,
      and from the keyboard they are simply there */
   function swap(el, draw) {
-    if (!(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key')) { clearTimeout(el._swap); el.classList.remove('swap'); draw(); return; }
+    if (still()) { clearTimeout(el._swap); el.classList.remove('swap'); draw(); return; }
     clearTimeout(el._swap); el.classList.add('swap');
     el._swap = setTimeout(function () { draw(); el.classList.remove('swap'); }, 150);
   }
@@ -928,67 +947,130 @@
   function leadHtml(x) {
     return '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + (x.wk ? weekHtml(x.wk) : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
   }
-  /* the daily practice, as one trip around the Earth: a full ring is a day that was done. The way into it from a home screen */
-  function ring(done, n) {                       /* n arcs, done of them full, and the satellite where the trip has come to */
-    var p = spot(40, 34, done * 360 / n);
-    return '<svg class="orb" viewBox="0 0 80 80" aria-hidden="true"><image href="media/earth-s.webp" x="19" y="19" width="42" height="42"/>' + arcs(40, 34, n, done) + '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5"/></svg>';
+  /* The Moon of the daily practice: it fills with light with every answer, and a full moon is a day that was done. The real
+     Moon (media/moon.webp: NASA, GSFC, Arizona State University, PIA14011), lit from the right as it grows in our sky: every
+     dot of the photograph is lit like a dot on a ball. moon(canvas, how full it is 0 to 1, at once) */
+  var MOON = null;
+  function moonHtml() { return '<canvas class="moon" aria-hidden="true"></canvas>'; }
+  function moon(cv, to, now) {
+    if (!cv) return;
+    var m = cv._moon || (cv._moon = { at: to, raf: 0 });
+    m.to = to; if (now || still()) m.at = to;
+    if (!MOON) { MOON = new Image(); MOON.src = 'media/moon.webp'; }
+    if (m.on) { if (!m.raf) m.raf = requestAnimationFrame(tick); return; }
+    if (m.asked) return;
+    m.asked = true;
+    MOON.decode().then(function () {
+      var n = Math.min(640, Math.round((cv.clientWidth || 80) * Math.min(2, window.devicePixelRatio || 1))), k = 0, i, j, a, b;
+      cv.width = cv.height = n; m.x = cv.getContext('2d', { willReadFrequently: true });
+      m.x.drawImage(MOON, 0, 0, n, n); m.t = m.x.getImageData(0, 0, n, n).data; m.o = m.x.createImageData(n, n); m.X = new Float32Array(n * n); m.Z = new Float32Array(n * n);
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++, k++) { a = (i + 0.5) / n * 2 - 1; b = (j + 0.5) / n * 2 - 1; m.X[k] = a; m.Z[k] = Math.sqrt(Math.max(0, 1 - a * a - b * b)); }
+      m.on = true; paint();
+      if (m.at !== m.to) m.raf = requestAnimationFrame(tick);
+    }, function () {});
+    function paint() {
+      var c = Math.acos(1 - 2 * Math.max(0.0001, Math.min(0.9999, m.at))), sx = Math.sin(c), cz = -Math.cos(c), t = m.t, d = m.o.data, X = m.X, Z = m.Z, N = X.length, k, p, l, full = m.at > 0.998;
+      for (k = 0, p = 0; k < N; k++, p += 4) {
+        d[p + 3] = t[p + 3]; if (!t[p + 3]) continue;
+        l = full ? 1 : (X[k] * sx + Z[k] * cz + 0.05) / 0.24; l = l < 0 ? 0 : l > 1 ? 1 : l * l * (3 - 2 * l); l = 0.13 + 0.87 * l;
+        d[p] = t[p] * l; d[p + 1] = t[p + 1] * l; d[p + 2] = t[p + 2] * l + 9 * (1 - l);
+      }
+      m.x.putImageData(m.o, 0, 0);
+    }
+    function tick() {
+      m.raf = 0; if (!cv.isConnected) return;
+      m.at += (m.to - m.at) * 0.1; if (Math.abs(m.to - m.at) < 0.003) m.at = m.to;
+      paint(); if (m.at !== m.to) m.raf = requestAnimationFrame(tick);
+    }
   }
   function dayLink(s, pr) {
     var n = streak(s), run = n ? ', רצף של ' + daysWord(n) : '';
-    var say = pr.k === 'new' ? 'מתחיל אחרי הנושא הראשון' : pr.k === 'due' ? (pr.n ? (pr.n === 1 ? 'שאלה אחת' : pr.n + ' שאלות') : 'כ-' + minText(pr.min)) + run : pr.k === 'done' ? 'הושלם להיום' + run : 'אין שאלות שמחכות' + run;
-    return '<a class="day' + (pr.k === 'new' ? ' off' : '') + '" href="' + (pr.k === 'due' ? SP.practice + '/go' : SP.practice) + '">' + ring(pr.k === 'done' ? 5 : 0, 5) + '<span><b>תרגול יומי</b><small>' + esc(say) + '</small></span></a>';
+    var say = pr.k === 'new' ? 'אחרי הנושא הראשון' : pr.k === 'due' ? (pr.n ? (pr.n === 1 ? 'שאלה אחת' : pr.n + ' שאלות') : 'כ-' + minText(pr.min)) : pr.k === 'done' ? 'הושלם להיום' : 'אין שאלות להיום';
+    return '<a class="day' + (pr.k === 'new' ? ' off' : '') + '" href="' + (pr.k === 'due' ? SP.practice + '/go' : SP.practice) + '" data-full="' + (pr.k === 'done' ? 1 : pr.k === 'due' ? 0.12 : 0.03) + '">' + moonHtml() + '<span><b>תרגול יומי</b><small>' + esc(say) + '<span class="only-d">' + esc(run) + '</span></small></span></a>';
   }
+  function dayMoon() { var a = APP.querySelector('.day'); if (a) moon(a.querySelector('.moon'), +a.getAttribute('data-full'), true); }
 
   /* ---------- the home of the campus: the courses ----------
-     The photograph of the course the learner is in fills the screen, with where they stopped and one button. At its foot the
-     courses, each with its own photograph: a press on one brings its words and its photograph here. The daily practice stands
-     beside them. The first visit asks one question instead (firstVisit). */
-  var HOME = null;                               /* the course chosen on the home screen */
+     The photograph of the course the learner is in fills the screen, with where they stopped and one button. At its foot every
+     course is a round window with a ring of how far it is: a press opens it, and its photograph and its words come to the
+     screen. The daily practice, a moon, stands beside them. With many courses the row holds the ones that were begun, and its
+     last window leads to all of them (allCourses). The first visit asks one question instead (firstVisit). */
+  var HOME = null, ROW = 6;                      /* the course chosen on the home screen; how many windows its row holds */
+  function courseAt(s, o) {                      /* how far a course is: topics, those that were finished, and as a share */
+    if (away(o) || locked(o)) return { of: 0, dn: 0, f: 0 };
+    return inCourse(o, function () { var of = 0, dn = 0; C.chapters.forEach(function (c) { var p = progress(s, c); of += p.of; dn += p.done; }); return { of: of, dn: dn, f: of ? dn / of : 0, on: anyStarted(s) }; });
+  }
+  function courseSmall(s, o) {
+    if (locked(o)) return 'בהזמנה בלבד';
+    if (away(o)) return 'במערכת הקורס';
+    var a = courseAt(s, o);
+    return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : a.of && a.dn === a.of ? 'הושלם' : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
+  }
   function campus() {
-    var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), sys = COURSES[SYS_COURSE];
+    var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), sys = COURSES[SYS_COURSE], many = list.length > ROW, row = list;
     if (open.length && !member() && !manages() && !begun(s)) { firstVisit(s, open); return; }
     var L = open.map(function (o) { return o.id; });
     if (member() && !open.some(away)) L.push('sys');                       /* [Apollo adaptation] the system of the in-person course, for who belongs to it */
     if (L.indexOf(HOME) < 0) HOME = L.indexOf(C.id) >= 0 ? C.id : L[0] || null;
+    if (many) {                                  /* first the ones this learner is in, and always the one that is chosen */
+      row = list.filter(function (o) { return mineOf(s, o); }).concat(list.filter(function (o) { return !mineOf(s, o); })).slice(0, ROW - 1);
+      if (COURSES[HOME] && row.indexOf(COURSES[HOME]) < 0) row[row.length - 1] = COURSES[HOME];
+    }
     function words(id) {
       if (!id) return { h: 'עוד אין קורס פתוח', p: 'כשאחראי קורס יזמין אותך אליו, הקורס יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
       if (id === 'sys') return { h: 'מערכת ' + sys.name, p: 'לוח הזמנים, הנוכחות והתרגול של המחזור.', b: 'למערכת הקורס', u: '#/sys', pic: SYS_WALL };
       return inCourse(COURSES[id], function () { var x = step(s); x.pic = away(C) ? SYS_WALL : C.cat.wall; if (!away(C)) x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
     }
-    function small(o) {
-      if (away(o)) return 'במערכת הקורס';
-      return inCourse(o, function () {
-        var of = 0, dn = 0; C.chapters.forEach(function (c) { var p = progress(s, c); of += p.of; dn += p.done; });
-        return C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, C.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : dn === of ? 'הושלם' : dn ? topicsText(dn) + ' מתוך ' + of : anyStarted(s) ? 'התחלת' : 'עוד לא התחלת';
-      });
-    }
-    function tile(id, pic, name, sm) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '"><i>' + coverImg(pic) + '</i><b>' + esc(name) + '</b><small>' + esc(sm) + '</small></button>'; }
+    function tile(id, pic, name, sm, f) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
     var x = words(HOME);
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss" role="group" aria-label="הקורסים">' +
-      list.map(function (o) {
-        return locked(o) ? '<div class="crs lock" data-course="' + o.id + '" title="הקורס נפתח למי שאחראי הקורס הזמין אליו."><i>' + coverImg(o.cat.cover) + ic('lock') + '</i><b>' + esc(o.name) + '</b><small>בהזמנה בלבד</small></div>'
-          : tile(o.id, away(o) ? SYS_COVER : o.cat.cover, o.name, small(o));
-      }).join('') + (L.indexOf('sys') >= 0 ? tile('sys', SYS_COVER, 'מערכת ' + sys.name, 'הקורס הפרונטלי') : '') +
+      row.map(function (o) {
+        return locked(o) ? '<div class="crs lock" data-course="' + o.id + '" title="הקורס נפתח למי שאחראי הקורס הזמין אליו.">' + porthole(o.cat.cover, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>בהזמנה בלבד</small></div>'
+          : tile(o.id, away(o) ? SYS_COVER : o.cat.cover, o.name, courseSmall(s, o), courseAt(s, o).f);
+      }).join('') + (L.indexOf('sys') >= 0 ? tile('sys', SYS_COVER, 'מערכת ' + sys.name, 'הקורס הפרונטלי', 0) : '') +
+      (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
       '</div>' + (open.length ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);
-    photo(x.pic);
+    photo(x.pic); dayMoon();
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
       var id = b.getAttribute('data-course'), y = words(id);
       if (id === HOME) { location.hash = (y.more ? y.more[0] : y.u); return; }       /* the chosen one again: into it */
       HOME = id;
       [].forEach.call(APP.querySelectorAll('button[data-course]'), function (q) { q.setAttribute('aria-pressed', String(q === b)); });
-      photo(y.pic); swap(document.getElementById('lead'), function () { document.getElementById('lead').innerHTML = leadHtml(y); });
+      photo(y.pic, '', b.querySelector('.pw')); swap(document.getElementById('lead'), function () { document.getElementById('lead').innerHTML = leadHtml(y); });
     };
   }
+  /* A wall of photographs with no gaps between them, for as many courses as there are: --c columns, and where the last row
+     would stay open some pictures are twice as wide, so it always closes (--c2 and .w2 are the same for a phone) */
+  function wallOf(list, tile) {
+    var n = list.length, c = n < 4 ? n : n === 4 ? 2 : n < 7 || n === 9 ? 3 : 4, over = (c - n % c) % c, over2 = n % 2;
+    return '<div class="wall" style="--c:' + c + ';--r:' + Math.ceil(n / c) + '">' + list.map(function (o, i) { return tile(o, (over && i % (c - 1 || 1) === 0 && i / (c - 1 || 1) < over ? ' w' : '') + (over2 && !i ? ' w2' : '')); }).join('') + '</div>';
+  }
+  function sizeOf(o) { return (o.chapters.length === 1 ? 'פרק אחד' : o.chapters.length + ' פרקים') + ', כ-' + Math.round(sumMin(allTopics(o)) / 60) + ' שעות'; }
   /* the first visit asks one question: every open course is a window to its own photograph, and one press on its button is
-     already its first lesson. Nothing else yet, since there is nothing in the other places */
+     already its first lesson. Nothing else yet, since there is nothing in the other places. More than three courses are a wall */
   function firstVisit(s, open) {
-    var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1;
-    APP.innerHTML = bar(null, true) + '<main class="pick" id="main"><h1>' + esc(one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', במה' : 'במה') + ' מתחילים?') + '</h1>' + open.map(function (o) {
+    var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1, ask = one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', במה' : 'במה') + ' מתחילים?';
+    function to(o) { return inCourse(o, function () { return chHref(s, C.chapters[0]); }); }
+    if (open.length > 3) {
+      APP.innerHTML = bar(null, true) + '<main class="walls" id="main"><h1>' + esc(ask) + '</h1>' + wallOf(open, function (o, w) {
+        return '<a class="win' + w + '" data-course="' + o.id + '" href="' + to(o) + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(sizeOf(o)) + '</small></a>';
+      }) + '</main>';
+      return;
+    }
+    APP.innerHTML = bar(null, true) + '<main class="pick" id="main"><h1>' + esc(ask) + '</h1>' + open.map(function (o) {
       return '<section class="win" data-course="' + o.id + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><p>' + esc(o.cat.line || o.cat.what) + '</p>' +
-        '<small>' + esc((o.chapters.length === 1 ? 'פרק אחד' : o.chapters.length + ' פרקים') + ', כ-' + Math.round(sumMin(allTopics(o)) / 60) + ' שעות' + (o.cat.building ? ', ועוד פרקים בדרך' : '')) + '</small>' +
-        '<a class="btn" href="' + inCourse(o, function () { return chHref(s, C.chapters[0]); }) + '" aria-label="' + esc('להתחיל את ' + o.name) + '">להתחיל</a></section>';
+        '<small>' + esc(sizeOf(o) + (o.cat.building ? ', ועוד פרקים בדרך' : '')) + '</small>' +
+        '<a class="btn" href="' + to(o) + '" aria-label="' + esc('להתחיל את ' + o.name) + '">להתחיל</a></section>';
     }).join('') + '</main>';
+  }
+  /* all the courses: the same wall, each with how far it is. It is reached from the last window on the home */
+  function allCourses() {
+    var s = state(), pr = practice(s), list = shownCourses();
+    APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + wallOf(list, function (o, w) {
+      var a = courseAt(s, o), in_ = '<img src="' + esc(away(o) ? SYS_WALL : o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || away(o) || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
+      return locked(o) ? '<div class="win lock' + w + '" data-course="' + o.id + '">' + in_ + '</div>' : '<a class="win' + w + '" data-course="' + o.id + '" href="' + (away(o) ? '#/sys' : '#/course/' + o.id) + '">' + in_ + '</a>';
+    }) + '</main>' + tabbar(pr);
   }
 
   /* ---------- the in-person courses: apart from the campus, each with a system of its own ---------- */
@@ -1001,11 +1083,11 @@
 
   /* ---------- the home of a course ----------
      One chapter at a time: the question it answers, its topics, and one button that goes on from where the learner stopped.
-     Beside it all the chapters: a list on a wide screen, and on a phone a wheel that is turned with the finger, with a tick
-     for every chapter that passes (the user, 2026-12-21). The photograph of the chosen chapter fills the screen. Chapters in
-     preparation are grey; in the system every part of the course ends with its exam. */
+     Beside it the wheel of the chapters, each a round window with its photograph and a ring of how far it is: standing at the
+     side of a wide screen, lying at the foot of a phone (wheel). The one in the middle is the chosen one, and its photograph
+     opens and fills the screen. Chapters in preparation are grey; in the system every part of the course ends with its exam. */
   function course() {
-    var s = state(), pr = practice(s), key = (SP.sys ? 'sys:' : '') + C.id, cur = nowStep(s).ch, any = anyStarted(s), rows = [], soon = false, px = null;
+    var s = state(), pr = practice(s), key = (SP.sys ? 'sys:' : '') + C.id, cur = nowStep(s).ch, any = anyStarted(s), rows = [], soon = false, px = null, first = true;
     C.parts.forEach(function (P, i) {
       stations(P).forEach(function (c, k) { rows.push({ c: c, id: c.id || 'soon' + c.num, top: !k && i > 0, name: P.n }); soon = soon || c.soon; });
       if (SP.sys) rows.push({ part: i, id: 'part' + i, name: P.n });
@@ -1014,9 +1096,10 @@
     VIEW.at = VIEW.at || {};
     var at = Math.max(0, find(VIEW.back || VIEW.at[key] || cur.id)); VIEW.back = null;
     function row(r, i) {
-      var p = r.c && !r.c.soon ? progress(s, r.c) : null;
-      return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (r.c && r.c.soon ? ' class="soon"' : '') + (r.c && r.c.id ? ' data-ch="' + r.c.id + '"' : '') + '><span class="k">' + (r.c ? r.c.num : ic('trophy')) + '</span><span class="t">' + esc(r.c ? r.c.short : 'מבחן ' + r.name.split(' · ')[0]) + '</span>' +
-        (!p ? '' : p.proven ? ic('check', 'ok') : p.done ? '<span class="p" role="img" aria-label="' + esc(topicsText(p.done) + ' מתוך ' + p.of) + '"><i style="width:' + Math.round(100 * p.done / p.of) + '%"></i></span>' : '') + '</button></li>';
+      var c = r.c, p = c && !c.soon ? progress(s, c) : null, f = !p ? 0 : p.proven ? 1 : p.done / (p.of + 1), name = c ? c.short : 'מבחן ' + r.name.split(' · ')[0];
+      var say = !c ? 'מבחן החלק' : 'פרק ' + c.num + (c.soon ? ', בהכנה' : p.proven ? ', הושלם' : p.done ? ', ' + topicsText(p.done) + ' מתוך ' + p.of : '');
+      return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (c && c.soon ? ' class="soon"' : '') + (c && c.id ? ' data-ch="' + c.id + '"' : '') + '>' +
+        porthole(c ? c.win || C.cat.cover : '', f, c ? { off: c.soon } : { ic: 'trophy' }) + '<span class="t"><b>' + esc(name) + '</b><small>' + esc(say) + '</small></span>' + (c ? '<span class="k" aria-hidden="true">' + c.num + '</span>' : '') + '</button></li>';
     }
     function topic(u, n, sm, done, here) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : '') + '><span class="m">' + (done ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(n) + '</span><small>' + esc(sm) + '</small></a></li>'; }
     function words(r) {
@@ -1041,46 +1124,51 @@
         (open || res ? '<div class="acts"><a class="btn" href="' + SYS.exam + 'part/' + x.id.replace(/^apollo-/, '') + '">' + (res ? 'למבחן שוב' : 'למבחן') + '</a></div>' : '');
     }
     APP.innerHTML = bar(pr) + '<main class="course" id="main"><div class="lead' + (VIEW.open ? ' tpo' : '') + '" id="lead" aria-live="polite">' + words(rows[at]) + '</div>' +
-      '<div class="chw"><ol class="chs" aria-label="' + esc('הפרקים של ' + C.name) + '">' + rows.map(row).join('') + '</ol>' + (soon && !SP.sys ? '<p class="chn" data-building>הפרקים באפור עוד בהכנה.</p>' : '') + '</div></main>' + tabbar(pr);
+      '<div class="chw"><ol class="chs" aria-label="' + esc('הפרקים של ' + C.name) + '"' + (soon && !SP.sys ? ' data-building' : '') + '>' + rows.map(row).join('') + '</ol></div></main>' + tabbar(pr);
     var lead = document.getElementById('lead'), box = APP.querySelector('.chs'), items = [].slice.call(box.querySelectorAll('button')), pic = 0;
     function mark() { items.forEach(function (b, k) { b.classList.toggle('on', k === at); if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
-    function behind() { var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide'); }
+    function behind() { var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide', first ? null : items[at].querySelector('.pw')); first = false; }
     function choose(i) {
       if (i === at) return;
       at = i; VIEW.at[key] = rows[i].id; mark();
       swap(lead, function () { lead.innerHTML = words(rows[at]); });
-      clearTimeout(pic); pic = setTimeout(behind, wide.matches ? 0 : 160);      /* a wheel in a spin does not bring the photograph of every chapter it passes */
+      clearTimeout(pic); pic = setTimeout(behind, 170);      /* a wheel in a spin does not bring the photograph of every chapter it passes */
     }
     var wide = matchMedia('(min-width:761px)');
     mark(); behind();
     if (SP.sys) meData().then(function (d) { px = d.parts || []; if (lead.isConnected && rows[at].part != null) lead.innerHTML = words(rows[at]); }, function () {});
     var turn = wheel(box, items, choose, wide);
-    if (wide.matches) items[at].scrollIntoView({ block: 'nearest' }); else turn(at, true);
+    turn(at, true);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('.chs button,.inf'); if (!b) return;
       if (b.classList.contains('inf')) { VIEW.open = lead.classList.toggle('tpo'); b.setAttribute('aria-expanded', String(VIEW.open)); return; }
       var i = +b.getAttribute('data-i');
-      if (wide.matches) choose(i); else turn(i);
+      if (i === at) { var go = lead.querySelector('.btn'); if (go) location.hash = go.getAttribute('href'); return; }      /* the chosen one again: into it, as on the home */
+      turn(i);
     };
   }
 
-  /* The wheel of the chapters on a phone: native scrolling inside the box, with a snap to every chapter, so it spins with the
-     finger and the momentum of the phone. Each frame draws the chapters on a drum (they lean back away from the middle), and
-     the one in the middle is the chosen one, with a tick. Nothing here draws the screen again. */
+  /* The wheel of the chapters: native scrolling inside the box, with a snap to every chapter, so it spins with the finger, the
+     mouse and the momentum of the device. It stands at the side of a wide screen and lies at the foot of a phone. Each frame
+     sets the windows on the rim: the one in the middle is large and is the chosen one, with a tick for every one that passes
+     (the user, 2026-12-21), and the others lean back from it. Nothing here draws the screen again. */
   function wheel(box, items, choose, wide) {
-    var raf = 0, last = 0, touched = false, was = -1;
-    function centerOf(b) { var li = b.parentNode; return li.offsetTop + li.offsetHeight / 2; }
-    function turn(i, now) { box.scrollTo({ top: centerOf(items[i]) - box.clientHeight / 2, behavior: now ? 'instant' : smooth() }); if (now) { was = i; draw(); } }
+    var raf = 0, last = 0, touched = false, was = -1, li = items.map(function (b) { return b.parentNode; }), sum = 0, main = document.getElementById('main');
+    function mid(k) { return wide.matches ? li[k].offsetTop + li[k].offsetHeight / 2 : li[k].offsetLeft + li[k].offsetWidth / 2; }
+    function here() { return wide.matches ? box.scrollTop + box.clientHeight / 2 : box.scrollLeft + box.clientWidth / 2; }
+    function turn(i, now) {
+      var o = { behavior: now || still() ? 'instant' : smooth() };
+      o[wide.matches ? 'top' : 'left'] = mid(i) - (wide.matches ? box.clientHeight : box.clientWidth) / 2;
+      box.scrollTo(o); if (now) { was = i; draw(); }
+    }
     function draw() {
-      raf = 0; if (wide.matches) { items.forEach(function (b) { b.style.transform = b.style.opacity = ''; }); return; }
-      var m = box.scrollTop + box.clientHeight / 2, h = items[0].parentNode.offsetHeight || 48, flat = !(window.CampusFx ? CampusFx.motion() : true), R = h / 0.3, best = 0, near = Infinity;
+      raf = 0;
+      var up = wide.matches, m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = up ? 880 : 300, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
       items.forEach(function (b, k) {
-        var d = centerOf(b) - m, a = d / R;
-        if (Math.abs(d) < near) { near = Math.abs(d); best = k; }
-        if (flat) { b.style.transform = ''; b.style.opacity = Math.abs(d) > h * 1.6 ? '.45' : ''; return; }
-        if (Math.abs(a) > 1.4) { b.style.opacity = '0'; return; }          /* behind the drum */
-        b.style.transform = 'translateY(' + (0.8 * (R * Math.sin(a) - d)).toFixed(1) + 'px) rotateX(' + (-a * 57.3).toFixed(1) + 'deg)';
-        b.style.opacity = Math.max(0, Math.cos(a) * 1.4 - 0.4).toFixed(2);
+        var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q));
+        if (a < near) { near = a; best = k; }
+        b.style.transform = up ? 'translate(' + (-drop).toFixed(1) + 'px,' + (e - d).toFixed(1) + 'px)' : 'translate(' + (e - d).toFixed(1) + 'px,' + drop.toFixed(1) + 'px)';
+        b.style.setProperty('--z', (1 - 0.46 * z).toFixed(3));
       });
       if (best === was) return;
       was = best;
@@ -1090,7 +1178,18 @@
     function ask() { if (!raf) raf = requestAnimationFrame(draw); }
     box.addEventListener('scroll', ask, { passive: true });
     ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) { box.addEventListener(ev, function () { touched = true; }, { passive: true }); });
-    window.addEventListener('resize', function () { if (box.isConnected) ask(); });
+    /* a computer: the wheel of the mouse turns it from anywhere on the screen, and the arrows go from one chapter to the next */
+    main.addEventListener('wheel', function (e) {
+      if (!wide.matches || box.contains(e.target) || document.documentElement.scrollHeight > window.innerHeight + 2) return;
+      sum = sum * e.deltaY < 0 ? e.deltaY : sum + e.deltaY; if (Math.abs(sum) < 60) return;
+      touched = true; turn(Math.max(0, Math.min(items.length - 1, was + (sum > 0 ? 1 : -1)))); sum = 0;
+    }, { passive: true });
+    box.addEventListener('keydown', function (e) {
+      var by = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: 1, ArrowRight: -1 }[e.key], i = by && Math.max(0, Math.min(items.length - 1, was + by));
+      if (by) { e.preventDefault(); items[i].focus({ preventScroll: true }); turn(i); }
+    });
+    box.addEventListener('focusin', function (e) { var i = items.indexOf(e.target.closest('button')); if (i >= 0 && i !== was && document.documentElement.classList.contains('fx-key')) turn(i); });
+    window.addEventListener('resize', function () { if (box.isConnected) turn(was, true); });
     return turn;
   }
 
@@ -1154,9 +1253,9 @@
 
   /* ---------- a screen of one thing: a question, an exam, the daily practice, a result ----------
      One frame for all of them. On top: the way back, which says where it leads, the name of what is open, and how far it is.
-     The words stand at the side, and behind them a photograph, or the Earth with the trip of the daily practice around it. The
-     frame stays while the words in it change, so the picture does not blink and the satellite goes on from where it was.
-     o: {close, title, pic (the photograph), trip (the parts of the trip, in the practice), film (a video beside the words),
+     The words stand at the side, and behind them a photograph, or the Moon of the daily practice, which fills with light. The
+     frame stays while the words in it change, so the picture does not blink and the Moon goes on from where it was.
+     o: {close, title, pic (the photograph), trip (how many answers fill the Moon, in the practice), film (a video beside the words),
      cls (a class of its own on the frame)}; at: how much of the trip is behind */
   var STARS = 'media/sky/stars-nw.webp';
   function backName(u) {
@@ -1181,7 +1280,7 @@
     window.scrollTo(0, 0);
   }
   function heading() { var h = document.querySelector('#main h1, #main h2, #main .q-t'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
-  /* how far a run of questions has come: the count in words, and the line on top (an exam) or the satellite (the practice) */
+  /* how far a run of questions has come: the count in words, and the line on top (an exam) or the Moon (the practice) */
   function far(n, at, say) {
     var c = APP.querySelector('.ptop .left'), l = APP.querySelector('.ptop .steps'), h = '', i;
     c.textContent = say;
@@ -1190,22 +1289,10 @@
     if (!APP.querySelector('.trip')) { for (i = 0; i < n; i++) h += '<i class="' + (i < at ? 'd' : i === at ? 'c' : '') + '"></i>'; l.innerHTML = h; }
     else if (n) trip(n, at);
   }
-  /* the daily practice is one trip around the Earth: a part of the ring for every question, and a satellite that moves on
-     with every answer. The same picture stands on the screen of the practice and in the practice itself */
-  function spot(c, r, a) { a = (a - 90) * Math.PI / 180; return [(c + r * Math.cos(a)).toFixed(2), (c + r * Math.sin(a)).toFixed(2)]; }
-  function arcs(c, r, n, done) {
-    var s = '', i, w = 360 / n, gap = n === 1 ? 5 : Math.min(14, 90 / n);
-    for (i = 0; i < n; i++) s += '<path class="' + (i < done ? 'y' : '') + '" d="M' + spot(c, r, i * w + gap / 2).join(' ') + 'A' + r + ' ' + r + ' 0 ' + (w - gap > 180 ? 1 : 0) + ' 1 ' + spot(c, r, (i + 1) * w - gap / 2).join(' ') + '"/>';
-    return s;
-  }
-  function tripHtml() { return '<div class="trip" aria-hidden="true"><img src="media/earth.webp" alt="" draggable="false"><svg viewBox="0 0 400 400"><g class="arc"></g><g class="sat"><circle cx="200" cy="14" r="7"/></g></svg></div>'; }
-  function trip(n, done) {
-    var T = APP.querySelector('.trip'), g = T.querySelector('.arc'), sat = T.querySelector('.sat');
-    if (!done) sat.replaceWith(sat.cloneNode(true));                 /* a new trip begins at the top, and the satellite does not fly back to it */
-    if (g.childNodes.length !== n) g.innerHTML = arcs(200, 186, n, done);
-    else [].forEach.call(g.childNodes, function (p, i) { p.setAttribute('class', i < done ? 'y' : ''); });
-    T.style.setProperty('--at', done / n);
-  }
+  /* the Moon of the daily practice (moon(), above), large: every answer lights a part of it. The same Moon stands on the
+     screen of the practice and in the practice itself */
+  function tripHtml() { return '<div class="trip" aria-hidden="true">' + moonHtml() + '</div>'; }
+  function trip(n, done) { var c = APP.querySelector('.trip .moon'); moon(c, 0.06 + 0.94 * done / n, !done); }
 
   /* ---------- a run of questions, one at a time: an exam or the daily practice ----------
      Under the answers comes what was right and why, and the button goes on to the next one. o, beside the frame:
@@ -1914,10 +2001,10 @@
   }
 
   /* ---------- the screen of the daily practice ----------
-     What waits today in a few words, the streak with its week, and one button. Beside the words stands the Earth with the trip
-     of today around it, at the very place where it stands in the practice itself: a press on the button changes only the words.
-     x: the words, as on a home screen (leadHtml), and n the parts of the trip, at how many of them are behind; with no x it is
-     still loading. folds: rows that open under the words (the in-person system) */
+     What waits today in a few words, the streak with its week, and one button. Beside the words stands the Moon of today, at the
+     very place where it stands in the practice itself: a press on the button changes only the words.
+     x: the words, as on a home screen (leadHtml), n how many answers fill the Moon, and at how many of them are behind; with no
+     x it is still loading. folds: rows that open under the words (the in-person system) */
   var WHY = 'למה חמש דקות ביום?';
   function place(pr, x, folds) {
     APP.innerHTML = bar(pr) + '<main class="plc" id="main">' + tripHtml() + '<div class="lead">' + (x ? leadHtml(x) : '<p class="app-load">טוען…</p>') + '</div>' + (folds ? '<div class="folds">' + folds + '</div>' : '') + '</main>' + tabbar(pr);
@@ -1992,7 +2079,7 @@
       o.answered = function (Q, i) { rateCard(o.list[i], Q.ok ? 3 : 1, Q.ok); };
       o.done = function (mins, asked) {
         var s2 = state(), n = streak(s2), left = practice(s2).k === 'due';
-        ended(o, { kind: 'streak', h: 'הקפה שלמה', p: [scoreText(asked.filter(function (q) { return q.ok; }).length, ids.length), (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (left ? '' : nextText(s2))],
+        ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(asked.filter(function (q) { return q.ok; }).length, ids.length), (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (left ? '' : nextText(s2))],
           week: weekHtml(week(s2)), go: onward(s2), or: ['#/practice/more', left ? 'לשאלות שנשארו' : 'עוד חמש שאלות'] });
       };
       player(o);
@@ -2065,7 +2152,7 @@
     var s = state(), pr = practice(s);
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml(step(s)) + '</div><div class="shelf">' +
       '<a class="now" id="tCal" href="' + SYS_LINKS.schedule + '">' + nowIn(calNow(null)) + '</a><a class="now" id="tAtt" href="' + SYS_LINKS.checkin + '" hidden></a>' + dayLink(s, pr) + '</div></main>' + tabbar(pr);
-    photo(SYS_WALL); loadToday();
+    photo(SYS_WALL); dayMoon(); loadToday();
   }
   /* someone who is not in the course: what the system is, and how to join */
   function sysGate() {
@@ -3080,14 +3167,14 @@
       s.log.unshift(extra ? { d: t, n: total, ok: first, up: 0, x: 1 } : { d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60;
       if (extra) {
         srsSave(s); rvAct(0, first * 5); c = RV.I.chapters[sess.extra];
-        ended(o, { kind: 'done', h: 'הקפה שלמה', p: [scoreText(first, total), 'תרגול של פרק אחד לא מזיז את לוח החזרות ולא נספר ברצף.' + (res.miss + res.guess ? ' מה שלא נשלף יחזור מחר.' : '')], go: [o.close, 'לתרגול היומי'], or: [SYS.practice + '/ch/' + c.id, 'עוד סבב בפרק ' + c.n] });
+        ended(o, { kind: 'done', h: 'ירח מלא', p: [scoreText(first, total), 'תרגול של פרק אחד לא מזיז את לוח החזרות ולא נספר ברצף.' + (res.miss + res.guess ? ' מה שלא נשלף יחזור מחר.' : '')], go: [o.close, 'לתרגול היומי'], or: [SYS.practice + '/ch/' + c.id, 'עוד סבב בפרק ' + c.n] });
         return;
       }
       put(SK + 'sessNow', null);
       s.days[t] = 1; srsSave(s);
       st = rvStreak(s); put(SK + 'streak', { n: st.n, best: st.best, day: t });
       rvAct(3, first * 10 + 20); tm = rvDue(s, t + 1, t);
-      ended(o, { kind: 'streak', h: 'הקפה שלמה', p: [scoreText(first, total), 'רצף של ' + nDays(st.n) + '. ' + (tm ? 'מחר ' + (tm === 1 ? 'מחכה שאלה אחת' : 'מחכות ' + tm + ' שאלות') + '.' : 'מחר יש תרגול חיזוק קצר.')], week: weekHtml(week(state())), go: onward(state()), or: [o.close, 'לתרגול היומי'] });
+      ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(first, total), 'רצף של ' + nDays(st.n) + '. ' + (tm ? 'מחר ' + (tm === 1 ? 'מחכה שאלה אחת' : 'מחכות ' + tm + ' שאלות') + '.' : 'מחר יש תרגול חיזוק קצר.')], week: weekHtml(week(state())), go: onward(state()), or: [o.close, 'לתרגול היומי'] });
     }
     document.addEventListener('keydown', onKey);
     step();
@@ -4500,6 +4587,7 @@
     else if (h === '#/request-course') inquiryScreen('course');
     else if (h === '#/manage' || h.indexOf('#/manage/') === 0) manageScreen();
     else if (h === '#/in-person') inPerson();
+    else if (h === '#/courses') allCourses();
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
     if (!BG_ASKED) photo('');

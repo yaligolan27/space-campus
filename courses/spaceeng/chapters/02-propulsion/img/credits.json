@@ -1,0 +1,32 @@
+{
+ "liftoff": {
+  "source": "https://images.nasa.gov/details/SLS_MAF_20260401_ArtemisIILaunch_05",
+  "id": "SLS_MAF_20260401_ArtemisIILaunch_05",
+  "by": "NASA"
+ },
+ "engine-test": {
+  "source": "https://images.nasa.gov/details/SSC20210116_GR8423",
+  "id": "SSC20210116_GR8423",
+  "by": "NASA"
+ },
+ "flame": {
+  "source": "https://images.nasa.gov/details/SSC-20240229-s00310",
+  "id": "SSC-20240229-s00310",
+  "by": "NASA"
+ },
+ "staging-flame": {
+  "source": "https://images.nasa.gov/details/KSC-20230314-PH-SPX02_0006",
+  "id": "KSC-20230314-PH-SPX02_0006",
+  "by": "SpaceX / NASA"
+ },
+ "separation": {
+  "source": "https://images.nasa.gov/details/s120e005003",
+  "id": "s120e005003",
+  "by": "NASA"
+ },
+ "sail-craft": {
+  "source": "https://images.nasa.gov/details/ACD24-0020-061",
+  "id": "ACD24-0020-061",
+  "by": "NASA / Brandon Torres"
+ }
+}

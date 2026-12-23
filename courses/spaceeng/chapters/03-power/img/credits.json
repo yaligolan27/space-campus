@@ -1,0 +1,27 @@
+{
+ "panels-close": {
+  "source": "https://images.nasa.gov/details/iss007e12797",
+  "id": "iss007e12797",
+  "by": "NASA"
+ },
+ "iss-array": {
+  "source": "https://images.nasa.gov/details/sts097-376-006",
+  "id": "sts097-376-006",
+  "by": "NASA"
+ },
+ "comet": {
+  "source": "https://www.esa.int/ESA_Multimedia/Images/2014/11/Comet_on_20_November_NavCam",
+  "id": "Comet on 20 November, NavCam",
+  "by": "ESA/Rosetta/NAVCAM, CC BY-SA IGO 3.0"
+ },
+ "shuttle": {
+  "source": "https://images.nasa.gov/details/iss021e029818",
+  "id": "iss021e029818",
+  "by": "NASA"
+ },
+ "sat-wings": {
+  "source": "https://images.nasa.gov/details/iss057e102387",
+  "id": "iss057e102387",
+  "by": "NASA"
+ }
+}
