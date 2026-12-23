@@ -113,7 +113,7 @@ ROWS = [
          cues=dict(en=["fire", "real", "swapped"], he=["אש", "אמיתיים", "הוחלפו"])),
     dict(id="d5", en="One number per pixel sums it up, the vegetation index NDVI: near-infrared minus red, divided by near-infrared plus red.",
          he="מספר אחד לכל פיקסל מסכם את זה, מדד הצמחייה NDVI: אינפרה-אדום קרוב פחות אדום, חלקי אינפרה-אדום קרוב ועוד אדום.",
-         say="מִסְפָּר אחד לכל פיקסל מסכם את זה, מַדַּד הצמחייה אן די וי איי: אִינְפְרָה-אָדוֹם קרוב פחות אדום, חֶלְקֵי אִינְפְרָה-אָדוֹם קרוב ועוד אדום.",
+         say="מִסְפָּר אחד לכל פיקסל מסכם את זה, מַדַּד הצמחייה אֶן דִי וִי אַאי: אִינְפְרָה-אָדוֹם קרוב פחות אדום, חֶלְקֵי אִינְפְרָה-אָדוֹם קרוב ועוד אדום.",
          cues=dict(en=["index", "minus", "plus"], he=["מדד", "פחות", "ועוד"])),
     dict(id="d6", en="A healthy leaf: forty-eight minus five is forty-three, divided by fifty-three: about zero point eight. Bare soil: about zero point one. Water: negative.",
          he="עלה בריא: 48 פחות 5 הם 43, חלקי 53: בערך 0.8. אדמה חשופה: כ-0.1. מים: שלילי.",
@@ -228,6 +228,7 @@ MARKED = [
     ("f3", "כּוֹזֵב", "rare word: kozev (false)", "kozev"),
     ("f4", "פְּרָט", "homograph: prat (a detail) vs peret / parat", "prat"),
     ("f4", "מִגּוֹבַהּ", "homograph: mi-gova (from an altitude of) vs megube (backed up)", "mi-gova"),
+    ("d5", "אַאי", "a Latin letter said by its name", "ai (the letter I)"),
 ]
 
 

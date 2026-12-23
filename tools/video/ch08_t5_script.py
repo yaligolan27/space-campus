@@ -109,13 +109,13 @@ ROWS = [
          cues=dict(en=["shrink", "quarter", "eight", "sixty"], he=["להקטין", "רבע", "שמונה", "כשישים"])),
     dict(id="d5", en="The fix is TDI: several rows of detectors one after another, with the charge moving along with the image. Sixteen rows collect sixteen times the light, and the ratio improves fourfold, to about eighty-six.",
          he="הפתרון הוא TDI: כמה שורות גלאים זו אחרי זו, והמטען נע יחד עם הדמות. 16 שורות אוספות פי 16 אור, ויחס האות לרעש משתפר פי 4, לכ-86.",
-         say="הפתרון הוא טי די איי: כמה שורות גַּלָּאִים זו אחרי זו, והמטען נָע יחד עם הדמות. שש עשרה שורות אוספות פי שישה עשר אור, ויחס האות לרעש משתפר פי ארבעה, לכשמונים ושש.",
+         say="הפתרון הוא טִי דִי אַאי: כמה שורות גַּלָּאִים זו אחרי זו, והמטען נָע יחד עם הדמות. שש עשרה שורות אוספות פי שישה עשר אור, ויחס האות לרעש משתפר פי ארבעה, לכשמונים ושש.",
          cues=dict(en=["rows", "charge", "Sixteen", "fourfold"], he=["שורות", "והמטען", "שש", "ארבעה"]), hold=0.4),
     # ---- E · The full picture: a camera that sees a car
     dict(id="T4", dur=0.6),
     dict(id="e1", en="So what does a camera that sees a car need? A mirror about a meter wide. A focal length of about thirteen meters, folded. A row of tens of thousands of detectors. TDI. And a low orbit.",
          he="אז מה צריכה מצלמה שרואה מכונית? מראה של כמטר. אורך מוקד של כ-13 מטר, מקופל. שורה של עשרות אלפי גלאים. TDI. ומסלול נמוך.",
-         say="אז מה צריכה מצלמה שרואה מכונית? מַרְאָה של כמטר. אורך מוקד של כשלושה עשר מטר, מקופל. שורה של עשרות אלפי גַּלָּאִים. טי די איי. ומסלול נמוך.",
+         say="אז מה צריכה מצלמה שרואה מכונית? מַרְאָה של כמטר. אורך מוקד של כשלושה עשר מטר, מקופל. שורה של עשרות אלפי גַּלָּאִים. טִי דִי אַאי. ומסלול נמוך.",
          cues=dict(en=["mirror", "focal", "row", "TDI", "orbit"], he=["מראה", "מוקד", "שורה", "טי", "ומסלול"])),
     dict(id="e2", en="And there is a price. Thirty-five thousand detectors of thirty centimeters cover a strip only ten and a half kilometers wide. Mapping cameras give up detail and gain area: a hundred eighty-five kilometers, even two hundred ninety.",
          he="ויש מחיר. 35,000 גלאים של 30 ס״מ מכסים פס של 10.5 ק״מ בלבד. מצלמות מיפוי מוותרות על הפרט ומרוויחות שטח: 185 ק״מ, ואפילו 290.",
@@ -133,7 +133,7 @@ ROWS = [
          cues=dict(en=["Two", "time"], he=["שניים", "זמן"])),
     dict(id="f3", en="Three: the noise is the square root of the photon count. A pixel half the size gets eight times less light. TDI and a big mirror bring the light back, and the price of fine detail is a narrow strip.",
          he="שלושה: הרעש הוא שורש מספר הפוטונים. פיקסל קטן פי 2 מקבל פי 8 פחות אור. TDI ומראה גדולה מחזירים את האור, והמחיר של רזולוציה גבוהה הוא פס צר.",
-         say="שלושה: הרעש הוא שורש מִסְפַּר הַפוֹטוֹנִים. פיקסל קטן פי שניים מקבל פי שמונה פחות אור. טי די איי וּמַרְאָה גדולה מחזירים את האור, והמחיר של רזולוציה גבוהה הוא פַּס צר.",
+         say="שלושה: הרעש הוא שורש מִסְפַּר הַפוֹטוֹנִים. פיקסל קטן פי שניים מקבל פי שמונה פחות אור. טִי דִי אַאי וּמַרְאָה גדולה מחזירים את האור, והמחיר של רזולוציה גבוהה הוא פַּס צר.",
          cues=dict(en=["Three", "price"], he=["שלושה", "והמחיר"]), hold=0.5),
     dict(id="f4", en="That was the last topic. In the chapter summary we tie it all together, and you design a camera yourself.",
          he="זה היה הנושא האחרון. בסיכום הפרק נחבר את הכול, ותתכננו מצלמה בעצמכם.",
@@ -210,6 +210,9 @@ MARKED = [
     ("f3", "הַפוֹטוֹנִים", "loanword (photons), with f", "ha-fotonim"),
     ("f3", "וּמַרְאָה", "homograph: mar'a (a mirror) vs mar'e (a sight, shows)", "u-mar'a"),
     ("f3", "פַּס", "homograph: pas (a band, a strip) vs pes", "pas"),
+    ("d5", "אַאי", "a Latin letter said by its name", "ai (the letter I)"),
+    ("e1", "אַאי", "a Latin letter said by its name", "ai (the letter I)"),
+    ("f3", "אַאי", "a Latin letter said by its name", "ai (the letter I)"),
 ]
 
 
