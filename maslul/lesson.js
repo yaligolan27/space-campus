@@ -333,7 +333,7 @@
     function acts(p) {
       if (p.acts) return p.acts();
       if (p.q && !p.Q.checked) {
-        var num = p.q.type !== 'mcq', me = { t: num ? 'להראות לי' : K.showMe, ghost: 1, on: function () { answer(p, true); } };
+        var num = p.q.type !== 'mcq', me = { t: num ? 'להראות לי' : K.showMe, ghost: 1, show: 1, on: function () { answer(p, true); } };
         return num ? [{ t: 'לבדוק', off: p.Q.picked == null, on: function () { answer(p, false); } }, me] : [me];
       }
       return p.end || [{ t: 'להמשיך', next: 1 }];
@@ -342,7 +342,7 @@
       var p = ps[cur], a = acts(p), had = footEl.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') : null;
       function one(x, i) {
         var cls = i && !x.two ? 'lnk' : 'btn' + (x.ghost || x.two ? ' ghost' : ''), t = (x.ic ? ic(x.ic) : '') + '<span>' + esc(x.t) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>';
-        return x.href ? '<a class="' + cls + '" href="' + esc(x.href) + '" data-act="' + i + '">' + t + '</a>' : '<button type="button" class="' + cls + '" data-act="' + i + '"' + (x.off ? ' disabled' : '') + '>' + t + '</button>';
+        return x.href ? '<a class="' + cls + '" href="' + esc(x.href) + '" data-act="' + i + '">' + t + '</a>' : '<button type="button" class="' + cls + '" data-act="' + i + '"' + (x.show ? ' data-show' : '') + (x.off ? ' disabled' : '') + '>' + t + '</button>';
       }
       footEl._a = a;
       var two = a[1] && a[1].two, quiet = a.length > (two ? 2 : 1) ? '<div class="les-2">' + a.map(function (x, i) { return i > (two ? 1 : 0) ? one(x, i) : ''; }).join('') + '</div>' : '',

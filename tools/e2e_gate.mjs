@@ -240,7 +240,7 @@ try {
     google = PEOPLE.noam;
     await V.page.locator('[data-signin]').first().click();
     await V.page.waitForURL(WEB + '/maslul/#/lesson/ap04/L2');
-    await V.page.locator('#app:not([aria-busy]) .player').waitFor();
+    await V.page.locator('#app:not([aria-busy]) .les-page').waitFor();
     ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/lesson/ap04/L2', 'the account is registered by itself: straight to the lesson that was asked for');
     ok(!!(await V.door()), 'the cookie is written at sign-in');
     ok((await V.page.request.get(WEB + '/hub/packs/apollo/domain.json', { maxRedirects: 0 })).status() === 200, 'and the materials are open');
@@ -252,7 +252,7 @@ try {
   {
     const V = await open(PEOPLE.ron);
     await V.page.goto(WEB + '/');
-    await V.page.locator('#sideNav').waitFor();
+    await V.page.locator('#bar').waitFor();
     ok(V.path() === '/maslul/' && V.refused.length === 0, 'the campus opens, every part of it arrived: ' + [...new Set(V.refused)].join(', '));
     for (const p of ['/hub/packs/apollo/domain.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html'])
       ok((await V.page.request.get(WEB + p, { maxRedirects: 0 })).status() === 200, 'open: ' + p);
@@ -261,7 +261,7 @@ try {
       ok(r.status() === 403 && (await r.json()).error === 'not_member', 'closed: ' + p + ' (' + r.status() + ')');
     }
     V.seen.length = 0;
-    await V.page.goto(WEB + '/old/'); await V.page.locator('#sideNav').waitFor();
+    await V.page.goto(WEB + '/old/'); await V.page.locator('#bar').waitFor();
     ok(V.path() === '/maslul/' && !V.seen.includes('/account/'), 'the previous campus sends it to the campus, not around through sign-in (' + V.seen.join(' > ') + ')');
     await V.context.close();
   }
@@ -270,7 +270,7 @@ try {
   {
     const V = await open(PEOPLE.dana);
     await V.page.goto(WEB + '/');
-    await V.page.locator('#sideNav').waitFor();                                   /* the main address is the new campus (/maslul/) */
+    await V.page.locator('#bar').waitFor();                                   /* the main address is the new campus (/maslul/) */
     ok(V.path() === '/maslul/', 'the campus opens');
     ok(!V.seen.includes('/account/'), 'straight in: the campus renews the door cookie itself, no trip through the account page (' + V.seen.join(' > ') + ')');
     ok(!!(await V.door()), 'and the door cookie is in place');
@@ -377,7 +377,7 @@ try {
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-waiting-approval.png') });
     PEOPLE.tal.status = 'active';                                              /* an admin approves */
     await V.page.goto(WEB + '/maslul/#/lesson/ap04/L1');
-    await V.page.locator('#app:not([aria-busy]) .player').waitFor();
+    await V.page.locator('#app:not([aria-busy]) .les-page').waitFor();
     ok(V.path() === '/maslul/', 'the moment an admin approves, the lesson opens');
     PEOPLE.tal.status = 'pending';
     await V.context.close();
@@ -392,7 +392,7 @@ try {
       'a waiting account, after the registration was opened, is told so and gets a button to enter');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-registration-opened.png') });
     await V.page.click('[data-enter]');
-    await V.page.locator('#app:not([aria-busy]) .player').waitFor();
+    await V.page.locator('#app:not([aria-busy]) .les-page').waitFor();
     ok(V.path() === '/maslul/' && PEOPLE.tal.status === 'active', 'one press on it, and the lesson that was asked for opens');
     PEOPLE.tal.status = 'pending'; PEOPLE.tal.mode = 'approval';
     await V.context.close();

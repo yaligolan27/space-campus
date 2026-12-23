@@ -28,7 +28,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const WEB = 'http://127.0.0.1:8787', BE = 'http://127.0.0.1:8788', SB = 'https://nnwacphiiwauzytzhsgw.supabase.co';
+const WEB = process.env.E2E_WEB || 'http://127.0.0.1:8787', BE = process.env.E2E_BE || 'http://127.0.0.1:8788', SB = 'https://nnwacphiiwauzytzhsgw.supabase.co';
 const TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
 const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1] : null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -136,7 +136,7 @@ try {
   const L = await open(browser, { name: 'learner', session: S.learner }), lp = L.page;
   await lp.goto(WEB + '/maslul/#/contact');
   await lp.waitForSelector('#inqForm');
-  ok(await lp.locator('#sideNav a[href="#/manage"]').count() === 0, 'a learner has no management row');
+  ok(await lp.locator('#bar a[href="#/manage"]').count() === 0, 'a learner has no management row');
   await lp.selectOption('#inq-topic', 'תקלה באתר');
   await lp.fill('#inq-text', 'הסימולציה בפרק 3 לא נטענת בטלפון.');
   await lp.click('#inqForm button[type="submit"]');
@@ -167,9 +167,9 @@ try {
   console.log('2. an admin: what waits, the inbox, the people');
   const A = await open(browser, { name: 'admin', session: S.admin }), ap = A.page;
   await ap.goto(WEB + '/maslul/#/');
-  await ap.waitForSelector('#sideNav a[href="#/manage"] .badge');
-  ok(await text(ap, '#sideNav a[href="#/manage"] .badge') === '3', 'the management row counts what waits: two inquiries and one account', await text(ap, '#sideNav a[href="#/manage"]'));
-  await ap.click('#sideNav a[href="#/manage"]');
+  await ap.waitForSelector('#bar a.nav-i[href="#/manage"] .badge');
+  ok(await text(ap, '#bar a.nav-i[href="#/manage"] .badge') === '3', 'the management place counts what waits: two inquiries and one account', await text(ap, '#bar a.nav-i[href="#/manage"]'));
+  await ap.click('#bar a.nav-i[href="#/manage"]');
   await ap.waitForSelector('#mng .mng-list a.mng-c');
   ok(await text(ap, '#mng h1') === 'ניהול הקמפוס' && await ap.locator('a.mng-c[data-course="apollo"]').count() === 1, 'management: the courses of the campus, Apollo among them', await text(ap, '#mng .mng-list'));
   ok(/1/.test(await text(ap, '.mng-tab[href="#/manage/people"] .badge')) && /2/.test(await text(ap, '.mng-tab[href="#/manage/inbox"] .badge')), 'management: the tabs say what waits in each');
@@ -265,9 +265,9 @@ try {
   ok(om.profile.status === 'active' && om.campus.owner_of.includes('apollo') && om.is_admin === false, 'an owner named ahead: approved on the first sign-in, and responsible for the course', JSON.stringify(om.campus));
   const O = await open(browser, { name: 'owner', session: S.owner }), op = O.page;
   await op.goto(WEB + '/maslul/#/');
-  await op.waitForSelector('#sideNav a[href="#/manage"]');
-  ok(await op.locator('#sideNav a[href="#/manage"] .badge').count() === 0, 'an owner: the management row, without the count of the admins');
-  await op.click('#sideNav a[href="#/manage"]');
+  await op.waitForSelector('#bar a.nav-i[href="#/manage"]');
+  ok(await op.locator('#bar a[href="#/manage"] .badge').count() === 0, 'an owner: the management place, without the count of the admins');
+  await op.click('#bar a.nav-i[href="#/manage"]');
   await op.waitForSelector('#mng .mng-list a.mng-c');
   ok(await text(op, '#mng h1') === 'הקורסים שבאחריותי' && await op.locator('a.mng-c').count() === 1 && await op.locator('.mng-tabs').count() === 0 && await op.locator('[data-act="add-course"]').count() === 0, 'an owner: only their course; no people, no inbox, no new course');
   await op.click('a.mng-c[data-course="apollo"]');
@@ -345,9 +345,9 @@ try {
 
   const CM = await open(browser, { name: 'commander', session: S.cmd }), cp = CM.page;
   await cp.goto(WEB + '/maslul/#/');
-  await cp.waitForSelector('#sideNav a[href="#/manage"]');
-  ok(/האנשים שלי/.test(await text(cp, '#sideNav a[href="#/manage"]')) && await cp.locator('#sideNav a[href="#/manage"] .badge').count() === 0, 'a commander: the row "האנשים שלי" in the navigation', await text(cp, '#sideNav a[href="#/manage"]'));
-  await cp.click('#sideNav a[href="#/manage"]');
+  await cp.waitForSelector('#bar a.nav-i[href="#/manage"]');
+  ok(/האנשים שלי/.test(await text(cp, '#bar a.nav-i[href="#/manage"]')) && await cp.locator('#bar a[href="#/manage"] .badge').count() === 0, 'a commander: the place "האנשים שלי" in the navigation', await text(cp, '#bar a.nav-i[href="#/manage"]'));
+  await cp.click('#bar a.nav-i[href="#/manage"]');
   await cp.waitForSelector('#mngTeam');
   ok(await text(cp, '#mng h1') === 'האנשים שלי' && await cp.locator('.mng-tabs, a.mng-c, #mngAll, #mngCmds').count() === 0 && /עוד לא הוספת אנשים/.test(await text(cp, '#mngTeam')), 'a commander: only the list of their people; no courses, no accounts, no inbox', await text(cp, '#mng'));
   await cp.fill('#mngTm', M.learner + '\n' + M.tnew + ', ' + M.cmd + '\nnot-an-address');
@@ -391,7 +391,7 @@ try {
   await d2.goto(WEB + '/maslul/#/me');
   await d2.waitForSelector('#myAcct .me-kv');
   await sync(d2, true);
-  await d2.waitForFunction(() => !document.querySelector('.my-none'));
+  await d2.waitForSelector('.my .mc[data-my="apollo"]');
   ok(String(await lessonsDone(d2)) === String([LS1, LS2].sort()) && (JSON.parse(await stored(d2, REC) || 'null') || {}).acct === uidL, 'second device: the progress comes down from the account', String(await lessonsDone(d2)));
   await fits(d2, 'learner, second device');
   await d2.evaluate(learnLesson, [REC, COPY, CH1, LS3]);          /* a third lesson is learnt on the second device */
@@ -401,7 +401,7 @@ try {
   await sync(d1, true);                                           /* the first device, still open, asks the account */
   ok(String(await lessonsDone(d1)) === String([LS1, LS2].sort()) && await d1.locator('#myAcct .me-kv').count() === 1, 'first device: what arrives from the account does not move the open screen');
   await d1.goto(WEB + '/maslul/#/');                               /* the next screen the learner opens reads it */
-  await d1.waitForSelector('#myCourses a.cc[data-course="apollo"]');
+  await d1.waitForSelector('.crs[data-course="apollo"]');
   ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()) && await stored(d1, COPY) === await stored(d1, REC), 'first device: what was learnt on the second one joins its record on the next screen', String(await lessonsDone(d1)));
   await d1.goto(WEB + '/maslul/#/me');
   await d1.waitForSelector('#myAcct .me-kv');
@@ -418,15 +418,15 @@ try {
   /* another person signs in on the first device's browser */
   await signInAs(d1, S.wait);
   await d1.waitForSelector('#myAcct .me-kv');
-  ok(await d1.locator('.my-none').count() === 1 && await d1.locator('#myCmd').count() === 0, 'another account on the same browser: the previous learner\'s progress is not shown, from the first screen', await text(d1, '#main'));
+  ok(await d1.locator('.my .mc[data-my]').count() === 0 && await d1.locator('.my .mc a.btn[href="#/"]').count() === 1 && await d1.locator('#myCmd').count() === 0, 'another account on the same browser: the previous learner\'s progress is not shown, from the first screen', await text(d1, '#main'));
   await sync(d1);
-  ok(await stored(d1, COPY) === null && await stored(d1, SUMK) === null && await d1.locator('.my-none').count() === 1, 'another account: nothing of the previous learner is kept as theirs on the browser');
+  ok(await stored(d1, COPY) === null && await stored(d1, SUMK) === null && await d1.locator('.my .mc[data-my]').count() === 0, 'another account: nothing of the previous learner is kept as theirs on the browser');
   ok(!(await keysOf(S.wait)).some((k) => /^campus:dig:/.test(k)), 'another account: nothing of it reaches their account', (await keysOf(S.wait)).join(' '));
   /* and the learner comes back to that browser */
   await signInAs(d1, S.learner);
   await d1.waitForSelector('#myAcct .me-kv');
   await sync(d1, true);
-  await d1.waitForFunction(() => !document.querySelector('.my-none'));
+  await d1.waitForSelector('.my .mc[data-my="apollo"]');
   ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()), 'the learner signs in again there: the progress is back from the account', String(await lessonsDone(d1)));
   await D1.context.close();
 
@@ -495,8 +495,8 @@ try {
   await cp.waitForSelector('#mng .mng-msg');
   ok(await cp.locator('#mngTeam').count() === 0 && /עוד לא מונית/.test(await text(cp, '#mng .mng-msg')), 'who is no longer a commander gets no list, and is told why', await text(cp, '#mng'));
   await cp.goto(WEB + '/maslul/#/');
-  await cp.waitForSelector('#myCourses');
-  ok(await cp.locator('#sideNav a[href="#/manage"]').count() === 0, 'and the management row is gone from the navigation');
+  await cp.waitForSelector('#main');
+  ok(await cp.locator('#bar a[href="#/manage"]').count() === 0, 'and the management place is gone from the navigation');
   await CM.context.close();
 
   /* ============ 8. the registration is opened to everyone (the user's decision of 2026-12-21) ============ */

@@ -71,6 +71,7 @@ await symlink(join(DIST, 'hub/packs/apollo'), join(OVER, 'hub/packs/apollo'));
 py(['tools/build_hub_apollo.py', '--course', 'demo', '--courses', CRS, '--out', join(OVER, 'hub'), '--quiet']);
 const build = () => py(['tools/build_maslul.py', '--courses', CRS, '--packs', join(OVER, 'hub/packs'), '--out', join(OVER, 'maslul'), '--only-campus']);
 build();
+py(['tools/build_lessons.py', '--packs', join(OVER, 'hub/packs'), '--out', join(OVER, 'maslul')]);
 const cat = JSON.parse(await readFile(join(OVER, 'maslul/data/catalog.json'), 'utf8'));
 const D = JSON.parse(await readFile(join(OVER, 'maslul/data/demo.json'), 'utf8'));
 const A = JSON.parse(await readFile(join(DIST, 'maslul/data/apollo.json'), 'utf8'));
@@ -144,20 +145,25 @@ function record({ topic = 'dm02', due = true } = {}) {
 console.log('2. the campus home');
 {
   const o = await open('/maslul/#/');
-  const cards = await o.page.$$eval('.courses a.cc:not(.ghost)', (a) => a.map((x) => x.getAttribute('href')));
-  check('a card for each digital course, in the order of the catalog', cards.join(',') === '#/course/apollo,#/course/demo', cards.join(','));
-  check('after the courses: one card that asks for a course that is missing', await o.page.locator('.courses .cc.ghost').count() === 1 && (await o.page.getAttribute('.courses .cc.ghost', 'href')) === '#/request-course');
-  check('the card says the course name', /קורס לדוגמה/.test(await text(o.page, '.courses a[data-course="demo"]')));
-  const pics = await o.page.$$eval('.courses a.cc:not(.ghost) img.cc-art', (a) => a.map((x) => [x.getAttribute('src'), x.complete && x.naturalWidth > 0]));
-  check('each course has a picture of its own on its card (a photograph, its own or one that no other course has), and it loads', pics.length === 2 && pics[0][0] !== pics[1][0] && pics.every((x) => /^\.\.\/assets\/covers\/\w+\.webp\?v=\w{8}$/.test(x[0]) && x[1]), JSON.stringify(pics));
-  const rows = await o.page.$$eval('#sideNav .nav-i', (a) => a.map((x) => x.getAttribute('href')));
-  /* the campus shell (2026-12-20): a course is opened from its card in "my courses", so the side bar stays the same with any number of courses */
-  check('the side bar stays short with many courses: no row per course', rows.join(',') === '#/,#/practice,#/me,#/contact,#/request-course', rows.join(','));
+  /* the first visit asks one question: a window for each course, in the order of the catalog, and one press is its first lesson */
+  const wins = await o.page.$$eval('.pick .win', (a) => a.map((x) => [x.getAttribute('data-course'), x.querySelector('h2').innerText, x.querySelector('a.btn').getAttribute('href')]));
+  check('the first visit: a window for each digital course, in the order of the catalog', wins.map((x) => x[0]).join(',') === 'apollo,demo', JSON.stringify(wins));
+  check('the window says the course name, and its button opens its first chapter', /קורס לדוגמה/.test((wins[1] || [])[1]) && (wins[1] || [])[2] === '#/lesson/dm01/open', JSON.stringify(wins));
+  const walls = await o.page.$$eval('.pick .win > img', (a) => a.map((x) => [x.getAttribute('src'), x.complete && x.naturalWidth > 0]));
+  check('each course is a photograph, its own or one that no other course has, and it loads', walls.length === 2 && walls[0][0] !== walls[1][0] && walls.every((x) => /^\.\.\/assets\/(covers|walls)\/[\w-]+\.webp\?v=\w{8}$/.test(x[0]) && x[1]), JSON.stringify(walls));
   await o.done('home, new learner');
   const p = await open('/maslul/#/', { store: record() });
-  check('the card of the new course shows its own progress', /1 מתוך 2 פרקים/.test(await text(p.page, '.courses a[data-course="demo"]')), await text(p.page, '.courses a[data-course="demo"]'));
-  check('the Apollo card stays at its own start', /עוד לא התחלת/.test(await text(p.page, '.courses a[data-course="apollo"]')));
-  check('the course the learner is in is under "הקורסים שלי", the other under "עוד קורסים בקמפוס"', await p.page.locator('#myCourses a[data-course="demo"]').count() === 1 && await p.page.locator('#moreCourses a[data-course="apollo"]').count() === 1 && await p.page.locator('#moreCourses .cc.ghost').count() === 1);
+  const n1 = D.chapters[0].lessons.length, of = n1 + D.chapters[1].lessons.length;
+  const rows = await p.page.$$eval('.home .crs[data-course]', (a) => a.map((x) => [x.getAttribute('data-course'), x.getAttribute('aria-pressed')].join()));
+  check('after it: a round window for each course, and the one the learner is in is chosen', rows.join(' ') === 'apollo,false demo,true', rows.join(' '));
+  check('the window of the new course shows its own progress', new RegExp('(^|\\D)' + n1 + ' מתוך ' + of).test(await text(p.page, '.crs[data-course="demo"] small')), await text(p.page, '.crs[data-course="demo"]'));
+  check('the window of Apollo stays at its own start', /עוד לא התחלת/.test(await text(p.page, '.crs[data-course="apollo"]')));
+  const pics = await p.page.$$eval('.crs[data-course] .pw img', (a) => a.map((x) => [x.getAttribute('src'), x.complete && x.naturalWidth > 0]));
+  check('and each is a window to a photograph of its own', pics.length === 2 && pics[0][0] !== pics[1][0] && pics.every((x) => /\.webp/.test(x[0]) && x[1]), JSON.stringify(pics));
+  const nav = await p.page.$$eval('#bar .nav-i', (a) => a.map((x) => x.getAttribute('href'))), more = await p.page.$$eval('#whoMenu a.menu-i', (a) => a.map((x) => x.getAttribute('href')));
+  /* a course is opened from its window, so the navigation stays the same with any number of courses */
+  check('the navigation stays short with many courses: three places, no row per course', nav.join(',') === '#/,#/practice,#/me', nav.join(','));
+  check('a course that is missing is asked for from the menu under the letter of the user', more.includes('#/request-course') && !more.some((x) => /course\//.test(x)), more.join(','));
   await p.done('home, learner in demo');
 }
 
@@ -165,17 +171,23 @@ console.log('2. the campus home');
 console.log('3. a course of its own');
 {
   const o = await open('/maslul/#/course/demo');
-  const st = await o.page.$$eval('.wh-list .wh-i', (a) => a.map((x) => x.getAttribute('href')));
-  check('its map: its own chapters', st.length === 2 && st.every((h) => /^#\/lesson\/dm0[12]\//.test(h)), st.join(','));
-  check('a course is a part of "my courses": that row stays marked in the side bar', (await o.page.getAttribute('#sideNav .nav-i.on', 'href')) === '#/');
-  await o.page.click('.wh-list .wh-i[data-ch="dm01"]');
-  await o.page.waitForSelector('.stg', { timeout: 15000 }).catch(() => {});
-  check('a station opens its chapter, from the pack of its course', /^#\/lesson\/dm01\//.test(await o.page.evaluate(() => location.hash)) && /מכניקה מסלולית/.test(await text(o.page, '#app')));
-  await o.page.goto(BASE + '/maslul/#/lesson/dm01/L1');
-  await o.page.waitForSelector('.xsim iframe', { timeout: 15000 }).catch(() => {});
-  const fr = await o.page.$$eval('.xsim iframe', (a) => a.map((x) => x.getAttribute('src')));
-  check('its simulations come from its own folder', fr.length > 0 && fr.every((s) => s.startsWith('../hub/demo-sims/')), fr.slice(0, 2).join(','));
-  check('closing goes back to its own map', (await o.page.getAttribute('.ptop .iconbtn', 'href').catch(() => null)) === '#/course/demo');
+  const st = await o.page.$$eval('.chs button[data-ch]', (a) => a.map((x) => x.getAttribute('data-ch')));
+  check('its chapters are its own', st.join(',') === 'dm01,dm02', st.join(','));
+  check('and so are the topics of the chosen chapter', (await o.page.$$eval('.tps a', (a) => a.map((x) => x.getAttribute('href')))).every((h) => /^#\/lesson\/dm01\/(L\d+|sum)$/.test(h)) && await o.page.locator('.tps a').count() === D.chapters[0].lessons.length + 1);
+  check('a course is a part of "the courses": that place stays marked', (await o.page.getAttribute('#bar .nav-i[aria-current="page"]', 'href')) === '#/');
+  await o.page.click('.chs button[data-ch="dm02"]');
+  await o.page.waitForFunction(() => /dm02/.test((document.querySelector('#lead .acts .btn') || { getAttribute: () => '' }).getAttribute('href')), null, { timeout: 5000 }).catch(() => {});
+  check('a press on another chapter brings its topics and its button, on the same screen', await o.page.evaluate(() => location.hash) === '#/course/demo' && /^#\/lesson\/dm02\//.test(await o.page.getAttribute('#lead .acts .btn', 'href')));
+  await o.page.click('.chs button[data-ch="dm01"]');
+  await o.page.waitForFunction(() => /dm01/.test((document.querySelector('#lead .acts .btn') || { getAttribute: () => '' }).getAttribute('href')), null, { timeout: 5000 }).catch(() => {});
+  await o.page.click('#lead .acts .btn');
+  await o.page.waitForSelector('.les-page', { timeout: 15000 }).catch(() => {});
+  check('its button opens the chapter, from the pack of its course', await o.page.evaluate(() => location.hash) === '#/lesson/dm01/open' && /מכניקה מסלולית/.test(await text(o.page, '#app')), await text(o.page, '#app'));
+  await o.page.goto(BASE + '/maslul/#/lesson/dm01/L1/s1');
+  await o.page.waitForSelector('.les-stage', { state: 'attached', timeout: 15000 }).catch(() => {});
+  const fr = await o.page.$$eval('.les-stage', (a) => a.map((x) => x.getAttribute('src')));
+  check('its simulations come from its own folder', fr.length === 1 && fr[0].startsWith('../hub/demo-sims/'), fr.join(','));
+  check('the way back leads to its own page', /^#\/(course\/demo|lesson\/dm01\/L1)$/.test(await o.page.getAttribute('.les-back', 'href').catch(() => '') || ''), await o.page.getAttribute('.les-back', 'href').catch(() => ''));
   await o.done('course demo');
   const x = await open('/maslul/#/course/nosuch');
   check('the address of a course that is not there goes to the campus home', await x.page.evaluate(() => location.hash) === '#/');
@@ -186,14 +198,14 @@ console.log('3. a course of its own');
 console.log('4. continue');
 {
   const o = await open('/maslul/#/', { store: record({ due: false }) });
-  check('"continue" on the home: the new course, at its second chapter', /קורס לדוגמה, פרק 2/.test(await text(o.page, '.hero')), await text(o.page, '.hero small'));
-  const go = await o.page.getAttribute('.hero .btn', 'href');
+  check('"continue" on the home: the topic of the new course that was begun, in its second chapter', (await text(o.page, '#lead h1')) === D.chapters[1].lessons[0].n && /עצרת באמצע הנושא/.test(await text(o.page, '#lead p')), await text(o.page, '#lead'));
+  const go = await o.page.getAttribute('#lead .btn', 'href');
   check('its button opens a chapter of the new course', /^#\/lesson\/dm02\//.test(go || ''), go);
   await o.done('continue desktop');
   const m = await open('/maslul/#/', { store: record({ due: false }), width: 390 });
   const tabs = await m.page.$$eval('.tabbar .tab', (a) => a.map((x) => x.getAttribute('href')));
-  check('the phone tab bar is the same with any number of courses: my courses, the streak, the personal area', tabs.join(',') === '#/,#/practice,#/me', tabs.join(','));
-  check('on a phone the course the learner is in is the first card', (await m.page.getAttribute('#myCourses .cc', 'data-course')) === 'demo');
+  check('the tabs of a phone are the same with any number of courses', tabs.join(',') === '#/,#/practice,#/me', tabs.join(','));
+  check('on a phone the course the learner is in is the chosen window, and it is in view', (await m.page.getAttribute('.crs[aria-pressed="true"]', 'data-course')) === 'demo' && await m.page.locator('.crs[aria-pressed="true"]').evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
   await m.done('continue phone');
 }
 
@@ -201,16 +213,15 @@ console.log('4. continue');
 console.log('5. one daily practice');
 {
   const o = await open('/maslul/#/', { store: record() });
-  check('the home counts the questions of both courses', /7 שאלות/.test(await text(o.page, '.hook')), await text(o.page, '.hook'));
+  check('the home counts the questions of both courses', /7 שאלות/.test(await text(o.page, '.day')), await text(o.page, '.day'));
   await o.page.goto(BASE + '/maslul/#/practice');
-  await o.page.waitForSelector('.stk-now', { timeout: 10000 }).catch(() => {});
-  const per = await o.page.$$eval('a.mini[data-stk]', (a) => a.map((x) => x.getAttribute('data-stk') + ':' + x.innerText.replace(/\s+/g, ' ')));
-  check('the streak screen: what waits in each course', per.length === 2 && per.some((t) => /^demo:.*4 מחכות היום/.test(t)) && per.some((t) => /^apollo:.*3 מחכות היום/.test(t)) && /7 שאלות מחכות/.test(await text(o.page, '.stk-now')), per.join(' | '));
-  await o.page.click('.stk-now .btn');
+  await o.page.waitForSelector('.plc .btn', { timeout: 10000 }).catch(() => {});
+  check('and so does the practice', /7 שאלות מחכות להיום/.test(await text(o.page, '.plc h1')), await text(o.page, '.plc h1'));
+  await o.page.click('.plc .acts .btn');
   const kicks = [];
   for (let i = 0; i < 7; i++) {
-    await o.page.waitForSelector('.quizq .kick', { timeout: 10000 }).catch(() => {});
-    kicks.push(await text(o.page, '.quizq .kick'));
+    await o.page.waitForSelector('#ask .kick', { timeout: 10000 }).catch(() => {});
+    kicks.push(await text(o.page, '#ask .kick'));
     await o.page.click('.opt[data-opt="0"]').catch(() => {});
     await o.page.evaluate(() => document.dispatchEvent(new Event('pointerdown')));
     const nx = o.page.locator('#pfoot [data-act="next"]');
@@ -228,16 +239,16 @@ console.log('6. a draft');
 {
   await setStatus('draft'); build();
   const o = await open('/maslul/#/');
-  check('a learner: no card and no row of a draft course', !(await o.page.locator('.courses a[data-course="demo"], #sideNav a[href="#/course/demo"]').count()));
+  check('a learner: nothing of a draft course', !(await o.page.locator('[data-course="demo"], a[href*="dm0"], a[href="#/course/demo"]').count()) && await o.page.locator('[data-course="apollo"]').count() === 1);
   await o.page.goto(BASE + '/maslul/#/course/demo'); await o.page.waitForTimeout(400);
   check('a learner: the address of a draft goes to the campus home', await o.page.evaluate(() => location.hash) === '#/');
   await o.page.goto(BASE + '/maslul/#/lesson/dm01/open'); await o.page.waitForTimeout(400);
   check('a learner: a chapter of a draft goes to the campus home', await o.page.evaluate(() => location.hash) === '#/');
   await o.done('draft, learner');
   const a = await open('/maslul/#/', { note: ADMIN });
-  check('an admin: the draft, marked "טיוטה"', /טיוטה/.test(await text(a.page, '.courses a[data-course="demo"]')));
+  check('an admin: the draft, marked "טיוטה"', /טיוטה/.test(await text(a.page, '.crs[data-course="demo"]')));
   await a.page.goto(BASE + '/maslul/#/course/demo'); await a.page.waitForTimeout(600);
-  check('an admin: its map opens', await a.page.locator('.wh-list .wh-i[data-ch="dm01"]').count() === 1);
+  check('an admin: its page opens', await a.page.locator('.chs button[data-ch="dm01"]').count() === 1);
   await a.done('draft, admin');
   await setStatus('live'); build();
 }
@@ -248,7 +259,7 @@ console.log('7. the in-person system');
   const o = await open('/maslul/#/sys/lesson/dm01/open', { note: TRAINEE });
   await o.page.waitForTimeout(400);
   check('a chapter of another course is not opened in the in-person system', await o.page.evaluate(() => location.hash) === '#/sys/course');
-  check('its map is Apollo\'s', /^#\/sys\/lesson\/ap01\//.test((await o.page.getAttribute('.wh-list .wh-i', 'href').catch(() => '')) || ''));
+  check('its chapters are Apollo\'s', (await o.page.$$eval('.chs button[data-ch]', (a) => a.map((x) => x.getAttribute('data-ch')))).every((x) => /^ap\d\d$/.test(x)) && await o.page.locator('.chs button[data-ch="ap01"]').count() === 1);
   await o.done('sys');
 }
 

@@ -144,7 +144,3 @@
 /* something finished: the words come in, close behind one another */
 .fx-on:not(.fx-key) .done-s[data-end]>*{animation:fx-up .35s var(--ease-out) .06s backwards}
 .fx-on:not(.fx-key) .done-s[data-end]>h1~*{animation-delay:.14s}
-
-/* the streak in the top bar: the flame breathes once when a day was added, and stays still on every other screen (fx.js) */
-.fx-on .streak.fx-grew .ic{animation:fx-flame 1.2s ease-in-out;transform-origin:50% 90%}
-@keyframes fx-flame{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.06) rotate(3deg)}}

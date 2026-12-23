@@ -153,7 +153,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .tight .opt{min-height:50px;padding-block:8px}
 .tight .ck:is(.ok,.no) .opt:not(.right,.wrong){display:none}
 .ck-f .btn{min-height:52px;padding:0 28px;font-size:18px}
-.ck-f :is(.fb,.gfb){flex:1 1 100%;font-size:.95em}
+.ck-f .fb{flex:1 1 100%;font-size:.95em}
 .les-in-more .ck{margin-top:1.2em}
 
 /* ---- the two panels: the contents over the words, the glossary from the other side ---- */

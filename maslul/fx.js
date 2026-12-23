@@ -19,7 +19,7 @@
                 focused screen (a lesson, an exam, a practice session), where there is no gear.
      motion     follows the system: with "reduce motion" there are no stars, no springs and no moving screens.
    What moves (the curves and the times: the top of fx.css): a screen that opens, the next step or question, a bar or a
-   streak that grew since it was last seen, the mark of a choice (.seg), a photograph that came late, folds and windows.
+   ring that grew since it was last seen, the mark of a choice (.seg), a photograph that came late, folds and windows.
    For other screens: window.CampusFx { play(name), burst(el), celebrate('done'|'big'|'streak'|'again', el),
      sound(), setSound(on), motion(), control(cls) -> html of the switch }. The event campus:fx tells of a change. */
 (function () {
@@ -240,8 +240,8 @@
       a.onfinish = a.oncancel = function () { now.classList.remove('fx-slide'); };
     });
   }
-  /* a bar or a streak that grew since the learner last saw it shows the part that was added. The first time, and a bar
-     that did not change, simply stand there: nothing fills from zero on every visit */
+  /* a bar, or the ring of a round window, that grew since the learner last saw it shows the part that was added. The first
+     time, and one that did not change, simply stand there: nothing fills from zero on every visit */
   var SEEN = {};
   function grew(key, v) { var was = SEEN[key]; SEEN[key] = v; return was != null && v > was ? was : null; }
   function progress(app) {
@@ -252,9 +252,11 @@
       if (was == null || !motion()) return;
       i.animate([{ clipPath: 'inset(0 0 0 ' + (100 - 100 * was / v) + '% round 99px)' }, { clipPath: 'inset(0 0 0 0 round 99px)' }], { duration: 600, delay: 240, easing: OUT_E, fill: 'backwards' });
     });
-    [].forEach.call(app.querySelectorAll('.streak'), function (p) {
-      var n = parseInt(p.textContent, 10);
-      if (!isNaN(n) && grew('streak' + (location.hash.indexOf('#/sys') === 0 ? '|sys' : ''), n) != null) p.classList.add('fx-grew');
+    [].forEach.call(app.querySelectorAll('.pw'), function (w) {
+      var box = w.closest('[data-ch], [data-course]'), p = w.querySelector('.p'), v = p ? parseFloat(p.getAttribute('stroke-dasharray')) : 0, was;
+      if (!box) return;
+      was = grew((location.hash.indexOf('#/sys') === 0 ? 'sys|' : 'ring|') + (box.getAttribute('data-ch') || box.getAttribute('data-course')), v);      /* one course, or one chapter, on every screen that shows it */
+      if (was != null && motion()) p.animate([{ strokeDasharray: was + ' 100' }, { strokeDasharray: v + ' 100' }], { duration: 600, delay: 240, easing: OUT_E, fill: 'backwards' });
     });
   }
   /* the next question (data-bq): which way it went */
@@ -296,7 +298,7 @@
     if (!once(fb) || !fresh(3000)) return;
     answered = Date.now(); open++;
     if (fb.hasAttribute('data-own')) { play('reveal'); return; }      /* an answer to compare with: the learner says how it went */
-    var ok = fb.classList.contains('ok'), shown = lastPress && lastPress.matches && lastPress.matches('[data-act="reveal"], [data-cka="reveal"], [data-rv="idk"]');
+    var ok = fb.classList.contains('ok'), shown = lastPress && lastPress.matches && lastPress.matches('[data-act="reveal"], [data-show], [data-rv="idk"]');
     var scope = fb.closest('.ck, .player, main') || D, at = scope.querySelector('.opt.right, .numin.right') || fb;
     if (ok) { play('right'); buzz(12); burst(at); }
     else if (shown) play('reveal');

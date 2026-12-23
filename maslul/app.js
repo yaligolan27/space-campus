@@ -505,7 +505,6 @@
     var f = lessonF(lessonRec(s, ch.id, L.id));
     return { ch: ch, L: L, f: f, left: Math.max(1, Math.round(L.min * (1 - f))), i: ch.lessons.indexOf(L) + 1, test: false };
   }
-  function partOf(id) { for (var i = 0; i < C.parts.length; i++) if (C.parts[i].ids.indexOf(id) >= 0) return i; return 0; }
   /* the stations of a part: its chapters, and the chapters still in preparation (grey, not a link) in the order of their
      numbers. A chapter in preparation lights up by itself when it is built (tools/build_maslul.py, soon_parts). */
   function stations(P) {
@@ -541,10 +540,6 @@
   function rest(d) { return ((d + 4) % 7 + 7) % 7 >= 5; }
   function sysStreak() { return rvStreak(srs()).n; }
   function daysWord(n) { return n === 1 ? 'יום אחד' : n + ' ימים'; }
-  function streakPill(s, short) {
-    var n = streak(s);
-    return '<span class="streak" title="' + (s.sys ? 'ימים ברצף של תרגול' : 'ימים ברצף של לימוד') + '">' + ic('flame') + n + (short ? '' : '<span class="streak-w">' + (n === 1 ? ' יום ברצף' : ' ימים ברצף') + '</span>') + '</span>';
-  }
   function week(s) {
     var days = s.sys ? null : learnDays(s), sd = s.sys ? (ls(SK + 'srs') || {}).days || {} : null, t = sysDay(), d = new Date(), out = '', said = [];
     var start = new Date(d); start.setDate(d.getDate() - d.getDay());
@@ -721,7 +716,6 @@
      changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
   var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp';
-  function coverImg(src) { return '<img src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
      sides (a course), 'list' a long screen of rows. from: the round window that was pressed: the photograph then opens out of
@@ -812,7 +806,7 @@
     if (!SP.sys && (/^#\/sys(\/|$)/.test(h) || /^#\/courses?(\/|$)/.test(h))) return '#/';
     return h;
   }
-  function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : h === m || h.indexOf(m + '/') === 0 ? m.length : 0; }
+  function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : m !== SP.home && (h === m || h.indexOf(m + '/') === 0) ? m.length : 0; }      /* the home is only itself: every address of the system begins with it */
   function hereIn(list) {
     var h = navHere(), best = -1, top = 0;
     list.forEach(function (r, i) { var k = navScore(h, r.u, r.m); if (k > top) { top = k; best = i; } });
@@ -1086,7 +1080,7 @@
     var s = state(), pr = practice(s), list = shownCourses();
     APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + wallOf(list, function (o, w) {
       var a = courseAt(s, o), in_ = '<img src="' + esc(away(o) ? SYS_WALL : o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || away(o) || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
-      return locked(o) ? '<div class="win lock' + w + '" data-course="' + o.id + '">' + in_ + '</div>' : '<a class="win' + w + '" data-course="' + o.id + '" href="' + (away(o) ? '#/sys' : '#/course/' + o.id) + '">' + in_ + '</a>';
+      return locked(o) ? '<div class="win lock' + w + '" data-course="' + o.id + '">' + in_ + '</div>' : '<a class="win' + w + '" data-course="' + o.id + '" href="' + courseHref(o) + '">' + in_ + '</a>';
     }) + '</main>' + tabbar(pr);
   }
 
@@ -1151,7 +1145,10 @@
       swap(lead, function () { lead.innerHTML = words(rows[at]); });
       clearTimeout(pic); pic = setTimeout(behind, 170);      /* a wheel in a spin does not bring the photograph of every chapter it passes */
     }
-    var wide = matchMedia('(min-width:761px)');
+    var wide = matchMedia('(min-width:761px)'), aim = -1, aimed = 0;
+    /* into a chapter (or the exam of a part): where its button leads, read from its own words, not from what the screen shows
+       while they change */
+    function into(i) { var d = document.createElement('div'), a; d.innerHTML = words(rows[i]); a = d.querySelector('.btn'); if (a) location.hash = a.getAttribute('href'); }
     mark(); behind();
     if (SP.sys) meData().then(function (d) { px = d.parts || []; if (lead.isConnected && rows[at].part != null) lead.innerHTML = words(rows[at]); }, function () {});
     var turn = wheel(box, items, choose, wide);
@@ -1160,8 +1157,9 @@
       var b = e.target.closest && e.target.closest('.chs button,.inf'); if (!b) return;
       if (b.classList.contains('inf')) { VIEW.open = lead.classList.toggle('tpo'); b.setAttribute('aria-expanded', String(VIEW.open)); return; }
       var i = +b.getAttribute('data-i');
-      if (i === at) { var go = lead.querySelector('.btn'); if (go) location.hash = go.getAttribute('href'); return; }      /* the chosen one again: into it, as on the home */
-      turn(i);
+      /* the chosen one again: into it, as on the home. A second press on another one counts too, while the wheel still turns to it */
+      if (i === at || i === aim && Date.now() - aimed < 900) { into(i); return; }
+      aim = i; aimed = Date.now(); turn(i);
     };
   }
 
@@ -1286,7 +1284,7 @@
     LEAVE = function () { document.body.classList.remove('in-player'); };
     if (!P || P.getAttribute('data-f') !== key) {
       APP.innerHTML = '<div class="player' + (o.cls ? ' ' + o.cls : '') + '" data-f="' + esc(key) + '"><header class="ptop"><a class="back" href="' + o.close + '">' + ic('chev', 'flip') + '<span>' + esc(backName(o.close)) + '</span></a>' +
-        '<div class="ptop-m"><b class="ptop-t">' + esc(o.title) + '</b><div class="steps" aria-hidden="true"></div></div><span class="left num"></span></header>' +
+        '<div class="ptop-m"><b class="ptop-t">' + esc(o.title) + '</b><div class="steps" aria-hidden="true"></div></div><div class="ptop-e"><span class="left num"></span>' + (window.CampusFx ? CampusFx.control() : '') + '</div></header>' +
         (o.trip ? tripHtml() : o.film ? '<figure class="reel">' + o.film + '</figure>' : '') + '<main class="stage" id="main"></main></div>';
     }
     photo(o.trip || o.film ? STARS : o.pic || '');
@@ -2814,7 +2812,6 @@
      (data/apollo-review*.json, tools/build_maslul.py), read per chapter, only for the ideas that are open. [Apollo adaptation] */
   var RV = { I: null, idx: null, ch: {}, items: [], BY_ATOM: {}, BY_ID: {} };
   var STATIONS = [3, 7, 14, 30, 90, 180], RV_TARGET = 12, RV_CAP = 20, RV_OPEN = 2;
-  var RKIND = { 1: 'נזכרים ובוחרים', 2: 'יישום', 3: 'הסבר במילים', 4: 'חיבור בין רעיונות' };
   var RDAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
   function getJson(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function rvIndex() {
@@ -2969,10 +2966,6 @@
   function agoDays(n) { return n <= 0 ? 'היום' : n === 1 ? 'אתמול' : n === 2 ? 'שלשום' : 'לפני ' + n + ' ימים'; }
   function nDays(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }
   function rvMin(n) { return Math.max(3, Math.round(n * 0.45)); }
-  function lessonOfTopic(ci, tk) {                 /* the lesson of a topic in the new screens: chapter apollo-NN, topic tK -> apNN/LK */
-    var ch = chapter('ap' + RV.I.chapters[ci].id.slice(-2)), k = +String(tk || '').slice(1);
-    return ch && ch.lessons[k - 1] ? '#/sys/lesson/' + ch.id + '/' + ch.lessons[k - 1].id : '#/sys/course';
-  }
 
   /* ---- the screen: the session of today in a few words, and under it rows that open: the memory of every chapter, the streak
      and its freezes, what waits in the next days, the last sessions, a reminder, and the method ---- */

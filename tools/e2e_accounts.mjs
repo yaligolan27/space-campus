@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const WEB = 'http://127.0.0.1:8787', BE = 'http://127.0.0.1:8788', SB = 'https://nnwacphiiwauzytzhsgw.supabase.co';
+const WEB = process.env.E2E_WEB || 'http://127.0.0.1:8787', BE = process.env.E2E_BE || 'http://127.0.0.1:8788', SB = 'https://nnwacphiiwauzytzhsgw.supabase.co';
 const TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
 const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1] : '/tmp/e2e-shots';
 mkdirSync(SHOTS, { recursive: true });
@@ -33,7 +33,7 @@ const getState = (s, key) => fetch(BE + '/rest/v1/user_state?select=key,value&us
   .then((r) => r.json()).then((rows) => ((Array.isArray(rows) ? rows : []).find((r) => r.key === key) || {}).value || null);
 const putState = (s, rows) => post('/rest/v1/user_state', rows.map((r) => ({ user_id: s.user.id, key: r[0], value: r[1] })), { authorization: 'Bearer ' + s.access_token });
 
-/* the first row of "הקורסים שלי" on the account page: the digital course, or, for a trainee of the in-person course, its system */
+/* the first row of "הקורסים שלי" on the account page: the digital courses of the campus, or, for a trainee of the in-person course, its system */
 const myRow = async (p) => { const a = p.locator('section.pnl', { has: p.getByRole('heading', { name: 'הקורסים שלי' }) }).locator('a.row').first(); return { href: await a.getAttribute('href'), text: await a.innerText() }; };
 
 async function forward(route) {
@@ -97,7 +97,7 @@ try {
       'account page: the line on a course in a classroom says that the staff see all results and use them, word for word as in the settings');
   }
   ok(/סגל וניהול/.test(await txt(pa)), 'account: an admin sees the way to the commanders\' system');
-  { const r = await myRow(pa); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: an admin keeps the row of the digital course'); }
+  { const r = await myRow(pa); ok(/maslul\/#\/$/.test(r.href) && /הקורסים הדיגיטליים/.test(r.text), 'account: an admin keeps the row of the digital courses'); }
 
   await pa.goto(WEB + '/apollo-system/staff/#settings');
   await pa.getByRole('heading', { name: 'אזור הבסיס' }).waitFor();
@@ -157,7 +157,7 @@ try {
   await mine.getByText('0500000002').waitFor();
   ok(true, 'my details: a wrong phone is marked, a right one is kept');
   ok(!/סגל וניהול/.test(await txt(pt)), 'account: a trainee sees no staff area');
-  { const r = await myRow(pt); ok(/maslul\/#\/course\/apollo$/.test(r.href) && /הקורס הדיגיטלי/.test(r.text), 'account: before a request is approved, "הקורסים שלי" opens the digital course'); }
+  { const r = await myRow(pt); ok(/maslul\/#\/$/.test(r.href) && /הקורסים הדיגיטליים/.test(r.text), 'account: before a request is approved, "הקורסים שלי" opens the digital courses'); }
   await pt.getByRole('button', { name: 'בקשת הצטרפות לקורס אפולו הפרונטלי' }).click();
   /* the join request asks for the role in the course and nothing else: no team, rank, age or note (the user, 2026-12-21) */
   ok((await pt.locator('#join input:not([type=radio]):not([type=checkbox]), #join select, #join textarea').count()) === 0
@@ -438,7 +438,7 @@ try {
   /* an approved trainee learns Apollo in the course system only (the user, 2026-12-20) */
   { const r = await myRow(ph);
     ok(/maslul\/#\/sys$/.test(r.href) && /מערכת אפולו/.test(r.text) && /המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס/.test(r.text), 'account: for an approved trainee the first row of "הקורסים שלי" is the course system');
-    ok((await ph.locator('a[href*="#/course/"]').count()) === 0 && !/הקורס הדיגיטלי/.test(r.text), 'account: an approved trainee has no link to the digital copy of the course'); }
+    ok((await ph.locator('a[href*="#/course/"]').count()) === 0 && !/הקורסים הדיגיטליים/.test(r.text), 'account: an approved trainee has no link to the digital copy of the course'); }
   await shot(ph, 'phone-12-account-approved', true);
   await ph.goto(WEB + '/apollo-system/');
   await ph.waitForTimeout(3000);            // the first visit on a new device reloads once, after progress arrives from the account
@@ -448,16 +448,17 @@ try {
   await fits(ph, 'course home, 390');
   await shot(ph, 'phone-13-course-home');
   await ph.goto(WEB + '/');                 // the main address: the new campus, with the account of the person who signed in
-  await ph.waitForFunction(() => { const e = document.querySelector('.cbar .av'); return location.pathname === '/maslul/' && e && /האזור האישי של נועה/.test(e.getAttribute('aria-label') || ''); });
+  await ph.waitForFunction(() => { const e = document.querySelector('#bar [data-who]'); return location.pathname === '/maslul/' && e && /החשבון של נועה/.test(e.getAttribute('aria-label') || ''); });
   ok(true, 'the main address opens the new campus, signed in');
-  await ph.locator('.courses .cc[data-away]').waitFor();
-  ok((await ph.locator('.courses .cc[data-away]').getAttribute('href')) === '#/sys' && (await ph.locator('.hero .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/"]').count()) === 0,
-    'campus home, an approved trainee: the card of Apollo and "continue" lead to the course system');
+  await ph.locator('.crs[data-course="apollo"]').waitFor();
+  if ((await ph.locator('.crs[data-course="apollo"]').getAttribute('aria-pressed')) !== 'true') await ph.locator('.crs[data-course="apollo"]').click();     // the window of the course, unless it is the chosen one already
+  ok(/במערכת הקורס/.test(await ph.locator('.crs[data-course="apollo"]').innerText()) && (await ph.locator('#lead .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/ap"]').count()) === 0,
+    'campus home, an approved trainee: the window of Apollo and its button lead to the course system');
   await ph.evaluate(() => { location.hash = '#/course/apollo'; });
   await ph.waitForFunction(() => location.hash === '#/sys/course');
   ok(true, 'campus, an approved trainee: the address of the digital course opens the map of the course in its system');
   await ph.evaluate(() => { location.hash = '#/'; });
-  await ph.locator('.courses .cc[data-away]').waitFor();
+  await ph.locator('.crs[data-course="apollo"]').waitFor();
   await fits(ph, 'campus home, 390');
   await shot(ph, 'phone-14-campus-home');
   await ph.goto(WEB + '/account/');
@@ -636,7 +637,7 @@ try {
   await pw.goto(WEB + '/maslul/' + B12 + 'trainees');
   await pw.locator('.stf .t-row').first().waitFor();
   ok(true, 'new: a screen of the commanders\' system opens at its address in the new screens');
-  ok((await pw.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: the side bar of the system, with the commanders\' system marked');
+  ok((await pw.locator('#bar .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: the places of the system, with the commanders\' system marked');
   const nT = (await rpc(S.admin, 'staff_roster', { p_cohort: cohort })).trainees.length;
   ok(nT >= 6 && (await pw.locator('.stf .t-row').count()) === nT, 'new: every approved trainee of the cohort, as the database lists them');
   const hrefs = await pw.locator('.stf .tabs .tab').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
@@ -654,7 +655,7 @@ try {
   await pw.locator('.me-hero').waitFor();
   ok(/ההתקדמות של נועה מזרחי/.test(await pw.locator('.hello h1').innerText()) && (await pw.locator('.peek').count()) === 1 && (await pw.locator('#meAcct').count()) === 0, 'new: the full progress of a trainee opens in the new screens, read only');
   ok(/\/maslul\/#\/sys\/staff\/t\/[0-9a-f-]{36}$/.test(await pw.locator('.peek .btn').getAttribute('href')), 'new: its way back leads to the trainee\'s card');
-  ok((await pw.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: there, the side bar still marks the commanders\' system');
+  ok((await pw.locator('#bar .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: there, the navigation still marks the commanders\' system');
   await pw.goBack();
   await pw.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();
   const noaE = await rpc(S.admin, 'staff_roster', { p_cohort: cohort }).then((r) => r.trainees.find((t) => t.name === 'נועה מזרחי'));
@@ -690,8 +691,9 @@ try {
     await fits(pw, 'new ' + (hsh || 'today') + ', 1280');
   }
   await shot(pw, 'new-01-admin-users');   // the view only: a whole long page of the new screens takes too long to draw at twice the pixels
-  await pw.locator('#sideNav .brand').click();
-  await pw.locator('a.tile[href="#/sys/staff"]').click();
+  await pw.locator('#bar .brand').click();
+  await pw.locator('main.home').waitFor();
+  await pw.locator('#bar a.nav-i[href="#/sys/staff/today"]').click();
   await pw.locator('.stf .tiles').waitFor();
   ok(true, 'new: from the home of the system to the commanders\' system and back in again');
   await pw.setViewportSize({ width: 390, height: 844 });
