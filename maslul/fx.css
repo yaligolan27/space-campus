@@ -13,6 +13,7 @@
   --t-pop:.16s;                                  /* a small window; it leaves faster than it came */
   --t-move:.24s;                                 /* a screen, a fold, a question */
   --t-panel:.32s;                                /* a panel */
+  --t-scene:.5s;                                 /* the picture that fills a lesson changes behind the words */
 }
 
 /* the layer the stars fly in: above the screens, never in the way of a press */
@@ -21,21 +22,11 @@
 .fx-rain{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* the sound switch */
-.fx-btn{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:var(--ink2)}
-.fx-btn:hover{background:var(--sf2)}
+.fx-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--mut)}
+@media (hover:hover){.fx-btn:hover{color:var(--ink);background:var(--touch)}}
 .fx-snd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.fx-nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15.5px;color:var(--ink2);background:none;border:0;width:100%;text-align:start;flex:none}
-.fx-nav:hover{background:var(--sf2)}
-.fx-nav:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
-.fx-nav.fx-snd>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
-@media (min-width:761px) and (max-width:1100px){.fx-nav{justify-content:center;padding:0}.fx-nav.fx-snd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
-.fx-snd[aria-pressed="false"]{color:var(--mut)}
+.lnk.fx-snd>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 .fx-btn.fx-end{margin-inline-start:auto}
-.fx-btn.only-m{display:none}
-@media (max-width:760px){
-  .fx-btn.only-m{display:grid}
-  .ptop .fx-btn{width:36px;margin-inline-start:-6px}
-}
 
 /* a screen the learner moved to: its blocks rise into place, close behind one another. fx.js puts the class on for the
    moment of the entrance only, and never for a move made on the keyboard or for a screen drawn again by itself */
@@ -52,18 +43,29 @@
 @keyframes fx-side{from{opacity:0;transform:translateX(var(--fx-x))}}
 
 /* a press: the surface answers the finger */
-.fx-on .btn{transition:transform var(--t-press) var(--ease-out),box-shadow var(--t-press) var(--ease-out)}
-.fx-on .opt,.fx-on .tile,.fx-on .cc,.fx-on .tp,.fx-on .nav-i,.fx-on .fx-nav,.fx-on .tab{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),background-color var(--t-press)}
-.fx-on .iconbtn,.fx-on .fx-btn,.fx-on .glbtn,.fx-on .uset,.fx-on .rk-fab-b{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),color var(--t-press)}
-.fx-on .opt:active:not([disabled]),.fx-on .tile:active,.fx-on .cc:active,.fx-on .tp:active{transform:scale(.985)}
-.fx-on .nav-i:active,html:not(.iphone).fx-on .tab:active,.fx-on .fx-btn:active,.fx-on .glbtn:active,.fx-on .uset:active,.fx-on .rk-fab-b:active{transform:scale(.96)}
+.fx-on :is(.btn,.opt,.nav-i,.tab,.iconbtn,.fx-btn,.av,.tile,.crs,.day){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
+.fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
+.fx-on :is(.opt,.tile,.crs,.day):active:not([disabled]){transform:scale(.985)}
+.fx-on .mc-l .pw{transition:transform var(--t-press) var(--ease-out)}
+.fx-on .mc-l>li>:is(a,button):active .pw{transform:scale(.97)}
 
-/* under a mouse: a course card lifts a little and its photograph comes closer */
+/* the photograph behind the screen turns into the next one. When a round window was pressed, its photograph opens out of it: the
+   same picture grows from the place and the size of the window until it fills the screen (photo() in app.js measures them) */
+.fx-on #bg img{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg img.open{transition:none;animation:fx-open var(--t-scene) var(--ease-in-out)}
+@keyframes fx-open{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:circle(var(--r))}to{transform:none;clip-path:circle(var(--e))}}
+/* the words of a course or a chapter that was picked take the place of the ones before (swap() in app.js) */
+.fx-on .lead{transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
+.fx-on .lead.swap{opacity:0;transform:translateY(8px)}
+.fx-on .inf .ic{transition:transform var(--t-pop) var(--ease-out)}
+/* the progress in the in-person course: a chapter that was pressed opens its topics under its row (mePanel() in app.js) */
+.fx-on:not(.fx-key) .me-p.on>*{animation:fx-rise var(--t-move) var(--ease-out)}
+/* the first visit and the wall of courses: the window under the pointer comes closer, and on the first visit the others step back */
 @media (hover:hover) and (pointer:fine){
-  .fx-on .cc{transition:transform .2s var(--ease-out),border-color var(--t-press)}
-  .fx-on .cc .cc-art{transition:transform .5s var(--ease-out)}
-  .fx-on .cc:hover:not(:active){transform:translateY(-2px)}
-  .fx-on .cc:hover .cc-art{transform:scale(1.03)}
+  .fx-on .win{transition:opacity var(--t-panel) var(--ease-out)}
+  .fx-on .win>img{transition:transform var(--t-scene) var(--ease-out)}
+  .pick:has(.win:hover) .win:not(:hover){opacity:.62}
+  .fx-on .win:hover>img{transform:scale(1.03)}
 }
 
 /* a fold opens and closes at its own height (a browser that cannot measure it opens at once, as before) */
@@ -74,68 +76,85 @@
   .fx-on details[open]::details-content{block-size:auto;opacity:1;overflow-y:visible;
     transition:block-size var(--t-move) var(--ease-out),opacity var(--t-move),content-visibility var(--t-move) allow-discrete,overflow-y 0s var(--t-move) allow-discrete}
 }
-.fx-on .toc-all summary i,.fx-on .xans>summary::after{transition:transform var(--t-move) var(--ease-out)}
+.fx-on .les-more>summary .ic{transition:transform var(--t-move) var(--ease-out)}
 
-/* a small window grows out of what opened it: a marked word (its origin is set in tipShow, app.js), Riki, a session of the schedule */
-.fx-on .xt-tip,.fx-on .rk-fab-n,.fx-on .sc-pop{transition:opacity var(--t-pop) var(--ease-out),transform var(--t-pop) var(--ease-out),display var(--t-pop) allow-discrete}
-.fx-on .xt-tip[hidden],.fx-on .rk-fab-n[hidden]{opacity:0;transform:scale(.97);transition-duration:.1s;pointer-events:none}
-.fx-on .rk-fab-n{transform-origin:left bottom}
+/* a small window grows out of what opened it: the menu under the letter of the learner, a session of the schedule. From the
+   keyboard it is simply there (html.fx-key) */
+.fx-on:not(.fx-key) :is(.menu,.sc-pop){transition:opacity var(--t-pop) var(--ease-out),transform var(--t-pop) var(--ease-out),display var(--t-pop) allow-discrete}
+.fx-on:not(.fx-key) .menu[hidden]{opacity:0;transform:scale(.97);transition-duration:.1s;pointer-events:none}
+.menu{transform-origin:left top}
 .fx-on .sc-pop.after{transform-origin:right top}
 .fx-on .sc-pop.before{transform-origin:left top}
 @starting-style{
-  .fx-on .xt-tip,.fx-on .rk-fab-n,.fx-on .sc-pop{opacity:0;transform:scale(.96)}
+  .fx-on:not(.fx-key) :is(.menu,.sc-pop){opacity:0;transform:scale(.96)}
 }
 
-/* the panels of a chapter, where they cover the text (on a wide screen they stand beside it, and simply appear) */
-@media (max-width:1199px){
-  .fx-on .gl,.fx-on .toc{transition:transform var(--t-panel) var(--ease-drawer),display var(--t-panel) allow-discrete}
-  .fx-on .gl-scrim,.fx-on .toc-scrim{transition:opacity var(--t-panel) var(--ease-out),display var(--t-panel) allow-discrete}
-  .fx-on .gl[hidden],.fx-on .toc[hidden],.fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{transition-duration:.2s;pointer-events:none}
-  .fx-on .gl[hidden]{transform:translateX(-100%)}
-  .fx-on .toc[hidden]{transform:translateX(100%)}
-  .fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{opacity:0}
-  @starting-style{
-    .fx-on .gl{transform:translateX(-100%)}
-    .fx-on .toc{transform:translateX(100%)}
-    .fx-on .gl-scrim,.fx-on .toc-scrim{opacity:0}
-  }
+/* the panels of a lesson: the contents come from the side of the words, the glossary from the side of the picture */
+.fx-on .gl,.fx-on .toc{transition:transform var(--t-panel) var(--ease-drawer),display var(--t-panel) allow-discrete}
+.fx-on .gl-scrim,.fx-on .toc-scrim{transition:opacity var(--t-panel) var(--ease-out),display var(--t-panel) allow-discrete}
+.fx-on :is(.gl,.toc,.gl-scrim,.toc-scrim)[hidden]{transition-duration:.2s;pointer-events:none}
+.fx-on .gl[hidden]{transform:translateX(-100%)}
+.fx-on .toc[hidden]{transform:translateX(100%)}
+.fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{opacity:0}
+@starting-style{
+  .fx-on .gl{transform:translateX(-100%)}
+  .fx-on .toc{transform:translateX(100%)}
+  .fx-on .gl-scrim,.fx-on .toc-scrim{opacity:0}
 }
-@media (max-width:760px){
-  .fx-on .gl[hidden]{transform:translateY(100%)}
-  @starting-style{.fx-on .gl{transform:translateY(100%)}}
-}
+
+/* a lesson (lesson.js): the words come in and go out with the scroll itself (paint() there), so nothing here moves them. The
+   picture behind them turns slowly into the next one, with light only, and the segment of the bar fills */
+.fx-on :is(.les-bg,.les-bg img){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-bg::before{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on :is(.les-stage,.les-front){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-col{transition:opacity var(--t-pop) var(--ease-out)}
+.fx-on .les-top::before{transition:opacity var(--t-move) var(--ease-out)}
+.fx-on .les-prog i::after{transition:transform var(--t-panel) var(--ease-out),background-color var(--t-panel)}
+.fx-on .les-down{transition:opacity var(--t-panel) var(--ease-out),visibility var(--t-panel)}
+.fx-on:not(.fx-key) .les-down .ic{animation:fx-dip .9s var(--ease-in-out) 1.4s 2}      /* twice, and then it is quiet */
+@keyframes fx-dip{50%{transform:rotate(-90deg) translateX(-6px)}}
+.fx-on .les-def{animation:fx-pop var(--t-move) var(--ease-out);transform-origin:var(--ox,50%) 0}
+@keyframes fx-pop{from{opacity:0;transform:scale(.96)}}
+.fx-on .les-say{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
+.fx-on :is(.les-goals,.les-mini) i{transition:background-color var(--t-move) var(--ease-out)}
+.fx-on :is(.les-goals,.les-mini) .ok .ic{animation:fx-mark var(--t-panel) var(--ease-out)}
+.fx-on :is(.les-won>p,.les-tips>p){animation:fx-up var(--t-move) var(--ease-out)}
+/* the concept map: the word that was found takes its place in the circle, and a wrong one shakes its head */
+.fx-on .map path{transition:stroke var(--t-panel) var(--ease-out)}
+.fx-on .map-n.new .pw{animation:fx-right .42s cubic-bezier(.3,1.4,.5,1)}
+.fx-on .map-w.no{animation:fx-no .36s ease-in-out}
+.fx-on .map-w,.fx-on .les-top :is(a,button){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
+.fx-on .map-w:active,.fx-on .les-top :is(a,.les-tools button):active{transform:scale(.97)}
 
 /* a choice between two or three: the mark slides to the one that was picked (fx.js moves it) */
 .fx-on .seg button.fx-slide{position:relative;isolation:isolate;background:none!important;box-shadow:none!important}
-.fx-on .seg button.fx-slide::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sf);box-shadow:0 1px 0 var(--line2)}
+.fx-on .seg button.fx-slide::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--ink) 20%,transparent)}
 
 /* a wait shorter than a blink says nothing: the line of the loading comes only when there is something to wait for */
 .app-load{animation:fx-in .2s .25s backwards}
 @keyframes fx-in{from{opacity:0}}
 
-/* an answer: the right one lifts, a wrong one shakes its head, the feedback rises into place */
+/* an answer: the circle fills, the right one lifts, a wrong one shakes its head, and what was right rises into place */
+.fx-on .opt i{transition:background-color var(--t-press),border-color var(--t-press)}
 .fx-on .opt.right,.fx-on .numin.right{animation:fx-right .42s cubic-bezier(.3,1.4,.5,1)}
 .fx-on .opt.wrong,.fx-on .numin.wrong{animation:fx-no .36s ease-in-out}
 .fx-on .fb{animation:fx-up var(--t-move) var(--ease-out)}
-.fx-on .fb-i{animation:fx-pop .4s cubic-bezier(.3,1.6,.5,1) .05s backwards}
 @keyframes fx-right{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
 @keyframes fx-no{0%,100%{transform:translateX(0)}20%{transform:translateX(5px)}45%{transform:translateX(-5px)}70%{transform:translateX(3px)}88%{transform:translateX(-2px)}}
 @keyframes fx-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes fx-pop{from{transform:scale(.8);opacity:0}}
+/* attendance: the day that was marked just now grows into its place */
+.fx-on:not(.fx-key) .wa i.new::before{animation:fx-mark var(--t-move) var(--ease-out)}
+@keyframes fx-mark{from{opacity:.4;transform:scale(.6)}}
+/* the next question of the practice comes by itself: the line under the button says when (player() in app.js) */
+.btn.auto{position:relative;overflow:hidden}
+.fx-on .btn.auto::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:color-mix(in srgb,currentColor 55%,transparent);transform-origin:right;animation:fx-auto 1.6s linear forwards}
+@keyframes fx-auto{from{transform:scaleX(0)}}
 
-/* the steps of a lesson: the step that opened fills in */
-.fx-on .steps i.c{animation:fx-step .35s var(--ease-out);transform-origin:right center}
-[dir="ltr"] .fx-on .steps i.c{transform-origin:left center}
-@keyframes fx-step{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
+.fx-on .fold>summary .ic{transition:transform var(--t-move) var(--ease-out)}
 
-/* something finished: the mark springs in, and the words follow it */
-.fx-on .done-s .done-ic,.fx-on .bq-r .done-ic{animation:fx-spring .6s cubic-bezier(.25,1.7,.45,1) backwards}
-.fx-on .done-s .done-ic.big-flame .ic{animation:fx-flame 1.6s ease-in-out .5s 2;transform-origin:50% 90%}
-.fx-on .done-s h1{animation:fx-up .35s var(--ease-out) .12s backwards}
-.fx-on .done-s p,.fx-on .done-s .week,.fx-on .done-s .done-a{animation:fx-up .35s var(--ease-out) .2s backwards}
-.fx-on .bq-r{animation:fx-up .3s var(--ease-out)}
-@keyframes fx-spring{from{transform:scale(.8) rotate(-12deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
-@keyframes fx-flame{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.06) rotate(3deg)}}
+/* the photograph behind a question steps back, and clears when the last one is answered */
+.fx-on #bg::before{transition:opacity var(--t-scene) var(--ease-in-out)}
 
-/* the streak in the top bar: the flame breathes once when a day was added, and stays still on every other screen (fx.js) */
-.fx-on .streak.fx-grew .ic{animation:fx-flame 1.2s ease-in-out;transform-origin:50% 90%}
+/* something finished: the words come in, close behind one another */
+.fx-on:not(.fx-key) .done-s[data-end]>*{animation:fx-up .35s var(--ease-out) .06s backwards}
+.fx-on:not(.fx-key) .done-s[data-end]>h1~*{animation-delay:.14s}

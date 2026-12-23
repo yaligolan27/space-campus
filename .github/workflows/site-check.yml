@@ -28,8 +28,8 @@ jobs:
     strategy:
       fail-fast: false      # כשחלק אחד נכשל האחרים ממשיכים, כדי לראות את כל מה שצריך לתקן בבת אחת
       matrix:
-        part: [chapters, pages, maslul, crawl-learners, crawl-course, crawl-staff, db]
-    # תקרת זמן נגד ריצה שנתקעה, לא חלק מהבדיקה. החלק הארוך (maslul) לוקח בערך 8 דקות.
+        part: [chapters, pages, maslul-learn, maslul-campus, maslul-system, crawl-learners, crawl-course, crawl-staff, db]
+    # תקרת זמן נגד ריצה שנתקעה, לא חלק מהבדיקה. החלק הארוך (chapters) לוקח בערך 7 דקות.
     timeout-minutes: 25
     services:
       postgres:

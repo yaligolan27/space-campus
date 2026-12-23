@@ -1,0 +1,42 @@
+{
+ "drift": {
+  "source": "https://images.nasa.gov/details/as08-16-2583",
+  "id": "as08-16-2583",
+  "by": "NASA"
+ },
+ "iss-fall": {
+  "source": "https://images.nasa.gov/details/s134e010658",
+  "id": "s134e010658",
+  "by": "NASA"
+ },
+ "stars": {
+  "source": "https://images.nasa.gov/details/iss073e0427643",
+  "id": "iss073e0427643",
+  "by": "NASA"
+ },
+ "orbit-plane": {
+  "source": "https://images.nasa.gov/details/iss074e0319988",
+  "id": "iss074e0319988",
+  "by": "NASA / Chris Williams"
+ },
+ "ground-below": {
+  "source": "https://images.nasa.gov/details/iss064e052447",
+  "id": "iss064e052447",
+  "by": "NASA"
+ },
+ "dish": {
+  "source": "https://images.nasa.gov/details/PIA26150",
+  "id": "PIA26150",
+  "by": "NASA / JPL-Caltech"
+ },
+ "earth-far": {
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000676",
+  "id": "GSFC_20171208_Archive_e000676",
+  "by": "NASA"
+ },
+ "earth-air": {
+  "source": "https://images.nasa.gov/details/iss028e007274",
+  "id": "iss028e007274",
+  "by": "NASA"
+ }
+}

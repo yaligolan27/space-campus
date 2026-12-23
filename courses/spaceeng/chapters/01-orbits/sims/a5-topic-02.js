@@ -77,7 +77,7 @@
         else if (!nar || q === 200 || q === 1000 || q === 10000) K.text(ctx, fmt(q), P.X(q), o.y1 + 14, C.muted, K.NUMS);
       });
       K.text(ctx, 'גובה המסלול, ק"מ', (o.x0 + o.x1) / 2, o.y1 + 31, C.muted, K.SMALL, 'center', true);
-      K.tag(ctx, 'תאוצה, מ/ש²', o.x0 + 8, o.y1 - 12, C.muted, K.SMALL, 'left', true);
+      K.tag(ctx, 'תאוצה, מ/ש²', nar ? 14 : o.x0 + 8, nar ? o.y0 - 16 : o.y1 - 12, C.muted, K.SMALL, 'left', true);   // phone: above the axis, clear of the drag curve
       ROWS.forEach(function (row) {
         pts = [];
         for (k = 0; k <= 100; k++) { x = 200 * Math.pow(200, k / 100); e = accels(x, f)[row[0]]; if (e >= o.ymin) pts.push([P.X(x), P.Y(e)]); }

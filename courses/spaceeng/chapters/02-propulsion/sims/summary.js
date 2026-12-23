@@ -14,7 +14,7 @@
     ['חשמלי, הול', 1800, null, 1.5, POWER + ' ואט מלוחות השמש, יחידת חשמל, ומכל קסנון בלחץ גבוה. תמרונים לוקחים שעות וימים.']
   ];
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.3 : 0.56), ei = 1;
+    var C = api.colors, cv = api.canvas(K.narrow() ? 0.86 : 0.56), ei = 1;
     var ec = api.choice({ label: 'ההנעה', options: SAT.map(function (s, k) { return { value: k, label: s[0].split(' (')[0] }; }), value: 1, onChange: function (v) { ei = +v; } });
     var sm = api.slider({ label: 'מרווח ביטחון בתקציב', min: 0, max: 50, step: 5, value: 20, unit: '%', digits: 0 });
     var sd = api.slider({ label: 'מסה יבשה של הלוויין', min: 300, max: 600, step: 10, value: 400, unit: 'ק"ג', digits: 0 });
@@ -30,10 +30,11 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, r = card(ei), k;
       ctx.clearRect(0, 0, w, h);
       /* the card */
-      var cx0 = nar ? 10 : w * 0.42, cw = nar ? w - 20 : w * 0.58 - 12, cy0 = 8, ch = nar ? h * 0.56 : h - 16;
+      /* phone: the card on top, and the four choices under it with the name and the bar on one line */
+      var row = nar ? Math.min(20, h * 0.066) : 0, cx0 = nar ? 6 : w * 0.36, cw = nar ? w - 12 : w * 0.64 - 12, cy0 = nar ? 4 : 8, ch = nar ? h - 4 * row - 32 : h - 16;
       H.round(ctx, cx0, cy0, cw, ch, 12, C.panel || C.bg2, C.line, 1.5);
-      var x = cx0 + cw - 14, y = cy0 + 24, lh = nar ? 21 : 25;
-      K.text(ctx, 'כרטיס הנעה: לוויין צילום, 700 ק"מ, 7 שנים', x, y, C.you, K.LABEL, 'right', true); y += lh + 4;
+      var lh = nar ? Math.min(25, (ch - 24) / 7.4) : 25, x = cx0 + cw - 14, y = cy0 + (nar ? 16 : 24);
+      K.text(ctx, 'כרטיס הנעה: לוויין צילום, 700 ק"מ, 7 שנים', x, y, C.you, K.LABEL, 'right', true); y += lh + (nar ? 0 : 4);
       var rows = [
         ['תקציב Δv עם מרווח', K.fmt(r.dv, 0) + ' מ/ש'],
         ['הנעה', r.s[0] + ', ' + K.fmt(r.s[1]) + ' שניות'],
@@ -45,17 +46,17 @@
       ];
       rows.forEach(function (q) {
         K.text(ctx, q[0], x, y, C.muted, K.SMALL, 'right', true);
-        K.text(ctx, q[1], x - (nar ? 130 : 150), y, C.text, K.SMALL, 'right', true);
+        K.text(ctx, q[1], x - 122, y, C.text, K.SMALL, 'right', true);
         y += lh;
       });
       /* the four choices side by side: propellant mass */
-      var bx = nar ? 14 : 14, bw = nar ? w - 28 : w * 0.42 - 34, by = nar ? cy0 + ch + 30 : 30, rh = nar ? 30 : (h - 70) / SAT.length, max = 0;
+      var bx = nar ? 14 : 14, bw = nar ? w - 28 : w * 0.36 - 28, by = nar ? cy0 + ch + 28 : 30, rh = nar ? row : (h - 70) / SAT.length, max = 0;
       K.text(ctx, 'דלק לאותו תקציב', bx + bw, by - 14, C.muted, K.SMALL, 'right', true);
       var all = SAT.map(function (s, k2) { var q = card(k2); max = Math.max(max, q.prop); return q; });
       all.forEach(function (q, k2) {
-        var yy = by + k2 * rh, on = k2 === ei, bwid = bw * q.prop / max;
+        var yy = by + k2 * rh, on = k2 === ei, off = nar ? 130 : 0, bwid = (bw - off) * q.prop / max;
         K.text(ctx, q.s[0].split(' (')[0] + ': ' + K.fmt(q.prop, 0) + ' ק"ג', bx + bw, yy + 4, on ? C.text : C.muted, K.SMALL, 'right', true);
-        H.rect(ctx, bx + bw - bwid, yy + 12, Math.max(2, bwid), nar ? 8 : 10, on ? C.you : C.line);
+        H.rect(ctx, bx + bw - off - bwid, nar ? yy - 1 : yy + 12, Math.max(2, bwid), nar ? 8 : 10, on ? C.you : C.line);
       });
       out.set('<b>מה זה דורש מהלוויין:</b> ' + r.s[4]);
     });

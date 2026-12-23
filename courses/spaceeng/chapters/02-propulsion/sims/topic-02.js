@@ -12,10 +12,11 @@
     var F = api.slider({ label: 'דחף (לשניהם)', min: 1, max: 1000, step: 1, value: 400, unit: 'ניוטון', digits: 0, onInput: reset });
     var ia = api.slider({ label: 'דחף סגולי, מנוע כתום', min: 60, max: 3000, step: 10, value: 220, unit: 'שניות', digits: 0, onInput: reset });
     var ib = api.slider({ label: 'דחף סגולי, מנוע ירוק', min: 60, max: 3000, step: 10, value: 320, unit: 'שניות', digits: 0, onInput: reset });
-    api.button('הדלקה', function () { reset(); run = true; });
+    api.button('הדלקה', function () { reset(); light(); });
     var out = api.readout();
     api.note('לכל מנוע מכל של 100 ק"ג. שני המנועים דוחפים באותו כוח, ולכן החללית מקבלת מכל אחד מהם אותו מתקף בכל שנייה. ההבדל הוא כמה מהר המכל מתרוקן.');
-    api.onState(function (s) { if (s.f) F.set(s.f); if (s.a) ia.set(s.a); if (s.b) ib.set(s.b); reset(); if (s.run) run = true; });
+    api.onState(function (s) { if (s.f) F.set(s.f); if (s.a) ia.set(s.a); if (s.b) ib.set(s.b); reset(); if (s.at) t = s.at * Math.max(burn(ia.value), burn(ib.value)); if (s.run) light(); });   // at: a moment, as a part of the longer burn
+    function light() { if (H.STILL) { t = Math.max(burn(ia.value), burn(ib.value)); api.redraw(); } else run = true; }
     function reset() { t = 0; run = false; api.redraw(); }
     function burn(isp) { return MP / (F.value / (isp * H.G0)); }       // seconds until the tank is empty
     api.loop(function (dt) {
@@ -108,7 +109,7 @@
       [0, 250, 500, 750, 1000].forEach(function (v) { K.line(ctx, o.x0, P.Y(v), o.x1, P.Y(v), 'rgba(255,255,255,0.07)', 1); K.text(ctx, K.fmt(v), o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); });
       [0, 20, 40, 60, 80].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
       K.text(ctx, 'גובה (ק"מ)', (o.x0 + o.x1) / 2, o.y1 + 27, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'אלף ניוטון', o.x0 - 4, 9, C.muted, K.NUMS, 'right', true);
+      K.text(ctx, 'אלף ניוטון', Math.max(o.x0 - 4, 62), 9, C.muted, K.NUMS, 'right', true);
       H.frame(ctx, o, C);
       var mom = [], tot = [], k;
       for (k = 0; k <= 80; k++) { mom.push([P.X(k), P.Y(e[0] * e[1] / 1000)]); tot.push([P.X(k), P.Y(thrust(e, k) / 1000)]); }
@@ -145,7 +146,7 @@
     var out = api.readout();
     api.note('הספק הסילון הוא חצי הדחף כפול מהירות הפליטה. כאן 55% מההספק החשמלי הופך להספק סילון. הנקודות: מנועים אמיתיים, כל אחד בהספק שלו.');
     api.onState(function (s) { if (s.p) pw.set(s.p); if (s.isp) isp.set(s.isp); });
-    function box() { return { x0: 54, x1: cv.w - 14, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 10, ylog: true }; }
+    function box() { return { x0: 54, x1: cv.w - 20, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 10, ylog: true }; }
     var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(isp.value), P.Y(2 * ETA * pw.value / (isp.value * H.G0))]; },
       set: function (x) { isp.set(H.tidy2(H.plot(box()).XI(x))); } }], { hint: 'גררו את הנקודה לאורך הקו' });
     api.onDraw(function () {

@@ -142,7 +142,8 @@
     K.dot(ctx, x, y, 10, C.you + (dim ? '18' : '30')); K.dot(ctx, x, y, 5, dim ? C.you + '77' : C.you);
   };
   /* House-style Earth: a filled circle with a soft radial gradient. */
-  K.earthDisc = function (ctx, cx, cy, R, C) {
+  K.earthDisc = function (ctx, cx, cy, R, C, view) {
+    if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R, view)) return true;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
@@ -230,12 +231,14 @@
     M.X = function (lon) { return x + (lon + 180) / 360 * w; };
     M.Y = function (lat) { return y + (90 - lat) / 180 * h; };
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    ctx.fillStyle = C.a + '10'; ctx.fillRect(x, y, w, h);
+    var photo = window.Campus && Campus.earthMap && Campus.earthMap(ctx, x, y, w, h);      /* the photograph, in a lesson */
+    if (!photo) { ctx.fillStyle = C.a + '10'; ctx.fillRect(x, y, w, h); }
     ctx.fillStyle = C.a + '2c'; ctx.strokeStyle = C.a + '6a'; ctx.lineWidth = 1; ctx.lineJoin = 'round';
+    if (photo) ctx.strokeStyle = 'rgba(255,255,255,0.2)';
     for (r = 0; r < LAND.length; r++) {
       g = LAND[r]; ctx.beginPath();
       for (k = 0; k < g.length; k += 2) { if (k) ctx.lineTo(M.X(g[k]), M.Y(g[k + 1])); else ctx.moveTo(M.X(g[k]), M.Y(g[k + 1])); }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.closePath(); if (!photo) ctx.fill(); ctx.stroke();
     }
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath();
     for (v = -150; v <= 150; v += 30) { ctx.moveTo(Math.round(M.X(v)) + 0.5, y); ctx.lineTo(Math.round(M.X(v)) + 0.5, y + h); }
@@ -325,11 +328,11 @@
       }
     };
     if (!o.bare) {
-      K.earthDisc(ctx, cx, cy, R, C);
+      var photo = K.earthDisc(ctx, cx, cy, R, C, { lat0: v.lat0 || 0, lon0: lon0 });
       ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
       var n;
       for (n = 0; n < GRAT.length; n++) G.path(GRAT[n], 'rgba(255,255,255,0.10)', 1);
-      for (n = 0; n < COAST.length; n++) G.path(COAST[n], 'rgba(255,255,255,0.42)', 1.2);
+      if (!photo) for (n = 0; n < COAST.length; n++) G.path(COAST[n], 'rgba(255,255,255,0.42)', 1.2);
       ctx.restore();
     }
     return G;

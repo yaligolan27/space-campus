@@ -64,6 +64,7 @@
     var XT = 0.3, RC = 2;       // throat position along the drawing (0..1) and chamber radius in throat radii
     function radius(u) {        // in throat radii, u from 0 (chamber) to 1 (exit)
       var re = Math.sqrt(eps.value);
+      u = Math.min(u, 1);
       if (u < 0.12) return RC;
       if (u < XT) { var q = (u - 0.12) / (XT - 0.12); return 1 + (RC - 1) * (0.5 + 0.5 * Math.cos(Math.PI * q)); }
       var p = (u - XT) / (1 - XT); return 1 + (re - 1) * (1 - Math.pow(1 - p, 1.8));
@@ -185,6 +186,71 @@
       [0, 10, 20, 30, 40].forEach(function (v) { K.text(ctx, v + '°', P.X(v), o.y1 + 12, C.muted, K.NUMS); });
       K.dot(ctx, P.X(al.value), P.Y(lam), 6, C.you);
       out.set('בחצי זווית של ' + al.value + '°: <b>' + K.fmt(lam * 100, 1) + '%</b> מהתנע של הגז פונה לאחור, אובדן של ' + K.fmt((1 - lam) * 100, 1) + '%. אורך הנחיר: <b>' + K.fmt(len / len15 * 100, 0) + '%</b> מאורכו בזווית של 15°.');
+    });
+  });
+
+  /* =====================================================================================
+     5. Step 1: why hot gas in a closed box pushes nothing, and what an opening changes. Molecules in a box; the small arrows are their average push on the walls.
+     ===================================================================================== */
+  Campus.sim('t3-box', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 0.86 : 0.5), m = 'closed', inn = [], away = [], hit = {}, acc = 0, last = null, k;
+    var HOLE = [0.3, 0.7], CONE = 21 * D2R, LEN = 0.36;       // the opening in the back wall (share of its height), the half angle of the nozzle and its length (share of the box)
+    var mc = api.choice({ label: 'התא', options: [{ value: 'closed', label: 'סגור' }, { value: 'open', label: 'עם פתח' }, { value: 'nozzle', label: 'עם פתח ונחיר' }], value: 'closed', onChange: function (v) { m = v; away = []; } });
+    var out = api.readout();
+    api.note('תמונה מפושטת: מעט מולקולות, לאט, ובלי התנגשויות ביניהן. במנוע אמיתי הן מתנגשות כל הזמן, והגז זורם כמו נוזל. כל חץ קטן הוא הממוצע של הרבה פגיעות.');
+    api.onState(function (s) { if (s.m) mc.set(s.m); });
+    /* a molecule that has just been made by the fire: anywhere in the box, in any direction */
+    function born(p, x) { var a = Math.random() * 6.283, v = 0.32 + Math.random() * 0.16; p.x = x; p.y = 0.04 + Math.random() * 0.92; p.vx = v * Math.cos(a); p.vy = v * Math.sin(a); p.age = 0; return p; }
+    for (k = 0; k < 96; k++) { inn.push(born({}, 0.03 + Math.random() * 0.94)); inn[k].age = 1; }
+    function geo() { var w = cv.w, h = cv.h, nar = w < 520, bh = nar ? h * 0.5 : h * 0.62, bw = nar ? w * 0.38 : Math.min(bh * 1.25, w * 0.38); return { x: nar ? w * 0.22 : w * 0.27, y: (h - bh) / 2 - (nar ? 4 : 0), w: bw, h: bh, u: bw }; }
+    /* the speeds are in box widths a second, so x and y are both measured in box widths */
+    function step(dt) {
+      var g = geo(), R = g.h / g.w;
+      for (var key in hit) hit[key] = Math.max(0, hit[key] - dt * 2.6);
+      inn.forEach(function (p) {
+        p.x += p.vx * dt; p.y += p.vy * dt / R; p.age += dt * 2;
+        if (p.y < 0 || p.y > 1) { hit[(p.y < 0 ? 't' : 'b') + Math.floor(K.clamp(p.x, 0, 0.999) * 6)] = 1; p.vy = -p.vy; p.y = K.clamp(p.y, 0, 1); }
+        if (p.x < 0) { hit['l' + Math.floor(K.clamp(p.y, 0, 0.999) * 5)] = 1; p.vx = -p.vx; p.x = 0; }
+        if (p.x > 1) {
+          if (m !== 'closed' && p.y > HOLE[0] && p.y < HOLE[1]) { away.push({ x: 1, y: p.y * R, vx: p.vx, vy: p.vy }); born(p, 0.03 + Math.random() * 0.6); }
+          else { hit['r' + Math.floor(K.clamp(p.y, 0, 0.999) * 5)] = 1; p.vx = -p.vx; p.x = 1; }
+        }
+      });
+      away.forEach(function (p) {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (m !== 'nozzle' || p.x > 1 + LEN) return;
+        var t = Math.tan(CONE) * (p.x - 1), top = HOLE[0] * R - t, bot = HOLE[1] * R + t, s = p.y < top ? -1 : p.y > bot ? 1 : 0;
+        if (!s) return;
+        /* mirror the direction in the wall of the nozzle */
+        var a = 2 * s * CONE - Math.atan2(p.vy, p.vx), v = Math.hypot(p.vx, p.vy); p.vx = v * Math.cos(a); p.vy = v * Math.sin(a); p.y = s < 0 ? top : bot;
+      });
+      away = away.filter(function (p) { return g.x + p.x * g.w < cv.w + 8 && p.y > -1.5 && p.y < 2.5; });
+    }
+    api.loop(function (dt) { acc += Math.min(dt, 0.05); if (acc < 0.03) return; step(acc); acc = 0; api.redraw(); });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), nar = w < 520, L = nar ? 17 : 24, open = m !== 'closed', x2 = g.x + g.w, y2 = g.y + g.h, yh1 = g.y + HOLE[0] * g.h, yh2 = g.y + HOLE[1] * g.h, i, q;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fillRect(g.x, g.y, g.w, g.h); ctx.restore();
+      /* outside, a short tail shows which way each one flies */
+      away.forEach(function (p) { var ax = g.x + p.x * g.w, ay = g.y + p.y * g.w; K.line(ctx, ax, ay, ax - p.vx * g.w * 0.16, ay - p.vy * g.w * 0.16, C.you + '88', 1.6); K.dot(ctx, ax, ay, 2.8, C.you); });
+      inn.forEach(function (p) { ctx.globalAlpha = Math.min(1, p.age); K.dot(ctx, g.x + 4 + p.x * (g.w - 8), g.y + 4 + p.y * (g.h - 8), 2.8, C.b); ctx.globalAlpha = 1; });
+      /* the walls */
+      K.line(ctx, g.x, g.y, x2, g.y, C.text, 3); K.line(ctx, g.x, y2, x2, y2, C.text, 3); K.line(ctx, g.x, g.y, g.x, y2, C.text, 3);
+      if (open) { K.line(ctx, x2, g.y, x2, yh1, C.text, 3); K.line(ctx, x2, yh2, x2, y2, C.text, 3); } else K.line(ctx, x2, g.y, x2, y2, C.text, 3);
+      if (m === 'nozzle') { q = Math.tan(CONE) * LEN * g.w; K.line(ctx, x2, yh1, x2 + LEN * g.w, yh1 - q, C.text, 3); K.line(ctx, x2, yh2, x2 + LEN * g.w, yh2 + q, C.text, 3); }
+      /* the push on every part of a wall, all of the same length: only the ones that lost their opposite are gold */
+      function push(key, x, y, dx, dy, color, wide) { var f = hit[key] || 0; ctx.save(); ctx.globalAlpha = wide ? 1 : 0.5 + 0.5 * f; K.arrow(ctx, x + dx * 4, y + dy * 4, x + dx * (L + 4), y + dy * (L + 4), color, wide ? 4 : 2.4); ctx.restore(); }
+      for (i = 0; i < 6; i++) { q = g.x + (i + 0.5) / 6 * g.w; push('t' + i, q, g.y, 0, -1, C.a); push('b' + i, q, y2, 0, 1, C.a); }
+      for (i = 0; i < 5; i++) { var mid = i === 2 || (i === 1 || i === 3), y = g.y + (i + 0.5) / 5 * g.h; if (open && y > yh1 - 1 && y < yh2 + 1) push('l' + i, g.x, y, -1, 0, C.you, true); else { push('l' + i, g.x, y, -1, 0, C.a); push('r' + i, x2, y, 1, 0, C.a); } }
+      if (open) {
+        var tl = (m === 'nozzle' ? 1.3 : 1) * (nar ? 36 : 74), tx = g.x - L - (nar ? 14 : 20);
+        K.arrow(ctx, tx, g.y + g.h / 2, tx - tl, g.y + g.h / 2, C.you, 7); K.text(ctx, 'דחף', tx - tl / 2, g.y + g.h / 2 - 20, C.you, K.LABEL, 'center', true);
+        K.text(ctx, 'הגז יוצא', Math.min(w - 40, x2 + g.w * (nar ? 0.62 : 0.75)), h - 14, C.you, K.SMALL, 'center', true);
+      }
+      var t = m === 'closed' ? 'כל דחיפה על דופן אחת מתבטלת בדחיפה על הדופן שמולה. <b>הסכום הוא אפס</b>, והתא לא זז.'
+        : m === 'open' ? 'מול הפתח אין דופן שתידחף. לדחיפה על הדופן שממול <b>כבר אין נגדית</b>, והיא הדחף.'
+        : 'הנחיר מיישר את המולקולות שיצאו באלכסון, והזרם פונה <b>כמעט כולו לאחור</b>. גם הדפנות שלו נדחפות קדימה, והדחף גדל.';
+      if (t !== last) { last = t; out.set(t); }
     });
   });
 })();

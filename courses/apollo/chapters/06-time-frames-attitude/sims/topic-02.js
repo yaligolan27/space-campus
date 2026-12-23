@@ -31,12 +31,12 @@
     K.ring(ctx, ox + Ro, oy, re, C.muted + '99', 1, [2, 3]);                                 // where Earth started
     K.line(ctx, ex, ey, ox, oy, C.you + '88', 1.5);                                          // towards the Sun
     K.line(ctx, ex - re, ey, Math.max(6, ex - re - Ro * 0.8), ey, C.e, 1.5, [5, 4]);         // towards the distant star: always the same direction
-    K.earthDisc(ctx, ex, ey, re, C); night(ctx, ex, ey, re, th); K.dot(ctx, ex - re, ey, 3, C.c);
+    K.earthDisc(ctx, ex, ey, re, C, { lat0: 90, lon0: 125 }); night(ctx, ex, ey, re, th); K.dot(ctx, ex - re, ey, 3, C.c);
     if (big) K.text(ctx, 'המסלול סביב השמש', ox, oy + Ro + 14, C.muted, K.SMALL, 'center', true);
     /* close-up of Earth, seen from above the north pole */
     var zx = stacked ? w * 0.6 : w * 0.8, zy = stacked ? h * 0.78 : h / 2, rz = stacked ? Math.min(w * 0.16, h * 0.12) : Math.min(w * 0.09, h * 0.22), L = rz * 1.5;
     if (o.small) return;
-    K.earthDisc(ctx, zx, zy, rz, C); night(ctx, zx, zy, rz, th);
+    K.earthDisc(ctx, zx, zy, rz, C, { lat0: 90, lon0: 125 }); night(ctx, zx, zy, rz, th);
     K.arrow(ctx, zx - rz, zy, zx - rz - L * 0.8, zy, C.e, 2, [5, 4]);
     K.tag(ctx, 'אל כוכב רחוק', zx - rz - L * 0.4, zy + 18, C.e, K.SMALL, 'center', true);
     var sa = Math.PI + th, sxE = zx + Math.cos(sa) * (rz + L * 0.8), syE = zy - Math.sin(sa) * (rz + L * 0.8);

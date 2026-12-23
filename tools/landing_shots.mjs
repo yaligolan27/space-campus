@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* The pictures of the campus itself on the landing page (campus/landing.html): real screens of the site, in the default look.
 
-     node tools/landing_shots.mjs        (run tools/build_web.sh first; reads dist/, writes campus/assets/entry/*.webp)
+     node tools/landing_shots.mjs             (run tools/build_web.sh first; reads dist/, writes campus/assets/entry/*.webp)
+     node tools/landing_shots.mjs --screens   only the two screens of the campus: when a lesson or the daily practice changed
 
-   screen-lesson.webp  inside a lesson on a computer, at a simulation
+   screen-lesson.webp  inside a lesson on a computer: an answer, beside the simulation that shows it
    phone-streak.webp   the end of the daily practice on a phone, the fourth day in a row
-   The page names no course (the user, 2026-12-23), so neither do these: the lesson is taken from under its bar, which holds the
-   name of the chapter.
+   The page names no course (the user, 2026-12-23), so neither do these. A picture with other words needs another place in the lesson.
    open, orbits, pass, downlink, whole.webp, and -m for a phone   the moments of the moving picture of the page itself, for whoever does not get
                        it: a browser without WebGL, less motion, no scripts. open is also what is seen while the Earth loads
    Run it again when one of these screens, or the picture of the page, changes. The build marks the screens by their content; one of the other
@@ -18,6 +18,7 @@ import { mkdtemp, readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { turnTo, norm } from './lesson_steps.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = fileURLToPath(new URL('..', import.meta.url)), ROOT = resolve(here, 'dist'), OUT = resolve(here, 'campus/assets/entry');
@@ -49,30 +50,30 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 async function open(hash, { width, height, phone = width < 700 }) {
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((rec) => {
-    localStorage.setItem('campus-acct', JSON.stringify({ n: 'נועה', r: true, t: 1 })); localStorage.setItem('campus:theme', 'light');
+    localStorage.setItem('campus-acct', JSON.stringify({ n: 'נועה', r: true, t: 1 }));
     localStorage.setItem('etz7-state:solo', rec); localStorage.setItem('campus:streak:why', '1');
   }, record);
   await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
-  await page.goto(BASE + hash); await page.waitForSelector('#app:not([aria-busy])'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(900);
+  await page.goto(BASE + hash); await page.waitForSelector('#app:not([aria-busy])', { state: 'attached', timeout: 15000 }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(900);
   return page;
 }
 
 const jobs = [
   /* 1. the campus */
   async () => {
-    const ch = C.chapters.find((c) => c.id === 'ap04'), p = await open('#/lesson/' + ch.id + '/' + ch.lessons[3].id, { width: 1280, height: 920 }), v = p.locator('.xsim').first();   /* the simulation comes in a frame of its own once it is near the screen */
-    await v.scrollIntoViewIfNeeded();
-    await v.evaluate((e) => { const b = e.getBoundingClientRect(); scrollBy({ top: b.top + b.height / 2 - 520, behavior: 'instant' }); });
-    await p.addStyleTag({ content: '.rk-fab{display:none!important}' }); await p.waitForTimeout(3000); await p.screenshot({ path: join(TMP, 'screen-lesson.png'), clip: { x: 0, y: 120, width: 1280, height: 800 } });
+    const p = await open('#/lesson/hn01/L2/s5', { width: 1280, height: 800 });
+    await p.waitForSelector('.les-page.staged', { timeout: 20000 });        /* the simulations of the chapter are ready */
+    if (!(await turnTo(p, 'see'))) throw new Error('no answer beside a simulation there');
+    await p.waitForTimeout(4000); await p.screenshot({ path: join(TMP, 'screen-lesson.png') });
   },
   async () => {
     const p = await open('#/practice/go', { width: 390, height: 844 });
-    for (let i = 0; i < 40 && !(await p.locator('text=/הרצף נשמר/').count()); i++) {
-      const q = await p.evaluate(() => { const o = document.querySelector('.opt:not([disabled])'); return o && o.closest('main,body').innerText; }), it = q && items.find((c) => q.includes(c.q));
-      if (it) await p.click('.opt[data-opt="' + it.ok + '"]');
-      await p.waitForTimeout(250); const n = p.getByRole('button', { name: /לשאלה הבאה|לסיום|ממשיכים|סיום/ }).last(); if (await n.count()) await n.click().catch(() => {}); await p.waitForTimeout(250);
+    for (let i = 0; i < 40 && !(await p.locator('.done-s').count()); i++) {
+      const q = norm(await p.locator('#ask .q-t').innerText()), it = items.find((c) => norm(c.q) === q);
+      if (it && it.type === 'num') { await p.fill('#ask .numin input', String(it.answer)); await p.click('#pfoot [data-act="check"]'); } else if (it) await p.click('#ask .opt[data-opt="' + it.ok + '"]');
+      await p.click('#pfoot [data-act="next"]'); await p.waitForTimeout(250);
     }
     await p.waitForTimeout(1500); await p.screenshot({ path: join(TMP, 'phone-streak.png') });
   },
@@ -86,7 +87,7 @@ const jobs = [
     for (const [name, at] of list) { await p.evaluate((q) => window.LandingTrip.hold(q, 3), at); await p.waitForTimeout(100); await p.screenshot({ path: join(TMP, name + '.png') }); }
   })
 ];
-await Promise.all(jobs.map((f) => f()));
+await Promise.all((process.argv.includes('--screens') ? jobs.slice(0, 2) : jobs).map((f) => f()));
 await browser.close(); server.close();
 
 execFileSync('python3', ['-c', `
