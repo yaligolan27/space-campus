@@ -69,6 +69,7 @@ fast() {
   node tools/test_schedule.mjs | tail -1
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
+  node tools/test_voice.mjs | tail -1
   node tools/test_account.mjs | tail -1
 
   step "הפיד הציבורי של פודקאסט הקורס (לספוטיפיי): כתובות, פרקים, XML תקין, הפניה לקובץ"
