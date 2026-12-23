@@ -7,7 +7,7 @@
         sentence it names really exists), the two hints open one after the other, and the solution solves every goal
      2. the task of the chapter: the same, up to its start (its solution is the learner's own work on paper)
      3. what to take: three lines, each with a picture of its own
-     4. the concept map, on a computer and on a phone: no circle or name lies on another, a wrong word says so and stays, the
+     4. the concept map, on a computer, in a low window and on a phone: no circle or name lies on another, every arrow is seen, a wrong word says so and stays, the
         right words complete the map, and then a circle says what to remember and leads to its step */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -54,7 +54,7 @@ async function open(hash, size, seen) {
   await page.waitForSelector('.les-page.staged', { timeout: 20000 });
   return { ctx, page };
 }
-const COMPUTER = { viewport: { width: 1280, height: 720 } }, PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true };
+const COMPUTER = { viewport: { width: 1280, height: 720 } }, LOW = { viewport: { width: 1295, height: 600 } }, PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true };
 
 /* the simulation that is on the stage now, and whether it has a drawing */
 const staged = (page, sim) => page.waitForFunction((id) => {
@@ -110,6 +110,8 @@ async function map(d, size, where) {
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (over(list[i], list[j])) out.push(list[i].n + ' × ' + list[j].n);
       const wide = document.querySelector('.map').getBoundingClientRect();
       for (const b of list) if (b.l < -1 || b.r > innerWidth + 1) out.push(b.n + ' leaves the screen');
+      const seen = [...document.querySelectorAll('.map-l')].filter((l) => l.offsetWidth).map((l) => l.getBoundingClientRect());          /* and the head of every arrow is seen: no word stands on it */
+      document.querySelectorAll('.map svg g').forEach((g, i) => { const h = g.lastElementChild.getBoundingClientRect(), x = h.left + h.width / 2, y = h.top + h.height / 2; if (seen.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) out.push('a word covers the arrow of ' + document.querySelectorAll('.map-l')[i].textContent); });
       return { hits: [...new Set(out)], w: Math.round(wide.width), h: Math.round(wide.height) };
     });
     check(name + ': nothing lies on anything', !hits.hits.length, hits.hits.join(', ') + ` (${hits.w}×${hits.h})`);
@@ -126,7 +128,7 @@ const jobs = [];
 for (const d of all) {
   for (const [key, t] of Object.entries(d.topics)) if (t.task) jobs.push(() => challenge(d, key, t.task));
   if (d.task) jobs.push(() => challenge(d, 'sum', d.task));
-  if (d.map) { jobs.push(() => map(d, COMPUTER, 'computer')); jobs.push(() => map(d, PHONE, 'phone')); }
+  if (d.map) { jobs.push(() => map(d, COMPUTER, 'computer')); jobs.push(() => map(d, LOW, 'low window')); jobs.push(() => map(d, PHONE, 'phone')); }
 }
 await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close();

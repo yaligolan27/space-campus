@@ -958,6 +958,7 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
         while (!here() && performance.now() - t0 < 15000) await new Promise((ok) => setTimeout(ok, 20));
         if (!here()) return ['was not drawn'];
         await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        await document.fonts.ready; await new Promise((ok) => setTimeout(ok));      /* a letter of a formula may still be on its way, and the lesson fits the formula again when it comes */
         const out = [], roll = document.querySelector('.les-roll');
         document.querySelectorAll('.les-p').forEach((e) => {
           const b = e.firstElementChild, q = e.matches('.wide') ? { left: 0, right: innerWidth } : b.getBoundingClientRect(), k = e.className.replace('les-p ', '');      /* a passage that takes the whole screen has the screen as its column */

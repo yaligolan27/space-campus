@@ -1803,7 +1803,7 @@
         var cl = c.classList;
         if (cl.contains('x-sec')) { scope++; continue; }
         if (cl.contains('xt')) { if (c.getAttribute('data-term')) seen[scope + '|o' + c.getAttribute('data-term')] = 1; continue; }
-        if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('les-of') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
+        if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('les-of') || cl.contains('map-l') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
         walk(c);
       }
     })(root);

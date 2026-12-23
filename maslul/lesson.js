@@ -409,21 +409,39 @@
         M.nodes.forEach(function (n) {
           var b = el.querySelector('[data-node="' + n.id + '"]'), on = !!done[n.id], small = stacked();
           b.style.left = (small ? n.mx : n.x) + '%'; b.style.top = (small ? n.my : n.y) + '%';
-          b.className = 'map-n' + (on ? '' : ' hole') + (now === n.id ? ' now' : '');
+          b.className = 'map-n' + (on ? '' : ' hole') + (now === n.id ? ' now' : '') + (on && String(n.num || '').length > 4 ? ' long' : '');
           b.innerHTML = K.window(on ? n.pic || '' : '', 0, on ? (n.num ? { n: n.num, u: n.unit } : {}) : { n: '?' }) + '<b>' + (on ? esc(n.n) : '<span class="sr">עיגול ריק</span>') + '</b>';
         });
         lines(el);
       }
       function lines(el) {                                       /* from edge to edge, with the head of an arrow where it leads */
-        var box = el.querySelector('.map'), r = box.getBoundingClientRect(), svg = el.querySelector('svg'), h = '';
+        var box = el.querySelector('.map'), r = box.getBoundingClientRect(), svg = el.querySelector('svg'), h = '', full = [], ways;
         if (!r.width) return;
         svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
-        M.links.forEach(function (l, j) {
+        M.nodes.forEach(function (n) { var m = mid(el, n.id, r); full.push([m.x - m.r, m.y - m.r, m.x + m.r, m.y + m.r]); if (m.l) full.push([m.l.a, m.l.t, m.l.z, m.l.f]); });
+        ways = M.links.map(function (l, j) {
           var a = mid(el, l.a, r), b = mid(el, l.b, r), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, s = edge(a, ux, uy, 5), e = edge(b, -ux, -uy, 9), x1 = a.x + ux * s, y1 = a.y + uy * s, x2 = b.x - ux * e, y2 = b.y - uy * e, on = done[l.a] && done[l.b], t = el.querySelector('[data-link="' + j + '"]');
           h += '<g class="' + (on ? 'on' : '') + '"><path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '"/><path d="M' + (x2 - ux * 8 - uy * 5) + ' ' + (y2 - uy * 8 + ux * 5) + 'L' + x2 + ' ' + y2 + 'L' + (x2 - ux * 8 + uy * 5) + ' ' + (y2 - uy * 8 - ux * 5) + '"/></g>';
-          t.style.left = (x1 + x2) / 2 + 'px'; t.style.top = (y1 + y2) / 2 + 'px'; t.classList.toggle('on', !!on); t.classList.toggle('side', Math.abs(dy) > Math.abs(dx));
+          t.classList.toggle('on', !!on);
+          return { t: t, x: x1, y: y1, dx: x2 - x1, dy: y2 - y1, up: Math.abs(dy) > Math.abs(dx) && Math.abs(y2 - y1) < 76 };
         });
         svg.innerHTML = h;
+        [false, true].forEach(function (up) { ways.forEach(function (w) { if (w.up === up) word(w, ways, full); }); });
+      }
+      /* The name of a link stands on its line, and a short way up or down has no room on it, so there the name stands beside it.
+         Of the places it could take, it takes the one that covers the least of the circles, the names, the other lines and words. */
+      function word(w, ways, full) {
+        var W = w.t.offsetWidth / 2, H = w.t.offsetHeight / 2, best = null, on, by;
+        if (!W) return;
+        on = [.5, .42, .58, .34, .66].map(function (k) { return [w.x + w.dx * k, w.y + w.dy * k]; });
+        by = [-1, 1, -1, 1].map(function (k, i) { return [w.x + w.dx / 2 + k * (W + 7), w.y + w.dy / 2 + (i > 1 ? 4 : 0)]; });
+        (w.up ? by : on.concat(by)).forEach(function (c, i) {
+          var b = [c[0] - W, c[1] - H, c[0] + W, c[1] + H], v = i, k;
+          full.forEach(function (f) { v += Math.max(0, Math.min(b[2], f[2]) - Math.max(b[0], f[0])) * Math.max(0, Math.min(b[3], f[3]) - Math.max(b[1], f[1])); });
+          ways.forEach(function (o) { if (o !== w) for (k = 0; k <= 1; k += .05) if (Math.abs(o.x + o.dx * k - c[0]) < W && Math.abs(o.y + o.dy * k - c[1]) < H) v += 40; });
+          if (!best || v < best.v) best = { v: v, b: b, x: c[0], y: c[1] };
+        });
+        full.push(best.b); w.t.style.left = best.x + 'px'; w.t.style.top = best.y + 'px';
       }
       function mid(el, id, r) {
         var n = el.querySelector('[data-node="' + id + '"]'), e = n.querySelector('.pw').getBoundingClientRect(), b = n.lastElementChild.getBoundingClientRect(), named = !!done[id];
