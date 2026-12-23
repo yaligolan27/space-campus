@@ -66,8 +66,8 @@ function a2_gap(t) {
 /* ------------------------------------------------------------------ B · the whole spectrum, three layers */
 const A2P = plot3({ x0: 90, y0: 130, x1: 820, y1: 520, xmin: 250, xmax: 2500, ymin: 0, ymax: 1.08 }), A2M = N3.planck(502), A2L = 1107;
 function a2_area(f, a, b, col, alpha) { const pts = A2P.fn(f, a, b, 160); ctx.save(); ctx.beginPath(); ctx.moveTo(A2P.X(a), A2P.y1); pts.forEach((q) => ctx.lineTo(A2P.X(q[0]), A2P.Y(q[1]))); ctx.lineTo(A2P.X(b), A2P.y1); ctx.closePath(); ctx.globalAlpha *= alpha; ctx.fillStyle = col; ctx.fill(); ctx.restore(); }
-function a2_spec(t) {
-  const f = (nm) => N3.planck(nm) / A2M, c = [0, 1, 2].map((k) => cue('b1', k)), p = io(t, c[0] - 0.4, 1.5), w = X(1040), a = io(t, c[1] - 0.2, 0.5), b = io(t, c[2] - 0.2, 0.5), l = io(t, S('b2'), 0.6);
+function a2_spec(t) {                     // the graphs keep their side in both languages, so the words beside them do too (1040, not X(1040))
+  const f = (nm) => N3.planck(nm) / A2M, c = [0, 1, 2].map((k) => cue('b1', k)), p = io(t, c[0] - 0.4, 1.5), w = 1040, a = io(t, c[1] - 0.2, 0.5), b = io(t, c[2] - 0.2, 0.5), l = io(t, S('b2'), 0.6);
   rise(t, S('b1') + 0.05, () => { A2P.frame(L2('wavelength (nm)', 'אורך גל (ננומטר)'), L2('sunlight', 'אור השמש')); [500, 1000, 1500, 2000].forEach((v) => A2P.tick(v, String(v), 'x')); });
   if (p > 0) { ctx.save(); ctx.beginPath(); ctx.rect(A2P.x0, 0, (A2P.x1 - A2P.x0) * p, 720); ctx.clip(); const n = 90; for (let i = 0; i < n; i++) { const u0 = 250 + 2250 * i / n, u1 = u0 + 2250 / n + 3; a2_area(f, u0, Math.min(2500, u1), a2_col((u0 + u1) / 2), 0.62 * (1 - 0.75 * Math.max(a * (u0 > A2L - 10 ? 1 : 0), b * (u0 > A2L - 10 ? 0 : 1)))); }
     if (a > 0) a2_area(f, A2L, 2500, C.e, 0.55 * a); if (b > 0) { a2_area(f, 250, A2L, HEAT, 0.8 * b); a2_area((nm) => f(nm) * nm / A2L, 250, A2L, C.c, 0.95 * b); } A2P.path(A2P.fn(f, 250, 2500, 200), '#ffffff', 4); ctx.restore(); }
@@ -95,7 +95,7 @@ function a2_circ(x, y, t, m, amps) {      // the cell and what is connected to i
   if (m === 1) flow3(L.concat(B), t, C.a, { v: 170, w: 7 }); else { flow3(L, t, C.a, { on: m === 0 ? 1 : 0, v: 90 }); flow3(B, t, C.a, { on: m === 0 ? 1 : 0, v: 90 }); if (m === 0) bulb3(x + 110, y - 6, 0.62, 0.4 + 0.6 * clamp(amps === undefined ? 1 : amps)); else { dot(x + 110, y - 36, 9, C.d); dot(x + 110, y + 40, 9, C.d); } }
 }
 function a2_curve(t) {
-  const M = N3.cell({}), c1 = cue('c1', 0), cv = cue('c1', 1), z = cue('c2', 0), o = cue('c2', 1), b = cue('c3', 0), n = cue('c3', 1), w = cue('c3', 2), g = cue('c4', 0), h = cue('c4', 1), mv = io(t, cv - 1.3, 0.9), x = mixN(640, X(1030), mv);
+  const M = N3.cell({}), c1 = cue('c1', 0), cv = cue('c1', 1), z = cue('c2', 0), o = cue('c2', 1), b = cue('c3', 0), n = cue('c3', 1), w = cue('c3', 2), g = cue('c4', 0), h = cue('c4', 1), mv = io(t, cv - 1.3, 0.9), x = mixN(640, 1030, mv);
   a2_axes(t, cv - 0.9); const pp = io(t, cv - 0.5, 1.2); if (pp > 0) A2C.path(A2C.fn((v) => M.I(v), 0, M.voc, 200), C.a, 6, pp);
   let v = 1.2; v = mixN(v, 0, io(t, S('c2') + 0.7, 1.4)); v = mixN(v, M.voc, io(t, o - 2.6, 1.8)); v = mixN(v, M.vmp, io(t, b - 0.5, 1.0)); v = mixN(v, 2.65, io(t, g - 0.1, 1.0)); const I = M.I(v), P = v * I;
   if (pp > 0.98) { const X0 = A2C.X(v), Y0 = A2C.Y(I), hot = t > g; if (t > S('c2')) { ctx.save(); ctx.fillStyle = rgba(hot ? C.d : C.star, 0.28); ctx.fillRect(A2C.x0, Y0, X0 - A2C.x0, A2C.y1 - Y0); ctx.restore(); } ctx.save(); ctx.shadowColor = C.star; ctx.shadowBlur = 22 * K; dot(X0, Y0, 13, C.star); ctx.restore();
@@ -108,7 +108,7 @@ function a2_curve(t) {
 
 /* ------------------------------------------------------------------ D · heat and cold */
 function a2_temp(t) {
-  const c = cue('d1', 0), e = cue('d1', 1), wk = cue('d2', 0), el = cue('d2', 1), fr = cue('d3', 0), v3 = cue('d3', 1), T = 28 + 47 * io(t, c - 0.1, e - c + 0.2) - 155 * io(t, fr - 1.3, 1.6), cold = t > fr - 0.6, x = X(1030), hot = clamp((T - 28) / 47), ice = clamp((28 - T) / 108), m = io(t, S('d2') - 0.2, 0.7);
+  const c = cue('d1', 0), e = cue('d1', 1), wk = cue('d2', 0), el = cue('d2', 1), fr = cue('d3', 0), v3 = cue('d3', 1), T = 28 + 47 * io(t, c - 0.1, e - c + 0.2) - 155 * io(t, fr - 1.3, 1.6), cold = t > fr - 0.6, x = 1030, hot = clamp((T - 28) / 47), ice = clamp((28 - T) / 108), m = io(t, S('d2') - 0.2, 0.7);
   // the panel and its thermometer: large at first, then at the side of the graph
   const px = mixN(640, x, m), py = mixN(330, 220, m), z = mixN(1, 0.62, m); ctx.save(); ctx.translate(px, py); ctx.scale(z, z); rise(t, S('d1') + 0.02, () => { panel3(-230, -150, 400, 300, 5, 4, { hot: hot * 0.8, lit: 0.6 * (1 - ice) }); if (ice > 0) { ctx.save(); ctx.fillStyle = 'rgba(190,226,255,' + 0.30 * ice + ')'; ctx.fillRect(-230, -150, 400, 300); ctx.restore(); }
     if (hot > 0.15) for (let i = 0; i < 4; i++) { const u = ((t * 0.5 + i / 4) % 1); grp(hot * Math.sin(Math.PI * u) * 0.9, () => dev3('heat', -170 + i * 94, -170 - 50 * u, 1.0, HEAT)); }

@@ -44,7 +44,7 @@ function a6_same(t) {
 }
 function a6_loss(t) {
   const c = [0, 1, 2, 3].map((k) => cue('b3', k)); rise(t, S('b3') + 0.05, () => { num3('1,000', L2('W', 'ואט'), X(330), 88, C.star, 84); say(L2('through the same wire', 'באותו החוט'), X(870), 96, 40, C.ink2); });
-  [[L2('V', 'וולט'), '28', 64, C.d, c[0], c[1], 250], [L2('V', 'וולט'), '100', 5, C.c, c[2], c[3], 450]].forEach(([u, n, w, col, t0, t1, y]) => rise(t, t0 - 0.35, () => { glass(70, y - 82, 1140, 164, { a: 0.7, edge: rgba(col, 0.7), lw: 2 }); num3(n, u, X(230), y, C.text, 92); if (t > t1 - 0.5) { const L = w * 8 * io(t, t1 - 0.45, 0.6), x0 = RX(420, L); ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16 * K; rrect(x0, y - 34, Math.max(5, L), 68, 10); ctx.fill(); ctx.restore(); if (t > t1 - 0.15) num3(String(w), L2('W lost', 'ואט אובדים'), X(w > 20 ? 1068 : 620), y, col, w > 20 ? 72 : 84); } else lab3(L2('lost as heat', 'אובד כחום'), X(640), y, C.ink2); }));
+  [[L2('V', 'וולט'), '28', 64, C.d, c[0], c[1], 250], [L2('V', 'וולט'), '100', 5, C.c, c[2], c[3], 450]].forEach(([u, n, w, col, t0, t1, y]) => rise(t, t0 - 0.35, () => { glass(70, y - 82, 1140, 164, { a: 0.7, edge: rgba(col, 0.7), lw: 2 }); num3(n, u, X(230), y, C.text, 92); if (t > t1 - 0.5) { const L = w * 8 * io(t, t1 - 0.45, 0.6), x0 = RX(420, L); ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16 * K; rrect(x0, y - 34, Math.max(5, L), 68, 10); ctx.fill(); ctx.restore(); if (t > t1 - 0.15) num3(String(w), L2('W lost', 'ואט אובדים'), w > 20 ? (HE ? 198 : 1068) : X(620), y, col, w > 20 ? (HE ? 60 : 72) : 84); } else lab3(L2('lost as heat', 'אובד כחום'), X(640), y, C.ink2); }));
 }
 function a6_flat(x, y, s, n, dish) {      // a satellite from the front: a body and n panels on each side
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); [-1, 1].forEach((q) => { line(q * 28, 0, q * 48, 0, '#aeb9cd', 6); for (let i = 0; i < n; i++) panel3(q > 0 ? 48 + i * 58 : -48 - (i + 1) * 58, -30, 55, 60, 3, 4, { lw: 2 }); }); const g = ctx.createLinearGradient(-30, 0, 30, 0); g.addColorStop(0, '#f0b65a'); g.addColorStop(1, '#8a5518'); ctx.fillStyle = g; rrect(-30, -38, 60, 76, 5); ctx.fill(); if (dish) [-1, 1].forEach((q) => { ctx.beginPath(); ctx.ellipse(q * 34, -46, 26, 12, q * 0.5, 0, 7); ctx.fillStyle = '#dfe6f2'; ctx.fill(); ctx.strokeStyle = '#8d9ab3'; ctx.lineWidth = 2; ctx.stroke(); }); ctx.restore();
@@ -52,7 +52,7 @@ function a6_flat(x, y, s, n, dish) {      // a satellite from the front: a body 
 function a6_sizes(t) {
   const a = cue('b4', 0), b = cue('b4', 1), xa = X(270), xb = X(880); rise(t, S('b4') + 0.6, () => { a6_flat(xa, 210, 0.85, 1); say(L2('small satellites', 'לוויינים קטנים'), xa, 340, fitText(L2('small satellites', 'לוויינים קטנים'), 440, 42), C.text); }); rise(t, a - 0.25, () => num3('28', L2('V', 'וולט'), xa, 456, C.c, 124)); rise(t, b - 1.9, () => { a6_flat(xb, 210, 1.15, 4, 1); say(L2('communications satellites', 'לווייני תקשורת'), xb, 340, fitText(L2('communications satellites', 'לווייני תקשורת'), 620, 42), C.text); }); rise(t, b - 0.25, () => num3(L2('50 or 100', '50 או 100'), L2('V', 'וולט'), xb, 456, C.star, 112));
 }
-function a6_ours(t) { craft3(t, { cam: [-4.2, 2.0, 5.2], look: [0, 0, 0], fov: 34, dx: SX(-320), dy: 0, scale: 0.68 }); }
+function a6_ours(t) { craft3(t, { cam: [-4.2, 2.0, 5.2], look: [0, 0, 0], fov: 34, dx: HE ? 262 : -320, dy: 0, scale: 0.68 }); }
 function a6_oursTop(t) { const p = cue('b5', 0), x = X(940); rise(t, S('b5') + 0.7, () => num3('28', L2('V', 'וולט'), x, 170, C.c, 120)); rise(t, p - 1.2, () => say(L2('lost in the wires', 'אובדים בחוטים'), x, 296, 40, C.text)); rise(t, p - 0.25, () => say('2%', x, 392, 150, C.star, 'center', { shadow: 24 })); rise(t, p + 1.1, () => { checkMark(x - 130, 526, 2.6, C.c); say(L2('good enough', 'מספיק טוב'), x + 20, 526, 44, C.c); }); }
 
 /* ------------------------------------------------------------------ C · when something breaks */
@@ -94,7 +94,7 @@ function a6_choose(t) {
 }
 
 /* ------------------------------------------------------------------ E · our satellite, all of it */
-function a6_all(t) { craft3(t, { cam: [-4.2, 2.0, 5.2], look: [0, 0, 0], fov: 34, dx: SX(-345), dy: 0, scale: 0.62 }); }
+function a6_all(t) { craft3(t, { cam: [-4.2, 2.0, 5.2], look: [0, 0, 0], fov: 34, dx: HE ? 300 : -345, dy: 0, scale: 0.62 }); }
 function a6_allTop(t) {
   const R = [[cue('e1', 0), '240', L2('W', 'ואט'), L2('it needs', 'צריך'), C.a], [cue('e1', 1), '2', L2('m²', 'מ״ר'), L2('panels, on a turning wing', 'לוחות, על כנף מסתובבת'), C.star], [cue('e2', 0), '800', L2('Wh', 'ואט-שעה'), L2('battery, 37,000 shadows', 'סוללה, 37,000 צללים'), C.c], [cue('e2', 1), '28', L2('V', 'וולט'), L2('bus', 'פס'), C.star]]; rise(t, S('e1') + 0.1, () => say(L2('our satellite', 'הלוויין שלנו'), X(330), 84, 46, C.text)); R.forEach(([t0, n, u, s, col], i) => rise(t, t0 - 0.35, () => { const y = 100 + i * 138, W = 540, x0 = X(940) - W / 2; glass(x0, y - 58, W, 118, { a: 0.8, edge: rgba(col, 0.8), lw: 2.5 }); num3(n, u, X(940), y - 14, col, 64); say(s, X(940), y + 36, fitText(s, 500, 28), C.text, 'center', { w: 600 }); }));
 }
