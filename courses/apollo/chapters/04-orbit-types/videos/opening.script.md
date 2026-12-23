@@ -1,6 +1,6 @@
 # סרטון פתיחה: איך בוחרים מסלול למשימה? (Chapter 4, opening video)
 
-גרסה 1 (2026-12-09) · גרסה באנגלית: 2:47 (קריינות באנגלית, כתוביות בעברית). הקריינות בעברית תוקלט בהמשך; זמני העברית בטבלאות משוערים לפי מספר המילים.
+גרסה 1 (2026-12-09) · שתי גרסאות: אנגלית 2:47 (קריינות באנגלית, כתוביות בעברית) ועברית 2:60 (קריינות וכתוביות בעברית)
 
 מצב: הגרסה באנגלית מוכנה (2026-12-09): קריינות באנגלית בקול חינמי של מיקרוסופט, כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.
 
@@ -17,10 +17,10 @@
 | scene | rows | English | Hebrew | on screen |
 |---|---|---|---|---|
 | Title beat and hook | S0, s1 | 0:01 | 0:01 | A rooftop at dusk, a dish bolted to the wall, a dashed gold sight line to one fixed point in the sky; a counter runs to ten years while the stars drift and the point stays. |
-| A · Three satellites | a1 to a7 | 0:08 | 0:11 | The Earth from above the pole, distances to scale: the geostationary ring (35,786 km) turning rigidly with the house; back on the roof an imaging satellite crosses the sky in under ten minutes; its thin ring hugging the Earth (786 km, about 100 minutes a lap); a phone receiving four navigation signals from the 20,200 km ring, "about 50 times the station"; all three rings together and a question mark. |
-| B · Every orbit is a deal | T1, b1 to b7 | 0:52 | 1:01 | A mission card whose first line is "orbit"; four chips (what it sees, in what detail, how often, in what light). Then the swap: the imaging satellite climbs, its footprint grows and its picture coarsens; the broadcast satellite drops, the signal bars grow and the dish loses it. A balance with "gives" and "takes", and the sentence "every orbit is a deal". |
-| C · The ladder and six questions | T2, c1 to c9 | 1:31 | 1:47 | A list of six orbit silhouettes turns into six ascending steps: a gap on each step, a check and an arrow to the next. Then the six topic questions, one per row, each with a large unlabelled silhouette (altitude ruler, a satellite turning with the Earth, a long ellipse over the north, a globe turning under a polar ring with the Sun, a retraced ground track, a small constellation). |
-| D · The payoff and topic 1 | T3, d1 to d6, END | 2:11 | 2:36 | A satellite identity line typed field by field: 786 km · sun-synchronous · 10:30 · 10-day cycle; two chips (what does it give, what was given up); the arrow flips: from a mission card to an orbit; three reminder tiles (chapters 1 to 3); the altitude ruler grows from the Earth and "the first topic: classifying orbits by altitude". |
+| A · Three satellites | a1 to a7 | 0:08 | 0:08 | The Earth from above the pole, distances to scale: the geostationary ring (35,786 km) turning rigidly with the house; back on the roof an imaging satellite crosses the sky in under ten minutes; its thin ring hugging the Earth (786 km, about 100 minutes a lap); a phone receiving four navigation signals from the 20,200 km ring, "about 50 times the station"; all three rings together and a question mark. |
+| B · Every orbit is a deal | T1, b1 to b7 | 0:52 | 0:55 | A mission card whose first line is "orbit"; four chips (what it sees, in what detail, how often, in what light). Then the swap: the imaging satellite climbs, its footprint grows and its picture coarsens; the broadcast satellite drops, the signal bars grow and the dish loses it. A balance with "gives" and "takes", and the sentence "every orbit is a deal". |
+| C · The ladder and six questions | T2, c1 to c9 | 1:31 | 1:36 | A list of six orbit silhouettes turns into six ascending steps: a gap on each step, a check and an arrow to the next. Then the six topic questions, one per row, each with a large unlabelled silhouette (altitude ruler, a satellite turning with the Earth, a long ellipse over the north, a globe turning under a polar ring with the Sun, a retraced ground track, a small constellation). |
+| D · The payoff and topic 1 | T3, d1 to d6, END | 2:11 | 2:20 | A satellite identity line typed field by field: 786 km · sun-synchronous · 10:30 · 10-day cycle; two chips (what does it give, what was given up); the arrow flips: from a mission card to an orbit; three reminder tiles (chapters 1 to 3); the altitude ruler grows from the Earth and "the first topic: classifying orbits by altitude". |
 
 Hebrew screen: every word on screen is in Hebrew (LEO, GEO, GPS and satellite names stay in Latin letters, as in the chapter). Layouts that follow reading order are mirrored with X(): the chips, the mission card and its lines, the ladder (it climbs in reading order), the question list, the identity line and the reminder tiles. Diagrams are not mirrored: the Earth and its rings, the rooftop sky (the satellite rises on the left as drawn), the altitude ruler (the Earth on the left, altitude growing to the right, as in the chapter's simulation).
 
@@ -32,39 +32,39 @@ The Hebrew text is the Hebrew narration and also the burned-in Hebrew caption in
 |---|---|---|---|---|
 | S0 | 0:00.0 | 0:00.0 | (1.2 s without narration) | |
 | s1 | 0:01.2 | 0:01.2 | A satellite dish on the neighbors' roof has been aimed at the same point in the sky for ten years, and nobody touches it. | צלחת לוויין על הגג של השכנים מכוונת לאותה נקודה בשמיים כבר עשר שנים, ואף אחד לא נוגע בה. [צַלַּחַת לוויין על הגג של השכנים מְכֻוֶּנֶת לאותה נקודה בשמיים כבר עשר שנים, ואף אחד לא נוגע בה.] |
-| a1 | 0:08.1 | 0:10.5 | It has no motor, and it isn't tracking anything. And yet, the broadcast never stops. | אין לה מנוע, והיא לא עוקבת אחרי שום דבר. ובכל זאת, השידור לא נפסק. |
-| a2 | 0:13.6 | 0:17.6 | Its satellite is almost thirty-six thousand kilometers above the equator, and seems to hang in place. | הלוויין שלה נמצא כמעט 36,000 ק״מ מעל קו המשווה, ונראה תלוי במקום. [הלוויין שלה נמצא כמעט שלושים ושישה אלף קילומטר מעל קו המשווה, וְנִרְאֶה תלוי במקום.] |
-| a3 | 0:19.5 | 0:24.8 | An imaging satellite, though, doesn't stay for a moment: it crosses the sky in under ten minutes, and it's gone. | לוויין צילום, לעומת זאת, לא נשאר לרגע: הוא חוצה את השמיים בפחות מעשר דקות, ונעלם. [לוויין צילום, לעומת זאת, לא נשאר לרגע: הוא חוֹצֶה את השמיים בפחות מעשר דקות, ונעלם.] |
-| a4 | 0:26.0 | 0:32.4 | It flies only a few hundred kilometers above the ground, and circles the Earth about once every hour and a half. | הוא טס כמה מאות קילומטרים בלבד מעל הקרקע, ומקיף את כדור הארץ בערך בכל שעה וחצי. |
-| a5 | 0:32.4 | 0:40.4 | And right now your phone is receiving signals from navigation satellites, fifty times farther than the space station. | ולטלפון שלכם מגיעים ברגע זה אותות מלווייני ניווט, רחוקים פי חמישים מתחנת החלל. |
-| a6 | 0:38.6 | 0:47.1 | All three are satellites. All three orbit the same Earth, and obey the same laws you learned in earlier chapters. | שלושתם לוויינים. שלושתם מקיפים את אותו כדור הארץ, ומצייתים לאותם חוקים שלמדתם בפרקים הקודמים. |
-| a7 | 0:45.4 | 0:54.2 | And yet their orbits are completely different: in altitude, shape and direction. Why? | ובכל זאת, המסלולים שלהם שונים לגמרי: בגובה, בצורה ובכיוון. למה? |
-| T1 | 0:51.9 | 1:00.5 | (0.6 s without narration) | |
-| b1 | 0:52.5 | 1:01.1 | Because an orbit is never chosen by chance. It's the first decision in planning any space mission. | כי מסלול לא בוחרים במקרה. הוא ההחלטה הראשונה בתכנון של כל משימת חלל. |
-| b2 | 0:58.2 | 1:07.7 | It decides what the satellite sees, in how much detail, how often, and in what light. | הוא קובע מה הלוויין רואה, באיזה פירוט, כל כמה זמן, ובאיזה אור. [הוא קובע מה הלוויין רוֹאֶה, באיזה פירוט, כל כמה זמן, ובאיזה אור.] |
-| b3 | 1:03.6 | 1:13.9 | It also decides how many satellites you need, and what it all costs. | והוא קובע גם כמה לוויינים צריך, וכמה כל זה יעלה. [והוא קובע גם כמה לוויינים צריך, וכמה כל זה יַעֲלֶה.] |
-| b4 | 1:07.7 | 1:19.2 | And no single orbit is good for everything. To see why, let's try swapping them. | ואין מסלול אחד שטוב לכול. כדי לראות למה, ננסה להחליף ביניהם. |
-| b5 | 1:12.4 | 1:24.9 | Raise the imaging satellite up high, so it sees more. It really does see more, but the details are lost. | נעלה את לוויין הצילום גבוה, כדי שיראה יותר. הוא באמת רואה יותר, אבל הפרטים נעלמים. [נַעֲלֶה את לוויין הצילום גבוה, כדי שיראה יותר. הוא באמת רוֹאֶה יותר, אבל הפרטים נעלמים.] |
-| b6 | 1:18.8 | 1:32.5 | Bring the TV satellite down close, for a strong signal. Now it passes in minutes, and the dish loses it. | נוריד את לוויין הטלוויזיה קרוב, כדי שהאות יהיה חזק. עכשיו הוא חולף בדקות, והצלחת מאבדת אותו. [נוריד את לוויין הטלוויזיה קרוב, כדי שהאות יהיה חזק. עכשיו הוא חולף בדקות, וְהַצַּלַּחַת מאבדת אותו.] |
-| b7 | 1:25.2 | 1:40.6 | Every orbit gives something, and takes something else. Every orbit is a deal. | כל מסלול נותן משהו, ולוקח משהו אחר. כל מסלול הוא עסקה. [כל מסלול נותן משהו, ולוקח משהו אַחֵר. כל מסלול הוא עִסְקָה.] |
-| T2 | 1:30.4 | 1:46.9 | (0.6 s without narration) | |
-| c1 | 1:31.0 | 1:47.5 | This chapter walks through the catalog of orbits, from the lowest to the farthest, but not as a list. | בפרק הזה נעבור על קטלוג המסלולים, מהנמוך ביותר ועד הרחוק ביותר, אבל לא כרשימה. |
-| c2 | 1:36.6 | 1:54.6 | We start with one low satellite, like those of the earlier chapters. It's close, so its view is sharp. But it sees little, and only briefly. | נתחיל מלוויין נמוך אחד, כמו אלה שפגשתם בפרקים הקודמים. הוא קרוב, ולכן רואה חד. אבל הוא רואה מעט, ולזמן קצר. [נתחיל מלוויין נמוך אחד, כמו אלה שפגשתם בפרקים הקודמים. הוא קרוב, ולכן רוֹאֶה חד. אבל הוא רוֹאֶה מעט, ולזמן קצר.] |
-| c3 | 1:45.1 | 2:04.6 | We'll find an orbit that solves this. The solution creates a new problem, which leads to the next orbit. | נחפש מסלול שפותר את הבעיה. הפתרון ייצור בעיה חדשה, והיא תוביל למסלול הבא. |
-| c4 | 1:50.9 | 2:11.2 | On the way, we'll ask six questions. First: what does altitude buy, and what does it cost? | בדרך נשאל שש שאלות. הראשונה: מה קונים בגובה, ומה משלמים עליו? |
-| c5 | 1:56.5 | 2:16.9 | How do you make a satellite stand still in the sky? | איך גורמים ללוויין לעמוד במקום בשמיים? |
-| c6 | 1:59.2 | 2:20.3 | How do you serve the far north? | איך משרתים את הצפון הרחוק? |
-| c7 | 2:00.9 | 2:23.2 | How do you see the whole Earth up close, and always in the same light? | איך רואים את כל כדור הארץ מקרוב, ותמיד באותו אור? |
-| c8 | 2:04.7 | 2:28.5 | How do you return to exactly the same point? | איך חוזרים בדיוק לאותה נקודה? |
-| c9 | 2:07.3 | 2:31.4 | And what do you do when one satellite isn't enough? | ומה עושים כשלוויין אחד לא מספיק? |
-| T3 | 2:10.5 | 2:35.2 | (0.6 s without narration) | |
-| d1 | 2:11.1 | 2:35.8 | By the end, you'll be able to read a line like this: seven hundred eighty-six kilometers, sun-synchronous, ten thirty, a cycle of ten days. | בסוף הדרך תדעו לקרוא שורה כזאת: 786 ק״מ, הליוסינכרוני, 10:30, מחזור של 10 ימים. [בסוף הדרך תדעו לקרוא שורה כזאת: שבע מאות שמונים ושישה קילומטר, הֶלְיוֹסִינְכְרוֹנִי, עשר וחצי, מחזור של עשרה ימים.] |
-| d2 | 2:19.9 | 2:44.8 | And to tell from it what this satellite is built to do, and what its designers gave up to get there. | ולהבין ממנה מה הלוויין הזה נועד לעשות, ועל מה המתכננים שלו ויתרו כדי להשיג את זה. |
-| d3 | 2:24.8 | 2:52.9 | And you'll go the other way too: take a mission, and choose its orbit. The chapter ends with an orbit proposal of your own. | ותדעו גם ללכת בכיוון ההפוך: לקחת משימה, ולבחור לה מסלול. בסוף הפרק תכתבו הצעת מסלול משלכם. [ותדעו גם ללכת בכיוון ההפוך: לקחת משימה, ולבחור לה מסלול. בסוף הפרק תכתבו הַצָּעַת מסלול משלכם.] |
-| d4 | 2:31.6 | 3:01.0 | It all rests on what you already know: speed and period, the ellipse, and the ground track. | הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אליפסה, ועקבת קרקע. [הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אֶלִיפְּסָה, וְעִקְבַת קרקע.] |
-| d5 | 2:37.0 | 3:07.2 | All you need is simple arithmetic. The formulas wait on the side, if you want them. | כל מה שצריך זה חשבון פשוט. הנוסחאות מחכות בצד, למי שרוצה. |
-| d6 | 2:41.8 | 3:12.9 | We start with the first decision: altitude. | מתחילים מההחלטה הראשונה: הגובה. [מתחילים מההחלטה הראשונה: הַגּוֹבַהּ.] |
-| END | 2:46.2 | 3:16.9 | (0.8 s without narration) | |
+| a1 | 0:08.1 | 0:08.2 | It has no motor, and it isn't tracking anything. And yet, the broadcast never stops. | אין לה מנוע, והיא לא עוקבת אחרי שום דבר. ובכל זאת, השידור לא נפסק. |
+| a2 | 0:13.6 | 0:13.5 | Its satellite is almost thirty-six thousand kilometers above the equator, and seems to hang in place. | הלוויין שלה נמצא כמעט 36,000 ק״מ מעל קו המשווה, ונראה תלוי במקום. [הלוויין שלה נמצא כמעט שלושים ושישה אלף קילומטר מעל קו המשווה, וְנִרְאֶה תלוי במקום.] |
+| a3 | 0:19.5 | 0:20.2 | An imaging satellite, though, doesn't stay for a moment: it crosses the sky in under ten minutes, and it's gone. | לוויין צילום, לעומת זאת, לא נשאר לרגע: הוא חוצה את השמיים בפחות מעשר דקות, ונעלם. [לוויין צילום, לעומת זאת, לא נשאר לרגע: הוא חוֹצֶה את השמיים בפחות מעשר דקות, ונעלם.] |
+| a4 | 0:26.0 | 0:26.6 | It flies only a few hundred kilometers above the ground, and circles the Earth about once every hour and a half. | הוא טס כמה מאות קילומטרים בלבד מעל הקרקע, ומקיף את כדור הארץ בערך בכל שעה וחצי. |
+| a5 | 0:32.4 | 0:32.9 | And right now your phone is receiving signals from navigation satellites, fifty times farther than the space station. | ולטלפון שלכם מגיעים ברגע זה אותות מלווייני ניווט, רחוקים פי חמישים מתחנת החלל. |
+| a6 | 0:38.6 | 0:39.8 | All three are satellites. All three orbit the same Earth, and obey the same laws you learned in earlier chapters. | שלושתם לוויינים. שלושתם מקיפים את אותו כדור הארץ, ומצייתים לאותם חוקים שלמדתם בפרקים הקודמים. |
+| a7 | 0:45.4 | 0:46.6 | And yet their orbits are completely different: in altitude, shape and direction. Why? | ובכל זאת, המסלולים שלהם שונים לגמרי: בגובה, בצורה ובכיוון. למה? |
+| T1 | 0:51.9 | 0:54.4 | (0.6 s without narration) | |
+| b1 | 0:52.5 | 0:55.0 | Because an orbit is never chosen by chance. It's the first decision in planning any space mission. | כי מסלול לא בוחרים במקרה. הוא ההחלטה הראשונה בתכנון של כל משימת חלל. |
+| b2 | 0:58.2 | 1:00.7 | It decides what the satellite sees, in how much detail, how often, and in what light. | הוא קובע מה הלוויין רואה, באיזה פירוט, כל כמה זמן, ובאיזה אור. [הוא קובע מה הלוויין רוֹאֶה, באיזה פירוט, כל כמה זמן, ובאיזה אור.] |
+| b3 | 1:03.6 | 1:05.5 | It also decides how many satellites you need, and what it all costs. | והוא קובע גם כמה לוויינים צריך, וכמה כל זה יעלה. [והוא קובע גם כמה לוויינים צריך, וכמה כל זה יַעֲלֶה.] |
+| b4 | 1:07.7 | 1:09.6 | And no single orbit is good for everything. To see why, let's try swapping them. | ואין מסלול אחד שטוב לכול. כדי לראות למה, ננסה להחליף ביניהם. |
+| b5 | 1:12.4 | 1:14.9 | Raise the imaging satellite up high, so it sees more. It really does see more, but the details are lost. | נעלה את לוויין הצילום גבוה, כדי שיראה יותר. הוא באמת רואה יותר, אבל הפרטים נעלמים. [נַעֲלֶה את לוויין הצילום גבוה, כדי שיראה יותר. הוא באמת רוֹאֶה יותר, אבל הפרטים נעלמים.] |
+| b6 | 1:18.8 | 1:21.5 | Bring the TV satellite down close, for a strong signal. Now it passes in minutes, and the dish loses it. | נוריד את לוויין הטלוויזיה קרוב, כדי שהאות יהיה חזק. עכשיו הוא חולף בדקות, והצלחת מאבדת אותו. [נוריד את לוויין הטלוויזיה קרוב, כדי שהאות יהיה חזק. עכשיו הוא חולף בדקות, וְהַצַּלַּחַת מאבדת אותו.] |
+| b7 | 1:25.2 | 1:29.1 | Every orbit gives something, and takes something else. Every orbit is a deal. | כל מסלול נותן משהו, ולוקח משהו אחר. כל מסלול הוא עסקה. [כל מסלול נותן משהו, ולוקח משהו אַחֵר. כל מסלול הוא עִסְקָה.] |
+| T2 | 1:30.4 | 1:35.0 | (0.6 s without narration) | |
+| c1 | 1:31.0 | 1:35.6 | This chapter walks through the catalog of orbits, from the lowest to the farthest, but not as a list. | בפרק הזה נעבור על קטלוג המסלולים, מהנמוך ביותר ועד הרחוק ביותר, אבל לא כרשימה. |
+| c2 | 1:36.6 | 1:42.3 | We start with one low satellite, like those of the earlier chapters. It's close, so its view is sharp. But it sees little, and only briefly. | נתחיל מלוויין נמוך אחד, כמו אלה שפגשתם בפרקים הקודמים. הוא קרוב, ולכן רואה חד. אבל הוא רואה מעט, ולזמן קצר. [נתחיל מלוויין נמוך אחד, כמו אלה שפגשתם בפרקים הקודמים. הוא קרוב, ולכן רוֹאֶה חד. אבל הוא רוֹאֶה מעט, ולזמן קצר.] |
+| c3 | 1:45.1 | 1:51.1 | We'll find an orbit that solves this. The solution creates a new problem, which leads to the next orbit. | נחפש מסלול שפותר את הבעיה. הפתרון ייצור בעיה חדשה, והיא תוביל למסלול הבא. |
+| c4 | 1:50.9 | 1:58.0 | On the way, we'll ask six questions. First: what does altitude buy, and what does it cost? | בדרך נשאל שש שאלות. הראשונה: מה קונים בגובה, ומה משלמים עליו? |
+| c5 | 1:56.5 | 2:04.1 | How do you make a satellite stand still in the sky? | איך גורמים ללוויין לעמוד במקום בשמיים? |
+| c6 | 1:59.2 | 2:07.2 | How do you serve the far north? | איך משרתים את הצפון הרחוק? |
+| c7 | 2:00.9 | 2:09.3 | How do you see the whole Earth up close, and always in the same light? | איך רואים את כל כדור הארץ מקרוב, ותמיד באותו אור? |
+| c8 | 2:04.7 | 2:13.6 | How do you return to exactly the same point? | איך חוזרים בדיוק לאותה נקודה? |
+| c9 | 2:07.3 | 2:16.1 | And what do you do when one satellite isn't enough? | ומה עושים כשלוויין אחד לא מספיק? |
+| T3 | 2:10.5 | 2:19.4 | (0.6 s without narration) | |
+| d1 | 2:11.1 | 2:20.0 | By the end, you'll be able to read a line like this: seven hundred eighty-six kilometers, sun-synchronous, ten thirty, a cycle of ten days. | בסוף הדרך תדעו לקרוא שורה כזאת: 786 ק״מ, הליוסינכרוני, 10:30, מחזור של 10 ימים. [בסוף הדרך תדעו לקרוא שורה כזאת: שבע מאות שמונים ושישה קילומטר, הֶלְיוֹסִינְכְרוֹנִי, עשר וחצי, מחזור של עשרה ימים.] |
+| d2 | 2:19.9 | 2:28.9 | And to tell from it what this satellite is built to do, and what its designers gave up to get there. | ולהבין ממנה מה הלוויין הזה נועד לעשות, ועל מה המתכננים שלו ויתרו כדי להשיג את זה. |
+| d3 | 2:24.8 | 2:34.7 | And you'll go the other way too: take a mission, and choose its orbit. The chapter ends with an orbit proposal of your own. | ותדעו גם ללכת בכיוון ההפוך: לקחת משימה, ולבחור לה מסלול. בסוף הפרק תכתבו הצעת מסלול משלכם. [ותדעו גם ללכת בכיוון ההפוך: לקחת משימה, ולבחור לה מסלול. בסוף הפרק תכתבו הַצָּעַת מסלול משלכם.] |
+| d4 | 2:31.6 | 2:43.1 | It all rests on what you already know: speed and period, the ellipse, and the ground track. | הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אליפסה, ועקבת קרקע. [הכול נשען על מה שכבר למדתם: מהירות וזמן מחזור, אליפסה, וְעִקְבַת קרקע.] |
+| d5 | 2:37.0 | 2:49.1 | All you need is simple arithmetic. The formulas wait on the side, if you want them. | כל מה שצריך זה חשבון פשוט. הנוסחאות מחכות בצד, למי שרוצה. |
+| d6 | 2:41.8 | 2:54.0 | We start with the first decision: altitude. | מתחילים מההחלטה הראשונה: הגובה. [מתחילים מההחלטה הראשונה: הַגּוֹבַהּ.] |
+| END | 2:46.2 | 2:58.7 | (0.8 s without narration) | |
 
 ## Fact log
 
@@ -90,8 +90,8 @@ All checked on 2026-12-09.
 
 ## Production (2026-12-09)
 
-- Output: `courses/apollo/chapters/04-orbit-types/videos/opening-en.mp4` (2:47), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; poster `opening-en-poster.jpg` (the three orbits to scale around the Earth (low, navigation, geostationary), each with its chip, and the question mark, no caption). The chapter page shows it through `videos.opening.versions` in `data/00-meta.json` (one version for now, so no language switch; the Hebrew version is added there when it is recorded).
-- English narration: Microsoft neural voice en-US-AndrewNeural (Edge read-aloud). Hebrew narration: not recorded yet (the `say` text, with niqqud on the words in `MARKED`, is ready). 5 English takes, one request each.
-- Timing: `opening/timeline.en.json` next to this file, measured from the takes by `tools/video/build_timeline.py --video ch04_opening`; `opening/timeline.he.json` is still an estimate from word counts.
+- Output: `courses/apollo/chapters/04-orbit-types/videos/opening-en.mp4` (2:47) and `opening-he.mp4` (2:60), 1920x1080, 30 fps, H.264 High@4.1 (CRF 20) + AAC 128 kbps, faststart; posters `opening-en-poster.jpg` and `opening-he-poster.jpg` (the three orbits to scale around the Earth (low, navigation, geostationary), each with its chip, and the question mark, no caption). The chapter page shows a language switch (English first, Hebrew second) through `videos.opening.versions` in `data/00-meta.json`; the choice is shared with the other videos of the course (`campus:course:apollo:videoLang`).
+- English narration: Microsoft neural voice en-US-AndrewNeural (Edge read-aloud). Hebrew narration: ElevenLabs eleven_v4, voice Itamar, Israeli Hebrew Narrator (l7Q9rbdCC6j3J5dNlOOg). 5 English takes, one request each.
+- Timing: `opening/timeline.en.json` and `opening/timeline.he.json` next to this file, measured from the takes by `tools/video/build_timeline.py --video ch04_opening`.
 - Pictures: drawn in code (`tools/video/core.js`, `tools/video/ch01_kit.js`, `tools/video/../../courses/apollo/chapters/04-orbit-types/sims/00-land.js`, `tools/video/ch04_kit.js`, `tools/video/ch04_opening.js`); the timeline's language picks every word on screen. No video-model generation. Steps: `tools/video/README.md`.
 - Cost: No credits: a free voice (Microsoft en-US-AndrewNeural through Edge read-aloud) and speech-to-text run locally.

@@ -24,11 +24,18 @@
   "opening": {
    "title": "סרטון פתיחה: למה מסלול לא נשאר במקומו?",
    "minutes": 3,
-   "outline": "תחנת החלל מאבדת שני קילומטרים בחודש, מישור המסלול שלה מסתובב חמש מעלות ביום, ולוויין תקשורת שורף דלק רק כדי לעמוד במקום. מי מזיז את המסלולים, וכמה עולה להחזיר אותם.",
-   "src": "videos/opening-en.mp4",
-   "poster": "videos/opening-en-poster.jpg",
+   "outline": "49 לוויינים שוגרו ב-2022, ו-38 מהם נשרפו בתוך ימים בלי שדבר התקלקל. מסלול אינו מסילה: תחנת החלל מאבדת שני קילומטרים בחודש, המישור שלה מסתובב חמש מעלות ביום, ולוויין תקשורת שורף דלק רק כדי לעמוד במקום. שש השאלות של הפרק.",
+   "src": "videos/opening-he.mp4",
+   "poster": "videos/opening-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/opening.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/opening-he.mp4",
+     "poster": "videos/opening-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -41,11 +48,18 @@
   "t1": {
    "title": "סיכום נושא 1: פחיסות כדור הארץ ופרצסיה של קו הצמתים",
    "minutes": 3,
-   "outline": "כדור הארץ כדור ועוד חגורה. המשיכה אל מישור המשווה לא מפילה את המסלול אלא מסובבת אותו, כמו סביבון. הנוסחה של הספר, והמספרים: חמש מעלות ביום לתחנת החלל, אפס למסלול קוטבי.",
-   "src": "videos/t1-en.mp4",
-   "poster": "videos/t1-en-poster.jpg",
+   "outline": "שלושה מה'קבועים' של המסלול אינם קבועים. כדור הארץ הוא כדור ועוד חגורה; המשיכה אל מישור המשווה לא מפילה את המסלול אלא מסובבת אותו, כמו סביבון. נוסחת הספר ושלושת הדברים שהקצב תלוי בהם: חמש מעלות ביום לתחנת החלל, אפס למסלול קוטבי, מזרחה במסלול נסוג.",
+   "src": "videos/t1-he.mp4",
+   "poster": "videos/t1-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t1.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t1-he.mp4",
+     "poster": "videos/t1-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -57,12 +71,19 @@
   },
   "t2": {
    "title": "סיכום נושא 2: סיבוב קו האפסידים והפרעות כבידה נוספות",
-   "minutes": 3,
-   "outline": "האליפסה מסתובבת בתוך המישור שלה, חוץ מבנטייה של 63.4 מעלות. שדה כבידה גבשושי, השמש, הירח ולחץ האור, וגרף אחד שמראה מי שולט בכל גובה.",
-   "src": "videos/t2-en.mp4",
-   "poster": "videos/t2-en-poster.jpg",
+   "minutes": 4,
+   "outline": "האליפסה מסתובבת בתוך המישור שלה, חוץ מבנטייה של 63.4 מעלות. שדה כבידה לא אחיד, הירח, השמש ולחץ האור; מה מחזורי ומה מצטבר; וגרף אחד שמראה מי שולט בכל גובה, ולמה רק הגרר מוריד את המסלול.",
+   "src": "videos/t2-he.mp4",
+   "poster": "videos/t2-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t2.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t2-he.mp4",
+     "poster": "videos/t2-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -74,12 +95,19 @@
   },
   "t3": {
    "title": "סיכום נושא 3: גרר אטמוספרי ודעיכת מסלול",
-   "minutes": 3,
-   "outline": "כוח זעיר שלא מפסיק לרגע. הצפיפות מול הגובה ומול פעילות השמש, למה המסלול מתעגל והלוויין מאיץ, וכמה זמן לוויין נשאר בכל גובה.",
-   "src": "videos/t3-en.mp4",
-   "poster": "videos/t3-en-poster.jpg",
+   "minutes": 4,
+   "outline": "כוח במשקל של גרגיר אורז שלא מרפה לרגע. הצפיפות מול הגובה, מול פעילות השמש ומול יום ולילה; למה המסלול מתעגל והלוויין מאיץ; וכמה זמן לוויין נשאר בכל גובה: טווח, ולא מספר.",
+   "src": "videos/t3-he.mp4",
+   "poster": "videos/t3-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t3.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t3-he.mp4",
+     "poster": "videos/t3-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -91,12 +119,19 @@
   },
   "t4": {
    "title": "סיכום נושא 4: תמרונים",
-   "minutes": 3,
-   "outline": "Δv כמטבע. שתי פעימות להעלאת גובה, ומה קורה אחרי אחת בלבד. משולש המהירויות של שינוי נטייה, ולמה מעלה אחת עולה כמו מאות קילומטרים של גובה.",
-   "src": "videos/t4-en.mp4",
-   "poster": "videos/t4-en-poster.jpg",
+   "minutes": 4,
+   "outline": "שלושה כללים לפעימה, ו-Δv כמטבע שהדלק גדל מהר ממנו. שתי פעימות קדימה להעלאת גובה, ומה קורה אחרי אחת בלבד. משולש המהירויות של שינוי נטייה, ולמה מעלה אחת עולה כמו מאות קילומטרים של גובה. סולם אחד: מה זול, מה משאירים למשגר, וממה נמנעים.",
+   "src": "videos/t4-he.mp4",
+   "poster": "videos/t4-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t4.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t4-he.mp4",
+     "poster": "videos/t4-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -109,11 +144,18 @@
   "t5": {
    "title": "סיכום נושא 5: תחזוקת מסלול וסילוק בסוף החיים",
    "minutes": 3,
-   "outline": "שיני המסור של תחנת החלל, התיבה של לוויין גאוסטציונרי, תקציב Δv שקובע את אורך החיים, ומה עושים בסוף: למטה תוך חמש או 25 שנים, או למעלה למסלול קבורה.",
-   "src": "videos/t5-en.mp4",
-   "poster": "videos/t5-en-poster.jpg",
+   "outline": "שיני המסור של תחנת החלל, התיבה של לוויין גאוסטציונרי, ותקציב Δv שקובע את אורך החיים. ובסוף מפנים את המסלול: למטה אל האטמוספרה (25 שנים לפי ההנחיות הבין-לאומיות, חמש לפי הכללים החדשים), או למעלה למסלול קבורה, ותמיד פסיבציה.",
+   "src": "videos/t5-he.mp4",
+   "poster": "videos/t5-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t5.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t5-he.mp4",
+     "poster": "videos/t5-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -125,12 +167,19 @@
   },
   "t6": {
    "title": "סיכום נושא 6: שימושים בהפרעות מסלול",
-   "minutes": 3,
-   "outline": "אותה פחיסות שמקלקלת מסלולים בונה את המסלול ההליוסינכרוני, את המסלול הנעול ואת המסלול הקפוא. החישוב של הספר, צעד אחרי צעד, וטבלה אחת שמסכמת את כל ההפרעות.",
-   "src": "videos/t6-en.mp4",
-   "poster": "videos/t6-en-poster.jpg",
+   "minutes": 4,
+   "outline": "הפרעות פועלות בקצב ידוע מראש, ולכן אפשר לרתום אותן. הפחיסות מסובבת את המישור יחד עם השמש (97.8° בגובה 600 ק״מ), מתקנת את גובה הנעילה לפי הנטייה, ויחד עם האי-סימטריה בין צפון לדרום מקפיאה את הפריגיאה. ובסוף: שינוי מישור בלי דלק, וטבלה אחת של במה נלחמים ובמה משתמשים.",
+   "src": "videos/t6-he.mp4",
+   "poster": "videos/t6-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/t6.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t6-he.mp4",
+     "poster": "videos/t6-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -143,11 +192,18 @@
   "summary": {
    "title": "סיכום הפרק: מסלול הוא דבר שמתחזקים",
    "minutes": 3,
-   "outline": "כל ההפרעות בחמש דקות: מי מסובב, מי מעוות, מי מוריד. מה מתקנים בדלק, מה מנצלים, ואיך נראים חייו של לוויין מהשיגור ועד הפינוי.",
-   "src": "videos/summary-en.mp4",
-   "poster": "videos/summary-en-poster.jpg",
+   "outline": "כל ההפרעות בחמש דקות: מי מסובב, מי מטה ומי מוריד. מה מתקנים בדלק ומה מקבלים בחינם, ואיך נראים חייו של לוויין צילום אחד, מהשיגור ועד הפינוי. מסלול אינו מסילה; הוא מצב שמחזיקים.",
+   "src": "videos/summary-he.mp4",
+   "poster": "videos/summary-he-poster.jpg",
    "script": "courses/apollo/chapters/05-perturbations-and-maneuvers/videos/summary.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/summary-he.mp4",
+     "poster": "videos/summary-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",

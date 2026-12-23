@@ -56,7 +56,7 @@ ROWS = [
     # ---- B · The critical inclination
     dict(id="T1", dur=0.6),
     dict(id="b1", en="In small omega's formula, the cosine gives way to the bracket four minus five sine squared of the inclination.",
-         he="בנוסחה של אומגה קטנה, במקום הקוסינוס מופיע הסוגר (4 − 5·sin² i).",
+         he="בנוסחה של אומגה קטנה, במקום הקוסינוס מופיע הסוגר \u200e(4 − 5·sin² i)\u200e.",   # LRM marks keep the formula from flipping
          say="בנוסחה של אוֹמֶגָה קטנה, במקום הקוסינוס מופיע הסוגר ארבע פחות חמש סינוס בריבוע של הנטייה.",
          cues=dict(en=["omega's", "bracket"], he=["קטנה", "הסוגר"])),
     dict(id="b2", en="At zero inclination it equals four, and perigee moves forward. As the inclination grows it drops, and at sixty-three point four degrees it hits zero.",

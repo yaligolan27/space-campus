@@ -100,6 +100,7 @@ ROWS = [
          cues=dict(en=["turns", "circle"], he=["מסובב", "מעגל"])),
     dict(id="c4", en="The radius of the circle: mass times the speed across the field, over charge times field strength. Twice the field, half the circle.",
          he="רדיוס המעגל: המסה כפול המהירות שניצבת לשדה, חלקי המטען כפול עוצמת השדה. שדה חזק פי שניים, מעגל קטן פי שניים.",
+         say="רדיוס המעגל: הַמַּסָּה כפול המהירות שניצבת לשדה, חלקי המטען כפול עוצמת השדה. שדה חזק פי שניים, מעגל קטן פי שניים.",
          cues=dict(en=["mass", "charge", "Twice"], he=["המסה", "המטען", "חזק"])),
     dict(id="c5", en="For example: a solar-wind proton, at four hundred kilometers per second in a field of fifty nanotesla, turns in a circle of radius eighty-four kilometers, once every one point three seconds.",
          he="דוגמה: פרוטון של רוח השמש, ב-400 ק״מ בשנייה ובשדה של 50 ננו-טסלה, מסתובב במעגל שרדיוסו 84 ק״מ, פעם ב-1.3 שניות.",
@@ -107,7 +108,7 @@ ROWS = [
          cues=dict(en=["proton", "eighty-four", "once"], he=["פרוטון", "שמונים", "פעם"])),
     dict(id="c6", en="At a slant, the circle opens into a helix around the field line. So a charged particle does not cross field lines easily: it moves along them.",
          he="ואם המטען נע באלכסון, המעגל נפתח לסליל סביב קו השדה. כלומר, חלקיק טעון אינו חוצה קווי שדה בקלות: הוא נע לאורכם.",
-         say="וְאִם המטען נע באלכסון, המעגל נפתח לִסְלִיל סביב קו השדה. כלומר, חלקיק טעון אינו חוֹצֶה קווי שדה בקלות: הוא נע לאורכם.",
+         say="וְאִם המטען נָע באלכסון, המעגל נפתח לִסְלִיל סביב קו השדה. כלומר, חלקיק טעון אינו חוֹצֶה קווי שדה בקלות: הוא נָע לאורכם.",
          cues=dict(en=["helix", "along"], he=["לסליל", "לאורכם"]), hold=0.4),
     # ---- D · The Earth's field and the magnetosphere
     dict(id="T3", dur=0.6),
@@ -182,6 +183,8 @@ VOICE = {"en": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)",
 # NIQQUD: the voice reads unvocalized Hebrew and guesses, and the speech-to-text check cannot hear a homograph. Every word
 # below is sent with niqqud in say (never in he): (row id, the word exactly as in say, why, the intended reading).
 MARKED = [
+    ("c6", "נָע", "read right", "na (moves)"),
+    ("c4", "הַמַּסָּה", "read right", "ha-masa (the mass), not hamasa"),
     ("a1", "פְּלַזְמָה", "loanword (plasma)", "plazma"),
     ("a3", "פְּלַזְמָה", "loanword (plasma)", "plazma"),
     ("a3", "פְּלִיטַת", "homograph: plitat (emission of, construct) vs pletat (refugee of)", "plitat"),
