@@ -21,22 +21,21 @@
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>if (window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('trip');</script>
 <style>
-/* "המסלול": the tokens of the new design language (2026-12). Night is the default, like the rest of the site; day is
-   data-theme="light". Every name starts with --m- so nothing here collides with the tokens of the current design (tokens.css).
-   Roles: blue = the main action, amber "sun" = where you are now and the streak, green = correct, and one colour per part
-   of a course (blue, teal, coral, violet). The -d shade is the bottom edge of a pressable thing, -s is a soft fill, -i is
-   text on that fill. Pairs of text and fill were checked for contrast (4.5:1, or 3:1 for large bold text). */
+/* The tokens of the campus (2026-12-23): photographs of space fill the screens, and the words stand on their dark side. So the
+   campus is always dark. White is the main action and what is done, amber "sun" is where you are now, green = correct, coral =
+   wrong. The -d shade is the pressed state, -s is a soft fill, -i is text on that fill. Every name starts with --m- so nothing
+   here collides with the tokens of the previous pages (tokens.css). Pairs of text and fill were checked for contrast (4.5:1).
+   data-theme="light" stays for the entry page (campus/landing.html), which reads these names on its own. */
 :root{
-  --m-bg:#0A0F26;--m-sf:#151D45;--m-sf2:#1C2656;--m-ink:#F2F5FF;--m-ink2:#D5DBF5;--m-mut:#A1ABD6;--m-line:#27316A;--m-line2:#3A4688;
-  --m-pri:#3D6BF2;--m-prid:#2647B5;--m-pris:#1C2B66;--m-prii:#9DB6FF;
-  --m-sun:#FFC233;--m-sund:#B38600;--m-suns:#3B2F0C;--m-suni:#FFD978;--m-on-sun:#3D2A00;
-  --m-teal:#2CC7B5;--m-teals:#0F3B3C;--m-teali:#7BE6D9;
-  --m-coral:#FF7D5C;--m-corals:#47221B;--m-corali:#FFAD98;
-  --m-vio:#9C86FF;--m-vios:#2B2365;--m-vioi:#C6BAFF;
-  --m-ok:#12A160;--m-okd:#0B7444;--m-oks:#0F3B2C;--m-oki:#6BE3A8;
-  --m-hero:#2550D6;--m-herod:#1A3AA3;--m-todo:#7C87B8;
-  --m-glow:radial-gradient(900px 420px at 70% -120px,#1B2B78 0%,transparent 70%);
-  --m-stars:radial-gradient(1.2px 1.2px at 40px 60px,#ffffffb0 50%,transparent 51%),radial-gradient(1px 1px at 150px 210px,#ffffff80 50%,transparent 51%),radial-gradient(1.4px 1.4px at 260px 90px,#cfe0ffb0 50%,transparent 51%),radial-gradient(1px 1px at 330px 300px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 440px 170px,#ffffff90 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90px 380px,#ffe9b0a0 50%,transparent 51%),radial-gradient(1px 1px at 210px 450px,#ffffff70 50%,transparent 51%),radial-gradient(1px 1px at 480px 420px,#ffffff80 50%,transparent 51%),radial-gradient(1px 1px at 380px 30px,#ffffff60 50%,transparent 51%),radial-gradient(1px 1px at 20px 250px,#ffffff60 50%,transparent 51%);
+  --m-bg:#02040B;--m-sf:#0C1122;--m-sf2:#171D33;--m-ink:#FFFFFF;--m-ink2:#E3E6EE;--m-mut:#BFC4D1;--m-line:rgba(255,255,255,.16);--m-line2:rgba(255,255,255,.3);
+  --m-pri:#FFFFFF;--m-prid:#C9D1EA;--m-pris:rgba(255,255,255,.12);--m-prii:#FFFFFF;--m-on-pri:#0B1230;
+  --m-sun:#FFB81C;--m-sund:#B38600;--m-suns:rgba(255,184,28,.18);--m-suni:#FFD98A;--m-on-sun:#2B1B00;
+  --m-teal:#67DAB2;--m-teals:rgba(103,218,178,.14);--m-teali:#9BE8CF;--m-on-teal:#04231A;
+  --m-coral:#FF9C8A;--m-corals:rgba(255,156,138,.14);--m-corali:#FFB3A5;--m-on-coral:#3A0B02;
+  --m-vio:#C4ACF2;--m-vios:rgba(196,172,242,.16);--m-vioi:#D9C9FA;--m-on-vio:#1A0F38;
+  --m-ok:#7BE3A6;--m-okd:#3FA06C;--m-oks:rgba(123,227,166,.14);--m-oki:#7BE3A6;--m-on-ok:#06251A;
+  --m-hero:#0C1122;--m-herod:#02040B;--m-todo:#8A92AC;
+  --m-glow:none;--m-stars:none;
   --m-font:"Rubik","Noto Sans Hebrew","Segoe UI","Arial Hebrew",Arial,sans-serif;
 }
 :root[data-theme="light"]{
@@ -223,8 +222,8 @@ a{color:inherit}
 <div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2></div>
 </section>
 <section class="part campus" data-at="4" aria-label="הקמפוס מבפנים">
-<div class="scr" id="scr"><img src="../assets/entry/screen-lesson.webp?v=9d04f283" alt="שיעור בקמפוס, עם הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
-<div class="phn" id="phn"><img src="../assets/entry/phone-streak.webp?v=3a84132c" alt="סוף החזרה היומית בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
+<div class="scr" id="scr"><img src="../assets/entry/screen-lesson.webp?v=1ad679c7" alt="נושא בקמפוס: הסבר לצד הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
+<div class="phn" id="phn"><img src="../assets/entry/phone-streak.webp?v=b3a195c9" alt="סוף התרגול היומי בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
 </section>
 <section class="part last" id="enter" data-at="5">
 <picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/whole-m.webp"><img src="../assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>

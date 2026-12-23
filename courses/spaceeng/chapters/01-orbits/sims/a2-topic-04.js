@@ -85,9 +85,12 @@
   function earth3(ctx, api, view, C, R, rot, mark) {
     var c = api.project([0, 0, 0], view), rad = view.scale * R, g, m, lat, lon, pts;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, 7); ctx.fill();
+    var ph = window.Campus && Campus.earth && Campus.earth(ctx, c.x, c.y, rad, { lat0: view.pitch / DEG, lon0: (rot == null ? 30 : -90 - rot / DEG) - view.yaw / DEG });      /* the photograph, in a lesson */
+    if (!ph) {
     g = ctx.createRadialGradient(c.x - rad * 0.3, c.y - rad * 0.3, rad * 0.1, c.x, c.y, rad);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33'); ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    }
     if (rot != null) for (m = 0; m < 12; m++) {
       lon = rot + m * 30 * DEG; pts = [];
       for (lat = -90; lat <= 90; lat += 6) pts.push([R * Math.cos(lat * DEG) * Math.cos(lon), R * Math.cos(lat * DEG) * Math.sin(lon), R * Math.sin(lat * DEG)]);
@@ -113,6 +116,7 @@
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   }
   function earth(ctx, cx, cy, R, C) {
+    if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
@@ -137,7 +141,9 @@
   /* Label pushed away from the Earth's centre on the screen. */
   function tag(ctx, api, view, p, s, color, font, push, rtl, shift) {
     var q = api.project(p, view), c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    text(ctx, s, q.x + dx / len * (push || 0) * 1.6, q.y + dy / len * (push || 0) + (shift || 0), color, font, 'center', rtl);
+    /* a name never leaves the picture, also in the low frame of a phone */
+    ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.clientWidth || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
+    text(ctx, s, Math.max(hw, Math.min(W - hw, q.x + dx / len * (push || 0) * 1.6)), Math.max(10, q.y + dy / len * (push || 0) + (shift || 0)), color, font, 'center', rtl);
   }
   function close2(api, view, p1, p2) { var q1 = api.project(p1, view), q2 = api.project(p2, view); return Math.abs(q1.x - q2.x) < 80 && Math.abs(q1.y - q2.y) < 22; }
 
@@ -235,6 +241,39 @@
     }
     api.onDraw(draw);
     api.loop(function (dt) { if (run) { f = (f + dt * 10) % 100; syncing = true; fs.set(f); syncing = false; } });
+  });
+
+  /* =====================================================================================
+     Topic 8: one month in the life of an orbit that nobody corrects (the table of step 1): the plane turns, the perigee moves, the inclination stays.
+     Rates of the space station's orbit: 4.951 deg a day westward, 3.703 deg a day, 70 metres a day. The ellipse is exaggerated so that the perigee can be seen.
+     ===================================================================================== */
+  Campus.sim('t8-month', function (host, api) {
+    var C = api.colors, cv = api.canvas((window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, own = false, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24;
+    var ds = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 30, step: 0.1, value: 0, digits: 0, unit: 'ימים', onInput: function () { if (!own) run = false; } });
+    api.button('להריץ חודש', function () { go(0); run = true; });
+    var say = quiet(api.readout());
+    api.note('הזוויות והגובה כמו בטבלה. האליפסה מוגזמת מאוד, כדי שהפריגיאה תיראה: המסלול האמיתי כמעט עגול ונמוך בהרבה. גררו את התמונה כדי לסובב אותה.');
+    function go(v) { own = true; ds.set(v); own = false; }
+    api.onState(function (s) { run = false; if (s.d != null) go(s.d); });
+    (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; api.redraw(); } }); })();
+    api.loop(function (dt) { if (!run) return; if (ds.value >= 30) { run = false; return; } go(Math.min(30, ds.value + dt * 3)); api.redraw(); });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, d = ds.value, Om = norm360(120 - 4.951 * d), om = 30 + 3.703 * d, alt = 420 - 0.07 * d, foot = 58, view = mkView({ w: w, h: h - foot }, yawDeg, 0.5, 4.9, 4.4, 0.05), P0 = pos(A * (1 - E), I, 120 * DEG, 30 * DEG), P = pos(A * (1 - E), I, Om * DEG, om * DEG);
+      ctx.clearRect(0, 0, w, h);
+      function layer(back) {
+        disc3(ctx, api, view, 0, 0, 1, 1.5, back, C.a + '16'); line3(ctx, api, view, ringPts(1.5, 0, 0, 90), back, C.a + '55', 1);
+        if (d > 0.3) { line3(ctx, api, view, orbPts(A, E, I, 120 * DEG, 30 * DEG, 160), back, C.muted, 1.6, [5, 6]); line3(ctx, api, view, arcPts(1.5, 120 * DEG, (120 - 4.951 * d) * DEG, 80), back, C.b, 4); }
+        line3(ctx, api, view, linePts([0, 0, 0], pos(1.5, 0, Om * DEG, 0), 20), back, C.b, 2.2); line3(ctx, api, view, linePts([0, 0, 0], P, 24), back, C.d, 1.8, [4, 4]);
+        line3(ctx, api, view, orbPts(A, E, I, Om * DEG, om * DEG, 160), back, C.you, 3); dot3(ctx, api, view, P, back, 6, C.d); dot3(ctx, api, view, pos(1.5, 0, Om * DEG, 0), back, 5, C.b);
+      }
+      layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
+      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 16, true); if (d > 2) text(ctx, 'ביום הראשון', 12, 14, C.muted, SMALL, 'left', true);
+      if (d > 2) { ctx.save(); ctx.strokeStyle = C.muted; ctx.setLineDash([5, 6]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(12, 28); ctx.lineTo(74, 28); ctx.stroke(); ctx.restore(); }
+      /* the four numbers of the table, right to left */
+      [['נטייה', '51.6°', C.text], ['מישור, Ω', fmt(Om, 1) + '°', C.b], ['פריגיאה, ω', fmt(om, 1) + '°', C.d], ['גובה, ק"מ', fmt(alt, 1), C.text]].forEach(function (q, k) { var x = w - w / 8 - k * w / 4; text(ctx, q[0], x, h - 40, C.muted, '500 ' + (w < 420 ? 12 : 13) + 'px "Noto Sans Hebrew", sans-serif', 'center', true); text(ctx, q[1], x, h - 17, q[2], '700 ' + (w < 420 ? 15 : 17) + 'px "Noto Sans Hebrew", sans-serif'); });
+      var n = Math.floor(d + 1e-6);
+      say(n < 1 ? 'היום הראשון. מכאן והלאה אף אחד לא מתקן את המסלול.' : 'אחרי ' + (n === 1 ? 'יום אחד' : n + ' ימים') + ': מישור המסלול הסתובב ב-<b>' + fmt(4.951 * n, 0) + '°</b>, הפריגיאה זזה ב-' + fmt(3.703 * n, 0) + '°, והגובה ירד ב-' + (0.07 * n < 1 ? fmt(70 * n, 0) + ' מטר' : fmt(0.07 * n, 1) + ' ק"מ') + '. הנטייה לא השתנתה.');
+    });
   });
 
   /* =====================================================================================

@@ -364,8 +364,8 @@ def aside(label, n, kind=""):
 class Deep:
     """Collects the blocks of one lesson's deep reading."""
 
-    def __init__(self, slug, secs, check_sec, guesses=None):
-        self.slug, self.secs, self.check_sec, self.guesses = slug, secs, check_sec, guesses or {}
+    def __init__(self, ch, slug, secs, check_sec, guesses=None):
+        self.ch, self.slug, self.secs, self.check_sec, self.guesses = ch, slug, secs, check_sec, guesses or {}
         self.blocks, self.sims, self.placed = [], [], set()
 
     def add(self, b):
@@ -388,13 +388,20 @@ class Deep:
                 sid = k.attrs.get("id")
                 self.head(ptext(k), sid if sid in self.secs else None)
             elif t == "p":
-                cls = "xp x-lead" if c & {"topic-sub", "guiding-q"} else "xp x-next" if "next-up" in c else "xp"
+                cls = "xp x-lead" if c & {"topic-sub", "guiding-q"} else "xp x-next" if "next-up" in c else "xp x-try" if "try" in c else "xp"
                 self.add(hblock(f'<p class="{cls}">{ihtml(k.kids)}</p>'))
             elif t == "div" and "check" in c:
                 qid = k.attrs.get("data-q")
                 sec = self.check_sec.get(qid)
                 if "guess" in c and qid in self.guesses:      # a guess before a simulation: next to the check of its section, never instead of it
-                    self.add({"t": "guess", "q": self.guesses[qid]})
+                    b = {"t": "guess", "q": self.guesses[qid]}
+                    if k.attrs.get("data-pic"):               # the photograph it is asked on: img/<name>.webp of the chapter
+                        rel = f'img/{k.attrs["data-pic"]}.webp'
+                        if (self.ch / rel).is_file():
+                            b["pic"] = media_url(self.ch, rel, CID, self.slug)
+                        else:
+                            warn(f"{self.slug}: {rel} is missing")
+                    self.add(b)
                     if sec:
                         self.placed.add(sec)
                 elif sec and sec not in self.placed:
@@ -680,6 +687,29 @@ def gloss_defs(slug):
     return set(re.findall(r"Campus[.]gloss[(]\s*['\"]([^'\"]+)['\"]", js))
 
 
+def guide_of(g, pid, ch, slug, topics):
+    """What the author of a chapter chose for the lesson screen (data/80-flow.json, "guide"; docs/lesson.md): the
+    questions on the way, the pictures of what to take, the challenge of each topic, the concept map and the task of the
+    chapter. Here only its topics get their numbers in the campus, and its pictures their address."""
+    def pics(x):
+        if isinstance(x, list):
+            return [pics(y) for y in x]
+        if not isinstance(x, dict):
+            return x
+        out = {k: pics(v) for k, v in x.items()}
+        if out.get("pic"):                # "sunrise", or "01-orbits/earth-air": a photograph of another chapter of the course
+            of, _, name = out["pic"].rpartition("/")
+            home = ch.parent / of if of else ch
+            if not (home / "img" / f"{name}.webp").is_file():
+                raise SystemExit(f"{slug}: guide: there is no photograph {out['pic']}")
+            out["pic"] = media_url(home, f"img/{name}.webp", CID, of or slug)
+        return out
+    out, at = pics(g), {t["id"]: f"L{j + 1}" for j, t in enumerate(topics)}
+    if out.get("topics"):
+        out["topics"] = {at[k]: {**v, **({"ask": [f"{pid}-{q}" for q in v["ask"]]} if "ask" in v else {})} for k, v in out["topics"].items()}
+    return out
+
+
 def build_pack(entry, built):
     n, slug = entry["n"], entry["slug"]
     pid = f"{PREFIX}{n:02d}"
@@ -861,7 +891,7 @@ def build_pack(entry, built):
     for j, t in enumerate(topics):
         tid = t["id"]
         f = ch / "content" / f"topic-{j + 1:02d}.html"
-        deep = Deep(slug, set(secs_of[tid]), check_sec, guesses)
+        deep = Deep(ch, slug, set(secs_of[tid]), check_sec, guesses)
         if j == 0 and opening is not None:
             intro = [k for k in opening.els() if k.tag == "p" or (k.tag == "div" and "callout" in k.cls)]
             if intro:
@@ -995,6 +1025,8 @@ def build_pack(entry, built):
         # key: which rows of campus.course_media belong to this pack (what an admin uploads on /admin/media.html)
         "media": {"podcast": media["podcast"], "slides": media["slides"], "key": {"course": CID, "chapter": data["meta"]["id"]}},
     }
+    if data.get("guide"):
+        pack["guide"] = guide_of(data["guide"], pid, ch, slug, topics)
     stats = {"lessons": len(lessons), "sections": len(sections), "checks": sum(1 for s in sections if "check" in s), "sims": len(all_sims),
              "problems": len(problems), "test": len(test), "cards": len(cards), "videos": len(videos),
              "deep_words": sum(b.get("w", 0) for L in lessons for b in L["deep"]["blocks"])}
@@ -1056,6 +1088,58 @@ body::before,body::after{display:none}
 figure.sim{margin:0!important}
 figure.sim.locked .sim-stage,figure.sim.locked .sim-controls{filter:none;pointer-events:auto;opacity:1}
 figure.sim.locked::after{display:none}
+/* a simulation that fills the box its screen gives it: the stage of a lesson (?stage, every simulation of the chapter, one at a
+   time) or one simulation alone (?fill). The picture takes all the height that the controls leave, on the colour of the
+   screen behind it, with no frame and no caption of its own */
+html.fill{color-scheme:dark}      /* as the screen around it, else the browser paints a white page behind the drawing */
+html.fill,html.fill body{height:100%}
+html.fill figure.sim{height:100%;display:flex;flex-direction:column;padding:0;background:none;box-shadow:none;border-radius:0}
+html.fill .sim-stage{flex:1 1 0;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}
+html.fill .sim-stage canvas{border-radius:0;max-height:100%}
+html.fill .sim-controls{flex:none;margin:0;display:grid;gap:8px;padding:10px 0 0}
+html.fill figure.sim figcaption{display:none}
+html.fill .dk-line{display:flex;align-items:center;gap:10px;min-width:0}
+html.fill .dk-slide{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:4px 30px}
+html.fill .dk-names,html.fill .dk-open{display:none}
+html.fill .dk-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0}
+html.fill .dk-line>.dk-row{flex:1 1 0}
+html.fill .dk-bar{display:flex;align-items:center;gap:8px;min-height:50px}
+html.fill .dk-bar>.sim-readout{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0;line-height:1.5;visibility:hidden}
+html.fill .said .dk-bar>.sim-readout{visibility:visible}
+html.fill .dk-i,html.fill .dk-open{position:relative;flex:none;width:44px;height:44px;place-items:center;color:var(--ink-2)}
+html.fill .dk-i{display:grid;margin-inline-start:auto;font:600 15px/1 "Rubik",sans-serif}
+html.fill .dk-i::before{content:"";position:absolute;inset:9px;border:1.5px solid currentColor;border-radius:50%;opacity:.7}
+html.fill .dk-open svg{width:22px;height:22px}
+html.fill .dk-note{position:absolute;inset-inline:12px;inset-block-end:8px;z-index:3;background:rgba(10,14,30,.94);border-radius:14px;padding:12px 16px}
+html.fill .dk-note[hidden]{display:none}
+html.fill .dk-note .sim-note{color:var(--text);font-size:14px;line-height:1.55}
+html.fill .dk-note .sim-note::before{content:none}
+/* the stage: the simulations lie one on the other, and the one that is asked for is seen */
+html.stage #stage{position:absolute;inset:0;overflow:hidden}
+html.stage figure.sim{position:absolute;inset:0;height:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+html.stage figure.sim.on{opacity:1;visibility:visible}
+/* "drag here", over the drawing: only where there is no control to press. Elsewhere the line beside the drawing says what to try */
+html.stage .sim-stage .grab-hint,html.stage .sim-stage .orbit-hint{position:absolute;inset:auto 8px 6px auto;margin:0}
+html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orbit-hint){display:none}
+@media(max-width:560px){
+  html.stage .sim-controls,html.fill .sim-controls{padding-inline:16px 6px}
+  html.fill .ctl{flex-wrap:nowrap}
+  html.fill .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
+  html.fill .sim-readout{font-size:15px}
+  /* beside the reading: one line */
+  html.fill:not(.full) .sim-controls{padding-top:4px}
+  html.fill:not(.full) .dk-open{display:grid}
+  html.fill:not(.full) .dk-bar,html.fill:not(.full) .dk-line~.dk-row,html.fill:not(.full) .ctl:not(.on){display:none}
+  html.fill:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html.fill:not(.full) .dk-line>.dk-row>*{flex:none}
+  /* on the whole screen: everything, one slider at a time chosen by its name */
+  html.full .dk-many .dk-names{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  html.full .dk-name{flex:none;min-height:44px;padding:0 12px;font-size:15px;color:var(--muted);border-radius:99px;white-space:nowrap}
+  html.full .dk-name[aria-pressed=true]{color:var(--text);font-weight:600}
+  html.full .dk-many .ctl:not(.on),html.full .dk-many .ctl-name{display:none}
+  html.full .dk-bar>.sim-readout{-webkit-line-clamp:4;visibility:visible}
+}
+@media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
 /* a drawing inside a card of the glossary (the address carries ?gl=light or ?gl=dark, the theme of the screen around it):
    as the chapter pages drew it (.gl-viz in campus.css), straight on the card with no box of its own, small, its controls
    in small type; and in the colours of the screen, so in the light theme its lines are dark on the light card */
@@ -1095,21 +1179,45 @@ html.gl-light,html.gl-light .theme-dark,html.gl-light figure.sim{
   --accent:#1F4BD0;--ok:#0F9153;--bad:#BD2E45;
 }
 """
-EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells the campus page how tall it is. */
+EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells the campus page how tall it is, or is the stage of a lesson. */
 (function () {
   var id = decodeURIComponent(location.hash.slice(1)), fig = document.getElementById('fig');
   var gl = /[?&]gl=(light|dark)(&|$)/.exec(location.search);       /* a drawing inside a card of the glossary, in the theme of the screen */
   if (gl) document.documentElement.className = 'gl gl-' + gl[1];
+  function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
+  function mode(n) { return new RegExp('[?&]' + n + '(=|&|$)').test(location.search); }
+  if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
+    var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
+    document.documentElement.classList.add('fill', 'stage');
+    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); });
+    window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
+    window.addEventListener('message', function (e) {
+      var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
+      if ('full' in d) document.documentElement.classList.toggle('full', !!d.full);
+      if ('ready' in d) st.ready(d.ready);
+      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask);
+    });
+    /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson
+       by itself. The keys that go from passage to passage are handed over, also when the hand is on the simulation */
+    document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^(Arrow(Down|Up|Left|Right)|PageDown|PageUp| |Enter|Escape)$/.test(e.key)) return;
+      if (e.key !== 'Escape' && e.target.closest && e.target.closest('input,button,select,a,[role=slider],[tabindex]')) return;
+      e.preventDefault(); post({ campusStage: 1, key: e.key, shift: e.shiftKey });
+    });
+    post({ campusStage: 1, ready: true });
+    return;
+  }
+  if (mode('fill')) { document.documentElement.classList.add('fill'); fig.classList.add('fill'); }
+  if (mode('full')) document.documentElement.classList.add('full');
   fig.setAttribute('data-sim', id);
   var api = window.Campus.embed(fig), last = 0;
-  function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
   /* the simulation is built when it comes near the screen; until then the frame keeps the height the campus page gave it */
   function size() { if (!fig.querySelector('.sim-stage, .sim-missing')) return; var h = Math.ceil(fig.getBoundingClientRect().height); if (h && h !== last) { last = h; post({ apolloSim: id, h: h }); } }
   if (window.ResizeObserver) new ResizeObserver(size).observe(fig);
   window.addEventListener('load', size); window.addEventListener('resize', size); size();
   window.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (e.source === window.parent && d.apolloSimSet === id && d.state && typeof d.state === 'object') api.set(d.state);
+    if (e.source === window.parent && d.apolloSimSet === id && d.state && typeof d.state === 'object') api.set(d.state, d.ms);      /* ms: how long the sliders travel to it */
   });
   post({ apolloSim: id, ready: true });
 })();

@@ -136,11 +136,19 @@ export class Stage {
   floor() {
     return this.h - 6 - (this.inset || 0);
   }
+  // the edge of a thing on the page. Of a round one (a window with a photograph, the Moon) only the top of its arc and the foot of it
+  edge(e) {
+    const { left, right, top, bottom, width } = e.getBoundingClientRect(),
+      round = width > 60 && getComputedStyle(e).borderTopLeftRadius === '50%',
+      c = (left + right) / 2,
+      w = round ? width * 0.1 : width / 2;
+    return { el: e, round, left: c - w, right: c + w, top, bottom, width };
+  }
   ledges() {
     const o = [];
     for (const e of document.querySelectorAll(this.page.ledge)) {
-      const r = e.getBoundingClientRect();
-      if (r.width > 90 && r.top > this.size * 0.95 && r.top < this.h - 30 && r.right > 40 && r.left < this.w - 40)
+      const r = this.edge(e);
+      if ((r.round || r.width > 90) && r.top > this.size * 0.95 && r.top < this.h - 30 && r.right > 40 && r.left < this.w - 40)
         o.push({ el: e, top: r.top, l: Math.max(8, r.left), r: Math.min(this.w - 8, r.right) });
     }
     return o;
@@ -148,12 +156,27 @@ export class Stage {
   keeps() {
     if (this.time - (this.kt || -9) > 0.5) {
       this.kt = this.time;
-      this.ks = [...document.querySelectorAll(this.page.keep + ',input,textarea,select,button:not(.lv-hit)')]
+      const seen = (r) => r.bottom > 0 && r.top < this.h && r.width,
+        shown = (e) => !e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true });
+      this.ks = [...document.querySelectorAll(this.page.keep + ',input,textarea,select,button:not(.lv-hit),a[href]')]
         .map((e) => {
-          const { left, right, top, bottom, width, height } = e.getBoundingClientRect();
-          return { left, right, top, bottom, width, k: small(width, height) && e.matches(CONTROL) ? 3 : 1 };
+          const { left, right, top, bottom, width, height } = e.getBoundingClientRect(),
+            press = small(width, height) && e.matches(CONTROL);
+          return { e, left, right, top, bottom, width: press || !e.matches('a') ? width : 0, k: press ? 3 : 1 }; // a link as large as a photograph is not a button
         })
-        .filter((r) => r.bottom > 0 && r.top < this.h && r.width);
+        .filter((r) => seen(r) && shown(r.e));
+      // and the words: the lines themselves, not the boxes around them
+      const words = document.createRange();
+      for (const root of document.querySelectorAll(this.page.words)) {
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n; (n = w.nextNode()); ) {
+          if (!n.data.trim()) continue;
+          words.selectNodeContents(n);
+          const at = words.getBoundingClientRect();
+          if (!seen(at) || !shown(n.parentElement)) continue;
+          for (const { left, right, top, bottom, width, height } of words.getClientRects()) this.ks.push({ left, right, top, bottom, width, k: height > 34 ? 2 : 1 });
+        }
+      }
     }
     return this.ks;
   }
@@ -1875,9 +1898,9 @@ export class Actor {
     let best = 0,
       bc = 1e9;
     C.forEach(([x, y], i) => {
-      let c = [0, 900, 1300, 1800, 1500][i] + hit(x, y, h.x - q * n, h.y - q * n, h.x + q * n, h.y + q * n) * 3;
+      let c = [0, 900, 1300, 1800, 1500][i] + st.keeps().reduce((n, r) => n + hit(x, y, r.left, r.top, r.right, r.bottom) * r.k * 0.15, 0) + hit(x, y, h.x - q * n, h.y - q * n, h.x + q * n, h.y + q * n) * 8;
       if (o) {
-        c += hit(x, y, o.head2.x - q * o.near, o.head2.y - q * o.near, o.head2.x + q * o.near, o.head2.y + q * o.near) * 3;
+        c += hit(x, y, o.head2.x - q * o.near, o.head2.y - q * o.near, o.head2.x + q * o.near, o.head2.y + q * o.near) * 8;
         if (o.say && o.box) c += hit(x, y, ...o.box) * 4;
       }
       if (this.spot === i) c -= 1200;

@@ -144,7 +144,7 @@
       ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex, ey, Rs, -lam, lam); ctx.stroke(); ctx.restore();
       K.sat(ctx, px, ey, C, null, 4); hand.paint(ctx);
       K.text(ctx, fmt(f * 100, 1) + '%', sx0 + sw / 2, h * 0.14, C.c, '700 34px "Handjet", monospace');
-      K.text(ctx, 'משטח כדור הארץ נראה מהלוויין', sx0 + sw / 2, h * 0.14 + 28, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, w < 480 ? 'מכדור הארץ נראה' : 'משטח כדור הארץ נראה מהלוויין', sx0 + sw / 2, h * 0.14 + 28, C.muted, K.SMALL, 'center', true);
       out.set('מגובה <b>' + fmt(hs) + ' ק"מ</b> הלוויין רואה כיפה ברדיוס <b>' + fmt(l0 * K.RE) + ' ק"מ</b> סביב הנקודה שמתחתיו: <b>' + fmt(f0 * 100, 1) + '%</b> משטח כדור הארץ.' +
         (min10 ? ' האזור שבו הלוויין נראה גבוה מ-10° מעל האופק קטן יותר: רדיוס <b>' + fmt(l10 * K.RE) + ' ק"מ</b>, <b>' + fmt(f10 * 100, 1) + '%</b>.' : ''));
     });

@@ -14,12 +14,12 @@
    Sounds are made here (Web Audio): no files, nothing to download, and nothing sounds before the first press.
 
    The learner's choices:
-     sound      on / off, kept on this device (maslul:sound). The switch is a row of the settings screen (the gear beside
-                the user button: any element with data-fx-sound switches it), and a button added to the top of a
-                focused screen (a lesson, an exam, a practice session), where there is no gear.
+     sound      on / off, kept on this device (maslul:sound). The switch is a row of the settings screen (any element
+                with data-fx-sound switches it), and a button at the top of a focused screen (a lesson, an exam, a
+                practice session), which has no menu.
      motion     follows the system: with "reduce motion" there are no stars, no springs and no moving screens.
    What moves (the curves and the times: the top of fx.css): a screen that opens, the next step or question, a bar or a
-   streak that grew since it was last seen, the mark of a choice (.seg), a photograph that came late, folds and windows.
+   ring that grew since it was last seen, the mark of a choice (.seg), a photograph that came late, folds and windows.
    For other screens: window.CampusFx { play(name), burst(el), celebrate('done'|'big'|'streak'|'again', el),
      sound(), setSound(on), motion(), control(cls) -> html of the switch }. The event campus:fx tells of a change. */
 (function () {
@@ -121,23 +121,8 @@
     try { D.dispatchEvent(new CustomEvent('campus:fx', { detail: { sound: ON } })); } catch (e) { /* an old browser */ }
   }
   W.addEventListener('storage', function (e) { if (e.key === KEY) { ON = e.newValue !== '0'; paint(); } });
-  /* the switch joins the top of a focused screen (a lesson, an exam, a practice session). A regular screen has the gear
-     of the settings beside the user button, and the switch is a row there (settingsScreen() in app.js) */
-  function mount() {
-    var bars, k, b;
-    bars = D.querySelectorAll('.ptop');
-    for (k = 0; k < bars.length; k++) {           /* in the first row of the bar: before the glossary or the count, else at its end */
-      if (bars[k].querySelector('.fx-snd')) continue;
-      b = bars[k].querySelector(':scope > [data-gl-toggle], :scope > .left');
-      if (b) { b.insertAdjacentHTML('beforebegin', control('fx-btn')); continue; }
-      b = bars[k].querySelector(':scope > .grow');
-      if (b) b.insertAdjacentHTML('afterend', control('fx-btn'));
-      else (bars[k].querySelector(':scope > .ptop-t') || bars[k].firstElementChild || bars[k]).insertAdjacentHTML(bars[k].firstElementChild ? 'afterend' : 'beforeend', control('fx-btn fx-end'));
-    }
-  }
-
   /* ---------- visual effects ---------- */
-  var OWN = ['#FFC233', '#12A160', '#3D6BF2', '#9C86FF', '#FF7D5C', '#FFFFFF'];
+  var OWN = ['#FFFFFF', '#FFB81C', '#DCE3F7', '#8FA6E8', '#FFFFFF', '#FFD98A'];
   function lookColors() {                                 /* the confetti in the colours the learner picked (data-look), or the campus' own */
     var st = D.documentElement.hasAttribute('data-look') ? getComputedStyle(D.documentElement) : null;
     return st ? ['sun', 'ok', 'pri', 'vio', 'hero', 'coral'].map(function (n, i) { return st.getPropertyValue('--m-' + n).trim() || OWN[i]; }) : OWN;
@@ -219,9 +204,11 @@
   var touched = 0, answered = 0, open = 0, lastPress = null, entering = false;   /* open: answers given since the last result */
   var byKey = false, enterAt = 0;                 /* the last thing the learner used: moves made on the keyboard do not animate */
   function mark() { touched = Date.now(); }
-  D.addEventListener('pointerdown', function () { byKey = false; mark(); }, true);
-  D.addEventListener('keydown', function () { byKey = true; mark(); }, true);
-  var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .glbtn, .seg button, .av, .uset, .uchip-me, button, a.tile, a.cc, a.tp, a.part, a.stg-i, a.hook, a.rowl, a.side-link, [role="button"], summary';
+  function hand(key) { byKey = key; D.documentElement.classList.toggle('fx-key', key); mark(); }      /* html.fx-key: what is opened from the keyboard is simply there (fx.css) */
+  D.addEventListener('pointerdown', function () { hand(false); }, true);
+  D.addEventListener('keydown', function () { hand(true); }, true);
+  var GO = '.nav-i, .tab, a.menu-i, a.tile, a.day, a.rowl, a.side-link, .tps a';           /* a press that leads to another screen */
+  var PRESS = '.btn, .opt, .iconbtn, .link, .seg button, .av, button, [role="button"], summary, ' + GO;
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(PRESS);
     if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
@@ -229,7 +216,7 @@
     if (b.matches('.seg button') && !byKey && motion()) slide(b);
     if (b.hasAttribute('data-fx-sound')) { setSound(!ON); return; }
     if (b.hasAttribute('data-fin')) { open = 0; setTimeout(function () { celebrate('done', b); }, 0); return; }
-    var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, .uset, .uchip-me, a.tile, a.cc, a.tp, a.part, a.stg-i, a.rowl, a.side-link') ? 'nav' : 'tap';
+    var name = b.classList.contains('opt') ? 'pick' : b.matches(GO) ? 'nav' : 'tap';
     /* an answer that is checked on the press sounds its result, not the press: the screens answer before this runs */
     setTimeout(function () { if (Date.now() - answered > 120) play(name); }, 0);
   }, true);
@@ -253,42 +240,40 @@
       a.onfinish = a.oncancel = function () { now.classList.remove('fx-slide'); };
     });
   }
-  /* a bar or a streak that grew since the learner last saw it shows the part that was added. The first time, and a bar
-     that did not change, simply stand there: nothing fills from zero on every visit */
+  /* a bar, or the ring of a round window, that grew since the learner last saw it shows the part that was added. The first
+     time, and one that did not change, simply stand there: nothing fills from zero on every visit */
   var SEEN = {};
   function grew(key, v) { var was = SEEN[key]; SEEN[key] = v; return was != null && v > was ? was : null; }
   function progress(app) {
-    [].forEach.call(app.querySelectorAll('.meter i, .pbar i'), function (i) {
-      var v = parseFloat(i.style.width), box = i.closest('[data-course], .hero, .cc, a, li') || i.parentNode, t = box.querySelector('h2, b'), was;
+    [].forEach.call(app.querySelectorAll('.meter i'), function (i) {
+      var v = parseFloat(i.style.width), box = i.closest('[data-course], a, li') || i.parentNode, t = box.querySelector('h2, b, .t'), was;
       if (isNaN(v)) return;
       was = grew(location.hash + '|' + i.parentNode.className + '|' + (box.getAttribute('data-course') || (t && t.textContent) || ''), v);
       if (was == null || !motion()) return;
       i.animate([{ clipPath: 'inset(0 0 0 ' + (100 - 100 * was / v) + '% round 99px)' }, { clipPath: 'inset(0 0 0 0 round 99px)' }], { duration: 600, delay: 240, easing: OUT_E, fill: 'backwards' });
     });
-    [].forEach.call(app.querySelectorAll('.streak'), function (p) {
-      var n = parseInt(p.textContent, 10);
-      if (!isNaN(n) && grew('streak' + (location.hash.indexOf('#/sys') === 0 ? '|sys' : ''), n) != null) p.classList.add('fx-grew');
+    [].forEach.call(app.querySelectorAll('.pw'), function (w) {
+      var box = w.closest('[data-ch], [data-course]'), p = w.querySelector('.p'), v = p ? parseFloat(p.getAttribute('stroke-dasharray')) : 0, was;
+      if (!box) return;
+      was = grew((location.hash.indexOf('#/sys') === 0 ? 'sys|' : 'ring|') + (box.getAttribute('data-ch') || box.getAttribute('data-course')), v);      /* one course, or one chapter, on every screen that shows it */
+      if (was != null && motion()) p.animate([{ strokeDasharray: was + ' 100' }, { strokeDasharray: v + ' 100' }], { duration: 600, delay: 240, easing: OUT_E, fill: 'backwards' });
     });
   }
-  /* the next step of a lesson (the count of .steps) or the next question of a topic (data-bq): which way it went */
-  var stepAt = null, quizAt = null;
+  /* the next question (data-bq): which way it went */
+  var quizAt = null;
   function way(el, d) {
     if (!el || !d || byKey || !motion()) return;
     el.classList.remove('fx-next', 'fx-prev'); void el.offsetWidth; el.classList.add(d > 0 ? 'fx-next' : 'fx-prev');
   }
   function steps() {
-    var bar = D.querySelector('.player .steps[aria-valuenow]'), k = bar ? { h: location.hash, n: +bar.getAttribute('aria-valuenow') } : null;
-    if (k && stepAt && k.h === stepAt.h) way(k.n !== stepAt.n && D.getElementById('main'), k.n - stepAt.n);
-    stepAt = k;
-    var q = D.getElementById('bqQ'), j = q && q.hasAttribute('data-bq') ? { q: q, n: +q.getAttribute('data-bq') } : null;
-    if (j && quizAt && j.q === quizAt.q && j.n !== quizAt.n) way(q.querySelector('.q'), j.n - quizAt.n);
+    var q = D.querySelector('#bqQ[data-bq], #ask[data-bq]'), j = q ? { q: q, n: +q.getAttribute('data-bq') } : null;
+    if (j && quizAt && j.q === quizAt.q && j.n !== quizAt.n) way(q.querySelector('.q') || q, j.n - quizAt.n);
     quizAt = j;
   }
-  /* a photograph that was not here yet when its card was drawn comes in softly; one from the cache is simply there */
+  /* a photograph of a course that was not here yet when the screen was drawn comes in softly; one from the cache is simply there */
   function photos(n) {
     if (n.nodeType !== 1 || !motion()) return;
-    var l = [].slice.call(n.querySelectorAll('img.cc-art, img.hero-art'));
-    if (n.matches('img.cc-art, img.hero-art')) l.push(n);
+    var l = [].slice.call(n.querySelectorAll('.crs img, .win>img'));
     l.forEach(function (im) {
       var t = Date.now();
       if (!im.complete) im.addEventListener('load', function () { if (Date.now() - t > 120) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: OUT_E }); }, { once: true });
@@ -314,35 +299,34 @@
   function answer(fb) {
     if (!once(fb) || !fresh(3000)) return;
     answered = Date.now(); open++;
-    var ok = fb.classList.contains('ok'), shown = lastPress && lastPress.matches && lastPress.matches('[data-act="reveal"], [data-cka="reveal"], [data-rv="idk"]');
-    var scope = fb.closest('.ck, .player, main') || D, at = scope.querySelector('.opt.right, .numin.right') || fb.querySelector('.fb-i') || fb;
+    if (fb.hasAttribute('data-own')) { play('reveal'); return; }      /* an answer to compare with: the learner says how it went */
+    var ok = fb.classList.contains('ok'), shown = lastPress && lastPress.matches && lastPress.matches('[data-act="reveal"], [data-show], [data-rv="idk"]');
+    var scope = fb.closest('.ck, .player, main') || D, at = scope.querySelector('.opt.right, .numin.right') || fb;
     if (ok) { play('right'); buzz(12); burst(at); tell('right'); }
     else if (shown) play('reveal');
     else { play('wrong'); buzz([16, 40, 16]); tell('wrong'); }
   }
-  function result(icn) {
-    if (!once(icn) || !open || icn.closest('.empty')) return;   /* a result follows answers; the same mark on a screen that only opened says nothing */
-    var topic = icn.closest('.bq-r'), end = icn.closest('.done-s'), ok = icn.classList.contains('ok'), kind = null;
-    if (topic) kind = ok ? 'done' : 'again';
-    else if (end && icn.classList.contains('big-flame')) kind = 'streak';
-    else if (end && icn.closest('.player')) kind = !ok ? 'again' : /עברת/.test((end.querySelector('h1') || {}).textContent || '') ? 'big' : 'done';
-    if (!kind) return;
+  /* what closes a run of questions (ended() in app.js says its kind, data-end) and the result of a topic (lesson.js). It
+     sounds only after answers: the same screen that was only opened says nothing */
+  function result(el) {
+    if (!once(el) || !open) return;
+    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), sky = D.querySelector('.trip .moon'), day;
     open = 0;
-    if (kind === 'streak' && motion()) {          /* the day that was just added, in the week under the flame */
-      var day = end.querySelectorAll('.week i')[new Date().getDay()];
+    if (kind === 'streak' && motion()) {          /* the day that was just added to the week */
+      day = el.querySelectorAll('.week i')[new Date().getDay()];
       if (day && day.classList.contains('d')) day.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 420, delay: 520, easing: OUT_E });
     }
     /* the last answer of a quiz sounds first; the result follows it */
-    setTimeout(function () { celebrate(kind, icn); tell(kind); }, Date.now() - answered < 400 ? 520 : 60);
+    setTimeout(function () { celebrate(kind, sky || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); tell(kind); }, Date.now() - answered < 400 ? 520 : 60);
   }
   function scan(n, fbs, ics) {
     if (n.nodeType !== 1) return;
     var k, l;
     if (n.matches('.fb')) fbs.push(n);
-    else if (n.matches('.done-ic')) ics.push(n);
+    else if (n.matches('[data-end], .les-score')) ics.push(n);
     if (!n.firstElementChild) return;
     l = n.querySelectorAll('.fb'); for (k = 0; k < l.length; k++) fbs.push(l[k]);
-    l = n.querySelectorAll('.done-ic'); for (k = 0; k < l.length; k++) ics.push(l[k]);
+    l = n.querySelectorAll('[data-end], .les-score'); for (k = 0; k < l.length; k++) ics.push(l[k]);
   }
   /* several answers shown at once are a quiz that kept its answers to the end: they count, and only its result sounds */
   function together(fbs) {
@@ -358,7 +342,6 @@
       for (k = 0; k < list.length; k++) { a = list[k].addedNodes; for (j = 0; j < a.length; j++) { scan(a[j], fbs, ics); photos(a[j]); settle(a[j]); } }
       if (fbs.length > 1) together(fbs); else if (fbs.length) answer(fbs[0]);
       for (k = 0; k < ics.length; k++) result(ics[k]);
-      mount();
       progress(app); steps();
       var m = D.getElementById('main');
       if (entering && Date.now() - enterAt > 5000) entering = false;
@@ -367,7 +350,7 @@
         if (motion()) { m.classList.add('fx-enter'); setTimeout(function () { m.classList.remove('fx-enter'); }, 500); }
       }
     }).observe(app, { childList: true, subtree: true });
-    mount(); progress(app); steps();
+    progress(app); steps();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', watch); else watch();
 

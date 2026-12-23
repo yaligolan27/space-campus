@@ -17,7 +17,7 @@ import { mkdirSync, readdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const WEB = 'http://127.0.0.1:8787', BE = 'http://127.0.0.1:8788', SB = 'https://nnwacphiiwauzytzhsgw.supabase.co';
+const WEB = process.env.E2E_WEB || 'http://127.0.0.1:8787', BE = process.env.E2E_BE || 'http://127.0.0.1:8788', SB = 'https://nnwacphiiwauzytzhsgw.supabase.co';
 const TOKEN_KEY = 'sb-nnwacphiiwauzytzhsgw-auth-token';
 const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1] : '/tmp/e2e-dash-shots';
 mkdirSync(SHOTS, { recursive: true });
@@ -365,7 +365,7 @@ try {
   await pn.goto(WEB + '/maslul/' + B8 + 'course');
   await ready(pn);
   ok(true, 'new: a screen of the dashboard opens at its address in the new screens');
-  ok((await pn.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'לוח בקרה', 'new: the side bar of the system, with the dashboard marked');
+  ok((await pn.locator('#whoMenu .menu-i[aria-current="page"]').textContent()).trim() === 'לוח בקרה' && (await pn.locator('#bar .nav-i[aria-current="page"]').count()) === 0, 'new: the dashboard is a row of the menu under the letter, and it is marked there');
   ok((await ntabs(pn)).join() === 'סקירה,קורס,תקינות,מבנה', 'new: the four screens of an admin');
   const nh = await pn.locator('.adm #tabs a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   ok(nh.slice(0, 4).every((x) => x.startsWith(B8)) && nh[4] === '#/sys/staff', 'new: the screens live under #/sys/admin/, and the commanders\' system is a screen of the same app', nh.join(' '));
@@ -404,20 +404,21 @@ try {
   }
   await pn.locator('.adm .live-bar').waitFor();
   ok(true, 'new, backend: the live structure of the backend');
-  for (const w of [1024, 800]) {        /* the side bar of an admin holds the management rows too; at these widths it is a rail of icons */
+  for (const w of [1024, 800]) {        /* the places of an admin are the most there are: they fit in the bar at these widths too */
     await pn.setViewportSize({ width: w, height: 900 });
     await pn.waitForTimeout(200);
     await fits(pn, 'new backend, ' + w);
-    ok(await pn.evaluate(() => { const b = document.getElementById('sideNav'); return !!b && b.scrollWidth <= b.clientWidth + 1; }), 'new: the side bar fits at ' + w);
+    ok(await pn.evaluate(() => { const b = document.getElementById('bar'); return !!b && b.scrollWidth <= b.clientWidth + 1; }), 'new: the bar fits at ' + w);
   }
   await pn.setViewportSize({ width: 1280, height: 900 });
   /* leaving the backend screen stops asking the database every 10 seconds */
-  await pn.locator('#sideNav .brand').click();
-  await pn.locator('a.tile[href="#/sys/admin"]').waitFor();
+  await pn.locator('#bar .brand').click();
+  await pn.locator('main.home').waitFor();
   const asked = Na.calls.filter((c) => /admin_structure/.test(c)).length;
   await pn.waitForTimeout(10600);
   ok(Na.calls.filter((c) => /admin_structure/.test(c)).length === asked, 'new: away from the backend screen, its live updates stop');
-  await pn.locator('a.tile[href="#/sys/admin"]').click();
+  await pn.locator('#bar [data-who]').click();
+  await pn.locator('#whoMenu a[href="#/sys/admin"]').click();
   await ready(pn);
   ok((await ntabs(pn)).length === 4, 'new: from the home of the system to the dashboard and back in again');
   await pn.goto(WEB + '/maslul/#/sys/staff');
@@ -433,17 +434,17 @@ try {
     await pn.waitForTimeout(300);
     await fits(pn, 'new ' + t + ', 390');
   }
-  ok((await pn.locator('.tabbar .tab[aria-current="page"]').innerText()).trim() === 'מפקדים', 'new, phone: the staff\'s tab in the tab bar is marked');
+  await pn.locator('#bar [data-who]').click();
+  ok((await pn.locator('#whoMenu .menu-i[aria-current="page"]').innerText()).trim() === 'לוח בקרה' && (await pn.locator('.tabbar .tab[href="#/sys/staff/today"]').count()) === 1, 'new, phone: the dashboard is marked under the letter, and the tab bar has the tab of the staff');
+  await pn.keyboard.press('Escape');
   ok(away.length === 0, 'new: nothing is loaded from another site', [...new Set(away)].join(' '));
   await Na.context.close();
-  const Nl = await open(browser, { name: 'new admin light', store: Object.assign({ 'campus:theme': 'light' }, NEW), session: S.admin }), pnl = Nl.page;
+  /* one look, dark: what an old visit kept ("light") changes nothing */
+  const Nl = await open(browser, { name: 'new admin, an old light choice', store: Object.assign({ 'campus:theme': 'light' }, NEW), session: S.admin }), pnl = Nl.page;
   await pnl.goto(WEB + '/maslul/' + B8 + 'course');
   await ready(pnl);
-  await shot(pnl, 'new-02-course-light', false);
-  await pnl.setViewportSize({ width: 390, height: 844 });
-  await pnl.goto(WEB + '/maslul/' + B8 + 'overview');
-  await ready(pnl);
-  await shot(pnl, 'new-03-overview-phone-light', false);
+  ok((await pnl.evaluate(() => document.documentElement.getAttribute('data-theme'))) === 'dark', 'new: a browser that kept the old light choice gets the one dark look');
+  await shot(pnl, 'new-02-course', false);
   await Nl.context.close();
 
   /* the lead: the course statistics of the cohort, from the commanders' system */
@@ -455,8 +456,8 @@ try {
   await ready(pnd);
   ok((await ntabs(pnd)).join() === 'קורס', 'new, lead: the course screen only');
   ok((await pnd.locator('.adm .scope-line').innerText()).indexOf(cohortName) >= 0, 'new, lead: of the cohort');
-  ok((await pnd.locator('#sideNav .nav-i[aria-current="page"]').innerText()).trim() === 'סטטיסטיקת הקורס', 'new, lead: the side bar marks the course statistics');
-  ok((await pnd.locator('#sideNav .nav-i', { hasText: 'לוח בקרה' }).count()) === 0, 'new, lead: no dashboard in the side bar');
+  ok((await pnd.locator('#whoMenu .menu-i[aria-current="page"]').textContent()).trim() === 'סטטיסטיקת הקורס', 'new, lead: the menu under the letter marks the course statistics');
+  ok((await pnd.locator('#bar a', { hasText: 'לוח בקרה' }).count()) === 0, 'new, lead: no dashboard in the menu');
   await Nd.context.close();
 
   /* a personal commander on a phone */

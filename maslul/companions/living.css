@@ -131,22 +131,23 @@
   }
 }
 
-/* the talk with them (talk.js): a round button in the corner and a small panel. The colours are those of the screens */
+/* the talk with them (talk.js): a round window in the corner and a small panel, in the language of the screens: no frames,
+   white is the main button */
 .lv-open {
   position: fixed;
   z-index: 30;
-  inset-inline-end: 20px;
+  inset-inline-end: 24px;
   bottom: calc(var(--up, 14px) + env(safe-area-inset-bottom, 0px));
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   padding: 0;
+  border: 0;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid var(--line2);
-  background: radial-gradient(120% 90% at 50% 30%, var(--rk-night2), var(--rk-night) 70%);
+  background: radial-gradient(120% 90% at 50% 30%, var(--sf2), var(--bg) 78%);
   box-shadow:
-    0 2px 0 var(--line2),
-    0 6px 20px rgba(0, 0, 0, 0.22);
+    0 0 0 2px var(--line2),
+    0 8px 26px rgba(0, 0, 0, 0.4);
   cursor: pointer;
 }
 .lv-open img {
@@ -157,9 +158,12 @@
   max-width: none;
   pointer-events: none;
 }
-.lv-open:hover,
-.lv-open[aria-expanded='true'] {
-  border-color: var(--prii);
+@media (hover: hover) {
+  .lv-open:hover {
+    box-shadow:
+      0 0 0 2px var(--ink),
+      0 8px 26px rgba(0, 0, 0, 0.4);
+  }
 }
 .lv-open[aria-expanded='true'] {
   visibility: hidden;
@@ -172,48 +176,47 @@
 .lv-talk {
   position: fixed;
   z-index: 62;
-  inset-inline-end: 20px;
+  inset-inline-end: 24px;
   bottom: calc(var(--up, 14px) + env(safe-area-inset-bottom, 0px));
-  width: min(360px, calc(100vw - 24px));
+  width: min(380px, calc(100vw - 24px));
   box-sizing: border-box;
-  padding: 12px;
-  border-radius: 18px;
-  background: var(--sf);
+  padding: 6px 18px 16px;
+  border-radius: 22px;
+  background: var(--sf2);
   color: var(--ink);
-  border: 1px solid var(--line2);
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
 }
 .lv-top {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 22px;
 }
 .lv-talk button {
-  min-height: 44px;
-  border-radius: 12px;
-  font: inherit;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-}
-.lv-tab {
-  flex: 1;
-  background: none;
-  border: 1px solid var(--line2);
-  color: var(--ink2);
-}
-.lv-tab[aria-pressed='true'] {
-  background: var(--sf2);
-  border-color: var(--prii);
-  color: var(--ink);
-}
-.lv-x {
-  width: 44px;
-  flex: none;
+  min-height: 48px;
   padding: 0;
   border: 0;
   background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  font-size: 17px;
+  cursor: pointer;
+}
+.lv-talk .lv-tab {
   color: var(--ink2);
-  font-size: 24px !important;
+}
+.lv-tab[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+.lv-talk .lv-x {
+  width: 48px;
+  margin-inline: auto -14px;
+  color: var(--ink2);
+  font-size: 26px;
   line-height: 1;
 }
 .lv-log {
@@ -221,11 +224,11 @@
   overflow-y: auto;
 }
 .lv-log:not(:empty) {
-  margin-top: 10px;
+  margin: 6px 0 10px;
 }
 .lv-line {
   margin: 0 0 6px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -235,48 +238,54 @@
 .lv-talk form {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
+  align-items: center;
+  gap: 6px 22px;
 }
 .lv-talk textarea {
   flex: 1 0 100%;
   box-sizing: border-box;
-  min-height: 46px;
+  min-height: 48px;
   max-height: 110px;
-  padding: 10px 12px;
+  padding: 11px 0;
   resize: none;
-  border-radius: 12px;
-  border: 1px solid var(--line2);
-  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--line2);
+  border-radius: 0;
+  background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.5;
 }
-.lv-mic {
-  flex: 1;
-  background: none;
-  border: 1px solid var(--line2);
-  color: var(--ink);
+.lv-talk textarea:focus {
+  outline: 0;
+  border-bottom-color: var(--ink);
 }
-.lv-mic[aria-pressed='true'] {
-  background: var(--coral);
-  border-color: transparent;
-  color: var(--on-coral);
-}
-.lv-go {
-  flex: 1;
-  border: 0;
+.lv-talk .lv-go {
+  order: 1;
+  padding: 0 28px;
+  margin-top: 8px;
+  border-radius: 99px;
   background: var(--pri);
   color: var(--on-pri);
+}
+.lv-talk .lv-mic {
+  order: 2;
+  margin-top: 8px;
+}
+.lv-talk .lv-mic[aria-pressed='true'] {
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--coral);
+  color: var(--on-coral);
 }
 .lv-talk button:disabled {
   opacity: 0.55;
   cursor: default;
 }
 .lv-note {
-  margin: 8px 2px 0;
-  font-size: 13px;
+  margin: 10px 0 0;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ink2);
 }
@@ -292,11 +301,5 @@
   .lv-talk {
     inset-inline: 12px;
     width: auto;
-  }
-}
-/* the contents at the side of a chapter leave the corner free */
-@media (min-width: 1200px) {
-  html.friends-talk .chap ~ .toc {
-    bottom: 92px;
   }
 }

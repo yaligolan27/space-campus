@@ -47,10 +47,11 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.48), m = 'pu';
     var mc = api.choice({ label: 'האיזוטופ', options: Object.keys(ISO).map(function (k) { return { value: k, label: ISO[k][0] }; }), value: 'pu', onChange: function (v) { m = v; } });
     var y = api.slider({ label: 'שנים מאז ההכנה', min: 0, max: 50, step: 0.5, value: 0, digits: 1, unit: 'שנים' });
-    var out = api.readout();
+    var out = { set: H.say(api.readout()) }, mt = 0;
     api.note('החום שנותן ק"ג אחד של חומר טהור. ציר החום בסולם לוגריתמי. ביחידה אמיתית הדלק הוא תרכובת קרמית, ולכן כל ק"ג שלה נותן מעט פחות.');
     api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.y != null) y.set(s.y); });
     function heat(k, t) { return ISO[k][1] * Math.pow(2, -t / ISO[k][2]); }
+    H.alive(api, function (dt) { mt += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, o = { x0: 60, x1: w - 12, y0: 16, y1: cv.h - 38, xmin: 0, xmax: 50, ymin: 10, ymax: 200000, ylog: true }, P = H.plot(o);
       ctx.clearRect(0, 0, w, cv.h); o.xt = [0, 10, 20, 30, 40, 50]; o.yt = [10, 100, 1000, 10000, 100000]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (v) { return K.fmt(v); });
@@ -58,6 +59,11 @@
       [['po', 4.2, 14, -4, 'left'], ['sr', 24, 0, -14, 'center'], ['pu', 44, 0, 14, 'center'], ['am', 24, 0, 14, 'center']].forEach(function (q) { var X = P.X(q[1]) + q[2], Y = q[0] === 'po' ? P.Y(9000) : P.Y(heat(q[0], q[1])) + q[3]; if (q[0] === 'pu') { X = P.X(41); Y = P.Y(heat('pu', 41)) - 13; } K.text(ctx, ISO[q[0]][0], X, Y, C[ISO[q[0]][3]], K.SMALL, q[4], true); });
       K.line(ctx, P.X(y.value), o.y0, P.X(y.value), o.y1, C.text, 1, [4, 4]); var hv = heat(m, y.value); if (hv >= 10) K.dot(ctx, P.X(y.value), P.Y(hv), 7, C[ISO[m][3]]);
       K.text(ctx, 'ואט של חום לק"ג', o.x1 - 8, o.y0 + 12, C.muted, K.SMALL, 'right', true); K.text(ctx, 'שנים', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true);
+      /* a pellet of the chosen isotope, as hot as it still is: every spark is an alpha particle that stops in it, or near it */
+      var hot = K.clamp(Math.log(Math.max(hv, 10) / 10) / Math.log(15000), 0, 1), gx = o.x1 - Math.min(74, w * 0.16), gy = P.Y(9000), gr = Math.min(17, w * 0.045), gg = ctx.createRadialGradient(gx, gy, gr * 0.4, gx, gy, gr * 2.6), k0;
+      gg.addColorStop(0, 'rgba(255,140,60,' + (0.75 * hot + 0.05).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(255,140,60,0)'); ctx.save(); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(gx, gy, gr * 2.6, 0, 7); ctx.fill(); ctx.restore();
+      H.round(ctx, gx - gr, gy - gr * 0.75, 2 * gr, 1.5 * gr, 5, 'rgb(' + Math.round(70 + 185 * hot) + ',' + Math.round(64 + 80 * hot) + ',' + Math.round(70 - 10 * hot) + ')', C.text, 1.4);
+      for (k0 = 0; k0 < Math.round(1 + 13 * hot); k0++) { var c0 = mt * 0.9 + k0 * 0.618, uu = c0 % 1, an = (Math.floor(c0) * 2.4 + k0 * 1.7) % 6.2832, r1 = gr * (0.9 + 1.5 * uu); ctx.save(); ctx.globalAlpha = (1 - uu) * 0.95; K.dot(ctx, gx + Math.cos(an) * r1, gy + Math.sin(an) * r1, 2.1, '#ffd9a0'); ctx.restore(); }
       var hl = ISO[m][2] < 1 ? '138 ימים' : K.fmt(ISO[m][2], ISO[m][2] < 100 ? 1 : 0) + ' שנים';
       out.set(ISO[m][0] + ', זמן מחצית חיים של ' + hl + '. ' + (y.value ? 'אחרי ' + K.fmt(y.value, y.value % 1 ? 1 : 0) + ' שנים' : 'ביום ההכנה') + ' ק"ג אחד נותן <b>' + (hv < 1 ? 'פחות מוואט אחד' : K.fmt(hv) + ' ואט</b> של חום') + (hv < 1 ? '</b>' : '') + (y.value ? ', ' + K.fmt(hv / ISO[m][1] * 100, hv / ISO[m][1] < 0.1 ? 1 : 0) + '% ממה שנתן בהתחלה.' : '.'));
     });
@@ -87,6 +93,106 @@
       K.text(ctx, 'חשמל: ' + K.fmt(e) + ' ואט', x2 + 8, y0 - 12, C.you, K.SMALL, 'left', true); K.text(ctx, 'חום למקרן: ' + K.fmt(Q - e) + ' ואט', x2 + 8, y0 + W + 28, C.b, K.SMALL, 'left', true);
       var sc = Math.min(h * 0.62, w * 0.16) / 2.6, s = Math.sqrt(Math.min(area, 6.5)) * sc; H.rect(ctx, w * 0.9 - s / 2, y0 + W * 0.55 - s / 2, s, s, C.d + '88', C.d); K.text(ctx, 'מקרן', w * 0.9, y0 + W * 0.55 - s / 2 - 22, C.d, K.SMALL, 'center', true); K.text(ctx, K.fmt(area, 1) + ' מ"ר', w * 0.9, y0 + W * 0.55 - s / 2 - 8, C.d, K.SMALL, 'center', true);
       out.set('הגבול של הפיזיקה בין שתי הטמפרטורות: ' + K.fmt(car * 100) + '%. הממיר מגיע ל-<b>' + K.fmt(eta * 100, 1) + '%, כלומר ' + K.fmt(e) + ' ואט</b> של חשמל. את השאר צריך לפלוט ממקרן של ' + K.fmt(area, 1) + ' מ"ר.');
+    });
+  });
+
+  /* =====================================================================================
+     4. A small reactor: the reflectors around the core decide how many neutrons come back.
+     After SNAP-10A (1965): turned away for the launch, turned in by command from the ground; about 530 W of electricity.
+     The neutrons are a picture of the idea, not a calculation of a real core.
+     ===================================================================================== */
+  Campus.sim('t5-reactor', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1.05 : 0.52), CRIT = 0.6, TOP = 530, P = 0, t = 0, N = [], F = [], src = 0, log = [], seed = 7, x0 = 0;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var x = api.slider({ label: 'המחזירים פונים אל הליבה', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%' });
+    api.button('בשיגור', function () { x.set(0); }); api.button('במסלול', function () { x.set(100); });
+    var say = H.say(api.readout());
+    api.note('להמחשה, לפי הכור SNAP-10A מ-1965. חץ קטן הוא נייטרון, והבזק הוא ביקוע. בכור אמיתי גם החום מאט את התגובה, ולכן ההספק נעצר ברמה קבועה.');
+    api.onState(function (s) { if (s.x != null) x.set(s.x); });
+    function goal() { return Math.max(0, (x.value / 100 - CRIT) / (1 - CRIT)) * TOP; }
+    function split(px, py) { F.push([px, py, 0]); for (var i = 0, n = rnd() < 0.5 ? 2 : 3; i < n; i++) { var a = rnd() * 6.2832; N.push([px, py, Math.cos(a), Math.sin(a), 0.25 + rnd() * 1.5, 0]); } }
+    /* lengths in core radii */
+    function step(dt) {
+      t += dt; P += (goal() - P) * Math.min(1, dt / 1.3); var want = 3 + 34 * P / TOP, k, q, r;
+      src -= dt; if (src <= 0) { src = P > 15 ? 0.32 - 0.2 * P / TOP : 1.1; if (N.length < want) { r = Math.sqrt(rnd()) * 0.8; var a = rnd() * 6.2832; split(r * Math.cos(a), r * Math.sin(a)); } }
+      for (k = N.length - 1; k >= 0; k--) {
+        q = N[k]; q[0] += q[2] * dt * 1.05; q[1] += q[3] * dt * 1.05; q[4] -= dt * 1.05; r = Math.hypot(q[0], q[1]);
+        if (!q[5] && r < 0.97 && q[4] < 0) { N.splice(k, 1); if (N.length < want && rnd() < (P > 15 ? 0.55 : 0.2)) split(q[0], q[1]); continue; }
+        if (!q[5] && r > 1.02) {                                     // at the edge: a reflector that faces the core sends it back
+          if (rnd() < x.value / 100 * 0.9) { var d = q[2] * q[0] / r + q[3] * q[1] / r, e = (rnd() - 0.5) * 0.9, c = Math.cos(e), s = Math.sin(e), vx = q[2] - 2 * d * q[0] / r, vy = q[3] - 2 * d * q[1] / r; q[2] = vx * c - vy * s; q[3] = vx * s + vy * c; q[0] *= 1 / r; q[1] *= 1 / r; q[4] = 0.3 + rnd(); }
+          else q[5] = 1;
+        }
+        if (r > 2.1) N.splice(k, 1);
+      }
+      for (k = F.length - 1; k >= 0; k--) { F[k][2] += dt; if (F[k][2] > 0.45) F.splice(k, 1); }
+      x0 += dt; if (x0 > 0.12) { x0 = 0; log.push(P); if (log.length > 110) log.shift(); }
+    }
+    for (var k0 = 0; k0 < 60; k0++) step(0.05);
+    H.alive(api, step);
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, cx = nar ? w * 0.5 : w * 0.27, cy = nar ? h * 0.31 : h * 0.5, R = nar ? Math.min(w * 0.2, h * 0.19) : Math.min(w * 0.15, h * 0.29), k, i, j, u = P / TOP;
+      ctx.clearRect(0, 0, w, h);
+      /* the core: its fuel rods, warmer as the power grows */
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.9); g.addColorStop(0, 'rgba(255,150,80,' + (0.55 * u).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,150,80,0)'); ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.9, 0, 7); ctx.fill(); ctx.restore();
+      K.dot(ctx, cx, cy, R, '#131c2e'); K.ring(ctx, cx, cy, R, C.text, 2);
+      for (i = -3; i <= 3; i++) for (j = -3; j <= 3; j++) { if (Math.abs(i + j) > 3) continue; K.dot(ctx, cx + (i + j / 2) * R * 0.27, cy + j * R * 0.234, R * 0.095, 'rgb(' + Math.round(74 + 181 * u) + ',' + Math.round(90 + 66 * u) + ',' + Math.round(116 - 26 * u) + ')'); }
+      /* four reflectors that turn: the bright half throws neutrons back */
+      for (i = 0; i < 4; i++) {
+        var a = Math.PI / 4 + i * Math.PI / 2, dx = cx + Math.cos(a) * R * 1.5, dy = cy + Math.sin(a) * R * 1.5, rr = R * 0.4, to = a + Math.PI * x.value / 100;      // 0: the bright half looks away; 100: at the core
+        K.dot(ctx, dx, dy, rr, '#1a2438'); ctx.save(); ctx.fillStyle = '#c9d6ea'; ctx.beginPath(); ctx.arc(dx, dy, rr * 0.92, to - Math.PI / 2, to + Math.PI / 2); ctx.closePath(); ctx.fill(); ctx.restore(); K.ring(ctx, dx, dy, rr, C.muted, 1.5);
+      }
+      F.forEach(function (f) { var z = f[2] / 0.45; ctx.save(); ctx.globalAlpha = 1 - z; K.dot(ctx, cx + f[0] * R, cy + f[1] * R, R * (0.09 + 0.2 * z), '#ffd98a'); K.dot(ctx, cx + f[0] * R, cy + f[1] * R, R * 0.07, '#ffffff'); ctx.restore(); });
+      N.forEach(function (q) { var X = cx + q[0] * R, Y = cy + q[1] * R, L = R * 0.13, r = Math.hypot(q[0], q[1]); ctx.save(); ctx.globalAlpha = r > 1.4 ? Math.max(0, 1 - (r - 1.4) / 0.7) : 1; K.line(ctx, X - q[2] * L, Y - q[3] * L, X, Y, C.a, 2); K.dot(ctx, X, Y, 2.3, '#d5efff'); ctx.restore(); });
+      K.text(ctx, 'ליבה', cx, cy + R * 1.18 + 4, C.muted, K.SMALL, 'center', true);
+      /* electric power over the last seconds */
+      var o = { x0: nar ? 44 : w * 0.6, x1: w - 14, y0: nar ? h * 0.67 : 38, y1: h - (nar ? 26 : 30), xmin: 0, xmax: 109, ymin: 0, ymax: 600 }, Q = H.plot(o), pts = [], off = 110 - log.length;
+      o.yt = [0, 200, 400, 600]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (v) { return String(v); });
+      log.forEach(function (v, n) { pts.push([Q.X(n + off), Q.Y(v)]); });
+      if (pts.length > 1) { ctx.save(); ctx.beginPath(); ctx.moveTo(pts[0][0], o.y1); pts.forEach(function (z) { ctx.lineTo(z[0], z[1]); }); ctx.lineTo(pts[pts.length - 1][0], o.y1); ctx.closePath(); ctx.fillStyle = C.you + '26'; ctx.fill(); ctx.restore(); H.curve(ctx, pts, C.you, 3); K.dot(ctx, pts[pts.length - 1][0], Q.Y(P), 5, C.b); }
+      K.text(ctx, 'חשמל, בוואט', o.x1, o.y0 - 14, C.muted, K.SMALL, 'right', true); K.text(ctx, 'השניות האחרונות', (o.x0 + o.x1) / 2, o.y1 + 14, C.muted, K.SMALL, 'center', true);
+      var v = x.value / 100, T = goal(), born = Math.min(10, 4 + 6 * v / CRIT);
+      say(v < 0.02 ? 'המחזירים מופנים החוצה, והנייטרונים בורחים. <b>אין תגובת שרשרת</b>, והליבה קרה.' : T <= 0 ? 'מכל 10 ביקועים נולדים רק כ-' + K.fmt(born) + ' ביקועים חדשים. <b>התגובה דועכת.</b>' : 'מכל 10 ביקועים נולדים 10 חדשים: תגובה יציבה, כ-<b>' + K.fmt(Math.round(T / 10) * 10) + ' ואט</b> של חשמל. ההטיה של המחזירים קובעת כמה.');
+    });
+  });
+
+  /* =====================================================================================
+     5. Voyager 1 lives with less every year: the power of its generators, and the instruments that were turned off.
+     Power: a smooth line through 470 W at launch and 252 W at the start of 2016 (halving in 43 years: plutonium and worn thermocouples).
+     Dates: NASA's table of the instruments, updated 17 April 2026.
+     ===================================================================================== */
+  var T0 = 1977.68, NOW = 2026.9, INS = [['מצלמות', 1990.12], ['על-סגול', 2016.3], ['תת-אדום', 1998.42], ['קיטוב האור', 1980.08], ['רדיו מכוכבי לכת', 2008.04], ['פלזמה', 2007.09], ['קרינה קוסמית', 2025.15], ['חלקיקים טעונים', 2026.29], ['שדה מגנטי', 9999], ['גלי פלזמה', 9999]];
+  INS.sort(function (a, b) { return a[1] - b[1]; });
+  var FAR = [[1977.68, 1], [1979.17, 5.2], [1980.87, 9.5], [1990.12, 40], [2004.96, 94], [2012.65, 121.6], [2026.9, 172]];      // astronomical units from the Sun
+  Campus.sim('t5-voyager', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1.15 : 0.66);
+    var y = api.slider({ label: 'השנה', min: T0, max: NOW, step: 0.1, value: NOW, format: function (v) { return String(Math.floor(v + 0.06)); }, unit: '' });
+    var say = H.say(api.readout());
+    api.note('Voyager 1. ההספק: עקומה חלקה דרך שני ערכים שפורסמו, 470 ואט בשיגור ו-252 בתחילת 2016. תאריכי הכיבוי: נאס"א, אפריל 2026. שני מכשירים, קיטוב האור ופלזמה, כובו כי התקלקלו.');
+    api.onState(function (s) { if (s.y) y.set(s.y); });
+    function watts(v) { return 470 * Math.exp(-0.01625 * (v - T0)); }
+    function au(v) { for (var k = 1; k < FAR.length; k++) if (v <= FAR[k][0]) return FAR[k - 1][1] + (FAR[k][1] - FAR[k - 1][1]) * (v - FAR[k - 1][0]) / (FAR[k][0] - FAR[k - 1][0]); return 172; }
+    function box() { return { x0: 44, x1: cv.w - 14, y0: 14, y1: cv.h * 0.45, xmin: 1977, xmax: 2027, ymin: 0, ymax: 500 }; }
+    var g = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(y.value), P.Y(watts(y.value))]; }, set: function (x) { y.set(K.clamp(H.plot(box()).XI(x), T0, NOW)); }, r: 20 }]);
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), v = y.value, X = P.X(v), pts = [], k, on = 0, W = watts(v);
+      ctx.clearRect(0, 0, w, h); o.yt = [0, 100, 200, 300, 400, 500]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (z) { return String(z); });
+      for (k = 0; k <= 80; k++) { var yy = T0 + (NOW - T0) * k / 80; pts.push([P.X(yy), P.Y(watts(yy))]); }
+      ctx.save(); ctx.beginPath(); ctx.moveTo(pts[0][0], P.Y(200)); pts.forEach(function (z) { if (z[0] <= X + 0.5) ctx.lineTo(z[0], z[1]); }); ctx.lineTo(X, P.Y(W)); ctx.lineTo(X, P.Y(200)); ctx.closePath(); ctx.fillStyle = C.c + '2e'; ctx.fill(); ctx.restore();
+      H.rect(ctx, o.x0 + 1, P.Y(200), o.x1 - o.x0 - 2, o.y1 - P.Y(200) - 1, C.line + '55'); K.line(ctx, o.x0, P.Y(200), o.x1, P.Y(200), C.text, 1.4, [6, 5]);
+      K.text(ctx, 'החללית עצמה, בלי אף מכשיר: כ-200 ואט', (o.x0 + o.x1) / 2, P.Y(100), C.muted, K.SMALL, 'center', true); K.text(ctx, 'ההספק, בוואט', o.x1 - 8, o.y0 + 13, C.muted, K.SMALL, 'right', true);
+      H.curve(ctx, pts, C.you, 3);
+      /* one line for each instrument, from the launch to the day it was turned off */
+      var y0 = o.y1 + 8, rh = (h - y0 - 20) / INS.length, bh = Math.min(rh - 3, 15), fs = '600 ' + (rh < 15 ? 10.5 : 12) + 'px "Noto Sans Hebrew", sans-serif';
+      INS.forEach(function (q, i) {
+        var yy = y0 + rh * i + rh / 2, end = Math.min(q[1], NOW), xa = P.X(T0), xe = P.X(end), live = v < q[1]; if (live) on++;
+        H.round(ctx, xa, yy - bh / 2, Math.max(4, xe - xa), bh, 3, C.line + '88', null); if (v > T0) H.round(ctx, xa, yy - bh / 2, Math.max(4, Math.min(X, xe) - xa), bh, 3, live ? C.c + 'bb' : C.muted + '66', null);
+        if (live) K.dot(ctx, Math.max(xa + 3, X), yy, 3.8, C.c);
+        var inside = xe - xa > 118; K.text(ctx, q[0], inside ? xa + 7 : xe + 7, yy + 0.5, live ? C.text : inside ? 'rgba(255,255,255,0.62)' : C.muted, fs, 'left', true);
+      });
+      K.line(ctx, X, o.y0, X, h - 18, C.b, 1.6, [4, 4]); K.dot(ctx, X, P.Y(W), 6.5, C.b); g.paint(ctx, C.b);
+      [1980, 1990, 2000, 2010, 2020].forEach(function (z) { K.text(ctx, String(z), P.X(z), h - 8, C.muted, K.NUMS); });
+      var d = au(v), weak = d * d;
+      say('ב-' + Math.floor(v + 0.06) + ': כ-<b>' + K.fmt(W) + ' ואט</b>, ו-<b>' + on + ' מתוך 10</b> מכשירים פועלים. ' + (d < 1.6 ? 'השמש עוד קרובה.' : 'האור שם חלש פי ' + K.fmt(H.tidy2(weak)) + ' מאשר אצלנו.'));
     });
   });
 })();

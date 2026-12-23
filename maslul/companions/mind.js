@@ -653,8 +653,9 @@ const SOLO = {
     'דופק/ת על המסך',
     function* (a, m) {
       const st = a.st,
-        s = st.site(a, ['air']);
-      yield* a.flyTo(clamp(s.x, st.w * 0.22, st.w * 0.78), st.h * 0.62, { max: 3 });
+        s = [0.22, 0.36, 0.5, 0.64, 0.78].map((k) => ({ x: st.w * k, c: st.cost(st.w * k, st.h * 0.62) + rnd(0.2) })).sort((p, q) => p.c - q.c)[0];
+      if (s.c > 0.6) return;
+      yield* a.flyTo(s.x, st.h * 0.62, { max: 3 });
       a.nearT = rnd(1.55, 1.95);
       a.ty = Math.min(st.h * 0.9, a.y + st.size * 0.55);
       a.look = 'user';
@@ -934,14 +935,15 @@ const SOLO = {
       let q,
         bc = 0.25;
       for (const e of document.querySelectorAll(st.page.ledge)) {
-        const r = e.getBoundingClientRect();
+        const r = st.edge(e),
+          in_ = r.round ? 0 : S * 0.4;
         if (r.bottom < 60 || r.bottom > st.h - S * 1.05) continue;
         for (let i = 0; i < 6; i++) {
-          const x = rnd(Math.max(S * 0.5, r.left + S * 0.4), Math.min(st.w - S * 0.5, r.right - S * 0.4)),
+          const x = rnd(Math.max(S * 0.5, r.left + in_), Math.min(st.w - S * 0.5, r.right - in_)),
             c = st.cost(x, r.bottom + S * 1.12) + rnd(0.1);
           if (c < bc) {
             bc = c;
-            q = { e, dx: x - r.left };
+            q = { e, dx: x - e.getBoundingClientRect().left };
           }
         }
       }
@@ -1114,13 +1116,17 @@ const SOLO = {
       const st = a.st,
         L = [...document.querySelectorAll(st.page.read)].map((e) => e.getBoundingClientRect()).filter((r) => r.top > 60 && r.bottom < st.h - 10);
       if (!L.length) return;
+      // beside the words, on a side where nothing else is hidden
       const r = any(L),
-        left = r.left - st.size * 0.34 > 10,
-        right = r.right + st.size * 0.34 < st.w - 10,
-        d = left && (!right || chance(0.5)) ? -1 : right ? 1 : side();
-      const x = d < 0 ? Math.max(st.size * 0.26, r.left - st.size * 0.34) : Math.min(st.w - st.size * 0.26, r.right + st.size * 0.34);
-      yield* a.flyTo(x, clamp(r.top + r.height * 0.5 + st.size * 0.55, st.size * 1.1, st.h));
-      a.faceDir = -d * 0.75;
+        y = clamp(r.top + r.height * 0.5 + st.size * 0.55, st.size * 1.1, st.h),
+        d = [-1, 1].filter((k) => {
+          const u = (k < 0 ? r.left : r.right) + k * st.size * 0.34;
+          return u > st.size * 0.26 && u < st.w - st.size * 0.26 && st.cost(u, y) < 0.15;
+        });
+      if (!d.length) return;
+      const k = any(d);
+      yield* a.flyTo((k < 0 ? r.left : r.right) + k * st.size * 0.34, y);
+      a.faceDir = -k * 0.75;
       a.face(m.is('gabai') ? 'think' : 'curious');
       const T = st.time,
         D = rnd(2.2, 4);
@@ -2577,17 +2583,22 @@ class Mind {
     yield 1.4;
     a.hands(null, null);
     a.face('sleepy');
-    const way = any(['sit', 'float', 'lie', 'stand']);
-    if (way === 'float') {
-      const s = st.site(a, ['air']);
-      yield* a.flyTo(s.x, s.y, { speed: 130 });
-      a.noJet = true;
-      a.keepRoll = true;
-      b.roll.t = 0.5 * side();
-      a.hands([0.42, 0.92, 0.36], [0.42, 0.92, 0.36]);
-      b.feet([0.16, 0.34, 0.3, 0.4], [0.16, 0.3, 0.26, 0.4]);
-    } else {
-      yield* a.goTo(way === 'sit' ? st.seat(a, ['ledge', 'floor']) : st.site(a, ['floor', 'ledge']), { gait: 'sad' });
+    let way = any(['sit', 'float', 'lie', 'stand']);
+    const bed = way === 'sit' ? st.seat(a, ['ledge', 'floor']) : st.site(a, ['floor', 'ledge']),
+      drift = function* () {
+        const s = st.site(a, ['air']);
+        yield* a.flyTo(s.x, s.y, { speed: 130 });
+        a.noJet = true;
+        a.keepRoll = true;
+        b.roll.t = 0.5 * side();
+        a.hands([0.42, 0.92, 0.36], [0.42, 0.92, 0.36]);
+        b.feet([0.16, 0.34, 0.3, 0.4], [0.16, 0.3, 0.26, 0.4]);
+      };
+    // a sleeper stays for minutes: with words on every floor and shelf, the bed is in the air
+    if (st.cost(bed.x, bed.y) > 0.15) way = 'float';
+    if (way === 'float') yield* drift();
+    else {
+      yield* a.goTo(bed, { gait: 'sad' });
       if (way === 'sit') {
         a.sitDown();
         b.head.x.t = 0.4;
@@ -2622,7 +2633,17 @@ class Mind {
       if (way === 'stand' && chance(0.12)) {
         b.sp.z.t = rnd(-0.25, 0.25);
       }
-      if (way === 'float') a.tx = clamp(a.tx + rnd(-40, 40), S * 0.5, st.w - S * 0.5);
+      if (st.cost(a.x, a.y) > 0.2) {
+        // the page moved under the sleeper: off the words, without waking up
+        a.relax();
+        way = 'float';
+        yield* drift();
+        a.face('sleep');
+        a.look = { x: a.head2.x, y: a.head2.y + 200 };
+      } else if (way === 'float') {
+        const x = clamp(a.tx + rnd(-40, 40), S * 0.5, st.w - S * 0.5);
+        if (st.cost(x, a.y) < 0.15) a.tx = x;
+      }
     }
     yield* this.wakeUp(false);
   }
@@ -3227,7 +3248,7 @@ export class Director {
       for (const k in DUO) {
         const ago = this.duoHist.length - 1 - this.duoHist.lastIndexOf(k);
         if (this.duoHist.includes(k) && ago < 4) continue;
-        const w = DUO[k][0] * rnd(0.1, 1) * (crowd && /ball|race|danceoff/.test(k) ? 0.08 : 1);
+        const w = DUO[k][0] * rnd(0.1, 1) * (crowd && /ball|race|danceoff|bench/.test(k) ? 0.02 : 1);
         if (w > bw) {
           bw = w;
           best = k;
@@ -3706,6 +3727,14 @@ export class Director {
       'אומרים שלום',
       'greet',
     );
+  }
+  // another screen opened under them: whoever stands on its words or buttons moves aside soon, also from the middle of a game
+  screen() {
+    const st = this.st;
+    st.kt = -9;
+    const on = this.minds.filter(({ a }) => a.mode !== 'held' && st.cost(a.x, a.y) > 0.2);
+    if (on.length && !on.some(({ a }) => a.speaking)) this.endScene();
+    for (const { a } of on) a.over = Math.max(a.over || 0, 2.4);
   }
   hello() {
     const D = this,

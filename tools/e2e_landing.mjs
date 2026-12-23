@@ -114,12 +114,12 @@ for (const [name, width, height, scheme, phone, moving] of [['computer-moving', 
 /* ---------- 2. one look ---------- */
 {
   const kept = { 'campus:theme': 'dark', 'campus:look': '{"c":"purple","b":"milky","f":"heebo"}' };
-  const look = (p) => p.evaluate(() => { const r = document.documentElement, b = document.querySelector('.go,.door .btn'), c = (e, k) => getComputedStyle(e)[k]; return [r.getAttribute('data-theme'), r.getAttribute('data-look') || 'campus', c(document.body, 'backgroundColor'), c(document.body, 'fontFamily').split(',')[0].replace(/["']/g, ''), c(b, 'backgroundColor'), c(b, 'color')].join(' '); });
-  const PLAIN = 'light campus rgb(2, 4, 11) Rubik rgb(255, 255, 255) rgb(11, 18, 48)';
-  for (const [name, path] of [['the entry page', '/welcome/'], ['the sign-in screen', '/account/']]) {
+  const look = (p) => p.evaluate(() => { const r = document.documentElement, b = document.querySelector('.go,.door .btn'), c = (e, k) => getComputedStyle(e)[k]; return [r.getAttribute('data-theme') || 'dark', r.getAttribute('data-look') || 'campus', c(document.body, 'backgroundColor'), c(document.body, 'fontFamily').split(',')[0].replace(/["']/g, ''), c(b, 'backgroundColor'), c(b, 'color')].join(' '); });
+  const PLAIN = 'campus rgb(2, 4, 11) Rubik rgb(255, 255, 255) rgb(11, 18, 48)';
+  for (const [name, path, theme] of [['the entry page', '/welcome/', 'light'], ['the sign-in screen', '/account/', 'dark']]) {   /* the attribute only names a set of tokens: both pages are the same dark picture */
     const v = await open({ scheme: 'dark', kept, path });
     await v.page.waitForSelector('.go,.door .btn', { timeout: 8000 }).catch(() => {});
-    check(name + ': one look, whatever the device and the settings inside the campus say', await look(v.page) === PLAIN, await look(v.page));
+    check(name + ': one look, whatever the device and the settings inside the campus say', await look(v.page) === theme + ' ' + PLAIN, await look(v.page));
     check(name + ': no button to change it', await v.page.locator('#l-theme, #theme-toggle, [data-theme-set]').count() === 0);
     check(name + ': the name of the campus and the three emblems at the top', await v.page.evaluate(() => { const h = document.querySelector('header'), l = h.querySelector('.logo-word'); return l.getAttribute('aria-label') === 'קמפוס חלל' && [...h.querySelectorAll('.emblems img')].filter((i) => i.naturalWidth && i.alt && i.getClientRects().length).length === 3; }));
     await v.ctx.close();

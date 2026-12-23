@@ -22,9 +22,10 @@ cd "$(dirname "$0")/.."
 MODE="${1:-all}"
 case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh [fast|browser|all]" >&2; exit 2 ;; esac
 # חלקי הדפדפן, בערך שווים באורך. אותה רשימה בדיוק כתובת ב-matrix של site-check.yml (fast בודק ששום חלק לא נשכח שם).
-PARTS="chapters pages maslul crawl-learners crawl-course crawl-staff db"
+PARTS="chapters pages maslul-learn maslul-campus maslul-system crawl-learners crawl-course crawl-staff db"
 PART="${2:-}"
 CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"; CRAWL_STAFF="commander,admin"   # סוגי החשבונות של tools/e2e_crawl.mjs
+MASLUL_LEARN="4,4b,5,5b,5c,5d,5e"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
 [ -z "$PART" ] || { [ "$MODE" = browser ] && case " $PARTS " in *" $PART "*) ;; *) false ;; esac; } || { echo "אין חלק כזה: $PART. החלקים: $PARTS" >&2; exit 2; }
 step() { printf '\n== %s ==\n' "$*"; }
 started=$SECONDS
@@ -38,13 +39,17 @@ fast() {
   python3 -m py_compile tools/*.py
   echo "תקין"
 
-  step "הבדיקה המחולקת: כל חלק של הדפדפן רץ ב-PR, וכל סוג חשבון נמצא באחד החלקים"
+  step "הבדיקה המחולקת: כל חלק של הדפדפן רץ ב-PR, וכל סוג חשבון וכל סעיף נמצאים באחד החלקים"
   local want="part: [${PARTS// /, }]"
   grep -qF "$want" .github/workflows/site-check.yml || { echo "ב-site-check.yml צריך להיות: $want" >&2; exit 1; }
   node -e '
     const fs = require("fs"), roles = fs.readFileSync("tools/e2e_crawl.mjs", "utf8").match(/const ROLES = \{([\s\S]*?)\n\};/)[1].match(/^  \w+(?=:)/gm).map((x) => x.trim()).sort().join();
     const mine = process.argv.slice(1).join().split(",").sort().join();
     if (roles !== mine) { console.error("סוגי החשבונות ב-tools/e2e_crawl.mjs: " + roles + "\nובחלקים כאן: " + mine); process.exit(1); }' "$CRAWL_LEARNERS" "$CRAWL_COURSE" "$CRAWL_STAFF"
+  node -e '
+    const has = [...require("fs").readFileSync("tools/e2e_maslul.mjs", "utf8").matchAll(/^if \(on\(\x27(\w+)\x27/gm)].map((m) => m[1]).sort().join();
+    const mine = process.argv.slice(1).join().split(",").sort().join();
+    if (has !== mine) { console.error("הסעיפים ב-tools/e2e_maslul.mjs: " + has + "\nובחלקים כאן: " + mine); process.exit(1); }' "$MASLUL_LEARN" "$MASLUL_CAMPUS" "$MASLUL_SYSTEM"
   echo "תקין"
 
   step "בניית האתר מהמקורות"
@@ -102,6 +107,10 @@ part_chapters() {
     'case "$1" in */*) c="${1%%/*}"; s="${1#*/}";; *) c=apollo; s="$1";; esac
      if node tools/smoke_test.js "$s" --course "$c" --no-shots > "$0/$c-$s.log" 2>&1; then tail -2 "$0/$c-$s.log" | head -1; else echo "נכשל: $1"; cat "$0/$c-$s.log"; exit 255; fi' "$logs" {}
 
+  step "הבחירות של מי שכתב את הפרק: כל אתגר, משימה ומפת מושגים במסך השיעור, במחשב ובטלפון"
+  node tools/e2e_guide.mjs --shots "$logs/guide" > "$logs/guide.log" 2>&1 || { cat "$logs/guide.log"; exit 1; }
+  tail -1 "$logs/guide.log"
+
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
 
@@ -113,7 +122,7 @@ part_chapters() {
   node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
   tail -1 "$logs/courses.log"
 
-  step "מעטפת הקמפוס: הקורסים שלי, סטריק, האזור האישי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
+  step "מעטפת הקמפוס: הקורסים, תרגול יומי, ההתקדמות שלי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
   node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
   tail -1 "$logs/campus.log"
 
@@ -152,11 +161,15 @@ part_pages() {
   tail -1 "$logs/ui.log"
 }
 
-part_maslul() {
-  step "הקמפוס החדש (המסלול): קורסים דיגיטליים בלבד, שיעור צעד אחר צעד, מבחן תרגול, חזרה יומית אחת לקמפוס"
-  node tools/e2e_maslul.mjs --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
+# $1: הסעיפים (הרשימה המלאה בראש tools/e2e_maslul.mjs), $2: מה הם בודקים
+maslul() {
+  step "הקמפוס והמערכת, כמו שלומד עובר בהם: $2"
+  node tools/e2e_maslul.mjs --only "$1" --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
   tail -1 "$logs/maslul.log"
 }
+part_maslul_learn() { maslul "$MASLUL_LEARN" "קורס, ונושא מהשער ועד הבוחן, בכל צעד של כל פרק"; }
+part_maslul_campus() { maslul "$MASLUL_CAMPUS" "הבית, המבחן, התרגול היומי, המראה, טלפון ואייפון, ו-18 רוחבי מסך"; }
+part_maslul_system() { maslul "$MASLUL_SYSTEM" "מערכת הקורס הפרונטלי, לוח הזמנים, הנוכחות, התרגול, ההתקדמות וריקי"; }
 
 # $1: סוגי החשבונות
 crawl() {

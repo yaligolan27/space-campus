@@ -13,7 +13,7 @@
   function parallel(lat) { var p = [], lo; for (lo = -180; lo <= 180; lo += 5) p.push([lat, lo]); return p; }
   /* Earth as seen from a frame that does not rotate: the house-style disc, a belt on the equator, and no coastlines. */
   function sky(ctx, cx, cy, R, C, lat0, lon0, belt) {
-    K.earthDisc(ctx, cx, cy, R, C);
+    K.earthDisc(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 });
     var G = K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 }, { bare: true });
     if (belt) G.band(-6, 6, C.b + '55');
     G.path(parallel(0), belt ? C.b : 'rgba(255,255,255,0.4)', 1.5);
@@ -37,7 +37,7 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), R = g.R, ro = g.ro, cx = g.cx, cy = g.cy, la = lat.value * D2R;
       ctx.clearRect(0, 0, w, h);
       K.line(ctx, cx - ro - 46, cy, cx + ro + 46, cy, C.muted + '88', 1, [4, 5]);
-      K.earthDisc(ctx, cx, cy, R, C);
+      K.earthDisc(ctx, cx, cy, R, C, { lat0: 7, lon0: 30 });
       ctx.save(); ctx.fillStyle = C.b + '66'; ctx.strokeStyle = C.b; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.09, R * 0.13, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
       K.ring(ctx, cx, cy, ro, C.muted + '55', 1, [2, 5]);

@@ -155,7 +155,7 @@
       K.text(ctx, 'מדרום לקו המשווה', w - 12, cy + 13, C.muted, K.SMALL, 'right', true);
       ell(ctx, cx, cy, k, Math.PI / 2, C.muted, 1, [3, 5]);
       ell(ctx, cx, cy, k, ang, C.b, 2.5);
-      K.earthDisc(ctx, cx, cy, K.RE * k, C);
+      K.earthDisc(ctx, cx, cy, K.RE * k, C, { lat0: 0, lon0: 30 });
       var ax = cx + ra * k * Math.cos(ang), ay = cy - ra * k * Math.sin(ang), lat = Math.asin(Math.sin(i * D2R) * Math.sin(ang)) * R2D;
       K.sat(ctx, ax, ay, C, C.b, 5);
       K.tag(ctx, 'אפוגיאה: ' + fmt(Math.abs(lat)) + '° ' + (lat >= 0 ? 'צפון' : 'דרום'), ax + (Math.cos(ang) > 0.3 ? -14 : 14), ay + (Math.sin(ang) > 0 ? 20 : -20), C.b, K.SMALL, Math.cos(ang) > 0.3 ? 'right' : 'left', true);

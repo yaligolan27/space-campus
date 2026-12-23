@@ -3,27 +3,28 @@
 //   start({ kind, sound, key, talk, voice }) -> { moment(k), sound(on), refresh() }
 //   kind()    where the learner is, asked twice a second:
 //             'rest'    a screen with the menu: they walk about, play and talk, with long silences
-//             'lesson'  a focused screen: they sit at the side, small and quiet, and answer only what happens.
-//                       Where they would cover the words (a phone) they are away, and come only for a moment
-//             'away'    an exam, the staff's screens, the switch in the settings is off: nobody is there
+//             'lesson'  a focused screen (a topic, the practice): they come only when the learner calls them, or for a few
+//                       seconds after an answer when a corner is free of words and of the simulation; small and quiet
+//             'away'    an exam, the staff's screens, the first visit, the switch in the settings is off: nobody is there
 //   key()     asks our server for the key of Gabai's figure: his file is locked (gabai.bin, server/companion-key.mjs),
 //             and only people with an account can open it
 //   talk      the service behind a talk with them (talk.js); without it there is no button for it
 //   voice(who, text)  asks our server to say a new sentence: an mp3, or null when it has no voice to give
 //   moment(k) something happened: 'right' | 'wrong' | 'again' | 'done' | 'big' | 'streak'
 //
-// They stand on the edges of cards and never catch a press meant for the page. Nothing here changes a screen or keeps progress.
+// They stand on the edges of what is on the page (a round window, the Moon) and never catch a press meant for it. Nothing here changes a screen or keeps progress.
 import { Stage } from './stage.js';
 import { Director } from './mind.js';
 import { Talk } from './talk.js';
 
 const PAGE = {
-  ledge: '#main .card, #main .hero, #main .c-card, .player .card, .lv-talk',
-  keep: '#main h1, #main h2, #main h3, #main p, #main li, #main small, #main b, #main .btn, #main figure, #main canvas, .tabbar, .cbar, .ptop, .pfoot, .side, .lv-talk, .lv-open',
-  read: '#main .card p',
-  press: '.btn, .tab, .rowl',
+  ledge: '.crss .pw, .chs .on .pw, .moon, #main .set-sw, #main .fold, .lv-talk',
+  words: '#main',
+  keep: '#main figure, #main canvas:not(.moon), .les-stage, .les-top, .les-down, .tabbar, .cbar, .ptop, .pfoot, #bar .brand, .lv-talk, .lv-open',
+  read: '#main p',
+  press: '.btn, .tab, .nav-i',
 };
-const VISIT = 9; // seconds they stay on a phone's lesson after a moment
+const VISIT = 7; // seconds they stay in a topic after an answer
 
 async function unlock(bytes, key) {
   const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -52,7 +53,7 @@ export async function start({ kind, sound, key, talk, voice }) {
   }
   st.actors.sort((a, b) => (a.name < b.name ? 1 : -1));
   const D = new Director(st, 2.6);
-  let shown = null, until = 0, mode = null, fade = 0, chat = null;
+  let shown = null, until = 0, mode = null, fade = 0, chat = null, at = location.hash;
 
   /* a bar fixed to the bottom of the screen lifts the floor */
   function floor() {
@@ -65,8 +66,9 @@ export async function start({ kind, sound, key, talk, voice }) {
     chat?.place(kind() !== 'away', bar);
     st.inset = Math.max(bar, chat?.wide || 0);
   }
-  /* is there a free corner for the two of them, beside the words? */
+  /* is there a free corner for the two of them, beside the words and the simulation? */
   function room() {
+    st.kt = -9;
     const S = st.full * .62, y = st.floor(), old = st.size;
     st.size = S;
     const side = d => Math.max(st.cost(d > 0 ? S * .42 : st.w - S * .42, y), st.cost(d > 0 ? S * 1.16 : st.w - S * 1.16, y));
@@ -95,7 +97,7 @@ export async function start({ kind, sound, key, talk, voice }) {
     }
     if (k !== mode) { mode = k; until = 0; }
     if (chat?.open) D.desk = chat.p;
-    show(k === 'rest' || (k === 'lesson' && (chat?.open || room() || Date.now() < until)));
+    show(k === 'rest' || (k === 'lesson' && (chat?.open || Date.now() < until)));
   }
 
   D.quiet = false;
@@ -108,11 +110,18 @@ export async function start({ kind, sound, key, talk, voice }) {
 
   return {
     director: D,
-    refresh: look,
+    refresh() {
+      look();
+      if (at !== (at = location.hash)) D.screen();
+    },
     sound(on) { st.voice.set(!!on); if (!on) st.actors.forEach(a => a.hush()); },
     moment(k) {
       if (kind() === 'away') return;
-      if (kind() === 'lesson') { until = Date.now() + VISIT * 1000; look(); }
+      if (kind() === 'lesson' && !chat?.open) {
+        if (!room()) return;
+        until = Date.now() + VISIT * 1000;
+        look();
+      }
       if (k === 'done' || k === 'big' || k === 'streak') D.topic(); else D.react(k === 'right' ? 'correct' : 'wrong');
       if (k === 'big') D.react('exciting');
     },

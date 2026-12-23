@@ -1,4 +1,5 @@
-// The talk with Riki and Gabai: a round button in the corner, and a small panel with a field and a microphone.
+// The talk with Riki and Gabai: a round button in the corner, and a small panel with a field and a microphone. A screen that
+// has a place of its own for the button (data-friends-talk, the bar of a topic) keeps its corner free.
 //
 //   new Talk({ D, base, api, onChange })
 //   api.ready()    -> Promise<boolean>: may this account talk with them today? Only then is there a button
@@ -71,6 +72,7 @@ export class Talk {
     document.body.append(b, p);
 
     b.addEventListener('click', () => this.show(!this.open));
+    document.addEventListener('click', (e) => e.target.closest?.('[data-friends-talk]') && this.show(!this.open, true));
     x.addEventListener('click', () => this.show(false, true));
     p.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -111,22 +113,33 @@ export class Talk {
   place(where, inset) {
     if (!where && this.open) this.show(false);
     if (where) this.check();
-    this.b.hidden = !(where && this.can);
-    document.documentElement.classList.toggle('friends-talk', !this.b.hidden);
+    const may = !!(where && this.can);
+    this.b.hidden = !may || !!this.own;
+    document.documentElement.classList.toggle('friends-talk', may);
     const v = window.visualViewport,
       keys = v ? innerHeight - v.height - v.offsetTop : 0;
-    let up = Math.max(14, inset + 12);
-    if (!this.b.hidden) {
-      // a button of the screen in the same corner stays free: ours goes above it
-      const r = this.b.getBoundingClientRect(),
-        w = r.width + 8;
-      for (const e of document.querySelectorAll('.chap-nav .btn')) {
-        const o = e.getBoundingClientRect();
-        if (o.width && o.left < r.left + w && o.right > r.left - 8 && o.bottom > innerHeight - 90) up = Math.max(up, innerHeight - o.top + 10);
-      }
-    }
-    this.b.style.setProperty('--up', up + 'px');
+    if (!this.b.hidden) this.corner(Math.max(14, inset + 12));
     this.p.style.setProperty('--up', (keys > 80 ? keys + 6 : inset ? inset + 8 : 14) + 'px');
+  }
+  // the lowest place in its corner where it covers no button of the screen. Found as a screen opens, and then it stays there
+  corner(low) {
+    const key = [location.hash, innerWidth, innerHeight, low].join();
+    if (key !== this.at) {
+      this.at = key;
+      this.since = Date.now();
+    }
+    if (Date.now() - this.since > 2000) return;
+    this.b.style.setProperty('--up', low + 'px');
+    const r = this.b.getBoundingClientRect(),
+      near = [...document.querySelectorAll('#main button, #main a[href], #main summary')]
+        .map((e) => e.getBoundingClientRect())
+        .filter((o) => o.width && o.height < 160 && o.left < r.right + 6 && o.right > r.left - 6);
+    let up = 0;
+    while (up < innerHeight * 0.45 && near.some((o) => o.top < r.bottom - up + 6 && o.bottom > r.top - up - 6)) up += 4;
+    if (up < innerHeight * 0.45) this.b.style.setProperty('--up', low + up + 'px');
+  }
+  get own() {
+    return document.querySelector('[data-friends-talk]');
   }
   // the panel, when it is as wide as the screen: they stand on it
   get wide() {
@@ -138,7 +151,7 @@ export class Talk {
     if (on === this.open) return;
     this.open = on;
     this.p.hidden = !on;
-    this.b.setAttribute('aria-expanded', String(on));
+    for (const b of [this.b, this.own]) b?.setAttribute('aria-expanded', String(on));
     this.D.desk = on ? this.p : null;
     if (on) {
       this.D.st.voice.unlock();
@@ -148,7 +161,7 @@ export class Talk {
     } else {
       this.stop(false);
       if (this.spent) this.can = this.spent = false;
-      if (back && !this.b.hidden) this.b.focus({ preventScroll: true });
+      if (back) (this.own || this.b).focus({ preventScroll: true });
       this.onChange();
     }
   }

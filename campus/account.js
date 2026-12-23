@@ -215,7 +215,7 @@
     if (ME.is_admin || commandStaff().length) root.appendChild(staffPanel());
     root.appendChild(myDetails());
     root.appendChild(privacy(true));
-    root.appendChild(h('div', { style: 'margin-top:6px' }, outRow()));
+    root.appendChild(h('div', { class: 'leave' }, outRow()));
   }
 
   /* the cohorts where this person is a commander or senior staff (a lecturer has no commanders' system) */
@@ -234,7 +234,7 @@
 
   /* [Apollo adaptation] A trainee of the in-person course learns Apollo in the course system only (the user, 2026-12-20:
      trainees and self-learners are two separate audiences, and the staff see only the record of the system). The staff,
-     an admin and who is responsible for the digital course keep the row of the digital course. The same rule as away()
+     an admin and who is responsible for the digital course keep the row of the digital courses. The same rule as away()
      in maslul/app.js, with the name and the line the campus gives the system there (systems()). */
   function traineeOnly() {
     var z = ME.campus || {};
@@ -242,24 +242,24 @@
   }
   function courses() {
     var list = h('div', { class: 'rows' }), sys = traineeOnly();
-    list.appendChild(h('a', { class: 'row', href: D.root + (sys ? 'maslul/#/sys' : 'maslul/#/course/apollo') }, [
+    list.appendChild(h('a', { class: 'row', href: D.root + (sys ? 'maslul/#/sys' : 'maslul/#/') }, [
       h('span', { class: 'row-t' }, sys
         ? [h('b', {}, 'מערכת אפולו'), h('small', {}, 'המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס')]
-        : [h('b', {}, 'אפולו · הקורס הדיגיטלי'), h('small', {}, 'לימוד עצמי של החלק הבלתי מסווג, פתוח לכל הרשומים')]),
-      h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
+        : [h('b', {}, 'הקורסים הדיגיטליים'), h('small', {}, 'לימוד עצמי בקצב שלך, פתוח לכל הרשומים')]),
+      h('span', { class: 'row-go', 'aria-hidden': 'true' })]));
     (ME.enrollments || []).forEach(function (e) { list.appendChild(enrollment(e)); });
     var open = openCohorts(), none = !(ME.enrollments || []).length;
     var foot = null;
     if (open.length && !joining) {
       var b = h('button', { class: none ? 'btn' : 'btn ghost', type: 'button' }, 'בקשת הצטרפות לקורס אפולו הפרונטלי');
       b.addEventListener('click', function () { joining = { cohort: open[0].id, enrollment: null }; draw(); });
-      foot = h('div', { class: 'f-actions', style: 'margin-top:14px' }, [b]);
+      foot = h('div', { class: 'f-actions', style: 'margin-top:20px' }, [b]);
     } else if (!open.length && none) {
       foot = h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'כרגע אין מחזור של הקורס הפרונטלי שפתוח לבקשות הצטרפות.');
     }
     return h('section', { class: 'card pnl' }, [
-      h('h2', {}, 'הקורסים שלי'),
-      h('p', { class: 'lead' }, none ? 'הקורס הדיגיטלי פתוח לך כבר עכשיו. לקורס הפרונטלי שולחים בקשה, ומפקדי הקורס מאשרים אותה.' : 'כאן רואים את מצב ההצטרפות לקורס הפרונטלי.'),
+      h('h2', {}, 'הקורסים'),
+      h('p', { class: 'lead' }, none ? 'הקורסים הדיגיטליים פתוחים לך כבר עכשיו. לקורס הפרונטלי שולחים בקשה, ומפקדי הקורס מאשרים אותה.' : 'כאן רואים את מצב ההצטרפות לקורס הפרונטלי.'),
       list, foot]);
   }
 
@@ -369,10 +369,10 @@
   function staffPanel() {
     var rows = [h('a', { class: 'row', href: D.root + 'maslul/#/sys/staff' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : commandStaff().map(function (s) { return s.cohort + ' · ' + (App.STAFF[s.role] || s.role); }).join(' · '))]),
-      h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')])];
+      h('span', { class: 'row-go', 'aria-hidden': 'true' })])];
     if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'maslul/#/sys/admin' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'לוח הבקרה למפתחים'), h('small', {}, 'מצב המערכת, שימוש ותקלות')]),
-      h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
+      h('span', { class: 'row-go', 'aria-hidden': 'true' })]));
     return h('section', { class: 'card pnl' }, [h('h2', {}, 'סגל וניהול'), h('div', { class: 'rows', style: 'margin-top:10px' }, rows)]);
   }
 
@@ -422,13 +422,13 @@
 
   function privacy(signedIn) {
     return h('details', { class: 'card pnl' }, [
-      h('summary', { style: 'cursor:pointer;font-weight:700' }, 'מה נשמר עליי, ומי רואה את זה'),
-      h('ul', { class: 'small', style: 'margin:12px 0 0;padding-inline-start:20px;color:var(--ink-2)' }, [
+      h('summary', {}, 'מה נשמר עליי, ומי רואה את זה'),
+      h('ul', {}, [
         h('li', {}, 'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.'),
         /* these two lines, and the one on a course in a classroom below, are word for word the lines of the list in the
            settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
         h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.'),
-        h('li', {}, 'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.'),
+        h('li', {}, 'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".'),
         h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: התפקיד שביקשת' + (asksMore() ? ' ומה שמילאת בה' : '') + '. רואים אותה מפקדי הקורס.'),
         h('li', {}, 'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.'),
         h('li', {}, 'נוכחות: נשמר רק אם סומנת באזור הבסיס ומתי. המיקום עצמו לא נשמר, ואין מעקב אחרי המיקום שלך.'),

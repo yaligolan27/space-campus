@@ -3,7 +3,7 @@
    The figure is for the people of the campus, and the code of the site is open to everybody. So it is in the code only
    locked (maslul/companions/gabai.bin, AES-256-GCM), and the key is an environment variable of the Vercel project:
      COMPANION_KEY   32 random bytes in base64url. tools/companion_lock.mjs makes the key and the locked file together.
-     nothing set     503 not_configured. The screens then stay as they were, with Riki's circle in the corner.
+     nothing set     503 not_configured. The screens then stay without the characters.
 
    Who may ask: a registered, active account (the same check as the learning materials, server/supabase-auth.mjs). */
 import { checkAccount } from './supabase-auth.mjs';

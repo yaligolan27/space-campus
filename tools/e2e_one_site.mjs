@@ -159,23 +159,23 @@ for (const theme of ['dark', 'light']) {
   }
 }
 
-/* ---------- 4. the account page: shared by both, in the new design ---------- */
+/* ---------- 4. the account page: shared by both, a screen of the campus ---------- */
 console.log('4. the account page');
-const BG = { dark: 'rgb(10, 15, 38)', light: 'rgb(243, 246, 253)' };
-for (const theme of ['dark', 'light']) {
+for (const kept of ['dark', 'light']) {                  /* what a browser may still hold from the pages of the previous version: it changes nothing here */
   for (const width of [1440, 390]) {
-    const id = `account ${width} ${theme}`;
-    const v = await open(PAGES.account, { width, note: ADMIN, store: theme === 'light' ? { 'campus:theme': 'light' } : {} });
+    const id = `account ${width}, ${kept} chosen before`;
+    const v = await open(PAGES.account, { width, note: ADMIN, store: { 'campus:theme': kept } });
     await v.page.evaluate(() => document.fonts.ready);
     const r = await v.page.evaluate(() => {
-      const paint = getComputedStyle(document.body, '::before').backgroundColor, cs = getComputedStyle(document.body);
-      return { ui: document.documentElement.getAttribute('data-ui'), font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), bg: paint, rubik: document.fonts.check('700 20px Rubik') };
+      const root = document.documentElement, paint = getComputedStyle(document.body, '::before').backgroundColor, cs = getComputedStyle(document.body);
+      return { ui: root.getAttribute('data-ui'), theme: root.getAttribute('data-theme') || 'dark', font: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), bg: paint, ink: cs.color, rubik: document.fonts.check('700 20px Rubik') };
     });
-    check(id + ': in the new design, Rubik from the site, its colours', r.ui === 'new' && r.font === 'Rubik' && r.rubik && r.bg === BG[theme], JSON.stringify(r));
+    check(id + ': one look, dark, Rubik from the site', r.ui === 'new' && r.theme === 'dark' && r.font === 'Rubik' && r.rubik && r.bg === 'rgb(2, 4, 11)' && r.ink === 'rgb(255, 255, 255)', JSON.stringify(r));
+    check(id + ': no button to change it', await v.page.locator('#theme-toggle, [data-theme-set]').count() === 0);
     check(id + ': nothing is loaded from another site', v.outside.length === 0, [...new Set(v.outside)].join(' '));
     check(id + ': no errors', v.errors.length === 0, v.errors.join(' | '));
     check(id + ': no sideways scroll', await sideways(v.page) <= 0, String(await sideways(v.page)));
-    if (SHOTS) await v.page.screenshot({ path: join(SHOTS, `account-${width}-${theme}.png`) });
+    if (SHOTS) await v.page.screenshot({ path: join(SHOTS, `account-${width}-${kept}.png`) });
     await v.ctx.close();
   }
 }
@@ -203,7 +203,8 @@ console.log('5. the new screens stay in the new design');
       for (const r of ROUTES) {
         await v.page.evaluate((h) => { location.hash = h; }, r);
         await v.page.waitForTimeout(450);
-        const hrefs = await v.page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => new URL(a.href, location.href)).map((u) => u.pathname + u.hash));
+        const hrefs = await v.page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => new URL(a.href, location.href))
+          .filter((u) => u.origin !== 'https://calendar.google.com').map((u) => (u.origin === location.origin ? '' : u.origin) + u.pathname + u.hash));      /* the daily reminder, in the learner's own calendar */
         hrefs.filter((p) => !/^\/(maslul\/|account\/)/.test(p)).forEach((p) => bad.push(r + ' -> ' + p));
       }
       check(`${who} ${width}: every link of every screen stays in the new screens or the account`, bad.length === 0, [...new Set(bad)].slice(0, 6).join(' | '));

@@ -61,11 +61,12 @@
     var sm = api.slider({ label: 'מסת כדור', min: 1, max: 10, step: 1, value: mb, unit: 'ק"ג', digits: 0, onInput: function (q) { mb = q; reset(); } });
     var su = api.slider({ label: 'מהירות הזריקה', min: 2, max: 20, step: 1, value: u, unit: 'מ/ש', digits: 0, onInput: function (q) { u = q; reset(); } });
     api.button('לזרוק כדור אחד', function () { throwOne(); });
-    var ba = api.button('לזרוק את כולם', function () { auto = true; });
+    var ba = api.button('לזרוק את כולם', all);
     api.button('מההתחלה', function () { reset(); });
     var out = api.readout();
     api.note('אין כאן חיכוך ואין אוויר: אסטרונאוטית על משטח בחלל, 100 ק"ג יחד עם המשטח, ועשרה כדורים בשק. כל זריקה היא במהירות שנבחרה ביחס אליה.');
-    api.onState(function (s) { if (s.mb) sm.set(s.mb); if (s.u) su.set(s.u); reset(); if (s.auto) auto = true; });
+    api.onState(function (s) { if (s.mb) sm.set(s.mb); if (s.u) su.set(s.u); reset(); if (s.auto) all(); });
+    function all() { if (H.STILL) while (thrown < N) throwOne(); else auto = true; }
     function mass() { return BODY + (N - thrown) * mb; }
     function throwOne() {
       if (thrown >= N) return;

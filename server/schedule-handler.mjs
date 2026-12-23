@@ -22,7 +22,7 @@
      public                     anyone (only if the calendar holds nothing but unclassified wording).
      Older settings still work: APOLLO_SCHEDULE_PUBLIC=1 means public, APOLLO_SCHEDULE_CODE alone means code.
      Nothing about a real calendar is served without passing the gate (fails closed); code mode without a code is refused.
-   Optional: APOLLO_COURSE_START=YYYY-MM-DD (a Sunday) and APOLLO_COURSE_WEEKS (default 4) to number the course weeks.
+   Optional: APOLLO_COURSE_START=YYYY-MM-DD (the first day of the course, any day of the week) and APOLLO_COURSE_WEEKS (default 4) to number the course weeks.
 
    Freshness: the page asks every minute while it is open. Google is read at most every 20 seconds per server instance. */
 import { createHash, createSign, timingSafeEqual } from 'node:crypto';
