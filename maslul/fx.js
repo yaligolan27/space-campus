@@ -18,6 +18,8 @@
                 the user button: any element with data-fx-sound switches it), and a button added to the top of a
                 focused screen (a lesson, an exam, a practice session), where there is no gear.
      motion     follows the system: with "reduce motion" there are no stars, no springs and no moving screens.
+   What moves (the curves and the times: the top of fx.css): a screen that opens, the next step or question, a bar or a
+   streak that grew since it was last seen, the mark of a choice (.seg), a photograph that came late, folds and windows.
    For other screens: window.CampusFx { play(name), burst(el), celebrate('done'|'big'|'streak'|'again', el),
      sound(), setSound(on), motion(), control(cls) -> html of the switch }. The event campus:fx tells of a change. */
 (function () {
@@ -215,14 +217,16 @@
 
   /* ---------- what the learner does ---------- */
   var touched = 0, answered = 0, open = 0, lastPress = null, entering = false;   /* open: answers given since the last result */
+  var byKey = false, enterAt = 0;                 /* the last thing the learner used: moves made on the keyboard do not animate */
   function mark() { touched = Date.now(); }
-  D.addEventListener('pointerdown', mark, true);
-  D.addEventListener('keydown', mark, true);
+  D.addEventListener('pointerdown', function () { byKey = false; mark(); }, true);
+  D.addEventListener('keydown', function () { byKey = true; mark(); }, true);
   var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .glbtn, .seg button, .av, .uset, .uchip-me, button, a.tile, a.cc, a.tp, a.part, a.stg-i, a.hook, a.rowl, a.side-link, [role="button"], summary';
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(PRESS);
     if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
     lastPress = b; mark();
+    if (b.matches('.seg button') && !byKey && motion()) slide(b);
     if (b.hasAttribute('data-fx-sound')) { setSound(!ON); return; }
     if (b.hasAttribute('data-fin')) { open = 0; setTimeout(function () { celebrate('done', b); }, 0); return; }
     var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, .uset, .uchip-me, a.tile, a.cc, a.tp, a.part, a.stg-i, a.rowl, a.side-link') ? 'nav' : 'tap';
@@ -230,7 +234,76 @@
     setTimeout(function () { if (Date.now() - answered > 120) play(name); }, 0);
   }, true);
   /* a move to another screen by the learner: the new screen comes in softly (a screen drawn again in the background does not) */
-  W.addEventListener('hashchange', function () { entering = Date.now() - touched < 1500; open = 0; });
+  /* capture: before the listener of app.js, which draws the screen */
+  W.addEventListener('hashchange', function () { entering = !byKey && Date.now() - touched < 1500; enterAt = Date.now(); open = 0; }, true);
+
+  /* ---------- small motions ---------- */
+  var OUT_E = 'cubic-bezier(.23,1,.32,1)', IO_E = 'cubic-bezier(.77,0,.175,1)';       /* --ease-out and --ease-in-out of fx.css */
+  /* the mark of a choice slides from the button that was on to the one that was picked, also when the screen drew the choice again */
+  function slide(b) {
+    var seg = b.closest('.seg'), old = seg.querySelector('[aria-pressed="true"]'), name = seg.getAttribute('aria-label'), from = old && old.getBoundingClientRect();
+    if (!old || old === b) return;
+    requestAnimationFrame(function () {
+      var s = seg.isConnected ? seg : [].filter.call(D.querySelectorAll('.seg'), function (x) { return x.getAttribute('aria-label') === name; })[0];
+      var now = s && s.querySelector('[aria-pressed="true"]'), to = now && now.getBoundingClientRect(), a;
+      if (!to || !to.width || Math.abs(to.top - from.top) > 2 || Math.abs(to.left - from.left) < 2) return;
+      now.classList.add('fx-slide');
+      a = now.animate([{ transform: 'translateX(' + ((from.left + from.right - to.left - to.right) / 2) + 'px) scaleX(' + from.width / to.width + ')' }, { transform: 'none' }],
+        { duration: 200, easing: IO_E, pseudoElement: '::before' });
+      a.onfinish = a.oncancel = function () { now.classList.remove('fx-slide'); };
+    });
+  }
+  /* a bar or a streak that grew since the learner last saw it shows the part that was added. The first time, and a bar
+     that did not change, simply stand there: nothing fills from zero on every visit */
+  var SEEN = {};
+  function grew(key, v) { var was = SEEN[key]; SEEN[key] = v; return was != null && v > was ? was : null; }
+  function progress(app) {
+    [].forEach.call(app.querySelectorAll('.meter i, .pbar i'), function (i) {
+      var v = parseFloat(i.style.width), box = i.closest('[data-course], .hero, .cc, a, li') || i.parentNode, t = box.querySelector('h2, b'), was;
+      if (isNaN(v)) return;
+      was = grew(location.hash + '|' + i.parentNode.className + '|' + (box.getAttribute('data-course') || (t && t.textContent) || ''), v);
+      if (was == null || !motion()) return;
+      i.animate([{ clipPath: 'inset(0 0 0 ' + (100 - 100 * was / v) + '% round 99px)' }, { clipPath: 'inset(0 0 0 0 round 99px)' }], { duration: 600, delay: 240, easing: OUT_E, fill: 'backwards' });
+    });
+    [].forEach.call(app.querySelectorAll('.streak'), function (p) {
+      var n = parseInt(p.textContent, 10);
+      if (!isNaN(n) && grew('streak' + (location.hash.indexOf('#/sys') === 0 ? '|sys' : ''), n) != null) p.classList.add('fx-grew');
+    });
+  }
+  /* the next step of a lesson (the count of .steps) or the next question of a topic (data-bq): which way it went */
+  var stepAt = null, quizAt = null;
+  function way(el, d) {
+    if (!el || !d || byKey || !motion()) return;
+    el.classList.remove('fx-next', 'fx-prev'); void el.offsetWidth; el.classList.add(d > 0 ? 'fx-next' : 'fx-prev');
+  }
+  function steps() {
+    var bar = D.querySelector('.player .steps[aria-valuenow]'), k = bar ? { h: location.hash, n: +bar.getAttribute('aria-valuenow') } : null;
+    if (k && stepAt && k.h === stepAt.h) way(k.n !== stepAt.n && D.getElementById('main'), k.n - stepAt.n);
+    stepAt = k;
+    var q = D.getElementById('bqQ'), j = q && q.hasAttribute('data-bq') ? { q: q, n: +q.getAttribute('data-bq') } : null;
+    if (j && quizAt && j.q === quizAt.q && j.n !== quizAt.n) way(q.querySelector('.q'), j.n - quizAt.n);
+    quizAt = j;
+  }
+  /* a photograph that was not here yet when its card was drawn comes in softly; one from the cache is simply there */
+  function photos(n) {
+    if (n.nodeType !== 1 || !motion()) return;
+    var l = [].slice.call(n.querySelectorAll('img.cc-art, img.hero-art'));
+    if (n.matches('img.cc-art, img.hero-art')) l.push(n);
+    l.forEach(function (im) {
+      var t = Date.now();
+      if (!im.complete) im.addEventListener('load', function () { if (Date.now() - t > 120) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: OUT_E }); }, { once: true });
+    });
+  }
+  /* a panel or a window that is part of a screen drawn again was open before: it is there, and does not open a second time */
+  function settle(n) {
+    if (n.nodeType !== 1 || !n.getAnimations) return;
+    var l = [].slice.call(n.querySelectorAll('.gl, .toc, .gl-scrim, .toc-scrim, .sc-pop'));
+    if (n.matches('.gl, .toc, .gl-scrim, .toc-scrim, .sc-pop')) l.push(n);
+    l.forEach(function (x) {
+      if (x.hidden || (x.classList.contains('sc-pop') && !byKey && fresh(600))) return;
+      x.getAnimations().forEach(function (a) { a.finish(); });
+    });
+  }
 
   /* ---------- what the screens draw ---------- */
   var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
@@ -253,6 +326,10 @@
     else if (end && icn.closest('.player')) kind = !ok ? 'again' : /עברת/.test((end.querySelector('h1') || {}).textContent || '') ? 'big' : 'done';
     if (!kind) return;
     open = 0;
+    if (kind === 'streak' && motion()) {          /* the day that was just added, in the week under the flame */
+      var day = end.querySelectorAll('.week i')[new Date().getDay()];
+      if (day && day.classList.contains('d')) day.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 420, delay: 520, easing: OUT_E });
+    }
     /* the last answer of a quiz sounds first; the result follows it */
     setTimeout(function () { celebrate(kind, icn); }, Date.now() - answered < 400 ? 520 : 60);
   }
@@ -276,17 +353,19 @@
     new MutationObserver(function (list) {
       var k, j, a;
       var fbs = [], ics = [];
-      for (k = 0; k < list.length; k++) { a = list[k].addedNodes; for (j = 0; j < a.length; j++) scan(a[j], fbs, ics); }
+      for (k = 0; k < list.length; k++) { a = list[k].addedNodes; for (j = 0; j < a.length; j++) { scan(a[j], fbs, ics); photos(a[j]); settle(a[j]); } }
       if (fbs.length > 1) together(fbs); else if (fbs.length) answer(fbs[0]);
       for (k = 0; k < ics.length; k++) result(ics[k]);
       mount();
-      if (entering) {
+      progress(app); steps();
+      var m = D.getElementById('main');
+      if (entering && Date.now() - enterAt > 5000) entering = false;
+      if (entering && m && !m.querySelector('.app-load')) {       /* a screen that is still loading comes in when it is here */
         entering = false;
-        var m = D.getElementById('main');
-        if (m && motion()) { m.classList.remove('fx-enter'); void m.offsetWidth; m.classList.add('fx-enter'); }
+        if (motion()) { m.classList.add('fx-enter'); setTimeout(function () { m.classList.remove('fx-enter'); }, 500); }
       }
     }).observe(app, { childList: true, subtree: true });
-    mount();
+    mount(); progress(app); steps();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', watch); else watch();
 

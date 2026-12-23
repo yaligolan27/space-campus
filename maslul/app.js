@@ -1710,6 +1710,7 @@
     var gap = min - (r.top - h - 8);
     if (pin ? gap <= 0 || window.scrollY >= gap : top + h > innerHeight - 12 && gap <= 0) top = r.top - h - 8;
     TIP.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + window.scrollX) + 'px'; TIP.style.top = Math.round(top + window.scrollY) + 'px';
+    TIP.style.transformOrigin = Math.round(r.left + r.width / 2 + window.scrollX - parseFloat(TIP.style.left)) + 'px ' + (top < r.top ? '100%' : '0');   /* it grows out of the word (fx.css) */
     if (pin && gap > 0 && top < r.top) window.scrollBy({ top: -gap, behavior: smooth() });
   }
   document.addEventListener('mouseover', function (e) {

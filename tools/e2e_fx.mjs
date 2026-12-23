@@ -10,7 +10,9 @@
      5. the daily practice done: the flame; a practice exam passed: the fanfare
      6. "reduce motion": the same sounds, no stars, no rain, nothing animated
      7. every width: no errors, nothing scrolls sideways, the switch never pushes a bar wider than the screen; a regular
-        screen has no sound button of its own, the settings screen has the one switch */
+        screen has no sound button of its own, the settings screen has the one switch
+     8. the small motions: an entrance only for a move by hand (not on the keyboard, not on load), a bar and a streak only
+        when they grew, windows and panels that open, close for real and do not open twice, none of it with "reduce motion" */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -240,6 +242,62 @@ if (forms.length) {
   const l = await log(p);
   check('reduce motion: the sounds stay', l[l.length - 1] === 'done', J(l));
   check('reduce motion: no stars, no rain, nothing animated', await stars(p) === 0 && await rain(p) === 0 && await p.evaluate(() => getComputedStyle(document.querySelector('#bqR .done-ic')).animationName) === 'none');
+  await v.ctx.close();
+}
+
+/* 8: the small motions (fx.css, the top of the file): what moves, which way, and what must stay still */
+const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a) => a.effect.target.matches(q)).map((a) => a.animationName || a.transitionProperty || 'waapi'), sel);
+{
+  const v = await open('#/'), p = v.page;
+  check('a screen that opens with the page itself does not animate', !(await moving(p, '#main > *')).length);
+  await p.click('#sideNav a.nav-i[href="#/practice"]');
+  check('a screen the learner moved to rises into place', (await moving(p, '#main > *')).includes('fx-rise'));
+  await tick(p, 700);
+  check('the entrance ends and leaves nothing behind', !(await moving(p, '#main > *')).length && await p.locator('.fx-enter').count() === 0);
+  await p.focus('#sideNav a.nav-i[href="#/"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.cc'); await tick(p, 30);
+  check('a move made on the keyboard does not animate', !(await moving(p, '#main > *')).length);
+  const bar = (w) => p.evaluate((x) => { document.querySelector('.cc .meter').innerHTML = '<i style="width:' + x + '%"></i>'; }, w);
+  await bar(40); await tick(p, 900); await bar(40); await tick(p, 30);
+  check('a bar drawn again with the same value stands still', !(await moving(p, '.meter i')).length);
+  await bar(70); await tick(p, 30);
+  check('a bar that grew shows the part that was added', (await moving(p, '.meter i')).includes('waapi'));
+  await p.evaluate(() => { const c = document.querySelector('.cbar .streak'), n = c.cloneNode(true); n.innerHTML = n.innerHTML.replace(/(<\/svg>)(\d+)/, (m, a, d) => a + (+d + 1)); c.replaceWith(n); }); await tick(p, 30);
+  check('the flame of the streak breathes when a day was added', (await moving(p, '.cbar .streak .ic')).includes('fx-flame'));
+  await p.locator('.rk-fab-b').click({ force: true });
+  check('a small window opens softly', (await moving(p, '.rk-fab-n')).includes('opacity'));
+  await tick(p, 300); await p.locator('.rk-fab-b').click({ force: true }); await tick(p, 300);
+  check('and is really gone after it closed', await p.evaluate(() => getComputedStyle(document.querySelector('.rk-fab-n')).display) === 'none');
+  check('no errors', !v.errors.length, v.errors.join(' | '));
+  await v.ctx.close();
+}
+{
+  const v = await open(lesson, { width: 390 }), p = v.page;
+  await p.waitForSelector('#bqQ, #bqBody .bq-q');
+  await p.locator('[data-toc-toggle]').first().click();
+  check('phone: the contents of the chapter slide in from the side', (await moving(p, '.toc')).includes('transform'));
+  await tick(p, 500);
+  check('phone: the open panel covers nothing outside the screen', await sideways(p) <= 0);
+  await p.evaluate(() => { const t = document.querySelector('.toc'), n = t.cloneNode(true); t.replaceWith(n); }); await tick(p, 30);
+  check('a panel that is drawn again while open does not slide in a second time', !(await moving(p, '.toc')).length);
+  await p.keyboard.press('Escape'); await tick(p, 400);
+  check('phone: a closed panel is gone', await p.evaluate(() => getComputedStyle(document.querySelector('.toc')).display) === 'none');
+  if (await p.locator('#bqQ').count()) {
+    const box = p.locator('#bqQ');
+    if (await box.locator('.opt').count()) await box.locator('.opt').first().click(); else await box.locator('.numin input').fill('5');
+    await p.click('#bqQ [data-bqa="next"]');
+    check('the next question comes from the side the reading goes to', await box.locator('.q.fx-next').count() === 1);
+    await p.click('#bqQ [data-bqa="back"]');
+    check('and the one before it from the other side', await box.locator('.q.fx-prev').count() === 1);
+  }
+  check('no errors', !v.errors.length, v.errors.join(' | '));
+  await v.ctx.close();
+}
+{
+  const v = await open('#/', { still: true }), p = v.page;
+  await p.click('#sideNav a.nav-i[href="#/practice"]');
+  check('reduce motion: a screen simply changes', !(await moving(p, '#main, #main *')).length);
+  await p.locator('.rk-fab-b').click({ force: true });
+  check('reduce motion: a window simply opens', !(await moving(p, '.rk-fab-n')).length);
   await v.ctx.close();
 }
 
