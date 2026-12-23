@@ -1685,6 +1685,7 @@ a.md-row:hover{border-color:var(--pri)}
 @media (max-width:760px){
   .glbtn[data-toc-toggle] span{display:none}
 }
+html.friends .rk-fab{display:none}   /* she is on the screen herself (maslul/companions/) */
 .rk-fab{--fab-bottom:20px;position:fixed;z-index:30;bottom:calc(var(--fab-bottom) + env(safe-area-inset-bottom,0px));inset-inline-end:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .rk-fab>*{pointer-events:auto}
 .rk-fab-b{order:2;position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--sf);border:2px solid var(--line2);color:var(--mut);box-shadow:0 2px 0 var(--line2),0 6px 20px rgba(0,0,0,.22);cursor:pointer}

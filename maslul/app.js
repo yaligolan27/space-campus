@@ -1909,6 +1909,52 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') rikiFabSet(false); });
 
+  /* ---------- Riki and Gabai, the two who live on the screens ----------
+     The characters are a layer of their own above the screens (maslul/companions/, its README says what is where). It is
+     loaded only after the first screen is drawn, and only when the switch in the settings is on and the browser can draw
+     them; until then, and without them, Riki's circle stands at the corner. The screens only say where the learner is
+     (friendsAt), and the sounds' layer says what happened there (the event campus:moment, fx.js). */
+  var FRIENDS = { api: null, busy: false, failed: false };
+  function friendsOn() {                          /* who asked their device for less motion gets them only by choosing them */
+    var v = ls('campus:friends');
+    return v === '1' || (v !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function friendsCan() {
+    if (FRIENDS.failed) return false;
+    if (navigator.webdriver && ls('campus:friends') !== '1') return false;        /* an automatic check of the site draws them only when it asks to */
+    if (navigator.connection && navigator.connection.saveData) return false;
+    try { var c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; }
+  }
+  function friendsAt() {                          /* 'rest': a screen with the menu. 'lesson': a focused one. 'away': an exam, the staff's work */
+    var h = location.hash || '#/';
+    if (!friendsOn() || /\/exam\/|^#\/manage|^#\/sys\/(?:checkin|riki|schedule)/.test(h) || stfOpen() || admOpen() || mngOpen() || document.querySelector('.mw, dialog[open], [data-hold]')) return 'away';
+    return document.body.classList.contains('in-player') || /^#\/(?:sys\/)?(?:lesson|media|practice\/)/.test(h) ? 'lesson' : 'rest';
+  }
+  function friendsKey() {                         /* the key of Gabai's figure, from our server, for whoever is signed in */
+    return window.CampusAuth.session().then(function (s) {
+      return fetch('../api/companion-key', { headers: { Authorization: 'Bearer ' + ((s && s.access_token) || '') }, cache: 'no-store' });
+    }).then(function (r) { if (!r.ok) throw new Error('key ' + r.status); return r.json(); }).then(function (d) { return d.key; });
+  }
+  function friends() {
+    document.documentElement.classList.toggle('friends', !!FRIENDS.api && friendsOn());
+    if (FRIENDS.api) { FRIENDS.api.refresh(); return; }
+    if (!friendsOn() || FRIENDS.busy || !friendsCan()) return;
+    FRIENDS.busy = true;
+    setTimeout(function () {
+      import('./companions/index.js').then(function (m) { return m.start({ kind: friendsAt, key: friendsKey, sound: !window.CampusFx || CampusFx.sound() }); })
+        .then(function (api) { FRIENDS.api = api; if (navigator.webdriver) window.__friends = api; friends(); }, function () { FRIENDS.failed = true; })
+        .then(function () { FRIENDS.busy = false; });
+    }, 1200);
+  }
+  document.addEventListener('campus:moment', function (e) { if (FRIENDS.api) FRIENDS.api.moment(e.detail); });
+  document.addEventListener('campus:fx', function () { if (FRIENDS.api && window.CampusFx) FRIENDS.api.sound(CampusFx.sound()); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-friends]'); if (!b) return;
+    var on = !friendsOn(); put('campus:friends', on ? '1' : '0');
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'ריקי וגבאי: ' + (on ? 'מוצגים' : 'מוסתרים'));
+    friends();
+  });
+
   /* ---------- a chapter, stage by stage ----------
      The user (2026-12-20): the long chapter page of the previous system (a blog), cut into stages on one axis, one topic on
      a screen instead of the whole chapter: 1 the opening of the chapter, then one stage per topic (its video at the top,
@@ -4878,6 +4924,8 @@
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
         (window.CampusFx ? '<section class="card" aria-label="צלילים"><div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
           '<button type="button" class="sw" data-fx-sound aria-pressed="' + (window.CampusFx.sound() ? 'true' : 'false') + '" aria-label="' + (window.CampusFx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div></section>' : '') +
+        '<section class="card" aria-label="ריקי וגבאי"><div class="set-l set-sw"><span class="grow"><b>ריקי וגבאי</b><small>שתי הדמויות שמטיילות על המסך. בשיעור הן יושבות בצד, ובמבחן הן לא מופיעות. הן מדברות רק כשהצלילים פועלים. הבחירה נשמרת במכשיר הזה.</small></span>' +
+          '<button type="button" class="sw" data-friends aria-pressed="' + friendsOn() + '" aria-label="ריקי וגבאי: ' + (friendsOn() ? 'מוצגים' : 'מוסתרים') + '"><i aria-hidden="true"></i></button></div></section>' +
       '<section class="card" aria-label="החשבון"><div class="card-h"><h2>החשבון</h2></div>' +
         '<div class="me-id"><span class="av big" aria-hidden="true">' + (h.n ? esc(h.n.trim().charAt(0)) : ic('user')) + '</span><span class="grow"><b>' + esc(h.n || 'החשבון שלי') + '</b><small id="setMail">' + esc(roleWord()) + '</small></span></div>' +
         setRow(me, 'user', 'האזור האישי', 'ההתקדמות שלי, הפרטים שלי ועריכה שלהם') +
@@ -5066,6 +5114,7 @@
     else campus();
     markNav();
     APP.removeAttribute('aria-busy');
+    friends();
   }
   var lastHash = null, PREV = '';                 /* PREV: the screen before this one (a practice session closes back to it) */
   function go() {

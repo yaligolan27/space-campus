@@ -4,7 +4,9 @@
    What it proves: only a registered account gets a voice; words cannot break out of the request to the speech service;
    one person cannot use up the month; the key and the words never leave in an error; no key = a clear "not configured". */
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { handle as keyHandle } from '../server/companion-key.mjs';
+import { lock } from './companion_lock.mjs';
 import { handle, ssml, _reset, MAX_TEXT, PER_MINUTE, PER_DAY } from '../server/voice-handler.mjs';
 import { _resetAuthCache } from '../server/supabase-auth.mjs';
 
@@ -91,5 +93,28 @@ await test('the sign-in service is down: closed', async () => {
   _resetAuthCache(); const f = globalThis.fetch; globalThis.fetch = async () => { throw new Error('down'); };
   try { assert.equal((await ask(HI)).status, 502); } finally { globalThis.fetch = f; _resetAuthCache(); }
 });
+/* the key of Gabai's figure (server/companion-key.mjs) */
+const SECRET = randomBytes(32).toString('base64url'), withKey = { ...env, COMPANION_KEY: SECRET };
+const askKey = (as, e = withKey, method = 'GET') => keyHandle(new Request('https://campus.test/api/companion-key', { method, headers: as ? { Authorization: 'Bearer ' + (as.includes('.') ? as : jwt(as)) } : {} }), e);
+await test('the key of the figure goes to a registered account only, and is never kept on the way', async () => {
+  _resetAuthCache();
+  const r = await askKey('active');
+  assert.equal(r.status, 200); assert.equal((await r.json()).key, SECRET); assert.equal(r.headers.get('cache-control'), 'private, no-store');
+  for (const [who, want] of [['', 401], ['pending', 403], ['blocked', 403], [jwt('active', wrong.privateKey), 401]]) {
+    const no = await askKey(who), t = await no.text();
+    assert.equal(no.status, want, who + ' ' + no.status); assert.ok(!t.includes(SECRET));
+  }
+  assert.equal((await askKey('active', withKey, 'POST')).status, 405);
+});
+await test('no key in the settings, or a broken one: a clear "not configured"', async () => {
+  for (const k of [undefined, '', 'short']) assert.equal((await askKey('active', { ...env, COMPANION_KEY: k })).status, 503);
+});
+await test('the locked figure opens with its key, and only with it', async () => {
+  const words = Buffer.from('glTF a figure'), b = lock(words, SECRET);
+  const open = async (key) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await crypto.subtle.importKey('raw', Buffer.from(key, 'base64url'), 'AES-GCM', false, ['decrypt']), b.subarray(12));
+  assert.ok(!b.includes(words)); assert.deepEqual(Buffer.from(await open(SECRET)), words);
+  await assert.rejects(open(randomBytes(32).toString('base64url')));
+});
+
 console.log(`${fail ? '✗' : '✓'} live voice: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

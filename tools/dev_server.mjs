@@ -20,7 +20,7 @@ const args = process.argv.slice(2);
 const port = args.includes('--port') ? +args[args.indexOf('--port') + 1] : 8787;
 const root = resolve(here, args.find(a => !a.startsWith('--') && !/^\d+$/.test(a)) || 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.ics': 'text/calendar' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.ics': 'text/calendar', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary' };
 
 /* The paths Vercel sends through the door. The patterns in vercel.json are plain regular expressions, so they are read as such. */
 const doors = args.includes('--gate')

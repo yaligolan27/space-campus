@@ -33,6 +33,7 @@ fast() {
   step "תחביר של כל הסקריפטים"
   local f
   for f in campus/*.js engine/*.js admin/*.js maslul/*.js hub/app.js server/*.mjs api/*.mjs tools/*.mjs tools/*.js; do node --check "$f"; done
+  for f in maslul/companions/*.js; do node --input-type=module --check < "$f"; done
   for f in scripts/*.sh tools/*.sh; do bash -n "$f"; done
   python3 -m py_compile tools/*.py
   echo "תקין"
@@ -134,6 +135,10 @@ part_pages() {
 
   step "ריקי: מי מורשה לדבר עם השירות"
   node tools/e2e_riki_page.mjs --shots "$logs/riki" | tail -1
+
+  step "ריקי וגבאי על המסכים: מתי הם שם ומתי לא, לחיצה תמיד מגיעה לכפתור, והמתג בהגדרות"
+  node tools/e2e_friends.mjs --shots "$logs/friends" > "$logs/friends.log" 2>&1 || { cat "$logs/friends.log"; exit 1; }
+  tail -1 "$logs/friends.log"
 
   step "לוח הזמנים: מה רואה חניך ומה רואה הסגל"
   node tools/e2e_schedule_layers.mjs --shots "$logs/sched" | tail -1
