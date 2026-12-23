@@ -38,6 +38,14 @@ try {
   ok(await po.locator('.si-user form').count() === 0, 'sign-in screen: only Google');
   await po.goto(WEB + '/welcome/'); await po.waitForTimeout(700);
   ok(await po.locator('.named').count() === 0, 'entry page: only Google');
+  /* the person pressed "cancel" at Google, or Google answered with an error: the address says so in one of these two forms */
+  for (const back of ['#error=access_denied&error_code=access_denied&error_description=The+user+denied+access', '?error=server_error&error_description=Unable+to+exchange+external+code']) {
+    await po.goto('about:blank'); await po.goto(WEB + '/account/' + back); await po.locator('.door .btn').waitFor(); await po.waitForTimeout(500);
+    ok(/הכניסה עם Google לא הושלמה/.test(await po.locator('.door .signin').innerText()), 'back from Google with no sign-in: the screen says so (' + back.slice(0, 7) + ')');
+    ok(po.url() === WEB + '/account/', 'and the address is clean', po.url());
+  }
+  await po.reload(); await po.locator('.door .btn').waitFor();
+  ok(!/לא הושלמה/.test(await po.locator('.door .signin').innerText()), 'once: the next visit is an ordinary one');
   await O.context.close();
 
   console.log('2. it is on: opening an account');

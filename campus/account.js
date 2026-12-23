@@ -8,6 +8,9 @@
   var A = App.A, h = App.h, root = document.getElementById('app'), D = window.APP || {};
   var ME = null, editing = false, joining = null;        /* joining = {cohort, enrollment} while the request form is open */
   var wantsJoin = location.hash === '#join';
+  /* back from Google without a sign-in: the person pressed "cancel" there, or it answered with an error. The card says so,
+     and campus/auth.js clears it from the address. */
+  var NOT_IN = /[?&]error=/.test(location.search) || /[#&]error=/.test(location.hash);
 
   /* Someone who asked for a closed page (a chapter, the campus) is sent here by the materials' door (server/gate.mjs)
      with ?next=<that page>. It is kept for this tab only, survives the trip to Google and back, and once the account
@@ -31,7 +34,7 @@
     try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
     /* back from Google: the address carries the sign-in itself (#access_token=… or ?code=…), which the sign-in library
        reads a moment later. It must stay in the address, and it is not a place in the page that was asked for. */
-    var fromGoogle = /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search);
+    var fromGoogle = NOT_IN || /[#&]access_token=/.test(location.hash) || /[?&]code=/.test(location.search);
     if (inside(to)) {
       if (location.hash.length > 1 && !wantsJoin && !fromGoogle) to += location.hash;      /* the browser carries "#topic" over the redirect */
       var was = readNext(), again = was && was.to === to && Date.now() - (was.last || 0) < 20000;
@@ -112,7 +115,7 @@
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
            to "approval" changes this line with it (docs/access.md). */
-        text: 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
         foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.',
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }

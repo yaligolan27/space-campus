@@ -543,7 +543,7 @@
      break it; a missed weekday uses a freeze (one to start, one more per 7 counted days, at most 2). As campus/review.js. */
   function rest(d) { return ((d + 4) % 7 + 7) % 7 >= 5; }
   function sysStreak() { return rvStreak(srs()).n; }
-  function daysWord(n) { return n === 1 ? 'יום אחד' : n + ' ימים'; }
+  function daysWord(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }
   function week(s) {
     var days = s.sys ? null : learnDays(s), sd = s.sys ? (ls(SK + 'srs') || {}).days || {} : null, t = sysDay(), d = new Date(), out = '', said = [];
     var start = new Date(d); start.setDate(d.getDate() - d.getDay());
@@ -1638,9 +1638,23 @@
       '<div class="acts"><a class="btn md-open" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">לפתוח את המחברת ב-Google ' + ic('ext') + '</a></div></section>';
   }
 
+  /* ---------- a file of the courses, through the door (server/gate.mjs) ----------
+     The files open to who carries the cookie of the sign-in, which lives an hour and is renewed while the page is in use
+     (campus/auth.js). A computer that slept longer wakes up without it, and the next file is refused although the person is
+     signed in: the cookie is renewed, and the file is asked for once more. Who signed out meanwhile goes through the sign-in
+     and back to this screen. Every file of the courses is read through here. */
+  function getFile(u) {
+    function get() { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }); }
+    return get().then(function (r) {
+      if (r.status !== 401 && r.status !== 403) return r;
+      return authReady().then(function (A) { return A ? A.door() : false; }).then(function (inside) { return inside ? get() : r; });
+    }).then(function (r) { if (r.status !== 401) return r; toAccount(); return new Promise(function () {}); });
+  }
+  function getJson(u) { return getFile(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+
   /* ---------- the content of a lesson, from the campus pack ---------- */
   function pack(cid) {
-    if (!PACKS[cid]) PACKS[cid] = fetch('../hub/packs/' + (CH_OF[cid] || C).id + '/' + cid + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    if (!PACKS[cid]) PACKS[cid] = getJson('../hub/packs/' + (CH_OF[cid] || C).id + '/' + cid + '.json');
     PACKS[cid].catch(function () { delete PACKS[cid]; });
     return PACKS[cid];
   }
@@ -1802,7 +1816,7 @@
   var XTERMS = {};
   function courseTerms(cid) {                      /* the words of every chapter of the course, in the order of the chapters; none if the file is not there */
     var co = (CH_OF[cid] || C).id;
-    if (!XTERMS[co]) XTERMS[co] = fetch('data/' + co + '-terms.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { terms: [] }; }).then(function (d) { return d.terms || []; }).catch(function () { delete XTERMS[co]; return []; });
+    if (!XTERMS[co]) XTERMS[co] = getFile('data/' + co + '-terms.json').then(function (r) { return r.ok ? r.json() : { terms: [] }; }).then(function (d) { return d.terms || []; }).catch(function () { delete XTERMS[co]; return []; });
     return XTERMS[co];
   }
   function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
@@ -1858,7 +1872,10 @@
      (maslul/lesson.js). Address: #/lesson/<chapter>/<open|L<k>|sum>, a part of a topic /s<n> (#/sys/lesson/... in the system). */
   function smooth() { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; }
   function stageHref(ch, key, sec) { return SP.lesson + ch.id + '/' + key + (sec ? '/s' + sec : ''); }
-  function openSeen() { return ls(SP.sys ? 'maslul:sys-open' : 'maslul:open') || {}; }    /* the openings seen, on this browser */
+  /* the openings that were read, on this browser, with the account that read them (acct): another account starts with none */
+  function openKey() { return SP.sys ? 'maslul:sys-open' : 'maslul:open'; }
+  function openSeen() { var o = ls(openKey()) || {}, u = meNow(), who = o.acct; delete o.acct; return who && u && who !== u ? {} : o; }
+  function openSaw(cid) { var o = openSeen(), u = meNow(); o[cid] = Date.now(); if (u) o.acct = u; lsSet(openKey(), o); }
   function stageNow(s, ch) {                     /* where a chapter goes on: its opening, the first topic not done, the summary */
     var p = progress(s, ch);
     if (p.passed) return 'open';                 /* a chapter closed: from its beginning again, to go over it */
@@ -1884,7 +1901,7 @@
     return LESP;
   }
   function lesParts(cid) {
-    if (!PARTS[cid]) PARTS[cid] = fetch('lessons/' + (CH_OF[cid] || C).id + '/' + cid + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    if (!PARTS[cid]) PARTS[cid] = getJson('lessons/' + (CH_OF[cid] || C).id + '/' + cid + '.json');
     PARTS[cid].catch(function () { delete PARTS[cid]; });
     return PARTS[cid];
   }
@@ -1937,7 +1954,7 @@
         Question: Question, feedback: feedback, showMe: SHOW_ME, window: porthole,
         knew: function (q) { change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); },      /* the question of a step was answered right */
         arrived: function (k, n, of) {            /* the reader is at part n of topic k; the last one, of, is its end */
-          if (k === 'open' && !openSeen()[cid]) { var o = {}; o[cid] = Date.now(); lsSet(sys ? 'maslul:sys-open' : 'maslul:open', Object.assign(openSeen(), o)); }
+          if (k === 'open' && !openSeen()[cid]) openSaw(cid);
           if (k === 'open' || k === 'sum') return;
           change(function (st) {
             st.topic = cid; st.course = C.id; if (n < 2) return;
@@ -2059,9 +2076,10 @@
       o.done = function (mins) {
         change(function (s) { addMinutes(s, mins); });
         var st = state(), still = (st.topics[cid] || {}).miss || [], left = still.length, ok = progress(st, ch).passed, nx = C.chapters[C.chapters.indexOf(ch) + 1], home = [o.close, 'לחזור לפרק'];
+        var got = {}, back = run.filter(function (r) { var k = r.p && still.indexOf(r.id) >= 0 ? r.p.key + '/' + r.p.n : ''; return k && !got[k] && (got[k] = true); });      /* a step that explains two of them is listed once */
         VIEW = {};
         ended(o, left ? { kind: 'again', h: left === 1 ? 'נשאר דבר אחד' : 'נשארו ' + left + ' דברים', p: [left === 1 ? 'זה הצעד שמסביר אותו, ואחריו אפשר לנסות שוב:' : 'אלה הצעדים שמסבירים אותם, ואחריהם אפשר לנסות שוב:'],
-          more: '<ul class="tally">' + run.filter(function (r) { return r.p && still.indexOf(r.id) >= 0; }).map(function (r) { return '<li><a class="link" href="' + esc(stageHref(ch, r.p.key, r.p.n)) + '">' + esc(r.p.name) + '</a></li>'; }).join('') + '</ul>', go: [at, 'לעוד סיבוב'], or: home }
+          more: '<ul class="tally">' + back.map(function (r) { return '<li><a class="link" href="' + esc(stageHref(ch, r.p.key, r.p.n)) + '">' + esc(r.p.name) + '</a></li>'; }).join('') + '</ul>', go: [at, 'לעוד סיבוב'], or: home }
           : { kind: 'done', h: 'הכול הושלם', p: ['מה שהתפספס במבחן כבר יושב.', SP.sys ? '' : 'מחר הוא יחזור בתרגול היומי, כדי שיישאר.'], go: ok ? nx ? [chHref(st, nx), 'לפרק הבא'] : home : [SP.exam + cid, 'למבחן שוב'], or: ok && !nx ? null : home });
       };
       player(o);
@@ -2145,7 +2163,7 @@
      on a focused screen (#/practice/go, #/practice/more). */
   function cards() {
     if (!CARDS) CARDS = Promise.all(digCourses().map(function (o) {      /* the questions of every digital course */
-      return fetch('data/' + o.id + '-cards.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      return getJson('data/' + o.id + '-cards.json');
     })).then(function (ds) {
       var m = {}; ds.forEach(function (d) { (d.cards || []).forEach(function (c) { c.type = 'mcq'; m[c.id] = c; }); }); return m;
     });
@@ -2226,7 +2244,7 @@
     var cur = ev.filter(function (e) { return e.s <= now; })[0], nx = ev.filter(function (e) { return e.s > now; })[0];
     if (cur) return { k: 'עכשיו, עד ' + hm(cur.e), t: cur.t, s: (cur.loc ? cur.loc + '. ' : '') + (nx && dayOf(nx.s) === dayOf(now) ? 'ב-' + hm(nx.s) + ': ' + nx.t : '') };
     if (nx) return { k: 'הבא, ' + whenOf(nx.s), t: nx.t, s: nx.loc };
-    return { k: 'לוח הזמנים', t: 'אין שיעורים בשבועיים הקרובים' };
+    return { k: 'לוח הזמנים', t: 'אין מפגשים בשבועיים הקרובים' };
   }
   /* attendance, for a trainee: marked, still open, or when it opens. A mark the staff set otherwise is not repeated here. */
   function attNow(at) {
@@ -2299,7 +2317,7 @@
   function wall(k, h, mi) { var p = kp(k), g = Date.UTC(p.y, p.m - 1, p.d, h || 0, mi || 0); return g - offMin(g - offMin(g) * 60000) * 60000; }
   function kShort(k) { var p = kp(k); return p.d + '.' + p.m; }
   function kLong(k) { var p = kp(k); return 'יום ' + DAYN[kWd(k)] + ', ' + p.d + ' ' + MONTHS[p.m - 1]; }
-  function agoText(ms) { var s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 45 ? 'עכשיו' : s < 3600 ? 'לפני ' + minText(Math.round(s / 60)) : 'ב-' + hm(ms); }
+  function agoText(ms) { var s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 45 ? 'עכשיו' : s < 3600 ? 'לפני ' + minText(Math.round(s / 60)) : (dayOf(ms) === dayOf(Date.now()) ? '' : 'ב-' + kShort(dayOf(ms)) + ' ') + 'ב-' + hm(ms); }
 
   /* what kind of session (by its title, as the course plan writes them), and its chapter of the course */
   var KIND = { lecture: ['הרצאה', 'pri'], self: ['עבודה עצמית', 'teal'], exam: ['מבחן', 'coral'], practice: ['התנסות', 'vio'], debrief: ['תחקור', 'pink'],
@@ -2835,7 +2853,7 @@
   function ciHist(at) {
     var days = at.days || [], n = { late: 0, absent: 0 }, val;
     days.forEach(function (d) { if (d.status in n) n[d.status]++; });
-    val = !days.length ? 'עוד אין ימים' : (days.length === 1 ? 'יום אחד' : days.length + ' ימים') + (n.late ? ', ' + (n.late === 1 ? 'איחור אחד' : n.late + ' איחורים') : '') + (n.absent ? ', ' + (n.absent === 1 ? 'חיסור אחד' : n.absent + ' חיסורים') : '');
+    val = !days.length ? 'עוד אין ימים' : daysWord(days.length) + (n.late ? ', ' + (n.late === 1 ? 'איחור אחד' : n.late + ' איחורים') : '') + (n.absent ? ', ' + (n.absent === 1 ? 'חיסור אחד' : n.absent + ' חיסורים') : '');
     return fold('הנוכחות שלי', val, days.length ? '<p>30 הימים האחרונים</p><ul class="hd">' + days.map(function (d) {
       return '<li><i class="m-' + esc(d.status) + '" aria-hidden="true"></i><span><b class="num">' + DAYL[kWd(d.day)] + ' ' + kShort(d.day) + '</b><small>' + esc(ATTW[d.status] || d.status) + '</small></span></li>';
     }).join('') + '</ul>' : '<p>כל יום שמסומן יופיע כאן.</p>', 'ci-hist', CI.hist);
@@ -2931,7 +2949,6 @@
   var RV = { I: null, idx: null, ch: {}, items: [], BY_ATOM: {}, BY_ID: {} };
   var STATIONS = [3, 7, 14, 30, 90, 180], RV_TARGET = 12, RV_CAP = 20, RV_OPEN = 2;
   var RDAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
-  function getJson(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function rvIndex() {
     if (!RV.idx) { RV.idx = getJson('data/apollo-review.json').then(function (d) { RV.I = d; return d; }); RV.idx.catch(function () { RV.idx = null; }); }
     return RV.idx;
@@ -3082,7 +3099,6 @@
   }
   function inDays(n) { return n <= 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'בעוד יומיים' : 'בעוד ' + n + ' ימים'; }
   function agoDays(n) { return n <= 0 ? 'היום' : n === 1 ? 'אתמול' : n === 2 ? 'שלשום' : 'לפני ' + n + ' ימים'; }
-  function nDays(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }
   function rvMin(n) { return Math.max(3, Math.round(n * 0.45)); }
 
   /* ---- the screen: the session of today in a few words, and under it rows that open: the memory of every chapter, the streak
@@ -3109,7 +3125,7 @@
       }
       return '<div class="wk2"><span>' + label + '</span><div class="week" role="img" aria-label="' + esc(label + ': ' + (say.join(', ') || 'בלי תרגול')) + '">' + out + '</div></div>';
     }
-    return strip(w0 - 7, 'שבוע שעבר') + strip(w0, 'השבוע') + '<p>' + (kept ? 'עיגול מקווקו הוא יום שההקפאה שמרה. ' : '') + 'יום חול שמפספסים אותו שורף הקפאה, והרצף נשמר. מקבלים אחת על כל 7 ימי תרגול, עד שתיים. שישי ושבת לא שוברים את הרצף.' + (st.best > st.n ? ' השיא שלך: ' + nDays(st.best) + '.' : '') + '</p>';
+    return strip(w0 - 7, 'שבוע שעבר') + strip(w0, 'השבוע') + '<p>' + (kept ? 'עיגול מקווקו הוא יום שההקפאה שמרה. ' : '') + 'יום חול שמפספסים אותו שורף הקפאה, והרצף נשמר. מקבלים אחת על כל 7 ימי תרגול, עד שתיים. שישי ושבת לא שוברים את הרצף.' + (st.best > st.n ? ' השיא שלך: ' + daysWord(st.best) + '.' : '') + '</p>';
   }
   function rvDue(s, d, t) { return Object.keys(s.atoms).filter(function (a) { return d <= t ? s.atoms[a].due <= t : s.atoms[a].due === d; }).length; }   /* the ideas whose day is d; those that are late belong to today */
   function rvForecast(s, t) {
@@ -3173,7 +3189,7 @@
       put(SK + 'streak', { n: st.n, best: st.best, day: st.today ? t : t - 1 });     /* the home pages read this */
       if (r) { left = n + r.again.length; x = { h: left === 1 ? 'נשארה שאלה אחת' : 'נשארו ' + left + ' שאלות', p: (r.idx ? 'התשובות שלך נשמרו. ' : '') + 'יום נספר ברצף אחרי תרגול שלם.', u: go, b: 'להמשיך', n: r.total, at: r.idx }; }
       else if (!k) x = { h: 'התרגול מתחיל אחרי הנושא הראשון', p: 'הרעיונות של כל נושא שהושלם נכנסים לכאן, וחוזרים אחרי 3, 7, 14 ו-30 ימים.', u: on[0], b: on[1], more: why };
-      else if (st.today) x = { h: 'סיימת להיום', p: 'רצף של ' + nDays(st.n) + '. ' + (tm ? 'מחר ' + (tm === 1 ? 'מחכה שאלה אחת' : 'מחכות ' + tm + ' שאלות') + '.' : 'מחר יש תרגול חיזוק קצר.'), u: on[0], b: on[1], more: [go, 'עוד סבב'], at: 5 };
+      else if (st.today) x = { h: 'סיימת להיום', p: 'רצף של ' + daysWord(st.n) + '. ' + (tm ? 'מחר ' + (tm === 1 ? 'מחכה שאלה אחת' : 'מחכות ' + tm + ' שאלות') + '.' : 'מחר יש תרגול חיזוק קצר.'), u: on[0], b: on[1], more: [go, 'עוד סבב'], at: 5 };
       else x = { h: n === 1 ? 'שאלה אחת מחכה להיום' : n + ' שאלות מחכות להיום', p: 'בערך ' + minText(rvMin(n)) + '. ' + (rest(t) ? 'שישי ושבת לא שוברים את הרצף, ואפשר לתרגל בכל זאת.' : runText(st.n, false)), u: go, b: 'להתחיל', more: why, n: n };
       if (k) x.wk = week(s0);
       place(pr, x, (k ? fold('הזיכרון לפי פרק', open ? Math.round(100 * w / open) + '%' : '', rvBoard(s, infos, t)) + fold('הרצף וההקפאות', st.freezes ? st.freezes === 1 ? 'הקפאה אחת' : 'שתי הקפאות' : 'אין הקפאות', rvWeeks(s, st, t)) +
@@ -3302,7 +3318,7 @@
       s.days[t] = 1; srsSave(s);
       st = rvStreak(s); put(SK + 'streak', { n: st.n, best: st.best, day: t });
       rvAct(3, first * 10 + 20); tm = rvDue(s, t + 1, t);
-      ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(first, total), 'רצף של ' + nDays(st.n) + '. ' + (tm ? 'מחר ' + (tm === 1 ? 'מחכה שאלה אחת' : 'מחכות ' + tm + ' שאלות') + '.' : 'מחר יש תרגול חיזוק קצר.')], week: weekHtml(week(state())), go: onward(state()), or: [o.close, 'לתרגול היומי'] });
+      ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(first, total), 'רצף של ' + daysWord(st.n) + '. ' + (tm ? 'מחר ' + (tm === 1 ? 'מחכה שאלה אחת' : 'מחכות ' + tm + ' שאלות') + '.' : 'מחר יש תרגול חיזוק קצר.')], week: weekHtml(week(state())), go: onward(state()), or: [o.close, 'לתרגול היומי'] });
     }
     document.addEventListener('keydown', onKey);
     step();
@@ -4405,7 +4421,7 @@
     }
     acct(false).then(function (m) {
       if (gone()) return;
-      if (MY.st === 'err') return note('הטופס לא נטען', 'לא הצלחנו להגיע לחשבון כרגע.', '<div class="me-acts"><a class="btn ghost sm" href="">לנסות שוב</a></div>');
+      if (MY.st === 'err') return note('הטופס לא נטען', 'לא הצלחנו להגיע לחשבון כרגע.', '<div class="me-acts"><button class="btn ghost sm" type="button" data-again>לנסות שוב</button></div>');
       if (!m) return note('כדי לכתוב לצוות צריך להיכנס לחשבון', 'הפנייה נשלחת מהחשבון שלך, כדי שנדע למי לענות.', '<div class="me-acts"><a class="btn pri sm" href="../account/index.html">כניסה</a></div>');
       form(m); list();
     });
@@ -4457,7 +4473,7 @@
       el.removeAttribute('aria-busy');
       window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow,
         courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; },
-        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, day: dayKey });
+        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, day: dayKey, days: daysWord, ago: agoDays });
     }, function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
@@ -4544,22 +4560,15 @@
      comes back to this screen; it stops after two returns that the door refused, and explains (campus/account.js) */
   function toAccount() { location.replace('../account/?next=' + encodeURIComponent(location.pathname + location.hash)); }
   function loadData() {
-    function get() { return fetch('data/catalog.json', { cache: 'no-cache', credentials: 'same-origin' }); }
-    return get().then(function (r) {
-      if (r.status !== 401 && r.status !== 403) return r;
-      return authReady().then(function (A) { return A ? A.door() : false; }).then(function (inside) {
-        if (!inside) { toAccount(); return new Promise(function () {}); }        /* not signed in (any more): sign in, then back here */
-        return get().then(function (r2) {
-          if (r2.status === 401 || r2.status === 403) { toAccount(); return new Promise(function () {}); }   /* 403: signed in, but the account is not open (yet) */
-          return r2;
-        });
-      });
-    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (cat) {
+    return getFile('data/catalog.json').then(function (r) {
+      if (r.status === 403) { toAccount(); return new Promise(function () {}); }          /* signed in, but the account is not open (yet) */
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (cat) {
       LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []); SKIES = SKIES.slice(0, 1).concat(cat.skies || []); WORLDS = cat.worlds || [];
       /* then the outline of every course in it (a few KB each) */
       return Promise.all((cat.courses || []).map(function (e) {
-        return fetch('data/' + e.id + '.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function (o) { return { e: e, o: o }; });
+        return getJson('data/' + e.id + '.json').then(function (o) { return { e: e, o: o }; });
       }));
     }).then(function (all) {
       all.forEach(function (x) {
@@ -4594,6 +4603,7 @@
     return true;
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') freshCheck(30000); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-again]')) location.reload(); });      /* the same screen, from the start */
   function start() {
     loadData().then(function (d) {
       digBind(); use(courseNow(digState())); go();
@@ -4615,7 +4625,7 @@
         else if ((e.key === STATE_KEY || e.key === DIG_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
       });
     }).catch(function (e) { console.error(e && e.stack);
-      APP.innerHTML = '<main class="wrap"><div class="empty"><h1>הקמפוס לא נטען</h1><p>כדאי לרענן את העמוד בעוד רגע.</p><a class="btn pri" href="">לרענן</a></div></main>';
+      APP.innerHTML = '<main class="wrap"><div class="empty"><h1>הקמפוס לא נטען</h1><p>כדאי לרענן את העמוד בעוד רגע.</p><button class="btn pri" type="button" data-again>לרענן</button></div></main>';
       APP.removeAttribute('aria-busy');
     });
   }

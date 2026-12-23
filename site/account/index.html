@@ -2207,8 +2207,9 @@ var App = (function () {
   function ago(ts) {
     if (!ts) return '';
     var d = Math.floor((Date.now() - new Date(ts).getTime()) / 86400000);
-    return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : 'לפני ' + d + ' ימים';
+    return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : 'לפני ' + days(d);
   }
+  function days(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }
   function dur(sec) { var m = Math.round((sec || 0) / 60); return m < 60 ? m + ' דק׳' : Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2) + ' ש׳'; }
   function pct(x) { return Math.round((+x || 0) * 100); }
   function initials(name) { var p = String(name || '').trim().split(/\s+/); return ((p[0] || '').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')) || '·'; }
@@ -2354,7 +2355,7 @@ var App = (function () {
 
   return {
     A: A, h: h, clear: clear, toast: toast, oops: oops, run: run, ask: ask, form: form, field: field, formError: formError, signInCard: signInCard, passField: passField,
-    dayOf: dayOf, addDays: addDays, fmtDay: fmtDay, fmtTime: fmtTime, fmtStamp: fmtStamp, ago: ago, dur: dur, pct: pct, initials: initials,
+    dayOf: dayOf, addDays: addDays, fmtDay: fmtDay, fmtTime: fmtTime, fmtStamp: fmtStamp, ago: ago, days: days, dur: dur, pct: pct, initials: initials,
     WD: WD, WDS: WDS, ENR: ENR, ATT: ATT, ATT_CHIP: ATT_CHIP, NOTE: NOTE, NOTE_CHIP: NOTE_CHIP, STAFF: STAFF, ROLE: ROLE, ROLE_HELP: ROLE_HELP
   };
 })();
@@ -2369,6 +2370,9 @@ var App = (function () {
   var A = App.A, h = App.h, root = document.getElementById('app'), D = window.APP || {};
   var ME = null, editing = false, joining = null;        /* joining = {cohort, enrollment} while the request form is open */
   var wantsJoin = location.hash === '#join';
+  /* back from Google without a sign-in: the person pressed "cancel" there, or it answered with an error. The card says so,
+     and campus/auth.js clears it from the address. */
+  var NOT_IN = /[?&]error=/.test(location.search) || /[#&]error=/.test(location.hash);
 
   /* Someone who asked for a closed page (a chapter, the campus) is sent here by the materials' door (server/gate.mjs)
      with ?next=<that page>. It is kept for this tab only, survives the trip to Google and back, and once the account
@@ -2392,7 +2396,7 @@ var App = (function () {
     try { to = decodeURIComponent(q[1]); } catch (e) { to = ''; }
     /* back from Google: the address carries the sign-in itself (#access_token=… or ?code=…), which the sign-in library
        reads a moment later. It must stay in the address, and it is not a place in the page that was asked for. */
-    var fromGoogle = /[#&](access_token|error)=/.test(location.hash) || /[?&]code=/.test(location.search);
+    var fromGoogle = NOT_IN || /[#&]access_token=/.test(location.hash) || /[?&]code=/.test(location.search);
     if (inside(to)) {
       if (location.hash.length > 1 && !wantsJoin && !fromGoogle) to += location.hash;      /* the browser carries "#topic" over the redirect */
       var was = readNext(), again = was && was.to === to && Date.now() - (was.last || 0) < 20000;
@@ -2473,7 +2477,7 @@ var App = (function () {
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
            to "approval" changes this line with it (docs/access.md). */
-        text: 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
         foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.',
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
