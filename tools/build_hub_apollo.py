@@ -401,6 +401,8 @@ class Deep:
                             b["pic"] = media_url(self.ch, rel, CID, self.slug)
                         else:
                             warn(f"{self.slug}: {rel} is missing")
+                    if k.attrs.get("data-state"):             # the state of the simulation in which its answer is seen
+                        b["state"] = json.loads(k.attrs["data-state"])
                     self.add(b)
                     if sec:
                         self.placed.add(sec)
@@ -654,11 +656,23 @@ def best_section(votes, candidates, text, sec_text):
     return max(score)[2] if score else None
 
 
+def plain_words(path=ROOT / "courses" / "plain-words.txt"):
+    """The words of the glossaries that need no explanation in the text, by their names (the list and why: the head of the file)."""
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    return {x.strip() for x in lines if x.strip() and not x.startswith("#")}
+
+
+PLAIN_WORDS = plain_words()
+
+
 def glossary_term(g):
     """One word of the chapter glossary. t/en/d are what the campus (hub) reads; the rest is the full card of the new
     screens (maslul): id (the data-term of the marks in the text), k type, l the long explanation, f the formula (MathML),
-    s its symbols, a the section that explains it, r related ids, v the id of its drawing in the chapter's simulations."""
+    s its symbols, a the section that explains it, r related ids, v the id of its drawing in the chapter's simulations,
+    p a word that everybody knows, so it is not marked in the text."""
     t = {"t": plain(g["he"]), "en": plain(g.get("en")), "d": plain(g.get("short") or g.get("long")), "id": g.get("id", "")}
+    if t["t"] in PLAIN_WORDS or re.sub(r"\s*\([^)]*\)$", "", t["t"]) in PLAIN_WORDS:
+        t["p"] = 1
     if g.get("type") and g["type"] != "term":
         t["k"] = g["type"]
     if g.get("long") and plain(g["long"]) != t["d"]:

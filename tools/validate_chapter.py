@@ -64,7 +64,7 @@ class Scan(HTMLParser):
         self.ids, self.terms, self.sims, self.checks, self.guesses = [], [], [], [], []
         self.quizzes, self.videos, self.locked, self.sim_links = [], [], [], []
         self.external, self.text, self.classes = [], [], []
-        self.pics, self.tries, self._try = [], [], False
+        self.pics, self.guess_states, self.tries, self._try = [], [], [], False
         self.recap_items, self._in_recap, self._skip = [], 0, 0
         self.order = []  # (kind, value) in document order, for first-use checks
 
@@ -92,6 +92,8 @@ class Scan(HTMLParser):
                 self.guesses.append(a["data-q"])
             if a.get("data-pic"):
                 self.pics.append(a["data-pic"])
+            if a.get("data-state"):
+                self.guess_states.append((a["data-q"], a["data-state"]))
         if tag == "p":
             self._try = "try" in cls
             if self._try:
@@ -371,6 +373,13 @@ def main():
                 E(f"{name}: the photograph img/{pic}.webp is not in the folder of the chapter")
             elif not (credits.get(pic) or {}).get("source"):
                 E(f"{name}: the photograph '{pic}' has no source in img/credits.json")
+        for qid, st in s.guess_states:              # the state in which the answer to a guess is seen
+            try:
+                ok = isinstance(json.loads(st), dict) and json.loads(st)
+            except ValueError:
+                ok = False
+            if not ok:
+                E(f"{name}: '{qid}': data-state of a guess is not a JSON object with a value")
         for t in s.tries:
             if len(t.split()) > 18:
                 W(f"{name}: a line to try has {len(t.split())} words; the method uses up to 15: '{t.strip()[:50]}'")

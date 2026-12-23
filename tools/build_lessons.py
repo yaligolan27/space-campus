@@ -156,6 +156,8 @@ def moments(blocks):
                 guess = {"k": "guess", "q": f'guess:{b["n"]}'}
                 if b.get("pic"):
                     guess["pic"] = b["pic"]
+                if b.get("state"):
+                    guess["s"] = b["state"]
                 out.append(guess)
             waiting = []                  # what stood before a question does not wait for the simulation after it
             continue
@@ -187,8 +189,9 @@ def moments(blocks):
                 m = {"k": "say", "h": f"<p>{s}</p>", "w": n, "v": shown}
                 if st is not None:
                     m["s"] = st
-                    if guess and guess.get("v") == sim:      # the first state that the text sets is the answer to the guess
-                        guess["s"], guess = st, None
+                    if guess and guess.get("v") == sim:      # the first state that the text sets is the answer to the guess, unless the guess names its own
+                        guess.setdefault("s", st)
+                        guess = None
                 if sim and sim != shown:
                     m["on"] = sim         # it speaks about a simulation that stands elsewhere in the topic
                 put(m)
