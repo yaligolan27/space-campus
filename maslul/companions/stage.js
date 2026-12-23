@@ -1563,11 +1563,13 @@ export class Actor {
     this.hush();
     const V = this.st.voice,
       c = V.find(this.name, text),
-      en = !c && o.en && V.canLive(this.name) ? o.en : null,
+      en = !c && o.en && V.canLive() ? o.en : null,
       s = (this.say = {
         text,
         c,
         en,
+        re: c ? null : o.re || (o.en ? 'face' : null),
+        face: this.body.want,
         t: 0,
         d: c ? c.d : en ? clamp(en.length / 16.5, 0.8, 24) : clamp(text.length * 0.066, 0.9, 9),
         hold: clamp(0.7 + text.length * 0.03, 1.2, 4),
@@ -1578,18 +1580,31 @@ export class Actor {
         shown: false,
         from: 0,
       });
+    if (!c && !en) this.react(s);
     this.sound(s);
     return s;
   }
+  // a new sentence that nobody can say today: a short recorded reaction in the character's own voice, and the words in the bubble
+  react(s) {
+    const V = this.st.voice,
+      c = s.re && V.info ? V.react(this.name, s.re, s.face) : null;
+    s.en = s.re = null;
+    if (!c) return false;
+    s.c = c;
+    s.short = true;
+    s.d = Math.max(c.d + 0.2, clamp(s.text.length * 0.066, 0.9, 9));
+    return true;
+  }
   sound(s) {
     const V = this.st.voice;
+    if (s.short && s.t > 0) s.c = null;
     s.from0 = s.t;
     s.h = !V.ready
       ? null
       : s.c
-        ? V.say(s.c, s.t, this.x / this.st.w)
-        : s.en && V.canLive(this.name)
-          ? V.live(this.name, s.en.slice(s.t ? s.en.lastIndexOf(' ', Math.floor((s.t / s.d) * s.en.length)) + 1 : 0), this.body.want, this.x / this.st.w)
+        ? V.say(s.c, s.t)
+        : s.en && V.canLive()
+          ? V.live(this.name, s.en.slice(s.t ? s.en.lastIndexOf(' ', Math.floor((s.t / s.d) * s.en.length)) + 1 : 0))
           : null;
     s.mute = !s.h && V.ready;
     s.wait = 0;
@@ -1624,6 +1639,7 @@ export class Actor {
       } else if (s.h.state === 'fail') {
         s.h = null;
         s.mute = true;
+        if (!s.t && s.en && this.react(s)) return this.sound(s);
       }
     }
     if (!s.shown) this.bubble(s);
@@ -1639,7 +1655,7 @@ export class Actor {
       if (s.c) {
         const m = s.c.m,
           i = clamp(Math.floor(s.t * 30), 0, m.length / 2 - 1) * 2;
-        b.talk.o = parseInt(m[i], 16) / 15;
+        b.talk.o = s.t > s.c.d ? 0 : parseInt(m[i], 16) / 15;
         b.talk.w = parseInt(m[i + 1], 16) / 15;
       } else {
         const X = s.en && s.h ? s.en.toLowerCase() : s.text,
@@ -1710,7 +1726,7 @@ export class Actor {
     this.hush();
     let t = s.t;
     if (t < 0.7) t = 0;
-    else if (s.c) {
+    else if (s.c && !s.short) {
       const m = s.c.m,
         n = Math.floor(t * 30),
         lim = Math.max(0, n - 45);

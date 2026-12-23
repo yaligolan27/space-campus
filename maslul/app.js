@@ -1946,9 +1946,9 @@
     } else [[/\/practice/, 'תרגול יומי'], [/\/course\//, 'עמוד של קורס'], [/\/me\b/, 'האזור האישי'], [/\/settings/, 'הגדרות'], [/^#\/sys/, 'מערכת הקורס']].some(function (x) { return x[0].test(h) && (out.screen = x[1]); });
     return out;
   }
-  function friendsSay(who, text, face) {          /* one new sentence, aloud: an mp3 from our server, null when it has no voice to give */
+  function friendsSay(who, text) {                /* one new sentence, aloud: an mp3 from our server, null when it has no voice to give */
     return rkToken().then(function (token) {
-      return token ? fetch('../api/riki-voice', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ who: who, text: text, face: face }) }) : null;
+      return token ? fetch('../api/riki-voice', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ who: who, text: text }) }) : null;
     }).then(function (r) {
       if (r && r.ok) return r.arrayBuffer();
       if (!r || [401, 403, 404, 503].indexOf(r.status) >= 0) return null;

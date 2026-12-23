@@ -2,7 +2,7 @@
 //
 //   new Talk({ D, base, api, onChange })
 //   api.ready()    -> Promise<boolean>: may this account talk with them today? Only then is there a button
-//   api.ask(body)  -> Promise<{ say, en, face, act }>: the answer of the service (supabase/functions/riki, action "talk")
+//   api.ask(body)  -> Promise<{ say, en, re, face, act }>: the answer of the service (supabase/functions/riki, action "talk")
 //   api.why(error) -> the reason in words
 //
 // The answer is said by the character itself, aloud and in its bubble. The panel keeps the last question and answer in
@@ -205,7 +205,7 @@ export class Talk {
       this.note.textContent = '';
       // the mouth follows the voice; without a voice the words stand in the bubble
       if (D.st.off) D.st.actors.forEach((a) => a.hush());
-      else D.answer(who, { text: r.say, en: r.en, face: r.face, act: r.act });
+      else D.answer(who, { text: r.say, en: r.en, re: r.re, face: r.face, act: r.act });
     } catch (e) {
       this.log.replaceChildren();
       if (!this.f.value) this.f.value = text;

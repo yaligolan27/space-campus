@@ -84,7 +84,7 @@ const fake = createServer((req, res) => {
       const p = JSON.parse(raw);
       seen.lastSystem = String(p.system || '');
       const need = (((p.output_config || {}).format || {}).schema || {}).required || [];
-      const out = need.includes('en') ? { say: 'הוא נופל כל הזמן, פשוט מפספס.', en: 'It falls all the time. It just misses.', face: 'smug', act: 'none' }
+      const out = need.includes('en') ? { say: 'הוא נופל כל הזמן, פשוט מפספס.', en: 'It falls all the time. It just misses.', re: 'idea', face: 'smug', act: 'none' }
         : need.includes('say') ? { say: 'אבל למה הוא לא נופל למטה?', note: 'הלומד אמר שלוויין נופל סביב כדור הארץ', emotion: 'curious' }
         : need.includes('answers') ? { answers: Array(quizLen).fill('לא כתוב לי במחברת') }
         : need.includes('holes') ? { holes: [], worked: 'הסברתם בבהירות.', missing: 'חסר הסבר על מהירות.', next: 'כדאי לחזור לסעיף הראשון.' }
@@ -249,7 +249,7 @@ try {
   await ok('שיחה קצרה עם דמות על המסך: תשובה בעברית ובאנגלית, יחידה אחת, ובלי נושא גם', async () => {
     const auth = 'Bearer ' + (await token(WHO.other)), r = await call(TALK(), { auth });
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.deepEqual(r.body, { say: 'הוא נופל כל הזמן, פשוט מפספס.', en: 'It falls all the time. It just misses.', face: 'smug', act: 'none', left: 4 });
+    assert.deepEqual(r.body, { say: 'הוא נופל כל הזמן, פשוט מפספס.', en: 'It falls all the time. It just misses.', re: 'idea', face: 'smug', act: 'none', left: 4 });
     assert.match(seen.lastSystem, /אתה גבאי/);
     const h = await call(TALK({ agent: 'riki', chapter: '', topic: '', screen: '' }), { auth });
     assert.equal(h.status, 200); assert.match(seen.lastSystem, /את ריקי/);

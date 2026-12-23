@@ -56,6 +56,7 @@ export class Face {
       lo('browTurn' + s, clamp(v.br, -1.2, 1.3));
       const u = e.u,
         c = clamp(Math.max(bl, joy * 0.8), 0, 1);
+      e.o.visible = joy < 0.97 && bl < 0.99; // behind a closed lid there is nothing to see, and nothing that can show through
       u.uUpQ.value.copy(e.up).lerp(e.low, c);
       u.uLoQ.value.copy(e.low);
       u.uLoQ.value.z += 0.3 * Math.max(0, low);

@@ -1,7 +1,11 @@
 // Sound: the recorded voice of each character, and small effects made on the spot.
 // A voice set is voice/<set>.json (which line is where, how long, how the mouth moves) and a few packs of short mp3 files glued together.
-// A line that has no recording is never faked: it is shown in the bubble only.
+// ONE VOICE FOR EACH CHARACTER, ALWAYS: the same speaker, speed, pitch and loudness in every sentence (the user, 12-23: a voice
+// that keeps changing is very bad). A mood shows on the face, never in the settings of the voice. So a new sentence is said only
+// by our server, which uses the very same voice, and when it has none to give, a short recorded reaction is heard (REACT in
+// lines.js) while the words stand in the bubble. No other voice, of the browser or of a platform, ever speaks here.
 // an mp3 starts with a short silence that the encoder adds; without skipping it the mouth runs ahead of the sound
+import { REACT, REACT_BY_FACE } from './lines.js';
 const LEAD = 0.046;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // storage may put a label (an ID3 tag with the origin of the file) before the sound; the places of the lines are counted from after it
@@ -9,8 +13,7 @@ const tag = (b) => {
   const d = new Uint8Array(b, 0, 10);
   return d[0] === 73 && d[1] === 68 && d[2] === 51 ? 10 + ((d[6] << 21) | (d[7] << 14) | (d[8] << 7) | d[9]) : 0;
 };
-// a new sentence has no recording, so a reading voice says it. A browser that has the very same voice uses that one
-const LIVE = { riki: { voice: 'airy', rate: 1.12, like: /\bAna\b/i, pitch: 1 }, gabai: { voice: 'rounded', rate: 1.04, like: /\bGuy\b/i, pitch: 1.1 } };
+const LOUD = 0.125; // the loudness of the recordings, measured the way `level` measures
 export class Voice {
   constructor(base, set = 'b') {
     this.base = base;
@@ -40,6 +43,16 @@ export class Voice {
   find(who, text) {
     return this.info?.lines[who + '|' + text] || null;
   }
+  // a recorded reaction that fits a new sentence, the one that was heard longest ago
+  react(who, kind, face) {
+    const k = REACT[who][kind] ? kind : REACT_BY_FACE[face] || 'idea',
+      used = (this.used ||= []),
+      all = Array.from({ length: REACT[who][k] }, (_, i) => `~${k}${i + 1}`).sort(() => Math.random() - 0.5),
+      id = all.sort((a, b) => used.lastIndexOf(who + a) - used.lastIndexOf(who + b))[0];
+    used.push(who + id);
+    if (used.length > 60) used.splice(0, 20);
+    return this.find(who, id);
+  }
   unlock() {
     if (!this.on) return;
     if (!this.ac) {
@@ -63,101 +76,22 @@ export class Voice {
     }
     if (this.ac.state === 'suspended' || this.ac.state === 'interrupted') this.ac.resume().catch(() => {});
   }
-  // the reading voice of the platform (null: there is none here)
-  reader(t) {
-    this.tts = t;
-    if (!t) return;
-    t.onPosition(({ ms, id }) => {
-      const h = this.now;
-      if (!h || h.dead || h.id !== id) return;
-      if (h.state === 'load') this.begin(h);
-      h.ms = ms;
-      h.at = performance.now();
-    });
+  canLive() {
+    return this.on && !!this.server;
   }
-  same(who) {
-    try {
-      return speechSynthesis.getVoices().find((v) => /^en/i.test(v.lang) && LIVE[who].like.test(v.name)) || null;
-    } catch {
-      return null;
-    }
-  }
-  canLive(who) {
-    return this.on && !!(this.tts || this.server || this.same(who));
-  }
-  begin(h) {
-    h.state = 'on';
-    h.at = performance.now();
-    this.talking++;
-    h.up = true;
-    if (this.ac) this.duck();
-  }
-  finish(h, state) {
-    if (h.up) {
-      h.up = false;
-      this.talking--;
-      if (this.ac) this.duck();
-    }
-    if (!h.dead) h.state = state;
-  }
-  // our server says it in the very voice of the recordings (POST /api/riki-voice). server(who, text, face) gives an mp3;
-  // null means that it has no voice to give today, and then the words are only shown
-  spoken(who, text, face, x) {
+  // our server says it in the very voice of the recordings (POST /api/riki-voice). server(who, text) gives an mp3;
+  // null means that it has no voice to give today
+  live(who, text) {
     const h = this.handle();
-    this.server(who, text, face)
+    this.server(who, text)
       .then((b) => {
         if (!b) this.server = null;
         return b && !h.dead ? new Promise((ok) => this.ac.decodeAudioData(b, ok, () => ok(null))) : null;
       })
       .then(
-        (b) => this.play(h, b, 0, x),
+        (b) => this.play(h, b, 0, b ? this.level(b) : 1),
         () => {
           h.state = 'fail';
-        },
-      );
-    return h;
-  }
-  live(who, text, face, x) {
-    if (this.server && !this.same(who)) return this.spoken(who, text, face, x);
-    const L = LIVE[who],
-      v = this.same(who),
-      h = (this.now = {
-        id: 'l' + (this.ln = (this.ln || 0) + 1),
-        state: 'load',
-        ms: 0,
-        at: 0,
-        pos: () => (h.ms + Math.min(400, performance.now() - h.at)) / 1000,
-        stop: () => {
-          if (h.dead || h.state === 'end' || h.state === 'fail') return;
-          h.dead = true;
-          this.finish(h, 'end');
-          if (v) speechSynthesis.cancel();
-          else this.tts?.stop().catch(() => {});
-        },
-      });
-    if (v) {
-      const u = (h.u = new SpeechSynthesisUtterance(text));
-      u.voice = v;
-      u.lang = v.lang;
-      u.rate = who === 'riki' ? 1 : 1.04;
-      u.pitch = L.pitch;
-      u.onstart = () => {
-        if (!h.dead) {
-          this.begin(h);
-          h.pos = () => (performance.now() - h.at) / 1000;
-        }
-      };
-      u.onend = () => this.finish(h, 'end');
-      u.onerror = () => this.finish(h, 'fail');
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    } else
-      this.tts.speak([{ text, voice: L.voice, rate: L.rate, language: 'en', id: h.id }]).then(
-        () => this.finish(h, 'end'),
-        (e) => {
-          if (/not_granted|unavailable/.test(e?.code)) this.tts = null;
-          if (e?.code !== 'stopped') console.warn('reading voice', e?.code);
-          this.finish(h, h.up ? 'end' : 'fail');
         },
       );
     return h;
@@ -210,11 +144,25 @@ export class Voice {
     }
     return b;
   }
+  // a sentence from the server comes as loud as the service made it: this brings it to the loudness of the recordings
+  level(b) {
+    const x = b.getChannelData(0),
+      n = Math.round(b.sampleRate / 50),
+      e = [];
+    for (let i = 0; i + n < x.length; i += n) {
+      let q = 0;
+      for (let k = i; k < i + n; k += 2) q += x[k] * x[k];
+      e.push((q * 2) / n);
+    }
+    const top = Math.max(1e-9, ...e),
+      on = e.filter((v) => v > top * 0.02);
+    return Math.max(0.35, Math.min(2.5, LOUD / Math.sqrt(on.reduce((a, v) => a + v, 0) / Math.max(1, on.length) || 1)));
+  }
   // starts a line at `at` seconds. The caller waits for h.state to become 'on', so the mouth and the bubble start with the sound
-  say(c, at = 0, x = 0.5) {
+  say(c, at = 0) {
     const h = this.handle();
     this.clip(c).then(
-      (b) => this.play(h, b, at, x),
+      (b) => this.play(h, b, at),
       () => {
         h.state = 'fail';
       },
@@ -240,7 +188,7 @@ export class Voice {
     };
     return h;
   }
-  play(h, b, at, x = 0.5) {
+  play(h, b, at, loud = 1) {
     if (h.dead) return;
     if (!b || !this.ready) {
       h.state = 'fail';
@@ -251,15 +199,9 @@ export class Voice {
       g = (h.g = ac.createGain()),
       t = ac.currentTime + 0.01;
     s.buffer = b;
-    let n = g;
-    if (ac.createStereoPanner) {
-      n = ac.createStereoPanner();
-      n.pan.value = Math.max(-0.35, Math.min(0.35, x * 0.8 - 0.4));
-      g.connect(n);
-    }
-    n.connect(this.say_);
+    g.connect(this.say_);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(1, t + (at ? 0.05 : 0.008));
+    g.gain.linearRampToValueAtTime(loud, t + (at ? 0.05 : 0.008));
     s.connect(g);
     s.start(t, at + LEAD);
     h.t0 = t - at;

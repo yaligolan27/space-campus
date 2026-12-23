@@ -14,7 +14,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
 
 // what is not in the model file: colours, and how far things reach
 export const LOOKS = {
-  riki: { iris: '#6b3410', accent: '#e4604f', lamp: '#ffd59a' },
+  riki: { iris: '#2f74b8', accent: '#e4604f', lamp: '#ffd59a' },
   gabai: {
     iris: '#5a2c12',
     accent: '#7f8c4c',
@@ -75,7 +75,7 @@ export const FACES = {
   angry: { top: 0.62, bot: -0.85, tilt: 0.55, by: -0.7, br: 1.15, ms: -0.8, mw: 0.44, mo: 0.28, teeth: 1, pupil: 0.34, blush: 0.9 },
   shy: { top: 0.62, by: 0.3, br: -0.5, ms: 0.45, mw: 0.24, blush: 1.25, pupil: 0.6 },
   sleepy: { top: 0.16, bot: -1, by: 0.1, br: -0.15, ms: 0, mw: 0.26 },
-  sleep: { shut: 1, arc: -0.7, by: -0.05, ms: 0.1, mw: 0.16, mo: 0.14, mr: 0.8 },
+  sleep: { shut: 1, arc: -0.7, by: -0.05, ms: 0.35, mw: 0.3, mo: 0, mr: 0.3 },
   yawn: { shut: 0.96, arc: -0.2, by: 0.8, br: -0.3, mw: 0.34, mo: 1, mr: 0.85, ms: 0, tear: 0.5 },
   scared: { top: 1.4, bot: -1.3, pupil: 0.26, by: 0.9, br: -0.8, mw: 0.46, mo: 0.24, ms: -0.6, mz: 0.8, teeth: 1 },
   dizzy: { top: 1.3, bot: -1.3, dizzy: 1, by: 0.3, br: -0.4, mw: 0.34, mo: 0.16, ms: -0.3, mz: 1 },

@@ -861,3 +861,16 @@ export const CHAT_ANY = {
   ],
   riki: ['אני לא בטוחה שהבנתי. אפשר להסביר לי במילים אחרות?', 'וואו, על זה עוד לא חשבתי!', 'אני אשאל את גבאי. הוא יעשה פרצוף, אבל יענה.'],
 };
+
+// A new sentence (a live answer) that has no voice today: a short recorded reaction in the character's own voice is heard, and the
+// words stand in the bubble. kind -> how many there are; the recordings are '~hello1', '~hello2'… in voice/b.json.
+// kinds: hello, bye, yes, almost, ask, idea, wow, funny, think, care, thanks, hurt, sorry, sure
+export const REACT = {
+  gabai: { hello: 3, bye: 3, yes: 4, almost: 4, ask: 4, idea: 6, wow: 3, funny: 3, think: 3, care: 3, thanks: 3, hurt: 3, sorry: 2, sure: 3 },
+  riki: { hello: 4, bye: 3, yes: 5, almost: 3, ask: 5, idea: 5, wow: 3, funny: 3, think: 3, care: 3, thanks: 3, hurt: 3, sorry: 2, sure: 3 },
+};
+// when nobody said which kind fits: by the face
+export const REACT_BY_FACE = {
+  happy: 'idea', joy: 'yes', wow: 'wow', star: 'wow', curious: 'ask', think: 'think', confused: 'think', proud: 'idea', smug: 'idea', flat: 'idea',
+  sad: 'care', cry: 'hurt', annoyed: 'hurt', angry: 'hurt', shy: 'think', laugh: 'funny', wink: 'idea',
+};

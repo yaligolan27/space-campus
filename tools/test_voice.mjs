@@ -37,7 +37,7 @@ globalThis.fetch = async (url, o = {}) => {
 const ask = (body, { as = 'active', token, e = env, now, method = 'POST' } = {}) => handle(new Request('https://campus.test/api/riki-voice', {
   method, headers: as || token ? { Authorization: 'Bearer ' + (token || jwt(as)) } : {}, body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
 }), e, now);
-const HI = { who: 'riki', text: 'So it falls and misses?', face: 'curious' };
+const HI = { who: 'riki', text: 'So it falls and misses?' };
 
 await test('a registered account gets an mp3 in the right voice', async () => {
   calls = []; const r = await ask(HI);
@@ -45,10 +45,10 @@ await test('a registered account gets an mp3 in the right voice', async () => {
   assert.match(r.headers.get('cache-control'), /private/);
   assert.equal(calls[0].u, 'https://westeurope.tts.speech.microsoft.com/cognitiveservices/v1');
   assert.equal(calls[0].headers['Ocp-Apim-Subscription-Key'], KEY);
-  assert.match(calls[0].body, /en-US-AnaNeural/); assert.match(calls[0].body, /rate="\+0%" pitch="\+10Hz"/);
+  assert.match(calls[0].body, /en-US-AnaNeural/); assert.match(calls[0].body, /rate="\+0%" pitch="\+0Hz"/);
 });
-await test('Gabai has his own voice, and a mood lowers it', () => { assert.match(ssml('gabai', 'Hm.', 'sad'), /en-US-GuyNeural"><prosody rate="-8%" pitch="\+6Hz">Hm\.</); });
-await test('an unknown mood changes nothing', () => { assert.equal(ssml('riki', 'Hi', 'constructor'), ssml('riki', 'Hi', '')); });
+await test('Gabai has his own voice', () => { assert.match(ssml('gabai', 'Hm.'), /en-US-GuyNeural"><prosody rate="\+4%" pitch="\+16Hz">Hm\.</); });
+await test('a mood never changes the voice', async () => { calls = []; await ask({ ...HI, face: 'sad' }); await ask({ ...HI, face: 'joy' }); assert.equal(calls.length, 1); assert.match(calls[0].body, /rate="\+0%" pitch="\+0Hz"/); });
 await test('visitors, forged and old tokens, unregistered and blocked accounts get nothing', async () => {
   calls = [];
   for (const [o, s] of [[{ as: '' }, 401], [{ token: 'x.y.z' }, 401], [{ token: jwt('active', wrong.privateKey) }, 401], [{ token: jwt('active', pair.privateKey, 1000) }, 401], [{ as: 'pending' }, 403], [{ as: 'blocked' }, 403]]) assert.equal((await ask(HI, o)).status, s);

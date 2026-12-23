@@ -135,7 +135,7 @@ ok('שיחה קצרה: ההודעות מתחלפות, הדמות השנייה נ
   assert.doesNotMatch(L.talkMessages({ ...r.talk, said: [] }, null).at(-1).content, /מה שנכון|לא לחזור/);
 });
 ok('שיחה קצרה: תשובה עם הבעה או תנועה לא מוכרת מתוקנת, ותשובה ריקה נדחית', () => {
-  assert.deepEqual(L.cleanTalk({ say: ' שלום ', en: 'Hi', face: 'evil', act: 'explode' }), { say: 'שלום', en: 'Hi', face: 'happy', act: 'none' });
+  assert.deepEqual(L.cleanTalk({ say: ' שלום ', en: 'Hi', face: 'evil', act: 'explode' }), { say: 'שלום', en: 'Hi', re: '', face: 'happy', act: 'none' });
   throwsCode(() => L.cleanTalk({ say: '' }), 'upstream');
 });
 

@@ -82,7 +82,7 @@ async function stand(ctx, t) {
     if (b.action === 'status') return r.fulfill({ headers: h, json: t.ready ? { ready: true, left: 9 } : { ready: false, why: 'not_member' } });
     t.asked.push(b);
     if (t.fail) return r.fulfill({ status: 502, headers: h, json: { error: 'upstream' } });
-    return r.fulfill({ headers: h, json: { say: 'הוא נופל כל הזמן, פשוט מפספס. ' + t.asked.length, en: 'It falls all the time. It just misses. ' + t.asked.length, face: 'smug', act: 'none', left: 8 } });
+    return r.fulfill({ headers: h, json: { say: 'הוא נופל כל הזמן, פשוט מפספס. ' + t.asked.length, en: 'It falls all the time. It just misses. ' + t.asked.length, re: 'idea', face: 'smug', act: 'none', left: 8 } });
   });
   await ctx.route('**/api/riki-voice', (r) => { t.spoken.push(r.request().postDataJSON()); return t.voice ? r.fulfill({ body: MP3, contentType: 'audio/mpeg' }) : r.fulfill({ status: 503, json: { error: 'not_configured' } }); });
   await ctx.addInitScript(() => {
@@ -232,6 +232,8 @@ if (part('talkphone')) {
   for (const q of ['למה?', 'ואז?']) { await F.fill(q); await p.locator('.lv-go').tap(); await until(p, () => !document.querySelector('.lv-go').disabled && document.querySelector('.lv-line.lv-riki')); await p.waitForTimeout(2500); }
   await shot(p, 'talk-phone-answer');
   check('talk, phone: without a voice the words are there, and the voice is asked for only once', t.spoken.length === 1 && t.asked.length === 2 && await p.locator('.lv-line.lv-riki').isVisible(), t.spoken.length + '/' + t.asked.length);
+  const heard = await p.evaluate(() => { const V = window.__friends.director.st.voice; return { used: V.used || [], tracks: (V.used || []).every((k) => V.find(k.split('~')[0], '~' + k.split('~')[1])) }; });
+  check('talk, phone: a recorded reaction in her own voice is heard instead, another one each time', heard.used.length === 2 && new Set(heard.used).size === 2 && heard.used.every((k) => /^riki~/.test(k)) && heard.tracks, JSON.stringify(heard));
   const seat = await p.evaluate(async () => { const [a, b] = ['riki', 'gabai'].map((n) => window.__friends.director[n]), x = a.x; await new Promise((ok) => setTimeout(ok, 1200)); return [x | 0, a.x | 0, b.x | 0, innerWidth]; });
   check('talk, phone: she sits still on the panel, and he is on the other side', Math.abs(seat[0] - seat[1]) < 6 && seat[1] < seat[3] / 2 && seat[2] > seat[3] / 2, seat.join(' '));
   await p.locator('.lv-x').tap(); await p.waitForTimeout(1200); s = await now(p);

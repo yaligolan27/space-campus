@@ -9,7 +9,7 @@
 //   key()     asks our server for the key of Gabai's figure: his file is locked (gabai.bin, server/companion-key.mjs),
 //             and only people with an account can open it
 //   talk      the service behind a talk with them (talk.js); without it there is no button for it
-//   voice(who, text, face)  asks our server to say a new sentence: an mp3, or null when it has no voice to give
+//   voice(who, text)  asks our server to say a new sentence: an mp3, or null when it has no voice to give
 //   moment(k) something happened: 'right' | 'wrong' | 'again' | 'done' | 'big' | 'streak'
 //
 // They stand on the edges of cards and never catch a press meant for the page. Nothing here changes a screen or keeps progress.
@@ -89,7 +89,10 @@ export async function start({ kind, sound, key, talk, voice }) {
   function look() {
     const k = kind();
     floor();
-    if (k === 'lesson' !== D.quiet && k !== 'away') D.setQuiet(k === 'lesson', true);
+    if (k === 'lesson' !== D.quiet && k !== 'away') {
+      D.setQuiet(k === 'lesson', true);
+      if (D.quiet) st.actors.forEach(a => a.hush()); // a sentence that began outside does not go on inside a lesson
+    }
     if (k !== mode) { mode = k; until = 0; }
     if (chat?.open) D.desk = chat.p;
     show(k === 'rest' || (k === 'lesson' && (chat?.open || room() || Date.now() < until)));

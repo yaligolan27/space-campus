@@ -2173,7 +2173,7 @@ class Mind {
     const x = ctx === 'idle' && this.D.fresh[this.name].length && chance(0.6) ? this.D.fresh[this.name].shift() : null,
       e = x || this.line(ctx);
     if (e[1]) this.a.face(e[1]);
-    yield* this.D.speak(this.a, e[0], KEEP.has(ctx));
+    yield* this.D.speak(this.a, e[0], KEEP.has(ctx), false, x && { re: 'face' });
   }
   // finish a sentence that something interrupted a moment ago
   *goOn() {
@@ -3042,7 +3042,8 @@ export class Director {
     p.look = q.head2;
     q.look = p.head2;
   }
-  *speak(a, text, keep, must, en) {
+  // live: { en, re }, a sentence that was made up now: what to say aloud, and which kind of reaction fits it (REACT in lines.js)
+  *speak(a, text, keep, must, live) {
     if (!(yield* this.turn(a, must))) return;
     const o = this.st.other(a),
       t0 = this.st.time;
@@ -3052,7 +3053,7 @@ export class Director {
       o.mind.park(2);
       if (o.speaking) o.hush();
     }
-    const s = a.talk(text, { keep, en, log: must === true && !!this.desk && a.name === this.host });
+    const s = a.talk(text, { keep, en: live?.en, re: live?.re, log: must === true && !!this.desk && a.name === this.host });
     this.lastTalk = this.st.time + s.d;
     this.gap = rnd(9, 20) * this.pace;
     let w = 0;
@@ -3874,7 +3875,7 @@ export class Director {
     for (const [re, ans, act] of REPLIES) if (re.test(text)) return { text: ans?.[name], act };
     return { text: this.deck.draw(name + '.any', CHAT_ANY[name]), act: 'talk' };
   }
-  answer(name, { text, en, face, act }) {
+  answer(name, { text, en, re, face, act }) {
     const a = this[name],
       m = a.mind,
       D = this,
@@ -3895,13 +3896,12 @@ export class Director {
       flip: 'page',
       hello: 'hello',
     };
-    let clip;
     if (!text) {
       const e = L(act === 'flip' ? 'countdown' : E[act] || 'idle');
       text = e[0];
       face ||= e[1];
-      clip = e[2];
     }
+    const live = { en, re };
     if (act === 'sorry' || act === 'love') {
       m.sulking = false;
       m.annoy = Math.max(0, m.annoy - 0.5);
@@ -3927,7 +3927,7 @@ export class Director {
           a.sink = st.w < 640 && !a.ledge ? 0.12 : 0;
           a.look = 'user';
           a.face(face || 'happy');
-          yield* D.speak(a, text, true, true, en);
+          yield* D.speak(a, text, true, true, live);
           yield 0.6;
         })(),
         6,
@@ -3960,7 +3960,7 @@ export class Director {
           })(),
         );
         if (act === 'helmet') D.both((x) => (x.body.helmetOn = !a.body.helmetOn));
-        const s = new Run(D.speak(a, text, true, true, en));
+        const s = new Run(D.speak(a, text, true, true, live));
         yield (dt) => {
           g.step(dt);
           return s.step(dt);
