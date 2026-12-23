@@ -250,7 +250,7 @@ const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a)
 {
   const v = await open('#/'), p = v.page;
   check('a screen that opens with the page itself does not animate', !(await moving(p, '#main > *')).length);
-  await p.click('#sideNav a.nav-i[href="#/practice"]');
+  await p.click('#sideNav a.nav-i[href="#/practice"]'); await p.waitForSelector('#main.stk');      /* the click returns before the new screen is drawn */
   check('a screen the learner moved to rises into place', (await moving(p, '#main > *')).includes('fx-rise'));
   await tick(p, 700);
   check('the entrance ends and leaves nothing behind', !(await moving(p, '#main > *')).length && await p.locator('.fx-enter').count() === 0);
