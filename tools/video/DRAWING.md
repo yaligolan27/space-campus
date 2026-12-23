@@ -25,7 +25,7 @@ written for the older, flatter look: keep its idea and its numbers, and redraw t
 - Every word goes through `T()`, with its Hebrew in a `DICT` block of the same file. `X()`, `SX()`, `RX()`, `AL()` mirror what follows reading
   order (titles, cards, lists). Globes, maps, clocks, graphs and the satellite are never mirrored.
 - Because texts change side and pictures do not, a layout that works in English can collide in Hebrew: check, and move the model with `SX()`.
-- Long lines: `fitText(str, maxWidth, size)` and `fit()` for titles. Numbers with a minus or a unit flip inside Hebrew: write them in words, or `ltr()`.
+- Long lines: `fitText(str, maxWidth, size)` and `fit()` for titles. Numbers with a minus or a unit flip inside Hebrew: write them in words, or `ltr()`. A formula in a caption (the `he` text) flips too: put `\u200e` before and after it, as in `ch05_t2_script.py`.
 - No lone degree sign, "greater or equal" sign or arrow character in a Hebrew string: use the word, or draw the arrow.
 
 ## Traps
