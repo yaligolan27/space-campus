@@ -41,15 +41,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 /* ---- the photograph behind a screen (#bg in index.html, photo() in app.js) ----
    Over it lies the shade the words stand on, in the colour of the ground: '' a few words at the side, .wide a course (words on
    both sides), .list a question or a long screen of rows (a second shade over the first), .full a screen that is all tables. */
-#bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;
-  --v9:color-mix(in srgb,var(--bg) 92%,transparent);--v8:color-mix(in srgb,var(--bg) 82%,transparent);--v7:color-mix(in srgb,var(--bg) 70%,transparent);--v5:color-mix(in srgb,var(--bg) 54%,transparent);--v3:color-mix(in srgb,var(--bg) 30%,transparent);--v1:color-mix(in srgb,var(--bg) 9%,transparent)}
+:root{--v9:color-mix(in srgb,var(--bg) 92%,transparent);--v8:color-mix(in srgb,var(--bg) 82%,transparent);--v7:color-mix(in srgb,var(--bg) 70%,transparent);--v5:color-mix(in srgb,var(--bg) 54%,transparent);--v3:color-mix(in srgb,var(--bg) 30%,transparent);--v1:color-mix(in srgb,var(--bg) 9%,transparent)}
+#bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
 #bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 #bg img.on{opacity:1}
 #bg::before,#bg::after{content:"";position:absolute;inset:0}
 #bg::before{z-index:1;opacity:0;background:linear-gradient(270deg,var(--v5),var(--v7) 20%,var(--v8) 36%,var(--v5) 52%,var(--v1) 72%,transparent 84%)}
 #bg.list::before{opacity:1}
-#bg.on::after{background:linear-gradient(270deg,var(--v8),var(--v7) 20%,var(--v5) 38%,var(--v3) 54%,var(--v1) 70%,transparent 86%),linear-gradient(0deg,var(--v8),transparent 34%),linear-gradient(180deg,var(--v5),transparent 20%)}
-#bg.wide::after{background:linear-gradient(90deg,var(--v5),var(--v3) 24%,transparent 40%),radial-gradient(ellipse 58% 84% at 47% 46%,transparent 8%,var(--v3) 34%,var(--v5) 58%,var(--v8) 100%),linear-gradient(0deg,var(--v9),var(--v5) 24%,transparent 52%),linear-gradient(180deg,var(--v5),transparent 20%)}
+#bg.on::after{background:linear-gradient(270deg,var(--v8),var(--v7) 24%,var(--v5) 46%,var(--v3) 58%,var(--v1) 72%,transparent 86%),linear-gradient(0deg,var(--v8),transparent 34%),linear-gradient(180deg,var(--v5),transparent 20%)}
+#bg.wide::after{background:radial-gradient(ellipse 58% 84% at 47% 46%,transparent 8%,var(--v3) 34%,var(--v5) 58%,var(--v8) 100%),linear-gradient(0deg,var(--v9),var(--v5) 24%,transparent 52%),linear-gradient(180deg,var(--v5),transparent 20%)}
 #bg.full::after{background:var(--v8)}
 /* ---- the sky: the picture a learner picks to stand behind the screens that have no photograph of their own (settings, "רקע";
    the files are named in looks.css) ---- it lies on the ground of the look: the files are light added to it (screen), so every
@@ -150,7 +150,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .week{display:flex;gap:16px}
 .week i{display:grid;justify-items:center;gap:8px;font-style:normal;font-size:15px;line-height:1.2;color:var(--mut)}
 .week i::before{content:"";width:24px;height:24px;border-radius:50%;border:2px solid var(--line2)}
-.week i.d::before{background:url(media/moon-s.webp) center/cover;border-color:transparent}
+.week i.d::before{background:url(media/moon-s.webp) center/100% no-repeat border-box;border-color:transparent}
 .week i.t::before{border-color:var(--sun)}
 .week i.t{color:var(--ink)}
 .week i.f::before{border-color:var(--hair)}
@@ -258,13 +258,14 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .tps .m{width:20px;height:20px;flex:none;display:grid;place-items:center}
 .tps .m i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 50%,transparent)}
 .tps .m .ic{width:20px;height:20px;color:var(--ink)}
-.tps small{margin-inline-start:auto;font-size:16px;color:var(--mut);white-space:nowrap}
+.tps small{font-size:16px;color:var(--mut);white-space:nowrap}
 .tps .here{color:var(--ink);font-weight:500}
 .tps .here .m i{width:12px;height:12px;background:var(--sun)}
 @media (hover:hover){.tps a:hover{color:var(--ink)}}
 /* the wheel of the chapters (wheel() in app.js sets every window on its rim): it stands at the side of a wide screen, from the
    top of the window to its foot, and the chosen chapter is the large window in the middle */
-.chw{min-width:0;align-self:stretch;margin-top:calc(-1*var(--barh))}
+.chw{position:relative;z-index:0;min-width:0;align-self:stretch;margin-top:calc(-1*var(--barh))}
+.chw::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--v7),var(--v7) 44%,var(--v5) 66%,transparent)}      /* the names on the wheel stand on a shade of their own: the photograph under them may be bright */
 .chs{--w:118px;position:relative;list-style:none;margin:0;padding:calc(50svh - 43px) 0;padding-inline-start:12px;height:100svh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%);mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%)}
 .chs::-webkit-scrollbar{display:none}
 .chs li{height:86px;scroll-snap-align:center}
@@ -314,6 +315,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .cols{gap:26px}
   .col-side{max-width:none}
   .home{padding:0 20px 14px}
+  .home .lead,.course .lead{position:relative;z-index:0}
+  .home .lead::before,.course .lead::before{content:"";position:absolute;inset:-4px -20px 30%;z-index:-1;background:var(--v5);filter:blur(24px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read */
   .home .lead{align-self:end;padding:0 0 22px;max-width:none}
   .home h1{font-size:38px}
   .home .lead p{font-size:18px;margin-top:12px}
@@ -326,12 +329,14 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .crs b{margin-top:9px;font-size:15px;line-height:1.25}
   .crs small{margin-top:1px;font-size:13px;line-height:1.3}
   .crs.lock>.ic{top:22px;width:24px;height:24px}
-  .day{flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:98px;margin:0 0 0 -8px;padding:6px 0 0;border-radius:18px;text-align:center;border-inline-start:1px solid var(--hair)}
+  .day{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:98px;margin:0 0 0 -8px;padding:6px 0 0;border-radius:18px;text-align:center}
+  .day::before{content:"";position:absolute;inset-block:14px 10px;inset-inline-start:0;width:1px;background:var(--hair)}
   .day .moon{width:68px}
   .day b{font-size:15px;line-height:1.25}
   .day small{font-size:13px;line-height:1.3;margin-top:1px}
   .shelf:has(.now){flex-direction:column;gap:14px}
-  .shelf:has(.now) .day{order:-1;flex-direction:row;width:auto;margin:0;gap:14px;border:0;text-align:start}
+  .shelf:has(.now) .day{order:-1;flex-direction:row;width:auto;margin:0;gap:14px;text-align:start}
+  .shelf:has(.now) .day::before{display:none}
   .shelf:has(.now) .day .moon{width:54px}
   .now{max-width:none;padding:12px 0 0;border-top:1px solid var(--hair)}
   .now b{font-size:18px}
@@ -339,6 +344,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .pick{flex-direction:column;overflow:visible}
   .pick h1{top:calc(74px + env(safe-area-inset-top,0px));text-align:start;font-size:33px}
   .win{flex:1 0 41svh;padding:0 20px 24px}
+  .win::before{background:linear-gradient(0deg,var(--v9),var(--v7) 40%,var(--v5) 62%,transparent 94%),linear-gradient(180deg,var(--v7),transparent 36%)}
   .win:nth-of-type(1){flex-basis:calc(41svh + 60px)}
   .win h2{font-size:32px}
   .win p{font-size:17px;margin:6px 0 2px}
@@ -360,12 +366,14 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .tps{display:none;margin:4px 0 12px}
   .tpo .tps{display:block}
   .tps a{font-size:17px;min-height:42px}
+  .tps small{margin-inline-start:auto}
   .inf{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--ink2);font-size:17px}
   .inf .ic{width:18px;height:18px;transform:rotate(-90deg)}
   .tpo .inf .ic{transform:rotate(90deg)}
   /* the wheel lies at the foot of a phone, under the thumb: the windows and their numbers, and the words above them name the
      chosen one */
   .chw{align-self:auto;margin:0 -20px}
+  .chw::before{display:none}
   .chs{--w:84px;display:flex;height:134px;padding:6px calc(50% - 33px) 0;overflow:auto hidden;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
   .chs li{flex:none;width:66px;height:auto}
   .chs button{position:relative;flex-direction:column;gap:0;width:66px;height:118px}
@@ -574,7 +582,7 @@ body.in-player{--foot:0px}
   .pfoot .lnk{margin-inline:auto}
   .rate{width:100%}
   .rate .btn{flex:1;min-width:0;padding:0 8px}
-  .trip{position:relative;inset:auto;flex:none;width:100%;height:clamp(150px,27svh,250px);border-bottom:1px solid var(--hair)}
+  .trip{position:relative;inset:auto;flex:none;width:100%;height:clamp(150px,27svh,250px)}
   .trip .moon{width:auto;height:84%}
   .plc{padding:0 0 24px}
   .plc .trip{margin-top:-8px}
@@ -1234,33 +1242,38 @@ body.in-player{--foot:0px}
 .rv-dim{font-size:16px;line-height:1.55;color:var(--mut)}
 
 /* the personal area of the campus */
-.my-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-.my-c{display:flex;flex-direction:column;gap:12px}
-.my-h{display:flex;align-items:center;gap:12px}
-.my-h b{display:block;font-size:18px;font-weight:800;line-height:1.3}
-.my-h small{display:block;font-size:13.5px;color:var(--mut)}
-.my-h .btn{flex:none}
-.my-c .meter{margin-top:0}
-.my-d>summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--prii)}
-.my-l{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
-.my-ch{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
-.my-ch b{display:block;font-size:14.5px;font-weight:700;line-height:1.35}
-.my-ch small{display:block;font-size:12.5px;color:var(--mut)}
-.my-n{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--sf2);color:var(--ink2)}
-.my-ch.ok .my-n{background:var(--oks);color:var(--oki)}
-.my-ch.now .my-n{background:var(--suns);color:var(--suni)}
-.my-n .ic{width:17px;height:17px}
-.my-ch .chip{padding:2px 10px;font-size:12.5px}
-.my-none{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.my-none b{font-size:17px;font-weight:800}
+/* the progress of the learner (#/me): a row of round windows for every course that was begun, the week beside them */
+.my-g{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px 84px;align-items:start;margin-top:14px}
+.my-m,.my-s{display:grid;gap:52px;min-width:0}
+.my-m>.lnk{justify-self:start;color:var(--ink2)}
+.mc-h{display:flex;align-items:center;gap:20px}
+.mc-h h2,.my-s h2{font-size:26px;font-weight:600;line-height:1.2}
+.mc-h p{margin-top:4px;font-size:18px;color:var(--ink2)}
+.mc-h .btn{flex:none}
+.mc-l{--w:74px;list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:20px 18px}
+.mc-l a{display:grid;justify-items:center;width:84px;color:var(--ink)}
+.mc-l b{margin-top:9px;font-weight:500;font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
+.mc-l small{min-height:20px;font-size:14px;line-height:20px;color:var(--mut);white-space:nowrap}
+.mc-l a:focus-visible{outline:none}
+.mc-l a:focus-visible .pw{outline:3px solid var(--sun);outline-offset:5px}
+@media (hover:hover){.mc-l a:hover .rg circle:first-child{stroke:var(--ink)}}
+.my-w{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.my-w .moon{width:92px;flex:none}
+.my-w b{display:block;font-weight:600;font-size:22px;line-height:1.25}
+.my-w small{display:block;margin-top:3px;font-size:16px;line-height:1.35;color:var(--mut)}
+.my-s h2{font-size:22px;margin-bottom:14px}
 .me-acts .btn .ic{width:17px;height:17px}
-@media (max-width:1100px){.my-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.my-g{grid-template-columns:minmax(0,1fr) 260px;column-gap:44px}}
 @media (max-width:760px){
-  .my-h{flex-wrap:wrap}
-  .my .col-side{max-width:none}
-  /* one column on a phone, in the order of the page: the numbers, the courses, the week, the details */
-  .me.my .me-stats,.me.my #me-week,.me.my #me-det,.me.my .me-foot{order:0}
-  .my-stats .me-st:first-child{grid-column:auto}
+  /* one column on a phone, in the order of the page: the courses, the week, the details */
+  .my-g{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:0}
+  .my-m,.my-s{gap:40px}
+  .mc-h h2{font-size:23px}
+  .mc-h p{font-size:16px}
+  .mc-h .btn{min-height:44px;padding-inline:20px;font-size:16px}
+  .mc-l{--w:68px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
+  .mc-l a{width:auto}
+  .mc-l small{font-size:13px}
   .side-link.only-m{display:flex;margin-top:12px}
   a.cc.ghost{justify-content:flex-start;text-align:start;gap:14px}
 }

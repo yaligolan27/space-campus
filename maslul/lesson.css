@@ -28,7 +28,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-bg{position:absolute;inset:0;opacity:0}
 .les-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0}
 .les-bg img.on{opacity:1}
-.les-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--veil),var(--veil2) 22%,var(--veil3) 40%,var(--veil4) 56%,var(--veil0) 78%),linear-gradient(180deg,var(--veil3),var(--veil0) 22%)}
+.les-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil3),var(--veil0) 22%)}
 .photo .les-bg,.les-page:not(.staged) .les-bg{opacity:1}
 .les-stage{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline-end:clamp(12px,2vw,30px);width:calc(100vw - var(--col) - clamp(24px,4vw,60px));height:calc(100% - var(--barh) - 22px);border:0;background:transparent;color-scheme:dark;opacity:0}
 .staged:not(.photo) .les-stage{opacity:1}
