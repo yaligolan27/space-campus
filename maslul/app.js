@@ -1143,7 +1143,7 @@
       '<div class="chw"><ol class="chs" aria-label="' + esc('הפרקים של ' + C.name) + '"' + (soon && !SP.sys ? ' data-building' : '') + '>' + rows.map(row).join('') + '</ol></div></main>' + tabbar(pr);
     var lead = document.getElementById('lead'), box = APP.querySelector('.chs'), items = [].slice.call(box.querySelectorAll('button')), pic = 0;
     function mark() { items.forEach(function (b, k) { b.classList.toggle('on', k === at); if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
-    function behind() { var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide', first ? null : items[at].querySelector('.pw')); first = false; }
+    function behind() { if (!lead.isConnected) return; var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide', first ? null : items[at].querySelector('.pw')); first = false; }
     function choose(i) {
       if (i === at) return;
       at = i; VIEW.at[key] = rows[i].id; mark();
@@ -1184,7 +1184,7 @@
       box.scrollTo(o); if (now) { was = i; draw(); }
     }
     function draw() {
-      raf = 0;
+      raf = 0; if (!box.isConnected) return;      /* the screen was left before its last frame: there is nothing to choose any more */
       var up = wide.matches, m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = up ? 880 : 300, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
       items.forEach(function (b, k) {
         var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q));

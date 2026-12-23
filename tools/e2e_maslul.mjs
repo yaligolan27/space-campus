@@ -393,6 +393,14 @@ if (on('4', 'the home of a course')) {
   await p.waitForSelector('.les-page[data-k]', { timeout: 10000 }).catch(() => {});
   check('a double click on another chapter opens the one it began on, and not the one that came under the pointer', new URL(p.url()).hash === '#/lesson/' + other.ch + '/open', J({ other, under, url: p.url() }));
   await p.click('.les-back'); await p.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
+  /* the screen is drawn and left within one frame: its wheel still gets the frame it asked for, and has nothing to choose any more */
+  await p.evaluate(() => { location.hash = '#/practice'; }); await p.waitForSelector('.chs', { state: 'detached', timeout: 5000 }).catch(() => {});
+  await p.evaluate(() => new Promise((done) => {
+    addEventListener('hashchange', () => { location.hash = '#/sys'; setTimeout(done, 400); }, { once: true });
+    location.hash = '#/course/apollo';
+  }));
+  check('a course that is left before its first frame: the wheel that is gone chooses nothing', v.errors.length === 0, v.errors.join(' | '));
+  await p.evaluate(() => { location.hash = '#/course/apollo'; }); await p.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   check('a course that is complete has no chapters in preparation', !(await p.locator('[data-building], .chs .soon').count()));
   for (const e of OTHERS.filter((x) => x.building)) {                           /* open while more chapters are on the way: the wheel says so */
