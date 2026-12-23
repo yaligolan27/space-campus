@@ -121,21 +121,6 @@
     try { D.dispatchEvent(new CustomEvent('campus:fx', { detail: { sound: ON } })); } catch (e) { /* an old browser */ }
   }
   W.addEventListener('storage', function (e) { if (e.key === KEY) { ON = e.newValue !== '0'; paint(); } });
-  /* the switch joins the top of a focused screen (a lesson, an exam, a practice session). A regular screen has it in
-     the settings (settingsScreen() in app.js) */
-  function mount() {
-    var bars, k, b;
-    bars = D.querySelectorAll('.ptop');
-    for (k = 0; k < bars.length; k++) {           /* in the first row of the bar: before the glossary or the count, else at its end */
-      if (bars[k].querySelector('.fx-snd')) continue;
-      b = bars[k].querySelector(':scope > [data-gl-toggle], :scope > .left');
-      if (b) { b.insertAdjacentHTML('beforebegin', control('fx-btn')); continue; }
-      b = bars[k].querySelector(':scope > .grow');
-      if (b) b.insertAdjacentHTML('afterend', control('fx-btn'));
-      else (bars[k].querySelector(':scope > .ptop-t') || bars[k].firstElementChild || bars[k]).insertAdjacentHTML(bars[k].firstElementChild ? 'afterend' : 'beforeend', control('fx-btn fx-end'));
-    }
-  }
-
   /* ---------- visual effects ---------- */
   var OWN = ['#FFFFFF', '#FFB81C', '#DCE3F7', '#8FA6E8', '#FFFFFF', '#FFD98A'];
   function lookColors() {                                 /* the confetti in the colours the learner picked (data-look), or the campus' own */
@@ -272,18 +257,15 @@
       if (!isNaN(n) && grew('streak' + (location.hash.indexOf('#/sys') === 0 ? '|sys' : ''), n) != null) p.classList.add('fx-grew');
     });
   }
-  /* the next step of a lesson (the count of .steps) or the next question of a topic (data-bq): which way it went */
-  var stepAt = null, quizAt = null;
+  /* the next question (data-bq): which way it went */
+  var quizAt = null;
   function way(el, d) {
     if (!el || !d || byKey || !motion()) return;
     el.classList.remove('fx-next', 'fx-prev'); void el.offsetWidth; el.classList.add(d > 0 ? 'fx-next' : 'fx-prev');
   }
   function steps() {
-    var bar = D.querySelector('.player .steps[aria-valuenow]'), k = bar ? { h: location.hash, n: +bar.getAttribute('aria-valuenow') } : null;
-    if (k && stepAt && k.h === stepAt.h) way(k.n !== stepAt.n && D.getElementById('main'), k.n - stepAt.n);
-    stepAt = k;
-    var q = D.getElementById('bqQ'), j = q && q.hasAttribute('data-bq') ? { q: q, n: +q.getAttribute('data-bq') } : null;
-    if (j && quizAt && j.q === quizAt.q && j.n !== quizAt.n) way(q.querySelector('.q'), j.n - quizAt.n);
+    var q = D.querySelector('#bqQ[data-bq], #ask[data-bq]'), j = q ? { q: q, n: +q.getAttribute('data-bq') } : null;
+    if (j && quizAt && j.q === quizAt.q && j.n !== quizAt.n) way(q.querySelector('.q') || q, j.n - quizAt.n);
     quizAt = j;
   }
   /* a photograph of a course that was not here yet when the screen was drawn comes in softly; one from the cache is simply there */
@@ -313,35 +295,34 @@
   function answer(fb) {
     if (!once(fb) || !fresh(3000)) return;
     answered = Date.now(); open++;
+    if (fb.hasAttribute('data-own')) { play('reveal'); return; }      /* an answer to compare with: the learner says how it went */
     var ok = fb.classList.contains('ok'), shown = lastPress && lastPress.matches && lastPress.matches('[data-act="reveal"], [data-cka="reveal"], [data-rv="idk"]');
-    var scope = fb.closest('.ck, .player, main') || D, at = scope.querySelector('.opt.right, .numin.right') || fb.querySelector('.fb-i') || fb;
+    var scope = fb.closest('.ck, .player, main') || D, at = scope.querySelector('.opt.right, .numin.right') || fb;
     if (ok) { play('right'); buzz(12); burst(at); }
     else if (shown) play('reveal');
     else { play('wrong'); buzz([16, 40, 16]); }
   }
-  function result(icn) {
-    if (!once(icn) || !open || icn.closest('.empty')) return;   /* a result follows answers; the same mark on a screen that only opened says nothing */
-    var topic = icn.matches('.les-score'), end = icn.closest('.done-s'), ok = icn.classList.contains('ok'), kind = null;
-    if (topic) kind = ok ? 'done' : 'again';
-    else if (end && icn.classList.contains('big-flame')) kind = 'streak';
-    else if (end && icn.closest('.player')) kind = !ok ? 'again' : /עברת/.test((end.querySelector('h1') || {}).textContent || '') ? 'big' : 'done';
-    if (!kind) return;
+  /* what closes a run of questions (ended() in app.js says its kind, data-end) and the result of a topic (lesson.js). It
+     sounds only after answers: the same screen that was only opened says nothing */
+  function result(el) {
+    if (!once(el) || !open) return;
+    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), sat = D.querySelector('.trip .sat circle'), day;
     open = 0;
-    if (kind === 'streak' && motion()) {          /* the day that was just added, in the week under the flame */
-      var day = end.querySelectorAll('.week i')[new Date().getDay()];
+    if (kind === 'streak' && motion()) {          /* the day that was just added to the week */
+      day = el.querySelectorAll('.week i')[new Date().getDay()];
       if (day && day.classList.contains('d')) day.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 420, delay: 520, easing: OUT_E });
     }
     /* the last answer of a quiz sounds first; the result follows it */
-    setTimeout(function () { celebrate(kind, icn); }, Date.now() - answered < 400 ? 520 : 60);
+    setTimeout(function () { celebrate(kind, sat || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); }, Date.now() - answered < 400 ? 520 : 60);
   }
   function scan(n, fbs, ics) {
     if (n.nodeType !== 1) return;
     var k, l;
     if (n.matches('.fb')) fbs.push(n);
-    else if (n.matches('.done-ic, .les-score')) ics.push(n);
+    else if (n.matches('[data-end], .les-score')) ics.push(n);
     if (!n.firstElementChild) return;
     l = n.querySelectorAll('.fb'); for (k = 0; k < l.length; k++) fbs.push(l[k]);
-    l = n.querySelectorAll('.done-ic, .les-score'); for (k = 0; k < l.length; k++) ics.push(l[k]);
+    l = n.querySelectorAll('[data-end], .les-score'); for (k = 0; k < l.length; k++) ics.push(l[k]);
   }
   /* several answers shown at once are a quiz that kept its answers to the end: they count, and only its result sounds */
   function together(fbs) {
@@ -357,7 +338,6 @@
       for (k = 0; k < list.length; k++) { a = list[k].addedNodes; for (j = 0; j < a.length; j++) { scan(a[j], fbs, ics); photos(a[j]); settle(a[j]); } }
       if (fbs.length > 1) together(fbs); else if (fbs.length) answer(fbs[0]);
       for (k = 0; k < ics.length; k++) result(ics[k]);
-      mount();
       progress(app); steps();
       var m = D.getElementById('main');
       if (entering && Date.now() - enterAt > 5000) entering = false;
@@ -366,7 +346,7 @@
         if (motion()) { m.classList.add('fx-enter'); setTimeout(function () { m.classList.remove('fx-enter'); }, 500); }
       }
     }).observe(app, { childList: true, subtree: true });
-    mount(); progress(app); steps();
+    progress(app); steps();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', watch); else watch();
 

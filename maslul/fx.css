@@ -107,9 +107,8 @@
 .fx-on .les-seg i::after{transition:transform var(--t-panel) var(--ease-out)}
 .fx-on .les-def{animation:fx-up var(--t-move) var(--ease-out)}
 .fx-on .les-say{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
-.fx-on .les .go,.fx-on .les-top :is(a,button),.fx-on .les-play{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press),opacity var(--t-press)}
-.fx-on .les .go:active:not([disabled]),.fx-on .les-top :is(a,button):active,.fx-on .les-film>button:active .les-play{transform:scale(.97)}
-.fx-on .ck .opt i{transition:background-color var(--t-press),border-color var(--t-press)}
+.fx-on .les-top :is(a,button),.fx-on .les-play{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press),opacity var(--t-press)}
+.fx-on .les-top :is(a,button):active,.fx-on .les-film>button:active .les-play{transform:scale(.97)}
 /* the first lesson ever: an arrow under the first words says that the page is rolled, three times and no more */
 .fx-on .hinting .les-p:first-child .les-in::after{animation:fx-dn 1.5s var(--ease-in-out) .8s 3}
 @keyframes fx-dn{50%{transform:translateY(8px)}}
@@ -122,28 +121,31 @@
 .app-load{animation:fx-in .2s .25s backwards}
 @keyframes fx-in{from{opacity:0}}
 
-/* an answer: the right one lifts, a wrong one shakes its head, the feedback rises into place */
+/* an answer: the circle fills, the right one lifts, a wrong one shakes its head, and what was right rises into place */
+.fx-on .opt i{transition:background-color var(--t-press),border-color var(--t-press)}
 .fx-on .opt.right,.fx-on .numin.right{animation:fx-right .42s cubic-bezier(.3,1.4,.5,1)}
 .fx-on .opt.wrong,.fx-on .numin.wrong{animation:fx-no .36s ease-in-out}
 .fx-on .fb{animation:fx-up var(--t-move) var(--ease-out)}
-.fx-on .fb-i{animation:fx-pop .4s cubic-bezier(.3,1.6,.5,1) .05s backwards}
 @keyframes fx-right{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
 @keyframes fx-no{0%,100%{transform:translateX(0)}20%{transform:translateX(5px)}45%{transform:translateX(-5px)}70%{transform:translateX(3px)}88%{transform:translateX(-2px)}}
 @keyframes fx-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes fx-pop{from{transform:scale(.8);opacity:0}}
+/* the next question of the practice comes by itself: the line under the button says when (player() in app.js) */
+.btn.auto{position:relative;overflow:hidden}
+.fx-on .btn.auto::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:color-mix(in srgb,currentColor 55%,transparent);transform-origin:right;animation:fx-auto 1.6s linear forwards}
+@keyframes fx-auto{from{transform:scaleX(0)}}
 
-/* the steps of a lesson: the step that opened fills in */
-.fx-on .steps i.c{animation:fx-step .35s var(--ease-out);transform-origin:right center}
-[dir="ltr"] .fx-on .steps i.c{transform-origin:left center}
-@keyframes fx-step{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
+/* the trip of the daily practice: with every answer a part of the ring lights and the satellite flies on to its end */
+.fx-on .trip path{transition:stroke var(--t-panel) var(--ease-out)}
+.fx-on:not(.fx-key) .trip .sat{transition:transform var(--t-scene) var(--ease-in-out)}
+.fx-on .fold>summary .ic{transition:transform var(--t-move) var(--ease-out)}
 
-/* something finished: the mark springs in, and the words follow it */
-.fx-on .done-s .done-ic{animation:fx-spring .6s cubic-bezier(.25,1.7,.45,1) backwards}
-.fx-on .done-s .done-ic.big-flame .ic{animation:fx-flame 1.6s ease-in-out .5s 2;transform-origin:50% 90%}
-.fx-on .done-s h1{animation:fx-up .35s var(--ease-out) .12s backwards}
-.fx-on .done-s p,.fx-on .done-s .week,.fx-on .done-s .done-a{animation:fx-up .35s var(--ease-out) .2s backwards}
-@keyframes fx-spring{from{transform:scale(.8) rotate(-12deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
-@keyframes fx-flame{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.06) rotate(3deg)}}
+/* the photograph behind a question steps back, and clears when the last one is answered */
+.fx-on #bg::before{transition:opacity var(--t-scene) var(--ease-in-out)}
+
+/* something finished: the words come in, close behind one another */
+.fx-on:not(.fx-key) .done-s[data-end]>*{animation:fx-up .35s var(--ease-out) .06s backwards}
+.fx-on:not(.fx-key) .done-s[data-end]>h1~*{animation-delay:.14s}
 
 /* the streak in the top bar: the flame breathes once when a day was added, and stays still on every other screen (fx.js) */
 .fx-on .streak.fx-grew .ic{animation:fx-flame 1.2s ease-in-out;transform-origin:50% 90%}
+@keyframes fx-flame{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.06) rotate(3deg)}}

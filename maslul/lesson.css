@@ -17,7 +17,6 @@
   color-scheme:dark;color:var(--ink);background:var(--bg);min-height:100vh;min-height:100svh;-webkit-font-smoothing:antialiased;
 }
 body.in-les{background:#02040B}
-.les .les-page{display:block;min-height:0}
 .les :focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
 .les [tabindex="-1"]:focus{outline:none}
 .les .ic{width:22px;height:22px}
@@ -123,40 +122,11 @@ body.in-les{background:#02040B}
 .les-in .xtbl td:first-child{font-weight:500}
 .les-in .xtbl caption{caption-side:bottom;padding-top:.6em;text-align:start;color:var(--mut)}
 
-/* ---- the buttons ---- */
-.les .go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 32px;border:0;border-radius:99px;background:var(--pri);color:var(--on-pri);font-size:19px;font-weight:600;text-decoration:none;white-space:nowrap}
-.les .go[disabled]{opacity:.4;cursor:default}
-.les .lnk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500;text-decoration:none}
-@media (hover:hover){.les .go:hover:not([disabled]){background:var(--prid)}.les .lnk:hover{color:var(--ink);background:none}}
-.les-two{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:1.4em}
-
-/* ---- a question: thin lines and an empty circle, which the answer fills ---- */
-.ck .q-t{font-size:clamp(22px,1.9vw,29px);font-weight:500;line-height:1.3;text-wrap:pretty}
-.ck .q-t:focus{outline:none}
-.ck .opts{display:block;margin-top:.9em}
-.ck .opt{display:flex;align-items:flex-start;gap:14px;min-height:0;padding:.72em 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:.95em;font-weight:400;line-height:1.42;color:var(--ink);opacity:1}
-.ck .opt:last-child{border-bottom:1px solid var(--line)}
-.ck .opt i{width:25px;height:25px;margin-top:.12em;border:2px solid var(--mut);border-radius:50%;background:none;color:transparent;font-size:0}
-.ck .opt.sel i{border-color:var(--ink);background:radial-gradient(var(--ink) 42%,transparent 46%)}
-.ck .opt.right i{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306251A' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/19px no-repeat}
-.ck:not(.guess) .opt.wrong i{border-color:var(--coral);background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A0B02' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='m7.5 7.5 9 9M16.500 7.500l-9 9'/%3E%3C/svg%3E") center/19px no-repeat}
-.ck.guess .opt.wrong i{border-color:var(--ink);background:radial-gradient(var(--ink) 42%,transparent 46%)}
-.ck .opt[disabled]:not(.right):not(.wrong){opacity:.5}
-@media (hover:hover){.ck .opt:hover:not([disabled]) i{border-color:var(--sun)}}
-.ck .numin{max-width:320px;margin-top:1em;padding:0;border:0;border-bottom:2px solid var(--mut);border-radius:0;background:none}
-.ck .numin:focus-within{border-color:var(--sun)}
-.ck .numin input{height:58px;font-size:30px;font-weight:500}
-.ck .numin.right{border-color:var(--ok)}.ck .numin.wrong{border-color:var(--coral)}
+/* ---- the buttons and the questions are those of the whole campus (app.css) ---- */
+.les .acts{margin-top:1.4em}
 .ck-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:.7em}
-.ck-f .link{min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500;text-decoration:none}
-.ck-f .btn{min-height:52px;padding:0 28px;border-radius:99px;background:var(--pri);color:var(--on-pri);box-shadow:none;font-size:18px;font-weight:600}
-.ck-f .btn[disabled]{opacity:.4}
-.ck :is(.fb,.gfb){display:block;flex:1 1 100%;padding:0;border:0;background:none;font-size:.95em}
-.ck .fb-i{display:none}
-.ck :is(.fb,.gfb) b{font-size:1.1em;font-weight:600;line-height:1.4;color:var(--ink)}
-.ck .fb.ok b{color:var(--oki)}
-.ck .fb.no b{color:var(--corali)}
-.ck :is(.fb,.gfb) p{margin-top:.25em;font-size:1em;line-height:1.58;color:var(--ink2);max-height:none;overflow:visible}
+.ck-f .btn{min-height:52px;padding:0 28px;font-size:18px}
+.ck-f :is(.fb,.gfb){flex:1 1 100%;font-size:.95em}
 .les-in-more .ck{margin-top:1.2em}
 
 /* ---- the two panels: the contents over the words, the glossary from the other side ---- */
@@ -252,8 +222,6 @@ body.in-les{background:#02040B}
   .les-in h2{font-size:25px}
   .les-of{font-size:16px;margin-bottom:6px!important}
   .les-in .xeq{font-size:26px}
-  .les .go{min-height:56px;font-size:18px;flex:1 1 auto}
-  .ck .q-t{font-size:22px}
   /* what a hand on the simulation did, in the place of the words, until the page is rolled */
   .les-say{display:block;position:absolute;z-index:5;inset:100% 0 auto;min-height:150px;padding:16px 20px;background:var(--bg);font-size:18px;line-height:1.5;opacity:0;visibility:hidden}
   .saying .les-say{opacity:1;visibility:visible}
@@ -264,6 +232,5 @@ body.in-les{background:#02040B}
   .full .les-say{display:none}
 }
 @media (max-width:620px){
-  .les-two .lnk{flex:1 1 100%;justify-content:center}
   .toc,.gl{width:100vw}
 }

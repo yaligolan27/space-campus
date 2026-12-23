@@ -30,7 +30,7 @@
     (pk.sections || []).forEach(function (x) { if (x.check) checks[x.id] = x.check; });
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
 
-    app.innerHTML = '<div class="les"><div class="player les-page">' +
+    app.innerHTML = '<div class="les"><div class="les-page">' +
       '<div class="les-scene"><div class="les-bg"><img src="' + esc(K.photo) + '" alt="" decoding="async"></div>' +
         '<iframe class="les-stage" title="ההדגמה שמלווה את הקריאה" src="' + esc(K.stage) + '"></iframe>' +
         '<div class="les-film" hidden></div><div class="les-say" role="status"></div>' +
@@ -105,7 +105,7 @@
     function len(v) { var m = /^(\d+):(\d\d)$/.exec(v.length || ''); return m ? mins(+m[1] + m[2] / 60) : ''; }
     function title(t, sub, big) { return (sub ? '<p class="les-of">' + esc(sub) + '</p>' : '') + '<h1' + (big ? ' class="big"' : '') + '>' + esc(t) + '</h1>'; }
     function filmPass(head, v, line, skip) {
-      return { h: head + '<p>' + line + '</p><div class="les-two"><button type="button" class="go" data-play>' + ic('play') + '<span>לצפות</span></button><button type="button" class="lnk" data-down>' + esc(skip) + '</button></div>', film: v, pic: null };
+      return { h: head + '<p>' + line + '</p><div class="acts"><button type="button" class="btn" data-play>' + ic('play') + '<span>לצפות</span></button><button type="button" class="lnk" data-down>' + esc(skip) + '</button></div>', film: v, pic: null };
     }
     /* the head of a screen: its title, with its film when it has one, else with the first words themselves */
     function headed(head, list, v, line, skip, name) {
@@ -146,13 +146,13 @@
       return { list: list, name: p.n, n: n, of: of };
     }
     function ofLen(v) { var l = v && len(v); return l ? ' של ' + l : ''; }
-    function two(href, a, href2, b) { return '<div class="les-two"><a class="go" href="' + esc(href) + '">' + esc(a) + '</a>' + (href2 ? '<a class="lnk" href="' + esc(href2) + '">' + esc(b) + '</a>' : '') + '</div>'; }
+    function two(href, a, href2, b) { return '<div class="acts"><a class="btn" href="' + esc(href) + '">' + esc(a) + '</a>' + (href2 ? '<a class="lnk" href="' + esc(href2) + '">' + esc(b) + '</a>' : '') + '</div>'; }
     function exam(x) {                                           /* the practice exam: open, or the topics that are still missing before it */
       var nx = x.next, on = nx ? '<a class="lnk" href="' + esc(x.nextHref(nx)) + '">' + esc('לפרק הבא: ' + nx.short) + '</a>' : '';
       if (x.missing.length) return '<h2>מבחן התרגול של הפרק</h2><p>' + esc('הוא נפתח אחרי הבוחן של כל נושא. ' + (x.missing.length === 1 ? 'נשאר נושא אחד:' : 'נשארו ' + x.missing.length + ' נושאים:')) + '</p><ul class="les-can">' +
         x.missing.map(function (L) { return '<li><a class="les-a" href="' + esc(K.href(L.id)) + '">' + esc(L.n) + '</a></li>'; }).join('') + '</ul>';
       return '<h2>מבחן התרגול של הפרק</h2><p>' + esc(x.passed ? 'עברת' + (x.was ? ': ' + x.was : '') + '. אפשר לנסות שוב, עם שאלות אחרות.' : (x.was ? 'התוצאה האחרונה: ' + x.was + '. ' : x.n + ' שאלות על כל הפרק. ') + 'עוברים מ-70.') + '</p>' +
-        '<div class="les-two">' + (x.passed && nx ? '<a class="go" href="' + esc(x.nextHref(nx)) + '">' + esc('לפרק הבא: ' + nx.short) + '</a><a class="lnk" href="' + esc(x.href) + '">למבחן שוב</a>' : '<a class="go" href="' + esc(x.href) + '">למבחן</a>' + on) + '</div>';
+        '<div class="acts">' + (x.passed && nx ? '<a class="btn" href="' + esc(x.nextHref(nx)) + '">' + esc('לפרק הבא: ' + nx.short) + '</a><a class="lnk" href="' + esc(x.href) + '">למבחן שוב</a>' : '<a class="btn" href="' + esc(x.href) + '">למבחן</a>' + on) + '</div>';
     }
     /* what closes a topic: what to take, what to recall, the short quiz, and the way to the next topic */
     function topicEnd(key, T, i) {
@@ -173,13 +173,13 @@
       var L = lesson(key), T = L.test || {}, forms = T.forms || [], r = K.rec(key), form = forms.length ? forms[(r.mtries || 0) % forms.length] : null, nx = ch.lessons[i + 1];
       var onward = two(nx ? K.href(nx.id) : K.href('sum'), nx ? 'לנושא הבא' : 'לסיכום הפרק', K.close, 'לעצור כאן');
       if (!form) {
-        box.innerHTML = '<h2>' + (r.done ? 'הנושא הושלם' : 'סיימת לקרוא?') + '</h2><p>' + bridge + '</p>' + (r.done ? onward : '<div class="les-two"><button type="button" class="go" data-fin>סיימתי את הנושא</button></div>');
+        box.innerHTML = '<h2>' + (r.done ? 'הנושא הושלם' : 'סיימת לקרוא?') + '</h2><p>' + bridge + '</p>' + (r.done ? onward : '<div class="acts"><button type="button" class="btn" data-fin>סיימתי את הנושא</button></div>');
         var fb = box.querySelector('[data-fin]'); if (fb) fb.addEventListener('click', function () { K.finish(i, 0, 0, true); quiz(box, key, i, bridge); drawToc(); });
         return;
       }
       var prev = r.test && r.test.of ? 'בפעם הקודמת: ' + r.test.score + ' מתוך ' + r.test.of + (r.test.pass ? ', עברת. ' : '. ') : '';
       var Qs = form.map(function (q) { return K.Question(q); }), k = 0, card;
-      box.innerHTML = '<h2>בוחן קצר</h2><p>' + esc(prev + form.length + ' שאלות, אחת בכל פעם. אפשר לחזור ולשנות תשובה, והתוצאה בסוף. עוברים מ-' + T.pass + ' נכונות.') + '</p><div class="les-two"><button type="button" class="go" data-start>להתחיל</button>' + (r.done ? '<a class="lnk" href="' + esc(nx ? K.href(nx.id) : K.href('sum')) + '">' + (nx ? 'לנושא הבא' : 'לסיכום הפרק') + '</a>' : '') + '</div>';
+      box.innerHTML = '<h2>בוחן קצר</h2><p>' + esc(prev + form.length + ' שאלות, אחת בכל פעם. אפשר לחזור ולשנות תשובה, והתוצאה בסוף. עוברים מ-' + T.pass + ' נכונות.') + '</p><div class="acts"><button type="button" class="btn" data-start>להתחיל</button>' + (r.done ? '<a class="lnk" href="' + esc(nx ? K.href(nx.id) : K.href('sum')) + '">' + (nx ? 'לנושא הבא' : 'לסיכום הפרק') + '</a>' : '') + '</div>';
       box.querySelector('[data-start]').addEventListener('click', function () { box.innerHTML = '<div class="ck bq-q" id="bqQ"></div>'; card = box.firstChild; draw(); });
       function put(Q, el) {                                      /* the answer chosen before, back on the screen */
         if (Q.picked == null) return;
@@ -190,7 +190,7 @@
         var Q = Qs[k], last = k === form.length - 1, qh, nb, inp;
         card.setAttribute('data-bq', k);
         card.innerHTML = '<p class="les-of">' + esc('שאלה ' + (k + 1) + ' מתוך ' + form.length) + '</p><div class="q">' + Q.html() + '</div>' +
-          '<div class="les-two"><button type="button" class="go" data-bqa="next"' + (Q.picked == null ? ' disabled' : '') + '>' + (last ? 'סיום הבוחן' : 'לשאלה הבאה') + '</button>' + (k ? '<button type="button" class="lnk" data-bqa="back">לשאלה הקודמת</button>' : '') + '</div>';
+          '<div class="acts"><button type="button" class="btn" data-bqa="next"' + (Q.picked == null ? ' disabled' : '') + '>' + (last ? 'סיום הבוחן' : 'לשאלה הבאה') + '</button>' + (k ? '<button type="button" class="lnk" data-bqa="back">לשאלה הקודמת</button>' : '') + '</div>';
         qh = card.querySelector('.q'); nb = card.querySelector('[data-bqa="next"]');
         Q.wire(qh, function () { nb.disabled = Q.picked == null; }); put(Q, qh);
         nb.addEventListener('click', function () { turn(1); });
@@ -205,7 +205,7 @@
         right = Qs.filter(function (Q) { return Q.ok; }).length; pass = right >= T.pass;
         K.finish(i, right, form.length, pass);
         box.innerHTML = '<h1 class="big num les-score ' + (pass ? 'ok' : 'no') + '">' + right + ' מתוך ' + form.length + '</h1><p>' + esc(pass ? 'הנושא הושלם. ' + K.passed : 'עוברים מ-' + T.pass + '. כדאי לעבור על התשובות ולנסות שאלות אחרות.') + '</p>' + (pass && bridge ? '<p>' + bridge + '</p>' : '') +
-          '<div class="les-two">' + (pass ? '<a class="go" href="' + to + '">' + on + '</a><button type="button" class="lnk" data-again>לנסות שוב</button>' : '<button type="button" class="go" data-again>לנסות שוב</button><a class="lnk" href="' + to + '">' + on + '</a>') +
+          '<div class="acts">' + (pass ? '<a class="btn" href="' + to + '">' + on + '</a><button type="button" class="lnk" data-again>לנסות שוב</button>' : '<button type="button" class="btn" data-again>לנסות שוב</button><a class="lnk" href="' + to + '">' + on + '</a>') +
           (K.riki ? '<a class="lnk" href="' + esc(K.riki(i)) + '">ללמד את ריקי את הנושא</a>' : '') + '</div>' +
           fold('השאלות והתשובות', Qs.map(function (Q, j) { return '<div class="ck bq-q" data-bq="' + j + '"><p class="les-of">' + esc('שאלה ' + (j + 1) + ' מתוך ' + form.length) + '</p><div class="q">' + Q.html() + '</div><div class="ck-f"></div></div>'; }).join(''));
         Qs.forEach(function (Q, j) {
