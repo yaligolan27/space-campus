@@ -103,7 +103,8 @@
 /* a lesson (lesson.js): the words of the next passage come up from where the reading goes, and those before are simply gone.
    The picture behind them turns slowly into the next one, with light only, so the eye stays on the words. Under a finger the
    words come along, and go back to their place when it lets go */
-.fx-on .les-bg,.fx-on .les-bg img,.fx-on .les-stage{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-bg,.fx-on .les-bg img{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-stage{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene),transform var(--t-panel) var(--ease-out)}
 .fx-on .les-col{transition:opacity var(--t-panel) var(--ease-out)}
 .fx-on .les-p{transition:transform var(--t-move) var(--ease-out)}
 .fx-on:not(.fx-key) .les-on{animation:fx-turn var(--t-move) var(--ease-out);--fx-y:14px}
