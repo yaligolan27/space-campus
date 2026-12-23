@@ -174,6 +174,24 @@
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || IC.star) + '</svg>';
   }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* a sentence that may carry formulas (a question, an answer, an explanation): inside the Hebrew a formula is one piece, read
+     from left to right, and a short one is not split between two lines. A bracket of the sentence itself stays outside it */
+  var FML = (function () {
+    var t = '(?:[^\\s\\u0590-\\u05FF,.:;?!"]|[.,](?=\\d))', a = 'A-Za-z\\u0370-\\u03FF\\u00B5';
+    return new RegExp('[' + a + '0-9√(]' + t + '*(?:\\s[=≈≤≥<>+−×·÷/]\\s' + t + '+)+|[0-9√(]' + t + '*[' + a + ']' + t + '*', 'g');
+  })();
+  function prose(t) {
+    var s = String(t == null ? '' : t), h = '', at = 0;
+    s.replace(FML, function (m, i) {
+      var from = 0, end = m.length, deep = 0;
+      for (var k = 0; k < m.length; k++) if (m.charAt(k) === '(') deep++; else if (m.charAt(k) === ')' && --deep < 0) { end = k; break; }
+      if (deep > 0 && m.charAt(0) === '(') from = 1;
+      if (end - from < 2) return m;
+      h += esc(s.slice(at, i + from)) + '<span dir="ltr"' + (end - from < 28 ? ' class="fml"' : '') + '>' + esc(m.slice(from, end)) + '</span>'; at = i + end;
+      return m;
+    });
+    return h + esc(s.slice(at));
+  }
   function ls(k) {
     if (PEEK) {                                  /* a commander looks at a trainee's record: read from it, never from this browser */
       var v = Object.prototype.hasOwnProperty.call(PEEK.state, k) ? PEEK.state[k] : null;
@@ -1200,10 +1218,10 @@
   function Question(q, opts) {
     var self = { q: q, picked: null, order: q.type === 'mcq' ? (opts && opts.keep ? q.options.map(function (x, i) { return i; }) : shuffled(q.options.length)) : null, checked: false, ok: null };
     self.html = function () {
-      var h = '<h3 class="q-t">' + esc(q.q) + '</h3>';
+      var h = '<h3 class="q-t">' + prose(q.q) + '</h3>';
       if (q.type === 'mcq') {
         h += '<div class="opts" role="radiogroup" aria-label="התשובות">' + self.order.map(function (oi, k) {
-          return '<button type="button" class="opt" role="radio" aria-checked="false" data-opt="' + oi + '"><i>' + LETTERS[k] + '</i><span>' + esc(q.options[oi]) + '</span></button>';
+          return '<button type="button" class="opt" role="radio" aria-checked="false" data-opt="' + oi + '"><i>' + LETTERS[k] + '</i><span>' + prose(q.options[oi]) + '</span></button>';
         }).join('') + '</div>';
       } else {
         h += '<label class="numin"><span class="sr">התשובה</span><input type="text" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="מספר"' + '>' + (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') + '</label>';
@@ -1248,7 +1266,7 @@
   /* after the check: whether it was right, and why. The right one of a list is marked in the list, so its words are said here
      for a screen reader only; a number is written out */
   function feedback(ok, w, reveal) {
-    return '<div class="fb ' + (ok ? 'ok' : 'no') + '" role="status"><b>' + (ok ? 'נכון' : w.marked ? (reveal ? 'התשובה מסומנת' : 'לא בדיוק') + '<span class="sr">. התשובה: ' + esc(w.right) + '</span>' : (reveal ? '' : 'לא בדיוק. ') + 'התשובה: ' + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '</div>';
+    return '<div class="fb ' + (ok ? 'ok' : 'no') + '" role="status"><b>' + (ok ? 'נכון' : w.marked ? (reveal ? 'התשובה מסומנת' : 'לא בדיוק') + '<span class="sr">. התשובה: ' + esc(w.right) + '</span>' : (reveal ? '' : 'לא בדיוק. ') + 'התשובה: ' + prose(w.right)) + '</b>' + (w.text ? '<p>' + prose(w.text) + '</p>' : '') + '</div>';
   }
 
   /* ---------- a screen of one thing: a question, an exam, the daily practice, a result ----------
@@ -1874,7 +1892,7 @@
       GL.pk = pk; GL.cid = cid; GL.xt = got[1]; GL.open = false; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
       LES = me;                                   /* before it is drawn: the glossary asks whether a lesson is open */
       Object.assign(me, got[3].open(APP, {
-        esc: esc, ic: ic, minText: minText, pk: pk, ch: ch, data: got[2],
+        esc: esc, prose: prose, ic: ic, minText: minText, pk: pk, ch: ch, data: got[2],
         photo: ch.pic, stage: '../hub/' + (pk.domain || C.id) + '-sims/' + pk.slug + '.html?stage',
         close: close, backTo: 'לפרק ' + ch.num, chapterName: 'פרק ' + ch.num + ': ' + ch.short,
         href: function (k, n) { return stageHref(ch, k, n); }, rec: rec,
@@ -3115,7 +3133,7 @@
       cur.q = q ? Question(q) : null;
       ask.setAttribute('data-bq', step0++);
       ask.innerHTML = '<p class="kick">' + esc('פרק ' + c.n + ', ' + (ch ? ch.short : c.title)) + '</p>' +
-        (cur.q ? cur.q.html() : '<h3 class="q-t">' + esc(it.q) + '</h3><label class="own"><span class="sr">התשובה שלך</span><textarea rows="4" placeholder="לכתוב במילים שלך, ואז להשוות לתשובה לדוגמה"></textarea></label><div id="rvModel"></div>');
+        (cur.q ? cur.q.html() : '<h3 class="q-t">' + prose(it.q) + '</h3><label class="own"><span class="sr">התשובה שלך</span><textarea rows="4" placeholder="לכתוב במילים שלך, ואז להשוות לתשובה לדוגמה"></textarea></label><div id="rvModel"></div>');
       if (it.s === 1 && it.k === 'm' && !retry && !hinted) { hinted = true; ask.querySelector('.opts').insertAdjacentHTML('beforebegin', '<p class="hint">קודם מנסים להיזכר, ורק אז מסתכלים על התשובות.</p>'); }   /* once in a session */
       count();
       if (cur.q) cur.q.wire(ask, function () { if (cur.q.q.type !== 'mcq') under(); else if (cur.q.picked != null && !cur.q.checked) check(); });
@@ -3127,7 +3145,7 @@
     }
     function model() {
       var it = cur.e.it; cur.shown = true;
-      document.getElementById('rvModel').innerHTML = '<div class="fb" data-own><b>תשובה לדוגמה</b><p>' + esc(it.m) + '</p>' + (it.sc && it.sc.length ? '<b>מה צריך להופיע בה</b><ul>' + it.sc.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      document.getElementById('rvModel').innerHTML = '<div class="fb" data-own><b>תשובה לדוגמה</b><p>' + prose(it.m) + '</p>' + (it.sc && it.sc.length ? '<b>מה צריך להופיע בה</b><ul>' + it.sc.map(function (x) { return '<li>' + prose(x) + '</li>'; }).join('') + '</ul>' : '') + (it.x ? '<p>' + prose(it.x) + '</p>' : '') + '</div>';
     }
     function under(said) {                         /* what stands under the question: the way to check, what was right, and the way on */
       var q = cur.q, next = '<button type="button" class="btn" data-rv="next">' + (queue.length + again.length ? 'לשאלה הבאה' : 'לסיום') + '</button>', show = '<button type="button" class="lnk" data-rv="idk">' + SHOW_ME + '</button>';

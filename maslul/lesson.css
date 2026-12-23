@@ -220,6 +220,24 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-film .les-foot{padding:16px clamp(16px,2.6vw,40px) calc(24px + env(safe-area-inset-bottom,0px))}
 .les-film .les-1{justify-content:center;flex-wrap:wrap;gap:6px 30px}
 
+/* ---- a low window (a laptop with the bars of a browser): the button gives a little, and a question that is longer than its
+   room is set a size smaller, so that all four answers are seen without a scroll ---- */
+@media (min-width:761px) and (max-height:700px){
+  .les-foot{padding:6px 0 52px}
+  .les-2{bottom:6px}
+  .les-1 .btn{min-height:54px}
+  .les-prev{width:54px;height:54px}
+  .les-1.two .btn{min-height:68px;padding-block:8px}
+  .les-p{padding-block:8px 14px}
+  .les-in{font-size:19px;line-height:1.55}
+  .les-in h1{font-size:clamp(26px,2.4vw,34px)}
+  .les-in h1.big{font-size:clamp(32px,3.6vw,50px)}
+  .les-in .les-ans{font-size:clamp(34px,3.4vw,46px)}
+  .tight .les-in .q-t{font-size:22px;line-height:1.24}
+  .tight .opts{gap:6px;margin-top:.6em}
+  .tight .opt{min-height:44px;padding-block:5px;font-size:18px;line-height:1.28}
+}
+
 /* ================= the words at the foot of the picture: a phone, a tall window ================= */
 @media (max-width:620px),(max-aspect-ratio:1/1){
   .les{--barh:58px;--col:100%;--gap:0px;

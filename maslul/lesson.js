@@ -324,9 +324,9 @@
       foot(); give(); focusOn(f.firstChild); reach(f.firstChild);
     }
     function seen(p) {                                           /* after a guess: what was guessed, what it really is, and why (on a phone the why has a passage of its own) */
-      var g = p.of, Q = g.Q, w = Q.why(), text = w.text ? '<p>' + esc(w.text) + '</p>' : '', mine = g.shown || Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : Q.picked + (g.q.unit ? ' ' + g.q.unit : '');
+      var g = p.of, Q = g.Q, w = Q.why(), text = w.text ? '<p>' + K.prose(w.text) + '</p>' : '', mine = g.shown || Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : Q.picked + (g.q.unit ? ' ' + g.q.unit : '');
       if (p.k === 'why') return text + (p.more || '');
-      return '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? esc('ניחשתם: ' + mine) : 'התשובה') + '</p><h2 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + esc(w.right) + '</h2>' + (p.apart ? '' : text) + p.h + (p.more || '');
+      return '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? K.prose('ניחשתם: ' + mine) : 'התשובה') + '</p><h2 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + K.prose(w.right) + '</h2>' + (p.apart ? '' : text) + p.h + (p.more || '');
     }
 
     /* ---------- the button, and beside it the way back ---------- */
@@ -489,7 +489,7 @@
       if (was) { was._x.setAttribute('aria-expanded', 'false'); was._x.classList.remove('on'); was.remove(); }
       if (same) { more(); return true; }
       b = document.createElement('div'); b.className = 'les-def'; b._x = x;
-      b.innerHTML = '<p><b>' + esc(d.t) + '</b>' + (d.en ? ' <bdi dir="ltr">' + esc(d.en) + '</bdi>' : '') + '</p><p>' + esc(d.d) + '</p>' +
+      b.innerHTML = '<p><b>' + esc(d.t) + '</b>' + (d.en ? ' <bdi dir="ltr">' + esc(d.en) + '</bdi>' : '') + '</p><p>' + K.prose(d.d) + '</p>' +
         (d.own ? '<button type="button" class="lnk" data-gl="' + esc(d.own.id) + '">' + (d.own.v ? 'למילון, עם ציור' : 'למילון') + '</button>' : d.href ? '<a class="lnk" href="' + esc(d.href) + '">' + esc('מוסבר בפרק ' + d.from.num + ': ' + d.from.short) + '</a>' : '');
       into.insertAdjacentElement('afterend', b); x.classList.add('on'); x.setAttribute('aria-expanded', 'true');
       reach(b);
