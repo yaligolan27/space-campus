@@ -1,23 +1,21 @@
 #!/usr/bin/env node
-/* The campus around the courses (the user, 2026-12-20): "הקורסים שלי", "סטריק", "האזור האישי", the settings gear attached to
-   the user button, writing to the team (a message, the request for a new course), and the management screens with their
-   three roles (system admin, responsible for a course, learner; docs/campus-roles.md).
+/* The campus around the courses (the user, 2026-12-20; the screens of the combined design, 2026-12-23): the courses, the daily
+   practice, the progress of the learner, the settings, writing to the team (a message, the request for a new course), and the
+   management screens with their roles (system admin, responsible for a course, commander, learner; docs/campus-roles.md).
 
      node tools/e2e_campus.mjs [--shots DIR]        (run tools/build_web.sh first; reads dist/)
 
    The script serves dist/ itself and opens the real screens in a browser. Nobody signs in: the account is a stand-in that
    answers what the database would (the account, its forms, the management lists) and keeps every call in window.__rpc, so
    the checks read what was asked of the database and with which arguments. The clock is fixed at Monday 14.12.2026.
-   The fourth role, the commander of the campus (the user's choice, 2026-12-20), is section 11.
-     1. the navigation: three rows of learning, the two ways to write to the team, the user button with the gear; the
-        management row only for who manages; on a phone three tabs and the gear at the top; Riki as a locked circle at
-        the corner of every screen of the campus (not on a focused screen, not in the in-person system)
-     2. "הקורסים שלי": the courses, the card that asks for a new course, the in-person systems as an appendix; a course by
-        invitation is shown locked, a hidden one only to who runs it
-     3. "סטריק": the streak, what waits today, what waits in each course; the session runs on its own address and closes
-        back to the streak
-     4. "האזור האישי": the numbers, every course with its chapters, the details of the account and their editing
-     5. the settings: opened by the gear, the look, the switch of the sounds, the account, the way out, what is kept
+   The commander of the campus (the user's choice, 2026-12-20) is section 11.
+     1. the navigation: three places, and the management only for who manages; everything else in the menu under the letter;
+        on a phone the places are tabs; no Riki where she cannot be talked to
+     2. the courses: the home with the topic that comes next, every course as a round window, the first visit; a course by
+        invitation is shown locked, a hidden one only to who runs it; a trainee is led to the system of the course
+     3. the daily practice: what waits today, the days in a row; the round runs on its own address and closes back
+     4. the progress: one sentence, every course with its chapters, the details of the account and their editing
+     5. the settings: the worlds, the switch of the sounds, what is kept
      6. writing to the team: the questionnaires come from the database, what is required, the confirmation that the course
         is unclassified, what was sent, the answers of the team; before the database has them, a plain note
      7. management, who sees what: nobody without a role; who is responsible for a course sees that course only
@@ -246,12 +244,12 @@ function standIn(cfg) {
 
 const browser = await chromium.launch();
 const bad = [];
-async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false, theme = 'light' } = {}) {
+async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
-  await ctx.addInitScript(([st, th]) => {
-    if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]); localStorage.setItem('campus:theme', th); }
-  }, [store, theme]);
+  await ctx.addInitScript((st) => {
+    if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);  }
+  }, store);
   await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
@@ -259,7 +257,7 @@ async function open(hash, { note = LEARNER, me, db = {}, store = partway(), widt
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE) outside.push(u.origin); });
-  page.on('response', (r) => { const u = new URL(r.url()); if (u.origin === BASE && r.status() === 404) missing.push(u.pathname); });
+  page.on('response', (r) => { const u = new URL(r.url()); if (u.origin === BASE && r.status() === 404 && !u.pathname.startsWith('/api/')) missing.push(u.pathname); });      /* the calendar of the in-person system is asked from the server, and there is none here */
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.goto(BASE + '/maslul/#' + hash, { waitUntil: 'load' });
   await drawn(page);
@@ -282,88 +280,78 @@ const lastRpc = async (page, fn) => { const l = await rpcs(page, fn); return l.l
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: join(SHOTS, name + '.png'), fullPage: true }); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/* the navigation of the campus (maslul/app.js: places() and menuRows()): the places at the top, on a phone the tabs at its
+   foot, and everything else in the menu under the letter of the learner. The menu is closed until the letter is pressed, so
+   its words are read with said(), which also reads what is not shown */
+const PLACES = '#bar .nav a.nav-i', MENU = '#whoMenu a.menu-i', HERE = '#bar [aria-current="page"]', LETTER = '#bar [data-who]', LEAD = '#lead';
+const said = (page, sel) => page.locator(sel).first().textContent().catch(() => '');
+const where = (page) => page.evaluate(() => location.hash);
+const tile = (id) => 'main .crss button.crs[data-course="' + id + '"]';
+/* the record of somebody who only began one course: its first topic is done */
+const begun = (course, ch, L) => ({ 'etz7-state:solo': JSON.stringify({ v: 1, started: ago(2), course, cur: {}, topic: ch, topics: { [ch]: { lessons: { [L]: { done: ago(1) } } } }, cards: {}, evidence: [], days: {}, sims: [], prefs: {}, saved: ago(0.1) }) });
+
 /* ---------- 1. the navigation ---------- */
 console.log('1. the navigation');
 {
   const { page, done } = await open('/');
-  check('the side bar of a learner: my courses, the streak, the personal area, and the two ways to write to the team', same(await hrefs(page, '#sideNav a.nav-i'), ['#/', '#/practice', '#/me', '#/contact', '#/request-course']), await hrefs(page, '#sideNav a.nav-i'));
-  check('their names are the ones the user gave', /הקורסים שלי[\s\S]*סטריק[\s\S]*האזור האישי[\s\S]*יצירת קשר[\s\S]*בקשה לקורס חדש/.test(await text(page, '#sideNav')), await text(page, '#sideNav'));
-  check('no row for Riki, for a single course, or for management', !/ריקי|אפולו|ניהול/.test(await text(page, '#sideNav')));
-  check('"הקורסים שלי" is the marked row on the home screen', same(await hrefs(page, '#sideNav [aria-current="page"]'), ['#/']));
-  check('the streak row carries the number of questions that wait', /12/.test(await text(page, '#sideNav a.nav-i[href="#/practice"] .badge')));
-  check('the foot of the side bar: the user button (name and role) opens the personal area', await page.getAttribute('#sideNav .uchip-me', 'href') === '#/me' && /דנה לוי[\s\S]*לומד\/ת/.test(await text(page, '#sideNav .uchip-me')));
-  check('the gear is attached to the user button, and is not one of the rows', await count(page, '#sideNav .uchip > a.uset') === 1 && await count(page, '#sideNav a.uset.nav-i') === 0 && await page.getAttribute('#sideNav a.uset', 'aria-label') === 'הגדרות');
-  check('the gear has no word on it, only the icon', (await text(page, '#sideNav a.uset')).trim() === '' && await count(page, '#sideNav a.uset svg') === 1);
-  await page.click('#sideNav a.uset'); await drawn(page);
-  check('the gear opens the settings', await page.evaluate(() => location.hash) === '#/settings' && /הגדרות/.test(await text(page, 'main h1')));
-  check('on the settings screen the gear is the marked one, and no row is', same(await hrefs(page, '#sideNav [aria-current="page"]'), ['#/settings']));
-  for (const [h, row] of [['/practice', '#/practice'], ['/me', '#/me'], ['/contact', '#/contact'], ['/request-course', '#/request-course'], ['/course/apollo', '#/'], ['/in-person', '#/']]) {
+  check('three places at the top for a learner: the courses, the daily practice, the progress', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me']) && /^הקורסים\s*תרגול יומי\s*ההתקדמות שלי$/.test((await text(page, '#bar .nav')).trim()), await text(page, '#bar .nav'));
+  check('no place for Riki, for a single course, or for management', !/ריקי|אפולו|ניהול/.test(await text(page, '#bar .nav')));
+  check('"הקורסים" is the marked one on the home screen', same(await hrefs(page, HERE), ['#/']));
+  check('the daily practice says that something waits today, with a dot and no number', await count(page, PLACES + '[href="#/practice"] .badge.dot') === 1 && await page.getAttribute(PLACES + '[href="#/practice"] .badge', 'aria-label') === 'התרגול של היום מחכה' && !/\d/.test(await text(page, '#bar .nav')));
+  check('the letter of the learner is a button that says whose account it is, and its menu is closed', await page.getAttribute(LETTER, 'aria-label') === 'החשבון של דנה לוי' && (await text(page, LETTER)).trim() === 'ד' && await page.getAttribute(LETTER, 'aria-expanded') === 'false' && await page.locator('#whoMenu').isHidden());
+  await page.click(LETTER);
+  check('a press on it opens the rest: the settings, the in-person courses, the two ways to write to the team, the way out', await page.locator('#whoMenu').isVisible() && await page.getAttribute(LETTER, 'aria-expanded') === 'true' && same(await hrefs(page, MENU), ['#/settings', '#/in-person', '#/contact', '#/request-course']) && /הגדרות[\s\S]*קורסים פרונטליים[\s\S]*יצירת קשר[\s\S]*בקשה לקורס חדש[\s\S]*התנתקות/.test(await text(page, '#whoMenu')), await text(page, '#whoMenu'));
+  check('its head says the name and the role', /דנה לוי[\s\S]*לומד\/ת/.test(await text(page, '#whoMenu .menu-h')));
+  await shot(page, 'menu');
+  await page.keyboard.press('Escape');
+  check('Escape closes it, and the letter has the focus again', await page.locator('#whoMenu').isHidden() && await page.evaluate(() => document.activeElement.hasAttribute('data-who')));
+  await page.click(LETTER); await page.click('main h1');
+  check('so does a press anywhere else', await page.locator('#whoMenu').isHidden() && await where(page) === '#/');
+  await page.click(LETTER); await page.click(MENU + '[href="#/settings"]'); await drawn(page);
+  check('a row of the menu opens its screen, and the menu closes', await where(page) === '#/settings' && /הגדרות/.test(await text(page, 'main h1')) && await page.locator('#whoMenu').isHidden());
+  check('on the settings screen their row is the marked one, and no place is', same(await hrefs(page, HERE), ['#/settings']));
+  for (const [h, row] of [['/practice', '#/practice'], ['/me', '#/me'], ['/contact', '#/contact'], ['/request-course', '#/request-course'], ['/in-person', '#/in-person'], ['/course/apollo', '#/'], ['/courses', '#/']]) {
     await go(page, h);
-    check('the marked row on #' + h + ' is ' + row, same(await hrefs(page, '#sideNav [aria-current="page"]'), [row]), await hrefs(page, '#sideNav [aria-current="page"]'));
+    check('what is marked on #' + h + ' is ' + row, same(await hrefs(page, HERE), [row]), await hrefs(page, HERE));
   }
+  await page.click(LETTER); await page.click('#whoMenu [data-out]');
+  check('"התנתקות" signs out', await page.evaluate(() => window.__out) === 1);
   await done('navigation, learner');
 }
-/* Riki is not a row of the navigation (the user, 2026-12-20): a circle at the bottom corner of the screens of the campus,
-   locked for now. A press says so in a small note; nothing else moves */
+/* Riki shows only where she can be talked to (2026-12-23): the campus has no screen of hers yet, so nothing there waits for
+   her. In the in-person system she has a screen, and its row is in the menu */
 {
   const { page, done } = await open('/');
-  const fab = page.locator('#rkFab .rk-fab-b');
-  check('Riki: one circle at the corner, a real button that says it is locked', await count(page, '.rk-fab') === 1 && await fab.getAttribute('aria-disabled') === 'true' && /נעולה/.test(await fab.getAttribute('aria-label')) && await count(page, '#rkFab .rk-fab-l svg') === 1);
-  check('Riki: the circle shows her face, round and still, with the lock on it, and no mark of a message', await page.evaluate(() => {
-    const b = document.querySelector('#rkFab .rk-fab-b'), p = b.querySelector('.rk-fab-p'), r = p.getBoundingClientRect(), svg = p.querySelector('svg');
-    const still = Array.from(p.querySelectorAll('*')).every((n) => getComputedStyle(n).animationName === 'none');
-    return !!svg && !!svg.querySelector('.eye-white') && !!svg.querySelector('.mouth-line') && svg.getAttribute('aria-hidden') === 'true' && !b.querySelector(':scope > svg')
-      && Math.abs(r.width - r.height) < 1 && r.width >= 40 && getComputedStyle(p).borderRadius === '50%' && getComputedStyle(p).overflow === 'hidden' && still
-      && getComputedStyle(svg.querySelector('.star')).display === 'none';
-  }));
-  check('Riki: the circle is fixed at the bottom corner, away from the side bar', await page.evaluate(() => { const b = document.querySelector('#rkFab .rk-fab-b').getBoundingClientRect(), n = document.getElementById('sideNav').getBoundingClientRect();
-    return getComputedStyle(document.getElementById('rkFab')).position === 'fixed' && innerHeight - b.bottom < 60 && b.left < 80 && n.left > b.right; }));
-  check('Riki: its note is closed until a press', await page.locator('#rkFabNote').isHidden());
-  await fab.click({ force: true });
-  check('Riki: a press opens a short note, and the address stays', await page.locator('#rkFabNote').isVisible() && /ריקי עוד לא כאן/.test(await text(page, '#rkFabNote')) && await page.evaluate(() => location.hash) === '#/' && await fab.getAttribute('aria-expanded') === 'true');
-  await page.keyboard.press('Escape');
-  check('Riki: Escape closes the note', await page.locator('#rkFabNote').isHidden());
-  for (const h of ['/practice', '/me', '/settings', '/contact', '/request-course', '/course/apollo', '/in-person']) {
+  for (const h of ['/', '/practice', '/me', '/settings', '/contact', '/course/apollo']) {
     await go(page, h);
-    check('Riki: the circle is on #' + h + ' too, once', await count(page, '.rk-fab') === 1);
+    check('no locked Riki on #' + h, await count(page, '.rk-fab, #rkFab') === 0 && !/ריקי/.test(await said(page, '#bar')));
   }
-  await go(page, '/practice/go'); await page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
-  check('Riki: no circle on a focused screen (a practice session)', await count(page, '.rk-fab') === 0 && await count(page, '.q-t') === 1);
   await done('Riki, learner');
-}
-{
-  const { page, done } = await open('/sys/settings', { note: TRAINEE });
-  check('Riki: the in-person system has its own Riki screen, so no locked circle there', await count(page, '.rk-fab') === 0 && await count(page, '#sideNav a.nav-i[href="#/sys/riki"]') === 1);
-  await done('Riki, system');
-}
-{
-  const { page, done } = await open('/', { width: 390 });
-  check('Riki on a phone: the circle sits above the tab bar, a finger wide', await page.evaluate(() => { const b = document.querySelector('#rkFab .rk-fab-b').getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect();
-    return b.bottom <= t.top - 4 && b.width >= 44 && b.height >= 44; }));
-  await page.locator('#rkFab .rk-fab-b').click({ force: true });
-  check('Riki on a phone: the note opens inside the screen', await page.evaluate(() => { const n = document.getElementById('rkFabNote').getBoundingClientRect(); return n.width > 0 && n.left >= 0 && n.right <= innerWidth; }));
-  await done('Riki, phone');
+  const sys = await open('/sys/settings', { note: TRAINEE });
+  check('Riki: a row of the menu in the in-person system, where she can be talked to', await count(sys.page, MENU + '[href="#/sys/riki"]') === 1 && await count(sys.page, '.rk-fab') === 0);
+  await sys.done('Riki, system');
 }
 {
   const { page, done } = await open('/', { note: ADMIN, admin: true });
-  check('an admin gets one more row, "ניהול הקמפוס", with the number that waits', same(await hrefs(page, '#sideNav a.nav-i'), ['#/', '#/practice', '#/me', '#/manage', '#/contact', '#/request-course']) && /ניהול הקמפוס[\s\S]*2/.test(await text(page, '#sideNav a.nav-i[href="#/manage"]')), await text(page, '#sideNav'));
-  check('the user button says "מנהל/ת מערכת"', /מנהל\/ת מערכת/.test(await text(page, '#sideNav .uchip-me')));
+  check('an admin gets one more place, "ניהול הקמפוס", with the number that waits', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me', '#/manage']) && /ניהול הקמפוס\s*2/.test(await text(page, PLACES + '[href="#/manage"]')), await text(page, '#bar .nav'));
+  check('the menu says "מנהל/ת מערכת"', /מנהל\/ת מערכת/.test(await said(page, '#whoMenu .menu-h')));
   await done('navigation, admin');
 }
 {
   const { page, done } = await open('/', { note: OWNER });
-  check('who is responsible for a course gets the management row too, with no number', (await hrefs(page, '#sideNav a.nav-i')).includes('#/manage') && await count(page, '#sideNav a.nav-i[href="#/manage"] .badge') === 0);
-  check('the user button says "אחראי/ת קורס"', /אחראי\/ת קורס/.test(await text(page, '#sideNav .uchip-me')));
+  check('who is responsible for a course gets the management too, with no number', (await hrefs(page, PLACES)).includes('#/manage') && await count(page, PLACES + '[href="#/manage"] .badge') === 0);
+  check('the menu says "אחראי/ת קורס"', /אחראי\/ת קורס/.test(await said(page, '#whoMenu .menu-h')));
   await done('navigation, owner');
 }
 {
   const { page, done } = await open('/', { width: 390 });
-  check('on a phone: three tabs, my courses, the streak, the personal area', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים שלי[\s\S]*סטריק[\s\S]*האזור האישי/.test(await text(page, '.tabbar')), await hrefs(page, '.tabbar a.tab'));
-  check('the gear sits beside the user button at the top', await page.locator('.cbar .upill a.uset').isVisible() && await page.getAttribute('.cbar .upill a.uset', 'href') === '#/settings' && await page.getAttribute('.cbar .upill a.av', 'href') === '#/me');
-  check('the gear is large enough for a finger', await page.locator('.cbar .upill a.uset').evaluate((n) => { const r = n.getBoundingClientRect(); return r.width >= 34 && r.height >= 34; }));
-  check('writing to the team is reached from the home screen', await page.locator('main a.side-link[href="#/contact"]').isVisible() && await page.locator('main a.cc.ghost[href="#/request-course"]').isVisible());
-  await page.click('.cbar .upill a.uset'); await drawn(page);
-  check('the gear opens the settings on a phone too', await page.evaluate(() => location.hash) === '#/settings');
+  check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
+  check('the letter at the top is large enough for a finger', await page.locator(LETTER).evaluate((n) => { const r = n.getBoundingClientRect(); return r.width >= 40 && r.height >= 40; }));
+  await page.tap(LETTER);
+  check('its menu opens inside the screen, with rows for a finger', await page.evaluate(() => { const m = document.getElementById('whoMenu').getBoundingClientRect(), r = [].map.call(document.querySelectorAll('#whoMenu .menu-i'), (x) => x.getBoundingClientRect().height); return m.width > 0 && m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && r.length === 5 && r.every((h) => h >= 44); }));
+  await shot(page, 'phone-menu');
+  await page.tap(MENU + '[href="#/settings"]'); await drawn(page);
+  check('and leads to the settings there too', await where(page) === '#/settings');
   await shot(page, 'phone-settings');
   await done('navigation, phone');
 }
@@ -373,27 +361,39 @@ console.log('1. the navigation');
   await done('navigation, admin phone');
 }
 
-/* ---------- 2. my courses ---------- */
-console.log('2. my courses');
+/* ---------- 2. the courses ---------- */
+console.log('2. the courses');
 {
   const { page, done } = await open('/');
-  check('the screen opens on "הקורסים שלי" with the course of the learner', /הקורסים שלי/.test(await text(page, 'main .sec-h h2')) && await count(page, '#myCourses a.cc[data-course="apollo"]') === 1);
-  check('the card that asks for a new course leads to the questionnaire', await count(page, 'main .courses a.cc.ghost') === 1 && await page.getAttribute('main .courses a.cc.ghost', 'href') === '#/request-course' && /חסר כאן קורס\?[\s\S]*בקשה לקורס חדש/.test(await text(page, 'main .courses a.cc.ghost')));
-  check('the systems of in-person courses are an appendix under the courses', /מערכות של קורסים פרונטליים/.test(await text(page, 'main')) && await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/in-person');
-  check('the appendix comes after the courses', await page.evaluate(() => { const a = document.getElementById('myCourses'), b = document.querySelector('main a.side-link'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }));
-  check('the daily practice waits first, and its button starts the session', await page.getAttribute('main .hook a.btn', 'href') === '#/practice/go');
+  check('the home opens on the topic the learner stopped before, with one button that goes on', await text(page, LEAD + ' h1') === ch2.lessons[2].n && await page.getAttribute(LEAD + ' .btn', 'href') === '#/lesson/' + ch2.id + '/' + ch2.lessons[2].id && await count(page, LEAD + ' .btn') === 1, await text(page, LEAD));
+  check('every course is a round window at its foot, with how far it is, and the one of the learner is the chosen one', await count(page, 'main .crss .crs') === 2 && await page.getAttribute(tile('apollo'), 'aria-pressed') === 'true' && new RegExp(DONE1 + ' מתוך ' + LESSONS + ' נושאים').test(await text(page, tile('apollo'))) && /עוד לא התחלת/.test(await text(page, tile('spaceeng'))), await text(page, 'main .crss'));
+  check('the daily practice stands beside them: how many questions wait, the days in a row, and one press into it', await page.getAttribute('main a.day', 'href') === '#/practice/go' && /תרגול יומי[\s\S]*12 שאלות, רצף של 3 ימים/.test(await text(page, 'main a.day')), await text(page, 'main a.day'));
   await shot(page, 'home');
+  await page.click(tile('spaceeng'));
+  await page.waitForFunction(() => document.querySelector('main [data-course="spaceeng"]').getAttribute('aria-pressed') === 'true');
+  check('a press on another course brings its words to the same screen: its name and the way to begin', await page.getAttribute(tile('apollo'), 'aria-pressed') === 'false' && await where(page) === '#/' && await text(page, LEAD + ' h1') === await text(page, tile('spaceeng') + ' b') && /^#\/lesson\/hn01\/open$/.test(await page.getAttribute(LEAD + ' .btn', 'href')), await text(page, LEAD));
+  await page.click(tile('spaceeng')); await drawn(page);
+  check('and one more press on it opens the course', await where(page) === '#/course/spaceeng' && await count(page, 'main.course .chs') === 1);
   await go(page, '/in-person');
-  check('the in-person screen leads back to my courses and to the request for a course', await page.getAttribute('main a.back', 'href') === '#/' && await count(page, 'main a.soon-card[href="#/request-course"]') === 1);
-  await done('my courses');
+  check('the in-person courses: the way to their system, and to a request for another one', await page.getAttribute('main .lead .btn', 'href') === '#/sys' && await page.getAttribute('main .lead a.lnk', 'href') === '#/request-course' && /קורסים פרונטליים/.test(await text(page, 'main h1')));
+  await done('the courses');
 }
 {
-  /* the staff of an in-person course keep the digital course, and its system is the appendix */
+  /* the first visit asks one question, with no other place to wonder about and no zeros */
+  const { page, done } = await open('/', { store: {} });
+  check('the first visit asks what to begin with: every course a photograph with one button, already its first lesson', /^דנה, במה מתחילים\?$/.test(await text(page, 'main.pick h1')) && await count(page, 'main.pick section.win[data-course]') === 2 && await page.getAttribute('main .win[data-course="apollo"] .btn', 'href') === '#/lesson/' + ch1.id + '/open', await text(page, 'main'));
+  check('no other place to wonder about, and no zeros', await count(page, PLACES) === 0 && await count(page, 'main a.day') === 0 && !/(^|\s)0(\s|$)/.test(await text(page, 'main')));
+  await shot(page, 'first-visit');
+  await done('the first visit');
+}
+{
+  /* the staff of an in-person course keep the digital course, and its system is one more window beside it */
   const { page, done } = await open('/', { note: STAFF });
-  check('the staff of an in-person course go straight into its system from the appendix', await page.getAttribute('main a.side-link:not(.only-m)', 'href') === '#/sys' && /מערכת/.test(await text(page, 'main a.side-link:not(.only-m)')));
-  check('the staff of an in-person course keep the digital course: its card and "continue" stay in the campus',
-    await page.getAttribute('#myCourses a.cc[data-course="apollo"]', 'href') === '#/course/apollo' && /^#\/lesson\//.test(await page.getAttribute('main .hero a.btn', 'href')) && await count(page, '[data-away]') === 0);
-  await done('my courses, staff');
+  check('the staff of an in-person course keep the digital course: its window and "להמשיך" stay in the campus', new RegExp(DONE1 + ' מתוך ' + LESSONS).test(await text(page, tile('apollo'))) && /^#\/lesson\//.test(await page.getAttribute(LEAD + ' .btn', 'href')));
+  await page.click(tile('sys'));
+  await page.waitForFunction(() => /מערכת/.test(document.querySelector('#lead h1').textContent));
+  check('and its system is one more window, straight into it', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי/.test(await text(page, tile('sys'))) && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, LEAD));
+  await done('the courses, staff');
 }
 /* A trainee of the in-person course learns its course in the course system only (the user, 2026-12-20: trainees and
    self-learners are two separate audiences, and the staff see only the record of the system). The campus's copy of that
@@ -401,125 +401,133 @@ console.log('2. my courses');
 {
   const before = partway();
   const { page, done } = await open('/', { note: TRAINEE, store: before });
-  const card = '#myCourses a.cc[data-course="apollo"]';
-  check('a trainee: the card of the course is the way into its system, marked as their course, with no progress of the campus on it',
-    await page.getAttribute(card, 'href') === '#/sys' && /הקורס שלך/.test(await text(page, card)) && /לומדים במערכת הקורס/.test(await text(page, card)) && await count(page, card + ' .meter') === 0, await text(page, card));
-  check('a trainee: "continue" is one step, to the system', await page.getAttribute('main .hero a.btn', 'href') === '#/sys' && /נלמד במערכת הקורס/.test(await text(page, 'main .hero')) && /למערכת הקורס/.test(await text(page, 'main .hero a.btn')), await text(page, 'main .hero'));
-  check('a trainee: the opening line says where the course is learnt, and offers no lesson of the campus', /לומדים במערכת הקורס/.test(await text(page, 'main .hello p')) && !/שיעור אחד|שיעור ראשון/.test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
+  check('a trainee: the window of the course says that it is learnt in its system, with no progress of the campus on it',
+    /במערכת הקורס/.test(await text(page, tile('apollo'))) && !/\d/.test(await text(page, tile('apollo'))) && await count(page, tile('apollo') + ' .p') === 0, await text(page, tile('apollo')));
+  check('a trainee: "continue" is one step, to the system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /לומדים במערכת/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
   check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
-  check('a trainee: the card already is the way into the system, so the appendix does not repeat it', await count(page, 'main a.side-link:not(.only-m)') === 0 && !/מערכות של קורסים פרונטליים/.test(await text(page, 'main')));
-  check('a trainee: what was learnt in the campus before still comes back in the daily review', await page.getAttribute('main .hook a.btn', 'href') === '#/practice/go');
+  check('a trainee: the window already is the way into the system, so there is no second one for it', await count(page, tile('sys')) === 0);
+  check('a trainee: what was learnt in the campus before still comes back in the daily practice', await page.getAttribute('main a.day', 'href') === '#/practice/go');
   await shot(page, 'home-trainee');
+  await page.click(tile('apollo')); await drawn(page);
+  check('a trainee: a press on the window opens the system', await where(page) === '#/sys');
   /* every address of the digital copy opens the same screen of the system */
   for (const [from, to] of [['/course/apollo', '#/sys/course'], ['/lesson/' + ch2.id + '/' + ch2.lessons[2].id, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id],
     ['/lesson/' + ch1.id + '/open', '#/sys/lesson/' + ch1.id + '/open'], ['/exam/' + ch1.id, '#/sys/exam/' + ch1.id], ['/media/' + ch1.id + '/podcast', '#/sys/media/' + ch1.id + '/podcast']]) {
     await page.evaluate((x) => { location.hash = '#' + x; }, from);
     await page.waitForFunction((x) => location.hash === x, to, { timeout: 5000 }).catch(() => {});
-    check('a trainee: ' + from + ' opens ' + to, await page.evaluate(() => location.hash) === to, await page.evaluate(() => location.hash));
+    check('a trainee: ' + from + ' opens ' + to, await where(page) === to, await where(page));
   }
-  await go(page, '/practice');
-  check('a trainee: the streak screen lists what was learnt in the campus, and its row leads to the system', await page.getAttribute('main a.mini[data-stk="apollo"]', 'href') === '#/sys');
+  await go(page, '/courses');
+  check('a trainee: so does the course in the list of all the courses', await page.getAttribute('main a.win[data-course="apollo"]', 'href') === '#/sys' && /במערכת הקורס/.test(await text(page, 'main a.win[data-course="apollo"]')), await page.getAttribute('main a.win[data-course="apollo"]', 'href'));
   await go(page, '/me');
-  const mine = 'main .my-c[data-my="apollo"]';
-  check('a trainee: the personal area says the progress of the course is in its system, and keeps what was learnt in the campus',
-    await page.getAttribute(mine + ' .my-h a.btn', 'href') === '#/sys/me' && /לומדים במערכת הקורס/.test(await text(page, mine)) && await count(page, mine + ' details.my-d .my-ch') === C.chapters.length && /סגל הקורס רואה רק את מה שלומדים במערכת הקורס/.test(await page.locator(mine + ' details.my-d').evaluate((d) => { d.open = true; return d.innerText; })), await text(page, mine));
+  const mine = 'main .mc[data-my="apollo"]';
+  check('a trainee: the screen of the progress says that the progress of the course is in its system, and keeps what was learnt in the campus',
+    await page.getAttribute(mine + ' .mc-h a.btn', 'href') === '#/sys/me' && /לומדים במערכת הקורס, וההתקדמות שלך נמצאת שם/.test(await text(page, mine)) && /מה שלמדת כאן לפני ההצטרפות למחזור נשמר בחשבון שלך/.test(await text(page, mine)) && await count(page, mine + ' .mc-l a[data-ch]') === C.chapters.length, await text(page, mine));
   check('a trainee: the record of the campus is not moved and not deleted', await page.evaluate(() => localStorage.getItem('etz7-state:solo')) !== null &&
     same(await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('etz7-state:solo')); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; }), (() => { const r = JSON.parse(before['etz7-state:solo']); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; })()));
-  await done('my courses, trainee');
+  await done('the courses, trainee');
 }
 {
   /* a trainee who never learnt in the campus: nothing there asks for a first lesson of the campus */
   const { page, done } = await open('/', { note: TRAINEE, store: {} });
-  check('a new trainee: the home is the way to the system, with no review tile that waits for a first lesson', await page.getAttribute('main .hero a.btn', 'href') === '#/sys' && await count(page, 'main .hook, main a.tile.wide') === 0);
+  check('a new trainee: the home is the way to the system, with no practice that waits for a first topic', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && await count(page, 'main.home') === 1 && await count(page, 'main a.day') === 0);
   await go(page, '/practice');
-  check('a new trainee: the streak screen says the daily practice is in the course system, and leads there', /התרגול היומי שלך נמצא במערכת הקורס/.test(await text(page, 'main .stk-now')) && await page.getAttribute('main .stk-now a.btn', 'href') === '#/sys/practice' && await count(page, 'main a[href^="#/lesson/"]') === 0, await text(page, 'main .stk-now'));
+  check('a new trainee: the daily practice says it is in the course system, and leads there', /התרגול שלך נמצא במערכת הקורס/.test(await text(page, 'main .lead')) && await page.getAttribute('main .lead .btn', 'href') === '#/sys/practice' && await count(page, 'main a[href^="#/lesson/"]') === 0, await text(page, 'main .lead'));
   await go(page, '/me');
-  check('a new trainee: the personal area leads to the progress in the system, and counts no lessons of the campus', await page.getAttribute('main .my-c[data-my="apollo"] .my-h a.btn', 'href') === '#/sys/me' && await count(page, 'main .my-c[data-my="apollo"] details') === 0 && /בקורסים הדיגיטליים/.test(await text(page, 'main .my-stats')), await text(page, 'main .my-stats'));
-  await done('my courses, new trainee');
+  check('a new trainee: the screen of the progress leads to the progress in the system, and counts no topics of the campus', await page.getAttribute('main .mc[data-my="apollo"] .mc-h a.btn', 'href') === '#/sys/me' && await count(page, 'main .mc[data-my="apollo"] .mc-l') === 0 && !/סיימת/.test(await text(page, 'main .hello')), await text(page, 'main .hello'));
+  await done('the courses, new trainee');
 }
 {
   /* an admin who is also on the list of trainees, and who is responsible for the digital course, keep both */
   for (const [who, note, admin] of [['an admin', { ...ADMIN, t: 1 }, true], ['who is responsible for the digital course', { n: 'נועה', r: 1, t: 1, c: true, o: true, cz: { o: ['apollo'], h: [], x: [], e: [] } }, false]]) {
     const { page, done } = await open('/', { note, admin });
-    check(who + ', also a trainee: the digital course stays', await page.getAttribute('#myCourses a.cc[data-course="apollo"]', 'href') === '#/course/apollo' && await count(page, '[data-away]') === 0);
+    check(who + ', also a trainee: the digital course stays', new RegExp(DONE1 + ' מתוך ' + LESSONS).test(await text(page, tile('apollo'))) && await page.getAttribute(LEAD + ' a.lnk', 'href') === '#/course/apollo', await text(page, tile('apollo')));
     await go(page, '/course/apollo');
-    check(who + ', also a trainee: the course home of the campus opens', await page.evaluate(() => location.hash) === '#/course/apollo' && await count(page, 'main .wheel') === 1);
-    await done('my courses, ' + who);
+    check(who + ', also a trainee: the course home of the campus opens', await where(page) === '#/course/apollo' && await count(page, 'main.course .chs') === 1);
+    await done('the courses, ' + who);
   }
 }
 {
   const closed = { n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: ['apollo'], e: [] } };
-  const { page, done } = await open('/', { note: closed, store: {} });
-  check('a course by invitation is shown locked to who was not invited', await count(page, 'div.cc.lock[data-course="apollo"]') === 1 && await count(page, 'a.cc[data-course="apollo"]') === 0 && /בהזמנה/.test(await text(page, 'div.cc.lock')), await text(page, 'main'));
+  const { page, done } = await open('/', { note: closed, store: begun('spaceeng', 'hn01', 'L1') });
+  check('a course by invitation is shown locked to who was not invited, with nothing to press', await count(page, 'main div.crs.lock[data-course="apollo"]') === 1 && await count(page, tile('apollo')) === 0 && /בהזמנה בלבד/.test(await text(page, 'main .crs.lock')), await text(page, 'main .crss'));
+  await go(page, '/courses');
+  check('so it is in the list of all the courses', await count(page, 'main div.win.lock[data-course="apollo"]') === 1 && await count(page, 'main a.win[data-course="apollo"]') === 0 && /בהזמנה בלבד/.test(await text(page, 'main .win.lock')));
   await go(page, '/course/apollo');
-  check('and its address leads back to my courses', await page.evaluate(() => location.hash) === '#/');
+  check('and its address leads back to the courses', await where(page) === '#/');
   await done('a closed course');
+  const first = await open('/', { note: closed, store: {} });
+  check('the first visit does not offer it: one course is open, and it is the one to begin', await count(first.page, 'main [data-course="apollo"]') === 0 && await count(first.page, 'main.pick section.win') === 1 && /^שלום, דנה$/.test(await text(first.page, 'main h1')), await text(first.page, 'main'));
+  await first.done('a closed course, first visit');
 }
 {
   const invited = { n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: ['apollo'], e: ['apollo'] } };
   const { page, done } = await open('/', { note: invited, store: {} });
-  check('who was invited to it opens it as usual', await count(page, 'a.cc[data-course="apollo"]') === 1 && await count(page, '.cc.lock') === 0);
+  check('who was invited to it opens it as usual', await count(page, 'main section.win[data-course="apollo"] a.btn') === 1 && await count(page, 'main .lock') === 0);
   await done('a closed course, invited');
 }
 {
   const hid = { n: 'דנה לוי', r: 1, cz: { o: [], h: ['apollo'], x: [], e: [] } };
   const { page, done } = await open('/', { note: hid, store: {} });
-  check('a hidden course is not on the list of a learner', await count(page, '[data-course="apollo"]') === 0 && await count(page, 'a.cc.ghost') === 1);
+  const home = await count(page, '[data-course="apollo"]'); await go(page, '/courses');
+  check('a hidden course is not on the lists of a learner', home === 0 && await count(page, '[data-course="apollo"]') === 0 && await count(page, 'main .win') === 1);
   await done('a hidden course');
   const boss = await open('/', { note: { ...ADMIN, cz: { o: [], h: ['apollo'], x: [], e: [] } }, admin: true, store: {} });
-  check('an admin still sees it, marked as hidden', await count(boss.page, 'a.cc[data-course="apollo"]') === 1 && /מוסתר/.test(await text(boss.page, 'a.cc[data-course="apollo"]')), await text(boss.page, 'main'));
+  check('an admin still sees it, marked as hidden', await count(boss.page, tile('apollo')) === 1 && /מוסתר/.test(await text(boss.page, tile('apollo'))), await text(boss.page, 'main'));
   await boss.done('a hidden course, admin');
 }
 
-/* ---------- 3. the streak ---------- */
-console.log('3. the streak');
+/* ---------- 3. the daily practice ---------- */
+console.log('3. the daily practice');
 {
   const { page, done } = await open('/practice');
-  check('"סטריק" is a screen of the campus, with the navigation around it', /סטריק/.test(await text(page, 'main h1')) && await count(page, '#sideNav') === 1 && !(await page.evaluate(() => document.body.classList.contains('in-player'))));
-  check('the streak: three days in a row, and the week', /3 ימים ברצף/.test(await text(page, '.stk-c .stk-n')) && await count(page, '.stk-c .week') === 1, await text(page, '.stk-c'));
-  check('what waits today: twelve questions, from every course', await page.getAttribute('.stk-now', 'data-k') === 'due' && /12 שאלות מחכות לך היום/.test(await text(page, '.stk-now h2')) && /מכל הקורסים/.test(await text(page, '.stk-now p')));
-  check('what waits in each course', await count(page, 'a.mini[data-stk="apollo"]') === 1 && /12 מחכות היום/.test(await text(page, 'a.mini[data-stk="apollo"]')));
-  check('how it works is explained on request: by when the material was learnt', /עומד להישכח|להישכח/.test(await page.locator('details.how').innerHTML()));
-  await shot(page, 'streak');
-  await page.click('.stk-now a.btn'); await drawn(page);
-  check('the session runs on an address of its own, full screen', await page.evaluate(() => location.hash) === '#/practice/go' && await page.evaluate(() => document.body.classList.contains('in-player')) && await count(page, '.side') === 0);
-  check('its close button leads back to the streak screen', await page.getAttribute('.ptop a.iconbtn', 'href') === '#/practice');
-  await page.click('.ptop a.iconbtn'); await drawn(page);
-  check('closing the session comes back to the streak', await page.evaluate(() => location.hash) === '#/practice' && /סטריק/.test(await text(page, 'main h1')), await page.evaluate(() => location.hash));
-  await done('streak, due');
+  check('the daily practice is a place of the campus, with the navigation around it', await count(page, '#bar .nav') === 1 && await count(page, 'main.plc') === 1 && !(await page.evaluate(() => document.body.classList.contains('in-player'))));
+  check('it says how many questions wait today, how long they take, and the days in a row', /^12 שאלות מחכות להיום$/.test(await text(page, 'main .lead h1')) && /בערך \d+ דקות\. רצף של 3 ימים, והתרגול של היום שומר עליו/.test(await text(page, 'main .lead p')), await text(page, 'main .lead'));
+  check('with the days of the week, said in words too', await count(page, 'main .lead .week') === 1 && await page.getAttribute('main .lead .week', 'aria-label') === 'השבוע למדת ביום א', await page.getAttribute('main .lead .week', 'aria-label'));
+  check('one button begins, and why it works is one press away', await count(page, 'main .lead .btn') === 1 && await page.getAttribute('main .lead .btn', 'href') === '#/practice/go' && await page.getAttribute('main .lead a.lnk', 'href') === '#/practice/why' && /למה חמש דקות ביום/.test(await text(page, 'main .lead a.lnk')));
+  await shot(page, 'practice');
+  await go(page, '/practice/why');
+  check('why it works: a film, and the same in three sentences', await count(page, '.player video') === 1 && await count(page, '.done-s p') === 3 && /להישכח/.test(await text(page, '.done-s')) && await page.getAttribute('.ptop a.back', 'href') === '#/practice');
+  await go(page, '/practice');
+  await page.click('main .lead .btn'); await drawn(page);
+  check('the questions run on an address of their own, full screen', await where(page) === '#/practice/go' && await page.evaluate(() => document.body.classList.contains('in-player')) && await count(page, '#bar') === 0 && await count(page, '.q-t') === 1);
+  check('its close button leads back to the practice', await page.getAttribute('.ptop a.back', 'href') === '#/practice');
+  await page.click('.ptop a.back'); await drawn(page);
+  check('closing comes back to it', await where(page) === '#/practice' && await count(page, 'main.plc') === 1, await where(page));
+  await done('practice, due');
   const h = await open('/');
-  await h.page.click('main .hook a.btn'); await drawn(h.page);
-  check('a session started from the home screen closes back to it', await h.page.evaluate(() => location.hash) === '#/practice/go' && await h.page.getAttribute('.ptop a.iconbtn', 'href') === '#/');
-  await h.done('streak, from home');
+  await h.page.click('main a.day'); await drawn(h.page);
+  check('a round started from the home screen closes back to it', await where(h.page) === '#/practice/go' && await h.page.getAttribute('.ptop a.back', 'href') === '#/');
+  await h.done('practice, from home');
 }
 {
   const { page, done } = await open('/practice', { store: partway({ cards: 'later' }) });
-  check('nothing waits today: five questions keep the streak', await page.getAttribute('.stk-now', 'data-k') === 'free' && await page.getAttribute('.stk-now a.btn', 'href') === '#/practice/more', await text(page, '.stk-now'));
-  check('the course says when its next question comes back', /הבאה בעוד 3 ימים/.test(await text(page, 'a.mini[data-stk="apollo"]')), await text(page, 'a.mini[data-stk="apollo"]'));
+  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge.dot') === 0, await text(page, 'main .lead'));
   await go(page, '/practice/go');
-  check('the address of a session with nothing waiting opens the streak screen', await page.evaluate(() => location.hash) === '#/practice');
-  await done('streak, free');
+  check('the address of a round with nothing waiting opens the practice', await where(page) === '#/practice');
+  await done('practice, free');
+  const t = await open('/practice', { store: partway({ cards: 'later', today: true }) });
+  check('a day that already counts asks for nothing more: when the questions come back, and the way on to the lesson', /והיום כבר נספר/.test(await text(t.page, 'main .lead p')) && /בעוד 3 ימים/.test(await text(t.page, 'main .lead p')) && /^#\/lesson\//.test(await t.page.getAttribute('main .lead .btn', 'href')), await text(t.page, 'main .lead'));
+  await t.done('practice, today counted');
 }
 {
   const { page, done } = await open('/practice', { store: {} });
-  check('before the first lesson: the streak starts after it, with the way to the lesson', await page.getAttribute('.stk-now', 'data-k') === 'new' && /עוד אין רצף/.test(await text(page, '.stk-n')) && /^#\/lesson\//.test(await page.getAttribute('.stk-now a.btn', 'href')), await text(page, '.stk-c'));
+  check('before the first topic: the practice starts after it, with the way to it', /התרגול מתחיל אחרי הנושא הראשון/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/' && await count(page, 'main .week') === 0, await text(page, 'main .lead'));
   await go(page, '/practice/more');
-  check('and no session opens yet', await page.evaluate(() => location.hash) === '#/practice');
-  await done('streak, new');
+  check('and no round opens yet', await where(page) === '#/practice');
+  await done('practice, new');
 }
 
-/* ---------- 4. the personal area ---------- */
-console.log('4. the personal area');
+/* ---------- 4. the progress of the learner ---------- */
+console.log('4. the progress of the learner');
 {
   const { page, done } = await open('/me');
-  check('"האזור האישי": the numbers of the learner', /האזור האישי/.test(await text(page, 'main h1')) && await count(page, '.my-stats .me-st') === 4);
-  const st = await page.$$eval('.my-stats .me-st b', (l) => l.map((b) => b.textContent.trim()));
-  check('the streak, the lessons finished, the chapters completed, the questions in review', same(st, ['3', String(DONE1), '1', String(CARDS.filter((c) => c.ch === ch1.id).length)]), st);
-  check('the lessons are counted out of all the courses of the learner', new RegExp('מתוך ' + LESSONS).test(await text(page, '.my-stats')));
-  check('every course with its progress and a way to continue', await count(page, 'section.my-c[data-my="apollo"]') === 1 && /^#\/lesson\//.test(await page.getAttribute('section.my-c[data-my="apollo"] a.btn', 'href')));
-  check('chapter after chapter, with the result of the practice exam', await count(page, '.my-l .my-ch') === C.chapters.length && /תוצאה במבחן התרגול: 85/.test(await text(page, '.my-l .my-ch.ok')) && !/ציון/.test((await text(page, '.my-l')).replace('ציון רשמי', '')));
+  const cards1 = CARDS.filter((c) => c.ch === ch1.id).length, mc = 'main .mc[data-my="apollo"]';
+  check('"ההתקדמות שלי" in one sentence: topics, chapters, the questions that come back', await text(page, 'main .hello h1') === 'ההתקדמות שלי' && new RegExp('סיימת ' + DONE1 + ' נושאים ופרק אחד\\. ' + cards1 + ' שאלות').test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
+  check('the days in a row, and the week', /רצף של 3 ימים/.test(await text(page, '#me-week')) && await count(page, '#me-week .week') === 1);
+  check('every course of the learner, with how much of it is done and a way to go on', await count(page, 'main .mc[data-my]') === 1 && new RegExp(DONE1 + ' מתוך ' + LESSONS + ' נושאים, פרק אחד הושלם').test(await text(page, mc + ' .mc-h')) && /^#\/lesson\//.test(await page.getAttribute(mc + ' .mc-h a.btn', 'href')), await text(page, mc + ' .mc-h'));
+  check('chapter after chapter as round windows, with the result of the practice exam', await count(page, mc + ' .mc-l a[data-ch]') === C.chapters.length && /מבחן 85/.test(await text(page, mc + ' .mc-l a[data-ch="' + ch1.id + '"]')) && /הושלם, תוצאה במבחן התרגול 85/.test(await page.getAttribute(mc + ' .mc-l a[data-ch="' + ch1.id + '"]', 'aria-label')) && !/ציון/.test(await text(page, 'main')), await text(page, mc + ' .mc-l'));
   check('the details of the account: name, phone and the address, and no word about an affiliation (also not one saved in the past)', /דנה לוי[\s\S]*dana@example\.org[\s\S]*0501234567/.test(await text(page, '#myAcct')) && !/שיוך|גוף|תפקיד/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
-  check('it says where the progress is kept: in the account, on every device', /נשמרים בחשבון שלך[\s\S]*בכל מכשיר/.test(await text(page, '.me-foot')));
   check('a learner on nobody\'s list is shown no commander', await count(page, '#myCmd') === 0);
   await shot(page, 'me');
   await page.click('#myAcct [data-my="edit"]');
@@ -532,13 +540,16 @@ console.log('4. the personal area');
   await page.click('#myForm button[type="submit"]');
   await page.waitForSelector('#myAcct .f-msg.ok');
   check('saving sends the name and the phone alone (campus.register), without accepting the terms again', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי כהן', p_phone: '0501234567', p_org: {}, p_accept: false }), await lastRpc(page, 'register'));
-  check('and the card shows the new details', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
+  check('and the new details show in their place', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
   await page.click('#myAcct [data-my="edit"]');
   await page.click('#myForm [data-my="cancel"]');
   check('"ביטול" closes the form and sends nothing more', await count(page, '#myForm') === 0 && (await rpcs(page, 'register')).length === 1);
+  await page.click(mc + ' .mc-l a[data-ch="' + ch1.id + '"]'); await drawn(page);
+  check('the window of a chapter opens the course on that chapter', await where(page) === '#/course/apollo' && await page.getAttribute('main.course .chs button.on', 'data-ch') === ch1.id, await page.getAttribute('main.course .chs button.on', 'data-ch'));
+  await go(page, '/me');
   await page.click('#myAcct [data-my="out"]');
   check('"יציאה מהחשבון" signs out', await page.evaluate(() => window.__out) === 1);
-  await done('personal area');
+  await done('progress');
 }
 {
   /* the form is still a setting: a field an admin adds is shown and edited with the rest, and an answer to a field that is gone is not */
@@ -549,29 +560,25 @@ console.log('4. the personal area');
   await page.click('#myForm button[type="submit"]');
   await page.waitForSelector('#myAcct .f-msg.ok');
   check('and it is saved with the name and the phone, without the old answer', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי', p_phone: '0501234567', p_org: { city: 'עכו', about: 'לומדת בערבים' }, p_accept: false }), await lastRpc(page, 'register'));
-  await done('personal area, a form with added fields');
+  await done('progress, a form with added fields');
 }
 {
   const { page, done } = await open('/me', { store: {} });
-  check('before any lesson: an invitation to pick a course', /עוד לא התחלת קורס/.test(await text(page, '.my-none')) && await page.getAttribute('.my-none a.btn', 'href') === '#/');
-  await done('personal area, new');
+  check('before any topic: what will show here, and the way to choose a course', /אחרי הנושא הראשון/.test(await text(page, 'main .hello p')) && await count(page, 'main .mc[data-my]') === 0 && await page.getAttribute('main .mc a.btn', 'href') === '#/', await text(page, 'main'));
+  await done('progress, new');
   const p2 = await open('/me', { meFails: true });
-  check('when the account cannot be reached the progress still shows, and the details can be asked again', await count(p2.page, 'section.my-c') === 1 && /הפרטים לא נטענו/.test(await text(p2.page, '#myAcct')) && await count(p2.page, '#myAcct [data-my="again"]') === 1);
-  await p2.done('personal area, no account');
+  check('when the account cannot be reached the progress still shows, and the details can be asked again', await count(p2.page, 'main .mc[data-my]') === 1 && /הפרטים לא נטענו/.test(await text(p2.page, '#myAcct')) && await count(p2.page, '#myAcct [data-my="again"]') === 1);
+  await p2.done('progress, no account');
   const p3 = await open('/me', { me: meOf(LEARNER, { profile: { status: 'pending' } }) });
   check('an account that waits for approval is told so, with no editing', /מחכה לאישור/.test(await text(p3.page, '#myAcct')) && await count(p3.page, '#myAcct [data-my="edit"]') === 0);
-  await p3.done('personal area, pending');
+  await p3.done('progress, pending');
 }
 
 /* ---------- 5. the settings ---------- */
 console.log('5. the settings');
 {
   const { page, done } = await open('/settings');
-  check('the settings: the look, the account, writing to the team', /תצוגה[\s\S]*החשבון[\s\S]*פנייה לצוות הקמפוס/.test(await text(page, 'main')));
-  await page.click('main .seg [data-theme-set="dark"]');
-  check('the look changes at once and is kept', await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark' && await page.evaluate(() => localStorage.getItem('campus:theme')) === 'dark');
-  await shot(page, 'settings-dark');
-  await page.click('main .seg [data-theme-set="light"]');
+  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*צלילים[\s\S]*מה נשמר עליי/.test(await text(page, 'main')), await text(page, 'main'));
   /* the sounds of the site (maslul/fx.js) have their one switch here; a regular screen carries no sound button */
   const sw = page.locator('main button.sw[data-fx-sound]');
   check('the sounds: one switch, on at first', await sw.count() === 1 && await page.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')));
@@ -579,17 +586,15 @@ console.log('5. the settings');
   check('the sounds: off is kept on the device, and the switch says so', await sw.getAttribute('aria-pressed') === 'false' && /צלילים: כבויים/.test(await sw.getAttribute('aria-label')) && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '0');
   await sw.click();
   check('the sounds: on again', await sw.getAttribute('aria-pressed') === 'true' && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '1');
-  check('the account: the name, the address and the role', /דנה לוי/.test(await text(page, 'main .me-id')) && /dana@example\.org[\s\S]*לומד\/ת/.test(await text(page, '#setMail')), await text(page, 'main .me-id'));
-  check('rows to the personal area, the in-person courses, the contact form and the request for a course', same(await hrefs(page, 'main a.rowl'), ['#/me', '#/in-person', '#/contact', '#/request-course']), await hrefs(page, 'main a.rowl'));
-  check('what is kept about the learner, and who sees it', /מה נשמר עליי/.test(await text(page, 'details.how summary')) && /מנהלי הקמפוס/.test(await page.locator('details.how').innerHTML()) && /מידע מסווג/.test(await page.locator('details.how').innerHTML()));
-  await page.click('main [data-set="out"]');
-  check('the way out of the account', await page.evaluate(() => window.__out) === 1);
+  const kept = page.locator('main details.fold').last();
+  await kept.locator('summary').click();
+  check('what is kept about the learner, where, and who sees it', /מה נשמר עליי, ומי רואה את זה/.test(await kept.locator('summary').innerText()) && /מנהלי הקמפוס[\s\S]*נשמרת בחשבון ועוברת בין מכשירים[\s\S]*מידע מסווג/.test(await kept.innerText()), await kept.innerText());
+  await shot(page, 'settings');
   await done('settings');
 }
 {
   const { page, done } = await open('/sys/settings', { note: TRAINEE, store: {} });
-  check('the in-person system has the same gear and the same settings, inside its own screens', /הגדרות/.test(await text(page, 'main h1')) && await page.getAttribute('#sideNav a.uset', 'href') === '#/sys/settings' && same(await hrefs(page, '#sideNav [aria-current="page"]'), ['#/sys/settings']) && await page.getAttribute('#sideNav .uchip-me', 'href') === '#/sys/me');
-  check('its rows stay inside the system', (await hrefs(page, 'main a.rowl'))[0] === '#/sys/me');
+  check('the in-person system has the same settings, inside its own screens', /הגדרות/.test(await text(page, 'main h1')) && same(await hrefs(page, HERE), ['#/sys/settings']) && await count(page, PLACES + '[href="#/sys/me"]') === 1 && await count(page, PLACES + '[href="#/me"]') === 0);
   await done('settings, system');
 }
 
@@ -676,7 +681,7 @@ const DBT = () => ({ ...DBC(), courses: [] });      /* an account that is only a
   await page.click('a.mng-c'); await drawn(page);
   check('the course opens: its learners, who is responsible, no settings', await page.evaluate(() => location.hash) === '#/manage/course/apollo' && await count(page, '#mngLearners') === 1 && await count(page, '#mngOwners') === 1 && await count(page, '#mngSet') === 0);
   check('who is responsible cannot name another or remove one', await count(page, '#mngOwners form') === 0 && await count(page, '#mngOwners [data-act="rm-owner"]') === 0 && /מנהל\/ת המערכת/.test(await text(page, '#mngOwners')));
-  check('the management row stays marked inside a course', same(await hrefs(page, '#sideNav [aria-current="page"]'), ['#/manage']));
+  check('the management row stays marked inside a course', same(await hrefs(page, HERE), ['#/manage']));
   await shot(page, 'manage-owner-course');
   await done('manage, owner');
 }
@@ -695,7 +700,7 @@ console.log('8. management of a course');
   const { page, done } = await open('/manage', { note: ADMIN, admin: true, db: DB() });
   check('an admin: "ניהול הקמפוס" with three tabs', /ניהול הקמפוס/.test(await text(page, '#mng h1')) && same(await hrefs(page, '.mng-tabs a'), ['#/manage', '#/manage/people', '#/manage/inbox']));
   check('the tabs carry what waits: one account to approve, two new inquiries', /1/.test(await text(page, '.mng-tabs a[href="#/manage/people"] .badge')) && /2/.test(await text(page, '.mng-tabs a[href="#/manage/inbox"] .badge')));
-  check('the row of the navigation shows the same total', /3/.test(await text(page, '#sideNav a.nav-i[href="#/manage"] .badge')));
+  check('the place in the navigation shows the same total', /3/.test(await text(page, PLACES + '[href="#/manage"] .badge')));
   check('every course is listed, with what it is: shown or hidden, open or by invitation, planned', same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /מוצג בקמפוס[\s\S]*פתוח לכל הלומדים/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /בהקמה[\s\S]*מוסתר[\s\S]*בהזמנה בלבד/.test(await text(page, 'a.mng-c[data-course="satcom"]')), await text(page, '.mng-list'));
   await shot(page, 'manage-courses');
   await page.click('a.mng-c[data-course="apollo"]'); await drawn(page);
@@ -790,7 +795,7 @@ console.log('9. management of people');
   await page.click('#mngWait [data-act="user-status"][data-v="active"]'); await drawn(page);
   await page.waitForSelector('.mng-note');
   check('"לאשר" approves the account in one press (campus.admin_set_user)', same(await lastRpc(page, 'admin_set_user'), { p_user: 'p4', p_status: 'active' }) && /החשבון מאושר/.test(await text(page, '.mng-note')) && await count(page, '#mngWait') === 0);
-  check('and the numbers that wait go down, on the tab and in the navigation', await count(page, '.mng-tabs a[href="#/manage/people"] .badge') === 0 && /2/.test(await text(page, '#sideNav a.nav-i[href="#/manage"] .badge')));
+  check('and the numbers that wait go down, on the tab and in the navigation', await count(page, '.mng-tabs a[href="#/manage/people"] .badge') === 0 && /2/.test(await text(page, PLACES + '[href="#/manage"] .badge')));
   await page.click('#mngAll [data-person="p3"] .mng-more summary');
   const blk = page.locator('#mngAll [data-person="p3"] [data-act="user-status"][data-v="blocked"]');
   await blk.click();
@@ -901,13 +906,13 @@ const member = (m) => '#mngTeam [data-member="' + m + '"]';
 const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x.hidden).map((x) => x.getAttribute('data-member')).join());
 {
   const { page, done } = await open('/', { note: COMMANDER, me: CMD_ME, db: DBT() });
-  check('a commander gets the management row, named "האנשים שלי", with no number', same(await hrefs(page, '#sideNav a.nav-i'), ['#/', '#/practice', '#/me', '#/manage', '#/contact', '#/request-course']) && /האנשים שלי/.test(await text(page, '#sideNav a.nav-i[href="#/manage"]')) &&
-    !/ניהול הקמפוס/.test(await text(page, '#sideNav a.nav-i[href="#/manage"]')) && await count(page, '#sideNav a.nav-i[href="#/manage"] .badge') === 0, await text(page, '#sideNav'));
-  check('the user button says "מפקד/ת"', /מפקד\/ת/.test(await text(page, '#sideNav .uchip-me')));
+  check('a commander gets the place of the management, named "האנשים שלי", with no number', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me', '#/manage']) && /האנשים שלי/.test(await text(page, PLACES + '[href="#/manage"]')) &&
+    !/ניהול הקמפוס/.test(await text(page, PLACES + '[href="#/manage"]')) && await count(page, PLACES + '[href="#/manage"] .badge') === 0, await text(page, '#bar .nav'));
+  check('the menu says "מפקד/ת"', /מפקד\/ת/.test(await said(page, '#whoMenu .menu-h')));
   await go(page, '/me'); await page.waitForSelector('#myAcct .me-in');
-  check('the personal area lists the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת · 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
+  check('the screen of the progress lists the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת · 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
   await go(page, '/settings');
-  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await page.locator('details.how').first().evaluate((n) => n.textContent)));
+  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await page.locator('main details.fold').last().evaluate((n) => n.textContent)));
   await done('commander, navigation');
   const ph = await open('/', { note: COMMANDER, me: CMD_ME, db: DBT(), width: 390 });
   check('on a phone the fourth tab is "האנשים שלי"', same(await hrefs(ph.page, '.tabbar a.tab'), ['#/', '#/practice', '#/me', '#/manage']) && /האנשים שלי/.test(await text(ph.page, '.tabbar a.tab[href="#/manage"]')));
@@ -920,16 +925,16 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   check('the list is asked for the commander itself (campus.my_team), and nothing of an admin is asked', same(await lastRpc(page, 'my_team'), { p_commander: null }) && (await rpcs(page, 'manage_people')).length === 0 && (await rpcs(page, 'admin_inquiries')).length === 0);
   check('everyone on the list, and how many of them have signed in', await count(page, '#mngTeam .mng-p') === 6 && /5 אנשים · 1 הוזמנו ועוד לא נכנסו/.test(await text(page, '#mngTeam .card-h')), await text(page, '#mngTeam .card-h'));
   const dana = await text(page, member('dana@example.org')), uri = await text(page, member('uri@example.org')), trick = await text(page, member('trick@example.org'));
-  check('the progress in each course: lessons and chapters, with a meter', new RegExp('12 מתוך ' + LESSONS + ' שיעורים · 1 מתוך ' + C.chapters.length + ' פרקים').test(dana) && await count(page, member('dana@example.org') + ' .tm-c .meter') === 1, dana);
+  check('the progress in each course: lessons and chapters, with a meter', new RegExp('12 מתוך ' + LESSONS + ' נושאים · 1 מתוך ' + C.chapters.length + ' פרקים').test(dana) && await count(page, member('dana@example.org') + ' .tm-c .meter') === 1, dana);
   check('the last learning, the streak, the learning days of the last week', /למידה אחרונה היום · רצף של 4 ימים · 5 ימי למידה בשבוע האחרון/.test(dana), dana);
   check('a streak that ended is not shown, and an old day is a date', /למידה אחרונה ב-5\.12\.2026/.test(uri) && !/רצף|בשבוע האחרון/.test(uri), uri);
   check('no summary in the account yet: the row says so', /עוד אין התקדמות שמורה בחשבון/.test(await text(page, member('michal@example.org'))));
   check('a summary is the learner\'s own writing, so nothing in it is trusted: no markup, no unknown course, no day to come', await count(page, member('trick@example.org') + ' img') === 0 && await page.evaluate(() => window.__x) === undefined &&
-    !/nosuch|<i>|<b>|2099|רצף|שיעורים/.test(trick) && /2 מתוך 2 פרקים/.test(trick) && await count(page, member('trick@example.org') + ' .tm-c') === 1, trick);
+    !/nosuch|<i>|<b>|2099|רצף|נושאים/.test(trick) && /2 מתוך 2 פרקים/.test(trick) && await count(page, member('trick@example.org') + ' .tm-c') === 1, trick);
   check('an account that waits and an address that has not signed in say so, with no progress', /החשבון מחכה לאישור/.test(await text(page, member('ron@example.org'))) && /הוזמן\/ה, עוד לא נכנס\/ה/.test(await text(page, member('wait@example.org'))) &&
     await count(page, member('ron@example.org') + ' .tm-b') === 0 && await count(page, member('wait@example.org') + ' .tm-b') === 0);
-  check('the screen says what is shown, what is not, and that the learner is told', /לא רואים תשובות, תוצאות של מבחנים/.test(await text(page, '#mngTeamAbout')) && /רואה באזור האישי שלו מי המפקד\/ת/.test(await text(page, '#mngTeamAbout')));
-  check('the management row is the marked one', same(await hrefs(page, '#sideNav [aria-current="page"]'), ['#/manage']));
+  check('the screen says what is shown, what is not, and that the learner is told', /לא רואים תשובות, תוצאות של מבחנים/.test(await text(page, '#mngTeamAbout')) && /רואה במסך "ההתקדמות שלי" מי המפקד\/ת/.test(await text(page, '#mngTeamAbout')));
+  check('the management row is the marked one', same(await hrefs(page, HERE), ['#/manage']));
   await shot(page, 'manage-team');
   await page.click('#mngTeam form button[type="submit"]');
   check('an empty list asks for an address', /לפחות כתובת מייל או שם משתמש אחד/.test(await text(page, '#mngTeam form .f-msg')) && (await rpcs(page, 'team_add')).length === 0);
@@ -1012,7 +1017,7 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   await page.click(cmd('gal@example.org') + ' a.mng-go'); await drawn(page);
   await page.waitForSelector('#mngTeam .mng-p');
   check('"לרשימה" opens the people of that commander (campus.my_team with the address)', await page.evaluate(() => location.hash) === '#/manage/team/gal%40example.org' && same(await lastRpc(page, 'my_team'), { p_commander: 'gal@example.org' }) && /האנשים של גל שחר/.test(await text(page, '.mng-ch h2')) && await count(page, '#mngTeam .mng-p') === 6);
-  check('the way back leads to people and permissions, whose tab stays marked', await page.getAttribute('#mng a.back', 'href') === '#/manage/people' && same(await hrefs(page, '.mng-tabs a[aria-current]'), ['#/manage/people']) && same(await hrefs(page, '#sideNav [aria-current="page"]'), ['#/manage']));
+  check('the way back leads to people and permissions, whose tab stays marked', await page.getAttribute('#mng a.back', 'href') === '#/manage/people' && same(await hrefs(page, '.mng-tabs a[aria-current]'), ['#/manage/people']) && same(await hrefs(page, HERE), ['#/manage']));
   await shot(page, 'manage-team-admin');
   await page.fill('#mngTm', 'known2@example.org');
   await page.click('#mngTeam form button[type="submit"]'); await drawn(page);
@@ -1057,34 +1062,32 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   const { page, done } = await open('/manage/course/apollo', { note: OWNER, db: { ...DB(), courses: COURSES.slice(0, 1), learners: L2 } });
   await page.waitForSelector('#mngLearners .mng-p');
   const first = await text(page, '#mngLearners .mng-p >> nth=0');
-  check('the screen of a course shows the progress of each learner in it', new RegExp('12 מתוך ' + LESSONS + ' שיעורים · 1 מתוך ' + C.chapters.length + ' פרקים · למידה אחרונה אתמול').test(first) && !/ההתקדמות מופיעה כאן אחרי/.test(await text(page, '#mngLearners')), first);
-  check('a summary that is not in shape shows nothing', !/שיעורים|פרקים/.test(await text(page, '#mngLearners .mng-p >> nth=1')));
+  check('the screen of a course shows the progress of each learner in it', new RegExp('12 מתוך ' + LESSONS + ' נושאים · 1 מתוך ' + C.chapters.length + ' פרקים · למידה אחרונה אתמול').test(first) && !/ההתקדמות מופיעה כאן אחרי/.test(await text(page, '#mngLearners')), first);
+  check('a summary that is not in shape shows nothing', !/נושאים|פרקים/.test(await text(page, '#mngLearners .mng-p >> nth=1')));
   await shot(page, 'manage-course-progress');
   await done('course progress');
 }
 
 /* ---------- 12. nothing moves by itself, at every width ---------- */
 console.log('12. nothing moves by itself, at every width');
-const SCREENS = ['/', '/practice', '/me', '/settings', '/contact', '/request-course', '/in-person', '/manage', '/manage/course/apollo', '/manage/people', '/manage/inbox', '/manage/team', '/manage/team/gal%40example.org'];
+const SCREENS = ['/', '/practice', '/me', '/settings', '/courses', '/contact', '/request-course', '/in-person', '/manage', '/manage/course/apollo', '/manage/people', '/manage/inbox', '/manage/team', '/manage/team/gal%40example.org'];
 for (const width of [360, 390, 768, 1280]) {
-  for (const theme of width === 390 || width === 1280 ? ['light', 'dark'] : ['light']) {
-    const { page, done } = await open('/', { note: { ...ADMIN, cm: true }, admin: true, me: { ...meOf(ADMIN, { admin: true, campus: { commander: true, team: 6, commanders: [{ name: 'גל שחר' }] } }), email: 'maya@example.org' },
-      db: { ...DBC(), people: { ...PEOPLE_C, people: PEOPLE_C.people.map((p) => (p.me ? { ...p, commander: true, team: 6 } : p)), commanders: PEOPLE_C.commanders.concat([{ email: 'maya@example.org', name: 'מאיה', joined: true, people: 6, created_at: '2026-12-13T10:00:00Z' }]) },
-        teams: { 'maya@example.org': TEAM, 'gal@example.org': TEAM }, mine: INQ }, width, theme });
-    for (const h of SCREENS) {
-      await go(page, h);
-      const r = await page.evaluate(() => new Promise((ok) => {
-        const app = document.getElementById('app'); let n = 0;
-        const mo = new MutationObserver((l) => { n += l.filter((m) => m.type === 'childList').length; });
-        mo.observe(app, { childList: true, subtree: true });
-        setTimeout(() => { mo.disconnect(); ok({ n, side: document.documentElement.scrollWidth - window.innerWidth, h1: (document.querySelector('main h1') || {}).textContent || '', load: !!app.querySelector('.app-load'),
-          nav: !!document.querySelector(window.innerWidth > 760 ? '#sideNav' : '.tabbar') }); }, 700);
-      }));
-      check(width + ' ' + theme + ' #' + h + ': drawn once, with its navigation, nothing sideways', r.n === 0 && r.side <= 1 && r.h1 && !r.load && r.nav, r);
-      if (SHOTS && (width === 390 || width === 1280)) await page.screenshot({ path: join(SHOTS, 'w' + width + '-' + theme + '-' + (h.replace(/\//g, '_').replace(/^_/, '') || 'home') + '.png'), fullPage: true });
-    }
-    await done('width ' + width + ' ' + theme);
+  const { page, done } = await open('/', { note: { ...ADMIN, cm: true }, admin: true, me: { ...meOf(ADMIN, { admin: true, campus: { commander: true, team: 6, commanders: [{ name: 'גל שחר' }] } }), email: 'maya@example.org' },
+    db: { ...DBC(), people: { ...PEOPLE_C, people: PEOPLE_C.people.map((p) => (p.me ? { ...p, commander: true, team: 6 } : p)), commanders: PEOPLE_C.commanders.concat([{ email: 'maya@example.org', name: 'מאיה', joined: true, people: 6, created_at: '2026-12-13T10:00:00Z' }]) },
+      teams: { 'maya@example.org': TEAM, 'gal@example.org': TEAM }, mine: INQ }, width });
+  for (const h of SCREENS) {
+    await go(page, h);
+    const r = await page.evaluate(() => new Promise((ok) => {
+      const app = document.getElementById('app'); let n = 0;
+      const mo = new MutationObserver((l) => { n += l.filter((m) => m.type === 'childList').length; });
+      mo.observe(app, { childList: true, subtree: true });
+      setTimeout(() => { mo.disconnect(); ok({ n, side: document.documentElement.scrollWidth - window.innerWidth, h1: (document.querySelector('main h1') || {}).textContent || '', load: !!app.querySelector('.app-load'),
+        nav: (document.querySelector(window.innerWidth > 760 ? '#bar .nav' : '.tabbar') || { offsetWidth: 0 }).offsetWidth > 0 }); }, 700);
+    }));
+    check(width + ' #' + h + ': drawn once, with its navigation, nothing sideways', r.n === 0 && r.side <= 1 && r.h1 && !r.load && r.nav, r);
+    if (SHOTS && (width === 390 || width === 1280)) await page.screenshot({ path: join(SHOTS, 'w' + width + '-' + (h.replace(/\//g, '_').replace(/^_/, '') || 'home') + '.png'), fullPage: true });
   }
+  await done('width ' + width);
 }
 {
   /* the account note arrives again (every few minutes, from any page): a form somebody is filling is not drawn again */

@@ -210,7 +210,7 @@
   }
   function agoText(ago, day) { return ago === 0 ? 'היום' : ago === 1 ? 'אתמול' : ago < 7 ? 'לפני ' + ago + ' ימים' : 'ב-' + K.dateOf(day + 'T12:00:00'); }
   function inCourseText(x) {
-    return (x.l[1] ? x.l[0] + ' מתוך ' + x.l[1] + ' שיעורים' : '') + (x.l[1] && x.ch[1] ? ' · ' : '') + (x.ch[1] ? x.ch[0] + ' מתוך ' + x.ch[1] + ' פרקים' : '');
+    return (x.l[1] ? x.l[0] + ' מתוך ' + x.l[1] + ' נושאים' : '') + (x.l[1] && x.ch[1] ? ' · ' : '') + (x.ch[1] ? x.ch[0] + ' מתוך ' + x.ch[1] + ' פרקים' : '');
   }
 
   /* ---------- one course ---------- */
@@ -322,7 +322,7 @@
           '<button class="mng-x" type="button" data-act="cmd-off" data-mail="' + esc(c.email) + '" data-sure="' + esc(cmdSure(n)) + '">הסרה</button></li>';
       }).join('') + '</ul>' : '<p class="rv-dim">עוד לא מונו מפקדים.</p>') +
       '<form class="mng-row" data-form="commander" novalidate><label class="grow"><span class="mng-lb">מינוי מפקד/ת לפי מייל או שם משתמש</span><input class="in" name="email" type="text" inputmode="email" autocapitalize="none" spellcheck="false" dir="ltr" autocomplete="off" placeholder="name@example.com"></label><button class="btn ghost sm" type="submit">למנות</button></form><p class="f-msg" role="status" hidden></p>' +
-      '<p class="rv-dim">מפקד/ת מוסיף/ה את האנשים שלו/ה לפי מייל, ורואה את ההתקדמות שלהם בקורסים הדיגיטליים: שיעורים ופרקים, ימי הלימוד האחרונים והרצף. אפשר למנות גם מי שעוד לא נכנס לאתר.</p></section>';
+      '<p class="rv-dim">מפקד/ת מוסיף/ה את האנשים שלו/ה לפי מייל, ורואה את ההתקדמות שלהם בקורסים הדיגיטליים: נושאים ופרקים, ימי הלימוד האחרונים והרצף. אפשר למנות גם מי שעוד לא נכנס לאתר.</p></section>';
   }
   /* Who gets into the campus: the one setting of the registration (campus.settings registration_mode), for an admin.
      Open since 2026-12-21 by the user's decision. A change is asked twice, as every step here that is hard to take back. */
@@ -411,7 +411,7 @@
       (P.length > 8 ? '<input class="in mng-q" id="mngQ" type="search" placeholder="חיפוש לפי שם או מייל" aria-label="חיפוש ברשימה" value="' + esc(ST.q) + '">' : '') +
       (P.length ? '<ul class="mng-pl">' + P.map(teamRow).join('') + '</ul><p class="rv-dim mng-none" hidden>אין ברשימה מי שמתאים לחיפוש.</p>' : '<p class="rv-dim">' + (mine ? 'עוד לא הוספת אנשים. מוסיפים לפי כתובת המייל שאיתה נכנסים לאתר.' : 'עוד אין אנשים ברשימה הזו.') + '</p>') + '</section>';
     var about = '<section class="card" id="mngTeamAbout"><div class="card-h"><h2>מה רואים כאן</h2></div>' +
-      '<p class="rv-dim">לכל אחד ואחת: שם, מייל, כמה שיעורים ופרקים הושלמו בכל קורס דיגיטלי, מתי למדו לאחרונה והרצף. לא רואים תשובות, תוצאות של מבחנים או פרטים אישיים אחרים.</p>' +
+      '<p class="rv-dim">לכל אחד ואחת: שם, מייל, כמה נושאים ופרקים הושלמו בכל קורס דיגיטלי, מתי למדו לאחרונה והרצף. לא רואים תשובות, תוצאות של מבחנים או פרטים אישיים אחרים.</p>' +
       '<p class="rv-dim">ההתקדמות מתעדכנת כשלומדים מחוברים לחשבון. מי שנוסף לרשימה רואה במסך "ההתקדמות שלי" מי המפקד/ת שלו בקמפוס, ומה מוצג.</p>' +
       '<p class="rv-dim">הרשימה הזו שייכת לקמפוס הדיגיטלי. מפקדי קורס פרונטלי מנהלים את המחזור שלהם במערכת של הקורס.</p></section>';
     return back + head + '<div class="cols mng-cols"><div class="col-main">' + list + '</div><div class="col-side">' + about + '</div></div>';
@@ -541,7 +541,7 @@
     /* there is no mail to send a link to: the admin gets a temporary password once, on this screen only, and passes it on */
     else if (act === 'pw-reset') {
       var tok = EL; busy(row, true);
-      window.CampusAuth.resetPassword(id).then(function (r) { if (alive(tok)) say('הסיסמה של ' + r.username + ' אופסה. אחרי הכניסה מחליפים אותה באזור האישי. הסיסמה הזמנית, שמוצגת רק עכשיו: ' + r.password); },
+      window.CampusAuth.resetPassword(id).then(function (r) { if (alive(tok)) say('הסיסמה של ' + r.username + ' אופסה. אחרי הכניסה מחליפים אותה במסך "ההתקדמות שלי". הסיסמה הזמנית, שמוצגת רק עכשיו: ' + r.password); },
         function (er) { if (alive(tok)) say(K.errText(er), 'bad'); }).then(function () { if (!alive(tok)) return; draw(); var nt = EL.querySelector('.mng-note'); if (nt) nt.scrollIntoView({ block: 'center' }); });
     }
     else if (act === 'cancel-invite') run(row, 'admin_cancel_invite', { p_email: mail }, rePeople, function () { say('ההזמנה בוטלה.'); });

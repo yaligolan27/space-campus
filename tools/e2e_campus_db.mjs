@@ -382,7 +382,7 @@ try {
   await cp.reload();
   await cp.waitForSelector('#mngTeam li[data-member="' + M.learner + '"] .tm-c');
   const row = await text(cp, '#mngTeam li[data-member="' + M.learner + '"]');
-  ok(row.includes('2 מתוך ' + LESSONS + ' שיעורים') && /למידה אחרונה היום/.test(row) && /יום למידה אחד בשבוע האחרון/.test(row), 'the commander is shown the progress: lessons of the course, the last day of learning, the week', row);
+  ok(row.includes('2 מתוך ' + LESSONS + ' נושאים') && /למידה אחרונה היום/.test(row) && /יום למידה אחד בשבוע האחרון/.test(row), 'the commander is shown the progress: lessons of the course, the last day of learning, the week', row);
   await fits(cp, 'commander, progress');
   await shot(cp, 'db-07-my-people');
 
@@ -412,7 +412,7 @@ try {
   await a2.goto(WEB + '/maslul/#/manage/course/apollo');
   await a2.waitForSelector('#mngLearners .mng-p');
   const crow = norm(await a2.locator('#mngLearners .mng-p', { hasText: 'תמר בדיקה' }).innerText());
-  ok(crow.includes('3 מתוך ' + LESSONS + ' שיעורים') && /למידה אחרונה היום/.test(crow), 'the course page: the progress of each learner in this course', crow);
+  ok(crow.includes('3 מתוך ' + LESSONS + ' נושאים') && /למידה אחרונה היום/.test(crow), 'the course page: the progress of each learner in this course', crow);
   await shot(a2, 'db-07-course-progress');
 
   /* another person signs in on the first device's browser */
@@ -441,7 +441,7 @@ try {
   await a2.click('#mngCmds li[data-cmd="' + M.cmd + '"] a.mng-go');
   await a2.waitForSelector('#mngTeam');
   ok(await hash(a2) === '#/manage/team/' + encodeURIComponent(M.cmd) && await text(a2, '.mng-ch h2') === 'האנשים של גל בדיקה' && await a2.locator('a.back[href="#/manage/people"]').count() === 1 &&
-    (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('3 מתוך ' + LESSONS + ' שיעורים'), 'an admin opens the list of a commander, with the same progress', await text(a2, '#mngTeam'));
+    (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('3 מתוך ' + LESSONS + ' נושאים'), 'an admin opens the list of a commander, with the same progress', await text(a2, '#mngTeam'));
   await a2.fill('#mngTm', M.wait);
   await a2.click('form[data-form="team"] button[type="submit"]');
   await a2.waitForSelector('#mngTeam li[data-member="' + M.wait + '"]');

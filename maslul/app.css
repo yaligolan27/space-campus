@@ -173,7 +173,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .home .lead,.course .lead,.chw,.shelf{text-shadow:0 0 18px color-mix(in srgb,var(--bg) 55%,transparent)}
 .fml{white-space:nowrap}      /* a short formula inside a sentence: prose() */
 .home .lead,.course .lead{position:relative;z-index:0}
-.home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0;z-index:-1;background:var(--v5);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read */
+.home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-70px,calc(704px + var(--pad) - 100vw));z-index:-1;background:var(--v5);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read */
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:32px;text-shadow:none}
 .acts .btn{min-width:180px}
 .acts .lnk{color:var(--ink2)}

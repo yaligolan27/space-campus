@@ -550,7 +550,7 @@
       if (got) said.push(['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'][i]);
     }
     var today = s.sys ? !!sd[t] : !!days[dayKey(d)], what = s.sys ? 'תרגלת' : 'למדת';
-    return { html: out, today: today, say: said.length ? 'השבוע ' + what + ' בימים ' + said.join(', ') : s.sys ? 'השבוע עוד לא נספרו ימי תרגול' : 'השבוע עוד לא נספרו ימי לימוד' };
+    return { html: out, today: today, say: said.length ? 'השבוע ' + what + (said.length === 1 ? ' ביום ' : ' בימים ') + said.join(', ') : s.sys ? 'השבוע עוד לא נספרו ימי תרגול' : 'השבוע עוד לא נספרו ימי לימוד' };
   }
 
   /* ---------- the spaced-repetition schedule of the campus (hub/app.js srs.js, FSRS, the same numbers) ---------- */
@@ -1040,7 +1040,7 @@
           : tile(o.id, away(o) ? SYS_COVER : o.cat.cover, o.name, courseSmall(s, o), courseAt(s, o).f);
       }).join('') + (L.indexOf('sys') >= 0 ? tile('sys', SYS_COVER, 'מערכת ' + sys.name, 'הקורס הפרונטלי', 0) : '') +
       (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
-      '</div>' + (open.length ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);
+      '</div>' + (open.length && !(pr.k === 'new' && open.some(away)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
     photo(x.pic); dayMoon();
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
@@ -4292,7 +4292,7 @@
   function myCommanders(m) {
     var names = (((m && m.campus) || {}).commanders || []).map(function (c) { return String((c && c.name) || '').trim(); }).filter(Boolean);
     return names.length ? '<div class="me-in" id="myCmd"><small>' + (names.length === 1 ? 'המפקד/ת שלי בקמפוס' : 'המפקדים שלי בקמפוס') + '</small><p class="my-cmd"><b>' + esc(names.join(', ')) + '</b></p>' +
-      '<p class="rv-dim">' + (names.length === 1 ? 'רואה' : 'רואים') + ' את ההתקדמות שלך בקורסים הדיגיטליים: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. לא תשובות ולא תוצאות.</p></div>' : '';
+      '<p class="rv-dim">' + (names.length === 1 ? 'רואה' : 'רואים') + ' את ההתקדמות שלך בקורסים הדיגיטליים: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. לא תשובות ולא תוצאות.</p></div>' : '';
   }
   var MY_BASE = [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
     { key: 'phone', label: 'טלפון נייד (לא חובה)', max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
@@ -4376,7 +4376,7 @@
   var PRIVACY = [
     'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
-    'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".',
+    'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
     'ההתקדמות, בקורסים הדיגיטליים ובמערכת של קורס פרונטלי, נשמרת בחשבון ועוברת בין מכשירים.',
     'פנייה לצוות ובקשה לקורס חדש: רואים אותן מנהלי הקמפוס.',
