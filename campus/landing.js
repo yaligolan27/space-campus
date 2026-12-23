@@ -33,7 +33,7 @@
     a.addEventListener('click', function (ev) {
       if (!a.hasAttribute('data-signin') || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       var A = window.CampusAuth;
-      if (!A || !A.signIn || A.embedded()) return;           /* no script, or a window where Google refuses to sign in: the link itself does the work, and the account page explains */
+      if (!A || !A.signIn || (A.embedded && A.embedded())) return;           /* no script, or a window where Google refuses to sign in: the link itself does the work, and the account page explains */
       ev.preventDefault();
       var to = a.href, done = false;
       function plain() { if (!done) { done = true; location.href = to; } }

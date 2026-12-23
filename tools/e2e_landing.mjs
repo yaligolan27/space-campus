@@ -48,11 +48,12 @@ function check(name, ok, detail) { if (ok) pass++; else { fail++; console.log(' 
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 /* The stand-in for assets/campus-auth.js (the real file steps aside when window.CampusAuth is already there).
-   mode: 'go' = the sign-in starts and the browser would leave for Google, 'fail' = it is refused. note = the signed-in person. */
+   mode: 'go' = the sign-in starts and the browser would leave for Google, 'fail' = it is refused, 'inside' = the page
+   is open in the window of another app, where Google refuses to sign in. note = the signed-in person. */
 function standIn({ mode, note }) {
   window.__asked = [];
   window.CampusAuth = {
-    hint: function () { return note; },
+    hint: function () { return note; }, embedded: function () { return mode === 'inside'; },
     signIn: function (o) { window.__asked.push(o || {}); return mode === 'fail' ? Promise.reject(new Error('refused')) : new Promise(function () {}); }
   };
 }
@@ -238,6 +239,12 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   const kept = await f.page.waitForFunction(() => { try { return (JSON.parse(sessionStorage.getItem('campus-next') || 'null') || {}).to; } catch (e) { return null; } }, null, { timeout: 20000 }).then((h) => h.jsonValue(), () => null);
   check('way in: the account page remembers to continue to the campus', kept === '/', String(kept));
   await f.ctx.close();
+
+  /* the page was opened inside another app: Google would refuse there, so the button goes to the account page, which says what to do */
+  const n = await open({ auth: { mode: 'inside', note: null } });
+  const [told] = await Promise.all([n.page.waitForRequest((r) => r.isNavigationRequest() && /\/account\//.test(r.url()), { timeout: 40000 }).then((r) => r.url(), () => 'no request, ' + n.page.url()), n.page.click(HOME)]);
+  check('way in: inside another app the button leads to the account page and does not ask Google', told === WANT, told);
+  await n.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
   const back = await m.page.evaluate(() => { const a = document.querySelector('.first .go'); return { label: a.textContent.trim(), href: a.href, all: [...document.querySelectorAll('.go,.in')].every((x) => x.href === a.href), left: document.querySelectorAll('[data-signin]').length }; });
