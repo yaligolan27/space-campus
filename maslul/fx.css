@@ -1,6 +1,19 @@
 /* The visual effects of the site (with fx.js): what moves when the learner presses, answers and finishes.
    Everything that moves stands under html.fx-on, which fx.js sets only when the system does not ask for less motion.
-   Only transform and opacity move, so nothing here changes the size of a screen or scrolls it sideways. */
+   Only transform and opacity move, so nothing here changes the size of a screen or scrolls it sideways (the one
+   exception is a fold, details, whose height opens).
+
+   One set of curves and times for the whole campus. A new motion takes them from here and never writes its own numbers.
+   Why these, and when not to animate at all: .claude/skills/animate, .claude/skills/review-animations. */
+:root{
+  --ease-out:cubic-bezier(.23,1,.32,1);          /* something comes in, or answers a press */
+  --ease-in-out:cubic-bezier(.77,0,.175,1);      /* something already on the screen moves to another place */
+  --ease-drawer:cubic-bezier(.32,.72,0,1);       /* a panel from the edge of the screen */
+  --t-press:.12s;                                /* the answer to a finger */
+  --t-pop:.16s;                                  /* a small window; it leaves faster than it came */
+  --t-move:.24s;                                 /* a screen, a fold, a question */
+  --t-panel:.32s;                                /* a panel */
+}
 
 /* the layer the stars fly in: above the screens, never in the way of a press */
 #fx-layer{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;contain:strict}
@@ -24,39 +37,105 @@
   .ptop .fx-btn{width:36px;margin-inline-start:-6px}
 }
 
-/* a screen the learner moved to comes in softly */
-.fx-on #main.fx-enter{animation:fx-in .22s ease-out}
-@keyframes fx-in{from{opacity:0}to{opacity:1}}
+/* a screen the learner moved to: its blocks rise into place, close behind one another. fx.js puts the class on for the
+   moment of the entrance only, and never for a move made on the keyboard or for a screen drawn again by itself */
+.fx-on #main.fx-enter>*{animation:fx-rise var(--t-move) var(--ease-out) backwards}
+.fx-on #main.fx-enter>:nth-child(2){animation-delay:30ms}
+.fx-on #main.fx-enter>:nth-child(3){animation-delay:55ms}
+.fx-on #main.fx-enter>:nth-child(4){animation-delay:75ms}
+.fx-on #main.fx-enter>:nth-child(n+5){animation-delay:90ms}
+@keyframes fx-rise{from{opacity:0;transform:translateY(8px)}}
+
+/* the next step of a lesson, the next question: it comes from the side the reading goes to (left), and back from the other */
+.fx-on .fx-next{animation:fx-side var(--t-move) var(--ease-out);--fx-x:-14px}
+.fx-on .fx-prev{animation:fx-side var(--t-move) var(--ease-out);--fx-x:14px}
+@keyframes fx-side{from{opacity:0;transform:translateX(var(--fx-x))}}
 
 /* a press: the surface answers the finger */
-.fx-on .opt,.fx-on .tile,.fx-on .cc,.fx-on .tp,.fx-on .nav-i,.fx-on .fx-nav,.fx-on .tab{transition:transform .12s ease-out,border-color .12s,background-color .12s}
+.fx-on .btn{transition:transform var(--t-press) var(--ease-out),box-shadow var(--t-press) var(--ease-out)}
+.fx-on .opt,.fx-on .tile,.fx-on .cc,.fx-on .tp,.fx-on .nav-i,.fx-on .fx-nav,.fx-on .tab{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),background-color var(--t-press)}
+.fx-on .iconbtn,.fx-on .fx-btn,.fx-on .glbtn,.fx-on .uset,.fx-on .rk-fab-b{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),color var(--t-press)}
 .fx-on .opt:active:not([disabled]),.fx-on .tile:active,.fx-on .cc:active,.fx-on .tp:active{transform:scale(.985)}
-.fx-on .nav-i:active,html:not(.iphone).fx-on .tab:active{transform:scale(.96)}
-.fx-on #app:has(#main.fx-enter) .nav-i.on .ic,html:not(.iphone).fx-on #app:has(#main.fx-enter) .tab.on .ic{animation:fx-pop .32s cubic-bezier(.3,1.5,.5,1)}
+.fx-on .nav-i:active,html:not(.iphone).fx-on .tab:active,.fx-on .fx-btn:active,.fx-on .glbtn:active,.fx-on .uset:active,.fx-on .rk-fab-b:active{transform:scale(.96)}
+
+/* under a mouse: a course card lifts a little and its photograph comes closer */
+@media (hover:hover) and (pointer:fine){
+  .fx-on .cc{transition:transform .2s var(--ease-out),border-color var(--t-press)}
+  .fx-on .cc .cc-art{transition:transform .5s var(--ease-out)}
+  .fx-on .cc:hover:not(:active){transform:translateY(-2px)}
+  .fx-on .cc:hover .cc-art{transform:scale(1.03)}
+}
+
+/* a fold opens and closes at its own height (a browser that cannot measure it opens at once, as before) */
+@supports (interpolate-size:allow-keywords) and selector(::details-content){
+  .fx-on details{interpolate-size:allow-keywords}
+  .fx-on details::details-content{block-size:0;opacity:0;overflow-y:clip;
+    transition:block-size .18s var(--ease-out),opacity .12s,content-visibility .18s allow-discrete}
+  .fx-on details[open]::details-content{block-size:auto;opacity:1;overflow-y:visible;
+    transition:block-size var(--t-move) var(--ease-out),opacity var(--t-move),content-visibility var(--t-move) allow-discrete,overflow-y 0s var(--t-move) allow-discrete}
+}
+.fx-on .toc-all summary i,.fx-on .xans>summary::after{transition:transform var(--t-move) var(--ease-out)}
+
+/* a small window grows out of what opened it: a marked word (its origin is set in tipShow, app.js), Riki, a session of the schedule */
+.fx-on .xt-tip,.fx-on .rk-fab-n,.fx-on .sc-pop{transition:opacity var(--t-pop) var(--ease-out),transform var(--t-pop) var(--ease-out),display var(--t-pop) allow-discrete}
+.fx-on .xt-tip[hidden],.fx-on .rk-fab-n[hidden]{opacity:0;transform:scale(.97);transition-duration:.1s;pointer-events:none}
+.fx-on .rk-fab-n{transform-origin:left bottom}
+.fx-on .sc-pop.after{transform-origin:right top}
+.fx-on .sc-pop.before{transform-origin:left top}
+@starting-style{
+  .fx-on .xt-tip,.fx-on .rk-fab-n,.fx-on .sc-pop{opacity:0;transform:scale(.96)}
+}
+
+/* the panels of a chapter, where they cover the text (on a wide screen they stand beside it, and simply appear) */
+@media (max-width:1199px){
+  .fx-on .gl,.fx-on .toc{transition:transform var(--t-panel) var(--ease-drawer),display var(--t-panel) allow-discrete}
+  .fx-on .gl-scrim,.fx-on .toc-scrim{transition:opacity var(--t-panel) var(--ease-out),display var(--t-panel) allow-discrete}
+  .fx-on .gl[hidden],.fx-on .toc[hidden],.fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{transition-duration:.2s;pointer-events:none}
+  .fx-on .gl[hidden]{transform:translateX(-100%)}
+  .fx-on .toc[hidden]{transform:translateX(100%)}
+  .fx-on .gl-scrim[hidden],.fx-on .toc-scrim[hidden]{opacity:0}
+  @starting-style{
+    .fx-on .gl{transform:translateX(-100%)}
+    .fx-on .toc{transform:translateX(100%)}
+    .fx-on .gl-scrim,.fx-on .toc-scrim{opacity:0}
+  }
+}
+@media (max-width:760px){
+  .fx-on .gl[hidden]{transform:translateY(100%)}
+  @starting-style{.fx-on .gl{transform:translateY(100%)}}
+}
+
+/* a choice between two or three: the mark slides to the one that was picked (fx.js moves it) */
+.fx-on .seg button.fx-slide{position:relative;isolation:isolate;background:none!important;box-shadow:none!important}
+.fx-on .seg button.fx-slide::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sf);box-shadow:0 1px 0 var(--line2)}
+
+/* a wait shorter than a blink says nothing: the line of the loading comes only when there is something to wait for */
+.app-load{animation:fx-in .2s .25s backwards}
+@keyframes fx-in{from{opacity:0}}
 
 /* an answer: the right one lifts, a wrong one shakes its head, the feedback rises into place */
 .fx-on .opt.right,.fx-on .numin.right{animation:fx-right .42s cubic-bezier(.3,1.4,.5,1)}
 .fx-on .opt.wrong,.fx-on .numin.wrong{animation:fx-no .36s ease-in-out}
-.fx-on .fb{animation:fx-up .26s cubic-bezier(.2,.9,.3,1)}
+.fx-on .fb{animation:fx-up var(--t-move) var(--ease-out)}
 .fx-on .fb-i{animation:fx-pop .4s cubic-bezier(.3,1.6,.5,1) .05s backwards}
 @keyframes fx-right{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
 @keyframes fx-no{0%,100%{transform:translateX(0)}20%{transform:translateX(5px)}45%{transform:translateX(-5px)}70%{transform:translateX(3px)}88%{transform:translateX(-2px)}}
 @keyframes fx-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes fx-pop{from{transform:scale(.4)}to{transform:scale(1)}}
+@keyframes fx-pop{from{transform:scale(.8);opacity:0}}
 
 /* the steps of a lesson: the step that opened fills in */
-.fx-on .steps i.c{animation:fx-step .35s ease-out;transform-origin:right center}
+.fx-on .steps i.c{animation:fx-step .35s var(--ease-out);transform-origin:right center}
 [dir="ltr"] .fx-on .steps i.c{transform-origin:left center}
 @keyframes fx-step{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
 
 /* something finished: the mark springs in, and the words follow it */
 .fx-on .done-s .done-ic,.fx-on .bq-r .done-ic{animation:fx-spring .6s cubic-bezier(.25,1.7,.45,1) backwards}
 .fx-on .done-s .done-ic.big-flame .ic{animation:fx-flame 1.6s ease-in-out .5s 2;transform-origin:50% 90%}
-.fx-on .done-s h1{animation:fx-up .35s ease-out .12s backwards}
-.fx-on .done-s p,.fx-on .done-s .week,.fx-on .done-s .done-a{animation:fx-up .35s ease-out .2s backwards}
-.fx-on .bq-r{animation:fx-up .3s ease-out}
-@keyframes fx-spring{from{transform:scale(.3) rotate(-12deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+.fx-on .done-s h1{animation:fx-up .35s var(--ease-out) .12s backwards}
+.fx-on .done-s p,.fx-on .done-s .week,.fx-on .done-s .done-a{animation:fx-up .35s var(--ease-out) .2s backwards}
+.fx-on .bq-r{animation:fx-up .3s var(--ease-out)}
+@keyframes fx-spring{from{transform:scale(.8) rotate(-12deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 @keyframes fx-flame{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(1.06) rotate(3deg)}}
 
-/* the streak in the top bar: the flame breathes once when a screen opens */
-.fx-on #app:has(#main.fx-enter) .cbar .streak .ic,.fx-on .cbar .streak:hover .ic{animation:fx-flame 1.2s ease-in-out;transform-origin:50% 90%}
+/* the streak in the top bar: the flame breathes once when a day was added, and stays still on every other screen (fx.js) */
+.fx-on .streak.fx-grew .ic{animation:fx-flame 1.2s ease-in-out;transform-origin:50% 90%}
