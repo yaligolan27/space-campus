@@ -165,6 +165,8 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-v video{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#000000}
 .les-v .les-un{position:absolute;top:14px;inset-inline-start:14px}
 .les-un[hidden]{display:none}
+.les-vx{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;border-radius:inherit;background:var(--v8);font-size:19px}
+.les-vx p{margin:0}
 .les-vw .les-of{margin-bottom:4px}
 .les-vw h1{font-size:clamp(24px,2.3vw,36px);line-height:1.2}
 

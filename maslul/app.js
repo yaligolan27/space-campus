@@ -751,7 +751,7 @@
      it), u (a unit under them)} */
   function porthole(pic, f, o) {
     o = o || {};
-    return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' + (o.u ? '<small>' + esc(o.u) + '</small>' : '') : '<img src="' + esc(pic) + '" alt="" decoding="async" draggable="false">') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
+    return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' + (o.u ? '<small>' + esc(o.u) + '</small>' : '') : pic ? '<img src="' + esc(pic) + '" alt="" decoding="async" draggable="false">' : '') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
       (f > 0 ? '<circle class="p" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="' + (f >= 1 ? '100 0' : (100 * f).toFixed(1) + ' 100') + '"/>' : '') + '</svg></span>';
   }
   /* ---------- pieces shared by the screens ---------- */

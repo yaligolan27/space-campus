@@ -1118,6 +1118,9 @@ html.fill .dk-note .sim-note::before{content:none}
 html.stage #stage{position:absolute;inset:0;overflow:hidden}
 html.stage figure.sim{position:absolute;inset:0;height:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
 html.stage figure.sim.on{opacity:1;visibility:visible}
+/* "drag here", over the drawing: only where there is no control to press. Elsewhere the line beside the drawing says what to try */
+html.stage .sim-stage .grab-hint,html.stage .sim-stage .orbit-hint{position:absolute;inset:auto 8px 6px auto;margin:0}
+html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orbit-hint){display:none}
 @media(max-width:560px){
   html.stage .sim-controls,html.fill .sim-controls{padding-inline:16px 6px}
   html.fill .ctl{flex-wrap:nowrap}

@@ -231,6 +231,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .win p{font-size:21px;line-height:1.45;margin:12px 0 6px;max-width:22em}
 .win small{font-size:17px;color:var(--ink2)}
 .win .btn{margin-top:26px;min-width:160px}
+.pick .btn::after{content:"";position:absolute;inset:-200vh -200vw}      /* the whole window is the button: cut by the window itself */
 
 /* more than three courses are a wall of photographs with no gaps (wallOf() in app.js), under one question or one title */
 .walls{--c0:var(--c);display:flex;flex-direction:column;min-height:calc(100svh - var(--barh) - var(--foot))}

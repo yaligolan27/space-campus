@@ -120,7 +120,7 @@
     /* a passage is one idea: two short moments about the same picture stand together */
     function holds() { return stacked() ? 42 : 58; }
     function joins(a, b, lim) {
-      if (!a || a.k !== 'say' || a.more || a.w + b.w > lim || !a.pic !== !b.pic) return false;
+      if (!a || a.k !== 'say' || a.more || a.tried || a.w + b.w > lim || !a.pic !== !b.pic) return false;
       return !a.pic || (a.pic.v === b.pic.v && (!a.pic.s || !b.pic.s || JSON.stringify(a.pic.s) === JSON.stringify(b.pic.s)));
     }
     function leads(a, b) { return a && a.k === 'say' && !a.more && (b.k === 'list' || b.k === 'table') && a.w <= 14 && /:\s*(<\/b>)?\s*<\/p>\s*$/.test(a.h) && !a.pic === !b.pic && (!a.pic || a.pic.v === b.pic.v); }
@@ -181,6 +181,7 @@
         p = { k: c ? 'more' : m.k, h: c || m.h, w: (m.w || 0) + (/class="xeq/.test(m.h || '') ? 14 : 0), pic: picOf(m) };
         if (leads(last, p)) { last.k = p.k; last.h += p.h; last.w += p.w; last.pic = p.pic || last.pic; return; }
         if (m.k === 'say' && joins(last, p, lim)) { last.h += p.h; last.w += p.w; if (p.pic && p.pic.s) last.pic = p.pic; return; }
+        if (m.k === 'try' && joins(last, p, lim + 10)) { last.h += p.h; last.w += p.w; last.tried = true; return; }      /* what to try stands under the words that lead to it */
         out.push(p);
       });
       return out;
@@ -401,7 +402,7 @@
     function conceptMap(M) {
       var by = {}, holes = M.nodes.filter(function (n) { return n.hole; }), done = {}, now = null, over = K.closed();
       M.nodes.forEach(function (n) { by[n.id] = n; if (!n.hole || over) done[n.id] = 1; });
-      var P = { k: 'map', wide: true, pic: null, h: '<div class="map-t"><p class="les-of">מפת המושגים: הרעיונות של הפרק, ומה כל אחד עושה לאחר</p><h2>' + esc(M.q) + '</h2><p class="map-s" role="status"></p></div><div class="map"><svg aria-hidden="true"></svg>' +
+      var P = { k: 'map', wide: true, pic: null, h: '<div class="map-t"><p class="les-of">מפת המושגים: הרעיונות של הפרק והקשר ביניהם</p><h2>' + esc(M.q) + '</h2><p class="map-s" role="status"></p></div><div class="map"><svg aria-hidden="true"></svg>' +
         M.links.map(function (l, j) { return '<span class="map-l" data-link="' + j + '">' + esc(l.t) + '</span>'; }).join('') + M.nodes.map(function (n) { return '<button type="button" class="map-n" data-node="' + n.id + '"></button>'; }).join('') + '</div><div class="map-b" role="group" aria-label="המושגים שחסרים"></div>' };
       function left() { return holes.filter(function (n) { return !done[n.id]; }); }
       function nodes(el) {
@@ -418,13 +419,21 @@
         if (!r.width) return;
         svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
         M.links.forEach(function (l, j) {
-          var a = mid(el, l.a, r), b = mid(el, l.b, r), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, x1 = a.x + ux * (a.r + 5), y1 = a.y + uy * (a.r + 5), x2 = b.x - ux * (b.r + 9), y2 = b.y - uy * (b.r + 9), on = done[l.a] && done[l.b], t = el.querySelector('[data-link="' + j + '"]');
+          var a = mid(el, l.a, r), b = mid(el, l.b, r), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, s = edge(a, ux, uy, 5), e = edge(b, -ux, -uy, 9), x1 = a.x + ux * s, y1 = a.y + uy * s, x2 = b.x - ux * e, y2 = b.y - uy * e, on = done[l.a] && done[l.b], t = el.querySelector('[data-link="' + j + '"]');
           h += '<g class="' + (on ? 'on' : '') + '"><path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '"/><path d="M' + (x2 - ux * 8 - uy * 5) + ' ' + (y2 - uy * 8 + ux * 5) + 'L' + x2 + ' ' + y2 + 'L' + (x2 - ux * 8 + uy * 5) + ' ' + (y2 - uy * 8 - ux * 5) + '"/></g>';
           t.style.left = (x1 + x2) / 2 + 'px'; t.style.top = (y1 + y2) / 2 + 'px'; t.classList.toggle('on', !!on); t.classList.toggle('side', Math.abs(dy) > Math.abs(dx));
         });
         svg.innerHTML = h;
       }
-      function mid(el, id, r) { var e = el.querySelector('[data-node="' + id + '"] .pw').getBoundingClientRect(); return { x: e.left + e.width / 2 - r.left, y: e.top + e.height / 2 - r.top, r: e.width / 2 }; }
+      function mid(el, id, r) {
+        var n = el.querySelector('[data-node="' + id + '"]'), e = n.querySelector('.pw').getBoundingClientRect(), b = n.lastElementChild.getBoundingClientRect(), named = !!done[id];
+        return { x: e.left + e.width / 2 - r.left, y: e.top + e.height / 2 - r.top, r: e.width / 2, l: named ? { a: b.left - r.left - 3, z: b.right - r.left + 3, t: b.top - r.top - 3, f: b.bottom - r.top + 3 } : null };
+      }
+      function edge(m, ux, uy, gap) {                            /* how far from its middle a line stands: outside the circle, and outside the name under it */
+        var k = m.r + gap, x, y;
+        for (; m.l && k < m.r + 60; k += 2) { x = m.x + ux * k; y = m.y + uy * k; if (x < m.l.a || x > m.l.z || y < m.l.t || y > m.l.f) break; }
+        return k;
+      }
       function say(el, h) { el.querySelector('.map-s').innerHTML = h; }
       function draw(el) {
         var L = left(), bank = el.querySelector('.map-b');
@@ -504,6 +513,11 @@
       p.sound = function () { v.muted = false; if (v.currentTime < 8) v.currentTime = 0; un.hidden = true; v.play().catch(function () { /* the controls are there */ }); };
       v.addEventListener('volumechange', function () { if (!v.muted) un.hidden = true; });
       v.addEventListener('ended', function () { setTimeout(function () { if (!gone && ps[cur] === p && Math.abs(roll.scrollTop) < 60 && !busy()) glide(cur + 1); }, 1200); });
+      v.addEventListener('error', function () {                    /* it did not come: said in its place, and the depth under it goes on without it */
+        if (gone || !v.getAttribute('src') || !v.canPlayType('video/mp4; codecs="avc1.42E01E"') || el.querySelector('.les-vx')) return;
+        el.querySelector('.les-v').insertAdjacentHTML('beforeend', '<div class="les-vx" role="status"><p>הסרטון לא נטען</p><button type="button" class="btn sm" data-do="film">לנסות שוב</button></div>');
+      });
+      p.again = function () { var x = el.querySelector('.les-vx'); if (x) x.remove(); v.load(); v.play().catch(function () { /* the controls are there */ }); };
       p.stop = function () { clearTimeout(away); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* already gone */ } };
     }
 
@@ -663,7 +677,7 @@
     }
 
     var DO = {
-      sound: function (p) { p.sound(); }, whole: function () { full(true); }, tip: tip, solve: solve, on: onward, send: send, again: again,
+      sound: function (p) { p.sound(); }, film: function (p) { p.again(); }, whole: function () { full(true); }, tip: tip, solve: solve, on: onward, send: send, again: again,
       left: function () { var m = missing()[0]; if (m) glide(ps.indexOf(m)); },
       over: function () { glide(ps.findIndex(function (p) { return p.k === 'quiz' && !p.Q.ok; })); },
       finish: function (p) { K.finish(Z.i, 0, 0, true); finishOnly(p.el); drawToc(); settle(); glide(ps.indexOf(p) + 1); }
