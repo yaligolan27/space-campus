@@ -78,17 +78,11 @@ def skies(rows: list[dict]) -> list[str]:
         if lost or not re.fullmatch(r"[a-z]{2,12}", i) or i == "none":
             raise SystemExit(f"looks: the sky '{i}' needs an id of small letters and these files in maslul/media/sky: {', '.join(lost)}")
         url = lambda f: f"{{background-image:url(media/sky/{i}-{f}.webp)}}"
-        on, at = f':root[data-sky="{i}"]', "body:has(#sideNav)::before"
+        on, at = f':root[data-sky="{i}"]', "body:has(#bar)::before"
         css += [f"{on} {at}{url('nw')}", f'{on}[data-theme="light"] {at}{url("dw")}',
                 f'@media (max-aspect-ratio:4/5){{{on} {at}{url("nt")}{on}[data-theme="light"] {at}{url("dt")}}}',
                 f'.sky-s[data-b="{i}"]{url("ns")}', f':root[data-theme="light"] .sky-s[data-b="{i}"]:not([data-m="dark"]),.sky-s[data-b="{i}"][data-m="light"]{url("ds")}']
     return css
-
-
-def ground(look: str, mode: str, looks: list[dict]) -> str:
-    if look == "campus":
-        return re.search(r"--m-bg:(#\w+)", tokens()[mode == "light"]).group(1)
-    return next(k for k in looks if k["id"] == look)["day" if mode == "light" else "night"]["bg"]
 
 
 def write(out: Path) -> dict:
@@ -114,8 +108,7 @@ def write(out: Path) -> dict:
     if lost:
         raise SystemExit("looks: a world of colours or a sky that is not there\n  " + "\n  ".join(lost))
     names = lambda rows: [{"id": k["id"], "n": k["n"]} for k in rows]
-    worlds = [dict(w, **({"g": ground(w["c"], w["t"], looks)} if "t" in w else {})) for w in data["worlds"]]      # g: the ground of its sample
-    return {"looks": names(looks), "skies": names(data["skies"]), "worlds": worlds}
+    return {"looks": names(looks), "skies": names(data["skies"]), "worlds": data["worlds"]}
 
 
 if __name__ == "__main__":

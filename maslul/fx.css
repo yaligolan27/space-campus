@@ -22,21 +22,11 @@
 .fx-rain{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* the sound switch */
-.fx-btn{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:var(--ink2)}
-.fx-btn:hover{background:var(--sf2)}
+.fx-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--mut)}
+@media (hover:hover){.fx-btn:hover{color:var(--ink);background:var(--touch)}}
 .fx-snd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.fx-nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15.5px;color:var(--ink2);background:none;border:0;width:100%;text-align:start;flex:none}
-.fx-nav:hover{background:var(--sf2)}
-.fx-nav:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
-:is(.fx-nav,.lnk).fx-snd>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
-@media (min-width:761px) and (max-width:1100px){.fx-nav{justify-content:center;padding:0}.fx-nav.fx-snd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
-.fx-snd[aria-pressed="false"]{color:var(--mut)}
+.lnk.fx-snd>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 .fx-btn.fx-end{margin-inline-start:auto}
-.fx-btn.only-m{display:none}
-@media (max-width:760px){
-  .fx-btn.only-m{display:grid}
-  .ptop .fx-btn{width:36px;margin-inline-start:-6px}
-}
 
 /* a screen the learner moved to: its blocks rise into place, close behind one another. fx.js puts the class on for the
    moment of the entrance only, and never for a move made on the keyboard or for a screen drawn again by itself */
@@ -53,18 +43,27 @@
 @keyframes fx-side{from{opacity:0;transform:translateX(var(--fx-x))}}
 
 /* a press: the surface answers the finger */
-.fx-on .btn{transition:transform var(--t-press) var(--ease-out),box-shadow var(--t-press) var(--ease-out)}
-.fx-on .opt,.fx-on .tile,.fx-on .cc,.fx-on .tp,.fx-on .nav-i,.fx-on .fx-nav,.fx-on .tab{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),background-color var(--t-press)}
-.fx-on .iconbtn,.fx-on .fx-btn,.fx-on .uset,.fx-on .rk-fab-b{transition:transform var(--t-press) var(--ease-out),border-color var(--t-press),color var(--t-press)}
-.fx-on .opt:active:not([disabled]),.fx-on .tile:active,.fx-on .cc:active,.fx-on .tp:active{transform:scale(.985)}
-.fx-on .nav-i:active,html:not(.iphone).fx-on .tab:active,.fx-on .fx-btn:active,.fx-on .uset:active,.fx-on .rk-fab-b:active{transform:scale(.96)}
+.fx-on :is(.btn,.opt,.nav-i,.tab,.iconbtn,.fx-btn,.av,.tile,.crs,.day){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
+.fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
+.fx-on :is(.opt,.tile,.crs,.day):active:not([disabled]){transform:scale(.985)}
 
-/* under a mouse: a course card lifts a little and its photograph comes closer */
+/* the photograph behind the screen turns into the next one */
+.fx-on #bg img{transition:opacity var(--t-scene) var(--ease-out)}
+/* the words of a course or a chapter that was picked take the place of the ones before (swap() in app.js) */
+.fx-on .lead{transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
+.fx-on .lead.swap{opacity:0;transform:translateY(8px)}
+/* the chapter that was picked steps out of the list a little, toward its words */
+@media (min-width:761px){
+  .chs button.on{transform:translateX(10px)}
+  .fx-on .chs button{transition:transform var(--t-move) var(--ease-out),color var(--t-press)}
+}
+.fx-on .inf .ic{transition:transform var(--t-pop) var(--ease-out)}
+/* the first visit: the window under the pointer comes closer, and the others step back */
 @media (hover:hover) and (pointer:fine){
-  .fx-on .cc{transition:transform .2s var(--ease-out),border-color var(--t-press)}
-  .fx-on .cc .cc-art{transition:transform .5s var(--ease-out)}
-  .fx-on .cc:hover:not(:active){transform:translateY(-2px)}
-  .fx-on .cc:hover .cc-art{transform:scale(1.03)}
+  .fx-on .win{transition:opacity var(--t-panel) var(--ease-out)}
+  .fx-on .win>img{transition:transform var(--t-scene) var(--ease-out)}
+  .pick:has(.win:hover) .win:not(:hover){opacity:.62}
+  .fx-on .win:hover>img{transform:scale(1.03)}
 }
 
 /* a fold opens and closes at its own height (a browser that cannot measure it opens at once, as before) */
@@ -77,14 +76,15 @@
 }
 .fx-on .les-more>summary .ic{transition:transform var(--t-move) var(--ease-out)}
 
-/* a small window grows out of what opened it: Riki, a session of the schedule */
-.fx-on .rk-fab-n,.fx-on .sc-pop{transition:opacity var(--t-pop) var(--ease-out),transform var(--t-pop) var(--ease-out),display var(--t-pop) allow-discrete}
-.fx-on .rk-fab-n[hidden]{opacity:0;transform:scale(.97);transition-duration:.1s;pointer-events:none}
-.fx-on .rk-fab-n{transform-origin:left bottom}
+/* a small window grows out of what opened it: the menu under the letter of the learner, a session of the schedule. From the
+   keyboard it is simply there (html.fx-key) */
+.fx-on:not(.fx-key) :is(.menu,.sc-pop){transition:opacity var(--t-pop) var(--ease-out),transform var(--t-pop) var(--ease-out),display var(--t-pop) allow-discrete}
+.fx-on:not(.fx-key) .menu[hidden]{opacity:0;transform:scale(.97);transition-duration:.1s;pointer-events:none}
+.menu{transform-origin:left top}
 .fx-on .sc-pop.after{transform-origin:right top}
 .fx-on .sc-pop.before{transform-origin:left top}
 @starting-style{
-  .fx-on .rk-fab-n,.fx-on .sc-pop{opacity:0;transform:scale(.96)}
+  .fx-on:not(.fx-key) :is(.menu,.sc-pop){opacity:0;transform:scale(.96)}
 }
 
 /* the panels of a lesson: the contents come from the side of the words, the glossary from the side of the picture */
@@ -116,7 +116,7 @@
 
 /* a choice between two or three: the mark slides to the one that was picked (fx.js moves it) */
 .fx-on .seg button.fx-slide{position:relative;isolation:isolate;background:none!important;box-shadow:none!important}
-.fx-on .seg button.fx-slide::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sf);box-shadow:0 1px 0 var(--line2)}
+.fx-on .seg button.fx-slide::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--ink) 20%,transparent)}
 
 /* a wait shorter than a blink says nothing: the line of the loading comes only when there is something to wait for */
 .app-load{animation:fx-in .2s .25s backwards}

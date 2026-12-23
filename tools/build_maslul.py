@@ -254,9 +254,15 @@ COVERS = Path(__file__).resolve().parent.parent / "campus" / "assets" / "covers"
 SYSTEM_COVER = "dish"                       # the in-person system (ART.system in maslul/app.js, and the landing page)
 
 
+def photo_url(folder: str, name: str) -> str:
+    """The address of a photograph from the app, with the hash of the file, so a new picture is not hidden by the cache of the
+    browser. Empty when there is no such file."""
+    f = COVERS.parent / folder / f"{name}.webp"
+    return f"../assets/{folder}/{name}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}" if f.is_file() else ""
+
+
 def covers(regs: list[dict]) -> dict:
-    """course id -> the address of its photograph from the app, with the hash of the file, so a new picture is not hidden by
-    the cache of the browser."""
+    """course id -> the name of its photograph: covers/<name>.webp on its card, walls/<name>.webp behind a whole screen."""
     have = sorted(p.stem for p in COVERS.glob("*.webp"))
     named = {c["id"]: c["cover"] for c in regs if c.get("cover")}
     lost = [f"{k}: {v}" for k, v in named.items() if v not in have]
@@ -264,18 +270,7 @@ def covers(regs: list[dict]) -> dict:
         raise SystemExit(f"maslul: no such photograph in campus/assets/covers ({', '.join(lost)}). There are: {', '.join(have)}")
     free = [p for p in have if p != SYSTEM_COVER and p not in named.values()]
     rest = [c["id"] for c in regs if c["id"] not in named]
-    pick = named | {cid: free[k % len(free)] for k, cid in enumerate(rest)}
-    return {cid: f"../assets/covers/{p}.webp?v={hashlib.sha1((COVERS / f'{p}.webp').read_bytes()).hexdigest()[:8]}" for cid, p in pick.items()}
-
-
-# The photograph of a chapter, which fills the screen of its lessons behind the words (maslul/lesson.js). One file with the id of
-# the chapter, campus/assets/chapters/<id>.webp; a chapter that has none yet stands on the photograph of its course.
-CHAPTERS = COVERS.parent / "chapters"
-
-
-def chapter_photo(pid: str, cover: str) -> str:
-    f = CHAPTERS / f"{pid}.webp"
-    return f"../assets/chapters/{pid}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}" if f.is_file() else cover
+    return named | {cid: free[k % len(free)] for k, cid in enumerate(rest)}
 
 
 def digital_courses(courses_dir: Path) -> list:
@@ -340,15 +335,22 @@ def main():
             print(f"maslul: {cid} has no built chapter yet, left out of the campus until it has one")
             continue
         c["status"] = reg["status"]
+        # The photographs that fill a whole screen: one of the course (campus/assets/walls/<cover>.webp, the same photograph as on
+        # its card, 1920x1200) and one of each chapter, with its id for a name (campus/assets/chapters/<id>.webp). A chapter that
+        # has none yet stands on the photograph of its course, and a course without one on that of its first chapter
+        cover = photo_url("covers", photos[cid])
+        wall = photo_url("walls", photos[cid]) or photo_url("chapters", c["chapters"][0]["id"]) or cover
         for ch in c["chapters"]:
-            ch["pic"] = chapter_photo(ch["id"], photos[cid])
+            ch["pic"] = photo_url("chapters", ch["id"]) or wall
         (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
         catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
-                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": photos[cid]})
+                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover, "wall": wall})
+        if reg.get("line"):              # the course in one short sentence, where a whole screen speaks of it
+            catalog[-1]["line"] = reg["line"]
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
             catalog[-1]["building"] = True
         if str(reg.get("spotify", "")).startswith("https://open.spotify.com/"):   # the course podcast is also on Spotify

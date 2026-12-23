@@ -121,8 +121,8 @@
     try { D.dispatchEvent(new CustomEvent('campus:fx', { detail: { sound: ON } })); } catch (e) { /* an old browser */ }
   }
   W.addEventListener('storage', function (e) { if (e.key === KEY) { ON = e.newValue !== '0'; paint(); } });
-  /* the switch joins the top of a focused screen (a lesson, an exam, a practice session). A regular screen has the gear
-     of the settings beside the user button, and the switch is a row there (settingsScreen() in app.js) */
+  /* the switch joins the top of a focused screen (a lesson, an exam, a practice session). A regular screen has it in
+     the settings (settingsScreen() in app.js) */
   function mount() {
     var bars, k, b;
     bars = D.querySelectorAll('.ptop');
@@ -137,7 +137,7 @@
   }
 
   /* ---------- visual effects ---------- */
-  var OWN = ['#FFC233', '#12A160', '#3D6BF2', '#9C86FF', '#FF7D5C', '#FFFFFF'];
+  var OWN = ['#FFFFFF', '#FFB81C', '#DCE3F7', '#8FA6E8', '#FFFFFF', '#FFD98A'];
   function lookColors() {                                 /* the confetti in the colours the learner picked (data-look), or the campus' own */
     var st = D.documentElement.hasAttribute('data-look') ? getComputedStyle(D.documentElement) : null;
     return st ? ['sun', 'ok', 'pri', 'vio', 'hero', 'coral'].map(function (n, i) { return st.getPropertyValue('--m-' + n).trim() || OWN[i]; }) : OWN;
@@ -219,9 +219,11 @@
   var touched = 0, answered = 0, open = 0, lastPress = null, entering = false;   /* open: answers given since the last result */
   var byKey = false, enterAt = 0;                 /* the last thing the learner used: moves made on the keyboard do not animate */
   function mark() { touched = Date.now(); }
-  D.addEventListener('pointerdown', function () { byKey = false; mark(); }, true);
-  D.addEventListener('keydown', function () { byKey = true; mark(); }, true);
-  var PRESS = '.btn, .opt, .nav-i, .fx-nav, .tab, .iconbtn, .link, .seg button, .av, .uset, .uchip-me, button, a.tile, a.cc, a.tp, a.part, a.hook, a.rowl, a.side-link, [role="button"], summary';
+  function hand(key) { byKey = key; D.documentElement.classList.toggle('fx-key', key); mark(); }      /* html.fx-key: what is opened from the keyboard is simply there (fx.css) */
+  D.addEventListener('pointerdown', function () { hand(false); }, true);
+  D.addEventListener('keydown', function () { hand(true); }, true);
+  var GO = '.nav-i, .tab, a.menu-i, a.tile, a.day, a.rowl, a.side-link, .tps a';           /* a press that leads to another screen */
+  var PRESS = '.btn, .opt, .iconbtn, .link, .seg button, .av, button, [role="button"], summary, ' + GO;
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(PRESS);
     if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
@@ -229,7 +231,7 @@
     if (b.matches('.seg button') && !byKey && motion()) slide(b);
     if (b.hasAttribute('data-fx-sound')) { setSound(!ON); return; }
     if (b.hasAttribute('data-fin')) { open = 0; setTimeout(function () { celebrate('done', b); }, 0); return; }
-    var name = b.classList.contains('opt') ? 'pick' : b.matches('.nav-i, .tab, .uset, .uchip-me, a.tile, a.cc, a.tp, a.part, a.rowl, a.side-link') ? 'nav' : 'tap';
+    var name = b.classList.contains('opt') ? 'pick' : b.matches(GO) ? 'nav' : 'tap';
     /* an answer that is checked on the press sounds its result, not the press: the screens answer before this runs */
     setTimeout(function () { if (Date.now() - answered > 120) play(name); }, 0);
   }, true);
@@ -258,8 +260,8 @@
   var SEEN = {};
   function grew(key, v) { var was = SEEN[key]; SEEN[key] = v; return was != null && v > was ? was : null; }
   function progress(app) {
-    [].forEach.call(app.querySelectorAll('.meter i, .pbar i'), function (i) {
-      var v = parseFloat(i.style.width), box = i.closest('[data-course], .hero, .cc, a, li') || i.parentNode, t = box.querySelector('h2, b'), was;
+    [].forEach.call(app.querySelectorAll('.meter i, .chs .p i'), function (i) {
+      var v = parseFloat(i.style.width), box = i.closest('[data-course], a, li') || i.parentNode, t = box.querySelector('h2, b, .t'), was;
       if (isNaN(v)) return;
       was = grew(location.hash + '|' + i.parentNode.className + '|' + (box.getAttribute('data-course') || (t && t.textContent) || ''), v);
       if (was == null || !motion()) return;
@@ -284,11 +286,10 @@
     if (j && quizAt && j.q === quizAt.q && j.n !== quizAt.n) way(q.querySelector('.q'), j.n - quizAt.n);
     quizAt = j;
   }
-  /* a photograph that was not here yet when its card was drawn comes in softly; one from the cache is simply there */
+  /* a photograph of a course that was not here yet when the screen was drawn comes in softly; one from the cache is simply there */
   function photos(n) {
     if (n.nodeType !== 1 || !motion()) return;
-    var l = [].slice.call(n.querySelectorAll('img.cc-art, img.hero-art'));
-    if (n.matches('img.cc-art, img.hero-art')) l.push(n);
+    var l = [].slice.call(n.querySelectorAll('.crs img, .win>img'));
     l.forEach(function (im) {
       var t = Date.now();
       if (!im.complete) im.addEventListener('load', function () { if (Date.now() - t > 120) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: OUT_E }); }, { once: true });

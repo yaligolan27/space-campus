@@ -1,6 +1,8 @@
-/* "המסלול": the new experience of the campus. Ported from the approved mockups (maslul-design/src/ui.css) and made
-   responsive for the real pages. Tokens come from maslul-tokens.css (--m-*, night by default, day under data-theme=light);
-   the short names below keep this file the same as the mockups. Everything pressable carries a bottom edge. */
+/* The look of the campus (the user, 2026-12-23): one photograph of space fills the screen, and few words stand on its quiet
+   side. Nothing has a box of its own: a thing is set apart by its place, by space, and by a thin line above it. One button of
+   a screen is filled, and it stands in the same place on every screen. White is what was done, amber is where you are now.
+   The colours come from maslul-tokens.css (--m-*), and the look a learner picked (looks.css) changes them; the short names
+   are here. Motion lives in fx.css. */
 :root{
   --bg:var(--m-bg);--sf:var(--m-sf);--sf2:var(--m-sf2);--ink:var(--m-ink);--ink2:var(--m-ink2);--mut:var(--m-mut);--line:var(--m-line);--line2:var(--m-line2);
   --pri:var(--m-pri);--prid:var(--m-prid);--pris:var(--m-pris);--prii:var(--m-prii);
@@ -9,233 +11,321 @@
   --coral:var(--m-coral);--corals:var(--m-corals);--corali:var(--m-corali);
   --vio:var(--m-vio);--vios:var(--m-vios);--vioi:var(--m-vioi);
   --ok:var(--m-ok);--okd:var(--m-okd);--oks:var(--m-oks);--oki:var(--m-oki);
-  --hero:var(--m-hero);--herod:var(--m-herod);--todo:var(--m-todo);--glow:var(--m-glow);--stars:var(--m-stars);
-  /* text on a filled colour, and the "continue" card: a look (looks.css) sets them, the campus' own colours are the values here */
+  --hero:var(--m-hero);--herod:var(--m-herod);--todo:var(--m-todo);
+  /* words on a filled colour: a look (looks.css) sets them, the campus' own colours are the values here */
   --on-pri:var(--m-on-pri,#FFFFFF);--on-sun:var(--m-on-sun);--on-ok:var(--m-on-ok,#FFFFFF);--on-coral:var(--m-on-coral,#FFFFFF);--on-vio:var(--m-on-vio,#FFFFFF);--on-teal:var(--m-on-teal,#14102A);
-  --hink:var(--m-hink,#FFFFFF);--hsub:var(--m-hsub,#DCE6FF);--hsub2:var(--m-hsub,#E6EDFF);--hbtn:var(--m-hbtn,#FFFFFF);--hbtnd:var(--m-hbtnd,rgba(8,20,70,.35));--hbi:var(--m-hbi,#1B43B8);
+  --hair:color-mix(in srgb,var(--ink) 20%,transparent);   /* the thin line above a thing */
+  --touch:color-mix(in srgb,var(--ink) 9%,transparent);   /* under the pointer */
+  --pad:clamp(20px,3.4vw,52px);                           /* from the edge of the window to the words */
+  --barh:84px;--foot:0px;                                 /* the bar on top; the tab bar at the foot of a phone */
   color-scheme:dark;
 }
-:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:var(--m-font);color:var(--ink);background-color:var(--bg);background-image:var(--glow),var(--stars);background-repeat:no-repeat,repeat;background-size:auto,520px 520px;font-size:16px;line-height:1.5;text-align:start;min-height:100vh}
+html{-webkit-text-size-adjust:100%}           /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
+body{margin:0;font-family:var(--m-font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;text-align:start;min-height:100svh;padding-bottom:var(--foot);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,p{margin:0}
+h1,h2,h3{text-wrap:balance}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-/* ---- the sky: the picture a learner picks to stand behind the screens (settings, "רקע"; the files are named in looks.css) ----
-   It lies on the ground of the look: the night files are light added to it (screen), the day files are ink on it (multiply),
-   so every sky goes with every colour. Only behind the screens with the menu; a lesson, an exam and a practice round stay
-   plain. Words that stand on the ground itself get a soft edge of its colour, and words in the quiet colour come closer to
-   the ink; a new screen with such words adds them to the list here (tools/e2e_maslul.mjs looks for ones that are missing). */
-:root[data-sky]{--mut:color-mix(in srgb,var(--m-mut) 50%,var(--m-ink2));--edge:0 0 2px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg),0 0 20px var(--bg)}
-:root[data-sky]:not([data-theme="light"]){--bg:color-mix(in srgb,var(--m-bg) 62%,#000000)}
-:root[data-sky] body{background-image:none}
-:root[data-sky] body:has(#sideNav)::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
-:root[data-sky] body:has(#sideNav)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
-:root[data-sky][data-theme="light"] body:has(#sideNav)::before,:root[data-theme="light"] .sky-s:not([data-m="dark"]),.sky-s[data-m="light"]{background-blend-mode:multiply}
-:root[data-sky] :is(.hello,.topline,.sec-h,.me-foot,.wh-hint,.back,.mtop-b,.cbrand,.rk-foot){text-shadow:var(--edge)}
-:root[data-sky] :is(.hello,.topline,.sec-h) :is(.av,.streak,.btn,.chip,.iconbtn){text-shadow:none}
-:root[data-sky] :is(.cc.ghost,.side-link){background:var(--sf)}
-:root[data-sky] .px .tp.exam:not(.now,.done){background:var(--sf);opacity:1}
-:root[data-sky] body:has(#sideNav) .empty{background:var(--sf);border-radius:20px;padding-inline:20px;text-shadow:none}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+[tabindex="-1"]:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ic{width:22px;height:22px;flex:none;display:block}
+.ic.flip{transform:scaleX(-1)}
 .grow{flex:1 1 auto;min-width:0}
 .row{display:flex;align-items:center;gap:10px}
 .mut{color:var(--mut)}
 .num{font-variant-numeric:tabular-nums}
-@keyframes k-here{50%{transform:scale(1.14);opacity:.35}}
-.k-here{animation:k-here 2.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.k-here{animation:none}}
+.only-m{display:none}
 
-/* ---- buttons, chips ---- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:16px;font-weight:700;font-size:17px;border:0;white-space:nowrap;transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(3px)}
-.btn.pri{background:var(--pri);color:var(--on-pri);box-shadow:0 4px 0 var(--prid)}
-.btn.pri:active{box-shadow:0 1px 0 var(--prid)}
-.btn.white{background:var(--hbtn);color:var(--hbi);box-shadow:0 4px 0 var(--hbtnd)}
-.btn.white:active{box-shadow:0 1px 0 var(--hbtnd)}
-.btn.ok{background:var(--ok);color:var(--on-ok);box-shadow:0 4px 0 var(--okd);font-size:19px;font-weight:800}
-.btn.ghost{background:var(--sf);color:var(--ink);border:2px solid var(--line2);border-bottom-width:4px}
-.btn.ghost:active{border-bottom-width:2px;transform:translateY(2px)}
-.btn.sm{min-height:44px;padding:0 18px;font-size:15.5px;border-radius:14px}
+/* ---- the photograph behind a screen (#bg in index.html, photo() in app.js) ----
+   Over it lies the shade the words stand on, in the colour of the ground: '' words at the side, .wide a course (words on both
+   sides), .list a long screen of rows, .full a screen that is all rows and tables. */
+#bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;
+  --v9:color-mix(in srgb,var(--bg) 92%,transparent);--v8:color-mix(in srgb,var(--bg) 82%,transparent);--v7:color-mix(in srgb,var(--bg) 70%,transparent);--v5:color-mix(in srgb,var(--bg) 54%,transparent);--v3:color-mix(in srgb,var(--bg) 30%,transparent);--v1:color-mix(in srgb,var(--bg) 9%,transparent)}
+#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#bg img.on{opacity:1}
+#bg::after{content:"";position:absolute;inset:0}
+#bg.on::after{background:linear-gradient(270deg,var(--v8),var(--v7) 20%,var(--v5) 38%,var(--v3) 54%,var(--v1) 70%,transparent 86%),linear-gradient(0deg,var(--v8),transparent 34%),linear-gradient(180deg,var(--v5),transparent 20%)}
+#bg.wide::after{background:linear-gradient(90deg,var(--v5),var(--v3) 24%,transparent 40%),radial-gradient(ellipse 58% 84% at 47% 46%,transparent 8%,var(--v3) 34%,var(--v5) 58%,var(--v8) 100%),linear-gradient(0deg,var(--v9),var(--v5) 24%,transparent 52%),linear-gradient(180deg,var(--v5),transparent 20%)}
+#bg.list::after{background:linear-gradient(270deg,var(--v9),var(--v9) 36%,var(--v7) 52%,var(--v3) 70%,var(--v1) 84%,transparent),linear-gradient(0deg,var(--v8),transparent 30%),linear-gradient(180deg,var(--v5),transparent 20%)}
+#bg.full::after{background:var(--v8)}
+/* ---- the sky: the picture a learner picks to stand behind the screens that have no photograph of their own (settings, "רקע";
+   the files are named in looks.css) ---- it lies on the ground of the look: the files are light added to it (screen), so every
+   sky goes with every colour. The shade of #bg lies over it, so every word on such a screen stands on it and is easy to read
+   (tools/e2e_maslul.mjs measures that). A lesson, an exam and a practice round stay plain. */
+:root[data-sky]{--bg:color-mix(in srgb,var(--m-bg) 62%,#000000)}
+:root[data-sky] body:has(#bar)::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
+:root[data-sky] body:has(#bar)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
+:root[data-sky] body:has(#bar) #bg:not(.on,.full)::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
+
+/* ---- buttons, links, chips ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:99px;border:0;background:var(--pri);color:var(--on-pri);font-weight:600;font-size:19px;line-height:1.2;white-space:nowrap}
+.btn:focus-visible,.iconbtn:focus-visible,.av:focus-visible{border-radius:99px}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.btn.sm{min-height:44px;padding:0 20px;font-size:16px}
+.btn.sm .ic{width:19px;height:19px}
 .btn.wide{width:100%}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-weight:600;font-size:13.5px;white-space:nowrap}
-.chip.pri{background:var(--pris);color:var(--prii)}
-.chip.sun{background:var(--suns);color:var(--suni)}
-.chip.teal{background:var(--teals);color:var(--teali)}
-.chip.coral{background:var(--corals);color:var(--corali)}
-.chip.vio{background:var(--vios);color:var(--vioi)}
-.chip.ok{background:var(--oks);color:var(--oki)}
-.chip .ic{width:16px;height:16px}
-
-/* ---- surfaces ---- */
-.card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px}
-.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
-.card-h h2,.card-h h3{font-size:17px;font-weight:700}
-.card-h small{font-size:13.5px;color:var(--mut);font-weight:500}
-.streak{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:99px;background:var(--suns);color:var(--suni);font-weight:700;font-size:15px;white-space:nowrap}
-.streak .ic{color:var(--sund);width:20px;height:20px}
-:root:not([data-theme="light"]) .streak .ic{color:var(--sun)}
-.av{width:42px;height:42px;border-radius:50%;background:var(--vio);color:var(--on-vio);font-weight:700;display:grid;place-items:center;flex:none;border:0;padding:0;font-size:17px}
-.iconbtn{width:44px;height:44px;border-radius:14px;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;display:grid;place-items:center;color:var(--ink2);flex:none;padding:0}
-.iconbtn:active{border-bottom-width:2px;transform:translateY(2px)}
-
-/* ---- campus: top bar ---- */
-.cbar{display:flex;align-items:center;gap:12px;width:100%;max-width:1200px;margin:0 auto;padding:18px 34px 0}   /* a wide screen: the streak and the account; the side bar holds the navigation */
-.cbrand{display:flex;align-items:center;gap:12px}
-@media (min-width:761px){.cbar .cbrand{display:none}}   /* the side bar carries the name there */
-.cbrand b{font-size:21px;font-weight:800}
-.wrap{width:100%;max-width:1200px;margin:0 auto;padding:26px 34px 56px;display:flex;flex-direction:column;gap:20px}
-.hello h1{font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
-.hello p{font-size:16px;color:var(--mut)}
-.hello>.emblems{display:none}   /* on a phone, which has no side bar, they stand beside the greeting of the home screen */
-
-/* ---- "continue": the one primary action of a home screen ---- */
-.hero{position:relative;overflow:hidden;background:var(--hero) linear-gradient(112deg,transparent 58%,var(--m-hero2,var(--hero)) calc(58% + .7px));border-radius:26px;box-shadow:0 6px 0 var(--herod);color:var(--hink);padding:26px 30px;display:flex;align-items:center;gap:20px;min-height:196px}
-.hero-t{position:relative;flex:1 1 auto;max-width:min(560px,54%);display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:1}
-.hero-t small{font-size:14.5px;font-weight:600;color:var(--hsub)}
-.hero-t h2{font-size:27px;font-weight:800;line-height:1.2}
-.hero-t p{font-size:16px;color:var(--hsub2)}
-.hero-art{position:absolute;inset-inline-end:0;top:0;height:100%;width:42%;object-fit:cover;background:#05070F}          /* the photograph of the course, the one of its card (app.js, heroArt) */
-.pbar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--hink) 26%,transparent);width:100%;max-width:380px;margin:8px 0 12px;overflow:hidden;display:flex}
-.pbar i{display:block;height:100%;border-radius:99px;background:var(--hink);min-width:10px}
-
-/* ---- campus: tiles and course cards ---- */
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
-.tile{display:flex;align-items:center;gap:14px;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:20px;padding:14px 18px}
-.tile:hover,.cc:hover,.part:hover,.tp:hover{border-color:var(--pri)}
-.tile b{display:block;font-size:16px;font-weight:700;line-height:1.3}
-.tile small{display:block;font-size:14px;color:var(--mut)}
-.tile-n{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
-.tile-n .ic{width:24px;height:24px}
-.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px}
-.sec-h h2{font-size:21px;font-weight:800}
-.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
-.cc{display:flex;flex-direction:column;background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:22px;overflow:hidden}
-.cc-art{display:block;width:100%;height:128px;object-fit:cover;background:#05070F}
-.cc-b{padding:14px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1}
-.cc-b b{font-size:17.5px;font-weight:700;line-height:1.3}
-.cc-b small{font-size:14px;color:var(--mut);line-height:1.4}
-.meter{height:8px;width:100%;border-radius:99px;background:var(--sf2);overflow:hidden;display:flex;margin-top:auto}
-.meter i{display:block;background:var(--pri);border-radius:99px}
-.cc.ghost{border-style:dashed;background:transparent;align-items:center;justify-content:center;text-align:center;color:var(--mut);padding:24px;font-size:14.5px;min-height:210px;gap:8px}
-.cc.ghost:hover{border-color:var(--line2)}
-
-/* ---- course: app shell, side bar on desktop ---- */
-.app{display:flex;min-height:100vh}
-/* the side bar: the same on every screen of a wide screen, in its place (it never moves to a row on top) */
-.side{width:244px;background:var(--sf);border-inline-end:1px solid var(--line);padding:18px 14px 14px;display:flex;flex-direction:column;gap:2px;position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:25;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-#app:has(#sideNav){padding-inline-start:244px}
-.brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:4px 8px 12px}
-.brand b{font-size:24px;font-weight:800;line-height:1.1}
-.brand small{font-size:13px;color:var(--mut);font-weight:500}
-.brand .logo-mark{width:44px;height:44px}
-.brand .logo-word{height:41px}
-.brand .emblems{margin-top:2px}
-.brand .logo-word+.logo-mark{display:none}   /* the narrow bar shows the sign alone */
-.nav-g{display:flex;flex-direction:column;gap:2px;padding-top:6px}
-.nav-t{font-size:13px;font-weight:700;color:var(--mut);padding:6px 12px 4px}
-.nav-i{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15.5px;color:var(--ink2);background:none;border:0;width:100%;text-align:start}
-.nav-i .ic{flex:none}
-.nav-i:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
-.nav-flip{display:none}
-.nav-i:hover{background:var(--sf2)}
-.nav-i.on{background:var(--pris);color:var(--prii);font-weight:700}
-.badge{margin-inline-start:auto;min-width:26px;height:24px;padding:0 7px;border-radius:99px;background:var(--sun);color:var(--on-sun);font-weight:700;font-size:13px;display:grid;place-items:center}
-.seg{display:flex;background:var(--sf2);border-radius:12px;padding:4px;gap:4px;margin:8px 4px}
-.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mut);background:none;border:0}
-.seg button[aria-pressed="true"]{background:var(--sf);color:var(--ink);box-shadow:0 1px 0 var(--line2)}
-.seg .ic{width:16px;height:16px}
-.main{flex:999 1 560px;min-width:0;padding:22px 34px 48px}
-.topline{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.topline h1{font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
-.topline p{font-size:15.5px;color:var(--mut)}
-.cols{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
-.col-main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px}
-.col-side{flex:1 1 300px;max-width:360px;display:flex;flex-direction:column;gap:16px}
-
-/* ---- course: the path on a desktop, a wave of stations ---- */
-
-/* ---- course: the lessons of a chapter ---- */
-.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tp{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:16px;background:var(--sf2);font-size:14.5px;font-weight:500;line-height:1.3;color:var(--ink2);border:2px solid transparent}
-.tp-n{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--sf);color:var(--mut);border:2px solid var(--line2)}
-.tp.done .tp-n{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
-.tp.done .tp-n .ic{width:16px;height:16px;stroke-width:3}
-.tp.now{background:var(--suns);color:var(--ink);font-weight:700;border-color:var(--sun)}
-.tp.now .tp-n{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
-.tp small{display:block;font-size:12.5px;font-weight:500;color:var(--mut)}
-.tp.now small{color:var(--suni)}
-.why{font-size:15px;color:var(--mut);margin:-4px 0 12px}
-
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.week i{height:38px;border-radius:11px;background:var(--sf2);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13.5px;color:var(--mut)}
-.week i.d{background:var(--sun);color:var(--on-sun)}
-.week i.t{box-shadow:inset 0 0 0 2px var(--sun);color:var(--suni);background:var(--suns)}
-.week i.f{background:transparent;border:2px dashed var(--line2);font-weight:500}
-.big{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.mini{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.mini.first{border-top:0;padding-top:0}
-.mini-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
-.mini b{display:block;font-size:15px;font-weight:600;line-height:1.3}
-.mini small{display:block;font-size:13.5px;color:var(--mut)}
-
-/* ---- more buttons, small pieces ---- */
-.btn.sun{background:var(--sun);color:var(--on-sun);box-shadow:0 4px 0 var(--sund)}
-.btn.sun:active{box-shadow:0 1px 0 var(--sund)}
-.btn.ok:active{box-shadow:0 1px 0 var(--okd)}
-.btn[disabled]{background:var(--sf2);color:var(--mut);box-shadow:0 4px 0 var(--line2);cursor:default}
-.btn[disabled]:active{transform:none}
-.link{background:none;border:0;padding:8px 4px;font-weight:700;font-size:16px;color:var(--prii);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,var(--prii) 35%,transparent)}
-.link:hover{text-decoration-color:var(--prii)}
-.flip{transform:scaleX(-1)}
-.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--prii);font-size:15.5px;align-self:flex-start;min-height:44px}
+.btn[disabled]{background:var(--touch);color:var(--mut);box-shadow:none;cursor:default}
+.lnk,.link,.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:400;text-align:start}
+.link{color:var(--prii);font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:var(--line2)}
+.back{align-self:flex-start}
 .back .ic{width:18px;height:18px}
-.wrap.narrow{max-width:760px}
+@media (hover:hover){.btn:not(.ghost,[disabled]):hover{background:color-mix(in srgb,var(--pri) 90%,var(--on-pri))}.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}.lnk:hover,.back:hover{color:var(--ink)}.link:hover{text-decoration-color:var(--prii)}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px;white-space:nowrap;color:var(--mut)}
+.chip.pri{color:var(--prii)}
+.chip.sun{color:var(--suni)}
+.chip.teal{color:var(--teali)}
+.chip.coral{color:var(--corali)}
+.chip.vio{color:var(--vioi)}
+.chip.ok{color:var(--oki)}
+.chip .ic{width:16px;height:16px}
+.badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--sun);color:var(--on-sun);font-weight:600;font-size:13px;line-height:1;display:inline-grid;place-items:center;flex:none}
+.badge.dot{min-width:9px;width:9px;height:9px;padding:0}
+.av{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink);font-weight:600;display:grid;place-items:center;flex:none;border:0;padding:0;font-size:18px}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent);border:0;display:grid;place-items:center;color:var(--ink);flex:none;padding:0}
+@media (hover:hover){.iconbtn:hover,.who>.av:hover{background:color-mix(in srgb,var(--ink) 24%,transparent)}}
 
-/* ---- the daily practice where it waits: the hook of the streak ---- */
-.hook{display:flex;align-items:center;gap:16px;background:var(--suns);border:2px solid var(--sun);border-bottom-width:4px;border-radius:22px;padding:14px 18px}
-.hook b{display:block;font-size:17px;font-weight:800;line-height:1.3}
-.hook p{font-size:15px;color:var(--ink2);line-height:1.45}
-.hook-ic{position:relative;width:58px;height:58px;flex:none;border-radius:18px;background:var(--sun);color:var(--on-sun);display:grid;place-items:center}
-.hook-ic .ic{width:30px;height:30px}
-.hook-ic b{position:absolute;bottom:-8px;inset-inline-start:-8px;min-width:28px;height:28px;padding:0 6px;border-radius:99px;background:var(--sf);color:var(--suni);border:2px solid var(--sun);font-size:14px;font-weight:800;display:grid;place-items:center;line-height:1}
-.hook.rail{flex-direction:column;align-items:stretch;text-align:start}
-.hook.rail .hook-ic{width:50px;height:50px}
-.hook.rail .btn{width:100%}
+/* ---- the bar of every screen: the name, the places, and the letter of the learner with everything else under it ---- */
+header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;height:var(--barh);padding:0 var(--pad)}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand .logo-word{height:27px;width:auto;display:block}
+.brand .logo-mark{height:32px;width:auto;display:block}
+.brand b{font-size:22px;font-weight:600}
+#bar .emblems{padding:0;background:none;gap:9px;flex:none}
+#bar .emblems img{height:32px;width:auto}
+#bar .nav{margin-inline:auto;display:flex;gap:4px;min-width:0}
+.nav-i{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:99px;color:var(--mut);font-weight:500;white-space:nowrap}
+.nav-i[aria-current]{color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,transparent)}
+@media (hover:hover){.nav-i:hover{color:var(--ink)}}
+.nav-i:focus-visible,.menu-i:focus-visible{outline-offset:-3px;border-radius:99px}
+.who{position:relative;flex:none;margin-inline-start:auto}
+#bar .nav + .who{margin-inline-start:0}
+.menu{position:absolute;inset-inline-end:0;top:54px;width:264px;max-height:calc(100svh - 96px);overflow-y:auto;padding:8px;border-radius:18px;background:var(--sf2);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.menu-h{padding:8px 14px 12px;margin-bottom:6px;border-bottom:1px solid var(--hair)}
+.menu-h b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-h small{display:block;font-size:14px;color:var(--mut)}
+.menu-i{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:12px;background:none;text-align:start}
+.menu-i[aria-current]{font-weight:600}
+.menu-i:focus-visible{border-radius:12px}
+@media (hover:hover){.menu-i:hover{background:var(--touch)}}
+/* rows that pass under the bar fade into the ground; a screen that is one photograph has nothing passing there */
+body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transparent)}
 
-/* ---- campus: the practice line, the courses kept apart ---- */
-.tile.wide{width:100%}
-.tile.wide .grow{min-width:0}
-.week.sm{width:min(300px,42%);flex:none;gap:4px}
-.week.sm i{height:30px;border-radius:9px;font-size:12.5px}
-.side-link{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;border:2px dashed var(--line2);color:var(--ink2)}
-.side-link:hover{border-color:var(--pri);border-style:solid}
-.side-link b{display:block;font-size:16px;font-weight:700;color:var(--ink)}
-.side-link small{display:block;font-size:14px;color:var(--mut)}
-.side-link>.ic:first-child{width:26px;height:26px;color:var(--vioi)}
+/* ---- the screens of rows: a large title, and thin lines ---- */
+.wrap,.main{width:100%;max-width:calc(1080px + 2*var(--pad));padding:22px var(--pad) 80px}
+.wrap{display:flex;flex-direction:column;gap:30px}
+.wrap.narrow{max-width:calc(720px + 2*var(--pad))}
+.hello h1,.topline h1{font-size:clamp(34px,4vw,58px);font-weight:600;line-height:1.08;letter-spacing:-.012em}
+.hello p,.topline p{font-size:19px;color:var(--mut);margin-top:10px;max-width:36em}
+.topline{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sec-h h2{font-size:24px;font-weight:600}
+.card{border-top:1px solid var(--hair);padding-top:20px}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-h h2,.card-h h3{font-size:22px;font-weight:600;line-height:1.25}
+.card-h small{font-size:15px;color:var(--mut)}
+.cols{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.col-main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:30px}
+.col-side{flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:30px}
+/* a row: a mark, a name with a quiet line under it, and what it leads to */
+.tile,.side-link,.mini{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--hair)}
+.mini.first{border-top:0;padding-top:0}
+.tile b,.side-link b,.mini b{display:block;font-size:18px;font-weight:500;line-height:1.35}
+.tile small,.side-link small,.mini small{display:block;font-size:15px;color:var(--mut)}
+.tile-n,.mini-ic{width:30px;display:grid;place-items:center;flex:none;font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.tile-n .ic,.mini-ic .ic{width:25px;height:25px}
 .side-link>.ic:last-child{width:18px;height:18px;color:var(--mut)}
-.cc.row-cc{flex-direction:row}
-.cc.row-cc .cc-art{width:240px;height:auto;flex:none}
-.cc.row-cc .btn{margin-top:4px}
-.soon-card b{display:block;font-size:16px;font-weight:700}
-.soon-card small{display:block;font-size:14px;color:var(--mut)}
-.cc.ghost .ic{width:28px;height:28px}
+.tile[hidden]{display:none}
+.tile .k{display:block;font-size:15px;font-weight:500;color:var(--mut);margin-bottom:2px}
+.tile.hot .k{color:var(--suni)}
+.tile.ok .k{color:var(--oki)}
+@media (hover:hover){a.tile:hover b,a.side-link:hover b,a.rowl:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));column-gap:40px}
+.meter{height:3px;width:100%;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);overflow:hidden;display:flex}
+.meter i{display:block;background:var(--ink);border-radius:3px}
+.big{font-size:44px;font-weight:600;line-height:1;letter-spacing:-.012em;font-variant-numeric:tabular-nums}
+/* the days of the week: a dot for each, white when it was done, amber today */
+.week{display:flex;gap:16px}
+.week i{display:grid;justify-items:center;gap:8px;font-style:normal;font-size:15px;line-height:1.2;color:var(--mut)}
+.week i::before{content:"";width:24px;height:24px;border-radius:50%;border:2px solid var(--line2)}
+.week i.d::before{background:var(--ink);border-color:var(--ink)}
+.week i.t::before{border-color:var(--sun)}
+.week i.t{color:var(--ink)}
+.week i.f::before{border-color:var(--hair)}
+.week.sm{gap:11px}
+.week.sm i{font-size:13px;gap:5px}
+.week.sm i::before{width:16px;height:16px}
+.streak{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-weight:500;font-size:17px;white-space:nowrap}
+.streak .ic{color:var(--sun);width:20px;height:20px}
+/* one of a few: the chosen one stands on a light ground */
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:99px;padding:4px;gap:2px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 16px;border-radius:99px;font-size:16px;font-weight:500;color:var(--mut);background:none;border:0;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 20%,transparent);color:var(--ink)}
+.seg .ic{width:17px;height:17px}
+.empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:6vh 0}
+.empty h1,.empty h2{font-size:clamp(28px,3vw,40px);font-weight:600;line-height:1.15}
+.empty p{color:var(--mut);max-width:34em}
 
-/* ---- course: the exam closes the lessons of a chapter ---- */
-.tp.exam{border:2px dashed var(--line2);background:transparent}
-.tp.exam .tp-n{border-radius:12px}
-.tp.exam.now{border-style:solid;border-color:var(--sun);background:var(--suns)}
-.tp.exam.done{border-style:solid;border-color:var(--oks);background:var(--oks);color:var(--ink)}
-.tp.exam.done .tp-n{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
-.tp.lock{opacity:.7;cursor:default}
-.tp.lock:hover{border-color:var(--line2)}
-.tp .ic{width:16px;height:16px}
+/* ---- a screen that is one photograph: where you are, in a few words, and one button ---- */
+.home{display:grid;grid-template-rows:1fr auto;min-height:calc(100svh - var(--barh) - var(--foot));padding:0 var(--pad) 34px}
+.home .lead{align-self:center;max-width:680px;padding:10px 0 30px}
+.home h1,.course h1,.pick h1,.pick h2{font-weight:600;letter-spacing:-.012em;text-wrap:balance}
+.home h1{font-size:clamp(38px,5.2vw,76px);line-height:1.05}
+.home .lead p{margin:18px 0 0;font-size:21px;line-height:1.5;color:var(--ink2);max-width:28em}
+.home .lead,.course .lead,.chw,.shelf{text-shadow:0 0 18px color-mix(in srgb,var(--bg) 55%,transparent)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:32px;text-shadow:none}
+.acts .btn{min-width:180px}
+.acts .lnk{color:var(--ink2)}
+/* the courses at its foot, each with its own photograph, and the daily practice beside them */
+.shelf{display:flex;align-items:flex-end;gap:18px 30px;min-width:0}
+.crss{display:flex;gap:18px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px;scroll-snap-type:x proximity}
+.crss::-webkit-scrollbar{display:none}
+.crs{width:190px;flex:none;padding:0;border:0;background:none;text-align:start;scroll-snap-align:start;text-shadow:inherit}
+.crs i{position:relative;display:block;height:106px;border-radius:16px;overflow:hidden;background:var(--sf)}
+.crs img{width:100%;height:100%;object-fit:cover;display:block}
+.crs[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--ink)}
+.crs b{display:block;margin-top:12px;font-weight:500;line-height:1.3}
+.crs small{display:block;font-size:15px;color:var(--mut)}
+.crs:focus-visible{outline-offset:0;border-radius:18px}
+.crs.lock img{opacity:.4}
+.crs.lock i .ic{position:absolute;inset:0;margin:auto}
+.day{margin-inline-start:auto;flex:none;display:flex;align-items:center;gap:18px;padding:10px 8px 10px 22px;border-radius:99px}
+.day svg{width:76px;height:76px;flex:none}
+.day b{display:block;font-weight:500;font-size:20px;line-height:1.3}
+.day small{display:block;font-size:16px;color:var(--mut)}
+.day:focus-visible{border-radius:99px}
+@media (hover:hover){.day:hover{background:var(--touch)}}
+/* a round of practice is a trip around the Earth: a full arc for every answer, and the satellite where the trip has come to */
+.orb path,.trip path{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:3;stroke-linecap:round}
+.orb path.y,.trip path.y{stroke:var(--ink)}
+.orb circle,.trip circle{fill:var(--sun)}
+.day.off .orb circle{fill:color-mix(in srgb,var(--ink) 60%,transparent)}
+
+/* ---- the first visit asks one question: every course is a window to its own photograph ---- */
+.pick{display:flex;min-height:100svh;overflow-x:auto;scrollbar-width:none}
+body:has(.pick){--foot:0px}
+body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
+.pick h1{position:absolute;z-index:3;top:112px;inset-inline:0;padding:0 var(--pad);text-align:center;font-size:clamp(34px,4.4vw,64px);line-height:1.08;pointer-events:none;text-shadow:0 0 24px color-mix(in srgb,var(--bg) 60%,transparent)}
+.win{position:relative;flex:1 0 300px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 clamp(22px,3.4vw,56px) 54px;overflow:hidden}
+.win>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.win::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 46%,transparent 66%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 66%,transparent),transparent 36%)}
+.win>:not(img){position:relative;z-index:2}
+.win h2{font-size:clamp(34px,3.6vw,54px);line-height:1.05}
+.win p{font-size:21px;line-height:1.45;margin:12px 0 6px;max-width:22em}
+.win small{font-size:17px;color:var(--ink2)}
+.win .btn{margin-top:26px;min-width:160px}
+
+/* ---- the home of a course: a chapter with the question it answers, and all the chapters beside it ---- */
+.course{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);gap:40px;align-items:center;min-height:calc(100svh - var(--barh) - var(--foot));padding:0 var(--pad) 34px}
+.course .lead{max-width:640px}
+.course .nm{font-size:20px;color:var(--ink2);margin-bottom:14px}
+.course h1{font-size:clamp(34px,4.3vw,62px);line-height:1.06}
+.course .lead>p:not(.nm){margin-top:18px;font-size:21px;line-height:1.5;color:var(--ink2);max-width:26em}
+.tps{list-style:none;margin:24px 0 0;padding:0;max-width:540px}
+.tps a{display:flex;align-items:center;gap:14px;min-height:clamp(38px,5svh,44px);font-size:18px;line-height:1.3;color:var(--ink2)}
+.tps .m{width:20px;height:20px;flex:none;display:grid;place-items:center}
+.tps .m i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 50%,transparent)}
+.tps .m .ic{width:20px;height:20px;color:var(--ink)}
+.tps small{margin-inline-start:auto;font-size:16px;color:var(--mut);white-space:nowrap}
+.tps .here{color:var(--ink);font-weight:500}
+.tps .here .m i{width:12px;height:12px;background:var(--sun)}
+@media (hover:hover){.tps a:hover{color:var(--ink)}}
+.chw{min-width:0}
+.chs{list-style:none;margin:0;padding:0;max-height:calc(100svh - var(--barh) - 80px);overflow-y:auto;scrollbar-width:none}
+.chs::-webkit-scrollbar{display:none}
+.chs li.gap{margin-top:14px}
+.chs button{display:flex;align-items:center;gap:14px;width:100%;min-height:clamp(32px,4.7svh,42px);padding:3px 12px 3px 0;border:0;background:none;font-size:18px;line-height:1.25;color:var(--ink2);text-align:start}
+.chs .k{width:26px;flex:none;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.chs .k .ic{width:19px;height:19px}
+.chs .t{min-width:0}
+.chs .p{margin-inline-start:auto;width:44px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 24%,transparent);overflow:hidden;flex:none}
+.chs .p i{display:block;height:100%;background:var(--sun)}
+.chs .ok{margin-inline-start:auto;width:19px;height:19px;color:var(--ink)}
+.chs .on{color:var(--ink);font-weight:600}
+.chs .soon{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+@media (hover:hover){.chs button:hover{color:var(--ink)}}
+.chn{margin-top:14px;padding-inline-start:40px;font-size:15px;color:var(--mut)}
+
+/* ---- a wide screen that is not so wide: the emblems leave the bar, and the names come closer ---- */
+@media (max-width:1240px){#bar .emblems{display:none}#bar .nav-i{padding:0 14px}}
+@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 270px;gap:26px}.shelf{flex-wrap:wrap}}
+
+/* ---- a phone: the photograph stands above, the words come under it, and the places are at the foot ---- */
+@media (max-width:760px){
+  :root{--barh:64px;--foot:calc(66px + env(safe-area-inset-bottom,0px))}
+  .only-d{display:none!important}
+  .only-m{display:revert}
+  header.bar{gap:12px;height:calc(var(--barh) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+  .brand .logo-word{height:23px}
+  .brand .logo-mark{height:28px}
+  #bar .emblems{display:inline-flex}
+  #bar .emblems img{height:26px}
+  #bg img{height:72%}
+  #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
+  #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
+  #bg.list::after{background:linear-gradient(0deg,var(--bg) 30%,var(--v9) 54%,var(--v7) 80%,var(--v5))}
+  :root[data-sky] body:has(#bar) #bg:not(.on,.full)::after{background:var(--v7)}
+  .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+  .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;line-height:1.2;color:var(--mut);background:none;border:0;white-space:nowrap}
+  .tab.on{color:var(--ink);font-weight:500}
+  .tab .ic{width:24px;height:24px}
+  .tab .badge{position:absolute;top:2px;inset-inline-start:calc(50% + 6px)}
+  .tab .badge.dot{top:6px}
+  .wrap,.main{padding:10px 20px 36px}
+  .wrap{gap:26px}
+  .hello p,.topline p{font-size:17px}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .cols{gap:26px}
+  .col-side{max-width:none}
+  .home{padding:0 20px 14px}
+  .home .lead{align-self:end;padding:0 0 22px;max-width:none}
+  .home h1{font-size:38px}
+  .home .lead p{font-size:18px;margin-top:12px}
+  .acts{margin-top:20px;gap:4px 20px}
+  .acts .btn{width:100%}
+  .acts .lnk{margin-inline:auto}
+  .shelf{flex-direction:column;align-items:stretch;gap:14px}
+  .crss{gap:14px;margin-inline:-20px;padding-inline:20px}
+  .crs{width:calc(50vw - 27px);scroll-margin-inline:20px}
+  .crs i{height:76px;border-radius:14px}
+  .crs b{margin-top:8px}
+  .crs small{font-size:14px}
+  .day{order:-1;margin:0;padding:2px 0;gap:14px}
+  .day svg{width:54px;height:54px}
+  .day b{font-size:18px}
+  .day small{font-size:15px}
+  .pick{flex-direction:column;overflow:visible}
+  .pick h1{top:calc(74px + env(safe-area-inset-top,0px));text-align:start;font-size:33px}
+  .win{flex:1 0 41svh;padding:0 20px 24px}
+  .win:nth-of-type(1){flex-basis:calc(41svh + 60px)}
+  .win h2{font-size:32px}
+  .win p{font-size:17px;margin:6px 0 2px}
+  .win small{font-size:15px}
+  .win .btn{margin-top:14px;min-height:50px;font-size:18px}
+  .course{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:12px;padding:0 20px}
+  .course .lead{max-width:none}
+  .course .nm{font-size:16px;margin-bottom:6px}
+  .course h1{font-size:33px}
+  .course .lead>p:not(.nm){font-size:18px;margin-top:10px}
+  .course .acts{margin-top:10px}
+  .tps{display:none;margin:4px 0 12px}
+  .tpo .tps{display:block}
+  .tps a{font-size:17px;min-height:42px}
+  .inf{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--ink2);font-size:17px}
+  .inf .ic{width:18px;height:18px;transform:rotate(-90deg)}
+  .tpo .inf .ic{transform:rotate(90deg)}
+  /* the chapters on a phone are a wheel (wheel() in app.js): they turn inside the box, and the one in the middle is chosen */
+  .chs{position:relative;height:216px;max-height:none;padding:85px 0;scroll-snap-type:y mandatory;overscroll-behavior:contain;perspective:640px;-webkit-mask-image:linear-gradient(transparent,#000 34%,#000 66%,transparent);mask-image:linear-gradient(transparent,#000 34%,#000 66%,transparent)}
+  .chs li{height:46px;scroll-snap-align:center}
+  .chs li.gap{margin-top:0}
+  .chs button{min-height:46px;padding:0;font-size:19px;will-change:transform,opacity}
+  .chs .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chn{display:none}
+}
 
 /* ---- the player: a lesson, an exam, the daily practice; one step per screen ---- */
-body.in-player{background-image:none}
+body.in-player{--foot:0px}
 .player{min-height:100vh;display:flex;flex-direction:column}
 .ptop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--bg)}
 .ptop-t{font-size:16px;font-weight:700;color:var(--ink2)}
@@ -329,140 +419,6 @@ body.in-player{background-image:none}
 .done-a{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px;width:min(420px,100%)}
 .done-a .btn{width:100%;white-space:normal;text-align:center;line-height:1.3;padding-block:10px}
 
-/* ---- the phone: top line, next lesson, the vertical path, the tab bar ---- */
-.only-m{display:none}
-@media (max-width:760px){
-  .only-d{display:none!important}
-  .only-m{display:revert}
-  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .app{display:block;min-height:0}
-  #app:has(#sideNav){padding-inline-start:0}
-  .main{padding:0 16px 24px}
-  .mtop{display:flex;align-items:center;gap:10px;height:60px}
-  .mtop b{font-size:21px;font-weight:800}
-  .mtop .logo-mark{width:30px;height:30px}
-  .streak{height:38px;padding:0 12px;font-size:14.5px}
-  .av{width:38px;height:38px}
-  .topics{grid-template-columns:1fr}
-  .tabbar{position:fixed;bottom:0;inset-inline:0;z-index:30;height:calc(78px + env(safe-area-inset-bottom,0px));padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));gap:4px}
-  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);border-radius:14px;position:relative;background:none;border:0}
-  .tab.on{color:var(--prii);background:var(--pris)}
-  .tab .ic{width:24px;height:24px}
-  .tab .badge{position:absolute;top:2px;inset-inline-end:10px;min-width:20px;height:20px;font-size:11.5px;margin:0;padding:0 5px}
-  /* campus on a phone */
-  .cbar{min-height:60px;padding:8px 16px;gap:10px;max-width:none}
-  .cbrand b{font-size:19px;white-space:nowrap}
-  .streak-w{display:none}
-  .cbrand .logo-mark{width:30px;height:30px}
-  .cbrand .logo-word{height:30px}
-  .cbrand{gap:9px}
-  .cbrand .emblems{gap:6px}
-  .cbrand .emblems img{height:23px}
-  :root:not([data-theme="light"]) .cbrand .emblems{padding:3px 6px;border-radius:9px}
-  .wrap{padding:6px 16px 24px;gap:14px}
-  .hello h1{font-size:23px}
-  .hello p{font-size:15px}
-  .hello.home{position:relative}
-  .hello>.emblems{display:inline-flex;position:absolute;inset-inline-end:0;top:0;gap:7px}
-  .hello>.emblems img{height:26px}
-  :root:not([data-theme="light"]) .hello>.emblems{padding:3px 7px;top:-3px;border-radius:10px}
-  .hero{padding:18px;min-height:0;border-radius:22px}
-  .hero{flex-direction:column;align-items:stretch;padding-top:134px}          /* the photograph is a strip above the words */
-  .hero>.hero-art{inset:0 0 auto;width:100%;height:116px}
-  .hero-t{max-width:none}
-  .hero-t h2{font-size:20.5px}
-  .hero-t p{font-size:15px}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .tile{padding:10px 12px;gap:10px;border-radius:18px}
-  .tile b{font-size:14.5px}
-  .tile small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tile>span:last-child{min-width:0}
-  .tile-n{width:42px;height:42px;border-radius:13px;font-size:16px}
-  .sec-h{margin-top:4px}
-  .sec-h h2{font-size:18px}
-  .courses{display:flex;flex-direction:column;gap:10px}
-  .cc{flex-direction:row;border-radius:18px}
-  .cc-art{width:104px;height:auto;flex:none}
-  .cc-b{padding:10px 14px 12px;gap:6px}
-  .cc-b b{font-size:15.5px}
-  .cc-b small{font-size:13px}
-  .cc.ghost{min-height:0;padding:18px;flex-direction:row;gap:10px}
-  .cc.ghost br{display:none}
-}
-@media (min-width:761px) and (max-width:1100px){
-  .side{width:84px;padding:14px 10px}
-  #app:has(#sideNav){padding-inline-start:84px}
-  .side .brand b,.side .brand small,.side .nav-i span,.side .seg,.side .nav-t{display:none}
-  .side .nav-g{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
-  .side .nav-flip{display:grid;margin:8px auto}
-  .side .nav-i{justify-content:center;padding:0}
-  .side .nav-i .badge{position:absolute;margin:0;transform:translate(-14px,-14px)}
-  .side .nav-i{position:relative}
-  .side .brand{align-items:center;padding-inline:0}
-  .side .brand .logo-word{display:none}
-  .side .brand .logo-word+.logo-mark{display:block}
-  .side .emblems{flex-direction:column;padding:6px 4px}
-  .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .col-side{max-width:none}
-}
-
-/* ---- the new screens on a phone ---- */
-@media (max-width:760px){
-  .hook{padding:12px 14px;gap:12px;border-radius:18px;flex-wrap:wrap}
-  .hook-ic{width:48px;height:48px;border-radius:15px}
-  .hook-ic .ic{width:26px;height:26px}
-  .hook b{font-size:16px}
-  .hook p{font-size:14px}
-  .hook>.grow{flex:1 1 200px}
-  .hook .btn{width:100%}
-  .tile.wide{flex-wrap:wrap}
-  .week.sm{width:100%}
-  .cc.row-cc{flex-direction:column}
-  .cc.row-cc .cc-art{width:100%;height:110px}
-  .side-link{padding:12px 14px}
-  body.in-player{padding-bottom:0}
-  .ptop{padding:10px 14px;gap:10px}
-  .ptop .iconbtn{width:40px;height:40px}
-  .left{font-size:12.5px;padding:4px 10px}
-  .stage{display:flex;flex-direction:column;gap:22px;padding:8px 16px 28px}
-  .idea>h1{font-size:24px}
-  .idea>h2{font-size:22px}
-  .lead{font-size:17px}
-  .ask{position:static;width:100%;padding-top:18px;border-top:2px dashed var(--line2)}
-  .q-t,.quizq .q-t{font-size:19px}
-  .opt{min-height:54px;font-size:15.5px;padding:10px 12px;gap:12px}
-
-  .pfoot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
-  .pfoot-in{flex-wrap:wrap;gap:10px;min-height:0}
-  .pfoot-in>.btn{width:100%;min-width:0}
-  .pfoot-in>.grow{display:none}
-  .pfoot-in>.link{width:100%;text-align:center;order:2;padding:4px}
-  .fb{flex-basis:100%}
-  .fb b{font-size:16.5px}
-  .fb-i{width:36px;height:36px}
-  .fb p{font-size:14px;max-height:5.6em}
-
-  .done-s h1{font-size:23px}
-  .done-ic{width:80px;height:80px;border-radius:26px}
-}
-.mtop-b{display:flex;align-items:center;gap:8px;min-width:0}
-.plan ul{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:4px;font-size:15.5px;color:var(--ink2)}
-
-/* ---------- the in-person system: its brand line, and the tiles of today (what is on now, attendance) ---------- */
-.cbrand small{font-size:13.5px;font-weight:600;color:var(--mut);white-space:nowrap}
-.tile .grow{min-width:0}
-.tile .k{display:block;font-size:13px;font-weight:700;color:var(--prii);margin-bottom:2px}
-.tile.hot{border-color:var(--pri)}
-.tile.ok .k{color:var(--oki)}
-.tile[hidden]{display:none}
-.badge.dot{min-width:10px;width:10px;height:10px;padding:0}
-.tab .badge.dot{min-width:10px;width:10px;height:10px;padding:0;top:8px;inset-inline-end:24px}
-@media (max-width:760px){
-  .tiles.today{grid-template-columns:1fr}
-  .cbrand small{display:none}
-}
-@media (min-width:761px) and (max-width:1100px){ .cbar .streak-w{display:none} }
-
 /* ---- the in-person system: the course schedule (#/sys/schedule) ---- */
 .t-pri{--k:var(--pri);--ks:var(--pris);--ki:var(--prii)}
 .t-teal{--k:var(--teal);--ks:var(--teals);--ki:var(--teali)}
@@ -504,9 +460,6 @@ body.in-player{background-image:none}
 .nn-c b{font-size:34px;font-weight:800;line-height:1.1;color:var(--ki,var(--ink))}
 .st-tag{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--corals);color:var(--corali);font-size:12px;font-weight:700;font-style:normal;margin-inline-start:6px;vertical-align:1px}
 .lnks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.lnk{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:12px;background:var(--sf2);color:var(--prii);font-size:14.5px;font-weight:700}
-.lnk:hover{background:var(--pris)}
-.lnk .ic{width:18px;height:18px}
 .sc-ch ul,.ag{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .ch-i{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--sf2);border:0;border-radius:14px;padding:10px 14px;min-height:52px}
 .ch-i b{display:block;font-size:15.5px;font-weight:700;line-height:1.3}
@@ -1338,90 +1291,6 @@ a.md-row:hover{border-color:var(--pri)}
 @keyframes autogo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.btn.auto::after{animation:none;transform:none}}
 
-/* ---- the map of a course: the stations of the chapters (a circle with the chapter's icon), on the wheel (.wh-*) ---- */
-/* a course that is open while more chapters are on the way (courses.json "building"): one line above its map */
-.building{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--sf);border:2px solid var(--line);font-size:15px;color:var(--ink2)}
-.st-c{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;position:relative;margin-top:4px;margin-bottom:8px;background:var(--sf);color:var(--todo);border:3px solid var(--line2);box-shadow:0 5px 0 var(--line2);transition:transform .12s}
-.st-c .ic{width:30px;height:30px}
-.st-halo{position:absolute;inset:-12px;border-radius:50%;border:4px solid var(--sun);opacity:.55}
-.st-ok{position:absolute;bottom:-4px;inset-inline-end:-4px;width:26px;height:26px;border-radius:50%;background:var(--ok);color:var(--on-ok);display:grid;place-items:center;border:3px solid var(--sf)}
-.st-ok .ic{width:14px;height:14px;stroke-width:3.4}
-.here{display:inline-flex;align-items:center;gap:5px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:2px;align-self:center}
-.px:not([hidden]){display:block}
-@media (max-width:760px){
-  .px{margin-top:16px}
-}
-
-/* the wheel of the chapters (course(), wheel() in app.js): the chapters turn inside the box, the window in the middle */
-.wheel{container:wheel/inline-size;margin-top:10px;--whh:clamp(330px,calc(100svh - 360px),540px);--whi:84px}
-@media (min-width:761px){.wheel{--whh:540px;margin-top:22px}}
-.wh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pri);color:var(--on-pri);border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 var(--prid);min-height:46px}
-.wh-head b{font-size:15.5px;font-weight:700}
-.wh-head small{font-size:13px;font-weight:600;color:var(--m-on-pri,#DCE6FF);white-space:nowrap}
-.wh-box{position:relative;margin-top:12px;height:var(--whh);border-radius:26px;background:var(--sf2);border:2px solid var(--line2);overflow:hidden;isolation:isolate}
-.wh-win{position:absolute;z-index:0;inset-inline:6px;top:calc(50% - var(--whi) / 2);height:var(--whi);border-radius:22px;background:var(--pris);pointer-events:none}
-.wh-flap{position:absolute;z-index:3;inset-inline-end:-6px;top:calc(50% - 11px);width:0;height:0;border-block:11px solid transparent;border-inline-end:16px solid var(--sun);filter:drop-shadow(0 2px 0 var(--sund));transform-origin:100% 50%}
-[dir="rtl"] .wh-flap,.wh-flap:dir(rtl){transform-origin:0 50%}
-.fx-on .wh-flap.hit{animation:whflap .16s ease-out}
-@keyframes whflap{30%{transform:rotate(-28deg)}100%{transform:none}}
-.wh-list{position:relative;z-index:1;list-style:none;margin:0;height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:calc(var(--whh) / 2 - var(--whi) / 2) 0;perspective:760px;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
-.wh-list::-webkit-scrollbar{display:none}
-.wh-s{height:var(--whi);scroll-snap-align:center;display:flex;align-items:center;padding:0 14px}
-.wh-s{position:relative}
-.wh-s::before{content:"";position:absolute;inset-inline-end:7px;top:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--line2)}   /* the pegs the flapper hits */
-.wh-p{height:64px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 24px;font-size:12.5px;color:var(--mut)}
-.wh-p b{font-weight:800;font-size:13.5px;color:var(--prii);background:var(--pris);border:2px solid var(--pri);border-radius:99px;padding:3px 14px}
-.wh-p small{font-weight:600}
-.wh-p,.wh-i{will-change:transform,opacity;transform-origin:50% 50%}
-.wh-i{display:flex;align-items:center;gap:14px;width:100%;min-width:0;color:inherit;text-decoration:none;padding:6px 10px;border-radius:20px;border:2px solid transparent;transition:background-color .15s,border-color .15s}
-.wh-i .st-c{margin:0;flex:none;width:54px;height:54px;transition:width .15s,height .15s}
-.wh-i .st-c .ic{width:26px;height:26px}
-.wh-i.done .st-c{background:var(--pri);border-color:var(--pri);color:var(--on-pri);box-shadow:0 4px 0 var(--prid)}
-.wh-i.now .st-c{background:var(--sun);border-color:var(--sun);color:var(--on-sun);box-shadow:0 5px 0 var(--sund)}
-.wh-i.on{background:var(--sf);border-color:var(--line2);border-bottom-width:4px}
-.wh-i.now.on{border-color:var(--sun)}
-.wh-i.on .st-c{width:62px;height:62px}
-.wh-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.wh-t b{display:block;font-size:15.5px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.wh-t small{display:block;font-size:13px;color:var(--mut)}
-.wh-t .here{font-size:11.5px;padding:1px 9px;margin:0;align-self:flex-start}
-.wh-i.todo b{font-weight:600;color:var(--ink2)}
-.wh-i.soon{opacity:.6}
-.wh-i.soon .st-c{background:transparent;border-style:dashed;box-shadow:none;color:var(--mut)}
-.wh-go{width:18px;height:18px;color:var(--mut);flex:none}
-.wh-i.on .wh-go{color:var(--pri)}
-.wh-i .st-halo{inset:-8px;border-width:3px}
-.wh-hint{text-align:center;font-size:13px;color:var(--mut);margin:10px 0 0}
-.px-off{display:none!important}
-/* on the computer: the wheel beside the card of the chapter in the window (its topics, the way in) */
-.wh-grid{display:block}
-@media (min-width:761px){
-  .wh-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(min(290px,54%),1fr);gap:18px;margin-top:12px;align-items:stretch}
-  .wh-grid .wh-box{margin-top:0}
-  .wh-det{background:var(--sf);border:2px solid var(--line2);border-bottom-width:4px;border-radius:26px;padding:24px 26px;height:var(--whh);overflow:auto}
-  .wh-d{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-  .wh-d[hidden]{display:none}
-  .wh-d>.st-c{width:76px;height:76px;margin:0 0 6px}
-  .wh-d>.st-c .ic{width:34px;height:34px}
-  .wh-d>.st-c.done{background:var(--pri);border-color:var(--pri);color:var(--on-pri);box-shadow:0 5px 0 var(--prid)}
-  .wh-d>.st-c.now{background:var(--sun);border-color:var(--sun);color:var(--on-sun);box-shadow:0 5px 0 var(--sund)}
-  .wh-dn{font-size:13.5px;font-weight:700;color:var(--mut)}
-  .wh-d h3{margin:0;font-size:24px;line-height:1.25;font-weight:800}
-  .wh-q{margin:0;color:var(--ink2);font-size:16px}
-  .wh-ls{list-style:none;margin:8px 0 10px;padding:0;width:100%;display:flex;flex-direction:column;gap:4px}
-  .wh-ls a{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;color:inherit;text-decoration:none;font-size:15px;font-weight:600}
-  .wh-ls a:hover{background:var(--sf2)}
-  .wh-ls i{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;background:var(--sf2);border:2px solid var(--line2);color:var(--mut)}
-  .wh-ls i .ic{width:14px;height:14px;stroke-width:3}
-  .wh-ls li.done i{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
-  .wh-ls span{flex:1;min-width:0}
-  .wh-ls small{color:var(--mut);font-size:13px;font-weight:500}
-  .wh-d .btn{margin-top:auto}
-}
-/* beside the side column a small computer has no room for both: the card goes under the wheel */
-@container wheel (max-width:600px){.wh-grid{grid-template-columns:minmax(0,1fr)}.wh-det{height:auto}}
-
 /* ---- a short video in a card ---- */
 .vid{margin:0;display:flex;flex-direction:column;gap:8px;scroll-margin-top:150px}
 .vid video{width:100%;aspect-ratio:16/9;border-radius:18px;background:#0A0F26;display:block}
@@ -1434,56 +1303,6 @@ a.md-row:hover{border-color:var(--pri)}
 
 .ic.flip{transform:scaleX(-1)}
 
-/* ---------- Riki's circle at the corner ---------- */
-.rk-fab{--fab-bottom:20px;position:fixed;z-index:30;bottom:calc(var(--fab-bottom) + env(safe-area-inset-bottom,0px));inset-inline-end:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
-.rk-fab>*{pointer-events:auto}
-.rk-fab-b{order:2;position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--sf);border:2px solid var(--line2);color:var(--mut);box-shadow:0 2px 0 var(--line2),0 6px 20px rgba(0,0,0,.22);cursor:pointer}
-.rk-fab-p{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,var(--rk-night2),var(--rk-night) 70%);filter:saturate(.8)}
-.rk-fab-p svg{width:100%;height:100%;overflow:hidden}
-.rk-fab-p .star,.rk-fab-p .o-ticks,.rk-fab-p .o-track,.rk-fab-p .sat-arm{display:none}
-.rk-fab-p *{animation:none!important;transition:none!important}
-.rk-fab.on .rk-fab-p{filter:none}
-.rk-fab-l{position:absolute;top:-4px;inset-inline-end:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);border:2px solid var(--line2);color:var(--ink2)}
-.rk-fab-l .ic{width:11px;height:11px;stroke-width:2.6}
-.rk-fab.on .rk-fab-b{border-color:var(--prii);color:var(--prii)}
-.rk-fab-n{order:1;margin:0;max-width:240px;padding:12px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--line2);box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:14px;line-height:1.5;color:var(--ink2)}
-.rk-fab-n[hidden]{display:none}
-.rk-fab-n b{display:block;color:var(--ink);font-size:15px}
-@media (max-width:760px){
-  .rk-fab{inset-inline-end:14px}
-  .rk-fab-b{width:48px;height:48px}
-}
-
-/* ---- the campus shell [core]: the user button with its gear, "my courses", the streak, the personal area, the settings,
-        the forms of the inquiries (2026-12-20) ---- */
-/* the settings are not one more row of the navigation: a round gear attached to the user button */
-.uchip{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px;border-radius:18px;background:var(--sf2)}
-.uchip-me{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:2px;border-radius:14px}
-.uchip-me .av{width:36px;height:36px;font-size:15.5px}
-.uchip-me .av .ic{width:18px;height:18px}
-.uchip-t{min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.uchip-t b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uchip-t small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uchip-me:hover b{text-decoration:underline}
-.uset{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:var(--sf);border:1px solid var(--line2)}
-.uset .ic{width:20px;height:20px;transition:transform .2s cubic-bezier(.23,1,.32,1)}
-.uset:hover{color:var(--ink);border-color:var(--pri)}
-@media (hover:hover) and (pointer:fine){.uset:hover .ic{transform:rotate(30deg)}}
-.uset.on{background:var(--pris);color:var(--prii);border-color:var(--pri)}
-.uset:focus-visible,.uchip-me:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.upill{display:inline-flex;align-items:center;flex:none}
-.upill .upill-set{display:none}                 /* a wide screen: the gear is at the foot of the side bar */
-@media (prefers-reduced-motion:reduce){.uset .ic{transition:none}.uset:hover .ic{transform:none}}
-@media (min-width:761px) and (max-width:1100px){
-  .uchip{flex-direction:column;padding:6px 4px;gap:8px;background:none}
-  .uchip-t{display:none}
-  .uchip-me{flex:none;padding:0}
-}
-@media (max-width:760px){
-  .upill{gap:0;padding:3px;border-radius:99px;background:var(--sf);border:1px solid var(--line2)}
-  .upill .av{width:34px;height:34px;font-size:15px}
-  .upill .upill-set{display:grid;width:34px;height:34px;border:0;background:none;margin-inline-start:2px}
-}
 
 /* my courses */
 a.cc.ghost{color:var(--ink2)}
@@ -1695,12 +1514,6 @@ a.mng-c:hover{border-color:var(--pri)}
   .tm-v{white-space:normal}
 }
 
-/* Riki's circle on the screens of the campus: above the tab bar of a phone, and the end of a page clears it */
-@media (max-width:760px){
-  .tabbar + .rk-fab{--fab-bottom:90px}
-  body:has(.tabbar + .rk-fab){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-}
-
 /* ---------- the tab bar of an iPhone (html.iphone, index.html) ----------
    The tab bar of Apple's own kit (iOS 27, light and dark), measured on Apple's pictures of it: 62 high, 21 from the sides,
    neutral glass with a hairline, black (white) filled icons and 10px names, the open tab in the system's blue on a lighter
@@ -1716,9 +1529,7 @@ a.mng-c:hover{border-color:var(--pri)}
   html.iphone:not([data-theme="light"]){--tb-ink:#fff;--tb-on:#0091FF;--gl:rgba(16,16,18,.68);--gl-in:none;
     --gl-rim:inset 0 .75px .5px rgba(255,255,255,.34),inset 0 -.75px .5px rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.13);--gl-sh:0 6px 20px rgba(0,0,0,.3);
     --gl-lens:rgba(255,255,255,.12);--gl-lens-sh:inset 0 0 0 .5px rgba(255,255,255,.07);--gl-lift:rgba(255,255,255,.1);--gl-lift-rim:inset 0 1px .5px rgba(255,255,255,.5),inset 0 -1px .5px rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.2)}
-  html.iphone body{padding-bottom:calc(var(--tb-t) + 20px)}
-  html.iphone body:has(.tabbar + .rk-fab){padding-bottom:calc(var(--tb-t) + 76px)}
-  html.iphone .tabbar + .rk-fab{bottom:calc(var(--tb-t) + 12px)}
+  html.iphone{--foot:calc(var(--tb-t) + 14px)}
   html.iphone .sc-pop,html.iphone .sc-pop.in,html.iphone .rk-form{bottom:calc(var(--tb-t) + 8px)}
   html.iphone .toast{bottom:calc(var(--tb-t) + 16px)}
   html.iphone .tabbar{bottom:var(--tb-b);inset-inline:21px;max-width:460px;margin-inline:auto;height:62px;padding:4px 7px;gap:0;background:none;border:0;border-radius:31px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

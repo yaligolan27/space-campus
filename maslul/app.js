@@ -94,7 +94,7 @@
   function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
   var PACKS = {};                                 /* chapter id -> pack (promise), loaded when a lesson opens */
-  var VIEW = { part: null, chapter: null };       /* what the course screen shows, when the learner picks a part or a chapter */
+  var VIEW = {};                                  /* what the course screen shows: the chapter that was chosen on it, or the one the learner came back from */
   var LEAVE = null;                               /* what the open screen must undo when another one opens */
   /* the two spaces of the same screens: the campus of the digital courses, and the system of the in-person course, with
      its own record, its own daily practice, the schedule, the attendance, Riki and, for its staff, the commanders' system
@@ -193,27 +193,13 @@
     var n = (hint() || {}).n;
     return n ? w + ', ' + n : w;
   }
-  function avatar() {                            /* the user button: the personal area of the space, where my details are too */
-    var n = (hint() || {}).n || '', sys = SP && SP.sys;
-    return '<a class="av" href="' + (sys ? SYS_LINKS.me : '#/me') + '" aria-label="' + esc(n ? 'האזור האישי של ' + n : 'האזור האישי') + '">' + (n ? esc(n.trim().charAt(0)) : ic('user')) + '</a>';
-  }
-  /* The settings button (the user, 2026-12-20): not one more row of the navigation, but the gear every digital system has,
-     attached to the user button: at the foot of the side bar on a wide screen, beside the user button at the top of a phone. */
+  function letter() { var n = ((hint() || {}).n || '').trim(); return n ? esc(n.charAt(0)) : ic('user'); }
   function setHref() { return SP && SP.sys ? '#/sys/settings' : '#/settings'; }
   function roleWord() {
     var h = hint() || {};
     if (SP && SP.sys) return h.a ? 'מנהל/ת מערכת' : h.l ? 'סגל בכיר' : h.s ? 'מפקד/ת' : h.g ? 'מרצה' : h.t ? 'חניך/ה' : '';
     return h.a ? 'מנהל/ת מערכת' : h.o ? 'אחראי/ת קורס' : h.cm ? 'מפקד/ת' : 'לומד/ת';
   }
-  function gear(cls, on) {
-    return '<a class="uset' + (cls ? ' ' + cls : '') + (on ? ' on" aria-current="page' : '') + '" href="' + setHref() + '" aria-label="הגדרות" title="הגדרות">' + ic('gear') + '</a>';
-  }
-  function userChip(here) {                      /* the foot of the side bar: who is signed in, and the gear */
-    var h = hint() || {}, n = h.n || '', w = roleWord();
-    return '<div class="uchip"><a class="uchip-me" href="' + (SP.sys ? SYS_LINKS.me : '#/me') + '" title="האזור האישי"><span class="av" aria-hidden="true">' + (n ? esc(n.trim().charAt(0)) : ic('user')) + '</span>' +
-      '<span class="uchip-t"><b>' + esc(n || 'החשבון שלי') + '</b>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</span></a>' + gear('', here === setHref()) + '</div>';
-  }
-  function userPill() { return '<span class="upill">' + avatar() + gear('upill-set') + '</span>'; }     /* the top of a screen */
 
   /* ---------- the record: the same one as the current campus (hub/app.js store) ---------- */
   function dayKey(d) { var x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
@@ -613,31 +599,13 @@
     change(function (s) { var now = Date.now(); ids.forEach(function (id) { if (!s.cards[id]) s.cards[id] = { due: now + DAY, topic: pack.id, seeded: now }; }); });
   }
 
-  /* ---------- the theme: one choice for the whole site (campus:theme) ---------- */
-  function setTheme(t) {
-    LOOK_T = null;
-    R.setAttribute('data-theme', t);
-    try { localStorage.setItem('campus:theme', t); } catch (e) {}
-    barColor();
-    [].forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === t)); });
-    var tb = document.getElementById('themeBtn'); if (tb) tb.innerHTML = ic(t === 'light' ? 'moon' : 'sun');
-    if (GL && GL.pk && document.getElementById('glBody')) {                   /* the drawings of the glossary are drawn again in the new colours */
-      [].forEach.call(document.querySelectorAll('#glBody .gl-v[data-v]'), function (v) { if (v.firstChild) { v.style.minHeight = v.offsetHeight + 'px'; v.innerHTML = ''; } });
-      glViz();
-    }
-  }
-  function themeBtn() { return '<button class="iconbtn nav-flip" type="button" id="themeBtn" data-theme-flip aria-label="מעבר בין בהיר לכהה">' + ic(R.getAttribute('data-theme') === 'light' ? 'moon' : 'sun') + '</button>'; }   /* the narrow side bar */
-  function themeSeg() {
-    return '<div class="seg" role="group" aria-label="מצב תצוגה"><button type="button" data-theme-set="light" aria-pressed="' + (R.getAttribute('data-theme') === 'light') + '">' + ic('sun') + 'בהיר</button><button type="button" data-theme-set="dark" aria-pressed="' + (R.getAttribute('data-theme') !== 'light') + '">' + ic('moon') + 'כהה</button></div>';
-  }
-
   /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
      Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font},
-     so campus-sync.js carries it to the account and the look is the same on every device; day or night stays with the
-     device (campus:theme). The colours are looks.css (engine/looks.json) under data-look, the sky is a picture there under
-     data-sky, the font is --m-font under data-font (app.css): a look never changes a screen, a size or a word, and the logo
-     is one for everybody. A world is colours and a sky that go together, with their day or night, in one press. The pictures
-     of the courses are not a part of it: each course has its own (coverArt).
+     so campus-sync.js carries it to the account and the look is the same on every device. The colours are looks.css
+     (engine/looks.json) under data-look, the sky is a picture there under data-sky, the font is --m-font under data-font
+     (app.css): a look never changes a screen, a size or a word, and the logo is one for everybody. The sky stands behind the
+     screens that have no photograph of their own. A world is colours and a sky that go together, in one press. The
+     photographs of the courses are not a part of it: each course has its own (photo).
      index.html sets all of it before the first paint. How to add any of these: docs/looks.md. */
   var LOOK_KEY = 'campus:look';
   var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the next two */
@@ -672,26 +640,25 @@
   /* a pick is marked at once and shows spreading from the finger; the screen itself is not drawn again */
   function lookPick(what, id, x, y) {
     var k = lookNow(), w = what === 'w' && WORLDS.filter(function (o) { return o.id === id; })[0];
-    if (w) lookSet({ c: w.c, b: w.b, f: k.f }, w.t, x, y);
-    else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, null, x, y); }
+    if (w) lookSet({ c: w.c, b: w.b, f: k.f }, x, y);
+    else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, x, y); }
   }
-  var LOOK_N = 0, LOOK_T = null;                                              /* the last pick wins, whichever sky arrives first; the day or night of a world that is on its way */
-  function lookSet(k, theme, x, y) {
-    var was = lookNow(), now = R.getAttribute('data-theme'), n = ++LOOK_N;
-    if (theme) LOOK_T = theme === now ? null : theme;
+  var LOOK_N = 0;                                                             /* the last pick wins, whichever sky arrives first */
+  function lookSet(k, x, y) {
+    var was = lookNow(), n = ++LOOK_N;
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
     if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush();
     lookMark(k);
-    if (was.c === k.c && was.b === k.b && !LOOK_T) { lookShow(); return; }
-    skyReady(k.b, LOOK_T || now, function () { if (n === LOOK_N) spread(function () { if (LOOK_T) setTheme(LOOK_T); lookShow(); }, x, y); });
+    if (was.c === k.c && was.b === k.b) { lookShow(); return; }
+    skyReady(k.b, function () { if (n === LOOK_N) spread(lookShow, x, y); });
   }
   /* the picture of the sky is brought before it shows, so it comes in whole; a slow network does not hold the pick */
-  function skyReady(id, theme, then) {
+  function skyReady(id, then) {
     if (id === 'none') { then(); return; }
     var im = new Image(), done = false;
     function go() { if (!done) { done = true; then(); } }
     im.onload = im.onerror = go; setTimeout(go, 1500);
-    im.src = 'media/sky/' + id + '-' + (theme === 'light' ? 'd' : 'n') + (matchMedia('(max-aspect-ratio:4/5)').matches ? 't' : 'w') + '.webp';
+    im.src = 'media/sky/' + id + '-n' + (matchMedia('(max-aspect-ratio:4/5)').matches ? 't' : 'w') + '.webp';
   }
   function spread(paint, x, y) {
     if (!document.startViewTransition || !R.animate || x == null || matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(); return; }
@@ -711,11 +678,11 @@
       return '<button type="button" class="lk c" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
-  /* a world: its sky on its own ground, by its own day or night, and the "continue" card in its colours */
+  /* a world: its sky on its own ground, and the main button in its colours */
   function worldTiles() {
     var k = lookNow();
     return '<div class="lk-g four" role="group" aria-label="עולמות">' + WORLDS.map(function (w) {
-      return '<button type="button" class="lk" data-pick="w:' + esc(w.id) + '" aria-pressed="' + worldOn(k, w) + '"><span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"' + (w.t ? ' data-m="' + esc(w.t) + '" style="background-color:' + esc(w.g) + '"' : '') + '></i><i class="h"></i></span><b>' + esc(w.n) + '</b>' + ic('check') + '</button>';
+      return '<button type="button" class="lk" data-pick="w:' + esc(w.id) + '" aria-pressed="' + worldOn(k, w) + '"><span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"></i><i class="h"></i></span><b>' + esc(w.n) + '</b>' + ic('check') + '</button>';
     }).join('') + '</div>';
   }
   function skyTiles() {
@@ -736,79 +703,113 @@
      tools/build_maslul.py. It is on the card of the course and on the "continue" card, the same for every learner, and nobody
      changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
-  var SYS_COVER = '../assets/covers/dish.webp';
-  function coverImg(src, cls) { return '<img class="' + (cls || 'cc-art') + '" src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
-  function coverArt(cat) { return coverImg(cat.cover); }
-  function heroArt(sys) { return coverImg(sys || SP.sys ? SYS_COVER : C.cat.cover, 'hero-art'); }
-  var ART = { system: coverImg(SYS_COVER) };
+  var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp';
+  function coverImg(src) { return '<img src="' + esc(src) + '" alt="" decoding="async" draggable="false">'; }
+  /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
+     drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
+     sides (a course), 'list' a long screen of rows. A screen that does not ask for one has the ground, or the sky the learner
+     picked (route). */
+  var BG = document.getElementById('bg'), BG_ASKED = false;
+  function photo(src, how) {
+    BG_ASKED = true;
+    var last = BG.lastElementChild, was = [].slice.call(BG.children), im;
+    BG.className = src ? 'on' + (how ? ' ' + how : '') : '';
+    if (!src) { BG.textContent = ''; return; }
+    if (last && last.getAttribute('src') === src) return;
+    function show() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 700); }
+    im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
+    if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
+  }
   /* ---------- pieces shared by the screens ---------- */
-  /* The main navigation of a wide screen: one side bar, the same on every screen of the space. The user (12-14, 21:54 and
-     21:56 IL): the options stand at the side as in the previous system, never a row that jumps to the top, and the bar joins
-     the groups of the previous system (learning, the course, managing the course) with the rows of the new screens. The
-     phone keeps the tab bar at the bottom. markNav() marks the row of the screen that is open, after every change of address
-     (the commanders' system and the dashboard route their own screens and are not drawn again). */
-  function sideNav(pr) {
-    var h = hint() || {}, g = [], due = pr && pr.k === 'due', st = SYS_LINKS.staff;
-    if (SP.sys) {
-      g.push(['לימוד', [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'],
-        [SYS.practice, 'flame', 'תרגול יומי', '', due ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : ''],
-        [SYS_LINKS.riki, 'chat', 'מלמדים את ריקי'], [SYS_LINKS.me, 'user', 'האזור האישי']]]);
-      g.push(['מהלך הקורס', [[SYS_LINKS.schedule, 'calendar', 'לוח הזמנים']].concat(h.t || h.k ? [[SYS_LINKS.checkin, 'pin', 'נוכחות']] : [])]);
-      if (h.s) {
-        var rows = [[st + '/today', 'cmd', 'מערכת המפקדים', st]];
-        if (h.a || h.l) rows.push([st + '/requests', 'req', 'בקשות הצטרפות'], [st + '/team', 'key', h.a ? 'סגל והרשאות' : 'סגל המחזור']);
-        if (h.a) rows.push([st + '/users', 'users', 'משתמשים']);
-        rows.push(h.a ? [SYS_LINKS.admin, 'chart', 'לוח בקרה'] : [SYS_LINKS.admin + '/course', 'chart', 'סטטיסטיקת הקורס', SYS_LINKS.admin]);
-        g.push(['ניהול הקורס', rows]);
-      }
-    } else {
-      /* the campus (the user, 2026-12-20): my courses (a course is opened from its card there, so the bar stays short with
-         many courses, and the systems of the in-person courses are an appendix of that screen), the streak, the personal
-         area; management for who manages; and the two ways to write to the team that builds the courses */
-      g.push(['לימוד', [['#/', 'book', 'הקורסים שלי'],
-        ['#/practice', 'flame', 'סטריק', '', due ? '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>' : ''],
-        ['#/me', 'user', 'האזור האישי']]]);
-      if (manages()) g.push(['ניהול', [['#/manage', 'key', manageWord(true), '', inboxBadge()]]]);
-      g.push(['פניות', [['#/contact', 'mail', 'יצירת קשר'], ['#/request-course', 'plus', 'בקשה לקורס חדש']]]);
-    }
-    var here = navHere(), best = null, top = 0;
-    g.forEach(function (x) { x[1].forEach(function (r) { var k = navScore(here, r[0], r[3]); if (k > top) { top = k; best = r; } }); });
-    var foot = SP.sys ? ['#/', 'grid', 'קמפוס חלל'] : null;
-    return '<nav class="side only-d" id="sideNav" aria-label="ניווט ראשי">' +
-      (SP.sys ? '<a class="brand" href="#/sys">' + MARK + '<b>אפולו</b><small>מחזור י״ח · קורס פרונטלי</small>' + EMBLEMS + '</a>'
-        : '<a class="brand" href="#/">' + LOGO + MARK + '<small>הקורסים הדיגיטליים</small>' + EMBLEMS + '</a>') +
-      g.map(function (x) {
-        return '<div class="nav-g" role="group" aria-label="' + esc(x[0]) + '"><span class="nav-t">' + esc(x[0]) + '</span>' + x[1].map(function (r) {
-          return '<a class="nav-i' + (r === best ? ' on" aria-current="page' : '') + '" href="' + r[0] + '"' + (r[3] ? ' data-m="' + r[3] + '"' : '') + ' title="' + esc(r[2]) + '">' + ic(r[1]) + '<span>' + esc(r[2]) + '</span>' + (r[4] || '') + '</a>';
-        }).join('') + '</div>';
-      }).join('') +
-      '<span class="grow"></span>' + themeSeg() + themeBtn() +
-      (foot ? '<a class="nav-i" href="' + foot[0] + '" title="' + esc(foot[2]) + '">' + ic(foot[1]) + '<span>' + esc(foot[2]) + '</span></a>' : '') + userChip(here) + '</nav>';
+  /* ---------- the places ----------
+     The navigation of every screen is these two lists, and the names stand only here (the user, 2026-12-23: somebody new finds
+     the way with no effort). places(): where a learner goes every day, always in view, at the top of a wide screen and at the
+     foot of a phone. menuRows(): everything else, one press away under the letter of the learner.
+     u the address, m the address its screens begin with, i the icon and t the short name on a phone, b a mark beside the name,
+     wide: only on a wide screen. */
+  function places(pr) {
+    var h = hint() || {}, due = pr && pr.k === 'due' ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '';
+    if (!SP.sys) return [{ u: '#/', i: 'book', n: 'הקורסים' }, { u: '#/practice', i: 'soon', n: 'תרגול יומי', b: due }, { u: '#/me', i: 'chart', n: 'ההתקדמות שלי', t: 'ההתקדמות' }]
+      .concat(manages() ? [{ u: '#/manage', i: 'key', n: manageWord(true), t: manageWord(false), b: inboxBadge() }] : []);
+    /* the course staff on a phone: the commanders' system is their daily tool, in the place of the practice */
+    var cmd = h.s && !h.t;
+    return [{ u: '#/sys', i: 'home', n: 'הבית' }, { u: '#/sys/course', i: 'path', n: 'המסלול' }, { u: SYS_LINKS.schedule, i: 'calendar', n: 'לוח הזמנים', t: 'לו״ז' },
+      { u: SYS.practice, i: 'soon', n: 'תרגול יומי', t: 'תרגול', b: due, wide: cmd }]
+      .concat(h.s ? [{ u: SYS_LINKS.staff + '/today', m: SYS_LINKS.staff, i: 'users', n: 'מערכת המפקדים', t: 'מפקדים', wide: !cmd }] : [])
+      .concat([{ u: SYS_LINKS.me, i: 'chart', n: 'ההתקדמות שלי', t: 'ההתקדמות' }]);
+  }
+  function menuRows() {
+    var h = hint() || {}, st = SYS_LINKS.staff, o = COURSES[SYS_COURSE], out;
+    if (!SP.sys) return [{ u: setHref(), n: 'הגדרות' }, member() ? { u: '#/sys', n: 'מערכת ' + o.name } : { u: '#/in-person', n: 'קורסים פרונטליים' },
+      { u: '#/contact', n: 'יצירת קשר' }, { u: '#/request-course', n: 'בקשה לקורס חדש' }];
+    out = h.t || h.k ? [{ u: SYS_LINKS.checkin, n: 'נוכחות' }] : [];
+    out.push({ u: SYS_LINKS.riki, n: 'מלמדים את ריקי' });
+    if (h.a || h.l) out.push({ u: st + '/requests', n: 'בקשות הצטרפות' }, { u: st + '/team', n: h.a ? 'סגל והרשאות' : 'סגל המחזור' });
+    if (h.a) out.push({ u: st + '/users', n: 'משתמשים' }, { u: SYS_LINKS.admin, n: 'לוח בקרה' });
+    else if (h.s) out.push({ u: SYS_LINKS.admin + '/course', m: SYS_LINKS.admin, n: 'סטטיסטיקת הקורס' });
+    return out.concat([{ u: setHref(), n: 'הגדרות' }, { u: '#/', n: 'קמפוס חלל' }]);
+  }
+  /* The top of every screen with the navigation. On a phone the places are the tabs at its foot (tabbar). markNav() marks the
+     place of the open screen after every change of address: the commanders' system, the dashboard and the management change
+     their own screens and are not drawn again. */
+  function bar(pr, bare) {                       /* bare: the first visit, which has no places yet */
+    var P = bare ? [] : places(pr), M = menuRows(), on = hereIn(P), at = on < 0 ? hereIn(M) : -1;
+    var n = (hint() || {}).n || '', w = roleWord();
+    function row(cls, r, me) { return '<a class="' + cls + '" href="' + r.u + '"' + (r.m ? ' data-m="' + r.m + '"' : '') + (me ? ' aria-current="page"' : '') + '>' + esc(r.n) + (r.b || '') + '</a>'; }
+    return '<header class="bar" id="bar"><a class="brand" href="' + SP.home + '">' + (SP.sys ? MARK + '<b>אפולו</b>' : LOGO) + '</a>' + EMBLEMS +
+      (bare ? '' : '<nav class="nav only-d" aria-label="ניווט ראשי">' + P.map(function (r, i) { return row('nav-i', r, i === on); }).join('') + '</nav>') +
+      '<div class="who"><button type="button" class="av" data-who aria-expanded="false" aria-controls="whoMenu" aria-label="' + esc(n ? 'החשבון של ' + n : 'החשבון שלי') + '">' + letter() + '</button>' +
+      '<div class="menu" id="whoMenu" hidden>' + (n || w ? '<p class="menu-h"><b>' + esc(n || 'החשבון שלי') + '</b>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</p>' : '') +
+      '<nav aria-label="עוד">' + M.map(function (r, i) { return row('menu-i', r, i === at); }).join('') + '</nav>' +
+      '<button type="button" class="menu-i" data-out>התנתקות</button></div></div></header>';
   }
   function inboxBadge() {                        /* an admin: inquiries and accounts that wait (the account note) */
     var h = hint() || {}, n = h.a ? +h.ib || 0 : 0;
     return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
   }
-  /* the address whose row the navigation marks: the commanders' view of a trainee belongs to the commanders' system; in
+  /* the address whose place the navigation marks: the commanders' view of a trainee belongs to the commanders' system; in
      the campus a course, the in-person courses and their system seen by somebody not in its course (its join card) are
-     all reached from "הקורסים שלי" and belong to it */
+     all reached from "הקורסים" and belong to it */
   function navHere() {
     var h = location.hash || '#/';
     if (h === VIEW_HASH) return SYS_LINKS.staff;
-    if (!SP.sys && (/^#\/sys(\/|$)/.test(h) || /^#\/course\//.test(h) || h === '#/in-person')) return '#/';
+    if (!SP.sys && (/^#\/sys(\/|$)/.test(h) || /^#\/course\//.test(h))) return '#/';
     return h;
   }
   function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : h === m || h.indexOf(m + '/') === 0 ? m.length : 0; }
-  function markNav() {
-    var nav = document.getElementById('sideNav'); if (!nav) return;
-    var h = navHere(), best = null, top = 0;
-    [].forEach.call(nav.querySelectorAll('.nav-i,.uset'), function (a) {       /* the gear is the row of the settings screen */
-      var k = navScore(h, a.getAttribute('href'), a.getAttribute('data-m'));
-      if (k > top) { top = k; best = a; }
-      a.classList.remove('on'); a.removeAttribute('aria-current');
-    });
-    if (best) { best.classList.add('on'); best.setAttribute('aria-current', 'page'); }
+  function hereIn(list) {
+    var h = navHere(), best = -1, top = 0;
+    list.forEach(function (r, i) { var k = navScore(h, r.u, r.m); if (k > top) { top = k; best = i; } });
+    return best;
   }
+  function markNav() {
+    var b = document.getElementById('bar'); if (!b) return;
+    function mark(q, off) {
+      var a = [].slice.call(b.querySelectorAll(q)), i = off ? -1 : hereIn(a.map(function (x) { return { u: x.getAttribute('href'), m: x.getAttribute('data-m') }; }));
+      a.forEach(function (x, k) { if (k === i) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      return i >= 0;
+    }
+    mark('a.menu-i', mark('.nav-i'));
+  }
+  /* the menu under the letter: a press on the letter opens and closes it; Escape, a press elsewhere, a row that was chosen and
+     the focus leaving it close it. While it is open nothing is drawn again under it (data-hold, quiet()) */
+  function whoOpen(on) {
+    var b = document.querySelector('[data-who]'), m = document.getElementById('whoMenu'); if (!b || !m || m.hidden === !on) return;
+    m.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (on) m.setAttribute('data-hold', ''); else m.removeAttribute('data-hold');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target, m = document.getElementById('whoMenu'); if (!m || !t.closest) return;
+    if (t.closest('[data-who]')) { whoOpen(m.hidden); return; }
+    var out = t.closest('[data-out]');
+    if (out && window.CampusAuth && window.CampusAuth.signOut) { out.disabled = true; window.CampusAuth.signOut(); return; }
+    if (!t.closest('#whoMenu') || t.closest('#whoMenu a')) whoOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    var m = document.getElementById('whoMenu');
+    if (e.key === 'Escape' && m && !m.hidden) { whoOpen(false); document.querySelector('[data-who]').focus(); }
+  });
+  document.addEventListener('focusin', function (e) { if (e.target.closest && !e.target.closest('.who')) whoOpen(false); });
   /* ---------- the tab bar of an iPhone ----------
      The user (2026-12-22): on an iPhone only, the bar of Apple's UI kit. Apple has no kit for web pages, so this is its look
      and its behaviour drawn here: a floating glass bar, filled icons (ours, SF Symbols are not for the web), and a lens
@@ -824,7 +825,8 @@
     key: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.9" cy="16.1" r="3.7" stroke-width="3.3"/><path d="M11.3 12.7 20 4M16 8l3.2 3.2" stroke-width="2.8"/></g>',
     path: '<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></g><circle cx="5.8" cy="19" r="3.2"/><circle cx="18.2" cy="5" r="3.2"/>'
   };
-  IC_FULL.flame = '<g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">' + IC.flame + '</g>';
+  IC_FULL.soon = '<path fill-rule="evenodd" d="M12 1.9a10.1 10.1 0 1 0 0 20.2 10.1 10.1 0 0 0 0-20.2zM13.2 7a1.2 1.2 0 0 0-2.4 0v5.2c0 .4.2.8.6 1l3.4 2.1a1.2 1.2 0 0 0 1.3-2l-2.9-1.8z"/>';
+  IC_FULL.chart = '<rect x="3" y="12" width="4.9" height="9" rx="1.5"/><rect x="9.55" y="3" width="4.9" height="18" rx="1.5"/><rect x="16.1" y="8" width="4.9" height="13" rx="1.5"/>';
   function tabIcon(n) { return IPHONE && IC_FULL[n] ? '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + IC_FULL[n] + '</svg>' : ic(n); }
   function lensAt(bar) {                          /* where the lens is seen now, also in the middle of a move; null: no lens */
     var l = bar && bar.querySelector('.tab-lens'); if (!l || l.hidden) return null;
@@ -882,258 +884,215 @@
       if (swallow && Date.now() - swallow < 350 && e.target.closest && e.target.closest('.tabbar')) { e.preventDefault(); e.stopPropagation(); }
     }, true);
   })();
-  function tabbar(on, pr) {
-    var hn = hint() || {}, cmd = SP.sys && hn.s && !hn.t;   /* the course staff: the commanders' system is their daily tool, in place of the practice */
-    var t = SP.sys ? [['#/sys', 'home', 'הבית'], ['#/sys/course', 'path', 'המסלול'], [SYS_LINKS.schedule, 'calendar', 'לו״ז'], cmd ? [SYS_LINKS.staff, 'users', 'מפקדים'] : [SYS.practice, 'flame', 'תרגול'], [SYS_LINKS.me, 'user', 'אני']]
-      : [['#/', 'book', 'הקורסים שלי'], ['#/practice', 'flame', 'סטריק'], ['#/me', 'user', 'האזור האישי']].concat(manages() ? [['#/manage', 'key', manageWord(false)]] : []);
-    if (!SP.sys && (/^#\/course\//.test(on || '') || on === '#/in-person')) on = '#/';      /* a course is a part of "my courses" */
-    return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + lens(t.findIndex(function (x) { return x[0] === on; })) + t.map(function (x) {
-      var me = x[0] === on, badge = x[1] === 'key' ? inboxBadge() : x[1] === 'flame' && pr && pr.k === 'due'
-        ? (SP.sys ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '<span class="badge" aria-label="' + esc(pr.n + ' שאלות מחכות') + '">' + pr.n + '</span>') : '';
-      return '<a class="tab' + (me ? ' on' : '') + '" href="' + x[0] + '"' + (me ? ' aria-current="page"' : '') + '>' + tabIcon(x[1]) + x[2] + badge + '</a>';
-    }).join('') + '</nav>' + (SP.sys ? '' : rikiFab());      /* the campus: Riki's circle at the corner, locked for now (the system has its own Riki screen) */
-  }
-  function cbar(on, s, pr) {                     /* the top of a screen of the campus: on a wide screen the side bar holds the navigation */
-    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/">' + LOGO + '</a>' +
-      '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
-  }
-  /* the daily practice, where it waits: the first thing on the home screen (the hook of the streak) */
-  function hook(s, pr, where) {
-    var n = streak(s), wk = week(s);
-    if (s.sys) {
-      if (pr.k !== 'due') return '';
-      var sl = n && !wk.today ? daysWord(n) + ' ברצף. המפגש של היום שומר עליו.' : n ? 'המפגש של היום מחכה: שאלות קצרות מהנושאים שעברת.' : 'מתחילים רצף: מפגש קצר של שאלות מהנושאים שעברת.';
-      return '<section class="hook ' + where + '" aria-label="התרגול היומי של הקורס"><span class="hook-ic">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
-        '<div class="grow"><b>התרגול היומי של הקורס</b><p>' + esc(sl) + '</p></div><a class="btn sun" href="' + SYS.practice + '">לתרגול, כחמש דקות</a></section>';
-    }
-    if (pr.k === 'due' || (pr.k === 'free' && !wk.today)) {
-      var lead = pr.k === 'due'
-        ? (n && !wk.today ? daysWord(n) + ' ברצף. ' + pr.n + ' שאלות קצרות היום שומרות עליו.' : n ? pr.n + ' שאלות עומדות להישכח. כמה דקות, והן נשמרות.' : 'מתחילים רצף: ' + pr.n + ' שאלות קצרות מהשיעורים שלמדת.')
-        : (n ? daysWord(n) + ' ברצף. היום אין שאלות שעומדות להישכח, וחמש שאלות מהשיעורים שומרות עליו.' : 'חמש שאלות מהשיעורים שלמדת מתחילות רצף חדש.');
-      return '<section class="hook ' + where + '" aria-label="החזרה היומית"><span class="hook-ic">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
-        '<div class="grow"><b>החזרה היומית</b><p>' + esc(lead) + '</p></div>' +
-        '<a class="btn sun" href="' + (pr.k === 'due' ? '#/practice/go' : '#/practice/more') + '">' + (pr.k === 'due' ? 'לחזרה, ' + minText(pr.min) : 'לחמש שאלות') + '</a></section>';
-    }
-    return '';
+  function tabbar(pr) {
+    var t = places(pr).filter(function (r) { return !r.wide; }), on = hereIn(t);
+    return '<nav class="tabbar only-m" aria-label="ניווט ראשי" style="--tabs:' + t.length + '">' + lens(on) + t.map(function (r, i) {
+      return '<a class="tab' + (i === on ? ' on" aria-current="page' : '') + '" href="' + r.u + '">' + tabIcon(r.i) + (r.t || r.n) + (r.b || '') + '</a>';
+    }).join('') + '</nav>';
   }
   function dropLeave() { if (LEAVE) { try { LEAVE(); } catch (e) {} LEAVE = null; } }
 
-  /* ---------- the "continue" hero ---------- */
-  function hero(s, where) {
-    var n = nowStep(s), ch = n.ch, any = anyStarted(s);
-    var head = where === 'campus' ? (any ? 'ממשיכים מכאן: ' : 'מתחילים כאן: ') + C.name + ', פרק ' + ch.num
-      : (any ? 'ממשיכים מכאן: ' : 'מתחילים כאן: ') + 'פרק ' + ch.num + (n.L ? ', נושא ' + n.i + ' מתוך ' + ch.lessons.length : '');
-    var go = n.L && stageNow(s, ch) === 'open' ? stageHref(ch, 'open') : n.L ? lessonHref(ch, n.L) : '';
-    if (!n.L) {
-      var all = courseDone(s) === C.chapters.length;
-      return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc('פרק ' + ch.num + ': ' + ch.short) + '</small><h2>' + (all ? (C.cat.building && !SP.sys ? 'סיימת את הפרקים שכבר כאן' : 'סיימת את כל הפרקים') : 'מבחן התרגול של הפרק') + '</h2>' +
-        '<p>' + (all ? (SP.sys ? 'התרגול היומי של הקורס שומר את החומר טרי.' : C.cat.building ? 'הקורס בבנייה ופרקים נוספים בדרך. בינתיים החזרה היומית שומרת את החומר טרי.' : 'החזרה היומית שומרת את החומר טרי.') : 'כל השיעורים בפרק מאחורייך. מבחן התרגול סוגר אותו, ועוברים מ-70.') + '</p>' +
-        '<a class="btn white" href="' + (all ? SP.practice : SP.exam + ch.id) + '">' + (all ? (SP.sys ? 'לתרגול היומי' : 'לחזרה היומית') : 'למבחן התרגול') + '</a></div></section>';
-    }
-    return '<section class="hero" aria-label="הצעד הבא">' + heroArt() + '<div class="hero-t"><small>' + esc(head) + '</small><h2>' + esc(n.L.n) + '</h2>' +
-      (n.L.lead ? '<p>' + esc(n.L.lead) + '</p>' : '') +
-      '<div class="pbar" role="img" aria-label="' + esc('התקדמות בנושא: ' + Math.round(n.f * 100) + ' אחוז') + '"><i style="width:' + Math.round(n.f * 100) + '%"></i></div>' +
-      '<a class="btn white" href="' + go + '">' + (n.f > 0 ? 'ממשיכים, ' : go.slice(-5) === '/open' ? 'מתחילים בפתיחת הפרק' : 'מתחילים, ') + (go.slice(-5) === '/open' ? '' : minText(n.left)) + '</a></div></section>';
+  /* ---------- words the screens share ---------- */
+  function leftText(m) { m = Math.max(1, Math.round(m)); return m === 1 ? 'נשארה דקה' : 'נשארו ' + m + ' דקות'; }
+  function longText(m) {                         /* a longer time, to the nearest five minutes: "שעה ו-20 דקות" */
+    if (m < 60) return minText(m);
+    m = Math.round(m / 5) * 5; var h = Math.floor(m / 60), r = m % 60;
+    return (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') + (r ? ' ו-' + r + ' דקות' : '');
   }
-
-  /* the same place on the home screen for a course that is learnt in its system [Apollo adaptation, away()]: one step, to the system */
-  function awayHero() {
-    return '<section class="hero" data-away aria-label="הצעד הבא">' + heroArt(true) + '<div class="hero-t"><small>הקורס שלך</small><h2>' + esc(C.name) + ' נלמד במערכת הקורס</h2>' +
-      '<p>שם השיעורים, מבחני התרגול והתרגול היומי, יחד עם לוח הזמנים והנוכחות של המחזור.</p>' +
-      '<a class="btn white" href="#/sys">למערכת הקורס</a></div></section>';
-  }
-
-  /* ---------- the campus home: "הקורסים שלי" ----------
-     Hello, the daily practice when it waits, one "continue", then the courses: the ones this learner is in ("הקורסים שלי"),
-     the other courses of the campus once there are some, the request for a new course, and, as an appendix, the systems
-     of the in-person courses. */
-  function courseCard(s, o) {
-    if (away(o)) {                                 /* learnt in its system: the card is the way there, with no progress of the campus on it */
-      return '<a class="cc" href="#/sys" data-course="' + o.id + '" data-away>' + ART.system + '<span class="cc-b"><span class="chip pri">הקורס שלך</span><b>' + esc(o.n || o.name) + '</b>' +
-        '<small>לומדים במערכת הקורס: השיעורים, התרגול, לוח הזמנים והנוכחות של המחזור.</small></span></a>';
-    }
-    return inCourse(o, function () {
-      var lock = locked(o), first = C.chapters[0] && C.chapters[0].lessons[0], dn = courseDone(s), st = anyStarted(s), nn = st ? nowStep(s) : null, pct = C.chapters.length ? Math.round(100 * dn / C.chapters.length) : 0;
-      var chip = C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, C.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : lock ? 'בהזמנה בלבד' : C.cat.building ? 'בבנייה, פרקים נוספים בדרך' : 'קורס דיגיטלי, לימוד עצמי';
-      var body = coverArt(C.cat) + '<span class="cc-b"><span class="chip ' + (lock ? 'vio' : chip.indexOf('בבנייה') === 0 ? 'sun' : 'teal') + '">' + (lock ? ic('lock') : '') + chip + '</span><b>' + esc(C.n || C.name) + '</b>' +
-        '<small>' + (lock ? 'הקורס נפתח למי שאחראי הקורס הזמין אליו.' : st ? dn + ' מתוך ' + C.chapters.length + ' פרקים' + (nn.L ? ' · עכשיו בפרק ' + nn.ch.num : '') : first ? 'עוד לא התחלת. שיעור ראשון: ' + minText(first.min) : 'הפרקים בדרך') + '</small>' +
-        (lock ? '' : '<span class="meter" role="img" aria-label="' + pct + ' אחוז"><i style="width:' + pct + '%"></i></span>') + '</span>';
-      return lock ? '<div class="cc lock" data-course="' + C.id + '">' + body + '</div>' : '<a class="cc" href="#/course/' + C.id + '" data-course="' + C.id + '">' + body + '</a>';
-    });
-  }
+  function topicsText(n) { return n === 1 ? 'נושא אחד' : n + ' נושאים'; }
+  function sumMin(list) { return list.reduce(function (a, L) { return a + (+L.min || 0); }, 0); }
+  /* the courses this learner is in: chosen as theirs, begun, or learned in the course system */
   function mineOf(s, o) { return !locked(o) && (away(o) || has(cz().e, o.id) || inCourse(o, function () { return anyStarted(s); })); }
-  /* the appendix of "my courses": the systems of the in-person courses. Who is in such a course goes straight into its
-     system; the others get the screen that explains what a system is. [Apollo adaptation] one system so far, Apollo's. */
-  function systems() {
-    var o = COURSES[SYS_COURSE], mine = member();
-    if (away(o) && seen(o) && !locked(o)) return '';        /* the card of the course, above, already is the way into its system */
-    return '<div class="sec-h"><h2>מערכות של קורסים פרונטליים</h2></div>' +
-      '<a class="side-link" href="' + (mine ? '#/sys' : '#/in-person') + '">' + ic('users') + '<span class="grow"><b>' + esc(mine ? 'מערכת ' + o.name : 'קורסים פרונטליים') + '</b><small>' +
-      (mine ? 'המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס' : 'לקורס שמתקיים בכיתה יש מערכת משלו, לחניכי הקורס ולסגל') + '</small></span>' + ic('chev') + '</a>';
+  function allTopics(o) { return o.chapters.reduce(function (a, c) { return a.concat(c.lessons); }, []); }
+  /* new words take the place of the old ones: they go, and the new ones come in (fx.css). Quick presses leave only the last,
+     and from the keyboard they are simply there */
+  function swap(el, draw) {
+    if (!(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key')) { clearTimeout(el._swap); el.classList.remove('swap'); draw(); return; }
+    clearTimeout(el._swap); el.classList.add('swap');
+    el._swap = setTimeout(function () { draw(); el.classList.remove('swap'); }, 150);
   }
+
+  /* ---------- the next step in a course (C): the words of a home screen and its one button ---------- */
+  function step(s) {
+    if (!SP.sys && away(C)) return { h: C.name, p: 'את הקורס לומדים במערכת שלו, יחד עם המחזור.', b: 'למערכת הקורס', u: '#/sys' };
+    if (!anyStarted(s)) return { h: SP.sys ? C.chapters[0].why : C.name, p: SP.sys ? 'פרק 1, ' + C.chapters[0].short + '.' : C.cat.line || C.cat.what, b: 'להתחיל', u: chHref(s, C.chapters[0]) };
+    var n = nowStep(s), ch = n.ch;
+    if (n.L) {
+      if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + topicsText(ch.lessons.length) + ', ' + longText(sumMin(ch.lessons)) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
+      return { h: n.L.n, p: n.f > 0 ? 'עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
+    }
+    if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל מה שכבר כאן' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
+    return { h: 'סיכום ומבחן תרגול', p: 'הושלמו כל הנושאים של פרק ' + ch.num + '.', b: 'להמשיך', u: stageHref(ch, 'sum') };
+  }
+  function leadHtml(x) {
+    return '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
+  }
+  /* the daily practice, as one trip around the Earth: a full ring is a day that was done. The way into it from a home screen */
+  function ring(done, n, cls) {                  /* n arcs, done of them full, and the satellite where the trip has come to */
+    var s = '', i, gap = n > 1 ? Math.min(14, 90 / n) : 0;
+    function at(a) { a = (a - 90) * Math.PI / 180; return (40 + 34 * Math.cos(a)).toFixed(2) + ' ' + (40 + 34 * Math.sin(a)).toFixed(2); }
+    for (i = 0; i < n; i++) s += '<path class="' + (i < done ? 'y' : '') + '" d="M' + at(i * 360 / n + gap / 2) + 'A34 34 0 0 1 ' + at((i + 1) * 360 / n - gap / 2) + '"/>';
+    return '<svg class="' + (cls || 'orb') + '" viewBox="0 0 80 80" aria-hidden="true"><image href="media/earth-s.webp" x="19" y="19" width="42" height="42"/>' + s + '<circle cx="' + at(done * 360 / n).split(' ')[0] + '" cy="' + at(done * 360 / n).split(' ')[1] + '" r="5"/></svg>';
+  }
+  function dayLink(s, pr) {
+    var n = streak(s), run = n ? ', רצף של ' + daysWord(n) : '';
+    var say = pr.k === 'new' ? 'מתחיל אחרי הנושא הראשון' : pr.k === 'due' ? (pr.n ? (pr.n === 1 ? 'שאלה אחת' : pr.n + ' שאלות') : 'כ-' + minText(pr.min)) + run : pr.k === 'done' ? 'הושלם להיום' + run : 'אין שאלות שמחכות' + run;
+    return '<a class="day' + (pr.k === 'new' ? ' off' : '') + '" href="' + (pr.k === 'due' ? SP.practice + '/go' : SP.practice) + '">' + ring(pr.k === 'done' ? 5 : 0, 5) + '<span><b>תרגול יומי</b><small>' + esc(say) + '</small></span></a>';
+  }
+
+  /* ---------- the home of the campus: the courses ----------
+     The photograph of the course the learner is in fills the screen, with where they stopped and one button. At its foot the
+     courses, each with its own photograph: a press on one brings its words and its photograph here. The daily practice stands
+     beside them. The first visit asks one question instead (firstVisit). */
+  var HOME = null;                               /* the course chosen on the home screen */
   function campus() {
-    var s = state(), n = nowStep(s), pr = practice(s), started = anyStarted(s), out = away(C);   /* out: the only course of this account is learnt in its system */
-    var line = out ? 'את ' + C.name + ' לומדים במערכת הקורס, יחד עם המחזור.'
-      : !started ? 'הקורס הראשון שלך מחכה. שיעור ראשון: ' + minText(C.chapters[0].lessons[0].min) + '.'
-      : n.L ? 'להיום: ' + (pr.k === 'due' ? 'חזרה קצרה, ועוד ' : '') + 'שיעור אחד ב' + C.name + ', בערך ' + minText(n.left) + '.' : 'כל השיעורים שעלו עד עכשיו מאחורייך. החזרה שומרת אותם בזיכרון.';
-    var all = shownCourses(), mine = all.filter(function (o) { return mineOf(s, o); }), rest = all.filter(function (o) { return mine.indexOf(o) < 0; });
-    if (!mine.length) { mine = rest; rest = []; }         /* nothing started yet: every open course is waiting for this learner */
-    function cards(list) { return list.map(function (o) { return courseCard(s, o); }).join(''); }
-    var ask = '<a class="cc ghost" href="#/request-course">' + ic('plus') + '<span><b>חסר כאן קורס?</b><small>בקשה לקורס חדש</small></span></a>';
-    var wk = week(s), soft = pr.k === 'done' ? 'החזרה של היום הושלמה' : pr.k === 'new' ? 'מתחילה אחרי השיעור הראשון' : wk.today ? 'היום כבר נספר' : 'שיעור או חזרה היום שומרים על הרצף';
-    APP.innerHTML = cbar('#/', s) +
-      '<main class="wrap" id="main"><div class="hello home"><h1>' + esc(hello()) + '</h1><p>' + esc(line) + '</p>' + EMBLEMS + '</div>' +
-      hook(s, pr, 'top') + (out ? awayHero() : hero(s, 'campus')) +
-      (hook(s, pr, 'top') || (out && pr.k === 'new') ? '' : '<a class="tile wide" href="#/practice"><span class="tile-n" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'flame') + '</span><span class="grow"><b>החזרה היומית</b><small>' + esc(soft) + '</small></span>' +
-        '<span class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</span></a>') +
-      '<div class="sec-h"><h2>הקורסים שלי</h2></div><div class="courses" id="myCourses">' + cards(mine) + (rest.length ? '' : ask) + '</div>' +
-      (rest.length ? '<div class="sec-h"><h2>עוד קורסים בקמפוס</h2></div><div class="courses" id="moreCourses">' + cards(rest) + ask + '</div>' : '') +
-      systems() +
-      '<a class="side-link only-m" href="#/contact">' + ic('mail') + '<span class="grow"><b>יצירת קשר</b><small>שאלה, תקלה או רעיון לצוות הקמפוס</small></span>' + ic('chev') + '</a>' +
-      '</main>' + tabbar('#/', pr);
+    var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), sys = COURSES[SYS_COURSE];
+    if (open.length && !member() && !manages() && !open.some(function (o) { return inCourse(o, function () { return anyStarted(s); }); })) { firstVisit(s, open); return; }
+    var L = open.map(function (o) { return o.id; });
+    if (member() && !open.some(away)) L.push('sys');                       /* [Apollo adaptation] the system of the in-person course, for who belongs to it */
+    if (L.indexOf(HOME) < 0) HOME = L.indexOf(C.id) >= 0 ? C.id : L[0] || null;
+    function words(id) {
+      if (!id) return { h: 'עוד אין קורס פתוח', p: 'כשאחראי קורס יזמין אותך אליו, הקורס יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
+      if (id === 'sys') return { h: 'מערכת ' + sys.name, p: 'לוח הזמנים, הנוכחות והתרגול של המחזור.', b: 'למערכת הקורס', u: '#/sys', pic: SYS_WALL };
+      return inCourse(COURSES[id], function () { var x = step(s); x.pic = away(C) ? SYS_WALL : C.cat.wall; if (!away(C)) x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
+    }
+    function small(o) {
+      if (away(o)) return 'במערכת הקורס';
+      return inCourse(o, function () {
+        var of = 0, dn = 0; C.chapters.forEach(function (c) { var p = progress(s, c); of += p.of; dn += p.done; });
+        return C.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, C.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : dn === of ? 'הושלם' : dn ? topicsText(dn) + ' מתוך ' + of : anyStarted(s) ? 'התחלת את הנושא הראשון' : 'עוד לא התחלת';
+      });
+    }
+    function tile(id, pic, name, sm) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '"><i>' + coverImg(pic) + '</i><b>' + esc(name) + '</b><small>' + esc(sm) + '</small></button>'; }
+    var x = words(HOME);
+    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss" role="group" aria-label="הקורסים">' +
+      list.map(function (o) {
+        return locked(o) ? '<div class="crs lock" data-course="' + o.id + '" title="הקורס נפתח למי שאחראי הקורס הזמין אליו."><i>' + coverImg(o.cat.cover) + ic('lock') + '</i><b>' + esc(o.name) + '</b><small>בהזמנה בלבד</small></div>'
+          : tile(o.id, away(o) ? SYS_COVER : o.cat.cover, o.name, small(o));
+      }).join('') + (L.indexOf('sys') >= 0 ? tile('sys', SYS_COVER, 'מערכת ' + sys.name, 'הקורס הפרונטלי') : '') +
+      '</div>' + (open.length ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);
+    photo(x.pic);
+    APP.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
+      var id = b.getAttribute('data-course'), y = words(id);
+      if (id === HOME) { location.hash = (y.more ? y.more[0] : y.u); return; }       /* the chosen one again: into it */
+      HOME = id;
+      [].forEach.call(APP.querySelectorAll('button[data-course]'), function (q) { q.setAttribute('aria-pressed', String(q === b)); });
+      photo(y.pic); swap(document.getElementById('lead'), function () { document.getElementById('lead').innerHTML = leadHtml(y); });
+    };
+  }
+  /* the first visit asks one question: every open course is a window to its own photograph, and one press on its button is
+     already its first lesson. Nothing else yet, since there is nothing in the other places */
+  function firstVisit(s, open) {
+    var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1;
+    APP.innerHTML = bar(null, true) + '<main class="pick" id="main"><h1>' + esc(one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', במה' : 'במה') + ' מתחילים?') + '</h1>' + open.map(function (o) {
+      return '<section class="win" data-course="' + o.id + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><p>' + esc(o.cat.line || o.cat.what) + '</p>' +
+        '<small>' + esc((o.chapters.length === 1 ? 'פרק אחד' : o.chapters.length + ' פרקים') + ', כ-' + Math.round(sumMin(allTopics(o)) / 60) + ' שעות' + (o.cat.building ? ', ועוד פרקים בדרך' : '')) + '</small>' +
+        '<a class="btn" href="' + inCourse(o, function () { return chHref(s, C.chapters[0]); }) + '" aria-label="' + esc('להתחיל את ' + o.name) + '">להתחיל</a></section>';
+    }).join('') + '</main>';
   }
 
   /* ---------- the in-person courses: apart from the campus, each with a system of its own ---------- */
   function inPerson() {
-    var s = state(), pr = practice(s), h = hint() || {};
-    var mine = !!(h.t || h.s || h.a);
-    APP.innerHTML = cbar('', s) + '<main class="wrap narrow" id="main">' +
-      '<a class="back" href="#/">' + ic('chev', 'flip') + 'לקורסים שלי</a>' +
-      '<div class="hello"><h1>קורסים פרונטליים</h1><p>קורס שמתקיים בכיתה מקבל מערכת משלו: לוח הזמנים של הקורס, נוכחות, תרגול יומי של הקורס וחומרי הלימוד. כל מערכת נבנית יחד עם היחידה, ופתוחה לחניכי הקורס ולסגל.</p></div>' +
-      '<a class="cc row-cc" href="#/sys">' + ART.system + '<span class="cc-b"><span class="chip pri">' + (mine ? 'הקורס שלך' : 'לחניכי הקורס ולסגל') + '</span><b>אפולו: לוויינות וחלל</b>' +
-      '<small>מחזור י״ח. לוח הזמנים, נוכחות, תרגול יומי וחומרי הקורס המלאים.</small><span class="btn pri sm">' + (mine ? 'למערכת הקורס' : 'כניסה למערכת') + '</span></span></a>' +
-      '<a class="card soon-card" href="#/request-course"><span class="row"><span class="mini-ic" style="background:var(--vios);color:var(--vioi)">' + ic('bulb') + '</span><span class="grow"><b>יש לכם קורס פרונטלי?</b><small>אפשר לבקש מכאן מערכת לקורס: מה הקורס צריך, ומי ילמד בו.</small></span><span class="chip vio">לבקשה</span></span></a>' +
-      '</main>' + tabbar('#/', pr);
+    var s = state(), pr = practice(s), o = COURSES[SYS_COURSE], mine = member();
+    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead"><h1>קורסים פרונטליים</h1><p>לקורס שמתקיים בכיתה יש כאן מערכת משלו, עם לוח הזמנים, הנוכחות והתרגול של המחזור.</p>' +
+      '<div class="acts"><a class="btn" href="#/sys">' + esc(mine ? 'למערכת ' + o.name : 'כניסה למערכת ' + o.name) + '</a><a class="lnk" href="#/request-course">לבקש מערכת לקורס שלי</a></div></div></main>' + tabbar(pr);
+    photo(SYS_WALL);
   }
 
-  /* ---------- the course home ---------- */
+  /* ---------- the home of a course ----------
+     One chapter at a time: the question it answers, its topics, and one button that goes on from where the learner stopped.
+     Beside it all the chapters: a list on a wide screen, and on a phone a wheel that is turned with the finger, with a tick
+     for every chapter that passes (the user, 2026-12-21). The photograph of the chosen chapter fills the screen. Chapters in
+     preparation are grey; in the system every part of the course ends with its exam. */
   function course() {
-    var s = state(), n = nowStep(s), pr = practice(s);
-    /* the map of the course: the wheel of the chapters (below), on the phone and on the computer (the user, 2026-12-21).
-       A press on a chapter goes straight into it, to the stage where it goes on (2026-12-20). */
-    var pi = partOf(n.ch.id);
-    function stState(ch) { if (ch.soon) return 'soon'; var p = progress(s, ch); return p.proven ? 'done' : ch.id === n.ch.id ? 'now' : 'todo'; }
-    function stSmall(ch) {
-      if (ch.soon) return 'בהכנה';
-      var p = progress(s, ch), st = stState(ch), k = stageNow(s, ch);
-      if (st === 'done') return 'הושלם';
-      if (k === 'sum') return 'נשאר מבחן התרגול';
-      if (k === 'open') return st === 'now' ? 'מתחילים בפתיחה' : ch.lessons.length + ' נושאים';
-      return 'נושא ' + (ch.lessons.map(function (L) { return L.id; }).indexOf(k) + 1) + ' מתוך ' + ch.lessons.length + (st !== 'now' && p.done ? ', ' + p.done + ' נעשו' : '');
+    var s = state(), pr = practice(s), key = (SP.sys ? 'sys:' : '') + C.id, cur = nowStep(s).ch, any = anyStarted(s), rows = [], soon = false, px = null;
+    C.parts.forEach(function (P, i) {
+      stations(P).forEach(function (c, k) { rows.push({ c: c, id: c.id || 'soon' + c.num, top: !k && i > 0, name: P.n }); soon = soon || c.soon; });
+      if (SP.sys) rows.push({ part: i, id: 'part' + i, name: P.n });
+    });
+    function find(id) { for (var i = 0; i < rows.length; i++) if (rows[i].id === id) return i; return -1; }
+    VIEW.at = VIEW.at || {};
+    var at = Math.max(0, find(VIEW.back || VIEW.at[key] || cur.id)); VIEW.back = null;
+    function row(r, i) {
+      var p = r.c && !r.c.soon ? progress(s, r.c) : null;
+      return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (r.c && r.c.soon ? ' class="soon"' : '') + (r.c && r.c.id ? ' data-ch="' + r.c.id + '"' : '') + '><span class="k">' + (r.c ? r.c.num : ic('trophy')) + '</span><span class="t">' + esc(r.c ? r.c.short : 'מבחן ' + r.name.split(' · ')[0]) + '</span>' +
+        (!p ? '' : p.proven ? ic('check', 'ok') : p.done ? '<span class="p" role="img" aria-label="' + esc(topicsText(p.done) + ' מתוך ' + p.of) + '"><i style="width:' + Math.round(100 * p.done / p.of) + '%"></i></span>' : '') + '</button></li>';
     }
-    function label(c) { return 'פרק ' + c.num + ': ' + c.short + ', ' + stSmall(c); }
-    /* on a phone, the chapters of the WHOLE course on a wheel (the user, 2026-12-21: "instead of the buttons of the parts on
-       top, I move the chapters themselves up and down, like a game on the phone, with the tick tick of a wheel of fortune;
-       not the whole screen, the chapters themselves"). The wheel scrolls inside its own box, the chapter in the window in
-       the middle is the chosen one, every chapter that passes the window ticks (wheel() below). A press on any chapter goes
-       straight into it, as on the map of the computer. The parts are signs on the wheel and the name over it. */
-    var wi = 0, here = -1, dets = [];
-    var whl = C.parts.map(function (p, i) {
-      var all = stations(p), dn = p.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length;
-      return '<li class="wh-p" data-wp="' + i + '" aria-hidden="true"><b>' + esc(p.n.replace(' · ', ': ')) + '</b><small>' + (p.ids.length ? dn + ' מתוך ' + all.length : 'בהכנה') + '</small></li>' +
-        all.map(function (c) {
-          var st = c.soon ? 'soon' : stState(c), k = wi++;
-          if (st === 'now' && here < 0) here = k;
-          var body = '<span class="st-c">' + (st === 'now' ? '<span class="st-halo k-here"></span>' : '') + ic(c.soon ? 'soon' : c.id) + (st === 'done' ? '<span class="st-ok">' + ic('check') + '</span>' : '') + '</span>' +
-            '<span class="wh-t">' + (st === 'now' ? '<span class="here">המיקום שלך</span>' : '') + '<b>' + esc('פרק ' + c.num + ': ' + c.short) + '</b><small>' + esc(stSmall(c)) + '</small></span>';
-          dets.push('<div class="wh-d" data-wd="' + k + '"' + (k ? ' hidden' : '') + '><span class="st-c ' + st + '">' + ic(c.soon ? 'soon' : c.id) + '</span>' +
-            '<small class="wh-dn">' + esc('פרק ' + c.num + ' · ' + p.n.replace(' · ', ': ')) + '</small><h3>' + esc(c.n || c.short) + '</h3>' + (c.why && !c.soon ? '<p class="wh-q">' + esc(c.why) + '</p>' : '') +
-            (c.soon ? '<p class="wh-q">' + esc(c.why || 'הפרק בהכנה') + '</p><span class="chip">בהכנה</span>' :
-              '<ol class="wh-ls">' + c.lessons.map(function (L, j) { var d = lessonRec(s, c.id, L.id).done;
-                return '<li class="' + (d ? 'done' : '') + '"><a href="' + stageHref(c, L.id) + '"><i>' + (d ? ic('check') : j + 1) + '</i><span>' + esc(L.n) + '</span>' + (L.min ? '<small>' + L.min + ' דק׳</small>' : '') + '</a></li>'; }).join('') + '</ol>' +
-              '<a class="btn pri" href="' + chHref(s, c) + '">' + (st === 'done' ? 'לחזור לפרק' : st === 'now' ? 'להמשיך מאיפה שעצרתי' : 'להיכנס לפרק') + '</a>') + '</div>');
-          return '<li class="wh-s">' + (c.soon ? '<span class="wh-i soon" data-wi="' + k + '" data-pi="' + i + '" data-soon="' + c.num + '" title="' + esc(c.why || '') + '">' + body + '</span>'
-            : '<a class="wh-i ' + st + '" href="' + chHref(s, c) + '" data-ch="' + c.id + '" data-wi="' + k + '" data-pi="' + i + '" aria-label="' + esc(label(c)) + '">' + body + ic('chev', 'wh-go') + '</a>') + '</li>';
-        }).join('');
-    }).join('');
-    var nav = sideNav(pr);
-    var wk = week(s), sn = streak(s);
-    var rail = '<aside class="col-side only-d" aria-label="הרצף והחזרה">' + hook(s, pr, 'rail') +
-      '<section class="card"><div class="card-h"><h2>הרצף שלך</h2><small>' + (SP.sys ? 'יום עם מפגש תרגול מלא נספר. שישי ושבת לא שוברים אותו' : 'יום עם שיעור או חזרה נספר') + '</small></div>' +
-      '<div class="row" style="margin-bottom:12px"><span class="big">' + sn + '</span><span class="mut" style="font-size:14.5px;line-height:1.35">' + (sn === 1 ? 'יום ברצף' : 'ימים ברצף') + '<br>' + (wk.today ? 'היום כבר נספר' : SP.sys ? 'מפגש התרגול של היום שומר עליו' : 'שיעור או חזרה היום שומרים עליו') + '</span></div>' +
-      '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div></section>' +
-      (hook(s, pr, 'rail') ? '' : '<section class="card"><div class="mini first"><span class="mini-ic" style="background:var(--suns);color:var(--suni)">' + ic(pr.k === 'done' ? 'check' : 'repeat') + '</span><div class="grow"><b>' + (SP.sys ? 'התרגול היומי של הקורס' : 'החזרה היומית') + '</b><small>' + esc(pr.k === 'done' ? (SP.sys ? 'המפגש של היום הושלם. הבא מחר.' : 'הושלמה היום. הבאה מחר.') : SP.sys ? 'נפתח אחרי הבדיקה של השיעור הראשון' : 'מתחילה אחרי השיעור הראשון') + '</small></div><a class="btn ghost sm" href="' + SP.practice + '">' + (pr.k === 'done' ? 'לראות' : 'מה זה') + '</a></div></section>') +
-      '</aside>';
-    APP.innerHTML = '<div class="app">' + nav + '<main class="main" id="main">' +
-      '<div class="topline only-d"><div class="grow"><h1>' + esc(hello()) + '</h1><p>' + esc(n.L ? 'להיום: נושא אחד, בערך ' + minText(n.left) + (pr.k === 'due' ? (SP.sys ? ', והתרגול של הקורס.' : ', וחזרה קצרה.') : '.') : 'כל הנושאים שעלו מאחורייך.') + '</p></div>' + streakPill(s) + avatar() + '</div>' +
-      '<div class="mtop only-m"><a href="' + SP.home + '" class="mtop-b" aria-label="' + (SP.sys ? 'לבית המערכת' : 'לקמפוס') + '">' + MARK + '<b>' + (SP.sys ? 'אפולו' : esc(C.name)) + '</b></a><span class="grow"></span>' + streakPill(s, true) + avatar() + '</div>' +
-      '<div class="cols"><div class="col-main">' +
-      '<div class="only-d">' + hero(s, 'course') + '</div>' +
-      '<div class="only-m">' + hook(s, pr, 'top') + '</div>' +
-      (C.cat.building && !SP.sys ? '<p class="building" data-building><span class="chip sun">בבנייה</span><span>' + (C.cat.soon ? 'הפרקים באפור עוד בהכנה. כל פרק נדלק כאן במפה כשהוא מוכן.' : 'פרקים נוספים בדרך. כל פרק חדש יופיע כאן במפה כשיהיה מוכן.') + '</span></p>' : '') +
-      '<section class="wheel" aria-label="הפרקים של הקורס"><div class="wh-head"><b data-wh-part></b><small data-wh-n></small></div>' +
-      '<div class="wh-grid"><div class="wh-box"><span class="wh-win" aria-hidden="true"><i class="wh-flap"></i></span><ol class="wh-list" data-here="' + here + '">' + whl + '</ol></div>' +
-      '<div class="wh-det only-d" aria-live="polite">' + dets.join('') + '</div></div>' +
-      '<p class="wh-hint">' + (innerWidth > 760 ? 'מסובבים את הגלגל בגלגלת של העכבר או בחיצים, ולוחצים על פרק כדי להיכנס' : 'מסובבים את הגלגל ולוחצים על פרק כדי להיכנס') + '</p></section>' +
-      (SP.sys ? C.parts.map(function (x, i) { return '<div class="px' + (i === pi ? '' : ' px-off') + '" data-px="' + i + '" hidden></div>'; }).join('') : '') +
-      '</div>' + rail + '</div></main></div>' + tabbar(SP.sys ? '#/sys/course' : '#/course/' + C.id, pr);
-    APP.onclick = null;
-    partExamRows();
-    wheel();
+    function topic(u, n, sm, done, here) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : '') + '><span class="m">' + (done ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(n) + '</span><small>' + esc(sm) + '</small></a></li>'; }
+    function words(r) {
+      if (r.part != null) return partWords(r);
+      var c = r.c, nm = '<p class="nm">' + esc((SP.sys ? '' : C.name + ', ') + 'פרק ' + c.num) + '</p><h1>' + esc(c.why || c.short) + '</h1>';
+      if (c.soon) return nm + '<p>הפרק בהכנה, ונפתח כאן כשהוא מוכן.</p>';
+      var p = progress(s, c), now = stageNow(s, c), mine = any && c.id === cur.id;
+      return nm + '<button type="button" class="inf only-m" aria-expanded="' + !!VIEW.open + '" aria-controls="tps">' + esc(topicsText(c.lessons.length) + ', ' + longText(sumMin(c.lessons))) + ic('chev') + '</button>' +
+        '<ol class="tps" id="tps">' + c.lessons.map(function (L) {
+          var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id;
+          return topic(stageHref(c, L.id), L.n, on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min), l.done, on);
+        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : '', p.proven, mine && now === 'sum') + '</ol>' +
+        '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : p.started ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
+    }
+    /* [Apollo adaptation] the exam of a part: open once the practice exams of all its chapters were passed */
+    function partWords(r) {
+      var P = C.parts[r.part], h = '<p class="nm">' + esc(P.n.replace(' · ', ', ')) + '</p>', x = px && (px[r.part] || {}).x;
+      if (!x) return h + '<h1>' + esc('מבחן ' + P.n.split(' · ')[0]) + '</h1>';
+      var ok = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, open = ok === P.ids.length, res = ls('campus:' + x.id + ':exam');
+      return h + '<h1>' + esc(x.t) + '</h1><p>' + esc(res ? (res.passed ? 'עברת. ' : '') + 'התוצאה הטובה שלך: ' + Math.round(100 * (+res.best || +res.score || 0)) + '.'
+        : open ? (x.n || 20) + ' שאלות מכל הפרקים של החלק. עוברים מ-70.' : 'נפתח אחרי מבחני התרגול של ' + P.ids.length + ' הפרקים בחלק. עברת ' + ok + ' מהם.') + '</p>' +
+        (open || res ? '<div class="acts"><a class="btn" href="' + SYS.exam + 'part/' + x.id.replace(/^apollo-/, '') + '">' + (res ? 'למבחן שוב' : 'למבחן') + '</a></div>' : '');
+    }
+    APP.innerHTML = bar(pr) + '<main class="course" id="main"><div class="lead' + (VIEW.open ? ' tpo' : '') + '" id="lead" aria-live="polite">' + words(rows[at]) + '</div>' +
+      '<div class="chw"><ol class="chs" aria-label="' + esc('הפרקים של ' + C.name) + '">' + rows.map(row).join('') + '</ol>' + (soon && !SP.sys ? '<p class="chn" data-building>הפרקים באפור עוד בהכנה.</p>' : '') + '</div></main>' + tabbar(pr);
+    var lead = document.getElementById('lead'), box = APP.querySelector('.chs'), items = [].slice.call(box.querySelectorAll('button')), pic = 0;
+    function mark() { items.forEach(function (b, k) { b.classList.toggle('on', k === at); if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
+    function behind() { var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide'); }
+    function choose(i) {
+      if (i === at) return;
+      at = i; VIEW.at[key] = rows[i].id; mark();
+      swap(lead, function () { lead.innerHTML = words(rows[at]); });
+      clearTimeout(pic); pic = setTimeout(behind, wide.matches ? 0 : 160);      /* a wheel in a spin does not bring the photograph of every chapter it passes */
+    }
+    var wide = matchMedia('(min-width:761px)');
+    mark(); behind();
+    if (SP.sys) meData().then(function (d) { px = d.parts || []; if (lead.isConnected && rows[at].part != null) lead.innerHTML = words(rows[at]); }, function () {});
+    var turn = wheel(box, items, choose, wide);
+    if (wide.matches) items[at].scrollIntoView({ block: 'nearest' }); else turn(at, true);
+    APP.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('.chs button,.inf'); if (!b) return;
+      if (b.classList.contains('inf')) { VIEW.open = lead.classList.toggle('tpo'); b.setAttribute('aria-expanded', String(VIEW.open)); return; }
+      var i = +b.getAttribute('data-i');
+      if (wide.matches) choose(i); else turn(i);
+    };
   }
 
-  /* The wheel of the chapters on a phone (course() above): native scrolling inside the box, with a snap to every chapter,
-     so it spins with the finger and the momentum of the phone. Each frame draws the chapters on a drum (they lean back
-     and shrink away from the window), a chapter that enters the window ticks and shakes the flapper, and the name of its
-     part goes over the wheel. Nothing here draws the screen again: the place of the wheel is kept for the next visit. */
-  function wheel() {
-    var box = document.querySelector('.wheel .wh-list');
-    if (!box) return;
-    var items = [].slice.call(box.querySelectorAll('.wh-i')), signs = [].slice.call(box.querySelectorAll('.wh-p'));
-    var head = document.querySelector('[data-wh-part]'), cnt = document.querySelector('[data-wh-n]'), flap = document.querySelector('.wh-flap');
-    var key = (SP.sys ? 'sys:' : '') + C.id, cur = -1, raf = 0, last = 0, touched = false;
-    if (!items.length) return;
-    function mid() { return box.scrollTop + box.clientHeight / 2; }
-    function centerOf(el) { var li = el.tagName === 'LI' ? el : el.parentNode; return li.offsetTop + li.offsetHeight / 2; }
-    function to(k) { var el = items[k]; if (el) box.scrollTop = centerOf(el) - box.clientHeight / 2; }
-    function nearest() {
-      var m = mid(), best = 0, bd = Infinity;
-      items.forEach(function (el, k) { var d = Math.abs(centerOf(el) - m); if (d < bd) { bd = d; best = k; } });
-      return best;
-    }
-    function tick() {
-      var now = Date.now();
-      if (now - last < 32 || !touched) return;      /* only a wheel that the learner turns ticks (not the first place) */
-      last = now;
-      if (window.CampusFx) { CampusFx.play('tick'); CampusFx.buzz && CampusFx.buzz(4); }
-      if (flap) { flap.classList.remove('hit'); void flap.offsetWidth; flap.classList.add('hit'); }
-    }
-    function choose(k) {
-      if (k === cur) return;
-      if (cur >= 0) tick();
-      cur = k;
-      items.forEach(function (el, j) { el.classList.toggle('on', j === k); });
-      [].forEach.call(document.querySelectorAll('.wh-d'), function (d) { d.hidden = +d.getAttribute('data-wd') !== k; });
-      var pi = +items[k].getAttribute('data-pi'), P = C.parts[pi], all = stations(P), n = all.length;
-      var pos = items.filter(function (el) { return +el.getAttribute('data-pi') === pi; }).indexOf(items[k]) + 1;
-      if (head) head.textContent = P.n.replace(' · ', ': ');
-      if (cnt) cnt.textContent = 'פרק ' + pos + ' מתוך ' + n + ' בחלק';
-      VIEW.wheel = VIEW.wheel || {}; VIEW.wheel[key] = k;
-      [].forEach.call(document.querySelectorAll('.px[data-px]'), function (x) { x.classList.toggle('px-off', +x.getAttribute('data-px') !== pi); });
-    }
+  /* The wheel of the chapters on a phone: native scrolling inside the box, with a snap to every chapter, so it spins with the
+     finger and the momentum of the phone. Each frame draws the chapters on a drum (they lean back away from the middle), and
+     the one in the middle is the chosen one, with a tick. Nothing here draws the screen again. */
+  function wheel(box, items, choose, wide) {
+    var raf = 0, last = 0, touched = false, was = -1;
+    function centerOf(b) { var li = b.parentNode; return li.offsetTop + li.offsetHeight / 2; }
+    function turn(i, now) { box.scrollTo({ top: centerOf(items[i]) - box.clientHeight / 2, behavior: now ? 'instant' : smooth() }); if (now) { was = i; draw(); } }
     function draw() {
-      raf = 0;
-      var m = mid(), h = items[0].parentNode.offsetHeight || 84, flat = !(window.CampusFx ? CampusFx.motion() : true);
-      var R = h / 0.26;                                      /* the radius of the drum: a chapter turns it by 0.26 rad */
-      function lean(el) {
-        var px = centerOf(el) - m, d = px / h, a = px / R;
-        if (flat) { el.style.transform = ''; el.style.opacity = Math.abs(d) > 3.2 ? '.45' : ''; return; }
-        if (Math.abs(a) > 1.3) { el.style.opacity = '0'; return; }      /* behind the drum */
-        var dy = 0.8 * (R * Math.sin(a) - px);               /* on a drum: closer together away from the window */
-        el.style.transform = 'translateY(' + dy.toFixed(1) + 'px) rotateX(' + (-a * 57.3).toFixed(1) + 'deg) scale(' + (1 - Math.min(Math.abs(d), 3) * 0.05).toFixed(3) + ')';
-        el.style.opacity = Math.max(0, Math.cos(a) * 1.3 - 0.3).toFixed(2);
-      }
-      items.forEach(lean); signs.forEach(lean);
-      choose(nearest());
+      raf = 0; if (wide.matches) { items.forEach(function (b) { b.style.transform = b.style.opacity = ''; }); return; }
+      var m = box.scrollTop + box.clientHeight / 2, h = items[0].parentNode.offsetHeight || 48, flat = !(window.CampusFx ? CampusFx.motion() : true), R = h / 0.3, best = 0, near = Infinity;
+      items.forEach(function (b, k) {
+        var d = centerOf(b) - m, a = d / R;
+        if (Math.abs(d) < near) { near = Math.abs(d); best = k; }
+        if (flat) { b.style.transform = ''; b.style.opacity = Math.abs(d) > h * 1.6 ? '.45' : ''; return; }
+        if (Math.abs(a) > 1.4) { b.style.opacity = '0'; return; }          /* behind the drum */
+        b.style.transform = 'translateY(' + (0.8 * (R * Math.sin(a) - d)).toFixed(1) + 'px) rotateX(' + (-a * 57.3).toFixed(1) + 'deg)';
+        b.style.opacity = Math.max(0, Math.cos(a) * 1.4 - 0.4).toFixed(2);
+      });
+      if (best === was) return;
+      was = best;
+      if (touched && Date.now() - last > 32) { last = Date.now(); if (window.CampusFx) { CampusFx.play('tick'); CampusFx.buzz && CampusFx.buzz(4); } }
+      choose(best);
     }
     function ask() { if (!raf) raf = requestAnimationFrame(draw); }
     box.addEventListener('scroll', ask, { passive: true });
     ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (ev) { box.addEventListener(ev, function () { touched = true; }, { passive: true }); });
-    window.addEventListener('resize', ask);
-    var back = VIEW.back ? box.querySelector('.wh-i[data-ch="' + VIEW.back + '"]') : null; VIEW.back = null;
-    var start = back ? +back.getAttribute('data-wi') : VIEW.wheel && VIEW.wheel[key] != null ? VIEW.wheel[key] : Math.max(0, +box.getAttribute('data-here'));
-    to(Math.min(start, items.length - 1)); draw();
-    box.addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest('.wh-i'); if (el) { touched = true; box.scrollTo({ top: centerOf(el) - box.clientHeight / 2, behavior: 'smooth' }); } });
+    window.addEventListener('resize', function () { if (box.isConnected) ask(); });
+    return turn;
   }
 
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
@@ -1708,28 +1667,6 @@
       if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); node.parentNode.replaceChild(frag, node); }
     });
   }
-  /* ---------- Riki, the circle at the bottom corner ----------
-     Locked for now (the user, 2026-12-20): a press opens a short note, and a second press, Escape or a press outside
-     closes it. Only a class changes: no address, no redraw. One listener for every screen that shows it; the height
-     from the bottom is --fab-bottom, so a screen with a tab bar can lift it. */
-  function rikiFab() {
-    /* her face, round, in place of the mark that looked like a message (the user, 2026-12-21). The same drawing as on her
-       screens (rkFaceSvg), framed on the head and standing still: a locked door does not wave. */
-    var face = rkFaceSvg('fab').replace(/^<svg [^>]*>/, '<svg viewBox="46 42 228 228" aria-hidden="true" focusable="false">');
-    return '<div class="rk-fab" id="rkFab"><button type="button" class="rk-fab-b" aria-disabled="true" aria-expanded="false" aria-controls="rkFabNote" aria-label="ריקי, נעולה כרגע"><span class="rk-fab-p nova" data-emotion="happy">' + face + '</span><span class="rk-fab-l">' + ic('lock') + '</span></button>' +
-      '<p class="rk-fab-n" id="rkFabNote" role="status" hidden><b>ריקי עוד לא כאן</b>בקרוב אפשר יהיה ללמד אותה את מה שלמדת.</p></div>';
-  }
-  function rikiFabSet(on) {
-    var f = document.getElementById('rkFab'); if (!f) return;
-    f.classList.toggle('on', on); f.querySelector('.rk-fab-n').hidden = !on; f.querySelector('.rk-fab-b').setAttribute('aria-expanded', String(on));
-  }
-  document.addEventListener('click', function (e) {
-    var f = document.getElementById('rkFab'); if (!f) return;
-    if (e.target.closest && e.target.closest('.rk-fab-b')) rikiFabSet(!f.classList.contains('on'));
-    else if (f.classList.contains('on') && !(e.target.closest && e.target.closest('.rk-fab-n'))) rikiFabSet(false);
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') rikiFabSet(false); });
-
   /* ---------- a chapter ----------
      The user (2026-12-20): one topic on a screen instead of the whole chapter in one long page: the opening of the chapter,
      its topics, and the summary with the practice exam. Since 2026-12-23 a topic is read in parts of about three minutes
@@ -1836,7 +1773,7 @@
     var at0 = location.hash, ch = chapter(cid), close = SP.sys ? '#/sys/course' : '#/course/' + C.id, base = SP.lesson + cid, Li = -1;
     if (ch) ch.lessons.forEach(function (L, i) { if (L.id === key) Li = i; });
     if (!ch || (key !== 'open' && key !== 'sum' && Li < 0)) { lesEnd(); location.replace(close); return; }
-    VIEW.part = partOf(cid); VIEW.back = cid;     /* closing turns the wheel of the map to this chapter */
+    VIEW.back = cid;                              /* closing the lesson comes back to this chapter */
     function rec(lid) { return lessonRec(state(), cid, lid); }
     function place() { var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 1; }
     function draw() { LES.go(key, place()); LEAVE = lesLeave; }
@@ -1998,24 +1935,6 @@
     }).catch(function () { shell(close, 'מבחן תרגול מסכם', '<div class="empty"><h2>המבחן לא נטען</h2><p>כדאי לנסות שוב בעוד רגע.</p><a class="btn pri" href="">לנסות שוב</a></div>'); });
   }
   /* the part exam on the path: open once every chapter of the part is passed, as on the course page of the previous system */
-  function partExamRows() {
-    if (!SP.sys || !document.querySelector('.px[data-px]')) return;
-    meData().then(function (d) {
-      var s = state();
-      C.parts.forEach(function (P, pi) {
-        var el = document.querySelector('.px[data-px="' + pi + '"]'), p = (d.parts || [])[pi];
-        if (!el || !p || !p.x) return;
-        var passed = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, open = passed === P.ids.length;
-        var res = ls('campus:' + p.x.id + ':exam'), pid = p.x.id.replace(/^apollo-/, '');
-        var sm = res ? (res.passed ? 'עברת · ' : '') + 'התוצאה הטובה: ' + Math.round(100 * (+res.best || +res.score || 0)) : open ? (p.x.n || 20) + ' שאלות מכל הפרקים של החלק · עוברים מ-70' : 'נפתח אחרי מבחני התרגול של ' + P.ids.length + ' הפרקים (' + passed + ' עברו)';
-        el.innerHTML = open || res
-          ? '<a class="tp exam' + (res && res.passed ? ' done' : ' now') + '" href="' + SYS.exam + 'part/' + pid + '"><span class="tp-n">' + ic(res && res.passed ? 'check' : 'trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></a>'
-          : '<div class="tp exam lock"><span class="tp-n">' + ic('trophy') + '</span><span>' + esc(p.x.t) + '<small>' + esc(sm) + '</small></span></div>';
-        el.hidden = false;
-      });
-    }, function () {});
-  }
-
 
   /* ---------- the daily practice of the campus: one practice for all the digital courses ---------- */
   function cards() {
@@ -2068,7 +1987,7 @@
       act = '<a class="btn ' + (wk.today ? 'ghost' : 'sun') + '" href="#/practice/more">' + (wk.today ? 'עוד חמש שאלות' : 'לחמש שאלות') + '</a>';
     }
     var soft = wk.today ? 'היום כבר נספר' : n ? 'שיעור או חזרה היום שומרים עליו' : 'יום עם שיעור או חזרה מתחיל רצף';
-    APP.innerHTML = cbar('#/practice', s, pr) + '<main class="wrap narrow stk" id="main">' +
+    APP.innerHTML = bar(pr) + '<main class="wrap narrow stk" id="main">' +
       '<div class="hello"><h1>סטריק</h1><p>חזרה יומית קצרה על מה שלמדת בכל הקורסים שלך, בדיוק כשהחומר עומד להישכח.</p></div>' + whyCard() +
       '<section class="card stk-c" aria-label="הרצף שלי"><div class="stk-top"><span class="done-ic sun big-flame">' + ic('flame') + '<b class="num">' + n + '</b></span>' +
         '<div class="grow"><b class="stk-n">' + (n ? daysWord(n) + ' ברצף' : 'עוד אין רצף') + '</b><small>' + esc(soft) + '</small></div></div>' +
@@ -2084,7 +2003,7 @@
         '<li>כל שיעור שמסיימים מוסיף כמה שאלות קצרות לחזרה, מכל קורס שלומדים.</li>' +
         '<li>שאלה חוזרת ביום שבו היא עומדת להישכח: תשובה נכונה מרחיקה את החזרה הבאה, וטעות מקרבת אותה.</li>' +
         '<li>יום עם שיעור או עם חזרה נספר ברצף. כחמש דקות ביום מספיקות.</li></ul>' + whyHow() + '</details>' +
-      '</main>' + tabbar('#/practice', pr);
+      '</main>' + tabbar(pr);
     whyWire(streakScreen);
   }
   function practiceScreen(more) {                 /* more: five questions of what was learnt, also when nothing waits */
@@ -2145,10 +2064,6 @@
     return '<span class="tile-n" style="background:var(--' + tone + 's);color:var(--' + tone + 'i)">' + ic(icn) + '</span><span class="grow">' +
       (k ? '<small class="k">' + esc(k) + '</small>' : '') + '<b>' + esc(t) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>';
   }
-  function sbar(on, s, pr) {                     /* the same for a screen of the in-person system */
-    return sideNav(pr || practice(s)) + '<header class="cbar"><a class="cbrand" href="#/sys">' + MARK + '<b>אפולו</b>' + EMBLEMS + '</a>' +
-      '<span class="grow"></span>' + streakPill(s) + userPill() + '</header>';
-  }
   /* the schedule: now (and what follows it today), else the next session */
   function calTile(b) {
     if (!b) return { k: 'לוח הזמנים', t: 'בודקים מה עכשיו…' };
@@ -2198,7 +2113,7 @@
     var s = state(), pr = practice(s), h = hint() || {}, n = nowStep(s), done = courseDone(s), hk = hook(s, pr, 'top'), wk = week(s);
     var line = n.L ? 'להיום: ' + (pr.k === 'due' ? 'התרגול של הקורס ושיעור אחד, בערך ' : 'שיעור אחד, בערך ') + minText(n.left) + '.' : 'כל השיעורים שעלו עד עכשיו מאחורייך.';
     var soft = pr.k === 'done' ? 'המפגש של היום הושלם. הבא מחר.' : 'נפתח אחרי הבדיקה של השיעור הראשון';
-    APP.innerHTML = sbar('#/sys', s) +
+    APP.innerHTML = bar(pr) +
       '<main class="wrap" id="main"><div class="hello"><h1>' + esc(hello()) + '</h1><p>' + esc('אפולו, מחזור י״ח. ' + line) + '</p></div>' +
       '<section class="tiles today" aria-label="היום בקורס">' +
         '<a class="tile" id="tCal" href="' + SYS_LINKS.schedule + '">' + tileIn('calendar', 'pri', 'לוח הזמנים', 'בודקים מה עכשיו…') + '</a>' +
@@ -2215,17 +2130,17 @@
         (h.a ? '<a class="tile" href="' + SYS_LINKS.admin + '">' + tileIn('chart', 'sun', '', 'לוח הבקרה', 'השימוש, הקורס ותקינות המערכת') + '</a>' : '') +
       '</div>' +
       '<a class="side-link" href="#/">' + ic('grid') + '<span class="grow"><b>קמפוס חלל</b><small>הקורסים הדיגיטליים, ללימוד עצמי</small></span>' + ic('chev') + '</a>' +
-      '</main>' + tabbar('#/sys', pr);
+      '</main>' + tabbar(pr);
     loadToday();
   }
   /* someone who is not in the course: what the system is, and how to join */
   function sysGate() {
     var s = digState(), pr = practice(s);
-    APP.innerHTML = cbar('', s) + '<main class="wrap narrow" id="main">' +
+    APP.innerHTML = bar(pr) + '<main class="wrap narrow" id="main">' +
       '<a class="back" href="#/in-person">' + ic('chev', 'flip') + 'לקורסים הפרונטליים</a>' +
       '<div class="empty"><span class="done-ic sun">' + ic('users') + '</span><h1>מערכת הקורס פתוחה לחניכי הקורס ולסגל</h1>' +
       '<p>מערכת אפולו של מחזור י״ח שומרת את לוח הזמנים, הנוכחות, התרגול וההתקדמות של הקורס. משתתפי הקורס מגישים בקשת הצטרפות מהחשבון, והסגל מאשר אותה.</p>' +
-      '<a class="btn pri" href="../account/index.html">לבקשת הצטרפות</a></div></main>' + tabbar('', pr);
+      '<a class="btn pri" href="../account/index.html">לבקשת הצטרפות</a></div></main>' + tabbar(pr);
   }
 
   /* ---------- the course schedule (#/sys/schedule) ----------
@@ -2672,8 +2587,8 @@
   }
   function scheduleScreen() {
     var s = state(), pr = practice(s);
-    APP.innerHTML = sbar(SYS_LINKS.schedule, s) + '<main class="wrap" id="main"><div class="hello"><h1>לוח הזמנים</h1><p class="sc-st" id="scSt"></p><p class="sr" id="scNews" aria-live="polite"></p></div>' +
-      '<div class="sc" id="scBody"></div></main>' + tabbar(SYS_LINKS.schedule, pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap" id="main"><div class="hello"><h1>לוח הזמנים</h1><p class="sc-st" id="scSt"></p><p class="sr" id="scNews" aria-live="polite"></p></div>' +
+      '<div class="sc" id="scBody"></div></main>' + tabbar(pr);
     APP.onclick = function (ev) {
       var t = ev.target.closest && ev.target.closest('[data-sc]');
       /* a press outside the card of a session puts the card away (as in a calendar) */
@@ -2825,7 +2740,7 @@
   }
   function checkinScreen() {
     var s = state(), pr = practice(s);
-    APP.innerHTML = sbar(SYS_LINKS.checkin, s) + '<main class="wrap narrow" id="main"><div class="hello"><h1>נוכחות</h1><p id="ciDay"></p></div><div class="ci" id="ciBody"></div></main>' + tabbar(SYS_LINKS.checkin, pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap narrow" id="main"><div class="hello"><h1>נוכחות</h1><p id="ciDay"></p></div><div class="ci" id="ciBody"></div></main>' + tabbar(pr);
     APP.onclick = function (ev) {
       var t = ev.target.closest && ev.target.closest('[data-ci]');
       if (!t || t.disabled) return;
@@ -3026,7 +2941,7 @@
   /* ---- the screen: today's session, the streak, what waits, memory per chapter, recent sessions, a reminder, the method ---- */
   function rvShell(body) {
     var s = state(), pr = practice(s);
-    APP.innerHTML = sbar(SYS.practice, s) + '<main class="wrap rv" id="main"><div class="hello"><h1>התרגול היומי</h1><p>כמה דקות ביום של שליפה מהזיכרון, כדי שמה שלמדת יישאר גם בעוד חודש.</p></div>' + body + '</main>' + tabbar(SYS.practice, pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap rv" id="main"><div class="hello"><h1>התרגול היומי</h1><p>כמה דקות ביום של שליפה מהזיכרון, כדי שמה שלמדת יישאר גם בעוד חודש.</p></div>' + body + '</main>' + tabbar(pr);
   }
   function rvMission(s, st, sess, t) {
     var learned = Object.keys(s.atoms).length, n0;
@@ -3722,7 +3637,7 @@
       ? '<div class="hello"><h1>' + esc('ההתקדמות של ' + (view.name || 'החניך')) + '</h1><p>' + esc('צפייה בלבד, מהחשבון של החניך' + (view.at ? '. עודכן ' + whenAgo(view.at) : '') + '.') + '</p></div>' +
         '<div class="peek" role="note">' + ic('cmd') + '<span class="grow">' + esc('זו ההתקדמות של ' + (view.name || 'החניך') + ' כפי שנשמרה בחשבון שלו. שום דבר כאן לא משתנה.') + '</span><a class="btn ghost sm" href="' + esc(view.back) + '">חזרה למערכת המפקדים</a></div>'
       : '<div class="hello"><h1>האזור האישי</h1><p>' + esc((h.n ? h.n + ', ' : '') + 'ההתקדמות שלך באפולו, מחזור י״ח, והפרטים שלך.') + '</p></div>';
-    APP.innerHTML = sbar(SYS_LINKS.me, s) + '<main class="wrap me" id="main">' + head + body + '</main>' + tabbar(view ? SYS_LINKS.staff : SYS_LINKS.me, pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap me" id="main">' + head + body + '</main>' + tabbar(pr);
   }
   function whenAgo(at) { var t = Date.parse(at); return isFinite(t) ? whenOf(t) : ''; }
   /* the trainee's progress, opened by a commander from the commanders' system (#/sys/me/view): the same screen, read from the
@@ -3943,7 +3858,7 @@
   /* ---------- the screens ---------- */
   function rkShell(body) {
     var s = state(), pr = practice(s);
-    APP.innerHTML = sbar('#/sys/riki', s) + '<main class="wrap rk" id="main">' + body + '</main>' + tabbar('#/sys/riki', pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap rk" id="main">' + body + '</main>' + tabbar(pr);
     rkFace(APP.querySelector('[data-rk-face]'));
   }
   function rkScreen(cid, tk) {
@@ -4286,8 +4201,8 @@
   function staffScreen() {
     if (stfOpen()) return;
     var s = state(), pr = practice(s);
-    APP.innerHTML = sbar(SYS_LINKS.staff, s) + '<main class="wrap stf" id="main"><div id="stf" aria-busy="true"><p class="app-load">טוען את מערכת המפקדים…</p></div></main>' +
-      '<div class="toast" id="toast" role="status" aria-live="polite"></div>' + tabbar(SYS_LINKS.staff, pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap stf" id="main"><div id="stf" aria-busy="true"><p class="app-load">טוען את מערכת המפקדים…</p></div></main>' +
+      '<div class="toast" id="toast" role="status" aria-live="polite"></div>' + tabbar(pr);
     var el = STF.root = document.getElementById('stf');
     stfLoad().then(function () { if (el.isConnected) window.StaffSystem.mount(el); }, function () {
       if (!el.isConnected) return;
@@ -4320,7 +4235,7 @@
   function adminScreen() {
     if (admOpen()) return;
     var s = state(), pr = practice(s), on = (hint() || {}).a ? SYS_LINKS.admin : SYS_LINKS.staff;   /* the course staff come here from the commanders' system */
-    APP.innerHTML = sbar(on, s) + '<main class="wrap adm" id="main"><div id="adm" aria-busy="true"><p class="app-load">טוען את לוח הבקרה…</p></div></main>' + tabbar(SYS_LINKS.staff, pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap adm" id="main"><div id="adm" aria-busy="true"><p class="app-load">טוען את לוח הבקרה…</p></div></main>' + tabbar(pr);
     var el = ADM.root = document.getElementById('adm');
     admLoad().then(function () { if (el.isConnected) { el.removeAttribute('aria-busy'); window.AdminDash.mount(el); } }, function () {
       if (!el.isConnected) return;
@@ -4509,7 +4424,7 @@
     var mine = all.filter(function (o) { return mineOf(s, o); }), rest = all.filter(function (o) { return mine.indexOf(o) < 0; });
     function stat(tone, icn, big, label, sm) { return '<div class="me-st ' + tone + '">' + ic(icn) + '<b class="num">' + big + '</b><span>' + label + '</span><small>' + sm + '</small></div>'; }
     MY.edit = false;
-    APP.innerHTML = cbar('#/me', s, pr) + '<main class="wrap me my" id="main">' +
+    APP.innerHTML = bar(pr) + '<main class="wrap me my" id="main">' +
       '<div class="hello"><h1>האזור האישי</h1><p>' + esc((h.n ? h.n + ', ' : '') + 'ההתקדמות שלך בכל הקורסים, והפרטים שלך.') + '</p></div>' +
       '<div class="cols"><div class="col-main">' +
       '<section class="me-stats my-stats" aria-label="הלמידה שלי במספרים">' +
@@ -4526,7 +4441,7 @@
         '<p class="rv-dim">' + esc(wk.say) + '.</p><a class="link" href="#/practice">לסטריק</a></section>' +
       '<section class="card me-card" id="me-det"><div class="card-h"><h2>הפרטים שלי</h2></div><div id="myAcct">' + mySaid() + myAcct() + '</div></section>' +
       '<p class="me-foot">ההתקדמות בקורסים הדיגיטליים והפרטים האישיים נשמרים בחשבון שלך, ולכן הם איתך בכל מכשיר שנכנסים ממנו.</p>' +
-      '</div></div></main>' + tabbar('#/me', pr);
+      '</div></div></main>' + tabbar(pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-my]'); if (!b || !b.hasAttribute('type')) return;
       var w = b.getAttribute('data-my');
@@ -4554,13 +4469,12 @@
   function setRow(href, icn, title, sm) { return '<a class="rowl" href="' + href + '">' + ic(icn) + '<span class="grow"><b>' + esc(title) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>' + ic('chev') + '</a>'; }
   function settingsScreen() {
     var s = state(), pr = practice(s), h = hint() || {}, sys = SP.sys, me = sys ? SYS_LINKS.me : '#/me';
-    APP.innerHTML = (sys ? sbar(setHref(), s, pr) : cbar(setHref(), s, pr)) + '<main class="wrap narrow set" id="main">' +
+    APP.innerHTML = bar(pr) + '<main class="wrap narrow set" id="main">' +
       '<div class="hello"><h1>הגדרות</h1><p>העיצוב שלי, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
       '<section class="card" id="mylook" aria-label="העיצוב שלי"><div class="card-h"><h2>העיצוב שלי</h2></div>' +
         '<div class="set-l set-any"><span class="grow"><b>עולמות</b><small>צבעים ורקע שמתאימים זה לזה, בלחיצה אחת.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
         '<div class="set-l"><span class="grow"><b>צבעים</b></span></div>' + lookTiles() +
-        '<div class="set-l"><span class="grow"><b>רקע</b><small>מאחורי המסכים. בשיעור ובמבחן הרקע נשאר חלק.</small></span></div>' + skyTiles() +
-        '<div class="set-l"><span class="grow"><b>מצב תצוגה</b><small>בהיר ליום, כהה ללילה. נשמר במכשיר הזה.</small></span>' + themeSeg() + '</div>' +
+        '<div class="set-l"><span class="grow"><b>רקע</b><small>מאחורי המסכים שאין להם צילום משלהם.</small></span></div>' + skyTiles() +
         '<div class="set-l"><span class="grow"><b>גופן</b></span></div>' + fontTiles() +
         '<p class="set-src">העיצוב נשמר בחשבון ומופיע בכל מכשיר. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p></section>' +
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
@@ -4575,7 +4489,7 @@
         setRow('#/contact', 'mail', 'יצירת קשר', 'שאלה, תקלה באתר, חשבון והרשאות, רעיון לשיפור') +
         setRow('#/request-course', 'plus', 'בקשה לקורס חדש', 'שאלון קצר על הקורס שרוצים להוסיף לקמפוס') + '</section>' +
       '<details class="card how"><summary>מה נשמר עליי, ומי רואה את זה</summary><ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' +
-      '</main>' + tabbar(sys ? SYS_LINKS.me : '#/me', pr);
+      '</main>' + tabbar(pr);
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-set="out"]');
       if (b && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
@@ -4606,11 +4520,11 @@
   }
   function inquiryScreen(kind) {
     var s = state(), pr = practice(s), at = location.hash, course = kind === 'course';
-    APP.innerHTML = cbar(at, s, pr) + '<main class="wrap narrow inq" id="main">' +
+    APP.innerHTML = bar(pr) + '<main class="wrap narrow inq" id="main">' +
       '<div class="hello"><h1>' + (course ? 'בקשה לקורס חדש' : 'יצירת קשר') + '</h1><p>' + (course
         ? 'קורסים חדשים בקמפוס נבנים יחד עם צוות הקמפוס. כמה שאלות קצרות על הקורס, והצוות חוזר אליך עם תשובה כאן.'
         : 'שאלה, תקלה או רעיון: כותבים כאן לצוות הקמפוס, והתשובה מופיעה בעמוד הזה.') + '</p></div>' +
-      '<div id="inq"><p class="mut">טוען את הטופס…</p></div><div id="inqMine"></div></main>' + tabbar('', pr);
+      '<div id="inq"><p class="mut">טוען את הטופס…</p></div><div id="inqMine"></div></main>' + tabbar(pr);
     var box = document.getElementById('inq'), mineBox = document.getElementById('inqMine');
     function gone() { return location.hash !== at || !box.isConnected; }
     function note(title, text, more) { box.innerHTML = '<section class="card inq-n"><b>' + esc(title) + '</b><p class="rv-dim">' + esc(text) + '</p>' + (more || '') + '</section>'; }
@@ -4684,11 +4598,11 @@
     if (mngOpen()) return;
     var s = state(), pr = practice(s);
     if (!manages()) {            /* the address without the role: say so, with the way back (the database would refuse anyway) */
-      APP.innerHTML = cbar('#/manage', s, pr) + '<main class="wrap narrow" id="main"><div class="empty"><span class="done-ic sun">' + ic('key') + '</span><h1>מסכי הניהול פתוחים למנהלי הקמפוס, לאחראי קורס ולמפקדים</h1>' +
-        '<p>אם קיבלת תפקיד כזה ועוד לא רואים אותו כאן, יציאה וכניסה מחדש לחשבון מרעננת את ההרשאות.</p><a class="btn pri" href="#/">לקורסים שלי</a></div></main>' + tabbar('', pr);
+      APP.innerHTML = bar(pr) + '<main class="wrap narrow" id="main"><div class="empty"><span class="done-ic sun">' + ic('key') + '</span><h1>מסכי הניהול פתוחים למנהלי הקמפוס, לאחראי קורס ולמפקדים</h1>' +
+        '<p>אם קיבלת תפקיד כזה ועוד לא רואים אותו כאן, יציאה וכניסה מחדש לחשבון מרעננת את ההרשאות.</p><a class="btn pri" href="#/">לקורסים שלי</a></div></main>' + tabbar(pr);
       return;
     }
-    APP.innerHTML = cbar('#/manage', s, pr) + '<main class="wrap mng" id="main"><div id="mng" aria-busy="true"><p class="app-load">טוען את מסכי הניהול…</p></div></main>' + tabbar('#/manage', pr);
+    APP.innerHTML = bar(pr) + '<main class="wrap mng" id="main"><div id="mng" aria-busy="true"><p class="app-load">טוען את מסכי הניהול…</p></div></main>' + tabbar(pr);
     var el = MNG.root = document.getElementById('mng');
     mngLoad().then(function () {
       if (!el.isConnected) return;
@@ -4723,7 +4637,8 @@
       if (!seen(COURSES[m[1]]) || locked(COURSES[m[1]])) { location.replace('#/'); return; }
       use(COURSES[m[1]]);
     }
-    if (SP !== was || C !== wasC) VIEW = { part: null, chapter: null };
+    if (SP !== was || C !== wasC) VIEW = {};
+    BG_ASKED = false;
     if (sys && !member()) { SP = DIG; use(courseNow(digState())); sysGate(); }
     else if ((m = /^#\/(?:sys\/)?lesson\/([a-z]{2,3}\d\d)\/(open|sum|L\d+)(?:\/s(\d+))?$/.exec(h))) chapterScreen(m[1], m[2], m[3] ? +m[3] : null);
     else if ((m = /^#\/(?:sys\/)?exam\/([a-z]{2,3}\d\d)$/.exec(h))) exam(m[1]);
@@ -4752,6 +4667,7 @@
     else if (h === '#/in-person') inPerson();
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
+    if (!BG_ASKED) photo('');
     markNav();
     APP.removeAttribute('aria-busy');
   }
@@ -4831,16 +4747,12 @@
     loadData().then(function (d) {
       digBind(); use(courseNow(digState())); go();
       window.addEventListener('hashchange', function () { go(); if (!freshApply()) freshCheck(180000); });
-      document.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('[data-theme-set],[data-theme-flip]'); if (!b) return;
-        setTheme(b.hasAttribute('data-theme-flip') ? (R.getAttribute('data-theme') === 'light' ? 'dark' : 'light') : b.getAttribute('data-theme-set'));
-      });
       document.addEventListener('click', function (e) {                       /* the settings, "העיצוב שלי" */
         var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any]'); if (!b) return;
         var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k = lookNow();
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
         function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
-        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f }, null, x, y);          /* a surprise: colours and a sky */
+        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f }, x, y);          /* a surprise: colours and a sky */
       });
       document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never
@@ -4848,8 +4760,7 @@
       document.addEventListener('campus:restored', function () { lookShow(); digBind(); if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
       window.addEventListener('pageshow', function (e) { if (e.persisted && quiet()) route(); });
       window.addEventListener('storage', function (e) {
-        if (e.key === 'campus:theme' && e.newValue) setTheme(e.newValue);
-        else if (e.key === LOOK_KEY) lookShow();
+        if (e.key === LOOK_KEY) lookShow();
         else if ((e.key === STATE_KEY || e.key === DIG_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
       });
     }).catch(function (e) { console.error(e && e.stack);

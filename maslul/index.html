@@ -9,10 +9,8 @@
 <script src="ui.js"></script>
 <script>
 (function () {
-  var r = document.documentElement, t = null;
-  try { t = localStorage.getItem('campus:theme'); } catch (e) {}
-  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  r.setAttribute('data-theme', t);
+  var r = document.documentElement;
+  r.setAttribute('data-theme', 'dark');                                      /* the campus is always dark: a photograph of space is behind the words */
   try {                                                                      /* the colours, the font and the sky picked in the settings (campus:look; app.js, "the look") */
     var k = JSON.parse(localStorage.getItem('campus:look') || 'null') || {}, ok = /^[a-z]{2,12}$/;
     if (ok.test(k.c) && k.c !== 'campus') r.setAttribute('data-look', k.c);
@@ -24,7 +22,7 @@
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>קמפוס חלל</title>
-<meta name="theme-color" content="#0A0F26">
+<meta name="theme-color" content="#02040B">
 <!-- The icon a phone puts on the home screen when the site is saved there as an app (campus/assets/img/campus-logo.svg is the drawing) -->
 <meta name="apple-mobile-web-app-title" content="קמפוס חלל">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/campus-logo-32.png">
@@ -42,9 +40,9 @@
 <body>
 <!-- the logo: the word (the samekh is three orbits), and its sign alone beside another name. Drawn in engine/logo-word.svg and engine/logo-mark.svg -->
 <template id="lgWord">{{LOGO_WORD}}</template><template id="lgMark">{{LOGO_MARK}}</template>
-<!-- the drawing of the "continue" card in the colours of the look (engine/art-orbits.svg; app.js, heroArt) -->
 <!-- the emblems of the bodies behind the campus (engine/emblems.html) -->
 <template id="emblems">{{EMBLEMS}}</template>
+<div id="bg" aria-hidden="true"></div><!-- the photograph behind the screen (app.js, photo()): it stays when the screen changes, so one picture turns into the next -->
 <div id="app" aria-busy="true"></div>
 <script src="app.js"></script>
 <script src="fx.js"></script>
