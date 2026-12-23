@@ -363,7 +363,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .pick h1{top:calc(74px + env(safe-area-inset-top,0px));text-align:start;font-size:33px}
   .win{flex:1 0 41svh;padding:0 20px 24px}
   .win::before{background:linear-gradient(0deg,var(--v9),var(--v7) 40%,var(--v5) 62%,transparent 94%),linear-gradient(180deg,var(--v7),transparent 36%)}
-  .win:nth-of-type(1){flex-basis:calc(41svh + 60px)}
+  .win:nth-of-type(1){flex-basis:max(41svh + 60px,350px)}      /* the question of the page stands over it */
   .win h2{font-size:32px}
   .win p{font-size:17px;margin:6px 0 2px}
   .win small{font-size:15px}
@@ -601,6 +601,7 @@ body.in-player{--foot:0px}
   .rate{width:100%}
   .rate .btn{flex:1;min-width:0;padding:0 8px}
   .trip{position:relative;inset:auto;flex:none;width:100%;height:clamp(150px,27svh,250px)}
+  .player .trip{height:clamp(104px,min(27svh,90svh - 470px),250px)}      /* on a small phone the answers need the room */
   .trip .moon{width:auto;height:84%}
   .plc{padding:0 0 24px}
   .plc .trip{margin-top:-8px}
