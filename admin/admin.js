@@ -122,7 +122,7 @@
   function studyTime(min) { return min === null || min === undefined ? ['–', null] : min < 60 ? [n(Math.round(min)), 'דקות'] : [nf.format(Math.round(min / 6) / 10), 'שעות']; }
   var ICON = { ok: '✓', good: '✓', warn: '!', bad: '✕', info: 'i', na: '–' };
   var AUDIT = {
-    signup_pending: 'נכנס עם Google, עוד לא נרשם', invite_created: 'נוספה הזמנה', invite_updated: 'עודכנה הזמנה', role_raised_by_invite: 'הזמנה העלתה תפקיד', invite_deleted: 'נמחקה הזמנה', invite_accepted: 'מוזמן נכנס למערכת', profile_access_changed: 'שונתה הרשאה',
+    signup_pending: 'נפתח חשבון חדש', password_reset: 'אופסה סיסמה', invite_created: 'נוספה הזמנה', invite_updated: 'עודכנה הזמנה', role_raised_by_invite: 'הזמנה העלתה תפקיד', invite_deleted: 'נמחקה הזמנה', invite_accepted: 'מוזמן נכנס למערכת', profile_access_changed: 'שונתה הרשאה',
     registered: 'נרשם לקמפוס', enrollment_requested: 'ביקש להצטרף לקורס', enrollment_withdrawn: 'ביטל בקשת הצטרפות', enrollment_approved: 'בקשת הצטרפות אושרה', enrollment_rejected: 'בקשת הצטרפות נדחתה',
     enrollment_removed: 'חניך הוסר מהמחזור', enrollment_restored: 'חניך הוחזר למחזור', enrollment_edited: 'פרטי חניך עודכנו', commander_assigned: 'הוצמד מפקד אישי',
     staff_set: 'נוסף איש סגל', staff_removed: 'הוסר איש סגל', attendance_marked: 'סומנה נוכחות', note_added: 'נוספה הערה על חניך', note_edited: 'נערכה הערה על חניך', note_archived: 'הערה הועברה לארכיון', note_restored: 'הערה הוחזרה מהארכיון',

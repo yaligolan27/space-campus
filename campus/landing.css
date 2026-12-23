@@ -58,6 +58,7 @@ a{color:inherit}
 
 /* the last part: the whole Earth and the way in */
 .row small{font-size:16px;color:#DDE6FF}
+.named{display:inline-flex;align-items:center;min-height:44px;font-size:17px;color:#FFFFFF;text-underline-offset:4px;animation:fade .4s ease both}
 .credit{position:absolute;left:var(--side);bottom:max(30px,env(safe-area-inset-bottom));direction:rtl;font-size:13px;color:#C3CDE8}
 
 /* the moving picture */

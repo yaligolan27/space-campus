@@ -128,7 +128,50 @@ var App = (function () {
     var note = h('p', { class: 'f-help', hidden: true }, 'הכניסה עם Google עוד לא הופעלה במערכת. כשהיא תופעל, הכפתור יעבוד.');
     btn.addEventListener('click', function () { run(btn, function () { return A.signIn(); }); });
     A.googleReady().then(function (on) { if (!on) { btn.disabled = true; note.hidden = false; } });
-    return h('section', { class: 'card signin' }, [h('h1', {}, o.title), h('p', {}, o.text), btn, note, o.foot ? h('p', { class: 'f-help' }, o.foot) : null]);
+    /* o.onUser: the page also takes a user name and a password. The place stays empty until it is known that this way is on. */
+    var user = o.onUser ? h('div', { class: 'si-user' }) : null;
+    var foot = o.foot ? h('p', { class: 'f-help' }, o.foot) : null;
+    if (user) A.userReady().then(function (on) { if (!on) return; user.appendChild(userForm(o.onUser)); if (foot && o.footUser) foot.textContent = o.footUser; });
+    return h('section', { class: 'card signin' }, [h('h1', {}, o.title), h('p', {}, o.text), btn, note, user, foot]);
+  }
+
+  /* a password field with a button that shows what was typed (there is no second field to type it again) */
+  function passField(label, auto) {
+    var inp = h('input', { class: 'in', type: 'password', name: 'password', dir: 'ltr', placeholder: label, 'aria-label': label, autocomplete: auto, maxlength: 72, autocapitalize: 'none', spellcheck: 'false' });
+    var eye = h('button', { class: 'pw-eye', type: 'button', 'aria-pressed': 'false', 'aria-label': 'להציג את הסיסמה' }, 'הצגה');
+    eye.addEventListener('click', function () { var on = inp.type === 'password'; inp.type = on ? 'text' : 'password'; eye.textContent = on ? 'הסתרה' : 'הצגה'; eye.setAttribute('aria-pressed', String(on)); inp.focus(); });
+    return { node: h('div', { class: 'pw' }, [inp, eye]), input: inp };
+  }
+
+  /* A user name and a password: signing in, and with one press on the line below the same two fields open a new account. */
+  function userForm(done) {
+    var making = false;
+    var name = h('input', { class: 'in', name: 'username', dir: 'ltr', placeholder: 'שם משתמש', 'aria-label': 'שם משתמש', autocomplete: 'username', maxlength: 30, autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false' });
+    var pw = passField('סיסמה', 'current-password');
+    var lead = h('p', { class: 'f-help' }), msg = h('p', { class: 'f-msg bad', role: 'alert', hidden: true });
+    var go = h('button', { class: 'btn', type: 'submit' }), turn = h('button', { class: 'si-turn', type: 'button' });
+    var f = h('form', { novalidate: true }, [lead, name, pw.node, msg, go, turn]);
+    function bad(text, input) { msg.textContent = text; msg.hidden = !text; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } }
+    function clean() { bad(''); [name, pw.input].forEach(function (x) { x.removeAttribute('aria-invalid'); }); }
+    function paint() {
+      lead.textContent = making ? 'שם משתמש באנגלית, וסיסמה באורך 8 תווים לפחות' : 'או עם שם משתמש';
+      go.textContent = making ? 'יצירת חשבון' : 'כניסה';
+      turn.textContent = making ? 'כבר יש לי חשבון' : 'ליצור חשבון חדש';
+      pw.input.setAttribute('autocomplete', making ? 'new-password' : 'current-password');
+    }
+    turn.addEventListener('click', function () { making = !making; clean(); paint(); name.focus(); });
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); clean();
+      var n = name.value.trim(), p = pw.input.value;
+      if (!A.isUser(A.addr(n))) return bad(making || !n ? A.explain({ message: 'account: name_bad' }) : A.explain({ message: 'Invalid login credentials' }), name);
+      if (!p) return bad('חסרה סיסמה.', pw.input);
+      if (making && p.length < 8) return bad(A.explain({ message: 'account: password_short' }), pw.input);
+      run(go, function () {
+        return (making ? A.signUpUser(n, p) : A.signInUser(n, p)).then(done, function (e) { bad(e.text, /password/.test(e.message) ? pw.input : /name_/.test(e.message) ? name : null); });
+      });
+    });
+    paint();
+    return f;
   }
 
   /* ---------- confirm dialog ---------- */
@@ -164,7 +207,7 @@ var App = (function () {
   var STAFF = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };
 
   return {
-    A: A, h: h, clear: clear, toast: toast, oops: oops, run: run, ask: ask, form: form, field: field, formError: formError, signInCard: signInCard,
+    A: A, h: h, clear: clear, toast: toast, oops: oops, run: run, ask: ask, form: form, field: field, formError: formError, signInCard: signInCard, passField: passField,
     dayOf: dayOf, addDays: addDays, fmtDay: fmtDay, fmtTime: fmtTime, fmtStamp: fmtStamp, ago: ago, dur: dur, pct: pct, initials: initials,
     WD: WD, WDS: WDS, ENR: ENR, ATT: ATT, ATT_CHIP: ATT_CHIP, NOTE: NOTE, NOTE_CHIP: NOTE_CHIP, STAFF: STAFF, ROLE: ROLE, ROLE_HELP: ROLE_HELP
   };

@@ -69,6 +69,7 @@ fast() {
   node tools/test_schedule.mjs | tail -1
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
+  node tools/test_account.mjs | tail -1
 
   step "הפיד הציבורי של פודקאסט הקורס (לספוטיפיי): כתובות, פרקים, XML תקין, הפניה לקובץ"
   node tools/test_podcast_feed.mjs | tail -1
@@ -179,6 +180,11 @@ part_db() {
   local i; for i in $(seq 1 40); do curl -s -o /dev/null http://127.0.0.1:8787/ && curl -s -o /dev/null http://127.0.0.1:8788/ && break; sleep 0.5; done
   node tools/e2e_accounts.mjs --shots "$logs/accounts" > "$logs/accounts.log" 2>&1 || { cat "$logs/accounts.log"; exit 1; }
   tail -1 "$logs/accounts.log"
+
+  step "שם משתמש וסיסמה, לצד Google: פתיחת חשבון, כניסה, החלפה ואיפוס של סיסמה, ומה נדחה"
+  fresh_db
+  node tools/e2e_username.mjs --shots "$logs/username" > "$logs/username.log" 2>&1 || { cat "$logs/username.log"; exit 1; }
+  tail -1 "$logs/username.log"
 
   step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס, עריכת הפרטים, מפקדים וההתקדמות שעוברת בין מכשירים"
   fresh_db

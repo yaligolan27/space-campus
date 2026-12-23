@@ -2220,6 +2220,24 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door>details summary{display:inline-flex;align-items:center;min-height:44px;font-weight:500!important;text-decoration:underline;text-underline-offset:4px;list-style:none}
 :root[data-ui=new] .door>details summary::-webkit-details-marker{display:none}
 :root[data-ui=new] .door>details ul{padding-block:16px;padding-inline-end:20px;border-radius:16px;background:rgba(4,8,22,.88);color:#EDF2FF!important}
+/* a user name and a password, under the button of Google (userForm in campus/app.js). They come in quietly, once the site knows that this way is on */
+:root[data-ui=new] .door .signin .si-user,:root[data-ui=new] .door .signin .si-user form{width:100%;max-width:340px}
+:root[data-ui=new] .door .signin .si-user form{display:grid;gap:12px;margin-top:26px;animation:door-fade .4s ease both}
+:root[data-ui=new] .door .signin .si-user form p{margin:0;font-size:16px;color:#EDF2FF;animation:none}
+:root[data-ui=new] .door .signin .si-user .in{width:100%;min-height:52px;padding:0 20px;border:1px solid rgba(255,255,255,.42);border-radius:26px;background:rgba(4,8,22,.62);color:#FFFFFF;font-size:17px;text-align:left}
+:root[data-ui=new] .door .signin .si-user .in::placeholder{color:#C9D5F5;opacity:1;text-align:right}
+:root[data-ui=new] .door .signin .si-user .in:focus-visible{outline:3px solid #8FB4FF;outline-offset:2px}
+:root[data-ui=new] .door .signin .si-user .in[aria-invalid=true]{border-color:#FFB4A8}
+:root[data-ui=new] .door .signin .si-user .pw .in{padding-right:84px}
+:root[data-ui=new] .door .signin .si-user .f-msg{color:#FFC9C0}
+:root[data-ui=new] .door .signin .si-user .btn{width:100%;min-height:52px;justify-content:center;animation:none}
+:root[data-ui=new] .door .signin .si-turn{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:#FFFFFF;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+:root[data-ui=new] .door .signin .pw-eye{color:#EDF2FF}
+:root[data-ui=new] .pw{position:relative}
+:root[data-ui=new] .pw .in{padding-right:84px}
+:root[data-ui=new] .pw .in:placeholder-shown{padding-right:20px!important}
+:root[data-ui=new] .pw .in:placeholder-shown+.pw-eye{visibility:hidden}
+:root[data-ui=new] .pw-eye{position:absolute;top:0;bottom:0;right:8px;min-width:64px;min-height:44px;border:0;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}
 /* it comes up as the first screen of the entry page does: the line, then the button, then the small print */
 :root[data-ui=new] .door-v img{animation:door-near 1.8s cubic-bezier(.23,1,.32,1) both}
 :root[data-ui=new] .door .signin h1{animation:door-rise .7s cubic-bezier(.23,1,.32,1) both}
@@ -2233,6 +2251,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door>details[open] ul{animation:door-fade .22s ease both}
 @media (prefers-reduced-motion:reduce){
   :root[data-ui=new] .door-v img{animation:none}
+  :root[data-ui=new] .door .signin .si-user .btn{animation:none}
   :root[data-ui=new] .door .signin :is(h1,p:not(.f-help),.btn){animation:door-fade .4s ease both}
   :root[data-ui=new] .door .signin .btn:active{transform:none}
   :root[data-ui=new] .door .signin .btn[aria-busy=true]::after{animation-duration:2.4s}

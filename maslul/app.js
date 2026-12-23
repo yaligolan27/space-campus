@@ -2938,7 +2938,7 @@
     else if (w === 'not_registered') { t = 'החשבון הזה עוד לא נכנס לקמפוס. נכנסים מדף החשבון, ומשם שולחים בקשת הצטרפות לקורס.'; act = '<a class="btn pri" href="../account/index.html#join">להיכנס לקמפוס</a>'; }
     else if (w === 'not_member' || w === 'not_invited') { t = 'החשבון הזה רשום בקמפוס, אבל עוד לא שייך לקורס הפרונטלי, ולכן הלוח האמיתי סגור בפניו. שולחים בקשת הצטרפות מהחשבון, וסגל הקורס מאשר אותה.'; act = '<a class="btn pri" href="../account/index.html#join">לבקשת הצטרפות</a>'; }
     else if (w === 'blocked') t = 'הגישה של החשבון הזה לקורס נחסמה. לשאלות פונים לצוות הקורס.';
-    else { t = (w === 'expired' ? 'פג תוקף הכניסה. ' : '') + 'הלוח פתוח לחניכי הקורס ולסגל, אחרי כניסה עם חשבון Google.'; act = '<a class="btn pri" href="../account/index.html">לכניסה</a>'; }
+    else { t = (w === 'expired' ? 'פג תוקף הכניסה. ' : '') + 'הלוח פתוח לחניכי הקורס ולסגל, אחרי כניסה לחשבון.'; act = '<a class="btn pri" href="../account/index.html">לכניסה</a>'; }
     return '<div class="empty"><span class="done-ic sun">' + ic('calendar') + '</span><h2>לוח הזמנים של הקורס</h2><p>' + esc(t) + '</p><div class="row">' + act +
       '<button type="button" class="btn ghost" data-sc="sample">בינתיים, לוח לדוגמה</button></div></div>';
   }
@@ -3992,7 +3992,7 @@
     if (a.st === 'load') return '<p class="rv-dim">טוען את הפרטים מהחשבון…</p>';
     if (a.st === 'err') return '<p><b>הפרטים לא נטענו</b></p><p class="rv-dim">לא הצלחנו להגיע לחשבון כרגע. ההתקדמות נשמרת כרגיל.</p><div class="me-acts"><button class="btn ghost sm" type="button" data-me="again">לנסות שוב</button><a class="btn ghost sm" href="' + acct + '">לדף החשבון</a></div>';
     if (a.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.</p><div class="me-acts"><a class="btn pri sm" href="' + acct + '">כניסה</a></div>';
-    var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
+    var mail = '<bdi>' + esc(mailOf(m.email)) + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
       var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס') + '</a>' + out + '</div>';
@@ -4098,8 +4098,8 @@
   /* said before the first word is typed: where the text goes, and what not to write */
   var RK_PRIVACY = 'כשריקי מחוברת, מה שכותבים לה נשלח לעיבוד בשירות בינה מלאכותית חיצוני (Claude של Anthropic) כדי שתוכל לענות. השיחה לא נשמרת בשרת של הקורס: היא נשארת במכשיר הזה. אל תכתבו לריקי מידע אישי, מסווג או מבצעי. היא צריכה רק את ההסבר שלכם על חומר הלימוד.';
   var RK_ACCOUNT = {
-    sign_in: 'כדי לדבר עם ריקי צריך להיכנס עם Google.',
-    expired: 'פג תוקף הכניסה. צריך להיכנס שוב עם Google כדי לדבר עם ריקי.',
+    sign_in: 'כדי לדבר עם ריקי צריך להיכנס לחשבון.',
+    expired: 'פג תוקף הכניסה. צריך להיכנס שוב כדי לדבר עם ריקי.',
     register: 'כדי לדבר עם ריקי צריך להיכנס קודם לקמפוס מדף החשבון.',
     blocked: 'הגישה של החשבון הזה נחסמה, ולכן ריקי לא זמינה בו.',
     not_member: 'ריקי פתוחה כרגע לחניכי הקורס ולסגל בלבד.'
@@ -4659,6 +4659,8 @@
     if (!A || !A.rpc) { var e = new Error('no account'); e.text = 'אין חיבור לחשבון כרגע. כדאי לנסות שוב בעוד רגע.'; return Promise.reject(e); }
     return A.rpc(fn, args);
   }
+  /* the address of an account, or its user name when it signs in with one (campus/auth.js) */
+  function mailOf(e) { var A = window.CampusAuth; return A && A.mail ? A.mail(e) : e || ''; }
   function errText(e) { var A = window.CampusAuth; return (e && e.text) || (A && A.explain ? A.explain(e) : 'משהו לא עבד. כדאי לנסות שוב בעוד רגע.'); }
   function dateOf(at) { var t = Date.parse(at); return isFinite(t) ? fmtT(t, { day: 'numeric', month: 'numeric', year: 'numeric' }) : ''; }
 
@@ -4771,8 +4773,8 @@
     var out = '<button class="btn ghost sm" type="button" data-my="out">יציאה מהחשבון</button>';
     if (MY.st === 'load') return '<p class="rv-dim">טוען את הפרטים מהחשבון…</p>';
     if (MY.st === 'err') return '<p><b>הפרטים לא נטענו</b></p><p class="rv-dim">לא הצלחנו להגיע לחשבון כרגע. ההתקדמות נשמרת כרגיל.</p><div class="me-acts"><button class="btn ghost sm" type="button" data-my="again">לנסות שוב</button></div>';
-    if (MY.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">הפרטים האישיים נשמרים בחשבון. נכנסים עם Google.</p><div class="me-acts"><a class="btn pri sm" href="' + page + '">כניסה</a></div>';
-    var mail = '<bdi>' + esc(m.email || '') + '</bdi>';
+    if (MY.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">הפרטים האישיים נשמרים בחשבון.</p><div class="me-acts"><a class="btn pri sm" href="' + page + '">כניסה</a></div>';
+    var mail = '<bdi>' + esc(mailOf(m.email)) + '</bdi>';
     if (!p.registered_at || p.status !== 'active') {
       var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
       return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + page + '">' + (p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס') + '</a>' + out + '</div>';
@@ -4787,7 +4789,7 @@
     org.forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
       (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') + myRoles(m) + myCommanders(m) +
-      '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + out + '</div>' +
+      '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + (window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(m.email) ? '<a class="btn ghost sm" href="' + page + '#password">החלפת סיסמה</a>' : '') + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
   }
   /* The line that says the details were saved is kept for a few seconds, not only painted once. Saving asks the account
@@ -4853,7 +4855,7 @@
      What an account sets for itself, and the ways out: how the screens look, the account, writing to the team, and what
      is kept about the learner. Opened by the gear attached to the user button. */
   var PRIVACY = [
-    'השם וכתובת המייל של חשבון Google, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס.',
+    'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
     'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: שיעורים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב באזור האישי.',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
@@ -4891,7 +4893,7 @@
       if (b && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
     };
     var at = location.hash;
-    acct(false).then(function (m) { var n = document.getElementById('setMail'); if (n && m && m.email && location.hash === at) n.innerHTML = '<bdi>' + esc(m.email) + '</bdi>' + (roleWord() ? ' · ' + esc(roleWord()) : ''); });
+    acct(false).then(function (m) { var n = document.getElementById('setMail'); if (n && m && m.email && location.hash === at) n.innerHTML = '<bdi>' + esc(mailOf(m.email)) + '</bdi>' + (roleWord() ? ' · ' + esc(roleWord()) : ''); });
   }
 
   /* ---------- writing to the campus team: a message (#/contact), the request for a new course (#/request-course) [core] ----------

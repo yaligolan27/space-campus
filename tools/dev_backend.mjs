@@ -18,10 +18,13 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { stripTypeScriptTypes } from 'node:module';
 
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
 const DB = arg('db', process.env.DEV_DB_URL || 'postgresql://postgres:postgres@localhost:5432/campus_dev');
 const PORT = +arg('port', process.env.PORT || 8788);
+let userNames = false;                      // the user name and password way in, as the switch in the Supabase dashboard (POST /dev/user-names)
+const PASSWORDS = new Map();                // email -> password, only of accounts opened here
 let nextLogin = null;                       // the account the next "Google" sign-in returns (POST /dev/next-login)
 
 function psql(text, vars = {}) {
@@ -66,6 +69,31 @@ async function ensureUser(email, name) {
   return { id: r.out.trim(), email: email.toLowerCase(), name };
 }
 
+/* the service supabase/functions/account: its own rules (logic.ts) and the real functions of the database; only the calls to
+   Supabase Auth are played here */
+let ACCOUNT = null;
+async function account(req, body, who) {
+  if (!ACCOUNT) ACCOUNT = await import('data:text/javascript,' + encodeURIComponent(stripTypeScriptTypes(readFileSync(new URL('../supabase/functions/account/logic.ts', import.meta.url), 'utf8'), { mode: 'transform' })));
+  const L = ACCOUNT;
+  const r = L.parse(JSON.parse(body || '{}'));
+  if (r.action === 'signup') {
+    const b = await psql(`\\echo ---RESULT---\nselect campus_private.username_begin(:'u', 'dev');`, { u: r.username });
+    if (!b.ok) throw new Error(b.message);
+    if (b.out !== 'ok') throw new L.Fail('name_' + b.out, b.out === 'busy' ? 429 : b.out === 'taken' ? 409 : 400);
+    const email = r.username + '@' + L.DOMAIN;
+    const i = await psql(`insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data) values (:'id'::uuid, :'e', jsonb_build_object('name', :'u'), '{"provider":"email"}');`, { id: randomUUID(), e: email, u: r.username });
+    if (!i.ok) throw new Error(i.message);
+    PASSWORDS.set(email, r.password);
+    return { ok: true };
+  }
+  if (!who) throw new L.Fail('sign_in', 401);
+  const u = await psql(`\\echo ---RESULT---\nselect campus_private.username_reset(:'a'::uuid, :'u'::uuid);`, { a: who.sub, u: r.user });
+  if (!u.ok) throw u.code === '42501' ? new L.Fail('forbidden', 403) : u.code === 'P0002' ? new L.Fail('not_found', 404) : new Error(u.message);
+  const password = L.tempPassword();
+  PASSWORDS.set(u.out + '@' + L.DOMAIN, password);
+  return { ok: true, username: u.out, password };
+}
+
 let SIG = null;                              // campus.<fn> -> [{name, type}]
 async function signatures() {
   if (SIG) return SIG;
@@ -83,7 +111,7 @@ async function signatures() {
 function send(res, status, body, headers = {}) {
   const text = body == null ? '' : typeof body === 'string' ? body : JSON.stringify(body);
   res.writeHead(status, Object.assign({ 'content-type': typeof body === 'string' ? 'text/html; charset=utf-8' : 'application/json; charset=utf-8',
-    'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'cache-control': 'no-store' }, headers));
+    'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS', 'cache-control': 'no-store' }, headers));
   res.end(text);
 }
 const pgError = (res, r) => send(res, r.code === '42501' ? 403 : r.code.startsWith('23') ? 409 : 400, { code: r.code, message: r.message, details: null, hint: null });
@@ -175,15 +203,16 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost'), path = url.pathname;
     if (req.method === 'OPTIONS') return send(res, 204, null);
     if (path.startsWith('/storage/v1/')) return await storage(req, res, url);
-    const body = ['POST', 'PATCH'].includes(req.method) ? await readBody(req) : '';
+    const body = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readBody(req) : '';
     const who = claims(req), vars = { sub: who ? who.sub : '', role: who ? 'authenticated' : 'anon' };
 
     /* ---- dev controls ---- */
     if (path === '/dev/next-login') { nextLogin = body ? JSON.parse(body) : null; return send(res, 200, { ok: true }); }
+    if (path === '/dev/user-names') { userNames = !!(body && JSON.parse(body).on); return send(res, 200, { ok: true }); }
     if (path === '/dev/session') { const b = JSON.parse(body); return send(res, 200, sessionJson(await ensureUser(b.email, b.name))); }
 
     /* ---- auth ---- */
-    if (path === '/auth/v1/settings') return send(res, 200, { external: { google: true, email: false }, disable_signup: false });
+    if (path === '/auth/v1/settings') return send(res, 200, { external: { google: true, email: userNames }, disable_signup: false });
     if (path === '/auth/v1/health') return send(res, 200, { name: 'GoTrue', description: 'dev stand-in' });   // the dashboard's "is sign-in up" check
     if (path === '/auth/v1/authorize') {
       const back = url.searchParams.get('redirect_to') || '/';
@@ -198,7 +227,21 @@ const server = http.createServer(async (req, res) => {
         <p><input name="dev_name" placeholder="שם מלא (כמו בחשבון Google)" style="font:inherit;width:100%;padding:10px"></p>
         <button style="font:inherit;padding:10px 24px">כניסה</button></form></body></html>`);
     }
+    if (path === '/functions/v1/account') {
+      try { return send(res, 200, await account(req, body, who)); } catch (e) { return send(res, e.status || 500, { error: e.code || 'upstream' }); }
+    }
+    if (path === '/auth/v1/user' && req.method === 'PUT') {
+      const p = JSON.parse(body || '{}').password;
+      if (!who || !PASSWORDS.has(who.email)) return send(res, 401, { code: 401, msg: 'invalid JWT' });
+      if (p) { if (p === PASSWORDS.get(who.email)) return send(res, 422, { code: 422, error_code: 'same_password', msg: 'New password should be different from the old password.' }); PASSWORDS.set(who.email, p); }
+      return send(res, 200, userJson({ id: who.sub, email: who.email }));
+    }
     if (path === '/auth/v1/user') return who ? send(res, 200, userJson({ id: who.sub, email: who.email })) : send(res, 401, { code: 401, msg: 'invalid JWT' });
+    if (path === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
+      const b = JSON.parse(body || '{}');
+      return userNames && b.password && PASSWORDS.get(b.email) === b.password ? send(res, 200, sessionJson(await ensureUser(b.email)))
+        : send(res, 400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
+    }
     if (path === '/auth/v1/token') {
       const m = /^r\.([0-9a-f-]{36})\.(.+)$/.exec((JSON.parse(body || '{}').refresh_token) || '');
       return m ? send(res, 200, sessionJson({ id: m[1], email: Buffer.from(m[2], 'base64url').toString() })) : send(res, 400, { error: 'invalid_grant', error_description: 'Invalid Refresh Token' });

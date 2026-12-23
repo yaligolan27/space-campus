@@ -45,7 +45,21 @@
       } catch (e) { clearTimeout(timer); plain(); }
     });
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', welcomeBack); else welcomeBack();
+  /* Somebody whose account has a user name goes to the account page itself: a line beside the big buttons, only while that way
+     is switched on (the same check as the page it leads to). */
+  function named() {
+    var A = window.CampusAuth;
+    if (!A || !A.userReady || signedIn()) return;
+    A.userReady().then(function (on) {
+      if (on) each(function (a) {
+        if (!a.classList.contains('go')) return;
+        var l = document.createElement('a'); l.className = 'named'; l.href = a.getAttribute('href'); l.textContent = 'או עם שם משתמש';
+        a.parentNode.insertBefore(l, a.nextSibling);
+      });
+    });
+  }
+  function ready() { welcomeBack(); named(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
   window.addEventListener('pageshow', function () { each(function (a) { a.removeAttribute('aria-busy'); }); });
 
   /* ---------- the film (docs/campus-film.md): it opens over the whole screen and stops when it is closed ---------- */

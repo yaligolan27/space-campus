@@ -1,4 +1,4 @@
-/* Campus account: sign-in with Google (Supabase Auth) and calls to the campus database functions.
+/* Campus account: sign-in with Google or with a user name and a password (Supabase Auth), and calls to the campus database functions.
    One small file shared by every page (published as assets/campus-auth.js). Nothing is loaded from the network
    unless this browser already holds a sign-in, is coming back from Google, or the page asks to sign in.
 
@@ -155,6 +155,36 @@
     }).then(function (r) { if (r && r.error) throw r.error; });
   }
 
+  /* ---------- a user name and a password, beside Google ----------
+     Supabase keeps a password only for an email address, so such an account has an inner one that belongs to nobody:
+     <user name>@campus.invalid. People never see it: mail() turns it back into the name, and addr() turns a name typed
+     where an address is expected into it. The account is opened by a service of ours (supabase/functions/account), which
+     also gives an admin a temporary password; signing in and changing one's own password go straight to Supabase. */
+  var INNER = '@campus.invalid', NAME = /^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$/;
+  function isUser(e) { e = String(e || '').toLowerCase(); return e.length > INNER.length && e.slice(-INNER.length) === INNER; }
+  function mail(e) { return isUser(e) ? String(e).slice(0, -INNER.length) : e || ''; }
+  function addr(v) { v = String(v || '').trim().toLowerCase(); return NAME.test(v) ? v + INNER : v; }
+  function service(body) {
+    return session().then(function (s) {
+      var headers = { apikey: CFG.key, 'content-type': 'application/json' };
+      if (s) headers.authorization = 'Bearer ' + s.access_token;
+      return fetch(CFG.url + '/functions/v1/account', { method: 'POST', headers: headers, body: JSON.stringify(body) });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok || !b.ok) throw new Error('account: ' + (b.error || 'upstream')); return b; });
+    }).catch(function (e) { throw fail(e); });
+  }
+  function signInUser(name, password) {
+    return client().then(function (c) { return c.auth.signInWithPassword({ email: addr(name), password: password }); })
+      .then(function (r) { if (r.error) throw r.error; meP = null; }).catch(function (e) { throw fail(e); });
+  }
+  function signUpUser(name, password) {
+    return service({ action: 'signup', username: name, password: password }).then(function () { return signInUser(name, password); });
+  }
+  function setPassword(password) {
+    return client().then(function (c) { return c.auth.updateUser({ password: password }); }).then(function (r) { if (r.error) throw r.error; }).catch(function (e) { throw fail(e); });
+  }
+  function resetPassword(id) { return service({ action: 'reset', user: id }); }
+
   function signOut() {
     var done = function () { location.reload(); };
     /* the last progress is saved to the account before leaving it (campus/sync.js), then this browser forgets the sign-in */
@@ -221,16 +251,30 @@
      screens use it to tell a learner's own progress from one that another account left on a shared browser. */
   function uid() { try { var t = JSON.parse(lsGet(TOKEN_KEY) || 'null'); return String((t && t.user && t.user.id) || ''); } catch (e) { return ''; } }
 
-  /* Is Google sign-in switched on in the campus project? (a public setting) */
-  function googleReady() {
-    if (googleP) return googleP;
-    googleP = fetch(CFG.url + '/auth/v1/settings', { headers: { apikey: CFG.key } }).then(function (r) { return r.json(); })
-      .then(function (b) { return !!(b && b.external && b.external.google); }).catch(function () { return true; });
+  /* Which ways in are switched on in the campus project? (a public setting). When it cannot be read, Google is offered and
+     the user name is not: that one is shown only when it is known to work. */
+  function ways() {
+    if (!googleP) googleP = fetch(CFG.url + '/auth/v1/settings', { headers: { apikey: CFG.key } }).then(function (r) { return r.json(); })
+      .then(function (b) { var x = (b && b.external) || {}; return { google: !!x.google, user: !!x.email }; }).catch(function () { return { google: true, user: false }; });
     return googleP;
   }
+  function googleReady() { return ways().then(function (w) { return w.google; }); }
+  function userReady() { return ways().then(function (w) { return w.user; }); }
 
   var TEXT = [
-    [/not signed in|JWT expired|invalid JWT/i, 'פג תוקף הכניסה. צריך להיכנס שוב עם Google.'],
+    [/not signed in|JWT expired|invalid JWT/i, 'פג תוקף הכניסה. צריך להיכנס שוב.'],
+    [/Invalid login credentials/i, 'שם המשתמש או הסיסמה לא נכונים. מי ששכח סיסמה פונה למנהלי הקמפוס, והם מאפסים אותה.'],
+    [/account: name_taken/, 'שם המשתמש הזה כבר תפוס. אפשר לבחור שם אחר.'],
+    [/account: name_bad/, 'שם משתמש: 3 עד 30 תווים, אותיות באנגלית, ספרות, נקודה, מקף או קו תחתון.'],
+    [/account: name_closed/, 'ההרשמה לקמפוס כרגע בהזמנה בלבד.'],
+    [/account: name_busy|rate limit|too many requests from/i, 'היו עכשיו הרבה ניסיונות. כדאי לנסות שוב בעוד כמה דקות.'],
+    [/account: password_short|at least \d+ characters/i, 'הסיסמה צריכה להיות באורך 8 תווים לפחות.'],
+    [/account: password_long|longer than 72/i, 'הסיסמה ארוכה מדי.'],
+    [/account: password_weak|weak.*password|password.*weak/i, 'הסיסמה קלה מדי לניחוש. כדאי לבחור אחרת.'],
+    [/different from the old password/i, 'זו הסיסמה הנוכחית. צריך לבחור סיסמה חדשה.'],
+    [/account: sign_in/, 'פג תוקף הכניסה. צריך להיכנס שוב.'],
+    [/account: forbidden/, 'אין לך הרשאה לפעולה הזו.'],
+    [/account: not_found/, 'החשבון לא נמצא.'],
     [/account is blocked/, 'הגישה של החשבון הזה נחסמה. לשאלות אפשר לפנות לצוות הקורס.'],
     [/account is not active/, 'החשבון עוד לא פעיל. צריך להיכנס קודם לקמפוס מדף החשבון.'],
     [/by invitation only/, 'ההרשמה לקמפוס כרגע בהזמנה בלבד.'],
@@ -253,7 +297,7 @@
     [/invalid status or role|invalid status/, 'הערך שנבחר לא תקין.'],
     [/invalid range/, 'אפשר להציג עד חודש בכל פעם.'],
     [/cannot change your own access/, 'אי אפשר לשנות את ההרשאות של עצמך. מנהל אחר יכול לעשות את זה.'],
-    [/invalid staff details|invalid email/, 'כתובת המייל או התפקיד לא תקינים.'],
+    [/invalid staff details|invalid email/, 'הכתובת או התפקיד לא תקינים. שם משתמש אפשר להוסיף רק אחרי שנפתח לו חשבון.'],
     [/invalid area/, 'אזור לא תקין. הרדיוס צריך להיות בין 50 ל-5,000 מטר.'],
     [/invalid location/, 'המיקום שהתקבל מהמכשיר לא תקין. כדאי לנסות שוב.'],
     [/cohort name|needs a name|invalid cohort/, 'למחזור צריך שם, בין 2 ל-80 תווים.'],
@@ -283,6 +327,8 @@
   function explain(e) {
     var m = String((e && e.message) || '');
     if (e && (e.code === 'PGRST106' || e.code === 'PGRST202')) return 'מערכת החשבונות עוד בהקמה, ולכן הפעולה לא זמינה כרגע.';
+    var un = /username not found: ([a-z0-9._-]+)/.exec(m);
+    if (un) return 'שם המשתמש ' + un[1] + ' לא קיים. מוסיפים לפי שם משתמש רק מי שכבר נרשם לקמפוס.';
     for (var i = 0; i < TEXT.length; i++) if (TEXT[i][0].test(m)) return TEXT[i][1];
     return 'משהו לא עבד. כדאי לנסות שוב בעוד רגע.';
   }
@@ -294,7 +340,8 @@
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
     wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, door: door,
-    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON
+    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
+    signInUser: signInUser, signUpUser: signUpUser, setPassword: setPassword, resetPassword: resetPassword, isUser: isUser, mail: mail, addr: addr
   };
 
   /* ---------- the account button and its menu ----------
@@ -373,7 +420,7 @@
     return !a.hash || /\/admin\/$/.test(dir(a.pathname)) || (location.hash || '#today') === a.hash;
   }
   function menuHTML(h) {
-    var name = (h && h.n) || '', mail = email(), role = roleOf(h), groups = areas(h);
+    var name = (h && h.n) || '', mail = window.CampusAuth.mail(email()), role = roleOf(h), groups = areas(h);
     var out = '<div class="ca-grab" aria-hidden="true"></div><div class="ca-head"><span class="ca-av">' + ic('user') + '</span>'
       + '<div class="ca-who"><b>' + esc(name || 'החשבון שלי') + '</b>' + (mail ? '<small><bdi>' + esc(mail) + '</bdi></small>' : '') + '</div>'
       + (role ? '<span class="ca-role">' + role + '</span>' : '') + '</div>';
