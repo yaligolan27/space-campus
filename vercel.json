@@ -4,6 +4,11 @@
   "installCommand": "true",
   "buildCommand": "bash tools/build_web.sh",
   "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "claude/*": false
+    }
+  },
   "trailingSlash": true,
   "proxy": {
     "entrypoint": "server/gate-proxy.ts",
