@@ -1148,7 +1148,7 @@
       '<div class="chw"><ol class="chs" aria-label="' + esc('הפרקים של ' + C.name) + '"' + (soon && !SP.sys ? ' data-building' : '') + '>' + rows.map(row).join('') + '</ol></div></main>' + tabbar(pr);
     var lead = document.getElementById('lead'), box = APP.querySelector('.chs'), items = [].slice.call(box.querySelectorAll('button')), pic = 0;
     function mark() { items.forEach(function (b, k) { b.classList.toggle('on', k === at); if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
-    function behind() { var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide', first ? null : items[at].querySelector('.pw')); first = false; }
+    function behind() { if (!lead.isConnected) return; var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide', first ? null : items[at].querySelector('.pw')); first = false; }
     function choose(i) {
       if (i === at) return;
       at = i; VIEW.at[key] = rows[i].id; mark();
@@ -1190,7 +1190,7 @@
       box.scrollTo(o); if (now) { was = i; draw(); }
     }
     function draw() {
-      raf = 0; if (!box.isConnected) return;         /* the screen was left while it turned */
+      raf = 0; if (!box.isConnected) return;      /* the screen was left before its last frame: there is nothing to choose any more */
       var up = wide.matches, m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = up ? 880 : 300, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
       items.forEach(function (b, k) {
         var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q));
@@ -1750,11 +1750,13 @@
     var o = (GL.xt || [])[+x.getAttribute('data-xt')], c = o && chapter(o.ch);
     return o ? { t: o.t, en: o.en, d: o.d, from: c, href: c ? stageHref(c, o.L || 'open', o.L ? o.s : 0) : '' } : null;
   }
-  /* ---------- every word of the glossary is marked wherever it is read (the user, 2026-12-21) ----------
-     The chapter pages marked a word only where its author did, mostly at its first appearance in the whole chapter. A
-     topic is now a screen of its own, so a word met there for the first time often had no line under it. Here every word
-     of the glossary of the chapter, and of the glossaries of the other chapters of the course (data/<course>-terms.json,
-     tools/build_maslul.py), is marked at its first appearance in every part of a topic: as written, or after
+  /* ---------- which words of the text open their explanation ----------
+     New and professional words, each one once in a topic, where it is met first (the user, 2026-12-24: "an explanation on
+     almost every word, take away what is quite clear"). Words that need no explanation are listed in courses/plain-words.txt
+     (p in the pack): they stay in the glossary, and nothing is marked in the text, also where the author of the chapter
+     marked them. Every other word of the glossary of the chapter, and of the glossaries of the other chapters of the course
+     (data/<course>-terms.json, tools/build_maslul.py), is marked even where its author did not (the user, 2026-12-21: new
+     words had no line under them): as written, or after
      the short Hebrew prefixes (ה, ו, ב, ל, כ, ש, מה; never a bare מ, which makes another word: מחליפה, מרכיבים). A word of this chapter is a mark like the author's; a word of
      another chapter (.xx, data-xt) says its meaning too, with the way to the chapter that explains it. Headings,
      links, buttons, formulas, simulations and questions are left as they are. */
@@ -1790,40 +1792,43 @@
     if (!XTERMS[co]) XTERMS[co] = fetch('data/' + co + '-terms.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { terms: [] }; }).then(function (d) { return d.terms || []; }).catch(function () { delete XTERMS[co]; return []; });
     return XTERMS[co];
   }
-  function markTerms(root, pk, xt, cid) {
-    var by = {}, list = [], L = 'A-Za-z0-9\u05D0-\u05EA';
-    (pk.terms || []).forEach(function (t) { if (!by[t.t]) { by[t.t] = { id: t.id }; list.push(t.t); } });
+  function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
+    var by = {}, list = [], plain = {}, here = {}, L = 'A-Za-z0-9\u05D0-\u05EA';
+    (pk.terms || []).forEach(function (t) { if (t.p) plain[t.id] = 1; if (!by[t.t]) { by[t.t] = { id: t.id, p: t.p }; list.push(t.t); } });
     var al = aliases(pk);
-    Object.keys(al).forEach(function (n) { if (al[n] && !by[n]) { by[n] = { id: al[n] }; list.push(n); } });
+    Object.keys(al).forEach(function (n) { if (al[n] && !by[n]) { by[n] = { id: al[n], p: plain[al[n]] }; list.push(n); } });
     (xt || []).forEach(function (t, i) {
       if (t.ch === cid) return;
-      [t.t].concat(nameAl(t.t)).forEach(function (n) { if (!by[n] && !XNO[n] && !ALNO[n]) { by[n] = { x: i }; list.push(n); } });
+      [t.t].concat(nameAl(t.t)).forEach(function (n) { if (!by[n] && !XNO[n] && !ALNO[n]) { by[n] = { x: i, p: t.p }; list.push(n); } });
     });
     list = list.filter(function (n) { return n.length > 1 && !NOAUTO[n]; }).sort(function (a, b) { return b.length - a.length; });
     if (!list.length) return;
     var alt = list.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&').replace(/\s+/g, '\\s+'); }).join('|');
     var re = new RegExp('(^|[^' + L + '])(?:(' + alt + ')|([\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{1,2})(' + alt + '))(?![' + L + '])', 'g');
-    var scope = 0, jobs = [], seen = {}, SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio)$/i;
+    var jobs = [], SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio)$/i;
     (function walk(el) {
       for (var c = el.firstChild; c; c = c.nextSibling) {
-        if (c.nodeType === 3) { if (c.nodeValue.length > 1) jobs.push([c, scope]); continue; }
+        if (c.nodeType === 3) { if (c.nodeValue.length > 1) jobs.push(c); continue; }
         if (c.nodeType !== 1) continue;
         var cl = c.classList;
-        if (cl.contains('x-sec')) { scope++; continue; }
-        if (cl.contains('xt')) { if (c.getAttribute('data-term')) seen[scope + '|o' + c.getAttribute('data-term')] = 1; continue; }
+        if (cl.contains('xt')) { jobs.push(c); continue; }
         if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('les-of') || cl.contains('map-l') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
         walk(c);
       }
     })(root);
-    jobs.forEach(function (j) {
-      var node = j[0], s = node.nodeValue, m, last = 0, frag = null;
+    function first(k) { if (here[k] || (seen[k] && seen[k] !== root)) return false; here[k] = 1; seen[k] = root; return true; }
+    jobs.forEach(function (node) {
+      if (node.nodeType === 1) {                   /* marked by the author of the chapter */
+        var id = node.getAttribute('data-term');
+        if (id && (plain[id] || !first('o' + id))) { while (node.firstChild) node.parentNode.insertBefore(node.firstChild, node); node.remove(); }
+        return;
+      }
+      var s = node.nodeValue, m, last = 0, frag = null;
       re.lastIndex = 0;
       while ((m = re.exec(s))) {
         var name = m[2] || m[4], pf = m[2] ? '' : m[3], b = by[name.replace(/\s+/g, ' ')];
         if (!b || (pf && (/^[A-Za-z0-9]/.test(name) || /\u05DE$/.test(pf) || (name.length <= 3 && !/^(\u05D4|\u05D5|\u05D5\u05D4)$/.test(pf))))) { re.lastIndex = m.index + m[1].length + 1; continue; }
-        var k = j[1] + '|' + (b.id != null ? 'o' + b.id : 'x' + b.x);
-        if (seen[k]) continue;
-        seen[k] = 1;
+        if (b.p || !first(b.id != null ? 'o' + b.id : 'x' + b.x)) continue;
         var from = m.index + m[1].length, to = m.index + m[0].length, sp = document.createElement('span');
         if (!frag) frag = document.createDocumentFragment();
         frag.appendChild(document.createTextNode(s.slice(last, from)));
@@ -1913,7 +1918,7 @@
         opened: function () { var p = progress(state(), ch); return !!openSeen()[cid] || p.done > 0 || p.started; },
         closed: function () { return progress(state(), ch).passed; },
         glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
-        mark: function (el) { markTerms(el, pk, GL.xt, cid); },
+        mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         Question: Question, feedback: feedback, showMe: SHOW_ME, window: porthole,

@@ -128,7 +128,7 @@ def course(packs: Path, cid: str, courses_dir: Path = None):
             # the course, and its small window says the word, what it is and where it is explained (lesson, sub-topic)
             for g in pk.get("terms", []):
                 at = next(((L["id"], L["sections"].index(g["a"]) + 1) for L in pk.get("lessons", []) if g.get("a") in (L.get("sections") or [])), None)
-                terms.append({"id": g["id"], "t": g["t"], "d": g.get("d", ""), "ch": pid} | ({"en": g["en"]} if g.get("en") else {})
+                terms.append({"id": g["id"], "t": g["t"], "d": g.get("d", ""), "ch": pid} | ({"en": g["en"]} if g.get("en") else {}) | ({"p": 1} if g.get("p") else {})
                              | ({"L": at[0], "s": at[1]} if at else {}))
             for c in pk.get("cards", []):
                 if c.get("type") != "mcq" or not c.get("options"):

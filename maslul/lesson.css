@@ -17,7 +17,7 @@
   --vio:#C4ACF2;--vios:rgba(196,172,242,.16);--vioi:#D9C9FA;--on-vio:#1A0F38;
   --x-blue:#77C9F3;--x-orange:#FF935C;--x-green:#67DAB2;--x-rose:#F89DA8;--x-violet:#C4ACF2;--x-gold:#F4C767;
   --veil:rgba(2,4,11,.9);--veil2:rgba(2,4,11,.78);--veil3:rgba(2,4,11,.5);--veil4:rgba(2,4,11,.22);--veil0:rgba(2,4,11,0);--drop:rgba(0,0,0,.55);
-  --col:clamp(350px,40vw,620px);--gap:clamp(18px,3.4vw,52px);--barh:76px;--air:.34;
+  --col:clamp(350px,40vw,620px);--gap:clamp(18px,3.4vw,52px);--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
   position:fixed;inset:0;overflow:hidden;color-scheme:dark;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
 }
 html:has(.les){overflow:hidden;overscroll-behavior:none}
@@ -48,8 +48,10 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-say,.les-shut,.les-mini{display:none}
 .les-col{position:relative;z-index:1;pointer-events:none}
 .les-p{box-sizing:border-box;width:var(--col);padding-inline-start:var(--gap)}
-.les-p+.les-p{margin-top:calc(var(--h,100svh)*var(--air))}
+.les-p+.les-p{margin-top:var(--air)}                          /* paragraphs of one text stand close to each other (the user, 2026-12-24) */
+.les-p+.les-p.far{margin-top:var(--step)}                     /* a new step, a question and its answer, a challenge: lesson.js, TEXT */
 .les-p:is(:first-child,:last-child){min-height:var(--h,100svh);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-top:var(--barh)}
+.les-p:last-child:not(.wide){align-content:start;padding-top:0;min-height:0;padding-bottom:calc((var(--h,100svh) - var(--barh))/2 - 80px)}      /* room to bring the last words to the line, and no hole before them */
 .les-p.wide{width:auto;min-height:var(--h,100svh);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding:calc(var(--barh) + 10px) clamp(16px,2.6vw,40px) 44px}
 .les-p:has(.les-def){position:relative;z-index:5}
 .les-in{position:relative;isolation:isolate;pointer-events:auto;font-size:clamp(19px,1.6vw,25px);line-height:1.58}
@@ -310,7 +312,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 
 /* ================= the picture above the words: a phone, a tall window ================= */
 @media (max-width:620px),(max-aspect-ratio:1/1){
-  .les{--barh:calc(56px + env(safe-area-inset-top,0px));--col:100%;--gap:0px;--air:.2;
+  .les{--barh:calc(56px + env(safe-area-inset-top,0px));--col:100%;--gap:0px;--air:32px;--step:80px;
     --scene:clamp(230px,41svh,430px)}
   .les-top{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:env(safe-area-inset-top,0px) 10px 0}
   .les-back span,.les-tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -332,7 +334,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
   .les-roll::-webkit-scrollbar{display:none}
   .les-p{padding-inline:20px}
   .les-p:first-child:not(.wide){align-content:end;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .les-p:last-child:not(.wide){align-content:start;padding-top:0;min-height:calc(var(--h,100svh)*.62)}
+  .les-p:last-child:not(.wide){min-height:calc(var(--h,100svh)*.62);padding-bottom:0}
   .les-p.wide{padding:calc(var(--barh) + 8px) 20px 40px}
   .les-in{font-size:19px;line-height:1.5}
   .les-in h1{font-size:35px}
