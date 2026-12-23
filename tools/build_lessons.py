@@ -367,10 +367,12 @@ def quizzes(pk, ts):
         for f, form in enumerate(forms):
             back = None
             if i:
-                j = (i * (i - 1) // 2 + f) % i
-                back = next((q for q in left.get(j, []) if q["type"] == "mcq"), None)
-                if back:
-                    left[j].remove(back)
+                for n in range(i):            # the earlier topics take turns; one that has no question left gives way to the next
+                    j = (i * (i - 1) // 2 + f + n) % i
+                    back = next((q for q in left.get(j, []) if q["type"] == "mcq"), None)
+                    if back:
+                        left[j].remove(back)
+                        break
             k = min(len(form), QUIZ - (1 if back else 0))
             by, got = {}, []
             for q in form:
