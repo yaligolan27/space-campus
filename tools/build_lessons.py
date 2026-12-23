@@ -30,7 +30,7 @@ where one moment ends and the next begins, and which picture each moment talks a
           see     on take: what is seen beside each of its lines, {v, s} or {pic}
   quiz    the short quiz of the topic: {pass, forms: [[question ids]]}, five questions of the chapter's own forms (quizzes())
   task    the challenge of the topic, and map and the second task those of the chapter: as their author wrote them (guide_of() in
-          tools/build_hub_apollo.py, docs/adding-a-course.md)
+          tools/build_hub_apollo.py, docs/lesson.md)
 
 The build fails if a word of the text is lost on the way (check()).
 

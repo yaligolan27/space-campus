@@ -688,7 +688,7 @@ def gloss_defs(slug):
 
 
 def guide_of(g, pid, ch, slug, topics):
-    """What the author of a chapter chose for the lesson screen (data/80-flow.json, "guide"; docs/adding-a-course.md): the
+    """What the author of a chapter chose for the lesson screen (data/80-flow.json, "guide"; docs/lesson.md): the
     questions on the way, the pictures of what to take, the challenge of each topic, the concept map and the task of the
     chapter. Here only its topics get their numbers in the campus, and its pictures their address."""
     def pics(x):

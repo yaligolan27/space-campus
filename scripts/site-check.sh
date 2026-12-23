@@ -105,6 +105,10 @@ part_chapters() {
     'case "$1" in */*) c="${1%%/*}"; s="${1#*/}";; *) c=apollo; s="$1";; esac
      if node tools/smoke_test.js "$s" --course "$c" --no-shots > "$0/$c-$s.log" 2>&1; then tail -2 "$0/$c-$s.log" | head -1; else echo "נכשל: $1"; cat "$0/$c-$s.log"; exit 255; fi' "$logs" {}
 
+  step "הבחירות של מי שכתב את הפרק: כל אתגר, משימה ומפת מושגים במסך השיעור, במחשב ובטלפון"
+  node tools/e2e_guide.mjs --shots "$logs/guide" > "$logs/guide.log" 2>&1 || { cat "$logs/guide.log"; exit 1; }
+  tail -1 "$logs/guide.log"
+
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
 

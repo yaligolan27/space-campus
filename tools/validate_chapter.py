@@ -129,6 +129,87 @@ class Scan(HTMLParser):
         return len(re.findall(r"\S+", " ".join(self.text)))
 
 
+def guide_errors(guide, topics, steps, used_sims, asked, photo):
+    """What is wrong in the author's choices for the lesson screen (data/80-flow.json, "guide"; docs/lesson.md).
+    steps: how many steps every topic has; asked: the questions in the text of every topic; photo(name): is there a photograph."""
+    out = []
+
+    def seen(where, x):
+        if x.get("sim") and x["sim"] not in used_sims:
+            out.append(f"{where}: simulation '{x['sim']}' is not on the page")
+        if x.get("pic") and not photo(x["pic"]):
+            out.append(f"{where}: there is no photograph '{x['pic']}'")
+
+    def challenge(where, t, whole):
+        need = ["n", "sim", "state", "ok", "done"] + (["goal", "hints", "show"] if whole else [])
+        for k in need:
+            if not t.get(k):
+                out.append(f"{where}: '{k}' is missing")
+        seen(where, t)
+        if whole and len(t.get("hints") or []) != 2:
+            out.append(f"{where}: needs exactly two hints, found {len(t.get('hints') or [])}")
+        if whole and t.get("state") == t.get("show"):
+            out.append(f"{where}: the start is already the solution")
+        for j, o in enumerate(t.get("ok") or []):
+            if not o.get("t") or bool(o.get("set")) == bool(o.get("say")):
+                out.append(f"{where}: goal {j + 1} needs its words (t), and either 'set' or 'say'")
+            if o.get("say"):
+                try:
+                    re.compile(o["say"])
+                except re.error as ex:
+                    out.append(f"{where}: goal {j + 1}: {ex}")
+            if o.get("set") and not {"is", "min", "max"} & set(o):
+                out.append(f"{where}: goal {j + 1} does not say what '{o['set']}' has to be (is, min or max)")
+            if o.get("with") is not None and not 0 <= o["with"] < len(t["ok"]):
+                out.append(f"{where}: goal {j + 1} goes with a goal that does not exist")
+
+    for tid, g in (guide.get("topics") or {}).items():
+        if tid not in topics:
+            out.append(f"guide: there is no topic '{tid}'")
+            continue
+        for q in g.get("ask") or []:
+            if q not in asked[tid]:
+                out.append(f"guide {tid}: question '{q}' is not in the text of the topic")
+        if "ask" in g and not 2 <= len(g["ask"]) <= 4:
+            out.append(f"guide {tid}: {len(g['ask'])} questions on the way; between two and four")
+        if "take" in g and len(g["take"]) != 3:
+            out.append(f"guide {tid}: {len(g['take'])} pictures for the three things to take")
+        for x in g.get("take") or []:
+            seen(f"guide {tid}, take", x)
+        if g.get("task"):
+            challenge(f"guide {tid}, task", g["task"], True)
+    if guide.get("task"):
+        challenge("guide, task of the chapter", guide["task"], False)
+    m = guide.get("map")
+    if m:
+        ids = [n.get("id") for n in m.get("nodes") or []]
+        if not m.get("q") or not 7 <= len(ids) <= 11 or len(set(ids)) != len(ids):
+            out.append("guide, map: needs a question (q) and 7 to 11 circles, each with an id of its own")
+        for n in m.get("nodes") or []:
+            where = f"guide, map, '{n.get('n') or n.get('id')}'"
+            for k in ("n", "say", "to"):
+                if not n.get(k):
+                    out.append(f"{where}: '{k}' is missing")
+            seen(where, n)
+            if bool(n.get("pic")) == bool(n.get("num")):
+                out.append(f"{where}: a circle shows a photograph (pic) or a number (num)")
+            for k in ("x", "y", "mx", "my"):
+                if not isinstance(n.get(k), (int, float)) or not 0 <= n[k] <= 100:
+                    out.append(f"{where}: '{k}' is its place in percent, 0 to 100")
+            to = re.fullmatch(r"L(\d+)/s(\d+)", n.get("to") or "")
+            if not to or not 1 <= int(to[1]) <= len(topics) or not 1 <= int(to[2]) <= steps[topics[int(to[1]) - 1]]:
+                out.append(f"{where}: '{n.get('to')}' is not a step of the chapter")
+        holes = sum(1 for n in m.get("nodes") or [] if n.get("hole"))
+        if not 4 <= holes <= 7:
+            out.append(f"guide, map: {holes} circles for the learner to complete; between four and seven")
+        for l in m.get("links") or []:
+            if l.get("a") not in ids or l.get("b") not in ids or not l.get("t"):
+                out.append(f"guide, map: the line {l} needs two circles of the map and its words (t)")
+        for i in sorted(set(ids) - {l.get(k) for l in m.get("links") or [] for k in ("a", "b")}):
+            out.append(f"guide, map: no line reaches '{i}'")
+    return out
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -334,6 +415,16 @@ def main():
             W(f"answer length: {len(hints)} hints; the right option is often the longest one (the course is older than this rule)")
     else:
         for _, m in hints:
+            E(m)
+
+    # ---- the author's choices for the lesson screen ----
+    if data.get("guide"):
+        def photo(name):
+            of, _, n = name.rpartition("/")
+            return ((ch.parent / of if of else ch) / "img" / f"{n}.webp").is_file()
+        steps = {n.get("id"): len(n.get("children") or []) for n in data.get("map", {}).get("children", [])}
+        asked = {t: next((s.checks for name, s in scans.items() if name == f"topic-{int(t[1:]):02d}.html"), []) for t in topics}
+        for m in guide_errors(data["guide"], topics, steps, set(used_sims), asked, photo):
             E(m)
 
     # ---- coverage of core atoms ----
