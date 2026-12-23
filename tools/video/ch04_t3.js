@@ -13,7 +13,7 @@ Object.assign(DICT, {
   'same length': 'אותו אורך', 'in the far half': 'בחצי הרחוק', 'almost 9 h': 'כמעט 9 שעות', 'perigee': 'פריגיאה', 'apogee': 'אפוגיאה',
   'dwell time': 'זמן שהייה', 'highly elliptical orbit': 'מסלול אליפטי גבוה', 'Molniya orbit': 'מסלול מולניה', 'inclination': 'נטייה',
   'apogee over the north': 'אפוגיאה מעל הצפון', '= half a sidereal day': '= חצי יממה כוכבית', 'laps': 'הקפות',
-  'turns of the Earth': 'סיבובים של כדור הארץ', 'the track repeats every day': 'העקבה חוזרת בכל יום', '500 to 1,000 km': '500 עד 1,000 ק״מ',
+  'turns of the Earth': 'סיבובי כדור הארץ', 'the track repeats every day': 'העקבה חוזרת בכל יום', '500 to 1,000 km': '500 עד 1,000 ק״מ',
   'about 39,700 km': 'כ-39,700 ק״מ', 'GEO · 35,786 km': 'GEO · 35,786 ק״מ', '63° N': '63° צפון', 'Siberia': 'סיביר',
   'northern Canada': 'צפון קנדה', 'station': 'תחנה', 'three satellites': 'שלושה לוויינים', 'antennas that follow': 'אנטנות שעוקבות',
   'communications': 'תקשורת', 'television broadcasts': 'שידורי טלוויזיה', 'weather · the Arctic': 'מזג אוויר · האזור הארקטי',

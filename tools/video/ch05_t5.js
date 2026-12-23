@@ -154,7 +154,7 @@ function q5A(t) {
     if (ra > 0) grp(ra, () => {
       grp(fade(t, cue('a2', 1), 0.4), () => q5read(T('drag takes'), q5mday(70), col, 170, C.d, 250));
       grp(fade(t, cue('a2', 2), 0.4), () => term('reboost', col, 286, C.c, 46, 1, smooth(t, cue('a2', 2) + 0.2, 0.6)));
-      grp(fade(t, cue('a3', 1), 0.4), () => q5read(T('reboosts'), q5perYear(Math.round(mixN(15, 40, fu))), col, 286 + 112 * smooth(t, cue('a3', 1), 0.01), C.star, 270));
+      grp(fade(t, cue('a3', 1), 0.4), () => q5read(T('reboosts'), q5perYear(Math.round(mixN(15, 40, fu))), col, 286 + 112 * smooth(t, cue('a3', 1), 0.01), C.star, HE ? 304 : 270));
       grp(fade(t, cue('a3', 2), 0.4), () => q5sunDial(col, 500, fu));
     });
     // a4: the strips at 500 and 700 km (a typical satellite), the labels and the prices
