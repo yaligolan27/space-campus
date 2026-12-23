@@ -589,6 +589,19 @@ if (on('5', 'a topic, from its film to its quiz')) {
   check('a lesson that could not be loaded says so, with one button to try again', /הפרק לא נטען/.test(await text(op, '.les')) && await op.locator('.les .btn').count() === 1, await text(op, '#app'));
   await op.unroute(/\/maslul\/lessons\//); await op.click('[data-retry]'); await inLesson(op);
   check('and the next try opens it', norm(await text(op, LK + ' h1')) === norm(T3.q), await text(op, '#app'));
+  /* a link that is pressed at the very moment in which the place of the reader is written into the address: every timer that waits
+     is made to end between the press and the screen it asks for (23.12: the reader was brought back to the topic that was open) */
+  const other = lessonHash(ch2, ch2.lessons[3]);
+  const onto = await op.evaluate(async (h) => {
+    const st = window.setTimeout, ct = window.clearTimeout, due = new Map();
+    window.setTimeout = (f, ms, ...a) => { const id = st(() => { due.delete(id); f(...a); }, ms); due.set(id, () => f(...a)); return id; };
+    window.clearTimeout = (id) => { due.delete(id); ct(id); };
+    document.querySelector('.les-prog button:nth-child(3)').click();
+    const n = due.size; location.hash = h; [...due].forEach(([id, f]) => { window.clearTimeout(id); f(); });
+    await new Promise((ok) => st(ok, 300));
+    return { n, hash: location.hash, on: document.querySelector('.toc li.on > a').getAttribute('data-go') };
+  }, other);
+  check('a link that is pressed while the place is being kept opens what it names', onto.n > 0 && onto.hash === other && onto.on === ch2.lessons[3].id, J(onto));
   await off.ctx.close();
 }
 
@@ -947,6 +960,16 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
 
 /* ---------- 5e. every screen of every chapter, where there is less room ---------- */
 if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
+  {
+    /* the letters of a formula come after the screen was drawn, as on a slow line: the formula is then measured again */
+    const v = await open('/maslul/', { width: 360, height: 640 }), p = v.page;
+    await v.ctx.route(/\/STIX[^/]*\.woff2/, async (r) => { await new Promise((ok) => setTimeout(ok, 400)); await r.continue().catch(() => {}); });
+    await p.evaluate(() => document.fonts.ready); await p.evaluate(() => { location.hash = '#/lesson/ap06/L5'; }); await inLesson(p);
+    await p.waitForFunction(() => document.fonts.check('italic 20px "STIX Two Text"', 'x') && document.fonts.check('20px "STIX Two Math"', 'x') && document.fonts.status === 'loaded', null, { timeout: 8000 }).catch(() => {});
+    const w = await p.evaluate(() => [...document.querySelectorAll('.les-p .xeq math')].map((m) => [Math.round(m.firstElementChild.getBoundingClientRect().width), m.parentElement.clientWidth]).filter((x) => x[1]));
+    check('letters that arrive late: every formula still stays inside its column', w.length > 1 && w.every((x) => x[0] <= x[1]), JSON.stringify(w));
+    await v.ctx.close();
+  }
   const jobs = [];
   for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) for (const c of JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8')).chapters) jobs.push([c.id, ['open'].concat(c.lessons.map((L) => L.id), 'sum')]);
   await Promise.all([[390, 844], [360, 640], [1295, 620]].map(async ([width, height]) => {
@@ -1194,7 +1217,7 @@ if (on('8b', 'the look')) {
   await p.evaluate(() => { window.__h1 = document.querySelector('#main h1'); });
   await p.click('[data-pick="c:green"]');
   const b = await root(p);
-  check('a press on a look: the colours change at once, the browser\'s bar with them', b.look === 'green' && b.pri === green.night.pri && b.bar === green.night.bg && b.bg !== a.bg, J(b));
+  check('a press on a look: the colours change at once, the browser\'s bar with them', b.look === 'green' && b.pri === green.set.pri && b.bar === green.set.bg && b.bg !== a.bg, J(b));
   check('the screen itself is not drawn again', await p.evaluate(() => window.__h1 === document.querySelector('#main h1')));
   check('it is kept as one JSON value, the kind the account sync carries', JSON.parse(b.kept).c === 'green', b.kept);
   check('the mark moves to the look that was picked', await p.locator('[data-pick^="c:"][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).join()) === 'c:green');

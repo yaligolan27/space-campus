@@ -588,7 +588,9 @@
       var p = ps[cur], n; if (!p) return; n = p.n; ahead();
       if (at.n === n && at.told) return;
       at.n = n; at.told = true;
-      try { history.replaceState(history.state, '', K.href(at.key, n)); } catch (e) { /* a frame without an address */ }
+      /* only while the address is still of this topic: a link to another screen changes it a moment before the screen itself, and
+         a place that is written just then would bring the reader back here */
+      if ((location.hash + '/').indexOf(K.href(at.key) + '/') === 0) try { history.replaceState(history.state, '', K.href(at.key, n)); } catch (e) { /* a frame without an address */ }
       K.arrived(at.key, n, at.of); drawToc();
     }
     function target(i) {                                         /* where the page rolls to for a passage: its middle on the line, or its head under the picture when it is long */
@@ -772,7 +774,10 @@
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onSize);
     var RO = window.ResizeObserver ? new ResizeObserver(function () { if (!gone && at && !G) settle(); }) : null; if (RO) RO.observe(col);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!gone) { wideNow = 0; onSize(); } });
+    /* the letters of a formula are asked for only when the first one is drawn, and each set of them may come alone: every time some arrive,
+       the formulas are measured again (fonts.ready is of no use here: it was over before the first formula) */
+    function onFonts() { wideNow = 0; onSize(); }
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onFonts);
     K.words();
 
     return {
@@ -781,6 +786,7 @@
       end: function () {
         gone = true; halt(); clearTimeout(T.scene); clearTimeout(T.rest); if (RO) RO.disconnect();
         document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('resize', onSize);
+        if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', onFonts);
       }
     };
   }

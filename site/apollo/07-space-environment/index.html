@@ -3395,8 +3395,26 @@ window.Campus = (function () {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.07, 0, 7); ctx.fill();
     }
     ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, cx - half, cy - half, half * 2, half * 2);
+    melt(ctx, cx, cy, R * 1.07);
     ctx.restore();
     return true;
+  }
+  /* A ball that is larger than its picture (the horizon seen from an orbit) does not end in a cut: it melts into the dark along
+     the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. */
+  function melt(ctx, cx, cy, r) {
+    if (!ctx.getTransform) return;
+    var m = ctx.getTransform().inverse(), a = m.transformPoint({ x: 0, y: 0 }), b = m.transformPoint({ x: ctx.canvas.width, y: ctx.canvas.height });
+    var x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), w = Math.max(20, Math.min(72, Math.min(x1 - x0, y1 - y0) * 0.14));
+    function edge(fx, fy, tx, ty, x, y, ww, hh) {
+      var g = ctx.createLinearGradient(fx, fy, tx, ty);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,.8)'); g.addColorStop(0.6, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(x, y, ww, hh);
+    }
+    ctx.globalCompositeOperation = 'destination-out';
+    if (cx - r < x0) edge(x0, 0, x0 + w, 0, x0, y0, w, y1 - y0);
+    if (cx + r > x1) edge(x1, 0, x1 - w, 0, x1 - w, y0, w, y1 - y0);
+    if (cy - r < y0) edge(0, y0, 0, y0 + w, x0, y0, x1 - x0, w);
+    if (cy + r > y1) edge(0, y1, 0, y1 - w, x0, y1 - w, x1 - x0, w);
   }
   function earthMap(ctx, x, y, w, h) {
     if (!GLOBE) return false;

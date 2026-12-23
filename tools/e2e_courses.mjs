@@ -9,9 +9,8 @@
    its own that the test server lays over dist/. Nobody signs in (a stand-in for the account note, as in e2e_maslul).
      1. the tools: a new course opens as a draft; a clash of ids or prefixes is refused; the build writes its packs, its
         outline and its questions, and the catalog lists both courses in order
-     2. the campus home: a card for each course with its own progress, a row for each in the side bar, no "more courses
-        will appear" card
-     3. a course of its own: its map, its chapters open from it, the simulations of its pack, the way back to its map
+     2. the campus home: a round window for each course with its own progress, and no row for a course in the menu
+     3. a course of its own: its wheel of chapters, its chapters open from it, the simulations of its pack, the way back
      4. "continue" and the tab bar follow the course the learner is in
      5. one daily practice for all the courses: questions of both are counted and asked, each with its course's name
      6. a draft: only admins see it (with a "טיוטה" chip); its addresses send others to the campus home

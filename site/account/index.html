@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-logo-192.png">
 <link rel="apple-touch-icon" href="../assets/img/campus-logo-180.png">
 <title>החשבון שלי · קמפוס חלל</title>
-<meta name="claude:search" content="האזור האישי בקמפוס חלל: כניסה עם Google, בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
+<meta name="claude:search" content="החשבון שלי בקמפוס חלל: כניסה עם Google או עם שם משתמש, בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script>
 /* The site has one design: the new one ("המסלול", /maslul/). There is no old / new switch any more (removed 2026-12-14,
@@ -2619,7 +2619,7 @@ var App = (function () {
       foot = h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'כרגע אין מחזור של הקורס הפרונטלי שפתוח לבקשות הצטרפות.');
     }
     return h('section', { class: 'card pnl' }, [
-      h('h2', {}, 'הקורסים שלי'),
+      h('h2', {}, 'הקורסים'),
       h('p', { class: 'lead' }, none ? 'הקורסים הדיגיטליים פתוחים לך כבר עכשיו. לקורס הפרונטלי שולחים בקשה, ומפקדי הקורס מאשרים אותה.' : 'כאן רואים את מצב ההצטרפות לקורס הפרונטלי.'),
       list, foot]);
   }

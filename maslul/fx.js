@@ -14,9 +14,9 @@
    Sounds are made here (Web Audio): no files, nothing to download, and nothing sounds before the first press.
 
    The learner's choices:
-     sound      on / off, kept on this device (maslul:sound). The switch is a row of the settings screen (the gear beside
-                the user button: any element with data-fx-sound switches it), and a button added to the top of a
-                focused screen (a lesson, an exam, a practice session), where there is no gear.
+     sound      on / off, kept on this device (maslul:sound). The switch is a row of the settings screen (any element
+                with data-fx-sound switches it), and a button at the top of a focused screen (a lesson, an exam, a
+                practice session), which has no menu.
      motion     follows the system: with "reduce motion" there are no stars, no springs and no moving screens.
    What moves (the curves and the times: the top of fx.css): a screen that opens, the next step or question, a bar or a
    ring that grew since it was last seen, the mark of a choice (.seg), a photograph that came late, folds and windows.

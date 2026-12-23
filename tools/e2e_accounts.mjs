@@ -33,8 +33,8 @@ const getState = (s, key) => fetch(BE + '/rest/v1/user_state?select=key,value&us
   .then((r) => r.json()).then((rows) => ((Array.isArray(rows) ? rows : []).find((r) => r.key === key) || {}).value || null);
 const putState = (s, rows) => post('/rest/v1/user_state', rows.map((r) => ({ user_id: s.user.id, key: r[0], value: r[1] })), { authorization: 'Bearer ' + s.access_token });
 
-/* the first row of "הקורסים שלי" on the account page: the digital courses of the campus, or, for a trainee of the in-person course, its system */
-const myRow = async (p) => { const a = p.locator('section.pnl', { has: p.getByRole('heading', { name: 'הקורסים שלי' }) }).locator('a.row').first(); return { href: await a.getAttribute('href'), text: await a.innerText() }; };
+/* the first row of "הקורסים" on the account page: the digital courses of the campus, or, for a trainee of the in-person course, its system */
+const myRow = async (p) => { const a = p.locator('section.pnl', { has: p.getByRole('heading', { name: 'הקורסים', exact: true }) }).locator('a.row').first(); return { href: await a.getAttribute('href'), text: await a.innerText() }; };
 
 async function forward(route) {
   const req = route.request(), u = new URL(req.url()), headers = {};
@@ -77,7 +77,7 @@ try {
   await pa.locator('.tabs').waitFor();
   ok(!/access_token/.test(pa.url()), 'the address is cleaned after returning from Google');
   ok(/הרשאה מלאה/.test(await txt(pa)), 'the invited admin lands in the commanders\' system with full access');
-  ok(/להיכנס פעם אחת לאזור האישי/.test(await txt(pa)), 'an admin without details is nudged to the account page');
+  ok(/להיכנס פעם אחת לחשבון/.test(await txt(pa)), 'an admin without details is nudged to the account page');
 
   /* an account that signed in before and never finished: the account page registers it by itself and goes on to the campus */
   await pa.goto(WEB + '/account/');
@@ -157,7 +157,7 @@ try {
   await mine.getByText('0500000002').waitFor();
   ok(true, 'my details: a wrong phone is marked, a right one is kept');
   ok(!/סגל וניהול/.test(await txt(pt)), 'account: a trainee sees no staff area');
-  { const r = await myRow(pt); ok(/maslul\/#\/$/.test(r.href) && /הקורסים הדיגיטליים/.test(r.text), 'account: before a request is approved, "הקורסים שלי" opens the digital courses'); }
+  { const r = await myRow(pt); ok(/maslul\/#\/$/.test(r.href) && /הקורסים הדיגיטליים/.test(r.text), 'account: before a request is approved, "הקורסים" opens the digital courses'); }
   await pt.getByRole('button', { name: 'בקשת הצטרפות לקורס אפולו הפרונטלי' }).click();
   /* the join request asks for the role in the course and nothing else: no team, rank, age or note (the user, 2026-12-21) */
   ok((await pt.locator('#join input:not([type=radio]):not([type=checkbox]), #join select, #join textarea').count()) === 0
@@ -437,7 +437,7 @@ try {
   ok(/המפקד\/ת האישי\/ת שלך: רון אברהם/.test(await txt(ph)), 'account: an approved trainee sees who the personal commander is');
   /* an approved trainee learns Apollo in the course system only (the user, 2026-12-20) */
   { const r = await myRow(ph);
-    ok(/maslul\/#\/sys$/.test(r.href) && /מערכת אפולו/.test(r.text) && /המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס/.test(r.text), 'account: for an approved trainee the first row of "הקורסים שלי" is the course system');
+    ok(/maslul\/#\/sys$/.test(r.href) && /מערכת אפולו/.test(r.text) && /המערכת של הקורס שלך: לוח הזמנים, הנוכחות והתרגול של הקורס/.test(r.text), 'account: for an approved trainee the first row of "הקורסים" is the course system');
     ok((await ph.locator('a[href*="#/course/"]').count()) === 0 && !/הקורסים הדיגיטליים/.test(r.text), 'account: an approved trainee has no link to the digital copy of the course'); }
   await shot(ph, 'phone-12-account-approved', true);
   await ph.goto(WEB + '/apollo-system/');

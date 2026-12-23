@@ -120,7 +120,7 @@ part_chapters() {
   node tools/e2e_courses.mjs > "$logs/courses.log" 2>&1 || { cat "$logs/courses.log"; exit 1; }
   tail -1 "$logs/courses.log"
 
-  step "מעטפת הקמפוס: הקורסים שלי, סטריק, האזור האישי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
+  step "מעטפת הקמפוס: הקורסים, תרגול יומי, ההתקדמות שלי, ההגדרות, הפניות ומסכי הניהול לפי הרשאה"
   node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
   tail -1 "$logs/campus.log"
 

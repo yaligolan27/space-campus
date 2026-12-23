@@ -2711,7 +2711,7 @@ var App = (function () {
   function gate(node) { App.clear(root); root.removeAttribute('aria-busy'); root.appendChild(node); }
   function outRow() {
     return h('div', { class: 'f-actions' }, [
-      h('a', { class: 'btn ghost sm', href: SITE + 'account/index.html' }, 'לאזור האישי'),
+      h('a', { class: 'btn ghost sm', href: SITE + 'account/index.html' }, 'לחשבון שלי'),
       btn('כניסה עם חשבון אחר', 'btn ghost sm', function () { return A.signIn({ other: true }); }),
       btn('יציאה מהחשבון', 'btn ghost sm', function () { return A.signOut(); })]);
   }
@@ -2725,7 +2725,7 @@ var App = (function () {
       S.me = m;
       if (!m) {
         return gate(App.signInCard({ title: 'מערכת המפקדים', text: 'המערכת פתוחה לסגל הקורס בלבד. נכנסים עם חשבון Google שמנהלי הקורס הוסיפו לסגל.',
-          foot: 'חניכים נכנסים דרך האזור האישי, ומשם מבקשים להצטרף לקורס.' }));
+          foot: 'חניכים נכנסים לעמוד החשבון שלהם, ומשם מבקשים להצטרף לקורס.' }));
       }
       if (m.profile.status === 'blocked') return gate(message('הגישה נחסמה', 'הגישה של החשבון ' + A.mail(m.email) + ' נחסמה. לשאלות אפשר לפנות למנהלי הקורס.'));
       var cmdStaff = (m.staff || []).filter(function (s) { return s.role === 'lead' || s.role === 'commander'; });
@@ -2762,7 +2762,7 @@ var App = (function () {
     root.appendChild(h('div', { class: 'st-head' }, [h('div', {}, [h('h1', {}, 'מערכת המפקדים'), headP]), sel]));
     if (!S.me.profile.registered_at) {
       root.appendChild(h('p', { class: 'note-box', style: 'margin-bottom:14px' }, ['כדי שהחניכים והסגל יראו את השם שלך, כדאי ',
-        h('a', { href: SITE + 'account/index.html' }, 'להיכנס פעם אחת לאזור האישי'), '.']));
+        h('a', { href: SITE + 'account/index.html' }, 'להיכנס פעם אחת לחשבון'), '.']));
     }
     tabsEl = h('nav', { class: 'tabs', 'aria-label': 'אזורי המערכת' }); view = h('div', { id: 'view' });
     root.appendChild(tabsEl); root.appendChild(view);
@@ -3290,7 +3290,7 @@ var App = (function () {
     var forms = S.me.forms || {}, r = roleOf(e), trainee = r === 'trainee';
     var cmd = trainee && R.commanders.length ? cmdSelect(R.commanders, '', 'בלי מפקד/ת אישי/ת בינתיים') : null;
     var no = btn('לדחות', 'btn ghost', function () {
-      return App.ask({ title: 'לדחות את הבקשה של ' + e.name + '?', text: 'אפשר לכתוב סיבה קצרה. היא תוצג למבקש/ת באזור האישי.', input: 'area', label: 'סיבה (לא חובה)', ok: 'לדחות' })
+      return App.ask({ title: 'לדחות את הבקשה של ' + e.name + '?', text: 'אפשר לכתוב סיבה קצרה. היא תוצג למבקש/ת בעמוד החשבון.', input: 'area', label: 'סיבה (לא חובה)', ok: 'לדחות' })
         .then(function (a) { if (a) return decide(e, false, a.text); });
     });
     var yes = trainee ? btn('לאשר', 'btn', function () { return decide(e, true, null, cmd && cmd.value); })
@@ -3315,7 +3315,7 @@ var App = (function () {
       var box = h('div');
       if (c.requested !== open.length) { c.requested = open.length; paintTabs(false); }
       box.appendChild(panel('ממתינות להחלטה', [open.length ? h('div', { class: 'rows' }, open.map(function (e) { return reqCard(e, R); }))
-        : h('div', { class: 'empty' }, c.accepting ? 'אין בקשות שמחכות. בקשה חדשה תופיע כאן ברגע שתישלח מהאזור האישי.' : 'המחזור סגור כרגע לבקשות חדשות.')],
+        : h('div', { class: 'empty' }, c.accepting ? 'אין בקשות שמחכות. בקשה חדשה תופיע כאן ברגע שתישלח מעמוד החשבון.' : 'המחזור סגור כרגע לבקשות חדשות.')],
         'כל מבקש/ת בוחר/ת תפקיד: חניך/ה, מפקד/ת, מרצה או מפקד/ת בכיר/ה. חניך/ה שמאושר/ת נכנס/ת לרשימת החניכים. בקשה לתפקיד סגל מאשרים מנהלי הקורס, ואפשר לתקן את התפקיד לפני ההחלטה.'));
       if (rest.length) {
         box.appendChild(panel('בקשות שטופלו', [h('div', { class: 'rows' }, rest.map(function (e) {
@@ -3506,7 +3506,7 @@ var App = (function () {
       var c = C(), a = c.attendance, box = h('div');
       /* the cohort */
       var name = inp('text', c.name, { maxlength: 80 }), from = inp('date', c.starts_on), to = inp('date', c.ends_on);
-      var acc = check('המחזור פתוח לבקשות הצטרפות', 'כשזה כבוי, המחזור לא מופיע בטופס הבקשה באזור האישי.', c.accepting);
+      var acc = check('המחזור פתוח לבקשות הצטרפות', 'כשזה כבוי, המחזור לא מופיע בטופס הבקשה שבעמוד החשבון.', c.accepting);
       var saveC = btn('לשמור', 'btn', function () {
         if (name.value.trim().length < 2) { name.setAttribute('aria-invalid', 'true'); return name.focus(); }
         return A.rpc('admin_save_cohort', { p_id: c.id, p: { name: name.value.trim(), starts_on: from.value, ends_on: to.value, accepting: acc.input.checked } })
@@ -3533,7 +3533,7 @@ var App = (function () {
       var mode = h('select', { class: 'in' }, [['open', 'פתוחה: כל מי שנרשם'], ['approval', 'באישור: נרשמים, ומנהל/ת מאשר/ת כל אחד'], ['invite', 'בהזמנה בלבד: רק כתובות שהוזמנו מראש']].map(function (o) { return h('option', { value: o[0], selected: ST.registration_mode === o[0] }, o[1]); }));
       mode.addEventListener('change', function () { App.run(mode, function () { return A.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: mode.value }).then(function () { drop(/^settings$/); App.toast('מצב ההרשמה עודכן.', 'ok'); }); }); });
       box.appendChild(panel('הרשמה לקמפוס', [fr('מי יכול להירשם', mode, 'הרשמה לקמפוס לא נותנת גישה לקורס הפרונטלי. לשם צריך בקשה שהסגל מאשר.')]));
-      box.appendChild(formEditor('form:profile', 'הפרטים שלי: שדות נוספים', 'נכנסים לקמפוס בלי טופס. השדות שכאן מופיעים רק בעריכת הפרטים באזור האישי, אחרי שם וטלפון, ולא מוסיפים להם שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שמעדכן פרטים מעכשיו.', ST['form:profile']));
+      box.appendChild(formEditor('form:profile', 'הפרטים שלי: שדות נוספים', 'נכנסים לקמפוס בלי טופס. השדות שכאן מופיעים רק בעריכת הפרטים, אחרי שם וטלפון, ולא מוסיפים להם שדות של שיוך (גוף, יחידה, תפקיד). שינוי חל על מי שמעדכן פרטים מעכשיו.', ST['form:profile']));
       box.appendChild(formEditor('form:enroll', 'טופס הבקשה לקורס', 'מה שחניך/ה ממלא/ת כשמבקשים להצטרף, מעבר לבחירת התפקיד. הבקשה לא שואלת היום שום שדה, ולא מוסיפים לה שדות של שיוך (יחידה, דרגה). הסרת שדה לא מוחקת תשובות שכבר ניתנו, והן מפסיקות להופיע במסכים.', ST['form:enroll']));
       box.appendChild(newCohortPanel());
       return box;

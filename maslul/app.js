@@ -1,35 +1,36 @@
-/* "המסלול": the new experience of the campus, the home of the DIGITAL courses (TEMPORARY behind the old / new switch,
-   engine/ui.js, until the whole site moves to it at once).
-   Screens, as in the approved mockups (maslul-design), with the way of learning from the research:
-     #/                       "הקורסים שלי", the campus home: hello, the daily practice when it waits, one "continue", my
-                              courses, the other courses of the campus, and (an appendix) the systems of in-person courses
-     #/course/<course>        the course home: the wheel of the chapters of all the parts; a chapter opens straight away
-     #/lesson/<chapter>/<stage>   a chapter, stage by stage on one axis (the chapter page of the previous system, cut by
-                              topic): open (its opening), L<k> (one topic read top to bottom: its video, the reading with
-                              its checks, a short quiz, Riki, back up to the video), sum (the summary and the practice exam)
+/* The campus: ONE app for everything behind the sign-in. The digital courses are at #/, the in-person system of Apollo at #/sys.
+   Every screen is one address (#/...), registered only in route(). The names of the places stand only in places() and
+   menuRows(); bar() and tabbar() draw them. The rules for every change: CLAUDE.md. The lesson: docs/lesson.md.
+     #/                       "הקורסים": the photograph of the chosen course fills the screen, with where it goes on, the round
+                              windows of the courses, and the daily practice. The first visit asks one question (firstVisit)
+     #/courses                all the courses, when they are too many for the row at home
+     #/course/<course>        a course: the wheel of its chapters, each a round window; the chosen one fills the screen
+     #/lesson/<chapter>/<place>   a chapter in one scroll at a time (lesson.js): open (its film and the whole of it at a
+                              glance), L<k> (one topic: film, steps, challenge, three things to take, a quiz of five; /s<n>
+                              is a step in it), sum (the summary, the concept map, the task, the way to the exam)
      #/exam/<chapter>         the practice exam of a chapter ("מבחן תרגול", from 70), and /gaps, the round on what was missed
-     #/practice               "סטריק": the daily practice of the CAMPUS, one for all the digital courses: the streak, what
-                              waits today and in each course; /go runs today's session, /more five more questions
-     #/me                     the personal area: the progress in every course, my details (edited here), my roles
-     #/settings               the settings (the gear attached to the user button): display, account, help, privacy
+     #/practice               "תרגול יומי": one daily practice for all the digital courses, a Moon that fills with light;
+                              /go runs today's session, /more five more questions
+     #/me                     "ההתקדמות שלי": every course and every chapter, my details (edited here), my roles
+     #/settings               the look of the campus (docs/looks.md), sounds, what is kept about me
      #/contact, #/request-course   a message to the campus team, and the request for a new course (a short questionnaire)
      #/manage                 for admins, course owners and commanders: people and permissions, courses, a commander's people, inquiries (maslul/manage.js)
      #/in-person              the in-person courses, kept apart: each has its own system (schedule, attendance, practice)
-   The in-person system of Apollo is "a campus of one course" in the same screens, under #/sys:
-     #/sys                    its home: what is on now (the course calendar), today's attendance, the course's own daily
-                              practice, one "continue", and the rest of the system
-     #/sys/course, #/sys/lesson/<chapter>/<L>, #/sys/exam/<chapter>   the same screens, on the record of the in-person
+   The in-person system of Apollo is "a campus of one course" in the same screens:
+     #/sys                    its home: what is on now (the course calendar), today's attendance, and where the course goes on
+     #/sys/course, #/sys/lesson/<chapter>/<place>, #/sys/exam/<chapter>   the same screens, on the record of the in-person
                               system (the keys its chapter pages keep), so its commanders see the progress
      #/sys/schedule, #/sys/checkin   the course calendar and the trainee's attendance
      #/sys/practice           the course's own daily practice (the ladder of 3, 7, 14, 30 days); /go runs today's
                               session, /ch/<apollo-NN> extra practice of one chapter
-     #/sys/me                 the personal area: progress lesson by lesson, results, memory, achievements, my details
-     #/sys/riki               Riki: teach a lesson to a virtual student and see what is still missing; /<apollo-NN>/<tk>
-                              opens one lesson. A topic opens at a sub-topic with /s<k> (#/sys/lesson/ap03/L2/s4).
-   Content: data/<course>.json and data/<course>-cards.json (tools/build_maslul.py), and the campus pack of a chapter
-   (hub/packs/<course>/<chapter>.json) when a lesson opens.
-   Progress: the same record the current campus keeps (localStorage etz7-state:solo, hub/app.js store: topics, cards with
-   the same spaced-repetition schedule, evidence, days), so the two designs see the same progress.
+     #/sys/me                 the progress topic by topic, results, memory, achievements, my details
+     #/sys/riki               Riki: teach a topic to a virtual student and see what is still missing; /<apollo-NN>/<tk>
+                              opens one topic
+     #/sys/staff, #/sys/admin   the commanders' system and the dashboard (campus/staff.js, admin/admin.js, mounted here)
+   Content: data/<course>.json and data/<course>-cards.json (tools/build_maslul.py), the campus pack of a chapter
+   (hub/packs/<course>/<chapter>.json) and its lessons (lessons/<course>/<chapter>.json, tools/build_lessons.py).
+   Progress: one record (localStorage etz7-state:solo: topics, cards with their spaced repetition, evidence, days), read and
+   written only through state() and change().
    [core] the campus screens are the method of every digital course; nothing there belongs to one course but its data.
    [Apollo adaptation] #/sys: the in-person system of Apollo (its record, calendar, attendance and links). */
 (function () {
@@ -715,8 +716,8 @@
 
   /* ---------- pictures ---------- */
   /* Every course has one photograph of its own (campus/assets/covers), named in courses.json and written to the catalog by
-     tools/build_maslul.py. It is on the card of the course and on the "continue" card, the same for every learner, and nobody
-     changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
+     tools/build_maslul.py. It fills the screen of the course (walls/) and is its round window (covers/), the same for every learner,
+     and nobody changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
   var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp';
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
@@ -1842,8 +1843,8 @@
   }
   function chHref(s, ch) { return stageHref(ch, stageNow(s, ch)); }
   /* ---- the screen of a chapter ----
-     Its opening, its topics and its summary are one screen: a picture that fills it, one thing at a time beside it, and one
-     button (maslul/lesson.js, lesson.css; the steps and their moments: tools/build_lessons.py). A move inside the chapter
+     Its opening, its topics and its summary are one screen: a picture that fills it, and the words beside it in one scroll
+     (maslul/lesson.js, lesson.css; the steps and their moments: tools/build_lessons.py). A move inside the chapter
      changes the words only: the screen stays (LES), so the simulations of the chapter are loaded once. With no step in the
      address a topic goes on from the step that its reader reached. What was learnt is written here. */
   var LES = null, LESP = null, PARTS = {};
@@ -4294,7 +4295,7 @@
 
   /* ---------- the settings (#/settings, and #/sys/settings in the in-person system) [core] ----------
      What an account sets for itself, and the ways out: how the screens look, the account, writing to the team, and what
-     is kept about the learner. Opened by the gear attached to the user button. */
+     is kept about the learner. A row of the menu under the letter of the learner (menuRows). */
   var PRIVACY = [
     'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
