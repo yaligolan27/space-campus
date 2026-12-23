@@ -147,6 +147,14 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-in .xtbl th{font-weight:400;color:var(--mut)}
 .les-in .xtbl td:first-child{font-weight:500}
 .les-in .xtbl caption{caption-side:bottom;padding-top:.6em;text-align:start;color:var(--mut)}
+/* read from top to bottom, where the columns have no room beside each other (lines() in lesson.js) */
+.les-in .lines :is(table,tbody,thead,tr,th,td){display:block}
+.les-in .lines tr:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.les-in .lines :is(th,td){padding:.14em 0;border:0}
+.les-in .lines :is(th,td):first-child{padding-top:.75em;border-top:1px solid var(--line);font-weight:600}
+.les-in .lines tr:nth-child(2) :first-child{border-top:0;padding-top:0}
+.les-in .lines tr:not(:first-child) :last-child{padding-bottom:.75em}
+.les-in .lines [data-h]::before{content:attr(data-h) ": ";color:var(--mut)}
 
 /* ---- the buttons and the questions are those of the whole campus (app.css) ---- */
 .les-1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:1.3em}

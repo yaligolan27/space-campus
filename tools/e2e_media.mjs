@@ -263,7 +263,7 @@ try {
   console.log('3c. learner in the new screens (/maslul/): course, podcast, slides, notebook');
   const mdRows = (page, ch) => page.locator(`[data-md="${ch}"]`);
   const toContents = async (page, ch) => {                               // the podcast and slides are chosen at the foot of the contents of the lesson
-    await page.locator('.les-at[data-toc]').click();
+    await page.locator('.les-list[data-toc]').click();
     await mdRows(page, ch).waitFor();
   };
   const toChapter = async (page, ch) => {
@@ -312,7 +312,7 @@ try {
   await pm.locator('.ptop a.back').click();
   await pm.locator('.les-page').waitFor();
   ok(await pm.evaluate(() => !navigator.mediaSession || (navigator.mediaSession.metadata === null && navigator.mediaSession.playbackState === 'none')), 'maslul: leaving the podcast hands the lock screen back');
-  ok(pm.url().endsWith('#/lesson/ap01/open') && (await pm.locator('.les-page').getAttribute('data-k')) === 'cover', 'maslul: closing goes back to the opening of the chapter');
+  ok(pm.url().endsWith('#/lesson/ap01/open') && /^(film|cover)$/.test(await pm.locator('.les-page').getAttribute('data-k')), 'maslul: closing goes back to the opening of the chapter');
   await toContents(pm, 'ap01');
   await mdRows(pm, 'ap01').locator('a[data-media="podcast"]').click();
   await pm.waitForFunction(() => { const a = document.querySelector('.md-pod audio'); return a && a.readyState >= 1 && a.currentTime >= 90; }, null, { timeout: 15000 });

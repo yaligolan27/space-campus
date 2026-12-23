@@ -492,7 +492,7 @@
     function seen(p) {                                           /* after a question that opened a step: what was guessed, what it really is, and why */
       var g = p.of, Q = g.Q || K.Question(g.was), w = Q.why(), mine = Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : Q.picked + (g.q.unit ? ' ' + g.q.unit : '');
       p.el.innerHTML = '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? K.prose('ניחשתם: ' + mine) : 'התשובה') + '</p><h3 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + K.prose(w.right) + '</h3>' + (w.text ? '<p>' + K.prose(w.text) + '</p>' : '') + p.h + (p.more || '');
-      K.mark(p.el);
+      K.mark(p.el); fits(p.el);
     }
 
     /* ---------- the film: it plays at once, and stops when the reader scrolls on ---------- */
@@ -547,11 +547,16 @@
       if (!G && best !== cur) arrive(best, V.v > 1.4);
     }
     function arrive(i, fast) {                                   /* fast: the reader only passes by, and the picture waits until they slow down */
-      var was = ps[cur]; cur = i;
+      var was = ps[cur]; if (els[cur]) els[cur].removeAttribute('data-now'); cur = i; els[i].setAttribute('data-now', '');      /* the checks look for it: tools/lesson_steps.mjs */
       if (was && was.see) was.see(false);
+      hand();
       bar(); clearTimeout(T.scene); clearTimeout(T.rest);
       if (fast) T.scene = setTimeout(scene, 140); else scene();
       T.rest = setTimeout(rest, 600);
+    }
+    function hand() {                                            /* a button that was pressed by hand stays behind with its passage: from here the keys go on from passage to passage */
+      var f = document.activeElement;
+      if (f && f.tagName === 'BUTTON' && col.contains(f) && !els[cur].contains(f) && !document.documentElement.classList.contains('fx-key')) roll.focus({ preventScroll: true });
     }
     function scene() {
       var p = ps[cur]; if (!p) return;
@@ -612,6 +617,8 @@
     }
     function drawBar() { prog.innerHTML = at.segs.length > 1 ? at.segs.map(function (s) { return '<button type="button" data-n="' + s.n + '" title="' + esc(s.t) + '" aria-label="' + esc(s.t) + '"><i></i></button>'; }).join('') : ''; }
     function drawToc() {
+      if (!toc.hidden) { toc._old = true; return; }              /* not under the hand that is choosing in it */
+      toc._old = false;
       function line(key, name, sub, done, inner) {
         var on = at.key === key;
         return '<li class="' + (on ? 'on' : '') + (done ? ' done' : '') + '"><a href="' + esc(K.href(key)) + '" data-go="' + key + '"' + (on && !inner ? ' aria-current="step"' : '') + '><i>' + (done ? ic('check') : '') + '</i><span>' + esc(name) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>' + (on && at.segs.length > 1 ? '<ol>' + at.segs.map(function (s) { return '<li><a href="' + esc(K.href(key, s.n)) + '" data-go="' + key + '" data-n="' + s.n + '"' + (at.n === s.n ? ' aria-current="step"' : '') + '>' + esc(s.t) + '</a></li>'; }).join('') + '</ol>' : '') + '</li>';
@@ -624,7 +631,7 @@
       if (on === !toc.hidden) return;
       toc.hidden = !on; $('.toc-scrim').hidden = !on; listBtn.setAttribute('aria-expanded', String(on));
       if (on) { K.closeWords(); var c = toc.querySelector('[aria-current]') || toc.querySelector('a'); c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' }); }
-      else if (toc.contains(document.activeElement)) listBtn.focus({ preventScroll: true });
+      else { if (toc.contains(document.activeElement)) listBtn.focus({ preventScroll: true }); if (toc._old) drawToc(); }
     }
 
     /* ---------- a word that is pressed opens a small box with its meaning, and from it the way to its place in the glossary ---------- */
@@ -659,9 +666,9 @@
       col.innerHTML = ps.map(function () { return '<section class="les-p"><div class="les-in"></div></section>'; }).join('');
       els = [].slice.call(col.children); ps.forEach(function (p, i) { fill(p, els[i]); });
       if (scoreP()) { if ((Z.T.quiz || {}).forms) score(); }
-      [].forEach.call(col.querySelectorAll('.xeq'), fit);
+      fits(col);
     }
-    function first1(n) { var i = ps.findIndex(function (p) { return p.n === n; }); return i < 0 ? 0 : i; }
+    function first1(n) { var z = ps[ps.length - 1].n; return ps.findIndex(function (p) { return p.n >= Math.min(n, z); }); }      /* where a part begins; an address past the end is its last part */
     function go(key, n) {
       var b; tocOpen(false); K.closeWords(); unword(); if (page.classList.contains('full')) full(false);
       if (at && at.key === key) { glide(first1(n || 0)); return; }
@@ -671,6 +678,14 @@
       page.classList.remove('leap'); arrive(b, false); paint(); if (!root.contains(document.activeElement) || document.activeElement === root) roll.focus({ preventScroll: true });
     }
     function halt() { ps.forEach(function (p) { if (p.stop) p.stop(); }); }
+    function fits(el) { [].forEach.call(el.querySelectorAll('.xeq'), fit); [].forEach.call(el.querySelectorAll('.xtblw'), lines); }
+    function lines(w) {                                          /* a table that is wider than its column (a phone) is read from top to bottom: the first cell is a heading, and every other one says which column it is */
+      var t = w.querySelector('table'), hd; if (!t || !w.clientWidth) return; w.classList.remove('lines');
+      if (w.scrollWidth <= w.clientWidth + 1) return;
+      hd = [].map.call(t.rows[0].cells, function (c) { return c.textContent.trim(); });
+      [].forEach.call(t.rows, function (r, i) { var at = 0; [].forEach.call(r.cells, function (c) { if (i && at && hd[at]) c.setAttribute('data-h', hd[at]); at += c.colSpan; }); });
+      w.classList.add('lines');
+    }
     function fit(e) {                                            /* a formula is large, and as wide as the column at most */
       var m = e.querySelector('math'); if (!m || !e.clientWidth) return; m.style.fontSize = '';
       var k = (e.clientWidth - 4) / (m.firstElementChild || m).getBoundingClientRect().width; if (k < 1) m.style.fontSize = Math.max(0.5, k * 0.98) + 'em';
@@ -694,7 +709,8 @@
       if ((b = t.closest('.les-prog button'))) { glide(first1(+b.getAttribute('data-n'))); if (e.detail) roll.focus({ preventScroll: true }); return; }      /* after a press by hand the keys go on from passage to passage */
       if (t.closest('[data-down]')) { glide(cur + 1); roll.focus({ preventScroll: true }); return; }
       if ((a = t.closest('.toc a[data-go]'))) {                  /* inside the topic that is open the page only rolls */
-        if (a.getAttribute('data-go') === at.key) { e.preventDefault(); tocOpen(false); glide(first1(+(a.getAttribute('data-n') || at.segs[0] && at.segs[0].n || 0))); } else tocOpen(false);
+        tocOpen(false); roll.focus({ preventScroll: true });     /* the keys go on from there */
+        if (a.getAttribute('data-go') === at.key) { e.preventDefault(); glide(first1(+(a.getAttribute('data-n') || at.segs[0] && at.segs[0].n || 0))); }
         return;
       }
       if (t.closest('.toc [data-gl-toggle]')) { tocOpen(false); return; }
@@ -724,21 +740,21 @@
     function onSize() {
       if (gone || !at) return;
       if (at.wide !== stacked()) { var k = at.key, n = ps[cur] ? ps[cur].n : at.n; at = null; go(k, n); return; }      /* the picture moved from beside the words to above them: the passages are divided anew */
-      if (innerWidth !== wideNow) { wideNow = innerWidth; [].forEach.call(col.querySelectorAll('.xeq'), fit); }
+      if (innerWidth !== wideNow) { wideNow = innerWidth; fits(col); }
       settle(); if (ps[cur] && ps[cur].draw) ps[cur].draw();
     }
     root.addEventListener('click', onClick);
     roll.addEventListener('scroll', onScroll, { passive: true });
     ['wheel', 'touchstart', 'pointerdown'].forEach(function (n) { roll.addEventListener(n, loose, { passive: true }); });
     topEl.addEventListener('wheel', function (e) { roll.scrollBy({ top: e.deltaMode ? e.deltaY * 30 : e.deltaY }); }, { passive: true });
-    col.addEventListener('toggle', function (e) { [].forEach.call(e.target.querySelectorAll('.xeq'), fit); settle(); }, true);
+    col.addEventListener('toggle', function (e) { fits(e.target); settle(); }, true);
     col.addEventListener('focusin', function (e) {               /* a key that walked to a passage out of sight brings it */
       var i = els.indexOf(e.target.closest('.les-p')); if (i >= 0 && i !== cur && document.documentElement.classList.contains('fx-key')) glide(i);
     });
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onSize);
     var RO = window.ResizeObserver ? new ResizeObserver(function () { if (!gone && at && !G) settle(); }) : null; if (RO) RO.observe(col);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!gone) onSize(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!gone) { wideNow = 0; onSize(); } });
     K.words();
 
     return {

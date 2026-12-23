@@ -27,7 +27,7 @@
     api.onState(function (s) { if (s.sel != null) sel = s.sel; });
     api.button('המשפחה הקודמת', function () { sel = (sel + FAMS.length - 1) % FAMS.length; api.redraw(); });
     api.button('המשפחה הבאה', function () { sel = (sel + 1) % FAMS.length; api.redraw(); });
-    function box() { var nar = cv.w < 520; return { x0: nar ? 44 : 60, x1: cv.w - (cv.w < 520 ? 18 : 10), y0: 30, y1: cv.h - 40, xmin: 1e-4, xmax: 1e8, ymin: 40, ymax: 6000, xlog: true, ylog: true }; }
+    function box() { var nar = cv.w < 520; return { x0: nar ? 44 : 60, x1: cv.w - 20, y0: 30, y1: cv.h - 40, xmin: 1e-4, xmax: 1e8, ymin: 40, ymax: 6000, xlog: true, ylog: true }; }
     api.drag(cv, { tap: true, start: function (x, y) {
       var o = box(), P = H.plot(o), k, best = -1;
       for (k = FAMS.length - 1; k >= 0; k--) { var f = FAMS[k]; if (x >= P.X(f[1]) - 4 && x <= P.X(f[2]) + 4 && y <= P.Y(f[3]) + 4 && y >= P.Y(f[4]) - 4) { best = k; break; } }
@@ -92,8 +92,9 @@
   Campus.sim('t6-grain', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.15 : 0.46), key = 'tube', p = 0, run = false, off = document.createElement('canvas');
     off.width = GN; off.height = GN;
-    var ch = api.choice({ label: 'צורת החור בדלק', options: [{ value: 'tube', label: 'חור עגול' }, { value: 'star', label: 'כוכב' }, { value: 'spokes', label: 'כוכב עמוק' }], value: 'tube', onChange: function (v) { key = v; p = 0; run = true; } });
-    api.button('הדלקה', function () { p = 0; run = true; api.redraw(); });
+    var ch = api.choice({ label: 'צורת החור בדלק', options: [{ value: 'tube', label: 'חור עגול' }, { value: 'star', label: 'כוכב' }, { value: 'spokes', label: 'כוכב עמוק' }], value: 'tube', onChange: function (v) { key = v; burn(); } });
+    function burn() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
+    api.button('הדלקה', burn);
     var out = api.readout();
     api.note('חתך של מנוע מוצק. הדלק (בכחול) בוער מהחור שבמרכזו החוצה, באותה מהירות בכל נקודה של פני השריפה (בצהוב). הדחף גדל ככל שפני השריפה גדולים יותר. פישוט: הלחץ בתא קבוע, והמנוע ארוך כך שהקצוות לא משנים.');
     api.onState(function (s) { if (s.g) { key = s.g; ch.set(s.g); } p = s.p != null ? s.p : 0; run = s.p == null; api.redraw(); });
@@ -144,10 +145,11 @@
     var sp = H.logSlider(api, { label: 'הספק חשמלי להנעה', min: 1, max: 30, value: 10, unit: 'קילוואט', format: function (v) { return K.fmt(v, v < 10 ? 1 : 0); }, onInput: function () { api.redraw(); } });
     var sm = api.slider({ label: 'מסת הלוויין בהתחלה', min: 500, max: 5000, step: 100, value: 2000, unit: 'ק"ג', digits: 0 });
     var si = api.slider({ label: 'דחף סגולי של המנוע החשמלי', min: 1200, max: 3500, step: 50, value: 1800, unit: 'שניות', digits: 0 });
-    api.button('יוצאים לדרך', function () { p = 0; run = true; });
+    function go() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
+    api.button('יוצאים לדרך', go);
     var out = api.readout();
     api.note('ממסלול נמוך של 500 ק"מ למסלול הגאוסטציונרי. בכחול: מנוע כימי דו-רכיבי (320 שניות), בשתי פעימות במעבר הוהמן. בזהב: מנוע חשמלי שדוחף כל הזמן, ביעילות של 55%. הספירלה מצוירת בסכמה: במציאות היא מקיפה את כדור הארץ מאות פעמים.');
-    api.onState(function (s) { if (s.p) sp.set(s.p); if (s.m) sm.set(s.m); if (s.isp) si.set(s.isp); p = 0; run = true; });
+    api.onState(function (s) { if (s.p) sp.set(s.p); if (s.m) sm.set(s.m); if (s.isp) si.set(s.isp); go(); });
     api.loop(function (dt) { if (!run) return; p += dt / 4; if (p >= 1) { p = 1; run = false; } api.redraw(); });
     function calc() {
       var m0 = sm.value, cc = H.cOf(320), ce = H.cOf(si.value), F = 2 * 0.55 * sp.value * 1000 / ce;

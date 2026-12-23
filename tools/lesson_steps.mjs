@@ -1,9 +1,10 @@
-/* How a browser check walks the screen of a lesson (maslul/lesson.js): one passage on the screen, one button at its foot.
-   Every check that has to learn something on its way uses these, so a change in the screen is followed in one place. */
+/* How a browser check walks a lesson (maslul/lesson.js): one long scroll of passages, all of them on the page from the start, and
+   one of them read at a time. Every check that has to learn something on its way uses these, so a change in the screen is followed
+   in one place. */
 
-export const BTN = '.les-page .les-foot [data-act="0"]';                    /* the button of the passage that is on the screen */
+export const NOW = '.les-p[data-now]';                                       /* the passage that is read */
 export const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
-export const at = (page) => page.getAttribute('.les-page', 'data-k');        /* the kind of that passage */
+export const at = (page) => page.evaluate(() => { const e = document.querySelector('.les-p[data-now]'); return e ? (/\bk-([a-z]+)/.exec(e.className) || [])[1] : null; });      /* its kind: film, cover, say, guess, ask, quiz... */
 
 /* From the home of a course into one of its chapters, the way a learner goes: a press turns the wheel to its window, and a press on
    the window in the middle goes in. The second press waits until the wheel stands: a robot that presses on a moving thing looks
@@ -21,48 +22,53 @@ export async function intoChapter(page, ch) {
   await page.waitForSelector('.les-page[data-k]', { timeout: 15000 });
 }
 
-/* Turns the passages of this screen until one of a kind is on it (guess, see, ask, take, recall, quiz, exam, can). A question on
-   the way is answered with "show me". false: the screen came to its end without one. */
-export async function turnTo(page, kind) {
-  await page.waitForSelector('.les-page[data-k]', { timeout: 15000 });
-  return page.evaluate((want) => {
-    const P = document.querySelector('.les-page');
-    for (let i = 0; i < 120; i++) {
-      const k = P.getAttribute('data-k');
-      if (k === want) return true;
-      const open = P.querySelector('.les-p:not([hidden]) .ck:not(.ok):not(.no):not(.done)');
-      const b = (open && P.querySelector('.les-foot [data-act="1"]')) || P.querySelector('.les-foot [data-act="0"]');
-      if (!b || b.disabled || b.hasAttribute('href') || k === 'quiz') return false;
-      b.click();
+/* Until the page stands: where the device allows motion, a press that leads somewhere rolls there. */
+export const still = (page) => page.waitForFunction(() => {
+  const r = document.querySelector('.les-roll'), w = window, at = r && [r.scrollTop, [...r.querySelectorAll('.les-p')].findIndex((p) => p.hasAttribute('data-now')), document.querySelector('.les-page').classList.contains('leap')].join();
+  if (w.__rollAt !== at) { w.__rollAt = at; w.__rollSince = performance.now(); }
+  return !!r && performance.now() - w.__rollSince > 120;
+}, null, { polling: 'raf', timeout: 10000 });
+
+/* Reads on, passage by passage, with the arrow key, until one of a kind is read (guess, see, ask, task, take, quiz, score, next, plan,
+   map, exam), or one that shows what is looked for (a selector). Nothing is answered on the way: whoever scrolls on is free to.
+   false: the screen came to its end without one. */
+export async function turnTo(page, kind, holds = '') {
+  await page.waitForSelector(NOW, { state: 'attached', timeout: 15000 });
+  const got = await page.evaluate(([kind, holds]) => {
+    const roll = document.querySelector('.les-roll'), now = () => document.querySelector('.les-p[data-now]');
+    for (let i = 0; i < 600; i++) {
+      const el = now(), y = roll.scrollTop;
+      if ((!kind || el.classList.contains('k-' + kind)) && (!holds || [...el.querySelectorAll(holds)].some((x) => x.checkVisibility()))) return true;
+      roll.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+      if (now() === el && roll.scrollTop === y) return false;
     }
     return false;
-  }, kind);
+  }, [kind, holds]);
+  await still(page);
+  return got;
 }
 
-/* Answers the question that is on the screen. pool: the questions it may be; how: right, wrong, reveal */
+/* Answers the question that is read. pool: the questions it may be; how: right, wrong, reveal ("show me") */
 export async function answer(page, pool, how = 'right') {
-  const box = page.locator('.les-p:not([hidden]) .ck'), t = norm(await box.locator('.q-t').innerText()), q = pool.find((x) => norm(x.q) === t);
+  const box = page.locator(NOW + ' .ck'), t = norm(await box.locator('.q-t').innerText()), q = pool.find((x) => norm(x.q) === t);
   if (!q) throw new Error('a question that is not in the chapter: ' + t);
-  if (how === 'reveal') { await page.click(q.type === 'mcq' ? BTN : '.les-page .les-foot [data-act="1"]'); return q; }
-  if (q.type === 'num') { await box.locator('.numin input').fill(how === 'right' ? String(q.answer) : '987654'); await page.click(BTN); }
+  if (how === 'reveal') await box.locator('[data-show]').click();
+  else if (q.type === 'num') { await box.locator('.numin input').fill(how === 'right' ? String(q.answer) : '987654'); await box.locator('[data-check], [data-do="on"]').click(); }
   else await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
   return q;
 }
 
-/* The short quiz that closes a topic, on the last screen of the topic (#/lesson/<chapter>/<topic>/s99 opens it), or the quiz that is
-   already open: from its first question to its result. How many questions it asked. */
+/* The short quiz that closes a topic, from its first question to its result, wherever the reader is before it (or in it). pool: the
+   questions it may ask, those that come back from an earlier topic among them. How many questions it asked. */
 export async function takeQuiz(page, pool, how = 'right') {
-  if (!(await page.locator('#bqQ').count())) {
-    if (!(await turnTo(page, 'quiz'))) throw new Error('no quiz on this screen');
-    await page.click(BTN);
+  if (!(await turnTo(page, 'quiz'))) throw new Error('no quiz on this screen');
+  const n = await page.locator('.les-p.k-quiz').count();
+  for (let j = 0; j < n; j++) {
+    if (!(await turnTo(page, 'quiz', '[data-bq="' + j + '"]'))) throw new Error('question ' + (j + 1) + ' of the quiz is not on the way');
+    await answer(page, pool, how);
   }
-  let n = 0;
-  for (; n < 40 && await page.locator('#bqQ').count(); n++) {
-    const box = page.locator('#bqQ'), t = norm(await box.locator('.q-t').innerText()), q = pool.find((x) => norm(x.q) === t);
-    if (!q) throw new Error('a question that is not in the quiz: ' + t);
-    if (q.type === 'num') await box.locator('.numin input').fill(how === 'right' ? String(q.answer) : '987654');
-    else await box.locator('.opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]').click();
-    await page.click(BTN);
-  }
+  if (!(await turnTo(page, 'score'))) throw new Error('the quiz has no result');
+  await page.click(NOW + ' [data-do="send"]');
+  await page.waitForSelector(NOW + ' .les-score');
   return n;
 }

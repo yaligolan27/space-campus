@@ -1908,7 +1908,6 @@
         mark: function (el) { markTerms(el, pk, GL.xt, cid); },
         media: function () { return mdStrip(ch); },
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
-        riki: sys ? function (i) { return rkHref(sysId(cid), 't' + (i + 1)); } : null,
         Question: Question, feedback: feedback, showMe: SHOW_ME, window: porthole,
         knew: function (q) { change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); },      /* the question of a step was answered right */
         arrived: function (k, n, of) {            /* the reader is at part n of topic k; the last one, of, is its end */

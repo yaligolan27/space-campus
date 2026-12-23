@@ -78,7 +78,7 @@
     var out = api.readout();
     api.note('שלב שמהירות הפליטה שלו 3,000 מטר בשנייה, ו-75% מהמסה שלו דלק, עולה ישר למעלה. הקו המקווקו: המהירות שהדלק היה נותן בלי כבידה. הקו המלא: המהירות שיש לו באמת. בלי אוויר.');
     api.onState(function (s) { if (s.tw) tw.set(s.tw); if (s.mode) { mode = s.mode; mc.set(s.mode); } start(); });
-    function start() { p = 0; run = true; api.redraw(); }
+    function start() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
     api.loop(function (dt) { if (!run) return; p += dt / 2.5; if (p >= 1) { p = 1; run = false; } api.redraw(); });
     function model() {
       var f = 1 - 1 / RAT, ideal = CEX * Math.log(RAT), g = H.G0;
@@ -138,12 +138,13 @@
   }
   Campus.sim('t5-ascent', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.05 : 0.5), A = null, p = 1, run = false;
-    var sk = api.slider({ label: 'זווית ההטיה אחרי ההמראה', min: 0, max: 6, step: 0.1, value: 2.2, unit: 'מעלות', digits: 1, onInput: function () { A = null; start(); } });
+    var sk = api.slider({ label: 'זווית ההטיה אחרי ההמראה', min: 0, max: 6, step: 0.1, value: 2.2, unit: 'מעלות', digits: 1, onInput: whole });
     api.button('שיגור', function () { start(); });
     var out = api.readout();
     api.note('שלב ראשון לדוגמה: 550 טון בהמראה, 410 טון דלק, כשתי דקות וחצי של בעירה. הוא עולה ישר עד 60 מטר בשנייה, נוטה מזרחה בזווית שבחרתם, ומשם רק הכבידה מכופפת את המסלול. הצבע של המסלול: הלחץ הדינמי. בלי סיבוב כדור הארץ.');
-    api.onState(function (s) { if (s.k != null) { sk.set(s.k); A = null; } start(); });
-    function start() { p = 0; run = true; api.redraw(); }
+    api.onState(function (s) { if (s.k != null) sk.set(s.k); whole(); });
+    function whole() { A = null; p = 1; run = false; api.redraw(); }   // the whole path at once, so it bends under the finger; the button flies it
+    function start() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
     api.loop(function (dt) { if (!run) return; p += dt / 5; if (p >= 1) { p = 1; run = false; } api.redraw(); });
     api.onDraw(function () {
       if (!A) A = ascent(sk.value);
@@ -179,7 +180,6 @@
         H.rect(ctx, bx, yy + 8, bw, nar ? 4 : 9, C.line + '55');
         H.rect(ctx, bx + bw - bw * K.clamp(r[1] / 3500, 0, 1), yy + 8, bw * K.clamp(r[1] / 3500, 0, 1), nar ? 4 : 9, r[2]);
       });
-      if (p < 1) { out.set('זמן מההמראה: ' + K.fmt(c.t, 0) + ' שניות. גובה ' + K.fmt(c.h / 1000, 0) + ' ק"מ, ' + K.fmt(c.v, 0) + ' מטר בשנייה, ' + K.fmt(c.gam / D2R, 0) + ' מעלות מעל האופק.'); return; }
       var e = A.end, gd = e.gam / D2R, verdict;
       if (A.fell || e.h < 40000 || gd < 3) verdict = '<b>שטוח מדי:</b> המשגר נשאר באוויר הצפוף, הגרר והחום עולים מאוד' + (A.fell ? ', והוא נופל לפני שהשלב נגמר.' : ', והשלב העליון מקבל אותו נמוך מדי.');
       else if (gd > 45) verdict = '<b>תלול מדי:</b> המשגר גבוה, אבל רוב המהירות שלו כלפי מעלה. הכבידה לקחה הרבה, ובשביל מסלול צריך מהירות אופקית.';

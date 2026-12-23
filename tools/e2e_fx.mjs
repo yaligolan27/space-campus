@@ -13,14 +13,14 @@
      7. every width: no errors, nothing scrolls sideways, the switch never pushes a bar wider than the screen; a regular
         screen has no sound button of its own, the settings screen has the one switch
      8. the small motions: an entrance only for a move by hand (not on the keyboard, not on load), a round window that opens
-        into its photograph, a bar only when it grew, windows and panels that open, close for real and do not open twice, the
-        passages of a lesson from the side the reading goes to, none of it with "reduce motion" */
+        into its photograph, a bar only when it grew, windows and panels that open, close for real and do not open twice, a
+        lesson that rolls to the next passage and not with a key, none of it with "reduce motion" */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BTN, answer, norm, takeQuiz, turnTo } from './lesson_steps.mjs';
+import { NOW as READ, answer, at, norm, still, takeQuiz, turnTo } from './lesson_steps.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -91,10 +91,10 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
 const stars = (page) => page.locator('#fx-layer .fx-p').count();
 const rain = (page) => page.locator('#fx-layer canvas.fx-rain').count();
 const L3 = ch2.lessons[2], P3 = PK2.lessons.find((l) => l.id === L3.id);
-const forms = (P3.test && P3.test.forms) || [], allQ = forms.flat().concat(PK2.sections.map((s) => s.check).filter(Boolean));
+const forms = (P3.test && P3.test.forms) || [], allQ = PK2.lessons.flatMap((l) => ((l.test || {}).forms || []).flat()).concat(PK2.sections.map((s) => s.check).filter(Boolean));      /* a quiz brings back a question of an earlier topic too */
 const lesson = '#/lesson/' + ch2.id + '/L3', STEPS = JSON.parse(await readFile(join(ROOT, 'maslul/lessons/apollo/' + ch2.id + '.json'), 'utf8')).topics.L3.parts.length;
-/* another screen of the same chapter, as a link in the contents opens it */
-async function toStep(page, n) { await page.evaluate((h) => { location.hash = h; }, lesson + '/s' + n); await page.waitForFunction((x) => (document.querySelector('.les-at') || document.body).textContent.length && location.hash.endsWith('/s' + x), n); await tick(page, 60); }
+/* another step of the topic, as a link in the contents opens it */
+async function toStep(page, n) { await page.evaluate((h) => { location.hash = h; }, lesson + '/s' + n); await page.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await tick(page, 60); await still(page); }
 
 /* 1 + 2: the switch and the presses, on a wide screen */
 {
@@ -142,15 +142,17 @@ if (forms.length) {
   /* a guess before a simulation is no test: pressing an answer ticks like any choice, right or wrong, with no stars */
   await toStep(p, 3);
   check('the topic has a guess before a simulation', await turnTo(p, 'guess')); await clear(p);
-  await p.locator('.les-p:not([hidden]) .ck.guess .opt').first().click(); await tick(p, 60);
-  check('a guess only ticks: no chime, no low sound, no stars, and the simulation answers it', J(await log(p)) === J(['pick']) && await stars(p) === 0 && await p.getAttribute('.les-page', 'data-k') === 'see', J(await log(p)));
+  await p.locator(READ + ' .ck.guess .opt').first().click(); await tick(p, 60);
+  const g = [J(await log(p)), await stars(p)]; await tick(p, 300); await still(p);
+  check('a guess only ticks: no chime, no low sound, no stars, and the page rolls to what answers it', J(g) === J([J(['pick']), 0]) && await at(p) === 'see', J([g, await at(p)]));
   await toStep(p, STEPS + 1); await clear(p);
   const asked = await takeQuiz(p, allQ, 'wrong');
   await p.waitForSelector('.les-score.no'); await p.waitForTimeout(700);
   const l = await log(p);
-  check('the quiz: ' + asked + ' questions, and no answer sounds before the last one is sent', asked === forms[0].length && !l.some((x) => x === 'right' || x === 'wrong'), J(l));
+  check('the quiz: ' + asked + ' questions, and no answer sounds before the last one is sent', asked === 5 && !l.some((x) => x === 'right' || x === 'wrong'), J(l));
   check('the topic was not passed: calm notes at the end, once, and no rain of stars', l[l.length - 1] === 'again' && l.filter((x) => x === 'again').length === 1 && await rain(p) === 0, J(l));
-  await p.click(BTN); await p.waitForSelector('#bqQ'); await clear(p);      /* "try again" goes straight to other questions */
+  await p.click(READ + ' [data-do="again"]'); await still(p);
+  check('"other questions" go straight to a new quiz', await at(p) === 'quiz' && !(await p.locator('.les-score').count()), await at(p)); await clear(p);
   await takeQuiz(p, allQ, 'right');
   await p.waitForSelector('.les-score.ok'); await p.waitForTimeout(700);
   const l2 = await log(p);
@@ -158,7 +160,7 @@ if (forms.length) {
   check('the topic is finished: a rain of stars over the screen, which takes no press', await rain(p) === 1 && await p.evaluate(() => getComputedStyle(document.getElementById('fx-layer')).pointerEvents) === 'none');
   await p.waitForTimeout(1900);
   check('the rain ends by itself', await rain(p) === 0);
-  await p.click('.les-at'); await tick(p, 400);
+  await p.click('.les-list'); await tick(p, 400);
   check('the contents of a lesson hold the sound switch', await p.locator('.toc [data-fx-sound]').count() === 1 && await p.locator('.toc [data-fx-sound]').isVisible());
   check('nothing scrolls sideways, no errors', await sideways(p) <= 0 && !v.errors.length, v.errors.join(' | '));
   await p.keyboard.press('Escape'); await tick(p, 300); await p.click('.les-back'); await p.waitForSelector('.chs .on'); await tick(p, 60);
@@ -248,15 +250,16 @@ const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a)
   await v.ctx.close();
 }
 {
-  const v = await open(lesson + '/s1', { width: 390 }), p = v.page, on = (c) => p.locator('.les-p:not([hidden])' + c).count(), DY = () => p.evaluate(() => getComputedStyle(document.querySelector('.les-p:not([hidden])')).getPropertyValue('--fx-y').trim());
-  await p.waitForSelector('.les-p:not([hidden])'); await tick(p, 900);
-  await p.click('.les-foot [data-act="0"]'); await tick(p, 40);
-  check('phone: the next passage comes up from where the reading goes', await on('.les-on') === 1 && (await moving(p, '.les-p')).includes('fx-turn') && await DY() === '14px', await DY());
-  await tick(p, 500); await p.click('[data-prev]'); await tick(p, 40);
-  check('phone: and the one before it from the other side', await on('.les-bk') === 1 && await DY() === '-14px', await DY());
-  await tick(p, 500); await p.keyboard.press('ArrowLeft'); await tick(p, 40);
-  check('a passage turned with a key is simply there', !(await moving(p, '.les-p')).length);
-  await p.click('.les-at');
+  const v = await open(lesson + '/s1', { width: 390 }), p = v.page, top = () => p.evaluate(() => Math.round(document.querySelector('.les-roll').scrollTop));
+  await p.waitForSelector(READ, { state: 'attached' }); await tick(p, 900);
+  const y0 = await top(), seen = await p.evaluate(() => new Promise((ok) => {
+    const r = document.querySelector('.les-roll'), a = [], t0 = performance.now(); document.querySelector('.les-down').click();
+    (function f() { a.push(Math.round(r.scrollTop)); if (performance.now() - t0 < 1100) requestAnimationFrame(f); else ok([...new Set(a)]); })();
+  }));
+  check('phone: the arrow rolls the page to the next passage, and the eye can follow', await top() > y0 + 40 && seen.length > 6 && seen.every((x, i) => !i || x >= seen[i - 1]), J([y0, seen.slice(0, 12)]));
+  const y1 = await top(); await p.keyboard.press('ArrowRight'); const y2 = await top(); await tick(p, 400);
+  check('a passage reached with a key is simply there', y2 < y1 && await top() === y2, J([y1, y2, await top()]));
+  await p.click('.les-list');
   check('phone: the contents of the chapter slide in from the side', (await moving(p, '.toc')).includes('transform'));
   await tick(p, 500);
   check('phone: the open panel covers nothing outside the screen', await sideways(p) <= 0);
