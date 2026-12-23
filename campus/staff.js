@@ -482,7 +482,7 @@
     });
     return panel('התקדמות בלמידה', [
       h('div', { class: 'cnt' }, [chip('קריאה ' + App.pct(s.read) + '%', 'gold'), tp[1] ? chip(tp[0] + ' מתוך ' + tp[1] + ' נושאים') : null, chip('זמן לימוד ' + App.dur(s.time)), chip('7 ימים: ' + App.dur(s.t7)),
-        s.streak ? chip('רצף ' + s.streak + ' ימים', 'ok') : null, chip(s.last ? 'לימוד אחרון ' + App.fmtDay(s.last) : 'אין לימוד רשום', s.last && s.last >= App.addDays(t.today_date, -7) ? '' : 'warn')]),
+        s.streak ? chip('רצף של ' + App.days(s.streak), 'ok') : null, chip(s.last ? 'לימוד אחרון ' + App.fmtDay(s.last) : 'אין לימוד רשום', s.last && s.last >= App.addDays(t.today_date, -7) ? '' : 'warn')]),
       rows.length ? h('div', {}, rows) : null,
       h('p', { class: 'f-help', style: 'margin:10px 0' }, 'עודכן מהדפדפן של החניך/ה ' + (App.ago(t.last_sync) || 'לא ידוע') + '.'),
       h('div', { class: 'f-actions' }, [btn('לפתוח את עמוד ההתקדמות המלא', 'btn ghost sm', function () { return openProgress(t); })])]);

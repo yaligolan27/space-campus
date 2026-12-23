@@ -620,6 +620,14 @@ console.log('6. writing to the team');
   await done('contact');
 }
 {
+  const { page, ctx } = await open('/contact', { meFails: true });
+  check('no answer from the account: the screen says so', /הטופס לא נטען/.test(await text(page, 'main')), await text(page, 'main'));
+  await Promise.all([page.waitForEvent('load', { timeout: 8000 }).catch(() => {}), page.locator('main .me-acts .btn').click()]);
+  await page.waitForSelector('#app:not([aria-busy])');
+  check('"לנסות שוב" loads the page again and stays on the same screen', new URL(page.url()).hash === '#/contact', page.url());
+  await ctx.close();
+}
+{
   const { page, done } = await open('/request-course', { db: { mine: INQ } });
   check('"בקשה לקורס חדש": a short questionnaire about the course', /בקשה לקורס חדש/.test(await text(page, 'main h1')) && await count(page, '#inqForm .f-row') === FORMS.course_request.length && /בלי מספרי יחידות מסווגים/.test(await text(page, '#inqForm [data-f="unit"]')));
   check('it explains that courses are built with the campus team', /נבנים יחד עם צוות הקמפוס/.test(await text(page, 'main .hello')));
