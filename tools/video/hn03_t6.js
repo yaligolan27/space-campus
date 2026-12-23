@@ -1,141 +1,133 @@
-/* Space engineering, chapter 3, topic 6 summary video ("one system, and choosing a source"): the scenes, on hq.js, space3d.js and
-   hn03_kit.js. Rows and cue words: hn03_t6_script.py. Computed or true to scale: the first day of a1 (63 minutes, full after 44), the bars
-   of b3 (64 and 5 watts), the map of d2 (the lightest source, N3.best, at 1 and at 20 times the distance of the Earth), the panels of e3
-   (2 and 3.7 square meters). The circuits are diagrams. Names here start with a6_. */
+/* Space engineering, chapter 3, topic 6 video ("one system"), second version, built by METHOD.md: three questions with quiet time to
+   think, a worked example, a recall at the end. On hq.js, space3d.js and hn03_kit.js. Rows and cue words: hn03_t6_script.py. Every word on
+   screen is Hebrew in every narration language, so the words here are laid out from the right, without L2() and X(); only cues and row
+   times drive the pictures, never the seconds of one voice.
+   Computed or true to scale: the first day of a1 (63 minutes of light, full after 44), the power curve of a5 (N3.cell), the losses of b3 (64
+   and 5 W), the squares of b4 (sides 1 and 100/28) and of e1-e2, the depth of c3-c4 (156 of 400 Wh). The circuits are diagrams.
+   Names here start with a6_. */
 'use strict';
 const a6_sky = (k) => (t) => skyBack(t, { key: k });
+const a6_hold = (t, q, end) => (t > S(q) && t < end ? S(q) : t);          // nothing moves while a question is open
 
-/* ------------------------------------------------------------------ S, A · the extra power */
+/* ------------------------------------------------------------------ pictures of this topic */
+function a6_reg(x, y, s, col) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); rrect(-34, -34, 68, 68, 10); ctx.fillStyle = '#18233f'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke(); ctx.beginPath(); ctx.arc(0, 10, 20, Math.PI, 0); ctx.stroke(); line(0, 10, 12, -4, '#ffffff', 5); ctx.restore(); }
+function a6_craft(x, y, s, a, lit) {      // the satellite from the side of its wings; a turns all of it (radians)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a || 0); ctx.scale(s, s); [-1, 1].forEach((q) => { line(q * 30, 0, q * 52, 0, '#aeb9cd', 7); for (let i = 0; i < 3; i++) panel3(q > 0 ? 52 + i * 66 : -52 - (i + 1) * 66 + 3, -36, 63, 72, 3, 4, { lit: lit === undefined ? 0.7 : lit, lw: 2 }); }); const g = ctx.createLinearGradient(-36, 0, 36, 0); g.addColorStop(0, '#f0b65a'); g.addColorStop(1, '#8a5518'); ctx.fillStyle = g; rrect(-36, -46, 72, 92, 6); ctx.fill(); dot(0, 16, 14, '#1a2238'); circle(0, 16, 14, '#c9d3e4', 3); ctx.restore();
+}
+function a6_cable(x0, x1, y, t, col, o) { o = o || {}; line(x0, y, x1, y, '#5b6883', 36); line(x0, y, x1, y, '#101a34', 28); flow3([[x1, y], [x0, y]], t, col, { v: 90, w: 2, wire: '#101a34', r: o.r || 9, gap: o.gap || 40, on: o.on }); }
+
+/* ------------------------------------------------------------------ S · the question of the topic, and the way there */
 function a6_title(t) { craft3(t, { cam: [-4.6, 3.1, 4.9], fov: 34, dy: 60, scale: 0.8 }); }
-function a6_titleTop(t) { title3(t, L2('Chapter 3 · Topic 6 · Summary', 'פרק 3 · נושא 6 · סיכום'), L2('One system, one source', 'מערכת אחת, מקור אחד'), L2('Who manages the power, and what if it breaks?', 'מי מנהל את החשמל, ומה אם משהו נשבר?'), cue('s1', 0) - 0.8); }
-function a6_extra(t) {      // the first day: the battery fills, and the Sun goes on shining
-  const m = cue('a1', 0), f = cue('a1', 1), s = cue('a1', 2), so = cue('a2', 0), dm = cue('a2', 1), p = io(t, S('a1') + 0.7, f + 0.1 - S('a1') - 0.7), q = p < 1 ? 44 * p : 44 + 19 * lin(t, f + 0.4, s + 0.4 - f), lv = 0.8 + 0.2 * Math.min(1, q / 44), full = q >= 43.9, yb = 512, x0 = 150, x1 = 1130, Xt = (v) => x0 + (x1 - x0) * v / 63, bad = io(t, dm - 0.4, 0.6);
-  rise(t, S('a1') + 0.05, () => { panel3(120, 140, 260, 200, 4, 3, { lit: 1 }); const c = full ? C.d : C.star; flow3([[384, 240], [800, 240]], t, c, { v: full ? 60 : 150, w: 10, r: 9 }); batt3(812, 110, 160, 270, lv, { col: bad > 0 ? mix(C.c, C.d, bad) : C.c, edge: full ? C.d : undefined }); if (bad < 0.3) say(Math.round(lv * 100) + '%', 892, 250, 52, NAVY, 'center', { shadow: 0 }); });
-  if (full) { const b = 0.5 + 0.5 * Math.sin(t * 5); ctx.save(); ctx.globalAlpha *= 0.35 + 0.4 * b; rrect(800, 98, 184, 294, 26); ctx.strokeStyle = C.d; ctx.lineWidth = 6; ctx.stroke(); ctx.restore(); }
-  grp(1 - lin(t, S('a2') - 0.1, 0.35), () => { rise(t, m - 0.3, () => { const w = L2('too much power', 'יותר מדי חשמל'); say(w, 592, 164, fitText(w, 360, 44), C.star); }); rise(t, S('a1') + 0.5, () => { ctx.save(); rrect(x0, yb - 22, x1 - x0, 44, 10); ctx.fillStyle = 'rgba(120,140,180,.25)'; ctx.fill(); ctx.fillStyle = C.c; rrect(x0, yb - 22, Math.max(6, Xt(Math.min(q, 44)) - x0), 44, 10); ctx.fill(); if (q > 44) { ctx.fillStyle = C.d; ctx.fillRect(Xt(44), yb - 22, Xt(q) - Xt(44), 44); } ctx.restore(); sunDisc3(Xt(q), yb, 17); lab3(L2('sunlight of one orbit: 63 minutes', 'האור בהקפה אחת: 63 דקות'), x0, yb - 50, C.ink2, 'left', 30); }); rise(t, f - 0.2, () => { say(L2('full: 44 min', 'מלאה: 44 דקות'), Xt(22), yb + 58, 40, C.c); }); rise(t, s - 1.5, () => say(L2('19 more', 'עוד 19'), Xt(53.5), yb + 58, 40, C.d)); });
-  rise(t, so - 0.3, () => { qm(592, 150, 110, C.star, lin(t, so - 0.3, 0.5)); say(L2('the extra power must go somewhere', 'החשמל העודף חייב ללכת לאנשהו'), 640, 470, 44, C.star); }); rise(t, dm - 0.25, () => { crossMark(892, 246, 6, '#ffffff'); say(L2('a full battery is damaged', 'סוללה מלאה נפגעת'), 640, 540, 44, C.d); });
-}
-function a6_two(t) {      // the two kinds of regulators, side by side
-  const r = cue('a3', 0), sh = cue('a4', 0), he = cue('a4', 1), pk = cue('a5', 0), on = cue('a5', 1), fv = cue('a5', 2), si = cue('a6', 0), W = 570, y0 = 124, H = 452, xa = X(330), xb = X(950); rise(t, r - 0.35, () => { const s = L2('regulator', 'מווסת'); head(s, 640, 70, 92, C.text); });
-  const f1 = 1 - 0.5 * io(t, pk - 0.5, 0.5) * (1 - io(t, si - 0.9, 0.5)), f2 = 1 - 0.65 * io(t, si - 0.9, 0.5);
-  if (t < sh - 0.1) [xa, xb].forEach((x, i) => rise(t, r + 0.8 + i * 0.3, () => grp(1 - lin(t, sh - 0.5, 0.3), () => { glass(x - W / 2, y0, W, H, { a: 0.5, edge: 'rgba(160,180,220,.6)', lw: 2 }); qm(x, y0 + H / 2, 150, C.ink2); })));
-  const base = (x, col, on2, heat) => { panel3(x - 250, 236, 130, 104, 3, 3, { lit: 0.8 }); batt3(x + 160, 226, 74, 124, 1, { col: C.c }); flow3([[x - 118, 288], [x - 34, 288]], t, C.star, { v: heat ? 150 : 60 + 90 * (1 - on2), w: 9, r: 8, gap: heat ? 40 : 40 + 40 * on2 }); flow3([[x + 34, 288], [x + 156, 288]], t, C.star, { v: 70, w: 9, r: 8, gap: 76 }); ctx.save(); rrect(x - 38, 250, 76, 76, 12); ctx.fillStyle = '#18233f'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); };
-  rise(t, sh - 0.45, () => grp(f1, () => { glass(xa - W / 2, y0, W, H, { a: 0.8, edge: t > si - 0.4 ? C.c : HEAT, lw: t > si - 0.4 ? 5 : 2.5 }); say(L2('shunt', 'מווסת מקבילי'), xa, 170, 46, C.text); base(xa, HEAT, 0, 1); line(xa - 16, 288, xa + 16, 288, HEAT, 6); const p = lin(t, sh + 0.7, 0.5); if (p > 0) grp(p, () => { flow3([[xa, 326], [xa, 420]], t, HEAT, { v: 130, w: 9, r: 8, gap: 36 }); dev3('heat', xa, 462, 1.7, HEAT); }); rise(t, he - 0.2, () => { [-1, 1].forEach((q) => { for (let i = 0; i < 2; i++) { const u = (t * 0.5 + i / 2) % 1; ctx.save(); ctx.globalAlpha *= (1 - u) * Math.min(1, u * 5) * 0.8; dev3('heat', xa + q * (70 + 120 * u), 462, 1.1, HEAT); ctx.restore(); } }); say(L2('extra power becomes heat', 'העודף הופך לחום'), xa, 536, fitText(L2('extra power becomes heat', 'העודף הופך לחום'), 500, 36), HEAT); }); }));
-  rise(t, pk - 0.45, () => grp(f2, () => { const u = io(t, on - 0.3, 0.6); glass(xb - W / 2, y0, W, H, { a: 0.8, edge: C.a, lw: 2.5 }); const s = L2('peak power tracking', 'מעקב נקודת ההספק'); say(s, xb, 170, fitText(s, 510, 44), C.text); base(xb, C.a, u, 0); ctx.save(); ctx.strokeStyle = C.a; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(xb - 26, 276); ctx.quadraticCurveTo(xb + 14, 262, xb + 24, 314); ctx.stroke(); ctx.restore(); const a = u * 0.9 + 0.06 * Math.sin(t * 5); dot(xb - 8 + 24 * a, 271 + 12 * a, 7, C.star); rise(t, on - 0.2, () => say(L2('takes only what is needed', 'לוקח רק כמה שצריך'), xb, 398, fitText(L2('takes only what is needed', 'לוקח רק כמה שצריך'), 500, 36), C.a)); rise(t, on + 1.6, () => say(L2('one more device that can fail', 'עוד מכשיר שיכול להתקלקל'), xb, 452, fitText(L2('one more device that can fail', 'עוד מכשיר שיכול להתקלקל'), 500, 34), C.text)); rise(t, fv - 0.3, () => num3('5%', L2('lost', 'אובדים'), xb, 526, C.d, 74)); }));
-  rise(t, si - 0.35, () => { checkMark(xa + SX(222), 164, 3.4, C.c); });
+function a6_titleTop(t) { title3(t, 'פרק 3 · נושא 6', 'מערכת אחת', 'איך מחברים את הכול?', cue('s1', 0) - 0.9); }
+function a6_way(t) {
+  rise(t, S('s2') + 0.1, () => head('שלוש בעיות של חיבור', 640, 108, 104, C.text));
+  [[C.star, 'יותר מדי חשמל'], [C.a, 'איך מעבירים?'], [C.d, 'ואם משהו נשבר?']].forEach(([col, s], i) => { const x = 1040 - i * 400, y = 316; tile3(t, cue('s2', i) - 0.5, x - 184, 200, 368, 300, col, () => {
+    if (i === 0) { batt3(x - 40, y - 60, 80, 136, 1, { col: C.c }); [-1, 0, 1].forEach((q) => bolt3(x + q * 74, y - (q ? 40 : 92) + 5 * Math.sin(t * 3 + q), 0.8, C.star)); } if (i === 1) a6_cable(x - 140, x + 140, y, t, C.a, {}); if (i === 2) { a6_craft(x, y, 0.62, 0.25, 0.3); crossMark(x, y, 5, C.d); }
+    say(s, x, 452, fitText(s, 336, 50), col, 'center', { shadow: 0 }); }); });
 }
 
-/* ------------------------------------------------------------------ B · the bus and its voltage */
-const A6L = ['comp', 'att', 'rx', 'pow', 'heat', 'cam', 'tx'];
-/* The satellite's power bus: two wings and two batteries above, seven devices below. o: {v: 0..1 how alive the bus is, off: {device: 0..1}, bad: a
-   device in short circuit, cut: 0..1 its limiter opened, lost: {w1, w2, b1, b2: 0..1}, src: 0..1 the sources, lim: draw the limiters} */
-function a6_busPic(t, o) {
-  o = o || {}; const v = o.v === undefined ? 1 : o.v, off = o.off || {}, lost = o.lost || {}, yb = 300, col = v > 0.5 ? C.star : '#4a5674', x0 = 90, x1 = 1190; if (o.src !== 0) grp(o.src === undefined ? 1 : o.src, () => { [['w1', 210], ['w2', 460], ['b1', 780], ['b2', 1040]].forEach(([k, x]) => { const L = clamp(lost[k] || 0); flow3([[x, 200], [x, yb - 12]], t, C.star, { on: v * (1 - L), v: 90, w: 7, r: 6 }); grp(1 - 0.55 * L, () => { if (k[0] === 'w') panel3(x - 78, 106, 156, 96, 5, 3, { lit: 0.6 }); else batt3(x - 36, 90, 72, 112, L > 0.5 ? 0.06 : 0.8, { col: L > 0.5 ? C.d : C.c }); }); if (L > 0.3) crossMark(x, 152, 4.4 * L, C.d); }); });
-  ctx.save(); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = v > 0.5 ? 16 * K : 0; ctx.lineWidth = 9; ctx.lineCap = 'round'; [-9, 9].forEach((q) => { ctx.beginPath(); ctx.moveTo(x0, yb + q); ctx.lineTo(x1, yb + q); ctx.stroke(); }); ctx.restore();
-  A6L.forEach((d, i) => { const x = 160 + i * 160, short = o.bad === d, cut = short ? clamp(o.cut || 0) : 0, dead = Math.max(1 - v, off[d] || 0, cut), c = dead > 0.5 ? '#5f6c8a' : C.a; flow3([[x, yb + 14], [x, 420]], t * (short && !cut ? 3 : 1), short ? C.d : C.star, { on: short && !cut ? 1 : 1 - dead, w: 6, r: short && !cut ? 8 : 5, gap: 32 }); if (o.lim) { ctx.save(); ctx.fillStyle = '#0c1530'; rrect(x - 15, 348, 30, 30, 6); ctx.fill(); ctx.strokeStyle = cut > 0.3 ? C.d : '#aab6ca'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); if (cut > 0.3 || (off[d] || 0) > 0.5) { ctx.save(); ctx.fillStyle = 'rgba(8,14,32,1)'; ctx.fillRect(x - 9, 352, 18, 22); ctx.restore(); line(x - 8, 370, x + 12, 354, cut > 0.3 ? C.d : '#aab6ca', 4); } else line(x, 350, x, 376, '#aab6ca', 4); } glass(x - 58, 422, 116, 100, { a: 0.8, edge: short ? C.d : dead > 0.5 ? 'rgba(110,125,160,.5)' : C.a, lw: short ? 4 : 2 }); dev3(d, x, 472, 1.15, short ? C.d : c); });
+/* ------------------------------------------------------------------ A · too much power */
+function a6_extra(t) {                    // the first day: the battery is full, and the Sun goes on shining
+  const m = cue('a1', 0), f = cue('a1', 1), n = cue('a2', 0), go = cue('a2', 1), dm = cue('a3', 0), z = a6_hold(t, 'AQ', S('a3')), q = 44 * io(t, S('a1') + 4.0, f - S('a1') - 4.0) + 19 * 0.18 * lin(t, f + 0.3, n + 0.3 - f), full = t > f - 0.05, lv = 0.8 + 0.2 * Math.min(1, q / 44), bad = lin(t, dm - 0.3, 0.4), yb = 420, x0 = 150, x1 = 1130, T = (v) => x0 + (x1 - x0) * v / 63;
+  rise(t, S('a1') + 1.2, () => { panel3(900, 120, 250, 180, 4, 3, { lit: 1 }); say('לוחות חדשים', 1025, 88, 36, C.ink2); flow3([[896, 210], [310, 210]], z, C.star, { v: full ? 0 : 150, w: 10, r: 9, gap: full ? 34 : 46 }); batt3(150, 96, 150, 220, lv, { col: mix(C.c, C.d, bad), edge: full ? C.star : undefined }); say(Math.round(lv * 100) + '%', 225, 214, 48, NAVY, 'center', { shadow: 0 }); });
+  const k = 1 - lin(t, S('a3') - 0.1, 0.3); if (k > 0) grp(k, () => { rise(t, S('a1') + 2.6, () => { say('קטע האור: 63 דקות', 640, yb - 48, 34, C.ink2); ctx.save(); rrect(x0, yb - 20, x1 - x0, 40, 10); ctx.fillStyle = 'rgba(120,140,180,.25)'; ctx.fill(); ctx.fillStyle = C.c; if (q > 0) { rrect(x0, yb - 20, Math.max(6, T(Math.min(q, 44)) - x0), 40, 10); ctx.fill(); } ctx.restore(); sunDisc3(T(q), yb, 16); }); rise(t, f - 0.25, () => say('44 דקות: מלאה', T(22), yb + 50, 40, C.c)); rise(t, n - 0.3, () => { ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = C.star; ctx.lineWidth = 3; rrect(T(44) + 4, yb - 20, x1 - T(44) - 4, 40, 10); ctx.stroke(); ctx.restore(); say('עוד 19 דקות', T(53.5), yb + 50, 40, C.star); }); });
+  if (t > go - 0.4 && t < S('a3') + 0.2) grp(1 - lin(t, S('a3'), 0.2), () => qm(600, 128, 110, C.star, lin(t, go - 0.4, 0.5))); ask3(t, go - 0.2, 'לאן ילך העודף?', { end: S('a3') }); rise(t, S('a3') + 0.3, () => crossMark(600, 210, 6, C.d)); rule3(t, dm - 0.3, 'טעינה של סוללה מלאה פוגעת בה', { col: C.d, mark: 0 });
 }
-function a6_bus(t) {
-  const v = cue('b1', 0), b = cue('b1', 1); rise(t, S('b1') + 0.02, () => a6_busPic(t, { src: lin(t, S('b1') + 1.8, 0.6) })); grp(1 - lin(t, S('b1') + 1.7, 0.35), () => rise(t, v - 0.35, () => { const s = L2('which voltage?', 'איזה מתח?'); head(s, 640, 150, 120, C.star); })); rise(t, b - 0.3, () => { const s = L2('the power bus', 'פס החשמל'); pill3(s, 640, 300, C.star, { size: 40 }); });
+function a6_side(t) {
+  const r = cue('a4', 0), h = cue('a4', 1), op = r + 1.0, y = 190; rise(t, S('a4') + 0.02, () => { panel3(960, 104, 230, 170, 4, 3, { lit: 1 }); batt3(110, 90, 130, 200, 1, { col: C.c }); flow3([[956, y], [690, y]], t, C.star, { v: 130, w: 10, r: 9, gap: 34 }); flow3([[590, y], [250, y]], t, C.star, { v: 60, w: 10, r: 8, gap: 90 }); }); rise(t, r - 0.3, () => { a6_reg(640, y, 1.45, C.star); say('מווסת', 640, 96, 56, C.star); });
+  rise(t, op, () => { flow3([[640, y + 52], [640, 380]], t, HEAT, { v: 130, w: 10, r: 9, gap: 34 }); say('נתיב צדדי', 806, 316, 40, C.text); }); rise(t, h - 0.4, () => { [-1, 0, 1].forEach((q) => dev3('heat', 640 + q * 62, 424, 1.6, HEAT)); [-1, 1].forEach((q) => { for (let i = 0; i < 2; i++) { const u = (t * 0.45 + i / 2) % 1; ctx.save(); ctx.globalAlpha *= (1 - u) * Math.min(1, u * 5) * 0.8; dev3('heat', 640 + q * (140 + 190 * u), 424, 1.1, HEAT); ctx.restore(); } }); }); rule3(t, h - 0.1, 'העודף הופך לחום, ויוצא לחלל', { col: HEAT, mark: 0 });
 }
-function a6_same(t) {
-  const c = [0, 1, 2].map((k) => cue('b2', k)), dir = SX(1); rise(t, S('b2') + 0.05, () => say(L2('the same power', 'אותו הספק'), 640, 66, 42, C.ink2)); const row = (y, t0, a, b, col, gap, r) => rise(t, t0, () => { const xa = X(560), xb = X(1210); line(xa, y, xb, y, '#5b6883', 34); line(xa, y, xb, y, '#101a34', 26); flow3([[xa, y], [xb, y]], t, col, { v: 110, w: 2, wire: '#101a34', r: r, gap: gap }); say(a, X(70), y - 26, 46, col, AL('left')); say(b, X(70), y + 28, 36, C.text, AL('left')); });
-  row(168, c[0] - 0.35, L2('large current', 'זרם גדול'), L2('low voltage', 'מתח נמוך'), C.d, 27, 9); row(318, c[1] - 0.35, L2('small current', 'זרם קטן'), L2('high voltage', 'מתח גבוה'), C.c, 98, 12);
-  rise(t, c[2] - 1.7, () => { say(L2('loss in the wire', 'ההפסד בחוט'), X(70), 470, 42, C.text, AL('left')); const u = 52, x = X(690), x2 = X(1000); ctx.save(); ctx.fillStyle = HEAT; rrect(x - u / 2, 470 - u / 2, u, u, 6); ctx.fill(); ctx.restore(); say(L2('current ×1', 'זרם ×1'), x, 564, 34, C.ink2); rise(t, c[2] - 0.3, () => { ctx.save(); ctx.fillStyle = HEAT; [0, 1, 2, 3].forEach((i) => { rrect(x2 - u - 2 + (i % 2) * (u + 4), 470 - u - 2 + Math.floor(i / 2) * (u + 4), u, u, 6); ctx.fill(); }); ctx.restore(); say(L2('current ×2, loss ×4', 'זרם ×2, הפסד ×4'), x2, 564, 34, C.star); }); });
+const A6P = (() => { const c = N3.cell({ t: 60 }); return { c: c, p: (v) => Math.max(0, v * c.I(v)) / c.pmp }; })();
+const A6G = plot3({ x0: 660, y0: 110, x1: 1170, y1: 430, xmin: 0, xmax: 2.7, ymin: 0, ymax: 1.12 });
+function a6_smart(t) {                    // the power of one cell against its voltage: the point leaves the top, and gives only what is needed
+  const n = cue('a5', 0), b = cue('a5', 1), need = 0.55, mv = io(t, n - 2.3, 2.0); let v2 = A6P.c.vmp; for (let v = A6P.c.vmp; v < A6P.c.voc; v += 0.002) if (A6P.p(v) < need) { v2 = v; break; } const v = mixN(A6P.c.vmp, v2, mv);
+  rise(t, S('a5') + 0.05, () => { A6G.frame('המתח של הלוח', 'ההספק של הלוח'); A6G.path(A6G.fn(A6P.p, 0.001, A6P.c.voc, 240), C.star, 7, io(t, S('a5') + 0.2, 1.0)); }); rise(t, S('a5') + 1.2, () => { ctx.save(); ctx.globalAlpha *= 0.5; circle(A6G.X(A6P.c.vmp), A6G.Y(1), 18, C.text, 4); ctx.restore(); grp(1 - lin(t, n - 0.4, 0.3), () => lab3('הנקודה הטובה', A6G.X(A6P.c.vmp) - 30, A6G.Y(1) - 26, C.text, 'right', 34)); ctx.save(); ctx.shadowColor = C.a; ctx.shadowBlur = 20 * K; dot(A6G.X(v), A6G.Y(A6P.p(v)), 14, C.a); ctx.restore(); });
+  rise(t, n - 0.3, () => { line(A6G.x0, A6G.Y(need), A6G.X(v), A6G.Y(need), C.a, 4, [10, 8]); lab3('כמה שצריך', A6G.x0 + 22, A6G.Y(need) - 28, C.a, 'left', 38); });
+  rise(t, S('a5') + 0.4, () => { say('סוג חכם יותר:', 330, 160, 44, C.ink2); }); rise(t, n - 0.3, () => { say('לוקח מהלוח', 330, 226, 52, C.text); say('רק כמה שצריך', 330, 290, 52, C.a); }); rise(t, b - 1.2, () => { say('אבל זה עוד מכשיר', 330, 392, 44, C.text); say('שיכול להתקלקל', 330, 450, 44, C.d); });
+}
+function a6_both(t) {
+  const c = cue('a6', 0); [[940, C.star, 'הופכים אותו לחום', S('a6') + 0.3], [340, C.a, 'לוקחים פחות מהלוח', S('a6') + 1.0]].forEach(([x, col, s, a], i) => tile3(t, a, x - 270, 96, 540, 370, i ? C.a : HEAT, () => { if (i === 0) { a6_reg(x, 176, 1.15, C.star); flow3([[x, 218], [x, 296]], t, HEAT, { v: 110, w: 8, r: 8, gap: 32 }); [-1, 0, 1].forEach((q) => dev3('heat', x + q * 62, 336, 1.4, HEAT)); } else { ctx.save(); ctx.strokeStyle = C.star; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); for (let k = 0; k <= 80; k++) { const v = A6P.c.voc * k / 80, xx = x - 150 + 300 * k / 80, yy = 350 - 210 * A6P.p(v); k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); ctx.restore(); line(x - 160, 352, x + 170, 352, 'rgba(205,218,240,.8)', 3); const q = 0.962, vv = A6P.c.voc * q; ctx.save(); ctx.shadowColor = C.a; ctx.shadowBlur = 18 * K; dot(x - 150 + 300 * q, 350 - 210 * A6P.p(vv), 14, C.a); ctx.restore(); } say(s, x, 422, 44, i ? C.a : HEAT, 'center', { shadow: 0 }); }));
+  rule3(t, c - 0.4, 'לעודף תמיד חייב להיות לאן ללכת');
+}
+
+/* ------------------------------------------------------------------ B · carrying it: voltage, current, loss */
+const A6V = [['28', '36', 26, 9, C.d], ['100', '10', 94, 11, C.c]];
+function a6_lines(t) {
+  const c = [cue('b1', 0), cue('b1', 1)], h = cue('b2', 0), m = cue('b2', 1), z = a6_hold(t, 'BQ', S('b3')); rise(t, S('b1') + 1.0, () => { num3('1,000', 'ואט', 780, 88, C.star, 84); say('באותו כבל', 460, 98, 42, C.ink2); });
+  A6V.forEach(([v, a, gap, r, col], i) => rise(t, c[i] - 0.4, () => { const y = 214 + i * 160; glass(70, y - 66, 1140, 132, { a: 0.7, edge: 'rgba(160,180,220,.55)', lw: 2 }); num3(v, 'וולט', 1080, y, C.text, 80); a6_cable(420, 900, y, z, C.star, { gap: gap, r: r }); rise(t, c[i] + (i ? 0.9 : 1.6), () => num3(a, 'אמפר', 240, y, C.star, 80)); if (t > h - 0.3) grp(lin(t, h - 0.3, 0.4), () => [-1, 0, 1].forEach((q) => dev3('heat', 660 + q * 110, y - 38, 0.62, HEAT))); }));
+  ask3(t, m - 1.6, 'איפה מאבדים יותר, ופי כמה?', { end: S('b3') });
 }
 function a6_loss(t) {
-  const c = [0, 1, 2, 3].map((k) => cue('b3', k)); rise(t, S('b3') + 0.05, () => { num3('1,000', L2('W', 'ואט'), X(330), 88, C.star, 84); say(L2('through the same wire', 'באותו החוט'), X(870), 96, 40, C.ink2); });
-  [[L2('V', 'וולט'), '28', 64, C.d, c[0], c[1], 250], [L2('V', 'וולט'), '100', 5, C.c, c[2], c[3], 450]].forEach(([u, n, w, col, t0, t1, y]) => rise(t, t0 - 0.35, () => { glass(70, y - 82, 1140, 164, { a: 0.7, edge: rgba(col, 0.7), lw: 2 }); num3(n, u, X(230), y, C.text, 92); if (t > t1 - 0.5) { const L = w * 8 * io(t, t1 - 0.45, 0.6), x0 = RX(420, L); ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16 * K; rrect(x0, y - 34, Math.max(5, L), 68, 10); ctx.fill(); ctx.restore(); if (t > t1 - 0.15) num3(String(w), L2('W lost', 'ואט אובדים'), w > 20 ? (HE ? 198 : 1068) : X(620), y, col, w > 20 ? (HE ? 60 : 72) : 84); } else lab3(L2('lost as heat', 'אובד כחום'), X(640), y, C.ink2); }));
+  const c = [cue('b3', 0), cue('b3', 1)]; rise(t, S('b3') + 0.02, () => say('ההספק שאבד בכבל, מתוך 1,000 ואט', 640, 88, 42, C.ink2)); [[64, C.d], [5, C.c]].forEach(([w, col], i) => { const y = 214 + i * 160, L = w * 9.6 * io(t, c[i] - 0.4, 0.8); rise(t, S('b3') + 0.02, () => { glass(70, y - 66, 1140, 132, { a: 0.7, edge: rgba(col, 0.7), lw: 2 }); num3(A6V[i][0], 'וולט', 1080, y, C.text, 80); }); if (L > 0) { ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16 * K; rrect(920 - L, y - 34, L, 68, 9); ctx.fill(); ctx.restore(); } rise(t, c[i] - 0.15, () => num3(String(w), 'ואט', i ? 750 : 190, y, col, i ? 84 : 72)); });
 }
-function a6_flat(x, y, s, n, dish) {      // a satellite from the front: a body and n panels on each side
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); [-1, 1].forEach((q) => { line(q * 28, 0, q * 48, 0, '#aeb9cd', 6); for (let i = 0; i < n; i++) panel3(q > 0 ? 48 + i * 58 : -48 - (i + 1) * 58, -30, 55, 60, 3, 4, { lw: 2 }); }); const g = ctx.createLinearGradient(-30, 0, 30, 0); g.addColorStop(0, '#f0b65a'); g.addColorStop(1, '#8a5518'); ctx.fillStyle = g; rrect(-30, -38, 60, 76, 5); ctx.fill(); if (dish) [-1, 1].forEach((q) => { ctx.beginPath(); ctx.ellipse(q * 34, -46, 26, 12, q * 0.5, 0, 7); ctx.fillStyle = '#dfe6f2'; ctx.fill(); ctx.strokeStyle = '#8d9ab3'; ctx.lineWidth = 2; ctx.stroke(); }); ctx.restore();
+function a6_square(t) {                   // the loss is the area of a square whose side is the current
+  const s = cue('b4', 0), q = cue('b4', 1), th = cue('b4', 2), u = 82, r = 100 / 28, x0 = 990, yb = 470, X2 = 520, g = io(t, s - 0.4, 1.0), A = io(t, q - 0.7, 1.2), side = u * r; rise(t, S('b4') + 0.05, () => { line(x0 - u / 2, yb, x0 + u / 2, yb, C.star, 9); say('100 וולט', x0, yb + 42, 38, C.ink2); say('זרם', x0 + 96, yb - 2, 34, C.star); });
+  if (g > 0) { line(X2 + side / 2, yb, X2 + side / 2 - side * g, yb, C.star, 9); rise(t, s - 0.2, () => { say('28 וולט', X2, yb + 42, 38, C.ink2); const w = 1 - A; if (w > 0) grp(w, () => say('הזרם גדול פי 3.5', X2, yb - 48, 46, C.star)); }); }
+  if (A > 0) { ctx.save(); ctx.fillStyle = C.c; ctx.shadowColor = C.c; ctx.shadowBlur = 14 * K; ctx.fillRect(x0 - u / 2, yb - 5 - u * A, u, u * A); ctx.fillStyle = C.d; ctx.shadowColor = C.d; ctx.fillRect(X2 - side / 2, yb - 5 - side * A, side, side * A); ctx.restore(); ctx.save(); ctx.globalAlpha *= 0.4; for (let i = 1; i < r; i++) { line(X2 + side / 2 - i * u, yb - 5, X2 + side / 2 - i * u, yb - 5 - side * A, NAVY, 2.5); if (i * u < side * A) line(X2 - side / 2, yb - 5 - i * u, X2 + side / 2, yb - 5 - i * u, NAVY, 2.5); } ctx.restore(); }
+  rise(t, q - 0.2, () => { say('ההפסד: ריבוע הזרם', 640, 92, 52, C.text); }); rise(t, th - 0.25, () => { say('פי 13', X2, yb - side / 2, 104, '#ffffff', 'center', { shadow: 30 }); }); rise(t, th - 0.1, () => say('1', x0, yb - 5 - u / 2, 48, NAVY, 'center', { shadow: 0 }));
 }
-function a6_sizes(t) {
-  const a = cue('b4', 0), b = cue('b4', 1), xa = X(270), xb = X(880); rise(t, S('b4') + 0.6, () => { a6_flat(xa, 210, 0.85, 1); say(L2('small satellites', 'לוויינים קטנים'), xa, 340, fitText(L2('small satellites', 'לוויינים קטנים'), 440, 42), C.text); }); rise(t, a - 0.25, () => num3('28', L2('V', 'וולט'), xa, 456, C.c, 124)); rise(t, b - 1.9, () => { a6_flat(xb, 210, 1.15, 4, 1); say(L2('communications satellites', 'לווייני תקשורת'), xb, 340, fitText(L2('communications satellites', 'לווייני תקשורת'), 620, 42), C.text); }); rise(t, b - 0.25, () => num3(L2('50 or 100', '50 או 100'), L2('V', 'וולט'), xb, 456, C.star, 112));
+function a6_ours(t) {
+  const h = cue('b5', 0), p = cue('b5', 1); tile3(t, S('b5') + 0.1, 690, 84, 520, 390, C.star, (x) => { a6_craft(x, 196, 1.0, 0, 0.7); say('לוויין גדול', x, 316, 44, C.text, 'center', { shadow: 0 }); rise(t, h - 0.25, () => say('מתח גבוה', x, 402, 68, C.star, 'center', { shadow: 0 })); });
+  tile3(t, h + 1.2, 70, 84, 520, 390, C.c, (x) => { a6_craft(x, 196, 0.6, 0, 0.7); say('הלוויין שלנו', x, 316, 44, C.text, 'center', { shadow: 0 }); num3('28', 'וולט', x + 120, 402, C.c, 76); rise(t, p - 0.25, () => { say('2%', x - 122, 392, 76, C.star, 'center', { shadow: 0 }); say('אובדים', x - 122, 444, 32, C.ink2, 'center', { shadow: 0 }); }); }); rule3(t, p + 1.2, 'מתח גבוה: זרם קטן, הפסד קטן');
 }
-function a6_ours(t) { craft3(t, { cam: [-4.2, 2.0, 5.2], look: [0, 0, 0], fov: 34, dx: HE ? 262 : -320, dy: 0, scale: 0.68 }); }
-function a6_oursTop(t) { const p = cue('b5', 0), x = X(940); rise(t, S('b5') + 0.7, () => num3('28', L2('V', 'וולט'), x, 170, C.c, 120)); rise(t, p - 1.2, () => say(L2('lost in the wires', 'אובדים בחוטים'), x, 296, 40, C.text)); rise(t, p - 0.25, () => say('2%', x, 392, 150, C.star, 'center', { shadow: 24 })); rise(t, p + 1.1, () => { checkMark(x - 130, 526, 2.6, C.c); say(L2('good enough', 'מספיק טוב'), x + 20, 526, 44, C.c); }); }
 
 /* ------------------------------------------------------------------ C · when something breaks */
-function a6_break(t) { craft3(t, { cam: [-3.2, 2.0, 7.2], fov: 34, dy: 26, scale: 0.8 }); }
-function a6_breakTop(t) {
-  const b = cue('c1', 0), n = cue('c1', 1); shade(0.45, 'all'); if (t > b - 0.2) { const u = (t * 0.8) % 1; ctx.save(); ctx.globalAlpha *= 1 - u; circle(640, 380, 30 + 150 * u, C.d, 6); ctx.restore(); } grp(1 - lin(t, n - 1.7, 0.35), () => { rise(t, b - 0.3, () => { const s = L2('something breaks', 'משהו נשבר'); head(s, 640, 116, 110, C.d); }); rise(t, b + 1.0, () => say(L2('and there is no technician in orbit', 'ואין טכנאי במסלול'), 640, 564, 42, C.text)); });
-  rise(t, n - 1.3, () => { glass(130, 208, 1020, 240, { a: 0.92, edge: C.star, lw: 3 }); const a = L2('no single failure', 'שום תקלה בודדת'), c = L2('may end the mission', 'לא תסיים את המשימה'); head(a, 640, 286, fit(a, 900, 110), C.star); say(c, 640, 384, 52, C.text); });
-}
-function a6_short(t) {
-  const s = cue('c2', 0), w = cue('c2', 1), l = cue('c2', 2), cut = io(t, l + 0.6, 0.25), v = t < l ? 1 - io(t, s + 1.4, 1.1) : io(t, l + 0.9, 0.5), x = 160 + 5 * 160; rise(t, S('c2') + 0.02, () => a6_busPic(t, { v: v, bad: t > s - 0.2 ? 'cam' : null, cut: cut, lim: t > l - 0.5 ? 1 : 0 })); rise(t, s - 0.15, () => { if (cut < 0.5) { const u = (t * 2.2) % 1; ctx.save(); ctx.globalAlpha *= 1 - u; circle(x, 472, 50 + 40 * u, C.d, 5); ctx.restore(); } });
-  grp(1 - lin(t, l - 0.6, 0.3), () => { rise(t, s - 0.1, () => { const q = L2('a short circuit in the camera', 'קצר במצלמה'); say(q, 640, 48, 40, C.d); }); rise(t, w - 0.3, () => { pill3(L2('the whole satellite goes dark', 'כל הלוויין כבה'), 640, 300, C.d, { size: 40 }); }); }); rise(t, l - 0.25, () => { const q = L2('current limiter', 'מגביל זרם'); say(q, 640, 48, 48, C.c); }); rise(t, l + 1.3, () => { say(L2('cut off within thousandths of a second', 'מנותקת בתוך אלפיות שנייה'), 640, 568, fitText(L2('cut off within thousandths of a second', 'מנותקת בתוך אלפיות שנייה'), 900, 40), C.star); });
-}
-function a6_reg(x, y, s, col) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); rrect(-34, -34, 68, 68, 10); ctx.fillStyle = '#18233f'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke(); ctx.beginPath(); ctx.arc(0, 10, 20, Math.PI, 0); ctx.stroke(); line(0, 10, 12, -4, '#ffffff', 5); ctx.restore(); }
 function a6_pairs(t) {
-  const p = cue('c3', 0), o = cue('c3', 1), T = [[L2('two wings', 'שתי כנפיים'), S('c3') + 2.1, C.a, (x, y) => panel3(x - 56, y - 44, 112, 88, 4, 3, { lit: 0.6 })], [L2('two batteries', 'שתי סוללות'), S('c3') + 2.9, C.c, (x, y, i) => { const bad = i && t > o - 0.1; batt3(x - 34, y - 56, 68, 112, bad ? 0.05 : 0.8, { col: bad ? C.d : C.c }); if (bad) crossMark(x, y, 4.2, C.d); }], [L2('two regulators', 'שני מווסתים'), S('c3') + 3.8, C.star, (x, y) => a6_reg(x, y, 1.35, C.star)]]; rise(t, p - 0.4, () => { const s = L2('in pairs', 'בזוגות'); head(s, 640, 88, 110, C.text); });
-  T.forEach(([n, t0, col, fn], i) => tile3(t, t0 - 0.3, 640 + SX((i - 1) * 390) - 178, 180, 356, 280, i === 1 && t > o - 0.1 ? C.c : col, (x, y) => { fn(x - 80, y - 36, 0); fn(x + 80, y - 36, 1); say(n, x, y + 86, fitText(n, 320, 42), C.text); })); rise(t, o + 0.8, () => say(L2('the other one keeps going', 'השנייה ממשיכה לבד'), 640, 538, 46, C.c));
+  const p = cue('c1', 0), T = [['כנפיים', C.a, (x, y) => panel3(x - 56, y - 44, 112, 88, 4, 3, { lit: 0.6 })], ['סוללות', C.c, (x, y) => batt3(x - 34, y - 56, 68, 112, 0.8, { col: C.c })], ['מווסתים', C.star, (x, y) => a6_reg(x, y, 1.35, C.star)]]; rise(t, S('c1') + 0.9, () => head('אין טכנאי במסלול', 640, 108, 104, C.text)); T.forEach(([n, col, fn], i) => { const x = 1040 - i * 400; tile3(t, S('c1') + 2.2 + i * 0.3, x - 180, 196, 360, 290, col, () => { const b = io(t, p - 0.3 + i * 0.1, 0.5); fn(x + 82 * b, 306); if (b > 0) grp(b, () => fn(x - 82 * b, 306)); say(n, x, 440, 46, C.text, 'center', { shadow: 0 }); }); }); rise(t, p - 0.2, () => say('הכול בזוגות', 640, 542, 52, C.star));
 }
+function a6_half(t) {
+  const f = cue('c2', 0), g = cue('c2', 1), al = cue('c3', 0), d4 = cue('c4', 0), w = cue('c4', 1), bad = io(t, f - 0.15, 0.5), run = t > S('c3'), z = t < S('c3') ? 0 : 0.5 - 0.5 * Math.cos((t - S('c3')) * 1.7), dv = 156 / 400, yT = 110, H = 250;
+  [[1000, 0], [700, 1]].forEach(([x, i]) => rise(t, cue('c1', 1) - 0.7 + i * 0.4, () => { const b = i ? bad : 0; batt3(x - 75, yT, 150, H, i ? 1 - 0.97 * b : 1 - dv * z, { col: b > 0.3 ? C.d : C.c, edge: b > 0.3 ? C.d : undefined }); if (!i && run) { ctx.save(); ctx.fillStyle = rgba(C.d, 0.18); ctx.fillRect(x - 69, yT + 6, 138, H * dv - 6); ctx.restore(); } if (b > 0.3) crossMark(x, yT + H / 2, 6, C.d); num3('400', 'ואט-שעה', x, 412, b > 0.3 ? C.ink2 : C.c, 64); }));
+  const k1 = 1 - lin(t, d4 - 1.2, 0.3); if (k1 > 0) grp(k1, () => rise(t, S('c2') + 0.5, () => { say('לילה אחד', 280, 170, 44, C.text); num3('156', 'ואט-שעה', 280, 256, C.e, 104); })); rise(t, d4 - 0.3, () => { say('מתרוקן בכל לילה:', 300, 140, 42, C.text); say('40%', 300, 236, 120, C.d, 'center', { shadow: 24 }); say('במקום 20%', 300, 330, 44, C.ink2); });
+  ask3(t, g - 1.0, 'הלוויין יכול להמשיך?', { end: S('c3') }); rule3(t, al - 0.5, 'חצי אחד מספיק ללילה', { end: d4 - 0.6 }); rule3(t, w - 0.3, 'יעבוד, אבל יישחק מוקדם יותר', { col: C.star, mark: 0 });
+}
+function a6_rule(t) { craft3(t, { cam: [-3.2, 2.0, 7.2], fov: 34, dy: 26, scale: 0.8 }); }
+function a6_ruleTop(t) { const c = cue('c5', 0); shade(0.45, 'all'); rise(t, c - 0.9, () => { glass(130, 208, 1020, 240, { a: 0.92, edge: C.star, lw: 3 }); head('שום תקלה בודדת', 640, 286, fit('שום תקלה בודדת', 900, 110), C.star); }); rise(t, c + 0.3, () => say('לא תסיים את המשימה', 640, 384, 52, C.text)); }
 function a6_safe(t) {
-  const w = cue('c4', 0), s = cue('c4', 1), wt = cue('c4', 2), tu = S('c4') + 3.5, of = S('c4') + 4.7, cx = X(330), cy = 330, a = mixN(0.55, 0, io(t, tu - 0.2, 1.1)) * SX(1), br = io(t, w - 0.1, 1.6), sun = [X(330), 40]; sunGlow(sun[0], sun[1], 22, 0.9);
-  rise(t, S('c4') + 0.02, () => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); line(30, 0, 52, 0, '#aeb9cd', 7); for (let i = 0; i < 3; i++) panel3(52 + i * 66, -36, 63, 72, 3, 4, { lit: 0.3 + 0.7 * io(t, tu, 1) }); ctx.save(); ctx.translate(-70 * br, 120 * br * br); ctx.rotate(-0.9 * br); ctx.globalAlpha *= 1 - 0.75 * br; line(-30, 0, -52, 0, '#aeb9cd', 7); for (let i = 0; i < 3; i++) panel3(-52 - (i + 1) * 66 + 3, -36, 63, 72, 3, 4, {}); ctx.restore(); const g = ctx.createLinearGradient(-36, 0, 36, 0); g.addColorStop(0, '#f0b65a'); g.addColorStop(1, '#8a5518'); ctx.fillStyle = g; rrect(-36, -46, 72, 92, 6); ctx.fill(); if (br > 0 && br < 1) { ctx.globalAlpha *= 1 - br; circle(-40, 0, 20 + 60 * br, C.d, 6); } ctx.restore(); });
-  const x = X(920); rise(t, s - 0.35, () => { const q = L2('safe mode', 'מצב בטוח'); head(q, x, 92, 104, C.star); }); rise(t, tu - 0.3, () => { say(L2('1. turns to the Sun', '1. פונה אל השמש'), X(660), 184, 38, C.text, AL('left')); }); rise(t, of - 0.4, () => { say(L2('2. switches off what it can', '2. מכבה מה שאפשר'), X(660), 244, 38, C.text, AL('left')); ['comp', 'att', 'rx', 'pow', 'heat', 'cam', 'tx'].forEach((d, i) => { const xx = X(690 + (i % 7) * 82), out = i > 4 ? io(t, of + 0.3 + (i - 5) * 0.3, 0.4) : 0; glass(xx - 36, 290, 72, 76, { a: 0.8, edge: out > 0.5 ? 'rgba(110,125,160,.5)' : C.c, lw: 2 }); dev3(d, xx, 328, 0.9, out > 0.5 ? '#5f6c8a' : C.c); if (out > 0) grp(out, () => crossMark(xx, 328, 2.4, C.d)); }); });
-  rise(t, wt - 0.4, () => { say(L2('3. waits for commands', '3. מחכה לפקודות'), X(660), 440, 38, C.text, AL('left')); for (let i = 0; i < 3; i++) { const u = (t * 0.6 + i / 3) % 1; ctx.save(); ctx.globalAlpha *= Math.sin(Math.PI * u); ctx.strokeStyle = C.a; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, 610 - 190 * u, 46, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); ctx.restore(); } });
+  const s = cue('c6', 0), wt = cue('c6', 1), tu = s + 1.1, of = s + 2.5, a = mixN(-0.7, 0, io(t, tu, 1.2)), cx = 330, cy = 350; sunGlow(330, 70, 24, 1); a6_craft(cx, cy, 0.95, a, 0.25 + 0.75 * io(t, tu, 1.2)); if (t > tu + 0.9) [-1, 1].forEach((q) => glowArrow(cx + q * 150, 140, cx + q * 150, 290, C.star, 5, lin(t, tu + 0.9, 0.5)));
+  rise(t, s - 0.35, () => head('מצב בטוח', 900, 112, 116, C.star)); [['פונה לשמש', tu - 0.1], ['מכבה מה שאפשר', of - 0.2], ['מחכה לפקודות', wt - 0.3]].forEach(([n, t0], i) => rise(t, t0, () => { const y = [222, 322, 468][i]; badge(i + 1, 1130, y, 30, C.star); say(n, 1076, y, 50, C.text, 'right'); }));
+  if (t > of) ['cam', 'tx', 'heat', 'att', 'rx', 'pow', 'comp'].forEach((d, i) => { const x = 1056 - i * 72, out = i < 3 ? io(t, of + 0.5 + i * 0.3, 0.4) : 0; grp(lin(t, of, 0.3), () => { dev3(d, x, 396, 0.85, out > 0.5 ? '#5f6c8a' : C.c); if (out > 0) grp(out, () => crossMark(x, 396, 2.1, C.d)); }); }); if (t > wt) wave3(cx, cy + 60, t, C.a, { r0: 20, r1: 150, n: 3, a: 0.6 * lin(t, wt, 0.5) });
+}
+function a6_all(t) {                      // the system of the chapter, on one line
+  const c = [0, 1, 2, 3].map((k) => cue('d1', k)), yb = 520, on = lin(t, c[3] - 0.4, 0.6); rise(t, S('d1') + 0.4, () => head('המערכת שתכננו', 640, 88, 100, C.text)); rise(t, S('d1') + 1.0, () => { const col = mix('#4a5674', C.star, on); ctx.save(); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 18 * on * K; ctx.lineWidth = 9; ctx.lineCap = 'round'; [-9, 9].forEach((q) => { ctx.beginPath(); ctx.moveTo(60, yb + q); ctx.lineTo(1220, yb + q); ctx.stroke(); }); ctx.restore(); });
+  [['240', 'ואט', 'תקציב', C.a, (x, y) => bolt3(x, y, 1.9, C.a)], ['2', 'מ״ר', 'לוחות', C.star, (x, y) => panel3(x - 66, y - 48, 132, 96, 4, 3, { lit: 0.7 })], ['800', 'ואט-שעה', 'סוללה', C.c, (x, y) => batt3(x - 36, y - 56, 72, 116, 0.85, { col: C.c })], ['28', 'וולט', 'פס חשמל', C.star, (x, y) => a6_cable(x - 100, x + 100, y, t, C.star, { gap: 34 })]].forEach(([v, u, n, col, fn], i) => { const x = 1100 - i * 306; if (i < 3) flow3([[x, 452], [x, yb - 14]], t, col, { on: on * lin(t, c[i], 0.3), w: lin(t, c[i] - 0.3, 0.3) > 0 ? 7 : 0.01, r: 6, v: 60 }); tile3(t, c[i] - 0.45, x - 142, 164, 284, 288, col, () => { fn(x, 236); say(n, x, 326, 38, C.text, 'center', { shadow: 0 }); num3(v, u, x, 396, col, 66); }); });
 }
 
-/* ------------------------------------------------------------------ D · which source */
-function a6_ask(t) {
-  const h = cue('d1', 0), c = [1, 2, 3].map((k) => cue('d1', k)), T = [[L2('how much power?', 'כמה הספק?'), C.star, (x, y) => bolt3(x, y, 2.5, C.star)], [L2('for how long?', 'לכמה זמן?'), C.e, (x, y) => clockFace(x, y, 74, t * 6, { second: true, col: C.e })], [L2('how far from the Sun?', 'כמה רחוק מהשמש?'), C.b, (x, y) => { sunDisc3(x - 96, y, 26); line(x - 56, y, x + 66, y, C.ink2, 4, [10, 8]); ball3(x + 92, y, 22, '#8fd0ff', '#2c6fb4', '#0b2550'); }]]; rise(t, h - 0.35, () => { const s = L2('which source?', 'איזה מקור?'); head(s, 640, 96, 116, C.text); }); T.forEach(([n, col, fn], i) => tile3(t, c[i] - 0.4, 640 + SX((i - 1) * 398) - 186, 190, 372, 340, col, (x, y) => { fn(x, y - 40); say(n, x, y + 112, fitText(n, 334, 42), C.text); }, { beat: 1 }));
+/* ------------------------------------------------------------------ E, F · now you, from memory */
+function a6_rec1(t) {
+  const c = cue('e1', 0), an = cue('e2', 0) - 0.2, k = io(t, an, 0.8), z = a6_hold(t, 'EQ', an), u = 230, x = 330, yb = 470; rise(t, S('e1') + 0.1, () => head('עכשיו תורכם, בלי להסתכל אחורה', 640, 92, 84, C.star)); rise(t, S('e1') + 1.8, () => { say('אותו כבל, אותו הספק', 890, 206, 46, C.text); a6_cable(690, 1090, 290, z, C.star, { gap: 44 }); }); rise(t, c - 0.3, () => say('המתח גדל פי 2', 890, 396, 60, C.a));
+  rise(t, S('e1') + 2.4, () => { ctx.save(); ctx.strokeStyle = C.d; ctx.lineWidth = 4; ctx.setLineDash(k > 0 ? [10, 8] : []); ctx.strokeRect(x - u / 2, yb - u, u, u); ctx.fillStyle = rgba(C.d, 0.75 * (1 - k)); ctx.fillRect(x - u / 2, yb - u, u, u); ctx.restore(); if (k > 0) { const w = u * mixN(1, 0.5, k); ctx.save(); ctx.fillStyle = C.c; ctx.shadowColor = C.c; ctx.shadowBlur = 14 * K; ctx.fillRect(x + u / 2 - w, yb - w, w, w); ctx.restore(); } say('ההפסד', x, 206, 42, C.text); if (k <= 0) say('?', x, yb - u / 2, 110, '#ffffff'); });
+  ask3(t, c + 0.6, 'מה קורה להפסד?', { y: 542, end: an }); rule3(t, an + 0.3, 'חצי מהזרם: רבע מההפסד');
 }
-const A6M = {}, A6P = plot3({ x0: 150, y0: 78, x1: 800, y1: 500, xmin: 0.1, xmax: 438300, ymin: 0.01, ymax: 100, xlog: true, ylog: true });
-function a6_map(d) {      // the lightest source for every duration (hours) and power (kilowatts), at d times the Earth's distance from the Sun
-  if (A6M[d]) return A6M[d]; const nx = 325, ny = 211, cv = document.createElement('canvas'); cv.width = nx; cv.height = ny; const c = cv.getContext('2d'), im = c.createImageData(nx, ny), rgb = {}; Object.keys(SRC3).forEach((k) => { const h = mix(SRC3[k], '#0a1226', 0.35).match(/[0-9a-f]{2}/gi) || []; rgb[k] = h.slice(0, 3).map((q) => parseInt(q, 16)); if (rgb[k].length < 3) { const m = mix(SRC3[k], '#0a1226', 0.35).match(/\d+/g); rgb[k] = m.slice(0, 3).map(Number); } });
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const T = 0.1 * Math.pow(4383000, (i + 0.5) / nx), P = 0.01 * Math.pow(10000, 1 - (j + 0.5) / ny), q = rgb[N3.best(P, T, d)], o = 4 * (j * nx + i); im.data[o] = q[0]; im.data[o + 1] = q[1]; im.data[o + 2] = q[2]; im.data[o + 3] = 255; } c.putImageData(im, 0, 0); return (A6M[d] = cv);
+function a6_rec2(t) {
+  const c = cue('f1', 0), an = cue('f2', 0) - 0.2, k = io(t, an, 1.1); rise(t, S('f1') + 0.05, () => head('ועוד אחת', 900, 92, 96, C.star)); sunGlow(420, 64, 24, 1); a6_craft(420, 340, 1.05, mixN(-0.75, 0, k), 0.25 + 0.75 * k); rise(t, S('f1') + 0.8, () => { say('הלוויין נכנס', 960, 236, 50, C.text); say('למצב בטוח', 960, 302, 56, C.star); }); if (k > 0.8) [-1, 1].forEach((q) => glowArrow(420 + q * 160, 130, 420 + q * 160, 276, C.star, 5));
+  ask3(t, c - 0.7, 'מה הוא עושה קודם?', { end: an }); rule3(t, an + 0.2, 'פונה לשמש: קודם כול חשמל');
 }
-function a6_choose(t) {
-  const c = [0, 1, 2, 3].map((k) => cue('d2', k)), P = A6P, far = io(t, c[3] - 1.5, 0.8), x = 1040; rise(t, S('d2') + 0.02, () => { ctx.save(); ctx.globalAlpha *= 0.85; if (far < 1) ctx.drawImage(a6_map(1), P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0); if (far > 0) { ctx.globalAlpha *= far; ctx.drawImage(a6_map(20), P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0); } ctx.restore(); P.frame(L2('how long', 'לכמה זמן'), L2('power', 'הספק')); [[1, L2('hour', 'שעה')], [24, L2('day', 'יממה')], [720, L2('month', 'חודש')], [8766, L2('year', 'שנה')], [87660, L2('10 years', '10 שנים')]].forEach(([v, s]) => P.tick(v, s, 'x')); [[0.01, '10 W'], [0.1, '100 W'], [1, '1 kW'], [10, '10 kW'], [100, '100 kW']].forEach(([v, s]) => P.tick(v, HE ? s.replace(' kW', ' ק״ו').replace(' W', ' ו׳') : s, 'y')); });
-  const pt = (T, p, t0, al) => rise(t, t0, () => { const X0 = P.X(T), Y0 = P.Y(p); ctx.save(); ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 20 * K; dot(X0, Y0, 13, '#ffffff'); ctx.restore(); circle(X0, Y0, 22 + 10 * bump3(t, t0 + 0.2, 0.8), '#ffffff', 4); }); pt(0.2, 1, c[0] - 1.2); pt(96, 10, c[1] - 1.4); grp(1 - far, () => pt(7 * 8766, 0.24, c[2] - 1.4)); if (far > 0.5) pt(12 * 8766, 0.47, c[3] - 0.9);
-  rise(t, S('d2') + 0.1, () => { const s = far > 0.5 ? L2('far from the Sun', 'רחוק מהשמש') : L2('near the Sun', 'ליד השמש'); pill3(s, (P.x0 + P.x1) / 2, 40, far > 0.5 ? C.b : C.star, { size: 32 }); });
-  [['batt', L2('battery', 'סוללה'), L2('minutes: a launcher', 'דקות: משגר'), C.c], ['fuel', L2('fuel cell', 'תא דלק'), L2('days: a crew', 'ימים: צוות'), C.a], ['sun', L2('panels', 'לוחות'), L2('years, near the Sun', 'שנים, ליד השמש'), C.star], ['rtg', L2('nuclear heat', 'חום גרעיני'), L2('years, far away', 'שנים, רחוק'), C.b]].forEach(([k, a, b, col], i) => { const y = 122 + i * 126; rise(t, c[i] - 0.3, () => { glass(860, y - 54, 380, 108, { a: 0.8, edge: col, lw: 2.5 }); src3(k, HE ? 1180 : 920, y, 0.82, t); const xx = HE ? 1116 : 984; say(a, xx, y - 18, 38, col, AL('left')); say(b, xx, y + 24, fitText(b, 240, 28), C.text, AL('left')); }); });
-}
-
-/* ------------------------------------------------------------------ E · our satellite, all of it */
-function a6_all(t) { craft3(t, { cam: [-4.2, 2.0, 5.2], look: [0, 0, 0], fov: 34, dx: HE ? 300 : -345, dy: 0, scale: 0.62 }); }
-function a6_allTop(t) {
-  const R = [[cue('e1', 0), '240', L2('W', 'ואט'), L2('it needs', 'צריך'), C.a], [cue('e1', 1), '2', L2('m²', 'מ״ר'), L2('panels, on a turning wing', 'לוחות, על כנף מסתובבת'), C.star], [cue('e2', 0), '800', L2('Wh', 'ואט-שעה'), L2('battery, 37,000 shadows', 'סוללה, 37,000 צללים'), C.c], [cue('e2', 1), '28', L2('V', 'וולט'), L2('bus', 'פס'), C.star]]; rise(t, S('e1') + 0.1, () => say(L2('our satellite', 'הלוויין שלנו'), X(330), 84, 46, C.text)); R.forEach(([t0, n, u, s, col], i) => rise(t, t0 - 0.35, () => { const y = 100 + i * 138, W = 540, x0 = X(940) - W / 2; glass(x0, y - 58, W, 118, { a: 0.8, edge: rgba(col, 0.8), lw: 2.5 }); num3(n, u, X(940), y - 14, col, 64); say(s, X(940), y + 36, fitText(s, 500, 28), C.text, 'center', { w: 600 }); }));
-}
-function a6_links(t) {
-  const e = cue('e3', 0), tw = cue('e3', 1), o = cue('e3', 2), u = 96, m = io(t, o - 1.9, 0.6), cx = X(330); rise(t, e - 0.3, () => { const s = L2('and an electric thruster?', 'ומנוע חשמלי?'); say(s, mixN(640, cx, m), 84, fitText(s, mixN(900, 520, m), 52), C.b); });
-  const sc = mixN(1, 0.92, m), xc = mixN(640, cx, m); rise(t, e + 0.7, () => { ctx.save(); ctx.translate(xc, 320); ctx.scale(sc, sc); const a = -SX(150), b = SX(130), s2 = u * Math.sqrt(1.85); panel3(a - u - 4, 60 - u, u, u, 3, 3, { edge: C.c, lw: 3 }); panel3(a + 4, 60 - u, u, u, 3, 3, { edge: C.c, lw: 3 }); num3('2', L2('m²', 'מ״ר'), a, 126, C.c, 76); if (t > tw - 0.6) { const p = io(t, tw - 0.6, 0.6); ctx.globalAlpha *= p; panel3(b - s2 - 4, 60 - s2, s2, s2, 4, 4, { edge: C.d, lw: 3 }); panel3(b + 4, 60 - s2, s2, s2, 4, 4, { edge: C.d, lw: 3 }); num3('3.7', L2('m²', 'מ״ר'), b, 126, C.d, 76); } ctx.restore(); });
-  if (m > 0) grp(m, () => { const gx = X(930), gy = 316, r = 188, N = [[L2('thruster', 'מנוע'), C.b], [L2('panels', 'לוחות'), C.star], [L2('battery', 'סוללה'), C.c], [L2('mass', 'מסה'), C.text], [L2('fuel', 'דלק'), C.a], [L2('orbit', 'מסלול'), C.e]], P = N.map((_, i) => { const a = -Math.PI / 2 + i * TAU3 / 6; return [gx + r * 1.12 * Math.cos(a), gy + r * Math.sin(a)]; }); let k = 0; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const p = io(t, o - 1.6 + k * 0.14, 0.4); k++; if (p > 0) glowLine(P[i][0], P[i][1], mixN(P[i][0], P[j][0], p), mixN(P[i][1], P[j][1], p), i === 0 ? C.b : '#7f8ba6', i === 0 ? 5 : 3, 1); } N.forEach(([s, c], i) => rise(t, o - 1.7 + i * 0.12, () => pill3(s, P[i][0], P[i][1], c, { size: 34, fill: 'rgba(7,12,28,.96)' }))); }); rise(t, o - 0.2, () => { say(L2('every choice reaches the others', 'כל החלטה משפיעה על האחרות'), 640, 580, 40, C.star); });
-}
-
-/* ------------------------------------------------------------------ F, G · to remember, and the customer */
-const A6T = [
-  { id: 'f1', col: HEAT, s: () => [L2('Extra power must go somewhere', 'עודף חשמל חייב ללכת לאנשהו'), L2('a regulator decides where', 'מווסת מחליט לאן')], pic: (x, y, t) => { a6_reg(x - 26, y, 1.0, C.star); dev3('heat', x + 46, y, 1.1, HEAT); } },
-  { id: 'f2', col: C.star, s: () => [L2('Higher voltage, less loss', 'מתח גבוה יותר, פחות הפסד'), L2('the loss follows the square of the current', 'ההפסד הולך לפי ריבוע הזרם')], pic: (x, y, t) => { flow3([[x - 70, y - 22], [x + 70, y - 22]], t, C.d, { w: 10, r: 7, gap: 20 }); flow3([[x - 70, y + 22], [x + 70, y + 22]], t, C.c, { w: 10, r: 9, gap: 62 }); } },
-  { id: 'f3', col: C.c, s: () => [L2('Source: by power, time and distance', 'מקור: לפי הספק, זמן ומרחק'), L2('and no single failure ends the mission', 'ושום תקלה בודדת לא מסיימת את המשימה')], pic: (x, y, t) => { src3('batt', x - 40, y, 0.8, t); src3('sun', x + 34, y, 0.8, t); } }
-];
-function a6_take(t) { take3(t, A6T.map((r) => Object.assign({}, r, { s: r.s() }))); }
-const a6_end = (t) => close3(t, 'g1', { rows: [[C.star, L2('The quiz', 'הבוחן'), L2('at the bottom of the page', 'בתחתית העמוד')], [C.a, L2('The customer wants a change', 'הלקוח מבקש שינוי'), L2('in the chapter summary, you design the answer', 'בסיכום הפרק אתם מתכננים את התשובה')]] });
 
 /* ------------------------------------------------------------------ the video */
 const VIDEO = makeVideo({
   init: init3,
   scenes(t) {
-    const D = { d: 0.45 }, q = (a) => S(a) - 0.05, sky = a6_sky(3), sk2 = a6_sky(5);
-    scene(t, 0, q('a1'), a6_title, a6_titleTop, { first: 1 });
-    scene(t, q('a1'), q('a3'), sky, a6_extra, D);
-    scene(t, q('a3'), q('b1'), sky, a6_two, D);
-    scene(t, q('b1'), q('b2'), sk2, a6_bus, D);
-    scene(t, q('b2'), q('b3'), sk2, a6_same, D);
-    scene(t, q('b3'), q('b4') + 0.55, sk2, a6_loss, D);
-    scene(t, q('b4') + 0.55, q('b5'), sky, a6_sizes, D);
-    scene(t, q('b5'), q('c1'), a6_ours, a6_oursTop, D);
-    scene(t, q('c1'), q('c2'), a6_break, a6_breakTop, D);
-    scene(t, q('c2'), q('c3'), sk2, a6_short, D);
-    scene(t, q('c3'), q('c4'), sk2, a6_pairs, D);
-    scene(t, q('c4'), q('d1'), sky, a6_safe, D);
-    scene(t, q('d1'), q('d2'), sky, a6_ask, D);
-    scene(t, q('d2'), q('e1'), sky, a6_choose, D);
-    scene(t, q('e1'), q('e3'), a6_all, a6_allTop, D);
-    scene(t, q('e3'), q('f1'), sky, a6_links, D);
-    scene(t, q('f1'), q('g1'), a6_sky(4), a6_take, D);
-    scene(t, q('g1'), DUR + 5, a6_sky(4), a6_end, D);
+    const D = { d: 0.45 }, q = (a) => S(a) - 0.05, s3 = a6_sky(3), s5 = a6_sky(5), s4 = a6_sky(4), h = cue('c1', 1) - 0.8;
+    scene(t, 0, q('s2'), a6_title, a6_titleTop, { first: 1 });
+    scene(t, q('s2'), q('a1'), s3, a6_way, D);
+    scene(t, q('a1'), q('a4'), s3, a6_extra, D);
+    scene(t, q('a4'), q('a5'), s3, a6_side, D);
+    scene(t, q('a5'), q('a6'), s3, a6_smart, D);
+    scene(t, q('a6'), q('b1'), s3, a6_both, D);
+    scene(t, q('b1'), q('b3'), s5, a6_lines, D);
+    scene(t, q('b3'), q('b4'), s5, a6_loss, D);
+    scene(t, q('b4'), q('b5'), s5, a6_square, D);
+    scene(t, q('b5'), q('c1'), s5, a6_ours, D);
+    scene(t, q('c1'), h, s3, a6_pairs, D);
+    scene(t, h, q('c5'), s3, a6_half, D);
+    scene(t, q('c5'), q('c6'), a6_rule, a6_ruleTop, D);
+    scene(t, q('c6'), q('d1'), s3, a6_safe, D);
+    scene(t, q('d1'), q('e1'), s3, a6_all, D);
+    scene(t, q('e1'), q('f1'), s4, a6_rec1, D);
+    scene(t, q('f1'), q('g1'), s4, a6_rec2, D);
+    scene(t, q('g1'), DUR + 5, s4, (z) => close3(z, 'g1', END3), D);
+    steps3(t, [['a1', 'b1', 'שאלה 1 מתוך 3'], ['b1', 'c1', 'שאלה 2 מתוך 3'], ['c1', 'd1', 'שאלה 3 מתוך 3']]); thinks3(t);
   }
 });
 VIDEO.prepare = async () => { await G3.load(); };

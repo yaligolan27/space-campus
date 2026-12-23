@@ -1,38 +1,36 @@
-TITLE = 'סיכום נושא 3: הלוחות הסולריים (Chapter 3, topic 3 summary video)'
+TITLE = 'נושא 3: לוחות השמש, וכמה מטרים רבועים צריך (Chapter 3, topic 3 video, second version)'
 DATE = '2026-12-23'
 META_ID = 't3'
-POSTER = 'our satellite with a turning wing beside the three ways: 20, 30 and 60 percent'
-POSTER_ROW = ('c4', 0.9)   # (row id, fraction into the row) for the poster entry in videos.json
-STATUS = 'מצב: הגרסה באנגלית מוכנה (2026-12-23): קריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך.'
+POSTER = 'a tilted sheet of paper in front of a lamp, and a question mark in its shadow: "what happens to the shadow?"'
+POSTER_ROW = ('a2', 0.95)   # (row id, fraction into the row) for the poster entry in videos.json
+STATUS = 'מצב: הגרסה השנייה מוכנה (2026-12-23), לפי METHOD.md: קצב איטי יותר, שאלות עם זמן לחשוב, וכל הכיתוב במסך בעברית. הקריינות באנגלית בקול חינמי של מיקרוסופט (en-US-AndrewNeural), כתוביות בעברית. הקריינות בעברית תוקלט בהמשך, בלי לשנות את הציור.'
 DOES = [
-    'Sums up the whole topic at the top of its page: whoever knows the material can watch it and go straight to the quiz (user rule, 2026-12-21: at most 5 minutes, paced so viewers can follow).',
-    'It answers one question, how many square meters our satellite needs, by taking away one loss at a time: the angle, the heat and the assembly, the years.',
-    'It compares three ways to hold a panel, explains why a panel is sized for its last day, and ends far from the Sun with Juno.',
+    'Teaches the topic from zero at the top of its page: whoever watches only it should understand the topic; whoever knows it can go straight to the quiz (user rules, 2026-12-21 and 2026-12-23: at most 5 minutes, slow enough to follow, with thinking questions).',
+    'Three questions, each on one concrete case, with seven quiet seconds before the answer: a tilted sheet of paper (the cosine), three ways to carry the cells (body, fixed wing, turning wing), and the day for which the size is chosen (ageing). Then the size itself: 487 W divided by 260.',
+    'Ends with two recall questions, not with a summary. Neither is a question of the page itself.',
 ]
 SCENES = [
-    ('Title', 'S0, s1', 's1', 'The satellite; "how many square meters?".'),
-    ('A · In the lab and in orbit', 'a1, a2', 'a1', 'A cell under a lamp, 30 percent; the satellite and three thieves: the angle, the heat, the years.'),
-    ('B · The angle', 'b1 to b3', 'b1', 'A tilting panel among the rays, those it misses go dim; the point moves on the cosine curve.'),
-    ('C · Three ways to hold a panel', 'c1 to c5', 'c1', 'The panels want the Sun and the camera wants the Earth; cells on the body, a fixed wing, a turning wing, with bars; the price of a motor against wings twice as large.'),
-    ('D · The years', 'd1 to d4', 'd1', 'The radiation belts and a cell that collects hits; the line from 100 to 90 percent in 7 years; beginning and end of life; the surplus of the first day.'),
-    ('E · Our satellite', 'e1 to e5', 'e1', '487 W to run and to charge; the chain 1,361, 408, 314, 289, 260 as bars; 487 / 260 = 1.9, so 2 m²; 3.9 m² of silicon.'),
-    ('F · Far from the Sun', 'f1 to f3', 'f1', 'The same satellite at Mars and at Jupiter, areas to scale; Juno and its three wings.'),
-    ('Three things to remember; the closing card', 'g1 to h1', 'g1', 'Three cards that open one after the other, each with its small drawing. Then two roads: the quiz at the bottom of the page, or going on to read and to try the simulations.'),
+    ('The question of the topic', 'S0 to s2', 's1', 'The satellite and its panels: "how many square meters?". Then the three things that take their share, as cards.'),
+    ('1 · The angle', 'a1 to a6', 'a1', 'A lamp, a sheet of paper and its shadow on the wall; the paper tilts; the question; 7 quiet seconds. Ten degrees, under 2 percent; sixty degrees, half. The same with a panel: the cosine curve.'),
+    ('2 · The orbit', 'b1 to b6', 'b1', 'The satellite faces the Earth and turns away from the Sun; three ways to carry the cells; the question; 7 quiet seconds. About 20, 30 and 60 percent of the best; the price of the motor.'),
+    ('3 · The years, and the size', 'c1 to d6', 'c1', 'Particles hit the cells, 10 percent in seven years; first day or last; 7 quiet seconds. One square meter: 1,361, 408, 314, 289, 260 W. The need in sunlight, 487 W; the division; 7 quiet seconds; two square meters. Mars and Jupiter.'),
+    ('Now you, from memory', 'e1 to f2', 'e1', 'Which of the three mountings gives the most. 780 W and 260 W a square meter.'),
+    ('The closing card', 'g1', 'g1', 'Easy? The quiz is at the bottom of the page. If not, the text goes over every step.'),
 ]
-SCREEN_NOTE = 'Two versions: every word on screen is written in both languages in the code, L2(en, he). Layouts that follow reading order are mirrored with X(): the title card, lists, cards, equations, the takeaways and the closing card. Graphs, the Earth, the satellite, clocks and circuits are never mirrored; words beside a graph keep its side in both languages (X is not used there). Units are words (watts / ואט), and no lone degree sign, comparison sign or arrow character stands next to Hebrew text.'
+SCREEN_NOTE = 'Every word on screen is Hebrew in every narration language (screen "he" in the timeline), so the change to the Hebrew voice is only a recording and a render. Layouts are built from the right; graphs, the Earth, the satellite, circuits and clocks are never mirrored. Units are words (ואט, ואט-שעה), and no lone degree sign or arrow character stands next to Hebrew text. During a thinking row nothing moves but the ring, and the numbers of the case stay on screen.'
 FACTS = [
-    ('f1', 'Cosine: 10 degrees under 2 percent, 22.5 degrees 8, 60 degrees half (row b2)', '1.5%; 7.6%; 50%', 'Computed: 1 − cos', 'Chapter 3, topic 3', ''),
-    ('f2', 'Over an orbit: on the body about 20 percent, a fixed wing about 30, a turning wing about 60 (rows c2 to c4)', '20; 30; 60', 'sims/topic-03.js', 'Chapter 3, topic 3', ''),
-    ('f3', '1.5 percent a year, 10 percent in 7 years (row d2)', '0.985⁷ = 0.90', 'Computed', 'Fact log s-smad', ''),
-    ('f4', '487 W in sunlight at the end of life (row e1)', '487 W', 'Computed: (240 × 35 / 0.65 + 240 × 63 / 0.85) / 63 = 487', 'Fact log s-smad (0.65 and 0.85)', ''),
-    ('f5', '1,361 × 0.30 × 0.77 × 0.92 × 0.90 = 260 W from a square meter; 1.9 m² (rows e2 to e4)', '408; 314; 289; 260', 'Computed', 'Chapter 3, topic 3', ''),
-    ('f6', 'Silicon would need 3.9 m² (row e5)', '3.9 m²', 'sims/topic-03.js', 'Chapter 3, topic 3', ''),
-    ('f7', '2.3 times the area at Mars, 27 at Jupiter; Juno about 14 kW at the Earth and about 500 W at Jupiter (rows f1 to f3)', '2.3; 27; 14,000; 500', 'Computed from the distances', 'Fact log s-juno (NASA/JPL)', ''),
+    ('f1', 'Power follows the cosine of the angle: under 2 percent less at 10 degrees, half at 60 (rows a3, a4)', '1.5%; 50%', 'Computed', 'Chapter 3, topic 3', ''),
+    ('f2', 'Share of the best over an orbit: on the body about 20 percent, a fixed wing about 30, a turning wing about 60 (row b4)', '20; 30; 60%', 'sims/topic-03.js', 'The simulation of the page', ''),
+    ('f3', 'Ageing of 1.5 percent a year, 10 percent in seven years (row c1)', '10%', 'Chapter 3, topic 3', 'Fact log (plan/01-sources.md)', ''),
+    ('f4', 'One square meter: 1,361 W of light, 408 after the cell, 314 after heat, wires and gaps, 289 after the angle, 260 after seven years (rows d1, d2)', '260 W', 'sims/topic-03.js', 'Chapter 3, topic 3', '0.30, 0.77, 0.92 and 0.90.'),
+    ('f5', 'The need in sunlight is 487 W, and 487 / 260 = 1.9 (rows d3 to d5)', '2 m²', 'sims/topic-03.js', 'Chapter 3, topic 3', '240 W all orbit, with the charge of the battery and the losses.'),
+    ('f6', 'The same satellite needs 2.3 times the area near Mars and 27 times near Jupiter (row d6)', '2.3; 27', 'Computed', 'Chapter 3, topic 3', 'The square of 1.52 and of 5.2.'),
 ]
 CHECKS = [
-    'Every number and claim was checked against the chapter itself on 2026-12-23 (content/*.html, sims/*.js and the fact log plan/01-sources.md).',
-    'check_frames.js: every frame of the English version drawn, none empty, no repeated still; check_fit.js: every word fits its card in both languages.',
-    'Stills of every row were looked at in both languages, and every recorded word was compared with the script by a local speech-to-text model.',
+    'Every number was checked against the chapter itself on 2026-12-23 (content/topic-03.html, sims/topic-03.js and the fact log plan/01-sources.md).',
+    'check_frames.js: every second frame drawn, none empty, no repeated still; check_fit.js: every word fits its card.',
+    'Stills of every row were looked at, and every recorded word was compared with the script by a local speech-to-text model.',
+    'Pace: 119 words a minute (the first version of the chapter: 171), the voice fills 68 percent of the time (was 91).',
 ]
-TAKES = 'One take per section; the English takes were recorded and checked with a local speech-to-text model, the Hebrew ones are planned.'
+TAKES = 'One take per section; the English takes were recorded at rate -12% and checked with a local speech-to-text model, the Hebrew ones are planned.'
 COST = 'No credits: a free Microsoft neural voice, a local speech-to-text check, and every picture drawn in code over free NASA pictures (tools/video/assets/README.md).'

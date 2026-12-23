@@ -6,7 +6,6 @@
    bars of the budget, the orbit at 700 km with its shadow, 35 minutes out of an hour, the size of the geostationary orbit.
    Names here start with a1_. */
 'use strict';
-const ltr3 = (s) => '\u2066' + s + '\u2069';
 const a1_sky = (k) => (t) => skyBack(t, { key: k });
 
 /* ------------------------------------------------------------------ S · the question of the topic, and the way there */
@@ -165,7 +164,7 @@ const VIDEO = makeVideo({
     scene(t, q('d6'), q('e1'), s3, a1_need, D);
     scene(t, q('e1'), q('f1'), a1_sky(4), a1_rec1, D);
     scene(t, q('f1'), q('g1'), a1_sky(4), a1_rec2, D);
-    scene(t, q('g1'), DUR + 5, a1_sky(4), (z) => close3(z, 'g1', { rows: [[C.star, 'היה קל?', 'הבוחן מחכה בתחתית העמוד'], [C.a, 'רוצים לאט יותר?', 'הטקסט עובר על כל שלב, עם סימולציות']] }), D);
+    scene(t, q('g1'), DUR + 5, a1_sky(4), (z) => close3(z, 'g1', END3), D);
     steps3(t, [['a1', 'b1', 'שאלה 1 מתוך 3'], ['b1', 'c1', 'שאלה 2 מתוך 3'], ['c1', 'e1', 'שאלה 3 מתוך 3']]); thinks3(t);
   }
 });

@@ -3,396 +3,463 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 186.817,
+ "screen": "he",
+ "duration": 256.816,
  "rows": [
   {
    "id": "S0",
    "t": 0.0,
-   "d": 1.0,
+   "d": 0.8,
    "cap": ""
   },
   {
    "id": "s1",
-   "t": 1.0,
-   "d": 4.633,
-   "cap": "סיכום נושא 5: מה מפעיל חללית במקום שבו אין שמש?",
-   "say": "Topic five in brief: what powers a spacecraft where there is no Sun?",
+   "t": 0.8,
+   "d": 9.173,
+   "cap": "סוללה מספיקה לשעות. לוחות מספיקים לשנים, אבל הם צריכים שמש. מה לוקחים למקום בלי זה ובלי זה?",
+   "say": "A battery lasts for hours. Solar panels last for years, but they need the Sun. What do we take to a place that has neither?",
    "voice": [
     0.12,
-    3.883
+    7.882
    ],
    "cues": [
-    3.308
+    7.4
+   ]
+  },
+  {
+   "id": "s2",
+   "t": 9.973,
+   "d": 5.945,
+   "cap": "שלוש שאלות: שבוע אחד, ארבעים שנה, והלוויין שלנו.",
+   "say": "Three questions: one week, forty years, and our own satellite.",
+   "voice": [
+    0.021,
+    4.595
+   ],
+   "cues": [
+    1.612,
+    2.337,
+    3.899
    ]
   },
   {
    "id": "a1",
-   "t": 5.633,
-   "d": 6.632,
-   "cap": "סוללה מכסה שעות. לוחות מכסים שנים, אבל רק ליד השמש. ביניהם נשארים מקומות ריקים.",
-   "say": "A battery covers hours. Solar panels cover years, but only near the Sun. Between them there are gaps.",
+   "t": 15.918,
+   "d": 9.725,
+   "cap": "שאלה ראשונה. צוות טס לשבוע, וצריך 14,000 ואט. זה כמו שבעה קומקומים שרותחים יומם ולילה.",
+   "say": "First question. A crew flies for one week, and needs fourteen thousand watts. That is like seven kettles that boil day and night.",
    "voice": [
     0.12,
-    6.32
+    8.635
    ],
    "cues": [
-    1.045,
-    2.958,
-    5.77
+    6.363
    ]
   },
   {
    "id": "a2",
-   "t": 12.265,
-   "d": 9.238,
-   "cap": "צוות שצריך קילוואטים לשבוע. רכב בחורף המאובק של מאדים. גשושית מעבר לשבתאי. לכולם צריך מקור שמביאים מהבית.",
-   "say": "A crew that needs kilowatts for a week. A rover in the dusty winter of Mars. A probe beyond Saturn. For these, you bring your power from home.",
+   "t": 25.643,
+   "d": 6.837,
+   "cap": "אם משתמשים רק בסוללות, כמה הן ישקלו? בערך טון, חמישה טון, או 18?",
+   "say": "If we use only batteries, how much will they weigh? About one ton, five tons, or eighteen?",
    "voice": [
-    0.05,
-    8.488
+    0.022,
+    6.187
    ],
    "cues": [
-    1.588,
-    3.063,
-    5.101
+    2.423,
+    3.573,
+    4.454,
+    5.647
+   ]
+  },
+  {
+   "id": "AQ",
+   "t": 32.48,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "a3",
+   "t": 39.48,
+   "d": 7.584,
+   "cap": "כ-18 טון. סוללה היא כבדה, כי היא נושאת את כל האנרגיה שלה בפנים.",
+   "say": "About eighteen tons. A battery is heavy, because it carries all of its energy inside.",
+   "voice": [
+    0.12,
+    6.001
+   ],
+   "cues": [
+    0.575,
+    5.39
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 47.064,
+   "d": 6.91,
+   "cap": "לכן מעבורת החלל נשאה שני גזים, מימן וחמצן, ותא דלק.",
+   "say": "So the Space Shuttle carried two gases, hydrogen and oxygen, and a fuel cell.",
+   "voice": [
+    0.029,
+    5.426
+   ],
+   "cues": [
+    2.827,
+    4.73
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 53.974,
+   "d": 9.504,
+   "cap": "בתא הגזים מתחברים בלי להבה. בדרך, האלקטרונים חייבים לעבור דרך החוט. זה החשמל.",
+   "say": "In the cell, the gases join without a flame. On the way, the electrons must go through the wire. That is the electricity.",
+   "voice": [
+    0.028,
+    7.812
+   ],
+   "cues": [
+    1.917,
+    5.341
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 63.478,
+   "d": 5.485,
+   "cap": "השבוע כולו דרש רק 870 ק״ג של גזים.",
+   "say": "The whole week took only eight hundred and seventy kilograms of gas.",
+   "voice": [
+    0.02,
+    3.898
+   ],
+   "cues": [
+    1.27
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 68.963,
+   "d": 9.522,
+   "cap": "אבל כשהגז נגמר, גם החשמל נגמר. לכן תא דלק טוב לימים ולשבועות, ולא לשנים.",
+   "say": "But when the gas ends, the electricity ends. So a fuel cell is good for days and weeks, and not for years.",
+   "voice": [
+    0.025,
+    6.772
+   ],
+   "cues": [
+    4.57,
+    6.303
    ]
   },
   {
    "id": "b1",
-   "t": 21.503,
-   "d": 5.399,
-   "cap": "קודם, תא דלק. מימן נכנס מצד אחד, וחמצן מהצד השני.",
-   "say": "First, the fuel cell. Hydrogen comes in on one side, and oxygen on the other.",
+   "t": 78.485,
+   "d": 8.629,
+   "cap": "שאלה שנייה. גשושית טסה הרחק מעבר לצדק, ארבעים שנה. השמש שם היא רק כוכב בהיר.",
+   "say": "Second question. A probe flies far beyond Jupiter, for forty years. The Sun there is only a bright star.",
    "voice": [
     0.12,
-    5.082
+    7.442
    ],
    "cues": [
-    0.995,
-    2.995,
-    4.608
+    4.104,
+    7.002
    ]
   },
   {
    "id": "b2",
-   "t": 26.902,
-   "d": 8.644,
-   "cap": "בלי להבה הם הופכים למים. ובדרך האלקטרונים נאלצים לעבור דרך החוט. כל עוד הגזים זורמים, התא ממשיך לעבוד.",
-   "say": "Without a flame, they become water. And on the way, the electrons are forced to go through the wire. As long as the gases flow, it keeps working.",
+   "t": 87.114,
+   "d": 3.985,
+   "cap": "מה יכול להישאר חם ארבעים שנה, בלי לשרוף כלום?",
+   "say": "What can stay hot for forty years, without burning anything?",
    "voice": [
-    0.046,
-    8.334
+    0.025,
+    3.335
    ],
    "cues": [
-    4.883,
-    7.658
+    0.679
    ]
   },
   {
+   "id": "BQ",
+   "t": 91.099,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
    "id": "b3",
-   "t": 35.546,
-   "d": 8.834,
-   "cap": "שבוע של מעבורת החלל דרש 870 ק״ג של גזים. סוללות היו שוקלות 18 טון. ואת המים האסטרונאוטים שתו.",
-   "say": "One week of the Space Shuttle took eight hundred and seventy kilograms of gas. Batteries would have weighed eighteen tons. And the astronauts drank the water.",
+   "t": 98.099,
+   "d": 9.821,
+   "cap": "חומר רדיואקטיבי. האטומים שלו מתפרקים מעצמם, אחד אחרי השני, וכל אחד מחמם מעט את החומר.",
+   "say": "A radioactive material. Its atoms break apart by themselves, one after the other, and each one warms the material a little.",
    "voice": [
-    0.052,
-    8.514
+    0.12,
+    8.23
    ],
    "cues": [
-    1.715,
-    5.415,
-    7.715
+    0.333,
+    6.739
    ]
   },
   {
    "id": "b4",
-   "t": 44.38,
-   "d": 6.495,
-   "cap": "ללוויין שלנו שבוע היה עולה 15 ק״ג. אבל שבע שנים: חמישה טון וחצי.",
-   "say": "For our satellite, a week would take fifteen kilograms. But seven years: five and a half tons.",
+   "t": 107.92,
+   "d": 8.232,
+   "cap": "ברוב הגשושיות זה פלוטוניום. אחרי 88 שנים נשארת חצי מהכמות. זה זמן מחצית החיים.",
+   "say": "Most probes use plutonium. Half of its atoms remain after eighty-eight years. This is its half-life.",
    "voice": [
-    0.043,
-    6.181
+    0.021,
+    6.442
    ],
    "cues": [
-    1.98,
-    4.743
+    1.016,
+    3.828,
+    5.703
    ]
   },
   {
    "id": "b5",
-   "t": 50.875,
-   "d": 4.898,
-   "cap": "לכן תאי דלק טובים לימים ולשבועות של הספק גבוה. לא לשנים.",
-   "say": "So fuel cells are good for days and weeks of high power. Not for years.",
+   "t": 116.153,
+   "d": 5.785,
+   "cap": "לכן אחרי ארבעים שנה הוא עדיין נותן יותר משני שלישים מהחום.",
+   "say": "So after forty years, it still gives more than two thirds of its heat.",
    "voice": [
-    0.048,
-    4.148
+    0.021,
+    4.097
    ],
    "cues": [
-    1.36,
-    3.748
+    2.294
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 121.938,
+   "d": 11.127,
+   "cap": "אבל חום הוא לא חשמל. מחברים שני חומרים, צד חם וצד קר, ונוצר מתח קטן. שום דבר לא זז.",
+   "say": "But heat is not electricity. We join two materials, hot on one side and cold on the other, and a small voltage appears. Nothing moves.",
+   "voice": [
+    0.024,
+    9.442
+   ],
+   "cues": [
+    4.087,
+    5.237,
+    7.127
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 133.065,
+   "d": 10.444,
+   "cap": "זה פשוט, אבל בזבזני. ברכב Perseverance על מאדים, 2,000 ואט של חום הופכים ל-110 ואט של חשמל.",
+   "say": "It is simple, but it wastes a lot. On the Mars rover Perseverance, two thousand watts of heat become one hundred and ten watts of electricity.",
+   "voice": [
+    0.027,
+    8.663
+   ],
+   "cues": [
+    6.561
+   ]
+  },
+  {
+   "id": "b8",
+   "t": 143.509,
+   "d": 9.259,
+   "cap": "הגנרטור הזה חלש ויקר, אבל הוא עובד עשרות שנים, בלי שמש ובלי תיקונים.",
+   "say": "So this generator is weak and expensive, but it works for decades, with no Sun and no repair.",
+   "voice": [
+    0.031,
+    6.509
+   ],
+   "cues": [
+    3.597,
+    5.727
    ]
   },
   {
    "id": "c1",
-   "t": 55.773,
-   "d": 8.029,
-   "cap": "לשנים משתמשים באיזוטופ רדיואקטיבי. האטומים שלו מתפרקים מעצמם, אחד אחד, וכל אחד מחמם את החומר.",
-   "say": "For years, we use a radioactive isotope. Its atoms break apart by themselves, one by one, and each one heats the material.",
+   "t": 152.768,
+   "d": 12.021,
+   "cap": "שאלה שלישית. הלוויין שלנו טס ליד כדור הארץ, וצריך 240 ואט. גנרטור אחד נותן 110, ושוקל 45 ק״ג.",
+   "say": "Third question. Our satellite flies near the Earth, and needs two hundred and forty watts. One generator gives one hundred and ten, and weighs forty-five kilograms.",
    "voice": [
     0.12,
-    7.72
+    10.837
    ],
    "cues": [
-    2.158,
-    6.783
+    4.076,
+    9.317
    ]
   },
   {
    "id": "c2",
-   "t": 63.802,
-   "d": 5.678,
-   "cap": "אי אפשר לכבות אותו, ואי אפשר להגביר אותו. זה פשוט גוש שנשאר חם.",
-   "say": "You cannot turn it off, and you cannot turn it up. It is simply a piece of material that stays hot.",
+   "t": 164.789,
+   "d": 3.675,
+   "cap": "כדאי להחליף בגנרטורים את הלוחות ואת הסוללה?",
+   "say": "Should we use generators instead of the panels and the battery?",
    "voice": [
-    0.053,
-    5.366
+    0.028,
+    3.025
    ],
    "cues": [
-    0.903,
-    2.391,
-    4.716
+    1.25
    ]
   },
   {
+   "id": "CQ",
+   "t": 168.464,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
    "id": "c3",
-   "t": 69.48,
-   "d": 8.635,
-   "cap": "הזמן עד שנשאר חצי הוא זמן מחצית החיים. פירוק מהיר נותן הרבה חום לזמן קצר. פירוק איטי נותן מעט חום לזמן ארוך.",
-   "say": "The time until half of it is gone is the half-life. Fast decay gives a lot of heat for a short time. Slow decay gives little heat for a long time.",
+   "t": 175.464,
+   "d": 9.148,
+   "cap": "לא. היינו צריכים שלושה: 135 ק״ג. זה שליש מהלוויין כולו.",
+   "say": "No. We would need three of them: one hundred and thirty-five kilograms. That is a third of the whole satellite.",
    "voice": [
-    0.05,
-    8.325
+    0.12,
+    7.364
    ],
    "cues": [
-    1.8,
-    4.837,
-    7.637
+    2.549,
+    5.702
    ]
   },
   {
    "id": "c4",
-   "t": 78.115,
-   "d": 8.51,
-   "cap": "פולוניום חזק פי 250, אבל אחרי שלוש שנים היתרון שלו נעלם. אמריציום מחזיק מאות שנים, אבל הוא חלש.",
-   "say": "Polonium is two hundred and fifty times stronger, but in three years its advantage is gone. Americium lasts for centuries, but it is weak.",
+   "t": 184.612,
+   "d": 5.186,
+   "cap": "ליד כדור הארץ השמש כמעט תמיד מנצחת.",
+   "say": "Near the Earth, the Sun almost always wins.",
    "voice": [
-    0.053,
-    8.203
+    0.028,
+    2.997
    ],
    "cues": [
-    0.89,
-    3.291,
-    7.866
+    1.25
    ]
   },
   {
    "id": "c5",
-   "t": 86.625,
-   "d": 8.993,
-   "cap": "הבחירה המקובלת נמצאת ביניהם: פלוטוניום-238. 570 ואט של חום לק״ג, וזמן מחצית חיים של 88 שנים.",
-   "say": "The usual choice is between them: plutonium two thirty-eight. Five hundred and seventy watts of heat per kilogram, with a half-life of eighty-eight years.",
+   "t": 189.798,
+   "d": 11.246,
+   "cap": "מוותרים עליה בשלושה מקרים. כשהיא רחוקה מדי. כשהיא נעלמת לשבועות. וכשצוות צריך הרבה הספק, לזמן קצר.",
+   "say": "We give it up in three cases. When it is too far. When it disappears for weeks. And when a crew needs a lot of power, for a short time.",
    "voice": [
-    0.055,
-    8.243
+    0.023,
+    9.057
    ],
    "cues": [
-    2.018,
-    3.856,
-    7.443
+    2.75,
+    4.242,
+    6.898
    ]
   },
   {
-   "id": "d1",
-   "t": 95.618,
-   "d": 6.821,
-   "cap": "אבל חום הוא לא חשמל. הוא עושה עבודה רק כשהוא זורם מצד חם לצד קר, ואף פעם לא כולו.",
-   "say": "But heat is not electricity. It can do work only when it flows from a hot side to a cold side, and never all of it.",
+   "id": "c6",
+   "t": 201.044,
+   "d": 12.6,
+   "cap": "ולאלפי ואטים במשך שנים, בלי שמש, יש עוד דרך אחת: כור גרעיני. ארצות הברית הטיסה אחד, ב-1965.",
+   "say": "And for thousands of watts over years, without the Sun, there is one more way: a nuclear reactor. The United States flew one, in nineteen sixty-five.",
    "voice": [
-    0.12,
-    6.507
+    0.023,
+    10.25
    ],
    "cues": [
-    3.257,
-    5.845
-   ]
-  },
-  {
-   "id": "d2",
-   "t": 102.439,
-   "d": 8.923,
-   "cap": "הדרך הפשוטה היא צמד תרמי: שני חומרים מחוברים, צד חם וצד קר. כך נוצר מתח. שום דבר לא זז.",
-   "say": "The simple way is a thermocouple: two materials joined together, hot on one side and cold on the other. That makes a voltage. Nothing moves.",
-   "voice": [
-    0.049,
-    8.611
-   ],
-   "cues": [
-    1.074,
-    6.899
-   ]
-  },
-  {
-   "id": "d3",
-   "t": 111.361,
-   "d": 7.286,
-   "cap": "ברכב Perseverance על מאדים 2,000 ואט של חום הופכים ל-110 ואט של חשמל. פחות מ-6%.",
-   "say": "In the Mars rover Perseverance, two thousand watts of heat become one hundred and ten watts of electricity. Less than six percent.",
-   "voice": [
-    0.051,
-    6.976
-   ],
-   "cues": [
-    1.951,
-    3.526,
-    6.226
-   ]
-  },
-  {
-   "id": "d4",
-   "t": 118.648,
-   "d": 9.715,
-   "cap": "מנוע סטירלינג יכול להגיע לכ-30%. אבל יש בו חלקים נעים, ושם אין מי שיתקן. עד היום אף משימה לא קיבלה ממנו חשמל.",
-   "say": "A Stirling engine could reach about thirty percent. But it has moving parts, and nobody can repair them there. So far, no mission has used one for its power.",
-   "voice": [
-    0.052,
-    8.965
-   ],
-   "cues": [
-    0.215,
-    1.715,
-    8.202
+    5.08,
+    8.773
    ]
   },
   {
    "id": "e1",
-   "t": 128.363,
-   "d": 6.944,
-   "cap": "לקילוואטים יש כור גרעיני. הוא מבקע אטומים בתגובת שרשרת, ואת הקצב שלו אפשר לקבוע.",
-   "say": "For kilowatts, there is the nuclear reactor. It splits atoms in a chain reaction, and its rate can be controlled.",
+   "t": 213.644,
+   "d": 8.219,
+   "cap": "עכשיו תורכם, בלי להסתכל אחורה. צוות טס לעשרה ימים. סוללה, תא דלק או פלוטוניום?",
+   "say": "Now you, without looking back. A crew flies for ten days. A battery, a fuel cell, or plutonium?",
    "voice": [
     0.12,
-    6.632
+    7.669
    ],
    "cues": [
-    2.07,
-    6.095
+    3.465
    ]
   },
   {
+   "id": "EQ",
+   "t": 221.863,
+   "d": 4,
+   "cap": "",
+   "think": true
+  },
+  {
    "id": "e2",
-   "t": 135.307,
-   "d": 10.039,
-   "cap": "ארצות הברית הטיסה אחד, ב-1965. הוא עבד 43 ימים, ונעצר. לא בגלל הכור. בגלל מווסת מתח.",
-   "say": "The United States flew one, in nineteen sixty-five. It worked for forty-three days, and stopped. Not because of the reactor. Because of a voltage regulator.",
+   "t": 225.863,
+   "d": 5.551,
+   "cap": "תא דלק. הרבה הספק, לזמן קצר.",
+   "say": "A fuel cell. A lot of power, for a short time.",
    "voice": [
-    0.051,
-    9.189
+    0.12,
+    3.501
    ],
    "cues": [
-    1.888,
-    4.051,
-    8.126
+    0.319
    ]
   },
   {
    "id": "f1",
-   "t": 145.346,
-   "d": 10.254,
-   "cap": "אז מתי מוותרים על השמש? כשהיא רחוקה מדי, מעבר לצדק. כשהיא נעלמת לשבועות, כמו בלילה על הירח. או כשצוות צריך הרבה הספק לזמן קצר.",
-   "say": "So when do we give up the Sun? When it is too far, beyond Jupiter. When it disappears for weeks, as in the night of the Moon. Or when a crew needs a lot of power for a short time.",
+   "t": 231.414,
+   "d": 7.381,
+   "cap": "בגנרטור יש 2,000 ואט של חום. הוא נותן 1,000 ואט של חשמל, או כ-100?",
+   "say": "A generator holds two thousand watts of heat. Does it give one thousand watts of electricity, or about one hundred?",
    "voice": [
     0.12,
-    9.945
+    6.831
    ],
    "cues": [
-    2.208,
-    4.595,
-    7.608
+    3.721,
+    5.965
    ]
   },
   {
+   "id": "FQ",
+   "t": 238.795,
+   "d": 4,
+   "cap": "",
+   "think": true
+  },
+  {
    "id": "f2",
-   "t": 155.6,
-   "d": 9.403,
-   "cap": "ליד כדור הארץ, כמעט אף פעם. ללוויין שלנו היו דרושים שלושה גנרטורים כאלה, 135 ק״ג. שליש מהלוויין.",
-   "say": "Near the Earth, almost never. For our satellite, three of these generators would weigh one hundred and thirty-five kilograms. A third of the satellite.",
+   "t": 242.795,
+   "d": 4.898,
+   "cap": "כ-100. השאר נשאר חום.",
+   "say": "About one hundred. The rest stays heat.",
    "voice": [
-    0.053,
-    8.553
+    0.12,
+    2.748
    ],
    "cues": [
-    3.341,
-    4.754,
-    7.441
+    0.12
    ]
   },
   {
    "id": "g1",
-   "t": 165.003,
-   "d": 4.673,
-   "cap": "שלושה דברים לזכור. תא דלק מתאים לימים ולשבועות של הספק גבוה.",
-   "say": "Three things to remember. A fuel cell is for days and weeks of high power.",
+   "t": 247.693,
+   "d": 9.123,
+   "cap": "היה קל? הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר לאט על כל שלב.",
+   "say": "Was that easy? The quiz is at the bottom of the page. If not, the text goes slowly through every step.",
    "voice": [
     0.12,
-    4.358
+    7.073
    ],
    "cues": [
-    1.832
-   ]
-  },
-  {
-   "id": "g2",
-   "t": 169.676,
-   "d": 5.957,
-   "cap": "איזוטופ נותן חום עשרות שנים, וממיר הופך רק חלק קטן ממנו לחשמל.",
-   "say": "An isotope gives heat for decades, and a converter turns only a small part of it into electricity.",
-   "voice": [
-    0.047,
-    5.647
-   ],
-   "cues": [
-    0.297
-   ]
-  },
-  {
-   "id": "g3",
-   "t": 175.633,
-   "d": 3.727,
-   "cap": "וליד כדור הארץ, השמש כמעט תמיד מנצחת.",
-   "say": "And near the Earth, the Sun almost always wins.",
-   "voice": [
-    0.052,
-    2.777
-   ],
-   "cues": [
-    1.253
-   ]
-  },
-  {
-   "id": "h1",
-   "t": 179.36,
-   "d": 7.457,
-   "cap": "אם הכול ברור, הבוחן מחכה בתחתית העמוד. כדי להעמיק, פשוט ממשיכים לקרוא.",
-   "say": "If all this is clear, the quiz is at the bottom of the page. To go deeper, just keep reading.",
-   "voice": [
-    0.12,
-    5.407
-   ],
-   "cues": [
-    1.508,
-    3.87
+    1.661,
+    5.667
    ]
   }
  ],
