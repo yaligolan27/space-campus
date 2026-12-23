@@ -38,6 +38,24 @@
           "value": "private, max-age=604800"
         }
       ]
+    },
+    {
+      "source": "/hub/([a-z][a-z0-9]*)-sims/(.*)\\.(html|js|css)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/fonts/fonts.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=600"
+        }
+      ]
     }
   ],
   "redirects": [
