@@ -68,6 +68,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-back .flip{transform:scaleX(-1)}
 .les-tools{justify-self:end;display:flex;gap:26px}
 .les-tools .ic{width:20px;height:20px}
+html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk with Riki and Gabai now (companions/talk.js) */
 .les-prog{display:flex;gap:5px;min-width:0}
 .les-prog.many{gap:3px}
 .les-top .les-prog button{flex:1 1 0;min-width:0;display:grid;align-items:center}

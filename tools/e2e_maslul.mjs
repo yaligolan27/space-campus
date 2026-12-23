@@ -474,7 +474,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   const p = v.page, step = () => p.getAttribute('.les-prog [aria-current="step"]', 'data-n');
   await inLesson(p);
   check('a topic opens on the step where the learner stopped, and says which one it is', norm(await text(p, LK + ' h2.les-of')) === 'צעד 2 מתוך ' + N + ': ' + T3.parts[1].n && await step() === '2', await text(p, LK));
-  check('the top: the way back says where it leads (the progress is kept), the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && await p.locator('.les-top .les-tools button').count() === 2 && !(await p.locator('.tabbar, #bar').count()));
+  check('the top: the way back says where it leads (the progress is kept), the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && await p.locator('.les-top .les-tools button:visible').count() === 2 && !(await p.locator('.tabbar, #bar').count()));
   const segs = await p.locator('.les-prog button').evaluateAll((a) => a.map((b) => ({ n: b.getAttribute('data-n'), t: b.getAttribute('aria-label'), w: b.innerText.trim(), c: b.className })));
   check('the top: a thin line for the film, for every step and for the end, with no words; the ones behind are full', J(segs.map((s) => s.n)) === J(Array.from({ length: N + 2 }, (_, i) => String(i))) && T3.parts.every((x, i) => segs[i + 1].t === x.n) && segs.every((s) => !s.w) && J(segs.map((s) => s.c)) === J(['d', 'd', 'c'].concat(Array(N - 1).fill(''))), J(segs));
   const all = await kinds(p), own = P3.video ? 'film' : 'cover';
@@ -2328,9 +2328,9 @@ if (on('10e', 'Riki')) {
   check('Riki home: connected, after asking the service', /ריקי מחוברת/.test(await text(hp, '.rk-status')) && h.svc.calls.some((c) => c.b.action === 'status'));
   const st0 = h.svc.calls.find((c) => c.b.action === 'status');
   check('Riki home: the call carries the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
-  check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את השיעור, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
+  check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את הנושא, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
   check('Riki home: its chapter is the one open, with all its lessons', await hp.locator('details.rk-ch[open]').count() === 1 && await hp.locator('details.rk-ch[data-ch="apollo-02"][open] .rk-row').count() === RKD.chapters[1].topics.length);
-  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' שיעורים · ממוצע 90%', await text(hp, '.rk-list .card-h small'));
+  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' נושאים · ממוצע 90%', await text(hp, '.rk-list .card-h small'));
   await hp.click('details.rk-ch[data-ch="apollo-01"] > summary');
   const r1 = hp.locator('details.rk-ch[data-ch="apollo-01"] .rk-row');
   check('Riki home: a lesson proven, and one checked alone', /ok/.test(await r1.nth(0).getAttribute('class')) && /90%/.test(await r1.nth(0).innerText()) && /הוכח/.test(await r1.nth(0).innerText()) && /60%/.test(await r1.nth(1).innerText()) && /הערכה עצמית/.test(await r1.nth(1).innerText()));
@@ -2369,7 +2369,7 @@ if (on('10e', 'Riki')) {
   await p.waitForSelector('.rk-top', { timeout: 6000 }).catch(() => {});
   const jd = t.svc.calls.find((c) => c.b.action === 'judge');
   check('Riki report: the judge reads the talk and the notebook', jd && jd.b.history.length === 7 && jd.b.notebook.length === 3, J(jd && jd.b).slice(0, 200));
-  check('Riki report: the level, proven, what was fixed and the notebook quiz', /80%/.test(await text(p, '.rk-ring')) && /השיעור הוכח/.test(await text(p, '.rk-verdict')) && await p.locator('.rk-its').first().locator('.rk-it').count() === holes.length && await p.locator('.rk-its').nth(1).locator('.rk-it.no').count() === 1);
+  check('Riki report: the level, proven, what was fixed and the notebook quiz', /80%/.test(await text(p, '.rk-ring')) && /הנושא הוכח/.test(await text(p, '.rk-verdict')) && await p.locator('.rk-its').first().locator('.rk-it').count() === holes.length && await p.locator('.rk-its').nth(1).locator('.rk-it.no').count() === 1);
   const back = await p.$$eval('.rk-back-to a', (a) => a.map((x) => x.getAttribute('href')));
   check('Riki report: where to go back: a step of the lesson', back.length >= 1 && back.every((x) => /^#\/sys\/lesson\/ap01\/L2(\/s\d+)?$/.test(x)), J(back));
   check('Riki report: never "ציון"', noGrade(await text(p, 'main')));

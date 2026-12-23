@@ -84,7 +84,8 @@ const fake = createServer((req, res) => {
       const p = JSON.parse(raw);
       seen.lastSystem = String(p.system || '');
       const need = (((p.output_config || {}).format || {}).schema || {}).required || [];
-      const out = need.includes('say') ? { say: 'אבל למה הוא לא נופל למטה?', note: 'הלומד אמר שלוויין נופל סביב כדור הארץ', emotion: 'curious' }
+      const out = need.includes('en') ? { say: 'הוא נופל כל הזמן, פשוט מפספס.', en: 'It falls all the time. It just misses.', re: 'idea', face: 'smug', act: 'none' }
+        : need.includes('say') ? { say: 'אבל למה הוא לא נופל למטה?', note: 'הלומד אמר שלוויין נופל סביב כדור הארץ', emotion: 'curious' }
         : need.includes('answers') ? { answers: Array(quizLen).fill('לא כתוב לי במחברת') }
         : need.includes('holes') ? { holes: [], worked: 'הסברתם בבהירות.', missing: 'חסר הסבר על מהירות.', next: 'כדאי לחזור לסעיף הראשון.' }
         : { ok: Array(quizLen).fill(false) };
@@ -136,6 +137,7 @@ async function call(body, { auth, origin = ORIGIN, raw } = {}) {
   return { status: r.status, body: j || {}, cors: r.headers.get('access-control-allow-origin') };
 }
 const dev = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+const TALK = (over = {}) => ({ action: 'talk', course: 'apollo', agent: 'gabai', message: 'למה לוויין לא נופל?', chapter: 'apollo-01', topic: 't1', screen: 'שיעור', ...over });
 const STATUS = () => ({ action: 'status', course: 'apollo', device: dev() });
 const TURN = (over = {}) => ({ action: 'turn', course: 'apollo', device: dev(), chapter: 'apollo-01', topic: 't1', persona: 'new', history: [], notebook: [], message: 'לוויין נשאר במסלול כי הוא נופל כל הזמן סביב כדור הארץ', ...over });
 const JUDGE = () => ({ action: 'judge', course: 'apollo', device: dev(), chapter: 'apollo-01', topic: 't1', persona: 'new', notebook: ['לוויין נופל סביב כדור הארץ'],
@@ -148,7 +150,7 @@ try {
 
   // ---------------- no sign-in, no service
   await ok('בלי כניסה: status, שיחה ושיפוט נדחים (401), בלי נגיעה בבסיס הנתונים וב-AI', async () => {
-    for (const body of [STATUS(), TURN(), JUDGE()]) {
+    for (const body of [STATUS(), TURN(), JUDGE(), TALK()]) {
       const r = await call(body);
       assert.equal(r.status, 401); assert.equal(r.body.error, 'sign_in');
     }
@@ -194,7 +196,7 @@ try {
   await ok('חשבון חסום: blocked, גם בשיחה וגם בשיפוט', async () => {
     const auth = 'Bearer ' + (await token(WHO.blocked));
     assert.equal((await call(STATUS(), { auth })).body.why, 'blocked');
-    for (const body of [TURN(), JUDGE()]) { const r = await call(body, { auth }); assert.equal(r.status, 403); assert.equal(r.body.error, 'blocked'); }
+    for (const body of [TURN(), JUDGE(), TALK()]) { const r = await call(body, { auth }); assert.equal(r.status, 403); assert.equal(r.body.error, 'blocked'); }
     assert.equal(usageRows(), 0); assert.equal(seen.claude, 0);
   });
 
@@ -244,6 +246,15 @@ try {
     assert.equal((await call({ action: 'drop' }, { auth: 'Bearer ' + (await token(WHO.other)) })).status, 400);
     assert.equal((await call(TURN({ topic: 't99' }), { auth: 'Bearer ' + (await token(WHO.other)) })).body.error, 'unknown_topic');
   });
+  await ok('שיחה קצרה עם דמות על המסך: תשובה בעברית ובאנגלית, יחידה אחת, ובלי נושא גם', async () => {
+    const auth = 'Bearer ' + (await token(WHO.other)), r = await call(TALK(), { auth });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.deepEqual(r.body, { say: 'הוא נופל כל הזמן, פשוט מפספס.', en: 'It falls all the time. It just misses.', re: 'idea', face: 'smug', act: 'none', left: 4 });
+    assert.match(seen.lastSystem, /אתה גבאי/);
+    const h = await call(TALK({ agent: 'riki', chapter: '', topic: '', screen: '' }), { auth });
+    assert.equal(h.status, 200); assert.match(seen.lastSystem, /את ריקי/);
+    assert.equal((await call(TALK({ agent: 'x' }), { auth })).status, 400);
+  });
   await ok('חסימה של חשבון סוגרת את ריקי תוך דקה (המטמון קצר)', async () => {
     psql(`update campus.profiles set status = 'blocked' where id = '${WHO.other}'`);
     await start();                                         // שירות חדש = מטמון ריק, כמו אחרי דקה
@@ -260,6 +271,7 @@ try {
     assert.equal((await call(STATUS(), { auth })).body.why, 'not_member');
     const r = await call(TURN(), { auth });
     assert.equal(r.status, 403); assert.equal(r.body.error, 'not_member');
+    assert.equal((await call(TALK(), { auth })).body.error, 'not_member');
     const t = await call(TURN(), { auth: 'Bearer ' + (await token(WHO.trainee)) });
     assert.equal(t.status, 200, JSON.stringify(t.body)); assert.equal(t.body.left, 5);
   });

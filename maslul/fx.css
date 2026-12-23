@@ -38,6 +38,7 @@
 @keyframes fx-rise{from{opacity:0;transform:translateY(8px)}}
 
 /* the next step of a lesson, the next question: it comes from the side the reading goes to (left), and back from the other */
+.fx-on .rk-av img{transition:opacity var(--t-move) var(--ease-out)}      /* Riki's mood on her own screens */
 .fx-on .fx-next{animation:fx-side var(--t-move) var(--ease-out);--fx-x:-14px}
 .fx-on .fx-prev{animation:fx-side var(--t-move) var(--ease-out);--fx-x:14px}
 @keyframes fx-side{from{opacity:0;transform:translateX(var(--fx-x))}}
