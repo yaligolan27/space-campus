@@ -652,9 +652,9 @@ try {
   /* the full progress of the trainee: the personal area of the new screens, read only (it was the page /apollo/me/?view=1) */
   await pw.locator('.stf .btn', { hasText: 'לפתוח את עמוד ההתקדמות המלא' }).click();
   await pw.waitForURL(/#\/sys\/me\/view$/);
-  await pw.locator('.me-hero').waitFor();
-  ok(/ההתקדמות של נועה מזרחי/.test(await pw.locator('.hello h1').innerText()) && (await pw.locator('.peek').count()) === 1 && (await pw.locator('#meAcct').count()) === 0, 'new: the full progress of a trainee opens in the new screens, read only');
-  ok(/\/maslul\/#\/sys\/staff\/t\/[0-9a-f-]{36}$/.test(await pw.locator('.peek .btn').getAttribute('href')), 'new: its way back leads to the trainee\'s card');
+  await pw.locator('.me .mc-l').waitFor();
+  ok(/ההתקדמות של נועה מזרחי/.test(await pw.locator('.hello h1').innerText()) && /לצפייה בלבד/.test(await pw.locator('.hello p').innerText()) && (await pw.locator('#myAcct').count()) === 0, 'new: the full progress of a trainee opens in the new screens, read only');
+  ok(/\/maslul\/#\/sys\/staff\/t\/[0-9a-f-]{36}$/.test(await pw.locator('#main > .back').getAttribute('href')), 'new: its way back leads to the trainee\'s card');
   ok((await pw.locator('#bar .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: there, the navigation still marks the commanders\' system');
   await pw.goBack();
   await pw.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();

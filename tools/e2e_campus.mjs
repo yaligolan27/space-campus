@@ -910,7 +910,7 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
     !/ניהול הקמפוס/.test(await text(page, PLACES + '[href="#/manage"]')) && await count(page, PLACES + '[href="#/manage"] .badge') === 0, await text(page, '#bar .nav'));
   check('the menu says "מפקד/ת"', /מפקד\/ת/.test(await said(page, '#whoMenu .menu-h')));
   await go(page, '/me'); await page.waitForSelector('#myAcct .me-in');
-  check('the screen of the progress lists the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת · 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
+  check('the screen of the progress lists the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת, 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
   await go(page, '/settings');
   check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await page.locator('main details.fold').last().evaluate((n) => n.textContent)));
   await done('commander, navigation');

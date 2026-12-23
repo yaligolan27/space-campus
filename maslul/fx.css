@@ -46,6 +46,8 @@
 .fx-on :is(.btn,.opt,.nav-i,.tab,.iconbtn,.fx-btn,.av,.tile,.crs,.day){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
 .fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
 .fx-on :is(.opt,.tile,.crs,.day):active:not([disabled]){transform:scale(.985)}
+.fx-on .mc-l .pw{transition:transform var(--t-press) var(--ease-out)}
+.fx-on .mc-l>li>:is(a,button):active .pw{transform:scale(.97)}
 
 /* the photograph behind the screen turns into the next one. When a round window was pressed, its photograph opens out of it: the
    same picture grows from the place and the size of the window until it fills the screen (photo() in app.js measures them) */
@@ -56,6 +58,8 @@
 .fx-on .lead{transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
 .fx-on .lead.swap{opacity:0;transform:translateY(8px)}
 .fx-on .inf .ic{transition:transform var(--t-pop) var(--ease-out)}
+/* the progress in the in-person course: a chapter that was pressed opens its topics under its row (mePanel() in app.js) */
+.fx-on:not(.fx-key) .me-p.on>*{animation:fx-rise var(--t-move) var(--ease-out)}
 /* the first visit and the wall of courses: the window under the pointer comes closer, and on the first visit the others step back */
 @media (hover:hover) and (pointer:fine){
   .fx-on .win{transition:opacity var(--t-panel) var(--ease-out)}

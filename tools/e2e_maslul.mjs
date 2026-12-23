@@ -1952,96 +1952,112 @@ if (on('10c', 'the daily practice of the in-person course')) {
 }
 
 /* ---------- 10d. the personal area of the in-person system (#/sys/me) ---------- */
-if (on('10d', 'the personal area of the in-person course')) {
+if (on('10d', 'the progress in the in-person course')) {
   const J = JSON.stringify;
   async function me(path, o = {}) {
-    const v = await open(path, { note: o.note || COHORT, width: o.width, scheme: o.scheme, store: Object.assign({ 'etz7-state:solo': partway() }, o.store || meRec()), session: o.session || {}, more: { me: o.acct === undefined ? ME_ACCT : o.acct } });
-    await v.page.waitForSelector('.me-hero, .empty', { timeout: 10000 }).catch(() => {});
+    const v = await open(path, { note: o.note || COHORT, width: o.width, store: Object.assign({ 'etz7-state:solo': partway() }, o.store || meRec()), session: o.session || {}, more: { me: o.acct === undefined ? ME_ACCT : o.acct } });
+    await v.page.waitForSelector('.me .mc-l', { timeout: 10000 }).catch(() => {});
     await v.page.waitForTimeout(150);
     return v;
   }
   const keys = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => /^campus:/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
+  const win = (id) => '.mc-l button[data-ch="' + id + '"]';
+  const said = (page, id) => page.locator(win(id)).getAttribute('aria-label');
+  /* the chapters that are open, and the topics of the one that is: the name, what is said of it, done, "here", its link */
+  const opened = (page) => page.$$eval('.mc-l button[aria-expanded="true"]', (a) => a.map((x) => x.dataset.ch).join());
+  const rows = (page) => page.$$eval('.me-p .tps a', (a) => a.map((x) => ({ n: x.querySelector('.t').innerText, say: x.querySelector('small').innerText.trim(), done: !!x.querySelector('.m .ic'), here: x.classList.contains('here'), u: x.getAttribute('href') })));
+  const fold = async (page, cls) => { await page.click('.fold' + cls + ' > summary'); await page.waitForTimeout(350); return norm(await text(page, '.fold' + cls)); };
 
-  /* the way in, and the links */
   /* a commander looks at a trainee's progress (the commanders' system opens #/sys/me/view): the same screen, read only */
   const VW = { name: 'חניכה לדוגמה', state: Object.assign({}, meRec(), { 'campus:apollo-01:done': '{"t1":1,"t2":1}' }), at: new Date(NOW.getTime() - 36e5).toISOString(), back: '#/sys/staff/trainees' };
   const vw = await open('/maslul/#/sys/me/view', { note: BOSS, store: { 'campus:apollo-05:done': '{"t1":1}' }, session: { 'campus-view': JSON.stringify(VW) } });
-  await vw.page.waitForSelector('.me-hero', { timeout: 10000 }).catch(() => {});
+  await vw.page.waitForSelector('.me .mc-l', { timeout: 10000 }).catch(() => {});
   const vk = await keys(vw.page);
-  check('me view: the trainee\'s name, read only, and the way back to the commanders\' system', /ההתקדמות של חניכה לדוגמה/.test(await text(vw.page, '.hello h1')) && await href(vw.page, '.peek .btn') === '#/sys/staff/trainees', await text(vw.page, '.hello h1'));
-  check('me view: the trainee\'s record, not this browser\'s', (await text(vw.page, '.me-hero')).length > 0 && await vw.page.locator('details.me-ch[data-ch="ap01"]').count() === 1 && !(await vw.page.locator('#meAcct, [data-me="save"]').count()), await text(vw.page, '.me-hero'));
-  check('me view: nothing is written to this browser', J(vk) === J({ 'campus:apollo-05:done': '{"t1":1}' }), J(vk));
-  check('me view: the trainee\'s links do not open for the commander; the side bar marks the commanders\' system', !(await vw.page.locator('#main a[href^="#/sys/"]:not(.peek a)').count()) && await href(vw.page, '#bar .nav a.nav-i[aria-current="page"]') === '#/sys/staff/today');
-  check('me view: no errors', vw.errors.length === 0, vw.errors.join(' | '));
-  if (SHOTS) await vw.page.screenshot({ path: join(SHOTS, 'system-me-view-1440-dark.png') });
+  check('progress, a commander: the trainee\'s name, that it is only for reading, and the way back', norm(await text(vw.page, '.hello h1')) === 'ההתקדמות של חניכה לדוגמה' && /לצפייה בלבד.*היום ב-09:20/.test(norm(await text(vw.page, '.hello p'))) && await href(vw.page, '#main > .back') === '#/sys/staff/trainees' && norm(await text(vw.page, '#main > .back')) === 'למערכת המפקדים', await text(vw.page, '.hello'));
+  check('progress, a commander: the trainee\'s record, not this browser\'s', /^4 מתוך 69 נושאים/.test(norm(await text(vw.page, '.hello p'))) && /תוצאה במבחן התרגול 85/.test(await said(vw.page, 'ap01')) && /עוד לא התחיל/.test(await said(vw.page, 'ap05')), await text(vw.page, '.hello p'));
+  check('progress, a commander: nothing is written to this browser', J(vk) === J({ 'campus:apollo-05:done': '{"t1":1}' }), J(vk));
+  check('progress, a commander: no details, no copy, and none of the trainee\'s links open; the bar marks the commanders\' system', !(await vw.page.locator('#myAcct, [data-me="save"], #main a[href]:not(.back)').count()) && await href(vw.page, '#bar .nav a.nav-i[aria-current="page"]') === '#/sys/staff/today');
+  await vw.page.click(win('ap01'));
+  const vr = await rows(vw.page);
+  check('progress, a commander: a chapter opens here too', await opened(vw.page) === 'ap01' && vr.length === ch1.lessons.length + 2 && vr[0].done && !vr[2].done && vr.every((r) => !r.u), J(vr.map((r) => r.say)));
+  check('progress, a commander: no errors', vw.errors.length === 0, vw.errors.join(' | '));
+  if (SHOTS) await vw.page.screenshot({ path: join(SHOTS, 'system-me-view-1440.png') });
   await vw.ctx.close();
   const vn = await open('/maslul/#/sys/me/view', { note: BOSS });
   await went(vn.page, '#/sys/staff/trainees', 15000);
-  check('me view with nothing to show: back to the trainees of the commanders\' system', new URL(vn.page.url()).hash === '#/sys/staff/trainees', vn.page.url());
+  check('progress, a commander, with nothing to show: back to the trainees of the commanders\' system', new URL(vn.page.url()).hash === '#/sys/staff/trainees', vn.page.url());
   await vn.ctx.close();
   const hm = await open('/maslul/#/sys', { note: COHORT, store: Object.assign({ 'etz7-state:solo': partway() }, meRec()) });
-  check('me: "ההתקדמות שלי" is a place of the system, and opens here', norm(await text(hm.page, '#bar .nav a[href="#/sys/me"]')) === 'ההתקדמות שלי');
+  check('progress: "ההתקדמות שלי" is a place of the system, and opens here', norm(await text(hm.page, '#bar .nav a[href="#/sys/me"]')) === 'ההתקדמות שלי');
   await hm.ctx.close();
 
   /* a first visit: nothing learnt yet */
   const z = await me('/maslul/#/sys/me', { store: {} });
-  const zt = norm(await text(z.page, 'main'));
-  check('me before any lesson: what the area will show, and the first lesson as the next step', /כאן רואים הכול/.test(zt) && await href(z.page, '.me-next') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[0].id, await href(z.page, '.me-next'));
-  check('me before any lesson: no results yet, nothing to strengthen, ideas wait in the lessons', /עוד אין תוצאות/.test(await text(z.page, '#me-res')) && /ברגע שמתחילים/.test(await text(z.page, '#me-gaps')) && /302 רעיונות מחכים/.test(await text(z.page, '#me-mem')), await text(z.page, '#me-mem'));
-  check('me before any lesson: every lesson at "עוד לא התחלתי", no chapter open', await z.page.locator('.me-cells i').count() === 69 && await z.page.locator('.me-cells i.lv0').count() === 69 && await z.page.locator('details.me-ch[open]').count() === 0);
-  check('me before any lesson: the tab "אני" is on', await z.page.locator('.tabbar .tab.on[href="#/sys/me"]').count() === 1 || await z.page.locator('.tabbar').count() === 0);
-  check('me before any lesson: no errors', z.errors.length === 0, z.errors.join(' | '));
+  const zt = norm(await text(z.page, '.my-m'));
+  check('progress before any topic: one sentence, and not one zero', norm(await text(z.page, '.hello p')) === 'אחרי הנושא הראשון רואים כאן כמה התקדמת.' && !/(^|[^\d.])0([^\d]|$)/.test(zt), zt.slice(0, 200));
+  check('progress before any topic: the first chapter is open, with its topics and the way in', await opened(z.page) === 'ap01' && (await rows(z.page)).length === ch1.lessons.length + 1 && norm(await text(z.page, '.me-p .btn')) === 'להתחיל' && await href(z.page, '.me-p .btn') === '#/sys/lesson/' + ch1.id + '/open', await href(z.page, '.me-p .btn'));
+  check('progress before any topic: all 13 chapters, nothing to strengthen, and one row that opens: how it is measured', await z.page.locator('.mc-l button').count() === 13 && await z.page.locator('#me-gaps').count() === 0 && (await z.page.$$eval('.my-f .fold', (a) => a.map((x) => x.className))).join() === 'fold me-how', await z.page.locator('.my-f').innerText());
+  check('progress before any topic: the practice starts after the first topic', norm(await text(z.page, '#me-week .my-w')) === 'התרגול היומי מתחיל אחרי הנושא הראשון', await text(z.page, '#me-week .my-w'));
+  check('progress before any topic: no errors', z.errors.length === 0, z.errors.join(' | '));
   await z.ctx.close();
 
   /* partway: the picture of the record */
   const v = await me('/maslul/#/sys/me');
   const p = v.page, before = await keys(p);
-  check('me: 6 of 69 lessons passed, in the ring', /6/.test(await text(p, '.me-ring b')) && /מתוך 69/.test(await text(p, '.me-ring')), await text(p, '.me-ring'));
-  check('me: the next step is today\'s practice, which waits', await href(p, '.me-next') === '#/sys/practice' && /התרגול היומי מחכה/.test(await text(p, '.me-next')), await text(p, '.me-next'));
-  const stt = (await p.locator('.me-st').allInnerTexts()).map(norm);
-  check('me: the numbers: the streak (3, Friday and Saturday kept it), the week (1:30), the results (7 of 8 passed, average 81)', stt.length === 5 && stt[0].startsWith('3 ימים ברצף') && /1:30 שע׳/.test(stt[1]) && /^81 /.test(stt[3]) && /עברת 7 מתוך 8/.test(stt[3]), J(stt));
-  const cells = (id) => p.$$eval('details.me-ch[data-ch="' + id + '"] .me-cells i', (a) => a.map((x) => +x.className.replace(/\D/g, '')));
-  check('me: chapter 1, lesson by lesson: at day 30, at day 7, passed, passed', J(await cells('ap01')) === J([5, 4, 3, 3]), J(await cells('ap01')));
-  check('me: chapter 2: two passed, one begun, the rest not yet', J((await cells('ap02')).slice(0, 4)) === J([3, 3, 1, 0]), J(await cells('ap02')));
-  check('me: the chapter in progress is the one open, with its lessons', await p.locator('details.me-ch[open]').count() === 1 && await p.locator('details.me-ch[data-ch="ap02"][open] .me-l').count() === ch2.lessons.length);
-  const l3 = norm(await p.locator('details.me-ch[data-ch="ap02"] .me-l').nth(2).innerText());
-  check('me: the lesson tried: its result, the pass mark, the steps', /תוצאה 50/.test(l3) && /עוברים מ-80/.test(l3) && /1 מתוך/.test(l3), l3);
-  await p.click('details.me-ch[data-ch="ap01"] > summary');
-  check('me: a chapter opens on a press, with a medal for a passed chapter', await p.locator('details.me-ch[data-ch="ap01"][open]').count() === 1 && /ארד/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-medal')));
-  check('me: teaching Riki: its link in the lesson, and the lesson taught', await href(p, 'details.me-ch[data-ch="ap01"] .me-riki') === '#/sys/riki/apollo-01/t1' && /לימדת את ריקי/.test(await text(p, 'details.me-ch[data-ch="ap01"] .me-riki')));
-  const res = norm(await text(p, '#me-res'));
-  check('me: the results: the chapter exam first, the lesson checks folded, the practice note', /מבחן התרגול של הפרק/.test(await text(p, '#me-res .me-xs .me-x.big')) && /85/.test(await text(p, '#me-res .me-x.big')) && /הבדיקות של השיעורים \(7\)/.test(res) && res.includes(SYS_NOTE), res.slice(0, 160));
-  check('me: never "ציון"', noGrade(await text(p, 'main')));
-  const gaps = await p.$$eval('#me-gaps .me-g', (a) => a.map((x) => [x.getAttribute('href'), x.innerText.replace(/\s+/g, ' ')]));
-  check('me: to strengthen, first: the check of lesson 2.3, not passed yet', gaps.length && gaps[0][0] === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id && /50/.test(gaps[0][1]), J(gaps[0]));
-  check('me: to strengthen: an idea gone weak (to the practice), and what Riki still holds', gaps.some((g) => /רעיון שנחלש/.test(g[1]) && /^#\/sys\/practice/.test(g[0])) && (gaps.some((g) => /ריקי חושבת שבמסלול אין כבידה/.test(g[1])) || /ריקי חושבת/.test(await text(p, '#me-gaps'))), J(gaps.map((g) => g[1].slice(0, 40))));
-  const on = Object.keys(JSON.parse(await p.evaluate(() => localStorage.getItem('campus:course:apollo:srs'))).atoms).length;
-  const seg = await p.$$eval('#me-mem .me-seg span', (a) => a.map((x) => +x.style.flexGrow || +x.style.flex.split(' ')[0]));
-  check('me: memory by station counts every idea in the practice', seg.reduce((a, b) => a + b, 0) === on && /^3 /.test(norm(await text(p, '#me-mem .me-mst div'))), J(seg) + ' / ' + on);
-  check('me: the week: seven days, today first marked', await p.locator('#me-week .rv-bar').count() === 7 && await p.locator('#me-week .rv-bar.now').count() === 1);
-  const bd = await p.$$eval('#me-ach .me-bdg li', (a) => a.map((x) => [x.querySelector('b').innerText, x.classList.contains('got')]));
-  const got = Object.fromEntries(bd);
-  check('me: achievements: the first step, a whole chapter, Riki\'s teacher; not yet 90', got['הצעד הראשון'] && got['פרק שלם'] && got['מורה לריקי'] && got['תחנת 30'] && !got['90 ומעלה'] && !got['שבוע ברצף'], J(bd));
-  check('me: a patch for each part, none yet', await p.locator('#me-ach .me-patch').count() === MED.parts.length && await p.locator('#me-ach .me-patch.got').count() === 0);
-  await p.waitForSelector('#meAcct .me-kv', { timeout: 5000 }).catch(() => {});
-  const ac = norm(await text(p, '#meAcct'));
-  check('me: my details from the account: name, phone, the course approved, and nothing about an affiliation', /נועה לוי/.test(ac) && /050-0000000/.test(ac) && !/גוף ישן|שיוך/.test(ac) && /אושרה/.test(ac) && await href(p, '#meAcct a.btn') === '../account/index.html', ac.slice(0, 120));
+  check('progress: 6 of 69 topics and one chapter, and the ideas that come back', norm(await text(p, '.hello p')) === '6 מתוך 69 נושאים הושלמו, ופרק אחד. 28 רעיונות חוזרים בתרגול היומי.', await text(p, '.hello p'));
+  check('progress: the streak (3 days, Friday and Saturday kept it), which today\'s practice keeps', norm(await text(p, '#me-week .my-w')) === 'רצף של 3 ימים התרגול של היום שומר עליו' && await href(p, '#me-week .my-w') === '#/sys/practice' && await p.locator('#me-week .week.sm i').count() === 7, await text(p, '#me-week .my-w'));
+  check('progress: a chapter says its practice exam, the next one how many topics', /הושלם, תוצאה במבחן התרגול 85/.test(await said(p, 'ap01')) && /2 מתוך 5 נושאים הושלמו/.test(await said(p, 'ap02')) && /עוד לא התחיל/.test(await said(p, 'ap03')) && norm(await text(p, win('ap01'))) === '1 מבחן 85' && norm(await text(p, win('ap03'))) === '3', await said(p, 'ap02'));
+  const r2 = await rows(p);
+  check('progress: the chapter in progress is the one that is open: its topics, its practice exam, and Riki', await opened(p) === 'ap02' && r2.length === ch2.lessons.length + 2 && r2[0].u === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[0].id && r2[5].u === '#/sys/exam/' + ch2.id && r2[6].u === '#/sys/riki/apollo-02/t1' && norm(await text(p, '.me-p .btn')) === 'להמשיך', J(r2.map((r) => r.u)));
+  check('progress: chapter 2, topic by topic: two done, one tried (its result and the pass mark) where the learner is, the rest say nothing', J(r2.slice(0, 5).map((r) => r.say)) === J(['הושלם, תוצאה 75', 'הושלם, תוצאה 80', 'תוצאה 50, עוברים מ-80', '', '']) && J(r2.map((r) => r.done)) === J([true, true, false, false, false, false, false]) && r2.findIndex((r) => r.here) === 2 && r2.filter((r) => r.here).length === 1, J(r2.map((r) => r.say)));
+  const y0 = (await p.locator(win('ap01')).boundingBox()).y;
+  await p.click(win('ap01'));
+  const r1 = await rows(p), y1 = (await p.locator(win('ap01')).boundingBox()).y;
+  check('progress: a press opens another chapter in its place, and the window that was pressed does not move', await opened(p) === 'ap01' && await p.locator('.me-p').count() === 1 && Math.abs(y1 - y0) < 2, y0 + ' / ' + y1);
+  check('progress: chapter 1: at day 30, at day 7, done, done', J(r1.slice(0, 4).map((r) => r.say.split(',')[0])) === J(['בשליטה', 'בזיכרון', 'הושלם', 'הושלם']), J(r1.map((r) => r.say)));
+  check('progress: chapter 1: the practice exam and its result, and the topic to teach Riki', r1[4].done && r1[4].say === 'תוצאה 85' && r1[5].say === 'נושא אחד מתוך 4' && /^#\/sys\/riki\/apollo-01\/t\d$/.test(r1[5].u) && norm(await text(p, '.me-p .btn')) === 'לחזור לפרק', J(r1.slice(4)));
+  await p.click(win('ap01'));
+  check('progress: a second press closes it', await opened(p) === '' && await p.locator('.me-p').count() === 0);
+  const gaps = await p.$$eval('#me-gaps li a', (a) => a.map((x) => [x.getAttribute('href'), x.textContent.replace(/\s+/g, ' ')]));
+  check('progress: to strengthen, first: the questions of topic 2.3, not passed yet', gaps.length && gaps[0][0] === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id && /תוצאה 50/.test(gaps[0][1]), J(gaps[0]));
+  check('progress: to strengthen: an idea gone weak (to the practice), and what Riki still holds', gaps.some((g) => /חוזק הזיכרון \d+%/.test(g[1]) && /^#\/sys\/practice/.test(g[0])) && gaps.some((g) => /ריקי חושבת שבמסלול אין כבידה/.test(g[1]) && /^#\/sys\//.test(g[0])), J(gaps.map((g) => g[1].slice(0, 60))));
+  check('progress: no more than three things to strengthen at once', await p.locator('#me-gaps > ul > li').count() <= 3 && (gaps.length > 3) === (await p.locator('#me-gaps .fold').count() === 1), gaps.length);
+  const ex = await fold(p, '.me-x');
+  check('progress: the practice exams, with the note on what a result is', /^מבחני התרגול תוצאה 85/.test(ex) && ex.includes('פרק 1, ' + ch1.short) && await text(p, '.me-x .pc') === '85' && ex.includes(SYS_NOTE), ex);
+  const on = Object.keys(JSON.parse(await p.evaluate(() => localStorage.getItem('campus:course:apollo:srs'))).atoms).length, mem = await fold(p, '.me-mem');
+  const seg = await p.$$eval('.me-mem .me-seg i', (a) => a.map((x) => +x.style.flexGrow)), key = await p.$$eval('.me-mem .me-key .num', (a) => a.map((x) => parseInt(x.innerText, 10) || 1));
+  check('progress: the memory counts every idea that is in the practice, by the last repeat it passed', seg.reduce((a, b) => a + b, 0) === on && J(seg) === J(key) && /חוזק \d+%/.test(mem) && /אחרי החזרה של יום 30/.test(mem) && /עוד 274 רעיונות ייכנסו/.test(mem), J(seg) + ' / ' + on + ' ' + mem);
+  const tm = await fold(p, '.me-time');
+  check('progress: the time of the week, seven days, today marked', /^זמן הלמידה שעה ו-30 דקות השבוע/.test(tm) && await p.locator('.me-time .rv-bars > div').count() === 7 && norm(await text(p, '.me-time .rv-bars .now span')) === 'היום', tm);
+  await fold(p, '.me-ach');
+  const got = Object.fromEntries(await p.$$eval('.me-ach .me-bdg:first-of-type li', (a) => a.map((x) => [x.querySelector('b').firstChild.data, x.classList.contains('got') && /הושג/.test(x.textContent)])));
+  check('progress: achievements: the first step, a whole chapter, Riki\'s teacher, a month; not yet 90 or a week', Object.keys(got).length === 11 && got['הצעד הראשון'] && got['פרק שלם'] && got['מורה לריקי'] && got['חודש בזיכרון'] && !got['90 ומעלה'] && !got['שבוע ברצף'], J(got));
+  const parts = await p.$$eval('.me-ach h3 ~ .me-bdg li', (a) => a.map((x) => [x.querySelector('small').innerText, x.classList.contains('got')]));
+  check('progress: the parts of the course, none whole yet, and no zeros', parts.length === MED.parts.length && parts.every((x) => !x[1] && !/^0/.test(x[0])) && parts[0][0] === '1 מתוך 5 פרקים', J(parts));
+  await p.waitForSelector('#myAcct .me-kv', { timeout: 5000 }).catch(() => {});
+  const ac = norm(await text(p, '#myAcct'));
+  check('progress: my details from the account: name, phone, the course approved, and nothing about an affiliation', /נועה לוי/.test(ac) && /050-0000000/.test(ac) && !/גוף ישן|שיוך/.test(ac) && /אושרה/.test(ac) && /מפקדי הקורס/.test(ac), ac);
+  await p.click('#myAcct [data-my="edit"]');
+  check('progress: the details are changed right here', await p.locator('#myForm .in').count() >= 2 && await p.evaluate(() => document.activeElement.closest('#myForm') !== null));
+  await p.click('#myAcct [data-my="cancel"]');
+  const how = await fold(p, '.me-how');
+  check('progress: how it is measured, and that the staff see it; never "ציון" of the course', /הסגל רואה את כל התוצאות/.test(how) && noGrade(await text(p, 'main')), how.slice(0, 200));
   const dl = p.waitForEvent('download', { timeout: 5000 }).catch(() => null);
   await p.click('[data-me="save"]');
   const file = await dl;
-  check('me: a copy of the record downloads', !!file && file.suggestedFilename() === 'apollo-progress.json', file && file.suggestedFilename());
-  await p.click('#meAcct [data-me="out"]');
-  check('me: "יציאה מהחשבון" signs out', await p.evaluate(() => window.__out === 1));
+  check('progress: a copy of the record downloads', !!file && file.suggestedFilename() === 'apollo-progress.json', file && file.suggestedFilename());
+  if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-me-1440.png'), fullPage: true });
+  await p.click('#myAcct [data-my="out"]');
+  check('progress: "יציאה מהחשבון" signs out', await p.evaluate(() => window.__out === 1));
   const after = await keys(p);
   const changed = Object.keys(Object.assign({}, before, after)).filter((k) => before[k] !== after[k]);
-  check('me: nothing in the record is written by looking', changed.length === 0, changed.join(', '));
-  check('me: no errors', v.errors.length === 0, v.errors.join(' | '));
-  if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-me-1440-dark.png'), fullPage: true });
+  check('progress: nothing in the record is written by looking', changed.length === 0, changed.join(', '));
+  check('progress: no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
 
   /* details that did not arrive, a signed-out browser, a file that did not arrive */
   const e1 = await me('/maslul/#/sys/me', { acct: null });
-  check('me: no account details: how to sign in, the progress still shown', /עוד לא נכנסת לחשבון/.test(await text(e1.page, '#meAcct')) && await e1.page.locator('.me-hero').count() === 1);
+  check('progress: no account details: how to sign in, the progress still shown', /עוד לא נכנסת לחשבון/.test(await text(e1.page, '#myAcct')) && await e1.page.locator('.mc-l button').count() === 13);
   await e1.ctx.close();
   {
     const ctxx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
@@ -2051,21 +2067,25 @@ if (on('10d', 'the personal area of the in-person course')) {
     let block = true;
     await pg.route(/apollo-me\.json/, (r) => block ? r.abort() : r.continue());
     await pg.goto(BASE + '/maslul/#/sys/me');
-    await pg.waitForSelector('.empty', { timeout: 8000 }).catch(() => {});
-    check('me: the data did not arrive: a clear message and a way to try again', /ההתקדמות לא נטענה/.test(await text(pg, '.empty')) && await pg.locator('[data-me="retry"]').count() === 1);
+    await pg.waitForSelector('[data-me="retry"]', { timeout: 8000 }).catch(() => {});
+    check('progress: the data did not arrive: a clear message and a way to try again', norm(await text(pg, '.hello h1')) === 'ההתקדמות לא נטענה' && await pg.locator('[data-me="retry"]').count() === 1);
     block = false;
     await pg.click('[data-me="retry"]');
-    await pg.waitForSelector('.me-hero', { timeout: 8000 }).catch(() => {});
-    check('me: trying again draws the area', await pg.locator('.me-hero').count() === 1);
+    await pg.waitForSelector('.me .mc-l', { timeout: 8000 }).catch(() => {});
+    check('progress: trying again draws the screen', await pg.locator('.mc-l button').count() === 13);
     await ctxx.close();
   }
 
   /* on a phone */
-  const m = await me('/maslul/#/sys/me', { width: 390, scheme: 'light' });
+  const m = await me('/maslul/#/sys/me', { width: 390 });
   const top = (sel) => m.page.evaluate((q) => document.querySelector(q).getBoundingClientRect().top, sel);
-  check('me on a phone: nothing scrolls sideways, the tab "אני" is on', await sideways(m.page) <= 0 && await m.page.locator('.tabbar .tab.on[href="#/sys/me"]').count() === 1);
-  check('me on a phone: what to strengthen comes right after the numbers', await top('.me-stats') < await top('#me-gaps') && await top('#me-gaps') < await top('#me-und'));
-  if (SHOTS) await m.page.screenshot({ path: join(SHOTS, 'system-me-390-light.png'), fullPage: true });
+  check('progress on a phone: nothing scrolls sideways, the tab "ההתקדמות" is on', await sideways(m.page) <= 0 && await m.page.locator('.tabbar .tab.on[href="#/sys/me"]').count() === 1);
+  check('progress on a phone: the chapters, what to strengthen, the rows that open, and last the streak and the details', await top('.mc-l') < await top('#me-gaps') && await top('#me-gaps') < await top('.my-f') && await top('.my-f') < await top('#me-week') && await top('#me-week') < await top('#me-det'));
+  await m.page.tap(win('ap09')).catch(() => m.page.click(win('ap09')));
+  await m.page.waitForTimeout(700);
+  const seen = await m.page.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(); return [q('.me-p').top >= q('#bar').bottom, q('.me-p').bottom <= q('.tabbar').top, q('.mc-l [aria-expanded="true"]').top >= q('#bar').bottom - 20]; });
+  check('progress on a phone: a chapter far down opens in view, between the bar and the tabs', seen.every(Boolean), J(seen));
+  if (SHOTS) await m.page.screenshot({ path: join(SHOTS, 'system-me-390.png'), fullPage: true });
   await m.ctx.close();
 }
 
@@ -2259,9 +2279,9 @@ if (on('11', 'widths')) {
   const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/me', '/maslul/#/courses', '/maslul/#/settings',
     '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2'];
   /* what a screen shows once it is ready; a screen that never gets there fails here, and not somewhere below */
-  const READY = [[/sys\/schedule$/, '.sc-board'], [/checkin$/, '.ci-hist'], [/sys\/me$/, '.me-hero'], [/sys\/riki$/, '.rk-hero'], [/sys\/riki\//, '.rk-choose'], [/lesson\//, '.les-page[data-k]'], [/exam\//, '#ask .done-s'], [/practice\/go$/, '#ask .q-t'],
+  const READY = [[/sys\/schedule$/, '.sc-board'], [/checkin$/, '.ci-hist'], [/sys\/me$/, '.me .mc-l'], [/sys\/riki$/, '.rk-hero'], [/sys\/riki\//, '.rk-choose'], [/lesson\//, '.les-page[data-k]'], [/exam\//, '#ask .done-s'], [/practice\/go$/, '#ask .q-t'],
     [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.my .mc'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set #mylook'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
-  const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .opt, .fold > summary, .lk, .mc-l a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .me-st, .me-next, .me-ch > summary, .me-x, .me-g, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
+  const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .opt, .fold > summary, .lk, .mc-l a, .mc-l button, .me-p h2, .me-gs a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));
   async function one([width, path]) {

@@ -3063,7 +3063,7 @@
   }
   function rvHow() {
     return '<ul>' + [
-      'כל רעיון חוזר אחרי 3, 7, 14 ו-30 ימים מהיום שעברת את הבדיקה של הנושא, ואחר כך ביום 90 וביום 180. בכל פעם השאלה מעמיקה.',
+      'כל רעיון חוזר אחרי 3, 7, 14 ו-30 ימים מהיום שבו הושלם הנושא, ואחר כך ביום 90 וביום 180. בכל פעם השאלה מעמיקה.',
       'אחרי תשובה נכונה מסמנים אם ידעת, התלבטת או ניחשת. ניחוש לא מקדם, והתלבטות מקרבת את החזרה הבאה.',
       'רעיון שלא נשלף חוזר מחר. שני פספוסים ברצף מחזירים אותו צעד אחד אחורה.',
       'יום נספר ברצף אחרי מפגש שלם של כ-' + RV_TARGET + ' שאלות. מפגש שנקטע נשמר, ואפשר להמשיך אותו באותו יום.',
@@ -3216,23 +3216,16 @@
     step();
   }
 
-  /* ---------- the personal area (#/sys/me) ----------
-     Ported from the personal-area page of the chapter pages (campus/me.js) into the new screens: the same record (the keys
-     above, the practice record srs, Riki's results campus:course:apollo:riki), the same levels of understanding and the same
-     rules. The text of the ideas, the pass marks and the part exams come from data/apollo-me.json (tools/build_maslul.py).
-     The details come from the campus account (campus-auth.js). Nothing is written here, except the practice opening the ideas
-     of newly passed lessons (rvSync), as on the practice screen. A commander's read-only view of a trainee stays on the old
-     page until the commanders' screens move. [Apollo adaptation] */
-  var ME = { d: null, p: null, open: null, acct: { st: 'load', me: null } };
-  var LEVELS = [
-    ['עוד לא התחלתי', 'עוד לא נפתח ולא נענה כלום בשיעור.'],
-    ['התחלתי', 'התחלת את השיעור, או ניסית את הבדיקה הקצרה שלו.'],
-    ['קראתי', 'עברת את רוב השלבים של השיעור. הבדיקה הקצרה עוד מחכה.'],
-    ['עברתי את הבדיקה', 'עברת את הבדיקה של השיעור, והרעיונות שלו נכנסו לתרגול היומי.'],
-    ['בזיכרון', 'כל הרעיונות של השיעור עברו את החזרה של יום 7.'],
-    ['שליטה', 'כל הרעיונות של השיעור עברו את החזרה של יום 30.']
-  ];
-  var STATION = ['לפני החזרה הראשונה', 'עברו את יום 3', 'עברו את יום 7', 'עברו את יום 14', 'עברו את יום 30'];
+  /* ---------- how far I am in the in-person course (#/sys/me) ----------
+     The progress screen of the campus (#/me) for one course. Its chapters are the round windows, and a press on one opens its
+     topics under its row; what is worth strengthening comes next, the streak and the details stand at the side, and the rest are
+     rows that open. It reads the record of the system (the keys above, the practice record srs, Riki's results
+     campus:course:apollo:riki); the text of the ideas, the pass marks and the exams of the parts come from data/apollo-me.json
+     (tools/build_maslul.py). Nothing is written here, except the practice taking in the ideas of the topics that were finished
+     since (rvSync), as on the practice screen. A commander opens the same screen for a trainee, read only (#/sys/me/view).
+     [Apollo adaptation] */
+  var ME = { d: null, p: null, who: '', open: null };      /* open: the chapter whose topics are open ('' none, null: the one to go on with) */
+  var STATION = ['לפני החזרה הראשונה', 'אחרי החזרה של יום 3', 'אחרי החזרה של יום 7', 'אחרי החזרה של יום 14', 'אחרי החזרה של יום 30'];
   var PRACTICE_NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';
   /* the line under every result. In the in-person system the staff see every result of every trainee and use it in their
      assessment (the user's choice in the UX research, 20.12), so there it says so; in the digital campus nobody else sees them */
@@ -3244,340 +3237,173 @@
   }
   function pct(x) { return Math.round((x || 0) * 100); }
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
-  function durMin(sec) { var m = Math.round((sec || 0) / 60); return m < 60 ? m + ' דק׳' : Math.floor(m / 60) + ':' + p2(m % 60) + ' שע׳'; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
 
-  /* everything the screen shows, read once per drawing */
-  function meModel() {
-    var d = ME.d, t = sysDay(), S = srs(), mm = ls(SK + 'maslul') || {}, time = ls(SK + 'time') || {}, riki = ((ls(SK + 'riki') || {}).topics) || {};
-    time.days = time.days || {}; time.by = time.by || {};
-    var M = { t: t, S: S, st: rvStreak(S), chs: [], tops: [], exams: [], parts: [], atoms: {} };
+  /* Everything the screen shows, read once. A topic x: best and tries of its questions, at: the step it stopped in, on: its ideas
+     that are in the practice, lvl: 0 not begun, 1 on the way, 2 done, 3 all its ideas passed the repeat of day 7, 4 of day 30.
+     A chapter c: its topics (ls), k of them done, its exam, and go: where its button leads, as on the page of the course */
+  function meModel(s, view) {
+    var d = ME.d, t = sysDay(), S = srs(), mm = ls(SK + 'maslul') || {}, time = ls(SK + 'time') || {}, riki = ((ls(SK + 'riki') || {}).topics) || {}, seen = {}, i;
+    var M = { view: !!view, t: t, S: S, run: rvStreak(S), now: nowStep(s), chs: [], tops: [], exams: [], parts: [], on: [], ideas: 0, days: time.days || {} };
     C.chapters.forEach(function (ch) {
       var cd = d.ch[ch.id]; if (!cd) return;
-      var k = 'campus:' + sysId(ch.id) + ':', read = ls(k + 'read') || {}, done = ls(k + 'done') || {}, hist = ls(k + 'hist') || {}, ex = ls(k + 'exam');
-      var eh = hist.exam || [], lastEx = eh[eh.length - 1] || null;
-      var c = { ch: ch, cd: cd, exam: ex && typeof ex === 'object' ? ex : null, examHist: eh, time: +time.by[sysId(ch.id)] || 0, pos: ls(k + 'pos'), ls: [] };
-      ch.lessons.forEach(function (L, i) {
-        var tk = 't' + (i + 1), tp = cd.t[i] || { q: null, a: [] }, m = mm[ch.id + '/' + L.id] || {}, x = { ch: ch, L: L, i: i, tk: tk, c: c }, fs = [], j;
-        for (j = 1; j <= L.steps; j++) fs.push(Math.max(0, Math.min(1, +read[tk + '-s' + j] || 0)));
-        x.fs = fs; x.readN = fs.filter(function (f) { return f >= 1; }).length; x.readF = avg(fs) || 0;
-        x.best = num(ls(k + 'quiz:' + tk));
-        x.hist = hist['quiz:' + tk] || [];
-        x.tries = Math.max(x.hist.length, x.best != null ? 1 : 0);
-        x.pass = tp.q || 0.8;
-        x.passed = !!done[tk];
-        x.examPart = (lastEx && lastEx.t && lastEx.t[tk]) || null;
-        x.atoms = tp.a.map(function (a) { var z = { id: a[0], x: a[1], st: S.atoms[a[0]] || null, x0: x }; if (!M.atoms[z.id]) M.atoms[z.id] = z; return z; });
-        var on = x.atoms.filter(function (z) { return z.st; });
-        x.on = on.length;
-        x.minLvl = on.length && on.length === x.atoms.length ? Math.min.apply(null, on.map(function (z) { return z.st.lvl; })) : 0;
-        x.strength = on.length ? avg(on.map(function (z) { return recall(z.st, t); })) : null;
-        var rk = riki[sysId(ch.id) + '/' + tk];
-        x.riki = rk && (rk.best != null || rk.self != null) ? { ai: rk.best != null ? +rk.best : null, self: rk.self != null ? +rk.self : null, proven: !!rk.proven, gaps: rk.gaps || [] } : null;
-        var w = 0, tot = 0;
-        x.why = [];
-        if (x.best != null) { w += 2; tot += 2 * x.best; x.why.push('הבדיקה של השיעור, התוצאה הטובה: ' + pct(x.best)); }
-        if (x.examPart && x.examPart[1]) { w += 2; tot += 2 * x.examPart[0] / x.examPart[1]; x.why.push('מבחן התרגול האחרון של הפרק: ' + x.examPart[0] + ' מתוך ' + x.examPart[1]); }
-        if (x.riki && x.riki.ai != null) { w += 2; tot += 2 * x.riki.ai; x.why.push('לימדת את ריקי, התוצאה הטובה: ' + pct(x.riki.ai)); }
-        else if (x.riki && x.riki.self != null) { w += 1; tot += x.riki.self; x.why.push('תרגול עצמי עם ריקי: ' + pct(x.riki.self)); }
-        x.score = w ? tot / w : null;
-        var started = x.readF > 0 || x.tries > 0 || (+m.st || 0) > 1, all = x.atoms.length && x.on === x.atoms.length;
-        x.lvl = x.passed ? (all && x.minLvl >= 4 ? 5 : all && x.minLvl >= 2 ? 4 : 3) : L.steps && x.readN / L.steps >= 0.8 ? 2 : started ? 1 : 0;
+      var k = 'campus:' + sysId(ch.id) + ':', read = ls(k + 'read') || {}, done = ls(k + 'done') || {}, hist = ls(k + 'hist') || {}, ex = ls(k + 'exam'), eh = hist.exam || [], last = eh[eh.length - 1] || {};
+      var c = { ch: ch, x: cd.x, exam: ex && typeof ex === 'object' ? ex : null, time: +(time.by || {})[sysId(ch.id)] || 0, go: chHref(s, ch), ls: [] };
+      ch.lessons.forEach(function (L, n) {
+        var tk = 't' + (n + 1), tp = cd.t[n] || { a: [] }, m = mm[ch.id + '/' + L.id] || {}, h = hist['quiz:' + tk] || [], rk = riki[sysId(ch.id) + '/' + tk], got = 0, some = false, j, f, low;
+        var x = { ch: ch, L: L, tk: tk, best: num(ls(k + 'quiz:' + tk)), pass: tp.q || 0.8, done: !!done[tk], part: (last.t && last.t[tk]) || null, on: [] };
+        for (j = 1; j <= L.steps; j++) { f = +read[tk + '-s' + j] || 0; if (f >= 1) got++; if (f > 0) some = true; }
+        x.tries = Math.max(h.length, x.best != null ? 1 : 0);
+        x.whole = L.steps > 0 && got === L.steps;
+        x.at = Math.max(+m.st || 0, got + 1);
+        tp.a.forEach(function (a) {
+          var z = { x: a[1], st: S.atoms[a[0]] || null, top: x };
+          if (z.st) x.on.push(z);
+          if (!seen[a[0]]) { seen[a[0]] = 1; M.ideas++; if (z.st) M.on.push(z); }
+        });
+        x.riki = rk && (rk.best != null || rk.self != null) ? { proven: !!rk.proven, gaps: rk.gaps || [] } : null;
+        low = x.on.length && x.on.length === tp.a.length ? Math.min.apply(null, x.on.map(function (z) { return z.st.lvl; })) : 0;
+        x.lvl = x.done ? (low >= 4 ? 4 : low >= 2 ? 3 : 2) : some || x.tries || +m.st > 1 ? 1 : 0;
         c.ls.push(x); M.tops.push(x);
-        if (x.best != null) M.exams.push({ kind: 'quiz', t: L.n, where: 'פרק ' + ch.num + ' · הבדיקה של שיעור ' + (i + 1), best: x.best, n: x.tries, pass: x.pass, passed: x.passed || x.best >= x.pass, href: lessonHref(ch, L), hist: x.hist });
       });
-      var steps = c.ls.reduce(function (a, x) { return a + x.fs.length; }, 0);
-      c.readF = steps ? c.ls.reduce(function (a, x) { return a + x.fs.reduce(function (p, f) { return p + f; }, 0); }, 0) / steps : 0;
-      c.nPassed = c.ls.filter(function (x) { return x.passed; }).length;
+      c.k = c.ls.filter(function (x) { return x.done; }).length;
       c.passed = !!(c.exam && c.exam.passed) || !!ls(k + 'rv');
-      c.started = !!c.pos || c.ls.some(function (x) { return x.lvl > 0; }) || !!c.exam;
-      var minT = Math.min.apply(null, c.ls.map(function (x) { return x.lvl; }));
-      c.medal = c.passed ? (minT >= 5 ? 'gold' : minT >= 4 ? 'silver' : 'bronze') : null;
-      if (c.exam) M.exams.push({ kind: 'exam', t: ch.short, where: 'פרק ' + ch.num + ' · מבחן התרגול של הפרק', best: c.exam.best != null ? +c.exam.best : +c.exam.score || 0,
-        n: Math.max(eh.length, 1), pass: cd.x ? cd.x.pass : 0.7, passed: !!c.exam.passed, href: SYS.exam + ch.id, hist: eh });
+      c.begun = !!ls(k + 'pos') || !!c.exam || c.ls.some(function (x) { return x.lvl > 0; });
+      c.res = c.exam ? pct(c.exam.best != null ? c.exam.best : c.exam.score) : null;
+      if (c.exam) M.exams.push({ t: 'פרק ' + ch.num + ', ' + ch.short, res: c.res, pass: pct(cd.x ? cd.x.pass : 0.7), ok: !!c.exam.passed, hist: eh });
       M.chs.push(c);
     });
     (d.parts || []).forEach(function (p) {
-      var res = p.x ? ls('campus:' + p.x.id + ':exam') : null, h = p.x ? (((ls('campus:' + p.x.id + ':hist') || {}).exam) || []) : [];
-      var list = M.chs.filter(function (c) { return p.ids.indexOf(c.ch.id) >= 0; });
-      M.parts.push({ p: p, res: res, list: list, passed: list.filter(function (c) { return c.passed; }).length });
-      if (res) M.exams.push({ kind: 'part', t: p.x.t, where: p.t, best: res.best != null ? +res.best : +res.score || 0, n: Math.max(h.length, 1), pass: p.x.pass, passed: !!res.passed, href: SYS.exam + 'part/' + p.x.id.replace(/^apollo-/, ''), hist: h });
+      var id = p.x && p.x.id, ex = id ? ls('campus:' + id + ':exam') : null, list = M.chs.filter(function (c) { return p.ids.indexOf(c.ch.id) >= 0; }), ok = !p.x || !!(ex && ex.passed);
+      if (!list.length) return;
+      M.parts.push({ n: p.t.replace(/^חלק\s+\S+\s*·\s*/, ''), pic: list[0].ch.win, k: list.filter(function (c) { return c.passed; }).length, of: list.length, ok: ok, x: !!p.x });
+      if (ex) M.exams.push({ t: p.x.t, res: pct(ex.best != null ? ex.best : ex.score), pass: pct(p.x.pass), ok: !!ex.passed, hist: ((ls('campus:' + id + ':hist') || {}).exam) || [] });
     });
-    var all = Object.keys(M.atoms).map(function (a) { return M.atoms[a]; });
-    M.nAtoms = all.length; M.on = all.filter(function (z) { return z.st; });
     M.strength = M.on.length ? avg(M.on.map(function (z) { return recall(z.st, t); })) : null;
-    M.nPassed = M.tops.filter(function (x) { return x.passed; }).length;
-    var steps = M.tops.reduce(function (a, x) { return a + x.fs.length; }, 0);
-    M.readN = M.tops.reduce(function (a, x) { return a + x.readN; }, 0); M.steps = steps;
-    M.readF = steps ? M.tops.reduce(function (a, x) { return a + x.fs.reduce(function (p, f) { return p + f; }, 0); }, 0) / steps : 0;
-    M.weekSec = 0; for (var d0 = t - 6; d0 <= t; d0++) M.weekSec += +time.days[d0] || 0;
-    M.allSec = Object.keys(time.days).reduce(function (a, k2) { return a + (+time.days[k2] || 0); }, 0);
-    M.days = time.days;
-    M.examAvg = M.exams.length ? avg(M.exams.map(function (e) { return e.best; })) : null;
-    M.examPassed = M.exams.filter(function (e) { return e.passed; }).length;
-    M.reviewOk = (S.log || []).reduce(function (a, l) { return a + (+l.ok || 0); }, 0);
-    M.reviewN = (S.log || []).reduce(function (a, l) { return a + (+l.n || 0); }, 0);
-    M.any = M.tops.some(function (x) { return x.lvl > 0; }) || M.exams.length > 0 || M.on.length > 0 || M.allSec > 0;
+    M.k = M.tops.filter(function (x) { return x.done; }).length;
+    M.full = M.chs.filter(function (c) { return c.passed; }).length;
+    M.week = 0; for (i = t - 6; i <= t; i++) M.week += +M.days[i] || 0;
+    M.time = Object.keys(M.days).reduce(function (a, x) { return a + (+M.days[x] || 0); }, 0);
+    M.right = (S.log || []).reduce(function (a, l) { return a + (+l.ok || 0); }, 0);
+    M.any = M.chs.some(function (c) { return c.begun; }) || M.exams.length > 0 || M.on.length > 0;
     return M;
   }
 
-  /* ---- one clear thing to do now ---- */
-  function meNext(M) {
-    var pr = sysPractice();
-    if (pr.k === 'due' && M.on.length) return { k: 'היום', t: 'התרגול היומי מחכה', d: 'כחמש דקות של שאלות קצרות מהשיעורים שעברת. רק מפגש שלם נספר ברצף.', href: SYS.practice, b: 'לתרגול' };
-    var failed = M.tops.filter(function (x) { return !x.passed && x.tries > 0; })[0];
-    if (failed) return { k: 'בדיקה קצרה', t: 'לנסות שוב את הבדיקה של השיעור', d: 'פרק ' + failed.ch.num + ' · ' + failed.L.n + '. התוצאה הטובה שלך ' + pct(failed.best) + ', ועוברים מ-' + pct(failed.pass) + '.', href: lessonHref(failed.ch, failed.L), b: 'לשיעור' };
-    var n = nowStep(state());
-    if (n.L) return { k: n.f > 0 ? 'ממשיכים' : 'השיעור הבא', t: n.L.n, d: 'פרק ' + n.ch.num + ' · שיעור ' + n.i + ' מתוך ' + n.ch.lessons.length + ', בערך ' + minText(n.left) + '.', href: lessonHref(n.ch, n.L), b: n.f > 0 ? 'להמשיך' : 'להתחיל' };
-    if (courseDone(state()) < C.chapters.length) return { k: 'מבחן תרגול', t: 'מבחן התרגול של פרק ' + n.ch.num, d: 'כל השיעורים בפרק מאחורייך. המבחן סוגר אותו, ועוברים מ-70.', href: SYS.exam + n.ch.id, b: 'למבחן' };
-    return { k: 'מצוין', t: 'עברת את כל מה שעלה עד עכשיו', d: 'התרגול היומי שומר את החומר טרי עד הפרקים הבאים.', href: SYS.practice, b: 'לתרגול היומי' };
+  /* ---- the words ---- */
+  function doneText(k, n) { return !k ? 'עוד לא הושלם נושא' : k === n ? 'כל ' + n + ' הנושאים הושלמו' : k === 1 ? 'נושא אחד מתוך ' + n + ' הושלם' : k + ' מתוך ' + n + ' נושאים הושלמו'; }
+  function meSay(M) {
+    if (!M.k) return M.view ? 'עוד לא הושלם נושא.' : 'אחרי הנושא הראשון רואים כאן כמה התקדמת.';
+    return doneText(M.k, M.tops.length) + (M.full ? ', ו' + (M.full === 1 ? 'פרק אחד' : '-' + M.full + ' פרקים') : '') + '.' + (M.on.length ? ' ' + (M.on.length === 1 ? 'רעיון אחד חוזר' : M.on.length + ' רעיונות חוזרים') + ' בתרגול היומי.' : '');
+  }
+  function topicSay(x) {                         /* where a topic stands */
+    var r = x.best != null ? 'תוצאה ' + pct(x.best) : '';
+    if (x.done) return ['הושלם', 'בזיכרון', 'בשליטה'][x.lvl - 2] + (r ? ', ' + r : '');
+    if (r) return r + ', עוברים מ-' + pct(x.pass);
+    return !x.lvl ? '' : x.whole || x.at > x.L.steps ? 'נשארו השאלות' : 'צעד ' + x.at + ' מתוך ' + x.L.steps;
   }
 
-  /* ---- what to strengthen, most important first ---- */
+  /* ---- what to strengthen, the most important first; a topic is named once ---- */
   function meGaps(M) {
-    var out = [], t = M.t;
-    M.tops.forEach(function (x) {
-      var where = 'פרק ' + x.ch.num + ' · שיעור ' + (x.i + 1);
-      if (!x.passed && x.tries > 0) out.push({ p: 1, k: 'בדיקה קצרה', icn: 'repeat', t: x.L.n, where: where, d: 'התוצאה הטובה שלך ' + pct(x.best) + ', ועוברים מ-' + pct(x.pass) + '. כדאי לעבור שוב על מה שטעית בו ולנסות שוב.', href: lessonHref(x.ch, x.L), b: 'לשיעור' });
-      if (x.examPart && x.examPart[1] && x.examPart[0] / x.examPart[1] < 0.6) out.push({ p: 2, k: 'מבחן התרגול של הפרק', icn: 'trophy', t: x.L.n, where: where, d: 'במבחן האחרון של הפרק ענית נכון על ' + x.examPart[0] + ' מתוך ' + x.examPart[1] + ' השאלות בשיעור הזה.', href: lessonHref(x.ch, x.L), b: 'לשיעור' });
-    });
+    var out = [], named = [], t = M.t;
+    function topic(p, x, say) { if (named.indexOf(x) < 0) { named.push(x); out.push({ p: p, t: x.L.n, d: 'פרק ' + x.ch.num + '. ' + say, u: lessonHref(x.ch, x.L) }); } }
+    M.tops.forEach(function (x) { if (!x.done && x.best != null) topic(1, x, 'תוצאה ' + pct(x.best) + ' בשאלות של הנושא, עוברים מ-' + pct(x.pass)); });
+    M.tops.forEach(function (x) { if (x.part && x.part[1] && x.part[0] / x.part[1] < 0.6) topic(2, x, (x.part[0] === 1 ? 'תשובה נכונה אחת' : x.part[0] ? x.part[0] + ' תשובות נכונות' : 'אף תשובה נכונה') + ' מתוך ' + x.part[1] + ' במבחן התרגול של הפרק'); });
     M.on.filter(function (z) { return recall(z.st, t) < 0.5 || z.st.fails > 0 || z.st.due < t - 1; })
       .sort(function (a, b) { return recall(a.st, t) - recall(b.st, t); }).slice(0, 3).forEach(function (z) {
-        var x = z.x0, now = z.st.due <= t;
-        out.push({ p: 3, k: 'רעיון שנחלש', icn: 'bulb', t: z.x, where: 'פרק ' + x.ch.num + ' · ' + x.L.n,
-          d: 'חוזק הזיכרון ' + pct(recall(z.st, t)) + '%' + (z.st.fails ? ', ובחזרה האחרונה הוא לא נשלף' : '') + (now ? '. הוא כבר בתרגול של היום.' : '. אפשר לחזק אותו בתרגול של הפרק.'),
-          href: now ? SYS.practice : '#/sys/practice/ch/' + sysId(x.ch.id), b: 'לתרגול' });
+        var n = z.top.ch.num, now = z.st.due <= t;
+        out.push({ p: 3, t: z.x, d: 'פרק ' + n + '. חוזק הזיכרון ' + pct(recall(z.st, t)) + '%' + (now ? ', והרעיון מחכה בתרגול של היום' : ''), u: now ? SYS.practice : '#/sys/practice/ch/' + sysId(z.top.ch.id) });
       });
-    var rg = [];
-    M.tops.forEach(function (x) { if (x.riki && !x.riki.proven) x.riki.gaps.forEach(function (g) { if (g && g.text && !rg.some(function (o) { return o.x === x && o.g.text === g.text; })) rg.push({ x: x, g: g }); }); });
-    rg.slice(0, 2).forEach(function (r) {
-      var hole = r.g.kind === 'hole';
-      out.push({ p: 3.5, k: hole ? 'טעות שריקי עוד מחזיקה בה' : 'שאלה שריקי לא ידעה', icn: 'chat', t: r.g.text, where: 'פרק ' + r.x.ch.num + ' · ' + r.x.L.n,
-        d: hole ? 'אחרי ההסבר שלך ריקי עדיין חושבת כך. כדאי לחזור לשיעור ולנסות ללמד אותה שוב.' : 'ריקי לא ידעה לענות עליה רק ממה שרשמה מההסבר שלך.', href: rkLessonHref(sysId(r.x.ch.id), r.g.anchor), b: 'לשיעור' });
+    var held = [];
+    M.tops.forEach(function (x) { if (x.riki && !x.riki.proven) x.riki.gaps.forEach(function (g) { if (g && g.text && !held.some(function (o) { return o.x === x && o.g.text === g.text; })) held.push({ x: x, g: g }); }); });
+    held.slice(0, 2).forEach(function (h) {
+      out.push({ p: 4, t: h.g.text, d: 'פרק ' + h.x.ch.num + '. ' + (h.g.kind === 'hole' ? 'ריקי עדיין חושבת כך אחרי ההסבר' : 'ריקי לא ידעה לענות על זה ממה שהוסבר לה'), u: rkLessonHref(sysId(h.x.ch.id), h.g.anchor) });
     });
-    M.tops.forEach(function (x) {
-      if (x.passed || x.readF === 0 || x.readN === x.fs.length) return;     /* only lessons begun and left in the middle */
-      out.push({ p: 5, k: 'שיעור באמצע', icn: 'book', t: x.L.n, where: 'פרק ' + x.ch.num + ' · שיעור ' + (x.i + 1), d: 'עברת ' + x.readN + ' מתוך ' + x.fs.length + ' שלבים.', href: lessonHref(x.ch, x.L), b: 'להמשיך' });
-    });
+    M.tops.forEach(function (x) { if (x.lvl === 1 && !x.tries && x.L !== M.now.L) topic(5, x, 'הנושא נעצר באמצע, ' + topicSay(x)); });
     return out.sort(function (a, b) { return a.p - b.p; });
   }
 
-  /* ---- achievements: the old page's, without the ones of the chapter pages alone (checks in the text, videos) ---- */
+  /* ---- achievements: name, how, icon, reached, and how far for those that are counted ---- */
   function meBadges(M) {
-    var on = M.on;
     return [
-      { n: 'הצעד הראשון', how: 'לעבור את הבדיקה של שיעור ראשון', icn: 'check', got: M.nPassed >= 1 },
-      { n: 'שיעור שלם', how: 'לעבור את כל השלבים של שיעור', icn: 'book', got: M.tops.some(function (x) { return x.fs.length && x.readN === x.fs.length; }) },
-      { n: 'בדיקה מושלמת', how: '100 בבדיקה של שיעור', icn: 'star', got: M.tops.some(function (x) { return x.best != null && x.best >= 1; }) },
-      { n: 'פרק שלם', how: 'לעבור את מבחן התרגול של פרק', icn: 'trophy', got: M.chs.some(function (c) { return c.passed; }) },
-      { n: '90 ומעלה', how: '90 ומעלה במבחן התרגול של פרק', icn: 'star', got: M.exams.some(function (e) { return e.kind !== 'quiz' && e.best >= 0.9; }) },
-      { n: '20 שליפות', how: '20 תשובות נכונות בתרגול היומי', icn: 'repeat', got: M.reviewOk >= 20, prog: [M.reviewOk, 20] },
-      { n: '3 ימים ברצף', how: 'שלושה ימי תרגול ברצף', icn: 'flame', got: M.st.best >= 3, prog: [M.st.n, 3] },
-      { n: 'שבוע ברצף', how: 'שבעה ימי תרגול ברצף', icn: 'calendar', got: M.st.best >= 7, prog: [M.st.n, 7] },
-      { n: 'תחנת 30', how: 'רעיון שעבר את החזרה של יום 30', icn: 'path', got: on.some(function (z) { return z.st.lvl >= 4; }) },
-      { n: 'מורה לריקי', how: 'ללמד את ריקי שיעור עד שהיא עוברת את הבוחן רק ממה שרשמה', icn: 'chat', got: M.tops.some(function (x) { return x.riki && x.riki.proven; }) },
-      { n: 'סוגרים חלק', how: 'לעבור את מבחן התרגול של חלק בקורס', icn: 'users', got: M.parts.some(function (p) { return p.res && p.res.passed; }) }
+      ['הצעד הראשון', 'נושא ראשון שהושלם', 'check', M.k >= 1],
+      ['נושא שלם', 'כל הצעדים של נושא אחד', 'book', M.tops.some(function (x) { return x.whole; })],
+      ['בלי טעויות', '100 בשאלות של נושא אחד', 'star', M.tops.some(function (x) { return x.best != null && x.best >= 1; })],
+      ['פרק שלם', 'מעבר של מבחן תרגול בסוף פרק', 'trophy', M.full >= 1],
+      ['90 ומעלה', 'במבחן תרגול אחד', 'star', M.exams.some(function (e) { return e.res >= 90; })],
+      ['20 שליפות', '20 תשובות נכונות בתרגול היומי', 'repeat', M.right >= 20, M.right / 20],
+      ['3 ימים ברצף', 'של תרגול יומי', 'flame', M.run.best >= 3, M.run.n / 3],
+      ['שבוע ברצף', 'של תרגול יומי', 'calendar', M.run.best >= 7, M.run.n / 7],
+      ['חודש בזיכרון', 'רעיון שעבר את החזרה של יום 30', 'bulb', M.on.some(function (z) { return z.st.lvl >= 4; })],
+      ['מורה לריקי', 'ריקי ענתה נכון על כל השאלות בנושא אחד', 'chat', M.tops.some(function (x) { return x.riki && x.riki.proven; })],
+      ['חלק שלם', 'מעבר של המבחן בסוף חלק בקורס', 'path', M.parts.some(function (p) { return p.x && p.ok; })]
     ];
-  }
-  function mePatch(i) {
-    var L = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'][i] || String(i + 1);
-    return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="p-out"/><circle cx="50" cy="50" r="39" class="p-in"/>' +
-      '<ellipse class="p-orbit" cx="50" cy="56" rx="33" ry="10" transform="rotate(-16 50 56)"/><circle class="p-sat" cx="80" cy="45.5" r="3.6"/>' +
-      '<text x="50" y="68" text-anchor="middle" class="p-l">' + L + '</text>' +
-      '<path class="p-star" d="M50 15l1.6 3.4 3.7.4-2.8 2.5.8 3.6L50 23.1l-3.3 1.8.8-3.6-2.8-2.5 3.7-.4z"/></svg>';
   }
 
   /* ---- drawing ---- */
-  function meCard(id, title, side, body) {
-    return '<section class="card me-card" id="' + id + '" aria-labelledby="' + id + '-h"><div class="card-h"><h2 id="' + id + '-h">' + title + '</h2>' + (side ? '<small>' + side + '</small>' : '') + '</div>' + body + '</section>';
+  function meWin(c, open) {
+    var n = c.ls.length, say = c.passed ? (c.res != null ? 'מבחן ' + c.res : 'הושלם') : c.k ? c.k + ' מתוך ' + n : c.begun ? 'התחיל' : '';
+    return '<li><button type="button" data-ch="' + c.ch.id + '" aria-expanded="' + !!open + '" title="' + esc(c.ch.short) + '" aria-label="' +
+      esc('פרק ' + c.ch.num + ', ' + c.ch.short + ', ' + (c.passed ? 'הושלם' + (c.res != null ? ', תוצאה במבחן התרגול ' + c.res : '') : c.k ? doneText(c.k, n) : c.begun ? 'התחיל' : 'עוד לא התחיל')) + '">' +
+      porthole(c.ch.win || C.cat.cover, c.passed ? 1 : c.k / (n + 1)) + '<b aria-hidden="true">' + c.ch.num + '</b><small aria-hidden="true">' + esc(say) + '</small></button></li>';
   }
-  function meHero(M) {
-    var ns = meNext(M), of = M.tops.length, f = of ? M.nPassed / of : 0;
-    var lead = M.any
-      ? 'עברת ' + M.nPassed + ' מתוך ' + of + ' שיעורים, ועברת ' + pct(M.readF) + '% מהשלבים.' + (M.on.length ? ' ' + M.on.length + ' רעיונות כבר בתרגול היומי.' : '')
-      : 'כאן רואים הכול: אילו שיעורים עברת, התוצאות של הבדיקות והמבחנים, ועד כמה החומר יושב בזיכרון. הכול מתמלא תוך כדי הלימוד.';
-    return '<section class="me-hero card" aria-label="ההתקדמות שלי">' +
-      '<div class="me-ring" style="--p:' + Math.round(f * 100) + '" role="img" aria-label="' + esc(M.nPassed + ' מתוך ' + of + ' שיעורים עברו') + '"><span><b class="num">' + M.nPassed + '</b><small>מתוך ' + of + '</small><em>שיעורים עברו</em></span></div>' +
-      '<div class="me-hero-t"><p>' + esc(lead) + '</p>' +
-      '<a class="me-next" href="' + ns.href + '"><span class="grow"><small>' + esc('הצעד הבא · ' + ns.k) + '</small><b>' + esc(ns.t) + '</b><span>' + esc(ns.d) + '</span></span><span class="btn pri sm">' + esc(ns.b) + '</span></a></div></section>';
+  /* the topics of a chapter, its practice exam, and teaching Riki what was learnt */
+  function mePanel(M, c) {
+    var n = c.ls.length, on = M.any && M.now.ch === c.ch, taught = c.ls.filter(function (x) { return x.riki && x.riki.proven; }).length, free = c.ls.filter(function (x) { return x.done && !(x.riki && x.riki.proven); })[0];
+    function row(u, name, say, done, here) { return '<li><a' + (M.view ? '' : ' href="' + u + '"') + (here ? ' class="here"' : '') + '><span class="m">' + (done ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(name) + '</span><small>' + esc(say) + '</small></a></li>'; }
+    return '<li class="me-p"><div class="mc-h"><div class="grow"><h2>' + esc('פרק ' + c.ch.num + ', ' + c.ch.short) + '</h2><p>' +
+      esc((c.begun ? doneText(c.k, n) + (c.time >= 60 ? '. ' + longText(c.time / 60) + ' של למידה' : '') : topicsText(n) + ', ' + longText(sumMin(c.ch.lessons))) + '.') + '</p></div>' +
+      (M.view ? '' : '<a class="btn ghost" href="' + c.go + '">' + (c.passed ? 'לחזור לפרק' : c.begun ? 'להמשיך' : 'להתחיל') + '</a>') + '</div><ol class="tps">' +
+      c.ls.map(function (x) { return row(lessonHref(c.ch, x.L), x.L.n, topicSay(x), x.done, on && M.now.L === x.L); }).join('') +
+      row(SYS.exam + c.ch.id, 'מבחן התרגול של הפרק', c.res != null ? 'תוצאה ' + c.res + (c.passed ? '' : ', עוברים מ-' + pct(c.x ? c.x.pass : 0.7)) : c.x ? c.x.n + ' שאלות, עוברים מ-' + pct(c.x.pass) : '', c.passed, on && !M.now.L) +
+      (ME.d.riki && c.k ? row(free ? rkHref(sysId(c.ch.id), free.tk) : '#/sys/riki', M.view ? 'מה ריקי למדה' : 'ללמד את ריקי', (taught === 1 ? 'נושא אחד' : taught || 'עוד לא') + (taught ? ' מתוך ' + n : ''), taught === n) : '') + '</ol></li>';
   }
-  function meStats(M) {
-    var st = M.st, sun = M.t - rvWd(M.t), dots = '';
-    for (var i = 0; i < 7; i++) dots += '<i class="' + (M.S.days[sun + i] ? 'on' : '') + (sun + i === M.t ? ' now' : '') + (i >= 5 ? ' rest' : '') + '"></i>';
-    function tile(cls, icn, v, l, s, extra) { return '<div class="me-st ' + cls + '">' + ic(icn) + '<b class="num">' + v + '</b><span>' + l + '</span><small>' + esc(s) + '</small>' + (extra || '') + '</div>'; }
-    return '<section class="me-stats" aria-label="במבט אחד">' +
-      tile('fl', 'flame', st.n, st.n === 1 ? 'יום ברצף' : 'ימים ברצף', 'שיא ' + st.best + (st.today ? ' · היום נספר' : ''), '<span class="me-dots" aria-hidden="true">' + dots + '</span>') +
-      tile('pri', 'calendar', esc(durMin(M.weekSec)), 'זמן למידה השבוע', 'מתחילת הקורס: ' + durMin(M.allSec)) +
-      tile('teal', 'book', pct(M.readF) + '%', 'מהשלבים עברת', M.readN + ' מתוך ' + M.steps + ' שלבים') +
-      tile('sun', 'check', M.examAvg == null ? '–' : pct(M.examAvg), 'תוצאה ממוצעת', M.exams.length ? 'עברת ' + M.examPassed + ' מתוך ' + M.exams.length + ' שניסית' : 'עוד אין תוצאות') +
-      tile('vio', 'bulb', M.on.length, 'רעיונות בתרגול', M.strength == null ? 'נכנסים אחרי הבדיקה של השיעור' : 'חוזק זיכרון ממוצע ' + pct(M.strength) + '%') +
-      '</section>';
+  function meGapsHtml(M) {
+    var G = meGaps(M);
+    function list(a) { return '<ul class="rows me-gs">' + a.map(function (g) { return '<li><a' + (M.view ? '' : ' href="' + g.u + '"') + '><span class="grow"><b>' + esc(g.t) + '</b><small>' + esc(g.d) + '</small></span>' + (M.view ? '' : ic('chev')) + '</a></li>'; }).join('') + '</ul>'; }
+    return G.length ? '<section id="me-gaps"><h2>מה כדאי לחזק</h2>' + list(G.slice(0, 3)) + (G.length > 3 ? fold(G.length === 4 ? 'עוד אחד' : 'עוד ' + (G.length - 3), '', list(G.slice(3))) : '') + '</section>' : '';
   }
-  function meCells(c) {
-    return '<span class="me-cells" role="img" aria-label="' + esc(c.ls.map(function (x) { return 'שיעור ' + (x.i + 1) + ': ' + LEVELS[x.lvl][0]; }).join(', ')) + '">' +
-      c.ls.map(function (x) { return '<i class="lv' + x.lvl + '" title="' + esc('שיעור ' + (x.i + 1) + ': ' + x.L.n + ' · ' + LEVELS[x.lvl][0]) + '">' + (x.i + 1) + '</i>'; }).join('') + '</span>';
-  }
-  function meLesson(x) {
-    var dots = x.fs.map(function (f, j) { return '<i class="' + (f >= 1 ? 'on' : f > 0 ? 'half' : '') + '" title="' + esc('שלב ' + (j + 1) + ': ' + (f >= 1 ? 'עברת' : f > 0 ? 'באמצע' : 'עוד לא')) + '"></i>'; }).join('');
-    var check = x.best != null
-      ? '<span class="chip ' + (x.passed ? 'ok' : 'coral') + '">' + (x.passed ? ic('check') : '') + 'תוצאה <b class="num">' + pct(x.best) + '</b></span><small>' + (x.passed ? 'עברת' : 'עוד לא, עוברים מ-' + pct(x.pass)) + (x.tries > 1 ? ' · ' + x.tries + ' ניסיונות' : '') + '</small>'
-      : '<small class="mut">' + (x.passed ? 'עברת' : 'עוד לא ניסית') + '</small>';
-    var mem;
-    if (!x.atoms.length) mem = '<small class="mut">אין רעיונות לתרגול</small>';
-    else if (!x.on) mem = '<small class="mut">' + (x.atoms.length === 1 ? 'רעיון אחד ייכנס' : x.atoms.length + ' רעיונות ייכנסו') + ' לתרגול אחרי הבדיקה</small>';
-    else {
-      var top = Math.min.apply(null, x.atoms.map(function (z) { return z.st ? Math.min(4, z.st.lvl) : 0; }));
-      mem = '<span class="me-mtr" role="img" aria-label="' + esc('חוזק זיכרון ' + pct(x.strength) + '%') + '"><i style="width:' + pct(x.strength) + '%"></i></span><small>' + esc('חוזק ' + pct(x.strength) + '% · ' + STATION[top]) + '</small>';
-    }
-    var rk = '';
-    if (ME.d.riki && (x.riki || x.passed)) {
-      var r = x.riki, best = r ? (r.ai != null ? r.ai : r.self) : null;
-      rk = '<a class="me-riki' + (r && r.proven ? ' ok' : '') + '" href="' + rkHref(sysId(x.ch.id), x.tk) + '">' + ic('chat') + esc(r && r.proven ? 'לימדת את ריקי' : r ? 'ריקי ' + pct(best) + '%' + (r.ai == null ? ' (תרגול עצמי)' : '') : 'ללמד את ריקי') + '</a>';
-    }
-    return '<li class="me-l">' +
-      '<a class="me-l-t" href="' + lessonHref(x.ch, x.L) + '"><small>שיעור ' + (x.i + 1) + '</small><b>' + esc(x.L.n) + '</b></a>' +
-      '<span class="me-l-c" data-h="שלבים"><span class="me-steps" aria-label="' + esc('עברת ' + x.readN + ' מתוך ' + x.fs.length + ' שלבים') + '">' + dots + '</span><small>' + x.readN + ' מתוך ' + x.fs.length + '</small></span>' +
-      '<span class="me-l-c" data-h="בדיקה">' + check + '</span>' +
-      '<span class="me-l-c" data-h="זיכרון">' + mem + '</span>' +
-      '<span class="me-l-c" data-h="רמה"><span class="me-lv lv' + x.lvl + '" title="' + esc(LEVELS[x.lvl][1]) + '"><i></i>' + LEVELS[x.lvl][0] + '</span>' +
-        (x.score != null ? '<small title="' + esc(x.why.join(' · ')) + '">מדד הבנה <b class="num">' + pct(x.score) + '</b></small>' : '') + rk + '</span></li>';
-  }
-  function meChapter(c, open) {
-    var ch = c.ch, ex = c.exam, x = ch.lessons.length;
-    var foot = (ex ? '<span>' + ic('trophy') + 'מבחן התרגול של הפרק: תוצאה <b class="num">' + pct(ex.best != null ? ex.best : ex.score) + '</b>' + (c.examHist.length > 1 ? ' · ' + c.examHist.length + ' ניסיונות' : '') + ' · ' + (ex.passed ? 'עברת' : 'עוד לא') + '</span>'
-      : '<span>' + ic('trophy') + 'מבחן התרגול של הפרק: עוד לא' + (c.cd.x ? ' · ' + c.cd.x.n + ' שאלות, עוברים מ-' + pct(c.cd.x.pass) : '') + '</span>') +
-      (c.time ? '<span>' + ic('calendar') + esc(durMin(c.time) + ' של למידה בפרק') + '</span>' : '');
-    var go = c.nPassed < x ? (function () { var L = c.ls.filter(function (y) { return !y.passed; })[0].L; return '<a class="btn ghost sm" href="' + lessonHref(ch, L) + '">' + (c.started ? 'להמשיך בפרק' : 'לפתוח את הפרק') + '</a>'; })()
-      : '<a class="btn ghost sm" href="' + SYS.exam + ch.id + '">' + (c.passed ? 'למבחן התרגול, שוב' : 'למבחן התרגול') + '</a>';
-    return '<details class="me-ch' + (c.passed ? ' done' : '') + '" data-ch="' + ch.id + '"' + (open ? ' open' : '') + '><summary>' +
-      '<span class="me-n' + (c.passed ? ' ok' : '') + '">' + (c.passed ? ic('check') : ch.num) + '</span>' +
-      '<span class="grow me-ch-t"><b>' + esc(ch.short) + '</b><small>' + esc(c.nPassed + ' מתוך ' + x + ' שיעורים' + (c.time ? ' · ' + durMin(c.time) : '')) + '</small></span>' +
-      meCells(c) + (c.medal ? '<span class="me-medal ' + c.medal + '">' + { bronze: 'ארד', silver: 'כסף', gold: 'זהב' }[c.medal] + '</span>' : '') + ic('chev', 'me-chev') + '</summary>' +
-      '<div class="me-ch-b"><ul class="me-ls">' + c.ls.map(meLesson).join('') + '</ul><div class="me-ch-f">' + foot + go + '</div></div></details>';
-  }
-  function meUnderstanding(M) {
-    if (ME.open == null) { var auto = M.chs.filter(function (c) { return c.started && !c.passed; })[0] || M.chs.filter(function (c) { return c.started; })[0]; ME.open = {}; if (auto) ME.open[auto.ch.id] = 1; }
-    var legend = '<div class="me-legend" aria-label="מקרא הרמות">' + LEVELS.map(function (L, k) { return '<span title="' + esc(L[1]) + '"><i class="lv' + k + '"></i>' + L[0] + '</span>'; }).join('') + '</div>';
-    var body = M.parts.map(function (p) {
-      if (!p.list.length) return '';
-      return '<div class="me-part"><b>' + esc(p.p.t) + '</b><small>' + esc(p.passed + ' מתוך ' + p.list.length + ' פרקים עברו') + '</small></div>' + p.list.map(function (c) { return meChapter(c, !!ME.open[c.ch.id]); }).join('');
-    }).join('');
-    return meCard('me-und', 'ההבנה שלי, שיעור אחרי שיעור', null, '<p class="rv-dim">כל משבצת היא שיעור. הצבע מעמיק ככל שמתקדמים: משלבי השיעור, דרך הבדיקה הקצרה, ועד רעיונות שנשמרים בזיכרון גם אחרי חודש. לחיצה על פרק פותחת את הפירוט.</p>' + legend + body);
-  }
-  function meResults(M) {
-    var note = '<p class="practice-note">' + esc(noteText()) + '</p>';
-    if (!M.exams.length) return meCard('me-res', 'התוצאות שלי', null, '<p class="rv-dim">עוד אין תוצאות. בסוף כל שיעור יש בדיקה קצרה, ובסוף כל פרק מבחן תרגול. אפשר לנסות כל אחד כמה פעמים.</p>' + note);
-    function row(e) {
-      return '<li><a class="me-x' + (e.kind !== 'quiz' ? ' big' : '') + '" href="' + e.href + '" title="' + esc(e.hist.length > 1 ? 'הניסיונות לפי הסדר: ' + e.hist.map(function (a) { return pct(a.s); }).join(' ← ') : '') + '">' +
-        '<span class="me-x-t"><small>' + esc(e.where) + '</small><b>' + esc(e.t) + '</b></span>' +
-        '<span class="me-x-bar" style="--pass:' + pct(e.pass) + '%" role="img" aria-label="' + esc('תוצאה ' + pct(e.best) + ', עוברים מ-' + pct(e.pass)) + '"><i style="width:' + pct(e.best) + '%"></i><em></em></span>' +
-        '<b class="num me-x-v">' + pct(e.best) + '</b><span class="me-x-ok ' + (e.passed ? 'ok' : 'no') + '" aria-label="' + (e.passed ? 'עברת' : 'עוד לא') + '">' + ic(e.passed ? 'check' : 'x') + '</span></a></li>';
-    }
-    var big = M.exams.filter(function (e) { return e.kind !== 'quiz'; }), small = M.exams.filter(function (e) { return e.kind === 'quiz'; });
-    var key = '<div class="me-x-key" aria-hidden="true"><span><i class="bar"></i>התוצאה הטובה</span><span><i class="tick"></i>מכאן עוברים</span></div>';
-    return meCard('me-res', 'התוצאות שלי', 'עברת ' + M.examPassed + ' מתוך ' + M.exams.length, key +
-      (big.length ? '<ul class="me-xs">' + big.map(row).join('') + '</ul>' : '') +
-      (small.length ? '<details class="me-more"' + (big.length ? '' : ' open') + '><summary>' + esc('הבדיקות של השיעורים (' + small.length + ')') + '</summary><ul class="me-xs">' + small.map(row).join('') + '</ul></details>' : '') + note);
-  }
-  function meGapsCard(M) {
-    var G = meGaps(M), body;
-    if (!M.any) body = '<p class="rv-dim">כאן יופיעו השיעורים, הרעיונות והבדיקות שכדאי לחזק, ברגע שמתחילים ללמוד ולענות.</p>';
-    else if (!G.length) body = '<p class="me-ok">' + ic('check') + 'כרגע אין פערים. כל מה שלמדת יושב טוב.</p>';
-    else {
-      var item = function (g) {
-        return '<li><a class="me-g" href="' + g.href + '"><span class="mini-ic">' + ic(g.icn) + '</span><span class="grow"><small>' + esc(g.k + ' · ' + g.where) + '</small><b>' + esc(g.t) + '</b><span>' + esc(g.d) + '</span><em class="me-g-go">' + esc(g.b) + ic('chev') + '</em></span></a></li>';
-      };
-      body = '<ul class="me-gs">' + G.slice(0, 4).map(item).join('') + '</ul>' + (G.length > 4 ? '<details class="me-more"><summary>' + esc('ועוד ' + (G.length - 4)) + '</summary><ul class="me-gs">' + G.slice(4).map(item).join('') + '</ul></details>' : '');
-    }
-    return meCard('me-gaps', 'מה כדאי לחזק', null, body);
+  function meExams(M) {
+    return '<ul class="rows">' + M.exams.map(function (e) {
+      return '<li><span class="grow"><b>' + esc(e.t) + '</b><small>' + esc((e.ok ? '' : 'עוברים מ-' + e.pass + '. ') + (e.hist.length > 1 ? 'הניסיונות לפי הסדר: ' + e.hist.map(function (a) { return pct(a.s); }).join(', ') : '')) + '</small></span>' +
+        '<span class="pc num" role="img" aria-label="' + esc('תוצאה ' + e.res) + '"><i style="width:' + e.res + '%"></i>' + e.res + '</span></li>';
+    }).join('') + '</ul><p>' + esc(noteText()) + '</p>';
   }
   function meMemory(M) {
-    var t = M.t, b = [0, 0, 0, 0, 0], body;
+    var b = [0, 0, 0, 0, 0], more = M.ideas - M.on.length;
     M.on.forEach(function (z) { b[Math.min(4, z.st.lvl)]++; });
-    if (!M.on.length) body = '<p class="rv-dim">' + esc('כל רעיון נכנס לתרגול היומי ביום שעוברים את הבדיקה של השיעור שלו, וחוזר אחרי 3, 7, 14 ו-30 ימים. ' + M.nAtoms + ' רעיונות מחכים בשיעורים של הקורס.') + '</p>';
-    else {
-      var due = M.on.filter(function (z) { return z.st.due <= t; }).length, wk = M.on.filter(function (z) { return z.st.due > t && z.st.due <= t + 7; }).length;
-      body = '<div class="me-seg" role="img" aria-label="' + esc('הרעיונות לפי תחנה: ' + b.map(function (n, k) { return STATION[k] + ' ' + n; }).join(', ')) + '">' +
-        b.map(function (n, k) { return n ? '<span class="st' + k + '" style="flex:' + n + ' 1 0">' + (n / M.on.length >= 0.09 ? n : '') + '</span>' : ''; }).join('') + '</div>' +
-        '<div class="me-seg-key">' + b.map(function (n, k) { return '<span' + (n ? '' : ' class="zero"') + '><i class="st' + k + '"></i>' + STATION[k] + ' <b class="num">' + n + '</b></span>'; }).join('') + '</div>' +
-        '<div class="me-mst"><div><b class="num">' + Object.keys(M.S.days).length + '</b><small>מפגשים שהושלמו</small></div>' +
-        '<div><b class="num">' + (M.reviewN ? pct(M.reviewOk / M.reviewN) + '%' : '–') + '</b><small>נשלפו נכון בפעם הראשונה</small></div>' +
-        '<div><b class="num">' + due + '</b><small>מחכים היום</small></div><div><b class="num">' + wk + '</b><small>יחזרו בשבוע הקרוב</small></div></div>' +
-        (M.nAtoms > M.on.length ? '<p class="rv-dim">' + esc('עוד ' + (M.nAtoms - M.on.length) + ' רעיונות ייכנסו לתרגול אחרי הבדיקות של השיעורים שלהם.') + '</p>' : '') +
-        '<a class="btn ghost sm" href="' + SYS.practice + '">לתרגול היומי</a>';
-    }
-    return meCard('me-mem', 'הזיכרון שלי', M.strength != null ? 'חוזק ממוצע ' + pct(M.strength) + '%' : null, body);
+    return '<p>כל רעיון חוזר בתרגול היומי אחרי 3, 7, 14 ו-30 ימים, ואחרי כל חזרה הוא נשאר בזיכרון לזמן ארוך יותר.</p>' +
+      '<div class="me-seg" aria-hidden="true">' + b.map(function (n, k) { return n ? '<i class="s' + k + '" style="flex-grow:' + n + '"></i>' : ''; }).join('') + '</div>' +
+      '<ul class="rows me-key">' + b.map(function (n, k) { return n ? '<li><i class="s' + k + '" aria-hidden="true"></i><span class="grow">' + STATION[k] + '</span><span class="num">' + (n === 1 ? 'רעיון אחד' : n + ' רעיונות') + '</span></li>' : ''; }).join('') + '</ul>' +
+      (more ? '<p>' + (more === 1 ? 'עוד רעיון אחד ייכנס' : 'עוד ' + more + ' רעיונות ייכנסו') + ' לתרגול עם הנושאים הבאים.</p>' : '');
   }
-  function meWeek(M) {
-    var days = [], k, t = M.t;
-    for (k = 6; k >= 0; k--) { var d = t - k; days.push({ d: d, m: Math.round((+M.days[d] || 0) / 60) }); }
-    var peak = Math.max.apply(null, days.map(function (x) { return x.m; })), mx = Math.max(20, peak);
-    return meCard('me-week', 'השבוע שלי', esc(durMin(M.weekSec) + ' השבוע'),
-      '<div class="rv-bars me-bars" role="img" aria-label="' + esc('דקות למידה בשבעת הימים האחרונים: ' + days.map(function (x) { return x.m; }).join(', ')) + '">' +
-      days.map(function (x) { return '<div class="rv-bar' + (x.d === t ? ' now' : '') + (rest(x.d) ? ' we' : '') + '"><b class="num">' + (x.m && (x.d === t || x.m === peak) ? x.m : '') + '</b><i style="height:' + (x.m ? Math.round(4 + 64 * x.m / mx) : 2) + 'px"></i><span>' + (x.d === t ? 'היום' : RDAYS[rvWd(x.d)]) + '</span></div>'; }).join('') +
-      '</div><p class="rv-dim">' + (M.weekSec ? 'דקות של למידה פעילה ביום: שיעורים, בדיקות, מבחני תרגול והתרגול היומי.' : 'עוד אין דקות השבוע. כל דקה של שיעור, בדיקה או תרגול נספרת כאן.') + '</p>');
+  function meTime(M) {
+    var days = [], mx = 20, k;
+    for (k = M.t - 6; k <= M.t; k++) { days.push([k, Math.round((+M.days[k] || 0) / 60)]); mx = Math.max(mx, days[days.length - 1][1]); }
+    return '<div class="rv-bars" role="img" aria-label="' + esc('דקות של למידה בשבעת הימים האחרונים: ' + days.map(function (x) { return x[1]; }).join(', ')) + '">' +
+      days.map(function (x) { var now = x[0] === M.t; return '<div' + (now ? ' class="now"' : '') + '><b class="num">' + (x[1] || '') + '</b><i style="height:' + Math.round(2 + 64 * x[1] / mx) + 'px"></i><span>' + (now ? 'היום' : RDAYS[rvWd(x[0])]) + '</span></div>'; }).join('') +
+      '</div><p>' + esc('דקות של למידה בכל יום. מתחילת הקורס: ' + longText(M.time / 60) + '.') + '</p>';
   }
-  function meAch(M) {
-    var B = meBadges(M), got = B.filter(function (b) { return b.got; }).length;
-    var grid = '<ul class="me-bdg">' + B.map(function (b) {
-      return '<li class="' + (b.got ? 'got' : '') + '" aria-label="' + esc(b.n + ': ' + (b.got ? 'הושג' : 'עוד לא. ' + b.how)) + '"><span class="mini-ic">' + ic(b.icn) + '</span><b>' + esc(b.n) + '</b><small>' +
-        esc(b.got ? 'הושג' : b.how + (b.prog && b.prog[0] ? ' · ' + Math.min(b.prog[0], b.prog[1]) + '/' + b.prog[1] : '')) + '</small></li>';
+  function meAch(M, B) {
+    return '<ul class="me-bdg">' + B.map(function (b) {
+      return '<li' + (b[3] ? ' class="got"' : '') + '>' + porthole('', b[3] ? 1 : Math.min(0.96, b[4] || 0), { ic: b[2] }) + '<b>' + esc(b[0]) + (b[3] ? '<span class="sr">, הושג</span>' : '') + '</b><small>' + esc(b[1]) + '</small></li>';
+    }).join('') + '</ul><h3>החלקים של הקורס</h3><ul class="me-bdg">' + M.parts.map(function (p) {
+      var all = p.k === p.of && p.ok;
+      return '<li' + (all ? ' class="got"' : '') + '>' + porthole(p.pic || C.cat.cover, all ? 1 : (p.k + (p.x && p.ok ? 1 : 0)) / (p.of + 1)) + '<b>' + esc(p.n) + '</b><small>' + esc(all ? 'הושלם' : p.k === p.of ? 'נשאר מבחן החלק' : (p.k ? p.k + ' מתוך ' : '') + p.of + ' פרקים') + '</small></li>';
     }).join('') + '</ul>';
-    var patches = '<div class="me-patches">' + M.parts.map(function (p, i) {
-      var exOk = !p.p.x || (p.res && p.res.passed), ok = p.list.length && p.passed === p.list.length && exOk;
-      return '<div class="me-patch' + (ok ? ' got' : '') + '" role="img" aria-label="' + esc('טלאי ' + p.p.t + ': ' + (ok ? 'הושג' : p.passed + ' מתוך ' + p.list.length + ' פרקים עברו')) + '">' + mePatch(i) +
-        '<b>' + esc(p.p.t.replace(/^חלק\s+\S+\s*·\s*/, '')) + '</b><small>' + esc(ok ? 'הושג' : p.passed + '/' + p.list.length + ' פרקים' + (p.p.x && !(p.res && p.res.passed) ? ' + מבחן החלק' : '')) + '</small></div>';
-    }).join('') + '</div>';
-    return meCard('me-ach', 'הישגים', got + ' מתוך ' + B.length, grid + '<div class="card-h sub"><h3>טלאי משימה</h3><small>טלאי לכל חלק בקורס: כל הפרקים שלו ומבחן החלק</small></div>' + patches);
   }
-  function meHow() {
-    return '<details class="card me-how"><summary>איך זה נמדד?</summary><ul>' +
-      '<li><b>שלבים. </b>שלב בשיעור נספר כשעוברים אותו במסך השיעור. מה שנקרא עד הסוף בדפי הפרקים נספר גם הוא.</li>' +
-      '<li><b>זמן למידה. </b>נספר רק כשהמסך פתוח מולך ועשית משהו בשתי הדקות האחרונות: בשיעורים, בבדיקות, במבחני התרגול ובתרגול היומי.</li>' +
-      '<li><b>רמת הבנה. </b>' + esc(LEVELS.slice(1).map(function (L) { return L[0] + ': ' + L[1]; }).join(' ')) + '</li>' +
-      '<li><b>מדד הבנה. </b>ממוצע של התוצאה הטובה בבדיקה של השיעור, חלק השיעור במבחן התרגול האחרון של הפרק, והתוצאה כשלימדת את ריקי את השיעור. תרגול עצמי עם ריקי, בלי בדיקת AI, שווה חצי.</li>' +
-      (SP.sys ? '<li><b>בדיקות ומבחני תרגול. </b>הבדיקה בסוף כל שיעור, מבחן התרגול בסוף כל פרק ומבחן לכל חלק בקורס. אפשר לנסות כל אחד כמה פעמים. ' + esc(SEEN_NOTE) + '</li>'
-        : '<li><b>בדיקות ומבחני תרגול. </b>כולם לתרגול: הבדיקה בסוף כל שיעור, מבחן התרגול בסוף כל פרק ומבחן לכל חלק בקורס. אפשר לנסות כל אחד כמה פעמים, והתוצאה היא לתרגול בלבד.</li>') +
-      '<li><b>חוזק זיכרון. </b>הערכה של הסיכוי לשלוף רעיון היום. הוא יורד עם הזמן ועולה בכל חזרה מוצלחת, ולכן כל תחנה (3, 7, 14, 30 ימים) מחזיקה זמן רב יותר.</li>' +
-      '</ul></details>';
+  function meHow(M) {
+    return '<ul>' + ['נושא הושלם כשעוברים את השאלות שלו. בזיכרון: כל הרעיונות שלו עברו את החזרה של יום 7. בשליטה: גם את החזרה של יום 30.',
+      'חוזק הזיכרון הוא הערכה של הסיכוי להיזכר ברעיון היום. הוא יורד עם הזמן, ועולה אחרי כל חזרה מוצלחת.',
+      'זמן הלמידה נספר רק כשהמסך פתוח ונעשה בו משהו בשתי הדקות האחרונות.', SEEN_NOTE, 'ההתקדמות נשמרת בחשבון ועוברת בין מכשירים.'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      (M.view ? '' : '<button class="btn ghost sm" type="button" data-me="save">לשמור עותק של ההתקדמות</button>');
   }
-
-  /* ---- my details: the campus account (the account page edits them) ---- */
-  var ENR = { requested: ['ממתינה לאישור', 'sun'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'coral'], withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'coral'], staff: ['בסגל הקורס', 'ok'] };
-  var STAFF_W = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };
-  var ROLE_W = { trainee: 'חניך/ה', commander: 'מפקד/ת', lecturer: 'מרצה', lead: 'מפקד/ת בכיר/ה' };
-  function meAcct() {
-    var a = ME.acct, m = a.me, p = (m && m.profile) || {}, name = String(p.full_name || p.display_name || '').trim() || (hint() || {}).n || '';
-    var out = '<button class="btn ghost sm" type="button" data-me="out">יציאה מהחשבון</button>', acct = '../account/index.html';
-    if (a.st === 'load') return '<p class="rv-dim">טוען את הפרטים מהחשבון…</p>';
-    if (a.st === 'err') return '<p><b>הפרטים לא נטענו</b></p><p class="rv-dim">לא הצלחנו להגיע לחשבון כרגע. ההתקדמות נשמרת כרגיל.</p><div class="me-acts"><button class="btn ghost sm" type="button" data-me="again">לנסות שוב</button><a class="btn ghost sm" href="' + acct + '">לדף החשבון</a></div>';
-    if (a.st === 'out' || !m) return '<p><b>עוד לא נכנסת לחשבון</b></p><p class="rv-dim">בלי חשבון, ההתקדמות נשמרת רק בדפדפן הזה.</p><div class="me-acts"><a class="btn pri sm" href="' + acct + '">כניסה</a></div>';
-    var mail = '<bdi>' + esc(mailOf(m.email)) + '</bdi>';
-    if (!p.registered_at || p.status !== 'active') {
-      var txt = p.status === 'blocked' ? 'הגישה של החשבון הזה נחסמה.' : !p.registered_at ? 'נשאר רק להיכנס לקמפוס מדף החשבון.' : m.registration_mode === 'open' ? 'ההרשמה לקמפוס נפתחה, ונשאר רק להיכנס מדף החשבון.' : 'ההרשמה התקבלה ומחכה לאישור של מנהלי הקמפוס.';
-      return '<p><b>נכנסת עם ' + mail + '</b></p><p class="rv-dim">' + esc(txt) + '</p><div class="me-acts"><a class="btn ' + (p.registered_at ? 'ghost' : 'pri') + ' sm" href="' + acct + '">' + (p.registered_at ? 'לדף החשבון' : 'להיכנס לקמפוס') + '</a>' + out + '</div>';
-    }
-    var kv = p.phone ? [['טלפון', '<bdi>' + esc(p.phone) + '</bdi>']] : [];
-    ((m.forms && m.forms.profile) || []).forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
-    var rows = [];
-    (m.enrollments || []).forEach(function (e) {
-      var s = ENR[e.status] || [e.status, ''], role = e.requested_role || 'trainee';
-      if (e.status === 'staff' && (m.staff || []).some(function (r) { return r.cohort_id === e.cohort_id; })) return;
-      rows.push([role === 'trainee' ? 'הקורס הפרונטלי · ' + e.cohort : 'סגל · ' + e.cohort + ' · ' + (ROLE_W[role] || role), s[0], s[1]]);
-    });
-    if (m.is_admin) rows.push(['קמפוס חלל', STAFF_W.admin, 'sun']);
-    (m.staff || []).forEach(function (r) { rows.push(['סגל · ' + r.cohort, STAFF_W[r.role] || r.role, 'sun']); });
-    return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
-      (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') +
-      (rows.length ? '<div class="me-in"><small>הקורסים והתפקידים שלי</small><ul>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><span class="chip ' + r[2] + '">' + esc(r[1]) + '</span></li>'; }).join('') + '</ul></div>' : '') +
-      '<div class="me-acts"><a class="btn ghost sm" href="' + acct + '">עריכת הפרטים</a>' + out + '</div>' +
-      '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס ומפקדי הקורס שלך. עריכה ובקשת הצטרפות נעשות בדף החשבון.</p>';
-  }
-  function paintAcct() { var n = document.getElementById('meAcct'); if (n) n.innerHTML = meAcct(); }
-  function loadAcct(force) {
-    var A = window.CampusAuth;
-    if (!A || !A.me || (A.wanted && !A.wanted())) { ME.acct = { st: 'out', me: null }; return paintAcct(); }
-    A.me(force).then(function (m) { ME.acct = m ? { st: 'ok', me: m } : { st: 'out', me: null }; paintAcct(); }, function () { ME.acct = { st: 'err', me: ME.acct.me }; paintAcct(); });
+  function meBody(M, s, pr) {
+    var open = ME.open == null ? M.now.ch.id : ME.open, B = meBadges(M), got = B.filter(function (b) { return b[3]; }).length, E = M.exams;
+    return '<div class="my-g"><div class="my-m"><section aria-label="הפרקים"><ol class="mc-l">' + M.chs.map(function (c) { return meWin(c, c.ch.id === open) + (c.ch.id === open ? mePanel(M, c) : ''); }).join('') + '</ol></section>' + meGapsHtml(M) + '<div class="my-f">' +
+      (E.length ? fold('מבחני התרגול', (E.length > 1 ? 'ממוצע ' : 'תוצאה ') + Math.round(avg(E.map(function (e) { return e.res; }))), meExams(M), 'me-x') : '') +
+      (M.on.length ? fold('הזיכרון לטווח ארוך', 'חוזק ' + pct(M.strength) + '%', meMemory(M), 'me-mem') : '') +
+      (M.time >= 60 ? fold('זמן הלמידה', M.week >= 60 ? longText(M.week / 60) + ' השבוע' : '', meTime(M), 'me-time') : '') +
+      (M.any ? fold('הישגים', got + ' מתוך ' + B.length, meAch(M, B), 'me-ach') : '') + fold('איך זה נמדד, ומי רואה', '', meHow(M), 'me-how') + '</div></div>' + mySide(s, pr, M.view ? M.run.best : null) + '</div>';
   }
   function meSave() {                              /* a copy of the whole record of this browser, as the old page gives it */
     var data = {}, k;
@@ -3588,15 +3414,6 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
-  function meShell(body, view) {
-    var s = state(), pr = practice(s), h = hint() || {};
-    var head = view
-      ? '<div class="hello"><h1>' + esc('ההתקדמות של ' + (view.name || 'החניך')) + '</h1><p>' + esc('צפייה בלבד, מהחשבון של החניך' + (view.at ? '. עודכן ' + whenAgo(view.at) : '') + '.') + '</p></div>' +
-        '<div class="peek" role="note">' + ic('cmd') + '<span class="grow">' + esc('זו ההתקדמות של ' + (view.name || 'החניך') + ' כפי שנשמרה בחשבון שלו. שום דבר כאן לא משתנה.') + '</span><a class="btn ghost sm" href="' + esc(view.back) + '">חזרה למערכת המפקדים</a></div>'
-      : '<div class="hello"><h1>האזור האישי</h1><p>' + esc((h.n ? h.n + ', ' : '') + 'ההתקדמות שלך באפולו, מחזור י״ח, והפרטים שלך.') + '</p></div>';
-    APP.innerHTML = bar(pr) + '<main class="wrap me" id="main">' + head + body + '</main>' + tabbar(pr);
-  }
-  function whenAgo(at) { var t = Date.parse(at); return isFinite(t) ? whenOf(t) : ''; }
   /* the trainee's progress, opened by a commander from the commanders' system (#/sys/me/view): the same screen, read from the
      record the commanders' system fetched (sessionStorage campus-view, as the page /apollo/me/?view=1 of the previous system) */
   var VIEW_HASH = '#/sys/me/view';
@@ -3605,42 +3422,43 @@
     return null;
   }
   function meScreen(peek) {
-    var view = peek ? peekOf() : null;
+    var view = peek ? peekOf() : null, who = view ? view.name + view.at : '', at = location.hash, M;
     if (peek && !view) { location.replace(SYS_LINKS.staff + '/trainees'); return; }
-    meShell('<p class="mut">טוען את ההתקדמות…</p>', view);
-    var at = location.hash;
+    if (ME.who !== who) { ME.who = who; ME.open = null; }
+    MY.edit = false;
+    function draw(say, body, h) {
+      var pr = practice(state()), when = view && Date.parse(view.at);
+      APP.innerHTML = bar(pr) + '<main class="wrap my me" id="main">' + (view ? '<a class="back" href="' + esc(view.back) + '">' + ic('chev', 'flip') + 'למערכת המפקדים</a>' : '') + '<div class="hello"><h1>' + esc(h || (view ? 'ההתקדמות של ' + (view.name || 'החניך/ה') : 'ההתקדמות שלי')) + '</h1>' +
+        '<p>' + esc(say) + (view ? '<small>' + esc('לצפייה בלבד, מהחשבון' + (when ? '. עודכן ' + whenOf(when) : '') + '.') + '</small>' : '') + '</p></div>' + body + '</main>' + tabbar(pr);
+      photo(STARS, 'list');
+    }
+    draw('טוען את ההתקדמות…', '');
     Promise.all([meData(), rvIndex()]).then(function () {
       if (location.hash !== at) return;
-      var body;
+      var s, html;
       PEEK = view ? { state: view.state } : null;
-      try {
-        rvSync(srs());
-        var M = meModel();
-        body = '<div class="cols"><div class="col-main">' + meHero(M) + meStats(M) + meUnderstanding(M) + meResults(M) + meAch(M) + '</div>' +
-          '<div class="col-side">' + meGapsCard(M) + meMemory(M) + meWeek(M) + (view ? '' : meCard('me-det', 'הפרטים שלי', null, '<div id="meAcct">' + meAcct() + '</div>')) + meHow() +
-          (view ? '' : '<p class="me-foot">ההתקדמות נשמרת בחשבון שלך ועוברת איתך בין מכשירים. מפקדי הקורס רואים את ההתקדמות ואת התוצאות.</p>' +
-          '<button class="btn ghost sm" type="button" data-me="save">לשמור עותק של ההתקדמות</button>') + '</div></div>';
-      } finally { PEEK = null; }
-      meShell(body, view);
-      [].forEach.call(APP.querySelectorAll('details.me-ch'), function (d) {
-        d.addEventListener('toggle', function () { if (d.open) ME.open[d.getAttribute('data-ch')] = 1; else delete ME.open[d.getAttribute('data-ch')]; });
-      });
-      if (view) {                                /* the trainee's links (a lesson, a practice) are theirs: a commander stays on this screen */
-        [].forEach.call(APP.querySelectorAll('#main a[href^="#/sys/"]'), function (a) { if (a.closest('.peek')) return; a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.classList.add('off'); });
-        return;
-      }
+      try { rvSync(srs()); s = state(); M = meModel(s, view); html = meBody(M, s, practice(s)); } finally { PEEK = null; }
+      draw(meSay(M), html);
+      var box = APP.querySelector('.mc-l');
+      mySideMoon(); if (!view) myLoad();
+      /* one chapter is open at a time. The window that was pressed stays where it is on the screen, also when a panel above it
+         has closed, and the topics that opened come into view */
       APP.onclick = function (e) {
-        var b = e.target.closest && e.target.closest('[data-me]'); if (!b) return;
-        var w = b.getAttribute('data-me');
-        if (w === 'save') meSave();
-        else if (w === 'again') { ME.acct = { st: 'load', me: ME.acct.me }; paintAcct(); loadAcct(true); }
-        else if (w === 'out' && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
+        var b = e.target.closest && e.target.closest('.mc-l button,[data-me="save"]'), was, y, id;
+        if (!b) { if (!view) myPress(e); return; }
+        if (b.hasAttribute('data-me')) { meSave(); return; }
+        id = b.getAttribute('data-ch'); was = box.querySelector('[aria-expanded="true"]'); y = b.getBoundingClientRect().top;
+        if (was) { was.setAttribute('aria-expanded', 'false'); box.querySelector('.me-p').remove(); }
+        ME.open = was === b ? '' : id;
+        if (ME.open) { b.setAttribute('aria-expanded', 'true'); b.parentNode.insertAdjacentHTML('afterend', mePanel(M, M.chs.filter(function (c) { return c.ch.id === id; })[0])); }
+        window.scrollBy(0, b.getBoundingClientRect().top - y);
+        if (ME.open) { was = box.querySelector('.me-p'); was.classList.add('on'); was.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }
       };
-      loadAcct(false);
-    }).catch(function () {
+    }).catch(function (e) {
+      if (e && e.stack) console.error(e.stack);
       if (location.hash !== at) return;
-      meShell('<div class="empty"><h2>ההתקדמות לא נטענה</h2><p>הנתונים של הקורס לא הגיעו. כדאי לנסות שוב בעוד רגע.</p><button class="btn pri" type="button" data-me="retry">לנסות שוב</button></div>', view);
-      APP.onclick = function (e) { if (e.target.closest && e.target.closest('[data-me="retry"]')) meScreen(peek); };
+      draw('אולי החיבור נפל לרגע. כדאי לנסות שוב.', '<div class="acts"><button class="btn" type="button" data-me="retry">לנסות שוב</button></div>', 'ההתקדמות לא נטענה');
+      APP.onclick = function (ev) { if (ev.target.closest && ev.target.closest('[data-me="retry"]')) meScreen(peek); };
     });
   }
 
@@ -4301,16 +4119,18 @@
         '<a class="btn ghost" href="' + (nn.L ? lessonHref(nn.ch, nn.L) : '#/course/' + C.id) + '">' + (nn.L ? 'להמשיך' : 'לקורס') + '</a></div><ol class="mc-l">' + rows + '</ol></section>';
     });
   }
+  var ENR = { requested: ['ממתינה לאישור', 'sun'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'coral'], withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'coral'], staff: ['בסגל הקורס', 'ok'] };
+  var STAFF_W = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };
   function myRoles(m) {
     var rows = [], z = (m && m.campus) || {};
-    if (m.is_admin) rows.push(['קמפוס חלל', 'מנהל/ת מערכת', 'sun']);
-    (z.owner_of || []).forEach(function (id) { var o = COURSES[id]; rows.push([o ? o.n || o.name : id, 'אחראי/ת קורס', 'pri']); });
-    if (z.commander) rows.push(['קמפוס חלל', 'מפקד/ת' + (+z.team ? ' · ' + (+z.team === 1 ? 'אדם אחד' : +z.team + ' אנשים') : ''), 'teal']);
-    (m.staff || []).forEach(function (r) { rows.push(['קורס פרונטלי · ' + r.cohort, STAFF_W[r.role] || r.role, 'sun']); });
+    if (m.is_admin) rows.push(['קמפוס חלל', 'מנהל/ת מערכת', '']);
+    (z.owner_of || []).forEach(function (id) { var o = COURSES[id]; rows.push([o ? o.n || o.name : id, 'אחראי/ת קורס', '']); });
+    if (z.commander) rows.push(['קמפוס חלל', 'מפקד/ת' + (+z.team ? ', ' + (+z.team === 1 ? 'אדם אחד' : +z.team + ' אנשים') : ''), '']);
+    (m.staff || []).forEach(function (r) { rows.push(['קורס פרונטלי, ' + r.cohort, STAFF_W[r.role] || r.role, '']); });
     (m.enrollments || []).forEach(function (e) {
       var st = ENR[e.status] || [e.status, ''];
       if (e.status === 'staff' && (m.staff || []).some(function (r) { return r.cohort_id === e.cohort_id; })) return;
-      rows.push(['קורס פרונטלי · ' + e.cohort, st[0], st[1]]);
+      rows.push(['קורס פרונטלי, ' + e.cohort, st[0], st[1]]);
     });
     return rows.length ? '<div class="me-in"><small>התפקידים שלי</small><ul>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><span class="chip ' + r[2] + '">' + esc(r[1]) + '</span></li>'; }).join('') + '</ul></div>' : '';
   }
@@ -4344,7 +4164,7 @@
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
       (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') + myRoles(m) + myCommanders(m) +
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + (window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(m.email) ? '<a class="btn ghost sm" href="' + page + '#password">החלפת סיסמה</a>' : '') + out + '</div>' +
-      '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
+      '<p class="rv-dim">' + (SP.sys ? 'את הפרטים רואים מנהלי הקמפוס ומפקדי הקורס שלך.' : 'את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.') + '</p>';
   }
   /* The line that says the details were saved is kept for a few seconds, not only painted once. Saving asks the account
      again (the name in the navigation follows), that answer draws the screen again (campus:acct), and the line was gone
@@ -4370,30 +4190,40 @@
     });
     var first = f.querySelector('.in'); if (first) try { first.focus(); } catch (e) {}
   }
+  function myPress(e) {
+    var b = e.target.closest && e.target.closest('button[data-my]'), w = b && b.getAttribute('data-my');
+    if (w === 'edit') { MY.edit = true; MY.said = null; paintMy(); }
+    else if (w === 'cancel') { MY.edit = false; MY.said = null; paintMy(); }
+    else if (w === 'again') { MY.st = 'load'; MY.said = null; paintMy(); acct(true).then(function () { paintMy(); }); }
+    else if (w === 'out' && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
+  }
+  function myLoad() { var at = location.hash; acct(false).then(function () { if (location.hash === at && !MY.edit) paintMy(); }); }
+  /* the side of a progress screen, in the campus and in the in-person system: the Moon of today with the streak and its week,
+     and the details of the account. best: a commander reads the record of a trainee (their longest streak): no way into the
+     practice and no details */
+  function mySide(s, pr, best) {
+    var n = streak(s), wk = week(s), view = best != null, tag = view ? 'div' : 'a', none = SP.sys && pr.k === 'new';
+    return '<aside class="my-s"><section id="me-week"><' + tag + ' class="my-w"' + (view ? '' : ' href="' + SP.practice + '"') + ' data-full="' + (wk.today ? 1 : 0.12) + '">' + moonHtml() + '<span><b>' +
+      esc(n ? 'רצף של ' + daysWord(n) : view ? 'אין רצף כרגע' : none ? 'התרגול היומי' : 'הרצף מתחיל היום') + '</b><small>' +
+      esc(view ? (best ? 'השיא: ' + daysWord(best) : 'עוד לא היו ימי תרגול') : wk.today ? 'היום כבר נספר' : none ? 'מתחיל אחרי הנושא הראשון' : n ? (SP.sys ? 'התרגול של היום שומר עליו' : 'נושא או תרגול שומרים עליו היום') : SP.sys ? 'עם תרגול שלם' : 'עם נושא או עם תרגול') + '</small></span></' + tag + '>' +
+      '<div class="week sm" role="img" aria-label="' + esc(view ? wk.say.replace('תרגלת', 'היה תרגול') : wk.say) + '">' + wk.html + '</div></section>' +
+      (view ? '' : '<section id="me-det"><h2>הפרטים שלי</h2><div id="myAcct">' + mySaid() + myAcct() + '</div></section>') + '</aside>';
+  }
+  function mySideMoon() { var w = APP.querySelector('.my-w'); moon(w.querySelector('.moon'), +w.getAttribute('data-full'), true); }
   function myScreen() {
-    var s = state(), pr = practice(s), st = myStats(s), n = streak(s), wk = week(s), all = digCourses();
+    var s = state(), pr = practice(s), st = myStats(s), all = digCourses();
     var mine = all.filter(function (o) { return mineOf(s, o); }).sort(function (a, b) { return (b.id === C.id) - (a.id === C.id); }), rest = all.length - mine.length;      /* the course the learner is in comes first */
     MY.edit = false;
     APP.innerHTML = bar(pr) + '<main class="wrap my" id="main">' +
       '<div class="hello"><h1>ההתקדמות שלי</h1><p>' + esc(!st.lessons ? 'אחרי הנושא הראשון רואים כאן כמה התקדמת בכל קורס.' : 'סיימת ' + topicsText(st.lessons) + (st.exams ? ' ו' + (st.exams === 1 ? 'פרק אחד' : '-' + st.exams + ' פרקים') : '') + (st.cards ? '. ' + st.cards + ' שאלות מהם חוזרות אליך בתרגול היומי' : '') + '.') + '</p></div>' +
       '<div class="my-g"><div class="my-m">' + (mine.length ? mine.map(function (o) { return myCourse(s, o); }).join('') : '<section class="mc"><a class="btn" href="#/">לבחור קורס</a></section>') +
-      (mine.length && rest ? '<a class="lnk" href="' + (all.length > ROW ? '#/courses' : '#/') + '">' + (rest === 1 ? 'יש בקמפוס עוד קורס אחד' : 'יש בקמפוס עוד ' + rest + ' קורסים') + '</a>' : '') + '</div>' +
-      '<aside class="my-s"><section id="me-week"><a class="my-w" href="#/practice" data-full="' + (wk.today ? 1 : 0.12) + '">' + moonHtml() + '<span><b>' + esc(n ? 'רצף של ' + daysWord(n) : 'הרצף מתחיל היום') + '</b><small>' + esc(wk.today ? 'היום כבר נספר' : 'נושא או תרגול שומרים עליו היום') + '</small></span></a>' +
-        '<div class="week sm" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div></section>' +
-      '<section id="me-det"><h2>הפרטים שלי</h2><div id="myAcct">' + mySaid() + myAcct() + '</div></section></aside></div></main>' + tabbar(pr);
-    photo(STARS, 'list'); moon(APP.querySelector('.my-w .moon'), wk.today ? 1 : 0.12, true);
+      (mine.length && rest ? '<a class="lnk" href="' + (all.length > ROW ? '#/courses' : '#/') + '">' + (rest === 1 ? 'יש בקמפוס עוד קורס אחד' : 'יש בקמפוס עוד ' + rest + ' קורסים') + '</a>' : '') + '</div>' + mySide(s, pr) + '</div></main>' + tabbar(pr);
+    photo(STARS, 'list'); mySideMoon(); myLoad();
     APP.onclick = function (e) {
-      var c = e.target.closest && e.target.closest('.mc-l a[data-ch]'), b;
-      if (c) { (VIEW.at = VIEW.at || {})[c.closest('.mc').getAttribute('data-my')] = c.getAttribute('data-ch'); return; }      /* the page of the course opens on this chapter */
-      b = e.target.closest && e.target.closest('[data-my]'); if (!b || !b.hasAttribute('type')) return;
-      var w = b.getAttribute('data-my');
-      if (w === 'edit') { MY.edit = true; MY.said = null; paintMy(); }
-      else if (w === 'cancel') { MY.edit = false; MY.said = null; paintMy(); }
-      else if (w === 'again') { MY.st = 'load'; MY.said = null; paintMy(); acct(true).then(function () { paintMy(); }); }
-      else if (w === 'out' && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
+      var c = e.target.closest && e.target.closest('.mc-l a[data-ch]');
+      if (c) (VIEW.at = VIEW.at || {})[c.closest('.mc').getAttribute('data-my')] = c.getAttribute('data-ch');      /* the page of the course opens on this chapter */
+      else myPress(e);
     };
-    var at = location.hash;
-    acct(false).then(function () { if (location.hash === at && !MY.edit) paintMy(); });
   }
 
   /* ---------- the settings (#/settings, and #/sys/settings in the in-person system) [core] ----------
