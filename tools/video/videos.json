@@ -322,11 +322,11 @@
     "poster": {"row": "a3", "frac": 0.9}
   },
   "hn03_t1": {
-    "title": "הנדסת חלל · פרק 3 · נושא 1 · סרטון סיכום: כמה חשמל לוויין צריך",
+    "title": "הנדסת חלל · פרק 3 · נושא 1 · כמה חשמל לוויין צריך",
     "page": "hn03_t1.html",
     "timeline": "courses/spaceeng/chapters/03-power/videos/t1",
     "out": "t1",
-    "poster": {"row": "b6", "frac": 0.9}
+    "poster": {"row": "a2", "frac": 0.95}
   },
   "hn03_t2": {
     "title": "הנדסת חלל · פרק 3 · נושא 2 · סרטון סיכום: התא הסולרי",

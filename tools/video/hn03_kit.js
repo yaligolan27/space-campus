@@ -23,7 +23,12 @@
      flow3(points, t, col, {w, n, v, on})  a wire with charges that move along it
    WORDS AND CARDS
      pill3, note3, lab3(s, x, y, col, al), num3(value, unit, x, y, col, size), tile3(t, t0, x, y, w, h, col, fn), plot3({x0, y0, x1, y1, xmin, xmax, ymin, ymax, xlog, ylog})
-     title3(t, kicker, title, question, tq), take3(t, rows), close3(t, id)  the first card, the three things to remember, the last card */
+     title3(t, kicker, title, question, tq), take3(t, rows), close3(t, id)  the first card, the three things to remember, the last card
+   THE METHOD (METHOD.md; every word on screen is Hebrew, so these are laid out from the right without X())
+     steps3(t, [[from row, to row, words], ..])  the small mark in the corner: which of the questions we are in
+     ask3(t, t0, s), rule3(t, t0, s, o)   the question, and later the rule, in the same place at the bottom of the picture (o.y moves it)
+     thinks3(t)   call it last: every `think` row gets its quiet ring in the caption band; nothing else on the frame may move meanwhile
+     day3(x, y, r, n, p, col)   a day as a ring of 24 hours, n of them lit;  heater3(x, y, s, on) */
 'use strict';
 const L2 = (en, he) => (HE ? he : en);
 const HEAT = '#ff7a4a', TAU3 = 2 * Math.PI, NAVY = '#0a1226';
@@ -203,4 +208,25 @@ function take3(t, rows, end) {
 function close3(t, id, o) {
   o = o || {}; shade(0.78, 'all'); const rows = o.rows || [[C.star, L2('Clear enough?', 'הכול ברור?'), L2('The quiz is at the bottom of the page', 'הבוחן בתחתית העמוד')], [C.a, L2('Want to go deeper?', 'רוצים להעמיק?'), L2('Keep reading, and try the simulations', 'ממשיכים לקרוא ומנסים את הסימולציות')]];
   rows.forEach((r, i) => { const t0 = cue(id, i) - 0.3, y = 142 + i * 216; rise(t, t0, () => { glass(190, y, 900, 176, { a: 0.84, edge: rgba(r[0], 0.8), lw: 2 }); const ix = X(296), iy = y + 88, d = 5 * Math.sin((t - t0) * 3.4); circle(ix, iy, 52, r[0], 4); if (i === 0) glowArrow(ix, iy - 24 + d, ix, iy + 28 + d, r[0], 7); else { [-16, 0, 16].forEach((q) => line(ix - 22, iy + q, ix + (q === 16 ? 4 : 22), iy + q, r[0], 5)); } say(r[1], X(384), y + 62, fitText(r[1], 660, 50), r[0], AL('left')); say(r[2], X(384), y + 122, fitText(r[2], 660, 32), C.text, AL('left'), { w: 600 }); }, 44); });
+}
+/* The method's cards. The question stands at the bottom of the picture until it is answered; the rule then takes its place. */
+function slot3(s, y, col, o) {
+  o = o || {}; const z = o.disp === false ? fitText(s, 900, o.size || 46) : fit(s, 960, o.size || 84), w = measure(s, o.disp === false ? F.SN(z) : F.DISP(z)) + (o.mark ? 170 : 110), h = o.h || 92;
+  glass(640 - w / 2, y - h / 2, w, h, { a: 0.9, r: h / 2, edge: col, lw: 3 }); const x = o.mark ? 640 - 32 : 640; if (o.disp === false) say(s, x, y + 1, z, C.text, 'center', { shadow: 0 }); else head(s, x, y + 2, z, col); if (o.mark) checkMark(640 + w / 2 - 62, y, 1.9, col);
+}
+function ask3(t, t0, s, o) { o = o || {}; rise(t, t0, () => slot3(s, o.y || 542, C.star, o), 34); }
+function rule3(t, t0, s, o) { o = o || {}; rise(t, t0, () => slot3(s, o.y || 542, o.col || C.c, Object.assign({ disp: false, mark: 1 }, o)), 34); }
+function thinks3(t) {
+  for (const r of TL.rows) { if (!r.think || t < r.t - 0.1 || t > r.t + r.d) continue; const a = Math.min(lin(t, r.t - 0.05, 0.4), 1 - lin(t, r.t + r.d - 0.3, 0.3)), left = clamp(1 - (t - r.t) / (r.d - 0.3)), n = Math.max(1, Math.ceil(left * r.d - 0.05));
+    grp(a, () => { const w = 500, h = 84, x = 640 - w / 2, y = 613, cx = x + w - 54, cy = y + h / 2; glass(x, y, w, h, { a: 0.92, r: 42, edge: C.star, lw: 2 }); circle(cx, cy, 29, 'rgba(180,195,225,.28)', 8); ctx.save(); ctx.strokeStyle = C.star; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, 29, -Math.PI / 2, -Math.PI / 2 + TAU3 * left); ctx.stroke(); ctx.restore(); text(String(n), cx, cy + 2, C.text, F.SN(28));
+      say('זמן לחשוב', cx - 52, cy - 14, 36, C.star, 'right', { shadow: 0 }); say('אפשר גם לעצור את הסרטון', cx - 52, cy + 22, 26, C.ink2, 'right', { shadow: 0, w: 600 }); }); }
+}
+function steps3(t, L) {
+  L.forEach(([a, b, s], i) => { const t0 = S(a) + 0.2, t1 = S(b) - 0.1, k = Math.min(lin(t, t0, 0.4), 1 - lin(t, t1 - 0.3, 0.3)); if (k <= 0) return; grp(k, () => { say(s, 1244, 36, 28, C.ink2, 'right', { w: 600 }); const w = measure(s, F.UI(28)); L.forEach((q, j) => { const x = 1244 - w - 30 - j * 24; if (j <= i) dot(x, 36, 7, j < i ? C.c : C.star); else circle(x, 36, 6, C.muted, 2.5); }); }); });
+}
+function day3(x, y, r, n, p, col) { for (let i = 0; i < 24; i++) { const a0 = -Math.PI / 2 + (i + 0.12) * TAU3 / 24, a1 = -Math.PI / 2 + (i + 0.88) * TAU3 / 24, on = i < n * clamp(p); ctx.save(); ctx.strokeStyle = on ? col : 'rgba(180,195,225,.26)'; ctx.lineWidth = r * 0.24; if (on) { ctx.shadowColor = col; ctx.shadowBlur = 10 * K; } ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.stroke(); ctx.restore(); } }
+function heater3(x, y, s, on) {           // an electric heater, 150 x 130 px at s = 1, (x, y) its middle; on = how hot its bars are
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const k = clamp(on); if (k > 0) { const h = ctx.createRadialGradient(0, 0, 20, 0, 0, 170); h.addColorStop(0, rgba(HEAT, 0.42 * k)); h.addColorStop(1, rgba(HEAT, 0)); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(0, 0, 170, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#6d7890'; rrect(-60, 58, 18, 16, 3); ctx.fill(); rrect(42, 58, 18, 16, 3); ctx.fill(); const g = ctx.createLinearGradient(0, -65, 0, 62); g.addColorStop(0, '#e3e9f4'); g.addColorStop(1, '#8a95ab'); ctx.fillStyle = g; rrect(-78, -65, 156, 126, 14); ctx.fill(); ctx.fillStyle = '#141b30'; rrect(-64, -50, 128, 96, 8); ctx.fill();
+  [-30, -2, 26].forEach((q) => { ctx.save(); ctx.shadowColor = HEAT; ctx.shadowBlur = 16 * k * K; ctx.strokeStyle = mix('#4b556e', '#ff8a4a', k); ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-50, q); ctx.lineTo(50, q); ctx.stroke(); ctx.strokeStyle = mix('#5d6882', '#ffd9a8', k); ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); }); ctx.restore();
 }

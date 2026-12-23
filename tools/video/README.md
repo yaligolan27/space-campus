@@ -2,8 +2,9 @@
 
 The Apollo course videos are drawn in code: every frame is a pure function of time, in a 1280x720 design space, with the
 campus tokens and fonts. Nothing here calls a video model. Each video exists in two versions, English (narration in English,
-Hebrew captions) and Hebrew (narration and captions in Hebrew). The timeline's `lang` picks every word on screen; captions are
-always Hebrew.
+Hebrew captions) and Hebrew (narration and captions in Hebrew). The timeline's `lang` picks every word on screen, unless its
+`screen` names another language (`finish(R, screen="he")` in the script, or `SCREEN = "he"`); captions are always Hebrew.
+**How a new video teaches (pace, thinking time, recall, words on screen): `METHOD.md`.** First read it, then write the script.
 
 | video (`--video`) | script document | script rows | scenes |
 |---|---|---|---|

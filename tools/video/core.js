@@ -2,7 +2,7 @@
    A video page loads this file first, then its own scene file (for example ch01_opening.js), which adds its strings to DICT,
    draws its scenes and calls makeVideo(). Both are classic scripts, so the scene file sees everything declared here.
    Every frame is a pure function of t (seconds), drawn in a 1280x720 design space and scaled by k (init(tl, k)).
-   The timeline's lang ('en' | 'he') picks the language of every word on screen; captions are always Hebrew (row.cap).
+   The timeline's screen, or without it its lang ('en' | 'he'), picks the language of every word on screen; captions are always Hebrew (row.cap).
    In Hebrew, layouts that follow reading order (lists, sequences) are mirrored with X(); diagrams and graphs are not.
    The primitives are the ones of the course opening video (opening.js, which predates this file and keeps its own copy).
    API of a video: VIDEO.init(timeline, scale, canvas) · VIDEO.draw(t, {captions}) · VIDEO.frame(i) -> PNG data URL. */
@@ -230,7 +230,7 @@ function captions(t) {
 
 /* ------------------------------------------------------------------ video */
 function coreInit(tl, scale, canvas) {
-  TL = tl; R = {}; tl.rows.forEach((r) => { R[r.id] = r; }); DUR = tl.duration; FPS = tl.fps || 30; K = scale || 1; HE = tl.lang === 'he';
+  TL = tl; R = {}; tl.rows.forEach((r) => { R[r.id] = r; }); DUR = tl.duration; FPS = tl.fps || 30; K = scale || 1; HE = (tl.screen || tl.lang) === 'he';
   cvs = canvas || document.getElementById('cv') || document.createElement('canvas');
   cvs.width = Math.round(W * K); cvs.height = Math.round(H * K); ctx = cvs.getContext('2d');
   const rnd = prng(1969); STARS = [];
