@@ -257,7 +257,7 @@ if (on('2', 'the campus home')) {
   const v = await open('/maslul/', { store: { 'etz7-state:solo': partway() } });
   const q = v.page;
   const L3 = ch2.lessons[2], left = Math.max(1, Math.round(L3.min * 0.6)), n = 12;                 /* 12 questions wait (partway) */
-  check('partway: the home opens on the topic the learner is in, and how long it still takes', norm(await text(q, '#lead h1')) === L3.n && norm(await text(q, '#lead p')) === 'עצרת באמצע הנושא. נשארו ' + left + ' דקות.', await text(q, '#lead'));
+  check('partway: the home opens on the topic the learner is in, and how long it still takes', norm(await text(q, '#lead h1')) === L3.n && norm(await text(q, '#lead p')) === 'פרק ' + ch2.num + ', עצרת באמצע הנושא. נשארו ' + left + ' דקות.', await text(q, '#lead'));
   check('partway: one main button on the screen, "להמשיך", into that topic', await q.locator('#main .btn').count() === 1 && norm(await text(q, '#lead .btn')) === 'להמשיך' && await href(q, '#lead .btn') === lessonHash(ch2, L3), await href(q, '#lead .btn'));
   check('partway: beside it the way to all the chapters', await href(q, '#lead a.lnk') === '#/course/apollo', await text(q, '#lead a.lnk'));
   const pic = await q.evaluate(() => { const i = document.querySelector('#bg img, #bg [style*="url"]'); return i ? (i.getAttribute('src') || i.getAttribute('style')) : ''; });

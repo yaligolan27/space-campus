@@ -1142,6 +1142,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage .sim-controls,html.fill .sim-controls{padding-inline:16px 6px}
   html.fill .ctl{flex-wrap:nowrap}
   html.fill .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
+  html.fill .ctl input[type=range]{min-width:96px}      /* a long name breaks into two lines, and the slider keeps a way to go */
   html.fill .sim-readout{font-size:15px}
   /* beside the reading: one line */
   html.fill:not(.full) .sim-controls{padding-top:4px}

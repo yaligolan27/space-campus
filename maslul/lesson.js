@@ -642,8 +642,9 @@
       if (!toc.hidden) { toc._old = true; return; }              /* not under the hand that is choosing in it */
       toc._old = false;
       function line(key, name, sub, done, inner) {
-        var on = at.key === key;
-        return '<li class="' + (on ? 'on' : '') + (done ? ' done' : '') + '"><a href="' + esc(K.href(key)) + '" data-go="' + key + '"' + (on && !inner ? ' aria-current="step"' : '') + '><i>' + (done ? ic('check') : '') + '</i><span>' + esc(name) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>' + (on && at.segs.length > 1 ? '<ol>' + at.segs.map(function (s) { return '<li><a href="' + esc(K.href(key, s.n)) + '" data-go="' + key + '" data-n="' + s.n + '"' + (at.n === s.n ? ' aria-current="step"' : '') + '>' + esc(s.t) + '</a></li>'; }).join('') + '</ol>' : '') + '</li>';
+        var on = at.key === key, no = done && inner != null && K.missed(key);      /* read to its end, and its quiz not passed yet */
+        if (no) { done = false; sub = no; }
+        return '<li class="' + (on ? 'on' : '') + (done ? ' done' : '') + (no ? ' redo' : '') + '"><a href="' + esc(K.href(key)) + '" data-go="' + key + '"' + (on && !inner ? ' aria-current="step"' : '') + '><i>' + (done ? ic('check') : '') + '</i><span>' + esc(name) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>' + (on && at.segs.length > 1 ? '<ol>' + at.segs.map(function (s) { return '<li><a href="' + esc(K.href(key, s.n)) + '" data-go="' + key + '" data-n="' + s.n + '"' + (at.n === s.n ? ' aria-current="step"' : '') + '>' + esc(s.t) + '</a></li>'; }).join('') + '</ol>' : '') + '</li>';
       }
       toc.innerHTML = '<button type="button" class="lnk" data-toc>' + ic('x') + '<span>לסגור</span></button><h2>' + esc(K.chapterName) + '</h2><ol>' + line('open', 'פתיחת הפרק', '', K.opened()) +
         ch.lessons.map(function (L) { return line(L.id, L.n, mins(L.min), !!K.rec(L.id).done, at.key === L.id); }).join('') + line('sum', 'סיום הפרק ומבחן תרגול', '', K.closed()) + '</ol>' +

@@ -934,6 +934,8 @@
     m = Math.round(m / 5) * 5; var h = Math.floor(m / 60), r = m % 60;
     return (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') + (r ? ' ו-' + r + ' דקות' : '');
   }
+  /* a topic whose quiz was sent and not passed is not marked as done in a list: its result stands there, and that is where to go back to */
+  function missed(l) { return l.done && l.test && l.test.of && !l.test.pass ? 'בוחן: ' + l.test.score + ' מתוך ' + l.test.of : ''; }
   function topicsText(n) { return n === 1 ? 'נושא אחד' : n + ' נושאים'; }
   function sumMin(list) { return list.reduce(function (a, L) { return a + (+L.min || 0); }, 0); }
   function begun(s) { return digCourses().some(function (o) { return inCourse(o, function () { return anyStarted(s); }); }); }   /* something was learnt already, in some course */
@@ -955,7 +957,7 @@
     var n = nowStep(s), ch = n.ch;
     if (n.L) {
       if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + topicsText(ch.lessons.length) + ', ' + longText(sumMin(ch.lessons)) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
-      return { h: n.L.n, p: n.f > 0 ? 'עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
+      return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
     if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל מה שכבר כאן' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
     return { h: 'סיכום ומבחן תרגול', p: 'הושלמו כל הנושאים של פרק ' + ch.num + '.', b: 'להמשיך', u: stageHref(ch, 'sum') };
@@ -1137,7 +1139,7 @@
       return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (c && c.soon ? ' class="soon"' : '') + (c && c.id ? ' data-ch="' + c.id + '"' : '') + '>' +
         porthole(c ? c.win || C.cat.cover : '', f, c ? { off: c.soon } : { ic: 'trophy' }) + '<span class="t"><b>' + esc(name) + '</b><small>' + esc(say) + '</small></span>' + (c ? '<span class="k" aria-hidden="true">' + c.num + '</span>' : '') + '</button></li>';
     }
-    function topic(u, n, sm, done, here) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : '') + '><span class="m">' + (done ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(n) + '</span><small>' + esc(sm) + '</small></a></li>'; }
+    function topic(u, n, sm, done, here, redo) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : redo ? ' class="redo"' : '') + '><span class="m">' + (done && !redo ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(n) + '</span><small>' + esc(sm) + '</small></a></li>'; }
     function words(r) {
       if (r.part != null) return partWords(r);
       var c = r.c, nm = '<p class="nm">' + esc((SP.sys ? '' : C.name + ', ') + 'פרק ' + c.num) + '</p><h1>' + esc(c.why || c.short) + '</h1>';
@@ -1145,8 +1147,8 @@
       var p = progress(s, c), now = stageNow(s, c), mine = any && c.id === cur.id;
       return nm + '<button type="button" class="inf only-m" aria-expanded="' + !!VIEW.open + '" aria-controls="tps">' + esc(topicsText(c.lessons.length) + ', ' + longText(sumMin(c.lessons))) + ic('chev') + '</button>' +
         '<ol class="tps" id="tps">' + c.lessons.map(function (L) {
-          var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id;
-          return topic(stageHref(c, L.id), L.n, on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min), l.done, on);
+          var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id, no = missed(l);
+          return topic(stageHref(c, L.id), L.n, no || (on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min)), l.done, on, no);
         }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : '', p.proven, mine && now === 'sum') + '</ol>' +
         '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : p.started ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
     }
@@ -1211,6 +1213,7 @@
         if (a < near) { near = a; best = k; }
         b.style.transform = up ? 'translate(' + (-drop).toFixed(1) + 'px,' + (e - d).toFixed(1) + 'px)' : 'translate(' + (e - d).toFixed(1) + 'px,' + drop.toFixed(1) + 'px)';
         b.style.setProperty('--z', (1 - 0.46 * z).toFixed(3));
+        b.style.setProperty('--in', (1 + 0.42 * z).toFixed(3)); b.style.setProperty(up ? '--py' : '--px', (-20 * Math.sin(q) * z).toFixed(1) * (d < 0 ? -1 : 1) + '%');
       });
       if (best === was) return;
       was = best;
@@ -1241,8 +1244,10 @@
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
   function shuffled(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; } return o; }
   function numOf(v) { var x = parseFloat(String(v || '').replace(/[,\s׳']/g, '').replace(/[^\d.eE+-]/g, '')); return isFinite(x) ? x : NaN; }
+  var UNITS = { N: 'ניוטון', 'N·s': 'ניוטון-שנייה' };      /* written in letters in some of the questions, whose words say them in full */
   /* q: {type mcq|num, q, options, ok, why[], a, explain, answer, tol (a share of it) or abs (a distance), unit}. Draws into host */
   function Question(q, opts) {
+    if (UNITS[q.unit]) q.unit = UNITS[q.unit];
     var self = { q: q, picked: null, order: q.type === 'mcq' ? (opts && opts.keep ? q.options.map(function (x, i) { return i; }) : shuffled(q.options.length)) : null, checked: false, ok: null };
     self.html = function () {
       var h = '<h3 class="q-t">' + prose(q.q) + '</h3>';
@@ -1944,7 +1949,7 @@
         esc: esc, prose: prose, ic: ic, minText: minText, pk: pk, ch: ch, data: got[2],
         photo: ch.pic, stage: '../hub/' + (pk.domain || C.id) + '-sims/' + pk.slug + '.html?stage',
         close: close, backTo: 'לפרק ' + ch.num, chapterName: 'פרק ' + ch.num + ': ' + ch.short,
-        href: function (k, n) { return stageHref(ch, k, n); }, rec: rec,
+        href: function (k, n) { return stageHref(ch, k, n); }, rec: rec, missed: function (k) { return missed(rec(k)); },
         opened: function () { var p = progress(state(), ch); return !!openSeen()[cid] || p.done > 0 || p.started; },
         closed: function () { return progress(state(), ch).passed; },
         glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
@@ -4156,7 +4161,7 @@
   function fField(d, v, pre) {
     var id = pre + d.key, a = ' id="' + esc(id) + '" name="' + esc(d.key) + '"' + (d.required ? ' aria-required="true"' : '') + (d.help ? ' aria-describedby="' + esc(id) + 'h"' : '');
     var inp = d.type === 'select'
-      ? '<select class="in"' + a + '><option value="">בחירה…</option>' + (d.options || []).map(function (o) { return '<option' + (String(v) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'
+      ? '<span class="sel"><select class="in"' + a + '><option value="">בחירה…</option>' + (d.options || []).map(function (o) { return '<option' + (String(v) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + ic('chev') + '</span>'
       : d.type === 'textarea' ? '<textarea class="in" rows="4" maxlength="' + (+d.max || 1000) + '"' + a + '>' + esc(v == null ? '' : v) + '</textarea>'
       : '<input class="in" type="' + (d.type === 'number' ? 'number' : d.input || 'text') + '"' + (d.type === 'number' ? ' inputmode="numeric"' : ' maxlength="' + (+d.max || 120) + '"') +
         (d.dir ? ' dir="' + esc(d.dir) + '"' : '') + (d.autocomplete ? ' autocomplete="' + esc(d.autocomplete) + '"' : '') + (d.placeholder ? ' placeholder="' + esc(d.placeholder) + '"' : '') + ' value="' + esc(v == null ? '' : v) + '"' + a + '>';
@@ -4389,6 +4394,7 @@
         ? 'קורסים חדשים בקמפוס נבנים יחד עם צוות הקמפוס. כמה שאלות קצרות על הקורס, והצוות חוזר אליך עם תשובה כאן.'
         : 'שאלה, תקלה או רעיון: כותבים כאן לצוות הקמפוס, והתשובה מופיעה בעמוד הזה.') + '</p></div>' +
       '<div id="inq"><p class="mut">טוען את הטופס…</p></div><div id="inqMine"></div></main>' + tabbar(pr);
+    if (matchMedia('(min-width:1100px)').matches) photo(SYS_WALL);      /* beside the form; on a narrow screen its words fill the width */
     var box = document.getElementById('inq'), mineBox = document.getElementById('inqMine');
     function gone() { return location.hash !== at || !box.isConnected; }
     function note(title, text, more) { box.innerHTML = '<section class="card inq-n"><b>' + esc(title) + '</b><p class="rv-dim">' + esc(text) + '</p>' + (more || '') + '</section>'; }

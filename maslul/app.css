@@ -226,6 +226,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .win>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .win::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 46%,transparent 66%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 66%,transparent),transparent 36%)}
 .win>:not(img){position:relative;z-index:2}
+@media (min-width:761px){.pick .win::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 46%,transparent 66%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 52%,transparent) 24%,transparent 46%),linear-gradient(90deg,var(--bg),transparent 20%,transparent 80%,var(--bg))}}      /* the photographs fade into each other: the question stands over the place where they meet */
 .win h2{font-size:clamp(34px,3.6vw,54px);line-height:1.05}
 .win p{font-size:21px;line-height:1.45;margin:12px 0 6px;max-width:22em}
 .win small{font-size:17px;color:var(--ink2)}
@@ -260,6 +261,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .tps small{font-size:16px;color:var(--mut);white-space:nowrap}
 .tps .here{color:var(--ink);font-weight:500}
 .tps .here .m i{width:12px;height:12px;background:var(--sun)}
+.tps .redo .m i{width:12px;height:12px;box-sizing:border-box;background:none;border:1.5px solid var(--ink2)}      /* its quiz was not passed yet: an open ring (missed() in app.js) */
+.tps .redo small{color:var(--ink2)}
 @media (hover:hover){.tps a:hover{color:var(--ink)}}
 /* the wheel of the chapters (wheel() in app.js sets every window on its rim): it stands at the side of a wide screen, from the
    top of the window to its foot, and the chosen chapter is the large window in the middle */
@@ -270,6 +273,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .chs li{height:86px;padding-inline-start:12px;scroll-snap-align:center;overflow-x:clip;overflow-y:visible}      /* clip: what the arc carries out of the box must not make a sideways scroll, a press on a far chapter then moved the whole wheel aside and cut it */
 .chs button{display:flex;align-items:center;gap:20px;width:100%;height:86px;padding:0;border:0;background:none;text-align:start;color:var(--ink2);will-change:transform}
 .chs .pw{transform:scale(var(--z,1))}
+.chs .pw img{transform:translate(var(--px,0),var(--py,0)) scale(var(--in,1))}      /* a round window is a hole and not a sticker: far on the wheel less is seen through it, and what is seen slides as the wheel turns */
 .chs .t{min-width:0;max-width:212px;transform:translateX(calc((1 - var(--z,1))*59px));text-shadow:0 0 14px var(--bg),0 0 5px color-mix(in srgb,var(--bg) 70%,transparent)}
 .chs .t b{display:block;font-weight:500;font-size:18px;line-height:1.25}
 .chs .t small{display:block;margin-top:2px;font-size:15px;line-height:1.35;color:var(--mut)}
@@ -388,8 +392,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
      chosen one */
   .chw{align-self:auto;margin:0 -20px}
   .chw::before{display:none}
-  .chs{--w:84px;display:flex;height:134px;padding:6px calc(50% - 33px) 0;overflow:auto hidden;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
-  .chs li{flex:none;width:66px;height:128px;padding:0;overflow-x:visible;overflow-y:clip}
+  .chs{--w:84px;display:flex;height:134px;padding:0 calc(50% - 33px);overflow:auto hidden;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+  .chs li{flex:none;box-sizing:border-box;width:66px;height:134px;padding:6px 0 0;overflow-x:visible;overflow-y:clip}
   .chs button{position:relative;flex-direction:column;gap:0;width:66px;height:118px}
   .chs .pw{margin-inline:-9px}
   .chs .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1208,7 +1212,9 @@ body.in-player{--foot:0px}
 .in{width:100%;min-height:52px;font:inherit;font-size:17px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border:1.5px solid var(--line2);border-radius:16px;padding:11px 16px}
 .in::placeholder{color:var(--mut);opacity:1}
 textarea.in{resize:vertical;min-height:120px;line-height:1.55}
-select.in{appearance:auto}
+.sel{position:relative;display:block}
+.sel .in{appearance:none;padding-inline-end:50px}
+.sel .ic{position:absolute;inset-inline-end:18px;top:50%;width:18px;height:18px;margin-top:-9px;transform:rotate(-90deg);pointer-events:none;color:var(--ink2)}
 select.in option{background:var(--sf);color:var(--ink)}
 .in:focus{border-color:var(--pri);outline:none}
 .in:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:16px}
