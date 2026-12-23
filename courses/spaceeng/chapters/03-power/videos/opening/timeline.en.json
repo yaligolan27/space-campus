@@ -1,0 +1,325 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 113.726,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 7.582,
+   "cap": "פרק 3: מקורות חשמל. מאיפה לוויין מקבל חשמל, ומה קורה כשהוא נכנס לצל?",
+   "say": "Chapter three: electrical power. Where does a satellite get its electricity, and what happens when it enters the shadow?",
+   "voice": [
+    0.12,
+    6.732
+   ],
+   "cues": [
+    6.245
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 8.582,
+   "d": 6.546,
+   "cap": "אוקטובר 1957. ספוטניק 1, הלוויין הראשון, מצפצף מעל כל העולם.",
+   "say": "October, nineteen fifty-seven. Sputnik One, the first satellite, beeps over the whole world.",
+   "voice": [
+    0.12,
+    6.232
+   ],
+   "cues": [
+    2.62,
+    5.07
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 15.128,
+   "d": 4.284,
+   "cap": "הוא שוקל 84 ק״ג. 51 מהם הם סוללות.",
+   "say": "It weighs eighty-four kilograms. Fifty-one of them are batteries.",
+   "voice": [
+    0.049,
+    3.674
+   ],
+   "cues": [
+    0.511,
+    2.124
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 19.412,
+   "d": 7.64,
+   "cap": "אחרי שלושה שבועות הסוללות ריקות, וספוטניק נדם. עוד חודשיים הוא מקיף את כדור הארץ בשתיקה.",
+   "say": "After three weeks the batteries are empty, and Sputnik falls silent. It circles the Earth for two more months, without a word.",
+   "voice": [
+    0.052,
+    6.79
+   ],
+   "cues": [
+    0.415,
+    3.178
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 27.052,
+   "d": 6.268,
+   "cap": "חמישה חודשים אחריו מגיע Vanguard 1, בגודל אשכולית. יש בו שני משדרים.",
+   "say": "Five months later comes Vanguard One, the size of a grapefruit. It carries two radio transmitters.",
+   "voice": [
+    0.12,
+    5.958
+   ],
+   "cues": [
+    1.357,
+    3.045
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 33.32,
+   "d": 5.637,
+   "cap": "אחד עובד על סוללה, ונדם עוד באותה שנה. השני עובד על שישה תאים סולריים קטנים.",
+   "say": "One runs on a battery, and dies the same year. The other runs on six small solar cells.",
+   "voice": [
+    0.052,
+    5.327
+   ],
+   "cues": [
+    0.765,
+    3.877
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 38.957,
+   "d": 5.365,
+   "cap": "הוא ממשיך לשדר עד 1964. יותר משש שנים.",
+   "say": "That one keeps transmitting until nineteen sixty-four. More than six years.",
+   "voice": [
+    0.053,
+    4.415
+   ],
+   "cues": [
+    1.69,
+    3.715
+   ]
+  },
+  {
+   "id": "c1",
+   "t": 44.322,
+   "d": 7.305,
+   "cap": "אז לא מספיק שיש חשמל. הוא צריך להגיע כל הזמן: בצל, בשנה השביעית, וגם כשמשהו נשבר.",
+   "say": "So it is not enough to have electricity. It has to keep coming: in the shadow, in the seventh year, and when something breaks.",
+   "voice": [
+    0.12,
+    6.995
+   ],
+   "cues": [
+    3.995,
+    4.945,
+    6.495
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 51.627,
+   "d": 7.577,
+   "cap": "בקורס הזה מתכננים לוויין אחד. הוא טס בגובה 700 ק״מ, ומצלם שדות חקלאיים במשך שבע שנים.",
+   "say": "In this course we design one satellite. It flies at seven hundred kilometers, and photographs farm fields for seven years.",
+   "voice": [
+    0.053,
+    7.127
+   ],
+   "cues": [
+    1.315,
+    3.165,
+    5.553
+   ]
+  },
+  {
+   "id": "d1",
+   "t": 59.204,
+   "d": 3.95,
+   "cap": "הוא צריך 240 ואט. כמו ארבע נורות ישנות.",
+   "say": "It needs two hundred and forty watts. Like four old light bulbs.",
+   "voice": [
+    0.12,
+    3.632
+   ],
+   "cues": [
+    0.532,
+    2.533
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 63.154,
+   "d": 5.093,
+   "cap": "אבל בכל הקפה של 99 דקות הוא נמצא עד 35 דקות בצל של כדור הארץ.",
+   "say": "But in every orbit of ninety-nine minutes, it spends up to thirty-five in the shadow of the Earth.",
+   "voice": [
+    0.045,
+    4.783
+   ],
+   "cues": [
+    1.008,
+    2.895
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 68.247,
+   "d": 3.977,
+   "cap": "בשבע שנים אלה 37,000 לילות.",
+   "say": "In seven years, that makes thirty-seven thousand nights.",
+   "voice": [
+    0.052,
+    2.927
+   ],
+   "cues": [
+    1.527
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 72.224,
+   "d": 5.768,
+   "cap": "שישה נושאים בדרך. קודם, כמה חשמל הלוויין צריך, ומתי יש שמש.",
+   "say": "Six topics take us there. First, how much power the satellite needs, and when there is Sun.",
+   "voice": [
+    0.12,
+    5.458
+   ],
+   "cues": [
+    2.62
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 77.992,
+   "d": 3.886,
+   "cap": "אחר כך התא הסולרי, ולמה הוא מנצל רק כשליש מהאור.",
+   "say": "Then the solar cell, and why it uses only about a third of the light.",
+   "voice": [
+    0.052,
+    3.564
+   ],
+   "cues": [
+    0.34
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 81.878,
+   "d": 4.051,
+   "cap": "הלוחות: כמה מטרים רבועים יספיקו גם ביום האחרון של המשימה.",
+   "say": "The panels: how many square meters are enough on the last day of the mission.",
+   "voice": [
+    0.041,
+    3.741
+   ],
+   "cues": [
+    0.229
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 85.929,
+   "d": 2.487,
+   "cap": "הסוללה שתשרוד את כל הלילות האלה.",
+   "say": "The battery that survives all those nights.",
+   "voice": [
+    0.053,
+    2.178
+   ],
+   "cues": [
+    0.24
+   ]
+  },
+  {
+   "id": "e5",
+   "t": 88.416,
+   "d": 3.968,
+   "cap": "מה עושים בלי שמש בכלל: תאי דלק וחום גרעיני.",
+   "say": "What to do with no Sun at all: fuel cells, and nuclear heat.",
+   "voice": [
+    0.053,
+    3.653
+   ],
+   "cues": [
+    0.566
+   ]
+  },
+  {
+   "id": "e6",
+   "t": 92.384,
+   "d": 3.872,
+   "cap": "ולבסוף מערכת אחת, שתקלה אחת לא תפיל אותה.",
+   "say": "And one system, that a single failure cannot bring down.",
+   "voice": [
+    0.048,
+    3.122
+   ],
+   "cues": [
+    0.473
+   ]
+  },
+  {
+   "id": "f1",
+   "t": 96.256,
+   "d": 6.704,
+   "cap": "בסוף הפרק תחשבו בעצמכם לוחות וסוללה ללוויין, ותבחרו מקור חשמל לכל משימה.",
+   "say": "By the end, you will size the panels and the battery of a satellite yourselves, and choose a power source for any mission.",
+   "voice": [
+    0.12,
+    6.382
+   ],
+   "cues": [
+    1.082,
+    4.57
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 102.96,
+   "d": 7.639,
+   "cap": "מפרק 1 כדאי לזכור את זמן המחזור, המסלול הגאוסטציונרי וחוק הריבוע ההפוך. כל השאר מתחיל מאפס.",
+   "say": "From chapter one, remember the period, the geostationary orbit, and the inverse square law. Everything else starts from zero.",
+   "voice": [
+    0.041,
+    7.329
+   ],
+   "cues": [
+    1.703,
+    2.541,
+    4.466
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 110.599,
+   "d": 3.127,
+   "cap": "בואו נדליק את האור.",
+   "say": "Let's turn on the light.",
+   "voice": [
+    0.052,
+    1.077
+   ],
+   "cues": [
+    0.752
+   ]
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}

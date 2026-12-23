@@ -314,6 +314,55 @@
     "out": "t6",
     "poster": {"row": "a4", "frac": 0.9}
   },
+  "hn03_opening": {
+    "title": "הנדסת חלל · פרק 3 · פתיחה: שני לוויינים, שתי סוללות ריקות",
+    "page": "hn03_opening.html",
+    "timeline": "courses/spaceeng/chapters/03-power/videos/opening",
+    "out": "opening",
+    "poster": {"row": "a3", "frac": 0.9}
+  },
+  "hn03_t1": {
+    "title": "הנדסת חלל · פרק 3 · נושא 1 · סרטון סיכום: כמה חשמל לוויין צריך",
+    "page": "hn03_t1.html",
+    "timeline": "courses/spaceeng/chapters/03-power/videos/t1",
+    "out": "t1",
+    "poster": {"row": "b6", "frac": 0.9}
+  },
+  "hn03_t2": {
+    "title": "הנדסת חלל · פרק 3 · נושא 2 · סרטון סיכום: התא הסולרי",
+    "page": "hn03_t2.html",
+    "timeline": "courses/spaceeng/chapters/03-power/videos/t2",
+    "out": "t2",
+    "poster": {"row": "b4", "frac": 0.9}
+  },
+  "hn03_t3": {
+    "title": "הנדסת חלל · פרק 3 · נושא 3 · סרטון סיכום: לוחות השמש",
+    "page": "hn03_t3.html",
+    "timeline": "courses/spaceeng/chapters/03-power/videos/t3",
+    "out": "t3",
+    "poster": {"row": "c4", "frac": 0.9}
+  },
+  "hn03_t4": {
+    "title": "הנדסת חלל · פרק 3 · נושא 4 · סרטון סיכום: סוללות",
+    "page": "hn03_t4.html",
+    "timeline": "courses/spaceeng/chapters/03-power/videos/t4",
+    "out": "t4",
+    "poster": {"row": "c5", "frac": 0.9}
+  },
+  "hn03_t5": {
+    "title": "הנדסת חלל · פרק 3 · נושא 5 · סרטון סיכום: בלי שמש",
+    "page": "hn03_t5.html",
+    "timeline": "courses/spaceeng/chapters/03-power/videos/t5",
+    "out": "t5",
+    "poster": {"row": "c5", "frac": 0.9}
+  },
+  "hn03_t6": {
+    "title": "הנדסת חלל · פרק 3 · נושא 6 · סרטון סיכום: לחבר הכול",
+    "page": "hn03_t6.html",
+    "timeline": "courses/spaceeng/chapters/03-power/videos/t6",
+    "out": "t6",
+    "poster": {"row": "d2", "frac": 0.9}
+  },
   "ch06_opening": {
     "title": "Apollo · סרטון פתיחה: מה השעה, איפה אני ולאן אני מסתכל?",
     "page": "ch06_opening.html",

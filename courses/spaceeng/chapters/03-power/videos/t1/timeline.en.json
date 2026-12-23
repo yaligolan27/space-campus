@@ -1,0 +1,404 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 177.485,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 6.208,
+   "cap": "סיכום נושא 1: כמה חשמל לוויין צורך, וכמה זמן הוא נשאר בלי שמש?",
+   "say": "Topic one in brief: how much electricity does a satellite use, and how long is it without the Sun?",
+   "voice": [
+    0.12,
+    5.458
+   ],
+   "cues": [
+    5.07
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 7.208,
+   "d": 6.767,
+   "cap": "שתי מילים שקל לבלבל ביניהן. הספק הוא קצב, בוואט. אנרגיה היא כמות, בוואט-שעה.",
+   "say": "Two words that are easy to mix up. Power is a rate, in watts. Energy is an amount, in watt-hours.",
+   "voice": [
+    0.12,
+    6.445
+   ],
+   "cues": [
+    2.32,
+    4.47
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 13.975,
+   "d": 5.74,
+   "cap": "חשבו על ברז ועל דלי. ההספק הוא הזרימה בברז. האנרגיה היא המים שבדלי.",
+   "say": "Think of a tap and a bucket. Power is the flow from the tap. Energy is the water in the bucket.",
+   "voice": [
+    0.04,
+    5.428
+   ],
+   "cues": [
+    2.441,
+    4.503
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 19.715,
+   "d": 5.922,
+   "cap": "מכשיר של 60 ואט שעובד שעה צורך 60 ואט-שעה. בעשר דקות, רק 10.",
+   "say": "A sixty-watt device that runs for one hour uses sixty watt-hours. In ten minutes, only ten.",
+   "voice": [
+    0.05,
+    5.613
+   ],
+   "cues": [
+    1.862,
+    4.262
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 25.638,
+   "d": 6.7,
+   "cap": "לוח סולרי הוא ברז, ולכן מודדים אותו בוואט. סוללה היא דלי, ולכן מודדים אותה בוואט-שעה.",
+   "say": "A solar panel is a tap, so we measure it in watts. A battery is a bucket, so we measure it in watt-hours.",
+   "voice": [
+    0.052,
+    6.39
+   ],
+   "cues": [
+    2.64,
+    5.79
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 32.338,
+   "d": 7.452,
+   "cap": "ההספק עצמו הוא מכפלה: זרם כפול מתח. שני אמפר ב-28 וולט הם 56 ואט.",
+   "say": "Power itself is a product: current, times voltage. Two amperes at twenty-eight volts are fifty-six watts.",
+   "voice": [
+    0.053,
+    6.702
+   ],
+   "cues": [
+    2.065,
+    3.115,
+    5.665
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 39.79,
+   "d": 8.165,
+   "cap": "עכשיו הלוויין שלנו. יש בו שבעה מכשירים. המחשב, בקרת המצב, המקלט ומערכת החשמל עובדים תמיד.",
+   "say": "Now our satellite. It has seven devices. The computer, the attitude control, the receiver and the power system always run.",
+   "voice": [
+    0.12,
+    7.858
+   ],
+   "cues": [
+    1.845,
+    7.158
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 47.955,
+   "d": 2.688,
+   "cap": "יחד הם צורכים 125 ואט.",
+   "say": "Together they take one hundred and twenty-five watts.",
+   "voice": [
+    0.055,
+    2.38
+   ],
+   "cues": [
+    0.88
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 50.643,
+   "d": 6.184,
+   "cap": "המצלמה צורכת 200, יותר מכל מכשיר אחר. אבל היא עובדת רק 15% מההקפה.",
+   "say": "The camera takes two hundred, more than any other device. But it works only fifteen percent of the orbit.",
+   "voice": [
+    0.054,
+    5.867
+   ],
+   "cues": [
+    0.242,
+    4.417
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 56.828,
+   "d": 5.019,
+   "cap": "החלק הזה הוא מקדם הפעולה. לכן בממוצע המצלמה עולה רק 30 ואט.",
+   "say": "That share is the duty cycle. So on average, the camera costs just thirty watts.",
+   "voice": [
+    0.044,
+    4.707
+   ],
+   "cues": [
+    0.794,
+    4.007
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 61.847,
+   "d": 6.637,
+   "cap": "מוסיפים כך גם את החימום ואת המשדר, והממוצע הוא 200 ואט. הטבלה הזאת היא תקציב ההספק.",
+   "say": "Add the heater and the transmitter the same way, and the average is two hundred watts. This table is the power budget.",
+   "voice": [
+    0.05,
+    6.326
+   ],
+   "cues": [
+    2.751,
+    5.563
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 68.485,
+   "d": 6.647,
+   "cap": "הערכות ראשונות כמעט תמיד גדלות. לכן מוסיפים מרווח של 20%, ומתכננים לפי 240 ואט.",
+   "say": "Early estimates almost always grow. So we add a margin of twenty percent, and design for two hundred and forty.",
+   "voice": [
+    0.05,
+    6.337
+   ],
+   "cues": [
+    3.037,
+    5.275
+   ]
+  },
+  {
+   "id": "b7",
+   "t": 75.132,
+   "d": 8.166,
+   "cap": "ואם הכול דולק יחד? 525 ואט. לכן יש סדר יום: לא מצלמים ומשדרים באותו רגע.",
+   "say": "And if everything runs at once? Five hundred and twenty-five. So we keep a schedule: never photograph and transmit at the same moment.",
+   "voice": [
+    0.053,
+    7.416
+   ],
+   "cues": [
+    0.915,
+    4.091
+   ]
+  },
+  {
+   "id": "c1",
+   "t": 83.298,
+   "d": 7.728,
+   "cap": "מאיפה זה בא? ליד כדור הארץ, כל מטר רבוע שפונה לשמש מקבל 1,361 ואט של אור.",
+   "say": "Where does it all come from? Near the Earth, every square meter that faces the Sun receives one thousand three hundred and sixty-one watts of light.",
+   "voice": [
+    0.12,
+    7.42
+   ],
+   "cues": [
+    4.87
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 91.026,
+   "d": 5.203,
+   "cap": "זה קבוע השמש. רחוק יותר האור מתפשט, לפי חוק הריבוע ההפוך.",
+   "say": "This is the solar constant. Farther out, the light spreads, by the inverse square law.",
+   "voice": [
+    0.055,
+    4.892
+   ],
+   "cues": [
+    0.505,
+    3.917
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 96.229,
+   "d": 8.014,
+   "cap": "ליד מאדים, פחות מחצי. ליד צדק, 50 ואט. ליד נפטון, ואט וחצי: נורת לילה קטנה.",
+   "say": "At Mars, less than half. At Jupiter, fifty watts. At Neptune, one and a half: a small night light.",
+   "voice": [
+    0.052,
+    7.264
+   ],
+   "cues": [
+    0.239,
+    2.126,
+    4.239
+   ]
+  },
+  {
+   "id": "d1",
+   "t": 104.243,
+   "d": 6.319,
+   "cap": "סביב כדור הארץ הבעיה אחרת: הצל. לוויין נמוך חוצה אותו כמעט בכל הקפה.",
+   "say": "Around the Earth the problem is different: the shadow. A low satellite crosses it on almost every orbit.",
+   "voice": [
+    0.12,
+    6.007
+   ],
+   "cues": [
+    2.395,
+    5.432
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 110.562,
+   "d": 6.396,
+   "cap": "ההקפה שלנו נמשכת 99 דקות. עד 35 מהן בחושך. נשארות 63 דקות של אור.",
+   "say": "Our orbit takes ninety-nine minutes. Up to thirty-five of them are dark. Sixty-three are left for sunlight.",
+   "voice": [
+    0.051,
+    6.089
+   ],
+   "cues": [
+    2.601,
+    4.401
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 116.958,
+   "d": 7.758,
+   "cap": "אורך הצל תלוי בזווית בטא, בין השמש לבין מישור המסלול. ככל שהיא גדלה, הצל מתקצר.",
+   "say": "How long the shadow lasts depends on the beta angle, between the Sun and the plane of the orbit. As it grows, the shadow gets shorter.",
+   "voice": [
+    0.055,
+    7.442
+   ],
+   "cues": [
+    1.98,
+    5.668
+   ]
+  },
+  {
+   "id": "d4",
+   "t": 124.716,
+   "d": 10.269,
+   "cap": "במסלול שרוכב על הגבול בין יום ללילה כמעט אין צל. לווייני מכ״ם אוהבים אותו. המצלמה שלנו לא: שם כל שדה מוצף בצללים ארוכים.",
+   "say": "An orbit that rides the line between day and night has almost no shadow. Radar satellites like it. Our camera doesn't: there, every field lies in long shadows.",
+   "voice": [
+    0.047,
+    9.96
+   ],
+   "cues": [
+    0.822,
+    9.097
+   ]
+  },
+  {
+   "id": "d5",
+   "t": 134.985,
+   "d": 7.653,
+   "cap": "במסלול הגאוסטציונרי המצב הפוך: רק כ-90 צללים בשנה, אבל כל אחד נמשך עד 70 דקות.",
+   "say": "In geostationary orbit it is the opposite: only about ninety shadows a year, but each one lasts up to seventy minutes.",
+   "voice": [
+    0.053,
+    6.903
+   ],
+   "cues": [
+    0.24,
+    6.041
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 142.638,
+   "d": 11.033,
+   "cap": "לכן כמעט בכל לוויין יש אותם ארבעה חלקים. מקור. אגירה לחושך. ויסות שמייצב. וחלוקה לכל מכשיר.",
+   "say": "That is why almost every satellite has the same four parts. A source. Storage for the dark. Regulation that keeps it steady. And distribution to every device.",
+   "voice": [
+    0.12,
+    10.283
+   ],
+   "cues": [
+    3.995,
+    4.908,
+    6.395,
+    8.57
+   ]
+  },
+  {
+   "id": "f1",
+   "t": 153.671,
+   "d": 6.094,
+   "cap": "שלושה דברים לזכור. הספק הוא קצב, בוואט. אנרגיה היא כמות, בוואט-שעה.",
+   "say": "Three things to remember. Power is a rate, in watts. Energy is an amount, in watt-hours.",
+   "voice": [
+    0.12,
+    5.782
+   ],
+   "cues": [
+    1.657
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 159.765,
+   "d": 6.523,
+   "cap": "תקציב הספק הוא סכום של הספק כפול מקדם פעולה, ועוד מרווח. אצלנו: 240 ואט.",
+   "say": "A power budget adds up power times duty cycle, plus a margin. For us, two hundred and forty watts.",
+   "voice": [
+    0.051,
+    6.213
+   ],
+   "cues": [
+    0.226
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 166.288,
+   "d": 3.74,
+   "cap": "ובמסלול נמוך, כשליש מהזמן חשוך.",
+   "say": "And in low orbit, about a third of the time is dark.",
+   "voice": [
+    0.053,
+    2.79
+   ],
+   "cues": [
+    1.491
+   ]
+  },
+  {
+   "id": "g1",
+   "t": 170.028,
+   "d": 7.457,
+   "cap": "אם הכול ברור, הבוחן מחכה בתחתית העמוד. כדי להעמיק, פשוט ממשיכים לקרוא.",
+   "say": "If all this is clear, the quiz is at the bottom of the page. To go deeper, just keep reading.",
+   "voice": [
+    0.12,
+    5.407
+   ],
+   "cues": [
+    1.508,
+    3.87
+   ]
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}
