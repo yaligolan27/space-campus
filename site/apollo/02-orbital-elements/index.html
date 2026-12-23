@@ -3253,6 +3253,90 @@ window.Campus = (function () {
     fontsThenRedraw();
     return { set: function (s, ms) { var api = mountSim(fig); if (api) { try { if (ms) api.glide(s, ms); else api.setState(s); } catch (e) { console.error('bad state for simulation', e); } } } };
   }
+  /* The Earth of the figures as a photograph: NASA's Blue Marble with its clouds. The stage of a lesson turns it on (photos);
+     everywhere else, the videos too, a figure keeps the disc that it draws by itself. Every figure asks first, in its own
+     earth function: Campus.earth(ctx, cx, cy, R, view) draws the ball and answers true, or answers false. view: { lat0, lon0 } in
+     degrees, the point of the Earth that faces the viewer; without it, the side with Israel. Campus.earthMap does the same for
+     the whole world as a flat map. The light is even, with no day and night: a figure about the Sun draws its own shadow. */
+  var GLOBE = null;
+  function sheet(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function photos(dir) {
+    var day = new Image(), cloud = new Image(), left = 2;
+    function got() {
+      if (--left) return;
+      try {
+        var W = 2048, H = 1024, a = sheet(W, H), x = a.getContext('2d', { willReadFrequently: true }), levels = [], m = sheet(W, H), y = m.getContext('2d');
+        y.drawImage(day, 0, 0, W, H); y.fillStyle = 'rgba(4,8,20,.46)'; y.fillRect(0, 0, W, H);
+        var ice = y.createLinearGradient(0, H * 0.8, 0, H * 0.88); ice.addColorStop(0, 'rgba(6,14,36,0)'); ice.addColorStop(1, 'rgba(6,14,36,.62)');      /* the white of Antarctica would hide the lines and the words on the map */
+        y.fillStyle = ice; y.fillRect(0, H * 0.8, W, H * 0.2);
+        x.drawImage(day, 0, 0, W, H); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.82; x.drawImage(cloud, 0, 0, W, H);
+        for (var w = W; w >= 256; w /= 2) {      /* smaller copies, so that a small ball stays quiet */
+          var c = w === W ? a : sheet(w, w / 2), z = c.getContext('2d', { willReadFrequently: true });
+          if (w !== W) { z.imageSmoothingQuality = 'high'; z.drawImage(levels[levels.length - 1].c, 0, 0, w, w / 2); }
+          levels.push({ w: w, c: c, d: z.getImageData(0, 0, w, w / 2).data });
+        }
+        GLOBE = { levels: levels, map: m, tables: [], balls: [] };
+      } catch (e) { return; }
+      allApis.forEach(function (q) { try { q.redraw(); } catch (e) {} });
+    }
+    day.onload = cloud.onload = got; day.src = dir + 'day-m.webp'; cloud.src = dir + 'cloud.webp';
+  }
+  /* For every pixel of a ball of D pixels, tilted to lat0: its row in the picture, its longitude from the middle, and its light. */
+  function ballTable(D, lat0) {
+    var T = GLOBE.tables, i, t;
+    for (i = 0; i < T.length; i++) if (T[i].D === D && T[i].lat0 === lat0) return T[i];
+    var L = GLOBE.levels.filter(function (l) { return l.w >= D * 2.4; }).pop() || GLOBE.levels[0], W = L.w, H = W / 2, r = D / 2 - 1, n = 0, max = D * D;
+    var at = new Int32Array(max), row = new Int32Array(max), lon = new Int32Array(max), li = new Uint16Array(max), hz = new Uint8Array(max), al = new Uint8Array(max);
+    var s0 = Math.sin(lat0 * Math.PI / 180), c0 = Math.cos(lat0 * Math.PI / 180), px, py;
+    for (py = 0; py < D; py++) for (px = 0; px < D; px++) {
+      var X = (px + 0.5 - D / 2) / r, Y = (D / 2 - py - 0.5) / r, q = X * X + Y * Y, d = Math.sqrt(q);
+      if (d > 1 + 0.5 / r) continue;
+      if (d > 0.9995) { X *= 0.9995 / d; Y *= 0.9995 / d; q = 0.999; }
+      var Z = Math.sqrt(1 - q), la = Math.asin(Math.max(-1, Math.min(1, Y * c0 + Z * s0))), lo = Math.atan2(X, Z * c0 - Y * s0), far = Math.pow(1 - Z, 3);
+      at[n] = (py * D + px) * 4; row[n] = Math.min(H - 1, Math.floor((0.5 - la / Math.PI) * H)) * W; lon[n] = Math.round((lo / (2 * Math.PI) + 0.5) * W * 256);
+      li[n] = Math.round(256 * (0.5 + 0.42 * Math.pow(Z, 0.5)) * (1 - 0.5 * far)); hz[n] = Math.round(256 * 0.42 * far); al[n] = Math.round(255 * Math.max(0, Math.min(1, (1 - d) * r + 0.5)));
+      n++;
+    }
+    t = { D: D, lat0: lat0, L: L, n: n, at: at, row: row, lon: lon, li: li, hz: hz, al: al };
+    T.push(t); if (T.length > 6) T.shift();
+    return t;
+  }
+  function ball(D, lat0, lon0) {
+    var B = GLOBE.balls, i, b;
+    for (i = 0; i < B.length; i++) if (B[i].D === D && B[i].lat0 === lat0 && B[i].lon0 === lon0) { b = B.splice(i, 1)[0]; B.push(b); return b.c; }
+    var t = ballTable(D, lat0), W = t.L.w, mask = W - 1, src = t.L.d, c = sheet(D, D), x = c.getContext('2d'), im = x.createImageData(D, D), out = im.data;
+    var turn = Math.round(((lon0 / 360) % 1 + 1) * W * 256), k, u, f, p, q, o, l, h;
+    for (k = 0; k < t.n; k++) {
+      u = t.lon[k] + turn; f = u & 255; u >>= 8; p = (t.row[k] + (u & mask)) * 4; q = (t.row[k] + ((u + 1) & mask)) * 4; o = t.at[k]; l = t.li[k]; h = t.hz[k];
+      out[o] = ((src[p] * (256 - f) + src[q] * f) * l >> 16) + (120 * h >> 8);
+      out[o + 1] = ((src[p + 1] * (256 - f) + src[q + 1] * f) * l >> 16) + (172 * h >> 8);
+      out[o + 2] = ((src[p + 2] * (256 - f) + src[q + 2] * f) * l >> 16) + (238 * h >> 8);
+      out[o + 3] = t.al[k];
+    }
+    x.putImageData(im, 0, 0);
+    B.push({ D: D, lat0: lat0, lon0: lon0, c: c }); if (B.length > 10) B.shift();
+    return c;
+  }
+  function earth(ctx, cx, cy, R, view) {
+    if (!GLOBE || !(R >= 13)) return false;      /* smaller than that a photograph is a grey dot */
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), D = 2 * R * dpr, st = D < 80 ? 4 : 16;
+    D = Math.max(24, Math.min(608, Math.ceil(D / st) * st));
+    var v = view || { lat0: 24, lon0: 30 }, c = ball(D, Math.round((v.lat0 || 0) * 10) / 10, Math.round((v.lon0 || 0) * 20) / 20), half = R * D / (D - 2);
+    ctx.save();
+    if (R > 14) {
+      var g = ctx.createRadialGradient(cx, cy, R * 0.985, cx, cy, R * 1.07);
+      g.addColorStop(0, 'rgba(120,178,255,.5)'); g.addColorStop(0.35, 'rgba(96,156,250,.16)'); g.addColorStop(1, 'rgba(96,156,250,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.07, 0, 7); ctx.fill();
+    }
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, cx - half, cy - half, half * 2, half * 2);
+    ctx.restore();
+    return true;
+  }
+  function earthMap(ctx, x, y, w, h) {
+    if (!GLOBE) return false;
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLOBE.map, x, y, w, h); ctx.restore();
+    return true;
+  }
   /* The stage of a lesson: one page holds every simulation of the chapter and shows one of them at a time, in the box that the
      screen of the lesson gives it (maslul/lesson.js, in a frame made by tools/build_hub_apollo.py). A simulation is built when it
      is first asked for and then stays as it was left, resting while another one is shown.
@@ -3357,7 +3441,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, photos: photos, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -3403,6 +3487,7 @@ window.Campus = (function () {
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
   }
   function earth(ctx, cx, cy, R, C) {
+    if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
@@ -3695,6 +3780,7 @@ window.Campus = (function () {
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
   }
   function earth(ctx, cx, cy, R, C) {
+    if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
@@ -4063,9 +4149,12 @@ window.Campus = (function () {
   function earth3(ctx, api, view, C, R, rot, mark) {
     var c = api.project([0, 0, 0], view), rad = view.scale * R, g, m, lat, lon, pts;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, 7); ctx.fill();
+    var ph = window.Campus && Campus.earth && Campus.earth(ctx, c.x, c.y, rad, { lat0: view.pitch / DEG, lon0: (rot == null ? 30 : -90 - rot / DEG) - view.yaw / DEG });      /* the photograph, in a lesson */
+    if (!ph) {
     g = ctx.createRadialGradient(c.x - rad * 0.3, c.y - rad * 0.3, rad * 0.1, c.x, c.y, rad);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33'); ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    }
     if (rot != null) for (m = 0; m < 12; m++) {
       lon = rot + m * 30 * DEG; pts = [];
       for (lat = -90; lat <= 90; lat += 6) pts.push([R * Math.cos(lat * DEG) * Math.cos(lon), R * Math.cos(lat * DEG) * Math.sin(lon), R * Math.sin(lat * DEG)]);
@@ -4390,9 +4479,12 @@ window.Campus = (function () {
   function earth3(ctx, api, view, C, R, rot, mark) {
     var c = api.project([0, 0, 0], view), rad = view.scale * R, g, m, lat, lon, pts;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, 7); ctx.fill();
+    var ph = window.Campus && Campus.earth && Campus.earth(ctx, c.x, c.y, rad, { lat0: view.pitch / DEG, lon0: (rot == null ? 30 : -90 - rot / DEG) - view.yaw / DEG });      /* the photograph, in a lesson */
+    if (!ph) {
     g = ctx.createRadialGradient(c.x - rad * 0.3, c.y - rad * 0.3, rad * 0.1, c.x, c.y, rad);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33'); ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    }
     if (rot != null) for (m = 0; m < 12; m++) {
       lon = rot + m * 30 * DEG; pts = [];
       for (lat = -90; lat <= 90; lat += 6) pts.push([R * Math.cos(lat * DEG) * Math.cos(lon), R * Math.cos(lat * DEG) * Math.sin(lon), R * Math.sin(lat * DEG)]);
@@ -4418,6 +4510,7 @@ window.Campus = (function () {
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   }
   function earth(ctx, cx, cy, R, C) {
+    if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
@@ -4851,9 +4944,12 @@ window.Campus = (function () {
   function earth3(ctx, api, view, C, R, rot, mark) {
     var c = api.project([0, 0, 0], view), rad = view.scale * R, g, m, lat, lon, pts;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, 7); ctx.fill();
+    var ph = window.Campus && Campus.earth && Campus.earth(ctx, c.x, c.y, rad, { lat0: view.pitch / DEG, lon0: (rot == null ? 30 : -90 - rot / DEG) - view.yaw / DEG });      /* the photograph, in a lesson */
+    if (!ph) {
     g = ctx.createRadialGradient(c.x - rad * 0.3, c.y - rad * 0.3, rad * 0.1, c.x, c.y, rad);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33'); ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    }
     if (rot != null) for (m = 0; m < 12; m++) {
       lon = rot + m * 30 * DEG; pts = [];
       for (lat = -90; lat <= 90; lat += 6) pts.push([R * Math.cos(lat * DEG) * Math.cos(lon), R * Math.cos(lat * DEG) * Math.sin(lon), R * Math.sin(lat * DEG)]);
@@ -4886,6 +4982,7 @@ window.Campus = (function () {
     ctx.restore();
   }
   function earth(ctx, cx, cy, R, C) {
+    if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();

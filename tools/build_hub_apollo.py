@@ -1162,6 +1162,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
     document.documentElement.classList.add('fill', 'stage');
     var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); });
+    window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
     window.addEventListener('message', function (e) {
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
       if ('full' in d) document.documentElement.classList.toggle('full', !!d.full);

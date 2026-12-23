@@ -23,5 +23,25 @@
   "source": "https://images.nasa.gov/details/iss057e102387",
   "id": "iss057e102387",
   "by": "NASA"
+ },
+ "jupiter": {
+  "source": "https://images.nasa.gov/details/PIA04866",
+  "id": "PIA04866",
+  "by": "NASA / JPL / Space Science Institute"
+ },
+ "sunrise": {
+  "source": "https://images.nasa.gov/details/iss066e091822",
+  "id": "iss066e091822",
+  "by": "NASA"
+ },
+ "hubble": {
+  "source": "https://images.nasa.gov/details/s31-10-035",
+  "id": "s31-10-035",
+  "by": "NASA"
+ },
+ "lightning": {
+  "source": "https://images.nasa.gov/details/iss073e0080327",
+  "id": "iss073e0080327",
+  "by": "NASA"
  }
 }

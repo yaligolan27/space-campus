@@ -211,7 +211,7 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.26, rho = 1.45, G, a, b;
       ctx.clearRect(0, 0, w, h);
-      K.earthDisc(ctx, cx, cy, R, C);
+      K.earthDisc(ctx, cx, cy, R, C, { lat0: 22, lon0: -35 });
       G = lastG = K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: -35 }, { bare: true });
       a = G.P(0, 0, rho); b = G.P(0, 180, rho);
       K.line(ctx, a.x, a.y, b.x, b.y, C.muted, 1, [3, 4]);
