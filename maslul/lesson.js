@@ -110,8 +110,43 @@
     function picOf(m) { var v = m.on || m.v; return v ? { v: v, s: m.s || null } : null; }
     /* two short moments about the same picture are one passage */
     function joins(a, b, lim) {
-      if (!a || a.k !== 'say' || a.more || a.w + b.w > lim || !a.pic !== !b.pic) return false;
+      if (!a || a.k !== 'say' || a.more || a.w + b.w + (stacked() ? 0 : 5) > lim || !a.pic !== !b.pic) return false;      /* 5: a new paragraph opens a line */
       return !a.pic || (a.pic.v === b.pic.v && (!a.pic.s || !b.pic.s || JSON.stringify(a.pic.s) === JSON.stringify(b.pic.s)));
+    }
+    /* a worked example, or a long list: a few lines at a time, evenly. The name of an example stands over each page, and "now you",
+       the same calculation on another case, is a page of its own and the learner's part of the step */
+    function dealt(m, lim) {
+      var box = document.createElement('div'), out = [], parts = [{ n: '', li: [], sum: 0 }], list = m.k === 'list', tag = 'ol';
+      function weigh(el) { return el.textContent.trim().split(/\s+/).length; }
+      box.innerHTML = m.h;
+      [].forEach.call(list ? box.children : box.firstElementChild.children, function (el) {
+        var many = /^[OU]L$/.test(el.tagName), P = parts[parts.length - 1];
+        if (el.className === 'xb-h') { parts.push({ n: el.textContent, you: /^עכשיו אתם/.test(el.textContent), li: [], sum: 0 }); return; }
+        if (many) tag = el.tagName.toLowerCase();
+        [].forEach.call(many ? el.children : [el], function (x, i) {
+          var w = weigh(x.querySelector('summary') || x) + (many ? 5 : 0);      /* a line of a list never fills its row */
+          P.li.push({ h: x.outerHTML, i: many ? i + 1 : 0, w: w }); P.sum += w;
+        });
+      });
+      parts.forEach(function (P) {
+        var room = lim * (list ? 1 : 0.8), n = P.you ? 1 : Math.ceil(P.sum / room), fit = P.sum / n, pages;      /* a fifth is for the name */
+        function deal(max) {
+          var r = [[]], w = 0;
+          P.li.forEach(function (x) { if (w && w + x.w > max) { r.push([]); w = 0; } r[r.length - 1].push(x); w += x.w; });
+          return r;
+        }
+        if (!P.li.length) return;
+        for (pages = deal(fit); pages.length > n && fit < room; pages = deal(fit)) fit += 2;
+        pages.forEach(function (g, i) {
+          var h = P.n ? '<p class="xb-h' + (i ? ' on' : '') + '"><b>' + esc(P.n) + '</b></p>' : '', open = false;
+          g.forEach(function (x) {
+            if (x.i && !open) h += '<' + tag + (tag === 'ol' ? ' start="' + x.i + '"' : ' class="xlist"') + '>'; else if (!x.i && open) h += '</' + tag + '>';
+            open = !!x.i; h += x.h;
+          });
+          out.push({ k: m.k, you: P.you, h: '<div class="xworked">' + h + (open ? '</' + tag + '>' : '') + '</div>', w: P.sum, pic: picOf(m) });
+        });
+      });
+      return out;
     }
     /* Nothing of the text is left out or shortened: it is only divided. A passage holds as many words as fit beside the picture
        with no rolling, and on a phone as many as leave the picture its room */
@@ -132,8 +167,9 @@
           return;
         }
         if (m.k === 'ask') { if ((q = checks[m.q.slice(6)])) out.push({ k: 'ask', q: q, pic: picOf(m) }); return; }
-        p = { k: c ? 'more' : m.k, h: c || m.h, w: (m.w || 0) + (out.length ? 0 : lim * 0.25), pic: picOf(m) };      /* the name of the step stands over its first passage */
-        if (m.k === 'say' && joins(last, p, lim)) { last.h += p.h; last.w += p.w; if (p.pic && p.pic.s) last.pic = p.pic; return; }
+        if (m.k === 'work' || (m.k === 'list' && out.length && m.w > lim * 0.8)) { out.push.apply(out, dealt(m, lim)); return; }
+        p = { k: c ? 'more' : m.k, h: c || m.h, w: (m.w || 0) + (/class="xeq/.test(m.h || '') ? 14 : 0) + (out.length ? 0 : lim * 0.25), pic: picOf(m) };      /* the name of the step stands over its first passage */
+        if (m.k === 'say' && joins(last, p, lim)) { last.h += p.h; last.w += p.w + (stacked() ? 0 : 5); if (p.pic && p.pic.s) last.pic = p.pic; return; }
         out.push(p);
       });
       end();
@@ -143,7 +179,7 @@
     function beats(list) {
       var g = -1, a = -1, b = 0;
       list.forEach(function (p, i) { if (p.k === 'guess' && g < 0) g = i; if (p.k === 'ask') a = i; });
-      list.forEach(function (p, i) { b = p.b = Math.max(b, a >= 0 && i >= a ? 3 : i <= g ? 0 : (p.k === 'see' || p.k === 'try') && p.pic ? 1 : 2); });
+      list.forEach(function (p, i) { b = p.b = Math.max(b, p.you || (a >= 0 && i >= a) ? 3 : i <= g ? 0 : (p.k === 'see' || p.k === 'try') && p.pic ? 1 : 2); });
       return list;
     }
     function head(small, big, cls) { return (small ? '<p class="les-of">' + esc(small) + '</p>' : '') + '<h1' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(big) + '</h1>'; }
@@ -365,11 +401,15 @@
     /* on a phone the simulation gives way to the words: it is seen whole and a little smaller, never cut. Words that need more
        room than that stand under the photograph, until one of them calls the simulation (held) */
     function give() {
-      var p = ps[cur], tall = frame.offsetHeight, left; if (!p || !p.pic) return;
-      if (!stacked()) { page.style.removeProperty('--zoom'); page.classList.remove('photo'); return; }
-      left = (side.clientHeight - footEl.offsetHeight - els[cur].offsetHeight - 16) / tall;
-      page.style.setProperty('--zoom', Math.max(0.6, Math.min(1, left)).toFixed(3));
-      page.classList.toggle('photo', left < 0.5 && p.held !== true);
+      var p = ps[cur], tall = frame.offsetHeight, left; if (!p) return;
+      page.classList.toggle('tight', !!p.tight);
+      if (p.pic && !stacked()) { page.style.removeProperty('--zoom'); page.classList.remove('photo'); }
+      else if (p.pic) {
+        left = (side.clientHeight - footEl.offsetHeight - els[cur].offsetHeight - 16) / tall;
+        page.style.setProperty('--zoom', Math.max(0.6, Math.min(1, left)).toFixed(3));
+        page.classList.toggle('photo', left < 0.5 && p.held !== true);
+      }
+      if (!p.tight && rolls(1)) { p.tight = true; page.classList.add('tight'); }      /* longer than its room: less air above it, the answers of a question stand closer, and once it is answered only those that matter stay */
     }
     function lift(how) {                                         /* the words come from where the reading goes; fx.css moves them, and never after a key */
       var el = els[cur]; el.classList.remove('les-on', 'les-bk'); if (!how) return;
@@ -464,7 +504,7 @@
       img = at.scr.img || K.photo;
       ps.forEach(function (p) {                                  /* what stands behind each passage: the state the text left its simulation in, or the photograph of the last question */
         if (p.src) img = p.src; p.img = img;
-        if (p.pic) { if (p.pic.s) left[p.pic.v] = p.pic.s; p.st = left[p.pic.v] || null; }
+        if (p.pic) { if (p.k === 'work') delete left[p.pic.v]; if (p.pic.s) left[p.pic.v] = p.pic.s; p.st = left[p.pic.v] || null; }
       });
       col.innerHTML = ps.map(function (p) { return '<section class="les-p k-' + p.k + '" hidden><div class="les-in">' + (p.q || p.of ? '' : p.h + (p.more || '')) + '</div></section>'; }).join('');
       els = [].slice.call(col.children);
@@ -477,7 +517,7 @@
     }
     function fit(e) {                                            /* a formula is large, and as wide as the column at most */
       var m = e.querySelector('math'); if (!m) return; m.style.fontSize = '';
-      var k = (e.clientWidth - 4) / m.getBoundingClientRect().width; if (k < 1) m.style.fontSize = Math.max(0.5, k * 0.98) + 'em';
+      var k = (e.clientWidth - 4) / (m.firstElementChild || m).getBoundingClientRect().width; if (k < 1) m.style.fontSize = Math.max(0.5, k * 0.98) + 'em';
     }
 
     function onClick(e) {
@@ -520,7 +560,7 @@
     page.addEventListener('touchmove', onDrag, { passive: true });
     page.addEventListener('touchend', onDrop); page.addEventListener('touchcancel', onDrop);
     col.addEventListener('scroll', more, { passive: true });
-    col.addEventListener('toggle', more, true);
+    col.addEventListener('toggle', function (e) { [].forEach.call(e.target.querySelectorAll('.xeq'), fit); more(); }, true);
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onSize);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!gone) onSize(); });

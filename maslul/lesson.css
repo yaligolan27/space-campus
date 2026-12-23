@@ -118,12 +118,13 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-more>summary::-webkit-details-marker{display:none}
 .les-more>summary .ic{width:17px;height:17px;flex:none;transform:rotate(-90deg);opacity:.8}
 .les-more[open]>summary .ic{transform:rotate(-90deg) scaleX(-1)}
-.les-in-more{padding:4px 0 10px;color:var(--ink2);display:grid;gap:.75em}
+.les-in-more{padding:4px 0 10px;color:var(--ink2);display:grid;grid-template-columns:minmax(0,1fr);gap:.75em}
 .les-in-more .xaside b.xa-l:first-child{display:none}
 .les-in-more .xeq{font-size:1.25em}
 /* the kinds of moments: none has a box of its own, they are lines of the same text */
 .les-in .xa-l{display:block;font-weight:600;color:var(--ink);margin-bottom:.15em}
 .les-in .xb-h b{font-weight:600;font-size:1.12em}
+.les-in .xb-h.on b{font-weight:400;font-size:18px;color:var(--mut)}
 .k-take .xb-h,.k-recall .xb-h{display:none}
 .k-take ol{gap:.85em}
 .les-weak{margin-top:1em!important;color:var(--mut)}
@@ -133,7 +134,8 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-in .xans>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;text-decoration:underline 1px var(--line2);text-underline-offset:5px;list-style:none}
 .les-in .xans>summary::-webkit-details-marker{display:none}
 .les-in .xans-b{color:var(--ink2)}
-.les-in .xworked{display:grid;gap:.7em}
+.les-in .xworked{display:grid;gap:.75em}
+.les-in .xworked>*{margin:0}
 .les-in .xtblw{overflow-x:auto}
 .les-in .xtbl{width:100%;border-collapse:collapse;font-size:.82em;line-height:1.36}
 .les-in .xtbl :is(th,td){text-align:start;vertical-align:top;padding:.55em 0 .55em .8em;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -145,6 +147,11 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 /* ---- the buttons and the questions are those of the whole campus (app.css) ---- */
 .les .acts{margin-top:1.4em}
 .ck-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:.7em}
+/* a question that is longer than its room (give() in lesson.js): its answers stand closer, and once it is answered, what was
+   neither chosen nor right leaves its room to the explanation. On a phone that is so for every question */
+.tight .opts{gap:8px;margin-top:.8em}
+.tight .opt{min-height:50px;padding-block:8px}
+.tight .ck:is(.ok,.no) .opt:not(.right,.wrong){display:none}
 .ck-f .btn{min-height:52px;padding:0 28px;font-size:18px}
 .ck-f :is(.fb,.gfb){flex:1 1 100%;font-size:.95em}
 .les-in-more .ck{margin-top:1.2em}
@@ -238,6 +245,11 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
   .les-col{flex:1 1 auto;margin:0;padding:16px 20px 0;background:linear-gradient(180deg,var(--veil0),var(--bg) 16px)}
   .photo .les-col{flex:0 1 auto;padding-top:84px;background:linear-gradient(180deg,var(--veil0),var(--veil2) 84px,var(--bg) 210px)}
   .sizing .les-col{opacity:0}
+  .tight .les-col{padding-top:14px}
+  .tight .les-p{padding-bottom:6px}
+  .tight .les-in .q-t{font-size:20px;line-height:1.26}
+  .tight .opts{gap:7px;margin-top:.7em}
+  .tight .opt{min-height:46px;padding:7px 20px;font-size:16.5px;line-height:1.28}
   .les-p{margin-block:0;padding-block:0 14px}
   .les-in{font-size:19px;line-height:1.5}
   .les-in h1{font-size:28px}
@@ -253,7 +265,6 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
   .les-1.two .btn{min-height:74px;padding:10px 14px;gap:9px}
   .les-1.two .btn small{font-size:15px}
   .les-2{position:static;justify-content:center;margin:-6px 0 4px}
-  /* once a question is answered, what was neither chosen nor right leaves its room to the explanation */
   .les-p .ck:is(.ok,.no) .opt:not(.right,.wrong){display:none}
   /* what a hand on the simulation did, in the place of the words, until the page is turned */
   .les-say{display:block;position:absolute;z-index:5;inset:calc(var(--barh) + var(--scene)) 0 auto;min-height:150px;padding:16px 20px;background:var(--bg);font-size:18px;line-height:1.5;opacity:0;visibility:hidden}
