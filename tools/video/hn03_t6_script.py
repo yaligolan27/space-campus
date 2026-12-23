@@ -1,61 +1,77 @@
-"""Space engineering course, chapter 3, topic 6 summary video, "one system, and choosing a source" (2026-12-23). See hn03_t1.
+"""Space engineering course, chapter 3, topic 6 video, "one system", second version (2026-12-23). Built by METHOD.md.
 
-Numbers follow content/topic-06.html and sims/topic-06.js: battery full after 44 of 63 minutes on day one; peak power tracking
-costs about 5%; 1,000 W: 36 A and 64 W lost at 28 V, 10 A and 5 W at 100 V in the example cable; small satellites 28 V,
-communications satellites 50 or 100 V, space station panels 160 V; ours: 525 W, 18.75 A, 10.5 W, 2%. Current limiter within
-milliseconds. 240 W, 487 W in sunlight, 2 m2, 800 Wh, 28 V; a 400 W Hall thruster needs 3.7 m2.
+Numbers follow content/topic-06.html and sims/topic-06.js: battery full after 44 of 63 minutes on day one; 1,000 W: 36 A and
+64 W lost at 28 V, 10 A and 5 W at 100 V in the example cable (3.6 squared is 13); ours loses about 2% at 28 V. Two batteries of
+half the size each: after one fails, the other gives 156 of 400 Wh, about 40% each time instead of 20%. The whole system: 240 W,
+2 m2, 800 Wh, 28 V.
+Left to the text: the current limiter, the cable's mass, the map of the sources.
 """
-from script_base import row, pause, finish
+from script_base import row, pause, think, finish
 R = []
-pause(R, "S0", 1.0)
-row(R, "s1", "Topic six in brief: panels, a battery and devices. Who |manages them, and what happens when something breaks?",
-    "סיכום נושא 6: לוחות, סוללה ומכשירים. מי |מנהל אותם, ומה קורה כשמשהו נשבר?", hold=0.3)
-row(R, "a1", "On day one, our panels make |too much power. The battery is full after |forty-four minutes, and there are nineteen more minutes of |Sun.",
-    "ביום הראשון הלוחות שלנו נותנים |יותר מדי. הסוללה מתמלאת אחרי |44 דקות, ונשארות עוד 19 דקות של |שמש.")
-row(R, "a2", "That extra power must go |somewhere. If it goes into a full battery, it |damages it.",
-    "החשמל העודף חייב ללכת |לאנשהו. אם הוא נכנס לסוללה מלאה, הוא |פוגע בה.")
-row(R, "a3", "So between them we put a |regulator. There are two kinds.",
-    "לכן שמים ביניהם |מווסת. יש שני סוגים.", hold=0.2)
-row(R, "a4", "The simple one, a |shunt, opens a side path, and turns the extra power into |heat, that is sent out to space.",
-    "הפשוט, |מווסת מקבילי, פותח נתיב צדדי, והופך את העודף |לחום שנפלט לחלל.")
-row(R, "a5", "The clever one, |peak power tracking, takes from the panel |only what is needed. But it is one more device that can fail, and it costs about |five percent.",
-    "המתוחכם, |מעקב אחר נקודת ההספק, לוקח מהלוח |רק כמה שצריך. אבל זה עוד מכשיר שיכול להתקלקל, והוא עולה |כ-5%.")
-row(R, "a6", "Our light is steady, and the mission is long. So we choose the |simple one.",
-    "אצלנו האור קבוע והמשימה ארוכה. לכן בוחרים |בפשוט.", hold=0.3)
-row(R, "b1", "Next: which |voltage? All the devices share one pair of wires, the |power bus.",
-    "השאלה הבאה: איזה |מתח? כל המכשירים מחוברים לאותו זוג חוטים, |פס החשמל.")
-row(R, "b2", "The same power can be a |large current at a low voltage, or a |small current at a high voltage. And the wire's loss grows with the |square of the current.",
-    "אותו הספק יכול לעבור |בזרם גדול ובמתח נמוך, או |בזרם קטן ובמתח גבוה. וההפסד בחוט גדל עם |ריבוע הזרם.")
-row(R, "b3", "Send one thousand watts at |twenty-eight volts, and this wire loses |sixty-four. At |one hundred volts, only |five.",
-    "מעבירים 1,000 ואט ב-|28 וולט, ובחוט הזה אובדים |64. ב-|100 וולט, רק |5.")
-row(R, "b4", "So small satellites use |twenty-eight volts, and large communications satellites |fifty or one hundred.",
-    "לכן לוויינים קטנים עובדים ב-|28 וולט, ולווייני תקשורת גדולים ב-|50 או ב-100.")
-row(R, "b5", "Ours is small. At twenty-eight volts, it loses about |two percent. Good enough.",
-    "שלנו קטן. ב-28 וולט אובדים |כ-2%. זה מספיק טוב.", hold=0.3)
-row(R, "c1", "And when something |breaks? There is no technician in orbit. So we follow one rule: no |single failure may end the mission.",
-    "ומה אם משהו |נשבר? אין טכנאי במסלול. לכן יש כלל אחד: שום |תקלה בודדת לא תסיים את המשימה.")
-row(R, "c2", "A |short circuit in the camera could pull down the voltage of the |whole satellite. A |current limiter cuts the camera off, within thousandths of a second.",
-    "|קצר במצלמה יכול להפיל את המתח של |כל הלוויין. |מגביל זרם מנתק אותה בתוך אלפיות שנייה.")
-row(R, "c3", "The important parts come in |pairs: two wings, two batteries, two regulators. If |one battery fails, the other keeps going alone.",
-    "החלקים החשובים מגיעים |בזוגות: שתי כנפיים, שתי סוללות, שני מווסתים. אם |סוללה אחת מתקלקלת, השנייה ממשיכה לבד.")
-row(R, "c4", "And if a |whole wing is lost, the satellite enters |safe mode. It turns to the Sun, switches off all that it can live without, and |waits for commands.",
-    "ואם אובדת |כנף שלמה, הלוויין נכנס |למצב בטוח. הוא פונה לשמש, מכבה את מה שאפשר לחיות בלעדיו, |ומחכה לפקודות.", hold=0.3)
-row(R, "d1", "Now we can answer the question of the chapter: which |source? Ask three things. |How much power? For |how long? And |how far from the Sun?",
-    "עכשיו אפשר לענות על השאלה של הפרק: איזה |מקור? שואלים שלוש שאלות. |כמה הספק? |לכמה זמן? |וכמה רחוק מהשמש?")
-row(R, "d2", "Minutes, like a launcher: a |battery. Days, with a crew: a |fuel cell. Years, near the Sun: |panels. Years, far away: |nuclear heat.",
-    "דקות, כמו משגר: |סוללה. ימים, עם צוות: |תא דלק. שנים, ליד השמש: |לוחות. שנים, רחוק: |חום גרעיני.", hold=0.4)
-row(R, "e1", "And our satellite? It needs |two hundred and forty watts. |Two square meters of panels, on a wing that turns.",
-    "והלוויין שלנו? הוא צריך |240 ואט. |שני מטרים רבועים של לוחות, על כנף שמסתובבת.")
-row(R, "e2", "A battery of |eight hundred watt-hours, for thirty-seven thousand shadows. A bus of |twenty-eight volts.",
-    "סוללה של |800 ואט-שעה, ל-37,000 צללים. ופס של |28 וולט.")
-row(R, "e3", "And the |electric thruster from chapter two? It would need almost |twice the panels. In systems engineering, every choice |reaches the others.",
-    "ומה עם |המנוע החשמלי מפרק 2? הוא היה דורש כמעט |כפול לוחות. בהנדסת מערכת כל החלטה |משפיעה על האחרות.", hold=0.4)
-row(R, "f1", "Three things to remember. |Extra power must go somewhere, and a regulator decides where.",
-    "שלושה דברים לזכור. |עודף חשמל חייב ללכת לאנשהו, ומווסת מחליט לאן.")
-row(R, "f2", "A higher |voltage means less loss, because the loss follows the square of the current.",
-    "|מתח גבוה יותר פירושו פחות הפסד, כי ההפסד הולך לפי ריבוע הזרם.")
-row(R, "f3", "And choose a |source by power, time and distance. Then make sure that no single failure can end the mission.",
-    "ובוחרים |מקור לפי הספק, זמן ומרחק. ואז דואגים ששום תקלה בודדת לא תסיים את המשימה.", hold=0.5)
-row(R, "g1", "The |quiz is at the bottom of the page. After it, in the chapter summary, the customer |asks for a change. And you will design the answer.",
-    "|הבוחן מחכה בתחתית העמוד. אחריו, בסיכום הפרק, הלקוח |מבקש שינוי. את התשובה מתכננים אתם.", hold=1.6)
-globals().update(finish(R))
+pause(R, "S0", 0.8)
+row(R, "s1", "We have panels, a battery and devices. Now we have to connect them into |one system.",
+    "יש לנו לוחות, סוללה ומכשירים. עכשיו צריך לחבר אותם |למערכת אחת.", hold=0.9)
+row(R, "s2", "Three questions: what to do with |too much power, how to |carry it, and what happens when something |breaks.",
+    "שלוש שאלות: מה עושים עם |יותר מדי חשמל, איך |מעבירים אותו, ומה קורה כשמשהו |מתקלקל.", hold=0.9)
+
+row(R, "a1", "First question. It is the first day in orbit, and the panels are new. After |forty-four minutes in the Sun, the battery is |full.",
+    "שאלה ראשונה. זה היום הראשון במסלול, והלוחות חדשים. אחרי |44 דקות בשמש הסוללה |מלאה.",
+    say="שאלה ראשונה. זה היום הראשון במסלול, והלוחות חדשים. אחרי |ארבעים וארבע דקות בשמש הסוללה |מלאה.", hold=0.7)
+row(R, "a2", "The Sun will shine for |nineteen more minutes. Where can the extra power |go?",
+    "השמש תאיר עוד |19 דקות. לאן החשמל העודף יכול |ללכת?",
+    say="השמש תאיר עוד |תשע עשרה דקות. לאן החשמל העודף יכול |ללכת?", hold=0.2)
+think(R, "AQ", 7)
+row(R, "a3", "Not into the battery. Pushing more charge into a full battery |damages it.",
+    "לא לסוללה. מי שממשיך לטעון סוללה מלאה |פוגע בה.", hold=1.2)
+row(R, "a4", "So we add a |regulator. It opens a side path, and turns the extra power into |heat, that goes out to space.",
+    "לכן מוסיפים |מווסת. הוא פותח נתיב צדדי, והופך את העודף |לחום, שיוצא לחלל.", hold=1.4)
+row(R, "a5", "There is also a smarter kind. It moves the panel away from its best point, and takes |only what we need. But it is one more device that can |fail.",
+    "יש גם סוג חכם יותר. הוא מרחיק את הלוח מהנקודה הטובה שלו, ולוקח |רק כמה שצריך. אבל זה עוד מכשיר שיכול |להתקלקל.", hold=1.4)
+row(R, "a6", "Either way, the rule is the same. The extra power must always have |somewhere to go.",
+    "בכל מקרה הכלל הוא אותו כלל. לעודף תמיד חייב להיות |לאן ללכת.", hold=2.2)
+
+row(R, "b1", "Second question. One thousand watts go through a cable. At |twenty-eight volts, the current is thirty-six amperes. At |one hundred volts, only ten.",
+    "שאלה שנייה. 1,000 ואט עוברים בכבל. ב-|28 וולט הזרם הוא 36 אמפר. ב-|100 וולט, רק 10.",
+    say="שאלה שנייה. אלף ואט עוברים בכבל. |בעשרים ושמונה וולט הזרם הוא שלושים ושישה אמפר. |במאה וולט, רק עשרה.", hold=0.8)
+row(R, "b2", "The current heats the cable, and this heat is |lost power. In which case do we lose more, and |how much more?",
+    "הזרם מחמם את הכבל, והחום הזה הוא |הספק אבוד. באיזה מקרה מאבדים יותר, |ופי כמה?", hold=0.2)
+think(R, "BQ", 7)
+row(R, "b3", "At twenty-eight volts, we lose |sixty-four watts. At one hundred, only |five.",
+    "ב-28 וולט מאבדים |64 ואט. ב-100, רק |5.",
+    say="בעשרים ושמונה וולט מאבדים |שישים וארבעה ואט. במאה, רק |חמישה.", hold=1.2)
+row(R, "b4", "The current is about |three and a half times larger. But the loss grows with the |square of the current, so it is almost |thirteen times larger.",
+    "הזרם גדול |פי שלושה וחצי בערך. אבל ההפסד גדל לפי |ריבוע הזרם, ולכן הוא גדול כמעט |פי 13.",
+    say="הזרם גדול |פי שלושה וחצי בערך. אבל ההפסד גדל לפי |ריבוע הזרם, ולכן הוא גדול כמעט |פי שלושה עשר.", hold=1.6)
+row(R, "b5", "So large satellites use a |high voltage. Ours is small. At twenty-eight volts it loses only about |two percent, and that is good enough.",
+    "לכן לוויינים גדולים עובדים |במתח גבוה. שלנו קטן. ב-28 וולט הוא מאבד רק |כ-2%, וזה מספיק טוב.",
+    say="לכן לוויינים גדולים עובדים |במתח גבוה. שלנו קטן. בעשרים ושמונה וולט הוא מאבד רק |כשני אחוזים, וזה מספיק טוב.", hold=2.2)
+
+row(R, "c1", "Third question. There is no technician in orbit, so the important parts come in |pairs. Our battery is really |two halves, of four hundred watt-hours each.",
+    "שאלה שלישית. אין טכנאי במסלול, ולכן החלקים החשובים מגיעים |בזוגות. הסוללה שלנו היא בעצם |שני חצאים, 400 ואט-שעה כל אחד.",
+    say="שאלה שלישית. אין טכנאי במסלול, ולכן החלקים החשובים מגיעים |בזוגות. הסוללה שלנו היא בעצם |שני חצאים, ארבע מאות ואט-שעה כל אחד.", hold=0.8)
+row(R, "c2", "One night takes one hundred and fifty-six. Now one half |fails. Can the satellite |go on?",
+    "לילה אחד לוקח 156. עכשיו חצי אחד |מתקלקל. הלוויין יכול |להמשיך?",
+    say="לילה אחד לוקח מאה חמישים ושש. עכשיו חצי אחד |מתקלקל. הלוויין יכול |להמשיך?", hold=0.2)
+think(R, "CQ", 7)
+row(R, "c3", "Yes. The other half can carry the night |alone.", "כן. החצי השני מספיק ללילה |לבד.", hold=1.0)
+row(R, "c4", "But now it empties about |forty percent each time, and not twenty. So it will |wear out sooner.",
+    "אבל עכשיו הוא מתרוקן |בכ-40% בכל פעם, ולא ב-20%. לכן הוא |יישחק מוקדם יותר.",
+    say="אבל עכשיו הוא מתרוקן |בכארבעים אחוז בכל פעם, ולא בעשרים. לכן הוא |יישחק מוקדם יותר.", hold=1.5)
+row(R, "c5", "This is the rule of the whole system. No |single failure may end the mission.",
+    "זה הכלל של כל המערכת. שום |תקלה בודדת לא תסיים את המשימה.", hold=2.2)
+row(R, "c6", "And if things get really bad, the satellite enters |safe mode. It turns to the Sun, switches off what it can, and |waits for commands.",
+    "ואם המצב באמת גרוע, הלוויין נכנס |למצב בטוח. הוא פונה לשמש, מכבה את מה שאפשר, |ומחכה לפקודות.", hold=1.6)
+row(R, "d1", "And here is the system that we designed in this chapter. A budget of |two hundred and forty watts. |Two square meters of panels. |Eight hundred watt-hours. And a line of |twenty-eight volts.",
+    "וזו המערכת שתכננו בפרק הזה. תקציב של |240 ואט. |שני מטרים רבועים של לוחות. |800 ואט-שעה. ופס חשמל של |28 וולט.",
+    say="וזו המערכת שתכננו בפרק הזה. תקציב של |מאתיים וארבעים ואט. |שני מטרים רבועים של לוחות. |שמונה מאות ואט-שעה. ופס חשמל של |עשרים ושמונה וולט.", hold=2.4)
+
+row(R, "e1", "Now you, without looking back. The same cable, the same power, and |twice the voltage. What happens to the loss?",
+    "עכשיו תורכם, בלי להסתכל אחורה. אותו כבל, אותו הספק, |ומתח כפול. מה קורה להפסד?", hold=0.1)
+think(R, "EQ", 6)
+row(R, "e2", "It is |four times smaller. Half the current, squared.", "הוא קטן |פי ארבעה. חצי מהזרם, בריבוע.", hold=1.8)
+row(R, "f1", "A satellite enters safe mode. What does it do |first?", "לוויין נכנס למצב בטוח. מה הוא עושה |קודם?", hold=0.1)
+think(R, "FQ", 4)
+row(R, "f2", "It |turns to the Sun.", "הוא |פונה לשמש.", hold=1.6)
+row(R, "g1", "Was that easy? The |quiz is at the bottom of the page. If not, the text goes |slowly through every step.",
+    "היה קל? |הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר |לאט על כל שלב.", hold=1.6)
+globals().update(finish(R, screen="he", rate="-12%"))

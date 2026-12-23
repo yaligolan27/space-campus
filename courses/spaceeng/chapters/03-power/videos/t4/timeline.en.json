@@ -3,373 +3,419 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 171.241,
+ "screen": "he",
+ "duration": 221.239,
  "rows": [
   {
    "id": "S0",
    "t": 0.0,
-   "d": 1.0,
+   "d": 0.8,
    "cap": ""
   },
   {
    "id": "s1",
-   "t": 1.0,
-   "d": 5.27,
-   "cap": "סיכום נושא 4: איך לוויין עובר 37,000 לילות?",
-   "say": "Topic four in brief: how does a satellite live through thirty-seven thousand nights?",
+   "t": 0.8,
+   "d": 6.989,
+   "cap": "הלוויין שלנו יעבור 37,000 לילות. איזו סוללה יכולה לשרוד את זה?",
+   "say": "Our satellite will pass through thirty-seven thousand nights. What kind of battery can survive that?",
    "voice": [
     0.12,
-    4.52
+    5.695
    ],
    "cues": [
-    4.132
+    4.857
+   ]
+  },
+  {
+   "id": "s2",
+   "t": 7.789,
+   "d": 7.007,
+   "cap": "שלוש שאלות יובילו אותנו לתשובה: כמה עמוק, כמה גדול, ואיך יודעים שהכול בסדר.",
+   "say": "Three questions will take us there: how deep, how large, and how to know that all is well.",
+   "voice": [
+    0.018,
+    5.657
+   ],
+   "cues": [
+    2.419,
+    3.271,
+    5.345
    ]
   },
   {
    "id": "a1",
-   "t": 6.27,
-   "d": 6.747,
-   "cap": "חשבון מהיר: 240 ואט במשך 35 דקות של צל הם 140 ואט-שעה.",
-   "say": "A quick estimate. Two hundred and forty watts, for thirty-five minutes of shadow: one hundred and forty watt-hours.",
+   "t": 14.796,
+   "d": 8.307,
+   "cap": "שאלה ראשונה. לילה אחד צורך 140 ואט-שעה. בסוללה של מחשב נייד טוב יש כ-70.",
+   "say": "First question. One night takes one hundred and forty watt-hours. A good laptop battery holds about seventy.",
    "voice": [
     0.12,
-    6.433
+    7.215
    ],
    "cues": [
-    4.92
+    2.329,
+    6.661
    ]
   },
   {
    "id": "a2",
-   "t": 13.017,
-   "d": 7.585,
-   "cap": "אלה שתי סוללות של מחשב נייד. אבל מהנדסים יתקינו 800. כמעט פי שישה. למה?",
-   "say": "That is two good laptop batteries. But engineers would install eight hundred. Almost six times more. Why?",
+   "t": 23.103,
+   "d": 5.443,
+   "cap": "אז שתיים כאלה אמורות להספיק. אבל מהנדסים מתקינים 800. למה?",
+   "say": "So two of them should be enough. But engineers install eight hundred. Why?",
    "voice": [
-    0.048,
-    6.635
+    0.02,
+    4.793
    ],
    "cues": [
-    0.385,
-    3.698,
-    5.035
+    0.332,
+    3.386
+   ]
+  },
+  {
+   "id": "AQ",
+   "t": 28.546,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "a3",
+   "t": 35.546,
+   "d": 9.469,
+   "cap": "בגלל מספר הלילות. טלפון טוענים בערך פעם ביום. הלוויין נכנס לצל כמעט 15 פעמים ביום.",
+   "say": "Because of the number of nights. We charge a phone about once a day. The satellite enters the shadow almost fifteen times a day.",
+   "voice": [
+    0.12,
+    7.89
+   ],
+   "cues": [
+    3.288,
+    6.64
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 45.015,
+   "d": 10.104,
+   "cap": "בתוך הסוללה יונים עוברים מצד לצד, והאלקטרונים עוברים מסביב, דרך החוט. כל הלוך ושוב שוחק אותה מעט.",
+   "say": "Inside the battery, ions move from side to side, and the electrons go around, through the wire. Every round trip wears it a little.",
+   "voice": [
+    0.033,
+    8.513
+   ],
+   "cues": [
+    1.567,
+    5.587,
+    8.073
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 55.119,
+   "d": 7.946,
+   "cap": "כמה? זה תלוי בעומק הפריקה: החלק מהסוללה שמרוקנים בכל פעם.",
+   "say": "How much? That depends on the depth of discharge: the part of the battery that we empty each time.",
+   "voice": [
+    0.021,
+    5.959
+   ],
+   "cues": [
+    2.024,
+    5.305
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 63.066,
+   "d": 5.815,
+   "cap": "מרוקנים 80% בכל פעם, והיא חיה כ-1,500 מחזורים.",
+   "say": "Empty eighty percent each time, and it lives about fifteen hundred cycles.",
+   "voice": [
+    0.024,
+    4.328
+   ],
+   "cues": [
+    0.478,
+    2.779
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 68.881,
+   "d": 9.707,
+   "cap": "מרוקנים רק 20%, והיא מגיעה ל-37,000. לגימה קטנה בכל פעם, וחיים ארוכים.",
+   "say": "Empty only twenty percent, and it reaches thirty-seven thousand. A small sip each time, and a long life.",
+   "voice": [
+    0.025,
+    6.857
+   ],
+   "cues": [
+    0.678,
+    2.539,
+    6.019
    ]
   },
   {
    "id": "b1",
-   "t": 20.602,
-   "d": 8.716,
-   "cap": "קודם, מה זאת סוללה? היא אוגרת אנרגיה בחומרים. בין שני הצדדים שלה יונים עוברים באמצע, ואלקטרונים לא יכולים.",
-   "say": "First, what is a battery? It stores energy in materials. Between its two sides, ions pass through the middle, and electrons cannot.",
+   "t": 78.588,
+   "d": 10.844,
+   "cap": "שאלה שנייה. הלוויין צריך 140 ואט-שעה בלילה. חלק אובד בדרך, ולכן הסוללה נותנת 156.",
+   "say": "Second question. The satellite needs one hundred and forty watt-hours a night. Some is lost on the way, so the battery gives one hundred and fifty-six.",
    "voice": [
     0.12,
-    8.407
+    9.559
    ],
    "cues": [
-    3.045,
-    5.82,
-    7.895
+    7.868
    ]
   },
   {
    "id": "b2",
-   "t": 29.318,
-   "d": 7.441,
-   "cap": "לכן האלקטרונים חייבים לעבור מסביב, דרך החוט. בדרך הם עושים את העבודה. טעינה דוחפת הכול חזרה.",
-   "say": "So the electrons must go around, through the wire. On the way, they do the work. Charging pushes everything back.",
+   "t": 89.431,
+   "d": 5.393,
+   "cap": "וזה יכול להיות רק 20% ממנה. אז כמה גדולה צריכה להיות הסוללה כולה?",
+   "say": "And that may be only twenty percent of it. So how large must the whole battery be?",
    "voice": [
-    0.054,
-    6.691
+    0.027,
+    4.742
    ],
    "cues": [
-    1.366,
-    5.017
+    1.092,
+    3.691
+   ]
+  },
+  {
+   "id": "BQ",
+   "t": 94.824,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "b3",
+   "t": 101.824,
+   "d": 8.056,
+   "cap": "20% הם חלק אחד מחמישה. חמש פעמים 156 הם 780.",
+   "say": "Twenty percent is one part of five. Five times one hundred and fifty-six is seven hundred and eighty.",
+   "voice": [
+    0.12,
+    6.47
+   ],
+   "cues": [
+    1.754,
+    5.149
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 109.88,
+   "d": 7.522,
+   "cap": "מעגלים למעלה: 800 ואט-שעה. בליתיום-יון אלה כ-6 ק״ג.",
+   "say": "We round it up: eight hundred watt-hours. In lithium-ion, that is about six kilograms.",
+   "voice": [
+    0.026,
+    5.736
+   ],
+   "cues": [
+    1.333,
+    4.614
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 117.402,
+   "d": 8.401,
+   "cap": "ברוב הסוללה הזאת לא משתמשים אף פעם. היא שם כדי שהחלק הקטן יחיה שבע שנים.",
+   "say": "Most of this battery is never used. It is there to make the small part live for seven years.",
+   "voice": [
+    0.026,
+    5.551
+   ],
+   "cues": [
+    1.404,
+    4.728
    ]
   },
   {
    "id": "c1",
-   "t": 36.759,
-   "d": 4.07,
-   "cap": "כל הלוך ושוב שוחק מעט את הסוללה. מכירים את זה מהטלפון.",
-   "say": "Every round trip wears the battery a little. You know this from your phone.",
+   "t": 125.803,
+   "d": 9.961,
+   "cap": "שאלה שלישית. מכשיר אחד נשאר דולק בטעות, וצורך רק 10 ואט יותר. הסוללה כמעט מלאה, והכול עובד.",
+   "say": "Third question. One device stays on by mistake, and takes only ten watts more. The battery is almost full, and everything works.",
    "voice": [
     0.12,
-    3.757
+    8.777
    ],
    "cues": [
-    1.058,
-    3.357
+    4.374,
+    7.797
    ]
   },
   {
    "id": "c2",
-   "t": 40.829,
-   "d": 6.356,
-   "cap": "טלפון עובר בשבע שנים פחות מ-3,000 מחזורים. הלוויין שלנו: 37,000.",
-   "say": "A phone goes through fewer than three thousand cycles in seven years. Our satellite: thirty-seven thousand.",
+   "t": 135.764,
+   "d": 1.616,
+   "cap": "יש כאן בעיה?",
+   "say": "Is there a problem?",
    "voice": [
-    0.05,
-    6.037
+    0.028,
+    0.966
    ],
    "cues": [
-    1.525,
-    5.025
+    0.483
    ]
   },
   {
+   "id": "CQ",
+   "t": 137.38,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
    "id": "c3",
-   "t": 47.185,
-   "d": 5.654,
-   "cap": "מה שקובע כמה היא תחיה הוא עומק הפריקה: החלק מהסוללה שמרוקנים בכל פעם.",
-   "say": "What decides how long it lasts is the depth of discharge: the part of the battery that you empty each time.",
+   "t": 144.38,
+   "d": 8.6,
+   "cap": "כן. בכל הקפה הלוחות חייבים להחזיר את מה שהצל לקח. עכשיו הם מחזירים קצת פחות.",
+   "say": "Yes. In every orbit, the panels must give back what the shadow took. Now they give back a little less.",
    "voice": [
-    0.044,
-    5.344
+    0.12,
+    6.91
    ],
    "cues": [
-    1.932,
-    4.782
+    3.174,
+    6.086
    ]
   },
   {
    "id": "c4",
-   "t": 52.839,
-   "d": 8.793,
-   "cap": "מרוקנים 80%, והיא שורדת כ-1,500 מחזורים. בטלפון אלה ארבע שנים. במסלול נמוך, רק שלושה חודשים וחצי.",
-   "say": "Empty eighty percent, and it lasts about fifteen hundred cycles. In a phone, four years. In low orbit, only three and a half months.",
+   "t": 152.98,
+   "d": 8.683,
+   "cap": "לכן כל לילה מתחיל קצת נמוך יותר מהקודם. אחרי כשלושה ימים הלוויין נכבה.",
+   "say": "So every night begins a little lower than the one before. After about three days, the satellite goes dark.",
    "voice": [
-    0.053,
-    8.477
+    0.021,
+    6.797
    ],
    "cues": [
-    0.452,
-    4.678,
-    6.952
+    1.74,
+    4.297
    ]
   },
   {
    "id": "c5",
-   "t": 61.632,
-   "d": 6.185,
-   "cap": "ב-50%, עשרה חודשים. רק ב-20% היא מגיעה ל-37,000.",
-   "say": "At fifty percent, ten months. Only at twenty percent does it reach thirty-seven thousand.",
+   "t": 161.664,
+   "d": 6.104,
+   "cap": "זה מאזן האנרגיה. הוא חייב להיסגר בכל הקפה והקפה.",
+   "say": "This is the energy balance. It has to close in every single orbit.",
    "voice": [
-    0.047,
-    5.335
+    0.025,
+    4.315
    ],
    "cues": [
-    0.261,
-    2.922
+    0.593,
+    3.207
    ]
   },
   {
-   "id": "d1",
-   "t": 67.817,
-   "d": 9.09,
-   "cap": "עכשיו אפשר לחשב. הלוויין צריך 140 ואט-שעה. עשירית אובדת בדרך החוצה, ולכן הסוללה נותנת 156.",
-   "say": "Now we can size it. The satellite needs one hundred and forty watt-hours. A tenth is lost on the way out, so the battery gives one hundred and fifty-six.",
+   "id": "c6",
+   "t": 167.768,
+   "d": 9.691,
+   "cap": "לכן הצוות עוקב אחרי מספר אחד: מצב הטעינה בסוף קטע האור. הוא חייב לחזור תמיד ל-100%.",
+   "say": "So the team watches one number: the charge at the end of the sunlight. It must always come back to one hundred percent.",
    "voice": [
-    0.12,
-    8.782
+    0.023,
+    6.841
    ],
    "cues": [
-    2.458,
-    7.295
-   ]
-  },
-  {
-   "id": "d2",
-   "t": 76.907,
-   "d": 8.425,
-   "cap": "וזה יכול להיות רק חמישית מהסוללה. לכן צריך פי חמישה: כ-800 ואט-שעה. בליתיום-יון אלה שישה ק״ג.",
-   "say": "That may be only a fifth of the battery. So we need five times more: about eight hundred watt-hours. In lithium-ion, that is six kilograms.",
-   "voice": [
-    0.055,
-    8.105
-   ],
-   "cues": [
-    0.893,
-    4.393,
-    7.13
-   ]
-  },
-  {
-   "id": "d3",
-   "t": 85.332,
-   "d": 9.017,
-   "cap": "בלוויינים ישנים השתמשו בניקל-מימן. הוא סיבולתי יותר, אבל אוגר הרבה פחות בכל קילוגרם. אצלנו הוא היה שוקל יותר מכפול.",
-   "say": "Older satellites used nickel-hydrogen. It is tougher, but stores much less in every kilogram. For us, it would weigh more than twice as much.",
-   "voice": [
-    0.043,
-    8.267
-   ],
-   "cues": [
-    1.255,
-    6.918
+    2.778,
+    5.761
    ]
   },
   {
    "id": "e1",
-   "t": 94.349,
-   "d": 7.429,
-   "cap": "אבל סוללה טובה לא מספיקה. בכל הקפה הלוחות חייבים להחזיר את מה שהצל לקח. זה מאזן האנרגיה.",
-   "say": "But a good battery is not enough. In every orbit, the panels must give back what the shadow took. This is the energy balance.",
+   "t": 177.459,
+   "d": 6.387,
+   "cap": "עכשיו תורכם, בלי להסתכל אחורה. למה הסוללה גדולה פי חמישה ממה שלילה אחד צורך?",
+   "say": "Now you, without looking back. Why is the battery five times larger than what one night takes?",
    "voice": [
     0.12,
-    7.12
+    5.837
    ],
    "cues": [
-    3.958,
-    4.995,
-    6.182
+    3.351
    ]
+  },
+  {
+   "id": "EQ",
+   "t": 183.846,
+   "d": 5,
+   "cap": "",
+   "think": true
   },
   {
    "id": "e2",
-   "t": 101.778,
-   "d": 10.814,
-   "cap": "נניח שמכשיר אחד נשאר דולק בטעות, וצורך עוד 60 ואט. הכול נראה תקין. אבל כל לילה מתחיל קצת נמוך יותר. ואחרי כחצי יממה הלוויין כבה.",
-   "say": "Say one device stays on by mistake, and takes sixty watts more. Everything seems fine. But every night starts a little lower. And after about half a day, the satellite goes dark.",
+   "t": 188.846,
+   "d": 6.261,
+   "cap": "כדי שכל לילה ירוקן רק חלק קטן ממנה, והיא תחיה הרבה זמן.",
+   "say": "So that every night empties only a small part of it, and it lives long.",
    "voice": [
-    0.054,
-    10.503
+    0.12,
+    4.211
    ],
    "cues": [
-    2.616,
-    6.429,
-    9.816
-   ]
-  },
-  {
-   "id": "e3",
-   "t": 112.593,
-   "d": 4.306,
-   "cap": "גם עם 10 ואט מיותרים זה קורה, אחרי שלושה ימים.",
-   "say": "With only ten watts too many, the same thing happens, after three days.",
-   "voice": [
-    0.051,
-    3.988
-   ],
-   "cues": [
-    0.526,
-    3.288
-   ]
-  },
-  {
-   "id": "e4",
-   "t": 116.899,
-   "d": 8.12,
-   "cap": "לכן צוותי ההפעלה עוקבים אחרי מספר אחד: מצב הטעינה בסוף כל קטע אור. 100% בכל פעם: הכול בסדר.",
-   "say": "That is why operators watch one number: the state of charge at the end of every day side. One hundred percent every time: all is well.",
-   "voice": [
-    0.045,
-    7.37
-   ],
-   "cues": [
-    2.357,
-    5.845
+    1.938
    ]
   },
   {
    "id": "f1",
-   "t": 125.019,
-   "d": 8.422,
-   "cap": "עכשיו מעבירים את אותו לוויין למסלול הגאוסטציונרי. הצל שם ארוך פי שניים. האם צריך סוללה גדולה פי שניים?",
-   "say": "Now move the same satellite to geostationary orbit. The shadow there is twice as long. Does it need a battery twice as large?",
+   "t": 195.107,
+   "d": 6.557,
+   "cap": "הצל לוקח 100 ואט-שעה, והלוחות מחזירים 95. איך זה ייגמר?",
+   "say": "The shadow takes one hundred watt-hours, and the panels return ninety-five. How will this end?",
    "voice": [
     0.12,
-    7.307
+    6.007
    ],
    "cues": [
-    1.683,
-    4.208
+    3.87
    ]
+  },
+  {
+   "id": "FQ",
+   "t": 201.664,
+   "d": 5,
+   "cap": "",
+   "think": true
   },
   {
    "id": "f2",
-   "t": 133.441,
-   "d": 9.31,
-   "cap": "לא. ב-15 שנים יש שם רק כ-1,350 צללים. לכן מותר לרוקן 80% בכל פעם, וחצי מהסוללה מספיקה.",
-   "say": "No. In fifteen years, there are only about one thousand three hundred and fifty shadows. So it may empty eighty percent each time, and half the battery is enough.",
+   "t": 206.664,
+   "d": 5.452,
+   "cap": "בסוללה ריקה. זה רק עניין של זמן.",
+   "say": "With an empty battery. It is only a matter of time.",
    "voice": [
-    0.048,
-    8.998
+    0.12,
+    3.402
    ],
    "cues": [
-    2.848,
-    6.261,
-    7.698
-   ]
-  },
-  {
-   "id": "f3",
-   "t": 142.751,
-   "d": 4.413,
-   "cap": "זה לא רק כמה הלילה ארוך. זה כמה לילות יש.",
-   "say": "It is not only how long the night is. It is how many nights there are.",
-   "voice": [
-    0.05,
-    3.563
-   ],
-   "cues": [
-    2.563
+    0.504
    ]
   },
   {
    "id": "g1",
-   "t": 147.164,
-   "d": 5.534,
-   "cap": "שלושה דברים לזכור. ככל שעומק הפריקה קטן, הסוללה חיה יותר מחזורים.",
-   "say": "Three things to remember. The smaller the depth of discharge, the more cycles a battery lives.",
+   "t": 212.116,
+   "d": 9.123,
+   "cap": "היה קל? הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר לאט על כל שלב.",
+   "say": "Was that easy? The quiz is at the bottom of the page. If not, the text goes slowly through every step.",
    "voice": [
     0.12,
-    5.22
+    7.073
    ],
    "cues": [
-    1.87
-   ]
-  },
-  {
-   "id": "g2",
-   "t": 152.698,
-   "d": 6.508,
-   "cap": "הגודל הוא האנרגיה של צל אחד, חלקי החלק שמותר לרוקן. אצלנו: 800 ואט-שעה.",
-   "say": "The size is the energy of one shadow, divided by the part we may empty. For us, eight hundred watt-hours.",
-   "voice": [
-    0.048,
-    6.199
-   ],
-   "cues": [
-    0.249
-   ]
-  },
-  {
-   "id": "g3",
-   "t": 159.206,
-   "d": 4.578,
-   "cap": "ובכל הקפה הלוחות חייבים להחזיר את כל מה שהצל לקח.",
-   "say": "And in every orbit, the panels must return everything the shadow took.",
-   "voice": [
-    0.053,
-    3.628
-   ],
-   "cues": [
-    1.916
-   ]
-  },
-  {
-   "id": "h1",
-   "t": 163.784,
-   "d": 7.457,
-   "cap": "אם הכול ברור, הבוחן מחכה בתחתית העמוד. כדי להעמיק, פשוט ממשיכים לקרוא.",
-   "say": "If all this is clear, the quiz is at the bottom of the page. To go deeper, just keep reading.",
-   "voice": [
-    0.12,
-    5.407
-   ],
-   "cues": [
-    1.508,
-    3.87
+    1.661,
+    5.667
    ]
   }
  ],

@@ -26,7 +26,8 @@
      title3(t, kicker, title, question, tq), take3(t, rows), close3(t, id)  the first card, the three things to remember, the last card
    THE METHOD (METHOD.md; every word on screen is Hebrew, so these are laid out from the right without X())
      steps3(t, [[from row, to row, words], ..])  the small mark in the corner: which of the questions we are in
-     ask3(t, t0, s), rule3(t, t0, s, o)   the question, and later the rule, in the same place at the bottom of the picture (o.y moves it)
+     ask3(t, t0, s, o), rule3(t, t0, s, o)   the question, and later the rule, in the same place at the bottom of the picture (o.y moves it, o.end: when it leaves)
+     ltr3(s) a sum inside Hebrew words;  close3(t, id, END3)  the last card with this method's words
      thinks3(t)   call it last: every `think` row gets its quiet ring in the caption band; nothing else on the frame may move meanwhile
      day3(x, y, r, n, p, col)   a day as a ring of 24 hours, n of them lit;  heater3(x, y, s, on) */
 'use strict';
@@ -214,8 +215,10 @@ function slot3(s, y, col, o) {
   o = o || {}; const z = o.disp === false ? fitText(s, 900, o.size || 46) : fit(s, 960, o.size || 84), w = measure(s, o.disp === false ? F.SN(z) : F.DISP(z)) + (o.mark ? 170 : 110), h = o.h || 92;
   glass(640 - w / 2, y - h / 2, w, h, { a: 0.9, r: h / 2, edge: col, lw: 3 }); const x = o.mark ? 640 - 32 : 640; if (o.disp === false) say(s, x, y + 1, z, C.text, 'center', { shadow: 0 }); else head(s, x, y + 2, z, col); if (o.mark) checkMark(640 + w / 2 - 62, y, 1.9, col);
 }
-function ask3(t, t0, s, o) { o = o || {}; rise(t, t0, () => slot3(s, o.y || 542, C.star, o), 34); }
-function rule3(t, t0, s, o) { o = o || {}; rise(t, t0, () => slot3(s, o.y || 542, o.col || C.c, Object.assign({ disp: false, mark: 1 }, o)), 34); }
+function ask3(t, t0, s, o) { o = o || {}; const k = o.end ? 1 - lin(t, o.end - 0.15, 0.25) : 1; if (k > 0) rise(t, t0, () => grp(k, () => slot3(s, o.y || 542, C.star, o)), 34); }
+function rule3(t, t0, s, o) { o = o || {}; const k = o.end ? 1 - lin(t, o.end - 0.15, 0.25) : 1; if (k > 0) rise(t, t0, () => grp(k, () => slot3(s, o.y || 542, o.col || C.c, Object.assign({ disp: false, mark: 1 }, o))), 34); }
+const ltr3 = (s) => '\u2066' + s + '\u2069';                              // a sum or a formula inside Hebrew words
+const END3 = { rows: [[C.star, 'היה קל?', 'הבוחן מחכה בתחתית העמוד'], [C.a, 'רוצים לאט יותר?', 'הטקסט עובר על כל שלב, עם סימולציות']] };      // the last card of the videos by the method
 function thinks3(t) {
   for (const r of TL.rows) { if (!r.think || t < r.t - 0.1 || t > r.t + r.d) continue; const a = Math.min(lin(t, r.t - 0.05, 0.4), 1 - lin(t, r.t + r.d - 0.3, 0.3)), left = clamp(1 - (t - r.t) / (r.d - 0.3)), n = Math.max(1, Math.ceil(left * r.d - 0.05));
     grp(a, () => { const w = 500, h = 84, x = 640 - w / 2, y = 613, cx = x + w - 54, cy = y + h / 2; glass(x, y, w, h, { a: 0.92, r: 42, edge: C.star, lw: 2 }); circle(cx, cy, 29, 'rgba(180,195,225,.28)', 8); ctx.save(); ctx.strokeStyle = C.star; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, 29, -Math.PI / 2, -Math.PI / 2 + TAU3 * left); ctx.stroke(); ctx.restore(); text(String(n), cx, cy + 2, C.text, F.SN(28));

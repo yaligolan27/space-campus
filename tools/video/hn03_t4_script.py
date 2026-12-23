@@ -1,60 +1,81 @@
-"""Space engineering course, chapter 3, topic 4 summary video, "the battery" (2026-12-23). See hn03_t1_script.py.
+"""Space engineering course, chapter 3, topic 4 video, "the battery", second version (2026-12-23). Built by METHOD.md.
 
 Numbers follow content/topic-04.html and sims/topic-04.js: 240 W x 35 min = 140 Wh; a good laptop battery holds about 70 Wh;
-37,000 cycles in 7 years against fewer than 3,000 in a phone; 80% depth of discharge = about 1,500 cycles (four years of a
-phone, three and a half months in low orbit), 50% ten months, 20% 37,000. 140/0.9 = 156, /0.2 = 780, so 800 Wh, about 6 kg
-(130 Wh/kg). Nickel-hydrogen: 35%, 445 Wh, 12.7 kg. +60 W load: off after about half a day; +10 W: after three days.
-Geostationary: shadow up to 70 min, about 1,350 in 15 years, 80% depth, 390 Wh for the same satellite.
+almost 15 shadows a day, 37,000 cycles in 7 years; 80% depth of discharge = about 1,500 cycles, 20% = 37,000. 140/0.9 = 156,
+x 5 = 780, so 800 Wh, about 6 kg (130 Wh/kg). +10 W load: dark after about three days.
+Left to the text: nickel-hydrogen, the geostationary case, the depth of 50%.
 """
-from script_base import row, pause, finish
+from script_base import row, pause, think, finish
 R = []
-pause(R, "S0", 1.0)
-row(R, "s1", "Topic four in brief: how does a satellite live through thirty-seven thousand |nights?",
-    "סיכום נושא 4: איך לוויין עובר 37,000 |לילות?", hold=0.3)
-row(R, "a1", "A quick estimate. Two hundred and forty watts, for thirty-five minutes of shadow: |one hundred and forty watt-hours.",
-    "חשבון מהיר: 240 ואט במשך 35 דקות של צל הם |140 ואט-שעה.")
-row(R, "a2", "That is |two good laptop batteries. But engineers would install |eight hundred. Almost |six times more. Why?",
-    "אלה |שתי סוללות של מחשב נייד. אבל מהנדסים יתקינו |800. כמעט |פי שישה. למה?", hold=0.5)
-row(R, "b1", "First, what is a battery? It stores energy in |materials. Between its two sides, |ions pass through the middle, and electrons |cannot.",
-    "קודם, מה זאת סוללה? היא אוגרת אנרגיה |בחומרים. בין שני הצדדים שלה |יונים עוברים באמצע, ואלקטרונים |לא יכולים.")
-row(R, "b2", "So the electrons must go |around, through the wire. On the way, they do the work. |Charging pushes everything back.",
-    "לכן האלקטרונים חייבים לעבור |מסביב, דרך החוט. בדרך הם עושים את העבודה. |טעינה דוחפת הכול חזרה.", hold=0.3)
-row(R, "c1", "Every round trip |wears the battery a little. You know this from your |phone.",
-    "כל הלוך ושוב |שוחק מעט את הסוללה. מכירים את זה |מהטלפון.")
-row(R, "c2", "A phone goes through fewer than |three thousand cycles in seven years. Our satellite: |thirty-seven thousand.",
-    "טלפון עובר בשבע שנים פחות |מ-3,000 מחזורים. הלוויין שלנו: |37,000.")
-row(R, "c3", "What decides how long it lasts is the |depth of discharge: the part of the battery that you empty |each time.",
-    "מה שקובע כמה היא תחיה הוא |עומק הפריקה: החלק מהסוללה שמרוקנים |בכל פעם.")
-row(R, "c4", "Empty |eighty percent, and it lasts about fifteen hundred cycles. In a phone, |four years. In low orbit, only |three and a half months.",
-    "מרוקנים |80%, והיא שורדת כ-1,500 מחזורים. בטלפון אלה |ארבע שנים. במסלול נמוך, רק |שלושה חודשים וחצי.")
-row(R, "c5", "At |fifty percent, ten months. Only at |twenty percent does it reach thirty-seven thousand.",
-    "ב-|50%, עשרה חודשים. רק ב-|20% היא מגיעה ל-37,000.", hold=0.4)
-row(R, "d1", "Now we can size it. The satellite needs |one hundred and forty watt-hours. A tenth is lost on the way out, so the battery gives |one hundred and fifty-six.",
-    "עכשיו אפשר לחשב. הלוויין צריך |140 ואט-שעה. עשירית אובדת בדרך החוצה, ולכן הסוללה נותנת |156.")
-row(R, "d2", "That may be only |a fifth of the battery. So we need five times more: about |eight hundred watt-hours. In lithium-ion, that is |six kilograms.",
-    "וזה יכול להיות רק |חמישית מהסוללה. לכן צריך פי חמישה: |כ-800 ואט-שעה. בליתיום-יון אלה |שישה ק״ג.")
-row(R, "d3", "Older satellites used |nickel-hydrogen. It is tougher, but stores much less in every kilogram. For us, it would weigh |more than twice as much.",
-    "בלוויינים ישנים השתמשו |בניקל-מימן. הוא סיבולתי יותר, אבל אוגר הרבה פחות בכל קילוגרם. אצלנו הוא היה שוקל |יותר מכפול.", hold=0.3)
-row(R, "e1", "But a good battery is not enough. In every orbit, the panels must |give back what the shadow |took. This is the |energy balance.",
-    "אבל סוללה טובה לא מספיקה. בכל הקפה הלוחות חייבים |להחזיר את מה שהצל |לקח. זה |מאזן האנרגיה.")
-row(R, "e2", "Say one device stays on by mistake, and takes |sixty watts more. Everything seems fine. But every night starts |a little lower. And after about half a day, the satellite |goes dark.",
-    "נניח שמכשיר אחד נשאר דולק בטעות, וצורך |עוד 60 ואט. הכול נראה תקין. אבל כל לילה מתחיל |קצת נמוך יותר. ואחרי כחצי יממה הלוויין |כבה.")
-row(R, "e3", "With only |ten watts too many, the same thing happens, after |three days.",
-    "גם עם |10 ואט מיותרים זה קורה, אחרי |שלושה ימים.")
-row(R, "e4", "That is why operators watch one number: the |state of charge at the end of every day side. One hundred percent |every time: all is well.",
-    "לכן צוותי ההפעלה עוקבים אחרי מספר אחד: |מצב הטעינה בסוף כל קטע אור. 100% |בכל פעם: הכול בסדר.", hold=0.3)
-row(R, "f1", "Now move the same satellite to |geostationary orbit. The shadow there is |twice as long. Does it need a battery twice as large?",
-    "עכשיו מעבירים את אותו לוויין |למסלול הגאוסטציונרי. הצל שם |ארוך פי שניים. האם צריך סוללה גדולה פי שניים?", hold=0.8)
-row(R, "f2", "No. In fifteen years, there are only about |one thousand three hundred and fifty shadows. So it may empty |eighty percent each time, and |half the battery is enough.",
-    "לא. ב-15 שנים יש שם רק |כ-1,350 צללים. לכן מותר לרוקן |80% בכל פעם, |וחצי מהסוללה מספיקה.")
-row(R, "f3", "It is not only how long the night is. It is |how many nights there are.",
-    "זה לא רק כמה הלילה ארוך. זה |כמה לילות יש.", hold=0.4)
-row(R, "g1", "Three things to remember. The |smaller the depth of discharge, the more cycles a battery lives.",
-    "שלושה דברים לזכור. ככל |שעומק הפריקה קטן, הסוללה חיה יותר מחזורים.")
-row(R, "g2", "The |size is the energy of one shadow, divided by the part we may empty. For us, eight hundred watt-hours.",
-    "|הגודל הוא האנרגיה של צל אחד, חלקי החלק שמותר לרוקן. אצלנו: 800 ואט-שעה.")
-row(R, "g3", "And in every orbit, the panels must |return everything the shadow took.",
-    "ובכל הקפה הלוחות חייבים |להחזיר את כל מה שהצל לקח.", hold=0.5)
-row(R, "h1", "If all this is clear, the |quiz is at the bottom of the page. To go |deeper, just keep reading.",
-    "אם הכול ברור, |הבוחן מחכה בתחתית העמוד. כדי |להעמיק, פשוט ממשיכים לקרוא.", hold=1.6)
-globals().update(finish(R))
+pause(R, "S0", 0.8)
+row(R, "s1", "Our satellite will pass through thirty-seven thousand nights. What kind of battery can |survive that?",
+    "הלוויין שלנו יעבור 37,000 לילות. איזו סוללה יכולה |לשרוד את זה?",
+    say="הלוויין שלנו יעבור שלושים ושבעה אלף לילות. איזו סוללה יכולה |לשרוד את זה?", hold=0.9)
+row(R, "s2", "Three questions will take us there: how |deep, how |large, and how to know that all is |well.",
+    "שלוש שאלות יובילו אותנו לתשובה: כמה |עמוק, כמה |גדול, ואיך יודעים שהכול |בסדר.", hold=0.9)
+
+row(R, "a1", "First question. One night takes |one hundred and forty watt-hours. A good laptop battery holds about |seventy.",
+    "שאלה ראשונה. לילה אחד צורך |140 ואט-שעה. בסוללה של מחשב נייד טוב יש |כ-70.",
+    say="שאלה ראשונה. לילה אחד צורך |מאה וארבעים ואט-שעה. בסוללה של מחשב נייד טוב יש |כשבעים.", hold=0.7)
+row(R, "a2", "So |two of them should be enough. But engineers install |eight hundred. Why?",
+    "אז |שתיים כאלה אמורות להספיק. אבל מהנדסים מתקינים |800. למה?",
+    say="אז |שתיים כאלה אמורות להספיק. אבל מהנדסים מתקינים |שמונה מאות. למה?", hold=0.2)
+think(R, "AQ", 7)
+row(R, "a3", "Because of the number of nights. We charge a phone about |once a day. The satellite enters the shadow almost |fifteen times a day.",
+    "בגלל מספר הלילות. טלפון טוענים בערך |פעם ביום. הלוויין נכנס לצל כמעט |15 פעמים ביום.",
+    say="בגלל מספר הלילות. טלפון טוענים בערך |פעם ביום. הלוויין נכנס לצל כמעט |חמש עשרה פעמים ביום.", hold=1.2)
+row(R, "a4", "Inside the battery, |ions move from side to side, and the electrons go around, |through the wire. Every round trip wears it |a little.",
+    "בתוך הסוללה |יונים עוברים מצד לצד, והאלקטרונים עוברים מסביב, |דרך החוט. כל הלוך ושוב שוחק אותה |מעט.", hold=1.2)
+row(R, "a5", "How much? That depends on the |depth of discharge: the part of the battery that we empty |each time.",
+    "כמה? זה תלוי |בעומק הפריקה: החלק מהסוללה שמרוקנים |בכל פעם.", hold=1.6)
+row(R, "a6", "Empty |eighty percent each time, and it lives about |fifteen hundred cycles.",
+    "מרוקנים |80% בכל פעם, והיא חיה |כ-1,500 מחזורים.",
+    say="מרוקנים |שמונים אחוז בכל פעם, והיא חיה |כאלף חמש מאות מחזורים.", hold=1.1)
+row(R, "a7", "Empty only |twenty percent, and it reaches |thirty-seven thousand. A small sip each time, and a |long life.",
+    "מרוקנים רק |20%, והיא מגיעה |ל-37,000. לגימה קטנה בכל פעם, |וחיים ארוכים.",
+    say="מרוקנים רק |עשרים אחוז, והיא מגיעה |לשלושים ושבעה אלף. לגימה קטנה בכל פעם, |וחיים ארוכים.", hold=2.4)
+
+row(R, "b1", "Second question. The satellite needs one hundred and forty watt-hours a night. Some is lost on the way, so the battery gives |one hundred and fifty-six.",
+    "שאלה שנייה. הלוויין צריך 140 ואט-שעה בלילה. חלק אובד בדרך, ולכן הסוללה נותנת |156.",
+    say="שאלה שנייה. הלוויין צריך מאה וארבעים ואט-שעה בלילה. חלק אובד בדרך, ולכן הסוללה נותנת |מאה חמישים ושש.", hold=0.9)
+row(R, "b2", "And that may be only |twenty percent of it. So how large must the |whole battery be?",
+    "וזה יכול להיות רק |20% ממנה. אז כמה גדולה צריכה להיות |הסוללה כולה?",
+    say="וזה יכול להיות רק |עשרים אחוז ממנה. אז כמה גדולה צריכה להיות |הסוללה כולה?", hold=0.2)
+think(R, "BQ", 7)
+row(R, "b3", "Twenty percent is one part of |five. Five times one hundred and fifty-six is |seven hundred and eighty.",
+    "20% הם חלק אחד |מחמישה. חמש פעמים 156 הם |780.",
+    say="עשרים אחוז הם חלק אחד |מחמישה. חמש פעמים מאה חמישים ושש הם |שבע מאות ושמונים.", hold=1.2)
+row(R, "b4", "We round it up: |eight hundred watt-hours. In lithium-ion, that is about |six kilograms.",
+    "מעגלים למעלה: |800 ואט-שעה. בליתיום-יון אלה |כ-6 ק״ג.",
+    say="מעגלים למעלה: |שמונה מאות ואט-שעה. בליתיום-יון אלה |כשישה קילוגרמים.", hold=1.4)
+row(R, "b5", "Most of this battery is |never used. It is there to make the small part live for |seven years.",
+    "ברוב הסוללה הזאת |לא משתמשים אף פעם. היא שם כדי שהחלק הקטן יחיה |שבע שנים.", hold=2.4)
+
+row(R, "c1", "Third question. One device stays on by mistake, and takes only |ten watts more. The battery is almost full, and |everything works.",
+    "שאלה שלישית. מכשיר אחד נשאר דולק בטעות, וצורך רק |10 ואט יותר. הסוללה כמעט מלאה, |והכול עובד.",
+    say="שאלה שלישית. מכשיר אחד נשאר דולק בטעות, וצורך רק |עשרה ואט יותר. הסוללה כמעט מלאה, |והכול עובד.", hold=0.8)
+row(R, "c2", "Is there a |problem?", "יש כאן |בעיה?", hold=0.2)
+think(R, "CQ", 7)
+row(R, "c3", "Yes. In every orbit, the panels must |give back what the shadow took. Now they give back |a little less.",
+    "כן. בכל הקפה הלוחות חייבים |להחזיר את מה שהצל לקח. עכשיו הם מחזירים |קצת פחות.", hold=1.3)
+row(R, "c4", "So every night begins a little |lower than the one before. After about |three days, the satellite goes dark.",
+    "לכן כל לילה מתחיל קצת |נמוך יותר מהקודם. אחרי |כשלושה ימים הלוויין נכבה.", hold=1.5)
+row(R, "c5", "This is the |energy balance. It has to close in |every single orbit.",
+    "זה |מאזן האנרגיה. הוא חייב להיסגר |בכל הקפה והקפה.", hold=1.4)
+row(R, "c6", "So the team watches one number: the charge at the |end of the sunlight. It must always come back to |one hundred percent.",
+    "לכן הצוות עוקב אחרי מספר אחד: מצב הטעינה |בסוף קטע האור. הוא חייב לחזור תמיד |ל-100%.",
+    say="לכן הצוות עוקב אחרי מספר אחד: מצב הטעינה |בסוף קטע האור. הוא חייב לחזור תמיד |למאה אחוז.", hold=2.4)
+
+row(R, "e1", "Now you, without looking back. Why is the battery |five times larger than what one night takes?",
+    "עכשיו תורכם, בלי להסתכל אחורה. למה הסוללה גדולה |פי חמישה ממה שלילה אחד צורך?", hold=0.1)
+think(R, "EQ", 5)
+row(R, "e2", "So that every night empties only a |small part of it, and it lives long.",
+    "כדי שכל לילה ירוקן רק |חלק קטן ממנה, והיא תחיה הרבה זמן.", hold=1.6)
+row(R, "f1", "The shadow takes one hundred watt-hours, and the panels return |ninety-five. How will this end?",
+    "הצל לוקח 100 ואט-שעה, והלוחות מחזירים |95. איך זה ייגמר?",
+    say="הצל לוקח מאה ואט-שעה, והלוחות מחזירים |תשעים וחמש. איך זה ייגמר?", hold=0.1)
+think(R, "FQ", 5)
+row(R, "f2", "With an |empty battery. It is only a matter of time.", "|בסוללה ריקה. זה רק עניין של זמן.", hold=1.6)
+row(R, "g1", "Was that easy? The |quiz is at the bottom of the page. If not, the text goes |slowly through every step.",
+    "היה קל? |הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר |לאט על כל שלב.", hold=1.6)
+globals().update(finish(R, screen="he", rate="-12%"))

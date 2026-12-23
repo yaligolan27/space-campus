@@ -3,416 +3,467 @@
  "w": 1280,
  "h": 720,
  "lang": "en",
- "duration": 169.793,
+ "screen": "he",
+ "duration": 259.518,
  "rows": [
   {
    "id": "S0",
    "t": 0.0,
-   "d": 1.0,
+   "d": 0.8,
    "cap": ""
   },
   {
    "id": "s1",
-   "t": 1.0,
-   "d": 5.133,
-   "cap": "סיכום נושא 3: כמה מטרים רבועים של לוח צריך הלוויין שלנו?",
-   "say": "Topic three in brief: how many square meters of panel does our satellite need?",
+   "t": 0.8,
+   "d": 8.883,
+   "cap": "התאים הטובים ביותר הופכים 30% מהאור לחשמל. אז כמה מטרים רבועים צריך הלוויין שלנו?",
+   "say": "The best solar cells turn thirty percent of the light into electricity. So how many square meters does our satellite need?",
    "voice": [
     0.12,
-    4.383
+    7.598
    ],
    "cues": [
-    4.045
+    7.215
+   ]
+  },
+  {
+   "id": "s2",
+   "t": 9.683,
+   "d": 7.4,
+   "cap": "לפני שנענה, שלושה דברים לוקחים חלק: הזווית, ההקפה והשנים.",
+   "say": "Before we can answer, three things take their share: the angle, the orbit, and the years.",
+   "voice": [
+    0.027,
+    6.05
+   ],
+   "cues": [
+    3.593,
+    4.573,
+    5.553
    ]
   },
   {
    "id": "a1",
-   "t": 6.133,
-   "d": 6.343,
-   "cap": "בנושא הקודם התאים הטובים ביותר הפכו 30% מהאור לחשמל. זה היה במעבדה.",
-   "say": "In the last topic, the best cells turned thirty percent of the light into electricity. That was in the laboratory.",
+   "t": 17.083,
+   "d": 6.853,
+   "cap": "שאלה ראשונה. מחזיקים דף מול מנורה, ומסתכלים על הצל שלו על הקיר.",
+   "say": "First question. Hold a sheet of paper in front of a lamp, and look at its shadow on the wall.",
    "voice": [
     0.12,
-    6.032
+    5.766
    ],
    "cues": [
-    2.37,
-    5.37
+    4.686
    ]
   },
   {
    "id": "a2",
-   "t": 12.476,
-   "d": 6.077,
-   "cap": "בלוויין אמיתי שלושה דברים לוקחים חלק: הזווית, החום והשנים.",
-   "say": "On a real satellite, three things take their share: the angle, the heat, and the years.",
+   "t": 23.936,
+   "d": 5.945,
+   "cap": "עכשיו מטים את הדף קצת. ואחר כך, הרבה. מה קורה לצל?",
+   "say": "Now tilt the paper a little. And then, a lot. What happens to the shadow?",
    "voice": [
-    0.052,
-    5.327
+    0.025,
+    5.295
    ],
    "cues": [
-    3.227,
-    4.064,
-    4.89
+    1.247,
+    2.994
+   ]
+  },
+  {
+   "id": "AQ",
+   "t": 29.881,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "a3",
+   "t": 36.881,
+   "d": 7.784,
+   "cap": "בהתחלה, כמעט כלום. בזווית של 10 מעלות הצל קטן בפחות מ-2%.",
+   "say": "At first, almost nothing. At ten degrees, the shadow is less than two percent smaller.",
+   "voice": [
+    0.12,
+    6.299
+   ],
+   "cues": [
+    1.597,
+    5.035
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 44.665,
+   "d": 6.611,
+   "cap": "אבל אז הוא קטן מהר. ב-60 מעלות נשאר רק חצי ממנו.",
+   "say": "But then it shrinks fast. At sixty degrees, only half of it is left.",
+   "voice": [
+    0.027,
+    4.913
+   ],
+   "cues": [
+    3.819
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 51.276,
+   "d": 10.396,
+   "cap": "הצל מראה כמה אור הדף תופס. לוח סולרי הוא אותו דבר. ההספק שלו יורד לפי הקוסינוס של הזווית.",
+   "say": "The shadow shows how much light the paper catches. A solar panel is the same. Its power follows the cosine of the angle.",
+   "voice": [
+    0.014,
+    8.21
+   ],
+   "cues": [
+    2.344,
+    6.932
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 61.672,
+   "d": 6.824,
+   "cap": "לכן סטייה קטנה היא זולה, וסטייה גדולה יקרה מאוד.",
+   "say": "So a small error is cheap, and a large one is very expensive.",
+   "voice": [
+    0.026,
+    4.174
+   ],
+   "cues": [
+    2.213
    ]
   },
   {
    "id": "b1",
-   "t": 18.553,
-   "d": 8.73,
-   "cap": "קודם הזווית. כשהלוח פונה לשמש הוא תופס את כל האור. כשהוא נוטה הוא תופס פחות, לפי הקוסינוס של הזווית.",
-   "say": "First, the angle. When the panel faces the Sun, it catches all of the light. When it tilts, it catches less, by the cosine of the angle.",
+   "t": 68.496,
+   "d": 8.114,
+   "cap": "שאלה שנייה. הלוויין מסתכל כל הזמן על כדור הארץ, ולכן הוא מסתובב לאט ביחס לשמש.",
+   "say": "Second question. The satellite keeps looking at the Earth, so it slowly turns away from the Sun, and back.",
    "voice": [
     0.12,
-    8.42
+    6.931
    ],
    "cues": [
-    2.345,
-    5.27,
-    7.27
+    4.615
    ]
   },
   {
    "id": "b2",
-   "t": 27.283,
-   "d": 7.199,
-   "cap": "ב-10 מעלות מפסידים פחות מ-2%. ב-22.5 מפסידים 8%. ב-60, חצי.",
-   "say": "At ten degrees, you lose less than two percent. At twenty-two and a half, eight percent. At sixty, half.",
+   "t": 76.61,
+   "d": 6.675,
+   "cap": "אפשר לשים את התאים על הגוף, על כנף קבועה, או על כנף שמנוע מסובב אותה.",
+   "say": "We can put the cells on its body, on a fixed wing, or on a wing that turns with a motor.",
    "voice": [
-    0.052,
-    6.89
+    0.029,
+    5.384
    ],
    "cues": [
-    0.278,
-    3.215,
-    5.728
+    1.392,
+    2.33,
+    4.276
    ]
   },
   {
    "id": "b3",
-   "t": 34.482,
-   "d": 4.266,
-   "cap": "סטייה קטנה היא זולה, וסטייה גדולה יקרה מאוד.",
-   "say": "So small errors are cheap, and large ones are very expensive.",
+   "t": 83.284,
+   "d": 4.72,
+   "cap": "בהקפה שלמה, פי כמה תיתן הכנף המסתובבת יותר מהכנף הקבועה?",
+   "say": "Over a whole orbit, how much more will the turning wing give than the fixed one?",
    "voice": [
-    0.054,
-    3.516
+    0.022,
+    4.07
    ],
    "cues": [
-    1.853
+    3.473
+   ]
+  },
+  {
+   "id": "BQ",
+   "t": 88.004,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "b4",
+   "t": 95.004,
+   "d": 9.571,
+   "cap": "תאים על הגוף נותנים כ-20% מהמיטב. כנף קבועה, כ-30%. כנף מסתובבת, כ-60%.",
+   "say": "Cells on the body give about twenty percent of the best. A fixed wing, about thirty. A turning wing, about sixty.",
+   "voice": [
+    0.12,
+    7.876
+   ],
+   "cues": [
+    1.668,
+    5.035,
+    7.336
+   ]
+  },
+  {
+   "id": "b5",
+   "t": 104.575,
+   "d": 7.174,
+   "cap": "כלומר, פי שניים בערך. השאר אובד בצל, ושם אף כנף לא עוזרת.",
+   "say": "So, about twice as much. The rest is lost in the shadow, where no wing can help.",
+   "voice": [
+    0.017,
+    5.386
+   ],
+   "cues": [
+    0.826,
+    3.483
+   ]
+  },
+  {
+   "id": "b6",
+   "t": 111.749,
+   "d": 11.779,
+   "cap": "למנוע יש מחיר. הוא כבד, ויום אחד הוא עלול להיתקע. אבל בלעדיו הכנפיים שלנו היו גדולות פי שניים. לכן לוקחים מנוע.",
+   "say": "The motor has a price. It is heavy, and one day it could jam. But without it, our wings would be twice as large. So we take the motor.",
+   "voice": [
+    0.024,
+    9.129
+   ],
+   "cues": [
+    3.66,
+    6.387
    ]
   },
   {
    "id": "c1",
-   "t": 38.748,
-   "d": 5.687,
-   "cap": "איך לוח נשאר מול השמש, כשהלוויין מסתכל על כדור הארץ? יש שלוש דרכים.",
-   "say": "How do we keep a panel facing the Sun, while the satellite looks at the Earth? There are three ways.",
+   "t": 123.528,
+   "d": 9.305,
+   "cap": "שאלה שלישית. חלקיקים מהירים פוגעים בתאים, ומזיקים להם קצת בכל יום. בשבע שנים מאבדים 10%.",
+   "say": "Third question. Fast particles hit the cells, and damage them a little every day. In seven years, we lose ten percent.",
    "voice": [
     0.12,
-    5.37
+    8.124
    ],
    "cues": [
-    3.507,
-    4.582
+    4.601,
+    7.343
    ]
   },
   {
    "id": "c2",
-   "t": 44.435,
-   "d": 5.443,
-   "cap": "תאים על הגוף: פשוט, אבל לאורך הקפה הם נותנים רק כ-20% מהמיטב.",
-   "say": "Cells on the body: simple, but over an orbit they give only about twenty percent of the best.",
+   "t": 132.833,
+   "d": 4.687,
+   "cap": "אז לפי איזה יום קובעים את הגודל: הראשון, או האחרון?",
+   "say": "So for which day do we choose the size: the first, or the last?",
    "voice": [
-    0.046,
-    5.133
+    0.031,
+    4.037
    ],
    "cues": [
-    0.62,
-    3.845
+    2.46,
+    3.497
    ]
+  },
+  {
+   "id": "CQ",
+   "t": 137.52,
+   "d": 5,
+   "cap": "",
+   "think": true
   },
   {
    "id": "c3",
-   "t": 49.878,
-   "d": 2.464,
-   "cap": "כנף קבועה: כ-30%.",
-   "say": "A fixed wing: about thirty percent.",
+   "t": 142.52,
+   "d": 9.642,
+   "cap": "האחרון. גם ביום הזה הלוויין חייב לעבוד. וביום הראשון פשוט יש עודף.",
+   "say": "The last. On that day too, the satellite must work. And on the first day, there is simply power to spare.",
    "voice": [
-    0.052,
-    2.153
+    0.12,
+    7.392
    ],
    "cues": [
-    0.228,
-    1.378
-   ]
-  },
-  {
-   "id": "c4",
-   "t": 52.341,
-   "d": 4.924,
-   "cap": "וכנף שמסתובבת על מנוע: כ-60%. את השאר לוקח הזמן בצל.",
-   "say": "And a wing that turns on a motor: about sixty. The rest is the time in the shadow.",
-   "voice": [
-    0.051,
-    4.614
-   ],
-   "cues": [
-    0.639,
-    2.101
-   ]
-  },
-  {
-   "id": "c5",
-   "t": 57.265,
-   "d": 9.691,
-   "cap": "למנוע יש מחיר: מסה, רעידות וחלק שיכול להיתקע. אבל בלעדיו הכנפיים שלנו היו גדולות פי שניים. לכן לוקחים מנוע.",
-   "say": "The motor has a price: mass, vibration, and a part that can jam. But without it, our wings would be twice as large. So we take the motor.",
-   "voice": [
-    0.053,
-    8.941
-   ],
-   "cues": [
-    4.166,
-    6.528
+    0.318,
+    6.341
    ]
   },
   {
    "id": "d1",
-   "t": 66.956,
-   "d": 6.342,
-   "cap": "ועכשיו השנים. חלקיקים מהירים מחגורות הקרינה פוגעים בתאים ומזיקים להם, קצת בכל יום.",
-   "say": "Now, the years. Fast particles from the radiation belts hit the cells and damage them, a little every day.",
+   "t": 152.162,
+   "d": 10.139,
+   "cap": "עכשיו אפשר לחשב את הגודל. מטר רבוע אחד מקבל 1,361 ואט של אור. התאים שומרים 408.",
+   "say": "Now we can find the size. One square meter gets one thousand three hundred and sixty-one watts of light. The cells keep four hundred and eight.",
    "voice": [
     0.12,
-    6.033
+    8.749
    ],
    "cues": [
-    2.507,
-    5.557
+    3.408,
+    7.655
    ]
   },
   {
    "id": "d2",
-   "t": 73.298,
-   "d": 6.302,
-   "cap": "במסלול שלנו זה עולה בערך 1.5% בשנה. אחרי שבע שנים 10% אבדו.",
-   "say": "In our orbit, that costs about one and a half percent a year. After seven years, ten percent is gone.",
+   "t": 162.301,
+   "d": 10.796,
+   "cap": "חום, חוטים ורווחים משאירים 314. הזווית משאירה 289. ושבע שנים משאירות 260.",
+   "say": "Heat, wires and gaps leave three hundred and fourteen. The angle leaves two hundred and eighty-nine. And seven years leave two hundred and sixty.",
    "voice": [
-    0.053,
-    5.99
+    0.022,
+    8.914
    ],
    "cues": [
-    4.065,
-    4.953
+    1.869,
+    4.61,
+    7.565
    ]
   },
   {
    "id": "d3",
-   "t": 79.601,
-   "d": 5.191,
-   "cap": "למהנדסים יש שני שמות: הספק בתחילת החיים, והספק בסוף החיים.",
-   "say": "Engineers use two names: power at the beginning of life, and power at the end of life.",
+   "t": 173.097,
+   "d": 10.201,
+   "cap": "באור, הלוחות מפעילים את הלוויין וגם טוענים את הסוללה ללילה. יחד זה 487 ואט.",
+   "say": "In sunlight, the panels must run the satellite, and also charge the battery for the night. Together, that is four hundred and eighty-seven watts.",
    "voice": [
-    0.05,
-    4.875
+    0.03,
+    8.908
    ],
    "cues": [
-    2.275,
-    4.225
+    6.862
    ]
   },
   {
    "id": "d4",
-   "t": 84.791,
-   "d": 5.335,
-   "cap": "את הלוח מתכננים ליום האחרון. לכן ביום הראשון יש עודף.",
-   "say": "We size the panel for the last day. So on the first day, there is power to spare.",
+   "t": 183.298,
+   "d": 2.785,
+   "cap": "אז כמה מטרים רבועים צריך?",
+   "say": "So how many square meters do we need?",
    "voice": [
-    0.048,
-    4.585
+    0.019,
+    2.135
    ],
    "cues": [
-    1.26,
-    2.623
+    1.695
+   ]
+  },
+  {
+   "id": "DQ",
+   "t": 186.083,
+   "d": 7,
+   "cap": "",
+   "think": true
+  },
+  {
+   "id": "d5",
+   "t": 193.083,
+   "d": 10.519,
+   "cap": "487 חלקי 260 הם 1.9. מעגלים למעלה: שני מטרים רבועים.",
+   "say": "Four hundred and eighty-seven, divided by two hundred and sixty, is one point nine. We round it up: two square meters.",
+   "voice": [
+    0.12,
+    7.904
+   ],
+   "cues": [
+    4.31,
+    6.796
+   ]
+  },
+  {
+   "id": "d6",
+   "t": 203.602,
+   "d": 10.444,
+   "cap": "רחוק מהשמש אותו לוויין צריך יותר. ליד מאדים, יותר מפי שניים. ליד צדק, פי 27.",
+   "say": "Far from the Sun, the same satellite needs more. Near Mars, over twice the area. Near Jupiter, twenty-seven times.",
+   "voice": [
+    -0.003,
+    8.094
+   ],
+   "cues": [
+    4.571,
+    6.929
    ]
   },
   {
    "id": "e1",
-   "t": 90.126,
-   "d": 9.321,
-   "cap": "בואו נחשב. באור, הלוחות צריכים להפעיל את הלוויין וגם לטעון את הסוללה ללילה. יחד זה 487 ואט.",
-   "say": "Let's do it. In sunlight, the panels must run the satellite, and also charge the battery for the night. Together, that takes four hundred and eighty-seven watts.",
+   "t": 214.046,
+   "d": 8.816,
+   "cap": "עכשיו תורכם, בלי להסתכל אחורה. תאים על הגוף, כנף קבועה או כנף מסתובבת. מי נותן הכי הרבה בהקפה?",
+   "say": "Now you, without looking back. Cells on the body, a fixed wing, or a turning wing. Which one gives the most over an orbit?",
    "voice": [
     0.12,
-    9.007
+    8.266
    ],
    "cues": [
-    4.358,
-    7.283
+    7.044
    ]
+  },
+  {
+   "id": "EQ",
+   "t": 222.862,
+   "d": 4,
+   "cap": "",
+   "think": true
   },
   {
    "id": "e2",
-   "t": 99.447,
-   "d": 6.517,
-   "cap": "מתחילים ממטר רבוע אחד: 1,361 ואט של אור. התאים שומרים 30%.",
-   "say": "Start with one square meter: one thousand three hundred and sixty-one watts of light. The cells keep thirty percent.",
+   "t": 226.862,
+   "d": 5.337,
+   "cap": "הכנף המסתובבת. כ-60% מהמיטב.",
+   "say": "The turning wing. About sixty percent of the best.",
    "voice": [
-    0.049,
-    6.199
+    0.12,
+    3.387
    ],
    "cues": [
-    1.736,
-    5.399
-   ]
-  },
-  {
-   "id": "e3",
-   "t": 105.963,
-   "d": 9.325,
-   "cap": "חום, חוטים ורווחים בין התאים משאירים 314. הזווית משאירה 289. ושבע שנים משאירות 260.",
-   "say": "Heat, wires, and gaps between the cells leave three hundred and fourteen. The angle leaves two hundred and eighty-nine. And seven years leave two hundred and sixty.",
-   "voice": [
-    0.046,
-    9.008
-   ],
-   "cues": [
-    2.796,
-    5.221,
-    7.82
-   ]
-  },
-  {
-   "id": "e4",
-   "t": 115.288,
-   "d": 7.361,
-   "cap": "עכשיו מחלקים: 487 חלקי 260 הם 1.9. מעגלים למעלה: שני מטרים רבועים.",
-   "say": "Now divide: four hundred and eighty-seven by two hundred and sixty is one point nine. We round it up: two square meters.",
-   "voice": [
-    0.046,
-    7.046
-   ],
-   "cues": [
-    3.87,
-    6.07
-   ]
-  },
-  {
-   "id": "e5",
-   "t": 122.649,
-   "d": 5.959,
-   "cap": "עם תאי צורן היינו צריכים 3.9. פי שניים, וכבד יותר לסיבוב.",
-   "say": "With silicon cells, we would need three point nine. Twice as large, and heavier to turn.",
-   "voice": [
-    0.047,
-    5.109
-   ],
-   "cues": [
-    0.272,
-    3.072
+    0.347
    ]
   },
   {
    "id": "f1",
-   "t": 128.608,
-   "d": 5.034,
-   "cap": "ורחוק מהשמש? אותו לוויין ליד מאדים היה צריך יותר מפי שניים שטח.",
-   "say": "And far from the Sun? The same satellite near Mars would need more than twice the area.",
+   "t": 232.199,
+   "d": 9.086,
+   "cap": "לוויין גדול יותר צריך 780 ואט באור. מטר רבוע אחד נותן 260. כמה מטרים רבועים?",
+   "say": "A bigger satellite needs seven hundred and eighty watts in sunlight. One square meter gives two hundred and sixty. How many square meters?",
    "voice": [
     0.12,
-    4.72
+    8.536
    ],
    "cues": [
-    2.67,
-    3.77
+    7.3
    ]
+  },
+  {
+   "id": "FQ",
+   "t": 241.285,
+   "d": 6,
+   "cap": "",
+   "think": true
   },
   {
    "id": "f2",
-   "t": 133.642,
-   "d": 2.231,
-   "cap": "ליד צדק, פי 27.",
-   "say": "Near Jupiter, twenty-seven times.",
+   "t": 247.285,
+   "d": 3.11,
+   "cap": "שלושה.",
+   "say": "Three.",
    "voice": [
-    0.048,
-    1.924
+    0.12,
+    0.66
    ],
    "cues": [
-    0.324,
-    0.898
-   ]
-  },
-  {
-   "id": "f3",
-   "t": 135.873,
-   "d": 9.73,
-   "cap": "החללית Juno באמת עובדת שם על אור שמש. שלוש הכנפיים הענקיות שלה היו נותנות ליד כדור הארץ 14,000 ואט. ליד צדק הן נותנות כ-500.",
-   "say": "The Juno spacecraft does work there on sunlight. Its three huge wings could make fourteen thousand watts near the Earth. At Jupiter, they make about five hundred.",
-   "voice": [
-    0.055,
-    8.88
-   ],
-   "cues": [
-    3.193,
-    8.205
+    0.12
    ]
   },
   {
    "id": "g1",
-   "t": 145.603,
-   "d": 6.039,
-   "cap": "שלושה דברים לזכור. ההספק יורד לפי קוסינוס הזווית, ולכן כנפיים גדולות מסתובבות אחרי השמש.",
-   "say": "Three things to remember. Power falls with the cosine of the angle, so large wings turn to follow the Sun.",
+   "t": 250.395,
+   "d": 9.123,
+   "cap": "היה קל? הבוחן מחכה בתחתית העמוד. ואם לא, הטקסט עובר לאט על כל שלב.",
+   "say": "Was that easy? The quiz is at the bottom of the page. If not, the text goes slowly through every step.",
    "voice": [
     0.12,
-    6.033
+    7.073
    ],
    "cues": [
-    2.658
-   ]
-  },
-  {
-   "id": "g2",
-   "t": 151.642,
-   "d": 3.42,
-   "cap": "לוחות מזדקנים, ולכן מתכננים אותם ליום האחרון של המשימה.",
-   "say": "Panels age, so we design them for the last day of the mission.",
-   "voice": [
-    0.006,
-    3.106
-   ],
-   "cues": [
-    0.456
-   ]
-  },
-  {
-   "id": "g3",
-   "t": 155.062,
-   "d": 7.274,
-   "cap": "והשטח הוא ההספק הדרוש, חלקי מה שנותן מטר רבוע אחד. אצלנו: שני מטרים רבועים.",
-   "say": "And the area is the power we need, divided by what one square meter gives. For us, two square meters.",
-   "voice": [
-    0.049,
-    6.324
-   ],
-   "cues": [
-    0.361
-   ]
-  },
-  {
-   "id": "h1",
-   "t": 162.336,
-   "d": 7.457,
-   "cap": "אם הכול ברור, הבוחן מחכה בתחתית העמוד. כדי להעמיק, פשוט ממשיכים לקרוא.",
-   "say": "If all this is clear, the quiz is at the bottom of the page. To go deeper, just keep reading.",
-   "voice": [
-    0.12,
-    5.407
-   ],
-   "cues": [
-    1.508,
-    3.87
+    1.661,
+    5.667
    ]
   }
  ],
