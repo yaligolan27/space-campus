@@ -512,7 +512,7 @@
   /* the stations of a part: its chapters, and the chapters still in preparation (grey, not a link) in the order of their
      numbers. A chapter in preparation lights up by itself when it is built (tools/build_maslul.py, soon_parts). */
   function stations(P) {
-    return P.ids.map(chapter).filter(Boolean).concat((P.soon || []).map(function (x) { return { soon: true, num: x.num, n: x.n, short: x.short, why: x.why }; }))
+    return P.ids.map(chapter).filter(Boolean).concat((P.soon || []).map(function (x) { return { soon: true, num: x.num, n: x.n, short: x.short, why: x.why, pic: x.pic, win: x.win }; }))
       .sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); });
   }
   function courseDone(s) { return C.chapters.filter(function (c) { return progress(s, c).proven; }).length; }
@@ -719,7 +719,7 @@
      tools/build_maslul.py. It fills the screen of the course (walls/) and is its round window (covers/), the same for every learner,
      and nobody changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
-  var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp';
+  var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp?d=1';
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
      sides (a course), 'list' a long screen of rows. from: the round window that was pressed: the photograph then opens out of
@@ -729,9 +729,9 @@
   function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key'); }     /* less motion was asked for, or the last press was on the keyboard */
   function photo(src, how, from) {
     BG_ASKED = true;
-    var last = BG.lastElementChild, was = [].slice.call(BG.children), im;
+    var last = [].slice.call(BG.querySelectorAll('img')).pop(), was = [].slice.call(BG.children), im;
     BG.className = src ? 'on' + (how ? ' ' + how : '') : how || '';      /* no picture, 'full': the words fill the width, so the shade is even */
-    if (!src) { BG.textContent = ''; return; }
+    if (!src) { BG.textContent = ''; if (window.CampusDepth) CampusDepth.hide(); return; }
     if (last && last.getAttribute('src') === src) return;
     function show() {
       var b = from && from.isConnected && !still() && from.getBoundingClientRect(), g, r;
@@ -741,7 +741,7 @@
           .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
       }
       im.className = b && b.width ? 'on open' : 'on';
-      setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 760);
+      setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === BG.lastElementChild) CampusDepth.show(BG, im); }, 760);      /* it fills the screen and is alone there: from here it has depth (depth.js) */
     }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
@@ -964,38 +964,58 @@
     return '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + (x.wk ? weekHtml(x.wk) : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
   }
   /* The Moon of the daily practice: it fills with light with every answer, and a full moon is a day that was done. The real
-     Moon (media/moon.webp: NASA, GSFC, Arizona State University, PIA14011), lit from the right as it grows in our sky: every
-     dot of the photograph is lit like a dot on a ball. moon(canvas, how full it is 0 to 1, at once) */
-  var MOON = null;
+     Moon, from two maps of NASA (tools/moon_map.py): every dot has its colour, how its ground leans and how high the hills
+     between it and the sun stand, so the craters along the edge of the light throw their shadows. It is lit from the right,
+     as it grows in our sky. moon(canvas, how full it is 0 to 1, at once) */
+  var MOONS = {};
   function moonHtml() { return '<canvas class="moon" aria-hidden="true"></canvas>'; }
   function moon(cv, to, now) {
     if (!cv) return;
     var m = cv._moon || (cv._moon = { at: to, raf: 0 });
     m.to = to; if (now || still()) m.at = to;
-    if (!MOON) { MOON = new Image(); MOON.src = 'media/moon.webp'; }
-    if (m.on) { if (!m.raf) m.raf = requestAnimationFrame(tick); return; }
+    if (m.on) { if (!m.raf) { m.t = 0; m.raf = requestAnimationFrame(tick); } return; }
     if (m.asked) return;
     m.asked = true;
-    MOON.decode().then(function () {
-      var n = Math.min(640, Math.round((cv.clientWidth || 80) * Math.min(2, window.devicePixelRatio || 1))), k = 0, i, j, a, b;
-      cv.width = cv.height = n; m.x = cv.getContext('2d', { willReadFrequently: true });
-      m.x.drawImage(MOON, 0, 0, n, n); m.t = m.x.getImageData(0, 0, n, n).data; m.o = m.x.createImageData(n, n); m.X = new Float32Array(n * n); m.Z = new Float32Array(n * n);
-      for (j = 0; j < n; j++) for (i = 0; i < n; i++, k++) { a = (i + 0.5) / n * 2 - 1; b = (j + 0.5) / n * 2 - 1; m.X[k] = a; m.Z[k] = Math.sqrt(Math.max(0, 1 - a * a - b * b)); }
+    var n = Math.min(720, Math.round((cv.clientWidth || 80) * Math.min(2, window.devicePixelRatio || 1))), src = 'media/moon-map' + (n > 260 ? '' : '-m') + '.webp', img = MOONS[src];
+    if (!img) { img = MOONS[src] = new Image(); img.src = src; }
+    img.decode().then(function () {
+      var x = cv.getContext('2d', { willReadFrequently: true }), w = img.naturalHeight, N = n * n, k = 0, i, j, a, b, z, h, e, lean, high;
+      function part(q) { x.clearRect(0, 0, n, n); x.drawImage(img, q * w, 0, w, w, 0, 0, n, n); return x.getImageData(0, 0, n, n).data; }
+      cv.width = cv.height = n; x.imageSmoothingQuality = 'high';
+      m.c = part(0); lean = part(1); high = part(2); m.x = x; m.o = x.createImageData(n, n);
+      ['X', 'Z', 'A', 'B', 'H'].forEach(function (f) { m[f] = new Float32Array(N); });
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++, k++) {
+        a = (i + 0.5) / n * 2 - 1; b = (j + 0.5) / n * 2 - 1; h = Math.sqrt(a * a + b * b);
+        m.o.data[k * 4 + 3] = 255 * Math.max(0, Math.min(1, (1 - h) * n / 2 + 0.5));
+        z = Math.sqrt(Math.max(0, 1 - a * a - b * b)); m.X[k] = a; m.Z[k] = z;
+        e = lean[k * 4] / 127.5 - 1; e *= Math.abs(e) * 0.45; h = Math.sqrt(a * a + z * z) || 1;
+        m.A[k] = a - e * z / h; m.B[k] = z + e * a / h;             /* the ground as it leans: where it looks */
+        h = high[k * 4] / 255; m.H[k] = h * h * 0.4;
+      }
       m.on = true; paint();
       if (m.at !== m.to) m.raf = requestAnimationFrame(tick);
     }, function () {});
     function paint() {
-      var c = Math.acos(1 - 2 * Math.max(0.0001, Math.min(0.9999, m.at))), sx = Math.sin(c), cz = -Math.cos(c), t = m.t, d = m.o.data, X = m.X, Z = m.Z, N = X.length, k, p, l, full = m.at > 0.998;
+      var c = Math.acos(1 - 2 * Math.max(0.0001, Math.min(0.9999, m.at))), sx = Math.sin(c), cz = -Math.cos(c), d = m.o.data, X = m.X, Z = m.Z, A = m.A, B = m.B, H = m.H, t = m.c, N = X.length, k, p, e, l, q, u, z,
+        low = Math.min(1, sx * 1.7),                                /* a full Moon has no shadows to show: the sun is behind who looks */
+        dim = 0.055 + 0.19 * (1 - m.at) * (1 - m.at);               /* a thin Moon stands under a full Earth: then its dark side shows best */
       for (k = 0, p = 0; k < N; k++, p += 4) {
-        d[p + 3] = t[p + 3]; if (!t[p + 3]) continue;
-        l = full ? 1 : (X[k] * sx + Z[k] * cz + 0.05) / 0.24; l = l < 0 ? 0 : l > 1 ? 1 : l * l * (3 - 2 * l); l = 0.13 + 0.87 * l;
-        d[p] = t[p] * l; d[p + 1] = t[p + 1] * l; d[p + 2] = t[p + 2] * l + 9 * (1 - l);
+        if (!d[p + 3]) continue;
+        z = Z[k]; u = X[k] * sx + z * cz; e = u + (A[k] * sx + B[k] * cz - u) * low; l = 0;   /* how much of the sun falls on it */
+        if (e > 0) {
+          l = (u - H[k] * low) / 0.035 + 0.35;                      /* the sun over the hills, with a soft edge */
+          l = l <= 0 ? 0 : (l >= 1 ? 1 : l * l * (3 - 2 * l)) * 1.95 * e / (e + (z > 0.12 ? z : 0.12) + 0.02);
+          l = l > 1.2 ? 1.2 : l; l = l * (1.32 - 0.2 * l);
+        }
+        q = l < 1 ? (1 - l) * dim * (0.55 + 0.45 * z) : 0;          /* and in the dark, the light of the Earth */
+        d[p] = t[p] * (l + 0.72 * q); d[p + 1] = t[p + 1] * (l + 0.82 * q); d[p + 2] = t[p + 2] * (l + 1.08 * q);
       }
       m.x.putImageData(m.o, 0, 0);
     }
-    function tick() {
+    function tick(t) {
       m.raf = 0; if (!cv.isConnected) return;
-      m.at += (m.to - m.at) * 0.1; if (Math.abs(m.to - m.at) < 0.003) m.at = m.to;
+      m.at += (m.to - m.at) * (1 - Math.exp(-Math.min(50, m.t ? t - m.t : 16) / 160)); m.t = t;
+      if (Math.abs(m.to - m.at) < 0.002) { m.at = m.to; m.t = 0; }
       paint(); if (m.at !== m.to) m.raf = requestAnimationFrame(tick);
     }
   }

@@ -30,8 +30,8 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 /* ---- the picture ---- */
 .les-scene{position:absolute;inset:0;overflow:hidden}
 .les-bg{position:absolute;inset:0;opacity:0}
-.les-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0}
-.les-bg img.on{opacity:1}
+.les-bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0}      /* .depth: the same photograph with depth (depth.js) */
+.les-bg .on{opacity:1}
 .les-bg::before,.les-bg::after{content:"";position:absolute;inset:0;z-index:1}
 .les-bg::before{background:var(--veil2);opacity:0}
 .les-bg::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil3),var(--veil0) 22%)}

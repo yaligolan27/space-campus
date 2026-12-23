@@ -42,8 +42,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
    both sides), .list a question or a long screen of rows (a second shade over the first), .full a screen that is all tables. */
 :root{--v9:color-mix(in srgb,var(--bg) 92%,transparent);--v8:color-mix(in srgb,var(--bg) 82%,transparent);--v7:color-mix(in srgb,var(--bg) 70%,transparent);--v5:color-mix(in srgb,var(--bg) 54%,transparent);--v3:color-mix(in srgb,var(--bg) 30%,transparent);--v1:color-mix(in srgb,var(--bg) 9%,transparent)}
 #bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
-#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-#bg img.on{opacity:1}
+#bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}      /* .depth: the same photograph with depth, on top of it (depth.js) */
+#bg .on{opacity:1}
 #bg::before,#bg::after{content:"";position:absolute;inset:0}
 #bg::before{z-index:1;opacity:0;background:linear-gradient(270deg,var(--v5),var(--v7) 20%,var(--v8) 36%,var(--v5) 52%,var(--v1) 72%,transparent 84%)}
 #bg.list::before{opacity:1}
@@ -312,7 +312,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .brand .logo-mark{height:28px}
   #bar .emblems{display:inline-flex}
   #bar .emblems img{height:26px}
-  #bg img{height:72%}
+  #bg :is(img,.depth){height:72%}
   #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
   #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
   #bg::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}

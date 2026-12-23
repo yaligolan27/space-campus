@@ -84,11 +84,12 @@
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
        into the next, and the one before leaves only when the new one is there */
     function photo(src) {
-      var last = bg.lastElementChild, was = [].slice.call(bg.children), im;
+      var last = [].slice.call(bg.querySelectorAll('img')).pop(), was = [].slice.call(bg.children), im;
       if (!src || (last && last.getAttribute('src') === src)) return;
-      function there() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 700); }
+      function there() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700); }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
-      if (!last) im.className = 'on'; else if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
+      if (!last) im.className = 'on';
+      if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
     }
 
     /* ---------- the passages ----------
