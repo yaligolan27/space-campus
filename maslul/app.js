@@ -689,31 +689,30 @@
     }).catch(function () {});
     t.finished.catch(function () {}).then(function () { R.classList.remove('spread'); });
   }
-  /* the samples in the settings: each is a small home screen in the look's own colours (data-look on the sample) */
-  function lookTiles() {
-    var k = lookNow();
-    return '<div class="lk-g" role="group" aria-label="צבעים">' + LOOKS.map(function (l) {
-      return '<button type="button" class="lk c" data-pick="c:' + esc(l.id) + '" aria-pressed="' + (k.c === l.id) + '"><span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"><u></u></i><i class="b"></i><i class="c"></i><i class="d"></i></span><b>' + esc(l.n) + '</b>' + ic('check') + '</button>';
+  /* the samples in the settings are round windows, as a course and a chapter are: a world is its sky with its main colour beside
+     it, a set of colours is that colour on its own ground (data-look on the sample gives it the colours of the look) */
+  function picks(name, list, key, on, sample) {
+    return '<div class="lk-g" role="group" aria-label="' + esc(name) + '">' + list.map(function (o) {
+      return '<button type="button" class="lk" data-pick="' + key + ':' + esc(o.id) + '" aria-pressed="' + !!on(o) + '">' + sample(o) + '<b>' + esc(o.n) + '</b></button>';
     }).join('') + '</div>';
   }
-  /* a world: its sky on its own ground, and the main button in its colours */
   function worldTiles() {
     var k = lookNow();
-    return '<div class="lk-g four" role="group" aria-label="עולמות">' + WORLDS.map(function (w) {
-      return '<button type="button" class="lk" data-pick="w:' + esc(w.id) + '" aria-pressed="' + worldOn(k, w) + '"><span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"></i><i class="h"></i></span><b>' + esc(w.n) + '</b>' + ic('check') + '</button>';
-    }).join('') + '</div>';
+    return picks('עולמות', WORLDS, 'w', function (w) { return worldOn(k, w); }, function (w) {
+      return '<span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"></i>' + (w.b === 'none' ? MARK : '') + '<i class="h"></i></span>';
+    });
+  }
+  function lookTiles() {
+    var k = lookNow();
+    return picks('צבעים', LOOKS, 'c', function (l) { return k.c === l.id; }, function (l) { return '<span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"></i><i class="b"></i></span>'; });
   }
   function skyTiles() {
     var k = lookNow();
-    return '<div class="lk-g four" role="group" aria-label="רקע">' + SKIES.map(function (b) {
-      return '<button type="button" class="lk" data-pick="b:' + esc(b.id) + '" aria-pressed="' + (k.b === b.id) + '"><span class="lk-b sky-s" data-b="' + esc(b.id) + '" aria-hidden="true"></span><b>' + esc(b.n) + '</b>' + ic('check') + '</button>';
-    }).join('') + '</div>';
+    return picks('רקע', SKIES, 'b', function (b) { return k.b === b.id; }, function (b) { return '<span class="lk-b sky-s" data-b="' + esc(b.id) + '" aria-hidden="true"></span>'; });
   }
   function fontTiles() {
     var k = lookNow();
-    return '<div class="lk-g four" role="group" aria-label="גופן">' + FONTS.map(function (f) {
-      return '<button type="button" class="lk f" data-pick="f:' + f.id + '" aria-pressed="' + (k.f === f.id) + '"><span class="lk-f" data-font="' + f.id + '" aria-hidden="true">אבג 123</span><b>' + esc(f.n) + '</b>' + ic('check') + '</button>';
-    }).join('') + '</div>';
+    return picks('גופן', FONTS, 'f', function (f) { return k.f === f.id; }, function (f) { return '<span class="lk-f" data-font="' + f.id + '" aria-hidden="true">אב</span>'; });
   }
 
   /* ---------- pictures ---------- */
@@ -4390,36 +4389,20 @@
     'פנייה לצוות ובקשה לקורס חדש: רואים אותן מנהלי הקמפוס.',
     'אין במערכת מידע מסווג, ואסור להזין כזה.',
     'למחיקת החשבון והמידע שנשמר עליו כותבים לצוות, דרך "יצירת קשר".'];
-  function setRow(href, icn, title, sm) { return '<a class="rowl" href="' + href + '">' + ic(icn) + '<span class="grow"><b>' + esc(title) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>' + ic('chev') + '</a>'; }
   function settingsScreen() {
-    var s = state(), pr = practice(s), h = hint() || {}, sys = SP.sys, me = sys ? SYS_LINKS.me : '#/me';
-    APP.innerHTML = bar(pr) + '<main class="wrap narrow set" id="main">' +
-      '<div class="hello"><h1>הגדרות</h1><p>העיצוב שלי, החשבון והדרך לפנות לצוות הקמפוס.</p></div>' +
-      '<section class="card" id="mylook" aria-label="העיצוב שלי"><div class="card-h"><h2>העיצוב שלי</h2></div>' +
-        '<div class="set-l set-any"><span class="grow"><b>עולמות</b><small>צבעים ורקע שמתאימים זה לזה, בלחיצה אחת.</small></span><button type="button" class="btn ghost sm" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
-        '<div class="set-l"><span class="grow"><b>צבעים</b></span></div>' + lookTiles() +
-        '<div class="set-l"><span class="grow"><b>רקע</b><small>מאחורי המסכים שאין להם צילום משלהם.</small></span></div>' + skyTiles() +
-        '<div class="set-l"><span class="grow"><b>גופן</b></span></div>' + fontTiles() +
-        '<p class="set-src">העיצוב נשמר בחשבון ומופיע בכל מכשיר. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p></section>' +
+    var s = state(), pr = practice(s), k = lookNow(), fx = window.CampusFx;
+    /* one press picks a whole world; who wants every part of it alone opens the row under it */
+    var own = k.f !== FONTS[0].id || !WORLDS.some(function (w) { return worldOn(k, w); });
+    APP.innerHTML = bar(pr) + '<main class="wrap set" id="main"><div class="hello"><h1>הגדרות</h1></div>' +
+      '<section id="mylook" aria-label="העיצוב שלי"><div class="set-h"><h2>העולם שלי</h2><button type="button" class="lnk" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
+        '<details class="fold"' + (own ? ' open' : '') + '><summary><b>לבחור לבד צבעים, רקע וגופן</b>' + ic('chev') + '</summary><div class="fold-in">' +
+          '<h3>צבעים</h3>' + lookTiles() + '<h3>רקע</h3><p>מאחורי המסכים שאין להם צילום משלהם.</p>' + skyTiles() + '<h3>גופן</h3>' + fontTiles() + '</div></details>' +
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
-        (window.CampusFx ? '<section class="card" aria-label="צלילים"><div class="set-l set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא. הבחירה נשמרת במכשיר הזה.</small></span>' +
-          '<button type="button" class="sw" data-fx-sound aria-pressed="' + (window.CampusFx.sound() ? 'true' : 'false') + '" aria-label="' + (window.CampusFx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div></section>' : '') +
-      '<section class="card" aria-label="החשבון"><div class="card-h"><h2>החשבון</h2></div>' +
-        '<div class="me-id"><span class="av big" aria-hidden="true">' + (h.n ? esc(h.n.trim().charAt(0)) : ic('user')) + '</span><span class="grow"><b>' + esc(h.n || 'החשבון שלי') + '</b><small id="setMail">' + esc(roleWord()) + '</small></span></div>' +
-        setRow(me, 'user', 'ההתקדמות שלי', 'כמה התקדמת בכל קורס, והפרטים שלך') +
-        (sys ? '' : setRow('#/in-person', 'users', 'קורסים פרונטליים', 'בקשת הצטרפות למערכת של קורס שמתקיים בכיתה')) +
-        '<div class="me-acts"><button class="btn ghost sm" type="button" data-set="out">' + ic('out') + 'יציאה מהחשבון</button></div></section>' +
-      '<section class="card" aria-label="פנייה לצוות"><div class="card-h"><h2>פנייה לצוות הקמפוס</h2></div>' +
-        setRow('#/contact', 'mail', 'יצירת קשר', 'שאלה, תקלה באתר, חשבון והרשאות, רעיון לשיפור') +
-        setRow('#/request-course', 'plus', 'בקשה לקורס חדש', 'שאלון קצר על הקורס שרוצים להוסיף לקמפוס') + '</section>' +
-      '<details class="card how"><summary>מה נשמר עליי, ומי רואה את זה</summary><ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' +
+        (fx ? '<div class="set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא</small></span>' +
+          '<button type="button" class="sw" data-fx-sound aria-pressed="' + !!fx.sound() + '" aria-label="' + (fx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div>' : '') +
+        '<details class="fold"><summary><b>מה נשמר עליי, ומי רואה את זה</b>' + ic('chev') + '</summary><div class="fold-in"><ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></details></section>' +
+      '<p class="set-src">העולם והגופן נשמרים בחשבון ומופיעים בכל מכשיר, והצלילים במכשיר הזה. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p>' +
       '</main>' + tabbar(pr);
-    APP.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('[data-set="out"]');
-      if (b && window.CampusAuth && window.CampusAuth.signOut) { b.disabled = true; window.CampusAuth.signOut(); }
-    };
-    var at = location.hash;
-    acct(false).then(function (m) { var n = document.getElementById('setMail'); if (n && m && m.email && location.hash === at) n.innerHTML = '<bdi>' + esc(mailOf(m.email)) + '</bdi>' + (roleWord() ? ' · ' + esc(roleWord()) : ''); });
   }
 
   /* ---------- writing to the campus team: a message (#/contact), the request for a new course (#/request-course) [core] ----------

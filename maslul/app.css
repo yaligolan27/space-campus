@@ -1308,8 +1308,6 @@ body.in-player{--foot:0px}
 .rowl small{display:block;font-size:13.5px;color:var(--mut);line-height:1.4}
 .rowl>.ic:first-child{color:var(--prii)}
 .rowl>.ic:last-child{width:18px;height:18px;color:var(--mut)}
-.set .me-id{margin-bottom:8px}
-.set .me-acts{margin-bottom:0}
 
 /* forms: the questionnaires of the campus (an inquiry, the request for a course, my details) */
 .cf{display:flex;flex-direction:column;gap:14px}
@@ -1483,14 +1481,23 @@ a.mng-c:hover{border-color:var(--pri)}
 @media (prefers-reduced-motion:reduce){.tab-lens,.tab-lens::before,.tab-lens::after,html.iphone .tabbar .tab{transition:none!important;animation:none!important}.tabbar.lift .tab-lens::before,html.iphone .tabbar.lift .tab.near{transform:none}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.iphone .tabbar::before{background:var(--sf);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--line2)}}
 
-/* the settings: a switch (the sounds of the site) */
-.set .set-l + .set-l{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.set-l.set-sw{flex-wrap:nowrap} .set-l.set-sw .grow{min-width:0}
-.sw{flex:none;position:relative;width:56px;height:32px;padding:0;border-radius:999px;border:2px solid var(--line2);background:var(--sf2);cursor:pointer;transition:background-color .15s,border-color .15s}
-.sw i{position:absolute;top:2px;inset-inline-start:2px;width:24px;height:24px;border-radius:50%;background:var(--mut);transition:transform .15s cubic-bezier(.23,1,.32,1),background-color .15s}
-.sw[aria-pressed="true"]{background:var(--pri);border-color:var(--pri)}
-.sw[aria-pressed="true"] i{transform:translateX(-24px);background:var(--on-pri)}
-.sw:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+/* ---- the settings: round windows to choose from, and one thin line for everything that is opened when it is asked for ---- */
+.set{max-width:calc(1010px + 2*var(--pad));gap:34px}
+.set-h{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.set h2{font-size:26px;font-weight:600;line-height:1.2}
+.set h3{margin-top:12px;font-size:18px;font-weight:500;color:var(--ink)}
+.set h3+p{margin-top:-10px}
+.set .fold-in{gap:16px}
+#mylook>.lk-g{margin:22px 0 34px}
+.set-sw{display:flex;align-items:center;gap:20px;min-height:76px;border-top:1px solid var(--hair)}
+.set-sw b{display:block;font-size:18px;font-weight:500}
+.set-sw small{display:block;font-size:16px;color:var(--mut)}
+.set-src{max-width:44em;font-size:15px;color:var(--mut)}
+.sw{flex:none;position:relative;width:60px;height:34px;padding:0;border-radius:99px;border:0;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;transition:background-color .15s}
+.sw i{position:absolute;top:4px;inset-inline-start:4px;width:26px;height:26px;border-radius:50%;background:var(--ink);transition:transform .15s cubic-bezier(.23,1,.32,1),background-color .15s}
+.sw[aria-pressed="true"]{background:var(--pri)}
+.sw[aria-pressed="true"] i{transform:translateX(-26px);background:var(--on-pri)}
+.sw::after{content:"";position:absolute;inset:-6px}
 @media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
 
 /* the video "למה חמש דקות ביום?" on the daily practice (whyCard / whyHow in app.js) */
@@ -1500,40 +1507,33 @@ a.mng-c:hover{border-color:var(--pri)}
 [data-font="google"]{--m-font:"Google Sans","Rubik","Segoe UI","Arial Hebrew",Arial,sans-serif}
 [data-font="heebo"]{--m-font:"Heebo","Rubik","Segoe UI","Arial Hebrew",Arial,sans-serif}
 [data-font="fredoka"]{--m-font:"Fredoka","Rubik","Segoe UI","Arial Hebrew",Arial,sans-serif}
-.set .lk-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 4px}
-.set .lk-g + .set-l{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.lk{position:relative;display:flex;flex-direction:column;gap:8px;padding:6px 6px 9px;border:0;border-radius:18px;background:none;text-align:center;box-shadow:inset 0 0 0 1px var(--line2);transition:transform .08s}
-.lk:hover{background:var(--sf2)}
-.lk:active{transform:scale(.97)}
-.lk[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--ink)}
-.lk b{font-size:14px;font-weight:600;line-height:1.25}
-.lk>.ic{display:none;position:absolute;top:-7px;inset-inline-start:-7px;width:26px;height:26px;padding:5px;border-radius:50%;background:var(--ink);color:var(--bg);stroke-width:3.4}
-.lk[aria-pressed="true"]>.ic{display:block}
-.lk-s{display:grid;grid-template:44px 20px / 20px 2fr 3fr;gap:8px 6px;padding:8px;border-radius:13px;overflow:hidden;background:var(--m-bg)}
-.lk-s i{display:block;border-radius:8px}
-.lk-s .a{position:relative;grid-column:1/-1;border-radius:9px;background:var(--m-hero)}
-.lk-s .a u{position:absolute;inset-inline-start:7px;bottom:7px;width:30px;height:11px;border-radius:6px;background:var(--m-hbtn,#FFFFFF)}
-.lk-s .b{border-radius:50%;background:var(--m-sun)}
-.lk-s .c{background:var(--m-pri)}
-.lk-s .d{background:var(--m-sf)}
-.lk-f{display:grid;place-items:center;height:62px;border-radius:13px;background:var(--sf2);font-family:var(--m-font);font-size:24px;font-weight:700;white-space:nowrap}
-.lk-b,.lk-w,.lk-w .sky-s{display:block;border-radius:13px}
-.lk-b{height:76px;box-shadow:inset 0 0 0 1px var(--line)}
-.lk-w{position:relative;height:116px;overflow:hidden;--hero:var(--m-hero)}
-.lk-w .sky-s{position:absolute;inset:0}
-.lk-w .h{position:absolute;inset-inline:9px;bottom:9px;height:56px;border-radius:10px;overflow:hidden;background:var(--hero) linear-gradient(112deg,transparent 58%,var(--m-hero2,var(--hero)) calc(58% + .7px))}
-.lk-w .h::after{content:"";position:absolute;inset-inline-start:8px;bottom:8px;width:26px;height:10px;border-radius:5px;background:var(--m-hbtn,#FFFFFF)}
-.set-src{margin-top:18px;font-size:13px;color:var(--mut)}
+.lk-g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:22px 12px}
+.lk{--w:92px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;border:0;background:none;text-align:center;color:var(--ink2)}
+.lk>span{position:relative;display:block;width:var(--w);height:var(--w);border-radius:50%;box-shadow:0 0 0 1px var(--line2)}
+.lk>span::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid transparent}
+.lk b{font-size:16px;font-weight:400;line-height:1.25}
+.lk[aria-pressed="true"]{color:var(--ink)}
+.lk[aria-pressed="true"]>span::after{border-color:var(--ink)}
+.lk[aria-pressed="true"] b{font-weight:600}
+.lk:focus-visible{outline:none}
+.lk:focus-visible>span{outline:3px solid var(--sun);outline-offset:9px}
+@media (hover:hover){.lk:hover{color:var(--ink)}.lk:not([aria-pressed="true"]):hover>span::after{border-color:var(--line2)}}
+.lk-w .sky-s{position:absolute;inset:0;border-radius:50%}
+.lk-w svg{position:absolute;inset:0;width:46%;height:46%;margin:auto}
+.lk-w .h{position:absolute;inset-inline-start:0;bottom:0;width:32%;height:32%;border-radius:50%;background:var(--m-pri);box-shadow:0 0 0 4px var(--bg)}
+.lk-s{background:var(--m-bg)}
+.lk-s .a{position:absolute;inset:0;border-radius:50%;background:var(--m-hero);clip-path:polygon(100% 0,100% 100%,0 0)}
+.lk-s .b{position:absolute;left:24%;bottom:22%;width:22%;height:22%;border-radius:50%;background:var(--m-sun)}
+.lk-f{display:grid!important;place-items:center;background:color-mix(in srgb,var(--ink) 12%,transparent);font-family:var(--m-font);font-size:32px;font-weight:600;line-height:1;color:var(--ink)}
+@media (min-width:761px) and (max-width:1000px){.lk-g{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (max-width:760px){
-  .set .lk-g{gap:8px}
-  .lk.c{padding:5px 4px 8px}
-  .lk.c b{font-size:12.5px}
-  .lk.c .lk-s{grid-template:36px 14px / 14px 1fr 1fr;gap:6px 4px;padding:6px}
-  .lk-s .a u{width:22px;height:9px}
-  .set .lk-g.four{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lk b{font-size:13px}
-  .lk-f{height:54px}
-  .set-l.set-any{flex-wrap:nowrap}
+  .set{gap:26px}
+  .set h2{font-size:24px}
+  #mylook>.lk-g{margin:18px 0 28px}
+  .lk-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
+  .lk{--w:clamp(58px,17vw,72px);gap:11px}
+  .lk b{font-size:14.5px}
+  .lk-f{font-size:25px}
 }
 /* a colour spreads from the finger over the screen */
 .spread::view-transition-old(root),.spread::view-transition-new(root){animation:none;mix-blend-mode:normal}
