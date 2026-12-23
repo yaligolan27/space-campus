@@ -180,10 +180,11 @@ await test('a registered account gets in with the cookie, and the database is as
 await test('a registered account reads the digital courses; the previous versions and the in-person course\'s files are for its people and the admins', async () => {
   _resetAuthCache();
   const everyone = ['/maslul/data/apollo.json', '/maslul/data/catalog.json', '/hub/packs/apollo/ap04.json', '/hub/packs/spaceeng/se01.json', '/hub/apollo-sims/04-orbit-types.html',
-    '/hub/spaceeng-sims/x.html', '/apollo/04-orbit-types/videos/t1-he.mp4', '/apollo/05-perturbations-and-maneuvers/videos/t6-en-poster.jpg', '/courses/courses.json'];
+    '/hub/spaceeng-sims/x.html', '/apollo/04-orbit-types/videos/t1-he.mp4', '/apollo/05-perturbations-and-maneuvers/videos/t6-en-poster.jpg', '/spaceeng/03-power/videos/t1-en.mp4',
+    '/spaceeng/03-power/videos/opening-en-poster.jpg', '/spaceeng/03-power/img/eclipse.webp', '/courses/courses.json'];
   const members = ['/old/', '/old/index.html', '/hub/', '/hub/app.js', '/hub/courses.json', '/hub/media/se0/x.mp4', '/hub/maslul.css', '/apollo/', '/apollo/index.html', '/apollo/04-orbit-types/',
     '/apollo/04-orbit-types/index.html', '/apollo/exam-p1/', '/apollo/riki/data.json', '/apollo/course-data.js', '/apollo/checks.json', '/apollo/videos/opening.mp4', '/classic/', '/spaceeng/',
-    '/spaceeng/01-orbits/', '/demos/review/', '/hub/packs/../app.js', '/hub/packs/apollo/..%2F..%2Fapp.js', '/apollo/04-orbit-types/videos/../index.html', '/hub/Packs/apollo/x.json'];
+    '/spaceeng/01-orbits/', '/spaceeng/03-power/', '/spaceeng/03-power/index.html', '/spaceeng/03-power/videos/../index.html', '/classic/04-orbit-types/videos/t1-he.mp4', '/demos/review/', '/hub/packs/../app.js', '/hub/packs/apollo/..%2F..%2Fapp.js', '/apollo/04-orbit-types/videos/../index.html', '/hub/Packs/apollo/x.json'];
   for (const sub of ['u-active', 'u-trainee']) {
     for (const p of everyone) assert.ok(opened(await ask(p, Object.assign({}, piece, cookie(jwt({ sub }))))), sub + ' ' + p);
   }
