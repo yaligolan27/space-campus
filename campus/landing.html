@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- The way into the campus: one picture that moves with the scroll, and very few words (the user, 2026-12-23). One look for
      everybody, no button to change it.
-     The words are about the campus, never about the material of a course: courses and whole fields will be added, and the
-     page stays as it is (the user, 2026-12-23).
+     The words are about space and about the campus. The page shows no course: no name, no list, no screen that says one
+     (the user, 2026-12-23).
      html.trip = the moving picture (campus/landing-trip.js). Without WebGL, without scripts, or for somebody who asked for less
      motion the same parts stand one under the other, each on a still photograph of its moment. -->
 <html lang="he" dir="rtl" data-theme="light">
@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>קמפוס חלל · לומדים חלל מכל מקום</title>
 <meta name="description" content="קמפוס חלל: קמפוס דיגיטלי ללימוד בלתי מסווג. כניסה עם חשבון Google.">
-<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ עם כמה מילים על הלימוד בקמפוס, מסכים מתוך הקמפוס, הקורסים שאפשר ללמוד עכשיו וכניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
+<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ עם כמה מילים על הלימוד בקמפוס, מסכים מתוך הקמפוס וכניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#02040B">
 <meta name="format-detection" content="telephone=no">
@@ -25,7 +25,7 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#courses">דילוג לקורסים</a>
+<a class="skip" href="#enter">דילוג לכניסה</a>
 <header class="lbar">
 <a class="cbrand" href="#main">{{LOGO_WORD}}</a>
 {{EMBLEMS}}
@@ -57,13 +57,14 @@
 <div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2></div>
 </section>
 <section class="part campus" data-at="4" aria-label="הקמפוס מבפנים">
-<div class="scr" id="scr"><img id="u1" src="{{ROOT}}assets/entry/screen-home.webp" alt="מסך הבית של הקמפוס" width="2000" height="1250" loading="lazy" decoding="async"><img id="u2" src="{{ROOT}}assets/entry/screen-lesson.webp" alt="שיעור על מסלולים, עם הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
-<div class="phn" id="phn"><img src="{{ROOT}}assets/entry/phone-streak.webp" alt="החזרה היומית בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
+<div class="scr" id="scr"><img src="{{ROOT}}assets/entry/screen-lesson.webp" alt="שיעור בקמפוס, עם הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
+<div class="phn" id="phn"><img src="{{ROOT}}assets/entry/phone-streak.webp" alt="סוף החזרה היומית בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
 </section>
-<section class="part crs" id="courses" data-at="5" aria-label="הקורסים">
-{{COURSES}}
-<div class="end"><a class="go" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div>
-<small class="credit">צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
+<section class="part last" id="enter" data-at="5">
+<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/whole-m.webp"><img src="{{ROOT}}assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>אפשר להתחיל עכשיו</h2>
+<div class="row"><a class="go" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div></div>
+<small class="credit" id="credit">צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
 </section>
 
 <nav class="dots" id="dots" aria-label="מעבר בין חלקי הדף"></nav>

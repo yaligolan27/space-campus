@@ -3,10 +3,11 @@
 
      node tools/landing_shots.mjs        (run tools/build_web.sh first; reads dist/, writes campus/assets/entry/*.webp)
 
-   screen-home.webp    the home screen of a learner in the third day, on a computer
-   screen-lesson.webp  a lesson on orbits, at its simulation
-   phone-streak.webp   the streak screen on a phone
-   open, orbits, pass, downlink.webp, and -m for a phone   the moments of the moving picture of the page itself, for whoever does not get
+   screen-lesson.webp  inside a lesson on a computer, at a simulation
+   phone-streak.webp   the end of the daily practice on a phone, the fourth day in a row
+   The page names no course (the user, 2026-12-23), so neither do these: the lesson is taken from under its bar, which holds the
+   name of the chapter.
+   open, orbits, pass, downlink, whole.webp, and -m for a phone   the moments of the moving picture of the page itself, for whoever does not get
                        it: a browser without WebGL, less motion, no scripts. open is also what is seen while the Earth loads
    Run it again when one of these screens, or the picture of the page, changes. The build marks the screens by their content; one of the other
    pictures needs a new name when it changes: browsers keep the files of /assets/ for a week. Then build again. Needs Python with Pillow for the last step. */
@@ -36,7 +37,8 @@ const TMP = await mkdtemp(join(tmpdir(), 'shots-')), NOW = new Date('2026-12-16T
 
 /* somebody in the middle of the course: the first chapter done, three days in a row */
 const ago = (d) => new Date(NOW.getTime() - d * DAY).toISOString(), [one, two] = C.chapters;
-const cards = Object.fromEntries(JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-cards.json'), 'utf8')).cards.filter((c) => c.ch === one.id)
+const items = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-cards.json'), 'utf8')).cards;
+const cards = Object.fromEntries(items.filter((c) => c.ch === one.id)
   .map((c, i) => [c.id, i < 8 ? { S: 3, D: 5, last: NOW.getTime() - 3 * DAY, due: NOW.getTime() - 36e5, reps: 1, lapses: 0, g: 3, topic: one.id } : { S: 9, D: 5, last: NOW.getTime() - DAY, due: NOW.getTime() + 6 * DAY, reps: 2, lapses: 0, g: 3, topic: one.id }]));
 const record = JSON.stringify({ v: 1, started: ago(6), course: 'apollo', cur: {}, topic: two.id, cards, evidence: [], sims: [], prefs: {}, saved: ago(0.1),
   topics: { [one.id]: { lessons: Object.fromEntries(one.lessons.map((l) => [l.id, { done: ago(3), test: { pass: true, score: 7, of: 8 } }])), test: { pass: true, score: 17, of: 20 } },
@@ -59,21 +61,28 @@ async function open(hash, { width, height, phone = width < 700 }) {
 
 const jobs = [
   /* 1. the campus */
-  async () => { const p = await open('#/', { width: 1280, height: 800 }); await p.screenshot({ path: join(TMP, 'screen-home.png') }); },
   async () => {
-    const ch = C.chapters.find((c) => c.id === 'ap04'), p = await open('#/lesson/' + ch.id + '/' + ch.lessons[3].id, { width: 1280, height: 800 }), v = p.locator('.xsim').first();   /* the simulation comes in a frame of its own once it is near the screen */
+    const ch = C.chapters.find((c) => c.id === 'ap04'), p = await open('#/lesson/' + ch.id + '/' + ch.lessons[3].id, { width: 1280, height: 920 }), v = p.locator('.xsim').first();   /* the simulation comes in a frame of its own once it is near the screen */
     await v.scrollIntoViewIfNeeded();
-    await v.evaluate((e) => { const b = e.getBoundingClientRect(); scrollBy({ top: b.top + b.height / 2 - 420, behavior: 'instant' }); });
-    await p.waitForTimeout(3000); await p.screenshot({ path: join(TMP, 'screen-lesson.png') });
+    await v.evaluate((e) => { const b = e.getBoundingClientRect(); scrollBy({ top: b.top + b.height / 2 - 520, behavior: 'instant' }); });
+    await p.addStyleTag({ content: '.rk-fab{display:none!important}' }); await p.waitForTimeout(3000); await p.screenshot({ path: join(TMP, 'screen-lesson.png'), clip: { x: 0, y: 120, width: 1280, height: 800 } });
   },
-  async () => { const p = await open('#/practice', { width: 390, height: 844 }); await p.screenshot({ path: join(TMP, 'phone-streak.png') }); },
+  async () => {
+    const p = await open('#/practice/go', { width: 390, height: 844 });
+    for (let i = 0; i < 40 && !(await p.locator('text=/הרצף נשמר/').count()); i++) {
+      const q = await p.evaluate(() => { const o = document.querySelector('.opt:not([disabled])'); return o && o.closest('main,body').innerText; }), it = q && items.find((c) => q.includes(c.q));
+      if (it) await p.click('.opt[data-opt="' + it.ok + '"]');
+      await p.waitForTimeout(250); const n = p.getByRole('button', { name: /לשאלה הבאה|לסיום|ממשיכים|סיום/ }).last(); if (await n.count()) await n.click().catch(() => {}); await p.waitForTimeout(250);
+    }
+    await p.waitForTimeout(1500); await p.screenshot({ path: join(TMP, 'phone-streak.png') });
+  },
   /* 2. the page itself: only the picture, without the words */
-  ...[['wide', 1600, 900, [['open', 0], ['orbits', 1], ['pass', 2], ['downlink', 3]]], ['phone', 450, 900, [['open-m', 0], ['orbits-m', 1], ['pass-m', 2], ['downlink-m', 3]]]].map(([, width, height, list]) => async () => {
+  ...[['wide', 1600, 900, [['open', 0], ['orbits', 1], ['pass', 2], ['downlink', 3], ['whole', 5]]], ['phone', 450, 900, [['open-m', 0], ['orbits-m', 1], ['pass-m', 2], ['downlink-m', 3], ['whole-m', 5]]]].map(([, width, height, list]) => async () => {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 700 ? 2 : 1.2 }), p = await ctx.newPage();
     /* this machine has no graphics card, and the page does not draw the moving picture on such a one */
     await p.addInitScript(() => { const get = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (k) { return k === 37446 ? 'a graphics card' : get.call(this, k); }; });
     await p.goto(BASE.replace('/maslul/', '/welcome/')); await p.evaluate(() => window.LandingTrip.ok);
-    await p.addStyleTag({ content: '.lbar,.say,.dots,.cue,.iss{display:none!important}.stage canvas{transition:none!important;opacity:1!important}' });
+    await p.addStyleTag({ content: '.lbar,.say,.dots,.cue,.iss,.credit{display:none!important}.stage canvas{transition:none!important;opacity:1!important}' });
     for (const [name, at] of list) { await p.evaluate((q) => window.LandingTrip.hold(q, 3), at); await p.waitForTimeout(100); await p.screenshot({ path: join(TMP, name + '.png') }); }
   })
 ];

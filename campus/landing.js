@@ -1,4 +1,4 @@
-/* The entry page (/welcome/): the sign-in buttons, the names of the courses and the film.
+/* The entry page (/welcome/): the sign-in buttons and the film.
    The page works without this file too: the buttons are plain links to the account page. */
 (function () {
   'use strict';
@@ -20,7 +20,6 @@
     if (!/^[\w\/-]+$/.test(m[1])) return;   /* /maslul/#/x sent here keeps its #/x */
     var home = '/?to=' + m[1];
     each(function (a) {
-      if (!/next=%2F$/.test(a.getAttribute('href'))) return;                 /* a course goes to the course */
       a.setAttribute('href', a.getAttribute('href').replace(/next=%2F$/, 'next=' + encodeURIComponent(home)));
       a.setAttribute('data-home', a.getAttribute('data-home').replace(/\/?$/, '/') + '?to=' + m[1]);
     });
@@ -48,20 +47,6 @@
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', welcomeBack); else welcomeBack();
   window.addEventListener('pageshow', function () { each(function (a) { a.removeAttribute('aria-busy'); }); });
-
-  /* ---------- the courses ----------
-     Their names stand on one photograph, the one of the course that is pointed at. Where the page moves with the scroll,
-     the scroll goes over them one by one (campus/landing-trip.js calls LandingCourse). */
-  var names = [].slice.call(document.querySelectorAll('.crs li a')), photos = [].slice.call(document.querySelectorAll('.crs .ph'));
-  function course(i) {
-    names.forEach(function (e, k) { e.classList.toggle('on', k === i); });
-    photos.forEach(function (e, k) { e.classList.toggle('on', k === i); });
-  }
-  window.LandingCourse = course;
-  names.forEach(function (e, i) {
-    e.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') course(i); });
-    e.addEventListener('focus', function () { course(i); });
-  });
 
   /* ---------- the film (docs/campus-film.md): it opens over the whole screen and stops when it is closed ---------- */
   var film = $('film'), box = $('theater');

@@ -600,24 +600,6 @@ def build_home(courses: list, cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
-def landing_courses(courses: list, cdatas: dict) -> str:
-    """The open digital courses on the entry page: their names on their own photographs (courses/courses.json), and the
-    numbers of the built course. The photograph is the wide one, campus/assets/covers/wide/, when the course has it."""
-    live = [c for c in courses if c.get("status") == "live" and c.get("kind") == "digital"]
-    photos, rows = [], []
-    for i, c in enumerate(live):
-        chs = [ch for ch in (cdatas.get(c["id"]) or {}).get("chapters", []) if ch.get("built")]
-        hours = round(sum(ch.get("minutes") or 0 for ch in chs) / 60)
-        said = f"{len(chs)} פרקים מוכנים, השאר בדרך" if c.get("building") else f"{len(chs)} פרקים, כ-{hours} שעות"
-        wide = f'wide/{c["cover"]}' if (CAMPUS / "assets" / "covers" / "wide" / f'{c["cover"]}.webp').exists() else c["cover"]
-        on = " on" if i == 0 else ""
-        photos.append(f'<div class="ph{on}"><img src="../assets/covers/{wide}.webp" alt="" loading="lazy" decoding="async"></div>')
-        rows.append(f'<li><a class="c{on}" href="../account/?next=%2F%3Fto%3Dcourse%2F{c["id"]}" data-signin data-home="../?to=course/{c["id"]}">'
-                    f'<b>{html.escape(c["name"])}: {html.escape(c["add"])}</b><span>{said}</span></a></li>')
-    many = ' class="many"' if len(live) > 4 else ""
-    return "\n".join(photos) + f'\n<div class="list"><div id="roll"><ol{many}>' + "".join(rows) + "</ol>\n<p>וזו רק ההתחלה</p></div></div>"
-
-
 def landing_film() -> tuple:
     """The film about the campus (docs/campus-film.md): the button on the first screen, and the player it opens. Both are on
     the page from the day campus/assets/entry/campus-film.mp4 is in the repository; until then the page says nothing about it."""
@@ -630,11 +612,11 @@ def landing_film() -> tuple:
             '<source src="../assets/entry/campus-film.mp4" type="video/mp4"></video><button type="button">סגירה</button></dialog>')
 
 
-def build_landing(courses: list, cdatas: dict):
-    """The entry page of the campus: site/welcome/index.html. One picture that moves with the scroll, the courses, and the way in.
+def build_landing():
+    """The entry page of the campus: site/welcome/index.html. One picture that moves with the scroll, and the way in.
     The one page a visitor sees before signing in (server/gate.mjs keeps it open), so it holds no learning material and
     loads files only from assets/. Written in the new design language (engine/maslul-tokens.css + campus/landing.css).
-    The courses come from courses/courses.json and their numbers from the built course, so they never go stale."""
+    It names no course (the user, 2026-12-23): the campus is about space, and the courses are inside."""
     page = read(CAMPUS / "landing.html")
     film, film_box = landing_film()
     parts = {
@@ -646,7 +628,6 @@ def build_landing(courses: list, cdatas: dict):
         "JS": "\n".join(read(CAMPUS / f) for f in ("landing.js", "landing-earth.js", "landing-trip.js")),
         "FILM": film,
         "FILM_BOX": film_box,
-        "COURSES": landing_courses(courses, cdatas),
     }
     page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
     # The screens of the campus on the page are photographed again whenever its design changes (tools/landing_shots.mjs).
@@ -749,7 +730,7 @@ def main():
             cdatas[c["id"]] = build_course(json.loads(read(cj)))
     build_home(courses, cdatas)
     print("built site/apollo-system/index.html")
-    build_landing(courses, cdatas)
+    build_landing()
     print("built site/welcome/index.html")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")

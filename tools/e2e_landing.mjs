@@ -11,8 +11,8 @@
      2. one look for everybody: no button, and neither the device nor a choice made inside changes it; the same on the
         sign-in screen
      3. the moving picture: every moment shows its own words and a picture of its own, by the wheel, the dots, the keyboard and
-        the link that skips to the courses; without WebGL, or when a picture of the Earth is missing, the parts stand still
-     4. the courses of courses/courses.json, each on its photograph; the film, once its file is there
+        the link that skips to the way in; without WebGL, or when a picture of the Earth is missing, the parts stand still
+     4. no course is named, linked or pictured on the page; the film, once its file is there
      5. the way in: every button leads to the account page with ?next=, one press goes straight to Google, a failed sign-in
         falls back to the plain link, and a signed-in person just continues to the campus
      6. 16 widths from a small phone to a wide screen: nothing is cut and nothing scrolls sideways */
@@ -84,7 +84,7 @@ async function open({ width = 1440, height = 900, scheme = 'light', phone = fals
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 /* the words that can be read right now */
 const words = (page) => page.evaluate(() => [...document.querySelectorAll('.say')].filter((e) => +getComputedStyle(e).opacity > 0.9).map((e) => e.querySelector('h1,h2').textContent));
-const SAY = ['לומדים חלל מכל מקום', 'בקצב שלך', 'רואים איך זה עובד', 'כמה דקות ביום, וזה נשאר'];
+const SAY = ['לומדים חלל מכל מקום', 'בקצב שלך', 'רואים איך זה עובד', 'כמה דקות ביום, וזה נשאר', 'אפשר להתחיל עכשיו'];
 
 /* ---------- 1. a visitor: a computer and a phone, the moving picture and the still one ---------- */
 const OPEN = /^\/(welcome\/|assets\/)/;
@@ -101,7 +101,7 @@ for (const [name, width, height, scheme, phone, moving] of [['computer-moving', 
   const imgs = await v.page.evaluate(() => Array.from(document.images).filter((i) => i.getClientRects().length && (!i.complete || !i.naturalWidth)).map((i) => i.getAttribute('src')));
   check(name + ': every picture loaded', imgs.length === 0, imgs.join(' '));
   if (!moving) check(name + ': all the words are there to read', JSON.stringify(await words(v.page)) === JSON.stringify(SAY), JSON.stringify(await words(v.page)));
-  const small = await v.page.evaluate(() => Array.from(document.querySelectorAll('.go,.in,.crs li a,button')).filter((b) => b.getClientRects().length && b.getBoundingClientRect().height < 44).map((b) => b.textContent.trim()));
+  const small = await v.page.evaluate(() => Array.from(document.querySelectorAll('.go,.in,button')).filter((b) => b.getClientRects().length && b.getBoundingClientRect().height < 44).map((b) => b.textContent.trim()));
   check(name + ': every button is at least 44 px tall', small.length === 0, small.join(' | '));
   check(name + ': no errors', v.errors.length === 0, v.errors.join(' | '));
   check(name + ': nothing loads from another site', v.outside.length === 0, v.outside.join(' '));
@@ -145,18 +145,16 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   await to(4.02);
   check(name + ': the campus itself, a real screen', await p.evaluate((ph) => { const e = document.getElementById(ph ? 'phn' : 'scr'), b = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > 0.9 && b.left >= 0 && b.right <= innerWidth && b.top >= 60 && b.bottom <= innerHeight; }, phone) && (await words(p)).length === 0);
   await to(5);
-  check(name + ': the courses, and the button under them', await p.evaluate(() => { const b = document.querySelector('.end .go').getBoundingClientRect(), l = [...document.querySelectorAll('.crs li')].pop().getBoundingClientRect(); return getComputedStyle(document.getElementById('courses')).visibility === 'visible' && b.bottom <= innerHeight && l.bottom <= b.top; }));
-  await p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
-  const last = await p.waitForFunction(() => { const a = [...document.querySelectorAll('.crs li a')]; return a[a.length - 1].classList.contains('on') && a.filter((e) => e.classList.contains('on')).length === 1; }, null, { timeout: 15000 }).then(() => true, () => false);
-  check(name + ': the end of the scroll is the last course', last);
+  const end = await p.evaluate(() => { const b = document.querySelector('.last .go').getBoundingClientRect(), gone = ['scr', 'phn'].every((id) => getComputedStyle(document.getElementById(id)).visibility === 'hidden'); return { button: b.top > 0 && b.bottom <= innerHeight, gone, credit: +getComputedStyle(document.getElementById('credit')).opacity > 0.9, rest: Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY) < 3 }; }), wEnd = await words(p);
+  check(name + ': the end of the scroll is the way in, with the whole Earth: its words, its button, the credit, and the campus screens are gone', end.button && end.gone && end.credit && end.rest && wEnd.length === 1 && wEnd[0] === SAY[5 - 1], JSON.stringify([end, wEnd]));
   await to(0); const w0 = await words(p);
   check(name + ': and back to the opening', w0.length === 1 && w0[0] === SAY[0], JSON.stringify(w0));
   /* every moment draws an Earth, and not the same one */
-  const seen = await p.evaluate(() => [0, 1, 2, 3].map((q) => {
+  const seen = await p.evaluate(() => [0, 1, 2, 3, 5].map((q) => {
     window.LandingTrip.hold(q, 3); const c = document.getElementById('gl'), g = c.getContext('webgl2'), W = c.width, H = c.height, d = new Uint8Array(W * H * 4); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, d);
     let lit = 0, n = 0, blue = 0; for (let i = 0; i < d.length; i += 4 * 97) { n++; if (d[i] + d[i + 1] + d[i + 2] > 60) lit++; if (d[i + 2] > d[i] + 12) blue++; } return [Math.round(lit / n * 100), Math.round(blue / n * 100)];
   }));
-  check(name + ': the Earth is drawn at every moment, near and far', seen[0][0] > 25 && seen[1][0] < 15 && seen[1][0] > 0 && seen[2][0] > 40 && seen[3][0] > 5, JSON.stringify(seen));
+  check(name + ': the Earth is drawn at every moment, near and far', seen[0][0] > 25 && seen[1][0] < 15 && seen[1][0] > 0 && seen[2][0] > 40 && seen[3][0] > 5 && seen[4][0] > 8, JSON.stringify(seen));
   check(name + ': no errors along the way', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
 }
@@ -168,42 +166,27 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   check('a dot goes to its part and says where we are', await at(3) && await p.evaluate(() => document.querySelector('#dots [aria-current]').getAttribute('aria-label')) === 'כמה דקות ביום');
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await at(0);
   await p.focus('.skip'); await p.keyboard.press('Enter');
-  check('the skip link stands on the first course, and the course is on the screen', await at(5) && await p.evaluate(() => document.activeElement === document.querySelector('.crs li a') && getComputedStyle(document.getElementById('courses')).visibility === 'visible'));
+  check('the skip link stands on the way in, and it is on the screen', await at(5) && await p.evaluate(() => { const b = document.querySelector('.last .go'), q = b.getBoundingClientRect(); return document.activeElement === b && q.top > 0 && q.bottom <= innerHeight; }));
   await v.ctx.close();
 
   const none = await open({ moving: true, before: (q) => q.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; }) });
-  check('no WebGL: the still page, with all its words', !(await none.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(none.page)).length === 4 && none.errors.length === 0, none.errors.join(' | '));
+  check('no WebGL: the still page, with all its words', !(await none.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(none.page)).length === 5 && none.errors.length === 0, none.errors.join(' | '));
   await none.ctx.close();
   const soft = await open({ moving: true, card: false });
-  check('a computer with no graphics card: the still page, with all its words', !(await soft.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(soft.page)).length === 4 && soft.errors.length === 0, soft.errors.join(' | '));
+  check('a computer with no graphics card: the still page, with all its words', !(await soft.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(soft.page)).length === 5 && soft.errors.length === 0, soft.errors.join(' | '));
   await soft.ctx.close();
   const miss = await open({ moving: true, before: (q) => q.route(/globe\/day/, (r) => r.abort()) });
-  check('a picture of the Earth that does not come: the still page, with all its words', !(await miss.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(miss.page)).length === 4 && await miss.page.evaluate(() => document.getElementById('courses').getBoundingClientRect().height > 0 && getComputedStyle(document.getElementById('courses')).visibility === 'visible' && [...document.querySelectorAll('.say,#phn,#scr,#iss')].every((e) => !e.style.opacity && !e.style.visibility)));
+  check('a picture of the Earth that does not come: the still page, with all its words', !(await miss.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(miss.page)).length === 5 && await miss.page.evaluate(() => document.getElementById('enter').getBoundingClientRect().height > 0 && [...document.querySelectorAll('.say,#phn,#scr,#iss,#credit')].every((e) => !e.style.opacity && !e.style.visibility)));
   await miss.ctx.close();
 }
 
-/* many courses: the list rolls with the scroll, and the one that is pointed at can always be read */
-for (const [width, height, phone] of [[1280, 720, false], [390, 760, true]]) {
-  const v = await open({ width, height, phone, moving: true, before: (q) => q.route('**/welcome/', async (r) => {
-    const a = await r.fetch(), s = await a.text(), li = /<li><a class="c on".*?<\/li>/.exec(s)[0], ph = /<div class="ph on">.*?<\/div>/.exec(s)[0], off = (x) => x.replace(' on"', '"');
-    await r.fulfill({ response: a, body: s.replace(li, li + off(li).repeat(12)).replace(ph, ph + off(ph).repeat(12)) });
-  }) }), p = v.page, n = await p.locator('.crs li').count(), bad = [];
-  for (let i = 0; i < n; i++) { await p.evaluate((q) => window.LandingTrip.hold(q, 3), 5 + i); await p.waitForTimeout(30); if (!(await p.evaluate((i) => { const a = document.querySelectorAll('.crs li a')[i], b = a.getBoundingClientRect(), l = document.querySelector('.crs .list').getBoundingClientRect(), e = document.querySelector('.end').getBoundingClientRect(), h = document.querySelector('.lbar .logo-word').getBoundingClientRect(); return a.classList.contains('on') && b.top >= l.top - 1 && b.bottom <= l.bottom + 1 && l.bottom <= e.top && l.top >= h.bottom; }, i))) bad.push(i); }
-  const long = await p.evaluate(() => (document.getElementById('main').offsetHeight - innerHeight) / innerHeight);
-  check(n + ' courses at ' + width + ': each can be read when the scroll is on it, and the page is no longer than eight screens', n > 12 && bad.length === 0 && long < 8, JSON.stringify({ n, bad, long }));
-  await v.ctx.close();
-}
-
-/* ---------- 4. the courses and the film ---------- */
+/* ---------- 4. no course by name, and the film ---------- */
 {
   const v = await open(), film = await stat(join(ROOT, 'assets/entry/campus-film.mp4')).then(() => true, () => false);
-  const live = JSON.parse(await readFile(join(here, 'courses/courses.json'), 'utf8')).courses.filter((c) => c.status === 'live' && c.kind === 'digital');
-  const rows = await v.page.evaluate(() => { const ph = [...document.querySelectorAll('.crs .ph img')].map((i) => i.getAttribute('src')); return [...document.querySelectorAll('.crs li a')].map((a, i) => [a.querySelector('b').textContent, ph[i] || '', a.querySelector('span').textContent, a.getAttribute('href')]); });
-  check('every open digital course is there: its name, its own photograph, its numbers, and a way straight to it', rows.length === live.length && live.every((c, i) => rows[i][0].startsWith(c.name) && rows[i][1].endsWith('/' + c.cover + '.webp') && /^[1-9]\d* פרקים/.test(rows[i][2]) && rows[i][3] === '../account/?next=%2F%3Fto%3Dcourse%2F' + c.id), JSON.stringify(rows));
-  if (live.length > 1) {
-    await v.page.locator('.crs li a').nth(1).hover();
-    check('pointing at a course brings its photograph', await v.page.evaluate(() => [...document.querySelectorAll('.crs .ph')].map((e) => e.classList.contains('on')).join()) === live.map((_, i) => i === 1).join());
-  }
+  /* the page speaks of space and of the campus, and shows no course (the user, 2026-12-23): not in a word, a link or a picture */
+  const all = JSON.parse(await readFile(join(here, 'courses/courses.json'), 'utf8')).courses, page = await (await fetch(PAGE)).text(), covers = v.paths.filter((p) => /\/covers\//.test(p));
+  const named = all.flatMap((c) => [c.name, c.add].filter((w) => w && page.includes(w)).concat(page.includes('course/' + c.id) || page.includes('course%2F' + c.id) ? [c.id] : []));
+  check('no course is named on the page, linked from it or pictured on it', all.length > 1 && named.length === 0 && covers.length === 0, JSON.stringify([named, covers]));
   const f = await v.page.evaluate(() => ({ button: !!document.getElementById('film'), player: !!document.getElementById('theater'), said: /סרטון/.test(document.body.innerText) }));
   check('the film: a button and a player when the file is there, and not a word about it before', film ? f.button && f.player : !f.button && !f.player && !f.said, JSON.stringify(f));
   if (film) {
@@ -219,7 +202,7 @@ for (const [width, height, phone] of [[1280, 720, false], [390, 760, true]]) {
 {
   const WANT = BASE + '/account/?next=%2F', HOME = '.first .go';
   const v = await open();
-  const links = await v.page.evaluate(() => Array.from(document.querySelectorAll('[data-signin]:not(.c)')).map((a) => a.href));
+  const links = await v.page.evaluate(() => Array.from(document.querySelectorAll('[data-signin]')).map((a) => a.href));
   check('way in: three buttons, each a link to the account page that continues to the campus', links.length === 3 && links.every((h) => h === WANT), links.join(' '));
   await v.page.click(HOME);
   await v.page.waitForTimeout(150);
@@ -229,31 +212,30 @@ for (const [width, height, phone] of [[1280, 720, false], [390, 760, true]]) {
   check('way in: no choice of design is written (the site has one design, and /account/?next=%2F leads to it)', await v.page.evaluate(() => localStorage.getItem('campus-ui')) === null);
   await v.ctx.close();
 
-  /* somebody who came for one screen: the buttons continue to it, a course still goes to the course */
+  /* somebody who came for one screen: the buttons continue to it */
   const s = await open({ auth: { mode: 'go', note: null }, before: (q) => q.addInitScript(() => { if (!location.search) history.replaceState(null, '', '?to=course/apollo'); }) });
-  const on = await s.page.evaluate(() => [document.querySelector('.in').getAttribute('href'), [...document.querySelectorAll('.crs li a')].pop().getAttribute('href')]);
-  check('way in: ?to= travels with the buttons, and not with the courses', /next=%2F%3Fto%3Dcourse%2Fapollo$/.test(on[0]) && !/apollo/.test(on[1]), on.join(' '));
+  const on = await s.page.evaluate(() => [...document.querySelectorAll('[data-signin]')].map((a) => a.getAttribute('href')));
+  check('way in: ?to= travels with every button', on.length === 3 && on.every((h) => /next=%2F%3Fto%3Dcourse%2Fapollo$/.test(h)), on.join(' '));
   await s.ctx.close();
 
   const f = await open({ auth: { mode: 'fail', note: null }, moving: true, width: 1000, height: 620 });
-  const asks = [];                                            /* the account page tidies ?next= out of the address, so look at what was asked for */
-  f.page.on('request', (r) => { if (r.isNavigationRequest()) asks.push(r.url()); });
-  await Promise.all([f.page.waitForURL(/\/account\//, { timeout: 8000 }).catch(() => {}), f.page.click(HOME)]);
-  await f.page.waitForLoadState('networkidle');
-  check('way in: when the sign-in cannot start, the plain link takes over', asks.includes(WANT), asks.join(' ') || f.page.url());
-  const kept = await f.page.evaluate(() => { try { return (JSON.parse(sessionStorage.getItem('campus-next') || 'null') || {}).to; } catch (e) { return null; } });
+  /* the account page tidies ?next= out of the address, so look at what was asked for. Wait for the thing itself and not for a quiet network: a slow machine is busy drawing */
+  const [went] = await Promise.all([f.page.waitForRequest((r) => r.isNavigationRequest() && /\/account\//.test(r.url()), { timeout: 40000 }).then((r) => r.url(), () => 'no request, ' + f.page.url()), f.page.click(HOME)]);
+  check('way in: when the sign-in cannot start, the plain link takes over', went === WANT, went);
+  await f.page.waitForURL(/\/account\//, { timeout: 30000 }).catch(() => {});
+  const kept = await f.page.waitForFunction(() => { try { return (JSON.parse(sessionStorage.getItem('campus-next') || 'null') || {}).to; } catch (e) { return null; } }, null, { timeout: 20000 }).then((h) => h.jsonValue(), () => null);
   check('way in: the account page remembers to continue to the campus', kept === '/', String(kept));
   await f.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
-  const back = await m.page.evaluate(() => { const a = document.querySelector('.first .go'), c = document.querySelector('.crs li a'); return { label: a.textContent.trim(), href: a.href, course: c.href, left: document.querySelectorAll('[data-signin]').length }; });
-  check('way in: a signed-in person goes straight in with the same press, and straight to a course', back.href === BASE + '/' && back.course.startsWith(BASE + '/?to=course/') && back.left === 0 && /כניסה/.test(back.label), JSON.stringify(back));
+  const back = await m.page.evaluate(() => { const a = document.querySelector('.first .go'); return { label: a.textContent.trim(), href: a.href, all: [...document.querySelectorAll('.go,.in')].every((x) => x.href === a.href), left: document.querySelectorAll('[data-signin]').length }; });
+  check('way in: a signed-in person goes straight in with the same press', back.href === BASE + '/' && back.all && back.left === 0 && /כניסה/.test(back.label), JSON.stringify(back));
   await m.ctx.close();
 
   /* without scripts at all the page still explains itself and the buttons still lead in */
   const bare = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const n = await bare.newPage(); await n.goto(PAGE);
-  check('way in: works without scripts', await n.locator('h1').isVisible() && await n.locator('.crs li a').first().isVisible() && (await n.getAttribute(HOME, 'href')) === '../account/?next=%2F');
+  check('way in: works without scripts', await n.locator('h1').isVisible() && await n.locator('.last .go').isVisible() && (await n.getAttribute(HOME, 'href')) === '../account/?next=%2F');
   await bare.close();
 }
 
@@ -265,13 +247,13 @@ for (const moving of [false, true]) {
     await v.page.setViewportSize({ width: w, height: 800 });
     await v.page.waitForTimeout(60);
     const cut = [];
-    for (const q of moving ? [0, 1, 2, 3, 4.6, 5] : [0]) cut.push(...await v.page.evaluate(([q, moving]) => {
+    for (const q of moving ? [0, 1, 2, 3, 4.2, 5] : [0]) cut.push(...await v.page.evaluate(([q, moving]) => {
       if (moving) window.LandingTrip.hold(q, 3);
       const vw = document.documentElement.clientWidth, out = [], box = (e) => e.getBoundingClientRect(), hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      const seen = [...document.querySelectorAll('h1,h2,.go,.in,.film,.emblems,.logo-word,.crs b,.crs span,.end small,.credit,.phn,.scr')].filter((e) => { const s = getComputedStyle(e.closest('.say') || e); return e.getClientRects().length && s.visibility === 'visible' && +s.opacity > 0.1; });
+      const seen = [...document.querySelectorAll('h1,h2,.go,.in,.film,.emblems,.logo-word,.row small,.credit,.phn,.scr')].filter((e) => { const s = getComputedStyle(e.closest('.say') || e); return e.getClientRects().length && s.visibility === 'visible' && +s.opacity > 0.1; });
       seen.forEach((e) => { const b = box(e); if (b.left < -0.5 || b.right > vw + 0.5) out.push(q + ' ' + (e.className.baseVal || e.className || e.tagName)); });
       const bar = [...document.querySelectorAll('.lbar .logo-word,.lbar .emblems,.lbar .in')].map(box); if (hits(bar[0], bar[1]) || hits(bar[1], bar[2])) out.push(q + ' the bar');
-      const end = box(document.querySelector('.end')), cr = box(document.querySelector('.credit')); if (end.height && hits({ left: Math.min(...[...document.querySelector('.end').children].map((c) => box(c).left)), right: end.right, top: end.top, bottom: end.bottom }, cr)) out.push(q + ' the credit under the button');
+      if (!moving || q === 5) { const cr = box(document.querySelector('.credit')); if ([...document.querySelectorAll('.last h2,.last .row > *')].some((e) => hits(box(e), cr))) out.push(q + ' the credit under the button'); }
       if (document.documentElement.scrollWidth > vw) out.push(q + ' sideways'); return out;
     }, [q, moving]));
     check('width ' + w + (moving ? ', moving' : ', still') + ': no sideways scroll, nothing cut, nothing on top of the other', cut.length === 0, cut.join(' | '));

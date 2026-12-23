@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- The way into the campus: one picture that moves with the scroll, and very few words (the user, 2026-12-23). One look for
      everybody, no button to change it.
-     The words are about the campus, never about the material of a course: courses and whole fields will be added, and the
-     page stays as it is (the user, 2026-12-23).
+     The words are about space and about the campus. The page shows no course: no name, no list, no screen that says one
+     (the user, 2026-12-23).
      html.trip = the moving picture (campus/landing-trip.js). Without WebGL, without scripts, or for somebody who asked for less
      motion the same parts stand one under the other, each on a still photograph of its moment. -->
 <html lang="he" dir="rtl" data-theme="light">
@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>קמפוס חלל · לומדים חלל מכל מקום</title>
 <meta name="description" content="קמפוס חלל: קמפוס דיגיטלי ללימוד בלתי מסווג. כניסה עם חשבון Google.">
-<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ עם כמה מילים על הלימוד בקמפוס, מסכים מתוך הקמפוס, הקורסים שאפשר ללמוד עכשיו וכניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
+<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ עם כמה מילים על הלימוד בקמפוס, מסכים מתוך הקמפוס וכניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#02040B">
 <meta name="format-detection" content="telephone=no">
@@ -101,8 +101,8 @@ a{color:inherit}
 .go{display:inline-flex;align-items:center;min-height:56px;padding:0 26px;border-radius:28px;background:#FFFFFF;color:#0B1230;font-weight:600;font-size:18px;text-decoration:none;white-space:nowrap}
 /* pressed, and on the way to Google: a satellite goes round until the page changes */
 .go,.in{position:relative}
-[data-signin][aria-busy=true]:not(.c){color:transparent}
-[data-signin][aria-busy=true]:not(.c)::after{content:"";position:absolute;inset:0;width:26px;height:26px;margin:auto;border-radius:50%;background:radial-gradient(circle at 50% 3.4px,#F29A00 3.4px,transparent 4px),radial-gradient(closest-side,transparent calc(100% - 4.8px),rgba(11,18,48,.42) calc(100% - 4.4px) calc(100% - 2.6px),transparent calc(100% - 2.2px));animation:round .8s linear infinite}
+[data-signin][aria-busy=true]{color:transparent}
+[data-signin][aria-busy=true]::after{content:"";position:absolute;inset:0;width:26px;height:26px;margin:auto;border-radius:50%;background:radial-gradient(circle at 50% 3.4px,#F29A00 3.4px,transparent 4px),radial-gradient(closest-side,transparent calc(100% - 4.8px),rgba(11,18,48,.42) calc(100% - 4.4px) calc(100% - 2.6px),transparent calc(100% - 2.2px));animation:round .8s linear infinite}
 .in[data-signin][aria-busy=true]::after{background:radial-gradient(circle at 50% 3.4px,#FFB21A 3.4px,transparent 4px),radial-gradient(closest-side,transparent calc(100% - 4.8px),rgba(255,255,255,.6) calc(100% - 4.4px) calc(100% - 2.6px),transparent calc(100% - 2.2px))}
 @keyframes round{to{transform:rotate(1turn)}}
 .film{display:inline-flex;align-items:center;gap:11px;min-height:56px;padding:0;background:none;border:0;color:#FFFFFF;font:500 18px/1 var(--m-font);cursor:pointer;transition:transform .16s var(--out)}
@@ -129,26 +129,10 @@ a{color:inherit}
 .phn img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .campus{justify-content:center}
 .campus .phn{position:relative;margin-inline-start:-90px}
-.campus #u2{display:none}
 
-/* the courses: their names, each on its own photograph */
-.ph{position:absolute;inset:0;overflow:hidden;opacity:0;transform:scale(1.05);transition:opacity .6s ease,transform 1.5s var(--out)}
-.ph.on{opacity:1;transform:none}
-.ph img{display:block;width:100%;height:100%;object-fit:cover}
-.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(2,4,11,.86),rgba(2,4,11,.42) 55%,rgba(2,4,11,.1))}
-.crs .list{position:relative;width:min(900px,80vw)}
-.crs ol{margin:0;padding:0;list-style:none}
-.part.crs{padding-block:104px 124px}
-.list p{margin:30px 0 0;font-size:clamp(16px,1.25vw,20px);color:#DDE6FF}
-.crs li+li{margin-top:26px}
-.crs li a{display:block;text-decoration:none;transition:opacity .3s ease,transform .45s var(--out)}
-.trip .crs li a:not(.on):not(:hover){opacity:.6}
-.crs b{display:block;font-weight:600;letter-spacing:-.022em;line-height:1.1;font-size:clamp(32px,4.4vw,78px)}
-.crs ol.many b{font-size:clamp(23px,2.6vw,42px)}.crs ol.many li+li{margin-top:14px}
-.crs li span{display:block;margin-top:8px;font-size:clamp(16px,1.25vw,20px);color:#DDE6FF}
-.end{position:absolute;inset-inline:var(--side);bottom:max(34px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:24px}
-.end small{font-size:15px;color:#DDE6FF}
-.credit{position:absolute;left:var(--side);bottom:max(38px,env(safe-area-inset-bottom));direction:rtl;font-size:13px;color:#C3CDE8}
+/* the last part: the whole Earth and the way in */
+.row small{font-size:16px;color:#DDE6FF}
+.credit{position:absolute;left:var(--side);bottom:max(30px,env(safe-area-inset-bottom));direction:rtl;font-size:13px;color:#C3CDE8}
 
 /* the moving picture */
 .trip .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;contain:strict}
@@ -164,11 +148,7 @@ a{color:inherit}
 .trip .part:not(.first) .say{opacity:0}
 .trip .scr,.trip .phn{position:absolute;z-index:3;left:50%;top:50%;margin:0;visibility:hidden;will-change:transform}
 .trip .scr{width:min(76vw,calc((100svh - 236px)*1.6));box-shadow:0 60px 140px rgba(0,0,0,.6)}
-.trip .campus #u2{display:block}
-.trip .crs{position:absolute;z-index:4;inset:0;display:flex;min-height:0;background:#02040B;visibility:hidden}
-.trip .list{max-height:100%;overflow:hidden}
-.trip .list.long{-webkit-mask:linear-gradient(rgba(0,0,0,.2),#000 34px calc(100% - 34px),rgba(0,0,0,.2));mask:linear-gradient(rgba(0,0,0,.2),#000 34px calc(100% - 34px),rgba(0,0,0,.2))}
-.trip .list>div{padding-block:4px}
+.trip .credit{z-index:3;opacity:0}
 .trip .dots{position:absolute;z-index:8;inset-inline-end:clamp(14px,2.2vw,36px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
 .dots a{display:block;padding:7px 11px}
 .dots a::before{content:"";display:block;width:3px;height:26px;border-radius:2px;background:#FFFFFF;opacity:.34;transform:scaleY(.66);transition:opacity .25s ease,transform .25s var(--out)}
@@ -188,7 +168,7 @@ a{color:inherit}
 .w{display:inline-block;will-change:transform}
 
 /* a tablet held upright: the phone stands in front of a narrower screen */
-@media (max-width:1100px) and (min-width:761px){.phn{height:min(48svh,470px)}.crs b{font-size:clamp(32px,5vw,56px)}}
+@media (max-width:1100px) and (min-width:761px){.phn{height:min(48svh,470px)}}
 @media (max-width:760px){
   .lbar{gap:12px;padding-top:max(16px,env(safe-area-inset-top))}
   .lbar .logo-word{height:31px}.lbar .emblems{gap:7px;padding-inline-start:12px}.lbar .emblems img{height:23px}
@@ -201,18 +181,16 @@ a{color:inherit}
   .trip .say{inset-inline:var(--side);top:104px;transform:none}.trip .say.dn{top:auto;bottom:92px}
   .scr,.trip .scr{display:none}.phn{height:min(62svh,560px)}.campus{align-items:center}.campus .phn{margin:0}
   .trip .dots{display:none}
-  .part.crs{align-items:center;padding-block:104px 172px}.crs .list{width:auto}.end{flex-direction:column;align-items:flex-start;gap:14px;bottom:max(52px,env(safe-area-inset-bottom))}
   .credit{left:auto;right:var(--side);bottom:max(20px,env(safe-area-inset-bottom));font-size:12px}
 }
 @media (max-width:374px){.lbar{gap:8px;--side:14px}.lbar .logo-word{height:26px}.lbar .emblems{gap:4px;padding-inline-start:8px}.lbar .emblems img{height:19px}.in{padding:0 12px}}
-@media (max-height:560px) and (min-width:761px){.say h1{font-size:clamp(34px,4vw,50px)}.row{margin-top:22px}.crs b{font-size:clamp(26px,3.4vw,40px)}}
-@media (min-width:761px){.trip .crs li a.on{transform:translateX(-12px)}}
-@media (prefers-reduced-motion:reduce){.ph,.crs li a,.theater,.theater::backdrop{transition:none}.ph,.theater{transform:none}.first h1,.first .row,.first .iss{animation:fade .5s ease both}.in:active,.go:active,.film:active{transform:none}[data-signin][aria-busy=true]:not(.c)::after{animation-duration:2.4s}}
+@media (max-height:560px) and (min-width:761px){.say h1{font-size:clamp(34px,4vw,50px)}.row{margin-top:22px}}
+@media (prefers-reduced-motion:reduce){.theater,.theater::backdrop{transition:none}.theater{transform:none}.first h1,.first .row,.first .iss{animation:fade .5s ease both}.in:active,.go:active,.film:active{transform:none}[data-signin][aria-busy=true]::after{animation-duration:2.4s}}
 
 </style>
 </head>
 <body>
-<a class="skip" href="#courses">דילוג לקורסים</a>
+<a class="skip" href="#enter">דילוג לכניסה</a>
 <header class="lbar">
 <a class="cbrand" href="#main"><svg class="logo logo-word" viewBox="0 -94 565.4 118" role="img" aria-label="קמפוס חלל"><path d="M172.5 0L172.5 -32.1Q172.5 -38 171.1 -41.55Q169.7 -45.1 166.45 -46.65Q163.2 -48.2 157.5 -48.2L129.8 -48.2L129.8 -61.2L157.5 -61.2Q168 -61.2 174.5 -57.7Q181 -54.2 183.95 -47.7Q186.9 -41.2 186.9 -32L186.9 0ZM128.8 0L128.8 -61.2L143.2 -61.2L143.2 0ZM82.5 0L99.9 -48.2L65.4 -48.2L65.4 -79L79.8 -79L79.8 -61.2L115 -61.2L115 -48.2L97.8 0ZM22.1 0L39.5 -48.2L5 -48.2L5 -79L19.4 -79L19.4 -61.2L54.6 -61.2L54.6 -48.2L37.4 0Z" fill="var(--lg-a)"/><g transform="translate(213.5 -82.25)"><g class="logo-t1"><path d="M81.62,27.86A38.6 38.6 0 1 1 73.76,19.58" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="73.76" cy="19.58" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t2"><path d="M70.01,74.71A31.8 31.8 0 1 1 77.54,65.9" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="77.54" cy="65.9" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t3"><path d="M25.08,51.96A25 25 0 1 1 28.35,62.5" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="28.35" cy="62.5" r="6.2" fill="var(--lg-b)"/></g></g><path transform="translate(315 0)" d="M213.3 0L230.8 -48.2L187.2 -48.2L187.2 -61.2L245.8 -61.2L245.8 -48.2L228.6 0ZM187.2 21.6L187.2 -33.5L201.6 -33.5L201.6 21.6ZM144.2 1.1Q141.7 1.1 139.3 0.6Q136.9 0.1 134.8 -0.6L134.8 -12.9Q136.8 -12.2 139 -11.75Q141.2 -11.3 143.7 -11.3Q148.9 -11.3 152.65 -13.4Q156.4 -15.5 158.45 -19.9Q160.5 -24.3 160.5 -31.2Q160.5 -38.4 158.15 -42.45Q155.8 -46.5 152.1 -48.2Q148.4 -49.9 144.5 -49.9Q139.6 -49.9 135.9 -47.8Q132.2 -45.7 129.55 -41Q126.9 -36.3 125.1 -28.5L118.5 0L103.6 0L111.4 -35.4L103.1 -61.2L117.5 -61.2L121.7 -48.1L122.5 -48.1Q124.6 -52.6 127.55 -55.9Q130.5 -59.2 134.95 -61Q139.4 -62.8 146 -62.8Q151.5 -62.8 156.65 -60.9Q161.8 -59 165.9 -55.1Q170 -51.2 172.45 -45.25Q174.9 -39.3 174.9 -31.2Q174.9 -22.4 171.25 -15.05Q167.6 -7.7 160.75 -3.3Q153.9 1.1 144.2 1.1ZM41.3 0L41.3 -13L60.7 -13Q67.5 -13 71.65 -15.4Q75.8 -17.8 77.75 -22.1Q79.7 -26.4 79.7 -32Q79.7 -37.8 77.4 -41.85Q75.1 -45.9 71.2 -48Q67.3 -50.1 62.4 -50.1Q59 -50.1 56.55 -49.45Q54.1 -48.8 52.6 -47.7Q51.1 -46.6 50.4 -45.1Q49.7 -43.6 49.7 -41.8Q49.7 -38.5 51.9 -36.55Q54.1 -34.6 58.5 -34.6L61.4 -34.6L61.4 -22.9L58.1 -22.9Q50.4 -22.9 45.45 -25.4Q40.5 -27.9 38.15 -32.15Q35.8 -36.4 35.8 -41.8Q35.8 -46.8 37.85 -50.75Q39.9 -54.7 43.5 -57.4Q47.1 -60.1 51.95 -61.55Q56.8 -63 62.4 -63Q71.5 -63 78.55 -59Q85.6 -55 89.65 -48.05Q93.7 -41.1 93.7 -32Q93.7 -23 89.95 -15.75Q86.2 -8.5 78.85 -4.25Q71.5 0 60.7 0ZM8 0L8 -61.2L22.4 -61.2L22.4 0Z" fill="var(--lg-a)"/></svg></a>
 <span class="emblems"><img src="../assets/img/space-directorate.png" alt="מנהלת החלל" width="224" height="210"><img src="../assets/img/iaf.png" alt="חיל האוויר" width="218" height="223"><img src="../assets/img/aman.png" alt="אגף המודיעין" width="224" height="224"></span>
@@ -244,16 +222,14 @@ a{color:inherit}
 <div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2></div>
 </section>
 <section class="part campus" data-at="4" aria-label="הקמפוס מבפנים">
-<div class="scr" id="scr"><img id="u1" src="../assets/entry/screen-home.webp?v=29726168" alt="מסך הבית של הקמפוס" width="2000" height="1250" loading="lazy" decoding="async"><img id="u2" src="../assets/entry/screen-lesson.webp?v=2ca02e65" alt="שיעור על מסלולים, עם הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
-<div class="phn" id="phn"><img src="../assets/entry/phone-streak.webp?v=807b4784" alt="החזרה היומית בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
+<div class="scr" id="scr"><img src="../assets/entry/screen-lesson.webp?v=9d04f283" alt="שיעור בקמפוס, עם הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
+<div class="phn" id="phn"><img src="../assets/entry/phone-streak.webp?v=3a84132c" alt="סוף החזרה היומית בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
 </section>
-<section class="part crs" id="courses" data-at="5" aria-label="הקורסים">
-<div class="ph on"><img src="../assets/covers/wide/levant.webp" alt="" loading="lazy" decoding="async"></div>
-<div class="ph"><img src="../assets/covers/wide/hubble.webp" alt="" loading="lazy" decoding="async"></div>
-<div class="list"><div id="roll"><ol><li><a class="c on" href="../account/?next=%2F%3Fto%3Dcourse%2Fapollo" data-signin data-home="../?to=course/apollo"><b>אפולו: לוויינות וחלל</b><span>13 פרקים, כ-25 שעות</span></a></li><li><a class="c" href="../account/?next=%2F%3Fto%3Dcourse%2Fspaceeng" data-signin data-home="../?to=course/spaceeng"><b>הנדסת חלל: מערכות הלוויין</b><span>3 פרקים מוכנים, השאר בדרך</span></a></li></ol>
-<p>וזו רק ההתחלה</p></div></div>
-<div class="end"><a class="go" href="../account/?next=%2F" data-signin data-home="../">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div>
-<small class="credit">צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
+<section class="part last" id="enter" data-at="5">
+<picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/whole-m.webp"><img src="../assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>אפשר להתחיל עכשיו</h2>
+<div class="row"><a class="go" href="../account/?next=%2F" data-signin data-home="../">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div></div>
+<small class="credit" id="credit">צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
 </section>
 
 <nav class="dots" id="dots" aria-label="מעבר בין חלקי הדף"></nav>
@@ -263,7 +239,7 @@ a{color:inherit}
 
 <script src="../assets/campus-auth.js" defer></script>
 <script>
-/* The entry page (/welcome/): the sign-in buttons, the names of the courses and the film.
+/* The entry page (/welcome/): the sign-in buttons and the film.
    The page works without this file too: the buttons are plain links to the account page. */
 (function () {
   'use strict';
@@ -285,7 +261,6 @@ a{color:inherit}
     if (!/^[\w\/-]+$/.test(m[1])) return;   /* /maslul/#/x sent here keeps its #/x */
     var home = '/?to=' + m[1];
     each(function (a) {
-      if (!/next=%2F$/.test(a.getAttribute('href'))) return;                 /* a course goes to the course */
       a.setAttribute('href', a.getAttribute('href').replace(/next=%2F$/, 'next=' + encodeURIComponent(home)));
       a.setAttribute('data-home', a.getAttribute('data-home').replace(/\/?$/, '/') + '?to=' + m[1]);
     });
@@ -313,20 +288,6 @@ a{color:inherit}
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', welcomeBack); else welcomeBack();
   window.addEventListener('pageshow', function () { each(function (a) { a.removeAttribute('aria-busy'); }); });
-
-  /* ---------- the courses ----------
-     Their names stand on one photograph, the one of the course that is pointed at. Where the page moves with the scroll,
-     the scroll goes over them one by one (campus/landing-trip.js calls LandingCourse). */
-  var names = [].slice.call(document.querySelectorAll('.crs li a')), photos = [].slice.call(document.querySelectorAll('.crs .ph'));
-  function course(i) {
-    names.forEach(function (e, k) { e.classList.toggle('on', k === i); });
-    photos.forEach(function (e, k) { e.classList.toggle('on', k === i); });
-  }
-  window.LandingCourse = course;
-  names.forEach(function (e, i) {
-    e.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') course(i); });
-    e.addEventListener('focus', function () { course(i); });
-  });
 
   /* ---------- the film (docs/campus-film.md): it opens over the whole screen and stops when it is closed ---------- */
   var film = $('film'), box = $('theater');
@@ -466,7 +427,7 @@ void main(){
 
 /* The scroll of the entry page (campus/landing.html). The page is one screen that stays in place; how far it was scrolled is
    a moment `p` on one way: 0 opening, 1 orbits, 2 a satellite photographs Israel, 3 the picture comes down, 4 the campus,
-   5 and on: the courses, one step for each. frame(p, t) draws a moment, so any of them can be held for a picture or a test:
+   5 the whole Earth and the way in. frame(p, t) draws a moment, so any of them can be held for a picture or a test:
    LandingTrip.hold(p, t). Nothing here is needed to read the page or to sign in. */
 (function () {
   'use strict';
@@ -479,9 +440,8 @@ void main(){
   if (!S) return still();
   $('gl').addEventListener('webglcontextlost', function () { over = true; still(); });
   var trip = $('main'), stage = $('stage'), DIR = $('iss').getAttribute('src').replace(/iss\.webp.*$/, 'globe/'), W, H, small, over = false;
-  var list = document.querySelector('.crs .list'), N = list.querySelectorAll('li').length;
-  /* the length of every leg, in screens; the courses after the first add a short one each, and never more than two screens together */
-  var LEG = [1, 1.15, 0.95, 1.05, 1.5].concat(Array(Math.max(0, N - 1)).fill(Math.min(0.7, 2 / Math.max(1, N - 1)))), SUM = LEG.reduce(function (a, b) { return a + b; }, 0);
+  /* the length of every leg, in screens */
+  var LEG = [1, 1.15, 0.95, 1.05, 1.4], SUM = LEG.reduce(function (a, b) { return a + b; }, 0);
   trip.style.height = (SUM + 1) * 100 + 'svh';
   var HOME = [34.9, 31.7];
   /* where the camera stands at every moment; m = what differs on a phone */
@@ -490,7 +450,8 @@ void main(){
     { lon: 42, lat: 24, d: 21.5, pitch: 0, roll: -12, sx: -0.3, sy: -0.03, fov: 38, sunLon: 8, sunLat: 16, cl: 0.9, ex: 1.4, st: 1, orb: 1, sw: 0, link: 0, m: { d: 58, sx: 0, sy: -0.2 } },
     { lon: 35.5, lat: 31, d: 1.5, pitch: 0, roll: 0, sx: -0.3, sy: 0.02, fov: 38, sunLon: 12, sunLat: 18, cl: 0.42, ex: 1.3, st: 1, orb: 0, sw: 1, link: 0, m: { lon: 34.5, lat: 31.5, d: 1.7, sx: 0, sy: 0.16 } },
     { lon: 31, lat: 13.5, d: 1.32, pitch: 45, roll: 0, sx: -0.34, sy: -0.24, fov: 42, sunLon: -68, sunLat: 12, cl: 0.45, ex: 1.45, st: 0.9, orb: 0, sw: 0, link: 1, m: { lon: 36.5, lat: 14, d: 1.36, pitch: 38, sx: 0, sy: -0.4 } },
-    { lon: 34.6, lat: 31, d: 1.3, pitch: 0, roll: 0, sx: 0, sy: 0, fov: 42, sunLon: -84, sunLat: 6, cl: 0.3, ex: 0.95, st: 0.8, orb: 0, sw: 0, link: 0, m: {} }
+    { lon: 34.6, lat: 31, d: 1.3, pitch: 0, roll: 0, sx: 0, sy: 0, fov: 42, sunLon: -84, sunLat: 6, cl: 0.3, ex: 0.95, st: 0.8, orb: 0, sw: 0, link: 0, m: {} },
+    { lon: 30, lat: 17, d: 4.1, pitch: 0, roll: 0, sx: -0.34, sy: 0, fov: 38, sunLon: 2, sunLat: 14, cl: 0.85, ex: 1.35, st: 1, orb: 0, sw: 0, link: 0, m: { d: 6.4, sx: 0, sy: -0.3 } }
   ];
   var KEYS = ['lon', 'lat', 'pitch', 'roll', 'sx', 'sy', 'fov', 'sunLon', 'sunLat', 'cl', 'ex', 'st', 'orb', 'sw', 'link'];
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -498,7 +459,7 @@ void main(){
   function ease(v) { v = clamp(v, 0, 1); return v * v * v * (v * (v * 6 - 15) + 10); }
   function key(i) { var k = K[Math.min(i, K.length - 1)], o = {}; Object.keys(k).forEach(function (n) { if (n !== 'm') o[n] = small && n in k.m ? k.m[n] : k[n]; }); return o; }
   function at(p) {
-    var i = Math.min(Math.floor(p), K.length - 1), a = key(i), b = key(i + 1), f = ease(i === 3 ? (p - 3.08) / 0.72 : p - i), o = {};
+    var i = Math.min(Math.floor(p), K.length - 1), a = key(i), b = key(i + 1), f = ease(i === 3 ? (p - 3.08) / 0.72 : i === 4 ? (p - 4.42) / 0.56 : p - i), o = {};
     KEYS.forEach(function (n) { o[n] = a[n] + (b[n] - a[n]) * f; });
     o.d = 1 + Math.exp(Math.log(a.d - 1) + (Math.log(b.d - 1) - Math.log(a.d - 1)) * f);
     return o;
@@ -553,62 +514,53 @@ void main(){
 
   /* a headline arrives word after word, a little behind each other, as far as the scroll takes it */
   function split(e) { var h = e.querySelector('h2'); if (!h) return []; var w = h.textContent.split(' '); h.textContent = ''; return w.map(function (s, i) { var q = document.createElement('span'); q.className = 'w'; q.textContent = s; if (i) h.appendChild(document.createTextNode(' ')); return h.appendChild(q); }); }
-  var says = [].slice.call(document.querySelectorAll('.say')).map(function (e) { return { e: e, w: split(e), at: +e.closest('.part').getAttribute('data-at') }; }), pics = [].slice.call(document.querySelectorAll('.crs .ph img')), step = -1;
+  var says = [].slice.call(document.querySelectorAll('.say')).map(function (e) { return { e: e, w: split(e), at: +e.closest('.part').getAttribute('data-at') }; });
   /* a picture that is not on the screen right now is not there at all */
   function put(el, o, tr) { el.style.visibility = o > 0.004 ? 'visible' : 'hidden'; el.style.opacity = o; el.style.transform = tr; }
 
   function frame(p, t) {
-    var s = at(Math.min(p, 4)), rtl = small ? 0 : 1;
+    var s = at(p);
     if (p < 1) { s.lon += t * 0.05 * (1 - p); }
     T.s1 = -0.3 + 0.62 * ss(1.45, 2.5, p) ; T.s0 = -0.34; s.track = T;
     /* the camera leans a little towards the mouse, and what is near leans more than what is far */
     s.lon += mx * 1.1 * Math.min(s.d - 1, 4); s.lat -= my * 0.8 * Math.min(s.d - 1, 4);
     s.sw *= ss(1.45, 1.8, p) * (1 - ss(2.45, 2.8, p));
-    var seen = p < 4.62;
-    if (seen) {
-      S.draw(s, t);
-      var oa = ss(0.42, 0.75, p) * (1 - ss(1.35, 1.62, p)); if (oa > 0) orbits(oa, ss(0.45, 1, p), t);
-      var pa = ss(1.62, 1.85, p) * (1 - ss(2.4, 2.65, p)); if (pa > 0) pass(pa);
-      var la = ss(2.6, 2.9, p) * (1 - ss(3.6, 3.8, p)); if (la > 0) link(la, t, clamp(p - 2.6, 0, 1.2));
-    }
+    S.draw(s, t);
+    var oa = ss(0.42, 0.75, p) * (1 - ss(1.35, 1.62, p)); if (oa > 0) orbits(oa, ss(0.45, 1, p), t);
+    var pa = ss(1.62, 1.85, p) * (1 - ss(2.4, 2.65, p)); if (pa > 0) pass(pa);
+    var la = ss(2.6, 2.9, p) * (1 - ss(3.6, 3.8, p)); if (la > 0) link(la, t, clamp(p - 2.6, 0, 1.2));
     says.forEach(function (o1) {
-      var e = o1.e, c = o1.at, d = p - c, o = c === 0 ? 1 - ss(0.1, 0.42, p) : ss(-0.42, -0.14, d) * (1 - ss(0.16, 0.42, d)), y = small ? -d * 40 : -d * 90;
+      var e = o1.e, c = o1.at, d = p - c, o = c === 0 ? 1 - ss(0.1, 0.42, p) : c === 5 ? ss(-0.2, -0.04, d) : ss(-0.42, -0.14, d) * (1 - ss(0.16, 0.42, d)), y = small ? -d * 40 : -d * 90;
       e.style.opacity = o; e.style.pointerEvents = o > 0.5 ? '' : 'none'; e.style.transform = small ? 'translateY(' + y + 'px)' : 'translateY(calc(-50% + ' + y + 'px))';
-      if (o > 0) o1.w.forEach(function (q, i) { var late = 0.1 * i / (i + 2); q.style.transform = 'translateY(' + (1 - ss(-0.4 + late, -0.1 + late, d)) * 0.7 + 'em)'; });
+      if (o > 0) o1.w.forEach(function (q, i) { var late = 0.1 * i / (i + 2); q.style.transform = 'translateY(' + (1 - ss((c === 5 ? -0.24 : -0.4) + late, (c === 5 ? -0.06 : -0.1) + late, d)) * 0.7 + 'em)'; });
     });
     var io = 1 - ss(0.2, 0.6, p), a = ease(p / 0.7);
     put($('iss'), io, 'translate(' + (small ? W * 0.08 - a * W * 0.7 : W * 0.13 - a * W * 0.42 + Math.sin(t * 0.21) * 5 + mx * 16) + 'px,' + (small ? H * 0.42 - a * H * 0.3 : H * 0.17 + Math.cos(t * 0.17) * 6 + my * 11 - a * H * 0.5) + 'px) rotate(' + (-8 + a * 26 + Math.sin(t * 0.13) * 0.8) + 'deg) scale(' + (1 + a * 1.1) + ')');
-    $('veil').style.opacity = ss(3.55, 4, p) * 0.66;
+    $('veil').style.opacity = ss(3.55, 4, p) * (1 - ss(4.5, 4.86, p)) * 0.66;
     $('cue').style.opacity = 1 - ss(0.02, 0.2, p);
-    /* the picture that came down opens into the campus */
-    var B = S.project(S.ll(HOME[0], HOME[1])) || { x: W / 2, y: H / 2 }, e = ease((p - 3.52) / 0.46), sc = 0.02 + 0.98 * e, dx = (B.x - W / 2) * (1 - e), dy = (B.y - H / 2) * (1 - e) + (small ? 0 : 34);
-    var shift = ss(4.32, 4.55, p), out = ss(4.7, 4.96, p);
+    $('credit').style.opacity = ss(4.8, 5, p);
+    /* the picture that came down opens into the campus, and goes back to where it came from */
+    var B = S.project(S.ll(HOME[0], HOME[1])) || { x: W / 2, y: H / 2 }, e = ease((p - 3.52) / 0.46) * (1 - ease((p - 4.46) / 0.42)), sc = 0.02 + 0.98 * e, dx = (B.x - W / 2) * (1 - e), dy = (B.y - H / 2) * (1 - e) + (small ? 0 : 34);
+    var there = ss(3.52, 3.58, p) * (1 - ss(4.82, 4.88, p)), shift = ss(4.02, 4.22, p) * (1 - ss(4.42, 4.6, p));
     if (!small) {
-      put($('scr'), ss(3.52, 3.58, p) * (1 - ss(4.86, 4.98, p)), 'translate(-50%,-50%) translate(' + (dx + shift * W * 0.05 + mx * 5 * e) + 'px,' + (dy - out * H * 0.06) + 'px) perspective(1500px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc * (1 - out * 0.04) + ')');
-      $('u2').style.clipPath = 'inset(0 0 0 ' + (1 - ss(4.04, 4.3, p)) * 100 + '%)';
-      $('u1').style.transform = 'translateX(' + ss(4.04, 4.3, p) * 12 + '%)';
-      put($('phn'), shift * (1 - ss(4.86, 4.98, p)), 'translate(-50%,-50%) translate(' + (-W * 0.335 + mx * 14) + 'px,' + ((1 - shift) * H * 0.5 + 60 - out * H * 0.1) + 'px)');
+      put($('scr'), there, 'translate(-50%,-50%) translate(' + (dx + shift * W * 0.05 + mx * 5 * e) + 'px,' + dy + 'px) perspective(1500px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc + ')');
+      put($('phn'), shift, 'translate(-50%,-50%) translate(' + (-W * 0.335 + mx * 14) + 'px,' + ((1 - shift) * H * 0.5 + 60) + 'px)');
     } else {
-      put($('phn'), ss(3.52, 3.58, p) * (1 - ss(4.86, 4.98, p)), 'translate(-50%,-50%) translate(' + dx + 'px,' + (dy + 34) + 'px) perspective(1200px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc + ')');
+      put($('phn'), there, 'translate(-50%,-50%) translate(' + dx + 'px,' + (dy + 34) + 'px) perspective(1200px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc + ')');
     }
-    var c = ss(4.66, 4.92, p), crs = $('courses'); crs.style.visibility = c > 0 ? 'visible' : 'hidden'; crs.style.clipPath = c < 1 ? 'inset(' + (1 - c) * 100 + '% 0 0 0)' : 'none';
-    if (c > 0) pics.forEach(function (e) { e.style.transform = 'scale(' + (1.12 - 0.12 * ss(4.66, 5, p)) + ')'; });
-    /* a list longer than the screen goes up as the scroll goes over it */
-    if (c > 0) { $('roll').style.transform = over1 > 1 ? 'translateY(' + (30 - (over1 + 60) * clamp((p - 5) / Math.max(1, N - 1), 0, 1)) + 'px)' : ''; }
-    var k = clamp(Math.round(p - 5), 0, N - 1); if (k !== step) { step = k; if (window.LandingCourse) window.LandingCourse(k); }
     var n = clamp(Math.round(p + (p > 4 ? -0.18 : 0)), 0, 5); if (n !== dotsAt) { dotsAt = n;[].forEach.call($('dots').children, function (l, i) { if (i === n) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); }); }
   }
-  var dotsAt = -1, NAMES = ['פתיחה', 'בקצב שלך', 'רואים איך זה עובד', 'כמה דקות ביום', 'הקמפוס', 'הקורסים'];
+  var dotsAt = -1, NAMES = ['פתיחה', 'בקצב שלך', 'רואים איך זה עובד', 'כמה דקות ביום', 'הקמפוס', 'כניסה'];
   function yOf(p) { var i = Math.min(Math.floor(p), LEG.length - 1), y = 0; for (var k = 0; k < i; k++) y += LEG[k]; return (y + (p - i) * LEG[i]) * H; }
   function pOf(y) { y /= H; for (var i = 0; i < LEG.length; i++) { if (y <= LEG[i] || i === LEG.length - 1) return i + clamp(y / LEG[i], 0, 1); y -= LEG[i]; } return LEG.length; }
   function go(i, how) { scrollTo({ top: Math.ceil(yOf(i === 4 ? 4.02 : i)), behavior: how || 'smooth' }); }
-  NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === 5 ? 'courses' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
-  /* the keyboard, and a link to #courses, reach a part that is not on the screen: the page goes to its moment */
-  stage.addEventListener('focusin', function (e) { stage.scrollTop = 0; var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4 && cur < 5) go(+q.getAttribute('data-at'), 'instant'); });
-  document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(5, 'instant'); cur = 5; frame(5, t0); document.querySelector('.crs li a').focus({ preventScroll: true }); });
+  NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === 5 ? 'enter' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
+  /* the keyboard, and a link to #enter, reach a part that is not on the screen: the page goes to its moment */
+  stage.addEventListener('focusin', function (e) { stage.scrollTop = 0; var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4) go(+q.getAttribute('data-at'), 'instant'); });
+  document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(5, 'instant'); cur = 5; frame(5, t0); document.querySelector('.last .go').focus({ preventScroll: true }); });
 
-  function size() { W = stage.clientWidth; H = stage.clientHeight; small = W < 760; S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q); over1 = $('roll').offsetHeight - list.clientHeight; list.classList.toggle('long', over1 > 1); }
-  var Q = 1, cur = 0, last = 0, t0 = 0, slow = 0, ready = false, manual = false, over1 = 0, mx = 0, my = 0, tx = 0, ty = 0;
+  function size() { W = stage.clientWidth; H = stage.clientHeight; small = W < 760; S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q); }
+  var Q = 1, cur = 0, last = 0, t0 = 0, slow = 0, ready = false, manual = false, mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('resize', function () { size(); });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     addEventListener('pointermove', function (e) { tx = e.clientX / W * 2 - 1; ty = e.clientY / H * 2 - 1; }, { passive: true });
@@ -625,14 +577,14 @@ void main(){
     t0 += dt; frame(cur, t0);
   }
   size();
-  if (location.hash === '#courses') { go(5, 'instant'); cur = 5; }
+  if (location.hash === '#enter') { go(5, 'instant'); cur = 5; }
   var m = W < 760 ? '-m' : '';
   var ok = Promise.all([S.tex(0, 'day', DIR + 'day' + m + '.webp', 1), S.tex(1, 'cloud', DIR + 'cloud.webp', 1), S.tex(2, 'lights', DIR + 'lights' + m + '.webp', 1), S.tex(3, 'water', DIR + 'water.webp', 1),
     S.tex(4, 'lv', DIR + 'levant' + m + '.webp'), S.tex(5, 'lvl', DIR + 'levant-lights.webp'), document.fonts ? document.fonts.load('600 20px Rubik', 'אב') : 0]);
   ok.then(function () {
     ready = true; stage.classList.add('on'); size();
-    /* the screens and the photographs are made ready now, so that none of them comes up empty when its moment arrives */
-    [].forEach.call(document.querySelectorAll('.scr img,.phn img,.ph img'), function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () { /* it is drawn when it comes */ }); });
+    /* the screens are made ready now, so that none of them comes up empty when its moment arrives */
+    [].forEach.call(document.querySelectorAll('.scr img,.phn img'), function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () { /* it is drawn when it comes */ }); });
   }, function () { over = true; still(); });
   window.LandingTrip = { ok: ok, y: yOf, at: function () { return cur; }, hold: function (p, t) { manual = true; mx = my = 0; size(); frame(p, t || 3); } };
   requestAnimationFrame(loop);
