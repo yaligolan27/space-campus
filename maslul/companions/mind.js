@@ -3229,6 +3229,13 @@ export class Director {
         continue;
       }
       a.over = this.st.cost(a.x, a.y) > 0.2 ? (a.over || 0) + d : 0;
+      if (a.over > 3.2 && !m.hold && m.pri < 6 && !m.asleep && (m.inScene || a.speaking)) {
+        // in the middle of a sentence they go on talking from a free place; a game with nobody talking just ends
+        a.over = 0;
+        if (this.st.actors.some((b) => b.speaking)) a.aside();
+        else this.endScene();
+        continue;
+      }
       if (a.over > (this.typing() ? 1 : 3.2) && !m.inScene && m.pri < 6 && !a.speaking && !m.hold) {
         a.over = 0;
         const st = this.st;

@@ -253,6 +253,7 @@ export class Stage {
       const c =
         this.cost(s.x, s.y) * 6 +
         (o && Math.abs(o.x - s.x) < m * 1.9 && Math.abs(o.y - s.y) < this.size * 1.15 ? 4 : 0) +
+        (o && o.mode === 'fly' && Math.abs(o.tx - s.x) < m * 1.9 && Math.abs(o.ty - s.y) < this.size * 1.15 ? 4 : 0) +
         (Math.hypot(this.pointer.x - s.x, this.pointer.y - s.y + this.size / 2) < this.size * 0.8 ? 1.2 : 0) +
         (far && Math.hypot(a.x - s.x, a.y - s.y) < far ? 1.5 : 0) +
         rnd(0.9);
@@ -1158,6 +1159,15 @@ export class Actor {
     yield () => Math.hypot(this.tx - this.x, this.ty - this.y) < (o.near || 14) || this.clk - T0 > lim;
     this.style = 'plain';
   }
+  // off the words of the page without stopping what is being said or done
+  aside() {
+    const s = this.st.site(this, ['air']);
+    this.lift();
+    this.style = 'plain';
+    this.speed = 380;
+    this.tx = s.x;
+    this.ty = s.y;
+  }
   lift() {
     if (this.mode !== 'fly') {
       if (this.mode === 'ground') {
@@ -1913,17 +1923,22 @@ export class Actor {
       [fx(sideX(-away)), fy(h.y - t / 2)],
       [fx(h.x - w / 2), fy(this.y + 10)],
       [fx(h.x - w / 2 + away * w * 0.5), fy(h.y - g - t - S * 0.3), 1],
+      [fx(h.x - w / 2), fy(h.y + g)], // under the chin: over the suit, not over a face
+      ...(o ? [[fx(h.x - w / 2), fy(Math.max(h.y, o.head2.y) + g)], [fx(h.x - w / 2), fy(Math.min(h.y, o.head2.y) - g - t), 1]] : []),
     ];
     const hit = (x, y, l, u, r, b) => Math.max(0, Math.min(x + w, r) - Math.max(x, l)) * Math.max(0, Math.min(y + t, b) - Math.max(y, u)),
       q = S * 0.25;
     let best = 0,
       bc = 1e9;
     C.forEach(([x, y], i) => {
-      let c = [0, 900, 1300, 1800, 1500][i] + st.keeps().reduce((n, r) => n + hit(x, y, r.left, r.top, r.right, r.bottom) * r.k * 0.15, 0) + hit(x, y, h.x - q * n, h.y - q * n, h.x + q * n, h.y + q * n) * 8;
-      if (o) {
-        c += hit(x, y, o.head2.x - q * o.near, o.head2.y - q * o.near, o.head2.x + q * o.near, o.head2.y + q * o.near) * 8;
-        if (o.say && o.box) c += hit(x, y, ...o.box) * 4;
+      let c = [0, 900, 1300, 1800, 1500, 2200, 2400, 2000][i] + st.keeps().reduce((n, r) => n + hit(x, y, r.left, r.top, r.right, r.bottom) * r.k * 0.15, 0);
+      for (const b of o ? [this, o] : [this]) {
+        // a face is never covered; words only when there is no other place
+        const f = b.head2,
+          e = q * b.near;
+        c += hit(x, y, f.x - e, f.y - e, f.x + e, f.y + e) * 8 + (f.x > x && f.x < x + w && f.y > y && f.y < y + t ? 30000 : 0);
       }
+      if (o?.say && o.box) c += hit(x, y, ...o.box) * 4;
       if (this.spot === i) c -= 1200;
       if (c < bc) {
         bc = c;
