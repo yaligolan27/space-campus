@@ -111,7 +111,7 @@ export class Stage {
     this.cam.fov = (2 * Math.atan(h / 2 / D) * 180) / Math.PI;
     this.cam.updateProjectionMatrix();
     this.cam.updateMatrixWorld();
-    this.full = clamp(Math.min(w * 0.32, h * (w < 640 ? 0.155 : 0.29)), 96, 232); // a phone's screen is full of words: small on a low one
+    this.full = clamp(Math.min(w * 0.32, h * (w < 640 ? 0.155 : 0.29)), 84, 232); // a phone's screen is full of words: small on a low one
     this.scale(this.k);
   }
   scale(k) {
@@ -213,9 +213,29 @@ export class Stage {
       if (on && !touch) a.over = Math.max(a.over || 0, 2.6);
     }
   }
+  // the places in the air with no words and no buttons behind them: a small phone has only a few, too few to find by chance
+  room() {
+    if (this.time - (this.rt || -9) > 1.5) {
+      const S = this.size,
+        m = S * 0.36,
+        q = S * 0.16;
+      this.rt = this.time;
+      this.rs = [];
+      for (let y = S * 1.04; y < this.h - S * 0.3; y += q) for (let x = m; x < this.w - m; x += q) if (this.cost(x, y) < 0.08) this.rs.push({ x, y });
+    }
+    return this.rs;
+  }
+  // is there anywhere to stand, on the floor or on an edge, without words behind them?
+  packed() {
+    const m = this.size * 0.36,
+      free = (x, y) => this.cost(x, y) < 0.2;
+    for (let i = 0; i < 9; i++) if (free(m + ((this.w - 2 * m) * i) / 8, this.floor())) return false;
+    return !this.ledges().some((l) => [0.2, 0.5, 0.8].some((k) => free(l.l + (l.r - l.l) * k, l.top)));
+  }
   // a place to rest: the best of a few random ones, so it is never the same twice and rarely on top of text
   site(a, kinds = ['floor', 'ledge', 'air'], far = 0) {
     const L = kinds.includes('ledge') ? this.ledges() : [],
+      R = kinds.includes('air') ? this.room() : [],
       m = this.size * 0.36,
       o = this.other(a);
     let best,
@@ -228,7 +248,8 @@ export class Stage {
       else if (k === 'ledge') {
         const l = any(L);
         s = { k, el: l.el, x: rnd(Math.min(l.l + m * 0.8, (l.l + l.r) / 2), Math.max(l.r - m * 0.8, (l.l + l.r) / 2)), y: l.top };
-      } else s = { k, x: rnd(m, this.w - m), y: rnd(this.size * 1.25, this.h - this.size * 0.3) };
+      } else if (R.length && i % 2) s = { k, ...any(R) };
+      else s = { k, x: rnd(m, this.w - m), y: rnd(this.size * 1.25, this.h - this.size * 0.3) };
       const c =
         this.cost(s.x, s.y) * 6 +
         (o && Math.abs(o.x - s.x) < m * 1.9 && Math.abs(o.y - s.y) < this.size * 1.15 ? 4 : 0) +

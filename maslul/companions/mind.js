@@ -311,6 +311,8 @@ function* dance(a, n = int(5, 9), t = rnd(0.36, 0.54), tune = null) {
   }
 }
 
+// what is done standing or sitting on something
+const STANDS = /^(stroll|sit|trip|dance|acrobat|nothing|lie|read|sip|scope|plane|juggle|moonhops|statue|lecture|airguitar|launch|roll|surf|moonwalk)$/;
 // ---------- what each of them likes to do alone: [weight riki, weight gabai, wildness, what it is called, script]
 const SOLO = {
   stroll: [
@@ -2300,7 +2302,8 @@ class Mind {
     if (this.bored >= 1) return this.do(this.sleep(), 2, 'ישן/ה', 'sleep');
     if (this.st.tilted && !this.st.tilted.by) return this.do(this.fix(), 1, 'מיישר/ת כרטיס', 'fix');
     const o = this.st.other(this.a),
-      H = this.hist;
+      H = this.hist,
+      packed = this.st.packed(); // no place to stand without words behind it: more of what is done in the air
     let best,
       bw = -1;
     for (const k in SOLO) {
@@ -2316,6 +2319,7 @@ class Mind {
       if (this.calmFor > 0) w *= wild ? 0.25 : 1.6;
       if (this.bored > 0.45) w *= wild ? 1.3 : k === 'stretch' ? 3 : 0.8;
       if (D.typing()) w *= wild > 1 ? 0.15 : 1;
+      if (packed && STANDS.test(k)) w *= 0.06;
       w *= rnd(0.05, 1);
       if (w > bw) {
         bw = w;
@@ -3733,7 +3737,7 @@ export class Director {
   // another screen opened under them: whoever stands on its words or buttons moves aside soon, also from the middle of a game
   screen() {
     const st = this.st;
-    st.kt = -9;
+    st.kt = st.rt = -9;
     const on = this.minds.filter(({ a }) => a.mode !== 'held' && st.cost(a.x, a.y) > 0.2);
     if (on.length && !on.some(({ a }) => a.speaking)) this.endScene();
     for (const { a } of on) a.over = Math.max(a.over || 0, 2.4);
