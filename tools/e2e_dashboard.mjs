@@ -380,6 +380,7 @@ try {
   const insHref = await pn.locator('.adm .ins a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   ok(insHref.length > 0 && insHref.every((x) => x.startsWith('#/sys/staff/') || x.startsWith(B8)), 'new, overview: an insight leads to its screen here (the commanders\' system or the dashboard): ' + insHref.join(' '), insHref.join(' '));
   ok((await pn.locator('.adm .status a').getAttribute('href')) === B8 + 'health', 'new, overview: the state of the system leads to the health screen');
+  await pn.waitForFunction(() => !document.querySelector('.fx-enter'));   /* the screen has finished coming in (maslul/fx.js): pointing at a chart that still moves makes the browser driver scroll, and a scroll closes the note */
   await pn.locator('.adm .chart g[data-tip]').last().hover();
   await pn.waitForTimeout(150);
   ok(await pn.locator('.adm-tip').isVisible() && /לומדים פעילים/.test(await pn.locator('.adm-tip').innerText()), 'new, overview: a day of the chart tells its numbers');
