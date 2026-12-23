@@ -25,10 +25,13 @@ UNITS = {w: n for n, ws in {
     1000000: "מיליון", 1000000000: "מיליארד"}.items() for w in ws.split()}
 
 
-def norm(w): return re.sub(r"[^a-z0-9.'א-ת-]", "", NIQ.sub("", w.lower())).strip("-'.")
+def norm(w): return re.sub("אחוזים$", "אחוז", re.sub(r"[^a-z0-9.'א-ת-]", "", NIQ.sub("", w.lower())).strip("-'."))      # "%" may be either
 
 
 LETTERS = dict(zip("abcdefghijklmnopqrstuvwxyz", "אי בי סי די אי אף גי אייץ איי גיי קיי אל אם אן או פי קיו אר אס טי יו וי דאבליו אקס וואי זד".split()))
+
+
+GREEK = {"alpha": "אלפא", "beta": "בטא", "gamma": "גמא", "delta": "דלתא", "theta": "תטא", "omega": "אומגה"}
 
 
 def sound(ws):                                      # letters that sound alike become one letter, silent ones go
@@ -107,7 +110,8 @@ def align(name, script, heard, ok):
     for w in heard:
         if w["text"].endswith("%"):
             if len(w["text"]) > 1: one.append({**w, "text": w["text"][:-1]})
-            w = {**w, "text": "אחוזים", "start": (w["start"] + w["end"]) / 2}
+            w = {**w, "text": "אחוז", "start": (w["start"] + w["end"]) / 2}
+        w = {**w, "text": GREEK.get(norm(w["text"]), w["text"])}
         if one and re.match(r"[-–]\d", w["text"]) and re.search(r"\d$", one[-1]["text"]):      # "14-16" is read "14 to 16"
             one.append({**w, "text": "עד", "start": one[-1]["end"], "end": w["start"]})
         if not norm(w["text"]): continue

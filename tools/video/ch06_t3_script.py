@@ -101,7 +101,7 @@ ROWS = [
          cues=dict(en=["steady", "turns", "ninety-four"], he=["יציב", "מסתובב", "תשעים"])),
     dict(id="d5", en="One caution: X lies along the velocity only in a circular orbit. In an ellipse, Z stays on the nadir and X perpendicular to it.",
          he="זהירות: X בכיוון המהירות רק במסלול מעגלי. באליפסה שומרים את Z על הנדיר, ו-X ניצב לו.",
-         say="זהירות: איקס בכיוון המהירות רק במסלול מעגלי. בָּאֶלִיפְּסָה שומרים את זֶד על הנדיר, ואיקס ניצב לו.",
+         say="זהירות: איקס בכיוון המהירות רק במסלול מעגלי. באליפסה שומרים את זֶד על הנדיר, ואיקס ניצב לו.",
          cues=dict(en=["circular", "ellipse"], he=["מעגלי", "באליפסה"]), hold=0.4),
     # ---- E · The body frame (BF); a frame for every job
     dict(id="T4", dur=0.6),
@@ -200,7 +200,6 @@ MARKED = [
     ("d3", "שְׁלֵמָה", "homograph: shlema (whole, feminine) vs Shlomo (the name)", "shlema"),
     ("d3", "שָׁלֵם", "homograph: shalem (whole) vs shilem (he paid)", "shalem"),
     ("d4", "נִרְאֶה", "homograph: nir'e (looks; we will see) vs nir'a (was seen)", "nir'e"),
-    ("d5", "בָּאֶלִיפְּסָה", "loanword: elipsa (an ellipse)", "ba-elipsa"),
     ("d5", "זֶד", "a Latin letter said by its name; the bare letters can be read zad", "zed (the letter Z)"),
     ("e2", "בְּסֵפֶר", "homograph: sefer (a book) vs sapar (a barber) / safar (counted)", "be-sefer"),
     ("e2", "הַפָּאנֵלִים", "loanword: panel (a solar panel)", "ha-panelim"),
