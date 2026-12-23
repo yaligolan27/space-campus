@@ -153,10 +153,17 @@
    "title": "סרטון פתיחה: מה מחכה ללוויין שם למעלה?",
    "minutes": 2,
    "outline": "מבט מחלון תחנת החלל: שקט, שחור וריק. ואז, אחד אחד, מה שהעין לא רואה: שאריות אוויר, שמש בלי מסנן, גרגרים במהירות של קליע כפול עשר, וגשם של חלקיקים טעונים. למה לוויין הוא מכונה שתוכננה נגד כל אלה.",
-   "src": "videos/opening-en.mp4",
-   "poster": "videos/opening-en-poster.jpg",
+   "src": "videos/opening-he.mp4",
+   "poster": "videos/opening-he-poster.jpg",
    "script": "courses/apollo/chapters/07-space-environment/videos/opening.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/opening-he.mp4",
+     "poster": "videos/opening-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -170,10 +177,17 @@
    "title": "סיכום נושא 1: גבול החלל והאטמוספרה השיורית",
    "minutes": 4,
    "outline": "עמוד אוויר שמתדלדל בלי סוף, הרעיון של קרמן והמספרים 100 ו-80, שאריות הגז בגובה הלוויינים שמתנפחות עם השמש, וחמצן אטומרי ששוחק את החזית.",
-   "src": "videos/t1-en.mp4",
-   "poster": "videos/t1-en-poster.jpg",
+   "src": "videos/t1-he.mp4",
+   "poster": "videos/t1-he-poster.jpg",
    "script": "courses/apollo/chapters/07-space-environment/videos/t1.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t1-he.mp4",
+     "poster": "videos/t1-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -187,10 +201,17 @@
    "title": "סיכום נושא 2: ריק וטמפרטורות",
    "minutes": 4,
    "outline": "קובייה חמה שמתקררת לאט יותר בריק, לוח אחד מול השמש בשלושה ציפויים (129°C, 3°C מתחת לאפס,\n245°C), הקפה שלמה של אור וצל (מאתיים מעלות בכל הקפה), ושמיכה תרמית שמבודדת לשני הכיוונים.",
-   "src": "videos/t2-en.mp4",
-   "poster": "videos/t2-en-poster.jpg",
+   "src": "videos/t2-he.mp4",
+   "poster": "videos/t2-he-poster.jpg",
    "script": "courses/apollo/chapters/07-space-environment/videos/t2.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t2-he.mp4",
+     "poster": "videos/t2-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -204,10 +225,17 @@
    "title": "סיכום נושא 3: מיקרומטאורואידים וזבל חללי",
    "minutes": 4,
    "outline": "כדור אלומיניום של סנטימטר שפוגע כמו מכונית, פירמידת הגדלים מ-47,500 עצמים במעקב ועד מאות\nמיליוני גרגרים, תגובת השרשרת של קסלר, ודחיפה של סנטימטר בשנייה שמזיזה לוויין 2.6 ק״מ.",
-   "src": "videos/t3-en.mp4",
-   "poster": "videos/t3-en-poster.jpg",
+   "src": "videos/t3-he.mp4",
+   "poster": "videos/t3-he-poster.jpg",
    "script": "courses/apollo/chapters/07-space-environment/videos/t3.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t3-he.mp4",
+     "poster": "videos/t3-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
@@ -221,10 +249,17 @@
    "title": "סיכום נושא 4: השמש והשדה המגנטי של כדור הארץ",
    "minutes": 4,
    "outline": "התפרצות אחת ושלושה גלים שמגיעים בזמנים שונים, ארבעה מחזורים של כתמי שמש\nעד נובמבר 2026, מטען שמסתובב בשדה מגנטי, והבועה המגנטית של כדור הארץ שנדחסת בסערה אל מתחת למסלול הגאוסטציונרי.",
-   "src": "videos/t4-en.mp4",
-   "poster": "videos/t4-en-poster.jpg",
+   "src": "videos/t4-he.mp4",
+   "poster": "videos/t4-he-poster.jpg",
    "script": "courses/apollo/chapters/07-space-environment/videos/t4.script.md",
    "versions": [
+    {
+     "lang": "he",
+     "label": "עברית",
+     "note": "קריינות וכתוביות בעברית",
+     "src": "videos/t4-he.mp4",
+     "poster": "videos/t4-he-poster.jpg"
+    },
     {
      "lang": "en",
      "label": "English",
