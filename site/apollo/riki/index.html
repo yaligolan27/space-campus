@@ -2179,10 +2179,6 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door .signin .btn[aria-busy=true] svg{visibility:hidden}
 :root[data-ui=new] .door .signin .btn[aria-busy=true]::after{content:"";position:absolute;inset:0;width:26px;height:26px;margin:auto;border-radius:50%;background:radial-gradient(circle at 50% 3.4px,#F29A00 3.4px,transparent 4px),radial-gradient(closest-side,transparent calc(100% - 4.8px),rgba(11,18,48,.42) calc(100% - 4.4px) calc(100% - 2.6px),transparent calc(100% - 2.2px));animation:door-round .8s linear infinite}
 :root[data-ui=new] .door>details[open] ul{animation:door-fade .22s ease both}
-@keyframes door-near{from{transform:scale(1.035)}}
-@keyframes door-rise{from{opacity:0;transform:translateY(12px)}}
-@keyframes door-fade{from{opacity:0}}
-@keyframes door-round{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){
   :root[data-ui=new] .door-v img{animation:none}
   :root[data-ui=new] .door .signin :is(h1,p:not(.f-help),.btn){animation:door-fade .4s ease both}
