@@ -73,7 +73,8 @@
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
   function draw() {
-    App.clear(root); root.removeAttribute('aria-busy'); document.body.classList.remove('at-door');
+    App.clear(root); root.removeAttribute('aria-busy');
+    document.documentElement.classList.toggle('way-in', !ME || (!ME.profile.registered_at && ME.profile.status === 'active'));   /* the first sign-in goes on from the same picture */
     if (!ME) return root.appendChild(signedOut());
     var p = ME.profile;
     if (p.status === 'blocked') return root.appendChild(message('הגישה נחסמה', 'הגישה של החשבון ' + ME.email + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
@@ -101,20 +102,18 @@
   }
 
   function signedOut() {
-    document.body.classList.add('at-door');
-    var box = h('div', {}, [
-      h('div', { class: 'door' }, [App.signInCard({
+    return h('div', { class: 'door' }, [
+      h('picture', { class: 'door-v', 'aria-hidden': 'true' }, [
+        h('source', { media: '(max-width:760px)', srcset: D.root + 'assets/entry/open-m.webp' }), h('img', { src: D.root + 'assets/entry/open.webp', alt: '' })]),
+      App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
-           to "approval" changes these two lines and the two on the landing page with it (docs/access.md). */
-        text: 'נכנסים עם חשבון Google. חומרי הלימוד נפתחים מיד, בלי טופס הרשמה. ההתקדמות נשמרת בחשבון, ואפשר לבקש להצטרף לקורס אפולו הפרונטלי.',
-        foot: 'חומרי הלימוד של הקמפוס פתוחים לכל מי שנכנס. בכניסה נשמרים השם והמייל מחשבון Google. האתר בלתי מסווג, ולא כותבים בו מידע מסווג.'
-      }), h('div', { class: 'door-v', 'aria-hidden': 'true' }, [
-        h('img', { class: 'v-earth', src: D.root + 'assets/entry/earth.webp', alt: '', width: 1100, height: 1099 }),
-        h('img', { class: 'v-iss', src: D.root + 'assets/entry/iss.webp', alt: '', width: 760, height: 715 })])]),
+           to "approval" changes this line with it (docs/access.md). */
+        text: 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.'
+      }),
       privacy(false)
     ]);
-    return box;
   }
 
   function message(title, text) {
@@ -154,7 +153,7 @@
     return h('div', { class: 'f-actions' }, [out, other]);
   }
   function drawError(e) {
-    App.clear(root); root.removeAttribute('aria-busy');
+    App.clear(root); root.removeAttribute('aria-busy'); document.documentElement.classList.remove('way-in');
     var again = h('button', { class: 'btn', type: 'button' }, 'לנסות שוב');
     again.addEventListener('click', function () { App.clear(root).appendChild(h('p', { class: 'app-load' }, 'טוען…')); load(true); });
     root.appendChild(h('section', { class: 'card pnl' }, [h('h2', {}, 'החשבון לא נטען'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)), h('div', { class: 'f-actions' }, [again]), h('div', { style: 'margin-top:12px' }, outRow())]));

@@ -9,6 +9,11 @@
 <link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
 <style>
 {{CSS}}
+/* the way in (.door in engine/maslul.css): here because every rule there stays under the switch, and a keyframe cannot */
+@keyframes door-near{from{transform:scale(1.035)}}
+@keyframes door-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes door-fade{from{opacity:0}}
+@keyframes door-round{to{transform:rotate(1turn)}}
 </style>
 </head>
 <body class="app-page">

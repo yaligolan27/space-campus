@@ -136,7 +136,7 @@ part_pages() {
   step "לוח הזמנים: מה רואה חניך ומה רואה הסגל"
   node tools/e2e_schedule_layers.mjs --shots "$logs/sched" | tail -1
 
-  step "עמוד הנחיתה: מחשב ונייד, יום ולילה, הסימולציה וכפתורי הכניסה"
+  step "עמוד הכניסה: מחשב ונייד, התמונה שזזה והתמונה העומדת, בלי קורסים בשמם, וכפתורי הכניסה"
   node tools/e2e_landing.mjs --shots "$logs/landing" > "$logs/landing.log" 2>&1 || { cat "$logs/landing.log"; exit 1; }
   tail -1 "$logs/landing.log"
 
