@@ -1,0 +1,85 @@
+# Words that need no explanation. They stay in the glossary of their chapter, but no line is drawn under them in the text
+# (the user, 2026-12-24: "an explanation on almost every word, take away what is quite clear: satellite, speed, a lap").
+# One word or name to a line, as it is written in the glossary; a name with brackets may be written without them.
+# Every other word of the glossary is marked once in a topic, where it is met first (markTerms() in maslul/app.js).
+לוויין
+מסלול
+מהירות
+גודל המהירות
+הקפה
+שטח כיסוי
+כוח
+מסה
+משקל
+תאוצה
+אליפסה
+אטמוספרה
+משגר
+שלב של משגר
+שלב עליון
+הפרדת שלבים
+הנעה
+תמרון
+תמרון התחמקות
+סוללה
+סוללה נטענת
+סוללה חד-פעמית
+ליתיום-יון
+צרכן
+מערכת החשמל
+מקור האנרגיה
+זרם חשמלי
+מתח
+מתח חשמלי
+קצר חשמלי
+התנגדות חשמלית
+התנגדות
+כור גרעיני
+מנוע רקטי
+מחשב הניווט
+הצל של כדור הארץ
+החלק הנראה מכדור הארץ
+תנועה במהירות קבועה
+מהירות מסלולית
+מערכת צירים
+מישור המשווה
+קו רוחב
+קו אורך
+אופק
+אנטנה
+מכ"ם
+תחנת קרקע
+מרכז בקרה
+רשת תחנות
+פיקסל
+ביט
+גודל תמונה
+ניגודיות
+עיבוד תמונה
+JPEG
+רזולוציה
+מסנן
+דחיסה
+נפח נתונים
+קצב נתונים
+רעש
+הד
+גל
+פולס
+טווח
+אינפרה-אדום
+קרינה אולטרה-סגולה
+חלקיק טעון
+מטען חשמלי
+פעילות השמש
+זבל חללי
+צמצום פסולת
+ריק
+אות
+דרישות משימה
+תכנון משימה
+זמן הגעה
+זמן מקומי
+פורמט זמן
+כניסה לאטמוספרה
+הרמת מסלול

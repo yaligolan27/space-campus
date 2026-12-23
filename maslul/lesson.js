@@ -27,7 +27,7 @@
 
   function open(app, K) {
     var esc = K.esc, ic = K.ic, pk = K.pk, ch = K.ch, D = K.data;
-    var mq = matchMedia(STACK), at = null, ps = [], els = [], cur = -1, t0 = Date.now(), gone = false, later = [];
+    var mq = matchMedia(STACK), at = null, ps = [], els = [], marked = {}, cur = -1, t0 = Date.now(), gone = false, later = [];
     var checks = {}, vids = {}, asked = {};
     (pk.sections || []).forEach(function (x) { if (x.check) checks[x.id] = x.check; });
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
@@ -349,7 +349,7 @@
     }
     function again() {                                           /* other questions, in the same places */
       var fresh = quiz(Z.key, Z.T, Z.i), a = ps.findIndex(function (p) { return p.k === 'quiz'; });
-      fresh.forEach(function (p, j) { var was = ps[a + j]; p.n = was.n; p.img = was.img; ps[a + j] = p; fill(p, els[a + j]); });
+      fresh.forEach(function (p, j) { var was = ps[a + j]; p.n = was.n; p.img = was.img; p.far = was.far; ps[a + j] = p; fill(p, els[a + j]); });
       score(); settle(); glide(a);
     }
     function finishOnly(el) {                                    /* a topic with no quiz is finished by whoever read it */
@@ -511,7 +511,7 @@
     function seen(p) {                                           /* after a question that opened a step: what was guessed, what it really is, and why */
       var g = p.of, Q = g.Q || K.Question(g.was), w = Q.why(), mine = Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : Q.picked + (g.q.unit ? ' ' + g.q.unit : '');
       p.el.innerHTML = '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? K.prose('ניחשתם: ' + mine) : 'התשובה') + '</p><h3 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + K.prose(w.right) + '</h3>' + (w.text ? '<p>' + K.prose(w.text) + '</p>' : '') + p.h + (p.more || '');
-      K.mark(p.el); fits(p.el);
+      K.mark(p.el, marked); fits(p.el);
     }
 
     /* ---------- the film: it plays at once, and stops when the reader scrolls on ---------- */
@@ -544,6 +544,7 @@
        R.line: where the words are read, in the middle of their room (on a phone the room begins under the picture). By its distance
        from the line a passage comes in and goes out; the nearest one is the one that is read, and its picture is the one shown. */
     var R = { h: 0, bar: 0, top: 0, room: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
+    var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
     function measure() {
       var y = roll.scrollTop, base; R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px');
       R.bar = topEl.offsetHeight; R.top = stacked() ? front.offsetHeight : R.bar;
@@ -556,7 +557,7 @@
     function paint() {
       var line = roll.scrollTop + R.line, best = 0, near = Infinity, under = false;
       ps.forEach(function (p, i) {
-        var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.room, o = d > 0 ? (hushed(p) ? ramp(k, 0.06, 0.2, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
+        var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.room, o = d > 0 ? (hushed(p) ? ramp(d, 8, 60, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
         o = Math.round(o * 50) / 50;
         if (p.o !== o) { p.o = o; e.firstChild.style.opacity = o; e.classList.toggle('off', !o); }
         if (o && !p.wide && p.a - roll.scrollTop < R.bar + 4) under = true;
@@ -673,19 +674,19 @@
 
     /* ---------- a screen of the chapter ---------- */
     function fill(p, el) {
-      var b = el.firstChild; p.el = b; el.className = 'les-p k-' + p.k + (p.wide ? ' wide' : '') + (p.pic ? '' : ' pho'); b.innerHTML = '';
+      var b = el.firstChild; p.el = b; el.className = 'les-p k-' + p.k + (p.wide ? ' wide' : '') + (p.pic ? '' : ' pho') + (p.far ? ' far' : ''); b.innerHTML = '';
       if (p.q) { ask(p, b); return; }
       if (p.of) { seen(p); return; }
-      b.innerHTML = (p.top || '') + p.h + (p.more || ''); K.mark(b); if (p.wire) p.wire(b, p);
+      b.innerHTML = (p.top || '') + p.h + (p.more || ''); K.mark(b, marked); if (p.wire) p.wire(b, p);
     }
     function draw() {
       var img = at.img || K.photo, left = {};
-      ps.forEach(function (p) {                                  /* what stands behind each passage: the state the text left its simulation in, or the photograph of the last question */
-        if (p.src) img = p.src; p.img = img; p.o = -1;
+      ps.forEach(function (p, i) {                               /* what stands behind each passage: the state the text left its simulation in, or the photograph of the last question */
+        if (p.src) img = p.src; p.img = img; p.o = -1; p.far = !!i && (!TEXT.test(p.k) || p.n !== ps[i - 1].n);
         if (p.pic) { if (p.k === 'work') delete left[p.pic.v]; if (p.pic.s) left[p.pic.v] = p.pic.s; p.st = left[p.pic.v] || null; }
       });
       col.innerHTML = ps.map(function () { return '<section class="les-p"><div class="les-in"></div></section>'; }).join('');
-      els = [].slice.call(col.children); ps.forEach(function (p, i) { fill(p, els[i]); });
+      els = [].slice.call(col.children); marked = {}; ps.forEach(function (p, i) { fill(p, els[i]); });
       if (scoreP()) { if ((Z.T.quiz || {}).forms) score(); }
       fits(col);
     }
