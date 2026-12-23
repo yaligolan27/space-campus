@@ -111,7 +111,7 @@ export class Stage {
     this.cam.fov = (2 * Math.atan(h / 2 / D) * 180) / Math.PI;
     this.cam.updateProjectionMatrix();
     this.cam.updateMatrixWorld();
-    this.full = clamp(Math.min(w * 0.32, h * 0.29), 112, 232);
+    this.full = clamp(Math.min(w * 0.32, h * (w < 640 ? 0.155 : 0.29)), 96, 232); // a phone's screen is full of words: small on a low one
     this.scale(this.k);
   }
   scale(k) {
