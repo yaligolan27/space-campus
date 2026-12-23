@@ -61,8 +61,9 @@ var App = (function () {
   function ago(ts) {
     if (!ts) return '';
     var d = Math.floor((Date.now() - new Date(ts).getTime()) / 86400000);
-    return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : 'לפני ' + d + ' ימים';
+    return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : 'לפני ' + days(d);
   }
+  function days(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }
   function dur(sec) { var m = Math.round((sec || 0) / 60); return m < 60 ? m + ' דק׳' : Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2) + ' ש׳'; }
   function pct(x) { return Math.round((+x || 0) * 100); }
   function initials(name) { var p = String(name || '').trim().split(/\s+/); return ((p[0] || '').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')) || '·'; }
@@ -208,7 +209,7 @@ var App = (function () {
 
   return {
     A: A, h: h, clear: clear, toast: toast, oops: oops, run: run, ask: ask, form: form, field: field, formError: formError, signInCard: signInCard, passField: passField,
-    dayOf: dayOf, addDays: addDays, fmtDay: fmtDay, fmtTime: fmtTime, fmtStamp: fmtStamp, ago: ago, dur: dur, pct: pct, initials: initials,
+    dayOf: dayOf, addDays: addDays, fmtDay: fmtDay, fmtTime: fmtTime, fmtStamp: fmtStamp, ago: ago, days: days, dur: dur, pct: pct, initials: initials,
     WD: WD, WDS: WDS, ENR: ENR, ATT: ATT, ATT_CHIP: ATT_CHIP, NOTE: NOTE, NOTE_CHIP: NOTE_CHIP, STAFF: STAFF, ROLE: ROLE, ROLE_HELP: ROLE_HELP
   };
 })();

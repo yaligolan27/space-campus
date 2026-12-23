@@ -19,7 +19,7 @@
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
-  function returning() { return /[#&](access_token|error_description)=/.test(location.hash) || /[?&]code=/.test(location.search); }
+  function returning() { return /[#&](access_token|error|error_description)=/.test(location.hash) || /[?&](code|error)=/.test(location.search); }
   var CAME_BACK = returning();
   function wanted() { return !!(REF && (lsGet(TOKEN_KEY) || returning())); }
 

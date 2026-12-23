@@ -247,6 +247,12 @@ if (on('2', 'the campus home')) {
   await p.waitForSelector(LS.NOW, { state: 'attached', timeout: 10000 }).catch(() => {});
   check('the first visit: two presses from the home to the lesson', new URL(p.url()).hash === '#/lesson/' + ch1.id + '/open' && /^(film|cover)$/.test(await LS.at(p)), p.url());
   await fresh.ctx.close();
+  /* an opening that was read is kept on the browser with the account that read it */
+  for (const [who, screen] of [['somebody-else', 'pick'], ['me', 'home']]) {
+    const b = await open('/maslul/', { note: LEARNER, store: { 'campus-sync': J({ uid: 'me', pull: 0, k: {} }), 'maslul:open': J({ [ch1.id]: NOW.getTime() - DAY, acct: who }) } });
+    check('an opening that ' + (who === 'me' ? 'I read is a beginning' : 'another account read on this browser is not mine: the first visit is a first visit'), await b.page.locator('main.' + screen).count() === 1 && b.errors.length === 0, await b.page.getAttribute('main', 'class'));
+    await b.ctx.close();
+  }
 
   const v = await open('/maslul/', { store: { 'etz7-state:solo': partway() } });
   const q = v.page;
@@ -1062,6 +1068,15 @@ if (on('6', 'the practice exam')) {
   await p.click('.done-s .btn'); await p.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {});
   await answer(p, others, 'right'); await next(p); await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   check('the round: nothing is left, and the way goes on', /הכול הושלם/.test(await text(p, '.done-s')) && (await tpc()).miss.length === 0 && await href(p, '.done-s .btn') === lessonHash(ch2, ch2.lessons[2]), await text(p, '.done-s'));
+  {                                              /* two questions on one step, both still wrong: the step is listed once */
+    const by = {}; pool.forEach((q) => { (by[q.sec] = by[q.sec] || []).push(q.id); });
+    const two = Object.values(by).find((x) => x.length > 1).slice(0, 2), st = JSON.parse(partway()); st.topics[ch1.id].miss = two;
+    const g = await open('/maslul/' + gaps, { store: { 'etz7-state:solo': J(st) } });
+    for (let k = 0; k < 2; k++) { await answer(g.page, others, 'wrong'); await next(g.page); }
+    await g.page.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+    check('the round: a step that explains two of them is listed once', /נשארו 2 דברים/.test(await text(g.page, '.done-s')) && await g.page.locator('.done-s .tally a').count() === 1, await text(g.page, '.done-s'));
+    await g.ctx.close();
+  }
   await p.goto(BASE + '/maslul/#/exam/' + ch1.id);
   await p.waitForSelector('#pfoot [data-act="next"]', { timeout: 10000 }).catch(() => {}); await next(p);
   for (let k = 0; k < pool.length; k++) { await answer(p, pool, 'right'); await next(p); }
@@ -1453,7 +1468,7 @@ if (on('10', 'the in-person system')) {
   const att = norm(await text(p, '#tAtt'));
   check('today\'s attendance: not marked yet, until when, and the way to mark it', /לסמן "אני כאן"/.test(att) && /עד 11:00/.test(att) && await href(p, '#tAtt') === '#/sys/checkin' && (await p.getAttribute('#tAtt', 'class')).includes('hot'), att);
   const dy = norm(await text(p, 'a.day'));
-  check('the course\'s own daily practice, with its own days in a row (Friday and Saturday do not break them)', /רצף של 2 ימים/.test(dy) && /^#\/sys\/practice/.test(await href(p, 'a.day')), dy);
+  check('the course\'s own daily practice, with its own days in a row (Friday and Saturday do not break them)', /רצף של יומיים/.test(dy) && /^#\/sys\/practice/.test(await href(p, 'a.day')), dy);
   const hero = norm(await text(p, '.lead'));
   check('"continue": chapter 2, topic 3, from the record of the in-person system', norm(await text(p, '.lead h1')) === L3s.n && await href(p, '.lead .btn') === '#/sys/lesson/' + ch2.id + '/' + L3s.id && await p.locator('#main .btn').count() === 1, hero.slice(0, 160));
   check('no digital course and no campus practice on the system\'s home', !(await p.locator('.crs, #main a[href="#/practice"], #main a[href^="#/course/"], #main a[href^="#/lesson/"]').count()));
@@ -1983,7 +1998,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
 
   /* the way in, and the links */
   const h = await open('/maslul/#/sys', { note: COHORT, store: Object.assign({ 'etz7-state:solo': partway() }, rvRec()) });
-  check('practice: the moon of the system home opens today\'s questions here', await href(h.page, 'a.day') === '#/sys/practice/go' && /כ-5 דקות, רצף של 2 ימים/.test(norm(await text(h.page, 'a.day small'))), await href(h.page, 'a.day') + ' ' + await text(h.page, 'a.day'));
+  check('practice: the moon of the system home opens today\'s questions here', await href(h.page, 'a.day') === '#/sys/practice/go' && /כ-5 דקות, רצף של יומיים/.test(norm(await text(h.page, 'a.day small'))), await href(h.page, 'a.day') + ' ' + await text(h.page, 'a.day'));
   await h.ctx.close();
   /* a first visit: nothing learnt yet */
   const z = await pr('/maslul/#/sys/practice', { store: {} });

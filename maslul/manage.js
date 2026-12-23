@@ -16,7 +16,7 @@
    Who may do what is decided by the database (docs/campus-roles.md): every call here is an RPC that checks the caller,
    so these screens only show what the answer holds. Nothing is drawn again without an action of the user: the data is
    read when the screens open, and after each action only what it changed.
-   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, day, built, waiting. */
+   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, day, days, ago, built, waiting. */
 (function () {
   'use strict';
   var K = null, EL = null, ST = null, SURE = null;
@@ -208,7 +208,7 @@
     (Array.isArray(s.days) ? s.days.slice(-31) : []).forEach(function (d) { d = dayStr(d); if (d && !seen[d]) { seen[d] = 1; var a = daysAgo(d); if (a >= 0 && a < 7) out.week++; } });
     return out;
   }
-  function agoText(ago, day) { return ago === 0 ? 'היום' : ago === 1 ? 'אתמול' : ago < 7 ? 'לפני ' + ago + ' ימים' : 'ב-' + K.dateOf(day + 'T12:00:00'); }
+  function agoText(ago, day) { return ago < 7 ? K.ago(ago) : 'ב-' + K.dateOf(day + 'T12:00:00'); }
   function inCourseText(x) {
     return (x.l[1] ? x.l[0] + ' מתוך ' + x.l[1] + ' נושאים' : '') + (x.l[1] && x.ch[1] ? ' · ' : '') + (x.ch[1] ? x.ch[0] + ' מתוך ' + x.ch[1] + ' פרקים' : '');
   }
@@ -384,7 +384,7 @@
       }).join('');
       var act = [];
       if (S.day) act.push('למידה אחרונה ' + agoText(S.ago, S.day));
-      if (S.streak > 1) act.push('רצף של ' + S.streak + ' ימים');
+      if (S.streak > 1) act.push('רצף של ' + K.days(S.streak));
       if (S.week) act.push(S.week === 1 ? 'יום למידה אחד בשבוע האחרון' : S.week + ' ימי למידה בשבוע האחרון');
       var actT = act.join(' · ') || (prog ? '' : 'עוד אין התקדמות שמורה בחשבון');
       prog = (prog ? '<div class="tm-cs">' + prog + '</div>' : '') + (actT ? '<small class="tm-act">' + esc(actT) + '</small>' : '');
