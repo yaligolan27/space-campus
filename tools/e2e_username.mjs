@@ -1,0 +1,123 @@
+/* An account with a user name and a password, beside Google: opening one, signing in, a wrong password, changing it, a password
+   that an admin resets, a role by user name, and what is refused. In a real browser against the local stand-in
+   (tools/dev_backend.mjs with a fresh database, as tools/e2e_accounts.mjs): node tools/e2e_username.mjs [--shots <dir>] */
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
+const WEB = arg('web', 'http://127.0.0.1:8787'), API = arg('api', 'http://127.0.0.1:8788'), SHOTS = arg('shots', '');
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+let pass = 0; const fails = [], problems = [];
+const ok = (c, what, more) => { if (c) { pass++; console.log('  ✓ ' + what); } else { fails.push(what); console.log('  ✗ ' + what + (more ? ' · ' + more : '')); } };
+const dev = async (path, body) => (await fetch(API + path, { method: 'POST', body: JSON.stringify(body) })).json();
+const browser = await chromium.launch();
+async function open(o = {}) {
+  const context = await browser.newContext(Object.assign({ locale: 'he-IL', viewport: o.phone ? { width: o.phone, height: 780 } : { width: 1280, height: 860 }, deviceScaleFactor: SHOTS ? 2 : 1 }, o.phone ? { isMobile: true, hasTouch: true } : {}));
+  await context.route('https://*.supabase.co/**', async (route) => {
+    const q = route.request(), u = new URL(q.url()), h = Object.assign({}, q.headers());
+    delete h.host; delete h['content-length'];
+    const r = await fetch(API + u.pathname + u.search, { method: q.method(), headers: h, body: ['GET', 'HEAD', 'OPTIONS'].includes(q.method()) ? undefined : q.postDataBuffer(), redirect: 'manual' });
+    await route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()) });
+  });
+  if (o.session) await context.addInitScript((s) => { if (!localStorage.getItem('sb-nnwacphiiwauzytzhsgw-auth-token')) localStorage.setItem('sb-nnwacphiiwauzytzhsgw-auth-token', JSON.stringify(s)); }, o.session);
+  const page = await context.newPage(); page.setDefaultTimeout(12000);
+  page.on('pageerror', (e) => problems.push(e.message));
+  return { context, page };
+}
+const shot = (p, name) => (SHOTS ? p.screenshot({ path: join(SHOTS, name + '.png') }) : null);
+const fits = async (p, what) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), what + ': no sideways scrolling');
+const fill = async (p, name, pw) => { await p.fill('.si-user [name=username]', name); await p.fill('.si-user [name=password]', pw); await p.click('.si-user .btn'); };
+const home = async (p) => { await p.waitForURL(/\/maslul\//); await p.locator('#app:not([aria-busy]) main h1').first().waitFor(); };
+
+try {
+  console.log('1. the way in is off: nothing about it shows');
+  await dev('/dev/user-names', { on: false });
+  const O = await open(), po = O.page;
+  await po.goto(WEB + '/account/'); await po.locator('.door .btn').waitFor(); await po.waitForTimeout(500);
+  ok(await po.locator('.si-user form').count() === 0, 'sign-in screen: only Google');
+  await po.goto(WEB + '/welcome/'); await po.waitForTimeout(700);
+  ok(await po.locator('.named').count() === 0, 'entry page: only Google');
+  await O.context.close();
+
+  console.log('2. it is on: opening an account');
+  await dev('/dev/user-names', { on: true });
+  const N = await open(), p = N.page;
+  await p.goto(WEB + '/welcome/'); await p.locator('.first .named').waitFor(); await p.waitForTimeout(900); await shot(p, 'entry-1280');
+  await p.click('.first .named'); await p.locator('.si-user form').waitFor();
+  ok(/\/account\//.test(p.url()), 'the entry page leads to the sign-in screen');
+  await p.waitForTimeout(900); await shot(p, 'signin-1280'); await fits(p, 'sign-in 1280');
+  await fill(p, 'noa.levi', 'orbit-42-moon');
+  await p.locator('.si-user [role=alert]:visible').waitFor();
+  ok(/לא נכונים/.test(await p.locator('.si-user [role=alert]').innerText()), 'a name that does not exist: the same answer as a wrong password');
+  await p.click('.si-turn');
+  ok(await p.getAttribute('.si-user [name=password]', 'autocomplete') === 'new-password' && /יצירת חשבון/.test(await p.innerText('.si-user .btn')), 'one press turns the same fields into a new account');
+  await fill(p, 'נועה', 'orbit-42-moon');
+  ok(/אותיות באנגלית/.test(await p.locator('.si-user [role=alert]').innerText()), 'a name in Hebrew: what a name may hold');
+  await fill(p, 'noa.levi', 'short');
+  ok(/8 תווים/.test(await p.locator('.si-user [role=alert]').innerText()), 'a short password is refused');
+  await fill(p, 'noa.levi', '12345678');
+  await p.waitForFunction(() => /קלה מדי/.test(document.querySelector('.si-user [role=alert]').textContent));
+  ok(true, 'a password that is easy to guess is refused'); await shot(p, 'signup-error-1280');
+  await fill(p, 'Noa.Levi', 'orbit-42-moon');
+  await home(p); ok(true, 'the account opens and goes straight into the campus, with no form on the way');
+  await p.goto(WEB + '/account/'); await p.locator('#password').waitFor();
+  const mine = await p.locator('#app').innerText();
+  ok(/noa\.levi/.test(mine) && !/campus\.invalid/.test(await p.content()), 'the account page shows the user name, never the inner address');
+  await shot(p, 'account-1280');
+  await p.click('#password button'); await p.fill('#password .in', 'comet-77-tail'); await p.click('#password [type=submit]');
+  await p.locator('#password button', { hasText: 'החלפת סיסמה' }).waitFor(); ok(true, 'the password is changed');
+  await p.goto(WEB + '/maslul/#/me'); await p.locator('main h1').first().waitFor(); await p.waitForTimeout(700);
+  ok(!/campus\.invalid/.test(await p.locator('body').innerText()), 'the personal area does not show the inner address');
+  await N.context.close();
+
+  console.log('3. on phones: signing in');
+  for (const w of [390, 360]) {
+    const M = await open({ phone: w }), m = M.page;
+    await m.goto(WEB + '/account/'); await m.locator('.si-user form').waitFor(); await m.waitForTimeout(900);
+    await fits(m, 'sign-in ' + w); await shot(m, 'signin-' + w);
+    ok(await m.evaluate(() => [...document.querySelectorAll('.si-user input,.si-user button')].filter((b) => getComputedStyle(b).visibility === 'visible').every((b) => b.getBoundingClientRect().height >= 43.5)), 'every field and button is big enough for a finger, ' + w);
+    ok(await m.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.si-user .in')).fontSize) >= 16), 'an iPhone does not zoom into a field, ' + w);
+    if (w === 390) {
+      await fill(m, 'noa.levi', 'orbit-42-moon'); await m.locator('.si-user [role=alert]:visible').waitFor(); await shot(m, 'wrong-390');
+      ok(true, 'the old password does not work any more');
+      await fill(m, 'noa.levi', 'comet-77-tail'); await home(m); ok(true, 'the new one does');
+    } else {
+      await m.click('.si-turn'); await fill(m, 'noa.levi', 'another-88-star'); await m.locator('.si-user [role=alert]:visible').waitFor();
+      ok(/כבר תפוס/.test(await m.locator('.si-user [role=alert]').innerText()), 'a name that is taken');
+      await m.goto(WEB + '/welcome/'); await m.locator('.first .named').waitFor(); await m.waitForTimeout(700); await fits(m, 'entry ' + w); await shot(m, 'entry-' + w);
+    }
+    await M.context.close();
+  }
+
+  console.log('4. an admin');
+  const admin = await dev('/dev/session', { email: 'yahli@example.com', name: 'מנהל בדוי' });
+  const A = await open({ session: admin }), a = A.page;
+  await a.goto(WEB + '/account/'); await home(a);
+  await a.goto(WEB + '/maslul/#/manage/people');
+  const row = a.locator('.mng-p[data-person]', { hasText: 'noa.levi' }).first(); await row.waitFor();
+  ok(!/campus\.invalid/.test(await a.locator('#mng').innerText()), 'the people screen shows the user name, never the inner address');
+  ok(await a.locator('[data-act=pw-reset]').count() === 1, 'only an account with a password can have it reset');
+  await row.locator('summary').click(); await row.locator('[data-act=pw-reset]').click(); await a.waitForTimeout(300); await row.locator('[data-act=pw-reset]').click();
+  const note = a.locator('.mng-note'); await note.waitFor();
+  const temp = (/[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}/.exec(await note.innerText()) || [])[0];
+  ok(!!temp, 'the admin sees a temporary password, once', await note.innerText()); await a.waitForTimeout(500); await shot(a, 'reset-1280');
+  await a.fill('form[data-form=admin] [name=email]', 'nobody.here'); await a.click('form[data-form=admin] [type=submit]'); await a.click('form[data-form=admin] [type=submit]');
+  await a.waitForFunction(() => /לא קיים/.test(document.querySelector('#mng').innerText)).then(() => ok(true, 'a role for a user name that does not exist is refused'), () => ok(false, 'a role for a user name that does not exist is refused'));
+  await a.fill('form[data-form=commander] [name=email]', 'noa.levi'); await a.click('form[data-form=commander] [type=submit]');
+  await a.locator('[data-cmd="noa.levi@campus.invalid"]').waitFor(); ok(true, 'a commander is appointed by user name');
+  await A.context.close();
+
+  console.log('5. after the reset, and what is refused');
+  const R = await open(), r = R.page;
+  await r.goto(WEB + '/account/'); await r.locator('.si-user form').waitFor();
+  await fill(r, 'noa.levi', 'comet-77-tail'); await r.locator('.si-user [role=alert]:visible').waitFor(); ok(true, 'the password from before the reset is closed');
+  await fill(r, 'noa.levi', temp); await home(r); ok(true, 'the temporary one works');
+  const who = await r.evaluate(() => window.CampusAuth.me().then((m) => m.profile.id));
+  const e = await r.evaluate((id) => window.CampusAuth.resetPassword(id).then(() => 'reset', (x) => x.text), who);
+  ok(/אין לך הרשאה/.test(e), 'an account that is not an admin cannot reset a password', e);
+  await R.context.close();
+} catch (e) { fails.push('stopped: ' + String(e && e.message || e).split('\n')[0]); console.log(e); } finally { await dev('/dev/user-names', { on: false }).catch(() => {}); await browser.close(); }
+[...new Set(problems)].forEach((x) => console.log('  ! ' + x));
+console.log(`\nuser name and password: ${pass} checks passed, ${fails.length} failed` + (problems.length ? `, ${problems.length} page errors` : ''));
+process.exit(fails.length || problems.length ? 1 : 0);

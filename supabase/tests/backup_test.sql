@@ -57,7 +57,7 @@ alter table auth.users
   add column email_change_token_new character varying(255),
   add column email_change character varying(255),
   add column last_sign_in_at timestamptz,
-  add column raw_app_meta_data jsonb,
+  add column if not exists raw_app_meta_data jsonb,
   add column is_super_admin boolean,
   add column created_at timestamptz,
   add column updated_at timestamptz,
