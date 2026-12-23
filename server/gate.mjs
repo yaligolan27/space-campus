@@ -39,12 +39,16 @@
    Such an account opening one of these pages goes to the campus; a file answers 403 not_member.
    A course that is not in the campus list (courses/courses.json) is not published at all (tools/build_web.sh).
 
+   While the site is closed for renovations (server/lock.mjs) only an admin gets as far as these rules: `locked` below
+   answers everybody else first.
+
    Everything else is closed, including any folder added later. A path that tries to climb out of an open folder
    ("..", an encoded slash) is treated as closed.
 
    A static site cannot hide what is public elsewhere: while the GitHub repository is public, the chapter sources can be
    read there. docs/access.md says what is closed and what is not. */
 import { checkAccount } from './supabase-auth.mjs';
+import { lockOn, lockPage, MANAGER, MANAGER_DOOR } from './lock.mjs';
 
 export const COOKIE = 'campus_at';
 export const SIGN_IN_PAGE = '/account/';
@@ -191,9 +195,40 @@ export function newScreenFor(pathname) {
 }
 function wantsOld(request) { return /(?:^|;\s*)campus_old=1\s*(?:;|$)/.test(String(request.headers.get('cookie') || '')); }
 
+/* The site is closed for renovations (server/lock.mjs). null = the usual rules decide: the request comes from an admin,
+   or it is a file (never a page) that the usual rules open or refuse by themselves, with no material in it for a visitor.
+   Anything else gets the renovation page, also when the sign-in service cannot be asked. The one way in is the sign-in
+   page, for a browser that pressed "כניסת מנהלים" there. */
+const isManager = request => new RegExp('(?:^|;\\s*)' + MANAGER + '=1\\s*(?:;|$)').test(String(request.headers.get('cookie') || ''));
+async function locked(request, url, env) {
+  const p = url.pathname, token = tokenFrom(request);
+  const file = /\.(?!html?$)[a-z0-9]+$/i.test(p);
+  if (isPublic(p) && (file || p.startsWith('/api/'))) return null;             /* scripts, styles, fonts, robots.txt */
+  let who = { ok: false, reason: 'signin' };
+  if (token) { try { who = await checkAccount(token, env); } catch { return lockPage(); } }
+  if (who.ok && who.role === 'admin') return null;
+  const signInPage = /^\/account\/?$/.test(p);
+  if (signInPage && url.search === MANAGER_DOOR.slice(MANAGER_DOOR.indexOf('?'))) {
+    /* already signed in with an account that is not an admin's: the account page itself, where one can change accounts */
+    const to = who.ok ? SIGN_IN_PAGE : SIGN_IN_PAGE + '?next=' + encodeURIComponent('/maslul/');
+    return new Response(null, { status: 302, headers: { Location: to, 'Set-Cookie': `${MANAGER}=1; Path=/; Max-Age=${30 * 86400}; SameSite=Lax; Secure; HttpOnly`, 'Cache-Control': 'no-store', 'X-Campus-Gate': 'locked' } });
+  }
+  if (signInPage && isManager(request)) return null;
+  if (who.ok || who.reason === 'blocked' || who.reason === 'register') {
+    if (opensPage(request) || !file) return lockPage();
+    return new Response('{"error":"locked"}', { status: 503, headers: Object.assign(closedHeaders('locked'), { 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': '3600' }) });
+  }
+  if (opensPage(request)) return isManager(request) ? refuse(request, url, 'expired') : lockPage();   /* an admin whose hour ran out: through the sign-in page and back */
+  return file ? null : lockPage();
+}
+
 /* One request in, one answer out: pass() to let Vercel serve the file, or the response that closes the door. */
 export async function gate(request, env = {}) {
   const url = new URL(request.url);
+  if (lockOn(env) && inForce(request, env)) {
+    const closed = await locked(request, url, env);
+    if (closed) return closed;
+  }
   if (opensPage(request) && !wantsOld(request)) {
     const to = newScreenFor(url.pathname);
     if (to) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store', 'X-Campus-Gate': 'moved' } });

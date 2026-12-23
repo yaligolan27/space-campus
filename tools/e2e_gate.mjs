@@ -33,6 +33,7 @@ const doors = [].concat(JSON.parse(await readFile(join(here, 'vercel.json'), 'ut
 /* ---------- made-up accounts ---------- */
 const PEOPLE = {
   dana: { sub: 'u-dana', email: 'dana@example.com', name: 'דנה לוי', status: 'active', registered: true, member: true },   // in the in-person course (the door's answer)
+  adi: { sub: 'u-adi', email: 'adi@example.com', name: 'עדי מור', status: 'active', registered: true, member: true, admin: true },   // a campus admin
   ron: { sub: 'u-ron', email: 'ron@example.com', name: 'רון בר', status: 'active', registered: true },             // registered to the campus only
   noam: { sub: 'u-noam', email: 'noam@example.com', name: '', status: 'pending', registered: false },            // signs in for the first time
   gal: { sub: 'u-gal', email: 'gal@example.com', name: 'גל שחר', status: 'blocked', registered: true },
@@ -72,7 +73,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/sb/rest/v1/rpc/course_access') {
       counts.access++;
       const p = bySub[claimsOf(String(req.headers.authorization || '').split(' ')[1]).sub];
-      return send(200, 'application/json', JSON.stringify({ status: p ? p.door || p.status : 'none', member: !!(p && p.member), role: p && p.member ? 'trainee' : null }));
+      return send(200, 'application/json', JSON.stringify({ status: p ? p.door || p.status : 'none', member: !!(p && p.member), role: p && p.member ? (p.admin ? 'admin' : 'trainee') : null }));
     }
     if (doors.some((re) => re.test(url.pathname))) {
       const headers = new Headers();
@@ -92,7 +93,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 WEB = `http://127.0.0.1:${server.address().port}`; SB = WEB + '/sb';
-env = { SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
+env = { SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', CAMPUS_LOCK: 'off' };
 
 /* ---------- the browser ---------- */
 let pass = 0; const fails = [], problems = [];
@@ -427,6 +428,42 @@ try {
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor-phone.png') });
     await V.context.close();
   }
+  /* ---------- the renovation lock (server/lock.mjs) ---------- */
+  console.log('closed for renovations: one page for everybody, and the admins\' way in');
+  env.CAMPUS_LOCK = 'on';
+  {
+    const isLock = async (V) => /האתר עובר שיפוצים רציניים/.test(await V.page.locator('body').innerText());
+    for (const [width, height, name] of [[1280, 800, 'desktop'], [390, 844, 'phone']]) {
+      const V = await open(null, { width, height });
+      for (const p of ['/', '/welcome/', '/account/', '/maslul/#/course/apollo']) { await V.page.goto(WEB + p); ok(await isLock(V), `${name}, a visitor at ${p}: the renovation page`); }
+      ok(!(await V.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), name + ': nothing scrolls sideways');
+      if (SHOTS) { await V.page.waitForLoadState('networkidle'); await V.page.screenshot({ path: join(SHOTS, `lock-${name}.png`) }); }
+      await V.context.close();
+    }
+    const L = await open(PEOPLE.ron, { cookie: true });
+    await L.page.goto(WEB + '/maslul/'); ok(await isLock(L), 'a signed-in learner: the renovation page');
+    await L.context.close();
+
+    google = PEOPLE.adi;
+    const M = await open(null);
+    await M.page.goto(WEB + '/'); await M.page.getByRole('link', { name: 'כניסת מנהלים' }).click();
+    await M.page.locator('.signin button').first().click();
+    ok((await home(M)) === '/maslul/' && !(await isLock(M)), 'an admin: the button, Google, and the campus opens');
+    await M.page.goto(WEB + '/welcome/'); ok(!(await isLock(M)), 'and so does the landing page');
+    await M.context.close();
+
+    google = PEOPLE.ron;
+    const W = await open(null);
+    await W.page.goto(WEB + '/'); await W.page.getByRole('link', { name: 'כניסת מנהלים' }).click();
+    await W.page.locator('.signin button').first().click();
+    await W.page.waitForFunction(() => document.body.hasAttribute('data-locked'));
+    ok(await isLock(W), 'an account that is not an admin\'s ends on the renovation page');
+    await W.page.getByRole('link', { name: 'כניסת מנהלים' }).click();
+    ok(await W.page.getByRole('button', { name: 'כניסה עם חשבון אחר' }).waitFor().then(() => true, () => false), 'and pressing the button again lets the person change the account');
+    await W.context.close();
+  }
+  env.CAMPUS_LOCK = 'off';
+
   ok(problems.length === 0, 'no page errors: ' + problems.join(' | '));
 } catch (e) {
   /* a step that never happened: say where the browser was, so the failure can be read without running it again */

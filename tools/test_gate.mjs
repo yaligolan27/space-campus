@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { gate, isPublic, tokenFrom, COOKIE } from '../server/gate.mjs';
+import { LOCKED, LOGO, lockOn } from '../server/lock.mjs';
 import { _resetAuthCache } from '../server/supabase-auth.mjs';
 
 let pass = 0, fail = 0;
@@ -17,7 +18,7 @@ async function test(name, fn) {
 }
 
 const SB = 'https://proj.supabase.co';
-const env = { SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
+const env = { SUPABASE_URL: SB, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test', CAMPUS_LOCK: 'off' };
 const mk = () => generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const good = mk(), other = mk();
 const jwk = { ...good.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'ES256', use: 'sig' };
@@ -32,6 +33,8 @@ function jwt(claims = {}, { key = good.privateKey, kid = 'k1', alg = 'ES256' } =
 const ACCESS = {
   'u-active': { status: 'active', member: false, role: null },          // registered to the campus, not in the in-person course
   'u-trainee': { status: 'active', member: true, role: 'trainee' },
+  'u-lead': { status: 'active', member: true, role: 'lead' },
+  'u-admin': { status: 'active', member: true, role: 'admin' },
   'u-pending': { status: 'pending', member: false, role: null },
   'u-blocked': { status: 'blocked', member: false, role: null },
 };
@@ -344,6 +347,57 @@ await test('vercel.json: no redirect sends an address back to itself (a browser 
     const skips = (r.missing || []).some(m => m.type === 'query' && to.searchParams.has(m.key) && (m.value === undefined || new RegExp('^(?:' + m.value + ')$').test(to.searchParams.get(m.key))));
     assert.ok(skips, `redirect ${r.source} -> ${r.destination} matches its own destination; add "missing": [{ "type": "query", "key": … }]`);
   }
+});
+
+console.log('the renovation lock (server/lock.mjs)');
+const shut = Object.assign({}, env, { CAMPUS_LOCK: 'on' });
+const isLock = async (r, name) => { assert.equal(r.status, 503, name); assert.equal(r.headers.get('x-campus-gate'), 'locked', name); assert.match(r.headers.get('cache-control'), /no-store/); assert.match(await r.text(), /האתר עובר שיפוצים רציניים/, name); };
+const PAGES = ['/', '/index.html', '/?to=sys', '/welcome/', '/welcome', '/account/', '/account/?next=%2F', '/account/index%2Ehtml', '/maslul/', '/maslul/?to=sys/course', '/apollo/', '/apollo/04-orbit-types/', '/apollo-system/', '/apollo-system/schedule/', '/admin/', '/admin/media.html', '/old/', '/no-such-page'];
+await test('locked: every page is the renovation page, for a visitor, a learner, a trainee and the course staff', async () => {
+  _resetAuthCache();
+  for (const p of PAGES) {
+    await isLock(await ask(p, page, shut), 'visitor ' + p);
+    await isLock(await ask(p, Object.assign({}, page, { cookie: 'campus_known=1; campus_old=1' }), shut), 'known ' + p);
+    for (const sub of ['u-active', 'u-trainee', 'u-lead', 'u-pending', 'u-blocked']) await isLock(await ask(p, Object.assign({}, page, cookie(jwt({ sub }))), shut), sub + ' ' + p);
+    if (!/^\/(apollo|old|no-such)/.test(p) || p.startsWith('/apollo-system')) await isLock(await ask(p, { accept: '*/*' }, shut), 'not a browser ' + p);
+  }
+});
+await test('locked: no material to anybody but an admin; the frame files the sign-in page needs stay open', async () => {
+  _resetAuthCache();
+  for (const p of ['/maslul/data/apollo.json', '/hub/packs/apollo/ap04.json', '/apollo/04-orbit-types/videos/t1-he.mp4', '/courses/courses.json', '/hub/apollo-sims/04-orbit-types.html']) {
+    for (const h of [piece, Object.assign({}, piece, { cookie: 'campus_known=1; campus_manager=1' }), Object.assign({}, piece, cookie(jwt())), Object.assign({}, piece, cookie(jwt({ sub: 'u-lead' })))])
+      assert.ok([401, 503].includes((await ask(p, h, shut)).status), p);
+    assert.ok(opened(await ask(p, Object.assign({}, piece, cookie(jwt({ sub: 'u-admin' }))), shut)), 'admin ' + p);
+  }
+  for (const p of ['/assets/campus-auth.js', '/admin/vendor/supabase.js', '/robots.txt', '/api/apollo-schedule/']) assert.ok(opened(await ask(p, piece, shut)), p);
+});
+await test('locked: an admin uses the site by the usual rules, and gets in through "כניסת מנהלים"', async () => {
+  _resetAuthCache();
+  const admin = Object.assign({}, page, cookie(jwt({ sub: 'u-admin' })));
+  for (const p of ['/', '/maslul/', '/welcome/', '/account/', '/old/']) assert.ok(opened(await ask(p, admin, shut)), p);
+  assert.equal((await ask('/apollo/', admin, shut)).headers.get('x-campus-gate'), 'moved');
+  // the button: a cookie, and the sign-in page, which goes on to the campus
+  const go = await ask('/account/?manager=1', page, shut);
+  assert.equal(go.status, 302); assert.equal(go.headers.get('location'), '/account/?next=%2Fmaslul%2F'); assert.match(go.headers.get('set-cookie'), /^campus_manager=1; /);
+  const m = Object.assign({}, page, { cookie: 'campus_manager=1' });
+  assert.ok(opened(await ask('/account/?next=%2Fmaslul%2F', m, shut)));
+  assert.ok(opened(await ask('/account/', m, shut)));
+  // later, when the hour of the sign-in is over: through the sign-in page and back, not the renovation page
+  assert.equal((await ask('/maslul/?to=sys', m, shut)).headers.get('location'), '/account/?next=' + encodeURIComponent('/maslul/?to=sys'));
+  // signed in with another account: the account page, where the account can be changed, and never the campus
+  const learner = { cookie: `campus_manager=1; ${COOKIE}=${jwt()}` };
+  assert.equal((await ask('/account/?manager=1', Object.assign({}, page, learner), shut)).headers.get('location'), '/account/');
+  assert.ok(opened(await ask('/account/', Object.assign({}, page, learner), shut)));
+  await isLock(await ask('/maslul/', Object.assign({}, page, learner), shut), 'learner with the cookie');
+  // a forged token, or a sign-in service that is down: still closed
+  await isLock(await ask('/', Object.assign({}, page, cookie(jwt({ sub: 'u-admin' }, { key: other.privateKey }))), shut), 'forged');
+  _resetAuthCache(); dbDown = true;
+  try { await isLock(await ask('/', admin, shut), 'service down'); } finally { dbDown = false; }
+});
+await test('the lock follows server/lock.mjs, CAMPUS_LOCK overrides it, and a preview is not locked', async () => {
+  assert.equal(lockOn({}), LOCKED); assert.equal(lockOn({ CAMPUS_LOCK: 'off' }), false); assert.equal(lockOn({ CAMPUS_LOCK: 'on' }), true);
+  assert.ok(opened(await ask('/', page, Object.assign({}, shut, { VERCEL_ENV: 'preview' }))));
+  assert.equal(LOGO, readFileSync(new URL('../engine/logo-word.svg', import.meta.url), 'utf8').trim());
 });
 
 globalThis.fetch = realFetch;
