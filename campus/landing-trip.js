@@ -128,8 +128,10 @@
   function pOf(y) { y /= H; for (var i = 0; i < LEG.length; i++) { if (y <= LEG[i] || i === LEG.length - 1) return i + clamp(y / LEG[i], 0, 1); y -= LEG[i]; } return LEG.length; }
   function go(i, how) { scrollTo({ top: Math.ceil(yOf(i === 4 ? 4.02 : i)), behavior: how || 'smooth' }); }
   NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === 5 ? 'enter' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
+  /* a browser that doesn't know `overflow: clip` can still scroll inside the picture: back at once, and never at a press, or the button jumps away from under the finger */
+  stage.addEventListener('scroll', function () { stage.scrollTop = 0; });
   /* the keyboard, and a link to #enter, reach a part that is not on the screen: the page goes to its moment */
-  stage.addEventListener('focusin', function (e) { stage.scrollTop = 0; var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4) go(+q.getAttribute('data-at'), 'instant'); });
+  stage.addEventListener('focusin', function (e) { var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4) go(+q.getAttribute('data-at'), 'instant'); });
   document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(5, 'instant'); cur = 5; frame(5, t0); document.querySelector('.last .go').focus({ preventScroll: true }); });
 
   function size() { W = stage.clientWidth; H = stage.clientHeight; small = W < 760; S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q); }

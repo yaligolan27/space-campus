@@ -218,8 +218,20 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   check('way in: ?to= travels with every button', on.length === 3 && on.every((h) => /next=%2F%3Fto%3Dcourse%2Fapollo$/.test(h)), on.join(' '));
   await s.ctx.close();
 
+  /* whatever brings a button into view (the keyboard, a screen reader, a search in the page) may scroll the page, and never the
+     picture inside its own frame: the next press put it back, and the button jumped away from under the finger */
+  const g = await open({ moving: true, width: 1000, height: 620 });
+  const inside = await g.page.evaluate(() => { const st = document.getElementById('stage'), out = []; for (const q of ['.last .go', '.first .go']) for (const block of ['start', 'end', 'center']) { document.querySelector(q).scrollIntoView({ block, behavior: 'instant' }); out.push(Math.round(st.scrollTop)); } return out; });
+  check('way in: nothing scrolls inside the moving picture', inside.every((n) => n === 0), inside.join(' '));
+  await g.page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await g.page.waitForFunction(() => window.LandingTrip.at() === 0, null, { timeout: 20000 });
+  await g.page.evaluate(() => { document.querySelector('.first .go').scrollIntoView({ block: 'center', behavior: 'instant' }); return new Promise((r) => setTimeout(r, 900)); });
+  const at = await g.page.locator(HOME).boundingBox();
+  await g.page.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await g.page.mouse.down(); await g.page.waitForTimeout(90); await g.page.mouse.up();
+  check('way in: and the press that follows counts', await g.page.evaluate(() => window.__asked.length) === 1);
+  await g.ctx.close();
+
   const f = await open({ auth: { mode: 'fail', note: null }, moving: true, width: 1000, height: 620 });
-  /* the account page tidies ?next= out of the address, so look at what was asked for. Wait for the thing itself and not for a quiet network: a slow machine is busy drawing */
+  /* the account page tidies ?next= out of the address, so look at what was asked for. Wait for the thing itself and not for a quiet network */
   const [went] = await Promise.all([f.page.waitForRequest((r) => r.isNavigationRequest() && /\/account\//.test(r.url()), { timeout: 40000 }).then((r) => r.url(), () => 'no request, ' + f.page.url()), f.page.click(HOME)]);
   check('way in: when the sign-in cannot start, the plain link takes over', went === WANT, went);
   await f.page.waitForURL(/\/account\//, { timeout: 30000 }).catch(() => {});
