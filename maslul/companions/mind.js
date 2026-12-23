@@ -1537,7 +1537,6 @@ const SOLO = {
       if (chance(0.5)) {
         a.face(m.is('gabai') ? 'proud' : 'star');
         a.hands(null, [0.36, 1.46, 0.24]);
-        a.st.emote(a.head2.x, a.head2.y - a.st.size * 0.3, '!', 'idea');
         a.body.squash.v += 3;
         yield 0.5;
       }
@@ -2452,7 +2451,7 @@ class Mind {
       for (;;) {
         if (this.is(D.host) && D.front()) return;
         a.nearT = D.close(a);
-        a.sink = D.covers(a) ? 0.8 : st.cost(a.x, st.floor()) > 0.06 || st.w < 640 ? 0.3 : 0;
+        a.sink = D.covers(a) ? 0.8 : st.cost(a.x, st.floor()) > 0.06 || st.w < 640 ? 0.14 : 0;
         if (Math.abs(spot() - a.x) > 40) return;
         yield 0.5;
         if (st.time > T) {
@@ -2552,7 +2551,6 @@ class Mind {
       else if (k < 0.7) {
         if (G) {
           a.body.squash.v += 3;
-          st.emote(a.head2.x, a.head2.y - S * 0.24, '!', 'anger');
         } else {
           const h = a.head2;
           st.sparks.add(h.x + rnd(-12, 12), h.y, 0, 40, 0.9, 11, '#7cc7ee', 'tear');
@@ -2786,7 +2784,6 @@ class Mind {
         (function* () {
           a.face('angry');
           for (let i = 0; i < 3; i++) {
-            st.emote(a.head2.x + rnd(-20, 20), a.head2.y - st.size * 0.3, any(['!', '#', '*']), 'anger');
             st.sparks.burst(a.head2.x, a.head2.y - st.size * 0.3, 5, 'smoke', ['#e2e5ee', '#c9cedb'], 90, 16);
           }
           a.hands([0.26, 0.72, 0.1], [0.26, 0.72, 0.1]);
@@ -3866,7 +3863,6 @@ export class Director {
           }
           a.face(any(['think', 'curious', 'think']));
           a.body.head.z.t = rnd(-0.2, 0.2);
-          if (t % 3 === 1) st.emote(a.head2.x + rnd(-14, 14), a.head2.y - st.size * 0.3, '?', 'idea');
         }
       })(),
       6,

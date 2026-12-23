@@ -9,7 +9,7 @@ const M = (color, o) => new T.MeshPhysicalMaterial({ color, roughness: 0.55, cle
   };
 const MAKE = {
   book(g, who) {
-    const c = M(who === 'riki' ? '#1f8aa5' : '#8e2f3c'),
+    const c = M(who === 'riki' ? '#24425c' : '#5b2a2d', { roughness: 0.85, clearcoat: 0.05 }),
       p = M('#fbf6e8', { clearcoat: 0, roughness: 0.9 });
     for (const s of [1, -1]) {
       const h = new T.Group();
@@ -17,18 +17,23 @@ const MAKE = {
       h.rotation.y = s * 0.32;
       g.add(h);
     }
-    const i = new T.Mesh(new T.SphereGeometry(0.036, 20, 14), M('#ffd166')),
-      r = new T.Mesh(new T.TorusGeometry(0.056, 0.007, 8, 30), M('#fff3d0'));
-    i.scale.z = 0.3;
-    r.rotation.set(1.1, 0.3, 0);
-    const k = new T.Group();
-    k.add(i, r);
-    k.position.set(0.1, 0.01, 0.055);
+    // a thin line stamped on the cover
+    const k = new T.Group(),
+      l = M('#c9a86a', { metalness: 0.7, roughness: 0.4 });
+    k.add(
+      box(0.15, 0.0025, 0.002, l, 0, 0.1),
+      box(0.15, 0.0025, 0.002, l, 0, -0.1),
+      box(0.0025, 0.2, 0.002, l, 0.075),
+      box(0.0025, 0.2, 0.002, l, -0.075),
+      box(0.07, 0.004, 0.002, l, 0, 0.04),
+      box(0.045, 0.004, 0.002, l, 0, 0.022),
+    );
+    k.position.set(0.1, 0, 0.0535);
     k.rotation.y = 0.32;
     g.add(k);
   },
   mug(g, who) {
-    const c = M(who === 'riki' ? '#ef8f9f' : '#f4f1ea'),
+    const c = M(who === 'riki' ? '#d98b80' : '#eceae4'),
       b = new T.Mesh(new T.CylinderGeometry(0.062, 0.054, 0.12, 26), c),
       i = new T.Mesh(new T.CylinderGeometry(0.054, 0.054, 0.004, 24), M(who === 'riki' ? '#6b3f2a' : '#2c1a12')),
       h = new T.Mesh(new T.TorusGeometry(0.036, 0.011, 10, 24, Math.PI * 1.2), c);
@@ -38,8 +43,8 @@ const MAKE = {
     g.add(b, i, h);
   },
   scope(g, who) {
-    const a = M('#d8a54a', { metalness: 0.5, roughness: 0.3 }),
-      d = M('#24314a');
+    const a = M('#a9afb7', { metalness: 0.85, roughness: 0.32 }),
+      d = M('#20252c');
     for (const [r0, r1, l, y, m] of [
       [0.034, 0.03, 0.12, 0, a],
       [0.042, 0.036, 0.14, 0.125, d],
@@ -53,9 +58,9 @@ const MAKE = {
   },
   // the cover of the notebook faces the visitor, the page faces her
   pad(g) {
-    const c = M('#ef8f9f'),
+    const c = M('#d98b80', { roughness: 0.8, clearcoat: 0.05 }),
       p = M('#fbf6e8', { clearcoat: 0, roughness: 0.9 }),
-      y = M('#ffd166'),
+      y = M('#f0d9a6'),
       s = new T.Shape();
     g.add(box(0.2, 0.25, 0.012, c, 0, 0, 0.012), box(0.186, 0.236, 0.016, p, 0, 0, 0));
     for (let i = 0; i < 10; i++) {
@@ -74,7 +79,7 @@ const MAKE = {
     }
   },
   pencil(g) {
-    const b = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.15, 6), M('#ffd166')),
+    const b = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.15, 6), M('#d9b26a')),
       t = new T.Mesh(new T.ConeGeometry(0.011, 0.03, 6), M('#4a3524')),
       e = new T.Mesh(new T.CylinderGeometry(0.0115, 0.0115, 0.022, 10), M('#ef6f6c'));
     t.rotation.x = Math.PI;
@@ -136,7 +141,7 @@ export class Prop {
       const L = b.LeftHand.o.getWorldPosition(this.w);
       g.position.copy(R).add(L).multiplyScalar(0.5);
       g.position.y += 0.07 * S;
-      g.position.z += 0.13 * S;
+      g.position.z += 0.175 * S;
       g.rotation.set(-0.55, a.body.yaw.x * 0.8, 0);
     } else if (this.kind === 'pad') {
       const L = b.LeftHand.o.getWorldPosition(this.w);

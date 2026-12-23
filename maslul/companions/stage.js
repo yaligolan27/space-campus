@@ -2,8 +2,8 @@
 // and knows where they may stand: the bottom of the screen and the top edge of the cards (page.ledge, from index.js).
 // Nobody rests on top of words and controls (page.keep). All positions are in screen pixels; (x, y) is where the feet are.
 import * as T from './vendor/three.module.min.js';
-import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
 import { Body, loadModel } from './body.js';
+import { studio } from './light.js';
 import { Voice } from './voice.js';
 
 export const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a)),
@@ -38,8 +38,8 @@ export class Stage {
     r.setClearColor(0, 0);
     const s = (this.scene = new T.Scene()),
       pm = new T.PMREMGenerator(r);
-    s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    s.environmentIntensity = 0.42;
+    s.environment = pm.fromScene(studio(), 0.02).texture;
+    s.environmentIntensity = 0.62;
     pm.dispose();
     const L = (h, i, x, y, z) => {
       const l = new T.DirectionalLight(h, i);
@@ -47,16 +47,16 @@ export class Stage {
       s.add(l);
       return l;
     };
-    L('#fff4e6', 1.55, -2, 3, 5);
-    L('#cfe0ff', 0.5, 4, 1, 3);
-    L('#ffffff', 0.8, 0, 3, -4);
-    s.add(new T.HemisphereLight('#ffffff', '#b9b3c9', 0.55));
+    L('#fff1e2', 1.75, -1.6, 2.2, 5); // the window
+    L('#bcd4ff', 0.9, 3, 1.4, -3); // two edges of light from behind
+    L('#ffffff', 0.7, -3, 2, -3);
+    s.add(new T.HemisphereLight('#ffffff', '#d8c4bc', 0.9));
     this.cam = new T.PerspectiveCamera(20, 1, 200, 6000);
     this.cam.position.z = D;
     this.voice = new Voice(base + 'voice/');
     this.sparks = new Sparks(s);
     this.ball = new Ball(this);
-    this.q = 2;
+    this.q = COARSE.matches ? 3 : 2; // small characters need every pixel of a phone
     this.slow = 0;
     this.k = this.kT = 1;
     this.props = new Set();
@@ -111,7 +111,7 @@ export class Stage {
     this.cam.fov = (2 * Math.atan(h / 2 / D) * 180) / Math.PI;
     this.cam.updateProjectionMatrix();
     this.cam.updateMatrixWorld();
-    this.full = clamp(Math.min(w * 0.3, h * 0.27), 104, 205);
+    this.full = clamp(Math.min(w * 0.32, h * 0.29), 112, 232);
     this.scale(this.k);
   }
   scale(k) {
@@ -254,7 +254,7 @@ export class Stage {
     if (real > 0.036) this.slow++;
     else this.slow = Math.max(0, this.slow - 0.5);
     if (this.slow > 50 && this.q > 1) {
-      this.q = this.q > 1.5 ? 1.5 : 1;
+      this.q = this.q > 2 ? 2 : this.q > 1.5 ? 1.5 : 1;
       this.slow = 0;
       this.resize();
     }
@@ -366,48 +366,76 @@ export class Stage {
   }
   rocket() {
     if (this.rocketTick) return;
+    // a slender two-stage launcher: white body, dark joint between the stages, four fins and an engine bell
     const g = new T.Group(),
-      M = (c, o) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.6, ...o }),
-      p = [
-        [0, 1],
-        [0.1, 0.86],
-        [0.19, 0.6],
-        [0.22, 0.25],
-        [0.2, -0.2],
-        [0.15, -0.42],
-        [0, -0.42],
-      ].map((a) => new T.Vector2(...a));
-    g.add(new T.Mesh(new T.LatheGeometry(p, 32), M('#f5f1e6')));
-    const nose = new T.Mesh(
-      new T.LatheGeometry(
-        [
-          [0, 1.02],
-          [0.105, 0.865],
-          [0.168, 0.68],
-          [0, 0.68],
-        ].map((a) => new T.Vector2(...a)),
-        32,
-      ),
-      M('#f0584c'),
+      M = (c, o) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.42, clearcoat: 0.35, ...o }),
+      white = M('#eef0f2'),
+      dark = M('#1d2229', { roughness: 0.6 }),
+      metal = M('#8d949d', { metalness: 0.8, roughness: 0.35 }),
+      turn = (points, m) =>
+        g.add(
+          new T.Mesh(
+            new T.LatheGeometry(
+              points.map((a) => new T.Vector2(...a)),
+              40,
+            ),
+            m,
+          ),
+        );
+    turn(
+      [
+        [0.082, -0.36],
+        [0.082, 0.3],
+      ],
+      white,
     );
-    g.add(nose);
-    const win = new T.Mesh(new T.SphereGeometry(0.085, 24, 16), M('#6fd0ee', { emissive: '#1b5b77', emissiveIntensity: 0.4 }));
-    win.position.set(0, 0.34, 0.16);
-    win.scale.z = 0.5;
-    g.add(win);
-    const ring = new T.Mesh(new T.TorusGeometry(0.092, 0.02, 10, 30), M('#1d5560'));
-    ring.position.set(0, 0.34, 0.185);
-    g.add(ring);
-    for (let i = 0; i < 3; i++) {
+    turn(
+      [
+        [0.0835, 0.3],
+        [0.0835, 0.38],
+      ],
+      dark,
+    );
+    turn(
+      [
+        [0.082, 0.38],
+        [0.082, 0.62],
+        [0.1, 0.66],
+        [0.1, 0.82],
+        [0.088, 0.9],
+        [0.06, 0.97],
+        [0.025, 1.015],
+        [0, 1.025],
+      ],
+      white,
+    );
+    turn(
+      [
+        [0.0835, -0.36],
+        [0.0835, -0.31],
+      ],
+      dark,
+    );
+    turn(
+      [
+        [0.03, -0.35],
+        [0.045, -0.4],
+        [0.06, -0.46],
+      ],
+      metal,
+    );
+    metal.side = T.DoubleSide;
+    for (let i = 0; i < 4; i++) {
       const s = new T.Shape();
-      s.moveTo(0, 0.1);
-      s.quadraticCurveTo(0.26, -0.05, 0.24, -0.5);
-      s.lineTo(0, -0.3);
-      const f = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.04, bevelSize: 0.01, bevelThickness: 0.01 }), M('#f0584c'));
-      f.position.set(0.13, 0, -0.02);
+      s.moveTo(0, 0);
+      s.lineTo(0.085, -0.1);
+      s.lineTo(0.085, -0.17);
+      s.lineTo(0, -0.15);
+      const f = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.008, bevelEnabled: false }), dark);
+      f.position.set(0.08, -0.2, -0.004);
       const h = new T.Group();
       h.add(f);
-      h.rotation.y = i * 2.094 + 0.5;
+      h.rotation.y = (i * Math.PI) / 2 + 0.4;
       g.add(h);
     }
     const x0 = rnd(this.w * 0.2, this.w * 0.8),
@@ -432,13 +460,13 @@ export class Stage {
       this.rocketAt = { x, y };
       for (let i = 0; i < 4; i++)
         this.sparks.add(
-          x + rnd(-9, 9) - Math.sin(lean) * S * 0.4,
+          x + rnd(-5, 5) - Math.sin(lean) * S * 0.4,
           y + S * 0.48,
           rnd(-40, 40) - dir * 30,
           rnd(80, 260),
           rnd(0.5, 1.2),
-          rnd(12, 30),
-          any(['#ffb347', '#ff7a45', '#fff0c0', '#d9dde6', '#c4c9d6']),
+          rnd(9, 24),
+          any(['#ffd9a0', '#ffb56b', '#fff4dc', '#d9dde6', '#c4c9d6']),
           'smoke',
         );
       if (y < -S * 1.6) {
@@ -577,33 +605,21 @@ class Ball {
     this.vx = 0;
     this.vy = 0;
     const g = (this.g = new T.Group()),
-      c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 64;
-    const x = c.getContext('2d');
-    ['#f7b267', '#f4845f', '#f7b267', '#f9d29a', '#f25c54', '#f7b267', '#f4845f', '#f9d29a'].forEach((k, i) => {
-      x.fillStyle = k;
-      x.fillRect(0, i * 8, 128, 9);
-    });
-    x.fillStyle = '#d9483f';
-    x.beginPath();
-    x.ellipse(40, 38, 10, 5, 0, 0, 7);
-    x.fill();
-    const t = new T.CanvasTexture(c);
+      t = new T.TextureLoader().load(st.base + 'globe.webp'); // a real photograph of the Earth, as a small globe
     t.colorSpace = T.SRGBColorSpace;
-    g.add((this.m = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.MeshPhysicalMaterial({ map: t, roughness: 0.5, clearcoat: 0.4 }))));
-    const r = new T.Mesh(
-      new T.RingGeometry(1.35, 1.95, 48),
-      new T.MeshStandardMaterial({ color: '#8fd3e8', side: 2, transparent: true, opacity: 0.85, roughness: 0.5 }),
+    t.anisotropy = 4;
+    g.add(
+      (this.m = new T.Mesh(
+        new T.SphereGeometry(1, 40, 28),
+        new T.MeshPhysicalMaterial({ map: t, color: '#ffffff', roughness: 0.45, clearcoat: 0.7, clearcoatRoughness: 0.12 }),
+      )),
     );
-    r.rotation.x = 1.25;
-    g.add(r);
     g.rotation.z = 0.3;
     g.visible = false;
     st.scene.add(g);
     const b = (this.el = document.createElement('button'));
     b.className = 'lv-hit';
-    b.setAttribute('aria-label', 'כוכב לכת קטן. אפשר לזרוק');
+    b.setAttribute('aria-label', 'כדור הארץ קטן. אפשר לזרוק');
     b.hidden = true;
     st.layer.append(b);
     drag(b, this, st, () => {
@@ -613,7 +629,7 @@ class Ball {
     });
   }
   get r() {
-    return this.st.size * 0.09;
+    return this.st.size * 0.1;
   }
   show(x, y, vx = 0, vy = 0) {
     this.on = true;
@@ -625,7 +641,7 @@ class Ball {
     this.idle = 0;
     this.g.visible = true;
     this.el.hidden = false;
-    this.st.sparks.burst(x, y, 10, 'star', ['#ffd166', '#8fd3e8'], 120, 12);
+    this.st.sparks.burst(x, y, 8, 'smoke', ['#e8eef6', '#bcd3ee'], 110, 9);
   }
   hide() {
     if (!this.on) return;
@@ -842,13 +858,18 @@ export class Actor {
     this.bub.hidden = true;
     st.layer.append(this.bub);
     const sh = document.createElement('canvas');
-    sh.width = sh.height = 64;
+    sh.width = sh.height = 128;
     const x = sh.getContext('2d'),
-      g = x.createRadialGradient(32, 32, 2, 32, 32, 31);
-    g.addColorStop(0, 'rgba(20,16,40,.42)');
-    g.addColorStop(1, 'rgba(20,16,40,0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 64, 64);
+      spot = (r, a, m) => {
+        const g = x.createRadialGradient(64, 64, r * m, 64, 64, r);
+        g.addColorStop(0, `rgba(10,12,22,${a})`);
+        g.addColorStop(0.5, `rgba(10,12,22,${a * 0.42})`);
+        g.addColorStop(1, 'rgba(10,12,22,0)');
+        x.fillStyle = g;
+        x.fillRect(0, 0, 128, 128);
+      };
+    spot(63, 0.3, 0.05); // the wide soft one
+    spot(38, 0.5, 0.2); // where the boots touch
     this.shadow = new T.Mesh(
       new T.PlaneGeometry(1, 1),
       new T.MeshBasicMaterial({ map: new T.CanvasTexture(sh), transparent: true, depthWrite: false, toneMapped: false }),
