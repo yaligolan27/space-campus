@@ -804,8 +804,9 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
       await gpg.waitForSelector('#glBody .gl-v iframe', { timeout: 8000 }).catch(() => {});
       const simFrame = async (th) => { await gpg.waitForFunction((t) => { const f = document.querySelector('#glBody .gl-v iframe'); return f && f.getAttribute('src').includes('.html?gl=' + t + '#'); }, th, { timeout: 8000 }).catch(() => {});
         /* the src is set first and the frame loads a moment later (the cards are drawn again when they come in sight) */
-        let fr = null;
-        for (let i = 0; i < 40 && !fr; i++) { fr = gpg.frames().find((f) => f.url().includes('-sims/') && f.url().includes('?gl=' + th + '#')); if (!fr) await gpg.waitForTimeout(200); }
+        let fr = null; const el = gpg.locator('#glBody .gl-v iframe').first();
+        await el.scrollIntoViewIfNeeded();                       /* a drawing is made only when its card is in sight, and the list may have opened further down */
+        for (let i = 0; i < 40 && !fr; i++) { fr = await (await el.elementHandle()).contentFrame(); if (!fr || !fr.url().includes('?gl=' + th + '#')) { fr = null; await gpg.waitForTimeout(200); } }
         if (!fr) return null;
         await fr.waitForSelector('#fig .sim-stage, #fig .sim-missing', { timeout: 8000 }).catch(() => {});
         return fr.evaluate(() => ({ c: document.documentElement.className, fig: getComputedStyle(document.getElementById('fig')).backgroundColor, body: getComputedStyle(document.body).backgroundColor, pad: getComputedStyle(document.getElementById('fig')).paddingTop, ink: getComputedStyle(document.getElementById('fig')).getPropertyValue('--text').trim(), drawn: !!document.querySelector('#fig .sim-stage canvas') })); };
