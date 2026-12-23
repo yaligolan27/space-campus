@@ -707,8 +707,11 @@
       w.classList.add('lines');
     }
     function fit(e) {                                            /* a formula is large, and as wide as the column at most */
-      var m = e.querySelector('math'); if (!m || !e.clientWidth) return; m.style.fontSize = '';
-      var k = (e.clientWidth - 4) / (m.firstElementChild || m).getBoundingClientRect().width; if (k < 1) m.style.fontSize = Math.max(0.5, k * 0.98) + 'em';
+      var m = e.querySelector('math'), em = 1, i, k; if (!m || !e.clientWidth) return; m.style.fontSize = '';
+      for (i = 0; i < 4 && em > 0.5; i++) {                      /* roots, brackets and fractions do not shrink in step with the letters, so the result is measured again */
+        k = (e.clientWidth - 4) / (m.firstElementChild || m).getBoundingClientRect().width; if (k >= 1) return;
+        em = Math.max(0.5, em * k * 0.98); m.style.fontSize = em + 'em';
+      }
     }
 
     var DO = {
