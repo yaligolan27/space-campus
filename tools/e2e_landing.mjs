@@ -96,7 +96,8 @@ for (const [name, width, height, scheme, phone, moving] of [['computer-moving', 
   const fonts = await v.page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('700 20px Rubik')));
   check(name + ': the Rubik font is loaded from the site', fonts && v.paths.some((p) => /\/assets\/fonts\/Rubik-hebrew/.test(p)));
   await v.page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); } scrollTo({ top: 0, behavior: 'instant' }); });   /* the pictures further down load on the way */
-  await v.page.waitForLoadState('networkidle');
+  /* never 'networkidle' on the moving picture: the browser does not call a page quiet as long as it draws without a stop */
+  await v.page.waitForFunction(() => Array.from(document.images).every((i) => !i.getClientRects().length || (i.complete && i.naturalWidth)), null, { timeout: 20000 }).catch(() => { /* the next line says which */ });
   const imgs = await v.page.evaluate(() => Array.from(document.images).filter((i) => i.getClientRects().length && (!i.complete || !i.naturalWidth)).map((i) => i.getAttribute('src')));
   check(name + ': every picture loaded', imgs.length === 0, imgs.join(' '));
   if (!moving) check(name + ': all the words are there to read', JSON.stringify(await words(v.page)) === JSON.stringify(SAY), JSON.stringify(await words(v.page)));
