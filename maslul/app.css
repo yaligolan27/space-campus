@@ -291,7 +291,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
    topics is the one that rolls, so that the button is always in view ---- */
 @media (min-width:761px) and (max-height:700px){
   :root{--barh:66px}
-  .home{padding-bottom:16px}
+  .home{padding-bottom:16px}.day::before{bottom:-16px}      /* the shade ends with the window: below it, it would make a scroll bar */
   .course{min-height:0}
   .course .lead{display:flex;flex-direction:column;box-sizing:border-box;max-height:100%;padding-block:2px 16px}
   .course .lead>*{flex:none}

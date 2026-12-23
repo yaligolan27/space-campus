@@ -341,7 +341,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
   .les-1 .btn{flex:1 1 100%;min-width:0;white-space:normal}
   .ck .les-1 .btn,.les-1 .les-whole{flex:0 0 auto}
   .les-1 .les-whole{display:inline-flex}
-  .les-p.k-film{align-content:start;padding-top:calc(var(--barh) + 5svh)}
+  .les-p.k-film{align-content:center;padding-top:calc(var(--barh) - 3svh)}
   .k-film .les-in{gap:22px;padding-bottom:56px}
   .les-v{width:100vw;margin-inline:-20px}
   .les-v video{border-radius:0}
