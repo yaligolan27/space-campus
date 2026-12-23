@@ -165,10 +165,12 @@ export class Prop {
         this.st.sparks.add(p.x + rnd(-4, 4), p.y - S * 0.08, rnd(-6, 6), rnd(-34, -18), rnd(0.7, 1.2), rnd(7, 13), '#dfe4ee', 'smoke');
       }
     } else if (this.kind === 'scope') {
-      const H = a.body.b.Head.o.getWorldPosition(this.w);
-      const d = this.dir || 1;
-      g.position.set(H.x + d * 0.1 * S, H.y + 0.19 * S, H.z + 0.34 * S);
+      // the small end stands right in front of one eye and the tube passes through both hands, whatever the size of the head
+      const d = this.dir || 1,
+        e = a.body.live.eyes.find((q) => q.side === -d) || a.body.live.eyes[0];
       g.rotation.set(0.25, 0, -d * (0.95 + Math.sin(this.t * 0.7) * 0.12));
+      e.o.parent.localToWorld(g.position.copy(e.o.position).add(this.w.set(0, 0, e.r + 0.06)));
+      g.position.add(this.w.set(0, 0.07 * g.scale.x, 0).applyEuler(g.rotation));
     } else {
       g.position.copy(R);
       g.position.y += 0.05 * S;

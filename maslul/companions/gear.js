@@ -199,6 +199,7 @@ export class Glasses {
   constructor(G, group) {
     const g = (this.g = new T.Group()),
       M = new T.MeshPhysicalMaterial({ map: tortoise(), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.1 }),
+      matt = new T.MeshStandardMaterial({ map: M.map, color: '#8d8683', roughness: 0.75, envMapIntensity: 0.35 }), // the arms: seen edge on, a gloss turns them white
       metal = new T.MeshStandardMaterial({ color: '#d8c39a', roughness: 0.25, metalness: 0.9 });
     this.G = G;
     this.glint = [];
@@ -250,7 +251,7 @@ export class Glasses {
       g.add(o);
       const a = V(E[0] + s * G.r * 1.04, E[1] + G.r * 0.28, E[2] - s * E[0] * 0 - 0.012 - G.r * Math.sin(G.wrap ?? 0.16)),
         e = V(s * G.ear[0], G.ear[1], G.ear[2]),
-        arm = new T.Mesh(new T.BoxGeometry(G.tube * 1.1, G.tube * 2.1, a.distanceTo(e)), M);
+        arm = new T.Mesh(new T.BoxGeometry(G.tube * 1.1, G.tube * 2.1, a.distanceTo(e)), matt);
       arm.position.copy(a).add(e).multiplyScalar(0.5);
       arm.quaternion.setFromUnitVectors(V(0, 0, 1), a.clone().sub(e).normalize());
       g.add(arm);
