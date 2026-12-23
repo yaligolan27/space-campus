@@ -319,7 +319,7 @@ try {
     ok(!!(await V.door()), 'and the door cookie with it');
     google = null;                                                   /* a trip to Google would fail the next check */
     V.seen.length = 0;
-    await V.page.locator('a.btn.pri').first().click();
+    await V.page.locator('a.go[data-home]').first().click();
     const where = await home(V);
     ok(where !== '' && !V.seen.includes('/account/'), 'its button goes straight into the campus, without Google (' + V.seen.join(' > ') + ')');
     await V.context.close();

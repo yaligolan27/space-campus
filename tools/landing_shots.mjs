@@ -70,6 +70,8 @@ const jobs = [
   /* 2. the page itself: only the picture, without the words */
   ...[['wide', 1600, 900, [['open', 0], ['orbits', 1], ['pass', 2], ['downlink', 3]]], ['phone', 450, 900, [['open-m', 0], ['orbits-m', 1], ['pass-m', 2], ['downlink-m', 3]]]].map(([, width, height, list]) => async () => {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 700 ? 2 : 1.2 }), p = await ctx.newPage();
+    /* this machine has no graphics card, and the page does not draw the moving picture on such a one */
+    await p.addInitScript(() => { const get = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (k) { return k === 37446 ? 'a graphics card' : get.call(this, k); }; });
     await p.goto(BASE.replace('/maslul/', '/welcome/')); await p.evaluate(() => window.LandingTrip.ok);
     await p.addStyleTag({ content: '.lbar,.say,.dots,.cue,.iss{display:none!important}.stage canvas{transition:none!important;opacity:1!important}' });
     for (const [name, at] of list) { await p.evaluate((q) => window.LandingTrip.hold(q, 3), at); await p.waitForTimeout(100); await p.screenshot({ path: join(TMP, name + '.png') }); }

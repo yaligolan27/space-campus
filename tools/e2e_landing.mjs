@@ -58,18 +58,26 @@ function standIn({ mode, note }) {
 }
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });   /* the Earth is drawn with WebGL, also on a machine without a graphics card */
-async function open({ width = 1440, height = 900, scheme = 'light', phone = false, moving = false, auth = { mode: 'go', note: null }, kept = null, path = '/welcome/', before = null } = {}) {
+/* The machine of the test has no graphics card, and the page does not draw the moving picture on such a one. Here it is told
+   that there is a card, and the picture is drawn small, so that the machine keeps up. */
+const withCard = () => {
+  const get = WebGL2RenderingContext.prototype.getParameter;
+  WebGL2RenderingContext.prototype.getParameter = function (k) { return k === 37446 || k === this.RENDERER ? 'a graphics card' : get.call(this, k); };
+  Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.4 });
+};
+async function open({ width = 1440, height = 900, scheme = 'light', phone = false, moving = false, auth = { mode: 'go', note: null }, kept = null, path = '/welcome/', before = null, card = moving } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, hasTouch: phone, isMobile: phone, reducedMotion: moving ? 'no-preference' : 'reduce' });
   const page = await ctx.newPage();
   const errors = [], paths = [], outside = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE) outside.push(r.url()); else paths.push(u.pathname); });
+  if (card) await page.addInitScript(withCard);
   if (auth && path === '/welcome/') await page.addInitScript(standIn, auth);
   if (kept) await page.addInitScript((k) => { for (const x in k) try { localStorage.setItem(x, k[x]); } catch (e) { /* ignore */ } }, kept);
   if (path !== '/welcome/') await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   if (before) await before(page);
-  await page.goto(BASE + path, { waitUntil: 'networkidle' });
+  await page.goto(BASE + path, { waitUntil: moving && card ? 'load' : 'networkidle' });
   if (moving) await page.evaluate(() => window.LandingTrip && window.LandingTrip.ok.catch(() => {}));
   return { ctx, page, errors, paths, outside };
 }
@@ -165,6 +173,9 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   const none = await open({ moving: true, before: (q) => q.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; }) });
   check('no WebGL: the still page, with all its words', !(await none.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(none.page)).length === 4 && none.errors.length === 0, none.errors.join(' | '));
   await none.ctx.close();
+  const soft = await open({ moving: true, card: false });
+  check('a computer with no graphics card: the still page, with all its words', !(await soft.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(soft.page)).length === 4 && soft.errors.length === 0, soft.errors.join(' | '));
+  await soft.ctx.close();
   const miss = await open({ moving: true, before: (q) => q.route(/globe\/day/, (r) => r.abort()) });
   check('a picture of the Earth that does not come: the still page, with all its words', !(await miss.page.evaluate(() => document.documentElement.classList.contains('trip'))) && (await words(miss.page)).length === 4 && await miss.page.evaluate(() => document.getElementById('courses').getBoundingClientRect().height > 0 && getComputedStyle(document.getElementById('courses')).visibility === 'visible' && [...document.querySelectorAll('.say,#phn,#scr,#iss')].every((e) => !e.style.opacity && !e.style.visibility)));
   await miss.ctx.close();

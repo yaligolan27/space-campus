@@ -4,6 +4,9 @@ window.EarthScene = function (gl, ov) {
   'use strict';
   var g = gl.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!g) return null;
+  /* a computer with no graphics card to use draws this picture about three times a second and is stuck with it: it gets the photographs */
+  var card = g.getExtension('WEBGL_debug_renderer_info');
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(g.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : g.RENDERER))) return null;
   var x = ov.getContext('2d'), D = Math.PI / 180, aniso = g.getExtension('EXT_texture_filter_anisotropic');
   var VS = '#version 300 es\nin vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
   var FS = `#version 300 es
