@@ -40,10 +40,12 @@ select t.ok((campus.register('noa', '') -> 'profile' ->> 'status') = 'active', '
 -- תפקיד לשם משתמש: רק לחשבון קיים
 select set_config('request.jwt.claim.sub', t.u(1)::text, true);
 select t.fails($$select campus.admin_add_admin('dana@campus.invalid')$$, 'username not found: dana');
-select t.fails($$select campus.admin_invite(array['dana@campus.invalid']); insert into campus.invites (email) values ('dana@campus.invalid')$$, 'username not found: dana');
-select t.fails($$select campus.admin_set_commander('dana@campus.invalid', true)$$, 'username not found: dana');
+select t.ok(campus.admin_invite(array['dana@campus.invalid', 'real@example.com'])::text ~ 'invalid.*invited|"invalid"', 'a list goes on after a user name that does not exist');
+select t.ok(exists (select 1 from campus.invites where email = 'real@example.com') and not exists (select 1 from campus.invites where email = 'dana@campus.invalid'), 'the address after it is invited, the missing name is not');
+select t.fails($$insert into campus.invites (email) values ('dana@campus.invalid')$$, 'username not found: dana');
+select t.fails($$select campus.admin_set_commander('dana@campus.invalid', true)$$, 'invalid email');
 select campus.admin_set_commander('noa@campus.invalid', true);
-select t.fails($$select campus.team_add(array['dana@campus.invalid'], 'noa@campus.invalid')$$, 'username not found: dana');
+select t.ok(campus.team_add(array['dana@campus.invalid'], 'noa@campus.invalid')::text like '%"invalid"%', 'a missing name on the list of a commander is told');
 select t.ok(exists (select 1 from campus.campus_commanders where email = 'noa@campus.invalid'), 'an existing user name is appointed');
 
 -- איפוס: רק מנהל, רק לשם משתמש, לא לעצמו, ונרשם ביומן

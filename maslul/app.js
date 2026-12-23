@@ -4789,7 +4789,7 @@
     org.forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
       (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') + myRoles(m) + myCommanders(m) +
-      '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + (window.CampusAuth && window.CampusAuth.isUser(m.email) ? '<a class="btn ghost sm" href="' + page + '#password">החלפת סיסמה</a>' : '') + out + '</div>' +
+      '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + (window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(m.email) ? '<a class="btn ghost sm" href="' + page + '#password">החלפת סיסמה</a>' : '') + out + '</div>' +
       '<p class="rv-dim">את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.</p>';
   }
   /* The line that says the details were saved is kept for a few seconds, not only painted once. Saving asks the account

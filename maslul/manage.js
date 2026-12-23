@@ -220,7 +220,7 @@
     (res || []).forEach(function (r) { n[r.result] = (n[r.result] || 0) + 1; if (r.result === 'invalid' || r.result === 'blocked') bad.push(r); });
     var parts = Object.keys(words).filter(function (k) { return n[k]; }).map(function (k) { return n[k] + ' ' + words[k]; });
     return '<div class="mng-res" role="status"><b>' + esc(parts.join(' · ') || 'לא נשלחו כתובות') + '</b>' + (bad.length ? '<ul>' + bad.map(function (r) {
-      return '<li><bdi>' + esc(ml(r.email)) + '</bdi> · ' + (r.result === 'blocked' ? 'החשבון חסום' : 'כתובת לא תקינה') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      return '<li><bdi>' + esc(ml(r.email)) + '</bdi> · ' + (r.result === 'blocked' ? 'החשבון חסום' : window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(r.email) ? 'אין חשבון עם שם המשתמש הזה' : 'כתובת לא תקינה') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
   }
   function coursePage(id) {
     var back = '<a class="back" href="#/manage">' + K.ic('chev', 'flip') + 'לכל הקורסים</a>';
@@ -295,7 +295,7 @@
       if (p.status === 'pending' && p.registered) acts += b('user-status', 'לאשר את החשבון', '', 'active');
       if (p.status === 'blocked') acts += b('user-status', 'לבטל את החסימה', '', 'active');
       else acts += b('user-status', 'לחסום', 'לחסום את החשבון?', 'blocked');
-      if (window.CampusAuth && window.CampusAuth.isUser(p.email)) acts += b('pw-reset', 'לאפס סיסמה', 'לאפס את הסיסמה?');
+      if (window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(p.email)) acts += b('pw-reset', 'לאפס סיסמה', 'לאפס את הסיסמה?');
       if (p.status === 'active') acts += p.role === 'admin' ? b('user-role', 'להסיר ניהול מערכת', 'להסיר את הניהול?', 'student') : b('user-role', 'למנות למנהל/ת מערכת', 'למנות למנהל/ת מערכת?', 'admin');
     }
     return '<li class="mng-p" data-s="' + esc((who + ' ' + p.email).toLowerCase()) + '" data-person="' + esc(p.id) + '"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span>' +

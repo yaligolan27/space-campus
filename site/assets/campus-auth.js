@@ -297,7 +297,7 @@
     [/invalid status or role|invalid status/, 'הערך שנבחר לא תקין.'],
     [/invalid range/, 'אפשר להציג עד חודש בכל פעם.'],
     [/cannot change your own access/, 'אי אפשר לשנות את ההרשאות של עצמך. מנהל אחר יכול לעשות את זה.'],
-    [/invalid staff details|invalid email/, 'כתובת המייל או התפקיד לא תקינים.'],
+    [/invalid staff details|invalid email/, 'הכתובת או התפקיד לא תקינים. שם משתמש אפשר להוסיף רק אחרי שנפתח לו חשבון.'],
     [/invalid area/, 'אזור לא תקין. הרדיוס צריך להיות בין 50 ל-5,000 מטר.'],
     [/invalid location/, 'המיקום שהתקבל מהמכשיר לא תקין. כדאי לנסות שוב.'],
     [/cohort name|needs a name|invalid cohort/, 'למחזור צריך שם, בין 2 ל-80 תווים.'],

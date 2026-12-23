@@ -122,6 +122,17 @@ create trigger campus_guard_auth_user_email before update on auth.users
 -- ---------------------------------------------------------------
 -- תפקיד, הזמנה או צירוף לשם משתמש: רק כשהחשבון כבר קיים. שם העמודה של המייל מגיע כפרמטר של הטריגר.
 -- ---------------------------------------------------------------
+-- הזמנה של רשימה עוברת כתובת-כתובת ועונה על כל אחת. שם משתמש שלא נפתח מעולם הוא "כתובת לא תקינה" ברשימה, ולא עוצר את
+-- שאר הכתובות שבה. שם של חשבון שנמחק עדיין מתקבל כאן, כדי שאפשר יהיה להסיר אותו מרשימות.
+create or replace function campus_private.clean_email(p_email text)
+returns text
+language sql stable security definer set search_path = ''
+as $$
+  select case when x.v like '%_@_%._%' and char_length(x.v) <= 200 and x.v !~ '[\s,;<>()"'']'
+                   and (x.v not like '%@campus.invalid' or exists (select 1 from campus_private.usernames u where u.username = campus_private.username_of(x.v))) then x.v end
+    from (select lower(btrim(coalesce(p_email, ''))) as v) x;
+$$;
+
 create or replace function campus_private.guard_username_exists()
 returns trigger
 language plpgsql security definer set search_path = ''
