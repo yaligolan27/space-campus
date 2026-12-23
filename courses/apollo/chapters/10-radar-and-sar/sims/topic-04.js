@@ -134,7 +134,7 @@
     var xs = api.slider({ label: 'מיקום הלוויין', min: -XV, max: XV, step: 0.05, value: -1.5, unit: 'ק"מ', digits: 2 });
     var r0 = api.slider({ label: 'טווח לנקודה', min: 400, max: 1200, step: 10, value: 850, unit: 'ק"מ', digits: 0 });
     var out = api.readout();
-    api.note('מבט מלמעלה; המרחק לנקודה לא בקנה מידה, ומסלול הלוויין ישר. מהירות 7.5 ק"מ בשנייה, גל של 5.55 ס"מ ואנטנה באורך 12.3 מטר, כמו Sentinel-1. המספר על ציר ההיסט הוא בהרץ, מתוך תדר של 5.4 מיליארד הרץ.');
+    api.note('מבט מלמעלה; המרחק לנקודה לא בקנה מידה, ומסלול הלוויין ישר. מהירות 7.5 ק"מ בשנייה, גל של 5.5 ס"מ ואנטנה באורך 12.3 מטר, כמו Sentinel-1. המספר על ציר ההיסט הוא בהרץ, מתוך תדר של 5.4 מיליארד הרץ.');
     api.onState(function (s) { if (s.x != null) xs.set(s.x); if (s.R != null) r0.set(s.R); });
     function foot() { return S1.lam * r0.value / S1.L; }                        // km, the beam on the ground along the track (3.83 at 850 km)
     function fd(x) { var vr = -V_SAT * x / Math.sqrt(x * x + r0.value * r0.value); return 2 * vr * 1000 / S1.lam; }   // Hz
@@ -201,7 +201,7 @@
     var sp = api.slider({ label: 'מרחק בין המטרות', min: 1, max: 30, step: 0.5, value: 8, unit: 'מ\'', digits: 1 });
     var real = api.toggle({ label: 'להשוואה: אנטנה אמיתית', value: true });
     var out = api.readout();
-    api.note('הסכמה העליונה לא בקנה מידה. גל של 5.55 ס"מ (תחום C), מהירות 7.5 ק"מ בשנייה, וכדור הארץ שטוח. העיבוד אידיאלי: בפועל, אחרי עיבוד, הרזולוציה מעט שונה מ-D/2. הבהירות של שתי המטרות מתחברת בהספק.');
+    api.note('הסכמה העליונה לא בקנה מידה. גל של 5.5 ס"מ (תחום C), מהירות 7.5 ק"מ בשנייה, וכדור הארץ שטוח. העיבוד אידיאלי: בפועל, אחרי עיבוד, הרזולוציה מעט שונה מ-D/2. הבהירות של שתי המטרות מתחברת בהספק.');
     api.onState(function (s) { if (s.D != null) dl.set(s.D); if (s.R != null) r0.set(s.R); if (s.s != null) sp.set(s.s); if (s.real != null) real.set(!!s.real); });
     function synL() { return S1.lam * r0.value / dl.value; }                    // km, the synthetic aperture = the beam on the ground
     function lay() {

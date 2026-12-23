@@ -83,6 +83,8 @@ ROWS = [
     dict(id="c1", en="Every material reflects each wavelength differently. That curve is its spectral signature, like a fingerprint.",
          he="כל חומר מחזיר כל אורך גל אחרת. העקומה הזאת היא החתימה הספקטרלית שלו, כמו טביעת אצבע.",
          cues=dict(en=["differently", "signature"], he=["אחרת", "החתימה"])),
+    # The page now says "up to 12%" in green (it said 11%). Before the Hebrew recording change this row (he, say, the cue "אחד")
+    # and the 11% labels in ch08_t3.js for Hebrew; the English video is live with "eleven" and stays.
     dict(id="c2", en="Vegetation reflects only five percent in red, eleven in green, and just past zero point seven micrometers it jumps: almost half of the near-infrared.",
          he="צמחייה מחזירה רק 5% באדום, 11% בירוק, ומעט אחרי 0.7 מיקרומטר היא מזנקת: כמעט חצי מהאינפרה-אדום הקרוב.",
          say="צמחייה מחזירה רק חמישה אחוזים באדום, אחד עשר אחוזים בירוק, ומעט אחרי אפס נקודה שבע מיקרומטר היא מזנקת: כמעט חצי מֵהָאִינְפְרָה-אָדוֹם הקרוב.",
