@@ -64,7 +64,13 @@ const server = createServer(async (req, res) => {
     let f = join(ROOT, p);
     if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     if ((await stat(f)).isDirectory()) f = join(f, 'index.html');
-    res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(await readFile(f));
+    const body = await readFile(f), head = { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes' };
+    const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''), from = part ? +part[1] : 0;      /* a part of a film, as the site gives it: without it a film cannot be moved to another place */
+    if (part && from < body.length) {
+      const to = part[2] ? Math.min(+part[2], body.length - 1) : body.length - 1;
+      res.writeHead(206, { ...head, 'content-range': `bytes ${from}-${to}/${body.length}`, 'content-length': to - from + 1 }).end(body.subarray(from, to + 1)); return;
+    }
+    res.writeHead(200, head).end(body);
   } catch (e) { res.writeHead(404).end('not found'); }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -757,6 +763,11 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
     check('a film that did not load says so in its place, with one press to try again, and the topic goes on under it', /הסרטון לא נטען/.test(await text(np, '.les-vx')) && norm(await text(np, '.les-vx .btn')) === 'לנסות שוב' && await np.locator('.les-p').count() > 10, await text(np, LK));
     await np.unroute(gone); await np.click('.les-vx .btn');
     check('and the next try brings it', !(await np.locator('.les-vx').count()));
+    await np.waitForFunction(() => document.querySelector('.k-film video').readyState > 0, null, { timeout: 6000 }).catch(() => {});
+    await np.evaluate(() => { const v = document.querySelector('.k-film video'); v.pause(); v.currentTime = 30; v.dispatchEvent(new Event('error')); });
+    await np.click('.les-vx .btn'); await np.waitForFunction(() => { const v = document.querySelector('.k-film video'); return v.readyState > 0 && !v.seeking; }, null, { timeout: 6000 }).catch(() => {});
+    const at = await np.evaluate(() => document.querySelector('.k-film video').currentTime);
+    check('a film that broke in the middle goes on from there', at >= 29.5, String(at));
     await n.ctx.close();
   }
 
