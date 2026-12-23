@@ -68,7 +68,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .btn.sm .ic{width:19px;height:19px}
 .btn.wide{width:100%}
 .btn[disabled]{background:var(--touch);color:var(--mut);box-shadow:none;cursor:default}
-.lnk,.link,.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:400;text-align:start}
+.lnk,.link,.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--ink2);font-size:17px;font-weight:400;text-align:start}
 .link{color:var(--prii);font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:var(--line2)}
 .back{align-self:flex-start}
 .back .ic{width:18px;height:18px}
@@ -83,9 +83,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .chip .ic{width:16px;height:16px}
 .badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--sun);color:var(--on-sun);font-weight:600;font-size:13px;line-height:1;display:inline-grid;place-items:center;flex:none}
 .badge.dot{min-width:9px;width:9px;height:9px;padding:0}
-.av{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink);font-weight:600;display:grid;place-items:center;flex:none;border:0;padding:0;font-size:18px}
+.av{--l:color-mix(in srgb,var(--ink) 16%,transparent);width:44px;height:44px;border-radius:50%;background:linear-gradient(var(--l),var(--l)),var(--v5);color:var(--ink);font-weight:600;display:grid;place-items:center;flex:none;border:0;padding:0;font-size:18px}
 .iconbtn{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent);border:0;display:grid;place-items:center;color:var(--ink);flex:none;padding:0}
-@media (hover:hover){.iconbtn:hover,.who>.av:hover{background:color-mix(in srgb,var(--ink) 24%,transparent)}}
+@media (hover:hover){.iconbtn:hover{background:color-mix(in srgb,var(--ink) 24%,transparent)}.who>.av:hover{--l:color-mix(in srgb,var(--ink) 24%,transparent)}}
 
 /* ---- the bar of every screen: the name, the places, and the letter of the learner with everything else under it ---- */
 header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;height:var(--barh);padding:0 var(--pad)}
@@ -96,7 +96,7 @@ header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:
 #bar .emblems{padding:0;background:none;gap:9px;flex:none}
 #bar .emblems img{height:32px;width:auto}
 #bar .nav{margin-inline:auto;display:flex;gap:4px;min-width:0}
-.nav-i{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:99px;color:var(--mut);font-weight:500;white-space:nowrap}
+.nav-i{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:99px;color:var(--ink2);font-weight:500;white-space:nowrap}
 .nav-i[aria-current]{color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,transparent)}
 @media (hover:hover){.nav-i:hover{color:var(--ink)}}
 .nav-i:focus-visible,.menu-i:focus-visible{outline-offset:-3px;border-radius:99px}
@@ -176,7 +176,6 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-70px,calc(704px + var(--pad) - 100vw));z-index:-1;background:var(--v5);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read */
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:32px;text-shadow:none}
 .acts .btn{min-width:180px}
-.acts .lnk{color:var(--ink2)}
 /* the round window (porthole() in app.js): a photograph, and round it a ring of how far it is: amber on the way, white when all of
    it is done. It is the one round thing with a picture, everywhere, and it always opens what it shows */
 .pw{position:relative;display:block;flex:none;width:var(--w,92px);aspect-ratio:1;border-radius:50%}
@@ -198,7 +197,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .crs[aria-pressed="true"] .rg{inset:1.5%;width:97%;height:97%}
 .crs b{display:block;margin-top:14px;font-weight:500;line-height:1.3}
 .crs .pw b{margin:0}
-.crs small{display:block;font-size:15px;line-height:1.4;color:var(--mut)}
+.crs small{display:block;font-size:15px;line-height:1.4;color:var(--ink2)}
 .crs[aria-pressed="true"] b{font-weight:600}
 .crs:focus-visible{outline-offset:0;border-radius:18px}
 .crs.lock>.ic{position:absolute;top:35px;width:26px;height:26px}
@@ -208,7 +207,8 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .day{margin-inline-start:auto;flex:none;display:flex;align-items:center;gap:18px;padding:8px 8px 8px 22px;border-radius:99px;text-shadow:0 0 18px color-mix(in srgb,var(--bg) 55%,transparent)}
 .day .moon{width:84px}
 .day b{display:block;font-weight:500;font-size:20px;line-height:1.3}
-.day small{display:block;font-size:16px;color:var(--mut)}
+.day small{display:block;font-size:16px;color:var(--ink2)}
+@media (min-width:761px){.day{position:relative}.day::before{content:"";position:absolute;z-index:-1;inset:-34px -60px -34px -20px;background:radial-gradient(closest-side,var(--v5),transparent);pointer-events:none}}
 .day:focus-visible{border-radius:99px}
 @media (hover:hover){.day:hover{background:var(--touch)}}
 /* what is on now and the attendance of today, at the foot of the home of the in-person course */
@@ -304,10 +304,10 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 
 /* ---- a phone: the photograph stands above, the words come under it, and the places are at the foot ---- */
 @media (max-width:760px){
-  :root{--barh:64px;--foot:calc(66px + env(safe-area-inset-bottom,0px))}
+  :root{--barh:calc(64px + env(safe-area-inset-top,0px));--foot:calc(66px + env(safe-area-inset-bottom,0px))}
   .only-d{display:none!important}
   .only-m{display:revert}
-  header.bar{gap:12px;height:calc(var(--barh) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+  header.bar{gap:12px;padding-top:env(safe-area-inset-top,0px)}
   .brand .logo-word{height:23px}
   .brand .logo-mark{height:28px}
   #bar .emblems{display:inline-flex}
@@ -379,7 +379,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .course .acts{margin-top:10px}
   .tps{display:none;margin:4px 0 12px}
   .tpo .tps{display:block}
-  .tps a{font-size:17px;min-height:42px}
+  .tps a{font-size:17px;min-height:44px}
   .tps small{margin-inline-start:auto}
   .inf{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--ink2);font-size:17px}
   .inf .ic{width:18px;height:18px;transform:rotate(-90deg)}

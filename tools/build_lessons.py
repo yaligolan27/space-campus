@@ -279,6 +279,8 @@ def topic(pk, L, first, last):
         if k == len(heads) - 1:           # what closes the topic is not a part of its last idea
             j = next((x for x, b in enumerate(seg) if b["t"] == "html" and re.search(r'class="xbox x-re(cap|call)"|class="xp x-next"', b["html"][:60])), len(seg))
             seg, tail = seg[:j], seg[j:]
+            seg += [b for b in tail if b["t"] in ("check", "guess")]      # a question written under the closing box asks about the last idea
+            tail = [b for b in tail if b["t"] not in ("check", "guess")]
         ms = moments(seg)
         parts.append({"n": bl[i]["text"], "sec": k + 1, "min": minutes(ms), "m": ms})
     return {"q": lead(bl), "parts": parts, "end": moments(tail)}, bl
@@ -326,6 +328,10 @@ def main():
             for i, L in enumerate(Ls):
                 t, bl = topic(pk, L, i == 0, i == len(Ls) - 1)
                 check(f"{f.stem}/{L['id']}", [m for p in t["parts"] for m in p["m"]] + t["end"], bl)
+                asked, asks = sum(b["t"] in ("check", "guess") for b in bl), sum(m["k"] in ("ask", "guess") for p in t["parts"] for m in p["m"])
+                odd = {m["k"] for m in t["end"]} - {"take", "recall", "next"}
+                if asked != asks or odd:      # the end of a topic shows only what to take, what to recall and the way on
+                    raise SystemExit(f"build_lessons: {f.stem}/{L['id']}: {asked} questions in the text, {asks} in its steps; not shown at its end: {', '.join(sorted(odd)) or 'nothing'}")
                 out[L["id"]] = t
                 st["topics"] += 1
                 st["parts"].append(len(t["parts"]))
