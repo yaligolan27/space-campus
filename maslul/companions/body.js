@@ -15,7 +15,21 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
 // what is not in the model file: colours, and how far things reach
 export const LOOKS = {
   riki: { iris: '#6b3410', accent: '#e4604f', lamp: '#ffd59a' },
-  gabai: { iris: '#5a2c12', accent: '#7f8c4c', lamp: '#ffe3a0', glasses: true },
+  gabai: {
+    iris: '#5a2c12',
+    accent: '#7f8c4c',
+    lamp: '#ffe3a0',
+    // his file has its own measures; these hold for a figure that has none (the test puts Riki's figure in his place)
+    glasses: {
+      r: 0.06,
+      tube: 0.0085,
+      lens: [
+        [0.07, 1.41, 0.3],
+        [-0.07, 1.41, 0.3],
+      ],
+      ear: [0.177, 1.4, 0.09],
+    },
+  },
 };
 
 // ---------- expressions: every number is a target for a spring ----------
