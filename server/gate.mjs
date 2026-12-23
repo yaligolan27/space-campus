@@ -32,9 +32,10 @@
    campus out: "everything locked except the two digital courses"):
      /old/, /hub/       the previous version of the campus (its app, its media), except the course packs and simulations
                         under /hub/packs/<course>/ and /hub/<course>-sims/ that the campus screens read
-     /apollo/, /classic/  the in-person course's previous chapter pages, exams, Riki's data; except the chapter videos
-                        under /apollo/NN-…/videos/ that the digital Apollo course plays
+     /apollo/, /classic/  the in-person course's previous chapter pages, exams, Riki's data
      /spaceeng/         the previous chapter pages of a digital course (the campus screens never open them)
+                        except, in every course, the videos and the photographs of its chapters, which the lessons show:
+                        /<course>/NN-…/videos/ and /<course>/NN-…/img/
      /demos/            an old demo
    Such an account opening one of these pages goes to the campus; a file answers 403 not_member.
    A course that is not in the campus list (courses/courses.json) is not published at all (tools/build_web.sh).
@@ -56,7 +57,7 @@ export const LANDING_PAGE = '/welcome/';
 export const KNOWN = 'campus_known';
 /* only the in-person Apollo course's people and the admins (see the top of this file) */
 const MEMBER_DIRS = ['/old/', '/hub/', '/apollo/', '/classic/', '/spaceeng/', '/demos/'];
-const FOR_EVERY_ACCOUNT = [/^\/hub\/packs\/[a-z][a-z0-9]*\//, /^\/hub\/[a-z][a-z0-9]*-sims\//, /^\/apollo\/\d\d-[a-z0-9-]+\/videos\//];
+const FOR_EVERY_ACCOUNT = [/^\/hub\/packs\/[a-z][a-z0-9]*\//, /^\/hub\/[a-z][a-z0-9]*-sims\//, /^\/(?!classic\/|old\/|hub\/|demos\/)[a-z][a-z0-9]*\/\d\d-[a-z0-9-]+\/(videos|img)\//];
 export function membersOnly(pathname) {
   let p;
   try { p = decodeURIComponent(String(pathname || '/')); } catch { return true; }
