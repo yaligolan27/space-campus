@@ -2035,6 +2035,13 @@ if (on('10c', 'the daily practice of the in-person course')) {
   check('practice: a daily reminder in the calendar, Sunday to Thursday, with a link to today\'s session', /RRULE%3AFREQ%3DDAILY%3BBYDAY%3DSU%2CMO%2CTU%2CWE%2CTH/.test(gl) && decodeURIComponent(gl).includes('/maslul/#/sys/practice/go'), gl);
   await p.fill('#rvAt', '07:45'); await p.dispatchEvent('#rvAt', 'change');
   check('practice: the hour of the reminder is kept, and said on its line', await p.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:remindAt'))) === '07:45' && /T074500/.test(await p.getAttribute('#rvG', 'href')) && await note(p, 'תזכורת יומית') === '07:45');
+  const friday = await p.evaluate(() => {                /* asked on a Friday: the first one waits for Sunday, as every other one is on a day of the course */
+    const Real = Date, at = new Real(2027, 0, 1, 12).getTime();
+    window.Date = class extends Real { constructor(...x) { if (x.length) super(...x); else super(at); } static now() { return at; } };
+    const i = document.getElementById('rvAt'); i.dispatchEvent(new Event('input')); window.Date = Real;
+    return document.getElementById('rvG').href;
+  });
+  check('practice: a reminder that is set on a Friday starts on Sunday', /dates=20270103T074500/.test(friday), friday);
   check('practice: no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-practice-1440.png'), fullPage: true });
 
