@@ -294,15 +294,17 @@
   var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
   function once(el) { if (!seen) return true; if (seen.has(el)) return false; seen.add(el); return true; }
   function fresh(ms) { return Date.now() - touched < ms; }
+  /* what just happened, for whoever stands on the screen (Riki and Gabai): 'right', 'wrong', 'again', 'done', 'big', 'streak' */
+  function tell(kind) { D.dispatchEvent(new CustomEvent('campus:moment', { detail: kind })); }
   function answer(fb) {
     if (!once(fb) || !fresh(3000)) return;
     answered = Date.now(); open++;
     if (fb.hasAttribute('data-own')) { play('reveal'); return; }      /* an answer to compare with: the learner says how it went */
     var ok = fb.classList.contains('ok'), shown = lastPress && lastPress.matches && lastPress.matches('[data-act="reveal"], [data-show], [data-rv="idk"]');
     var scope = fb.closest('.ck, .player, main') || D, at = scope.querySelector('.opt.right, .numin.right') || fb;
-    if (ok) { play('right'); buzz(12); burst(at); }
+    if (ok) { play('right'); buzz(12); burst(at); tell('right'); }
     else if (shown) play('reveal');
-    else { play('wrong'); buzz([16, 40, 16]); }
+    else { play('wrong'); buzz([16, 40, 16]); tell('wrong'); }
   }
   /* what closes a run of questions (ended() in app.js says its kind, data-end) and the result of a topic (lesson.js). It
      sounds only after answers: the same screen that was only opened says nothing */
@@ -315,7 +317,7 @@
       if (day && day.classList.contains('d')) day.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 420, delay: 520, easing: OUT_E });
     }
     /* the last answer of a quiz sounds first; the result follows it */
-    setTimeout(function () { celebrate(kind, sky || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); }, Date.now() - answered < 400 ? 520 : 60);
+    setTimeout(function () { celebrate(kind, sky || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); tell(kind); }, Date.now() - answered < 400 ? 520 : 60);
   }
   function scan(n, fbs, ics) {
     if (n.nodeType !== 1) return;

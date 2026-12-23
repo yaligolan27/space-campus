@@ -36,7 +36,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(woff2|png|jpg|webp|mp4|webm|mp3)",
+      "source": "/(.*)\\.(woff2|png|jpg|webp|mp4|webm|mp3|glb)",
       "headers": [
         {
           "key": "Cache-Control",
