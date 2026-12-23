@@ -1,0 +1,421 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "duration": 182.248,
+ "rows": [
+  {
+   "id": "S0",
+   "t": 0.0,
+   "d": 1.0,
+   "cap": ""
+  },
+  {
+   "id": "s1",
+   "t": 1.0,
+   "d": 5.658,
+   "cap": "סיכום נושא 2: איך אור הופך לחשמל, ולמה רובו הולך לאיבוד?",
+   "say": "Topic two in brief: how does light turn into electricity, and why is most of it lost?",
+   "voice": [
+    0.12,
+    4.908
+   ],
+   "cues": [
+    3.982
+   ]
+  },
+  {
+   "id": "a1",
+   "t": 6.658,
+   "d": 6.025,
+   "cap": "תא סולרי הוא פרוסה דקה של מוליך למחצה, בגודל כף יד, בלי חלקים נעים.",
+   "say": "A solar cell is a thin slice of semiconductor, the size of a palm, with no moving parts.",
+   "voice": [
+    0.12,
+    5.708
+   ],
+   "cues": [
+    0.283,
+    3.908
+   ]
+  },
+  {
+   "id": "a2",
+   "t": 12.683,
+   "d": 5.43,
+   "cap": "הוא לא עובד מחום. הוא עובד ממנות אור שנקראות פוטונים, אחת אחת.",
+   "say": "It does not run on heat. It runs on packets of light, called photons, one at a time.",
+   "voice": [
+    0.045,
+    5.12
+   ],
+   "cues": [
+    0.907,
+    3.683
+   ]
+  },
+  {
+   "id": "a3",
+   "t": 18.113,
+   "d": 5.778,
+   "cap": "הצבע של פוטון קובע את האנרגיה שלו: כחול נושא יותר מאדום, ואדום יותר מתת-אדום.",
+   "say": "The color of a photon sets its energy: blue carries more than red, and red more than infrared.",
+   "voice": [
+    0.053,
+    5.465
+   ],
+   "cues": [
+    0.253,
+    3.127
+   ]
+  },
+  {
+   "id": "a4",
+   "t": 23.89,
+   "d": 7.641,
+   "cap": "בתוך התא האלקטרונים קשורים לאטומים. כדי להשתחרר, אלקטרון צריך מנה מינימלית של אנרגיה: פער האנרגיה.",
+   "say": "Inside the cell, electrons are tied to their atoms. To break free, an electron needs a minimum of energy: the band gap.",
+   "voice": [
+    0.05,
+    7.326
+   ],
+   "cues": [
+    1.875,
+    6.75
+   ]
+  },
+  {
+   "id": "a5",
+   "t": 31.531,
+   "d": 7.126,
+   "cap": "בצורן, לפוטון של 1,000 ננומטר יש בדיוק מספיק. הוא משחרר אלקטרון, וכמעט כלום לא מתבזבז.",
+   "say": "In silicon, a photon of one thousand nanometers has just enough. It frees an electron, and almost nothing is wasted.",
+   "voice": [
+    0.046,
+    6.809
+   ],
+   "cues": [
+    1.608,
+    4.096
+   ]
+  },
+  {
+   "id": "a6",
+   "t": 38.658,
+   "d": 5.505,
+   "cap": "ב-1,500 ננומטר הוא חלש מדי. הוא עובר דרך התא כאילו היה חלון.",
+   "say": "At fifteen hundred nanometers it is too weak. It passes through, as if the cell were a window.",
+   "voice": [
+    0.045,
+    5.195
+   ],
+   "cues": [
+    0.257,
+    2.933
+   ]
+  },
+  {
+   "id": "a7",
+   "t": 44.163,
+   "d": 7.39,
+   "cap": "לפוטון סגול יש כמעט פי שלושה מהפער. ובכל זאת הוא משחרר רק אלקטרון אחד. השאר הופך לחום.",
+   "say": "And a violet photon has almost three times the gap. But it still frees only one electron. The rest becomes heat.",
+   "voice": [
+    0.053,
+    6.64
+   ],
+   "cues": [
+    0.278,
+    4.352,
+    6.327
+   ]
+  },
+  {
+   "id": "b1",
+   "t": 51.553,
+   "d": 8.718,
+   "cap": "השמש שולחת את כל הצבעים יחד, ולכן תא מפסיד בשני הצדדים. בצורן רבע חלש מדי, ושליש הופך לחום.",
+   "say": "The Sun sends all the colors together, so a cell loses on both sides. In silicon, a quarter is too weak, and a third turns to heat.",
+   "voice": [
+    0.12,
+    8.407
+   ],
+   "cues": [
+    0.92,
+    5.582,
+    7.257
+   ]
+  },
+  {
+   "id": "b2",
+   "t": 60.271,
+   "d": 3.574,
+   "cap": "תאי צורן אמיתיים בחלל נותנים כ-17%.",
+   "say": "Real silicon cells in space give about seventeen percent.",
+   "voice": [
+    0.052,
+    3.265
+   ],
+   "cues": [
+    2.165
+   ]
+  },
+  {
+   "id": "b3",
+   "t": 63.845,
+   "d": 7.112,
+   "cap": "הפתרון: לא לבחור. מניחים שלושה תאים דקים זה על זה. העליון לוקח את הכחול, והשאר ממשיך למטה.",
+   "say": "The solution: don't choose. Stack three thin cells. The top one takes the blue, and lets the rest continue down.",
+   "voice": [
+    0.053,
+    6.803
+   ],
+   "cues": [
+    1.078,
+    4.028,
+    6.016
+   ]
+  },
+  {
+   "id": "b4",
+   "t": 70.957,
+   "d": 9.016,
+   "cap": "זה תא משולש צומת. הוא הופך כ-30% מהאור לחשמל. הוא יקר בהרבה, אבל הלוח קטן בחצי.",
+   "say": "This is a triple-junction cell. It turns about thirty percent of the light into electricity. It costs far more, but the panel is half the size.",
+   "voice": [
+    0.054,
+    8.266
+   ],
+   "cues": [
+    0.503,
+    2.716,
+    7.378
+   ]
+  },
+  {
+   "id": "c1",
+   "t": 79.973,
+   "d": 5.525,
+   "cap": "תא הוא לא סוללה: המתח שלו תלוי במה שמחובר אליו. זו העקומה שלו.",
+   "say": "A cell is not a battery: its voltage depends on what is connected to it. This is its curve.",
+   "voice": [
+    0.12,
+    5.22
+   ],
+   "cues": [
+    3.195,
+    4.82
+   ]
+  },
+  {
+   "id": "c2",
+   "t": 85.498,
+   "d": 11.054,
+   "cap": "מחברים את שני הצדדים ישר: הזרם הגדול ביותר, אבל אפס מתח, ואין הספק. לא מחברים כלום: המתח הגבוה ביותר, אבל אין זרם. שוב אין הספק.",
+   "say": "Join its two sides directly: the largest current, but zero voltage, so no power. Connect nothing: the highest voltage, but no current. Again, no power.",
+   "voice": [
+    0.057,
+    10.745
+   ],
+   "cues": [
+    3.583,
+    8.358
+   ]
+  },
+  {
+   "id": "c3",
+   "t": 96.552,
+   "d": 7.501,
+   "cap": "ביניהם יש מקום אחד טוב מכולם, נקודת ההספק המרבי: 2.4 וולט, חצי אמפר, 1.2 ואט.",
+   "say": "Between them there is one best place, the maximum power point: two point four volts, half an ampere, one point two watts.",
+   "voice": [
+    0.054,
+    7.191
+   ],
+   "cues": [
+    0.941,
+    2.253,
+    6.104
+   ]
+  },
+  {
+   "id": "c4",
+   "t": 104.053,
+   "d": 4.065,
+   "cap": "עוברים אותה במעט, וכמעט חצי מההספק אבד.",
+   "say": "Go just a little past it, and almost half the power is gone.",
+   "voice": [
+    0.053,
+    3.315
+   ],
+   "cues": [
+    0.478,
+    2.065
+   ]
+  },
+  {
+   "id": "d1",
+   "t": 108.118,
+   "d": 6.247,
+   "cap": "ועכשיו, חום. בשמש, בלי אוויר שיקרר, לוח מגיע לכ-75 מעלות.",
+   "say": "Now, heat. In sunlight, with no air to cool it, a panel reaches about seventy-five degrees.",
+   "voice": [
+    0.12,
+    5.933
+   ],
+   "cues": [
+    0.57,
+    4.62
+   ]
+  },
+  {
+   "id": "d2",
+   "t": 114.365,
+   "d": 5.543,
+   "cap": "תא חם הוא תא חלש יותר. המתח שלו יורד, ו-11% מההספק אובדים.",
+   "say": "A hot cell is a weaker cell. Its voltage drops, and eleven percent of the power is lost.",
+   "voice": [
+    0.048,
+    5.236
+   ],
+   "cues": [
+    0.998,
+    3.386
+   ]
+  },
+  {
+   "id": "d3",
+   "t": 119.908,
+   "d": 6.33,
+   "cap": "ביציאה מהצל הלוח קפוא. לכמה דקות כל תא נותן יותר משלושה וולט.",
+   "say": "Coming out of the shadow, the panel is frozen. For a few minutes, each cell gives more than three volts.",
+   "voice": [
+    0.055,
+    5.58
+   ],
+   "cues": [
+    1.83,
+    4.805
+   ]
+  },
+  {
+   "id": "e1",
+   "t": 126.238,
+   "d": 8.518,
+   "cap": "תא אחד נותן 2.4 וולט, אבל הסוללה צריכה 34. לכן מחברים תאים בטור, שרשרת, והמתחים מתחברים.",
+   "say": "One cell gives two point four volts, but the battery needs thirty-four. So we connect cells in a row, a string, and their voltages add up.",
+   "voice": [
+    0.12,
+    8.208
+   ],
+   "cues": [
+    3.445,
+    6.32
+   ]
+  },
+  {
+   "id": "e2",
+   "t": 134.756,
+   "d": 8.911,
+   "cap": "מתכננים לפי התא החם: 2.1 וולט. 34 חלקי 2.1 הם קצת יותר מ-16. לכן, 17 תאים.",
+   "say": "We design for the hot cell: two point one volts. Thirty-four divided by two point one is a bit more than sixteen. So, seventeen cells.",
+   "voice": [
+    0.052,
+    8.602
+   ],
+   "cues": [
+    0.827,
+    7.589
+   ]
+  },
+  {
+   "id": "e3",
+   "t": 143.668,
+   "d": 6.277,
+   "cap": "אבל בשרשרת אותו זרם עובר בכל התאים. אם אנטנה מצלה על אחד בלבד, הוא חוסם את כולם.",
+   "say": "But in a string, the same current passes through every cell. If an antenna shades just one, it blocks them all.",
+   "voice": [
+    0.052,
+    5.965
+   ],
+   "cues": [
+    1.14,
+    4.128
+   ]
+  },
+  {
+   "id": "e4",
+   "t": 149.945,
+   "d": 7.763,
+   "cap": "לכן לכל תא מצמידים דיודת מעקף: שסתום חד-כיווני שנותן לזרם דרך אחרת. עכשיו אובד רק התא המוצל.",
+   "say": "So every cell gets a bypass diode: a one-way valve that gives the current another path. Now only the shaded cell is lost.",
+   "voice": [
+    0.051,
+    7.013
+   ],
+   "cues": [
+    1.113,
+    4.101
+   ]
+  },
+  {
+   "id": "f1",
+   "t": 157.708,
+   "d": 5.906,
+   "cap": "שלושה דברים לזכור. פוטון מעל הפער משחרר אלקטרון אחד, והעודף הופך לחום.",
+   "say": "Three things to remember. A photon above the gap frees one electron, and the extra becomes heat.",
+   "voice": [
+    0.12,
+    5.595
+   ],
+   "cues": [
+    2.658
+   ]
+  },
+  {
+   "id": "f2",
+   "t": 163.614,
+   "d": 4.719,
+   "cap": "צומת אחד מנצל כ-17% מהאור. שלושה מנצלים כ-30%.",
+   "say": "One junction uses about seventeen percent of the light. Three use about thirty.",
+   "voice": [
+    0.052,
+    4.401
+   ],
+   "cues": [
+    0.052
+   ]
+  },
+  {
+   "id": "f3",
+   "t": 168.333,
+   "d": 6.458,
+   "cap": "ותא חם נותן פחות מתח. לכן מתכננים שרשראות לפי החום, ומגינים עליהן בדיודות.",
+   "say": "And a hot cell gives less voltage. So we design strings for the heat, and protect them with diodes.",
+   "voice": [
+    0.045,
+    5.508
+   ],
+   "cues": [
+    0.295
+   ]
+  },
+  {
+   "id": "g1",
+   "t": 174.791,
+   "d": 7.457,
+   "cap": "אם הכול ברור, הבוחן מחכה בתחתית העמוד. כדי להעמיק, פשוט ממשיכים לקרוא.",
+   "say": "If all this is clear, the quiz is at the bottom of the page. To go deeper, just keep reading.",
+   "voice": [
+    0.12,
+    5.407
+   ],
+   "cues": [
+    1.508,
+    3.87
+   ]
+  }
+ ],
+ "voice": "Microsoft neural voice en-US-AndrewNeural (Edge read-aloud)"
+}
