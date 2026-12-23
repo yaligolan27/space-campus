@@ -3,10 +3,13 @@
 
      node tools/landing_shots.mjs        (run tools/build_web.sh first; reads dist/, writes campus/assets/entry/*.webp)
 
-   ask.webp      a question in the middle of a topic, answered
-   streak.webp   the streak screen of a learner in the third day
-   worlds.webp   one home screen in five of the looks, side by side
-   Run it again when one of these screens changes its design. Needs Python with Pillow for the last step. */
+   screen-home.webp    the home screen of a learner in the third day, on a computer
+   screen-lesson.webp  a lesson on orbits, at its simulation
+   phone-streak.webp   the streak screen on a phone
+   open, orbits, pass, downlink.webp, and -m for a phone   the moments of the moving picture of the page itself, for whoever does not get
+                       it: a browser without WebGL, less motion, no scripts. open is also what is seen while the Earth loads
+   Run it again when one of these screens, or the picture of the page, changes. The build marks the screens by their content; one of the other
+   pictures needs a new name when it changes: browsers keep the files of /assets/ for a week. Then build again. Needs Python with Pillow for the last step. */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -28,7 +31,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASE = 'http://127.0.0.1:' + server.address().port + '/maslul/';
-const C = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo.json'), 'utf8')), LOOKS = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8'));
+const C = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo.json'), 'utf8'));
 const TMP = await mkdtemp(join(tmpdir(), 'shots-')), NOW = new Date('2026-12-16T16:20:00Z'), DAY = 864e5;
 
 /* somebody in the middle of the course: the first chapter done, three days in a row */
@@ -40,14 +43,13 @@ const record = JSON.stringify({ v: 1, started: ago(6), course: 'apollo', cur: {}
     [two.id]: { lessons: { [two.lessons[0].id]: { done: ago(1) } } } },
   days: Object.fromEntries([1, 2, 3].map((k) => [ago(k).slice(0, 10), 3])) });
 
-const browser = await chromium.launch();
-async function open(hash, { width, height, theme = 'light', look = null, phone = width < 700 }) {
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });   /* the Earth is drawn with WebGL, also on a machine without a graphics card */
+async function open(hash, { width, height, phone = width < 700 }) {
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
-  await ctx.addInitScript(([rec, t, l]) => {
-    localStorage.setItem('campus-acct', JSON.stringify({ n: 'נועה', r: true, t: 1 })); localStorage.setItem('campus:theme', t);
+  await ctx.addInitScript((rec) => {
+    localStorage.setItem('campus-acct', JSON.stringify({ n: 'נועה', r: true, t: 1 })); localStorage.setItem('campus:theme', 'light');
     localStorage.setItem('etz7-state:solo', rec); localStorage.setItem('campus:streak:why', '1');
-    if (l) localStorage.setItem('campus:look', JSON.stringify(l));
-  }, [record, theme, look]);
+  }, record);
   await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
@@ -55,43 +57,33 @@ async function open(hash, { width, height, theme = 'light', look = null, phone =
   return page;
 }
 
-/* 1. a question of the radar topic, answered right */
-{
-  const ch = C.chapters.find((c) => c.n === 10) || C.chapters[9], pack = JSON.parse(await readFile(join(ROOT, 'hub/packs/apollo/' + ch.id + '.json'), 'utf8'));
-  const p = await open('#/lesson/' + ch.id + '/' + ch.lessons[0].id, { width: 372, height: 1500 }), q = p.locator('.ck').first();
-  await q.locator('.opt').first().waitFor();
-  const said = await q.locator('.q-t').innerText(), right = pack.sections.map((x) => x.check).find((c) => c && c.q.trim() === said.trim());
-  for (let k = 0; k < 30 && await q.locator('.opt').first().getAttribute('data-opt') !== String(right.ok); k++) {   /* the answers are shuffled: the right one first, so that the picture shows it */
-    await p.reload(); await q.locator('.opt').first().waitFor();
-  }
-  await p.waitForTimeout(600);
-  await q.locator('.opt').first().click();
-  await p.waitForTimeout(700);
-  await q.screenshot({ path: join(TMP, 'ask.png') });
-}
-/* 2. the streak */
-{
-  const p = await open('#/practice', { width: 372, height: 900 });
-  await p.screenshot({ path: join(TMP, 'streak.png') });
-}
-/* 3. the same home screen in five looks */
-const five = ['', 'mars', 'milky', 'moon', 'jupiter'];
-for (const [i, id] of five.entries()) {
-  const w = LOOKS.worlds.find((x) => x.b === id) || {}, p = await open('#/', { width: 1180, height: 640, theme: w.t || 'light', look: id ? { c: w.c, b: w.b } : null });
-  await p.screenshot({ path: join(TMP, 'w' + i + '.png') });
-}
+const jobs = [
+  /* 1. the campus */
+  async () => { const p = await open('#/', { width: 1280, height: 800 }); await p.screenshot({ path: join(TMP, 'screen-home.png') }); },
+  async () => {
+    const ch = C.chapters.find((c) => c.id === 'ap04'), p = await open('#/lesson/' + ch.id + '/' + ch.lessons[3].id, { width: 1280, height: 800 }), v = p.locator('.xsim').first();   /* the simulation comes in a frame of its own once it is near the screen */
+    await v.scrollIntoViewIfNeeded();
+    await v.evaluate((e) => { const b = e.getBoundingClientRect(); scrollBy({ top: b.top + b.height / 2 - 420, behavior: 'instant' }); });
+    await p.waitForTimeout(3000); await p.screenshot({ path: join(TMP, 'screen-lesson.png') });
+  },
+  async () => { const p = await open('#/practice', { width: 390, height: 844 }); await p.screenshot({ path: join(TMP, 'phone-streak.png') }); },
+  /* 2. the page itself: only the picture, without the words */
+  ...[['wide', 1600, 900, [['open', 0], ['orbits', 1], ['pass', 2], ['downlink', 3]]], ['phone', 450, 900, [['open-m', 0], ['orbits-m', 1], ['pass-m', 2], ['downlink-m', 3]]]].map(([, width, height, list]) => async () => {
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 700 ? 2 : 1.2 }), p = await ctx.newPage();
+    await p.goto(BASE.replace('/maslul/', '/welcome/')); await p.evaluate(() => window.LandingTrip.ok);
+    await p.addStyleTag({ content: '.lbar,.say,.dots,.cue,.iss{display:none!important}.stage canvas{transition:none!important;opacity:1!important}' });
+    for (const [name, at] of list) { await p.evaluate((q) => window.LandingTrip.hold(q, 3), at); await p.waitForTimeout(100); await p.screenshot({ path: join(TMP, name + '.png') }); }
+  })
+];
+await Promise.all(jobs.map((f) => f()));
 await browser.close(); server.close();
 
 execFileSync('python3', ['-c', `
-import sys
+import sys, glob, os
 from PIL import Image
 t, o = sys.argv[1:3]
-for n, e in (('ask', 5), ('streak', 0)):          # the question without the frame it has in the reading
-    im = Image.open(f'{t}/{n}.png').convert('RGB'); im.crop((e, e, im.width - e, im.height - e)).save(f'{o}/{n}.webp', quality=84, method=6)
-s = [Image.open(f'{t}/w{i}.png').convert('RGB') for i in range(5)]
-W, H = s[0].size; out = Image.new('RGB', (W, H), '#FFFFFF'); k = W / 5
-for i, im in enumerate(s):                       # right to left, the default look first
-    a, b = round(W - (i + 1) * k), round(W - i * k); out.paste(im.crop((a, 0, b, H)), (a, 0))
-out.resize((1900, round(H * 1900 / W)), Image.LANCZOS).save(f'{o}/worlds.webp', quality=80, method=6)
+for f in glob.glob(t + '/*.png'):
+    n = os.path.basename(f)[:-4]; im = Image.open(f).convert('RGB')
+    if n.startswith('screen'): im = im.resize((2000, 1250), Image.LANCZOS)
+    im.save(f'{o}/{n}.webp', quality=82, method=6); print(n, im.size, os.path.getsize(f'{o}/{n}.webp'))
 `, TMP, OUT], { stdio: 'inherit' });
-console.log('campus/assets/entry: ask.webp, streak.webp, worlds.webp');

@@ -189,7 +189,7 @@ try {
     ok(V.path() === '/account/', 'any other closed address leads to the sign-in page');
     ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
     ok(/כדי לפתוח את העמוד צריך להיכנס/.test(await V.page.locator('.signin h1').innerText()), 'the card says why the person is here');
-    ok(/חומרי הלימוד נפתחים מיד/.test(await V.page.locator('.signin').innerText()) && /פתוחים לכל מי שנכנס/.test(await V.page.locator('.signin').innerText()), 'and that the materials open to whoever registers, at once');
+    ok(/חומרי הלימוד נפתחים מיד/.test(await V.page.locator('.signin').innerText()) && /בלי טופס הרשמה/.test(await V.page.locator('.signin').innerText()), 'and that the materials open to whoever registers, at once');
     ok(!/מאשרים את החשבון|מאושרים בלבד/.test(await V.page.locator('.signin').innerText()), 'with no word about waiting for an approval (the registration is open since 2026-12-21)');
     ok(!/פתוח גם בלי כניסה/.test(await V.page.locator('body').innerText()), 'the old promise of open materials is gone');
     ok(V.refused.length === 0, 'the sign-in page itself loads whole: ' + V.refused.join(', '));

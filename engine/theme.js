@@ -34,6 +34,7 @@
     apply(t);
   }
   apply(read());
+  if (ENTRY && !known()) root.classList.add('way-in');                                    /* the dark picture of the way in, from the first moment (engine/maslul.css) */
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
