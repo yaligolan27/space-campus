@@ -1521,7 +1521,7 @@ if (on('10b', 'the schedule and the attendance')) {
   check('the schedule is the "לוח הזמנים" of the bar', norm(await text(p, '#bar .nav a.nav-i[aria-current="page"]')) === 'לוח הזמנים');
   check('where the course is: week 1 of 5, day 2 of 25', /שבוע 1 מתוך 5, יום 2 מתוך 25/.test(await text(p, '.sc-track')), await text(p, '.sc-track'));
   const now = norm(await text(p, '.nn.now'));
-  check('now in class: the session, its room, the time left', /עכשיו בכיתה/.test(now) && now.includes('עקבת קרקע וכיסוי') && now.includes('כיתה 3') && /נשארו 1:10 שע׳/.test(now), now);
+  check('now in class: the session, its room, the time left', /עכשיו בכיתה/.test(now) && now.includes('עקבת קרקע וכיסוי') && now.includes('כיתה 3') && /נשארה שעה ו-10 דקות/.test(now), now);
   check('now: its chapter of the course, one press away', (await href(p, '.nn.now .lnk') || '').startsWith('#/sys/lesson/' + C.chapters[2].id + '/'), await href(p, '.nn.now .lnk'));
   const nx = norm(await text(p, '.nn:not(.now)'));
   check('next: self study in 70 minutes, with the way to the practice', /אחר כך/.test(nx) && /בעוד 70 דקות/.test(nx) && nx.includes('ע"ע: תרגול בקבוצות') && await href(p, '.nn:not(.now) .lnk') === '#/sys/practice', nx);
@@ -1547,10 +1547,10 @@ if (on('10b', 'the schedule and the attendance')) {
   await p.click('.seg [data-v="day"]');
   check('the day view: today chosen, and kept for the next visit', await p.locator('.sc-days [aria-pressed="true"]').getAttribute('data-v') === TODAY && await p.evaluate(() => localStorage.getItem('apollo:schedule:view')) === '"day"');
   check('the day: one wide column, with the now line at 10:20 across what is on', await p.locator('.sc-dv .sc-col').count() === 1 && /10:20/.test(await text(p, '.sc-dv .sc-ax .now')) && await p.evaluate(() => { const n = document.querySelector('.sc-dv .sc-nowl'), l = document.querySelector('.sc-dv .ev.live'); return !!n && !!l && l.getAttribute('data-v') === 'k14-3' && n.offsetTop > l.offsetTop && n.offsetTop < l.offsetTop + l.offsetHeight; }));
-  check('the day: breaks are short lines', /צהריים · 45 דק׳/.test(await text(p, '.sc-board')), await text(p, '.ag-br'));
+  check('the day: breaks are short lines', /צהריים, 45 דקות/.test(await text(p, '.sc-board')), await text(p, '.ag-br'));
   await p.click('.sc-board button[data-v="k14-3"]');
   const more = norm(await text(p, '.sc-board .ag-more'));
-  check('a session opens its card beside it: its time, room, notes and chapter (the chapter line is not repeated)', more.includes('10:00–11:30') && more.includes('מביאים מחשב נייד.') && !more.includes('בחומרי הקורס') && /פרק 3 במסלול/.test(more) && await p.locator('.sc-pop[role="dialog"] h3').innerText() === 'עקבת קרקע וכיסוי', more);
+  check('a session opens its card beside it: its time, room, notes and chapter (the chapter line is not repeated)', more.includes('10:00–11:30') && more.includes('מביאים מחשב נייד.') && !more.includes('בחומרי הקורס') && /לפרק 3, המסלול ביחס לקרקע/.test(more) && await p.locator('.sc-pop[role="dialog"] h3').innerText() === 'עקבת קרקע וכיסוי', more);
   await p.keyboard.press('Escape');
   check('Escape puts the card away, and the session keeps the focus', !(await p.locator('.sc-pop').count()) && await p.evaluate(() => document.activeElement?.getAttribute('data-v')) === 'k14-3');
   await p.click('.sc-board button[data-v="k14-4"]');
@@ -1584,6 +1584,43 @@ if (on('10b', 'the schedule and the attendance')) {
   check('the calendar is asked again, and a change is said aloud', n >= 2 && /הלוח עודכן עכשיו ביומן הקורס/.test(await up.page.evaluate(() => document.getElementById('scNews').textContent)), String(n));
   await up.ctx.close();
 
+  /* a low window: the card of a session at its foot comes into view, and putting it away moves nothing */
+  const lw = await sc();
+  await lw.page.setViewportSize({ width: 1280, height: 600 });
+  const seenAt = () => lw.page.evaluate(() => { const c = document.querySelector('.sc-pop'); return { y: Math.round(scrollY), low: c ? Math.round(c.getBoundingClientRect().bottom - innerHeight) : null }; });
+  await lw.page.evaluate(() => scrollTo(0, document.querySelector('.sc-board button[data-v="k14-3"]').getBoundingClientRect().top + scrollY - innerHeight + 90));
+  await lw.page.click('.sc-board button[data-v="k14-3"]', { position: { x: 40, y: 20 } });
+  await lw.page.waitForFunction(() => { const c = document.querySelector('.sc-pop'); return c && c.getBoundingClientRect().bottom <= innerHeight; }, null, { timeout: 2500 }).catch(() => {});
+  await lw.page.waitForTimeout(300);
+  const lwo = await seenAt();
+  await lw.page.click('.sc-pop [data-sc="close"]');
+  await lw.page.waitForTimeout(200);
+  const lwc = await seenAt();
+  check('a low window: the card of a session is seen whole, and closing it leaves the page where it is, the focus on the session', lwo.low !== null && lwo.low <= 0 && lwc.low === null && lwc.y === lwo.y && await lw.page.evaluate(() => document.activeElement?.getAttribute('data-v')) === 'k14-3', J([lwo, lwc]));
+  await lw.page.clock.setFixedTime(new Date('2026-12-19T10:00:00Z'));
+  await lw.page.reload();
+  await lw.page.waitForSelector('.sc-track', { timeout: 5000 });
+  check('a Saturday: the end of the week that was, not a day of the next one', norm(await text(lw.page, '.sc-track p')) === 'סוף שבוע 1 מתוך 5', await text(lw.page, '.sc-track p'));
+  await lw.ctx.close();
+
+  /* a course that starts in the middle of a week: its days are counted from the day it starts */
+  const mw = await sc({ cal: Object.assign(calendar(), { course: { start: '2026-12-14', weeks: 5 } }) });
+  check('a course that starts on a Monday: this is day 1 of 24, and the Sunday before it is not a day of the course', norm(await text(mw.page, '.sc-track p')) === 'שבוע 1 מתוך 5, יום 1 מתוך 24' && await mw.page.locator('.tr-d i.o').count() === 1 && await mw.page.locator('.tr-d i.p').count() === 0, await text(mw.page, '.sc-track p'));
+  await mw.ctx.close();
+
+  /* many changes: the first five, the rest one press away, and they stay open when the calendar is read again */
+  const was = JSON.parse(seenBefore(false));
+  Object.keys(was.events).filter((k) => /^k1[56]-/.test(k)).forEach((k) => { was.events[k].s -= 36e5; was.events[k].e -= 36e5; });
+  const mn = await sc({ store: { 'apollo:schedule:owner': '""', 'apollo:schedule:seen:calendar': J(was) } });
+  const rows = () => mn.page.evaluate(() => [...document.querySelectorAll('.sc-ch .ch-i')].filter((x) => x.checkVisibility()).length);
+  const all = +(await text(mn.page, '.sc-ch h2')).match(/\d+/)[0], five = await rows();
+  await mn.page.click('.sc-ch summary');
+  const open9 = await rows();
+  await mn.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await mn.page.waitForTimeout(500);
+  check('many changes: five of them, the rest one press away, and they stay open', all > 6 && five === 5 && norm(await text(mn.page, '.sc-ch summary')) === 'עוד ' + (all - 5) + ' שינויים' && open9 === all && await rows() === all, J([all, five, open9]));
+  await mn.ctx.close();
+
   /* staff: the staff layer, never kept on the device */
   const s = await sc({ note: BOSS, cal: calendar({ staff: true }), store: visited(true) });
   check('staff: the staff meetings of the week, tagged', await s.page.locator('.sc-wk .st-tag').count() === 4 && /4 שינויים/.test(await text(s.page, '.sc-ch h2')));
@@ -1601,7 +1638,7 @@ if (on('10b', 'the schedule and the attendance')) {
 
   /* sample, setup, the account not in the course, no connection */
   const sm = await sc({ cal: calendar({ source: 'sample', connected: false }) });
-  check('a sample calendar says so, above and below', /לוח לדוגמה/.test(await text(sm.page, '.sc-note')) && /יומן הקורס עוד לא חובר/.test(await text(sm.page, '#scSt')) && /זה לוח לדוגמה/.test(await text(sm.page, '.sc-foot')));
+  check('a sample calendar says so, above and below', /לוח לדוגמה, לא היומן של הקורס\. יומן הקורס עוד לא חובר/.test(await text(sm.page, '#scSt')) && /זה לוח לדוגמה/.test(await text(sm.page, '.sc-foot')));
   await sm.ctx.close();
   const su = await sc({ cal: { ok: false, error: 'setup_incomplete' } });
   check('the calendar still being set up: said, with a sample to look at', /עוד בהגדרה/.test(await text(su.page, '.empty h2')) && await su.page.locator('[data-sc="sample"]').count() === 1);
@@ -1610,8 +1647,8 @@ if (on('10b', 'the schedule and the attendance')) {
   check('an account not in the course: the way to ask to join', /עוד לא שייך לקורס הפרונטלי/.test(await text(nm.page, '.empty')) && await href(nm.page, '.empty .btn.pri') === '../account/index.html#join');
   check('...and the device keeps no copy of the schedule', await nm.page.evaluate(() => localStorage.getItem('apollo:schedule:last')) === null);
   await nm.page.click('[data-sc="sample"]');
-  await nm.page.waitForSelector('.sc-note', { timeout: 5000 }).catch(() => {});
-  check('...and a sample to look at meanwhile', /לוח לדוגמה/.test(await text(nm.page, '.sc-note')) && nm.asked.includes('/api/apollo-schedule'));
+  await nm.page.waitForSelector('.sc-board', { timeout: 5000 }).catch(() => {});
+  check('...and a sample to look at meanwhile', /לוח לדוגמה/.test(await text(nm.page, '#scSt')) && nm.asked.includes('/api/apollo-schedule'));
   await nm.ctx.close();
   const off = await sc({ cal: 'abort', store: { 'apollo:schedule:last': J({ at: NOW.getTime() - 30 * 6e4, body: calendar() }) } });
   check('no connection: the copy kept, and when it is from', /אין חיבור כרגע. מוצג עותק שמור מ-09:50/.test(await text(off.page, '#scSt')) && /עקבת קרקע וכיסוי/.test(await text(off.page, '.nn.now')), await text(off.page, '#scSt'));
@@ -1646,14 +1683,21 @@ if (on('10b', 'the schedule and the attendance')) {
   const c = await ci({ geo: GEO, more: { after: MARKED } });
   const cp = c.page;
   check('attendance: today and the cohort', /יום שני, 14 בדצמבר, מחזור י״ח/.test(await text(cp, '#ciDay')), await text(cp, '#ciDay'));
-  check('attendance open: "אני כאן", until when', /מסמנים נוכחות/.test(await text(cp, '.ci-now h2')) && /אפשר לסמן עד 11:00, ועם איחור עד 12:00/.test(await text(cp, '.ci-now')) && await cp.locator('[data-ci="here"]').count() === 1);
-  check('the last 30 days, in words', norm(await text(cp, '.ci-hist')).includes('איחור') && norm(await text(cp, '.ci-hist')).includes('היעדרות מוצדקת') && norm(await text(cp, '.ci-hist')).includes('חיסור') && await cp.locator('.hd li').count() === 4);
+  check('attendance open: "אני כאן", until when', /מסמנים נוכחות/.test(await text(cp, '.ci-now h1')) && /אפשר לסמן עד 11:00, ועם איחור עד 12:00/.test(await text(cp, '.ci-now')) && await cp.locator('[data-ci="here"]').count() === 1);
+  check('the days of this week: yesterday late, today waits', J(await cp.locator('.ci-now .week i').evaluateAll((els) => els.map((e) => e.className))) === J(['m-late', 't', 'f', 'f', 'f']) && /^השבוע: /.test(await cp.getAttribute('.ci-now .week', 'aria-label') || ''),
+    J(await cp.locator('.ci-now .week i').evaluateAll((els) => els.map((e) => e.className))) + ' ' + await cp.getAttribute('.ci-now .week', 'aria-label'));
+  check('one main button', await cp.locator('.ci-now .btn').count() === 1);
+  check('the whole screen fits in the window', await cp.evaluate(() => document.documentElement.scrollHeight <= innerHeight), await cp.evaluate(() => document.documentElement.scrollHeight + ' of ' + innerHeight));
+  check('the last 30 days in one line', /^4 ימים, איחור אחד, חיסור אחד$/.test(norm(await text(cp, '.ci-hist .num'))), norm(await text(cp, '.ci-hist summary')));
+  await cp.click('.ci-hist summary');
+  const hist = norm(await text(cp, '.ci-hist'));
+  check('and day by day, in words', hist.includes('איחור') && hist.includes('היעדרות מוצדקת') && hist.includes('חיסור') && await cp.locator('.hd li').count() === 4, hist);
   await cp.click('[data-ci="here"]');
-  await cp.waitForFunction(() => /סומנה/.test(document.querySelector('.ci-now h2')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
+  await cp.waitForFunction(() => /סומנה/.test(document.querySelector('.ci-now h1')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
   const calls = await cp.evaluate(() => window.__rpc);
   const ck = calls.find((x) => x[0] === 'check_in');
   check('"אני כאן": the location is asked once and sent to the check, with its accuracy', !!ck && ck[1].p_lat === GEO.latitude && ck[1].p_lng === GEO.longitude && ck[1].p_accuracy === GEO.accuracy && calls.filter((x) => x[0] === 'check_in').length === 1, J(calls));
-  check('marked: said, with the time and where', /הנוכחות של היום סומנה/.test(await text(cp, '.ci-now h2')) && /סומן ב-10:20, באזור הבסיס/.test(await text(cp, '.ci-now')) && await cp.locator('[data-ci="here"]').count() === 0);
+  check('marked: said, with the time and where', /הנוכחות של היום סומנה/.test(await text(cp, '.ci-now h1')) && /סומן ב-10:20, באזור הבסיס/.test(await text(cp, '.ci-now')) && await cp.locator('[data-ci="here"]').count() === 0);
   check('the location is not kept on the device', await cp.evaluate((g) => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), x = localStorage.getItem(k); if (x.includes(String(g.latitude)) || x.includes(String(g.longitude))) return false; } return true; }, GEO));
   await cp.click('#bar .nav a[href="#/sys"]');
   await cp.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
@@ -1674,7 +1718,7 @@ if (on('10b', 'the schedule and the attendance')) {
   await den.ctx.close();
 
   const cs = await ci({ att: att({ consent: false }) });
-  check('first time: what is checked, and consent asked before anything', /רגע לפני הסימון הראשון/.test(await text(cs.page, '.ci-now h2')) && /נשמרת רק התשובה/.test(await text(cs.page, '.ci-now')) && !(await cs.page.locator('[data-ci="here"]').count()));
+  check('first time: what is checked, and consent asked before anything', /רגע לפני הסימון הראשון/.test(await text(cs.page, '.ci-now h1')) && /נשמרת רק התשובה/.test(await text(cs.page, '.ci-now')) && !(await cs.page.locator('[data-ci="here"]').count()));
   await cs.page.click('[data-ci="consent"]');
   await cs.page.waitForSelector('[data-ci="here"]', { timeout: 5000 }).catch(() => {});
   const cc = await cs.page.evaluate(() => window.__rpc.find((x) => x[0] === 'set_location_consent'));
@@ -1714,7 +1758,7 @@ if (on('10b', 'the schedule and the attendance')) {
     await x.ctx.close();
   }
   const fl = await ci({ more: { fail: 'my_attendance' } });
-  check('attendance did not load: said why, with a way to try again', /הנוכחות לא נטענה/.test(await text(fl.page, '.ci-now h2')) && /אין חיבור לשרת/.test(await text(fl.page, '.ci-now')) && await fl.page.locator('[data-ci="retry"]').count() === 1);
+  check('attendance did not load: said why, with a way to try again', /הנוכחות לא נטענה/.test(await text(fl.page, '.ci-now h1')) && /אין חיבור לשרת/.test(await text(fl.page, '.ci-now')) && await fl.page.locator('[data-ci="retry"]').count() === 1);
   await fl.ctx.close();
   const cph = await ci({ width: 390, att: att({ consent: false }) });
   check('attendance on a phone: nothing scrolls sideways', await sideways(cph.page) <= 0);
