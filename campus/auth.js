@@ -260,6 +260,13 @@
   }
   function googleReady() { return ways().then(function (w) { return w.google; }); }
   function userReady() { return ways().then(function (w) { return w.user; }); }
+  /* A link that was opened inside another app (Instagram, Facebook, Telegram and the like) is shown in that app's own window,
+     where Google refuses to sign in (its page says 403 disallowed_useragent, in English). The page is told, and says what to do.
+     An iPhone gives such a window no "Safari" in its name; a screen that was saved to the home screen has none either, and is no such app. */
+  function embedded() {
+    var u = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|musical_ly|TikTok|Bytedance|Snapchat|MicroMessenger|Telegram|\bLine\/|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone);
+  }
 
   var TEXT = [
     [/not signed in|JWT expired|invalid JWT/i, 'פג תוקף הכניסה. צריך להיכנס שוב.'],
@@ -340,7 +347,7 @@
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
     wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, door: door,
-    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
+    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, embedded: embedded, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
     signInUser: signInUser, signUpUser: signUpUser, setPassword: setPassword, resetPassword: resetPassword, isUser: isUser, mail: mail, addr: addr
   };
 
