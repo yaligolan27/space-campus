@@ -100,18 +100,21 @@
   .fx-on .gl-scrim,.fx-on .toc-scrim{opacity:0}
 }
 
-/* a lesson (lesson.js): the reader's own scroll lights the passage that is read and changes the picture behind it. Both are
-   quiet, light only, so the eye stays on the words */
-.fx-on .les-bg,.fx-on .les-stage,.fx-on .les-film{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
-.fx-on .les-p,.fx-on .les-col{transition:opacity var(--t-panel) var(--ease-out)}
-.fx-on .les-seg i::after{transition:transform var(--t-panel) var(--ease-out)}
+/* a lesson (lesson.js): the words of the next passage come up from where the reading goes, and those before are simply gone.
+   The picture behind them turns slowly into the next one, with light only, so the eye stays on the words. Under a finger the
+   words come along, and go back to their place when it lets go */
+.fx-on .les-bg,.fx-on .les-bg img,.fx-on .les-stage{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-col{transition:opacity var(--t-panel) var(--ease-out)}
+.fx-on .les-p{transition:transform var(--t-move) var(--ease-out)}
+.fx-on:not(.fx-key) .les-on{animation:fx-turn var(--t-move) var(--ease-out);--fx-y:14px}
+.fx-on:not(.fx-key) .les-on.les-bk{--fx-y:-14px}
+@keyframes fx-turn{from{opacity:0;transform:translateY(var(--fx-y))}}
+.fx-on:not(.fx-key) .les-beats i::after{transition:transform var(--t-panel) var(--ease-out)}
 .fx-on .les-def{animation:fx-up var(--t-move) var(--ease-out)}
 .fx-on .les-say{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
-.fx-on .les-top :is(a,button),.fx-on .les-play{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press),opacity var(--t-press)}
-.fx-on .les-top :is(a,button):active,.fx-on .les-film>button:active .les-play{transform:scale(.97)}
-/* the first lesson ever: an arrow under the first words says that the page is rolled, three times and no more */
-.fx-on .hinting .les-p:first-child .les-in::after{animation:fx-dn 1.5s var(--ease-in-out) .8s 3}
-@keyframes fx-dn{50%{transform:translateY(8px)}}
+.fx-on .les-film:not([hidden]){animation:fx-in var(--t-move) var(--ease-out)}
+.fx-on .les-top :is(a,button),.fx-on .les-prev{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
+.fx-on .les-top :is(a,.les-w):active,.fx-on .les-prev:active{transform:scale(.97)}
 
 /* a choice between two or three: the mark slides to the one that was picked (fx.js moves it) */
 .fx-on .seg button.fx-slide{position:relative;isolation:isolate;background:none!important;box-shadow:none!important}

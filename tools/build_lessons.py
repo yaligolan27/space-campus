@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The lessons of the campus, cut into short parts and short moments, from the campus packs.
+"""The lessons of the campus, cut into short steps and short moments, from the campus packs.
 
-A topic is written as one long page: about 1,600 words, four simulations and six questions. A learner meets it in parts of
-about three minutes, and inside a part in moments: a few lines, and the picture that belongs to them. Nothing is written
-again here. The text, the simulations, the links that set them and the questions are the ones of the chapter, in their
-order; this only finds where one moment ends and the next begins, and which picture each moment talks about.
+A topic is written as one page. A learner meets it in steps of about three minutes (a part here, a section in the chapter),
+and inside a step in moments: a few lines, and the picture that belongs to them. Nothing is written again here. The text,
+the simulations, the links that set them and the questions are the ones of the chapter, in their order; this only finds
+where one moment ends and the next begins, and which picture each moment talks about.
 
   <out>/lessons/<course>/<pack id>.json   {id, open: {q, m}, topics: {<lesson id>: {q, parts: [...], end: [moments]}}, sum: [{n, m}], src}
 
@@ -15,11 +15,14 @@ order; this only finds where one moment ends and the next begins, and which pict
   moment  {k: kind, h: html, v: the simulation beside it (its id; absent = the photograph of the course), s: the state its
            text speaks about, w: words}
           kinds: say     a few lines of the text (with the formula they lead to, when there is one)
+                 try     one line that sends the hand to the simulation above it
                  list    a list, table   a table, note   a remark with a name of its own (h starts with its label)
                  think   a question to stop on, without an answer to mark
                  more    an optional closer look, closed until it is asked for (n: its name)
                  work    a worked example
-                 ask     a question of the chapter (q: "check:<sec>"), guess  a guess before a simulation (q: "guess:<n>")
+                 ask     a question of the chapter (q: "check:<sec>")
+                 guess   the question that opens a step (q: "guess:<n>"). pic: its photograph; v and s: the simulation that
+                         answers it and the state in which the answer is seen, when a simulation follows it
                  take    the three things to take from the topic, recall  the questions to answer from memory
                  next    the last line, which leads to the next topic
 
@@ -115,7 +118,8 @@ def state_of(h):
 
 def moments(blocks):
     """The blocks of one part -> its moments, each with the simulation beside it."""
-    out, guess, shown = [], 0, None       # shown: the simulation that stands now
+    out, shown = [], None                 # shown: the simulation that stands now
+    guess = None                          # a guess that waits for the simulation that answers it, then for the state of the answer
     waiting = []                          # moments whose picture is not known yet: they may belong to the simulation that comes next
 
     def put(m, wait=True):
@@ -138,8 +142,14 @@ def moments(blocks):
                 put({"k": "say", "h": f'<p><b>{html.escape(b["text"], quote=False)}</b></p>', "w": words(b["text"]), "v": shown})
             continue
         if t in ("check", "guess"):
-            m = {"k": "ask" if t == "check" else "guess", "q": f'check:{b["sec"]}' if t == "check" else f'guess:{b["n"]}', "v": shown}
-            out.append(m)
+            if t == "check":
+                out.append({"k": "ask", "q": f'check:{b["sec"]}', "v": shown})
+                guess = None
+            else:
+                guess = {"k": "guess", "q": f'guess:{b["n"]}'}
+                if b.get("pic"):
+                    guess["pic"] = b["pic"]
+                out.append(guess)
             waiting = []                  # what stood before a question does not wait for the simulation after it
             continue
         h = b["html"]
@@ -149,6 +159,11 @@ def moments(blocks):
             sim = re.search(r'data-sim="([^"]+)"', h).group(1)
             settle(sim, shown is not None)
             shown = sim
+            if guess:
+                if guess.get("v"):
+                    guess = None          # a second simulation: the first one answered
+                else:
+                    guess["v"] = sim
             continue
         if tag == "p":
             inner = re.sub(r"^\s*<p[^>]*>|</p>\s*$", "", h)
@@ -157,11 +172,16 @@ def moments(blocks):
                 continue
             if "x-lead" in c:
                 continue                  # the question of the topic is its title
+            if "x-try" in c:
+                out.append({"k": "try", "h": f'<p class="x-try">{inner}</p>', "w": words(inner), "v": shown})
+                continue
             for s, n in cut(inner):
                 sim, st = state_of(s)
                 m = {"k": "say", "h": f"<p>{s}</p>", "w": n, "v": shown}
                 if st is not None:
                     m["s"] = st
+                    if guess and guess.get("v") == sim:      # the first state that the text sets is the answer to the guess
+                        guess["s"], guess = st, None
                 if sim and sim != shown:
                     m["on"] = sim         # it speaks about a simulation that stands elsewhere in the topic
                 put(m)
@@ -233,7 +253,7 @@ def summary(where, bl):
 
 
 def topic(pk, L, first, last):
-    """The parts of one topic."""
+    """The steps of one topic."""
     bl = list((L.get("deep") or {}).get("blocks") or [])
     if first:
         for i, b in enumerate(bl):

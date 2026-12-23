@@ -343,11 +343,12 @@ def build_chapter(course: dict, entry: dict, built_slugs: list) -> dict:
     out = SITE / cid / slug
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
-    if (ch / "videos").is_dir():
-        (out / "videos").mkdir(exist_ok=True)
-        for f in (ch / "videos").iterdir():
-            if f.suffix.lower() in MEDIA and linked_media(ch, "videos/" + f.name, "") == "videos/" + f.name:
-                shutil.copy2(f, out / "videos" / f.name)
+    for d in ("videos", "img"):                                    # img: the photographs of the questions that open a step (data-pic)
+        if (ch / d).is_dir():
+            (out / d).mkdir(exist_ok=True)
+            for f in (ch / d).iterdir():
+                if f.suffix.lower() in MEDIA and linked_media(ch, f"{d}/{f.name}", "") == f"{d}/{f.name}":
+                    shutil.copy2(f, out / d / f.name)
 
     q = data.get("questions", {})
     rv = data.get("review", {})

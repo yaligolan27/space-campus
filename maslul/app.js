@@ -1151,10 +1151,6 @@
   function feedback(ok, w, reveal) {
     return '<div class="fb ' + (ok ? 'ok' : 'no') + '" role="status"><b>' + (ok ? 'נכון' : w.marked ? (reveal ? 'התשובה מסומנת' : 'לא בדיוק') + '<span class="sr">. התשובה: ' + esc(w.right) + '</span>' : (reveal ? '' : 'לא בדיוק. ') + 'התשובה: ' + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '</div>';
   }
-  /* after a guess: what will be seen in the simulation below, and why */
-  function guessed(ok, w, reveal) {
-    return '<div class="gfb" role="status"><b>' + (ok ? 'ניחוש נכון' : (reveal ? 'התשובה: ' : 'מפתיע, אבל לא: ') + esc(w.right)) + '</b>' + (w.text ? '<p>' + esc(w.text) + '</p>' : '') + '<p class="gfb-n">עכשיו רואים את זה בסימולציה.</p></div>';
-  }
 
   /* ---------- a screen of one thing: a question, an exam, the daily practice, a result ----------
      One frame for all of them. On top: the way back, which says where it leads, the name of what is open, and how far it is.
@@ -1734,29 +1730,11 @@
     return p.next.id;
   }
   function chHref(s, ch) { return stageHref(ch, stageNow(s, ch)); }
-  /* one question inside the reading: an answer is checked the moment it is chosen (a number: with "לבדוק").
-     A guess before a simulation (.ck.guess) is no test: it has no right-or-wrong colours or sounds, and nothing is recorded */
-  function inlineQ(host, q, onDone) {
-    var Q = Question(q), guess = host.classList.contains('guess');
-    host.innerHTML = '<div class="q">' + Q.html() + '</div><div class="ck-f">' +
-      (q.type === 'mcq' ? '' : '<button type="button" class="btn sm" data-cka="check" disabled>לבדוק</button>') + '<button type="button" class="lnk" data-cka="reveal">' + SHOW_ME + '</button>' + '</div>';
-    var f = host.querySelector('.ck-f');
-    function done(reveal) { if (Q.checked) return; Q.check(reveal); f.innerHTML = guess ? guessed(Q.ok, Q.why(), reveal) : feedback(Q.ok, Q.why(), reveal); host.classList.add(guess ? 'done' : Q.ok ? 'ok' : 'no'); onDone && onDone(Q); }
-    Q.wire(host.querySelector('.q'), function () {
-      if (Q.checked) return;
-      if (q.type === 'mcq') { if (Q.picked != null) done(false); }
-      else { var c = f.querySelector('[data-cka="check"]'); if (c) c.disabled = Q.picked == null; }
-    });
-    f.addEventListener('click', function (e) { var b = e.target.closest('[data-cka]'); if (b && !b.disabled) done(b.getAttribute('data-cka') === 'reveal'); });
-    var inp = host.querySelector('.numin input');
-    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && Q.picked != null) { e.preventDefault(); done(false); } });
-    return Q;
-  }
   /* ---- the screen of a chapter ----
-     Its opening, its topics and its summary are one screen: a picture that fills it, and beside it a few words at a time
-     that move the picture (maslul/lesson.js, lesson.css; the parts and the moments: tools/build_lessons.py). A move inside
-     the chapter changes the words only: the screen stays (LES), so the simulations of the chapter are loaded once. With no
-     part in the address a topic goes on from the part that its reader reached. What was learnt is written here. */
+     Its opening, its topics and its summary are one screen: a picture that fills it, one thing at a time beside it, and one
+     button (maslul/lesson.js, lesson.css; the steps and their moments: tools/build_lessons.py). A move inside the chapter
+     changes the words only: the screen stays (LES), so the simulations of the chapter are loaded once. With no step in the
+     address a topic goes on from the step that its reader reached. What was learnt is written here. */
   var LES = null, LESP = null, PARTS = {};
   function lesLoad() {
     if (!LESP) LESP = new Promise(function (ok, no) {
@@ -1778,13 +1756,13 @@
     LES.end(); LES = null; if (glIO) { glIO.disconnect(); glIO = null; }
     document.body.classList.remove('in-player', 'in-les', 'gl-open'); GL.pk = null; GL.open = false; barColor();
   }
-  function lesWait(ch, close, html) {            /* before the lesson is here: its photograph and its name, in their places */
+  function lesWait(ch, close, html, foot) {      /* before the lesson is here: its photograph and its name, in their places */
     dropLeave();
     document.body.classList.add('in-player', 'in-les'); barColor();
     LEAVE = function () { document.body.classList.remove('in-player', 'in-les'); barColor(); };
-    APP.innerHTML = '<div class="les"><div class="les-page plain photo"><div class="les-scene"><div class="les-bg"><img src="' + esc(ch.pic) + '" alt=""></div></div>' +
+    APP.innerHTML = '<div class="les"><div class="les-page photo"><div class="les-scene"><div class="les-bg"><img class="on" src="' + esc(ch.pic) + '" alt=""></div></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
-      '<main class="les-col" id="main"><section class="les-p on"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + '</div></section></main></div></div>';
+      '<div class="les-side"><main class="les-col" id="main"><section class="les-p"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + '</div></section></main><div class="les-foot">' + (foot || '') + '</div></div></div></div>';
   }
   function lesLeave() {                          /* another screen, or another place in this chapter: the time is written, and there the picture stays */
     var l = LES, m = l ? l.time() : 0; if (!l) return;
@@ -1820,10 +1798,8 @@
         media: function () { return mdStrip(ch); },
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         riki: sys ? function (i) { return rkHref(sysId(cid), 't' + (i + 1)); } : null,
-        Question: Question, feedback: feedback,
-        ask: function (el, q, counts) {           /* a question of the text; a guess is no test, and nothing is written */
-          inlineQ(el, q, function (Q) { if (Q.ok && counts) change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); });
-        },
+        Question: Question, feedback: feedback, showMe: SHOW_ME,
+        knew: function (q) { change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); },      /* the question of a step was answered right */
         arrived: function (k, n, of) {            /* the reader is at part n of topic k; the last one, of, is its end */
           if (k === 'open' && !openSeen()[cid]) { var o = {}; o[cid] = Date.now(); lsSet(sys ? 'maslul:sys-open' : 'maslul:open', Object.assign(openSeen(), o)); }
           if (k === 'open' || k === 'sum') return;
@@ -1859,7 +1835,7 @@
       if (location.hash !== at0) return;
       if (e && e.stack) console.error(e.stack);
       lesEnd();
-      lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p><div class="acts"><button type="button" class="btn" data-retry>לנסות שוב</button></div>');
+      lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p>', '<div class="les-1"><button type="button" class="btn" data-retry>לנסות שוב</button></div>');
       APP.querySelector('[data-retry]').addEventListener('click', function () { route(); });
     });
   }

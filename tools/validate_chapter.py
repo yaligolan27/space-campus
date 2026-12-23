@@ -64,6 +64,7 @@ class Scan(HTMLParser):
         self.ids, self.terms, self.sims, self.checks, self.guesses = [], [], [], [], []
         self.quizzes, self.videos, self.locked, self.sim_links = [], [], [], []
         self.external, self.text, self.classes = [], [], []
+        self.pics, self.tries, self._try = [], [], False
         self.recap_items, self._in_recap, self._skip = [], 0, 0
         self.order = []  # (kind, value) in document order, for first-use checks
 
@@ -89,6 +90,12 @@ class Scan(HTMLParser):
             self.checks.append(a["data-q"])
             if "guess" in cls:
                 self.guesses.append(a["data-q"])
+            if a.get("data-pic"):
+                self.pics.append(a["data-pic"])
+        if tag == "p":
+            self._try = "try" in cls
+            if self._try:
+                self.tries.append("")
         if "data-quiz" in a:
             self.quizzes.append(a["data-quiz"])
         if "data-video" in a:
@@ -109,10 +116,14 @@ class Scan(HTMLParser):
             self._skip -= 1
         if tag == "div" and self._in_recap:
             self._in_recap -= 1
+        if tag == "p":
+            self._try = False
 
     def handle_data(self, data):
         if not self._skip:
             self.text.append(data)
+        if self._try:
+            self.tries[-1] += data
 
     def words(self):
         return len(re.findall(r"\S+", " ".join(self.text)))
@@ -233,6 +244,7 @@ def main():
 
     # ---- questions ----
     placed_checks = [q for s in scans.values() for q in s.checks]
+    credits = json.loads((ch / "img" / "credits.json").read_text(encoding="utf-8")) if (ch / "img" / "credits.json").is_file() else {}
     for qid, q in questions.items():
         kind = q.get("type", "mcq")
         for v in [q] + list(q.get("variants", [])):
@@ -273,6 +285,14 @@ def main():
                 E(f"{name}: check '{qid}' is not in chapter.json questions")
             elif (questions[qid].get("type") == "predict") != (qid in s.guesses):
                 E(f"{name}: '{qid}': a question of type predict stands in <div class=\"check guess\">, and only it; without the mark the campus may drop it")
+        for pic in s.pics:                          # the photograph a guess is asked on
+            if not (ch / "img" / f"{pic}.webp").is_file():
+                E(f"{name}: the photograph img/{pic}.webp is not in the folder of the chapter")
+            elif not (credits.get(pic) or {}).get("source"):
+                E(f"{name}: the photograph '{pic}' has no source in img/credits.json")
+        for t in s.tries:
+            if len(t.split()) > 18:
+                W(f"{name}: a line to try has {len(t.split())} words; the method uses up to 15: '{t.strip()[:50]}'")
         for qid in s.locked:
             if qid not in placed_checks:
                 E(f"{name}: a simulation is locked by '{qid}' but that question is not placed as a check")

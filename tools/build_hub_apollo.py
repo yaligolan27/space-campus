@@ -364,8 +364,8 @@ def aside(label, n, kind=""):
 class Deep:
     """Collects the blocks of one lesson's deep reading."""
 
-    def __init__(self, slug, secs, check_sec, guesses=None):
-        self.slug, self.secs, self.check_sec, self.guesses = slug, secs, check_sec, guesses or {}
+    def __init__(self, ch, slug, secs, check_sec, guesses=None):
+        self.ch, self.slug, self.secs, self.check_sec, self.guesses = ch, slug, secs, check_sec, guesses or {}
         self.blocks, self.sims, self.placed = [], [], set()
 
     def add(self, b):
@@ -388,13 +388,20 @@ class Deep:
                 sid = k.attrs.get("id")
                 self.head(ptext(k), sid if sid in self.secs else None)
             elif t == "p":
-                cls = "xp x-lead" if c & {"topic-sub", "guiding-q"} else "xp x-next" if "next-up" in c else "xp"
+                cls = "xp x-lead" if c & {"topic-sub", "guiding-q"} else "xp x-next" if "next-up" in c else "xp x-try" if "try" in c else "xp"
                 self.add(hblock(f'<p class="{cls}">{ihtml(k.kids)}</p>'))
             elif t == "div" and "check" in c:
                 qid = k.attrs.get("data-q")
                 sec = self.check_sec.get(qid)
                 if "guess" in c and qid in self.guesses:      # a guess before a simulation: next to the check of its section, never instead of it
-                    self.add({"t": "guess", "q": self.guesses[qid]})
+                    b = {"t": "guess", "q": self.guesses[qid]}
+                    if k.attrs.get("data-pic"):               # the photograph it is asked on: img/<name>.webp of the chapter
+                        rel = f'img/{k.attrs["data-pic"]}.webp'
+                        if (self.ch / rel).is_file():
+                            b["pic"] = media_url(self.ch, rel, CID, self.slug)
+                        else:
+                            warn(f"{self.slug}: {rel} is missing")
+                    self.add(b)
                     if sec:
                         self.placed.add(sec)
                 elif sec and sec not in self.placed:
@@ -861,7 +868,7 @@ def build_pack(entry, built):
     for j, t in enumerate(topics):
         tid = t["id"]
         f = ch / "content" / f"topic-{j + 1:02d}.html"
-        deep = Deep(slug, set(secs_of[tid]), check_sec, guesses)
+        deep = Deep(ch, slug, set(secs_of[tid]), check_sec, guesses)
         if j == 0 and opening is not None:
             intro = [k for k in opening.els() if k.tag == "p" or (k.tag == "div" and "callout" in k.cls)]
             if intro:
@@ -1161,12 +1168,16 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh);
     });
-    /* the keys that roll the reading work also when the hand is on the simulation */
+    /* the keys and the wheel that turn the pages of the lesson work also when the hand is on the simulation */
     document.addEventListener('keydown', function (e) {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^(ArrowDown|ArrowUp|PageDown|PageUp| |Escape)$/.test(e.key)) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^(Arrow(Down|Up|Left|Right)|PageDown|PageUp| |Enter|Escape)$/.test(e.key)) return;
       if (e.key !== 'Escape' && e.target.closest && e.target.closest('input,button,select,a,[role=slider],[tabindex]')) return;
       e.preventDefault(); post({ campusStage: 1, key: e.key, shift: e.shiftKey });
     });
+    window.addEventListener('wheel', function (e) {
+      if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || document.documentElement.classList.contains('full')) return;
+      e.preventDefault(); post({ campusStage: 1, wheel: e.deltaMode ? e.deltaY * 30 : e.deltaY });
+    }, { passive: false });
     post({ campusStage: 1, ready: true });
     return;
   }
