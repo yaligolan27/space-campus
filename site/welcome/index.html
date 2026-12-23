@@ -136,7 +136,7 @@ a{color:inherit}
 .credit{position:absolute;left:var(--side);bottom:max(30px,env(safe-area-inset-bottom));direction:rtl;font-size:13px;color:#C3CDE8}
 
 /* the moving picture */
-.trip .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;contain:strict}
+.trip .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;overflow:clip;contain:strict}   /* clip: nothing can scroll inside the picture, only the page */
 .trip .lbar{position:fixed}
 .trip .stage canvas{position:absolute;z-index:1;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity 1.1s ease}
 .trip .stage.on canvas{opacity:1}
@@ -570,8 +570,10 @@ void main(){
   function pOf(y) { y /= H; for (var i = 0; i < LEG.length; i++) { if (y <= LEG[i] || i === LEG.length - 1) return i + clamp(y / LEG[i], 0, 1); y -= LEG[i]; } return LEG.length; }
   function go(i, how) { scrollTo({ top: Math.ceil(yOf(i === 4 ? 4.02 : i)), behavior: how || 'smooth' }); }
   NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === 5 ? 'enter' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
+  /* a browser that doesn't know `overflow: clip` can still scroll inside the picture: back at once, and never at a press, or the button jumps away from under the finger */
+  stage.addEventListener('scroll', function () { stage.scrollTop = 0; });
   /* the keyboard, and a link to #enter, reach a part that is not on the screen: the page goes to its moment */
-  stage.addEventListener('focusin', function (e) { stage.scrollTop = 0; var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4) go(+q.getAttribute('data-at'), 'instant'); });
+  stage.addEventListener('focusin', function (e) { var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4) go(+q.getAttribute('data-at'), 'instant'); });
   document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(5, 'instant'); cur = 5; frame(5, t0); document.querySelector('.last .go').focus({ preventScroll: true }); });
 
   function size() { W = stage.clientWidth; H = stage.clientHeight; small = W < 760; S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q); }
