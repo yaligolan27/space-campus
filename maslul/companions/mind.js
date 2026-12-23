@@ -2457,7 +2457,9 @@ class Mind {
       for (;;) {
         if (this.is(D.host) && D.front()) return;
         a.nearT = D.close(a);
-        a.sink = D.covers(a) ? 0.8 : st.cost(a.x, st.floor()) > 0.06 || st.w < 640 ? 0.14 : 0;
+        const c = st.cost(a.x, st.floor());
+        // a talk beside the words of a topic is with one of them: the other goes down below the edge, and comes up when called
+        a.sink = D.quiet && D.desk && !this.is(D.host) && c > 0.2 && st.floor() > st.h - 40 ? 1.15 : D.covers(a) ? 0.8 : c > 0.06 || st.w < 640 ? 0.14 : 0;
         if (Math.abs(spot() - a.x) > 40) return;
         yield 0.5;
         if (st.time > T) {

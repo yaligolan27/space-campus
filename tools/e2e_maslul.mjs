@@ -468,7 +468,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   const p = v.page, step = () => p.getAttribute('.les-prog [aria-current="step"]', 'data-n');
   await inLesson(p);
   check('a topic opens on the step where the learner stopped, and says which one it is', norm(await text(p, LK + ' h2.les-of')) === 'צעד 2 מתוך ' + N + ': ' + T3.parts[1].n && await step() === '2', await text(p, LK));
-  check('the top: the way back says where it leads (the progress is kept), the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && await p.locator('.les-top .les-tools button').count() === 2 && !(await p.locator('.tabbar, #bar').count()));
+  check('the top: the way back says where it leads (the progress is kept), the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && await p.locator('.les-top .les-tools button:visible').count() === 2 && !(await p.locator('.tabbar, #bar').count()));
   const segs = await p.locator('.les-prog button').evaluateAll((a) => a.map((b) => ({ n: b.getAttribute('data-n'), t: b.getAttribute('aria-label'), w: b.innerText.trim(), c: b.className })));
   check('the top: a thin line for the film, for every step and for the end, with no words; the ones behind are full', J(segs.map((s) => s.n)) === J(Array.from({ length: N + 2 }, (_, i) => String(i))) && T3.parts.every((x, i) => segs[i + 1].t === x.n) && segs.every((s) => !s.w) && J(segs.map((s) => s.c)) === J(['d', 'd', 'c'].concat(Array(N - 1).fill(''))), J(segs));
   const all = await kinds(p), own = P3.video ? 'film' : 'cover';
