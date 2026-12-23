@@ -3,7 +3,7 @@
 <takes>/<lang>/<TAKE>.mp3 and <TAKE>.words.json (the voice's own word boundaries: the timing of the input text, not a
 check of what was said; the speech-to-text check writes <TAKE>.json).
 
-  record_edge.py <lang> <takes dir> --video <name> [--voice en-US-AndrewNeural] [--rate +0%] [--only A,B] [--force]
+  record_edge.py <lang> <takes dir> --video <name> [--voice en-US-AndrewNeural] [--rate -12%] [--only A,B] [--force]
 
 A take that already has its .mp3 and .words.json is kept unless --force. The free service drops some requests
 (close code 1006), so every take is tried up to 8 times, waiting longer each time.
@@ -19,9 +19,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 VIDEO = sys.argv[sys.argv.index("--video") + 1]
 VOICE = sys.argv[sys.argv.index("--voice") + 1] if "--voice" in sys.argv else "en-US-AndrewNeural"
-RATE = sys.argv[sys.argv.index("--rate") + 1] if "--rate" in sys.argv else "+0%"
 ONLY = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
 m = importlib.import_module(VIDEO + "_script")
+RATE = sys.argv[sys.argv.index("--rate") + 1] if "--rate" in sys.argv else getattr(m, "RATE", "+0%")      # the script may set the pace
 lang, out = sys.argv[1], Path(sys.argv[2]) / sys.argv[1]
 out.mkdir(parents=True, exist_ok=True)
 
