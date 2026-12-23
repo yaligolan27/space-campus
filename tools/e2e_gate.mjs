@@ -341,6 +341,23 @@ try {
     await V.page.locator('#app:not([aria-busy]) #main').waitFor(); await V.page.waitForTimeout(600);
     ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/course/apollo' && !V.seen.includes('/account/'), 'the course screen opens after a silent renewal, in place (' + V.seen.join(' > ') + ')');
     ok(counts.renewals > was, 'the token was renewed');
+    /* the page stayed open while the computer slept, and its cookie ran out: the next file of a course is refused once */
+    await V.context.clearCookies({ name: COOKIE }); V.refused.length = 0;
+    await V.page.evaluate(() => { location.hash = '#/lesson/ap04/L1'; });
+    await V.page.locator('.les-p').nth(5).waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});
+    ok(V.refused.length > 0 && await V.page.locator('.les-p').count() > 5 && !/לא נטען/.test(await V.page.locator('.les').innerText()), 'a cookie that ran out while the page was open: the topic opens all the same (' + V.refused.length + ' refused, then renewed)');
+    ok(!!(await V.door()) && !V.seen.includes('/account/'), 'and the cookie is back, with no trip through the account page');
+    await V.context.close();
+  }
+  {
+    /* signed out in the meantime (in another tab): the way is through the sign-in page, and back to the same place */
+    const V = await open(PEOPLE.dana);
+    await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.locator('#app:not([aria-busy]) #main').waitFor(); await V.page.waitForTimeout(600);
+    await V.page.evaluate((k) => { sessionStorage.setItem('e2e-out', '1'); localStorage.removeItem(k); }, TOKEN_KEY); await V.context.clearCookies({ name: COOKIE });
+    await V.page.evaluate(() => { location.hash = '#/lesson/ap04/L1'; });
+    await V.page.waitForURL(/\/account\//, { timeout: 8000 }).catch(() => {}); await settle(V.page);
+    const next = await V.page.evaluate(() => (JSON.parse(sessionStorage.getItem('campus-next') || 'null') || {}).to);
+    ok(V.path() === '/account/' && next === '/maslul/#/lesson/ap04/L1', 'signed out meanwhile: a topic leads to the sign-in page, which remembers it (' + V.path() + ', ' + next + ')');
     await V.context.close();
   }
   {
