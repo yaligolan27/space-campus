@@ -37,7 +37,8 @@
       '<div class="les-scene"><div class="les-bg"></div></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
-        '<div class="les-tools"><button type="button" class="les-list" data-toc aria-expanded="false" aria-controls="toc">' + ic('list') + '<span>תוכן</span></button>' +
+        '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
+        '<button type="button" class="les-list" data-toc aria-expanded="false" aria-controls="toc">' + ic('list') + '<span>תוכן</span></button>' +
         '<button type="button" class="les-w" data-gl-toggle aria-pressed="false" aria-controls="gl">' + ic('book') + '<span>מילון</span></button></div></header>' +
       '<div class="les-roll" tabindex="-1"><main class="les-col" id="main"></main>' +
         '<div class="les-front"><iframe class="les-stage" title="ההדגמה שמלווה את הקריאה" src="' + esc(K.stage) + '"></iframe>' +

@@ -12,6 +12,7 @@
 //   ANTHROPIC_API_KEY   חובה. בלי מפתח השירות עונה not_configured והעמוד עובד במצב תרגול עצמי.
 //   RIKI_MODEL          לא חובה. ברירת מחדל claude-opus-5-5. זול בהרבה: claude-sonnet-5-5 או claude-haiku-5-5.
 //   RIKI_JUDGE_MODEL    לא חובה. ברירת מחדל = RIKI_MODEL.
+//   RIKI_TALK_MODEL     לא חובה. הדגם של השיחה הקצרה עם הדמויות שעל המסך (action: talk). ברירת מחדל = RIKI_MODEL.
 //   RIKI_ACCESS         לא חובה. ריקי נעולה לכל מי שאינו חניך מאושר, סגל או מנהל של הקורס (בקשת המשתמשת, 2026-12-21, לפני
 //                       הפצת הקמפוס). רק הערך everyone פותח אותה לכל חשבון רשום ופעיל; כל ערך אחר, גם active הישן, משאיר אותה נעולה.
 //   RIKI_LIMIT_USER / RIKI_LIMIT_IP / RIKI_LIMIT_DAY   יחידות ליום (תור שיחה = 1, שיפוט = 3). ברירות מחדל 60 / 400 / 1500.
@@ -27,6 +28,7 @@ import postgres from 'npm:postgres@3.4.5';
 import {
   Fail, parseRequest, lookup, originAllowed, corsHeaders, quotaError, parseJSON, costUSD, dataUrls, dataHeaders,
   rikiSystem, turnMessages, cleanTurn, TURN_SCHEMA,
+  talkSystem, talkMessages, talkTopic, cleanTalk, TALK_SCHEMA,
   quizPrompt, QUIZ_SCHEMA, holesPrompt, HOLES_SCHEMA, gradePrompt, GRADE_SCHEMA,
   verdict, emptyVerdict, type RikiData, type Ctx, type Req,
 } from './logic.ts';
@@ -38,6 +40,7 @@ const num = (k: string, d: number) => { const v = Number(env(k)); return Number.
 const KEY = env('ANTHROPIC_API_KEY');
 const MODEL = env('RIKI_MODEL', 'claude-opus-5-5');
 const JUDGE_MODEL = env('RIKI_JUDGE_MODEL', MODEL);
+const TALK_MODEL = env('RIKI_TALK_MODEL', MODEL);
 const LIMIT_USER = num('RIKI_LIMIT_USER', num('RIKI_LIMIT_DEVICE', 60));
 const LIMIT_IP = num('RIKI_LIMIT_IP', 400);
 const LIMIT_DAY = num('RIKI_LIMIT_DAY', 1500);
@@ -50,7 +53,7 @@ const ISSUER = SB_URL ? SB_URL + '/auth/v1' : '';      // who signs the sign-in 
 const EXTRA_ORIGINS = env('RIKI_ORIGINS').split(',').map((s) => s.trim()).filter(Boolean);
 const SALT = env('RIKI_SALT') || env('SUPABASE_SERVICE_ROLE_KEY').slice(-24) || 'riki';
 const FEATURE = 'riki';
-const COST = { turn: 1, judge: 3 } as const;
+const COST = { turn: 1, judge: 3, talk: 1 } as const;
 
 const anthropic = KEY ? new Anthropic({ apiKey: KEY, maxRetries: 1 }) : null;
 const DB_URL = env('SUPABASE_DB_URL');
@@ -225,6 +228,21 @@ async function turn(req: Request, r: Req, x: Ctx, who: Claims) {
   } finally { await record(ids, spent); }
 }
 
+// שיחה קצרה עם ריקי או עם גבאי על המסך. אותן תקרות ואותה הרשאה כמו שיחת לימוד; שום תוכן לא נשמר.
+async function talk(req: Request, r: Req, data: RikiData, who: Claims) {
+  const t = r.talk!;
+  const ids = await whos(req, who);
+  const left = await take(ids, COST.talk);
+  const spent = { input: 0, output: 0, usd: 0 };
+  try {
+    const out = await ask({
+      model: TALK_MODEL, system: talkSystem(t.agent), messages: talkMessages(t, talkTopic(data, r)),
+      schema: TALK_SCHEMA, effort: 'low', max: 3000, timeout: 30000,
+    }, spent);
+    return { ...cleanTalk(out), left };
+  } finally { await record(ids, spent); }
+}
+
 async function judge(req: Request, r: Req, x: Ctx, who: Claims) {
   if (!r.history.some((h) => h.who === 'me')) return emptyVerdict(x);
   const ids = await whos(req, who);
@@ -275,7 +293,9 @@ Deno.serve(async (req) => {
     if (r.action === 'status') return json(await status(req, r, who));
     if (!anthropic) throw new Fail('not_configured', 503);
     await mustBeAllowed(who, r.course);
-    const x = lookup(await courseData(r.course, req), r);
+    const data = await courseData(r.course, req);
+    if (r.action === 'talk') return json(await talk(req, r, data, who));
+    const x = lookup(data, r);
     return json(r.action === 'turn' ? await turn(req, r, x, who) : await judge(req, r, x, who));
   } catch (e) {
     if (e instanceof Fail) return json({ error: e.code, message: e.message !== e.code ? e.message : undefined }, e.status);

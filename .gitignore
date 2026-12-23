@@ -10,3 +10,6 @@ dist/
 
 # videos: build.py copies them from courses/ into site/ on every build (and both deploys build), so site/ keeps no copy
 site/**/videos/*.mp4
+
+# Gabai's figure is in the code only locked (gabai.bin, see server/companion-key.mjs)
+gabai.glb
