@@ -6,7 +6,7 @@ and inside a step in moments: a few lines, and the picture that belongs to them.
 the simulations, the links that set them and the questions are the ones of the chapter, in their order; this only finds
 where one moment ends and the next begins, and which picture each moment talks about.
 
-  <out>/lessons/<course>/<pack id>.json   {id, open: {q, m}, topics: {<lesson id>: {q, parts: [...], end: [moments]}}, sum: [{n, m}], src}
+  <out>/lessons/<course>/<pack id>.json   {id, open: {q, m}, topics: {<lesson id>: {q, parts: [...], end: [moments], quiz, task}}, sum: [{n, m}], src, map, task}
 
   open    the opening of the chapter: q the question that the chapter answers, m its moments
   topic   q the question that the topic answers, parts, and end: what closes it (take, recall, next)
@@ -25,6 +25,12 @@ where one moment ends and the next begins, and which picture each moment talks a
                          answers it and the state in which the answer is seen, when a simulation follows it
                  take    the three things to take from the topic, recall  the questions to answer from memory
                  next    the last line, which leads to the next topic
+          x: 1    on an ask or a guess: the learner is not stopped by it on the way (chosen()). A guess is then only the question
+                  that opens the step, and an ask waits with the other questions at the end of the topic
+          see     on take: what is seen beside each of its lines, {v, s} or {pic}
+  quiz    the short quiz of the topic: {pass, forms: [[question ids]]}, five questions of the chapter's own forms (quizzes())
+  task    the challenge of the topic, and map and the second task those of the chapter: as their author wrote them (guide_of() in
+          tools/build_hub_apollo.py, docs/adding-a-course.md)
 
 The build fails if a word of the text is lost on the way (check()).
 
@@ -39,6 +45,7 @@ from pathlib import Path
 
 TOK = re.compile(r"<[^>]+>|[^<]+")
 VOID = {"br", "img", "hr", "wbr", "input", "source"}
+ASK, QUIZ = 4, 5                     # questions on the way through a topic at most, and in the short quiz that closes it
 LONG, FULL, SHORT = 44, 34, 9        # words: a moment never passes LONG when it can be cut, is closed from FULL on, and is not left alone under SHORT
 
 
@@ -214,7 +221,7 @@ def moments(blocks):
 
 def minutes(ms):
     sims = len({m["v"] for m in ms if m.get("v")})
-    return max(1, round(sum(m.get("w", 0) for m in ms) / 160 + sims * 1.25 + 0.5 * sum(m["k"] in ("ask", "guess") for m in ms)))
+    return max(1, round(sum(m.get("w", 0) for m in ms) / 160 + sims * 1.25 + 0.5 * sum(m["k"] in ("ask", "guess") and not m.get("x") for m in ms)))
 
 
 def lead(bl):
@@ -281,19 +288,120 @@ def topic(pk, L, first, last):
             seg, tail = seg[:j], seg[j:]
             seg += [b for b in tail if b["t"] in ("check", "guess")]      # a question written under the closing box asks about the last idea
             tail = [b for b in tail if b["t"] not in ("check", "guess")]
-        ms = moments(seg)
-        parts.append({"n": bl[i]["text"], "sec": k + 1, "min": minutes(ms), "m": ms})
-    return {"q": lead(bl), "parts": parts, "end": moments(tail)}, bl
+        parts.append({"n": bl[i]["text"], "sec": k + 1, "min": 0, "m": moments(seg)})
+    own = ((pk.get("guide") or {}).get("topics") or {}).get(L["id"]) or {}
+    chosen(pk, L, bl, parts, own.get("ask"))
+    for p in parts:
+        p["min"] = minutes(p["m"])
+    out = {"q": lead(bl), "parts": parts, "end": moments(tail)}
+    for m in out["end"]:
+        if m["k"] == "take":
+            m["see"] = own.get("take") or beside(m["h"], parts)
+            if own.get("take"):
+                m["see"] = [{**({"v": x["sim"]} if "sim" in x else {}), **({"s": x["state"]} if "state" in x else {}), **({"pic": x["pic"]} if "pic" in x else {})} for x in m["see"]]
+    if own.get("task"):
+        out["task"] = own["task"]
+    return out, bl
+
+
+def chosen(pk, L, bl, parts, want):
+    """The questions that stop the learner on the way: two to four in a topic, and never two in one step (the user, 2026-12-23).
+    The author's choice, or else in every step the question that teaches most there: a guess that a simulation answers, then
+    a question to choose from, then the others; guesses and questions in turn, spread over the topic."""
+    ids = [b["q"]["id"] for b in bl if b["t"] == "guess"]
+    checks = {x["id"]: x["check"] for x in pk.get("sections") or [] if x.get("check")}
+    rows = [(k, m, ids[int(m["q"][6:])] if m["k"] == "guess" else (checks.get(m["q"][6:]) or {}).get("id")) for k, p in enumerate(parts) for m in p["m"] if m["k"] in ("ask", "guess")]
+    if want:
+        lost = set(want) - {i for _, _, i in rows}
+        if lost:
+            raise SystemExit(f"build_lessons: {pk['id']}/{L['id']}: guide.ask names questions that are not in the topic: {', '.join(sorted(lost))}")
+        keep = {i for i in want}
+    else:
+        best, last = {}, ""
+        for k in sorted({k for k, _, _ in rows}):
+            def worth(m):
+                w = (3 if m.get("v") else 1) if m["k"] == "guess" else 2 if (checks.get(m["q"][6:]) or {}).get("type") == "mcq" else 1
+                return w + (1.5 if m["k"] != last else 0)
+            best[k] = max(((m, i) for j, m, i in rows if j == k), key=lambda x: worth(x[0]))
+            last = best[k][0]["k"]
+        ks = sorted(best)
+        if len(ks) > ASK:
+            ks = [ks[round(j * (len(ks) - 1) / (ASK - 1))] for j in range(ASK)]
+        keep = {best[k][1] for k in ks}
+    for _, m, i in rows:
+        if i not in keep:
+            m["x"] = 1
+
+
+def beside(h, parts):
+    """What is seen beside each line of "what to take": the simulation, in the state, of the moment that says the same thing."""
+    say = [m for p in parts for m in p["m"] if m.get("v") and m["k"] in ("say", "try", "work", "list", "note")]
+    bag = lambda s: {w for w in re.findall(r"[\u05d0-\u05ea]{3,}|\d[\d.,]*", plain(s))}
+    bags, df = [bag(m.get("h", "")) for m in say], {}
+    for b in bags:
+        for w in b:
+            df[w] = df.get(w, 0) + 1
+    out, used = [], set()
+    for li in re.findall(r"<li>(.*?)</li>", h, re.S):
+        mine = bag(li)
+        score = [sum(1 / df[w] for w in mine & b) - (0.6 if m["v"] in used else 0) for m, b in zip(say, bags)]
+        i = max(range(len(say)), key=lambda j: score[j]) if say else -1
+        if i < 0 or score[i] <= 0:
+            out.append({})
+            continue
+        used.add(say[i]["v"])
+        out.append({"v": say[i]["v"], **({"s": say[i]["s"]} if say[i].get("s") else {})})
+    return out
+
+
+def quizzes(pk, ts):
+    """The short quiz of every topic: five questions out of the forms that the chapter has for it, one from a step, and first
+    from the steps that asked nothing on the way. From the second topic on, one of the five comes back from an earlier
+    topic: what was learned is met again after a while, and beside other things (the learning method, docs/lesson.md)."""
+    Ls, left = pk.get("lessons") or [], {}
+    for i, L in enumerate(Ls):
+        T, forms, out = ts[L["id"]], (L.get("test") or {}).get("forms") or [], []
+        asked = {p["sec"] for p in T["parts"] for m in p["m"] if m["k"] in ("ask", "guess") and not m.get("x")}
+        step = lambda q: int((re.search(r"-s(\d+)$", q.get("sec") or "") or [0, 0])[1])
+        spare = []
+        for f, form in enumerate(forms):
+            back = None
+            if i:
+                j = (i * (i - 1) // 2 + f) % i
+                back = next((q for q in left.get(j, []) if q["type"] == "mcq"), None)
+                if back:
+                    left[j].remove(back)
+            k = min(len(form), QUIZ - (1 if back else 0))
+            by, got = {}, []
+            for q in form:
+                by.setdefault(step(q), []).append(q)
+            order = sorted(by, key=lambda s: (s in asked, s))
+            while len(got) < k:
+                for s in order:
+                    if by[s] and len(got) < k:
+                        got.append(by[s].pop(0))
+            if not any(q["type"] != "mcq" for q in got):      # something to work out, when the form has it
+                num = next((q for q in form if q["type"] != "mcq"), None)
+                if num:
+                    same = next((q for q in got if step(q) == step(num)), None) or max(got, key=lambda q: step(q) in asked)
+                    got[got.index(same)] = num
+            spare += [q for q in form if q not in got]
+            out.append([q["id"] for q in form if q in got] + ([back["id"]] if back else []))
+        left[i] = spare[::-1]                 # from the later form first: the learner met the first one
+        if out:
+            T["quiz"] = {"pass": max(1, round(0.8 * len(out[0]))), "forms": out}
 
 
 def topic_minutes(pk):
-    """How long each topic of a chapter takes: its parts and its short quiz. The one number of minutes on every screen of
-    the campus (tools/build_maslul.py puts it in the outline of the course)."""
+    """How long each topic of a chapter takes: its film, its parts and its short quiz. The one number of minutes on every
+    screen of the campus (tools/build_maslul.py puts it in the outline of the course)."""
     Ls, out = pk.get("lessons") or [], {}
+    films = {v["id"]: v.get("length") or "" for v in pk.get("videos") or [] if v.get("file")}
     for i, L in enumerate(Ls):
         t, _ = topic(pk, L, i == 0, i == len(Ls) - 1)
         forms = (L.get("test") or {}).get("forms") or []
-        out[L["id"]] = sum(p["min"] for p in t["parts"]) + round(0.75 * len(forms[0]) if forms else 0)
+        film = re.match(r"(\d+):(\d\d)$", films.get((L.get("video") or {}).get("id"), ""))
+        out[L["id"]] = round(sum(p["min"] for p in t["parts"]) + (0.75 * min(QUIZ, len(forms[0])) if forms else 0) + (int(film[1]) + int(film[2]) / 60 if film else 0))
     return out
 
 
@@ -345,11 +453,13 @@ def main():
                         st["s"] += "s" in m
                         if m["k"] == "say":
                             st["w"].append(m["w"])
+            quizzes(pk, out)
             op, su = ends(pk)
             opening = {"q": lead(op), "m": moments(op)}
             check(f.stem + "/open", opening["m"], op)
             sections, src = summary(f.stem + "/sum", su)
-            (d / f.name).write_text(json.dumps({"id": f.stem, "open": opening, "topics": out, "sum": sections, "src": src}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            whole = {k: v for k, v in (pk.get("guide") or {}).items() if k in ("map", "task")}
+            (d / f.name).write_text(json.dumps({"id": f.stem, "open": opening, "topics": out, "sum": sections, "src": src, **whole}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             files += 1
     q = lambda v, k: sorted(v)[min(len(v) - 1, int(len(v) * k))] if v else 0
     print(f"lessons: {files} chapters, {st['topics']} topics in {sum(st['parts'])} parts (about {q(st['min'], .5)} minutes each), {sum(st['m'])} moments -> {a.out}/lessons")

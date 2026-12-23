@@ -3442,10 +3442,12 @@ window.Campus = (function () {
   /* The stage of a lesson: one page holds every simulation of the chapter and shows one of them at a time, in the box that the
      screen of the lesson gives it (maslul/lesson.js, in a frame made by tools/build_hub_apollo.py). A simulation is built when it
      is first asked for and then stays as it was left, resting while another one is shown.
-       show(id, state, ms, fresh)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it began
+       show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
+                                   began; ask: once it stands so, it says what it says, as if a hand had brought it there
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
-                                   once it is built and when it comes, {sim, touch, say} when a hand moves it, with what it says then, and
-                                   {sim, open} when it is asked for on the whole screen */
+                                   once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
+                                   what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
+                                   the whole screen */
   function stage(host, tell) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
@@ -3456,10 +3458,20 @@ window.Campus = (function () {
       var c = f.querySelector('.sim-controls');
       tell({ sim: id, want: Math.round(f.clientWidth * (f._api.rec.shape || 0.6)) + (c ? c.offsetHeight : 0) });
     }
-    function speak(id) {
-      var f = figs[id], t = f._say ? f._say.innerHTML : '';
-      f.classList.add('said');
-      if (t !== said) { said = t; tell({ sim: id, touch: true, say: t }); }
+    /* what its controls are set to, by the names on them: a number, the words of the button that is pressed, or on and off */
+    function sets(f) {
+      var o = {};
+      f._api.rec.sliders.forEach(function (x) { var c = x.el.closest('.ctl'), n = c && c.querySelector('.ctl-name'); if (n) o[n.textContent] = x.value; });
+      $$('.sim-btn[aria-pressed]', f).forEach(function (b) {
+        var g = b.closest('.ctl-choice'), on = b.getAttribute('aria-pressed') === 'true';
+        if (!g) o[b.textContent] = on; else if (on) o[g.getAttribute('aria-label')] = b.textContent;
+      });
+      return o;
+    }
+    function speak(id, quiet) {
+      var f = figs[id], t = f._say ? f._say.innerHTML : '', v = f._api ? sets(f) : {}, now = t + JSON.stringify(v);
+      if (!quiet) f.classList.add('said');
+      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, set: v }); }
     }
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
     function make(id) {
@@ -3479,7 +3491,7 @@ window.Campus = (function () {
     return {
       get now() { return now; },
       ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
-      show: function (id, s, ms, fresh) {
+      show: function (id, s, ms, fresh, ask) {
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
         Object.keys(figs).forEach(function (k) { var x = figs[k]; x.classList.toggle('on', k === id); x.classList.remove('said'); if (x._api) x._api.rec.visible = k === id; });
@@ -3487,6 +3499,7 @@ window.Campus = (function () {
         if (!api) return;
         try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); }
+        if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };
   }

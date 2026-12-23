@@ -2163,14 +2163,16 @@ main:focus{outline:none}
 
 <h3 id="t3-s2">המערכת האינרציאלית</h3>
 <div class="check guess" data-q="q-t3-p4"></div>
-<p>המערכת הראשונה לא מסתובבת עם כדור הארץ. כדי לכוון את הצירים שלה צריך כיוון קבוע בין הכוכבים. הכיוון שנבחר הוא <span class="term" data-term="vernal-equinox">נקודת האביב</span>: הכיוון ממרכז כדור הארץ אל השמש ברגע שוויון האביב, בסביבות 20 במרץ. זו <span class="term" data-term="eci">המערכת האינרציאלית</span>, ובאנגלית ECI (Earth-Centered Inertial):</p>
+<figure class="sim" data-sim="t3-axes" data-locked-by="q-t3-p4"><figcaption>שלוש אפשרויות לכיוון של הציר הראשון, ומה קורה לכל אחת כשהזמן עובר.</figcaption></figure>
+<p class="try">כוונו את הציר אל הירח ואל קו גריניץ'. כמה זמן הוא מחזיק מעמד בכל אחד מהם?</p>
+<p>המערכת הראשונה לא מסתובבת עם כדור הארץ. כדי לכוון את הצירים שלה צריך כיוון קבוע בין הכוכבים. הכיוון שנבחר הוא <span class="term" data-term="vernal-equinox">נקודת האביב</span>: הכיוון ממרכז כדור הארץ אל השמש ברגע שוויון האביב, <a class="sim-set" data-sim="t3-axes" data-state='{"ax":"eq","d":0}'>בסביבות 20 במרץ</a>. זו <span class="term" data-term="eci">המערכת האינרציאלית</span>, ובאנגלית ECI (Earth-Centered Inertial):</p>
 <ul>
 <li><b>הראשית</b> במרכז כדור הארץ.</li>
 <li><b>ציר Z</b> לאורך ציר הסיבוב של כדור הארץ, אל הקוטב הצפוני.</li>
 <li><b>ציר X</b> במישור קו המשווה, אל נקודת האביב.</li>
 <li><b>ציר Y</b> במישור קו המשווה, 90° מזרחה מציר X. הוא משלים את השלשה, ואין בו בחירה נוספת.</li>
 </ul>
-<p>הראשית נעה עם כדור הארץ, אבל הצירים לא מסתובבים איתו. הם שומרים על כיוונם ביחס לכוכבים הרחוקים, וכדור הארץ מסתובב בתוכם.</p>
+<p>הראשית נעה עם כדור הארץ, אבל הצירים לא מסתובבים איתו. הם <a class="sim-set" data-sim="t3-axes" data-state='{"ax":"eq","d":92.75}'>שומרים על כיוונם</a> ביחס לכוכבים הרחוקים, וכדור הארץ מסתובב בתוכם.</p>
 <p>במערכת הזאת מתארים מסלולים: בה חוקי ניוטון פועלים כפשוטם, המסלול הוא אליפסה שעומדת במקומה, ומישור המסלול כמעט קבוע. בנושא הבא נמדוד בה את הזוויות של המסלול, ממישור XY שלה ומציר X שלה.</p>
 <div class="callout honest">"אינרציאלית" היא קירוב טוב, לא אמת מוחלטת. מרכז כדור הארץ מאיץ במסלולו סביב השמש, ונקודת האביב נודדת לאט. לחישוב מסלול של לוויין הקירוב מצוין, ומערכת מדויקת מציינת את מועד הייחוס של הצירים שלה, בדרך כלל J2000.</div>
 
@@ -2966,6 +2968,8 @@ main:focus{outline:none}
 
 <h3 id="t8-s1">המסלול האידאלי והפרעות מסלול</h3>
 <div class="check guess" data-q="q-t8-p3" data-pic="earth-air"></div>
+<figure class="sim" data-sim="t8-month" data-locked-by="q-t8-p3"><figcaption>חודש אחד במסלול של תחנת החלל, בלי שום תיקון.</figcaption></figure>
+<p class="try">עצרו אחרי שבוע אחד. בכמה מעלות המישור כבר הסתובב?</p>
 <p>ראינו שמסלול מתואר בשישה מספרים, וחמישה מהם קבועים: הגודל, הצורה ושלוש זוויות שקובעות איך האליפסה מונחת במרחב. רק מקום הלוויין על האליפסה מתקדם. כל זה נכון בתנאי אחד: שהכוח היחיד שפועל על הלוויין הוא הכבידה של כדור ארץ כדורי לגמרי.</p>
 <p>עכשיו הביטו בטבלה. אלה האלמנטים של לוויין במסלול של תחנת החלל, לאורך חודש אחד.</p>
 <table class="data">
@@ -2975,7 +2979,7 @@ main:focus{outline:none}
 <tr><td>7</td><td>51.6°</td><td>85.3°</td><td>55.9°</td><td>419.5 ק"מ</td></tr>
 <tr><td>30</td><td>51.6°</td><td>331.5°</td><td>141.1°</td><td>417.9 ק"מ</td></tr>
 </table>
-<p>הנטייה לא זזה. אבל <span class="term" data-term="raan">Ω</span>, הזווית שקובעת לאן פונה מישור המסלול, יורדת בכ-5° בכל יום, ובתוך חודש המישור השלים כמעט חצי סיבוב. הזווית ω, שקובעת איפה הפריגיאה, עולה בכמעט 4° ביום. והגובה יורד, לאט: שני קילומטרים בחודש. שלושה מה"קבועים" אינם קבועים.</p>
+<p>הנטייה לא זזה. אבל <span class="term" data-term="raan">Ω</span>, הזווית שקובעת לאן פונה מישור המסלול, יורדת בכ-5° בכל יום, ו<a class="sim-set" data-sim="t8-month" data-state='{"d":30}'>בתוך חודש</a> המישור השלים כמעט חצי סיבוב. הזווית ω, שקובעת איפה הפריגיאה, עולה בכמעט 4° ביום. והגובה יורד, לאט: שני קילומטרים בחודש. שלושה מה"קבועים" אינם קבועים.</p>
 <p>כל כוח שפועל על הלוויין, חוץ מהכבידה של כדור ארץ כדורי, נקרא <span class="term" data-term="perturbation">הפרעת מסלול</span> (Orbital perturbation). ההפרעות קטנות מאוד: הגדולה שבהן חלשה מהכבידה פי כמה מאות.</p>
 <p>אבל הן לא מפסיקות לרגע, ודחיפה זעירה שחוזרת בכל הקפה, 15 פעמים ביום ויותר, מצטברת. כך טפטוף איטי ממלא דלי.</p>
 <p>בנושא הזה נפגוש את כולן: הצורה של כדור הארץ, שאריות האוויר, השמש והירח, ואפילו אור השמש. נתחיל בגדולה ביותר, זו שאחראית לשתי העמודות האמצעיות בטבלה.</p>
@@ -3017,9 +3021,11 @@ main:focus{outline:none}
 
 <h3 id="t8-s4">השמש, הירח ולחץ הקרינה</h3>
 <div class="check guess" data-q="q-t8-p5"></div>
+<figure class="sim" data-sim="t8-moon" data-locked-by="q-t8-p5"><figcaption>הירח מושך את הלוויין וגם את כדור הארץ. על המסלול משפיע רק ההפרש.</figcaption></figure>
+<p class="try">הורידו את הלוויין אל 420 ק"מ. מה קורה לחיצים של ההפרש?</p>
 <p>גם הירח והשמש מושכים את הלוויין. אבל הם מושכים גם את כדור הארץ, וכמעט באותה מידה.</p>
-<p>מה שמשנה את המסלול הוא רק <b>ההפרש</b> בין המשיכה שהלוויין מרגיש למשיכה שכדור הארץ מרגיש. זה אותו הפרש שיוצר את הגאות והשפל בים. ההפרעה הזאת נקראת <span class="term" data-term="third-body">הפרעת גוף שלישי</span> (Third-body perturbation).</p>
-<p>ההפרש גדל עם המרחק של הלוויין מכדור הארץ. בגובה 420 ק"מ הוא חלש מהכבידה פי 7 מיליון. בגובה הגאוסטציונרי, פי 30 אלף בלבד.</p>
+<p>מה שמשנה את המסלול הוא <a class="sim-set" data-sim="t8-moon" data-state='{"m":"diff","h":35786}'>רק ההפרש</a> בין המשיכה שהלוויין מרגיש למשיכה שכדור הארץ מרגיש. זה אותו הפרש שיוצר את הגאות והשפל בים. ההפרעה הזאת נקראת <span class="term" data-term="third-body">הפרעת גוף שלישי</span> (Third-body perturbation).</p>
+<p>ההפרש גדל עם המרחק של הלוויין מכדור הארץ. <a class="sim-set" data-sim="t8-moon" data-state='{"m":"diff","h":420}'>בגובה 420 ק"מ</a> הוא חלש מהכבידה פי 7 מיליון. בגובה הגאוסטציונרי, פי 30 אלף בלבד.</p>
 <p>ההשפעה של השמש היא קצת פחות מחצי מזו של הירח: השמש כבדה לאין שיעור, אבל רחוקה פי 400. התוצאה העיקרית במסלולים גבוהים היא הטיה של מישור המסלול. הנטייה של לוויין גאוסטציונרי שלא מתקנים אותו גדלה בכ-0.85° בשנה.</p>
 <p>ההפרעה האחרונה אינה כבידה בכלל. אור נושא תנע, וכשהוא פוגע במשטח הוא דוחף אותו. זה <span class="term" data-term="srp">לחץ קרינת השמש</span> (Solar radiation pressure). הוא זעיר: כ-4.5 מיליוניות ניוטון על כל מטר רבוע, כמו המשקל של חצי מיליגרם.</p>
 <p>אבל הוא לא נחלש עם הגובה, ולכן הוא חשוב דווקא במקומות שבהם שאר ההפרעות חלשות, ובלוויינים שיש להם שטח גדול ומסה קטנה. בלווייני ניווט, שאת המסלול שלהם צריך לדעת בדיוק של סנטימטרים, זו ההפרעה שהכי קשה לחזות.</p>
@@ -4360,10 +4366,12 @@ window.Campus = (function () {
   /* The stage of a lesson: one page holds every simulation of the chapter and shows one of them at a time, in the box that the
      screen of the lesson gives it (maslul/lesson.js, in a frame made by tools/build_hub_apollo.py). A simulation is built when it
      is first asked for and then stays as it was left, resting while another one is shown.
-       show(id, state, ms, fresh)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it began
+       show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
+                                   began; ask: once it stands so, it says what it says, as if a hand had brought it there
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
-                                   once it is built and when it comes, {sim, touch, say} when a hand moves it, with what it says then, and
-                                   {sim, open} when it is asked for on the whole screen */
+                                   once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
+                                   what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
+                                   the whole screen */
   function stage(host, tell) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
@@ -4374,10 +4382,20 @@ window.Campus = (function () {
       var c = f.querySelector('.sim-controls');
       tell({ sim: id, want: Math.round(f.clientWidth * (f._api.rec.shape || 0.6)) + (c ? c.offsetHeight : 0) });
     }
-    function speak(id) {
-      var f = figs[id], t = f._say ? f._say.innerHTML : '';
-      f.classList.add('said');
-      if (t !== said) { said = t; tell({ sim: id, touch: true, say: t }); }
+    /* what its controls are set to, by the names on them: a number, the words of the button that is pressed, or on and off */
+    function sets(f) {
+      var o = {};
+      f._api.rec.sliders.forEach(function (x) { var c = x.el.closest('.ctl'), n = c && c.querySelector('.ctl-name'); if (n) o[n.textContent] = x.value; });
+      $$('.sim-btn[aria-pressed]', f).forEach(function (b) {
+        var g = b.closest('.ctl-choice'), on = b.getAttribute('aria-pressed') === 'true';
+        if (!g) o[b.textContent] = on; else if (on) o[g.getAttribute('aria-label')] = b.textContent;
+      });
+      return o;
+    }
+    function speak(id, quiet) {
+      var f = figs[id], t = f._say ? f._say.innerHTML : '', v = f._api ? sets(f) : {}, now = t + JSON.stringify(v);
+      if (!quiet) f.classList.add('said');
+      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, set: v }); }
     }
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
     function make(id) {
@@ -4397,7 +4415,7 @@ window.Campus = (function () {
     return {
       get now() { return now; },
       ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
-      show: function (id, s, ms, fresh) {
+      show: function (id, s, ms, fresh, ask) {
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
         Object.keys(figs).forEach(function (k) { var x = figs[k]; x.classList.toggle('on', k === id); x.classList.remove('said'); if (x._api) x._api.rec.visible = k === id; });
@@ -4405,6 +4423,7 @@ window.Campus = (function () {
         if (!api) return;
         try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); }
+        if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };
   }
@@ -8191,7 +8210,7 @@ window.ApolloCh4Land = [
       q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); text(ctx, 'h', q.x + 14, q.y + (n[2] < 0 ? 12 : -2), C.c, SYM);
       if (o.i > 0.2) { t = o.i / 2; q = api.project([o.L * 0.74 * Math.sin(t) * m[0], o.L * 0.74 * Math.sin(t) * m[1], o.L * 0.74 * Math.cos(t)], view); text(ctx, 'i', q.x, q.y, C.c, SYM); }
     }
-    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', q.x, q.y + 20, C.text, SMALL, 'center', true); }
+    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', Math.min(q.x, (ctx.canvas.clientWidth || 1e4) - 40), q.y + 20, C.text, SMALL, 'center', true); }
     if (o.nodes && o.nodeLabel !== false) {                                              // pushed outward from the Earth, and dropped when it would sit on the star
       q = api.project(pos(o.RO, o.i, o.Om, 0), view); var c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
       var lx = q.x + dx / len * 40, ly = q.y + dy / len * 20, st = api.project([o.RD * 0.97, 0, 0], view);
@@ -8517,7 +8536,9 @@ window.ApolloCh4Land = [
   /* Label pushed away from the Earth's centre on the screen. */
   function tag(ctx, api, view, p, s, color, font, push, rtl, shift) {
     var q = api.project(p, view), c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    text(ctx, s, q.x + dx / len * (push || 0) * 1.6, q.y + dy / len * (push || 0) + (shift || 0), color, font, 'center', rtl);
+    /* a name never leaves the picture, also in the low frame of a phone */
+    ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.clientWidth || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
+    text(ctx, s, Math.max(hw, Math.min(W - hw, q.x + dx / len * (push || 0) * 1.6)), Math.max(10, q.y + dy / len * (push || 0) + (shift || 0)), color, font, 'center', rtl);
   }
   function close2(api, view, p1, p2) { var q1 = api.project(p1, view), q2 = api.project(p2, view); return Math.abs(q1.x - q2.x) < 80 && Math.abs(q1.y - q2.y) < 22; }
 
@@ -8615,6 +8636,39 @@ window.ApolloCh4Land = [
     }
     api.onDraw(draw);
     api.loop(function (dt) { if (run) { f = (f + dt * 10) % 100; syncing = true; fs.set(f); syncing = false; } });
+  });
+
+  /* =====================================================================================
+     Topic 8: one month in the life of an orbit that nobody corrects (the table of step 1): the plane turns, the perigee moves, the inclination stays.
+     Rates of the space station's orbit: 4.951 deg a day westward, 3.703 deg a day, 70 metres a day. The ellipse is exaggerated so that the perigee can be seen.
+     ===================================================================================== */
+  Campus.sim('t8-month', function (host, api) {
+    var C = api.colors, cv = api.canvas((window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, own = false, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24;
+    var ds = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 30, step: 0.1, value: 0, digits: 0, unit: 'ימים', onInput: function () { if (!own) run = false; } });
+    api.button('להריץ חודש', function () { go(0); run = true; });
+    var say = quiet(api.readout());
+    api.note('הזוויות והגובה כמו בטבלה. האליפסה מוגזמת מאוד, כדי שהפריגיאה תיראה: המסלול האמיתי כמעט עגול ונמוך בהרבה. גררו את התמונה כדי לסובב אותה.');
+    function go(v) { own = true; ds.set(v); own = false; }
+    api.onState(function (s) { run = false; if (s.d != null) go(s.d); });
+    (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; api.redraw(); } }); })();
+    api.loop(function (dt) { if (!run) return; if (ds.value >= 30) { run = false; return; } go(Math.min(30, ds.value + dt * 3)); api.redraw(); });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, d = ds.value, Om = norm360(120 - 4.951 * d), om = 30 + 3.703 * d, alt = 420 - 0.07 * d, foot = 58, view = mkView({ w: w, h: h - foot }, yawDeg, 0.5, 4.9, 4.4, 0.05), P0 = pos(A * (1 - E), I, 120 * DEG, 30 * DEG), P = pos(A * (1 - E), I, Om * DEG, om * DEG);
+      ctx.clearRect(0, 0, w, h);
+      function layer(back) {
+        disc3(ctx, api, view, 0, 0, 1, 1.5, back, C.a + '16'); line3(ctx, api, view, ringPts(1.5, 0, 0, 90), back, C.a + '55', 1);
+        if (d > 0.3) { line3(ctx, api, view, orbPts(A, E, I, 120 * DEG, 30 * DEG, 160), back, C.muted, 1.6, [5, 6]); line3(ctx, api, view, arcPts(1.5, 120 * DEG, (120 - 4.951 * d) * DEG, 80), back, C.b, 4); }
+        line3(ctx, api, view, linePts([0, 0, 0], pos(1.5, 0, Om * DEG, 0), 20), back, C.b, 2.2); line3(ctx, api, view, linePts([0, 0, 0], P, 24), back, C.d, 1.8, [4, 4]);
+        line3(ctx, api, view, orbPts(A, E, I, Om * DEG, om * DEG, 160), back, C.you, 3); dot3(ctx, api, view, P, back, 6, C.d); dot3(ctx, api, view, pos(1.5, 0, Om * DEG, 0), back, 5, C.b);
+      }
+      layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
+      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 16, true); if (d > 2) text(ctx, 'ביום הראשון', 12, 14, C.muted, SMALL, 'left', true);
+      if (d > 2) { ctx.save(); ctx.strokeStyle = C.muted; ctx.setLineDash([5, 6]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(12, 28); ctx.lineTo(74, 28); ctx.stroke(); ctx.restore(); }
+      /* the four numbers of the table, right to left */
+      [['נטייה', '51.6°', C.text], ['מישור, Ω', fmt(Om, 1) + '°', C.b], ['פריגיאה, ω', fmt(om, 1) + '°', C.d], ['גובה, ק"מ', fmt(alt, 1), C.text]].forEach(function (q, k) { var x = w - w / 8 - k * w / 4; text(ctx, q[0], x, h - 40, C.muted, '500 ' + (w < 420 ? 12 : 13) + 'px "Noto Sans Hebrew", sans-serif', 'center', true); text(ctx, q[1], x, h - 17, q[2], '700 ' + (w < 420 ? 15 : 17) + 'px "Noto Sans Hebrew", sans-serif'); });
+      var n = Math.floor(d + 1e-6);
+      say(n < 1 ? 'היום הראשון. מכאן והלאה אף אחד לא מתקן את המסלול.' : 'אחרי ' + (n === 1 ? 'יום אחד' : n + ' ימים') + ': מישור המסלול הסתובב ב-<b>' + fmt(4.951 * n, 0) + '°</b>, הפריגיאה זזה ב-' + fmt(3.703 * n, 0) + '°, והגובה ירד ב-' + (0.07 * n < 1 ? fmt(70 * n, 0) + ' מטר' : fmt(0.07 * n, 1) + ' ק"מ') + '. הנטייה לא השתנתה.');
+    });
   });
 
   /* =====================================================================================
@@ -9031,7 +9085,7 @@ window.ApolloCh4Land = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duoV(cv, V), t = time.value * 60, rot = spin ? K.ROT : 0, n = Math.floor(t / T), q;
       var o = { T: T, inc: INC_ISS, lon0: NODE0, rot: rot }, all = trackPts(o, 0, t, 30), cur = trackPts(o, n * T, t, 30), s = K.sub(o, t);
       ctx.clearRect(0, 0, w, h);
-      K.duoTitles(ctx, d, C, 'במרחב: המסלול קבוע', 'על המפה: העקבה');
+      K.duoTitles(ctx, d, C, w < 520 ? 'המסלול קבוע' : 'במרחב: המסלול קבוע', 'על המפה: העקבה');
       if (!d.full) {
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.track(all, C.b + '77', 2);
@@ -10959,6 +11013,103 @@ window.ApolloCh4Land = [
     api.onDraw(draw); api.loop(function (dt) { t = ((t + dt * 1.5) % 24 + 24) % 24; draw(); });
   });
   window.CH06.bodyScene = bodyScene;
+})();
+
+/* b1-sky.js */
+/* Chapter 1, two pictures of the sky around us: where the fixed axis points (topic 3), and what the Moon really does to an orbit (topic 8).
+   Seen from above the North Pole. Uses the course kit (window.ApolloKit). */
+(function () {
+  'use strict';
+  var K = window.ApolloKit, D2R = Math.PI / 180, YEAR = 365.25;
+  /* writes the readout only when its words change, so that a moving picture does not make a screen reader start again */
+  function quiet(out) { var last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; }
+  /* at most 30 drawings a second */
+  function alive(api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (acc < 0.03) return; var d = acc; acc = 0; step(d); api.redraw(); }); }
+
+  /* =====================================================================================
+     1. Three candidates for the first axis: the Moon, the Greenwich meridian, the vernal equinox. Only the last one stays put.
+     ===================================================================================== */
+  var MONTH = [['במרץ', 31], ['באפריל', 30], ['במאי', 31], ['ביוני', 30], ['ביולי', 31], ['באוגוסט', 31], ['בספטמבר', 30], ['באוקטובר', 31], ['בנובמבר', 30], ['בדצמבר', 31], ['בינואר', 31], ['בפברואר', 28]];
+  /* d counts from the moment of the equinox, in the afternoon of 20 March */
+  function dateOf(d) { var n = 20 + Math.floor(d + 0.6), k = 0; while (n > MONTH[k % 12][1]) { n -= MONTH[k % 12][1]; k++; } return n + ' ' + MONTH[k % 12][0]; }
+  var AXIS = { eq: ['נקודת האביב', 18, 'c'], moon: ['הירח', 4, 'a'], gw: ['קו גריניץ\'', 0.3, 'd'] };        // name, days a second, colour
+  Campus.sim('t3-axes', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.6), ax = 'eq', run = true, own = false;
+    var cc = api.choice({ label: 'הציר מצביע אל', options: Object.keys(AXIS).map(function (k) { return { value: k, label: AXIS[k][0] }; }), value: 'eq', onChange: function (v) { ax = v; go(0); run = true; } });
+    var ds = api.slider({ label: 'ימים מאז 20 במרץ', min: 0, max: 365, step: 0.05, value: 0, digits: 0, unit: 'ימים', onInput: function () { if (!own) run = false; } });
+    var say = quiet(api.readout());
+    api.note('מבט מלמעלה, מעל הקוטב הצפוני. לא בקנה מידה, ובלי ההטיה של 23.4° בין קו המשווה למישור שבו כדור הארץ מקיף את השמש.');
+    function go(v) { own = true; ds.set(v); own = false; }
+    api.onState(function (s) { if (s.ax) { ax = s.ax; cc.set(s.ax); } run = false; if (s.d != null) go(s.d); });
+    function geo() { var L = Math.min(62, cv.w * 0.14), Ro = Math.min(cv.w / 2 - L - 26, cv.h / 2 - 40); return { cx: cv.w / 2, cy: cv.h / 2 + 2, Ro: Ro, L: L }; }
+    function earthAt(d) { var g = geo(), a = Math.PI + 2 * Math.PI * d / YEAR; return [g.cx + g.Ro * Math.cos(a), g.cy - g.Ro * Math.sin(a)]; }
+    var hand = api.grab(cv, [{ at: function () { return earthAt(ds.value); }, set: function (x, y) { var g = geo(), a = Math.atan2(g.cy - y, x - g.cx) - Math.PI, d = ((a / (2 * Math.PI)) % 1 + 1) % 1 * YEAR; run = false; if (Math.abs(d - ds.value) > 200) d = d > ds.value ? 0 : 365; go(Math.min(365, d)); }, r: 22 }], { hint: 'גררו את כדור הארץ סביב השמש' });
+    alive(api, function (dt) { if (run) go((ds.value + dt * AXIS[ax][1]) % 365); });
+    api.onDraw(function () {
+      var ctx = cv.ctx, g = geo(), d = ds.value, E = earthAt(d), col = C[AXIS[ax][2]], sunA = 360 * d / YEAR, turn = ax === 'eq' ? 0 : ax === 'moon' ? 360 * d / 27.32 : 360 * d * 1.0027379, a = turn * D2R, Re = Math.max(11, g.L * 0.24), k, q;
+      ctx.clearRect(0, 0, cv.w, cv.h);
+      K.ring(ctx, g.cx, g.cy, g.Ro, C.line, 1.5);
+      var s = ctx.createRadialGradient(g.cx, g.cy, 4, g.cx, g.cy, 44); s.addColorStop(0, C.you); s.addColorStop(0.35, C.you + '99'); s.addColorStop(1, C.you + '00'); ctx.save(); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(g.cx, g.cy, 44, 0, 7); ctx.fill(); ctx.restore(); K.dot(ctx, g.cx, g.cy, 13, C.you);
+      K.text(ctx, 'השמש', g.cx, g.cy + 30, C.you, K.SMALL, 'center', true);
+      /* the same axis in the four seasons: parallel arrows */
+      if (ax === 'eq') [[0, '20 במרץ'], [92.75, '21 ביוני'], [186.4, '23 בספטמבר'], [276.25, '21 בדצמבר']].forEach(function (z, i) {
+        q = earthAt(z[0]); if (Math.hypot(q[0] - E[0], q[1] - E[1]) > 30) { ctx.save(); ctx.globalAlpha = 0.42; K.dot(ctx, q[0], q[1], Re * 0.6, C.a); K.arrow(ctx, q[0], q[1], q[0] + g.L, q[1], col, 2.4); ctx.restore(); }
+        K.text(ctx, z[1], i ? q[0] : q[0] - Re - 8, q[1] + (i === 0 ? 0 : i === 1 ? 26 : i === 3 ? -24 : 32), C.muted, K.SMALL, i ? 'center' : 'right', true);
+      });
+      /* from the Earth to the Sun: this direction does turn, once a year */
+      K.line(ctx, E[0], E[1], g.cx, g.cy, C.you + '88', 1.6, [5, 5]);
+      if (ax === 'eq' && sunA > 4 && sunA < 356) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(E[0], E[1], g.L * 0.6, 0, -(sunA > 180 ? sunA - 360 : sunA) * D2R, sunA <= 180); ctx.stroke(); ctx.restore(); }
+      if (ax === 'moon') K.ring(ctx, E[0], E[1], g.L, C.line, 1.3, [3, 4]);
+      if (ax !== 'eq' && turn > 2) { ctx.save(); ctx.fillStyle = col + '2a'; ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.arc(E[0], E[1], g.L * 0.72, 0, -(turn % 360) * D2R, true); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      K.earthDisc(ctx, E[0], E[1], Re, C);
+      if (ax === 'eq') { K.arrow(ctx, E[0], E[1], E[0], E[1] - g.L * 0.8, C.muted, 1.8); K.text(ctx, 'Y', E[0] + 11, E[1] - g.L * 0.8 + 4, C.muted, K.SMALL, 'center'); }
+      var tip = [E[0] + g.L * Math.cos(a), E[1] - g.L * Math.sin(a)]; K.arrow(ctx, E[0], E[1], tip[0], tip[1], col, 3.6); K.text(ctx, 'X', E[0] + (g.L + 12) * Math.cos(a), E[1] - (g.L + 12) * Math.sin(a), col, K.LABEL, 'center');
+      if (ax === 'moon') K.dot(ctx, tip[0], tip[1], 6, '#d9dee8');
+      if (ax === 'eq') { var ly = cv.w < 520 ? cv.h - 26 : 13; K.text(ctx, cv.w < 520 ? 'אל נקודת האביב' : 'אל נקודת האביב, בין הכוכבים', cv.w - 12, ly, col, K.SMALL, 'right', true); K.arrow(ctx, cv.w - 74, ly + 16, cv.w - 14, ly + 16, col, 2); }
+      hand.paint(ctx, C.b);
+      var off = Math.round(Math.min(sunA, 360 - sunA)), n = Math.floor(d + 1e-6);
+      say(ax === 'eq' ? (off < 1 ? 'ב-20 במרץ הציר מצביע <b>ישר אל השמש</b>. מכאן הכיוון שנבחר.' : 'ב-' + dateOf(d) + ' השמש כבר ' + off + '° משם, והציר <b>עדיין פונה לאותו כיוון</b>.')
+        : ax === 'moon' ? 'אחרי ' + n + ' ימים הציר הסתובב <b>' + K.fmt(turn) + '°</b>. הירח מקיף אותנו בכל 27.3 ימים, והציר מסתובב איתו.'
+        : 'אחרי ' + K.fmt(Math.floor(d * 24)) + ' שעות הציר הסתובב <b>' + K.fmt(turn) + '°</b>. קו גריניץ\' מסתובב עם כדור הארץ, פעם ביממה.');
+    });
+  });
+
+  /* =====================================================================================
+     2. The Moon pulls the satellite and the Earth. Only the difference between the two pulls changes the orbit.
+     The Earth and the orbit are to scale with each other; every arrow is computed with the Moon at its true distance.
+     ===================================================================================== */
+  var GM_MOON = 4902.8, D_MOON = 384400, PE = GM_MOON / (D_MOON * D_MOON);        // km^3/s^2, km, km/s^2: the pull of the Moon at the centre of the Earth
+  Campus.sim('t8-moon', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.5), t = 0.6, m = 'pull';
+    var mc = api.choice({ label: 'מה רואים', options: [{ value: 'pull', label: 'המשיכה של הירח' }, { value: 'diff', label: 'רק ההפרש' }], value: 'pull', onChange: function (v) { m = v; } });
+    var hs = api.slider({ label: 'גובה הלוויין', min: 420, max: K.H_GEO, step: 10, log: true, value: K.H_GEO, digits: 0, unit: 'ק"מ', format: function (v) { return K.fmt(v > 35700 ? K.H_GEO : v < 1000 ? v : Math.round(v / 100) * 100); } });
+    var say = quiet(api.readout());
+    api.note('כדור הארץ והמסלול בקנה מידה. הירח רחוק פי 9 מהמסלול הגאוסטציונרי, ולכן לא נכנס לציור. חיצי ההפרש מוגדלים פי 5 לעומת חיצי המשיכה.');
+    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.h) hs.set(s.h); });
+    alive(api, function (dt) { t += dt * 0.42; });
+    /* the pull at a point (km from the centre of the Earth, x towards the Moon), in units of the pull at the centre */
+    function pull(x, y) { var dx = D_MOON - x, r = Math.hypot(dx, y), f = GM_MOON / (r * r * r) / PE; return [f * dx, -f * y]; }
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, r = hs.value > 35700 ? K.R_GEO : K.RE + hs.value, Rg = Math.min(h * 0.36, w * (nar ? 0.3 : 0.24)), sc = Rg / K.R_GEO, cx = nar ? w * 0.46 : w * 0.38, cy = h * 0.52, L = nar ? 50 : 62, k, p, x, y;
+      ctx.clearRect(0, 0, w, h);
+      K.ring(ctx, cx, cy, r * sc, C.line, 1.6); K.earthDisc(ctx, cx, cy, K.RE * sc, C);
+      K.arrow(ctx, w - 62, 34, w - 14, 34, '#d9dee8', 2); K.text(ctx, 'אל הירח', w - 12, 16, '#d9dee8', K.SMALL, 'right', true);
+      function draw(ang, color, lw) {
+        x = r * Math.cos(ang); y = r * Math.sin(ang); p = pull(x, y); var X = cx + x * sc, Y = cy - y * sc, f = m === 'diff' ? L * 5 : L, dx = (m === 'diff' ? p[0] - 1 : p[0]) * f, dy = p[1] * f;
+        if (Math.hypot(dx, dy) < 5) { var z = 5 / Math.hypot(dx, dy); K.line(ctx, X, Y, X + dx * z, Y - dy * z, color, lw); } else K.arrow(ctx, X, Y, X + dx, Y - dy, color, lw);
+        return [X, Y];
+      }
+      if (m === 'diff') for (k = 0; k < 12; k++) draw(k * Math.PI / 6, C.e + '66', 1.8);
+      else { K.arrow(ctx, cx, cy, cx + L, cy, C.a, 3.4); }
+      var S = draw(t, C.e, 3.4); K.sat(ctx, S[0], S[1], C, C.you, 5);
+      var rows = m === 'diff' ? [[C.e, 'מה שנשאר אחרי שמורידים את המשיכה של כדור הארץ']] : [[C.a, 'הירח מושך את כדור הארץ'], [C.e, 'הירח מושך את הלוויין']];
+      if (nar && m === 'diff') rows = [[C.e, 'ההפרש בין שתי המשיכות']];
+      rows.forEach(function (q, i) { K.dot(ctx, w - 16, h - 14 - 19 * (rows.length - 1 - i), 5, q[0]); K.text(ctx, q[1], w - 28, h - 14 - 19 * (rows.length - 1 - i), C.muted, K.SMALL, 'right', true); });
+      var up = (Math.pow(D_MOON / (D_MOON - r), 2) - 1) * 100, ratio = (K.MU / (r * r)) / (2 * GM_MOON * r / Math.pow(D_MOON, 3)), one = Math.pow(10, Math.floor(Math.log(ratio) / Math.LN10)), R1 = Math.round(ratio / one) * one;
+      say(m === 'pull' ? 'הירח מושך את שניהם כמעט באותה מידה. ההבדל הוא עד <b>' + K.fmt(up, up < 10 ? 1 : 0) + '%</b> בלבד, לפי מקום הלוויין.'
+        : 'ההפרש חלש מהכבידה של כדור הארץ בערך <b>פי ' + (R1 >= 1e6 ? K.fmt(R1 / 1e6) + ' מיליון' : K.fmt(R1)) + '</b>. ' + (hs.value > 20000 ? 'רחוק מאיתנו הוא כבר מורגש.' : 'ככל שעולים הוא גדל.'));
+    });
+  });
 })();
 
 </script>

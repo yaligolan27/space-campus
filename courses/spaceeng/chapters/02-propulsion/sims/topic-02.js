@@ -108,7 +108,7 @@
       [0, 250, 500, 750, 1000].forEach(function (v) { K.line(ctx, o.x0, P.Y(v), o.x1, P.Y(v), 'rgba(255,255,255,0.07)', 1); K.text(ctx, K.fmt(v), o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); });
       [0, 20, 40, 60, 80].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
       K.text(ctx, 'גובה (ק"מ)', (o.x0 + o.x1) / 2, o.y1 + 27, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'אלף ניוטון', o.x0 - 4, 9, C.muted, K.NUMS, 'right', true);
+      K.text(ctx, 'אלף ניוטון', Math.max(o.x0 - 4, 62), 9, C.muted, K.NUMS, 'right', true);
       H.frame(ctx, o, C);
       var mom = [], tot = [], k;
       for (k = 0; k <= 80; k++) { mom.push([P.X(k), P.Y(e[0] * e[1] / 1000)]); tot.push([P.X(k), P.Y(thrust(e, k) / 1000)]); }

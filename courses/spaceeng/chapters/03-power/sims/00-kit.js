@@ -145,6 +145,54 @@
     H.round(ctx, x - b * 0.8, y - b, b * 1.6, b * 2, 4, C.you, C.text, 1);
     ctx.restore();
   };
+  /* ---- motion ---- */
+  /* Runs step(dt) and draws again, at most 30 times a second. Only where the motion itself explains something: a figure that waits for a hand may stand still. */
+  H.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (acc < 0.03) return; var d = acc; acc = 0; if (step) step(d); api.redraw(); }); };
+  /* A readout that is written only when its words change: a drawing that moves must not make a screen reader start again. */
+  H.say = function (out) { var last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; };
+  /* Along a line of points: at(u) = [x, y, angle] at the share u (0..1) of its length. */
+  H.along = function (pts) {
+    var d = [0], k;
+    for (k = 1; k < pts.length; k++) d.push(d[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    return function (u) {
+      var s = K.clamp(u, 0, 1) * d[d.length - 1], j = 1;
+      while (j < pts.length - 1 && d[j] < s) j++;
+      var a = pts[j - 1], b = pts[j], f = d[j] > d[j - 1] ? (s - d[j - 1]) / (d[j] - d[j - 1]) : 0;
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0])];
+    };
+  };
+  /* n dots on their way along a line of points; t runs, 1 = once along. They fade in at the start and out at the end. */
+  H.flow = function (ctx, pts, t, n, color, r, back) {
+    var at = H.along(pts), k;
+    for (k = 0; k < n; k++) {
+      var u = (((t + k / n) % 1) + 1) % 1; if (back) u = 1 - u;
+      var q = at(u); ctx.save(); ctx.globalAlpha = Math.min(1, 6 * u, 6 * (1 - u)); K.dot(ctx, q[0], q[1], (r || 3) * 2.1, color + '2e'); K.dot(ctx, q[0], q[1], r || 3, color); ctx.restore();
+    }
+  };
+  /* Photons that reach a surface seen from the front: n of them, each a short streak from above that ends in a small ring. */
+  H.hits = function (ctx, x, y, w, h, t, n, color) {
+    for (var k = 0; k < n; k++) {
+      var c = t * 0.5 + k * 0.618, u = c % 1, r = Math.floor(c) + k * 7, X = x + w * (0.06 + 0.88 * ((r * 0.7549) % 1)), Y = y + h * (0.12 + 0.76 * ((r * 0.5698) % 1)), f = u / 0.6, e = (u - 0.6) / 0.4;
+      ctx.save();
+      if (u < 0.6) { var q = (1 - f) * 34; ctx.globalAlpha = Math.min(1, 3 * f); K.line(ctx, X - q * 0.45 - 4, Y - q - 9, X - q * 0.45, Y - q, color, 2.2); }
+      else { ctx.globalAlpha = 0.9 * (1 - e); K.ring(ctx, X, Y, 2 + 6 * e, color, 1.6); }
+      ctx.restore();
+    }
+  };
+  /* 0 to 1 and back, once in every sec seconds, resting a little at both ends. */
+  H.breath = function (t, sec) { var u = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / sec); return u * u * (3 - 2 * u); };
+
+  /* ---- objects ---- */
+  /* A solar panel seen from the front, centred on x, y: dark blue cells in a light frame. lit: 0 (shadow) to 1 (sunlight). */
+  H.panel = function (ctx, x, y, w, h, C, lit, nx, ny) {
+    var g = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2), k;
+    if (lit > 0.5) { g.addColorStop(0, '#2f6fb0'); g.addColorStop(0.5, '#4d97d6'); g.addColorStop(1, '#23568f'); } else { g.addColorStop(0, '#182a45'); g.addColorStop(1, '#101c30'); }
+    ctx.save(); ctx.fillStyle = g; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,' + (lit > 0.5 ? 0.3 : 0.14) + ')'; ctx.lineWidth = 1; ctx.beginPath();
+    for (k = 1; k < (nx || 4); k++) { ctx.moveTo(x - w / 2 + w * k / (nx || 4), y - h / 2); ctx.lineTo(x - w / 2 + w * k / (nx || 4), y + h / 2); }
+    for (k = 1; k < (ny || 2); k++) { ctx.moveTo(x - w / 2, y - h / 2 + h * k / (ny || 2)); ctx.lineTo(x + w / 2, y - h / 2 + h * k / (ny || 2)); }
+    ctx.stroke(); ctx.strokeStyle = lit > 0.5 ? C.text : C.muted; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y - h / 2, w, h); ctx.restore();
+  };
   /* The Sun as a soft disc. */
   H.sun = function (ctx, x, y, r, C) {
     var g = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 2.2);

@@ -687,6 +687,29 @@ def gloss_defs(slug):
     return set(re.findall(r"Campus[.]gloss[(]\s*['\"]([^'\"]+)['\"]", js))
 
 
+def guide_of(g, pid, ch, slug, topics):
+    """What the author of a chapter chose for the lesson screen (data/80-flow.json, "guide"; docs/adding-a-course.md): the
+    questions on the way, the pictures of what to take, the challenge of each topic, the concept map and the task of the
+    chapter. Here only its topics get their numbers in the campus, and its pictures their address."""
+    def pics(x):
+        if isinstance(x, list):
+            return [pics(y) for y in x]
+        if not isinstance(x, dict):
+            return x
+        out = {k: pics(v) for k, v in x.items()}
+        if out.get("pic"):                # "sunrise", or "01-orbits/earth-air": a photograph of another chapter of the course
+            of, _, name = out["pic"].rpartition("/")
+            home = ch.parent / of if of else ch
+            if not (home / "img" / f"{name}.webp").is_file():
+                raise SystemExit(f"{slug}: guide: there is no photograph {out['pic']}")
+            out["pic"] = media_url(home, f"img/{name}.webp", CID, of or slug)
+        return out
+    out, at = pics(g), {t["id"]: f"L{j + 1}" for j, t in enumerate(topics)}
+    if out.get("topics"):
+        out["topics"] = {at[k]: {**v, **({"ask": [f"{pid}-{q}" for q in v["ask"]]} if "ask" in v else {})} for k, v in out["topics"].items()}
+    return out
+
+
 def build_pack(entry, built):
     n, slug = entry["n"], entry["slug"]
     pid = f"{PREFIX}{n:02d}"
@@ -1002,6 +1025,8 @@ def build_pack(entry, built):
         # key: which rows of campus.course_media belong to this pack (what an admin uploads on /admin/media.html)
         "media": {"podcast": media["podcast"], "slides": media["slides"], "key": {"course": CID, "chapter": data["meta"]["id"]}},
     }
+    if data.get("guide"):
+        pack["guide"] = guide_of(data["guide"], pid, ch, slug, topics)
     stats = {"lessons": len(lessons), "sections": len(sections), "checks": sum(1 for s in sections if "check" in s), "sims": len(all_sims),
              "problems": len(problems), "test": len(test), "cards": len(cards), "videos": len(videos),
              "deep_words": sum(b.get("w", 0) for L in lessons for b in L["deep"]["blocks"])}
@@ -1167,18 +1192,15 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
       if ('full' in d) document.documentElement.classList.toggle('full', !!d.full);
       if ('ready' in d) st.ready(d.ready);
-      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh);
+      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask);
     });
-    /* the keys and the wheel that turn the pages of the lesson work also when the hand is on the simulation */
+    /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson
+       by itself. The keys that go from passage to passage are handed over, also when the hand is on the simulation */
     document.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^(Arrow(Down|Up|Left|Right)|PageDown|PageUp| |Enter|Escape)$/.test(e.key)) return;
       if (e.key !== 'Escape' && e.target.closest && e.target.closest('input,button,select,a,[role=slider],[tabindex]')) return;
       e.preventDefault(); post({ campusStage: 1, key: e.key, shift: e.shiftKey });
     });
-    window.addEventListener('wheel', function (e) {
-      if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || document.documentElement.classList.contains('full')) return;
-      e.preventDefault(); post({ campusStage: 1, wheel: e.deltaMode ? e.deltaY * 30 : e.deltaY });
-    }, { passive: false });
     post({ campusStage: 1, ready: true });
     return;
   }

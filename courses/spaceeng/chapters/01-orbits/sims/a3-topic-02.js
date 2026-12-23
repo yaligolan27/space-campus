@@ -50,7 +50,7 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, d = K.duoV(cv, V), t = time.value * 60, rot = spin ? K.ROT : 0, n = Math.floor(t / T), q;
       var o = { T: T, inc: INC_ISS, lon0: NODE0, rot: rot }, all = trackPts(o, 0, t, 30), cur = trackPts(o, n * T, t, 30), s = K.sub(o, t);
       ctx.clearRect(0, 0, w, h);
-      K.duoTitles(ctx, d, C, 'במרחב: המסלול קבוע', 'על המפה: העקבה');
+      K.duoTitles(ctx, d, C, w < 520 ? 'המסלול קבוע' : 'במרחב: המסלול קבוע', 'על המפה: העקבה');
       if (!d.full) {
       var M = K.map(ctx, d.mx, d.my, d.mw, d.mh, C);
       M.track(all, C.b + '77', 2);

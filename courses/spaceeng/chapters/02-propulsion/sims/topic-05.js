@@ -91,7 +91,8 @@
       ctx.clearRect(0, 0, w, h);
       var o = { x0: nar ? 44 : 60, x1: w - 14, y0: 18, y1: h - 40, xmin: 0, xmax: 450, ymin: 0, ymax: 4500, xt: [0, 100, 200, 300, 400], yt: [0, 1000, 2000, 3000, 4000] }, P = H.plot(o);
       H.grid(ctx, o, C); H.frame(ctx, o, C);
-      H.ticks(ctx, o, C, function (v) { return K.fmt(v); }, function (v) { return K.fmt(v / 1000) + ' ק"מ/ש'; });
+      H.ticks(ctx, o, C, function (v) { return K.fmt(v); }, function (v) { return K.fmt(v / 1000); });
+      K.text(ctx, 'מהירות (ק"מ/ש)', 8, 8, C.muted, K.SMALL, 'left', true);
       K.text(ctx, 'זמן מההמראה (שניות)', (o.x0 + o.x1) / 2, o.y1 + 30, C.muted, K.SMALL, 'center', true);
       var tn = M.tb * p, n = 80, k, A = [], B = [];
       for (k = 0; k <= n; k++) { var t = tn * k / n; A.push([P.X(t), P.Y(M.vid(t))]); B.push([P.X(t), P.Y(Math.max(0, M.v(t)))]); }
@@ -148,7 +149,7 @@
       if (!A) A = ascent(sk.value);
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, n = A.pts.length;
       ctx.clearRect(0, 0, w, h);
-      var o = { x0: nar ? 40 : 54, x1: nar ? w - 12 : w * 0.66, y0: 16, y1: nar ? h * 0.7 : h - 38, xmin: 0, xmax: 160, ymin: 0, ymax: 130, xt: [0, 40, 80, 120, 160], yt: [0, 40, 80, 120] }, P = H.plot(o);
+      var o = { x0: nar ? 40 : 54, x1: nar ? w - 12 : w * 0.66, y0: 16, y1: nar ? Math.min(h * 0.7, h - 104) : h - 38, xmin: 0, xmax: 160, ymin: 0, ymax: 130, xt: [0, 40, 80, 120, 160], yt: [0, 40, 80, 120] }, P = H.plot(o);
       var sky = ctx.createLinearGradient(0, o.y1, 0, P.Y(40));
       sky.addColorStop(0, C.c + '30'); sky.addColorStop(1, C.c + '00');
       ctx.fillStyle = sky; ctx.fillRect(o.x0, P.Y(40), o.x1 - o.x0, o.y1 - P.Y(40));
@@ -169,14 +170,14 @@
       var c = A.pts[upto];
       H.rocket(ctx, P.X(c.x / 1000), P.Y(c.h / 1000), 26, C, Math.PI / 2 - c.gam, p < 1 ? 0.8 : 0);
       /* the losses so far, as bars */
-      var bx = nar ? o.x0 : w * 0.7, bw = nar ? w - o.x0 - 12 : w * 0.28, by = nar ? h * 0.7 + 46 : 40, lg = 0, ld = 0, j;
+      var bx = nar ? o.x0 : w * 0.7, bw = nar ? w - o.x0 - 12 : w * 0.28, by = nar ? o.y1 + 44 : 40, lg = 0, ld = 0, j;
       for (j = 1; j <= upto; j++) { var dtj = A.pts[j].t - A.pts[j - 1].t, pj = A.pts[j - 1]; lg += H.G0 * Math.sin(pj.gam) * dtj; }
       ld = A.lossD * (c.t / A.end.t);
       [['הכבידה לקחה', lg, C.bad || C.d], ['הגרר לקח', ld, C.b], ['המהירות עכשיו', c.v, C.you]].forEach(function (r, i) {
-        var yy = by + i * (nar ? 26 : 44);
+        var yy = by + i * (nar ? 21 : 44);
         K.text(ctx, r[0] + ': ' + K.fmt(r[1], 0) + ' מ/ש', bx + bw, yy, r[2], K.SMALL, 'right', true);
-        H.rect(ctx, bx, yy + 8, bw, nar ? 6 : 9, C.line + '55');
-        H.rect(ctx, bx + bw - bw * K.clamp(r[1] / 3500, 0, 1), yy + 8, bw * K.clamp(r[1] / 3500, 0, 1), nar ? 6 : 9, r[2]);
+        H.rect(ctx, bx, yy + 8, bw, nar ? 4 : 9, C.line + '55');
+        H.rect(ctx, bx + bw - bw * K.clamp(r[1] / 3500, 0, 1), yy + 8, bw * K.clamp(r[1] / 3500, 0, 1), nar ? 4 : 9, r[2]);
       });
       if (p < 1) { out.set('זמן מההמראה: ' + K.fmt(c.t, 0) + ' שניות. גובה ' + K.fmt(c.h / 1000, 0) + ' ק"מ, ' + K.fmt(c.v, 0) + ' מטר בשנייה, ' + K.fmt(c.gam / D2R, 0) + ' מעלות מעל האופק.'); return; }
       var e = A.end, gd = e.gam / D2R, verdict;
@@ -242,6 +243,61 @@
       else if (help < -5) txt += 'בכיוון הזה הוא צריך קודם לבטל אותה: <b>' + K.fmt(-help, 0) + '</b> מטר בשנייה נוספים, למסלול בנטייה של ' + K.fmt(inc, 1) + '°.';
       else txt += 'בכיוון הזה הסיבוב כמעט לא עוזר ולא מפריע: מסלול קוטבי, בנטייה של ' + K.fmt(inc, 1) + '°.';
       out.set(txt);
+    });
+  });
+
+  /* =====================================================================================
+     5. Step 4: a launcher is unstable. The air pushes its nose further over, and only a tilted engine brings it back.
+     th'' = AIR * th + ENG * tilt + wind, in degrees and seconds: a small rocket for the hand, not a model of a real one.
+     ===================================================================================== */
+  Campus.sim('t5-gimbal', function (host, api) {
+    var C = api.colors, cv = api.canvas(K.narrow() ? 0.98 : 0.58), AIR = 0.55, ENG = 1.5, MAX = 6, who = 'none', th = 0.6, om = 0, de = 0, gust = 0, side = 1, t = 0, fell = false, acc = 0, last = null, SHOW = 3;
+    var wc = api.choice({ label: 'מי מטה את המנוע', options: [{ value: 'none', label: 'אף אחד' }, { value: 'you', label: 'אתם' }, { value: 'auto', label: 'מחשב הניווט' }], value: 'none', onChange: function (v) { who = v; again(); } });
+    var ds = api.slider({ label: 'הטיית המנוע', min: -MAX, max: MAX, step: 0.1, value: 0, digits: 0, unit: '°', format: function (v) { return String(Math.round(v) || 0); }, onInput: function () { if (own) return; if (who !== 'you') { var v = ds.value; wc.set('you'); put(v); } } }), own = false;
+    api.button('משב רוח', function () { if (fell) again(); gust = 0.55; side = -side; });
+    api.button('מהתחלה', function () { again(); });
+    var out = api.readout();
+    api.note('הטיית המנוע מצוירת גדולה פי 3 ממה שהיא, כדי שיראו אותה. הקצב נבחר כדי שאפשר יהיה לנסות ביד, והוא לא של משגר מסוים.');
+    function put(v) { own = true; ds.set(v); own = false; }
+    function again() { th = 0.6 * side; om = 0; gust = 0; t = 0; fell = false; de = 0; put(0); api.redraw(); }
+    api.onState(function (s) { if (s.who) wc.set(s.who); if (s.gust) { gust = 0.55; } });
+    function geo() { var h = cv.h, len = Math.min(h * 0.55, 210); return { x: cv.w / 2, y: h * 0.47, len: len }; }
+    /* a point of the body: u along it (nose is positive), v across it (right is positive) */
+    function body(u, v) { var g = geo(), a = th * D2R; return [g.x + u * Math.sin(a) + v * Math.cos(a), g.y - u * Math.cos(a) + v * Math.sin(a)]; }
+    function flame(L) { var g = geo(), b = body(-g.len / 2, 0), a = th * D2R - de * SHOW * D2R; return [b, [b[0] - L * Math.sin(a), b[1] + L * Math.cos(a)]]; }
+    var hand = api.grab(cv, [{ at: function () { return flame(geo().len * 0.33)[1]; }, set: function (x, y) { var g = geo(), b = body(-g.len / 2, 0), a = Math.atan2(b[0] - x, y - b[1]) / D2R, v = K.clamp((th - a) / SHOW, -MAX, MAX); if (who !== 'you') wc.set('you'); put(v); }, r: 24 }], { hint: 'גררו את הלהבה' });
+    function step(dt) {
+      t += dt; gust = Math.max(0, gust - dt);
+      var want = who === 'auto' ? K.clamp(-(1.5 * th + 1.7 * om), -MAX, MAX) : who === 'you' ? ds.value : 0;
+      de += K.clamp(want - de, -22 * dt, 22 * dt); if (who === 'auto') put(de);
+      /* light air that never stops: this is why the engine moves all the time */
+      om += (AIR * K.clamp(th, -45, 45) + ENG * de + (gust > 0 ? 17 * side : 0) + 1.6 * Math.sin(1.7 * t) + 1.3 * Math.sin(3.1 * t + 1)) * dt; th += om * dt;
+      if (Math.abs(th) > 80) { th = 80 * (th > 0 ? 1 : -1); fell = true; }
+    }
+    api.loop(function (dt) { if (fell) return; acc += Math.min(dt, 0.05); if (acc < 0.03) return; step(acc); acc = 0; api.redraw(); });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, g = geo(), F = flame(g.len * 0.33), dir = th * D2R, a = dir - de * SHOW * D2R, n = body(g.len * 0.4, 0), wd = g.len * 0.22, f, i;
+      ctx.clearRect(0, 0, w, h);
+      K.line(ctx, g.x, 12, g.x, h - 12, C.line, 1.5, [5, 6]); K.text(ctx, 'הכיוון המתוכנן', g.x + (th > 0 ? -10 : 10), 16, C.muted, K.SMALL, th > 0 ? 'right' : 'left', true);
+      if (gust > 0) for (i = 0; i < 3; i++) { var gx = n[0] - side * (g.len * 0.5 + 14), gy = n[1] - 18 + i * 18; K.arrow(ctx, gx, gy, gx + side * 46, gy, C.text, 2.4); }
+      /* the flame, tilted with the engine */
+      f = ctx.createLinearGradient(F[0][0], F[0][1], F[1][0], F[1][1]); f.addColorStop(0, C.you); f.addColorStop(0.5, C.b + 'cc'); f.addColorStop(1, C.b + '00');
+      ctx.save(); ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(F[0][0] - wd * 0.42 * Math.cos(a), F[0][1] - wd * 0.42 * Math.sin(a)); ctx.lineTo(F[0][0] + wd * 0.42 * Math.cos(a), F[0][1] + wd * 0.42 * Math.sin(a)); ctx.lineTo(F[1][0], F[1][1]); ctx.closePath(); if (!fell) ctx.fill(); ctx.restore();
+      H.rocket(ctx, g.x, g.y, g.len, C, dir, 0);
+      /* the line of the thrust: when it misses the centre of mass it turns the rocket */
+      if (!fell) {
+        var up = g.len * 0.66, p = [F[0][0] + up * Math.sin(a), F[0][1] - up * Math.cos(a)]; K.line(ctx, F[0][0], F[0][1], p[0], p[1], C.b, 2, [4, 4]);
+        if (Math.abs(th) > 1.5) { var s = th > 0 ? 1 : -1, al = K.clamp(12 + Math.abs(th) * 3, 12, nar ? 56 : 84); K.arrow(ctx, n[0] - s * (al + 6), n[1], n[0] - s * 6, n[1], C.d, 4); K.text(ctx, 'האוויר', n[0] - s * (al + 12), n[1] - 14, C.d, K.SMALL, s > 0 ? 'right' : 'left', true); }
+      }
+      K.dot(ctx, g.x, g.y, 8, C.bg2 || '#0b1020'); K.ring(ctx, g.x, g.y, 8, C.you, 2.4); K.dot(ctx, g.x, g.y, 3, C.you);
+      if (fell || Math.abs(th) < 25) K.text(ctx, 'מרכז הכובד', g.x + (fell ? 10 : (th > 0 ? -1 : 1) * (wd / 2 + 20)), g.y - (fell ? wd / 2 + 20 : 0), C.you, K.SMALL, th > 0 && !fell ? 'right' : 'left', true);
+      if (!fell) K.text(ctx, 'הדחף', F[0][0] + (de >= 0 ? -1 : 1) * (wd * 0.9 + 8), F[0][1] + 26, C.b, K.SMALL, de >= 0 ? 'right' : 'left', true);
+      if (!fell) hand.paint(ctx, C.b);
+      var sec = Math.max(1, Math.round(t)), time = sec === 1 ? 'שנייה' : sec + ' שניות', txt = fell ? (who === 'you' ? 'המשגר התהפך אחרי <b>' + time + '</b>. נסו שוב, עם תיקונים קטנים ומוקדמים.' : 'בלי תיקון המשגר התהפך אחרי <b>' + time + '</b>.')
+        : who === 'none' ? 'המנוע ישר ואף אחד לא מתקן. האוויר <b>מגדיל כל סטייה</b>, גם קטנה.'
+        : who === 'you' ? 'מחזיקים כבר <b>' + time + '</b>. כשהחרטום בורח ימינה, גררו את הלהבה שמאלה.'
+        : 'המחשב מטה את המנוע <b>כל הזמן</b>, מעט לכל צד, והסטייה נשארת קטנה.';
+      if (txt !== last) { last = txt; out.set(txt); }
     });
   });
 })();

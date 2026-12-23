@@ -102,22 +102,29 @@
   .fx-on .gl-scrim,.fx-on .toc-scrim{opacity:0}
 }
 
-/* a lesson (lesson.js): the words of the next passage come up from where the reading goes, and those before are simply gone.
-   The picture behind them turns slowly into the next one, with light only, so the eye stays on the words. Under a finger the
-   words come along, and go back to their place when it lets go */
-.fx-on .les-bg,.fx-on .les-bg img{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
-.fx-on .les-stage{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene),transform var(--t-panel) var(--ease-out)}
-.fx-on .les-col{transition:opacity var(--t-panel) var(--ease-out)}
-.fx-on .les-p{transition:transform var(--t-move) var(--ease-out)}
-.fx-on:not(.fx-key) .les-on{animation:fx-turn var(--t-move) var(--ease-out);--fx-y:14px}
-.fx-on:not(.fx-key) .les-on.les-bk{--fx-y:-14px}
-@keyframes fx-turn{from{opacity:0;transform:translateY(var(--fx-y))}}
-.fx-on:not(.fx-key) .les-beats i::after{transition:transform var(--t-panel) var(--ease-out)}
-.fx-on .les-def{animation:fx-up var(--t-move) var(--ease-out)}
+/* a lesson (lesson.js): the words come in and go out with the scroll itself (paint() there), so nothing here moves them. The
+   picture behind them turns slowly into the next one, with light only, and the segment of the bar fills */
+.fx-on :is(.les-bg,.les-bg img){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-bg::before{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on :is(.les-stage,.les-front){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-col{transition:opacity var(--t-pop) var(--ease-out)}
+.fx-on .les-top::before{transition:opacity var(--t-move) var(--ease-out)}
+.fx-on .les-prog i::after{transition:transform var(--t-panel) var(--ease-out),background-color var(--t-panel)}
+.fx-on .les-down{transition:opacity var(--t-panel) var(--ease-out),visibility var(--t-panel)}
+.fx-on:not(.fx-key) .les-down .ic{animation:fx-dip .9s var(--ease-in-out) 1.4s 2}      /* twice, and then it is quiet */
+@keyframes fx-dip{50%{transform:rotate(-90deg) translateX(-6px)}}
+.fx-on .les-def{animation:fx-pop var(--t-move) var(--ease-out);transform-origin:var(--ox,50%) 0}
+@keyframes fx-pop{from{opacity:0;transform:scale(.96)}}
 .fx-on .les-say{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
-.fx-on .les-film:not([hidden]){animation:fx-in var(--t-move) var(--ease-out)}
-.fx-on .les-top :is(a,button),.fx-on .les-prev{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
-.fx-on .les-top :is(a,.les-w):active,.fx-on .les-prev:active{transform:scale(.97)}
+.fx-on :is(.les-goals,.les-mini) i{transition:background-color var(--t-move) var(--ease-out)}
+.fx-on :is(.les-goals,.les-mini) .ok .ic{animation:fx-mark var(--t-panel) var(--ease-out)}
+.fx-on :is(.les-won>p,.les-tips>p){animation:fx-up var(--t-move) var(--ease-out)}
+/* the concept map: the word that was found takes its place in the circle, and a wrong one shakes its head */
+.fx-on .map path{transition:stroke var(--t-panel) var(--ease-out)}
+.fx-on .map-n.new .pw{animation:fx-right .42s cubic-bezier(.3,1.4,.5,1)}
+.fx-on .map-w.no{animation:fx-no .36s ease-in-out}
+.fx-on .map-w,.fx-on .les-top :is(a,button){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
+.fx-on .map-w:active,.fx-on .les-top :is(a,.les-tools button):active{transform:scale(.97)}
 
 /* a choice between two or three: the mark slides to the one that was picked (fx.js moves it) */
 .fx-on .seg button.fx-slide{position:relative;isolation:isolate;background:none!important;box-shadow:none!important}
