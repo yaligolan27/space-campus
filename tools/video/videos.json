@@ -799,5 +799,6 @@
  "hn05_t6": {"title": "הנדסת חלל · פרק 5 · נושא 6 · איך קופאים ליד השמש, בלי מקרר?", "page": "film/film.html?hn05_t6", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t6", "out": "t6", "poster": {"row": "o3", "frac": 0.9}},
  "hn05_sum": {"title": "הנדסת חלל · פרק 5 · סיום · למה חתיכת הבד עבדה", "page": "film/film.html?hn05_sum", "timeline": "courses/spaceeng/chapters/05-thermal/videos/summary", "out": "summary", "poster": {"row": "s2", "frac": 0.9}},
  "hn06_opening": {"title": "הנדסת חלל · פרק 6 · פתיחת הפרק · המטרייה שנתקעה בדרך לצדק", "page": "film/film.html?hn06_opening", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.9}},
- "hn06_t1": {"title": "הנדסת חלל · פרק 6 · נושא 1 · איך גל נושא תמונה?", "page": "film/film.html?hn06_t1", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t1", "out": "t1", "poster": {"row": "o4", "frac": 0.7}}
+ "hn06_t1": {"title": "הנדסת חלל · פרק 6 · נושא 1 · איך גל נושא תמונה?", "page": "film/film.html?hn06_t1", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t1", "out": "t1", "poster": {"row": "o4", "frac": 0.7}},
+ "hn06_t2": {"title": "הנדסת חלל · פרק 6 · נושא 2 · איך שומעים נורה קטנה מהירח?", "page": "film/film.html?hn06_t2", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.3}}
 }

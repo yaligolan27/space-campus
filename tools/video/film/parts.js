@@ -298,4 +298,15 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
     for (k = -13; k <= 13; k++) out.push({ m: 'ring', M: S.mat([k * 0.096, 0, 0], q, [0.2, 0.2, 1.05]), sz: [1, 1, 1], c: S.mixHex('#9a5a2c', '#ffc65a', on), metal: 0.75 * (1 - 0.4 * on), r: 0.3 });
     return out;
   };
+
+  /* A giant dish of a ground station, like the 64 metre one at Parkes: z is up and the ground is at z = 0. k: the radius of the dish. It stands on a
+     round building of three floors. The items carry .focus (the point the wave comes to) and .dir (where the dish looks). Needs window.Link */
+  P.giant = function (az, el, k, o) {
+    o = o || {}; k = k || 1; var S = window.Sat3, N = window.Link, D = Math.PI / 180, it = N.station(az, el, k, { at: [0, 0, -0.13 * k], c: o.c || '#e6eaf0' }), q = S.mul(S.turn([0, 0, 1], az), S.turn([0, 1, 0], 90 - el)), up = [0, 0, 0.92 * k], i, a, b, d;
+    function add(m, p, s, z) { it.push(Object.assign({ m: m, M: S.mat(p, z && z.q, s), sz: s, r: 0.7 }, z)); }
+    add('rod', [0, 0, 0.22 * k], [0.26 * k, 0.26 * k, 0.44 * k], { c: '#cbc7bd', r: 0.9 }); [0.1, 0.22, 0.34].forEach(function (z) { add('rod', [0, 0, z * k], [0.264 * k, 0.264 * k, 0.05 * k], { c: '#39424f', r: 0.3 }); }); add('rod', [0, 0, 0.455 * k], [0.32 * k, 0.32 * k, 0.03 * k], { c: '#b4bac3' }); add('rod', [0, 0, 0.56 * k], [0.2 * k, 0.2 * k, 0.2 * k], { c: '#c3c9d1' });
+    /* the ribs that carry the dish from behind */
+    for (i = 0; i < 15; i++) { a = i * 24 * D; function at(r, z) { return S.add(up, S.apply(q, [r * k * Math.cos(a), r * k * Math.sin(a), (0.16 + z) * k])); } a = i * 24 * D; var A = at(0.1, -0.12), B = at(0.62, 0.02), E = at(0.97, 0.28); [[A, B], [B, E]].forEach(function (p) { b = S.scale(S.add(p[0], p[1]), 0.5); d = S.add(p[1], p[0], -1); add('rod', b, [0.012 * k, 0.012 * k, S.len(d)], { q: S.toZ(d), c: '#aeb6c1', metal: 0.2 }); }); }
+    return it;
+  };
 })();
