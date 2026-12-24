@@ -261,9 +261,10 @@ try {
   const askedBefore = counts.access;       /* section 3 counts what its own walk asked of the database, without the sign-ins made here */
   for (const [width, height] of [[1280, 800], [390, 844]]) {
     const V = await open(null, { width, height }), size = width + ': ';
-    /* in every page, frame by frame until its first screen is here: the picture that stands, and where the logo is */
+    /* in every page, frame by frame until its first screen is here: the picture that stands, where the logo is, and in the light mode where the round window is */
     await V.context.addInitScript(() => {
-      const w = window.e2eWay = { at: location.pathname, pics: [], logo: '', words: [] };
+      window.e2eEye = () => { const c = getComputedStyle(document.getElementById('bg')); return ['--wx', '--wy', '--wr', '--lb', '--lr'].map((n) => Math.round(parseFloat(c.getPropertyValue(n)) || 0)).join(); };
+      const w = window.e2eWay = { at: location.pathname, pics: [], logo: '', words: [], eyes: [] };
       const add = (list, x) => { if (x && !list.includes(x)) list.push(x); };
       (function see() {
         const im = document.querySelector('.door-v img, #bg .way img, #bg img[data-first]'), logo = document.querySelector('.topbar .brand svg, #bar .brand svg'), line = document.querySelector('.app-load');
@@ -272,6 +273,7 @@ try {
           add(w.pics, im ? im.currentSrc.replace(/.*\//, '') : 'none');
           if (logo) { const r = logo.getBoundingClientRect(); w.logo = [r.right, r.top, r.height].map(Math.round).join(); }
           if (line && +getComputedStyle(line).opacity > 0) add(w.words, line.textContent);
+          if (im && im.hasAttribute('data-first')) add(w.eyes, window.e2eEye());
         }
         try { const all = JSON.parse(sessionStorage.getItem('e2e-way') || '[]'); if (!w.i) { all.push(w); w.i = all.length; } else all[w.i - 1] = w; sessionStorage.setItem('e2e-way', JSON.stringify(all)); } catch (e) { /* another site on the way */ }
         if (!w.end) requestAnimationFrame(see);
@@ -301,6 +303,15 @@ try {
     ok(await V.page.waitForFunction(() => document.querySelectorAll('#bg img').length === 1 && !document.querySelector('#bg [data-first]'), null, { timeout: 8000 }).then(() => true, () => false), size + 'and it is the one that stays');
     await V.page.evaluate(() => { const k = JSON.parse(localStorage.getItem('campus-bg')); k.a = 'someone else'; localStorage.setItem('campus-bg', JSON.stringify(k)); });
     ok((await again()) === 'none', size + 'but never the one of another account');
+    /* the light mode: the round window of the photograph stands in its place from the first moment, and the picture of the sign-in closes into it */
+    await V.page.evaluate(() => localStorage.setItem('campus:look', JSON.stringify({ c: 'campus', b: 'none', f: 'rubik', m: 'light', r: 'page' })));
+    await again(); await V.page.waitForFunction(() => document.documentElement.classList.contains('fx-on') && !document.getAnimations().length);
+    await again(); await V.page.waitForFunction(() => document.documentElement.classList.contains('fx-on') && !document.getAnimations().length);
+    const eyes = (await way())[0].eyes, eye = await V.page.evaluate(() => window.e2eEye());
+    ok(eyes.length === 1 && eyes[0] === eye && /[1-9]/.test(eye), size + 'in the light mode the round window does not move on the next visit (' + eyes.join(' > ') + ' | ' + eye + ')');
+    await V.page.evaluate(() => sessionStorage.setItem('campus-in', JSON.stringify({ at: Date.now(), k: 2500, w: 400 }))); await V.page.reload();
+    ok(await V.page.locator('#bg .way.shut').waitFor({ state: 'attached', timeout: 8000 }).then(() => true, () => false), size + 'and the picture of the sign-in closes into it');
+    ok(await V.page.waitForFunction(() => { const m = document.getElementById('main'); return m && !document.querySelector('#bg .way') && document.querySelector('#bg img.on') && +getComputedStyle(m).opacity === 1; }, null, { timeout: 8000 }).then(() => true, () => false), size + 'then the words and the photograph of the screen are there');
     /* the entrance of the in-person system of Apollo: the same way in, on its own picture, straight into the system */
     await V.page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); }); await V.context.clearCookies();
     await V.page.goto(WEB + '/?to=sys'); await V.page.locator('.signin button').first().waitFor();

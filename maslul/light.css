@@ -26,6 +26,7 @@
   --fld:light-dark(#FFFFFF,color-mix(in srgb,var(--m-ink) 13%,transparent));        /* a field, an answer: white paper on the ground of the room, with a thin edge */
   --edge:light-dark(color-mix(in srgb,var(--d-ink) 17%,transparent),transparent);
   --far:light-dark(rgba(16,24,52,.18),rgba(0,0,0,.5));                               /* the shadow of what lies above the screen */
+  @media not ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){--glass-a:90%}      /* light glass that hangs over the edge of a dark window is smeared grey: it lets less of it through */
 
   &,.les{
     --bg:light-dark(var(--d-bg),var(--m-bg));--sf:light-dark(var(--d-sf),var(--m-sf));--sf2:light-dark(var(--d-sf2),var(--m-sf2));
@@ -64,7 +65,7 @@
   .opt.right{background:color-mix(in srgb,var(--ok) 10%,var(--fld));box-shadow:inset 0 0 0 2px var(--ok)}
   .opt.wrong{background:color-mix(in srgb,var(--coral) 9%,var(--fld));box-shadow:inset 0 0 0 2px var(--coral)}
   .opt[disabled]:not(.right,.wrong){background:none;box-shadow:inset 0 0 0 1px var(--hair)}
-  @media (hover:hover){.opt:hover:not([disabled],.sel){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--ink)}}
+  @media (hover:hover){.opt:hover:not([disabled],.sel){background:color-mix(in srgb,var(--ink) 5%,var(--fld));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 34%,transparent)}}      /* lighter than a chosen one: the pointer often stands on an answer of the next question */
   .own textarea,.in{background:var(--fld)}
   .iconbtn:not(.sm){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
   /* the schedule of the in-person course: a lecture is white paper too, and every other kind has a tint of its own */
@@ -79,6 +80,8 @@
   .lk[aria-pressed="true"]>span::after{border-color:var(--d-ink)}
   .seg button[aria-pressed="true"]:not(.present,.late),.seg button.fx-slide::before{background:var(--fld);box-shadow:0 1px 4px var(--far)}
   .menu{color-scheme:light;color:var(--ink);box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}      /* also when it opens from the bar over a photograph */
+  :is(.sc-pop,dialog.dlg){box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}
+  :is(.toast,.adm-tip){box-shadow:0 12px 34px -8px var(--far),inset 0 0 0 1px var(--rim)}
   dialog.dlg::backdrop{background:rgba(16,24,52,.34)}
 
   /* ---- the window ---- */
@@ -102,6 +105,7 @@
     .home .day{--rx:.5446;--ry:.8387;position:fixed;margin:0;padding:0;gap:16px;flex-direction:row-reverse;left:calc(var(--wx) + var(--rx)*var(--wr) - 42px + var(--zx));top:calc(var(--wy) + var(--ry)*var(--wr) - 42px)}
     .home:has(.crs:nth-child(3)) .day{--rx:.342;--ry:.94}      /* three windows of courses need the room beside it */
     .home .day .moon{box-shadow:0 0 0 6px var(--bg)}
+    @media (max-height:480px){.home .day small{display:none}}      /* a phone on its side: the words over it are near */
     /* a course: the chapters stand on the rim of the window (wheel() in app.js), and their names inside it */
     &:has(.course){--wx:calc(46vw - 71px - var(--wr))}
     .course{grid-template-columns:minmax(0,1fr) 46vw}
@@ -183,6 +187,25 @@
     .pick .win .btn{margin-top:calc(var(--dd)*.036);min-height:calc(var(--dd)*.1)}
   }
 
+  /* straight from the sign-in: its picture fills the screen as it did there, with the bar in the colours of the night. When the screen
+     of the campus is ready it closes into the round window (photo() in app.js), and the words come into the room that got light */
+  #bg .way{--open:circle(var(--wr) at var(--wx) var(--wy));--full:circle(hypot(max(var(--wx),100vw - var(--wx)),max(var(--wy),100vh - var(--wy))) at var(--wx) var(--wy))}
+  @media (max-width:760px){#bg .way{--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)));--full:circle(hypot(50vw,100vh + var(--lr) - var(--lb)) at 50% calc(var(--lb) - var(--lr)))}}
+  #bg .way::after,#bg:has(>.way:not(.shut))::after,#bg:has(>.way)::before{display:none}
+  #bg .way.shut{opacity:1;clip-path:var(--open)}
+  &:has(#bg .way.on:not([data-late="wait"])) :is(header.bar,.on-way){background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  &:has(#bg .way.on) header.bar::before{display:none}
+  &:has(#bg .way.on):not(:has(#bg>.paper)) :is(#main,.tabbar){opacity:0}
+
+  /* the tab bar of an iPhone: the light glass of the same kit, with its own blue and red (app.css has the dark one) */
+  @media (max-width:760px){
+    &.iphone{
+      --tb-ink:#1A1A1C;--tb-on:#0088FF;--tb-red:#FF383C;--gl:rgba(250,251,253,.7);
+      --gl-rim:inset 0 .75px .5px #FFFFFF,inset 0 -.75px .5px rgba(255,255,255,.8),inset 0 0 0 .5px rgba(16,24,52,.1);--gl-sh:0 6px 22px rgba(16,24,52,.16);
+      --gl-lens:rgba(16,24,52,.07);--gl-lens-sh:inset 0 0 0 .5px rgba(16,24,52,.03);--gl-lift:rgba(255,255,255,.3);--gl-lift-rim:inset 0 1px .5px #FFFFFF,inset 0 -1px .5px rgba(255,255,255,.8),inset 0 0 0 .5px rgba(16,24,52,.14)
+    }
+  }
+
   /* a phone: the window opens from above, and its rim comes down over the words */
   --lb:38svh;--lr:96vw;
   @media (max-width:760px){
@@ -202,8 +225,9 @@
     #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0));clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* for the words of the bar, and only in the window: a low one ends above it */
-    #bg:has(>.on)::before,#bg:has(>.on)::after{opacity:1}
+    #bg:has(>.on:not(.paper))::before,#bg:has(>.on:not(.paper))::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+    &:has(#bg>img.on:not([data-late="wait"])):has(.on-way) :is(header.bar,.on-way){background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}      /* the first moment of who comes back */
     body:has(.pick) header.bar{position:absolute}
     &:has(.home,.course,.plc,.pick,.player:not(.slides),.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
     /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.

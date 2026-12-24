@@ -428,7 +428,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .shelf{gap:0;align-items:stretch}
   .crss{--w:68px;flex:1;gap:6px;margin:0 -20px 0 0;padding:6px 20px 0 10px}
   .crss:has(>:nth-child(3):last-child){gap:0;padding-left:2px}      /* three windows share the width; when there are more, the row goes on under the edge */
-  .crss>:nth-child(-n+3):nth-last-child(-n+3):is(:nth-child(3),:has(~:nth-child(3))){flex:1 1 0;width:auto;min-width:0}
+  .crss>:first-child:nth-last-child(3),.crss>:first-child:nth-last-child(3)~*{flex:1 1 0;width:auto;min-width:0}
   .crss:has(>:nth-child(4)){padding-left:30px;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent)}
   .crss.kinds{padding-top:30px}
   .crs>.kindw{top:-26px;font-size:14px}
