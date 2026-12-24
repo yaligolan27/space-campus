@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { norm } from './lesson_steps.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -110,7 +111,7 @@ async function whole(d) {
       const name = d.id + '/' + key + ', the whole screen of a phone';
       await page.setViewportSize(PHONE.viewport);
       await page.evaluate((h) => { location.hash = h; }, '#/lesson/' + d.id + '/' + (key === 'sum' ? 'sum/s3' : key));
-      await page.waitForFunction((g) => { const e = document.querySelector('.les-p.k-task .les-goals'); return e && e.textContent.replace(/\s+/g, ' ').includes(g); }, t.ok[0].t);
+      await page.waitForFunction((g) => { const e = document.querySelector('.les-p.k-task .les-goals'); return e && e.textContent.replace(/\u2060/g, '').replace(/\s+/g, ' ').includes(g); }, t.ok[0].t);
       /* rolled to by a hand, so that the button is in sight: what is read then may still be the passage above it, or the page may still be rolling */
       const button = page.locator('.les-p.k-task .les-whole').first(), far = () => button.evaluate((e) => { const r = document.querySelector('.les-roll'), d = e.getBoundingClientRect().top - r.clientHeight * 0.7; r.scrollTop += d; return Math.abs(d); });
       for (let i = 0; i < 8 && (await far()) > 40; i++) await page.waitForTimeout(150);
@@ -172,7 +173,7 @@ async function map(d, size, where) {
     });
     check(name + ': nothing lies on anything', !hits.hits.length, hits.hits.join(', ') + ` (${hits.w}×${hits.h})`);
     await page.locator('.map-n').first().click();
-    check(name + ': a circle says what to remember, and leads to its step', (await page.locator('.map-s').innerText()).includes(d.map.nodes[0].say.slice(0, 12)) && (await page.locator('.map-s a[href*="/' + d.map.nodes[0].to + '"]').count()) === 1);
+    check(name + ': a circle says what to remember, and leads to its step', norm(await page.locator('.map-s').innerText()).includes(norm(d.map.nodes[0].say).slice(0, 12)) && (await page.locator('.map-s a[href*="/' + d.map.nodes[0].to + '"]').count()) === 1);
     if (SHOTS) await page.screenshot({ path: join(SHOTS, d.id + '-map-' + where.replace(/\W+/g, '') + '.png') });
   } catch (e) { check(name, false, said(e)); }
   check(name + ': no errors', !errors.length, errors.join(' | '));

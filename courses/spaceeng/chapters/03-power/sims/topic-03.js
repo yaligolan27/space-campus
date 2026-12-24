@@ -168,11 +168,13 @@
     api.onState(function (s) { if (s.i != null) { sel = s.i; ch.set(s.i); } });
     H.alive(api, function (dt) { mt += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, d = PL[sel][1], P0 = H.S0 * S.eff * H.PACK * S.area, A = S.area * d * d, sc = (h - 60) / Math.sqrt(S.area * 92), sA = Math.sqrt(A) * sc, s0 = Math.sqrt(S.area) * sc;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, d = PL[sel][1], P0 = H.S0 * S.eff * H.PACK * S.area, A = S.area * d * d, most = Math.min(h - 60, w * 0.72), sc = most / Math.sqrt(S.area * 92), sA = Math.sqrt(A) * sc, s0 = Math.sqrt(S.area) * sc;
       ctx.clearRect(0, 0, w, h);
-      var bx = w * 0.62, by = h - 34; H.rect(ctx, bx - sA / 2, by - sA, sA, sA, C.a + '66', C.a); H.rect(ctx, bx - sA / 2, by - s0, s0, s0, C.you, C.text);
+      var bx = Math.min(w * 0.62, w - 6 - most / 2), by = h - 34; H.rect(ctx, bx - sA / 2, by - sA, sA, sA, C.a + '66', C.a); H.rect(ctx, bx - sA / 2, by - s0, s0, s0, C.you, C.text);
       K.text(ctx, K.fmt(A, A < 10 ? 1 : 0) + ' מ"ר', bx, by + 15, C.a, K.LABEL, 'center', true);
-      var sr = Math.max(3, h * 0.13 / d), sx = Math.max(72, w * 0.13); H.sun(ctx, sx, h * 0.42, sr, C); K.text(ctx, 'כך נראית השמש משם', sx, h * 0.42 + 2.2 * sr + 14, C.muted, K.SMALL, 'center', true);
+      /* the largest square comes near the words under the Sun: there they stand in two lines, in the middle of what is left */
+      var sr = Math.max(3, h * 0.13 / d), sx = Math.max(72, w * 0.13), left = bx - sA / 2, near = left < sx + 62; if (near) sx = left / 2;
+      H.sun(ctx, sx, h * 0.42, sr, C); (near ? ['כך נראית', 'השמש משם'] : ['כך נראית השמש משם']).forEach(function (t, i) { K.text(ctx, t, sx, h * 0.42 + 2.2 * sr + 14 + 15 * i, C.muted, K.SMALL, 'center', true); });
       /* light from the Sun to our two square metres: sparser with the distance (their number goes with the distance, not with its square, so that a few are still seen) */
       var nn = Math.max(1, Math.round(14 / d)), xa = sx + sr * 1.3, ya = h * 0.42, k;
       for (k = 0; k < nn; k++) { var c0 = mt * 0.3 + k / nn, u = c0 % 1, rr = Math.floor(c0) * 3 + k * 5, xb = bx - s0 * 0.42 + s0 * 0.84 * ((rr * 0.7549 + 0.2) % 1), yb = by - s0 * (0.12 + 0.76 * ((rr * 0.5698 + 0.4) % 1)), e = Math.max(0, u - 0.06); ctx.save(); ctx.globalAlpha = Math.min(1, 7 * u, 8 * (1 - u)); K.line(ctx, xa + (xb - xa) * e, ya + (yb - ya) * e, xa + (xb - xa) * u, ya + (yb - ya) * u, '#ffe9b0', 2.4); ctx.restore(); }

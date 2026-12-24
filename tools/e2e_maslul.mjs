@@ -179,7 +179,7 @@ const text = (page, sel) => page.locator(sel).first().innerText().catch(() => ''
 const href = (page, sel) => page.locator(sel).first().getAttribute('href').catch(() => null);
 const record = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('etz7-state:solo') || 'null'));
 const lessonHash = (c, L) => '#/lesson/' + c.id + '/' + L.id;
-const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+const norm = LS.norm;
 /* the rule of the practice exams: never "ציון", except in the one sentence that says the result is not one */
 const NOTE = 'לתרגול בלבד. התוצאה אינה ציון רשמי בקורס.';
 const SYS_NOTE = 'התוצאה אינה ציון רשמי בקורס. הסגל רואה אותה ונעזר בה בהערכה.';   // in the in-person system the staff see every result (user, 20.12)
@@ -582,7 +582,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   const heads = await p.locator('.k-quiz .les-of').evaluateAll((a) => a.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
   check('a short quiz: five questions, each says which one it is, and one of them comes back from an earlier topic and says so', heads.length === 5 && form.length === 5 && heads[0] === 'בוחן קצר. שאלה 1 מתוך 5' && heads.every((h, i) => h.includes('שאלה ' + (i + 1) + ' מתוך 5')) && back.length === 1 && heads.filter((h) => /, חזרה על נושא [12]$/.test(h)).length === 1, J(heads));
   const opt = (j, how) => { const q = form.find((x) => norm(x.q) === heads.q[j]); return LK + ' .opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]'; };
-  heads.q = await p.locator('.k-quiz .q-t').evaluateAll((a) => a.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  heads.q = (await p.locator('.k-quiz .q-t').evaluateAll((a) => a.map((e) => e.innerText))).map(norm);
   check('the questions of the quiz are those of its form, in any order', heads.q.every((t) => form.some((x) => norm(x.q) === t)) && new Set(heads.q).size === 5, J(heads.q));
   await LS.answer(p, form, 'wrong');
   check('the quiz: an answer is only chosen, not marked, and there is no result yet', !(await p.locator('.k-quiz .right, .k-quiz .wrong, .k-quiz .fb, .les-score').count()) && await p.locator('.k-quiz [data-bq="0"] .opt.sel, .k-quiz [data-bq="0"] .numin input').count() === 1);
@@ -642,7 +642,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   await LS.turnTo(q, 'score');
   check('not passed: the main button is another try', norm(await text(q, LK + ' .btn')) === 'לנסות שאלות אחרות');
   await q.click(LK + ' .btn');
-  const fresh = await q.locator('.k-quiz .q-t').evaluateAll((a) => a.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const fresh = (await q.locator('.k-quiz .q-t').evaluateAll((a) => a.map((e) => e.innerText))).map(norm);
   check('the second try starts at once, at its first question, with the other form of the quiz', await q.locator(LK + ' [data-bq="0"]').count() === 1 && fresh.length === 5 && fresh.every((t) => fB.some((x) => norm(x.q) === t)) && !(await q.locator('.k-quiz .fb, .k-quiz .right, .les-score').count()), J(fresh));
   await LS.takeQuiz(q, fB, 'right');
   r4 = (await record(q)).topics[ch2.id].lessons[L4.id];
@@ -733,7 +733,7 @@ if (on('5b', 'every step of every chapter')) {
       await p.waitForFunction((n) => { const b = document.querySelector('.les-back'); return document.querySelector('.les-p[data-now]') && b && b.textContent.trim() === 'לפרק ' + n; }, c.num, { timeout: 15000 }).catch(() => {});
       const topics = c.lessons.map((L) => { const f = V[((pk.lessons.find((l) => l.id === L.id) || {}).video || {}).id]; return { id: L.id, n: L.n, min: L.min, film: !!(f && f.file), D: D.topics[L.id] }; });
       const got = await p.evaluate(async ([cid, topics, D]) => {
-        const flat = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d; }, norm = (t) => t.replace(/\s+/g, ' ').trim(), $$ = (s) => [...document.querySelectorAll('.les-col ' + s)], txt = (s) => $$(s).map((x) => norm(x.textContent));
+        const flat = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d; }, norm = (t) => t.replace(/\u2060/g, '').replace(/\s+/g, ' ').trim(), $$ = (s) => [...document.querySelectorAll('.les-col ' + s)], txt = (s) => $$(s).map((x) => norm(x.textContent));
         let all = '', count = 0; const num = [];
         const show = async (h) => {                                              /* a screen, and what every question on it explains once it was answered with "show me" */
           await new Promise((ok) => { addEventListener('hashchange', () => setTimeout(ok), { once: true }); location.hash = h; });
@@ -1212,6 +1212,16 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     check('how a topic is read: no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  /* a low window, and a topic with many parts: their list rolls by itself, and the part that is read is always seen in it */
+  {
+    let most = null; for (const c of C.chapters) for (const L of c.lessons) { const n = (await LES(c.id)).topics[L.id].parts.length; if (!most || n > most[1]) most = [lessonHash(c, L), n]; }
+    const v = await open('/maslul/' + most[0], { width: 1342, height: 440, store: store() }), p = v.page, out = []; await inLesson(p); await LS.still(p);
+    const seen = () => p.evaluate(() => { const o = document.querySelector('.les-rail ol'), c = o.querySelector('.c'), a = o.getBoundingClientRect(), b = c.getBoundingClientRect(); return { n: +c.firstChild.getAttribute('data-n'), ok: b.top >= a.top - 1 && b.bottom <= a.bottom + 1 && a.bottom <= innerHeight, more: o.scrollHeight - o.clientHeight }; });
+    for (let i = 1; i <= most[1] + 2; i++) { await p.evaluate((k) => { const a = document.querySelectorAll('.les-rail li button'); a[Math.min(k, a.length) - 1].click(); }, i); await LS.still(p); await p.waitForTimeout(60); out.push(await seen()); }
+    check('a low window: the part that is read is seen in the list of the parts, from the first to the last', out[0].more > 20 && out.every((x) => x.ok) && out[out.length - 1].n > most[1], J([most, out]));
+    check('a low window: no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
   for (const m of ['dark', 'light']) {
     const v = await open('/maslul/' + h, { width: 390, store: store({ m }) }), p = v.page, a = await there(p), w = 'on a phone, ' + m + ': ';
     check(w + 'the picture stands under the bar and the words under it, with the thin line of the bar and no list beside them', !!a.sim && !!a.text && a.sim.b <= a.text.t && !a.list && !!a.line && a.light === (m === 'light') && a.day === a.light && a.over <= 0, J(a));
@@ -1256,6 +1266,14 @@ if (on('5g', 'what stands beside the words')) {
     check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
     await v.ctx.close();
   }
+  const onward = async (p) => {                    /* to the next passage */
+    await p.evaluate(() => { const L = document.querySelector('.les-roll'), a = [...document.querySelectorAll('.les-p')]; L.scrollTop = a[a.findIndex((e) => e.hasAttribute('data-now')) + 1].offsetTop - 80; });
+    await LS.still(p); await p.waitForTimeout(700);
+  };
+  /* the photograph of a chapter: what is seen in it, and who took it (credits.json beside the photographs) */
+  const KNOWN = {};
+  for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) for (const c of JSON.parse(await readFile(join(ROOT, 'maslul/data', e.id + '.json'), 'utf8')).chapters) if (/\/chapters\//.test(c.pic)) KNOWN[c.id] = c.cap;
+  check('the photograph of every chapter has its line', Object.keys(KNOWN).length > 0 && Object.values(KNOWN).every((c) => c && c.length === 2 && c.every((t) => t.length > 3)), Object.keys(KNOWN).filter((k) => !KNOWN[k]).join(' '));
   /* a step whose words show nothing, after one that has a simulation */
   let bare = null;
   for (const c of C.chapters) for (const [L, T] of Object.entries((await LES(c.id)).topics)) { const own = T.parts.map((x) => x.m.some((m) => m.v || m.on)), i = own.indexOf(false, 1); if (!bare && i > 0 && T.parts[i - 1].m[0].v) bare = ['#/lesson/' + c.id + '/' + L + '/s', i]; }
@@ -1263,11 +1281,44 @@ if (on('5g', 'what stands beside the words')) {
     const v = await open('/maslul/' + bare.join(''), { width, height: width < 700 ? 844 : 780, store: store('page') }), p = v.page, w = 'a step with no picture of its own, ' + width + ': ';
     const look = async () => { await LS.still(p); await p.waitForTimeout(700); return p.evaluate(() => {
       const all = { opacityProperty: true, visibilityProperty: true }, i = document.querySelector('.les-scene img'), t = document.querySelector('.les-p[data-now]>.les-in').getBoundingClientRect();
-      return { sim: document.querySelector('.les-stage').checkVisibility(all) && !document.querySelector('.les-page.photo'), photo: !!i && i.naturalWidth > 0 && i.checkVisibility(all), under: Math.round(t.top - document.querySelector('.les-top').getBoundingClientRect().bottom) }; }); };
+      const c = document.querySelector('.les-cap');
+      return { sim: document.querySelector('.les-stage').checkVisibility(all) && !document.querySelector('.les-page.photo'), photo: !!i && i.naturalWidth > 0 && i.checkVisibility(all), cap: c.checkVisibility(all) ? c.innerText : '', under: Math.round(t.top - document.querySelector('.les-top').getBoundingClientRect().bottom) }; }); };
     await inLesson(p); await p.waitForSelector('.les-page.staged', { timeout: 15000 }).catch(() => {}); const a = await look(), next = bare[0] + (bare[1] + 1);
     await p.evaluate((x) => { location.hash = x; }, next); await went(p, next); const b = await look();
     check(w + (width < 700 ? 'its words have the whole screen, from right under the bar' : 'the simulation of the step before is gone, and the photograph of the topic stands there'), a.sim && !b.sim && (width < 700 ? !b.photo && b.under >= 0 && b.under < 60 : b.photo), J([bare, a, b]));
+    if (width > 700) check(w + 'the photograph has its line', !a.cap && norm(b.cap).startsWith(norm(C.chapters.find((c) => bare[0].includes('/' + c.id + '/')).cap[0])), J([a.cap, b.cap]));
     check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+  /* a photograph: what is seen in it, and who took it, under it. On the whole screen, and in the small picture of a phone, there is none */
+  let shot = null;
+  for (const e of OTHERS) for (const f of await readdir(join(ROOT, 'maslul/lessons', e.id))) {
+    const D = await LES(f.replace('.json', '')); if (shot || !Object.keys(D.photos).length) continue;
+    for (const [L, T] of Object.entries(D.topics)) T.parts.forEach((x, i) => { const m = x.m[0]; if (!shot && D.photos[m.pic] && T.parts[i].m.some((y) => y.v)) shot = { D, L, m, at: '#/lesson/' + D.id + '/' + L + '/s' + (i + 1) }; });
+  }
+  for (const [r, width, height, under] of [['page', 1342, 780, 1], ['page', 1295, 600, 1], ['page', 390, 844, 0], ['full', 1342, 780, 0], ['article', 1342, 780, 2], ['article', 390, 844, 2]]) {
+    const v = await open('/maslul/' + shot.at, { width, height, store: store(r) }), p = v.page, w = 'a photograph, ' + r + ', ' + width + ' on ' + height + ': ', line = norm(shot.D.photos[shot.m.pic][0]);
+    await inLesson(p); await LS.still(p); await p.waitForTimeout(900);
+    const o = await p.evaluate(() => {
+      const all = { opacityProperty: true, visibilityProperty: true }, q = (s) => document.querySelector(s), box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+      const c = q('.les-cap'), im = q('.les-bg img');
+      return { cap: c.checkVisibility(all) ? c.innerText : '', at: box(c), pic: box(q('.les-bg')), src: im && im.getAttribute('src'), figs: [...document.querySelectorAll('.les-ph')].map((f) => [f.firstChild.getAttribute('src'), (f.querySelector('figcaption') || { innerText: '' }).innerText]) };
+    });
+    if (under === 1) check(w + 'its line stands under it, inside the window', o.src === shot.m.pic && norm(o.cap).startsWith(line) && /צילום: \S/.test(norm(o.cap)) && o.at[1] >= o.pic[3] + 6 && o.at[3] <= height - 4 && o.at[0] >= o.pic[0] && o.at[2] <= o.pic[2], J(o));
+    else if (under === 2) check(w + 'every photograph has its line', o.figs.some((x) => x[0] === shot.m.pic) && o.figs.every(([src, t]) => !shot.D.photos[src] || norm(t).startsWith(norm(shot.D.photos[src][0]))), J(o.figs));
+    else check(w + 'no line', !o.cap, J(o));
+    if (under === 1) {
+      await onward(p); check(w + 'it leaves with its photograph', await p.locator('.les-page.photo').count() === 1 || !(await p.evaluate(() => document.querySelector('.les-cap').checkVisibility({ opacityProperty: true }))));
+    }
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+  for (const id of [shot.D.id, ch1.id]) {
+    const v = await open('/maslul/#/lesson/' + id + '/sum', { store: store('page') }), p = v.page, own = KNOWN[id], all = Object.values((await LES(id)).photos); await inLesson(p);
+    if (own && !all.some((c) => c[0] === own[0])) all.unshift(own);
+    const l = (await p.locator('.les-pics li p').allTextContents()).map(norm);
+    if (all.length > 1) check('the end of a chapter: all its photographs, with their lines and their whole credit, and no word of them is marked', J(l) === J(all.map((c) => norm(c[0]) + ' צילום: ' + norm(c[1]))) && await p.locator('.les-pics .xt').count() === 0, J([l.slice(0, 3), all.slice(0, 3)]));
+    else { await LS.still(p); await onward(p); check('the end of a chapter with one photograph: its line stands under it, and there is no list', !l.length && norm(await p.locator('.les-cap').innerText()).startsWith(norm(own[0])), J([l, own])); }
     await v.ctx.close();
   }
   /* a remark that opens with its own heading shows it as one, and a list that was cut in two goes on as one list */

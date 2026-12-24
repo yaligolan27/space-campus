@@ -41,7 +41,8 @@ const keys = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const jwk = { ...keys.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'ES256', use: 'sig' };
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
-/* ---------- the staff calendar: made-up meetings around today (Israel time) ---------- */
+/* ---------- the staff calendar: made-up meetings (Israel time). A meeting every morning, from the Sunday of this week until four days
+   from now: on a Friday the board still shows this week, and there must be enough of them in it, and some that are still to come ---------- */
 const pad = (n) => String(n).padStart(2, '0');
 function staffIcs(nowMs) {
   const t = zoneDate(nowMs), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//apollo-course//e2e//HE'];
@@ -50,7 +51,7 @@ function staffIcs(nowMs) {
     const z = (h, m) => new Date(wallToUtc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), h, m, 0)).toISOString().replace(/[-:]|\.\d{3}/g, '');
     L.push('BEGIN:VEVENT', `UID:${uid}@staff`, `DTSTART:${z(h1, m1)}`, `DTEND:${z(h2, m2)}`, 'SUMMARY:' + title, ...(desc ? ['DESCRIPTION:' + desc] : []), 'END:VEVENT');
   };
-  for (let i = 0; i < 5; i++) add(i, 8, 15, 8, 45, 'morning' + i, 'ישיבת סגל בוקר', 'מעבר על היום');
+  for (let i = -t.wd; i < 5; i++) add(i, 8, 15, 8, 45, 'morning' + i, 'ישיבת סגל בוקר', 'מעבר על היום');
   add(0, 23, 0, 23, 30, 'late', 'סיכום יום של הסגל', '');
   add(1, 14, 0, 15, 0, 'eval', 'הערכת חניכים', 'מפקדים אישיים בלבד');
   L.push('END:VCALENDAR', '');

@@ -403,11 +403,11 @@ class Deep:
                 if "guess" in c and qid in self.guesses:      # a guess before a simulation: next to the check of its section, never instead of it
                     b = {"t": "guess", "q": self.guesses[qid]}
                     if k.attrs.get("data-pic"):               # the photograph it is asked on: img/<name>.webp of the chapter
-                        rel = f'img/{k.attrs["data-pic"]}.webp'
-                        if (self.ch / rel).is_file():
-                            b["pic"] = photo_depth.marked(media_url(self.ch, rel, CID, self.slug), self.ch / rel)
+                        at = photo(self.ch, self.slug, k.attrs["data-pic"])
+                        if at:
+                            b["pic"] = at
                         else:
-                            warn(f"{self.slug}: {rel} is missing")
+                            warn(f'{self.slug}: img/{k.attrs["data-pic"]}.webp is missing')
                     if k.attrs.get("data-state"):             # the state of the simulation in which its answer is seen
                         b["state"] = json.loads(k.attrs["data-state"])
                     self.add(b)
@@ -578,6 +578,22 @@ def media_url(ch, rel, cid, slug):
     return f"../{cid}/{slug}/{rel}"
 
 
+PHOTOS = {}               # the photographs of the chapter that is being built: address -> [what is seen in it, who took it]
+
+
+def photo(ch, slug, name):
+    """Address of img/<name>.webp of a chapter, or "" when there is no such file. What img/credits.json says about it goes
+    with the chapter (PHOTOS), and the lesson writes it under the photograph."""
+    f = ch / "img" / f"{name}.webp"
+    if not f.is_file():
+        return ""
+    at, own = photo_depth.marked(media_url(ch, f"img/{name}.webp", CID, slug), f), ch / "img" / "credits.json"
+    c = json.loads(own.read_text(encoding="utf-8")).get(name, {}) if own.is_file() else {}
+    if c.get("say"):
+        PHOTOS[at] = [c["say"], c.get("by", "")]
+    return at
+
+
 def media_seconds(path):
     """Length of an mp4 / m4a / mp3 / wav file in seconds (0 when it cannot be read; the player then asks the file itself)."""
     try:
@@ -719,11 +735,10 @@ def guide_of(g, pid, ch, slug, topics):
         out = {k: pics(v) for k, v in x.items()}
         if out.get("pic"):                # "sunrise", or "01-orbits/earth-air": a photograph of another chapter of the course
             of, _, name = out["pic"].rpartition("/")
-            home = ch.parent / of if of else ch
-            photo = home / "img" / f"{name}.webp"
-            if not photo.is_file():
+            at = photo(ch.parent / of if of else ch, of or slug, name)
+            if not at:
                 raise SystemExit(f"{slug}: guide: there is no photograph {out['pic']}")
-            out["pic"] = photo_depth.marked(media_url(home, f"img/{name}.webp", CID, of or slug), photo)
+            out["pic"] = at
         return out
     out, at = pics(g), {t["id"]: f"L{j + 1}" for j, t in enumerate(topics)}
     if out.get("topics"):
@@ -741,6 +756,7 @@ def build_pack(entry, built):
     TERM_IDS.clear()
     TERM_IDS.update(g["id"] for g in data.get("glossary", []) if g.get("id"))
     GLOSS_DEFS.clear()
+    PHOTOS.clear()
     GLOSS_DEFS.update(gloss_defs(slug))
     Q = data.get("questions", {})
     topics = data["map"]["children"]
@@ -1048,6 +1064,8 @@ def build_pack(entry, built):
     }
     if data.get("guide"):
         pack["guide"] = guide_of(data["guide"], pid, ch, slug, topics)
+    if PHOTOS:
+        pack["photos"] = dict(PHOTOS)
     stats = {"lessons": len(lessons), "sections": len(sections), "checks": sum(1 for s in sections if "check" in s), "sims": len(all_sims),
              "problems": len(problems), "test": len(test), "cards": len(cards), "videos": len(videos),
              "deep_words": sum(b.get("w", 0) for L in lessons for b in L["deep"]["blocks"])}
@@ -1154,6 +1172,15 @@ html.cap:not(.full) .said .dk-note .dk-cap{display:block;color:var(--text);margi
 html.stage #stage{position:absolute;inset:0;overflow:hidden}
 html.stage figure.sim{position:absolute;inset:0;height:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
 html.stage figure.sim.on{opacity:1;visibility:visible}
+/* beside a text that is read a figure takes the room it needs, and no more: the drawing stands on its controls, and the two are one
+   figure in the middle of the place (stand() in engine/campus.js) */
+@media(min-height:331px){
+  html.stage.cap:not(.full) figure.sim{translate:0 var(--up,0)}
+  html.stage.cap:not(.full) .sim-stage>canvas{translate:0 var(--down,0)}
+  html.stage.cap:not(.full) .view-toggle{translate:0 var(--switch,0)}
+  html.stage figure.glides{transition:opacity .3s ease,visibility .3s,translate .32s cubic-bezier(.77,0,.175,1)}
+  html.stage .glides .sim-stage>:is(canvas,.view-toggle){transition:translate .32s cubic-bezier(.77,0,.175,1)}
+}
 /* "drag here", over the drawing: only where there is no control to press. Elsewhere the line beside the drawing says what to try */
 html.stage .sim-stage .grab-hint,html.stage .sim-stage .orbit-hint{position:absolute;inset:auto 8px 6px auto;margin:0}
 html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orbit-hint){display:none}
@@ -1185,6 +1212,10 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   html.stage:not(.full) .dk-line>.dk-row>*{flex:none}
 }
+/* a line of buttons that rolls: where more of them are hidden it fades (lines() in engine/campus.js) */
+html.stage:not(.full) .dk-line>.dk-row.long,html.full .dk-names.long{
+  -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,calc(1 - var(--cl,1))),#000 30px,#000 calc(100% - 30px),rgba(0,0,0,calc(1 - var(--cr,0))));
+  mask-image:linear-gradient(to right,rgba(0,0,0,calc(1 - var(--cl,1))),#000 30px,#000 calc(100% - 30px),rgba(0,0,0,calc(1 - var(--cr,0))))}
 /* narrow but tall, beside the text of a study page: it says by itself what it shows, under its controls (tells() in maslul/lesson.js) */
 @media(max-width:480px) and (min-height:400px){
   html.stage:not(.full) .dk-bar{display:flex;align-items:flex-start;min-height:4.6em}
@@ -1210,7 +1241,7 @@ html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible
   html.full .ctl input[type=range]{min-width:80px}
   html.full .dk-words>.sim-readout{min-height:0}
 }
-@media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
+@media(prefers-reduced-motion:reduce){html.stage figure.sim,html.stage .glides .sim-stage>:is(canvas,.view-toggle){transition:none}}
 /* on the light paper of a study page (the screen says so: st.day), and in the glossary beside it (?gl=light&day): the colours of the drawings, dark enough to be read on it. EMBED_JS changes
    those that a drawing names by itself */
 html.day :is(.theme-dark,figure.sim){color-scheme:light}      /* the page itself keeps the scheme of its frame, else it is painted and not clear */
@@ -1440,7 +1471,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
     var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
     document.documentElement.classList.add('fill', 'stage');
-    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); }, JSON.parse(document.getElementById('caps').textContent));
+    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); }, JSON.parse(document.getElementById('caps').textContent), JSON.parse(document.getElementById('rooms').textContent));
     window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
     window.addEventListener('message', function (e) {
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
@@ -1513,13 +1544,18 @@ def build_sims(out, course, sims_by_slug):
         for s in sims_by_slug[slug]:
             if s not in defined:
                 warn(f"{slug}: the text shows simulation '{s}' but no code defines it")
-        caps = json.dumps({k: v for k, v in sims_by_slug[slug].items() if v}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        # a line of a caption does not end between a number and the word it counts, or inside a word that begins in Hebrew and goes on in
+        # English: held() in maslul/app.js, which does the same for the text of the lesson
+        held = lambda t: re.sub(r"([א-ת]-)(?=[A-Za-z])", "\\1\u2060", re.sub(r"(\d) (?=[א-ת])", "\\1\u00a0", t))
+        caps = json.dumps({k: held(v) for k, v in sims_by_slug[slug].items() if v}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        rooms = sd / "rooms.json"      # the rows of its sheet that every drawing leaves empty (written by tools/e2e_sims.mjs --rooms)
+        rooms = json.dumps(json.loads(rooms.read_text(encoding="utf-8")), separators=(",", ":")) if rooms.is_file() else "{}"
         (d / f"{slug}.html").write_text(
             '<!doctype html>\n<html lang="he" dir="rtl" class="theme-dark">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n'
             f'<title>סימולציה · {esc(course["name"])}</title>\n<link rel="stylesheet" href="fonts.css">\n'
             '<link rel="stylesheet" href="engine.css">\n</head>\n<body>\n<figure class="sim" id="fig"></figure>\n<div id="tip" class="tip" role="tooltip"></div>\n'
-            f'<script type="application/json" id="caps">{caps}</script>\n'
+            f'<script type="application/json" id="caps">{caps}</script>\n<script type="application/json" id="rooms">{rooms}</script>\n'
             f'<script src="engine.js"></script>\n<script src="{esc(slug)}.js"></script>\n<script src="embed.js"></script>\n</body>\n</html>\n', encoding="utf-8")
 
 

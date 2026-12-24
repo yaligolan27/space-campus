@@ -231,12 +231,12 @@
       var inc = Math.acos(K.clamp(Math.cos(lat * D2R) * Math.sin(az * D2R), -1, 1)) / D2R;
       var vr = H.V_EQ * Math.cos(lat * D2R), help = vr * Math.sin(az * D2R);
       /* the help from the ground, as a bar from -465 to +465 */
-      var bx = nar ? 24 : w * 0.6, bw = nar ? w - 48 : w * 0.36, by = nar ? gy + R + 40 : h * 0.3, mid = bx + bw / 2, X = function (v) { return mid - v / H.V_EQ * bw / 2; };
+      var bx = nar ? 24 : w * 0.6, bw = nar ? w - 48 : w * 0.36, by = nar ? gy + R + 40 : h * 0.3, mid = bx + bw / 2, X = function (v) { return mid + v / H.V_EQ * bw / 2; };
       K.text(ctx, 'המהירות שהקרקע נותנת בכיוון השיגור', bx + bw, by - 18, C.muted, K.SMALL, 'right', true);
       H.rect(ctx, bx, by, bw, 14, C.line + '44');
       H.rect(ctx, Math.min(mid, X(help)), by, Math.abs(X(help) - mid), 14, help >= 0 ? C.a : (C.bad || C.d));
       K.line(ctx, mid, by - 4, mid, by + 18, C.muted, 1);
-      K.text(ctx, '+465', bx + bw, by + 30, C.muted, K.NUMS, 'right'); K.text(ctx, '0', mid, by + 30, C.muted, K.NUMS, 'center'); K.text(ctx, '465-', bx, by + 30, C.muted, K.NUMS, 'left');
+      K.text(ctx, '+465', bx + bw, by + 30, C.muted, K.NUMS, 'right'); K.text(ctx, '0', mid, by + 30, C.muted, K.NUMS, 'center'); K.text(ctx, '−465', bx, by + 30, C.muted, K.NUMS, 'left');
       K.text(ctx, (help >= 0 ? '+' : '') + K.fmt(help, 0) + ' מ/ש', K.clamp(X(help), bx + 40, bx + bw - 40), by + 50, help >= 0 ? C.a : (C.bad || C.d), K.LABEL, 'center', true);
       var iy = by + 88;
       K.text(ctx, 'הנטייה של המסלול: ' + K.fmt(inc, 1) + '°', bx + bw, iy, C.you, K.LABEL, 'right', true);

@@ -1,32 +1,38 @@
 {
  "liftoff": {
+  "say": "השיגור של Artemis II, הטיסה המאוישת הראשונה של תוכנית ארטמיס. 1 באפריל 2026.",
   "source": "https://images.nasa.gov/details/SLS_MAF_20260401_ArtemisIILaunch_05",
   "id": "SLS_MAF_20260401_ArtemisIILaunch_05",
   "by": "NASA"
  },
  "engine-test": {
+  "say": "ארבעת המנועים של המשגר SLS בניסוי על הקרקע. ינואר 2021.",
   "source": "https://images.nasa.gov/details/SSC20210116_GR8423",
   "id": "SSC20210116_GR8423",
   "by": "NASA"
  },
  "flame": {
+  "say": "מנוע RS-25 בניסוי במרכז Stennis. פברואר 2024.",
   "source": "https://images.nasa.gov/details/SSC-20240229-s00310",
   "id": "SSC-20240229-s00310",
   "by": "NASA"
  },
  "staging-flame": {
+  "say": "השלב הראשון של Falcon 9 נפרד, דקות אחרי השיגור. מרץ 2023.",
   "source": "https://images.nasa.gov/details/KSC-20230314-PH-SPX02_0006",
   "id": "KSC-20230314-PH-SPX02_0006",
-  "by": "SpaceX / NASA"
+  "by": "SpaceX/NASA"
  },
  "separation": {
+  "say": "המכל החיצוני של מעבורת החלל Discovery. אוקטובר 2007.",
   "source": "https://images.nasa.gov/details/s120e005003",
   "id": "s120e005003",
   "by": "NASA"
  },
  "sail-craft": {
+  "say": "הלוויין ACS3, שנושא בתוכו מפרש שמש מקופל, בבדיקה לפני השיגור. 2024.",
   "source": "https://images.nasa.gov/details/ACD24-0020-061",
   "id": "ACD24-0020-061",
-  "by": "NASA / Brandon Torres"
+  "by": "NASA/Brandon Torres"
  }
 }

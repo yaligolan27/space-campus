@@ -106,6 +106,8 @@
 .les>.doc .les-bg{inset:0;width:auto;height:auto;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px var(--drop)}
 .doc:not(.photo,.shut) .les-bg{opacity:0}      /* a simulation that is still on its way: nothing stands in its place */
 .doc.full .les-scene{display:none}
+.les-cap{display:none;position:absolute;margin:0;font-size:14.5px;line-height:1.5;color:var(--mut);text-wrap:pretty}
+.doc:not(.photo) .les-cap,.doc.shut .les-cap{opacity:0}
 .doc.full .les-front{z-index:6}                               /* a simulation on the whole screen is over the words and their list */
 @media (min-width:621px) and (min-aspect-ratio:1/1){
   /* --lg the room before the text, --tw the text, --fx between it and the picture, --fg --fh the picture, --ft its top, --fm the edge of the screen */
@@ -115,7 +117,9 @@
     --fh:min(100dvh - var(--barh) - 40px,var(--fg)*1.36);--ft:calc(var(--barh) + (100dvh - var(--barh) - var(--fh))*.42)
   }
   .doc:not(.full) .les-stage,.doc:not(.art) .les-scene{inset-inline:calc(var(--lc) + var(--fx)) auto;inset-block:var(--ft) auto;width:var(--fg);height:var(--fh)}
-  .les>.doc .les-bg{height:min(100%,calc(var(--fg)*.8));margin-block:auto}
+  .doc .les-scene{--bh:min(100% - 156px,var(--fg)*.8)}      /* the height of a photograph: under it there is room for what it says */
+  .les>.doc .les-bg{height:var(--bh);margin-block:auto}
+  .doc:not(.art) .les-cap{display:block;inset:calc(50% + var(--bh)/2 + 12px) 0 auto}
   .doc:is([data-k="film"],[data-k="plan"],[data-k="map"]):not(.shut) .les-scene{opacity:0;visibility:hidden}      /* the film and the map have the whole width */
   .doc{
     .les-col{z-index:3}                                     /* the film passes over the place of the picture */
@@ -137,6 +141,8 @@
 /* a phone on its side: it was turned for the film, which takes the whole height, and its name waits under it (as in lesson.css) */
 @media (max-height:480px) and (min-aspect-ratio:1/1){
   .doc{
+    .les-scene{--bh:min(100%,var(--fg)*.8)}
+    .les-cap{display:none!important}
     .les-p.k-film:first-child{padding-top:var(--barh)}
     .k-film .les-in{--fw:min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 10px)*16/9)}
     .les-v{margin-inline-start:max(0px,(100vw - var(--fw))/2 - var(--lg))}      /* in the middle of the screen */
@@ -172,7 +178,9 @@
   .les:has(>.doc){
     --rail:clamp(164px,13.2vw,236px);--g1:clamp(40px,3.9vw,78px);--fx:clamp(44px,4.8vw,80px);--fm:clamp(28px,2.8vw,44px);--tw:clamp(500px,43vw,700px);
     --pg:max(clamp(24px,2.5vw,46px),(100vw - 1640px)/2);--lg:calc(var(--pg) + var(--rail) + var(--g1));--lc:calc(var(--pg) + var(--rail) + var(--g1) + var(--tw));
-    --fg:min(520px,100vw - var(--lc) - var(--fx) - var(--fm))
+    /* 479 px at the most, or 520: from 480 to 520 the drawings of the courses lay themselves out in two more ways, for a few windows only. This way
+       every width that there is was measured (rooms.json, tools/e2e_sims.mjs) */
+    --f0:calc(100vw - var(--lc) - var(--fx) - var(--fm));--fg:max(min(479px,var(--f0)),min(520px,(var(--f0) - 519.9px)*5200))
   }
   :root[data-rail="0"] .les:has(>.doc:not(.art)){--lg:max(var(--pg) + 26px + clamp(56px,5.6vw,84px),var(--lc) - 780px)}      /* the picture stays where it is: only the edge of the text goes out */
   .doc{
@@ -180,8 +188,8 @@
     &:not(.wide) .les-prog{visibility:hidden}
     &.wide .les-rail{opacity:0;visibility:hidden}           /* the concept map has the whole width */
     .les-vw .les-of{display:none}
-    .les-rail{display:block;position:sticky;top:0;z-index:4;align-self:start;justify-self:start;box-sizing:border-box;width:calc(var(--pg) + var(--rail));height:var(--h,100dvh);padding:calc(var(--barh) + clamp(10px,3.4vh,40px)) var(--pg) 20px 0;pointer-events:none;overflow:hidden}
-    .les-rh{display:grid;grid-template-columns:13px minmax(0,1fr);column-gap:21px;margin-bottom:clamp(14px,2.8vh,26px)}
+    .les-rail{display:flex;flex-direction:column;position:sticky;top:0;z-index:4;align-self:start;justify-self:start;box-sizing:border-box;width:calc(var(--pg) + var(--rail));height:var(--h,100dvh);padding:calc(var(--barh) + clamp(10px,3.4vh,40px)) var(--pg) 20px 0;pointer-events:none;overflow:hidden}
+    .les-rh{flex:none;display:grid;grid-template-columns:13px minmax(0,1fr);column-gap:21px;margin-bottom:clamp(14px,2.8vh,26px)}
     .les-rh p{margin:0;font-size:15px;line-height:1.4;color:var(--mut)}
     .les-rh h2{margin:3px 0 0;font-size:18px;font-weight:600;line-height:1.32;text-wrap:balance}
     .les-pm{position:relative;width:30px;height:30px;margin:-3px -8.5px 0;padding:0;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--ink2);pointer-events:auto}      /* its middle is on the line of the dots */
@@ -189,7 +197,9 @@
     .les-pm span::before,.les-pm span::after{content:"";position:absolute;inset:0;margin:auto;width:11px;height:1.5px;border-radius:2px;background:currentColor}
     .les-pm[aria-expanded="false"] span::after{transform:rotate(90deg)}      /* open: the two lines lie on each other, a minus. Closed: a quarter of a turn, a plus */
     .les-pm:active{transform:scale(.94)}
-    .les-rail ol{margin:0;padding:0;list-style:none}
+    .les-rail ol{position:relative;min-height:0;margin:-8px 0;margin-inline-start:-8px;padding:8px 0;padding-inline-start:8px;list-style:none;overflow:hidden auto;scrollbar-width:none}      /* the 8px: the ring of a dot */
+    .les-rail ol::-webkit-scrollbar{display:none}
+    .les-rail.long ol{-webkit-mask-image:linear-gradient(rgba(0,0,0,calc(1 - var(--r0,0))),#000 40px,#000 calc(100% - 52px),rgba(0,0,0,calc(1 - var(--r1,1))));mask-image:linear-gradient(rgba(0,0,0,calc(1 - var(--r0,0))),#000 40px,#000 calc(100% - 52px),rgba(0,0,0,calc(1 - var(--r1,1))))}
     .les-rail li{position:relative}
     .les-rail li button{display:grid;grid-template-columns:13px minmax(0,1fr);gap:21px;width:100%;padding:0 0 clamp(11px,2.2vh,20px);border:0;background:none;color:var(--mut);font-size:15.5px;line-height:1.35;text-align:start;pointer-events:auto}
     .les-rail i{position:relative;z-index:1;width:9px;height:9px;margin:.36em 2px 0;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line2)}
@@ -215,7 +225,9 @@
 
 /* ================= an article ================= */
 .les-fig,.les-ph{display:block;box-sizing:border-box;width:100%;margin:1.5em 0 .4em}
-.les-ph{height:clamp(190px,36vh,300px);margin-block:1.1em;border-radius:14px;object-fit:cover}
+.les-ph{margin-block:1.1em}
+.les-ph img{display:block;width:100%;height:clamp(190px,36vh,300px);border-radius:14px;object-fit:cover}
+.les-ph figcaption{padding-top:10px;font-size:15px;line-height:1.5;color:var(--mut);text-wrap:pretty}
 .les-fig{color:var(--ink2)}
 .les-fig>div{height:clamp(300px,56vh,440px)}
 .les-fig iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}
@@ -231,7 +243,7 @@
 .art>.les-scene{opacity:0;visibility:hidden}
 .art.shut>.les-scene{opacity:1;visibility:visible}
 .les>.art>.les-scene>.les-bg{inset:0;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
-@media (max-width:620px){.les-fig>div{height:clamp(240px,38svh,360px)} .les-ph{height:clamp(170px,28svh,260px)}}
+@media (max-width:620px){.les-fig>div{height:clamp(240px,38svh,360px)} .les-ph img{height:clamp(170px,28svh,260px)}}
 @media (min-width:621px) and (min-aspect-ratio:1/1){
   .les:has(>.art){--lm:min(680px,100vw - 2*clamp(64px,9vw,130px));--lg:calc((100vw - var(--lm))/2);--lc:calc(var(--lg) + var(--lm))}
   .art{

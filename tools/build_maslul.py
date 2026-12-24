@@ -273,6 +273,13 @@ def photo_url(folder: str, name: str) -> str:
     return photo_depth.marked(f"../assets/{folder}/{name}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}", f) if f.is_file() else ""
 
 
+def photo_lines(folder: Path) -> dict:
+    """name -> [what is seen in the photograph, who took it]: credits.json beside the photographs. The lesson writes it under the
+    photograph of the chapter, when that one stands beside the text (tale() in maslul/lesson.js)."""
+    f = folder / "credits.json"
+    return {k: [c["say"], c["by"]] for k, c in json.loads(f.read_text(encoding="utf-8")).items()} if f.is_file() else {}
+
+
 def own_photos(folder: Path, cid: str, out: Path):
     """A secret course keeps its photographs with itself (courses/<id>/photos), and they are served from data/<id>-pics/, behind
     the door that lets in its people alone; /assets/ is open to everyone. Answers like photo_url."""
@@ -436,8 +443,11 @@ def main():
         if not cover:
             raise SystemExit(f"maslul: course '{cid}' has no photograph (courses/{cid}/photos/cover.webp)")
         wall = pic("walls", photos.get(cid, "")) or pic("chapters", c["chapters"][0]["id"]) or cover
+        said = photo_lines(Path(a.courses) / cid / "photos" if reg.get("secret") else COVERS.parent / "chapters")
         for ch in c["chapters"]:
             ch["pic"] = pic("chapters", ch["id"]) or wall
+            if ch["pic"] != wall and ch["id"] in said:
+                ch["cap"] = said[ch["id"]]
             ch["win"] = pic("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
         # a chapter in preparation shows its photograph too, under the id it will have when it is built
         for x in (x for p in c["parts"] for x in p.get("soon", [])):

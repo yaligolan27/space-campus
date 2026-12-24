@@ -394,8 +394,6 @@ def main():
         for pic in s.pics:                          # the photograph a guess is asked on
             if not (ch / "img" / f"{pic}.webp").is_file():
                 E(f"{name}: the photograph img/{pic}.webp is not in the folder of the chapter")
-            elif not (credits.get(pic) or {}).get("source"):
-                E(f"{name}: the photograph '{pic}' has no source in img/credits.json")
         for qid, st in s.guess_states:              # the state in which the answer to a guess is seen
             try:
                 ok = isinstance(json.loads(st), dict) and json.loads(st)
@@ -448,6 +446,16 @@ def main():
     else:
         for _, m in hints:
             E(m)
+
+    # ---- the photographs of the lesson: where each is from, who took it, and what stands under it ----
+    for f in sorted((ch / "img").glob("*.webp")):
+        if not f.stem.endswith("-depth"):
+            c = credits.get(f.stem) or {}
+            for k in ("say", "source", "id", "by"):
+                if not c.get(k):
+                    E(f"the photograph '{f.stem}' has no '{k}' in img/credits.json")
+            if len(c.get("say", "")) > 125:
+                W(f"the line of the photograph '{f.stem}' has {len(c['say'])} letters; there is room for about 120 under it")
 
     # ---- the author's choices for the lesson screen ----
     if data.get("guide"):

@@ -31,6 +31,7 @@ where one moment ends and the next begins, and which picture each moment talks a
   quiz    the short quiz of the topic: {pass, forms: [[question ids]]}, five questions of the chapter's own forms (quizzes())
   task    the challenge of the topic, and map and the second task those of the chapter: as their author wrote them (guide_of() in
           tools/build_hub_apollo.py, docs/lesson.md)
+  caps    what stands under every simulation, and photos under every photograph: {address: [what is seen in it, who took it]}
 
 The build fails if a word of the text is lost on the way (check()).
 
@@ -475,7 +476,7 @@ def main():
             check(f.stem + "/open", opening["m"], op)
             sections, src = summary(f.stem + "/sum", su)
             whole = {k: v for k, v in (pk.get("guide") or {}).items() if k in ("map", "task")}
-            (d / f.name).write_text(json.dumps({"id": f.stem, "open": opening, "topics": out, "sum": sections, "src": src, "caps": caps, **whole}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            (d / f.name).write_text(json.dumps({"id": f.stem, "open": opening, "topics": out, "sum": sections, "src": src, "caps": caps, "photos": pk.get("photos") or {}, **whole}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             files += 1
     q = lambda v, k: sorted(v)[min(len(v) - 1, int(len(v) * k))] if v else 0
     print(f"lessons: {files} chapters, {st['topics']} topics in {sum(st['parts'])} parts (about {q(st['min'], .5)} minutes each), {sum(st['m'])} moments -> {a.out}/lessons")

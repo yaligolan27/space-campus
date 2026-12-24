@@ -1,8 +1,12 @@
-/* Every drawing of every course, as a lesson shows it: first as it stands by itself, and then in every state that the text sets.
+/* Every drawing of every course, as a lesson shows it: first as it stands by itself, and then in every state that the text sets,
+   and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
      … --size 400x300                                 another size of the picture, instead of the three below
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
+     … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
+                                                      leaves empty and writes it to sims/rooms.json (after it: build again). A few
+                                                      minutes for a chapter; with --only t1-find,t2-map only these drawings, in seconds
    What is checked, beside the words on a small phone, on a wide place of a computer, and beside the text of a study page (400×544,
    on paper, with its caption under it):
      1. the drawing comes, and nothing fails in it
@@ -11,12 +15,16 @@
         writes outside its own picture: its layout is wrong at that width
      3. a drawing that is shown again stays as it is. It may be drawn smaller for the sake of its last line, but once, and never past
         the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
-     4. the sign of a number (15%, 30°) is on its own side of the number, also when Hebrew words come after it
+     4. the sign of a number (15%, 30°, +7) is on its own side of the number, and its unit in Hebrew comes after it; and what is asked
+        for as a colour is one
      5. beside the text its caption is seen, whole. A hand that moves the drawing gets its numbers instead, and with the next
-        thing that the text shows the caption is back */
+        thing that the text shows the caption is back
+     6. beside the text a drawing stands on its controls (stand() in engine/campus.js), and the rows of its sheet that were measured
+        as empty are empty. A drawing that was changed since then is measured again, with --rooms
+     7. a line of buttons with no room for all of them rolls by itself to the one that the text has just pressed (lines() there) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +32,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
-const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1);
+const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
 const SIZES = (SIZE ? [SIZE] : ['360x262', '760x430', '400x544']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
@@ -49,7 +57,7 @@ async function chapter(course, slug) {
   const shows = new Map(ids.map((id) => [id + ' null', { id, state: null }])), dir = join(ROOT, 'maslul/lessons', course), add = (id, state) => { if (id && state) shows.set(id + ' ' + JSON.stringify(state), { id, state }); };
   const walk = (o) => { if (!o || typeof o !== 'object') return; add(o.v, o.s); if (o.sim) { add(o.sim, o.state); add(o.sim, o.show); } Object.values(o).forEach(walk); };
   for (const f of await readdir(dir)) if (f.replace(/\D/g, '') === slug.slice(0, 2)) walk(JSON.parse(await readFile(join(dir, f), 'utf8')));
-  return { name: course + '/' + slug.slice(0, 2), page: `/hub/${course}-sims/${slug}.html?stage`, ids, shows: [...shows.values()] };
+  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: `/hub/${course}-sims/${slug}.html?stage`, ids, shows: [...shows.values()] };
 }
 const chapters = [];
 for (const dir of (await readdir(join(ROOT, 'hub'))).filter((d) => d.endsWith('-sims')).sort())
@@ -62,44 +70,153 @@ check('there are drawings to look at', chapters.length > 0, args.join(' '));
 /* every word that is written on a canvas is followed, and what sticks out of it is kept until the drawing is cleared */
 const follow = () => {
   const P = CanvasRenderingContext2D.prototype, write = P.fillText, clear = P.clearRect;
+  /* a number and its unit in Hebrew that are written from left to right, or a sign on the wrong side of its number */
+  const turned = (s, way) => way === 'rtl' ? /(^|[\s(])[+\u2212-]\d/.test(s) : /[\d'"()±%.,:]/.test(s) && /^[^A-Za-z\u0370-\u03ff]*[\u05d0-\u05ea]/.test(s);
   P.fillText = function (s, x, y, most) {
-    const T = this.getTransform(), c = this.canvas;
+    const T = this.getTransform(), c = this.canvas; s = String(s);
+    if (c.isConnected && /[\u05d0-\u05ea]/.test(s) && turned(s, this.direction === 'inherit' ? getComputedStyle(c).direction : this.direction)) (c.turned = c.turned || {})[s.slice(0, 30)] = 1;
     if (c.isConnected && !T.b && !T.c && T.a > 0 && this.globalAlpha > 0.05) {
       const m = this.measureText(s), out = Math.max(T.f / T.d + y + m.actualBoundingBoxDescent - c.height / T.d, m.actualBoundingBoxAscent - y - T.f / T.d,
         T.e / T.a + x + m.actualBoundingBoxRight - c.width / T.a, m.actualBoundingBoxLeft - x - T.e / T.a);
-      if (out > 1.5) (c.cutWords = c.cutWords || {})[String(s).slice(0, 30)] = Math.round(out);
+      if (out > 1.5) (c.cutWords = c.cutWords || {})[s.slice(0, 30)] = Math.round(out);
     }
     return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
   };
-  P.clearRect = function (x, y, w, h) { if (w * h > 20000) this.canvas.cutWords = {}; return clear.call(this, x, y, w, h); };
-  /* the shown drawing still waits for its photograph: it says so, or there is nothing on it yet */
+  P.clearRect = function (x, y, w, h) { if (w * h > 20000) { this.canvas.cutWords = {}; this.canvas.turned = {}; this.canvas.odd = {}; } return clear.call(this, x, y, w, h); };
+  /* what is not a colour ("#2580C48830") is passed over by the browser, and the thing comes in the colour before it */
+  const known = new Map(), colour = (v) => { if (typeof v !== 'string') return !!v; if (!known.has(v)) known.set(v, CSS.supports('color', v)); return known.get(v); };
+  for (const k of ['fillStyle', 'strokeStyle']) {
+    const own = Object.getOwnPropertyDescriptor(P, k);
+    Object.defineProperty(P, k, { get: own.get, set(v) { if (!colour(v)) (this.canvas.odd = this.canvas.odd || {})[v] = 1; own.set.call(this, v); } });
+  }
+};
+/* in the page of a chapter: the shown drawing still waits for its photograph. It says so, or there is nothing on it yet */
+const waits = () => {
   window.late = () => {
     const f = document.querySelector('figure.sim.on'), c = f && f.querySelector('.sim-stage canvas'); if (!c || !f._api || !f._api.rec.empty) return false;
     return c.waits || !new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer).some((v) => v >>> 24 > 10);
   };
 };
 
+/* in the page of a chapter: a map that has a 2D/3D switch is turned into a globe (1), or back (0) */
+const turned = (k) => { const b = document.querySelectorAll('figure.sim.on .view-btn')[k]; if (b) b.click(); return !!b; };
+
+/* in the page of a chapter: the rows that the shown drawing has used until now, in all the states it was seen in: {'': [first, last], ' 3d': …}. A row is
+   empty when nothing but the colour of the page is on it. turns: how many times it is first taken by a hand that tries everything
+   it has: every slider, every button, a drag over the picture, and time that passes */
+const uses = ([turns, seed]) => {
+  const f = document.querySelector('figure.sim.on'), s = f.querySelector('.sim-stage'), c = s.querySelector('canvas'), g = c.getContext('2d'), rec = f._api.rec, of = f._used = f._used || {};
+  const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); const paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0];
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, any = (a) => a[Math.floor(rnd() * a.length)];
+  const see = (low) => {
+    const w = c.width, h = c.height, k = h / c.offsetHeight, D = new Uint32Array(g.getImageData(0, 0, w, h).data.buffer), key = s.classList.contains('view-3d') ? ' 3d' : '';
+    const empty = (y) => { for (let i = y * w; i < y * w + w; i++) if (D[i] >>> 24 > 10 && D[i] !== paper) return false; return true; };
+    let a = 0, z = h - 1; while (a < h && empty(a)) a++; while (z > a && empty(z)) z--; if (a === h || late()) return;
+    const o = of[key] = of[key] || [1e4, 0, c.offsetHeight]; o[0] = Math.min(o[0], Math.floor(a / k)); o[1] = Math.min(o[2], Math.max(o[1], Math.ceil((z + 1) / k), low ? Math.ceil(rec.low()) : 0));
+  };
+  const at = () => { const r = c.getBoundingClientRect(); return { clientX: r.left + rnd() * r.width, clientY: r.top + rnd() * r.height }; };
+  const touch = (t, p) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, ...p }));
+  see(true);
+  for (let i = 0; i < turns; i++) {
+    for (const { el: e } of rec.sliders) { const r = rnd(), lo = +e.min, hi = +e.max; e.value = r < 0.3 ? lo : r < 0.6 ? hi : lo + rnd() * (hi - lo); e.dispatchEvent(new Event('input')); }
+    for (const q of f.querySelectorAll('.ctl-choice')) any(q.querySelectorAll('.sim-btn')).click();
+    for (const b of f.querySelectorAll('.sim-controls .sim-btn')) if (!b.closest('.ctl-choice') && rnd() < 0.4) b.click();
+    if (s.querySelector('.view-btn')) s.querySelectorAll('.view-btn')[i % 2].click();      /* the map and the globe in turn */
+    see(true);
+    if (rnd() < 0.5) { touch('pointerdown', at()); touch('pointermove', at()); see(); touch('pointermove', at()); touch('pointerup', at()); see(); }
+    for (let t = 1; t <= 24 && rec.loops.length; t++) { f._time = (f._time || 0) + 0.05; rec.loops.forEach((q) => q(0.05, f._time)); if (t % 6 === 0) see(); }
+  }
+  return of;
+};
+/* --rooms. The places of a drawing beside the text, from a narrow window to a wide one (--fg and --fh in maslul/reading.css): for each width a low window and a high one. The page has no
+   place between 479 and 520 px. The first place says which drawings are written down: those that leave more than a few rows */
+const PLACES = [[400, 544], [400, 435], [343, 467], [343, 400], [479, 651], [479, 521], [520, 707], [520, 566]], FEW = 20;
+async function measure(ch) {
+  const used = {}, ids = ONLY ? ch.ids.filter((id) => ONLY.split(',').includes(id)) : ch.ids; if (!ids.length) return;
+  for (const of of PLACES) {
+    const [W, H] = of;
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }); await ctx.addInitScript(waits); const page = await ctx.newPage();
+    const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, cap: true, ...m });
+    await page.goto(BASE + '/none'); await page.setContent(`<body style="margin:0"><iframe style="display:block;border:0;width:${W}px;height:${H}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
+    const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
+    for (const id of ids) {
+      if (of !== PLACES[0] && !used[id]) continue;
+      let r = null, n = 0;
+      for (const day of [true, false]) {
+        for (const q of ch.shows.filter((q) => q.id === id)) {
+          await say({ show: id, state: q.state, fresh: true, day });
+          await stage.waitForFunction((id) => { const f = document.querySelector('figure.sim.on'); return f && f.dataset.sim === id && f._api && !late(); }, id, { timeout: 5000 }).catch(() => {});
+          await page.waitForTimeout(n++ ? 20 : 200); r = await stage.evaluate(uses, [0, 1]);
+          if (await stage.evaluate(turned, 1)) { r = await stage.evaluate(uses, [0, 1]); await stage.evaluate(turned, 0); }
+        }
+        if (day) r = await stage.evaluate(uses, [12, 11]);      /* the same shapes in other colours: at night the states alone are enough */
+      }
+      if (of === PLACES[0] && !Object.values(r).some(([a, z, h]) => a + h - z > FEW)) continue;
+      used[id] = used[id] || {}; used[id][of] = r;
+    }
+    await ctx.close();
+  }
+  const widths = [...new Set(PLACES.map((p) => p[0]))].sort((a, b) => a - b), now = { widths };
+  for (const id of Object.keys(used)) {
+    /* six numbers for each width: the height of the low sheet, its empty rows above and under; and the same for the high one */
+    const [flat, globe] = ['', ' 3d'].map((key) => widths.map((w) => PLACES.filter((p) => p[0] === w).reverse().flatMap((p) => { const o = used[id][p][key]; return o ? [o[2], o[0], o[2] - o[1]] : [NaN]; })));
+    const whole = (all) => !all.flat().some(isNaN), put = (name, all) => { if (whole(all)) now[name] = all; };
+    /* a globe that takes about the place of the map: one place for the two, and nothing moves with the switch */
+    const one = whole(globe) && whole(flat) && flat.every((o, i) => o.every((x, j) => Math.abs(x - globe[i][j]) < 24));
+    put(id, one ? flat.map((o, i) => o.map((x, j) => Math.min(x, globe[i][j]))) : flat); if (!one) put(id + ' 3d', globe);
+  }
+  /* the drawings that were not measured now keep what is written */
+  const file = join(ch.sims, 'rooms.json'), was = ONLY ? JSON.parse(await readFile(file, 'utf8').catch(() => '{}')) : {}, name = (id) => id.replace(/ 3d$/, '');
+  const all = { ...Object.fromEntries(Object.entries(was).filter(([id]) => !ids.includes(name(id)))), ...now }, order = (id) => ch.ids.indexOf(name(id)) + (id !== name(id) ? 0.5 : 0);
+  const list = Object.keys(all).filter((id) => id !== 'widths' && ch.ids.includes(name(id))).sort((a, b) => order(a) - order(b));
+  await writeFile(file, '{\n' + ['widths', ...list].map((id) => JSON.stringify(id) + ': ' + JSON.stringify(all[id])).join(',\n') + '\n}\n'); console.log(`${ch.name}: ${list.length} of ${ch.ids.length} drawings leave rows empty`);
+}
+
 const browser = await chromium.launch(), started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
 let count = 0;
+if (ROOMS) {
+  const q = chapters.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await measure(q.shift()); }));
+  await browser.close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
+}
 async function look(ch, [W, H]) {
-  const study = W <= 480 && H >= 400, phone = W < 700 && !study;
+  const study = H > W && H >= 400, phone = W < 700 && !study;
   const errors = [], ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : {}), ...m });
   try {
-    await ctx.addInitScript(follow); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
+    await ctx.addInitScript(waits); await ctx.addInitScript(follow); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${W}px;height:${H}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
-    const now = () => stage.evaluate(async () => {
+    const now = () => stage.evaluate(async (study) => {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
       const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0;
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
-        sign: [...f.querySelectorAll('.ctl-val bdi')].some((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)),
-        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim() };
-    });
-    const missing = [], cut = [], moves = [], signs = [], caps = [];
+        sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f) };
+      /* its last row (f._foot: as it was measured, or where its words end now) is just above the controls, and nothing is drawn on them */
+      function stands(f, c, g) {
+        if (!study || !g) return '';
+        const y = c.getBoundingClientRect(), k = c.height / c.offsetHeight, foot = f._foot || 0, near = f.querySelector('.sim-controls').getBoundingClientRect().top - y.top - foot, h = Math.floor(c.height - (foot + 6) * k);
+        if (near < -1 || near > 10 + (f.querySelector('.sim-stage :is(.grab-hint, .orbit-hint)')?.offsetHeight || 0)) return Math.round(near) + ' px from its controls';
+        const D = h > 0 ? new Uint32Array(g.getImageData(0, c.height - h, c.width, h).data.buffer) : [];
+        for (let i = D.length - 1; i >= 0; i--) if (D[i] >>> 24 > 10 && D[i] !== paper(f)) return `it ends in row ${Math.ceil((c.height - h + Math.floor(i / c.width) + 1) / k)}, and in rooms.json in row ${foot}`;
+        return '';
+      }
+      /* a line of buttons with no room for all of them: of those that are pressed, one of the group that was changed last is in sight */
+      function away(f) {
+        const r = f.querySelector('.dk-line>.dk-row'), on = r && r.offsetWidth ? [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')] : [], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh;
+        if (!on.length || r.scrollWidth < r.clientWidth + 2) return '';
+        const z = r.getBoundingClientRect(), of = f._last || on; return of.some((b) => { const q = b.getBoundingClientRect(); return q.left > z.left - 1 && q.right < z.right + 1; }) ? '' : of.map((b) => b.textContent.trim()).join(', ');
+      }
+      function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
+    }, study);
+    const missing = [], cut = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [];
+    const note = (at, what) => {
+      if (at.cut) cut.push(what + ': ' + at.cut); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
+      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away);
+    };
     for (const { id, state } of ch.shows) {
       await say({ show: id, state, fresh: true });
       /* a photograph, a font and the height of the last line may still be on their way */
@@ -109,10 +226,9 @@ async function look(ch, [W, H]) {
         await page.waitForTimeout(110); at = await now();
       }
       const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++;
-      if (at.id !== id || !at.drawn || at.late) missing.push(what); else if (at.cut) cut.push(what + ': ' + at.cut);
-      if (at.sign) signs.push(what);
-      if (study && at.id === id && at.cap) caps.push(what + ': ' + at.cap);
+      if (at.id !== id || !at.drawn || at.late) missing.push(what); else note(at, what);
       if (SHOTS && (ALL || at.cut || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
+      if (at.id === id && await stage.evaluate(turned, 1)) { await page.waitForTimeout(30); note(await now(), what + ' as a globe'); await stage.evaluate(turned, 0); }      /* a map that has a 2D/3D switch */
       if (state || !at.drawn) continue;
       await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
       const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
@@ -120,9 +236,12 @@ async function look(ch, [W, H]) {
     check(name + ': every drawing comes', !missing.length, missing.join(' | '));
     check(name + ': no word is cut at the edge', !cut.length, '\n        ' + cut.join('\n        '));
     check(name + ': what is shown again stays as it is', !moves.length, moves.join(' | '));
-    check(name + ': the sign of a number is on its own side', !signs.length, signs.join(' | '));
+    check(name + ': a number, its sign and its unit are in order', !signs.length, signs.join(' | '));
+    check(name + ': every colour is a colour', !odd.length, odd.join(' | '));
+    check(name + ': the button that is pressed is in sight', !gone.length, gone.join(' | '));
     if (study) {
       check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));
+      check(name + ': a drawing stands on its controls, whole', !feet.length, feet.join(' | ') + (feet.length ? `\n        a drawing was changed? node tools/e2e_sims.mjs --rooms ${ch.name}, and build again` : ''));
       for (const id of ch.ids) {                /* one drawing of the chapter, under a hand */
         await say({ show: id, state: null, fresh: true }); await page.waitForTimeout(110);
         const s = stage.locator('figure.sim.on input[type=range]:visible').first(), b = await s.count() && await s.boundingBox(); if (!b) continue;
