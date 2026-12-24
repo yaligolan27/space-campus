@@ -7,8 +7,14 @@
    Every colour here is a pair, day and night: --d-* and --m-* are the two sets of the look (looks.css, tools/build_looks.py). A
    place inside the window needs only color-scheme:dark ("the night places" below), and all its colours are those of the night.
    The window: --wx, --wy (its middle) and --wr on a wide screen, --lb (how low it reaches) and --lr (how round its foot is) on a
-   phone. #eye (index.html) is the night behind it, and stands exactly there, so app.js can ask where the window is (eye()).
-   What moves: fx.css, "the light mode". */
+   phone. They are registered as lengths, so the window can glide from its place on one screen to its place on the next one
+   (fx.css, "the light mode"), and app.js can read where it is (eye()) or say how low it reaches (windowFoot()).
+   #eye (index.html): the sky the learner picked, in the same window, on the screens that have no photograph. */
+@property --wx{syntax:"<length>";inherits:true;initial-value:0px}
+@property --wy{syntax:"<length>";inherits:true;initial-value:0px}
+@property --wr{syntax:"<length>";inherits:true;initial-value:0px}
+@property --lb{syntax:"<length>";inherits:true;initial-value:0px}
+@property --lr{syntax:"<length>";inherits:true;initial-value:0px}
 :root[data-theme="light"]{
   color-scheme:light;--lg-a:#14162B;
   --paper:var(--d-bg);                                    /* the ground of the room, also inside the window (the rings round the small windows on its rim) */
@@ -63,12 +69,10 @@
   dialog.dlg::backdrop{background:rgba(16,24,52,.34)}
 
   /* ---- the window ---- */
-  #eye{position:fixed;z-index:-2;display:none;background-color:var(--m-bg);background-position:center;background-size:cover;background-blend-mode:screen;pointer-events:none}
+  #eye{position:fixed;z-index:-2;opacity:var(--eye,0);background-color:var(--m-bg);background-position:center;background-size:cover;background-blend-mode:screen;pointer-events:none}
   &[data-sky] body:has(#bar)::before{display:none}      /* the sky the learner picked is seen in the window as well, and not on the paper (looks.css names its picture for #eye) */
-  #bg[data-lid]+#eye{visibility:hidden}      /* the photograph closed into its small window (lid() in app.js) */
   @media (min-width:761px){
     --wr:calc((100vh - var(--barh) - 34px)/2);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(54vw - var(--wr),27vw + 40px);
-    &:has(:is(.home,.course,.plc,.player)) #eye{display:block}
     #eye{border-radius:50%}
     #eye,#bg :is(img,.depth),.trip{inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr))}
     #bg :is(img,.depth){left:calc(var(--wx) - var(--wr));border-radius:50%}      /* the photograph is cut for the window, not for the screen */
@@ -104,20 +108,21 @@
     &:has(.wrap){--w:1080px;--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(100vw - var(--w) - var(--pad) - 36px - var(--wr),27vw + 40px)}
     &:has(.wrap.set){--w:1010px}
     &:has(.wrap.narrow){--w:720px;--wr:calc((100vh - var(--barh) - 34px)/2)}
-    &:has(.wrap.narrow):is([data-sky],:has(#bg.on)) #eye{display:block}
+    &[data-sky]:has(.wrap.narrow){--eye:1}
   }
-  @media (min-width:1220px){&[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)) #eye{display:block}}
-  #bg.full+#eye{display:none!important}
+  @media (min-width:1220px){&[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--eye:1}}
+  #bg:has(>img.on)+#eye{--eye:0}      /* a photograph is there */
+  .sky-me,#bg .sky-was{background:var(--m-bg)}
   @media (min-width:900px){
     /* the sky of the learner: the same window, nearer: it goes on under the foot of the screen */
     &:has(.sky-me){--e:max(100vw - 700px - 2*var(--pad),320px + var(--pad));--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:calc(var(--e) - var(--wr) + 6px)}
-    &:has(.sky-me) #eye{display:block}
-    .sky-me{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--wr) at calc(var(--wx) + var(--zx)) var(--wy))}
+    .sky-me,#bg .sky-was{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--wr) at calc(var(--wx) + var(--zx)) var(--wy))}
     .my.sky .my-s{padding-inline-start:clamp(60px,8vw,120px);color-scheme:dark;color:var(--ink)}
     body:has(.sky-me) header.bar::before{display:none}
   }
   @media (max-width:899px){
-    .sky-me{height:calc(var(--barh) + 126px + var(--sk));background:var(--m-bg);-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    .sky-me{height:calc(var(--barh) + 126px + var(--sk))}
+    .sky-me,#bg .sky-was{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
     .my.sky .hello{color-scheme:dark;color:var(--ink)}
     body:has(.sky-me) .hello p{color:var(--ink2)}
     body:has(.sky-me) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
@@ -169,16 +174,15 @@
     }
     .pick{color-scheme:dark;color:var(--ink)}
     body:has(.pick) header.bar{position:absolute}
-    &:has(:is(.home,.course,.plc)) #eye{display:block}
-    #bg,#eye{position:absolute}      /* a screen that is longer than the phone takes its window along */
-    #bg{height:100svh}
+    #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
     #eye{inset:-30svh 0 auto;height:calc(var(--lb) + 30svh);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
-    #bg :is(img,.depth){height:var(--lb);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    #bg{--open:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    #bg :is(img,.depth){height:var(--lb);clip-path:var(--open)}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
     .tabbar{background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:0 -1px 0 var(--hair)}
     /* the screens of rows: the sky behind the bar, and the rows pass under it */
-    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw}
-    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)) #eye{display:block;position:fixed;z-index:19}
+    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw;--eye:1}
+    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)) #eye{z-index:19}
     &[data-sky] body:has(.wrap:not(.my.sky,.stf,.adm,.mng)) header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
     &[data-sky] .wrap:not(.my.sky,.stf,.adm,.mng){padding-top:46px}
   }

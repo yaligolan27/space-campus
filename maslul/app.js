@@ -643,7 +643,7 @@
   var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
   var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
   var MODES = [{ id: 'dark', n: 'חשוך' }, { id: 'light', n: 'בהיר' }, { id: 'auto', n: 'כמו במכשיר' }];
-  var DAY = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.supports && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
+  var DAY = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
   function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && DAY.matches)); }
   function isDay() { return R.getAttribute('data-theme') === 'light'; }
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
@@ -660,7 +660,10 @@
     R.setAttribute('data-theme', day ? 'light' : 'dark');
     [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
     barColor(); lookMark(k);
-    if (turned) window.dispatchEvent(new Event('resize'));                   /* the two modes are arranged differently: what is measured (the wheel, the sky, a topic) is measured again */
+    if (!turned) return;
+    BG.style.transition = EYE.style.transition = 'none';                      /* the window of the light mode is in its place at once: it glides only from one screen to the next (fx.css) */
+    window.dispatchEvent(new Event('resize'));                                /* the two modes are arranged differently: what is measured (the wheel, the sky, a topic) is measured again */
+    getComputedStyle(BG).getPropertyValue('--wx'); getComputedStyle(EYE).getPropertyValue('--wx'); BG.style.transition = EYE.style.transition = '';
   }
   if (DAY.addEventListener) DAY.addEventListener('change', function () { if (lookNow().m === 'auto') lookShow(); });
   function worldOn(k, w) { return k.c === w.c && k.b === w.b; }
@@ -753,6 +756,7 @@
      sides (a course), 'list' a long screen of rows. from: the round window that was pressed, or its place (door()): the photograph
      then opens out of it until it fills the screen (fx.css, .open). A screen that does not ask for one has the ground, or the sky
      the learner picked (route). */
+  var EYE = document.getElementById('eye');      /* the light mode: the sky the learner picked, in the window of a screen that has no photograph (light.css) */
   var BG = document.getElementById('bg'), BG_ASKED = false, BG_OUT = 0, BG_TURN = 0;      /* BG_OUT: the photograph is on its way out; BG_TURN: a photograph that comes too late, after another one was asked for, is not shown */
   function bare(how) { BG.className = how || ''; BG.textContent = ''; if (window.CampusDepth) CampusDepth.leave(BG); }
   function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key'); }     /* less motion was asked for, or the last press was on the keyboard */
@@ -810,13 +814,36 @@
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
   }
+  /* The light mode (light.css): the photograph is seen through one round window. eye(): its middle and its radius, null in the dark
+     mode; on a wide screen the place where it is going to stand, also while it is still on its way there. On a phone the window opens
+     from above, so the circle is a large one that only its foot is seen of; windowFoot(): it comes down to just above the words,
+     however many they are */
+  function eye() {
+    if (!isDay()) return null;
+    function px(e, n) { return parseFloat(getComputedStyle(e).getPropertyValue(n)) || 0; }
+    var r = px(R, '--wr'), f = r ? 0 : px(R, '--lr');
+    return r ? { x: px(R, '--wx') + (R.classList.contains('bar-left') ? R.clientWidth - innerWidth : 0), y: px(R, '--wy'), r: r } : { x: innerWidth / 2, y: px(BG, '--lb') - f, r: f };
+  }
+  var FOOT = { of: null, see: window.ResizeObserver ? new ResizeObserver(function () { windowFoot(); }) : null };
+  function windowFoot() {
+    var l = isDay() && matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc>.lead'), w = l && l.firstElementChild, b = w && document.getElementById('bar');
+    if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); }      /* another course or chapter was chosen: its words are longer or shorter */
+    if (w) BG.style.setProperty('--lb', Math.round(Math.max(w.getBoundingClientRect().top + window.scrollY - 14, (b ? b.offsetHeight : 64) + 8)) + 'px');
+  }
+  window.addEventListener('resize', windowFoot);
   /* What the screen before leaves here when another one takes its place (go()). Its photograph stays until the next one is
      over it, and would flash bright if the shade went with the words at once: so the shade stays over it too, that of the screen
      and that of its words (.shade in app.css). The sky of "my progress" is a picture like any other here, and goes the same way.
      A topic leaves by itself (lesWay(), keep()). */
-  var LEFT = null;
+  var LEFT = null, EYE_WAS = null;
+  function skyGoes() {                           /* the light mode: the sky of "my progress" begins in the window of the screen before */
+    var cv = APP.querySelector('.sky-me'), w = EYE_WAS; EYE_WAS = null; if (!cv || !w) return;
+    [['--x0', w.x], ['--y0', w.y], ['--r0', w.r]].forEach(function (v) { cv.style.setProperty(v[0], v[1] + 'px'); });
+    cv.classList.add('goes'); setTimeout(function () { cv.classList.remove('goes'); }, 560);
+  }
   function leaves(h) {
     var l = APP.querySelector('.home .lead,.course .lead'), cv = APP.querySelector('.sky-me'), k, m;
+    EYE_WAS = still() ? null : eye();
     LEFT = null; if (still() || /\/lesson\//.test(h + PREV) || BG.querySelector('.way')) return;
     function at(e) { var b = e.getBoundingClientRect(); return 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px'; }
     LEFT = { c: BG.className, l: l && l.getBoundingClientRect().bottom > 0 ? '<div class="' + (l.closest('.home') ? 'home' : 'course') + '"><div class="lead" style="' + at(l) + '"></div></div>' : '' };
@@ -1362,7 +1389,6 @@
      sets the windows on the rim: the one in the middle is large and is the chosen one, with a tick for every one that passes
      (the user, 2026-12-21), and the others lean back from it. Nothing here draws the screen again. */
   /* the one window of the light mode (light.css), {x, y, r}: where it stands on this screen */
-  function eye() { var e = document.getElementById('eye'), b = e && e.offsetWidth && e.getBoundingClientRect(); return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 } : null; }
   function wheel(box, items, choose, wide) {
     var raf = 0, last = 0, touched = false, was = -1, li = items.map(function (b) { return b.parentNode; }), sum = 0, main = document.getElementById('main');
     function mid(k) { return wide.matches ? li[k].offsetTop + li[k].offsetHeight / 2 : li[k].offsetLeft + li[k].offsetWidth / 2; }
@@ -4898,7 +4924,7 @@
     if (!BG_ASKED) photo('');
     LEFT = null;
     friends(); if (WAY) return;                  /* a topic is on its way, and the screen before it is still here */
-    markNav(); moonGoes(mo);
+    markNav(); windowFoot(); skyGoes(); moonGoes(mo);
     APP.removeAttribute('aria-busy');
     WARM = setTimeout(function () { var a = APP.querySelector('.lead a.btn'); warm(a && a.getAttribute('href')); if (APP.querySelector('.day:not(.off)')) moonMap(720); }, 600);
   }
