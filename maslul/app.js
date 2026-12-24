@@ -2297,7 +2297,12 @@
     else if (wk.today) x = { h: 'אין שאלות שמחכות היום', p: runText(n, true) + ' ' + nextText(s), wk: wk, u: on[0], b: on[1], more: five };
     else x = { h: 'אין שאלות שמחכות היום', p: restDay(new Date()) ? 'שישי ושבת לא שוברים את הרצף. מי שרוצה מתרגל בכל זאת.' : 'חמש שאלות ממה שלמדת שומרות על הרצף גם היום.', wk: wk, u: five[0], b: 'לחמש שאלות', more: why };
     place(pr, x);
-    if (pr.k !== 'new' && !FITTED) cards().then(function (all) { if (fitCards(all) && location.hash === '#/practice' && quiet()) route(); }, function () { /* the round asks for them again, and says so */ });
+    /* the questions of the course changed since: the screen is drawn again only when that changes what it says, and not while it is still coming in */
+    function says() { var q = state(), p = practice(q); return p.k + p.n + nextText(q); }
+    if (pr.k !== 'new' && !FITTED) Promise.all([cards(), new Promise(function (ok) { setTimeout(ok, 600); })]).then(function (r) {
+      var was = says();
+      if (fitCards(r[0]) && says() !== was && location.hash === '#/practice' && quiet()) route();
+    }, function () { /* the round asks for them again, and says so */ });
   }
   function practiceRound(more) {                  /* more: five questions of what was learnt, also when nothing waits */
     var s = state(), pr = practice(s), at = location.hash, o;
