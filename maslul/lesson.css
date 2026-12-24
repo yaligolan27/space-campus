@@ -51,7 +51,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 /* ---- what rolls ----
    The words, the film and the pictures are gone before they come under the bar, so nothing mixes with its signs and the photograph
    stays as it is. The mask stands still while they roll. */
-.les-roll{position:absolute;inset:0;z-index:1;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh));mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh))}
+.les-roll{overflow-anchor:none;position:absolute;inset:0;z-index:1;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh));mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh))}
 .les-roll>*{grid-area:1/1;min-width:0}
 .les-front{position:sticky;top:0;z-index:2;align-self:start;height:var(--h,100dvh);pointer-events:none}
 .les-stage{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline-end:clamp(12px,2vw,30px);width:calc(100% - var(--col) - clamp(24px,4vw,60px));height:calc(100% - var(--barh) - 22px);border:0;background:transparent;color-scheme:dark;opacity:0}
@@ -79,6 +79,23 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-back .flip{transform:scaleX(-1)}
 .les-tools{justify-self:end;display:flex;gap:26px}
 .les-tools .ic{width:20px;height:20px}
+/* the panel of the reading view, under the bar (the samples are those of the design screen) */
+.les-vs{inset-inline-end:clamp(12px,2.2vw,34px);top:calc(var(--barh) - 6px);z-index:38;display:flex;gap:18px 34px;width:auto;padding:18px 22px 20px;background:color-mix(in srgb,var(--sf2) calc(var(--glass-a) + 18%),transparent)}
+.les-vs[hidden]{display:none}
+.les-vs h2{margin:0 0 16px;font-size:16px;font-weight:600;line-height:1.3}
+.les-vs .lk-g{flex-wrap:nowrap;gap:12px}
+.les-vs .lk{--w:58px}
+.les-vs .lk>.lk-p{width:84px}
+.les-vs .lk b{min-height:0;white-space:nowrap}
+@media (max-width:620px),(max-aspect-ratio:1/1){
+  .les-vs{inset-inline:12px;justify-content:space-between;gap:10px;padding:14px 16px 12px}
+  .les-vs>section{display:flex;flex-direction:column}
+  .les-vs h2{margin-bottom:14px;font-size:15px}
+  .les-vs .lk-g{flex:1;align-items:flex-end;gap:4px}
+  .les-vs .lk{--w:44px;--o:-5px;width:58px;gap:10px}
+  .les-vs .lk>.lk-p{width:42px;height:58px}
+  .les-vs .lk b{min-height:2.5em;font-size:14px;white-space:normal}
+}
 html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk with Riki and Gabai now (companions/talk.js) */
 .les-prog{display:flex;gap:5px;min-width:0}
 .les-prog.many{gap:3px}

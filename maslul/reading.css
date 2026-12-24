@@ -25,7 +25,7 @@
     &:has(.les>:is([data-k="plan"],[data-k="map"])){--wx:calc(-1*var(--wr) - 10px)}
     .les-scene{clip-path:circle(var(--wr) at var(--wx) var(--wy))}
     .wide[data-k="film"]>.les-down,.wide[data-k="film"] .les-prog{color-scheme:dark;color:var(--ink2)}
-    .les-stage{inset-inline-end:14px;width:calc(var(--e) - 72px)}
+    .les-page:not(.full) .les-stage{inset-inline-end:14px;width:calc(var(--e) - max(72px,5.4vh + 36px))}      /* the edge of the window leans in towards its foot, where the controls are */
     .les-top{grid-template-columns:auto minmax(0,1fr) auto;gap:28px;padding-inline-start:clamp(18px,3.4vw,52px)}
     .les-page:not(.wide) .les-prog{margin-inline-end:calc(var(--e) - 190px)}
     .les-page.wide[data-k="film"] .les-prog{max-width:86vh;width:100%;justify-self:center}
@@ -41,7 +41,7 @@
     .wide[data-k="film"]>.les-top{color-scheme:dark;color:var(--ink)}
   }
   @media (max-width:620px),(max-aspect-ratio:1/1){
-    &:has(.les){--lw:calc(56px + env(safe-area-inset-top,0px) + clamp(230px,41svh,430px) + 34px);--lb:var(--lw);--lr:150vw}      /* --lw: under the bar and the simulation (--barh and --scene in lesson.css). lesson.js reads it, and says when long words need a part of it (foot()) */
+    &:has(.les){--lw:calc(56px + env(safe-area-inset-top,0px) + clamp(230px,41svh,430px) + 34px);--lb:var(--lw);--lr:max(150vw,320vw - 663px)}      /* --lw: under the bar and the simulation (--barh and --scene in lesson.css). lesson.js reads it, and says when long words need a part of it (foot()) */
     &:has(.les>[data-k="film"]){--lb:calc(100svh - 84px - env(safe-area-inset-bottom,0px));--pt:24svh}      /* the photograph under the film */
     &:has(.les>:is([data-k="plan"],[data-k="map"])){--lb:-10px}
     &:has(.les>[data-k="film"]) #bg{transform:none}
@@ -51,7 +51,7 @@
     .shut .les-roll>.rim{z-index:3}
     .les-page:is(:not(.wide),[data-k="film"]) .les-top{color-scheme:dark;color:var(--ink)}
     .les-front{background:none}
-    .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    .les-page:not(.full) .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
     .les-front::after,.les-down::before{display:none!important}
     [data-k="film"] .les-edge{background:linear-gradient(180deg,var(--bg),rgba(2,4,11,0))}
     .les-bg,.les>[data-k="film"] .les-bg:not([data-lid]){inset:var(--pt) 0 auto;width:auto;height:calc(max(var(--lb),var(--lw)) - var(--pt));transform:none}
@@ -60,11 +60,13 @@
 }
 
 /* ================= a study page ================= */
-:root:not([data-theme="light"]) .les:has(>.doc){--bg:#0B1226}      /* its ground in the dark mode: a deep blue, quieter than black beside the window */
+:root:not([data-theme="light"]) .les:has(>.doc){--bg:var(--sf)}      /* its ground in the dark mode: the surface of the colours that were picked, quieter than black beside the window */
 .doc{--txt:color-mix(in srgb,var(--ink) 91%,transparent);
   .les-col{z-index:3}                                       /* the film may stand over the edge of the window */
   .les-in{font-size:clamp(18.5px,1.42vw,21px);line-height:1.72;color:var(--txt)}
-  .les-in :is(h1,h2,h3,b,strong,.q-t,.opt,.btn){color:var(--ink)}
+  .les-in :is(h1,h2,h3,h4,b,strong,.q-t,.opt){color:var(--ink)}
+  .les-in :is(h3,h4){line-height:1.32}
+  .les-in li::marker{color:var(--mut);font-weight:400}      /* a number in a list is a number: yellow is only what waits for the reader */
   .les-in p+p,.les-in p+:is(ol,ul){margin-top:1.05em}
   .les-p+.les-p{margin-top:1.25em}
   .les-p+.les-p.far{margin-top:46px}
@@ -74,14 +76,19 @@
   .les-st>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .les-st::before{content:attr(data-n);position:absolute;inset-inline-end:calc(100% + clamp(12px,1.2vw,20px));font-weight:300;color:var(--mut)}
   /* questions inside the text */
-  .ck .q-t,.k-hook .q-t{font-size:clamp(21px,1.72vw,25px);line-height:1.36;letter-spacing:0}
-  .les-in .les-ans{font-size:clamp(32px,2.9vw,44px)}
-  .les-in .les-ans.long{font-size:clamp(22px,1.8vw,27px);line-height:1.32}
+  .ck .q-t,.k-hook .q-t{font-size:clamp(21px,1.68vw,25px);font-weight:500;line-height:1.38;letter-spacing:0}
+  .les-in :is(.les-ans,.les-ans.long){font-size:clamp(23px,1.9vw,29px);line-height:1.28;letter-spacing:0;margin-bottom:.5em}
   .les-in .les-big{font-size:clamp(21px,1.75vw,26px);line-height:1.5}
-  /* an answer that waits for a guess: its place is kept, and says so */
+  /* an answer that waits for a guess: one line in its place, which opens into the answer */
   .wait{position:relative}
   .wait::before{content:"התשובה תופיע כאן אחרי הניחוש";position:absolute;inset-inline-start:var(--gap);top:.2em;font-size:17px;color:var(--mut)}
+  .wait>.les-in{height:1.7em;overflow:hidden}
 }
+@media (max-width:899px),(max-aspect-ratio:1/1){.doc .les-st::before{position:static;margin-inline-end:.4em}}      /* no margin for the number of a step: it stands before its name */
+@media (max-width:620px),(max-aspect-ratio:1/1){
+  .doc{--m:max(20px,(100% - 680px)/2);.les-p:not(.wide){padding-inline:var(--m)} .wait::before{inset-inline-start:var(--m)}}      /* a tablet that stands is wider than a line of reading */
+}
+@media (min-width:621px) and (max-aspect-ratio:1/1){:root:has(.les>.doc) .les-page:not(.full) .les-stage{inset-inline:clamp(24px,5vw,44px);width:calc(100% - 2*clamp(24px,5vw,44px))}}      /* and a simulation of a wide screen has no margin of its own */
 @media (min-width:621px) and (min-aspect-ratio:1/1){
   .doc{
     .les-p:first-child{display:block;min-height:0;padding-top:calc(var(--barh) + clamp(10px,3.4vh,40px))}
@@ -91,7 +98,7 @@
     .les-vw h1{font-size:clamp(32px,3.15vw,50px);line-height:1.12;letter-spacing:-.012em}
     .les-vw .les-sub{display:block;margin-top:.55em!important;font-size:17px;color:var(--mut)}
     .les-v{width:calc(100% + clamp(30px,6.4vw,104px))}
-    .les-v video{border-radius:14px;box-shadow:0 18px 50px var(--drop)}
+    .les-v video{border-radius:14px;box-shadow:0 8px 28px var(--drop)}
   }
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1){

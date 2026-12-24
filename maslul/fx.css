@@ -88,7 +88,7 @@
 .fx-on #bg .way{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on #bg.on:has(.way)::after,.fx-on #bg:has(.way:not(.on))::after,.fx-on body:has(#bg .way) :is(.pick,.walls) .win>img{animation:fx-in var(--t-scene) var(--ease-out) backwards}
 .fx-on :is(#bar.fx-enter :is(.nav,.who),.tabbar.fx-enter){animation:fx-in var(--t-scene) var(--ease-out) backwards}
-@keyframes fx-widen{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:inset(var(--a))}to{transform:none;clip-path:inset(var(--z))}}
+@keyframes fx-widen{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:var(--a)}to{transform:none;clip-path:var(--z)}}
 /* the words of a course or a chapter that was picked take the place of the ones before (swap() in app.js) */
 .fx-on :is(.lead,.mp-w){transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
 .fx-on :is(.lead,.mp-w).swap{opacity:0;transform:translateY(8px)}
@@ -113,12 +113,13 @@
 /* the light mode: the round window glides from its place on one screen to its place on the next one, and what is seen in it changes on
    the way (--wx, --wy, --wr and --lb in light.css). The sky of "my progress" is the same window, so it begins where the photograph
    stood (skyGoes() in app.js), and on its way out it goes along (.sky-was) */
-.fx-on:not(.fx-key)[data-theme="light"] :is(#bg,.les-scene){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
-.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene){--go-f:var(--go)}
+.fx-on:not(.fx-key)[data-theme="light"] :is(#bg,.les-scene,body>.beyond){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
+.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene,body>.beyond){--go-f:var(--go)}
+.fx-on:not(.fx-key)[data-theme="light"] #bg[data-now]{transition:var(--glide)}      /* another photograph takes the place of the one that had closed into its window (lid()) */
 .fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
-.fx-on[data-theme="light"]:has(#bg>img) .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */
+.fx-on[data-theme="light"]:has(#bg>img) .les:not(.over)>.photo>.les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */
 .fx-on:not(.fx-key)[data-theme="light"] .les-p{transition:opacity var(--t-pop) var(--ease-out)}
-.fx-on[data-theme="light"] .k-film>.les-in{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.8) backwards}      /* the film and its name come when the window has opened round their place */
+.fx-on[data-theme="light"] .k-film.wide>.les-in{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.8) backwards}      /* the film and its name come when the window has opened round their place */
 @media (max-width:760px){.fx-on[data-theme="light"] #bg img.open{animation:fx-open var(--t-panel) var(--ease-in-out),fx-wide var(--t-move) var(--ease-out) var(--t-panel) backwards}}      /* there the window is not round: it is a circle until it is in its place */
 .fx-on[data-theme="light"] #bg:has(>.kept.on)::before{transition:none}
 /* the way out of a topic (keep() in app.js): the window is still large, and the words of the next screen wait until it is out of their place */
@@ -129,6 +130,12 @@
 @media (max-width:760px){.fx-on[data-theme="light"] .sky-me.goes{animation-duration:var(--t-move);animation-timing-function:var(--ease-out)}}
 @media (min-width:1000px){.fx-on[data-theme="light"] .sky-me.goes~.mp :is(.mp-map,.sk-n){opacity:0}}      /* the names come when the window is in its place: on the way some of them would stand outside it */
 @keyframes fx-glide{from{clip-path:circle(var(--r0) at var(--x0) var(--y0))}}
+
+/* a study page (reading.css): its words and the list of its parts come when its ground is there, not over the photograph of the screen before */
+.over>.doc :is(.les-col,.les-rail){opacity:0}
+.fx-on .doc :is(.les-col,.les-rail){transition:opacity var(--t-move) var(--ease-out)}
+.fx-on .les:not(.over):has(>.doc),.fx-on .les:not(.over)>.doc>.les-scene{transition:background-color var(--t-scene) var(--ease-out)}
+.fx-on .les:not(.over)>.photo.doc>.les-scene{transition:background-color 0s var(--t-scene)}
 
 /* a fold opens and closes at its own height (a browser that cannot measure it opens at once, as before) */
 @supports (interpolate-size:allow-keywords) and selector(::details-content){

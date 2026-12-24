@@ -58,9 +58,9 @@
         var hx = cx + ew * 0.95, hy = h * 0.12; ctx.fillRect(hx - 3, hy - h * 0.04, 6, h * 0.045); ctx.fillStyle = C.b; ctx.beginPath(); ctx.ellipse(hx, hy - h * 0.045, ew * (0.66 - (on ? 0.42 * p.value / 200 : 0)), 4.5, 0, 0, 7); ctx.fill(); ctx.restore();
       }
       /* the two numbers, each beside its own thing, and the time that passed */
-      var xr = w - 10, nar = w < 460;
+      var xr = w - 10, nar = w < 460, two = w < 560;                          // two: beside the scale of the bucket there is no room for the number and its unit in one line
       K.text(ctx, 'הספק', xr, h * 0.09, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(p.value) + ' ואט', xr, h * 0.09 + 21, sat ? C.you : '#8fd0f2', '700 ' + (nar ? 16 : 20) + 'px "Noto Sans Hebrew", sans-serif', 'right', true);
-      K.text(ctx, 'אנרגיה', xr, h * 0.76, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(now, now < 20 && now % 1 > 0.05 && !on ? 1 : 0) + (nar ? '' : ' ואט-שעה'), xr, h * 0.76 + 21, sat ? C.c : '#8fd0f2', '700 ' + (nar ? 16 : 20) + 'px "Noto Sans Hebrew", sans-serif', 'right', true); if (nar) K.text(ctx, 'ואט-שעה', xr, h * 0.76 + 40, sat ? C.c : '#8fd0f2', K.SMALL, 'right', true);
+      K.text(ctx, 'אנרגיה', xr, h * 0.76, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(now, now < 20 && now % 1 > 0.05 && !on ? 1 : 0) + (two ? '' : ' ואט-שעה'), xr, h * 0.76 + 21, sat ? C.c : '#8fd0f2', '700 ' + (nar ? 16 : 20) + 'px "Noto Sans Hebrew", sans-serif', 'right', true); if (two) K.text(ctx, 'ואט-שעה', xr, h * 0.76 + 40, sat ? C.c : '#8fd0f2', K.SMALL, 'right', true);
       var rx = nar ? w * 0.14 : w * 0.15, ry = h * 0.56, R = Math.min(w * 0.1, h * 0.14), a0 = -Math.PI / 2, a1 = m.value / 120 * TAU;
       K.ring(ctx, rx, ry, R, C.line, 6); ctx.save(); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.strokeStyle = C.you + '44'; ctx.beginPath(); ctx.arc(rx, ry, R, a0, a0 + a1); ctx.stroke(); if (run > 0.005) { ctx.strokeStyle = C.you; ctx.beginPath(); ctx.arc(rx, ry, R, a0, a0 + a1 * run); ctx.stroke(); } ctx.restore();
       K.text(ctx, K.fmt(m.value * run), rx, ry - 6, C.text, '700 17px "Noto Sans Hebrew", sans-serif'); K.text(ctx, 'דקות', rx, ry + 11, C.muted, K.SMALL, 'center', true);
@@ -180,8 +180,8 @@
       var dx = Math.cos(YAW), dy = -Math.sin(YAW) * Math.sin(PIT), al = w * 0.1;                // the direction of sunlight on the screen
       for (k = 0; k < 5; k++) { var yy = h * (0.17 + k * 0.16); K.arrow(ctx, 8, yy, 8 + al * dx, yy + al * dy, C.you + '99', 2); }
       K.text(ctx, 'אור השמש', 10, h * 0.05, C.you, K.SMALL, 'left', true);
-      var far = proj([r * 2.2, 0, 0], sc, cx, cy);
-      ctx.save(); ctx.strokeStyle = C.line + 'aa'; ctx.lineWidth = 2 * R; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(far[0], far[1]); ctx.stroke(); ctx.restore();
+      var far = proj([r * 2.2, 0, 0], sc, cx, cy), sg = ctx.createLinearGradient(cx + R * 0.8, 0, w, 0); sg.addColorStop(0, C.line + 'aa'); sg.addColorStop(1, C.line + '00');   // the shadow goes on behind the Earth: it fades, it is not cut by the edge of the drawing
+      ctx.save(); ctx.strokeStyle = sg; ctx.lineWidth = 2 * R; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(far[0], far[1]); ctx.stroke(); ctx.restore();
       function seg(back) {
         for (var k = 0; k < n; k++) {
           var p = pos(r, 2 * Math.PI * k / n, b), q = pos(r, 2 * Math.PI * (k + 1) / n, b), a = proj(p, sc, cx, cy), c = proj(q, sc, cx, cy);

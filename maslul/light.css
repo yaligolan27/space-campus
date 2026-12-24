@@ -201,6 +201,9 @@
     .reel~.stage{padding-top:52px}
     &:has(.player .rim){--lb:calc(56px + env(safe-area-inset-top,0px) + min(46vw,24svh) + 44px)}
     .player .rim{color-scheme:dark;color:var(--ink)}
+    #bg[data-lid]{position:fixed}      /* on its way into its round window it is wider than the phone */
+    body>.beyond{display:block;position:absolute;inset:0 0 auto;height:var(--lb);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}      /* the place they all belong to is seen through the great window */
+    body>.beyond::after{background:rgba(2,4,11,.6)}
     &:has(#bg.list):has(.player){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
       #bg{position:fixed;z-index:19}
       .ask{padding-top:calc(var(--top,24px) + 18px)}
@@ -226,6 +229,7 @@
     --drop:light-dark(rgba(16,24,52,.2),rgba(0,0,0,.55));
   }
   body.in-les{background:var(--bg)}
+  @media (min-width:621px) and (min-aspect-ratio:17/10){.les-page.wide[data-k="film"] .les-tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}      /* the round window of a film passes there: the icons alone stand beside it */
   :is(.toc-scrim,.gl-scrim){background:rgba(16,24,52,.3)}
   /* where the campus and the topic are not arranged in one way (a phone on its side, a tall window) the photograph of the screen before only goes */
   @media (max-width:760px) and (min-width:621px),(min-width:761px) and (max-aspect-ratio:1/1){&:has(.les:not(.over)) #bg{opacity:0}}

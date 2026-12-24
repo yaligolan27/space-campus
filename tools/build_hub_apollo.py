@@ -1142,7 +1142,7 @@ html.stage figure.sim.on{opacity:1;visibility:visible}
 /* "drag here", over the drawing: only where there is no control to press. Elsewhere the line beside the drawing says what to try */
 html.stage .sim-stage .grab-hint,html.stage .sim-stage .orbit-hint{position:absolute;inset:auto 8px 6px auto;margin:0}
 html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orbit-hint){display:none}
-@media(max-width:560px){
+@media(max-width:480px){
   html.stage .sim-controls,html.fill .sim-controls{padding-inline:16px 6px}
   html.fill .ctl{flex-wrap:nowrap}
   html.fill .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
@@ -1169,9 +1169,9 @@ html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-
    the finger when a line is added */
 html.full .dk-bar{align-items:flex-start}
 html.full .dk-bar>.sim-readout{display:block;min-height:6em;visibility:visible}
-@media(min-width:561px){html.full .sim-controls{padding:10px 20px 18px}}
+@media(min-width:481px){html.full .sim-controls{padding:10px 20px 18px}}
 /* on the whole screen of a phone on its side the controls stand beside the drawing, which takes the whole height */
-@media(min-width:561px) and (max-height:460px){
+@media(min-width:481px) and (max-height:460px){
   html.full figure.sim{flex-direction:row-reverse;align-items:stretch}
   html.full .sim-controls{width:clamp(300px,44%,370px);box-sizing:border-box;padding-block:14px 18px}
   html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr)}

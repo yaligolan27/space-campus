@@ -43,6 +43,7 @@
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
         '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
+        (K.views ? '<button type="button" class="les-view" data-view aria-expanded="false" aria-controls="lesViews">' + ic('view') + '<span>תצוגה</span></button>' : '') +
         '<button type="button" class="les-list" data-toc aria-expanded="false" aria-controls="toc">' + ic('list') + '<span>תוכן</span></button>' +
         '<button type="button" class="les-w" data-gl-toggle aria-pressed="false" aria-controls="gl">' + ic('book') + '<span>מילון</span></button></div></header>' +
       '<div class="les-roll" tabindex="-1"><main class="les-col" id="main"></main>' +
@@ -51,10 +52,10 @@
           '<button type="button" class="les-shut" data-full="0">' + ic('x') + '<span>לחזור לקריאה</span></button></div>' +
         '<nav class="rim" aria-label="הנושאים של הפרק"></nav><nav class="les-rail" aria-label="החלקים של הנושא"></nav></div>' +
       '<button type="button" class="les-down" data-down><span>לגלול</span>' + ic('chev') + '</button></div>' +
-      '<div class="toc-scrim" data-toc hidden></div><aside class="toc" id="toc" aria-label="תוכן הפרק" hidden></aside>' + K.glossary() + '</div>';
+      '<div class="toc-scrim" data-toc hidden></div><aside class="toc" id="toc" aria-label="תוכן הפרק" hidden></aside>' + (K.views ? '<div class="menu les-vs" id="lesViews" hidden>' + K.views + '</div>' : '') + K.glossary() + '</div>';
     function $(q) { return root.querySelector(q); }
     var root = app.querySelector('.les'), page = $('.les-page'), roll = $('.les-roll'), col = $('.les-col'), front = $('.les-front'), frame = $('.les-stage'), bg = $('.les-bg');
-    var topEl = $('.les-top'), prog = $('.les-prog'), rail = $('.les-rail'), sayEl = $('.les-say'), mini = $('.les-mini'), toc = $('.toc'), listBtn = $('.les-list');
+    var topEl = $('.les-top'), prog = $('.les-prog'), rail = $('.les-rail'), sayEl = $('.les-say'), mini = $('.les-mini'), toc = $('.toc'), listBtn = $('.les-list'), vs = $('.les-vs');
     function stacked() { return mq.matches; }
     /* the way to read, which every learner picks (READS in app.js): "page" is a study page, a text that stays where it is, with the
        list of its parts beside it and its picture in a round window (reading.css); "full" has the picture over the whole screen. The
@@ -77,7 +78,7 @@
     }
     function onMsg(e) {
       var d = e.data || {}, p = ps[cur]; if (d.campusStage !== 1 || e.source !== frame.contentWindow) return;
-      if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2]); } }
+      if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2]); } come(); }
       if (d.touch) {
         if (p && p.task && p.task.sim === d.sim) judge(p, d);
         else { sayEl.innerHTML = d.say || ''; page.classList.toggle('saying', !!d.say); }
@@ -103,6 +104,10 @@
       if (on) { $('.les-shut').focus({ preventScroll: true }); return; }
       late = null; if (was) onSize(); if (was && was !== true) reach(was);
     }
+    /* the topic takes the place of the screen before it (.over) when its first picture is there. When that is a simulation it waits
+       for it, and no photograph is seen for a moment only; but not for long */
+    function come() { if (!gone && root.matches('.over')) { root.classList.remove('over'); K.here(); } }
+    setTimeout(come, 900);
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
        into the next, and the one before leaves only when the new one is there. One that did not come leaves the one before
        where it is, and where there is none, the photograph of the chapter comes instead */
@@ -111,7 +116,7 @@
       if (!src || (last && last.getAttribute('src') === src)) return;
       function there() {
         if (!im.naturalWidth && (last || src !== ch.pic)) { im.remove(); if (!last) photo(ch.pic); return; }
-        im.className = 'on'; if (root.matches('.over')) { root.classList.remove('over'); K.here(); } setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700);
+        im.className = 'on'; if (!at || !ps[cur] || !ps[cur].as || S.on) come(); setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700);
       }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
       if (!last) im.className = 'on';
@@ -622,7 +627,7 @@
       var y = roll.scrollTop, base; R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px');
       R.eye = stacked() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw')) || 0 : 0;
       R.bar = topEl.offsetHeight; R.top = stacked() ? front.offsetHeight : R.bar;
-      R.room = R.h - R.top; R.line = R.top + R.room * (stacked() ? 0.45 : calm() ? 0.42 : 0.5); R.win = W && stacked() ? W.here.getBoundingClientRect().bottom - roll.getBoundingClientRect().top : 0;
+      R.room = R.h - R.top; R.line = R.top + (stacked() ? R.room * 0.45 : calm() ? Math.min(R.room * 0.42, 330) : R.room / 2); R.win = W && stacked() ? W.here.getBoundingClientRect().bottom - roll.getBoundingClientRect().top : 0;
       base = roll.getBoundingClientRect().top - y;
       ps.forEach(function (p, i) { var r = (broad(p) ? els[i] : els[i].firstChild).getBoundingClientRect(); p.a = r.top - base; p.z = r.bottom - base; });
     }
@@ -630,7 +635,7 @@
     function hushed(p) { return p.of && p.of.Q && !p.of.Q.checked && !p.met; }      /* the answer to a guess that was not made is not seen before it is reached */
     function paint(here) {                                       /* here: only how the words look; the reader stays at the passage they are at */
       if (under()) return;
-      var line = roll.scrollTop + R.line, best = 0, near = Infinity;
+      var line = reads(roll.scrollTop), best = 0, near = Infinity;
       var free = R.win && page.classList.contains('shut') ? ramp(ps[cur].a - roll.scrollTop - rests(ps[cur]), 8, R.room * 0.22, 0, 1) : 1;      /* on a phone the windows of the end of a topic stand above its words: what was read before is not seen through them, and comes back as they are rolled away */
       ps.forEach(function (p, i) {
         var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, o = Math.round((hushed(p) ? 0 : i < cur ? free : 1) * 50) / 50, e = els[i];
@@ -675,11 +680,21 @@
     function foot(p) { return p.as ? R.eye : Math.round(Math.max(R.bar + R.h * 0.16, Math.min(R.eye, R.h - (p.z - p.a) - 34))); }
     function opens(p) { var e = document.documentElement; if (R.eye && p && !broad(p) && !home(p)) e.style.setProperty('--lb', foot(p) + 'px'); else e.style.removeProperty('--lb'); }
     /* how far under the top of the screen a passage rests: its middle on the line, or its head under the picture when it is long */
-    function rests(p) {
-      var top = R.eye && !home(p) ? foot(p) + 12 : (p.as ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30);
-      return calm() && p.top ? top : Math.max(top, R.line - (p.z - p.a) / 2);      /* on a study page a step begins at the top, as a chapter of a book does */
+    function rests(p) { return calm() && p.top ? roof(p) : Math.max(roof(p), R.line - (p.z - p.a) / 2); }      /* on a study page a step begins at the top, as a chapter of a book does */
+    function roof(p) { return R.eye && !home(p) ? foot(p) + 12 : (p.as ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30); }
+    /* what is on the line when the page is rolled by y. A step of a study page is read from its first words: from the moment its head
+       comes to the line until it is in its place at the top. From there the line goes down over the words, FAST times as fast as they
+       roll up, until it is where it always is. So a step that was asked for begins with its own picture, however short its first words are */
+    var FAST = 2.6, INTO = 40;
+    function reads(y) {
+      var l = y + R.line, h = null; if (calm()) ps.forEach(function (p) { if (p.top && p.a <= l) h = p; });
+      return h ? Math.min(l, h.a + INTO + Math.max(0, y - h.a + rests(h)) * FAST) : l;
     }
-    function target(i) { var p = ps[i]; return Math.max(0, broad(p) ? p.a : p.a - rests(p)); }      /* where the page rolls to for it */
+    function target(i) {                                         /* where the page rolls to for a passage */
+      var p = ps[i], y = broad(p) ? p.a : p.a - rests(p), j = i;
+      if (calm() && !p.top && !broad(p)) { while (j >= 0 && !ps[j].top) j--; if (j >= 0) y = Math.min(p.a - roof(p), Math.max(y, ps[j].a - rests(ps[j]) + ((p.a + p.z) / 2 - ps[j].a - INTO) / FAST)); }
+      return Math.max(0, y);
+    }
     function glide(i) {
       var p, y, d; i = Math.max(0, Math.min(ps.length - 1, i)); p = ps[i]; if (!p) return;
       measure(); y = roll.scrollTop; d = target(i) - y; G = null;
@@ -750,6 +765,15 @@
       else { if (toc.contains(document.activeElement)) listBtn.focus({ preventScroll: true }); if (toc._old) drawToc(); }
     }
 
+    /* how it is read, and light or dark: a small panel under the bar. What is picked shows at once behind it, so it stays open until the reader goes back to the page */
+    function viewOpen(on) {
+      if (!vs || on === !vs.hidden) return false;
+      if (on) { tocOpen(false); K.closeWords(); unword(); } else if (vs.contains(document.activeElement)) $('.les-view').focus({ preventScroll: true });
+      vs.hidden = !on; $('.les-view').setAttribute('aria-expanded', String(on)); return true;
+    }
+    function elsewhere(e) { if (!(e.target.closest && e.target.closest('.les-vs,[data-view]'))) viewOpen(false); }
+    function toStage() { setTimeout(function () { if (document.activeElement === frame) viewOpen(false); }, 0); }      /* a press on the simulation is not heard here */
+
     /* ---------- a word that is pressed opens a small box with its meaning, and from it the way to its place in the glossary ---------- */
     function word(x) {
       if (!col.contains(x)) return false;
@@ -793,7 +817,7 @@
     }
     function first1(n) { var z = ps[ps.length - 1].n; return ps.findIndex(function (p) { return p.n >= Math.min(n, z); }); }      /* where a part begins; an address past the end is its last part */
     function go(key, n) {
-      var b; tocOpen(false); K.closeWords(); unword(); if (page.classList.contains('full')) full(false);
+      var b; tocOpen(false); viewOpen(false); K.closeWords(); unword(); if (page.classList.contains('full')) full(false);
       if (at && at.key === key) { glide(first1(n || 0)); return; }
       halt(); W = null; b = build(key); $('.les-down span').textContent = b.ps[0].k === 'film' && key !== 'open' && key !== 'sum' ? 'לגלול להעמקה' : 'לגלול'; at = { key: key, n: n || 0, segs: b.segs, img: b.img, of: b.of }; ps = b.ps; cur = -1; G = null; ways();
       prog.classList.toggle('many', at.segs.length > 9); drawBar(); draw(); drawToc(); roll.scrollTop = 0; measure();
@@ -842,6 +866,7 @@
       }
       if (t.closest('.toc [data-gl-toggle]')) { tocOpen(false); return; }
       if (t.closest('[data-toc]')) { tocOpen(toc.hidden); return; }
+      if (t.closest('[data-view]')) { viewOpen(vs.hidden); return; }
       if ((b = t.closest('[data-full]'))) { full(b.getAttribute('data-full') === '1'); return; }
       i = els.indexOf(t.closest('.les-p')); p = ps[i];
       if ((b = t.closest('[data-do]')) && p) { DO[b.getAttribute('data-do')](p); return; }
@@ -854,7 +879,7 @@
     /* the space bar, the page keys and the arrows to the sides go to the next passage and back, and the other two roll; also when
        the hand is on the simulation (the stage sends them) */
     function key(k, shift) {
-      if (k === 'Escape') { if (page.classList.contains('full')) full(false); else if (!unword()) tocOpen(false); return false; }
+      if (k === 'Escape') { if (page.classList.contains('full')) full(false); else if (!viewOpen(false) && !unword()) tocOpen(false); return false; }
       if (cur < 0 || busy()) return false;
       if (k === 'ArrowDown' || k === 'ArrowUp') { roll.scrollBy({ top: k === 'ArrowDown' ? 90 : -90 }); return true; }
       var d = k === 'ArrowLeft' || k === 'PageDown' || (k === ' ' && !shift) ? 1 : k === 'ArrowRight' || k === 'PageUp' || (k === ' ' && shift) ? -1 : 0, p = ps[cur];
@@ -880,6 +905,7 @@
       G = null; ways(); spans(); beside(); fits(col); measure(); if (ps[cur]) { roll.scrollTop = target(cur); scene(); } paint(); lid.again();
     }
     root.addEventListener('click', onClick);
+    if (vs) { root.addEventListener('pointerdown', elsewhere); window.addEventListener('blur', toStage); }
     roll.addEventListener('scroll', onScroll, { passive: true });
     ['wheel', 'touchstart', 'pointerdown'].forEach(function (n) { roll.addEventListener(n, loose, { passive: true }); });
     topEl.addEventListener('wheel', function (e) { roll.scrollBy({ top: e.deltaMode ? e.deltaY * 30 : e.deltaY }); }, { passive: true });
@@ -901,7 +927,7 @@
       time: function () { var m = Math.min((Date.now() - t0) / 60000, 60); if (m >= 0.5) t0 = Date.now(); return m; },      /* minutes since it was last asked, once there is something to write */
       end: function () {
         gone = true; halt(); opens(); clearTimeout(T.scene); clearTimeout(T.rest); if (RO) RO.disconnect();
-        document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('resize', onSize);
+        document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('resize', onSize); window.removeEventListener('blur', toStage);
         if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', onFonts);
       }
     };

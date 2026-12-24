@@ -159,6 +159,7 @@
     ap13: '<path d="M4 20h16M8 20l2.5-6M16 20l-2.5-6"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0z"/><path d="M12 10.5 18.5 4M16 3.5h3v3"/>'
   };
   IC.x = '<path d="M6 6l12 12M18 6 6 18"/>';
+  IC.view = '<path d="m10.5 4.5 10.3 15M20.3 4.5v2.4c0 2.5-1.1 4-3.4 5.3M11 19.5v-2.4c0-2.5 1-4 3-5.4M2.6 11.5l5.5 8M7.8 11.5v1.2c0 1.4-.6 2.2-1.8 2.9M2.9 19.5v-1.2c0-1.4.5-2.2 1.6-3"/>';      /* two letters, a small one and a large one: how the text is shown */
   IC.bulb = '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>';
   IC.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>';
   IC.users = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 20a6.5 6.5 0 0 0-3-5.5"/>';
@@ -682,7 +683,7 @@
   /* Built, and waiting for the user to try them first: the light mode, and the study page. While this is false nobody is offered
      them: the campus is dark, and a topic is read on the full screen */
   var DAY_LIVE = false, READS_LIVE = false;
-  if (!READS_LIVE) READS = READS.slice(-1);
+  if (!READS_LIVE || !(window.CSS && CSS.supports('selector(:has(*))') && CSS.supports('selector(&)'))) READS = READS.slice(-1);      /* a browser of before 2023 has the full screen only */
   var BRIGHT = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = DAY_LIVE && !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
   function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && BRIGHT.matches)); }
   function isDay() { return R.getAttribute('data-theme') === 'light'; }
@@ -781,6 +782,7 @@
   function modeTiles() { return picks('בהיר או חשוך', MODES, 'm', function (m) { return '<span class="lk-m" data-m="' + m.id + '" aria-hidden="true"><i></i></span>'; }); }
   function fontTiles() { return picks('גופן', FONTS, 'f', function (f) { return '<span class="lk-f" aria-hidden="true">אבג</span>'; }); }
   /* how a topic is read: a small drawing of its page, words and picture where they stand there */
+  function readView() { return (READS[1] ? '<section><h2>איך לקרוא</h2>' + readTiles() + '</section>' : '') + (CAN_DAY ? '<section><h2>בהיר או חשוך</h2>' + modeTiles() + '</section>' : ''); }      /* both, where they are needed most: from the bar of a topic (lesson.js) */
   function readTiles() { return picks('קריאה של נושא', READS, 'r', function (r) { return '<span class="lk-p" data-r="' + r.id + '" aria-hidden="true"><i class="t"></i><i class="w"></i></span>'; }); }
 
   /* ---------- pictures ---------- */
@@ -869,11 +871,11 @@
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
   }
   /* The light mode (light.css): the photograph is seen through one round window. eye(): its middle and its radius, null in the dark
-     mode; on a wide screen the place where it is going to stand, also while it is still on its way there. On a phone the window opens
+     mode, where only a study page has one; on a wide screen the place where it is going to stand, also while it is still on its way there. On a phone the window opens
      from above, so the circle is a large one that only its foot is seen of; windowFoot(): it comes down to just above the words,
      however many they are */
   function eye() {
-    if (!isDay()) return null;
+    if (!isDay() && !APP.querySelector('.les>.doc')) return null;
     function px(e, n) { return parseFloat(getComputedStyle(e).getPropertyValue(n)) || 0; }
     var r = px(R, '--wr'), f = r ? 0 : px(R, '--lr');
     return r ? { x: px(R, '--wx') + (R.classList.contains('bar-left') ? R.clientWidth - innerWidth : 0), y: px(R, '--wy'), r: r } : { x: innerWidth / 2, y: px(BG, '--lb') - f, r: f };
@@ -2348,15 +2350,15 @@
     var r = im.getBoundingClientRect(), w = im.offsetWidth, h = im.offsetHeight, W = im.naturalWidth, H = im.naturalHeight, z = r.width / w, s = Math.max(w / W, h / H), at = getComputedStyle(im).objectPosition.split(' ').map(parseFloat);
     return { s: s * z, x: r.left + z * ((w - W * s) * at[0] / 100 + W * s / 2), y: r.top + z * ((h - H * s) * at[1] / 100 + H * s / 2) };
   }
-  function widen(im) {                           /* the first visit: the half of the screen that was pressed widens until it is all of it */
+  function widen(im, ring) {                     /* the first visit: the half of the screen that was pressed widens until it is all of it. Out of a study page it is its round window (ring) that opens */
     var box = im.parentNode.getBoundingClientRect(), a = lies(im), f, g, W, H, o = BG.getBoundingClientRect();
-    function cut(b, at, k) { return [H / 2 + (b.top - at.y) / k, W / 2 - (b.right - at.x) / k, H / 2 - (b.bottom - at.y) / k, W / 2 + (b.left - at.x) / k].map(function (v) { return v + 'px'; }).join(' '); }
+    function cut(b, at, k) { return ring ? 'circle(' + (b.r / k) + 'px at ' + (W / 2 + (b.x - at.x) / k) + 'px ' + (H / 2 + (b.y - at.y) / k) + 'px)' : 'inset(' + [H / 2 + (b.top - at.y) / k, W / 2 - (b.right - at.x) / k, H / 2 - (b.bottom - at.y) / k, W / 2 + (b.left - at.x) / k].map(function (v) { return v + 'px'; }).join(' ') + ')'; }
     BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; bare('on'); im.className = 'on'; BG.appendChild(im);
     f = lies(im); g = im.getBoundingClientRect(); W = im.naturalWidth * f.s; H = im.naturalHeight * f.s;
-    [['--x', a.x - f.x + 'px'], ['--y', a.y - f.y + 'px'], ['--s', a.s / f.s], ['--a', cut(box, a, a.s / f.s)], ['--z', cut(g, f, 1)],      /* the whole photograph is laid out while it moves, so it has no edge on the way */
+    [['--x', a.x - f.x + 'px'], ['--y', a.y - f.y + 'px'], ['--s', a.s / f.s], ['--a', cut(ring || box, a, a.s / f.s)], ['--z', cut(ring ? { x: innerWidth / 2, y: innerHeight / 2, r: Math.hypot(innerWidth, innerHeight) / 2 + 60 } : g, f, 1)],      /* the whole photograph is laid out while it moves, so it has no edge on the way */
       ['inset', f.y - H / 2 - o.top + 'px auto auto ' + (f.x - W / 2 - o.left) + 'px'], ['width', W + 'px'], ['height', H + 'px']].forEach(function (v) { im.style.setProperty(v[0], v[1]); });
     im.className = 'on widen';
-    setTimeout(function () { im.removeAttribute('style'); im.className = 'on'; }, 540);
+    setTimeout(function () { im.removeAttribute('style'); im.classList.remove('widen'); }, 540);
   }
   function lesWay(ch, close) {
     var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : (d.b || d.im) && !isDay() ? 520 : 160, t;      /* in the light mode the topic itself opens the window on */
@@ -2375,6 +2377,7 @@
   function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window; behind a simulation there is none */
     var p = APP.querySelector('.les:not(.over)>.les-page.photo'), im = p && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
     if (!im) return;
+    if (p.matches('.doc') && !isDay() && !still()) { widen(im, eye()); p.parentNode.classList.add('over'); return; }      /* the round window of a study page opens until it is the whole screen */
     BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; BG.className = 'on'; BG.textContent = ''; im.className = 'on kept'; BG.appendChild(im); p.parentNode.classList.add('over');
     setTimeout(function () { im.classList.remove('kept'); }, 760);      /* for as long as the next screen comes (fx.css, the light mode) */
     if (window.CampusDepth) CampusDepth.move(BG, im);
@@ -2422,6 +2425,7 @@
         glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
         mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
+        views: readView(),
         speed: atSpeed, plays: setting('a'),      /* the films of a lesson, as the learner set them */
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         Question: Question, amount: amount, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
