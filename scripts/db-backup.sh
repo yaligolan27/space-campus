@@ -2,6 +2,7 @@
 # גיבוי מוצפן של בסיס הנתונים אל מחוץ ל-Supabase: קובץ אחד, campus-backup-<תאריך>.tar.gpg.
 #
 # בפנים: כל הסכמות של הקמפוס (מבנה, הרשאות ונתונים) ומשתמשי הכניסה. בלי מיקום הבסיס (campus_private.geofences),
+# בלי הכתובות של המכשירים שמקבלים את ההתראה היומית (campus_private.notice_*),
 # ובלי העותקים היומיים שבתוך בסיס הנתונים (campus_backup), שהם עצמם גיבוי.
 # הקובץ מוצפן ב-AES-256 עם סיסמה. בלי הסיסמה אי אפשר לפתוח אותו, ולכן היא נשמרת במקום נפרד מהקובץ.
 # שום קובץ לא מוצפן לא נשאר אחרי הריצה, ושום נתון אישי לא מודפס ליומן.
@@ -33,7 +34,7 @@ PSQL=(psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -X -At)
 # 1. הסכמות של הקמפוס. ההרשאות נשמרות (בלעדיהן האתר לא עובד אחרי החזרה), הבעלות לא (היא של מי שמחזיר).
 pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner \
   --schema=campus --schema=campus_private --schema=campus_meta --schema=campus_backup \
-  --exclude-table-data='campus_private.geofences' --exclude-table-data='campus_backup.*' \
+  --exclude-table-data='campus_private.geofences' --exclude-table-data='campus_private.notice_*' --exclude-table-data='campus_backup.*' \
   --file="$work/plain/campus.dump"
 
 # 2. משתמשי הכניסה (רק הנתונים: הטבלאות עצמן שייכות ל-Supabase וקיימות בכל פרויקט)
@@ -48,7 +49,7 @@ pg_dump "$SUPABASE_DB_URL" --format=custom --data-only --no-owner --no-privilege
   from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
   where c.relkind = 'r'
     and (n.nspname in ('campus', 'campus_private', 'campus_meta') or (n.nspname = 'auth' and c.relname in ('users', 'identities')))
-    and not (n.nspname = 'campus_private' and c.relname = 'geofences')
+    and not (n.nspname = 'campus_private' and (c.relname = 'geofences' or c.relname like 'notice\\_%'))
   order by 1" > "$work/plain/manifest.txt"
 test -s "$work/plain/manifest.txt"
 

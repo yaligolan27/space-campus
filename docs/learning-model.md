@@ -47,6 +47,7 @@
 python3 tools/build_catalog.py              # תקציר: כמה יחידות, נושאים ומבחנים
 python3 tools/build_catalog.py --check      # נכשל אם התוכן השתנה והקטלוג שבמיגרציות לא
 python3 tools/build_catalog.py --migration  # כותב מיגרציית קטלוג חדשה
+python3 tools/build_catalog.py --secret ID  # מדפיס את הקטלוג של קורס מוסתר, למאגר הפרטי (docs/adding-a-course.md)
 ```
 
 בקטלוג שני קורסים: `apollo` (13 יחידות, 69 נושאים, 253 רעיונות, 86 מבחנים) ו-`space2`, "הכשרת חלל", שנטען **מוסתר** לפי ההחלטה מ-14.12.2026. קורס מוסתר לא מופיע ב-`my_courses()` ואי אפשר להירשם אליו. מחזירים אותו עם `select campus.admin_set_course('space2', '{"status":"active"}')`.

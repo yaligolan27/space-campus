@@ -25,7 +25,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>קמפוס חלל</title>
 <meta name="theme-color" content="#02040B">
-<!-- The icon a phone puts on the home screen when the site is saved there as an app (campus/assets/img/campus-logo.svg is the drawing) -->
+<!-- The campus as an app on a phone: its icon (campus/assets/img/campus-logo.svg is the drawing), and the manifest that opens it in a window of
+     its own. An iPhone gives a notice only to such a window (maslul/notice.js). The in-person system has a manifest of its own (spaceName() in app.js) -->
+<link rel="manifest" href="../assets/campus.webmanifest">
 <meta name="apple-mobile-web-app-title" content="קמפוס חלל">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/campus-logo-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-logo-192.png">
