@@ -758,6 +758,7 @@
     mine = ++BG_TURN;
     function show() {
       if (mine !== BG_TURN) return;
+      if (!im.naturalWidth) { im.remove(); return; }      /* it did not come: the one before stays */
       var b = from && !still() && (from.isConnected ? from.getBoundingClientRect() : 'left' in from && from), g, r;
       if (b && b.width) {
         g = im.getBoundingClientRect(); r = Math.min(g.width, g.height) / 2;
@@ -1348,6 +1349,8 @@
   function shuffled(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; } return o; }
   function numOf(v) { var x = parseFloat(String(v || '').replace(/[,\s׳']/g, '').replace(/[^\d.eE+-]/g, '')); return isFinite(x) ? x : NaN; }
   var UNITS = { N: 'ניוטון', 'N·s': 'ניוטון-שנייה' };      /* written in letters in some of the questions, whose words say them in full */
+  /* a number and its unit, as they are written in Hebrew: "25°", "38%", "פי 4", "700 ק"מ" */
+  function amount(n, u) { return !u ? String(n) : u === 'פי' ? u + ' ' + n : n + (/^[°%]/.test(u) ? '' : ' ') + u; }
   /* q: {type mcq|num, q, options, ok, why[], a, explain, answer, tol (a share of it) or abs (a distance), unit}. Draws into host */
   function Question(q, opts) {
     if (UNITS[q.unit]) q.unit = UNITS[q.unit];
@@ -1359,7 +1362,8 @@
           return '<button type="button" class="opt" role="radio" aria-checked="false" data-opt="' + oi + '"><i>' + LETTERS[k] + '</i><span>' + prose(q.options[oi]) + '</span></button>';
         }).join('') + '</div>';
       } else {
-        h += '<label class="numin"><span class="sr">התשובה</span><input type="text" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="מספר"' + '>' + (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') + '</label>';
+        var u = q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '', x = '<input type="text" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="מספר">';
+        h += '<label class="numin"><span class="sr">התשובה</span>' + (q.unit === 'פי' ? u + x : x + u) + '</label>';
       }
       return h;
     };
@@ -1392,7 +1396,7 @@
     };
     self.why = function () {                    /* what to say after the check */
       var w = q.type === 'mcq' && self.picked != null && !self.ok && q.why && q.why[self.picked] ? q.why[self.picked] : '';
-      var a = q.type === 'mcq' ? q.options[q.ok] : (q.a || q.answer + (q.unit ? ' ' + q.unit : ''));
+      var a = q.type === 'mcq' ? q.options[q.ok] : (q.a || amount(q.answer, q.unit));
       return { right: a, text: (w ? w + ' ' : '') + (q.explain || ''), marked: q.type === 'mcq' };
     };
     return self;
@@ -2187,7 +2191,7 @@
         mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
-        Question: Question, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
+        Question: Question, amount: amount, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
         slow: way.slow, here: function () { setTimeout(function () { if (LES === me) { bare(); BGL.out(true); nothingBeyond(); } }, 600); },      /* its first photograph is on the screen, and the one of the screen before is not needed any more */
         share: function () { var p = progress(state(), ch); return p.proven ? 1 : p.done / (p.of + 1); },      /* how much of the chapter is behind: its ring */
         knew: function (q) { change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); },      /* the question of a step was answered right */

@@ -456,6 +456,12 @@ if (want(10)) {
     check('a chapter that did not come says so, with a way to ask again and a way back', await p.locator('[data-retry]').count() === 1 && await p.locator('.les-back').count() === 1 && await p.getAttribute('#app', 'aria-busy') === null);
     how = ''; await p.click('[data-retry]'); await inTopic(p); check('asked again, it is here', await p.locator('[data-retry]').count() === 0);
     await v.ctx.close();
+    /* the photographs of the steps do not come: the one of the chapter stands behind them, never a broken picture on a dark screen */
+    const u = await open('#/course/spaceeng'), q = u.page; await u.ctx.route('**/spaceeng/*/img/**', (r) => r.abort());
+    await q.evaluate(() => { location.hash = '#/lesson/hn01/L1/s1'; }); await inTopic(q); await tick(q, 1200);
+    const seen = await q.evaluate(() => [...document.querySelectorAll('.les-bg img')].map((i) => [i.getAttribute('src').replace(/\?.*/, '').split('/').pop(), i.naturalWidth > 0]));
+    check('a photograph that did not come leaves the one of the chapter behind the words', seen.length === 1 && seen[0][0] === 'hn01.webp' && seen[0][1], J(seen));
+    await u.ctx.close();
   }
 }
 

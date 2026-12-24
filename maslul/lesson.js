@@ -89,11 +89,15 @@
       var b = on ? $('.les-shut') : null; if (b) b.focus({ preventScroll: true });
     }
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
-       into the next, and the one before leaves only when the new one is there */
+       into the next, and the one before leaves only when the new one is there. One that did not come leaves the one before
+       where it is, and where there is none, the photograph of the chapter comes instead */
     function photo(src) {
       var last = [].slice.call(bg.querySelectorAll('img')).pop(), was = [].slice.call(bg.children), im;
       if (!src || (last && last.getAttribute('src') === src)) return;
-      function there() { im.className = 'on'; if (root.matches('.over')) { root.classList.remove('over'); K.here(); } setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700); }
+      function there() {
+        if (!im.naturalWidth && (last || src !== ch.pic)) { im.remove(); if (!last) photo(ch.pic); return; }
+        im.className = 'on'; if (root.matches('.over')) { root.classList.remove('over'); K.here(); } setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700);
+      }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
       if (!last) im.className = 'on';
       if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
@@ -318,7 +322,7 @@
       t.ok.forEach(function (o, j) { if (o.with != null && !got[o.with].ok) got[j].ok = false; });
       won = got.every(function (g) { return g.ok; });
       [].forEach.call(p.el.querySelectorAll('.les-goals li'), function (li, j) {
-        li.classList.toggle('ok', got[j].ok); li.lastChild.textContent = t.ok[j].u && typeof got[j].v === 'number' ? got[j].v.toLocaleString('en-US') + ' ' + t.ok[j].u : '';
+        li.classList.toggle('ok', got[j].ok); li.lastChild.textContent = t.ok[j].u && typeof got[j].v === 'number' ? K.amount(got[j].v.toLocaleString('en-US'), t.ok[j].u) : '';
       });
       mini.innerHTML = p.el.querySelector('.les-goals').innerHTML; [].forEach.call(mini.children, function (li, j) { li.className = got[j].ok ? 'ok' : ''; });
       if (won && !p.won) { p.won = true; p.el.querySelector('.les-won').innerHTML = '<p><b>' + (p.shown ? 'כך זה עובד.' : 'פתרתם.') + '</b> ' + esc(t.done || '') + '</p>'; tips(p); if (!p.shown && window.CampusFx) window.CampusFx.play('done'); settle(); reach(p.el.querySelector('.les-won')); }
@@ -548,7 +552,7 @@
       settle(); reach(f.firstChild);
     }
     function seen(p) {                                           /* after a question that opened a step: what was guessed, what it really is, and why */
-      var g = p.of, Q = g.Q || K.Question(g.was), w = Q.why(), mine = Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : Q.picked + (g.q.unit ? ' ' + g.q.unit : '');
+      var g = p.of, Q = g.Q || K.Question(g.was), w = Q.why(), mine = Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : K.amount(Q.picked, g.q.unit);
       p.el.innerHTML = '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? K.prose('ניחשתם: ' + mine) : 'התשובה') + '</p><h3 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + K.prose(w.right) + '</h3>' + (w.text ? '<p>' + K.prose(w.text) + '</p>' : '') + p.h + (p.more || '');
       K.mark(p.el, marked); fits(p.el);
     }

@@ -499,7 +499,8 @@ def item(q, base=None):
         unit = plain(src.get("unit"))
         return {
             "type": "num", "q": plain(src.get("prompt")), "answer": repr(ans), "tol": round(max(abs(tol / ans), 0.005), 4), "unit": unit,
-            "a": (num_text(ans) + ("" if unit[:1] in ("°", "%") else " ") + unit).strip(), "explain": plain(src.get("explanation")),
+            "a": "פי " + num_text(ans) if unit == "פי" else (num_text(ans) + ("" if unit[:1] in ("°", "%") else " ") + unit).strip(),
+            "explain": plain(src.get("explanation")),
         }
     return None
 
@@ -1245,9 +1246,24 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
 """
 
 
+def sims_fonts():
+    """The fonts of the page of a simulation. The drawings name the two fonts of the first version: "Noto Sans Hebrew" for
+    words and "Handjet", digits made of dots, for numbers. Here both names lead to Rubik, the font of the screens around them.
+    A digit of Handjet is narrow, so under its name Rubik is set smaller and a number keeps about the place it had."""
+    faces = [x for x in (ROOT / "campus" / "assets" / "fonts" / "fonts.css").read_text(encoding="utf-8").splitlines() if x.startswith("@font-face")]
+    rubik = [x for x in faces if "font-family:'Rubik';" in x]
+    if len(rubik) != 2:
+        raise SystemExit("fonts.css: the simulations need the two faces of Rubik (Hebrew and Latin)")
+    out = [x for x in faces if "font-family:'STIX " in x] + rubik
+    for name, size in (("Noto Sans Hebrew", ""), ("Handjet", "size-adjust:76%;")):
+        out += [x.replace("'Rubik'", f"'{name}'").replace("font-weight:300 900;", "font-weight:100 900;" + size) for x in rubik]
+    return "\n".join(out).replace("url(", "url(../../assets/fonts/") + "\n"
+
+
 def build_sims(out, course, sims_by_slug):
     d = out / SIMS
     d.mkdir(parents=True, exist_ok=True)
+    (d / "fonts.css").write_text(sims_fonts(), encoding="utf-8")
     css = "\n".join((ENGINE / f).read_text(encoding="utf-8") for f in ("tokens.css", "campus.css", "mobile.css") if (ENGINE / f).is_file()) + EMBED_CSS
     (d / "engine.css").write_text(css, encoding="utf-8")
     (d / "engine.js").write_text((ENGINE / "campus.js").read_text(encoding="utf-8"), encoding="utf-8")
@@ -1267,7 +1283,7 @@ def build_sims(out, course, sims_by_slug):
         (d / f"{slug}.html").write_text(
             '<!doctype html>\n<html lang="he" dir="rtl" class="theme-dark">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n'
-            f'<title>סימולציה · {esc(course["name"])}</title>\n<link rel="stylesheet" href="../../assets/fonts/fonts.css">\n'
+            f'<title>סימולציה · {esc(course["name"])}</title>\n<link rel="stylesheet" href="fonts.css">\n'
             '<link rel="stylesheet" href="engine.css">\n</head>\n<body>\n<figure class="sim" id="fig"></figure>\n<div id="tip" class="tip" role="tooltip"></div>\n'
             f'<script src="engine.js"></script>\n<script src="{esc(slug)}.js"></script>\n<script src="embed.js"></script>\n</body>\n</html>\n', encoding="utf-8")
 
