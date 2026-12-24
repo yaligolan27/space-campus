@@ -186,13 +186,31 @@ try {
   for (const [k, name, team, rank, age, consent] of people) {
     S[k] = await session(k + '@example.com', name);
     await rpc(S[k], 'register', { p_full_name: name, p_phone: '05000001' + String(10 + people.findIndex((p) => p[0] === k)), p_org: {}, p_accept: true });
-    await rpc(S[k], 'request_enrollment', { p_cohort: cohort, p_answers: { team, rank, age }, p_location_consent: consent });
+    if (k !== 'tal') await rpc(S[k], 'request_enrollment', { p_cohort: cohort, p_answers: { team, rank, age }, p_location_consent: consent });      /* tal asks below, while a commander looks */
   }
   S.dana = await session('dana@example.com');
   S.admin = await session('yahli@example.com');
 
   /* ============ 4. the admin decides the requests ============ */
   console.log('4. admin: requests');
+  /* two more screens of the trainee stay open while the request waits: the account page and the door of the course system */
+  const waits = [];
+  for (const path of ['/account/', '/maslul/#/sys']) {
+    const w = await open(browser, { name: 'waiting ' + path, phone: true, session: S.dana });
+    await w.page.clock.install(); await w.page.goto(WEB + path); waits.push(w);
+  }
+  /* and a commander already looks at the requests when the last one arrives */
+  const early = await open(browser, { name: 'requests, open', session: S.admin });
+  await early.page.clock.install(); await early.page.goto(WEB + '/apollo-system/staff/#requests');
+  await early.page.locator('.req').first().waitFor();
+  const had = await early.page.locator('.req').count();
+  await rpc(S.tal, 'request_enrollment', { p_cohort: cohort, p_answers: { team: 'גמא', rank: 'סמל', age: 20 }, p_location_consent: true });
+  await early.page.clock.fastForward(31000);
+  await early.page.locator('.req', { hasText: 'טל שפירא' }).waitFor({ timeout: 8000 });
+  ok((await early.page.locator('.req').count()) === had + 1, 'requests: a new request appears on a screen that is already open');
+  await early.context.close();
+  await waits[0].page.getByText('ממתינה לאישור').waitFor();
+  await waits[1].page.getByRole('heading', { name: 'הבקשה שלך מחכה לאישור' }).waitFor();
   await pa.goto(WEB + '/apollo-system/staff/#requests');
   await pa.locator('.req').first().waitFor();
   ok((await pa.locator('.req').count()) === 7, 'requests: seven requests are waiting');
@@ -206,6 +224,12 @@ try {
   };
   await approve('דנה לוי', 'רון אברהם'); await approve('יואב כהן', 'רון אברהם'); await approve('נועה מזרחי', 'רון אברהם');
   await approve('עומר פרץ', 'שירה דהן'); await approve('מאיה ביטון', 'שירה דהן'); await approve('איתי אזולאי');
+  for (const w of waits) await w.page.clock.fastForward(25000);
+  await waits[1].page.clock.fastForward(5000);
+  await waits[0].page.getByText('הבקשה אושרה, ומערכת הקורס פתוחה לך').waitFor({ timeout: 8000 });
+  await waits[1].page.locator('#tCal').waitFor({ timeout: 8000 });
+  ok(true, 'an approved request opens the course on the screens that waited for it, without loading them again');
+  for (const w of waits) await w.context.close();
   const last = pa.locator('.req', { hasText: 'טל שפירא' });
   await last.getByRole('button', { name: 'לדחות' }).click();
   await pa.locator('dialog textarea').fill('המחזור מלא. נשמח לראות אותך במחזור הבא.');

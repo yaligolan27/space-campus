@@ -90,7 +90,7 @@
     var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.1, value: 51.6, unit: '°', digits: 1 });
     var pick = api.choice({ label: 'מסלול', options: [{ value: 'leo', label: 'נמוך, 500 ק"מ' }, { value: 'mol', label: 'מולניה' }, { value: 'gps', label: 'GPS' }], value: 'leo', onChange: function (v) { orbit = v; } });
     var out = api.readout();
-    api.note('שתי נוסחאות הספר, לאותו גובה ולאותה אקסצנטריות, בכל הנטיות. שים לב שהסקאלה של הציר האנכי מתחלפת עם המסלול. במסלול מעגלי אין פריגיאה של ממש, והקצב הכחול מתאר מה יקרה לאליפסה ברגע שהמסלול יתארך מעט.');
+    api.note('שתי נוסחאות הספר, לאותו גובה ולאותה אקסצנטריות, בכל הנטיות. שימו לב שהסקאלה של הציר האנכי מתחלפת עם המסלול. במסלול מעגלי אין פריגיאה של ממש, והקצב הכחול מתאר מה יקרה לאליפסה ברגע שהמסלול יתארך מעט.');
     api.onState(function (s) { if (s.orbit != null && ORBITS[s.orbit]) { orbit = s.orbit; pick.set(s.orbit); } if (s.inc != null) inc.set(s.inc); });
     function box() { var O = ORBITS[orbit], u = Math.abs(K.nodeRate(O[1], O[2], 0)); return { x0: 50, y0: cv.w < 480 ? 62 : 16, x1: cv.w - 14, y1: cv.h - 40, xmin: 0, xmax: 180, ymin: -1.3 * u, ymax: 2.2 * u }; }
     /* Both points are handles: dragging either one sideways sets the inclination. Near the dashed lines (63.4°, 90°, 116.6°) it snaps onto them. */

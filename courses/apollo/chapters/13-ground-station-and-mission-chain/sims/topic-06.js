@@ -117,7 +117,7 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.5), T = TGT0.map(function (q) { return q.slice(); }), policy = 'prio';
     var rt = api.slider({ label: 'מהירות הסיבוב של הלוויין', min: 0.5, max: 5, step: 0.1, value: 1.5, unit: '° בשנייה', digits: 1 });
     var pc = api.choice({ label: 'סדר המילוי', value: 'prio', options: [{ value: 'prio', label: 'לפי עדיפות' }, { value: 'first', label: 'לפי הסדר ביעף' }], onChange: function (v) { policy = v; } });
-    api.button('החזר את המטרות', function () { T = TGT0.map(function (q) { return q.slice(); }); });
+    api.button('החזירו את המטרות', function () { T = TGT0.map(function (q) { return q.slice(); }); });
     var out = api.readout();
     api.note('יעף של שתי דקות מעל אזור אחד. כל מטרה צריכה 8 שניות צילום, ואפשר לצלם אותה עד 10 שניות לפני או אחרי הרגע שבו הלוויין עובר מולה. בין מטרה למטרה הלוויין מסתובב ומתייצב עוד 3 שניות. המספרים להמחשה; המתכנן ממלא את התכנית מטרה אחרי מטרה, לפי הסדר שנבחר.');
     api.onState(function (s) { if (s.rate != null) rt.set(s.rate); if (s.policy != null) pc.set(s.policy); if (s.reset) T = TGT0.map(function (q) { return q.slice(); }); });

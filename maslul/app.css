@@ -22,13 +22,19 @@
 }
 /* a sheet that lies over the photograph (the menu under the letter, the contents and the glossary of a lesson, a box of a word, a
    dialog): the photograph is felt through it, soft, and the words on it are read whatever stands behind. Where less transparency
-   was asked for, or the browser can't, it has its full colour */
+   was asked for, or the browser can't, it has its full colour. In -webkit-backdrop-filter the value itself is written: an older
+   Safari does not read a variable there */
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   @media not ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){:root{--glass-a:72%;--glass-f:blur(28px) saturate(1.5)}}
 }
 :root,.les{--glass:color-mix(in srgb,var(--sf) var(--glass-a),transparent);--glass2:color-mix(in srgb,var(--sf2) var(--glass-a),transparent);--rim:color-mix(in srgb,var(--ink) 13%,transparent)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}           /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}      /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
+/* a finger: what is pressed answers at once, in the campus's own way and not with the blue box of the browser; a second press does
+   not zoom, and a long one does not mark the words of a button. A term inside a paragraph is part of its text and can be marked */
+a,button,summary,label{touch-action:manipulation}
+.btn,.nav-i,.tab,.opt,.iconbtn,.fx-btn,.av,.pw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:none){:is(a,button,summary):active:not([disabled],.tab){opacity:.7}}
 body{margin:0;font-family:var(--m-font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;text-align:start;min-height:100svh;padding-bottom:var(--foot);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,p{margin:0}
 h1,h2,h3{text-wrap:balance}
@@ -63,9 +69,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
    sky goes with every colour. The shade of #bg lies over it, so every word on such a screen stands on it and is easy to read
    (tools/e2e_maslul.mjs measures that). A lesson, an exam and a practice round stay plain. */
 :root[data-sky]{--bg:color-mix(in srgb,var(--m-bg) 62%,#000000)}
-:root[data-sky] body:has(#bar)::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
+:root[data-sky] body:has(#bar):not(:has(.sky-me))::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
 :root[data-sky] body:has(#bar)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
-:root[data-sky] body:has(#bar) #bg:not(.on,.full)::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
+:root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
 
 /* ---- buttons, links, chips ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:99px;border:0;background:var(--pri);color:var(--on-pri);font-weight:600;font-size:19px;line-height:1.2;white-space:nowrap}
@@ -109,7 +115,7 @@ header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:
 .nav-i:focus-visible,.menu-i:focus-visible{outline-offset:-3px;border-radius:99px}
 .who{position:relative;flex:none;margin-inline-start:auto}
 #bar .nav + .who{margin-inline-start:0}
-.menu{position:absolute;inset-inline-end:0;top:54px;width:264px;max-height:calc(100svh - 96px);overflow-y:auto;padding:8px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim)}
+.menu{position:absolute;inset-inline-end:0;top:54px;width:264px;max-height:calc(100svh - 96px);overflow-y:auto;padding:8px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim)}
 .menu-h{padding:8px 14px 12px;margin-bottom:6px;border-bottom:1px solid var(--hair)}
 .menu-h b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu-h small{display:block;font-size:14px;color:var(--mut)}
@@ -180,7 +186,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .home .lead,.course .lead,.chw,.shelf{text-shadow:0 0 18px color-mix(in srgb,var(--bg) 55%,transparent)}
 .fml{white-space:nowrap}      /* a short formula inside a sentence: prose() */
 .home .lead,.course .lead{position:relative;z-index:0}
-.home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-70px,calc(704px + var(--pad) - 100vw));z-index:-1;background:var(--v5);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read */
+.home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-170px,calc(704px + var(--pad) - 100vw));z-index:-1;--s:var(--v5);--a:min(620px,100% - 130px);background:linear-gradient(270deg,var(--s) var(--a),color-mix(in srgb,var(--s) 82%,transparent) calc(var(--a) + (100% - var(--a))*.28),color-mix(in srgb,var(--s) 55%,transparent) calc(var(--a) + (100% - var(--a))*.55),color-mix(in srgb,var(--s) 17%,transparent) calc(var(--a) + (100% - var(--a))*.82),transparent);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read; beyond them it ends slowly, so the light of the photograph has no edge */
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:32px;text-shadow:none}
 .acts .btn{min-width:180px}
 /* the round window (porthole() in app.js): a photograph, and round it a ring of how far it is: amber on the way, white when all of
@@ -195,6 +201,34 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .pw .p{stroke:var(--sun);stroke-width:4.5;stroke-linecap:round}
 .pw.full .p{stroke:var(--ink);stroke-width:3}
 .pw.off img{filter:grayscale(1);opacity:.4}
+/* the windows of what was finished (rim() in app.js): its own is large, in the middle of the room beside the words, and the ones
+   before it and after it stand on the same rim as in the wheel of a course. The photograph itself comes into the large one (lid()),
+   and behind them is the place they all belong to, far and dark (.beyond). On a phone (the rules of .player here, and lesson.css) the
+   rim lies above the words: the way goes to the left, and it leans down */
+.rim{--w:min(44svh,27vw,470px);--s:calc(var(--w)*.3);--cx:calc((100vw - var(--col))/2);--ax:0;--ay:1;--bx:-1;--by:0;pointer-events:none}
+.rim ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.rim li{--n:max(var(--d),-1*var(--d));--on:calc(var(--g)*(var(--w)/2 + var(--s)/2 + 30px) + (var(--d) - var(--g))*(var(--s) + 20px));--off:calc(var(--w)*.055*var(--n)*(1 + var(--n)));
+  position:absolute;left:calc(var(--cx) + var(--on)*var(--ax) + var(--off)*var(--bx));top:calc(var(--cy) + var(--on)*var(--ay) + var(--off)*var(--by));width:var(--s);height:var(--s);margin:calc(var(--s)/-2)}
+.rim .now{width:var(--w);height:var(--w);margin:calc(var(--w)/-2)}
+.rim .pw{width:100%}
+.rim .now circle{stroke-width:.8}
+.rim .now .p{stroke-width:1.7}
+.rim .held .pw>i{visibility:hidden}      /* the photograph itself stands in this one */
+.rim :is(a,.a){position:relative;display:block;border-radius:50%;color:var(--ink);text-decoration:none;pointer-events:auto}
+.rim .t{position:absolute;right:calc(100% + 16px);top:50%;width:max-content;max-width:calc(var(--cx) - var(--off) - var(--s)/2 - 40px);transform:translateY(-50%);text-align:start;line-height:1.28}
+.rim .t b{display:block;font-size:18px;font-weight:500;text-wrap:balance}
+.rim .t small{display:block;margin-bottom:2px;font-size:15px;color:var(--mut)}
+.rim li:not([style*="--g:1"]) .t{color:var(--mut)}
+@media (hover:hover){.rim a:hover .rg circle:first-child{stroke:var(--ink)}.rim a:hover .t{color:var(--ink)}}
+.beyond{position:absolute;inset:0;overflow:hidden}
+.beyond img{width:100%;height:100%;object-fit:cover;display:block}
+.beyond::after{content:"";position:absolute;inset:0}
+/* at the end of an exam (toWindow() in app.js) */
+body>.beyond{position:fixed;z-index:-2}
+body>.beyond::after{background:linear-gradient(270deg,var(--v9),var(--v8) 40%,var(--v7) 66%)}
+#bg[data-lid="shut"]::before,#bg[data-lid="shut"]::after{opacity:0}
+#bg[data-lid="away"]{visibility:hidden}
+.player .rim{--cy:calc(50svh + 38px);position:fixed;inset:0 auto 0 0;width:calc(100vw - var(--col));-webkit-mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent)}
 /* the courses at the foot of the home, a window for each, and the daily practice beside them */
 .shelf{display:flex;align-items:flex-end;gap:18px 30px;min-width:0}
 .crss{display:flex;align-items:flex-start;gap:26px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:10px;margin:-10px;scroll-snap-type:x proximity}
@@ -274,9 +308,9 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (hover:hover){.tps a:hover{color:var(--ink)}}
 /* the wheel of the chapters (wheel() in app.js sets every window on its rim): it stands at the side of a wide screen, from the
    top of the window to its foot, and the chosen chapter is the large window in the middle */
-.chw{position:relative;z-index:0;min-width:0;align-self:stretch;margin-top:calc(-1*var(--barh))}
+.chw{position:relative;z-index:0;min-width:0;align-self:stretch;margin-top:calc(-1*var(--barh));display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
 .chw::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--v7),var(--v7) 44%,var(--v5) 66%,transparent)}      /* the names on the wheel stand on a shade of their own: the photograph under them may be bright */
-.chs{--w:118px;position:relative;list-style:none;margin:0;padding:calc(50svh - 43px) 0;height:100svh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%);mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%)}
+.chs{--w:118px;--hh:min(100svh,900px);position:relative;list-style:none;margin:0;padding:calc(var(--hh)/2 - 43px) 0;height:var(--hh);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%);mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%)}
 .chs::-webkit-scrollbar{display:none}
 .chs li{height:86px;padding-inline-start:12px;scroll-snap-align:center;overflow-x:clip;overflow-y:visible}      /* clip: what the arc carries out of the box must not make a sideways scroll, a press on a far chapter then moved the whole wheel aside and cut it */
 .chs button{display:flex;align-items:center;gap:20px;width:100%;height:86px;padding:0;border:0;background:none;text-align:start;color:var(--ink2);will-change:transform}
@@ -295,8 +329,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (hover:hover){.chs button:hover{color:var(--ink)}.chs button:not(.on):hover .rg circle:first-child{stroke:var(--ink)}}
 
 /* ---- a wide screen that is not so wide: the emblems leave the bar, and the names come closer ---- */
-@media (max-width:1240px){#bar .emblems{display:none}#bar .nav-i{padding:0 14px}}
-@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
+@media (max-width:1240px){#bar .emblems{display:none}#bar .nav-i{padding:0 14px}.course .lead::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
+@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.course .lead::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
 
 /* ---- a low window (a laptop with the bars of a browser): everything gives a little, and on the page of a course the list of
    topics is the one that rolls, so that the button is always in view ---- */
@@ -312,6 +346,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .tps::-webkit-scrollbar{display:none}
   .tps a{min-height:36px;font-size:17px}
   .course .acts{margin-top:8px}
+  .rim~.stage .tally .all{display:none}      /* the end of an exam: only what was missed is listed, and the button is in view */
 }
 
 /* ---- a phone: the photograph stands above, the words come under it, and the places are at the foot ---- */
@@ -328,7 +363,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
   #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
   #bg::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
-  :root[data-sky] body:has(#bar) #bg:not(.on,.full)::after{background:var(--v7)}
+  body:has(.done-s>.tally):not(:has(.rim)) #bg::before{opacity:.8}      /* the topics of an exam reach high over the photograph */
+  :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:var(--v7)}
   .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;line-height:1.2;color:var(--mut);background:none;border:0;white-space:nowrap}
   .tab.on{color:var(--ink);font-weight:500}
@@ -342,7 +378,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .cols{gap:26px}
   .col-side{max-width:none}
   .home{padding:0 20px 14px}
-  .home .lead::before,.course .lead::before{inset:-4px -20px 30%;filter:blur(24px)}
+  .home .lead::before,.course .lead::before{inset:-20px -20px 30%;background:var(--v5);filter:blur(24px)}      /* the words fill the width here */
   .home .lead{align-self:end;padding:0 0 22px;max-width:none}
   .home h1{font-size:38px}
   .home .lead p{font-size:18px;margin-top:12px}
@@ -437,7 +473,9 @@ body.in-player{--foot:0px}
 .ask .kick{margin-bottom:12px}
 .pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:24px}
 .pfoot .btn{min-width:180px}
-/* words that are longer than the window: the button stays in view at its foot */
+/* words that are longer than the window: they pass out of sight before they meet the words of the bar, and the button stays in
+   view at the foot. The ground of the bar is only on the side of the words */
+.long .ptop::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 64%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px));mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px))}
 .long .pfoot{position:sticky;bottom:0;z-index:5;margin-top:auto;padding-block:26px 18px;background:linear-gradient(0deg,var(--bg) 70%,transparent)}
 .long .stage{padding-bottom:0}
 
@@ -498,7 +536,7 @@ body.in-player{--foot:0px}
 .ask>.done-s>.note{margin-top:14px}
 /* how each topic went in an exam: a mark for a question, white for a right one, and what was missed waits (amber) */
 .tally{list-style:none;margin:26px 0 0;padding:0;max-width:600px}
-.tally li{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:46px;border-top:1px solid var(--hair);font-size:18px;line-height:1.3}
+.tally li{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:46px;padding-block:6px;border-top:1px solid var(--hair);font-size:18px;line-height:1.3}
 .tally li:first-child{border-top:0}
 .tally .mk{flex:none;display:flex;gap:6px}
 .tally .mk i{width:20px;height:4px;border-radius:2px;background:var(--sun)}
@@ -602,21 +640,45 @@ body.in-player{--foot:0px}
 .nbk ul+h2+p{margin-bottom:12px}
 .nbk-no b{font-weight:600;color:var(--ink)}
 
+/* a low window, or a small phone: a question with its answers, and how an exam went with its button, are seen whole */
+@media (max-width:760px) and (max-height:700px){
+  .pfoot:has(.lnk){flex-wrap:nowrap;gap:16px}
+  .pfoot:has(.lnk) .btn{flex:1 1 0;width:auto;min-width:0;padding-inline:12px}
+  .pfoot .lnk{flex:none;margin:0;font-size:16px}
+}
+@media (min-width:761px) and (max-height:700px){
+  .ask .q-t{font-size:clamp(23px,1.9vw,30px)}
+  .ask .opts{gap:8px}
+  .ask .opt{min-height:50px;padding-block:8px}
+  .pfoot{margin-top:18px}
+  .stage:has(>.done-s,>.ask>.done-s){padding-bottom:16px}
+  .done-s>p{margin-top:8px;font-size:19px}
+  .done-s h1+p{margin-top:12px}
+  .tally{margin-top:14px}
+  .tally li{min-height:37px;padding-block:4px;font-size:17px}
+  .done-s .acts{margin-top:18px}
+  .done-s>.note{margin-top:14px}
+}
+
 @media (max-width:760px){
   .player,.plc,.md{--col:100%}
   .ptop{gap:12px;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0 14px}
   .ptop .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .ptop-m{flex:0 1 auto}
-  .ptop:has(.steps:not(:empty)) .back{flex:0 0 58px}
+  .ptop:has(.steps:not(:empty)) .back{flex:0 0 clamp(42px,58px - (390px - 100vw)*.5,58px)}
+  .ptop-t{font-size:clamp(15px,4.4vw,17px)}
   .ptop:has(.steps:not(:empty)) .ptop-m{flex:1}
   .ptop:has(.steps:not(:empty)) .ptop-e{flex:none}
-  .ptop .left{font-size:16px}
-  .long .ptop{background:linear-gradient(var(--bg) 56%,transparent)}      /* the words under it pass out of sight before they meet its own */
+  .ptop .left{font-size:clamp(14.5px,4.1vw,16px)}
   .stage{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px))}
   .stage:has(>.done-s){justify-content:flex-start;padding-top:24px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   /* over a photograph the words stand at its foot, as on the home; under the Earth or a film they begin right below it */
-  .player:not(:has(.trip,.reel)) .done-s>h1{margin-top:auto}
-  .player:not(:has(.trip,.reel)) .done-s>.acts{margin-top:4px}
+  .player:not(:has(.trip,.reel,.rim)) .done-s>h1{margin-top:auto}
+  .player:not(:has(.trip,.reel,.rim)) .done-s>.acts{margin-top:4px}
+  .player .rim{--w:min(46vw,24svh);--s:calc(var(--w)*.32);--cx:50vw;--cy:calc(var(--w)/2 + 10px);--ax:-1;--ay:0;--bx:0;--by:1.6;position:relative;inset:auto;flex:none;width:100%;height:calc(var(--w) + 26px);overflow-x:clip;overflow-y:visible;-webkit-mask-image:none;mask-image:none}
+  body>.beyond::after{background:linear-gradient(0deg,var(--bg) 30%,var(--v9) 52%,var(--v7) 80%)}
+  .rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .rim~.stage .tally .all{display:none}      /* the windows took their room: only what was missed is listed */
   .ask:has(>.done-s){margin-top:auto;padding-top:24px}
   .ask:has(>.done-s)+.pfoot{margin-top:4px}
   .ask{font-size:19px;padding-top:var(--top,24px)}
@@ -802,7 +864,7 @@ body.in-player{--foot:0px}
 .sc-nowl{position:absolute;inset-inline:0;height:2px;margin-top:-1px;background:var(--sun);pointer-events:none}
 .sc-nowl::before{content:"";position:absolute;z-index:5;inset-inline-start:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--sun)}
 /* the card of a session, beside it */
-.sc-pop{position:absolute;top:var(--top);z-index:20;width:336px;display:flex;flex-direction:column;gap:4px;padding:12px 18px 14px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim);cursor:default;text-align:start}
+.sc-pop{position:absolute;top:var(--top);z-index:20;width:336px;display:flex;flex-direction:column;gap:4px;padding:12px 18px 14px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim);cursor:default;text-align:start}
 .sc-pop.after{inset-inline-start:calc(100% + 6px)}
 .sc-pop.before{inset-inline-end:calc(100% + 6px)}
 .sc-pop.mid{inset-inline-end:12px;width:min(380px,70%)}
@@ -914,7 +976,7 @@ body.in-player{--foot:0px}
 .me-p{grid-column:1/-1;margin:2px 0 6px;padding:22px 0 18px;border-block:1px solid var(--hair);scroll-margin:calc(var(--barh) + 12px) 0 calc(var(--foot) + 16px)}
 .me-p .tps{max-width:none;margin-top:14px}
 .me-p .tps small{margin-inline-start:auto}
-.me-p .tps a[href]:hover{color:var(--ink)}
+@media (hover:hover){.me-p .tps a[href]:hover{color:var(--ink)}}
 .my .my-m h2{font-size:26px;font-weight:600;line-height:1.2}
 .me-gs{margin-top:10px}
 .me-gs li{padding:0}
@@ -1135,6 +1197,36 @@ body.in-player{--foot:0px}
 .my-s h2{font-size:22px;margin-bottom:14px}
 .me-acts .btn .ic{width:17px;height:17px}
 @media (max-width:1100px){.my-g{grid-template-columns:minmax(0,1fr) 260px;column-gap:44px}}
+/* the sky of the learner (sky.js, mySky() in app.js): every topic that was finished is a star that is lit. On a wide screen it is the
+   whole side that has no words, and stays while the courses roll; under 900px it is the head of the page, and rolls with it */
+:root:has(.sky-me){--e:calc(100vw - 700px - 2*var(--pad))}      /* where the words begin */
+.sky-me{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--e) - 90px),rgba(0,0,0,.34) calc(var(--e) + 90px));mask-image:linear-gradient(90deg,#000 calc(var(--e) - 90px),rgba(0,0,0,.34) calc(var(--e) + 90px))}
+.my.sky{max-width:none;padding-top:0;padding-bottom:0}
+.my.sky .my-g{grid-template-columns:minmax(0,700px) minmax(320px,1fr);gap:0 64px;margin:0}
+.my.sky .my-m{gap:48px;padding:22px 0 70px}
+.my.sky .my-s{position:sticky;top:var(--barh);height:calc(100svh - var(--barh));display:grid;grid-template-rows:minmax(0,1fr) auto;gap:26px;padding-bottom:36px}
+.my-sky{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
+@media (min-width:900px){
+  /* the rows pass under the bar only at the side of the words; the sky goes on up to the edge of the window */
+  body:has(.sky-me) header.bar{background:none}
+  body:has(.sky-me) header.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--e) - 60px),#000 calc(var(--e) + 40px));mask-image:linear-gradient(90deg,transparent calc(var(--e) - 60px),#000 calc(var(--e) + 40px))}
+}
+.my-sky p{position:relative;isolation:isolate;min-height:1.45em;font-size:18px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.my-sky p::before{content:"";position:absolute;inset:-4px -16px;z-index:-1;background:var(--v5);filter:blur(14px)}      /* the Milky Way can pass behind it */
+.my.sky #me-week{position:relative;min-height:104px;padding-inline-start:124px}
+.my.sky .my-w{display:block;margin-bottom:12px}
+.my.sky .my-w .moon{position:absolute;top:0;inset-inline-start:0;width:104px}
+@media (max-width:899px){
+  .sky-me{position:absolute;height:calc(var(--barh) + 170px + var(--sk));-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 110px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 110px),transparent)}
+  :root:has(.sky-me){--sk:clamp(210px,35svh,380px)}
+  .my.sky .my-g{grid-template-columns:minmax(0,1fr);gap:40px;padding:22px 0 80px}
+  .my.sky :is(.my-m,.my-s){display:contents}
+  .my.sky .my-sky{order:1;grid-template-rows:var(--sk) auto;margin-top:-22px}
+  .my.sky .mc{order:2}
+  .my.sky .my-g .lnk{order:3;justify-self:start}
+  .my.sky #me-week{order:4}
+  .my.sky #me-det{order:5}
+}
 @media (max-width:760px){
   /* one column on a phone, in the order of the page: the courses, the week, the details */
   .my-g{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:0}
@@ -1193,7 +1285,7 @@ select.in option{background:var(--sf);color:var(--ink)}
 .mng-tabs{display:flex;gap:4px;border-bottom:1px solid var(--hair);overflow-x:auto;scrollbar-width:none}
 .mng-tabs::-webkit-scrollbar{display:none}
 .mng-tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font-weight:500;font-size:16.5px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
-.mng-tab:hover{color:var(--ink)}
+@media (hover:hover){.mng-tab:hover{color:var(--ink)}}
 .mng-tab.on{color:var(--ink);border-bottom-color:var(--pri)}
 .mng-tab .badge{margin:0}
 .mng-note{padding:13px 18px;border-radius:18px;background:var(--oks)}
@@ -1203,7 +1295,7 @@ select.in option{background:var(--sf);color:var(--ink)}
 .mng-msg .rv-dim{margin-top:0}
 .mng-list{display:flex;flex-direction:column;gap:20px}
 a.mng-c{display:flex;align-items:center;gap:16px}
-a.mng-c:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+@media (hover:hover){a.mng-c:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
 .mng-c b{display:block;font-size:20px;font-weight:600;line-height:1.3}
 .mng-c small{display:block;font-size:15px;color:var(--mut)}
 .mng-chips{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
@@ -1212,7 +1304,7 @@ a.mng-c:hover b{text-decoration:underline;text-decoration-thickness:1px;text-und
 .mng-nums{display:flex;gap:26px;flex:none}
 .mng-nums span{display:flex;flex-direction:column;align-items:center;font-size:15px;color:var(--mut)}
 .mng-nums b{font-size:30px;font-weight:600;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
-a.mng-c:hover .mng-nums b{text-decoration:none}
+@media (hover:hover){a.mng-c:hover .mng-nums b{text-decoration:none}}
 .mng-c>.ic{width:18px;height:18px;color:var(--mut);flex:none}
 .mng-acts{display:flex;flex-wrap:wrap;gap:10px}
 .mng-acts .btn .ic{width:18px;height:18px}
@@ -1229,7 +1321,7 @@ a.mng-c:hover .mng-nums b{text-decoration:none}
 .mng-p b{display:block;font-size:17px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .mng-p small{display:block;font-size:15px;line-height:1.45;color:var(--mut);overflow-wrap:anywhere}
 .mng-x{background:none;border:0;min-height:44px;padding:0;font:inherit;font-size:15.5px;font-weight:500;color:var(--mut);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
-.mng-x:hover{color:var(--corali);text-decoration-color:currentColor}
+@media (hover:hover){.mng-x:hover{color:var(--corali);text-decoration-color:currentColor}}
 .mng-x.warn{padding:0 18px;border-radius:99px;background:var(--corals);color:var(--corali);text-decoration:none}
 .btn.ghost.warn{color:var(--corali)}
 .mng-q{margin:4px 0 6px}
@@ -1239,11 +1331,12 @@ a.mng-c:hover .mng-nums b{text-decoration:none}
 .mng-res ul{margin:6px 0 0;padding-inline-start:18px;font-size:15px;color:var(--ink2)}
 .mng-row{display:flex;align-items:flex-end;gap:12px;margin-top:18px;flex-wrap:wrap}
 .mng-row .grow{flex:1 1 200px}
+.mng-row~.rv-dim,.set-l+.rv-dim{margin-top:12px}
 .mng-lb{display:block;font-size:16px;font-weight:500;color:var(--ink2);margin-bottom:8px}
 .mng-more{flex:none}
 .mng-more>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:15.5px;font-weight:500;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;list-style:none}
 .mng-more>summary::-webkit-details-marker{display:none}
-.mng-more>summary:hover{color:var(--ink);text-decoration-color:currentColor}
+@media (hover:hover){.mng-more>summary:hover{color:var(--ink);text-decoration-color:currentColor}}
 .mng-more[open]{flex:1 1 100%}
 .mng-more-b{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 8px}
 .card.mng-wait{border-top-color:var(--sun)}

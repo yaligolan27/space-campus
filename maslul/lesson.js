@@ -25,6 +25,11 @@
   'use strict';
   var STACK = '(max-width:620px), (max-aspect-ratio:1/1)';      /* the picture above the words; the same line in lesson.css */
 
+  function face(D, key) {                                        /* the photograph of a topic: the one of its first question */
+    var img = '';
+    ((D.topics[key] || {}).parts || []).some(function (x) { return x.m.some(function (m) { return (img = m.pic || ''); }); });
+    return img;
+  }
   function open(app, K) {
     var esc = K.esc, ic = K.ic, pk = K.pk, ch = K.ch, D = K.data;
     var mq = matchMedia(STACK), at = null, ps = [], els = [], marked = {}, cur = -1, t0 = Date.now(), gone = false, later = [];
@@ -33,8 +38,8 @@
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
     (pk.lessons || []).forEach(function (L, i) { ((L.test || {}).forms || []).forEach(function (f) { f.forEach(function (q) { asked[q.id] = { q: q, i: i, key: L.id }; }); }); });
 
-    app.innerHTML = '<div class="les"><div class="les-page photo">' +
-      '<div class="les-scene"><div class="les-bg"></div></div>' +
+    app.innerHTML = '<div class="les over' + (K.slow ? ' slow' : '') + '"><div class="les-page photo">' +      /* over: it comes in over the photograph of the screen before (lesWay() in app.js), until its own first one is there */
+      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><i class="les-edge"></i></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
         '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
@@ -43,7 +48,8 @@
       '<div class="les-roll" tabindex="-1"><main class="les-col" id="main"></main>' +
         '<div class="les-front"><iframe class="les-stage" title="ההדגמה שמלווה את הקריאה" src="' + esc(K.stage) + '"></iframe>' +
           '<ul class="les-mini" aria-hidden="true"></ul><div class="les-say" role="status"></div>' +
-          '<button type="button" class="les-shut" data-full="0">' + ic('x') + '<span>לחזור לקריאה</span></button></div></div>' +
+          '<button type="button" class="les-shut" data-full="0">' + ic('x') + '<span>לחזור לקריאה</span></button></div>' +
+        '<nav class="rim" aria-label="הנושאים של הפרק"></nav></div>' +
       '<button type="button" class="les-down" data-down><span>לגלול</span>' + ic('chev') + '</button></div>' +
       '<div class="toc-scrim" data-toc hidden></div><aside class="toc" id="toc" aria-label="תוכן הפרק" hidden></aside>' + K.glossary() + '</div>';
     function $(q) { return root.querySelector(q); }
@@ -83,14 +89,52 @@
       var b = on ? $('.les-shut') : null; if (b) b.focus({ preventScroll: true });
     }
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
-       into the next, and the one before leaves only when the new one is there */
+       into the next, and the one before leaves only when the new one is there. One that did not come leaves the one before
+       where it is, and where there is none, the photograph of the chapter comes instead */
     function photo(src) {
       var last = [].slice.call(bg.querySelectorAll('img')).pop(), was = [].slice.call(bg.children), im;
       if (!src || (last && last.getAttribute('src') === src)) return;
-      function there() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700); }
+      function there() {
+        if (!im.naturalWidth && (last || src !== ch.pic)) { im.remove(); if (!last) photo(ch.pic); return; }
+        im.className = 'on'; if (root.matches('.over')) { root.classList.remove('over'); K.here(); } setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700);
+      }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
       if (!last) im.className = 'on';
       if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
+    }
+
+    /* ---------- the end of a topic: its photograph goes back into its window ----------
+       When the quiz was passed the photograph closes into the round window of the topic, among the windows of the others, and the
+       ring round it closes. Rolling on, the next topic opens out of its own window, and rolling back returns it there. In a chapter
+       whose topics have no photographs of their own it is the window of the chapter, and its ring goes on (rim() and lid(): app.js).
+       W: {here, next: the two windows, src: the photograph that opens out of the second}. */
+    var lid = K.lid(bg), rimEl = $('.rim'), beyond = $('.beyond'), W = null, door = null;      /* door: the window that was pressed just now, where it stood */
+    function windows(own, was) {
+      var rows = own ? ch.lessons.map(function (L) { return { pic: faceOf(L.id), f: K.rec(L.id).done && !K.missed(L.id) ? 1 : 0, u: K.href(L.id), n: L.n, next: 'הנושא הבא' }; }).concat({ pic: ch.pic, f: K.closed() ? 1 : 0, u: K.href('sum'), n: 'סיכום ומבחן תרגול', next: 'סיום הפרק' }) : [{ pic: ch.pic, f: K.share() }], i = own ? Z.i : 0;
+      rimEl.innerHTML = K.rim(rows, i, was); beyond.innerHTML = '<img src="' + esc(own ? ch.pic : K.wall) + '" alt="">';
+      W = { here: rimEl.querySelector('.now') }; W.next = own ? W.here.nextElementSibling : W.here; W.src = own ? rows[i + 1].pic : ch.pic;
+    }
+    function near() {                                            /* on the way to the quiz the photographs of the windows are fetched, so that they are there when it ends */
+      if (Z.near || !ch.lessons.every(function (L) { return faceOf(L.id); })) return; Z.near = [];
+      ch.lessons.slice(Math.max(0, Z.i - 2), Z.i + 3).forEach(function (L) { var im = new Image(); im.src = faceOf(L.id); Z.near.push(im); });
+    }
+    function hold(li) { [].forEach.call(rimEl.querySelectorAll('li'), function (x) { x.classList.toggle('held', x === li); }); }
+    function deep() { var im = bg.querySelector('img:last-of-type'); if (im && window.CampusDepth) CampusDepth.show(bg, im); }
+    function swap(src) {                                         /* at once: inside a window, where the two are one picture */
+      var im = new Image(); im.alt = ''; im.decoding = 'sync'; im.className = 'on'; im.src = src;
+      if (window.CampusDepth) CampusDepth.hide(); bg.textContent = ''; bg.appendChild(im);
+    }
+    function home(p) { return !!W && p.k === 'score' && Z.sent && Z.ok; }
+    function stand(p) {                                          /* the photograph behind a passage: over the whole screen, or in its window */
+      var last = [].slice.call(bg.querySelectorAll('img')).pop(), src = last && last.getAttribute('src'), now = !moves(), from = door, shut = home(p); door = null;
+      if (page.classList.contains('shut') !== shut) { page.classList.toggle('shut', shut); paint(true); }
+      if (shut) {
+        if (src === W.src && src !== p.img) {                    /* back from the next topic: first into its window, and there the photograph is again the one of this topic */
+          hold(W.next); lid.into(W.next.querySelector('.pw'), now, function () { swap(p.img); hold(W.here); lid.into(W.here.querySelector('.pw'), true, deep); });
+        } else { photo(p.img); hold(W.here); lid.into(W.here.querySelector('.pw'), now); }
+      } else if (from && !now && src !== p.img) { swap(p.img); lid.into(from, true); lid.out(false, deep); }
+      else if (lid.at() && src !== p.img && p.k === 'next') { swap(p.img); hold(W.next); lid.into(W.next.querySelector('.pw'), true); lid.out(now, deep); }
+      else { photo(p.img); lid.out(now); }
     }
 
     /* ---------- the passages ----------
@@ -106,11 +150,7 @@
       return got;
     }
     function filmOf(key) { var v = (lesson(key) || {}).video; v = v && vids[v.id]; return v && v.file ? v : null; }
-    function faceOf(key) {                                       /* the photograph of a topic: the one of its first question */
-      var img = '';
-      ((D.topics[key] || {}).parts || []).some(function (x) { return x.m.some(function (m) { return (img = m.pic || ''); }); });
-      return img;
-    }
+    function faceOf(key) { return face(D, key); }
     function fold(n, h) { return '<details class="les-more"><summary>' + ic('chev') + '<span>' + esc(n) + '</span></summary><div class="les-in-more">' + h + '</div></details>'; }
     /* a remark that waits closed, as one line under the words it belongs to */
     function closed(m) {
@@ -282,7 +322,7 @@
       t.ok.forEach(function (o, j) { if (o.with != null && !got[o.with].ok) got[j].ok = false; });
       won = got.every(function (g) { return g.ok; });
       [].forEach.call(p.el.querySelectorAll('.les-goals li'), function (li, j) {
-        li.classList.toggle('ok', got[j].ok); li.lastChild.textContent = t.ok[j].u && typeof got[j].v === 'number' ? got[j].v.toLocaleString('en-US') + ' ' + t.ok[j].u : '';
+        li.classList.toggle('ok', got[j].ok); li.lastChild.textContent = t.ok[j].u && typeof got[j].v === 'number' ? K.amount(got[j].v.toLocaleString('en-US'), t.ok[j].u) : '';
       });
       mini.innerHTML = p.el.querySelector('.les-goals').innerHTML; [].forEach.call(mini.children, function (li, j) { li.className = got[j].ok ? 'ok' : ''; });
       if (won && !p.won) { p.won = true; p.el.querySelector('.les-won').innerHTML = '<p><b>' + (p.shown ? 'כך זה עובד.' : 'פתרתם.') + '</b> ' + esc(t.done || '') + '</p>'; tips(p); if (!p.shown && window.CampusFx) window.CampusFx.play('done'); settle(); reach(p.el.querySelector('.les-won')); }
@@ -336,17 +376,19 @@
       return n < 0 ? null : { key: x.key, n: n + 1, t: (x.key === Z.key ? '' : 'נושא ' + (x.i + 1) + ', ') + 'צעד ' + (n + 1) + ': ' + P[n].n };
     }
     function send() {
-      var p = scoreP(), of = Z.Qs.length, right, pass, weak = [], seen = {};
+      var p = scoreP(), of = Z.Qs.length, right, pass, weak = [], seen = {}, own, was;
       if (Z.sent) return;
       Z.Qs.forEach(function (Q) { Q.check(false); if (Q.picked == null) Q.ok = false; });
-      right = Z.Qs.filter(function (Q) { return Q.ok; }).length; pass = right >= Z.pass; Z.sent = true;
+      right = Z.Qs.filter(function (Q) { return Q.ok; }).length; pass = right >= Z.pass; Z.sent = true; Z.ok = pass;
+      own = ch.lessons.every(function (L) { return faceOf(L.id); }); was = own ? (K.rec(Z.key).done && !K.missed(Z.key) ? 1 : 0) : K.share();
       Z.Qs.forEach(function (Q) { var s = Q.ok ? null : stepOf(Q.q), id = s && s.key + s.n; if (s && !seen[id]) { seen[id] = 1; weak.push(s); } });
       K.finish(Z.i, right, of, pass);
       p.el.innerHTML = '<h2 class="big num les-score ' + (pass ? 'ok' : 'no') + '">' + right + ' מתוך ' + of + '</h2><p>' + esc(pass ? 'הנושא הושלם. ' + K.passed : 'עוברים מ-' + Z.pass + '. ההסברים מחכים מתחת לכל שאלה, ואפשר לנסות שאלות אחרות.') + '</p>' +
         (weak.length ? '<p class="les-weak">מה שהתפספס מוסבר כאן:</p><ul class="les-can">' + weak.map(function (s) { return '<li><a class="les-a" href="' + esc(K.href(s.key, s.n)) + '">' + esc(s.t) + '</a></li>'; }).join('') + '</ul>' : '') +
         row(press('לנסות שאלות אחרות', 'again', pass ? 'lnk' : 'btn') + (weak.length ? press('לעבור על התשובות', 'over', 'lnk') : ''));
       ps.forEach(function (x) { if (x.k !== 'quiz') return; x.el.querySelector('.ck').classList.add(x.Q.ok ? 'ok' : 'no'); x.el.querySelector('.ck-f').innerHTML = K.feedback(x.Q.ok, x.Q.why(), x.Q.picked == null); var b = x.el.querySelector('[data-do="on"]'); if (b) b.parentNode.remove(); });
-      drawToc(); settle(); glide(ps.indexOf(p));
+      if (pass) windows(own, was);
+      drawToc(); settle(); glide(ps.indexOf(p)); if (ps[cur] === p) stand(p);
     }
     function again() {                                           /* other questions, in the same places */
       var fresh = quiz(Z.key, Z.T, Z.i), a = ps.findIndex(function (p) { return p.k === 'quiz'; });
@@ -511,7 +553,7 @@
       settle(); reach(f.firstChild);
     }
     function seen(p) {                                           /* after a question that opened a step: what was guessed, what it really is, and why */
-      var g = p.of, Q = g.Q || K.Question(g.was), w = Q.why(), mine = Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : Q.picked + (g.q.unit ? ' ' + g.q.unit : '');
+      var g = p.of, Q = g.Q || K.Question(g.was), w = Q.why(), mine = Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : K.amount(Q.picked, g.q.unit);
       p.el.innerHTML = '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? K.prose('ניחשתם: ' + mine) : 'התשובה') + '</p><h3 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + K.prose(w.right) + '</h3>' + (w.text ? '<p>' + K.prose(w.text) + '</p>' : '') + p.h + (p.more || '');
       K.mark(p.el, marked); fits(p.el);
     }
@@ -544,29 +586,32 @@
 
     /* ---------- the scroll ----------
        R.line: where the words are read, in the middle of their room (on a phone the room begins under the picture). By its distance
-       from the line a passage comes in and goes out; the nearest one is the one that is read, and its picture is the one shown. */
-    var R = { h: 0, bar: 0, top: 0, room: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
+       from the line a passage comes in and goes out (R.fade: on a tablet that stands there is much room, and what was read before
+       must not stay on the picture); the nearest one is the one that is read, and its picture is the one shown. */
+    var R = { h: 0, bar: 0, top: 0, room: 1, fade: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
     var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
     function measure() {
       var y = roll.scrollTop, base; R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px');
       R.bar = topEl.offsetHeight; R.top = stacked() ? front.offsetHeight : R.bar;
-      R.room = R.h - R.top; R.line = R.top + R.room * (stacked() ? 0.45 : 0.5);
+      R.room = R.h - R.top; R.fade = stacked() ? Math.min(R.room, 560) : R.room; R.line = R.top + R.room * (stacked() ? 0.45 : 0.5); R.win = W && stacked() ? W.here.getBoundingClientRect().bottom - roll.getBoundingClientRect().top : 0;
       base = roll.getBoundingClientRect().top - y;
       ps.forEach(function (p, i) { var r = (p.wide ? els[i] : els[i].firstChild).getBoundingClientRect(); p.a = r.top - base; p.z = r.bottom - base; });
     }
     function ramp(k, a, b, from, to) { return k <= a ? from : k >= b ? to : from + (to - from) * (k - a) / (b - a); }
     function hushed(p) { return p.of && !(p.of.Q && p.of.Q.checked); }      /* the answer to a question that was not answered is not seen before it is reached */
-    function paint() {
+    function paint(here) {                                       /* here: only how the words look; the reader stays at the passage they are at */
       var line = roll.scrollTop + R.line, best = 0, near = Infinity, under = false;
+      var free = R.win && page.classList.contains('shut') ? ramp(ps[cur].a - roll.scrollTop - rests(ps[cur]), 8, R.room * 0.22, 0, 1) : 1;      /* on a phone the windows of the end of a topic stand above its words: what was read before is not seen through them, and comes back as they are rolled away */
       ps.forEach(function (p, i) {
-        var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.room, o = d > 0 ? (hushed(p) ? ramp(d, 8, 60, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
+        var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.fade, o = d > 0 ? (hushed(p) ? ramp(d, 8, 60, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
+        if (i < cur) o *= free;
         o = Math.round(o * 50) / 50;
         if (p.o !== o) { p.o = o; e.firstChild.style.opacity = o; e.classList.toggle('off', !o); }
         if (o && !p.wide && p.a - roll.scrollTop < R.bar + 4) under = true;
         if (Math.abs(d) < near) { near = Math.abs(d); best = i; }
       });
       page.classList.toggle('under', under); page.classList.toggle('begun', roll.scrollTop > 30);
-      if (!G && best !== cur) arrive(best, V.v > 1.4);
+      if (!here && !G && best !== cur) arrive(best, V.v > 1.4);
     }
     function arrive(i, fast) {                                   /* fast: the reader only passes by, and the picture waits until they slow down */
       var was = ps[cur]; if (els[cur]) els[cur].removeAttribute('data-now'); cur = i; els[i].setAttribute('data-now', '');      /* the checks look for it: tools/lesson_steps.mjs */
@@ -583,7 +628,7 @@
     function scene() {
       var p = ps[cur]; if (!p) return;
       page.classList.remove('saying'); page.classList.toggle('photo', !p.pic); page.classList.toggle('wide', !!p.wide); page.setAttribute('data-k', p.k);
-      photo(p.img); if (p.pic) show(p.pic.v, p.st || null, !!p.task);
+      stand(p); if (p.pic) show(p.pic.v, p.st || null, !!p.task); if (p.k === 'quiz') near();
       if (p.task) mini.innerHTML = p.el.querySelector('.les-goals').innerHTML; else mini.innerHTML = '';
       if (p.see) p.see(true);
       if (p.draw) p.draw();
@@ -597,9 +642,9 @@
       if ((location.hash + '/').indexOf(K.href(at.key) + '/') === 0) try { history.replaceState(history.state, '', K.href(at.key, n)); } catch (e) { /* a frame without an address */ }
       K.arrived(at.key, n, at.of); drawToc();
     }
-    function target(i) {                                         /* where the page rolls to for a passage: its middle on the line, or its head under the picture when it is long */
-      var p = ps[i], h = p.z - p.a; return Math.max(0, p.wide ? p.a : p.a - Math.max((p.pic ? R.top : R.bar) + (stacked() ? 22 : 30), R.line - h / 2));
-    }
+    /* how far under the top of the screen a passage rests: its middle on the line, or its head under the picture when it is long */
+    function rests(p) { return Math.max((p.pic ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30), R.line - (p.z - p.a) / 2); }
+    function target(i) { var p = ps[i]; return Math.max(0, p.wide ? p.a : p.a - rests(p)); }      /* where the page rolls to for it */
     function glide(i) {
       var p, y, d; i = Math.max(0, Math.min(ps.length - 1, i)); p = ps[i]; if (!p) return;
       measure(); y = roll.scrollTop; d = target(i) - y; G = null;
@@ -638,8 +683,9 @@
         b.firstChild.style.setProperty('--f', on ? f.toFixed(3) : s.n < n ? 1 : 0);
         if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       });
+      if (prog.matches('.new')) { prog.getBoundingClientRect(); prog.classList.remove('new'); }      /* how far the reader is stands there from the start; only what is read from here on fills (fx.css) */
     }
-    function drawBar() { prog.innerHTML = at.segs.length > 1 ? at.segs.map(function (s) { return '<button type="button" data-n="' + s.n + '" title="' + esc(s.t) + '" aria-label="' + esc(s.t) + '"><i></i></button>'; }).join('') : ''; }
+    function drawBar() { prog.classList.add('new'); prog.innerHTML = at.segs.length > 1 ? at.segs.map(function (s) { return '<button type="button" data-n="' + s.n + '" title="' + esc(s.t) + '" aria-label="' + esc(s.t) + '"><i></i></button>'; }).join('') : ''; }
     function drawToc() {
       if (!toc.hidden) { toc._old = true; return; }              /* not under the hand that is choosing in it */
       toc._old = false;
@@ -697,7 +743,7 @@
     function go(key, n) {
       var b; tocOpen(false); K.closeWords(); unword(); if (page.classList.contains('full')) full(false);
       if (at && at.key === key) { glide(first1(n || 0)); return; }
-      halt(); b = build(key); $('.les-down span').textContent = b.ps[0].k === 'film' && key !== 'open' && key !== 'sum' ? 'לגלול להעמקה' : 'לגלול'; at = { key: key, n: n || 0, segs: b.segs, img: b.img, of: b.of, wide: stacked() }; ps = b.ps; cur = -1; G = null;
+      halt(); W = null; b = build(key); $('.les-down span').textContent = b.ps[0].k === 'film' && key !== 'open' && key !== 'sum' ? 'לגלול להעמקה' : 'לגלול'; at = { key: key, n: n || 0, segs: b.segs, img: b.img, of: b.of }; ps = b.ps; cur = -1; G = null;
       prog.classList.toggle('many', at.segs.length > 9); drawBar(); draw(); drawToc(); roll.scrollTop = 0; measure();
       b = first1(at.n); if (b) roll.scrollTop = target(b);
       page.classList.remove('leap'); arrive(b, false); paint(); if (!root.contains(document.activeElement) || document.activeElement === root) roll.focus({ preventScroll: true });
@@ -728,6 +774,7 @@
     function onClick(e) {
       var t = e.target, a, b, p, i; if (!t.closest) return;
       if (!t.closest('.les-def,.xt')) unword();
+      if ((b = t.closest('a[href]')) && (b = b.querySelector('.pw img')) && e.detail) { b = b.closest('.pw').getBoundingClientRect(); door = { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width }; }      /* its photograph opens out of it */
       a = t.closest('a.apx-set');
       if (a && col.contains(a)) {
         e.preventDefault(); var st = null; try { st = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
@@ -766,10 +813,14 @@
     }
     var wideNow = innerWidth;
     function onSize() {
-      if (gone || !at) return;
-      if (at.wide !== stacked()) { var k = at.key, n = ps[cur] ? ps[cur].n : at.n; at = null; go(k, n); return; }      /* the picture moved from beside the words to above them: the passages are divided anew */
-      if (innerWidth !== wideNow) { wideNow = innerWidth; fits(col); }
-      settle(); if (ps[cur] && ps[cur].draw) ps[cur].draw();
+      var p = ps[cur], f; if (gone || !at) return;
+      if (innerWidth === wideNow) settle();
+      else {                                                     /* a phone that was turned, a window that was pulled. Nothing is built anew: the film goes on, the answers stay, and what is read comes back to its line */
+        f = p ? (V.y + R.line - p.a) / Math.max(1, p.z - p.a) : 0; wideNow = innerWidth; G = null; fits(col); measure();
+        if (p) roll.scrollTop = !p.wide && p.z - p.a > R.room * 0.9 && f > 0 && f < 1 ? p.a + (p.z - p.a) * f - R.line : target(cur);
+        paint();
+      }
+      lid.again(); if (p && p.draw) p.draw();
     }
     root.addEventListener('click', onClick);
     roll.addEventListener('scroll', onScroll, { passive: true });
@@ -784,7 +835,7 @@
     var RO = window.ResizeObserver ? new ResizeObserver(function () { if (!gone && at && !G) settle(); }) : null; if (RO) RO.observe(col);
     /* the letters of a formula are asked for only when the first one is drawn, and each set of them may come alone: every time some arrive,
        the formulas are measured again (fonts.ready is of no use here: it was over before the first formula) */
-    function onFonts() { wideNow = 0; onSize(); }
+    function onFonts() { if (gone || !at) return; fits(col); settle(); lid.again(); if (ps[cur] && ps[cur].draw) ps[cur].draw(); }
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onFonts);
     K.words();
 
@@ -798,5 +849,5 @@
       }
     };
   }
-  window.CampusLesson = { open: open };
+  window.CampusLesson = { open: open, face: face };
 })();

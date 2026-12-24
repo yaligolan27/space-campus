@@ -164,7 +164,7 @@
     var LENS_KM = 1150, LENS_UP = 650;      // km: radius of the magnified patch, and how far above the observer its centre sits
     var tm = api.slider({ label: 'שעה מקומית', min: 0, max: 1440, step: 5, value: 19 * 60, format: function (v) { return K.hm(v / 60); } });
     var alt = api.slider({ label: 'גובה המסלול', min: 200, max: H_MAX, step: 10, value: H_ISS, unit: 'ק"מ', format: function (v) { return K.fmt(v); } });
-    var tg = api.toggle({ label: 'הרץ', value: false, onChange: function (v) { run = v; } });
+    var tg = api.toggle({ label: 'הריצו', value: false, onChange: function (v) { run = v; } });
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה. העולם המפושט: יום השוויון, צופה על קו המשווה, והלוויין בדיוק מעליו. החץ הלבן מראה את כיוון הסיבוב של כדור הארץ. הצל מצויר כגליל ישר.');
     api.onState(function (s) { if (s.t != null) tm.set(Math.round(s.t * 12) * 5); if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); });

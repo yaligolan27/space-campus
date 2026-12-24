@@ -151,6 +151,9 @@
     EL.innerHTML = '<div class="hello"><h1>' + (admin ? 'ניהול הקמפוס' : team ? 'האנשים שלי' : 'הקורסים שבאחריותי') + '</h1><p>' +
       (admin ? 'הקורסים, האנשים וההרשאות שלהם, והפניות שהגיעו לצוות.' : team ? 'ההתקדמות של האנשים שלך בקורסים הדיגיטליים של הקמפוס.' : 'הלומדים של כל קורס, והזמנה של לומדים חדשים.') + '</p></div>' + body;
     filter();
+    /* four tabs are wider than a phone: the marked one is brought into sight */
+    var nav = EL.querySelector('.mng-tabs'), on = nav && nav.querySelector('.on');
+    if (on) { var a = nav.getBoundingClientRect(), b = on.getBoundingClientRect(); if (b.left < a.left || b.right > a.right) nav.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2; }
   }
 
   /* ---------- the courses ---------- */

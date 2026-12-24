@@ -21,7 +21,7 @@
   Campus.sim('t1-ruler', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.74 : 0.6), zoom = false, ph = 0;
     var alt = K.altSlider(api, { min: 200, max: 40000, value: 420, label: 'גובה הלוויין' });
-    var tg = api.toggle({ label: 'הגדל את ה-LEO', value: false, onChange: function (v) { zoom = v; } });
+    var tg = api.toggle({ label: 'הגדילו את ה-LEO', value: false, onChange: function (v) { zoom = v; } });
     var out = api.readout();
     api.note('בקנה מידה. הקשת הצהובה היא הדרך שהלוויין עובר ב-10 דקות (במבט המוגדל: בדקה אחת).');
     api.onState(function (s) { if (s.zoom != null) tg.set(s.zoom); if (s.h != null) alt.set(s.h); });

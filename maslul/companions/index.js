@@ -20,7 +20,7 @@ import { Talk } from './talk.js';
 const PAGE = {
   ledge: '.crss .pw, .chs .on .pw, .moon, #main .set-sw, #main .fold, .lv-talk',
   words: '#main',
-  keep: '#main figure, #main canvas:not(.moon), .les-stage, .les-top, .les-down, .tabbar, .cbar, .ptop, .pfoot, #bar .brand, .lv-talk, .lv-open',
+  keep: '#main figure, #main canvas:not(.moon), .rim .pw, .rim .t, .les-stage, .les-top, .les-down, .tabbar, .cbar, .ptop, .pfoot, #bar .brand, .lv-talk, .lv-open',
   read: '#main p',
   press: '.btn, .tab, .nav-i',
 };

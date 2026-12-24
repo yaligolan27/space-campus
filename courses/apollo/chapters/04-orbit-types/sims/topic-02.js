@@ -15,7 +15,7 @@
   Campus.sim('t2-sync', function (host, api) {
     var C = api.colors, cv = api.canvas(0.7), ground = false, th = 0, sat = 0.5;      // th: elapsed hours; sat: satellite angle (rad)
     var alt = api.slider({ label: 'גובה הלוויין', min: 20000, max: 50000, step: 2, value: 20200, unit: 'ק"מ', format: function (v) { return fmt(v); } });
-    api.button('קפוץ ל-35,786', function () { alt.set(K.H_GEO); sat = W_E * th * 3600; });      // and place the satellite above the station
+    api.button('קפצו ל-35,786', function () { alt.set(K.H_GEO); sat = W_E * th * 3600; });      // and place the satellite above the station
     var tg = api.toggle({ label: 'מבט מהקרקע', value: false, onChange: function (v) { ground = v; } });
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה. שנייה אחת בהדגמה היא שעתיים. הכוכבים ברקע קבועים במרחב.');
@@ -117,7 +117,7 @@
      ===================================================================================== */
   Campus.sim('t2-elev', function (host, api) {
     var C = api.colors, cv = api.canvas(0.46);
-    var lat = api.slider({ label: 'קו הרוחב שלך', min: 0, max: 90, step: 0.1, value: 32, unit: '°', digits: 1 });
+    var lat = api.slider({ label: 'קו הרוחב שלכם', min: 0, max: 90, step: 0.1, value: 32, unit: '°', digits: 1 });
     var out = api.readout();
     api.note('חתך דרך קו האורך של הלוויין, בקנה מידה. התחנה נמצאת באותו קו אורך; מקו אורך אחר הלוויין נראה נמוך עוד יותר. כדור הארץ מקורב לכדור.');
     api.onState(function (s) { if (s.lat != null) lat.set(s.lat); });

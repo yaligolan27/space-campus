@@ -98,7 +98,7 @@
     var LO = 1e-12, HI = 1e3;
     var lam = H.logSlider(api, { label: 'אורך גל', min: LO, max: HI, value: 5.5e-7, fmt: H.len });
     var out = api.readout();
-    api.note('הציר לוגריתמי: כל שנתה היא פי 10 באורך הגל. הגבולות בין התחומים מוסכמים ואינם חדים. למעלה: שני הבזקים שיצאו יחד מהשמש, אחד באור נראה ואחד באורך הגל שבחרת.');
+    api.note('הציר לוגריתמי: כל שנתה היא פי 10 באורך הגל. הגבולות בין התחומים מוסכמים ואינם חדים. למעלה: שני הבזקים שיצאו יחד מהשמש, אחד באור נראה ואחד באורך הגל שבחרתם.');
     api.onState(function (s) { if (s.lam != null) lam.set(s.lam); });
     function bar() { var w = cv.w, h = cv.h, nar = w < 480; return { x0: 16, x1: w - 16, y0: h * (nar ? 0.42 : 0.44), y1: h * (nar ? 0.42 : 0.44) + (nar ? 40 : 46), nar: nar }; }
     /* long wavelengths on the left, short on the right */

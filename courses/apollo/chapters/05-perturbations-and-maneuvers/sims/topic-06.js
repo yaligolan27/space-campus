@@ -19,7 +19,7 @@
     var alt = api.slider({ label: 'גובה', min: 400, max: 1200, step: 10, value: 600, unit: 'ק"מ', digits: 0 });
     var inc = api.slider({ label: 'נטייה', min: 90, max: 104, step: 0.01, value: 97.79, unit: '°', digits: 2 });
     var mon = api.slider({ label: 'חודשים שעברו', min: 0, max: 12, step: 0.5, value: 6, digits: 1 });
-    api.button('מצא נטייה הליוסינכרונית', function () { var i = K.ssoInc(alt.value); if (i != null) inc.set(Math.round(i * 100) / 100); });
+    api.button('מצאו נטייה הליוסינכרונית', function () { var i = K.ssoInc(alt.value); if (i != null) inc.set(Math.round(i * 100) / 100); });
     var out = api.readout();
     api.note('מסלול מעגלי. קצב הסיבוב של המישור מחושב מנוסחת הספר, עם a שווה לרדיוס המשווה ועוד הגובה. הלוויין מתחיל עם שעת מעבר של 10:30 בקו המשווה. בציור העליון, מבט מעל הקוטב הצפוני: השמש בצד שמאל, לא בקנה מידה.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); if (s.t != null) mon.set(s.t); });
@@ -100,7 +100,7 @@
       ctx.clearRect(0, 0, w, h);
       K.line(ctx, x0, yA, x1, yA, C.muted + '88', 1.2); K.line(ctx, x0, yB, x1, yB, C.b + '88', 1.2);
       K.text(ctx, 'כדור מושלם, בלי פרצסיה', x1, yA - 24, C.muted, K.SMALL, 'right', true);
-      K.tag(ctx, 'כדור הארץ האמיתי, בנטייה שבחרת', x1, yB - 22, C.b, K.SMALL, 'right', true);
+      K.tag(ctx, 'כדור הארץ האמיתי, בנטייה שבחרתם', x1, yB - 22, C.b, K.SMALL, 'right', true);
       for (q = 200; q <= 1200; q += 200) { K.line(ctx, X(q), h - 30, X(q), h - 26, C.muted, 1); if (q > 200) K.text(ctx, fmt(q), X(q), h - 16, C.muted, K.NUMS); }
       K.line(ctx, x0, h - 30, x1, h - 30, C.line, 1);
       K.text(ctx, 'גובה, ק"מ', x0, h - 42, C.muted, K.SMALL, 'left', true);
@@ -130,9 +130,9 @@
   Campus.sim('t6-frozen', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.1 : 0.5), A = K.RE_EQ + H_FROZEN, J2RATE = Math.abs(K.apsRate(A, 0, I_FROZEN)), ang = 0;
     var ecc = api.slider({ label: 'אקסצנטריות', min: 0.0004, max: 0.004, step: 0.00005, value: 0.003, digits: 5 });
-    api.button('הקפא את המסלול', function () { ecc.set(E_FROZEN); });
+    api.button('הקפיאו את המסלול', function () { ecc.set(E_FROZEN); });
     var out = api.readout();
-    api.note('מסלול בגובה ממוצע של 786 ק"מ ובנטייה של 98.6 מעלות, ברגע שהפריגיאה נמצאת מעל הנקודה הצפונית שלו. האליפסה מוגזמת מאוד בציור. שני הקצבים נכונים לרגע הזה; כשהפריגיאה מתרחקת מהצפון הם משתנים, והתנועה המלאה היא המעגל שראית בפרק 4.');
+    api.note('מסלול בגובה ממוצע של 786 ק"מ ובנטייה של 98.6 מעלות, ברגע שהפריגיאה נמצאת מעל הנקודה הצפונית שלו. האליפסה מוגזמת מאוד בציור. שני הקצבים נכונים לרגע הזה; כשהפריגיאה מתרחקת מהצפון הם משתנים, והתנועה המלאה היא המעגל שראיתם בפרק 4.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
     function rates() { var j3 = J2RATE * E_FROZEN / ecc.value; return { j2: J2RATE, j3: j3, net: j3 - J2RATE }; }   // deg/day; positive net = forward
     function bars() { var w = cv.w, h = cv.h, nar = w < 480, b = nar ? { x0: 16, x1: w - 16, y: h * 0.56 } : { x0: w * 0.44 + 20, x1: w - 16, y: 46 }; b.unit = (b.x1 - b.x0) / 8; b.max = b.x1 - b.x0 - 64; b.y1 = b.y + (nar ? 46 : 58); return b; }

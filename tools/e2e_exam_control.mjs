@@ -81,6 +81,17 @@ async function answer(page, n, stopAt = n) {
     await page.locator('#pfoot .btn').click();
   }
 }
+/* all of them right, by the key in the database: the way to the end of an exam that was passed */
+async function right(page, user) {
+  await page.waitForSelector('#ask .q-t');                             // the attempt has begun
+  const keys = JSON.parse(sql(`select jsonb_agg(it.forms -> coalesce((i.x ->> 'v')::int, 0) order by i.k) from campus_private.attempt_serve s join campus.assessment_attempts a on a.id = s.attempt_id and a.user_id = '${user}' and a.status = 'started', jsonb_array_elements(s.items) with ordinality i(x, k) join campus_keys.items it on it.item_id = i.x ->> 'id' and it.rev = i.x ->> 'rev'`));
+  for (const key of keys) {
+    await page.waitForSelector('#ask .q-t');
+    if (key.answer == null) await page.locator(`#main .opt[data-opt="${key.correct}"]`).click(); else await page.locator('#main .numin input').fill(String(key.answer));
+    await page.waitForTimeout(60);
+    await page.locator('#pfoot .btn').click();
+  }
+}
 /* the same screen in a low window of a computer and on two phones: nothing sideways, and a picture of each to look at */
 async function sizes(page, name, wait) {                               // wait: a lesson, which is opened again in every size
   const was = page.viewportSize(), wide = [];
@@ -218,9 +229,12 @@ console.log('5. חניך: מועד ב, ואחר כך סגירה');
 await again(tp, '#/sys/exam/ap01');
 ok(await until(tp, () => /מועד ב.*\n*.*פתוח עד/s.test(document.querySelector('.done-s')?.innerText || '')), 'the exam says it is the second chance, and until when', await text(tp, '#main'));
 await tp.click('[data-go]');
-await answer(tp, 20);
+await right(tp, S.tal.user.id);
 await tp.locator('#pfoot [data-act="send"]').click();
-ok(await until(tp, () => /\d+ מתוך 20 תשובות נכונות/.test(document.querySelector('.done-s')?.innerText || ''), null, 15000), 'the second chance is checked and saved');
+ok(await until(tp, () => /עברת את/.test(document.querySelector('.done-s h1')?.innerText || '') && /20 מתוך 20 תשובות נכונות/.test(document.querySelector('.done-s')?.innerText || ''), null, 15000), 'the second chance is checked and saved: all of it right, and passed', await text(tp, '#main'));
+ok(await until(tp, () => document.querySelector('#bg')?.getAttribute('data-lid') === 'shut' && !!document.querySelector('.player .rim .now.held')), 'the photograph of the chapter goes back into its window, among the chapters');
+await tp.waitForTimeout(1400);
+await sizes(tp, '08-passed');
 ok(sql(`select count(*) from campus.assessment_attempts where user_id = '${S.tal.user.id}' and assessment_id = 'apollo-01' and status = 'submitted'`) === '2', 'two attempts in all');
 await again(tp, '#/sys/exam/ap01');
 ok(await h1(tp, /נבחנת במבחן הזה|עברת את המבחן/), 'after the second chance there is no third');

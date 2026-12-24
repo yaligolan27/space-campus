@@ -17,7 +17,7 @@
 .adm .tb-group{flex:1 1 auto;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .adm .tb-group::-webkit-scrollbar{display:none}
 .adm .tb-btn,.adm .tb-link{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font-size:16.5px;font-weight:500;white-space:nowrap;text-decoration:none}
-.adm .tb-btn:hover,.adm .tb-link:hover{color:var(--ink)}
+@media (hover:hover){.adm .tb-btn:hover,.adm .tb-link:hover{color:var(--ink)}}
 .adm .tb-btn[aria-current="page"]{color:var(--ink);border-bottom-color:var(--pri)}
 .adm #to-staff{margin-inline-start:auto}
 .adm .tb-badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;background:var(--coral);color:var(--on-coral)}
@@ -80,13 +80,13 @@
 .adm .ins span{display:block;font-size:15.5px;color:var(--mut);line-height:1.55}
 .adm .ins a,.adm .scope-line a{font-weight:500;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
 .adm .more{margin-top:6px;min-height:44px;padding:0;background:none;border:0;font-size:16px;font-weight:500;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
-.adm .more:hover{color:var(--ink);text-decoration-color:currentColor}
+@media (hover:hover){.adm .more:hover{color:var(--ink);text-decoration-color:currentColor}}
 
 /* ---- the course screen: whom it counts, the parts, the chapters ---- */
 .adm .seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:0 0 14px}
 .adm .seg::-webkit-scrollbar{display:none}
 .adm .seg button{flex:none;min-height:44px;height:auto;padding:0 20px;font-size:16px}
-.adm .seg button:hover{color:var(--ink)}
+@media (hover:hover){.adm .seg button:hover{color:var(--ink)}}
 .adm .scope-line{font-size:16px;line-height:1.6;color:var(--mut);margin:0 0 22px;max-width:44em}
 .adm .card.part{display:flex;flex-direction:column;gap:2px}
 .adm .part .lbl{font-size:15px;font-weight:500;color:var(--mut)}
@@ -117,7 +117,7 @@
 .adm .chart .axis-l{stroke:var(--line2);stroke-width:1}
 .adm .chart .bar{transition:opacity .12s}
 .adm .chart .hit{fill:transparent}
-.adm .chart .hit:hover + .bar,.adm .chart .bar:hover{opacity:.72}
+@media (hover:hover){.adm .chart .hit:hover + .bar,.adm .chart .bar:hover{opacity:.72}}
 .adm-tip{position:fixed;z-index:90;pointer-events:none;max-width:280px;padding:10px 14px;border-radius:14px;background:var(--sf2);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);font-size:15px;line-height:1.5;color:var(--ink2);white-space:pre-line;direction:rtl}
 .adm-tip::first-line{color:var(--ink);font-weight:600}
 
@@ -138,7 +138,7 @@
 .adm .ch-n{display:inline-block;min-width:24px;margin-inline-end:10px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--mut)}
 .adm b.name{font-weight:500}
 .adm tr.clickable{cursor:pointer}
-.adm tr.clickable:hover td{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media (hover:hover){.adm tr.clickable:hover td{background:color-mix(in srgb,var(--ink) 6%,transparent)}}
 .adm tr.clickable:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
 .adm .chip{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;line-height:1.5;white-space:nowrap;color:var(--mut)}
 .adm .chip.ok{color:var(--oki)}
@@ -157,7 +157,7 @@
 .adm .links{display:flex;gap:10px 14px;flex-wrap:wrap}
 .adm details.tech{margin-top:8px}
 .adm details.tech>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:17px;font-weight:500;color:var(--ink2)}
-.adm details.tech>summary:hover{color:var(--ink)}
+@media (hover:hover){.adm details.tech>summary:hover{color:var(--ink)}}
 .adm details.tech[open]>summary{margin-bottom:8px}
 
 /* ---- buttons: the shared ones (.btn in app.css), a size smaller ---- */

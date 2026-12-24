@@ -65,7 +65,7 @@
     var alt = K.altSlider(api, { min: 200, max: 2000, value: H_ISS });
     var mask = api.slider({ label: 'הגבהה מינימלית', min: 0, max: 20, step: 1, value: MASK, unit: '°', digits: 0 });
     var tgRun = api.toggle({ label: 'הלוויין נע', value: true, onChange: function (v) { run = v; } });
-    var tgY = api.toggle({ label: 'הצג יעף', value: false, onChange: function (v) { yaaf = v; } });
+    var tgY = api.toggle({ label: 'הציגו יעף', value: false, onChange: function (v) { yaaf = v; } });
     var out = api.readout();
     api.note('בקנה מידה, למסלול שעובר בדיוק מעל התחנה. כדור הארץ מצויר עומד במקום: בעשר דקות של חליפה הוא מסתובב רק 2.5°. היעף מצויר לצילום עד 30° מהנדיר.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.el != null) mask.set(s.el); if (s.yaaf != null) tgY.set(s.yaaf); if (s.run != null) tgRun.set(s.run); if (s.th != null) th = s.th * D2R; });
@@ -115,7 +115,7 @@
     var dist = api.slider({ label: 'מרחק העקבה', min: 0, max: 2200, step: 10, value: 600, unit: 'ק"מ', format: function (v) { return K.fmt(v); } });
     var time = api.slider({ label: 'זמן', min: -6, max: 6, step: 0.1, value: -2, unit: 'דקות', format: signed });
     var step = K.stepper(time, 14, 6, 0.1);
-    var tg = api.toggle({ label: 'הרץ', value: false, onChange: function (v) { run = v; } });
+    var tg = api.toggle({ label: 'הריצו', value: false, onChange: function (v) { run = v; } });
     var out = api.readout();
     api.note('לוויין בגובה 420 ק"מ. הזמן נמדד מהרגע שבו הלוויין הכי קרוב לתחנה. כדור הארץ מצויר עומד במקום במשך החליפה, וההגבהה המינימלית היא 5°.');
     api.onState(function (s) { if (s.run != null) tg.set(s.run); if (s.d != null) dist.set(s.d); if (s.t != null) time.set(s.t); });

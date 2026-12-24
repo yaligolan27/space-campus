@@ -201,7 +201,7 @@
     try { p = r.id ? traineeView(r.id) : r.aid ? examView(r.aid) : VIEWS[r.tab](); } catch (e) { p = Promise.reject(e); }
     return Promise.resolve(p).then(function (node) {
       if (seq !== S.seq) return;
-      App.clear(view).appendChild(node);
+      App.clear(view).appendChild(node); S.touched = false;
       if (soft && S.focus) { var f = view.querySelector('[data-k="' + S.focus + '"]'); if (f) f.focus({ preventScroll: true }); }
       S.focus = '';
     }, function (e) {
@@ -217,6 +217,26 @@
     if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
     if (S.home && C() && here() && hiddenAt && Date.now() - hiddenAt > 60000 && /^(today|trainees|attendance|requests)$/.test(S.tab) && !document.querySelector('dialog[open]')) again(ALL, true).catch(function () {});
   });
+  /* join requests and check-ins arrive while the screen is open (the first morning of a course): what it shows is asked again
+     every half a minute, and drawn again only when it changed and nobody is in the middle of something here */
+  var LIVE = {
+    requests: ['requests', function () { return A.rpc('staff_requests', { p_cohort: S.cohort }); }],
+    today: ['roster', function () { return A.rpc('staff_roster', { p_cohort: S.cohort }); }],
+    attendance: ['att:', function () { return A.rpc('staff_attendance', { p_cohort: S.cohort, p_from: App.addDays(S.to, -13), p_to: S.to }); }]
+  };
+  document.addEventListener('change', function (e) { if (view && view.contains(e.target)) S.touched = true; });
+  function midway() {
+    var a = document.activeElement;
+    return document.hidden || S.touched || !!document.querySelector('dialog[open]') ||
+      !!(a && view && view.contains(a) && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.matches(':focus-visible')));
+  }
+  setInterval(function () {
+    var l = S.home && C() && here() && LIVE[S.tab], seq = S.seq, was = l && S.data[l[0] === 'att:' ? 'att:' + S.to : l[0]];
+    if (!was || parse().id || midway()) return;
+    Promise.all([was, l[1]()]).then(function (r) {
+      if (seq === S.seq && here() && !midway() && JSON.stringify(r[0]) !== JSON.stringify(r[1])) return again(ALL, true);
+    }).catch(function () { /* the next round asks again */ });
+  }, 30000);
 
   /* ================= היום ================= */
   function insights(R, c) {
@@ -1066,13 +1086,14 @@
     return load.users().then(function (U) {
       var list = h('div', { class: 'rows' }), count = h('p', { class: 'muted small', style: 'margin:0 0 8px' });
       var q = h('input', { class: 'in grow', type: 'search', placeholder: 'חיפוש לפי שם, מייל או טלפון', 'aria-label': 'חיפוש משתמש', value: S.uq });
+      var top = 30;      /* the whole campus is here: hundreds of rows, drawn a portion at a time */
       function set(u, args, done) { return A.rpc('admin_set_user', Object.assign({ p_user: u.id }, args)).then(function () { App.toast(done, 'ok'); return again(/^users$/, true); }); }
       function paint() {
         var needle = S.uq.trim().toLowerCase();
         var rows = U.filter(function (u) { return !needle || [u.name, u.email, u.phone].some(function (x) { return String(x || '').toLowerCase().indexOf(needle) >= 0; }); })
           .sort(function (a, b) { return (b.status === 'pending' && !!b.registered_at) - (a.status === 'pending' && !!a.registered_at); });
         App.clear(list);
-        rows.forEach(function (u) {
+        rows.slice(0, top).forEach(function (u) {
           var me = u.id === S.home.me, st = U_STATUS[u.status] || [u.status, ''];
           /* only what the registration form asks for today: an answer to a field that was taken off the form is not shown */
           var org = ((S.me.forms || {}).profile || []).map(function (f) { return (u.org || {})[f.key]; }).filter(Boolean).join(' · ');
@@ -1094,9 +1115,13 @@
               }) : null)])]));
         });
         if (!rows.length) list.appendChild(h('div', { class: 'empty' }, 'אין משתמשים שמתאימים לחיפוש.'));
+        if (rows.length > top) list.appendChild(h('div', { class: 'f-actions' }, [h('button', { class: 'btn ghost sm', type: 'button', onclick: function () {
+          var from = top; top += 30; paint();
+          var next = list.children[from], b = next && next.querySelector('button'); if (b) b.focus({ preventScroll: true });
+        } }, 'להציג עוד (' + (rows.length - top) + ')')]));
         count.textContent = rows.length + ' מתוך ' + U.length + ' משתמשים';
       }
-      q.addEventListener('input', function () { S.uq = q.value; paint(); });
+      q.addEventListener('input', function () { S.uq = q.value; top = 30; paint(); });
       paint();
       return h('div', {}, [h('div', { class: 'tools' }, [q]), count, list]);
     });

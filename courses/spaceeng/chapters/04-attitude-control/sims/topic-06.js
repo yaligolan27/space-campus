@@ -17,7 +17,7 @@
     var p = api.slider({ label: 'עוצמת התגובה', min: 2, max: 60, step: 1, value: 20, digits: 0, unit: '', onInput: go });
     var d = api.slider({ label: 'ריסון', min: 0, max: 800, step: 10, value: 60, digits: 0, unit: '', onInput: go });
     api.button('להריץ', go); var say = L.say(api);
-    api.note('הלוויין סיים סיבוב, והמצלמה מפספסת בשתי מעלות. עוצמת התגובה: אלפיות ניוטון-מטר לכל מעלה של טעות. הריסון: אלפיות ניוטון-מטר לכל מעלה לשנייה של סיבוב. הגלגלים נותנים עד 0.1 ניוטון-מטר, והמחשב מגיב באיחור של 0.3 שנייה.');
+    api.note('הלוויין סיים סיבוב, והמצלמה מפספסת בשתי מעלות. עוצמת התגובה: אלפיות ניוטון-מטר לכל מעלה של טעות. הריסון: אלפיות ניוטון-מטר לכל מעלה לשנייה של סיבוב. המחשב מבקש מהגלגלים עד 0.1 ניוטון-מטר, והוא מגיב באיחור של 0.3 שנייה.');
     api.onState(function (s) { if (s.p != null) p.set(s.p); if (s.d != null) d.set(s.d); t = s.t != null ? s.t : SPAN; run = false; if (s.go) go(); });
     function go() { t = 0; run = !L.STILL; if (!run) t = SPAN; }
     function res() { var k = p.value + '|' + d.value; if (k !== key) { key = k; R0 = L.loop(p.value, d.value); } return R0; }
