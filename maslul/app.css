@@ -475,6 +475,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .chs .k{display:block;font-size:14px;line-height:1;color:var(--mut);transform:translateY(calc((var(--z,1) - 1)*34px + 10px));font-variant-numeric:tabular-nums}
   .chs .on .k{color:var(--ink);font-weight:600}
 }
+/* the narrowest phones: a name of two words beside the sign (the Apollo system) stands in two short lines, so the letter of the user stays inside the screen */
+@media (max-width:374px){.brand .logo-mark + b{width:min-content;font-size:17px;line-height:1.08}}
 
 /* ---- a screen of one thing (focus() in app.js): a question, an exam, the daily practice, a result ----
    The words stand in one column at the side, and behind them a photograph or the Earth with the trip of the practice. The
