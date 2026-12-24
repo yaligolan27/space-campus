@@ -1092,6 +1092,17 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
     check('on a phone: nothing scrolls sideways, and only the lesson rolls', box.sw <= box.w && box.sh <= box.h + 1, J(box));
     check('on a phone: no bar of the campus over the lesson', !(await tp.locator('.tabbar').count()));
     if (SHOTS) await tp.screenshot({ path: join(SHOTS, 'lesson-390.png') });
+    /* the simulation on the whole screen: the button for it is in the simulation, wherever its picture is narrow */
+    for (const [how, width, height] of [['on a phone on its side', 844, 390], ['on a phone', 390, 844]]) {
+      await tp.setViewportSize({ width, height }); await tp.waitForTimeout(500);
+      const words = () => tp.evaluate(() => { const e = document.querySelector('.les-p[data-now]'); return [e.dataset.k || '', e.textContent.trim().slice(0, 30), Math.round(e.getBoundingClientRect().top)]; }), was = await words(), small = await look();
+      await tp.frameLocator('.les-stage').locator('figure.sim.on .dk-open').tap({ timeout: 4000 }).catch(() => {}); await tp.waitForTimeout(300);
+      const o = await look(), way = await tp.evaluate(() => { const e = document.querySelector('.les-shut'), b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, at = document.elementFromPoint(x, y); return { t: e.textContent.trim(), in: b.width > 0 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && !!at && e.contains(at), mid: (document.elementFromPoint(innerWidth / 2, innerHeight / 2) || {}).className }; });
+      if (SHOTS) await tp.screenshot({ path: join(SHOTS, 'lesson-whole-' + width + '.png') });
+      check(how + ': the simulation opens on the whole screen, with a way back', o.pic[0] <= 1 && o.pic[2] >= o.w - 1 && o.pic[1] <= 60 && o.pic[3] >= o.h - 14 && way.mid === 'les-stage' && way.in && /לחזור לקריאה/.test(way.t), J([o.pic, way]));
+      await tp.locator('.les-shut').tap({ timeout: 4000 }).catch(() => {}); await tp.waitForTimeout(300);
+      const back = await look(); check(how + ': and goes back to its place, beside the same words', J(back.pic) === J(small.pic) && J(await words()) === J(was) && await tp.locator('.les-shut').isHidden(), J([small.pic, back.pic, was, await words()]));
+    }
     if (!(await tp.locator(LK + ' .xt[data-term]:visible').count())) { await toScreen(tp, lessonHash(ch2, L1)); await LS.turnTo(tp, '', '.xt[data-term]'); }
     await tp.locator(LK + ' .xt[data-term]:visible').first().tap(); await tp.waitForTimeout(400);
     check('on a phone: a tap on a word opens its meaning in place, whole and in sight', await tp.evaluate(() => { const d = document.querySelector('.les-def'); if (!d) return false; const r = d.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth; }) && await tp.locator('#gl').isHidden());

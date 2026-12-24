@@ -84,8 +84,10 @@
       ps.forEach(function (p) { if (p.pic && (p.n === n || p.n === n + 1)) seen[p.pic.v] = 1; });
       if (S.on && Object.keys(seen).length) post({ ready: Object.keys(seen) });
     }
-    function full(on) {                                          /* a phone: the simulation on the whole screen, with everything it has */
-      page.classList.toggle('full', on); post({ full: !!on });
+    function full(on) {                                          /* where the simulation is narrow: on the whole screen, with everything it has. It opens out of its place beside the words (fx.css) */
+      var r = frame.getBoundingClientRect();
+      if (on) front.style.setProperty('--from', 'inset(' + [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map(function (x) { return Math.max(0, Math.round(x)) + 'px'; }).join(' ') + ')');
+      page.classList.toggle('full', on); page.classList.toggle('shrunk', !on); post({ full: !!on });
       var b = on ? $('.les-shut') : null; if (b) b.focus({ preventScroll: true });
     }
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
@@ -599,17 +601,16 @@
     function ramp(k, a, b, from, to) { return k <= a ? from : k >= b ? to : from + (to - from) * (k - a) / (b - a); }
     function hushed(p) { return p.of && !(p.of.Q && p.of.Q.checked); }      /* the answer to a question that was not answered is not seen before it is reached */
     function paint(here) {                                       /* here: only how the words look; the reader stays at the passage they are at */
-      var line = roll.scrollTop + R.line, best = 0, near = Infinity, under = false;
+      var line = roll.scrollTop + R.line, best = 0, near = Infinity;
       var free = R.win && page.classList.contains('shut') ? ramp(ps[cur].a - roll.scrollTop - rests(ps[cur]), 8, R.room * 0.22, 0, 1) : 1;      /* on a phone the windows of the end of a topic stand above its words: what was read before is not seen through them, and comes back as they are rolled away */
       ps.forEach(function (p, i) {
         var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.fade, o = d > 0 ? (hushed(p) ? ramp(d, 8, 60, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
         if (i < cur) o *= free;
         o = Math.round(o * 50) / 50;
         if (p.o !== o) { p.o = o; e.firstChild.style.opacity = o; e.classList.toggle('off', !o); }
-        if (o && !p.wide && p.a - roll.scrollTop < R.bar + 4) under = true;
         if (Math.abs(d) < near) { near = Math.abs(d); best = i; }
       });
-      page.classList.toggle('under', under); page.classList.toggle('begun', roll.scrollTop > 30);
+      page.classList.toggle('begun', roll.scrollTop > 30);
       if (!here && !G && best !== cur) arrive(best, V.v > 1.4);
     }
     function arrive(i, fast) {                                   /* fast: the reader only passes by, and the picture waits until they slow down */

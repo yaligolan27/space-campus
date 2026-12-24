@@ -1223,10 +1223,11 @@
     };
   }
   /* A wall of photographs with no gaps between them, for as many courses as there are: --c columns, and where the last row
-     would stay open some pictures are twice as wide, so it always closes (--c2 and .w2 are the same for a phone) */
+     would stay open some pictures are twice as wide, so it always closes (--c2 and .w2 are the same for a phone, where up to
+     three courses stand one under the other) */
   function wallOf(list, tile) {
-    var n = list.length, c = n < 4 ? n : n === 4 ? 2 : n < 7 || n === 9 ? 3 : 4, over = (c - n % c) % c, over2 = n % 2;
-    return '<div class="wall" style="--c:' + c + ';--r:' + Math.ceil(n / c) + '">' + list.map(function (o, i) { return tile(o, (over && i % (c - 1 || 1) === 0 && i / (c - 1 || 1) < over ? ' w' : '') + (over2 && !i ? ' w2' : '')); }).join('') + '</div>';
+    var n = list.length, c = n < 4 ? n : n === 4 ? 2 : n < 7 || n === 9 ? 3 : 4, over = (c - n % c) % c, c2 = n < 4 ? 1 : 2, over2 = n % c2;
+    return '<div class="wall" style="--c:' + c + ';--c2:' + c2 + ';--r:' + Math.ceil(n / c) + '">' + list.map(function (o, i) { return tile(o, (over && i % (c - 1 || 1) === 0 && i / (c - 1 || 1) < over ? ' w' : '') + (over2 && !i ? ' w2' : '')); }).join('') + '</div>';
   }
   function sizeOf(o) { return (o.chapters.length === 1 ? 'פרק אחד' : o.chapters.length + ' פרקים') + ', כ-' + Math.round(sumMin(allTopics(o)) / 60) + ' שעות'; }
   /* the first visit asks one question: every open course is a window to its own photograph, and one press on its button is

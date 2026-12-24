@@ -1161,6 +1161,14 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.full .dk-many .ctl:not(.on),html.full .dk-many .ctl-name{display:none}
   html.full .dk-bar>.sim-readout{-webkit-line-clamp:4;visibility:visible}
 }
+@media(min-width:561px){html.full .sim-controls{padding-inline:20px}}
+/* on the whole screen of a phone on its side the controls stand beside the drawing, which takes the whole height */
+@media(min-width:561px) and (max-height:460px){
+  html.full figure.sim{flex-direction:row-reverse;align-items:stretch}
+  html.full .sim-controls{width:min(44%,360px);box-sizing:border-box;padding-block:0;align-content:center;overflow-y:auto}
+  html.full .dk-slide{display:grid}
+  html.full .dk-bar>.sim-readout{-webkit-line-clamp:4;visibility:visible}
+}
 @media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
 /* a drawing inside a card of the glossary (the address carries ?gl=light or ?gl=dark, the theme of the screen around it):
    as the chapter pages drew it (.gl-viz in campus.css), straight on the card with no box of its own, small, its controls
