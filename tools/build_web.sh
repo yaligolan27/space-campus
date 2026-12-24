@@ -13,6 +13,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The hidden courses come from a private repository and join the others here (it does nothing without its settings, and nothing in a copy of your own)
+python3 tools/private_courses.py --add
+
 # Rebuild the learner site from source so every newly finished chapter appears.
 if command -v python3 >/dev/null 2>&1; then
   python3 tools/build.py || { echo "build.py failed, using the committed site/" >&2; git checkout -- site 2>/dev/null || true; }
@@ -92,4 +95,5 @@ for bot in WhatsApp facebookexternalhit TelegramBot Slackbot-LinkExpanding Twitt
   printf "\nUser-agent: %s\nAllow: /\n" "$bot" >> dist/robots.txt
 done
 touch dist/.nojekyll
+python3 tools/private_courses.py --check dist      # a secret course is named nowhere outside its own files
 echo "dist/ ready: $(find dist -type f | wc -l) files"

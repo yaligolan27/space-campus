@@ -706,13 +706,13 @@ def build_schedule(cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
-def publish_account_scripts():
+def publish_account_scripts(cdatas):
     """assets/campus-auth.js (sign-in + calls to the campus database functions) and assets/campus-sync.js (progress sync).
     One cached copy each for the whole site. The project address and publishable key come from admin/config.js."""
     cfg = backend_config()
     auth = read(CAMPUS / "auth.js").replace("__CAMPUS_SB_URL__", cfg["url"]).replace("__CAMPUS_SB_KEY__", cfg["key"])
     (SITE / "assets" / "campus-auth.js").write_text(auth, encoding="utf-8")
-    sync = read(CAMPUS / "sync.js").replace("__CAMPUS_SYNC_COURSES__", js_json(SYNC))
+    sync = read(CAMPUS / "sync.js").replace("__CAMPUS_SYNC_COURSES__", js_json({k: v for k, v in SYNC.items() if k in cdatas}))      # a secret course is not named here
     (SITE / "assets" / "campus-sync.js").write_text(sync, encoding="utf-8")
     # course media (podcast, slides, notebook link of a chapter): loaded only by the pages that show or upload them
     (SITE / "assets" / "campus-media.js").write_text(read(CAMPUS / "media.js"), encoding="utf-8")
@@ -767,8 +767,10 @@ def main():
         cj = ROOT / "courses" / c["id"] / "course.json"
         if cj.exists():
             print(f"course {c['id']}")
-            cdatas[c["id"]] = build_course(json.loads(read(cj)))
-    build_home(courses, cdatas)
+            built = build_course(json.loads(read(cj)))
+            if not c.get("secret"):        # the pages below are open to visitors
+                cdatas[c["id"]] = built
+    build_home([c for c in courses if not c.get("secret")], cdatas)
     print("built site/apollo-system/index.html")
     build_landing()
     print("built site/welcome/index.html")
@@ -776,7 +778,7 @@ def main():
     print("built site/privacy/, site/terms/")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")
-    publish_account_scripts()
+    publish_account_scripts(cdatas)
     build_account_pages(cdatas)
     print("built site/account/, site/apollo-system/checkin/, site/apollo-system/staff/")
 

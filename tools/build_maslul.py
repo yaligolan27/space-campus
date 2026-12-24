@@ -263,6 +263,25 @@ def photo_url(folder: str, name: str) -> str:
     return photo_depth.marked(f"../assets/{folder}/{name}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}", f) if f.is_file() else ""
 
 
+def own_photos(folder: Path, cid: str, out: Path):
+    """A secret course keeps its photographs with itself (courses/<id>/photos), and they are served from data/<id>-pics/, behind
+    the door that lets in its people alone; /assets/ is open to everyone. Answers like photo_url."""
+    names = {"covers": "cover", "walls": "wall"}
+
+    def url(kind: str, name: str) -> str:
+        n = names.get(kind) or (name + "-s" if kind.endswith("/s") else name)
+        f = folder / f"{n}.webp"
+        if not f.is_file():
+            return ""
+        to = out / f"{cid}-pics"
+        to.mkdir(parents=True, exist_ok=True)
+        for p in (f, photo_depth.map_of(f)):
+            if p.is_file():
+                (to / p.name).write_bytes(p.read_bytes())
+        return photo_depth.marked(f"data/{cid}-pics/{n}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}", f)
+    return url
+
+
 def covers(regs: list[dict]) -> dict:
     """course id -> the name of its photograph: covers/<name>.webp on its card, walls/<name>.webp behind a whole screen."""
     have = sorted(p.stem for p in COVERS.glob("*.webp"))
@@ -329,7 +348,7 @@ def main():
     logo(Path(a.out) / "index.html")
     out = Path(a.out) / "data"
     out.mkdir(parents=True, exist_ok=True)
-    catalog, photos = [], covers(regs)
+    catalog, photos = [], covers([r for r in regs if not r.get("secret")])
     for reg in regs:
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
@@ -342,15 +361,18 @@ def main():
         # The photographs that fill a whole screen: one of the course (campus/assets/walls/<cover>.webp, the same photograph as on
         # its card, 1920x1200) and one of each chapter, with its id for a name (campus/assets/chapters/<id>.webp). A chapter that
         # has none yet stands on the photograph of its course, and a course without one on that of its first chapter
-        cover = photo_url("covers", photos[cid])
-        wall = photo_url("walls", photos[cid]) or photo_url("chapters", c["chapters"][0]["id"]) or cover
+        pic = own_photos(Path(a.courses) / cid / "photos", cid, out) if reg.get("secret") else photo_url
+        cover = pic("covers", photos.get(cid, ""))
+        if not cover:
+            raise SystemExit(f"maslul: course '{cid}' has no photograph (courses/{cid}/photos/cover.webp)")
+        wall = pic("walls", photos.get(cid, "")) or pic("chapters", c["chapters"][0]["id"]) or cover
         for ch in c["chapters"]:
-            ch["pic"] = photo_url("chapters", ch["id"]) or wall
-            ch["win"] = photo_url("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
+            ch["pic"] = pic("chapters", ch["id"]) or wall
+            ch["win"] = pic("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
         # a chapter in preparation shows its photograph too, under the id it will have when it is built
         for x in (x for p in c["parts"] for x in p.get("soon", [])):
             pid = f"{reg['prefix']}{x['num']:02d}"
-            x |= {k: u for k, u in (("pic", photo_url("chapters", pid)), ("win", photo_url("chapters/s", pid))) if u}
+            x |= {k: u for k, u in (("pic", pic("chapters", pid)), ("win", pic("chapters/s", pid))) if u}
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
