@@ -42,4 +42,4 @@
 - **הדגמות:** `sim(id, { st: … })` מפעיל הדגמה של הפרק לפי הקריינות, עם אותם מצבים (`data-state`) שהטקסט משתמש בהם.
 - **מילים:** `say`, `term`, `num`, `sum`, `tag`, `title`, `take`.
 
-הצילומים ב-`pics/` הם של נאס"א (רשות הכלל): `earthrise` AS08-14-2383, `moon` AS08-12-2193, `apollo13` AS13-59-8500, `kepler` PIA20698, `soho` PIA18170.
+הצילומים ב-`pics/` הם של נאס"א (רשות הכלל): `earthrise` AS08-14-2383, `moon` AS08-12-2193, `apollo13` AS13-59-8500, `kepler` PIA20698, `soho` PIA18170, `aquarius` AS13-59-8562, `parachutes` S70-35652, `splash` S70-35651, `ldef-arm` 41C-36-1618, `ldef-free` 8898994, `ldef-window` STS32-541-008, `columbia` 9001337, `prominence` PIA03149.

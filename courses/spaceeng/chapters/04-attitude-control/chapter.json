@@ -38,9 +38,21 @@
    ]
   },
   "t1": {
-   "title": "סרטון סיכום: לאן פונים, וכמה מדויק",
+   "title": "אותו מקום, תמונה אחרת",
    "minutes": 4,
-   "outline": "להזיז או לסובב, שלושה צירים, 611 מטר של טעות, מריחה, ושני כיוונים בבת אחת."
+   "outline": "שלוש פעמים כדור הארץ זרח מעל הירח, ואף אחד באפולו 8 לא ראה. למה? ההבדל בין המקום לכיוון, שלושת הצירים, איך חמש מאיות המעלה נעשות 611 מטר, ושלוש הדרישות: לכוון, לדעת ולא לזוז.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "מי הפך את אקספלורר 1?",
@@ -60,14 +72,38 @@
    ]
   },
   "t3": {
-   "title": "סרטון סיכום: איך יודעים לאן פונים",
-   "minutes": 4,
-   "outline": "שמש, ארץ, שדה מגנטי וכוכבים, והג'ירוסקופ שממלא את מה שביניהם."
+   "title": "כדור הארץ בחלון, השמש בטלסקופ",
+   "minutes": 5,
+   "outline": "אפולו 13 חוזרת מהירח בלי מחשב ובלי כוכבים, וצריכה לדעת לאן היא פונה. חיישן שמש, למה כיוון אחד לא מספיק, מצלמת כוכבים, ג׳ירוסקופ ומה שהוא סוחף: 0.15 מעלות בשעה שנעשות 611 מטר.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
-   "title": "סרטון סיכום: הגלגלים שמסובבים לוויין",
+   "title": "הטלסקופ שנשען על אור השמש",
    "minutes": 4,
-   "outline": "30 מעלות ב-50 שניות, הגלגל שמתמלא, ארבעה במקום שלושה, והרעד."
+   "outline": "הטלסקופ Kepler איבד שניים מארבעת הגלגלים שלו, ועבד עוד יותר מארבע שנים. מה גלגל תגובה עושה, סיבוב של 30 מעלות ב-50 שניות, איך הגלגלים מתמלאים בתשעה ימים, ולמה לוקחים ארבעה ומטים אותם.",
+   "src": "videos/t4-en.mp4",
+   "poster": "videos/t4-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/t4.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t4-en.mp4",
+     "poster": "videos/t4-en-poster.jpg"
+    }
+   ]
   },
   "t5": {
    "title": "סרטון סיכום: לרוקן גלגל, ועוד דרכים להסתובב",

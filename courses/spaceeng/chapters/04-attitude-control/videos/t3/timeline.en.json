@@ -1,0 +1,632 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 272.594,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 13.911,
+   "off": 0.094,
+   "file": "o1-aba90a8e54.mp3",
+   "cues": {
+    "torn": 6.439,
+    "nothing": 10.552
+   },
+   "say": "April, nineteen seventy. Three people are on their way home from the Moon, in a ship that was torn open by an explosion. And their course is wrong. If they do nothing, they will pass just above the air of the Earth, and fly on.",
+   "cap": "אפריל 1970. שלושה אנשים בדרך הביתה מהירח, בחללית שפיצוץ קרע בה חור. והמסלול שלהם שגוי. אם לא יעשו כלום, הם יחלפו קצת מעל האוויר של כדור הארץ, וימשיכו הלאה."
+  },
+  {
+   "id": "o2",
+   "t": 16.311,
+   "d": 15.887,
+   "off": 0.094,
+   "file": "o2-1cd257c957.mp3",
+   "cues": {
+    "burn": 18.529,
+    "where": 20.827,
+    "bits": 26.513
+   },
+   "say": "They have to run the engine by hand, for fourteen seconds. But which way are they facing? The computer is off, to save power. And the stars are no help: pieces of their own ship float all around them, and every piece shines like a star.",
+   "cap": "הם צריכים להפעיל את המנוע ביד, ל-14 שניות. אבל לאן הם פונים? המחשב כבוי, כדי לחסוך בחשמל. וגם הכוכבים לא עוזרים: שברים של החללית מרחפים מסביב, וכל שבר נוצץ כמו כוכב."
+  },
+  {
+   "id": "o3",
+   "t": 33.998,
+   "d": 0.833,
+   "off": 0.108,
+   "file": "o3-933a91a407.mp3",
+   "cues": {
+    "what": 34.106
+   },
+   "say": "So what did they look at?",
+   "cap": "אז על מה הם הסתכלו?"
+  },
+  {
+   "id": "g1",
+   "t": 37.232,
+   "d": 20.417,
+   "off": 0.108,
+   "file": "g1-916f4b2e93.mp3",
+   "cues": {
+    "turn": 46.425,
+    "same": 49.812,
+    "nothing": 55.673
+   },
+   "say": "Our satellite has the same problem, every second of its life. And one answer comes up at once: it has a GPS receiver. So let us turn the satellite around. The receiver gives exactly the same answer. It says where the satellite is, to a metre and a half. It says nothing about where it faces.",
+   "cap": "ללוויין שלנו יש אותה בעיה, בכל שנייה מחייו. ותשובה אחת עולה מיד: יש לו מקלט GPS. אז בואו נסובב את הלוויין. המקלט נותן בדיוק אותה תשובה. הוא אומר איפה הלוויין, עד 1.5 מטר. הוא לא אומר דבר על הכיוון."
+  },
+  {
+   "id": "s1",
+   "t": 59.648,
+   "d": 15.296,
+   "off": 0.108,
+   "file": "s1-091a518403.mp3",
+   "cues": {
+    "light": 67.121,
+    "place": 71.315
+   },
+   "say": "So do what you would do in a dark room: look for something, that you know where it is. The brightest thing is the Sun. Its light comes through a slit, and falls on a row of cells. The place where it falls, gives the angle. This is a sun sensor.",
+   "cap": "אז עושים מה שהייתם עושים בחדר חשוך: מחפשים משהו שיודעים איפה הוא. הדבר הבהיר ביותר הוא השמש. האור שלה נכנס בחריץ, ונופל על שורה של תאים. המקום שבו הוא נופל נותן את הזווית. זה חיישן שמש."
+  },
+  {
+   "id": "s2",
+   "t": 76.744,
+   "d": 13.185,
+   "off": 0.108,
+   "file": "s2-94ec78078a.mp3",
+   "cues": {
+    "line": 81.623,
+    "sky": 89.284
+   },
+   "say": "Now we know where the Sun is. Is that enough? Turn the satellite around the line to the Sun. The sensor feels nothing. The Sun has not moved. And the camera has swept across the whole sky.",
+   "cap": "עכשיו אנחנו יודעים איפה השמש. זה מספיק? סובבו את הלוויין סביב הקו אל השמש. החיישן לא מרגיש דבר. השמש לא זזה. והמצלמה עברה על פני כל השמיים."
+  },
+  {
+   "id": "s3",
+   "t": 91.63,
+   "d": 10.914,
+   "off": 0.108,
+   "file": "s3-d16ecd7e16.mp3",
+   "cues": {
+    "second": 91.979,
+    "both": 97.302
+   },
+   "say": "So add a second direction, down to the centre of the Earth. Now only one attitude fits both. That is the rule: two directions that we know, and they must be different.",
+   "cap": "אז מוסיפים כיוון שני, אל מרכז כדור הארץ. עכשיו רק מצב אחד מתאים לשניהם. זה הכלל: שני כיוונים ידועים, ושיהיו שונים זה מזה."
+  },
+  {
+   "id": "c1",
+   "t": 104.543,
+   "d": 16.882,
+   "off": 0.108,
+   "file": "c1-cc341de5b4.mp3",
+   "cues": {
+    "shape": 113.468
+   },
+   "say": "The best directions of all are the stars. A star camera photographs a piece of the sky, and measures the distances between the bright ones. This shape is found in only one place in the whole sky. So one picture is enough. Many stars are many directions.",
+   "cap": "הכיוונים הטובים מכולם הם הכוכבים. מצלמת כוכבים מצלמת קטע של שמיים, ומודדת את המרחקים בין הבהירים. הצורה הזאת נמצאת רק במקום אחד בכל השמיים. לכן די בתמונה אחת. הרבה כוכבים הם הרבה כיוונים."
+  },
+  {
+   "id": "c2",
+   "t": 123.125,
+   "d": 18.898,
+   "off": 0.108,
+   "file": "c2-d3d5b846c5.mp3",
+   "cues": {
+    "fast": 129.147,
+    "simple": 135.195
+   },
+   "say": "It is fifty times more accurate than the sun sensor. But it is spoiled. When the satellite turns fast, every star becomes a line, and the faint ones disappear. Then only the simple sensors still work: a sun sensor, and a magnetometer, which is a compass.",
+   "cap": "היא מדויקת פי 50 מחיישן השמש. אבל היא מפונקת. כשהלוויין מסתובב מהר, כל כוכב הופך לקו, והחלשים נעלמים. ואז עובדים רק החיישנים הפשוטים: חיישן שמש, ומגנטומטר, שהוא מצפן."
+  },
+  {
+   "id": "g2",
+   "t": 143.923,
+   "d": 14.247,
+   "off": 0.108,
+   "file": "g2-a789b3a224.mp3",
+   "cues": {
+    "frame": 151.154,
+    "wheel": 154.971
+   },
+   "say": "And who keeps the direction, between one look and the next? A gyroscope. The first ones were a spinning wheel. The frame is fixed to the satellite, and turns with it. But the wheel keeps its own direction, whatever the frame does.",
+   "cap": "ומי שומר על הכיוון בין מבט למבט? ג'ירוסקופ. הראשונים היו גלגל מסתחרר. המסגרת מחוברת ללוויין, ומסתובבת איתו. אבל הגלגל שומר על הכיוון שלו, לא משנה מה המסגרת עושה."
+  },
+  {
+   "id": "g3",
+   "t": 159.97,
+   "d": 13.535,
+   "off": 0.094,
+   "file": "g3-3be9ed901d.mp3",
+   "cues": {
+    "grows": 171.261,
+    "drift": 172.9
+   },
+   "say": "So a gyroscope feels how fast we turn, and the computer adds it up, second after second. And that is its weakness. A tiny error, added up, grows and grows. This is called drift.",
+   "cap": "אז ג'ירוסקופ מרגיש כמה מהר מסתובבים, והמחשב סוכם, שנייה אחרי שנייה. וזאת החולשה שלו. טעות זעירה שסוכמים אותה הולכת וגדלה. לזה קוראים סחיפה."
+  },
+  {
+   "id": "n1",
+   "t": 175.405,
+   "d": 17.661,
+   "off": 0.121,
+   "file": "n1-8e27d19b33.mp3",
+   "cues": {
+    "rate": 177.623,
+    "time": 180.54,
+    "deg": 184.854,
+    "six": 191.185
+   },
+   "say": "How much is it? Ours drifts by fifteen hundredths of a degree in an hour. Twenty minutes without a star is a third of an hour. That makes five hundredths of a degree. And this number you already know: from seven hundred kilometres, it is six hundred and eleven metres.",
+   "cap": "כמה זה? שלנו נסחף 0.15 מעלות בשעה. 20 דקות בלי כוכב הן שליש שעה. יוצא 0.05 מעלות. ואת המספר הזה אתם כבר מכירים: מגובה 700 ק\"מ אלה 611 מטר."
+  },
+  {
+   "id": "f1",
+   "t": 195.467,
+   "d": 13.871,
+   "off": 0.108,
+   "file": "f1-06c716f63e.mp3",
+   "cues": {
+    "jump": 198.222,
+    "learn": 201.098
+   },
+   "say": "So they work together. Every look at the stars pulls the error back down. And the computer also learns. It sees by how much the gyroscope was wrong, and corrects it from then on. The same gyroscope, ten times better.",
+   "cap": "לכן הם עובדים יחד. כל מבט לכוכבים מוריד את הטעות בחזרה. והמחשב גם לומד. הוא רואה בכמה הג'ירוסקופ טעה, ומתקן אותו מאז והלאה. אותו ג'ירוסקופ, טוב פי עשרה."
+  },
+  {
+   "id": "e1",
+   "t": 211.538,
+   "d": 13.763,
+   "off": 0.094,
+   "file": "e1-2ca1e84661.mp3",
+   "cues": {
+    "earth": 219.159,
+    "sun": 224.777
+   },
+   "say": "Now, back to the ship. With no stars, they took the two things that no piece of metal can hide. In the window, the Earth: both tips of its crescent, exactly on the line. And in the telescope, the Sun.",
+   "cap": "ועכשיו בחזרה לחללית. בלי כוכבים, הם לקחו את שני הדברים ששום שבר לא יכול להסתיר. בחלון, כדור הארץ: שני הקצוות של הסהר שלו בדיוק על הקו. ובטלסקופ, השמש."
+  },
+  {
+   "id": "e2",
+   "t": 226.901,
+   "d": 10.901,
+   "off": 0.134,
+   "file": "e2-f15af51599.mp3",
+   "cues": {
+    "yaw": 230.167,
+    "pitch": 232.627
+   },
+   "say": "Fred Haise explained it on the radio. We can align the yaw and roll pretty well, but it’s the Sun, that has to get us pitch. One direction was not enough. Two were.",
+   "cap": "פרד הייז הסביר את זה בקשר: את הסבסוב והגלגול אנחנו מצליחים ליישר די טוב, אבל את העלרוד השמש צריכה לתת לנו. כיוון אחד לא הספיק. שניים הספיקו."
+  },
+  {
+   "id": "e3",
+   "t": 239.602,
+   "d": 3.763,
+   "off": 0.188,
+   "file": "e3-d1f876b86a.mp3",
+   "cues": {
+    "home": 242.088
+   },
+   "say": "Fourteen seconds. And a day and a half later, they were home.",
+   "cap": "14 שניות. ויום וחצי אחר כך הם היו בבית."
+  },
+  {
+   "id": "t1",
+   "t": 245.765,
+   "d": 6.613,
+   "off": 0.188,
+   "file": "t1-1116b25c9a.mp3",
+   "cues": {
+    "one": 247.485
+   },
+   "say": "Three things to take with you. One known direction is not enough. It takes two, and they must be different.",
+   "cap": "שלושה דברים לקחת. כיוון ידוע אחד לא מספיק. צריך שניים, ושיהיו שונים זה מזה."
+  },
+  {
+   "id": "t2",
+   "t": 253.078,
+   "d": 6.599,
+   "off": 0.108,
+   "file": "t2-505c710f43.mp3",
+   "cues": {
+    "two": 253.078
+   },
+   "say": "The stars are the most accurate, and the most spoiled. In a fast turn, only the simple sensors work.",
+   "cap": "הכוכבים הכי מדויקים, והכי מפונקים. בסיבוב מהיר עובדים רק החיישנים הפשוטים."
+  },
+  {
+   "id": "t3",
+   "t": 260.377,
+   "d": 4.328,
+   "off": 0.094,
+   "file": "t3-c9e1366b60.mp3",
+   "cues": {
+    "three": 260.377
+   },
+   "say": "And a gyroscope fills the gaps, but it drifts. The stars correct it.",
+   "cap": "והג'ירוסקופ ממלא את החורים, אבל נסחף. הכוכבים מתקנים אותו."
+  },
+  {
+   "id": "t4",
+   "t": 265.805,
+   "d": 5.188,
+   "off": 0.094,
+   "file": "t4-645f224701.mp3",
+   "cues": {},
+   "say": "Now turn the satellite around the line to the Sun, and see what its sensor feels.",
+   "cap": "עכשיו סובבו את הלוויין סביב הקו אל השמש, וראו מה החיישן שלו מרגיש."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   6.581,
+   [
+    "אפריל 1970. שלושה אנשים בדרך הביתה",
+    "מהירח, בחללית שפיצוץ קרע בה חור."
+   ]
+  ],
+  [
+   6.581,
+   13.054,
+   [
+    "והמסלול שלהם שגוי. אם לא יעשו כלום,",
+    "הם יחלפו קצת מעל האוויר של כדור הארץ,"
+   ]
+  ],
+  [
+   13.054,
+   14.961,
+   [
+    "וימשיכו הלאה."
+   ]
+  ],
+  [
+   16.211,
+   20.451,
+   [
+    "הם צריכים להפעיל את המנוע ביד, ל-14 שניות."
+   ]
+  ],
+  [
+   20.451,
+   25.044,
+   [
+    "אבל לאן הם פונים? המחשב כבוי, כדי לחסוך בחשמל."
+   ]
+  ],
+  [
+   25.044,
+   32.548,
+   [
+    "וגם הכוכבים לא עוזרים: שברים של החללית",
+    "מרחפים מסביב, וכל שבר נוצץ כמו כוכב."
+   ]
+  ],
+  [
+   33.898,
+   35.182,
+   [
+    "אז על מה הם הסתכלו?"
+   ]
+  ],
+  [
+   37.132,
+   41.743,
+   [
+    "ללוויין שלנו יש אותה בעיה, בכל שנייה מחייו."
+   ]
+  ],
+  [
+   41.743,
+   48.143,
+   [
+    "ותשובה אחת עולה מיד: יש לו מקלט",
+    "GPS. אז בואו נסובב את הלוויין."
+   ]
+  ],
+  [
+   48.143,
+   54.637,
+   [
+    "המקלט נותן בדיוק אותה תשובה. הוא",
+    "אומר איפה הלוויין, עד 1.5 מטר."
+   ]
+  ],
+  [
+   54.637,
+   57.998,
+   [
+    "הוא לא אומר דבר על הכיוון."
+   ]
+  ],
+  [
+   59.548,
+   64.987,
+   [
+    "אז עושים מה שהייתם עושים בחדר חשוך:",
+    "מחפשים משהו שיודעים איפה הוא."
+   ]
+  ],
+  [
+   64.987,
+   70.808,
+   [
+    "הדבר הבהיר ביותר הוא השמש. האור שלה",
+    "נכנס בחריץ, ונופל על שורה של תאים."
+   ]
+  ],
+  [
+   70.808,
+   75.294,
+   [
+    "המקום שבו הוא נופל נותן את",
+    "הזווית. זה חיישן שמש."
+   ]
+  ],
+  [
+   76.644,
+   83.73,
+   [
+    "עכשיו אנחנו יודעים איפה השמש. זה מספיק?",
+    "סובבו את הלוויין סביב הקו אל השמש."
+   ]
+  ],
+  [
+   83.73,
+   90.28,
+   [
+    "החיישן לא מרגיש דבר. השמש לא זזה.",
+    "והמצלמה עברה על פני כל השמיים."
+   ]
+  ],
+  [
+   91.53,
+   97.954,
+   [
+    "אז מוסיפים כיוון שני, אל מרכז כדור הארץ.",
+    "עכשיו רק מצב אחד מתאים לשניהם."
+   ]
+  ],
+  [
+   97.954,
+   102.893,
+   [
+    "זה הכלל: שני כיוונים ידועים,",
+    "ושיהיו שונים זה מזה."
+   ]
+  ],
+  [
+   104.443,
+   110.467,
+   [
+    "הכיוונים הטובים מכולם הם הכוכבים.",
+    "מצלמת כוכבים מצלמת קטע של שמיים,"
+   ]
+  ],
+  [
+   110.467,
+   116.992,
+   [
+    "ומודדת את המרחקים בין הבהירים. הצורה",
+    "הזאת נמצאת רק במקום אחד בכל השמיים."
+   ]
+  ],
+  [
+   116.992,
+   121.775,
+   [
+    "לכן די בתמונה אחת. הרבה",
+    "כוכבים הם הרבה כיוונים."
+   ]
+  ],
+  [
+   123.025,
+   128.349,
+   [
+    "היא מדויקת פי 50 מחיישן השמש. אבל היא מפונקת."
+   ]
+  ],
+  [
+   128.349,
+   134.716,
+   [
+    "כשהלוויין מסתובב מהר, כל כוכב",
+    "הופך לקו, והחלשים נעלמים."
+   ]
+  ],
+  [
+   134.716,
+   142.373,
+   [
+    "ואז עובדים רק החיישנים הפשוטים:",
+    "חיישן שמש, ומגנטומטר, שהוא מצפן."
+   ]
+  ],
+  [
+   143.823,
+   147.795,
+   [
+    "ומי שומר על הכיוון בין מבט למבט? ג'ירוסקופ."
+   ]
+  ],
+  [
+   147.795,
+   153.388,
+   [
+    "הראשונים היו גלגל מסתחרר. המסגרת",
+    "מחוברת ללוויין, ומסתובבת איתו."
+   ]
+  ],
+  [
+   153.388,
+   158.52,
+   [
+    "אבל הגלגל שומר על הכיוון שלו,",
+    "לא משנה מה המסגרת עושה."
+   ]
+  ],
+  [
+   159.87,
+   166.292,
+   [
+    "אז ג'ירוסקופ מרגיש כמה מהר מסתובבים,",
+    "והמחשב סוכם, שנייה אחרי שנייה."
+   ]
+  ],
+  [
+   166.292,
+   171.482,
+   [
+    "וזאת החולשה שלו. טעות זעירה",
+    "שסוכמים אותה הולכת וגדלה."
+   ]
+  ],
+  [
+   171.482,
+   173.855,
+   [
+    "לזה קוראים סחיפה."
+   ]
+  ],
+  [
+   175.305,
+   183.65,
+   [
+    "כמה זה? שלנו נסחף 0.15 מעלות בשעה.",
+    "20 דקות בלי כוכב הן שליש שעה."
+   ]
+  ],
+  [
+   183.65,
+   193.417,
+   [
+    "יוצא 0.05 מעלות. ואת המספר הזה אתם כבר",
+    "מכירים: מגובה 700 ק\"מ אלה 611 מטר."
+   ]
+  ],
+  [
+   195.367,
+   200.439,
+   [
+    "לכן הם עובדים יחד. כל מבט",
+    "לכוכבים מוריד את הטעות בחזרה."
+   ]
+  ],
+  [
+   200.439,
+   206.51,
+   [
+    "והמחשב גם לומד. הוא רואה בכמה",
+    "הג'ירוסקופ טעה, ומתקן אותו מאז והלאה."
+   ]
+  ],
+  [
+   206.51,
+   209.688,
+   [
+    "אותו ג'ירוסקופ, טוב פי עשרה."
+   ]
+  ],
+  [
+   211.438,
+   218.536,
+   [
+    "ועכשיו בחזרה לחללית. בלי כוכבים, הם לקחו",
+    "את שני הדברים ששום שבר לא יכול להסתיר."
+   ]
+  ],
+  [
+   218.536,
+   223.547,
+   [
+    "בחלון, כדור הארץ: שני הקצוות",
+    "של הסהר שלו בדיוק על הקו."
+   ]
+  ],
+  [
+   223.547,
+   225.651,
+   [
+    "ובטלסקופ, השמש."
+   ]
+  ],
+  [
+   226.801,
+   232.301,
+   [
+    "פרד הייז הסביר את זה בקשר: את הסבסוב",
+    "והגלגול אנחנו מצליחים ליישר די טוב,"
+   ]
+  ],
+  [
+   232.301,
+   236.462,
+   [
+    "אבל את העלרוד השמש צריכה לתת",
+    "לנו. כיוון אחד לא הספיק."
+   ]
+  ],
+  [
+   236.462,
+   238.152,
+   [
+    "שניים הספיקו."
+   ]
+  ],
+  [
+   239.502,
+   243.715,
+   [
+    "14 שניות. ויום וחצי אחר כך הם היו בבית."
+   ]
+  ],
+  [
+   245.665,
+   249.412,
+   [
+    "שלושה דברים לקחת. כיוון ידוע אחד לא מספיק."
+   ]
+  ],
+  [
+   249.412,
+   252.728,
+   [
+    "צריך שניים, ושיהיו שונים זה מזה."
+   ]
+  ],
+  [
+   252.978,
+   260.027,
+   [
+    "הכוכבים הכי מדויקים, והכי מפונקים.",
+    "בסיבוב מהיר עובדים רק החיישנים הפשוטים."
+   ]
+  ],
+  [
+   260.277,
+   265.055,
+   [
+    "והג'ירוסקופ ממלא את החורים,",
+    "אבל נסחף. הכוכבים מתקנים אותו."
+   ]
+  ],
+  [
+   265.705,
+   271.344,
+   [
+    "עכשיו סובבו את הלוויין סביב הקו אל",
+    "השמש, וראו מה החיישן שלו מרגיש."
+   ]
+  ]
+ ],
+ "clips": {
+  "ocean": 330
+ }
+}
