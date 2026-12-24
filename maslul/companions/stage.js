@@ -16,6 +16,8 @@ const D = 2600,
 const CONTROL = 'a[href],button:not(.lv-hit),input,textarea,select,summary,label,[role=button],[role=slider],[tabindex="0"]',
   small = (w, h) => h < 90 || w * h < 26000; // a button, a row, a field; a whole card is larger
 const COARSE = matchMedia('(pointer: coarse)');
+// how near to the edge of the window a body may stand, in body heights: all of it stays inside, with its arms
+const WALL = 0.27;
 
 export class Stage {
   constructor(base = './', page = {}) {
@@ -987,8 +989,8 @@ export class Actor {
     const S = this.st.size,
       x = this.x,
       y = this.y;
-    let l = S * 0.2,
-      r = this.st.w - S * 0.2;
+    let l = S * WALL,
+      r = this.st.w - S * WALL;
     if (this.edge) {
       l = -S * 2;
       r = this.st.w + S * 2;
@@ -1330,7 +1332,7 @@ export class Actor {
       this.x += this.vx * dt;
       this.y += this.vy * dt;
       if (!this.edge) {
-        this.x = clamp(this.x, S * 0.2, st.w - S * 0.2);
+        this.x = clamp(this.x, S * WALL, st.w - S * WALL);
         this.y = clamp(this.y, S * 0.95, st.h + 4);
       }
       const sp = Math.hypot(this.vx, this.vy);
@@ -1452,8 +1454,8 @@ export class Actor {
         }
       } else this.y = gy;
       this.x += this.vx * dt;
-      let l = S * 0.2,
-        r = st.w - S * 0.2;
+      let l = S * WALL,
+        r = st.w - S * WALL;
       if (this.ledge) {
         const q = this.ledge.el.getBoundingClientRect();
         l = Math.max(l, q.left + 6);
