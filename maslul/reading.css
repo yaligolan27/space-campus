@@ -119,9 +119,10 @@
     .les-p:first-child{display:block;min-height:0;padding-top:calc(var(--barh) + clamp(10px,3.4vh,40px))}
     .k-film .les-in{justify-items:stretch;gap:clamp(18px,2.6vh,28px);padding-bottom:0;text-align:start}
     .les-vw{order:-1}
-    .les-vw h1{font-size:clamp(32px,3.15vw,50px);line-height:1.12;letter-spacing:-.012em}
+    .les-vw h1{font-size:var(--fz);line-height:1.12;letter-spacing:-.012em}
     .les-vw .les-sub{display:block;margin-top:.55em!important;font-size:17px;color:var(--mut)}
-    .les-v{width:max(100%,min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 7vh - 2.24*clamp(32px,3.15vw,50px) - 60px)*16/9))}      /* all of it on the first screen under a name of two lines, and clear of the edge */
+    .k-film .les-in{--fz:clamp(32px,3.15vw,50px);--fw:max(100%,min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 7vh - 2.24*var(--fz) - 60px)*16/9))}      /* the film and its name are of one width: all of it is on the first screen under a name of two lines, and clear of the edge */
+    .les-v,.les-vw{width:var(--fw)}
     .les-v video{border-radius:14px;box-shadow:0 8px 28px var(--drop)}
     .les-roll>.rim{--w:clamp(150px,calc(var(--fg)*.56),260px);--s:calc(var(--w)*.3);--cx:calc(100vw - var(--lc) - var(--fx) - var(--w)/2);--cy:calc(var(--ft) + var(--fh)/2)}      /* at the side of the words, so there is room for the names of the others */
     .rim .t b{font-size:16px}
@@ -129,12 +130,13 @@
   }
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1){.les:has(>.doc){--lg:clamp(40px,5.4vw,72px);--tw:clamp(430px,49vw,620px);--fx:clamp(40px,4.4vw,56px)}}
+@media (min-width:621px) and (min-aspect-ratio:1/1) and (max-height:760px){.doc .k-film .les-in{--fz:clamp(26px,2.5vw,36px)}}      /* a low window: a smaller name leaves more of it to the film */
 /* a phone on its side: it was turned for the film, which takes the whole height, and its name waits under it (as in lesson.css) */
 @media (max-height:480px) and (min-aspect-ratio:1/1){
   .doc{
     .les-p.k-film:first-child{padding-top:var(--barh)}
     .les-vw{order:0}
-    .les-v{width:min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 10px)*16/9)}
+    .les-v,.les-vw{width:min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 10px)*16/9)}
   }
 }
 /* a phone, a tall window: the picture stands under the film, rolls up with the page and stays under the bar (--fo: measure() in lesson.js) */
@@ -224,7 +226,8 @@
 @media (min-width:621px) and (min-aspect-ratio:1/1){
   .les:has(>.art){--lm:min(680px,100vw - 2*clamp(64px,9vw,130px));--lg:calc((100vw - var(--lm))/2);--lc:calc(var(--lg) + var(--lm))}
   .art{
-    .les-v{width:calc(100% + 2*var(--wide));margin-inline:calc(-1*var(--wide))}
+    .les-v{justify-self:center;width:min(100% + 2*var(--wide),(var(--h,100svh) - var(--barh) - 10px)*16/9)}      /* never higher than a phone on its side */
+    .les-vw{width:auto}
     .les-roll>.rim{--w:min(24vw,26svh,230px);--s:calc(var(--w)*.34);--cx:50vw;--cy:calc(var(--barh) + var(--w)/2 + 8px);--ax:-1;--ay:0;--bx:0;--by:.5;-webkit-mask-image:none;mask-image:none}
     .rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   }

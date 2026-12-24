@@ -276,7 +276,7 @@ if (want(8)) {
   check('a round window that is pressed opens into its photograph', (await moving(p, '#bg img')).includes('fx-open'), J(await moving(p, '#bg img')));
   await tick(p, 900);
   check('and then the photograph simply stands there, alone', !(await moving(p, '#bg img')).length && await p.locator('#bg img').count() === 1, String(await p.locator('#bg img').count()));
-  await p.evaluate(() => { location.hash = '#/courses'; }); await p.waitForSelector('#main .meter i'); await tick(p, 700);
+  await p.evaluate(() => { location.hash = '#/courses'; }); await p.waitForSelector('#main .meter i', { state: 'attached' }); await tick(p, 700);
   const bar = (w) => p.evaluate((x) => { document.querySelector('#main .meter').innerHTML = '<i style="width:' + x + '%"></i>'; }, w);
   await bar(40); await tick(p, 900); await bar(40); await tick(p, 30);
   check('a bar drawn again with the same value stands still', !(await moving(p, '.meter i')).length);
@@ -349,7 +349,8 @@ if (want(9)) {
   const gl = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const st = (p) => p.evaluate(() => window.CampusDepth.state());
   const drawn = (p) => p.waitForSelector('canvas.depth.on', { state: 'attached', timeout: 20000 }).then(() => true, () => false);
-  const rest = async (p) => { let a = await st(p), n = 0; for (let i = 0; i < 120 && n < 4; i++) { await tick(p, 120); const b = await st(p); n = b.frames === a.frames ? n + 1 : 0; a = b; } return n >= 4 ? a : null; };
+  /* at rest: nothing was drawn for a while, and no frame is on its way (a slow machine may need longer than that while for one frame) */
+  const rest = async (p) => { let a = await st(p), n = 0; for (let i = 0; i < 120 && n < 4; i++) { await tick(p, 120); const b = await st(p); n = b.frames === a.frames && !b.go ? n + 1 : 0; a = b; } return n >= 4 ? a : null; };
   const deep = async (hash, o) => { const v = await open(hash, Object.assign({ width: 900, on: gl }, o)); return v; };
   {
     const v = await deep('#/', { force: true }), p = v.page;

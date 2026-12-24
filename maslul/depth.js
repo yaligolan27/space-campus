@@ -16,7 +16,7 @@
    CampusDepth.show(host, img)   img (a photograph that has arrived) fills host: #bg in app.js, .les-bg in lesson.js
    CampusDepth.move(host, img)   the photograph itself went on to another layer (a topic was left), and its depth goes along, as it stands
    CampusDepth.hide()            there is no photograph now; leave(host): only if it is the one of this layer
-   CampusDepth.state(to)         for the tests: {on, frames, x, y, z, o}; to: the camera stands there at once
+   CampusDepth.state(to)         for the tests: {on, go: another frame is on its way, frames, x, y, z, o}; to: the camera stands there at once
    ============================================================ */
 (function () {
   'use strict';
@@ -141,7 +141,7 @@
   if (less.addEventListener) less.addEventListener('change', function () { if (less.matches) hide(); });
   function state(to) {
     if (to && on) { if (raf) cancelAnimationFrame(raf); raf = 0; Object.keys(to).forEach(function (k) { S[k] = T[k] = to[k]; V[k] = 0; }); draw(); }
-    return { on: !!on, frames: frames, x: S.x, y: S.y, z: S.z, o: S.o };
+    return { on: !!on, go: !!raf, frames: frames, x: S.x, y: S.y, z: S.z, o: S.o };
   }
   W.CampusDepth = { show: show, move: move, hide: hide, leave: leave, state: state };
 })();
