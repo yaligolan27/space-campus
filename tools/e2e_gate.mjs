@@ -184,8 +184,16 @@ try {
     ok(V.path() === '/welcome/', 'the campus address leads to the landing page');
     ok((await V.page.locator('[data-signin]').count()) >= 1, 'with its sign-up and sign-in buttons');
     ok(V.refused.length === 0, 'the landing page loads whole: ' + V.refused.join(', '));
-    await V.page.goto(WEB + '/index.html?to=sys'); await settle(V.page);
-    ok(V.path() === '/welcome/' && new URL(V.page.url()).search === '?to=sys', 'also from /index.html, and ?to=sys travels with it');
+    await V.page.goto(WEB + '/index.html'); await settle(V.page);
+    ok(V.path() === '/welcome/', 'also from /index.html');
+    /* the in-person system of Apollo: an entrance of its own, with the same accounts (the user, 2026-12-24) */
+    await V.page.goto(WEB + '/?to=sys'); await settle(V.page);
+    ok(V.path() === '/account/' && (await V.page.title()) === 'כניסה למערכת אפולו', 'the address of the system of Apollo leads to its own sign-in (' + V.path() + ', ' + (await V.page.title()) + ')');
+    ok(/כניסה למערכת/.test(await V.page.locator('.signin h1').innerText()) && /לחניכים ולסגל/.test(await V.page.locator('.signin').innerText()) && /אותו חשבון/.test(await V.page.locator('.signin').innerText()), 'which says whom it is for, and that the account is the one of the campus');
+    ok(/מערכת אפולו/.test(await V.page.locator('.topbar .brand').innerText()) && !(await V.page.locator('.topbar .brand .logo-word').count()), 'with the name of the system at the top, not of the campus');
+    ok(/\/dish/.test(await V.page.locator('.door-v img').evaluate((im) => im.currentSrc)), 'and its own photograph');
+    ok(V.refused.length === 0, 'it loads whole: ' + V.refused.join(', '));
+    if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-system-door.png') });
     await V.page.goto(WEB + '/hub/'); await settle(V.page);
     ok(V.path() === '/account/', 'any other closed address leads to the sign-in page');
     ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
@@ -197,8 +205,8 @@ try {
     ok(!(await V.door()) && !(await V.context.cookies(WEB)).some((c) => c.name === 'campus_known'), 'a visitor gets no cookie');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor.png') });
     await V.page.goto(WEB + '/apollo/04-orbit-types/#x-test'); await settle(V.page);
-    ok(V.path() === '/welcome/' && new URL(V.page.url()).search === '?to=sys/lesson/ap04/L1', 'an old chapter address moves to its screen of the site, and a visitor lands on the landing page with it');
-    ok(/next=%2F%3Fto%3Dsys%2Flesson%2Fap04%2FL1$/.test(await V.page.locator('[data-signin]').first().getAttribute('href')), 'whose sign-in buttons continue to that screen');
+    ok(V.path() === '/account/' && (await V.page.title()) === 'כניסה למערכת אפולו', 'an old chapter address moves to its screen of the system, and a visitor lands on the entrance of the system');
+    ok(((await V.page.evaluate(() => JSON.parse(sessionStorage.getItem('campus-next') || '{}').to)) || '').startsWith('/?to=sys/lesson/ap04/L1'), 'which continues to that screen after the sign-in');
     await V.page.goto(WEB + '/maslul/#/lesson/ap04/L2'); await settle(V.page);
     ok(V.path() === '/welcome/', 'a screen of the site leads a visitor to the landing page');
     ok(/next=%2F%3Fto%3Dlesson%2Fap04%2FL2$/.test(await V.page.locator('[data-signin]').first().getAttribute('href')), 'and the sign-in buttons keep the screen (#/lesson/ap04/L2)');
@@ -218,9 +226,9 @@ try {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
       ok(r.status() === 302 && String(r.headers().location).startsWith('/maslul/?to=sys'), `a page of the previous version moves to the site: ${p} (${r.headers().location})`);
     }
-    for (const p of ['/maslul/', '/maslul/?to=sys']) {
+    for (const [p, to] of [['/maslul/', '/welcome/'], ['/maslul/?to=sys', '/account/?next=%2F%3Fto%3Dsys']]) {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { accept: 'text/html' } });
-      ok(r.status() === 302 && String(r.headers().location).startsWith('/welcome/'), `the site's screens send a visitor to the landing page: ${p} (${r.headers().location})`);
+      ok(r.status() === 302 && String(r.headers().location) === to, `the site's screens send a visitor to the landing page, and the system's to its own sign-in: ${p} (${r.headers().location})`);
     }
     for (const p of ['/maslul/data/apollo.json', '/maslul/data/apollo-cards.json']) {
       const r = await V.page.request.get(WEB + p, { maxRedirects: 0, headers: { cookie: 'campus_known=1' } });
@@ -290,6 +298,19 @@ try {
     ok(await V.page.waitForFunction(() => document.querySelectorAll('#bg img').length === 1 && !document.querySelector('#bg [data-first]'), null, { timeout: 8000 }).then(() => true, () => false), size + 'and it is the one that stays');
     await V.page.evaluate(() => { const k = JSON.parse(localStorage.getItem('campus-bg')); k.a = 'someone else'; localStorage.setItem('campus-bg', JSON.stringify(k)); });
     ok((await again()) === 'none', size + 'but never the one of another account');
+    /* the entrance of the in-person system of Apollo: the same way in, on its own picture, straight into the system */
+    await V.page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); }); await V.context.clearCookies();
+    await V.page.goto(WEB + '/?to=sys'); await V.page.locator('.signin button').first().waitFor();
+    ok((await V.page.locator('.topbar .brand b').isVisible()) && /מערכת אפולו/.test(await V.page.locator('.topbar .brand').innerText()), size + 'the entrance of the system carries its name');
+    google = PEOPLE.ron;
+    await V.page.evaluate(() => sessionStorage.removeItem('e2e-way'));
+    await V.page.locator('.signin button').first().click();
+    await V.page.waitForURL((u) => u.pathname === '/maslul/' && u.hash === '#/sys'); await V.page.locator('#main .lead').first().waitFor();
+    const [sd, sys, ...rest] = await way();
+    ok(sd.at === '/account/' && sys.at === '/maslul/' && !rest.length, size + 'from the entrance of the system straight into the system (' + [sd, sys, ...rest].map((x) => x && x.at).join(' > ') + ')');
+    ok(/^dish/.test(sd.pics.join()) && /^dish/.test(sys.pics.join()) && ![...sd.pics, ...sys.pics].some((x) => !/^dish/.test(x)), size + 'its picture stands all the way (' + sd.pics + ' | ' + sys.pics + ')');
+    ok([...sd.words, ...sys.words].every((x) => /נכנסים למערכת אפולו/.test(x)), size + 'and the line on it says the system, not the campus (' + [...sd.words, ...sys.words].join(', ') + ')');
+    ok((await V.page.title()) === 'מערכת אפולו' && /מערכת אפולו/.test(await V.page.locator('#bar .brand').innerText()), size + 'the system has its own name inside too');
     await V.context.close();
   }
   counts.access = askedBefore;
