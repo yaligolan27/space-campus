@@ -941,7 +941,7 @@
      today is one, until it is done, and an admin sees how many inquiries wait. badgeAt() changes it in place, on a screen that
      is not drawn again. outside() shows that the practice waits also where the screen itself is not seen: in the name and the
      icon of the browser's tab, and on the icon of a campus that was installed as an app (where the browser can). */
-  var DUE_SAY = 'התרגול של היום מחכה', OUT = { on: null, was: '', red: '' };
+  var DUE_SAY = 'התרגול של היום מחכה', OUT = { on: null, n: 'קמפוס חלל', was: '', red: '' };
   function badgeAt(u, n, say) {
     [].forEach.call(document.querySelectorAll('#bar .nav-i[href="' + u + '"],.tabbar .tab[href="' + u + '"]'), function (a) {
       var b = a.querySelector('.badge');
@@ -950,11 +950,12 @@
       if (b.textContent !== String(n)) { b.textContent = n; b.setAttribute('aria-label', say); }
     });
   }
+  function tabName() { document.title = (OUT.on ? '(1) ' : '') + OUT.n; }
   function outside() {
     var on = practice(state()).k === 'due', l = document.querySelector('link[rel="icon"]'), N = navigator, p;
     if (on === OUT.on) return;
     OUT.on = on; badgeAt(SP.practice, on ? 1 : 0, DUE_SAY);
-    document.title = (on ? '(1) ' : '') + 'קמפוס חלל';
+    tabName();
     try { p = on ? N.setAppBadge && N.setAppBadge(1) : N.clearAppBadge && N.clearAppBadge(); if (p) p.catch(function () {}); } catch (e) {}
     if (!l) return;
     OUT.was = OUT.was || l.getAttribute('href');
@@ -4938,7 +4939,7 @@
   }
 
   /* the two spaces have two names: on the tab of the browser, and under the icon when the screen is saved on a phone as an app */
-  function spaceName(n) { var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); document.title = n; if (m) m.setAttribute('content', n); }
+  function spaceName(n) { var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); OUT.n = n; tabName(); if (m) m.setAttribute('content', n); }
   /* ---------- the router ---------- */
   function route() {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, mo = moonWas();

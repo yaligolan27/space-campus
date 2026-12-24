@@ -328,7 +328,7 @@ if (on('2b', 'a trainee and the staff on the campus home')) {
   await tp.waitForFunction(() => location.hash === '#/sys' && !!document.querySelector('#bar a.nav-i[href="#/sys/course"]'), null, { timeout: 5000 }).catch(() => {});
   check('a trainee: a press on it opens the home of the course system, with its own name at the top and on the tab', new URL(tp.url()).hash === '#/sys' && await href(tp, '#bar .nav-i[aria-current="page"]') === '#/sys' && /מערכת אפולו/.test(await text(tp, '#bar .brand')) && await tp.title() === 'מערכת אפולו', tp.url() + ' ' + await tp.title());
   await tp.goBack(); await tp.waitForSelector('.crss', { timeout: 5000 }).catch(() => {});
-  check('a trainee: and back in the campus the name is the one of the campus', await tp.title() === 'קמפוס חלל' && !!(await tp.locator('#bar .brand .logo-word').count()), await tp.title());
+  check('a trainee: and back in the campus the name is the one of the campus, with a (1) only while its own practice waits', await tp.title() === (await tp.locator('#bar .badge').count() ? '(1) ' : '') + 'קמפוס חלל' && !!(await tp.locator('#bar .brand .logo-word').count()), await tp.title());
   await tp.evaluate(() => { location.hash = '#/course/apollo'; });
   await went(tp, '#/sys/course');
   await tp.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
@@ -1633,6 +1633,7 @@ if (on('10', 'the in-person system')) {
   check('the places of a trainee: home, the path, the schedule, the daily practice, the progress', J(await places(w.page)) === J(['#/sys', '#/sys/course', '#/sys/schedule', '#/sys/practice', '#/sys/me']), J(await places(w.page)));
   check('under the letter: attendance, Riki, the settings and the way back to the campus; nothing of the staff', J(await more(w.page)) === J(['#/sys/checkin', '#/sys/riki', '#/sys/settings', '#/']), J(await more(w.page)));
   check('the home of the system is marked, the practice has a red circle, and the brand is the course', await href(w.page, '#bar .nav-i[aria-current="page"]') === '#/sys' && await w.page.locator('#bar .nav-i[href="#/sys/practice"] .badge').count() === 1 && /אפולו/.test(await text(w.page, '#bar .brand')) && await href(w.page, '#bar .brand') === '#/sys');
+  check('its own name is on the tab of the browser, with the practice that waits', await w.page.title() === '(1) מערכת אפולו', await w.page.title());
   await w.ctx.close();
   for (const [note, staff, who, role] of [[ADMIN, ['#/sys/staff/requests', '#/sys/staff/team', '#/sys/staff/users', '#/sys/admin'], 'an admin', 'מנהל/ת מערכת'],
     [{ n: 'רון', r: 1, s: true, c: true }, ['#/sys/admin/course'], 'a commander', 'מפקד/ת'],

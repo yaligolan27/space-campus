@@ -316,6 +316,7 @@ console.log('1. the navigation');
   check('so does a press anywhere else', await page.locator('#whoMenu').isHidden() && await where(page) === '#/');
   await page.click(LETTER); await page.click(MENU + '[href="#/settings"]'); await drawn(page);
   check('a row of the menu opens its screen, and the menu closes', await where(page) === '#/settings' && /הגדרות/.test(await text(page, 'main h1')) && await page.locator('#whoMenu').isHidden());
+  check('the tab of the browser still says that a practice waits, on every screen', await page.title() === '(1) קמפוס חלל', await page.title());
   check('on the settings screen their row is the marked one, and no place is', same(await hrefs(page, HERE), ['#/settings']));
   for (const [h, row] of [['/practice', '#/practice'], ['/me', '#/me'], ['/contact', '#/contact'], ['/request-course', '#/request-course'], ['/in-person', '#/in-person'], ['/course/apollo', '#/'], ['/courses', '#/']]) {
     await go(page, h);
