@@ -15,6 +15,7 @@
      #/settings               the daily practice, films and sounds, my account
      #/settings/look          the look of the campus (docs/looks.md): light or dark, background, colours, font, how a topic is read
      #/contact, #/request-course   a message to the campus team, and the request for a new course (a short questionnaire)
+     #/messages               what the campus team or the learner's manager wrote to them (sent from #/manage/messages)
      #/manage                 for admins, course owners and commanders: people and permissions, courses, a commander's people, inquiries (maslul/manage.js)
      #/in-person              the in-person courses, kept apart: each has its own system (schedule, attendance, practice)
    The in-person system of Apollo is "a campus of one course" in the same screens:
@@ -524,9 +525,10 @@
     return { done: done, of: ch.lessons.length, next: next, passed: passed, proven: passed, started: done > 0 || (!!next && lessonF(lessonRec(s, ch.id, next.id)) > 0) };
   }
   function current(s) {                          /* the chapter to continue: the one the learner is in, else the first not passed */
-    var want = s.topic && chapter(s.topic);
-    if (want && CH_OF[want.id] === C && !progress(s, want).proven) return want;
-    return C.chapters.filter(function (c) { return !progress(s, c).proven; })[0] || C.chapters[C.chapters.length - 1];
+    var want = s.topic && chapter(s.topic);      /* (in #/sys a chapter that was read through and whose exam is not open now waits, and the path goes on) */
+    function open(c) { return !progress(s, c).proven && !waitsExam(s, c); }
+    if (want && CH_OF[want.id] === C && open(want)) return want;
+    return C.chapters.filter(open)[0] || C.chapters.filter(function (c) { return !progress(s, c).proven; })[0] || C.chapters[C.chapters.length - 1];
   }
   function nowStep(s) {
     var ch = current(s), pr = progress(s, ch), L = pr.next;
@@ -1044,8 +1046,8 @@
   }
   function menuRows() {
     var h = hint() || {}, st = SYS_LINKS.staff, o = COURSES[SYS_COURSE], out;
-    if (!SP.sys) return [{ u: setHref(), n: 'הגדרות' }, member() ? { u: '#/sys', n: 'מערכת ' + o.name } : { u: '#/in-person', n: 'קורסים פרונטליים' },
-      { u: '#/contact', n: 'יצירת קשר' }, { u: '#/request-course', n: 'בקשה לקורס חדש' }];
+    if (!SP.sys) return (news().all ? [{ u: '#/messages', n: 'הודעות', b: news().n ? '<span class="badge" aria-label="' + esc(newsSay()) + '">' + news().n + '</span>' : '' }] : []).concat([{ u: setHref(), n: 'הגדרות' }, member() ? { u: '#/sys', n: 'מערכת ' + o.name } : { u: '#/in-person', n: 'קורסים פרונטליים' },
+      { u: '#/contact', n: 'יצירת קשר' }, { u: '#/request-course', n: 'בקשה לקורס חדש' }]);
     if (!member()) return [{ u: '../account/index.html', n: 'החשבון שלי' }, { u: '#/', n: 'קמפוס חלל' }];      /* the door of the system (sysGate) */
     out = h.t || h.k ? [{ u: SYS_LINKS.checkin, n: 'נוכחות' }] : [];
     out.push({ u: SYS_LINKS.riki, n: 'מלמדים את ריקי' });
@@ -1288,10 +1290,11 @@
       return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
     if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל הפרקים שנפתחו' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
+    if (waitsExam(s, ch)) return { h: 'כל הנושאים שנפתחו הושלמו', p: 'מבחן התרגול של פרק ' + ch.num + ': ' + exsText(exsOf(sysId(ch.id))) + '. בינתיים התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice };
     return { h: 'סיכום ומבחן תרגול', p: 'הושלמו כל הנושאים של פרק ' + ch.num + '.', b: 'להמשיך', u: stageHref(ch, 'sum') };
   }
   function leadHtml(x) {
-    return '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + (x.wk ? weekHtml(x.wk) : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
+    return (x.news || '') + '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + (x.goal ? '<p class="goal">' + esc(x.goal) + '</p>' : '') + (x.wk ? weekHtml(x.wk) : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
   }
   /* The Moon of the daily practice: it fills with light with every answer, and a full moon is a day that was done. The real
      Moon, from two maps of NASA (tools/moon_map.py): every dot has its colour, how its ground leans and how high the hills
@@ -1390,6 +1393,40 @@
     var a = courseAt(s, o);
     return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) && runs(o) ? 'מוסתר, רק מי שקיבל גישה רואה' : a.of && a.dn === a.of ? 'הושלם' : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
   }
+  /* What the campus team or the learner's manager wrote to them, and until when a course is to be finished. Both come with
+     the account (campus/auth.js, the hint), so the home says them at once; the words of a message are read only on its screen */
+  function news() { return (!SP.sys && (hint() || {}).ms) || {}; }
+  function newsSay() { var m = news(); return m.n > 1 ? m.n + ' הודעות חדשות' : 'הודעה חדשה' + (m.by ? ' מאת ' + m.by : ''); }
+  function newsHtml() { return news().n ? '<a class="lnk news" href="#/messages">' + esc(newsSay()) + ic('chev') + '</a>' : ''; }
+  function goalText(s, o) {
+    var g = ((hint() || {}).gl || []).filter(function (x) { return x.c === o.id; })[0], a = g && courseAt(s, o), left = a ? a.of - a.dn : 0, d, n, day;
+    if (!left) return '';                        /* no goal, or everything was finished */
+    d = Math.round((Date.parse(g.due + 'T12:00:00') - Date.parse(dayKey(Date.now()) + 'T12:00:00')) / 864e5) + 1; day = fmtT(Date.parse(g.due + 'T12:00:00'), { day: 'numeric', month: 'numeric' });
+    if (d < 1) return 'היעד היה לסיים עד ' + day + '. נשארו ' + topicsText(left) + '.';
+    n = left / d > 1 ? Math.ceil(left / d) : Math.ceil(7 * left / Math.max(d, 7));
+    return 'היעד: לסיים עד ' + day + ', ' + (n === 1 ? 'נושא אחד' : 'כ-' + n + ' נושאים') + (left / d > 1 ? ' ביום' : ' בשבוע') + '.';
+  }
+  var MSGS = { u: '', list: null, on: {} };      /* read before in this visit: drawn at once; on: the ones that were new when the screen was opened */
+  function messagesScreen() {
+    var pr = practice(state()), at = location.hash, u = meNow();
+    if (MSGS.u !== u) MSGS = { u: u, list: null, on: {} };
+    APP.innerHTML = bar(pr) + '<main class="wrap narrow msgs" id="main"><div class="hello"><h1>הודעות</h1></div><div id="msgs" aria-live="polite">' + (MSGS.list ? msgsHtml() : '<p class="mut">טוען…</p>') + '</div></main>' + tabbar(pr);
+    beside(SYS_WALL);
+    rpc('my_messages', { p_seen: true }).then(function (l) {
+      var had = JSON.stringify([MSGS.list, MSGS.on]), box = document.getElementById('msgs');
+      MSGS.list = Array.isArray(l) ? l : []; MSGS.list.forEach(function (m) { if (m['new']) MSGS.on[m.id] = 1; m['new'] = 0; });
+      if (location.hash === at && box && had !== JSON.stringify([MSGS.list, MSGS.on])) box.innerHTML = msgsHtml();
+      if (news().n) acct(true).catch(function () {});      /* they were read: the number beside the row goes */
+    }, function (e) {
+      var box = document.getElementById('msgs'); if (location.hash !== at || !box || MSGS.list) return;
+      box.innerHTML = '<p>' + esc(errText(e)) + '</p><button class="btn ghost sm" type="button">לנסות שוב</button>'; box.querySelector('button').addEventListener('click', messagesScreen);
+    });
+  }
+  function msgsHtml() {
+    return !MSGS.list.length ? '<p class="mut">עוד אין הודעות.</p>' : '<ul class="msg-l">' + MSGS.list.map(function (m) {
+      return '<li' + (MSGS.on[m.id] ? ' class="new"' : '') + '><small>' + esc((m.by || 'צוות הקמפוס') + ', ' + dateOf(m.at)) + '</small><p>' + esc(m.body) + '</p></li>'; }).join('') + '</ul>';
+  }
+
   function campus() {
     var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), many = list.length > ROW, row = list;
     if (open.length && !member() && !manages() && !begun(s)) { firstVisit(s, open); return; }
@@ -1402,10 +1439,10 @@
     function words(id) {
       if (!id && away(C)) { var y = step(s); y.pic = SYS_WALL; return y; }
       if (!id) return { h: 'עוד אין קורס פתוח', p: list.length ? 'לקורסים שכאן למטה אפשר לבקש גישה.' : 'כשתהיה לך גישה לקורס, הוא יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
-      return inCourse(COURSES[id], function () { var x = step(s); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
+      return inCourse(COURSES[id], function () { var x = step(s); x.goal = goalText(s, C); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
     }
     function tile(id, pic, name, sm, f, k) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + (k || '') + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
-    var x = words(HOME), kinds = byKind(row);
+    var x = words(HOME), kinds = byKind(row); x.news = newsHtml();
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss' + (kinds.length > 1 ? ' kinds' : '') + '" role="group" aria-label="הקורסים">' +
       kinds.map(function (g) { return g[1].map(function (o, i) {
         var k = g[0] && !i ? '<span class="kindw">' + g[0] + '</span>' : '';
@@ -1417,7 +1454,7 @@
     backdrop(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
-      var id = b.getAttribute('data-course'), y = words(id);
+      var id = b.getAttribute('data-course'), y = words(id); y.news = newsHtml();
       if (id === HOME) { location.hash = (y.more ? y.more[0] : y.u); return; }       /* the chosen one again: into it */
       HOME = id;
       [].forEach.call(APP.querySelectorAll('button[data-course]'), function (q) { q.setAttribute('aria-pressed', String(q === b)); });
@@ -1436,7 +1473,7 @@
      already its first lesson. Nothing else yet, since there is nothing in the other places. More than three courses are a wall */
   function firstVisit(s, open) {
     var first = open.filter(function (o) { return courseKind(o) === 'base' || has(cz().e, o.id); }); if (!first.length) first = open;      /* a deep course is offered at once only to who was given it */
-    windows(s, first, first.length < shownCourses().length ? ' <a class="lnk" href="#/courses">כל הקורסים</a>' : '');
+    windows(s, first, (news().n ? ' ' + newsHtml() : '') + (first.length < shownCourses().length ? ' <a class="lnk" href="#/courses">כל הקורסים</a>' : ''));
     var way = BG.querySelector('.way'); if (!way) return;      /* straight from the sign-in: its picture goes when the photographs of the windows are here */
     BG_ASKED = true; Promise.all([].map.call(APP.querySelectorAll('.win>img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { setTimeout(function () { way.remove(); }, 760); });
   }
@@ -1521,13 +1558,16 @@
         '<ol class="tps" id="tps">' + c.lessons.map(function (L) {
           var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id, no = missed(l);
           return topic(stageHref(c, L.id), L.n, no || (on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min)), l.done, on, no);
-        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : '', p.proven, mine && now === 'sum') + '</ol>' +
+        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys ? exsBit(exsOf(sysId(c.id))) : '', p.proven, mine && now === 'sum') + '</ol>' +
         '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : p.started ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
     }
     /* [Apollo adaptation] the exam of a part: open once the practice exams of all its chapters were passed */
     function partWords(r) {
       var P = C.parts[r.part], h = '<p class="nm">' + esc(P.n.replace(' · ', ', ')) + '</p>', x = px && (px[r.part] || {}).x;
       if (!x) return h + '<h1>' + esc('מבחן ' + P.n.split(' · ')[0]) + '</h1>';
+      var e = exsOf(x.id);
+      if (e && e.state !== 'free') return h + '<h1>' + esc(x.t) + '</h1><p>' + esc(exsCan(e) ? (e.items || x.n || 20) + ' שאלות מכל הפרקים של החלק. ' + exsText(e) + '.' : exsSay(e)) + '</p>' +      /* the staff open it, whatever was passed */
+        (exsCan(e) ? '<div class="acts"><a class="btn" href="' + exsHref(e) + '">' + (e.in_progress ? 'להמשיך במבחן' : 'למבחן') + '</a></div>' : '');
       var ok = P.ids.filter(function (id) { var c = chapter(id); return c && progress(s, c).proven; }).length, open = ok === P.ids.length, res = ls('campus:' + x.id + ':exam');
       return h + '<h1>' + esc(x.t) + '</h1><p>' + esc(res ? (res.passed ? 'עברת. ' : '') + 'התוצאה הטובה שלך: ' + Math.round(100 * (+res.best || +res.score || 0)) + '.'
         : open ? (x.n || 20) + ' שאלות מכל הפרקים של החלק. עוברים מ-70.' : 'נפתח אחרי מבחני התרגול של ' + P.ids.length + ' הפרקים בחלק. עברת ' + ok + ' מהם.') + '</p>' +
@@ -1549,7 +1589,8 @@
        while they change */
     function into(i) { var d = document.createElement('div'), a; d.innerHTML = words(rows[i]); a = d.querySelector('.btn'); if (a) location.hash = a.getAttribute('href'); }
     mark(); behind();
-    if (SP.sys) meData().then(function (d) { px = d.parts || []; if (lead.isConnected && rows[at].part != null) lead.innerHTML = words(rows[at]); }, function () {});
+    function fresh() { var h = words(rows[at]); if (lead.isConnected && !lead.classList.contains('swap') && h !== was) lead.innerHTML = was = h; }      /* what arrived later: the exams of the parts, and what the staff opened */
+    if (SP.sys) { var was = words(rows[at]); meData().then(function (d) { px = d.parts || []; if (rows[at].part != null) fresh(); }, function () {}); exsLoad().then(fresh, function () {}); }
     var turn = wheel(box, items, choose, wide);
     turn(at, true);
     APP.onclick = function (e) {
@@ -1795,14 +1836,15 @@
   }
   window.addEventListener('resize', function () { if (document.getElementById('pfoot')) fits(); });
   /* what closes a run of questions: how it went, and one way on. e: {kind its sound (fx.js: big, done, again, streak), h, p [lines],
-     more html under the lines, week, go [address, words] the button, or [address, words] a second way, note} */
+     more html under the lines, week, go [address, words] the button (press: its words, when it is not a link: [data-go]), or
+     [address, words] a second way, note} */
   function ended(o, e) {
     focus(o, '<div class="done-s"' + (e.kind ? ' data-end="' + e.kind + '"' : '') + '><h1>' + esc(e.h) + '</h1>' + e.p.filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (e.more || '') + (e.week || '') +
-      '<div class="acts"><a class="btn" href="' + esc(e.go[0]) + '">' + esc(e.go[1]) + '</a>' + (e.or ? '<a class="lnk" href="' + esc(e.or[0]) + '">' + esc(e.or[1]) + '</a>' : '') + '</div>' + (e.note ? '<p class="note">' + esc(e.note) + '</p>' : e.kind === 'streak' ? ntOffer() : '') + '</div>', o.trip);
+      '<div class="acts">' + (e.press ? '<button type="button" class="btn" data-go>' + esc(e.press) + '</button>' : '<a class="btn" href="' + esc(e.go[0]) + '">' + esc(e.go[1]) + '</a>') + (e.or ? '<a class="lnk" href="' + esc(e.or[0]) + '">' + esc(e.or[1]) + '</a>' : '') + '</div>' + (e.note ? '<p class="note">' + esc(e.note) + '</p>' : e.kind === 'streak' ? ntOffer() : '') + '</div>', o.trip);
     if (e.rim) toWindow(e.rim);
     heading(); outside();
   }
-  function failed(o, what) { focus(o, '<div class="done-s"><h1>' + esc(what) + '</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p><div class="acts"><a class="btn" href="' + esc(location.hash) + '">לנסות שוב</a></div></div>'); }
+  function failed(o, what, why) { focus(o, '<div class="done-s"><h1>' + esc(what) + '</h1><p>' + esc(why || 'אולי החיבור נפל לרגע. כדאי לנסות שוב.') + '</p><div class="acts"><a class="btn" href="' + esc(location.hash) + '">לנסות שוב</a></div></div>'); }
   function waiting(o) { focus(o, '<p class="app-load">טוען…</p>'); }
   function weekHtml(wk) { return '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>'; }
   /* a link to the screen that is already open (another try, five more questions) draws it again */
@@ -2453,7 +2495,7 @@
     function draw() { LES.go(key, place()); LEAVE = lesLeave; }
     if (LES && LES.base === base) { draw(); return; }
     var way = lesWay(ch, close);
-    Promise.all([pack(cid), courseTerms(cid), lesParts(cid), lesLoad(), way.out]).then(function (got) {
+    Promise.all([pack(cid), courseTerms(cid), lesParts(cid), lesLoad(), way.out, SP.sys && !EXS.d ? exsLoad() : null]).then(function (got) {
       if (WAY !== way || location.hash !== at0) return;
       var pk = got[0], sys = SP.sys, me = { base: base, cid: cid, course: C.id };
       dropLeave();
@@ -2501,12 +2543,16 @@
         passed: sys ? 'הוא נכנס לתרגול היומי של הקורס.' : 'שאלות ממנו יחזרו בתרגול היומי, ביום שבו הן עומדות להישכח.',
         exam: function () {                       /* the practice exam at the end of the chapter: open, or what is still missing before it */
           var st = state(), p = progress(st, ch), xt = (st.topics[cid] || {}).test || {}, miss = ((st.topics[cid] || {}).miss || []).length;
-          return { href: SP.exam + cid, gaps: miss ? SP.exam + cid + '/gaps' : '', miss: miss, n: (pk.test || []).length, passed: p.passed, was: xt.of ? xt.score + ' מתוך ' + xt.of : xt.pct != null ? String(xt.pct) : '',
+          return { staff: sys ? exsEnd(ch) : '', href: SP.exam + cid, gaps: miss ? SP.exam + cid + '/gaps' : '', miss: miss, n: (pk.test || []).length, passed: p.passed, was: xt.of ? xt.score + ' מתוך ' + xt.of : xt.pct != null ? String(xt.pct) : '',
             missing: ch.lessons.filter(function (L) { return !lessonRec(st, cid, L.id).done; }), next: C.chapters[C.chapters.indexOf(ch) + 1] || null,
             nextHref: function (c) { return chHref(st, c); } };
         }
       }));
       draw(); through(); APP.removeAttribute('aria-busy');
+      if (sys) exsLoad().then(function () {      /* a fresher state of the exam into the words at the end of the chapter */
+        var el = LES === me && APP.querySelector('[data-exc]'), h = el && exsEnd(ch);
+        if (h && el.outerHTML !== h) el.outerHTML = h;
+      }, function () {});
     }).catch(function (e) {
       if (location.hash !== at0) return;
       if (e && e.stack) console.error(e.stack);
@@ -2551,7 +2597,25 @@
     if (!ch) { location.replace(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
     o = { close: stageHref(ch, 'sum', 0), title: 'מבחן תרגול, פרק ' + ch.num, pic: ch.pic };          /* the exam is the last stage of its chapter */
     waiting(o);
-    pack(cid).then(function (pk) {
+    if (!SP.sys || PEEK) { local(); return; }
+    Promise.all([exsLoad(true), pack(cid).catch(function () {})]).then(function (got) {      /* the in-person system: checked on the server when the course says so */
+      var pk = got[1];
+      if (location.hash !== at) return;
+      if (!exsOf(sysId(cid))) { local(); return; }
+      srvExam(Object.assign(o, { aid: sysId(cid), gaps: at + '/gaps', next: C.chapters[C.chapters.indexOf(ch) + 1],
+        rim: function () { return chaptersRim(ch, o.was); },
+        result: function (r, mins, miss) {
+          var p0 = progress(state(), ch); o.was = p0.proven ? 1 : p0.done / (p0.of + 1);
+          change(function (s) {
+            var t = topicOf(s, cid), prev = t.test || {};
+            t.test = { pass: !!r.passed || !!prev.pass, score: +r.right || 0, of: +r.total || 0, at: new Date().toISOString() };
+            t.miss = miss;
+            addMinutes(s, mins); addEvidence(s, { topic: cid, kind: 'exam', text: 'מבחן תרגול: ' + ch.short, ok: !!r.passed });
+          });
+        },
+        how: function (secs, items) { return pk ? tally(ch, pk, secs.map(function (x) { return { sec: x }; }), items.map(function (it) { return { ok: it.correct }; })) : ''; } }));
+    });
+    function local() { pack(cid).then(function (pk) {
       if (location.hash !== at) return;
       o.list = (pk.test || []).filter(function (q) { return q.type === 'mcq' || q.type === 'num'; });
       if (!o.list.length) throw new Error('no exam');
@@ -2580,7 +2644,7 @@
           go: miss.length ? [at + '/gaps', 'להשלים את מה שהתפספס'] : on || home, or: miss.length ? on || home : on ? home : [at, 'לנסות שוב'], note: noteText() });
       };
       player(o);
-    }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'המבחן לא נטען'); });
+    }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'המבחן לא נטען'); }); }
   }
   /* the round on what was missed: for every one of those questions another one on the same step. One that is answered right is
      off the list at once, so the round can be left in the middle, for the step that explains it too */
@@ -2594,9 +2658,9 @@
       (pk.lessons || []).forEach(function (L) { ((L.test || {}).forms || []).forEach(function (f) { f.forEach(function (q) { pool.push([q.sec, q]); }); }); });
       (pk.sections || []).forEach(function (x) { if (x.check) pool.push([x.id, x.check]); });
       run = ids.map(function (id) {
-        var was = (pk.test || []).filter(function (q) { return q.id === id; })[0], more; if (!was) return null;
+        var was = (pk.test || []).filter(function (q) { return q.id === id; })[0] || (pk.sections || []).filter(function (x) { return x.id === id; }).map(function (x) { return { sec: x.id }; })[0], more; if (!was) return null;      /* an exam that was checked on the server keeps the steps */
         more = pool.filter(function (x) { return x[0] === was.sec && !used[x[1].id] && (x[1].type === 'mcq' || x[1].type === 'num'); }).map(function (x) { return x[1]; });
-        var q = more.filter(function (x) { return x.kc === was.kc; })[0] || more[0] || was; used[q.id] = 1;
+        var q = more.filter(function (x) { return x.kc === was.kc; })[0] || more[0] || was; if (!q.id) return null; used[q.id] = 1;
         return { id: id, q: q, p: learntAt(pk, was.sec) };
       }).filter(Boolean);
       if (!run.length) throw new Error('no questions');
@@ -2606,12 +2670,12 @@
       o.answered = function (Q, i) { if (Q.ok) change(function (s) { var t = topicOf(s, cid); t.miss = (t.miss || []).filter(function (id) { return id !== run[i].id; }); }); };
       o.done = function (mins) {
         change(function (s) { addMinutes(s, mins); });
-        var st = state(), still = (st.topics[cid] || {}).miss || [], left = still.length, ok = progress(st, ch).passed, nx = C.chapters[C.chapters.indexOf(ch) + 1], home = [o.close, 'לחזור לפרק'];
+        var st = state(), still = (st.topics[cid] || {}).miss || [], left = still.length, ok = progress(st, ch).passed, nx = C.chapters[C.chapters.indexOf(ch) + 1], home = [o.close, 'לחזור לפרק'], shut = SP.sys && exsWaits(exsOf(sysId(cid)));      /* the staff decide on another try */
         var got = {}, back = run.filter(function (r) { var k = r.p && still.indexOf(r.id) >= 0 ? r.p.key + '/' + r.p.n : ''; return k && !got[k] && (got[k] = true); });      /* a step that explains two of them is listed once */
         VIEW = {};
         ended(o, left ? { kind: 'again', h: left === 1 ? 'נשאר דבר אחד' : 'נשארו ' + left + ' דברים', p: [left === 1 ? 'זה הצעד שמסביר אותו, ואחריו אפשר לנסות שוב:' : 'אלה הצעדים שמסבירים אותם, ואחריהם אפשר לנסות שוב:'],
           more: '<ul class="tally">' + back.map(function (r) { return '<li><a class="link" href="' + esc(stageHref(ch, r.p.key, r.p.n)) + '">' + esc(r.p.name) + '</a></li>'; }).join('') + '</ul>', go: [at, 'לעוד סיבוב'], or: home }
-          : { rim: ok && chaptersRim(ch, 1), kind: 'done', h: 'הכול הושלם', p: ['מה שהתפספס במבחן כבר יושב.', SP.sys ? '' : 'מחר הוא יחזור בתרגול היומי, כדי שיישאר.'], go: ok ? nx ? [chHref(st, nx), 'לפרק הבא'] : home : [SP.exam + cid, 'למבחן שוב'], or: ok && !nx ? null : home });
+          : { rim: ok && chaptersRim(ch, 1), kind: 'done', h: 'הכול הושלם', p: ['מה שהתפספס במבחן כבר יושב.', SP.sys ? '' : 'מחר הוא יחזור בתרגול היומי, כדי שיישאר.'], go: ok || shut ? nx ? [chHref(st, nx), 'לפרק הבא'] : home : [SP.exam + cid, 'למבחן שוב'], or: (ok || shut) && !nx ? null : home });
       };
       player(o);
     }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'השאלות לא נטענו'); });
@@ -2625,7 +2689,19 @@
   function partExam(pid) {
     var at = location.hash, o = { close: SYS.course, title: 'מבחן תרגול מסכם', pic: SYS_WALL };
     waiting(o);
-    meData().then(function (d) {
+    (PEEK ? Promise.resolve() : exsLoad(true)).then(function () {
+      if (location.hash !== at) return;
+      var e = exsOf('apollo-' + pid);
+      if (!e) { local(); return; }
+      srvExam(Object.assign(o, { aid: e.assessment, unitName: function (u) { var c = chapter('ap' + String(u).slice(-2)); return c ? 'פרק ' + c.num + ', ' + c.short : ''; },
+        result: function (r, mins) {
+          var x = +r.score || 0, key = 'campus:' + e.assessment + ':', prev = ls(key + 'exam') || {}, d0 = sysDay();
+          put(key + 'exam', { score: x, day: d0, best: Math.max(x, +prev.best || 0), passed: !!r.passed || !!prev.passed });
+          var hs = ls(key + 'hist') || {}; hs.exam = (hs.exam || []).concat([{ d: d0, s: x, c: r.breakdown || {} }]).slice(-12); put(key + 'hist', hs);
+          change(function (s) { addMinutes(s, mins); addEvidence(s, { topic: 'ap' + (Object.keys(r.breakdown || {})[0] || '-01').slice(-2), kind: 'exam', text: e.title || o.title, ok: !!r.passed }); });
+        } }));
+    });
+    function local() { meData().then(function (d) {
       var p = (d.parts || []).filter(function (x) { return x.x && x.x.id === 'apollo-' + pid; })[0];
       if (!p) throw new Error('no part');
       return Promise.all(p.ids.map(function (id) { return pack(id).then(function (pk) { return { id: id, pk: pk }; }, function () { return null; }); })).then(function (got) {
@@ -2656,7 +2732,222 @@
         };
         player(o);
       });
-    }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'המבחן לא נטען'); });
+    }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'המבחן לא נטען'); }); }
+  }
+
+  /* ---------- exams that the staff open, checked on the server (#/sys) [Apollo adaptation] ----------
+     The user, 2026-12-20: in the in-person system the staff open each chapter exam and part exam for the cohort, in a time
+     window; a trainee takes it once, and a commander can give a second chance ("מועד ב"). Who may open, and when a trainee
+     may start, is decided in the database (supabase/migrations/…_campus_exam_windows.sql, docs/practice-exams.md).
+     When the course checks a kind of exam on the server (campus.grading_mode), the exam of that kind comes from the server:
+     campus.attempt_start picks the questions (data/apollo-exams/<chapter>.json, tools/build_maslul.py), the answers are saved
+     as they are picked (attempt_save) and checked only at the end (attempt_submit); the result and the explanations come after.
+     Otherwise the exam stays the practice of the browser, as before. The state of each exam for the trainee is
+     campus.my_exams(), kept on this browser (maslul:exs, not synced) so a screen draws it at once; a fresher answer goes into
+     the words that show it (the home, the map of the course, the end of a chapter), never by drawing the screen again. */
+  var EXS = { at: 0, p: null, d: ls('maslul:exs') };
+  function exsLoad(force) {
+    var A = window.CampusAuth;
+    if (!SP.sys || !A || !A.rpc || !member() || PEEK) return Promise.resolve(null);
+    if (EXS.p) return EXS.p;
+    if (!force && EXS.at && Date.now() - EXS.at < 60000) return Promise.resolve(EXS.d);
+    EXS.at = Date.now();
+    EXS.p = Promise.resolve(A.rpc('grading_mode', { p_course: 'apollo' })).then(function (g) {
+      if (!g || (g.unit_exam !== 'server' && g.part_exam !== 'server')) return { grading: g || {}, exams: [] };
+      return A.rpc('my_exams', { p_course: 'apollo' });
+    }).then(function (d) { EXS.d = d || null; lsSet('maslul:exs', EXS.d); return EXS.d; }, function () { EXS.at = 0; return EXS.d; })
+      .then(function (d) { EXS.p = null; return d; });
+    return EXS.p;
+  }
+  function exsOf(aid) {                          /* the state of an exam for this trainee, when the server checks its kind */
+    var d = EXS.d, e = d && d.exams ? d.exams.filter(function (x) { return x.assessment === aid; })[0] : null;
+    return e && d.grading && d.grading[e.kind] === 'server' ? e : null;
+  }
+  function exsCan(e) { return !!e && (e.in_progress || e.state === 'free' || e.state === 'open' || e.state === 'retake'); }
+  function exsWaits(e) { return !!e && !exsCan(e); }                            /* locked, not open yet, taken, closed */
+  function exsMs(x) { return x ? new Date(x).getTime() : 0; }
+  function exsHref(e) { return SYS.exam + (e.kind === 'part_exam' ? 'part/' + e.assessment.replace(/^apollo-/, '') : 'ap' + e.assessment.slice(-2)); }
+  function exsName(e) { return e.kind === 'part_exam' ? e.title || 'מבחן תרגול מסכם' : 'מבחן התרגול של פרק ' + (+e.assessment.slice(-2)); }
+  function exsNow() {                            /* an exam that is open now, the one that closes first */
+    if (!SP.sys || !EXS.d) return null;
+    return (EXS.d.exams || []).map(function (x) { return exsOf(x.assessment); }).filter(function (e) {
+      return e && (e.in_progress || ((e.state === 'open' || e.state === 'retake') && exsMs(e.closes_at) > Date.now())); })
+      .sort(function (a, b) { return !!b.in_progress - !!a.in_progress || exsMs(a.closes_at) - exsMs(b.closes_at); })[0] || null;
+  }
+  function exsBit(e) {                           /* two words, for a row */
+    return !e || e.state === 'free' ? '' : exsCan(e) ? 'פתוח עכשיו' : e.last && e.last.score != null ? 'תוצאה ' + pct(e.last.score) : e.state === 'closed' ? 'נסגר' : 'עוד סגור';
+  }
+  function exsText(e) {                          /* one line, with no full stop */
+    if (e.in_progress) return 'אפשר להמשיך עד סוף הזמן';
+    switch (e.state) {
+      case 'locked': return 'ייפתח כשהסגל יפתח אותו למחזור';
+      case 'scheduled': return 'ייפתח ' + whenOf(exsMs(e.opens_at));
+      case 'open': return 'פתוח עד ' + whenOf(exsMs(e.closes_at)) + ', עם ניסיון אחד';
+      case 'retake': return 'מועד ב, פתוח עד ' + whenOf(exsMs(e.closes_at));
+      case 'retake_scheduled': return 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at));
+    }
+    return exsBit(e);
+  }
+  function exsHead(e) {                          /* how it stands, in large words */
+    if (e.in_progress) return 'המבחן באמצע';
+    if (e.last && e.last.passed && (e.state === 'used' || e.state === 'closed')) return 'עברת את המבחן';
+    return { open: 'המבחן פתוח', retake: 'מועד ב פתוח', locked: 'המבחן עוד סגור', scheduled: 'המבחן עוד לא נפתח', retake_scheduled: 'מועד ב עוד לא נפתח', used: 'נבחנת במבחן הזה', closed: 'המבחן נסגר' }[e.state] || '';
+  }
+  function exsSay(e) {                           /* why it can't be taken now, and until when */
+    var last = e.last && e.last.score != null ? 'התוצאה שלך: ' + pct(e.last.score) + (e.best != null && e.best > e.last.score ? ', והטובה ביותר ' + pct(e.best) : '') + (e.last.passed ? '. ' : '. עוברים מ-' + pct(e.pass_mark || 0.7) + '. ') : '';
+    if (exsCan(e)) return exsText(e) + '.';
+    return last + ({ locked: 'הסגל פותח כל מבחן למחזור בזמן שנקבע, ואז הוא מופיע כאן.', scheduled: 'ייפתח ' + whenOf(exsMs(e.opens_at)) + ', עד ' + whenOf(exsMs(e.closes_at)) + '. יש בו ניסיון אחד.',
+      retake_scheduled: 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at)) + ', עד ' + whenOf(exsMs(e.closes_at)) + '.' }[e.state] || (e.last && e.last.passed ? '' : e.last ? 'מועד ב נותן המפקד.' : 'לא נבחנת בו. כדאי לדבר עם המפקד על מועד ב.')).trim();
+  }
+  /* a chapter whose topics are all done and whose exam can't be taken now: the path goes on to the next chapter meanwhile */
+  function waitsExam(s, ch) { return SP.sys && !progress(s, ch).next && !progress(s, ch).proven && exsWaits(exsOf(sysId(ch.id))); }
+  /* the exam at the end of a chapter (lesson.js), in place of the exam of the browser: how it stands, and where to go on */
+  function exsEnd(ch) {
+    var e = exsOf(sysId(ch.id)); if (!e || e.state === 'free') return '';
+    var s = state(), left = ch.lessons.filter(function (L) { return !lessonRec(s, ch.id, L.id).done; }), nx = C.chapters[C.chapters.indexOf(ch) + 1], ways = [];
+    if (exsCan(e)) ways.push([SP.exam + ch.id, e.in_progress ? 'להמשיך במבחן' : 'למבחן']);
+    if (left.length) ways.push([stageHref(ch, left[0].id), 'לנושא שנשאר']);
+    else if (e.last && ((s.topics[ch.id] || {}).miss || []).length) ways.push([SP.exam + ch.id + '/gaps', 'להשלים את מה שהתפספס']);
+    if (nx && !left.length) ways.push([chHref(s, nx), 'לפרק הבא: ' + nx.short]);
+    if (ways.length < 2) ways.push(['#/sys/course', 'לעצור כאן']);
+    return '<div data-exc><p class="les-ask">' + esc(exsHead(e)) + '</p><p>' + esc(exsSay(e) + (left.length ? ' ' + (left.length === 1 ? 'נשאר נושא אחד' : 'נשארו ' + left.length + ' נושאים') + ' בפרק.' : '')) + '</p><div class="les-1">' +
+      ways.slice(0, 2).map(function (w, i) { return '<a class="' + (i ? 'lnk' : 'btn') + '" href="' + esc(w[0]) + '">' + esc(w[1]) + '</a>'; }).join('') + '</div></div>';
+  }
+
+  /* the exam itself, one question on a screen, with a way back to every question until it is sent. o: the frame (focus()), and
+     {aid, gaps the address of the round on what was missed, next the chapter after it, unitName(unit) for an exam of several chapters,
+     result(r, minutes, steps that were missed) writes it down, how(steps, items) html: how every topic went} */
+  var EXB = {};                                  /* the questions of a chapter, as the server serves them */
+  function exBank(unit) {
+    if (!EXB[unit]) {
+      EXB[unit] = getJson('data/apollo-exams/' + unit + '.json');
+      EXB[unit].catch(function () { delete EXB[unit]; });
+    }
+    return EXB[unit];
+  }
+  function srvExam(o) {
+    var A = window.CampusAuth, hash = location.hash, e = exsOf(o.aid), name = exsName(e), back = [o.close, o.gaps ? 'לחזור לפרק' : 'למסלול'];
+    function here() { return location.hash === hash; }
+    function press(fn) { var b = APP.querySelector('[data-go]'); b.addEventListener('click', function () { b.disabled = true; b.textContent = 'רגע…'; fn(); }); }
+    function fail(x) {
+      if (!here()) return;
+      if (/exam_(locked|scheduled|closed|used|retake_scheduled)/.test(String((x && x.message) || ''))) { EXS.at = 0; exsLoad(true).then(function () { if (here()) srvExam(o); }); return; }      /* it was closed meanwhile */
+      failed(o, 'המבחן לא נטען', x && x.text);
+    }
+    if (exsCan(e)) intro(); else info();
+
+    function info() {                            /* not now: why, and until when */
+      var miss = o.gaps && e.last && ((state().topics['ap' + o.aid.slice(-2)] || {}).miss || []).length;
+      ended(o, { h: exsHead(e), p: [exsSay(e)], go: miss ? [o.gaps, 'להשלים את מה שהתפספס'] : back, or: miss ? back : null, note: e.last ? noteText() : '' });
+    }
+    function intro() {
+      var n = e.items || 20, one = e.state === 'open', two = e.state === 'retake';
+      ended(o, e.in_progress ? { h: exsHead(e), p: ['השאלות והתשובות שלך נשמרו.' + (e.minutes ? ' השעון ממשיך לרוץ, ואפשר להמשיך עד סוף הזמן.' : '')], press: 'להמשיך במבחן', or: [o.close, 'לא עכשיו'] }
+        : { h: name, p: [n + ' שאלות' + (e.minutes ? ' ב-' + minText(e.minutes) : '') + '. עוברים מ-' + pct(e.pass_mark || 0.7) + (one ? ', ויש ניסיון אחד.' : two ? '. זה מועד ב, ניסיון אחד נוסף.' : '.'),
+        (e.minutes ? 'השעון רץ מהרגע שמתחילים, גם אם יוצאים באמצע. ' : '') + 'אפשר לדלג על שאלה ולחזור אליה, והתוצאה וההסברים מגיעים בסוף.'],
+        press: 'להתחיל', or: [o.close, 'לא עכשיו'], note: one || two ? 'פתוח עד ' + whenOf(exsMs(e.closes_at)) + '.' : '' });
+      press(function () { A.rpc('attempt_start', { p_assessment: o.aid }).then(run).catch(fail); });
+    }
+    function run(v) {
+      var units = (v.items || []).map(function (x) { return x.unit; }).filter(function (u, i, a) { return a.indexOf(u) === i; });
+      return Promise.all(units.map(exBank)).then(function (banks) {
+        var B = {}, at = {}; banks.forEach(function (b) { Object.assign(B, b.items); Object.assign(at, b.at); });
+        var Q = v.items.map(function (x) {
+          var f = (B[x.id] || [])[x.v || 0];
+          if (!f) throw new Error('missing question');
+          return { id: x.id, unit: x.unit, sec: at[x.id], q: f.t === 'mcq' ? { type: 'mcq', q: f.q, options: f.o } : { type: 'num', q: f.q, unit: f.u } };
+        });
+        if (here()) play(v, Q);
+      });
+    }
+    function play(v, Q) {
+      var BK = 'maslul:exa', mine = ls(BK), ans = Object.assign({}, v.answers || {}, mine && mine.a === v.attempt ? mine.x || {} : {}), n = Q.length, k = -1, t0 = Date.now(), mins = 0;
+      var end = v.seconds_left != null ? Date.now() + v.seconds_left * 1000 : 0, saveT = null, tick = null, ask, foot;
+      focus(o, '<div class="ask" id="ask"></div><div class="pfoot" id="pfoot"></div>');
+      ask = document.getElementById('ask'); foot = document.getElementById('pfoot');
+      var leave = LEAVE;
+      LEAVE = function () { clearInterval(tick); document.removeEventListener('keydown', onKey); if (saveT) { clearTimeout(saveT); save(); } leave(); };
+      function keep() { lsSet(BK, { a: v.attempt, x: ans }); clearTimeout(saveT); saveT = setTimeout(save, 1200); }
+      function save() { saveT = null; return A.rpc('attempt_save', { p_attempt: v.attempt, p_answers: ans }).catch(function () {}); }
+      function clock() { var s = Math.max(0, Math.round((end - Date.now()) / 1000)); return end ? 'נשארו ' + Math.floor(s / 60) + ':' + p2(s % 60) : ''; }
+      function line() {                          /* on top: what was answered, where we are, and the time that is left */
+        var i = Q.map(function (x) { return !!ans[x.id]; }), at = i.filter(Boolean).length;
+        far(n, at, clock());
+        APP.querySelector('.ptop .left').setAttribute('aria-valuetext', 'ענית על ' + at + ' מתוך ' + n);
+        [].forEach.call(APP.querySelectorAll('.ptop .steps i'), function (b, j) { b.className = j === k ? 'c' : i[j] ? 'd' : ''; });
+      }
+      function go(to) {
+        mins += k < 0 ? 0 : Math.min((Date.now() - t0) / 60000, 4); t0 = Date.now(); k = to;
+        var x = Q[k], left = Q.map(function (y, j) { return ans[y.id] ? 0 : j + 1; }).filter(Boolean);
+        line(); photo(o.pic || '', 'list');
+        ask.setAttribute('data-bq', k);
+        if (!x) {                                /* before it is sent */
+          ask.innerHTML = openWords(!left.length ? 'ענית על כל השאלות' : left.length === 1 ? 'נשארה שאלה אחת' : 'נשארו ' + left.length + ' שאלות', 'אחרי ההגשה אי אפשר לשנות תשובות' + (left.length ? ', ושאלה בלי תשובה נספרת כטעות.' : '.'), left.length ? 'בלי תשובה: ' + left.join(', ') + '.' : '');
+          foot.innerHTML = '<button type="button" class="btn" data-act="send">להגיש</button><button type="button" class="lnk" data-act="' + (left.length ? left[0] - 1 : n - 1) + '">' + (left.length ? 'לשאלה שנשארה' : 'לחזור לשאלות') + '</button>';
+        } else {
+          var q = Question(x.q, { keep: true }), a = ans[x.id];      /* the order of the key: unrelated to the right one, and the same when coming back */
+          ask.innerHTML = '<p class="kick">' + esc('שאלה ' + (k + 1) + ' מתוך ' + n + (o.unitName ? '. ' + o.unitName(x.unit) : '')) + '</p>' + q.html();
+          foot.innerHTML = '<button type="button" class="btn" data-act="' + (k + 1) + '">' + (k === n - 1 ? 'לסיום' : 'לשאלה הבאה') + '</button>' + (k ? '<button type="button" class="lnk" data-act="' + (k - 1) + '">לשאלה הקודמת</button>' : '');
+          var ob = a && a.choice != null && ask.querySelector('[data-opt="' + a.choice + '"]'), inp = ask.querySelector('.numin input');
+          if (ob) { ob.classList.add('sel'); ob.setAttribute('aria-checked', 'true'); q.picked = a.choice; }
+          if (inp && a && a.value != null) inp.value = String(a.value);
+          q.wire(ask, function () {
+            var num = x.q.type === 'mcq' ? 0 : numOf(q.picked);
+            if (x.q.type === 'mcq') ans[x.id] = { choice: q.picked }; else if (isFinite(num)) ans[x.id] = { value: num }; else delete ans[x.id];
+            keep(); line();
+          });
+        }
+        window.scrollTo(0, 0); fits(); heading();
+      }
+      foot.onclick = function (ev) { var b = ev.target.closest('[data-act]'), a = b && b.getAttribute('data-act'); if (a === 'send') submit(); else if (a) go(+a); };
+      function onKey(ev) {                       /* Enter: on an answer, choose it; else go on. Sending is only by the button itself */
+        if (ev.key !== 'Enter' || ev.target.closest('a, .lnk, .btn')) return;
+        var op = ev.target.closest('.opt'), b = foot.querySelector('.btn');
+        if (op && !op.classList.contains('sel')) { ev.preventDefault(); op.click(); } else if (Q[k]) { ev.preventDefault(); b.click(); }
+      }
+      document.addEventListener('keydown', onKey);
+      if (end) tick = setInterval(function () {
+        APP.querySelector('.ptop .left').textContent = clock();
+        if (Date.now() >= end) submit();         /* the time is up: what was answered is sent */
+      }, 1000);
+      go(0);
+      function submit() {
+        clearTimeout(saveT); saveT = null;
+        focus(o, '<p class="app-load">בודק את המבחן…</p>');
+        A.rpc('attempt_submit', { p_attempt: v.attempt, p_answers: ans }).then(function (r) {
+          var its = r.items || [], sec = {}, miss = [];
+          Q.forEach(function (x) { sec[x.id] = x.sec; });
+          its.forEach(function (it) { var x = sec[it.id]; if (!it.correct && x && miss.indexOf(x) < 0) miss.push(x); });
+          lsSet(BK, null); EXS.at = 0; VIEW = {}; o.result(r, mins, miss);
+          return exsLoad(true).then(function () { if (here()) result(r, Q, miss); });
+        }).catch(function (x) {
+          if (!here()) return;
+          ended(o, { h: 'ההגשה לא הגיעה לשרת', p: [(x && x.text) || 'התשובות שמורות. כדאי לבדוק את החיבור ולנסות שוב.'], press: 'לשלוח שוב' });
+          press(submit);
+        });
+      }
+    }
+    function result(r, Q, miss) {
+      var ok = !!r.passed, right = +r.right || 0, of = +r.total || Q.length, its = r.items || [], by = {}, on = o.next ? [chHref(state(), o.next), 'לפרק הבא'] : back;
+      Q.forEach(function (x) { by[x.id] = x; });
+      var weak = o.unitName ? Object.keys(r.breakdown || {}).filter(function (u) { var b = r.breakdown[u]; return b && b[1] && b[0] / b[1] < (+r.pass_mark || 0.7); }).map(o.unitName) : [];
+      function said(q, a, k) {                   /* an answer in words: of a list, or a number */
+        if (!a) return '';
+        if (q.type === 'mcq') return a.choice != null && q.options[a.choice] != null ? q.options[a.choice] : '';
+        var x = k ? a.answer : a.value, u = k ? a.unit : q.unit; return x == null ? '' : amount(x, u);
+      }
+      var rows = its.map(function (it, k) {
+        var x = by[it.id]; if (!x) return '';
+        var mine = said(x.q, it.answer), key = said(x.q, it.key, true);
+        return '<li class="' + (it.correct ? 'ok' : 'no') + '"><b>' + (k + 1) + '. ' + prose(x.q.q) + '</b><small>' + (it.correct ? 'נכון' + (mine ? ': ' + prose(mine) : '') : mine ? 'התשובה שלך: ' + prose(mine) : 'בלי תשובה') + '</small>' +
+          (it.correct || !key ? '' : '<p>התשובה: ' + prose(key) + '</p>') + (it.why && !it.correct ? '<p>' + prose(it.why) + '</p>' : '') + (it.exp ? '<p>' + prose(it.exp) + '</p>' : '') + '</li>';
+      }).join('');
+      miss = o.gaps && miss.length;
+      ended(o, { rim: ok && o.rim && o.rim(), kind: ok ? 'big' : 'again', h: ok ? 'עברת את ' + name : 'עוד לא הפעם',
+        p: [(r.late ? 'הזמן נגמר, ונבדק מה שנשמר עד אז. ' : '') + right + ' מתוך ' + of + ' תשובות נכונות.' + (ok ? '' : ' עוברים מ-' + Math.ceil(of * (+r.pass_mark || 0.7) - 1e-9) + '.'), weak.length ? 'כדאי לחזור על ' + weak.join('; ') + '.' : ''],
+        more: (o.how ? o.how(its.map(function (it) { return (by[it.id] || {}).sec; }), its) : '') + (rows ? fold('השאלות וההסברים', '', '<ol class="ex-rev">' + rows + '</ol>') : ''),
+        go: miss ? [o.gaps, 'להשלים את מה שהתפספס'] : on, or: !ok && exsCan(exsOf(o.aid)) ? [hash, 'לנסות שוב'] : miss ? on : on !== back ? back : null, note: noteText() });
+    }
   }
 
   /* ---------- the screen of the daily practice ----------
@@ -2834,9 +3125,15 @@
      the attendance of today and the daily practice; everything else is one press away in the bar */
   function sysHome() {
     var s = state(), pr = practice(s);
-    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml(step(s)) + '</div><div class="shelf">' +
+    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml(sysLead(s)) + '</div><div class="shelf">' +
       '<a class="now" id="tCal" href="' + SYS_LINKS.schedule + '">' + nowIn(calNow(null)) + '</a><a class="now" id="tAtt" href="' + SYS_LINKS.checkin + '" hidden></a>' + dayLink(s, pr) + '</div></main>' + tabbar(pr);
     backdrop(SYS_WALL); dayMoon(); loadToday();
+    var lead = APP.querySelector('.home .lead'), was = leadHtml(sysLead(s));
+    exsLoad().then(function () { var h = leadHtml(sysLead(state())); if (lead.isConnected && h !== was) swap(lead, function () { lead.innerHTML = h; }); }, function () {});
+  }
+  function sysLead(s) {                          /* an exam that the staff opened, with an hour at which it closes, is before the next topic */
+    var x = step(s), e = exsNow();
+    return !e ? x : { h: exsName(e) + (e.in_progress ? ' באמצע' : ' פתוח'), p: exsText(e) + '.', b: e.in_progress ? 'להמשיך במבחן' : 'למבחן', u: exsHref(e), more: [x.u, x.u === SP.practice ? x.b : anyStarted(s) ? 'להמשיך ללמוד' : 'להתחיל ללמוד'] };
   }
   /* the staff approve a request while its sender looks at this screen: it asks now and then, and the answer opens the system */
   var GATE = 0;
@@ -4037,7 +4334,7 @@
       esc((c.begun ? doneText(c.k, n) + (c.time >= 60 ? '. ' + longText(c.time / 60) + ' של למידה' : '') : topicsText(n) + ', ' + longText(sumMin(c.ch.lessons))) + '.') + '</p></div>' +
       (M.view ? '' : '<a class="btn ghost" href="' + c.go + '">' + (c.passed ? 'לחזור לפרק' : c.begun ? 'להמשיך' : 'להתחיל') + '</a>') + '</div><ol class="tps">' +
       c.ls.map(function (x) { return row(lessonHref(c.ch, x.L), x.L.n, topicSay(x), x.done, on && M.now.L === x.L); }).join('') +
-      row(SYS.exam + c.ch.id, 'מבחן התרגול של הפרק', c.res != null ? 'תוצאה ' + c.res + (c.passed ? '' : ', עוברים מ-' + pct(c.x ? c.x.pass : 0.7)) : c.x ? c.x.n + ' שאלות, עוברים מ-' + pct(c.x.pass) : '', c.passed, on && !M.now.L) +
+      row(SYS.exam + c.ch.id, 'מבחן התרגול של הפרק', c.res != null ? 'תוצאה ' + c.res + (c.passed ? '' : ', עוברים מ-' + pct(c.x ? c.x.pass : 0.7)) : !M.view && exsBit(exsOf(sysId(c.ch.id))) ? exsBit(exsOf(sysId(c.ch.id))) : c.x ? c.x.n + ' שאלות, עוברים מ-' + pct(c.x.pass) : '', c.passed, on && !M.now.L) +
       (ME.d.riki && c.k ? row(free ? rkHref(sysId(c.ch.id), free.tk) : '#/sys/riki', M.view ? 'מה ריקי למדה' : 'ללמד את ריקי', (taught === 1 ? 'נושא אחד' : taught || 'עוד לא') + (taught ? ' מתוך ' + n : ''), taught === n) : '') + '</ol></li>';
   }
   function meGapsHtml(M) {
@@ -4077,7 +4374,7 @@
   function meHow(M) {
     return '<ul>' + ['נושא הושלם כשעוברים את השאלות שלו. בזיכרון: כל הרעיונות שלו עברו את החזרה של יום 7. בשליטה: גם את החזרה של יום 30.',
       'חוזק הזיכרון הוא הערכה של הסיכוי להיזכר ברעיון היום. הוא יורד עם הזמן, ועולה אחרי כל חזרה מוצלחת.',
-      'זמן הלמידה נספר רק כשהמסך פתוח ונעשה בו משהו בשתי הדקות האחרונות.', SEEN_NOTE, 'ההתקדמות נשמרת בחשבון ועוברת בין מכשירים.'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      'זמן הלמידה נספר רק כשהמסך פתוח ונעשה בו משהו בשתי הדקות האחרונות.', SEEN_NOTE, EXS.d && EXS.d.control ? 'את מבחן הפרק ואת מבחן החלק פותח הסגל למחזור, עם ניסיון אחד. מועד ב נותן המפקד.' : '', 'ההתקדמות נשמרת בחשבון ועוברת בין מכשירים.'].filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       (M.view ? '' : '<button class="btn ghost sm" type="button" data-me="save">לשמור עותק של ההתקדמות</button>');
   }
   function meBody(M, s, pr) {
@@ -4906,7 +5203,7 @@
     if (m.dn || m.full || run > 1) f.push([run === 1 ? 'יום ברצף' : 'ימים ברצף', run]);
     n = away(o) ? { s: 'הקורס הפרונטלי שלך', h: 'ההתקדמות שלך נמצאת במערכת הקורס', b: 'למערכת הקורס', u: SYS_LINKS.me } :      /* [Apollo adaptation] learnt in its system: what was learnt here before stays, and the rest is there */
       !m.on || on ? { s: m.on ? 'הפרק הבא' : 'הפרק הראשון', h: (m.on ? on : o.chapters[0]).short, b: x.b, u: x.u } : x.all ? { h: x.p, b: x.b, u: x.u } : { s: x.p.replace(/\.$/, ''), h: x.h, b: x.b, u: x.u };
-    return '<h1>' + (!m.on ? 'עוד לא התחלת' : m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : 'התחלת את הקורס') + '</h1><p class="mp-p">' + esc(away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m)) + '</p>' +
+    return '<h1>' + (!m.on ? 'עוד לא התחלת' : m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : 'התחלת את הקורס') + '</h1><p class="mp-p">' + esc(away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m)) + '</p>' + (goalText(s, o) ? '<p class="mp-p goal">' + esc(goalText(s, o)) + '</p>' : '') +
       '<div class="mp-n"><p>' + (n.s ? '<small>' + esc(n.s) + '</small>' : '') + '<b>' + esc(n.h) + '</b></p><a class="btn" href="' + n.u + '">' + esc(n.b) + '</a></div>' +
       (f.length ? '<dl class="mp-f">' + f.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' : '');
   }
@@ -4985,6 +5282,7 @@
     'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו או ביקש גישה אליו, ולא יותר.',
     'מנהל/ת שצורפת לרשימה שלו/ה רואה את השם, המייל, ההתקדמות בקורסים הדיגיטליים, ימי הלימוד האחרונים, הרצף, והתוצאה הטובה ביותר בכל מבחן תרגול. את התשובות עצמן לא רואים. מי המנהלים שלך כתוב ב"ההתקדמות שלי".',
+    'מנהל/ת יכולים לקבוע לך תאריך יעד לקורס ולשלוח הודעה בתוך הקמפוס. רואים אותם מי ששלח ומנהלי הקמפוס, וגם אם ההודעה נקראה.',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
     'ההתקדמות, בקורסים הדיגיטליים ובמערכת של קורס פרונטלי, נשמרת בחשבון ועוברת בין מכשירים.',
     'התראה יומית: רק אם הדלקתם אותה בהגדרות. נשמרים הכתובת ומפתח ההצפנה שהדפדפן נותן למכשיר לקבלת התראות, והיום שבו נשלחה אליו ההתראה האחרונה. כיבוי המתג או יציאה מהחשבון מוחקים אותם.',
@@ -5202,8 +5500,8 @@
       el.removeAttribute('aria-busy');
       window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, first: first,
         win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.cover, 0, e && e.cover ? null : { ic: 'book' }); },
-        courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
-        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, day: dayKey, days: daysWord, ago: agoDays });
+        courseName: function (id) { var o = COURSES[id]; return o ? o.name || o.n : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
+        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, chapterAt: function (id, n) { var o = COURSES[id]; return o ? o.chapters.filter(function (c) { return c.num === n; })[0] || null : null; }, day: dayKey, days: daysWord, ago: agoDays, minutes: longText });
     }, function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
@@ -5266,6 +5564,7 @@
     else if (h === '#/practice') practicePlace();
     else if (h === '#/practice/go' || h === '#/practice/more') practiceRound(h === '#/practice/more');
     else if (h === '#/me') myScreen();
+    else if (h === '#/messages') messagesScreen();
     else if (h === '#/contact') inquiryScreen('contact');
     else if (h === '#/request-course') inquiryScreen('course');
     else if (h === '#/manage' || h.indexOf('#/manage/') === 0) manageScreen();

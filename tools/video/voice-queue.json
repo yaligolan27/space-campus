@@ -1,0 +1,22 @@
+{
+  "note": "הקלטת קריינות על המחשבים של GitHub (.github/workflows/record-voice.yml): סרטון, שפה וקריין מתוך tools/video/film/voices/. כל שינוי שנדחף לענף claude/** מקליט את מה שרשום כאן.",
+  "jobs": [
+    {
+      "film": "hn04_opening",
+      "lang": "he",
+      "voice": "man-he",
+      "rows": [
+        "o1",
+        "o2",
+        "w1",
+        "w2",
+        "w3",
+        "h2",
+        "l1",
+        "t1",
+        "e1",
+        "f1"
+      ]
+    }
+  ]
+}

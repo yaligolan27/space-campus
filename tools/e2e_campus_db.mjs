@@ -18,6 +18,9 @@
         its summary, a second device of the learner gets it back and adds to it, another account on the same browser
         neither sees nor inherits it; what the database refuses; the end of an appointment
 
+     9. a link that invites; 10. a goal and a message from a manager (supabase/migrations/20261224180000_campus_insight.sql):
+        the learner sees both, the manager sees that the message was read, and an admin sees the teams and the chapters of a course
+
    Needs, all local (scripts/site-check.sh browser does it):
      - a fresh database with the migrations and the admin invite of yahli@example.com
      - node tools/dev_backend.mjs --port 8788, and node tools/dev_server.mjs dist --port 8787 (after tools/build_web.sh)
@@ -421,7 +424,7 @@ try {
   ok(/האנשים שלי/.test(await text(cp, '#bar a.nav-i[href="#/manage"]')) && await cp.locator('#bar a[href="#/manage"] .badge').count() === 0, 'a manager: the place "האנשים שלי" in the navigation', await text(cp, '#bar a.nav-i[href="#/manage"]'));
   await cp.click('#bar a.nav-i[href="#/manage"]');
   await cp.waitForSelector('#mngTeam');
-  ok(await text(cp, '#mng h1') === 'האנשים שלי' && await cp.locator('a.mng-c, #mngAll, #mngCmds').count() === 0 && await cp.locator('.mng-tab').count() === 2 && /עוד לא הוספת אנשים/.test(await text(cp, '#mngTeam')), 'a manager: only the list of their people and the links; no courses, no accounts, no inbox', await text(cp, '#mng'));
+  ok(await text(cp, '#mng h1') === 'האנשים שלי' && await cp.locator('a.mng-c, #mngAll, #mngCmds').count() === 0 && await cp.locator('.mng-tab').count() === 3 && /עוד לא הוספת אנשים/.test(await text(cp, '#mngTeam')), 'a manager: only the list of their people, the links and the messages; no courses, no accounts, no inbox', await text(cp, '#mng'));
   ok(await cp.locator('.mng-add').evaluate((d) => d.open), 'with nobody on the list the form is open');
   await cp.fill('#mngTm', M.learner + '\n' + M.tnew + ', ' + M.cmd + '\nnot-an-address');
   await cp.click('form[data-form="team"] button[type="submit"]');
@@ -636,7 +639,35 @@ try {
   const L9 = await open(browser, { name: 'a full link', session: S.late }), p9 = L9.page;
   await p9.goto(url9); await p9.waitForSelector('#join');
   ok(await p9.locator('[data-join]').count() === 0 && !(await rpc(S.late, 'course_access')).courses.can.includes('apollo'), 'a link for one person lets nobody else in', await text(p9, '#join'));
-  await L9.context.close(); await J.context.close(); await CL.context.close();
+  await L9.context.close();
+
+  /* ============ 10. a goal and a message, from the manager to the learner, and what an admin sees ============ */
+  console.log('10. a goal and a message');
+  const due = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), her = '[data-member="' + M.open + '"] ';
+  await cl.goto(WEB + '/maslul/#/manage/team'); await cl.reload(); await cl.waitForSelector(her);
+  await cl.click(her + 'summary'); await cl.selectOption(her + '[data-form="goal"] select', 'apollo'); await cl.fill(her + '[name="due"]', due); await cl.click(her + '[data-form="goal"] [type="submit"]');
+  await cl.waitForSelector(her + '[data-goal]');
+  ok((await rpc(S.open, 'me')).campus.goals.some((g) => g.c === 'apollo' && g.due === due), 'the manager sets a goal, and the account of the learner holds it');
+  ok(await refused(rpc(S.cmd, 'goals_set', { p_emails: [M.learner], p_course: 'apollo', p_due: due, p_commander: null })) && await refused(rpc(S.open, 'goals_set', { p_emails: [M.open], p_course: 'apollo', p_due: due, p_commander: null })), 'not for people outside the list, and a learner sets none');
+  await cl.click(her + '[data-act="write"]'); await cl.waitForSelector('#msgNew');
+  await cl.fill('#msgT', 'בהצלחה בקורס'); await cl.click('#msgNew [type="submit"]'); await cl.waitForSelector('[data-msg]');
+  await fits(cl, 'manager, messages');
+  ok(/קרא|נקרא/.test(await text(cl, '[data-msg]')) && (await rpc(S.cmd, 'messages_sent'))[0].seen === 0, 'the manager writes to one person, and sees that it was not read yet', await text(cl, '[data-msg]'));
+  await jp.goto(WEB + '/maslul/#/'); await jp.reload(); await jp.waitForSelector('#main');
+  await jp.evaluate(() => { CampusAuth.me(true); });           /* what a visit does by itself once the note of the account is five minutes old */
+  await jp.waitForSelector('.lnk.news');
+  ok(/הודעה/.test(await text(jp, '.lnk.news')), 'the learner sees on the first screen that a message waits', await text(jp, '.lnk.news'));
+  await jp.click('.lnk.news'); await jp.waitForSelector('.msg-l');
+  ok(/בהצלחה בקורס/.test(await text(jp, '.msg-l')) && /גל בדיקה/.test(await text(jp, '.msg-l')), 'and reads who wrote and what', await text(jp, '.msg-l'));
+  await fits(jp, 'my messages, 390');
+  ok((await rpc(S.cmd, 'messages_sent'))[0].seen === 1 && (await rpc(S.open, 'me')).campus.messages.n === 0, 'from then on it counts as read, on both sides');
+  await a2.goto(WEB + '/maslul/#/manage'); await a2.reload(); await a2.waitForSelector('#ovNeed');
+  ok((await rpc(S.admin, 'manage_pulse')).teams.some((x) => x.email === M.cmd && x.people >= 1), 'an admin sees the teams beside each other');
+  await fits(a2, 'management, overview with the real numbers');
+  await a2.goto(WEB + '/maslul/#/manage/course/apollo'); await a2.waitForSelector('.mng-ih, #crsIn', { timeout: 15000 });
+  await fits(a2, 'a course by its chapters, real');
+  await shot(a2, 'db-10-course-chapters');
+  await J.context.close(); await CL.context.close();
   await A2.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);

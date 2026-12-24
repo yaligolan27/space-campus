@@ -181,6 +181,20 @@
     o = o || {}; var out = 1 - ss(at(b) - 0.5, at(b), T), y = o.y || 300, st = o.step || 210;
     items.forEach(function (l, i) { var p = ss(at(l[0]), at(l[0]) + 0.7, T) * out; if (p <= 0) return; var Y = y + i * st + rise(p); F.text(String(i + 1), W - 130, Y + 8, { s: 84, w: 800, a: 'right', c: C.sun, al: p }); l.slice(1).forEach(function (s, k) { F.text(s, W - 230, Y + k * 66, { s: k ? 46 : 58, w: k ? 400 : 700, a: 'right', c: k ? C.ink : C.w, al: p }); }); });
   };
+  /* the one sentence of a part, alone on the screen and quiet for a moment: the picture behind it goes dark. lines: 1 or 2 */
+  F.rule = function (a, b, lines, o) {
+    o = o || {}; var p = F.io(a, b, 0.7, 0.5), s = o.s || 92, y = o.y || 500; if (p <= 0) return; lines = [].concat(lines); F.fill('#040814', 0.74 * p); y -= (lines.length - 1) * s * 0.6;
+    lines.forEach(function (l, i) { var u = clamp(p * 1.4 - i * 0.25); F.text(l, W / 2, y + i * s * 1.24 + rise(u), { s: s, w: 800, a: 'center', c: (o.cs || [])[i], al: eo(u) }); });
+    var lw = 170 * eo((p - 0.3) / 0.7); x.save(); x.globalAlpha *= eo(p); x.fillStyle = C.sun; x.fillRect(W / 2 - lw / 2, y + (lines.length - 1) * s * 1.24 + 52, lw, 7); x.restore();
+  };
+  /* where we are in the film, always in the same corner. DEF.parts: [[moment, 'a small line above', 'the name of this part'], ...]; a part without a name hides it */
+  function head(t) {
+    var L = DEF.parts, i = -1; if (!L) return; L.forEach(function (p, k) { if (t >= at(p[0])) i = k; }); if (i < 0) return;
+    var P = L[i], N = L[i + 1], a = at(P[0]), b = N ? at(N[0]) : TL.duration + 9, al = ss(a, a + 0.6, t) * (1 - ss(b - 0.35, b, t)), old = L[i - 1]; if (!P[2]) return;
+    var top = Math.max(al, old && old[2] ? 1 - ss(a, a + 0.6, t) : 0, N && N[2] ? ss(b - 0.35, b, t) : 0), one = Math.max(al, old && old[1] === P[1] && old[2] || N && N[1] === P[1] && N[2] ? top : 0);
+    var g = x.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(4,8,20,.78)'); g.addColorStop(0.5, 'rgba(4,8,20,.5)'); g.addColorStop(1, 'rgba(4,8,20,0)'); x.save(); x.globalAlpha *= top; x.fillStyle = g; x.fillRect(0, 0, W, 260); x.restore();
+    F.text(P[1], W - 130, 84, { s: 36, w: 500, c: C.sun, al: one }); F.text(P[2], W - 130, 146, { s: 54, w: 700, al: al });
+  }
   /* the round window of the campus: everything drawn by fn is seen through it. c: [x, y, r] */
   F.window = function (c, fn, o) {
     o = o || {}; if (c[2] <= 1) return; x.save(); x.beginPath(); x.arc(c[0], c[1], c[2], 0, 7); x.clip(); fn(); x.restore(); x.save(); x.globalAlpha *= o.al == null ? 1 : o.al; x.lineWidth = 5; x.strokeStyle = o.c || 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(c[0], c[1], c[2], 0, 7); x.stroke(); x.restore();
@@ -200,8 +214,11 @@
       if (o.under) { var U = o.under, e = S.earthUnder(U[0], U[1], U[2], U[3]); S.draw(c, { cam: cam, items: [e], sun: o.sun, shadow: 0, clouds: o.clouds || 0, night: o.night }); }
       S.draw(c, { cam: cam, items: it.concat(o.items || []), sun: o.sun || [0.35, 0.55, -0.75], shine: o.shine == null ? 0.5 : o.shine, amb: o.amb == null ? 0.2 : o.amb, shadow: o.shadow });
       if (o.over) o.over(c, cam);
+      /* marks: { name: [x, y, z] } in the space of the scene; where they fell on the screen is in F.spot.name (null: behind the camera) */
+      Object.keys(o.marks || {}).forEach(function (k) { var p = cam.at(o.marks[k]); F.spot[k] = p ? [p[0] * 2.5, p[1] * 2.5] : null; });
     });
   };
+  F.spot = {};
 
   /* ---- the simulations of the chapters, driven by the film ---- */
   var DEFS = {}, colors = {}, INS = {};
@@ -238,11 +255,11 @@
     if (o.crop) x.drawImage(I.c, o.crop[0] * den, o.crop[1] * den, o.crop[2] * den, o.crop[3] * den, box[0], box[1], box[2], box[3]); else x.drawImage(I.c, box[0], box[1], box[2], h * den / R); x.restore(); return I;
   };
 
-  /* ---- the captions: Hebrew, one or two short lines ---- */
+  /* ---- the captions: Hebrew. One line, large, below y = 975, where scenes put nothing (films before 24.12.2026 have two smaller lines) ---- */
   function captions(t) {
-    var c = (TL.caps || []).find(function (q) { return t >= q[0] && t < q[1]; }), al; if (!c) return; al = Math.min(1, (t - c[0]) / 0.12, (c[1] - t) / 0.12);
-    var g = x.createLinearGradient(0, H - 250, 0, H); g.addColorStop(0, 'rgba(3,6,15,0)'); g.addColorStop(0.5, 'rgba(3,6,15,.62)'); g.addColorStop(1, 'rgba(3,6,15,.86)'); x.save(); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, H - 250, W, 250); x.restore();
-    var lines = c[2]; lines.forEach(function (l, i) { F.text(l, W / 2, H - 46 - (lines.length - 1 - i) * 62, { s: 48, w: 500, a: 'center', al: al, sh: 0.95 }); });
+    var c = (TL.caps || []).find(function (q) { return t >= q[0] && t < q[1]; }), al, lines, one, top, g; if (!c) return; al = Math.min(1, (t - c[0]) / 0.12, (c[1] - t) / 0.12); lines = c[2]; one = lines.length < 2; top = one ? 170 : 250;
+    g = x.createLinearGradient(0, H - top, 0, H); g.addColorStop(0, 'rgba(3,6,15,0)'); g.addColorStop(0.5, 'rgba(3,6,15,.62)'); g.addColorStop(1, 'rgba(3,6,15,.86)'); x.save(); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, H - top, W, top); x.restore();
+    lines.forEach(function (l, i) { F.text(l, W / 2, H - (one ? 40 : 46) - (lines.length - 1 - i) * 62, { s: one ? 52 : 48, w: 500, a: 'center', al: al, sh: 0.95 }); });
   }
 
   /* ---- the film ---- */
@@ -255,7 +272,7 @@
       if (s.open) { var c = s.open, far = Math.hypot(Math.max(c[0], W - c[0]), Math.max(c[1], H - c[1])) + 10, r = (c[2] || 0) + (far - (c[2] || 0)) * eio(u); MAIN.beginPath(); MAIN.arc(c[0], c[1], r, 0, 7); MAIN.save(); MAIN.clip(); MAIN.drawImage(LAY, 0, 0, W, H); MAIN.restore(); MAIN.lineWidth = 6; MAIN.strokeStyle = 'rgba(255,255,255,' + 0.9 * (1 - eio(u)) + ')'; MAIN.stroke(); }
       else { MAIN.globalAlpha = eio(u); MAIN.drawImage(LAY, 0, 0, W, H); } MAIN.restore();
     } else { paint(s, MAIN); if (!p && u < 1) { x = MAIN; MAIN.save(); MAIN.setTransform(R, 0, 0, R, 0, 0); F.fill('#02040b', 1 - eio(u)); MAIN.restore(); } }
-    x = MAIN; MAIN.save(); MAIN.setTransform(R, 0, 0, R, 0, 0); if (o.captions !== false) captions(t); var e = TL.duration - 0.9; if (t > e && !o.still) F.fill('#02040b', clamp((t - e) / 0.8)); MAIN.restore();
+    x = MAIN; MAIN.save(); MAIN.setTransform(R, 0, 0, R, 0, 0); head(t); if (o.captions !== false) captions(t); var e = TL.duration - 0.9; if (t > e && !o.still) F.fill('#02040b', clamp((t - e) / 0.8)); MAIN.restore();
   }
   window.FILM = function (d) { DEF = d; };
   window.G3 = true;      /* tells render_video.js that these are pictures: JPEG frames */

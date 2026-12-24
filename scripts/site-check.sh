@@ -244,6 +244,11 @@ part_db() {
   node tools/e2e_media.mjs --shots "$logs/media" > "$logs/media.log" 2>&1 || { cat "$logs/media.log"; exit 1; }
   tail -1 "$logs/media.log"
 
+  step "מבחנים בשליטת הסגל: נעול עד שפותחים, ניסיון אחד, מועד ב מהמפקד, סגירה"
+  fresh_db
+  node tools/e2e_exam_control.mjs --db "$E2E_DB" --shots "$logs/exam-control" > "$logs/exam-control.log" 2>&1 || { cat "$logs/exam-control.log"; exit 1; }
+  tail -1 "$logs/exam-control.log"
+
   step "ההתראה היומית על התרגול: הדלקה וכיבוי, מה מופיע על המכשיר ולאן הוא מוביל, ומה רואים באייפון ובמי שחסם"
   fresh_db
   node tools/e2e_notice.mjs --db "$E2E_DB" --shots "$logs/notice" > "$logs/notice.log" 2>&1 || { cat "$logs/notice.log"; exit 1; }

@@ -459,7 +459,8 @@
     }
     function exam(x) {                                           /* the practice exam: open, or the topics that are still missing before it */
       var nx = x.next, on = nx ? link('לפרק הבא: ' + nx.short, x.nextHref(nx), x.passed ? 'btn' : 'lnk') : '', h = '<h2 class="les-of">מבחן התרגול של הפרק</h2>';
-      if (x.missing.length) h += '<p class="les-ask">' + esc(x.missing.length === 1 ? 'נשאר נושא אחד' : 'נשארו ' + x.missing.length + ' נושאים') + '</p><p>המבחן נפתח אחרי הבוחן של כל נושא.</p><ul class="les-can">' +
+      if (x.staff) h += x.staff;                                   /* the in-person system: the staff open the exam (exsEnd() in app.js) */
+      else if (x.missing.length) h += '<p class="les-ask">' + esc(x.missing.length === 1 ? 'נשאר נושא אחד' : 'נשארו ' + x.missing.length + ' נושאים') + '</p><p>המבחן נפתח אחרי הבוחן של כל נושא.</p><ul class="les-can">' +
         x.missing.map(function (L) { return '<li><a class="les-a" href="' + esc(K.href(L.id)) + '">' + esc(L.n) + '</a></li>'; }).join('') + '</ul>' + row(link('לנושא שנשאר', K.href(x.missing[0].id)) + link('לעצור כאן', K.close, 'lnk'));
       else h += '<p class="les-ask">' + esc(x.passed ? 'עברת' + (x.was ? ': ' + x.was : '') : x.n + ' שאלות על כל הפרק') + '</p><p>' +
         esc(x.gaps ? (x.passed ? '' : 'התוצאה האחרונה: ' + x.was + '. ') + (x.miss === 1 ? 'דבר אחד שהתפספס מחכה להשלמה.' : x.miss + ' דברים שהתפספסו מחכים להשלמה.') : x.passed ? 'אפשר לנסות שוב בכל זמן.' : (x.was ? 'התוצאה האחרונה: ' + x.was + '. ' : '') + 'עוברים מ-70. כדאי לחכות למחר: מה שזוכרים אחרי לילה הוא מה שבאמת נשאר.') + '</p>' +

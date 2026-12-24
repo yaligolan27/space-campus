@@ -41,6 +41,14 @@
   /* a small film inside a round window: at [x, y, r] */
   P.reel = function (F, name, at, o) { var k = at[2] / 540; F.window(at, function () { F.x.save(); F.x.translate(at[0] - 960 * k, at[1] - 540 * k); F.x.scale(k, k); F.clip(name, o); F.x.restore(); }, o && o.w); };
 
+  /* Sputnik 1, the first satellite: a polished ball of 58 cm and four antennas swept back, along +z the way it flies (after the published drawings) */
+  P.sputnik = function () {
+    var S = window.Sat3, out = [], a, d; function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(at, turn, size), sz: [1, 1, 1] }, x)); }
+    part('ball', [0, 0, 0], null, 1, { c: '#d3d9e2', metal: 0.35, r: 0.22 }); part('ring', [0, 0, 0], null, [1.01, 1.01, 0.3], { c: '#8a94a3', metal: 0.5, r: 0.4 });
+    for (a = 45; a < 360; a += 90) { d = S.unit([Math.cos(a * Math.PI / 180) * 0.6, Math.sin(a * Math.PI / 180) * 0.6, -1]); var root = S.add(S.scale(S.unit([d[0], d[1], 0.25]), 0.86), [0, 0, 0.18]); part('rod', S.add(root, S.scale(d, 2.6)), S.toZ(d), [0.028, 0.028, 5.4], { c: '#c9cfd8', metal: 0.3, r: 0.35 }); part('rod', root, S.toZ(d), [0.09, 0.09, 0.4], { c: '#8a94a3', metal: 0.4, r: 0.4 }); }
+    return out;
+  };
+
   /* a spinning wheel in its rings. q: the turn of the outer frame, which is fixed to the satellite; ax: the direction the wheel keeps; spin: degrees
      the wheel has turned. The rings between them stand where real ones must: each axis square to the next */
   P.gimbal = function (q, ax, spin) {
