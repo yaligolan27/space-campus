@@ -100,6 +100,7 @@
 @media (max-width:899px),(max-aspect-ratio:1/1){.doc .les-st::before{position:static;margin-inline-end:.4em}}      /* no margin for the number of a step: it stands before its name */
 /* its picture: the simulation that is spoken about, or a photograph in the same place (.les-scene stands in .les-front here: ways() in lesson.js) */
 .doc .les-scene{overflow:visible;background:none}
+.doc:not([data-k]) .les-scene{opacity:0;visibility:hidden}      /* until it is known which passage is read: over a film it would only flash */
 .les>.doc .les-bg{inset:0;width:auto;height:auto;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px var(--drop)}
 .doc:not(.photo,.shut) .les-bg{opacity:0}      /* a simulation that is still on its way: nothing stands in its place */
 .doc.full .les-scene{display:none}
@@ -135,8 +136,9 @@
 @media (max-height:480px) and (min-aspect-ratio:1/1){
   .doc{
     .les-p.k-film:first-child{padding-top:var(--barh)}
-    .les-vw{order:0}
-    .les-v,.les-vw{width:min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 10px)*16/9)}
+    .k-film .les-in{--fw:min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 10px)*16/9)}
+    .les-v{margin-inline-start:max(0px,(100vw - var(--fw))/2 - var(--lg))}      /* in the middle of the screen */
+    .les-vw{order:0;width:auto}
   }
 }
 /* a phone, a tall window: the picture stands under the film, rolls up with the page and stays under the bar (--fo: measure() in lesson.js) */

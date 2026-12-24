@@ -832,6 +832,11 @@
     if (src) k.p[h] = [src, how || '']; else delete k.p[h];
     lsSet('campus-bg', k);
   }
+  function keepEye() {                           /* and in the light mode the place of its window, which only the screen itself sets: across on a wide screen, down on a phone */
+    var h = location.hash || '#/', k = ls('campus-bg'), o = k && k.a === meNow() && k.p && k.p[h], v; if (PEEK || !o) return;
+    v = innerWidth > 760 ? [innerWidth, innerHeight, '--wx', getComputedStyle(R).getPropertyValue('--wx')] : [innerWidth, 0, '--lb', BG.style.getPropertyValue('--lb')];
+    if (v[3] && String(o[2]) !== String(v)) { o[2] = v; lsSet('campus-bg', k); }
+  }
   /* The photograph of a place that is not about one course: the background the learner picked, or src, the one the place has of its
      own ('' when it has none). A course, a chapter, a topic, an exam and the daily practice call photo() itself: they have pictures
      of their own. OWN keeps what was asked, so another background can be shown there at once (lookShow, now) */
@@ -863,7 +868,7 @@
     clearTimeout(BG_OUT); BG_OUT = 0;
     if (!src) {                                  /* no picture: the one before goes softly, under a shade that is there until it is gone. 'full': the words fill the width, so the shade is even */
       BG_TURN++; if (!last || still()) { bare(how); return; }
-      BG.className = 'on' + (how ? ' ' + how : ''); was.forEach(function (o) { o.classList.remove('on'); o.style.opacity = ''; });
+      BG.className = 'on' + (how ? ' ' + how : ''); was.forEach(function (o) { o.classList.remove('on', 'shut'); o.style.opacity = ''; });
       if ((sh = shadeStays())) { sh.getBoundingClientRect(); sh.classList.add('off'); }
       BG_OUT = setTimeout(function () { BG_OUT = 0; bare(how); }, 520); return;
     }
@@ -875,6 +880,7 @@
     mine = ++BG_TURN; if (last && (sh = shadeStays())) was.push(sh);
     function show() {
       if (mine !== BG_TURN) return;
+      var way = closes();
       if (!im.naturalWidth) {                    /* it did not come: the photograph before stays, and what leaves() put over it goes */
         im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was|paper)\b/.test(o.className); });
         was.forEach(function (o) { if (/shade/.test(o.className)) o.classList.add('off'); else o.classList.remove('on'); });
@@ -887,10 +893,16 @@
           .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
       }
       im.className = b && b.width ? 'on open' : 'on'; was.forEach(function (o) { if (/paper/.test(o.className)) o.classList.remove('on'); });
-      setTimeout(function () { was.forEach(function (o) { o.remove(); }); deep(im, mine); }, 760);
+      setTimeout(function () { was.forEach(function (o) { o.remove(); }); deep(im, mine); }, way ? 1100 : 760);
     }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
+  }
+  /* straight from the sign-in into the light mode: its picture closes into the round window, where the photograph of the screen comes
+     after it, and the words come when it has passed them (light.css) */
+  function closes() {
+    var way = isDay() && BG.querySelector('.way.on:not(.shut)'); if (!way) return null;
+    way.classList.add('shut'); setTimeout(function () { way.classList.remove('on'); }, still() ? 0 : 480); return way;
   }
   /* The light mode (light.css): the photograph is seen through one round window. eye(): its middle and its radius, null in the dark
      mode; on a wide screen the place where it is going to stand, also while it is still on its way there. On a phone the window opens
@@ -903,11 +915,14 @@
     return r ? { x: px(R, '--wx') + (R.classList.contains('bar-left') ? R.clientWidth - innerWidth : 0), y: px(R, '--wy'), r: r } : { x: innerWidth / 2, y: px(BG, '--lb') - f, r: f };
   }
   var FOOT = { of: null, see: window.ResizeObserver ? new ResizeObserver(function () { windowFoot(); }) : null };
+  function topOf(e) { for (var y = 0; e; e = e.offsetParent) y += e.offsetTop; return y; }      /* where it stands in the page, also while it is still coming in (fx.css) */
   function windowFoot() {
+    if (lastHash == null) return;                /* a phone says 'resize' while it opens the page, before there is a screen to measure */
     var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc .lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar');
     if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); }      /* another course or chapter was chosen: its words are longer or shorter */
-    if (w) BG.style.setProperty('--lb', Math.round(Math.max(w.getBoundingClientRect().top + window.scrollY - 14, (b && b.offsetHeight || 64) + 8)) + 'px');
+    if (w) BG.style.setProperty('--lb', Math.round(Math.max(topOf(w) - 14, (b && b.offsetHeight || 64) + 8)) + 'px');
     else if (isDay()) BG.style.removeProperty('--lb');      /* the screen says by itself how low it comes (light.css) */
+    if (isDay()) { BG.style.removeProperty('--wx'); keepEye(); }      /* the first moment had it from the last visit (index.html) */
   }
   window.addEventListener('resize', windowFoot);
   /* the way into a topic: the window grows to the reader until it is the whole side of the picture (light.css, "a topic"). The picture of
@@ -950,7 +965,7 @@
     (function wait() {
       if (mine !== BG_TURN) return;                /* another screen was asked for on the way: the photograph is still here for it */
       if (!APP.querySelector('.mp.lit') && Date.now() - t < 6000) { setTimeout(wait, 60); return; }
-      setTimeout(function () { if (mine === BG_TURN) photo('', 'mine'); }, still() ? 0 : 520);
+      setTimeout(function () { if (mine === BG_TURN) photo('', 'mine'); }, still() ? 0 : closes() ? 1000 : 520);
     })();
   }
   function shadeStays() {
@@ -1451,7 +1466,7 @@
       }).join(''); }).join('') +
       (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
       '</div>' + (open.length && !(pr.k === 'new' && away(C)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
-    backdrop(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
+    backdrop(x.pic, '', !isDay() && BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window. In the light mode the picture itself closes into the window (photo()) */
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
       var id = b.getAttribute('data-course'), y = words(id); y.news = newsHtml();
@@ -1475,7 +1490,7 @@
     var first = open.filter(function (o) { return courseKind(o) === 'base' || has(cz().e, o.id); }); if (!first.length) first = open;      /* a deep course is offered at once only to who was given it */
     windows(s, first, (news().n ? ' ' + newsHtml() : '') + (first.length < shownCourses().length ? ' <a class="lnk" href="#/courses">כל הקורסים</a>' : ''));
     var way = BG.querySelector('.way'); if (!way) return;      /* straight from the sign-in: its picture goes when the photographs of the windows are here */
-    BG_ASKED = true; Promise.all([].map.call(APP.querySelectorAll('.win>img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { setTimeout(function () { way.remove(); }, 760); });
+    BG_ASKED = true; Promise.all([].map.call(APP.querySelectorAll('.win>img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { if (isDay()) way.classList.remove('on'); setTimeout(function () { way.remove(); }, 760); });
   }
   function windows(s, open, more) {
     var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1, ask = one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', במה' : 'במה') + ' מתחילים?';
@@ -1609,7 +1624,6 @@
      mouse and the momentum of the device. It stands at the side of a wide screen and lies at the foot of a phone. Each frame
      sets the windows on the rim: the one in the middle is large and is the chosen one, with a tick for every one that passes
      (the user, 2026-12-21), and the others lean back from it. Nothing here draws the screen again. */
-  /* the one window of the light mode (light.css), {x, y, r}: where it stands on this screen */
   function wheel(box, items, choose, wide) {
     var raf = 0, last = 0, touched = false, was = -1, li = items.map(function (b) { return b.parentNode; }), sum = 0, main = document.getElementById('main');
     function mid(k) { return wide.matches ? li[k].offsetTop + li[k].offsetHeight / 2 : li[k].offsetLeft + li[k].offsetWidth / 2; }
@@ -1621,10 +1635,10 @@
     }
     function draw() {
       raf = 0; if (!box.isConnected) return;      /* the screen was left before its last frame: there is nothing to choose any more */
-      var up = wide.matches, e0 = up && eye(), m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = e0 ? e0.r : !up ? 300 : box.clientWidth < 340 ? 2400 : 880, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
+      var up = wide.matches, e0 = up && eye(), m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = e0 ? e0.r : !up ? 300 : box.clientWidth < 340 ? 2400 : 880, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity, seen = e0 && Math.min(0.82, (Math.sqrt(Math.max(0, R * R - 8100)) - 22) / R);      /* how far up the rim there is still room inside the window for a name */
       items.forEach(function (b, k) {
         var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q)), f;
-        if (e0) { f = Math.min(0.995, 0.36 * a * Math.pow(1.25 / (a + 0.25), 0.33)); e = (d < 0 ? -1 : 1) * R * f; q = Math.asin(f); drop = R * (1 - Math.cos(q)); b.style.opacity = f < 0.82 ? '' : Math.max(0, (0.94 - f) / 0.12).toFixed(2); b.style.pointerEvents = f < 0.93 ? '' : 'none'; }      /* in the light mode they stand on the rim of the window itself, closer to one another the farther they are, and go out at its foot */
+        if (e0) { f = Math.min(0.995, Math.max(0.36, 72 / R) * a * Math.pow(1.25 / (a + 0.25), 0.33)); e = (d < 0 ? -1 : 1) * R * f; q = Math.asin(f); drop = R * (1 - Math.cos(q)); b.style.opacity = f < seen ? '' : Math.max(0, (seen + 0.12 - f) / 0.12).toFixed(2); b.style.pointerEvents = f < seen + 0.11 ? '' : 'none'; }      /* in the light mode they stand on the rim of the window itself, closer to one another the farther they are, and go out at its foot */
         if (a < near) { near = a; best = k; }
         b.style.transform = up ? 'translate(' + (-drop).toFixed(1) + 'px,' + (e - d).toFixed(1) + 'px)' : 'translate(' + (e - d).toFixed(1) + 'px,' + drop.toFixed(1) + 'px)';
         b.style.setProperty('--z', (1 - 0.46 * z).toFixed(3));
@@ -2509,7 +2523,7 @@
     function place() { var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 0; }      /* 0: from the top, its film */
     function draw() { LES.go(key, place()); LEAVE = lesLeave; barColor(); }
     if (LES && LES.base === base) { draw(); return; }
-    var paper = key !== 'open' && lookNow().r !== 'full', way = lesWay(ch, close, paper);
+    var r = lookNow().r, paper = key !== 'open' && r !== 'full' && r, way = lesWay(ch, close, paper);      /* paper: the way it is read, when it opens as a page */
     Promise.all([pack(cid), courseTerms(cid), lesParts(cid), lesLoad(), way.out, SP.sys && !EXS.d ? exsLoad() : null]).then(function (got) {
       if (WAY !== way || location.hash !== at0) return;
       var pk = got[0], sys = SP.sys, me = { base: base, cid: cid, course: C.id };
@@ -2527,7 +2541,7 @@
         glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
         mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
-        views: readView(),
+        views: readView(), paper: paper,
         rail: function (on) {                     /* the list of the parts beside a study page: open or closed */
           var k = lookNow(); if (on === undefined) return !k.l;
           k.l = on ? undefined : 1; try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}

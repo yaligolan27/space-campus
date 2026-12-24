@@ -89,6 +89,14 @@
 #bg [data-late="wait"]{opacity:0}
 @media (prefers-reduced-motion:no-preference){#bg [data-late="in"]{animation:fx-in var(--t-scene) var(--ease-out)}}
 .fx-on #bg .way{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg .way.shut{animation:fx-shut var(--t-shut) var(--ease-in-out)}      /* the light mode: it closes into the round window, and there it turns into the photograph of the screen */
+.fx-on #bg .way.shut~img{transition-delay:calc(var(--t-shut)*.7)}
+.fx-on[data-theme="light"] #bg.on:has(>.way.shut)::after{animation:fx-in var(--t-scene) var(--ease-out) calc(var(--t-shut)*.7) backwards}
+@media (min-width:761px){.fx-on[data-theme="light"]:has(#bg .way.shut.on) .brand{animation:fx-lit var(--t-scene)}}      /* the light passes the logo first, half way through this */
+@keyframes fx-lit{to{--lg-a:#14162B;color:var(--d-ink)}}
+.fx-on[data-theme="light"]:has(#bg .way[data-late="in"]) .brand{animation:fx-in var(--t-scene) var(--ease-out)}      /* it was slow, and the logo is white already */
+.fx-on[data-theme="light"]:has(#bg .way) :is(#main,.tabbar){transition:opacity var(--t-panel) var(--ease-out)}
+@keyframes fx-shut{from{clip-path:var(--full)}}
 .fx-on #bg.on:has(.way)::after,.fx-on #bg:has(.way:not(.on))::after,.fx-on body:has(#bg .way) :is(.pick,.walls) .win>img{animation:fx-in var(--t-scene) var(--ease-out) backwards}
 .fx-on :is(#bar.fx-enter :is(.nav,.who),.tabbar.fx-enter){animation:fx-in var(--t-scene) var(--ease-out) backwards}
 @keyframes fx-widen{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:var(--a)}to{transform:none;clip-path:var(--z)}}

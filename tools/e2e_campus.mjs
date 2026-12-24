@@ -432,6 +432,11 @@ console.log('1. the navigation');
   });
   const last = out[out.length - 3], day = out[out.length - 2], first = out[0];
   check('and the windows of the digital courses stand whole beside the daily practice, with none for the in-person system', out.length === 4 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
+  const over = await page.evaluate(() => [3, 4, 5].map((n) => {
+    const box = document.querySelector('main .crss'); while (box.children.length < n) box.append(box.children[0].cloneNode(true));
+    const r = [].map.call(box.children, (e) => e.getBoundingClientRect()); return r.every((x, i) => x.width >= 60 && (!i || x.right <= r[i - 1].left + 1));
+  }));
+  check('and with three, four or five courses no window stands on another', same(over, [true, true, true]), over);
   await done('navigation, admin phone');
 }
 {

@@ -422,7 +422,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .k-plan h2,.k-map .les-in{text-align:start}
   .les-in .les-way,.les-in .les-way:not(.round){--w:60px;grid-template-columns:minmax(0,1fr);gap:16px;overflow:visible}
   .les-way li:not(:last-child)::after{top:calc(var(--w) + 2px);inset-inline-start:calc(var(--w)/2 - 1px);width:2px;height:12px}
-  .les-way a{grid-template-columns:var(--w) minmax(0,1fr);align-items:center;gap:16px;font-size:18px;text-align:start}
+  .les-way a{grid-template-columns:var(--w) minmax(0,1fr);align-items:center;justify-items:start;gap:16px;font-size:18px;text-align:start}
   .les-goal{grid-template-columns:minmax(0,1fr);font-size:17px}
   .les-goal .les-1{margin-top:12px}
   .map{height:calc(var(--h,100svh) - var(--barh) - 340px);min-height:390px;margin-inline:-8px}

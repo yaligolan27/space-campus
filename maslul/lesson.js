@@ -38,7 +38,7 @@
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
     (pk.lessons || []).forEach(function (L, i) { ((L.test || {}).forms || []).forEach(function (f) { f.forEach(function (q) { asked[q.id] = { q: q, i: i, key: L.id }; }); }); });
 
-    app.innerHTML = '<div class="les over' + (K.slow ? ' slow' : '') + '"><div class="les-page photo">' +      /* over: it comes in over the photograph of the screen before (lesWay() in app.js), until its own first one is there */
+    app.innerHTML = '<div class="les over' + (K.slow ? ' slow' : '') + '"><div class="les-page photo' + (K.paper ? K.paper === 'article' ? ' doc art' : ' doc' : '') + '">' +      /* over: it comes in over the photograph of the screen before (lesWay() in app.js), until its own first one is there */
       '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><i class="les-edge"></i></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +

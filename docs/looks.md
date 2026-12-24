@@ -22,6 +22,7 @@
 | מה שעומד בתוך החלון | שורה ברשימה "the night places" בראש `maslul/light.css` (`color-scheme:dark`) |
 | צבעי היום של ערכת צבעים | לא כותבים אותם: `day()` ב-`tools/build_looks.py` מחשב אותם מצבעי הלילה, ונופל כשטקסט לא קריא |
 | כמה נמוך החלון יורד בטלפון | `windowFoot()` ב-`maslul/app.js`: עד מעל המילה הראשונה |
+| הרגע הראשון, לפני שהמסך מצויר | `keepEye()` ב-`maslul/app.js` שומר בדפדפן איפה עמד החלון, ו-`maslul/index.html` פותח אותו שם. מי שבא ישר מההתחברות רואה את התמונה שלה נסגרת אל החלון (`closes()`) |
 | הדגמות על דף בהיר | `EMBED_CSS` ו-`EMBED_JS` ב-`tools/build_hub_apollo.py`, ואיך כותבים הדגמה: `docs/lesson.md` |
 
 דפדפן ישן, בלי `light-dark()`, נשאר חשוך ולא מציע את הבחירה. לבדיקה של כל המסכים במצב הזה: `node tools/e2e_crawl.mjs --quick --look '{"m":"light"}'`.
