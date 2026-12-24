@@ -1192,7 +1192,9 @@ if (on('6', 'the practice exam')) {
   check('its result says it is for practice only', d.includes(NOTE) && d2.includes(NOTE));
   check('"לפרק הבא" opens the next chapter where it goes on', await href(p, '.done-s .btn') === lessonHash(ch2, ch2.lessons[2]) && await href(p, '.done-s a.lnk') === '#/lesson/' + ch1.id + '/sum', await href(p, '.done-s .btn'));
   await p.locator('.rim a', { hasText: ch2.short }).click(); await inLesson(p);
-  check('the window of the next chapter opens it, and nothing of the windows is left behind it', new URL(p.url()).hash.startsWith(lessonHash(ch2, ch2.lessons[2])) && !(await p.locator('body>.beyond, #app>*>.rim').count()) && !(await p.getAttribute('#bg', 'data-lid')), p.url());
+  await p.waitForFunction(() => !document.querySelector('body>.beyond'), null, { timeout: 4000 }).catch(() => {});      /* the course behind the windows goes when the photograph of the chapter fills the screen */
+  const left = await p.evaluate(() => [location.hash, document.querySelectorAll('body>.beyond').length, document.querySelectorAll('#app>*>.rim').length, document.getElementById('bg').getAttribute('data-lid')]);
+  check('the window of the next chapter opens it, and nothing of the windows is left behind it', left[0].startsWith(lessonHash(ch2, ch2.lessons[2])) && !left[1] && !left[2] && !left[3], J(left));
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
   const f = await open('/maslul/#/exam/' + ch2.id, { store: { 'etz7-state:solo': partway() } });

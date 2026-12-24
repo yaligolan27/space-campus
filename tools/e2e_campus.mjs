@@ -524,6 +524,9 @@ console.log('4. the progress of the learner');
   const { page, done } = await open('/me');
   const cards1 = CARDS.filter((c) => c.ch === ch1.id || (c.ch === ch2.id && /^t[12]-/.test(c.sec))).length, mc = 'main .mc[data-my="apollo"]';
   check('"ההתקדמות שלי" in one sentence: topics, chapters, the questions that come back', await text(page, 'main .hello h1') === 'ההתקדמות שלי' && new RegExp('סיימת ' + DONE1 + ' נושאים ופרק אחד\\. ' + cards1 + ' שאלות').test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
+  await page.waitForFunction(() => /כוכב/.test(document.getElementById('mySkySay').textContent), null, { timeout: 8000 }).catch(() => {});
+  check('the sky: a star is lit for every topic that was done, and how many more complete the constellation', new RegExp('^כל נושא שסיימת מדליק כוכב\\. עוד ' + (9 - DONE1) + ' נושאים ישלימו את קבוצת הכוכבים אוריון\\.$').test(await text(page, '#mySkySay')) &&
+    await page.getAttribute('#mySky', 'aria-label') === 'השמיים שלך: ' + DONE1 + ' כוכבים דולקים', [await text(page, '#mySkySay'), await page.getAttribute('#mySky', 'aria-label')]);
   check('the days in a row, and the week', /רצף של 3 ימים/.test(await text(page, '#me-week')) && await count(page, '#me-week .week') === 1);
   check('every course of the learner, with how much of it is done and a way to go on', await count(page, 'main .mc[data-my]') === 1 && new RegExp(DONE1 + ' מתוך ' + LESSONS + ' נושאים, פרק אחד הושלם').test(await text(page, mc + ' .mc-h')) && /^#\/lesson\//.test(await page.getAttribute(mc + ' .mc-h a.btn', 'href')), await text(page, mc + ' .mc-h'));
   check('chapter after chapter as round windows, with the result of the practice exam', await count(page, mc + ' .mc-l a[data-ch]') === C.chapters.length && /מבחן 85/.test(await text(page, mc + ' .mc-l a[data-ch="' + ch1.id + '"]')) && /הושלם, תוצאה במבחן התרגול 85/.test(await page.getAttribute(mc + ' .mc-l a[data-ch="' + ch1.id + '"]', 'aria-label')) && !/ציון/.test(await text(page, 'main')), await text(page, mc + ' .mc-l'));
@@ -565,6 +568,8 @@ console.log('4. the progress of the learner');
 {
   const { page, done } = await open('/me', { store: {} });
   check('before any topic: what will show here, and the way to choose a course', /אחרי הנושא הראשון/.test(await text(page, 'main .hello p')) && await count(page, 'main .mc[data-my]') === 0 && await page.getAttribute('main .mc a.btn', 'href') === '#/', await text(page, 'main'));
+  await page.waitForFunction(() => /כוכב/.test(document.getElementById('mySkySay').textContent), null, { timeout: 8000 }).catch(() => {});
+  check('and a sky that waits for its first star, with no number', await text(page, '#mySkySay') === 'הנושא הראשון ידליק כאן כוכב.' && await page.getAttribute('#mySky', 'aria-label') === 'שמיים שעוד לא נדלק בהם כוכב', await text(page, '#mySkySay'));
   await done('progress, new');
   const p2 = await open('/me', { meFails: true });
   check('when the account cannot be reached the progress still shows, and the details can be asked again', await count(p2.page, 'main .mc[data-my]') === 1 && /הפרטים לא נטענו/.test(await text(p2.page, '#myAcct')) && await count(p2.page, '#myAcct [data-my="again"]') === 1);

@@ -2188,7 +2188,7 @@
         media: function () { return mdStrip(ch); },
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         Question: Question, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
-        slow: way.slow, here: function () { setTimeout(function () { if (LES === me) bare(); }, 600); },      /* its first photograph is on the screen, and the one of the screen before is not needed any more */
+        slow: way.slow, here: function () { setTimeout(function () { if (LES === me) { bare(); BGL.out(true); nothingBeyond(); } }, 600); },      /* its first photograph is on the screen, and the one of the screen before is not needed any more */
         share: function () { var p = progress(state(), ch); return p.proven ? 1 : p.done / (p.of + 1); },      /* how much of the chapter is behind: its ring */
         knew: function (q) { change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); },      /* the question of a step was answered right */
         arrived: function (k, n, of) {            /* the reader is at part n of topic k; the last one, of, is its end */
@@ -4552,24 +4552,50 @@
   /* the side of a progress screen, in the campus and in the in-person system: the Moon of today with the streak and its week,
      and the details of the account. best: a commander reads the record of a trainee (their longest streak): no way into the
      practice and no details */
-  function mySide(s, pr, best) {
+  function mySide(s, pr, best) { return '<aside class="my-s">' + myWeek(s, pr, best) + (best != null ? '' : myDet()) + '</aside>'; }
+  function myDet() { return '<section id="me-det"><h2>הפרטים שלי</h2><div id="myAcct">' + mySaid() + myAcct() + '</div></section>'; }
+  function myWeek(s, pr, best) {
     var n = streak(s), wk = week(s), view = best != null, tag = view ? 'div' : 'a', none = SP.sys && pr.k === 'new';
-    return '<aside class="my-s"><section id="me-week"><' + tag + ' class="my-w"' + (view ? '' : ' href="' + SP.practice + '"') + ' data-full="' + (wk.today ? 1 : 0.12) + '">' + moonHtml() + '<span><b>' +
+    return '<section id="me-week"><' + tag + ' class="my-w"' + (view ? '' : ' href="' + SP.practice + '"') + ' data-full="' + (wk.today ? 1 : 0.12) + '">' + moonHtml() + '<span><b>' +
       esc(n ? 'רצף של ' + daysWord(n) : view ? 'אין רצף כרגע' : none ? 'התרגול היומי' : 'הרצף מתחיל היום') + '</b><small>' +
       esc(view ? (best ? 'השיא: ' + daysWord(best) : 'עוד לא היו ימי תרגול') : wk.today ? 'היום כבר נספר' : none ? 'מתחיל אחרי הנושא הראשון' : n ? (restDay(new Date()) ? 'שישי ושבת לא שוברים אותו' : SP.sys ? 'התרגול של היום שומר עליו' : 'נושא או תרגול שומרים עליו היום') : SP.sys ? 'עם תרגול שלם' : 'עם נושא או עם תרגול') + '</small></span></' + tag + '>' +
-      '<div class="week sm" role="img" aria-label="' + esc(view ? wk.say.replace('תרגלת', 'היה תרגול') : wk.say) + '">' + wk.html + '</div></section>' +
-      (view ? '' : '<section id="me-det"><h2>הפרטים שלי</h2><div id="myAcct">' + mySaid() + myAcct() + '</div></section>') + '</aside>';
+      '<div class="week sm" role="img" aria-label="' + esc(view ? wk.say.replace('תרגלת', 'היה תרגול') : wk.say) + '">' + wk.html + '</div></section>';
   }
   function mySideMoon() { var w = APP.querySelector('.my-w'); moon(w.querySelector('.moon'), +w.getAttribute('data-full'), true); }
+  /* The sky of the learner (sky.js): every topic that was finished lights a real star, and constellations are completed one after the
+     other, Orion first. It fills the side of the screen that has no words. A star that was lit since it was last seen here lights
+     up in front of the eyes, once. */
+  var SKYJS = null;
+  function skyJs() {
+    if (!SKYJS) {
+      SKYJS = new Promise(function (ok, no) {
+        var sc = document.createElement('script'); sc.src = 'sky.js'; sc.onload = function () { ok(window.CampusSky); }; sc.onerror = function () { SKYJS = null; no(new Error('sky.js')); };
+        document.head.appendChild(sc);
+      });
+    }
+    return SKYJS;
+  }
+  function mySky(n) {
+    var cv = APP.querySelector('.sky-me'), zone = document.getElementById('mySky'), say = document.getElementById('mySkySay'), was = ls('campus:sky') || {}, u = meNow();
+    skyJs().then(function (S) {
+      return S.about(n).then(function (a) {
+        var last = a.names[a.names.length - 1], done = a.names.length > 1 ? a.names.slice(0, -1).join(', ') + ' ו' + last : last;
+        if (!cv.isConnected) return;
+        say.textContent = !n ? 'הנושא הראשון ידליק כאן כוכב.' : 'כל נושא שסיימת מדליק כוכב. ' + (!a.next ? 'כל הכוכבים כאן דולקים.' : a.on ? 'עוד ' + (a.left === 1 ? 'נושא אחד ישלים' : a.left + ' נושאים ישלימו') + ' את קבוצת הכוכבים ' + a.next + '.' : 'השלמת את ' + last + ', והבאה בתור: ' + a.next + '.');
+        zone.setAttribute('aria-label', n ? 'השמיים שלך: ' + (n === 1 ? 'כוכב אחד דולק' : n + ' כוכבים דולקים') + (done ? '. קבוצות הכוכבים שהושלמו: ' + done : '') : 'שמיים שעוד לא נדלק בהם כוכב');
+        return S.show(cv, zone, n, { from: was.acct === u ? was.n : null, still: still() });
+      });
+    }).then(function () { lsSet('campus:sky', { acct: u, n: n }); }, function () { /* without its stars the screen is as it is */ });
+  }
   function myScreen() {
     var s = state(), pr = practice(s), st = myStats(s), all = digCourses();
     var mine = all.filter(function (o) { return mineOf(s, o); }).sort(function (a, b) { return (b.id === C.id) - (a.id === C.id); }), rest = all.length - mine.length;      /* the course the learner is in comes first */
     MY.edit = false;
-    APP.innerHTML = bar(pr) + '<main class="wrap my" id="main">' +
+    APP.innerHTML = bar(pr) + '<canvas class="sky-me" aria-hidden="true"></canvas><main class="wrap my sky" id="main"><div class="my-g"><div class="my-m">' +
       '<div class="hello"><h1>ההתקדמות שלי</h1><p>' + esc(!st.lessons ? 'אחרי הנושא הראשון רואים כאן כמה התקדמת בכל קורס.' : 'סיימת ' + topicsText(st.lessons) + (st.exams ? ' ו' + (st.exams === 1 ? 'פרק אחד' : '-' + st.exams + ' פרקים') : '') + (st.cards ? '. ' + st.cards + ' שאלות מהם חוזרות אליך בתרגול היומי' : '') + '.') + '</p></div>' +
-      '<div class="my-g"><div class="my-m">' + (mine.length ? mine.map(function (o) { return myCourse(s, o); }).join('') : '<section class="mc"><a class="btn" href="#/">לבחור קורס</a></section>') +
-      (mine.length && rest ? '<a class="lnk" href="' + (all.length > ROW ? '#/courses' : '#/') + '">' + (rest === 1 ? 'יש בקמפוס עוד קורס אחד' : 'יש בקמפוס עוד ' + rest + ' קורסים') + '</a>' : '') + '</div>' + mySide(s, pr) + '</div></main>' + tabbar(pr);
-    photo(STARS, 'list'); mySideMoon(); myLoad();
+      (mine.length ? mine.map(function (o) { return myCourse(s, o); }).join('') : '<section class="mc"><a class="btn" href="#/">לבחור קורס</a></section>') +
+      (mine.length && rest ? '<a class="lnk" href="' + (all.length > ROW ? '#/courses' : '#/') + '">' + (rest === 1 ? 'יש בקמפוס עוד קורס אחד' : 'יש בקמפוס עוד ' + rest + ' קורסים') + '</a>' : '') + myDet() + '</div><aside class="my-s"><div class="my-sky"><div id="mySky" role="img" aria-label="השמיים שלך"></div><p id="mySkySay"></p></div>' + myWeek(s, pr) + '</aside></div></main>' + tabbar(pr);
+    photo('', 'mine'); mySky(st.lessons); mySideMoon(); myLoad();
     APP.onclick = function (e) {
       var c = e.target.closest && e.target.closest('.mc-l a[data-ch]');
       if (c) (VIEW.at = VIEW.at || {})[c.closest('.mc').getAttribute('data-my')] = c.getAttribute('data-ch');      /* the page of the course opens on this chapter */

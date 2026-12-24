@@ -20,7 +20,9 @@
         photograph, or with "reduce motion"; a driver that stopped leaves the photograph
     10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it; the window, the half or
         the Moon that was pressed goes on into the next screen; a chapter that is slow says so and one that did not come can be
-        asked for again; on a phone the film stands at the top and the photograph under it */
+        asked for again; on a phone the film stands at the top and the photograph under it
+    11. the sky of the learner on "my progress" (maslul/sky.js): a star that is new since the last visit lights up once and then the
+        sky stands still; nothing moves at another visit, for whoever sees it for the first time, or with "reduce motion" */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -455,6 +457,31 @@ if (want(10)) {
     how = ''; await p.click('[data-retry]'); await inTopic(p); check('asked again, it is here', await p.locator('[data-retry]').count() === 0);
     await v.ctx.close();
   }
+}
+
+/* 11: the sky of the learner. seen: how many stars were lit when it was last seen on this device */
+if (want(11)) {
+  const lit = ch1.lessons.length + 2;            /* the topics of record() */
+  const sum = (p) => p.evaluate(() => { const c = document.querySelector('.sky-me'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let a = 0, on = 0; for (let i = 0; i < d.length; i += 52) { a = (a * 31 + d[i] + 256 * d[i + 3]) | 0; on += d[i + 3] > 200 ? 1 : 0; } return [a, on]; });
+  const sky = async (width, seen, o) => {
+    const v = await open('#/me', Object.assign({ width, store: seen === undefined ? {} : { 'campus:sky': J({ acct: '', n: seen }) } }, o)), p = v.page;
+    await p.waitForFunction(() => /כוכב/.test(document.getElementById('mySkySay').textContent) && document.querySelector('.sky-me').width > 300, null, { timeout: 8000 });
+    const a = await sum(p); await tick(p, 1900); const b = await sum(p); await tick(p, 500);
+    return Object.assign(v, { a, b, c: await sum(p), kept: await p.evaluate(() => JSON.parse(localStorage.getItem('campus:sky')).n) });
+  };
+  for (const width of [1440, 390]) {
+    const w = width + ', the sky: ', v = await sky(width, lit - 2), p = v.page;
+    check(w + 'the stars that are new since the last visit light up, and then it stands still', v.a[0] !== v.b[0] && v.b[0] === v.c[0] && v.b[1] > 20, J([v.a, v.b, v.c]));
+    check(w + 'what was seen is kept, so that they light up once', v.kept === lit, v.kept);
+    await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('.sky-me', { state: 'detached' }); await p.evaluate(() => { location.hash = '#/me'; });
+    await p.waitForFunction(() => /כוכב/.test((document.getElementById('mySkySay') || {}).textContent || ''), null, { timeout: 8000 });
+    const again = await sum(p); await tick(p, 900); check(w + 'at another visit it is simply there', again[0] === (await sum(p))[0] && again[0] === v.b[0], J([again, v.b]));
+    check(w + 'the words never stand on the figure that is lit, and nothing scrolls sideways', await p.evaluate(() => { const z = document.getElementById('mySky').getBoundingClientRect(); return z.width > 150 && z.height > 120 && ![...document.querySelectorAll('#main h1,#main p,#main .mc-l a,#main .btn')].some((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < z.right - 1 && r.right > z.left + 1 && r.top < z.bottom - 1 && r.bottom > z.top + 1; }); }) && await sideways(p) <= 0);
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  const first = await sky(1440); check('the sky, seen for the first time: it is simply there', first.a[0] === first.b[0] && first.kept === lit, J([first.a, first.b])); await first.ctx.close();
+  const calm = await sky(1440, lit - 2, { still: true }); check('the sky with "reduce motion": it is simply there', calm.a[0] === calm.b[0] && calm.a[1] > 20, J([calm.a, calm.b])); await calm.ctx.close();
 }
 
 await browser.close();

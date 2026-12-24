@@ -81,6 +81,9 @@ fast() {
   step "מגע וזכוכית: גיליונות העיצוב של הקמפוס"
   node tools/test_touch.mjs | tail -1
 
+  step "השמיים של הלומד: כוכב לכל נושא בקמפוס"
+  node tools/test_sky.mjs | tail -1
+
   step "הפיד הציבורי של פודקאסט הקורס (לספוטיפיי): כתובות, פרקים, XML תקין, הפניה לקובץ"
   node tools/test_podcast_feed.mjs | tail -1
 

@@ -69,9 +69,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
    sky goes with every colour. The shade of #bg lies over it, so every word on such a screen stands on it and is easy to read
    (tools/e2e_maslul.mjs measures that). A lesson, an exam and a practice round stay plain. */
 :root[data-sky]{--bg:color-mix(in srgb,var(--m-bg) 62%,#000000)}
-:root[data-sky] body:has(#bar)::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
+:root[data-sky] body:has(#bar):not(:has(.sky-me))::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
 :root[data-sky] body:has(#bar)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
-:root[data-sky] body:has(#bar) #bg:not(.on,.full)::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
+:root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
 
 /* ---- buttons, links, chips ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:99px;border:0;background:var(--pri);color:var(--on-pri);font-weight:600;font-size:19px;line-height:1.2;white-space:nowrap}
@@ -363,7 +363,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
   #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
   #bg::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
-  :root[data-sky] body:has(#bar) #bg:not(.on,.full)::after{background:var(--v7)}
+  :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:var(--v7)}
   .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;line-height:1.2;color:var(--mut);background:none;border:0;white-space:nowrap}
   .tab.on{color:var(--ink);font-weight:500}
@@ -1165,6 +1165,36 @@ body.in-player{--foot:0px}
 .my-s h2{font-size:22px;margin-bottom:14px}
 .me-acts .btn .ic{width:17px;height:17px}
 @media (max-width:1100px){.my-g{grid-template-columns:minmax(0,1fr) 260px;column-gap:44px}}
+/* the sky of the learner (sky.js, mySky() in app.js): every topic that was finished is a star that is lit. On a wide screen it is the
+   whole side that has no words, and stays while the courses roll; under 900px it is the head of the page, and rolls with it */
+:root:has(.sky-me){--e:calc(100vw - 700px - 2*var(--pad))}      /* where the words begin */
+.sky-me{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--e) - 90px),rgba(0,0,0,.34) calc(var(--e) + 90px));mask-image:linear-gradient(90deg,#000 calc(var(--e) - 90px),rgba(0,0,0,.34) calc(var(--e) + 90px))}
+.my.sky{max-width:none;padding-top:0;padding-bottom:0}
+.my.sky .my-g{grid-template-columns:minmax(0,700px) minmax(320px,1fr);gap:0 64px;margin:0}
+.my.sky .my-m{gap:48px;padding:22px 0 70px}
+.my.sky .my-s{position:sticky;top:var(--barh);height:calc(100svh - var(--barh));display:grid;grid-template-rows:minmax(0,1fr) auto;gap:26px;padding-bottom:36px}
+.my-sky{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
+@media (min-width:900px){
+  /* the rows pass under the bar only at the side of the words; the sky goes on up to the edge of the window */
+  body:has(.sky-me) header.bar{background:none}
+  body:has(.sky-me) header.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--e) - 60px),#000 calc(var(--e) + 40px));mask-image:linear-gradient(90deg,transparent calc(var(--e) - 60px),#000 calc(var(--e) + 40px))}
+}
+.my-sky p{position:relative;isolation:isolate;min-height:1.45em;font-size:18px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.my-sky p::before{content:"";position:absolute;inset:-4px -16px;z-index:-1;background:var(--v5);filter:blur(14px)}      /* the Milky Way can pass behind it */
+.my.sky #me-week{position:relative;min-height:104px;padding-inline-start:124px}
+.my.sky .my-w{display:block;margin-bottom:12px}
+.my.sky .my-w .moon{position:absolute;top:0;inset-inline-start:0;width:104px}
+@media (max-width:899px){
+  .sky-me{position:absolute;height:calc(var(--barh) + 170px + var(--sk));-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 110px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 110px),transparent)}
+  :root:has(.sky-me){--sk:clamp(210px,35svh,380px)}
+  .my.sky .my-g{grid-template-columns:minmax(0,1fr);gap:40px;padding:22px 0 80px}
+  .my.sky :is(.my-m,.my-s){display:contents}
+  .my.sky .my-sky{order:1;grid-template-rows:var(--sk) auto;margin-top:-22px}
+  .my.sky .mc{order:2}
+  .my.sky .my-g .lnk{order:3;justify-self:start}
+  .my.sky #me-week{order:4}
+  .my.sky #me-det{order:5}
+}
 @media (max-width:760px){
   /* one column on a phone, in the order of the page: the courses, the week, the details */
   .my-g{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:0}
