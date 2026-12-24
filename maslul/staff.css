@@ -194,6 +194,9 @@
 .stf .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .stf .tools .in{flex:1 1 150px;width:auto}
 .stf .tools .grow{flex:3 1 220px}
+/* the window of an exam (מבחנים): when it opens and closes, side by side, one under the other on a phone */
+.stf .ex-f :is(b,small){white-space:normal}
+.stf .ex-win{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin:12px 0}
 .stf .dayboxes{display:flex;gap:8px;flex-wrap:wrap}
 .stf .dayboxes label{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-size:16px;font-weight:500;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--line2);cursor:pointer;position:relative}
 .stf .dayboxes input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}

@@ -602,6 +602,15 @@ body.in-player{--foot:0px}
 .fold-in p,.fold-in ul:not(.rows){max-width:36em;font-size:16.5px;line-height:1.55;color:var(--mut)}
 .fold-in ul:not(.rows){margin:0;padding-inline-start:1.2em;display:grid;gap:8px}
 .fold-in .link{justify-self:start}
+/* the questions of an exam that was checked on the server, with what was right and why (#/sys) */
+.done-s .fold{max-width:600px;margin-top:14px}
+.ex-rev{list-style:none;margin:0;padding:0}
+.ex-rev li{display:grid;gap:6px;padding:18px 0;border-top:1px solid var(--hair)}
+.ex-rev li:first-child{border-top:0;padding-top:4px}
+.ex-rev b{font-size:18px;font-weight:500;line-height:1.4;color:var(--ink);text-wrap:pretty}
+.ex-rev small{font-size:16.5px;line-height:1.45}
+.ex-rev .ok small{color:var(--oki)}
+.ex-rev .no small{color:var(--corali)}
 .rows{list-style:none;margin:0;padding:0}
 .rows li{display:flex;align-items:center;gap:18px;min-height:58px;padding:9px 0;border-top:1px solid var(--hair)}
 .rows li:first-child{border-top:0}

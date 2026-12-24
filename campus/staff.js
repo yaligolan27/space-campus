@@ -12,13 +12,13 @@
   function L(x) { return P + x; }                 /* the address of a screen of this system */
   function rest() { var x = location.hash; return x.indexOf(P) === 0 ? x.slice(P.length) : ''; }
   function here() { return !!root && root.isConnected && (P === '#' || location.hash === P0 || location.hash.indexOf(P) === 0); }
-  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false };
+  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false, ex: null };
   var tabsEl = null, view = null, headP = null, headSel = null, VIEWS = {};
-  var LS_COHORT = 'campus-staff-cohort', SITE = (CFG && CFG.site) || D.root || '../../';
+  var LS_COHORT = 'campus-staff-cohort', LS_EX = 'campus-staff-exams', SITE = (CFG && CFG.site) || D.root || '../../';
   var ROLE_T = { admin: 'הרשאה מלאה', lead: 'סגל בכיר · כל המחזור', commander: 'מפקד/ת אישי/ת · החניכים שלי' };
   var ALL = /./, PEOPLE = /^(roster|requests|t:|att:)/;
   var TABS = [
-    { id: 'today', t: 'היום' }, { id: 'trainees', t: 'חניכים' }, { id: 'attendance', t: 'נוכחות' },
+    { id: 'today', t: 'היום' }, { id: 'trainees', t: 'חניכים' }, { id: 'attendance', t: 'נוכחות' }, { id: 'exams', t: 'מבחנים', need: 'server' },
     { id: 'requests', t: 'בקשות', need: 'senior', n: function () { return C().requested; } },
     { id: 'team', t: 'סגל', need: 'senior' },
     { id: 'settings', t: 'הגדרות', need: 'admin' },
@@ -29,7 +29,17 @@
   function C() { return (S.home.cohorts || []).filter(function (c) { return c.id === S.cohort; })[0] || null; }
   function senior() { var c = C(); return !!c && (c.role === 'admin' || c.role === 'lead'); }
   function admin() { return !!S.home.is_admin; }
-  function allowed(t) { return !t.need || (t.need === 'admin' ? admin() : senior()); }
+  function allowed(t) { return !t.need || (t.need === 'admin' ? admin() : t.need === 'server' ? onServer() : senior()); }
+  /* the tab "מבחנים" stands only in a course whose exams are checked on the server (examsReady). The answer is kept on this browser, so the
+     next visit draws the tab at once */
+  function onServer() { var c = C(); if (S.ex == null) try { S.ex = localStorage.getItem(LS_EX) || ''; } catch (e) { S.ex = ''; } return !!c && S.ex === c.course_id; }
+  function askServer(c) {
+    examsReady(c).then(function (on) {
+      if (!C() || C().id !== c.id || on === onServer()) return;
+      S.ex = on ? c.course_id : ''; try { localStorage.setItem(LS_EX, S.ex); } catch (e) { /* only for this visit */ }
+      paintTabs(false);
+    }).catch(function () { /* asked again on the next visit */ });
+  }
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
   function avg(list) { return list.length ? list.reduce(function (a, b) { return a + b; }, 0) / list.length : null; }
   function chip(text, kind) { return h('span', { class: 'chip' + (kind ? ' ' + kind : '') }, text); }
@@ -59,7 +69,9 @@
     att: function () { return cached('att:' + S.to, function () { return A.rpc('staff_attendance', { p_cohort: S.cohort, p_from: App.addDays(S.to, -13), p_to: S.to }); }); },
     settings: function () { return cached('settings', function () { return A.rpc('admin_settings'); }); },
     users: function () { return cached('users', function () { return A.rpc('admin_users'); }); },
-    trainee: function (id) { return cached('t:' + id, function () { return A.rpc('staff_trainee', { p_enrollment: id }); }); }
+    trainee: function (id) { return cached('t:' + id, function () { return A.rpc('staff_trainee', { p_enrollment: id }); }); },
+    exams: function () { return cached('exams', function () { return A.rpc('staff_exams', { p_cohort: S.cohort }); }); },
+    examPeople: function (aid) { return cached('x:' + aid, function () { return A.rpc('staff_exam_people', { p_cohort: S.cohort, p_assessment: aid }); }); }
   };
   /* after a change: forget what it touched, optionally refresh the counters, and redraw in place */
   function again(re, home) {
@@ -163,10 +175,11 @@
     }
     tabsEl = h('nav', { class: 'tabs', 'aria-label': 'אזורי המערכת' }); view = h('div', { id: 'view' });
     root.appendChild(tabsEl); root.appendChild(view);
+    askServer(c);
   }
   function paintTabs(show) {
     App.clear(tabsEl);
-    TABS.filter(allowed).forEach(function (t) {
+    TABS.filter(function (t) { return allowed(t) || t.id === S.tab; }).forEach(function (t) {
       var n = t.n ? +t.n() || 0 : 0;
       tabsEl.appendChild(h('a', { class: 'tab', href: L(t.id), 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n', title: n + ' ממתינים' }, n) : null]));
     });
@@ -181,8 +194,10 @@
   function parse() {
     var m = /^t\/([0-9a-f-]{36})$/.exec(rest());
     if (m) return { tab: 'trainees', id: m[1] };
+    m = /^x\/([a-z0-9-]{1,40})$/.exec(rest());          /* one exam: its window and the trainees */
+    if (m) return { tab: 'exams', aid: m[1] };
     var t = rest();
-    return { tab: TABS.some(function (x) { return x.id === t && allowed(x); }) ? t : 'today' };
+    return { tab: TABS.some(function (x) { return x.id === t && (allowed(x) || x.need === 'server'); }) ? t : 'today' };
   }
   /* soft: keep what is on the screen until the new data arrives (after an action), so the page does not jump */
   function route(soft) {
@@ -194,7 +209,7 @@
     /* the counters on the tabs (waiting requests, waiting users) follow the database while moving between screens */
     if (!soft && Date.now() - S.homeAt > 15000) { S.homeAt = Date.now(); A.rpc('staff_home').then(function (hm) { if (C()) { S.home = hm; if (C()) paintTabs(false); } }).catch(function () {}); }
     if (!soft) App.clear(view).appendChild(h('p', { class: 'app-load' }, 'טוען…'));
-    try { p = r.id ? traineeView(r.id) : VIEWS[r.tab](); } catch (e) { p = Promise.reject(e); }
+    try { p = r.id ? traineeView(r.id) : r.aid ? examView(r.aid) : VIEWS[r.tab](); } catch (e) { p = Promise.reject(e); }
     return Promise.resolve(p).then(function (node) {
       if (seq !== S.seq) return;
       App.clear(view).appendChild(node); S.touched = false;
@@ -749,6 +764,125 @@
       return box;
     });
   };
+
+  /* ================= מבחנים: פתיחה למחזור, מי נבחן, מועד ב ================= */
+  /* The user, 2026-12-20: each chapter exam and part exam opens only when the staff open it for the cohort, in a time window;
+     a trainee takes it once, and the commander can give a second chance ("מועד ב"). Who may do what is decided in the
+     database (campus.staff_exams / staff_open_exam / staff_grant_retake, …_campus_exam_windows.sql): an admin or a lead opens
+     and closes, a personal commander sees and gives a second chance to their own trainees. It applies when the course checks
+     its exams on the server and an admin turned on "exams opened by the staff" (settings.exam_control). [Apollo adaptation] */
+  var EX_ST = {
+    locked: ['עוד לא נפתח', ''], scheduled: ['ייפתח בקרוב', 'info'], open: ['עוד לא נבחן/ה', 'gold'], closed: ['לא נבחן/ה', 'bad'],
+    used: ['נבחן/ה', 'ok'], retake: ['מועד ב פתוח', 'gold'], retake_scheduled: ['מועד ב נקבע', 'info'], free: ['פתוח בכל זמן', '']
+  };
+  var EX_WIN = { none: ['סגור', ''], scheduled: ['נקבע', 'info'], open: ['פתוח עכשיו', 'ok'], closed: ['נסגר', ''] };
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function localIn(ms) { var d = new Date(ms); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function fromIn(v) { var d = new Date(v); return isNaN(d.getTime()) ? null : d.toISOString(); }
+  function winText(x) {
+    if (x.window === 'none') return 'נעול לחניכים עד שפותחים אותו';
+    if (x.window === 'scheduled') return 'ייפתח ' + App.fmtStamp(x.opens_at) + ', ייסגר ' + App.fmtStamp(x.closes_at);
+    if (x.window === 'open') return 'פתוח עד ' + App.fmtStamp(x.closes_at);
+    return 'נסגר ' + App.fmtStamp(x.closes_at);
+  }
+  function examsReady(c) {   /* the exams are checked on the server in this course: else there is nothing to open (no call that is not installed) */
+    return A.rpc('grading_mode', { p_course: c.course_id }).then(function (g) { return !!g && (g.unit_exam === 'server' || g.part_exam === 'server'); });
+  }
+  VIEWS.exams = function () {
+    var c = C();
+    return examsReady(c).then(function (on) {
+      if (!on) return panel('מבחנים', [h('p', { class: 'lead' }, 'המבחנים בקורס עוד נבדקים בדפדפן של החניך, ולכן הם פתוחים לתרגול בכל זמן. אחרי שהבדיקה בשרת תופעל לקורס, כאן פותחים כל מבחן למחזור, רואים מי נבחן ונותנים מועד ב.')]);
+      return load.exams().then(function (X) {
+        var box = h('div');
+        if (!X.control) {
+          box.appendChild(panel('המבחנים פתוחים בכל זמן', [admin() ? h('div', { class: 'u-acts' }, [btn('להפעיל מבחנים בשליטת הסגל', 'btn', function () {
+            return App.ask({ title: 'להפעיל מבחנים בשליטת הסגל?', text: 'מבחני הפרקים והמבחנים המסכמים ייסגרו לכל חניכי הקורס עד שהסגל יפתח אותם למחזור. לכל חניך ניסיון אחד בכל מבחן, ומפקד יכול לתת מועד ב. מבחני התרגול של הנושאים נשארים פתוחים.', ok: 'להפעיל' })
+              .then(function (yes) { if (yes) return A.rpc('admin_set_course', { p_course: c.course_id, p_patch: { settings: { exam_control: true } } }).then(function () { App.toast('מעכשיו הסגל פותח את המבחנים.', 'ok'); return again(/^(exams|x:)/); }); });
+          })]) : null], 'החניכים נבחנים מתי שהם רוצים, כמה פעמים שהם רוצים. ' + (admin() ? 'כשמפעילים מבחנים בשליטת הסגל, כל מבחן נעול עד שפותחים אותו כאן.' : 'מנהלי הקורס יכולים להפעיל מבחנים בשליטת הסגל.')));
+        }
+        [['unit_exam', 'מבחני הפרקים'], ['part_exam', 'מבחנים מסכמים']].forEach(function (k) {
+          var list = (X.exams || []).filter(function (x) { return x.kind === k[0]; });
+          if (!list.length) return;
+          box.appendChild(panel(k[1], [h('div', { class: 'rows' }, list.map(function (x) {
+            var w = EX_WIN[x.window] || EX_WIN.none;
+            return h('a', { class: 'row', href: L('x/' + x.assessment), 'data-k': 'x-' + x.assessment }, [
+              h('span', { class: 'row-t' }, [h('b', {}, examTitle(x.assessment) !== x.assessment ? examTitle(x.assessment) : x.title),
+                h('small', {}, [X.control ? winText(x) : null, x.taken ? 'נבחנו ' + x.taken + ' מתוך ' + X.trainees + (x.passed ? ', עברו ' + x.passed : '') : X.trainees ? 'עוד אף אחד לא נבחן' : null, x.retakes ? 'מועד ב: ' + x.retakes : null].filter(Boolean).join(', '))]),
+              X.control ? chip(w[0], w[1]) : null]);
+          }))], k[0] === 'unit_exam' ? 'לכל מבחן: מתי הוא פתוח למחזור, מי נבחן, ומי קיבל מועד ב.' : null));
+        });
+        if (X.control && !X.can_open) box.appendChild(h('p', { class: 'muted small' }, 'פתיחה וסגירה של מבחן: מנהלי הקורס והסגל הבכיר. מועד ב לחניכים שלך: מכאן, בכל מבחן.'));
+        if (X.control && admin()) box.appendChild(h('div', { class: 'u-acts' }, [link('לכבות את השליטה של הסגל (המבחנים יחזרו להיות פתוחים בכל זמן)', function () {
+          return App.ask({ title: 'לכבות את השליטה של הסגל?', text: 'כל המבחנים יחזרו להיות פתוחים לכל החניכים בכל זמן, בלי הגבלת ניסיונות. החלונות שנקבעו ומועדי ב נשמרים, וחוזרים לפעול אם מפעילים שוב.', ok: 'לכבות' })
+            .then(function (yes) { if (yes) return A.rpc('admin_set_course', { p_course: c.course_id, p_patch: { settings: { exam_control: false } } }).then(function () { App.toast('המבחנים פתוחים בכל זמן.', 'ok'); return again(/^(exams|x:)/); }); });
+        }, 'bad')]));
+        return box;
+      });
+    });
+  };
+  function examView(aid) {
+    return Promise.all([load.exams(), load.examPeople(aid)]).then(function (r) {
+      var X = r[0], P = r[1] || [], x = (X.exams || []).filter(function (e) { return e.assessment === aid; })[0];
+      if (!x) { var e = new Error('no exam'); e.text = 'המבחן הזה לא נמצא בקורס של המחזור.'; throw e; }
+      var box = h('div'), title = examTitle(aid) !== aid ? examTitle(aid) : x.title, w = EX_WIN[x.window] || EX_WIN.none;
+      box.appendChild(h('a', { class: 'back', href: L('exams') }, ['→ ', 'לכל המבחנים']));
+      var kids = [h('div', { class: 'u-head' }, [h('div', { class: 'row-t ex-f' }, [h('b', {}, X.control ? winText(x) : 'פתוח לחניכים בכל זמן (השליטה של הסגל כבויה)'),
+        h('small', {}, [x.items ? x.items + ' שאלות' : null, x.minutes ? x.minutes + ' דקות מרגע שמתחילים' : null, 'עוברים מ-' + App.pct(x.pass_mark || 0.7)].filter(Boolean).join(', '))]), X.control ? chip(w[0], w[1]) : null])];
+      if (X.control && X.can_open) {
+        var now = Date.now(), o0 = x.window === 'none' || x.window === 'closed' ? Math.floor(now / 60000) * 60000 : new Date(x.opens_at).getTime();   /* from now, for two hours */
+        var c0 = x.window === 'none' || x.window === 'closed' ? o0 + 2 * 3600000 : new Date(x.closes_at).getTime();
+        var opens = h('input', { class: 'in', type: 'datetime-local', value: localIn(o0), dir: 'ltr' }), closes = h('input', { class: 'in', type: 'datetime-local', value: localIn(c0), dir: 'ltr' });
+        var save = btn(x.window === 'open' || x.window === 'scheduled' ? 'לשמור את השעות' : 'לפתוח למחזור', 'btn', function () {
+          var a = fromIn(opens.value), b = fromIn(closes.value);
+          if (!a) { opens.setAttribute('aria-invalid', 'true'); opens.focus(); return; }
+          if (!b || b <= a) { closes.setAttribute('aria-invalid', 'true'); closes.focus(); App.toast('שעת הסגירה צריכה להיות אחרי שעת הפתיחה.', 'bad'); return; }
+          return A.rpc('staff_open_exam', { p_cohort: S.cohort, p_assessment: aid, p_opens: a, p_closes: b }).then(function () {
+            App.toast(new Date(a).getTime() > Date.now() ? 'נקבע. המבחן ייפתח ' + App.fmtStamp(a) + '.' : 'המבחן פתוח לחניכי המחזור עד ' + App.fmtStamp(b) + '.', 'ok');
+            return again(/^(exams|x:)/);
+          });
+        });
+        kids.push(h('div', { class: 'ex-win' }, [fr('נפתח ב', opens), fr('נסגר ב', closes)]));
+        kids.push(h('div', { class: 'u-acts' }, [save, x.window === 'open' || x.window === 'scheduled' ? btn(x.window === 'open' ? 'לסגור עכשיו' : 'לבטל את הפתיחה', 'btn ghost', function () {
+          return App.ask({ title: x.window === 'open' ? 'לסגור את המבחן עכשיו?' : 'לבטל את הפתיחה?', text: x.window === 'open' ? 'מי שעוד לא התחיל לא יוכל להתחיל. מי שבאמצע ממשיך עד סוף הזמן שלו.' : 'המבחן יחזור להיות נעול לחניכי המחזור.', ok: x.window === 'open' ? 'לסגור' : 'לבטל' })
+            .then(function (yes) { if (yes) return A.rpc('staff_close_exam', { p_cohort: S.cohort, p_assessment: aid }).then(function () { App.toast('נשמר.', 'ok'); return again(/^(exams|x:)/); }); });
+        }) : null]));
+        if (x.window === 'closed') kids.push(h('p', { class: 'f-help' }, 'פתיחה מחדש עם שעת פתיחה חדשה נותנת לכל המחזור ניסיון חדש. לחניך אחד: מועד ב, למטה.'));
+      }
+      box.appendChild(panel(title, kids));
+
+      var rows = P.map(function (p) {
+        var st = p.in_progress ? ['באמצע המבחן', 'info'] : p.state === 'used' && p.last ? (p.last.passed ? ['עבר/ה', 'ok'] : ['לא עבר/ה', 'warn']) : EX_ST[p.state] || [p.state, ''];
+        var info = [p.last && p.last.score != null ? 'תוצאה ' + App.pct(p.last.score) + ', ' + App.fmtStamp(p.last.at) : null,
+          p.retake ? 'מועד ב ' + (p.state === 'retake_scheduled' ? 'ייפתח ' + App.fmtStamp(p.retake.opens_at) + ', ' : '') + 'עד ' + App.fmtStamp(p.retake.closes_at) + (p.retake.by ? ', נתן/ה ' + p.retake.by : '') : null].filter(Boolean).join('. ');
+        var acts = [];
+        if (X.control && (p.state === 'used' || p.state === 'closed') && !p.in_progress) acts.push(link('לתת מועד ב', function () { return grantRetake(p, aid); }));
+        if (X.control && p.retake && (p.state === 'retake' || p.state === 'retake_scheduled') && !p.in_progress) acts.push(link('לבטל את מועד ב', function () {
+          return App.ask({ title: 'לבטל את מועד ב של ' + (p.name || 'החניך') + '?', ok: 'לבטל' }).then(function (yes) {
+            if (yes) return A.rpc('staff_revoke_retake', { p_retake: p.retake.id }).then(function () { App.toast('מועד ב בוטל.', 'ok'); return again(/^(exams|x:)/); });
+          });
+        }, 'bad'));
+        return h('div', { class: 'u-row', 'data-k': 'p-' + p.enrollment }, [
+          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('a', { href: L('t/' + p.enrollment) }, h('b', {}, p.name || 'ללא שם')), info ? h('small', {}, info) : null]), chip(st[0], st[1])]),
+          p.retake && p.retake.reason ? h('p', { class: 'muted small', style: 'margin:0' }, 'הסיבה למועד ב: ' + p.retake.reason) : null,
+          acts.length ? h('div', { class: 'u-acts' }, acts) : null]);
+      });
+      box.appendChild(panel(X.role === 'commander' ? 'החניכים שלך' : 'חניכי המחזור', [rows.length ? h('div', { class: 'rows' }, rows) : h('div', { class: 'empty' }, X.role === 'commander' ? 'עוד לא הוצמדו אלייך חניכים במחזור הזה.' : 'עוד אין חניכים מאושרים במחזור.')],
+        X.control ? 'מועד ב: ניסיון אחד נוסף, בחלון משלו, לחניך שנבחן או שלא הספיק להיבחן. המפקד האישי, הסגל הבכיר ומנהלים יכולים לתת אותו.' : null));
+      return box;
+    });
+  }
+  function grantRetake(p, aid) {
+    var until = h('input', { class: 'in', type: 'datetime-local', value: localIn(Math.ceil((Date.now() + 3 * 86400000) / 3600000) * 3600000), dir: 'ltr' });
+    return App.ask({ title: 'מועד ב ל' + (p.name || 'חניך'), text: 'ניסיון אחד נוסף במבחן, שנפתח עכשיו. התוצאה הקודמת נשמרת, והסגל רואה את שתיהן.', input: 'text', label: 'הסיבה (לא חובה)', placeholder: 'למשל: לא היה ביום המבחן', max: 300,
+      body: fr('פתוח עד', until), ok: 'לתת מועד ב', check: function () { var b = fromIn(until.value); if (!b || new Date(b).getTime() <= Date.now()) { until.setAttribute('aria-invalid', 'true'); return false; } } })
+      .then(function (r) {
+        if (!r) return;
+        return A.rpc('staff_grant_retake', { p_enrollment: p.enrollment, p_assessment: aid, p_reason: r.text || null, p_closes: fromIn(until.value) }).then(function () {
+          App.toast('מועד ב נפתח ל' + (p.name || 'חניך') + ' עד ' + App.fmtStamp(fromIn(until.value)) + '.', 'ok');
+          return again(/^(exams|x:)/);
+        });
+      });
+  }
 
   /* ================= סגל ================= */
   VIEWS.team = function () {
