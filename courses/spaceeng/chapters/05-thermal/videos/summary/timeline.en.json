@@ -4,444 +4,640 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 204.042,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 259.69,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "s1",
+   "id": "s0",
    "t": 0.7,
-   "d": 16.277,
-   "off": 0.094,
-   "file": "s1-4e841be69b.mp3",
+   "d": 25.415,
+   "off": 0,
+   "file": "s0-en-5c6fcb-a57d6046-7.wav",
    "cues": {
-    "cloth": 5.902,
-    "hair": 11.748,
-    "colder": 16.453
+    "q1": 7.421,
+    "q2": 11.678,
+    "sky": 21.655
    },
-   "say": "On the twenty-sixth of May, nineteen seventy-three, astronauts push a folded cloth out of their station, through a hole the size of a small window. It is as thin as a hair. By the next morning, the wall under it is fifty-five degrees colder.",
-   "cap": "ב-26 במאי 1973 אסטרונאוטים דוחפים בד מקופל אל מחוץ לתחנה שלהם, דרך פתח בגודל של חלון קטן. הוא דק כמו שערה. עד הבוקר שלמחרת, הדופן שמתחתיו קרה יותר ב-55 מעלות."
-  },
-  {
-   "id": "s2",
-   "t": 18.977,
-   "d": 7.164,
-   "off": 0.108,
-   "file": "s2-3ce8a97a51.mp3",
-   "cues": {
-    "why": 23.385
-   },
-   "say": "At the beginning of this chapter we promised that you would be able to work this out. So how does a thin cloth cool a whole space station?",
-   "cap": "בתחילת הפרק הבטחנו שתדעו לחשב את זה. אז איך בד דק מקרר תחנת חלל שלמה?"
-  },
-  {
-   "id": "w1",
-   "t": 28.741,
-   "d": 11.814,
-   "off": 0.094,
-   "file": "w1-bb25abdbc5.mp3",
-   "cues": {
-    "air": 31.671,
-    "shine": 35.139,
-    "inside": 37.262
-   },
-   "say": "Start with the wall. Out there, there is no air to carry its heat away. The only way out is to shine. And the other way leads inside, through the metal, into the rooms.",
-   "cap": "נתחיל בדופן. בחוץ אין אוויר שייקח ממנה את החום. הדרך היחידה החוצה היא לזרוח. והדרך השנייה מובילה פנימה, דרך המתכת, אל החדרים."
-  },
-  {
-   "id": "w2",
-   "t": 42.555,
-   "d": 17.271,
-   "off": 0.108,
-   "file": "w2-3736f0707e.mp3",
-   "cues": {
-    "white": 47.582,
-    "gold": 52.838,
-    "takes": 55.606,
-    "nothing": 59.235
-   },
-   "say": "Next, the two numbers of its surface. The shield that was torn off was painted black and white, in a pattern that took in exactly the right amount of heat. Under it, there was gold. And gold, you remember, takes in only a quarter of the sunlight. But it gives out almost nothing.",
-   "cap": "עכשיו, שני המספרים של פני השטח. המגן שנתלש היה צבוע בשחור ולבן, בדוגמה שקלטה בדיוק את כמות החום הנכונה. מתחתיו היה זהב. והזהב, אתם זוכרים, קולט רק רבע מאור השמש. אבל הוא פולט כמעט כלום."
-  },
-  {
-   "id": "w3",
-   "t": 61.827,
-   "d": 12.702,
-   "off": 0.094,
-   "file": "w3-ab2c074091.mp3",
-   "cues": {
-    "warmer": 64.811,
-    "fifty": 71.007,
-    "oven": 74.192
-   },
-   "say": "So the wall does what every body does. It gets warmer, until what goes out is exactly what comes in. For this wall, that was at about a hundred and fifty degrees. And the rooms behind it turned into an oven.",
-   "cap": "אז הדופן עושה מה שכל גוף עושה. היא מתחממת, עד שמה שיוצא שווה בדיוק למה שנכנס. אצל הדופן הזאת זה קרה בערך ב-150 מעלות. והחדרים שמאחוריה הפכו לתנור."
-  },
-  {
-   "id": "w4",
-   "t": 76.928,
-   "d": 13.481,
-   "off": 0.108,
-   "file": "w4-665599ee4c.mp3",
-   "cues": {
-    "shade": 77.56,
-    "back": 83.246,
-    "gap": 87.17
-   },
-   "say": "And then comes the cloth. It takes the Sun, instead of the wall. Most of the heat, it sends straight back to space. And between it and the wall there is an open gap, so a part of the rest can leave from the sides.",
-   "cap": "ואז מגיע הבד. הוא מקבל את השמש, במקום הדופן. את רוב החום הוא שולח ישר בחזרה, אל החלל. ובינו לבין הדופן יש רווח פתוח, אז חלק ממה שנשאר יוצא מהצדדים."
-  },
-  {
-   "id": "n1",
-   "t": 92.51,
-   "d": 20.094,
-   "off": 0.121,
-   "file": "n1-81bfd7b7df.mp3",
-   "cues": {
-    "kelvin": 95.709,
-    "less": 102.967,
-    "fourth": 104.862,
-    "three": 111.542
-   },
-   "say": "The wall itself tells us how much it stopped. In kelvin, it fell from about four hundred and twenty-three, to three hundred and sixty-eight. That is only thirteen percent less. But heat goes with the fourth power. Thirteen percent less, four times over. So the heat that came in fell by forty- three percent.",
-   "cap": "הדופן עצמה מספרת כמה הוא עצר. בקלווין היא ירדה מ-423 בערך ל-368. זה רק 13 אחוז פחות. אבל החום הולך לפי החזקה הרביעית. 13 אחוז פחות, ארבע פעמים. אז החום שנכנס ירד ב-43 אחוז."
-  },
-  {
-   "id": "f1",
-   "t": 115.304,
-   "d": 6.156,
-   "off": 0.108,
-   "file": "f1-ea3a83aaf3.mp3",
-   "cues": {
-    "cool": 116.527,
-    "smaller": 118.987,
-    "balance": 120.156
-   },
-   "say": "So the cloth did not cool the station. It only made what comes in smaller. The balance did the rest.",
-   "cap": "אז הבד לא קירר את התחנה. הוא רק הקטין את מה שנכנס. המאזן עשה את השאר."
+   "say": "This is the end of chapter five. At the beginning we asked two questions: how does heat get in and out, when there is no air? And how do you keep a satellite at exactly the temperature you want? Now we can put the answers together. Then we will go back to Skylab, and see why a thin piece of cloth was enough.",
+   "cap": "הגענו לסוף פרק 5. בתחילת הפרק שאלנו שתי שאלות: איך חום נכנס ויוצא, כשאין אוויר? ואיך גורמים ללוויין להישאר בדיוק בטמפרטורה שאנחנו רוצים? עכשיו אפשר לחבר את התשובות. ואחר כך נחזור אל Skylab, ונבין למה חתיכת בד דקה הספיקה."
   },
   {
    "id": "a1",
-   "t": 124.06,
-   "d": 10.981,
-   "off": 0.108,
-   "file": "a1-827690ab51.mp3",
+   "t": 27.115,
+   "d": 30.635,
+   "off": 0,
+   "file": "a1-en-5c6fcb-ef8e759b-7.wav",
    "cues": {
-    "in": 132.541,
-    "out": 134.664
+    "light": 36.69,
+    "sun": 37.698,
+    "parts": 44.512,
+    "out": 48.698,
+    "more": 56.299
    },
-   "say": "And this is also the answer to the question of the chapter. A satellite that is not too hot, and not too cold, is a satellite that somebody chose for it what comes in, and what goes out.",
-   "cap": "וזו גם התשובה לשאלה של הפרק. לוויין לא חם מדי ולא קר מדי הוא לוויין שבחרו לו מה נכנס, ומה יוצא."
+   "say": "Let's start with the first question. Without air, there is only one thing that can bring heat in and carry it out: light. The light of the Sun and of the Earth brings heat from outside, and the electronics make more of it inside. On the way out, every warm wall sends out light that our eyes can't see, and this light carries heat away. The hotter the wall, the more heat goes out.",
+   "cap": "נתחיל בשאלה הראשונה. בלי אוויר, רק דבר אחד יכול להכניס חום ולהוציא חום: אור. האור של השמש ושל כדור הארץ מביא חום מבחוץ, והמכשירים מייצרים עוד חום בפנים. ובדרך החוצה, כל דופן חמה שולחת אור שהעין לא רואה, והאור הזה לוקח איתו חום. ככל שהדופן חמה יותר, יוצא ממנה יותר חום."
   },
   {
    "id": "a2",
-   "t": 137.041,
-   "d": 16.505,
-   "off": 0.094,
-   "file": "a2-17f608a46a.mp3",
+   "t": 59.25,
+   "d": 17.855,
+   "off": 0,
+   "file": "a2-en-5c6fcb-acbac471-7.wav",
    "cues": {
-    "blanket": 140.052,
-    "sees": 146.006,
-    "radiator": 148.492
+    "stops": 61.202,
+    "bath": 68.251,
+    "tap": 75.195,
+    "hole": 76.422
    },
-   "say": "On our own satellite, almost every wall wears a blanket, so the Sun and the Earth hardly matter. One wall, the one that the Sun never sees, stays open. That is the radiator. Sixty centimetres by one metre, covered with mirror tiles.",
-   "cap": "אצל הלוויין שלנו כמעט כל דופן לובשת שמיכה, ולכן השמש וכדור הארץ כמעט לא משפיעים. דופן אחת, זו שהשמש אף פעם לא רואה, נשארת פתוחה. זה המקרן. 60 סנטימטר על מטר, מצופה באריחי מראה."
+   "say": "That is why the temperature settles by itself, exactly where as much heat goes out as comes in. This is the bath from the opening film. We don't choose the height of the water. We only choose the tap, and the hole.",
+   "cap": "לכן הטמפרטורה נעצרת לבד, בדיוק במקום שבו יוצא כל מה שנכנס. זאת האמבטיה מסרטון הפתיחה: את גובה המים אנחנו לא קובעים. אנחנו קובעים רק את הברז, ואת החור."
   },
   {
    "id": "a3",
-   "t": 155.446,
-   "d": 11.546,
-   "off": 0.108,
-   "file": "a3-117e87a3be.mp3",
+   "t": 78.605,
+   "d": 30.14,
+   "off": 0,
+   "file": "a3-en-5c6fcb-c34d56ff-7.wav",
    "cues": {
-    "hot": 157.57,
-    "cold": 161.777,
-    "ten": 166.629
+    "wrap": 84.142,
+    "open": 90.299,
+    "size": 98.909,
+    "cold": 103.58
    },
-   "say": "And it has to pass two days. The hot one, when everything works: twenty-one degrees. And the cold one, when almost everything is off. There, the heaters hold it at ten.",
-   "cap": "והוא צריך לעמוד בשני ימים. היום החם, כשהכול עובד: 21 מעלות. והיום הקר, כשכמעט הכול כבוי. שם המחממים מחזיקים אותו ב-10."
+   "say": "This also answers the second question. Most of the satellite is wrapped in a blanket, so that the Sun and the Earth hardly change anything. One side stays open. This is the radiator. Its coating takes in little sunlight, and gives out a lot of heat. Its size fits the hot day, when everything is working. And on the cold day, when almost everything is off, heaters add what is missing.",
+   "cap": "זאת גם התשובה לשאלה השנייה. את רוב הלוויין עוטפים בשמיכה, כדי שהשמש וכדור הארץ כמעט לא ישפיעו עליו. צד אחד נשאר חשוף. זה המקרן. הציפוי שלו קולט מעט אור שמש, ומוציא הרבה חום. הגודל שלו מתאים ליום החם, כשכל המכשירים עובדים. וביום הקר, כשכמעט הכול כבוי, המחממים משלימים את מה שחסר."
   },
   {
    "id": "b1",
-   "t": 168.992,
-   "d": 20.672,
-   "off": 0.108,
-   "file": "b1-3f0d3a5fec.mp3",
+   "t": 113.245,
+   "d": 18.175,
+   "off": 0,
+   "file": "b1-en-5c6fcb-30999979-7.wav",
    "cues": {
-    "room": 175.968,
-    "picture": 179.516,
-    "second": 184.704,
-    "minutes": 186.882
+    "sky": 116.19,
+    "torn": 121.953,
+    "gold": 130.447
    },
-   "say": "So our satellite is alive. It has power. It can hold still. Its battery sits at the temperature of a room. But on the ground, nobody has seen even one picture. They are all still up there, passing at seven and a half kilometres every second. And it has ten minutes to send them down. That is the next chapter.",
-   "cap": "אז הלוויין שלנו חי. יש לו חשמל. הוא יודע לעמוד בלי לזוז. הסוללה שלו יושבת בטמפרטורה של חדר. אבל על הקרקע אף אחד עוד לא ראה תמונה אחת. כולן עדיין שם למעלה, ועוברות 7.5 קילומטרים בכל שנייה. ויש לו עשר דקות להוריד אותן. זה הפרק הבא."
+   "say": "And now we can explain what happened to Skylab, step by step. One minute after launch, the rushing air tore off its shield. The shield carried the coating that was supposed to set the temperature. Under it there was only a golden wall.",
+   "cap": "ועכשיו אפשר להסביר מה קרה לתחנת החלל Skylab, צעד אחרי צעד. דקה אחרי השיגור, זרם האוויר תלש ממנה את המגן. על המגן היה הציפוי שנועד לקבוע את הטמפרטורה. מתחתיו הייתה רק דופן זהובה."
   },
   {
    "id": "b2",
-   "t": 191.864,
-   "d": 10.578,
-   "off": 0.108,
-   "file": "b2-156e0e3813.mp3",
+   "t": 132.42,
+   "d": 24.965,
+   "off": 0,
+   "file": "b2-en-5c6fcb-e9424b0d-7.wav",
    "cues": {
-    "map": 194.014,
-    "pictures": 199.337
+    "little": 134.28,
+    "less": 138.918,
+    "warm": 144.819,
+    "wall": 152.913,
+    "fifty": 156.71
    },
-   "say": "But first, it is your turn. Connect the map of this chapter. And then, help a customer who wants twice as many pictures, and ask the cold day what it thinks.",
-   "cap": "אבל קודם, תורכם. חברו את המפה של הפרק. ואחר כך עזרו ללקוח שרוצה פי שניים תמונות, ותשאלו את היום הקר מה דעתו."
+   "say": "Gold takes in only a small part of the sunlight, and that sounds good. But it lets almost no heat out. So less heat went out than came in, and the wall got warmer and warmer, until it was hot enough to send out everything that came in. That happened at about a hundred and fifty degrees. Inside the station it was fifty-four.",
+   "cap": "זהב קולט רק חלק קטן מאור השמש, וזה נשמע טוב. אבל הוא כמעט לא נותן לחום לצאת. לכן יצא פחות חום ממה שנכנס, והדופן התחממה עוד ועוד, עד שהייתה חמה מספיק כדי להוציא את כל מה שנכנס. זה קרה בערך ב-150 מעלות. ובתוך התחנה היו 54."
+  },
+  {
+   "id": "b3",
+   "t": 158.985,
+   "d": 30.79,
+   "off": 0,
+   "file": "b3-en-5c6fcb-afb6814d-7.wav",
+   "cues": {
+    "shade": 162.446,
+    "half": 172.896,
+    "cools": 178.671,
+    "colder": 184.452,
+    "days": 187.541
+   },
+   "say": "After ten days, the astronauts opened a sunshade above the golden wall. Now the cloth receives the sunlight, and sends most of the heat back to space. The heat that reaches the wall falls by almost half. So more heat goes out than comes in, and the wall cools down, until the two are equal again. By the next morning it was fifty-five degrees colder, and within a few days it was pleasant inside.",
+   "cap": "אחרי 10 ימים, האסטרונאוטים פרשו שמשייה מעל הדופן הזהובה. עכשיו הבד מקבל את אור השמש, ואת רוב החום הוא מחזיר לחלל. החום שמגיע אל הדופן יורד כמעט בחצי. לכן יוצא יותר חום ממה שנכנס, והדופן מתקררת, עד שיוצא שוב בדיוק מה שנכנס. עד הבוקר שלמחרת היא הייתה קרה יותר ב-55 מעלות, ותוך כמה ימים היה בתחנה נעים."
+  },
+  {
+   "id": "b4",
+   "t": 191.375,
+   "d": 18.46,
+   "off": 0,
+   "file": "b4-en-5c6fcb-60e85d69-7.wav",
+   "cues": {
+    "cool": 193.258,
+    "still": 199.941,
+    "in": 206.328,
+    "rest": 209.12
+   },
+   "say": "So the cloth did not cool the station. It did not even repair what had gone wrong: the wall under it was still golden, and still let almost no heat out. The cloth only made what comes in smaller. The balance did the rest.",
+   "cap": "אז הבד לא קירר את התחנה. הוא אפילו לא תיקן את מה שהתקלקל: הדופן שמתחתיו נשארה זהובה, ועדיין כמעט לא נתנה לחום לצאת. הבד רק הקטין את מה שנכנס. המאזן עשה את השאר."
+  },
+  {
+   "id": "r1",
+   "t": 214.235,
+   "d": 28.29,
+   "off": 0,
+   "file": "r1-en-5c6fcb-a7f90f32-7.wav",
+   "cues": {
+    "picture": 224.612,
+    "far": 231.246,
+    "fast": 236.073,
+    "ten": 239.101
+   },
+   "say": "So now our satellite has electricity, it holds its direction, and its temperature is right. But nobody on the ground has seen a single picture yet. All the pictures are still up there, sometimes more than two thousand kilometers away, on a satellite that moves seven and a half kilometers every second. How do you bring them down in ten minutes? That is the next chapter.",
+   "cap": "אז ללוויין שלנו יש חשמל, הוא יודע לשמור על כיוון, והטמפרטורה שלו מתאימה. אבל אף אחד על הקרקע עוד לא ראה אפילו תמונה אחת. כל התמונות עדיין שם למעלה, לפעמים במרחק של יותר מ-2,000 ק\"מ, על לוויין שעובר 7.5 ק\"מ בכל שנייה. איך מורידים אותן לקרקע ב-10 דקות? על זה נלמד בפרק הבא."
+  },
+  {
+   "id": "r2",
+   "t": 244.025,
+   "d": 13.665,
+   "off": 0,
+   "file": "r2-en-5c6fcb-86a0d045-7.wav",
+   "cues": {
+    "you": 245.792,
+    "map": 248.814,
+    "double": 253.601,
+    "cold": 256.889
+   },
+   "say": "But before that, it's your turn. First, connect the concept map of this chapter. Then help a customer who wants to take twice as many pictures, and check what happens on the cold day.",
+   "cap": "אבל לפני זה, תורכם. קודם חברו את מפת המושגים של הפרק. ואחר כך עזרו ללקוח שרוצה לצלם פי שניים, ובדקו מה קורה ביום הקר."
   }
  ],
  "caps": [
   [
-   0.6,
-   7.0,
+   0.62,
+   3.175,
    [
-    "ב-26 במאי 1973 אסטרונאוטים דוחפים",
-    "בד מקופל אל מחוץ לתחנה שלהם,"
+    "הגענו לסוף פרק 5."
    ]
   ],
   [
-   7.0,
-   11.612,
+   3.175,
+   9.91,
    [
-    "דרך פתח בגודל של חלון קטן. הוא דק כמו שערה."
+    "בתחילת הפרק שאלנו שתי שאלות: איך חום נכנס ויוצא,"
    ]
   ],
   [
-   11.612,
-   17.327,
+   9.91,
+   11.607,
    [
-    "עד הבוקר שלמחרת, הדופן שמתחתיו",
-    "קרה יותר ב-55 מעלות."
+    "כשאין אוויר?"
    ]
   ],
   [
-   18.877,
-   26.491,
+   11.607,
+   14.879,
    [
-    "בתחילת הפרק הבטחנו שתדעו לחשב את זה.",
-    "אז איך בד דק מקרר תחנת חלל שלמה?"
+    "ואיך גורמים ללוויין להישאר בדיוק"
    ]
   ],
   [
-   28.641,
-   33.284,
+   14.879,
+   17.258,
    [
-    "נתחיל בדופן. בחוץ אין אוויר",
-    "שייקח ממנה את החום."
+    "בטמפרטורה שאנחנו רוצים?"
    ]
   ],
   [
-   33.284,
-   40.905,
+   17.258,
+   20.034,
    [
-    "הדרך היחידה החוצה היא לזרוח. והדרך השנייה",
-    "מובילה פנימה, דרך המתכת, אל החדרים."
+    "עכשיו אפשר לחבר את התשובות."
    ]
   ],
   [
-   42.455,
-   48.419,
+   20.034,
+   22.644,
    [
-    "עכשיו, שני המספרים של פני השטח.",
-    "המגן שנתלש היה צבוע בשחור ולבן,"
+    "ואחר כך נחזור אל Skylab,"
    ]
   ],
   [
-   48.419,
-   53.691,
+   22.644,
+   26.465,
    [
-    "בדוגמה שקלטה בדיוק את כמות",
-    "החום הנכונה. מתחתיו היה זהב."
+    "ונבין למה חתיכת בד דקה הספיקה."
    ]
   ],
   [
-   53.691,
-   60.177,
+   27.035,
+   29.867,
    [
-    "והזהב, אתם זוכרים, קולט רק רבע מאור",
-    "השמש. אבל הוא פולט כמעט כלום."
+    "נתחיל בשאלה הראשונה."
    ]
   ],
   [
-   61.727,
-   68.495,
+   29.867,
+   36.812,
    [
-    "אז הדופן עושה מה שכל גוף עושה. היא מתחממת,",
-    "עד שמה שיוצא שווה בדיוק למה שנכנס."
+    "בלי אוויר, רק דבר אחד יכול להכניס חום ולהוציא חום:"
    ]
   ],
   [
-   68.495,
-   74.878,
+   36.812,
+   37.747,
    [
-    "אצל הדופן הזאת זה קרה בערך ב-150 מעלות.",
-    "והחדרים שמאחוריה הפכו לתנור."
+    "אור."
    ]
   ],
   [
-   76.828,
-   80.994,
+   37.747,
+   43.275,
    [
-    "ואז מגיע הבד. הוא מקבל את השמש, במקום הדופן."
+    "האור של השמש ושל כדור הארץ מביא חום מבחוץ,"
    ]
   ],
   [
-   80.994,
-   87.41,
+   43.275,
+   46.292,
    [
-    "את רוב החום הוא שולח ישר בחזרה, אל החלל.",
-    "ובינו לבין הדופן יש רווח פתוח,"
+    "והמכשירים מייצרים עוד חום בפנים."
    ]
   ],
   [
-   87.41,
-   90.76,
+   46.292,
+   50.957,
    [
-    "אז חלק ממה שנשאר יוצא מהצדדים."
+    "ובדרך החוצה, כל דופן חמה שולחת אור שהעין לא רואה,"
    ]
   ],
   [
-   92.41,
-   99.929,
+   50.957,
+   53.88,
    [
-    "הדופן עצמה מספרת כמה הוא עצר.",
-    "בקלווין היא ירדה מ-423 בערך ל-368."
+    "והאור הזה לוקח איתו חום."
    ]
   ],
   [
-   99.929,
-   106.159,
+   53.88,
+   58.1,
    [
-    "זה רק 13 אחוז פחות. אבל החום",
-    "הולך לפי החזקה הרביעית."
+    "ככל שהדופן חמה יותר, יוצא ממנה יותר חום."
    ]
   ],
   [
-   106.159,
-   112.954,
+   59.17,
+   62.848,
    [
-    "13 אחוז פחות, ארבע פעמים. אז",
-    "החום שנכנס ירד ב-43 אחוז."
+    "לכן הטמפרטורה נעצרת לבד,"
    ]
   ],
   [
-   115.204,
-   119.583,
+   62.848,
+   67.739,
    [
-    "אז הבד לא קירר את התחנה.",
-    "הוא רק הקטין את מה שנכנס."
+    "בדיוק במקום שבו יוצא כל מה שנכנס."
    ]
   ],
   [
-   119.583,
-   121.81,
+   67.739,
+   70.486,
+   [
+    "זאת האמבטיה מסרטון הפתיחה:"
+   ]
+  ],
+  [
+   70.486,
+   73.379,
+   [
+    "את גובה המים אנחנו לא קובעים."
+   ]
+  ],
+  [
+   73.379,
+   77.455,
+   [
+    "אנחנו קובעים רק את הברז, ואת החור."
+   ]
+  ],
+  [
+   78.525,
+   82.216,
+   [
+    "זאת גם התשובה לשאלה השנייה."
+   ]
+  ],
+  [
+   82.216,
+   85.601,
+   [
+    "את רוב הלוויין עוטפים בשמיכה,"
+   ]
+  ],
+  [
+   85.601,
+   89.642,
+   [
+    "כדי שהשמש וכדור הארץ כמעט לא ישפיעו עליו."
+   ]
+  ],
+  [
+   89.642,
+   91.761,
+   [
+    "צד אחד נשאר חשוף."
+   ]
+  ],
+  [
+   91.761,
+   93.046,
+   [
+    "זה המקרן."
+   ]
+  ],
+  [
+   93.046,
+   98.926,
+   [
+    "הציפוי שלו קולט מעט אור שמש, ומוציא הרבה חום."
+   ]
+  ],
+  [
+   98.926,
+   103.591,
+   [
+    "הגודל שלו מתאים ליום החם, כשכל המכשירים עובדים."
+   ]
+  ],
+  [
+   103.591,
+   106.218,
+   [
+    "וביום הקר, כשכמעט הכול כבוי,"
+   ]
+  ],
+  [
+   106.218,
+   109.095,
+   [
+    "המחממים משלימים את מה שחסר."
+   ]
+  ],
+  [
+   113.165,
+   117.993,
+   [
+    "ועכשיו אפשר להסביר מה קרה לתחנת החלל Skylab,"
+   ]
+  ],
+  [
+   117.993,
+   119.301,
+   [
+    "צעד אחרי צעד."
+   ]
+  ],
+  [
+   119.301,
+   123.872,
+   [
+    "דקה אחרי השיגור, זרם האוויר תלש ממנה את המגן."
+   ]
+  ],
+  [
+   123.872,
+   128.738,
+   [
+    "על המגן היה הציפוי שנועד לקבוע את הטמפרטורה."
+   ]
+  ],
+  [
+   128.738,
+   131.77,
+   [
+    "מתחתיו הייתה רק דופן זהובה."
+   ]
+  ],
+  [
+   132.34,
+   138.467,
+   [
+    "זהב קולט רק חלק קטן מאור השמש, וזה נשמע טוב."
+   ]
+  ],
+  [
+   138.467,
+   141.934,
+   [
+    "אבל הוא כמעט לא נותן לחום לצאת."
+   ]
+  ],
+  [
+   141.934,
+   147.718,
+   [
+    "לכן יצא פחות חום ממה שנכנס, והדופן התחממה עוד ועוד,"
+   ]
+  ],
+  [
+   147.718,
+   153.107,
+   [
+    "עד שהייתה חמה מספיק כדי להוציא את כל מה שנכנס."
+   ]
+  ],
+  [
+   153.107,
+   155.948,
+   [
+    "זה קרה בערך ב-150 מעלות."
+   ]
+  ],
+  [
+   155.948,
+   157.735,
+   [
+    "ובתוך התחנה היו 54."
+   ]
+  ],
+  [
+   158.905,
+   160.422,
+   [
+    "אחרי 10 ימים,"
+   ]
+  ],
+  [
+   160.422,
+   165.02,
+   [
+    "האסטרונאוטים פרשו שמשייה מעל הדופן הזהובה."
+   ]
+  ],
+  [
+   165.02,
+   167.985,
+   [
+    "עכשיו הבד מקבל את אור השמש,"
+   ]
+  ],
+  [
+   167.985,
+   171.055,
+   [
+    "ואת רוב החום הוא מחזיר לחלל."
+   ]
+  ],
+  [
+   171.055,
+   175.039,
+   [
+    "החום שמגיע אל הדופן יורד כמעט בחצי."
+   ]
+  ],
+  [
+   175.039,
+   179.674,
+   [
+    "לכן יוצא יותר חום ממה שנכנס, והדופן מתקררת,"
+   ]
+  ],
+  [
+   179.674,
+   182.08,
+   [
+    "עד שיוצא שוב בדיוק מה שנכנס."
+   ]
+  ],
+  [
+   182.08,
+   186.506,
+   [
+    "עד הבוקר שלמחרת היא הייתה קרה יותר ב-55 מעלות,"
+   ]
+  ],
+  [
+   186.506,
+   190.125,
+   [
+    "ותוך כמה ימים היה בתחנה נעים."
+   ]
+  ],
+  [
+   191.295,
+   195.131,
+   [
+    "אז הבד לא קירר את התחנה."
+   ]
+  ],
+  [
+   195.131,
+   198.524,
+   [
+    "הוא אפילו לא תיקן את מה שהתקלקל:"
+   ]
+  ],
+  [
+   198.524,
+   201.43,
+   [
+    "הדופן שמתחתיו נשארה זהובה,"
+   ]
+  ],
+  [
+   201.43,
+   204.903,
+   [
+    "ועדיין כמעט לא נתנה לחום לצאת."
+   ]
+  ],
+  [
+   204.903,
+   207.947,
+   [
+    "הבד רק הקטין את מה שנכנס."
+   ]
+  ],
+  [
+   207.947,
+   210.185,
    [
     "המאזן עשה את השאר."
    ]
   ],
   [
-   123.96,
-   127.514,
+   214.155,
+   219.527,
    [
-    "וזו גם התשובה לשאלה של הפרק."
+    "אז ללוויין שלנו יש חשמל, הוא יודע לשמור על כיוון,"
    ]
   ],
   [
-   127.514,
-   135.391,
+   219.527,
+   221.998,
    [
-    "לוויין לא חם מדי ולא קר מדי הוא",
-    "לוויין שבחרו לו מה נכנס, ומה יוצא."
+    "והטמפרטורה שלו מתאימה."
    ]
   ],
   [
-   136.941,
-   144.379,
+   221.998,
+   228.458,
    [
-    "אצל הלוויין שלנו כמעט כל דופן לובשת שמיכה,",
-    "ולכן השמש וכדור הארץ כמעט לא משפיעים."
+    "אבל אף אחד על הקרקע עוד לא ראה אפילו תמונה אחת."
    ]
   ],
   [
-   144.379,
-   148.962,
+   228.458,
+   232.1,
    [
-    "דופן אחת, זו שהשמש אף פעם",
-    "לא רואה, נשארת פתוחה."
+    "כל התמונות עדיין שם למעלה,"
    ]
   ],
   [
-   148.962,
-   153.896,
+   232.1,
+   235.225,
    [
-    "זה המקרן. 60 סנטימטר על",
-    "מטר, מצופה באריחי מראה."
+    "לפעמים במרחק של יותר מ-2,000 ק\"מ,"
    ]
   ],
   [
-   155.346,
-   161.214,
+   235.225,
+   237.586,
    [
-    "והוא צריך לעמוד בשני ימים. היום",
-    "החם, כשהכול עובד: 21 מעלות."
+    "על לוויין שעובר 7.5 ק\"מ בכל שנייה."
    ]
   ],
   [
-   161.214,
-   167.342,
+   237.586,
+   240.163,
    [
-    "והיום הקר, כשכמעט הכול כבוי.",
-    "שם המחממים מחזיקים אותו ב-10."
+    "איך מורידים אותן לקרקע ב-10 דקות?"
    ]
   ],
   [
-   168.892,
-   174.043,
+   240.163,
+   242.875,
    [
-    "אז הלוויין שלנו חי. יש לו חשמל.",
-    "הוא יודע לעמוד בלי לזוז."
+    "על זה נלמד בפרק הבא."
    ]
   ],
   [
-   174.043,
-   180.857,
+   243.945,
+   246.921,
    [
-    "הסוללה שלו יושבת בטמפרטורה של חדר. אבל",
-    "על הקרקע אף אחד עוד לא ראה תמונה אחת."
+    "אבל לפני זה, תורכם."
    ]
   ],
   [
-   180.857,
-   185.759,
+   246.921,
+   250.799,
    [
-    "כולן עדיין שם למעלה, ועוברות",
-    "7.5 קילומטרים בכל שנייה."
+    "קודם חברו את מפת המושגים של הפרק."
    ]
   ],
   [
-   185.759,
-   190.014,
+   250.799,
+   255.028,
    [
-    "ויש לו עשר דקות להוריד אותן. זה הפרק הבא."
+    "ואחר כך עזרו ללקוח שרוצה לצלם פי שניים,"
    ]
   ],
   [
-   191.764,
-   199.481,
+   255.028,
+   258.04,
    [
-    "אבל קודם, תורכם. חברו את המפה של הפרק.",
-    "ואחר כך עזרו ללקוח שרוצה פי שניים תמונות,"
-   ]
-  ],
-  [
-   199.481,
-   202.792,
-   [
-    "ותשאלו את היום הקר מה דעתו."
+    "ובדקו מה קורה ביום הקר."
    ]
   ]
  ],
  "clips": {
-  "ocean": 330,
   "cities": 330
  }
 }

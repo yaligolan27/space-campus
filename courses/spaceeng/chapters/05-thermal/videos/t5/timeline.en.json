@@ -4,669 +4,946 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 284.834,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 433.11,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 15.242,
-   "off": 0.094,
-   "file": "o1-7d3d83d411.mp3",
+   "d": 18.456,
+   "off": 0,
+   "file": "s0-en-ef8478-625c2828-7.wav",
    "cues": {
-    "wings": 4.665,
-    "empty": 9.504,
-    "crew": 11.036,
-    "young": 13.563,
-    "drove": 15.189
+    "in": 6.821,
+    "out": 8.191,
+    "sum": 13.069,
+    "rad": 18.025
    },
-   "say": "April, nineteen eighty-one. For the first time, a ship with wings goes into orbit. It has never been in space before, not even empty. And there are two people inside. The commander is John Young, who already drove a car on the Moon.",
-   "cap": "אפריל 1981. בפעם הראשונה, ספינה עם כנפיים עולה למסלול. היא עוד לא הייתה בחלל אף פעם, גם לא ריקה. ובפנים יש שני אנשים. המפקד הוא ג'ון יאנג, שכבר נהג במכונית על הירח."
+   "say": "Topic five: the heat balance of our satellite. We already know what comes in, what goes out, and how to choose a coating. Now we'll join it all into one sum, and make a real engineering decision: how large should the radiator be?",
+   "cap": "נושא 5: מאזן החום של הלוויין שלנו. כבר ראינו איזה חום נכנס, איזה חום יוצא, ואיך בוחרים ציפוי. עכשיו נחבר את הכול לחשבון אחד, ונקבל החלטה הנדסית אמיתית: כמה גדול צריך להיות המקרן?"
   },
   {
-   "id": "o2",
-   "t": 17.542,
-   "d": 18.36,
-   "off": 0.094,
-   "file": "o2-fd3db1aa2a.mp3",
+   "id": "s1",
+   "t": 20.156,
+   "d": 19.635,
+   "off": 0,
+   "file": "s1-en-ef8478-d40e488d-7.wav",
    "cues": {
-    "job": 20.432,
-    "metres": 24.33,
-    "satellite": 25.862,
-    "plan": 31.09,
-    "home": 34.41
+    "one": 23.216,
+    "two": 26.676,
+    "three": 30.756,
+    "four": 36.306
    },
-   "say": "Less than two hours after launch comes the first big job. To open the two doors of the cargo bay, eighteen metres long. There is no satellite to release. Nobody is going outside. And still, the plan is clear. If the doors do not open, the crew comes home, the same day.",
-   "cap": "פחות משעתיים אחרי השיגור מגיעה המשימה הגדולה הראשונה. לפתוח את שתי הדלתות של תא המטען, באורך 18 מטר. אין לוויין לשחרר. אף אחד לא יוצא החוצה. ובכל זאת, התוכנית ברורה. אם הדלתות לא נפתחות, הצוות חוזר הביתה, באותו יום."
-  },
-  {
-   "id": "o3",
-   "t": 37.502,
-   "d": 2.796,
-   "off": 0.108,
-   "file": "o3-90b416f072.mp3",
-   "cues": {
-    "why": 37.663
-   },
-   "say": "So why does a closed door end a flight to space?",
-   "cap": "אז למה דלת סגורה מסיימת טיסה לחלל?"
+   "say": "There are four parts. First, what comes in, goes out. Then, the hot day and the cold day. After that, one orbit, between sunlight and shadow. And finally, a heater with a simple switch.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם, מה שנכנס, יוצא. אחר כך, היום החם והיום הקר. אחרי זה, הקפה אחת, בין שמש לצל. ולבסוף, מחמם עם מתג פשוט."
   },
   {
    "id": "a1",
-   "t": 42.898,
-   "d": 21.626,
-   "off": 0.108,
-   "file": "a1-073c829588.mp3",
+   "t": 40.991,
+   "d": 29.065,
+   "off": 0,
+   "file": "a1-en-ef8478-94945bc0-7.wav",
    "cues": {
-    "cold": 44.726,
-    "inside": 48.812,
-    "heat": 54.349,
-    "out": 62.32,
-    "trapped": 64.255
+    "two": 46.009,
+    "thirty": 48.421,
+    "sum": 53.151,
+    "rad": 57.061,
+    "blanket": 60.201,
+    "out": 65.101,
+    "deg": 68.671
    },
-   "say": "It is easy to think that space is cold, so a ship in space cools down by itself. But look inside. Computers, motors, two people. Every watt they use ends as heat. There is no air outside to carry it away. And the whole ship is wrapped in tiles, built to keep the fire of the return out. So they also keep the heat in.",
-   "cap": "קל לחשוב שבחלל קר, ולכן ספינה בחלל מתקררת לבד. אבל הביטו פנימה. מחשבים, מנועים, שני אנשים. כל ואט שהם צורכים נגמר כחום. בחוץ אין אוויר שייקח אותו. וכל הספינה עטופה באריחים, שנבנו כדי להשאיר את האש של החזרה בחוץ. אז הם גם משאירים את החום בפנים."
+   "say": "Inside our satellite, everything that works makes heat: two hundred watts. Another thirty come from the Earth. So the tap gives two hundred and thirty watts. The hole is mostly the radiator, and a little heat leaks through the blanket. The water rises, until the same amount goes out. In our satellite this happens at twenty-one degrees.",
+   "cap": "בתוך הלוויין שלנו, כל מה שעובד מייצר חום: 200 ואט. עוד 30 מגיעים מכדור הארץ. כלומר, הברז נותן 230 ואט. החור הוא בעיקר המקרן, וקצת חום דולף דרך השמיכה. המים עולים, עד שיוצאת אותה כמות. בלוויין שלנו זה קורה ב-21 מעלות."
+  },
+  {
+   "id": "a2",
+   "t": 71.256,
+   "d": 30.12,
+   "off": 0,
+   "file": "a2-en-ef8478-f124ec37-7.wav",
+   "cues": {
+    "name": 73.136,
+    "more": 77.776,
+    "f47": 81.456,
+    "half": 84.176,
+    "f56": 86.146,
+    "large": 89.906,
+    "m12": 91.806,
+    "ten": 94.786,
+    "size": 99.986
+   },
+   "say": "This is called the heat balance. Two things move it. With a hundred more watts inside, the satellite climbs to forty-seven degrees. With half the radiator, to fifty-six. With a radiator twice as large, it drops to minus twelve. The battery needs ten to thirty degrees, so the battery decides how large the radiator is.",
+   "cap": "לזה קוראים מאזן חום. שני דברים מזיזים אותו. עם עוד 100 ואט בפנים, הלוויין עולה ל-47 מעלות. עם חצי מקרן, הוא עולה ל-56. ועם מקרן גדול פי שניים, הוא יורד למינוס 12. הסוללה צריכה 10 עד 30 מעלות, ולכן היא זאת שקובעת כמה גדול יהיה המקרן."
+  },
+  {
+   "id": "a3",
+   "t": 102.976,
+   "d": 25.435,
+   "off": 0,
+   "file": "a3-en-ef8478-3b017c29-7.wav",
+   "cues": {
+    "shuttle": 105.915,
+    "tiles": 110.812,
+    "inner": 115.81,
+    "open": 122.419,
+    "home": 126.876
+   },
+   "say": "Here is an example. The Space Shuttle made thousands of watts of heat, and it was covered with tiles that kept the heat inside. Its radiators were on the inner side of the cargo bay doors. So one of the first jobs in orbit was to open them. If the doors did not open, the crew came home the same day.",
+   "cap": "הנה דוגמה. מעבורת החלל ייצרה אלפי ואטים של חום, והיא הייתה מכוסה באריחים שהשאירו את החום בפנים. המקרנים שלה היו בצד הפנימי של דלתות תא המטען. לכן אחת המשימות הראשונות במסלול הייתה לפתוח אותן. אם הדלתות לא נפתחות, הצוות חוזר הביתה באותו יום."
   },
   {
    "id": "b1",
-   "t": 66.524,
-   "d": 21.788,
-   "off": 0.134,
-   "file": "b1-5b181aeaf1.mp3",
+   "t": 132.011,
+   "d": 29.635,
+   "off": 0,
+   "file": "b1-en-ef8478-2f8ab8b3-7.wav",
    "cues": {
-    "bath": 66.82,
-    "rises": 71.027,
-    "harder": 73.567,
-    "stops": 79.132,
-    "temperature": 83.191,
-    "where": 87.895
+    "breaks": 140.151,
+    "safe": 147.831,
+    "left": 150.387,
+    "same": 155.041,
+    "three": 160.941
    },
-   "say": "Think of a bath, with an open tap, and a hole at the bottom. The water rises. The higher it is, the harder it pushes through the hole. Until what goes out is exactly what comes in. And there it stops. In a spacecraft, the height of the water is the temperature. It always finds a balance. The engineers only choose where.",
-   "cap": "חשבו על אמבטיה, עם ברז פתוח וחור בתחתית. המים עולים. ככל שהם גבוהים יותר, הם נדחפים חזק יותר דרך החור. עד שיוצא בדיוק מה שנכנס. ושם הם נעצרים. בחללית, גובה המים הוא הטמפרטורה. היא תמיד מוצאת איזון. המהנדסים רק בוחרים איפה."
+   "say": "We chose a radiator for two hundred watts, and it works well. Then one day, something breaks. The computer turns off almost everything, and waits for help. This is called safe mode. Only a hundred and twenty-five watts are left. But the hole is as large as before. So the water goes down, and the satellite cools to minus three.",
+   "cap": "בחרנו מקרן שמתאים ל-200 ואט, והוא עובד טוב. ואז, יום אחד, משהו מתקלקל. המחשב מכבה כמעט הכול, ומחכה לעזרה. לזה קוראים מצב בטוח. נשארים רק 125 ואט. אבל החור נשאר גדול כמו קודם. לכן המים יורדים, והלוויין מתקרר למינוס 3."
   },
   {
    "id": "b2",
-   "t": 90.512,
-   "d": 16.761,
-   "off": 0.081,
-   "file": "b2-25f8ad9e5f.mp3",
+   "t": 162.846,
+   "d": 28.635,
+   "off": 0,
+   "file": "b2-en-ef8478-40d29943-7.wav",
    "cues": {
-    "tap": 91.762,
-    "hole": 96.721,
-    "balance": 102.716,
-    "more": 104.45
+    "fuel": 169.356,
+    "days": 175.076,
+    "hot": 176.236,
+    "cold": 181.306,
+    "every": 189.536
    },
-   "say": "On our satellite, the tap is two hundred watts from inside, and thirty more from the Earth. The hole is the radiator, a part of the wall that we left without a blanket. The balance is at twenty-one degrees. Add another hundred watts, and it climbs to forty-seven.",
-   "cap": "בלוויין שלנו הברז הוא 200 ואט מבפנים, ועוד 30 מכדור הארץ. החור הוא המקרן, חלק מהדופן שהשארנו בלי שמיכה. האיזון הוא ב-21 מעלות. הוסיפו עוד 100 ואט, והוא עולה ל-47."
+   "say": "That is dangerous: a battery this cold cannot be charged, and the fuel already freezes at plus two. So engineers plan for two days. The hot day: everything works, and the coating is old. The cold day: safe mode, and the coating is new. If the satellite is fine on both of them, it's fine on every day between them.",
+   "cap": "זה מסוכן: סוללה קרה כזאת אי אפשר לטעון, והדלק קופא כבר ב-2 מעלות. לכן מתכננים לפי שני ימים. היום החם: הכול עובד, והציפוי זקן. היום הקר: מצב בטוח, והציפוי חדש. אם הלוויין מסתדר בשניהם, הוא יסתדר בכל יום שביניהם."
+  },
+  {
+   "id": "b3",
+   "t": 192.681,
+   "d": 24.145,
+   "off": 0,
+   "file": "b3-en-ef8478-0d281a6f-7.wav",
+   "cues": {
+    "none": 195.661,
+    "small": 197.191,
+    "big": 203.741,
+    "heaters": 209.511,
+    "watts": 211.991
+   },
+   "say": "But no single radiator fits both. A small one saves the cold day, and overheats the battery on the hot day. A large one does the opposite. So we take a radiator for the hot day, and heaters for the cold day. Thirty-seven watts of heating are enough to keep the battery at ten degrees.",
+   "cap": "אבל אין מקרן אחד שמתאים לשניהם. מקרן קטן מציל את היום הקר, ומחמם מדי את הסוללה ביום החם. מקרן גדול עושה בדיוק את ההפך. לכן בוחרים מקרן ליום החם, ומחממים ליום הקר. מספיקים 37 ואט של חימום כדי לשמור על הסוללה ב-10 מעלות."
   },
   {
    "id": "c1",
-   "t": 109.273,
-   "d": 22.513,
-   "off": 0.108,
-   "file": "c1-20fa0751aa.mp3",
+   "t": 220.426,
+   "d": 27.53,
+   "off": 0,
+   "file": "c1-en-ef8478-850bb26d-7.wav",
    "cues": {
-    "safe": 112.014,
-    "breaks": 114.729,
-    "left": 120.025,
-    "know": 122.794,
-    "minus": 126.893,
-    "two": 128.708
+    "orbit": 222.386,
+    "sun": 226.946,
+    "shadow": 232.276,
+    "thin": 235.346,
+    "down": 239.396,
+    "low": 240.576,
+    "rise": 243.086
    },
-   "say": "Twenty-one degrees, every day. It sounds safe. Until a bad day. Something breaks, and the computer turns off almost everything. A hundred and twenty-five watts are left. The radiator does not know. It goes on shining, and our satellite falls to minus three. And already at plus two, the fuel in its tank turns to ice.",
-   "cap": "21 מעלות, בכל יום. נשמע בטוח. עד שמגיע יום רע. משהו מתקלקל, והמחשב מכבה כמעט הכול. נשארים 125 ואט. המקרן לא יודע. הוא ממשיך לפלוט, והלוויין שלנו יורד למינוס 3. וכבר ב-2 מעלות מעל האפס, הדלק במכל שלו קופא."
+   "say": "Now let's follow one orbit. For about an hour, the satellite is in the sunlight. Then, for thirty-five minutes, it is in the Earth's shadow. The wings are as thin as cardboard. In the shadow they drop from forty-nine degrees to minus ninety-seven. Then the Sun rises, and it all repeats, almost fifteen times a day.",
+   "cap": "עכשיו נעקוב אחרי הקפה אחת. בערך שעה הלוויין נמצא באור השמש. ואז, במשך 35 דקות, הוא בצל של כדור הארץ. הכנפיים דקות כמו קרטון. בצל הן צונחות מ-49 מעלות למינוס 97. ואז השמש זורחת, והכול חוזר על עצמו, כמעט 15 פעמים ביממה."
   },
   {
    "id": "c2",
-   "t": 133.586,
-   "d": 14.651,
-   "off": 0.108,
-   "file": "c2-3e3154f6d3.mp3",
+   "t": 248.956,
+   "d": 31.87,
+   "off": 0,
+   "file": "c2-en-ef8478-d3e6340b-7.wav",
    "cues": {
-    "pair": 137.511,
-    "hot": 138.425,
-    "cold": 141.099,
-    "heaters": 146.691
+    "body": 250.136,
+    "wide": 262.206,
+    "time": 268.806,
+    "day": 274.086,
+    "fix": 279.936
    },
-   "say": "That is why engineers never design one satellite. They design two. The hot day, when everything works. And the cold day, when almost nothing does. The radiator is for the hot one. The heaters are for the cold one.",
-   "cap": "לכן מהנדסים אף פעם לא מתכננים לוויין אחד. הם מתכננים שניים. היום החם, כשהכול עובד. והיום הקר, כשכמעט כלום לא עובד. המקרן הוא ליום החם. המחממים הם ליום הקר."
-  },
-  {
-   "id": "n1",
-   "t": 150.236,
-   "d": 23.132,
-   "off": 0.108,
-   "file": "n1-0921f8df97.mp3",
-   "cues": {
-    "ten": 153.677,
-    "radiator": 158.718,
-    "blanket": 162.078,
-    "sum": 164.443,
-    "inside": 168.126,
-    "missing": 169.968,
-    "fifty": 171.567
-   },
-   "say": "Let us count the heating for the cold day. The battery needs at least ten degrees. At ten, the radiator sends out a hundred and forty-five watts. Seventeen more leak through the blanket. Together, a hundred and sixty-two. Inside, we make only a hundred and twenty- five. Thirty-seven are missing. So we install fifty, and sleep well.",
-   "cap": "בואו נספור את החימום של היום הקר. הסוללה צריכה לפחות 10 מעלות. ב-10 מעלות המקרן שולח החוצה 145 ואט. עוד 17 דולפים דרך השמיכה. ביחד, 162. בפנים נוצרים רק 125. חסרים 37. אז מתקינים 50, וישנים בשקט."
+   "say": "And the body? It changes by about half a degree. In topic three we saw why: a heavy body stores a lot of heat. Its bath is very wide, so in thirty-five minutes the water hardly drops. And that gives us time. If the heaters don't turn on, it takes almost a day until the battery is too cold. That is enough to find the problem, and fix it.",
+   "cap": "ומה עם הגוף? הוא משתנה בערך בחצי מעלה. בנושא 3 ראינו למה: גוף כבד אוגר הרבה חום. האמבטיה שלו רחבה מאוד, ולכן ב-35 דקות המים כמעט לא יורדים. וזה נותן לנו זמן. אם המחממים לא נדלקים, עוברת כמעט יממה עד שהסוללה קרה מדי. זה מספיק כדי למצוא את התקלה, ולתקן אותה."
   },
   {
    "id": "d1",
-   "t": 175.568,
-   "d": 21.519,
-   "off": 0.108,
-   "file": "d1-255ab4d084.mp3",
+   "t": 285.126,
+   "d": 24.98,
+   "off": 0,
+   "file": "d1-en-ef8478-8ecedd57-7.wav",
    "cues": {
-    "mass": 177.248,
-    "shadow": 181.267,
-    "wings": 188.149,
-    "half": 190.622,
-    "day": 195.797
+    "heater": 285.286,
+    "thermo": 293.656,
+    "ten": 298.346,
+    "fourteen": 303.206
    },
-   "say": "And we have one more friend. Mass. In every orbit there are thirty-five minutes of shadow. The wings, thin as cardboard, fall from forty-nine degrees to minus ninety- seven. The heavy body moves by about half a degree. If the heaters ever fail, this mass gives us almost a day to repair.",
-   "cap": "ויש לנו עוד חבר אחד. המסה. בכל הקפה יש 35 דקות של צל. הכנפיים, דקות כמו קרטון, יורדות מ-49 מעלות למינוס 97. הגוף הכבד זז בערך בחצי מעלה. אם המחממים לא נדלקים, המסה הזאת נותנת לנו כמעט יממה לתקן."
+   "say": "A heater is the simplest part of the satellite: a thin wire, glued to the battery. Next to it there is a thermostat, a switch that feels the temperature. At ten degrees it closes, and the wire gets hot. At fourteen it opens, and the wire cools. No computer, and no software.",
+   "cap": "מחמם הוא החלק הפשוט ביותר בלוויין: חוט דק, שמודבק על הסוללה. לידו יש תרמוסטט, מתג שמרגיש את הטמפרטורה. ב-10 מעלות הוא נסגר, והחוט מתחמם. ב-14 הוא נפתח, והחוט מתקרר. בלי מחשב, ובלי תוכנה."
   },
   {
-   "id": "e1",
-   "t": 199.087,
-   "d": 25.766,
-   "off": 0.108,
-   "file": "e1-4ff125af8c.mp3",
+   "id": "d2",
+   "t": 311.306,
+   "d": 23.795,
+   "off": 0,
+   "file": "d2-en-ef8478-4431a912-7.wav",
    "cues": {
-    "wire": 202.205,
-    "switch": 203.321,
-    "stuck": 208.415,
-    "hours": 210.928,
-    "burned": 213.092,
-    "exploded": 218.012,
-    "pair": 222.703
+    "gap": 311.466,
+    "forty": 319.346,
+    "four": 324.836,
+    "waste": 328.946,
+    "mid": 332.276
    },
-   "say": "A heater is the simplest part on board. A thin wire, and a switch that opens when it is warm enough. But in nineteen seventy, one such switch got stuck. A tank was heated for eight hours, and the cover of its wires burned. Nobody noticed. Weeks later, on the way to the Moon, that tank exploded. This was Apollo thirteen. So today there are always two switches, one after the other.",
-   "cap": "מחמם הוא החלק הפשוט ביותר בלוויין. חוט דק, ומתג שנפתח כשכבר חם מספיק. אבל ב-1970 מתג כזה נתקע. מכל אחד חומם שמונה שעות, והציפוי של החוטים שלו נשרף. אף אחד לא שם לב. שבועות אחר כך, בדרך לירח, המכל הזה התפוצץ. זו הייתה אפולו 13. לכן היום יש תמיד שני מתגים, אחד אחרי השני."
+   "say": "The gap between the two temperatures is a decision too. With a gap of one degree, the switch works forty times a day, and wears out. With ten degrees, only four times, but the battery is warmer than it needs, and that wastes electricity. So we chose four degrees: about ten times a day.",
+   "cap": "גם ההפרש בין שתי הטמפרטורות הוא החלטה. בהפרש של מעלה אחת, המתג עובד 40 פעם ביממה, ונשחק. בהפרש של 10 מעלות, רק 4 פעמים, אבל הסוללה חמה יותר ממה שהיא צריכה, וזה מבזבז חשמל. לכן בחרנו 4 מעלות: בערך 10 פעמים ביממה."
   },
   {
-   "id": "f1",
-   "t": 227.053,
-   "d": 19.597,
-   "off": 0.108,
-   "file": "f1-db9251be76.mp3",
+   "id": "d3",
+   "t": 336.301,
+   "d": 34.93,
+   "off": 0,
+   "file": "d3-en-ef8478-61c9ded7-7.wav",
    "cues": {
-    "columbia": 228.169,
-    "inner": 234.204,
-    "closed": 241.005
+    "stuck": 338.121,
+    "apollo": 341.321,
+    "volts": 347.141,
+    "closed": 351.051,
+    "hours": 353.961,
+    "burned": 356.801,
+    "boom": 360.481,
+    "pair": 363.921,
+    "off": 370.621
    },
-   "say": "And now, back to Columbia. Behind the tiles the tap is open, thousands of watts. And the hole is on the inner side of the doors. There it can look at space, and on the way home, hide from the fire. With the doors closed, there is only water that boils and is thrown away, until it runs out.",
-   "cap": "ועכשיו, בחזרה לקולומביה. מאחורי האריחים הברז פתוח, אלפי ואטים. והחור נמצא בצד הפנימי של הדלתות. שם הוא יכול להביט בחלל, ובדרך הביתה להתחבא מהאש. כשהדלתות סגורות יש רק מים שמרתיחים וזורקים החוצה, עד שהם נגמרים."
+   "say": "And what if the switch gets stuck? It happened before the flight of Apollo thirteen. The heater of an oxygen tank got a voltage that was too high for its switch, and the switch got stuck, closed. The heater worked for eight hours, and the insulation of the wires burned. On the way to the Moon, that tank exploded. So today we connect two switches, one after the other. If one gets stuck, the other one still turns the heater off.",
+   "cap": "ומה אם המתג נתקע? זה קרה לפני הטיסה של אפולו 13. המחמם של מכל חמצן קיבל מתח גבוה מדי בשביל המתג שלו, והמתג נתקע סגור. המחמם פעל 8 שעות, והבידוד של החוטים נשרף. בדרך לירח, המכל הזה התפוצץ. לכן היום מחברים שני מתגים, אחד אחרי השני. אם אחד נתקע, השני עדיין מכבה את המחמם."
   },
   {
-   "id": "g1",
-   "t": 247.85,
-   "d": 3.051,
-   "off": 0.108,
-   "file": "g1-75fa0b601e.mp3",
+   "id": "r1",
+   "t": 374.831,
+   "d": 26.45,
+   "off": 0,
+   "file": "r1-en-ef8478-fbc86d09-7.wav",
    "cues": {
-    "open": 249.167,
-    "went": 250.578
+    "one": 377.661,
+    "two": 383.291,
+    "three": 390.871,
+    "four": 396.451
    },
-   "say": "That day, the doors opened. And the heat went out.",
-   "cap": "באותו יום הדלתות נפתחו. והחום יצא."
+   "say": "Let's go over it once more. The temperature stops where what goes out equals what comes in. We plan for two days: a radiator for the hot one, heaters for the cold one. Thin parts feel every orbit, and a heavy body gives us time. And two switches, so that one can always turn the heater off.",
+   "cap": "נסכם. הטמפרטורה נעצרת במקום שבו יוצא בדיוק מה שנכנס. מתכננים לפי שני ימים: מקרן ליום החם, ומחממים ליום הקר. חלקים דקים מרגישים כל הקפה, וגוף כבד נותן לנו זמן. ושני מתגים, כדי שתמיד יהיה מי שיכבה את המחמם."
   },
   {
-   "id": "g2",
-   "t": 253.301,
-   "d": 3.065,
-   "off": 0.108,
-   "file": "g2-a65616422e.mp3",
+   "id": "r2",
+   "t": 402.781,
+   "d": 28.33,
+   "off": 0,
+   "file": "r2-en-ef8478-05adf929-7.wav",
    "cues": {
-    "days": 254.242,
-    "landed": 255.774
+    "turn": 403.481,
+    "sim": 406.951,
+    "guess": 416.621,
+    "back": 423.661
    },
-   "say": "The two stayed for two days, and landed on wheels.",
-   "cap": "השניים נשארו יומיים, ונחתו על גלגלים."
-  },
-  {
-   "id": "f2",
-   "t": 257.765,
-   "d": 4.435,
-   "off": 0.094,
-   "file": "f2-0f839f93e0.mp3",
-   "cues": {
-    "because": 259.916,
-    "radiator": 261.421
-   },
-   "say": "A closed door ends the flight, because the door is the radiator.",
-   "cap": "דלת סגורה מסיימת את הטיסה, כי הדלת היא המקרן."
-  },
-  {
-   "id": "t1",
-   "t": 264.601,
-   "d": 5.054,
-   "off": 0.175,
-   "file": "t1-5cdabd65c8.mp3",
-   "cues": {
-    "one": 266.268
-   },
-   "say": "Three things to take with you. The temperature stops where what goes out is what comes in.",
-   "cap": "שלושה דברים לקחת. הטמפרטורה נעצרת במקום שבו יוצא מה שנכנס."
-  },
-  {
-   "id": "t2",
-   "t": 270.455,
-   "d": 4.933,
-   "off": 0.108,
-   "file": "t2-ce30e527fd.mp3",
-   "cues": {
-    "two": 270.455
-   },
-   "say": "We design for two days. A radiator for the hot one, heaters for the cold one.",
-   "cap": "מתכננים לשני ימים. מקרן ליום החם, מחממים ליום הקר."
-  },
-  {
-   "id": "t3",
-   "t": 276.187,
-   "d": 1.062,
-   "off": 0.108,
-   "file": "t3-ffa65347b8.mp3",
-   "cues": {
-    "three": 276.187,
-    "time": 276.9
-   },
-   "say": "And mass buys time.",
-   "cap": "והמסה קונה זמן."
-  },
-  {
-   "id": "t4",
-   "t": 278.449,
-   "d": 4.785,
-   "off": 0.094,
-   "file": "t4-4827cce28e.mp3",
-   "cues": {
-    "goes": 282.71
-   },
-   "say": "Now cut the radiator of our satellite in half, and see where the balance goes.",
-   "cap": "עכשיו חתכו את המקרן של הלוויין שלנו לחצי, ותראו לאן זז האיזון."
+   "say": "And now it's your turn. In the first demonstration you change the radiator of our satellite, and see where the temperature stops. Before you start, try to guess: with a hundred more watts it climbed to forty-seven degrees. Which radiator will bring it back to twenty-one: a little larger, one and a half times as large, or three times?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה משנים את המקרן של הלוויין שלנו, ורואים איפה הטמפרטורה נעצרת. לפני שמתחילים, נסו לנחש: עם עוד 100 ואט הוא עלה ל-47 מעלות. איזה מקרן יחזיר אותו ל-21: קצת יותר גדול, גדול פי אחת וחצי, או גדול פי שלושה?"
   }
  ],
  "caps": [
   [
-   0.6,
-   5.714,
+   0.62,
+   4.559,
    [
-    "אפריל 1981. בפעם הראשונה,",
-    "ספינה עם כנפיים עולה למסלול."
+    "נושא 5: מאזן החום של הלוויין שלנו."
    ]
   ],
   [
-   5.714,
-   11.51,
+   4.559,
+   8.759,
    [
-    "היא עוד לא הייתה בחלל אף פעם, גם",
-    "לא ריקה. ובפנים יש שני אנשים."
+    "כבר ראינו איזה חום נכנס, איזה חום יוצא,"
    ]
   ],
   [
-   11.51,
-   16.292,
+   8.759,
+   10.889,
    [
-    "המפקד הוא ג'ון יאנג, שכבר נהג במכונית על הירח."
+    "ואיך בוחרים ציפוי."
    ]
   ],
   [
-   17.442,
-   22.057,
+   10.889,
+   14.27,
    [
-    "פחות משעתיים אחרי השיגור מגיעה",
-    "המשימה הגדולה הראשונה."
+    "עכשיו נחבר את הכול לחשבון אחד,"
    ]
   ],
   [
-   22.057,
-   26.125,
+   14.27,
+   17.089,
    [
-    "לפתוח את שתי הדלתות של תא המטען, באורך 18 מטר."
+    "ונקבל החלטה הנדסית אמיתית:"
    ]
   ],
   [
-   26.125,
-   31.6,
+   17.089,
+   19.506,
    [
-    "אין לוויין לשחרר. אף אחד לא יוצא",
-    "החוצה. ובכל זאת, התוכנית ברורה."
+    "כמה גדול צריך להיות המקרן?"
    ]
   ],
   [
-   31.6,
-   36.252,
+   20.076,
+   23.293,
    [
-    "אם הדלתות לא נפתחות, הצוות",
-    "חוזר הביתה, באותו יום."
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   37.402,
-   40.648,
+   23.293,
+   26.742,
    [
-    "אז למה דלת סגורה מסיימת טיסה לחלל?"
+    "קודם, מה שנכנס, יוצא."
    ]
   ],
   [
-   42.798,
-   46.998,
+   26.742,
+   30.849,
    [
-    "קל לחשוב שבחלל קר, ולכן ספינה בחלל מתקררת לבד."
+    "אחר כך, היום החם והיום הקר."
    ]
   ],
   [
-   46.998,
-   50.955,
+   30.849,
+   36.36,
    [
-    "אבל הביטו פנימה. מחשבים, מנועים, שני אנשים."
+    "אחרי זה, הקפה אחת, בין שמש לצל."
    ]
   ],
   [
-   50.955,
-   55.882,
+   36.36,
+   40.141,
    [
-    "כל ואט שהם צורכים נגמר כחום.",
-    "בחוץ אין אוויר שייקח אותו."
+    "ולבסוף, מחמם עם מתג פשוט."
    ]
   ],
   [
-   55.882,
-   61.536,
+   40.911,
+   48.326,
    [
-    "וכל הספינה עטופה באריחים, שנבנו",
-    "כדי להשאיר את האש של החזרה בחוץ."
+    "בתוך הלוויין שלנו, כל מה שעובד מייצר חום: 200 ואט."
    ]
   ],
   [
-   61.536,
-   64.874,
+   48.326,
+   51.521,
    [
-    "אז הם גם משאירים את החום בפנים."
+    "עוד 30 מגיעים מכדור הארץ."
    ]
   ],
   [
-   66.424,
-   71.648,
+   51.521,
+   54.738,
    [
-    "חשבו על אמבטיה, עם ברז פתוח",
-    "וחור בתחתית. המים עולים."
+    "כלומר, הברז נותן 230 ואט."
    ]
   ],
   [
-   71.648,
-   76.602,
+   54.738,
+   61.506,
    [
-    "ככל שהם גבוהים יותר, הם",
-    "נדחפים חזק יותר דרך החור."
+    "החור הוא בעיקר המקרן, וקצת חום דולף דרך השמיכה."
    ]
   ],
   [
-   76.602,
-   83.628,
+   61.506,
+   66.727,
    [
-    "עד שיוצא בדיוק מה שנכנס. ושם הם נעצרים.",
-    "בחללית, גובה המים הוא הטמפרטורה."
+    "המים עולים, עד שיוצאת אותה כמות."
    ]
   ],
   [
-   83.628,
-   88.662,
+   66.727,
+   70.406,
    [
-    "היא תמיד מוצאת איזון. המהנדסים רק בוחרים איפה."
+    "בלוויין שלנו זה קורה ב-21 מעלות."
    ]
   ],
   [
-   90.412,
-   96.379,
+   71.176,
+   74.474,
    [
-    "בלוויין שלנו הברז הוא 200 ואט",
-    "מבפנים, ועוד 30 מכדור הארץ."
+    "לזה קוראים מאזן חום."
    ]
   ],
   [
-   96.379,
-   101.21,
+   74.474,
+   77.181,
    [
-    "החור הוא המקרן, חלק מהדופן שהשארנו בלי שמיכה."
+    "שני דברים מזיזים אותו."
    ]
   ],
   [
-   101.21,
-   107.623,
+   77.181,
+   83.753,
    [
-    "האיזון הוא ב-21 מעלות. הוסיפו",
-    "עוד 100 ואט, והוא עולה ל-47."
+    "עם עוד 100 ואט בפנים, הלוויין עולה ל-47 מעלות."
    ]
   ],
   [
-   109.173,
-   114.399,
+   83.753,
+   87.855,
    [
-    "21 מעלות, בכל יום. נשמע בטוח. עד שמגיע יום רע."
+    "עם חצי מקרן, הוא עולה ל-56."
    ]
   ],
   [
-   114.399,
-   120.127,
+   87.855,
+   92.84,
    [
-    "משהו מתקלקל, והמחשב מכבה",
-    "כמעט הכול. נשארים 125 ואט."
+    "ועם מקרן גדול פי שניים, הוא יורד למינוס 12."
    ]
   ],
   [
-   120.127,
-   126.761,
+   92.84,
+   96.51,
    [
-    "המקרן לא יודע. הוא ממשיך לפלוט,",
-    "והלוויין שלנו יורד למינוס 3."
+    "הסוללה צריכה 10 עד 30 מעלות,"
    ]
   ],
   [
-   126.761,
-   132.136,
+   96.51,
+   101.726,
    [
-    "וכבר ב-2 מעלות מעל האפס, הדלק במכל שלו קופא."
+    "ולכן היא זאת שקובעת כמה גדול יהיה המקרן."
    ]
   ],
   [
-   133.486,
-   139.093,
+   102.896,
+   104.798,
    [
-    "לכן מהנדסים אף פעם לא מתכננים",
-    "לוויין אחד. הם מתכננים שניים."
+    "הנה דוגמה."
    ]
   ],
   [
-   139.093,
-   144.269,
+   104.798,
+   109.065,
    [
-    "היום החם, כשהכול עובד. והיום",
-    "הקר, כשכמעט כלום לא עובד."
+    "מעבורת החלל ייצרה אלפי ואטים של חום,"
    ]
   ],
   [
-   144.269,
-   148.586,
+   109.065,
+   113.868,
    [
-    "המקרן הוא ליום החם. המחממים הם ליום הקר."
+    "והיא הייתה מכוסה באריחים שהשאירו את החום בפנים."
    ]
   ],
   [
-   150.136,
-   157.623,
+   113.868,
+   118.518,
    [
-    "בואו נספור את החימום של היום הקר.",
-    "הסוללה צריכה לפחות 10 מעלות."
+    "המקרנים שלה היו בצד הפנימי של דלתות תא המטען."
    ]
   ],
   [
-   157.623,
-   165.11,
+   118.518,
+   123.656,
    [
-    "ב-10 מעלות המקרן שולח החוצה 145",
-    "ואט. עוד 17 דולפים דרך השמיכה."
+    "לכן אחת המשימות הראשונות במסלול הייתה לפתוח אותן."
    ]
   ],
   [
-   165.11,
-   173.718,
+   123.656,
+   128.761,
    [
-    "ביחד, 162. בפנים נוצרים רק 125. חסרים",
-    "37. אז מתקינים 50, וישנים בשקט."
+    "אם הדלתות לא נפתחות, הצוות חוזר הביתה באותו יום."
    ]
   ],
   [
-   175.468,
-   181.401,
+   131.931,
+   137.994,
    [
-    "ויש לנו עוד חבר אחד. המסה.",
-    "בכל הקפה יש 35 דקות של צל."
+    "בחרנו מקרן שמתאים ל-200 ואט, והוא עובד טוב."
    ]
   ],
   [
-   181.401,
-   187.333,
+   137.994,
+   141.908,
    [
-    "הכנפיים, דקות כמו קרטון,",
-    "יורדות מ-49 מעלות למינוס 97."
+    "ואז, יום אחד, משהו מתקלקל."
    ]
   ],
   [
-   187.333,
-   192.964,
+   141.908,
+   147.301,
    [
-    "הגוף הכבד זז בערך בחצי מעלה.",
+    "המחשב מכבה כמעט הכול, ומחכה לעזרה."
+   ]
+  ],
+  [
+   147.301,
+   149.419,
+   [
+    "לזה קוראים מצב בטוח."
+   ]
+  ],
+  [
+   149.419,
+   152.127,
+   [
+    "נשארים רק 125 ואט."
+   ]
+  ],
+  [
+   152.127,
+   156.664,
+   [
+    "אבל החור נשאר גדול כמו קודם."
+   ]
+  ],
+  [
+   156.664,
+   161.996,
+   [
+    "לכן המים יורדים, והלוויין מתקרר למינוס 3."
+   ]
+  ],
+  [
+   162.766,
+   168.58,
+   [
+    "זה מסוכן: סוללה קרה כזאת אי אפשר לטעון,"
+   ]
+  ],
+  [
+   168.58,
+   172.25,
+   [
+    "והדלק קופא כבר ב-2 מעלות."
+   ]
+  ],
+  [
+   172.25,
+   175.675,
+   [
+    "לכן מתכננים לפי שני ימים."
+   ]
+  ],
+  [
+   175.675,
+   180.57,
+   [
+    "היום החם: הכול עובד, והציפוי זקן."
+   ]
+  ],
+  [
+   180.57,
+   184.983,
+   [
+    "היום הקר: מצב בטוח, והציפוי חדש."
+   ]
+  ],
+  [
+   184.983,
+   191.831,
+   [
+    "אם הלוויין מסתדר בשניהם, הוא יסתדר בכל יום שביניהם."
+   ]
+  ],
+  [
+   192.601,
+   196.917,
+   [
+    "אבל אין מקרן אחד שמתאים לשניהם."
+   ]
+  ],
+  [
+   196.917,
+   200.065,
+   [
+    "מקרן קטן מציל את היום הקר,"
+   ]
+  ],
+  [
+   200.065,
+   203.67,
+   [
+    "ומחמם מדי את הסוללה ביום החם."
+   ]
+  ],
+  [
+   203.67,
+   207.22,
+   [
+    "מקרן גדול עושה בדיוק את ההפך."
+   ]
+  ],
+  [
+   207.22,
+   211.421,
+   [
+    "לכן בוחרים מקרן ליום החם, ומחממים ליום הקר."
+   ]
+  ],
+  [
+   211.421,
+   214.664,
+   [
+    "מספיקים 37 ואט של חימום כדי לשמור"
+   ]
+  ],
+  [
+   214.664,
+   217.176,
+   [
+    "על הסוללה ב-10 מעלות."
+   ]
+  ],
+  [
+   220.346,
+   224.423,
+   [
+    "עכשיו נעקוב אחרי הקפה אחת."
+   ]
+  ],
+  [
+   224.423,
+   229.416,
+   [
+    "בערך שעה הלוויין נמצא באור השמש."
+   ]
+  ],
+  [
+   229.416,
+   234.615,
+   [
+    "ואז, במשך 35 דקות, הוא בצל של כדור הארץ."
+   ]
+  ],
+  [
+   234.615,
+   237.489,
+   [
+    "הכנפיים דקות כמו קרטון."
+   ]
+  ],
+  [
+   237.489,
+   241.333,
+   [
+    "בצל הן צונחות מ-49 מעלות למינוס 97."
+   ]
+  ],
+  [
+   241.333,
+   245.814,
+   [
+    "ואז השמש זורחת, והכול חוזר על עצמו,"
+   ]
+  ],
+  [
+   245.814,
+   248.306,
+   [
+    "כמעט 15 פעמים ביממה."
+   ]
+  ],
+  [
+   248.876,
+   251.081,
+   [
+    "ומה עם הגוף?"
+   ]
+  ],
+  [
+   251.081,
+   254.759,
+   [
+    "הוא משתנה בערך בחצי מעלה."
+   ]
+  ],
+  [
+   254.759,
+   260.699,
+   [
+    "בנושא 3 ראינו למה: גוף כבד אוגר הרבה חום."
+   ]
+  ],
+  [
+   260.699,
+   263.433,
+   [
+    "האמבטיה שלו רחבה מאוד,"
+   ]
+  ],
+  [
+   263.433,
+   267.078,
+   [
+    "ולכן ב-35 דקות המים כמעט לא יורדים."
+   ]
+  ],
+  [
+   267.078,
+   268.975,
+   [
+    "וזה נותן לנו זמן."
+   ]
+  ],
+  [
+   268.975,
+   272.163,
+   [
     "אם המחממים לא נדלקים,"
    ]
   ],
   [
-   192.964,
-   197.437,
+   272.163,
+   276.636,
    [
-    "המסה הזאת נותנת לנו כמעט יממה לתקן."
+    "עוברת כמעט יממה עד שהסוללה קרה מדי."
    ]
   ],
   [
-   198.987,
-   205.677,
+   276.636,
+   281.176,
    [
-    "מחמם הוא החלק הפשוט ביותר בלוויין.",
-    "חוט דק, ומתג שנפתח כשכבר חם מספיק."
+    "זה מספיק כדי למצוא את התקלה, ולתקן אותה."
    ]
   ],
   [
-   205.677,
-   213.08,
+   285.046,
+   290.614,
    [
-    "אבל ב-1970 מתג כזה נתקע. מכל אחד חומם",
-    "שמונה שעות, והציפוי של החוטים שלו נשרף."
+    "מחמם הוא החלק הפשוט ביותר בלוויין: חוט דק,"
    ]
   ],
   [
-   213.08,
-   218.877,
+   290.614,
+   292.945,
    [
-    "אף אחד לא שם לב. שבועות אחר כך,",
+    "שמודבק על הסוללה."
+   ]
+  ],
+  [
+   292.945,
+   298.185,
+   [
+    "לידו יש תרמוסטט, מתג שמרגיש את הטמפרטורה."
+   ]
+  ],
+  [
+   298.185,
+   302.448,
+   [
+    "ב-10 מעלות הוא נסגר, והחוט מתחמם."
+   ]
+  ],
+  [
+   302.448,
+   306.702,
+   [
+    "ב-14 הוא נפתח, והחוט מתקרר."
+   ]
+  ],
+  [
+   306.702,
+   310.456,
+   [
+    "בלי מחשב, ובלי תוכנה."
+   ]
+  ],
+  [
+   311.226,
+   315.704,
+   [
+    "גם ההפרש בין שתי הטמפרטורות הוא החלטה."
+   ]
+  ],
+  [
+   315.704,
+   321.66,
+   [
+    "בהפרש של מעלה אחת, המתג עובד 40 פעם ביממה, ונשחק."
+   ]
+  ],
+  [
+   321.66,
+   325.353,
+   [
+    "בהפרש של 10 מעלות, רק 4 פעמים,"
+   ]
+  ],
+  [
+   325.353,
+   330.689,
+   [
+    "אבל הסוללה חמה יותר ממה שהיא צריכה, וזה מבזבז חשמל."
+   ]
+  ],
+  [
+   330.689,
+   335.451,
+   [
+    "לכן בחרנו 4 מעלות: בערך 10 פעמים ביממה."
+   ]
+  ],
+  [
+   336.221,
+   338.958,
+   [
+    "ומה אם המתג נתקע?"
+   ]
+  ],
+  [
+   338.958,
+   342.962,
+   [
+    "זה קרה לפני הטיסה של אפולו 13."
+   ]
+  ],
+  [
+   342.962,
+   349.575,
+   [
+    "המחמם של מכל חמצן קיבל מתח גבוה מדי בשביל המתג שלו,"
+   ]
+  ],
+  [
+   349.575,
+   351.612,
+   [
+    "והמתג נתקע סגור."
+   ]
+  ],
+  [
+   351.612,
+   357.084,
+   [
+    "המחמם פעל 8 שעות, והבידוד של החוטים נשרף."
+   ]
+  ],
+  [
+   357.084,
+   361.103,
+   [
     "בדרך לירח, המכל הזה התפוצץ."
    ]
   ],
   [
-   218.877,
-   225.203,
+   361.103,
+   366.658,
    [
-    "זו הייתה אפולו 13. לכן היום יש",
-    "תמיד שני מתגים, אחד אחרי השני."
+    "לכן היום מחברים שני מתגים, אחד אחרי השני."
    ]
   ],
   [
-   226.953,
-   232.776,
+   366.658,
+   371.581,
    [
-    "ועכשיו, בחזרה לקולומביה. מאחורי",
-    "האריחים הברז פתוח, אלפי ואטים."
+    "אם אחד נתקע, השני עדיין מכבה את המחמם."
    ]
   ],
   [
-   232.776,
-   238.086,
+   374.751,
+   377.701,
    [
-    "והחור נמצא בצד הפנימי של הדלתות.",
-    "שם הוא יכול להביט בחלל,"
+    "נסכם."
    ]
   ],
   [
-   238.086,
-   244.937,
+   377.701,
+   383.349,
    [
-    "ובדרך הביתה להתחבא מהאש. כשהדלתות סגורות",
-    "יש רק מים שמרתיחים וזורקים החוצה,"
+    "הטמפרטורה נעצרת במקום שבו יוצא בדיוק מה שנכנס."
    ]
   ],
   [
-   244.937,
-   247.0,
+   383.349,
+   388.448,
    [
-    "עד שהם נגמרים."
+    "מתכננים לפי שני ימים: מקרן ליום החם,"
    ]
   ],
   [
-   247.75,
-   251.251,
+   388.448,
+   390.9,
    [
-    "באותו יום הדלתות נפתחו. והחום יצא."
+    "ומחממים ליום הקר."
    ]
   ],
   [
-   253.201,
-   256.715,
+   390.9,
+   396.476,
    [
-    "השניים נשארו יומיים, ונחתו על גלגלים."
+    "חלקים דקים מרגישים כל הקפה, וגוף כבד נותן לנו זמן."
    ]
   ],
   [
-   257.665,
-   262.551,
+   396.476,
+   401.631,
    [
-    "דלת סגורה מסיימת את הטיסה, כי הדלת היא המקרן."
+    "ושני מתגים, כדי שתמיד יהיה מי שיכבה את המחמם."
    ]
   ],
   [
-   264.501,
-   270.005,
+   402.701,
+   404.809,
    [
-    "שלושה דברים לקחת. הטמפרטורה",
-    "נעצרת במקום שבו יוצא מה שנכנס."
+    "ועכשיו תורכם."
    ]
   ],
   [
-   270.355,
-   275.737,
+   404.809,
+   411.035,
    [
-    "מתכננים לשני ימים. מקרן ליום",
-    "החם, מחממים ליום הקר."
+    "בהדגמה הראשונה משנים את המקרן של הלוויין שלנו,"
    ]
   ],
   [
-   276.087,
-   277.599,
+   411.035,
+   414.511,
    [
-    "והמסה קונה זמן."
+    "ורואים איפה הטמפרטורה נעצרת."
    ]
   ],
   [
-   278.349,
-   283.584,
+   414.511,
+   417.567,
    [
-    "עכשיו חתכו את המקרן של הלוויין",
-    "שלנו לחצי, ותראו לאן זז האיזון."
+    "לפני שמתחילים, נסו לנחש:"
+   ]
+  ],
+  [
+   417.567,
+   422.019,
+   [
+    "עם עוד 100 ואט הוא עלה ל-47 מעלות."
+   ]
+  ],
+  [
+   422.019,
+   427.002,
+   [
+    "איזה מקרן יחזיר אותו ל-21: קצת יותר גדול,"
+   ]
+  ],
+  [
+   427.002,
+   431.46,
+   [
+    "גדול פי אחת וחצי, או גדול פי שלושה?"
    ]
   ]
  ],
  "clips": {
-  "fire": 138,
-  "rise": 228,
-  "cabin": 180,
-  "land": 162
+  "ocean": 330
  }
 }
