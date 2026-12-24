@@ -365,7 +365,7 @@ console.log('1. the navigation');
     return [].map.call(document.querySelectorAll('main .crss>*'), (n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.right)]; }).concat([['the daily practice', Math.round(day.left), Math.round(day.right)], ['the row', Math.round(box.left), Math.round(box.right)]]);
   });
   const last = out[out.length - 3], day = out[out.length - 2], first = out[0];
-  check('and three windows (the in-person system is the third) stand whole beside the daily practice', out.length === 5 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
+  check('and the windows of the digital courses stand whole beside the daily practice, with none for the in-person system', out.length === 4 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
   await done('navigation, admin phone');
 }
 {
@@ -400,29 +400,23 @@ console.log('2. the courses');
   await done('the first visit');
 }
 {
-  /* the staff of an in-person course keep the digital course, and its system is one more window beside it */
+  /* the staff of an in-person course keep the digital course. Its system is not a window among the courses: it is reached from the letter (the user, 2026-12-24) */
   const { page, done } = await open('/', { note: STAFF });
   check('the staff of an in-person course keep the digital course: its window and "להמשיך" stay in the campus', new RegExp(DONE1 + ' מתוך ' + LESSONS).test(await text(page, tile('apollo'))) && /^#\/lesson\//.test(await page.getAttribute(LEAD + ' .btn', 'href')));
-  await page.click(tile('sys'));
-  await page.waitForFunction(() => /מערכת/.test(document.querySelector('#lead h1').textContent));
-  check('and its system is one more window, straight into it', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי/.test(await text(page, tile('sys'))) && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, LEAD));
+  check('its system is no window among the digital courses, and one row under the letter leads to it', await count(page, tile('sys')) === 0 && await count(page, 'main a[href="#/sys"]') === 0 && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, 'main .crss'));
   await done('the courses, staff');
 }
 /* A trainee of the in-person course learns its course in the course system only (the user, 2026-12-20: trainees and
-   self-learners are two separate audiences, and the staff see only the record of the system). The campus's copy of that
-   course leads to the system from every place; what the trainee learnt in the campus before stays as it is. */
+   self-learners are two separate audiences, and the staff see only the record of the system). The campus shows such an
+   account the other digital courses only, and every address of its copy of that course leads to the system; what the trainee learnt in the campus before stays as it is. */
 {
   const before = partway();
   const { page, done } = await open('/', { note: TRAINEE, store: before });
-  check('a trainee: the window of the course says that it is learnt in its system, with no progress of the campus on it',
-    /במערכת הקורס/.test(await text(page, tile('apollo'))) && !/\d/.test(await text(page, tile('apollo'))) && await count(page, tile('apollo') + ' .p') === 0, await text(page, tile('apollo')));
-  check('a trainee: "continue" is one step, to the system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /לומדים במערכת/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
-  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
-  check('a trainee: the window already is the way into the system, so there is no second one for it', await count(page, tile('sys')) === 0);
+  check('a trainee: the course of the class is no window of the campus, and neither is its system', await count(page, tile('apollo')) === 0 && await count(page, tile('sys')) === 0 && await count(page, 'main .crss .crs') >= 1, await text(page, 'main .crss'));
+  check('a trainee: the home says where the course is learnt, with one step into its system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי שלך/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
+  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/ap"], main a[href^="#/exam/ap"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
   check('a trainee: what was learnt in the campus before still comes back in the daily practice', await page.getAttribute('main a.day', 'href') === '#/practice/go');
   await shot(page, 'home-trainee');
-  await page.click(tile('apollo')); await drawn(page);
-  check('a trainee: a press on the window opens the system', await where(page) === '#/sys');
   /* every address of the digital copy opens the same screen of the system */
   for (const [from, to] of [['/course/apollo', '#/sys/course'], ['/lesson/' + ch2.id + '/' + ch2.lessons[2].id, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id],
     ['/lesson/' + ch1.id + '/open', '#/sys/lesson/' + ch1.id + '/open'], ['/exam/' + ch1.id, '#/sys/exam/' + ch1.id], ['/media/' + ch1.id + '/podcast', '#/sys/media/' + ch1.id + '/podcast']]) {
@@ -431,7 +425,7 @@ console.log('2. the courses');
     check('a trainee: ' + from + ' opens ' + to, await where(page) === to, await where(page));
   }
   await go(page, '/courses');
-  check('a trainee: so does the course in the list of all the courses', await page.getAttribute('main a.win[data-course="apollo"]', 'href') === '#/sys' && /במערכת הקורס/.test(await text(page, 'main a.win[data-course="apollo"]')), await page.getAttribute('main a.win[data-course="apollo"]', 'href'));
+  check('a trainee: the list of all the courses holds the digital courses only, without the course of the class', await count(page, 'main a.win[data-course]') >= 1 && await count(page, 'main [data-course="apollo"], main a[href="#/sys"]') === 0, await hrefs(page, 'main a.win'));
   await go(page, '/me');
   const mine = 'main .mc[data-my="apollo"]';
   check('a trainee: the screen of the progress says that the progress of the course is in its system, and keeps what was learnt in the campus',
@@ -447,7 +441,7 @@ console.log('2. the courses');
   await go(page, '/practice');
   check('a new trainee: the daily practice says it is in the course system, and leads there', /התרגול שלך נמצא במערכת הקורס/.test(await text(page, 'main .lead')) && await page.getAttribute('main .lead .btn', 'href') === '#/sys/practice' && await count(page, 'main a[href^="#/lesson/"]') === 0, await text(page, 'main .lead'));
   await go(page, '/me');
-  check('a new trainee: the screen of the progress leads to the progress in the system, and counts no topics of the campus', await page.getAttribute('main .mc[data-my="apollo"] .mc-h a.btn', 'href') === '#/sys/me' && await count(page, 'main .mc[data-my="apollo"] .mc-l') === 0 && !/סיימת/.test(await text(page, 'main .hello')), await text(page, 'main .hello'));
+  check('a new trainee: the screen of the progress is about the campus only', await count(page, 'main .mc[data-my="apollo"]') === 0 && !/סיימת/.test(await text(page, 'main .hello')), await text(page, 'main'));
   await done('the courses, new trainee');
 }
 {

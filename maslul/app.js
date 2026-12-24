@@ -72,15 +72,15 @@
   function locked(c) { return !!c && has(cz().x, c.cat.id) && !has(cz().e, c.cat.id) && !runs(c); }
   /* [Apollo adaptation] A trainee of the in-person course learns its course in the course system only (the user,
      2026-12-20: trainees and self-learners are two separate audiences, and the staff of the course see only the record
-     of the system). For such an account the campus's copy of that course leads to the system: its card, its "continue"
-     and every address of its lessons (route()). The staff, an admin and who runs the digital course keep both, and the
+     of the system). For such an account the campus does not list that course, and every address of its lessons leads
+     to the system (route()); until another course is begun, the home says where the course is (step()). The staff, an admin and who runs the digital course keep both, and the
      campus record that such an account already has stays as it is. */
   function away(c) { var h = hint() || {}; return !!c && c === COURSES[SYS_COURSE] && !!h.t && !h.a && !h.s && !h.g && !runs(c); }
   function courseHref(c) { return away(c) ? '#/sys' : '#/course/' + c.id; }
   function manages() { var h = hint() || {}; return !!(h.a || h.o || h.cm); }       /* the management screens (#/manage): an admin, who is responsible for a course, a commander */
   function manageWord(long) { var h = hint() || {}; return h.a || h.o ? (long ? 'ניהול הקמפוס' : 'ניהול') : 'האנשים שלי'; }   /* the row's name: an account that is only a commander has its people there */
   function digCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(function (c) { return seen(c) && !locked(c); }); }
-  function shownCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(seen); }   /* with the locked ones, for the list */
+  function shownCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(function (c) { return seen(c) && !away(c); }); }   /* with the locked ones, for the list. Digital courses only: the in-person system is never a window among them (the user, 2026-12-24) */
   function use(c) { if (c) { C = c; DIG.course = '#/course/' + c.id; } return C; }
   function courseNow(s) {                         /* the course the learner is in: of the last chapter, else the first open */
     function here(c) { return seen(c) && !locked(c) && !away(c); }      /* a course learnt in its system is the last choice */
@@ -732,7 +732,7 @@
      tools/build_maslul.py. It fills the screen of the course (walls/) and is its round window (covers/), the same for every learner,
      and nobody changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
-  var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp?d=1';
+  var SYS_WALL = '../assets/walls/dish.webp?d=1';
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
      sides (a course), 'list' a long screen of rows. from: the round window that was pressed, or its place (door()): the photograph
@@ -902,6 +902,7 @@
     var h = hint() || {}, st = SYS_LINKS.staff, o = COURSES[SYS_COURSE], out;
     if (!SP.sys) return [{ u: setHref(), n: 'הגדרות' }, member() ? { u: '#/sys', n: 'מערכת ' + o.name } : { u: '#/in-person', n: 'קורסים פרונטליים' },
       { u: '#/contact', n: 'יצירת קשר' }, { u: '#/request-course', n: 'בקשה לקורס חדש' }];
+    if (!member()) return [{ u: '../account/index.html', n: 'החשבון שלי' }, { u: '#/', n: 'קמפוס חלל' }];      /* the door of the system (sysGate) */
     out = h.t || h.k ? [{ u: SYS_LINKS.checkin, n: 'נוכחות' }] : [];
     out.push({ u: SYS_LINKS.riki, n: 'מלמדים את ריקי' });
     if (h.a || h.l) out.push({ u: st + '/requests', n: 'בקשות הצטרפות' }, { u: st + '/team', n: h.a ? 'סגל והרשאות' : 'סגל המחזור' });
@@ -916,7 +917,7 @@
     var P = bare ? [] : places(pr), M = menuRows(), on = hereIn(P), at = on < 0 ? hereIn(M) : -1;
     var n = (hint() || {}).n || '', w = roleWord();
     function row(cls, r, me) { return '<a class="' + cls + '" href="' + r.u + '"' + (r.m ? ' data-m="' + r.m + '"' : '') + (me ? ' aria-current="page"' : '') + '>' + esc(r.n) + (r.b || '') + '</a>'; }
-    return '<header class="bar" id="bar" data-n="' + P.length + '"><a class="brand" href="' + SP.home + '">' + (SP.sys ? MARK + '<b>אפולו</b>' : LOGO) + '</a>' + EMBLEMS +
+    return '<header class="bar" id="bar" data-n="' + P.length + '"><a class="brand" href="' + SP.home + '">' + (SP.sys ? MARK + '<b>מערכת אפולו</b>' : LOGO) + '</a>' + EMBLEMS +
       (bare ? '' : '<nav class="nav only-d" aria-label="ניווט ראשי">' + P.map(function (r, i) { return row('nav-i', r, i === on); }).join('') + '</nav>') +
       '<div class="who"><button type="button" class="av" data-who aria-expanded="false" aria-controls="whoMenu" aria-label="' + esc(n ? 'החשבון של ' + n : 'החשבון שלי') + '">' + letter() + '</button>' +
       '<div class="menu" id="whoMenu" hidden>' + (n || w ? '<p class="menu-h"><b>' + esc(n || 'החשבון שלי') + '</b>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</p>' : '') +
@@ -928,12 +929,11 @@
     return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
   }
   /* the address whose place the navigation marks: the commanders' view of a trainee belongs to the commanders' system; in
-     the campus a course, the in-person courses and their system seen by somebody not in its course (its join card) are
-     all reached from "הקורסים" and belong to it */
+     the campus a course and the in-person courses are both reached from "הקורסים" and belong to it */
   function navHere() {
     var h = location.hash || '#/';
     if (h === VIEW_HASH) return SYS_LINKS.staff;
-    if (!SP.sys && (/^#\/sys(\/|$)/.test(h) || /^#\/courses?(\/|$)/.test(h))) return '#/';
+    if (!SP.sys && /^#\/courses?(\/|$)/.test(h)) return '#/';
     return h;
   }
   function navScore(h, u, m) { m = m || u; return h === u ? 1e3 : m !== SP.home && (h === m || h.indexOf(m + '/') === 0) ? m.length : 0; }      /* the home is only itself: every address of the system begins with it */
@@ -1064,8 +1064,8 @@
   function topicsText(n) { return n === 1 ? 'נושא אחד' : n + ' נושאים'; }
   function sumMin(list) { return list.reduce(function (a, L) { return a + (+L.min || 0); }, 0); }
   function begun(s) { return digCourses().some(function (o) { return inCourse(o, function () { return anyStarted(s); }); }); }   /* something was learnt already, in some course */
-  /* the courses this learner is in: chosen as theirs, begun, or learned in the course system */
-  function mineOf(s, o) { return !locked(o) && (away(o) || has(cz().e, o.id) || inCourse(o, function () { return anyStarted(s); })); }
+  /* the courses this learner is in: chosen as theirs, or begun. One that is learned in the course system counts only by what was learned of it here */
+  function mineOf(s, o) { return !locked(o) && (!away(o) && has(cz().e, o.id) || inCourse(o, function () { return anyStarted(s); })); }
   function allTopics(o) { return o.chapters.reduce(function (a, c) { return a.concat(c.lessons); }, []); }
   /* new words take the place of the old ones: they go, and the new ones come in (fx.css). Quick presses leave only the last,
      and from the keyboard they are simply there */
@@ -1077,7 +1077,7 @@
 
   /* ---------- the next step in a course (C): the words of a home screen and its one button ---------- */
   function step(s) {
-    if (!SP.sys && away(C)) return { h: C.name, p: 'את הקורס לומדים במערכת שלו, יחד עם המחזור.', b: 'למערכת הקורס', u: '#/sys' };
+    if (!SP.sys && away(C)) return { h: 'מערכת ' + C.name, p: 'הקורס הפרונטלי שלך, עם לוח הזמנים, הנוכחות והתרגול של המחזור. הקורסים כאן למטה הם ללימוד עצמי.', b: 'למערכת הקורס', u: '#/sys' };
     if (!anyStarted(s)) return { h: SP.sys ? C.chapters[0].why : C.name, p: SP.sys ? 'פרק 1, ' + C.chapters[0].short + '.' : C.cat.line || C.cat.what, b: 'להתחיל', u: chHref(s, C.chapters[0]) };
     var n = nowStep(s), ch = n.ch;
     if (n.L) {
@@ -1184,34 +1184,32 @@
   }
   function courseSmall(s, o) {
     if (locked(o)) return 'בהזמנה בלבד';
-    if (away(o)) return 'במערכת הקורס';
     var a = courseAt(s, o);
     return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : a.of && a.dn === a.of ? 'הושלם' : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
   }
   function campus() {
-    var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), sys = COURSES[SYS_COURSE], many = list.length > ROW, row = list;
+    var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), many = list.length > ROW, row = list;
     if (open.length && !member() && !manages() && !begun(s)) { firstVisit(s, open); return; }
     var L = open.map(function (o) { return o.id; });
-    if (member() && !open.some(away)) L.push('sys');                       /* [Apollo adaptation] the system of the in-person course, for who belongs to it */
-    if (L.indexOf(HOME) < 0) HOME = L.indexOf(C.id) >= 0 ? C.id : L[0] || null;
+    if (L.indexOf(HOME) < 0) HOME = L.indexOf(C.id) >= 0 ? C.id : away(C) ? null : L[0] || null;      /* [Apollo adaptation] a trainee who began nothing here: no window is chosen, and the words lead to the system */
     if (many) {                                  /* first the ones this learner is in, and always the one that is chosen */
       row = list.filter(function (o) { return mineOf(s, o); }).concat(list.filter(function (o) { return !mineOf(s, o); })).slice(0, ROW - 1);
       if (COURSES[HOME] && row.indexOf(COURSES[HOME]) < 0) row[row.length - 1] = COURSES[HOME];
     }
     function words(id) {
+      if (!id && away(C)) { var y = step(s); y.pic = SYS_WALL; return y; }
       if (!id) return { h: 'עוד אין קורס פתוח', p: 'כשאחראי קורס יזמין אותך אליו, הקורס יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
-      if (id === 'sys') return { h: 'מערכת ' + sys.name, p: 'לוח הזמנים, הנוכחות והתרגול של המחזור.', b: 'למערכת הקורס', u: '#/sys', pic: SYS_WALL };
-      return inCourse(COURSES[id], function () { var x = step(s); x.pic = away(C) ? SYS_WALL : C.cat.wall; if (!away(C)) x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
+      return inCourse(COURSES[id], function () { var x = step(s); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
     }
     function tile(id, pic, name, sm, f) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
     var x = words(HOME);
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss" role="group" aria-label="הקורסים">' +
       row.map(function (o) {
         return locked(o) ? '<div class="crs lock" data-course="' + o.id + '" title="הקורס נפתח למי שאחראי הקורס הזמין אליו.">' + porthole(o.cat.cover, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>בהזמנה בלבד</small></div>'
-          : tile(o.id, away(o) ? SYS_COVER : o.cat.cover, o.name, courseSmall(s, o), courseAt(s, o).f);
-      }).join('') + (L.indexOf('sys') >= 0 ? tile('sys', SYS_COVER, 'מערכת ' + sys.name, 'הקורס הפרונטלי', 0) : '') +
+          : tile(o.id, o.cat.cover, o.name, courseSmall(s, o), courseAt(s, o).f);
+      }).join('') +
       (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
-      '</div>' + (open.length && !(pr.k === 'new' && open.some(away)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
+      '</div>' + (open.length && !(pr.k === 'new' && away(C)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
     photo(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
@@ -1256,7 +1254,7 @@
   function allCourses() {
     var s = state(), pr = practice(s), list = shownCourses();
     APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + wallOf(list, function (o, w) {
-      var a = courseAt(s, o), in_ = '<img src="' + esc(away(o) ? SYS_WALL : o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || away(o) || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
+      var a = courseAt(s, o), in_ = '<img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
       return locked(o) ? '<div class="win lock' + w + '" data-course="' + o.id + '">' + in_ + '</div>' : '<a class="win' + w + '" data-course="' + o.id + '" href="' + courseHref(o) + '">' + in_ + '</a>';
     }) + '</main>' + tabbar(pr);
   }
@@ -2620,11 +2618,10 @@
   }
   /* someone who is not in the course: what the system is, and how to join; who asked already sees that the request waits */
   function sysGate() {
-    var pr = practice(digState());
-    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml((hint() || {}).q
-      ? { h: 'הבקשה שלך מחכה לאישור', p: 'סגל הקורס עובר על הבקשות. אחרי האישור ייפתחו כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח.', b: 'לבקשה שלי', u: '../account/index.html', more: ['#/', 'לקורסים הדיגיטליים'] }
+    APP.innerHTML = bar(null, true) + '<main class="home" id="main"><div class="lead">' + leadHtml((hint() || {}).q
+      ? { h: 'הבקשה שלך מחכה לאישור', p: 'סגל הקורס עובר על הבקשות. אחרי האישור ייפתחו כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח.', b: 'לבקשה שלי', u: '../account/index.html', more: ['#/', 'לקורסים הדיגיטליים בקמפוס'] }
       : { h: 'מערכת הקורס פתוחה לחניכים ולסגל', p: 'כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח. מי שבקורס מגיש בקשת הצטרפות מהחשבון, והסגל מאשר אותה.',
-        b: 'לבקשת הצטרפות', u: '../account/index.html#join', more: ['#/in-person', 'לקורסים הפרונטליים'] }) + '</div></main>' + tabbar(pr);
+        b: 'לבקשת הצטרפות', u: '../account/index.html#join', more: ['#/', 'לקורסים הדיגיטליים בקמפוס'] }) + '</div></main>';
     photo(SYS_WALL); gateWait();
   }
 
@@ -4512,9 +4509,8 @@
      details with their editing. The progress is read from the campus record of this browser; the details from the
      account, and saved to it (campus.register, as on the account page). */
   function myStats(s) {
-    var L = 0, of = 0, X = 0, cards = 0, all = digCourses(), mine = all.filter(function (o) { return mineOf(s, o); });
+    var L = 0, of = 0, X = 0, cards = 0, all = digCourses().filter(function (o) { return !away(o) || mineOf(s, o); }), mine = all.filter(function (o) { return mineOf(s, o); });
     (mine.length ? mine : all).forEach(function (o) {      /* "your courses": the ones this screen lists as the learner's; all the open ones while none is started */
-      if (away(o) && !inCourse(o, function () { return anyStarted(s); })) return;      /* learnt in its system, and nothing of it in the campus: not counted here */
       o.chapters.forEach(function (ch) { var p = progress(s, ch); L += p.done; of += p.of; if (p.passed) X++; });
     });
     Object.keys(s.cards || {}).forEach(function (id) { if (s.cards[id] && CH_OF[s.cards[id].topic]) cards++; });
@@ -4658,7 +4654,7 @@
     }).then(function () { lsSet('campus:sky', { acct: u, n: n }); }, function () { /* without its stars the screen is as it is */ });
   }
   function myScreen() {
-    var s = state(), pr = practice(s), st = myStats(s), all = digCourses();
+    var s = state(), pr = practice(s), st = myStats(s), all = digCourses().filter(function (o) { return !away(o) || mineOf(s, o); });
     var mine = all.filter(function (o) { return mineOf(s, o); }).sort(function (a, b) { return (b.id === C.id) - (a.id === C.id); }), rest = all.length - mine.length;      /* the course the learner is in comes first */
     MY.edit = false;
     APP.innerHTML = bar(pr) + '<canvas class="sky-me" aria-hidden="true"></canvas><main class="wrap my sky" id="main"><div class="my-g"><div class="my-m">' +
@@ -4825,6 +4821,8 @@
     });
   }
 
+  /* the two spaces have two names: on the tab of the browser, and under the icon when the screen is saved on a phone as an app */
+  function spaceName(n) { var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); document.title = n; if (m) m.setAttribute('content', n); }
   /* ---------- the router ---------- */
   function route() {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, mo = moonWas();
@@ -4845,8 +4843,9 @@
       use(COURSES[m[1]]);
     }
     if (SP !== was || C !== wasC) VIEW = {};
+    spaceName(sys ? 'מערכת אפולו' : 'קמפוס חלל');
     BG_ASKED = false;
-    if (sys && !member()) { SP = DIG; use(courseNow(digState())); sysGate(); }
+    if (sys && !member()) sysGate();
     else if ((m = /^#\/(?:sys\/)?lesson\/([a-z]{2,3}\d\d)\/(open|sum|L\d+)(?:\/s(\d+))?$/.exec(h))) chapterScreen(m[1], m[2], m[3] ? +m[3] : null);
     else if ((m = /^#\/(?:sys\/)?exam\/([a-z]{2,3}\d\d)$/.exec(h))) exam(m[1]);
     else if ((m = /^#\/(?:sys\/)?exam\/([a-z]{2,3}\d\d)\/gaps$/.exec(h))) examGaps(m[1]);

@@ -21,9 +21,10 @@
      /admin/            the dashboard's empty frame (its numbers come from the database, which checks the role)
      /apollo-system/    the in-person system's frame: entrance, schedule, attendance, staff (each asks the database itself)
      /api/              functions that check the caller themselves
-   Where a visitor is sent: the campus address itself ("/" or "/index.html", with no query or with ?to=sys) leads to the
-   landing page /welcome/, which says what the campus is and has the sign-up and sign-in buttons. Every other closed
-   address leads to the sign-in page, which brings the person back to the address after signing in. Somebody who has
+   Where a visitor is sent: the campus address itself ("/" or "/index.html", with no query or with ?to=<screen>) leads to
+   the landing page /welcome/, which says what the campus is and has the sign-up and sign-in buttons. A screen of the
+   in-person system of Apollo (?to=sys…) leads to the system's own entrance: the sign-in page with the name and the picture
+   of the system, and the same accounts (the user, 2026-12-24). Every other closed address leads to the sign-in page, which brings the person back to the address after signing in. Somebody who has
    signed in on this browser before is not a visitor even when the door's cookie has run out: the account script keeps a
    second cookie, `campus_known` (it holds only "1", and goes at sign-out), and such a browser goes through the sign-in
    page, which renews the door cookie and comes straight back without a stop.
@@ -129,6 +130,8 @@ function landingFor(request, url, reason) {
   const keys = [...url.searchParams.keys()], to = url.searchParams.get('to');
   if (keys.length && !(keys.length === 1 && to && /^[\w\/-]+$/.test(to))) return null;
   if (knownBrowser(request)) return null;
+  /* the in-person system has an entrance of its own: its sign-in, not the campus's landing page (the user, 2026-12-24) */
+  if (to && /^sys(?:\/|$)/.test(to)) return SIGN_IN_PAGE + '?next=' + encodeURIComponent('/?to=' + to);
   return LANDING_PAGE + (to ? '?to=' + to : '');
 }
 

@@ -2011,6 +2011,18 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door>details summary{display:inline-flex;align-items:center;min-height:44px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:4px;list-style:none}
 :root[data-ui=new] .door>details summary::-webkit-details-marker{display:none}
 :root[data-ui=new] .door>details ul{margin:12px 0 0;padding:16px 20px;border-radius:16px;background:rgba(4,8,22,.88);font-size:14px;line-height:1.55;color:#EDF2FF}
+/* the entrance of the in-person system (sys-door, campus/account.html): the same screen with the system's name and the photograph
+   of its home, placed as it is there (#bg in maslul/app.css), so it does not move when the system opens */
+:root[data-ui=new].sys-door.way-in .topbar .brand{display:flex;align-items:center;gap:10px}
+:root[data-ui=new].sys-door.way-in .topbar .brand b{display:block;white-space:nowrap;font-size:22px;font-weight:600;color:#FFFFFF}
+:root[data-ui=new].sys-door.way-in .topbar .logo-mark{width:auto;height:32px}
+:root[data-ui=new].sys-door.going .door-v img{animation:none}
+@media (max-width:760px){
+  :root[data-ui=new].sys-door .door-v img{height:72%;object-position:20% 50%}
+  :root[data-ui=new].sys-door .door-v::after{background:linear-gradient(rgba(2,4,11,.3),rgba(2,4,11,.66) 26%,rgba(2,4,11,.8) 60%,#02040B 72%)}
+  :root[data-ui=new].sys-door.way-in .topbar .brand b{font-size:18px}
+  :root[data-ui=new].sys-door.way-in .topbar .logo-mark{height:28px}
+}
 /* a user name and a password, under the button of Google (userForm in campus/app.js). They come in quietly, once the site knows that this way is on */
 :root[data-ui=new] .door .signin .si-user,:root[data-ui=new] .door .signin .si-user form{width:100%;max-width:340px}
 :root[data-ui=new] .door .signin .si-user form{display:grid;gap:12px;margin-top:26px;animation:door-fade .4s ease both}
@@ -2184,7 +2196,22 @@ main:focus{outline:none}
 <a class="skip-link" href="#app" onclick="var m=document.getElementById('app');if(m){m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()}return false">דילוג לתוכן</a>
 <!-- the picture of the way in (.door-v in engine/maslul.css): only there, and from the first moment of the page -->
 <template id="view"><picture class="door-v" aria-hidden="true"><source media="(max-width:760px)" srcset="../assets/entry/open-m.webp"><img src="../assets/entry/open.webp" alt="" decoding="sync"></picture></template>
+<!-- the entrance of the in-person system: its name and its photograph, the one of its home (#/sys), in place of the campus's -->
+<template id="sysMark"><svg class="logo logo-mark" viewBox="5 5 90 90" aria-hidden="true"><g class="logo-t1"><path d="M81.62,27.86A38.6 38.6 0 1 1 73.76,19.58" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="73.76" cy="19.58" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t2"><path d="M70.01,74.71A31.8 31.8 0 1 1 77.54,65.9" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="77.54" cy="65.9" r="6.2" fill="var(--lg-b)"/></g><g class="logo-t3"><path d="M25.08,51.96A25 25 0 1 1 28.35,62.5" fill="none" stroke="var(--lg-a)" stroke-width="4.4"/><circle cx="28.35" cy="62.5" r="6.2" fill="var(--lg-b)"/></g></svg><b>מערכת אפולו</b></template>
 <script>
+/* sysAt(address): the screen of the in-person system (#/sys…) that an address of this site opens, or ''. The page is the system's
+   entrance (sys-door) when such a screen waits for the sign-in, and on the course's own address when nothing else waits */
+function sysAt(to) {
+  var m = /^\/(?:index\.html|maslul\/)?(?:\?to=|#\/)(sys(?:(?:\/|%2F)[\w%\/-]*)?)$/i.exec(to || '');
+  return m ? '#/' + m[1].replace(/%2F/gi, '/') : '';
+}
+(function () {
+  var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
+  try { to = q ? decodeURIComponent(q[1]) + (/^#\//.test(location.hash) ? location.hash : '') : (JSON.parse(sessionStorage.getItem('campus-next')) || {}).to || ''; } catch (e) { /* no page waits */ }
+  if (!(to ? sysAt(to) : /^apollo-course-il\./.test(location.hostname))) return;
+  document.documentElement.classList.add('sys-door'); document.title = 'כניסה למערכת אפולו';
+  var v = document.getElementById('view').content; v.querySelector('source').remove(); v.querySelector('img').setAttribute('src', '../assets/walls/dish.webp?d=1');
+})();
 (function () {
   var r = document.documentElement, v, here = false;
   if (!r.classList.contains('way-in')) return;
@@ -2205,6 +2232,7 @@ main:focus{outline:none}
     <a class="tb-btn" href="#" aria-current="page">החשבון<span class="tb-x"> שלי</span></a>
   </nav>
 </header>
+<script>if (document.documentElement.classList.contains('way-in') && document.documentElement.classList.contains('sys-door')) document.querySelector('.topbar .brand').replaceChildren(document.getElementById('sysMark').content.cloneNode(true));</script>
 <main class="wrap app" id="app" aria-busy="true"><p class="app-load">טוען…</p></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../assets/campus-auth.js"></script>
@@ -2481,9 +2509,12 @@ var App = (function () {
     } catch (e) { /* ignore */ }
   })();
   /* the sign-in card says why the person is here. The buttons of the entry page ask for the campus itself (/), which is not a page that waits */
+  /* The in-person system has its own entrance: the course's own address (vercel.json), and every link to one of its screens.
+     There the sign-in carries the name of the system and leads into it. The account is the same one (the user, 2026-12-24). */
+  var sysAt = window.sysAt, SYSTEM = document.documentElement.classList.contains('sys-door');      /* both from account.html, before the page is painted */
   var WAITING = !!readNext() && readNext().to !== D.root && readNext().to !== new URL(D.root, location.href).pathname;
   var CAMPUS = new URL(D.root + 'maslul/', location.href).pathname;
-  function toCampus() { saveNext({ to: CAMPUS, at: Date.now(), tries: 0, last: 0 }); }
+  function toCampus() { saveNext({ to: CAMPUS + (SYSTEM ? '#/sys' : ''), at: Date.now(), tries: 0, last: 0 }); }
   /* The page has three looks (engine/maslul.css): 'door', the sign-in; 'go', on the way into the campus, where nothing is left to
      do and the camera goes on into the picture of the sign-in; and '', the account itself. The class stands before the page is
      painted (engine/theme.js), so the picture is there from the first moment. */
@@ -2500,7 +2531,7 @@ var App = (function () {
     [].slice.call(root.children).forEach(function (c) { if (c !== words) c.remove(); });
     if (words) { words.classList.add('gone'); words.setAttribute('inert', ''); }      /* the words of the sign-in go softly */
     look('go'); root.setAttribute('aria-busy', 'true');
-    root.appendChild(h('p', { class: 'app-load', role: 'status', style: 'animation-delay:' + Math.round(1300 + SINCE - performance.now()) + 'ms' }, 'נכנסים לקמפוס…'));
+    root.appendChild(h('p', { class: 'app-load', role: 'status', style: 'animation-delay:' + Math.round(1300 + SINCE - performance.now()) + 'ms' }, SYSTEM ? 'נכנסים למערכת אפולו…' : 'נכנסים לקמפוס…'));
   }
   /* the campus goes on with the same picture, from where the camera is now (maslul/index.html) */
   function pass(to) {
@@ -2521,6 +2552,7 @@ var App = (function () {
       ]);
     }
     if (n.to === new URL(D.root, location.href).pathname) n.to = CAMPUS;      /* the address of the site only sends on to the campus: straight there */
+    else if (sysAt(n.to)) n.to = CAMPUS + sysAt(n.to);
     n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
     onTheWay();
     /* the campus does not take part in the change-of-page animation of a phone (engine/feel.js), and a browser reports one
@@ -2583,15 +2615,15 @@ var App = (function () {
   function signedOut() {
     return h('div', { class: 'door' }, [
       App.signInCard({
-        title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
+        title: SYSTEM ? 'כניסה למערכת' : WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
            to "approval" changes this line with it (docs/access.md). */
-        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
         foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.',
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
       }),
-      h('p', { class: 'agree' }, ['בכניסה לקמפוס מסכימים ל', legal('terms', 'תנאי השימוש'), ' ול', legal('privacy', 'מדיניות הפרטיות'), '.']),
+      h('p', { class: 'agree' }, [SYSTEM ? 'בכניסה למערכת מסכימים ל' : 'בכניסה לקמפוס מסכימים ל', legal('terms', 'תנאי השימוש'), ' ול', legal('privacy', 'מדיניות הפרטיות'), '.']),
       privacy(false)
     ]);
   }
