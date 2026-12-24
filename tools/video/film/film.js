@@ -176,10 +176,10 @@
     o = o || {}; var p = F.io(a, b, 0.9, 0.6), q = place(o), s = o.s || 104, y = o.y || 480; if (p <= 0) return; lines = [].concat(lines); if (over) F.text(over, q[0], y - s * 1.1 + rise(p), { s: 42, w: 500, a: q[1], c: C.sun, al: eo(p) });
     lines.forEach(function (l, i) { var u = clamp(p * 1.4 - 0.2 - i * 0.12); F.text(l, q[0], y + i * s * 1.14 + rise(u), { s: s, w: 800, a: q[1], al: eo(u) }); });
   };
-  /* the three lines to take: [[moment, 'line', 'second line'], ...] */
+  /* the three lines to take: [[moment, 'line', 'second line'], ...], with their numbers; o.plain: no numbers, for things that have no order */
   F.take = function (b, items, o) {
     o = o || {}; var out = 1 - ss(at(b) - 0.5, at(b), T), y = o.y || 300, st = o.step || 210;
-    items.forEach(function (l, i) { var p = ss(at(l[0]), at(l[0]) + 0.7, T) * out; if (p <= 0) return; var Y = y + i * st + rise(p); F.text(String(i + 1), W - 130, Y + 8, { s: 84, w: 800, a: 'right', c: C.sun, al: p }); l.slice(1).forEach(function (s, k) { F.text(s, W - 230, Y + k * 66, { s: k ? 46 : 58, w: k ? 400 : 700, a: 'right', c: k ? C.ink : C.w, al: p }); }); });
+    items.forEach(function (l, i) { var p = ss(at(l[0]), at(l[0]) + 0.7, T) * out; if (p <= 0) return; var Y = y + i * st + rise(p); if (!o.plain) F.text(String(i + 1), W - 130, Y + 8, { s: 84, w: 800, a: 'right', c: C.sun, al: p }); l.slice(1).forEach(function (s, k) { F.text(s, W - (o.plain ? 130 : 230), Y + k * 66, { s: k ? 46 : 58, w: k ? 400 : 700, a: 'right', c: k ? C.ink : C.w, al: p }); }); });
   };
   /* the one sentence of a part, alone on the screen and quiet for a moment: the picture behind it goes dark. lines: 1 or 2 */
   F.rule = function (a, b, lines, o) {
@@ -201,6 +201,20 @@
   };
   /* a picture inside a window of its own */
   F.port = function (name, c, o) { o = o || {}; var im = img(name); if (!im || dry) return; F.window(c, function () { var z = 2 * c[2] / Math.min(im.naturalWidth, im.naturalHeight) * (o.z || 1.04), w = im.naturalWidth * z, h = im.naturalHeight * z; x.imageSmoothingQuality = 'high'; x.drawImage(im, c[0] - c[2] - (w - 2 * c[2]) * (o.x == null ? 0.5 : o.x), c[1] - c[2] - (h - 2 * c[2]) * (o.y == null ? 0.5 : o.y), w, h); }, o); };
+
+  /* the parts of a film as a row of round windows, the first one on the right. on[i]: how far each is open, 0 to 1; a closed one shows its number.
+     draw(i, x, y, r, shift) paints inside, shift is the middle of the window for the camera of F.sat. o: { wait: how clearly the closed ones show,
+     names: [[line, line], ...], lit: the one that is spoken of now, y: the middle of the row } */
+  F.windows = function (on, o, draw) {
+    var n = on.length, step = [0, 0, 640, 540, 420, 350, 306][n], r = [0, 0, 200, 190, 156, 134, 116][n], s = [0, 0, 52, 52, 48, 40, 35][n], y = o.y || 460, wait = o.wait == null ? 1 : o.wait;
+    on.forEach(function (p, i) {
+      var px = W / 2 + step * ((n - 1) / 2 - i), e = eo(p); if (i) F.arrow([px + step / 2 + step / 13, y], [px + step / 2 - step / 13, y], 'rgba(255,255,255,.5)', 5, { al: wait });
+      if (p < 1) { x.save(); x.globalAlpha *= wait * (1 - p); x.beginPath(); x.arc(px, y, r * 0.92, 0, 7); x.fillStyle = 'rgba(255,255,255,.05)'; x.fill(); x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.6)'; x.stroke(); x.restore(); F.text(String(i + 1), px, y + r * 0.27, { s: r * 0.77, w: 700, a: 'center', c: C.dim, al: wait * (1 - p) }); }
+      if (p <= 0) return; x.save(); x.globalAlpha *= p;
+      F.window([px, y, r * (0.92 + 0.08 * e)], function () { x.fillStyle = '#0a1430'; x.fillRect(px - r, y - r, 2 * r, 2 * r); draw(i, px, y, r, [(px - W / 2) / W, (y - H / 2) / H]); }, { c: o.lit === i ? C.sun : 'rgba(255,255,255,.85)' }); x.restore();
+      ((o.names || [])[i] || []).forEach(function (l, j) { F.text(l, px, y + r + s * 1.65 + j * s * 1.25, { s: s, w: 700, a: 'center', al: p }); });
+    });
+  };
 
   /* ---- the satellite in three dimensions ---- */
   /* Draws a scene in a space of 768 x 432 (words of the course kit keep their size on a phone). fn(ctx, w, h) */

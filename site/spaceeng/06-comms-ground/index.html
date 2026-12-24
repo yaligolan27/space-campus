@@ -4881,7 +4881,9 @@ window.ApolloKitLand = [
   L.ring3 = function (ctx, cam, c, n, r, a, b, color, w, tip) {
     n = S.unit(n); var u = S.unit(S.cross(n, Math.abs(n[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), v = S.cross(n, u), pts = [], k, N = Math.max(8, Math.round(Math.abs(b - a) / 6));
     for (k = 0; k <= N; k++) { var t = (a + (b - a) * k / N) * D; pts.push([0, 1, 2].map(function (i) { return c[i] + r * (Math.cos(t) * u[i] + Math.sin(t) * v[i]); })); }
-    S.path(ctx, cam, pts, color, w || 2.5); if (tip && pts.length > 1) S.arrow(ctx, cam, pts[pts.length - 2], pts[pts.length - 1], color, w || 2.5);
+    S.path(ctx, cam, pts, color, w || 2.5); var e = tip && cam.at(pts[pts.length - 1]), f = tip && cam.at(pts[pts.length - 2]); if (!e || !f) return;
+    /* the last step of the ring is too short to carry an arrow, so its head is drawn here, by the width of the line */
+    var h = Math.atan2(e[1] - f[1], e[0] - f[0]), q = 5 + 1.6 * (w || 2.5); ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(e[0] + q * Math.cos(h), e[1] + q * Math.sin(h)); [2.25, -2.25].forEach(function (d) { ctx.lineTo(e[0] + 0.8 * q * Math.cos(h + d), e[1] + 0.8 * q * Math.sin(h + d)); }); ctx.closePath(); ctx.fill(); ctx.restore();
   };
 
   /* ---- the ground from above: one farm in Kansas in real pictures, from 60 km across down to 1 km (campus/assets/ground/) ---- */
