@@ -363,6 +363,7 @@
     "out": "t6",
     "poster": {"row": "c2", "frac": 0.95}
   },
+  "hn04_opening": {"title": "הנדסת חלל · פרק 4 · פתיחה · הטלסקופ שתיקן את עצמו לגזרים", "page": "film/film.html?hn04_opening", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.42}},
   "hn04_t2": {
     "title": "הנדסת חלל · פרק 4 · נושא 2 · איך מסובבים דבר שמרחף",
     "page": "film/film.html?hn04_t2",
