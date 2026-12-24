@@ -356,8 +356,10 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .chs button:focus-visible .pw{outline:3px solid var(--sun);outline-offset:6px}
 @media (hover:hover){.chs button:hover{color:var(--ink)}.chs button:not(.on):hover .rg circle:first-child{stroke:var(--ink)}}
 
-/* ---- a wide screen that is not so wide: the emblems leave the bar, and the names come closer ---- */
-@media (max-width:1240px){#bar .emblems{display:none}#bar .nav-i{padding:0 14px}.course .lead::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
+/* ---- a wide screen that is not so wide: the names come closer. The emblems leave the bar only where its places need their room (data-n: how many there are) ---- */
+@media (max-width:1240px){#bar .nav-i{padding:0 14px}.course .lead::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
+@media (min-width:761px) and (max-width:1130px){#bar[data-n="6"] .emblems{display:none}}
+@media (min-width:761px) and (max-width:860px){#bar:is([data-n="4"],[data-n="5"]) .emblems{display:none}}
 @media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.course .lead::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
 
 /* ---- a low window (a laptop with the bars of a browser): everything gives a little, and on the page of a course the list of
@@ -447,7 +449,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .win small{font-size:15px}
   .win .btn{margin-top:14px;min-height:50px;font-size:18px}
   .walls h1{padding:4px 20px 16px;font-size:32px}
-  .wall{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:46vw;flex:none}
+  .wall{grid-template-columns:repeat(var(--c2),minmax(0,1fr));grid-auto-rows:minmax(46vw,1fr)}      /* a few courses fill the screen, many of them scroll */
   .wall .win,.wall .win.w{grid-column:auto;padding:0 14px 14px}
   .wall .win.w2{grid-column:span 2}
   .wall .win:nth-of-type(1){flex-basis:auto}

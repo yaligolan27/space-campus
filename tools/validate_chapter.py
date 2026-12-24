@@ -15,8 +15,11 @@ this rule (LENGTH_RULE_SINCE) only get a warning.
 import json
 import re
 import sys
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
+
+from formula_font import SIGNS
 
 
 LENGTH_RATIO = 1.2       # right option / longest wrong option
@@ -27,6 +30,21 @@ LENGTH_RULE_SINCE = {"space2"}  # courses older than the rule: a warning, not an
 
 def visible(text):
     return len(re.sub(r"<[^>]+>", "", text or "").strip())
+
+
+def strings(x):
+    """Every text in a value read from JSON."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, (dict, list)):
+        for v in x.values() if isinstance(x, dict) else x:
+            yield from strings(v)
+
+
+def odd_signs(text):
+    """The signs in the formulas of a text that their font does not have (tools/formula_font.py). Hebrew words in a formula have the font of the text."""
+    inside = unescape(re.sub(r"<[^>]+>", "", "".join(re.findall(r"<math.*?</math>", text, re.S))))
+    return sorted({c for c in inside if ord(c) not in SIGNS and not c.isspace() and not "\u0590" <= c <= "\u05ff"})
 
 
 def length_hints(groups, questions):
@@ -254,6 +272,11 @@ def main():
     for name, s in scans.items():
         for url in s.external:
             E(f"{name}: loads an external resource ({url}); the page must work with no network")
+
+    # ---- formulas ----
+    for name, text in [(f.name, f.read_text(encoding="utf-8")) for f in sorted((ch / "content").glob("*.html"))] + [("chapter.json", "\n".join(strings(data)))]:
+        for c in odd_signs(text):
+            E(f"{name}: the sign {c} (U+{ord(c):04X}) in a formula is not in the font of the formulas; add it to tools/formula_font.py and make the font again")
 
     # ---- sims ----
     sims_src = "\n".join(f.read_text(encoding="utf-8") for f in sorted((ch / "sims").glob("*.js"))) if (ch / "sims").exists() else ""

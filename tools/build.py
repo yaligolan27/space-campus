@@ -160,6 +160,16 @@ def emblems(root: str) -> str:
     return read(ENGINE / "emblems.html").strip().replace("{{ROOT}}", root)
 
 
+SITE_AT = "https://space-campus.vercel.app/"          # the address of the live campus
+
+
+def share() -> str:
+    """What WhatsApp and the like show under a link to the campus: the same on the two pages a visitor can open. They need the
+    full address, and the picture (tools/share_image.mjs) carries a mark of what is in the file."""
+    mark = hashlib.sha256((CAMPUS / "assets" / "img" / "share.jpg").read_bytes()).hexdigest()[:8]
+    return read(ENGINE / "share.html").strip().replace("{{SITE_AT}}", SITE_AT).replace("{{SHARE_V}}", mark)
+
+
 def fill(page: str, parts: dict) -> str:
     parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
     if "NAV" in parts:
@@ -613,9 +623,6 @@ def landing_film() -> tuple:
             '<source src="../assets/entry/campus-film.mp4" type="video/mp4"></video><button type="button">סגירה</button></dialog>')
 
 
-SITE_AT = "https://space-campus.vercel.app/"          # the address of the live campus
-
-
 def build_landing():
     """The entry page of the campus: site/welcome/index.html. One picture that moves with the scroll, and the way in.
     The one page a visitor sees before signing in (server/gate.mjs keeps it open), so it holds no learning material and
@@ -632,9 +639,7 @@ def build_landing():
         "JS": "\n".join(read(CAMPUS / f) for f in ("landing.js", "landing-earth.js", "landing-trip.js")),
         "FILM": film,
         "FILM_BOX": film_box,
-        # what WhatsApp and the like show under a link to the campus (tools/share_image.mjs): they need the full address
-        "SITE_AT": SITE_AT,
-        "SHARE_V": hashlib.sha256((CAMPUS / "assets" / "img" / "share.jpg").read_bytes()).hexdigest()[:8],
+        "SHARE": share(),
     }
     page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
     # The screens of the campus on the page are photographed again whenever its design changes (tools/landing_shots.mjs).
@@ -690,7 +695,7 @@ def app_page(template: str, out: Path, root: str, scripts: list, data: dict, ext
     new_look: a page of the site in its one design ("המסלול"): <html data-ui="new"> turns on that layer of the styles."""
     css = "\n".join(read(p) for p in [ENGINE / "tokens.css", ENGINE / "campus.css", CAMPUS / "site.css", CAMPUS / "app.css", *extra_css])
     js = "\n".join(read(CAMPUS / f) for f in ["app.js", *scripts])
-    parts = {"ROOT": root, "CSS": css, "DATA": js_json(dict(data, root=root)), "JS": js}
+    parts = {"ROOT": root, "CSS": css, "DATA": js_json(dict(data, root=root)), "JS": js, "SHARE": share()}
     if nav:
         parts["NAV"] = nav                                         # a page of the system's navigation (side_nav)
     page = fill(read(CAMPUS / template), parts)

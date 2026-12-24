@@ -778,7 +778,11 @@
     mine = ++BG_TURN; if (last && (sh = shadeStays())) was.push(sh);
     function show() {
       if (mine !== BG_TURN) return;
-      if (!im.naturalWidth) { im.remove(); return; }      /* it did not come: the one before stays */
+      if (!im.naturalWidth) {                    /* it did not come: the photograph before stays, and what leaves() put over it goes */
+        im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was)\b/.test(o.className); });
+        was.forEach(function (o) { if (/shade/.test(o.className)) o.classList.add('off'); else o.classList.remove('on'); });
+        setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 520); return;
+      }
       var b = from && !still() && (from.isConnected ? from.getBoundingClientRect() : 'left' in from && from), g, r;
       if (b && b.width) {
         g = im.getBoundingClientRect(); r = Math.min(g.width, g.height) / 2;
@@ -912,7 +916,7 @@
     var P = bare ? [] : places(pr), M = menuRows(), on = hereIn(P), at = on < 0 ? hereIn(M) : -1;
     var n = (hint() || {}).n || '', w = roleWord();
     function row(cls, r, me) { return '<a class="' + cls + '" href="' + r.u + '"' + (r.m ? ' data-m="' + r.m + '"' : '') + (me ? ' aria-current="page"' : '') + '>' + esc(r.n) + (r.b || '') + '</a>'; }
-    return '<header class="bar" id="bar"><a class="brand" href="' + SP.home + '">' + (SP.sys ? MARK + '<b>אפולו</b>' : LOGO) + '</a>' + EMBLEMS +
+    return '<header class="bar" id="bar" data-n="' + P.length + '"><a class="brand" href="' + SP.home + '">' + (SP.sys ? MARK + '<b>אפולו</b>' : LOGO) + '</a>' + EMBLEMS +
       (bare ? '' : '<nav class="nav only-d" aria-label="ניווט ראשי">' + P.map(function (r, i) { return row('nav-i', r, i === on); }).join('') + '</nav>') +
       '<div class="who"><button type="button" class="av" data-who aria-expanded="false" aria-controls="whoMenu" aria-label="' + esc(n ? 'החשבון של ' + n : 'החשבון שלי') + '">' + letter() + '</button>' +
       '<div class="menu" id="whoMenu" hidden>' + (n || w ? '<p class="menu-h"><b>' + esc(n || 'החשבון שלי') + '</b>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</p>' : '') +
@@ -1219,10 +1223,11 @@
     };
   }
   /* A wall of photographs with no gaps between them, for as many courses as there are: --c columns, and where the last row
-     would stay open some pictures are twice as wide, so it always closes (--c2 and .w2 are the same for a phone) */
+     would stay open some pictures are twice as wide, so it always closes (--c2 and .w2 are the same for a phone, where up to
+     three courses stand one under the other) */
   function wallOf(list, tile) {
-    var n = list.length, c = n < 4 ? n : n === 4 ? 2 : n < 7 || n === 9 ? 3 : 4, over = (c - n % c) % c, over2 = n % 2;
-    return '<div class="wall" style="--c:' + c + ';--r:' + Math.ceil(n / c) + '">' + list.map(function (o, i) { return tile(o, (over && i % (c - 1 || 1) === 0 && i / (c - 1 || 1) < over ? ' w' : '') + (over2 && !i ? ' w2' : '')); }).join('') + '</div>';
+    var n = list.length, c = n < 4 ? n : n === 4 ? 2 : n < 7 || n === 9 ? 3 : 4, over = (c - n % c) % c, c2 = n < 4 ? 1 : 2, over2 = n % c2;
+    return '<div class="wall" style="--c:' + c + ';--c2:' + c2 + ';--r:' + Math.ceil(n / c) + '">' + list.map(function (o, i) { return tile(o, (over && i % (c - 1 || 1) === 0 && i / (c - 1 || 1) < over ? ' w' : '') + (over2 && !i ? ' w2' : '')); }).join('') + '</div>';
   }
   function sizeOf(o) { return (o.chapters.length === 1 ? 'פרק אחד' : o.chapters.length + ' פרקים') + ', כ-' + Math.round(sumMin(allTopics(o)) / 60) + ' שעות'; }
   /* the first visit asks one question: every open course is a window to its own photograph, and one press on its button is

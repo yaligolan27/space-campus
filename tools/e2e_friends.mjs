@@ -101,12 +101,13 @@ async function stand(ctx, t) {
 const here2 = (page) => page.waitForSelector('html.friends', { state: 'attached', timeout: 40000 }).then(() => true, () => false);
 const go = async (page, h) => { await page.evaluate((x) => { location.hash = x; }, h); await page.waitForSelector('#app:not([aria-busy])', { state: 'attached' }); await page.waitForTimeout(1500); };
 /* their time runs without drawing (a computer with no graphics card draws only a few pictures a second): so many seconds, and
-   for how long at the end somebody stood on the words or the buttons */
+   for how long at the end one of them stood on the words or the buttons. Each is counted alone: the one may come as the other
+   leaves, and that is not standing there */
 const run = (page, sec) => page.evaluate((x) => {
-  const st = window.__friends.director.st, draw = st.r.render; let last = 0;
+  const st = window.__friends.director.st, draw = st.r.render, on = new Map();
   st.r.render = () => {};
-  for (let t = 0; t < x && !st.off; t += 0.05) { st.tick(0.05, 0.05); last = st.actors.some((a) => a.mode !== 'held' && Math.hypot(a.vx, a.vy) < 60 && st.cost(a.x, a.y) > 0.35) ? last + 0.05 : 0; }
-  st.r.render = draw; return last;
+  for (let t = 0; t < x && !st.off; t += 0.05) { st.tick(0.05, 0.05); for (const a of st.actors) on.set(a, a.mode !== 'held' && Math.hypot(a.vx, a.vy) < 60 && st.cost(a.x, a.y) > 0.35 ? (on.get(a) || 0) + 0.05 : 0); }
+  st.r.render = draw; return Math.max(0, ...on.values());
 }, sec);
 /* what stands on the screen now */
 const now = (page) => page.evaluate(() => {
