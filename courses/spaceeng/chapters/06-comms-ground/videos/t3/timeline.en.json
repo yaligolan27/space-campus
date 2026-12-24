@@ -1,0 +1,537 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 209.527,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 14.019,
+   "off": 0.108,
+   "file": "o1-4fec6e7cff.mp3",
+   "cues": {
+    "waiting": 4.127,
+    "months": 5.888,
+    "nonsense": 9.907,
+    "numbers": 13.442,
+    "sense": 13.993
+   },
+   "say": "April, twenty twenty-four. A team of engineers is waiting. For five months, a broken chip has turned the words of their spacecraft into nonsense. And now, on the screen, the numbers make sense.",
+   "cap": "אפריל 2024. צוות של מהנדסים מחכה. כבר חמישה חודשים, שבב תקול הופך את המילים של החללית שלהם לג'יבריש. ועכשיו, על המסך, המספרים שוב הגיוניים."
+  },
+  {
+   "id": "o2",
+   "t": 17.319,
+   "d": 10.578,
+   "off": 0.108,
+   "file": "o2-8fe5c767a3.mp3",
+   "cues": {
+    "voyager": 17.614,
+    "seven": 20.854,
+    "farther": 23.461,
+    "billion": 26.311
+   },
+   "say": "This is Voyager One. It was launched in nineteen seventy- seven, and nothing we ever built has gone farther. On that day it was twenty-four billion kilometres away.",
+   "cap": "זאת Voyager 1. היא שוגרה ב-1977, ושום דבר שבנינו לא הגיע רחוק ממנה. באותו יום היא הייתה במרחק של 24 מיליארד קילומטר."
+  },
+  {
+   "id": "o3",
+   "t": 29.897,
+   "d": 8.952,
+   "off": 0.094,
+   "file": "o3-cb57ad03f4.mp3",
+   "cues": {
+    "watts": 31.402,
+    "metres": 35.166,
+    "billionth": 37.813
+   },
+   "say": "Its transmitter has twenty-three watts. And after all that way, a dish of seventy metres collects less than a billionth of a billionth of a watt.",
+   "cap": "למשדר שלה יש 23 ואט. ואחרי כל הדרך הזאת, צלחת של 70 מטר אוספת פחות ממיליארדית של מיליארדית ואט."
+  },
+  {
+   "id": "q1",
+   "t": 41.248,
+   "d": 6.855,
+   "off": 0.108,
+   "file": "q1-8ca42e11a8.mp3",
+   "cues": {
+    "whisper": 41.463,
+    "noise": 43.856,
+    "how": 45.267
+   },
+   "say": "It is a whisper. And everything around it makes noise. So how do you understand a whisper, inside the noise?",
+   "cap": "זאת לחישה. וכל מה שמסביב לה עושה רעש. אז איך מבינים לחישה בתוך רעש?"
+  },
+  {
+   "id": "a1",
+   "t": 50.903,
+   "d": 12.567,
+   "off": 0.121,
+   "file": "a1-a226e1f200.mp3",
+   "cues": {
+    "volume": 52.61,
+    "hears": 54.532,
+    "signal": 56.427,
+    "amplify": 59.169,
+    "grew": 61.629,
+    "too": 62.839
+   },
+   "say": "The first idea is to turn up the volume. This is what the receiver hears. And here, inside it, is the whisper. Now amplify it, four times. The whisper grew. And so did the noise.",
+   "cap": "הרעיון הראשון הוא להגביר. זה מה שהמקלט שומע. וכאן, בפנים, מסתתרת הלחישה. עכשיו נגביר פי ארבעה. הלחישה גדלה. וגם הרעש."
+  },
+  {
+   "id": "a2",
+   "t": 65.27,
+   "d": 8.441,
+   "off": 0.081,
+   "file": "a2-9365527899.mp3",
+   "cues": {
+    "amplifier": 65.378,
+    "strong": 69.679,
+    "above": 72.757
+   },
+   "say": "An amplifier cannot tell them apart. So engineers do not ask how strong a wave is. They ask how far it stands above the noise.",
+   "cap": "מגבר לא יודע להבדיל ביניהם. לכן מהנדסים לא שואלים כמה הגל חזק. הם שואלים כמה הוא מעל הרעש."
+  },
+  {
+   "id": "b1",
+   "t": 76.111,
+   "d": 18.871,
+   "off": 0.108,
+   "file": "b1-9466d3aa57.mp3",
+   "cues": {
+    "less": 77.187,
+    "heat": 79.122,
+    "ground": 82.885,
+    "up": 87.536,
+    "cooled": 91.34,
+    "zero": 94.404
+   },
+   "say": "So first, make less noise. Noise comes from heat. Everything warm sends out a little radio: the ground, the air, and the receiver itself. So the dish looks up, away from the warm ground. And the first amplifier is cooled with helium, almost to absolute zero.",
+   "cap": "אז קודם כול, פחות רעש. רעש בא מחום. כל דבר חם משדר קצת גלי רדיו: הקרקע, האוויר, והמקלט עצמו. לכן הצלחת מביטה למעלה, רחוק מהקרקע החמה. ואת המגבר הראשון מקררים בהליום, כמעט עד האפס המוחלט."
+  },
+  {
+   "id": "c1",
+   "t": 96.982,
+   "d": 17.446,
+   "off": 0.108,
+   "file": "c1-be1ce14b3e.mp3",
+   "cues": {
+    "nothing": 98.192,
+    "slowly": 99.469,
+    "fast": 101.418,
+    "drowns": 102.883,
+    "down": 104.617,
+    "cancels": 109.24,
+    "out": 114.092
+   },
+   "say": "The second trick costs nothing. Speak slowly. At five thousand bits a second, every bit drowns. Now slow down, to a hundred and sixty. The noise jumps up and down, and cancels itself out. The bit keeps pushing the same way, until it stands out.",
+   "cap": "הטריק השני לא עולה כלום. לדבר לאט. ב-5,000 ביטים בשנייה, כל ביט טובע. עכשיו מאטים, ל-160. הרעש קופץ למעלה ולמטה, ומבטל את עצמו. הביט דוחף תמיד לאותו כיוון, עד שהוא בולט."
+  },
+  {
+   "id": "c2",
+   "t": 116.428,
+   "d": 12.164,
+   "off": 0.108,
+   "file": "c2-3a7c6e5d4c.mp3",
+   "cues": {
+    "power": 117.114,
+    "longer": 120.394,
+    "energy": 123.243,
+    "bit": 125.931,
+    "rate": 128.189
+   },
+   "say": "It is the same power. But every bit lasts thirty-one times longer, so it carries thirty-one times the energy. Engineers call it energy per bit. The power, divided by the rate.",
+   "cap": "זה אותו הספק. אבל כל ביט נמשך פי 31, ולכן יש בו פי 31 אנרגיה. המהנדסים קוראים לזה אנרגיה לביט. ההספק חלקי הקצב."
+  },
+  {
+   "id": "d1",
+   "t": 130.992,
+   "d": 6.909,
+   "off": 0.108,
+   "file": "d1-e530d7474a.mp3",
+   "cues": {
+    "flip": 133.6,
+    "repeat": 135.603,
+    "days": 137.31
+   },
+   "say": "And still, here and there, a bit will flip. To ask Voyager to repeat it would take almost two days.",
+   "cap": "ועדיין, פה ושם, ביט יתהפך. לבקש מ-Voyager לחזור עליו ייקח כמעט יומיים."
+  },
+  {
+   "id": "d2",
+   "t": 139.901,
+   "d": 17.89,
+   "off": 0.108,
+   "file": "d2-0d8522a6ae.mp3",
+   "cues": {
+    "checking": 142.078,
+    "circle": 145.331,
+    "flips": 149.095,
+    "complain": 150.815,
+    "third": 152.401,
+    "there": 154.686,
+    "fixes": 156.326
+   },
+   "say": "So it sends extra bits, for checking. Here is the idea. In every circle, the number of ones must be even. Now one bit flips. Two circles complain. The third does not. Only one bit sits exactly there. So the receiver fixes it, alone.",
+   "cap": "אז היא שולחת מראש ביטים נוספים, לבדיקה. הנה הרעיון. בכל עיגול, מספר האחדות חייב להיות זוגי. עכשיו ביט אחד מתהפך. שני עיגולים מתלוננים. השלישי לא. רק ביט אחד נמצא בדיוק שם. והמקלט מתקן אותו, לבד."
+  },
+  {
+   "id": "e1",
+   "t": 159.791,
+   "d": 13.831,
+   "off": 0.108,
+   "file": "e1-6da6cff783.mp3",
+   "cues": {
+    "april": 161.404,
+    "dish": 163.191,
+    "frozen": 166.444,
+    "slow": 170.046,
+    "rest": 173.084
+   },
+   "say": "And now, back to April twenty twenty-four. A dish of seventy metres gathers the wave. A frozen amplifier adds almost no noise. Slow bits rise above it. And the check bits repair the rest.",
+   "cap": "ועכשיו, בחזרה לאפריל 2024. צלחת של 70 מטר אוספת את הגל. מגבר קפוא כמעט לא מוסיף רעש. ביטים איטיים עולים מעליו. וביטי הבדיקה מתקנים את השאר."
+  },
+  {
+   "id": "e2",
+   "t": 176.021,
+   "d": 8.79,
+   "off": 0.094,
+   "file": "e2-8925bf4cfb.mp3",
+   "cues": {
+    "volume": 176.976,
+    "slowly": 180.202,
+    "earth": 182.312,
+    "silence": 183.441
+   },
+   "say": "Nobody turned up the volume. Far away, a spacecraft spoke slowly. And here, on Earth, somebody made silence, and listened.",
+   "cap": "אף אחד לא הגביר. רחוק משם, חללית דיברה לאט. וכאן, על כדור הארץ, מישהו עשה שקט, והקשיב."
+  },
+  {
+   "id": "t1",
+   "t": 187.412,
+   "d": 6.586,
+   "off": 0.175,
+   "file": "t1-efda073755.mp3",
+   "cues": {
+    "one": 189.105
+   },
+   "say": "Three things to take with you. Everything warm makes noise. What counts is how far the wave stands above it.",
+   "cap": "שלושה דברים לקחת. כל דבר חם עושה רעש. מה שקובע הוא כמה הגל מעליו."
+  },
+  {
+   "id": "t2",
+   "t": 194.798,
+   "d": 3.239,
+   "off": 0.108,
+   "file": "t2-f4aa8f3530.mp3",
+   "cues": {
+    "two": 194.798
+   },
+   "say": "Speak slowly, and every bit gets more energy.",
+   "cap": "מדברים לאט, וכל ביט מקבל יותר אנרגיה."
+  },
+  {
+   "id": "t3",
+   "t": 198.837,
+   "d": 3.804,
+   "off": 0.108,
+   "file": "t3-802cfbd327.mp3",
+   "cues": {
+    "three": 198.837
+   },
+   "say": "Check bits let the receiver fix a mistake by itself.",
+   "cap": "ביטי בדיקה מאפשרים למקלט לתקן טעות לבד."
+  },
+  {
+   "id": "t4",
+   "t": 203.841,
+   "d": 4.086,
+   "off": 0.094,
+   "file": "t4-7016969f1b.mp3",
+   "cues": {
+    "horizon": 205.145
+   },
+   "say": "Now lower the dish to the horizon, and find the part that grows.",
+   "cap": "עכשיו הורידו את הצלחת לאופק, ומצאו איזה חלק גדל."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   5.792,
+   [
+    "אפריל 2024. צוות של מהנדסים",
+    "מחכה. כבר חמישה חודשים,"
+   ]
+  ],
+  [
+   5.792,
+   10.711,
+   [
+    "שבב תקול הופך את המילים של",
+    "החללית שלהם לג'יבריש."
+   ]
+  ],
+  [
+   10.711,
+   15.069,
+   [
+    "ועכשיו, על המסך, המספרים שוב הגיוניים."
+   ]
+  ],
+  [
+   17.219,
+   23.357,
+   [
+    "זאת Voyager 1. היא שוגרה ב-1977,",
+    "ושום דבר שבנינו לא הגיע רחוק ממנה."
+   ]
+  ],
+  [
+   23.357,
+   28.247,
+   [
+    "באותו יום היא הייתה במרחק",
+    "של 24 מיליארד קילומטר."
+   ]
+  ],
+  [
+   29.797,
+   33.725,
+   [
+    "למשדר שלה יש 23 ואט. ואחרי כל הדרך הזאת,"
+   ]
+  ],
+  [
+   33.725,
+   39.198,
+   [
+    "צלחת של 70 מטר אוספת פחות",
+    "ממיליארדית של מיליארדית ואט."
+   ]
+  ],
+  [
+   41.148,
+   48.453,
+   [
+    "זאת לחישה. וכל מה שמסביב לה עושה רעש.",
+    "אז איך מבינים לחישה בתוך רעש?"
+   ]
+  ],
+  [
+   50.803,
+   55.565,
+   [
+    "הרעיון הראשון הוא להגביר. זה מה שהמקלט שומע."
+   ]
+  ],
+  [
+   55.565,
+   60.804,
+   [
+    "וכאן, בפנים, מסתתרת הלחישה.",
+    "עכשיו נגביר פי ארבעה."
+   ]
+  ],
+  [
+   60.804,
+   63.82,
+   [
+    "הלחישה גדלה. וגם הרעש."
+   ]
+  ],
+  [
+   65.17,
+   70.921,
+   [
+    "מגבר לא יודע להבדיל ביניהם. לכן",
+    "מהנדסים לא שואלים כמה הגל חזק."
+   ]
+  ],
+  [
+   70.921,
+   74.061,
+   [
+    "הם שואלים כמה הוא מעל הרעש."
+   ]
+  ],
+  [
+   76.011,
+   83.994,
+   [
+    "אז קודם כול, פחות רעש. רעש בא מחום. כל דבר",
+    "חם משדר קצת גלי רדיו: הקרקע, האוויר,"
+   ]
+  ],
+  [
+   83.994,
+   89.535,
+   [
+    "והמקלט עצמו. לכן הצלחת מביטה",
+    "למעלה, רחוק מהקרקע החמה."
+   ]
+  ],
+  [
+   89.535,
+   95.332,
+   [
+    "ואת המגבר הראשון מקררים בהליום,",
+    "כמעט עד האפס המוחלט."
+   ]
+  ],
+  [
+   96.882,
+   103.996,
+   [
+    "הטריק השני לא עולה כלום. לדבר לאט.",
+    "ב-5,000 ביטים בשנייה, כל ביט טובע."
+   ]
+  ],
+  [
+   103.996,
+   109.971,
+   [
+    "עכשיו מאטים, ל-160. הרעש קופץ",
+    "למעלה ולמטה, ומבטל את עצמו."
+   ]
+  ],
+  [
+   109.971,
+   114.778,
+   [
+    "הביט דוחף תמיד לאותו כיוון, עד שהוא בולט."
+   ]
+  ],
+  [
+   116.328,
+   123.064,
+   [
+    "זה אותו הספק. אבל כל ביט נמשך פי",
+    "31, ולכן יש בו פי 31 אנרגיה."
+   ]
+  ],
+  [
+   123.064,
+   128.942,
+   [
+    "המהנדסים קוראים לזה אנרגיה",
+    "לביט. ההספק חלקי הקצב."
+   ]
+  ],
+  [
+   130.892,
+   138.251,
+   [
+    "ועדיין, פה ושם, ביט יתהפך. לבקש",
+    "מ-Voyager לחזור עליו ייקח כמעט יומיים."
+   ]
+  ],
+  [
+   139.801,
+   144.57,
+   [
+    "אז היא שולחת מראש ביטים נוספים,",
+    "לבדיקה. הנה הרעיון."
+   ]
+  ],
+  [
+   144.57,
+   150.093,
+   [
+    "בכל עיגול, מספר האחדות חייב להיות",
+    "זוגי. עכשיו ביט אחד מתהפך."
+   ]
+  ],
+  [
+   150.093,
+   155.448,
+   [
+    "שני עיגולים מתלוננים. השלישי לא.",
+    "רק ביט אחד נמצא בדיוק שם."
+   ]
+  ],
+  [
+   155.448,
+   158.141,
+   [
+    "והמקלט מתקן אותו, לבד."
+   ]
+  ],
+  [
+   159.691,
+   165.173,
+   [
+    "ועכשיו, בחזרה לאפריל 2024.",
+    "צלחת של 70 מטר אוספת את הגל."
+   ]
+  ],
+  [
+   165.173,
+   170.566,
+   [
+    "מגבר קפוא כמעט לא מוסיף רעש.",
+    "ביטים איטיים עולים מעליו."
+   ]
+  ],
+  [
+   170.566,
+   173.971,
+   [
+    "וביטי הבדיקה מתקנים את השאר."
+   ]
+  ],
+  [
+   175.921,
+   180.412,
+   [
+    "אף אחד לא הגביר. רחוק משם, חללית דיברה לאט."
+   ]
+  ],
+  [
+   180.412,
+   185.162,
+   [
+    "וכאן, על כדור הארץ, מישהו עשה שקט, והקשיב."
+   ]
+  ],
+  [
+   187.312,
+   194.348,
+   [
+    "שלושה דברים לקחת. כל דבר חם עושה",
+    "רעש. מה שקובע הוא כמה הגל מעליו."
+   ]
+  ],
+  [
+   194.698,
+   198.387,
+   [
+    "מדברים לאט, וכל ביט מקבל יותר אנרגיה."
+   ]
+  ],
+  [
+   198.737,
+   202.991,
+   [
+    "ביטי בדיקה מאפשרים למקלט לתקן טעות לבד."
+   ]
+  ],
+  [
+   203.741,
+   208.277,
+   [
+    "עכשיו הורידו את הצלחת לאופק,",
+    "ומצאו איזה חלק גדל."
+   ]
+  ]
+ ],
+ "clips": {
+  "cheer": 600,
+  "away": 153
+ }
+}

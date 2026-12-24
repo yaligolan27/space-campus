@@ -15,9 +15,8 @@
         invitation is shown locked, a hidden one only to who runs it; a trainee is led to the system of the course
      3. the daily practice: what waits today, the days in a row; the round runs on its own address and closes back
      4. the progress: how far, the numbers, what is next, a star for every chapter, from one course to another
-     5. the settings: the worlds; the length of the daily practice and its reminder; the speed of the films, whether they
-        begin by themselves, the sounds; the details of the account and their editing, the other devices, what is kept, asking
-        to delete the account
+     5. the settings: the way to the look; the length of the daily practice and its reminder; the speed of the films, whether they
+        begin by themselves, the sounds; the details of the account and their editing, the other devices, what is kept, asking to delete the account
      6. writing to the team: the questionnaires come from the database, what is required, the confirmation that the course
         is unclassified, what was sent, the answers of the team; before the database has them, a plain note
      7. management, who sees what: nobody without a role; who is responsible for a course sees that course only
@@ -252,6 +251,7 @@ async function open(hash, { note = LEARNER, me, db = {}, store = partway(), widt
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);  }
+    navigator.setAppBadge = async (n) => { window.__icon = n; }; navigator.clearAppBadge = async () => { window.__icon = 0; };      /* the number on the icon of an installed campus */
   }, store);
   await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails, othersFail });
   const page = await ctx.newPage();
@@ -300,10 +300,12 @@ const begun = (course, ch, L) => ({ 'etz7-state:solo': JSON.stringify({ v: 1, st
 console.log('1. the navigation');
 {
   const { page, done } = await open('/');
-  check('three places at the top for a learner: the courses, the daily practice, the progress', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me']) && /^הקורסים\s*תרגול יומי\s*ההתקדמות שלי$/.test((await text(page, '#bar .nav')).trim()), await text(page, '#bar .nav'));
+  check('three places at the top for a learner: the courses, the daily practice, the progress', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me']) && /^הקורסים\s*תרגול יומי\s*1\s*ההתקדמות שלי$/.test((await text(page, '#bar .nav')).trim()), await text(page, '#bar .nav'));
   check('no place for Riki, for a single course, or for management', !/ריקי|אפולו|ניהול/.test(await text(page, '#bar .nav')));
   check('"הקורסים" is the marked one on the home screen', same(await hrefs(page, HERE), ['#/']));
-  check('the daily practice says that something waits today, with a dot and no number', await count(page, PLACES + '[href="#/practice"] .badge.dot') === 1 && await page.getAttribute(PLACES + '[href="#/practice"] .badge', 'aria-label') === 'התרגול של היום מחכה' && !/\d/.test(await text(page, '#bar .nav')));
+  const red = (p, q) => p.evaluate((s) => { const c = getComputedStyle(document.querySelector(s)).backgroundColor.match(/\d+/g).map(Number); return c[0] > 200 && c[1] < 80 && c[2] < 80; }, q);
+  check('the daily practice waits: one, in a red circle beside its name, and nowhere else', await text(page, PLACES + '[href="#/practice"] .badge') === '1' && await count(page, '#bar .badge') === 1 && await red(page, PLACES + ' .badge') && await page.getAttribute(PLACES + '[href="#/practice"] .badge', 'aria-label') === 'התרגול של היום מחכה', await text(page, '#bar .nav'));
+  check('so do the tab of the browser, in its name and with a red circle on its icon, and the icon of an installed campus', await page.title() === '(1) קמפוס חלל' && await page.evaluate(() => window.__icon) === 1 && await page.waitForFunction(() => /^data:image\/png/.test(document.querySelector('link[rel="icon"]').href), null, { timeout: 3000 }).then(() => true, () => false), await page.title());
   check('the letter of the learner is a button that says whose account it is, and its menu is closed', await page.getAttribute(LETTER, 'aria-label') === 'החשבון של דנה לוי' && (await text(page, LETTER)).trim() === 'ד' && await page.getAttribute(LETTER, 'aria-expanded') === 'false' && await page.locator('#whoMenu').isHidden());
   await page.click(LETTER);
   check('a press on it opens the rest: the settings, the in-person courses, the two ways to write to the team, the way out', await page.locator('#whoMenu').isVisible() && await page.getAttribute(LETTER, 'aria-expanded') === 'true' && same(await hrefs(page, MENU), ['#/settings', '#/in-person', '#/contact', '#/request-course']) && /הגדרות[\s\S]*קורסים פרונטליים[\s\S]*יצירת קשר[\s\S]*בקשה לקורס חדש[\s\S]*התנתקות/.test(await text(page, '#whoMenu')), await text(page, '#whoMenu'));
@@ -315,6 +317,7 @@ console.log('1. the navigation');
   check('so does a press anywhere else', await page.locator('#whoMenu').isHidden() && await where(page) === '#/');
   await page.click(LETTER); await page.click(MENU + '[href="#/settings"]'); await drawn(page);
   check('a row of the menu opens its screen, and the menu closes', await where(page) === '#/settings' && /הגדרות/.test(await text(page, 'main h1')) && await page.locator('#whoMenu').isHidden());
+  check('the tab of the browser still says that a practice waits, on every screen', await page.title() === '(1) קמפוס חלל', await page.title());
   check('on the settings screen their row is the marked one, and no place is', same(await hrefs(page, HERE), ['#/settings']));
   for (const [h, row] of [['/practice', '#/practice'], ['/me', '#/me'], ['/contact', '#/contact'], ['/request-course', '#/request-course'], ['/in-person', '#/in-person'], ['/course/apollo', '#/'], ['/courses', '#/']]) {
     await go(page, h);
@@ -351,7 +354,7 @@ console.log('1. the navigation');
 }
 {
   const { page, done } = await open('/', { width: 390 });
-  check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
+  check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*1\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
   check('the letter at the top is large enough for a finger', await page.locator(LETTER).evaluate((n) => { const r = n.getBoundingClientRect(); return r.width >= 40 && r.height >= 40; }));
   await page.tap(LETTER);
   check('its menu opens inside the screen, with rows for a finger', await page.evaluate(() => { const m = document.getElementById('whoMenu').getBoundingClientRect(), r = [].map.call(document.querySelectorAll('#whoMenu .menu-i'), (x) => x.getBoundingClientRect().height); return m.width > 0 && m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && r.length === 5 && r.every((h) => h >= 44); }));
@@ -513,7 +516,7 @@ console.log('3. the daily practice');
 }
 {
   const { page, done } = await open('/practice', { store: partway({ cards: 'later' }) });
-  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge.dot') === 0, await text(page, 'main .lead'));
+  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge') === 0 && await page.title() === 'קמפוס חלל' && await page.evaluate(() => window.__icon) === 0, await text(page, 'main .lead'));
   await go(page, '/practice/go');
   check('the address of a round with nothing waiting opens the practice', await where(page) === '#/practice');
   await done('practice, free');
@@ -587,7 +590,10 @@ const foldOf = (page, name) => page.locator('main details.fold').filter({ has: p
 const kept5 = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:set') || 'null'));
 {
   const { page, done } = await open('/settings');
-  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*תרגול יומי[\s\S]*סרטונים וצלילים[\s\S]*החשבון שלי[\s\S]*מה נשמר עליי[\s\S]*מחיקת החשבון/.test(await text(page, 'main')), await text(page, 'main'));
+  check('the settings: one row for everything about the look, then the rest', await page.locator('main .set-go[href="#/settings/look"]').isVisible() && await count(page, 'main [data-pick]') === 0 && /עיצוב המערכת[\s\S]*תרגול יומי[\s\S]*סרטונים וצלילים[\s\S]*החשבון שלי[\s\S]*מה נשמר עליי[\s\S]*מחיקת החשבון/.test(await text(page, 'main')), await text(page, 'main'));
+  await page.click('main .set-go'); await drawn(page);
+  check('it opens the look, all of it on one screen, with a way back to the settings', await where(page) === '#/settings/look' && /עיצוב המערכת/.test(await text(page, 'main h1')) && await page.locator('main .lk[data-pick]').first().isVisible() && await count(page, 'main details.fold') === 0 && same(await hrefs(page, HERE), ['#/settings']) && await count(page, 'main a[href="#/settings"]') === 1);
+  await page.click('main a[href="#/settings"]'); await drawn(page);
   /* the sounds of the site (maslul/fx.js) have their one switch here; a regular screen carries no sound button */
   const sw = page.locator('main button.sw[data-fx-sound]');
   check('the sounds: one switch, on at first', await sw.count() === 1 && await page.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')));

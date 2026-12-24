@@ -1,0 +1,447 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 204.042,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "s1",
+   "t": 0.7,
+   "d": 16.277,
+   "off": 0.094,
+   "file": "s1-4e841be69b.mp3",
+   "cues": {
+    "cloth": 5.902,
+    "hair": 11.748,
+    "colder": 16.453
+   },
+   "say": "On the twenty-sixth of May, nineteen seventy-three, astronauts push a folded cloth out of their station, through a hole the size of a small window. It is as thin as a hair. By the next morning, the wall under it is fifty-five degrees colder.",
+   "cap": "ב-26 במאי 1973 אסטרונאוטים דוחפים בד מקופל אל מחוץ לתחנה שלהם, דרך פתח בגודל של חלון קטן. הוא דק כמו שערה. עד הבוקר שלמחרת, הדופן שמתחתיו קרה יותר ב-55 מעלות."
+  },
+  {
+   "id": "s2",
+   "t": 18.977,
+   "d": 7.164,
+   "off": 0.108,
+   "file": "s2-3ce8a97a51.mp3",
+   "cues": {
+    "why": 23.385
+   },
+   "say": "At the beginning of this chapter we promised that you would be able to work this out. So how does a thin cloth cool a whole space station?",
+   "cap": "בתחילת הפרק הבטחנו שתדעו לחשב את זה. אז איך בד דק מקרר תחנת חלל שלמה?"
+  },
+  {
+   "id": "w1",
+   "t": 28.741,
+   "d": 11.814,
+   "off": 0.094,
+   "file": "w1-bb25abdbc5.mp3",
+   "cues": {
+    "air": 31.671,
+    "shine": 35.139,
+    "inside": 37.262
+   },
+   "say": "Start with the wall. Out there, there is no air to carry its heat away. The only way out is to shine. And the other way leads inside, through the metal, into the rooms.",
+   "cap": "נתחיל בדופן. בחוץ אין אוויר שייקח ממנה את החום. הדרך היחידה החוצה היא לזרוח. והדרך השנייה מובילה פנימה, דרך המתכת, אל החדרים."
+  },
+  {
+   "id": "w2",
+   "t": 42.555,
+   "d": 17.271,
+   "off": 0.108,
+   "file": "w2-3736f0707e.mp3",
+   "cues": {
+    "white": 47.582,
+    "gold": 52.838,
+    "takes": 55.606,
+    "nothing": 59.235
+   },
+   "say": "Next, the two numbers of its surface. The shield that was torn off was painted black and white, in a pattern that took in exactly the right amount of heat. Under it, there was gold. And gold, you remember, takes in only a quarter of the sunlight. But it gives out almost nothing.",
+   "cap": "עכשיו, שני המספרים של פני השטח. המגן שנתלש היה צבוע בשחור ולבן, בדוגמה שקלטה בדיוק את כמות החום הנכונה. מתחתיו היה זהב. והזהב, אתם זוכרים, קולט רק רבע מאור השמש. אבל הוא פולט כמעט כלום."
+  },
+  {
+   "id": "w3",
+   "t": 61.827,
+   "d": 12.702,
+   "off": 0.094,
+   "file": "w3-ab2c074091.mp3",
+   "cues": {
+    "warmer": 64.811,
+    "fifty": 71.007,
+    "oven": 74.192
+   },
+   "say": "So the wall does what every body does. It gets warmer, until what goes out is exactly what comes in. For this wall, that was at about a hundred and fifty degrees. And the rooms behind it turned into an oven.",
+   "cap": "אז הדופן עושה מה שכל גוף עושה. היא מתחממת, עד שמה שיוצא שווה בדיוק למה שנכנס. אצל הדופן הזאת זה קרה בערך ב-150 מעלות. והחדרים שמאחוריה הפכו לתנור."
+  },
+  {
+   "id": "w4",
+   "t": 76.928,
+   "d": 13.481,
+   "off": 0.108,
+   "file": "w4-665599ee4c.mp3",
+   "cues": {
+    "shade": 77.56,
+    "back": 83.246,
+    "gap": 87.17
+   },
+   "say": "And then comes the cloth. It takes the Sun, instead of the wall. Most of the heat, it sends straight back to space. And between it and the wall there is an open gap, so a part of the rest can leave from the sides.",
+   "cap": "ואז מגיע הבד. הוא מקבל את השמש, במקום הדופן. את רוב החום הוא שולח ישר בחזרה, אל החלל. ובינו לבין הדופן יש רווח פתוח, אז חלק ממה שנשאר יוצא מהצדדים."
+  },
+  {
+   "id": "n1",
+   "t": 92.51,
+   "d": 20.094,
+   "off": 0.121,
+   "file": "n1-81bfd7b7df.mp3",
+   "cues": {
+    "kelvin": 95.709,
+    "less": 102.967,
+    "fourth": 104.862,
+    "three": 111.542
+   },
+   "say": "The wall itself tells us how much it stopped. In kelvin, it fell from about four hundred and twenty-three, to three hundred and sixty-eight. That is only thirteen percent less. But heat goes with the fourth power. Thirteen percent less, four times over. So the heat that came in fell by forty- three percent.",
+   "cap": "הדופן עצמה מספרת כמה הוא עצר. בקלווין היא ירדה מ-423 בערך ל-368. זה רק 13 אחוז פחות. אבל החום הולך לפי החזקה הרביעית. 13 אחוז פחות, ארבע פעמים. אז החום שנכנס ירד ב-43 אחוז."
+  },
+  {
+   "id": "f1",
+   "t": 115.304,
+   "d": 6.156,
+   "off": 0.108,
+   "file": "f1-ea3a83aaf3.mp3",
+   "cues": {
+    "cool": 116.527,
+    "smaller": 118.987,
+    "balance": 120.156
+   },
+   "say": "So the cloth did not cool the station. It only made what comes in smaller. The balance did the rest.",
+   "cap": "אז הבד לא קירר את התחנה. הוא רק הקטין את מה שנכנס. המאזן עשה את השאר."
+  },
+  {
+   "id": "a1",
+   "t": 124.06,
+   "d": 10.981,
+   "off": 0.108,
+   "file": "a1-827690ab51.mp3",
+   "cues": {
+    "in": 132.541,
+    "out": 134.664
+   },
+   "say": "And this is also the answer to the question of the chapter. A satellite that is not too hot, and not too cold, is a satellite that somebody chose for it what comes in, and what goes out.",
+   "cap": "וזו גם התשובה לשאלה של הפרק. לוויין לא חם מדי ולא קר מדי הוא לוויין שבחרו לו מה נכנס, ומה יוצא."
+  },
+  {
+   "id": "a2",
+   "t": 137.041,
+   "d": 16.505,
+   "off": 0.094,
+   "file": "a2-17f608a46a.mp3",
+   "cues": {
+    "blanket": 140.052,
+    "sees": 146.006,
+    "radiator": 148.492
+   },
+   "say": "On our own satellite, almost every wall wears a blanket, so the Sun and the Earth hardly matter. One wall, the one that the Sun never sees, stays open. That is the radiator. Sixty centimetres by one metre, covered with mirror tiles.",
+   "cap": "אצל הלוויין שלנו כמעט כל דופן לובשת שמיכה, ולכן השמש וכדור הארץ כמעט לא משפיעים. דופן אחת, זו שהשמש אף פעם לא רואה, נשארת פתוחה. זה המקרן. 60 סנטימטר על מטר, מצופה באריחי מראה."
+  },
+  {
+   "id": "a3",
+   "t": 155.446,
+   "d": 11.546,
+   "off": 0.108,
+   "file": "a3-117e87a3be.mp3",
+   "cues": {
+    "hot": 157.57,
+    "cold": 161.777,
+    "ten": 166.629
+   },
+   "say": "And it has to pass two days. The hot one, when everything works: twenty-one degrees. And the cold one, when almost everything is off. There, the heaters hold it at ten.",
+   "cap": "והוא צריך לעמוד בשני ימים. היום החם, כשהכול עובד: 21 מעלות. והיום הקר, כשכמעט הכול כבוי. שם המחממים מחזיקים אותו ב-10."
+  },
+  {
+   "id": "b1",
+   "t": 168.992,
+   "d": 20.672,
+   "off": 0.108,
+   "file": "b1-3f0d3a5fec.mp3",
+   "cues": {
+    "room": 175.968,
+    "picture": 179.516,
+    "second": 184.704,
+    "minutes": 186.882
+   },
+   "say": "So our satellite is alive. It has power. It can hold still. Its battery sits at the temperature of a room. But on the ground, nobody has seen even one picture. They are all still up there, passing at seven and a half kilometres every second. And it has ten minutes to send them down. That is the next chapter.",
+   "cap": "אז הלוויין שלנו חי. יש לו חשמל. הוא יודע לעמוד בלי לזוז. הסוללה שלו יושבת בטמפרטורה של חדר. אבל על הקרקע אף אחד עוד לא ראה תמונה אחת. כולן עדיין שם למעלה, ועוברות 7.5 קילומטרים בכל שנייה. ויש לו עשר דקות להוריד אותן. זה הפרק הבא."
+  },
+  {
+   "id": "b2",
+   "t": 191.864,
+   "d": 10.578,
+   "off": 0.108,
+   "file": "b2-156e0e3813.mp3",
+   "cues": {
+    "map": 194.014,
+    "pictures": 199.337
+   },
+   "say": "But first, it is your turn. Connect the map of this chapter. And then, help a customer who wants twice as many pictures, and ask the cold day what it thinks.",
+   "cap": "אבל קודם, תורכם. חברו את המפה של הפרק. ואחר כך עזרו ללקוח שרוצה פי שניים תמונות, ותשאלו את היום הקר מה דעתו."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   7.0,
+   [
+    "ב-26 במאי 1973 אסטרונאוטים דוחפים",
+    "בד מקופל אל מחוץ לתחנה שלהם,"
+   ]
+  ],
+  [
+   7.0,
+   11.612,
+   [
+    "דרך פתח בגודל של חלון קטן. הוא דק כמו שערה."
+   ]
+  ],
+  [
+   11.612,
+   17.327,
+   [
+    "עד הבוקר שלמחרת, הדופן שמתחתיו",
+    "קרה יותר ב-55 מעלות."
+   ]
+  ],
+  [
+   18.877,
+   26.491,
+   [
+    "בתחילת הפרק הבטחנו שתדעו לחשב את זה.",
+    "אז איך בד דק מקרר תחנת חלל שלמה?"
+   ]
+  ],
+  [
+   28.641,
+   33.284,
+   [
+    "נתחיל בדופן. בחוץ אין אוויר",
+    "שייקח ממנה את החום."
+   ]
+  ],
+  [
+   33.284,
+   40.905,
+   [
+    "הדרך היחידה החוצה היא לזרוח. והדרך השנייה",
+    "מובילה פנימה, דרך המתכת, אל החדרים."
+   ]
+  ],
+  [
+   42.455,
+   48.419,
+   [
+    "עכשיו, שני המספרים של פני השטח.",
+    "המגן שנתלש היה צבוע בשחור ולבן,"
+   ]
+  ],
+  [
+   48.419,
+   53.691,
+   [
+    "בדוגמה שקלטה בדיוק את כמות",
+    "החום הנכונה. מתחתיו היה זהב."
+   ]
+  ],
+  [
+   53.691,
+   60.177,
+   [
+    "והזהב, אתם זוכרים, קולט רק רבע מאור",
+    "השמש. אבל הוא פולט כמעט כלום."
+   ]
+  ],
+  [
+   61.727,
+   68.495,
+   [
+    "אז הדופן עושה מה שכל גוף עושה. היא מתחממת,",
+    "עד שמה שיוצא שווה בדיוק למה שנכנס."
+   ]
+  ],
+  [
+   68.495,
+   74.878,
+   [
+    "אצל הדופן הזאת זה קרה בערך ב-150 מעלות.",
+    "והחדרים שמאחוריה הפכו לתנור."
+   ]
+  ],
+  [
+   76.828,
+   80.994,
+   [
+    "ואז מגיע הבד. הוא מקבל את השמש, במקום הדופן."
+   ]
+  ],
+  [
+   80.994,
+   87.41,
+   [
+    "את רוב החום הוא שולח ישר בחזרה, אל החלל.",
+    "ובינו לבין הדופן יש רווח פתוח,"
+   ]
+  ],
+  [
+   87.41,
+   90.76,
+   [
+    "אז חלק ממה שנשאר יוצא מהצדדים."
+   ]
+  ],
+  [
+   92.41,
+   99.929,
+   [
+    "הדופן עצמה מספרת כמה הוא עצר.",
+    "בקלווין היא ירדה מ-423 בערך ל-368."
+   ]
+  ],
+  [
+   99.929,
+   106.159,
+   [
+    "זה רק 13 אחוז פחות. אבל החום",
+    "הולך לפי החזקה הרביעית."
+   ]
+  ],
+  [
+   106.159,
+   112.954,
+   [
+    "13 אחוז פחות, ארבע פעמים. אז",
+    "החום שנכנס ירד ב-43 אחוז."
+   ]
+  ],
+  [
+   115.204,
+   119.583,
+   [
+    "אז הבד לא קירר את התחנה.",
+    "הוא רק הקטין את מה שנכנס."
+   ]
+  ],
+  [
+   119.583,
+   121.81,
+   [
+    "המאזן עשה את השאר."
+   ]
+  ],
+  [
+   123.96,
+   127.514,
+   [
+    "וזו גם התשובה לשאלה של הפרק."
+   ]
+  ],
+  [
+   127.514,
+   135.391,
+   [
+    "לוויין לא חם מדי ולא קר מדי הוא",
+    "לוויין שבחרו לו מה נכנס, ומה יוצא."
+   ]
+  ],
+  [
+   136.941,
+   144.379,
+   [
+    "אצל הלוויין שלנו כמעט כל דופן לובשת שמיכה,",
+    "ולכן השמש וכדור הארץ כמעט לא משפיעים."
+   ]
+  ],
+  [
+   144.379,
+   148.962,
+   [
+    "דופן אחת, זו שהשמש אף פעם",
+    "לא רואה, נשארת פתוחה."
+   ]
+  ],
+  [
+   148.962,
+   153.896,
+   [
+    "זה המקרן. 60 סנטימטר על",
+    "מטר, מצופה באריחי מראה."
+   ]
+  ],
+  [
+   155.346,
+   161.214,
+   [
+    "והוא צריך לעמוד בשני ימים. היום",
+    "החם, כשהכול עובד: 21 מעלות."
+   ]
+  ],
+  [
+   161.214,
+   167.342,
+   [
+    "והיום הקר, כשכמעט הכול כבוי.",
+    "שם המחממים מחזיקים אותו ב-10."
+   ]
+  ],
+  [
+   168.892,
+   174.043,
+   [
+    "אז הלוויין שלנו חי. יש לו חשמל.",
+    "הוא יודע לעמוד בלי לזוז."
+   ]
+  ],
+  [
+   174.043,
+   180.857,
+   [
+    "הסוללה שלו יושבת בטמפרטורה של חדר. אבל",
+    "על הקרקע אף אחד עוד לא ראה תמונה אחת."
+   ]
+  ],
+  [
+   180.857,
+   185.759,
+   [
+    "כולן עדיין שם למעלה, ועוברות",
+    "7.5 קילומטרים בכל שנייה."
+   ]
+  ],
+  [
+   185.759,
+   190.014,
+   [
+    "ויש לו עשר דקות להוריד אותן. זה הפרק הבא."
+   ]
+  ],
+  [
+   191.764,
+   199.481,
+   [
+    "אבל קודם, תורכם. חברו את המפה של הפרק.",
+    "ואחר כך עזרו ללקוח שרוצה פי שניים תמונות,"
+   ]
+  ],
+  [
+   199.481,
+   202.792,
+   [
+    "ותשאלו את היום הקר מה דעתו."
+   ]
+  ]
+ ],
+ "clips": {
+  "ocean": 330,
+  "cities": 330
+ }
+}

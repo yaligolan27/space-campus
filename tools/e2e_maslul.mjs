@@ -276,7 +276,7 @@ if (on('2', 'the campus home')) {
   check('the daily practice, a moon at the foot: ' + n + ' questions, 3 days in a row, and straight into them', norm(await text(q, 'a.day small')) === n + ' שאלות, רצף של 3 ימים' && await href(q, 'a.day') === '#/practice/go' && await q.locator('a.day canvas.moon').count() === 1, await text(q, 'a.day'));
   const all = await q.locator('#app').innerText();
   check('no schedule and no attendance in the digital campus, and no in-person course among the courses', !/לוח הזמנים|נוכחות|אני כאן/.test(all) && !(await q.locator('[data-course="sys"], #main [href*="apollo-system"]').count()) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
-  check('three places in the menu, and the practice has a dot while it waits', J(await q.locator('#bar .nav-i').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.firstChild.textContent, !!e.querySelector('.badge.dot')]))) === J([['#/', 'הקורסים', false], ['#/practice', 'תרגול יומי', true], ['#/me', 'ההתקדמות שלי', false]]));
+  check('three places in the menu, and the practice has a red circle while it waits', J(await q.locator('#bar .nav-i').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.firstChild.textContent, !!e.querySelector('.badge')]))) === J([['#/', 'הקורסים', false], ['#/practice', 'תרגול יומי', true], ['#/me', 'ההתקדמות שלי', false]]));
   check('the menu marks the place that is open, and only it', await href(q, '#bar .nav-i[aria-current="page"]') === '#/' && await q.locator('#bar [aria-current]').count() === 1);
   await q.click('#bar [data-who]');
   check('everything else waits under the letter of the user: the settings, the in-person courses, the two ways to write to the team, signing out', await q.locator('#whoMenu').isVisible() && norm(await text(q, '#whoMenu .menu-h')) === 'נועה לומד/ת' &&
@@ -328,7 +328,7 @@ if (on('2b', 'a trainee and the staff on the campus home')) {
   await tp.waitForFunction(() => location.hash === '#/sys' && !!document.querySelector('#bar a.nav-i[href="#/sys/course"]'), null, { timeout: 5000 }).catch(() => {});
   check('a trainee: a press on it opens the home of the course system, with its own name at the top and on the tab', new URL(tp.url()).hash === '#/sys' && await href(tp, '#bar .nav-i[aria-current="page"]') === '#/sys' && /מערכת אפולו/.test(await text(tp, '#bar .brand')) && await tp.title() === 'מערכת אפולו', tp.url() + ' ' + await tp.title());
   await tp.goBack(); await tp.waitForSelector('.crss', { timeout: 5000 }).catch(() => {});
-  check('a trainee: and back in the campus the name is the one of the campus', await tp.title() === 'קמפוס חלל' && !!(await tp.locator('#bar .brand .logo-word').count()), await tp.title());
+  check('a trainee: and back in the campus the name is the one of the campus, with a (1) only while its own practice waits', await tp.title() === (await tp.locator('#bar .badge').count() ? '(1) ' : '') + 'קמפוס חלל' && !!(await tp.locator('#bar .brand .logo-word').count()), await tp.title());
   await tp.evaluate(() => { location.hash = '#/course/apollo'; });
   await went(tp, '#/sys/course');
   await tp.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
@@ -538,12 +538,12 @@ if (on('5', 'a topic, from its film to its quiz')) {
   const stage = p.frames().find((f) => /\?stage$/.test(f.url()));
   check('words about a simulation: it stands beside them, drawn, and the photograph is away', !(await p.locator('.les-page.photo').count()) && !!stage && await stage.waitForFunction(() => [...document.querySelectorAll('canvas')].some((c) => c.offsetParent && c.width > 200), null, { timeout: 8000 }).then(() => true, () => false) && await p.evaluate(() => +getComputedStyle(document.querySelector('.les-stage')).opacity) > 0.9);
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'lesson-1440.png') });
-  /* the scroll: the words come in and go out with it */
+  /* the scroll: the words stay on the page and go up with it, as on any page that is read (2026-12-24: words that come and go are hard to read) */
   const light = () => p.evaluate(() => { const a = [...document.querySelectorAll('.les-p')], i = a.findIndex((x) => x.hasAttribute('data-now')), o = (x) => (x ? +getComputedStyle(x.firstElementChild).opacity : 0); return { i, was: o(a[i - 1]), now: o(a[i]), next: o(a[i + 1]) }; });
   const l0 = await light();
   await p.mouse.move(1000, 500);
   const seen = []; for (let k = 0; k < 14; k++) { await p.mouse.wheel(0, 60); await LS.still(p); seen.push(await light()); }
-  check('the scroll of the reader moves on: what is read is bright, what is behind goes out and what comes is faint, by degrees', l0.now === 1 && seen[13].i > l0.i && seen.every((x) => x.now >= x.next - 0.05 && x.now >= x.was - 0.05) && new Set(seen.flatMap((x) => [x.was, x.now, x.next])).size >= 6, J([l0].concat(seen)));
+  check('the scroll of the reader moves on, and no word fades: what was read, what is read, what comes', seen[13].i > l0.i && [l0].concat(seen).every((x) => x.was === 1 && x.now === 1 && x.next === 1), J([l0].concat(seen)));
   /* the questions on the way: one press, and why at once */
   const say = [];
   for (const how of ['wrong', 'right', 'reveal']) {
@@ -1310,9 +1310,10 @@ if (on('7', 'the daily practice')) {
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d = norm(await text(p, '.done-s'));
   check('the end: the result, 4 days in a row and the week', d.includes((n - 1) + ' מתוך ' + n + ' תשובות נכונות') && /רצף של 4 ימים/.test(d) && await p.locator('.done-s .week i.d').count() >= 2, d.slice(0, 200));
+  check('and at that moment the tab of the browser stops saying that a practice waits', await p.title() === 'קמפוס חלל', await p.title());
   check('from the end: back to the topic the learner is in', norm(await text(p, '.done-s .btn')) === 'להמשיך ללמוד' && await href(p, '.done-s .btn') === lessonHash(ch2, ch2.lessons[2]), await href(p, '.done-s .btn'));
   await p.goto(BASE + '/maslul/'); await p.waitForSelector('a.day', { timeout: 5000 }).catch(() => {});
-  check('back home: the moon is full, 4 days in a row, and no dot in the menu', norm(await text(p, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && await p.getAttribute('a.day', 'data-full') === '1' && !(await p.locator('#bar .badge').count()), await text(p, 'a.day'));
+  check('back home: the moon is full, 4 days in a row, and nothing red in the menu or in the name of the tab', norm(await text(p, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && await p.getAttribute('a.day', 'data-full') === '1' && !(await p.locator('#bar .badge').count()) && await p.title() === 'קמפוס חלל', await text(p, 'a.day'));
   await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
   check('the practice again today: done, what waits tomorrow, and five more on request', norm(await text(p, '#main h1')) === 'סיימת להיום' && /רצף של 4 ימים\. מחר/.test(norm(await text(p, '#main'))) && norm(await text(p, '#main a.lnk')) === 'עוד חמש שאלות' && await href(p, '#main a.lnk') === '#/practice/more', await text(p, '#main'));
   await p.click('#main a.lnk');
@@ -1420,84 +1421,95 @@ async function faint(page) {
 }
 if (on('8b', 'the look')) {
   const J = JSON.stringify;
-  const root = (q) => q.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r); return { look: r.getAttribute('data-look'), font: r.getAttribute('data-font'), pri: c.getPropertyValue('--m-pri').trim(),
+  const root = (q) => q.evaluate(() => { const r = document.documentElement, c = getComputedStyle(r); return { look: r.getAttribute('data-look'), font: r.getAttribute('data-font'), sky: r.getAttribute('data-sky'), pri: c.getPropertyValue('--m-pri').trim(),
     bg: getComputedStyle(document.body).backgroundColor, face: getComputedStyle(document.body).fontFamily.split(',')[0].replace(/"/g, ''), bar: document.querySelector('meta[name="theme-color"]').content, kept: localStorage.getItem('campus:look') }; });
-  const { looks: LOOKS, skies: SKIES, worlds: WORLDS } = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')), green = LOOKS.find((l) => l.id === 'green');
+  const { looks: LOOKS, skies: SKIES } = JSON.parse(await readFile(join(here, 'engine/looks.json'), 'utf8')), green = LOOKS.find((l) => l.id === 'green'), FONTS = { rubik: 'Rubik', book: 'Frank Ruhl Libre', plex: 'IBM Plex Sans Hebrew', fredoka: 'Fredoka', hand: 'Playpen Sans Hebrew' };
+  /* the photograph that fills the screen now: its file, once it is alone there */
+  const behind = (q) => q.evaluate(() => { const i = [...document.querySelectorAll('#bg>img.on')].pop(), b = document.getElementById('bg'); return i && b.classList.contains('on') ? (i.getAttribute('src').match(/([\w-]+)\.webp/) || [])[1] : ''; });
+  const shows = (q, src) => q.waitForFunction((n) => { const i = [...document.querySelectorAll('#bg>img.on')].pop(); return n ? !!i && i.getAttribute('src').includes('/' + n + '.webp') && i.naturalWidth > 0 : !i; }, src, { timeout: 5000 }).then(() => true, () => false);
   const v = await open('/maslul/#/settings', { scheme: 'light' }), p = v.page;
   const a = await root(p);
-  check('nobody picked: the campus as it is, and nothing is kept', !a.look && !a.font && a.kept === null && a.face === 'Rubik', J(a));
-  check('the settings show the worlds first; each part alone waits in a fold', await p.locator('#mylook [data-pick^="w:"]').first().isVisible() && await p.locator('#mylook [data-pick^="c:"]').first().isHidden());
-  await p.click('#mylook details.fold summary');
-  const tiles = await p.locator('#mylook [data-pick^="c:"]').evaluateAll((b) => b.map((x) => [x.getAttribute('data-pick').slice(2), x.innerText.trim(), x.getAttribute('aria-pressed')]));
-  check('the settings offer every look by name, the campus\' own first and marked', tiles.length === LOOKS.length + 1 && tiles[0][0] === 'campus' && tiles[0][2] === 'true' && LOOKS.every((l, i) => tiles[i + 1][0] === l.id && tiles[i + 1][1] === l.n && tiles[i + 1][2] === 'false'), J(tiles));
-  check('each sample is in its own colours', new Set(await p.locator('#mylook .lk-s .a').evaluateAll((e) => e.map((x) => getComputedStyle(x).backgroundColor))).size === tiles.length);
+  check('nobody picked: the campus as it is, and nothing is kept', !a.look && !a.font && !a.sky && a.kept === null && a.face === 'Rubik', J(a));
+  check('the settings: everything about the look is behind one row', await p.locator('main a.set-go[href="#/settings/look"]').count() === 1 && await p.locator('main [data-pick]').count() === 0 && /^עיצוב המערכת/.test((await p.locator('main a.set-go').innerText()).trim()));
+  await p.click('main a.set-go'); await p.waitForSelector('main.lks');
+  const names = (k, w) => p.locator(`main [data-pick^="${k}:"]`).evaluateAll((b, how) => b.map((x) => [x.getAttribute('data-pick').slice(2), how ? x.innerText.trim() : x.getAttribute('aria-label')]), !!w);
+  check('there: every set of colours has its name, the campus\' own first and marked', J(await names('c')) === J([['campus', 'כחול קמפוס']].concat(LOOKS.map((l) => [l.id, l.n]))) && await p.locator('[data-pick="c:campus"]').getAttribute('aria-pressed') === 'true', J(await names('c')));
+  check('every background by its name, and first the photographs of the courses', J(await names('b', true)) === J([['none', 'צילומי הקורסים']].concat(SKIES.map((x) => [x.id, x.n]))), J(await names('b', true)));
+  check('each sample is in its own colours', new Set(await p.locator('main .lk-s .a').evaluateAll((e) => e.map((x) => getComputedStyle(x).backgroundColor))).size === LOOKS.length + 1);
+  check('one of each kind is marked, and the picture of a course is not a thing to pick', J(await p.locator('main [data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).sort())) === J(['b:none', 'c:campus', 'f:rubik']) && await p.locator('main [data-pick^="p:"]').count() === 0);
   await p.evaluate(() => { window.__h1 = document.querySelector('#main h1'); });
   await p.click('[data-pick="c:green"]');
   const b = await root(p);
   check('a press on a look: the colours change at once, the browser\'s bar with them', b.look === 'green' && b.pri === green.set.pri && b.bar === green.set.bg && b.bg !== a.bg, J(b));
   check('the screen itself is not drawn again', await p.evaluate(() => window.__h1 === document.querySelector('#main h1')));
   check('it is kept as one JSON value, the kind the account sync carries', JSON.parse(b.kept).c === 'green', b.kept);
-  check('the mark moves to the look that was picked', await p.locator('[data-pick^="c:"][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).join()) === 'c:green');
-  check('no picture to pick: the picture of a course is fixed', await p.locator('#mylook [data-pick^="p:"]').count() === 0);
-  await p.click('[data-pick="f:heebo"]');
-  const c = await root(p);
-  check('the font changes on the whole site, from the site\'s own files', c.font === 'heebo' && c.face === 'Heebo' && c.look === 'green' && await p.evaluate(() => document.fonts.load('700 20px Heebo', 'א').then((f) => f.length > 0)), J(c));
+  check('the mark moves to the look that was picked, and its name stands beside the heading', await p.locator('[data-pick^="c:"][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).join()) === 'c:green' && await p.locator('[data-picked="c"]').innerText() === green.n);
+  /* the fonts: each one comes from the site's own files, and none looks like another one (what was offered before was four that nobody could tell apart) */
+  const wide = new Map();
+  for (const [id, face] of Object.entries(FONTS).reverse()) {
+    await p.click(`[data-pick="f:${id}"]`);
+    const c = await root(p), w = await p.evaluate(async (f) => { const got = await document.fonts.load('400 20px "' + f + '"', 'א'), g = document.createElement('canvas').getContext('2d'); g.font = '400 100px "' + f + '"'; return [got.length, ...['לוחות השמש', 'כמה שטח צריך', 'אבגדה'].map((s) => Math.round(g.measureText(s).width))]; }, face);
+    check(`the font "${id}": on the whole site, from the site's own files`, (c.font || 'rubik') === id && c.face === face && c.look === 'green' && w[0] > 0, J([c, w])); wide.set(id, w.slice(1));
+  }
+  const near = [...wide].flatMap(([x, m], i) => [...wide].slice(i + 1).filter(([, n]) => m.every((q, k) => Math.abs(q - n[k]) < 3)).map(([y]) => x + ' = ' + y));
+  check('and each is really different from the others', !near.length, near.join(' | '));
+  await p.click('[data-pick="f:book"]');
   await p.goto(BASE + '/maslul/#/'); await p.reload({ waitUntil: 'commit' });
   await p.waitForFunction(() => document.body);
-  check('the next visit opens in the look, before anything is drawn', await p.evaluate(() => [document.documentElement.getAttribute('data-look'), document.documentElement.getAttribute('data-font')].join()) === 'green,heebo');
+  check('the next visit opens in the look, before anything is drawn', await p.evaluate(() => [document.documentElement.getAttribute('data-look'), document.documentElement.getAttribute('data-font')].join()) === 'green,book');
   await p.waitForSelector('#bar .brand', { timeout: 5000 }).catch(() => {});
   check('the logo is the same for everybody, whatever colours were picked', await p.evaluate(() => { const l = document.querySelector('#bar .brand .logo-word'), c = l && l.querySelector('circle'); return !!l && l.getAttribute('aria-label') === 'קמפוס חלל' && l.getBoundingClientRect().height > 24 && getComputedStyle(c).fill === 'rgb(255, 178, 26)'; }));
   await p.evaluate(() => { localStorage.setItem('campus:look', JSON.stringify({ c: 'pink' })); location.hash = '#/me'; });
   await p.waitForFunction(() => document.documentElement.getAttribute('data-look') === 'pink', null, { timeout: 3000 }).catch(() => {});
   const e = await root(p);
   check('a look that arrives from another device shows on the next change of screen', e.look === 'pink' && !e.font, J(e));
-  await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('[data-pick-any]');
+  await p.evaluate(() => { location.hash = '#/settings/look'; }); await p.waitForSelector('[data-pick-any]');
   await p.click('[data-pick-any]');
-  const any = JSON.parse((await root(p)).kept);
-  check('"surprise": other colours and a sky, never the ones that are on, and the font stays', any.c !== 'pink' && SKIES.some((x) => x.id === any.b) && any.f === 'rubik', J(any));
-  await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, any.b, { timeout: 4000 }).catch(() => {});
-  check('and they show', await p.evaluate(() => (document.documentElement.getAttribute('data-look') || 'campus') + ' ' + document.documentElement.getAttribute('data-sky')) === any.c + ' ' + any.b);
-  await p.click('[data-pick="w:campus"]');
-  await p.waitForFunction(() => !document.documentElement.hasAttribute('data-sky'), null, { timeout: 4000 }).catch(() => {});
-  const own = await root(p);
-  check('and back to the campus as it was, in one press', own.look === null && own.bg === 'rgb(2, 4, 11)' && !('p' in JSON.parse(own.kept)), J(own));
-  /* the worlds: colours and a sky together */
-  const sky = (q) => q.evaluate(() => { const c = getComputedStyle(document.body, '::before'); return { on: document.documentElement.getAttribute('data-sky'), t: document.documentElement.getAttribute('data-theme'), img: (c.backgroundImage.match(/sky\/([\w-]+)\.webp/) || [])[1] || '', box: c.position, blend: c.backgroundBlendMode }; });
-  check('the settings offer every world and every sky by name', J(await p.locator('#mylook [data-pick^="w:"] b').allTextContents()) === J(WORLDS.map((x) => x.n)) && J(await p.locator('#mylook [data-pick^="b:"] b').allTextContents()) === J(['חלק'].concat(SKIES.map((x) => x.n))));
-  for (const x of WORLDS.filter((o) => o.b && o.b !== 'none')) {
-    await p.click(`[data-pick="w:${x.id}"]`);
-    await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, x.b, { timeout: 4000 }).catch(() => {});
-    const s = await sky(p), k = JSON.parse((await root(p)).kept);
-    check(`the world "${x.n}": its colours and its sky, and it is marked`, k.c === x.c && k.b === x.b && s.t === 'dark' && s.img === x.b + '-nw' && s.box === 'fixed' && s.blend === 'screen' &&
-      await p.locator('[data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((b) => b.getAttribute('data-pick')).sort().join()) === ['b:' + x.b, 'c:' + x.c, 'f:rubik', 'w:' + x.id].sort().join(), J([k, s]));
+  const any = JSON.parse((await root(p)).kept), its = SKIES.find((x) => x.id === any.b);
+  check('"surprise": another background with its colours, and the font stays', !!its && any.c === its.c && any.f === 'rubik', J(any));
+  check('and it shows', its && await shows(p, its.id) && (await root(p)).sky === its.id);
+  /* the backgrounds: a press on each fills the screen with its photograph at once, and brings the colours that go with it */
+  await p.click('[data-pick="b:none"]'); await shows(p, 'hubble');
+  const own = await root(p), plain = await behind(p);
+  check('and back to the campus as it was, in one press', own.look === null && own.sky === null && own.bg === 'rgb(2, 4, 11)' && !SKIES.some((x) => x.id === plain), J([own, plain]));
+  for (const x of SKIES) {
+    await p.click(`[data-pick="b:${x.id}"]`);
+    const on1 = await shows(p, x.id), k = JSON.parse((await root(p)).kept);
+    check(`the background "${x.n}": its photograph, its colours, and it is marked`, on1 && k.c === x.c && k.b === x.id &&
+      J(await p.locator('main [data-pick][aria-pressed="true"]').evaluateAll((l) => l.map((o) => o.getAttribute('data-pick')).sort())) === J(['b:' + x.id, 'c:' + x.c, 'f:rubik']), J([on1, k]));
   }
-  const last = JSON.parse((await root(p)).kept).c, alone = SKIES.find((x) => !WORLDS.some((w) => w.c === last && w.b === x.id)).id;
-  if (!(await p.locator('[data-pick^="b:"]').first().isVisible())) await p.click('#mylook details.fold summary');
-  await p.click(`[data-pick="b:${alone}"]`);
-  await p.waitForFunction((k) => document.documentElement.getAttribute('data-sky') === k, alone, { timeout: 4000 }).catch(() => {});
-  check('a sky alone: the colours stay, and no world is marked', JSON.parse((await root(p)).kept).c === last && await p.locator('[data-pick^="w:"][aria-pressed="true"]').count() === 0);
+  await p.click('[data-pick="b:mars"]'); await shows(p, 'mars'); await p.click('[data-pick="c:navy"]');
+  check('colours alone: the background stays', JSON.parse((await root(p)).kept).b === 'mars' && await behind(p) === 'mars' && (await root(p)).look === 'navy');
+  await p.click('[data-pick="b:mars"]');
+  check('and another press on the background brings its colours back', (await root(p)).look === 'mars');
+  /* every place that is not about one course has it; a course, a topic and the daily practice keep pictures of their own */
+  const has = [], keeps = [];
+  for (const h of ['#/', '#/settings', '#/in-person', '#/contact', '#/courses']) { await p.evaluate((x) => { location.hash = x; }, h); if (!await shows(p, 'mars')) has.push(h + ' ' + await behind(p)); }
+  for (const h of ['#/course/apollo', '#/practice']) { await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(900); if (await behind(p) === 'mars') keeps.push(h); }
+  check('it is seen on the home, in the settings and on every screen that has no picture of its own', !has.length, has.join(' | '));
+  check('a course and the daily practice keep their own pictures', !keeps.length, keeps.join(' | '));
   check('no errors, nothing from outside', !v.errors.length && !v.outside.length, v.errors.concat(v.outside).join(' | '));
   await v.ctx.close();
-  /* the words stand on photographs and on the sky a learner picked: every one of them can be read, whatever is behind it */
-  const stars = SKIES.some((x) => x.id === 'stars') ? 'stars' : SKIES[0].id;
-  for (const width of [1280, 390]) for (const look of [null, J({ c: 'night', b: stars, f: 'rubik' })]) {
-    const o = await open('/maslul/', { width, store: { ...(look ? { 'campus:look': look } : {}), 'etz7-state:solo': partway() } }), q = o.page, lost = [], n = width + (look ? ', a sky of the learner' : '');
-    if (look) check(`${n}: the sky opens with the page, in the shape of the screen`, (await sky(q)).img === stars + (width > 800 ? '-nw' : '-nt'), J(await sky(q)));
-    for (const h of ['#/', '#/course/apollo', '#/courses', '#/practice', '#/me', '#/settings', '#/in-person', '#/contact']) {
-      await q.evaluate((x) => { location.hash = x; }, h); await q.waitForTimeout(700);
+  /* the words stand on photographs, also on those a learner picked: every one of them can be read, whatever is behind it (a photograph full of light, and one full of small stars) */
+  for (const width of [1280, 390]) for (const look of [null, { c: 'mint', b: 'jupiter', f: 'book' }, { c: 'sky', b: 'nebula', f: 'hand' }]) {
+    const o = await open('/maslul/', { width, store: { ...(look ? { 'campus:look': J(look) } : {}), 'etz7-state:solo': partway() } }), q = o.page, lost = [], n = width + (look ? ', on "' + SKIES.find((x) => x.id === look.b).n + '"' : '');
+    if (look) check(`${n}: it is there from the first moment, in the shape of the screen`, await shows(q, look.b + (width > 800 ? '' : '-t')), await behind(q));
+    for (const h of ['#/', '#/settings', '#/settings/look', '#/in-person', '#/contact'].concat(look && look.b === 'nebula' ? [] : ['#/course/apollo', '#/courses', '#/practice', '#/me'])) {
+      await q.evaluate((x) => { location.hash = x; }, h); await q.waitForTimeout(900);
       for (const x of await faint(q)) lost.push(h + ' ' + x);
     }
     check(`${n}: every word can be read against what is behind it`, !lost.length, lost.length + ': ' + lost.slice(0, 6).join(' | '));
-    if (look) {
+    if (look && look.b === 'jupiter') {
       await q.evaluate((x) => { location.hash = x; }, '#/lesson/' + ch1.id + '/open'); await inLesson(q);
-      check(`${n}: a lesson has its own photographs, not the sky`, (await sky(q)).img === '' && await q.locator('.les-bg img').count() >= 1, J(await sky(q)));
+      check(`${n}: a lesson has its own photographs`, await q.locator('.les-bg img').count() >= 1 && await q.locator('.les-bg img[src*="media/sky"]').count() === 0);
     }
     await o.ctx.close();
   }
-  const w = await open('/maslul/#/sys/settings', { width: 390, store: { 'campus:look': '{"c":"nosuch","f":"google","p":"moon"}' } });
+  const w = await open('/maslul/#/sys/settings/look', { width: 390, store: { 'campus:look': '{"c":"nosuch","f":"google","b":"orbits","p":"moon"}' } });
   const g = await root(w.page);
-  check('a look that no longer exists: the campus\' own colours, the rest as picked', g.look === null && g.font === 'google', J(g));
-  check('on a phone, in the in-person system: the same settings, nothing scrolls sideways', await w.page.locator('#mylook [data-pick]').count() === WORLDS.length + LOOKS.length + 1 + SKIES.length + 1 + 4 && await sideways(w.page) <= 0);
+  check('what no longer exists: the campus\' own colours and font, and a background that has another name now is still there', g.look === null && g.font === null && g.sky === 'trails', J(g));
+  check('on a phone, in the in-person system: the same screen, nothing scrolls sideways, and what is picked is in view', await w.page.locator('main [data-pick]').count() === LOOKS.length + 1 + SKIES.length + 1 + 5 && await sideways(w.page) <= 0 &&
+    await w.page.locator('main [data-pick][aria-pressed="true"]').evaluateAll((l) => l.every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })));
   if (SHOTS) await w.page.screenshot({ path: join(SHOTS, 'look-390.png'), fullPage: true });
   await w.ctx.close();
 }
@@ -1508,7 +1520,7 @@ if (on('9', 'on a phone')) {
   const hp = h.page;
   const bar = await hp.evaluate(() => { const t = document.querySelector('.tabbar'), r = t.getBoundingClientRect(); return { pos: getComputedStyle(t).position, bottom: Math.round(r.bottom), h: innerHeight, tabs: [...t.querySelectorAll('.tab')].map((x) => [x.getAttribute('href'), Math.round(x.getBoundingClientRect().height)]) }; });
   check('the tab bar at the bottom: the courses, the daily practice, the progress; each a finger tall', bar.pos === 'fixed' && bar.bottom === bar.h && JSON.stringify(bar.tabs.map((x) => x[0])) === JSON.stringify(['#/', '#/practice', '#/me']) && bar.tabs.every((x) => x[1] >= 44), JSON.stringify(bar));
-  check('the tab of the practice has a dot while questions wait', await hp.locator('.tabbar .tab[href="#/practice"] .badge.dot').count() === 1 && await hp.locator('.tabbar .badge').count() === 1);
+  check('the tab of the practice has a red circle while questions wait', await hp.locator('.tabbar .tab[href="#/practice"] .badge').count() === 1 && await hp.locator('.tabbar .badge').count() === 1);
   check('the logo of the campus and the letter of the user share the top, clear of each other', await hp.evaluate(() => { const l = document.querySelector('#bar .logo-word').getBoundingClientRect(), n = document.querySelector('#bar [data-who]').getBoundingClientRect(); return l.height > 22 && l.width > 60 && n.width >= 40 && (l.right <= n.left || n.right <= l.left); }));
   check('one screen: what is next with its one button, and the courses, all in sight without scrolling', await hp.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect().top, b = document.querySelector('#lead .btn').getBoundingClientRect(), c = document.querySelector('.crss .crs').getBoundingClientRect(), d = document.querySelector('a.day').getBoundingClientRect(); return document.querySelectorAll('#main .btn').length === 1 && b.top > 0 && b.bottom <= t && b.height >= 44 && c.bottom <= t + 1 && d.bottom <= t + 1; }));
   await hp.locator('#bar [data-who]').tap();
@@ -1631,7 +1643,8 @@ if (on('10', 'the in-person system')) {
   const w = await sys('/maslul/#/sys');
   check('the places of a trainee: home, the path, the schedule, the daily practice, the progress', J(await places(w.page)) === J(['#/sys', '#/sys/course', '#/sys/schedule', '#/sys/practice', '#/sys/me']), J(await places(w.page)));
   check('under the letter: attendance, Riki, the settings and the way back to the campus; nothing of the staff', J(await more(w.page)) === J(['#/sys/checkin', '#/sys/riki', '#/sys/settings', '#/']), J(await more(w.page)));
-  check('the home of the system is marked, the practice has a dot, and the brand is the course', await href(w.page, '#bar .nav-i[aria-current="page"]') === '#/sys' && await w.page.locator('#bar .nav-i[href="#/sys/practice"] .badge.dot').count() === 1 && /אפולו/.test(await text(w.page, '#bar .brand')) && await href(w.page, '#bar .brand') === '#/sys');
+  check('the home of the system is marked, the practice has a red circle, and the brand is the course', await href(w.page, '#bar .nav-i[aria-current="page"]') === '#/sys' && await w.page.locator('#bar .nav-i[href="#/sys/practice"] .badge').count() === 1 && /אפולו/.test(await text(w.page, '#bar .brand')) && await href(w.page, '#bar .brand') === '#/sys');
+  check('its own name is on the tab of the browser, with the practice that waits', await w.page.title() === '(1) מערכת אפולו', await w.page.title());
   await w.ctx.close();
   for (const [note, staff, who, role] of [[ADMIN, ['#/sys/staff/requests', '#/sys/staff/team', '#/sys/staff/users', '#/sys/admin'], 'an admin', 'מנהל/ת מערכת'],
     [{ n: 'רון', r: 1, s: true, c: true }, ['#/sys/admin/course'], 'a commander', 'מפקד/ת'],
@@ -1682,7 +1695,7 @@ if (on('10', 'the in-person system')) {
   const m = await sys('/maslul/#/sys', { att: { enrolled: true, state: 'open', window: {}, mark: { status: 'present' } }, rec: { practiced: true } });
   await m.page.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
   check('attendance marked: said, nothing to do', /סומנה להיום/.test(await text(m.page, '#tAtt')) && !(await m.page.getAttribute('#tAtt', 'class')).includes('hot'), await text(m.page, '#tAtt'));
-  check('practice done today: the moon is full and the days in a row count today', /הושלם להיום, רצף של 3 ימים/.test(norm(await text(m.page, 'a.day'))) && await m.page.getAttribute('a.day', 'data-full') === '1' && !(await m.page.locator('#bar .badge.dot').count()), await text(m.page, 'a.day'));
+  check('practice done today: the moon is full and the days in a row count today', /הושלם להיום, רצף של 3 ימים/.test(norm(await text(m.page, 'a.day'))) && await m.page.getAttribute('a.day', 'data-full') === '1' && !(await m.page.locator('#bar .badge').count()), await text(m.page, 'a.day'));
   await m.ctx.close();
   const s1 = await sys('/maslul/#/sys', { cal: { ok: true, source: 'sample', events: [EV(-30, 75, 'דוגמה', '')] }, att: { enrolled: true, state: 'closed', window: {}, mark: null } });
   await s1.page.waitForFunction(() => !/בודקים/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
@@ -1789,7 +1802,7 @@ if (on('10', 'the in-person system')) {
   const ph = await sys('/maslul/#/sys', { width: 390 });
   const tabs = await ph.page.$$eval('.tabbar .tab', (a) => a.map((x) => x.getAttribute('href')));
   check('on a phone: home, path, schedule, practice and progress in the tab bar', J(tabs) === J(['#/sys', '#/sys/course', '#/sys/schedule', '#/sys/practice', '#/sys/me']), J(tabs));
-  check('on a phone: the practice waiting is marked on its tab', await ph.page.locator('.tabbar .badge.dot').count() === 1);
+  check('on a phone: the practice waiting is marked on its tab', await ph.page.locator('.tabbar .badge').count() === 1);
   check('on a phone: the next lesson of the calendar and the attendance are in sight, and nothing scrolls sideways', await ph.page.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).then(() => ph.page.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect().top; return ['#tCal', '#tAtt', '.lead .btn'].every((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= t + 1; }); }), () => false) && await sideways(ph.page) <= 0);
   if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-390.png') });
   await ph.ctx.close();
@@ -2288,7 +2301,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
   check('practice done today: said so, on to the learning, with one more round on request', norm(await text(p, LEAD + ' h1')) === 'סיימת להיום' && /^#\/sys\/lesson\//.test(await href(p, LEAD + ' .btn')) && await href(p, LEAD + ' .lnk') === '#/sys/practice/go', norm(await text(p, LEAD)));
   await p.goto(BASE + '/maslul/#/sys', { waitUntil: 'load' });
   await p.waitForTimeout(400);
-  check('practice done today: the home says so, the streak is 3, and the bar has no dot', /הושלם להיום/.test(await text(p, 'a.day')) && /רצף של 3 ימים/.test(await text(p, 'a.day')) && !(await p.locator('#bar .badge.dot').count()), await text(p, 'a.day'));
+  check('practice done today: the home says so, the streak is 3, and the bar has nothing red', /הושלם להיום/.test(await text(p, 'a.day')) && /רצף של 3 ימים/.test(await text(p, 'a.day')) && !(await p.locator('#bar .badge').count()), await text(p, 'a.day'));
 
   /* extra practice of one chapter: never moves the schedule, never counts in the streak */
   const before = await srsOf(p);
@@ -2671,7 +2684,7 @@ if (on('11', 'widths')) {
     '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2'];
   /* what a screen shows once it is ready; a screen that never gets there fails here, and not somewhere below */
   const READY = [[/sys\/schedule$/, '.sc-board'], [/checkin$/, '.ci-hist'], [/sys\/me$/, '.me .mc-l'], [/sys\/riki$/, '.rk-hero'], [/sys\/riki\//, '.rk-choose'], [/lesson\//, '.les-page[data-k]'], [/exam\//, '#ask .done-s'], [/practice\/go$/, '#ask .q-t'],
-    [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.mp.lit .mp-map a'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set #mylook'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
+    [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.mp.lit .mp-map a'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set .set-go'], [/settings\/look$/, 'main.lks .lk'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
   const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .mp-c, .mp-map a, .opt, .fold > summary, .lk, .mc-l a, .mc-l button, .me-p h2, .me-gs a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));

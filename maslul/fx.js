@@ -123,9 +123,9 @@
   W.addEventListener('storage', function (e) { if (e.key === KEY) { ON = e.newValue !== '0'; paint(); } });
   /* ---------- visual effects ---------- */
   var OWN = ['#FFFFFF', '#FFB81C', '#DCE3F7', '#8FA6E8', '#FFFFFF', '#FFD98A'];
-  function lookColors() {                                 /* the confetti in the colours the learner picked (data-look), or the campus' own */
-    var st = D.documentElement.hasAttribute('data-look') ? getComputedStyle(D.documentElement) : null;
-    return st ? ['sun', 'ok', 'pri', 'vio', 'hero', 'coral'].map(function (n, i) { return st.getPropertyValue('--m-' + n).trim() || OWN[i]; }) : OWN;
+  function lookColors() {                                 /* the confetti in the colours the learner picked (data-look), or the campus' own; in the light mode those of the day (looks.css) */
+    var r = D.documentElement, day = r.getAttribute('data-theme') === 'light', st = day || r.hasAttribute('data-look') ? getComputedStyle(r) : null;
+    return st ? ['sun', 'ok', 'pri', 'vio', day ? 'sun' : 'hero', 'coral'].map(function (n, i) { return st.getPropertyValue((day ? '--d-' : '--m-') + n).trim() || OWN[i]; }) : OWN;
   }
   function layer() {
     var l = D.getElementById('fx-layer');

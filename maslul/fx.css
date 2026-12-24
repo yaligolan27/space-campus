@@ -75,7 +75,7 @@
 .fx-on #bg .shade{transition:opacity calc(var(--t-scene)*.5) var(--ease-out) calc(var(--t-scene)*.5)}      /* only when there is nothing bright under it any more */
 .fx-on #bg img.open{transition:none;animation:fx-open var(--t-scene) var(--ease-in-out),fx-wide calc(var(--t-scene)*.5) var(--ease-in-out) calc(var(--t-scene)*.5) backwards}
 @keyframes fx-open{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
-@keyframes fx-wide{from{clip-path:circle(var(--r))}to{clip-path:circle(var(--e))}}
+@keyframes fx-wide{from{clip-path:circle(var(--r))}to{clip-path:var(--open,circle(var(--e)))}}      /* --open: the light mode on a phone, where the window itself is an arc */
 /* the first visit: the half that was pressed is the photograph of the whole screen (widen() in app.js) */
 .fx-on #bg img.widen{transition:none;animation:fx-widen var(--t-scene) var(--ease-in-out) both}
 .fx-on #bg:has(.widen)::after{animation:fx-in var(--t-scene) var(--ease-in-out)}      /* the shade for the words comes with it */
@@ -109,6 +109,24 @@
   .pick:has(.win:hover) .win:not(:hover){opacity:.62}
   .fx-on .win:hover>img{transform:scale(1.03)}
 }
+
+/* the light mode: the round window glides from its place on one screen to its place on the next one, and what is seen in it changes on
+   the way (--wx, --wy, --wr and --lb in light.css). The sky of "my progress" is the same window, so it begins where the photograph
+   stood (skyGoes() in app.js), and on its way out it goes along (.sky-was) */
+.fx-on:not(.fx-key)[data-theme="light"] :is(#bg,.les-scene){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
+.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene){--go-f:var(--go)}
+.fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
+.fx-on[data-theme="light"]:has(#bg>img) .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */
+.fx-on:not(.fx-key)[data-theme="light"] .les-p{transition:opacity var(--t-pop) var(--ease-out)}
+.fx-on[data-theme="light"] .k-film>.les-in{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.8) backwards}      /* the film and its name come when the window has opened round their place */
+@media (max-width:760px){.fx-on[data-theme="light"] #bg img.open{animation:fx-open var(--t-panel) var(--ease-in-out),fx-wide var(--t-move) var(--ease-out) var(--t-panel) backwards}}      /* there the window is not round: it is a circle until it is in its place */
+.fx-on[data-theme="light"] #bg:has(>.kept.on)::before{transition:none}
+/* the way out of a topic (keep() in app.js): the window is still large, and the words of the next screen wait until it is out of their place */
+.fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.kept) :is(#main.fx-enter,#bar .nav){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}
+.fx-on:not(.fx-key)[data-theme="light"] #bg.wide::after{animation:fx-in var(--t-scene) var(--ease-out)}
+.fx-on[data-theme="light"] .sky-me.goes{animation:fx-in var(--t-scene) var(--ease-out) backwards,fx-glide var(--t-scene) var(--ease-in-out)}
+.fx-on[data-theme="light"]:has(.sky-me.goes) #bg img{transition:none;opacity:1}      /* what was seen stays until the sky is over it: no light comes through on the way */
+@keyframes fx-glide{from{clip-path:circle(var(--r0) at var(--x0) var(--y0))}}
 
 /* a fold opens and closes at its own height (a browser that cannot measure it opens at once, as before) */
 @supports (interpolate-size:allow-keywords) and selector(::details-content){

@@ -1,0 +1,598 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 239.804,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 11.949,
+   "off": 0.108,
+   "file": "o1-e1d530d4bc.mp3",
+   "cues": {
+    "four": 5.377,
+    "first": 8.308,
+    "pictures": 10.377
+   },
+   "say": "July, nineteen sixty-five. A small spacecraft, Mariner Four, flies past Mars. It is the first one to succeed. It takes twenty-two pictures, and flies on.",
+   "cap": "יולי 1965. חללית קטנה, Mariner 4, חולפת ליד מאדים. היא הראשונה שמצליחה. היא מצלמת 22 תמונות, וממשיכה הלאה."
+  },
+  {
+   "id": "o2",
+   "t": 14.149,
+   "d": 7.755,
+   "off": 0.108,
+   "file": "o2-dc902674cf.mp3",
+   "cues": {
+    "picture": 16.851,
+    "printer": 18.907,
+    "numbers": 21.192
+   },
+   "say": "Now everybody is waiting for a picture. But no picture arrives. What comes out of the printer is paper, covered with numbers.",
+   "cap": "עכשיו כולם מחכים לתמונה. אבל לא מגיעה תמונה. מה שיוצא מהמדפסת הוא נייר, מכוסה במספרים."
+  },
+  {
+   "id": "o3",
+   "t": 23.404,
+   "d": 14.839,
+   "off": 0.121,
+   "file": "o3-1e8dda5083.mp3",
+   "cues": {
+    "hours": 24.775,
+    "cut": 29.345,
+    "staple": 31.173,
+    "pastels": 33.109,
+    "one": 36.899
+   },
+   "say": "The computers will need hours to turn them into a picture, and the engineers cannot wait. They cut the paper into strips, and staple them to a wall. They buy pastels in an art shop. And they colour the numbers, one by one, by hand.",
+   "cap": "המחשבים יצטרכו שעות כדי להפוך אותם לתמונה, והמהנדסים לא מסוגלים לחכות. הם גוזרים את הנייר לרצועות, ומצמידים אותן לקיר. קונים גירי פסטל בחנות לציוד אמנות. וצובעים את המספרים, אחד אחד, ביד."
+  },
+  {
+   "id": "o4",
+   "t": 39.643,
+   "d": 6.102,
+   "off": 0.094,
+   "file": "o4-c790e59158.mp3",
+   "cues": {
+    "is": 39.979,
+    "mars": 41.242
+   },
+   "say": "And there it is. The edge of Mars. The first picture of another planet, taken from close by.",
+   "cap": "והנה היא. השוליים של מאדים. התמונה הראשונה של כוכב לכת אחר, שצולמה מקרוב."
+  },
+  {
+   "id": "q1",
+   "t": 47.945,
+   "d": 6.398,
+   "off": 0.108,
+   "file": "q1-1cbdb3cb23.mp3",
+   "cues": {
+    "wire": 50.203,
+    "how": 52.744
+   },
+   "say": "Between Mars and that wall, there was no wire. There was only a wave. So how does a wave carry a picture?",
+   "cap": "בין מאדים לקיר הזה לא היה חוט. היה רק גל. אז איך גל נושא תמונה?"
+  },
+  {
+   "id": "a1",
+   "t": 56.943,
+   "d": 15.524,
+   "off": 0.108,
+   "file": "a1-df0fe00b17.mp3",
+   "cues": {
+    "enough": 59.282,
+    "down": 63.448,
+    "stronger": 66.567,
+    "year": 68.932,
+    "here": 72.064
+   },
+   "say": "It is easy to think that a strong wave is enough. So here is one, from our own satellite. Up and down, eight billion times in a second. We can make it stronger. We can let it run for a whole year. It will say only one thing: I am here.",
+   "cap": "קל לחשוב שמספיק גל חזק. אז הנה אחד, מהלוויין שלנו. למעלה ולמטה, שמונה מיליארד פעם בשנייה. אפשר לחזק אותו. אפשר לתת לו לרוץ שנה שלמה. הוא יגיד רק דבר אחד: אני כאן."
+  },
+  {
+   "id": "a2",
+   "t": 73.767,
+   "d": 4.57,
+   "off": 0.108,
+   "file": "a2-6d52c93fe1.mp3",
+   "cues": {
+    "carrier": 74.547,
+    "empty": 77.84
+   },
+   "say": "Engineers call it a carrier. It can carry a message. But now, it is empty.",
+   "cap": "המהנדסים קוראים לו גל נושא. הוא יכול לשאת הודעה. אבל עכשיו הוא ריק."
+  },
+  {
+   "id": "b1",
+   "t": 80.337,
+   "d": 16.599,
+   "off": 0.108,
+   "file": "b1-223b77c77e.mp3",
+   "cues": {
+    "change": 82.568,
+    "up": 87.017,
+    "down": 90.176,
+    "talking": 96.372
+   },
+   "say": "To say something, the wave must change. So we agree on two shapes. A piece of wave that goes up first, means zero. A piece that goes down first, means one. Now look at the same wave, with the same power. It is talking.",
+   "cap": "כדי לומר משהו, הגל חייב להשתנות. אז מסכימים על שתי צורות. קטע של גל שעולה קודם אומר אפס. קטע שיורד קודם אומר אחד. עכשיו הסתכלו על אותו גל, באותה עוצמה. הוא מדבר."
+  },
+  {
+   "id": "b2",
+   "t": 98.736,
+   "d": 9.247,
+   "off": 0.108,
+   "file": "b2-354f74ad4f.mp3",
+   "cues": {
+    "four": 101.572,
+    "bits": 104.677,
+    "speaks": 107.245
+   },
+   "say": "And two shapes are only the beginning. With four, every piece of the wave says two bits at once. That is how our satellite speaks.",
+   "cap": "ושתי צורות הן רק ההתחלה. עם ארבע, כל קטע של הגל אומר שני ביטים בבת אחת. כך מדבר הלוויין שלנו."
+  },
+  {
+   "id": "c1",
+   "t": 110.184,
+   "d": 22.581,
+   "off": 0.121,
+   "file": "c1-3d1c392181.mp3",
+   "cues": {
+    "trip": 111.837,
+    "bounce": 116.676,
+    "swallowed": 119.082,
+    "light": 125.52,
+    "radio": 130.09,
+    "clouds": 132.039
+   },
+   "say": "But not every wave can make the trip. Between the satellite and the ground there is air. The longest waves bounce back to space. Others are swallowed, by oxygen, and by water. Two windows stay open. A narrow one, for light, and every cloud closes it. And a wide one, for radio. Ours goes right through the clouds.",
+   "cap": "אבל לא כל גל יכול לעשות את הדרך. בין הלוויין לקרקע יש אוויר. הגלים הארוכים ביותר חוזרים לחלל. אחרים נבלעים, בחמצן ובמים. שני חלונות נשארים פתוחים. אחד צר, לאור, וכל ענן סוגר אותו. ואחד רחב, לרדיו. הגל שלנו עובר ישר דרך העננים."
+  },
+  {
+   "id": "n1",
+   "t": 134.764,
+   "d": 23.804,
+   "off": 0.108,
+   "file": "n1-e5efa709fe.mp3",
+   "cues": {
+    "wide": 137.99,
+    "dots": 142.345,
+    "colours": 146.256,
+    "billion": 149.133,
+    "third": 151.35,
+    "second": 154.912,
+    "six": 157.547
+   },
+   "say": "Now let us send one real picture. Sixty kilometres wide, and sixty long. A hundred and forty-four million dots. Four colours in every dot, and twelve bits for every colour. Almost seven billion bits. We squeeze them to a third. And the wave carries four hundred million in a second. The whole picture is on the ground in six seconds.",
+   "cap": "עכשיו נשלח תמונה אחת אמיתית. רוחב 60 קילומטר, ואורך 60. 144 מיליון נקודות. ארבעה צבעים בכל נקודה, ו-12 ביטים לכל צבע. כמעט 7 מיליארד ביטים. דוחסים אותם לשליש. והגל נושא 400 מיליון בשנייה. התמונה כולה על הקרקע בשש שניות."
+  },
+  {
+   "id": "d1",
+   "t": 161.168,
+   "d": 18.239,
+   "off": 0.108,
+   "file": "d1-5d59644c08.mp3",
+   "cues": {
+    "faster": 162.19,
+    "spreads": 165.59,
+    "neighbours": 169.878,
+    "solar": 175.778,
+    "cover": 178.776
+   },
+   "say": "We cannot simply go faster. When a wave changes faster, it spreads. It takes more room among the other waves. And there are neighbours. Right beside us, giant dishes are listening to spacecraft at the edge of the solar system. If we are too wide, we drown them.",
+   "cap": "אי אפשר פשוט להאיץ. כשגל משתנה מהר יותר, הוא מתרחב. הוא תופס יותר מקום בין הגלים האחרים. ויש שכנים. ממש לידנו, צלחות ענק מקשיבות לחלליות בקצה מערכת השמש. אם נהיה רחבים מדי, נחריש אותן."
+  },
+  {
+   "id": "e1",
+   "t": 181.407,
+   "d": 18.589,
+   "off": 0.108,
+   "file": "e1-d1e1bc1c5c.mp3",
+   "cues": {
+    "wall": 182.375,
+    "each": 188.087,
+    "eight": 192.819,
+    "hours": 195.144,
+    "colour": 199.472
+   },
+   "say": "And now, back to that wall. Every picture of Mariner Four was two hundred lines, with two hundred dots in each. A number for every dot. The wave brought them home at eight bits in a second. More than eight hours, for one picture. And then somebody gave every number a colour.",
+   "cap": "ועכשיו, בחזרה לקיר ההוא. כל תמונה של Mariner 4 הייתה 200 שורות, ו-200 נקודות בכל שורה. מספר לכל נקודה. הגל הביא אותם הביתה בקצב של שמונה ביטים בשנייה. יותר משמונה שעות, לתמונה אחת. ואז מישהו נתן לכל מספר צבע."
+  },
+  {
+   "id": "e2",
+   "t": 201.996,
+   "d": 9.073,
+   "off": 0.108,
+   "file": "e2-0237561cb8.mp3",
+   "cues": {
+    "changes": 205.249,
+    "planets": 208.448,
+    "since": 210.343
+   },
+   "say": "So a wave does not carry a picture. It carries changes. And this is how every picture of the planets has come home, ever since.",
+   "cap": "אז גל לא נושא תמונה. הוא נושא שינויים. וכך הגיעה הביתה כל תמונה של כוכבי הלכת, מאז ועד היום."
+  },
+  {
+   "id": "t1",
+   "t": 213.469,
+   "d": 5.968,
+   "off": 0.188,
+   "file": "t1-85379ebed0.mp3",
+   "cues": {
+    "one": 215.149
+   },
+   "say": "Three things to take with you. A steady wave says nothing. Every change in it is a message.",
+   "cap": "שלושה דברים לקחת. גל קבוע לא אומר כלום. כל שינוי בו הוא הודעה."
+  },
+  {
+   "id": "t2",
+   "t": 220.236,
+   "d": 6.505,
+   "off": 0.108,
+   "file": "t2-7be60220eb.mp3",
+   "cues": {
+    "two": 220.236
+   },
+   "say": "The air leaves a wide window for radio. Our satellite speaks inside it, through the clouds.",
+   "cap": "האוויר משאיר חלון רחב לרדיו. הלוויין שלנו מדבר בתוכו, דרך העננים."
+  },
+  {
+   "id": "t3",
+   "t": 227.542,
+   "d": 4.933,
+   "off": 0.094,
+   "file": "t3-8998ed5b72.mp3",
+   "cues": {
+    "three": 227.542
+   },
+   "say": "A faster wave takes more room. So first, we squeeze the picture.",
+   "cap": "גל מהיר יותר תופס יותר מקום. לכן קודם דוחסים את התמונה."
+  },
+  {
+   "id": "t4",
+   "t": 233.674,
+   "d": 4.53,
+   "off": 0.108,
+   "file": "t4-ba44ff1020.mp3",
+   "cues": {
+    "stops": 237.465
+   },
+   "say": "Now look for a wave that never reaches the ground, and find what stops it.",
+   "cap": "עכשיו חפשו גל שלא מגיע לקרקע בכלל, וגלו מה עוצר אותו."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   6.367,
+   [
+    "יולי 1965. חללית קטנה,",
+    "Mariner 4, חולפת ליד מאדים."
+   ]
+  ],
+  [
+   6.367,
+   12.999,
+   [
+    "היא הראשונה שמצליחה. היא מצלמת",
+    "22 תמונות, וממשיכה הלאה."
+   ]
+  ],
+  [
+   14.049,
+   18.098,
+   [
+    "עכשיו כולם מחכים לתמונה. אבל לא מגיעה תמונה."
+   ]
+  ],
+  [
+   18.098,
+   22.254,
+   [
+    "מה שיוצא מהמדפסת הוא נייר, מכוסה במספרים."
+   ]
+  ],
+  [
+   23.304,
+   28.897,
+   [
+    "המחשבים יצטרכו שעות כדי להפוך אותם",
+    "לתמונה, והמהנדסים לא מסוגלים לחכות."
+   ]
+  ],
+  [
+   28.897,
+   32.797,
+   [
+    "הם גוזרים את הנייר לרצועות,",
+    "ומצמידים אותן לקיר."
+   ]
+  ],
+  [
+   32.797,
+   38.593,
+   [
+    "קונים גירי פסטל בחנות לציוד אמנות.",
+    "וצובעים את המספרים, אחד אחד, ביד."
+   ]
+  ],
+  [
+   39.543,
+   46.095,
+   [
+    "והנה היא. השוליים של מאדים. התמונה",
+    "הראשונה של כוכב לכת אחר, שצולמה מקרוב."
+   ]
+  ],
+  [
+   47.845,
+   54.693,
+   [
+    "בין מאדים לקיר הזה לא היה חוט.",
+    "היה רק גל. אז איך גל נושא תמונה?"
+   ]
+  ],
+  [
+   56.843,
+   61.758,
+   [
+    "קל לחשוב שמספיק גל חזק. אז",
+    "הנה אחד, מהלוויין שלנו."
+   ]
+  ],
+  [
+   61.758,
+   67.025,
+   [
+    "למעלה ולמטה, שמונה מיליארד",
+    "פעם בשנייה. אפשר לחזק אותו."
+   ]
+  ],
+  [
+   67.025,
+   72.817,
+   [
+    "אפשר לתת לו לרוץ שנה שלמה.",
+    "הוא יגיד רק דבר אחד: אני כאן."
+   ]
+  ],
+  [
+   73.667,
+   76.9,
+   [
+    "המהנדסים קוראים לו גל נושא.",
+    "הוא יכול לשאת הודעה."
+   ]
+  ],
+  [
+   76.9,
+   78.687,
+   [
+    "אבל עכשיו הוא ריק."
+   ]
+  ],
+  [
+   80.237,
+   86.181,
+   [
+    "כדי לומר משהו, הגל חייב להשתנות.",
+    "אז מסכימים על שתי צורות."
+   ]
+  ],
+  [
+   86.181,
+   91.936,
+   [
+    "קטע של גל שעולה קודם אומר אפס.",
+    "קטע שיורד קודם אומר אחד."
+   ]
+  ],
+  [
+   91.936,
+   97.286,
+   [
+    "עכשיו הסתכלו על אותו גל,",
+    "באותה עוצמה. הוא מדבר."
+   ]
+  ],
+  [
+   98.636,
+   105.557,
+   [
+    "ושתי צורות הן רק ההתחלה. עם ארבע, כל",
+    "קטע של הגל אומר שני ביטים בבת אחת."
+   ]
+  ],
+  [
+   105.557,
+   108.334,
+   [
+    "כך מדבר הלוויין שלנו."
+   ]
+  ],
+  [
+   110.084,
+   116.144,
+   [
+    "אבל לא כל גל יכול לעשות את הדרך.",
+    "בין הלוויין לקרקע יש אוויר."
+   ]
+  ],
+  [
+   116.144,
+   122.113,
+   [
+    "הגלים הארוכים ביותר חוזרים לחלל.",
+    "אחרים נבלעים, בחמצן ובמים."
+   ]
+  ],
+  [
+   122.113,
+   127.99,
+   [
+    "שני חלונות נשארים פתוחים. אחד",
+    "צר, לאור, וכל ענן סוגר אותו."
+   ]
+  ],
+  [
+   127.99,
+   133.114,
+   [
+    "ואחד רחב, לרדיו. הגל שלנו עובר ישר דרך העננים."
+   ]
+  ],
+  [
+   134.664,
+   140.74,
+   [
+    "עכשיו נשלח תמונה אחת אמיתית.",
+    "רוחב 60 קילומטר, ואורך 60."
+   ]
+  ],
+  [
+   140.74,
+   147.413,
+   [
+    "144 מיליון נקודות. ארבעה צבעים",
+    "בכל נקודה, ו-12 ביטים לכל צבע."
+   ]
+  ],
+  [
+   147.413,
+   154.883,
+   [
+    "כמעט 7 מיליארד ביטים. דוחסים אותם",
+    "לשליש. והגל נושא 400 מיליון בשנייה."
+   ]
+  ],
+  [
+   154.883,
+   158.918,
+   [
+    "התמונה כולה על הקרקע בשש שניות."
+   ]
+  ],
+  [
+   161.068,
+   166.167,
+   [
+    "אי אפשר פשוט להאיץ. כשגל",
+    "משתנה מהר יותר, הוא מתרחב."
+   ]
+  ],
+  [
+   166.167,
+   170.909,
+   [
+    "הוא תופס יותר מקום בין",
+    "הגלים האחרים. ויש שכנים."
+   ]
+  ],
+  [
+   170.909,
+   176.187,
+   [
+    "ממש לידנו, צלחות ענק מקשיבות",
+    "לחלליות בקצה מערכת השמש."
+   ]
+  ],
+  [
+   176.187,
+   179.757,
+   [
+    "אם נהיה רחבים מדי, נחריש אותן."
+   ]
+  ],
+  [
+   181.307,
+   186.938,
+   [
+    "ועכשיו, בחזרה לקיר ההוא. כל תמונה",
+    "של Mariner 4 הייתה 200 שורות,"
+   ]
+  ],
+  [
+   186.938,
+   190.529,
+   [
+    "ו-200 נקודות בכל שורה. מספר לכל נקודה."
+   ]
+  ],
+  [
+   190.529,
+   194.855,
+   [
+    "הגל הביא אותם הביתה בקצב",
+    "של שמונה ביטים בשנייה."
+   ]
+  ],
+  [
+   194.855,
+   200.346,
+   [
+    "יותר משמונה שעות, לתמונה אחת.",
+    "ואז מישהו נתן לכל מספר צבע."
+   ]
+  ],
+  [
+   201.896,
+   209.377,
+   [
+    "אז גל לא נושא תמונה. הוא נושא שינויים.",
+    "וכך הגיעה הביתה כל תמונה של כוכבי הלכת,"
+   ]
+  ],
+  [
+   209.377,
+   211.419,
+   [
+    "מאז ועד היום."
+   ]
+  ],
+  [
+   213.369,
+   219.786,
+   [
+    "שלושה דברים לקחת. גל קבוע לא אומר",
+    "כלום. כל שינוי בו הוא הודעה."
+   ]
+  ],
+  [
+   220.136,
+   227.092,
+   [
+    "האוויר משאיר חלון רחב לרדיו. הלוויין",
+    "שלנו מדבר בתוכו, דרך העננים."
+   ]
+  ],
+  [
+   227.442,
+   232.824,
+   [
+    "גל מהיר יותר תופס יותר מקום.",
+    "לכן קודם דוחסים את התמונה."
+   ]
+  ],
+  [
+   233.574,
+   238.554,
+   [
+    "עכשיו חפשו גל שלא מגיע לקרקע",
+    "בכלל, וגלו מה עוצר אותו."
+   ]
+  ]
+ ],
+ "clips": {
+  "fly": 576,
+  "print": 306,
+  "cut": 135,
+  "pin": 102,
+  "chalk": 294,
+  "arm": 189,
+  "pencil": 141
+ }
+}

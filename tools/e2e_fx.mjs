@@ -272,7 +272,7 @@ if (want(8)) {
   await p.focus('#bar a.nav-i[href="#/"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.home .crs'); await tick(p, 30);
   check('a move made on the keyboard does not animate', !(await moving(p, '#main > *')).length);
   await p.mouse.click(700, 120); await tick(p, 200);                             /* back to the hand */
-  await p.click('.crs[aria-pressed="false"][data-course]'); await tick(p, 60);
+  await p.click('.crs[aria-pressed="false"][data-course]'); await p.waitForSelector('#bg img.open', { state: 'attached', timeout: 4000 }).catch(() => {});      /* once the picture is here */
   check('a round window that is pressed opens into its photograph', (await moving(p, '#bg img')).includes('fx-open'), J(await moving(p, '#bg img')));
   await tick(p, 900);
   check('and then the photograph simply stands there, alone', !(await moving(p, '#bg img')).length && await p.locator('#bg img').count() === 1, String(await p.locator('#bg img').count()));
@@ -362,7 +362,7 @@ if (want(9)) {
     check('depth: the camera came closer, and then nothing is drawn while nothing moves', !!a && a.z === 1 && a.x === 0 && a.y === 0, J(a));
     await p.mouse.move(860, 450); const b = await rest(p);
     check('depth: the camera goes with the mouse, and rests again', !!a && !!b && b.x > 0.8 && b.frames > a.frames, J(b));
-    await p.evaluate(() => { location.hash = '#/settings'; }); await tick(p, 900);
+    await p.evaluate(() => { location.hash = '#/practice/go'; }); await p.waitForSelector('#ask .q-t', { timeout: 10000 }); await tick(p, 900);
     check('depth: none on a screen with no photograph', !(await p.locator('canvas.depth').count()) && !(await st(p)).on);
     await p.evaluate(() => { location.hash = '#/'; });
     check('depth: it is there again with the photograph', await drawn(p));
