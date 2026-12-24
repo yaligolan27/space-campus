@@ -47,7 +47,7 @@
         '<button type="button" class="les-list" data-toc aria-expanded="false" aria-controls="toc">' + ic('list') + '<span>תוכן</span></button>' +
         '<button type="button" class="les-w" data-gl-toggle aria-pressed="false" aria-controls="gl">' + ic('book') + '<span>מילון</span></button></div></header>' +
       '<div class="les-roll" tabindex="-1"><main class="les-col" id="main"></main>' +
-        '<div class="les-front"><iframe class="les-stage" title="ההדגמה שמלווה את הקריאה" src="' + esc(K.stage) + '"></iframe>' +
+        '<div class="les-front"><iframe class="les-stage" title="ההדגמה שמלווה את הקריאה"></iframe>' +
           '<ul class="les-mini" aria-hidden="true"></ul><div class="les-say" role="status"></div>' +
           '<button type="button" class="les-shut" data-full="0">' + ic('x') + '<span>לחזור לקריאה</span></button></div>' +
         '<nav class="rim" aria-label="הנושאים של הפרק"></nav><nav class="les-rail" aria-label="החלקים של הנושא"></nav></div>' +
@@ -82,8 +82,17 @@
     /* ---------- the stage: which simulation is seen, and in what state ---------- */
     var S = { on: false, now: '', left: {}, next: null };      /* left: simulation -> the state the text left it in, as a string */
     function post(m, to) { m.campusStage = 1; try { (to || frame).contentWindow.postMessage(m, '*'); } catch (e) { /* not loaded yet */ } }
+    /* The page of the simulations is the heaviest thing here. A topic that opens on a simulation asks for it at once; else it comes
+       after what is seen first, the photograph and the still of the film, and not later than it takes to begin to read */
+    function board() { if (!frame.getAttribute('src')) frame.src = K.stage; }
+    function early() {
+      if (frame.getAttribute('src')) return;
+      var l = [ps[cur].img, (els[cur].querySelector('video') || {}).poster].filter(Boolean), n = l.length;
+      l.forEach(function (u) { var im = new Image(); im.onload = im.onerror = function () { if (!--n) board(); }; im.src = u; });
+      setTimeout(board, n ? 3000 : 0);
+    }
     function show(v, s, asks) {                                  /* asks: the screen waits to hear what it says there (a challenge) */
-      if (!S.on) { S.next = [v, s, asks]; return; }
+      if (!S.on) { S.next = [v, s, asks]; board(); return; }
       var k = s ? JSON.stringify(s) : '', was = S.left[v];
       if (S.now === v && was === k) return;                      /* nothing new is said about it: it stays as the learner left it */
       post({ show: v, state: was === k ? null : s, ms: S.now === v ? 900 : 0, fresh: !s && !!was, ask: !!asks });
@@ -150,7 +159,7 @@
         im.className = 'on'; credit(src); if (!at || !ps[cur] || !ps[cur].as || S.on) come(); setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild && !calm()) CampusDepth.show(bg, im); }, 700);
       }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
-      if (!last) im.className = 'on';
+      if (!last) { im.className = 'on'; setTimeout(function () { if (!im.complete) im.className = ''; }, 120); }      /* one that is still on its way comes in whole and softly, not strip after strip */
       if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
     }
 
@@ -959,6 +968,7 @@
       getComputedStyle(front).opacity; front.style.transition = '';      /* the place beside the words is there with them, it does not come in over them */
       if (!root.contains(document.activeElement) || document.activeElement === root) roll.focus({ preventScroll: true });
       if (calm()) come();                                        /* a page that is read does not wait for its picture */
+      early();
     }
     function halt() { ps.forEach(function (p) { if (p.stop) p.stop(); }); }
     function fits(el) { [].forEach.call(el.querySelectorAll('.xeq'), fit); [].forEach.call(el.querySelectorAll('.xtblw'), lines); }

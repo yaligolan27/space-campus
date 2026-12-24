@@ -385,9 +385,9 @@
     if (S.need && !S.data) { cls = 'lock'; txt = S.need === 'google' ? (S.authReason === 'not_invited' || S.authReason === 'not_member' || S.authReason === 'not_registered' || S.authReason === 'blocked' ? 'החשבון הזה לא פתוח ללוח' : 'נדרשת כניסה עם Google') : 'נדרש קוד קורס'; }
     else if (SETUP[S.error] && !S.data) { cls = 'lock'; txt = 'הלוח האמיתי עוד בהגדרה'; }
     else if (!S.data) { cls = S.offline ? 'off' : ''; txt = S.offline ? 'אין חיבור ליומן' : 'טוען את הלוח…'; }
-    else if (S.offline) { cls = 'off'; txt = 'אין חיבור כרגע · מוצג עותק שמור מ־' + hm(S.fetchedAt); }
-    else if (S.data.source === 'sample') { cls = 'sample'; txt = S.data.connected ? 'לוח לדוגמה' : 'לוח לדוגמה · היומן האמיתי עוד לא חובר'; }
-    else txt = 'מחובר ליומן הקורס · עודכן ' + ago(S.fetchedAt);
+    else if (S.offline) { cls = 'off'; txt = 'אין חיבור כרגע. מוצג עותק שמור מ־' + hm(S.fetchedAt); }
+    else if (S.data.source === 'sample') { cls = 'sample'; txt = S.data.connected ? 'לוח לדוגמה' : 'לוח לדוגמה. היומן האמיתי עוד לא חובר'; }
+    else txt = 'מחובר ליומן הקורס. עודכן ' + ago(S.fetchedAt);
     el.status.className = 'sc-status ' + cls;
     el.status.lastChild.textContent = txt;
   }
@@ -420,10 +420,10 @@
       html += '<span>שבוע ' + (w + 1) + '</span></button>';
     }
     var label;
-    if (nowIdx >= 0) label = 'שבוע ' + (Math.floor(nowIdx / 5) + 1) + ' מתוך ' + c.weeks + ' · יום ' + (nowIdx + 1) + ' מתוך ' + total;
+    if (nowIdx >= 0) label = 'שבוע ' + (Math.floor(nowIdx / 5) + 1) + ' מתוך ' + c.weeks + ', יום ' + (nowIdx + 1) + ' מתוך ' + total;
     else if (today < c.start) label = 'הקורס מתחיל ב' + dLong(c.start).replace('יום ', 'יום ');
     else if (done >= total) label = 'הקורס הסתיים';
-    else label = 'שבוע ' + (Math.floor(done / 5) + 1) + ' מתוך ' + c.weeks + ' · סוף שבוע';
+    else label = 'שבוע ' + (Math.floor(done / 5) + 1) + ' מתוך ' + c.weeks + ', סוף שבוע';
     el.track.innerHTML = '<p class="tr-label">' + esc(label) + '</p><div class="tr-weeks">' + html + '</div>';
     el.track.hidden = false;
   }
@@ -444,7 +444,7 @@
       var pct = Math.min(100, Math.max(0, (now - curMain.s) / total * 100));
       html += '<article class="hr-now k-' + curMain.kind + '"><p class="hr-k">עכשיו' + (curMain.kind === 'breaks' || curMain.staff ? '' : ' בכיתה') + (curMain.staff ? ' ' + STAFF_TAG : '') + '</p>' +
         '<h2>' + esc(curMain.title) + '</h2>' +
-        '<p class="hr-time"><span class="gauge">' + hm(curMain.s) + '–' + hm(curMain.e) + '</span>' + (curMain.location ? ' · ' + esc(curMain.location) : '') + '</p>' +
+        '<p class="hr-time"><span class="gauge">' + hm(curMain.s) + '–' + hm(curMain.e) + '</span>' + (curMain.location ? ', ' + esc(curMain.location) : '') + '</p>' +
         '<div class="hr-prog" role="progressbar" aria-label="כמה עבר מהמפגש" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
         '<p class="hr-left">נשארו ' + mins(left) + '</p>' + links(curMain) + '</article>';
     } else if (allDayNow) {
@@ -460,7 +460,7 @@
       else { pre = dayKey(nxt.s) === addDays(dayKey(now), 1) ? 'מחר ב־' : 'ביום ' + DAYN[wdOf(dayKey(nxt.s))] + ' ב־'; big = hm(nxt.s); }
       html += '<article class="hr-next k-' + nxt.kind + '"><p class="hr-k">' + (curMain ? 'אחר כך' : 'הבא בתור') + (nxt.staff ? ' ' + STAFF_TAG : '') + '</p>' +
         '<div class="hr-count">' + (pre ? '<span>' + esc(pre) + '</span>' : '') + '<b class="gauge">' + esc(big) + '</b>' + (post ? '<span>' + esc(post) + '</span>' : '') + '</div>' +
-        '<h3>' + esc(nxt.title) + '</h3><p class="hr-time"><span class="gauge">' + hm(nxt.s) + '–' + hm(nxt.e) + '</span>' + (nxt.location ? ' · ' + esc(nxt.location) : '') + '</p>' + links(nxt) + '</article>';
+        '<h3>' + esc(nxt.title) + '</h3><p class="hr-time"><span class="gauge">' + hm(nxt.s) + '–' + hm(nxt.e) + '</span>' + (nxt.location ? ', ' + esc(nxt.location) : '') + '</p>' + links(nxt) + '</article>';
     }
     if (!html) {
       html = '<article class="hr-next hr-empty"><p class="hr-k">הבא בתור</p><h3>אין מפגשים קרובים בלוח</h3><p class="hr-time">כשיתווספו מפגשים ליומן הקורס הם יופיעו כאן.</p></article>';
@@ -472,7 +472,7 @@
   function links(e) {
     var a = [];
     if (e.ch && e.ch.built) a.push('<a class="ln" href="' + esc(e.ch.href) + '">לפרק ' + e.ch.n + ' בחומרי הקורס</a>');
-    else if (e.ch) a.push('<span class="ln off" title="הפרק עוד בהכנה">פרק ' + e.ch.n + ' · בקרוב בחומרי הקורס</span>');
+    else if (e.ch) a.push('<span class="ln off" title="הפרק עוד בהכנה">פרק ' + e.ch.n + ', בקרוב בחומרי הקורס</span>');
     if (e.kind === 'self' && D.reviewHref) a.push('<a class="ln" href="' + esc(D.reviewHref) + '">לתרגול היומי</a>');
     return a.length ? '<p class="lns">' + a.join('') + '</p>' : '';
   }
@@ -498,7 +498,7 @@
           : '<s>' + esc(whenOf(c.from.s, c.from.e)) + '</s> ' + esc(whenOf(c.ev.s, c.ev.e));
       } else if (c.type === 'edited') {
         t = c.ev.title;
-        detail = esc(whenOf(c.ev.s, c.ev.e)) + (c.from.t !== c.ev.title ? ' · היה: ' + esc(c.from.t) : '') + ((c.from.l || '') !== c.ev.location ? ' · מקום: ' + esc(c.ev.location || 'לא צוין') : '');
+        detail = esc(whenOf(c.ev.s, c.ev.e)) + (c.from.t !== c.ev.title ? '. היה: ' + esc(c.from.t) : '') + ((c.from.l || '') !== c.ev.location ? '. מקום: ' + esc(c.ev.location || 'לא צוין') : '');
       } else { t = c.ev.title; detail = esc(c.ev.allDay ? dLong(c.ev.dayS) : whenOf(c.ev.s, c.ev.e)); }
       var attr = c.ev ? ' data-key="' + esc(c.ev.key) + '"' : '';
       return '<li class="ch-' + c.type + '"><button type="button"' + attr + (c.ev ? '' : ' disabled') + '><b>' + CHANGE_WORD[c.type] + '</b><span class="ch-t">' + esc(t) + (c.ev && c.ev.staff ? ' ' + STAFF_TAG : '') + '</span><span class="ch-d">' + detail + '</span></button></li>';
@@ -656,14 +656,14 @@
       }
       if (e.allDay) { rows.push('<li class="dy-all k-' + e.kind + (e.staff ? ' st' : '') + '"><button type="button" data-key="' + esc(e.key) + '"><b>' + esc(e.title) + '</b><span>' + (e.staff ? STAFF_TAG + ' ' : '') + 'כל היום</span></button></li>'); return; }
       if (e.kind === 'breaks') {
-        rows.push('<li class="dy-break' + (e.e <= now ? ' past' : '') + (e.s <= now && e.e > now ? ' live' : '') + '"><span class="gauge">' + hm(e.s) + '</span><span>' + esc(shortBreak(e.title)) + ' · ' + mins(Math.round((e.e - e.s) / 60000)) + '</span></li>');
+        rows.push('<li class="dy-break' + (e.e <= now ? ' past' : '') + (e.s <= now && e.e > now ? ' live' : '') + '"><span class="gauge">' + hm(e.s) + '</span><span>' + esc(shortBreak(e.title)) + ', ' + mins(Math.round((e.e - e.s) / 60000)) + '</span></li>');
         return;
       }
       var ch = changeOf(e.key);
       var live = e.s <= now && e.e > now;
       rows.push('<li class="dy-ev k-' + e.kind + (e.e <= now ? ' past' : '') + (live ? ' live' : '') + (ch ? ' changed' : '') + (e.staff ? ' st' : '') + '">' +
         '<span class="dy-time gauge"><b>' + hm(e.s) + '</b>' + hm(e.e) + '</span><i class="dy-node" aria-hidden="true"></i>' +
-        '<button type="button" class="dy-body" data-key="' + esc(e.key) + '">' + (e.title === labelOf(e) && !ch && !e.staff ? '' : '<span class="dy-k">' + (e.title === labelOf(e) ? '' : labelOf(e) + (e.ch ? ' · פרק ' + e.ch.n : '')) + (e.staff ? ' ' + STAFF_TAG : '') + (ch ? ' <em>' + CHANGE_WORD[ch.type] + '</em>' : '') + '</span>') +
+        '<button type="button" class="dy-body" data-key="' + esc(e.key) + '">' + (e.title === labelOf(e) && !ch && !e.staff ? '' : '<span class="dy-k">' + (e.title === labelOf(e) ? '' : labelOf(e) + (e.ch ? ', פרק ' + e.ch.n : '')) + (e.staff ? ' ' + STAFF_TAG : '') + (ch ? ' <em>' + CHANGE_WORD[ch.type] + '</em>' : '') + '</span>') +
         '<span class="dy-t">' + esc(e.title) + '</span>' + (e.location ? '<span class="dy-l">' + esc(e.location) + '</span>' : '') + '</button></li>');
     });
     if (!nowPlaced && list.length) rows.push(nowRow(now));
@@ -712,7 +712,7 @@
       if (S.data.staffLayer === 'on') t.push('מפגשים עם התווית "סגל" מגיעים מיומן הסגל. רק סגל הקורס רואה אותם, וחניכים רואים את הלוח בלעדיהם.');
       else if (S.data.staffLayer === 'error') t.push('יומן הסגל לא נקרא כרגע, ולכן מוצג כאן רק לוח החניכים.');
       else if (S.data.staffLayer === 'unset') t.push('יומן הסגל עוד לא חובר, ולכן מוצג כאן רק לוח החניכים.');
-      if (signedEmail()) t.push('<span class="sc-who">מחובר לחשבון <bdi>' + esc(signedEmail()) + '</bdi> · <a href="#" id="sc-signout">יציאה</a></span>');
+      if (signedEmail()) t.push('<span class="sc-who">מחובר לחשבון <bdi>' + esc(signedEmail()) + '</bdi> (<a href="#" id="sc-signout">יציאה</a>)</span>');
       else if (load(K.code, '')) t.push('<a href="#" id="sc-forget">יציאה מהלוח במכשיר הזה</a>');
     }
     el.foot.innerHTML = t.join(' ');
@@ -779,8 +779,8 @@
     var ch = changeOf(e.key), when;
     if (e.allDay) {
       var lastDay = addDays(e.dayE, -1);
-      when = lastDay === e.dayS ? dLong(e.dayS) + ' · כל היום' : dLong(e.dayS) + ' עד ' + dLong(lastDay);
-    } else when = dLong(dayKey(e.s)) + ' · <span class="gauge">' + hm(e.s) + '–' + hm(e.e) + '</span> (' + mins(Math.round((e.e - e.s) / 60000)) + ')';
+      when = lastDay === e.dayS ? dLong(e.dayS) + ', כל היום' : dLong(e.dayS) + ' עד ' + dLong(lastDay);
+    } else when = dLong(dayKey(e.s)) + ', <span class="gauge">' + hm(e.s) + '–' + hm(e.e) + '</span> (' + mins(Math.round((e.e - e.s) / 60000)) + ')';
     var note = '';
     if (ch) {
       if (ch.type === 'moved') note = 'הוזז ביומן. היה: ' + esc(whenOf(ch.from.s, ch.from.e));

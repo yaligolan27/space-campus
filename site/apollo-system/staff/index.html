@@ -2676,7 +2676,7 @@ var App = (function () {
   var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false, ex: null };
   var tabsEl = null, view = null, headP = null, headSel = null, VIEWS = {};
   var LS_COHORT = 'campus-staff-cohort', LS_EX = 'campus-staff-exams', SITE = (CFG && CFG.site) || D.root || '../../';
-  var ROLE_T = { admin: 'הרשאה מלאה', lead: 'סגל בכיר · כל המחזור', commander: 'מפקד/ת אישי/ת · החניכים שלי' };
+  var ROLE_T = { admin: 'הרשאה מלאה', lead: 'סגל בכיר, כל המחזור', commander: 'מפקד/ת אישי/ת, החניכים שלי' };
   var ALL = /./, PEOPLE = /^(roster|requests|t:|att:)/;
   var TABS = [
     { id: 'today', t: 'היום' }, { id: 'trainees', t: 'חניכים' }, { id: 'attendance', t: 'נוכחות' }, { id: 'exams', t: 'מבחנים', need: 'server' },
@@ -2744,7 +2744,7 @@ var App = (function () {
     return A.rpc('staff_home').then(function (hm) {
       S.home = hm; drop(ALL);
       var c = C(); if (!c) return;
-      if (headP) headP.textContent = c.name + ' · ' + ROLE_T[c.role];
+      if (headP) headP.textContent = c.name + ', ' + ROLE_T[c.role];
       if (headSel) [].forEach.call(headSel.options, function (o) { var x = hm.cohorts.filter(function (y) { return y.id === o.value; })[0]; if (x) o.textContent = x.name; });
       paintTabs(false);
     });
@@ -2828,7 +2828,7 @@ var App = (function () {
       sel = headSel = h('select', { class: 'in', 'aria-label': 'מחזור' }, cs.map(function (x) { return h('option', { value: x.id, selected: x.id === c.id }, x.name); }));
       sel.addEventListener('change', function () { S.cohort = sel.value; saveCohort(); S.data = {}; S.day = S.to = null; S.fCmd = ''; frame(); if (/^t\//.test(rest())) location.hash = L('trainees'); else route(); });
     }
-    headP = h('p', {}, c.name + ' · ' + ROLE_T[c.role]);
+    headP = h('p', {}, c.name + ', ' + ROLE_T[c.role]);
     root.appendChild(h('div', { class: 'st-head' }, [h('div', {}, [h('h1', {}, 'מערכת המפקדים'), headP]), sel]));
     if (!S.me.profile.registered_at) {
       root.appendChild(h('p', { class: 'note-box', style: 'margin-bottom:14px' }, ['כדי שהחניכים והסגל יראו את השם שלך, כדאי ',
@@ -2935,7 +2935,7 @@ var App = (function () {
       if (!at[k]) { at[k] = { sev: i.sev, t: i.t, all: [] }; out.push(at[k]); }
       at[k].all.push(i.text);
     });
-    out.forEach(function (g) { g.text = g.all.join(' · '); });
+    out.forEach(function (g) { g.text = g.all.join('. '); });
     return out;
   }
   function tile(big, label, small, kind, href) {
@@ -2985,7 +2985,7 @@ var App = (function () {
       T.forEach(function (t) {
         (t.notes || []).forEach(function (n) {
           if (n.kind === 'note' || (n.from && n.from > R.today)) return;
-          permits.appendChild(h('a', { class: 'row', href: L('t/') + t.enrollment_id }, [h('span', { class: 'row-t' }, [h('b', {}, t.name), h('small', {}, n.title + (n.until ? ' · עד ' + App.fmtDay(n.until) : ''))]),
+          permits.appendChild(h('a', { class: 'row', href: L('t/') + t.enrollment_id }, [h('span', { class: 'row-t' }, [h('b', {}, t.name), h('small', {}, n.title + (n.until ? ', עד ' + App.fmtDay(n.until) : ''))]),
             chip(App.NOTE[n.kind], App.NOTE_CHIP[n.kind])]));
         });
       });
@@ -3021,7 +3021,7 @@ var App = (function () {
   function examAvg(t) { var b = (t.exams || []).map(function (x) { return +x.best || 0; }); return b.length ? avg(b) : null; }
   function traineeRow(t, c) {
     var ans = asked('enroll', t.answers), ex = examAvg(t), pct = t.summary ? App.pct(t.summary.read) : null, n = (t.notes || []).filter(function (x) { return x.kind !== 'note'; }).length;
-    var sub = [ans.team, ans.rank, senior() ? (t.commander || 'בלי מפקד/ת') : null].filter(Boolean).join(' · ');
+    var sub = [ans.team, ans.rank, senior() ? (t.commander || 'בלי מפקד/ת') : null].filter(Boolean).join(', ');
     return h('a', { class: 'row t-row', href: L('t/') + t.enrollment_id }, [
       h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
       h('span', { class: 'row-t' }, [h('b', {}, t.name || 'ללא שם'), h('small', {}, sub)]),
@@ -3111,7 +3111,7 @@ var App = (function () {
   function dayDialog(enr, name, day, cur) {
     var sel = h('select', { class: 'in' }, [h('option', { value: '' }, 'בלי סימון')].concat(Object.keys(App.ATT).map(function (s) { return h('option', { value: s, selected: !!cur && cur.status === s }, App.ATT[s]); })));
     var note = h('input', { class: 'in', maxlength: 200, value: (cur && cur.note) || '', placeholder: 'למשל: באישור המפקד/ת' });
-    return App.ask({ title: 'נוכחות · ' + App.fmtDay(day, true), text: name, ok: 'לשמור', body: h('div', { class: 'f', style: 'margin-bottom:14px' }, [fr('סימון', sel), fr('הערה (לא חובה)', note)]) })
+    return App.ask({ title: 'נוכחות, ' + App.fmtDay(day, true), text: name, ok: 'לשמור', body: h('div', { class: 'f', style: 'margin-bottom:14px' }, [fr('סימון', sel), fr('הערה (לא חובה)', note)]) })
       .then(function (yes) { if (yes) return markDay(enr, day, sel.value || null, note.value).then(function () { App.toast('הנוכחות עודכנה.', 'ok'); }, App.oops); });
   }
   function courseDays(c, today, n) {
@@ -3126,7 +3126,8 @@ var App = (function () {
     return h('div', { class: 'cnt' }, [chip('נוכחות: ' + (n.present || 0), 'ok'), chip('איחורים: ' + (n.late || 0), n.late ? 'warn' : ''), chip('חיסורים: ' + (n.absent || 0), n.absent ? 'bad' : ''),
       chip('מוצדקים: ' + (n.excused || 0), n.excused ? 'info' : ''), unmarked == null ? null : chip('בלי סימון: ' + unmarked), tail ? h('span', { class: 'muted small' }, tail) : null]);
   }
-  function sourceText(m) { return m ? (m.source === 'self' ? 'סימון עצמי לפי מיקום' : 'סומן על ידי הסגל') + (m.at ? ' · ' + App.fmtTime(m.at) : '') + (m.note ? ' · ' + m.note : '') : ''; }
+  function facts(a) { return a.filter(Boolean).map(function (x, i) { return [i ? ', ' : null, h('bdi', {}, x)]; }); }      /* a few facts in one line, each in its own direction: an address and a phone number are written from the left */
+  function sourceText(m) { return m ? (m.source === 'self' ? 'סימון עצמי לפי מיקום' : 'סומן על ידי הסגל') + (m.at ? ', ' + App.fmtTime(m.at) : '') + (m.note ? ', ' + m.note : '') : ''; }
   function attPanel(t) {
     var today = t.today_date, by = {}, c = C(), att = t.att || {};
     (t.attendance || []).forEach(function (a) { by[a.day] = a; });
@@ -3135,7 +3136,7 @@ var App = (function () {
     days.sort();
     var strip = h('div', { class: 'strip' }, days.map(function (d) {
       var m = by[d];
-      return h('button', { type: 'button', title: m ? App.ATT[m.status] + ' · ' + sourceText(m) : 'בלי סימון', 'aria-label': App.fmtDay(d, true) + ': ' + (m ? App.ATT[m.status] : 'בלי סימון'),
+      return h('button', { type: 'button', title: m ? App.ATT[m.status] + ', ' + sourceText(m) : 'בלי סימון', 'aria-label': App.fmtDay(d, true) + ': ' + (m ? App.ATT[m.status] : 'בלי סימון'),
         onclick: function () { dayDialog(t.enrollment_id, t.name, d, m); } }, [App.fmtDay(d), h('span', { class: 'dot ' + (m ? m.status : '') })]);
     }));
     var cur = by[today];
@@ -3169,8 +3170,8 @@ var App = (function () {
     if (!s) return panel('התקדמות בלמידה', [h('div', { class: 'empty' }, 'ההתקדמות בקורס הדיגיטלי תופיע כאן אחרי לימוד מתוך החשבון, כשהדפדפן מסנכרן אותה.')]);
     var tp = s.topics || [0, 0], rows = (D.chapters || []).filter(function (c) { return c.built && (s.ch || {})[c.id]; }).map(function (c) {
       var x = s.ch[c.id];
-      return h('div', { class: 'ch-row' }, [h('span', {}, 'פרק ' + c.n + ' · ' + c.title), h('span', { class: 'bar' }, h('i', { style: 'width:' + App.pct(x.r) + '%' })),
-        h('small', {}, App.pct(x.r) + '% קריאה' + (x.n ? ' · ' + x.p + '/' + x.n + ' נושאים' : '') + (x.q != null ? ' · תרגול ' + App.pct(x.q) : ''))]);
+      return h('div', { class: 'ch-row' }, [h('span', {}, 'פרק ' + c.n + ': ' + c.title), h('span', { class: 'bar' }, h('i', { style: 'width:' + App.pct(x.r) + '%' })),
+        h('small', {}, App.pct(x.r) + '% קריאה' + (x.n ? ', ' + x.p + ' מתוך ' + x.n + ' נושאים' : '') + (x.q != null ? ', תרגול ' + App.pct(x.q) : ''))]);
     });
     return panel('התקדמות בלמידה', [
       h('div', { class: 'cnt' }, [chip('קריאה ' + App.pct(s.read) + '%', 'gold'), tp[1] ? chip(tp[0] + ' מתוך ' + tp[1] + ' נושאים') : null, chip('זמן לימוד ' + App.dur(s.time)), chip('7 ימים: ' + App.dur(s.t7)),
@@ -3253,7 +3254,7 @@ var App = (function () {
     return h('div', { class: 'note' + (n.archived || expired ? ' old' : '') }, [
       h('div', { class: 'note-h' }, [chip(App.NOTE[n.kind], App.NOTE_CHIP[n.kind]), h('b', {}, n.title), range ? chip(range) : null, expired ? chip('פג תוקף') : null]),
       n.body ? h('p', {}, n.body) : null,
-      h('small', {}, (n.by ? n.by + ' · ' : '') + App.fmtStamp(n.created_at)),
+      h('small', {}, (n.by ? n.by + ', ' : '') + App.fmtStamp(n.created_at)),
       h('div', { class: 'u-acts' }, [
         link('עריכה', function () { return noteDialog(t, n); }),
         link(n.archived ? 'להחזיר מהארכיון' : 'לארכיון', function () { return A.rpc('staff_archive_note', { p_id: n.id, p_archive: !n.archived }).then(function () { return again(); }); })])]);
@@ -3339,7 +3340,7 @@ var App = (function () {
       return h('tr', {}, [h('td', {}, x.name || 'ללא שם')].concat(cells).concat([h('td', {}, abs || '')]));
     });
     return panel('שבועיים במבט אחד', [h('div', { class: 'scroll-x', tabindex: '0', role: 'region', 'aria-label': 'טבלת הנוכחות של שבועיים, נגללת לצדדים' }, h('table', { class: 'wk' }, [h('thead', {}, head), h('tbody', {}, body)])),
-      h('p', { class: 'f-help', style: 'margin:10px 0' }, 'נ נוכח/ת · א איחור · ח חיסור · מ מוצדק · נקודה: בלי סימון'),
+      h('p', { class: 'f-help', style: 'margin:10px 0' }, 'נ: נוכח/ת, א: איחור, ח: חיסור, מ: מוצדק. נקודה: בלי סימון.'),
       h('div', { class: 'f-actions' }, [btn('להוריד כקובץ לאקסל', 'btn ghost sm', function () { exportCsv(R, rows); })])]);
   }
   function exportCsv(R, rows) {
@@ -3396,7 +3397,7 @@ var App = (function () {
         })
       : null;
     return h('div', { class: 'req' }, [
-      h('div', { class: 'req-h' }, [h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(e.name)), h('div', {}, [h('b', {}, e.name || 'ללא שם'), h('small', {}, 'נשלחה ' + App.ago(e.requested_at) + ' · ' + App.fmtStamp(e.requested_at))]),
+      h('div', { class: 'req-h' }, [h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(e.name)), h('div', {}, [h('b', {}, e.name || 'ללא שם'), h('small', {}, 'נשלחה ' + App.ago(e.requested_at) + ', ' + App.fmtStamp(e.requested_at))]),
         trainee ? null : chip(App.ROLE[r], 'gold')]),
       fr('תפקיד בקורס', roleSelect(e), trainee ? null : admin() ? 'בקשה לתפקיד סגל. אם זו טעות, משנים כאן לחניך/ה ומאשרים.' : 'בקשה לתפקיד סגל מאשר/ת מנהל/ת. אם זו טעות, משנים כאן לחניך/ה ואז אפשר לאשר.'),
       kv(answersKV(forms.enroll, e.answers).concat(answersKV(forms.profile, e.org)).concat([['טלפון', e.phone ? h('a', { href: 'tel:' + e.phone, dir: 'ltr' }, e.phone) : null], ['מייל', e.email ? h('bdi', {}, A.mail(e.email)) : null]])),
@@ -3413,9 +3414,9 @@ var App = (function () {
       if (rest.length) {
         box.appendChild(panel('בקשות שטופלו', [h('div', { class: 'rows' }, rest.map(function (e) {
           var st = App.ENR[e.status] || [e.status, ''], r = roleOf(e), trainee = r === 'trainee';
-          var label = e.status === 'staff' ? 'צורף/ה לסגל · ' + (App.STAFF[e.staff_role] || App.ROLE[r]) : st[0];
+          var label = e.status === 'staff' ? 'צורף/ה לסגל, ' + (App.STAFF[e.staff_role] || App.ROLE[r]) : st[0];
           return h('div', { class: 'u-row' }, [
-            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, e.name || 'ללא שם'), h('small', {}, [trainee ? null : 'ביקש/ה: ' + App.ROLE[r], asked('enroll', e.answers).team, App.fmtStamp(e.decided_at || e.requested_at)].filter(Boolean).join(' · '))]), chip(label, st[1])]),
+            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, e.name || 'ללא שם'), h('small', {}, [trainee ? null : 'ביקש/ה: ' + App.ROLE[r], asked('enroll', e.answers).team, App.fmtStamp(e.decided_at || e.requested_at)].filter(Boolean).join(', '))]), chip(label, st[1])]),
             e.decision_note ? h('p', { class: 'muted small', style: 'margin:0' }, e.decision_note) : null,
             h('div', { class: 'u-acts' }, [
               e.status === 'removed' ? link(trainee ? 'להחזיר לקורס' : 'להחזיר לתור הבקשות', function () { return A.rpc('staff_remove', { p_enrollment: e.enrollment_id, p_restore: true }).then(function () { App.toast(trainee ? e.name + ' חזר/ה לקורס.' : 'הבקשה חזרה לתור.', 'ok'); return again(PEOPLE, true); }); }) : null,
@@ -3556,7 +3557,7 @@ var App = (function () {
           role.addEventListener('change', function () { App.run(role, function () { return A.rpc('admin_set_staff', { p_cohort: S.cohort, p_email: s.email, p_role: role.value }).then(function () { App.toast('התפקיד עודכן.', 'ok'); return again(ALL, true); }); }); });
         }
         return h('div', { class: 'u-row' }, [
-          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || A.mail(s.email)), h('small', {}, [A.mail(s.email), s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא נרשם/ה'].filter(Boolean).join(' · '))]),
+          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || A.mail(s.email)), h('small', {}, facts([A.mail(s.email), s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא נרשם/ה']))]),
             role || chip(App.STAFF[s.role] || s.role, s.role === 'lead' ? 'gold' : s.role === 'lecturer' ? '' : 'info')]),
           adm ? h('div', { class: 'u-acts' }, [link('להסיר מהסגל', function () {
             return App.ask({ title: 'להסיר את ' + (s.name || A.mail(s.email)) + ' מהסגל?', text: s.trainees ? s.trainees + ' החניכים שמוצמדים אליו/ה יישארו בלי מפקד/ת אישי/ת עד שיוצמדו מחדש.' : s.role === 'lecturer' ? 'הגישה ללוח הזמנים ולמערכת הקורס במחזור הזה תיסגר.' : 'הגישה למערכת המפקדים במחזור הזה תיסגר.', ok: 'להסיר' })
@@ -3579,7 +3580,7 @@ var App = (function () {
           });
         });
         var inv = T.invites.length ? h('div', { class: 'rows', style: 'margin-top:12px' }, T.invites.map(function (i) {
-          return h('div', { class: 'u-row' }, [h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, h('bdi', {}, A.mail(i.email))), h('small', {}, 'עוד לא נכנס/ה · ' + App.STAFF[i.role])]),
+          return h('div', { class: 'u-row' }, [h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, h('bdi', {}, A.mail(i.email))), h('small', {}, 'עוד לא נכנס/ה, ' + App.STAFF[i.role])]),
             link('לבטל', function () { return A.rpc('admin_remove_staff', { p_cohort: S.cohort, p_email: i.email }).then(function () { return again(ALL); }); }, 'bad')])]);
         })) : null;
         box.appendChild(panel('הוספת איש/אשת סגל', [add, inv], 'לפי כתובת ה-Gmail או שם המשתמש שאיתם נכנסים. מי שעוד לא נכנס/ה לאתר יקבל/תקבל את ההרשאה אוטומטית בכניסה הראשונה.'));
@@ -3612,7 +3613,7 @@ var App = (function () {
 
   /* ================= הגדרות (מנהלים) ================= */
   function newCohortPanel() {
-    var name = h('input', { class: 'in', maxlength: 80, placeholder: 'למשל: אפולו · מחזור אביב', 'aria-label': 'שם המחזור' });
+    var name = h('input', { class: 'in', maxlength: 80, placeholder: 'למשל: אפולו, מחזור אביב', 'aria-label': 'שם המחזור' });
     var f = h('form', { class: 'tools', novalidate: true }, [name, h('button', { class: 'btn ghost', type: 'submit' }, 'לפתוח מחזור')]);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -3655,7 +3656,7 @@ var App = (function () {
       return send(la, ln, r);
     });
     var node = panel('אזור הבסיס', [
-      h('p', { class: 'st-line' }, [a.area_set ? chip('הוגדר · רדיוס ' + a.radius_m + ' מ׳', 'ok') : chip('עוד לא הוגדר', 'bad'), a.area_set && a.area_set_at ? h('span', {}, 'נקבע ' + App.fmtStamp(a.area_set_at)) : null]),
+      h('p', { class: 'st-line' }, [a.area_set ? chip('הוגדר, ברדיוס ' + a.radius_m + ' מ׳', 'ok') : chip('עוד לא הוגדר', 'bad'), a.area_set && a.area_set_at ? h('span', {}, 'נקבע ' + App.fmtStamp(a.area_set_at)) : null]),
       h('div', { class: 'f' }, [
         fr('רדיוס בדיקה, במטרים', radius, 'חניך/ה נחשב/ת באזור אם המיקום שלו/ה בתוך המעגל הזה סביב הנקודה. 300 עד 600 מטר מתאים לרוב הבסיסים.'),
         h('div', { class: 'f-actions' }, [here, a.area_set ? link('למחוק את האזור', function () {
@@ -3768,9 +3769,9 @@ var App = (function () {
         rows.slice(0, top).forEach(function (u) {
           var me = u.id === S.home.me, st = U_STATUS[u.status] || [u.status, ''];
           /* only what the registration form asks for today: an answer to a field that was taken off the form is not shown */
-          var org = ((S.me.forms || {}).profile || []).map(function (f) { return (u.org || {})[f.key]; }).filter(Boolean).join(' · ');
+          var org = ((S.me.forms || {}).profile || []).map(function (f) { return (u.org || {})[f.key]; }).filter(Boolean).join(', ');
           list.appendChild(h('div', { class: 'u-row' }, [
-            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), h('small', {}, [A.mail(u.email), u.phone, org].filter(Boolean).join(' · '))]),
+            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), h('small', {}, facts([A.mail(u.email), u.phone, org]))]),
               h('div', { class: 'tc-chips' }, [u.registered_at ? chip(st[0], st[1]) : chip('עוד לא נרשם/ה'), u.role === 'admin' ? chip('מנהל/ת', 'gold') : null]
                 .concat((u.staff || []).map(function (s) { return chip(App.STAFF[s.role], 'info'); }))
                 .concat((u.courses || []).map(function (c) { return chip((App.ENR[c.status] || [c.status])[0] === 'אושרה' ? 'חניך/ה' : 'בקשה: ' + (App.ENR[c.status] || [c.status])[0]); })))]),

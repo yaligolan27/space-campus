@@ -113,7 +113,7 @@ try {
   await area.getByPlaceholder('קו רוחב').fill(String(BASE.latitude));
   await area.getByPlaceholder('קו אורך').fill(String(BASE.longitude));
   await area.getByRole('button', { name: 'לקבוע לפי הקואורדינטות' }).click();
-  await area.getByText(/הוגדר · רדיוס 400/).waitFor();
+  await area.getByText(/הוגדר, ברדיוס 400/).waitFor();
   ok(!(await pa.content()).includes(String(BASE.latitude)), 'the base point is not kept anywhere on the page after it is set');
 
   await pa.goto(WEB + '/apollo-system/staff/#team');
@@ -532,7 +532,7 @@ try {
   await pa.locator('.req', { hasText: 'רוני גולן' }).getByRole('button', { name: 'לאשר כמפקד/ת' }).click();
   await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
   await pa.locator('.req', { hasText: 'רוני גולן' }).waitFor({ state: 'detached' });
-  ok(/צורף\/ה לסגל · מפקד\/ת אישי\/ת/.test(await txt(pa)), 'admin: approves a commander; the handled list says the person joined the staff');
+  ok(/צורף\/ה לסגל, מפקד\/ת אישי\/ת/.test(await txt(pa)), 'admin: approves a commander; the handled list says the person joined the staff');
   await pa.locator('.req', { hasText: 'גיל רמון' }).getByRole('button', { name: 'לאשר כמרצה' }).click();
   await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
   await pa.locator('.req', { hasText: 'גיל רמון' }).waitFor({ state: 'detached' });

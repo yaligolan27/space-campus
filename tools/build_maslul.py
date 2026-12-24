@@ -283,7 +283,7 @@ def photo_lines(folder: Path) -> dict:
 def own_photos(folder: Path, cid: str, out: Path):
     """A secret course keeps its photographs with itself (courses/<id>/photos), and they are served from data/<id>-pics/, behind
     the door that lets in its people alone; /assets/ is open to everyone. Answers like photo_url."""
-    names = {"covers": "cover", "walls": "wall"}
+    names = {"covers": "cover", "covers/s": "cover-s", "walls": "wall"}
 
     def url(kind: str, name: str) -> str:
         n = names.get(kind) or (name + "-s" if kind.endswith("/s") else name)
@@ -443,12 +443,13 @@ def main():
         if not cover:
             raise SystemExit(f"maslul: course '{cid}' has no photograph (courses/{cid}/photos/cover.webp)")
         wall = pic("walls", photos.get(cid, "")) or pic("chapters", c["chapters"][0]["id"]) or cover
+        win = pic("covers/s", photos.get(cid, "")) or cover         # the middle of the same photograph, small: its round window, here and on every screen
         said = photo_lines(Path(a.courses) / cid / "photos" if reg.get("secret") else COVERS.parent / "chapters")
         for ch in c["chapters"]:
             ch["pic"] = pic("chapters", ch["id"]) or wall
             if ch["pic"] != wall and ch["id"] in said:
                 ch["cap"] = said[ch["id"]]
-            ch["win"] = pic("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
+            ch["win"] = pic("chapters/s", ch["id"]) or win          # the same photograph, small: its round window in the wheel of the chapters
         # a chapter in preparation shows its photograph too, under the id it will have when it is built
         for x in (x for p in c["parts"] for x in p.get("soon", [])):
             pid = f"{reg['prefix']}{x['num']:02d}"
@@ -458,7 +459,7 @@ def main():
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
         row = {"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
-                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover, "wall": wall}
+                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover, "win": win, "wall": wall}
         if reg.get("line"):              # the course in one short sentence, where a whole screen speaks of it
             row["line"] = reg["line"]
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so

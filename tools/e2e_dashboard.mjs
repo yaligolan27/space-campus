@@ -347,7 +347,7 @@ try {
   await pd.goto(WEB + '/admin/?demo#health');
   await pd.locator('.chk').first().waitFor();
   const demoChk = (title) => pd.locator('.chk', { hasText: title });
-  ok(/\bok\b/.test(await demoChk('גיבוי יומי בבסיס הנתונים').getAttribute('class')) && /העותק האחרון נלקח לפני 7 שעות · 17 עותקים שמורים/.test(await demoChk('גיבוי יומי בבסיס הנתונים').innerText()),
+  ok(/\bok\b/.test(await demoChk('גיבוי יומי בבסיס הנתונים').getAttribute('class')) && /העותק האחרון נלקח לפני 7 שעות\. 17 עותקים שמורים/.test(await demoChk('גיבוי יומי בבסיס הנתונים').innerText()),
     'demo health: a fresh nightly copy is shown as fine, with its age and how many copies are kept');
   ok(/\bok\b/.test(await demoChk('גיבוי מחוץ ל-Supabase').getAttribute('class')) && /קובץ מוצפן אחרון נשמר/.test(await demoChk('גיבוי מחוץ ל-Supabase').innerText()),
     'demo health: the backup outside Supabase is shown with the time of the last file');

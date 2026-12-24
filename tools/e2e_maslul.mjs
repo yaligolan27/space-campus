@@ -43,7 +43,9 @@
    10e. Riki: the next topic to teach, personas, a talk with the service (answered by the test), the judge's report and the
         record, the quota, a self-check, an account to complete, a topic opened at a step, a phone
     11. 18 widths, from 320 to 1920: every screen is there, nothing scrolls sideways, no button is cut, no errors, every file
-        from the site itself */
+        from the site itself
+    12. a weak line: the photograph of the screen comes before what may be needed next, a topic shows its first picture before the
+        page of its simulations is asked for, and the line that says it is loading does not move */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
@@ -2930,6 +2932,44 @@ if (on('11', 'widths')) {
   }
 }
 
+/* ---------- 12. a weak line ---------- */
+if (on('12', 'a weak line')) {
+  /* a page of its own, where the test holds back files of its choice until it lets them go */
+  async function slow(hash, width, holds) {
+    const v = await open('/maslul/#/settings', { width, store: { 'etz7-state:solo': partway() } }), page = await v.ctx.newPage(), asked = [], go = [];
+    await page.clock.setFixedTime(NOW);
+    page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+    for (const re of holds) { const wait = new Promise((ok) => go.push(ok)); await page.route(re, async (r) => { await wait; await r.continue().catch(() => {}); }); }
+    await page.goto(BASE + '/maslul/' + hash, { waitUntil: 'commit' });
+    const has = (re) => asked.some((u) => re.test(u));
+    return { v, page, has, go: (i) => go[i](), comes: async (re) => { for (let k = 0; k < 80 && !has(re); k++) await page.waitForTimeout(50); return has(re); } };
+  }
+  const topic = lessonHash(ch2, ch2.lessons[0]), PICTURE = /\.(webp|jpe?g)(\?|$)/, SIMS = /-sims\/[^/]+\.html/, NEXT = /\/(lessons|packs)\//;
+  {
+    const t = await slow('#/', 390, [/\/assets\/walls\//]);
+    await t.page.waitForSelector('.lead a.btn'); await t.page.waitForTimeout(1100);
+    const early = t.has(NEXT); t.go(0);
+    check('the home: the topic that goes on is asked for ahead only when the photograph of the screen is here', !early && await t.comes(NEXT), 'before it: ' + early);
+    await t.v.ctx.close();
+  }
+  {
+    const t = await slow(topic, 390, [PICTURE]);
+    await t.page.waitForSelector('.les-page[data-k]'); await t.page.waitForTimeout(700);
+    const shown = () => t.page.locator('.les-bg img.on').count(), early = t.has(SIMS), half = await shown(); t.go(0);
+    check('a topic: the page of its simulations is asked for after its first picture', !early && await t.comes(SIMS), 'before it: ' + early);
+    check('and a photograph that is slow is not seen until all of it is here', half === 0 && await t.page.waitForSelector('.les-bg img.on', { state: 'attached', timeout: 5000 }).then(() => true, () => false), half + ' seen before it came');
+    await t.v.ctx.close();
+  }
+  for (const width of [390, 1440]) {
+    const t = await slow(topic, width, [/\/maslul\/app\.js$/, NEXT]);
+    const top = async (sel) => { await t.page.waitForSelector(sel, { state: 'attached' }); return Math.round(await t.page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().top)); };
+    const first = await top('.on-way'); t.go(0);
+    const wait = await top('.les-of:not(.on-way)'), says = await text(t.page, '.les-col'); t.go(1);
+    const name = await top(width > 760 ? '.les-page[data-k] h1' : '.les-page[data-k] .les-of');
+    check(`${width}: the line that says a topic is loading stands where the name of the topic will be, and does not move`, Math.abs(first - wait) <= 2 && Math.abs(wait - name) <= 2 && says.includes(ch2.short), [first, wait, name, says].join(' | '));
+    await t.v.ctx.close();
+  }
+}
 
 await browser.close();
 server.close();

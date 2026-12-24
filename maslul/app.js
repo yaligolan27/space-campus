@@ -815,11 +815,11 @@
 
   /* ---------- pictures ---------- */
   /* Every course has one photograph of its own (campus/assets/covers), named in courses.json and written to the catalog by
-     tools/build_maslul.py. It fills the screen of the course (walls/) and is its round window (covers/), the same for every learner,
+     tools/build_maslul.py. It fills the screen of the course (walls/) and is its round window (covers/s/), the same for every learner,
      and nobody changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
   var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp?d=1';
-  NONE.cat.cover = SYS_COVER; NONE.cat.wall = SYS_WALL;                       /* an account that sees no course yet has a photograph behind its settings too */
+  NONE.cat.cover = NONE.cat.win = SYS_COVER; NONE.cat.wall = SYS_WALL;                       /* an account that sees no course yet has a photograph behind its settings too */
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
      sides (a course), 'list' a long screen of rows, 'look' the rows of the design screen beside a photograph that is clear. from: the round window that was pressed, or its place (door()): the photograph
@@ -901,8 +901,14 @@
       im.className = b && b.width ? 'on open' : 'on'; was.forEach(function (o) { if (/paper/.test(o.className)) o.classList.remove('on'); });
       setTimeout(function () { was.forEach(function (o) { o.remove(); }); deep(im, mine); }, way ? 1100 : 760);
     }
-    im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
+    im = new Image(); im.alt = ''; im.fetchPriority = 'high'; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
+  }
+  /* what may be needed next is fetched when the photograph of this screen is here: on a weak line it shared the line with it, and the
+     photograph came last */
+  function afterPhoto(f) {
+    var im = [].slice.call(BG.querySelectorAll('img')).pop(); if (!im || im.complete) { f(); return; }
+    ['load', 'error'].forEach(function (e) { im.addEventListener(e, f, { once: true }); });
   }
   /* straight from the sign-in into the light mode: its picture closes into the round window, where the photograph of the screen comes
      after it, and the words come when it has passed them (light.css) */
@@ -1467,8 +1473,8 @@
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss' + (kinds.length > 1 ? ' kinds' : '') + '" role="group" aria-label="הקורסים">' +
       kinds.map(function (g) { return g[1].map(function (o, i) {
         var k = g[0] && !i ? '<span class="kindw">' + g[0] + '</span>' : '';
-        return locked(o) ? '<a class="crs lock" data-course="' + o.id + '" href="#/course/' + o.id + '">' + k + porthole(o.cat.cover, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>' + courseSmall(s, o) + '</small></a>'
-          : tile(o.id, o.cat.cover, o.name, courseSmall(s, o), courseAt(s, o).f, k);
+        return locked(o) ? '<a class="crs lock" data-course="' + o.id + '" href="#/course/' + o.id + '">' + k + porthole(o.cat.win, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>' + courseSmall(s, o) + '</small></a>'
+          : tile(o.id, o.cat.win, o.name, courseSmall(s, o), courseAt(s, o).f, k);
       }).join(''); }).join('') +
       (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
       '</div>' + (open.length && !(pr.k === 'new' && away(C)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
@@ -1567,7 +1573,7 @@
       var c = r.c, p = c && !c.soon ? progress(s, c) : null, f = !p ? 0 : p.proven ? 1 : p.done / (p.of + 1), name = c ? c.short : 'מבחן ' + r.name.split(' · ')[0];
       var say = !c ? 'מבחן החלק' : 'פרק ' + c.num + (c.soon ? ', בהכנה' : p.proven ? ', הושלם' : p.done ? ', ' + topicsText(p.done) + ' מתוך ' + p.of : '');
       return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (c && c.soon ? ' class="soon"' : '') + (c && c.id ? ' data-ch="' + c.id + '"' : '') + '>' +
-        porthole(c ? c.win || C.cat.cover : '', f, c ? { off: c.soon } : { ic: 'trophy' }) + '<span class="t"><b>' + esc(name) + '</b><small>' + esc(say) + '</small></span>' + (c ? '<span class="k" aria-hidden="true">' + c.num + '</span>' : '') + '</button></li>';
+        porthole(c ? c.win || C.cat.win : '', f, c ? { off: c.soon } : { ic: 'trophy' }) + '<span class="t"><b>' + esc(name) + '</b><small>' + esc(say) + '</small></span>' + (c ? '<span class="k" aria-hidden="true">' + c.num + '</span>' : '') + '</button></li>';
     }
     function topic(u, n, sm, done, here, redo) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : redo ? ' class="redo"' : '') + '><span class="m">' + (done && !redo ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(n) + '</span><small>' + esc(sm) + '</small></a></li>'; }
     function words(r) {
@@ -1935,7 +1941,7 @@
       if (kind === 'notebook') { mdNotebook(host, d.url); return; }
       return CM.resolve(kind, d).then(function (r) {
         if (location.hash !== at0) return;
-        if (kind === 'podcast') stop = mdPodcast(host, r, k.chapter, { chapter: 'פרק ' + ch.num + ' · ' + ch.n, course: (CH_OF[cid] || C).n || (CH_OF[cid] || C).name || '', spotify: ((CH_OF[cid] || C).cat || {}).spotify || '' });
+        if (kind === 'podcast') stop = mdPodcast(host, r, k.chapter, { chapter: 'פרק ' + ch.num + ': ' + ch.n, course: (CH_OF[cid] || C).n || (CH_OF[cid] || C).name || '', spotify: ((CH_OF[cid] || C).cat || {}).spotify || '' });
         else if (r.link) say('המצגת נמצאת באתר אחר.', r.link, 'לפתוח את המצגת');
         else stop = mdSlides(host, r);
       });
@@ -2088,15 +2094,30 @@
      The files open to who carries the cookie of the sign-in, which lives an hour and is renewed while the page is in use
      (campus/auth.js). A computer that slept longer wakes up without it, and the next file is refused although the person is
      signed in: the cookie is renewed, and the file is asked for once more. Who signed out meanwhile goes through the sign-in
-     and back to this screen. Every file of the courses is read through here. */
+     and back to this screen. Every file of the courses is read through here.
+     The first screen does not wait for its files one after another: index.html asked for them while this script was on its way
+     (CampusFirst: files, each answer is taken once), by the list that is made here on every visit (READ, keepRead()). */
+  var FIRST = window.CampusFirst || { files: {} }, READ = [], READ_AT = location.hash || '#/';
   function getFile(u) {
-    function get() { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }); }
+    function ask() { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }); }
+    function get() { var f = FIRST.files[u]; delete FIRST.files[u]; return f ? f.catch(ask) : ask(); }
+    if (READ && READ.indexOf(u) < 0) READ.push(u);
     return get().then(function (r) {
       if (r.status !== 401 && r.status !== 403) return r;
+      FIRST.files = {};                         /* what was refused with it is asked for again too */
       return authReady().then(function (A) { return A ? A.door() : false; }).then(function (inside) { return inside ? get() : r; });
     }).then(function (r) { if (r.status !== 401) return r; toAccount(); return new Promise(function () {}); });
   }
+  function doorOpen() {                          /* the sign-in ran out since the last visit: it is renewed first, and then the whole list is asked for at once */
+    if (!FIRST.shut) return Promise.resolve();
+    return authReady().then(function (A) { return A ? A.door() : false; }).then(function (inside) { if (inside) FIRST.ask(); }, function () { /* the door says so when it is asked */ });
+  }
   function getJson(u) { return getFile(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function keepRead() {                          /* the last twelve addresses that the campus was opened at, the newest first */
+    var me = meNow(), k = ls('campus-first'), l = READ; READ = null; FIRST.files = {}; if (PEEK || !me || !l) return;
+    if (!k || k.a !== me || !Array.isArray(k.p)) k = { a: me, p: [] };
+    k.p = [[READ_AT, l.slice(0, 12)]].concat(k.p.filter(function (x) { return x[0] !== READ_AT; })).slice(0, 12); lsSet('campus-first', k);
+  }
 
   /* ---------- the content of a lesson, from the campus pack ---------- */
   function pack(cid) {
@@ -2478,7 +2499,7 @@
     if (paper) onPaper();
     else if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) { if (eye() && eye().r < innerHeight) photo(d.im.getAttribute('src'), '', d.im.parentNode); else widen(d.im); }
     me.out = new Promise(function (ok) { setTimeout(ok, ms); });      /* the words of the screen before are gone */
-    t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>', '', paper); }, was ? ms + 200 : 0);
+    t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>', '', paper); }, was ? ms + 200 : 150);
     LEAVE = function () { clearTimeout(t); WAY = null; APP.classList.remove('leaving'); document.body.classList.remove('in-player', 'in-les'); barColor(); };
     return me;
   }
@@ -2489,7 +2510,7 @@
   function lesWait(ch, close, html, foot, paper) {      /* its name in the place of the words, over the photograph of the chapter or on the ground of a page: it is loading, or it did not come */
     document.body.classList.add('in-player', 'in-les'); if (!paper) photo(ch.pic); APP.classList.remove('leaving');
     APP.innerHTML = '<div class="les' + (paper ? '"><div class="les-page doc">' : ' over"><div class="les-page photo">') + '<header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
-      '<div class="les-roll"><main class="les-col" id="main"><section class="les-p pho"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + (foot || '') + '</div></section></main></div></div></div>';
+      '<div class="les-roll"><main class="les-col" id="main"><section class="les-p pho soon"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + (foot || '') + '</div></section></main></div></div></div>';
     barColor();
   }
   function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window. Behind a simulation, and on a page that is read, there is none: there the dark ground of the page stays until the next photograph is over it */
@@ -2622,7 +2643,7 @@
     var s = state(), all = [].concat.apply([], C.parts.map(stations));
     return { i: all.indexOf(ch), was: was, rows: all.map(function (c) {
       var p = c.soon ? null : progress(s, c);
-      return { pic: c.win || C.cat.cover, f: !p ? 0 : p.proven ? 1 : p.done / (p.of + 1), u: p ? chHref(s, c) : '', n: c.short, off: c.soon, next: c.soon ? 'הפרק הבא, בהכנה' : 'הפרק הבא' };
+      return { pic: c.win || C.cat.win, f: !p ? 0 : p.proven ? 1 : p.done / (p.of + 1), u: p ? chHref(s, c) : '', n: c.short, off: c.soon, next: c.soon ? 'הפרק הבא, בהכנה' : 'הפרק הבא' };
     }) };
   }
   function tally(ch, pk, list, asked) {
@@ -4054,7 +4075,7 @@
   }
   /* the reminder is a line in the learner's own calendar, for the practice of the campus or for the one of the in-person system */
   function rvLink() { return location.href.split('#')[0] + (SP.sys ? '#/sys/practice/go' : '#/practice'); }
-  function rvName() { return 'תרגול יומי · ' + (SP.sys ? 'אפולו' : 'קמפוס חלל'); }
+  function rvName() { return 'תרגול יומי ב' + (SP.sys ? 'אפולו' : 'קמפוס חלל'); }
   function rvAsk() { return 'כמה דקות של שליפה מהזיכרון, כדי שהחומר יישאר. לפתוח את התרגול של היום:\n' + rvLink(); }
   function rvHour() { return SP.sys && ls(SK + 'remindAt') || setting('r'); }
   function rvGcal(v) {
@@ -4366,7 +4387,7 @@
     var n = c.ls.length, say = c.passed ? (c.res != null ? 'מבחן ' + c.res : 'הושלם') : c.k ? c.k + ' מתוך ' + n : c.begun ? 'התחיל' : '';
     return '<li><button type="button" data-ch="' + c.ch.id + '" aria-expanded="' + !!open + '" title="' + esc(c.ch.short) + '" aria-label="' +
       esc('פרק ' + c.ch.num + ', ' + c.ch.short + ', ' + (c.passed ? 'הושלם' + (c.res != null ? ', תוצאה במבחן התרגול ' + c.res : '') : c.k ? doneText(c.k, n) : c.begun ? 'התחיל' : 'עוד לא התחיל')) + '">' +
-      porthole(c.ch.win || C.cat.cover, c.passed ? 1 : c.k / (n + 1)) + '<b aria-hidden="true">' + c.ch.num + '</b><small aria-hidden="true">' + esc(say) + '</small></button></li>';
+      porthole(c.ch.win || C.cat.win, c.passed ? 1 : c.k / (n + 1)) + '<b aria-hidden="true">' + c.ch.num + '</b><small aria-hidden="true">' + esc(say) + '</small></button></li>';
   }
   /* the topics of a chapter, its practice exam, and teaching Riki what was learnt */
   function mePanel(M, c) {
@@ -4410,7 +4431,7 @@
       return '<li' + (b[3] ? ' class="got"' : '') + '>' + porthole('', b[3] ? 1 : Math.min(0.96, b[4] || 0), { ic: b[2] }) + '<b>' + esc(b[0]) + (b[3] ? '<span class="sr">, הושג</span>' : '') + '</b><small>' + esc(b[1]) + '</small></li>';
     }).join('') + '</ul><h3>החלקים של הקורס</h3><ul class="me-bdg">' + M.parts.map(function (p) {
       var all = p.k === p.of && p.ok;
-      return '<li' + (all ? ' class="got"' : '') + '>' + porthole(p.pic || C.cat.cover, all ? 1 : (p.k + (p.x && p.ok ? 1 : 0)) / (p.of + 1)) + '<b>' + esc(p.n) + '</b><small>' + esc(all ? 'הושלם' : p.k === p.of ? 'נשאר מבחן החלק' : (p.k ? p.k + ' מתוך ' : '') + p.of + ' פרקים') + '</small></li>';
+      return '<li' + (all ? ' class="got"' : '') + '>' + porthole(p.pic || C.cat.win, all ? 1 : (p.k + (p.x && p.ok ? 1 : 0)) / (p.of + 1)) + '<b>' + esc(p.n) + '</b><small>' + esc(all ? 'הושלם' : p.k === p.of ? 'נשאר מבחן החלק' : (p.k ? p.k + ' מתוך ' : '') + p.of + ' פרקים') + '</small></li>';
     }).join('') + '</ul>';
   }
   function meHow(M) {
@@ -5540,7 +5561,7 @@
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
       window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, first: first,
-        win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.cover, 0, e && e.cover ? null : { ic: 'book' }); },
+        win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.win, 0, e && e.win ? null : { ic: 'book' }); },
         courseName: function (id) { var o = COURSES[id]; return o ? o.name || o.n : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
         courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, chapterAt: function (id, n) { var o = COURSES[id]; return o ? o.chapters.filter(function (c) { return c.num === n; })[0] || null : null; }, day: dayKey, days: daysWord, ago: agoDays, minutes: longText });
     }, function () {
@@ -5561,7 +5582,7 @@
   /* ---------- the router ---------- */
   function route() {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, shut = null, mo = moonWas();
-    dropLeave(); clearTimeout(WARM);
+    dropLeave(); clearTimeout(WARM); WARM = 0;
     APP.onclick = null; APP.onkeydown = null;
     SP = sys ? SYS : DIG;
     /* the course of the screen: the in-person system is Apollo's; a chapter, an exam or media belong to the course of
@@ -5619,7 +5640,13 @@
     friends(); outside(); if (WAY) return;       /* a topic is on its way, and the screen before it is still here */
     markNav(); windowFoot(); if (isDay()) barColor(); skyGoes(); moonGoes(mo);
     APP.removeAttribute('aria-busy');
-    WARM = setTimeout(function () { var a = APP.querySelector('.lead a.btn'); warm(a && a.getAttribute('href')); if (APP.querySelector('.day:not(.off)')) moonMap(720); }, 600);
+    WARM = setTimeout(function () {
+      var mine = WARM;
+      afterPhoto(function () {
+        if (mine !== WARM) return;               /* another screen is here meanwhile */
+        var a = APP.querySelector('.lead a.btn'); warm(a && a.getAttribute('href')); if (APP.querySelector('.day:not(.off)')) moonMap(720);
+      });
+    }, 600);
   }
   var WARM = 0, lastHash = null, PREV = '';                 /* PREV: the screen before this one (a practice session closes back to it) */
   function go() {
@@ -5643,7 +5670,7 @@
      comes back to this screen; it stops after two returns that the door refused, and explains (campus/account.js) */
   function toAccount() { location.replace('../account/?next=' + encodeURIComponent(location.pathname + location.hash)); }
   function loadData() {
-    return getFile('data/catalog.json').then(function (r) {
+    return doorOpen().then(function () { return getFile('data/catalog.json'); }).then(function (r) {
       if (r.status === 403) { toAccount(); return new Promise(function () {}); }          /* signed in, but the account is not open (yet) */
       if (!r.ok) throw new Error(r.status);
       return r.json();
@@ -5704,7 +5731,7 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-again]')) location.reload(); });      /* the same screen, from the start */
   function start() {
     loadData().then(function (d) {
-      digBind(); use(courseNow(digState())); go();
+      digBind(); use(courseNow(digState())); go(); setTimeout(keepRead, 400);      /* before route() fetches what may be needed next */
       if (ntHere()) setTimeout(function () { ntLoad().then(function (N) { N.refresh(); if (!OUT.on) N.clear(); }).catch(function () { /* the next visit */ }); }, 2500);      /* the practice was done on another device: its notice goes here too */
       window.addEventListener('hashchange', function () { go(); if (!freshApply()) freshCheck(180000); });
       document.addEventListener('click', function (e) {                       /* the settings, "עיצוב המערכת" */
