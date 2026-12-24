@@ -5258,7 +5258,8 @@
   }
   /* The outline of every course this account sees (a few KB each). Its row is in the catalog, and a course that is a secret of the
      people who have it ("secret" in courses.json) is in no list: its row comes with its outline, which the door gives only to them.
-     Asked again when the account note names a course that was not here (access was given). Answers whether something came. */
+     Asked again when the account note names a course that was not here (access was given), also when the note came while the files
+     were still on their way. */
   var ROWS = [];
   function outlines() {
     var z = cz(), a = !!(hint() || {}).a, want = ROWS.filter(function (e) { return a || !z.s || has(z.s, e.id); }).map(function (e) { return { id: e.id, e: e }; });
@@ -5277,7 +5278,7 @@
     })).then(function () {
       function at(e) { var i = ROWS.indexOf(e); return i < 0 ? 1e3 : i; }
       CAT.sort(function (p, q) { return at(p) - at(q); });
-      return want.some(function (x) { return !!COURSES[x.id]; });
+      if (String(cz().s) !== String(z.s)) return outlines();
     });
   }
   /* ---------- a new version of the site (asked 2026-12-21) ----------
