@@ -326,6 +326,25 @@ try {
   await lp.waitForTimeout(700);
   ok((await lp.locator('#myAcct .f-msg.ok').count()) === 1 && /הפרטים עודכנו/.test(await text(lp, '#myAcct')), 'the line that says the details were saved stays on the screen after the account is read again', await text(lp, '#myAcct'));
   ok(/0500000099/.test(await text(lp, '#myAcct')) && (await rpc(S.learner, 'me')).profile.phone === '0500000099', 'the details are edited from the personal area, and kept in the account', await text(lp, '#myAcct'));
+  /* the settings: what is chosen goes to the account, the other devices are signed out, and asking to delete the account
+     reaches the team by the questionnaire that is really in the database */
+  const row6 = (n) => lp.locator('main details.fold').filter({ has: lp.locator('summary b', { hasText: n }) }).locator('summary');
+  await lp.goto(WEB + '/maslul/#/settings');
+  await lp.waitForSelector('.set-g');
+  await lp.click('[data-set="v:1.5"]');
+  await sync(lp);
+  ok((await keysOf(S.learner)).includes('campus:set'), 'settings: what is chosen is kept in the account', (await keysOf(S.learner)).join(' '));
+  const [others] = await Promise.all([lp.waitForRequest(/\/auth\/v1\/logout/), lp.click('[data-others]')]);
+  await lp.waitForSelector('[data-others]', { state: 'detached' });
+  ok(/scope=others/.test(others.url()) && /בוצע/.test(await text(lp, '#othSay')), 'settings: the other devices are signed out, and only they', others.url());
+  await row6('מחיקת החשבון').click(); await lp.click('[data-del="ask"]'); await lp.click('[data-del="send"]');
+  await lp.waitForSelector('#delAsk a[href="#/contact"]');
+  await lp.reload();
+  await lp.waitForSelector('.set-g');
+  ok(await lp.getAttribute('[data-set="v:1.5"]', 'aria-pressed') === 'true', 'settings: still signed in, and the choice stands after a reload');
+  await row6('מחיקת החשבון').click(); await lp.waitForSelector('#delAsk .f-msg');
+  const dl = ((await rpc(S.learner, 'my_inquiries')) || []).filter((q) => /למחיקת החשבון/.test((q.details || {}).text || ''));
+  ok(dl.length === 1 && dl[0].kind === 'contact' && dl[0].details.topic === 'חשבון והרשאות' && dl[0].status === 'new' && await lp.locator('[data-del="ask"]').count() === 0, 'settings: the request to delete the account waits for the team, once', JSON.stringify(dl));
   await lp.goto(WEB + '/maslul/#/manage');
   await lp.waitForSelector('#main .empty, #mng');
   ok(await lp.locator('#mng').count() === 0 && /ניהול/.test(await text(lp, '#main')), 'a learner who types the address of the management gets an explanation, not the screens', await text(lp, '#main'));
@@ -399,6 +418,11 @@ try {
   await d2.waitForSelector('.my .mc[data-my="apollo"]');
   ok(String(await lessonsDone(d2)) === String([LS1, LS2].sort()) && (JSON.parse(await stored(d2, REC) || 'null') || {}).acct === uidL, 'second device: the progress comes down from the account', String(await lessonsDone(d2)));
   await fits(d2, 'learner, second device');
+  await d2.goto(WEB + '/maslul/#/settings');
+  await d2.waitForSelector('.set-g');
+  ok(await d2.getAttribute('[data-set="v:1.5"]', 'aria-pressed') === 'true', 'second device: the settings came with the account');
+  await d2.goto(WEB + '/maslul/#/me');
+  await d2.waitForSelector('#myAcct .me-kv');
   await d2.evaluate(learnLesson, [REC, COPY, CH1, LS3]);          /* a third lesson is learnt on the second device */
   await d2.reload();
   await d2.waitForSelector('#myAcct .me-kv');

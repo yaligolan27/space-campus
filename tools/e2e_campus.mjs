@@ -15,7 +15,8 @@
         invitation is shown locked, a hidden one only to who runs it; a trainee is led to the system of the course
      3. the daily practice: what waits today, the days in a row; the round runs on its own address and closes back
      4. the progress: one sentence, every course with its chapters, the details of the account and their editing
-     5. the settings: the worlds, the switch of the sounds, what is kept
+     5. the settings: the worlds; the length of the daily practice and its reminder; the speed of the films, whether they
+        begin by themselves, the sounds; the details, the other devices, what is kept, asking to delete the account
      6. writing to the team: the questionnaires come from the database, what is required, the confirmation that the course
         is unclassified, what was sent, the answers of the team; before the database has them, a plain note
      7. management, who sees what: nobody without a role; who is responsible for a course sees that course only
@@ -170,6 +171,7 @@ function standIn(cfg) {
     hint: function () { return cfg.note; },
     me: function () { window.__me = (window.__me || 0) + 1; return cfg.meFails ? Promise.reject(new Error('network')) : Promise.resolve(me ? JSON.parse(JSON.stringify(me)) : null); },
     signOut: function () { window.__out = 1; },
+    signOutOthers: function () { window.__others = (window.__others || 0) + 1; return cfg.othersFail && window.__others === 1 ? Promise.reject(new Error('network')) : Promise.resolve(); },
     explain: function (e) { return (e && e.text) || 'משהו לא עבד.'; },
     fieldOf: function () { return ''; },
     door: function () { return Promise.resolve(true); },
@@ -244,14 +246,14 @@ function standIn(cfg) {
 
 const browser = await chromium.launch();
 const bad = [];
-async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false } = {}) {
+async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false, othersFail = false } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);  }
     navigator.setAppBadge = async (n) => { window.__icon = n; }; navigator.clearAppBadge = async () => { window.__icon = 0; };      /* the number on the icon of an installed campus */
   }, store);
-  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails });
+  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails, othersFail });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
   const errors = [], outside = [], missing = [];
@@ -597,9 +599,11 @@ console.log('4. the progress of the learner');
 
 /* ---------- 5. the settings ---------- */
 console.log('5. the settings');
+const foldOf = (page, name) => page.locator('main details.fold').filter({ has: page.locator('summary b', { hasText: name }) });
+const kept5 = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:set') || 'null'));
 {
   const { page, done } = await open('/settings');
-  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*צלילים[\s\S]*מה נשמר עליי/.test(await text(page, 'main')), await text(page, 'main'));
+  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*תרגול יומי[\s\S]*סרטונים וצלילים[\s\S]*החשבון שלי[\s\S]*מה נשמר עליי[\s\S]*מחיקת החשבון/.test(await text(page, 'main')), await text(page, 'main'));
   /* the sounds of the site (maslul/fx.js) have their one switch here; a regular screen carries no sound button */
   const sw = page.locator('main button.sw[data-fx-sound]');
   check('the sounds: one switch, on at first', await sw.count() === 1 && await page.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')));
@@ -607,15 +611,85 @@ console.log('5. the settings');
   check('the sounds: off is kept on the device, and the switch says so', await sw.getAttribute('aria-pressed') === 'false' && /צלילים: כבויים/.test(await sw.getAttribute('aria-label')) && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '0');
   await sw.click();
   check('the sounds: on again', await sw.getAttribute('aria-pressed') === 'true' && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '1');
-  const kept = page.locator('main details.fold').last();
+  const kept = foldOf(page, 'מה נשמר עליי');
   await kept.locator('summary').click();
   check('what is kept about the learner, where, and who sees it', /מה נשמר עליי, ומי רואה את זה/.test(await kept.locator('summary').innerText()) && /מנהלי הקמפוס[\s\S]*נשמרת בחשבון ועוברת בין מכשירים[\s\S]*מידע מסווג/.test(await kept.innerText()), await kept.innerText());
   await shot(page, 'settings');
   await done('settings');
 }
+/* the daily practice: how long it is, and the reminder */
+{
+  const many = partway(), st = JSON.parse(many['etz7-state:solo']);
+  CARDS.slice(0, 26).forEach((c) => { st.cards[c.id] = { due: NOW.getTime() - DAY, topic: c.ch, seeded: NOW.getTime() - 3 * DAY }; });
+  many['etz7-state:solo'] = JSON.stringify(st);
+  const { page, done } = await open('/settings', { store: many });
+  const len = (n) => page.locator('main [data-set="n:' + n + '"]');
+  check('the length of a practice: 5, 10 or 15 minutes, ten at first, with how many questions that is', await page.locator('main [data-set^="n:"]').count() === 3 && await len(20).getAttribute('aria-pressed') === 'true' && /עד 20 שאלות/.test(await text(page, 'main [data-say="n"]')));
+  await go(page, '#/practice'); const was = await text(page, '#lead, .lead');
+  await go(page, '#/settings'); await len(10).click();
+  check('a shorter one is marked, said and kept in the account', await len(10).getAttribute('aria-pressed') === 'true' && await len(20).getAttribute('aria-pressed') === 'false' && /עד 10 שאלות/.test(await text(page, 'main [data-say="n"]')) && same(await kept5(page), { n: 10 }));
+  await go(page, '#/practice'); const now = await text(page, '#lead, .lead');
+  check('and the practice of today is that long', /20 שאלות מחכות להיום[\s\S]*10 דקות/.test(was) && /10 שאלות מחכות להיום[\s\S]*5 דקות/.test(now), [was, now]);
+  await go(page, '#/practice/go');
+  check('also in the round itself', /מתוך 10(?!\d)/.test(await page.evaluate(() => document.getElementById('app').outerHTML)), await page.evaluate(() => (document.getElementById('app').outerHTML.match(/.{0,40}מתוך.{0,12}/g) || []).join(' | ')));
+  await go(page, '#/settings');
+  const rem = foldOf(page, 'תזכורת יומית'); await rem.locator('summary').click(); await page.fill('#rvAt', '07:30'); await page.locator('#rvAt').blur();
+  const g = decodeURIComponent(await page.getAttribute('#rvG', 'href'));
+  check('the reminder: the hour that was chosen, in the calendar of the learner, with the way to the practice of the campus', /T073000\//.test(g) && /קמפוס חלל/.test(g) && /maslul\/#\/practice&/.test(g) && /07:30/.test(await rem.locator('summary').innerText()) && (await kept5(page)).r === '07:30', g);
+  const [ics] = await Promise.all([page.waitForEvent('download'), rem.locator('[data-rv="ics"]').click()]);
+  const file = await readFile(await ics.path(), 'utf8');
+  check('or a file for any other calendar', /DTSTART:\d{8}T073000/.test(file) && /SUMMARY:תרגול יומי · קמפוס חלל/.test(file) && /URL:.*#\/practice\r/.test(file) && !/אפולו/.test(file), file);
+  await done('settings, practice');
+}
+/* a value that is not one of the choices is the ordinary one */
+{
+  const { page, done } = await open('/settings', { store: { ...partway(), 'campus:set': '{"n":"<b>","v":99,"a":"x","r":"25:77"}' } });
+  check('strange values are read as the ordinary ones', same(await page.$$eval('main [data-set][aria-pressed="true"]', (l) => l.map((b) => b.dataset.set)), ['n:20', 'v:1']) && await page.getAttribute('main [data-set-a]', 'aria-pressed') === 'true' && await page.inputValue('#rvAt') === '20:00');
+  await done('settings, strange');
+}
+/* the films: their speed, and whether they begin by themselves */
+{
+  const { page, done } = await open('/settings');
+  await page.evaluate(() => { window.__plays = 0; HTMLMediaElement.prototype.play = function () { window.__plays++; return Promise.resolve(); }; });
+  const film = async (n) => { await go(page, '#/lesson/ap02/L' + n); await page.waitForSelector('.les-v video', { state: 'attached' }); await page.waitForTimeout(700); return page.evaluate(() => { const v = document.querySelector('.les-v video'); return [v.playbackRate, v.defaultPlaybackRate, window.__plays]; }); };
+  const a = await film(3);
+  check('at first a film runs at its own speed and begins by itself', a[0] === 1 && a[1] === 1 && a[2] >= 1, a);
+  await go(page, '#/settings'); await page.click('main [data-set="v:1.5"]'); await page.click('main [data-set-a]');
+  check('the speed and the switch are kept', same(await kept5(page), { v: 1.5, a: 0 }) && await page.getAttribute('main [data-set-a]', 'aria-pressed') === 'false');
+  await page.evaluate(() => { window.__plays = 0; });
+  const b = await film(4);
+  check('the next film runs at the speed that was chosen, and waits for a press', same(b, [1.5, 1.5, 0]), b);
+  await go(page, '#/practice/why');
+  check('and so does the film of the daily practice', await page.evaluate(() => document.querySelector('.reel video').playbackRate) === 1.5);
+  await done('settings, films');
+}
+/* the account: its details, the other devices, and asking to delete it */
+{
+  const { page, done } = await open('/settings', { othersFail: true });
+  const mine = foldOf(page, 'הפרטים שלי'); await mine.locator('summary').click();
+  check('my details open in the settings, the same ones as in the progress', /דנה לוי/.test(await mine.locator('summary').innerText()) && /0501234567/.test(await text(page, '#myAcct')) && await count(page, '#myAcct [data-my="edit"]') === 1);
+  await page.click('#myAcct [data-my="edit"]'); await page.fill('#myForm [name="full_name"]', 'דנה לוי כהן'); await page.click('#myForm [type="submit"]'); await page.waitForSelector('#myAcct .f-msg.ok');
+  check('and are edited there', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && (await lastRpc(page, 'register')).p_full_name === 'דנה לוי כהן');
+  const oth = page.locator('main [data-others]');
+  await oth.click(); await page.waitForTimeout(60);
+  check('the other devices: when it did not work it says so, and can be pressed again', await oth.isEnabled() && !/בוצע/.test(await text(page, '#othSay')) && !/נשאר מחובר/.test(await text(page, '#othSay')), await text(page, '#othSay'));
+  await oth.click(); await page.waitForTimeout(60);
+  check('the other devices are signed out, and this one stays', await oth.isHidden() && /בוצע/.test(await text(page, '#othSay')) && await page.evaluate(() => window.__others === 2 && !window.__out));
+  const del = foldOf(page, 'מחיקת החשבון'); await del.locator('summary').click(); await page.click('[data-del="ask"]');
+  check('asking to delete the account is asked twice', await count(page, '[data-del="send"]') === 1 && !(await rpcs(page, 'send_inquiry')).length);
+  await page.click('[data-del="no"]');
+  check('and can be left', await count(page, '[data-del="ask"]') === 1 && !(await rpcs(page, 'send_inquiry')).length);
+  await page.click('[data-del="ask"]'); await page.click('[data-del="send"]'); await page.waitForSelector('#delAsk a[href="#/contact"]');
+  const sent = await lastRpc(page, 'send_inquiry');
+  check('the request reaches the team as a message about the account', sent.p_kind === 'contact' && sent.p_answers.topic === 'חשבון והרשאות' && /למחיקת החשבון/.test(sent.p_answers.text) && /הבקשה נשלחה/.test(await text(page, '#delAsk')), sent);
+  await go(page, '#/practice'); await go(page, '#/settings'); await foldOf(page, 'מחיקת החשבון').locator('summary').click(); await page.waitForSelector('#delAsk a[href="#/contact"]');
+  check('and is not sent twice', await count(page, '[data-del="ask"]') === 0 && /14/.test(await text(page, '#delAsk')) && (await rpcs(page, 'send_inquiry')).length === 1);
+  await done('settings, account');
+}
 {
   const { page, done } = await open('/sys/settings', { note: TRAINEE, store: {} });
   check('the in-person system has the same settings, inside its own screens', /הגדרות/.test(await text(page, 'main h1')) && same(await hrefs(page, HERE), ['#/sys/settings']) && await count(page, PLACES + '[href="#/sys/me"]') === 1 && await count(page, PLACES + '[href="#/me"]') === 0);
+  check('its practice has a length of its own, and its reminder leads to it', await count(page, 'main [data-set^="n:"]') === 0 && await count(page, 'main [data-set^="v:"]') === 4 && /#\/sys\/practice\/go/.test(decodeURIComponent(await page.getAttribute('#rvG', 'href'))));
   await done('settings, system');
 }
 
@@ -959,7 +1033,7 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   await go(page, '/me'); await page.waitForSelector('#myAcct .me-in');
   check('the screen of the progress lists the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת, 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
   await go(page, '/settings');
-  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await page.locator('main details.fold').last().evaluate((n) => n.textContent)));
+  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await foldOf(page, 'מה נשמר עליי').evaluate((n) => n.textContent)));
   await done('commander, navigation');
   const ph = await open('/', { note: COMMANDER, me: CMD_ME, db: DBT(), width: 390 });
   check('on a phone the fourth tab is "האנשים שלי"', same(await hrefs(ph.page, '.tabbar a.tab'), ['#/', '#/practice', '#/me', '#/manage']) && /האנשים שלי/.test(await text(ph.page, '.tabbar a.tab[href="#/manage"]')));
