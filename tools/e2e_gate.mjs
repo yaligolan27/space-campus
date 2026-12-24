@@ -263,7 +263,7 @@ try {
     const V = await open(null, { width, height }), size = width + ': ';
     /* in every page, frame by frame until its first screen is here: the picture that stands, and where the logo is */
     await V.context.addInitScript(() => {
-      const w = { at: location.pathname, pics: [], logo: '', words: [] };
+      const w = window.e2eWay = { at: location.pathname, pics: [], logo: '', words: [] };
       const add = (list, x) => { if (x && !list.includes(x)) list.push(x); };
       (function see() {
         const im = document.querySelector('.door-v img, #bg .way img, #bg img[data-first]'), logo = document.querySelector('.topbar .brand svg, #bar .brand svg'), line = document.querySelector('.app-load');
@@ -278,10 +278,12 @@ try {
       })();
     });
     const way = () => V.page.evaluate(() => JSON.parse(sessionStorage.getItem('e2e-way')));
+    /* a new walk is written only after the page that is open has written its last frame: a line of it that came later stood first in the new one */
+    const anew = async () => { await V.page.waitForFunction(() => window.e2eWay && window.e2eWay.end); await V.page.evaluate(() => sessionStorage.removeItem('e2e-way')); };
     const pic = width > 760 ? 'open.webp' : 'open-m.webp';
     await V.page.goto(WEB + '/account/?next=%2F'); await V.page.locator('.signin button').first().waitFor();
     google = PEOPLE.ron;
-    await V.page.evaluate(() => sessionStorage.removeItem('e2e-way'));
+    await anew();
     await V.page.locator('.signin button').first().click();
     await V.page.waitForURL((u) => u.pathname === '/maslul/'); await V.page.locator('.pick, #main .lead').first().waitFor();
     const [door, campus, ...more] = await way();
@@ -294,7 +296,7 @@ try {
     /* the next visit: the photograph of the last one is there before anything else */
     await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.waitForFunction(() => { const im = document.querySelector('#bg img.on'); return im && im.complete && localStorage.getItem('campus-bg'); });
     const last = await V.page.evaluate(() => document.querySelector('#bg img.on').currentSrc.replace(/.*\//, ''));
-    const again = async () => { await V.page.evaluate(() => sessionStorage.removeItem('e2e-way')); await V.page.reload(); await V.page.locator('#main .lead').first().waitFor(); return (await way())[0].pics.join(); };
+    const again = async () => { await anew(); await V.page.reload(); await V.page.locator('#main .lead').first().waitFor(); return (await way())[0].pics.join(); };
     ok((await again()) === last, size + 'the next visit opens on the photograph of the last one (' + last + ')');
     ok(await V.page.waitForFunction(() => document.querySelectorAll('#bg img').length === 1 && !document.querySelector('#bg [data-first]'), null, { timeout: 8000 }).then(() => true, () => false), size + 'and it is the one that stays');
     await V.page.evaluate(() => { const k = JSON.parse(localStorage.getItem('campus-bg')); k.a = 'someone else'; localStorage.setItem('campus-bg', JSON.stringify(k)); });
@@ -304,7 +306,7 @@ try {
     await V.page.goto(WEB + '/?to=sys'); await V.page.locator('.signin button').first().waitFor();
     ok((await V.page.locator('.topbar .brand b').isVisible()) && /מערכת אפולו/.test(await V.page.locator('.topbar .brand').innerText()), size + 'the entrance of the system carries its name');
     google = PEOPLE.ron;
-    await V.page.evaluate(() => sessionStorage.removeItem('e2e-way'));
+    await anew();
     await V.page.locator('.signin button').first().click();
     await V.page.waitForURL((u) => u.pathname === '/maslul/' && u.hash === '#/sys'); await V.page.locator('#main .lead').first().waitFor();
     const [sd, sys, ...rest] = await way();
