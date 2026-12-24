@@ -1,10 +1,13 @@
 {
   "note": "הקלטת קריינות על המחשבים של GitHub (.github/workflows/record-voice.yml): סרטון, שפה וקריין מתוך tools/video/film/voices/. כל שינוי שנדחף לענף claude/** מקליט את מה שרשום כאן.",
   "jobs": [
-    {"film": "hn05_t5", "lang": "en", "voice": "woman"},
-    {"film": "hn05_t6", "lang": "en", "voice": "woman"},
-    {"film": "hn05_sum", "lang": "en", "voice": "man"},
-    {"film": "hn06_opening", "lang": "en", "voice": "man"},
-    {"film": "hn07_t1", "lang": "en", "voice": "woman"}
+    {"film": "hn06_t2", "lang": "en", "voice": "woman"},
+    {"film": "hn06_t3", "lang": "en", "voice": "woman"},
+    {"film": "hn06_t4", "lang": "en", "voice": "woman"},
+    {"film": "hn06_t5", "lang": "en", "voice": "woman"},
+    {"film": "hn06_t6", "lang": "en", "voice": "woman"},
+    {"film": "hn06_sum", "lang": "en", "voice": "man"},
+    {"film": "hn07_t2", "lang": "en", "voice": "woman"},
+    {"film": "hn07_t3", "lang": "en", "voice": "woman"}
   ]
 }
