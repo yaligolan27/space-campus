@@ -1190,11 +1190,11 @@ html.full .dk-bar>.sim-readout{display:block;min-height:6em;visibility:visible}
    those that a drawing names by itself */
 html.day :is(.theme-dark,figure.sim){color-scheme:light}      /* the page itself keeps the scheme of its frame, else it is painted and not clear */
 html.day,html.day .theme-dark,html.day figure.sim{
-  --bg:#EEF2F7;--bg2:#E2E8F1;--panel:#FFFFFF;--panel-3:#DFE6F0;--line:#B4C0D4;--sky:#EEF2F7;--sky-sunk:#EEF2F7;--sheet:#FFFFFF;
+  --bg:#EEF2F7;--bg2:#E2E8F1;--panel:#FDFEFF;--panel-3:#DFE6F0;--line:#B4C0D4;--sky:#EEF2F7;--sky-sunk:#EEF2F7;--sheet:#FFFFFF;
   --hair:rgba(20,27,61,.12);--hair-2:rgba(20,27,61,.24);--lip:rgba(255,255,255,.8);--shadow:rgba(40,44,70,.22);
   --text:#141B3D;--ink-2:#353E63;--muted:#56608A;
   --star:#E0950C;--star-hot:#7A4A00;--star-deep:#C88A00;--on-star:#FFFFFF;--flare:#A9371B;--ice:#1F4BD0;
-  --a:#2580C4;--b:#DE5B22;--c:#12916C;--d:#D9446D;--e:#7E58D6;--you:#E0950C;      /* words in these colours are drawn darker (ink) */
+  --a:#2580C4;--b:#DE5B22;--c:#12916C;--d:#D9446D;--e:#7E58D6;--you:#E0950C;      /* words in these colours are drawn darker (ink). No colour here is plain white: on a map each of them goes back to its night (night), and a white that a drawing names stays white */
   --accent:#1F4BD0;--ok:#0F8A50;--bad:#BD2E45
 }
 html.day :is(.ctl-val,.sim-readout b){color:#875000}
@@ -1265,7 +1265,10 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       y += pull(m.actualBoundingBoxAscent - Y, 16) || -pull(Y + m.actualBoundingBoxDescent - this.canvas.height / T.d, 8);
     }
     if (!light(this)) return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
-    var was = this.fillStyle, line = this.strokeStyle, w = this.lineWidth, j = this.lineJoin, dash = this.getLineDash();
+    var was = this.fillStyle, line = this.strokeStyle, w = this.lineWidth, j = this.lineJoin, dash = this.getLineDash(), b;
+    if (this.canvas.land && (b = m || this.measureText(s), over(this, x - b.actualBoundingBoxLeft, y - b.actualBoundingBoxAscent, x + b.actualBoundingBoxRight, y + b.actualBoundingBoxDescent))) {
+      this.fillStyle = night(was); write.call(this, s, x, y, most === undefined ? 1e4 : most); this.fillStyle = was; return;
+    }
     this.strokeStyle = 'rgba(238,242,247,.8)'; this.lineWidth = 3.5; this.lineJoin = 'round'; this.setLineDash([]); halo.call(this, s, x, y, most === undefined ? 1e4 : most);
     this.strokeStyle = line; this.lineWidth = w; this.lineJoin = j; this.setLineDash(dash);
     this.fillStyle = ink(was, 4.5, 1); write.call(this, s, x, y, most === undefined ? 1e4 : most); this.fillStyle = was;
@@ -1274,11 +1277,92 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
      for paper (EMBED_CSS). What it names by itself was chosen for the night: there white is ink here, a pale colour gets darker
      until it can be seen, a dark plate under words is a light one, and words have a thin edge of paper, as on a printed map, for
      those that stand on a photograph. What is dark because the thing itself is dark stays so: the night side of the Earth, a body
-     in the shade, a grey pixel, black paint. */
-  var halo = pen.strokeText, INK = {}, grid, made = {};      /* made: what the path that is being built is made of */
-  [['beginPath'], ['rect', 'box'], ['roundRect', 'box'], ['arcTo', 'box'], ['quadraticCurveTo', 'box'], ['arc', 'round'], ['ellipse', 'round']].forEach(function (q) {
-    var own = pen[q[0]]; if (own) pen[q[0]] = function () { if (q[1]) made[q[1]] = true; else made = {}; return own.apply(this, arguments); };
+     in the shade, a grey pixel, black paint. And what stands wholly on a map or on a photograph keeps the colours of the night,
+     because there nothing has changed: `land` of a canvas is the list of such grounds in this frame, in the order they were drawn. */
+  var halo = pen.strokeText, INK = {}, grid, NIGHT, NIGHTS = {}, lit = false, made = {};      /* made: the path that is being built, its box and what it is made of */
+  function grow(x, y) { if (x < made.x0) made.x0 = x; if (x > made.x1) made.x1 = x; if (y < made.y0) made.y0 = y; if (y > made.y1) made.y1 = y; }
+  function plain(x, y, w, h) { made.box = true; grow(x, y); grow(x + w, y + h); }
+  var TRACE = {
+    beginPath: function () { lit = light(this); made = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, area: 0 }; },
+    moveTo: function (x, y) { grow(x, y); made.x = made.x2 = x; made.y = made.y2 = y; },
+    lineTo: function (x, y) { grow(x, y); made.area += made.x * y - x * made.y; made.x = x; made.y = y; }, rect: plain, roundRect: plain,
+    arcTo: function (a, b, x, y) { made.box = true; grow(a, b); grow(x, y); },
+    quadraticCurveTo: function (a, b, x, y) { made.box = true; grow(a, b); grow(x, y); },
+    bezierCurveTo: function (a, b, c, d, x, y) { grow(a, b); grow(c, d); grow(x, y); },
+    arc: function (x, y, r) { made.round = true; grow(x - r, y - r); grow(x + r, y + r); },
+    ellipse: function (x, y, a, b) { var r = Math.max(a, b); made.round = true; grow(x - r, y - r); grow(x + r, y + r); },
+    save: function () { (this.kept = this.kept || []).push(this.frame); },
+    restore: function () { this.turn = null; if (this.kept && this.kept.length) this.frame = this.kept.pop(); },
+    clip: function () { if (light(this) && made.x1 > made.x0) { var b = bounds(this, made.x0, made.y0, made.x1, made.y1), f = this.frame; b.round = made.round && !made.box; this.frame = f ? cut(b, f) : b; } },
+    clearRect: function (x, y, w, h) {
+      var v = this.canvas, L = v.land; this.turn = null; if (!L) return;
+      var b = bounds(this, x, y, x + w, y + h); L = within({ x0: 0, y0: 0, x1: v.width, y1: v.height }, b) ? [] : L.filter(function (g) { return !within(g, b); });
+      v.land = L.length ? L : null;
+    }
+  };
+  Object.keys(TRACE).forEach(function (k) {
+    var own = pen[k], all = /^(beginPath|save|restore|clip|clearRect)$/.test(k);
+    if (own) pen[k] = function () { if (lit || all) TRACE[k].apply(this, arguments); return own.apply(this, arguments); };
   });
+  /* the transform of a canvas, read again only after it has changed: a map of coverage is seven thousand small rects */
+  ['setTransform', 'resetTransform', 'transform', 'translate', 'scale', 'rotate'].forEach(function (k) { var own = pen[k]; if (own) pen[k] = function () { this.turn = null; return own.apply(this, arguments); }; });
+  function turn(c) { var T = c.turn; if (!T) { T = c.getTransform(); T = c.turn = { a: T.a, b: T.b, c: T.c, d: T.d, e: T.e, f: T.f }; } return T; }
+  function bounds(c, x0, y0, x1, y1) {      /* in the pixels of the canvas */
+    var T = turn(c), X = (T.a * (x0 + x1) + T.c * (y0 + y1)) / 2 + T.e, Y = (T.b * (x0 + x1) + T.d * (y0 + y1)) / 2 + T.f, w = (x1 - x0) / 2, h = (y1 - y0) / 2, W = Math.abs(T.a * w) + Math.abs(T.c * h), H = Math.abs(T.b * w) + Math.abs(T.d * h);
+    return { x0: X - W, y0: Y - H, x1: X + W, y1: Y + H };
+  }
+  function within(a, b) { return a.x0 >= b.x0 - 3 && a.y0 >= b.y0 - 3 && a.x1 <= b.x1 + 3 && a.y1 <= b.y1 + 3; }
+  function cut(a, b) { return { x0: Math.max(a.x0, b.x0), y0: Math.max(a.y0, b.y0), x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1), round: a.round && within(a, b) || b.round && within(b, a) }; }
+  function lay(c, x0, y0, x1, y1, dark, round) {
+    var L = c.canvas.land, g, T, r, X, Y; if (!dark && !L) return;
+    if (round) {      /* a ball that is drawn turned is still a ball */
+      T = turn(c); r = (x1 - x0) / 2 * Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)); X = (x0 + x1) / 2; Y = (y0 + y1) / 2; x0 = T.a * X + T.c * Y + T.e; y0 = T.b * X + T.d * Y + T.f;
+      g = { x0: x0 - r, y0: y0 - r, x1: x0 + r, y1: y0 + r, round: true };
+    } else g = bounds(c, x0, y0, x1, y1);
+    if (c.frame) g = cut(g, c.frame); g.dark = dark; if (g.x1 - g.x0 < 16 || g.y1 - g.y0 < 16) return;
+    L = c.canvas.land = (L || []).filter(function (o) { return !within(o, g); }); L.push(g); if (L.length > 300) L.shift();
+  }
+  function over(c, x0, y0, x1, y1) {      /* does this stand wholly on a map or a photograph? */
+    var L = c.canvas.land, b = bounds(c, x0, y0, x1, y1), X = (b.x0 + b.x1) / 2, Y = (b.y0 + b.y1) / 2, i, g, rx, ry;
+    if (c.frame) b = cut(b, c.frame);
+    for (i = L.length - 1; i >= 0; i--) {
+      g = L[i]; if (!g.dark) { if (X > g.x0 && X < g.x1 && Y > g.y0 && Y < g.y1) return false; continue; }
+      if (!within(b, g)) continue;
+      if (!g.round) return true;
+      rx = (g.x1 - g.x0) / 2; ry = (g.y1 - g.y0) / 2;
+      if ([[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].every(function (p) { return Math.pow((p[0] - g.x0 - rx) / rx, 2) + Math.pow((p[1] - g.y0 - ry) / ry, 2) < 1.05; })) return true;
+    }
+    return false;
+  }
+  function night(s) {      /* a colour of the engine for paper, back to the one it has at night */
+    if (typeof s !== 'string') return s;
+    if (s in NIGHTS) return NIGHTS[s];
+    if (!NIGHT) {
+      var was = root.className, probe = document.createElement('div'), read = function () { var c = getComputedStyle(probe); return ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].map(function (n) { return part(c.getPropertyValue('--' + n).trim()); }); }, day, dim;
+      probe.className = 'theme-dark'; probe.hidden = true; document.body.appendChild(probe);
+      day = read(); root.className = was.replace(/(^| )day( |$)/, ' ').replace('gl-light', 'gl-dark'); dim = read(); root.className = was; probe.remove();
+      NIGHT = {}; day.forEach(function (c, i) { if (c && dim[i]) NIGHT[c.slice(0, 3)] = dim[i].slice(0, 3); });
+    }
+    var c = part(s), n = c && NIGHT[c.slice(0, 3)]; return (NIGHTS[s] = n ? 'rgba(' + n + ',' + c[3] + ')' : s);
+  }
+  function picture(im) {      /* an opaque picture is a ground; one with holes (a satellite, a scene in 3D) is a thing on the paper */
+    if (im.ground === undefined) {
+      im.ground = '';
+      try {
+        if ((im.naturalWidth || im.width) > 24 && !(im instanceof HTMLCanvasElement && !im.getContext('2d'))) {
+          var c = document.createElement('canvas'), x, d, i, full = true; c.width = c.height = 9; x = c.getContext('2d', { willReadFrequently: true });
+          x.drawImage(im, 0, 0, 9, 9); d = x.getImageData(0, 0, 9, 9).data; for (i = 3; i < d.length; i += 4) if (d[i] < 250) full = false;
+          if (full) im.ground = 'map';
+        }
+      } catch (e) {}
+    }
+    return im.ground;
+  }
+  var paint = pen.drawImage;
+  pen.drawImage = function (im) {
+    var a = arguments, n = a.length > 5 ? 5 : 1; paint.apply(this, a);
+    if (light(this) && this.globalAlpha > 0.6 && picture(im)) lay(this, a[n], a[n + 1], a[n] + (a[n + 2] || im.width), a[n + 1] + (a[n + 3] || im.height), true, im.ground === 'ball');
+  };
   function light(c) { return root.classList.contains('day') && c.canvas.isConnected; }
   function lum(r, g, b) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }
   function part(s) {      /* a colour as a canvas gives it back: #rrggbb, or rgba(r, g, b, a) */
@@ -1311,14 +1395,21 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     } else if (hi - lo < 46 && hi > 170 && a < 0.95) s = 'rgba(20,27,61,' + (a < 0.6 ? a * 0.7 : a) + ')';
     return (INK[k] = s);
   }
-  [['stroke', 'strokeStyle', function (s) { return ink(s, 2.4); }], ['strokeRect', 'strokeStyle', function (s) { return ink(s, 2.4); }],
-    ['fill', 'fillStyle', function (s) { return plate(s, made.box && !made.round ? 'box' : ''); }],
-    ['fillRect', 'fillStyle', function (s, q) { return plate(s, Math.abs(q[3]) > 40 ? 'high' : 'box'); }]].forEach(function (q) {
-    var own = pen[q[0]];
-    pen[q[0]] = function () {
-      if (!light(this)) return own.apply(this, arguments);
-      var was = this[q[1]], now = q[2](was, arguments); if (now === was) return own.apply(this, arguments);
-      this[q[1]] = now; own.apply(this, arguments); this[q[1]] = was;
+  ['stroke', 'strokeRect', 'fill', 'fillRect'].forEach(function (k) {
+    var draw = pen[k], style = k.slice(0, 4) === 'fill' ? 'fillStyle' : 'strokeStyle', full = style === 'fillStyle';
+    pen[k] = function (x, y, w, h) {
+      if (!light(this)) return draw.apply(this, arguments);
+      var was = this[style], rect = arguments.length > 3, x0 = made.x0, y0 = made.y0, x1 = made.x1, y1 = made.y1, now, is = '', c;
+      if (rect) { x0 = Math.min(x, x + w); x1 = Math.max(x, x + w); y0 = Math.min(y, y + h); y1 = Math.max(y, y + h); }
+      if (full) is = rect ? y1 - y0 > 40 ? 'high' : 'box' : made.box && !made.round ? 'box' : '';
+      if (this.canvas.land && (x instanceof Path2D || x1 >= x0 && over(this, x0, y0, x1, y1))) now = night(was);
+      else now = full ? plate(was, is) : ink(was, 2.4);
+      if (now !== was) this[style] = now; draw.apply(this, arguments);
+      if (now !== was) this[style] = was;
+      /* a dark field of the drawing itself (the sea, the picture of a camera, a large pixel) is a ground too, and so is a light plate on it */
+      if (!full || x1 - x0 < 8 || y1 - y0 < 8 || typeof now !== 'string') return;
+      if (!is && (made.round || Math.abs(made.area + made.x * made.y2 - made.x2 * made.y) / 2 < 0.85 * (x1 - x0) * (y1 - y0))) return;      /* a line that goes round nearly all of its box: the sea under a low wave */
+      if (this.globalCompositeOperation === 'source-over' && (c = part(now)) && c[3] * this.globalAlpha > 0.7) lay(this, x0, y0, x1, y1, lum(c[0], c[1], c[2]) < 0.09);
     };
   });
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
