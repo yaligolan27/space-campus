@@ -16,12 +16,14 @@ to ~/.cache/space-campus and never enters the repository. The build does not nee
 Look at the result: open the screen, and move the pointer. What should be corrected is written in FIX: some skies of these
 photographs are black, and nothing tells the model how far black is."""
 import hashlib
+import re
 import sys
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WHERE = ("campus/assets/walls/*.webp", "campus/assets/chapters/*.webp", "courses/*/chapters/*/img/*.webp")
+WHERE = ("campus/assets/walls/*.webp", "campus/assets/chapters/*.webp", "courses/*/chapters/*/img/*.webp", "maslul/media/sky/*.webp")
+NOT = re.compile(r"-depth$|^(mine-haze|stars-nw|[a-z]+-s)$")      # a map; and in the folder of the skies: the learner's own sky and the small samples of the settings
 MODEL = "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx"
 WIDTH = 960
 
@@ -48,7 +50,7 @@ def marked(url: str, photo: Path) -> str:
 
 
 def photographs() -> list[Path]:
-    return sorted(p for w in WHERE for p in ROOT.glob(w) if not p.stem.endswith("-depth"))
+    return sorted(p for w in WHERE for p in ROOT.glob(w) if not NOT.search(p.stem))
 
 
 def session():
@@ -78,7 +80,7 @@ def write(run, photo: Path) -> None:
     d = np.clip((d - lo) / max(hi - lo, 1e-6), 0, 1).astype(np.float32)
     H = round(WIDTH * h / w)
     d = np.asarray(Image.fromarray(d).resize((WIDTH, H), Image.BICUBIC))
-    fix, Y, X = FIX.get(photo.stem, {}), *np.mgrid[0:H, 0:WIDTH].astype(np.float32)
+    fix, Y, X = FIX.get(f"{photo.parent.name}/{photo.stem}") or FIX.get(photo.stem, {}), *np.mgrid[0:H, 0:WIDTH].astype(np.float32)
     if fix.get("flip"):
         d = 1 - d
     if "top" in fix:

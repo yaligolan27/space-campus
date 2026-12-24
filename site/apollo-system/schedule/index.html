@@ -2243,10 +2243,24 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door .signin .f-help{margin:20px 0 0;font-size:15px;color:#DDE6FF}
 :root[data-ui=new] .door .signin .btn{min-height:56px;padding:0 26px;border-radius:28px;background:#FFFFFF;color:#0B1230;box-shadow:none;font-size:18px}
 @media (hover:hover) and (pointer:fine){:root[data-ui=new] .door .signin .btn:hover{background:#E3EBFF}}
+:root[data-ui=new] .door .agree{margin:14px 0 0;font-size:15px;color:#DDE6FF;animation:door-fade .5s .3s ease both}
+:root[data-ui=new] .door .agree a{color:#FFFFFF;text-underline-offset:4px}
 :root[data-ui=new] .door>details{width:100%;max-width:720px;padding:0;background:none;border:0;box-shadow:none;color:#DDE6FF;font-size:15px}
 :root[data-ui=new] .door>details summary{display:inline-flex;align-items:center;min-height:44px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:4px;list-style:none}
 :root[data-ui=new] .door>details summary::-webkit-details-marker{display:none}
 :root[data-ui=new] .door>details ul{margin:12px 0 0;padding:16px 20px;border-radius:16px;background:rgba(4,8,22,.88);font-size:14px;line-height:1.55;color:#EDF2FF}
+/* the entrance of the in-person system (sys-door, campus/account.html): the same screen with the system's name and the photograph
+   of its home, placed as it is there (#bg in maslul/app.css), so it does not move when the system opens */
+:root[data-ui=new].sys-door.way-in .topbar .brand{display:flex;align-items:center;gap:10px}
+:root[data-ui=new].sys-door.way-in .topbar .brand b{display:block;white-space:nowrap;font-size:22px;font-weight:600;color:#FFFFFF}
+:root[data-ui=new].sys-door.way-in .topbar .logo-mark{width:auto;height:32px}
+:root[data-ui=new].sys-door.going .door-v img{animation:none}
+@media (max-width:760px){
+  :root[data-ui=new].sys-door .door-v img{height:72%;object-position:20% 50%}
+  :root[data-ui=new].sys-door .door-v::after{background:linear-gradient(rgba(2,4,11,.3),rgba(2,4,11,.66) 26%,rgba(2,4,11,.8) 60%,#02040B 72%)}
+  :root[data-ui=new].sys-door.way-in .topbar .brand b{font-size:18px}
+  :root[data-ui=new].sys-door.way-in .topbar .logo-mark{height:28px}
+}
 /* a user name and a password, under the button of Google (userForm in campus/app.js). They come in quietly, once the site knows that this way is on */
 :root[data-ui=new] .door .signin .si-user,:root[data-ui=new] .door .signin .si-user form{width:100%;max-width:340px}
 :root[data-ui=new] .door .signin .si-user form{display:grid;gap:12px;margin-top:26px;animation:door-fade .4s ease both}

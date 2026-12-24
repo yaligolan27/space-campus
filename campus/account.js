@@ -46,9 +46,12 @@
     } catch (e) { /* ignore */ }
   })();
   /* the sign-in card says why the person is here. The buttons of the entry page ask for the campus itself (/), which is not a page that waits */
+  /* The in-person system has its own entrance: the course's own address (vercel.json), and every link to one of its screens.
+     There the sign-in carries the name of the system and leads into it. The account is the same one (the user, 2026-12-24). */
+  var sysAt = window.sysAt, SYSTEM = document.documentElement.classList.contains('sys-door');      /* both from account.html, before the page is painted */
   var WAITING = !!readNext() && readNext().to !== D.root && readNext().to !== new URL(D.root, location.href).pathname;
   var CAMPUS = new URL(D.root + 'maslul/', location.href).pathname;
-  function toCampus() { saveNext({ to: CAMPUS, at: Date.now(), tries: 0, last: 0 }); }
+  function toCampus() { saveNext({ to: CAMPUS + (SYSTEM ? '#/sys' : ''), at: Date.now(), tries: 0, last: 0 }); }
   /* The page has three looks (engine/maslul.css): 'door', the sign-in; 'go', on the way into the campus, where nothing is left to
      do and the camera goes on into the picture of the sign-in; and '', the account itself. The class stands before the page is
      painted (engine/theme.js), so the picture is there from the first moment. */
@@ -65,7 +68,7 @@
     [].slice.call(root.children).forEach(function (c) { if (c !== words) c.remove(); });
     if (words) { words.classList.add('gone'); words.setAttribute('inert', ''); }      /* the words of the sign-in go softly */
     look('go'); root.setAttribute('aria-busy', 'true');
-    root.appendChild(h('p', { class: 'app-load', role: 'status', style: 'animation-delay:' + Math.round(1300 + SINCE - performance.now()) + 'ms' }, 'נכנסים לקמפוס…'));
+    root.appendChild(h('p', { class: 'app-load', role: 'status', style: 'animation-delay:' + Math.round(1300 + SINCE - performance.now()) + 'ms' }, SYSTEM ? 'נכנסים למערכת אפולו…' : 'נכנסים לקמפוס…'));
   }
   /* the campus goes on with the same picture, from where the camera is now (maslul/index.html) */
   function pass(to) {
@@ -86,6 +89,7 @@
       ]);
     }
     if (n.to === new URL(D.root, location.href).pathname) n.to = CAMPUS;      /* the address of the site only sends on to the campus: straight there */
+    else if (sysAt(n.to)) n.to = CAMPUS + sysAt(n.to);
     n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
     onTheWay();
     /* the campus does not take part in the change-of-page animation of a phone (engine/feel.js), and a browser reports one
@@ -148,14 +152,15 @@
   function signedOut() {
     return h('div', { class: 'door' }, [
       App.signInCard({
-        title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
+        title: SYSTEM ? 'כניסה למערכת' : WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
            to "approval" changes this line with it (docs/access.md). */
-        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
         foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.',
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
       }),
+      h('p', { class: 'agree' }, [SYSTEM ? 'בכניסה למערכת מסכימים ל' : 'בכניסה לקמפוס מסכימים ל', legal('terms', 'תנאי השימוש'), ' ול', legal('privacy', 'מדיניות הפרטיות'), '.']),
       privacy(false)
     ]);
   }
@@ -460,6 +465,8 @@
     return box;
   }
 
+  /* the two documents (campus/legal/): a link, never a box to tick */
+  function legal(name, text) { return h('a', { href: D.root + name + '/' }, text); }
   function privacy(signedIn) {
     return h('details', { class: 'card pnl' }, [
       h('summary', {}, 'מה נשמר עליי, ומי רואה את זה'),
@@ -467,7 +474,7 @@
         h('li', {}, 'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.'),
         /* these two lines, and the one on a course in a classroom below, are word for word the lines of the list in the
            settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
-        h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.'),
+        h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו או ביקש גישה אליו, ולא יותר.'),
         h('li', {}, 'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".'),
         h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: התפקיד שביקשת' + (asksMore() ? ' ומה שמילאת בה' : '') + '. רואים אותה מפקדי הקורס.'),
         h('li', {}, 'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.'),
@@ -475,7 +482,8 @@
         h('li', {}, 'ההתקדמות בלמידה נשמרת בחשבון כדי שתעבור איתך בין מכשירים. השיחות עם ריקי נשארות במכשיר.'),
         h('li', {}, 'אין במערכת מידע מסווג, ואסור להזין כזה.'),
         h('li', {}, signedIn ? 'למחיקת החשבון והמידע שנשמר עליו פונים למנהלי הקמפוס.' : 'אפשר לבקש ממנהלי הקמפוס למחוק את החשבון והמידע בכל רגע.')
-      ])
+      ]),
+      signedIn ? h('p', { class: 'small' }, [legal('privacy', 'מדיניות הפרטיות המלאה'), ' · ', legal('terms', 'תנאי השימוש')]) : null
     ]);
   }
 

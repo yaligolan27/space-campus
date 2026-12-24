@@ -1,0 +1,672 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 284.834,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 15.242,
+   "off": 0.094,
+   "file": "o1-7d3d83d411.mp3",
+   "cues": {
+    "wings": 4.665,
+    "empty": 9.504,
+    "crew": 11.036,
+    "young": 13.563,
+    "drove": 15.189
+   },
+   "say": "April, nineteen eighty-one. For the first time, a ship with wings goes into orbit. It has never been in space before, not even empty. And there are two people inside. The commander is John Young, who already drove a car on the Moon.",
+   "cap": "אפריל 1981. בפעם הראשונה, ספינה עם כנפיים עולה למסלול. היא עוד לא הייתה בחלל אף פעם, גם לא ריקה. ובפנים יש שני אנשים. המפקד הוא ג'ון יאנג, שכבר נהג במכונית על הירח."
+  },
+  {
+   "id": "o2",
+   "t": 17.542,
+   "d": 18.36,
+   "off": 0.094,
+   "file": "o2-fd3db1aa2a.mp3",
+   "cues": {
+    "job": 20.432,
+    "metres": 24.33,
+    "satellite": 25.862,
+    "plan": 31.09,
+    "home": 34.41
+   },
+   "say": "Less than two hours after launch comes the first big job. To open the two doors of the cargo bay, eighteen metres long. There is no satellite to release. Nobody is going outside. And still, the plan is clear. If the doors do not open, the crew comes home, the same day.",
+   "cap": "פחות משעתיים אחרי השיגור מגיעה המשימה הגדולה הראשונה. לפתוח את שתי הדלתות של תא המטען, באורך 18 מטר. אין לוויין לשחרר. אף אחד לא יוצא החוצה. ובכל זאת, התוכנית ברורה. אם הדלתות לא נפתחות, הצוות חוזר הביתה, באותו יום."
+  },
+  {
+   "id": "o3",
+   "t": 37.502,
+   "d": 2.796,
+   "off": 0.108,
+   "file": "o3-90b416f072.mp3",
+   "cues": {
+    "why": 37.663
+   },
+   "say": "So why does a closed door end a flight to space?",
+   "cap": "אז למה דלת סגורה מסיימת טיסה לחלל?"
+  },
+  {
+   "id": "a1",
+   "t": 42.898,
+   "d": 21.626,
+   "off": 0.108,
+   "file": "a1-073c829588.mp3",
+   "cues": {
+    "cold": 44.726,
+    "inside": 48.812,
+    "heat": 54.349,
+    "out": 62.32,
+    "trapped": 64.255
+   },
+   "say": "It is easy to think that space is cold, so a ship in space cools down by itself. But look inside. Computers, motors, two people. Every watt they use ends as heat. There is no air outside to carry it away. And the whole ship is wrapped in tiles, built to keep the fire of the return out. So they also keep the heat in.",
+   "cap": "קל לחשוב שבחלל קר, ולכן ספינה בחלל מתקררת לבד. אבל הביטו פנימה. מחשבים, מנועים, שני אנשים. כל ואט שהם צורכים נגמר כחום. בחוץ אין אוויר שייקח אותו. וכל הספינה עטופה באריחים, שנבנו כדי להשאיר את האש של החזרה בחוץ. אז הם גם משאירים את החום בפנים."
+  },
+  {
+   "id": "b1",
+   "t": 66.524,
+   "d": 21.788,
+   "off": 0.134,
+   "file": "b1-5b181aeaf1.mp3",
+   "cues": {
+    "bath": 66.82,
+    "rises": 71.027,
+    "harder": 73.567,
+    "stops": 79.132,
+    "temperature": 83.191,
+    "where": 87.895
+   },
+   "say": "Think of a bath, with an open tap, and a hole at the bottom. The water rises. The higher it is, the harder it pushes through the hole. Until what goes out is exactly what comes in. And there it stops. In a spacecraft, the height of the water is the temperature. It always finds a balance. The engineers only choose where.",
+   "cap": "חשבו על אמבטיה, עם ברז פתוח וחור בתחתית. המים עולים. ככל שהם גבוהים יותר, הם נדחפים חזק יותר דרך החור. עד שיוצא בדיוק מה שנכנס. ושם הם נעצרים. בחללית, גובה המים הוא הטמפרטורה. היא תמיד מוצאת איזון. המהנדסים רק בוחרים איפה."
+  },
+  {
+   "id": "b2",
+   "t": 90.512,
+   "d": 16.761,
+   "off": 0.081,
+   "file": "b2-25f8ad9e5f.mp3",
+   "cues": {
+    "tap": 91.762,
+    "hole": 96.721,
+    "balance": 102.716,
+    "more": 104.45
+   },
+   "say": "On our satellite, the tap is two hundred watts from inside, and thirty more from the Earth. The hole is the radiator, a part of the wall that we left without a blanket. The balance is at twenty-one degrees. Add another hundred watts, and it climbs to forty-seven.",
+   "cap": "בלוויין שלנו הברז הוא 200 ואט מבפנים, ועוד 30 מכדור הארץ. החור הוא המקרן, חלק מהדופן שהשארנו בלי שמיכה. האיזון הוא ב-21 מעלות. הוסיפו עוד 100 ואט, והוא עולה ל-47."
+  },
+  {
+   "id": "c1",
+   "t": 109.273,
+   "d": 22.513,
+   "off": 0.108,
+   "file": "c1-20fa0751aa.mp3",
+   "cues": {
+    "safe": 112.014,
+    "breaks": 114.729,
+    "left": 120.025,
+    "know": 122.794,
+    "minus": 126.893,
+    "two": 128.708
+   },
+   "say": "Twenty-one degrees, every day. It sounds safe. Until a bad day. Something breaks, and the computer turns off almost everything. A hundred and twenty-five watts are left. The radiator does not know. It goes on shining, and our satellite falls to minus three. And already at plus two, the fuel in its tank turns to ice.",
+   "cap": "21 מעלות, בכל יום. נשמע בטוח. עד שמגיע יום רע. משהו מתקלקל, והמחשב מכבה כמעט הכול. נשארים 125 ואט. המקרן לא יודע. הוא ממשיך לפלוט, והלוויין שלנו יורד למינוס 3. וכבר ב-2 מעלות מעל האפס, הדלק במכל שלו קופא."
+  },
+  {
+   "id": "c2",
+   "t": 133.586,
+   "d": 14.651,
+   "off": 0.108,
+   "file": "c2-3e3154f6d3.mp3",
+   "cues": {
+    "pair": 137.511,
+    "hot": 138.425,
+    "cold": 141.099,
+    "heaters": 146.691
+   },
+   "say": "That is why engineers never design one satellite. They design two. The hot day, when everything works. And the cold day, when almost nothing does. The radiator is for the hot one. The heaters are for the cold one.",
+   "cap": "לכן מהנדסים אף פעם לא מתכננים לוויין אחד. הם מתכננים שניים. היום החם, כשהכול עובד. והיום הקר, כשכמעט כלום לא עובד. המקרן הוא ליום החם. המחממים הם ליום הקר."
+  },
+  {
+   "id": "n1",
+   "t": 150.236,
+   "d": 23.132,
+   "off": 0.108,
+   "file": "n1-0921f8df97.mp3",
+   "cues": {
+    "ten": 153.677,
+    "radiator": 158.718,
+    "blanket": 162.078,
+    "sum": 164.443,
+    "inside": 168.126,
+    "missing": 169.968,
+    "fifty": 171.567
+   },
+   "say": "Let us count the heating for the cold day. The battery needs at least ten degrees. At ten, the radiator sends out a hundred and forty-five watts. Seventeen more leak through the blanket. Together, a hundred and sixty-two. Inside, we make only a hundred and twenty- five. Thirty-seven are missing. So we install fifty, and sleep well.",
+   "cap": "בואו נספור את החימום של היום הקר. הסוללה צריכה לפחות 10 מעלות. ב-10 מעלות המקרן שולח החוצה 145 ואט. עוד 17 דולפים דרך השמיכה. ביחד, 162. בפנים נוצרים רק 125. חסרים 37. אז מתקינים 50, וישנים בשקט."
+  },
+  {
+   "id": "d1",
+   "t": 175.568,
+   "d": 21.519,
+   "off": 0.108,
+   "file": "d1-255ab4d084.mp3",
+   "cues": {
+    "mass": 177.248,
+    "shadow": 181.267,
+    "wings": 188.149,
+    "half": 190.622,
+    "day": 195.797
+   },
+   "say": "And we have one more friend. Mass. In every orbit there are thirty-five minutes of shadow. The wings, thin as cardboard, fall from forty-nine degrees to minus ninety- seven. The heavy body moves by about half a degree. If the heaters ever fail, this mass gives us almost a day to repair.",
+   "cap": "ויש לנו עוד חבר אחד. המסה. בכל הקפה יש 35 דקות של צל. הכנפיים, דקות כמו קרטון, יורדות מ-49 מעלות למינוס 97. הגוף הכבד זז בערך בחצי מעלה. אם המחממים לא נדלקים, המסה הזאת נותנת לנו כמעט יממה לתקן."
+  },
+  {
+   "id": "e1",
+   "t": 199.087,
+   "d": 25.766,
+   "off": 0.108,
+   "file": "e1-4ff125af8c.mp3",
+   "cues": {
+    "wire": 202.205,
+    "switch": 203.321,
+    "stuck": 208.415,
+    "hours": 210.928,
+    "burned": 213.092,
+    "exploded": 218.012,
+    "pair": 222.703
+   },
+   "say": "A heater is the simplest part on board. A thin wire, and a switch that opens when it is warm enough. But in nineteen seventy, one such switch got stuck. A tank was heated for eight hours, and the cover of its wires burned. Nobody noticed. Weeks later, on the way to the Moon, that tank exploded. This was Apollo thirteen. So today there are always two switches, one after the other.",
+   "cap": "מחמם הוא החלק הפשוט ביותר בלוויין. חוט דק, ומתג שנפתח כשכבר חם מספיק. אבל ב-1970 מתג כזה נתקע. מכל אחד חומם שמונה שעות, והציפוי של החוטים שלו נשרף. אף אחד לא שם לב. שבועות אחר כך, בדרך לירח, המכל הזה התפוצץ. זו הייתה אפולו 13. לכן היום יש תמיד שני מתגים, אחד אחרי השני."
+  },
+  {
+   "id": "f1",
+   "t": 227.053,
+   "d": 19.597,
+   "off": 0.108,
+   "file": "f1-db9251be76.mp3",
+   "cues": {
+    "columbia": 228.169,
+    "inner": 234.204,
+    "closed": 241.005
+   },
+   "say": "And now, back to Columbia. Behind the tiles the tap is open, thousands of watts. And the hole is on the inner side of the doors. There it can look at space, and on the way home, hide from the fire. With the doors closed, there is only water that boils and is thrown away, until it runs out.",
+   "cap": "ועכשיו, בחזרה לקולומביה. מאחורי האריחים הברז פתוח, אלפי ואטים. והחור נמצא בצד הפנימי של הדלתות. שם הוא יכול להביט בחלל, ובדרך הביתה להתחבא מהאש. כשהדלתות סגורות יש רק מים שמרתיחים וזורקים החוצה, עד שהם נגמרים."
+  },
+  {
+   "id": "g1",
+   "t": 247.85,
+   "d": 3.051,
+   "off": 0.108,
+   "file": "g1-75fa0b601e.mp3",
+   "cues": {
+    "open": 249.167,
+    "went": 250.578
+   },
+   "say": "That day, the doors opened. And the heat went out.",
+   "cap": "באותו יום הדלתות נפתחו. והחום יצא."
+  },
+  {
+   "id": "g2",
+   "t": 253.301,
+   "d": 3.065,
+   "off": 0.108,
+   "file": "g2-a65616422e.mp3",
+   "cues": {
+    "days": 254.242,
+    "landed": 255.774
+   },
+   "say": "The two stayed for two days, and landed on wheels.",
+   "cap": "השניים נשארו יומיים, ונחתו על גלגלים."
+  },
+  {
+   "id": "f2",
+   "t": 257.765,
+   "d": 4.435,
+   "off": 0.094,
+   "file": "f2-0f839f93e0.mp3",
+   "cues": {
+    "because": 259.916,
+    "radiator": 261.421
+   },
+   "say": "A closed door ends the flight, because the door is the radiator.",
+   "cap": "דלת סגורה מסיימת את הטיסה, כי הדלת היא המקרן."
+  },
+  {
+   "id": "t1",
+   "t": 264.601,
+   "d": 5.054,
+   "off": 0.175,
+   "file": "t1-5cdabd65c8.mp3",
+   "cues": {
+    "one": 266.268
+   },
+   "say": "Three things to take with you. The temperature stops where what goes out is what comes in.",
+   "cap": "שלושה דברים לקחת. הטמפרטורה נעצרת במקום שבו יוצא מה שנכנס."
+  },
+  {
+   "id": "t2",
+   "t": 270.455,
+   "d": 4.933,
+   "off": 0.108,
+   "file": "t2-ce30e527fd.mp3",
+   "cues": {
+    "two": 270.455
+   },
+   "say": "We design for two days. A radiator for the hot one, heaters for the cold one.",
+   "cap": "מתכננים לשני ימים. מקרן ליום החם, מחממים ליום הקר."
+  },
+  {
+   "id": "t3",
+   "t": 276.187,
+   "d": 1.062,
+   "off": 0.108,
+   "file": "t3-ffa65347b8.mp3",
+   "cues": {
+    "three": 276.187,
+    "time": 276.9
+   },
+   "say": "And mass buys time.",
+   "cap": "והמסה קונה זמן."
+  },
+  {
+   "id": "t4",
+   "t": 278.449,
+   "d": 4.785,
+   "off": 0.094,
+   "file": "t4-4827cce28e.mp3",
+   "cues": {
+    "goes": 282.71
+   },
+   "say": "Now cut the radiator of our satellite in half, and see where the balance goes.",
+   "cap": "עכשיו חתכו את המקרן של הלוויין שלנו לחצי, ותראו לאן זז האיזון."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   5.714,
+   [
+    "אפריל 1981. בפעם הראשונה,",
+    "ספינה עם כנפיים עולה למסלול."
+   ]
+  ],
+  [
+   5.714,
+   11.51,
+   [
+    "היא עוד לא הייתה בחלל אף פעם, גם",
+    "לא ריקה. ובפנים יש שני אנשים."
+   ]
+  ],
+  [
+   11.51,
+   16.292,
+   [
+    "המפקד הוא ג'ון יאנג, שכבר נהג במכונית על הירח."
+   ]
+  ],
+  [
+   17.442,
+   22.057,
+   [
+    "פחות משעתיים אחרי השיגור מגיעה",
+    "המשימה הגדולה הראשונה."
+   ]
+  ],
+  [
+   22.057,
+   26.125,
+   [
+    "לפתוח את שתי הדלתות של תא המטען, באורך 18 מטר."
+   ]
+  ],
+  [
+   26.125,
+   31.6,
+   [
+    "אין לוויין לשחרר. אף אחד לא יוצא",
+    "החוצה. ובכל זאת, התוכנית ברורה."
+   ]
+  ],
+  [
+   31.6,
+   36.252,
+   [
+    "אם הדלתות לא נפתחות, הצוות",
+    "חוזר הביתה, באותו יום."
+   ]
+  ],
+  [
+   37.402,
+   40.648,
+   [
+    "אז למה דלת סגורה מסיימת טיסה לחלל?"
+   ]
+  ],
+  [
+   42.798,
+   46.998,
+   [
+    "קל לחשוב שבחלל קר, ולכן ספינה בחלל מתקררת לבד."
+   ]
+  ],
+  [
+   46.998,
+   50.955,
+   [
+    "אבל הביטו פנימה. מחשבים, מנועים, שני אנשים."
+   ]
+  ],
+  [
+   50.955,
+   55.882,
+   [
+    "כל ואט שהם צורכים נגמר כחום.",
+    "בחוץ אין אוויר שייקח אותו."
+   ]
+  ],
+  [
+   55.882,
+   61.536,
+   [
+    "וכל הספינה עטופה באריחים, שנבנו",
+    "כדי להשאיר את האש של החזרה בחוץ."
+   ]
+  ],
+  [
+   61.536,
+   64.874,
+   [
+    "אז הם גם משאירים את החום בפנים."
+   ]
+  ],
+  [
+   66.424,
+   71.648,
+   [
+    "חשבו על אמבטיה, עם ברז פתוח",
+    "וחור בתחתית. המים עולים."
+   ]
+  ],
+  [
+   71.648,
+   76.602,
+   [
+    "ככל שהם גבוהים יותר, הם",
+    "נדחפים חזק יותר דרך החור."
+   ]
+  ],
+  [
+   76.602,
+   83.628,
+   [
+    "עד שיוצא בדיוק מה שנכנס. ושם הם נעצרים.",
+    "בחללית, גובה המים הוא הטמפרטורה."
+   ]
+  ],
+  [
+   83.628,
+   88.662,
+   [
+    "היא תמיד מוצאת איזון. המהנדסים רק בוחרים איפה."
+   ]
+  ],
+  [
+   90.412,
+   96.379,
+   [
+    "בלוויין שלנו הברז הוא 200 ואט",
+    "מבפנים, ועוד 30 מכדור הארץ."
+   ]
+  ],
+  [
+   96.379,
+   101.21,
+   [
+    "החור הוא המקרן, חלק מהדופן שהשארנו בלי שמיכה."
+   ]
+  ],
+  [
+   101.21,
+   107.623,
+   [
+    "האיזון הוא ב-21 מעלות. הוסיפו",
+    "עוד 100 ואט, והוא עולה ל-47."
+   ]
+  ],
+  [
+   109.173,
+   114.399,
+   [
+    "21 מעלות, בכל יום. נשמע בטוח. עד שמגיע יום רע."
+   ]
+  ],
+  [
+   114.399,
+   120.127,
+   [
+    "משהו מתקלקל, והמחשב מכבה",
+    "כמעט הכול. נשארים 125 ואט."
+   ]
+  ],
+  [
+   120.127,
+   126.761,
+   [
+    "המקרן לא יודע. הוא ממשיך לפלוט,",
+    "והלוויין שלנו יורד למינוס 3."
+   ]
+  ],
+  [
+   126.761,
+   132.136,
+   [
+    "וכבר ב-2 מעלות מעל האפס, הדלק במכל שלו קופא."
+   ]
+  ],
+  [
+   133.486,
+   139.093,
+   [
+    "לכן מהנדסים אף פעם לא מתכננים",
+    "לוויין אחד. הם מתכננים שניים."
+   ]
+  ],
+  [
+   139.093,
+   144.269,
+   [
+    "היום החם, כשהכול עובד. והיום",
+    "הקר, כשכמעט כלום לא עובד."
+   ]
+  ],
+  [
+   144.269,
+   148.586,
+   [
+    "המקרן הוא ליום החם. המחממים הם ליום הקר."
+   ]
+  ],
+  [
+   150.136,
+   157.623,
+   [
+    "בואו נספור את החימום של היום הקר.",
+    "הסוללה צריכה לפחות 10 מעלות."
+   ]
+  ],
+  [
+   157.623,
+   165.11,
+   [
+    "ב-10 מעלות המקרן שולח החוצה 145",
+    "ואט. עוד 17 דולפים דרך השמיכה."
+   ]
+  ],
+  [
+   165.11,
+   173.718,
+   [
+    "ביחד, 162. בפנים נוצרים רק 125. חסרים",
+    "37. אז מתקינים 50, וישנים בשקט."
+   ]
+  ],
+  [
+   175.468,
+   181.401,
+   [
+    "ויש לנו עוד חבר אחד. המסה.",
+    "בכל הקפה יש 35 דקות של צל."
+   ]
+  ],
+  [
+   181.401,
+   187.333,
+   [
+    "הכנפיים, דקות כמו קרטון,",
+    "יורדות מ-49 מעלות למינוס 97."
+   ]
+  ],
+  [
+   187.333,
+   192.964,
+   [
+    "הגוף הכבד זז בערך בחצי מעלה.",
+    "אם המחממים לא נדלקים,"
+   ]
+  ],
+  [
+   192.964,
+   197.437,
+   [
+    "המסה הזאת נותנת לנו כמעט יממה לתקן."
+   ]
+  ],
+  [
+   198.987,
+   205.677,
+   [
+    "מחמם הוא החלק הפשוט ביותר בלוויין.",
+    "חוט דק, ומתג שנפתח כשכבר חם מספיק."
+   ]
+  ],
+  [
+   205.677,
+   213.08,
+   [
+    "אבל ב-1970 מתג כזה נתקע. מכל אחד חומם",
+    "שמונה שעות, והציפוי של החוטים שלו נשרף."
+   ]
+  ],
+  [
+   213.08,
+   218.877,
+   [
+    "אף אחד לא שם לב. שבועות אחר כך,",
+    "בדרך לירח, המכל הזה התפוצץ."
+   ]
+  ],
+  [
+   218.877,
+   225.203,
+   [
+    "זו הייתה אפולו 13. לכן היום יש",
+    "תמיד שני מתגים, אחד אחרי השני."
+   ]
+  ],
+  [
+   226.953,
+   232.776,
+   [
+    "ועכשיו, בחזרה לקולומביה. מאחורי",
+    "האריחים הברז פתוח, אלפי ואטים."
+   ]
+  ],
+  [
+   232.776,
+   238.086,
+   [
+    "והחור נמצא בצד הפנימי של הדלתות.",
+    "שם הוא יכול להביט בחלל,"
+   ]
+  ],
+  [
+   238.086,
+   244.937,
+   [
+    "ובדרך הביתה להתחבא מהאש. כשהדלתות סגורות",
+    "יש רק מים שמרתיחים וזורקים החוצה,"
+   ]
+  ],
+  [
+   244.937,
+   247.0,
+   [
+    "עד שהם נגמרים."
+   ]
+  ],
+  [
+   247.75,
+   251.251,
+   [
+    "באותו יום הדלתות נפתחו. והחום יצא."
+   ]
+  ],
+  [
+   253.201,
+   256.715,
+   [
+    "השניים נשארו יומיים, ונחתו על גלגלים."
+   ]
+  ],
+  [
+   257.665,
+   262.551,
+   [
+    "דלת סגורה מסיימת את הטיסה, כי הדלת היא המקרן."
+   ]
+  ],
+  [
+   264.501,
+   270.005,
+   [
+    "שלושה דברים לקחת. הטמפרטורה",
+    "נעצרת במקום שבו יוצא מה שנכנס."
+   ]
+  ],
+  [
+   270.355,
+   275.737,
+   [
+    "מתכננים לשני ימים. מקרן ליום",
+    "החם, מחממים ליום הקר."
+   ]
+  ],
+  [
+   276.087,
+   277.599,
+   [
+    "והמסה קונה זמן."
+   ]
+  ],
+  [
+   278.349,
+   283.584,
+   [
+    "עכשיו חתכו את המקרן של הלוויין",
+    "שלנו לחצי, ותראו לאן זז האיזון."
+   ]
+  ]
+ ],
+ "clips": {
+  "fire": 138,
+  "rise": 228,
+  "cabin": 180,
+  "land": 162
+ }
+}

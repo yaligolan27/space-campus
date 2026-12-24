@@ -68,7 +68,7 @@ const WIDTHS = QUICK ? [1280, 390] : [1440, 900, 390];
    its first topic with the first step of it, its summary), and the first exam, media and Riki talk of a chapter, stand for the others */
 const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/[a-z]+\d\d\/L([2-9]|\d\d)|\/s([2-9]|\d\d)$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
 /* where a link may lead outside the app */
-const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|admin\/media\.html|)$/;
+const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|privacy\/|terms\/|admin\/media\.html|)$/;
 const OLD = /^\/(apollo|apollo-system|admin|old|hub)(\/|$)/;
 
 let pass = 0; const fails = [];
@@ -128,7 +128,7 @@ async function walk(role, note, width) {
         links: all('a[href]').filter((a) => vis(a) || a.matches('#whoMenu a, .tps a')).map((a) => a.href)
           /* the topics of a chapter are folded on a phone; and what is picked by a round window has no address of its own on the
              screen: a course of the home, a chapter of the wheel */
-          .concat(all('button[data-course]').map((b) => b.dataset.course === 'sys' ? '#/sys' : '#/course/' + b.dataset.course),
+          .concat(all('button[data-course]').map((b) => '#/course/' + b.dataset.course),
             all('.chs button[data-ch]').map((b) => (sys ? '#/sys' : '#') + '/lesson/' + b.dataset.ch + '/open'), step, exam).map((x) => new URL(x, location.href).href),
       };
     }, phone);
@@ -140,7 +140,11 @@ async function walk(role, note, width) {
     if (s.player) check(at + ': a focused screen has a way out', s.close);
     else {
       check(at + ': has the menu under the letter of the user', s.menu);
-      if (s.first) check(at + ': only the home, on the very first visit, has no places yet', (s.hash === '#/' || s.hash === '') && !s.nav);
+      /* the door of the in-person system, for who is not in its course: no places to go to there, only its button and the menu, which leads back to the campus */
+      const door = s.sys && !(note.c || note.a);
+      if (s.first) check(at + ': only the home on the very first visit, and the door of the in-person system, have no places', (s.hash === '#/' || s.hash === '' || door) && !s.nav);
+      if (s.first && door) check(at + ': the door of the system leads back to the campus', / #\/$|^#\/$|(^| )#\/( |$)/.test(s.list), s.list);
+      if (s.first) { /* no row to mark */ }
       else {
         check(at + ': has the navigation', s.nav);
         /* a place, or else a row of the menu. The tabs of a phone are the places alone, so a screen of the menu marks none */

@@ -333,11 +333,11 @@ select t.login(t.u('boss'));
 select campus.admin_save_course('newc', '{"status":"active","enroll_mode":"staff"}');
 reset role;
 select t.login(t.u('l1'));
-select t.ok((select campus.me() -> 'campus' -> 'hidden') ? 'space2' and not (select campus.me() -> 'campus' -> 'hidden') ? 'newc'
+select t.ok((select campus.me() -> 'campus' -> 'hidden') = '[]'::jsonb
             and (select campus.me() -> 'campus' -> 'closed') = '["newc"]'::jsonb
             and (select campus.me() -> 'campus' -> 'enrolled') = '["apollo"]'::jsonb
             and (select (campus.me() -> 'campus' ->> 'inbox')::int) = 0,
-            'לומד מקבל אילו קורסים מוסתרים, אילו סגורים ולאילו הוא רשום, ובלי מונה של המנהל');
+            'לומד מקבל אילו קורסים סגורים ולאילו הוא רשום, בלי קורסים מוסתרים ובלי מונה של המנהל');
 select t.ok((select jsonb_array_length(campus.me() -> 'forms' -> 'course_request')) = 10
             and (select jsonb_array_length(campus.me() -> 'forms' -> 'contact')) = 2
             and (select jsonb_typeof(campus.me() -> 'forms' -> 'profile')) = 'array' and (select jsonb_typeof(campus.me() -> 'forms' -> 'enroll')) = 'array'

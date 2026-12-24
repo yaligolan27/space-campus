@@ -10,12 +10,14 @@
 <script>
 (function () {
   var r = document.documentElement;
-  r.setAttribute('data-theme', 'dark');                                      /* the campus is always dark: a photograph of space is behind the words */
-  try {                                                                      /* the colours, the font and the sky picked in the settings (campus:look; app.js, "the look") */
+  r.setAttribute('data-theme', 'dark');                                      /* a photograph of space is behind the words; the light mode (light.css) is for who picked it */
+  try {                                                                      /* the colours, the font, the sky and the mode picked in the settings (campus:look; app.js, "the look") */
     var k = JSON.parse(localStorage.getItem('campus:look') || 'null') || {}, ok = /^[a-z]{2,12}$/;
     if (ok.test(k.c) && k.c !== 'campus') r.setAttribute('data-look', k.c);
     if (ok.test(k.f) && k.f !== 'rubik') r.setAttribute('data-font', k.f);
     if (ok.test(k.b) && k.b !== 'none') r.setAttribute('data-sky', k.b);
+    if (ok.test(k.r) && k.r !== 'page') r.setAttribute('data-read', k.r);
+    if ((k.m === 'light' || (k.m === 'auto' && matchMedia('(prefers-color-scheme:light)').matches)) && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)')) r.setAttribute('data-theme', 'light');
   } catch (e) {}
   if (/iPhone|iPod/.test(navigator.userAgent)) r.classList.add('iphone');   /* the tab bar of an iPhone looks and moves as the system's own (app.css, "the tab bar of an iPhone") */
 })();
@@ -34,6 +36,8 @@
 <link rel="stylesheet" href="looks.css"><!-- the colour sets a learner can pick, written by tools/build_looks.py -->
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="lesson.css"><!-- the screen of a lesson (lesson.js, which app.js loads when a chapter opens) -->
+<link rel="stylesheet" href="light.css"><!-- the light mode: a light room with one round window to space -->
+<link rel="stylesheet" href="reading.css"><!-- how a topic is read: a study page, or its picture over the whole screen -->
 <!-- fx: the sounds and the visual effects of the whole site, one layer beside the screens (fx.js, fx.css) -->
 <link rel="stylesheet" href="fx.css">
 </head>
@@ -59,6 +63,7 @@
   if (way && !(Date.now() - way.at < 60000)) way = null;
   me = get(localStorage, 'campus-sync'); kept = get(localStorage, 'campus-bg');
   had = kept && me && kept.a === me.uid && kept.p && kept.p[h];
+  if (way && /^#\/sys(\/|$)/.test(h)) { way = null; had = ['../assets/walls/dish.webp?d=1', '']; }      /* from the entrance of the in-person system: its own photograph goes on */
   if (!way && !had) return;
   if (way) {
     bg.innerHTML = '<picture class="way on"><source media="(max-width:760px)" srcset="../assets/entry/open-m.webp"><img src="../assets/entry/open.webp" alt="" decoding="sync"></picture>';

@@ -139,6 +139,8 @@ export async function checkMember(authorization, env = {}) {
    { ok: true, sub, exp } or { ok: false, reason: 'signin' | 'bad_token' | 'expired' | 'register' | 'blocked' }.
    Throws only when the sign-in service itself fails and nothing is known about this token.
 
+   A "yes" carries the courses this account may read (campus.course_access: `courses`; null before the database has them).
+
    A "yes" is kept for five minutes, so a page with its pictures and videos costs one question to the database, and a
    blocked account loses access within five minutes. "Not registered yet" is never kept: the moment the registration
    form is saved the materials open. If the database cannot be reached, a "yes" given earlier to the same token still
@@ -148,14 +150,16 @@ const BLOCKED_TTL_MS = 60000;
 const accounts = new Map();   // sha256(token) -> { until, result, exp }
 const asking = new Map();     // sha256(token) -> the question in flight, so a page's parallel requests ask once
 
-export async function checkAccount(token, env = {}) {
+const FRESH_MS = 10000;   // asked again before a course is refused, but not more than once in this time for one token
+const ids = v => Array.isArray(v) ? v.map(String) : [];
+export async function checkAccount(token, env = {}, fresh = false) {
   token = String(token || '').trim();
   if (!token) return { ok: false, reason: 'signin' };
   const be = backendFrom(env);
   const id = createHash('sha256').update(be.url + '|' + token).digest('base64url');
   const now = Date.now();
   const hit = accounts.get(id);
-  if (hit && hit.until > now) return hit.result;
+  if (hit && hit.until > now && !(fresh && now - hit.at > FRESH_MS)) return hit.result;
   if (asking.has(id)) return asking.get(id);
 
   const job = (async () => {
@@ -175,14 +179,15 @@ export async function checkAccount(token, env = {}) {
     }
     const status = access && access.status;
     let result, ttl = 0;
-    if (status === 'active') { result = { ok: true, sub: who.sub, exp: who.exp, member: access.member === true, role: access.role || '' }; ttl = ACCOUNT_TTL_MS; }
+    if (status === 'active') { result = { ok: true, sub: who.sub, exp: who.exp, member: access.member === true, role: access.role || '',
+      courses: access.courses ? { can: ids(access.courses.can), see: ids(access.courses.see) } : null }; ttl = ACCOUNT_TTL_MS; }
     else if (status === 'blocked') { result = { ok: false, reason: 'blocked' }; ttl = BLOCKED_TTL_MS; }
     else result = { ok: false, reason: 'register' };
 
     const t = Date.now();
     if (accounts.size > 2000) for (const [k, v] of accounts) if (v.exp * 1000 <= t) accounts.delete(k);
     if (accounts.size > 2000) accounts.clear();
-    if (ttl) accounts.set(id, { until: Math.min(t + ttl, who.exp * 1000), result, exp: who.exp });
+    if (ttl) accounts.set(id, { until: Math.min(t + ttl, who.exp * 1000), result, exp: who.exp, at: t });
     else accounts.delete(id);
     return result;
   })().finally(() => { asking.delete(id); });

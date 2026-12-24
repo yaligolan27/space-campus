@@ -283,6 +283,7 @@ try {
   await pm.waitForTimeout(400);
   await shot(pm, `maslul-01-course`);
 
+  await pm.evaluate(() => localStorage.setItem('campus:set', '{"v":1.25}'));      /* the speed that was chosen in the settings */
   await mdRows(pm, 'ap01').locator('a[data-media="podcast"]').click();
   await pm.locator('.md-topic').nth(2).waitFor();
   ok(pm.url().endsWith('#/media/ap01/podcast') && (await pm.locator('.md-topic').count()) === 3 && (await pm.locator('.md-marks i').count()) === 2, 'maslul: the podcast screen has its own address, three topics and marks on the track');
@@ -299,6 +300,7 @@ try {
   });
   ok(look.i === '1' && look.time === look.sun && look.otherTime !== look.sun && look.bold, `maslul: a tap on a topic jumps to it, and the topic playing now has the sun (${look.time})`);
   ok(look.play === 'להשמיע', 'maslul: the play button says what it does');
+  ok((await pm.evaluate(() => document.querySelector('.md-pod audio').playbackRate)) === 1.25 && (await pm.locator('[data-rate="1.25"]').getAttribute('aria-pressed')) === 'true', 'maslul: the podcast starts at the speed of the settings');
   await pm.locator('[data-rate="1.5"]').click();
   ok((await pm.evaluate(() => document.querySelector('.md-pod audio').playbackRate)) === 1.5 && (await pm.locator('[data-rate="1.5"]').getAttribute('aria-pressed')) === 'true', 'maslul: the speed changes');
   const ms = await pm.evaluate(() => { const S = navigator.mediaSession, m = S && S.metadata; return m ? { title: m.title, artist: m.artist, album: m.album, art: m.artwork.map((a) => a.sizes + ' ' + a.src), state: S.playbackState } : null; });

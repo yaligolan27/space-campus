@@ -815,7 +815,7 @@
       if (!x) { var e = new Error('no exam'); e.text = 'המבחן הזה לא נמצא בקורס של המחזור.'; throw e; }
       var box = h('div'), title = examTitle(aid) !== aid ? examTitle(aid) : x.title, w = EX_WIN[x.window] || EX_WIN.none;
       box.appendChild(h('a', { class: 'back', href: L('exams') }, ['→ ', 'לכל המבחנים']));
-      var kids = [h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, X.control ? winText(x) : 'פתוח לחניכים בכל זמן (השליטה של הסגל כבויה)'),
+      var kids = [h('div', { class: 'u-head' }, [h('div', { class: 'row-t ex-f' }, [h('b', {}, X.control ? winText(x) : 'פתוח לחניכים בכל זמן (השליטה של הסגל כבויה)'),
         h('small', {}, [x.items ? x.items + ' שאלות' : null, x.minutes ? x.minutes + ' דקות מרגע שמתחילים' : null, 'עוברים מ-' + App.pct(x.pass_mark || 0.7)].filter(Boolean).join(', '))]), X.control ? chip(w[0], w[1]) : null])];
       if (X.control && X.can_open) {
         var now = Date.now(), o0 = x.window === 'none' || x.window === 'closed' ? Math.floor(now / 60000) * 60000 : new Date(x.opens_at).getTime();   /* from now, for two hours */

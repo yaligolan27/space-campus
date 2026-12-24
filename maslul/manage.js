@@ -1,8 +1,9 @@
 /* The management of the campus (#/manage/…) [core]: drawn inside the screens of maslul/app.js, loaded only for who manages.
 
      #/manage                 the courses: for an admin all of them, for who is responsible for a course their own
-     #/manage/course/<id>     one course: its learners (invite by email, up to 200 at once; remove), who is responsible
-                              for it, and for an admin its settings (shown or hidden, open or by invitation)
+     #/manage/course/<id>     one course: its learners (who asks for access first; invite by email, up to 200 at once;
+                              remove), who is responsible for it, and for an admin its settings: who gets it (open, locked
+                              with a request, hidden) and its kind (a first acquaintance, or one subject in depth)
      #/manage/people          an admin: accounts that wait for approval, every account with its roles, who gets into
                               the campus (the registration: open, by approval, by invitation), approval ahead by email,
                               another admin, and who was invited and has not signed in yet
@@ -16,7 +17,7 @@
    Who may do what is decided by the database (docs/campus-roles.md): every call here is an RPC that checks the caller,
    so these screens only show what the answer holds. Nothing is drawn again without an action of the user: the data is
    read when the screens open, and after each action only what it changed.
-   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, day, days, ago, built, waiting. */
+   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, day, days, ago, built, kind, waiting. */
 (function () {
   'use strict';
   var K = null, EL = null, ST = null, SURE = null;
@@ -106,8 +107,12 @@
       ST.st = e && e.code === 'PGRST202' ? 'soon' : 'err'; ST.err = K.errText(e); draw();
     });
   }
-  /* the number that waits for an admin (new inquiries and accounts to approve), as the rows of the navigation show it */
-  function counted() { if (ST.admin && K.waiting && ST.people && ST.inbox) K.waiting(newInquiries() + waitingAccounts().length); }
+  /* the number that waits for an answer (new inquiries, accounts to approve, requests for a course), as the rows of the navigation show it */
+  function counted() { if (K.waiting && (ST.admin ? ST.people && ST.inbox : ST.courses.length)) K.waiting((ST.admin ? newInquiries() + waitingAccounts().length : 0) + requests()); }
+  /* the levels of access live in the database (docs/campus-roles.md). Until it has them a request for a course is not counted for
+     the menu, and hiding a course only takes it off the screens */
+  function leveled() { return !!((K.hint() || {}).cz || {}).s; }
+  function requests() { return leveled() ? ST.courses.reduce(function (n, c) { return n + (+c.waiting || 0); }, 0) : 0; }
 
   /* ---------- the screen of the address ---------- */
   function show() {
@@ -134,7 +139,7 @@
       out.push('<a class="mng-tab' + (on ? ' on' : '') + '" href="' + href + '"' + (on ? ' aria-current="true"' : '') + '>' + label +
         (n ? '<span class="badge" aria-label="' + esc(n + ' ' + what) + '">' + n + '</span>' : '') + '</a>');
     }
-    if (ST.admin || ST.courses.length) t('#/manage', 'courses', 'קורסים', 0, '');
+    if (ST.admin || ST.courses.length) t('#/manage', 'courses', 'קורסים', requests(), 'מבקשים גישה');
     if (ST.cmd) t(out.length ? '#/manage/team' : '#/manage', 'team', 'האנשים שלי', 0, '');
     if (ST.admin) { t('#/manage/people', 'people', 'אנשים והרשאות', waitingAccounts().length, 'מחכים לאישור'); t('#/manage/inbox', 'inbox', 'פניות', newInquiries(), 'פניות חדשות'); }
     return out.length > 1 ? '<nav class="mng-tabs" aria-label="מסכי הניהול">' + out.join('') + '</nav>' : '';
@@ -157,22 +162,35 @@
   }
 
   /* ---------- the courses ---------- */
-  function chips(c) {
-    var out = planned(c) ? '<span class="chip sun">בהקמה</span>' : '';
-    out += c.status === 'active' ? '<span class="chip ok">מוצג בקמפוס</span>' : '<span class="chip mng-off">מוסתר</span>';
-    out += c.enroll_mode === 'open' ? '<span class="chip pri">פתוח לכל הלומדים</span>' : '<span class="chip vio">בהזמנה בלבד</span>';
-    return out;
+  /* Who gets a course, one choice out of three (the user, 2026-12-24). In the database it is two fields, status and enroll_mode;
+     "staff", by invitation with no way to ask, is from before these levels and is offered only where it is set already */
+  var LEVELS = {
+    open: ['פתוח', 'פתוח לכולם', 'ok', 'כל מי שרשום לקמפוס לומד אותו.', { status: 'active', enroll_mode: 'open' }],
+    request: ['נעול', 'נעול, עם בקשת גישה', 'sun', 'כולם רואים שהקורס קיים. לומד בו רק מי שביקש ואושר, או שהוזמן.', { status: 'active', enroll_mode: 'request' }],
+    staff: ['בהזמנה', 'נעול, בהזמנה בלבד', 'vio', 'כולם רואים שהקורס קיים. לומד בו רק מי שהוזמן, ואי אפשר לבקש.', { status: 'active', enroll_mode: 'staff' }],
+    hidden: ['מוסתר', 'מוסתר', 'mng-off', 'רק מי שמנהל/ת מערכת נתן לו גישה יודע שהקורס קיים.', { status: 'hidden' }]
+  };
+  var KINDS = { base: ['בסיס', 'קורסי בסיס', 'היכרות ראשונה עם תחום שלם.'], deep: ['העמקה', 'קורסי העמקה', 'הכול על נושא אחד, מקצה לקצה.'] };
+  function levelOf(c) { return c.status !== 'active' ? 'hidden' : LEVELS[c.enroll_mode] ? c.enroll_mode : 'staff'; }
+  function kindOf(c) { var k = c.settings && c.settings.level; return KINDS[k] ? k : K.kind(c.course_id); }
+  function chips(c, all) {
+    var l = LEVELS[levelOf(c)], w = +c.waiting || 0;
+    return (w ? '<span class="chip sun">' + K.ic('users') + plural(w, 'בקשת גישה אחת', 'בקשות גישה') + '</span>' : '') + (planned(c) ? '<span class="chip sun">בהקמה</span>' : '') +
+      '<span class="chip ' + l[2] + '">' + l[1] + '</span>' + (all ? '<span class="chip">' + KINDS[kindOf(c)][1].replace('קורסי', 'קורס') + '</span>' : '');
   }
   function coursesPage() {
-    var rows = ST.courses.map(function (c) {
+    function row(c) {
       var own = (c.owners || []).map(function (o) { return o.name || ml(o.email); });
       return '<a class="card mng-c" href="#/manage/course/' + esc(c.course_id) + '" data-course="' + esc(c.course_id) + '">' + K.win(c.course_id) + '<span class="grow"><b>' + esc(c.title || K.courseName(c.course_id) || c.course_id) + '</b>' +
         (c.subtitle ? '<small>' + esc(c.subtitle) + '</small>' : '') + '<span class="mng-chips">' + chips(c) + '</span>' +
         '<small class="mng-own">' + (own.length ? 'אחראים: ' + esc(own.join(', ')) : 'עוד אין אחראי/ת לקורס') + '</small></span>' +
         '<span class="mng-nums"><span><b class="num">' + (+c.learners || 0) + '</b>לומדים</span><span><b class="num">' + (+c.invited || 0) + '</b>הוזמנו</span></span>' + K.ic('chev') + '</a>';
-    }).join('');
+    }
+    /* the two kinds apart, when there are both */
+    var by = Object.keys(KINDS).map(function (k) { return [KINDS[k][1], ST.courses.filter(function (c) { return kindOf(c) === k; })]; }).filter(function (g) { return g[1].length; });
+    var rows = by.map(function (g) { return (by.length > 1 ? '<h2 class="mng-k">' + g[0] + '</h2>' : '') + '<div class="mng-list">' + g[1].map(row).join('') + '</div>'; }).join('');
     var none = ST.admin ? 'עוד אין קורסים ברשימה.' : 'עוד לא מונית כאחראי/ת של קורס או כמפקד/ת בקמפוס. המינוי נעשה על ידי מנהל/ת המערכת.';
-    return (rows ? '<div class="mng-list">' + rows + '</div>' : '<section class="card mng-msg"><b>אין כאן קורסים</b><p class="rv-dim">' + none + '</p></section>') +
+    return (rows || '<section class="card mng-msg"><b>אין כאן קורסים</b><p class="rv-dim">' + none + '</p></section>') +
       (ST.admin ? (ST.add ? newCourseForm(null) : '<div class="mng-acts"><button class="btn ghost sm" type="button" data-act="add-course">' + K.ic('plus') + 'קורס חדש בהקמה</button></div>') : '');
   }
   /* a planned course: a row that waits for its content. From a request (q) the name, the field and the unit come filled */
@@ -186,6 +204,7 @@
       row('id', 'מזהה הקורס <span class="req" aria-hidden="true">*</span>', '', ' dir="ltr" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" aria-required="true"', 'אות קטנה באנגלית ואחריה אותיות קטנות או ספרות, בלי רווחים. למשל satcom. התוכן של הקורס יקבל את אותו מזהה.') +
       row('title', 'שם הקורס <span class="req" aria-hidden="true">*</span>', d.title, ' maxlength="200" aria-required="true"') +
       row('subtitle', 'שורת משנה', '', ' maxlength="200"') +
+      '<div class="f-row" data-f="level"><label for="nc-level">סוג הקורס</label><span class="fsel"><select class="in" id="nc-level" name="level">' + Object.keys(KINDS).map(function (k) { return '<option value="' + k + '">' + KINDS[k][0] + ': ' + KINDS[k][2] + '</option>'; }).join('') + '</select>' + K.ic('chev') + '</span></div>' +
       row('field', 'תחום', d.field, ' maxlength="120"') + row('unit', 'היחידה או הגוף', d.unit, ' maxlength="120"') +
       '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">לפתוח את הקורס</button><button class="btn ghost sm" type="button" data-act="' + (q ? 'q-course-x' : 'add-course-x') + '">ביטול</button></div>' +
       '<p class="rv-dim">הקורס נפתח מוסתר. אפשר כבר למנות לו אחראי/ת ולהזמין אליו לומדים, והוא יוצג בקמפוס כשהתוכן שלו ייבנה.</p></form>';
@@ -217,7 +236,7 @@
   }
 
   /* ---------- one course ---------- */
-  var LSTATE = { active: ['לומד/ת', 'ok'], completed: ['סיים/ה את הקורס', 'teal'], requested: ['ביקש/ה להצטרף', 'sun'], invited: ['הוזמן/ה, עוד לא נכנס/ה', 'vio'] };
+  var LSTATE = { active: ['לומד/ת', 'ok'], completed: ['סיים/ה את הקורס', 'teal'],  invited: ['הוזמן/ה, עוד לא נכנס/ה', 'vio'] };
   function resultLine(res, words) {
     var n = {}, bad = [];
     (res || []).forEach(function (r) { n[r.result] = (n[r.result] || 0) + 1; if (r.result === 'invalid' || r.result === 'blocked') bad.push(r); });
@@ -234,9 +253,20 @@
     if (ST.cst === 'load' || (!ST.cp && ST.cst !== 'err')) return back + '<p class="app-load">טוען את הקורס…</p>';
     if (ST.cst === 'err') return back + '<section class="card mng-msg"><b>הקורס לא נטען</b><p class="rv-dim">' + esc(ST.cerr) + '</p><button class="btn ghost sm" type="button" data-act="course-again">לנסות שוב</button></section>';
     var p = ST.cp, c = p.course || {}, L = p.learners || [], O = p.owners || [], adm = !!p.can_admin;
+    var ask = L.filter(function (l) { return l.state === 'requested'; }), out = L.filter(function (l) { return l.state === 'removed'; }), lv = levelOf(c);
+    L = L.filter(function (l) { return l.state !== 'requested' && l.state !== 'removed'; });
+    var give = adm || lv !== 'hidden' || !leveled();      /* to a hidden course only an admin adds people */
     var inv = L.filter(function (l) { return l.state === 'invited'; }).length, act = L.length - inv, anyProg = +c.topics > 0 && L.some(function (l) { return +l.topics_started || +l.topics_read || +l.topics_passed; });
     var anyDig = false;
-    var head = '<div class="mng-ch">' + K.win(id) + '<div><h2>' + esc(c.title || K.courseName(id) || id) + '</h2>' + (c.subtitle ? '<p class="rv-dim">' + esc(c.subtitle) + '</p>' : '') + '<span class="mng-chips">' + chips(c) + '</span></div></div>';
+    var head = '<div class="mng-ch">' + K.win(id) + '<div><h2>' + esc(c.title || K.courseName(id) || id) + '</h2>' + (c.subtitle ? '<p class="rv-dim">' + esc(c.subtitle) + '</p>' : '') + '<span class="mng-chips">' + chips(c, true) + '</span></div></div>';
+    /* asked for access and waits, or has none any more: a name and the two answers */
+    function plain(l, yes, no) {
+      var who = l.name || ml(l.email);
+      return '<li class="mng-p"><span class="av" aria-hidden="true">' + esc(K.first(who) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(l.name ? ml(l.email) : '') + '</bdi></small></span>' +
+        '<button class="btn ghost sm" type="button" data-act="let-in" data-mail="' + esc(l.email) + '">' + yes + '</button>' + (no ? '<button class="mng-x" type="button" data-act="no-in" data-mail="' + esc(l.email) + '" data-sure="לא לאשר?">' + no + '</button>' : '') + '</li>';
+    }
+    var asked = !ask.length ? '' : '<section class="card" id="mngAsk"><div class="card-h"><h2>מבקשים גישה</h2><small class="num">' + ask.length + '</small></div><ul class="mng-pl">' + ask.map(function (l) { return plain(l, 'לאשר', 'לא לאשר'); }).join('') + '</ul></section>';
+    var past = !out.length || !give ? '' : '<details class="mng-out"><summary>בלי גישה (' + out.length + ')</summary><p class="rv-dim">מי שהוסר מהקורס או שבקשתו לא אושרה.</p><ul class="mng-pl">' + out.map(function (l) { return plain(l, 'לתת גישה'); }).join('') + '</ul></details>';
     var rows = L.map(function (l) {
       var st = LSTATE[l.state] || [l.state, ''], who = l.name || ml(l.email), prog = anyProg && l.state !== 'invited' ? (+l.topics_passed || 0) + ' מתוך ' + c.topics + ' נושאים הושלמו' : '';
       /* the learner's own summary for this course, kept in their account (a digital course) */
@@ -249,14 +279,14 @@
         '<button class="mng-x" type="button" data-act="rm-learner" data-mail="' + esc(l.email) + '" data-sure="' + (l.state === 'invited' ? 'לבטל את ההזמנה?' : 'להסיר מהקורס?') + '">' + (l.state === 'invited' ? 'ביטול ההזמנה' : 'הסרה') + '</button></li>';
     }).join('');
     var learners = '<section class="card" id="mngLearners"><div class="card-h"><h2>לומדים</h2><small class="num">' + esc(plural(act, 'לומד/ת אחד/ת', 'לומדים') + (inv ? ', ' + inv + ' הוזמנו ועוד לא נכנסו' : '')) + '</small></div>' +
-      adder('להזמין לומדים', !L.length, '<form class="cf mng-inv" data-form="invite" novalidate><div class="f-row"><label for="mngInv">הזמנת לומדים לפי מייל או שם משתמש</label>' +
+      (!give ? '<p class="rv-dim">הקורס מוסתר, ורק מנהלי המערכת נותנים אליו גישה.</p>' : adder(lv === 'open' ? 'להזמין לומדים' : 'לתת גישה', !L.length && !ask.length, '<form class="cf mng-inv" data-form="invite" novalidate><div class="f-row"><label for="mngInv">הזמנת לומדים לפי מייל או שם משתמש</label>' +
       '<textarea class="in" id="mngInv" name="emails" rows="3" dir="ltr" spellcheck="false" placeholder="name@example.com" aria-describedby="mngInvH"></textarea>' +
       '<small class="f-help" id="mngInvH">כתובת בכל שורה, או מופרדות בפסיק. עד 200 בפעם אחת. מי שכבר רשום לאתר מצורף מיד; מי שעוד לא, מצורף בכניסה הראשונה שלו עם Google, והחשבון שלו מאושר.</small></div>' +
-      '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">להזמין לקורס</button></div></form>') +
+      '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">להזמין לקורס</button></div></form>')) +
       (ST.res && ST.res.k === 'invite' ? resultLine(ST.res.r, { enrolled: 'צורפו לקורס', invited: 'הוזמנו ויצורפו בכניסה הראשונה', blocked: 'חסומים', invalid: 'לא תקינות' }) : '') +
       (L.length > 8 ? '<input class="in mng-q" id="mngQ" type="search" placeholder="חיפוש לפי שם או מייל" aria-label="חיפוש לומד/ת" value="' + esc(ST.q) + '">' : '') +
       (rows ? '<ul class="mng-pl">' + rows + '</ul>' : '<p class="rv-dim">עוד אין לומדים בקורס הזה.</p>') +
-      (anyProg || anyDig || !act ? '' : '<p class="rv-dim">ההתקדמות מופיעה כאן אחרי שלומדים בקורס כשמחוברים לחשבון.</p>') + '</section>';
+      (anyProg || anyDig || !act ? '' : '<p class="rv-dim">ההתקדמות מופיעה כאן אחרי שלומדים בקורס כשמחוברים לחשבון.</p>') + past + '</section>';
     var owners = '<section class="card" id="mngOwners"><div class="card-h"><h2>אחראי הקורס</h2></div>' +
       (O.length ? '<ul class="mng-pl">' + O.map(function (o) {
         var who = o.name || ml(o.email);
@@ -266,21 +296,20 @@
       (adm ? '<form class="mng-row" data-form="owner" novalidate><label class="grow"><span class="mng-lb">מינוי אחראי/ת לפי מייל או שם משתמש</span><input class="in" name="email" type="text" inputmode="email" autocapitalize="none" spellcheck="false" dir="ltr" autocomplete="off" placeholder="name@example.com"></label><button class="btn ghost sm" type="submit">למנות</button></form><p class="f-msg" role="status" hidden></p>' +
         '<p class="rv-dim">אחראי/ת רואה את הלומדים של הקורס הזה, מזמין ומסיר אותם. אפשר למנות גם מי שעוד לא נכנס לאתר.</p>'
         : '<p class="rv-dim">מינוי אחראים נעשה על ידי מנהל/ת המערכת.</p>') + '</section>';
-    function seg(key, cur, opts, label) {
-      return '<div class="set-l"><span class="grow"><b>' + label[0] + '</b><small>' + label[1] + '</small></span><div class="seg" role="group" aria-label="' + label[0] + '">' + opts.map(function (o) {
-        return '<button type="button" data-act="set-course" data-k="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    function seg(act, cur, of, title, tell) {
+      return '<div class="set-l"><span class="grow"><b>' + title + '</b><small>' + tell + '</small></span><div class="seg" role="group" aria-label="' + title + '">' + Object.keys(of).filter(function (k) { return k !== 'staff' || cur === k; }).map(function (k) {
+        return '<button type="button" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + (cur === k) + '">' + of[k][0] + '</button>'; }).join('') + '</div></div>';
     }
-    var plan = planned(c);
+    var plan = planned(c), kd = kindOf(c);
     var settings = !adm ? '' : '<section class="card" id="mngSet"><div class="card-h"><h2>הגדרות הקורס</h2></div>' +
-      seg('status', c.status, [['active', 'מוצג'], ['hidden', 'מוסתר']], ['הצגה בקמפוס', 'קורס מוסתר לא מופיע ברשימת הקורסים של הלומדים.']) +
-      seg('enroll_mode', c.enroll_mode === 'open' ? 'open' : 'staff', [['open', 'פתוח'], ['staff', 'בהזמנה']], ['מי יכול ללמוד', 'פתוח: כל חשבון רשום. בהזמנה: רק מי שהוזמן לקורס.']) +
+      seg('set-level', lv, LEVELS, 'מי מקבל את הקורס', LEVELS[lv][3]) + seg('set-kind', kd, KINDS, 'סוג הקורס', KINDS[kd][2]) +
       (plan ? '<form class="cf mng-form" data-form="rename" novalidate><div class="f-row"><label for="mngT">שם הקורס</label><input class="in" id="mngT" name="title" maxlength="200" value="' + esc(c.title || '') + '"></div>' +
         '<div class="f-row"><label for="mngS">שורת משנה</label><input class="in" id="mngS" name="subtitle" maxlength="200" value="' + esc(c.subtitle || '') + '"></div>' +
         '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn ghost sm" type="submit">לשמור את השם</button>' +
         '<button class="mng-x" type="button" data-act="del-course" data-sure="למחוק את הקורס?">מחיקת הקורס</button></div></form>' +
         '<p class="rv-dim">הקורס בהקמה: התוכן שלו עוד לא באתר, ולכן הלומדים עוד לא רואים אותו. כשהתוכן ייבנה, השם יגיע מקובצי התוכן.</p>' : '') +
-      '<p class="rv-dim">הסתרה והזמנה קובעות מה מוצג בקמפוס. קובצי התוכן של כל הקורסים פתוחים לכל חשבון רשום, וכל התוכן בקמפוס בלתי מסווג.</p></section>';
-    return back + head + '<div class="cols mng-cols"><div class="col-main">' + learners + '</div><div class="col-side">' + owners + settings + '</div></div>';
+      '<p class="rv-dim">' + (leveled() ? 'מי שכבר לומד/ת בקורס נשאר/ת בו גם אחרי נעילה או הסתרה, עד שמסירים אותו/ה מהרשימה.' : 'הסתרה ונעילה קובעות כרגע מה מוצג בקמפוס. קובצי התוכן עוד פתוחים לכל חשבון רשום.') + '</p></section>';
+    return back + head + '<div class="cols mng-cols"><div class="col-main">' + asked + learners + '</div><div class="col-side">' + owners + settings + '</div></div>';
   }
 
   /* ---------- people and permissions ---------- */
@@ -556,10 +585,13 @@
     else if (act === 'q-reopen') run(row, 'admin_set_inquiry', { p_id: +id, p_patch: { status: 'in_work' } }, readInbox, function () { ST.f = 'open'; say('הפנייה נפתחה מחדש.'); });
     else if (act === 'rm-learner') run(row, 'course_remove_learner', { p_course: ST.cid, p_email: mail }, reCourse, function () { ST.res = null; say('הוסר/ה מהקורס. החשבון עצמו לא השתנה.'); });
     else if (act === 'rm-owner') run(row, 'admin_set_course_owner', { p_course: ST.cid, p_email: mail, p_on: false }, reCourse, function () { say('האחריות על הקורס הוסרה.'); });
-    else if (act === 'set-course') {
+    else if (act === 'let-in') run(row, 'course_invite', { p_course: ST.cid, p_emails: [mail] }, reCourse, function () { ST.res = null; say('הגישה לקורס נפתחה.'); });
+    else if (act === 'no-in') run(row, 'course_remove_learner', { p_course: ST.cid, p_email: mail }, reCourse, function () { ST.res = null; say('הבקשה לא אושרה.'); });
+    else if (act === 'set-level' || act === 'set-kind') {
       if (b.getAttribute('aria-pressed') === 'true') return;
-      var patch = {}; patch[b.getAttribute('data-k')] = v;
-      run(document.getElementById('mngSet'), 'admin_save_course', { p_course: ST.cid, p: patch }, reCourse, function () { say('ההגדרה נשמרה.'); });
+      /* the screens of the campus read it from the account, so the account is read again with it */
+      run(document.getElementById('mngSet'), 'admin_save_course', { p_course: ST.cid, p: act === 'set-kind' ? { settings: { level: v } } : LEVELS[v][4] },
+        function () { return Promise.all([reCourse(), K.acct ? K.acct(true).catch(function () {}) : null]); }, function () { say(act === 'set-kind' ? 'סוג הקורס נשמר.' : LEVELS[v][1] + '. ' + LEVELS[v][3]); });
     }
     else if (act === 'set-reg') {
       if (b.getAttribute('aria-pressed') === 'true' || !REG[v]) return;
@@ -575,7 +607,7 @@
     /* there is no mail to send a link to: the admin gets a temporary password once, on this screen only, and passes it on */
     else if (act === 'pw-reset') {
       var tok = EL; busy(row, true);
-      window.CampusAuth.resetPassword(id).then(function (r) { if (alive(tok)) say('הסיסמה של ' + r.username + ' אופסה. אחרי הכניסה מחליפים אותה במסך "ההתקדמות שלי". הסיסמה הזמנית, שמוצגת רק עכשיו: ' + r.password); },
+      window.CampusAuth.resetPassword(id).then(function (r) { if (alive(tok)) say('הסיסמה של ' + r.username + ' אופסה. אחרי הכניסה מחליפים אותה בהגדרות, ב"הפרטים שלי". הסיסמה הזמנית, שמוצגת רק עכשיו: ' + r.password); },
         function (er) { if (alive(tok)) say(K.errText(er), 'bad'); }).then(function () { if (!alive(tok)) return; draw(); var nt = EL.querySelector('.mng-note'); if (nt) nt.scrollIntoView({ block: 'center' }); });
     }
     else if (act === 'cancel-invite') run(row, 'admin_cancel_invite', { p_email: mail }, rePeople, function () { say('ההזמנה בוטלה.'); });
@@ -614,6 +646,7 @@
       if (courseOf(id) || K.built(id)) { formSay(f, 'כבר יש קורס עם המזהה הזה.', 'bad'); f.elements.id.focus(); return; }
       if (!title) { formSay(f, 'צריך שם לקורס.', 'bad'); f.elements.title.focus(); return; }
       ['field', 'unit'].forEach(function (k) { var x = String(f.elements[k].value || '').trim(); if (x) set[k] = x; });
+      set.level = KINDS[f.elements.level.value] ? f.elements.level.value : 'base';
       run(f, 'admin_save_course', { p_course: id, p: { title: title, subtitle: String(f.elements.subtitle.value || '').trim(), status: 'hidden', settings: set } }, function () {
         var link = qid ? K.rpc('admin_set_inquiry', { p_id: qid, p_patch: { course_id: id, status: 'in_work' } }).catch(function () {}) : null;
         return Promise.resolve(link).then(function () { return Promise.all([readCourses(), qid ? readInbox() : null]); });

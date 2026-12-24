@@ -171,7 +171,7 @@ def share() -> str:
 
 
 def fill(page: str, parts: dict) -> str:
-    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
+    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), LOGO_MARK=read(ENGINE / "logo-mark.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
     if "NAV" in parts:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
@@ -651,6 +651,34 @@ def build_landing():
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
+LEGAL = (("privacy", "מדיניות פרטיות", "מדיניות הפרטיות של קמפוס חלל: איזה מידע נשמר, כולל מידע מחשבון Google, למה, מי רואה אותו ואיך מוחקים אותו."),
+         ("terms", "תנאי שימוש", "תנאי השימוש בקמפוס חלל: החשבון, שימוש הוגן, הזכויות בתוכן והאחריות."))
+
+
+def build_legal():
+    """The privacy policy (/privacy/) and the terms of use (/terms/), from campus/legal/ (docs/legal.md). Who runs the campus and
+    the address to write to are in operator.json alone; while one is missing the page marks its place, and tools/test_gate.mjs fails."""
+    src = CAMPUS / "legal"
+    who = json.loads(read(src / "operator.json"))
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    contact = esc(who["contact"])
+    words = {
+        "OPERATOR": esc(who["operator"]) or "<mark>שם המפעיל, להשלמה</mark>",
+        "CONTACT": f'<a href="mailto:{contact}"><bdi>{contact}</bdi></a>' if contact else "<mark>מייל לפניות, להשלמה</mark>",
+        "UPDATED": who["updated"], "ROOT": "../", "LOGO_WORD": read(ENGINE / "logo-word.svg").strip(),
+        "CSS": read(ENGINE / "maslul-tokens.css") + "\n" + read(src / "legal.css"),
+    }
+    for name, title, desc in LEGAL:
+        nav = "".join(f'<a href="../{n}/"{" aria-current=page" if n == name else ""}>{t}</a>' for n, t, _ in LEGAL)
+        parts = dict(words, TITLE=title, DESC=desc, NAV=nav, BODY=read(src / f"{name}.html").strip())
+        page = read(src / "page.html")
+        for _ in range(2):                                     # the words of the page hold names of their own
+            page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
+        out = SITE / name
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "index.html").write_text(page, encoding="utf-8")
+
+
 def backend_config() -> dict:
     """The campus Supabase project for Google sign-in: address + publishable key (both public by design), read from
     admin/config.js so there is one place to change them. `lib` = the vendored supabase-js, served from /admin/vendor/."""
@@ -678,13 +706,13 @@ def build_schedule(cdatas: dict):
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
-def publish_account_scripts():
+def publish_account_scripts(cdatas):
     """assets/campus-auth.js (sign-in + calls to the campus database functions) and assets/campus-sync.js (progress sync).
     One cached copy each for the whole site. The project address and publishable key come from admin/config.js."""
     cfg = backend_config()
     auth = read(CAMPUS / "auth.js").replace("__CAMPUS_SB_URL__", cfg["url"]).replace("__CAMPUS_SB_KEY__", cfg["key"])
     (SITE / "assets" / "campus-auth.js").write_text(auth, encoding="utf-8")
-    sync = read(CAMPUS / "sync.js").replace("__CAMPUS_SYNC_COURSES__", js_json(SYNC))
+    sync = read(CAMPUS / "sync.js").replace("__CAMPUS_SYNC_COURSES__", js_json({k: v for k, v in SYNC.items() if k in cdatas}))      # a secret course is not named here
     (SITE / "assets" / "campus-sync.js").write_text(sync, encoding="utf-8")
     # course media (podcast, slides, notebook link of a chapter): loaded only by the pages that show or upload them
     (SITE / "assets" / "campus-media.js").write_text(read(CAMPUS / "media.js"), encoding="utf-8")
@@ -739,14 +767,18 @@ def main():
         cj = ROOT / "courses" / c["id"] / "course.json"
         if cj.exists():
             print(f"course {c['id']}")
-            cdatas[c["id"]] = build_course(json.loads(read(cj)))
-    build_home(courses, cdatas)
+            built = build_course(json.loads(read(cj)))
+            if not c.get("secret"):        # the pages below are open to visitors
+                cdatas[c["id"]] = built
+    build_home([c for c in courses if not c.get("secret")], cdatas)
     print("built site/apollo-system/index.html")
     build_landing()
     print("built site/welcome/index.html")
+    build_legal()
+    print("built site/privacy/, site/terms/")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")
-    publish_account_scripts()
+    publish_account_scripts(cdatas)
     build_account_pages(cdatas)
     print("built site/account/, site/apollo-system/checkin/, site/apollo-system/staff/")
 

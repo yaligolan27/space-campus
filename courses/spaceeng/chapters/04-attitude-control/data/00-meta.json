@@ -106,14 +106,55 @@
    ]
   },
   "t5": {
-   "title": "סרטון סיכום: לרוקן גלגל, ועוד דרכים להסתובב",
-   "minutes": 4,
-   "outline": "מוט מגנטי מול השדה של כדור הארץ, המחיר של נחירים, הטיה של גלגל, וכבידה."
+   "title": "הלוויין שאיש לא החזיק",
+   "minutes": 5,
+   "outline": "גליל של כמעט עשרה טון עמד זקוף במסלול כמעט שש שנים, בלי מנוע ובלי גלגלים. בדרך לתשובה: שלושה דברים שאפשר לדחוף בחלל. מוט מגנטי שמרוקן גלגלים ב-37 דקות, גז שעולה 582 ק\"ג, גלגל שמטים אותו, והמשיכה של כדור הארץ.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "t6": {
-   "title": "סרטון סיכום: הלולאה שמחזיקה את הכיוון",
+   "title": "הלוויין התקין שהלך לאיבוד",
+   "minutes": 5,
+   "outline": "בלילה אחד ביוני 1998 נעלם האות של המצפה SOHO, ואף חלק בו לא התקלקל. בדרך לתשובה: איך לולאת בקרה מודדת ומתקנת עשר פעמים בשנייה, למה בלי ריסון היא מתנדנדת בלי סוף, איך עוצרים לוויין שמתהפך, ולמה בתקלה פונים קודם אל השמש.",
+   "src": "videos/t6-en.mp4",
+   "poster": "videos/t6-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/t6.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t6-en.mp4",
+     "poster": "videos/t6-en-poster.jpg"
+    }
+   ]
+  },
+  "summary": {
+   "title": "השאלה הקטנה שהייתה מצילה את הטלסקופ",
    "minutes": 4,
-   "outline": "תגובה וריסון, לעצור התהפכות, אופני פעולה, והלוויין שהאמין לחיישן הלא נכון."
+   "outline": "היום האחרון של Hitomi, צעד אחרי צעד, עם כל מה שלמדנו בפרק: גלגלים, כוכבים וג'ירוסקופ, לולאה, מוטות מגנטיים והתמד. בסוף: השאלה הקטנה שאף אחד לא שאל, והתשובה לשאלת הפרק.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
+    }
+   ]
   }
  },
  "exam": {

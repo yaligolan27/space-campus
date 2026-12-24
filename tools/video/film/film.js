@@ -28,7 +28,10 @@
     if (r.cues[m[2]] == null) throw new Error('no cue ' + s); return r.cues[m[2]] + k;
   };
   Object.defineProperty(F, 't', { get: function () { return T; } });
-  Object.defineProperty(F, 'x', { get: function () { return x; } });
+  /* F.x: the canvas of this moment. While one scene turns into the next each of them is painted on a canvas of its own, so this is a stand-in that
+     always speaks to the right one, and a film may keep it once: var X = F.x */
+  var pen = new Proxy({}, { get: function (o, k) { var v = x[k], m; if (typeof v !== 'function') return v; m = x === LX ? 'l' : 'm'; k = m + k; return o[k] || (o[k] = v.bind(x)); }, set: function (o, k, v) { x[k] = v; return true; } });
+  Object.defineProperty(F, 'x', { get: function () { return pen; } });
   /* 0 to 1 while the time goes from a to b */
   F.go = function (a, b) { a = at(a); return eio((T - a) / (at(b) - a)); };
   F.lin = function (a, b) { a = at(a); return clamp((T - a) / (at(b) - a)); };
@@ -222,10 +225,10 @@
     api.setState = function (s) { if (s.press) { if (!I.press[s.press]) throw new Error('no button ' + s.press + ' in ' + id); I.press[s.press](); } I.states.forEach(function (f) { f(s); }); I.dirty = true; };
     api.glide = api.setState; DEFS[id](api.host, api); return I;
   }
-  /* F.sim(id, { st: keys of the state, rot: keys {yaw, pitch}, w, h: the size it thinks it has, box: [x, y, w, h] where it goes in the frame, a: the moment it starts })
+  /* F.sim(id, { st: keys of the state, rot: keys {yaw, pitch}, w, h: the size it thinks it has, box: [x, y, w, h] where it goes in the frame, crop: [x, y, w, h] the part of it to show, in its own size, a: the moment it starts })
      A key's state is given to the simulation as a link in the text would give it; numbers glide. A state that does not change is given once. */
   F.sim = function (id, o) {
-    o = o || {}; var w = o.w || 576, h = o.h || 324, box = o.box || [150, 14, 1620, 911], a = at(o.a == null ? cur.a : o.a), k = cur.n + ':' + id + (o.k || ''), I = INS[k], den = box[2] / w * R, now = Math.round(T * 30), n, was; if (T < a) a = T;
+    o = o || {}; var w = o.w || 576, h = o.h || 324, box = o.box || [150, 14, 1620, 911], a = at(o.a == null ? cur.a : o.a), k = cur.n + ':' + id + (o.k || ''), I = INS[k], den = box[2] / (o.crop ? o.crop[2] : w) * R, now = Math.round(T * 30), n, was; if (T < a) a = T;
     function give(t) { if (o.st) { var s = Array.isArray(o.st) ? keyed(o.st, t) : typeof o.st === 'function' ? o.st(t) : o.st, j = JSON.stringify(s); if (j !== I.last) { I.last = j; I.api.setState(s); } } if (o.rot) Object.assign(I.rot, keyed(o.rot, t)); }
     if (!I || now < I.n || now > I.n + 40) { was = window.Sat3.draw; window.Sat3.draw = none; I = INS[k] = mount(id, w, h, den); window.Sat3.draw = was; I.n = Math.round(a * 30); give(a); if (dry) { I.draw(); return I; } }
     if (dry) return I;

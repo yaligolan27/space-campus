@@ -474,15 +474,14 @@ try {
   await ph.goto(WEB + '/');                 // the main address: the new campus, with the account of the person who signed in
   await ph.waitForFunction(() => { const e = document.querySelector('#bar [data-who]'); return location.pathname === '/maslul/' && e && /החשבון של נועה/.test(e.getAttribute('aria-label') || ''); });
   ok(true, 'the main address opens the new campus, signed in');
-  await ph.locator('.crs[data-course="apollo"]').waitFor();
-  if ((await ph.locator('.crs[data-course="apollo"]').getAttribute('aria-pressed')) !== 'true') await ph.locator('.crs[data-course="apollo"]').click();     // the window of the course, unless it is the chosen one already
-  ok(/במערכת הקורס/.test(await ph.locator('.crs[data-course="apollo"]').innerText()) && (await ph.locator('#lead .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/ap"]').count()) === 0,
-    'campus home, an approved trainee: the window of Apollo and its button lead to the course system');
+  await ph.locator('#lead .btn[href="#/sys"]').waitFor();
+  ok((await ph.locator('.crs[data-course="apollo"], .crs[data-course="sys"]').count()) === 0 && (await ph.locator('#lead .btn').getAttribute('href')) === '#/sys' && (await ph.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/ap"]').count()) === 0,
+    'campus home, an approved trainee: its button leads to the course system, and Apollo is no window of the campus');
   await ph.evaluate(() => { location.hash = '#/course/apollo'; });
   await ph.waitForFunction(() => location.hash === '#/sys/course');
   ok(true, 'campus, an approved trainee: the address of the digital course opens the map of the course in its system');
   await ph.evaluate(() => { location.hash = '#/'; });
-  await ph.locator('.crs[data-course="apollo"]').waitFor();
+  await ph.locator('#lead .btn[href="#/sys"]').waitFor();
   await fits(ph, 'campus home, 390');
   await shot(ph, 'phone-14-campus-home');
   await ph.goto(WEB + '/account/');

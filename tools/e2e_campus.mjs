@@ -14,8 +14,9 @@
      2. the courses: the home with the topic that comes next, every course as a round window, the first visit; a course by
         invitation is shown locked, a hidden one only to who runs it; a trainee is led to the system of the course
      3. the daily practice: what waits today, the days in a row; the round runs on its own address and closes back
-     4. the progress: one sentence, every course with its chapters, the details of the account and their editing
-     5. the settings: the worlds, the switch of the sounds, what is kept
+     4. the progress: how far, the numbers, what is next, a star for every chapter, from one course to another
+     5. the settings: the way to the look; the length of the daily practice and its reminder; the speed of the films, whether they
+        begin by themselves, the sounds; the details of the account and their editing, the other devices, what is kept, asking to delete the account
      6. writing to the team: the questionnaires come from the database, what is required, the confirmation that the course
         is unclassified, what was sent, the answers of the team; before the database has them, a plain note
      7. management, who sees what: nobody without a role; who is responsible for a course sees that course only
@@ -170,6 +171,7 @@ function standIn(cfg) {
     hint: function () { return cfg.note; },
     me: function () { window.__me = (window.__me || 0) + 1; return cfg.meFails ? Promise.reject(new Error('network')) : Promise.resolve(me ? JSON.parse(JSON.stringify(me)) : null); },
     signOut: function () { window.__out = 1; },
+    signOutOthers: function () { window.__others = (window.__others || 0) + 1; return cfg.othersFail && window.__others === 1 ? Promise.reject(new Error('network')) : Promise.resolve(); },
     explain: function (e) { return (e && e.text) || 'משהו לא עבד.'; },
     fieldOf: function () { return ''; },
     door: function () { return Promise.resolve(true); },
@@ -179,6 +181,8 @@ function standIn(cfg) {
       if (cfg.fail === fn) return err('network', '', 'אין חיבור לשרת. כדאי לבדוק את הרשת ולנסות שוב.');
       if (cfg.absent === fn) return err('Could not find the function campus.' + fn, 'PGRST202', 'הפעולה הזאת עוד לא זמינה.');
       var out = null, c, i;
+      if (fn === 'enroll_course') { cfg.note.cz.w.push(a.p_course); out = { status: 'requested' }; }
+      else
       if (fn === 'my_inquiries') out = db.mine || [];
       else if (fn === 'send_inquiry') { db.mine = [{ id: 20, kind: a.p_kind, status: 'new', details: a.p_answers, reply: null, created_at: '2026-12-14T08:20:00Z' }].concat(db.mine || []); out = { id: 20, status: 'new' }; }
       else if (fn === 'register') { me.profile.full_name = a.p_full_name; me.profile.phone = a.p_phone; me.profile.org = a.p_org; out = JSON.parse(JSON.stringify(me)); delete out.email; }
@@ -188,6 +192,7 @@ function standIn(cfg) {
         if (!c) return err('course not found', 'P0002', 'הקורס לא נמצא.');
         out = { course: c, can_admin: !!cfg.admin, owners: c.owners || [], learners: a.p_course === 'apollo' ? db.learners || [] : [] };
       }
+      else if (fn === 'course_invite' && db.learners.some(function (l) { return l.email === a.p_emails[0]; })) { db.learners.forEach(function (l) { if (l.email === a.p_emails[0]) { l.state = 'active'; l.started_at = '2026-12-14T08:20:00Z'; } }); db.courses[0].waiting = 0; out = { results: [{ email: a.p_emails[0], result: 'enrolled' }] }; }
       else if (fn === 'course_invite') {
         out = { course_id: a.p_course, results: a.p_emails.map(function (m) { return { email: m, result: !/^[^@\s]+@[^@\s]+\.[a-z]+$/.test(m) ? 'invalid' : /^known/.test(m) ? 'enrolled' : /^blocked/.test(m) ? 'blocked' : 'invited' }; }) };
         out.results.forEach(function (r) { if (r.result === 'invited') db.learners.push({ user_id: null, email: r.email, name: null, state: 'invited' }); if (r.result === 'enrolled') db.learners.push({ user_id: 'k', email: r.email, name: 'מוכר/ת', state: 'active', started_at: '2026-12-14T08:20:00Z' }); });
@@ -244,13 +249,14 @@ function standIn(cfg) {
 
 const browser = await chromium.launch();
 const bad = [];
-async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false } = {}) {
+async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false, othersFail = false } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);  }
+    navigator.setAppBadge = async (n) => { window.__icon = n; }; navigator.clearAppBadge = async () => { window.__icon = 0; };      /* the number on the icon of an installed campus */
   }, store);
-  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails });
+  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails, othersFail });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
   const errors = [], outside = [], missing = [];
@@ -289,6 +295,7 @@ const PLACES = '#bar .nav a.nav-i', MENU = '#whoMenu a.menu-i', HERE = '#bar [ar
 const said = (page, sel) => page.locator(sel).first().textContent().catch(() => '');
 const where = (page) => page.evaluate(() => location.hash);
 const tile = (id) => 'main .crss button.crs[data-course="' + id + '"]';
+const skyIn = (page) => page.waitForFunction(() => document.querySelector('.mp.lit') && document.querySelectorAll('.sky-me').length === 1 && document.querySelector('.sky-me.on'), null, { timeout: 8000 }).catch(() => {});      /* the sky of the progress is in, and the one before it is gone */
 /* the record of somebody who only began one course: its first topic is done */
 const begun = (course, ch, L) => ({ 'etz7-state:solo': JSON.stringify({ v: 1, started: ago(2), course, cur: {}, topic: ch, topics: { [ch]: { lessons: { [L]: { done: ago(1) } } } }, cards: {}, evidence: [], days: {}, sims: [], prefs: {}, saved: ago(0.1) }) });
 
@@ -296,10 +303,12 @@ const begun = (course, ch, L) => ({ 'etz7-state:solo': JSON.stringify({ v: 1, st
 console.log('1. the navigation');
 {
   const { page, done } = await open('/');
-  check('three places at the top for a learner: the courses, the daily practice, the progress', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me']) && /^הקורסים\s*תרגול יומי\s*ההתקדמות שלי$/.test((await text(page, '#bar .nav')).trim()), await text(page, '#bar .nav'));
+  check('three places at the top for a learner: the courses, the daily practice, the progress', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me']) && /^הקורסים\s*תרגול יומי\s*1\s*ההתקדמות שלי$/.test((await text(page, '#bar .nav')).trim()), await text(page, '#bar .nav'));
   check('no place for Riki, for a single course, or for management', !/ריקי|אפולו|ניהול/.test(await text(page, '#bar .nav')));
   check('"הקורסים" is the marked one on the home screen', same(await hrefs(page, HERE), ['#/']));
-  check('the daily practice says that something waits today, with a dot and no number', await count(page, PLACES + '[href="#/practice"] .badge.dot') === 1 && await page.getAttribute(PLACES + '[href="#/practice"] .badge', 'aria-label') === 'התרגול של היום מחכה' && !/\d/.test(await text(page, '#bar .nav')));
+  const red = (p, q) => p.evaluate((s) => { const c = getComputedStyle(document.querySelector(s)).backgroundColor.match(/\d+/g).map(Number); return c[0] > 200 && c[1] < 80 && c[2] < 80; }, q);
+  check('the daily practice waits: one, in a red circle beside its name, and nowhere else', await text(page, PLACES + '[href="#/practice"] .badge') === '1' && await count(page, '#bar .badge') === 1 && await red(page, PLACES + ' .badge') && await page.getAttribute(PLACES + '[href="#/practice"] .badge', 'aria-label') === 'התרגול של היום מחכה', await text(page, '#bar .nav'));
+  check('so do the tab of the browser, in its name and with a red circle on its icon, and the icon of an installed campus', await page.title() === '(1) קמפוס חלל' && await page.evaluate(() => window.__icon) === 1 && await page.waitForFunction(() => /^data:image\/png/.test(document.querySelector('link[rel="icon"]').href), null, { timeout: 3000 }).then(() => true, () => false), await page.title());
   check('the letter of the learner is a button that says whose account it is, and its menu is closed', await page.getAttribute(LETTER, 'aria-label') === 'החשבון של דנה לוי' && (await text(page, LETTER)).trim() === 'ד' && await page.getAttribute(LETTER, 'aria-expanded') === 'false' && await page.locator('#whoMenu').isHidden());
   await page.click(LETTER);
   check('a press on it opens the rest: the settings, the in-person courses, the two ways to write to the team, the way out', await page.locator('#whoMenu').isVisible() && await page.getAttribute(LETTER, 'aria-expanded') === 'true' && same(await hrefs(page, MENU), ['#/settings', '#/in-person', '#/contact', '#/request-course']) && /הגדרות[\s\S]*קורסים פרונטליים[\s\S]*יצירת קשר[\s\S]*בקשה לקורס חדש[\s\S]*התנתקות/.test(await text(page, '#whoMenu')), await text(page, '#whoMenu'));
@@ -311,6 +320,7 @@ console.log('1. the navigation');
   check('so does a press anywhere else', await page.locator('#whoMenu').isHidden() && await where(page) === '#/');
   await page.click(LETTER); await page.click(MENU + '[href="#/settings"]'); await drawn(page);
   check('a row of the menu opens its screen, and the menu closes', await where(page) === '#/settings' && /הגדרות/.test(await text(page, 'main h1')) && await page.locator('#whoMenu').isHidden());
+  check('the tab of the browser still says that a practice waits, on every screen', await page.title() === '(1) קמפוס חלל', await page.title());
   check('on the settings screen their row is the marked one, and no place is', same(await hrefs(page, HERE), ['#/settings']));
   for (const [h, row] of [['/practice', '#/practice'], ['/me', '#/me'], ['/contact', '#/contact'], ['/request-course', '#/request-course'], ['/in-person', '#/in-person'], ['/course/apollo', '#/'], ['/courses', '#/']]) {
     await go(page, h);
@@ -347,7 +357,7 @@ console.log('1. the navigation');
 }
 {
   const { page, done } = await open('/', { width: 390 });
-  check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
+  check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*1\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
   check('the letter at the top is large enough for a finger', await page.locator(LETTER).evaluate((n) => { const r = n.getBoundingClientRect(); return r.width >= 40 && r.height >= 40; }));
   await page.tap(LETTER);
   check('its menu opens inside the screen, with rows for a finger', await page.evaluate(() => { const m = document.getElementById('whoMenu').getBoundingClientRect(), r = [].map.call(document.querySelectorAll('#whoMenu .menu-i'), (x) => x.getBoundingClientRect().height); return m.width > 0 && m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && r.length === 5 && r.every((h) => h >= 44); }));
@@ -365,7 +375,7 @@ console.log('1. the navigation');
     return [].map.call(document.querySelectorAll('main .crss>*'), (n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.right)]; }).concat([['the daily practice', Math.round(day.left), Math.round(day.right)], ['the row', Math.round(box.left), Math.round(box.right)]]);
   });
   const last = out[out.length - 3], day = out[out.length - 2], first = out[0];
-  check('and three windows (the in-person system is the third) stand whole beside the daily practice', out.length === 5 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
+  check('and the windows of the digital courses stand whole beside the daily practice, with none for the in-person system', out.length === 4 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
   await done('navigation, admin phone');
 }
 {
@@ -400,29 +410,23 @@ console.log('2. the courses');
   await done('the first visit');
 }
 {
-  /* the staff of an in-person course keep the digital course, and its system is one more window beside it */
+  /* the staff of an in-person course keep the digital course. Its system is not a window among the courses: it is reached from the letter (the user, 2026-12-24) */
   const { page, done } = await open('/', { note: STAFF });
   check('the staff of an in-person course keep the digital course: its window and "להמשיך" stay in the campus', new RegExp(DONE1 + ' מתוך ' + LESSONS).test(await text(page, tile('apollo'))) && /^#\/lesson\//.test(await page.getAttribute(LEAD + ' .btn', 'href')));
-  await page.click(tile('sys'));
-  await page.waitForFunction(() => /מערכת/.test(document.querySelector('#lead h1').textContent));
-  check('and its system is one more window, straight into it', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי/.test(await text(page, tile('sys'))) && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, LEAD));
+  check('its system is no window among the digital courses, and one row under the letter leads to it', await count(page, tile('sys')) === 0 && await count(page, 'main a[href="#/sys"]') === 0 && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, 'main .crss'));
   await done('the courses, staff');
 }
 /* A trainee of the in-person course learns its course in the course system only (the user, 2026-12-20: trainees and
-   self-learners are two separate audiences, and the staff see only the record of the system). The campus's copy of that
-   course leads to the system from every place; what the trainee learnt in the campus before stays as it is. */
+   self-learners are two separate audiences, and the staff see only the record of the system). The campus shows such an
+   account the other digital courses only, and every address of its copy of that course leads to the system; what the trainee learnt in the campus before stays as it is. */
 {
   const before = partway();
   const { page, done } = await open('/', { note: TRAINEE, store: before });
-  check('a trainee: the window of the course says that it is learnt in its system, with no progress of the campus on it',
-    /במערכת הקורס/.test(await text(page, tile('apollo'))) && !/\d/.test(await text(page, tile('apollo'))) && await count(page, tile('apollo') + ' .p') === 0, await text(page, tile('apollo')));
-  check('a trainee: "continue" is one step, to the system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /לומדים במערכת/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
-  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
-  check('a trainee: the window already is the way into the system, so there is no second one for it', await count(page, tile('sys')) === 0);
+  check('a trainee: the course of the class is no window of the campus, and neither is its system', await count(page, tile('apollo')) === 0 && await count(page, tile('sys')) === 0 && await count(page, 'main .crss .crs') >= 1, await text(page, 'main .crss'));
+  check('a trainee: the home says where the course is learnt, with one step into its system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי שלך/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
+  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/ap"], main a[href^="#/exam/ap"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
   check('a trainee: what was learnt in the campus before still comes back in the daily practice', await page.getAttribute('main a.day', 'href') === '#/practice/go');
   await shot(page, 'home-trainee');
-  await page.click(tile('apollo')); await drawn(page);
-  check('a trainee: a press on the window opens the system', await where(page) === '#/sys');
   /* every address of the digital copy opens the same screen of the system */
   for (const [from, to] of [['/course/apollo', '#/sys/course'], ['/lesson/' + ch2.id + '/' + ch2.lessons[2].id, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id],
     ['/lesson/' + ch1.id + '/open', '#/sys/lesson/' + ch1.id + '/open'], ['/exam/' + ch1.id, '#/sys/exam/' + ch1.id], ['/media/' + ch1.id + '/podcast', '#/sys/media/' + ch1.id + '/podcast']]) {
@@ -431,11 +435,11 @@ console.log('2. the courses');
     check('a trainee: ' + from + ' opens ' + to, await where(page) === to, await where(page));
   }
   await go(page, '/courses');
-  check('a trainee: so does the course in the list of all the courses', await page.getAttribute('main a.win[data-course="apollo"]', 'href') === '#/sys' && /במערכת הקורס/.test(await text(page, 'main a.win[data-course="apollo"]')), await page.getAttribute('main a.win[data-course="apollo"]', 'href'));
+  check('a trainee: the list of all the courses holds the digital courses only, without the course of the class', await count(page, 'main a.win[data-course]') >= 1 && await count(page, 'main [data-course="apollo"], main a[href="#/sys"]') === 0, await hrefs(page, 'main a.win'));
   await go(page, '/me');
-  const mine = 'main .mc[data-my="apollo"]';
   check('a trainee: the screen of the progress says that the progress of the course is in its system, and keeps what was learnt in the campus',
-    await page.getAttribute(mine + ' .mc-h a.btn', 'href') === '#/sys/me' && /לומדים במערכת הקורס, וההתקדמות שלך נמצאת שם/.test(await text(page, mine)) && /מה שלמדת כאן לפני ההצטרפות למחזור נשמר בחשבון שלך/.test(await text(page, mine)) && await count(page, mine + ' .mc-l a[data-ch]') === C.chapters.length, await text(page, mine));
+    await page.getAttribute('main .mp-n a.btn', 'href') === '#/sys/me' && /ההתקדמות שלך נמצאת במערכת הקורס/.test(await text(page, 'main .mp-n')) && await text(page, 'main h1') === DONE1 + ' מתוך ' + LESSONS + ' נושאים' && /מה שלמדת כאן לפני ההצטרפות למחזור/.test(await text(page, 'main .mp-p')) &&
+    await count(page, 'main .mp-map a[data-ch]') === C.chapters.length && same([...new Set(await hrefs(page, 'main .mp-map a'))], ['#/sys']), await text(page, 'main .mp-say'));
   check('a trainee: the record of the campus is not moved and not deleted', await page.evaluate(() => localStorage.getItem('etz7-state:solo')) !== null &&
     same(await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('etz7-state:solo')); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; }), (() => { const r = JSON.parse(before['etz7-state:solo']); return [Object.keys(r.topics).sort(), Object.keys(r.cards).length]; })()));
   await done('the courses, trainee');
@@ -447,7 +451,7 @@ console.log('2. the courses');
   await go(page, '/practice');
   check('a new trainee: the daily practice says it is in the course system, and leads there', /התרגול שלך נמצא במערכת הקורס/.test(await text(page, 'main .lead')) && await page.getAttribute('main .lead .btn', 'href') === '#/sys/practice' && await count(page, 'main a[href^="#/lesson/"]') === 0, await text(page, 'main .lead'));
   await go(page, '/me');
-  check('a new trainee: the screen of the progress leads to the progress in the system, and counts no topics of the campus', await page.getAttribute('main .mc[data-my="apollo"] .mc-h a.btn', 'href') === '#/sys/me' && await count(page, 'main .mc[data-my="apollo"] .mc-l') === 0 && !/סיימת/.test(await text(page, 'main .hello')), await text(page, 'main .hello'));
+  check('a new trainee: the screen of the progress is about the campus only', await text(page, 'main h1') === 'עוד לא התחלת' && await count(page, 'main .mp-map li') === 0 && await page.getAttribute('main .mp-n a.btn', 'href') === '#/', await text(page, 'main'));
   await done('the courses, new trainee');
 }
 {
@@ -463,14 +467,16 @@ console.log('2. the courses');
 {
   const closed = { n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: ['apollo'], e: [] } };
   const { page, done } = await open('/', { note: closed, store: begun('spaceeng', 'hn01', 'L1') });
-  check('a course by invitation is shown locked to who was not invited, with nothing to press', await count(page, 'main div.crs.lock[data-course="apollo"]') === 1 && await count(page, tile('apollo')) === 0 && /בהזמנה בלבד/.test(await text(page, 'main .crs.lock')), await text(page, 'main .crss'));
+  check('a course by invitation is shown locked to who was not invited: its window leads to its own screen', await count(page, 'main a.crs.lock[data-course="apollo"]') === 1 && await count(page, tile('apollo')) === 0 && /בהזמנה בלבד/.test(await text(page, 'main .crs.lock')), await text(page, 'main .crss'));
   await go(page, '/courses');
-  check('so it is in the list of all the courses', await count(page, 'main div.win.lock[data-course="apollo"]') === 1 && await count(page, 'main a.win[data-course="apollo"]') === 0 && /בהזמנה בלבד/.test(await text(page, 'main .win.lock')));
+  check('so it is in the list of all the courses', await count(page, 'main a.win.lock[data-course="apollo"]') === 1 && /בהזמנה בלבד/.test(await text(page, 'main .win.lock')));
   await go(page, '/course/apollo');
-  check('and its address leads back to the courses', await where(page) === '#/');
+  check('its screen says who it is open to, and offers no request before the database has them', await where(page) === '#/course/apollo' && /רק למי שהוזמן/.test(await text(page, 'main .st')) && await count(page, '#askIn') === 0 && await count(page, 'main a.btn[href="#/contact"]') === 1);
+  await go(page, '/lesson/ap01/L1');
+  check('and the address of a topic in it leads to that screen', await where(page) === '#/course/apollo' && await count(page, 'main.ask') === 1);
   await done('a closed course');
   const first = await open('/', { note: closed, store: {} });
-  check('the first visit does not offer it: one course is open, and it is the one to begin', await count(first.page, 'main [data-course="apollo"]') === 0 && await count(first.page, 'main.pick section.win') === 1 && /^שלום, דנה$/.test(await text(first.page, 'main h1')), await text(first.page, 'main'));
+  check('the first visit does not offer it: one course is open, and it is the one to begin', await count(first.page, 'main [data-course="apollo"]') === 0 && await count(first.page, 'main.pick section.win') === 1 && /^שלום, דנה/.test(await text(first.page, 'main h1')) && await count(first.page, 'main h1 a[href="#/courses"]') === 1, await text(first.page, 'main'));
   await first.done('a closed course, first visit');
 }
 {
@@ -488,6 +494,65 @@ console.log('2. the courses');
   const boss = await open('/', { note: { ...ADMIN, cz: { o: [], h: ['apollo'], x: [], e: [] } }, admin: true, store: {} });
   check('an admin still sees it, marked as hidden', await count(boss.page, tile('apollo')) === 1 && /מוסתר/.test(await text(boss.page, tile('apollo'))), await text(boss.page, 'main'));
   await boss.done('a hidden course, admin');
+}
+
+/* the levels of access as the database answers them (campus.me().campus: see, can, by_request, asked, refused, levels) */
+console.log('2e. kinds of courses and levels of access');
+const lv = (o) => ({ n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: [], e: [], s: ['apollo', 'spaceeng'], k: ['apollo'], q: ['spaceeng'], w: [], n: [], lv: { spaceeng: 'deep' }, ...o } });
+for (const width of [1440, 390]) {
+  const { page, done } = await open('/', { note: lv({}), width });
+  const lock = 'main a.crs.lock[data-course="spaceeng"]';
+  check(width + ': the row of the courses says which kind each group is', same(await page.locator('main .crss .kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) && /קורסי העמקה/.test(await text(page, lock)));
+  check(width + ': a locked course can be asked for', /אפשר לבקש גישה/.test(await text(page, lock)));
+  await shot(page, 'kinds-home-' + width);
+  await go(page, '/courses');
+  check(width + ': the list of all the courses has a wall for each kind', await count(page, 'main .wall') === 2 && same(await page.locator('main h2.kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']));
+  await shot(page, 'kinds-all-' + width);
+  await go(page, '/course/spaceeng');
+  check(width + ': the locked course has its own screen, with one main button', await count(page, 'main.ask .btn') === 1 && /לבקש גישה/.test(await text(page, '#askIn')) && /הנדסת חלל/.test(await text(page, 'main h1')));
+  await shot(page, 'locked-' + width);
+  await page.click('#askIn'); await page.waitForFunction(() => !document.getElementById('askIn')); await drawn(page);
+  check(width + ': asking sends the request once, and the screen says that it waits', same(await rpcs(page, 'enroll_course'), [['enroll_course', { p_course: 'spaceeng' }]]) && /הבקשה נשלחה/.test(await text(page, 'main .st')));
+  await go(page, '/'); check(width + ': the window says so too', /הבקשה נשלחה/.test(await text(page, lock)));
+  /* the manager approved: the account note says so, and the course is a course like the others */
+  await page.evaluate(() => { const z = window.CampusAuth.hint().cz; z.w = []; z.k = ['apollo', 'spaceeng']; z.e = ['spaceeng']; document.dispatchEvent(new CustomEvent('campus:acct')); });
+  await page.waitForFunction(() => !document.querySelector('main .lock')); await drawn(page);
+  check(width + ': after the approval it opens without loading the page again', await count(page, tile('spaceeng')) === 1);
+  await go(page, '/course/spaceeng'); check(width + ': and its chapters are there', await count(page, 'main.course .chs button') > 3);
+  await done('kinds and levels, ' + width);
+}
+{
+  const { page, done } = await open('/course/spaceeng', { note: lv({ n: ['spaceeng'] }) });
+  check('a request that was not approved: said plainly, with a way to write', /לא אושרה/.test(await text(page, 'main .st')) && await count(page, 'main a.btn[href="#/contact"]') === 1 && await count(page, '#askIn') === 0);
+  await done('refused');
+  const f = await open('/course/spaceeng', { note: lv({}), fail: 'enroll_course' });
+  await f.page.click('#askIn'); await drawn(f.page);
+  check('a request that did not go out says so, and the button works again', /אין חיבור/.test(await text(f.page, 'main .st')) && await f.page.isEnabled('#askIn'));
+  await f.done('a request that failed');
+}
+{
+  const { page, done } = await open('/', { note: lv({ s: ['apollo'], q: [] }) });
+  const asked = await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /data\/spaceeng/.test(r.name)));
+  check('a hidden course: nowhere, and its files are not even asked for', !asked && await count(page, '[data-course="spaceeng"]') === 0 && await count(page, 'main .kindw') === 0);
+  await go(page, '/course/spaceeng'); check('its address leads home', await where(page) === '#/');
+  await page.evaluate(() => { const z = window.CampusAuth.hint().cz; z.s = z.k = ['apollo', 'spaceeng']; z.h = z.e = ['spaceeng']; document.dispatchEvent(new CustomEvent('campus:acct')); });
+  await page.waitForSelector(tile('spaceeng'));
+  check('who was given access sees it as any other course, with no word that it is hidden from others', !/מוסתר/.test(await text(page, 'main')));
+  await done('hidden, then given');
+}
+{
+  const first = await open('/', { note: lv({ k: ['apollo', 'spaceeng'] }), store: {} });
+  check('the first visit offers the basic courses, and a way to the others', await count(first.page, 'main [data-course="spaceeng"]') === 0 && await count(first.page, 'main .win[data-course="apollo"]') === 1 && await count(first.page, 'main h1 a[href="#/courses"]') === 1);
+  await shot(first.page, 'kinds-first'); await first.done('first visit, kinds');
+  const none = await open('/', { note: lv({ s: [], k: [], q: [], lv: {} }), store: {} });
+  let ok = /עוד אין קורס פתוח/.test(await text(none.page, 'main h1'));
+  for (const h of ['/courses', '/practice', '/me', '/settings', '/in-person', '/contact']) { await go(none.page, h); ok = ok && await count(none.page, 'main') === 1 && !!(await text(none.page, 'main h1')); if (!ok) { console.log('   ' + h); break; } }
+  check('an account that sees no course still has every other screen', ok);
+  await none.done('no course at all');
+  const locked = await open('/', { note: lv({ k: [], q: ['apollo', 'spaceeng'] }), store: {} });
+  check('when all of them are locked the home shows them and says what to do', await count(locked.page, 'main a.crs.lock') === 2 && /אפשר לבקש גישה/.test(await text(locked.page, 'main .lead')));
+  for (const h of ['/practice', '/me', '/settings']) await go(locked.page, h);
+  await locked.done('all locked');
 }
 
 /* ---------- 3. the daily practice ---------- */
@@ -515,7 +580,7 @@ console.log('3. the daily practice');
 }
 {
   const { page, done } = await open('/practice', { store: partway({ cards: 'later' }) });
-  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge.dot') === 0, await text(page, 'main .lead'));
+  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge') === 0 && await page.title() === 'קמפוס חלל' && await page.evaluate(() => window.__icon) === 0, await text(page, 'main .lead'));
   await go(page, '/practice/go');
   check('the address of a round with nothing waiting opens the practice', await where(page) === '#/practice');
   await done('practice, free');
@@ -535,68 +600,64 @@ console.log('3. the daily practice');
 console.log('4. the progress of the learner');
 {
   const { page, done } = await open('/me');
-  const cards1 = CARDS.filter((c) => c.ch === ch1.id || (c.ch === ch2.id && /^t[12]-/.test(c.sec))).length, mc = 'main .mc[data-my="apollo"]';
-  check('"ההתקדמות שלי" in one sentence: topics, chapters, the questions that come back', await text(page, 'main .hello h1') === 'ההתקדמות שלי' && new RegExp('סיימת ' + DONE1 + ' נושאים ופרק אחד\\. ' + cards1 + ' שאלות').test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
-  await page.waitForFunction(() => /כוכב/.test(document.getElementById('mySkySay').textContent), null, { timeout: 8000 }).catch(() => {});
-  check('the sky: a star is lit for every topic that was done, and how many more complete the constellation', new RegExp('^כל נושא שסיימת מדליק כוכב\\. עוד ' + (9 - DONE1) + ' נושאים ישלימו את קבוצת הכוכבים אוריון\\.$').test(await text(page, '#mySkySay')) &&
-    await page.getAttribute('#mySky', 'aria-label') === 'השמיים שלך: ' + DONE1 + ' כוכבים דולקים', [await text(page, '#mySkySay'), await page.getAttribute('#mySky', 'aria-label')]);
-  check('the days in a row, and the week', /רצף של 3 ימים/.test(await text(page, '#me-week')) && await count(page, '#me-week .week') === 1);
-  check('every course of the learner, with how much of it is done and a way to go on', await count(page, 'main .mc[data-my]') === 1 && new RegExp(DONE1 + ' מתוך ' + LESSONS + ' נושאים, פרק אחד הושלם').test(await text(page, mc + ' .mc-h')) && /^#\/lesson\//.test(await page.getAttribute(mc + ' .mc-h a.btn', 'href')), await text(page, mc + ' .mc-h'));
-  check('chapter after chapter as round windows, with the result of the practice exam', await count(page, mc + ' .mc-l a[data-ch]') === C.chapters.length && /מבחן 85/.test(await text(page, mc + ' .mc-l a[data-ch="' + ch1.id + '"]')) && /הושלם, תוצאה במבחן התרגול 85/.test(await page.getAttribute(mc + ' .mc-l a[data-ch="' + ch1.id + '"]', 'aria-label')) && !/ציון/.test(await text(page, 'main')), await text(page, mc + ' .mc-l'));
-  check('the details of the account: name, phone and the address, and no word about an affiliation (also not one saved in the past)', /דנה לוי[\s\S]*dana@example\.org[\s\S]*0501234567/.test(await text(page, '#myAcct')) && !/שיוך|גוף|תפקיד/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
-  check('a learner on nobody\'s list is shown no commander', await count(page, '#myCmd') === 0);
+  const star = (id) => 'main .mp-map a[data-ch="' + id + '"]', fact = async (n) => ((await page.$$eval('main .mp-f>div', (l) => l.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent]))).find((x) => x[0] === n) || [])[1];
+  await skyIn(page);
+  check('"ההתקדמות שלי" begins with how far: topics out of all, and the chapters in one sentence', await text(page, 'main h1') === DONE1 + ' מתוך ' + LESSONS + ' נושאים' && await text(page, 'main .mp-p') === 'פרק אחד הושלם, ואחד באמצע.', await text(page, 'main .mp-say'));
+  check('the numbers, each one once: the practice exam, what is still remembered, the topics of this week and the days in a row', await fact('במבחן התרגול') === '85' && /^9\d%$/.test(await fact('נשאר בזיכרון')) && await fact('נושא השבוע') === '1' && await fact('ימים ברצף') === '3' && await count(page, 'main .mp-f>div') === 4 && !/ציון|סטריק/.test(await text(page, 'main')), await text(page, 'main .mp-f'));
+  check('what is next, and one button that goes there', /הנושא הבא בפרק 2/.test(await text(page, 'main .mp-n small')) && await text(page, 'main .mp-n b') === ch2.lessons[2].n && await page.getAttribute('main .mp-n a.btn', 'href') === '#/lesson/' + ch2.id + '/' + ch2.lessons[2].id && await count(page, 'main .btn') === 1, await text(page, 'main .mp-n'));
+  const sky = await page.evaluate(() => ({ stars: document.querySelectorAll('.sky-me .sk-s').length, k: [...document.querySelectorAll('.sky-me .sk-s')].map((e) => +e.style.getPropertyValue('--k')), lines: document.querySelectorAll('.sky-me .l0').length, lit: document.querySelectorAll('.sky-me .l1').length,
+    far: [...document.querySelectorAll('main .mp-map li')].map((e, i) => { const a = document.querySelectorAll('.sky-me .sk-s')[i].getBoundingClientRect(), b = e.firstChild.getBoundingClientRect(), x = a.left + a.width / 2, y = a.top + a.height / 2; return Math.round(Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom))); }) }));
+  check('a star for every chapter, with its name beside it: a chapter that was done is the largest, one in the middle is smaller, and the line from it is lit', sky.stars >= C.chapters.length && await count(page, 'main .mp-map li') === C.chapters.length && sky.k[0] > sky.k[1] && sky.k[1] > sky.k[2] && sky.k.slice(2, C.chapters.length).every((k) => k === sky.k[2]) && sky.lit >= 2 && sky.lit < sky.lines && Math.max(...sky.far) < 30, sky);
+  check('at the stars: the result of the exam, and where the learner is now', /מבחן 85/.test(await text(page, star(ch1.id))) && /הושלם|תוצאה במבחן התרגול 85/.test(await page.getAttribute(star(ch1.id), 'aria-label')) && /כאן עכשיו, 2 מתוך \d/.test(await text(page, star(ch2.id))) && await count(page, 'main .mp-map .k-here') === 1 && await count(page, 'main .mp-map .k-none') === C.chapters.length - 2, await text(page, 'main .mp-map'));
+  check('one course: its name, and nothing to choose', await count(page, 'main p.mp-c') === 1 && await count(page, 'main [data-mine], main [data-mine-open]') === 0);
+  check('the details of the account are in the settings, not here; and a learner on nobody\'s list is shown no commander', await count(page, '#myAcct') === 0 && await page.locator('#myCmd').isHidden());
   await shot(page, 'me');
-  await page.click('#myAcct [data-my="edit"]');
-  check('"עריכת הפרטים" opens the form in place, filled: a full name and a phone, and no other field', await page.inputValue('#myForm [name="full_name"]') === 'דנה לוי' && await page.inputValue('#myForm [name="phone"]') === '0501234567'
-    && same(await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)), ['full_name', 'phone']), await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)));
-  await page.fill('#myForm [name="full_name"]', '');
-  await page.click('#myForm button[type="submit"]');
-  check('a required field left empty is marked, and nothing is sent', /שדה חובה/.test(await text(page, '#myForm [data-f="full_name"] .f-err')) && (await rpcs(page, 'register')).length === 0);
-  await page.fill('#myForm [name="full_name"]', 'דנה לוי כהן');
-  await page.click('#myForm button[type="submit"]');
-  await page.waitForSelector('#myAcct .f-msg.ok');
-  check('saving sends the name and the phone alone (campus.register), without accepting the terms again', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי כהן', p_phone: '0501234567', p_org: {}, p_accept: false }), await lastRpc(page, 'register'));
-  check('and the new details show in their place', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
-  await page.click('#myAcct [data-my="edit"]');
-  await page.click('#myForm [data-my="cancel"]');
-  check('"ביטול" closes the form and sends nothing more', await count(page, '#myForm') === 0 && (await rpcs(page, 'register')).length === 1);
-  await page.click(mc + ' .mc-l a[data-ch="' + ch1.id + '"]'); await drawn(page);
-  check('the window of a chapter opens the course on that chapter', await where(page) === '#/course/apollo' && await page.getAttribute('main.course .chs button.on', 'data-ch') === ch1.id, await page.getAttribute('main.course .chs button.on', 'data-ch'));
-  await go(page, '/me');
-  await page.click('#myAcct [data-my="out"]');
-  check('"יציאה מהחשבון" signs out', await page.evaluate(() => window.__out) === 1);
+  await page.click(star(ch1.id)); await drawn(page);
+  check('a star opens the course on its chapter', await where(page) === '#/course/apollo' && await page.getAttribute('main.course .chs button.on', 'data-ch') === ch1.id, await page.getAttribute('main.course .chs button.on', 'data-ch'));
   await done('progress');
 }
 {
-  /* the form is still a setting: a field an admin adds is shown and edited with the rest, and an answer to a field that is gone is not */
-  const { page, done } = await open('/me', { me: meOf(LEARNER, { extra: EXTRA, profile: { org: { city: 'חיפה', about: 'לומדת בערבים', org: 'גוף ישן' } } }) });
-  check('a field added to the registration form is shown in the details, and an old answer to a field that is gone is not', /עיר מגורים[\s\S]*חיפה/.test(await text(page, '#myAcct')) && !/גוף ישן/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
-  await page.click('#myAcct [data-my="edit"]');
-  await page.fill('#myForm [name="city"]', 'עכו');
-  await page.click('#myForm button[type="submit"]');
-  await page.waitForSelector('#myAcct .f-msg.ok');
-  check('and it is saved with the name and the phone, without the old answer', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי', p_phone: '0501234567', p_org: { city: 'עכו', about: 'לומדת בערבים' }, p_accept: false }), await lastRpc(page, 'register'));
-  await done('progress, a form with added fields');
+  /* two courses: one at a time, and the name of the other one shows it in the same place */
+  const two = partway(), st = JSON.parse(two['etz7-state:solo']), S = JSON.parse(await readFile(join(ROOT, 'maslul/data/spaceeng.json'), 'utf8')), all = S.chapters.reduce((n, c) => n + c.lessons.length, 0);
+  st.topics[S.chapters[0].id] = { lessons: { [S.chapters[0].lessons[0].id]: { done: ago(1) } } }; two['etz7-state:solo'] = JSON.stringify(st);
+  const { page, done } = await open('/me', { store: two }), names = () => page.$$eval('main [data-mine]', (l) => l.map((b) => [b.dataset.mine, b.getAttribute('aria-pressed')])), look = () => page.evaluate(() => [...document.querySelectorAll('.sky-me .sk-p')].pop().style.backgroundImage);
+  await skyIn(page); const was = await look();
+  check('two courses: their names stand side by side with how much of each, and the course the learner is in is shown', same(await names(), [['apollo', 'true'], ['spaceeng', 'false']]) && /\d+%[\s\S]*\d+%/.test(await text(page, 'main .mp-cs')) && await text(page, 'main h1') === DONE1 + ' מתוך ' + LESSONS + ' נושאים', await text(page, 'main .mp-cs'));
+  await page.click('main [data-mine="spaceeng"]'); await skyIn(page);
+  check('a press on the other one shows it in place: its words, its chapters, and a sky of its own', same(await names(), [['apollo', 'false'], ['spaceeng', 'true']]) && await text(page, 'main h1') === '1 מתוך ' + all + ' נושאים', await text(page, 'main h1'));
+  check('and nothing of the first one is left', await count(page, 'main .mp-map li') === S.chapters.length && await count(page, '.sky-me') === 1 && await look() !== was && await where(page) === '#/me' && await page.getAttribute('main .mp-n a.btn', 'href') === '#/lesson/' + S.chapters[0].id + '/' + S.chapters[0].lessons[1].id, [await count(page, '.sky-me'), await page.getAttribute('main .mp-n a.btn', 'href')]);
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'campus:dig:solo' }))); await page.waitForTimeout(60);
+  check('drawn again by itself, it stays on the course that was chosen, with its sky and its names in place', same(await names(), [['apollo', 'false'], ['spaceeng', 'true']]) && await page.evaluate(() => !!document.querySelector('.mp.lit') && !!document.querySelector('.sky-me.on .sk-s')));
+  await done('progress, two courses');
+}
+{
+  /* on a phone the sky is the head of the page: numbers at its stars, then the words, and the chapters as a list */
+  const { page, done } = await open('/me', { width: 390 }); await skyIn(page);
+  const r = await page.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), n = [...document.querySelectorAll('.sky-me .sk-d')].map((e) => e.getBoundingClientRect()), d = b('.mp-f');
+    return { nums: n.length, inside: n.every((x) => x.left >= 0 && x.right <= innerWidth && x.bottom < b('.mp-say').top), apart: n.every((x, i) => n.every((y, j) => j <= i || x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top)), btn: b('.mp-n .btn').bottom < b('.tabbar').top, facts: d.bottom <= b('.tabbar').top, list: b('.mp-map').top > d.bottom, rows: [...document.querySelectorAll('.mp-map a')].every((e) => e.getBoundingClientRect().height >= 44) }; });
+  check('on a phone: a number at every star, the button and the numbers over the tabs, and the chapters under them as a list', r.nums === C.chapters.length && r.inside && r.apart && r.btn && r.facts && r.list && r.rows, r);
+  await shot(page, 'me-phone');
+  await done('progress, phone');
 }
 {
   const { page, done } = await open('/me', { store: {} });
-  check('before any topic: what will show here, and the way to choose a course', /אחרי הנושא הראשון/.test(await text(page, 'main .hello p')) && await count(page, 'main .mc[data-my]') === 0 && await page.getAttribute('main .mc a.btn', 'href') === '#/', await text(page, 'main'));
-  await page.waitForFunction(() => /כוכב/.test(document.getElementById('mySkySay').textContent), null, { timeout: 8000 }).catch(() => {});
-  check('and a sky that waits for its first star, with no number', await text(page, '#mySkySay') === 'הנושא הראשון ידליק כאן כוכב.' && await page.getAttribute('#mySky', 'aria-label') === 'שמיים שעוד לא נדלק בהם כוכב', await text(page, '#mySkySay'));
+  check('before any topic: what will show here, and the way to choose a course', await text(page, 'main h1') === 'עוד לא התחלת' && /הנושא הראשון ידליק את הכוכב הראשון/.test(await text(page, 'main .mp-p')) && !/\d/.test(await text(page, 'main .mp-say')) && await count(page, 'main .mp-map li') === 0 && await page.getAttribute('main .mp-n a.btn', 'href') === '#/', await text(page, 'main'));
   await done('progress, new');
   const p2 = await open('/me', { meFails: true });
-  check('when the account cannot be reached the progress still shows, and the details can be asked again', await count(p2.page, 'main .mc[data-my]') === 1 && /הפרטים לא נטענו/.test(await text(p2.page, '#myAcct')) && await count(p2.page, '#myAcct [data-my="again"]') === 1);
+  check('when the account cannot be reached the progress still shows', await text(p2.page, 'main h1') === DONE1 + ' מתוך ' + LESSONS + ' נושאים');
   await p2.done('progress, no account');
-  const p3 = await open('/me', { me: meOf(LEARNER, { profile: { status: 'pending' } }) });
-  check('an account that waits for approval is told so, with no editing', /מחכה לאישור/.test(await text(p3.page, '#myAcct')) && await count(p3.page, '#myAcct [data-my="edit"]') === 0);
-  await p3.done('progress, pending');
 }
 
 /* ---------- 5. the settings ---------- */
 console.log('5. the settings');
+const foldOf = (page, name) => page.locator('main details.fold').filter({ has: page.locator('summary b', { hasText: name }) });
+const kept5 = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:set') || 'null'));
 {
   const { page, done } = await open('/settings');
-  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*צלילים[\s\S]*מה נשמר עליי/.test(await text(page, 'main')), await text(page, 'main'));
+  check('the settings: one row for everything about the look, then the rest', await page.locator('main .set-go[href="#/settings/look"]').isVisible() && await count(page, 'main [data-pick]') === 0 && /עיצוב המערכת[\s\S]*תרגול יומי[\s\S]*סרטונים וצלילים[\s\S]*החשבון שלי[\s\S]*מה נשמר עליי[\s\S]*מחיקת החשבון/.test(await text(page, 'main')), await text(page, 'main'));
+  await page.click('main .set-go'); await drawn(page);
+  check('it opens the look, all of it on one screen, with a way back to the settings', await where(page) === '#/settings/look' && /עיצוב המערכת/.test(await text(page, 'main h1')) && await page.locator('main .lk[data-pick]').first().isVisible() && await count(page, 'main details.fold') === 0 && same(await hrefs(page, HERE), ['#/settings']) && await count(page, 'main a[href="#/settings"]') === 1);
+  await page.click('main a[href="#/settings"]'); await drawn(page);
   /* the sounds of the site (maslul/fx.js) have their one switch here; a regular screen carries no sound button */
   const sw = page.locator('main button.sw[data-fx-sound]');
   check('the sounds: one switch, on at first', await sw.count() === 1 && await page.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')));
@@ -604,15 +665,115 @@ console.log('5. the settings');
   check('the sounds: off is kept on the device, and the switch says so', await sw.getAttribute('aria-pressed') === 'false' && /צלילים: כבויים/.test(await sw.getAttribute('aria-label')) && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '0');
   await sw.click();
   check('the sounds: on again', await sw.getAttribute('aria-pressed') === 'true' && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '1');
-  const kept = page.locator('main details.fold').last();
+  const kept = foldOf(page, 'מה נשמר עליי');
   await kept.locator('summary').click();
   check('what is kept about the learner, where, and who sees it', /מה נשמר עליי, ומי רואה את זה/.test(await kept.locator('summary').innerText()) && /מנהלי הקמפוס[\s\S]*נשמרת בחשבון ועוברת בין מכשירים[\s\S]*מידע מסווג/.test(await kept.innerText()), await kept.innerText());
   await shot(page, 'settings');
   await done('settings');
 }
+/* the daily practice: how long it is, and the reminder */
+{
+  const many = partway(), st = JSON.parse(many['etz7-state:solo']);
+  CARDS.slice(0, 26).forEach((c) => { st.cards[c.id] = { due: NOW.getTime() - DAY, topic: c.ch, seeded: NOW.getTime() - 3 * DAY }; });
+  many['etz7-state:solo'] = JSON.stringify(st);
+  const { page, done } = await open('/settings', { store: many });
+  const len = (n) => page.locator('main [data-set="n:' + n + '"]');
+  check('the length of a practice: 5, 10 or 15 minutes, ten at first, with how many questions that is', await page.locator('main [data-set^="n:"]').count() === 3 && await len(20).getAttribute('aria-pressed') === 'true' && /עד 20 שאלות/.test(await text(page, 'main [data-say="n"]')));
+  await go(page, '#/practice'); const was = await text(page, '#lead, .lead');
+  await go(page, '#/settings'); await len(10).click();
+  check('a shorter one is marked, said and kept in the account', await len(10).getAttribute('aria-pressed') === 'true' && await len(20).getAttribute('aria-pressed') === 'false' && /עד 10 שאלות/.test(await text(page, 'main [data-say="n"]')) && same(await kept5(page), { n: 10 }));
+  await go(page, '#/practice'); const now = await text(page, '#lead, .lead');
+  check('and the practice of today is that long', /20 שאלות מחכות להיום[\s\S]*10 דקות/.test(was) && /10 שאלות מחכות להיום[\s\S]*5 דקות/.test(now), [was, now]);
+  await go(page, '#/practice/go');
+  check('also in the round itself', /מתוך 10(?!\d)/.test(await page.evaluate(() => document.getElementById('app').outerHTML)), await page.evaluate(() => (document.getElementById('app').outerHTML.match(/.{0,40}מתוך.{0,12}/g) || []).join(' | ')));
+  await go(page, '#/settings');
+  const rem = foldOf(page, 'תזכורת יומית'); await rem.locator('summary').click(); await page.fill('#rvAt', '07:30'); await page.locator('#rvAt').blur();
+  const g = decodeURIComponent(await page.getAttribute('#rvG', 'href'));
+  check('the reminder: the hour that was chosen, in the calendar of the learner, with the way to the practice of the campus', /T073000\//.test(g) && /קמפוס חלל/.test(g) && /maslul\/#\/practice&/.test(g) && /07:30/.test(await rem.locator('summary').innerText()) && (await kept5(page)).r === '07:30', g);
+  const [ics] = await Promise.all([page.waitForEvent('download'), rem.locator('[data-rv="ics"]').click()]);
+  const file = await readFile(await ics.path(), 'utf8');
+  check('or a file for any other calendar', /DTSTART:\d{8}T073000/.test(file) && /SUMMARY:תרגול יומי · קמפוס חלל/.test(file) && /URL:.*#\/practice\r/.test(file) && !/אפולו/.test(file), file);
+  await done('settings, practice');
+}
+/* a value that is not one of the choices is the ordinary one */
+{
+  const { page, done } = await open('/settings', { store: { ...partway(), 'campus:set': '{"n":"<b>","v":99,"a":"x","r":"25:77"}' } });
+  check('strange values are read as the ordinary ones', same(await page.$$eval('main [data-set][aria-pressed="true"]', (l) => l.map((b) => b.dataset.set)), ['n:20', 'v:1']) && await page.getAttribute('main [data-set-a]', 'aria-pressed') === 'true' && await page.inputValue('#rvAt') === '20:00');
+  await done('settings, strange');
+}
+/* the films: their speed, and whether they begin by themselves */
+{
+  const { page, done } = await open('/settings');
+  await page.evaluate(() => { window.__plays = 0; HTMLMediaElement.prototype.play = function () { window.__plays++; return Promise.resolve(); }; });
+  const film = async (n) => { await go(page, '#/lesson/ap02/L' + n); await page.waitForSelector('.les-v video', { state: 'attached' }); await page.waitForTimeout(700); return page.evaluate(() => { const v = document.querySelector('.les-v video'); return [v.playbackRate, v.defaultPlaybackRate, window.__plays]; }); };
+  const a = await film(3);
+  check('at first a film runs at its own speed and begins by itself', a[0] === 1 && a[1] === 1 && a[2] >= 1, a);
+  await go(page, '#/settings'); await page.click('main [data-set="v:1.5"]'); await page.click('main [data-set-a]');
+  check('the speed and the switch are kept', same(await kept5(page), { v: 1.5, a: 0 }) && await page.getAttribute('main [data-set-a]', 'aria-pressed') === 'false');
+  await page.evaluate(() => { window.__plays = 0; });
+  const b = await film(4);
+  check('the next film runs at the speed that was chosen, and waits for a press', same(b, [1.5, 1.5, 0]), b);
+  await go(page, '#/practice/why');
+  check('and so does the film of the daily practice', await page.evaluate(() => document.querySelector('.reel video').playbackRate) === 1.5);
+  await done('settings, films');
+}
+/* the account: its details, the other devices, and asking to delete it */
+{
+  const { page, done } = await open('/settings', { othersFail: true });
+  const mine = foldOf(page, 'הפרטים שלי'); await mine.locator('summary').click();
+  check('my details open in the settings: name, phone and the address, and no word about an affiliation (also not one saved in the past)', /דנה לוי/.test(await mine.locator('summary').innerText()) && /דנה לוי[\s\S]*dana@example\.org[\s\S]*0501234567/.test(await text(page, '#myAcct')) && !/שיוך|גוף|תפקיד/.test(await text(page, '#myAcct')) && await count(page, '#myAcct [data-my="edit"]') === 1, await text(page, '#myAcct'));
+  await page.click('#myAcct [data-my="edit"]');
+  check('"עריכת הפרטים" opens the form in place, filled: a full name and a phone, and no other field', await page.inputValue('#myForm [name="full_name"]') === 'דנה לוי' && await page.inputValue('#myForm [name="phone"]') === '0501234567'
+    && same(await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)), ['full_name', 'phone']), await page.$$eval('#myForm input, #myForm select, #myForm textarea', (l) => l.map((e) => e.name)));
+  await page.fill('#myForm [name="full_name"]', '');
+  await page.click('#myForm button[type="submit"]');
+  check('a required field left empty is marked, and nothing is sent', /שדה חובה/.test(await text(page, '#myForm [data-f="full_name"] .f-err')) && (await rpcs(page, 'register')).length === 0);
+  await page.fill('#myForm [name="full_name"]', 'דנה לוי כהן');
+  await page.click('#myForm button[type="submit"]'); await page.waitForSelector('#myAcct .f-msg.ok');
+  check('saving sends the name and the phone alone (campus.register), without accepting the terms again', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי כהן', p_phone: '0501234567', p_org: {}, p_accept: false }), await lastRpc(page, 'register'));
+  check('and the new details show in their place', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && await count(page, '#myForm') === 0, await text(page, '#myAcct'));
+  await page.click('#myAcct [data-my="edit"]');
+  await page.click('#myForm [data-my="cancel"]');
+  check('"ביטול" closes the form and sends nothing more', await count(page, '#myForm') === 0 && (await rpcs(page, 'register')).length === 1);
+  const oth = page.locator('main [data-others]');
+  await oth.click(); await page.waitForTimeout(60);
+  check('the other devices: when it did not work it says so, and can be pressed again', await oth.isEnabled() && !/בוצע/.test(await text(page, '#othSay')) && !/נשאר מחובר/.test(await text(page, '#othSay')), await text(page, '#othSay'));
+  await oth.click(); await page.waitForTimeout(60);
+  check('the other devices are signed out, and this one stays', await oth.isHidden() && /בוצע/.test(await text(page, '#othSay')) && await page.evaluate(() => window.__others === 2 && !window.__out));
+  const del = foldOf(page, 'מחיקת החשבון'); await del.locator('summary').click(); await page.click('[data-del="ask"]');
+  check('asking to delete the account is asked twice', await count(page, '[data-del="send"]') === 1 && !(await rpcs(page, 'send_inquiry')).length);
+  await page.click('[data-del="no"]');
+  check('and can be left', await count(page, '[data-del="ask"]') === 1 && !(await rpcs(page, 'send_inquiry')).length);
+  await page.click('[data-del="ask"]'); await page.click('[data-del="send"]'); await page.waitForSelector('#delAsk a[href="#/contact"]');
+  const sent = await lastRpc(page, 'send_inquiry');
+  check('the request reaches the team as a message about the account', sent.p_kind === 'contact' && sent.p_answers.topic === 'חשבון והרשאות' && /למחיקת החשבון/.test(sent.p_answers.text) && /הבקשה נשלחה/.test(await text(page, '#delAsk')), sent);
+  await go(page, '#/practice'); await go(page, '#/settings'); await foldOf(page, 'מחיקת החשבון').locator('summary').click(); await page.waitForSelector('#delAsk a[href="#/contact"]');
+  check('and is not sent twice', await count(page, '[data-del="ask"]') === 0 && /14/.test(await text(page, '#delAsk')) && (await rpcs(page, 'send_inquiry')).length === 1);
+  await foldOf(page, 'הפרטים שלי').locator('summary').click(); await page.click('#myAcct [data-my="out"]');
+  check('"יציאה מהחשבון" signs out', await page.evaluate(() => window.__out) === 1);
+  await done('settings, account');
+}
+{
+  /* the form is still a setting: a field an admin adds is shown and edited with the rest, and an answer to a field that is gone is not */
+  const { page, done } = await open('/settings', { me: meOf(LEARNER, { extra: EXTRA, profile: { org: { city: 'חיפה', about: 'לומדת בערבים', org: 'גוף ישן' } } }) }); await foldOf(page, 'הפרטים שלי').locator('summary').click();
+  check('a field added to the registration form is shown in the details, and an old answer to a field that is gone is not', /עיר מגורים[\s\S]*חיפה/.test(await text(page, '#myAcct')) && !/גוף ישן/.test(await text(page, '#myAcct')), await text(page, '#myAcct'));
+  await page.click('#myAcct [data-my="edit"]');
+  await page.fill('#myForm [name="city"]', 'עכו');
+  await page.click('#myForm button[type="submit"]');
+  await page.waitForSelector('#myAcct .f-msg.ok');
+  check('and it is saved with the name and the phone, without the old answer', same(await lastRpc(page, 'register'), { p_full_name: 'דנה לוי', p_phone: '0501234567', p_org: { city: 'עכו', about: 'לומדת בערבים' }, p_accept: false }), await lastRpc(page, 'register'));
+  await done('settings, a form with added fields');
+  const p2 = await open('/settings', { meFails: true }); await foldOf(p2.page, 'הפרטים שלי').locator('summary').click();
+  check('when the account cannot be reached the details say so, and can be asked again', /הפרטים לא נטענו/.test(await text(p2.page, '#myAcct')) && await count(p2.page, '#myAcct [data-my="again"]') === 1, await text(p2.page, '#myAcct'));
+  await p2.done('settings, no account');
+  const p3 = await open('/settings', { me: meOf(LEARNER, { profile: { status: 'pending' } }) }); await foldOf(p3.page, 'הפרטים שלי').locator('summary').click();
+  check('an account that waits for approval is told so, with no editing', /מחכה לאישור/.test(await text(p3.page, '#myAcct')) && await count(p3.page, '#myAcct [data-my="edit"]') === 0, await text(p3.page, '#myAcct'));
+  await p3.done('settings, pending');
+}
 {
   const { page, done } = await open('/sys/settings', { note: TRAINEE, store: {} });
   check('the in-person system has the same settings, inside its own screens', /הגדרות/.test(await text(page, 'main h1')) && same(await hrefs(page, HERE), ['#/sys/settings']) && await count(page, PLACES + '[href="#/sys/me"]') === 1 && await count(page, PLACES + '[href="#/me"]') === 0);
+  check('its practice has a length of its own, and its reminder leads to it', await count(page, 'main [data-set^="n:"]') === 0 && await count(page, 'main [data-set^="v:"]') === 4 && /#\/sys\/practice\/go/.test(decodeURIComponent(await page.getAttribute('#rvG', 'href'))));
   await done('settings, system');
 }
 
@@ -728,7 +889,7 @@ console.log('8. management of a course');
   check('the tabs carry what waits: one account to approve, two new inquiries', /1/.test(await text(page, '.mng-tabs a[href="#/manage/people"] .badge')) && /2/.test(await text(page, '.mng-tabs a[href="#/manage/inbox"] .badge')));
   check('the place in the navigation shows the same total', /3/.test(await text(page, PLACES + '[href="#/manage"] .badge')));
   check('each course has its round window there, as everywhere, and a course with no photograph a sign', await count(page, 'a.mng-c[data-course="apollo"] .pw img') === 1 && await count(page, 'a.mng-c[data-course="satcom"] .pw img') === 0 && await count(page, 'a.mng-c[data-course="satcom"] .pw .ic') === 1);
-  check('every course is listed, with what it is: shown or hidden, open or by invitation, planned', same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /מוצג בקמפוס[\s\S]*פתוח לכל הלומדים/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /בהקמה[\s\S]*מוסתר[\s\S]*בהזמנה בלבד/.test(await text(page, 'a.mng-c[data-course="satcom"]')), await text(page, '.mng-list'));
+  check('every course is listed, with what it is: shown or hidden, open or by invitation, planned', same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /פתוח לכולם/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /בהקמה[\s\S]*מוסתר/.test(await text(page, 'a.mng-c[data-course="satcom"]')), await text(page, '.mng-list'));
   await shot(page, 'manage-courses');
   await page.click('a.mng-c[data-course="apollo"]'); await drawn(page);
   check('the learners of the course, each with a state', await count(page, '#mngLearners .mng-p') === 4 && /לומד\/ת/.test(await text(page, '#mngLearners .mng-p >> nth=0')) && /הוזמן\/ה, עוד לא נכנס\/ה/.test(await text(page, '#mngLearners .mng-p >> nth=3')));
@@ -764,18 +925,19 @@ console.log('8. management of a course');
   const ro = page.locator('#mngOwners .mng-p', { hasText: 'יואב כהן' }).locator('[data-act="rm-owner"]');
   await ro.click(); await ro.click(); await drawn(page);
   check('and removes one, after the same question', same(await lastRpc(page, 'admin_set_course_owner'), { p_course: 'apollo', p_email: 'yoav@example.org', p_on: false }) && !/יואב כהן/.test(await text(page, '#mngOwners')));
-  check('the settings of the course: shown, open', await page.getAttribute('#mngSet [data-k="status"][data-v="active"]', 'aria-pressed') === 'true' && await page.getAttribute('#mngSet [data-k="enroll_mode"][data-v="open"]', 'aria-pressed') === 'true');
-  await page.click('#mngSet [data-k="enroll_mode"][data-v="staff"]'); await drawn(page);
-  await page.waitForSelector('#mngSet [data-k="enroll_mode"][data-v="staff"][aria-pressed="true"]');
-  check('"בהזמנה" is saved at once (campus.admin_save_course), only what changed', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { enroll_mode: 'staff' } }) && /בהזמנה בלבד/.test(await text(page, '.mng-ch')));
-  await page.click('#mngSet [data-k="status"][data-v="hidden"]'); await drawn(page);
-  await page.waitForSelector('#mngSet [data-k="status"][data-v="hidden"][aria-pressed="true"]');
+  const lvl = (v) => '#mngSet [data-act="set-level"][data-v="' + v + '"]', set = async (v) => { await page.click(lvl(v)); await page.waitForSelector(lvl(v) + '[aria-pressed="true"]'); };
+  check('who gets the course is one choice out of three, and it is open', await page.getAttribute(lvl('open'), 'aria-pressed') === 'true' && await count(page, '#mngSet [data-act="set-level"]') === 3 && /כל מי שרשום לקמפוס/.test(await text(page, '#mngSet')));
+  await set('request');
+  check('"נעול" is saved at once (campus.admin_save_course)', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { status: 'active', enroll_mode: 'request' } }) && /נעול, עם בקשת גישה/.test(await text(page, '.mng-ch')));
+  await page.click('#mngSet [data-act="set-kind"][data-v="deep"]'); await page.waitForSelector('#mngSet [data-act="set-kind"][data-v="deep"][aria-pressed="true"]');
+  check('its kind the same way', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { settings: { level: 'deep' } } }) && /קורס העמקה/.test(await text(page, '.mng-ch')));
+  await set('hidden');
   check('"מוסתר" the same way', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { status: 'hidden' } }));
   const n = (await rpcs(page, 'admin_save_course')).length;
-  await page.click('#mngSet [data-k="status"][data-v="hidden"]');
+  await page.click(lvl('hidden'));
   check('pressing what is already chosen sends nothing', (await rpcs(page, 'admin_save_course')).length === n);
   check('a built course has no renaming and no deleting here', await count(page, '#mngSet [data-form="rename"]') === 0 && await count(page, '[data-act="del-course"]') === 0);
-  check('it says what hiding does and does not do', /קובצי התוכן של כל הקורסים פתוחים לכל חשבון רשום/.test(await text(page, '#mngSet')) && /פתוח: כל חשבון רשום/.test(await text(page, '#mngSet')));
+  check('before the database has the levels it says what hiding does not do', /קובצי התוכן עוד פתוחים לכל חשבון רשום/.test(await text(page, '#mngSet')));
   await page.click('#mng a.back'); await drawn(page);
   check('"לכל הקורסים" goes back to the list', await page.evaluate(() => location.hash) === '#/manage' && await count(page, 'a.mng-c') === 2);
   /* a new planned course */
@@ -790,7 +952,7 @@ console.log('8. management of a course');
   await page.fill('[data-form="new-course"] [name="id"]', 'remote'); await page.fill('[data-form="new-course"] [name="title"]', 'מבוא לחישה מרחוק'); await page.fill('[data-form="new-course"] [name="unit"]', 'בית הספר למודיעין');
   await page.click('[data-form="new-course"] button[type="submit"]'); await drawn(page);
   await page.waitForSelector('#mngSet');
-  check('the planned course is opened hidden, with its field and unit', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { unit: 'בית הספר למודיעין' } } }), await lastRpc(page, 'admin_save_course'));
+  check('the planned course is opened hidden, with its field and unit', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { unit: 'בית הספר למודיעין', level: 'base' } } }), await lastRpc(page, 'admin_save_course'));
   check('and its screen opens, saying what to do next', await page.evaluate(() => location.hash) === '#/manage/course/remote' && /הקורס נפתח, מוסתר/.test(await text(page, '.mng-note')) && /בהקמה/.test(await text(page, '.mng-ch')), await text(page, '#mng'));
   check('a planned course can be renamed and deleted', await count(page, '#mngSet [data-form="rename"]') === 1 && await count(page, '[data-act="del-course"]') === 1);
   await page.fill('#mngT', 'חישה מרחוק'); await page.click('#mngSet [data-form="rename"] button[type="submit"]'); await drawn(page);
@@ -799,13 +961,40 @@ console.log('8. management of a course');
   await page.click('[data-act="del-course"]'); await page.click('[data-act="del-course"]'); await drawn(page);
   await page.waitForFunction(() => location.hash === '#/manage');
   await drawn(page);
-  check('deleting it, after the question, returns to the list without it', same(await lastRpc(page, 'admin_delete_course'), { p_course: 'remote' }) && same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /הקורס נמחק/.test(await text(page, '.mng-note')), await text(page, '#mng'));
+  check('deleting it, after the question, returns to the list without it', same(await lastRpc(page, 'admin_delete_course'), { p_course: 'remote' }) && same((await hrefs(page, '#mng a.mng-c')).sort(), ['#/manage/course/apollo', '#/manage/course/satcom']) && /הקורס נמחק/.test(await text(page, '.mng-note')), await text(page, '#mng'));
   await go(page, '/manage/course/nothere');
   check('a course that does not exist: a plain note and the way back', /הקורס לא נטען/.test(await text(page, '#mng')) && await count(page, '#mng a.back') === 1);
   await done('manage, a course');
 }
 
 /* ---------- 9. management of people ---------- */
+console.log('8b. levels of access in the management');
+{
+  const leveled = (note) => ({ ...note, cz: { ...note.cz, s: ['apollo', 'spaceeng'], k: ['apollo', 'spaceeng'], q: [], w: [], n: [], lv: {} } });
+  const db = () => { const d = DB(); d.courses = JSON.parse(JSON.stringify(COURSES)); d.courses[0].waiting = 1; d.courses[0].enroll_mode = 'request'; d.courses[1].settings.level = 'deep';
+    d.learners = JSON.parse(JSON.stringify(LEARNERS)).concat([{ user_id: 'u7', email: 'tal@example.org', name: 'טל רז', state: 'requested' }, { user_id: 'u8', email: 'nir@example.org', name: 'ניר שגב', state: 'removed' }]); return d; };
+  for (const width of [1440, 390]) {
+    const { page, done } = await open('/manage', { note: leveled(ADMIN), admin: true, db: db(), width });
+    check(width + ': the two kinds stand apart, and the course that somebody asks for says so', same(await page.locator('.mng-k').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) && /בקשת גישה אחת/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /1/.test(await text(page, '.mng-tabs a[href="#/manage"] .badge')));
+    await shot(page, 'levels-manage-' + width);
+    await page.click('a.mng-c[data-course="apollo"]'); await drawn(page);
+    check(width + ': who asks stands first, apart from the learners', await count(page, '#mngAsk .mng-p') === 1 && await count(page, '#mngLearners > .mng-pl > .mng-p') === 4 && await count(page, '.mng-out .mng-p') === 1);
+    check(width + ': it says that who learns already stays', /נשאר\/ת בו גם אחרי נעילה/.test(await text(page, '#mngSet')));
+    await shot(page, 'levels-course-' + width);
+    await page.click('#mngAsk [data-act="let-in"]'); await page.waitForSelector('.mng-note');
+    check(width + ': approving is one press', same(await lastRpc(page, 'course_invite'), { p_course: 'apollo', p_emails: ['tal@example.org'] }) && await count(page, '#mngAsk') === 0 && /הגישה לקורס נפתחה/.test(await text(page, '.mng-note')));
+    await done('levels in the management, ' + width);
+  }
+  const no = await open('/manage/course/apollo', { note: leveled(OWNER), db: db() });
+  await no.page.click('#mngAsk [data-act="no-in"]'); await no.page.click('#mngAsk [data-act="no-in"]'); await no.page.waitForSelector('.mng-note');
+  check('who is responsible for the course can say no, after a question', same(await lastRpc(no.page, 'course_remove_learner'), { p_course: 'apollo', p_email: 'tal@example.org' }) && /לא אושרה/.test(await text(no.page, '.mng-note')));
+  await no.done('a request refused');
+  const hd = db(); hd.courses[0].status = 'hidden';
+  const hid = await open('/manage/course/apollo', { note: leveled(OWNER), db: hd });
+  check('to a hidden course only an admin adds people', /רק מנהלי המערכת/.test(await text(hid.page, '#mngLearners')) && await count(hid.page, '#mngInv') === 0);
+  await hid.done('a hidden course, who is responsible');
+}
+
 console.log('9. management of people');
 {
   const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: DB() });
@@ -936,7 +1125,7 @@ console.log('10. the inbox');
   await page.click('.mng-inq[data-q="9"] [data-form="new-course"] button[type="submit"]');
   await page.waitForFunction(() => location.hash === '#/manage/course/remote');
   await drawn(page); await page.waitForSelector('#mngSet');
-  check('the course is created (campus.admin_save_course) and tied to the request', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { field: 'חלל ולוויינות', unit: 'בית הספר למודיעין' } } }) &&
+  check('the course is created (campus.admin_save_course) and tied to the request', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { field: 'חלל ולוויינות', unit: 'בית הספר למודיעין', level: 'base' } } }) &&
     same(await lastRpc(page, 'admin_set_inquiry'), { p_id: 9, p_patch: { course_id: 'remote', status: 'in_work' } }), [await lastRpc(page, 'admin_save_course'), await lastRpc(page, 'admin_set_inquiry')]);
   await go(page, '/manage/inbox');
   check('the request now links to its course', await page.getAttribute('.mng-inq[data-q="9"] a.link', 'href') === '#/manage/course/remote' && await count(page, '.mng-inq[data-q="9"] [data-act="q-course"]') === 0);
@@ -953,10 +1142,9 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   check('a commander gets the place of the management, named "האנשים שלי", with no number', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me', '#/manage']) && /האנשים שלי/.test(await text(page, PLACES + '[href="#/manage"]')) &&
     !/ניהול הקמפוס/.test(await text(page, PLACES + '[href="#/manage"]')) && await count(page, PLACES + '[href="#/manage"] .badge') === 0, await text(page, '#bar .nav'));
   check('the menu says "מפקד/ת"', /מפקד\/ת/.test(await said(page, '#whoMenu .menu-h')));
-  await go(page, '/me'); await page.waitForSelector('#myAcct .me-in');
-  check('the screen of the progress lists the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת, 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
-  await go(page, '/settings');
-  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await page.locator('main details.fold').last().evaluate((n) => n.textContent)));
+  await go(page, '/settings'); await foldOf(page, 'הפרטים שלי').locator('summary').click(); await page.waitForSelector('#myAcct .me-in');
+  check('the details list the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת, 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
+  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await foldOf(page, 'מה נשמר עליי').evaluate((n) => n.textContent)));
   await done('commander, navigation');
   const ph = await open('/', { note: COMMANDER, me: CMD_ME, db: DBT(), width: 390 });
   check('on a phone the fourth tab is "האנשים שלי"', same(await hrefs(ph.page, '.tabbar a.tab'), ['#/', '#/practice', '#/me', '#/manage']) && /האנשים שלי/.test(await text(ph.page, '.tabbar a.tab[href="#/manage"]')));
@@ -1094,13 +1282,13 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
 }
 {
   const a = await open('/me', { me: meOf(LEARNER, { campus: { commanders: [{ name: 'גל שחר' }] } }) });
-  await a.page.waitForSelector('#myCmd');
-  check('a learner is told who their commander in the campus is, and what that commander is shown', /המפקד\/ת שלי בקמפוס[\s\S]*גל שחר[\s\S]*רואה את ההתקדמות שלך בקורסים הדיגיטליים[\s\S]*לא תשובות ולא תוצאות/.test(await text(a.page, '#myCmd')), await text(a.page, '#myCmd'));
+  await a.page.waitForSelector('#myCmd:not([hidden])');
+  check('a learner is told who their commander in the campus is, and what that commander is shown', /המפקד\/ת שלך בקמפוס, גל שחר, רואה נושאים ופרקים שהושלמו, ימי לימוד ורצף\. לא תשובות ולא תוצאות/.test(await text(a.page, '#myCmd')), await text(a.page, '#myCmd'));
   await shot(a.page, 'me-commander');
   await a.done('personal area, one commander');
   const b = await open('/me', { me: meOf(LEARNER, { campus: { commanders: [{ name: 'גל שחר' }, { name: '<b>יואב</b> כהן' }, { name: '' }] } }) });
-  await b.page.waitForSelector('#myCmd');
-  check('several commanders are listed by name, as plain text', /המפקדים שלי בקמפוס[\s\S]*גל שחר, <b>יואב<\/b> כהן[\s\S]*רואים את ההתקדמות/.test(await text(b.page, '#myCmd')) && await count(b.page, '#myCmd b b') === 0, await text(b.page, '#myCmd'));
+  await b.page.waitForSelector('#myCmd:not([hidden])');
+  check('several commanders are listed by name, as plain text', /המפקדים שלך בקמפוס, גל שחר ו<b>יואב<\/b> כהן, רואים נושאים/.test(await text(b.page, '#myCmd')) && await count(b.page, '#myCmd b') === 0, await text(b.page, '#myCmd'));
   await b.done('personal area, commanders');
 }
 {
@@ -1144,7 +1332,7 @@ for (const width of [360, 390, 768, 1280]) {
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('campus:acct')));
   await page.waitForTimeout(150);
   check('a questionnaire in the middle is left alone when the account note arrives', await page.inputValue('#inqForm [name="text"]') === 'באמצע כתיבה');
-  await go(page, '/me'); await page.click('#myAcct [data-my="edit"]'); await page.fill('#myForm [name="phone"]', '0520000000');
+  await go(page, '/settings'); await foldOf(page, 'הפרטים שלי').locator('summary').click(); await page.click('#myAcct [data-my="edit"]'); await page.fill('#myForm [name="phone"]', '0520000000');
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('campus:acct')));
   await page.waitForTimeout(150);
   check('and so is the editing of the details', await page.inputValue('#myForm [name="phone"]') === '0520000000');

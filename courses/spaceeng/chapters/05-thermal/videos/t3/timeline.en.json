@@ -1,0 +1,532 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 227.325,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 11.734,
+   "off": 0.094,
+   "file": "o1-d41ede0aa2.mp3",
+   "cues": {
+    "pictures": 2.111,
+    "inside": 6.56,
+    "million": 11.157
+   },
+   "say": "This is real. These pictures were taken on the twenty-fifth of December, twenty twenty-four, from inside the atmosphere of the Sun. The gas in these clouds is at about a million degrees.",
+   "cap": "זה אמיתי. התמונות האלה צולמו ב-25 בדצמבר 2024, מתוך האטמוספרה של השמש. הגז בעננים האלה חם בערך מיליון מעלות."
+  },
+  {
+   "id": "o2",
+   "t": 13.934,
+   "d": 16.855,
+   "off": 0.108,
+   "file": "o2-173d9a94b4.mp3",
+   "cues": {
+    "parker": 16.205,
+    "silence": 25.466,
+    "signal": 29.189
+   },
+   "say": "The camera is on a small spacecraft, Parker Solar Probe. A day earlier it flew six million kilometres from the face of the Sun, closer than anything we ever built. Then came two days of silence. And then, one short signal. All is well.",
+   "cap": "המצלמה נמצאת על חללית קטנה, Parker Solar Probe. יום קודם היא עברה 6 מיליון ק\"מ מפני השמש, קרוב יותר מכל דבר שבנינו. אחר כך באו יומיים של שקט. ואז, אות קצר אחד. הכול בסדר."
+  },
+  {
+   "id": "o3",
+   "t": 32.589,
+   "d": 7.083,
+   "off": 0.108,
+   "file": "o3-9a7dcd5f04.mp3",
+   "cues": {
+    "why": 38.798
+   },
+   "say": "Iron melts at about fifteen hundred degrees. Here, the gas all around is at a million. So why did it not melt?",
+   "cap": "ברזל נמס בערך ב-1,500 מעלות. כאן הגז מסביב חם מיליון מעלות. אז למה היא לא נמסה?"
+  },
+  {
+   "id": "a1",
+   "t": 42.272,
+   "d": 15.323,
+   "off": 0.108,
+   "file": "a1-589ded8af7.mp3",
+   "cues": {
+    "shines": 45.296,
+    "red": 50.229,
+    "shorter": 55.74
+   },
+   "say": "Let us start with something simple. Everything that is warm shines. Heat a piece of iron. At six hundred degrees it is dark red. Hotter, orange. Then yellow. The hotter a body is, the shorter the waves of its light.",
+   "cap": "נתחיל במשהו פשוט. כל דבר חם זוהר. חממו חתיכת ברזל. ב-600 מעלות היא אדומה כהה. חם יותר, כתומה. ואז צהובה. ככל שגוף חם יותר, הגלים של האור שלו קצרים יותר."
+  },
+  {
+   "id": "a2",
+   "t": 59.495,
+   "d": 8.535,
+   "off": 0.108,
+   "file": "a2-f043950d63.mp3",
+   "cues": {
+    "you": 60.005,
+    "infrared": 67.357
+   },
+   "say": "And you shine too, right now. At thirty-seven degrees, these waves are too long for the eye. This light is called infrared.",
+   "cap": "וגם אתם זוהרים, ממש עכשיו. ב-37 מעלות הגלים ארוכים מדי בשביל העין. לאור הזה קוראים תת-אדום."
+  },
+  {
+   "id": "b1",
+   "t": 70.029,
+   "d": 22.07,
+   "off": 0.108,
+   "file": "b1-02ac71d9f2.mp3",
+   "cues": {
+    "sixty": 73.739,
+    "zero": 75.917,
+    "more": 85.634,
+    "fourth": 87.664
+   },
+   "say": "Now, how much of it goes out. Take a radiator from twenty degrees to sixty. Counted from the real zero, the coldest that anything can be, this is only fourteen percent hotter. But the heat that goes out grows by sixty- seven percent. It follows the fourth power of the temperature. A little hotter, much more light.",
+   "cap": "עכשיו, כמה ממנו יוצא. קחו מקרן מ-20 מעלות ל-60. כשסופרים מהאפס האמיתי, הקור הגדול ביותר שיש, זה רק 14 אחוז יותר חם. אבל החום שיוצא גדל ב-67 אחוז. הוא הולך לפי הטמפרטורה בחזקת ארבע. קצת יותר חם, הרבה יותר אור."
+  },
+  {
+   "id": "c1",
+   "t": 94.299,
+   "d": 19.745,
+   "off": 0.094,
+   "file": "c1-93a8c0db19.mp3",
+   "cues": {
+    "sun": 97.041,
+    "out": 100.67,
+    "stops": 106.893,
+    "five": 109.098,
+    "mercury": 111.262
+   },
+   "say": "And here is the heart of it. Put a black ball in the sunlight. It warms up. And the warmer it is, the more it sends out. Until, at one moment, what goes out is exactly what comes in. And there it stops. Near the Earth, at five degrees. Near the planet Mercury, at a hundred and seventy-three.",
+   "cap": "וזה לב העניין. שימו כדור שחור באור השמש. הוא מתחמם. וככל שהוא חם יותר, הוא שולח יותר החוצה. עד שברגע מסוים יוצא בדיוק מה שנכנס. ושם הוא נעצר. ליד כדור הארץ, על 5 מעלות. ליד כוכב חמה, על 173."
+  },
+  {
+   "id": "c2",
+   "t": 116.244,
+   "d": 7.917,
+   "off": 0.121,
+   "file": "c2-3314dae9eb.mp3",
+   "cues": {
+    "mass": 118.032,
+    "heavy": 122.507
+   },
+   "say": "How fast it gets there depends on its mass. A thin plate follows every sunset. A heavy one hardly feels it.",
+   "cap": "כמה מהר הוא מגיע לשם, תלוי במסה. לוח דק מרגיש כל שקיעה. לוח כבד כמעט לא שם לב."
+  },
+  {
+   "id": "n1",
+   "t": 126.161,
+   "d": 21.989,
+   "off": 0.108,
+   "file": "n1-6c2c24f098.mp3",
+   "cues": {
+    "light": 132.962,
+    "black": 138.728,
+    "white": 143.298,
+    "thousand": 147.585
+   },
+   "say": "With this rule, we can fly to the Sun. Where Parker flies, the sunlight is almost five hundred times stronger than here. Six hundred and fifty thousand watts on every square metre. A black plate would stop at almost sixteen hundred degrees. The shield is painted white, and throws much of this light back. So it stops at about a thousand.",
+   "cap": "עם הכלל הזה אפשר לטוס לשמש. במקום שבו Parker עוברת, האור חזק כמעט פי 500 מאשר כאן. 650,000 ואט על כל מטר רבוע. לוח שחור היה נעצר על כמעט 1,600 מעלות. המגן צבוע בלבן, ומחזיר הרבה מהאור הזה. לכן הוא נעצר בערך על אלף."
+  },
+  {
+   "id": "d1",
+   "t": 150.45,
+   "d": 22.312,
+   "off": 0.094,
+   "file": "d1-8e3976ef84.mp3",
+   "cues": {
+    "million": 151.337,
+    "oven": 158.38,
+    "water": 163.743,
+    "little": 168.407
+   },
+   "say": "And the gas of a million degrees? That is only how fast its particles move, and there are almost none of them. Think of an oven, at two hundred degrees. You can put your hand inside, for a moment. Into water at one hundred, never. The air is hotter, but so little of it touches you. And around Parker, there is almost nothing.",
+   "cap": "והגז של מיליון המעלות? זו רק המהירות של החלקיקים שלו, וכמעט אין שם חלקיקים. חשבו על תנור של 200 מעלות. אפשר להכניס אליו יד, לרגע. למים של 100, אף פעם. האוויר חם יותר, אבל כל כך מעט ממנו נוגע בכם. ומסביב ל-Parker אין כמעט כלום."
+  },
+  {
+   "id": "e1",
+   "t": 174.962,
+   "d": 17.124,
+   "off": 0.108,
+   "file": "e1-ae577eade8.mp3",
+   "cues": {
+    "glows": 178.752,
+    "foam": 184.706,
+    "hand": 187.166,
+    "thirty": 191.306
+   },
+   "say": "So the light is the only enemy. The shield takes it, and glows. It sends it all back to space. Inside it there are eleven centimetres of carbon foam. A flame on one side. A hand on the other. Behind the shield, the instruments stay at thirty degrees.",
+   "cap": "אז האור הוא האויב היחיד. המגן סופג אותו, וזוהר. הוא שולח את הכול בחזרה לחלל. בתוכו יש 11 סנטימטרים של קצף פחמן. להבה בצד אחד. יד בצד השני. מאחורי המגן, המכשירים נשארים על 30 מעלות."
+  },
+  {
+   "id": "e2",
+   "t": 194.085,
+   "d": 5.269,
+   "off": 0.094,
+   "file": "e2-29646bc643.mp3",
+   "cues": {
+    "because": 194.972,
+    "light": 198.897
+   },
+   "say": "It did not melt, because it shines. All that comes in, goes out again, as light.",
+   "cap": "היא לא נמסה, כי היא זוהרת. כל מה שנכנס יוצא שוב, כאור."
+  },
+  {
+   "id": "t1",
+   "t": 201.554,
+   "d": 5.981,
+   "off": 0.175,
+   "file": "t1-ccddef16b6.mp3",
+   "cues": {
+    "one": 203.221
+   },
+   "say": "Three things to take with you. Everything shines. And the hotter it is, the shorter its waves.",
+   "cap": "שלושה דברים לקחת. הכול זוהר. וככל שהוא חם יותר, הגלים שלו קצרים יותר."
+  },
+  {
+   "id": "t2",
+   "t": 208.335,
+   "d": 4.167,
+   "off": 0.108,
+   "file": "t2-34307bc11b.mp3",
+   "cues": {
+    "two": 208.335
+   },
+   "say": "A little hotter means much more heat going out. The fourth power.",
+   "cap": "קצת יותר חם, והרבה יותר חום יוצא. חזקת ארבע."
+  },
+  {
+   "id": "t3",
+   "t": 213.302,
+   "d": 4.785,
+   "off": 0.108,
+   "file": "t3-f0b91d2217.mp3",
+   "cues": {
+    "three": 213.302
+   },
+   "say": "And in the Sun, a body warms up until what goes out is what comes in.",
+   "cap": "ובשמש, גוף מתחמם עד שיוצא ממנו מה שנכנס."
+  },
+  {
+   "id": "t4",
+   "t": 219.287,
+   "d": 6.438,
+   "off": 0.094,
+   "file": "t4-1fed991fd4.mp3",
+   "cues": {
+    "goes": 225.147
+   },
+   "say": "Now start from the heat of the Sun, go down to the heat of your own body, and watch where the light goes.",
+   "cap": "עכשיו התחילו מהחום של השמש, רדו עד החום של הגוף שלכם, ותראו לאן האור הולך."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   8.158,
+   [
+    "זה אמיתי. התמונות האלה צולמו ב-25",
+    "בדצמבר 2024, מתוך האטמוספרה של השמש."
+   ]
+  ],
+  [
+   8.158,
+   12.784,
+   [
+    "הגז בעננים האלה חם בערך מיליון מעלות."
+   ]
+  ],
+  [
+   13.834,
+   18.539,
+   [
+    "המצלמה נמצאת על חללית קטנה,",
+    "Parker Solar Probe."
+   ]
+  ],
+  [
+   18.539,
+   25.019,
+   [
+    "יום קודם היא עברה 6 מיליון ק\"מ מפני",
+    "השמש, קרוב יותר מכל דבר שבנינו."
+   ]
+  ],
+  [
+   25.019,
+   29.368,
+   [
+    "אחר כך באו יומיים של שקט. ואז, אות קצר אחד."
+   ]
+  ],
+  [
+   29.368,
+   31.139,
+   [
+    "הכול בסדר."
+   ]
+  ],
+  [
+   32.489,
+   37.677,
+   [
+    "ברזל נמס בערך ב-1,500 מעלות.",
+    "כאן הגז מסביב חם מיליון מעלות."
+   ]
+  ],
+  [
+   37.677,
+   40.022,
+   [
+    "אז למה היא לא נמסה?"
+   ]
+  ],
+  [
+   42.172,
+   47.313,
+   [
+    "נתחיל במשהו פשוט. כל דבר חם",
+    "זוהר. חממו חתיכת ברזל."
+   ]
+  ],
+  [
+   47.313,
+   51.719,
+   [
+    "ב-600 מעלות היא אדומה כהה. חם יותר, כתומה."
+   ]
+  ],
+  [
+   51.719,
+   57.945,
+   [
+    "ואז צהובה. ככל שגוף חם יותר,",
+    "הגלים של האור שלו קצרים יותר."
+   ]
+  ],
+  [
+   59.395,
+   65.49,
+   [
+    "וגם אתם זוהרים, ממש עכשיו. ב-37",
+    "מעלות הגלים ארוכים מדי בשביל העין."
+   ]
+  ],
+  [
+   65.49,
+   68.379,
+   [
+    "לאור הזה קוראים תת-אדום."
+   ]
+  ],
+  [
+   69.929,
+   75.06,
+   [
+    "עכשיו, כמה ממנו יוצא. קחו",
+    "מקרן מ-20 מעלות ל-60."
+   ]
+  ],
+  [
+   75.06,
+   82.128,
+   [
+    "כשסופרים מהאפס האמיתי, הקור הגדול",
+    "ביותר שיש, זה רק 14 אחוז יותר חם."
+   ]
+  ],
+  [
+   82.128,
+   88.905,
+   [
+    "אבל החום שיוצא גדל ב-67 אחוז. הוא",
+    "הולך לפי הטמפרטורה בחזקת ארבע."
+   ]
+  ],
+  [
+   88.905,
+   92.449,
+   [
+    "קצת יותר חם, הרבה יותר אור."
+   ]
+  ],
+  [
+   94.199,
+   99.69,
+   [
+    "וזה לב העניין. שימו כדור",
+    "שחור באור השמש. הוא מתחמם."
+   ]
+  ],
+  [
+   99.69,
+   107.493,
+   [
+    "וככל שהוא חם יותר, הוא שולח יותר החוצה.",
+    "עד שברגע מסוים יוצא בדיוק מה שנכנס."
+   ]
+  ],
+  [
+   107.493,
+   114.394,
+   [
+    "ושם הוא נעצר. ליד כדור הארץ, על",
+    "5 מעלות. ליד כוכב חמה, על 173."
+   ]
+  ],
+  [
+   116.144,
+   121.639,
+   [
+    "כמה מהר הוא מגיע לשם, תלוי במסה.",
+    "לוח דק מרגיש כל שקיעה."
+   ]
+  ],
+  [
+   121.639,
+   124.511,
+   [
+    "לוח כבד כמעט לא שם לב."
+   ]
+  ],
+  [
+   126.061,
+   131.418,
+   [
+    "עם הכלל הזה אפשר לטוס לשמש.",
+    "במקום שבו Parker עוברת,"
+   ]
+  ],
+  [
+   131.418,
+   137.434,
+   [
+    "האור חזק כמעט פי 500 מאשר כאן.",
+    "650,000 ואט על כל מטר רבוע."
+   ]
+  ],
+  [
+   137.434,
+   145.236,
+   [
+    "לוח שחור היה נעצר על כמעט 1,600 מעלות.",
+    "המגן צבוע בלבן, ומחזיר הרבה מהאור הזה."
+   ]
+  ],
+  [
+   145.236,
+   148.5,
+   [
+    "לכן הוא נעצר בערך על אלף."
+   ]
+  ],
+  [
+   150.35,
+   157.699,
+   [
+    "והגז של מיליון המעלות? זו רק המהירות של",
+    "החלקיקים שלו, וכמעט אין שם חלקיקים."
+   ]
+  ],
+  [
+   157.699,
+   163.053,
+   [
+    "חשבו על תנור של 200 מעלות.",
+    "אפשר להכניס אליו יד, לרגע."
+   ]
+  ],
+  [
+   163.053,
+   169.495,
+   [
+    "למים של 100, אף פעם. האוויר חם יותר,",
+    "אבל כל כך מעט ממנו נוגע בכם."
+   ]
+  ],
+  [
+   169.495,
+   173.112,
+   [
+    "ומסביב ל-Parker אין כמעט כלום."
+   ]
+  ],
+  [
+   174.862,
+   179.519,
+   [
+    "אז האור הוא האויב היחיד.",
+    "המגן סופג אותו, וזוהר."
+   ]
+  ],
+  [
+   179.519,
+   185.583,
+   [
+    "הוא שולח את הכול בחזרה לחלל. בתוכו",
+    "יש 11 סנטימטרים של קצף פחמן."
+   ]
+  ],
+  [
+   185.583,
+   192.435,
+   [
+    "להבה בצד אחד. יד בצד השני. מאחורי",
+    "המגן, המכשירים נשארים על 30 מעלות."
+   ]
+  ],
+  [
+   193.985,
+   199.704,
+   [
+    "היא לא נמסה, כי היא זוהרת.",
+    "כל מה שנכנס יוצא שוב, כאור."
+   ]
+  ],
+  [
+   201.454,
+   207.885,
+   [
+    "שלושה דברים לקחת. הכול זוהר. וככל",
+    "שהוא חם יותר, הגלים שלו קצרים יותר."
+   ]
+  ],
+  [
+   208.235,
+   212.852,
+   [
+    "קצת יותר חם, והרבה יותר חום יוצא. חזקת ארבע."
+   ]
+  ],
+  [
+   213.202,
+   218.437,
+   [
+    "ובשמש, גוף מתחמם עד שיוצא ממנו מה שנכנס."
+   ]
+  ],
+  [
+   219.187,
+   226.075,
+   [
+    "עכשיו התחילו מהחום של השמש, רדו עד החום",
+    "של הגוף שלכם, ותראו לאן האור הולך."
+   ]
+  ]
+ ],
+ "clips": {
+  "wispr": 168,
+  "way": 168,
+  "face": 132,
+  "back": 102,
+  "loops": 240,
+  "torch": 192,
+  "glow": 63,
+  "hand": 87
+ }
+}

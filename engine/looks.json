@@ -122,22 +122,18 @@
       "vio": "#D98CD2", "onvio": "#001212", "vios": "#40213D", "vioi": "#F2C2ED"}}
   ],
   "skies": [
-    {"id": "stars", "n": "כוכבים"},
-    {"id": "milky", "n": "שביל החלב"},
-    {"id": "moon", "n": "פני הירח"},
-    {"id": "mars", "n": "מפת מאדים"},
-    {"id": "earth", "n": "אורות בלילה"},
-    {"id": "jupiter", "n": "ענני צדק"},
-    {"id": "orbits", "n": "מסלולים"}
-  ],
-  "worlds": [
-    {"id": "winter", "n": "שמי החורף", "c": "night", "b": "stars"},
-    {"id": "galaxy", "n": "שביל החלב", "c": "purple", "b": "milky"},
-    {"id": "moon", "n": "על הירח", "c": "mono", "b": "moon"},
-    {"id": "mars", "n": "מאדים", "c": "mars", "b": "mars"},
-    {"id": "earth", "n": "כדור הארץ בלילה", "c": "sky", "b": "earth"},
-    {"id": "jupiter", "n": "צדק", "c": "mint", "b": "jupiter"},
-    {"id": "orbits", "n": "מסלולים", "c": "navy", "b": "orbits"},
-    {"id": "campus", "n": "כמו בהתחלה", "c": "campus", "b": "none"}
+    {"id": "mars", "n": "מאדים", "c": "mars"},
+    {"id": "moon", "n": "הירח", "c": "mono"},
+    {"id": "jupiter", "n": "צדק", "c": "mint"},
+    {"id": "saturn", "n": "שבתאי", "c": "navy"},
+    {"id": "sun", "n": "השמש", "c": "yellow"},
+    {"id": "nebula", "n": "ערפילית", "c": "sky"},
+    {"id": "bubble", "n": "בועת גז", "c": "teal"},
+    {"id": "galaxy", "n": "גלקסיה", "c": "berry"},
+    {"id": "milky", "n": "שביל החלב", "c": "lilac"},
+    {"id": "stars", "n": "קבוצות כוכבים", "c": "campus"},
+    {"id": "aurora", "n": "זוהר הקוטב", "c": "aurora"},
+    {"id": "earth", "n": "אורות הלילה", "c": "night"},
+    {"id": "trails", "n": "שובלי כוכבים", "c": "orange"}
   ]
 }

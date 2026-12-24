@@ -1,0 +1,548 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 237.72,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 14.126,
+   "off": 0.108,
+   "file": "o1-c95f3ca399.mp3",
+   "cues": {
+    "one": 5.27,
+    "lamp": 11.506,
+    "line": 12.918
+   },
+   "say": "September, nineteen sixty-four. A new satellite, Nimbus one, flies over the Atlantic Ocean, in the middle of the night. There is no sun below it, and no lamp on board. And line by line, it draws this.",
+   "cap": "ספטמבר 1964. לוויין חדש, Nimbus 1, טס מעל האוקיינוס האטלנטי באמצע הלילה. אין מתחתיו שמש, ואין עליו פנס. ושורה אחרי שורה, הוא מצייר את זה."
+  },
+  {
+   "id": "o2",
+   "t": 18.426,
+   "d": 11.384,
+   "off": 0.108,
+   "file": "o2-900ccef36d.mp3",
+   "cues": {
+    "storm": 18.467,
+    "eye": 21.276,
+    "who": 28.87
+   },
+   "say": "A hurricane. You can see its arms, and the eye in the middle, shining. Before this satellite, hurricanes were seen from space only by day. So who lit the storm?",
+   "cap": "סופת הוריקן. רואים את הזרועות שלה, ואת העין באמצע, זוהרת. לפני הלוויין הזה ראו סופות כאלה מהחלל רק ביום. אז מי האיר את הסופה?"
+  },
+  {
+   "id": "s1",
+   "t": 32.411,
+   "d": 12.93,
+   "off": 0.094,
+   "file": "s1-9d22112f49.mp3",
+   "cues": {
+    "sun": 37.424,
+    "watts": 43.042
+   },
+   "say": "Let us fly with our own satellite, and ask who warms it. The first answer is easy. The Sun. Every square metre that faces it gets thirteen hundred and sixty-one watts, like a small electric heater.",
+   "cap": "נטוס עם הלוויין שלנו, ונשאל מי מחמם אותו. התשובה הראשונה קלה. השמש. כל מטר רבוע שפונה אליה מקבל 1,361 ואט, כמו תנור חשמלי קטן."
+  },
+  {
+   "id": "s3",
+   "t": 46.741,
+   "d": 4.987,
+   "off": 0.121,
+   "file": "s3-28ae40fed5.mp3",
+   "cues": {
+    "turns": 51.123
+   },
+   "say": "The satellite turns once in every orbit, so its sides take turns.",
+   "cap": "הלוויין מסתובב פעם אחת בכל הקפה, ולכן הדפנות שלו מתחלפות."
+  },
+  {
+   "id": "s4",
+   "t": 54.727,
+   "d": 5.685,
+   "off": 0.108,
+   "file": "s4-10b8bf357b.mp3",
+   "cues": {
+    "one": 54.956,
+    "out": 60.063
+   },
+   "say": "Only one side never sees the Sun at all. Remember it. This is where the heat will go out.",
+   "cap": "רק דופן אחת לא רואה שמש אף פעם. זכרו אותה. משם החום יצא."
+  },
+  {
+   "id": "s2",
+   "t": 62.313,
+   "d": 16.573,
+   "off": 0.108,
+   "file": "s2-ecc221776d.mp3",
+   "cues": {
+    "january": 66.023,
+    "distance": 77.864
+   },
+   "say": "And a small surprise. For a satellite, summer is in January. That is when the Earth is closest to the Sun, five million kilometres closer than in July. On the ground, the tilt of the Earth decides. Up here, only the distance counts.",
+   "cap": "והפתעה קטנה. אצל לוויין, הקיץ הוא בינואר. אז כדור הארץ הכי קרוב לשמש, קרוב ב-5 מיליון ק\"מ יותר מאשר ביולי. על הקרקע קובעת הנטייה של כדור הארץ. כאן למעלה קובע רק המרחק."
+  },
+  {
+   "id": "m1",
+   "t": 80.685,
+   "d": 16.237,
+   "off": 0.108,
+   "file": "m1-deb97ef4ff.mp3",
+   "cues": {
+    "mirror": 84.57,
+    "albedo": 91.559,
+    "below": 96.452
+   },
+   "say": "The second source is under us. By day, the Earth is a mirror. Clouds, snow and sand throw back about a third of the sunlight. This share is called the albedo. Over the day side, it brings us more than two hundred watts, from below.",
+   "cap": "המקור השני נמצא מתחתינו. ביום, כדור הארץ הוא מראה. עננים, שלג וחול מחזירים בערך שליש מאור השמש. החלק הזה נקרא אלבדו. מעל הצד המואר הוא מביא לנו יותר מ-200 ואט, מלמטה."
+  },
+  {
+   "id": "w1",
+   "t": 98.722,
+   "d": 13.575,
+   "off": 0.094,
+   "file": "w1-a302b9eaad.mp3",
+   "cues": {
+    "shadow": 99.838,
+    "zero": 105.442,
+    "left": 109.743
+   },
+   "say": "Now we fly into the shadow. The Sun is gone. The mirror is dark. So the heat from below should be zero. But the meter never gets there. On average, a hundred and eighty-nine watts keep coming. All night long.",
+   "cap": "עכשיו נכנסים לצל. השמש נעלמה. המראה חשוכה. אז החום מלמטה היה צריך להיות אפס. אבל המד לא מגיע לשם. בממוצע, 189 ואט ממשיכים להגיע. כל הלילה."
+  },
+  {
+   "id": "w2",
+   "t": 114.197,
+   "d": 17.634,
+   "off": 0.108,
+   "file": "w2-782fb2afcf.mp3",
+   "cues": {
+    "warm": 115.891,
+    "infrared": 121.805,
+    "desert": 126.764,
+    "clouds": 130.837
+   },
+   "say": "Because the Earth itself is warm, and every warm thing shines. This light is called Earth infrared. Our eyes can not see it, but a satellite can. A hot desert shines strongly. High clouds are frozen on top, so they shine only a little.",
+   "cap": "כי כדור הארץ עצמו חם, וכל דבר חם זוהר. האור הזה נקרא קרינת כדור הארץ. העיניים שלנו לא רואות אותו, אבל לוויין רואה. מדבר לוהט זוהר חזק. עננים גבוהים קפואים למעלה, ולכן הם זוהרים רק מעט."
+  },
+  {
+   "id": "i1",
+   "t": 133.932,
+   "d": 22.406,
+   "off": 0.094,
+   "file": "i1-b4786541a9.mp3",
+   "cues": {
+    "inside": 135.222,
+    "heat": 141.983,
+    "radio": 146.499,
+    "box": 154.469
+   },
+   "say": "And the fourth source is inside. A camera of two hundred watts does not turn electricity into pictures. It turns it into heat. So does the computer, and so does every motor. Only the radio sends some of its energy away. So a satellite of two hundred watts is a heater of two hundred watts, in a closed box, for seven years.",
+   "cap": "והמקור הרביעי נמצא בפנים. מצלמה של 200 ואט לא הופכת חשמל לתמונות. היא הופכת אותו לחום. כך גם המחשב, וכך כל מנוע. רק המשדר שולח חלק מהאנרגיה שלו החוצה. לכן לוויין של 200 ואט הוא תנור של 200 ואט, בקופסה סגורה, שבע שנים."
+  },
+  {
+   "id": "n1",
+   "t": 158.238,
+   "d": 22.984,
+   "off": 0.108,
+   "file": "n1-d40e51352e.mp3",
+   "cues": {
+    "base": 165.939,
+    "cam": 167.606,
+    "tx": 174.326,
+    "more": 176.356,
+    "sum": 178.197
+   },
+   "say": "Let us add it up, on average. The things that never sleep, the computer, the wheels, the receiver, take a hundred and twenty-five watts. The camera takes two hundred, but only fifteen percent of the time. That makes thirty. The transmitter adds fifteen, and the heaters another thirty. Together, two hundred watts. And almost all of it has to get out.",
+   "cap": "בואו נחבר, בממוצע. מה שאף פעם לא ישן, המחשב, הגלגלים, המקלט, לוקח 125 ואט. המצלמה לוקחת 200, אבל רק 15% מהזמן. אלה 30. המשדר מוסיף 15, והמחממים עוד 30. ביחד, 200 ואט. וכמעט הכול צריך לצאת החוצה."
+  },
+  {
+   "id": "e1",
+   "t": 183.521,
+   "d": 14.422,
+   "off": 0.108,
+   "file": "e1-c84eb2ea9e.mp3",
+   "cues": {
+    "again": 184.61,
+    "sea": 185.497,
+    "dark": 192.298,
+    "eye": 194.744
+   },
+   "say": "Now look at the storm again. The sea is warm, so it shines. The tops of the clouds are high, and frozen, so they stay dark. And in the middle, through the eye, the warm sea shines again.",
+   "cap": "עכשיו הסתכלו שוב על הסופה. הים חם, ולכן הוא זוהר. ראשי העננים גבוהים וקפואים, ולכן הם נשארים כהים. ובאמצע, דרך העין, זוהר שוב הים החם."
+  },
+  {
+   "id": "e2",
+   "t": 199.843,
+   "d": 9.973,
+   "off": 0.094,
+   "file": "e2-9220c7abd2.mp3",
+   "cues": {
+    "light": 200.623,
+    "itself": 204.185
+   },
+   "say": "Nobody turned on a light. This picture is made of the heat of the Earth itself. The same heat that warms our satellite from below, day and night.",
+   "cap": "אף אחד לא הדליק אור. התמונה הזאת עשויה מהחום של כדור הארץ עצמו. אותו חום שמחמם את הלוויין שלנו מלמטה, ביום ובלילה."
+  },
+  {
+   "id": "t1",
+   "t": 212.017,
+   "d": 6.142,
+   "off": 0.202,
+   "file": "t1-6ed26ae3bc.mp3",
+   "cues": {
+    "one": 213.791
+   },
+   "say": "Three things to take with you. The Sun hits a different side at every moment. And one side, never.",
+   "cap": "שלושה דברים לקחת. השמש פוגעת בכל רגע בדופן אחרת. ובדופן אחת, אף פעם."
+  },
+  {
+   "id": "t2",
+   "t": 218.959,
+   "d": 5.376,
+   "off": 0.108,
+   "file": "t2-2bd32cf96d.mp3",
+   "cues": {
+    "two": 218.959
+   },
+   "say": "The Earth warms us twice. By day as a mirror, and always, by its own heat.",
+   "cap": "כדור הארץ מחמם אותנו פעמיים. ביום כמו מראה, ותמיד, בחום שלו."
+  },
+  {
+   "id": "t3",
+   "t": 225.135,
+   "d": 4.368,
+   "off": 0.121,
+   "file": "t3-e2b5bd0ec2.mp3",
+   "cues": {
+    "three": 225.135
+   },
+   "say": "And almost every watt of electricity ends as heat, inside.",
+   "cap": "וכמעט כל ואט של חשמל נגמר כחום, בפנים."
+  },
+  {
+   "id": "t4",
+   "t": 230.704,
+   "d": 5.417,
+   "off": 0.108,
+   "file": "t4-d02e39a37e.mp3",
+   "cues": {},
+   "say": "Now fly one orbit yourself, and find the side that never sees the Sun.",
+   "cap": "עכשיו טוסו הקפה אחת בעצמכם, ומצאו את הדופן שלא רואה שמש אף פעם."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   8.098,
+   [
+    "ספטמבר 1964. לוויין חדש, Nimbus 1, טס",
+    "מעל האוקיינוס האטלנטי באמצע הלילה."
+   ]
+  ],
+  [
+   8.098,
+   15.176,
+   [
+    "אין מתחתיו שמש, ואין עליו פנס.",
+    "ושורה אחרי שורה, הוא מצייר את זה."
+   ]
+  ],
+  [
+   18.326,
+   23.458,
+   [
+    "סופת הוריקן. רואים את הזרועות",
+    "שלה, ואת העין באמצע, זוהרת."
+   ]
+  ],
+  [
+   23.458,
+   27.693,
+   [
+    "לפני הלוויין הזה ראו סופות כאלה מהחלל רק ביום."
+   ]
+  ],
+  [
+   27.693,
+   30.161,
+   [
+    "אז מי האיר את הסופה?"
+   ]
+  ],
+  [
+   32.311,
+   38.683,
+   [
+    "נטוס עם הלוויין שלנו, ונשאל מי",
+    "מחמם אותו. התשובה הראשונה קלה."
+   ]
+  ],
+  [
+   38.683,
+   45.691,
+   [
+    "השמש. כל מטר רבוע שפונה אליה מקבל",
+    "1,361 ואט, כמו תנור חשמלי קטן."
+   ]
+  ],
+  [
+   46.641,
+   52.077,
+   [
+    "הלוויין מסתובב פעם אחת בכל הקפה,",
+    "ולכן הדפנות שלו מתחלפות."
+   ]
+  ],
+  [
+   54.627,
+   58.772,
+   [
+    "רק דופן אחת לא רואה שמש אף פעם. זכרו אותה."
+   ]
+  ],
+  [
+   58.772,
+   60.763,
+   [
+    "משם החום יצא."
+   ]
+  ],
+  [
+   62.213,
+   69.046,
+   [
+    "והפתעה קטנה. אצל לוויין, הקיץ הוא",
+    "בינואר. אז כדור הארץ הכי קרוב לשמש,"
+   ]
+  ],
+  [
+   69.046,
+   76.152,
+   [
+    "קרוב ב-5 מיליון ק\"מ יותר מאשר ביולי.",
+    "על הקרקע קובעת הנטייה של כדור הארץ."
+   ]
+  ],
+  [
+   76.152,
+   79.235,
+   [
+    "כאן למעלה קובע רק המרחק."
+   ]
+  ],
+  [
+   80.585,
+   85.612,
+   [
+    "המקור השני נמצא מתחתינו.",
+    "ביום, כדור הארץ הוא מראה."
+   ]
+  ],
+  [
+   85.612,
+   90.1,
+   [
+    "עננים, שלג וחול מחזירים בערך שליש מאור השמש."
+   ]
+  ],
+  [
+   90.1,
+   97.272,
+   [
+    "החלק הזה נקרא אלבדו. מעל הצד המואר",
+    "הוא מביא לנו יותר מ-200 ואט, מלמטה."
+   ]
+  ],
+  [
+   98.622,
+   102.884,
+   [
+    "עכשיו נכנסים לצל. השמש נעלמה. המראה חשוכה."
+   ]
+  ],
+  [
+   102.884,
+   108.212,
+   [
+    "אז החום מלמטה היה צריך להיות",
+    "אפס. אבל המד לא מגיע לשם."
+   ]
+  ],
+  [
+   108.212,
+   112.647,
+   [
+    "בממוצע, 189 ואט ממשיכים להגיע. כל הלילה."
+   ]
+  ],
+  [
+   114.097,
+   120.748,
+   [
+    "כי כדור הארץ עצמו חם, וכל דבר חם זוהר.",
+    "האור הזה נקרא קרינת כדור הארץ."
+   ]
+  ],
+  [
+   120.748,
+   125.181,
+   [
+    "העיניים שלנו לא רואות אותו, אבל לוויין רואה."
+   ]
+  ],
+  [
+   125.181,
+   132.182,
+   [
+    "מדבר לוהט זוהר חזק. עננים גבוהים",
+    "קפואים למעלה, ולכן הם זוהרים רק מעט."
+   ]
+  ],
+  [
+   133.832,
+   140.546,
+   [
+    "והמקור הרביעי נמצא בפנים. מצלמה של",
+    "200 ואט לא הופכת חשמל לתמונות."
+   ]
+  ],
+  [
+   140.546,
+   145.463,
+   [
+    "היא הופכת אותו לחום. כך גם המחשב, וכך כל מנוע."
+   ]
+  ],
+  [
+   145.463,
+   153.595,
+   [
+    "רק המשדר שולח חלק מהאנרגיה שלו החוצה. לכן",
+    "לוויין של 200 ואט הוא תנור של 200 ואט,"
+   ]
+  ],
+  [
+   153.595,
+   156.688,
+   [
+    "בקופסה סגורה, שבע שנים."
+   ]
+  ],
+  [
+   158.138,
+   166.727,
+   [
+    "בואו נחבר, בממוצע. מה שאף פעם לא ישן,",
+    "המחשב, הגלגלים, המקלט, לוקח 125 ואט."
+   ]
+  ],
+  [
+   166.727,
+   171.988,
+   [
+    "המצלמה לוקחת 200, אבל רק 15% מהזמן. אלה 30."
+   ]
+  ],
+  [
+   171.988,
+   177.678,
+   [
+    "המשדר מוסיף 15, והמחממים",
+    "עוד 30. ביחד, 200 ואט."
+   ]
+  ],
+  [
+   177.678,
+   181.571,
+   [
+    "וכמעט הכול צריך לצאת החוצה."
+   ]
+  ],
+  [
+   183.421,
+   188.746,
+   [
+    "עכשיו הסתכלו שוב על הסופה.",
+    "הים חם, ולכן הוא זוהר."
+   ]
+  ],
+  [
+   188.746,
+   193.974,
+   [
+    "ראשי העננים גבוהים וקפואים,",
+    "ולכן הם נשארים כהים."
+   ]
+  ],
+  [
+   193.974,
+   198.293,
+   [
+    "ובאמצע, דרך העין, זוהר שוב הים החם."
+   ]
+  ],
+  [
+   199.743,
+   205.304,
+   [
+    "אף אחד לא הדליק אור. התמונה הזאת",
+    "עשויה מהחום של כדור הארץ עצמו."
+   ]
+  ],
+  [
+   205.304,
+   210.167,
+   [
+    "אותו חום שמחמם את הלוויין",
+    "שלנו מלמטה, ביום ובלילה."
+   ]
+  ],
+  [
+   211.917,
+   216.184,
+   [
+    "שלושה דברים לקחת. השמש",
+    "פוגעת בכל רגע בדופן אחרת."
+   ]
+  ],
+  [
+   216.184,
+   218.509,
+   [
+    "ובדופן אחת, אף פעם."
+   ]
+  ],
+  [
+   218.859,
+   224.685,
+   [
+    "כדור הארץ מחמם אותנו פעמיים.",
+    "ביום כמו מראה, ותמיד, בחום שלו."
+   ]
+  ],
+  [
+   225.035,
+   229.854,
+   [
+    "וכמעט כל ואט של חשמל נגמר כחום, בפנים."
+   ]
+  ],
+  [
+   230.604,
+   236.47,
+   [
+    "עכשיו טוסו הקפה אחת בעצמכם, ומצאו",
+    "את הדופן שלא רואה שמש אף פעם."
+   ]
+  ]
+ ],
+ "clips": {
+  "night": 408,
+  "blue": 240
+ }
+}
