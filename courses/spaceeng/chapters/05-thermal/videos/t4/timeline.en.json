@@ -1,0 +1,645 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 285.528,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 15.659,
+   "off": 0.108,
+   "file": "o1-2506059673.mp3",
+   "cues": {
+    "car": 1.063,
+    "dust": 7.77,
+    "fender": 14.517
+   },
+   "say": "This is a car, driving on the Moon, in nineteen seventy-two. There is no air here, so nothing stops the dust. Every wheel throws it up, and it rains back down. That is why, above each wheel, there is a fender, like on any car.",
+   "cap": "זו מכונית שנוסעת על הירח, ב-1972. אין כאן אוויר, ולכן שום דבר לא עוצר את האבק. כל גלגל זורק אותו למעלה, והוא יורד כמו גשם. בגלל זה, מעל כל גלגל יש כנף, כמו בכל מכונית."
+  },
+  {
+   "id": "o2",
+   "t": 17.759,
+   "d": 15.04,
+   "off": 0.094,
+   "file": "o2-8ae5c2968f.mp3",
+   "cues": {
+    "hammer": 20.595,
+    "everything": 27.194,
+    "tape": 31.656
+   },
+   "say": "In December, on Apollo 17, a hammer in Gene Cernan's pocket caught one of them, and tore half of it off. Now the dust came down on everything. He tried tape. But with dust on every surface, the tape did not hold.",
+   "cap": "בדצמבר, באפולו 17, פטיש בכיס של ג'ין סרנן נתפס באחת הכנפיים, ותלש חצי ממנה. עכשיו האבק ירד על הכול. הוא ניסה סרט הדבקה. אבל עם אבק על כל משטח, הסרט לא החזיק."
+  },
+  {
+   "id": "o3",
+   "t": 34.399,
+   "d": 12.487,
+   "off": 0.108,
+   "file": "o3-9d46dd74c7.mp3",
+   "cues": {
+    "houston": 36.496,
+    "maps": 40.918,
+    "why": 44.399
+   },
+   "say": "So while the crew slept, a team in Houston built a new fender, out of what was already on the Moon. Four maps, grey tape, and two clamps. So why was a little dust such an emergency?",
+   "cap": "אז בזמן שהצוות ישן, ביוסטון בנו כנף חדשה, ממה שכבר היה על הירח. ארבע מפות, סרט הדבקה אפור ושני מהדקים. אז למה קצת אבק היה מקרה חירום?"
+  },
+  {
+   "id": "a1",
+   "t": 49.485,
+   "d": 20.914,
+   "off": 0.094,
+   "file": "a1-32ba35f24d.mp3",
+   "cues": {
+    "surface": 55.897,
+    "gold": 63.894,
+    "hundred": 66.354,
+    "white": 68.491
+   },
+   "say": "Start with a surprise. On the Moon, as in orbit, there is no air to cool you. Only your surface decides how hot the Sun makes you. You would think that something shiny stays cool. So here is a ball of polished gold, in full Sun. Two hundred degrees. And a ball painted white. Minus eighty-two.",
+   "cap": "נתחיל בהפתעה. על הירח, כמו במסלול, אין אוויר שיקרר. רק פני השטח קובעים כמה השמש תחמם אתכם. נראה הגיוני שמשהו מבריק יישאר קריר. אז הנה כדור של זהב מבריק, מול השמש. 200 מעלות. וכדור צבוע בלבן. מינוס 82."
+  },
+  {
+   "id": "a2",
+   "t": 72.799,
+   "d": 19.583,
+   "off": 0.094,
+   "file": "a2-6e2819d9d4.mp3",
+   "cues": {
+    "two": 73.74,
+    "takes": 76.025,
+    "gives": 77.719,
+    "nothing": 81.603,
+    "fifth": 85.205,
+    "names": 89.856
+   },
+   "say": "Every surface has two numbers. How much sunlight it takes in. And how much heat it gives out. Gold takes in only a quarter. But it gives out almost nothing, so what comes in, stays. White paint takes in a fifth, and gives out ninety percent. Engineers call these numbers absorptivity and emissivity.",
+   "cap": "לכל משטח יש שני מספרים. כמה אור שמש הוא קולט. וכמה חום הוא פולט. הזהב קולט רק רבע. אבל הוא פולט כמעט כלום, אז מה שנכנס נשאר. צבע לבן קולט חמישית, ופולט תשעים אחוז. למספרים האלה קוראים מקדם בליעה ומקדם פליטה."
+  },
+  {
+   "id": "b1",
+   "t": 94.383,
+   "d": 16.089,
+   "off": 0.108,
+   "file": "b1-c364d36778.mp3",
+   "cues": {
+    "lights": 97.514,
+    "short": 99.544,
+    "longer": 104.074,
+    "white": 106.883,
+    "black": 109.786
+   },
+   "say": "And the two can be so different, because these are two different lights. Sunlight comes in short waves. The heat of a plate leaves in waves twenty times longer. In sunlight, white paint is white. In its own heat, it is almost black.",
+   "cap": "והשניים יכולים להיות כל כך שונים, כי אלה שני סוגים של אור. אור השמש מגיע בגלים קצרים. החום של לוח יוצא בגלים ארוכים פי עשרים. באור השמש, צבע לבן הוא לבן. בחום של עצמו, הוא כמעט שחור."
+  },
+  {
+   "id": "b2",
+   "t": 112.471,
+   "d": 19.234,
+   "off": 0.121,
+   "file": "b2-2dfe1d1e83.mp3",
+   "cues": {
+    "tile": 113.869,
+    "silver": 116.504,
+    "glass": 120.388,
+    "eighty": 123.332,
+    "seventeen": 127.324,
+    "batteries": 130.24
+   },
+   "say": "The coldest of all is a mirror tile. A thin glass, and silver behind it. The silver throws the sunlight back. The glass gives out the heat. Eight percent in. Eighty out. In full Sun, it stops at minus a hundred and seventeen. And mirrors like these cooled the batteries of the car on the Moon.",
+   "cap": "הקר מכולם הוא אריח מראה. זכוכית דקה, ומאחוריה כסף. הכסף מחזיר את אור השמש. הזכוכית פולטת את החום. שמונה אחוזים נכנסים. שמונים יוצאים. מול השמש הוא נעצר על מינוס 117. ומראות כאלה קיררו את הסוללות של המכונית על הירח."
+  },
+  {
+   "id": "c1",
+   "t": 133.705,
+   "d": 17.836,
+   "off": 0.094,
+   "file": "c1-00b38a0ee9.mp3",
+   "cues": {
+    "sun": 139.579,
+    "in": 141.568,
+    "out": 145.399,
+    "room": 148.101
+   },
+   "say": "Let us put numbers on it. One square metre of mirror, facing the Sun. Thirteen hundred and sixty-one watts arrive. Eight percent go in: a hundred and nine. At twenty degrees, it sends out three hundred and thirty-four. So there is room for two hundred and twenty-five more, from the batteries.",
+   "cap": "נשים על זה מספרים. מטר רבוע אחד של מראה, מול השמש. מגיעים 1,361 ואט. שמונה אחוזים נכנסים: 109. ב-20 מעלות יוצאים ממנה 334. אז נשאר מקום לעוד 225, מהסוללות."
+  },
+  {
+   "id": "c2",
+   "t": 153.541,
+   "d": 24.261,
+   "off": 0.094,
+   "file": "c2-ec573bde55.mp3",
+   "cues": {
+    "dust": 153.918,
+    "dark": 159.697,
+    "five": 166.27,
+    "still": 171.7,
+    "stays": 172.762,
+    "heats": 177.211
+   },
+   "say": "Now, the dust. The Moon looks bright, but only against a black sky. Its dust is as dark as an old road. On the first mission with a car, dusty mirrors like these took in not eight percent, but forty- five. Six hundred and twelve watts. Still, only three hundred and thirty-four go out. The rest stays inside. The mirror does not cool the batteries any more. It heats them.",
+   "cap": "ועכשיו, האבק. הירח נראה בהיר, אבל רק על רקע שמיים שחורים. האבק שלו כהה כמו כביש ישן. במשימה הראשונה עם מכונית, מראות מאובקות כאלה קלטו לא שמונה אחוזים, אלא 45. 612 ואט. ועדיין יוצאים רק 334. השאר נשאר בפנים. המראה כבר לא מקררת את הסוללות. היא מחממת אותן."
+  },
+  {
+   "id": "d1",
+   "t": 180.002,
+   "d": 13.965,
+   "off": 0.081,
+   "file": "d1-f5e655ea24.mp3",
+   "cues": {
+    "knew": 180.634,
+    "young": 182.865,
+    "same": 186.951,
+    "help": 191.884
+   },
+   "say": "In Houston they knew. One of the team, John Young, had driven on the Moon eight months before, and lost the same fender. The crew brushed the dust off the mirrors. It did not help. The batteries stayed hot.",
+   "cap": "ביוסטון ידעו את זה. אחד מהצוות, ג'ון יאנג, נהג על הירח שמונה חודשים קודם, ואיבד את אותה כנף. האסטרונאוטים הברישו את האבק מהמראות. זה לא עזר. הסוללות נשארו חמות."
+  },
+  {
+   "id": "d2",
+   "t": 195.767,
+   "d": 14.651,
+   "off": 0.108,
+   "file": "d2-0cd88a0cce.mp3",
+   "cues": {
+    "wall": 199.504,
+    "closed": 202.434,
+    "opened": 205.687,
+    "end": 209.894
+   },
+   "say": "And five months later, a Soviet rover touched the wall of a crater with its open lid. When the lid closed, the dust fell on the radiator. When it opened again, to the Sun, the rover overheated. That was the end of it.",
+   "cap": "וחמישה חודשים אחר כך, רכב סובייטי נגע בדופן של מכתש עם המכסה הפתוח שלו. כשהמכסה נסגר, האבק נפל על המקרן. כשהוא נפתח שוב, מול השמש, הרכב התחמם יותר מדי. זה היה הסוף שלו."
+  },
+  {
+   "id": "e1",
+   "t": 212.618,
+   "d": 20.551,
+   "off": 0.094,
+   "file": "e1-e118ff7f4e.mp3",
+   "cues": {
+    "colours": 214.997,
+    "half": 225.198,
+    "one": 230.629,
+    "last": 232.456
+   },
+   "say": "In orbit there is no dust. But colours change there too. Ultraviolet light, and vapours from the satellite itself, slowly darken them. White paint that took in a fifth takes in almost half after seven years, and a satellite that was at nine degrees is now at thirty- one. So you choose a colour by its last day.",
+   "cap": "במסלול אין אבק. אבל גם שם הצבעים משתנים. אור על-סגול, ואדים שיוצאים מהלוויין עצמו, מכהים אותם לאט. צבע לבן שקלט חמישית קולט אחרי שבע שנים כמעט חצי, ולוויין שהיה ב-9 מעלות נמצא עכשיו ב-31. לכן בוחרים צבע לפי היום האחרון שלו."
+  },
+  {
+   "id": "e2",
+   "t": 235.169,
+   "d": 9.234,
+   "off": 0.094,
+   "file": "e2-49ca78311a.mp3",
+   "cues": {
+    "turn": 238.395,
+    "fire": 243.892
+   },
+   "say": "And when one side is always in the Sun, you can turn. On the way to the Moon, Apollo rolled slowly, like meat over a fire.",
+   "cap": "וכשצד אחד תמיד בשמש, אפשר להסתובב. בדרך לירח אפולו הסתובבה לאט, כמו בשר על האש."
+  },
+  {
+   "id": "f1",
+   "t": 246.603,
+   "d": 11.237,
+   "off": 0.108,
+   "file": "f1-5dd88842d3.mp3",
+   "cues": {
+    "is": 250.46,
+    "held": 253.189,
+    "home": 255.554
+   },
+   "say": "So a little dust was an emergency, because in space, colour is the cooling. The fender of four maps held to the end. The maps came back home, and today they are in a museum.",
+   "cap": "אז קצת אבק היה מקרה חירום, כי בחלל הצבע הוא הקירור. הכנף מארבע מפות החזיקה עד הסוף. המפות חזרו הביתה, והיום הן במוזיאון."
+  },
+  {
+   "id": "t1",
+   "t": 260.039,
+   "d": 7.903,
+   "off": 0.202,
+   "file": "t1-a33a615ed6.mp3",
+   "cues": {
+    "one": 261.679
+   },
+   "say": "Three things to take with you. Every surface has two numbers: how much sunlight it takes in, and how much heat it gives out.",
+   "cap": "שלושה דברים לקחת. לכל משטח שני מספרים: כמה אור שמש הוא קולט, וכמה חום הוא פולט."
+  },
+  {
+   "id": "t2",
+   "t": 268.742,
+   "d": 6.384,
+   "off": 0.108,
+   "file": "t2-958fef517e.mp3",
+   "cues": {
+    "two": 268.742
+   },
+   "say": "Sunlight and heat are two different lights. A surface can be white for one, and black for the other.",
+   "cap": "אור השמש והחום הם שני סוגים של אור. משטח יכול להיות לבן לאחד, ושחור לאחר."
+  },
+  {
+   "id": "t3",
+   "t": 275.927,
+   "d": 2.688,
+   "off": 0.094,
+   "file": "t3-9dac2f3158.mp3",
+   "cues": {
+    "three": 275.927
+   },
+   "say": "And colours age. Choose them by their last day.",
+   "cap": "וצבעים מזדקנים. בוחרים אותם לפי היום האחרון."
+  },
+  {
+   "id": "t4",
+   "t": 279.815,
+   "d": 4.113,
+   "off": 0.094,
+   "file": "t4-18fd1fec00.mp3",
+   "cues": {
+    "coatings": 281.495
+   },
+   "say": "Now take the point on the map of coatings, and look for the coldest corner.",
+   "cap": "עכשיו קחו את הנקודה במפת הציפויים, וחפשו את הפינה הקרה ביותר."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   7.833,
+   [
+    "זו מכונית שנוסעת על הירח, ב-1972. אין כאן",
+    "אוויר, ולכן שום דבר לא עוצר את האבק."
+   ]
+  ],
+  [
+   7.833,
+   12.053,
+   [
+    "כל גלגל זורק אותו למעלה, והוא יורד כמו גשם."
+   ]
+  ],
+  [
+   12.053,
+   16.709,
+   [
+    "בגלל זה, מעל כל גלגל יש כנף, כמו בכל מכונית."
+   ]
+  ],
+  [
+   17.659,
+   24.747,
+   [
+    "בדצמבר, באפולו 17, פטיש בכיס של ג'ין",
+    "סרנן נתפס באחת הכנפיים, ותלש חצי ממנה."
+   ]
+  ],
+  [
+   24.747,
+   29.036,
+   [
+    "עכשיו האבק ירד על הכול. הוא ניסה סרט הדבקה."
+   ]
+  ],
+  [
+   29.036,
+   33.149,
+   [
+    "אבל עם אבק על כל משטח, הסרט לא החזיק."
+   ]
+  ],
+  [
+   34.299,
+   40.33,
+   [
+    "אז בזמן שהצוות ישן, ביוסטון בנו",
+    "כנף חדשה, ממה שכבר היה על הירח."
+   ]
+  ],
+  [
+   40.33,
+   47.235,
+   [
+    "ארבע מפות, סרט הדבקה אפור ושני מהדקים.",
+    "אז למה קצת אבק היה מקרה חירום?"
+   ]
+  ],
+  [
+   49.385,
+   54.805,
+   [
+    "נתחיל בהפתעה. על הירח, כמו",
+    "במסלול, אין אוויר שיקרר."
+   ]
+  ],
+  [
+   54.805,
+   62.412,
+   [
+    "רק פני השטח קובעים כמה השמש תחמם אתכם.",
+    "נראה הגיוני שמשהו מבריק יישאר קריר."
+   ]
+  ],
+  [
+   62.412,
+   67.357,
+   [
+    "אז הנה כדור של זהב מבריק, מול השמש. 200 מעלות."
+   ]
+  ],
+  [
+   67.357,
+   70.749,
+   [
+    "וכדור צבוע בלבן. מינוס 82."
+   ]
+  ],
+  [
+   72.699,
+   77.102,
+   [
+    "לכל משטח יש שני מספרים. כמה אור שמש הוא קולט."
+   ]
+  ],
+  [
+   77.102,
+   84.354,
+   [
+    "וכמה חום הוא פולט. הזהב קולט רק רבע. אבל",
+    "הוא פולט כמעט כלום, אז מה שנכנס נשאר."
+   ]
+  ],
+  [
+   84.354,
+   88.153,
+   [
+    "צבע לבן קולט חמישית, ופולט תשעים אחוז."
+   ]
+  ],
+  [
+   88.153,
+   92.733,
+   [
+    "למספרים האלה קוראים מקדם בליעה ומקדם פליטה."
+   ]
+  ],
+  [
+   94.283,
+   99.516,
+   [
+    "והשניים יכולים להיות כל כך שונים,",
+    "כי אלה שני סוגים של אור."
+   ]
+  ],
+  [
+   99.516,
+   105.402,
+   [
+    "אור השמש מגיע בגלים קצרים. החום של",
+    "לוח יוצא בגלים ארוכים פי עשרים."
+   ]
+  ],
+  [
+   105.402,
+   110.821,
+   [
+    "באור השמש, צבע לבן הוא לבן.",
+    "בחום של עצמו, הוא כמעט שחור."
+   ]
+  ],
+  [
+   112.371,
+   116.979,
+   [
+    "הקר מכולם הוא אריח מראה.",
+    "זכוכית דקה, ומאחוריה כסף."
+   ]
+  ],
+  [
+   116.979,
+   121.257,
+   [
+    "הכסף מחזיר את אור השמש. הזכוכית פולטת את החום."
+   ]
+  ],
+  [
+   121.257,
+   127.263,
+   [
+    "שמונה אחוזים נכנסים. שמונים יוצאים.",
+    "מול השמש הוא נעצר על מינוס 117."
+   ]
+  ],
+  [
+   127.263,
+   132.055,
+   [
+    "ומראות כאלה קיררו את הסוללות",
+    "של המכונית על הירח."
+   ]
+  ],
+  [
+   133.605,
+   139.479,
+   [
+    "נשים על זה מספרים. מטר רבוע",
+    "אחד של מראה, מול השמש."
+   ]
+  ],
+  [
+   139.479,
+   144.619,
+   [
+    "מגיעים 1,361 ואט. שמונה אחוזים נכנסים: 109."
+   ]
+  ],
+  [
+   144.619,
+   151.891,
+   [
+    "ב-20 מעלות יוצאים ממנה 334. אז",
+    "נשאר מקום לעוד 225, מהסוללות."
+   ]
+  ],
+  [
+   153.441,
+   158.923,
+   [
+    "ועכשיו, האבק. הירח נראה בהיר,",
+    "אבל רק על רקע שמיים שחורים."
+   ]
+  ],
+  [
+   158.923,
+   163.969,
+   [
+    "האבק שלו כהה כמו כביש ישן.",
+    "במשימה הראשונה עם מכונית,"
+   ]
+  ],
+  [
+   163.969,
+   168.667,
+   [
+    "מראות מאובקות כאלה קלטו לא",
+    "שמונה אחוזים, אלא 45."
+   ]
+  ],
+  [
+   168.667,
+   173.278,
+   [
+    "612 ואט. ועדיין יוצאים רק",
+    "334. השאר נשאר בפנים."
+   ]
+  ],
+  [
+   173.278,
+   178.152,
+   [
+    "המראה כבר לא מקררת את הסוללות. היא מחממת אותן."
+   ]
+  ],
+  [
+   179.902,
+   186.216,
+   [
+    "ביוסטון ידעו את זה. אחד מהצוות, ג'ון",
+    "יאנג, נהג על הירח שמונה חודשים קודם,"
+   ]
+  ],
+  [
+   186.216,
+   191.09,
+   [
+    "ואיבד את אותה כנף. האסטרונאוטים",
+    "הברישו את האבק מהמראות."
+   ]
+  ],
+  [
+   191.09,
+   194.317,
+   [
+    "זה לא עזר. הסוללות נשארו חמות."
+   ]
+  ],
+  [
+   195.667,
+   201.84,
+   [
+    "וחמישה חודשים אחר כך, רכב סובייטי נגע",
+    "בדופן של מכתש עם המכסה הפתוח שלו."
+   ]
+  ],
+  [
+   201.84,
+   208.654,
+   [
+    "כשהמכסה נסגר, האבק נפל על המקרן. כשהוא",
+    "נפתח שוב, מול השמש, הרכב התחמם יותר מדי."
+   ]
+  ],
+  [
+   208.654,
+   210.768,
+   [
+    "זה היה הסוף שלו."
+   ]
+  ],
+  [
+   212.518,
+   217.511,
+   [
+    "במסלול אין אבק. אבל גם שם",
+    "הצבעים משתנים. אור על-סגול,"
+   ]
+  ],
+  [
+   217.511,
+   221.743,
+   [
+    "ואדים שיוצאים מהלוויין עצמו, מכהים אותם לאט."
+   ]
+  ],
+  [
+   221.743,
+   226.313,
+   [
+    "צבע לבן שקלט חמישית קולט",
+    "אחרי שבע שנים כמעט חצי,"
+   ]
+  ],
+  [
+   226.313,
+   233.519,
+   [
+    "ולוויין שהיה ב-9 מעלות נמצא עכשיו ב-31.",
+    "לכן בוחרים צבע לפי היום האחרון שלו."
+   ]
+  ],
+  [
+   235.069,
+   244.753,
+   [
+    "וכשצד אחד תמיד בשמש, אפשר להסתובב. בדרך",
+    "לירח אפולו הסתובבה לאט, כמו בשר על האש."
+   ]
+  ],
+  [
+   246.503,
+   251.435,
+   [
+    "אז קצת אבק היה מקרה חירום,",
+    "כי בחלל הצבע הוא הקירור."
+   ]
+  ],
+  [
+   251.435,
+   258.189,
+   [
+    "הכנף מארבע מפות החזיקה עד הסוף.",
+    "המפות חזרו הביתה, והיום הן במוזיאון."
+   ]
+  ],
+  [
+   259.939,
+   268.292,
+   [
+    "שלושה דברים לקחת. לכל משטח שני מספרים:",
+    "כמה אור שמש הוא קולט, וכמה חום הוא פולט."
+   ]
+  ],
+  [
+   268.642,
+   275.477,
+   [
+    "אור השמש והחום הם שני סוגים של אור.",
+    "משטח יכול להיות לבן לאחד, ושחור לאחר."
+   ]
+  ],
+  [
+   275.827,
+   278.965,
+   [
+    "וצבעים מזדקנים. בוחרים אותם לפי היום האחרון."
+   ]
+  ],
+  [
+   279.715,
+   284.278,
+   [
+    "עכשיו קחו את הנקודה במפת הציפויים,",
+    "וחפשו את הפינה הקרה ביותר."
+   ]
+  ]
+ ],
+ "clips": {
+  "drive": 106,
+  "brush": 138,
+  "glove": 75
+ }
+}

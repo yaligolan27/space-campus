@@ -100,6 +100,25 @@
     return out;
   };
 
+  /* The Soviet Moon rover of 1973: a tub on eight wheels, a radiator on top of it, and over it a lid with solar cells on its inner side. After published
+     pictures, not to scale. Up is -z and it drives toward +x. o.lid: 0 closed to 1 open; o.soil: 0 to 1, dust on the lid; o.dirty: 0 to 1, dust on the radiator; o.hot: 0 to 1 */
+  P.lunokhod = function (o) {
+    var S = window.Sat3, out = [], side = S.toZ([0, 1, 0]), front = S.toZ([1, 0, 0]), q = S.turn([0, 1, 0], 158 * (o.lid == null ? 1 : o.lid)), H = [-1.05, 0, -1.3], cloud = '#5b554f', k;
+    function css(c) { return "#" + c.map(function (v) { return ("0" + Math.round(v * 255).toString(16)).slice(-2); }).join(""); }
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(at, turn, size), sz: [1, 1, 1] }, x)); }
+    function onLid(x, z) { return S.add(H, S.apply(q, [x, 0, z])); }
+    var body = css(S.mixHex('#c4cad4', '#ff8a5c', 0.75 * (o.hot || 0))), rad = css(S.mixHex('#e6eef7', cloud, o.dirty || 0));
+    part('rod', [0, 0, -1.0], null, [1.05, 1.05, 0.52], { c: body, metal: 0.12, r: 0.5, e: body, ek: 0.4 * (o.hot || 0) }); part('rod', [0, 0, -0.62], null, [0.84, 0.84, 0.34], { c: '#8f96a3', metal: 0.5, r: 0.5 });
+    part('rod', [0, 0, -1.275], null, [0.95, 0.95, 0.04], { c: o.hot ? css(S.mixHex('#5b554f', '#ff6a3c', o.hot)) : rad, metal: 0.25 * (1 - (o.dirty || 0)), r: 0.12 + 0.8 * (o.dirty || 0), e: o.hot ? '#ff6a3c' : '#a9cdf2', ek: o.hot ? 0.55 * o.hot : 0.3 * (1 - (o.dirty || 0)) });
+    part('rod', onLid(1.05, -0.05), q, [1.07, 1.07, 0.07], { c: '#c7ccd4', metal: 0.5, r: 0.45 }); part('rod', onLid(1.05, 0.0), q, [0.98, 0.98, 0.012], { c: '#1b3a70', metal: 0.5, r: 0.24 });
+    for (k = -3; k <= 3; k++) { var w = 1.9 * Math.sqrt(1 - k * k / 12.6); part('box', S.add(H, S.apply(q, [1.05 + k * 0.27, 0, 0.012])), q, [0.012, w, 0.006], { c: '#c9d6ea', metal: 0.4, r: 0.4 }); part('box', S.add(H, S.apply(q, [1.05, k * 0.27, 0.012])), q, [w, 0.012, 0.006], { c: '#c9d6ea', metal: 0.4, r: 0.4 }); }
+    if (o.soil > 0.01) part('rod', onLid(1.42, 0.02), q, [0.59 * Math.sqrt(o.soil), 0.86 * Math.sqrt(o.soil), 0.02], { c: cloud, r: 1, metal: 0 });
+    [-0.88, -0.3, 0.3, 0.88].forEach(function (x) { [1, -1].forEach(function (s) { part('pipe', [x, s * 1.02, -0.27], side, [0.27, 0.27, 0.2], { c: '#aab1bd', metal: 0.6, r: 0.4 }); part('rod', [x, s * 1.02, -0.27], side, [0.235, 0.235, 0.03], { c: '#3b424e', metal: 0.4, r: 0.6 }); part('rod', [x, s * 1.02, -0.27], side, [0.06, 0.06, 0.22], { c: '#d5dae2', metal: 0.6, r: 0.4 }); part('box', [x * 0.92, s * 0.82, -0.42], null, [0.06, 0.36, 0.06], { c: '#8f96a3', metal: 0.5, r: 0.5 }); }); });
+    [0.24, -0.24].forEach(function (y) { part('rod', [1.08, y, -0.96], front, [0.11, 0.11, 0.24], { c: '#70798a', metal: 0.6, r: 0.4 }); part('rod', [1.2, y, -0.96], front, [0.085, 0.085, 0.02], { c: '#05070c', k: 6, r: 0.2 }); });
+    part('rod', [0.86, 0.5, -1.62], null, [0.016, 0.016, 0.7], { c: '#c7ccd4', metal: 0.6, r: 0.4 }); part('bell', [0.86, 0.5, -1.95], S.toZ([0.2, 0, -1]), [0.1, 0.1, 0.34], { c: '#d9a441', metal: 0.8, r: 0.3 });
+    return out;
+  };
+
   /* a rod of iron along x with a wire around it. on: 0 to 1, how much current flows */
   P.coil = function (on) {
     var S = window.Sat3, out = [], q = S.toZ([1, 0, 0]), k; on = on || 0;
