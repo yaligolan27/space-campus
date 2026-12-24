@@ -72,6 +72,11 @@ const follow = () => {
     return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
   };
   P.clearRect = function (x, y, w, h) { if (w * h > 20000) this.canvas.cutWords = {}; return clear.call(this, x, y, w, h); };
+  /* the shown drawing still waits for its photograph: it says so, or there is nothing on it yet */
+  window.late = () => {
+    const f = document.querySelector('figure.sim.on'), c = f && f.querySelector('.sim-stage canvas'); if (!c || !f._api || !f._api.rec.empty) return false;
+    return c.waits || !new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer).some((v) => v >>> 24 > 10);
+  };
 };
 
 const browser = await chromium.launch(), started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
@@ -87,7 +92,7 @@ async function look(ch, [W, H]) {
     const now = () => stage.evaluate(() => {
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
       const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0;
-      return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: !!(f._api && f._api.rec.empty), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '),
+      return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         sign: [...f.querySelectorAll('.ctl-val bdi')].some((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)),
         cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim() };
@@ -97,8 +102,12 @@ async function look(ch, [W, H]) {
       await say({ show: id, state, fresh: true });
       /* a photograph, a font and the height of the last line may still be on their way */
       let at; for (const wait of [110, 300, 900]) { await page.waitForTimeout(wait); at = await now(); if (at.id === id && at.drawn && !at.late && !at.cut) break; }
+      if (at.late || at.id !== id) {      /* a slow machine */
+        await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, { timeout: 20000 }).catch(() => {});
+        await page.waitForTimeout(110); at = await now();
+      }
       const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++;
-      if (at.id !== id || !at.drawn) missing.push(what); else if (at.cut) cut.push(what + ': ' + at.cut);
+      if (at.id !== id || !at.drawn || at.late) missing.push(what); else if (at.cut) cut.push(what + ': ' + at.cut);
       if (at.sign) signs.push(what);
       if (study && at.id === id && at.cap) caps.push(what + ': ' + at.cap);
       if (SHOTS && (ALL || at.cut || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
