@@ -679,7 +679,7 @@
   var MODES = [{ id: 'dark', n: 'חשוך' }, { id: 'light', n: 'בהיר' }, { id: 'auto', n: 'כמו במכשיר' }];
   /* how a topic is read (the user, 2026-12-24: "more academic", and more than one way to choose from): data-read, which lesson.js
      and reading.css follow. A study page is what somebody who chose nothing has */
-  var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'full', n: 'מסך מלא' }];
+  var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'article', n: 'מאמר' }, { id: 'full', n: 'מסך מלא' }];
   /* Built, and waiting for the user to try them first: the light mode, and the study page. While this is false nobody is offered
      them: the campus is dark, and a topic is read on the full screen */
   var DAY_LIVE = false, READS_LIVE = false;

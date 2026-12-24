@@ -1251,6 +1251,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if ('full' in d) document.documentElement.classList.toggle('full', !!d.full);
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask);
+      if ('rest' in d) st.rest(d.rest);
     });
     /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson
        by itself. The keys that go from passage to passage are handed over, also when the hand is on the simulation */
