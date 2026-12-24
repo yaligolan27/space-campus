@@ -157,7 +157,7 @@ part_screens() {
   node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
   tail -1 "$logs/campus.log"
 
-  step "ההתקדמות בקורסים הדיגיטליים והחשבון: שני מכשירים של לומד אחד, חשבון אחר באותו דפדפן, התקציר שמפקד רואה"
+  step "ההתקדמות בקורסים הדיגיטליים והחשבון: שני מכשירים של לומד אחד, חשבון אחר באותו דפדפן, התקציר שמנהל/ת רואה"
   node tools/e2e_record.mjs > "$logs/record.log" 2>&1 || { cat "$logs/record.log"; exit 1; }
   tail -1 "$logs/record.log"
 
@@ -239,7 +239,7 @@ part_db() {
   node tools/e2e_username.mjs --shots "$logs/username" > "$logs/username.log" 2>&1 || { cat "$logs/username.log"; exit 1; }
   tail -1 "$logs/username.log"
 
-  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס, עריכת הפרטים, מפקדים וההתקדמות שעוברת בין מכשירים"
+  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס, עריכת הפרטים, מנהלים, קישור הזמנה וההתקדמות שעוברת בין מכשירים"
   fresh_db
   node tools/e2e_campus_db.mjs --shots "$logs/campus-db" > "$logs/campus-db.log" 2>&1 || { cat "$logs/campus-db.log"; exit 1; }
   tail -1 "$logs/campus-db.log"

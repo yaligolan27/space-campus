@@ -86,11 +86,12 @@ check('its review questions: ids of its own, never the ids of another course', D
 /* ---------- the server: the built course over dist/ ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+let FRONT = OVER;                                      /* section 8 puts the build with a hidden course here */
 const server = createServer(async (req, res) => {
   try {
     const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    let f = join(OVER, p);
-    if (!f.startsWith(OVER)) { res.writeHead(403).end(); return; }
+    let f = join(FRONT, p);
+    if (!f.startsWith(FRONT)) { res.writeHead(403).end(); return; }
     if (!(await stat(f).then((x) => x.isFile(), () => false))) f = join(DIST, p);
     if ((await stat(f)).isDirectory()) f = join(f, 'index.html');
     res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(await readFile(f));
@@ -102,12 +103,12 @@ const NOW = new Date('2026-12-14T08:20:00Z'), DAY = 864e5;
 const LEARNER = { n: 'דנה', r: 1 }, ADMIN = { n: 'מאיה', r: 1, a: true }, TRAINEE = { n: 'נועה', t: 1, r: 1, c: true };
 const browser = await chromium.launch();
 const bad = [];
-async function open(path, { note = LEARNER, store = {}, width = 1440 } = {}) {
+async function open(path, { note = LEARNER, store = {}, width = 1440, before } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript(([st, n]) => {
     if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]); }
-    window.CampusAuth = { wanted: () => !!n, session: () => Promise.resolve(n ? { access_token: 'test' } : null), hint: () => n, me: () => Promise.resolve(null), rpc: () => Promise.resolve(null) };
+    window.CampusAuth = { wanted: () => !!n, session: () => Promise.resolve(n ? { access_token: 'test' } : null), hint: () => window.NOTE || n, me: () => Promise.resolve(null), rpc: () => Promise.resolve(null) };
   }, [store, note]);
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
@@ -117,6 +118,7 @@ async function open(path, { note = LEARNER, store = {}, width = 1440 } = {}) {
   page.on('request', (r) => { const u = new URL(r.url()); if (u.origin !== BASE) outside.push(u.origin); });
   page.on('response', (r) => { const u = new URL(r.url()); if (u.origin === BASE && r.status() === 404 && !/\.(mp4|m4a|mp3|jpg)$/.test(u.pathname)) missing.push(u.pathname); });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  if (before) await before(page);
   await page.goto(BASE + path, { waitUntil: 'load' });
   await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(300);
@@ -290,6 +292,21 @@ console.log('8. a hidden course');
   check('its photographs stand behind the door of the course', [D2.row.cover, D2.row.wall, D2.chapters[0].pic].every((u) => u.startsWith('data/demo-pics/')) && /[?&]d=/.test(D2.row.wall) && await stat(join(OUT, 'maslul/data/demo-pics/wall-depth.webp')).then(() => true, () => false), D2.row.wall);
   const { courseOf } = await import(join(REPO, 'server/gate.mjs'));
   check('and the door knows whose they are', courseOf('/maslul/data/demo-pics/wall.webp') === 'demo' && courseOf('/courses/demo/course.json') === 'demo');
+  /* the screens: who has no access hears nothing of it; access that is given while the campus is still loading needs no second visit */
+  py(['tools/build_lessons.py', '--packs', join(OUT, 'hub/packs'), '--out', join(OUT, 'maslul')]);
+  FRONT = OUT;
+  const noteOf = (...ids) => { const mine = ids.filter((x) => x === 'demo'); return { ...LEARNER, cz: { o: [], h: mine, x: mine, e: mine, s: ids, k: ids, q: [], w: [], n: [], lv: {} } }; }, asked = [];
+  const wins = (o) => o.page.$$eval('.pick .win', (a) => a.map((x) => x.getAttribute('data-course')).join(','));
+  const out = await open('/maslul/#/', { note: noteOf('apollo'), before: (page) => page.on('request', (r) => { if (/demo|dm0/.test(r.url())) asked.push(r.url()); }) });
+  check('without access: nothing of it on the screen, and no file of it is asked for', !/קורס לדוגמה/.test(await text(out.page, 'body')) && !asked.length, asked.join(' '));
+  await out.done('hidden, without access');
+  const inn = await open('/maslul/#/', { note: noteOf('apollo'), before: (page) => page.route('**/maslul/data/apollo.json*', async (r) => {
+    await page.evaluate((n) => { window.NOTE = n; document.dispatchEvent(new CustomEvent('campus:acct')); }, noteOf('apollo', 'demo')); await r.continue(); }) });
+  check('access that was given while the campus was loading: its window is there', await wins(inn) === 'apollo,demo', await wins(inn));
+  await inn.page.evaluate(() => { location.hash = '#/lesson/dm01/L1'; }); await inn.page.waitForSelector('.les h2', { timeout: 5000 }).catch(() => {});
+  check('and a topic of it opens', await inn.page.evaluate(() => location.hash) === '#/lesson/dm01/L1' && (await text(inn.page, 'body')).includes(D2.chapters[0].lessons[0].t || D2.chapters[0].lessons[0].n), await inn.page.evaluate(() => location.hash));
+  await inn.done('hidden, with access');
+  FRONT = OVER;
   const cat = (...x) => py(['tools/build_catalog.py', '--courses', C2, ...x]), sql = cat('--secret', 'demo');
   check('the catalog that goes to a migration of this repository does not hold it', /"id":"apollo"/.test(cat('--json')) && !/demo|קורס לדוגמה/.test(cat('--json') + cat()));
   check('its own catalog opens its row as hidden before it is loaded, and holds no other course', /insert into campus\.courses[^;]*'demo'[^;]*'hidden'\)\s*on conflict \(course_id\) do nothing;\s*select campus_private\.catalog_apply\(/.test(sql) && !/"id":"apollo"/.test(sql), sql.slice(0, 700));
