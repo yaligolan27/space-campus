@@ -276,7 +276,7 @@ if (on('2', 'the campus home')) {
   check('the daily practice, a moon at the foot: ' + n + ' questions, 3 days in a row, and straight into them', norm(await text(q, 'a.day small')) === n + ' שאלות, רצף של 3 ימים' && await href(q, 'a.day') === '#/practice/go' && await q.locator('a.day canvas.moon').count() === 1, await text(q, 'a.day'));
   const all = await q.locator('#app').innerText();
   check('no schedule and no attendance in the digital campus, and no in-person course among the courses', !/לוח הזמנים|נוכחות|אני כאן/.test(all) && !(await q.locator('[data-course="sys"], #main [href*="apollo-system"]').count()) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
-  check('three places in the menu, and the practice has a dot while it waits', J(await q.locator('#bar .nav-i').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.firstChild.textContent, !!e.querySelector('.badge.dot')]))) === J([['#/', 'הקורסים', false], ['#/practice', 'תרגול יומי', true], ['#/me', 'ההתקדמות שלי', false]]));
+  check('three places in the menu, and the practice has a red circle while it waits', J(await q.locator('#bar .nav-i').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.firstChild.textContent, !!e.querySelector('.badge')]))) === J([['#/', 'הקורסים', false], ['#/practice', 'תרגול יומי', true], ['#/me', 'ההתקדמות שלי', false]]));
   check('the menu marks the place that is open, and only it', await href(q, '#bar .nav-i[aria-current="page"]') === '#/' && await q.locator('#bar [aria-current]').count() === 1);
   await q.click('#bar [data-who]');
   check('everything else waits under the letter of the user: the settings, the in-person courses, the two ways to write to the team, signing out', await q.locator('#whoMenu').isVisible() && norm(await text(q, '#whoMenu .menu-h')) === 'נועה לומד/ת' &&
@@ -1311,9 +1311,10 @@ if (on('7', 'the daily practice')) {
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d = norm(await text(p, '.done-s'));
   check('the end: the result, 4 days in a row and the week', d.includes((n - 1) + ' מתוך ' + n + ' תשובות נכונות') && /רצף של 4 ימים/.test(d) && await p.locator('.done-s .week i.d').count() >= 2, d.slice(0, 200));
+  check('and at that moment the tab of the browser stops saying that a practice waits', await p.title() === 'קמפוס חלל', await p.title());
   check('from the end: back to the topic the learner is in', norm(await text(p, '.done-s .btn')) === 'להמשיך ללמוד' && await href(p, '.done-s .btn') === lessonHash(ch2, ch2.lessons[2]), await href(p, '.done-s .btn'));
   await p.goto(BASE + '/maslul/'); await p.waitForSelector('a.day', { timeout: 5000 }).catch(() => {});
-  check('back home: the moon is full, 4 days in a row, and no dot in the menu', norm(await text(p, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && await p.getAttribute('a.day', 'data-full') === '1' && !(await p.locator('#bar .badge').count()), await text(p, 'a.day'));
+  check('back home: the moon is full, 4 days in a row, and nothing red in the menu or in the name of the tab', norm(await text(p, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && await p.getAttribute('a.day', 'data-full') === '1' && !(await p.locator('#bar .badge').count()) && await p.title() === 'קמפוס חלל', await text(p, 'a.day'));
   await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
   check('the practice again today: done, what waits tomorrow, and five more on request', norm(await text(p, '#main h1')) === 'סיימת להיום' && /רצף של 4 ימים\. מחר/.test(norm(await text(p, '#main'))) && norm(await text(p, '#main a.lnk')) === 'עוד חמש שאלות' && await href(p, '#main a.lnk') === '#/practice/more', await text(p, '#main'));
   await p.click('#main a.lnk');
@@ -1509,7 +1510,7 @@ if (on('9', 'on a phone')) {
   const hp = h.page;
   const bar = await hp.evaluate(() => { const t = document.querySelector('.tabbar'), r = t.getBoundingClientRect(); return { pos: getComputedStyle(t).position, bottom: Math.round(r.bottom), h: innerHeight, tabs: [...t.querySelectorAll('.tab')].map((x) => [x.getAttribute('href'), Math.round(x.getBoundingClientRect().height)]) }; });
   check('the tab bar at the bottom: the courses, the daily practice, the progress; each a finger tall', bar.pos === 'fixed' && bar.bottom === bar.h && JSON.stringify(bar.tabs.map((x) => x[0])) === JSON.stringify(['#/', '#/practice', '#/me']) && bar.tabs.every((x) => x[1] >= 44), JSON.stringify(bar));
-  check('the tab of the practice has a dot while questions wait', await hp.locator('.tabbar .tab[href="#/practice"] .badge.dot').count() === 1 && await hp.locator('.tabbar .badge').count() === 1);
+  check('the tab of the practice has a red circle while questions wait', await hp.locator('.tabbar .tab[href="#/practice"] .badge').count() === 1 && await hp.locator('.tabbar .badge').count() === 1);
   check('the logo of the campus and the letter of the user share the top, clear of each other', await hp.evaluate(() => { const l = document.querySelector('#bar .logo-word').getBoundingClientRect(), n = document.querySelector('#bar [data-who]').getBoundingClientRect(); return l.height > 22 && l.width > 60 && n.width >= 40 && (l.right <= n.left || n.right <= l.left); }));
   check('one screen: what is next with its one button, and the courses, all in sight without scrolling', await hp.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect().top, b = document.querySelector('#lead .btn').getBoundingClientRect(), c = document.querySelector('.crss .crs').getBoundingClientRect(), d = document.querySelector('a.day').getBoundingClientRect(); return document.querySelectorAll('#main .btn').length === 1 && b.top > 0 && b.bottom <= t && b.height >= 44 && c.bottom <= t + 1 && d.bottom <= t + 1; }));
   await hp.locator('#bar [data-who]').tap();
@@ -1632,7 +1633,7 @@ if (on('10', 'the in-person system')) {
   const w = await sys('/maslul/#/sys');
   check('the places of a trainee: home, the path, the schedule, the daily practice, the progress', J(await places(w.page)) === J(['#/sys', '#/sys/course', '#/sys/schedule', '#/sys/practice', '#/sys/me']), J(await places(w.page)));
   check('under the letter: attendance, Riki, the settings and the way back to the campus; nothing of the staff', J(await more(w.page)) === J(['#/sys/checkin', '#/sys/riki', '#/sys/settings', '#/']), J(await more(w.page)));
-  check('the home of the system is marked, the practice has a dot, and the brand is the course', await href(w.page, '#bar .nav-i[aria-current="page"]') === '#/sys' && await w.page.locator('#bar .nav-i[href="#/sys/practice"] .badge.dot').count() === 1 && /אפולו/.test(await text(w.page, '#bar .brand')) && await href(w.page, '#bar .brand') === '#/sys');
+  check('the home of the system is marked, the practice has a red circle, and the brand is the course', await href(w.page, '#bar .nav-i[aria-current="page"]') === '#/sys' && await w.page.locator('#bar .nav-i[href="#/sys/practice"] .badge').count() === 1 && /אפולו/.test(await text(w.page, '#bar .brand')) && await href(w.page, '#bar .brand') === '#/sys');
   await w.ctx.close();
   for (const [note, staff, who, role] of [[ADMIN, ['#/sys/staff/requests', '#/sys/staff/team', '#/sys/staff/users', '#/sys/admin'], 'an admin', 'מנהל/ת מערכת'],
     [{ n: 'רון', r: 1, s: true, c: true }, ['#/sys/admin/course'], 'a commander', 'מפקד/ת'],
@@ -1683,7 +1684,7 @@ if (on('10', 'the in-person system')) {
   const m = await sys('/maslul/#/sys', { att: { enrolled: true, state: 'open', window: {}, mark: { status: 'present' } }, rec: { practiced: true } });
   await m.page.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
   check('attendance marked: said, nothing to do', /סומנה להיום/.test(await text(m.page, '#tAtt')) && !(await m.page.getAttribute('#tAtt', 'class')).includes('hot'), await text(m.page, '#tAtt'));
-  check('practice done today: the moon is full and the days in a row count today', /הושלם להיום, רצף של 3 ימים/.test(norm(await text(m.page, 'a.day'))) && await m.page.getAttribute('a.day', 'data-full') === '1' && !(await m.page.locator('#bar .badge.dot').count()), await text(m.page, 'a.day'));
+  check('practice done today: the moon is full and the days in a row count today', /הושלם להיום, רצף של 3 ימים/.test(norm(await text(m.page, 'a.day'))) && await m.page.getAttribute('a.day', 'data-full') === '1' && !(await m.page.locator('#bar .badge').count()), await text(m.page, 'a.day'));
   await m.ctx.close();
   const s1 = await sys('/maslul/#/sys', { cal: { ok: true, source: 'sample', events: [EV(-30, 75, 'דוגמה', '')] }, att: { enrolled: true, state: 'closed', window: {}, mark: null } });
   await s1.page.waitForFunction(() => !/בודקים/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
@@ -1790,7 +1791,7 @@ if (on('10', 'the in-person system')) {
   const ph = await sys('/maslul/#/sys', { width: 390 });
   const tabs = await ph.page.$$eval('.tabbar .tab', (a) => a.map((x) => x.getAttribute('href')));
   check('on a phone: home, path, schedule, practice and progress in the tab bar', J(tabs) === J(['#/sys', '#/sys/course', '#/sys/schedule', '#/sys/practice', '#/sys/me']), J(tabs));
-  check('on a phone: the practice waiting is marked on its tab', await ph.page.locator('.tabbar .badge.dot').count() === 1);
+  check('on a phone: the practice waiting is marked on its tab', await ph.page.locator('.tabbar .badge').count() === 1);
   check('on a phone: the next lesson of the calendar and the attendance are in sight, and nothing scrolls sideways', await ph.page.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).then(() => ph.page.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect().top; return ['#tCal', '#tAtt', '.lead .btn'].every((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= t + 1; }); }), () => false) && await sideways(ph.page) <= 0);
   if (SHOTS) await ph.page.screenshot({ path: join(SHOTS, 'system-390.png') });
   await ph.ctx.close();
@@ -2289,7 +2290,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
   check('practice done today: said so, on to the learning, with one more round on request', norm(await text(p, LEAD + ' h1')) === 'סיימת להיום' && /^#\/sys\/lesson\//.test(await href(p, LEAD + ' .btn')) && await href(p, LEAD + ' .lnk') === '#/sys/practice/go', norm(await text(p, LEAD)));
   await p.goto(BASE + '/maslul/#/sys', { waitUntil: 'load' });
   await p.waitForTimeout(400);
-  check('practice done today: the home says so, the streak is 3, and the bar has no dot', /הושלם להיום/.test(await text(p, 'a.day')) && /רצף של 3 ימים/.test(await text(p, 'a.day')) && !(await p.locator('#bar .badge.dot').count()), await text(p, 'a.day'));
+  check('practice done today: the home says so, the streak is 3, and the bar has nothing red', /הושלם להיום/.test(await text(p, 'a.day')) && /רצף של 3 ימים/.test(await text(p, 'a.day')) && !(await p.locator('#bar .badge').count()), await text(p, 'a.day'));
 
   /* extra practice of one chapter: never moves the schedule, never counts in the streak */
   const before = await srsOf(p);

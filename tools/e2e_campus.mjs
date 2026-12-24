@@ -249,6 +249,7 @@ async function open(hash, { note = LEARNER, me, db = {}, store = partway(), widt
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);  }
+    navigator.setAppBadge = async (n) => { window.__icon = n; }; navigator.clearAppBadge = async () => { window.__icon = 0; };      /* the number on the icon of an installed campus */
   }, store);
   await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails });
   const page = await ctx.newPage();
@@ -296,10 +297,12 @@ const begun = (course, ch, L) => ({ 'etz7-state:solo': JSON.stringify({ v: 1, st
 console.log('1. the navigation');
 {
   const { page, done } = await open('/');
-  check('three places at the top for a learner: the courses, the daily practice, the progress', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me']) && /^הקורסים\s*תרגול יומי\s*ההתקדמות שלי$/.test((await text(page, '#bar .nav')).trim()), await text(page, '#bar .nav'));
+  check('three places at the top for a learner: the courses, the daily practice, the progress', same(await hrefs(page, PLACES), ['#/', '#/practice', '#/me']) && /^הקורסים\s*תרגול יומי\s*1\s*ההתקדמות שלי$/.test((await text(page, '#bar .nav')).trim()), await text(page, '#bar .nav'));
   check('no place for Riki, for a single course, or for management', !/ריקי|אפולו|ניהול/.test(await text(page, '#bar .nav')));
   check('"הקורסים" is the marked one on the home screen', same(await hrefs(page, HERE), ['#/']));
-  check('the daily practice says that something waits today, with a dot and no number', await count(page, PLACES + '[href="#/practice"] .badge.dot') === 1 && await page.getAttribute(PLACES + '[href="#/practice"] .badge', 'aria-label') === 'התרגול של היום מחכה' && !/\d/.test(await text(page, '#bar .nav')));
+  const red = (p, q) => p.evaluate((s) => { const c = getComputedStyle(document.querySelector(s)).backgroundColor.match(/\d+/g).map(Number); return c[0] > 200 && c[1] < 80 && c[2] < 80; }, q);
+  check('the daily practice waits: one, in a red circle beside its name, and nowhere else', await text(page, PLACES + '[href="#/practice"] .badge') === '1' && await count(page, '#bar .badge') === 1 && await red(page, PLACES + ' .badge') && await page.getAttribute(PLACES + '[href="#/practice"] .badge', 'aria-label') === 'התרגול של היום מחכה', await text(page, '#bar .nav'));
+  check('so do the tab of the browser, in its name and with a red circle on its icon, and the icon of an installed campus', await page.title() === '(1) קמפוס חלל' && await page.evaluate(() => window.__icon) === 1 && await page.waitForFunction(() => /^data:image\/png/.test(document.querySelector('link[rel="icon"]').href), null, { timeout: 3000 }).then(() => true, () => false), await page.title());
   check('the letter of the learner is a button that says whose account it is, and its menu is closed', await page.getAttribute(LETTER, 'aria-label') === 'החשבון של דנה לוי' && (await text(page, LETTER)).trim() === 'ד' && await page.getAttribute(LETTER, 'aria-expanded') === 'false' && await page.locator('#whoMenu').isHidden());
   await page.click(LETTER);
   check('a press on it opens the rest: the settings, the in-person courses, the two ways to write to the team, the way out', await page.locator('#whoMenu').isVisible() && await page.getAttribute(LETTER, 'aria-expanded') === 'true' && same(await hrefs(page, MENU), ['#/settings', '#/in-person', '#/contact', '#/request-course']) && /הגדרות[\s\S]*קורסים פרונטליים[\s\S]*יצירת קשר[\s\S]*בקשה לקורס חדש[\s\S]*התנתקות/.test(await text(page, '#whoMenu')), await text(page, '#whoMenu'));
@@ -347,7 +350,7 @@ console.log('1. the navigation');
 }
 {
   const { page, done } = await open('/', { width: 390 });
-  check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
+  check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*1\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
   check('the letter at the top is large enough for a finger', await page.locator(LETTER).evaluate((n) => { const r = n.getBoundingClientRect(); return r.width >= 40 && r.height >= 40; }));
   await page.tap(LETTER);
   check('its menu opens inside the screen, with rows for a finger', await page.evaluate(() => { const m = document.getElementById('whoMenu').getBoundingClientRect(), r = [].map.call(document.querySelectorAll('#whoMenu .menu-i'), (x) => x.getBoundingClientRect().height); return m.width > 0 && m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && r.length === 5 && r.every((h) => h >= 44); }));
@@ -515,7 +518,7 @@ console.log('3. the daily practice');
 }
 {
   const { page, done } = await open('/practice', { store: partway({ cards: 'later' }) });
-  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge.dot') === 0, await text(page, 'main .lead'));
+  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge') === 0 && await page.title() === 'קמפוס חלל' && await page.evaluate(() => window.__icon) === 0, await text(page, 'main .lead'));
   await go(page, '/practice/go');
   check('the address of a round with nothing waiting opens the practice', await where(page) === '#/practice');
   await done('practice, free');
